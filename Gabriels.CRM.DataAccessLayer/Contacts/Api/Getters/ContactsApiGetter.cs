@@ -14,7 +14,7 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Api.Getters
 {
-	class ContactsApiGetter : BaseDataAccessLayer, IContactsApiGetter
+	public class ContactsApiGetter : BaseDataAccessLayer, IContactsApiGetter
 	{
 		private readonly IContactSearchFilterProvider _contactSearchFilterProvider;
 		private readonly IScrollApiUtility _scrollApiUtility;
@@ -33,7 +33,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Api.Getters
 		}
 
 		public async Task<Tuple<IEnumerable<ContactESInfo>, string>> GetAsync(string accountHierarchy, string idAgent,
-			DateTime startDate, DateTime endDate, string scrollTimeout = "30s", int pageStart = 0, int pageSize = 100)
+			DateTime startDate, DateTime endDate, string scrollTimeout = "120s", int pageStart = 0, int pageSize = 100)
 		{
 			try
 			{
@@ -50,7 +50,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Api.Getters
 			}
 		}
 
-		public async Task<Tuple<IEnumerable<ContactESInfo>, string>> GetWithScrollAsync(string scrollId, string scrollTimeout = "30s")
+		public async Task<Tuple<IEnumerable<ContactESInfo>, string>> GetWithScrollAsync(string scrollId, string scrollTimeout = "120s")
 		{
 			try
 			{

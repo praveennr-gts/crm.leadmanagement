@@ -5,6 +5,7 @@ using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
+using Gabriels.CRM.LeadManagement.Utilities;
 using Gabriels.CRM.ModuleContainer;
 using LeadManagement.Utilities;
 using Microsoft.AspNet.SignalR;

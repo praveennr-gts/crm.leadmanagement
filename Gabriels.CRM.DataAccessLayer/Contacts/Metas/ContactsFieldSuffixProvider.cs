@@ -1,6 +1,6 @@
 ﻿namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 {
-	class ContactsFieldSuffixProvider : IContactsFieldSuffixProvider
+	public class ContactsFieldSuffixProvider : IContactsFieldSuffixProvider
 	{
 		private const string keyword = "keyword";
 		private const string raw = "raw";

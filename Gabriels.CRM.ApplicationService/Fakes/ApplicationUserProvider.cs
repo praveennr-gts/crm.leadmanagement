@@ -1,6 +1,10 @@
-﻿using System.Web;
+﻿using Gabriels.CRM.ApplicationService.Utilities;
+using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.ModuleContainer;
+using System.Web;
+using Gabriels.CRM.Common.ContextDataProvider;
 
 namespace Gabriels.CRM.ApplicationService
 {
@@ -9,6 +13,7 @@ namespace Gabriels.CRM.ApplicationService
 		public ApplicationUser GetApplicationUser()
 		{
 			var idWebsite = 0;
+			var externalAuthenticationToken = string.Empty;
 			if (HttpContext.Current != null)
 			{
 				var requestQueryString = HttpContext.Current.Request.QueryString;
@@ -16,16 +21,30 @@ namespace Gabriels.CRM.ApplicationService
 				{
 					int.TryParse(requestQueryString["idWebsite"], out idWebsite);
 				}
+
+				if (requestQueryString.HasKeys() && !string.IsNullOrEmpty(requestQueryString["AuthenticationToken"]))
+				{
+					externalAuthenticationToken = requestQueryString["ExternalAuthenticationToken"];
+					var applicationUser = AsyncPump.Run(() => Container.Resolve<IAccountBL>()
+						.GetApplicationUserInfoByExternalTokenAsync(externalAuthenticationToken));
+					Container.Resolve<IDynamicDataProviderFactory>()
+						.CacheDataProvider[$"applicationUser_{externalAuthenticationToken}"] = applicationUser;
+				}
 			}
 
-			return new ApplicationUser
-			{
-				Website = new Website
+			return idWebsite != 0
+				? new ApplicationUser
 				{
-					IdWebsite = idWebsite,
-					ClientIdWebsite = idWebsite
+					Website = new Website
+					{
+						IdWebsite = idWebsite,
+						ClientIdWebsite = idWebsite
+					}
 				}
-			};
+				: (!string.IsNullOrWhiteSpace(externalAuthenticationToken)
+					? Container.Resolve<IDynamicDataProviderFactory>()
+						.CacheDataProvider[$"applicationUser_{externalAuthenticationToken}"]
+					: null);
 		}
 	}
 }

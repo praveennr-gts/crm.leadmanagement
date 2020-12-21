@@ -11,9 +11,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Api.Getters
 	public interface IContactsApiGetter
 	{
 		Task<Tuple<IEnumerable<ContactESInfo>, string>> GetAsync(string accountHierarchy, string idAgent,
-			DateTime startDate, DateTime endDate, string scrollTimeout = "30s", int pageStart = 0, int pageSize = 100);
+			DateTime startDate, DateTime endDate, string scrollTimeout = "120s", int pageStart = 0, int pageSize = 100);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, string>> GetWithScrollAsync(string scrollId,
-			string scrollTimeout = "30s");
+			string scrollTimeout = "120s");
 	}
 }

@@ -11,19 +11,19 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Utilities
 	public interface IScrollApiUtility
 	{
 		Task<IEnumerable<T>> GetWithBufferScrollAsync<T>(SearchDescriptor<T> searchDescriptor,
-			string scrollTimeout = "30s", 
+			string scrollTimeout = "60s", 
 			int scrollPageStart = 0, 
 			int scrollPageSize = 1000)
 			where T : class;
 
 		Task<Tuple<IEnumerable<T>, string>> GetAsync<T>(SearchDescriptor<T> searchDescriptor,
-			string scrollTimeout = "30s", 
+			string scrollTimeout, 
 			int scrollPageStart = 0, 
 			int scrollPageSize = 100) 
 			where T : class;
 
 		Task<Tuple<IEnumerable<T>, string>> GetWithScrollAsync<T>(string scrollId,
-			string scrollTimeout = "30s")
+			string scrollTimeout)
 			where T : class;
 	}
 }

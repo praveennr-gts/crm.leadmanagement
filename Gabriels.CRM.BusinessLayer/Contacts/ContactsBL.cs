@@ -152,8 +152,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			IClearingCenterConsultantFollowUpContactsGetter clearingCenterConsultantFollowUpContactsGetter,
 			ICityRealtyManagerFollowUpContactsGetter cityRealtyManagerFollowUpContactsGetter,
 			ICityRealtyConsultantFollowUpContactsGetter cityRealtyConsultantFollowUpContactsGetter,
-			IContactPhoneProcessor contactPhoneProcessor, ICompanyLeadFlagProvider companyLeadFlagProvider)
-			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL,
+			IContactPhoneProcessor contactPhoneProcessor, ICompanyLeadFlagProvider companyLeadFlagProvider,
+			IContactsApiGetter contactsApiGetter)
+			: this (contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL,
 				dxServiceProxyBL)
 		{
 			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
@@ -169,6 +170,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_cityRealtyConsultantFollowUpContactsGetter = cityRealtyConsultantFollowUpContactsGetter;
 			_contactPhoneProcessor = contactPhoneProcessor;
 			_companyLeadFlagProvider = companyLeadFlagProvider;
+			_contactsApiGetter = contactsApiGetter;
 		}
 
 		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false,
@@ -1690,17 +1692,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public async Task<Tuple<IEnumerable<ContactESInfo>, string>> GetContactsAsync(string accountHierarchy,
 			string agentEmail, DateTime startDate, DateTime endDate, int pageStart, int pageSize)
 		{
-			var applicationUser = _applicationUserProvider.GetApplicationUser();
 			var agent = string.IsNullOrWhiteSpace(agentEmail)
 				? null
 				: await _accountBL.GetApplicationUserInfoByEmailAsync(agentEmail);
 
-			return await _contactsApiGetter.GetAsync(applicationUser.AccountHierarchy, agent?.IdAgent,
+			return await _contactsApiGetter.GetAsync(accountHierarchy, agent?.IdAgent,
 				startDate, endDate, pageStart: pageStart, pageSize: pageSize);
 		}
 
 		public async Task<Tuple<IEnumerable<ContactESInfo>, string>> GetContactsWithScrollAsync(string scrollId,
-			string scrollTimeout = "30s")
+			string scrollTimeout = "120s")
 		{
 			return await _contactsApiGetter.GetWithScrollAsync(scrollId, scrollTimeout);
 		}

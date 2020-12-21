@@ -25,7 +25,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 
 		public int IdWebsite
 		{
-			get { return _applicationUserProvider.GetApplicationUser().Website.ClientIdWebsite; }
+			get { return _applicationUserProvider.GetApplicationUser()?.Website.ClientIdWebsite ?? 0; }
 		}
 
 		public bool Enabled

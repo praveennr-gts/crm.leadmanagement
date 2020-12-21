@@ -133,7 +133,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			string agentEmail, DateTime startDate, DateTime endDate, int pageStart, int pageSize);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, string>> GetContactsWithScrollAsync(string scrollId,
-			string scrollTimeout = "30s");
+			string scrollTimeout = "120s");
 
 		Task<IEnumerable<int>> GetDeletedContactsAsync(int idAppUserContext,
 			string agentEmail, DateTime startDate, DateTime endDate, int pageStart, int pageSize);

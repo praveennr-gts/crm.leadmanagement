@@ -52,7 +52,11 @@ using Gabriels.CRM.BusinessLayer.Views;
 using Gabriels.CRM.BusinessLayer.Views.Validators;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Interceptors.Setup;
+using Gabriels.CRM.DataAccessLayer.Contacts.Api.Getters;
 using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
+using Gabriels.CRM.DataAccessLayer.Contacts.Utilities;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts.Api.Getters;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts.Utilities;
 using Module = Autofac.Module;
 
 namespace Gabriels.CRM.BusinessLayer
@@ -212,6 +216,11 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ContactSyncApi>().As<IContactSyncApi>().SingleInstance();
 
 			builder.RegisterType<CrmContactInfoByContactESInfoGetter>().As<ICrmContactInfoByContactESInfoGetter>();
+
+			// Contacts API
+			builder.RegisterType<ContactsApiGetter>().As<IContactsApiGetter>();
+			builder.RegisterType<ScrollApiUtility>().As<IScrollApiUtility>();
+
 		}
 	}
 }

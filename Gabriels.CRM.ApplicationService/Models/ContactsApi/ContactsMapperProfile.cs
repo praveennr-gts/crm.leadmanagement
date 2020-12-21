@@ -40,7 +40,39 @@ namespace Gabriels.CRM.ApplicationService.Models.ContactsApi
 						}
 
 						return string.Empty;
-					}));
+					}))
+				.ForMember(dst => dst.MobilePhone, map => map.MapFrom(
+					src => src.Phones != null && src.Phones.FirstOrDefault() != null
+						? src.Phones.FirstOrDefault().Phone
+						: string.Empty))
+				.ForMember(dst => dst.WorkPhone, map => map.MapFrom(
+					src => src.Phones != null && src.Phones.FirstOrDefault() != null
+						? src.Phones.FirstOrDefault().Phone
+						: string.Empty))
+				.ForMember(dst => dst.Address1, map => map.MapFrom(
+					src => src.Addresses != null && src.Addresses.FirstOrDefault() != null
+						? src.Addresses.FirstOrDefault().Address1
+						: string.Empty))
+				.ForMember(dst => dst.Address2, map => map.MapFrom(
+					src => src.Addresses != null && src.Addresses.FirstOrDefault() != null
+						? src.Addresses.FirstOrDefault().Address2
+						: string.Empty))
+				.ForMember(dst => dst.City, map => map.MapFrom(
+					src => src.Addresses != null && src.Addresses.FirstOrDefault() != null
+						? src.Addresses.FirstOrDefault().City
+						: string.Empty))
+				.ForMember(dst => dst.State, map => map.MapFrom(
+					src => src.Addresses != null && src.Addresses.FirstOrDefault() != null
+						? src.Addresses.FirstOrDefault().State
+						: string.Empty))
+				.ForMember(dst => dst.Zip, map => map.MapFrom(
+					src => src.Addresses != null && src.Addresses.FirstOrDefault() != null
+						? src.Addresses.FirstOrDefault().Zip
+						: string.Empty))
+				.ForMember(dst => dst.Notes, map => map.MapFrom(
+					src => src.Notes != null && src.Notes.Any()
+						? string.Join("<br />\r\n", src.Notes.Select(i => i.Note).ToList())
+						: string.Empty));
 
 		}
 	}

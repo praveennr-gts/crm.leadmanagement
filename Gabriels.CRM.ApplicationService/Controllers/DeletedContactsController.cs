@@ -1,21 +1,19 @@
-﻿using Autofac.Integration.WebApi;
-using Gabriels.CRM.ApplicationService.Controllers.FilterAttributes;
+﻿using Gabriels.CRM.ApplicationService.Controllers.FilterAttributes;
+using Gabriels.CRM.ApplicationService.Models;
+using Gabriels.CRM.ApplicationService.Utilities;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.Common.ContextDataProvider;
-using Gabriels.CRM.ModuleContainer;
 using log4net;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using System.Threading.Tasks;
 using System.Web.Http;
 
 namespace Gabriels.CRM.ApplicationService.Controllers
 {
-	[Throttle(Name = "ContactsAPI", Seconds = 60)]
+	[Throttle(Name = "ContactsAPI-DeletedContacts", Seconds = 2)]
 	public class DeletedContactsController : ApiController
 	{
 		private const int PageStart = 0;
@@ -43,17 +41,17 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		
 		#region GetDeletedContacts API calls
 
-		public async Task<ProcessActionResult> Get(string authenticationToken, DateTime startDate,
-			string agentEmail = "") => await Get(authenticationToken, agentEmail, startDate, DateTime.Now);
+		public async Task<ProcessResultDeletedContacts> Get(string externalAuthenticationToken, DateTime startDate,
+			string agentEmail = "") => await Get(externalAuthenticationToken, agentEmail, startDate, DateTime.Now);
 
-		public async Task<ProcessActionResult> Get(string authenticationToken, string agentEmail, DateTime startDate,
-			DateTime endDate) => await GetPaginated(authenticationToken, agentEmail, startDate, endDate);
+		public async Task<ProcessResultDeletedContacts> Get(string externalAuthenticationToken, string agentEmail, DateTime startDate,
+			DateTime endDate) => await GetPaginated(externalAuthenticationToken, agentEmail, startDate, endDate);
 
-		public async Task<ProcessActionResult> GetPaginated(string authenticationToken, string agentEmail,
+		public async Task<ProcessResultDeletedContacts> GetPaginated(string externalAuthenticationToken, string agentEmail,
 			DateTime startDate, DateTime endDate, int pageStart = PageStart, int pageSize = PageSize)
 		{
 			Logger.Info("Contacts API :: GetPaginatedDeletedContacts :: Parameters" + Environment.NewLine +
-						$"    Authentication Token :: {authenticationToken} ::" + Environment.NewLine +
+						$"    Authentication Token :: {externalAuthenticationToken} ::" + Environment.NewLine +
 						$"    Agent Email :: {agentEmail} ::" + Environment.NewLine +
 						$"    Start Date :: {startDate} ::" + Environment.NewLine +
 						$"    End Date :: {endDate} ::" + Environment.NewLine +
@@ -61,30 +59,27 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 						$"    Page Size :: {pageSize} ::" + Environment.NewLine);
 			try
 			{
-				var isAuthenticated = await AuthenticateApiUserByToken(authenticationToken);
+				var isAuthenticated = await AuthenticationManager.AuthenticateApiUserByExternalToken(Logger,
+					_dynamicDataProviderFactory, _accountBL, externalAuthenticationToken);
 				if (isAuthenticated)
 				{
-					var applicationUser = GetApplicationUserFromCache(authenticationToken);
-					var result = (await _contactsBL.GetDeletedContactsAsync(
-									 applicationUser.CurrentContext.IdAppUserContext, agentEmail,
-									 startDate, endDate, pageStart, pageSize))?.ToList() ?? new List<int>();
+					var applicationUser = AuthenticationManager.GetApplicationUserFromCache(Logger,
+						_dynamicDataProviderFactory, externalAuthenticationToken);
+					var result = (await _contactsBL.GetDeletedContactsAsync(applicationUser.CurrentContext
+						             .IdAppUserContext, agentEmail, startDate, endDate, pageStart, pageSize))
+					             ?.ToList() ?? new List<int>();
 
-					return new ProcessActionResult
+					return new ProcessResultDeletedContacts
 					{
-						Data = new
-						{
-							DeletedContacts = result,
-							Total = result.Count,
-							PageStart = pageStart,
-							PageSize = pageSize
-						},
+						Data = result,
+						Total = result.Count,
 						SuccessStatus = true
 					};
 				}
 				else
 				{
 					Logger.Error("Contacts API Error :: Authentication failed.");
-					return new ProcessActionResult
+					return new ProcessResultDeletedContacts
 					{
 						Message = "Contacts API Error :: Authentication failed.",
 						SuccessStatus = false
@@ -94,7 +89,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			catch (Exception ex)
 			{
 				Logger.Error($"Contacts API Error :: {ex.Message}");
-				return new ProcessActionResult
+				return new ProcessResultDeletedContacts
 				{
 					Message = $"Contacts API Error :: {ex.Message}",
 					SuccessStatus = false
@@ -103,76 +98,5 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		}
 
 		#endregion GetDeletedContacts API calls
-
-		#region Helper methods
-
-		private async Task<bool> AuthenticateApiUserByToken(string authenticationToken)
-		{
-			if (string.IsNullOrEmpty(authenticationToken))
-			{
-				Logger.Error("Contacts API Error :: AuthenticateApiUserByToken :: Missing authentication token parameter.");
-				throw new Exception("Missing authentication token parameter.");
-			}
-
-			//try authentication and set of application user
-			var applicationUser = (ApplicationUser)_dynamicDataProviderFactory.CacheDataProvider[$"applicationUser_{authenticationToken}"];
-			if (applicationUser == null)
-			{
-				applicationUser = await _accountBL.GetApplicationUserInfoByExternalTokenAsync(authenticationToken);
-				if (applicationUser == null)
-				{
-					Logger.Error($"Contacts API Error :: AuthenticateApiUserByToken :: Authentication token is incorrect :: {authenticationToken}");
-					throw new Exception("Authentication token is incorrect.");
-				}
-				_dynamicDataProviderFactory.CacheDataProvider[$"applicationUser_{authenticationToken}"] = applicationUser;
-			}
-
-			if (applicationUser == null)
-			{
-				Logger.Error($"Contacts API Error :: AuthenticateApiUserByToken :: Authentication failed for token ${authenticationToken}.");
-				throw new Exception($"Authentication failed for token ${authenticationToken}.");
-			}
-
-			// Get your HttpConfiguration.
-			var config = GlobalConfiguration.Configuration;
-
-			var container = Container.Initialize(new List<Autofac.Module> { new ContactServiceModule() },
-				builder =>
-				{
-					// Register your Web API controllers.
-					builder.RegisterApiControllers(Assembly.GetExecutingAssembly());
-
-					// OPTIONAL: Register the Auto-fac filter provider.
-					builder.RegisterWebApiFilterProvider(config);
-
-					// OPTIONAL: Register the Auto-fac model binder provider.
-					builder.RegisterWebApiModelBinderProvider();
-				});
-
-			GlobalConfiguration.Configuration.DependencyResolver = new AutofacWebApiDependencyResolver(container);
-
-			return true;
-		}
-
-		private ApplicationUser GetApplicationUserFromCache(string authenticationToken)
-		{
-			if (string.IsNullOrWhiteSpace(authenticationToken))
-			{
-				return null;
-			}
-
-			//try authentication and get of application user
-			var applicationUser = (ApplicationUser)_dynamicDataProviderFactory.CacheDataProvider[
-				$"applicationUser_{authenticationToken}"];
-			if (applicationUser == null)
-			{
-				Logger.Error("Contacts API Error :: GetApplicationUserFromCache :: Authentication token is incorrect.");
-				throw new Exception("Authentication token is incorrect.");
-			}
-
-			return applicationUser;
-		}
-
-		#endregion Helper methods
 	}
 }

@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Utilities
 {
-	class ScrollApiUtility : BaseDataAccessLayer, IScrollApiUtility
+	public class ScrollApiUtility : BaseDataAccessLayer, IScrollApiUtility
 	{
 		private readonly IContactSortDescriptorProvider _contactSortDescriptorProvider;
 		private readonly IContactSearchFilterProvider _contactSearchFilterProvider;
@@ -32,7 +32,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Utilities
 		}
 
 		public async Task<IEnumerable<T>> GetWithBufferScrollAsync<T>(SearchDescriptor<T> searchDescriptor,
-			string scrollTimeout = "30s", int scrollPageStart = 0, int scrollPageSize = 1000) where T : class
+			string scrollTimeout = "60s", int scrollPageStart = 0, int scrollPageSize = 1000) where T : class
 		{
 			var elasticClient = ElasticSearchClientProvider.GetClient();
 			var searchResponse = await elasticClient.SearchAsync<T>(sd => searchDescriptor.Scroll(scrollTimeout)
@@ -67,7 +67,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Utilities
 		}
 
 		public async Task<Tuple<IEnumerable<T>, string>> GetAsync<T>(SearchDescriptor<T> searchDescriptor,
-			string scrollTimeout = "30s", int scrollPageStart = 0, int scrollPageSize = 100) where T : class
+			string scrollTimeout, int scrollPageStart, int scrollPageSize) where T : class
 		{
 			var elasticClient = ElasticSearchClientProvider.GetClient();
 			var searchResponse = await elasticClient.SearchAsync<T>(sd => searchDescriptor.Scroll(scrollTimeout)
@@ -77,7 +77,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Utilities
 		}
 
 		public async Task<Tuple<IEnumerable<T>, string>> GetWithScrollAsync<T>(string scrollId,
-			string scrollTimeout = "30s") where T : class
+			string scrollTimeout) where T : class
 		{
 			var elasticClient = ElasticSearchClientProvider.GetClient();
 			var searchResponse = await elasticClient.ScrollAsync<T>(scrollTimeout, scrollId);
@@ -86,7 +86,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Utilities
 		}
 
 		private static async Task<Tuple<IEnumerable<T>, string>> ProcessSearchResponseAsync<T>(
-			ISearchResponse<T> searchResponse, ElasticClient elasticClient)
+			ISearchResponse<T> searchResponse, IElasticClient elasticClient)
 			where T : class
 		{
 			if (!searchResponse.IsValid)

@@ -1,5 +1,5 @@
-﻿using System.Collections.Generic;
-using Gabriels.CRM.BusinessLayer.Entities.Agents;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Agents;
+using System.Collections.Generic;
 
 namespace Gabriels.CRM.ApplicationService.Models
 {

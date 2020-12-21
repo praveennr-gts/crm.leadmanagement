@@ -150,7 +150,7 @@
     <Compile Include="Controllers\DeletedContactsController.cs" />
     <Compile Include="Controllers\FilterAttributes\ThrottleAttribute.cs" />
     <Compile Include="Controllers\ListingController.cs" />
-    <Compile Include="Controllers\ProcessActionResult.cs" />
+    <Compile Include="Models\ProcessResultContacts.cs" />
     <Compile Include="Fakes\ApplicationUserProvider.cs" />
     <Compile Include="Fakes\ContactsApiApplicationUserProvider.cs" />
     <Compile Include="Global.asax.cs">
@@ -165,6 +165,8 @@
     <Compile Include="Models\ProcessResult.cs" />
     <Compile Include="Models\SearchType.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Utilities\AsyncPump.cs" />
+    <Compile Include="Utilities\AuthenticationManager.cs" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="favicon.ico" />
@@ -182,7 +184,6 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
-    <Folder Include="Views\DeletedContacts\" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">
@@ -204,6 +205,10 @@
     <ProjectReference Include="..\Gabriels.CRM.DataAccessLayerContracts\Gabriels.CRM.DataAccessLayerContracts.csproj">
       <Project>{D76E50A8-65AE-4E80-8869-357893D47399}</Project>
       <Name>Gabriels.CRM.DataAccessLayerContracts</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer\Gabriels.CRM.DataAccessLayer.csproj">
+      <Project>{4FF7FCD2-E3DE-4461-B1ED-541E651443DD}</Project>
+      <Name>Gabriels.CRM.DataAccessLayer</Name>
     </ProjectReference>
     <ProjectReference Include="..\Gabriels.CRM.ModuleContainer\Gabriels.CRM.ModuleContainer.csproj">
       <Project>{f2334e4c-7a4b-4412-ae17-8389c58ad275}</Project>
