@@ -277,6 +277,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			contact.DateCreated = contact.LastActive = _timeZoneBL.ConvertToServerTimeZone(
 				_timeZoneBL.ConvertStringToDateTime(DateTime.Now.ToString(CultureInfo.CurrentCulture)),
 				user.UTCOffsetMinutes).ToString();
+						
 
 			await ProcessCityRegionId(contact);
 
@@ -357,6 +358,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				contactInfo.Email = contactInfo.Emails.FirstOrDefault(e => e.Primary) != null
 					? contact.Emails.First(e => e.Primary).Email
 					: string.Empty;
+				contactInfo.DateModified = _timeZoneBL.ConvertToServerTimeZone(
+				_timeZoneBL.ConvertStringToDateTime(DateTime.Now.ToString(CultureInfo.CurrentCulture)),
+				user.UTCOffsetMinutes).GetValueOrDefault();
 
 				var duplicatedContacts = await GetDuplicatedContacts(contactInfo, user.AccountHierarchy);
 
@@ -469,6 +473,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			SetCompanyLeadFlag(contact);
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
+
 			var contactResultInfo = await _contactsDAL.UpdateContactAsync(contactInfo,
 				user.Website.IdWebsite, user.CurrentContext.IdAppUserContext);
 
