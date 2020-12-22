@@ -1407,7 +1407,8 @@ namespace LeadManagement.ajax
 				ConfluenceHelpEnabled = user.ConfluenceHelpEnabled,
 				LowResolutionLimit = user.LowResolutionLimit,
 				AuthorizeLogInAs = user.AuthorizeLogInAs,
-				ReferenceAgentId = user.ReferenceAgentId
+				ReferenceAgentId = user.ReferenceAgentId,
+				Year = user.Year
 			};
 		}
 	}

@@ -1,5 +1,4 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.Base;
-using System.Runtime.InteropServices;
 
 namespace Gabriels.CRM.BusinessLayer.Entities.Account
 {

@@ -1,5 +1,4 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Entities.Base;
-using Nest;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing
 {
