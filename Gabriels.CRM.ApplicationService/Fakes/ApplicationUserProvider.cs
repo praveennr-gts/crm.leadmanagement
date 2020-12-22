@@ -2,9 +2,9 @@
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.ModuleContainer;
 using System.Web;
-using Gabriels.CRM.Common.ContextDataProvider;
 
 namespace Gabriels.CRM.ApplicationService
 {

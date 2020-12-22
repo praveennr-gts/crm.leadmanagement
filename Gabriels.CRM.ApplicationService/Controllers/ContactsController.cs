@@ -110,11 +110,11 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					var result = await _contactsBL.GetContactsAsync(applicationUser.AccountHierarchy, agentEmail,
 						startDate, endDate, pageStart, pageSize);
 
-					var contacts = (result.Item1.Any()
+					var contacts = (result?.Item1 != null && result.Item1.Any()
 						? await ProcessContactsESInfo(result.Item1.ToList())
 						: new List<Contact>()).ToList();
-					var total = contacts.ToList().Count;
-					var scrollId = !string.IsNullOrWhiteSpace(result.Item2) ? result.Item2 : string.Empty;
+					var total = contacts.Count;
+					var scrollId = !string.IsNullOrWhiteSpace(result?.Item2) ? result.Item2 : string.Empty;
 
 					return new ProcessResultContacts
 					{

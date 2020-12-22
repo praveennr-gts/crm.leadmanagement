@@ -152,7 +152,6 @@
     <Compile Include="Controllers\ListingController.cs" />
     <Compile Include="Models\ProcessResultContacts.cs" />
     <Compile Include="Fakes\ApplicationUserProvider.cs" />
-    <Compile Include="Fakes\ContactsApiApplicationUserProvider.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
