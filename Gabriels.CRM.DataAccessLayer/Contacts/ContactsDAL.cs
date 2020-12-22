@@ -1089,7 +1089,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return await ExecuteAsync("usp_CRM_AppendLeadRecordAssociation", new { 
 				IdLead = idLead,
 				Message = message, 
-				idListing = idListing,
+				IdRecord = idListing,
 				Title = title,
 				PropertyThumbnail = propertyThumbnail,
 				Channel = channel
@@ -1098,7 +1098,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task<int> DeleteLeadListingAssociationAsync(int idLeadRecordAssociation, int idAppUserContext)
 		{
-			return await ExecuteAsync("usp_CRM_AppendLeadRecordAssociation", new
+			return await ExecuteAsync("usp_CRM_DeleteLeadRecordAssociation", new
 			{
 				IdLeadRecordAssociation = idLeadRecordAssociation,
 				IdAppUserContext = idAppUserContext
