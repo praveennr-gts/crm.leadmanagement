@@ -13,6 +13,7 @@ BEGIN
 		,a.IdAccountGroup
 		,IdAppUserContext = ISNULL(b.IdAppUserContext, c.IdAppUserContext)
 		,Name
+		,DefaultCC
 		,DefaultBCC
 		,Subject
 		,Body
