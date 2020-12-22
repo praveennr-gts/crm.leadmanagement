@@ -32,11 +32,11 @@ BEGIN
 		,CWL.Name
 		,d.WebsiteName
 	INTO #tmpleadtype
-	FROM [CRM].dbo.Lead A WITH (NOLOCK)
-	INNER JOIN [CRM].dbo.Configuration_LeadTypes B WITH (NOLOCK) ON A.IdLeadType = B.IdLeadType
-	INNER JOIN [CRM].dbo.Configuration_Website_LeadTypes CWL WITH(NOLOCK) ON B.IdLeadType = CWL.IdLeadType AND CWL.IdWebsite = 0
-	INNER JOIN [CRM].dbo.Contact C WITH (NOLOCK) ON A.IdContact = C.IdContact
-	INNER JOIN [CRM].dbo.Cache_ParentAccounts D ON C.IdAccountGroup = D.IdAccountGroup
+	FROM dbo.Lead A WITH (NOLOCK)
+	INNER JOIN dbo.Configuration_LeadTypes B WITH (NOLOCK) ON A.IdLeadType = B.IdLeadType
+	INNER JOIN dbo.Configuration_Website_LeadTypes CWL WITH(NOLOCK) ON B.IdLeadType = CWL.IdLeadType AND CWL.IdWebsite = 0
+	INNER JOIN dbo.Contact C WITH (NOLOCK) ON A.IdContact = C.IdContact
+	INNER JOIN dbo.Cache_ParentAccounts D ON C.IdAccountGroup = D.IdAccountGroup
 		AND C.IdAccount = D.IdAccount
 	ORDER BY D.IdWebsite
 
@@ -48,18 +48,18 @@ BEGIN
 	SELECT e.WebsiteName
 		,e.Name
 		,COUNT(A.IdLead)
-	FROM [CRM].dbo.Lead A WITH (NOLOCK)
-	INNER JOIN [CRM].dbo.Configuration_LeadTypes B WITH (NOLOCK) ON A.IdLeadType = B.IdLeadType
-	INNER JOIN [CRM].dbo.Configuration_Website_LeadTypes CWL WITH(NOLOCK) ON B.IdLeadType = CWL.IdLeadType AND CWL.IdWebsite = 0
-	INNER JOIN [CRM].dbo.Contact C WITH (NOLOCK) ON A.IdContact = C.IdContact
-	INNER JOIN [CRM].dbo.Cache_ParentAccounts D ON C.IdAccountGroup = D.IdAccountGroup
+	FROM dbo.Lead A WITH (NOLOCK)
+	INNER JOIN dbo.Configuration_LeadTypes B WITH (NOLOCK) ON A.IdLeadType = B.IdLeadType
+	INNER JOIN dbo.Configuration_Website_LeadTypes CWL WITH(NOLOCK) ON B.IdLeadType = CWL.IdLeadType AND CWL.IdWebsite = 0
+	INNER JOIN dbo.Contact C WITH (NOLOCK) ON A.IdContact = C.IdContact
+	INNER JOIN dbo.Cache_ParentAccounts D ON C.IdAccountGroup = D.IdAccountGroup
 		AND C.IdAccount = D.IdAccount
 	INNER JOIN #tmpleadtype e ON CWL.Name = e.Name
 		AND D.IdWebsite = e.IdWebsite
 	WHERE Convert(DATE, c.DateCreated) = convert(DATE, GETDATE() - 1)
 		AND NOT EXISTS (
 			SELECT IdLead
-			FROM [CRM].dbo.LeadActivity
+			FROM dbo.LeadActivity
 			WHERE IdLead = A.Idlead
 				AND ActivityType = 1000
 			)
@@ -70,18 +70,18 @@ BEGIN
 			SELECT e.WebsiteName
 				,e.Name
 				,COUNT(A.IdLead)
-			FROM [CRM].dbo.Lead A WITH (NOLOCK)
-			INNER JOIN [CRM].dbo.Configuration_LeadTypes B WITH (NOLOCK) ON A.IdLeadType = B.IdLeadType
-			INNER JOIN [CRM].dbo.Configuration_Website_LeadTypes CWL WITH(NOLOCK) ON B.IdLeadType = CWL.IdLeadType AND CWL.IdWebsite = 0
-			INNER JOIN [CRM].dbo.Contact C WITH (NOLOCK) ON A.IdContact = C.IdContact
-			INNER JOIN [CRM].dbo.Cache_ParentAccounts D ON C.IdAccountGroup = D.IdAccountGroup
+			FROM dbo.Lead A WITH (NOLOCK)
+			INNER JOIN dbo.Configuration_LeadTypes B WITH (NOLOCK) ON A.IdLeadType = B.IdLeadType
+			INNER JOIN dbo.Configuration_Website_LeadTypes CWL WITH(NOLOCK) ON B.IdLeadType = CWL.IdLeadType AND CWL.IdWebsite = 0
+			INNER JOIN dbo.Contact C WITH (NOLOCK) ON A.IdContact = C.IdContact
+			INNER JOIN dbo.Cache_ParentAccounts D ON C.IdAccountGroup = D.IdAccountGroup
 				AND C.IdAccount = D.IdAccount
 			INNER JOIN #tmpleadtype e ON CWL.Name = e.Name
 				AND D.IdWebsite = e.IdWebsite
 			WHERE Convert(DATE, c.DateCreated) = convert(DATE, GETDATE() - 2)
 				AND NOT EXISTS (
 					SELECT IdLead
-					FROM [CRM].dbo.LeadActivity
+					FROM dbo.LeadActivity
 					WHERE IdLead = A.Idlead
 						AND ActivityType = 1000
 					)
@@ -95,18 +95,18 @@ BEGIN
 		SELECT e.WebsiteName
 			,e.Name
 			,COUNT(A.IdLead) AS idlead
-		FROM [CRM].dbo.Lead A WITH (NOLOCK)
-		INNER JOIN [CRM].dbo.Configuration_LeadTypes B WITH (NOLOCK) ON A.IdLeadType = B.IdLeadType
-		INNER JOIN [CRM].dbo.Configuration_Website_LeadTypes CWL WITH(NOLOCK) ON B.IdLeadType = CWL.IdLeadType AND CWL.IdWebsite = 0
-		INNER JOIN [CRM].dbo.Contact C WITH (NOLOCK) ON A.IdContact = C.IdContact
-		INNER JOIN [CRM].dbo.Cache_ParentAccounts D ON C.IdAccountGroup = D.IdAccountGroup
+		FROM dbo.Lead A WITH (NOLOCK)
+		INNER JOIN dbo.Configuration_LeadTypes B WITH (NOLOCK) ON A.IdLeadType = B.IdLeadType
+		INNER JOIN dbo.Configuration_Website_LeadTypes CWL WITH(NOLOCK) ON B.IdLeadType = CWL.IdLeadType AND CWL.IdWebsite = 0
+		INNER JOIN dbo.Contact C WITH (NOLOCK) ON A.IdContact = C.IdContact
+		INNER JOIN dbo.Cache_ParentAccounts D ON C.IdAccountGroup = D.IdAccountGroup
 			AND C.IdAccount = D.IdAccount
 		INNER JOIN #tmpleadtype e ON CWL.Name = e.Name
 			AND D.IdWebsite = e.IdWebsite
 		WHERE Convert(DATE, c.DateCreated) = convert(DATE, GETDATE() - 2)
 			AND NOT EXISTS (
 				SELECT IdLead
-				FROM [CRM].dbo.LeadActivity
+				FROM dbo.LeadActivity
 				WHERE IdLead = A.Idlead
 					AND ActivityType = 1000
 				)
