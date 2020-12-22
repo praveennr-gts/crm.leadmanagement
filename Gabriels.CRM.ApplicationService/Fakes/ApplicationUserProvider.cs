@@ -32,19 +32,18 @@ namespace Gabriels.CRM.ApplicationService
 				}
 			}
 
-			return idWebsite != 0
-				? new ApplicationUser
+			var appUser = !string.IsNullOrWhiteSpace(externalAuthenticationToken)
+				? (ApplicationUser) Container.Resolve<IDynamicDataProviderFactory>()
+					.CacheDataProvider[$"applicationUser_{externalAuthenticationToken}"]
+				: null;
+			return appUser ?? new ApplicationUser
+			{
+				Website = new Website
 				{
-					Website = new Website
-					{
-						IdWebsite = idWebsite,
-						ClientIdWebsite = idWebsite
-					}
+					IdWebsite = idWebsite,
+					ClientIdWebsite = idWebsite
 				}
-				: (!string.IsNullOrWhiteSpace(externalAuthenticationToken)
-					? Container.Resolve<IDynamicDataProviderFactory>()
-						.CacheDataProvider[$"applicationUser_{externalAuthenticationToken}"]
-					: null);
+			};
 		}
 	}
 }
