@@ -10,7 +10,7 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_Report_GetListingShowing_Willoughby] @IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 	,@StartDate DATETIME
 	,@EndDate DATETIME
 	,@IdAgent NVARCHARTVP READONLY

@@ -1,14 +1,9 @@
 SET ANSI_NULLS ON
 GO
-
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_GetExchangeSyncAppUserByAuthenticationToken') IS NOT NULL
-	DROP PROCEDURE usp_Utility_GetExchangeSyncAppUserByAuthenticationToken
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_GetExchangeSyncAppUserByAuthenticationToken] @AuthenticationToken VARCHAR(500)
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetExchangeSyncAppUserByAuthenticationToken] @AuthenticationToken VARCHAR(500)
 	,@SyncType INT
 	,@SyncProviderType INT = 1
 AS
@@ -66,25 +61,8 @@ BEGIN
 					)
 				THEN 'Y'
 			WHEN @SyncType = 20
-				AND EXISTS (
-					SELECT a.IdContact
-					FROM dbo.Contact a WITH (NOLOCK)
-					WHERE a.IdAccountGroup = k.IdAccountGroup
-						AND a.IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](k.IdAccountGroup, k.IdAccount)
-						AND a.IdAgent = k.IdAgent
-						AND (
-							(
-								a.DateModified >= ISNULL(ae.ExchangeSyncContactFolderLastSyncTimeStamp, 0)
-								AND @SyncProviderType = 1
-								)
-							OR (
-								a.DateModified >= ISNULL(ae.ExchangeServerSyncContactFolderLastSyncTimeStamp, 0)
-								AND @SyncProviderType = 3
-								)
-							)
-					)
-				THEN 'Y'
-			ELSE 'N'
+				THEN 'N'
+			ELSE 'N' 
 			END AS ShouldSyncXcelerateToExchange
 		,CASE 
 			WHEN @SyncProviderType = 1
@@ -93,6 +71,8 @@ BEGIN
 							THEN ae.ExchangeSyncCalendarLastModifiedToken
 						WHEN @SyncType = 20
 							THEN ae.ExchangeSyncContactFolderLastModifiedToken
+						WHEN @SyncType = 40
+							THEN ae.ExchangeSyncInboxLastModifiedToken 
 						ELSE ExchangeSyncSentMailFolderLastModifiedToken
 						END
 			ELSE CASE 
@@ -100,6 +80,8 @@ BEGIN
 						THEN ae.ExchangeServerSyncCalendarLastModifiedToken
 					WHEN @SyncType = 20
 						THEN ae.ExchangeServerSyncContactFolderLastModifiedToken
+					WHEN @SyncType = 40
+							THEN ae.ExchangeServerSyncInboxLastModifiedToken  
 					ELSE ExchangeServerSyncSentMailFolderLastModifiedToken
 					END
 			END AS 'ExchangeSyncLastModifiedToken'
@@ -110,6 +92,8 @@ BEGIN
 							THEN ISNULL(ae.ExchangeSyncCalendarLastSyncTimeStamp, '1970/1/1')
 						WHEN @SyncType = 20
 							THEN ISNULL(ae.ExchangeSyncContactFolderLastSyncTimeStamp, '1970/1/1')
+						WHEN @SyncType = 40
+							THEN ISNULL(ae.ExchangeSyncInboxLastSyncTimeStamp , '1970/1/1')
 						ELSE ISNULL(ae.ExchangeSyncSentMailFolderLastSyncTimeStamp, '1970/1/1')
 						END
 			ELSE CASE 
@@ -117,6 +101,8 @@ BEGIN
 						THEN ISNULL(ae.ExchangeServerSyncCalendarLastSyncTimeStamp, '1970/1/1')
 					WHEN @SyncType = 20
 						THEN ISNULL(ae.ExchangeServerSyncContactFolderLastSyncTimeStamp, '1970/1/1')
+					WHEN @SyncType = 40
+							THEN ISNULL(ae.ExchangeServerSyncInboxLastSyncTimeStamp  , '1970/1/1')
 					ELSE ISNULL(ae.ExchangeServerSyncSentMailFolderLastSyncTimeStamp, '1970/1/1')
 					END
 			END AS 'ExchangeSyncLastSyncTimeStamp'
@@ -130,13 +116,18 @@ BEGIN
 		,ae.ExchangeServerLogin
 		,ae.ExchangeServer
 		,ae.ExchangeServerPassword
+		,ae.ExchangeAutoSyncEnabled
+		,k.AccountHierarchy
+		,CP.IdWebsite
+		,k.IdAppUserContext
 	FROM dbo.vw_AppUser_AppUserContexts k WITH (NOLOCK)
+	INNER JOIN Cache_ParentAccounts CP ON k.IdAccountGroup = CP.IdAccountGroup AND k.IdAccount = CP.IdAccount
 	INNER JOIN AppUser_ExchangeSync ae WITH (NOLOCK) ON ae.IdAppUser = k.IdAppUser
 	WHERE k.AuthenticationToken = @AuthenticationToken
 		AND k.DefaultContext = 1
 END
 GO
 
-GRANT EXEC
-	ON [dbo].usp_Utility_GetExchangeSyncAppUserByAuthenticationToken
-	TO [crm]
+GRANT EXEC ON [usp_Utility_GetExchangeSyncAppUserByAuthenticationToken]
+TO CRM
+GO

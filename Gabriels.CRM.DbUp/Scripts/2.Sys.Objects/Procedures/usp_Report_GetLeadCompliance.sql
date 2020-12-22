@@ -4,14 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetLeadCompliance') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetLeadCompliance
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetLeadCompliance] --10,1145,''
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetLeadCompliance] --10,1145,''
 	@IdAccountGroup INT,
 	@IdAccount INT,
-	@IdUser INT
+	@IdAppUserContext INT
 AS
 BEGIN
 	
@@ -40,11 +36,10 @@ BEGIN
 	AND D.IdAccountGroup = @IdAccountGroup
 	AND D.IdAccount = @IdAccount
 	
-END	
+END
 
 GO
 
 GRANT EXEC
 	ON [dbo].usp_Report_GetLeadCompliance
 	TO [crm]
-

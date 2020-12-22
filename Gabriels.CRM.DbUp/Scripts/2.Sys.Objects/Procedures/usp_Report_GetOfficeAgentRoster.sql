@@ -11,7 +11,7 @@ GO
 CREATE PROCEDURE [dbo].[usp_Report_GetOfficeAgentRoster]
 	@IdAccountgroup INT,
 	@IdAccount INT,
-	@IdUser INT,
+	@IdAppUserContext INT,
 	@IdAgent NVARCHARTVP READONLY,
 	@OfficeIdAccount INT = NULL
 AS

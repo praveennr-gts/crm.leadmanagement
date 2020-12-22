@@ -4,15 +4,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetUnlimitedSirFormSubmission') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetUnlimitedSirFormSubmission
-GO
-
-CREATE  PROCEDURE [dbo].[usp_Report_GetUnlimitedSirFormSubmission]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetUnlimitedSirFormSubmission]
 
 @IdAccountGroup INT,
 @IdAccount INT,
-@IdUser INT,
+@IdAppUserContext INT,
 @StartDate DATETIME,
 @EndDate DATETIME,
 @IdAgent VARCHAR(50) = NULL
@@ -58,4 +54,3 @@ GO
 GRANT EXEC
 	ON [dbo].usp_Report_GetUnlimitedSirFormSubmission
 	TO [crm]
-

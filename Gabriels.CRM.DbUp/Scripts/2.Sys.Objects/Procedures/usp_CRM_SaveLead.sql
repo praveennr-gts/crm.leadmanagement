@@ -1096,6 +1096,7 @@ BEGIN
 					,Email
 					,Phone
 					,DateCreated
+					,DateModified
 					,Active
 					,ExtraInfo --,Tag
 					,IdContactStatus
@@ -1117,6 +1118,11 @@ BEGIN
 						WHEN @IdWebsite = 479
 							THEN dbo.udf_CRM_GetUTCAdjustedDateTime(@IdAccountGroup, @PrimaryAccount, @DateCreated, NULL)
 						ELSE @DateCreated
+						END
+					,CASE 
+						WHEN @IdWebsite = 479
+							THEN dbo.udf_CRM_GetUTCAdjustedDateTime(@IdAccountGroup, @PrimaryAccount, Getdate(), NULL)
+						ELSE GetDate()
 						END
 					,1
 					,@ExtraInfo
@@ -1420,10 +1426,11 @@ BEGIN
 					SET @EnableRouting = 'N'
 
 				-----Kurfis Lead Routing Check
-				--IF @IdAccountgroup = 10
-				--  AND @PrimaryAccount = 749
-				--  AND @ProcessingTitle = @Title
-				--  SET @EnableRouting = 'Y'
+				IF @IdAccountgroup = 10
+				  AND @PrimaryAccount = 749
+				  AND @ListingPrice >=1000000
+				  SET @EnableRouting = 'N'
+
 				IF @EnableRouting = 'Y'
 				BEGIN
 					IF @Email NOT LIKE '%gtstest%'
@@ -2182,6 +2189,7 @@ BEGIN
 		--			@DateCreated = @DateCreated
 		--	END
 END
+
 GO
 
 GRANT EXEC

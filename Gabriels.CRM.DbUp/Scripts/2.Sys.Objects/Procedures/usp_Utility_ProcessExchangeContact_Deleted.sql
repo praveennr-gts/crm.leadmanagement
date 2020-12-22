@@ -4,19 +4,16 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_ProcessExchangeContact') IS NOT NULL
-	DROP PROCEDURE usp_Utility_ProcessExchangeContact
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_ProcessExchangeContact]  @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_ProcessExchangeContact_Deleted] @IdAppUserContext INT
 	,@SyncProviderType INT = 1
 AS
 BEGIN
-	DECLARE @IdAccount INT, @AuthenticationToken VARCHAR(500)
+	DECLARE @IdAccount INT
+		,@AuthenticationToken VARCHAR(500)
 
 	SELECT @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount)
-			,@AuthenticationToken = AuthenticationToken
-	FROM vw_AppUser_AppUserContexts 
+		,@AuthenticationToken = AuthenticationToken
+	FROM vw_AppUser_AppUserContexts
 	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT a.IdAgent
@@ -24,17 +21,13 @@ BEGIN
 		,a.IdAccountGroup
 		,a.IdContact
 		,ISNULL(a.Firstname, '') + ' ' + ISNULL(a.LastName, '') AS Name
-		,ce.Email AS ContactEmail
-		,cp.Phone
+		,'' AS ContactEmail
+		,'' AS Phone
 		,a.Active
 		,CONVERT(VARCHAR, a.DateCreated, 20) AS DateCreated
 		,ISNULL(ces.ExternalSyncId, '') AS ExternalSyncId
 		,ISNULL(a.DateModified, '') AS DateModified
 	FROM dbo.Contact a WITH (NOLOCK)
-	LEFT JOIN ContactEmails ce WITH (NOLOCK) ON a.IdContact = ce.IdContact
-		AND ce.[Primary] = 1
-	LEFT JOIN ContactPhones cp WITH (NOLOCK) ON a.IdContact = cp.IdContact
-		AND cp.[Primary] = 1
 	LEFT JOIN Contact_ExternalSync ces WITH (NOLOCK) ON a.IdContact = ces.IdContact
 		AND ces.SyncProviderType = @SyncProviderType
 	INNER JOIN vw_AppUser_AppUserContexts au WITH (NOLOCK) ON a.IdAccountGroup = au.IdAccountGroup
@@ -44,7 +37,8 @@ BEGIN
 			)
 		AND a.IdAccount = @IdAccount
 	INNER JOIN dbo.AppUser_ExchangeSync ag WITH (NOLOCK) ON au.IdAppUser = ag.IdAppUser
-	WHERE (
+	WHERE a.Active = 0
+		AND (
 			(
 				@SyncProviderType = 1
 				AND ag.ExchangeSyncEnabled = 1
@@ -65,8 +59,11 @@ BEGIN
 				)
 			)
 		AND au.AuthenticationToken = @AuthenticationToken
+		AND au.DefaultContext = 1
 END
-
 GO
-GRANT EXECUTE ON [dbo].[usp_Utility_ProcessExchangeContact] TO [crm]
+
+GRANT EXECUTE
+	ON [dbo].[usp_Utility_ProcessExchangeContact_Deleted]
+	TO [crm]
 GO
