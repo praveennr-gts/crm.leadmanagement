@@ -33,8 +33,10 @@ BEGIN
 		AND auc.DefaultContext = 1
 		AND auc.IdAccountGroup = @IdAccountGroup
 		AND (@IdAgent IS NULL OR c.IdAgent = @IdAgent)
-		AND (c.DateModified is NULL OR c.DateModified = '' OR @StartDateModified < c.DateModified)
-		AND (c.DateModified is NULL OR c.DateModified = '' OR @EndDateModified is NULL OR @EndDateModified < c.DateModified)
+		AND (ISNULL(c.DateModified,'') = '' 
+		    OR (@StartDateModified <  c.DateModified 
+		        AND (@EndDateModified > c.DateModified 
+		            OR ISNULL(@EndDateModified,'')='')))
 END
 GO
 
