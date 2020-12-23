@@ -537,7 +537,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 							{
 								ListingPreferences = (await resultSets.ReadAsync<ListingPreferenceInfo>()).ToList()
 							};
-							result.RenterPreference.Budget = (await resultSets.ReadAsync<decimal>()).FirstOrDefault();
+							result.RenterPreference.Budget = (await resultSets.ReadAsync<decimal?>()).FirstOrDefault();
 							result.LandlordPreference = new LandlordPreferenceInfo
 							{
 								ListingPreferences = (await resultSets.ReadAsync<ListingPreferenceInfo>()).ToList()
