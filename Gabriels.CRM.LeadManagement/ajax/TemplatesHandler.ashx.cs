@@ -54,6 +54,8 @@ namespace LeadManagement.ajax
 		private const string GetSharingFilterOffices = "GetSharingFilterOffices";
 		private const string GetSharingFilterRoles = "GetSharingFilterRoles";
 
+		private const string GetTemplateFooterHtml = "GetTemplateFooterHtml";
+
 		public ITemplatesBL TemplatesBL { get; set; }
 		public IAccountBL AccountBL { get; set; }
 
@@ -704,6 +706,19 @@ namespace LeadManagement.ajax
 							Data = new
 							{
 								terms = result
+							}
+						};
+					}
+				case GetTemplateFooterHtml:
+					{
+						var result = await TemplatesBL.GetTemplateFooterHtmlAsync();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = "Success",
+							Data = new
+							{
+								templateFooterHtml = result
 							}
 						};
 					}
