@@ -7,7 +7,7 @@ GO
 CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetListingShowing] 
 	@IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 	,@StartDate DATETIME
 	,@EndDate DATETIME
 	,@IdAgent NVARCHARTVP READONLY
@@ -24,7 +24,7 @@ BEGIN
 
 	Select @AccountHierarchy = AccountHierarchy
 	From AppUser_Contexts WITH(NOLOCK)
-	Where IdAppUserContext=@IdUser	
+	Where IdAppUserContext=@IdAppUserContext	
 
 	--------------------------------------------------------
 	-- Create Temp Tables

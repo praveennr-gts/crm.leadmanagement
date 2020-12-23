@@ -35,6 +35,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@SqFeetInterior INT = NULL
 	,@AppointmentType NVARCHAR(64) = NULL
 	,@IsFromMobileApp BIT = 0
+	,@IdMLS NVARCHAR(100) = NULL
 AS
 BEGIN
 	-------------------------------------------------------------------------------------------------------------------------
@@ -98,6 +99,7 @@ BEGIN
 		,@EnableNewLeadContacttype BIT = 0
 		,@ClientIdWebsite INT
 		,@BrokerEmail NVARCHAR(100)
+		,@IdListing_ThirdParty NVARCHAR(50)
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -1084,6 +1086,12 @@ BEGIN
 					SET @LastName = substring(@Name, len(@Name) - CHARINDEX(' ', REVERSE(@Name)) + 2, len(@Name))
 				END
 
+				IF (ISNULL(@IdMLS,'') <> '')
+				BEGIN
+				SET @IdListing_ThirdParty = (SELECT TOP 1 CAST(IdWebsite as VARCHAR)+'-'+REPLACE(Substring(IdListing,charindex('-l-',IdListing),LEN(IdListing)),'-l-','') 
+									FROM [vw_ALL_Endeca_Listings] WITH(NOLOCK) WHERE IdMLS = @IdMLS and IdWebsite = @ClientIdWebsite)
+				END
+
 				--------------------------------------------
 				-- Add Contact
 				--------------------------------------------
@@ -1096,6 +1104,7 @@ BEGIN
 					,Email
 					,Phone
 					,DateCreated
+					,DateModified
 					,Active
 					,ExtraInfo --,Tag
 					,IdContactStatus
@@ -1117,6 +1126,11 @@ BEGIN
 						WHEN @IdWebsite = 479
 							THEN dbo.udf_CRM_GetUTCAdjustedDateTime(@IdAccountGroup, @PrimaryAccount, @DateCreated, NULL)
 						ELSE @DateCreated
+						END
+					,CASE 
+						WHEN @IdWebsite = 479
+							THEN dbo.udf_CRM_GetUTCAdjustedDateTime(@IdAccountGroup, @PrimaryAccount, Getdate(), NULL)
+						ELSE GetDate()
 						END
 					,1
 					,@ExtraInfo
@@ -1370,10 +1384,11 @@ BEGIN
 					,DateCreated
 					,IdLogMPSEmail
 					,AppointmentType
+					,IdMLS
 					)
 				VALUES (
 					@IdLead
-					,@IdRecord
+					,CASE WHEN (ISNULL(@IdListing_ThirdParty,'') <> '') THEN @IdListing_ThirdParty ELSE @IdRecord END
 					,@RecordType
 					,@Message
 					,@SEOUrl
@@ -1381,6 +1396,7 @@ BEGIN
 					,@DateCreated
 					,@IdLogMPSEmail
 					,@AppointmentType
+					,@IdMLS+'^'+@ClientIdWebsite
 					)
 
 				SET @LeadRecordAssociation = 1
@@ -1420,10 +1436,11 @@ BEGIN
 					SET @EnableRouting = 'N'
 
 				-----Kurfis Lead Routing Check
-				--IF @IdAccountgroup = 10
-				--  AND @PrimaryAccount = 749
-				--  AND @ProcessingTitle = @Title
-				--  SET @EnableRouting = 'Y'
+				IF @IdAccountgroup = 10
+				  AND @PrimaryAccount = 749
+				  AND @ListingPrice >=1000000
+				  SET @EnableRouting = 'N'
+
 				IF @EnableRouting = 'Y'
 				BEGIN
 					IF @Email NOT LIKE '%gtstest%'
@@ -1673,10 +1690,11 @@ BEGIN
 					,DateCreated
 					,IdLogMPSEmail
 					,AppointmentType
+					,IdMLS
 					)
 				VALUES (
 					@IdLead
-					,@IdRecord
+					,CASE WHEN (ISNULL(@IdListing_ThirdParty,'') <> '') THEN @IdListing_ThirdParty ELSE @IdRecord END
 					,@RecordType
 					,@Message
 					,@SEOUrl
@@ -1684,6 +1702,7 @@ BEGIN
 					,@DateCreated
 					,@IdLogMPSEmail
 					,@AppointmentType
+					,@IdMLS+'^'+@ClientIdWebsite
 					)
 			END
 
@@ -2182,6 +2201,7 @@ BEGIN
 		--			@DateCreated = @DateCreated
 		--	END
 END
+
 GO
 
 GRANT EXEC

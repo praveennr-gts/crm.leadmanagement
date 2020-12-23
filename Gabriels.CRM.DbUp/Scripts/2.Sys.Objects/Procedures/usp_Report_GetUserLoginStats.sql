@@ -4,14 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetUserLoginStats') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetUserLoginStats
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetUserLoginStats]  
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetUserLoginStats]  
 	@IdAccountGroup INT,
 	@IdAccount INT,
-	@IdUser INT,
+	@IdAppUserContext INT,
 	@StartDate date,
 	@EndDate Date
 AS
@@ -29,7 +25,7 @@ BEGIN
 
 	Select @AccountHierarchy = AccountHierarchy
 	From dbo.vw_AppUser_AppUserContexts WITH(NOLOCK)
-	Where IdAppUserContext = @IdUser
+	Where IdAppUserContext = @IdAppUserContext
 	--------------------------------------------------------
 	-- Temporary Tables
 	--------------------------------------------------------
@@ -115,11 +111,10 @@ BEGIN
 	where [Login Count]<>0
 	ORDER BY [Login Count] DESC, [Last Login] DESC
 	
-	
 END
 
 GO
 
-GRANT EXEC 
+GRANT EXEC
 	ON [dbo].usp_Report_GetUserLoginStats
 	TO [crm]

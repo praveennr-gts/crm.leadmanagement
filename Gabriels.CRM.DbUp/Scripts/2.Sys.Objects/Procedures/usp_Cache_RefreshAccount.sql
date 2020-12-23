@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Cache_RefreshAccount') IS NOT NULL
-	DROP PROCEDURE usp_Cache_RefreshAccount
-GO
-
-CREATE PROCEDURE [dbo].[usp_Cache_RefreshAccount]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Cache_RefreshAccount]
 AS
 BEGIN
 	INSERT INTO [ext].[vw_Refresh_Log] (Message)
@@ -44,6 +40,7 @@ BEGIN
 		FROM dbo.vw_Admin_AccountGroup WITH (NOLOCK)
 		WHERE AdminGroupID IN (
 				1
+				,2
 				,3
 				,5
 				,8
@@ -881,9 +878,7 @@ BEGIN
 	FROM [ext].[vw_Refresh_Log]
 	WHERE DATEDIFF(dd, LogDateTime, GETDATE()) > 30
 END
-
 GO
-
 GRANT EXEC
 	ON [dbo].usp_Cache_RefreshAccount
 	TO [crm]

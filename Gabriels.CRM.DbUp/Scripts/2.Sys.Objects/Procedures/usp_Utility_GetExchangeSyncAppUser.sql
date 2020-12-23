@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_GetExchangeSyncAppUser') IS NOT NULL
-	DROP PROCEDURE usp_Utility_GetExchangeSyncAppUser
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_GetExchangeSyncAppUser] @SyncType INT = 10
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetExchangeSyncAppUser] @SyncType INT = 10
 	,-- 10 Calendar, 20 Contact, 30 Sent Email
 	@SyncProviderType INT = 1
 AS
@@ -184,6 +180,48 @@ BEGIN
 				)
 			AND ae.EnableEmailSync = 1
 			AND k.DefaultContext = 1
+
+	IF @SyncType = 40
+		SELECT k.IdAppUser
+			,IdAccountGroup
+			,dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) AS IdAccount
+			,CASE RecordType
+				WHEN 2
+					THEN IdAgent
+				WHEN 3
+					THEN ''
+				END AS IdAgent
+			,AuthenticationToken
+			,'' AS 'ExchangeSyncInboxEmail'
+			,'N' AS ShouldSyncXcelerateToExchange
+			,CASE 
+				WHEN @SyncProviderType = 1
+					THEN ISNULL(ae.ExchangeSyncInboxLastSyncTimeStamp, '1970/1/1')
+				ELSE ISNULL(ae.ExchangeServerSyncInboxLastSyncTimeStamp, '1970/1/1')
+				END AS 'ExchangeSyncLastSyncTimeStamp'
+		FROM dbo.vw_AppUser_AppUserContexts k WITH (NOLOCK)
+		INNER JOIN dbo.AppUser_ExchangeSync ae WITH (NOLOCK) ON k.IdAppUser = ae.IdAppUser
+		WHERE (
+				(
+					@SyncProviderType = 1
+					AND ae.ExchangeSyncEnabled = 1
+					)
+				OR (
+					ExchangeServerSyncEnabled = 1
+					AND @SyncProviderType = 3
+					)
+				)
+			AND NOT EXISTS (
+				SELECT 1
+				FROM dbo.LogFailedExchangeSync WITH (NOLOCK)
+				WHERE IdAppuser = ae.IdAppUser
+					AND SyncType = 40
+					AND SyncProviderType = @SyncProviderType
+				)
+			AND ae.EnableEmailSync = 1
+			AND k.DefaultContext = 1
+
+
 END
 GO
 

@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_BulkUpdateContacts_ContactTypes') IS NOT NULL
-	DROP PROCEDURE usp_CRM_BulkUpdateContacts_ContactTypes
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_BulkUpdateContacts_ContactTypes] @IdContacts IntTVP ReadOnly
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_BulkUpdateContacts_ContactTypes] @IdContacts IntTVP ReadOnly
 	,@IdAppUser INT
 	,@ContactTypes ContactTypeTVP ReadOnly
 AS
@@ -83,6 +79,11 @@ BEGIN
 	FROM Lead a
 	INNER JOIN @IdContacts b ON a.IdContact = b.Value
 
+	UPDATE a
+	Set a.DateModified = Getdate()
+	From Contact a
+	INNER JOIN @IdContacts b ON a.IdContact = b.Value
+
 	INSERT INTO ContactChangeLogs (
 		IdContact
 		,Action
@@ -97,6 +98,7 @@ BEGIN
 		,getdate()
 	FROM @IdContacts
 END
+
 GO
 
 GRANT EXEC

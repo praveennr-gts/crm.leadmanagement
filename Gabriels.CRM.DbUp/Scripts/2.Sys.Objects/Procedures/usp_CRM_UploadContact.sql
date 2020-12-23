@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_UploadContact') IS NOT NULL
-	DROP PROCEDURE usp_CRM_UploadContact
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_UploadContact] @IdAgent VARCHAR(50)
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UploadContact] @IdAgent VARCHAR(50)
 	,@IdAccount INT
 	,@IdAccountGroup INT
 	,@IdAppUserContext INT = NULL
@@ -560,9 +556,9 @@ BEGIN
 			,DateAdded
 			)
 		SELECT RP.IdContact
-			,RP.Budget
+			,RP.RenterBudget
 			,@DateAdded
-		FROM RenterPreference RP WITH (NOLOCK)
+		FROM RenterBudget RP WITH (NOLOCK)
 		INNER JOIN #Contacts C ON C.IdContact = RP.IdContact
 		WHERE C.ActionType = 'UPDATE'
 
@@ -971,34 +967,22 @@ BEGIN
 			AND CP.IdContact IS NULL
 
 		UPDATE RP
-		SET RP.Budget = C.RenterBudget
-		FROM RenterPreference RP WITH (NOLOCK)
+		SET RP.RenterBudget = C.RenterBudget
+		FROM RenterBudget RP WITH (NOLOCK)
 		INNER JOIN #Contacts C ON RP.IdContact = C.IdContact
 		WHERE ISNULL(C.RenterBudget, 0) > 0
 
-		INSERT INTO RenterPreference (
+		INSERT INTO RenterBudget (
 			IdContact
-			,Budget
-			,Address1
-			,Country
-			,City
-			,Zip
-			,Bedrooms
-			,Bathrooms
+			,RenterBudget
 			)
 		SELECT C.IdContact
 			,C.RenterBudget
-			,'' ---Address1
-			,'' ---Country
-			,'' ---City
-			,'' ---Zip
-			,0 ---Bedrooms
-			,0 ---Bathrooms
 		FROM #Contacts C
 		INNER JOIN Contact_ContactTypes CCT WITH (NOLOCK) ON CCT.[NAME] = 'Renter'
 		INNER JOIN ContactTypes CT WITH (NOLOCK) ON C.IdContact = CT.IdContact
 			AND CCT.IdContactType = CT.IdContactType
-		LEFT JOIN RenterPreference RP WITH (NOLOCK) ON C.IdContact = RP.IdContact
+		LEFT JOIN RenterBudget RP WITH (NOLOCK) ON C.IdContact = RP.IdContact
 		WHERE ISNULL(C.RenterBudget, 0) > 0
 			AND RP.IdContact IS NULL
 
@@ -1221,14 +1205,14 @@ BEGIN
 		WHERE AC.DateAdded = @DateAdded
 
 		DELETE C
-		FROM RenterPreference C
+		FROM RenterBudget C
 		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
 		WHERE T.ActionType = 'INSERT'
 			OR ISNULL(T.RenterBudget, 0) <> 0
 
 		UPDATE CP
-		SET CP.Budget = AC.Budget
-		FROM RenterPreference CP
+		SET CP.RenterBudget = AC.Budget
+		FROM RenterBudget CP
 		INNER JOIN #Contacts T ON CP.IdContact = T.IdContact
 		INNER JOIN Archive_RenterPreference_Upload AC ON AC.IdContact = T.IdContact
 		WHERE AC.DateAdded = @DateAdded

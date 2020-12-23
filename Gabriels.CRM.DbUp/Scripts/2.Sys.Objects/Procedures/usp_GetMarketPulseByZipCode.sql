@@ -24,12 +24,6 @@ BEGIN
 		,@PocketIdAgent VARCHAR(50) = NULL
 		,@SquareFeetAvailableListings INT
 
-	SELECT @IdAgent = Convert(VARCHAR, @IdWebsite) + '-a-' + IdAgent
-		,@PocketIdAgent = IdAgent
-	FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
-	WHERE IdAppUserContext = @IdAppUserContext
-		AND RecordType = 2
-
 	SELECT @IdAccountGroup = a.IdAccountGroup
 		,@IdAccount = a.IdAccount
 	FROM Configuration_Feature a WITH (NOLOCK)
@@ -43,6 +37,12 @@ BEGIN
 		AND a.IdAccount = b.IdAccount
 	WHERE a.IdAppUserContext = @IdAppUserContext
 		AND a.Active = 'Y'
+		
+	SELECT @IdAgent = Convert(VARCHAR, @IdWebsite) + '-a-' + IdAgent
+		,@PocketIdAgent = IdAgent
+	FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
+		AND RecordType = 2
 
 	SELECT @BuyerNeeds = Count(a.Idcontact)
 	FROM contact a WITH (NOLOCK)

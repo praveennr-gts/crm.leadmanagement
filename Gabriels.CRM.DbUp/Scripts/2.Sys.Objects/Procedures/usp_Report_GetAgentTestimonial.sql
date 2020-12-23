@@ -4,14 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetAgentTestimonial') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetAgentTestimonial
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetAgentTestimonial] 
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetAgentTestimonial] 
 	@IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 	,@IdAgent NVARCHARTVP READONLY
 	,@StartDate DATETIME
 	,@EndDate DATETIME

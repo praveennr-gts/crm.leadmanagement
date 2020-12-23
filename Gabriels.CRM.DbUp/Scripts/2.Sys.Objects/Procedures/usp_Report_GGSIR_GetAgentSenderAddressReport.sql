@@ -4,13 +4,9 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GGSIR_GetAgentSenderAddressReport') IS NOT NULL
-	DROP PROCEDURE usp_Report_GGSIR_GetAgentSenderAddressReport
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GGSIR_GetAgentSenderAddressReport] @IdAccountgroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GGSIR_GetAgentSenderAddressReport] @IdAccountgroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 AS
 BEGIN
 	DECLARE @IdWebsite INT
@@ -52,8 +48,9 @@ BEGIN
 	FROM #TEMP1
 	ORDER BY AgentName
 END
+
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_Report_GGSIR_GetAgentSenderAddressReport]
+	ON [dbo].usp_Report_GGSIR_GetAgentSenderAddressReport
 	TO [crm]

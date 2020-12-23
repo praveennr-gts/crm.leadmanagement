@@ -12,5 +12,17 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Files
 		Task<IEnumerable<UploadedFileInfo>> GetFilesAsync(int idAppUserContext, int idFileType, string tag, int? idParentFile, string idListing);
 
 		Task<IEnumerable<string>> GetFileTagsAsync(int idAppUserContext, int idFileType);
+
+		Task<UploadedFileInfo> CreateFileAsync(int idAppUserContext, int idFileType, int idParentFile, string fileName, string url, string tag);
+
+		Task<int> UpdateFileAsync(int idAppUserContext, int idFile, int idParentFile, string idAgent, string fileName, string tag);
+
+		Task<int> DeleteFileAsync(int idFile);
+
+		Task<IEnumerable<UploadedProtectedFileInfo>> GetProtectedFilesAsync(int idAppUserContext, int idFileType, string idSource);
+
+		Task<int> UpdateProtectedFileAsync(int idFile, int idDocumentType);
+
+		Task<int> DeleteProtectedFileAsync(int idFile);
 	}
 }
