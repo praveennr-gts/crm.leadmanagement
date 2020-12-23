@@ -716,6 +716,12 @@ BEGIN
 				,AgentDecodeSpokenLanguages
 				,GTSAgentId
 				,AccountHierarchy
+				,FacebookUrl
+				,TwitterUrl
+				,InstagramUrl
+				,LinkedInUrl
+				,YoutubeUrl
+				,TeamName
 			)
 			SELECT
 				AdminGroup
@@ -746,6 +752,12 @@ BEGIN
 				,AgentDecodeSpokenLanguages
 				,GTSAgentId
 				,AccountHierarchy
+				,FacebookUrl
+				,TwitterUrl
+				,InstagramUrl
+				,LinkedInUrl
+				,YoutubeUrl
+				,TeamName
 			FROM InternalProcessing_Agent_ContactInfo;
 
 		COMMIT TRAN
