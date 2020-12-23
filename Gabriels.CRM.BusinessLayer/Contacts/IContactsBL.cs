@@ -128,5 +128,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task AddUpdateContactPreference(int idContact, ListingPreference preference, string preferenceType);
 
 		Task DeleteContactPreference(int idPreference, string preferenceType);
+
+		Task<bool> AddLeadListingAssociationAsync(int idLead, string message, string idListing, string title, string propertyThumbnail, string channel);
+
+		Task<bool> DeleteLeadListingAssociationAsync(int idLeadRecordAssociation);
 	}
 }

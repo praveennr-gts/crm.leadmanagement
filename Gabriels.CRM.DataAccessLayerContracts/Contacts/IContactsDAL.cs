@@ -202,5 +202,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task DeleteRenterPreference(int idPreference);
 
 		Task DeleteSellerPreference(int idPreference);
+
+		Task<int> AddLeadListingAssociationAsync(int idLead, string message, string idListing, string title, string propertyThumbnail, string channel);
+
+		Task<int> DeleteLeadListingAssociationAsync(int idLeadRecordAssociation, int idAppUserContext);
 	}
 }
