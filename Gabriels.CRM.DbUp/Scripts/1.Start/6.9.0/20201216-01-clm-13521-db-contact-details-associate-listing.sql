@@ -19,7 +19,7 @@ IF NOT EXISTS (
 			AND COLUMN_NAME = 'IdEntryType'
 		)
 BEGIN
-	ALTER TABLE LeadRecordAssociation ADD IdEntryType BIT
+	ALTER TABLE LeadRecordAssociation ADD IdEntryType INT
 
 	ALTER TABLE LeadRecordAssociation ADD CONSTRAINT DF_LeadRecordAssociation_IdEntryType DEFAULT 1
 	FOR IdEntryType
