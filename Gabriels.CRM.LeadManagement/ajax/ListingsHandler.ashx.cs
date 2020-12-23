@@ -83,7 +83,6 @@ namespace LeadManagement.ajax
 		private const string CreatePropertyWebsiteRequest = "CreatePropertyWebsiteRequest";
 		private const string GetPropertyWebsiteThemes = "GetPropertyWebsiteThemes";
 		private const string AppendRecordLookup = "AppendRecordLookup";
-		private const string UpdatePropertyWebsiteSettings = "UpdatePropertyWebsiteSettings";
 		private const string GetListingRawDataById = "GetListingRawDataById";
 		private const string GetMarketPulseData = "GetMarketPulseData";
 		private const string ViewContractSignedListings = "ViewContractSignedListings";

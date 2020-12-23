@@ -59,8 +59,6 @@ namespace Gabriels.CRM.ApplicationService.Models
 
 		public string SearchLastUpdate { get; set; }
 
-		public string SiteSettings { get; set; }
-
 		public string TemplateHeaderLogo { get; set; }
 
 		public string TwitterUrl { get; set; }
