@@ -31,23 +31,14 @@ BEGIN
 		,CASE 
 			WHEN @SyncType = 10
 				AND EXISTS (
-					SELECT a.IdCalendarEvent
+					SELECT TOP 1 a.IdCalendarEvent
 					FROM dbo.CalendarEvent a WITH (NOLOCK)
 					INNER JOIN dbo.vw_AppUser_AppUserContexts au WITH (NOLOCK) ON a.IdAppUser = au.IdAppUser
-						AND DefaultContext = 1
-					LEFT JOIN dbo.Contact c WITH (NOLOCK) ON a.IdContact = c.IdContact
+						AND DefaultContext = 1					
 						WHERE au.IdAccountGroup = k.IdAccountGroup
 						AND au.IdAccount = k.IdAccount
 						AND dbo.udf_IsUserAuthorized(au.IdAppUser, 'exchange-sync') = 1
-						AND a.IdAppUser = k.IdAppUser
-						AND (
-								c.IdAgent = k.Idagent -- Admin created lead event
-								OR (
-										a.IsPrivate = 'N'
-										AND ISNULL(a.IdLead, 0) = 0
-									) -- Admin created public event without lead
-
-							)
+						AND a.IdAppUser = k.IdAppUser						
 						AND (
 							(
 								a.DateModified >= ISNULL(ae.ExchangeSyncCalendarLastSyncTimeStamp, 0)
