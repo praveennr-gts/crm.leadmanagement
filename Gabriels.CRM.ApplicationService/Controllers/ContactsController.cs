@@ -56,15 +56,24 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 
 		/// <summary>
 		/// Get contacts for a time frame, starting with the mentioned DateTime variable.
-		/// If agent's email is preset, the contacts will be limited to that agent.
 		/// </summary>
 		/// <param name="externalAuthenticationToken"></param>
 		/// <param name="startDate"></param>
-		/// <param name="agentEmail"></param>
 		/// <returns></returns>
-		public async Task<ProcessResultContacts> Get(string externalAuthenticationToken, DateTime startDate,
-			string agentEmail = "") => await Get(externalAuthenticationToken, agentEmail, startDate, DateTime.Now);
+		public async Task<ProcessResultContacts> Get(string externalAuthenticationToken, DateTime startDate)
+			=> await Get(externalAuthenticationToken, "", startDate, DateTime.Now, PageStart, PageSize);
 
+		/// <summary>
+		/// Get contacts for a time frame, starting with the mentioned DateTime variable.
+		/// </summary>
+		/// <param name="externalAuthenticationToken"></param>
+		/// <param name="agentEmail"></param>
+		/// <param name="startDate"></param>
+		/// <returns></returns>
+		public async Task<ProcessResultContacts> Get(string externalAuthenticationToken, string agentEmail,
+			DateTime startDate)
+			=> await Get(externalAuthenticationToken, agentEmail, startDate, DateTime.Now, PageStart, PageSize);
+		
 		/// <summary>
 		/// Get contacts for a time frame, starting with the mentioned DateTime variable.
 		/// If agent's email is preset, the contacts will be limited to that agent.
@@ -75,9 +84,35 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// <param name="endDate"></param>
 		/// <returns></returns>
 		public async Task<ProcessResultContacts> Get(string externalAuthenticationToken, string agentEmail,
-			DateTime startDate, DateTime endDate) =>
-			await GetPaginated(externalAuthenticationToken, agentEmail, startDate, endDate);
+			DateTime startDate, DateTime endDate)
+			=> await Get(externalAuthenticationToken, agentEmail, startDate, endDate, PageStart, PageSize);
 
+		/// <summary>
+		/// Get contacts for a time frame, starting with the mentioned DateTime variable.
+		/// </summary>
+		/// <param name="externalAuthenticationToken"></param>
+		/// <param name="startDate"></param>
+		/// <param name="pageStart"></param>
+		/// <param name="pageSize"></param>
+		/// <returns></returns>
+		public async Task<ProcessResultContacts> Get(string externalAuthenticationToken, DateTime startDate,
+			int pageStart, int pageSize)
+			=> await Get(externalAuthenticationToken, "", startDate, DateTime.Now, pageStart, pageSize);
+
+		/// <summary>
+		/// Get contacts for a time frame, starting with the mentioned DateTime variable.
+		/// If agent's email is preset, the contacts will be limited to that agent.
+		/// </summary>
+		/// <param name="externalAuthenticationToken"></param>
+		/// <param name="agentEmail"></param>
+		/// <param name="startDate"></param>
+		/// <param name="pageStart"></param>
+		/// <param name="pageSize"></param>
+		/// <returns></returns>
+		public async Task<ProcessResultContacts> Get(string externalAuthenticationToken, string agentEmail,
+			DateTime startDate, int pageStart, int pageSize)
+			=> await Get(externalAuthenticationToken, agentEmail, startDate, DateTime.Now, pageStart, pageSize);
+		
 		/// <summary>
 		/// Get contacts for a time frame, starting with the mentioned DateTime variable.
 		/// If agent's email is preset, the contacts will be limited to that agent.
@@ -89,8 +124,8 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// <param name="pageStart"></param>
 		/// <param name="pageSize"></param>
 		/// <returns></returns>
-		public async Task<ProcessResultContacts> GetPaginated(string externalAuthenticationToken, string agentEmail,
-			DateTime startDate, DateTime endDate, int pageStart = PageStart, int pageSize = PageSize)
+		public async Task<ProcessResultContacts> Get(string externalAuthenticationToken, string agentEmail,
+			DateTime startDate, DateTime endDate, int pageStart, int pageSize)
 		{
 			Logger.Info("Contacts API :: GetPaginated :: Parameters" + Environment.NewLine +
 			            $"    Authentication Token :: {externalAuthenticationToken} ::" + Environment.NewLine +
@@ -145,6 +180,12 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			}
 		}
 
+		/// <summary>
+		/// Get contacts for scrollId sent as parameter.
+		/// </summary>
+		/// <param name="externalAuthenticationToken"></param>
+		/// <param name="scrollId"></param>
+		/// <returns></returns>
 		public async Task<ProcessResultContacts> GetWithScrolling(string externalAuthenticationToken, string scrollId)
 		{
 			Logger.Info("Contacts API :: GetPaginated :: Parameters" + Environment.NewLine +
@@ -195,6 +236,11 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 
 		#region Helper methods
 
+		/// <summary>
+		/// Add agent info to the contacts from result.
+		/// </summary>
+		/// <param name="list"></param>
+		/// <returns></returns>
 		private async Task<IEnumerable<Contact>> ProcessContactsESInfo(IEnumerable<ContactESInfo> list)
 		{
 			if (list == null)

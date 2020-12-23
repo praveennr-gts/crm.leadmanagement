@@ -38,17 +38,81 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			_accountBL = accountBL;
 			_dynamicDataProviderFactory = dynamicDataProviderFactory;
 		}
-		
+
 		#region GetDeletedContacts API calls
+		
+		/// <summary>
+		/// Get deleted contacts for a time frame, starting with the mentioned DateTime variable.
+		/// </summary>
+		/// <param name="externalAuthenticationToken"></param>
+		/// <param name="startDate"></param>
+		/// <returns></returns>
+		public async Task<ProcessResultDeletedContacts> Get(string externalAuthenticationToken, DateTime startDate)
+			=> await Get(externalAuthenticationToken, "", startDate, DateTime.Now, PageStart, PageSize);
 
+		/// <summary>
+		/// Get deleted contacts for a time frame, starting with the mentioned DateTime variable.
+		/// </summary>
+		/// <param name="externalAuthenticationToken"></param>
+		/// <param name="agentEmail"></param>
+		/// <param name="startDate"></param>
+		/// <returns></returns>
+		public async Task<ProcessResultDeletedContacts> Get(string externalAuthenticationToken, string agentEmail,
+			DateTime startDate)
+			=> await Get(externalAuthenticationToken, agentEmail, startDate, DateTime.Now, PageStart, PageSize);
+
+		/// <summary>
+		/// Get deleted contacts for a time frame, starting with the mentioned DateTime variable.
+		/// If agent's email is preset, the contacts will be limited to that agent.
+		/// </summary>
+		/// <param name="externalAuthenticationToken"></param>
+		/// <param name="agentEmail"></param>
+		/// <param name="startDate"></param>
+		/// <param name="endDate"></param>
+		/// <returns></returns>
+		public async Task<ProcessResultDeletedContacts> Get(string externalAuthenticationToken, string agentEmail,
+			DateTime startDate, DateTime endDate)
+			=> await Get(externalAuthenticationToken, agentEmail, startDate, endDate, PageStart, PageSize);
+
+		/// <summary>
+		/// Get deleted contacts for a time frame, starting with the mentioned DateTime variable.
+		/// </summary>
+		/// <param name="externalAuthenticationToken"></param>
+		/// <param name="startDate"></param>
+		/// <param name="pageStart"></param>
+		/// <param name="pageSize"></param>
+		/// <returns></returns>
 		public async Task<ProcessResultDeletedContacts> Get(string externalAuthenticationToken, DateTime startDate,
-			string agentEmail = "") => await Get(externalAuthenticationToken, agentEmail, startDate, DateTime.Now);
+			int pageStart, int pageSize)
+			=> await Get(externalAuthenticationToken, "", startDate, DateTime.Now, pageStart, pageSize);
 
-		public async Task<ProcessResultDeletedContacts> Get(string externalAuthenticationToken, string agentEmail, DateTime startDate,
-			DateTime endDate) => await GetPaginated(externalAuthenticationToken, agentEmail, startDate, endDate);
+		/// <summary>
+		/// Get deleted contacts for a time frame, starting with the mentioned DateTime variable.
+		/// If agent's email is preset, the contacts will be limited to that agent.
+		/// </summary>
+		/// <param name="externalAuthenticationToken"></param>
+		/// <param name="agentEmail"></param>
+		/// <param name="startDate"></param>
+		/// <param name="pageStart"></param>
+		/// <param name="pageSize"></param>
+		/// <returns></returns>
+		public async Task<ProcessResultDeletedContacts> Get(string externalAuthenticationToken, string agentEmail,
+			DateTime startDate, int pageStart, int pageSize)
+			=> await Get(externalAuthenticationToken, agentEmail, startDate, DateTime.Now, pageStart, pageSize);
 
-		public async Task<ProcessResultDeletedContacts> GetPaginated(string externalAuthenticationToken, string agentEmail,
-			DateTime startDate, DateTime endDate, int pageStart = PageStart, int pageSize = PageSize)
+		/// <summary>
+		/// Get deleted contacts for a time frame, starting with the mentioned DateTime variable.
+		/// If agent's email is preset, the contacts will be limited to that agent.
+		/// </summary>
+		/// <param name="externalAuthenticationToken"></param>
+		/// <param name="agentEmail"></param>
+		/// <param name="startDate"></param>
+		/// <param name="endDate"></param>
+		/// <param name="pageStart"></param>
+		/// <param name="pageSize"></param>
+		/// <returns></returns>
+		public async Task<ProcessResultDeletedContacts> Get(string externalAuthenticationToken, string agentEmail,
+			DateTime startDate, DateTime endDate, int pageStart, int pageSize)
 		{
 			Logger.Info("Contacts API :: GetPaginatedDeletedContacts :: Parameters" + Environment.NewLine +
 						$"    Authentication Token :: {externalAuthenticationToken} ::" + Environment.NewLine +

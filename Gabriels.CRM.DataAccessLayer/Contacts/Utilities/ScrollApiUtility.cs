@@ -70,8 +70,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Utilities
 			string scrollTimeout, int scrollPageStart, int scrollPageSize) where T : class
 		{
 			var elasticClient = ElasticSearchClientProvider.GetClient();
-			var searchResponse = await elasticClient.SearchAsync<T>(sd => searchDescriptor.Scroll(scrollTimeout)
-				.Take(scrollPageSize).From(scrollPageStart));
+			// using [from] is not allowed in a scroll context
+			var searchResponse = scrollPageStart == 0
+				? await elasticClient.SearchAsync<T>(sd => searchDescriptor.Scroll(scrollTimeout).Take(scrollPageSize).From(scrollPageStart))
+				: await elasticClient.SearchAsync<T>(search => searchDescriptor);
 
 			return await ProcessSearchResponseAsync(searchResponse, elasticClient);
 		}

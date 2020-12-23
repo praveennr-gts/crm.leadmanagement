@@ -40,8 +40,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Api.Getters
 				var queryContainer = _contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy) &&
 				                     _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent) &&
 				                     _contactSearchFilterProvider.GetDateModifiedFilter(startDate, endDate);
-
-				var searchDescriptor = new SearchDescriptor<ContactESInfo>().Query(query => queryContainer);
+				// using [from] is not allowed in a scroll context
+				var searchDescriptor = pageStart == 0
+					? new SearchDescriptor<ContactESInfo>().Query(query => queryContainer)
+					: new SearchDescriptor<ContactESInfo>().From(pageStart).Size(pageSize).Query(query => queryContainer);
 				return await _scrollApiUtility.GetAsync(searchDescriptor, scrollTimeout, pageStart, pageSize);
 			}
 			catch (Exception ex)
