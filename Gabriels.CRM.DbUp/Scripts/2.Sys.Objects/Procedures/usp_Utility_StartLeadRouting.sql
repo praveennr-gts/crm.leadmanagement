@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_StartLeadRouting') IS NOT NULL
-	DROP PROCEDURE usp_Utility_StartLeadRouting
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_StartLeadRouting] @IdLead INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_StartLeadRouting] @IdLead INT
 	,@Title VARCHAR(4000) = NULL
 	,@ListingPrice MONEY = NULL
 AS
@@ -271,49 +267,6 @@ BEGIN
 				END
 	END
 
-	------------------------------------------------------------
-	--Custom Lead Routing Rule - BHHSNJ
-	------------------------------------------------------------
-	--	IF @IdAccountGroup=514
-	--	BEGIN
-	--		DECLARE @MinId INT,
-	--				@MaxId INT,
-	--				@OldIdAgent VARCHAR(50)
-	--	---To get the last assigned agent for the lead to stop sending the routing confirmation mail to the previous assigned agent in case of routing a lead again to the routing queue				
-	--	SELECT @OldIdAgent=IdAgent 
-	--		FROM dbo.LeadActivity 
-	--	WHERE IdLeadActivity  in(SELECT MAX(IdLeadActivity) 
-	--								FROM dbo.LeadActivity
-	--								WHERE ActivityType=1 AND isnull(IdAgent,'')<>''and IdLead=@Idlead)
-	--		CREATE TABLE #BHHSNJ_Zip (IdNo INT IDENTITY(1,1),Zipcode VARCHAR(50))---Temp table to hold the zipcode for matching
-	--		INSERT INTO #BHHSNJ_Zip 
-	--		SELECT DISTINCT Zipcode FROM dbo.BHHSNJ_Agent_Routing a
-	--			INNER JOIN dbo.APPUSER b
-	--				ON a.IdAgent=b.IdRecord
-	--		WHERE b.IdaccountGroup=514 AND b.Active='Y'---Inserting the Agent Zipcodes for matching
-	--		AND a.IdAgent<>ISNULL(@OldIdAgent,'')
-	--		SELECT @MinId=MIN(Idno),@MaxId=MAX(Idno) 
-	--		FROM #BHHSNJ_Zip----Assigning the Min Idno and Max Idno of the Zipcode for looping
-	--		WHILE @IdAgentTeamList IS NULL AND @MinId<=@MaxId
-	--		BEGIN
-	--			SELECT @IdAgentTeamList=Zipcode 
-	--			FROM #BHHSNJ_Zip 
-	--			WHERE IdNo=@MinId 
-	--				AND @Title LIKE '%'+zipcode+'%'-----Will get the matching Zipcode here
-	--		SET @MinId=@MinId+1
-	--		END
-	--		SET @RoutingActive = CASE WHEN ISNULL(@IdAgentTeamList,'')='' THEN 'N'-----Deactivating the routing if there is no zipcode match
-	--		ELSE 'Y' END
-	--		SET @Interval=20
-	--END
-	----Kuper SIR
-	IF @PrimaryAccount IN (
-			874
-			,916
-			)
-		AND @IdAccountGroup = 10
-		SET @IdAgentTeamList = @Title
-
 	---Artisan SIR
 	IF @PrimaryAccount = 861
 		AND @IdAccountGroup = 10
@@ -365,92 +318,6 @@ BEGIN
 						AND AP.LeadRoutingEnabled = 'Y'
 					FOR XML PATH('')
 					), 1, 1, '')
-		----To deactivate routing if there are no agent match                                                                                     
-		SET @RoutingActive = CASE 
-				WHEN ISNULL(@IdAgentTeamList, '') = ''
-					THEN 'N'
-				ELSE 'Y'
-				END
-	END
-
-	IF @IdAccountGroup = 279
-	BEGIN
-		-----Temp table to hold all the Zipcode from the table Zipcode_Agent_Routing matching IdAccount and IdAccountGroup to identify the Zipcode for routing.
-		CREATE TABLE #Zipcode_Agent_Routing1 (
-			IdNo INT IDENTITY(1, 1)
-			,Zipcode VARCHAR(50)
-			)
-
-		-----Inserting the zipcode in the #Zipcode_Agent_Routing which has active users and routing enabled agents
-		INSERT INTO #Zipcode_Agent_Routing1
-		SELECT DISTINCT Zipcode
-		FROM dbo.Configuration_LeadRouting_Zipcode a WITH (NOLOCK)
-		INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
-		WHERE b.IdaccountGroup = 279
-			AND b.Active = 'Y'
-			AND b.LeadRoutingEnabled = 'Y'
-			AND a.IdAgent <> ISNULL(@IdAgentOld, '')
-
-		----Identifying the lead zipcode                                                                                                
-		SELECT @MinId = MIN(Idno)
-			,@MaxId = MAX(Idno)
-		FROM #Zipcode_Agent_Routing1
-
-		WHILE @Zipcode IS NULL
-			AND @MinId <= @MaxId
-		BEGIN
-			SELECT @Zipcode = Zipcode
-			FROM #Zipcode_Agent_Routing1
-			WHERE IdNo = @MinId
-				AND @Title LIKE '%' + zipcode + '%' -----Will get the matching Zipcode here
-
-			SET @MinId = @MinId + 1
-		END
-
-		CREATE TABLE #TeamAgentsRoutingEntities1 (
-			OrderNo INT
-			,IdAgentRouting VARCHAR(50)
-			)
-
-		SELECT @ProcessingAgentList = ProcessingAgentList
-		FROM dbo.Configuration_LeadRouting WITH (NOLOCK)
-		WHERE IdAccountGroup = 279
-			AND Active = 'Y'
-
-		INSERT INTO #TeamAgentsRoutingEntities1
-		SELECT a.Id
-			,a.Value
-		FROM dbo.Split(@ProcessingAgentList, ',') a
-		WHERE ISNULL(a.Value, '') <> ''
-			AND EXISTS (
-				SELECT 1
-				FROM dbo.Configuration_LeadRouting_Zipcode ZAR WITH (NOLOCK)
-				INNER JOIN dbo.vw_AppUser_AppUserContexts AP WITH (NOLOCK) ON ZAR.IdAccountGroup = AP.IdAccountGroup
-					AND ZAR.IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](AP.IdAccountGroup, AP.IdAccount)
-					AND ZAR.IdAgent = AP.IdAgent
-				WHERE Zipcode = @Zipcode
-					AND ZAR.IdAccountGroup = 279
-					AND AP.Active = 'Y'
-					AND AP.LeadRoutingEnabled = 'Y'
-					AND ZAR.IdAgent = a.Value
-				)
-		ORDER BY a.Id
-
-		SET @IdAgentTeamList = STUFF((
-					SELECT ',' + IdAgentRouting
-					FROM #TeamAgentsRoutingEntities1
-					FOR XML PATH('')
-					), 1, 1, '')
-		--SET @IdAgentTeamList = STUFF((SELECT ',' + IdAgent
-		--FROM dbo.Configuration_LeadRouting_Zipcode ZAR
-		--		INNER JOIN dbo.AppUser AP
-		--			ON ZAR.IdAccountGroup=AP.IdAccountGroup AND ZAR.IdAccount=[dbo].[udf_CRM_GetPrimaryAccount](AP.IdAccountGroup,AP.IdAccount) AND ZAR.IdAgent=AP.IdRecord  
-		--WHERE Zipcode=@Zipcode 
-		--	AND ZAR.IdAccount=905 
-		--	AND ZAR.IdAccountGroup = 10 
-		--	AND AP.Active='Y'
-		--	AND AP.LeadRoutingEnabled='Y'
-		--	FOR XML PATH('')), 1, 1, '')
 		----To deactivate routing if there are no agent match                                                                                     
 		SET @RoutingActive = CASE 
 				WHEN ISNULL(@IdAgentTeamList, '') = ''
@@ -568,7 +435,7 @@ BEGIN
 			SELECT @Zipcode = Zipcode
 			FROM #Zipcode_Kurfiss_Routing
 			WHERE IdNo = @MinId
-				AND @Title LIKE '%' + zipcode + '%' -----Will get the matching Zipcode here
+				AND REPLACE(@Title, ' ', '') LIKE '%,' + zipcode + '%' -----Will get the matching Zipcode here
 
 			SET @MinId = @MinId + 1
 		END
@@ -578,83 +445,29 @@ BEGIN
 			,IdAgentRouting VARCHAR(50)
 			)
 
-		IF ISNULL(@IdAgentOld, '') <> ''
-		BEGIN
-			INSERT INTO #KurfissAgentsRoutingEntities
-			SELECT @IdAgentOld
-			
-			UNION
-			
-			SELECT a.IdAgent
-			FROM Configuration_LeadRouting_Zipcode a WITH (NOLOCK)
-			INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
-			WHERE b.IdaccountGroup = 10
-				AND [dbo].[udf_CRM_GetPrimaryAccount](b.IdAccountGroup, b.IdAccount) = 749
-				AND b.Active = 'Y'
-				AND b.LeadRoutingEnabled = 'Y'
-				AND Zipcode = @Zipcode
+		INSERT INTO #KurfissAgentsRoutingEntities
+		SELECT a.IdAgent
+		FROM Configuration_LeadRouting_Zipcode a WITH (NOLOCK)
+		INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
+		WHERE b.IdaccountGroup = 10
+			AND [dbo].[udf_CRM_GetPrimaryAccount](b.IdAccountGroup, b.IdAccount) = 749
+			AND b.Active = 'Y'
+			AND b.LeadRoutingEnabled = 'Y'
+			AND Zipcode = @Zipcode
 
-			SET @IdAgentTeamList = STUFF((
-						SELECT ',' + IdAgentRouting
-						FROM #KurfissAgentsRoutingEntities
-						ORDER BY OrderNo
-						FOR XML PATH('')
-						), 1, 1, '')
-			----To deactivate routing if there are no agent match                                                                                     
-			SET @RoutingActive = CASE 
-					WHEN ISNULL(@IdAgentTeamList, '') = ''
-						THEN 'N'
-					ELSE 'Y'
-					END
-			SET @RoutingActive = 'N'
-			SET @Interval = 60
-		END
-		ELSE
-		BEGIN
-			IF @ListingPrice >= 1000000
-				SET @RoutingActive = 'N'
-			ELSE
-			BEGIN
-				INSERT INTO #KurfissAgentsRoutingEntities
-				SELECT b.IdAgent
-				FROM Configuration_LeadRouting_Zipcode a WITH (NOLOCK)
-				INNER JOIN Configuration_LeadRouting_FloorDuty_Kufiss b WITH (NOLOCK) ON a.Location = b.Location
-				INNER JOIN dbo.vw_AppUser_AppUserContexts c WITH (NOLOCK) ON b.IdAgent = c.IdAgent
-				WHERE c.IdaccountGroup = 10
-					AND [dbo].[udf_CRM_GetPrimaryAccount](c.IdAccountGroup, c.IdAccount) = 749
-					AND c.Active = 'Y'
-					AND c.LeadRoutingEnabled = 'Y'
-					AND a.Zipcode = @Zipcode
-					AND GetDate() BETWEEN b.StartDate
-						AND b.EndDate
-				
-				UNION
-				
-				SELECT a.IdAgent
-				FROM Configuration_LeadRouting_Zipcode a WITH (NOLOCK)
-				INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
-				WHERE b.IdaccountGroup = 10
-					AND [dbo].[udf_CRM_GetPrimaryAccount](b.IdAccountGroup, b.IdAccount) = 749
-					AND b.Active = 'Y'
-					AND b.LeadRoutingEnabled = 'Y'
-					AND Zipcode = @Zipcode
-
-				SET @IdAgentTeamList = STUFF((
-							SELECT ',' + IdAgentRouting
-							FROM #KurfissAgentsRoutingEntities
-							ORDER BY OrderNo
-							FOR XML PATH('')
-							), 1, 1, '')
-				----To deactivate routing if there are no agent match                                                                                     
-				SET @RoutingActive = CASE 
-						WHEN ISNULL(@IdAgentTeamList, '') = ''
-							THEN 'N'
-						ELSE 'Y'
-						END
-				SET @RoutingActive = 'N'
-				SET @Interval = 15
-			END
-		END
+		SET @IdAgentTeamList = STUFF((
+					SELECT ',' + IdAgentRouting
+					FROM #KurfissAgentsRoutingEntities
+					ORDER BY OrderNo
+					FOR XML PATH('')
+					), 1, 1, '')
+		----To deactivate routing if there are no agent match
+		SET @RoutingActive = CASE 
+				WHEN ISNULL(@IdAgentTeamList, '') = ''
+					THEN 'N'
+				ELSE 'Y'
+				END
+		SET @Interval = 60
 	END
 
 	IF @IdAccountGroup = 526
@@ -780,6 +593,7 @@ BEGIN
 			,@ShouldNotifyAgentByEmail = 'Y'
 	END
 END
+
 GO
 
 GRANT EXEC
