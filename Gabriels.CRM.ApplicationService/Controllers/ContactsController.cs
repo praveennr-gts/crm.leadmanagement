@@ -154,7 +154,8 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					return new ProcessResultContacts
 					{
 						Data = contacts,
-						Total = total,
+						RetrievedContacts = total,
+						TotalContacts = result.Item3,
 						ScrollId = scrollId,
 						SuccessStatus = true
 					};
@@ -206,7 +207,8 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					return new ProcessResultContacts
 					{
 						Data = contacts,
-						Total = contacts.ToList().Count,
+						RetrievedContacts = contacts.ToList().Count,
+						TotalContacts = result.Item3,
 						ScrollId = !string.IsNullOrWhiteSpace(result.Item2) ? result.Item2 : string.Empty,
 						SuccessStatus = true
 					};

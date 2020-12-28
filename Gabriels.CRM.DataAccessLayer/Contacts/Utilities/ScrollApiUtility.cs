@@ -66,7 +66,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Utilities
 			return results;
 		}
 
-		public async Task<Tuple<IEnumerable<T>, string>> GetAsync<T>(SearchDescriptor<T> searchDescriptor,
+		public async Task<Tuple<IEnumerable<T>, string, long>> GetAsync<T>(SearchDescriptor<T> searchDescriptor,
 			string scrollTimeout, int scrollPageStart, int scrollPageSize) where T : class
 		{
 			var elasticClient = ElasticSearchClientProvider.GetClient();
@@ -78,7 +78,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Utilities
 			return await ProcessSearchResponseAsync(searchResponse, elasticClient);
 		}
 
-		public async Task<Tuple<IEnumerable<T>, string>> GetWithScrollAsync<T>(string scrollId,
+		public async Task<Tuple<IEnumerable<T>, string, long>> GetWithScrollAsync<T>(string scrollId,
 			string scrollTimeout) where T : class
 		{
 			var elasticClient = ElasticSearchClientProvider.GetClient();
@@ -87,7 +87,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Utilities
 			return await ProcessSearchResponseAsync(searchResponse, elasticClient);
 		}
 
-		private static async Task<Tuple<IEnumerable<T>, string>> ProcessSearchResponseAsync<T>(
+		private static async Task<Tuple<IEnumerable<T>, string, long>> ProcessSearchResponseAsync<T>(
 			ISearchResponse<T> searchResponse, IElasticClient elasticClient)
 			where T : class
 		{
@@ -101,15 +101,15 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Utilities
 				throw new CRMException(searchResponse.DebugInformation, searchResponse.OriginalException);
 			}
 
-			Tuple<IEnumerable<T>, string> results;
+			Tuple<IEnumerable<T>, string, long> results;
 			if (searchResponse.Documents == null || !searchResponse.Documents.Any())
 			{
 				await elasticClient.ClearScrollAsync(new ClearScrollRequest(searchResponse.ScrollId));
-				results = new Tuple<IEnumerable<T>, string>(null, searchResponse.ScrollId);
+				results = new Tuple<IEnumerable<T>, string, long>(null, searchResponse.ScrollId, searchResponse.Total);
 			}
 			else
 			{
-				results = new Tuple<IEnumerable<T>, string>(searchResponse.Documents, searchResponse.ScrollId);
+				results = new Tuple<IEnumerable<T>, string, long>(searchResponse.Documents, searchResponse.ScrollId, searchResponse.Total);
 			}
 
 			return results;

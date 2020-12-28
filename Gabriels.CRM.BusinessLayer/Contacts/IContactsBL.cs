@@ -129,10 +129,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task DeleteContactPreference(int idPreference, string preferenceType);
 		
-		Task<Tuple<IEnumerable<ContactESInfo>, string>> GetContactsAsync(string accountHierarchy,
+		Task<Tuple<IEnumerable<ContactESInfo>, string, long>> GetContactsAsync(string accountHierarchy,
 			string agentEmail, DateTime startDate, DateTime endDate, int pageStart, int pageSize);
 
-		Task<Tuple<IEnumerable<ContactESInfo>, string>> GetContactsWithScrollAsync(string scrollId,
+		Task<Tuple<IEnumerable<ContactESInfo>, string, long>> GetContactsWithScrollAsync(string scrollId,
 			string scrollTimeout = "120s");
 
 		Task<IEnumerable<int>> GetDeletedContactsAsync(int idAppUserContext,

@@ -1694,7 +1694,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		#region ContactsApi
 
-		public async Task<Tuple<IEnumerable<ContactESInfo>, string>> GetContactsAsync(string accountHierarchy,
+		public async Task<Tuple<IEnumerable<ContactESInfo>, string, long>> GetContactsAsync(string accountHierarchy,
 			string agentEmail, DateTime startDate, DateTime endDate, int pageStart, int pageSize)
 		{
 			var agent = string.IsNullOrWhiteSpace(agentEmail)
@@ -1705,7 +1705,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				startDate, endDate, pageStart: pageStart, pageSize: pageSize);
 		}
 
-		public async Task<Tuple<IEnumerable<ContactESInfo>, string>> GetContactsWithScrollAsync(string scrollId,
+		public async Task<Tuple<IEnumerable<ContactESInfo>, string, long>> GetContactsWithScrollAsync(string scrollId,
 			string scrollTimeout = "120s")
 		{
 			return await _contactsApiGetter.GetWithScrollAsync(scrollId, scrollTimeout);

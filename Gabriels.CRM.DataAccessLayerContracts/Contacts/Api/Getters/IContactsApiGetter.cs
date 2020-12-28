@@ -10,10 +10,10 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Api.Getters
 	[Intercept(InterceptorService.Security)]
 	public interface IContactsApiGetter
 	{
-		Task<Tuple<IEnumerable<ContactESInfo>, string>> GetAsync(string accountHierarchy, string idAgent,
+		Task<Tuple<IEnumerable<ContactESInfo>, string, long>> GetAsync(string accountHierarchy, string idAgent,
 			DateTime startDate, DateTime endDate, string scrollTimeout = "120s", int pageStart = 0, int pageSize = 100);
 
-		Task<Tuple<IEnumerable<ContactESInfo>, string>> GetWithScrollAsync(string scrollId,
+		Task<Tuple<IEnumerable<ContactESInfo>, string, long>> GetWithScrollAsync(string scrollId,
 			string scrollTimeout = "120s");
 	}
 }

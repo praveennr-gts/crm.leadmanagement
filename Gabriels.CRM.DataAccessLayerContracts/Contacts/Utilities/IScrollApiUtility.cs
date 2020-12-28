@@ -16,13 +16,13 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Utilities
 			int scrollPageSize = 1000)
 			where T : class;
 
-		Task<Tuple<IEnumerable<T>, string>> GetAsync<T>(SearchDescriptor<T> searchDescriptor,
+		Task<Tuple<IEnumerable<T>, string, long>> GetAsync<T>(SearchDescriptor<T> searchDescriptor,
 			string scrollTimeout, 
 			int scrollPageStart = 0, 
 			int scrollPageSize = 100) 
 			where T : class;
 
-		Task<Tuple<IEnumerable<T>, string>> GetWithScrollAsync<T>(string scrollId,
+		Task<Tuple<IEnumerable<T>, string, long>> GetWithScrollAsync<T>(string scrollId,
 			string scrollTimeout)
 			where T : class;
 	}

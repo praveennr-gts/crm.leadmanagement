@@ -32,7 +32,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Api.Getters
 			_contactSearchFilterProvider = contactSearchFilterProvider;
 		}
 
-		public async Task<Tuple<IEnumerable<ContactESInfo>, string>> GetAsync(string accountHierarchy, string idAgent,
+		public async Task<Tuple<IEnumerable<ContactESInfo>, string, long>> GetAsync(string accountHierarchy, string idAgent,
 			DateTime startDate, DateTime endDate, string scrollTimeout = "120s", int pageStart = 0, int pageSize = 100)
 		{
 			try
@@ -52,7 +52,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Api.Getters
 			}
 		}
 
-		public async Task<Tuple<IEnumerable<ContactESInfo>, string>> GetWithScrollAsync(string scrollId, string scrollTimeout = "120s")
+		public async Task<Tuple<IEnumerable<ContactESInfo>, string, long>> GetWithScrollAsync(string scrollId, string scrollTimeout = "120s")
 		{
 			try
 			{
