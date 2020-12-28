@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetEmailTemplateForPreviewImageGeneration]
+CREATE	OR ALTER PROCEDURE [dbo].[usp_Utility_GetEmailTemplateForPreviewImageGeneration]
 AS
 BEGIN
 	SELECT TOP 20 IdEmailTemplate
@@ -48,8 +48,9 @@ BEGIN
 		) c ON a.IdAccountGroup = c.IdAccountGroup
 		AND a.IdAccount = c.IdAccount
 	WHERE ShouldGeneratePreviewImage = 'Y'
+		AND a.Active = 'Y'
+		AND ISNULL(Body, '') <> ''
 END
-
 GO
 
 GRANT EXEC
