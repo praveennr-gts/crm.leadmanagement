@@ -124,7 +124,7 @@ BEGIN
 	WHERE [Name] = 'New'
 
 	SELECT @IdLeadTypeDefault = IdLeadType
-	FROM LeadType
+	FROM Configuration_LeadTypes
 	WHERE [Key] = 'web'
 
 	SELECT @Idlead = IdLead

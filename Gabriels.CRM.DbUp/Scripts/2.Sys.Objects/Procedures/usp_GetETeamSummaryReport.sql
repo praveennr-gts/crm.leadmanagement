@@ -105,7 +105,7 @@ BEGIN
 	INNER JOIN Contact_ContactTypes f WITH (NOLOCK) ON e.IdContactType = f.IdContactType
 	INNER JOIN dbo.Configuration_ContactStatus ls WITH (NOLOCK) ON a.IdContactStatus = ls.IdContactStatus
 		AND ls.IdWebsite = @IdWebsite_Status
-	INNER JOIN dbo.LeadType lt WITH (NOLOCK) ON b.IdLeadType = lt.IdLeadType
+	INNER JOIN dbo.Configuration_LeadTypes lt WITH (NOLOCK) ON b.IdLeadType = lt.IdLeadType
 	LEFT JOIN dbo.Cache_Agent caa WITH (NOLOCK) ON a.IdAgent = caa.IdAgent
 	LEFT JOIN dbo.Cache_ParentAccounts cpa WITH (NOLOCK) ON caa.IdAccountGroup = cpa.IdAccountGroup
 		AND caa.IdAccount = cpa.IdAccount
@@ -442,3 +442,4 @@ GO
 GRANT EXEC
 	ON [dbo].usp_GetETeamSummaryReport
 	TO [crm]
+
