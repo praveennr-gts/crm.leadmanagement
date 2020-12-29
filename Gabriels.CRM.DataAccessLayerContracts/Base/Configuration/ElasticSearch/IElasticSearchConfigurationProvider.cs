@@ -7,8 +7,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch
 	{
 		int IdWebsite { get; }
 
-		bool Enabled { get; }
-
 		string GetAlias(ElasticSearchType type);
 
 		string GetUri(ElasticSearchType type);
