@@ -62,6 +62,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IContactPhoneProcessor _contactPhoneProcessor;
 		private readonly ICompanyLeadFlagProvider _companyLeadFlagProvider;
 
+		public ContactsBL(IContactsDAL contactsDAL, IApplicationUserProvider applicationUserProvider)
+		{
+			_contactsDAL = contactsDAL;
+			_applicationUserProvider = applicationUserProvider;
+		}
+
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL,
 			IApplicationUserProvider applicationUserProvider, IAuthorizationManager authorizationManager,
 			IConfigurationBL configurationBL, IAgentFollowUpContactsGetter agentFollowUpContactsGetter,
@@ -1685,6 +1691,23 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					break;
 					}
 			}
+		}
+
+		public async Task<bool> AddLeadListingAssociationAsync(int idLead, string message, string idListing, string title, string propertyThumbnail, string channel)
+		{
+			bool status =
+					(await
+						_contactsDAL.AddLeadListingAssociationAsync(idLead, message, idListing, title, propertyThumbnail, channel) > 0);
+			return status;
+		}
+
+		public async Task<bool> DeleteLeadListingAssociationAsync(int idLeadRecordAssociation)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			bool status =
+						(await
+							_contactsDAL.DeleteLeadListingAssociationAsync(idLeadRecordAssociation, user.CurrentContext.IdAppUserContext) > 0);
+			return status;
 		}
 	}
 }

@@ -81,6 +81,7 @@
     <Compile Include="Account\SalesPipeline.cs" />
     <Compile Include="Account\User.cs" />
     <Compile Include="Authorization\ContextAccount.cs" />
+    <Compile Include="Configuration\ListingEntryType.cs" />
     <Compile Include="Configuration\UserStatus.cs" />
     <Compile Include="Agents\AgentES.cs" />
     <Compile Include="Configuration\ContactManagerColumnsConfiguration.cs" />

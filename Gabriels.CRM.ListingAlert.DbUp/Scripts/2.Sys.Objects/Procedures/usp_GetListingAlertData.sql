@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_GetListingAlertData') IS NOT NULL
-	DROP PROCEDURE usp_GetListingAlertData
-GO
-
-CREATE PROCEDURE [dbo].[usp_GetListingAlertData]
+CREATE OR ALTER PROCEDURE [dbo].[usp_GetListingAlertData]
 AS
 BEGIN
 	SET XACT_ABORT ON
@@ -165,6 +161,7 @@ BEGIN
 		,b.Agent4PhoneOffice
 		,b.IdMLS
 		,b.Region
+		,DATEPART(YYYY, GETDATE()) AS [Year]
 	FROM Process_ListingAlert a
 		INNER JOIN ListingAlert_Data b 
 			ON a.IdCampaign = b.IdCampaign

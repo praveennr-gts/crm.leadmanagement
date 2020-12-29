@@ -54,5 +54,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing
 		public string BrokerPhone { get; set; }
 		public string BrokerEmail { get; set; }
 		public string MobileAppCode { get; set; }
+
+		public int Year { get; set; }
 	}
 }

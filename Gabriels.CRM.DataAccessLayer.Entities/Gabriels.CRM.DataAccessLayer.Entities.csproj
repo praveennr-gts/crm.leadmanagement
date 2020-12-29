@@ -92,6 +92,7 @@
     <Compile Include="Account\AgentInfo.cs" />
     <Compile Include="Authorization\ContextAccountInfo.cs" />
     <Compile Include="Configuration\CustomSiteVariablesInfo.cs" />
+    <Compile Include="Configuration\ListingEntryTypeInfo.cs" />
     <Compile Include="Configuration\UserStatusInfo.cs" />
     <Compile Include="Configuration\ContactManagerColumnsConfigurationInfo.cs" />
     <Compile Include="Contacts\ActivityTypeInfo.cs" />

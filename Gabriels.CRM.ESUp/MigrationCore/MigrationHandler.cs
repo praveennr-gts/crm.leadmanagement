@@ -10,6 +10,7 @@ using Gabriels.CRM.ESUp.Migration._6._9._0;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.ESUp.Migration._4._7._0;
 
 namespace Gabriels.CRM.ESUp.MigrationCore
 {
@@ -47,7 +48,7 @@ namespace Gabriels.CRM.ESUp.MigrationCore
 		{
 			return new List<IMigrationCode>
 			{
-				//new _20181018_01_migrate_all_contacts_to_es()
+				new _20181018_01_migrate_all_contacts_to_es()
 				//new _20190225_01_migrate_dateassigned()
 				//new _20190422_01_migrate_external_sync_info()
 				//new _20190520_01_migrate_idcompany(),
@@ -58,7 +59,7 @@ namespace Gabriels.CRM.ESUp.MigrationCore
 				//new _20191121_01_migrate_familymemberfirstlastnames()
 				//new _20200331_01_migrate_secondaryowners_and_routing()
 				//new _20201130_01_update_all_contacts_with_preferences()
-				new _20201217_01_update_all_contacts_with_missing_date_modified()
+				//new _20201217_01_update_all_contacts_with_missing_date_modified()
 			};
 
 		}

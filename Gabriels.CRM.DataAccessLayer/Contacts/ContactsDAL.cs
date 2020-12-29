@@ -537,7 +537,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 							{
 								ListingPreferences = (await resultSets.ReadAsync<ListingPreferenceInfo>()).ToList()
 							};
-							result.RenterPreference.Budget = (await resultSets.ReadAsync<decimal>()).FirstOrDefault();
+							result.RenterPreference.Budget = (await resultSets.ReadAsync<decimal?>()).FirstOrDefault();
 							result.LandlordPreference = new LandlordPreferenceInfo
 							{
 								ListingPreferences = (await resultSets.ReadAsync<ListingPreferenceInfo>()).ToList()
@@ -1083,7 +1083,28 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			await ExecuteAsync("usp_CRM_DeleteSellerPreference", new { IdPreference = idPreference });
 		}
-		
+
+		public async Task<int> AddLeadListingAssociationAsync(int idLead, string message, string idListing, string title, string propertyThumbnail, string channel)
+		{
+			return await ExecuteAsync("usp_CRM_AppendLeadRecordAssociation", new { 
+				IdLead = idLead,
+				Message = message, 
+				IdRecord = idListing,
+				Title = title,
+				PropertyThumbnail = propertyThumbnail,
+				Channel = channel
+			});
+		}
+
+		public async Task<int> DeleteLeadListingAssociationAsync(int idLeadRecordAssociation, int idAppUserContext)
+		{
+			return await ExecuteAsync("usp_CRM_DeleteLeadRecordAssociation", new
+			{
+				IdLeadRecordAssociation = idLeadRecordAssociation,
+				IdAppUserContext = idAppUserContext
+			});
+		}
+
 		#endregion Contact Preference Info 
 	}
 }

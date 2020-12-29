@@ -4,48 +4,54 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_GetEmailTemplateForPreviewImageGeneration') IS NOT NULL
-	DROP PROCEDURE usp_Utility_GetEmailTemplateForPreviewImageGeneration
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_GetEmailTemplateForPreviewImageGeneration]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetEmailTemplateForPreviewImageGeneration]
 AS
 BEGIN
-
-	SELECT TOP 20 IdEmailTemplate,
-		IdEmailTemplateType,
-		IdAccount,
-		IdAccountGroup,
-		IdAppUserContext = (
-			-- when app user exists, use that to get authentication token
-			CASE WHEN IdAppUser IS NOT NULL THEN (SELECT TOP 1 IdAppUserContext FROM vw_AppUser_AppUserContexts b WHERE b.IdAppUser = IdAppUser 
-													AND 1 = CASE WHEN b.ActiveContext = 1 THEN 1 ELSE DefaultContext END)
-			-- otherwise, get it based on account and user type
-			ELSE (SELECT TOP 1 MIN(IdAppUserContext)
-						FROM [vw_AppUser_AppUserContexts] b
-						WHERE b.RecordType IN (3,4) AND b.Active = 'Y'
-								AND b.IdAccount = IdAccount AND b.IdAccountGroup = IdAccountGroup
-								AND 1 = CASE WHEN b.ActiveContext = 1 THEN 1 ELSE DefaultContext END
-						GROUP BY IdAccount, IdAccountGroup
-			) END
-		),
-		Name,
-		DefaultCC,
-		DefaultBCC,
-		Subject,
-		Body,
-		CreatedBy,
-		DateModified,
-		Active,
-		PreviewImageUrl,
-		ShouldGeneratePreviewImage,
-		ISNULL(useTemplateStudio,'N') AS 'useTemplateStudio'
-	FROM dbo.EmailTemplate
-	WHERE ShouldGeneratePreviewImage = 'Y'  
-
-
+	SELECT TOP 20 IdEmailTemplate
+		,IdEmailTemplateType
+		,a.IdAccount
+		,a.IdAccountGroup
+		,IdAppUserContext = ISNULL(b.IdAppUserContext, c.IdAppUserContext)
+		,Name
+		,DefaultCC
+		,DefaultBCC
+		,Subject
+		,Body
+		,CreatedBy
+		,DateModified
+		,a.Active
+		,PreviewImageUrl
+		,ShouldGeneratePreviewImage
+		,ISNULL(useTemplateStudio, 'N') AS 'useTemplateStudio'
+	FROM dbo.EmailTemplate a
+	LEFT JOIN vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
+		AND 1 = CASE 
+			WHEN b.ActiveContext = 1
+				THEN 1
+			ELSE DefaultContext
+			END
+	LEFT JOIN (
+		SELECT TOP 1 IdAppUserContext
+			,IdAccountGroup
+			,IdAccount
+		FROM [vw_AppUser_AppUserContexts]
+		WHERE RecordType IN (
+				3
+				,4
+				)
+			AND Active = 'Y'
+			AND 1 = CASE 
+				WHEN ActiveContext = 1
+					THEN 1
+				ELSE DefaultContext
+				END
+		) c ON a.IdAccountGroup = c.IdAccountGroup
+		AND a.IdAccount = c.IdAccount
+	WHERE ShouldGeneratePreviewImage = 'Y'
 END
 
 GO
-GRANT EXECUTE ON [dbo].[usp_Utility_GetEmailTemplateForPreviewImageGeneration] TO [crm]
-GO
+
+GRANT EXEC
+	ON [dbo].usp_Utility_GetEmailTemplateForPreviewImageGeneration
+	TO [crm]

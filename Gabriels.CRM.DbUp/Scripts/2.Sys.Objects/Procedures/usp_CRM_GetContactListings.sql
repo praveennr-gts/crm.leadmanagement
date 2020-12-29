@@ -22,10 +22,7 @@ BEGIN
 					c.Title = ''
 					AND b.RecordType = 3
 					)
-				THEN ISNULL(f.WebsiteName, 'Broker Inquiry - General')
-			WHEN ISNULL(c.Title, '') <> ''
-				AND d.IdAccountGroup = 567
-				THEN REPLACE(c.Title, '.00', '')
+				THEN ISNULL(f.WebsiteName, 'Broker Inquiry - General')			
 			ELSE ISNULL(c.Title, '')
 			END
 		,Channel = ISNULL(c.Channel, '')
@@ -56,6 +53,7 @@ BEGIN
 				THEN c.PropertyLink
 			ELSE COALESCE(b.ReferrerUrl, c.PropertyLink, '')
 			END
+			,IdEntryType = ISNULL(b.IdEntryType, 1)
 	FROM dbo.[Lead] a
 	INNER JOIN dbo.LeadRecordAssociation b ON a.IdLead = b.IdLead
 	INNER JOIN dbo.RecordLookup c ON b.IdRecord = c.IdRecord

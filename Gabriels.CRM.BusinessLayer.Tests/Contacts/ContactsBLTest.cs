@@ -1729,6 +1729,48 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 		}
 
+		
+		[Test]
+		public async Task Test_AddLeadListingAssociationAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, applicationUserProvider.Object);
+
+			contactsDAL.Setup(dal => dal.AddLeadListingAssociationAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+				.Returns(Task.FromResult(1));
+			//Act
+			var result = await contactsBL.AddLeadListingAssociationAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_DeleteLeadListingAssociationAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context() { IdAppUserContext = 1}
+				});
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, applicationUserProvider.Object);
+
+			contactsDAL.Setup(dal => dal.DeleteLeadListingAssociationAsync(It.IsAny<int>(), It.IsAny<int>()))
+				.Returns(Task.FromResult(1));
+			//Act
+			var result = await contactsBL.DeleteLeadListingAssociationAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
 
 	}
 }

@@ -15,5 +15,6 @@
         public string DateCreated { get; set; }
         public int IdLogMPSEmail { get; set; }
         public int IdLeadRecordAssociation { get; set; }
+        public int IdEntryType { get; set; }
     }
 }
