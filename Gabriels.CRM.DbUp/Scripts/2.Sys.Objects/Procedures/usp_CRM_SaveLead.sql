@@ -108,7 +108,7 @@ BEGIN
 	IF @IsFromMobileApp = 1
 		SET @IdLeadType = (
 				SELECT IdLeadType
-				FROM LeadType
+				FROM Configuration_LeadTypes
 				WHERE [Key] = 'affinity-mobile-app'
 				)
 
@@ -203,9 +203,11 @@ BEGIN
 			,DATEADD(minute, DATEDIFF(minute, 0, GetDate()) + 2, 0)
 			,LEFT(@Title, 140)
 		WHERE @IdLeadType IN (
-				SELECT IdleadType
-				FROM LeadType
-				WHERE Name = 'StreetEasy'
+				SELECT a.IdleadType
+				FROM Configuration_LeadTypes a
+				INNER JOIN Configuration_Website_LeadTypes b
+				ON a.IdLeadType = b.IdLeadType
+				WHERE b.Name = 'StreetEasy' AND b.IdWebsite = 0
 				)
 	END TRY
 

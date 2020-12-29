@@ -90,8 +90,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<IEnumerable<ContactConsultant>> GetGTSConsultantsAsync();
 
-		bool IsElasticSearchConfigurationEnabled();
-
 		Task<IEnumerable<int>> GetContactsIdsAsync(int pageNumber, int recordsPerPage);
 
 		Task IndexByIdContactAsync(int idContact);
