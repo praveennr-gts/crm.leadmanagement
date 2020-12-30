@@ -143,6 +143,7 @@ BEGIN
 		,[SqFeetInterior]
 		,[AppointmentType]
 		,[IsFromMobileApp]
+		,[IdMLS]
 		)
 	SELECT @IdWebsite
 		,@IdAccount
@@ -174,6 +175,7 @@ BEGIN
 		,@SqFeetInterior
 		,@AppointmentType
 		,@IsFromMobileApp
+		,@IdMLS
 
 	SET @SaveLeadIdLog = SCOPE_IDENTITY()
 
@@ -859,7 +861,13 @@ BEGIN
 				IF (ISNULL(@IdMLS,'') <> '')
 				BEGIN
 				SET @IdListing_ThirdParty = (SELECT TOP 1 CAST(IdWebsite as VARCHAR)+'-'+REPLACE(Substring(IdListing,charindex('-l-',IdListing),LEN(IdListing)),'-l-','') 
-									FROM [vw_ALL_Endeca_Listings] WITH(NOLOCK) WHERE IdMLS = @IdMLS and IdWebsite = @ClientIdWebsite)
+				FROM [vw_ALL_Endeca_Listings] WITH(NOLOCK) WHERE IdMLS = @IdMLS and IdWebsite IN(SELECT ClientIdwebsite FROM Cache_ParentAccounts WHERE Idwebsite = @ClientIdWebsite OR ClientIdwebsite = @ClientIdWebsite))
+
+					IF (ISNULL(@IdListing_ThirdParty,'')<> '')
+					BEGIN
+						SET @IdRecord = @IdListing_ThirdParty
+					END
+
 				END
 
 
@@ -1159,7 +1167,7 @@ BEGIN
 					)
 				VALUES (
 					@IdLead
-					,CASE WHEN (ISNULL(@IdListing_ThirdParty,'') <> '') THEN @IdListing_ThirdParty ELSE @IdRecord END
+					,@IdRecord
 					,@RecordType
 					,@Message
 					,@SEOUrl
@@ -1167,7 +1175,7 @@ BEGIN
 					,@DateCreated
 					,@IdLogMPSEmail
 					,@AppointmentType
-					,@IdMLS+'^'+@ClientIdWebsite
+					,@IdMLS
 					)
 
 				SET @LeadRecordAssociation = 1
@@ -1379,7 +1387,7 @@ BEGIN
 					)
 				VALUES (
 					@IdLead
-					,CASE WHEN (ISNULL(@IdListing_ThirdParty,'') <> '') THEN @IdListing_ThirdParty ELSE @IdRecord END
+					,@IdRecord
 					,@RecordType
 					,@Message
 					,@SEOUrl
@@ -1387,7 +1395,7 @@ BEGIN
 					,@DateCreated
 					,@IdLogMPSEmail
 					,@AppointmentType
-					,@IdMLS+'^'+@ClientIdWebsite
+					,@IdMLS
 					)
 			END
 
