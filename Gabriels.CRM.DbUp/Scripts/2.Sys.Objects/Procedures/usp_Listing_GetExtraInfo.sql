@@ -1,8 +1,10 @@
-IF OBJECT_ID('usp_Listing_GetExtraInfo') IS NOT NULL
-	DROP PROCEDURE usp_Listing_GetExtraInfo
+SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [dbo].[usp_Listing_GetExtraInfo] 
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_GetExtraInfo] 
 	@AccountHierarchy VARCHAR(200) = '',
 	@IdListing varchar(110)
 AS
@@ -10,7 +12,6 @@ BEGIN
 
 	DECLARE @AreaDescription varchar(max)
 	DECLARE @NoOfParkingPlaces varchar(max)
-	DECLARE @SiteSettings varchar(max)
 	DECLARE	@LandTenure varchar(max),
 			@TemplateHeaderLogo varchar(500),
 			@Refreshments varchar(max)
@@ -28,11 +29,6 @@ BEGIN
 
 	DECLARE @primaryAccount int
 	SET @primaryAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
-
-	SELECT
-		@SiteSettings = SiteSettings
-	FROM Listing_PropertyWebsite WITH (NOLOCK)
-	WHERE IdListing = CONVERT(varchar, @IdWebsite) + '-l-' + @IdListing
 
 	SELECT
 		@AreaDescription = AreaDescription
@@ -66,7 +62,6 @@ BEGIN
 		ISNULL(@NoOfParkingPlaces, '') AS NoOfParkingPlaces,
 		ISNULL(@LandTenure, '') AS LandTenure,
 		ISNULL(@TemplateHeaderLogo, '') AS TemplateHeaderLogo,
-		ISNULL(@SiteSettings, '') AS SiteSettings,
 		ISNULL(@Refreshments, '') AS Refreshments
 
 END
