@@ -87,7 +87,7 @@ BEGIN
 			AND C.IdAccountGroup = A.IdAccountGroup
 		LEFT JOIN dbo.Log_EngagedContacts L ON L.IdContact = C.IdContact
 			AND L.IdWebsite = @IdWebsite
-			AND C.Active = 1
+		WHERE C.Active = 1
 			AND L.IdContact IS NULL
 
 		INSERT INTO @Contacts_Engaged (IdContact)
