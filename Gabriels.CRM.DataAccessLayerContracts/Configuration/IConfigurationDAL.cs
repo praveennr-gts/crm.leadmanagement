@@ -71,5 +71,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		Task<GetCustomSiteVariablesInfo> GetCustomSiteVariablesAsync(int idWebsite);
 
 		Task<ContactManagerColumnsConfigurationInfo> GetContactManagerColumnsConfigurationAsync(int idWebsite);
+
+		Task<IEnumerable<LevelOfInterestInfo>> GetLevelOfInterestAsync(int idWebsite);
 	}
 }

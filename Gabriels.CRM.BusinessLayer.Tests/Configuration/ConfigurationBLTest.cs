@@ -777,5 +777,24 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			//Assert
 			Assert.IsNotNull(result);
 		}
+
+		[Test]
+		public async Task Test_GetLevelOfInterestAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			configurationDAL.Setup(dal => dal.GetLevelOfInterestAsync(It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<LevelOfInterestInfo>>(new List<LevelOfInterestInfo>()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+
+			//Act
+			var result = configurationBL.GetLevelOfInterestAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
 	}
 }

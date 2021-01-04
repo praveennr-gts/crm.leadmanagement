@@ -263,6 +263,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.Email, map => map.ResolveUsing(src => src.Emails?.FirstOrDefault(item => item.IsPrimary) != null ? src.Emails.FirstOrDefault(item => item.IsPrimary)?.Email : null));
 
 			CreateMap<ActivityTypeInfo, ActivityType>();
+			CreateMap<LevelOfInterestInfo, LevelOfInterest>().ReverseMap();
 		}
 	}
 }

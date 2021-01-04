@@ -36,6 +36,7 @@ namespace LeadManagement.ajax
 		private const string GetUserStatusesAction = "GetUserStatuses";
 		private const string GetBuyerTypes = "GetBuyerTypes";
 		private const string GetContactManagerColumnsConfiguration = "GetContactManagerColumnsConfiguration";
+		private const string GetLevelOfInterest = "GetLevelOfInterest";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -359,6 +360,17 @@ namespace LeadManagement.ajax
 						}
 					};
 				}
+				case GetLevelOfInterest:
+				{
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								levelOfInterest = await ConfigurationBL.GetLevelOfInterestAsync()
+							}
+						};
+					}
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");
 			}

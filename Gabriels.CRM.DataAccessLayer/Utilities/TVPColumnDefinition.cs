@@ -261,9 +261,9 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			get { return templateSharingRules; }
 		}
 		
-		public static List<string> ContactRenterPreference { get; } = new List<string>
+		public static List<string> ContactListingPreference { get; } = new List<string>
 		{
-			nameof(ListingPreferenceInfo.IdPreference),
+			nameof(ListingPreferenceInfo.IdListingPreference),
 			nameof(ListingPreferenceInfo.IdListing),
 			
 			nameof(ListingPreferenceInfo.Address1),
@@ -282,47 +282,10 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(ListingPreferenceInfo.Action)
 		};
 
-		public static List<string> ContactSellerPreference { get; } = new List<string>
+		public static List<string> ContactPreference { get; } = new List<string>
 		{
-			nameof(ListingPreferenceInfo.IdPreference),
-			nameof(ListingPreferenceInfo.IdListing),
-
-			nameof(ListingPreferenceInfo.Address1),
-			nameof(ListingPreferenceInfo.Address2),
-			
-			nameof(ListingPreferenceInfo.Country),
-			nameof(ListingPreferenceInfo.State),
-			nameof(ListingPreferenceInfo.City),
-			nameof(ListingPreferenceInfo.Zip),
-			
-			nameof(ListingPreferenceInfo.Bedrooms),
-			nameof(ListingPreferenceInfo.Bathrooms),
-			nameof(ListingPreferenceInfo.MinPrice),
-			nameof(ListingPreferenceInfo.MaxPrice),
-
-			nameof(ListingPreferenceInfo.Action)
-		};
-
-		public static List<string> ContactLandlordPreference { get; } = new List<string>
-		{
-
-			nameof(ListingPreferenceInfo.IdPreference),
-			nameof(ListingPreferenceInfo.IdListing),
-
-			nameof(ListingPreferenceInfo.Address1),
-			nameof(ListingPreferenceInfo.Address2),
-
-			nameof(ListingPreferenceInfo.Country),
-			nameof(ListingPreferenceInfo.State),
-			nameof(ListingPreferenceInfo.City),
-			nameof(ListingPreferenceInfo.Zip),
-
-			nameof(ListingPreferenceInfo.Bedrooms),
-			nameof(ListingPreferenceInfo.Bathrooms),
-			nameof(ListingPreferenceInfo.MinPrice),
-			nameof(ListingPreferenceInfo.MaxPrice),
-
-			nameof(ListingPreferenceInfo.Action)
+			nameof(BaseContactPreferenceInfo.IdLevelOfInterest),
+			nameof(RenterPreferenceInfo.Budget)
 		};
 	}
 }

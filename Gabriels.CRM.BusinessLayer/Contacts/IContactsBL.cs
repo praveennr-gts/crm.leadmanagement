@@ -125,8 +125,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<IEnumerable<Agent>> GetAgentsDetailsBySharedIdAppUsersAsync(IEnumerable<IntValue> idAppUsers);
 
-		Task AddUpdateContactPreference(int idContact, ListingPreference preference, string preferenceType);
+		Task AddUpdateContactListingPreference(int idContact, ListingPreference listingPreference, string preferenceType);
 
-		Task DeleteContactPreference(int idPreference, string preferenceType);
+		Task DeleteContactListingPreference(int idListingPreference, string preferenceType);
 	}
 }
