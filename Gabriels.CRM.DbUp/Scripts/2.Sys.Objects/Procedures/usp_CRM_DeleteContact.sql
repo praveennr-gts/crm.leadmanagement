@@ -96,6 +96,31 @@ BEGIN
 		DELETE
 		FROM dbo.Contact_Users
 		WHERE IdContact = @IdContact
+
+		DELETE
+		FROM dbo.SellerPreference
+		WHERE IdContact = @IdContact
+
+		DELETE
+		FROM dbo.SellerListingPreference
+		WHERE IdContact = @IdContact
+
+		DELETE
+		FROM dbo.RenterPreference
+		WHERE IdContact = @IdContact
+
+		DELETE
+		FROM dbo.RenterListingPreference
+		WHERE IdContact = @IdContact
+
+		DELETE
+		FROM dbo.LandlordPreference
+		WHERE IdContact = @IdContact
+
+		DELETE
+		FROM dbo.LandlordListingPreference
+		WHERE IdContact = @IdContact
+
 	END
 END
 GO

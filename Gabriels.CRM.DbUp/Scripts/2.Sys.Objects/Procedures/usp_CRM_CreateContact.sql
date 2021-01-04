@@ -76,13 +76,15 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateContact] @IdAgent VARCHAR(50)
 	,@IdLevelOfInterest INT = NULL
 	,@Referral DECIMAL(4, 2) = NULL
 	,@IdAppUserContext INT = NULL
-	,@SellerPreference SellerPreferenceTVP READONLY
-	,@RenterPreference RenterPreferenceTVP READONLY
-	,@LandLordPreference LandLordPreferenceTVP READONLY
+	,@SellerPreference ContactPreferenceTVP READONLY
+	,@RenterPreference ContactPreferenceTVP READONLY
+	,@LandLordPreference ContactPreferenceTVP READONLY
+	,@SellerListingPreference ContactListingPreferenceTVP READONLY
+	,@RenterListingPreference ContactListingPreferenceTVP READONLY
+	,@LandlordListingPreference ContactListingPreferenceTVP READONLY
 	,@IdAppUserConsultant INT = NULL
 	,@SecondaryOwners SecondaryOwnerTVP readonly
 	,@IdPropertyPurpose INT = NULL
-	,@RenterBudget DECIMAL(14, 2) = 0
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -126,7 +128,7 @@ BEGIN
 		IF @IdLeadType IS NULL
 		BEGIN
 			SELECT @IdLeadType = IdLeadType
-			FROM Configuration_LeadTypes 
+			FROM Configuration_LeadTypes
 			WHERE [Key] = 'web'
 		END
 
@@ -674,63 +676,115 @@ BEGIN
 							,@CommercialBudget = @CommercialBudget
 							,@IdPropertyPurpose = @IdPropertyPurpose
 
-					IF (
-							EXISTS (
-								SELECT 1
-								FROM ContactTypes
-								WHERE IdContact = @IdContact
-									AND IdContactType = (
-										SELECT TOP 1 IdContactType
-										FROM Contact_ContactTypes
-										WHERE LeadType = 'Seller'
-										)
+					IF EXISTS (
+							SELECT 1
+							FROM ContactTypes
+							WHERE IdContact = @IdContact
+								AND IdContactType = (
+									SELECT TOP 1 IdContactType
+									FROM Contact_ContactTypes
+									WHERE LeadType = 'Seller'
+									)
+							)
+					BEGIN
+						IF EXISTS (
+								SELECT TOP 1 1
+								FROM @SellerListingPreference
 								)
-							AND EXISTS (
+						BEGIN
+							EXEC usp_CRM_AddUpdateContactListingPreference @IdContact = @IdContact
+								,@PreferenceType = 'Seller'
+								,@ContactListingPreference = @SellerListingPreference
+						END
+
+						IF EXISTS (
 								SELECT TOP 1 1
 								FROM @SellerPreference
 								)
-							)
-						EXEC usp_CRM_AddUpdateSellerPreference @IdContact = @IdContact
-							,@SellerPreference = @SellerPreference
-
-					IF (
-							EXISTS (
-								SELECT 1
-								FROM ContactTypes
-								WHERE IdContact = @IdContact
-									AND IdContactType = (
-										SELECT TOP 1 IdContactType
-										FROM Contact_ContactTypes
-										WHERE LeadType = 'Renter'
-										)
+						BEGIN
+							INSERT INTO SellerPreference (
+								IdContact
+								,IdLevelOfInterest
 								)
-							AND EXISTS (
+							SELECT @IdContact
+								,IdLevelOfInterest
+							FROM @SellerPreference
+						END
+					END
+
+					IF EXISTS (
+							SELECT 1
+							FROM ContactTypes
+							WHERE IdContact = @IdContact
+								AND IdContactType = (
+									SELECT TOP 1 IdContactType
+									FROM Contact_ContactTypes
+									WHERE LeadType = 'Renter'
+									)
+							)
+					BEGIN
+						IF EXISTS (
+								SELECT TOP 1 1
+								FROM @RenterListingPreference
+								)
+						BEGIN
+							EXEC usp_CRM_AddUpdateContactListingPreference @IdContact = @IdContact
+								,@PreferenceType = 'Renter'
+								,@ContactListingPreference = @RenterListingPreference
+						END
+
+						IF EXISTS (
 								SELECT TOP 1 1
 								FROM @RenterPreference
 								)
-							)
-						EXEC usp_CRM_AddUpdateRenterPreference @IdContact = @IdContact
-							,@RenterBudget = @RenterBudget
-							,@RenterPreference = @RenterPreference
-
-					IF (
-							EXISTS (
-								SELECT 1
-								FROM ContactTypes
-								WHERE IdContact = @IdContact
-									AND IdContactType = (
-										SELECT TOP 1 IdContactType
-										FROM Contact_ContactTypes
-										WHERE LeadType = 'Landlord'
-										)
+						BEGIN
+							INSERT INTO RenterPreference (
+								IdContact
+								,IdLevelOfInterest
+								,Budget
 								)
-							AND EXISTS (
+							SELECT @IdContact
+								,IdLevelOfInterest
+								,Budget
+							FROM @RenterPreference
+						END
+					END
+
+					IF EXISTS (
+							SELECT 1
+							FROM ContactTypes
+							WHERE IdContact = @IdContact
+								AND IdContactType = (
+									SELECT TOP 1 IdContactType
+									FROM Contact_ContactTypes
+									WHERE LeadType = 'Landlord'
+									)
+							)
+					BEGIN
+						IF EXISTS (
+								SELECT TOP 1 1
+								FROM @LandlordListingPreference
+								)
+						BEGIN
+							EXEC usp_CRM_AddUpdateContactListingPreference @IdContact = @IdContact
+								,@PreferenceType = 'Landlord'
+								,@ContactListingPreference = @LandlordListingPreference
+						END
+
+						IF EXISTS (
 								SELECT TOP 1 1
 								FROM @LandlordPreference
 								)
-							)
-						EXEC usp_CRM_AddUpdateLandlordPreference @IdContact = @IdContact
-							,@LandLordPreference = @LandLordPreference
+						BEGIN
+							INSERT INTO LandlordPreference (
+								IdContact
+								,IdLevelOfInterest
+								)
+							SELECT @IdContact
+								,IdLevelOfInterest
+							FROM @LandlordPreference
+						END
+					END
 
 					INSERT INTO contact_note (
 						idcontact

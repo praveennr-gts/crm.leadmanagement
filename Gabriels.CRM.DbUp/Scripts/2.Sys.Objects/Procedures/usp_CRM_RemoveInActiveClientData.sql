@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_RemoveInActiveClientData') IS NOT NULL
-	DROP PROCEDURE usp_CRM_RemoveInActiveClientData
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_RemoveInActiveClientData] @IdWebsite INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_RemoveInActiveClientData] @IdWebsite INT
 AS
 BEGIN
 	DECLARE @IdAccountGroup INT
@@ -138,7 +134,61 @@ BEGIN
 			)
 
 	DELETE a
-	FROM ContactPreference a
+	FROM BuyerPreference a
+	INNER JOIN Contact b ON a.IdContact = b.IdContact
+	WHERE b.IdAccountGroup = @IdAccountGroup
+		AND b.IdAccount IN (
+			SELECT IdAccount
+			FROM @IdAccounts
+			)
+
+	DELETE a
+	FROM SellerPreference a
+	INNER JOIN Contact b ON a.IdContact = b.IdContact
+	WHERE b.IdAccountGroup = @IdAccountGroup
+		AND b.IdAccount IN (
+			SELECT IdAccount
+			FROM @IdAccounts
+			)
+
+	DELETE a
+	FROM RenterPreference a
+	INNER JOIN Contact b ON a.IdContact = b.IdContact
+	WHERE b.IdAccountGroup = @IdAccountGroup
+		AND b.IdAccount IN (
+			SELECT IdAccount
+			FROM @IdAccounts
+			)
+
+	DELETE a
+	FROM LandlordPreference a
+	INNER JOIN Contact b ON a.IdContact = b.IdContact
+	WHERE b.IdAccountGroup = @IdAccountGroup
+		AND b.IdAccount IN (
+			SELECT IdAccount
+			FROM @IdAccounts
+			)
+
+	DELETE a
+	FROM SellerListingPreference a
+	INNER JOIN Contact b ON a.IdContact = b.IdContact
+	WHERE b.IdAccountGroup = @IdAccountGroup
+		AND b.IdAccount IN (
+			SELECT IdAccount
+			FROM @IdAccounts
+			)
+
+	DELETE a
+	FROM RenterListingPreference a
+	INNER JOIN Contact b ON a.IdContact = b.IdContact
+	WHERE b.IdAccountGroup = @IdAccountGroup
+		AND b.IdAccount IN (
+			SELECT IdAccount
+			FROM @IdAccounts
+			)
+
+	DELETE a
+	FROM LandlordListingPreference a
 	INNER JOIN Contact b ON a.IdContact = b.IdContact
 	WHERE b.IdAccountGroup = @IdAccountGroup
 		AND b.IdAccount IN (
@@ -520,3 +570,4 @@ GRANT EXEC
 	ON usp_CRM_RemoveInActiveClientData
 	TO CRM
 GO
+

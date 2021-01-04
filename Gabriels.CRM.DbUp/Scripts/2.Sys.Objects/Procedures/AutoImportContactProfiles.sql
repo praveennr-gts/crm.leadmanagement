@@ -1185,71 +1185,50 @@ BEGIN
 			,@IdProfileType
 	END
 
-	IF NOT EXISTS (
-			SELECT TOP 1 1
-			FROM RenterPreference WITH (NOLOCK)
-			WHERE IdContact = @IdContact
-			)
-		AND @ToProceed = 1
+	IF @ToProceed = 1
 		AND @ListingType = 'Rental'
 	BEGIN
-		INSERT INTO RenterPreference (
-			Idcontact
-			,Idlisting
-			,Address1
-			,Address2
-			,Country
-			,STATE
-			,City
-			,Zip
-			,Bedrooms
-			,Bathrooms
-			,MinPrice
-			,MaxPrice
-			)
-		SELECT @IdContact
-			,@IdListing
-			,ISNULL(@Address, '')
-			,''
-			,@Country
-			,@State
-			,@City
-			,ISNULL(@Zip, '')
-			,ISNULL(@Bedrooms, 0)
-			,ISNULL(@Bathrooms, 0)
-			,0
-			,@PriceMaxRange
-	END
-
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM RenterPreference
-			WHERE IdContact = @IdContact
-				AND IdListing = @IdListing
-			)
-		AND @ToProceed = 1
-		AND @ListingType = 'Rental'
-	BEGIN
-		UPDATE RenterPreference
-		SET Address1 = ISNULL(@Address, '')
-			,Country = @Country
-			,STATE = @State
-			,City = @City
-			,Zip = ISNULL(@Zip, '')
-			,Bedrooms = @Bedrooms
-			,Bathrooms = @Bathrooms
-			,MinPrice = 0
-			,MaxPrice = @PriceMaxRange
-		WHERE Idcontact = @IdContact
+		IF NOT EXISTS (
+				SELECT TOP 1 1
+				FROM RenterListingPreference WITH (NOLOCK)
+				WHERE IdContact = @IdContact
+					AND IdListing = @IdListing
+				)
+			INSERT INTO RenterListingPreference (
+				Idcontact
+				,Idlisting
+				,Address1
+				,Address2
+				,Country
+				,STATE
+				,City
+				,Zip
+				,Bedrooms
+				,Bathrooms
+				,MinPrice
+				,MaxPrice
+				)
+			SELECT @IdContact
+				,@IdListing
+				,ISNULL(@Address, '')
+				,''
+				,@Country
+				,@State
+				,@City
+				,ISNULL(@Zip, '')
+				,ISNULL(@Bedrooms, 0)
+				,ISNULL(@Bathrooms, 0)
+				,0
+				,@PriceMaxRange
 
 		IF NOT EXISTS (
 				SELECT TOP 1 1
-				FROM RenterBudget
+				FROM RenterPreference
 				WHERE IdContact = @IdContact
 				)
-			INSERT INTO RenterBudget (
+			INSERT INTO RenterPreference (
 				IdContact
-				,RenterBudget
+				,Budget
 				)
 			SELECT @IdContact
 				,@PriceMaxRange
@@ -1287,38 +1266,38 @@ BEGIN
 			,@PriceMaxRange
 	END
 
-	IF NOT EXISTS (
-			SELECT TOP 1 1
-			FROM RenterPreference WITH (NOLOCK)
-			WHERE IdContact = @IdContact
-				AND IdListing = @IdListing
-			)
-		AND @ToProceed = 0
+	IF @ToProceed = 0
 		AND @ListingType = 'Rental'
 	BEGIN
-		INSERT INTO RenterPreference (
-			Idcontact
-			,Idlisting
-			,Bedrooms
-			,Bathrooms
-			,MinPrice
-			,MaxPrice
-			)
-		SELECT @IdContact
-			,@IdListing
-			,ISNULL(@Bedrooms, 0)
-			,ISNULL(@Bathrooms, 0)
-			,0
-			,@PriceMaxRange
+		IF NOT EXISTS (
+				SELECT TOP 1 1
+				FROM RenterListingPreference WITH (NOLOCK)
+				WHERE IdContact = @IdContact
+					AND IdListing = @IdListing
+				)
+			INSERT INTO RenterListingPreference (
+				Idcontact
+				,Idlisting
+				,Bedrooms
+				,Bathrooms
+				,MinPrice
+				,MaxPrice
+				)
+			SELECT @IdContact
+				,@IdListing
+				,ISNULL(@Bedrooms, 0)
+				,ISNULL(@Bathrooms, 0)
+				,0
+				,@PriceMaxRange
 
 		IF NOT EXISTS (
 				SELECT TOP 1 1
-				FROM RenterBudget
+				FROM RenterPreference
 				WHERE IdContact = @IdContact
 				)
 			INSERT INTO RenterBudget (
 				IdContact
-				,RenterBudget
+				,Budget
 				)
 			SELECT @IdContact
 				,@PriceMaxRange

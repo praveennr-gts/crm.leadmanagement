@@ -81,12 +81,12 @@ BEGIN
 		AND a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
 
 	SELECT a.Idcontact
-		,ISNULL(d.MaxPrice, 0) AS 'Budget'
+		,ISNULL(MAX(d.MaxPrice), 0) AS 'Budget'
 	INTO #LandLordContacts
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN dbo.ContactTypes b WITH (NOLOCK) ON a.IdContact = b.IdContact
 	INNER JOIN dbo.#BuyerType c WITH (NOLOCK) ON b.IdContactType = c.IdContactType
-	LEFT JOIN dbo.LandlordPreference d WITH (NOLOCK) ON a.IdContact = d.IdContact
+	LEFT JOIN dbo.LandlordListingPreference d WITH (NOLOCK) ON a.IdContact = d.IdContact
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND (
 			a.IdAccount = @IdAccount
@@ -383,7 +383,7 @@ BEGIN
 
 	SELECT @TotalAmountOfLandlordsHomePrices = SUM(ISNULL(e.price, ISNULL(b.MaxPrice, 0)))
 	FROM dbo.#LandLordContacts a WITH (NOLOCK)
-	INNER JOIN dbo.LandlordPreference b WITH (NOLOCK) ON a.Idcontact = b.IdContact
+	INNER JOIN dbo.LandlordListingPreference b WITH (NOLOCK) ON a.Idcontact = b.IdContact
 	LEFT JOIN dbo.ListingDetails_MarketPulse e WITH (NOLOCK) ON b.IdListing = e.IdListing
 		AND e.CodeListingType IN (
 			'R'
