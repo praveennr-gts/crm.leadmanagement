@@ -860,8 +860,19 @@ BEGIN
 				
 				IF (ISNULL(@IdMLS,'') <> '')
 				BEGIN
-				SET @IdListing_ThirdParty = (SELECT TOP 1 CAST(IdWebsite as VARCHAR)+'-'+REPLACE(Substring(IdListing,charindex('-l-',IdListing),LEN(IdListing)),'-l-','') 
-				FROM [vw_ALL_Endeca_Listings] WITH(NOLOCK) WHERE IdMLS = @IdMLS and IdWebsite IN(SELECT ClientIdwebsite FROM Cache_ParentAccounts WHERE Idwebsite = @ClientIdWebsite OR ClientIdwebsite = @ClientIdWebsite))
+					IF(@PrimaryAccountSetup = 'N')
+					BEGIN
+					SET @IdListing_ThirdParty = (SELECT TOP 1 IdListing_Web 
+						FROM [vw_ALL_Endeca_Listings] WITH(NOLOCK) WHERE IdMLS = @IdMLS 
+						AND REPLACE(LEFT(IdListing,CHARINDEX('l',IdListing)),'-l','') = @IdAccountGroup)
+					END
+					ELSE
+					BEGIN
+					SET @IdListing_ThirdParty = (SELECT TOP 1 IdListing_Web
+						FROM [vw_ALL_Endeca_Listings] WITH(NOLOCK) WHERE IdMLS = @IdMLS 
+						AND REPLACE(LEFT(IdListing,CHARINDEX('l',IdListing)),'-l','') = @IdAccountGroup
+						AND IdWebsite = @IdWebsite)
+					END
 
 					IF (ISNULL(@IdListing_ThirdParty,'')<> '')
 					BEGIN
@@ -1783,5 +1794,4 @@ GO
 GRANT EXEC
 	ON [dbo].usp_CRM_SaveLead
 	TO [crm]
-
 
