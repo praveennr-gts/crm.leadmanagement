@@ -214,7 +214,7 @@ BEGIN
 					,@IdEmailTemplate
 					,@IdAppUser
 					,@TotalRecipientsCount
-					,@ExcludeUnengagedContacts
+					,ISNULL(@ExcludeUnengagedContacts, 0)
 				FROM #MultipleDrips a
 				INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAgent = b.IdAgent
 					AND b.idaccountgroup = @IdAccountGroup
@@ -314,7 +314,7 @@ BEGIN
 			,@IdEmailTemplate
 			,@IdAppUser
 			,@TotalRecipientsCount
-			,@ExcludeUnengagedContacts
+			,ISNULL(@ExcludeUnengagedContacts, 0)
 			)
 
 	DECLARE @Id INT = SCOPE_IDENTITY();

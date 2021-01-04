@@ -202,7 +202,7 @@ BEGIN
 	BEGIN
 		IF EXISTS (
 				SELECT TOP 1 1
-				FROM dbo.Configuration_WebsiteLeadTypes WITH (NOLOCK)
+				FROM dbo.Configuration_Website_LeadTypes WITH (NOLOCK)
 				WHERE IdWebsite = @IdWebsite
 				)
 			SET @IsDefault = 0
@@ -289,8 +289,7 @@ BEGIN
 			,a.IdAppUserConsultant
 			,d.DateAssigned
 			,a.IsAssignedThroughRouting
-			,a.DateModified
-			,Unengaged = ISNULL(a.Unengaged, 0) 
+			,a.Unengaged
 		FROM dbo.Contact a WITH (NOLOCK)
 		LEFT JOIN dbo.Contact c WITH (NOLOCK) ON a.IdParentContact = c.IdContact
 		LEFT JOIN dbo.Lead d WITH (NOLOCK) ON a.IdContact = d.IdContact
@@ -325,7 +324,7 @@ BEGIN
 				ISNULL(@IdAgent, '') = CU.IdAgent
 				OR CU.IdAgent = ''
 				)
-		LEFT JOIN dbo.Configuration_WebsiteLeadTypes ltt WITH (NOLOCK) ON @IsAdminMode = 0
+		LEFT JOIN dbo.Configuration_Website_LeadTypes ltt WITH (NOLOCK) ON @IsAdminMode = 0
 			AND d.IdLeadType = ltt.IdLeadType
 			AND ltt.IdWebsite = CASE 
 				WHEN @IsDefault = 0

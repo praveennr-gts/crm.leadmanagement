@@ -1,3 +1,14 @@
+UPDATE Contact
+SET Unengaged = 0
+WHERE Active = 1
+	AND Unengaged IS NULL
+
+UPDATE Queue_DripEmail
+SET ExcludeUnengagedContacts = 0
+WHERE ProcessStatus >= 0
+	AND ScheduledDateTime >= GETDATE()
+	AND ExcludeUnengagedContacts IS NULL
+
 IF NOT EXISTS (
 		SELECT TOP 1 1
 		FROM Configuration_UnengagedContacts

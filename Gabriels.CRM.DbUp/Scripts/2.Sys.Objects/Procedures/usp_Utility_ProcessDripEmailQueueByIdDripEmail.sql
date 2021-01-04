@@ -90,7 +90,7 @@ BEGIN
 		,@PublicAccessToken = CM.PublicAccessToken
 		,@IdCampaignType = ca.IdCampaignType
 		,@AccountHierarchy = c.AccountHierarchy
-		,@ExcludeUnengagedContacts = ISNULL(a.ExcludeUnengagedContacts,0)
+		,@ExcludeUnengagedContacts = a.ExcludeUnengagedContacts
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
 	LEFT JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.AuthenticationToken = b.AuthenticationToken AND b.DefaultContext = 1
 	LEFT JOIN dbo.Cache_ParentAccounts c WITH (NOLOCK) ON b.IdAccountGroup = c.IdAccountGroup

@@ -46,7 +46,7 @@ BEGIN
 			ELSE 0
 			END
 		,@IdAppUser = b.IdAppUser
-		,@ExcludeUnengagedContacts = ISNULL(ExcludeUnengagedContacts, 0)
+		,@ExcludeUnengagedContacts = a.ExcludeUnengagedContacts
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
 	INNER JOIN dbo.Campaign c WITH (NOLOCK) ON a.IdCampaign = c.IdCampaign
 	INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON b.IdAppUserContext = c.IdAppUserContext
@@ -223,7 +223,7 @@ BEGIN
 				@ExcludeUnengagedContacts = 0
 				OR (
 					@ExcludeUnengagedContacts = 1
-					AND ISNULL(a.Unengaged, 0) = 0
+					AND a.Unengaged = 0
 					)
 				)
 			AND a.SubscribedToEmails = 1 --Contact didn't unsubscribe
