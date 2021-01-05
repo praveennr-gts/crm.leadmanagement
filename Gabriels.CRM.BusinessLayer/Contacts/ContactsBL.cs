@@ -25,7 +25,6 @@ using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
-using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Api.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
@@ -49,7 +48,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IListingSearchFilters _listingSearchFilters;
 		private readonly IListingsDAL _listingsDAL;
 		private readonly IDXServiceProxyBL _dxServiceProxyBL;
-		private readonly IElasticSearchConfigurationProvider _elasticSearchConfigurationProvider;
 		private readonly IContactESInfoByContactInfoGetter _contactESInfoByContactInfoGetter;
 		private readonly IContactValidatorBL _contactValidatorBL;
 		private readonly IAuthorizationManager _authorizationManager;
@@ -106,23 +104,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL,
 			IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL,
 			IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
-			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider)
-			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL,
-				dxServiceProxyBL)
-		{
-			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
-		}
-
-		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL,
-			IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL,
-			IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
-			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
 			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter,
 			IContactsApiGetter contactsApiGetter)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL,
 				dxServiceProxyBL)
 		{
-			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
 			_contactESInfoByContactInfoGetter = contactESInfoByContactInfoGetter;
 			_contactsApiGetter = contactsApiGetter;
 		}
@@ -130,14 +116,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL,
 			IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL,
 			IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
-			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
 			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter, IContactValidatorBL contactValidatorBL,
 			IAuthorizationManager authorizationManager, IContactSyncApi contactSyncApi, IAccountBL accountBL,
 			IContactPhoneProcessor contactPhoneProcessor, ICompanyLeadFlagProvider companyLeadFlagProvider)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL,
 				dxServiceProxyBL)
 		{
-			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
 			_contactESInfoByContactInfoGetter = contactESInfoByContactInfoGetter;
 			_contactValidatorBL = contactValidatorBL;
 			_authorizationManager = authorizationManager;
@@ -150,7 +134,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL,
 			IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL,
 			IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
-			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
 			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter, IContactValidatorBL contactValidatorBL,
 			IAuthorizationManager authorizationManager, IContactSyncApi contactSyncApi, IAccountBL accountBL,
 			IAgentFollowUpContactsGetter agentFollowUpContactsGetter,
@@ -163,7 +146,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			: this (contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL,
 				dxServiceProxyBL)
 		{
-			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
 			_contactESInfoByContactInfoGetter = contactESInfoByContactInfoGetter;
 			_contactValidatorBL = contactValidatorBL;
 			_authorizationManager = authorizationManager;
@@ -248,7 +230,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				idAgent = null;
 			}
 
-			contact.SecondaryOwners = contact.SecondaryOwners ?? new List<SecondaryOwner>();
+			contact.SecondaryOwners = contact.SecondaryOwners?.ToList() ?? new List<SecondaryOwner>();
 
 			if (contact.SecondaryOwners.FirstOrDefault(item => item.IdAppUser == user.IdAppUser) != null
 				&& string.Equals(idAgent, user.IdAgent, StringComparison.CurrentCultureIgnoreCase))
@@ -256,10 +238,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				idAgent = null;
 			}
 
-			var contactHasCRManager = contact.SecondaryOwners.Where(s => s.IdAgent == null && s.AssignmentType == SecondaryOwnerAssignmentType.CityRealty).Any();
-			var contactHasCCManager = contact.SecondaryOwners.Where(s => s.IdAgent == null && s.AssignmentType == SecondaryOwnerAssignmentType.ClearingCenter).Any();
-			if ((_authorizationManager.UserHasCityRealtyManagerBehaviour && !contactHasCRManager)
-				|| (_authorizationManager.UserHasClearingCenterManagerBehaviour && !contactHasCCManager))
+			var hasCityRealtyManager = contact.SecondaryOwners.Any(s =>
+				s.IdAgent == null && s.AssignmentType == SecondaryOwnerAssignmentType.CityRealty);
+			var hasClearingCenterManager = contact.SecondaryOwners.Any(s =>
+				s.IdAgent == null && s.AssignmentType == SecondaryOwnerAssignmentType.ClearingCenter);
+			
+			if ((_authorizationManager.UserHasCityRealtyManagerBehaviour && !hasCityRealtyManager)
+				|| (_authorizationManager.UserHasClearingCenterManagerBehaviour && !hasClearingCenterManager))
 			{
 				((List<SecondaryOwner>)contact.SecondaryOwners).Add(new SecondaryOwner
 				{
@@ -631,14 +616,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			// delete contact when shared contact with agents
 			var enableSharingContacts = _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableSharingContacts);
 
-			var hasCCorCRbehavior = _authorizationManager.UserHasClearingCenterManagerBehaviour
+			var userHasClearingCenterOrCityRealtyBehaviour = _authorizationManager.UserHasClearingCenterManagerBehaviour
 				|| _authorizationManager.UserHasClearingCenterConsultantBehaviour
 				|| _authorizationManager.UserHasCityRealtyManagerBehaviour
 				|| _authorizationManager.UserHasCityRealtyConsultantBehaviour;
 
 			// check if the logged-in user is the owner, otherwise don't delete the contact
-			if (enableSharingContacts && !hasCCorCRbehavior && user.IsAgent && string.Compare(user.IdAgent, contact.IdAgent,
-					StringComparison.OrdinalIgnoreCase) != 0 && !isAdminMode)
+			if (enableSharingContacts && !userHasClearingCenterOrCityRealtyBehaviour && user.IsAgent && string.Compare(user.IdAgent, 
+				    contact.IdAgent, StringComparison.OrdinalIgnoreCase) != 0 && !isAdminMode)
 			{
 				var sharedIdAppUsers = contact.SharedIdAppUsers;
 				if (!sharedIdAppUsers.Any())
@@ -714,7 +699,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			// if elastic search is enabled, delete the contact from ES too
 			if (isSuccessful)
 			{
-				await _contactsDAL.DeleteByIdAsync(user.IdAgent, idContact, isAdminMode || hasCCorCRbehavior);
+				await _contactsDAL.DeleteByIdAsync(user.IdAgent, idContact, isAdminMode || userHasClearingCenterOrCityRealtyBehaviour);
 			}
 
 			// return the status of all the above
@@ -1536,18 +1521,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var user = _applicationUserProvider.GetApplicationUser();
 			idAgent = user.IdAgent ?? idAgent;
 			var activityTypeQuestionAnswersInfo = Mapper.Map<IEnumerable<ActivityTypeQuestionAnswersInfo>>(activityTypeQuestionAnswers);
-			bool status =
-				(await
-					_contactsDAL.AddLeadActivityAsync(user.IdAppUser, idContact, idLead, activityType, idAgent, comments, idRecord,
-						activityTypeQuestionAnswersInfo) > 0);
+			var status = await _contactsDAL.AddLeadActivityAsync(user.IdAppUser, idContact, idLead, activityType,
+				             idAgent, comments, idRecord, activityTypeQuestionAnswersInfo) > 0;
 			return status;
 		}
 
 		public async Task<WidgetsStats> GetWidgetsStatsAsync(int idAppUser)
 		{
-
 			var result = await _contactsDAL.GetWidgetsStatsByIdAppUserAsync(idAppUser);
-
 			return Mapper.Map<WidgetsStats>(result);
 		}
 
@@ -1639,20 +1620,20 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			switch (preferenceType)
 			{
 				case "landlord":
-					{
-						await _contactsDAL.DeleteLandlordPreference(idPreference);
-						break;
-					}
+				{
+					await _contactsDAL.DeleteLandlordPreference(idPreference);
+					break;
+				}
 				case "renter":
-					{
-						await _contactsDAL.DeleteRenterPreference(idPreference);
-						break;
-					}
+				{
+					await _contactsDAL.DeleteRenterPreference(idPreference);
+					break;
+				}
 				default:
-					{
-						await _contactsDAL.DeleteSellerPreference(idPreference);
-						break;
-					}
+				{
+					await _contactsDAL.DeleteSellerPreference(idPreference);
+					break;
+				}
 			}
 		}
 
