@@ -4,15 +4,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetAppUsersByIds') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetAppUsersByIds
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetAppUsersByIds]
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetAppUsersByIds]
 	@IdAppUsers IntTVP ReadOnly
 AS
 BEGIN
-	SELECT * FROM dbo.vw_AppUser_AppUserContexts
+	SELECT *, DATEPART(YYYY, GETDATE()) AS [Year] FROM dbo.vw_AppUser_AppUserContexts
 	WHERE IdAppUser IN (
 			SELECT [value]
 			FROM @IdAppUsers

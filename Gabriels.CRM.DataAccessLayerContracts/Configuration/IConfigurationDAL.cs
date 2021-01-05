@@ -72,6 +72,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 
 		Task<ContactManagerColumnsConfigurationInfo> GetContactManagerColumnsConfigurationAsync(int idWebsite);
 
+		Task<IEnumerable<ListingEntryTypeInfo>> GetListingEntryTypesAsync(int idWebsite);
+		
 		Task<IEnumerable<AlertTypeInfo>> GetAlertTypesAsync(int idWebsite);
 	}
 }

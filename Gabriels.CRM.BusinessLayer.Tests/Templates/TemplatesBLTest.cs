@@ -557,5 +557,28 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			Assert.IsTrue(result);
 		}
 
+		[Test]
+		public async Task Test_GetTemplateFooterHtmlAsync()
+		{
+			//Arrange
+			var templatesDAL = new Mock<ITemplatesDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			
+			templatesDAL.Setup(dal => dal.GetTemplateFooterHtmlAsync(It.IsAny<int>())).Returns(Task.FromResult(String.Empty));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+			  .Returns(new ApplicationUser
+			  {
+				  CurrentContext = new Context { IdAppUserContext = 1 }
+			  });
+
+			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await templatesBL.GetTemplateFooterHtmlAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
 	}
 }

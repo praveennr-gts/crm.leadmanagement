@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_ConvertContactToLead') IS NOT NULL
-	DROP PROCEDURE usp_CRM_ConvertContactToLead
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_ConvertContactToLead] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_ConvertContactToLead] @IdAppUserContext INT
 	,@IdContact AS INT
 	,@ContactTypes ContactTypeTVP readonly
 AS
@@ -72,7 +68,8 @@ BEGIN
 				SET @IdLead = SCOPE_IDENTITY()
 
 				UPDATE Contact
-				SET IdContactStatus = 10
+				SET IdContactStatus = 10,
+					DateModified = Getdate()
 				WHERE IdContact = @IdContact
 
 				EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
@@ -121,6 +118,7 @@ BEGIN
 			,'' AS ErrorMessage
 	END
 END
+
 GO
 
 GRANT EXEC

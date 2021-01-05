@@ -4,28 +4,20 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_ProcessSMSQueue') IS NOT NULL
-	DROP PROCEDURE usp_Utility_ProcessSMSQueue
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_ProcessSMSQueue] @NoOfRecords INT = 20
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_ProcessSMSQueue] @NoOfRecords INT = 20
 AS
 BEGIN
 	SELECT DISTINCT TOP (@NoOfRecords) QS.[IdQueueSMS]
 	INTO #TMP_Queue_SMS
-	FROM [dbo].Queue_SMS QS
-	INNER JOIN Configuration_Feature CF ON QS.IdAccountGroup = CF.IdAccountGroup
-	INNER JOIN Cache_ParentAccounts CP ON CF.IdAccountGroup = CP.IdAccountGroup
-	LEFT JOIN Configuration_WebsitePrimaryAccount PA ON CP.IdWebsite = PA.IdWebsite
+	FROM [dbo].Queue_SMS QS WITH (NOLOCK)
+	INNER JOIN Configuration_TwilioSMSService CT WITH (NOLOCK) ON QS.IdAccountGroup = CT.IdAccountGroup
+		AND CT.Active = 'Y'
 	WHERE QS.ProcessStatus = 0
+		AND QS.IdAccountGroup = CT.IdAccountGroup
 		AND (
-			CF.IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](QS.IdAccountGroup, QS.IdAccount)
-			OR (
-				CF.IdAccount = 0
-				AND PA.IdWebsite IS NULL
-				)
+			CT.IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](QS.IdAccountGroup, QS.IdAccount)
+			OR CT.IdAccount = 0
 			)
-		AND dbo.udf_CRM_GetConfigurationInfoKeyValue(CF.Configuration, 'enableSendSMSToLead') = 'true'
 
 	UPDATE QS
 	SET ProcessStatus = 2

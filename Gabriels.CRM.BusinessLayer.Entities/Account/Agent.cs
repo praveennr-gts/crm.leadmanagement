@@ -53,5 +53,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public string TwitterUrl { get; set; }
 		public int IdNotificationPreference { get; set; }
 		public int IdWebsite { get; set; }
+		public int Year { get; set; }
 	}
 }

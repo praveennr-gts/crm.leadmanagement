@@ -440,6 +440,7 @@ BEGIN
 							END
 					END
 				,IdAppUserContext = @IdAppUserContext
+				,[Year] = DATEPART(YYYY, GETDATE())
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			INNER JOIN vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
@@ -555,6 +556,7 @@ BEGIN
 							END
 					END
 				,IdAppUserContext = @IdAppUserContext
+				,[Year] = DATEPART(YYYY, GETDATE())
 		END
 	END
 END

@@ -58,7 +58,7 @@ BEGIN
 			,IdLead = b.IdLead
 			,IdContact = b.IdContact
 			,ContactStatus = f.Name
-			,LeadType = e.Name
+			,LeadType = CWL.Name
 			,ContactName = ISNULL(c.FirstName, '') + ' ' + ISNULL(c.LastName, '')
 			,ContactEmail = ce.Email
 			,ContactPhone = cp.Phone
@@ -82,7 +82,8 @@ BEGIN
 			AND ce.[Primary] = 1
 		LEFT JOIN ContactPhones cp ON c.IdContact = cp.IdContact
 			AND cp.[Primary] = 1
-		INNER JOIN dbo.LeadType e ON b.IdLeadType = e.IdLeadType
+		INNER JOIN dbo.Configuration_LeadTypes e ON b.IdLeadType = e.IdLeadType
+		INNER JOIN dbo.Configuration_Website_LeadTypes CWL ON e.IdLeadType = CWL.IdLeadType and CWL.IdWebsite = 0
 		INNER JOIN dbo.Configuration_ContactStatus f ON c.IdContactStatus = f.IdContactStatus
 			AND f.IdWebsite = @IdWebsite
 		LEFT JOIN dbo.LeadRecordAssociation LA ON b.IdLead = LA.IdLead

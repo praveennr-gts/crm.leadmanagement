@@ -6,14 +6,14 @@ GO
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetAgentContactListSummary] @IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 AS
 BEGIN
 	DECLARE @AccountHierarchy NVARCHAR(200)
 
 	SELECT @AccountHierarchy = AccountHierarchy
 	FROM vw_AppUser_AppUserContexts WITH (NOLOCK)
-	WHERE IdAppUserContext = @IdUser		
+	WHERE IdAppUserContext = @IdAppUserContext		
 
 	SELECT COALESCE(B.AgentNameFirst + ' ' + B.AgentNameLast, B.AgentNameFirst, B.AgentNameLast) AS Agentname
 		,COUNT(DISTINCT A.IdContact) AS [Number Of Contacts]

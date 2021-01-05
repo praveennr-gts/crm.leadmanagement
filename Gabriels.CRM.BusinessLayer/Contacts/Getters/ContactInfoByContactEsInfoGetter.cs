@@ -37,7 +37,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 
 			if (!contactESInfo.Tags.IsNullOrEmpty())
 			{
-				contactInfo.ContactTags = (List<ContactTagInfo>)await _contactsDAL.GetTagsByKeysAsync(contactESInfo.Tags.ToList().ConvertAll(item => new StringValueInfo { Value = item }));
+				contactInfo.ContactTags = (List<ContactTagInfo>) await _contactsDAL.GetTagsByKeysAsync(
+					contactESInfo.Tags.ToList().ConvertAll(item => new StringValueInfo {Value = item}));
 			}
 
 			if (!string.IsNullOrEmpty(contactESInfo.PurchaseType))
@@ -78,26 +79,30 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 
 			if (contactESInfo.Preference != null)
 			{
-				if (contactESInfo.Preference.ResidentialBuyer != null || contactESInfo.Preference.CommercialBuyer != null)
+				if (contactESInfo.Preference.ResidentialBuyer != null ||
+				    contactESInfo.Preference.CommercialBuyer != null)
 				{
 					var preference = Mapper.Map<ContactPreferenceInfo>(contactESInfo.Preference.ResidentialBuyer);
-
 					contactInfo.Preference = Mapper.Map(contactESInfo.Preference.CommercialBuyer, preference);
 				}
 
-				if (contactESInfo.Preference.Seller != null)
+				if (contactESInfo.Preference.Seller?.ListingPreferences != null &&
+				    contactESInfo.Preference.Seller.ListingPreferences.Any())
 				{
 					contactInfo.SellerPreference = Mapper.Map<SellerPreferenceInfo>(contactESInfo.Preference.Seller);
 				}
 
-				if (contactESInfo.Preference.Renter != null)
+				if (contactESInfo.Preference.Renter?.ListingPreferences != null && 
+				    contactESInfo.Preference.Renter.ListingPreferences.Any())
 				{
 					contactInfo.RenterPreference = Mapper.Map<RenterPreferenceInfo>(contactESInfo.Preference.Renter);
 				}
 
-				if (contactESInfo.Preference.Landlord != null)
+				if (contactESInfo.Preference.Landlord?.ListingPreferences != null &&
+				    contactESInfo.Preference.Landlord.ListingPreferences.Any())
 				{
-					contactInfo.LandlordPreference = Mapper.Map<LandlordPreferenceInfo>(contactESInfo.Preference.Landlord);
+					contactInfo.LandlordPreference = Mapper.Map<LandlordPreferenceInfo>(
+						contactESInfo.Preference.Landlord);
 				}
 			}
 

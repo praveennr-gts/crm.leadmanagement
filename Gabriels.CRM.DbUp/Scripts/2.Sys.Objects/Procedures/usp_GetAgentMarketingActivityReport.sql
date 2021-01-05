@@ -6,7 +6,7 @@ GO
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_GetAgentMarketingActivityReport] @IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 	,@StartDate DATETIME = NULL
 	,@EndDate DATETIME = NULL
 	,@IdAgent NVARCharTVP READONLY
@@ -62,7 +62,7 @@ BEGIN
 
 	SELECT @AccountHierarchy = AccountHierarchy
 	FROM AppUser_Contexts
-	WHERE IdAppUserContext = @IdUser
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	CREATE TABLE #AccountValues (
 		IdNo INT IDENTITY(1, 1)
@@ -313,6 +313,7 @@ BEGIN
 	FROM #FinalTable
 	ORDER BY IdNo
 END
+
 GO
 
 GRANT EXEC

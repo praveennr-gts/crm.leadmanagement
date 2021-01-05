@@ -4,9 +4,9 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [dbo].[usp_Report_GetInactiveLead] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetInactiveLead] @IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 	,@StartDate DATETIME
 	,@EndDate DATETIME
 	,@IdAgent NVARCHARTVP READONLY
@@ -48,7 +48,7 @@ BEGIN
 
 	SELECT @AccountHierarchy = AccountHierarchy
 	FROM AppUser_Contexts WITH (NOLOCK)
-	WHERE IdAppUserContext = @IdUser
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT '<a target="_blank" href="/ContactDetail/' + CONVERT(VARCHAR(20), ISNULL(a.IdContact, '')) + '">' + ISNULL(a.Firstname + ' ' + a.LastName, '') + '</a>' AS [Lead Name]
 		,c.Name AS [Lead Status]

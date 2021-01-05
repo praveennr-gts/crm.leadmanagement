@@ -23,6 +23,12 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 		private readonly IListingsBL _listingsBL;
 		private readonly IConfigurationBL _configurationBL;
 
+		public TemplatesBL(ITemplatesDAL templatesDAL, IApplicationUserProvider applicationUserProvider)
+		{
+			_templatesDAL = templatesDAL;
+			_applicationUserProvider = applicationUserProvider;
+		}
+
 		public TemplatesBL(ITemplatesDAL templatesDAL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL)
 		{
 			_templatesDAL = templatesDAL;
@@ -261,6 +267,14 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 
 			}
 			return await _templatesDAL.UpdateEmailTemplateAsync(idEmailTemplate, name, idEmailTemplateGroup, defaultCC, defaultBCC, defaultFrom, subject, body, useTemplateStudio, additionalData, socialMediaShareImageUrl, user.CurrentContext.IdAppUserContext, idAgents) > 0;
+		}
+
+		public async Task<string> GetTemplateFooterHtmlAsync()
+		{
+
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _templatesDAL.GetTemplateFooterHtmlAsync(user.CurrentContext.IdAppUserContext);
+
 		}
 	}
 }

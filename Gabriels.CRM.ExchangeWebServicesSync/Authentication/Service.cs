@@ -4,6 +4,7 @@ using System;
 using System.Linq;
 using System.Net;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.ExchangeWebServicesSync
 {
@@ -41,7 +42,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			return result;
 		}
 
-		public static ExchangeService ConnectToService(AppUser appUser, ITraceListener Listener)
+		public static async Task<ExchangeService> ConnectToService(AppUser appUser, ITraceListener Listener)
 		{
 			if (ServiceCache != null) return ServiceCache;
 
@@ -52,8 +53,11 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 				{
 					if (appUser.UseTokenAuthentication)
 					{
-						data = CredentialElementCollection.FirstOrDefault(S => ((S.IdAccount == appUser.IdAccount || S.IdAccount == 0) && S.IdAccountGroup == appUser.IdAccountGroup)
-																					|| (S.IdAccount == 0 && S.IdAccountGroup == 0));
+						data = CredentialElementCollection.FirstOrDefault(S => ((S.IdAccount == appUser.IdAccount || S.IdAccount == 0) && S.IdAccountGroup == appUser.IdAccountGroup));
+						if (data == null)
+						{
+							CredentialElementCollection.FirstOrDefault(S => S.IdAccount == 0 && S.IdAccountGroup == 0);
+						}
 					}
 					else
 					{
@@ -65,7 +69,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 						return null;
 					}
 
-					ServiceCache = ConnectToExchangeOffice365Service(appUser, data, Listener);
+					ServiceCache = await ConnectToExchangeOffice365Service(appUser, data, Listener);
 				}
 			}
 			else
@@ -78,7 +82,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			
 			return ServiceCache;
 		}
-		private static ExchangeService ConnectToExchangeOffice365Service(AppUser appUser, CredentialElement CredentialData, ITraceListener Listener)
+		private static async Task<ExchangeService> ConnectToExchangeOffice365Service(AppUser appUser, CredentialElement CredentialData, ITraceListener Listener)
 		{
 			try
 			{
@@ -93,7 +97,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					service.TraceEnabled = true;
 				}
 
-				service.Credentials = GetExchangeCredentials(appUser, CredentialData);
+				service.Credentials = await GetExchangeCredentials(appUser, CredentialData);
 
 				service.Url = GetExchangeUri(appUser, CredentialData);
 
@@ -120,11 +124,11 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			return null;
 		}
 
-		private static ExchangeCredentials GetExchangeCredentials(AppUser appUser, CredentialElement CredentialData)
+		private static async Task<ExchangeCredentials> GetExchangeCredentials(AppUser appUser, CredentialElement CredentialData)
 		{
 			if (appUser.UseTokenAuthentication)
 			{
-				string accessToken = OAuthUtility.GetAccessToken(appUser.ExchangeSyncRefreshToken, appUser);
+				string accessToken = await OAuthUtility.GetAccessToken(appUser.ExchangeSyncRefreshToken, appUser);
 
 				return new OAuthCredentials(accessToken);
 			}

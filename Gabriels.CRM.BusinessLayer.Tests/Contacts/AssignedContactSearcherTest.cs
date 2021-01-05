@@ -54,8 +54,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			
 			timeZoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime?>(), It.IsAny<int>())).Returns(DateTime.Now);
 
-			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
-
 			var contactSearcher = new AssignedContactsSearcher(contactsDAL.Object, assignedContactsGetter.Object, authorizationManager.Object, applicationUserProvider.Object, 
 				accountDAL.Object, contactInfoByContactESInfoGetter.Object, metadataMapperFactory.Object,
 				contactCollectionCityRealtyClearingCenterConsultantProcessor.Object, timeZoneBL.Object);

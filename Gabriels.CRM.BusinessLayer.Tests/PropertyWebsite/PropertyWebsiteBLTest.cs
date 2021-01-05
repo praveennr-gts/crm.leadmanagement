@@ -87,29 +87,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.PropertyWebsite
 			//Assert
 			Assert.IsNotNull(result);
 		}
-		[Test]
-		public async Task Test_UpdatePropertyWebsiteSiteSettingsAsync()
-		{
-
-			//Arrange
-			var propertyWebsiteDAL = new Mock<IPropertyWebsiteDAL>();
-			var applicationUserProvider = new Mock<IApplicationUserProvider>();
-
-			propertyWebsiteDAL.Setup(dal => dal.UpdatePropertyWebsiteSiteSettingsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>()))
-				.Returns(Task.FromResult(new PropertyWebsiteDataInfo()));
-
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website() });
-
-			var propertyWebsiteBL = new PropertyWebsiteBL(propertyWebsiteDAL.Object, applicationUserProvider.Object);
-
-			//Act
-			AsyncTestDelegate testDelegate = async () => await propertyWebsiteBL.UpdatePropertyWebsiteSiteSettingsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>());
-
-			//Assert
-			Assert.DoesNotThrowAsync(testDelegate);
-
-		}
-
+		
 	}
 }

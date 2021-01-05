@@ -19,37 +19,53 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	IF NOT EXISTS (
-			SELECT 1
-			FROM Configuration_WebsiteLeadTypes
-			WHERE IdWebsite = @IdWebsite
-			)
+	IF @IdAccountGroup IS NULL
 	BEGIN
-		SELECT IdLeadType
-			,NAME
-			,[Key]
-		FROM Configuration_WebsiteLeadTypes
-		WHERE IdWebsite = 0
+			;
+
+		WITH DefaultLeadType
+		AS (
+			SELECT DISTINCT b.Idleadtype
+				,a.[Name]
+				,b.[key]
+			FROM Configuration_Website_LeadTypes a
+			INNER JOIN Configuration_LeadTypes b ON a.IdLeadType = b.IdLeadType
+			WHERE a.IdWebsite = 0
+			)
+		SELECT Idleadtype
+			,[Name]
+			,[key]
+		FROM DefaultLeadType
 		ORDER BY CASE 
 				WHEN IdLeadType = 0
 					THEN 1
 				ELSE 2
 				END
-			,NAME ASC
+			,[NAME] ASC
 	END
 	ELSE
 	BEGIN
-		SELECT IdLeadType
-			,NAME
-			,[Key]
-		FROM Configuration_WebsiteLeadTypes
-		WHERE IdWebsite = @IdWebsite
-		ORDER BY CASE 
-				WHEN IdLeadType = 0
-					THEN 1
-				ELSE 2
-				END
-			,NAME ASC
+		SELECT a.IdLeadtype
+			,c.IdWebsite
+			,[Name]
+			,[Enabled]
+			,a.[Key]
+			,AccountHierarchy
+		FROM Configuration_LeadTypes a
+		INNER JOIN (
+			SELECT IdWebsite = MAX(IdWebsite)
+				,IdLeadtype
+			FROM Configuration_Website_LeadTypes WITH (NOLOCK)
+			WHERE IdWebsite IN (
+					0
+					,@IdWebsite
+					)
+			GROUP BY IdLeadtype
+			) b ON a.IdLeadtype = b.IdLeadtype
+		INNER JOIN Configuration_Website_LeadTypes c WITH (NOLOCK) ON b.IdWebsite = c.IdWebsite
+			AND b.IdLeadType = c.IdLeadType
+		WHERE c.Enabled = 1
+		ORDER BY [Name]
 	END
 END
 GO

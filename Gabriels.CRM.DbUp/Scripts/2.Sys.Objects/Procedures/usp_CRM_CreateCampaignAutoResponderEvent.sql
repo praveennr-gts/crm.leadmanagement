@@ -37,9 +37,12 @@ BEGIN
 		,@AccountHierarchy NVARCHAR(200)
 		,@IdAppUserContext INT
 
-	SELECT @LeadSource = NAME
-	FROM LeadType
-	WHERE IdLeadType = @IdLeadType
+	SELECT @LeadSource = b.NAME
+	FROM Configuration_LeadTypes a
+	INNER JOIN Configuration_Website_LeadTypes b
+	ON a.IdLeadType = b.IdLeadType
+	WHERE a.IdLeadType = @IdLeadType
+	AND b.IdWebsite = 0
 
 	IF @IdAccountGroup = 526
 		AND @RecordType = 2

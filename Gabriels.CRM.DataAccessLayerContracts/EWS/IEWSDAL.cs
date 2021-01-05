@@ -8,5 +8,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.EWS
 	public interface IEWSDAL
 	{
 		bool ExistsInboxFolder(string server, string login, string password, string ewsDefaultUrl);
+		
 	}
 }
