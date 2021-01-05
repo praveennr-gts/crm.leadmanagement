@@ -42,7 +42,7 @@ BEGIN
 
 	IF @Active = 'N'
 		AND EXISTS (
-			SELECT 1
+			SELECT TOP 1 1
 			FROM dbo.AppUser WITH (NOLOCK)
 			WHERE IdAppUser = @IdAppUser
 				AND Active = 'Y'
@@ -96,14 +96,14 @@ BEGIN
 		,Email
 		,FirstName
 		,LastName
-		,IdRecord
+		,IdAgent AS IdRecord
 		,RecordType
 		,ReplyToEmail
 		,Active
 		,LeadRoutingEnabled
 		,TemplateHeaderLogo = @TemplateHeaderLogo
-	FROM dbo.AppUser WITH (NOLOCK)
-	WHERE IdAppUser = @IdAppUser
+	FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
+	WHERE IdAppUser = @IdAppUser AND DefaultContext = 1
 END
 GO
 
