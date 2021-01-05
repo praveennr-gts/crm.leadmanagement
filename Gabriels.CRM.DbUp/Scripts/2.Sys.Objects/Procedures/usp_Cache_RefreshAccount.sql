@@ -878,7 +878,9 @@ BEGIN
 	FROM [ext].[vw_Refresh_Log]
 	WHERE DATEDIFF(dd, LogDateTime, GETDATE()) > 30
 END
+
 GO
+
 GRANT EXEC
 	ON [dbo].usp_Cache_RefreshAccount
 	TO [crm]

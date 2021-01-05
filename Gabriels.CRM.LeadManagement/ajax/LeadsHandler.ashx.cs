@@ -771,7 +771,7 @@ namespace LeadManagement.ajax
 				case DeleteLeadRecordAssociation:
 				{
 					var idLeadRecordAssociation = ActionParameters.GetInt("IdLeadRecordAssociation");
-					var success = LeadController.DeleteLeadRecordAssociation(idLeadRecordAssociation);
+					var success = await ContactsBL.DeleteLeadListingAssociationAsync(idLeadRecordAssociation);
 					return new ProcessActionResult
 					{
 						Status = success
@@ -785,7 +785,7 @@ namespace LeadManagement.ajax
 						throw new AuthorizationException();
 					}
 
-					status = LeadController.AddLeadListingAssociation(ActionParameters.GetInt("idlead"),
+					status = await ContactsBL.AddLeadListingAssociationAsync(ActionParameters.GetInt("idlead"),
 						ActionParameters.GetString("Message"),
 						ActionParameters.GetString("IdListing"),
 						ActionParameters.GetString("Title"),

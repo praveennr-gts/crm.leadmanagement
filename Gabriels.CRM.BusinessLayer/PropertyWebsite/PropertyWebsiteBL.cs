@@ -44,10 +44,6 @@ namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 			return Mapper.Map<PropertyWebsiteData>(result);
 		}
 
-		public async Task UpdatePropertyWebsiteSiteSettingsAsync(int idPropertyWebsite, int processStatus, string siteSettings)
-		{
-			await _propertyWebsiteDAL.UpdatePropertyWebsiteSiteSettingsAsync(idPropertyWebsite, processStatus, siteSettings);
-		}
 
 	}
 }

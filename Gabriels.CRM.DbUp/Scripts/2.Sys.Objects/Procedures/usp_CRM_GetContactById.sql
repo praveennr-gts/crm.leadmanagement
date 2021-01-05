@@ -202,7 +202,7 @@ BEGIN
 	BEGIN
 		IF EXISTS (
 				SELECT TOP 1 1
-				FROM dbo.Configuration_WebsiteLeadTypes WITH (NOLOCK)
+				FROM dbo.Configuration_Website_LeadTypes WITH (NOLOCK)
 				WHERE IdWebsite = @IdWebsite
 				)
 			SET @IsDefault = 0
@@ -323,10 +323,10 @@ BEGIN
 				ISNULL(@IdAgent, '') = CU.IdAgent
 				OR CU.IdAgent = ''
 				)
-		LEFT JOIN dbo.Configuration_WebsiteLeadTypes ltt WITH (NOLOCK) ON @IsAdminMode = 0
+		LEFT JOIN dbo.Configuration_Website_LeadTypes ltt WITH (NOLOCK) ON @IsAdminMode = 0
 			AND d.IdLeadType = ltt.IdLeadType
 			AND ltt.IdWebsite = CASE 
-				WHEN @IsDefault = 0
+				WHEN @IsDefault = 0 AND EXISTS(SELECT 1 FROM Configuration_Website_LeadTypes WHERE IdLeadType = d.IdLeadType AND IdWebsite = @IdWebsite)
 					THEN @IdWebsite
 				ELSE 0
 				END

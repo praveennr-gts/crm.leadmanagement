@@ -28,11 +28,6 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 			get { return _applicationUserProvider.GetApplicationUser().Website.ClientIdWebsite; }
 		}
 
-		public bool Enabled
-		{
-			get { return ElasticSearchConfigurationInformation.Enabled; }
-		}
-
 		private string CacheKey
 		{
 			get { return string.Format(ElasticSearchConfigurationInfoCacheKeyFormat, IdWebsite); }

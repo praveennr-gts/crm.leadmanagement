@@ -163,7 +163,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ContactPhone, ContactPhoneInfo>();
 			CreateMap<ContactEmail, ContactEmailInfo>();
 			CreateMap<ContactAddress, ContactAddressInfo>();
-			CreateMap<ContactListing, ContactListingInfo>();
 			CreateMap<ContactFamilyMember, ContactFamilyMemberInfo>()
 				.ForMember(dst => dst.Birthday, 
 					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Birthday) ? Convert.ToDateTime(src.Birthday) : (DateTime?) null));

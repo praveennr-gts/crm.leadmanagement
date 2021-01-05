@@ -90,8 +90,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<IEnumerable<ContactConsultant>> GetGTSConsultantsAsync();
 
-		bool IsElasticSearchConfigurationEnabled();
-
 		Task<IEnumerable<int>> GetContactsIdsAsync(int pageNumber, int recordsPerPage);
 
 		Task IndexByIdContactAsync(int idContact);
@@ -128,5 +126,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task AddUpdateContactListingPreference(int idContact, ListingPreference listingPreference, string preferenceType);
 
 		Task DeleteContactListingPreference(int idListingPreference, string preferenceType);
+
+		Task<bool> AddLeadListingAssociationAsync(int idLead, string message, string idListing, string title, string propertyThumbnail, string channel);
+
+		Task<bool> DeleteLeadListingAssociationAsync(int idLeadRecordAssociation);
 	}
 }

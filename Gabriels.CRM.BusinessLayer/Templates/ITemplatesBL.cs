@@ -54,5 +54,7 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 
 		Task<bool> UpdateEmailTemplateAsync(int idEmailTemplate, string name, int? idEmailTemplateGroup,	string defaultCC, string defaultBCC, string defaultFrom, string subject, string body, string useTemplateStudio,	string additionalData = null, string socialMediaShareImageUrl = null);
 
+		Task<string> GetTemplateFooterHtmlAsync();
+
 	}
 }

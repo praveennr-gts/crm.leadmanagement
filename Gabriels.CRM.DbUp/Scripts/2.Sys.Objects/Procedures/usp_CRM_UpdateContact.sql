@@ -124,7 +124,7 @@ BEGIN
 	WHERE [Name] = 'New'
 
 	SELECT @IdLeadTypeDefault = IdLeadType
-	FROM LeadType
+	FROM Configuration_LeadTypes
 	WHERE [Key] = 'web'
 
 	SELECT @Idlead = IdLead
@@ -1150,9 +1150,12 @@ BEGIN
 				,IdContactType
 				)
 			SELECT @IdContact
-				,IdContactType
-			FROM @ContactTypes
-			WHERE Action = 'add'
+				,A.IdContactType
+			FROM @ContactTypes A
+			LEFT JOIN ContactTypes B ON A.IdContactType = B.IdContactType
+				AND B.IdContact = @IdContact
+			WHERE A.Action = 'add'
+				AND B.IdContactType IS NULL
 
 			IF ISNULL(@Idlead, '') = ''
 				AND (

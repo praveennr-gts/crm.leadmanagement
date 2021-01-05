@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetAgentsDetailsByIds') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetAgentsDetailsByIds
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetAgentsDetailsByIds]
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetAgentsDetailsByIds]
 	@IdWebsite INT
 	,@IdAgents NVarCharTVP READONLY
 AS
@@ -80,6 +76,7 @@ BEGIN
 		,TeamName = ISNULL(a.TeamName, '')
 		,AgentPhoneBroker = ca.AgentPhoneBroker
 		,ProfileRoundelImageUrl = COALESCE(API.ProfileRoundelImageUrl, API.ProfileImageUrl, a.AgentPhoto)
+		,[Year] = DATEPART(YYYY, GETDATE())
 	FROM dbo.Cache_Agent_ContactInfo a WITH (NOLOCK)
 	INNER JOIN Cache_Agent ca WITH (NOLOCK) ON a.IdAgent = ca.IdAgent
 	INNER JOIN dbo.Cache_ParentAccounts d WITH (NOLOCK) ON a.IdAccount = d.IdAccount

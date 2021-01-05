@@ -53,8 +53,11 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 				{
 					if (appUser.UseTokenAuthentication)
 					{
-						data = CredentialElementCollection.FirstOrDefault(S => ((S.IdAccount == appUser.IdAccount || S.IdAccount == 0) && S.IdAccountGroup == appUser.IdAccountGroup)
-																					|| (S.IdAccount == 0 && S.IdAccountGroup == 0));
+						data = CredentialElementCollection.FirstOrDefault(S => ((S.IdAccount == appUser.IdAccount || S.IdAccount == 0) && S.IdAccountGroup == appUser.IdAccountGroup));
+						if (data == null)
+						{
+							CredentialElementCollection.FirstOrDefault(S => S.IdAccount == 0 && S.IdAccountGroup == 0);
+						}
 					}
 					else
 					{

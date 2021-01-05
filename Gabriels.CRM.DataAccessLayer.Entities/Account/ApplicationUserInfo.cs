@@ -111,5 +111,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		public int PrivateListingsQueryAccountFilterType { get; set; }
 
 		public IEnumerable<IntValueInfo> RegionalIdClientsForListings { get; set; }
+		public int Year { get; set; }
 	}
 }

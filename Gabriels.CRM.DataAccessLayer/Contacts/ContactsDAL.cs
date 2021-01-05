@@ -576,7 +576,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 							{
 								ListingPreferences = (await resultSets.ReadAsync<ListingPreferenceInfo>()).ToList()
 							};
-							result.RenterPreference.Budget = (await resultSets.ReadAsync<decimal>()).FirstOrDefault();
+							result.RenterPreference.Budget = (await resultSets.ReadAsync<decimal?>()).FirstOrDefault();
 							result.RenterPreference.IdLevelOfInterest = (await resultSets.ReadAsync<int>()).FirstOrDefault();
 							result.LandlordPreference = new LandlordPreferenceInfo
 							{
@@ -1088,6 +1088,28 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		public async Task DeleteContactListingPreference(int idListingPreference, string preferenceType)
 		{
 			await ExecuteAsync("usp_CRM_DeleteContactListingPreference", new { IdListingPreference = idListingPreference, PreferenceType = preferenceType });
+		}
+
+		
+		public async Task<int> AddLeadListingAssociationAsync(int idLead, string message, string idListing, string title, string propertyThumbnail, string channel)
+		{
+			return await ExecuteAsync("usp_CRM_AppendLeadRecordAssociation", new { 
+				IdLead = idLead,
+				Message = message, 
+				IdRecord = idListing,
+				Title = title,
+				PropertyThumbnail = propertyThumbnail,
+				Channel = channel
+			});
+		}
+
+		public async Task<int> DeleteLeadListingAssociationAsync(int idLeadRecordAssociation, int idAppUserContext)
+		{
+			return await ExecuteAsync("usp_CRM_DeleteLeadRecordAssociation", new
+			{
+				IdLeadRecordAssociation = idLeadRecordAssociation,
+				IdAppUserContext = idAppUserContext
+			});
 		}
 
 		#endregion Contact Preference Info 

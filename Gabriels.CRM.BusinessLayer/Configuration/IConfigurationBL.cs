@@ -86,6 +86,8 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		Task<ContactManagerColumnsConfiguration> GetContactManagerColumnsConfigurationAsync();
 
+		Task<IEnumerable<ListingEntryType>> GetListingEntryTypesAsync();
+		
 		Task<IEnumerable<LevelOfInterest>> GetLevelOfInterestAsync();
 	}
 }
