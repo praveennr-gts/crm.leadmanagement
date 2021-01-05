@@ -1,5 +1,6 @@
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
 
@@ -116,9 +117,11 @@ BEGIN
 	INNER JOIN AppUser_ExchangeSync ae WITH (NOLOCK) ON ae.IdAppUser = k.IdAppUser
 	WHERE k.AuthenticationToken = @AuthenticationToken
 		AND k.DefaultContext = 1
+		AND (ISNULL(ae.ExchangeSyncRefreshToken,'')<>'' OR ISNULL(ae.ExchangeSyncAccessToken,'')<>'')
 END
+
 GO
 
-GRANT EXEC ON [usp_Utility_GetExchangeSyncAppUserByAuthenticationToken]
-TO CRM
-GO
+GRANT EXEC
+	ON [dbo].usp_Utility_GetExchangeSyncAppUserByAuthenticationToken
+	TO [crm]

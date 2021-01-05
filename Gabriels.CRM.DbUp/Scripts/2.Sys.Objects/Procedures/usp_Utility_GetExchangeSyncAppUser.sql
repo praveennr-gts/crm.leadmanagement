@@ -79,6 +79,7 @@ BEGIN
 				)
 			AND ae.EnableCalendarSync = 1
 			AND k.DefaultContext = 1
+			AND (ISNULL(ae.ExchangeSyncRefreshToken,'')<>'' OR ISNULL(ae.ExchangeSyncAccessToken,'')<>'')
 
 	IF @SyncType = 20
 		SELECT k.IdAppUser
@@ -140,6 +141,7 @@ BEGIN
 				)
 			AND ae.EnableContactSync = 1
 			AND k.DefaultContext = 1
+			AND (ISNULL(ae.ExchangeSyncRefreshToken,'')<>'' OR ISNULL(ae.ExchangeSyncAccessToken,'')<>'')
 
 	IF @SyncType = 30
 		SELECT k.IdAppUser
@@ -180,6 +182,7 @@ BEGIN
 				)
 			AND ae.EnableEmailSync = 1
 			AND k.DefaultContext = 1
+			AND (ISNULL(ae.ExchangeSyncRefreshToken,'')<>'' OR ISNULL(ae.ExchangeSyncAccessToken,'')<>'')
 
 	IF @SyncType = 40
 		SELECT k.IdAppUser
@@ -220,9 +223,11 @@ BEGIN
 				)
 			AND ae.EnableEmailSync = 1
 			AND k.DefaultContext = 1
+			AND (ISNULL(ae.ExchangeSyncRefreshToken,'')<>'' OR ISNULL(ae.ExchangeSyncAccessToken,'')<>'')
 
 
 END
+
 GO
 
 GRANT EXEC
