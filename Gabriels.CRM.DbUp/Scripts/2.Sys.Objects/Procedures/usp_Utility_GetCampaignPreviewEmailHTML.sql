@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_GetCampaignPreviewEmailHTML') IS NOT NULL
-	DROP PROCEDURE usp_Utility_GetCampaignPreviewEmailHTML
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_GetCampaignPreviewEmailHTML] @PublicAccessToken VARCHAR(500)
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetCampaignPreviewEmailHTML] @PublicAccessToken VARCHAR(500)
 AS
 BEGIN
 	DECLARE @IdCampaign INT
@@ -69,6 +65,7 @@ BEGIN
 			,@ImageHeight AS ImageHeight
 			,@ImageWidth AS ImageWidth
 			,@AccessToken AS AccessToken
+			,@IdWebsite AS IdWebsite
 		FROM dbo.Campaign_MassEmail
 		WHERE PublicAccessToken = @PublicAccessToken
 	END

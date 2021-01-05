@@ -12,6 +12,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Listings
 		public string Email { get; set; }
 		public string Phone { get; set; }
 		public int IdContactStatus { get; set; }
+		public int IdLeadType { get; set; }
 		public string InquiryDate { get; set; }
 		public string InquiryMessage { get; set; }
 		public string RequestDateTime { get; set; }

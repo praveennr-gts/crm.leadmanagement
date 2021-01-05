@@ -362,6 +362,7 @@ namespace LeadManagement.ajax
                 }
 
                 case ViewAll:
+                case ViewScheduled:
                 {
                     var myEvents = await CalendarBL.GetCalendarEventsAsync();
 						//TODO: check if this is possible

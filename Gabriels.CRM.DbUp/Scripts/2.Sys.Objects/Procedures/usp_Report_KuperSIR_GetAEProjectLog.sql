@@ -4,13 +4,9 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_KuperSIR_GetAEProjectLog') IS NOT NULL
-	DROP PROCEDURE usp_Report_KuperSIR_GetAEProjectLog
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_KuperSIR_GetAEProjectLog] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_KuperSIR_GetAEProjectLog] @IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 	,@StartDate DATETIME
 	,@EndDate DATETIME
 	,@IdAgent NVARCHARTVP READONLY
@@ -119,9 +115,9 @@ BEGIN
 			OR T.Value IS NOT NULL
 			)
 		AND (
-			ap.IdAppUserContext = @IdUser
+			ap.IdAppUserContext = @IdAppUserContext
 			OR 
-			dbo.udf_IsUserAuthorizedByContext(@IdUser, 'view-reports') = 1				
+			dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'view-reports') = 1				
 				
 			)
 		AND ISNULL(a.Active, 'Y') = 'Y'

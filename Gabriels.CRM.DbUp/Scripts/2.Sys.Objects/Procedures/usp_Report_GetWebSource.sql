@@ -4,13 +4,9 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetWebSource') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetWebSource
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetWebSource] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetWebSource] @IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 	,@StartDate DATETIME
 	,@EndDate DATETIME
 	,@IdLeadType INT = 0

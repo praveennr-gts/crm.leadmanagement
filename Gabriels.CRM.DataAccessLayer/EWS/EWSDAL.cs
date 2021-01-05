@@ -16,6 +16,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.EWS
 			var findFoldersResults = service.FindFolders(WellKnownFolderName.Calendar, new FolderView(1) { Traversal = FolderTraversal.Deep });
 
 			return findFoldersResults.TotalCount > 0;
-		}
+		}		
 	}
 }

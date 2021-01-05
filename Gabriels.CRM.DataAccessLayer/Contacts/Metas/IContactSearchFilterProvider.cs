@@ -1,8 +1,7 @@
-using System;
-using System.Collections.Generic;
-using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Nest;
+using System;
+using System.Collections.Generic;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 {
@@ -66,15 +65,17 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		
 		QueryContainer GetLastActiveDateFilter(DateTime? startLastActiveDate, DateTime endLastActiveDate);
 
+		QueryContainer GetDateModifiedFilter(DateTime? startDateModified, DateTime endDateModified);
+
 		QueryContainer GetDateCreatedFilter(DateTime? startDate, DateTime endDate);
 
 		QueryContainer GetFieldFilter(string name, object value, bool checkIsPrimary = false, bool exactMatch = true);
 
 		QueryContainer GetIsLeadFilter();
 
-		QueryContainer GetMatchedRenterPreferenceFilter(BasePreferenceESInfo preferenceInfo);
+		QueryContainer GetMatchedRenterPreferenceFilter(LandlordESInfo landlordESInfo);
 
-		QueryContainer GetMatchedResidentialBuyerPreferenceFilter(BasePreferenceESInfo preferenceInfo);
+		QueryContainer GetMatchedResidentialBuyerPreferenceFilter(SellerESInfo sellerESInfo);
 
 		QueryContainer GetSyncWithResourceFilter(bool? syncWithResource);
 

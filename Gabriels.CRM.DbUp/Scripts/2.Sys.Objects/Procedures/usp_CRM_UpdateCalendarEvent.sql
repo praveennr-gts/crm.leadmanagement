@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_UpdateCalendarEvent') IS NOT NULL
-	DROP PROCEDURE usp_CRM_UpdateCalendarEvent
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_UpdateCalendarEvent] @IdCalendarEvent INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateCalendarEvent] @IdCalendarEvent INT
 	,@IdEventType INT = NULL
 	,@Title VARCHAR(500) = NULL
 	,@Description VARCHAR(MAX) = NULL
@@ -35,6 +31,7 @@ BEGIN
 		,@IdAppUser INT
 		,@RecordType INT
 		,@ListingCalendarEventsSharing BIT = 0
+		,@IdContact INT = NULL
 
 	---------------------------------------------------------------------------------------
 	-- Get Credentials
@@ -101,6 +98,11 @@ BEGIN
 			)
 		OR @ForceUpdate = 1
 	BEGIN
+		IF (ISNULL(@IdLead, 0) <> 0)
+			SELECT @IdContact = IdContact
+			FROM dbo.[Lead]
+			WHERE IdLead = @IdLead
+
 		UPDATE dbo.CalendarEvent
 		SET IdEventType = ISNULL(@IdEventType, IdEventType)
 			,Title = ISNULL(@Title, Title)
@@ -110,9 +112,8 @@ BEGIN
 			,StartDate = ISNULL(@StartDate, StartDate)
 			,EndDate = ISNULL(@EndDate, EndDate)
 			,IdLead = ISNULL(@IdLead, IdLead)
-			,
-			--IdContact			= ISNULL(@IdContact,IdContact),
-			IdEventStatus = ISNULL(@IdEventStatus, IdEventStatus)
+			,IdContact = ISNULL(@IdContact, IdContact)
+			,IdEventStatus = ISNULL(@IdEventStatus, IdEventStatus)
 			,DateModified = ISNULL(@DateModified, GETDATE())
 		WHERE IdCalendarEvent = @IdCalendarEvent
 
@@ -142,5 +143,9 @@ BEGIN
 	END
 END
 GO
-GRANT EXECUTE ON [dbo].[usp_CRM_UpdateCalendarEvent] TO [crm]
+
+GRANT EXECUTE
+	ON [dbo].[usp_CRM_UpdateCalendarEvent]
+	TO [crm]
 GO
+

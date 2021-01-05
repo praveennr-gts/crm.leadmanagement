@@ -73,8 +73,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 					CurrentContext = new Context()
 				});
 
-			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
-
 			var contactSearcher = new ContactsSearcher(contactsDAL.Object, contactsForAgentGetter.Object,
 				contactsForClearingCenterManagerGetter.Object, authorizationManager.Object,
 				applicationUserProvider.Object, configurationBL.Object, accountDAL.Object,
@@ -139,8 +137,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 					CurrentContext = new Context()
 				});
 
-			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
-
 			var contactSearcher = new ContactsSearcher(contactsDAL.Object, contactsForAgentGetter.Object,
 				contactsForClearingCenterManagerGetter.Object, authorizationManager.Object,
 				applicationUserProvider.Object, configurationBL.Object, accountDAL.Object,
@@ -204,8 +200,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				{
 					CurrentContext = new Context()
 				});
-
-			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
 
 			var contactSearcher = new ContactsSearcher(contactsDAL.Object, contactsForAgentGetter.Object,
 				contactsForClearingCenterManagerGetter.Object, authorizationManager.Object,

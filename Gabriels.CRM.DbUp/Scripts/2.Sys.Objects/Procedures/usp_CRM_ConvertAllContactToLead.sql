@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_ConvertAllContactToLead') IS NOT NULL
-	DROP PROCEDURE usp_CRM_ConvertAllContactToLead
-GO
-
-CREATE  PROCEDURE usp_CRM_ConvertAllContactToLead @IdWebsite INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_ConvertAllContactToLead] @IdWebsite INT
 AS
 BEGIN
 	DECLARE @Configuration VARCHAR(MAX)
@@ -48,6 +44,11 @@ BEGIN
 			,Getdate()
 			,Getdate()
 		FROM @IdContacts
+
+		UPDATE a
+		SET a.DateModified = Getdate()
+		FROM Contact a
+		INNER JOIN @IdContacts b ON a.IdContact = b.IdContact
 
 		INSERT INTO ContactChangeLogs (
 			IdContact

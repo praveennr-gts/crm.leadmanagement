@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Listing_GetPropertyWebsite') IS NOT NULL
-	DROP PROCEDURE usp_Listing_GetPropertyWebsite
-GO
-
-CREATE PROCEDURE [dbo].[usp_Listing_GetPropertyWebsite] @IdListing VARCHAR(50)
+CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_GetPropertyWebsite] @IdListing VARCHAR(50)
 AS
 BEGIN
 	SELECT a.IdPropertyWebsite
@@ -17,7 +13,6 @@ BEGIN
 		,a.Username
 		,a.Password
 		,a.DateCreated
-		,ISNULL(a.SiteSettings, '') AS SiteSettings
 		,a.IdTemplate
 		,b.IdRequest
 		,b.DateCreated

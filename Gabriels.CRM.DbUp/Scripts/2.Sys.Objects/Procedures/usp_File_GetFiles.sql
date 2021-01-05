@@ -47,6 +47,7 @@ BEGIN
 			,617
 			)
 		AND @IdFileType = 11
+		OR @IdAccountGroup = 526
 	BEGIN
 		SET @SortByColumnChange = 1
 	END

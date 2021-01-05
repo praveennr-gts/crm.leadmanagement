@@ -4,17 +4,14 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetAppUsersByIdAgents') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetAppUsersByIdAgents
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetAppUsersByIdAgents]
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetAppUsersByIdAgents]
 	@IdAgents NVarCharTVP ReadOnly
 AS
 BEGIN
 	SELECT *,
 		IdAgent IdRecord,
-		FirstName + ' ' + LastName AS  AgentName 
+		FirstName + ' ' + LastName AS  AgentName,
+		DATEPART(YYYY, GETDATE()) AS [Year]
 	FROM dbo.vw_AppUser_AppUserContexts
 	WHERE IdAgent IN (
 			SELECT [value]

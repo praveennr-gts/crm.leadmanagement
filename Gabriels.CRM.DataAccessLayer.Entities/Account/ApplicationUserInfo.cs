@@ -53,6 +53,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 
 		public bool ExchangeServerSyncEnabled { get; set; }
 
+		public bool ExchangeAutoSyncEnabled { get; set; }
+
 		public string ExchangeServerEmail { get; set; }
 
 		public string ExchangeServerLogin { get; set; }
@@ -109,5 +111,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		public int PrivateListingsQueryAccountFilterType { get; set; }
 
 		public IEnumerable<IntValueInfo> RegionalIdClientsForListings { get; set; }
+		public int Year { get; set; }
 	}
 }

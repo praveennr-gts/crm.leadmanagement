@@ -131,7 +131,10 @@
     <Compile Include="DataMiddleware\IConnectionProviderDAL.cs" />
     <Compile Include="Deals\IDealsDAL.cs" />
     <Compile Include="EnviromentVariables\IEnviromentVariablesDAL.cs" />
+    <Compile Include="EWS\Getters\IContactsToSyncGetter.cs" />
+    <Compile Include="EWS\IEWSContactsDAL.cs" />
     <Compile Include="EWS\IEWSDAL.cs" />
+    <Compile Include="EWS\Utility\IScrollAsyncUtility.cs" />
     <Compile Include="Files\IFilesDAL.cs" />
     <Compile Include="Help\IConfluenceHelpDAL.cs" />
     <Compile Include="ListingDocuments\IListingDocumentsDAL.cs" />

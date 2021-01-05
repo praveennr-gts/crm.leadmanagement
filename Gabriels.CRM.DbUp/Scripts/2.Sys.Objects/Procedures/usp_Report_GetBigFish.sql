@@ -4,14 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetBigFish') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetBigFish
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetBigFish] --434,435,'','2017-01-01','2018-03-07'
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetBigFish] --434,435,'','2017-01-01','2018-03-07'
 	@IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 	,@StartDate DATETIME
 	,@EndDate DATETIME
 AS

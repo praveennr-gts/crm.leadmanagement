@@ -46,7 +46,7 @@ BEGIN
 		,@IdContact = b.IdContact
 		,@ListingNote = REPLACE(c.[Message], '\n', '<br/>')
 		,@ListingAddress = ISNULL(d.Title, '')
-		,@LeadType = lt.NAME
+		,@LeadType = CWL.NAME
 		,@ContactName = ISNULL(b.Firstname,'')+' '+ISNULL(b.LastName,'')
 		,@ContactPhone = cp.Phone
 		,@ContactEmail = cee.Email
@@ -54,7 +54,8 @@ BEGIN
 	INNER JOIN dbo.Contact b WITH (NOLOCK) ON a.IdContact = b.IdContact
 	LEFT JOIN LeadRecordAssociation c WITH (NOLOCK) ON a.IdLead = c.IdLead AND  ISNULL(c.IdRecord, '') <> 'BHHS-l-NOMLSID'
 	LEFT JOIN RecordLookup d WITH (NOLOCK) ON c.IdRecord = d.IdRecord
-	left JOIN LeadType lt ON a.IdLeadType = lt.IdLeadType
+	left JOIN Configuration_LeadTypes lt ON a.IdLeadType = lt.IdLeadType
+	LEFT JOIN Configuration_Website_LeadTypes CWL ON CWL.IdLeadType = lt.IdLeadType AND CWL.IdWebsite = 0
 	LEFT JOIN ContactEmails cee WITH (NOLOCK) ON a.IdContact = cee.Idcontact
 			AND cee.[Primary] = 1
 	LEFT JOIN ContactPhones cp WITH (NOLOCK) ON  a.IdContact = cp.IdContact

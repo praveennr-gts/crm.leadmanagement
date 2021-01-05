@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_BulkUpdateContacts_ContactStatus') IS NOT NULL
-	DROP PROCEDURE usp_CRM_BulkUpdateContacts_ContactStatus
-GO
-
-CREATE PROCEDURE usp_CRM_BulkUpdateContacts_ContactStatus @IdContacts IntTVP ReadOnly
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_BulkUpdateContacts_ContactStatus] @IdContacts IntTVP ReadOnly
 	,@IdAppUser INT
 	,@IdContactStatus INT
 AS
@@ -20,7 +16,8 @@ BEGIN
 	WHERE Description = 'Status Changed'
 
 	UPDATE a
-	SET a.IdContactStatus = @IdContactStatus
+	SET a.IdContactStatus = @IdContactStatus,
+	DateModified = Getdate()
 	FROM Contact a
 	INNER JOIN @IdContacts b ON a.IdContact = b.Value
 
@@ -55,7 +52,6 @@ BEGIN
 		,getdate()
 	FROM @IdContacts
 END
-
 
 GO
 

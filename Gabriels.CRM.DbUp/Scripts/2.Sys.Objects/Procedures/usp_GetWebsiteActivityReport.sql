@@ -4,13 +4,9 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_GetWebsiteActivityReport') IS NOT NULL
-	DROP PROCEDURE usp_GetWebsiteActivityReport
-GO
-
-CREATE PROCEDURE [dbo].[usp_GetWebsiteActivityReport] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_GetWebsiteActivityReport] @IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 	,@StartDate DATETIME = NULL
 	,@EndDate DATETIME = NULL
 	,@IdAgent NVARCharTVP READONLY
@@ -165,6 +161,7 @@ BEGIN
 		,@InquiriesForSale AS 'Inquiries - For Sale (Total #)'
 		,@InquiriesForRent AS 'Inquiries - For Rent (Total #)'
 END
+
 GO
 
 GRANT EXEC

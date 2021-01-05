@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Gabriels.CRM.DataAccessLayer.Base;
+﻿using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Utilities;
@@ -11,17 +6,22 @@ using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 {
 	class MatchingResidentialBuyerIdsGetter: BaseDataAccessLayer, IMatchingResidentialBuyerIdsGetter
 	{
-
-		public MatchingResidentialBuyerIdsGetter(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchClientProvider elasticSearchClientProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider)
-				: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchClientProvider, elasticSearchConfigurationProvider)
+		public MatchingResidentialBuyerIdsGetter(ISqlConfigurationProvider sqlConfigurationProvider,
+			IQueryStatsMessageProvider queryStatsMessageProvider,
+			IElasticSearchClientProvider elasticSearchClientProvider,
+			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchClientProvider,
+				elasticSearchConfigurationProvider)
 		{
-			
 		}
+
 		public async Task<IEnumerable<int>> GetMatchingResidentialBuyerIdsByAgentAsync(int idAppUserContext, int idContact, string country, string state, string city)
 		{
 			return await QueryAsync<int>("usp_CRM_GetMatchingResidentialBuyerIdsByAgent", new

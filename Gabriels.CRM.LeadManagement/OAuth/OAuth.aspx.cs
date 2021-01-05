@@ -21,6 +21,8 @@ namespace LeadManagement
 
 		public string OAuthType { get; set; }
 
+		public bool? exchangeFolderEnabled { get; set; }
+
 		public IAccountBL AccountBL { get; set; }
 		public IMD5Hasher MD5Hasher { get; set; }
 
@@ -111,6 +113,7 @@ namespace LeadManagement
 											}
 										case PageAction.Office365OAuth:
 											{
+												bool exchangeAutoSyncEnabled = (bool)Session["exchangeAutoSyncEnabled"];
 												success = await AccountBL.UpdateApplicationUserAsync(
 													authenticationToken: currentUser.Token,
 													exchangeSyncEnabled: true,
@@ -119,8 +122,13 @@ namespace LeadManagement
 														.ToString(CultureInfo.InvariantCulture),
 													exchangeSyncRefreshToken: string.IsNullOrEmpty(obj.refresh_token)
 														? null
-														: obj.refresh_token);
+														: obj.refresh_token,
+													exchangeAutoSyncEnabled: exchangeAutoSyncEnabled);
 												currentUser.ExchangeSyncEnabled = currentUser.ExchangeSyncEnabled || success;
+												currentUser.ExchangeAutoSyncEnabled = success ? exchangeAutoSyncEnabled : currentUser.ExchangeAutoSyncEnabled;
+												
+												Session.Remove("exchangeAutoSyncEnabled");
+
 												break;
 											}
 									}
@@ -151,6 +159,23 @@ namespace LeadManagement
 					{
 						var state = MD5Hasher.GetHash(currentUser.Token);
 						Session.Add("antiforgerystate", state);
+
+						if (Action == PageAction.Office365OAuth)
+                        {
+							bool exchangeAutoSyncEnabled;
+
+							if (!String.IsNullOrEmpty(Request["exchangeAutoSyncEnabled"]) && bool.TryParse(Request["exchangeAutoSyncEnabled"], out exchangeAutoSyncEnabled))
+							{
+								Session.Add("exchangeAutoSyncEnabled", exchangeAutoSyncEnabled);
+							}
+							else
+                            {
+								Session.Add("exchangeAutoSyncEnabled", currentUser.ExchangeAutoSyncEnabled);
+							}
+
+						}
+							
+						
 						// &approval_prompt=force - this parameter should be included to re-prompt the user for consent,
 						// before obtaining refresh token (if token was lost or something)
 						// we should discuss when do we display the button - should we allow user to on/off the feature?
