@@ -24,6 +24,7 @@ BEGIN
 			,@FeatureConfiguration VARCHAR(MAX)
 			,@ConvertToLead BIT = 0
 			,@IdAppUser INT
+			,@IdLeadType INT
 		DECLARE @Contacts_Changed TABLE (
 			IdContact INT
 			,IdAccountGroup INT
@@ -51,6 +52,12 @@ BEGIN
 		FROM Cache_ParentAccounts WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+			
+		SELECT @IdLeadtype = IdLeadType
+		FROM Configuration_LeadTypes
+		WHERE [key] = 'contact-upload'
+		
+
 
 		SELECT @IdAgentAccount = IdAccount
 			,@IdAgentAppUser = IdAppUser
@@ -904,7 +911,7 @@ BEGIN
 		SELECT 0
 			,C.IdContact
 			,0
-			,40
+			,@IdLeadType
 		FROM #Contacts C
 		LEFT JOIN [Lead] L WITH (NOLOCK) ON C.IdContact = L.IdContact
 		WHERE (
