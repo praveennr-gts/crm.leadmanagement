@@ -27,6 +27,7 @@ AS
 BEGIN
 	DECLARE @AuthenticationToken VARCHAR(500)
 		,@IdAppUser INT
+		,@IdAppUserContext INT
 		,@AgentWebsiteURL VARCHAR(500)
 		,@GTSAgentID VARCHAR(100)
 		,@AccountHierarchy NVARCHAR(200)
@@ -151,8 +152,6 @@ BEGIN
 	FROM dbo.AppUser
 	WHERE Email = @Email
 
-	SELECT @IdAppUser AS IdAppUser
-
 	DECLARE @IdRole INT = NULL
 		,@RoleName VARCHAR(100) = NULL
 
@@ -189,6 +188,10 @@ BEGIN
 		,1
 		,2
 		,@AccountHierarchy
+
+	SET @IdAppUserContext = (SELECT IdAppUserContext FROM AppUser_Contexts WHERE IdAppuser = @IdAppuser AND IsDefault = 1)
+
+	SELECT @IdAppUser AS IdAppUser, @IdAppUserContext AS IdAppUserContext
 
 	INSERT INTO AppUser_Contexts_Accounts (
 		IdAppUserContext

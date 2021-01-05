@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetRegionalCorporateAddress') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetRegionalCorporateAddress
-GO
-
-CREATE PROCEDURE usp_CRM_GetRegionalCorporateAddress @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE usp_CRM_GetRegionalCorporateAddress @IdAppUserContext INT
 AS
 BEGIN
 	DECLARE @AccountHierarchy NVARCHAR(200)
@@ -17,7 +13,7 @@ BEGIN
 
 	SELECT @IdAccountGroup = a.IdAccountGroup
 		,@IdAccount = a.IdAccount
-		,@AccountHierarchy = b.AccountHierarchy
+		,@AccountHierarchy = b.AccountHierarchy+'/'
 	FROM AppUser_Contexts a
 	INNER JOIN Cache_ParentAccounts b ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
@@ -37,12 +33,12 @@ BEGIN
 			SELECT TOP 1 1
 			FROM Configuration_ClientAddress
 			WHERE IdAccountGroup = @IdAccountGroup
-				AND @AccountHierarchy LIKE AccountHierarchy+'%'
+				AND @AccountHierarchy LIKE AccountHierarchy+'/%'
 			)
 		SELECT [Address]
 		FROM Configuration_ClientAddress
 		WHERE IdAccountGroup = @IdAccountGroup
-			AND @AccountHierarchy LIKE AccountHierarchy+'%'
+			AND @AccountHierarchy LIKE AccountHierarchy+'/%'
 	ELSE
 		SELECT [Address]
 		FROM Configuration_ClientAddress

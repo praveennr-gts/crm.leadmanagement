@@ -72,7 +72,7 @@ BEGIN
 	SELECT DISTINCT Sentby = CASE 
 			WHEN A.Createdby LIKE '%admin%'
 				THEN 'Admin'
-			ELSE (b.firstname + ' ' + b.lastname)
+			ELSE (c.firstname + ' ' + c.lastname)
 			END
 		,IdCampaign = a.IdCampaign
 		,ValidationStatus = a.ValidationStatus
@@ -85,6 +85,7 @@ BEGIN
 	LEFT JOIN dbo.AppUser_Contexts b WITH (NOLOCK) ON a.CreatedBy = b.IdAgent
 		AND a.IdAccountGroup = b.IdAccountGroup
 		AND b.IsDefault = 1
+	LEFT JOIN dbo.Appuser c WITH(NOLOCK) ON b.IdAppuser = c.IdAppUser
 	WHERE b.IdAccountGroup IS NOT NULL
 
 	SELECT X.IdCampaign

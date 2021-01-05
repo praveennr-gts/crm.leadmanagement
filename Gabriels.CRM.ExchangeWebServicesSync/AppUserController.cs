@@ -345,6 +345,8 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 		public static void LogMailMessage(int IdAppUserContext, String ContactEmails, string Body, bool EmailSent, bool ExchangeAutoSyncEnabled)
 		{
+			if (String.IsNullOrEmpty(ContactEmails))
+				return;
 			SqlParameter[] parameters = new SqlParameter[]
 											 {
 												new SqlParameter("@IdAppUserContext", IdAppUserContext),

@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_GetContactsByIdDripEmail') IS NOT NULL
-	DROP PROCEDURE usp_Utility_GetContactsByIdDripEmail
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_GetContactsByIdDripEmail] @IdDripEmail INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetContactsByIdDripEmail] @IdDripEmail INT
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -339,6 +335,7 @@ BEGIN
 					ELSE @AgentPhoto
 					END
 			END
+		,[Year] = DATEPART(YYYY, GETDATE())
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN #Contacts X ON a.IdContact = X.IdContact
 	LEFT JOIN dbo.Cache_Agent b WITH (NOLOCK) ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL  
@@ -366,4 +363,3 @@ GO
 GRANT EXEC
 	ON [dbo].usp_Utility_GetContactsByIdDripEmail
 	TO [crm]
-GO

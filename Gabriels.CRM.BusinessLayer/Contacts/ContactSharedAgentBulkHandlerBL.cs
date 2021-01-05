@@ -47,12 +47,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			await _contactsDAL.BulkUpdateContactSharedAgentAsync(user.CurrentContext.IdAppUserContext, idContactsInfo,
 				sharedIdAppUsersList);
 
-			// update bulk es
-			if (!_elasticSearchConfigurationProvider.Enabled)
-			{
-				return;
-			}
-
 			var sharedIdAppUsersESList = sharedIdAppUsersList.Select(i => i.Value).ToList();
 			try
 			{

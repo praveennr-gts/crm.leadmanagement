@@ -365,5 +365,14 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 			return Mapper.Map<ContactManagerColumnsConfiguration>(result);
 		}
+
+		public async Task<IEnumerable<ListingEntryType>> GetListingEntryTypesAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _configurationDAL.GetListingEntryTypesAsync(user.Website.IdWebsite);
+
+			return Mapper.Map<IEnumerable<ListingEntryType>>(result);
+		}
 	}
 }

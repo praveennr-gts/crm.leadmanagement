@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_GetAgentByIdAppUserContext') IS NOT NULL
-	DROP PROCEDURE usp_Utility_GetAgentByIdAppUserContext
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_GetAgentByIdAppUserContext] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetAgentByIdAppUserContext] @IdAppUserContext INT
 	,@IdAgent VARCHAR(50) = NULL
 AS
 BEGIN
@@ -532,7 +528,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 							END
 					END
 				,IdAppUserContext = @IdAppUserContext
-		
+				,[Year] = DATEPART(YYYY, GETDATE())
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
@@ -672,6 +668,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 							ELSE @ProfileImageUrl
 							END
 					END
+				,[Year] = DATEPART(YYYY, GETDATE())
 		END
 	
 END

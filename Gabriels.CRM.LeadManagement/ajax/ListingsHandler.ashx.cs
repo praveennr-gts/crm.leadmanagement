@@ -83,7 +83,6 @@ namespace LeadManagement.ajax
 		private const string CreatePropertyWebsiteRequest = "CreatePropertyWebsiteRequest";
 		private const string GetPropertyWebsiteThemes = "GetPropertyWebsiteThemes";
 		private const string AppendRecordLookup = "AppendRecordLookup";
-		private const string UpdatePropertyWebsiteSettings = "UpdatePropertyWebsiteSettings";
 		private const string GetListingRawDataById = "GetListingRawDataById";
 		private const string GetMarketPulseData = "GetMarketPulseData";
 		private const string ViewContractSignedListings = "ViewContractSignedListings";
@@ -1728,44 +1727,6 @@ namespace LeadManagement.ajax
 						Status = true,
 						Data = new {propertyWebsite, themes}
 					};
-				}
-
-				case UpdatePropertyWebsiteSettings:
-				{
-					var siteSettings = ActionParameters.GetString("siteSettings");
-					var idPropertyWebsite = ActionParameters.GetInt("IdPropertyWebsite");
-					int? processStatus = ActionParameters.GetIntOrNull("ProcessStatus");
-					if (!(idPropertyWebsite > 0 && processStatus.HasValue))
-					{
-						return new ProcessActionResult
-						{
-							Status = false,
-							Message = "Bad Parameters"
-						};
-					}
-
-					try
-					{
-						//TODO: check processStatus default value?
-						await PropertyWebsiteBL.UpdatePropertyWebsiteSiteSettingsAsync(
-							idPropertyWebsite, processStatus.Value, siteSettings);
-						return new ProcessActionResult
-						{
-							Status = true
-						};
-					}
-					catch (Exception ex)
-					{
-						//error parsing contact
-						ExceptionLogger.LogException(new CRMException(
-							$"UpdatePropertyWebsiteSettings parsing error {idPropertyWebsite} - {siteSettings}",
-							ex));
-						return new ProcessActionResult
-						{
-							Status = false,
-							Message = "Bad Parameters"
-						};
-					}
 				}
 
 				case GetListingRawDataById:

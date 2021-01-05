@@ -193,8 +193,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				foreach (var contactSyncInfo in contactBulkSyncInfo)
 				{
-					if (!_elasticSearchConfigurationProvider.Enabled || contactSyncInfo.IdContact < 1 ||
-						string.IsNullOrWhiteSpace(contactSyncInfo.ExternalSyncId))
+					if (contactSyncInfo.IdContact < 1 || string.IsNullOrWhiteSpace(contactSyncInfo.ExternalSyncId))
 					{
 						continue;
 					}

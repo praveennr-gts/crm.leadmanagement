@@ -19,6 +19,9 @@ BEGIN
 	DECLARE @WebsiteName VARCHAR(100)
 		,@IdWebsite INT
 
+	IF OBJECT_ID('tempdb.dbo.##AgentTempLeadActivity', 'U') IS NOT NULL
+		 DROP TABLE ##AgentTempLeadActivity; 
+
 	--------------------------------------------------------------------------------------
 	-- Get Primary Account & Website
 	--------------------------------------------------------------------------------------
@@ -73,7 +76,7 @@ BEGIN
 		,@Max = MAX(Idno)
 	FROM #LeadActivity
 
-	SET @SqlQuery = 'CREATE TABLE #AgentTempLeadActivity (IdAgent VARCHAR(50),AgentName VARCHAR(100)'
+	SET @SqlQuery = 'CREATE TABLE ##AgentTempLeadActivity (IdAgent VARCHAR(50),AgentName VARCHAR(100)'
 
 	WHILE @Min <= @Max
 	BEGIN
@@ -90,7 +93,7 @@ BEGIN
 
 	EXEC sp_executesql @SqlQuery
 
-	INSERT INTO #AgentTempLeadActivity (
+	INSERT INTO ##AgentTempLeadActivity (
 		IdAgent
 		,AgentName
 		)
@@ -110,7 +113,7 @@ BEGIN
 		AND a.DateCreated < @EndDate
 	ORDER BY d.AgentNameFirst + ' ' + d.AgentNameLast
 
-	INSERT INTO #AgentTempLeadActivity (
+	INSERT INTO ##AgentTempLeadActivity (
 		IdAgent
 		,AgentName
 		)
@@ -163,7 +166,7 @@ BEGIN
 		WHERE Idno = @Min
 
 		SET @SqlQuery = 'UPDATE a SET a.[' + @CurrentName + ']=b.leadcount,a.[TOTAL_Total]=a.[TOTAL_Total]+b.leadcount
-					FROM #AgentTempLeadActivity a
+					FROM ##AgentTempLeadActivity a
 						INNER JOIN #AgentLeadCount b
 							ON a.IdAgent=b.IdAgent 
 								AND a.[' + CONVERT(NVARCHAR, @CurrentIdLeadType) + ']=b.IdLeadType
@@ -176,7 +179,7 @@ BEGIN
 		SET @Min = @Min + 1
 	END
 
-	SET @SqlSelect = @SqlSelect + 'TOTAL_Total FROM #AgentTempLeadActivity ORDER BY AgentName'
+	SET @SqlSelect = @SqlSelect + 'TOTAL_Total FROM ##AgentTempLeadActivity ORDER BY AgentName'
 
 	EXEC sp_executesql @SqlSelect
 

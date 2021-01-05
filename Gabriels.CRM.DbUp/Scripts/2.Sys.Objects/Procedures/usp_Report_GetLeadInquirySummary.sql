@@ -59,15 +59,17 @@ BEGIN
 				'<a target="_blank" href="/LeadDetail/'+CONVERT(VARCHAR(20),ISNULL(a.Idlead,''))+'">'+ISNULL(a.Name,'')+'</a>' as [Lead Name], 
 				CASE WHEN a.Active=0 THEN 'DELETED' ELSE c.Name END as [Lead Status],
 				ISNULL(d.AgentNameFirst+' '+d.AgentNameLast,'') as [Lead Agent],
-				e.Name as [Source],
+				CWL.Name as [Source],
 				g.Title as [Listing],
 				CONVERT(Varchar,F.DateCreated) AS [Inquiry Date],
 				G.Channel AS [Inquiry Type]
 			FROM CTE a	
 			INNER JOIN dbo.Configuration_ContactStatus c WITH (NOLOCK)
 					ON a.IdContactStatus=c.IdContactStatus AND c.IdWebsite = @IdWebsite_Status
-			INNER JOIN dbo.LeadType e WITH (NOLOCK)
+			INNER JOIN dbo.Configuration_LeadTypes e WITH (NOLOCK)
 					ON a.IdLeadType=e.IdLeadType
+			INNER JOIN dbo.Configuration_Website_LeadTypes CWL WITH(NOLOCK)
+					ON e.IdLeadType = CWL.IdLeadType AND CWL.IdWebsite = 0
 			INNER JOIN dbo.LeadRecordAssociation f WITH (NOLOCK)
 					ON a.IdLead=f.IdLead
 			INNER JOIN dbo.RecordLookup g WITH (NOLOCK)

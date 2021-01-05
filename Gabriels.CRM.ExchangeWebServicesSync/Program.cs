@@ -142,18 +142,38 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					{
 						case SyncType.Calendar:
 							{
-								if ((await CreateXcelerateCalendar(token) == ProcessCode.Success))
-									return (int)(await CalendarProcessSyncAppUsers(ProcessedTimeStamp, appUser));
-								else
-									return (int)ProcessCode.CreateUserCalendarFolderError;
+								var newSyncCalendarUser = AppUserController.GetCreateCalendarUser(token);
+								if (newSyncCalendarUser != null)
+								{
+									// we need to create/return the ref to the user calendar
+									string calendarId = await CreateXcelerateCalendar(newSyncCalendarUser);
+
+									if(string.IsNullOrEmpty(calendarId))
+									{
+										return (int)ProcessCode.CreateUserCalendarFolderError;
+									}
+
+									appUser.ExchangeSyncIdCalendar = calendarId;
+
+								}
+								return (int)(await CalendarProcessSyncAppUsers(ProcessedTimeStamp, appUser));
+								
 							}
 						case SyncType.Contacts:
 							{
+								var newSyncContactUser = AppUserController.GetCreateExchangeContactFolderUser(token);
+								if (newSyncContactUser != null)
+								{
+									// we need to create/return the ref to the user contacts folder
+									var folderId = await CreateXcelerateContactFolder(newSyncContactUser);
+									if (string.IsNullOrEmpty(folderId))
+									{
+										return (int)ProcessCode.CreateUserContactFolderError;
+									}
+									appUser.ExchangeSyncIdContactFolder = folderId;
+								}
+								return (int)(await ContactsProcessSyncAppUsers(ProcessedTimeStamp, appUser));
 								
-								if ((await CreateXcelerateContactFolder(token)) == ProcessCode.Success)
-									return  (int) (await ContactsProcessSyncAppUsers(ProcessedTimeStamp, appUser));
-								else
-									return (int)ProcessCode.CreateUserContactFolderError;
 							}
 						case SyncType.SentMailMessages:
 							{
@@ -223,64 +243,49 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 		}
 
-		static async Task<ProcessCode> CreateXcelerateCalendar(string AuthenticationToken)
+		static async Task<string> CreateXcelerateCalendar(AppUser user)
 		{
-			if (String.IsNullOrEmpty(AuthenticationToken))
+
+			try
 			{
-				return ProcessCode.UnhandledError;
-			}
+				//TODO: if you need to trace the requests and responses make sure to use new TraceListener, null will not trace any requests/responses to EWS
 
-			AppUser user = AppUserController.GetCreateCalendarUser(AuthenticationToken);
-			if (user != null)
-			{
-				try
+				ExchangeService service = await Service.ConnectToService(user, null);// new TraceListener());
+				if (service == null)
 				{
-					//TODO: if you need to trace the requests and responses make sure to use new TraceListener, null will not trace any requests/responses to EWS
-
-					ExchangeService service = await Service.ConnectToService(user, null);// new TraceListener());
-					if (service == null) return ProcessCode.CredentialsNotFound;
-
-					bool status = EwsUtility.CreateCalendarFolder(service, user.AuthenticationToken, user.ExchangeAutoSyncEnabled);
-					return status ? ProcessCode.Success : ProcessCode.CreateUserCalendarFolderError;
-
-				}
-				catch (Exception ex)
-				{
-					ExceptionLogger.LogException(new EWSException(String.Format("Integration CalendarEventController.CreateXcelerateCalendar  Error for IdAppUser {0}", user.IdAppUser), ex));
-					return ProcessCode.CreateUserCalendarFolderError;
+					ExceptionLogger.LogException(new EWSException(String.Format("Integration CalendarEventController.CreateXcelerateCalendar  ConnectToService Error for IdAppUser {0}", user.IdAppUser)));
+					return null;
 				}
 
-			}
+				return EwsUtility.CreateCalendarFolder(service, user.AuthenticationToken, user.ExchangeAutoSyncEnabled);
 
-			return ProcessCode.Success;
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new EWSException(String.Format("Integration CalendarEventController.CreateXcelerateCalendar  Error for IdAppUser {0}", user.IdAppUser), ex));
+				return null;
+			}			
 		}
-		static async Task<ProcessCode> CreateXcelerateContactFolder(string AuthenticationToken)
+		static async Task<string> CreateXcelerateContactFolder(AppUser user)
 		{
-			if (String.IsNullOrEmpty(AuthenticationToken))
+			try
 			{
-				return ProcessCode.CreateUserContactFolderError;
-			}
-			AppUser user = AppUserController.GetCreateExchangeContactFolderUser(AuthenticationToken);
-			if (user != null)
-			{
-				try
+				//TODO: if you need to trace the requests and responses make sure to use new TraceListener, null will not trace any requests/responses to EWS
+				ExchangeService service = await Service.ConnectToService(user, null);// new TraceListener());
+				if (service == null)
 				{
-					//TODO: if you need to trace the requests and responses make sure to use new TraceListener, null will not trace any requests/responses to EWS
-					ExchangeService service = await Service.ConnectToService(user, null);// new TraceListener());
-					if (service == null) return ProcessCode.CredentialsNotFound;
-
-					bool status = EwsUtility.CreateContactFolder(service, user.AuthenticationToken, user.ExchangeAutoSyncEnabled);
-					return status ? ProcessCode.Success : ProcessCode.CreateUserContactFolderError;
-
-				}
-				catch (Exception ex)
-				{
-					ExceptionLogger.LogException(new EWSException(String.Format("CreateXcelerateContactFolder  Error for IdAppUser {0}", user.IdAppUser), ex));
-					return ProcessCode.CreateUserContactFolderError;
+					ExceptionLogger.LogException(new EWSException(String.Format("CreateXcelerateContactFolder  ConnectToService Error for IdAppUser {0}", user.IdAppUser)));
+					return null;
 				}
 
+				return EwsUtility.CreateContactFolder(service, user.AuthenticationToken, user.ExchangeAutoSyncEnabled);				
+
 			}
-			return ProcessCode.Success;
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new EWSException(String.Format("CreateXcelerateContactFolder  Error for IdAppUser {0}", user.IdAppUser), ex));
+				return null;
+			}
 		}
 
 		static async Task<ProcessCode> CalendarProcessSyncAppUsers(DateTime ProcessedTimeStamp, AppUser appUser)

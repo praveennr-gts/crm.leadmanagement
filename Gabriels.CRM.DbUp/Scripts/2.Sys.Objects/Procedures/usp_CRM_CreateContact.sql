@@ -126,7 +126,7 @@ BEGIN
 		IF @IdLeadType IS NULL
 		BEGIN
 			SELECT @IdLeadType = IdLeadType
-			FROM LeadType
+			FROM Configuration_LeadTypes 
 			WHERE [Key] = 'web'
 		END
 

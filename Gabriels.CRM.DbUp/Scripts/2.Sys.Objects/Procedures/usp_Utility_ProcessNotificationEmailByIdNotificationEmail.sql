@@ -235,7 +235,7 @@ BEGIN
 			,IdContact = b.IdContact
 			,IdUser = b.IdUser
 			,ContactStatus = f.NAME
-			,LeadType = e.NAME
+			,LeadType = CWL.NAME
 			,ContactName = ISNULL(c.Firstname,'')+' '+ISNULL(c.LastName,'')
 			,ContactEmail = ce.Email
 			,ContactPhone = cp.Phone
@@ -290,7 +290,8 @@ BEGIN
 			AND ce.[Primary] = 1
 		LEFT JOIN ContactPhones cp ON c.IdContact = cp.IdContact
 			AND cp.[Primary] = 1
-		INNER JOIN dbo.LeadType e WITH (NOLOCK) ON b.IdLeadType = e.IdLeadType
+		INNER JOIN dbo.Configuration_LeadTypes e ON b.IdLeadType = e.IdLeadType
+		INNER JOIN dbo.Configuration_Website_LeadTypes CWL ON CWL.IdLeadType = e.IdLeadType AND CWL.IdWebsite = 0
 		CROSS APPLY (
 			SELECT TOP 1 [Name]
 			FROM dbo.Configuration_ContactStatus WITH (NOLOCK)
@@ -341,7 +342,7 @@ BEGIN
 			,IdContact = b.IdContact
 			,IdUser = b.IdUser
 			,ContactStatus = f.NAME
-			,LeadType = e.NAME
+			,LeadType = CWL.NAME
 			,LeadDateLastActive = b.DateLastActive
 			,ContactName = ISNULL(c.Firstname,'')+' '+ISNULL(c.LastName,'')
 			,ContactEmail = ce.Email
@@ -385,7 +386,8 @@ BEGIN
 			AND ce.[Primary] = 1
 		LEFT JOIN ContactPhones cp ON c.IdContact = cp.IdContact
 			AND cp.[Primary] = 1
-		INNER JOIN dbo.LeadType e ON b.IdLeadType = e.IdLeadType
+		INNER JOIN dbo.Configuration_LeadTypes e ON b.IdLeadType = e.IdLeadType
+		INNER JOIN dbo.Configuration_Website_LeadTypes CWL ON CWL.IdLeadType = e.IdLeadType AND CWL.IdWebsite = 0
 		CROSS APPLY (
 			SELECT TOP 1 [Name]
 			FROM dbo.Configuration_ContactStatus WITH (NOLOCK)
