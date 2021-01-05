@@ -1369,6 +1369,29 @@ BEGIN
 					OR CW.RegionIdWebsite = @IdWebsite
 					)
 
+			IF (ISNULL(@IdMLS,'') <> '')
+				BEGIN
+					IF(@PrimaryAccountSetup = 'N')
+					BEGIN
+					SET @IdListing_ThirdParty = (SELECT TOP 1 IdListing_Web 
+						FROM [vw_ALL_Endeca_Listings] WITH(NOLOCK) WHERE IdMLS = @IdMLS 
+						AND REPLACE(LEFT(IdListing,CHARINDEX('l',IdListing)),'-l','') = @IdAccountGroup)
+					END
+					ELSE
+					BEGIN
+					SET @IdListing_ThirdParty = (SELECT TOP 1 IdListing_Web
+						FROM [vw_ALL_Endeca_Listings] WITH(NOLOCK) WHERE IdMLS = @IdMLS 
+						AND REPLACE(LEFT(IdListing,CHARINDEX('l',IdListing)),'-l','') = @IdAccountGroup
+						AND IdWebsite = @IdWebsite)
+					END
+
+					IF (ISNULL(@IdListing_ThirdParty,'')<> '')
+					BEGIN
+						SET @IdRecord = @IdListing_ThirdParty
+					END
+
+				END
+
 			IF @LeadRecordAssociation = 0
 			BEGIN
 				--------------------------------------------
@@ -1794,4 +1817,3 @@ GO
 GRANT EXEC
 	ON [dbo].usp_CRM_SaveLead
 	TO [crm]
-
