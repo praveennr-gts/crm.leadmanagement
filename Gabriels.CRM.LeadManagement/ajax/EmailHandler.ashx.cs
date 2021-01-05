@@ -238,7 +238,8 @@ namespace LeadManagement.ajax
 							numberOfRecipients,
 							idAgents,
 							childContactsOnly,
-							authToken);
+							authToken,
+							ActionParameters.GetBoolorNull("excludeUnengagedContacts"));
 						result.Status = true;
 					}
 
@@ -387,7 +388,8 @@ namespace LeadManagement.ajax
 			string idRecords, string scheduledDateTime, int numberOfRecipients,
 			List<StringValue> idAgents,
 			bool includeChildrenContactsOnly = false,
-			string agentAuthenticationToken = null)
+			string agentAuthenticationToken = null,
+			bool? excludeUnengagedContacts = null)
 		{
 			var parameters = new List<SqlParameter>
 			{
@@ -437,6 +439,11 @@ namespace LeadManagement.ajax
 			if (idEmailTemplate > 0)
 			{
 				parameters.Add(new SqlParameter("@IdEmailTemplate", idEmailTemplate));
+			}
+
+			if (excludeUnengagedContacts.HasValue && excludeUnengagedContacts.Value)
+			{
+				parameters.Add(new SqlParameter("@ExcludeUnengagedContacts", excludeUnengagedContacts));
 			}
 
 			var parametersValues = string.Join(",", parameters.Select(sqlParameter =>
