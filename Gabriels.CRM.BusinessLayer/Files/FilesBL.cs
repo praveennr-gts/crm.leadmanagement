@@ -92,5 +92,52 @@ namespace Gabriels.CRM.BusinessLayer.Files
 			var user = _applicationUserProvider.GetApplicationUser();
 			return await _filesDAL.GetFileTagsAsync(user.CurrentContext.IdAppUserContext, idFileType);
 		}
+
+		public async Task<UploadedFile> CreateFileAsync(int idFileType, int idParentFile, string fileName, string url, string tag)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var result = await _filesDAL.CreateFileAsync(user.CurrentContext.IdAppUserContext, idFileType, idParentFile, fileName, url, tag);
+			return Mapper.Map <UploadedFile>(result);
+		}
+
+		public async Task<bool> UpdateFileAsync(int idFile, int idParentFile, string idAgent, string fileName, string tag)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var result = await _filesDAL.UpdateFileAsync(user.CurrentContext.IdAppUserContext, idFile, idParentFile, idAgent, fileName, tag);
+			return result > 0;
+		}
+
+		public async Task<bool> DeleteFileAsync(int idFile)
+		{
+			var result = await _filesDAL.DeleteFileAsync(idFile);
+			return result > 0;
+		}
+
+		public async Task<IEnumerable<UploadedProtectedFile>> GetProtectedFilesAsync(int idFileType, string idSource)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var uploadedProptectedFilesInfo = await _filesDAL.GetProtectedFilesAsync(user.CurrentContext.IdAppUserContext, idFileType, idSource);
+			var uploadedProptectedFiles = Mapper.Map<IEnumerable<UploadedProtectedFile>>(uploadedProptectedFilesInfo).ToList();
+
+			uploadedProptectedFiles?.ForEach(uploadedProtectedFile =>
+			{
+				uploadedProtectedFile.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
+								uploadedProtectedFile.DateCreated, user.UTCOffsetMinutes), DateTimeFormat) ?? string.Empty;
+			});
+
+			return uploadedProptectedFiles;
+		}
+
+		public async Task<bool> UpdateProtectedFileAsync(int idFile, int idDocumentType)
+		{
+			var result = await _filesDAL.UpdateProtectedFileAsync(idFile, idDocumentType);
+			return result > 0;
+		}
+
+		public async Task<bool> DeleteProtectedFileAsync(int idFile)
+		{
+			var result = await _filesDAL.DeleteProtectedFileAsync(idFile);
+			return result > 0;
+		}
 	}
 }

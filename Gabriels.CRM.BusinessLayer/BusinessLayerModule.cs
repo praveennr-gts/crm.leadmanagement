@@ -19,6 +19,7 @@ using Gabriels.CRM.BusinessLayer.Deals;
 using Gabriels.CRM.BusinessLayer.Deals.Processors;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.EnviromentVariables;
+using Gabriels.CRM.BusinessLayer.EWS.Getters;
 using Gabriels.CRM.BusinessLayer.Files;
 using Gabriels.CRM.BusinessLayer.Help;
 using Gabriels.CRM.BusinessLayer.Http;
@@ -63,6 +64,7 @@ namespace Gabriels.CRM.BusinessLayer
 			//General
 			builder.RegisterType<TimeZoneBL>().As<ITimeZoneBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AccountBL>().As<IAccountBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<AccountUrlBL>().As<IAccountUrlBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AdminToolSSOBL>().As<IAdminToolSSOBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<WelcomeCardsBL>().As<IWelcomeCardsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AuthorizationBL>().As<IAuthorizationBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
@@ -208,6 +210,8 @@ namespace Gabriels.CRM.BusinessLayer
 
 			builder.RegisterType<AuthorizationManager>().As<IAuthorizationManager>().SingleInstance();
 			builder.RegisterType<ContactSyncApi>().As<IContactSyncApi>().SingleInstance();
+
+			builder.RegisterType<CrmContactInfoByContactESInfoGetter>().As<ICrmContactInfoByContactESInfoGetter>();
 		}
 	}
 }

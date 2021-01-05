@@ -11,7 +11,7 @@ GO
 CREATE PROCEDURE [dbo].[usp_Report_GetMassEmailSummary_TTR]
 	@IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 	,@StartDate DATETIME
 	,@EndDate DATETIME
 	,@IdAgent NVARCHARTVP READONLY

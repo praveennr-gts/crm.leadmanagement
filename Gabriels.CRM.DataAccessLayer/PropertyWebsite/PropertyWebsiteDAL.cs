@@ -38,21 +38,10 @@ namespace Gabriels.CRM.DataAccessLayer.PropertyWebsite
 				IdListing = idListing, 
 				ListingAddress = listingAddress,  
 				DomainName = domainName, 
-				IdTemplate = idTemplate
+				IdTemplate = idTemplate 
 			});
 		}
-
-		public async Task UpdatePropertyWebsiteSiteSettingsAsync(int idPropertyWebsite, int processStatus, string siteSettings)
-		{
-			await ExecuteAsync("usp_Listing_UpdatePropertyWebsite",
-				new
-				{
-					IdPropertyWebsite = idPropertyWebsite,
-					ProcessStatus = processStatus,
-					SiteSettings = siteSettings
-				});
-		}
-
+		
 		public async Task<PropertyWebsiteDataInfo> ExtendPropertyWebsiteExpirationDateAsync(int idAppUserContext, int idPropertyWebsite)
 		{
 			return await QueryFirstOrDefaultAsync<PropertyWebsiteDataInfo>("usp_Listing_ExtendPropertyWebsiteExpirationDate", new

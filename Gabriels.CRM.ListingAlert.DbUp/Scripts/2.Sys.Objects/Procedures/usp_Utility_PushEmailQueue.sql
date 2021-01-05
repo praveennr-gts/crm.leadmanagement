@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_PushEmailQueue') IS NOT NULL
-	DROP PROCEDURE usp_Utility_PushEmailQueue
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_PushEmailQueue] @ContactsTVP ContactsTVP READONLY
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_PushEmailQueue] @ContactsTVP ContactsTVP READONLY
 	,@IdCampaign INT = 0
 	,@IdRecords VARCHAR(MAX) = ''
 	,@IdAgent VARCHAR(50) = ''
@@ -37,41 +33,39 @@ BEGIN
 	-- interfering with SELECT statements.  
 	SET NOCOUNT ON;
 
-
-
 	DECLARE @ServiceUrl VARCHAR(200)
-				,@CRMEnvironment VARCHAR(200)
-				,@EmailEnableTracking VARCHAR(200)
-				,@EmailEnableUnsubscription VARCHAR(200)
-				,@IdLeadActivity INT
-				,@Comments VARCHAR(MAX)
-				,@ActivityType INT = 1160
-				,--Default "Email" Activity  
-				@TrackBody VARCHAR(MAX)
-				,@TrackClick VARCHAR(MAX)
-				,@IdCampaignEmail INT
-				,
-				---@ValidationGuid VARCHAR(200),  
-				@TrackOpen VARCHAR(MAX)
-				,@TrackOpenText VARCHAR(MAX)
-				,@Unsubscribe VARCHAR(MAX) = ''
-				,@UnsubscribeText VARCHAR(MAX) = ''
-				,@IdSMTPConfig INT = 0
-				,@IdEmail INT
-				,@FooterCode NVARCHAR(4000)
-				,@FooterCodeText NVARCHAR(4000)
-				,@FooterChange CHAR(1) = 'N'
-				,@CampaignPublicAccessUrl VARCHAR(500) = 'http://stmservice.crm.gabriels.net/viewInBrowser?accesstoken='
-				,@IdListing VARCHAR(MAX)
-				,@IdLead INT
-				,@RomanYear VARCHAR(100)
-				,@Year VARCHAR(4)
-				,@AccountHierarchy NVARCHAR(400)
-				,@CurrDate VARCHAR(300)
-				,@CurrDay VARCHAR(500)
-				,@CurrDate1 VARCHAR(300)
-				,@Name VARCHAR(800)
-				,@Borough VARCHAR(500)
+		,@CRMEnvironment VARCHAR(200)
+		,@EmailEnableTracking VARCHAR(200)
+		,@EmailEnableUnsubscription VARCHAR(200)
+		,@IdLeadActivity INT
+		,@Comments VARCHAR(MAX)
+		,@ActivityType INT = 1160
+		,--Default "Email" Activity  
+		@TrackBody VARCHAR(MAX)
+		,@TrackClick VARCHAR(MAX)
+		,@IdCampaignEmail INT
+		,
+		---@ValidationGuid VARCHAR(200),  
+		@TrackOpen VARCHAR(MAX)
+		,@TrackOpenText VARCHAR(MAX)
+		,@Unsubscribe VARCHAR(MAX) = ''
+		,@UnsubscribeText VARCHAR(MAX) = ''
+		,@IdSMTPConfig INT = 0
+		,@IdEmail INT
+		,@FooterCode NVARCHAR(4000)
+		,@FooterCodeText NVARCHAR(4000)
+		,@FooterChange CHAR(1) = 'N'
+		,@CampaignPublicAccessUrl VARCHAR(500) = 'http://stmservice.crm.gabriels.net/viewInBrowser?accesstoken='
+		,@IdListing VARCHAR(MAX)
+		,@IdLead INT
+		,@RomanYear VARCHAR(100)
+		,@Year VARCHAR(4)
+		,@AccountHierarchy NVARCHAR(400)
+		,@CurrDate VARCHAR(300)
+		,@CurrDay VARCHAR(500)
+		,@CurrDate1 VARCHAR(300)
+		,@Name VARCHAR(800)
+		,@Borough VARCHAR(500)
 
 	IF (@IsAgentAlert = 0)
 	BEGIN
@@ -114,8 +108,7 @@ BEGIN
 				END
 				ELSE
 					SET @Subject = @Subject + ' Agent'
-			END		
-			
+			END
 
 			SET @RomanYear = (
 					SELECT dbo.fnConvertIntToRoman(YEAR(GETDATE()))
@@ -127,15 +120,21 @@ BEGIN
 			WHERE IdCampaign = @IdCampaign
 				AND IdWebsite = 567
 
-			SET @Borough = CASE WHEN (@IdCampaign = 182014) THEN 'Manhattan'
-								WHEN (@IdCampaign = 182015) THEN 'Brooklyn'
-								WHEN (@IdCampaign = 182017) THEN 'Bronx'
-								WHEN (@IdCampaign = 182019) THEN 'Queens'
-								WHEN (@IdCampaign = 182021) THEN 'Staten' END
-
 			SET @CurrDate = (
 					SELECT DATENAME(month, GETDATE()) + ' ' + CAST(DAY(GETDATE()) AS VARCHAR) + ',' + ' ' + CAST(YEAR(GETDATE()) AS VARCHAR)
 					)
+			SET @Borough = CASE 
+					WHEN (@IdCampaign = 182014)
+						THEN 'Manhattan'
+					WHEN (@IdCampaign = 182015)
+						THEN 'Brooklyn'
+					WHEN (@IdCampaign = 182017)
+						THEN 'Bronx'
+					WHEN (@IdCampaign = 182019)
+						THEN 'Queens'
+					WHEN (@IdCampaign = 182021)
+						THEN 'Staten Island'
+					END
 
 			IF @IdWebsite IN (
 					170
@@ -466,8 +465,7 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 						END
 						ELSE IF (@IdWebsite = 618)
 						BEGIN
-							SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666;line-height: 15px;"> This was sent by <a href="https://www.nyportal.beta.gabriels.net/" target="_blank" style="color: #2d5676;text-decoration:none;">Homes.NYC</a>. To opt out please click ' + '<a target="_blank" style="color: #2d5676;text-decoration:none;" href="' + @ServiceUrl + 
-								'/unsubscribe?verificationcode={ValidationGuid}' + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
+							SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666;line-height: 15px;"> This was sent by <a href="https://www.nyportal.beta.gabriels.net/" target="_blank" style="color: #2d5676;text-decoration:none;">Homes.NYC</a>. <br/> To opt out please click ' + '<a target="_blank" style="color: #2d5676;text-decoration:none;" href="' + @ServiceUrl + '/unsubscribe?verificationcode={ValidationGuid}' + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
 								,@UnsubscribeText = 'This was sent by Homes.NYC. To opt out please click unsubscribe: ' + @ServiceUrl + '/unsubscribe?verificationcode={ValidationGuid}'
 						END
 						ELSE --Allow unsubscribe if email is GTS hosted -- Remove GTS footer if not Unlimited SIR
@@ -530,12 +528,16 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 					,@ReplyToAddress
 					,@ToAddress
 					,@CCAddress
-					,CASE WHEN @IdWebsite IN (
-					170
-					,600
-					,607
-					,605
-					) THEN 'CRM_DB_Team@GABRIELS.NET' ELSE '' END
+					,CASE 
+						WHEN @IdWebsite IN (
+								170
+								,600
+								,607
+								,605
+								)
+							THEN 'CRM_DB_Team@GABRIELS.NET'
+						ELSE ''
+						END
 					,@Subject
 					,@TrackBody
 					,@Headers
@@ -557,10 +559,11 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 		END
 	END
 	ELSE
-	BEGIN		
+	BEGIN
 		SET @CurrDate = (
-					SELECT DATENAME(month, GETDATE()) + ' ' + CAST(DAY(GETDATE()) AS VARCHAR) + ',' + ' ' + CAST(YEAR(GETDATE()) AS VARCHAR)
-					)
+				SELECT DATENAME(month, GETDATE()) + ' ' + CAST(DAY(GETDATE()) AS VARCHAR) + ',' + ' ' + CAST(YEAR(GETDATE()) AS VARCHAR)
+				)
+
 		IF @IdWebsite IN (
 				170
 				,600
@@ -571,12 +574,11 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 			SET @Subject = REPLACE(@Subject, '[CurrentDate]', @CurrDate)
 			SET @Body = REPLACE(@Body, '[CurrentDate]', @CurrDate)
 			SET @BodyText = REPLACE(@BodyText, '[CurrentDate]', @CurrDate)
-		END		
+		END
 
 		SET @CurrDate1 = (
 				SELECT DATENAME(month, GETDATE()) + ' ' + CAST(DAY(GETDATE()) AS VARCHAR) + ',' + ' ' + CAST(YEAR(GETDATE()) AS VARCHAR)
 				)
-
 		SET @Subject = REPLACE(@Subject, '[CurrentDate]', @CurrDate1)
 
 		IF @IdAccountGroup = 526
@@ -587,7 +589,9 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 			SET @BodyText = REPLACE(@BodyText, '[CurrentDay]', @CurrDay)
 		END
 
-		SELECT @Name = [Name] FROM ListingAlerts WHERE IdCampaign = @IdCampaign
+		SELECT @Name = [Name]
+		FROM ListingAlerts
+		WHERE IdCampaign = @IdCampaign
 
 		SELECT @IdSMTPConfig = ISNULL(IdSMTPConfig, 0)
 		FROM CRM.dbo.Configuration_CustomSMTP WITH (NOLOCK)
@@ -611,133 +615,35 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 		WHERE IdWebsite = @IdWebsite
 			AND CHARINDEX('@', AgentEmail) > 0*/
 			INSERT INTO #AgentDetails (AgentEmail)
-			SELECT 'CRM_DB_Team@GABRIELS.NET'
-			
-			UNION ALL
-			
-			SELECT 'cmuireilly@elliman.com'
-			
-			UNION ALL
-			
-			SELECT 'tmorgan@gabriels.net'
-			
-			UNION ALL
-			
-			SELECT 'senthilmserd@gmail.com'
-			UNION ALL
-			
-			SELECT 'suzanne.bijou@elliman.com'
+			SELECT Email
+			FROM Configuration_InternalRecipients
+			WHERE IdWebsite = 526
 		END
 		ELSE IF @IdAccountGroup = 605
 		BEGIN
-
-		   
 			INSERT INTO #AgentDetails (AgentEmail)
-			SELECT 'vinoth@gabriels.net'
-			UNION ALL
-			
-			SELECT 'mariselvam@gabriels.net'			
-			
-			UNION ALL
-			
-			SELECT 'tmorgan@gabriels.net'
-			
-			UNION ALL
-			
-			SELECT 'michael@gabriels.net'
+			SELECT Email
+			FROM Configuration_InternalRecipients
+			WHERE IdWebsite = 605
 
-			UNION ALL
-			
-			SELECT 'puvan@gabriels.net'
-
-			UNION ALL
-			
-			SELECT 'suriyasankar@gabriels.net'
-			
-			/*UNION ALL
-			
-			SELECT 'as@saunders.com'
-			
-			UNION ALL
-			
-			SELECT 'rnelson@bhshamptons.com'
-			
-			UNION ALL
-			
-			SELECT 'poconnell@halstead.com'
-			
-			UNION ALL
-			
-			SELECT 'nanette.hansen@sothebyshomes.com'
-			
-			UNION ALL
-			
-			SELECT 'ed.reale@sothebyshomes.com'
-			
-			UNION ALL
-			
-			SELECT 'barbara.mattson@elliman.com'
-			
-			UNION ALL
-			
-			SELECT 'todd.bourgard@elliman.com'
-			
-			UNION ALL
-			
-			SELECT 'deborahhauser@danielgale.com'
-			
-			UNION ALL		
-			
-			
-			SELECT 'suriyasankar@gabriels.net'
-			
-			UNION ALL
-			
-			SELECT 'acomnas@bhshamptons.com'
-			
-			UNION ALL
-			
-			SELECT 'Ernest.Cervi@corcoran.com'
-			
-			UNION ALL
-			
-			SELECT 'MGLEASON@Corcoran.com'
-			
-			UNION ALL
-			
-			SELECT 'sglick@saunders.com'
-			
-			UNION ALL
-			
-			SELECT 'jhummel@1townandcountry.com'
-			
-			UNION ALL
-			
-			SELECT 'joe.fuer@compass.com'
-			
-			UNION ALL
-			
-			SELECT 'tkq@saunders.com'*/
 			IF @Name NOT LIKE '%test%'
-			 INSERT INTO #AgentDetails (AgentEmail)
-			SELECT DISTINCT AgentEmail
-			FROM ext.VW_Cache_Agent
-			WHERE IdWebsite = @IdWebsite
-				AND CHARINDEX('@', AgentEmail) > 0
-
+				INSERT INTO #AgentDetails (AgentEmail)
+				SELECT DISTINCT AgentEmail
+				FROM ext.VW_Cache_Agent
+				WHERE IdWebsite = @IdWebsite
+					AND CHARINDEX('@', AgentEmail) > 0
 		END
 		ELSE
 		BEGIN
 			IF @Name NOT LIKE '%test%'
-			INSERT INTO #AgentDetails (AgentEmail)
-			SELECT DISTINCT AgentEmail
-			FROM ext.VW_Cache_Agent
-			WHERE IdWebsite = @IdWebsite
-				AND CHARINDEX('@', AgentEmail) > 0
+				INSERT INTO #AgentDetails (AgentEmail)
+				SELECT DISTINCT AgentEmail
+				FROM ext.VW_Cache_Agent
+				WHERE IdWebsite = @IdWebsite
+					AND CHARINDEX('@', AgentEmail) > 0
 		END
 
-
-		SET @Body = REPLACE(@Body, '(TrackClick)', '')		
+		SET @Body = REPLACE(@Body, '(TrackClick)', '')
 
 		INSERT INTO AgentsAlerts_Log (
 			FromAddress
@@ -801,7 +707,8 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 	END
 END
 GO
-GRANT EXEC
-	ON [dbo].usp_Utility_PushEmailQueue
-	TO [crm]
 
+GRANT EXEC
+	ON usp_Utility_PushEmailQueue
+	TO CRM
+GO

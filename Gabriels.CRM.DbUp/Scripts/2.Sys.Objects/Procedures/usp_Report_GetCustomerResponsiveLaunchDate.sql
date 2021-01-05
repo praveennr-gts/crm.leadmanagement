@@ -4,14 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetCustomerResponsiveLaunchDate') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetCustomerResponsiveLaunchDate
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetCustomerResponsiveLaunchDate] -- 434,435,''
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetCustomerResponsiveLaunchDate] -- 434,435,''
 	@IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 	,@IdAgent NVARCHARTVP READONLY
 AS
 BEGIN

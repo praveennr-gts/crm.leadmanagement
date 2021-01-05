@@ -26,7 +26,7 @@ namespace Gabriels.CRM.ESUp.Migration.Base
 
 		private ILog Logger = LogManager.GetLogger("ESUpExceptionLogger");
 
-		public virtual async Task Rollout()
+		public virtual async Task RollOut()
 		{
 			var pageNumber = 1;
 			var recordsPerPage = MigrationRecordCount.Value;
@@ -45,7 +45,7 @@ namespace Gabriels.CRM.ESUp.Migration.Base
 			{
 				contactsToBeProcessed = allContacts.Skip(recordCount).Take(recordsPerPage).ToList();
 
-				await RolloutInternal(contactsToBeProcessed);
+				await RollOutInternal(contactsToBeProcessed);
 
 				recordCount = pageNumber * recordsPerPage;
 
@@ -60,9 +60,9 @@ namespace Gabriels.CRM.ESUp.Migration.Base
 
 		public abstract Task<IEnumerable<dynamic>> GetContactsInfoAsync();
 
-		private async Task RolloutInternal(IEnumerable<dynamic> contacts)
+		private async Task RollOutInternal(IEnumerable<dynamic> contacts)
 		{
-			List<Task> taskCollection = new List<Task>();
+			var taskCollection = new List<Task>();
 
 			foreach (var contact in contacts)
 			{

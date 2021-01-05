@@ -399,6 +399,7 @@ BEGIN
 		,InquiryMessage = a.[Message]
 		,RequestDateTime = a.RequestDateTime
 		,ReferrerURL = a.ReferrerURL
+		,IdLeadType = c.IdLeadType
 	FROM dbo.LeadRecordAssociation a
 	INNER JOIN #ListingsByIdWebsite b ON a.IdRecord = b.IdListing_Web
 	INNER JOIN dbo.Lead c ON a.IdLead = c.IdLead

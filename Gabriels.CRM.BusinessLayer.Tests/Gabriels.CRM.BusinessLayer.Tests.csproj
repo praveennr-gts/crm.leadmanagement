@@ -114,6 +114,7 @@
     <Otherwise />
   </Choose>
   <ItemGroup>
+    <Compile Include="Account\AccountUrlBLTest.cs" />
     <Compile Include="Account\WelcomeCardsBLTest.cs" />
     <Compile Include="Account\AdminToolSSOBLTest.cs" />
     <Compile Include="Calendar\CalendarBLTest.cs" />
@@ -134,6 +135,7 @@
     <Compile Include="Contacts\Processors\ContactCollectionParentContactProcessorTest.cs" />
     <Compile Include="Contacts\Processors\ContactPhoneProcessorTest.cs" />
     <Compile Include="Deals\Processors\DealCollectionProcessorTest.cs" />
+    <Compile Include="EWS\EWSContactsBLTests.cs" />
     <Compile Include="Help\ConfluenceHelpBLTest.cs" />
     <Compile Include="Deals\DealsBLTest.cs" />
     <Compile Include="Files\FilesBLTest.cs" />

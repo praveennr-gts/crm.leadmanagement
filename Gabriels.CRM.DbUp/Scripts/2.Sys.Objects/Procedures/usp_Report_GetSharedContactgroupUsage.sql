@@ -4,13 +4,9 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetSharedContactgroupUsage') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetSharedContactgroupUsage
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetSharedContactgroupUsage] @IdAccountgroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetSharedContactgroupUsage] @IdAccountgroup INT
 	,@IdAccount INT
-	,@Iduser INT
+	,@IdAppUserContext INT
 AS
 BEGIN
 	-----------------------------------------------------------------------------------------------------------------------------------------------------------

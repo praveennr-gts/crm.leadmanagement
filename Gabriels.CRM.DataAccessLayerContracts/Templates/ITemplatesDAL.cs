@@ -55,5 +55,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 
 		Task<int> UpdateEmailTemplateAsync(int idEmailTemplate, string name, int? idEmailTemplateGroup, string defaultCC, string defaultBCC, string defaultFrom, string subject, string body, string useTemplateStudio, string additionalData, string socialMediaShareImageUrl, int idAppUserContext, IEnumerable<StringValueInfo> idAgentsShared);
 		Task<IEnumerable<TemplateSharingRuleInfo>> GetTemplateSharingRulesAsync(int idAppUserContext, int idTemplate);
+		Task<string> GetTemplateFooterHtmlAsync(int idAppUserContext);
 	}
 }

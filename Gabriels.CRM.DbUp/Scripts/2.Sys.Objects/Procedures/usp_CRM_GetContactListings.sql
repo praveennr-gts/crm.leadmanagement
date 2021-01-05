@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetContactListings') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetContactListings
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetContactListings] @IdLead INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetContactListings] @IdLead INT
 AS
 BEGIN
 	--08/21/15: Adjust DateCreated with UTC offset for display
@@ -26,10 +22,7 @@ BEGIN
 					c.Title = ''
 					AND b.RecordType = 3
 					)
-				THEN ISNULL(f.WebsiteName, 'Broker Inquiry - General')
-			WHEN ISNULL(c.Title, '') <> ''
-				AND d.IdAccountGroup = 567
-				THEN REPLACE(c.Title, '.00', '')
+				THEN ISNULL(f.WebsiteName, 'Broker Inquiry - General')			
 			ELSE ISNULL(c.Title, '')
 			END
 		,Channel = ISNULL(c.Channel, '')
@@ -60,6 +53,7 @@ BEGIN
 				THEN c.PropertyLink
 			ELSE COALESCE(b.ReferrerUrl, c.PropertyLink, '')
 			END
+			,IdEntryType = ISNULL(b.IdEntryType, 1)
 	FROM dbo.[Lead] a
 	INNER JOIN dbo.LeadRecordAssociation b ON a.IdLead = b.IdLead
 	INNER JOIN dbo.RecordLookup c ON b.IdRecord = c.IdRecord
@@ -73,9 +67,12 @@ BEGIN
 	LEFT JOIN dbo.Log_LeadRecordAssociationChange g ON b.IdLeadRecordAssociation = g.IdleadrecordAssociation
 	WHERE a.IdLead = @IdLead
 		AND g.IdleadrecordAssociation IS NULL
+		AND b.Message IS NOT NULL
 	ORDER BY b.DateCreated DESC
 END
+
 GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_GetContactListings
 	TO [crm]

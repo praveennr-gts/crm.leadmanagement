@@ -4,63 +4,42 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_AddUpdateSellerPreference') IS NOT NULL
-	DROP PROCEDURE usp_CRM_AddUpdateSellerPreference
-GO
-
-CREATE PROCEDURE usp_CRM_AddUpdateSellerPreference (
+CREATE OR ALTER PROCEDURE usp_CRM_AddUpdateSellerPreference (
 	@IdContact INT
-	,@SellerIdListing NVARCHAR(25) = NULL
-	,@SellerAddress1 NVARCHAR(150) = NULL
-	,@SellerAddress2 NVARCHAR(150) = NULL
-	,@SellerCountry NVARCHAR(30) = NULL
-	,@SellerState NVARCHAR(50) = NULL
-	,@SellerCity NVARCHAR(50) = NULL
-	,@SellerZip NVARCHAR(20) = NULL
-	,@SellerBedrooms INT = NULL
-	,@SellerBathrooms INT = NULL
-	,@SellerMinPrice DECIMAL(18, 0) = NULL
-	,@SellerMaxPrice DECIMAL(18, 0) = NULL
+	,@SellerPreference SellerPreferenceTVP READONLY
 	)
 AS
-BEGIN
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM SellerPreference
-			WHERE IdContact = @IdContact
-			)
-	BEGIN
-		UPDATE SellerPreference
-		SET Bedrooms = ISNULL(@SellerBedrooms, Bedrooms)
-			,Bathrooms = ISNULL(@SellerBathrooms, Bathrooms)
-			,MinPrice = CASE 
-				WHEN @SellerMinPrice >= 0
-					THEN ISNULL(@SellerMinPrice, MinPrice)
+BEGIN	
+		UPDATE M
+		SET M.Bedrooms = ISNULL(T.Bedrooms, M.Bedrooms)
+			,M.Bathrooms = ISNULL(T.Bathrooms, M.Bathrooms)
+			,M.MinPrice = CASE 
+				WHEN T.MinPrice >= 0
+					THEN ISNULL(T.MinPrice, M.MinPrice)
 				ELSE NULL
 				END
-			,MaxPrice = CASE 
-				WHEN @SellerMaxPrice >= 0
-					THEN ISNULL(@SellerMaxPrice, MaxPrice)
+			,M.MaxPrice = CASE 
+				WHEN T.MaxPrice >= 0
+					THEN ISNULL(T.MaxPrice, M.MaxPrice)
 				ELSE NULL
 				END
-			,IdListing = ISNULL(@SellerIdListing, IdListing)
-			,Address1 = ISNULL(@SellerAddress1, Address1)
-			,Address2 = ISNULL(@SellerAddress2, Address2)
-			,Country = ISNULL(@SellerCountry, Country)
-			,STATE = ISNULL(@SellerState, STATE)
-			,City = ISNULL(@SellerCity, City)
-			,Zip = ISNULL(@SellerZip, Zip)
-		WHERE IdContact = @IdContact
-	END
-	ELSE
-	BEGIN
+			,M.IdListing = ISNULL(T.IdListing, M.IdListing)
+			,M.Address1 = ISNULL(T.Address1, M.Address1)
+			,M.Address2 = ISNULL(T.Address2, M.Address2)
+			,M.Country = ISNULL(T.Country, M.Country)
+			,M.STATE = ISNULL(T.STATE, M.STATE)
+			,M.City = ISNULL(T.City, M.City)
+			,M.Zip = ISNULL(T.Zip, M.Zip)
+		FROM SellerPreference M
+		INNER JOIN @SellerPreference T ON M.IdPreference = T.IdPreference	
+			
 		INSERT INTO SellerPreference (
 			IdContact
 			,IdListing
 			,Address1
 			,Address2
 			,Country
-			,STATE
+			,[State]
 			,City
 			,Zip
 			,Bedrooms
@@ -69,18 +48,20 @@ BEGIN
 			,MaxPrice
 			)
 		SELECT @IdContact
-			,@SellerIdListing
-			,ISNULL(@SellerAddress1, '')
-			,@SellerAddress2
-			,ISNULL(@SellerCountry, '')
-			,@SellerState
-			,ISNULL(@SellerCity, '')
-			,ISNULL(@SellerZip, '')
-			,ISNULL(@SellerBedrooms, 0)
-			,ISNULL(@SellerBathrooms, 0)
-			,@SellerMinPrice
-			,@SellerMaxPrice
-	END
+			,T.IdListing
+			,ISNULL(T.Address1, '')
+			,T.Address2
+			,ISNULL(T.Country, '')
+			,ISNULL(T.STATE, '')
+			,ISNULL(T.City, '')
+			,ISNULL(T.Zip, '')
+			,ISNULL(T.Bedrooms, 0)
+			,ISNULL(T.Bathrooms, 0)
+			,T.MinPrice
+			,T.MaxPrice
+		FROM @SellerPreference T
+		WHERE ISNULL(T.IdPreference,0) = 0
+	
 END
 GO
 

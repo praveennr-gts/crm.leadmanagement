@@ -716,6 +716,12 @@ BEGIN
 				,AgentDecodeSpokenLanguages
 				,GTSAgentId
 				,AccountHierarchy
+				,FacebookUrl
+,TwitterUrl
+,InstagramUrl
+,LinkedInUrl
+,YoutubeUrl
+,TeamName
 			)
 			SELECT
 				AdminGroup
@@ -746,6 +752,12 @@ BEGIN
 				,AgentDecodeSpokenLanguages
 				,GTSAgentId
 				,AccountHierarchy
+				,FacebookUrl
+,TwitterUrl
+,InstagramUrl
+,LinkedInUrl
+,YoutubeUrl
+,TeamName
 			FROM InternalProcessing_Agent_ContactInfo;
 
 		COMMIT TRAN
@@ -780,7 +792,7 @@ BEGIN
 		IdAppUser
 		,Features
 		)
-	SELECT A.IdAppUser
+	SELECT Distinct A.IdAppUser
 		,'{"enableMyRamseyPortal":true}'
 	FROM vw_AppUser_AppUserContexts A
 	LEFT JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
@@ -788,6 +800,8 @@ BEGIN
 		AND A.IdAccount = 82513 
 		AND A.Active = 'Y'
 		AND AF.IdAppUser IS NULL
+		
+
 		
 
 	UPDATE AF
@@ -804,7 +818,7 @@ BEGIN
 		IdAppUser
 		,Features
 		)
-	SELECT A.IdAppUser
+	SELECT Distinct A.IdAppUser
 		,'{"enableMyHobokenPortal":true}'
 	FROM vw_AppUser_AppUserContexts A
 	LEFT JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
@@ -812,6 +826,7 @@ BEGIN
 		AND A.IdAccount = 83663 
 		AND A.Active = 'Y'
 		AND AF.IdAppUser IS NULL
+		
 		
 
 	UPDATE AF
@@ -828,7 +843,7 @@ BEGIN
 		IdAppUser
 		,Features
 		)
-	SELECT A.IdAppUser
+	SELECT Distinct A.IdAppUser
 		,'{"enableNNJDashboard":true}'
 	FROM vw_AppUser_AppUserContexts A
 	LEFT JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
@@ -852,7 +867,7 @@ BEGIN
 		IdAppUser
 		,Features
 		)
-	SELECT A.IdAppUser
+	SELECT Distinct A.IdAppUser
 		,'{"enableWHVDashboard":true}'
 	FROM vw_AppUser_AppUserContexts A
 	LEFT JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
@@ -879,7 +894,7 @@ BEGIN
 		IdAppUser
 		,Features
 		)
-	SELECT A.IdAppUser
+	SELECT Distinct A.IdAppUser
 		,'{"enablePaperlessPipeline":true}'
 	FROM vw_AppUser_AppUserContexts A
 	LEFT JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
@@ -906,13 +921,14 @@ BEGIN
 		IdAppUser
 		,Features
 		)
-	SELECT A.IdAppUser
+	SELECT Distinct A.IdAppUser
 		,'{"enableListingDocumentsSharing":true}'
 	FROM vw_AppUser_AppUserContexts A
 	LEFT JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
 	WHERE A.IdAccountGroup = 526
 		AND A.Active = 'Y'
 		AND AF.IdAppUser IS NULL
+		AND A.IdAppUser <> 10543
 
 ------------------------------------------------------------------------------------------------------------------
 
@@ -933,7 +949,7 @@ BEGIN
 		IdAppUser
 		,Features
 		)
-	SELECT b.IdAppUser
+	SELECT Distinct b.IdAppUser
 		,'{"allowBrokerAccessAgentContacts":false}'
 	FROM vw_AppUser_AppUserContexts b
 	INNER JOIN AppUser_Context_Roles c
@@ -998,6 +1014,14 @@ BEGIN
 		AND T.IdAccount = TM.IdAccount
 		AND T.IdAccountGroup = TM.IdAccountGroup
 	WHERE T.Active = 'N'
+ 
+	UPDATE T
+	SET T.Name = TM.Name
+	FROM Team T
+	INNER JOIN @Teams TM ON T.IdTeam = TM.IdTeam
+		AND T.IdAccountGroup = TM.IdAccountGroup
+	WHERE T.Active = 'Y'
+	 AND ISNULL(T.Name,'') <> ISNULL(TM.Name,'')
 
 	INSERT INTO Team (
 		IdAccount
@@ -1072,7 +1096,7 @@ BEGIN
 		,IdAgent
 		,IsTeamLeader
 		)
-	SELECT A.IdTeam
+	SELECT Distinct A.IdTeam
 		,A.IdAgent
 		,ISNULL(A.IsTeamLeader, 'N')
 	FROM @Agents_TeamMembers A
@@ -1090,11 +1114,12 @@ BEGIN
 		AND b.IsTeamLeader = 'Y'
 
 	INSERT INTO AppUser_Features
-	SELECT a.IdAppuser
+	SELECT Distinct a.IdAppuser
 		,'{"enableTeamLeadToViewTeamContacts":true}'
 	FROM #DETeamLeaders a
 	LEFT JOIN AppUser_Features b ON a.IdAppUser = b.IdAppUser
 	WHERE b.IdAppUser IS NULL
+	AND a.IdAppUser <> 10543
 
 	UPDATE AF
 	SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'enableTeamLeadToViewTeamContacts', 'true')
@@ -1166,6 +1191,7 @@ BEGIN
 		AND T.Active = 'Y'
 		AND TA.IsTeamLeader = 'Y'
 		AND AF.IdAppUser IS NULL
+		AND A.IdAppUser <> 10543
 		-- Teams Data Sync from Affinity End
 		;
 
@@ -1282,6 +1308,7 @@ BEGIN
 			)
 	END
 END
+
 GO
 
 GRANT EXEC

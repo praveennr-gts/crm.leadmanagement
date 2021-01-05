@@ -27,6 +27,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_PushDripCampaignQueue] @IdContacts 
 	,@IdAppUser INT = NULL
 	,@IdAgent NVARCHARTVP readonly
 	,@TotalRecipientsCount INT = NULL
+	,@ExcludeUnengagedContacts BIT = 0
 AS
 BEGIN
 	DECLARE @IdAccountGroup INT
@@ -158,6 +159,7 @@ BEGIN
 					,idemailtemplate
 					,idappuser
 					,TotalRecipientsCount
+					,ExcludeUnengagedContacts
 					)
 				SELECT @IdContacts
 					,-- IdContacts - varchar(max)
@@ -212,6 +214,7 @@ BEGIN
 					,@IdEmailTemplate
 					,@IdAppUser
 					,@TotalRecipientsCount
+					,ISNULL(@ExcludeUnengagedContacts, 0)
 				FROM #MultipleDrips a
 				INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAgent = b.IdAgent
 					AND b.idaccountgroup = @IdAccountGroup
@@ -256,6 +259,7 @@ BEGIN
 			,IdEmailTemplate
 			,IdAppUser
 			,TotalRecipientsCount
+			,ExcludeUnengagedContacts
 			)
 		VALUES (
 			@IdContacts
@@ -310,6 +314,7 @@ BEGIN
 			,@IdEmailTemplate
 			,@IdAppUser
 			,@TotalRecipientsCount
+			,ISNULL(@ExcludeUnengagedContacts, 0)
 			)
 
 	DECLARE @Id INT = SCOPE_IDENTITY();

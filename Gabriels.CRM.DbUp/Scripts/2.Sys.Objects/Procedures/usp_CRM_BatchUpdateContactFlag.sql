@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_BatchUpdateContactFlag') IS NOT NULL
-	DROP PROCEDURE usp_CRM_BatchUpdateContactFlag
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_BatchUpdateContactFlag] 
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_BatchUpdateContactFlag] 
 	@Flags NVarCharTVP readonly
 	,@IdContacts INTTVP readonly
 	,@IdAppUserContext INT
@@ -88,6 +84,10 @@ BEGIN
 							END
 					WHERE IdContact = @TempContact
 
+					Update Contact
+					SET DateModified = Getdate()
+					WHERE IdContact = @TempContact
+
 				SET @MinId = @MinId + 1
 			END
 
@@ -102,7 +102,8 @@ BEGIN
 	END
 END
 
+GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_BatchUpdateContactFlag
 	TO [crm]
-GO

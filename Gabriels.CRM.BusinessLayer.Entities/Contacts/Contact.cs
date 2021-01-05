@@ -3,6 +3,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BusinessLayer.Entities.Calendar;
 using Gabriels.CRM.BusinessLayer.Entities.Campaigns;
+using Gabriels.CRM.BusinessLayer.Entities.Files;
 
 namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 {
@@ -96,5 +97,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public bool SyncWithResource { get; set; }
 		public bool IsAssignedThroughRouting { get; set; }
 		public List<int> SharedIdAppUsers { get; set; }
+		public bool Unengaged { get; set; }
 	}
 }

@@ -4,16 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetMassEmailSummary') IS NOT NULL
-BEGIN
-	DROP PROCEDURE usp_Report_GetMassEmailSummary
-END
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetMassEmailSummary] --493,945,'','2017-08-10','2017-08-29'
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetMassEmailSummary] --493,945,'','2017-08-10','2017-08-29'
 	@IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 	,@StartDate DATETIME
 	,@EndDate DATETIME
 	,@IdAgent NVARCHARTVP READONLY
@@ -78,7 +72,7 @@ BEGIN
 	SELECT DISTINCT Sentby = CASE 
 			WHEN A.Createdby LIKE '%admin%'
 				THEN 'Admin'
-			ELSE (b.firstname + ' ' + b.lastname)
+			ELSE (c.firstname + ' ' + c.lastname)
 			END
 		,IdCampaign = a.IdCampaign
 		,ValidationStatus = a.ValidationStatus
@@ -91,6 +85,7 @@ BEGIN
 	LEFT JOIN dbo.AppUser_Contexts b WITH (NOLOCK) ON a.CreatedBy = b.IdAgent
 		AND a.IdAccountGroup = b.IdAccountGroup
 		AND b.IsDefault = 1
+	LEFT JOIN dbo.Appuser c WITH(NOLOCK) ON b.IdAppuser = c.IdAppUser
 	WHERE b.IdAccountGroup IS NOT NULL
 
 	SELECT X.IdCampaign
@@ -194,8 +189,9 @@ BEGIN
 		,'' [Marketing Designer]
 	FROM #Percentage
 END
+
 GO
 
 GRANT EXEC
-	ON usp_Report_GetMassEmailSummary
+	ON [dbo].usp_Report_GetMassEmailSummary
 	TO [crm]

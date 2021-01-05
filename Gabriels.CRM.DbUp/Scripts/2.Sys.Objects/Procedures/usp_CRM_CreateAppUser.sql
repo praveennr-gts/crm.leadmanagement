@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_CreateAppUser') IS NOT NULL
-	DROP PROCEDURE usp_CRM_CreateAppUser
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
 	,@FirstName VARCHAR(100)
 	,@LastName VARCHAR(100)
 	,@Password VARCHAR(500)
@@ -31,6 +27,7 @@ AS
 BEGIN
 	DECLARE @AuthenticationToken VARCHAR(500)
 		,@IdAppUser INT
+		,@IdAppUserContext INT
 		,@AgentWebsiteURL VARCHAR(500)
 		,@GTSAgentID VARCHAR(100)
 		,@AccountHierarchy NVARCHAR(200)
@@ -55,7 +52,7 @@ BEGIN
 
 	SELECT @AuthorizeLoginAs = CASE 
 			WHEN dbo.udf_CRM_GetConfigurationInfoKeyValue(CF.[Configuration], 'enableAgentAuthorizedLogInAs') = 'true'
-				THEN 0			
+				THEN 0
 			END
 	FROM Configuration_Feature CF WITH (NOLOCK)
 	LEFT JOIN Configuration_WebsitePrimaryAccount CW WITH (NOLOCK) ON CW.IdWebsite = @IdWebsite
@@ -103,7 +100,7 @@ BEGIN
 			,[FirstName]
 			,[LastName]
 			,[Password]
-,[IdAccount]
+			,[IdAccount]
 			,[IdAccountGroup]
 			,[IdRecord]
 			,[RecordType]
@@ -119,7 +116,7 @@ BEGIN
 			,[TwitterUrl]
 			,[LinkedInUrl]
 			,[RealtorProfileUrl]
-,[GTSAgentId]
+			,[GTSAgentId]
 			,[AccountHierarchy]
 			,[AuthorizeLoginAs]
 			)
@@ -144,7 +141,7 @@ BEGIN
 			,[TwitterUrl] = @TwitterUrl
 			,[LinkedInUrl] = @LinkedInUrl
 			,[RealtorProfileUrl] = @RealtorProfileUrl
-,[GTSAgentID] = @GTSAgentID
+			,[GTSAgentID] = @GTSAgentID
 			,[AccountHierarchy] = @AccountHierarchy
 			,[AuthorizeLoginAs] = @AuthorizeLoginAs
 	END
@@ -154,8 +151,6 @@ BEGIN
 		,@RecordType = RecordType
 	FROM dbo.AppUser
 	WHERE Email = @Email
-
-	SELECT @IdAppUser AS IdAppUser
 
 	DECLARE @IdRole INT = NULL
 		,@RoleName VARCHAR(100) = NULL
@@ -194,6 +189,10 @@ BEGIN
 		,2
 		,@AccountHierarchy
 
+	SET @IdAppUserContext = (SELECT IdAppUserContext FROM AppUser_Contexts WHERE IdAppuser = @IdAppuser AND IsDefault = 1)
+
+	SELECT @IdAppUser AS IdAppUser, @IdAppUserContext AS IdAppUserContext
+
 	INSERT INTO AppUser_Contexts_Accounts (
 		IdAppUserContext
 		,IdAccountGroup
@@ -225,6 +224,15 @@ BEGIN
 		,@IdRole
 	FROM AppUser_Contexts
 	WHERE IdAppUser = @IdAppUser
+
+	INSERT INTO UserActivateDeactivateLogs (
+			IdAppuser
+			,Active
+			,LoggedDate
+			)
+		SELECT @IdAppuser
+			,'Y'
+			,GETDATE()
 
 	EXEC dbo.usp_Utility_GetAgentByIdAgentOrAuthenticationToken @AuthenticationToken = @AuthenticationToken -- varchar(500)
 
@@ -269,7 +277,6 @@ BEGIN
 		END
 	END
 END
-
 GO
 
 GRANT EXEC

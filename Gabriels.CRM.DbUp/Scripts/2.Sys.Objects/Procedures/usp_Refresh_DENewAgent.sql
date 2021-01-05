@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Refresh_DENewAgent') IS NOT NULL
-	DROP PROCEDURE usp_Refresh_DENewAgent
-GO
-
-CREATE PROCEDURE [dbo].[usp_Refresh_DENewAgent]  
+CREATE OR ALTER PROCEDURE [dbo].[usp_Refresh_DENewAgent]  
 AS  
 BEGIN  
  DECLARE @MinId INT  
@@ -178,6 +174,15 @@ BEGIN
 		,@WebsiteAccountHierarchy
 	FROM AppUser_Contexts
 	WHERE IdAppUser = @IdAppUser
+	
+	INSERT INTO UserActivateDeactivateLogs (
+			IdAppuser
+			,Active
+			,LoggedDate
+			)
+		SELECT @IdAppuser
+			,'Y'
+			,GETDATE()
   
    INSERT INTO Configuration_ContactStatus_AppUser(IdContactStatus, IdAppUser)  
    SELECT 10,@IdAppuser  

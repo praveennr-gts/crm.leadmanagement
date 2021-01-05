@@ -369,7 +369,8 @@ namespace Gabriels.CRM.LeadManagement
 
 		public static object Deserialize(string jsonString, Type objectType)
 		{
-			return new JavaScriptSerializer().Deserialize(jsonString, objectType);
+			return new JavaScriptSerializer { MaxJsonLength = int.MaxValue }
+									.Deserialize(jsonString, objectType);
 		}
 
 		public static string ToCsv<T>(string separator, IEnumerable<T> objectList, List<string> propNames)

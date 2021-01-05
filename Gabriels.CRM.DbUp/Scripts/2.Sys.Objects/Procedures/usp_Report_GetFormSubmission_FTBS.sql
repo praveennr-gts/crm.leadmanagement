@@ -10,7 +10,7 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_Report_GetFormSubmission_FTBS] @IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 	,@IdAgent NVARCHARTVP READONLY
 AS
 BEGIN

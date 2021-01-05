@@ -167,6 +167,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Account\AccountUrlBL.cs" />
+    <Compile Include="Account\IAccountUrlBL.cs" />
     <Compile Include="Account\IWelcomeCardsBL.cs" />
     <Compile Include="Account\WelcomeCardsBL.cs" />
     <Compile Include="Account\AdminToolSSOBL.cs" />
@@ -196,6 +198,10 @@
     <Compile Include="Configuration\FeatureFlags.cs" />
     <Compile Include="Contacts\ContactSharedAgentBulkHandlerBL.cs" />
     <Compile Include="Contacts\ContactSyncBulkHandlerBL.cs" />
+    <Compile Include="EWS\EWSContactsBL.cs" />
+    <Compile Include="EWS\Getters\CrmContactInfoByContactESInfoGetter.cs" />
+    <Compile Include="EWS\Getters\ICrmContactInfoByContactESInfoGetter.cs" />
+    <Compile Include="EWS\IEWSContactsBL.cs" />
     <Compile Include="Contacts\FamilyMemberToContactConverter.cs" />
     <Compile Include="Contacts\IContactSharedAgentBulkHandlerBL.cs" />
     <Compile Include="Contacts\IContactSyncBulkHandlerBL.cs" />
@@ -287,6 +293,8 @@
     <Compile Include="DXServiceProxy\IDXServiceProxyBL.cs" />
     <Compile Include="EnviromentVariables\EnviromentVariablesBL.cs" />
     <Compile Include="EnviromentVariables\IEnviromentVariablesBL.cs" />
+    <Compile Include="EWS\Mappers\ContactESInfoToCrmContactInfoMapperProfile.cs" />
+    <Compile Include="EWS\Mappers\CrmContactMapperProfile.cs" />
     <Compile Include="Files\FilesBL.cs" />
     <Compile Include="Files\FilesMapperProfile.cs" />
     <Compile Include="Files\IFilesBL.cs" />

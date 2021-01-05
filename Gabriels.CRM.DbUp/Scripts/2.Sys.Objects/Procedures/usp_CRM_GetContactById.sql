@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER  PROCEDURE [dbo].[usp_CRM_GetContactById] @IdContact INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetContactById] @IdContact INT
 	,@IdAppUserContext INT = NULL
 	,@AllowAgentAccessBrokerContacts CHAR(1) = 'N'
 	,@IncludeCustomerInfo BIT = 0
@@ -202,7 +202,7 @@ BEGIN
 	BEGIN
 		IF EXISTS (
 				SELECT TOP 1 1
-				FROM dbo.Configuration_WebsiteLeadTypes WITH (NOLOCK)
+				FROM dbo.Configuration_Website_LeadTypes WITH (NOLOCK)
 				WHERE IdWebsite = @IdWebsite
 				)
 			SET @IsDefault = 0
@@ -223,6 +223,7 @@ BEGIN
 			,ExtraInfo = a.ExtraInfo
 			,Tag = ce1.tag
 			,DateCreated = a.DateCreated
+			,DateModified = a.DateModified
 			,Active = a.Active
 			,IdLead = COALESCE(d.IdLead, e.IdLead, - 1)
 			,IdContactStatus = a.IdContactStatus
@@ -288,6 +289,7 @@ BEGIN
 			,a.IdAppUserConsultant
 			,d.DateAssigned
 			,a.IsAssignedThroughRouting
+			,a.Unengaged
 		FROM dbo.Contact a WITH (NOLOCK)
 		LEFT JOIN dbo.Contact c WITH (NOLOCK) ON a.IdParentContact = c.IdContact
 		LEFT JOIN dbo.Lead d WITH (NOLOCK) ON a.IdContact = d.IdContact
@@ -322,10 +324,10 @@ BEGIN
 				ISNULL(@IdAgent, '') = CU.IdAgent
 				OR CU.IdAgent = ''
 				)
-		LEFT JOIN dbo.Configuration_WebsiteLeadTypes ltt WITH (NOLOCK) ON @IsAdminMode = 0
+		LEFT JOIN dbo.Configuration_Website_LeadTypes ltt WITH (NOLOCK) ON @IsAdminMode = 0
 			AND d.IdLeadType = ltt.IdLeadType
 			AND ltt.IdWebsite = CASE 
-				WHEN @IsDefault = 0
+				WHEN @IsDefault = 0 AND EXISTS(SELECT 1 FROM Configuration_Website_LeadTypes WHERE IdLeadType = d.IdLeadType AND IdWebsite = @IdWebsite)
 					THEN @IdWebsite
 				ELSE 0
 				END
@@ -390,7 +392,7 @@ BEGIN
 
 	EXEC [usp_GetContactAddressByIdContact] @IdContact
 
-	EXEC usp_GetContactListingsByIdcontact @IdContact
+	EXEC usp_GetContactListingsByIdContact @IdContact
 
 	EXEC usp_GetContactFamilyMembersByIdContact @IdContact
 
@@ -479,48 +481,69 @@ BEGIN
 	WHERE Idcontact = @IdContact
 	ORDER BY LevelOfInterest
 
-	SELECT IdListing
+	SELECT IdPreference
+		,IdListing
 		,Address1
 		,Address2
 		,Country
-		,STATE
+		,[State]
 		,City
 		,Zip
 		,Bedrooms
 		,Bathrooms
 		,MinPrice
 		,MaxPrice
+		,CASE 
+			WHEN ISNULL(IdListing, '') <> ''
+				THEN 1
+			ELSE 0
+			END Active
 	FROM SellerPreference WITH (NOLOCK)
 	WHERE IdContact = @IdContact
 	ORDER BY Address1
 
-	SELECT IdListing
+	SELECT IdPreference
+		,IdListing
 		,Address1
 		,Address2
 		,Country
-		,STATE
+		,[State]
 		,City
 		,Zip
 		,Bedrooms
 		,Bathrooms
 		,MinPrice
-		,MaxPrice
-		,Budget
+		,MaxPrice		
+		,CASE 
+			WHEN ISNULL(IdListing, '') <> ''
+				THEN 1
+			ELSE 0
+			END Active
 	FROM RenterPreference WITH (NOLOCK)
 	WHERE IdContact = @IdContact
 	ORDER BY Address1
 
-	SELECT IdListing
+	SELECT RenterBudget 
+	FROM RenterBudget
+	WHERE IdContact = @IdContact
+
+	SELECT IdPreference
+		,IdListing
 		,Address1
 		,Address2
 		,Country
-		,STATE
+		,[State]
 		,City
 		,Zip
 		,Bedrooms
 		,Bathrooms
 		,MinPrice
 		,MaxPrice
+		,CASE 
+			WHEN ISNULL(IdListing, '') <> ''
+				THEN 1
+			ELSE 0
+			END Active
 	FROM LandlordPreference WITH (NOLOCK)
 	WHERE IdContact = @IdContact
 	ORDER BY Address1
@@ -622,23 +645,30 @@ BEGIN
 				,[4]
 				)) PIV
 	
-	UNION
-	
-	SELECT ''
-		,''
-		,''
-		,'' ------ To Satisfy Code side. Code side except a row to be returned
+		------ To Satisfy Code side. Code side except a row to be returned
+	IF (
+			NOT EXISTS (
+				SELECT *
+				FROM @ExternalSync
+				)
+			)
+	BEGIN
+		INSERT INTO @ExternalSync
+		SELECT ''
+			,''
+			,''
+			,''
+	END
 
-	-- DO NOT MODIFY THE FOLLOWING LINE!! -- Mihai
 	SELECT *
 	FROM @ExternalSync
 	ORDER BY [ReSource] DESC
+
 
 	SELECT SharedIdAppUser AS Value
 	FROM Contact_Users
 	WHERE IdContact = @IdContact
 END
-
 GO
 
 GRANT EXEC

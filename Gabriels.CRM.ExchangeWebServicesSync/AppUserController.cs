@@ -12,6 +12,9 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 		#region Fields and Properties
 		public int IdAppUser { get; set; }
 
+
+		public int IdWebsite { get; set; }
+
 		public int IdAppUserContext { get; set; }
 
 		public int IdAccount { get; set; }
@@ -19,6 +22,8 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 		public int IdAccountGroup { get; set; }
 
 		public string IdAgent { get; set; }
+
+		public string AccountHierarchy { get; set; }
 
 		public string AuthenticationToken { get; set; }
 
@@ -37,6 +42,8 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 		public string LastSyncTimeStamp { get; set; }
 
 		public bool ExchangeSyncEnabled { get; set; }
+
+		public bool ExchangeAutoSyncEnabled { get; set; }
 
 		public string ExchangeSyncRefreshToken { get; set; }
 
@@ -59,12 +66,14 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 		public AppUser(DataRow Record)
 		{
 			Email = (!Record.Table.Columns.Contains("Email") || Record["Email"] is DBNull) ? null : Convert.ToString(Record["Email"]);
-			IdAppUser = !Record.Table.Columns.Contains("IdAppUser") ? -1 : Convert.ToInt32(Record["IdAppUser"]);
+			IdAppUser = !Record.Table.Columns.Contains("IdAppUser")  ? -1 : Convert.ToInt32(Record["IdAppUser"]);
+			IdWebsite = (!Record.Table.Columns.Contains("IdWebsite") || Record["IdWebsite"] is DBNull) ? 0 : Convert.ToInt32(Record["IdWebsite"]);
 			IdAppUserContext = !Record.Table.Columns.Contains("IdAppUserContext") ? -1 : Convert.ToInt32(Record["IdAppUserContext"]);
 			IdAccount = !Record.Table.Columns.Contains("IdAccount") ? -1 : Convert.ToInt32(Record["IdAccount"]);
 			IdAccountGroup = !Record.Table.Columns.Contains("IdAccountGroup") ? -1 : Convert.ToInt32(Record["IdAccountGroup"]);
 			AuthenticationToken = Convert.ToString(Record["AuthenticationToken"]);
 			IdAgent = (!Record.Table.Columns.Contains("IdAgent") || Record["IdAgent"] is DBNull) ? "" : Convert.ToString(Record["IdAgent"]);
+			AccountHierarchy = (!Record.Table.Columns.Contains("AccountHierarchy") || Record["AccountHierarchy"] is DBNull) ? "" : Convert.ToString(Record["AccountHierarchy"]);
 			ExchangeSyncIdCalendar = (!Record.Table.Columns.Contains("ExchangeSyncIdCalendar") || Record["ExchangeSyncIdCalendar"] is DBNull) ? null : Convert.ToString(Record["ExchangeSyncIdCalendar"]);
 
 			//we are not using at the moment ExchangeSyncSentEmail and field is empty -  as the sent email folder belongs to well-known folders and we get reference using the enum for well-known folders ...
@@ -73,6 +82,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			ExchangeSyncLastModifiedToken = (!Record.Table.Columns.Contains("ExchangeSyncLastModifiedToken") || Record["ExchangeSyncLastModifiedToken"] is DBNull) ? null : Convert.ToString(Record["ExchangeSyncLastModifiedToken"]);
 			ExchangeSyncIdContactFolder = (!Record.Table.Columns.Contains("ExchangeSyncIdContactFolder") || Record["ExchangeSyncIdContactFolder"] is DBNull) ? null : Convert.ToString(Record["ExchangeSyncIdContactFolder"]);
 			LastSyncTimeStamp = (!Record.Table.Columns.Contains("ExchangeSyncLastSyncTimeStamp") || Record["ExchangeSyncLastSyncTimeStamp"] is DBNull) ? null : Convert.ToString(Record["ExchangeSyncLastSyncTimeStamp"]);
+			ExchangeAutoSyncEnabled = (!Record.Table.Columns.Contains("ExchangeAutoSyncEnabled") || Record["ExchangeAutoSyncEnabled"] is DBNull) ? false : Convert.ToBoolean(Record["ExchangeAutoSyncEnabled"]);
 
 			//Exchange Office365
 			ExchangeSyncEnabled = (!Record.Table.Columns.Contains("ExchangeSyncEnabled") || Record["ExchangeSyncEnabled"] is DBNull) ? false : Convert.ToBoolean(Record["ExchangeSyncEnabled"]);
@@ -161,6 +171,11 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			{
 				parameters.Add(new SqlParameter(Base.SyncProviderType == SyncProviderType.ExchangeOffice365 ? "@ExchangeSyncSentMailFolderLastModifiedToken" : "@ExchangeServerSyncSentMailFolderLastModifiedToken", SyncLastModifiedToken));
 				parameters.Add(new SqlParameter(Base.SyncProviderType == SyncProviderType.ExchangeOffice365 ? "@ExchangeSyncSentMailFolderLastSyncTimeStamp" : "@ExchangeServerSyncSentMailFolderLastSyncTimeStamp", ProcessedTimeStamp));
+			}
+			else if (Base.SyncType == SyncType.InboxMailMessages)
+			{
+				parameters.Add(new SqlParameter(Base.SyncProviderType == SyncProviderType.ExchangeOffice365 ? "@ExchangeSyncInboxLastModifiedToken" : "@ExchangeServerSyncInboxLastModifiedToken", SyncLastModifiedToken));
+				parameters.Add(new SqlParameter(Base.SyncProviderType == SyncProviderType.ExchangeOffice365 ? "@ExchangeSyncInboxLastSyncTimeStamp" : "@ExchangeServerSyncInboxLastSyncTimeStamp", ProcessedTimeStamp));
 			}
 
 			try
@@ -328,13 +343,17 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 		}
 
-		public static void LogSentMessage(int IdAppUserContext, String ContactEmails, string Body)
+		public static void LogMailMessage(int IdAppUserContext, String ContactEmails, string Body, bool EmailSent, bool ExchangeAutoSyncEnabled)
 		{
+			if (String.IsNullOrEmpty(ContactEmails))
+				return;
 			SqlParameter[] parameters = new SqlParameter[]
 											 {
 												new SqlParameter("@IdAppUserContext", IdAppUserContext),
 												new SqlParameter("@ContactEmail", ContactEmails),
-												new SqlParameter("@Message", Body)
+												new SqlParameter("@Message", Body),
+												new SqlParameter("@EmailSent", EmailSent),
+												new SqlParameter("@ExchangeAutoSyncEnabled", ExchangeAutoSyncEnabled )
 											 };
 
 			string parametersValues = String.Join(",", parameters.Where(P => P.Value != null).Select(P => String.Format(" {0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
@@ -346,7 +365,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new EWSException(String.Format("LogSentMessage error = params [{0}] ", parametersValues), ex));
+				ExceptionLogger.LogException(new EWSException(String.Format("LogMailMessage error = params [{0}] ", parametersValues), ex));
 			}
 
 		}

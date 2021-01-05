@@ -14,7 +14,6 @@
 		public string DedicatedDomain { get; set; }
 		public string Username { get; set; }
 		public string Password { get; set; }
-		public string SiteSettings { get; set; }
 		public string ResponseLog { get; set; }
 	}
 }

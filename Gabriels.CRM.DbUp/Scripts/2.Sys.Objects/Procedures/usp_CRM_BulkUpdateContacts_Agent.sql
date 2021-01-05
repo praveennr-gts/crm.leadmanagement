@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_BulkUpdateContacts_Agent') IS NOT NULL
-	DROP PROCEDURE usp_CRM_BulkUpdateContacts_Agent
-GO
-
-CREATE PROCEDURE usp_CRM_BulkUpdateContacts_Agent @IdContacts IntTVP READONLY
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_BulkUpdateContacts_Agent] @IdContacts IntTVP READONLY
 	,@IdAppUser INT
 	,@IdAgent VARCHAR(30)
 AS
@@ -20,7 +16,8 @@ BEGIN
 	WHERE Description = 'Lead Assigned'
 
 	UPDATE a
-	SET a.IdAgent = @IdAgent
+	SET a.IdAgent = @IdAgent,
+	DateModified = Getdate()
 	FROM Contact a
 	INNER JOIN @IdContacts b ON a.IdContact = b.Value
 

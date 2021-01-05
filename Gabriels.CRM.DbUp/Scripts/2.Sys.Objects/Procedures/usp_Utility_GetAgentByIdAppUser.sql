@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_GetAgentByIdAppUser') IS NOT NULL
-	DROP PROCEDURE usp_Utility_GetAgentByIdAppUser
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_GetAgentByIdAppUser] @IdAppUser INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetAgentByIdAppUser] @IdAppUser INT
 AS
 BEGIN
 	------------------------------------------------------------------------------------------------
@@ -53,7 +49,7 @@ BEGIN
 		,@AccountHierarchy NVARCHAR(500)
 		,@PrivateListingsQueryAccountFilterType INT
 		,@ProfileRoundelImageUrl VARCHAR(MAX)
-		,@IdAppUserContext  INT
+		,@IdAppUserContext INT
 
 	------------------------------------------------------------------------------------------------
 	-- Get User
@@ -77,8 +73,11 @@ BEGIN
 	FROM dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK)
 	LEFT JOIN dbo.AppUser_ProfileInfo b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	WHERE a.IdAppUser = @IdAppUser
-	AND 1 = CASE WHEN a.ActiveContext = 1 THEN 1
-				ELSE a.DefaultContext END
+		AND 1 = CASE 
+			WHEN a.ActiveContext = 1
+				THEN 1
+			ELSE a.DefaultContext
+			END
 
 	---To get the Agent or Admin office name. 
 	---The below code should be place before assigning Primary account to @IdAccount variable
@@ -440,11 +439,12 @@ BEGIN
 							ELSE @ProfileImageUrl
 							END
 					END
-				,IdAppUserContext  = @IdAppUserContext
+				,IdAppUserContext = @IdAppUserContext
+				,[Year] = DATEPART(YYYY, GETDATE())
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
-			INNER JOIN AppUser b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
+			INNER JOIN vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
-				AND a.IdAgent = b.IdRecord
+				AND a.IdAgent = b.IdAgent
 			LEFT JOIN dbo.Cache_ZillowReview c WITH (NOLOCK) ON b.IdAppUser = c.IdAppUser
 			LEFT JOIN dbo.vw_CMS_WebsiteURLsPerId CW WITH (NOLOCK) ON a.IdWebsite = CW.IdWebsite
 				AND CW.IsDefault = 1
@@ -463,6 +463,11 @@ BEGIN
 				AND a.IdWebsite <> 180
 				AND b.Active = 'Y'
 				AND b.IdAppUser = @IdAppUser
+				AND 1 = CASE 
+					WHEN b.ActiveContext = 1
+						THEN 1
+					ELSE b.DefaultContext
+					END
 		END
 				--Broker-Level & Virtual Users
 		ELSE
@@ -550,11 +555,11 @@ BEGIN
 							ELSE @ProfileImageUrl
 							END
 					END
-				,IdAppUserContext  = @IdAppUserContext
+				,IdAppUserContext = @IdAppUserContext
+				,[Year] = DATEPART(YYYY, GETDATE())
 		END
 	END
 END
-
 GO
 
 GRANT EXEC
