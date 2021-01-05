@@ -19,8 +19,8 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 	[Throttle(Name = "ContactsAPI-Contacts", Seconds = 2)]
 	public class ContactsController : ApiController
 	{
-		private const int PageStart = 0;
-		private const int PageSize = 100;
+		private const int From = 0;
+		private const int Size = 100;
 		private static readonly ILog Logger = LogManager.GetLogger("ApplicationServiceExceptionLogger");
 
 		private readonly IMapper _mapper;
@@ -61,7 +61,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// <param name="startDate"></param>
 		/// <returns></returns>
 		public async Task<ProcessResultContacts> Get(string externalAuthenticationToken, DateTime startDate)
-			=> await Get(externalAuthenticationToken, "", startDate, DateTime.Now, PageStart, PageSize);
+			=> await Get(externalAuthenticationToken, "", startDate, DateTime.Now, From, Size);
 
 		/// <summary>
 		/// Get contacts for a time frame, starting with the mentioned DateTime variable.
@@ -72,7 +72,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// <returns></returns>
 		public async Task<ProcessResultContacts> Get(string externalAuthenticationToken, string agentEmail,
 			DateTime startDate)
-			=> await Get(externalAuthenticationToken, agentEmail, startDate, DateTime.Now, PageStart, PageSize);
+			=> await Get(externalAuthenticationToken, agentEmail, startDate, DateTime.Now, From, Size);
 		
 		/// <summary>
 		/// Get contacts for a time frame, starting with the mentioned DateTime variable.
@@ -85,19 +85,19 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// <returns></returns>
 		public async Task<ProcessResultContacts> Get(string externalAuthenticationToken, string agentEmail,
 			DateTime startDate, DateTime endDate)
-			=> await Get(externalAuthenticationToken, agentEmail, startDate, endDate, PageStart, PageSize);
+			=> await Get(externalAuthenticationToken, agentEmail, startDate, endDate, From, Size);
 
 		/// <summary>
 		/// Get contacts for a time frame, starting with the mentioned DateTime variable.
 		/// </summary>
 		/// <param name="externalAuthenticationToken"></param>
 		/// <param name="startDate"></param>
-		/// <param name="pageStart"></param>
-		/// <param name="pageSize"></param>
+		/// <param name="from"></param>
+		/// <param name="size"></param>
 		/// <returns></returns>
 		public async Task<ProcessResultContacts> Get(string externalAuthenticationToken, DateTime startDate,
-			int pageStart, int pageSize)
-			=> await Get(externalAuthenticationToken, "", startDate, DateTime.Now, pageStart, pageSize);
+			int from, int size)
+			=> await Get(externalAuthenticationToken, "", startDate, DateTime.Now, from, size);
 
 		/// <summary>
 		/// Get contacts for a time frame, starting with the mentioned DateTime variable.
@@ -106,12 +106,12 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// <param name="externalAuthenticationToken"></param>
 		/// <param name="agentEmail"></param>
 		/// <param name="startDate"></param>
-		/// <param name="pageStart"></param>
-		/// <param name="pageSize"></param>
+		/// <param name="from"></param>
+		/// <param name="size"></param>
 		/// <returns></returns>
 		public async Task<ProcessResultContacts> Get(string externalAuthenticationToken, string agentEmail,
-			DateTime startDate, int pageStart, int pageSize)
-			=> await Get(externalAuthenticationToken, agentEmail, startDate, DateTime.Now, pageStart, pageSize);
+			DateTime startDate, int from, int size)
+			=> await Get(externalAuthenticationToken, agentEmail, startDate, DateTime.Now, from, size);
 		
 		/// <summary>
 		/// Get contacts for a time frame, starting with the mentioned DateTime variable.
@@ -121,19 +121,19 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// <param name="agentEmail"></param>
 		/// <param name="startDate"></param>
 		/// <param name="endDate"></param>
-		/// <param name="pageStart"></param>
-		/// <param name="pageSize"></param>
+		/// <param name="from"></param>
+		/// <param name="size"></param>
 		/// <returns></returns>
 		public async Task<ProcessResultContacts> Get(string externalAuthenticationToken, string agentEmail,
-			DateTime startDate, DateTime endDate, int pageStart, int pageSize)
+			DateTime startDate, DateTime endDate, int from, int size)
 		{
 			Logger.Info("Contacts API :: GetPaginated :: Parameters" + Environment.NewLine +
 			            $"    Authentication Token :: {externalAuthenticationToken} ::" + Environment.NewLine +
 			            $"    Agent Email :: {agentEmail} ::" + Environment.NewLine +
 			            $"    Start Date :: {startDate} ::" + Environment.NewLine +
 			            $"    End Date :: {endDate} ::" + Environment.NewLine +
-			            $"    Page Start :: {pageStart} ::" + Environment.NewLine +
-			            $"    Page Size :: {pageSize} ::" + Environment.NewLine);
+			            $"    Page Start :: {from} ::" + Environment.NewLine +
+			            $"    Page Size :: {size} ::" + Environment.NewLine);
 			try
 			{
 				var isAuthenticated = await AuthenticationManager.AuthenticateApiUserByExternalToken(Logger,
@@ -143,7 +143,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					var applicationUser = AuthenticationManager.GetApplicationUserFromCache(Logger,
 						_dynamicDataProviderFactory, externalAuthenticationToken);
 					var result = await _contactsBL.GetContactsAsync(applicationUser.AccountHierarchy, agentEmail,
-						startDate, endDate, pageStart, pageSize);
+						startDate, endDate, from, size);
 
 					var contacts = (result?.Item1 != null && result.Item1.Any()
 						? await ProcessContactsESInfo(result.Item1.ToList())
@@ -155,7 +155,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					{
 						Data = contacts,
 						RetrievedContacts = total,
-						TotalContacts = result.Item3,
+						TotalContacts = result?.Item3 ?? -1,
 						ScrollId = scrollId,
 						SuccessStatus = true
 					};

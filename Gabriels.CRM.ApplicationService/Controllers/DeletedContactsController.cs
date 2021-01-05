@@ -16,8 +16,8 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 	[Throttle(Name = "ContactsAPI-DeletedContacts", Seconds = 2)]
 	public class DeletedContactsController : ApiController
 	{
-		private const int PageStart = 0;
-		private const int PageSize = 100;
+		private const int From = 0;
+		private const int Size = 100;
 		private static readonly ILog Logger = LogManager.GetLogger("ApplicationServiceExceptionLogger");
 
 		private readonly IContactsBL _contactsBL;
@@ -48,7 +48,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// <param name="startDate"></param>
 		/// <returns></returns>
 		public async Task<ProcessResultDeletedContacts> Get(string externalAuthenticationToken, DateTime startDate)
-			=> await Get(externalAuthenticationToken, "", startDate, DateTime.Now, PageStart, PageSize);
+			=> await Get(externalAuthenticationToken, "", startDate, DateTime.Now, From, Size);
 
 		/// <summary>
 		/// Get deleted contacts for a time frame, starting with the mentioned DateTime variable.
@@ -59,7 +59,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// <returns></returns>
 		public async Task<ProcessResultDeletedContacts> Get(string externalAuthenticationToken, string agentEmail,
 			DateTime startDate)
-			=> await Get(externalAuthenticationToken, agentEmail, startDate, DateTime.Now, PageStart, PageSize);
+			=> await Get(externalAuthenticationToken, agentEmail, startDate, DateTime.Now, From, Size);
 
 		/// <summary>
 		/// Get deleted contacts for a time frame, starting with the mentioned DateTime variable.
@@ -72,19 +72,19 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// <returns></returns>
 		public async Task<ProcessResultDeletedContacts> Get(string externalAuthenticationToken, string agentEmail,
 			DateTime startDate, DateTime endDate)
-			=> await Get(externalAuthenticationToken, agentEmail, startDate, endDate, PageStart, PageSize);
+			=> await Get(externalAuthenticationToken, agentEmail, startDate, endDate, From, Size);
 
 		/// <summary>
 		/// Get deleted contacts for a time frame, starting with the mentioned DateTime variable.
 		/// </summary>
 		/// <param name="externalAuthenticationToken"></param>
 		/// <param name="startDate"></param>
-		/// <param name="pageStart"></param>
-		/// <param name="pageSize"></param>
+		/// <param name="from"></param>
+		/// <param name="size"></param>
 		/// <returns></returns>
 		public async Task<ProcessResultDeletedContacts> Get(string externalAuthenticationToken, DateTime startDate,
-			int pageStart, int pageSize)
-			=> await Get(externalAuthenticationToken, "", startDate, DateTime.Now, pageStart, pageSize);
+			int from, int size)
+			=> await Get(externalAuthenticationToken, "", startDate, DateTime.Now, from, size);
 
 		/// <summary>
 		/// Get deleted contacts for a time frame, starting with the mentioned DateTime variable.
@@ -93,12 +93,12 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// <param name="externalAuthenticationToken"></param>
 		/// <param name="agentEmail"></param>
 		/// <param name="startDate"></param>
-		/// <param name="pageStart"></param>
-		/// <param name="pageSize"></param>
+		/// <param name="from"></param>
+		/// <param name="size"></param>
 		/// <returns></returns>
 		public async Task<ProcessResultDeletedContacts> Get(string externalAuthenticationToken, string agentEmail,
-			DateTime startDate, int pageStart, int pageSize)
-			=> await Get(externalAuthenticationToken, agentEmail, startDate, DateTime.Now, pageStart, pageSize);
+			DateTime startDate, int from, int size)
+			=> await Get(externalAuthenticationToken, agentEmail, startDate, DateTime.Now, from, size);
 
 		/// <summary>
 		/// Get deleted contacts for a time frame, starting with the mentioned DateTime variable.
@@ -108,19 +108,19 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// <param name="agentEmail"></param>
 		/// <param name="startDate"></param>
 		/// <param name="endDate"></param>
-		/// <param name="pageStart"></param>
-		/// <param name="pageSize"></param>
+		/// <param name="from"></param>
+		/// <param name="size"></param>
 		/// <returns></returns>
 		public async Task<ProcessResultDeletedContacts> Get(string externalAuthenticationToken, string agentEmail,
-			DateTime startDate, DateTime endDate, int pageStart, int pageSize)
+			DateTime startDate, DateTime endDate, int from, int size)
 		{
 			Logger.Info("Contacts API :: GetPaginatedDeletedContacts :: Parameters" + Environment.NewLine +
 						$"    Authentication Token :: {externalAuthenticationToken} ::" + Environment.NewLine +
 						$"    Agent Email :: {agentEmail} ::" + Environment.NewLine +
 						$"    Start Date :: {startDate} ::" + Environment.NewLine +
 						$"    End Date :: {endDate} ::" + Environment.NewLine +
-						$"    Page Start :: {pageStart} ::" + Environment.NewLine +
-						$"    Page Size :: {pageSize} ::" + Environment.NewLine);
+						$"    Page Start :: {from} ::" + Environment.NewLine +
+						$"    Page Size :: {size} ::" + Environment.NewLine);
 			try
 			{
 				var isAuthenticated = await AuthenticationManager.AuthenticateApiUserByExternalToken(Logger,
@@ -130,7 +130,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					var applicationUser = AuthenticationManager.GetApplicationUserFromCache(Logger,
 						_dynamicDataProviderFactory, externalAuthenticationToken);
 					var result = (await _contactsBL.GetDeletedContactsAsync(applicationUser.CurrentContext
-						             .IdAppUserContext, agentEmail, startDate, endDate, pageStart, pageSize))
+						             .IdAppUserContext, agentEmail, startDate, endDate, from, size))
 					             ?.ToList() ?? new List<int>();
 
 					return new ProcessResultDeletedContacts

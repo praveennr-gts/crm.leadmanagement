@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Utilities
 {
-	public class ScrollApiUtility : BaseDataAccessLayer, IScrollApiUtility
+	internal class ScrollApiUtility : BaseDataAccessLayer, IScrollApiUtility
 	{
 		private readonly IContactSortDescriptorProvider _contactSortDescriptorProvider;
 		private readonly IContactSearchFilterProvider _contactSearchFilterProvider;

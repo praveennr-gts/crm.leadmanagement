@@ -22,7 +22,7 @@ namespace Gabriels.CRM.ApplicationService
 					int.TryParse(requestQueryString["idWebsite"], out idWebsite);
 				}
 
-				if (requestQueryString.HasKeys() && !string.IsNullOrEmpty(requestQueryString["AuthenticationToken"]))
+				if (requestQueryString.HasKeys() && !string.IsNullOrEmpty(requestQueryString["ExternalAuthenticationToken"]))
 				{
 					externalAuthenticationToken = requestQueryString["ExternalAuthenticationToken"];
 					var applicationUser = AsyncPump.Run(() => Container.Resolve<IAccountBL>()
