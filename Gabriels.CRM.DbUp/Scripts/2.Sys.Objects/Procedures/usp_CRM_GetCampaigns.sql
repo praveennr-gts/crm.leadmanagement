@@ -153,7 +153,7 @@ BEGIN
 		FROM dbo.CampaignEmail a WITH (NOLOCK)
 		INNER JOIN dbo.Campaign b WITH (NOLOCK) ON a.IdCampaign = b.IdCampaign
 		INNER JOIN #T1 bb ON b.IdCampaign = bb.IdCampaign
-		LEFT JOIN [ext].[vw_Campaign_Leads] cl WITH (NOLOCK) ON cl.IdCampaign = bb.IdCampaign
+		LEFT JOIN (Select Top 1 * FROM [ext].[vw_Campaign_Leads]  WITH (NOLOCK)) cl ON cl.IdCampaign = bb.IdCampaign
 		LEFT JOIN dbo.Lead d WITH (NOLOCK) ON cl.IdLead = d.IdLead
 		LEFT JOIN dbo.Contact e WITH (NOLOCK) ON d.IdContact = e.IdContact
 		LEFT JOIN ContactSecondaryOwners CS WITH (NOLOCK) ON CS.IdContact = e.IdContact

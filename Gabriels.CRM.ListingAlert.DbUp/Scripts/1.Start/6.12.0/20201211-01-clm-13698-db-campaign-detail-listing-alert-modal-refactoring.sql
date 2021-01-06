@@ -27,8 +27,6 @@ BEGIN
 END
 GO
 
-select * from Configuration_AlertTypes
-
 IF (
 		NOT EXISTS (
 			SELECT *
@@ -50,8 +48,21 @@ BEGIN
 END
 GO
 
-EXEC sp_RENAME 'ListingAlerts.AlertType' , 'IdAlertType', 'COLUMN'
+IF EXISTS(SELECT *
+          FROM   INFORMATION_SCHEMA.COLUMNS
+          WHERE  TABLE_NAME = 'ListingAlerts'
+                 AND COLUMN_NAME = 'AlertType') 
+BEGIN
+	EXEC sp_RENAME 'ListingAlerts.AlertType' , 'IdAlertType', 'COLUMN'
+END				 
 GO
 
+IF EXISTS(SELECT *
+          FROM   INFORMATION_SCHEMA.COLUMNS
+          WHERE  TABLE_NAME = 'Configuration_ListingSearchTemplates'
+                 AND COLUMN_NAME = 'AlertType') 
+BEGIN
 EXEC sp_RENAME 'Configuration_ListingSearchTemplates.AlertType' , 'IdAlertType', 'COLUMN'
+END
 GO
+
