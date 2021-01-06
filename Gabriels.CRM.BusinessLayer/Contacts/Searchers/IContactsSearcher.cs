@@ -22,6 +22,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			IEnumerable<IntValue> leadTypes = null,
 			string leadFlag = null,
 			int? idAppUserConsultant = null,
-			bool? syncWithResource = null);
+			bool? syncWithResource = null,
+			bool? excludeUnengagedContacts = null);
 	}
 }

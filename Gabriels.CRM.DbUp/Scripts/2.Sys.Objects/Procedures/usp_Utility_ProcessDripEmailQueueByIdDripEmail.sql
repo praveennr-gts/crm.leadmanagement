@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_ProcessDripEmailQueueByIdDripEmail') IS NOT NULL
-	DROP PROCEDURE usp_Utility_ProcessDripEmailQueueByIdDripEmail
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_ProcessDripEmailQueueByIdDripEmail]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_ProcessDripEmailQueueByIdDripEmail]
 	@IdDripEmail INT
 AS
 BEGIN
@@ -61,6 +57,7 @@ BEGIN
 		,@Year VARCHAR(4)
 		,@AccountHierarchy NVARCHAR(400)
 		,@IsRedisEnabled INT = 0
+		,@ExcludeUnengagedContacts BIT
 
 	SET @RomanYear = (
 			SELECT dbo.fnConvertIntToRoman(YEAR(GETDATE()))
@@ -93,6 +90,7 @@ BEGIN
 		,@PublicAccessToken = CM.PublicAccessToken
 		,@IdCampaignType = ca.IdCampaignType
 		,@AccountHierarchy = c.AccountHierarchy
+		,@ExcludeUnengagedContacts = a.ExcludeUnengagedContacts
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
 	LEFT JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.AuthenticationToken = b.AuthenticationToken AND b.DefaultContext = 1
 	LEFT JOIN dbo.Cache_ParentAccounts c WITH (NOLOCK) ON b.IdAccountGroup = c.IdAccountGroup
@@ -417,6 +415,7 @@ BEGIN
 				,@FooterCode AS 'FooterCode'
 				,@FooterChange AS 'FooterChange'
 				,@ActivityType AS 'ActivityType'
+				,@ExcludeUnengagedContacts AS 'ExcludeUnengagedContacts'
 	END
 END
 
