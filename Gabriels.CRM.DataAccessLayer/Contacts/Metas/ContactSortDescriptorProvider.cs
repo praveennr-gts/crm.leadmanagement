@@ -7,7 +7,7 @@ using Gabriels.CRM.DataAccessLayer.Contacts.Search;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 {
-	public class ContactSortDescriptorProvider : IContactSortDescriptorProvider
+	internal class ContactSortDescriptorProvider : IContactSortDescriptorProvider
 	{
 		private readonly IContactsFieldSuffixProvider _contactsFieldSuffixProvider;
 
