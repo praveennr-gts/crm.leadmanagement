@@ -129,14 +129,17 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				{
 					var applicationUser = AuthenticationManager.GetApplicationUserFromCache(Logger,
 						_dynamicDataProviderFactory, externalAuthenticationToken);
-					var result = (await _contactsBL.GetDeletedContactsAsync(applicationUser.CurrentContext
-						             .IdAppUserContext, agentEmail, startDate, endDate, from, size))
-					             ?.ToList() ?? new List<int>();
+					var result = await _contactsBL.GetDeletedContactsAsync(applicationUser.CurrentContext
+						.IdAppUserContext, agentEmail, startDate, endDate, from, size);
+
+					var deletedContacts = result.Item1?.ToList() ?? new List<int>();
+					var total = deletedContacts.Count;
 
 					return new ProcessResultDeletedContacts
 					{
-						Data = result,
-						Total = result.Count,
+						Data = deletedContacts,
+						RetrievedContacts = total,
+						TotalContacts = result?.Item2 ?? -1,
 						SuccessStatus = true
 					};
 				}
