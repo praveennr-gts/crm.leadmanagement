@@ -19,22 +19,21 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Deals
 		Task<DealInfo> GetDealByIdDealAsync(int idDeal, int idAppUserContext);
 
 		Task<Tuple<IEnumerable<DealInfo>, int>> GetDealsAsync(int idAppUserContext, int? recordsFrom, int? recordsTo,
-			string searchTerm, string orderBy,
-			bool? orderAscending, int? idDealStatus, int? idDealType, DateTime? startDate, DateTime? endDate,
-			IEnumerable<ContactTypeInfo> contactTypes);
+			string searchTerm, string orderBy, bool? orderAscending, int? idDealStatus, int? idDealType,
+			DateTime? startDate, DateTime? endDate, IEnumerable<ContactTypeInfo> contactTypes);
 
 		Task<IEnumerable<DealInfo>> GetDealsByIdLeadAsync(int idLead);
 
-		Task<int> AddDeal(int idAccount, int idAccountGroup, string idUser, int idAppUser, int idLead,
-			string idListing, int? idDealStatus, string displayAddress, double listingPrice, string mlsId,
-			double contractPrice, DateTime? startDate, DateTime? closingDate, int idDealSide,
-			IEnumerable<StringValueInfo> idsAgentBuy, IEnumerable<StringValueInfo> idsAgentList, int? idDealType,
-			double? referralAmount, decimal? referralRate);
+		Task<int> AddDeal(int idAccount, int idAccountGroup, string idUser, int idAppUser, int idLead, string idListing,
+			int? idDealStatus, string displayAddress, double listingPrice, string mlsId, double contractPrice,
+			DateTime? startDate, DateTime? closingDate, int idDealSide, IEnumerable<StringValueInfo> idsAgentBuy,
+			IEnumerable<StringValueInfo> idsAgentList, int? idDealType, double? referralAmount, decimal? referralRate,
+			double? commissionBuy, double? commissionList, DateTime? paidDate);
 
-		Task<int> UpdateDeal(int idDeal, int? idLead, int? idDealStatus, double? listingPrice,
-			double? contractPrice, DateTime? startDate, DateTime? closingDate, int? idDealSide,
-			IEnumerable<StringValueInfo> idsAgentBuy, IEnumerable<StringValueInfo> idsAgentList, double? commissionBuy,
-			double? commissionList, int? idDealType, DateTime? paidDate, double? referralAmount, decimal? referralRate);
+		Task<int> UpdateDeal(int idDeal, int? idLead, int? idDealStatus, double? listingPrice, double? contractPrice,
+			DateTime? startDate, DateTime? closingDate, int? idDealSide, IEnumerable<StringValueInfo> idsAgentBuy,
+			IEnumerable<StringValueInfo> idsAgentList, double? commissionBuy, double? commissionList, int? idDealType,
+			DateTime? paidDate, double? referralAmount, decimal? referralRate);
 
 		Task<int> DeleteDeal(int idDeal);
 	}
