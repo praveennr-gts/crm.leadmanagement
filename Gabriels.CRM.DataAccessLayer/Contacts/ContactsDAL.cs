@@ -571,18 +571,18 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 							{
 								ListingPreferences = (await resultSets.ReadAsync<ListingPreferenceInfo>()).ToList()
 							};
-							result.SellerPreference.IdLevelOfInterest = (await resultSets.ReadAsync<int>()).FirstOrDefault();
+							result.SellerPreference.IdLevelOfInterest = (await resultSets.ReadAsync<int?>()).FirstOrDefault();
 							result.RenterPreference = new RenterPreferenceInfo
 							{
 								ListingPreferences = (await resultSets.ReadAsync<ListingPreferenceInfo>()).ToList()
 							};
 							result.RenterPreference.Budget = (await resultSets.ReadAsync<decimal?>()).FirstOrDefault();
-							result.RenterPreference.IdLevelOfInterest = (await resultSets.ReadAsync<int>()).FirstOrDefault();
+							result.RenterPreference.IdLevelOfInterest = (await resultSets.ReadAsync<int?>()).FirstOrDefault();
 							result.LandlordPreference = new LandlordPreferenceInfo
 							{
 								ListingPreferences = (await resultSets.ReadAsync<ListingPreferenceInfo>()).ToList()
 							};
-							result.LandlordPreference.IdLevelOfInterest = (await resultSets.ReadAsync<int>()).FirstOrDefault();
+							result.LandlordPreference.IdLevelOfInterest = (await resultSets.ReadAsync<int?>()).FirstOrDefault();
 
 							if (!isAdminMode) result.ContactInquiries = (await resultSets.ReadAsync<ContactInquiryInfo>()).ToList();
 							if (!isAdminMode) result.ChildContacts = (await resultSets.ReadAsync<ContactInfo>()).ToArray();
