@@ -1656,14 +1656,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		#region ContactsApi
 
 		public async Task<Tuple<IEnumerable<ContactESInfo>, string, long>> GetContactsAsync(string accountHierarchy,
-			string agentEmail, DateTime startDate, DateTime endDate, int pageStart, int pageSize)
+			string agentEmail, DateTime startDate, DateTime endDate, int from, int size)
 		{
 			var agent = string.IsNullOrWhiteSpace(agentEmail)
 				? null
 				: await _accountBL.GetApplicationUserInfoByEmailAsync(agentEmail);
 
 			return await _contactsApiGetter.GetAsync(accountHierarchy, agent?.IdAgent,
-				startDate, endDate, pageStart: pageStart, pageSize: pageSize);
+				startDate, endDate, from: from, size: size);
 		}
 
 		public async Task<Tuple<IEnumerable<ContactESInfo>, string, long>> GetContactsWithScrollAsync(string scrollId,
@@ -1673,14 +1673,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		}
 
 		public async Task<IEnumerable<int>> GetDeletedContactsAsync(int idAppUserContext,
-			string agentEmail, DateTime startDate, DateTime endDate, int pageStart, int pageSize)
+			string agentEmail, DateTime startDate, DateTime endDate, int from, int size)
 		{
 			var agent = string.IsNullOrWhiteSpace(agentEmail)
 				? null
 				: await _accountBL.GetApplicationUserInfoByEmailAsync(agentEmail);
 
 			var deletedContactsResult = (await _contactsDAL.GetDeletedContactsAsync(
-					idAppUserContext, startDate, endDate, agent?.IdAgent))?.Skip(pageSize * pageStart).Take(pageSize)
+					idAppUserContext, startDate, endDate, agent?.IdAgent))?.Skip(size * from).Take(size)
 				.ToList();
 
 			return deletedContactsResult != null && deletedContactsResult.Any()

@@ -33,7 +33,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Api.Getters
 		}
 
 		public async Task<Tuple<IEnumerable<ContactESInfo>, string, long>> GetAsync(string accountHierarchy, string idAgent,
-			DateTime startDate, DateTime endDate, string scrollTimeout = "120s", int pageStart = 0, int pageSize = 100)
+			DateTime startDate, DateTime endDate, string scrollTimeout = "120s", int from = 0, int size = 100)
 		{
 			try
 			{
@@ -41,10 +41,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Api.Getters
 				                     _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent) &&
 				                     _contactSearchFilterProvider.GetDateModifiedFilter(startDate, endDate);
 				// using [from] is not allowed in a scroll context
-				var searchDescriptor = pageStart == 0
+				var searchDescriptor = from == 0
 					? new SearchDescriptor<ContactESInfo>().Query(query => queryContainer)
-					: new SearchDescriptor<ContactESInfo>().From(pageStart).Size(pageSize).Query(query => queryContainer);
-				return await _scrollApiUtility.GetAsync(searchDescriptor, scrollTimeout, pageStart, pageSize);
+					: new SearchDescriptor<ContactESInfo>().From(from).Size(size).Query(query => queryContainer);
+				return await _scrollApiUtility.GetAsync(searchDescriptor, scrollTimeout, from, size);
 			}
 			catch (Exception ex)
 			{

@@ -132,12 +132,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<bool> DeleteLeadListingAssociationAsync(int idLeadRecordAssociation);
 		
 		Task<Tuple<IEnumerable<ContactESInfo>, string, long>> GetContactsAsync(string accountHierarchy,
-			string agentEmail, DateTime startDate, DateTime endDate, int pageStart, int pageSize);
+			string agentEmail, DateTime startDate, DateTime endDate, int from, int size);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, string, long>> GetContactsWithScrollAsync(string scrollId,
 			string scrollTimeout = "120s");
 
 		Task<IEnumerable<int>> GetDeletedContactsAsync(int idAppUserContext,
-			string agentEmail, DateTime startDate, DateTime endDate, int pageStart, int pageSize);
+			string agentEmail, DateTime startDate, DateTime endDate, int from, int size);
 	}
 }
