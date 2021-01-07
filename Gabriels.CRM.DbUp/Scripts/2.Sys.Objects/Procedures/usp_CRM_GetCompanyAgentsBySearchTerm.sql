@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetCompanyAgentsBySearchTerm') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetCompanyAgentsBySearchTerm
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetCompanyAgentsBySearchTerm] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetCompanyAgentsBySearchTerm] @IdAppUserContext INT
 	,@SearchTerm VARCHAR(50) = NULL
 	,@Count INT = 20
 	,@IncludeAgentsWithoutUserAccounts BIT = 1
@@ -30,11 +26,12 @@ BEGIN
 	FROM dbo.Cache_Agent a WITH (NOLOCK)
 	INNER JOIN dbo.Cache_ParentAccounts cp WITH (NOLOCK) ON a.IdAccountGroup = cp.IdAccountGroup
 		AND a.IdAccount = cp.IdAccount
-	LEFT JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAgent = b.IdRecord
+	LEFT JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
 		AND a.IdAccount = b.IdAccount
 		AND a.IdAccountGroup = b.IdAccountGroup
 		AND b.Active = 'Y'
 		AND b.RecordType = 2
+		AND b.DefaultContext = 1
 	LEFT JOIN dbo.AppUser_Contexts auc WITH (NOLOCK) ON b.IdAppUser = auc.IdAppUser
 		AND auc.IsDefault = 1
 	WHERE cp.Idwebsite = @Idwebsite

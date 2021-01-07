@@ -36,10 +36,11 @@ DECLARE @CreatorIdAppUser INT
 			OR dbo.[udf_IsUserAuthorizedByContext](@CreatorAppUserContext, 'send-eblast-behalf-single-agent') = 1
 		BEGIN
 			SELECT @IdAgentAuthenticationToken = AuthenticationToken
-			FROM AppUser WITH (NOLOCK)
+			FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 			WHERE IdAccountGroup = @CreatorIdAccountGroup
 				AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @CreatorIdAccount
-				AND IdRecord = @IdAgent
+				AND IdAgent = @IdAgent
+				AND DefaultContext = 1
 
 			IF ISNULL(@IdAgentAuthenticationToken, '') <> ''
 				SET @AuthenticationToken = @IdAgentAuthenticationToken

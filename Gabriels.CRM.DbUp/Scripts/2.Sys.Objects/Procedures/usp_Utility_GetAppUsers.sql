@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_GetAppUsers') IS NOT NULL
-	DROP PROCEDURE usp_Utility_GetAppUsers
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_GetAppUsers]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetAppUsers]
 AS
 BEGIN
 	SELECT FirstName, LastName, a.Email, DateCreated, b.LastLoginDate, 
@@ -19,7 +15,7 @@ BEGIN
 	ISNULL(ContactMobile,'') as ContactMobile, 
 	ISNULL(ContactWebsite ,'') as ContactWebsite, 
 	ISNULL(RealtorProfileUrl,'') as RealtorProfileUrl
-	FROM dbo.AppUser a
+	FROM dbo.vw_AppUser_AppUserContexts a
 	LEFT JOIN (SELECT Email, MAX(LoginDate) AS LastLoginDate 
 				FROM dbo.Log_LoginRequest 
 				GROUP BY Email) b 
@@ -27,6 +23,7 @@ BEGIN
 	LEFT JOIN dbo.Configuration_AccountGroupCRMUrlAssociation c 
 		ON a.IdAccountGroup = c.IdAccountGroup 
 			AND (dbo.udf_CRM_GetPrimaryAccount(a.IdAccountGroup, a.IdAccount) = c.IdAccount OR c.IdAccount = 0)
+	WHERE a.DefaultContext = 1
 END
 GO
 
