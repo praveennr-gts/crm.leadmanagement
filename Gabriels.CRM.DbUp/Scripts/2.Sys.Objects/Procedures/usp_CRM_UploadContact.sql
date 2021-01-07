@@ -59,6 +59,12 @@ BEGIN
 		
 
 
+		SET @IdLeadtype = (
+			SELECT IdLeadType
+			FROM Configuration_LeadTypes
+			WHERE [key] = 'contact-upload'
+		)
+
 		SELECT @IdAgentAccount = IdAccount
 			,@IdAgentAppUser = IdAppUser
 		FROM [vw_AppUser_AppUserContexts] WITH (NOLOCK)
