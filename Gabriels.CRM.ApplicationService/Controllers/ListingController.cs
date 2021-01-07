@@ -341,11 +341,6 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 							listing.LandTenure = extraListingData.LandTenure;
 							listing.TemplateHeaderLogo = extraListingData.TemplateHeaderLogo;
 							listing.Refreshments = extraListingData.Refreshments;
-							if (!string.IsNullOrEmpty(extraListingData.SiteSettings))
-							{
-								listing.SiteSettings = new JavaScriptSerializer {MaxJsonLength = int.MaxValue}
-									.Deserialize(extraListingData.SiteSettings, typeof(object));
-							}
 						}
 
 						if (elasticSearchType == ElasticSearchType.OfflineListings)

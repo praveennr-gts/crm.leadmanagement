@@ -50,7 +50,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 			string leadFlag,
 			IEnumerable<int> idAppUserConsultants,
 			bool allowBrokerAccessAgentContacts,
-			bool? syncWithResource)
+			bool? syncWithResource,
+			bool? excludeUnengagedContacts)
 		{
 			try
 			{
@@ -76,6 +77,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 
 				var queryContainer = syncWithResourceFilter && miscFilter &&
 				                     (agentFilter && (accountFilter || secondaryOwnerFilter));
+
+				if (excludeUnengagedContacts.HasValue && excludeUnengagedContacts.Value)
+				{
+					queryContainer = queryContainer && !_contactSearchFilterProvider.GetUnengagedContactsFilter();
+				}
 
 				var sortDescriptor = _contactSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
 

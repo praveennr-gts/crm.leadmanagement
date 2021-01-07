@@ -92,6 +92,7 @@
     <Compile Include="Account\AgentInfo.cs" />
     <Compile Include="Authorization\ContextAccountInfo.cs" />
     <Compile Include="Configuration\CustomSiteVariablesInfo.cs" />
+    <Compile Include="Configuration\ListingEntryTypeInfo.cs" />
     <Compile Include="Configuration\UserStatusInfo.cs" />
     <Compile Include="Configuration\ContactManagerColumnsConfigurationInfo.cs" />
     <Compile Include="Contacts\ActivityTypeInfo.cs" />
@@ -123,7 +124,7 @@
     <Compile Include="ContactsES\ContactNoteESInfo.cs" />
     <Compile Include="ContactsES\SecondaryOwnerESInfo.cs" />
     <Compile Include="ContactsES\AddressESInfo.cs" />
-    <Compile Include="ContactsES\BasePreferenceESInfo.cs" />
+    <Compile Include="ContactsES\ListingPreferenceESInfo.cs" />
     <Compile Include="ContactsES\CommercialBuyerESInfo.cs" />
     <Compile Include="ContactsES\ContactChangeLogInfo.cs" />
     <Compile Include="ContactsES\ContactESInfo.cs" />
@@ -142,6 +143,7 @@
     <Compile Include="Contacts\ActivityQuestionInfo.cs" />
     <Compile Include="Contacts\ActivityTypeQuestionAnswersInfo.cs" />
     <Compile Include="Contacts\AgentMatchingRentersInfo.cs" />
+    <Compile Include="Contacts\ListingPreferenceInfo.cs" />
     <Compile Include="Contacts\Constants\ContactTypes.cs" />
     <Compile Include="Contacts\ContactActivityInfo.cs" />
     <Compile Include="Contacts\AgentMatchingResidentialBuyersInfo.cs" />
@@ -161,7 +163,6 @@
     <Compile Include="Contacts\SecondaryOwnerInfo.cs" />
     <Compile Include="Contacts\SellerPreferenceInfo.cs" />
     <Compile Include="Contacts\LaunchStatusInfo.cs" />
-    <Compile Include="Contacts\UploadedProtectedFileInfo.cs" />
     <Compile Include="Contacts\ContactTagInfo.cs" />
     <Compile Include="Contacts\ContactAssignmentInfo.cs" />
     <Compile Include="Contacts\WidgetsStatsInfo.cs" />
@@ -170,6 +171,8 @@
     <Compile Include="Deals\DealSideInfo.cs" />
     <Compile Include="Deals\DealStatusInfo.cs" />
     <Compile Include="Deals\DealTypeInfo.cs" />
+    <Compile Include="Files\UploadedProtectedFileInfo.cs" />
+    <Compile Include="EWS\CrmContactInfo.cs" />
     <Compile Include="Files\UploadedFileInfo.cs" />
     <Compile Include="ListingDocuments\ListingDocumentInfo.cs" />
     <Compile Include="ListingNotes\ListingNoteInfo.cs" />

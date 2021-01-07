@@ -5,10 +5,10 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetSalesExpectationActivityTracker] --434,435,'','2018-02-01','2018-02-28',NULL
-	@IdAccountGroup INT
-	,@IdAccount INT
-	,@IdUser INT
-	,@IdAgent NVARCHARTVP READONLY
+	@IdAccountGroup INT,
+	@IdAccount INT,
+	@IdAppUserContext INT,
+	@IdAgent NVARCHARTVP READONLY
 AS
 BEGIN
 	DECLARE @AgentFlag BIT = 0

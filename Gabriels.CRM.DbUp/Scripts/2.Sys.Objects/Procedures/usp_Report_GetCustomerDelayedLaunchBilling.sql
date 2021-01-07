@@ -4,13 +4,9 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetCustomerDelayedLaunchBilling') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetCustomerDelayedLaunchBilling
-GO
-
-CREATE PROCEDURE [usp_Report_GetCustomerDelayedLaunchBilling] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [usp_Report_GetCustomerDelayedLaunchBilling] @IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 AS
 BEGIN
 	-------------------------------------------------------------------------

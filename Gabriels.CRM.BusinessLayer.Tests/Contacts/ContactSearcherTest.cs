@@ -63,7 +63,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<IEnumerable<string>>(),
 				It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(),
 				It.IsAny<string>(), It.IsAny<IEnumerable<int>>(), It.IsAny<bool>(), It.IsAny<bool>(),
-				It.IsAny<IEnumerable<string>>(), It.IsAny<bool>()))
+				It.IsAny<IEnumerable<string>>(), It.IsAny<bool>(), It.IsAny<bool>()))
 				.Returns(Task.FromResult(
 					new Tuple<IEnumerable<ContactESInfo>, int>(new List<ContactESInfo>(), It.IsAny<int>())));
 
@@ -72,8 +72,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				{
 					CurrentContext = new Context()
 				});
-
-			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
 
 			var contactSearcher = new ContactsSearcher(contactsDAL.Object, contactsForAgentGetter.Object,
 				contactsForClearingCenterManagerGetter.Object, authorizationManager.Object,
@@ -127,7 +125,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 					It.IsAny<IEnumerable<string>>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(),
 					It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<IEnumerable<string>>(),
 					It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(),
-					It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<int>>(), It.IsAny<bool>(), It.IsAny<bool>()))
+					It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<int>>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()))
 				.Returns(Task.FromResult(
 					new Tuple<IEnumerable<ContactESInfo>, int>(new List<ContactESInfo>(), It.IsAny<int>())));
 
@@ -138,8 +136,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				{
 					CurrentContext = new Context()
 				});
-
-			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
 
 			var contactSearcher = new ContactsSearcher(contactsDAL.Object, contactsForAgentGetter.Object,
 				contactsForClearingCenterManagerGetter.Object, authorizationManager.Object,
@@ -193,7 +189,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				It.IsAny<IEnumerable<string>>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(),
 				It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<IEnumerable<string>>(),
 				It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(),
-				It.IsAny<string>(), It.IsAny<IEnumerable<int>>(), It.IsAny<bool>(), It.IsAny<bool>()))
+				It.IsAny<string>(), It.IsAny<IEnumerable<int>>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()))
 				.Returns(Task.FromResult(
 					new Tuple<IEnumerable<ContactESInfo>, int>(new List<ContactESInfo>(), It.IsAny<int>())));
 
@@ -204,8 +200,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				{
 					CurrentContext = new Context()
 				});
-
-			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
 
 			var contactSearcher = new ContactsSearcher(contactsDAL.Object, contactsForAgentGetter.Object,
 				contactsForClearingCenterManagerGetter.Object, authorizationManager.Object,

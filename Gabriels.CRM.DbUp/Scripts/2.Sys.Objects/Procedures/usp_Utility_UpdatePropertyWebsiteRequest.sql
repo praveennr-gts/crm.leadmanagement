@@ -33,7 +33,6 @@ BEGIN
 			,ResponseLog
 			,DateCreated
 			,DateExpired
-			,SiteSettings
 			,IdTemplate
 			,IncludeBilling
 			,InitialDedicatedDomain
@@ -52,7 +51,6 @@ BEGIN
 			,A.ResponseLog
 			,A.DateCreated
 			,A.DateExpired
-			,A.SiteSettings
 			,A.IdTemplate
 			,A.IncludeBilling
 			,A.InitialDedicatedDomain

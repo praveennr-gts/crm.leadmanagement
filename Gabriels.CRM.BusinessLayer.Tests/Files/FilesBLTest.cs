@@ -62,5 +62,134 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Files
 			//Assert
 			Assert.IsNotNull(result);
 		}
+
+		[Test]
+		public async Task Test_CreateFileAsync()
+		{
+			//Arrange
+			var filesDAL = new Mock<IFilesDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			filesDAL.Setup(dal => dal.CreateFileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult(new UploadedFileInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+			  .Returns(new ApplicationUser
+			  {
+				  CurrentContext = new Context()
+			  });
+
+			var filesBL = new FilesBL(filesDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await filesBL.CreateFileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_UpdateFileAsync()
+		{
+			//Arrange
+			var filesDAL = new Mock<IFilesDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			filesDAL.Setup(dal => dal.UpdateFileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult(1));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+			  .Returns(new ApplicationUser
+			  {
+				  CurrentContext = new Context()
+			  });
+
+			var filesBL = new FilesBL(filesDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await filesBL.UpdateFileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
+
+			//Assert
+			Assert.IsTrue(result);
+		}
+
+		[Test]
+		public async Task Test_DeleteFileAsync()
+		{
+			//Arrange
+			var filesDAL = new Mock<IFilesDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			filesDAL.Setup(dal => dal.DeleteFileAsync(It.IsAny<int>())).Returns(Task.FromResult(1));
+
+			var filesBL = new FilesBL(filesDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await filesBL.DeleteFileAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsTrue(result);
+		}
+
+		[Test]
+		public async Task Test_GetProtectedFilesAsync()
+		{
+			//Arrange
+			var filesDAL = new Mock<IFilesDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			filesDAL.Setup(dal => dal.GetProtectedFilesAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(Enumerable.Empty<UploadedProtectedFileInfo>()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+			  .Returns(new ApplicationUser
+			  {
+				  CurrentContext = new Context()
+			  });
+
+			var filesBL = new FilesBL(filesDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await filesBL.GetProtectedFilesAsync(It.IsAny<int>(), It.IsAny<string>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_UpdateProtectedFileAsync()
+		{
+			//Arrange
+			var filesDAL = new Mock<IFilesDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			filesDAL.Setup(dal => dal.UpdateProtectedFileAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(1));
+
+			var filesBL = new FilesBL(filesDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await filesBL.UpdateProtectedFileAsync(It.IsAny<int>(), It.IsAny<int>());
+
+			//Assert
+			Assert.IsTrue(result);
+		}
+
+		[Test]
+		public async Task Test_DeleteProtectedFileAsync()
+		{
+			//Arrange
+			var filesDAL = new Mock<IFilesDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			filesDAL.Setup(dal => dal.DeleteProtectedFileAsync(It.IsAny<int>())).Returns(Task.FromResult(1));
+
+			var filesBL = new FilesBL(filesDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await filesBL.DeleteProtectedFileAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsTrue(result);
+		}
 	}
 }

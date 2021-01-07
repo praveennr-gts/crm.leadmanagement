@@ -4,13 +4,9 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetContactStatusSummary') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetContactStatusSummary
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetContactStatusSummary] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetContactStatusSummary] @IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 	,@StartDate DATETIME
 	,@EndDate DATETIME
 	,@IdLeadType INT = 0

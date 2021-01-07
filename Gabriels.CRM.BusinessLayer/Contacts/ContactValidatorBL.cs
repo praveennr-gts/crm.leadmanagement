@@ -1,13 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using FluentValidation;
+﻿using FluentValidation;
 using FluentValidation.Results;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Serialization;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
@@ -48,7 +48,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					}
 					else
 					{
-						var value = typeof(Contact).GetProperty(fieldValidator.FieldName).GetValue(contact).ToString();
+						var value = typeof(Contact).GetProperty(fieldValidator.FieldName)?.GetValue(contact).ToString();
 						if (!string.IsNullOrEmpty(value))
 						{
 							fieldValues.Add(value);
@@ -58,19 +58,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					validator.RuleFor(s => s)
 						.NotNull()
 						.NotEmpty()
-						.WithMessage(string.Format("'{0}' is null or empty.", fieldValidator.FieldName))
+						.WithMessage($"'{fieldValidator.FieldName}' is null or empty.")
 						.When(n => fieldValidator.Validator.IsRequired)
 						.DependentRules(() => {
 							validator.RuleFor(s => s)
 								.Matches(fieldValidator.Validator.RegExp)
-								.WithMessage(string.Format("{0} for '{1}'", fieldValidator.Validator.RegExpMessage, fieldValidator.FieldName))
+								.WithMessage(
+									$"{fieldValidator.Validator.RegExpMessage} for '{fieldValidator.FieldName}'")
 								.When(r => fieldValues.Count > 0 && !string.IsNullOrEmpty(fieldValidator.Validator.RegExp));
 						});
 
-					foreach (var fieldValue in fieldValues)
-					{
-						validationResults.Add(validator.Validate(fieldValue));
-					}
+					validationResults.AddRange(fieldValues.Select(fieldValue => validator.Validate(fieldValue)));
 				}
 
 				return validationResults;

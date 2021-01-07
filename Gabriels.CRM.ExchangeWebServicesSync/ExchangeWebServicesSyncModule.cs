@@ -1,5 +1,11 @@
 ﻿using Autofac;
 using Module = Autofac.Module;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.BusinessLayer.EWS;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts;
+using Gabriels.CRM.BusinessLayer.Contacts;
 
 namespace Gabriels.CRM.ExchangeWebServicesSync
 {
@@ -7,7 +13,9 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 	{
 		protected override void Load(ContainerBuilder builder)
 		{
-			//builder.RegisterType<ApplicationUserProvider>().As<IApplicationUserProvider>();
+			builder.RegisterType<ApplicationUserProvider>().As<IApplicationUserProvider>();
+			builder.RegisterType<EWSContactsBL>().As<IEWSContactsBL>();
+
 		}
 	}
 }

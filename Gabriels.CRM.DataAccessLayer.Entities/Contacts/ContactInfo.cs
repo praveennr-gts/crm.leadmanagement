@@ -6,6 +6,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Calendar;
 using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Slapper;
+using Gabriels.CRM.DataAccessLayer.Entities.Files;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 {
@@ -33,6 +34,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public string Title { get; set; }
 		public string Type { get; set; }
 		public DateTime DateCreated { get; set; }
+		public DateTime DateModified { get; set; }
 		public DateTime? DateAssigned { get; set; }
 		public DateTime? Birthday { get; set; }
 		public DateTime? Anniversary { get; set; }
@@ -94,5 +96,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public ExternalSyncInfo ExternalSyncInfo { get; set; }
 		public bool IsAssignedThroughRouting { get; set; }
 		public List<IntValueInfo> SharedIdAppUsers { get; set; }
+		public bool Unengaged { get; set; }
 	}
 }

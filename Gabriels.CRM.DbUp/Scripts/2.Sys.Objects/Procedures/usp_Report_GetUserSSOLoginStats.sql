@@ -6,7 +6,7 @@ GO
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetUserSSOLoginStats] @IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 	,@StartDate DATE
 	,@EndDate DATE
 AS
@@ -26,7 +26,7 @@ BEGIN
 
 	SELECT @AccountHierarchy = AccountHierarchy
 	FROM AppUser_Contexts WITH (NOLOCK)
-	WHERE IdAppUserContext = @IdUser
+	WHERE IdAppUserContext = @IdAppUserContext
 	
 	--------------------------------------------------------
 	-- Temporary Tables

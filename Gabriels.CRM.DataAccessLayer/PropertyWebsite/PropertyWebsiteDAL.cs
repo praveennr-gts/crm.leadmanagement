@@ -42,16 +42,5 @@ namespace Gabriels.CRM.DataAccessLayer.PropertyWebsite
 			});
 		}
 
-		public async Task UpdatePropertyWebsiteSiteSettingsAsync(int idPropertyWebsite, int processStatus, string siteSettings)
-		{
-			await ExecuteAsync("usp_Listing_UpdatePropertyWebsite",
-				new
-				{
-					IdPropertyWebsite = idPropertyWebsite,
-					ProcessStatus = processStatus,
-					SiteSettings = siteSettings
-				});
-		}
-
 	}
 }

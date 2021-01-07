@@ -4,14 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetDealCommission_Soleil') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetDealCommission_Soleil
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetDealCommission_Soleil]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetDealCommission_Soleil]
 	@IdAccountGroup INT,
 	@IdAccount INT,
-	@IdUser INT,
+	@IdAppUserContext INT,
 	@StartDate DATETIME,
 	@EndDate DATETIME
 AS
@@ -116,10 +112,8 @@ BEGIN
 
 END
 
-
 GO
 
 GRANT EXEC
 	ON [dbo].usp_Report_GetDealCommission_Soleil
 	TO [crm]
-

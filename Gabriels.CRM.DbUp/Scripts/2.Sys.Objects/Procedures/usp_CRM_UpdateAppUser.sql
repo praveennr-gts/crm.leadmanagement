@@ -67,6 +67,11 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] @Email VARCHAR(500) = NU
 	,@GmailLastSyncTimeStamp DATETIME = NULL
 	,@SyncType INT = NULL
 	,@ProfileRoundelImageUrl VARCHAR(MAX) = NULL
+	,@ExchangeAutoSyncEnabled BIT = NULL
+	,@ExchangeSyncInboxLastModifiedToken VARCHAR(MAX) = NULL
+	,@ExchangeSyncInboxLastSyncTimeStamp DATETIME = NULL
+	,@ExchangeServerSyncInboxLastModifiedToken VARCHAR(MAX) = NULL
+	,@ExchangeServerSyncInboxLastSyncTimeStamp DATETIME = NULL
 AS
 BEGIN
 	DECLARE @IdAppUser INT
@@ -389,6 +394,27 @@ BEGIN
 					WHEN @ExchangeServerSyncEnabled = 0
 						THEN NULL
 					ELSE ISNULL(@ExchangeServerSyncSentMailFolderLastSyncTimeStamp, ExchangeServerSyncSentMailFolderLastSyncTimeStamp)
+					END				
+				,ExchangeAutoSyncEnabled = ISNULL(@ExchangeAutoSyncEnabled, ExchangeAutoSyncEnabled)					
+				,ExchangeSyncInboxLastModifiedToken = CASE 
+					WHEN @ExchangeSyncEnabled = 0
+						THEN NULL
+					ELSE ISNULL(@ExchangeSyncInboxLastModifiedToken, ExchangeSyncInboxLastModifiedToken)
+					END
+				,ExchangeSyncInboxLastSyncTimeStamp = CASE 
+					WHEN @ExchangeSyncEnabled = 0
+						THEN NULL
+					ELSE ISNULL(@ExchangeSyncInboxLastSyncTimeStamp, ExchangeSyncInboxLastSyncTimeStamp)
+					END
+				,ExchangeServerSyncInboxLastModifiedToken = CASE 
+					WHEN @ExchangeServerSyncEnabled = 0
+						THEN NULL
+					ELSE ISNULL(@ExchangeServerSyncInboxLastModifiedToken, ExchangeServerSyncInboxLastModifiedToken)
+					END
+				,ExchangeServerSyncInboxLastSyncTimeStamp = CASE 
+					WHEN @ExchangeServerSyncEnabled = 0
+						THEN NULL
+					ELSE ISNULL(@ExchangeServerSyncInboxLastSyncTimeStamp, ExchangeServerSyncInboxLastSyncTimeStamp)
 					END
 			WHERE IdAppUser = @IdAppUser;
 		END

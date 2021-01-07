@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_BatchUpdateContactTag') IS NOT NULL
-	DROP PROCEDURE usp_CRM_BatchUpdateContactTag
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_BatchUpdateContactTag]
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_BatchUpdateContactTag]
 	--- 'praveen,ragul','229587,229930,230783,230850,230937','9B16B70D-0260-4914-9602-9DCCDBA56083' ,''
 	@Tags INTTVP readonly
 	,@IdContacts INTTVP readonly
@@ -110,6 +106,10 @@ BEGIN
 						,@TagId
 						,1
 						)
+
+				UPDATE Contact
+				SET DateModified = Getdate()
+				WHERE IdContact = @TempContact
 				
 				SET @MinId = @MinId + 1
 			END
@@ -124,10 +124,9 @@ BEGIN
 		END
 	END
 END
+
 GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_BatchUpdateContactTag
 	TO [crm]
-
-GO
