@@ -37,7 +37,7 @@ namespace LeadManagement.ajax
 		private const string GetBuyerTypes = "GetBuyerTypes";
 		private const string GetContactManagerColumnsConfiguration = "GetContactManagerColumnsConfiguration";
 		private const string GetListingEntryTypes = "GetListingEntryTypes";
-		private const string GetAlertTypes = "GetAlertTypes ";
+		private const string GetAlertTypes = "GetAlertTypes";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
