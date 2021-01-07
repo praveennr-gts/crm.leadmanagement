@@ -33,9 +33,12 @@ BEGIN
 		,@AccountHierarchy NVARCHAR(200)
 		,@IdAppUserContext INT
 
-	SELECT @LeadSource = NAME
-	FROM LeadType
-	WHERE IdLeadType = @IdLeadType
+	SELECT @LeadSource = b.NAME
+	FROM Configuration_LeadTypes a
+	INNER JOIN Configuration_Website_LeadTypes b
+	ON a.IdLeadType = b.IdLeadType
+	WHERE a.IdLeadType = @IdLeadType
+	AND b.IdWebsite = 0
 
 	IF @IdAccountGroup = 526
 		AND @RecordType = 2
@@ -149,6 +152,7 @@ BEGIN
 		WHERE dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @PrimaryAccount
 			AND IdAccountGroup = @IdAccountGroup
 			AND IdAgent = @IdAgent
+			AND IsDefault = 1
 
 		IF @IdAccountGroup = 10
 			AND @PrimaryAccount = 83246
@@ -170,6 +174,7 @@ BEGIN
 						AND RecordType = 4
 						)
 					)
+				AND DefaultContext  = 1
 
 		--------------------------------------------
 		-- Create Campaign
@@ -206,7 +211,8 @@ BEGIN
 		FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 		WHERE dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @PrimaryAccount
 			AND IdAccountGroup = @IdAccountGroup
-			AND IdAgent = @IdAgent AND DefaultContext = 1
+			AND IdAgent = @IdAgent
+			AND DefaultContext = 1
 
 		IF @IdAccountGroup = 10
 			AND @PrimaryAccount = 83246
@@ -228,10 +234,7 @@ BEGIN
 						AND RecordType = 4
 						)
 					)
-				AND DefaultContext = 1
-
-		IF @IdAccountGroup = 567
-			SET @AuthenticationToken = '8D956F87-7072-4345-A768-89C962CC58F9'
+					AND DefaultContext = 1
 
 		EXEC dbo.usp_Utility_PushDripCampaignQueue @IdContacts = @IdContact
 			,-- varchar(max)

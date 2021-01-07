@@ -15,11 +15,10 @@ BEGIN
 
 		DECLARE @RecordType INT
 
-		SET @Recordtype = (
-				SELECT RecordType
+		SELECT @Recordtype = RecordType
 				FROM dbo.vw_AppUser_AppUserContexts
 				WHERE IdAppuser = @IdAppuser
-				)
+					AND DefaultContext = 1				
 
 		IF (
 				@Recordtype = 2

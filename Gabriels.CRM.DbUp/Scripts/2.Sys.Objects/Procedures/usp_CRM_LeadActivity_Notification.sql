@@ -4,7 +4,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_LeadActivity_Notification] @IdAccountGroup INT
+IF OBJECT_ID('usp_CRM_LeadActivity_Notification') IS NOT NULL
+	DROP PROCEDURE usp_CRM_LeadActivity_Notification
+GO
+
+CREATE PROCEDURE [dbo].[usp_CRM_LeadActivity_Notification] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdActivity INT
 	,@IdContact INT	
@@ -129,10 +133,20 @@ BEGIN
 
 		IF EXISTS (
 				SELECT TOP 1 1
-				FROM RenterPreference
+				FROM RenterBudget
 				WHERE IdContact = @IdContact
 				)
-			SELECT @Maxbudget = ISNULL(Budget, MaxPrice)
+			SELECT @Maxbudget = MAX(RenterBudget)
+			FROM RenterBudget
+			WHERE IdContact = @IdContact
+
+
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM RenterPreference
+				WHERE IdContact = @IdContact
+				) AND @Maxbudget IS NULL
+			SELECT @Maxbudget = MAX(MaxPrice)
 			FROM RenterPreference
 			WHERE IdContact = @IdContact
 
@@ -141,7 +155,7 @@ BEGIN
 				FROM SellerPreference
 				WHERE IdContact = @IdContact
 				)
-			SELECT @Maxbudget = MaxPrice
+			SELECT @Maxbudget = MAX(MaxPrice)
 			FROM SellerPreference
 			WHERE IdContact = @IdContact
 

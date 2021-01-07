@@ -1,6 +1,5 @@
 SET ANSI_NULLS ON
 GO
-
 SET QUOTED_IDENTIFIER ON
 GO
 
@@ -176,7 +175,7 @@ BEGIN
 		,IsProcessed
 	FROM Process_ListingAlert;
 
-	TRUNCATE TABLE Process_ListingAlert;
+	TRUNCATE TABLE Process_ListingAlert;	
 
 	INSERT INTO Process_ListingAlert (
 		DateProcessed
@@ -230,8 +229,8 @@ BEGIN
 		AND ce.[Primary] = 1
 	LEFT JOIN [ext].[vw_AppUser_AppUserContexts] c ON e.IdAccountGroup = c.IdAccountGroup
 		AND e.IdAgent = c.IdAgent
-		AND c.DefaultContext = 1
 		AND c.Active = 'Y'
+		AND c.DefaultContext = 1
 	INNER JOIN [ext].[vw_Cache_ParentAccounts] f ON e.IdAccountGroup = f.IdAccountGroup
 		AND e.IdAccount = f.IdAccount
 	INNER JOIN dbo.vw_CMS_WebsiteURLsPerId g ON f.IdWebsite = g.IdWebsite
@@ -261,66 +260,21 @@ BEGIN
 				)
 			);
 
-	SELECT *
-	INTO #RegionWebsites
-	FROM (
-		SELECT RegionIdWebsite
-			,Idwebsite
-		FROM ext.VW_Regions
-		WHERE IdWebsite = 170
-		
-		UNION ALL
-		
-		SELECT 170
-			,170
-		) T
+			
 
-	INSERT INTO Process_ListingAlert (
-		DateProcessed
-		,IdCampaign
-		,IdWebsite
-		,WebsiteUrl
-		,IdAccountGroup
-		,IdAccount
-		,IdContact
-		,Idlead
-		,ContactName
-		,ContactEmail
-		,ContactIdagent
-		,ContactAgentName
-		,ContactAgentEmail
-		,ContactAgentWebsite
-		,CampaignCreatedBy
-		,Frequency
-		,SerializedFilters
-		,SerializedSearchParameters
-		,IsProcessed
-		)
-	SELECT P.DateProcessed
-		,P.IdCampaign
-		,T1.RegionIdWebsite
-		,P.WebsiteUrl
-		,P.IdAccountGroup
-		,P.IdAccount
-		,P.IdContact
-		,P.Idlead
-		,P.ContactName
-		,P.ContactEmail
-		,P.ContactIdagent
-		,P.ContactAgentName
-		,P.ContactAgentEmail
-		,P.ContactAgentWebsite
-		,P.CampaignCreatedBy
-		,P.Frequency
-		,P.SerializedFilters
-		,P.SerializedSearchParameters
-		,P.IsProcessed
-	FROM Process_ListingAlert P
-	INNER JOIN #RegionWebsites T1 ON 1 = 1
-	INNER JOIN #RegionWebsites T2 ON T2.RegionIdWebsite = P.IdWebsite
-	LEFT JOIN Process_ListingAlert TM ON P.IdCampaign = TM.IdCampaign
-		AND T1.RegionIdWebsite = TM.IdWebsite
-	WHERE TM.IdCampaign IS NULL
+	SELECT * INTO #RegionWebsites  FROM(
+	SELECT RegionIdWebsite,Idwebsite From ext.VW_Regions WHERE IdWebsite = 170
+	UNION ALL
+	SELECT 170,170
+	)T	
+
+	
+	INSERT INTO Process_ListingAlert(DateProcessed,IdCampaign,IdWebsite,WebsiteUrl,IdAccountGroup,IdAccount,IdContact,Idlead,ContactName,ContactEmail,ContactIdagent,ContactAgentName,ContactAgentEmail,ContactAgentWebsite,CampaignCreatedBy,Frequency,SerializedFilters,SerializedSearchParameters,IsProcessed)
+	SELECT P.DateProcessed,P.IdCampaign,T1.RegionIdWebsite,P.WebsiteUrl,P.IdAccountGroup,P.IdAccount,P.IdContact,P.Idlead,P.ContactName,P.ContactEmail,P.ContactIdagent,P.ContactAgentName,P.ContactAgentEmail,P.ContactAgentWebsite,P.CampaignCreatedBy,P.Frequency,P.SerializedFilters,P.SerializedSearchParameters,P.IsProcessed
+	FROM Process_ListingAlert P INNER JOIN #RegionWebsites T1 ON 1 = 1
+	INNER JOIN #RegionWebsites T2 ON T2.RegionIdWebsite = P.IdWebsite LEFT JOIN Process_ListingAlert TM ON P.IdCampaign = TM.IdCampaign 
+	AND T1.RegionIdWebsite = TM.IdWebsite WHERE TM.IdCampaign IS NULL	
+
 
 	INSERT INTO Process_ListingAlert (
 		DateProcessed
@@ -345,11 +299,7 @@ BEGIN
 		)
 	SELECT DISTINCT DateProcessed = GETDATE()
 		,IdCampaign = b.IdCampaign
-		,IdWebsite = CASE 
-			WHEN CW.RegionIdWebsite IS NOT NULL
-				THEN CW.RegionIdWebsite
-			ELSE f.ClientIdWebsite
-			END
+		,IdWebsite = CASE WHEN CW.RegionIdWebsite IS NOT NULL THEN CW.RegionIdWebsite ELSE f.ClientIdWebsite END
 		,WebsiteUrl = CASE 
 			WHEN b.IdAccountGroup = 526
 				THEN 'www.elliman.com'
@@ -370,21 +320,16 @@ BEGIN
 		,SerializedFilters = SerializedFilters
 		,SerializedSearchParameters = SerializedSearchParameters
 		,IsProcessed = 0
-	FROM ListingAlerts b
-	LEFT JOIN ext.vw_AppUser_AppUserContexts a ON a.IdAppUser = b.IdAppUser
-		AND a.DefaultContext = 1
+	FROM ListingAlerts b		
+	LEFT JOIN ext.vw_AppUser_AppUserContexts a ON a.IdAppUser = b.IdAppUser AND a.DefaultContext = 1
 	LEFT JOIN [ext].[vw_Cache_ParentAccounts] f ON b.IdAccountGroup = f.IdAccountGroup
-		AND f.IdAccount = CASE 
-			WHEN b.IdAccount IS NULL
-				THEN a.IdAccount
-			ELSE b.IdAccount
-			END
+		AND f.IdAccount  = CASE WHEN b.IdAccount IS NULL THEN a.IdAccount ELSE b.IdAccount END
 	LEFT JOIN dbo.vw_CMS_WebsiteURLsPerId g ON f.IdWebsite = g.IdWebsite
-		AND g.IsDefault = 1
+		AND g.IsDefault = 1	
 	LEFT JOIN CRM.dbo.Configuration_CorpRegionWebsiteMapping CW ON CW.CorpIdWebsite = f.ClientIdWebsite
-	WHERE b.IdCampaignType = 10
+	WHERE b.IdCampaignType = 10		
 		AND b.active = 1
-		AND SerializedSearchParameters NOT LIKE '%d1p1:%'
+		AND SerializedSearchParameters NOT LIKE '%d1p1:%'		
 		AND ISNULL(b.IsAgentAlert, 0) = 1
 		AND (
 			(
@@ -401,6 +346,5 @@ END
 GO
 
 GRANT EXEC
-	ON [usp_ProcessListingAlerts]
-	TO CRM
-GO
+	ON [dbo].usp_ProcessListingAlerts
+	TO [crm]

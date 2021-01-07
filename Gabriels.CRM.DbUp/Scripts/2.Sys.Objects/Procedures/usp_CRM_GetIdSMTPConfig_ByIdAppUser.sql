@@ -18,7 +18,7 @@ SELECT @IdAccountGroup=IdAccountGroup,
 		@IdAccount=IdAccount
 FROM dbo.vw_AppUser_AppUserContexts WITH(NOLOCK)
 WHERE IdAppUser=@IdAppUser
-AND DefaultContext = 1
+	AND DefaultContext = 1
 
 SELECT @IdSMTPConfig=IdSMTPConfig 
 FROM Configuration_CustomSMTP

@@ -27,9 +27,12 @@ AS
 BEGIN
 	DECLARE @AuthenticationToken VARCHAR(500)
 		,@IdAppUser INT
-		,@AgentWebsiteURL VARCHAR(500)		
+		,@IdAppUserContext INT
+		,@AgentWebsiteURL VARCHAR(500)
+		,@GTSAgentID VARCHAR(100)
 		,@AccountHierarchy NVARCHAR(200)
-		,@WebsiteAccountHierarchy NVARCHAR(200)		
+		,@WebsiteAccountHierarchy NVARCHAR(200)
+		,@RecordType INT
 		,@AuthorizeLoginAs BIT = 1
 
 	SELECT @IdWebsite = ClientIdWebSite
@@ -41,7 +44,11 @@ BEGIN
 	SELECT @WebsiteAccountHierarchy = AccountHierarchy
 	FROM Cache_Websites_AccountHierarchy
 	WHERE IdWebsite = @IdWebsite
-	
+
+	SELECT @GTSAgentID = GTSAgentId
+	FROM Cache_Agent
+	WHERE IdWebsite = @IdWebsite
+		AND IdAgent = @IdRecord
 
 	SELECT @AuthorizeLoginAs = CASE 
 			WHEN dbo.udf_CRM_GetConfigurationInfoKeyValue(CF.[Configuration], 'enableAgentAuthorizedLogInAs') = 'true'
@@ -80,7 +87,7 @@ BEGIN
 
 	IF (
 			NOT EXISTS (
-				SELECT *
+				SELECT 1
 				FROM dbo.vw_AppUser_AppUserContexts
 				WHERE IdAgent = @IdRecord
 					AND IdAccountGroup = @IdAccountGroup
@@ -105,7 +112,7 @@ BEGIN
 			,[FacebookUrl]
 			,[TwitterUrl]
 			,[LinkedInUrl]
-			,[RealtorProfileUrl]			
+			,[RealtorProfileUrl]		
 			,[AuthorizeLoginAs]
 			)
 		SELECT [Email] = @Email
@@ -130,9 +137,7 @@ BEGIN
 	SELECT @IdAppUser = IdAppUser
 		,@AuthenticationToken = AuthenticationToken		
 	FROM dbo.AppUser
-	WHERE Email = @Email 
-
-	SELECT @IdAppUser AS IdAppUser
+	WHERE Email = @Email
 
 	DECLARE @IdRole INT = NULL
 		,@RoleName VARCHAR(100) = NULL
@@ -169,16 +174,19 @@ BEGIN
 		,@RoleName
 		,1
 		,2
-		,@AccountHierarchy	
+		,@AccountHierarchy
+
+	SELECT @IdAppUserContext = IdAppUserContext FROM AppUser_Contexts WHERE IdAppuser = @IdAppuser AND IsDefault = 1
+
+	SELECT @IdAppUser AS IdAppUser, @IdAppUserContext AS IdAppUserContext	
 
 	INSERT INTO AppUser_Context_Roles (
 		IdAppUserContext
 		,IdRole
 		)
-	SELECT IdAppUserContext
+	SELECT @IdAppUserContext
 		,@IdRole
-	FROM AppUser_Contexts
-	WHERE IdAppUser = @IdAppUser
+	
 
 	INSERT INTO UserActivateDeactivateLogs (
 			IdAppuser

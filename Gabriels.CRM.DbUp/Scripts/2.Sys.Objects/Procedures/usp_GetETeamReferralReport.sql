@@ -6,7 +6,7 @@ GO
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_GetETeamReferralReport] @IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT = 0
+	,@IdAppUserContext INT = 0
 	,@IdLeadType IntTVP ReadOnly
 	,@IdAgent NVARCharTVP ReadOnly
 	,@IdOffice VARCHAR(20) = NULL
@@ -69,7 +69,7 @@ BEGIN
 			END
 	FROM dbo.vw_AppUser_AppUserContexts
 	WHERE IdAppUser = @IdAppUserCityRealtyMember
-	AND DefaultContext = 1
+		AND DefaultContext = 1
 
 	IF NOT EXISTS (
 			SELECT TOP 1 1
@@ -281,9 +281,8 @@ BEGIN
 			END
 		,T.ConsultantName = A.FirstName + ISNULL(' ' + A.LastName, '')
 	FROM #Report T
-	INNER JOIN AppUser A WITH (NOLOCK) ON A.IdAppUser = T.Consultant
-	INNER JOIN AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser AND IsDefault = 1
-	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+	INNER JOIN dbo.vw_AppUser_AppUserContexts A WITH (NOLOCK) ON A.IdAppUser = T.Consultant	AND A.DefaultContext = 1
+	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON A.IdAppUserContext = ACR.IdAppUserContext
 	INNER JOIN Roles R WITH (NOLOCK) ON R.IdRole = ACR.IdRole;
 
 	WITH CTE
@@ -385,6 +384,7 @@ BEGIN
 				)
 	END
 END
+
 GO
 
 GRANT EXEC

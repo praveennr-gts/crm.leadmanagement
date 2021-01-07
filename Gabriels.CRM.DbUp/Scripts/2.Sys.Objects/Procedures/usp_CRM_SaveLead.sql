@@ -35,6 +35,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@SqFeetInterior INT = NULL
 	,@AppointmentType NVARCHAR(64) = NULL
 	,@IsFromMobileApp BIT = 0
+	,@IdMLS NVARCHAR(100) = NULL
 AS
 BEGIN
 	-------------------------------------------------------------------------------------------------------------------------
@@ -98,30 +99,16 @@ BEGIN
 		,@EnableNewLeadContacttype BIT = 0
 		,@ClientIdWebsite INT
 		,@BrokerEmail NVARCHAR(100)
+		,@IdListing_ThirdParty NVARCHAR(50)
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
 	SET @Email = REPLACE(@Email, '*', '')
 
-	--https://workflow.gabriels.net/browse/CORENYC-92
-	IF @IdWebsite = 562
-		AND @IdLeadType = (
-			SELECT IdLeadType
-			FROM LeadType
-			WHERE [Key] = 'web'
-			)
-	BEGIN
-		SET @IdLeadType = (
-				SELECT IdLeadType
-				FROM LeadType
-				WHERE [Key] = 'core-website'
-				)
-	END
-
 	IF @IsFromMobileApp = 1
 		SET @IdLeadType = (
 				SELECT IdLeadType
-				FROM LeadType
+				FROM Configuration_LeadTypes
 				WHERE [Key] = 'affinity-mobile-app'
 				)
 
@@ -156,6 +143,7 @@ BEGIN
 		,[SqFeetInterior]
 		,[AppointmentType]
 		,[IsFromMobileApp]
+		,[IdMLS]
 		)
 	SELECT @IdWebsite
 		,@IdAccount
@@ -187,6 +175,7 @@ BEGIN
 		,@SqFeetInterior
 		,@AppointmentType
 		,@IsFromMobileApp
+		,@IdMLS
 
 	SET @SaveLeadIdLog = SCOPE_IDENTITY()
 
@@ -216,9 +205,11 @@ BEGIN
 			,DATEADD(minute, DATEDIFF(minute, 0, GetDate()) + 2, 0)
 			,LEFT(@Title, 140)
 		WHERE @IdLeadType IN (
-				SELECT IdleadType
-				FROM LeadType
-				WHERE Name = 'StreetEasy'
+				SELECT a.IdleadType
+				FROM Configuration_LeadTypes a
+				INNER JOIN Configuration_Website_LeadTypes b
+				ON a.IdLeadType = b.IdLeadType
+				WHERE b.Name = 'StreetEasy' AND b.IdWebsite = 0
 				)
 	END TRY
 
@@ -263,13 +254,6 @@ BEGIN
 		BEGIN
 			SELECT @ContactIdAgent = IdAgent
 			FROM ext.vw_IndBrokersG2_Agents
-			WHERE AgentEmail1 = @BrokerEmail
-				AND IdAccountGroup = @IdAccountGroup
-		END
-		ELSE IF @IdAccountGroup = 279
-		BEGIN
-			SELECT @ContactIdAgent = IdAgent
-			FROM ext.vw_SIRAffG1_Agents
 			WHERE AgentEmail1 = @BrokerEmail
 				AND IdAccountGroup = @IdAccountGroup
 		END
@@ -336,10 +320,7 @@ BEGIN
 		SELECT TOP 1 @IdAccountGroup = IdAccountGroup
 			,@PrimaryAccount = IdAccountPrimary
 		FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
-		WHERE (
-				IdAccountGroup = 10
-				OR IdAccountGroup = 279
-				)
+		WHERE IdAccountGroup = 10
 			AND IdAccount = @IdAccount
 	END
 	ELSE
@@ -376,16 +357,6 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @PrimaryAccount
 
-	----------------
-	-- CLM-8871
-	----------------
-	IF @IdWebsite = 526
-	BEGIN
-		SELECT @PrimaryAccount = IdAccountPrimary
-		FROM Configuration_WebsitePrimaryAccount
-		WHERE IdWebsite = @IdWebsite
-	END
-
 	-------------------------------------------------------------------------------------------------------------------------
 	-- Block Spammers
 	-------------------------------------------------------------------------------------------------------------------------
@@ -394,67 +365,16 @@ BEGIN
 		,@IdAccount = @PrimaryAccount
 		,@Email = @Email
 
-	----Willoughby Realty Email Block
-	IF (
-			@PrimaryAccount = 484
-			AND @IdAccountGroup = 483
-			AND (
-				@Message LIKE '%Huey.whittle@jarcraft.com%'
-				OR @Message LIKE '%Ashley.sofiano@animasconsolidatedditch.com%'
-				OR @Message LIKE '%Shirley.fingerhuth@ccispm.com%'
-				)
-			)
-		SET @IsSpam = 1
-
 	-----Decker Bullock Email Domains Block
-	IF (
-			@PrimaryAccount = 83246
-			AND @IdAccountGroup = 10
-			AND (
-				@Email LIKE '%@rbwarehouses.com'
-				OR @Email LIKE '%@oakleys.store'
-				OR @Email LIKE '%@oakleywarehouses.com'
-				OR @Email LIKE '%@raybanwarehouses.com'
-				OR @Email LIKE '%@oakleyfashions.com'
-				OR @Email LIKE '%@rbfashionvip.com'
-				OR @Email LIKE '%@results.biz'
-				OR @Email LIKE '%@LogoX.co.uk'
-				OR @Email LIKE '%@davisonlineconsultancy.com'
-				OR @Email LIKE '%@local-advantage.net'
-				OR @Email LIKE '%@realwebconsulting.online'
-				OR @Email LIKE '%@ampleagency.online'
-				OR @Email LIKE '%@keepwinning.online'
-				OR @Email LIKE '%@nationalpremier.online'
-				OR @Email LIKE '%@themarketingconsultants.online'
-				OR @Email LIKE '%@apexmarketingpartners.online'
-				OR @Email LIKE '%@webmailsvcs.com'
-				OR @Email LIKE '%@onlinestatement.pw'
-				OR @Email LIKE '%@powerstrategies.site'
-				OR @Email LIKE '%@giantagency.site'
-				OR @Email LIKE '%@bigagency.website'
-				OR @Email LIKE '%@superagency.website'
-				OR @Email LIKE '%@hjfcreative.site'
-				OR @Email LIKE '%@merchantcashstar.com'
-				OR @Email LIKE '%@businessassist.website'
-				OR @Email LIKE '%@blazingbusiness.website'
-				OR @Email LIKE '%@seobusinesses.com'
-				OR @Email LIKE '%@executivemarketing.site'
-				OR @Email LIKE '%.online'
-				OR @Email LIKE '%@powersite.club'
-				OR @Email LIKE '%@mistermarketing.site'
-				OR @Email LIKE '%@powerpartners.website'
-				OR @Email LIKE '%.website'
-				OR @Email LIKE '%.site'
-				OR @Email LIKE '%.club'
-				OR @Email LIKE '%.top'
-				OR @Email LIKE '%.win'
-				OR @Email LIKE '%expertrankagency.pw'
-				OR @Email LIKE '%bubblesearchpartners.us'
-				OR @Email LIKE '%.pro'
-				OR @Email LIKE '%.info'
-				OR @Email LIKE '%.us'
-				OR @Email LIKE '%@thefirstpageplan.com'
-				)
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_SpamLeadInquiryEmailDomain
+			WHERE IdAccountGroup = @IdAccountGroup
+				AND (
+					IdAccount = @PrimaryAccount
+					OR IdAccount = 0
+					)
+				AND @Email LIKE '%' + BlockEmailDomain + '%'
 			)
 		SET @IsSpam = 1
 
@@ -581,13 +501,6 @@ BEGIN
 					RETURN
 				END
 
-			--IF @IdAccountGroup=10 AND @PrimaryAccount=1145
-			--Begin
-			--Select @ContactIdAgent=ISNULL(AppUserIdAgent,@ContactIdAgent)
-			--FROM Configuration_LeadIncomingAgentIdReassign
-			--WHERE IdAccountGroup=@IdAccountGroup AND IdAccount=@PrimaryAccount
-			--AND IdAgent=@ContactIdAgent
-			--END
 			--------------------------------------------
 			-- DISABLE FOR SOLEIL, Excluding Anthony Marotta
 			--------------------------------------------
@@ -603,11 +516,6 @@ BEGIN
 				RETURN
 			END
 
-			--IF @PrimaryAccount = 724 AND @IdAccountGroup = 10 AND ISNULL(@ContactIdAgent, '') NOT IN('724-4015335','724-4014606')
-			--BEGIN
-			--	COMMIT TRAN
-			--	RETURN
-			--END
 			--------------------------------------------
 			-- DISABLE FOR TodaY SIR
 			--------------------------------------------
@@ -623,24 +531,6 @@ BEGIN
 				RETURN
 			END
 
-			--IF @IdAccountGroup = 526
-			--BEGIN
-			--	COMMIT TRAN
-			--	RETURN
-			--END
-			-- https://workflow.gabriels.net/browse/SIRLIST-75
-			---Malta SIR Change, assigning leads to admin
-			--- MCR BAHAMAS, Assigning deactivated agents leads to admin
-			--- ABA - Non ABA MLS route -- CLM-7983
-			---GroupOne Change, assigning leads to admin
-			-----------------------------------------------------------
-			---Kuper SIR Change, assigning leads to admin
-			--IF @IdAccountGroup=10 AND @PrimaryAccount=874 AND @RecordType<>2
-			--SET @ContactIdAgent=''
-			----https://workflow.gabriels.net/browse/CLM-3480
-			----St.Martin SIR - Lesley Reed Accounts
-			----DESATNICK --- RENTAL REQUEST -- LeadType
-			-----Peace SIR Zillow (ZTC) routing
 			SELECT @IdChannel = IdChannel
 			FROM Configuration_Channel
 			WHERE [Name] = @Channel
@@ -717,20 +607,6 @@ BEGIN
 				END
 			END
 
-			---J.J. Elek Lead Status change for directly contacted agent
-			IF @IdWebsite = 504
-				AND @RecordType = 2
-				SET @IdContactStatus = 40
-
-			--------------------------------------------
-			---Set United Kingdom Sotheby's International Realty default lead status to searching
-			IF @IdAccountGroup = 10
-				AND @PrimaryAccount = 691
-				SET @IdContactStatus = 600
-
-			------------------------------------------------------------
-			--Assigning Contact Group as Lead for Terrace SIR
-			------------------------------------------------------------
 			------------------------------------------------------------
 			--Assigning Contact Group as Agent Private Group For GGSIR AND TTRSIR
 			------------------------------------------------------------
@@ -752,49 +628,6 @@ BEGIN
 				)
 				AND Name = 'WebsiteInquiry'
 
-			-----------------------------------------------------------
-			---https://workflow.gabriels.net/browse/CLM-2494(Lead Flag)
-			------------------------------------------------------------
-			IF @IdAccountgroup = 10
-				AND @PrimaryAccount = 874
-				AND @IdLeadType IN (
-					35
-					,30
-					,25
-					,1650
-					,10
-					)
-				AND @RecordType = 1
-			BEGIN
-				SET @LeadFlag = 'Company Lead'
-			END
-
-			--Removed the below condition on 03-22-2017 based on Mina request
-			--https://workflow.gabriels.net/browse/SIRLIST-263
-			--List SIR lead routing logic change for 3 Members
-			--If @PrimaryAccount = 601 AND @IdAccountgroup = 10 AND @ContactIdAgent IN ('601-4041248','601-4041262')
-			--SET @ContactIdAgent= '601-4041249'
-			------------------------------------------------------------
-			---https://workflow.gabriels.net/browse/CLM-4014(LeadFlag)
-			------------------------------------------------------------
-			IF @IdAccountgroup = 567
-				AND @IdAccount = 585
-				AND @RecordType = 1
-			BEGIN
-				SET @LeadFlag = 'International Sales'
-			END
-
-			----BHHSNJ Assign IdAgent for lead when the @ContactIdAgent is returned as NULL for the enquires made in PAW site.
-			IF @IdAccountGroup = 514
-				AND ISNULL(@ContactIdAgent, '') = ''
-				SELECT @ContactIdAgent = IdAgent
-				FROM dbo.Cache_Agent WITH (NOLOCK)
-				WHERE IdAccountGroup = 514
-					AND @SEOUrl LIKE CASE 
-						WHEN AgentUrl LIKE 'http://%'
-							THEN '%' + AgentUrl + '%'
-						ELSE '%http://' + AgentUrl + '.bhhsnj.com%'
-						END
 
 			---Soleil Agent Website Inquiry Check
 			IF @IdAccountGroup = 10
@@ -822,16 +655,6 @@ BEGIN
 					SET @AgentWebsiteInquiry = 'Y'
 				END
 
-			--IF @IdAccountgroup = 10 AND @PrimaryAccount = 874
-			--IF @RecordType = 1 AND ISNULL(@ContactIdAgent,'') <> '' AND @LeadFlag = 'Company Lead'
-			--IF @ContactIdAgent<>'874-4001380'-----https://workflow.gabriels.net/browse/KUPER-323(No routing for agent Robert Dullnig leads)
-			--BEGIN
-			--	SET @EnableRouting = 'Y'
-			--	SET @ProcessingTitle = @ContactIdAgent----For routing the lead to the assigned agent
-			--	SET @ContactIdAgent= ''----Unassigning the lead before routing
-			--END
-			--IF @IdAccountgroup = 493 AND @PrimaryAccount = 495
-			--SET @ContactIdAgent = ''
 			--------------------------------------------
 			-- Check Lead Exists
 			--------------------------------------------
@@ -847,9 +670,7 @@ BEGIN
 				SET @FlagNameCheck = CASE 
 						WHEN @IdAccountGroup = 10
 							AND @PrimaryAccount IN (
-								4039
-								,4246
-								,684
+								684
 								)
 							THEN 1
 						ELSE 0
@@ -911,19 +732,14 @@ BEGIN
 				ORDER BY a.IdLead DESC
 			END
 
-			-----Peace SIR AND GGSIR Multiple Inquiry Check
+			-----GGSIR Multiple Inquiry Check
 			IF ISNULL(@IdLead, '') <> ''
 				AND (
 					@PrimaryAccount IN (
-						82809
-						,517
-						,3001
-						,689
-						,83246
+						83246
 						)
 					OR @IdAccountGroup IN (
 						526
-						,562
 						)
 					)
 			BEGIN
@@ -947,37 +763,7 @@ BEGIN
 
 					RETURN
 				END
-						----StreetEasy - Multiple Inquiry Check
-						--IF @IdLeadType = 27
-						--BEGIN
-						--	IF EXISTS (
-						--			SELECT TOP 1 1
-						--			FROM dbo.LeadRecordAssociation WITH (NOLOCK)
-						--			WHERE IdLead = @IdLead
-						--				--AND CAST(REPLACE(@IdRecord,'StreetEasy-l-','') AS BIGINT) between CAST(REPLACE(IdRecord,'StreetEasy-l-','') AS BIGINT)-10 AND CAST(REPLACE(IdRecord,'StreetEasy-l-','') AS BIGINT)+10
-						--				AND RecordType = @RecordType
-						--				AND [Message] = @Message
-						--				AND DATEDIFF(ss, DateCreated, GETDATE()) <= 10
-						--			)
-						--	BEGIN
-						--		SELECT @IdLead AS Result
-						--		RETURN
-						--	END
-						--END
-						--IF @IdWebsite = 562
-						--BEGIN
-						--	IF EXISTS (
-						--			SELECT TOP 1 1
-						--			FROM dbo.LeadRecordAssociation WITH (NOLOCK)
-						--			WHERE IdLead = @IdLead
-						--				AND ReferrerUrl = @SEOUrl
-						--				AND DATEDIFF(ss, DateCreated, GETDATE()) < 5
-						--			)
-						--	BEGIN
-						--		SELECT @IdLead AS Result
-						--		RETURN
-						--	END
-						--END
+						
 			END
 
 			--------------------------------------------
@@ -997,19 +783,6 @@ BEGIN
 						)
 					AND IdAccountGroup = @IdAccountGroup
 					AND @IdAccountGroup <> 526
-
-				--Kuper Routing check
-				IF @IdAccountgroup = 10
-					AND @PrimaryAccount = 874
-					IF @RecordType = 1
-						AND ISNULL(@ContactIdAgent, '') <> ''
-						AND @LeadFlag = 'Company Lead'
-						IF @ContactIdAgent <> '874-4001380' -----https://workflow.gabriels.net/browse/KUPER-323(No routing for agent Robert Dullnig leads)
-						BEGIN
-							SET @EnableRouting = 'Y'
-							SET @ProcessingTitle = @ContactIdAgent ----For routing the lead to the assigned agent
-							SET @ContactIdAgent = '' ----Unassigning the lead before routing
-						END
 
 				IF @IdAccountgroup = 10
 					AND @PrimaryAccount = 916
@@ -1083,6 +856,31 @@ BEGIN
 					SET @FirstName = left(@Name, len(@Name) - CHARINDEX(' ', REVERSE(@Name)))
 					SET @LastName = substring(@Name, len(@Name) - CHARINDEX(' ', REVERSE(@Name)) + 2, len(@Name))
 				END
+				
+				
+				IF (ISNULL(@IdMLS,'') <> '')
+				BEGIN
+					IF(@PrimaryAccountSetup = 'N')
+					BEGIN
+					SET @IdListing_ThirdParty = (SELECT TOP 1 IdListing_Web 
+						FROM [vw_ALL_Endeca_Listings] WITH(NOLOCK) WHERE IdMLS = @IdMLS 
+						AND REPLACE(LEFT(IdListing,CHARINDEX('l',IdListing)),'-l','') = @IdAccountGroup)
+					END
+					ELSE
+					BEGIN
+					SET @IdListing_ThirdParty = (SELECT TOP 1 IdListing_Web
+						FROM [vw_ALL_Endeca_Listings] WITH(NOLOCK) WHERE IdMLS = @IdMLS 
+						AND REPLACE(LEFT(IdListing,CHARINDEX('l',IdListing)),'-l','') = @IdAccountGroup
+						AND IdWebsite = @IdWebsite)
+					END
+
+					IF (ISNULL(@IdListing_ThirdParty,'')<> '')
+					BEGIN
+						SET @IdRecord = @IdListing_ThirdParty
+					END
+
+				END
+
 
 				--------------------------------------------
 				-- Add Contact
@@ -1096,6 +894,7 @@ BEGIN
 					,Email
 					,Phone
 					,DateCreated
+					,DateModified
 					,Active
 					,ExtraInfo --,Tag
 					,IdContactStatus
@@ -1118,13 +917,18 @@ BEGIN
 							THEN dbo.udf_CRM_GetUTCAdjustedDateTime(@IdAccountGroup, @PrimaryAccount, @DateCreated, NULL)
 						ELSE @DateCreated
 						END
+					,CASE 
+						WHEN @IdWebsite = 479
+							THEN dbo.udf_CRM_GetUTCAdjustedDateTime(@IdAccountGroup, @PrimaryAccount, Getdate(), NULL)
+						ELSE GetDate()
+						END
 					,1
 					,@ExtraInfo
 					,@IdContactStatus
 					,@AccountHierarchy
 					)
 
-				--ISNULL(@Tag,'')
+	
 				SET @IdContact = SCOPE_IDENTITY()
 
 				INSERT INTO ContactPhones (
@@ -1370,6 +1174,7 @@ BEGIN
 					,DateCreated
 					,IdLogMPSEmail
 					,AppointmentType
+					,IdMLS
 					)
 				VALUES (
 					@IdLead
@@ -1381,6 +1186,7 @@ BEGIN
 					,@DateCreated
 					,@IdLogMPSEmail
 					,@AppointmentType
+					,@IdMLS
 					)
 
 				SET @LeadRecordAssociation = 1
@@ -1414,16 +1220,12 @@ BEGIN
 					WHERE IdLead = @IdLead
 				END
 
-				---BHHSNJ Company Lead Routing Check
-				IF @IdAccountGroup = 514
-					AND ISNULL(@LeadFlag, '') <> 'Company Lead'
-					SET @EnableRouting = 'N'
-
 				-----Kurfis Lead Routing Check
-				--IF @IdAccountgroup = 10
-				--  AND @PrimaryAccount = 749
-				--  AND @ProcessingTitle = @Title
-				--  SET @EnableRouting = 'Y'
+				IF @IdAccountgroup = 10
+				  AND @PrimaryAccount = 749
+				  AND @ListingPrice >=1000000
+				  SET @EnableRouting = 'N'
+
 				IF @EnableRouting = 'Y'
 				BEGIN
 					IF @Email NOT LIKE '%gtstest%'
@@ -1470,90 +1272,9 @@ BEGIN
 						,@Idagent = @ContactIdAgent
 						,@Address = @Address
 						,@SEOUrl = @SEOUrl
-						----------------------------------------------
-						---- Get Email Template
-						----------------------------------------------
-						--SELECT
-						--	@IdEmailTemplate = a.IdEmailTemplate,
-						--	@EventName = b.Name
-						--FROM dbo.EventTemplateAssociation a WITH(NOLOCK)
-						--	INNER JOIN dbo.EventType b WITH(NOLOCK)
-						--		ON a.IdEventType = b.IdEventType
-						--	INNER JOIN dbo.EmailTemplate c WITH(NOLOCK)
-						--		ON a.IdEmailTemplate = c.IdEmailTemplate
-						--WHERE a.IdEventType = 10 -- New Web Lead
-						--	AND(a.IdAccount = @PrimaryAccount OR a.IdAccount=0)
-						--	AND a.IdAccountGroup = @IdAccountGroup
-						--IF @IdEmailTemplate IS NOT NULL AND (@LeadFlag = 'Company Lead'  OR @PrimaryAccount=905 )
-						--	BEGIN
-						--		--------------------------------------------
-						--		-- Email Template Details
-						--		--------------------------------------------
-						--		SELECT
-						--			@Subject = [Subject],
-						--			@Body = Body,
-						--			@DefaultCC = DefaultCC,
-						--			@DefaultBCC = DefaultBCC
-						--		FROM dbo.EmailTemplate WITH(NOLOCK)
-						--		WHERE IdEmailTemplate = @IdEmailTemplate
-						--		SET @ActivityComments = '[Event Template] - ' + @EventName
-						--		--------------------------------------------
-						--		-- Create Campaign
-						--		--------------------------------------------
-						--		INSERT INTO Campaign
-						--		(
-						--			Name, IdLead, Active, DateCreated, CreatedBy, IdCampaignType
-						--		)
-						--		VALUES
-						--		(
-						--			ISNULL('[' + @Name + '] ','') + @EventName,		--Name
-						--			@IdLead,										--IdLead
-						--			'Y',											--Active
-						--			GETDATE(),										--DateCreated
-						--			'CRM Auto Create',								--CreatedBy
-						--			100												--IdCampaignType: New Lead Email Validation Type
-						--		)
-						--		SET @IdCampaign = SCOPE_IDENTITY()
-						--		SELECT @AuthenticationToken = AuthenticationToken
-						--		FROM dbo.AppUser WITH(NOLOCK)
-						--		WHERE (IdAccount = @PrimaryAccount AND IdAccountGroup = @IdAccountGroup AND RecordType = 3)
-						--		OR (IdAccount = 0 AND IdAccountGroup =  @IdAccountGroup AND RecordType = 4)
-						--		IF @IdAccountGroup=567
-						--		SET @AuthenticationToken='8D956F87-7072-4345-A768-89C962CC58F9'
-						--		EXEC dbo.usp_Utility_PushDripCampaignQueue
-						--			@IdContacts = @IdContact, -- varchar(max)
-						--			@IdStatusGroups = '', -- varchar(max)
-						--			@IdContactGroups = '', -- varchar(max)
-						--			@IdTagGroups = '', -- varchar(max)
-						--			@IdLeadTypeGroups = '', -- varchar(max)
-						--			@IncludeChildrenContactsOnly = 'N', -- char(1)
-						--			@AuthenticationToken = @AuthenticationToken, -- varchar(500)
-						--			@IdCampaign = @IdCampaign, --Identity of Campaign , -- int
-						--			@ActivityComments = @ActivityComments, -- varchar(max)
-						--			@Subject = @Subject, -- varchar(200)
-						--			@Body = @Body, -- varchar(max)
-						--			@CCAddress = @DefaultCC, -- varchar(4000)
-						--			@BCCAddress = 'praveen@gabriels.net' -- varchar(4000)
-						--	END
+						
 				END
-						--------------------------------------------
-						---- Update Signatures (Contact)
-						----------------------------------------------
-						--IF (@IdContact > 0)
-						--	BEGIN
-						--		--Update four related signatures (Contact + Agent, Contact + No Agent)
-						--		SET @IdAccountGroupList = CONVERT(VARCHAR,@IdAccountGroup) + '^' + CONVERT(VARCHAR,@IdAccountGroup)
-						--		SET @IdAccountList = CONVERT(VARCHAR,@PrimaryAccount) + '^' + CONVERT(VARCHAR,@PrimaryAccount)
-						--		SET @IdAgentList = ISNULL(@ContactIdAgent,'') + '^'
-						--		SET @IdCacheTypeList = '200^200'
-						--		SET @SignatureList = CONVERT(VARCHAR(100),NEWID()) + '^' + CONVERT(VARCHAR(100),NEWID())
-						--		EXEC usp_Utility_UpdateCacheSignatureList
-						--				@IdAccountGroupList = @IdAccountGroupList,
-						--				@IdAccountList = @IdAccountList,
-						--				@IdAgentList = @IdAgentList,
-						--				@IdCacheTypeList = @IdCacheTypeList,
-						--				@SignatureList = @SignatureList
-						--	END
+						
 			END
 					--------------------------------------------
 					-- Logic When Lead Already Exist
@@ -1648,6 +1369,29 @@ BEGIN
 					OR CW.RegionIdWebsite = @IdWebsite
 					)
 
+			IF (ISNULL(@IdMLS,'') <> '')
+				BEGIN
+					IF(@PrimaryAccountSetup = 'N')
+					BEGIN
+					SET @IdListing_ThirdParty = (SELECT TOP 1 IdListing_Web 
+						FROM [vw_ALL_Endeca_Listings] WITH(NOLOCK) WHERE IdMLS = @IdMLS 
+						AND REPLACE(LEFT(IdListing,CHARINDEX('l',IdListing)),'-l','') = @IdAccountGroup)
+					END
+					ELSE
+					BEGIN
+					SET @IdListing_ThirdParty = (SELECT TOP 1 IdListing_Web
+						FROM [vw_ALL_Endeca_Listings] WITH(NOLOCK) WHERE IdMLS = @IdMLS 
+						AND REPLACE(LEFT(IdListing,CHARINDEX('l',IdListing)),'-l','') = @IdAccountGroup
+						AND IdWebsite = @IdWebsite)
+					END
+
+					IF (ISNULL(@IdListing_ThirdParty,'')<> '')
+					BEGIN
+						SET @IdRecord = @IdListing_ThirdParty
+					END
+
+				END
+
 			IF @LeadRecordAssociation = 0
 			BEGIN
 				--------------------------------------------
@@ -1673,6 +1417,7 @@ BEGIN
 					,DateCreated
 					,IdLogMPSEmail
 					,AppointmentType
+					,IdMLS
 					)
 				VALUES (
 					@IdLead
@@ -1684,6 +1429,7 @@ BEGIN
 					,@DateCreated
 					,@IdLogMPSEmail
 					,@AppointmentType
+					,@IdMLS
 					)
 			END
 
@@ -1765,8 +1511,7 @@ BEGIN
 				-- Exculding Kuper SIR -- LIVE for Lead Routing -- Added by Brian on 5/26/2016
 				IF @IdLeadType = 36
 					AND @PrimaryAccount NOT IN (
-						874
-						,601
+						601
 						)
 					SET @IdNotificationPreference = 0
 
@@ -1774,7 +1519,6 @@ BEGIN
 					AND ISNULL(@ContactIdAgent, '') <> ''
 					SET @IdNotificationPreference = 0
 
-				---Peace SIR @IdNotificationPreference update
 				IF @IdAccountGroup = 10
 					AND @PrimaryAccount = 83246
 					SET @IdNotificationPreference = 3
@@ -1788,10 +1532,6 @@ BEGIN
 					-- 20 for new lead aggregated
 					SET @IdNotificationType = 20
 
-					IF @IdAccountGroup = 562
-						AND ISNULL(@ContactIdAgent, '') <> ''
-						SET @IdNotificationType = 26
-
 					IF EXISTS (
 							SELECT 1
 							FROM Configuration_Website_Settings
@@ -1804,12 +1544,12 @@ BEGIN
 							WHERE IdAccountGroup = @IdAccountGroup
 								AND IdAgent = @ContactIdAgent
 								AND Active = 'Y'
-								AND DefaultContext = 1
+								AND DefaultContext =1 
 							)
 						SET @EnableLeadNotification = 1
 
 					IF NOT EXISTS (
-							SELECT 1
+							SELECT TOP 1 1
 							FROM dbo.vw_AppUser_AppUserContexts
 							WHERE IdAgent = @ContactIdAgent
 								AND IdNotificationPreference IN (
@@ -1819,7 +1559,6 @@ BEGIN
 								AND DefaultContext = 1
 							)
 						AND @EnableLeadNotification = 1
-						
 					BEGIN
 						--Send Email Notification
 						INSERT INTO dbo.Queue_EmailNotification (
@@ -1857,11 +1596,8 @@ BEGIN
 						WHERE IdAccountGroup = @IdAccountGroup
 							AND IdAgent = @ContactIdAgent
 
-						SET @SMSBody = CASE 
-								WHEN @IdAccountGroup = 279
-									THEN ISNULL(@SMSAgentName, 'Admin') + ', you have a new lead. Visit your Bloom CRM account via the link below to learn more.' + CHAR(10) + 'https://bloom.ttrsir.com/Home'
-								ELSE '[New Lead] ' + @Name + ' / ' + @Email + ' / ' + @Phone
-								END
+						SET @SMSBody = '[New Lead] ' + @Name + ' / ' + @Email + ' / ' + @Phone
+								
 
 						SELECT @ActionUrl = CASE 
 								WHEN WebsiteUrl IS NULL
@@ -1991,63 +1727,6 @@ BEGIN
 					,@Neighborhood
 			END
 
-			--------------------------------------------
-			-- Special Logic for AFH to Auto Tag Sales / Rental
-			--------------------------------------------
-			IF @PrimaryAccount = 948
-				AND @IdAccountGroup = 10
-			BEGIN
-				IF ISNULL(@Channel, '') = ''
-				BEGIN
-					SELECT @Channel = CASE 
-							WHEN Price < 30000
-								THEN 'rentals'
-							ELSE 'sales'
-							END
-					FROM dbo.vw_PersistentRecords_Listings WITH (NOLOCK)
-					WHERE IdRecord_Web = @IdRecord
-				END
-
-				SET @Channel = UPPER(ISNULL(@Channel, 'SALES'))
-
-				SELECT @IdContact = IdContact
-				FROM dbo.Lead
-				WHERE IdLead = @IdLead
-					--SELECT @Tag = (',' + ISNULL(Tag,'') + ',')
-					--FROM dbo.Contact
-					--WHERE IdContact = @IdContact
-					--IF PATINDEX('%,' + @Channel + ',%', @Tag) <= 0
-					--	BEGIN
-					--		UPDATE dbo.Contact
-					--		SET Tag = CASE WHEN ISNULL(Tag,'') = '' THEN @Channel ELSE Tag + ',' + @Channel END
-					--		WHERE IdContact = @IdContact
-					--	END
-					--IF NOT EXISTS(SELECT * FROM ContactTag WITH(NOLOCK)
-					--WHERE IdContact = @IdContact AND ISNULL(Active,1)=1)
-					--			BEGIN
-					--				INSERT INTO dbo.ContactTag
-					--				SELECT @IdContact,@Channel,1
-					--			END
-			END
-
-			--------------------------------------------
-			---- Update Signatures (Lead)
-			----------------------------------------------
-			--IF (@IdLead > 0)
-			--	BEGIN
-			--		--Update four related signatures (Lead + Agent, Lead + No Agent)
-			--		SET @IdAccountGroupList = CONVERT(VARCHAR,@IdAccountGroup) + '^' + CONVERT(VARCHAR,@IdAccountGroup)
-			--		SET @IdAccountList = CONVERT(VARCHAR,@PrimaryAccount) + '^' + CONVERT(VARCHAR,@PrimaryAccount)
-			--		SET @IdAgentList = ISNULL(@ContactIdAgent,'') + '^'
-			--		SET @IdCacheTypeList = '100^100'
-			--		SET @SignatureList = CONVERT(VARCHAR(100),NEWID()) + '^' + CONVERT(VARCHAR(100),NEWID())
-			--		EXEC usp_Utility_UpdateCacheSignatureList
-			--				@IdAccountGroupList = @IdAccountGroupList,
-			--				@IdAccountList = @IdAccountList,
-			--				@IdAgentList = @IdAgentList,
-			--				@IdCacheTypeList = @IdCacheTypeList,
-			--				@SignatureList = @SignatureList
-			--	END
 			COMMIT TRANSACTION
 		END
 		ELSE
@@ -2136,57 +1815,7 @@ BEGIN
 	DELETE
 	FROM SaveLead_Log
 	WHERE DateCreated < GETDATE() - 30
-		-------------------------------------------------------------------------------------------------------------------------
-		-- Production Logic Only
-		-------------------------------------------------------------------------------------------------------------------------
-		------IMPORTANT: Should only be called from production (CRM database)
-		--EXEC crm_dev.dbo.usp_CRM_SaveLead
-		--	@IdWebsite = @IdWebsite, -- int
-		--	@IdAccount = @IdAccount, -- int
-		--	@Name = @Name, -- nvarchar(100)
-		--	@Email = @Email, -- nvarchar(150)
-		--	@Phone = @Phone, -- nvarchar(100)
-		--	@Message = @Message, -- nvarchar(max)
-		--	@IdRecord = @IdRecord, -- nvarchar(50)
-		--	@ContactIdAgent = @ContactIdAgent, -- nvarchar(50)
-		--	@Title = @Title, -- varchar(4000)
-		--	@PropertyThumbnail = @PropertyThumbnail, -- varchar(4000)
-		--	@Channel = @Channel, -- varchar(50)
-		--	@PropertyLink = @PropertyLink,
-		--	@ListingPrice = @ListingPrice, -- money
-		--	@SEOUrl = @SEOUrl, -- nvarchar(200)
-		--	@RecordType = @RecordType, -- int
-		--	@RequestDateTime = @RequestDateTime, -- nvarchar(50)
-		--	@IdUser = @IdUser, -- int
-		--	@IdLeadType = @IdLeadType, -- int
-		--	@ExtraInfo = @ExtraInfo,
-		--	@LeadFlag = @LeadFlag,
-		--	@DateCreated = @DateCreated
-		--IF ISNULL(@PropertyLink, '') <> '' AND @IdWebsite = 333 --Append Lead to Demo Account -- Avoid Duplicates
-		--	BEGIN
-		--		EXEC dbo.usp_CRM_SaveLead
-		--			@IdWebsite = 493, -- int
-		--			@IdAccount = 495, -- int
-		--			@Name = @Name, -- nvarchar(100)
-		--			@Email = @Email, -- nvarchar(150)
-		--			@Phone = @Phone, -- nvarchar(100)
-		--			@Message = @Message, -- nvarchar(max)
-		--			@IdRecord = @IdRecord, -- nvarchar(50)
-		--			@ContactIdAgent = '', -- nvarchar(50)
-		--			@Title = @Title, -- varchar(4000)
-		--			@PropertyThumbnail = @PropertyThumbnail, -- varchar(4000)
-		--			@Channel = @Channel, -- varchar(50)
-		--			@PropertyLink = @PropertyLink,
-		--			@ListingPrice = @ListingPrice, -- money
-		--			@SEOUrl = @SEOUrl, -- nvarchar(200)
-		--			@RecordType = @RecordType, -- int
-		--			@RequestDateTime = @RequestDateTime, -- nvarchar(50)
-		--			@IdUser = 0, -- int
-		--			@IdLeadType = @IdLeadType, -- int
-		--			@ExtraInfo = @ExtraInfo,
-		--			@LeadFlag = @LeadFlag,
-		--			@DateCreated = @DateCreated
-		--	END
+		
 END
 GO
 

@@ -34,7 +34,8 @@ FROM AppUser_Contexts WHERE IdAppUserContext=@IdAppUserContext
 		LEFT JOIN (SELECT IdRSVPEvent, COUNT(*) AS CNT 
 		FROM dbo.CalendarEvent ca
 				LEFT JOIN dbo.vw_AppUser_AppUserContexts au
-					ON ca.IdAppUser=au.IdAppUser AND au.DefaultContext = 1
+					ON ca.IdAppUser=au.IdAppUser
+						AND au.DefaultContext = 1
 		WHERE au.IdAccountGroup = @IdAccountGroup
 		AND IdEventStatus >= 0
 		GROUP BY IdRSVPEvent) b ON a.IdRSVPEvent = b.IdRSVPEvent
@@ -55,7 +56,8 @@ FROM AppUser_Contexts WHERE IdAppUserContext=@IdAppUserContext
 		LEFT JOIN (SELECT IdRSVPEvent, COUNT(*) AS CNT 
 		FROM dbo.CalendarEvent ca
 				LEFT JOIN dbo.vw_AppUser_AppUserContexts au
-					ON ca.IdAppUser=au.IdAppUser AND au.DefaultContext = 1
+					ON ca.IdAppUser=au.IdAppUser
+						AND DefaultContext = 1
 		WHERE au.IdAccountGroup = @IdAccountGroup
 		AND IdEventStatus >= 0
 		GROUP BY IdRSVPEvent) b ON a.IdRSVPEvent = b.IdRSVPEvent		

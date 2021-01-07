@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_AppendLeadActivity] @IdLead INT = NULL
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_AppendLeadActivity] @IdLead INT = NULL
 	,@IdLeadContact INT = NULL
 	,-- use @IdLeadContact to identify the lead for this activity if @IdLead is not available
 	@ActivityType INT
@@ -293,7 +290,8 @@ BEGIN
 								ELSE ISNULL(LTRIM(RTRIM(ISNULL(Ap.FirstName, '') + ' ' + ISNULL(Ap.LastName, ''))), 'Admin')
 								END
 						FROM dbo.vw_AppUser_AppUserContexts ap
-						WHERE IdAppUser = @IdAppUser AND DefaultContext = 1
+						WHERE IdAppUser = @IdAppUser 
+							AND DefaultContext = 1
 
 						-------------------------------------------------------------------------------------------------------------------------------
 						--- Replace Template Token Values

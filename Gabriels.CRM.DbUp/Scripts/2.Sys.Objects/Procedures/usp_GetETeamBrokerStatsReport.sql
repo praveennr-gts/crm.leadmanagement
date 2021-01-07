@@ -6,7 +6,7 @@ GO
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_GetETeamBrokerStatsReport] @IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 	,@StartDate DATETIME = NULL
 	,@EndDate DATETIME = NULL
 	,@IdAgent NVARCharTVP ReadOnly
@@ -66,7 +66,7 @@ BEGIN
 			END
 	FROM dbo.vw_AppUser_AppUserContexts
 	WHERE IdAppUser = @IdAppUserCityRealtyMember
-	AND DefaultContext = 1
+		AND DefaultContext = 1
 
 	SELECT @IdPrimaryAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 

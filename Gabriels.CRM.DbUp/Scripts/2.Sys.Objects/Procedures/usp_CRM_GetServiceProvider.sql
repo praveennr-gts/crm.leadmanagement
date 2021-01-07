@@ -26,11 +26,11 @@ BEGIN
 		,@Adminuser BIT = 0
 		,@IdAppUser INT
 
-	SELECT @IdAccountgroup = b.IdAccountGroup
-		,@IdAccount = b.IdAccount
-		,@RecordType = b.RecordType
-		,@IdAppUser = b.IdAppUser
-	FROM AppUser_Contexts b	
+	SELECT @IdAccountgroup = IdAccountGroup
+		,@IdAccount = IdAccount
+		,@RecordType = RecordType
+		,@IdAppUser = IdAppUser
+	FROM vw_AppUser_AppUserContexts  WITH (NOLOCK)	
 	WHERE IdAppUserContext  = @IdAppUserContext
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)

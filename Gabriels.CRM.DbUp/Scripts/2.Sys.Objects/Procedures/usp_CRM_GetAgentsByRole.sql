@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetAgentsByRole') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetAgentsByRole
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetAgentsByRole] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetAgentsByRole] @IdAppUserContext INT
 	,@IdRole INT
 	,@SearchTerm VARCHAR(50) = NULL
 	,@Count INT = 20

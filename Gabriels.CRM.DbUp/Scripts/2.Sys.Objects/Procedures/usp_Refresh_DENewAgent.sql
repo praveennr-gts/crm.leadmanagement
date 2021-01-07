@@ -25,7 +25,8 @@ BEGIN
   ,Lastname VARCHAR(500)  
   ,Email VARCHAR(500)  
   ,IdAccountgroup INT  
-  ,IdAccount INT   
+  ,IdAccount INT  
+  ,GTSAgentId VARCHAR(200)  
   ,AccountHierarchy VARCHAR(200)  
   )  
   
@@ -36,7 +37,8 @@ BEGIN
   ,Lastname  
   ,Email  
   ,IdAccountgroup  
-  ,IdAccount 
+  ,IdAccount  
+  ,GTSAgentId  
   ,AccountHierarchy  
   )  
  SELECT a.IdWebsite  
@@ -46,6 +48,7 @@ BEGIN
   ,a.AgentEmail  
   ,a.IdAccountGroup  
   ,a.IdAccount  
+  ,a.GTSAgentId  
   ,a.AccountHierarchy  
  FROM Cache_Agent a WITH(NOLOCK)  
  LEFT JOIN [vw_AppUser_AppUserContexts] b WITH(NOLOCK) ON (  
@@ -92,12 +95,12 @@ BEGIN
     ,Firstname  
     ,Lastname  
     ,[Password]
-    ,DateCreated  
+    ,DAtecreated  
     ,AuthenticationToken  
     ,Active  
     ,Leadroutingenabled  
     ,IdnotificationPreference  
-    ,DateUpdated  
+    ,DAteupdated  
     )  
    SELECT Email  
     ,Firstname  
@@ -150,7 +153,7 @@ BEGIN
    SELECT IdAppuserContext  
     ,22  
    FROM AppUser_Contexts  
-   WHERE IdAppUser = @IdAppuser    
+   WHERE IdAppUser = @IdAppuser  
    
 	
 	INSERT INTO UserActivateDeactivateLogs (

@@ -529,7 +529,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 							END
 					END
 				,IdAppUserContext = @IdAppUserContext
-		
+				,[Year] = DATEPART(YYYY, GETDATE())
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
@@ -669,6 +669,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 							ELSE @ProfileImageUrl
 							END
 					END
+				,[Year] = DATEPART(YYYY, GETDATE())
 		END
 	
 END

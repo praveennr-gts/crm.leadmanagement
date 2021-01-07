@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_GetAgentByIdAgentOrAuthenticationToken') IS NOT NULL
-	DROP PROCEDURE usp_Utility_GetAgentByIdAgentOrAuthenticationToken
-GO
-
-CREATE  PROCEDURE [dbo].[usp_Utility_GetAgentByIdAgentOrAuthenticationToken] @AuthenticationToken VARCHAR(500)
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetAgentByIdAgentOrAuthenticationToken] @AuthenticationToken VARCHAR(500)
 	,@IdAgent VARCHAR(50) = NULL
 AS
 BEGIN
@@ -27,8 +23,7 @@ BEGIN
 			,@CreatorIdAccountGroup = IdAccountGroup
 			,@CreatorAccountHierarchy  = AccountHierarchy
 		FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
-		WHERE AuthenticationToken = @AuthenticationToken
-		AND DefaultContext = 1
+		WHERE AuthenticationToken = @AuthenticationToken AND ActiveContext = 1
 
 		SELECT @CreatorAppUserContext = IdAppUserContext
 		FROM dbo.AppUser_Contexts WITH (NOLOCK)
@@ -38,10 +33,10 @@ BEGIN
 			OR dbo.[udf_IsUserAuthorizedByContext](@CreatorAppUserContext, 'send-eblast-behalf-single-agent') = 1
 		BEGIN
 			SELECT @IdAgentAuthenticationToken = AuthenticationToken
-			FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
+			FROM vw_AppUser_AppUserContexts WITH (NOLOCK)
 			WHERE IdAccountGroup = @CreatorIdAccountGroup
 				AND (dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @CreatorIdAccount OR AccountHierarchy LIKE @CreatorAccountHierarchy + '%')
-				AND IdAgent = @IdAgent AND DefaultContext = 1
+				AND IdAgent = @IdAgent
 
 			IF ISNULL(@IdAgentAuthenticationToken, '') <> ''
 				SET @AuthenticationToken = @IdAgentAuthenticationToken
@@ -426,8 +421,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,TemplateHeaderLogoDark = REPLACE(@TemplateHeaderLogo, 'bright', 'dark')
 				,IdWebsite = @IdWebsite
 				,WebsiteURL = CASE 
-					WHEN ISNULL(b.ContactWebsite, '') = ''
-						OR @IdWebsite = 279
+					WHEN ISNULL(b.ContactWebsite, '') = ''						
 						THEN @WebsiteURL
 					ELSE d.WebsiteURL
 					END
@@ -437,11 +431,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,InstagramUrl = @InstagramUrl
 				,ReplyToEmail = ISNULL(@ReplyToEmail, '')
 				,IdDripProcessPreference = @IdDripProcessPreference
-				,AgentAddressHTML = CASE 
-					WHEN (@IdWebsite = 546)
-						THEN ISNULL(a.AgentDesignation + ' <br/>', '') + @AgentAddressHTML
-					ELSE @AgentAddressHTML
-					END
+				,AgentAddressHTML = @AgentAddressHTML				
 				,ZillowProfileUrl = ISNULL(c.ProfileUrl, '')
 				,ZillowRecentSaleCount = ISNULL(c.RecentSaleCount, 0)
 				,ZillowReviewCount = ISNULL(c.ReviewCount, 0)
@@ -487,9 +477,9 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,HasConsultantBehaviour = (
 					CASE 
 						WHEN (
-								dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-consultant-behavior') = 1
-								OR dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-city-realty-consultant-behavior') = 1
-								OR dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-clearing-center-consultant-behavior') = 1
+								dbo.udf_IsUserAuthorizedByContext(b.IdAppUserContext, 'has-consultant-behavior') = 1
+								OR dbo.udf_IsUserAuthorizedByContext(b.IdAppUserContext, 'has-city-realty-consultant-behavior') = 1
+								OR dbo.udf_IsUserAuthorizedByContext(b.IdAppUserContext, 'has-clearing-center-consultant-behavior') = 1
 								)
 							THEN 1
 						ELSE 0
@@ -497,23 +487,19 @@ s have earned us a reputation as skilled property consultants with an effective 
 					)
 				,HasCityRealtyManagerBehaviour = (
 					CASE 
-						WHEN (dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-city-realty-manager-behavior') = 1)
+						WHEN (dbo.udf_IsUserAuthorizedByContext(b.IdAppUserContext, 'has-city-realty-manager-behavior') = 1)
 							THEN 1
 						ELSE 0
 						END
 					)
 				,HasClearingCenterManagerBehaviour = (
 					CASE 
-						WHEN (dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-clearing-center-manager-behavior') = 1)
+						WHEN (dbo.udf_IsUserAuthorizedByContext(b.IdAppUserContext, 'has-clearing-center-manager-behavior') = 1)
 							THEN 1
 						ELSE 0
 						END
 					)
-				,IdAppUserContext = (
-					SELECT TOP 1 IdAppUserContext
-					FROM Appuser_Contexts
-					WHERE IdAppUser = b.IdAppUser AND IsDefault = 1
-					)
+				,b.IdAppUserContext
 				,ListingsQueryAccountFilterType = @ListingsQueryAccountFilterType
 				,PrivateListingsQueryAccountFilterType = @PrivateListingsQueryAccountFilterType
 				,AgentOfficeAccountWebsiteUrl = d.LocalSiteURL
@@ -530,10 +516,12 @@ s have earned us a reputation as skilled property consultants with an effective 
 							ELSE @ProfileImageUrl
 							END
 					END
+				,DATEPART(YYYY, GETDATE()) AS [Year]	
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
-				AND a.IdAgent = b.IdAgent AND b.DefaultContext = 1
+				AND a.IdAgent = b.IdAgent
+				AND b.DefaultContext = 1
 			LEFT JOIN dbo.Cache_ZillowReview c WITH (NOLOCK) ON b.IdAppUser = c.IdAppUser
 			LEFT JOIN dbo.vw_CMS_WebsiteURLsPerId CW WITH (NOLOCK) ON a.IdWebsite = CW.IdWebsite
 				AND CW.IsDefault = 1
@@ -651,6 +639,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 							ELSE @ProfileImageUrl
 							END
 					END
+				,DATEPART(YYYY, GETDATE()) AS [Year]
 		END
 	END
 END

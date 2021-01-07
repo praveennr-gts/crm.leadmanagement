@@ -9,15 +9,15 @@ CREATE OR ALTER PROCEDURE usp_CRM_GetAgentsDetailsBySharedIdAppUsers @IdAppUser 
 AS
 BEGIN
 	SELECT a.IdAppUser
-		,a.IdAgent 
+		,a.IdAgent
 		,AgentName = ISNULL(a.FirstName, '') + ' ' + ISNULL(a.LastName, '')
 	FROM dbo.vw_AppUser_AppUserContexts a
 	INNER JOIN @SharedIdAppUsers b ON a.IdAppUser = b.Value
 	INNER JOIN Cache_Agent c ON a.IdAccountGroup = c.IdAccountGroup
 		AND a.IdAccount = c.IdAccount
 		AND a.IdAgent = c.IdAgent
-	WHERE a.Active = 'Y'
-	AND a.DefaultContext = 1
+	WHERE a.Active = 'Y' 
+		AND a.DefaultContext = 1
 END
 
 GO

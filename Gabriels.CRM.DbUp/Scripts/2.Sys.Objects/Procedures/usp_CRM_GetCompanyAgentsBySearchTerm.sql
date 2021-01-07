@@ -31,18 +31,20 @@ BEGIN
 		AND a.IdAccountGroup = b.IdAccountGroup
 		AND b.Active = 'Y'
 		AND b.RecordType = 2
-		AND b.DefaultContext = 1	
+		AND b.DefaultContext = 1
+	LEFT JOIN dbo.AppUser_Contexts auc WITH (NOLOCK) ON b.IdAppUser = auc.IdAppUser
+		AND auc.IsDefault = 1
 	WHERE cp.Idwebsite = @Idwebsite
 		AND (
 			ISNULL(@SearchTerm, '') = ''
 			OR ISNULL(a.AgentNameFirst, '') + ISNULL(' ' + a.AgentNameLast, '') LIKE '%' + @SearchTerm + '%'
 			)
 		AND (
-			b.ContextName NOT IN (
+			auc.Name NOT IN (
 				'City Realty Consultant'
 				,'Clearing Center Consultant'
 				)
-			OR b.IdAppUserContext IS NULL
+			OR auc.IdAppUserContext IS NULL
 			)
 		AND (
 			@IncludeAgentsWithoutUserAccounts = 1
