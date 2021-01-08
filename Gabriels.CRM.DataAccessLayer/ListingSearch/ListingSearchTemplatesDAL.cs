@@ -17,10 +17,10 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 		: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
 		}
-		public async Task<IEnumerable<ListingSearchTemplateInfo>> GetListingSearchTemplateAsync(int? alertType, int idAppUserContext)
+		public async Task<IEnumerable<ListingSearchTemplateInfo>> GetListingSearchTemplateAsync(int? idAlertType, int idAppUserContext)
 		{
 
-			return  await QueryAsync<ListingSearchTemplateInfo>("usp_CRM_GetListingSearchTemplates", new { AlertType = alertType, IdAppUserContext = idAppUserContext });
+			return  await QueryAsync<ListingSearchTemplateInfo>("usp_CRM_GetListingSearchTemplates", new { IdAlertType = idAlertType, IdAppUserContext = idAppUserContext });
 			
 		}
 	}

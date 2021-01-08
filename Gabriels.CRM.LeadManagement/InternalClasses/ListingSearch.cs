@@ -13,7 +13,7 @@ namespace Gabriels.CRM.LeadManagement
 		public int Frequency { get; set; }
 		public string SerializedFilters { get; set; }
 		public string DateUnsubscribed { get; set; }
-		public int AlertType { get; set; }
+		public int IdAlertType { get; set; }
 		public int IdTemplate { get; set; }
 		public string TemplateName { get; set; }
 
@@ -37,7 +37,7 @@ namespace Gabriels.CRM.LeadManagement
 			Frequency = Convert.ToInt32(Record["Frequency"]);
 			Active = Convert.ToInt32(Record["Active"]) == 1 ? "Y" : "N";
 			SerializedFilters = Convert.ToString(Record["SerializedSearchParameters"]);
-			AlertType = Convert.ToInt32(Record["AlertType"]);
+			IdAlertType = Convert.ToInt32(Record["IdAlertType"]);
 			IdTemplate = Convert.ToInt32(Record["IdTemplate"]);
 			TemplateName = Convert.ToString(Record["TemplateName"]);
 

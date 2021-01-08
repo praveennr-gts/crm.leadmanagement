@@ -9,6 +9,6 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 	[Intercept(InterceptorService.Security)]
 	public interface IListingSearchTemplatesBL
 	{
-		Task<IEnumerable<ListingSearchTemplate>> GetListingSearchTemplatesAsync(int? alertType);
+		Task<IEnumerable<ListingSearchTemplate>> GetListingSearchTemplatesAsync(int? idAlertType);
 	}
 }
