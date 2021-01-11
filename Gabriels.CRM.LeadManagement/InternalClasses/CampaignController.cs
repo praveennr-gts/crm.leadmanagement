@@ -584,7 +584,7 @@ namespace Gabriels.CRM.LeadManagement
         #region Update Listing Search Campaign
 
         public static bool UpdateListingSearchCampaign(int idAppUser, int idAccountGroup, int idCampaign,
-            string idAgent, string name, List<IntValue> idContacts, int? frequency, int? idAlertType)
+            string idAgent, string name, List<IntValue> idContacts, int? frequency, int? idAlertType, int? idTemplate)
         {
             var parameters = new List<SqlParameter>
             {
@@ -612,6 +612,12 @@ namespace Gabriels.CRM.LeadManagement
             {
                 var idAlertTypeParameter = new SqlParameter("@IdAlertType", SqlDbType.Int) { Value = idAlertType };
                 parameters.Add(idAlertTypeParameter);
+            }
+
+            if (idTemplate != null)
+            {
+                var idTemplateParameter = new SqlParameter("@IdTemplate", SqlDbType.Int) { Value = idTemplate };
+                parameters.Add(idTemplateParameter);
             }
 
             try

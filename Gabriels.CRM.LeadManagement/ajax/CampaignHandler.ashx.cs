@@ -714,7 +714,8 @@ namespace LeadManagement.ajax
 						ActionParameters.GetString("Name"),
 						idContacts,
 						ActionParameters.GetIntOrNull("Frequency"),
-						ActionParameters.GetIntOrNull("IdAlertType"));
+						ActionParameters.GetIntOrNull("IdAlertType"),
+						ActionParameters.GetIntOrNull("IdTemplate"));
 
 					return new ProcessActionResult
 					{
