@@ -151,9 +151,10 @@ BEGIN
 						SELECT ',' + b.IdAgent
 						FROM dbo.Team a WITH (NOLOCK)
 						INNER JOIN dbo.TeamAgentAssociation b WITH (NOLOCK) ON a.IdTeam = b.IdTeam
-						INNER JOIN dbo.AppUser c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
+						INNER JOIN dbo.vw_AppUser_AppUserContexts c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
 							AND a.IdAccount = c.IdAccount
-							AND b.IdAgent = c.IdRecord
+							AND b.IdAgent = c.IdAgent
+							AND c.DefaultContext = 1
 						WHERE a.IdTeam = @LatestNotifiedAgent
 							AND c.RecordType = 2
 							AND ISNULL(c.LeadRoutingEnabled, 'Y') = 'Y'
@@ -162,13 +163,14 @@ BEGIN
 		END
 		ELSE
 		BEGIN
-			SELECT @RoutingAgents = IdRecord
-			FROM dbo.AppUser WITH (NOLOCK)
+			SELECT @RoutingAgents = IdAgent
+			FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 			WHERE IdAccountGroup = @IdAccountGroup
 				AND IdAccount = @IdAccount
-				AND IdRecord = @LatestNotifiedAgent
+				AND IdAgent = @LatestNotifiedAgent
 				AND RecordType = 2
 				AND ISNULL(LeadRoutingEnabled, 'Y') = 'Y'
+				AND DefaultContext = 1
 		END
 	END
 
