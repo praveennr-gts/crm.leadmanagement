@@ -13,6 +13,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateCampaign_ListingSearch] @IdContac
 	,@IdCampaign INT
 	,@ScheduleType TINYINT = NULL
 	,@IdAlertType INT = NULL
+	,@IdTemplate INT = NULL
 AS
 BEGIN
 	DECLARE @RecordType INT
@@ -47,6 +48,7 @@ BEGIN
 		,Name = ISNULL(@Name, Name)
 		,ScheduleType = ISNULL(@ScheduleType, ScheduleType)
 		,IdAlertType = ISNULL(@IdAlertType, IdAlertType)
+		,IdTemplate = ISNULL(@IdTemplate, IdTemplate)
 	WHERE IdCampaign = @IdCampaign
 		AND (
 			IdAppUser = @IdAppUser
