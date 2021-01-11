@@ -103,7 +103,7 @@ namespace LeadManagement.ajax
 
 				case CheckIfUserIsLoggedIn:
 					{
-						HttpContext.Current.Response.StatusCode = AuthenticationManager.CurrentUser != null ? (int)HttpStatusCode.OK : (int)HttpStatusCode.ProxyAuthenticationRequired;
+						HttpContext.Current.Response.StatusCode = AuthenticationManager.CurrentUser != null ? (int)HttpStatusCode.OK : (int)HttpStatusCode.Unauthorized;
 						HttpContext.Current.Response.End();
 						return null;
 					}
