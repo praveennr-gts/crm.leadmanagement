@@ -713,7 +713,8 @@ namespace LeadManagement.ajax
 						currentUser.IdUser, //question what is the meaning of IdAgent and CreatedBy???
 						ActionParameters.GetString("Name"),
 						idContacts,
-						ActionParameters.GetIntOrNull("Frequency"));
+						ActionParameters.GetIntOrNull("Frequency"),
+						ActionParameters.GetIntOrNull("IdAlertType"));
 
 					return new ProcessActionResult
 					{
