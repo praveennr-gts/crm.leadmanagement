@@ -1658,11 +1658,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public async Task<Tuple<IEnumerable<ContactESInfo>, string, long>> GetContactsAsync(string accountHierarchy,
 			string agentEmail, DateTime startDate, DateTime endDate, int from, int size)
 		{
-			var agent = string.IsNullOrWhiteSpace(agentEmail)
+			var agentId = string.IsNullOrWhiteSpace(agentEmail)
 				? null
-				: await _accountBL.GetApplicationUserInfoByEmailAsync(agentEmail);
+				: await _accountBL.GetAgentIdByAgentEmailAsync(agentEmail);
 
-			return await _contactsApiGetter.GetAsync(accountHierarchy, agent?.IdAgent,
+			return await _contactsApiGetter.GetAsync(accountHierarchy, agentId,
 				startDate, endDate, from: from, size: size);
 		}
 
@@ -1675,14 +1675,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public async Task<Tuple <IEnumerable<int>, long>> GetDeletedContactsAsync(int idAppUserContext,
 			string agentEmail, DateTime startDate, DateTime endDate, int from, int size)
 		{
-			var agent = string.IsNullOrWhiteSpace(agentEmail)
+			var agentId = string.IsNullOrWhiteSpace(agentEmail)
 				? null
-				: await _accountBL.GetApplicationUserInfoByEmailAsync(agentEmail);
+				: await _accountBL.GetAgentIdByAgentEmailAsync(agentEmail);
 
 			var deletedContactsResult = (await _contactsDAL.GetDeletedContactsAsync(
-				                            idAppUserContext, startDate, endDate, agent?.IdAgent))?.ToList() ??
+				                            idAppUserContext, startDate, endDate, agentId))?.ToList() ??
 			                            new List<ContactInfo>();
-			var paginatedDeletedContactsResults = deletedContactsResult.Skip(size * from).Take(size).ToList();
+			var paginatedDeletedContactsResults = deletedContactsResult.Skip(from).Take(size).ToList();
 
 			var paginatedDeletedContactsIdsResult = paginatedDeletedContactsResults.Any()
 				? paginatedDeletedContactsResults.Select(contact => contact.IdContact).ToList()

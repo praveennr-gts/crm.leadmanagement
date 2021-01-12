@@ -97,6 +97,12 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			return await QueryFirstOrDefaultAsync<AgentInfo>("usp_Utility_GetAgentInfoByIdListingAndIdAppUser", new { IdListing = idListing, IdAppUserContext = idAppUserContext });
 		}
 
+		public async Task<AgentInfo> GetAgentByAgentEmailAsync(string email)
+		{
+			return await QueryFirstOrDefaultAsync<AgentInfo>("usp_Utility_GetIdAgentbyAgentEmail",
+				new {AgentEmail = email});
+		}
+
 		public async Task UpdateApplicationUserInfoContextAsync(int idAppUser, int idAppUserContext)
 		{
 			await ExecuteAsync("usp_CRM_UpdateApplicationUserInfoContext", new { idAppUser, idAppUserContext });

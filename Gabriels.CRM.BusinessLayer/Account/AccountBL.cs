@@ -104,8 +104,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			return appUser;
 		}
-
-
+		
 		public async Task<ApplicationUser> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password)
 		{
 			return await GetApplicationUserFromApplicationUserInfoAsync(await _accountDAL.GetApplicationUserInfoByUsernameAndPasswordAsync(email, password));
@@ -189,6 +188,12 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var agentInfo = await _accountDAL.GetAgentInfoByIdListingAndIdAppUserAsync(
 				idListing, _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext);
 			return Mapper.Map<Agent>(agentInfo);
+		}
+
+		public async Task<string> GetAgentIdByAgentEmailAsync(string email)
+		{
+			var agentInfo = await _accountDAL.GetAgentByAgentEmailAsync(email);
+			return agentInfo?.IdAgent;
 		}
 
 		public bool IsAccountDataMatchedByCurrentContext(int idAccountGroup, int idAccount, string idAgents)

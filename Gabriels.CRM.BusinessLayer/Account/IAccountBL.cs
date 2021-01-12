@@ -28,6 +28,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<Agent> GetAgentByIdAppUserContextAsync(int idAppUserContext);
 
+		Task<string> GetAgentIdByAgentEmailAsync(string email);
+
 		Task<Agent> GetAgentInfoByIdListingAndIdAppUserAsync(string idListing);
 
 		bool IsAccountDataMatchedByCurrentContext(int idAccountGroup, int idAccount, string idAgents);
