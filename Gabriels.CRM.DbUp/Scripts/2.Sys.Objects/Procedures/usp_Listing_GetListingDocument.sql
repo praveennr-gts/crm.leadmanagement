@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Listing_GetListingDocument') IS NOT NULL
-	DROP PROCEDURE usp_Listing_GetListingDocument
-GO
-
-CREATE PROCEDURE [dbo].[usp_Listing_GetListingDocument] @IdListing VARCHAR(50)
+CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_GetListingDocument] @IdListing VARCHAR(50)
 	,@IdAppUser INT
 	,@IdAgents NVarCharTVP READONLY	
 AS
@@ -20,8 +16,9 @@ BEGIN
 
 	SET @Recordtype = (
 			SELECT RecordType
-			FROM Appuser
+			FROM dbo.vw_AppUser_AppUserContexts
 			WHERE IdAppUser = @IdAppUser
+			AND DefaultContext = 1
 			)
 
 	IF (@Recordtype > 2)
@@ -74,8 +71,8 @@ BEGIN
 					@ListingDocumentSharing = 1
 					AND P.IdAppuser IN (
 						SELECT IdAppuser
-						FROM Appuser
-						WHERE Idrecord IN (
+						FROM dbo.vw_AppUser_AppUserContexts
+						WHERE IdAgent IN (
 								SELECT ISNULL(CASE 
 											WHEN (VALUE LIKE '%-a-%')
 												THEN LTRIM(RTRIM(REPLACE(SUBSTRING(VALUE, CHARINDEX('-a-', VALUE), LEN(VALUE)), '-a-', '')))
@@ -83,6 +80,7 @@ BEGIN
 											END, '')
 								FROM @IdAgents
 								)
+						AND DefaultContext = 1
 						)
 					)
 				)
@@ -125,8 +123,8 @@ BEGIN
 					@ListingDocumentSharing = 1
 					AND P.IdAppuser IN (
 						SELECT IdAppuser
-						FROM Appuser
-						WHERE Idrecord IN (
+						FROM dbo.vw_AppUser_AppUserContexts
+						WHERE IdAgent IN (
 								SELECT ISNULL(CASE 
 											WHEN (VALUE LIKE '%-a-%')
 												THEN LTRIM(RTRIM(REPLACE(SUBSTRING(VALUE, CHARINDEX('-a-', VALUE), LEN(VALUE)), '-a-', '')))
@@ -134,6 +132,7 @@ BEGIN
 											END, '')
 								FROM @IdAgents
 								)
+						AND DefaultContext = 1
 						)
 					)
 				)
@@ -197,8 +196,8 @@ BEGIN
 				@ListingDocumentSharing = 1
 				AND a.IdAppuser IN (
 					SELECT IdAppuser
-					FROM Appuser
-					WHERE Idrecord IN (
+					FROM dbo.vw_AppUser_AppUserContexts
+					WHERE IdAgent IN (
 							SELECT ISNULL(CASE 
 										WHEN (VALUE LIKE '%-a-%')
 											THEN LTRIM(RTRIM(REPLACE(SUBSTRING(VALUE, CHARINDEX('-a-', VALUE), LEN(VALUE)), '-a-', '')))
@@ -206,6 +205,7 @@ BEGIN
 										END, '')
 							FROM @IdAgents
 							)
+					AND DefaultContext = 1
 					)
 				)
 			)

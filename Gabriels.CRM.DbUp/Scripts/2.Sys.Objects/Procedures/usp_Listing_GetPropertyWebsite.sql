@@ -18,6 +18,8 @@ BEGIN
 		,b.DateCreated
 		,a.ProcessStatus
 		,b.ResponseLog
+		,a.DateExpired
+		,a.RenewedDate
 	FROM dbo.Listing_PropertyWebsite a
 	LEFT JOIN (
 		SELECT TOP 1 *

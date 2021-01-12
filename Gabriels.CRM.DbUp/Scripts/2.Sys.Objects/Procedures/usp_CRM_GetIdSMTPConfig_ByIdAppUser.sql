@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetIdSMTPConfig_ByIdAppUser') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetIdSMTPConfig_ByIdAppUser
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetIdSMTPConfig_ByIdAppUser] 
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetIdSMTPConfig_ByIdAppUser] 
 @IdAppUser INT
 
 AS
@@ -20,8 +16,9 @@ DECLARE @IdSMTPConfig INT,@IdAccountGroup INT,@IdAccount INT
 
 SELECT @IdAccountGroup=IdAccountGroup,
 		@IdAccount=IdAccount
-FROM dbo.AppUser WITH(NOLOCK)
+FROM dbo.vw_AppUser_AppUserContexts WITH(NOLOCK)
 WHERE IdAppUser=@IdAppUser
+	AND DefaultContext = 1
 
 SELECT @IdSMTPConfig=IdSMTPConfig 
 FROM Configuration_CustomSMTP

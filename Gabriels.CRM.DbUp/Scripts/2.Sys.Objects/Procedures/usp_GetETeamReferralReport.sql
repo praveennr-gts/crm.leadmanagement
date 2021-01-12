@@ -64,11 +64,12 @@ BEGIN
 
 	SELECT @IdAgentUserCityRealtyMember = CASE 
 			WHEN RecordType = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
-	FROM AppUser
+	FROM dbo.vw_AppUser_AppUserContexts
 	WHERE IdAppUser = @IdAppUserCityRealtyMember
+		AND DefaultContext = 1
 
 	IF NOT EXISTS (
 			SELECT TOP 1 1
@@ -280,9 +281,8 @@ BEGIN
 			END
 		,T.ConsultantName = A.FirstName + ISNULL(' ' + A.LastName, '')
 	FROM #Report T
-	INNER JOIN AppUser A WITH (NOLOCK) ON A.IdAppUser = T.Consultant
-	INNER JOIN AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
-	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+	INNER JOIN dbo.vw_AppUser_AppUserContexts A WITH (NOLOCK) ON A.IdAppUser = T.Consultant	AND A.DefaultContext = 1
+	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON A.IdAppUserContext = ACR.IdAppUserContext
 	INNER JOIN Roles R WITH (NOLOCK) ON R.IdRole = ACR.IdRole;
 
 	WITH CTE

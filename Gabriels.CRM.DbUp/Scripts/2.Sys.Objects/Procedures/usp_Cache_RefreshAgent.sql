@@ -1108,10 +1108,11 @@ BEGIN
 	INTO #DETeamLeaders
 	FROM Team a
 	INNER JOIN TeamAgentAssociation b ON a.IdTeam = b.IdTeam
-	INNER JOIN Appuser c ON b.IdAgent = c.IdRecord
+	INNER JOIN dbo.vw_AppUser_AppUserContexts c ON b.IdAgent = c.IdAgent
 	WHERE a.IdAccountGroup = 526
 		AND a.active = 'Y'
 		AND b.IsTeamLeader = 'Y'
+		AND c.DefaultContext = 1
 
 	INSERT INTO AppUser_Features
 	SELECT Distinct a.IdAppuser

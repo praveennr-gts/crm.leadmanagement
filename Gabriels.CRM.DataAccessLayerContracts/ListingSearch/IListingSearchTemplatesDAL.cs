@@ -9,6 +9,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.ListingSearch
 {
 	public interface IListingSearchTemplatesDAL
 	{
-		Task<IEnumerable<ListingSearchTemplateInfo>> GetListingSearchTemplateAsync(int? alertType, int idAppUserContext);
+		Task<IEnumerable<ListingSearchTemplateInfo>> GetListingSearchTemplateAsync(int? idAlertType, int idAppUserContext);
 	}
 }

@@ -133,10 +133,20 @@ BEGIN
 
 		IF EXISTS (
 				SELECT TOP 1 1
-				FROM RenterPreference
+				FROM RenterBudget
 				WHERE IdContact = @IdContact
 				)
-			SELECT @Maxbudget = ISNULL(MAX(Budget), MAX(MaxPrice))
+			SELECT @Maxbudget = MAX(RenterBudget)
+			FROM RenterBudget
+			WHERE IdContact = @IdContact
+
+
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM RenterPreference
+				WHERE IdContact = @IdContact
+				) AND @Maxbudget IS NULL
+			SELECT @Maxbudget = MAX(MaxPrice)
 			FROM RenterPreference
 			WHERE IdContact = @IdContact
 
@@ -187,17 +197,19 @@ BEGIN
 
 		INSERT INTO #Recipients
 		SELECT Email
-		FROM AppUser
+		FROM dbo.vw_AppUser_AppUserContexts
 		WHERE IdAccountGroup = @IdAccountGroup
-			AND IdRecord = @IdAgent AND IdAppUser <> @ActivityIdAppUser
+			AND IdAgent = @IdAgent AND IdAppUser <> @ActivityIdAppUser
+			AND DefaultContext = 1
 		
 		UNION
 		
 		SELECT Email
-		FROM AppUser A
+		FROM dbo.vw_AppUser_AppUserContexts A
 		INNER JOIN ContactSecondaryOwners CS ON A.IdAppUser = CS.IdAppUser			
 		WHERE A.IdAccountGroup = @IdAccountGroup
 			AND CS.IdContact = @IdContact AND A.IdAppUser <> @ActivityIdAppUser
+			AND DefaultContext = 1
 
 		SET @ToAddress = STUFF((
 					SELECT ',' + Email

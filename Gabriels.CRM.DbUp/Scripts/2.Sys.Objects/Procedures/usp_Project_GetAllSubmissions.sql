@@ -3,11 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Project_GetAllSubmissions') IS NOT NULL
-    DROP PROCEDURE usp_Project_GetAllSubmissions
-GO
-
-CREATE PROCEDURE [dbo].[usp_Project_GetAllSubmissions]--- 1106,4269
+CREATE OR ALTER PROCEDURE [dbo].[usp_Project_GetAllSubmissions]--- 1106,4269
 	@IdTask INT,
 	@IdAppUser INT,
 	@ISFinal BIT=0	
@@ -20,7 +16,7 @@ BEGIN
     
     DECLARE @IdRecordType INT
     
-    SELECT @IdRecordType=RecordType FROM AppUser where IdAppUser=@IdAppUser
+    SELECT @IdRecordType=RecordType FROM AppUser_Contexts where IdAppUser=@IdAppUser AND IsDefault = 1
     
 		-- Return error if no task found
 		IF NOT EXISTS(SELECT 1 FROM Project_Tasks WHERE IdTask = @IdTask)

@@ -16,6 +16,7 @@ DECLARE @CreatorIdAppUser INT
 			,@CreatorAppUserContext INT
 			,@AuthorizeLogInAs BIT
 			,@AuthenticationToken VARCHAR(500)
+			,@CreatorAccountHierarchy NVARCHAR(400)
 
 
 	IF ISNULL(@IdAgent, '') <> ''
@@ -26,6 +27,7 @@ DECLARE @CreatorIdAppUser INT
 			,@CreatorIdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 			,@CreatorIdAccountGroup = IdAccountGroup
 			,@AuthenticationToken = AuthenticationToken
+			,@CreatorAccountHierarchy = AccountHierarchy
 		FROM vw_AppUser_AppUserContexts 
 		WHERE IdAppUserContext = @IdAppUserContext
 
@@ -36,10 +38,11 @@ DECLARE @CreatorIdAppUser INT
 			OR dbo.[udf_IsUserAuthorizedByContext](@CreatorAppUserContext, 'send-eblast-behalf-single-agent') = 1
 		BEGIN
 			SELECT @IdAgentAuthenticationToken = AuthenticationToken
-			FROM AppUser WITH (NOLOCK)
+			FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 			WHERE IdAccountGroup = @CreatorIdAccountGroup
-				AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @CreatorIdAccount
-				AND IdRecord = @IdAgent
+				AND (dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @CreatorIdAccount OR AccountHierarchy+'/' LIKE @CreatorAccountHierarchy+'/%')
+				AND IdAgent = @IdAgent
+				AND DefaultContext = 1
 
 			IF ISNULL(@IdAgentAuthenticationToken, '') <> ''
 				SET @AuthenticationToken = @IdAgentAuthenticationToken
@@ -112,17 +115,17 @@ DECLARE @CreatorIdAppUser INT
 		,@RealtorProfileUrl = ISNULL(RealtorProfileUrl, '')
 		,@ProfileImageUrl = ISNULL(ProfileImageUrl, '')
 		,@IdAppuser = a.IdAppUser
+		,@IdAppUserContext = ac.IdAppUserContext
 		,@FirstName = a.FirstName
 		,@LastName = a.LastName
 		,@UserFeatureConfiguration = c.Features
 		,@AuthorizeLogInAs = AuthorizeLogInAs
 		,@ProfileRoundelImageUrl = b.ProfileRoundelImageUrl
 	FROM dbo.AppUser a WITH (NOLOCK)
-	Inner Join AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser
+	INNER JOIN AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser AND IsDefault = 1
 	LEFT JOIN dbo.AppUser_ProfileInfo b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	LEFT JOIN dbo.AppUser_Features c WITH (NOLOCK) ON a.IdAppUser = c.IdAppUser
-	WHERE AuthenticationToken = @AuthenticationToken
-	AND ac.IdAppUserContext = @IdAppUserContext
+	WHERE AuthenticationToken = @AuthenticationToken	
 
 	---To get the Agent or Admin office name.   
 	---The below code should be place before assigning Primary account to @IdAccount variable  
@@ -489,9 +492,9 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,HasConsultantBehaviour = (
 					CASE 
 						WHEN (
-								dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-consultant-behavior') = 1
-								OR dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-city-realty-consultant-behavior') = 1
-								OR dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-clearing-center-consultant-behavior') = 1
+								dbo.udf_IsUserAuthorizedByContext(b.IdAppUserContext, 'has-consultant-behavior') = 1
+								OR dbo.udf_IsUserAuthorizedByContext(b.IdAppUserContext, 'has-city-realty-consultant-behavior') = 1
+								OR dbo.udf_IsUserAuthorizedByContext(b.IdAppUserContext, 'has-clearing-center-consultant-behavior') = 1
 								)
 							THEN 1
 						ELSE 0
@@ -499,14 +502,14 @@ s have earned us a reputation as skilled property consultants with an effective 
 					)
 				,HasCityRealtyManagerBehaviour = (
 					CASE 
-						WHEN (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-city-realty-manager-behavior') = 1)
+						WHEN (dbo.udf_IsUserAuthorizedByContext(b.IdAppUserContext, 'has-city-realty-manager-behavior') = 1)
 							THEN 1
 						ELSE 0
 						END
 					)
 				,HasClearingCenterManagerBehaviour = (
 					CASE 
-						WHEN (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-clearing-center-manager-behavior') = 1)
+						WHEN (dbo.udf_IsUserAuthorizedByContext(b.IdAppUserContext, 'has-clearing-center-manager-behavior') = 1)
 							THEN 1
 						ELSE 0
 						END
@@ -527,7 +530,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 							ELSE @ProfileImageUrl
 							END
 					END
-				,IdAppUserContext = @IdAppUserContext
+				,IdAppUserContext = b.IdAppUserContext
 				,[Year] = DATEPART(YYYY, GETDATE())
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
@@ -630,9 +633,9 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,HasConsultantBehaviour = (
 					CASE 
 						WHEN (
-								dbo.udf_IsUserAuthorized(@IdAppuser, 'has-consultant-behavior') = 1
-								OR dbo.udf_IsUserAuthorized(@IdAppuser, 'has-city-realty-consultant-behavior') = 1
-								OR dbo.udf_IsUserAuthorized(@IdAppuser, 'has-clearing-center-consultant-behavior') = 1
+								dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-consultant-behavior') = 1
+								OR dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-city-realty-consultant-behavior') = 1
+								OR dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-clearing-center-consultant-behavior') = 1
 								)
 							THEN 1
 						ELSE 0
@@ -640,14 +643,14 @@ s have earned us a reputation as skilled property consultants with an effective 
 					)
 				,HasCityRealtyManagerBehaviour = (
 					CASE 
-						WHEN (dbo.udf_IsUserAuthorized(@IdAppuser, 'has-city-realty-manager-behavior') = 1)
+						WHEN (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-city-realty-manager-behavior') = 1)
 							THEN 1
 						ELSE 0
 						END
 					)
 				,HasClearingCenterManagerBehaviour = (
 					CASE 
-						WHEN (dbo.udf_IsUserAuthorized(@IdAppuser, 'has-clearing-center-manager-behavior') = 1)
+						WHEN (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-clearing-center-manager-behavior') = 1)
 							THEN 1
 						ELSE 0
 						END
@@ -676,5 +679,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_Utility_GetAgentByIdAppUserContext
+	ON [dbo].[usp_Utility_GetAgentByIdAppUserContext]
 	TO [crm]

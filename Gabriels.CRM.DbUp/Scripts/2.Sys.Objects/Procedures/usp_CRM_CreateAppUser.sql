@@ -87,11 +87,12 @@ BEGIN
 
 	IF (
 			NOT EXISTS (
-				SELECT *
-				FROM dbo.AppUser
-				WHERE IdRecord = @IdRecord
+				SELECT 1
+				FROM dbo.vw_AppUser_AppUserContexts
+				WHERE IdAgent = @IdRecord
 					AND IdAccountGroup = @IdAccountGroup
 					AND IdAccount = @IdAccount
+					AND DefaultContext = 1
 				)
 			)
 	BEGIN
@@ -99,11 +100,7 @@ BEGIN
 			[Email]
 			,[FirstName]
 			,[LastName]
-			,[Password]
-			,[IdAccount]
-			,[IdAccountGroup]
-			,[IdRecord]
-			,[RecordType]
+			,[Password]			
 			,[DateCreated]
 			,[AuthenticationToken]
 			,[LeadRoutingEnabled]
@@ -115,21 +112,14 @@ BEGIN
 			,[FacebookUrl]
 			,[TwitterUrl]
 			,[LinkedInUrl]
-			,[RealtorProfileUrl]
-			,[GTSAgentId]
-			,[AccountHierarchy]
+			,[RealtorProfileUrl]		
 			,[AuthorizeLoginAs]
 			)
 		SELECT [Email] = @Email
 			,[FirstName] = @FirstName
 			,[LastName] = ISNULL(@LastName, '')
-			,[Password] = @Password
-			,[IdAccount] = @IdAccount
-			,[IdAccountGroup] = @IdAccountGroup
-			,[IdRecord] = LOWER(@IdRecord)
-			,[RecordType] = 2
-			,-- ONLY AGENT will be created.
-			[DateCreated] = GETDATE()
+			,[Password] = @Password			
+			,[DateCreated] = GETDATE()
 			,[AuthenticationToken] = NEWID()
 			,[LeadRoutingEnabled] = @LeadRoutingEnabled
 			,[IdNotificationPreference] = @IdNotificationPreference
@@ -140,15 +130,12 @@ BEGIN
 			,[FacebookUrl] = @FacebookUrl
 			,[TwitterUrl] = @TwitterUrl
 			,[LinkedInUrl] = @LinkedInUrl
-			,[RealtorProfileUrl] = @RealtorProfileUrl
-			,[GTSAgentID] = @GTSAgentID
-			,[AccountHierarchy] = @AccountHierarchy
+			,[RealtorProfileUrl] = @RealtorProfileUrl			
 			,[AuthorizeLoginAs] = @AuthorizeLoginAs
 	END
 
 	SELECT @IdAppUser = IdAppUser
-		,@AuthenticationToken = AuthenticationToken
-		,@RecordType = RecordType
+		,@AuthenticationToken = AuthenticationToken		
 	FROM dbo.AppUser
 	WHERE Email = @Email
 
@@ -189,41 +176,17 @@ BEGIN
 		,2
 		,@AccountHierarchy
 
-	SET @IdAppUserContext = (SELECT IdAppUserContext FROM AppUser_Contexts WHERE IdAppuser = @IdAppuser AND IsDefault = 1)
+	SELECT @IdAppUserContext = IdAppUserContext FROM AppUser_Contexts WHERE IdAppuser = @IdAppuser AND IsDefault = 1
 
-	SELECT @IdAppUser AS IdAppUser, @IdAppUserContext AS IdAppUserContext
-
-	INSERT INTO AppUser_Contexts_Accounts (
-		IdAppUserContext
-		,IdAccountGroup
-		,IdAccount
-		,AccountHierarchy
-		)
-	SELECT IdAppUserContext
-		,IdAccountGroup
-		,IdAccount
-		,@AccountHierarchy
-	FROM AppUser_Contexts
-	WHERE IdAppUser = @IdAppUser
-	
-	UNION
-	
-	SELECT IdAppUserContext
-		,IdAccountGroup
-		,IdAccount
-		,@WebsiteAccountHierarchy
-	FROM AppUser_Contexts
-	WHERE @RecordType = 2
-		AND IdAppUser = @IdAppUser
+	SELECT @IdAppUser AS IdAppUser, @IdAppUserContext AS IdAppUserContext	
 
 	INSERT INTO AppUser_Context_Roles (
 		IdAppUserContext
 		,IdRole
 		)
-	SELECT IdAppUserContext
+	SELECT @IdAppUserContext
 		,@IdRole
-	FROM AppUser_Contexts
-	WHERE IdAppUser = @IdAppUser
+	
 
 	INSERT INTO UserActivateDeactivateLogs (
 			IdAppuser

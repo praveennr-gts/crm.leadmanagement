@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_AE_ProjectManager_CreateTask') IS NOT NULL
-	DROP PROCEDURE usp_AE_ProjectManager_CreateTask
-GO
-
-CREATE PROCEDURE [dbo].[usp_AE_ProjectManager_CreateTask]
+CREATE OR ALTER  PROCEDURE [dbo].[usp_AE_ProjectManager_CreateTask]
 	@IdWebsite INT = 452, -- Default it to Kuper SIR as this is the only client using AE
 	@IdParentTask INT = NULL,
 	@IdAgent VARCHAR(50) = NULL,
@@ -101,12 +97,13 @@ BEGIN
 			
 			;WITH StaffList AS(				
 				SELECT AP.IdAppUser, COUNT(T.IdTask) AS Cnt
-				FROM AppUser AP
+				FROM vw_AppUser_AppUserContexts AP
 					LEFT JOIN AE_Tasks T
 					ON AP.IdAppUser = T.Assignee
 				WHERE AP.IdAccount IN(SELECT IdAccount FROM Cache_ParentAccounts WHERE IdWebsite = @IdWebsite)
 					AND RecordType>=3 and Active='Y'
 					AND AP.IdAppUser <> (SELECT DefaultAssignee FROM AE_Project_Config WHERE IdWebsite = @IdWebsite)
+					AND DefaultContext = 1
 				GROUP BY AP.IdAppUser
 			)
 			
@@ -146,5 +143,6 @@ BEGIN
     
 END
 GO
-GRANT EXEC ON dbo.usp_AE_ProjectManager_CreateTask TO crm
+GRANT EXEC ON dbo.usp_AE_ProjectManager_CreateTask 
+TO CRM
 GO

@@ -14,7 +14,7 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 			CreateMap<QuickSearchResultItemInfo, QuickSearchResultItem>();
 
 			CreateMap<Contact, QuickSearchResultItem>()
-				.ForMember(dst => dst.Id, map => map.ResolveUsing(src => src.IdLead > 0 ? src.IdLead : src.IdContact))
+				.ForMember(dst => dst.Id, map => map.ResolveUsing(src => src.IdContact))
 				.ForMember(dst => dst.Title, map => map.ResolveUsing(src => StringFormatters.JoinStrings(new[] { src.FirstName, src.LastName})))
 				.ForMember(dst => dst.SubTitle, map => map.ResolveUsing(src => src.Emails?.FirstOrDefault(item => item.Primary) != null ? src.Emails.FirstOrDefault(item => item.Primary)?.Email : null));
 		}

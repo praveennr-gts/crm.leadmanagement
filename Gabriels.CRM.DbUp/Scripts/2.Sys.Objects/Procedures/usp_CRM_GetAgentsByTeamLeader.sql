@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetAgentsByTeamLeader') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetAgentsByTeamLeader
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetAgentsByTeamLeader] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetAgentsByTeamLeader] @IdAppUserContext INT
 	,@SearchTerm VARCHAR(50) = NULL
 	,@MaxNoOfAgents INT = 50
 AS
@@ -22,12 +18,13 @@ BEGIN
 	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT TOP (@MaxNoOfAgents) a.FirstName + ' ' + a.LastName AS AgentName
-		,a.IdRecord AS IdAgent
-	FROM AppUser a
-	INNER JOIN TeamAgentAssociation b ON a.IdRecord = b.IdAgent
+		,a.IdAgent AS IdAgent
+	FROM dbo.vw_AppUser_AppUserContexts a
+	INNER JOIN TeamAgentAssociation b ON a.IdAgent = b.IdAgent
 	INNER JOIN Team c ON b.IdTeam = c.IdTeam
 	WHERE c.Active = 'Y'
 		AND a.Active = 'Y'
+		AND a.DefaultContext = 1
 		AND b.IdTeam IN (
 			SELECT IdTeam
 			FROM TeamAgentAssociation

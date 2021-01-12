@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_ProcessDripEmailQueue') IS NOT NULL
-	DROP PROCEDURE usp_Utility_ProcessDripEmailQueue
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_ProcessDripEmailQueue] @IdClient INT = 0
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_ProcessDripEmailQueue] @IdClient INT = 0
 AS
 BEGIN
 	DECLARE @ReadyToProcess INT
@@ -48,8 +44,8 @@ BEGIN
 		,DateCreated = a.DateCreated
 	INTO #Queue_DripEmail
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
-	INNER JOIN AppUser b WITH (NOLOCK)
-		ON a.AuthenticationToken = b.AuthenticationToken
+	INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK)
+		ON a.AuthenticationToken = b.AuthenticationToken AND b.DefaultContext = 1
 	INNER JOIN Cache_ParentAccounts c
 		ON b.IdAccountGroup = c.IdAccountGroup AND b.IdAccount = c.IdAccount
 	LEFT JOIN Configuration_Client_QueueEmail_Table d
@@ -90,7 +86,7 @@ BEGIN
 		,IdWebsite = c.ClientIdWebSite
 		,PublicAccessToken = CM.PublicAccessToken
 	FROM #Queue_DripEmail a WITH (NOLOCK)
-	LEFT JOIN dbo.AppUser b WITH (NOLOCK) ON a.AuthenticationToken = b.AuthenticationToken
+	LEFT JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.AuthenticationToken = b.AuthenticationToken AND DefaultContext = 1
 	LEFT JOIN dbo.Cache_ParentAccounts c WITH (NOLOCK) ON b.IdAccountGroup = c.IdAccountGroup
 		AND b.IdAccount = c.IdAccount
 	LEFT JOIN dbo.Campaign_MassEmail CM WITH (NOLOCK) ON a.IdCampaign = CM.IdCampaign

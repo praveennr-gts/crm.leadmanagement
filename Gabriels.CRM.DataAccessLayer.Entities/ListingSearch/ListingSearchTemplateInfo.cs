@@ -6,6 +6,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingSearch
 	{
 		public int IdTemplate { get; set; }
 		public string TemplateName { get; set; }
-		public int AlertType { get; set; }
+		public int IdAlertType { get; set; }
 	}
 }
