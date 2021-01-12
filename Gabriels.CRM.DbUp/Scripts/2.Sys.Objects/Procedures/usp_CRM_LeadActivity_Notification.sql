@@ -129,7 +129,7 @@ BEGIN
 
 		IF EXISTS (
 				SELECT TOP 1 1
-				FROM RenterBudget
+				FROM RenterPreference
 				WHERE IdContact = @IdContact
 				)
 		BEGIN
