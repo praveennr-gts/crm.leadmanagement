@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('ext.vw_ListingAlert_ListingAlerts') IS NOT NULL
+IF OBJECT_ID('ext.[vw_ListingAlert_ListingAlerts]') IS NOT NULL
 	DROP VIEW [ext].[vw_ListingAlert_ListingAlerts]
 GO
 
@@ -26,7 +26,7 @@ SELECT Frequency
 	,IdAppUser
 	,IdCampaign
 	,IdTemplate
-	,AlertType
+	,IdAlertType
 	,ScheduleType
 FROM [ext].[vw_ListingAlerts]
 GO

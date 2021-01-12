@@ -193,6 +193,14 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			});
 		}
 		
+		public async Task<IEnumerable<AlertTypeInfo>> GetAlertTypesAsync(int idWebsite)
+		{
+			return await QueryAsync<AlertTypeInfo>("usp_Configuration_GetAlertTypes", new
+			{
+				IdWebsite = idWebsite
+			});
+		}
+		
 		public async Task<IEnumerable<LevelOfInterestInfo>> GetLevelOfInterestAsync(int idWebsite)
 		{
 			return await QueryAsync<LevelOfInterestInfo>("usp_Configuration_GetLevelOfInterest ", new

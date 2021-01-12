@@ -82,6 +82,7 @@ namespace LeadManagement.ajax
 		private const string CreateComingSoonPropertyWebsiteRequest = "CreateComingSoonPropertyWebsiteRequest";
 		private const string CreatePropertyWebsiteRequest = "CreatePropertyWebsiteRequest";
 		private const string GetPropertyWebsiteThemes = "GetPropertyWebsiteThemes";
+		private const string ExtendPropertyWebsiteExpirationDate = "ExtendPropertyWebsiteExpirationDate";
 		private const string AppendRecordLookup = "AppendRecordLookup";
 		private const string GetListingRawDataById = "GetListingRawDataById";
 		private const string GetMarketPulseData = "GetMarketPulseData";
@@ -1650,18 +1651,9 @@ namespace LeadManagement.ajax
                     {
 						requestType =  (PropertyWebsiteRequestType)requestTypeValue;
 					}
-					
-					
+
 					// handle the default on DB
 
-					if (string.IsNullOrEmpty(idListing))
-					{
-						return new ProcessActionResult
-						{
-							Status = false,
-							Message = "Bad Parameters"
-						};
-					}
 
 					var listingType = ActionParameters.GetInt("listingtype");
 					//var ListingTypeEnum = { ACTIVE: 1, EXPIRED: 2, POCKET: 3, OFFLINE:4 };
@@ -1679,6 +1671,8 @@ namespace LeadManagement.ajax
 							idListing += "-expired";
 							break;
 					}
+
+					
 
 					var idTemplate = ActionParameters.Exists("IdTemplate")
 						? ActionParameters.GetInt("IdTemplate")
@@ -1705,6 +1699,49 @@ namespace LeadManagement.ajax
 						Status = true,
 						Data = new {themes}
 					};
+				}
+
+				case ExtendPropertyWebsiteExpirationDate:
+				{
+						var idPropertyWebsite = ActionParameters.GetInt("IdPropertyWebsite");
+						var idListing = ActionParameters.GetString("IdListing");
+						var listingAddress = ActionParameters.GetString("ListingAddress");
+
+						try
+						{
+							if (!(ActionParameters.Exists("IdPropertyWebsite") && idPropertyWebsite > 0) 
+							|| String.IsNullOrEmpty(idListing)
+							|| String.IsNullOrEmpty(listingAddress))
+							{
+								return new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								};
+							}
+
+							
+							var propertyWebsite = await PropertyWebsiteBL.ExtendPropertyWebsiteExpirationDateAsync(idPropertyWebsite, idListing, listingAddress);
+
+							return new ProcessActionResult
+							{
+								Status = true,
+								Data = new { propertyWebsite }
+							};
+						}
+						catch(Exception ex)
+						{
+							//error
+							ExceptionLogger.LogException(new CRMException(
+								$"ExtendPropertyWebsiteExpirationDate {idPropertyWebsite}", ex));
+							return new ProcessActionResult
+							{
+								Status = false,
+								Message = "Error processing request"
+							};							
+
+						}
+						
 				}
 
 				case GetPropertyWebsite:

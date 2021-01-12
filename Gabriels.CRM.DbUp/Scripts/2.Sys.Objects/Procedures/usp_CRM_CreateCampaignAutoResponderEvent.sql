@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_CreateCampaignAutoResponderEvent') IS NOT NULL
-	DROP PROCEDURE usp_CRM_CreateCampaignAutoResponderEvent
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_CreateCampaignAutoResponderEvent] -- 563,562,'test','test',1630835,3319800,1,'test',10,'564-54736'
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateCampaignAutoResponderEvent] -- 563,562,'test','test',1630835,3319800,1,'test',10,'564-54736'
 	@PrimaryAccount INT
 	,@IdAccountGroup INT
 	,@LeadFlag VARCHAR(MAX)
@@ -156,6 +152,7 @@ BEGIN
 		WHERE dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @PrimaryAccount
 			AND IdAccountGroup = @IdAccountGroup
 			AND IdAgent = @IdAgent
+			AND IsDefault = 1
 
 		IF @IdAccountGroup = 10
 			AND @PrimaryAccount = 83246
@@ -177,6 +174,7 @@ BEGIN
 						AND RecordType = 4
 						)
 					)
+				AND DefaultContext  = 1
 
 		--------------------------------------------
 		-- Create Campaign
@@ -210,10 +208,11 @@ BEGIN
 		SET @IdCampaign = SCOPE_IDENTITY()
 
 		SELECT @AuthenticationToken = AuthenticationToken
-		FROM dbo.AppUser WITH (NOLOCK)
+		FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 		WHERE dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @PrimaryAccount
 			AND IdAccountGroup = @IdAccountGroup
-			AND IdRecord = @IdAgent
+			AND IdAgent = @IdAgent
+			AND DefaultContext = 1
 
 		IF @IdAccountGroup = 10
 			AND @PrimaryAccount = 83246
@@ -222,7 +221,7 @@ BEGIN
 
 		IF ISNULL(@AuthenticationToken, '') = ''
 			SELECT @AuthenticationToken = AuthenticationToken
-			FROM dbo.AppUser WITH (NOLOCK)
+			FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 			WHERE (
 					(
 						IdAccount = @PrimaryAccount
@@ -235,9 +234,7 @@ BEGIN
 						AND RecordType = 4
 						)
 					)
-
-		IF @IdAccountGroup = 567
-			SET @AuthenticationToken = '8D956F87-7072-4345-A768-89C962CC58F9'
+					AND DefaultContext = 1
 
 		EXEC dbo.usp_Utility_PushDripCampaignQueue @IdContacts = @IdContact
 			,-- varchar(max)

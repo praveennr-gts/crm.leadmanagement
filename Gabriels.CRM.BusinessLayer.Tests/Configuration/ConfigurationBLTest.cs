@@ -778,6 +778,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			Assert.IsNotNull(result);
 		}
 
+
 		[Test]
 		public void Test_GetListingEntryTypesAsync()
 		{
@@ -792,6 +793,25 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 
 			//Act
 			var result = configurationBL.GetListingEntryTypesAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+		
+		[Test]
+		public async Task Test_GetAlertTypesAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			configurationDAL.Setup(dal => dal.GetAlertTypesAsync(It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<AlertTypeInfo>>(new List<AlertTypeInfo>()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+
+			//Act
+			var result = configurationBL.GetAlertTypesAsync();
 
 			//Assert
 			Assert.IsNotNull(result);

@@ -310,7 +310,7 @@ BEGIN
 			,EmailBounced = ISNULL(h.CNT, 0)
 			,CreatorName = ISNULL(AUP.FirstName + ' ' + AUP.LastName, '')
 			,SerializedSearchParameters = a.SerializedSearchParameters
-			,AlertType = ISNULL(a.AlertType, 5)
+			,IdAlertType = ISNULL(a.IdAlertType, 5)
 			,IdTemplate = a.IdTemplate
 			,TemplateName = el.Name
 		FROM [ext].[vw_ListingAlerts] a WITH (NOLOCK)
@@ -499,9 +499,7 @@ BEGIN
 		ORDER BY a.Name
 	END
 END
-
 GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_GetCampaigns
 	TO [crm]

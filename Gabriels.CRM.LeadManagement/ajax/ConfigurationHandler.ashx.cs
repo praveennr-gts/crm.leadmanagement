@@ -37,6 +37,7 @@ namespace LeadManagement.ajax
 		private const string GetBuyerTypes = "GetBuyerTypes";
 		private const string GetContactManagerColumnsConfiguration = "GetContactManagerColumnsConfiguration";
 		private const string GetListingEntryTypes = "GetListingEntryTypes";
+		private const string GetAlertTypes = "GetAlertTypes";
 		private const string GetLevelOfInterest = "GetLevelOfInterest";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -370,6 +371,15 @@ namespace LeadManagement.ajax
 						{
 							entryTypes = await ConfigurationBL.GetListingEntryTypesAsync()
 						}
+					};
+				}
+				case GetAlertTypes:
+				{
+					var results = await ConfigurationBL.GetAlertTypesAsync();
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new { alertTypes = results }
 					};
 				}
 				case GetLevelOfInterest:

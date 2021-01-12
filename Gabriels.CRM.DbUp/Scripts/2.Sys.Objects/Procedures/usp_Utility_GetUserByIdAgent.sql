@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_GetUserByIdAgent') IS NOT NULL
-	DROP PROCEDURE usp_Utility_GetUserByIdAgent
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_GetUserByIdAgent] 
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetUserByIdAgent] 
 	@IdAgent VARCHAR(50)
 AS
 BEGIN
@@ -16,7 +12,7 @@ BEGIN
 	DECLARE @AuthenticationToken VARCHAR(500)
 
 	SELECT @AuthenticationToken = AuthenticationToken
-		FROM AppUser WHERE IdRecord = @IdAgent
+		FROM dbo.vw_AppUser_AppUserContexts WHERE IdAgent = @IdAgent AND DefaultContext = 1
 
 	EXEC usp_Utility_GetAgentByIdAgentOrAuthenticationToken @AuthenticationToken
 
