@@ -4,23 +4,20 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetAgentsDetailsBySharedIdAppUsers') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetAgentsDetailsBySharedIdAppUsers
-GO
-
-CREATE PROCEDURE usp_CRM_GetAgentsDetailsBySharedIdAppUsers @IdAppUser INT
+CREATE OR ALTER PROCEDURE usp_CRM_GetAgentsDetailsBySharedIdAppUsers @IdAppUser INT
 	,@SharedIdAppUsers IntTVP READONLY
 AS
 BEGIN
 	SELECT a.IdAppUser
-		,a.IdRecord AS IdAgent
+		,a.IdAgent
 		,AgentName = ISNULL(a.FirstName, '') + ' ' + ISNULL(a.LastName, '')
-	FROM AppUser a
+	FROM dbo.vw_AppUser_AppUserContexts a
 	INNER JOIN @SharedIdAppUsers b ON a.IdAppUser = b.Value
 	INNER JOIN Cache_Agent c ON a.IdAccountGroup = c.IdAccountGroup
 		AND a.IdAccount = c.IdAccount
-		AND a.IdRecord = c.IdAgent
-	WHERE a.Active = 'Y'
+		AND a.IdAgent = c.IdAgent
+	WHERE a.Active = 'Y' 
+		AND a.DefaultContext = 1
 END
 
 GO

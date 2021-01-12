@@ -3,11 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_PMP_ReassignParentTask') IS NOT NULL
-    DROP PROCEDURE usp_PMP_ReassignParentTask
-GO
-
-CREATE PROCEDURE [dbo].[usp_PMP_ReassignParentTask]-- 3,1023,3
+CREATE OR ALTER PROCEDURE [dbo].[usp_PMP_ReassignParentTask]-- 3,1023,3
 @IdAppUser INT,
 @IdTask INT,
 @NewAssigneeID INT
@@ -34,7 +30,7 @@ BEGIN TRY
 	SELECT @Assignee=Assignee ,@ExistingStatus=IdStatus,@IdTaskType=IdTaskType,
 	@IdCreator=CreatedBy,@Watchers=Watchers FROM dbo.Project_Tasks WHERE IdTask=@IdTask
 
-	SELECT @RecordType=Recordtype From AppUser WHERE IdAppUser=@IdappUser
+	SELECT @RecordType=Recordtype From dbo.AppUser_Contexts WHERE IdAppUser=@IdappUser AND IsDefault = 1
 
 	-- Checking whether it's a parent task
 		IF @IdTaskType NOT IN(9,3)

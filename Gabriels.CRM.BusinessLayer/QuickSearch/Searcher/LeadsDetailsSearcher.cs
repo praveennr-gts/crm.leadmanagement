@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
+using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.QuickSearch;
 using Gabriels.CRM.Common.Authorization;
 
@@ -36,7 +37,11 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch.Searcher
 				contactTypes: contactTypes.Where(c => !string.IsNullOrEmpty(c.LeadType))
 			);
 
-			return Mapper.Map<IEnumerable<QuickSearchResultItem>>(results);
+			return results?.ToList().ConvertAll(item => Mapper.Map<QuickSearchResultItem>(item,
+				opt => opt.AfterMap((source, dest) =>
+				{
+					((QuickSearchResultItem)dest).Id = ((Contact)source).IdLead.ToString();
+				}))) ?? Enumerable.Empty<QuickSearchResultItem>();
 		}
 	}
 }

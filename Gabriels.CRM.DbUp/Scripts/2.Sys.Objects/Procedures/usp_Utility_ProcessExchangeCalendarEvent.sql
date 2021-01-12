@@ -4,17 +4,13 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_ProcessExchangeCalendarEvent') IS NOT NULL
-	DROP PROCEDURE usp_Utility_ProcessExchangeCalendarEvent
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_ProcessExchangeCalendarEvent] @AuthenticationToken VARCHAR(200) = NULL
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_ProcessExchangeCalendarEvent] @AuthenticationToken VARCHAR(200) = NULL
 	,@SyncProviderType INT = 1
 AS
 BEGIN
 	SELECT CASE 
 			WHEN au.RecordType = 2
-				THEN au.IdRecord
+				THEN au.IdAgent
 			ELSE ''
 			END AS 'IdAgent'
 		,[dbo].[udf_CRM_GetPrimaryAccount](au.IdAccountGroup, au.IdAccount) AS IdAccount
@@ -34,7 +30,8 @@ BEGIN
 		,ISNULL(ce.ExternalSyncId, '') AS ExternalSyncId
 		,ISNULL(a.DateModified, '') AS DateModified
 	FROM dbo.CalendarEvent a WITH (NOLOCK)
-	INNER JOIN dbo.AppUser au WITH (NOLOCK) ON a.IdAppUser = au.IdAppUser
+	INNER JOIN dbo.vw_AppUser_AppUserContexts au WITH (NOLOCK) ON a.IdAppUser = au.IdAppUser
+		AND DefaultContext = 1
 	INNER JOIN dbo.AppUser_ExchangeSync ag WITH (NOLOCK) ON au.IdAppUser = ag.IdAppUser
 	LEFT JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
 	LEFT JOIN dbo.Contact c WITH (NOLOCK) ON b.IdContact = c.IdContact

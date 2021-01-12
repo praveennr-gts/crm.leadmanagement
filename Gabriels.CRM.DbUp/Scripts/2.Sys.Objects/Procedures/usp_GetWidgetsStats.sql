@@ -60,13 +60,14 @@ BEGIN
 				a.IdAppUser IN (
 					-- Company public event  
 					SELECT IdAppUser
-					FROM dbo.AppUser WITH (NOLOCK)
+					FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 					WHERE IdAccountGroup = @IdAccountGroup
 						AND (
 							IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 							OR IdAccount = 0
 							)
-						AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar-public-events') = 1
+						AND DefaultContext = 1
+						AND dbo.udf_IsUserAuthorizedByContext(IdAppUserContext, 'view-calendar-public-events') = 1
 					)
 				AND a.IsPrivate = 'N'
 				)

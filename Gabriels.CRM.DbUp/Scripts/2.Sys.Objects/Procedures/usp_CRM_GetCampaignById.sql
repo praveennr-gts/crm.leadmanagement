@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetCampaignById') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetCampaignById
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetCampaignById] @IdCampaign INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetCampaignById] @IdCampaign INT
 	,@IdAppUserContext INT = NULL
 	,@Status INT = NULL
 AS
@@ -81,7 +77,7 @@ BEGIN
 				,DateUnsubscribed = f.LastDateValidated
 				,EmailBounced = ISNULL(i.CNT, 0)
 				,a.SerializedSearchParameters
-				,a.AlertType
+				,a.IdAlertType
 				,a.IdTemplate
 				,TemplateName = et.Name
 				,a.ScheduleType
@@ -152,10 +148,7 @@ BEGIN
 		END
 	END
 END
-
-
 GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_GetCampaignById
 	TO [crm]

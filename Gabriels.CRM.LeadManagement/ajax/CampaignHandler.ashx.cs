@@ -417,7 +417,7 @@ namespace LeadManagement.ajax
 							idContacts,
 							ActionParameters.GetInt("Frequency"),
 							ActionParameters.GetInt("IdTemplate"),
-							ActionParameters.GetInt("AlertType"),
+							ActionParameters.GetInt("IdAlertType"),
 							xmlFilters,
 							ActionParameters.GetBoolorNull("active"));
 					}
@@ -503,11 +503,11 @@ namespace LeadManagement.ajax
 
 				case GetListingSearchTemplates:
 				{
-						var alertType = ActionParameters.GetIntOrNull("alertType");
+						var idAlertType = ActionParameters.GetIntOrNull("idAlertType");
 
 						var templates = ShouldMockData
 							? new List<ListingSearchTemplate>(Builder<ListingSearchTemplate>.CreateListOfSize(10).Build())
-							: await ListingSearchTemplatesBL.GetListingSearchTemplatesAsync(alertType);
+							: await ListingSearchTemplatesBL.GetListingSearchTemplatesAsync(idAlertType);
 
 						return new ProcessActionResult
 						{
@@ -713,7 +713,9 @@ namespace LeadManagement.ajax
 						currentUser.IdUser, //question what is the meaning of IdAgent and CreatedBy???
 						ActionParameters.GetString("Name"),
 						idContacts,
-						ActionParameters.GetIntOrNull("Frequency"));
+						ActionParameters.GetIntOrNull("Frequency"),
+						ActionParameters.GetIntOrNull("IdAlertType"),
+						ActionParameters.GetIntOrNull("IdTemplate"));
 
 					return new ProcessActionResult
 					{

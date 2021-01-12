@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_RefreshClientUTCOffset') IS NOT NULL
-	DROP PROCEDURE usp_RefreshClientUTCOffset
-GO
-
-CREATE PROCEDURE [dbo].[usp_RefreshClientUTCOffset]
+CREATE OR ALTER PROCEDURE [dbo].[usp_RefreshClientUTCOffset]
 AS
 BEGIN
 	-----------------Update the offset time ----------------------------------------
@@ -76,6 +72,7 @@ BEGIN
 					FROM vw_AppUser_AppUserContexts a
 					INNER JOIN Cache_ParentAccounts b ON a.IdAccountGroup = b.IdAccountGroup
 						AND a.IdAccount = b.IdAccount
+						AND a.DefaultContext = 1
 					WHERE b.IdWebsite = @IdWebsite
 					) dd
 
@@ -204,9 +201,10 @@ BEGIN
 				INTO #TEMP1
 				FROM (
 					SELECT a.*
-					FROM Appuser a
+					FROM dbo.vw_AppUser_AppUserContexts a
 					INNER JOIN Cache_ParentAccounts b ON a.IdAccountGroup = b.IdAccountGroup
-						AND a.IdAccount = b.IdAccount
+						AND a.IdAccount = b.IdAccount 
+						AND a.DefaultContext = 1
 					WHERE b.IdWebsite = @IdWebsite
 					) dd
 
