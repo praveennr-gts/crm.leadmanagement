@@ -476,84 +476,84 @@ BEGIN
 		,dbo.[udf_CRM_GetContactBuyersRank](IdContact, NULL) AS 'Rank'
 	FROM BuyerPreference
 
-	SELECT IdLevelOfInterest
-	FROM LandlordPreference
+	SELECT IdListingPreference
+		,IdListing
+		,Address1
+		,Address2
+		,Country
+		,[State]
+		,City
+		,Zip
+		,Bedrooms
+		,Bathrooms
+		,MinPrice
+		,MaxPrice
+		,CASE 
+			WHEN ISNULL(IdListing, '') <> ''
+				THEN 1
+			ELSE 0
+			END AS Active
+	FROM SellerListingPreference WITH (NOLOCK)
 	WHERE IdContact = @IdContact
-
-	SELECT IdLevelOfInterest
-	FROM RenterPreference
-	WHERE IdContact = @IdContact
+	ORDER BY Address1
 
 	SELECT IdLevelOfInterest
 	FROM SellerPreference
 	WHERE IdContact = @IdContact
 
+	SELECT IdListingPreference
+		,IdListing
+		,Address1
+		,Address2
+		,Country
+		,[State]
+		,City
+		,Zip
+		,Bedrooms
+		,Bathrooms
+		,MinPrice
+		,MaxPrice
+		,CASE 
+			WHEN ISNULL(IdListing, '') <> ''
+				THEN 1
+			ELSE 0
+			END AS Active
+	FROM RenterListingPreference WITH (NOLOCK)
+	WHERE IdContact = @IdContact
+	ORDER BY Address1
+
 	SELECT Budget
 	FROM RenterPreference
 	WHERE IdContact = @IdContact
 
-	SELECT IdListingPreference AS LandlordPreference_IdListingPreference
-		,IdListing AS LandlordPreference_IdListing
-		,Address1 AS LandlordPreference_Address1
-		,Address2 AS LandlordPreference_Address2
-		,Country AS LandlordPreference_Country
-		,[State] AS LandlordPreference_State
-		,City AS LandlordPreference_City
-		,Zip AS LandlordPreference_Zip
-		,Bedrooms AS LandlordPreference_Bedrooms
-		,Bathrooms AS LandlordPreference_Bathrooms
-		,MinPrice AS LandlordPreference_MinPrice
-		,MaxPrice AS LandlordPreference_MaxPrice
+	SELECT IdLevelOfInterest
+	FROM RenterPreference
+	WHERE IdContact = @IdContact	
+
+	SELECT IdListingPreference
+		,IdListing
+		,Address1
+		,Address2
+		,Country
+		,[State]
+		,City
+		,Zip
+		,Bedrooms
+		,Bathrooms
+		,MinPrice
+		,MaxPrice
 		,CASE 
 			WHEN ISNULL(IdListing, '') <> ''
 				THEN 1
 			ELSE 0
-			END AS LandlordPreference_Active
+			END AS Active
 	FROM LandlordListingPreference WITH (NOLOCK)
 	WHERE IdContact = @IdContact
 	ORDER BY Address1
 
-	SELECT IdListingPreference AS SellerPreference_IdListingPreference
-		,IdListing AS SellerPreference_IdListing
-		,Address1 AS SellerPreference_Address1
-		,Address2 AS SellerPreference_Address2
-		,Country AS SellerPreference_Country
-		,[State] AS SellerPreference_State
-		,City AS SellerPreference_City
-		,Zip AS SellerPreference_Zip
-		,Bedrooms AS SellerPreference_Bedrooms
-		,Bathrooms AS SellerPreference_Bathrooms
-		,MinPrice AS SellerPreference_MinPrice
-		,MaxPrice AS SellerPreference_MaxPrice
-		,CASE 
-			WHEN ISNULL(IdListing, '') <> ''
-				THEN 1
-			ELSE 0
-			END AS SellerPreference_Active
-	FROM SellerListingPreference WITH (NOLOCK)
+	SELECT IdLevelOfInterest
+	FROM LandlordPreference
 	WHERE IdContact = @IdContact
-	ORDER BY Address1
-
-	SELECT IdListingPreference AS RenterPreference_IdListingPreference
-		,IdListing AS RenterPreference_IdListing
-		,Address1 AS RenterPreference_Address1
-		,Address2 AS RenterPreference_Address2
-		,Country AS RenterPreference_Country
-		,[State] AS RenterPreference_State
-		,City AS RenterPreference_City
-		,Zip AS RenterPreference_Zip
-		,Bedrooms AS RenterPreference_Bedrooms
-		,Bathrooms AS RenterPreference_Bathrooms
-		,MinPrice AS RenterPreference_MinPrice
-		,MaxPrice AS RenterPreference_MaxPrice
-		,CASE 
-			WHEN ISNULL(IdListing, '') <> ''
-				THEN 1
-			ELSE 0
-			END AS RenterPreference_Active
-	FROM RenterListingPreference WITH (NOLOCK)
-	WHERE IdContact = @IdContact
-	ORDER BY Address1
 
 	IF (@IsAdminMode = 0)
 		EXEC usp_CRM_GetContactListings @IdLead
