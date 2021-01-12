@@ -51,7 +51,7 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 
 				foreach (T item in enumerable)
 				{
-					var row = (from column in columnNames select readableProperties.SingleOrDefault(prop => prop.Name.Equals(column)) into property where property != null select property.GetValue(item)).ToList();
+					var row = (from column in columnNames select readableProperties.SingleOrDefault(prop => prop.Name.Equals(column)) into property where property != null select property.GetValue(item)).ToArray();
 					dataTable.Rows.Add(row);
 				}
 			}

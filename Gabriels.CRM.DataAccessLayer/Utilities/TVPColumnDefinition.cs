@@ -277,9 +277,7 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(ListingPreferenceInfo.Bedrooms),
 			nameof(ListingPreferenceInfo.Bathrooms),
 			nameof(ListingPreferenceInfo.MinPrice),
-			nameof(ListingPreferenceInfo.MaxPrice),
-
-			nameof(ListingPreferenceInfo.Action)
+			nameof(ListingPreferenceInfo.MaxPrice)
 		};
 
 		public static List<string> ContactPreference { get; } = new List<string>

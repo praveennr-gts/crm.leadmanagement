@@ -16,6 +16,5 @@
 
 		public int IdListingPreference { get; set; }
 		public bool Active { get; set; }
-		public string Action { get; set; }
 	}
 }

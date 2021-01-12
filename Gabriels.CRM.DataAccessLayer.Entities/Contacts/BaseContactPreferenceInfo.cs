@@ -8,16 +8,15 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 
 		public int? IdLevelOfInterest { get; set; }
 
+		public decimal? Budget { get; set; }
+
 
 		public BaseContactPreferenceInfo() => ListingPreferences = new List<ListingPreferenceInfo>();
 	}
 
 	public class LandlordPreferenceInfo : BaseContactPreferenceInfo { }
 
-	public class RenterPreferenceInfo : BaseContactPreferenceInfo 
-	{
-		public decimal? Budget { get; set; }
-	}
+	public class RenterPreferenceInfo : BaseContactPreferenceInfo { }
 
 	public class SellerPreferenceInfo : BaseContactPreferenceInfo { }
 }
