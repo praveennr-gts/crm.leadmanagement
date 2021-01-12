@@ -4,18 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF EXISTS (
-		SELECT 1
-		FROM sysobjects
-		WHERE id = object_id(N'[dbo].[usp_Utility_GetSSOMetaDataByAuthenticationToken]')
-			AND OBJECTPROPERTY(id, N'IsProcedure') = 1
-		)
-BEGIN
-	DROP PROCEDURE [dbo].[usp_Utility_GetSSOMetaDataByAuthenticationToken]
-END
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_GetSSOMetaDataByAuthenticationToken] @AuthenticationToken VARCHAR(500)
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetSSOMetaDataByAuthenticationToken] @AuthenticationToken VARCHAR(500)
 	,@IdSSOProvider INT = 0
 AS
 BEGIN
@@ -192,8 +181,10 @@ BEGIN
 			,UserId = b.Email
 			,EmailAddress = b.Email
 		FROM TMP_KuperSIR_DotLoop_SSO a
-		INNER JOIN AppUser b ON A.IdAppuser = B.IdAppUser
+		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON A.IdAppuser = B.IdAppUser
 		WHERE A.IdAppuser = @IdAppUser
+		AND b.DefaultContext = 1
+
 	END
 
 	IF @IdSSOProvider = 50

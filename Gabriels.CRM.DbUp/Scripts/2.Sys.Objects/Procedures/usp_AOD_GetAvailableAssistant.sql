@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_AOD_GetAvailableAssistant') IS NOT NULL
-	DROP PROCEDURE usp_AOD_GetAvailableAssistant
-GO
-
-CREATE PROCEDURE [dbo].[usp_AOD_GetAvailableAssistant] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_AOD_GetAvailableAssistant] @IdAppUserContext INT
 	,@AODRequests dbo.type_AODTaskRequests READONLY
 	,@IncludeBreakdown BIT = 0
 AS
@@ -71,7 +67,7 @@ BEGIN
 		SELECT AA.IdAppUser
 			,LTRIM(RTRIM(ISNULL(AP.FirstName, '') + ' ' + ISNULL(AP.LastName, ''))) AS [Name]
 		FROM AOD_AssistantAvailability AA
-		INNER JOIN AppUser AP ON AA.IdAppUser = AP.IdAppUser
+		INNER JOIN dbo.vw_AppUser_AppUserContexts AP ON AA.IdAppUser = AP.IdAppUser
 		INNER JOIN AOD_Assistants A ON A.IdAppUser = AP.IdAppUser
 		WHERE 1 = 1
 			-- check availability type
@@ -100,6 +96,7 @@ BEGIN
 			-- check that users belong to the same account and account group
 			AND AP.IdAccountGroup = @IdAccountGroup
 			AND AP.IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+			AND AP.DefaultContext = 1
 		) AA
 
 	-- return the matched data

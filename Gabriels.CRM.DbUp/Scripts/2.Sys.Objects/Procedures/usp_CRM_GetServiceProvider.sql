@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetServiceProvider') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetServiceProvider
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetServiceProvider] 
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetServiceProvider] 
 	 @IdAppUserContext INT
 	,@IdServiceProviderCategory INT = NULL
 AS
@@ -30,13 +26,11 @@ BEGIN
 		,@Adminuser BIT = 0
 		,@IdAppUser INT
 
-	SELECT @IdAccountgroup = b.IdAccountGroup
-		,@IdAccount = b.IdAccount
-		,@RecordType = a.RecordType
-		,@IdAppUser = a.IdAppUser
-	FROM Appuser a WITH (NOLOCK)
-	INNER JOIN AppUser_Contexts b
-	ON a.IdAppuser = b.IdAppUser
+	SELECT @IdAccountgroup = IdAccountGroup
+		,@IdAccount = IdAccount
+		,@RecordType = RecordType
+		,@IdAppUser = IdAppUser
+	FROM vw_AppUser_AppUserContexts  WITH (NOLOCK)	
 	WHERE IdAppUserContext  = @IdAppUserContext
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)

@@ -499,7 +499,7 @@ namespace Gabriels.CRM.LeadManagement
             List<IntValue> idContacts,
             int frequency,
 			int idTemplate, 
-			int alertType,
+			int idAlertType,
             string serializedSearchParameters,
             bool? active
         )
@@ -513,7 +513,7 @@ namespace Gabriels.CRM.LeadManagement
                 new SqlParameter("@SerializedSearchParameters", serializedSearchParameters),
                 new SqlParameter("@IdAccountGroup", idAccountGroup),
 				new SqlParameter("@IdTemplate", idTemplate),
-				new SqlParameter("@AlertType", alertType),
+				new SqlParameter("@IdAlertType", idAlertType),
 				new SqlParameter("@CreatedBy", createdBy),
                 new SqlParameter("@Active", active),
             };
@@ -584,7 +584,7 @@ namespace Gabriels.CRM.LeadManagement
         #region Update Listing Search Campaign
 
         public static bool UpdateListingSearchCampaign(int idAppUser, int idAccountGroup, int idCampaign,
-            string idAgent, string name, List<IntValue> idContacts, int? frequency)
+            string idAgent, string name, List<IntValue> idContacts, int? frequency, int? idAlertType, int? idTemplate)
         {
             var parameters = new List<SqlParameter>
             {
@@ -592,8 +592,7 @@ namespace Gabriels.CRM.LeadManagement
                 new SqlParameter("@IdAppUser", idAppUser),
                 new SqlParameter("@IdAccountGroup", idAccountGroup),
                 new SqlParameter("@IdAgent", idAgent),
-                new SqlParameter("@Name", name),
-           
+                new SqlParameter("@Name", name)
             };
 
 			if (idContacts != null && idContacts.Count > 0)
@@ -607,6 +606,18 @@ namespace Gabriels.CRM.LeadManagement
             {
                 var frequencyParameter = new SqlParameter("@Frequency", SqlDbType.Int) {Value = frequency};
                 parameters.Add(frequencyParameter);
+            }
+
+            if (idAlertType != null)
+            {
+                var idAlertTypeParameter = new SqlParameter("@IdAlertType", SqlDbType.Int) { Value = idAlertType };
+                parameters.Add(idAlertTypeParameter);
+            }
+
+            if (idTemplate != null)
+            {
+                var idTemplateParameter = new SqlParameter("@IdTemplate", SqlDbType.Int) { Value = idTemplate };
+                parameters.Add(idTemplateParameter);
             }
 
             try

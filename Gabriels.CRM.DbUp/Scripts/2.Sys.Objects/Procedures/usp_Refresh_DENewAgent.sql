@@ -153,27 +153,8 @@ BEGIN
    SELECT IdAppuserContext  
     ,22  
    FROM AppUser_Contexts  
-   WHERE IdAppUser = @IdAppuser 
+   WHERE IdAppUser = @IdAppuser  
    
-   INSERT INTO AppUser_Contexts_Accounts (
-		IdAppUserContext
-		,IdAccountGroup
-		,IdAccount
-		,AccountHierarchy
-		)
-	SELECT IdAppUserContext
-		,IdAccountGroup
-		,IdAccount
-		,@AccountHierarchy
-	FROM AppUser_Contexts
-	WHERE IdAppUser = @IdAppUser
-	UNION
-	SELECT IdAppUserContext
-		,IdAccountGroup
-		,IdAccount
-		,@WebsiteAccountHierarchy
-	FROM AppUser_Contexts
-	WHERE IdAppUser = @IdAppUser
 	
 	INSERT INTO UserActivateDeactivateLogs (
 			IdAppuser

@@ -3,11 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetSavedLeadById') IS NOT NULL
-    DROP PROCEDURE usp_CRM_GetSavedLeadById
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetSavedLeadById]
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetSavedLeadById]
 	@IdLead INT,
 	@AuthenticationToken VARCHAR(500) = NULL
 AS 
@@ -34,9 +30,11 @@ BEGIN
 	SELECT
 		@IdAccount			= IdAccount,
 		@IdAccountGroup		= IdAccountGroup,
-		@IdAgent			= CASE WHEN RecordType = 2 THEN IdRecord ELSE NULL END
-	FROM dbo.AppUser WITH(NOLOCK)
+		@IdAgent			= CASE WHEN RecordType = 2 THEN IdAgent ELSE NULL END
+	FROM dbo.vw_AppUser_AppUserContexts WITH(NOLOCK)
 	WHERE AuthenticationToken = @AuthenticationToken
+		AND DefaultContext = 1
+
 
 
 	SELECT @IdWebsite=IdWebsite FROM dbo.Cache_ParentAccounts  WITH(NOLOCK) WHERE IdAccountGroup=@IdAccountGroup AND IdAccount=@IdAccount
@@ -85,23 +83,25 @@ BEGIN
 											FROM dbo.Team a  WITH(NOLOCK)
 												INNER JOIN dbo.TeamAgentAssociation b WITH(NOLOCK)
 													ON a.IdTeam = b.IdTeam
-												INNER JOIN dbo.AppUser c  WITH(NOLOCK)
-													ON a.IdAccountGroup = c.IdAccountGroup AND a.IdAccount = c.IdAccount AND b.IdAgent = c.IdRecord
+												INNER JOIN dbo.vw_AppUser_AppUserContexts c  WITH(NOLOCK)
+													ON a.IdAccountGroup = c.IdAccountGroup AND a.IdAccount = c.IdAccount AND b.IdAgent = c.IdAgent
 											WHERE a.IdTeam = @LatestNotifiedAgent
 												AND c.RecordType = 2
+												AND c.DefaultContext = 1
 												AND ISNULL(c.LeadRoutingEnabled,'Y') = 'Y'
 											FOR XML PATH('')), 1, 1, '')
 		END
 	
 	ELSE
 		BEGIN
-			SELECT @RoutingAgents = IdRecord
-			FROM dbo.AppUser  WITH(NOLOCK)
+			SELECT @RoutingAgents = IdAgent
+			FROM dbo.vw_AppUser_AppUserContexts  WITH(NOLOCK)
 			WHERE IdAccountGroup = @IdAccountGroup
 				AND IdAccount = @IdAccount
-				AND IdRecord = @LatestNotifiedAgent
+				AND IdAgent = @LatestNotifiedAgent
 				AND RecordType = 2
 				AND ISNULL(LeadRoutingEnabled,'Y') = 'Y'
+				AND DefaultContext = 1
 		END
 	
 

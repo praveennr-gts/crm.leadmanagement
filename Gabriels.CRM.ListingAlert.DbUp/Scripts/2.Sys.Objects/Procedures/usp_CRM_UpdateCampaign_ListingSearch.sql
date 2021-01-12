@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_UpdateCampaign_ListingSearch') IS NOT NULL
-	DROP PROCEDURE usp_CRM_UpdateCampaign_ListingSearch
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_UpdateCampaign_ListingSearch] @IdContact IntTVP READONLY
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateCampaign_ListingSearch] @IdContact IntTVP READONLY
 	,@IdAppUser INT
 	,@IdAccountGroup INT
 	,@IdAgent VARCHAR(50) = NULL
@@ -16,13 +12,15 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateCampaign_ListingSearch] @IdContact IntTVP 
 	,@Frequency INT = NULL
 	,@IdCampaign INT
 	,@ScheduleType TINYINT = NULL
+	,@IdAlertType INT = NULL
+	,@IdTemplate INT = NULL
 AS
 BEGIN
 	DECLARE @RecordType INT
 
 	SELECT @RecordType = RecordType
-	FROM [ext].[vw_AppUser]
-	WHERE IdAppUser = @IdAppUser
+	FROM [ext].[vw_AppUser_AppUserContexts]
+	WHERE IdAppUser = @IdAppUser AND ActiveContext = 1
 
 	DELETE
 	FROM Campaign_Leads
@@ -49,6 +47,8 @@ BEGIN
 	SET Frequency = ISNULL(@Frequency, Frequency)
 		,Name = ISNULL(@Name, Name)
 		,ScheduleType = ISNULL(@ScheduleType, ScheduleType)
+		,IdAlertType = ISNULL(@IdAlertType, IdAlertType)
+		,IdTemplate = ISNULL(@IdTemplate, IdTemplate)
 	WHERE IdCampaign = @IdCampaign
 		AND (
 			IdAppUser = @IdAppUser
@@ -58,7 +58,6 @@ BEGIN
 		AND IdAccountGroup = @IdAccountGroup
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_UpdateCampaign_ListingSearch
 	TO [crm]

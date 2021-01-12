@@ -4,6 +4,8 @@
 	{
 		public int IdRequest { get; set; }
 		public string DateCreated { get; set; }
+		public string DateExpired { get; set; }
+		public string RenewedDate { get; set; }
 		public int IdPropertyWebsite { get; set; }
 		public int ProcessStatus { get; set; }
 		public int? IdTemplate { get; set; }

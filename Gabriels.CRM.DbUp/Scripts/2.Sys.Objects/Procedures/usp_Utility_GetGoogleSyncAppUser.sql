@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_GetGoogleSyncAppUser') IS NOT NULL
-	DROP PROCEDURE usp_Utility_GetGoogleSyncAppUser
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_GetGoogleSyncAppUser] @SyncType INT = 10 -- 10 Calendar, 20 Contact, 30 Email
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetGoogleSyncAppUser] @SyncType INT = 10 -- 10 Calendar, 20 Contact, 30 Email
 AS
 BEGIN
 	IF @SyncType = 10
@@ -33,7 +29,7 @@ BEGIN
 				WHEN EXISTS (
 						SELECT a.IdCalendarEvent
 						FROM dbo.CalendarEvent a
-						INNER JOIN dbo.AppUser au ON a.IdAppUser = au.IdAppUser
+						INNER JOIN dbo.vw_AppUser_AppUserContexts au ON a.IdAppUser = au.IdAppUser AND DefaultContext = 1
 						LEFT JOIN dbo.Lead b ON a.IdLead = b.IdLead
 						LEFT JOIN dbo.Contact c ON b.IdContact = c.IdContact
 						WHERE au.IdAccountGroup = k.IdAccountGroup

@@ -1544,12 +1544,12 @@ BEGIN
 							WHERE IdAccountGroup = @IdAccountGroup
 								AND IdAgent = @ContactIdAgent
 								AND Active = 'Y'
-								AND DefaultContext = 1
+								AND DefaultContext =1 
 							)
 						SET @EnableLeadNotification = 1
 
 					IF NOT EXISTS (
-							SELECT 1
+							SELECT TOP 1 1
 							FROM dbo.vw_AppUser_AppUserContexts
 							WHERE IdAgent = @ContactIdAgent
 								AND IdNotificationPreference IN (

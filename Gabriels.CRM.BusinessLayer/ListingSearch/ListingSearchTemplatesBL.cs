@@ -17,11 +17,11 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 			_listingSearchTemplatesDAL = listingSearchTemplatesDAL;
 			_applicationUserProvider = applicationUserProvider;
 		}
-		public async Task<IEnumerable<ListingSearchTemplate>> GetListingSearchTemplatesAsync(int? alertType)
+		public async Task<IEnumerable<ListingSearchTemplate>> GetListingSearchTemplatesAsync(int? idAlertType)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			
-			return Mapper.Map<IEnumerable<ListingSearchTemplate>>(await _listingSearchTemplatesDAL.GetListingSearchTemplateAsync(alertType, user.CurrentContext.IdAppUserContext));
+			return Mapper.Map<IEnumerable<ListingSearchTemplate>>(await _listingSearchTemplatesDAL.GetListingSearchTemplateAsync(idAlertType, user.CurrentContext.IdAppUserContext));
 		}
 	}
 }

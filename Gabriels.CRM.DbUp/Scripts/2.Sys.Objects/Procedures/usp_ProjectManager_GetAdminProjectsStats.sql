@@ -41,8 +41,8 @@ BEGIN
   
 	SELECT b.FirstName+' '+B.LastName as DisplayName,Count(*) AS DisplayValue   
 	FROM dbo.Project_Tasks a  
-		INNER JOIN AppUser b  
-		 ON a.Assignee=b.IdAppUser  
+		INNER JOIN dbo.vw_AppUser_AppUserContexts b  
+		 ON a.Assignee=b.IdAppUser AND b.DefaultContext = 1  
 	WHERE IdAccountGroup=@IdAccountGroup   
 		AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup,IdAccount)=@IdAccount  
 		AND RecordType<>2  
