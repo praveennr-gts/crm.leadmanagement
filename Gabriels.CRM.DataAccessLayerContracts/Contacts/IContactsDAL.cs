@@ -206,5 +206,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<int> AddLeadListingAssociationAsync(int idLead, string message, string idListing, string title, string propertyThumbnail, string channel);
 
 		Task<int> DeleteLeadListingAssociationAsync(int idLeadRecordAssociation, int idAppUserContext);
+
+		Task<int> ReassignLeadAsync(int idAppUserContext, int idLead, string idAgent, string comments, bool shouldNotifyAgentByEmail, int? idAppUserCityRealtyMember);
 	}
 }

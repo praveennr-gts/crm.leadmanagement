@@ -1750,5 +1750,29 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			Assert.IsNotNull(result);
 		}
 
+		[Test]
+		public async Task Test_ReassignLeadAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context() { IdAppUserContext = 1 }
+				});
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, applicationUserProvider.Object);
+
+			contactsDAL.Setup(dal => dal.ReassignLeadAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<int?>()))
+				.Returns(Task.FromResult(1));
+			//Act
+			var result = await contactsBL.ReassignLeadAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<int?>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
 	}
 }

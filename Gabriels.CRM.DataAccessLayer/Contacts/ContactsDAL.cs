@@ -1105,6 +1105,19 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
+		public async Task<int> ReassignLeadAsync(int idAppUserContext, int idLead, string idAgent, string comments, bool shouldNotifyAgentByEmail, int? idAppUserCityRealtyMember)
+		{
+			return await ExecuteAsync("usp_CRM_ReassignLead", new
+			{
+				IdAppUserContext = idAppUserContext,
+				IdLead = idLead,
+				IdAgent = idAgent,
+				Comments = comments,
+				ShouldNotifyAgentByEmail= shouldNotifyAgentByEmail,
+				IdAppUserCityRealtyMembe = idAppUserCityRealtyMember
+			});
+		}
+
 		#endregion Contact Preference Info 
 	}
 }
