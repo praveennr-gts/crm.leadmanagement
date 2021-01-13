@@ -111,6 +111,7 @@
     <Compile Include="Contacts\ActivityTypeQuestionAnswer.cs" />
     <Compile Include="Contacts\AgentMatchingRenters.cs" />
     <Compile Include="Contacts\AgentMatchingResidentialBuyers.cs" />
+    <Compile Include="Contacts\LevelOfInterest.cs" />
     <Compile Include="Contacts\ListingPreference.cs" />
     <Compile Include="Contacts\ContactAssignment.cs" />
     <Compile Include="Contacts\ContactChangeLog.cs" />
@@ -175,7 +176,6 @@
     <Compile Include="MassEmail\MassEmailClickThroughURLStats.cs" />
     <Compile Include="MassEmail\MassEmailContactStats.cs" />
     <Compile Include="MassEmail\MassEmailStats.cs" />
-    
     <Compile Include="MessageCenter\MessageQueueItem.cs" />
     <Compile Include="ServiceProviders\ServiceProvider.cs" />
     <Compile Include="ServiceProviders\ServiceProviderCategory.cs" />

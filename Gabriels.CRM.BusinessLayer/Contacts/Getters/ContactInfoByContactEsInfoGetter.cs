@@ -114,11 +114,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 
 					if (!string.IsNullOrEmpty(contactESInfo.Preference.ResidentialBuyer.LevelOfInterest))
 					{
-						var record = await _metadataMapperFactory.ContactStatusMetadataMapper.GetRecordByMetadataKeyAsync(contactESInfo.Preference.ResidentialBuyer.LevelOfInterest);
+						var record = await _metadataMapperFactory.LevelOfInterestMetadataMapper.GetRecordByMetadataKeyAsync(contactESInfo.Preference.ResidentialBuyer.LevelOfInterest);
 
 						if (record != null)
 						{
-							contactInfo.Preference.IdLevelOfInterest = record.IdContactStatus;
+							contactInfo.Preference.IdLevelOfInterest = record.IdLevelOfInterest;
 						}
 					}
 
@@ -173,6 +173,45 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 					{
 						var records = await _metadataMapperFactory.PropertyDescriptionTypeMetadataMapper.GetRecordsByMetadataKeysAsync(contactESInfo.Preference.CommercialBuyer.PropertyDescriptionTypes);
 						contactInfo.PropertyDescriptionTypes = Mapper.Map<List<PropertyDescriptionTypeInfo>>(records);
+					}
+				}
+
+				if (contactESInfo.Preference.Landlord != null)
+				{
+					if (!string.IsNullOrEmpty(contactESInfo.Preference.Landlord.LevelOfInterest))
+					{
+						var record = await _metadataMapperFactory.LevelOfInterestMetadataMapper.GetRecordByMetadataKeyAsync(contactESInfo.Preference.Landlord.LevelOfInterest);
+
+						if (record != null)
+						{
+							contactInfo.Preference.IdLevelOfInterest = record.IdLevelOfInterest;
+						}
+					}
+				}
+
+				if (contactESInfo.Preference.Renter != null)
+				{
+					if (!string.IsNullOrEmpty(contactESInfo.Preference.Renter.LevelOfInterest))
+					{
+						var record = await _metadataMapperFactory.LevelOfInterestMetadataMapper.GetRecordByMetadataKeyAsync(contactESInfo.Preference.Renter.LevelOfInterest);
+
+						if (record != null)
+						{
+							contactInfo.Preference.IdLevelOfInterest = record.IdLevelOfInterest;
+						}
+					}
+				}
+
+				if (contactESInfo.Preference.Seller != null)
+				{
+					if (!string.IsNullOrEmpty(contactESInfo.Preference.Seller.LevelOfInterest))
+					{
+						var record = await _metadataMapperFactory.LevelOfInterestMetadataMapper.GetRecordByMetadataKeyAsync(contactESInfo.Preference.Seller.LevelOfInterest);
+
+						if (record != null)
+						{
+							contactInfo.Preference.IdLevelOfInterest = record.IdLevelOfInterest;
+						}
 					}
 				}
 			}
