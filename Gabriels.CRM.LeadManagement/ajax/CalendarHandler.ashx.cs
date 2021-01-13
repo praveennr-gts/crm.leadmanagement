@@ -385,7 +385,7 @@ namespace LeadManagement.ajax
                     if (idRecurringEvent > 0)
                     {
 
-                        var recurringEvent = CalendarController.GetRecurringEventById(idRecurringEvent);
+                        var recurringEvent = await CalendarBL.GetRecurringEventByIdAsync(idRecurringEvent);
                         return new ProcessActionResult
                         {
                             Status = (recurringEvent != null),

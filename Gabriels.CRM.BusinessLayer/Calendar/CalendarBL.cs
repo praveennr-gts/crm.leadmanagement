@@ -139,6 +139,15 @@ namespace Gabriels.CRM.BusinessLayer.Calendar
 
 
 		}
+		public async Task<RecurringEvent> GetRecurringEventByIdAsync(int idRecurringEvent)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var result = await _calendarDAL.GetRecurringEventByIdAsync(idRecurringEvent, user.CurrentContext.IdAppUserContext, user.IdAccountGroup, user.IdAccount, user.IdAgent);
+			var revent =   Mapper.Map<RecurringEvent>(result);
+			// add logic to add _timezone..
+
+			return revent;
+		}
 
 
 

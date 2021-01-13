@@ -29,6 +29,7 @@ namespace Gabriels.CRM.BusinessLayer.Calendar
 		Task<bool> DeleteEventAsync(int idCalendarEvent, string idListing = null);
 		Task<bool> MarkAsCompletedAsync(int idCalendarEvent, string idListing = null);
 		Task<IEnumerable<CalendarEvent>> GetCalendarEventsAsync(string idListing = null);
-		
+		Task<RecurringEvent> GetRecurringEventByIdAsync(int idRecurringEvent);
+
 	}
 }

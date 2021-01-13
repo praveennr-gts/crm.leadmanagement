@@ -20,38 +20,7 @@ namespace Gabriels.CRM.LeadManagement
 
 		#endregion
 
-		#region Get RecurringEvent Events
-
-		public static RecurringEvent GetRecurringEventById(int idRecurringEvent)
-		{
-			var parameters = new[]
-			{
-				new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext),
-				new SqlParameter("@IdAccountGroup", AuthenticationManager.CurrentUser.IdAccountGroup),
-				new SqlParameter("@IdAccount", AuthenticationManager.CurrentUser.IdAccount),
-				new SqlParameter("@IdAgent", AuthenticationManager.CurrentUser.IdAgent),
-				new SqlParameter("@IdRecurringEvent", idRecurringEvent)
-			};
-			try
-			{
-				var eventResult = DbHelperSQL.RunProcedure(
-					"usp_CRM_GetCalendarRecurringEventById", parameters, "Event");
-				if (eventResult != null && eventResult.Tables[0].Rows.Count > 0)
-				{
-					return new RecurringEvent(eventResult.Tables[0].Rows[0]);
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(
-					$"CRM Retrieving Calendar RecurringEvent id = {idRecurringEvent.ToString()} Error ", ex));
-			}
-
-			return null;
-		}
-
-		#endregion
-
+	
 	
 		#region CreateCalendarRecurringEvent
 

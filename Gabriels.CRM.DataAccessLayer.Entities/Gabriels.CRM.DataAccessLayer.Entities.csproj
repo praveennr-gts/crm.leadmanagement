@@ -91,6 +91,7 @@
     <Compile Include="Account\SalesPipelineInfo.cs" />
     <Compile Include="Account\AgentInfo.cs" />
     <Compile Include="Authorization\ContextAccountInfo.cs" />
+    <Compile Include="Calendar\RecurringEventInfo.cs" />
     <Compile Include="Configuration\CustomSiteVariablesInfo.cs" />
     <Compile Include="Configuration\AlertTypeInfo.cs" />
     <Compile Include="Configuration\ListingEntryTypeInfo.cs" />

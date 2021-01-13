@@ -89,6 +89,18 @@ namespace Gabriels.CRM.DataAccessLayer.Calendar
 			});
 		}
 
+		public async Task<RecurringEventInfo> GetRecurringEventByIdAsync(int idRecurringEvent, int idAppUserContext, int idAccountGroup, int idAccount, string idAgent)
+		{
+			return await QueryFirstOrDefaultAsync<RecurringEventInfo>("usp_CRM_GetCalendarRecurringEventById", new
+			{
+				IdAppUserContext = idAppUserContext,
+				IdAccountGroup = idAccountGroup,
+				IdAccount = idAccount,
+				IdAgent = idAgent,
+				IdRecurringEvent = idRecurringEvent
+			});
+		}
+
 
 	}
 }
