@@ -50,6 +50,7 @@ BEGIN
 								AND @SyncProviderType = 3
 								)
 							)
+						AND a.IsPrivate = 'Y'
 					)
 				THEN 'Y'
 			WHEN @SyncType = 20
