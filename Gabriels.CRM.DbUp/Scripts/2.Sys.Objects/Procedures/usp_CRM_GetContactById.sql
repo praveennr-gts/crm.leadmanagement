@@ -476,7 +476,7 @@ BEGIN
 		,IdPropertyPurpose
 		,IdLevelOfInterest
 		,dbo.[udf_CRM_GetContactBuyersRank](IdContact, NULL) AS 'Rank'
-	FROM BuyerPreference
+	FROM BuyerPreference WHERE IdContact = @IdContact
 
 	SELECT IdListingPreference
 		,IdListing
