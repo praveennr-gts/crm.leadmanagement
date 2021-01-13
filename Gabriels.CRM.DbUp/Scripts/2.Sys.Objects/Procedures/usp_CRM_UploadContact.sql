@@ -24,7 +24,7 @@ BEGIN
 			,@FeatureConfiguration VARCHAR(MAX)
 			,@ConvertToLead BIT = 0
 			,@IdAppUser INT
-			,@IdLeadtype INT
+			,@IdLeadType INT
 		DECLARE @Contacts_Changed TABLE (
 			IdContact INT
 			,IdAccountGroup INT
@@ -52,6 +52,12 @@ BEGIN
 		FROM Cache_ParentAccounts WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+			
+		SELECT @IdLeadtype = IdLeadType
+		FROM Configuration_LeadTypes
+		WHERE [key] = 'contact-upload'
+		
+
 
 		SET @IdLeadtype = (
 			SELECT IdLeadType
@@ -563,9 +569,9 @@ BEGIN
 			,DateAdded
 			)
 		SELECT RP.IdContact
-			,RP.RenterBudget
+			,RP.Budget
 			,@DateAdded
-		FROM RenterBudget RP WITH (NOLOCK)
+		FROM RenterPreference RP WITH (NOLOCK)
 		INNER JOIN #Contacts C ON C.IdContact = RP.IdContact
 		WHERE C.ActionType = 'UPDATE'
 
@@ -911,7 +917,7 @@ BEGIN
 		SELECT 0
 			,C.IdContact
 			,0
-			,@IdLeadtype
+			,@IdLeadType
 		FROM #Contacts C
 		LEFT JOIN [Lead] L WITH (NOLOCK) ON C.IdContact = L.IdContact
 		WHERE (
@@ -974,14 +980,14 @@ BEGIN
 			AND CP.IdContact IS NULL
 
 		UPDATE RP
-		SET RP.RenterBudget = C.RenterBudget
-		FROM RenterBudget RP WITH (NOLOCK)
+		SET RP.Budget = C.RenterBudget
+		FROM RenterPreference RP WITH (NOLOCK)
 		INNER JOIN #Contacts C ON RP.IdContact = C.IdContact
 		WHERE ISNULL(C.RenterBudget, 0) > 0
 
-		INSERT INTO RenterBudget (
+		INSERT INTO RenterPreference (
 			IdContact
-			,RenterBudget
+			,Budget
 			)
 		SELECT C.IdContact
 			,C.RenterBudget
@@ -989,7 +995,7 @@ BEGIN
 		INNER JOIN Contact_ContactTypes CCT WITH (NOLOCK) ON CCT.[NAME] = 'Renter'
 		INNER JOIN ContactTypes CT WITH (NOLOCK) ON C.IdContact = CT.IdContact
 			AND CCT.IdContactType = CT.IdContactType
-		LEFT JOIN RenterBudget RP WITH (NOLOCK) ON C.IdContact = RP.IdContact
+		LEFT JOIN RenterPreference RP WITH (NOLOCK) ON C.IdContact = RP.IdContact
 		WHERE ISNULL(C.RenterBudget, 0) > 0
 			AND RP.IdContact IS NULL
 
@@ -1192,7 +1198,7 @@ BEGIN
 		INNER JOIN @Lead T ON L.IdLead = T.IdLead
 
 		DELETE C
-		FROM ContactPreference C
+		FROM BuyerPreference C
 		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
 		WHERE T.ActionType = 'INSERT'
 			OR ISNULL(T.ResidentialBudget, 0) <> 0
@@ -1212,14 +1218,14 @@ BEGIN
 		WHERE AC.DateAdded = @DateAdded
 
 		DELETE C
-		FROM RenterBudget C
+		FROM RenterPreference C
 		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
 		WHERE T.ActionType = 'INSERT'
-			OR ISNULL(T.RenterBudget, 0) <> 0
+			OR ISNULL(T.Budget, 0.00) <> 0.00
 
 		UPDATE CP
-		SET CP.RenterBudget = AC.Budget
-		FROM RenterBudget CP
+		SET CP.Budget = AC.Budget
+		FROM RenterPreference CP
 		INNER JOIN #Contacts T ON CP.IdContact = T.IdContact
 		INNER JOIN Archive_RenterPreference_Upload AC ON AC.IdContact = T.IdContact
 		WHERE AC.DateAdded = @DateAdded

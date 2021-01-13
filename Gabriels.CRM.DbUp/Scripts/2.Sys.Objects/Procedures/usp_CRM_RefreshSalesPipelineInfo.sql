@@ -304,7 +304,7 @@ BEGIN
 	SELECT @TotalAmountOfSellersHomePrices = SUM(ISNULL(e.price, ISNULL(c.MaxPrice, 0)))
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN dbo.ContactTypes b WITH (NOLOCK) ON a.IdContact = b.IdContact
-	INNER JOIN dbo.SellerPreference c WITH (NOLOCK) ON a.Idcontact = c.IdContact
+	INNER JOIN dbo.SellerListingPreference c WITH (NOLOCK) ON a.Idcontact = c.IdContact
 	INNER JOIN dbo.#BuyerType d WITH (NOLOCK) ON b.IdContactType = d.IdContactType
 	LEFT JOIN dbo.ListingDetails_MarketPulse e WITH (NOLOCK) ON c.IdListing = e.IdListing
 		AND e.CodeListingType = 'S'
