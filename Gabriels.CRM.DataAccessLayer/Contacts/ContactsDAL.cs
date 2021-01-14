@@ -1121,7 +1121,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				IdAgent = idAgent,
 				Comments = comments,
 				ShouldNotifyAgentByEmail= shouldNotifyAgentByEmail,
-				IdAppUserCityRealtyMembe = idAppUserCityRealtyMember
+				IdAppUserCityRealtyMember = idAppUserCityRealtyMember
 			});
 		}
 
