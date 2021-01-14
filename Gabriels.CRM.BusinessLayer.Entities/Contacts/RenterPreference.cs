@@ -8,6 +8,9 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 
 		public decimal? Budget { get; set; }
 
+		public int? IdLevelOfInterest { get; set; }
+
+
 		public RenterPreference() => ListingPreferences = new List<ListingPreference>();
 	}
 }

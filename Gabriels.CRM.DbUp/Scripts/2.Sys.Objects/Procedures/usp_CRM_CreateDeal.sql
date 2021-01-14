@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_CreateDeal') IS NOT NULL
-	DROP PROCEDURE usp_CRM_CreateDeal
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_CreateDeal] @IdAppUser INT = NULL
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateDeal] @IdAppUser INT = NULL
 	,@IdAccountGroup INT
 	,@IdAccount INT
 	,@IdLead INT
@@ -21,6 +17,8 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateDeal] @IdAppUser INT = NULL
 	,@IdDealSide INT -- 1 For Buy, 2 For List, 3 For Both
 	,@IdsAgentBuy NVARCHARTVP READONLY
 	,@IdsAgentList NVARCHARTVP READONLY
+	,@CommissionBuy FLOAT = NULL
+	,@CommissionList FLOAT = NULL
 	,@CreatedBy VARCHAR(50)
 	,@IdDealStatus INT = 10
 	,@IdDealType INT = 10
@@ -109,8 +107,8 @@ BEGIN
 		,@IdDealSide
 		,ISNULL(@IdAgentBuy, '')
 		,ISNULL(@IdAgentList, '')
-		,0
-		,0
+		,ISNULL(@CommissionBuy, 0)
+		,ISNULL(@CommissionList, 0)
 		,GETDATE()
 		,@IdAppUser
 		,'Y'

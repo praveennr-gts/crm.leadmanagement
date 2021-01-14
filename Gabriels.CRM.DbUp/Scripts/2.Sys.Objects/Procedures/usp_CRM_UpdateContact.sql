@@ -72,14 +72,16 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@ContactNotes ContactNoteTVP READONLY
 	,@IdLevelOfInterest INT = NULL
 	,@Referral DECIMAL(4, 2) = NULL
-	,@SellerPreference SellerPreferenceTVP READONLY
-	,@RenterPreference RenterPreferenceTVP READONLY
-	,@LandlordPreference LandlordPreferenceTVP READONLY
+	,@SellerPreference ContactPreferenceTVP READONLY
+	,@RenterPreference ContactPreferenceTVP READONLY
+	,@LandlordPreference ContactPreferenceTVP READONLY
+	,@SellerListingPreference ContactListingPreferenceTVP READONLY
+	,@RenterListingPreference ContactListingPreferenceTVP READONLY
+	,@LandlordListingPreference ContactListingPreferenceTVP READONLY
 	,@IdAppUserConsultant INT = NULL
 	,@SecondaryOwners SecondaryOwnerTVP readonly
 	,@SharedIdAppUsers IntTVP readonly
 	,@IdPropertyPurpose INT = NULL
-	,@RenterBudget DECIMAL(14,2) = NULL
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -1113,9 +1115,15 @@ BEGIN
 					WHERE Action = 'delete'
 						AND NAME = 'Landlord'
 					)
+			BEGIN
 				DELETE
 				FROM LandlordPreference
 				WHERE IdContact = @IdContact
+
+				DELETE
+				FROM LandlordListingPreference
+				WHERE IdContact = @IdContact
+			END
 
 			IF EXISTS (
 					SELECT 1
@@ -1124,15 +1132,13 @@ BEGIN
 						AND NAME = 'Renter'
 					)
 			BEGIN
-
-			    DELETE 
-				FROM RenterBudget
-				WHERE IdContact = @IdContact
-
 				DELETE
 				FROM RenterPreference
 				WHERE IdContact = @IdContact
 
+				DELETE
+				FROM RenterListingPreference
+				WHERE IdContact = @IdContact
 			END
 
 			IF EXISTS (
@@ -1141,9 +1147,15 @@ BEGIN
 					WHERE Action = 'delete'
 						AND NAME = 'Seller'
 					)
+			BEGIN
 				DELETE
 				FROM SellerPreference
 				WHERE IdContact = @IdContact
+
+				DELETE
+				FROM SellerListingPreference
+				WHERE IdContact = @IdContact
+			END
 
 			INSERT INTO ContactTypes (
 				IdContact
@@ -1156,6 +1168,7 @@ BEGIN
 				AND B.IdContact = @IdContact
 			WHERE A.Action = 'add'
 				AND B.IdContactType IS NULL
+
 
 			IF ISNULL(@Idlead, '') = ''
 				AND (
@@ -1440,27 +1453,53 @@ BEGIN
 
 			---Contact SellerPreference
 			IF EXISTS (
-					SELECT TOP 1 1
-					FROM @SellerPreference
-					)
-				OR EXISTS (
-					SELECT TOP 1 1
-					FROM dbo.ContactTypes C WITH (NOLOCK)
-					INNER JOIN Contact_ContactTypes CT WITH (NOLOCK) ON C.IdContactType = CT.IdContactType
-					WHERE C.IdContact = @IdContact
-						AND CT.LeadType = 'Seller'
+					SELECT 1
+					FROM ContactTypes
+					WHERE IdContact = @IdContact
+						AND IdContactType = (
+							SELECT TOP 1 IdContactType
+							FROM Contact_ContactTypes
+							WHERE LeadType = 'Seller'
+							)
 					)
 			BEGIN
-				EXEC usp_CRM_AddUpdateSellerPreference @IdContact = @IdContact
-					,@SellerPreference = @SellerPreference
+				IF EXISTS (
+						SELECT TOP 1 1
+						FROM @SellerListingPreference
+						)
+				BEGIN
+					EXEC usp_CRM_AddUpdateContactListingPreference @IdContact = @IdContact
+						,@PreferenceType = 'Seller'
+						,@ContactListingPreference = @SellerListingPreference
+				END
+
+				IF EXISTS (
+						SELECT TOP 1 1
+						FROM @SellerPreference
+						)
+				BEGIN
+					IF EXISTS (
+							SELECT TOP 1 1
+							FROM dbo.SellerPreference
+							WHERE IdContact = @IdContact
+							)
+						UPDATE M
+						SET M.IdLevelOfInterest = T.IdLevelOfInterest
+						FROM dbo.SellerPreference M
+						INNER JOIN @SellerPreference T ON M.IdContact = @IdContact
+					ELSE
+						INSERT INTO SellerPreference (
+							IdContact
+							,IdLevelOfInterest
+							)
+						SELECT @IdContact
+							,IdLevelOfInterest
+						FROM @SellerPreference
+				END
 			END
 
 			---Contact RenterPreference
 			IF EXISTS (
-					SELECT TOP 1 1
-					FROM @RenterPreference
-					)
-				OR EXISTS (
 					SELECT TOP 1 1
 					FROM dbo.ContactTypes C WITH (NOLOCK)
 					INNER JOIN Contact_ContactTypes CT WITH (NOLOCK) ON C.IdContactType = CT.IdContactType
@@ -1468,17 +1507,44 @@ BEGIN
 						AND CT.LeadType = 'Renter'
 					)
 			BEGIN
-				EXEC usp_CRM_AddUpdateRenterPreference @IdContact = @IdContact
-					,@RenterBudget = @RenterBudget
-					,@RenterPreference = @RenterPreference
+				IF EXISTS (
+						SELECT TOP 1 1
+						FROM @RenterListingPreference
+						)
+				BEGIN
+					EXEC usp_CRM_AddUpdateContactListingPreference @IdContact = @IdContact
+						,@PreferenceType = 'Renter'
+						,@ContactListingPreference = @RenterListingPreference
+				END
+
+				IF EXISTS (
+						SELECT TOP 1 1
+						FROM @RenterPreference
+						)
+				BEGIN
+					IF EXISTS (
+							SELECT TOP 1 1
+							FROM dbo.RenterPreference
+							WHERE IdContact = @IdContact
+							)
+						UPDATE M
+						SET M.IdLevelOfInterest = T.IdLevelOfInterest
+							,M.Budget = T.Budget
+						FROM dbo.RenterPreference M
+						INNER JOIN @RenterPreference T ON M.IdContact = @IdContact
+					ELSE
+						INSERT INTO RenterPreference (
+							IdContact
+							,IdLevelOfInterest
+							)
+						SELECT @IdContact
+							,IdLevelOfInterest
+						FROM @RenterPreference
+				END
 			END
 
 			---Contact LandlordPreference
 			IF EXISTS (
-					SELECT TOP 1 1
-					FROM @LandlordPreference
-					)
-				OR EXISTS (
 					SELECT TOP 1 1
 					FROM dbo.ContactTypes C WITH (NOLOCK)
 					INNER JOIN Contact_ContactTypes CT WITH (NOLOCK) ON C.IdContactType = CT.IdContactType
@@ -1486,8 +1552,39 @@ BEGIN
 						AND CT.LeadType = 'Landlord'
 					)
 			BEGIN
-				EXEC usp_CRM_AddUpdateLandlordPreference @IdContact = @IdContact
-					,@LandlordPreference = @LandlordPreference
+				IF EXISTS (
+						SELECT TOP 1 1
+						FROM @LandlordListingPreference
+						)
+				BEGIN
+					EXEC usp_CRM_AddUpdateContactListingPreference @IdContact = @IdContact
+						,@PreferenceType = 'Landlord'
+						,@ContactListingPreference = @LandlordListingPreference
+				END
+
+				IF EXISTS (
+						SELECT TOP 1 1
+						FROM @LandlordPreference
+						)
+				BEGIN
+					IF EXISTS (
+							SELECT TOP 1 1
+							FROM dbo.LandlordPreference
+							WHERE IdContact = @IdContact
+							)
+						UPDATE M
+						SET M.IdLevelOfInterest = T.IdLevelOfInterest
+						FROM dbo.LandlordPreference M
+						INNER JOIN @LandlordPreference T ON M.IdContact = @IdContact
+					ELSE
+						INSERT INTO LandlordPreference (
+							IdContact
+							,IdLevelOfInterest
+							)
+						SELECT @IdContact
+							,IdLevelOfInterest
+						FROM @LandlordPreference
+				END
 			END
 
 			IF EXISTS (

@@ -26,7 +26,6 @@
 		public decimal? MinCapRate { get; set; }
 		public decimal? MaxCapRate { get; set; }
 		public int? IdLevelOfInterest { get; set; }
-		public string LevelOfInterest { get; set; }
 		public decimal? ResidentialBudget { get; set; }
 		public decimal? CommercialBudget { get; set; }
 		public int? Rank { get; set; }

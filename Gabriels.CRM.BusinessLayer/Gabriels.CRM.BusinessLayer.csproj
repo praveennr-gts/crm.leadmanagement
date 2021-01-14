@@ -198,6 +198,8 @@
     <Compile Include="Configuration\FeatureFlags.cs" />
     <Compile Include="Contacts\ContactSharedAgentBulkHandlerBL.cs" />
     <Compile Include="Contacts\ContactSyncBulkHandlerBL.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\Abstract\ILevelOfInterestMetadataMapper.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\LevelOfInterestMetadataMapper.cs" />
     <Compile Include="EWS\EWSContactsBL.cs" />
     <Compile Include="EWS\Getters\CrmContactInfoByContactESInfoGetter.cs" />
     <Compile Include="EWS\Getters\ICrmContactInfoByContactESInfoGetter.cs" />

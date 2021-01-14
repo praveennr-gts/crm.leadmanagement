@@ -330,7 +330,7 @@ BEGIN
 		FROM #Contacts
 		WHERE ISNULL(WorkPhone, '') <> ''
 
-		INSERT INTO Archive_ContactPreference_Upload (
+		INSERT INTO Archive_BuyerPreference_Upload (
 			IdContact
 			,ResidentialBudget
 			,CommercialBudget
@@ -340,7 +340,7 @@ BEGIN
 			,CP.ResidentialBudget
 			,CP.CommercialBudget
 			,@DateAdded
-		FROM ContactPreference CP WITH (NOLOCK)
+		FROM BuyerPreference CP WITH (NOLOCK)
 		INNER JOIN #Contacts C ON CP.IdContact = C.IdContact
 		WHERE (
 				ISNULL(C.ResidentialBudget, 0) <> 0
@@ -353,23 +353,23 @@ BEGIN
 			,DateAdded
 			)
 		SELECT RP.IdContact
-			,RP.RenterBudget
+			,RP.Budget
 			,@DateAdded
-		FROM RenterBudget RP WITH (NOLOCK)
+		FROM RenterPreference RP WITH (NOLOCK)
 		INNER JOIN #Contacts C ON RP.IdContact = C.IdContact
 		WHERE ISNULL(RP.Budget, 0) <> 0
 
 		UPDATE CP
 		SET CP.ResidentialBudget = ISNULL(C.ResidentialBudget, CP.ResidentialBudget)
 			,CommercialBudget = ISNULL(C.CommercialBudget, CP.CommercialBudget)
-		FROM ContactPreference CP WITH (NOLOCK)
+		FROM BuyerPreference CP WITH (NOLOCK)
 		INNER JOIN #Contacts C ON CP.IdContact = C.IdContact
 		WHERE (
 				ISNULL(C.ResidentialBudget, 0) > 0
 				OR ISNULL(C.CommercialBudget, 0) > 0
 				)
 
-		INSERT INTO ContactPreference (
+		INSERT INTO BuyerPreference (
 			IdContact
 			,ResidentialBudget
 			,CommercialBudget
@@ -384,7 +384,7 @@ BEGIN
 				)
 		INNER JOIN ContactTypes CT WITH (NOLOCK) ON C.IdContact = CT.IdContact
 			AND CCT.IdContactType = CT.IdContactType
-		LEFT JOIN ContactPreference CP WITH (NOLOCK) ON C.IdContact = CP.IdContact
+		LEFT JOIN BuyerPreference CP WITH (NOLOCK) ON C.IdContact = CP.IdContact
 		WHERE (
 				ISNULL(C.ResidentialBudget, 0) > 0
 				OR ISNULL(C.CommercialBudget, 0) > 0
@@ -392,14 +392,14 @@ BEGIN
 			AND CP.IdContact IS NULL
 
 		UPDATE RP
-		SET RP.RenterBudget = C.RenterBudget
-		FROM RenterBudget RP WITH (NOLOCK)
+		SET RP.Budget = C.RenterBudget
+		FROM RenterPreference RP WITH (NOLOCK)
 		INNER JOIN #Contacts C ON RP.IdContact = C.IdContact
-		WHERE ISNULL(C.RenterBudget, 0) > 0
+		WHERE ISNULL(C.RenterBudget, 0.00) > 0.00
 
-		INSERT INTO RenterBudget (
+		INSERT INTO RenterPreference (
 			IdContact
-			,RenterBudget
+			,Budget
 			)
 		SELECT C.IdContact
 			,C.RenterBudget
@@ -407,8 +407,8 @@ BEGIN
 		INNER JOIN Contact_ContactTypes CCT WITH (NOLOCK) ON CCT.[NAME] = 'Renter'
 		INNER JOIN ContactTypes CT WITH (NOLOCK) ON C.IdContact = CT.IdContact
 			AND CCT.IdContactType = CT.IdContactType
-		LEFT JOIN RenterBudget RP WITH (NOLOCK) ON C.IdContact = RP.IdContact
-		WHERE ISNULL(C.RenterBudget, 0) > 0
+		LEFT JOIN RenterPreference RP WITH (NOLOCK) ON C.IdContact = RP.IdContact
+		WHERE ISNULL(C.RenterBudget, 0.00) > 0.00
 			AND RP.IdContact IS NULL
 
 		-------------------------------------------------------------------------------------------------------------------------
@@ -507,9 +507,9 @@ BEGIN
 		UPDATE CP
 		SET CP.ResidentialBudget = AC.ResidentialBudget
 			,CP.CommercialBudget = CP.CommercialBudget
-		FROM ContactPreference CP
+		FROM BuyerPreference CP
 		INNER JOIN #Contacts T ON CP.IdContact = T.IdContact
-		INNER JOIN Archive_ContactPreference_Upload AC ON AC.IdContact = T.IdContact
+		INNER JOIN Archive_BuyerPreference_Upload AC ON AC.IdContact = T.IdContact
 		WHERE (
 				ISNULL(T.ResidentialBudget, 0) <> 0
 				OR ISNULL(T.CommercialBudget, 0) <> 0
@@ -517,16 +517,16 @@ BEGIN
 			AND AC.DateAdded = @DateAdded
 
 		DELETE AC
-		FROM Archive_ContactPreference_Upload AC
+		FROM Archive_BuyerPreference_Upload AC
 		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
 		WHERE AC.DateAdded = @DateAdded
 
 		UPDATE CP
-		SET CP.RenterBudget = AC.Budget
-		FROM RenterBudget CP
+		SET CP.Budget = AC.Budget
+		FROM RenterPreference CP
 		INNER JOIN #Contacts T ON CP.IdContact = T.IdContact
 		INNER JOIN Archive_RenterPreference_Upload AC ON AC.IdContact = T.IdContact
-		WHERE ISNULL(T.RenterBudget, 0) <> 0
+		WHERE ISNULL(T.RenterBudget, 0.00) <> 0.00
 			AND AC.DateAdded = @DateAdded
 
 		DELETE AC

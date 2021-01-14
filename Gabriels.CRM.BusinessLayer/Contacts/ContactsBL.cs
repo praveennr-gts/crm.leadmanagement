@@ -1599,55 +1599,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
-		public async Task AddUpdateContactPreference(int idContact, ListingPreference preference, string preferenceType)
+		public async Task AddUpdateContactListingPreference(int idContact, ListingPreference listingPreference, string preferenceType)
 		{
-			var preferenceInfo = Mapper.Map<ListingPreferenceInfo>(preference);
-			switch (preferenceType)
-			{
-				case "landlord":
-					{
-						var landlordPreferenceInfo = new LandlordPreferenceInfo();
-						landlordPreferenceInfo.ListingPreferences.Add(preferenceInfo);
-						await _contactsDAL.AddUpdateLandlordPreference(idContact, landlordPreferenceInfo);
-						break;
-					}
-				case "renter":
-					{
-						var renterPreferenceInfo = new RenterPreferenceInfo();
-						renterPreferenceInfo.ListingPreferences.Add(preferenceInfo);
-						await _contactsDAL.AddUpdateRenterPreference(idContact, renterPreferenceInfo);
-						break;
-					}
-				default:
-					{
-						var sellerPreferenceInfo = new SellerPreferenceInfo();
-						sellerPreferenceInfo.ListingPreferences.Add(preferenceInfo);
-						await _contactsDAL.AddUpdateSellerPreference(idContact, sellerPreferenceInfo);
-						break;
-					}
-			}
+			var listingPreferenceInfo = Mapper.Map<ListingPreferenceInfo>(listingPreference);
+			await _contactsDAL.AddUpdateContactListingPreference(idContact, preferenceType, listingPreferenceInfo);
 		}
 
-		public async Task DeleteContactPreference(int idPreference, string preferenceType)
+		public async Task DeleteContactListingPreference(int idListingPreference, string preferenceType)
 		{
-			switch (preferenceType)
-			{
-				case "landlord":
-					{
-						await _contactsDAL.DeleteLandlordPreference(idPreference);
-						break;
-					}
-				case "renter":
-					{
-						await _contactsDAL.DeleteRenterPreference(idPreference);
-						break;
-					}
-				default:
-					{
-						await _contactsDAL.DeleteSellerPreference(idPreference);
-						break;
-					}
-			}
+			await _contactsDAL.DeleteContactListingPreference(idListingPreference, preferenceType);
 		}
 
 		public async Task<bool> AddLeadListingAssociationAsync(int idLead, string message, string idListing, string title, string propertyThumbnail, string channel)
