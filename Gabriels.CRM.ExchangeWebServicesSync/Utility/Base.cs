@@ -41,6 +41,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 		public static bool IsExchangeServerSync = false;
 
+		public static bool InitializeSyncStateOnly = false;
 		// set fields to create fakes/ApplicationUserProvider
 
 		public static string AuthenticationToken = string.Empty;
