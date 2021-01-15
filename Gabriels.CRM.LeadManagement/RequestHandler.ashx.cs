@@ -16,6 +16,7 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
 using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.Common.Configuration;
 using Gabriels.CRM.Common.Logging;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
@@ -34,7 +35,7 @@ namespace LeadManagement
 
 		public IAccountUrlBL AccountUrlBL { get; set; }
 
-		private const string mobileHeader = "mobile";
+		public IWebsiteConfigurationProvider WebsiteConfigurationProvider { get; set; }
 
 		private const string HeaderXVelocityLoginPingURL = "X-Velocity-Login-Ping-URL";
 		private const string HeaderXVelocityLoginAuthenticateURL = "X-Velocity-Login-Authenticate-URL";
@@ -315,6 +316,7 @@ namespace LeadManagement
 				}
 
 				config.Current.Add("AdminMode", curLoginUser != null && curLoginUser.RecordType == RecordType.Broker);
+				config.Current.Add(nameof(WebsiteConfigurationProvider.IsMobile), WebsiteConfigurationProvider.IsMobile);
 
 				configuration = ConfigurationBL.GetJsonConfiguration(config);
 
@@ -367,14 +369,12 @@ namespace LeadManagement
 		private void AddMobileResponseHeaders()
 		{
 			var user = AuthenticationManager.CurrentUser;
-			var isMobile = HttpContext.Current.Request.Browser.IsMobileDevice ||
-			               (HttpContext.Current.Request.UserAgent?.ToLowerInvariant().Contains(mobileHeader) ?? false);
 
 			ExceptionLogger.LogInfo(new CRMException($"Mobile response info{Environment.NewLine}" +
-			                                         $"IsMobile:{isMobile}{Environment.NewLine}" +
+			                                         $"IsMobile:{WebsiteConfigurationProvider.IsMobile}{Environment.NewLine}" +
 			                                         $"Header:{HttpContext.Current.Request.UserAgent}"));
 
-			if (user == null || !isMobile) return;
+			if (user == null || !WebsiteConfigurationProvider.IsMobile) return;
 
 			HttpContext.Current.Response.Headers.Add(HeaderXVelocityLoginPingURL, AccountUrlBL.GetLoginPingUrl());
 			HttpContext.Current.Response.Headers.Add(HeaderXVelocityLoginAuthenticateURL, AccountUrlBL.GetLoginAuthenticateUrl());
