@@ -99,9 +99,9 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					{
 						Base.IsExchangeServerSync = Convert.ToBoolean(arg.ToLower().Replace("isexchangeserversync:", ""));
 					}
-					else if (arg.ToLower().StartsWith("initsyncstateonly:"))
+					else if (arg.ToLower().StartsWith("isinitsync:"))
 					{
-						Base.InitializeSyncStateOnly = Convert.ToBoolean(arg.ToLower().Replace("initsyncstateonly:", ""));
+						Base.InitializeSyncStateOnly = Convert.ToBoolean(arg.ToLower().Replace("isinitsync:", ""));
 					}
 				}
 				#endregion
