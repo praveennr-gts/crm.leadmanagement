@@ -192,13 +192,16 @@ namespace LeadManagement.ajax
 						startDate,
 						closingDate,
 						ActionParameters.GetInt("IdDealSide"),
-						(List<StringValue>)LeadManagementHelper.Deserialize(
+						(List<StringValue>) LeadManagementHelper.Deserialize(
 							ActionParameters.GetString("IdsAgentBuy", "[]"), typeof(List<StringValue>)),
-						(List<StringValue>)LeadManagementHelper.Deserialize(
+						(List<StringValue>) LeadManagementHelper.Deserialize(
 							ActionParameters.GetString("IdsAgentList", "[]"), typeof(List<StringValue>)),
 						ActionParameters.GetIntOrNull("IdDealType"),
 						ActionParameters.GetDoubleOrNull("ReferralAmount"),
-						ActionParameters.GetDecimalOrNull("ReferralRate"));
+						ActionParameters.GetDecimalOrNull("ReferralRate"),
+						ActionParameters.GetDoubleOrNull("CommissionBuy"),
+						ActionParameters.GetDoubleOrNull("CommissionList"),
+						ActionParameters.GetString("PaidDate"));
 
 					return new ProcessActionResult
 					{

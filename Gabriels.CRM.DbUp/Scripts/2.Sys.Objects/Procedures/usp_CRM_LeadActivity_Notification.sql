@@ -4,14 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_LeadActivity_Notification') IS NOT NULL
-	DROP PROCEDURE usp_CRM_LeadActivity_Notification
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_LeadActivity_Notification] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_LeadActivity_Notification] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdActivity INT
-	,@IdContact INT	
+	,@IdContact INT
 AS
 BEGIN
 	IF EXISTS (
@@ -52,7 +48,7 @@ BEGIN
 			,@ActivityIdAgent VARCHAR(30)
 			,@ActivityType INT
 			,@ToAddress NVARCHAR(500)
-			,@NoteEntered NVARCHAR(MAX)			
+			,@NoteEntered NVARCHAR(MAX)
 
 		SELECT @ActivityIdAppUser = IdAppUser
 			,@ActivityIdAgent = IdAgent
@@ -133,35 +129,38 @@ BEGIN
 
 		IF EXISTS (
 				SELECT TOP 1 1
-				FROM RenterBudget
-				WHERE IdContact = @IdContact
-				)
-			SELECT @Maxbudget = MAX(RenterBudget)
-			FROM RenterBudget
-			WHERE IdContact = @IdContact
-
-
-		IF EXISTS (
-				SELECT TOP 1 1
 				FROM RenterPreference
 				WHERE IdContact = @IdContact
-				) AND @Maxbudget IS NULL
-			SELECT @Maxbudget = MAX(MaxPrice)
+				)
+		BEGIN
+			SELECT @Maxbudget = Budget
 			FROM RenterPreference
+			WHERE IdContact = @IdContact
+				AND ISNULL(Budget, 0.00) <> 0.00
+		END
+
+		IF @Maxbudget IS NULL
+			AND EXISTS (
+				SELECT TOP 1 1
+				FROM RenterListingPreference
+				WHERE IdContact = @IdContact
+				)
+			SELECT @Maxbudget = MAX(MaxPrice)
+			FROM RenterListingPreference
 			WHERE IdContact = @IdContact
 
 		IF EXISTS (
 				SELECT TOP 1 1
-				FROM SellerPreference
+				FROM SellerListingPreference
 				WHERE IdContact = @IdContact
 				)
 			SELECT @Maxbudget = MAX(MaxPrice)
-			FROM SellerPreference
+			FROM SellerListingPreference
 			WHERE IdContact = @IdContact
 
 		SELECT @Addedby = FirstName + ' ' + LastName
 		FROM AppUser
-		WHERE IdAppUser = @ActivityIdAppUser --OR(IdAccountGroup=IdAccountGroup AND IdRecord=@ActivityIdAgent)
+		WHERE IdAppUser = @ActivityIdAppUser 
 
 		SELECT @CityRealtyConsultant = FirstName + ' ' + LastName
 		FROM ContactSecondaryOwners CS
@@ -199,17 +198,19 @@ BEGIN
 		SELECT Email
 		FROM dbo.vw_AppUser_AppUserContexts
 		WHERE IdAccountGroup = @IdAccountGroup
-			AND IdAgent = @IdAgent AND IdAppUser <> @ActivityIdAppUser
+			AND IdAgent = @IdAgent
+			AND IdAppUser <> @ActivityIdAppUser
 			AND DefaultContext = 1
 		
 		UNION
 		
 		SELECT Email
 		FROM dbo.vw_AppUser_AppUserContexts A
-		INNER JOIN ContactSecondaryOwners CS ON A.IdAppUser = CS.IdAppUser			
+		INNER JOIN ContactSecondaryOwners CS ON A.IdAppUser = CS.IdAppUser
 		WHERE A.IdAccountGroup = @IdAccountGroup
-			AND CS.IdContact = @IdContact AND A.IdAppUser <> @ActivityIdAppUser
-			AND DefaultContext = 1
+			AND CS.IdContact = @IdContact
+			AND A.IdAppUser <> @ActivityIdAppUser
+			AND A.DefaultContext = 1
 
 		SET @ToAddress = STUFF((
 					SELECT ',' + Email

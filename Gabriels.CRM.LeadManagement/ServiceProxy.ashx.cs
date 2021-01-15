@@ -111,7 +111,10 @@ namespace LeadManagement
             {
 				// set content length
 				utilityProxyRequest.ContentLength = httpRequest.InputStream.Length;
-
+				
+				//bypass certificate errors as GTS is in control of the services
+				utilityProxyRequest.ServerCertificateValidationCallback = (sender, certificate, chain, errors) => true;
+				
 				// if any contents in the input stream
 				if (httpRequest.InputStream.Length > 0)
                 {
@@ -125,7 +128,7 @@ namespace LeadManagement
 			catch(Exception ex)
             {
 				var exception = new CRMException("Error generating proxy request.", ex);
-				return new Action(() => { }).BeginInvoke(cb, new BeginProcessExecutionData(false, exception, 500, context, null));
+				return new Action(() => { }).BeginInvoke(cb, new BeginProcessExecutionData(false, exception, 500, context, utilityProxyRequest));
 			}
 
 			// begin get response from the request to NodeJs
@@ -145,7 +148,7 @@ namespace LeadManagement
 			{
 				// if any exception reported, log it
 				if (beginProcessExecutionData.Exception != null)
-					ExceptionLogger.LogInfo(new CRMException($"Service Proxy Handler Uri: {utilityProxyRequest.RequestUri.AbsoluteUri}", beginProcessExecutionData.Exception));
+					ExceptionLogger.LogInfo(new CRMException(utilityProxyRequest != null ? $"Service Proxy Handler Uri: {utilityProxyRequest.RequestUri.AbsoluteUri}" : null, beginProcessExecutionData.Exception));
 
 				// send the response back to the client
 				httpResponse.StatusCode = beginProcessExecutionData.StatusCode ?? 500;

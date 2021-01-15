@@ -383,5 +383,14 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 			return Mapper.Map<IEnumerable<AlertType>>(result);
 		}
+		
+		public async Task<IEnumerable<LevelOfInterest>> GetLevelOfInterestAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _configurationDAL.GetLevelOfInterestAsync(user.Website.IdWebsite);
+
+			return Mapper.Map<IEnumerable<LevelOfInterest>>(result);
+		}
 	}
 }

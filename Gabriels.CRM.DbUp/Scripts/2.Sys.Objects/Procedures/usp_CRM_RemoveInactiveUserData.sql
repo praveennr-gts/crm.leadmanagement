@@ -2492,7 +2492,7 @@ BEGIN
 						,[MinPrice]
 						,[MaxPrice]
 					INTO #Contact_SellerPreference
-					FROM SellerPreference
+					FROM SellerListingPreference
 					WHERE Idcontact IN (
 							SELECT IdContact
 							FROM #Contact
@@ -2532,11 +2532,19 @@ BEGIN
 						FROM #Contact_SellerPreference
 
 						DELETE
+						FROM SellerListingPreference
+						WHERE Idcontact IN (
+								SELECT IdContact
+								FROM #Contact_SellerPreference
+								)
+
+						DELETE
 						FROM SellerPreference
 						WHERE Idcontact IN (
 								SELECT IdContact
 								FROM #Contact_SellerPreference
 								)
+
 					END
 
 									----RenterPreference
@@ -2554,7 +2562,7 @@ BEGIN
 						,[MaxPrice]
 						,[Budget]
 					INTO #Contact_RenterPreference
-					FROM RenterPreference
+					FROM RenterListingPreference
 					WHERE Idcontact IN (
 							SELECT IdContact
 							FROM #Contact
@@ -2601,6 +2609,14 @@ BEGIN
 								SELECT IdContact
 								FROM #Contact_RenterPreference
 								)
+
+						DELETE
+						FROM RenterListingPreference
+						WHERE Idcontact IN (
+								SELECT IdContact
+								FROM #Contact_RenterPreference
+								)
+
 					END
 
 					----LandlordPreference
@@ -2617,7 +2633,7 @@ BEGIN
 						,[MinPrice]
 						,[MaxPrice]
 					INTO #Contact_LandlordPreference
-					FROM LandlordPreference
+					FROM LandlordListingPreference
 					WHERE Idcontact IN (
 							SELECT IdContact
 							FROM #Contact
@@ -2658,6 +2674,13 @@ BEGIN
 
 						DELETE
 						FROM LandlordPreference
+						WHERE Idcontact IN (
+								SELECT IdContact
+								FROM #Contact_LandlordPreference
+								)
+
+						DELETE
+						FROM LandlordListingPreference
 						WHERE Idcontact IN (
 								SELECT IdContact
 								FROM #Contact_LandlordPreference

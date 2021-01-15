@@ -14,5 +14,6 @@
 		IPropertyTypeMetadataMapper PropertyTypeMetadataMapper { get; set; }
 		ILeadTypeMetadataMapper LeadTypeMetadataMapper { get; set; }
 		IPropertyPurposeMetadataMapper PropertyPurposeMetadataMapper { get; set; }
+		ILevelOfInterestMetadataMapper LevelOfInterestMetadataMapper { get; set; }
 	}
 }

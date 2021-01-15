@@ -86,8 +86,29 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 			if (dbContactInfo.Preference?.IdLevelOfInterest != null)
 			{
 				contactESInfo.Preference.ResidentialBuyer.LevelOfInterest = await _metadataMapperFactory
-					.ContactStatusMetadataMapper.GetMetadataKeyByIdAsync(
+					.LevelOfInterestMetadataMapper.GetMetadataKeyByIdAsync(
 						dbContactInfo.Preference.IdLevelOfInterest.Value);
+			}
+
+			if (dbContactInfo.LandlordPreference?.IdLevelOfInterest != null)
+			{
+				contactESInfo.Preference.Landlord.LevelOfInterest = await _metadataMapperFactory
+					.LevelOfInterestMetadataMapper.GetMetadataKeyByIdAsync(
+						dbContactInfo.LandlordPreference.IdLevelOfInterest.Value);
+			}
+
+			if (dbContactInfo.RenterPreference?.IdLevelOfInterest != null)
+			{
+				contactESInfo.Preference.Renter.LevelOfInterest = await _metadataMapperFactory
+					.LevelOfInterestMetadataMapper.GetMetadataKeyByIdAsync(
+						dbContactInfo.RenterPreference.IdLevelOfInterest.Value);
+			}
+
+			if (dbContactInfo.SellerPreference?.IdLevelOfInterest != null)
+			{
+				contactESInfo.Preference.Seller.LevelOfInterest = await _metadataMapperFactory
+					.LevelOfInterestMetadataMapper.GetMetadataKeyByIdAsync(
+						dbContactInfo.SellerPreference.IdLevelOfInterest.Value);
 			}
 
 			if (dbContactInfo.Preference?.IdPropertyPurpose != null)

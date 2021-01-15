@@ -8,6 +8,10 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("listingPreferences")]
 		public List<ListingPreferenceESInfo> ListingPreferences;
 
+		[JsonProperty("levelOfInterest")]
+		public string LevelOfInterest { get; set; }
+
+
 		public SellerESInfo() => ListingPreferences = new List<ListingPreferenceESInfo>();
 
 		public SellerESInfo(string idListing, string address1, string city, string state, string country, string zip,

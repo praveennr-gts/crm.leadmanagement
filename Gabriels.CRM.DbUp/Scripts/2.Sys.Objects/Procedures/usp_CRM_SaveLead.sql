@@ -1092,7 +1092,7 @@ BEGIN
 
 				IF @IdContactType = 9
 				BEGIN
-					INSERT INTO SellerPreference (
+					INSERT INTO SellerListingPreference (
 						IdContact
 						,Address1
 						,Country

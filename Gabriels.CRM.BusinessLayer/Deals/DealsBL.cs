@@ -67,8 +67,8 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 			DateTime? startDate, DateTime? endDate, IEnumerable<ContactType> contactTypes)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var result = await _dealsDAL.GetDealsAsync(user.CurrentContext.IdAppUserContext, recordsFrom, recordsTo, searchTerm, orderBy,
-				orderAscending, idDealStatus, idDealType,
+			var result = await _dealsDAL.GetDealsAsync(user.CurrentContext.IdAppUserContext, recordsFrom, recordsTo,
+				searchTerm, orderBy, orderAscending, idDealStatus, idDealType,
 				_timeZoneBL.ConvertToServerTimeZone(startDate, user.UTCOffsetMinutes),
 				_timeZoneBL.ConvertToServerTimeZone(endDate, user.UTCOffsetMinutes),
 				Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes));
@@ -102,7 +102,8 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 		public async Task<bool> AddDeal(int idAppUser, int idLead, string idListing, int? idDealStatus,
 			string displayAddress, double listingPrice, string mlsId, double contractPrice, DateTime? startDate,
 			DateTime? closingDate, int idDealSide, List<StringValue> idsAgentBuy, List<StringValue> idsAgentList,
-			int? idDealType, double? referralAmount, decimal? referralRate)
+			int? idDealType, double? referralAmount, decimal? referralRate, double? commissionBuy,
+			double? commissionList, string paidDate)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
 
@@ -117,7 +118,10 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 					_timeZoneBL.ConvertToServerTimeZone(startDate, currentUser.UTCOffsetMinutes),
 					_timeZoneBL.ConvertToServerTimeZone(closingDate, currentUser.UTCOffsetMinutes),
 					idDealSide, Mapper.Map<IEnumerable<StringValueInfo>>(idsAgentBuy),
-					Mapper.Map<IEnumerable<StringValueInfo>>(idsAgentList), idDealType, referralAmount, referralRate);
+					Mapper.Map<IEnumerable<StringValueInfo>>(idsAgentList), idDealType, referralAmount, referralRate,
+					commissionBuy, commissionList,
+					_timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(paidDate),
+						currentUser.UTCOffsetMinutes));
 
 				return rowsAffected > 0;
 			}
@@ -153,6 +157,7 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 					Mapper.Map<IEnumerable<StringValueInfo>>(idsAgentList), commissionBuy, commissionList, idDealType,
 					_timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(paidDate),
 						currentUser.UTCOffsetMinutes), referralAmount, referralRate);
+
 				return rowsAffected > 0;
 			}
 			catch (Exception ex)

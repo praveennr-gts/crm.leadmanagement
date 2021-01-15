@@ -193,17 +193,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<IEnumerable<AgentInfo>> GetAgentsDetailsBySharedIdAppUsersAsync(int idAppUser, IEnumerable<IntValueInfo> sharedIdAppUsers);
 
-		Task AddUpdateLandlordPreference(int idContact, LandlordPreferenceInfo landlordPreferenceInfo);
+		Task AddUpdateContactListingPreference(int idContact, string preferenceType, ListingPreferenceInfo listingPreferenceInfo);
 
-		Task AddUpdateRenterPreference(int idContact, RenterPreferenceInfo renterPreferenceInfo);
-
-		Task AddUpdateSellerPreference(int idContact, SellerPreferenceInfo sellerPreferenceInfo);
-
-		Task DeleteLandlordPreference(int idPreference);
-
-		Task DeleteRenterPreference(int idPreference);
-
-		Task DeleteSellerPreference(int idPreference);
+		Task DeleteContactListingPreference(int idListingPreference, string preferenceType);
 
 		Task<int> AddLeadListingAssociationAsync(int idLead, string message, string idListing, string title, string propertyThumbnail, string channel);
 
