@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Gabriels.CRM.LeadManagement.Utilities
+namespace Gabriels.CRM.Common.Utilities
 {
 	/// <summary>
 	/// Provides a pump that supports running asynchronous methods on the current thread.
