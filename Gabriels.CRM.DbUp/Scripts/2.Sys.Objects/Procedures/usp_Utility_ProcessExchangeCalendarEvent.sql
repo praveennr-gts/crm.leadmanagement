@@ -58,6 +58,7 @@ BEGIN
 				)
 			)
 		AND au.AuthenticationToken = ISNULL(@AuthenticationToken, au.AuthenticationToken)
+		AND a.IsPrivate = 'Y'
 END
 
 GO
