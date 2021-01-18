@@ -26,7 +26,6 @@ using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
-using Gabriels.CRM.DataAccessLayerContracts.Contacts.Api.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Newtonsoft.Json;
@@ -60,7 +59,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IAccountBL _accountBL;
 		private readonly IContactPhoneProcessor _contactPhoneProcessor;
 		private readonly ICompanyLeadFlagProvider _companyLeadFlagProvider;
-		private readonly IContactsApiGetter _contactsApiGetter;
 
 		public ContactsBL(IContactsDAL contactsDAL, IApplicationUserProvider applicationUserProvider)
 		{
@@ -104,13 +102,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL,
 			IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL,
 			IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
-			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter,
-			IContactsApiGetter contactsApiGetter)
+			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL,
 				dxServiceProxyBL)
 		{
 			_contactESInfoByContactInfoGetter = contactESInfoByContactInfoGetter;
-			_contactsApiGetter = contactsApiGetter;
 		}
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL,
@@ -141,8 +137,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			IClearingCenterConsultantFollowUpContactsGetter clearingCenterConsultantFollowUpContactsGetter,
 			ICityRealtyManagerFollowUpContactsGetter cityRealtyManagerFollowUpContactsGetter,
 			ICityRealtyConsultantFollowUpContactsGetter cityRealtyConsultantFollowUpContactsGetter,
-			IContactPhoneProcessor contactPhoneProcessor, ICompanyLeadFlagProvider companyLeadFlagProvider,
-			IContactsApiGetter contactsApiGetter)
+			IContactPhoneProcessor contactPhoneProcessor, ICompanyLeadFlagProvider companyLeadFlagProvider)
 			: this (contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL,
 				dxServiceProxyBL)
 		{
@@ -158,7 +153,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_cityRealtyConsultantFollowUpContactsGetter = cityRealtyConsultantFollowUpContactsGetter;
 			_contactPhoneProcessor = contactPhoneProcessor;
 			_companyLeadFlagProvider = companyLeadFlagProvider;
-			_contactsApiGetter = contactsApiGetter;
 		}
 
 		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false,
@@ -1612,45 +1606,5 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				              user.CurrentContext.IdAppUserContext) > 0);
 			return status;
 		}
-
-		#region ContactsApi
-
-		public async Task<Tuple<IEnumerable<ContactESInfo>, string, long>> GetContactsAsync(string accountHierarchy,
-			string agentEmail, DateTime startDate, DateTime endDate, int from, int size)
-		{
-			var agentId = string.IsNullOrWhiteSpace(agentEmail)
-				? null
-				: await _accountBL.GetAgentIdByAgentEmailAsync(agentEmail);
-
-			return await _contactsApiGetter.GetAsync(accountHierarchy, agentId,
-				startDate, endDate, from: from, size: size);
-		}
-
-		public async Task<Tuple<IEnumerable<ContactESInfo>, string, long>> GetContactsWithScrollAsync(string scrollId,
-			string scrollTimeout = "120s")
-		{
-			return await _contactsApiGetter.GetWithScrollAsync(scrollId, scrollTimeout);
-		}
-
-		public async Task<Tuple <IEnumerable<int>, long>> GetDeletedContactsAsync(int idAppUserContext,
-			string agentEmail, DateTime startDate, DateTime endDate, int from, int size)
-		{
-			var agentId = string.IsNullOrWhiteSpace(agentEmail)
-				? null
-				: await _accountBL.GetAgentIdByAgentEmailAsync(agentEmail);
-
-			var deletedContactsResult = (await _contactsDAL.GetDeletedContactsAsync(
-				                            idAppUserContext, startDate, endDate, agentId))?.ToList() ??
-			                            new List<ContactInfo>();
-			var paginatedDeletedContactsResults = deletedContactsResult.Skip(from).Take(size).ToList();
-
-			var paginatedDeletedContactsIdsResult = paginatedDeletedContactsResults.Any()
-				? paginatedDeletedContactsResults.Select(contact => contact.IdContact).ToList()
-				: new List<int>();
-
-			return new Tuple<IEnumerable<int>, long>(paginatedDeletedContactsIdsResult, deletedContactsResult.Count);
-		}
-
-		#endregion ContactsApi
 	}
 }

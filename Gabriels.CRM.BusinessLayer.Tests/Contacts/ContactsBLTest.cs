@@ -419,7 +419,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
-			var contactsApiGetter = new Mock<IContactsApiGetter>();
 
 			contactsDAL.Setup(dal => dal.GetContactByIdContactAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>()))
 				.Returns(Task.FromResult(new ContactInfo()));
@@ -427,7 +426,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			contactESInfoByContactInfoGetter.Setup(getter => getter.GetRecordAsync(It.IsAny<ContactInfo>(), It.IsAny<ContactInfo>())).Returns(Task.FromResult(new ContactESInfo()));
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, contactESInfoByContactInfoGetter.Object, contactsApiGetter.Object);
+				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, contactESInfoByContactInfoGetter.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate =
@@ -449,13 +448,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
-			var contactsApiGetter = new Mock<IContactsApiGetter>();
 
 			contactsDAL.Setup(dal => dal.GetContactByIdLeadAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>()))
 				.Returns(Task.FromResult(new ContactInfo()));
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, contactESInfoByContactInfoGetter.Object, contactsApiGetter.Object);
+				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, contactESInfoByContactInfoGetter.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate =
@@ -477,7 +475,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
-			var contactsApiGetter = new Mock<IContactsApiGetter>();
 
 			contactsDAL.Setup(dal => dal.GetContactByIdContactAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>()))
 				.Returns(Task.FromResult(new ContactInfo()));
@@ -491,7 +488,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				});
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, contactESInfoByContactInfoGetter.Object, contactsApiGetter.Object);
+				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, contactESInfoByContactInfoGetter.Object);
 
 			//Act
 			var result = await contactsBL.GetContactESInfoByIdContactAsync(It.IsAny<int>());
@@ -512,10 +509,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
-			var contactsApiGetter = new Mock<IContactsApiGetter>();
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, contactESInfoByContactInfoGetter.Object, contactsApiGetter.Object);
+				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, contactESInfoByContactInfoGetter.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate =
@@ -537,7 +533,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
-			var contactsApiGetter = new Mock<IContactsApiGetter>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser());
@@ -548,7 +543,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				.Returns(Task.FromResult(true));
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, contactESInfoByContactInfoGetter.Object, contactsApiGetter.Object);
+				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, contactESInfoByContactInfoGetter.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate =
@@ -725,7 +720,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
-			var contactsApiGetter = new Mock<IContactsApiGetter>();
 
 			timeZoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime?>(), It.IsAny<int>())).Returns(DateTime.Now);
 
@@ -736,7 +730,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				});
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, contactESInfoByContactInfoGetter.Object, contactsApiGetter.Object);
+				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, contactESInfoByContactInfoGetter.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate =

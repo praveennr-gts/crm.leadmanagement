@@ -4,7 +4,7 @@ using Gabriels.CRM.ApplicationService.Models;
 using Gabriels.CRM.ApplicationService.Models.ContactsApi;
 using Gabriels.CRM.ApplicationService.Utilities;
 using Gabriels.CRM.BusinessLayer.Account;
-using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.Contacts.Api;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using log4net;
@@ -24,7 +24,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		private static readonly ILog Logger = LogManager.GetLogger("ApplicationServiceExceptionLogger");
 
 		private readonly IMapper _mapper;
-		private readonly IContactsBL _contactsBL;
+		private readonly IContactsApiBL _contactsApiBL;
 		private readonly IAccountBL _accountBL;
 		private readonly IDynamicDataProviderFactory _dynamicDataProviderFactory;
 
@@ -32,13 +32,13 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// Contacts API controller's constructor.
 		/// where we inject the necessary DLLs
 		/// </summary>
-		/// <param name="contactsBL"></param>
+		/// <param name="contactsApiBL"></param>
 		/// <param name="accountBL"></param>
 		/// <param name="dynamicDataProviderFactory"></param>
-		public ContactsController(IContactsBL contactsBL, IAccountBL accountBL,
+		public ContactsController(IContactsApiBL contactsApiBL, IAccountBL accountBL,
 			IDynamicDataProviderFactory dynamicDataProviderFactory)
 		{
-			_contactsBL = contactsBL;
+			_contactsApiBL = contactsApiBL;
 			_accountBL = accountBL;
 			_dynamicDataProviderFactory = dynamicDataProviderFactory;
 
@@ -142,7 +142,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				{
 					var applicationUser = AuthenticationManager.GetApplicationUserFromCache(Logger,
 						_dynamicDataProviderFactory, externalAuthenticationToken);
-					var result = await _contactsBL.GetContactsAsync(applicationUser.AccountHierarchy, agentEmail,
+					var result = await _contactsApiBL.GetContactsAsync(applicationUser.AccountHierarchy, agentEmail,
 						startDate, endDate, from, size);
 
 					var contacts = (result?.Item1 != null && result.Item1.Any()
@@ -191,14 +191,14 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		{
 			Logger.Info("Contacts API :: GetPaginated :: Parameters" + Environment.NewLine +
 			            $"    Authentication Token :: {externalAuthenticationToken} ::" + Environment.NewLine +
-			            $"    ScrolId :: {scrollId} ::" + Environment.NewLine);
+			            $"    ScrollId :: {scrollId} ::" + Environment.NewLine);
 			try
 			{
 				var isAuthenticated = await AuthenticationManager.AuthenticateApiUserByExternalToken(Logger,
 					_dynamicDataProviderFactory, _accountBL, externalAuthenticationToken);
 				if (isAuthenticated)
 				{
-					var result = await _contactsBL.GetContactsWithScrollAsync(scrollId);
+					var result = await _contactsApiBL.GetContactsWithScrollAsync(scrollId);
 
 					var contacts = (result.Item1.Any()
 						? await ProcessContactsESInfo(result.Item1.ToList())

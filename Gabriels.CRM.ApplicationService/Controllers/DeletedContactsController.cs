@@ -2,7 +2,7 @@
 using Gabriels.CRM.ApplicationService.Models;
 using Gabriels.CRM.ApplicationService.Utilities;
 using Gabriels.CRM.BusinessLayer.Account;
-using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.Contacts.Api;
 using Gabriels.CRM.Common.ContextDataProvider;
 using log4net;
 using System;
@@ -20,7 +20,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		private const int Size = 100;
 		private static readonly ILog Logger = LogManager.GetLogger("ApplicationServiceExceptionLogger");
 
-		private readonly IContactsBL _contactsBL;
+		private readonly IContactsApiBL _contactsApiBL;
 		private readonly IAccountBL _accountBL;
 		private readonly IDynamicDataProviderFactory _dynamicDataProviderFactory;
 
@@ -28,13 +28,13 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// Contacts API controller's constructor.
 		/// where we inject the necessary DLLs
 		/// </summary>
-		/// <param name="contactsBL"></param>
+		/// <param name="contactsApiBL"></param>
 		/// <param name="accountBL"></param>
 		/// <param name="dynamicDataProviderFactory"></param>
-		public DeletedContactsController(IContactsBL contactsBL, IAccountBL accountBL,
+		public DeletedContactsController(IContactsApiBL contactsApiBL, IAccountBL accountBL,
 			IDynamicDataProviderFactory dynamicDataProviderFactory)
 		{
-			_contactsBL = contactsBL;
+			_contactsApiBL = contactsApiBL;
 			_accountBL = accountBL;
 			_dynamicDataProviderFactory = dynamicDataProviderFactory;
 		}
@@ -129,7 +129,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				{
 					var applicationUser = AuthenticationManager.GetApplicationUserFromCache(Logger,
 						_dynamicDataProviderFactory, externalAuthenticationToken);
-					var result = await _contactsBL.GetDeletedContactsAsync(applicationUser.CurrentContext
+					var result = await _contactsApiBL.GetDeletedContactsAsync(applicationUser.CurrentContext
 						.IdAppUserContext, agentEmail, startDate, endDate, from, size);
 
 					var deletedContacts = result.Item1?.ToList() ?? new List<int>();
@@ -139,7 +139,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					{
 						Data = deletedContacts,
 						RetrievedContacts = total,
-						TotalContacts = result?.Item2 ?? -1,
+						TotalContacts = (long) result?.Item2,
 						SuccessStatus = true
 					};
 				}

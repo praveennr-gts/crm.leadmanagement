@@ -1,6 +1,6 @@
 ﻿using Autofac;
 using Gabriels.CRM.BusinessLayer.Account;
-using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.Contacts.Api;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.DataAccessLayer.Contacts.Api.Getters;
@@ -14,7 +14,7 @@ namespace Gabriels.CRM.ApplicationService
 		protected override void Load(ContainerBuilder builder)
 		{
 			builder.RegisterType<AccountBL>().As<IAccountBL>();
-			builder.RegisterType<ContactsBL>().As<IContactsBL>();
+			builder.RegisterType<ContactsApiBL>().As<IContactsApiBL>();
 			builder.RegisterType<DynamicDataProviderFactory>().As<IDynamicDataProviderFactory>();
 			builder.RegisterType<ApplicationUserProvider>().As<IApplicationUserProvider>();
 			builder.RegisterType<ContactsApiGetter>().As<IContactsApiGetter>();
