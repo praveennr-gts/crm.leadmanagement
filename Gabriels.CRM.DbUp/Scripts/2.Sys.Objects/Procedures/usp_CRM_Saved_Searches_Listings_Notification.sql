@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_Saved_Searches_Listings_Notification') IS NOT NULL
-	DROP PROCEDURE usp_CRM_Saved_Searches_Listings_Notification
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_Saved_Searches_Listings_Notification]
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_Saved_Searches_Listings_Notification]
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -125,7 +121,7 @@ BEGIN
 	INNER JOIN Lead L WITH (NOLOCK) ON S.IdUser = L.IdUser
 	INNER JOIN Contact C WITH (NOLOCK) ON L.IdContact = C.IdContact
 	INNER JOIN [vw_AppUser_AppUserContexts] AU WITH (NOLOCK) ON C.Idagent = AU.IdAgent
-		AND C.IdAccountGroup = AU.IdAccountGroup
+		AND C.IdAccountGroup = AU.IdAccountGroup AND AU.DefaultContext = 1
 	LEFT JOIN dbo.Configuration_AccountGroupCRMUrlAssociation CU WITH (NOLOCK) ON CU.IdAccountGroup = C.IdAccountGroup
 		AND (
 			CU.IdAccount = C.IdAccount
@@ -183,6 +179,9 @@ BEGIN
 		FROM #Queue_Email
 	END
 END
+
 GO
-GRANT EXECUTE ON [dbo].[usp_CRM_Saved_Searches_Listings_Notification] TO [crm]
-GO
+
+GRANT EXEC
+	ON [dbo].usp_CRM_CanLoginAs
+	TO [crm]
