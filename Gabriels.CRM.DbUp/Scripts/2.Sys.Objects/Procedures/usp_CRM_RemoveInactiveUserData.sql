@@ -720,7 +720,7 @@ BEGIN
 				,[IdCampaign]
 				,[IdAccount]
 				,[AlterType]
-				,[AlertType]
+				,[IdAlertType] AlertType
 				,[IdTemplate]
 			INTO #ListingAlerts
 			FROM CRM_ListingAlert.dbo.ListingAlerts
@@ -2492,7 +2492,7 @@ BEGIN
 						,[MinPrice]
 						,[MaxPrice]
 					INTO #Contact_SellerPreference
-					FROM SellerListingPreference
+					FROM SellerPreference
 					WHERE Idcontact IN (
 							SELECT IdContact
 							FROM #Contact
@@ -2532,19 +2532,11 @@ BEGIN
 						FROM #Contact_SellerPreference
 
 						DELETE
-						FROM SellerListingPreference
-						WHERE Idcontact IN (
-								SELECT IdContact
-								FROM #Contact_SellerPreference
-								)
-
-						DELETE
 						FROM SellerPreference
 						WHERE Idcontact IN (
 								SELECT IdContact
 								FROM #Contact_SellerPreference
 								)
-
 					END
 
 									----RenterPreference
@@ -2562,7 +2554,7 @@ BEGIN
 						,[MaxPrice]
 						,[Budget]
 					INTO #Contact_RenterPreference
-					FROM RenterListingPreference
+					FROM RenterPreference
 					WHERE Idcontact IN (
 							SELECT IdContact
 							FROM #Contact
@@ -2609,14 +2601,6 @@ BEGIN
 								SELECT IdContact
 								FROM #Contact_RenterPreference
 								)
-
-						DELETE
-						FROM RenterListingPreference
-						WHERE Idcontact IN (
-								SELECT IdContact
-								FROM #Contact_RenterPreference
-								)
-
 					END
 
 					----LandlordPreference
@@ -2633,7 +2617,7 @@ BEGIN
 						,[MinPrice]
 						,[MaxPrice]
 					INTO #Contact_LandlordPreference
-					FROM LandlordListingPreference
+					FROM LandlordPreference
 					WHERE Idcontact IN (
 							SELECT IdContact
 							FROM #Contact
@@ -2674,13 +2658,6 @@ BEGIN
 
 						DELETE
 						FROM LandlordPreference
-						WHERE Idcontact IN (
-								SELECT IdContact
-								FROM #Contact_LandlordPreference
-								)
-
-						DELETE
-						FROM LandlordListingPreference
 						WHERE Idcontact IN (
 								SELECT IdContact
 								FROM #Contact_LandlordPreference
@@ -3736,7 +3713,7 @@ BEGIN
 				,[IdCampaign]
 				,[IdAccount]
 				,[AlterType]
-				,[AlertType]
+				,[IdAlertType] AlertType
 				,[IdTemplate]
 			INTO #ListingAlerts1
 			FROM CRM_ListingAlert.dbo.ListingAlerts

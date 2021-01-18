@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_GTS_UpdateLeadStatus') IS NOT NULL
-	DROP PROCEDURE usp_GTS_UpdateLeadStatus
-GO
-
-CREATE PROCEDURE [dbo].[usp_GTS_UpdateLeadStatus]
+CREATE OR ALTER PROCEDURE [dbo].[usp_GTS_UpdateLeadStatus]
 	@IdLead INT,
 	@AuthenticationToken VARCHAR(500),
 	@IdLeadStatus INT,
@@ -45,8 +41,8 @@ BEGIN
 	SELECT
 		@IdAccount			= IdAccount,
 		@IdAccountGroup		= IdAccountGroup,
-		@IdAgent			= CASE WHEN RecordType = 2 THEN IdRecord ELSE NULL END
-	FROM dbo.AppUser
+		@IdAgent			= CASE WHEN RecordType = 2 THEN IdAgent ELSE NULL END
+	FROM dbo.vw_AppUser_AppUserContexts
 	WHERE AuthenticationToken = @AuthenticationToken
 
 
