@@ -17,26 +17,25 @@ namespace Gabriels.CRM.DataAccessLayer.EWS.Utilities
 		private readonly IContactSortDescriptorProvider _contactSortDescriptorProvider;
 		private readonly IContactSearchFilterProvider _contactSearchFilterProvider;
 
-		public ScrollAsyncUtility(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchClientProvider elasticSearchClientProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IContactSortDescriptorProvider contactSortDescriptorProvider, IContactSearchFilterProvider contactSearchFilterProvider)
-			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchClientProvider, elasticSearchConfigurationProvider)
+		public ScrollAsyncUtility(ISqlConfigurationProvider sqlConfigurationProvider,
+			IQueryStatsMessageProvider queryStatsMessageProvider,
+			IElasticSearchClientProvider elasticSearchClientProvider,
+			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
+			IContactSortDescriptorProvider contactSortDescriptorProvider,
+			IContactSearchFilterProvider contactSearchFilterProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchClientProvider,
+				elasticSearchConfigurationProvider)
 		{
 			_contactSortDescriptorProvider = contactSortDescriptorProvider;
 			_contactSearchFilterProvider = contactSearchFilterProvider;
 		}
-		public async Task<IEnumerable<T>> ScrollAsync<T>(
-			SearchDescriptor<T> searchDescriptor,
-			string scrollTimeout = "30s",
-			int scrollPageSize = 1000
-		) where T : class
+		
+		public async Task<IEnumerable<T>> ScrollAsync<T>(SearchDescriptor<T> searchDescriptor,
+			string scrollTimeout = "30s",int scrollPageSize = 1000) where T : class
 		{
 			var elasticClient = ElasticSearchClientProvider.GetClient();
-
-
-			var searchResponse = await elasticClient.SearchAsync<T>(sd => searchDescriptor
-				.Scroll(scrollTimeout)
-				.Take(scrollPageSize)
-				.From(0)
-				);
+			var searchResponse = await elasticClient.SearchAsync<T>(sd => searchDescriptor.Scroll(scrollTimeout)
+				.Take(scrollPageSize).From(0));
 
 			var results = new List<T>();
 
@@ -58,7 +57,5 @@ namespace Gabriels.CRM.DataAccessLayer.EWS.Utilities
 
 			return results;
 		}
-
-
 	}
 }
