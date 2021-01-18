@@ -183,5 +183,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_CanLoginAs
+	ON [dbo].usp_CRM_Saved_Searches_Listings_Notification
 	TO [crm]
