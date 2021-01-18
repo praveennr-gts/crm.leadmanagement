@@ -589,7 +589,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 							if (!isAdminMode) result.SavedListings = (await resultSets.ReadAsync<ListingInfo>()).ToList();
 							if (!isAdminMode) result.SavedSearches = (await resultSets.ReadAsync<SavedSearchInfo>()).ToList();
 							if (!isAdminMode) result.CalendarEvents = (await resultSets.ReadAsync<CalendarEventInfo>()).ToList();
-							if (!isAdminMode) result.ListingSearchCampaigns = (await resultSets.ReadAsync<ListingSearchCampaignInfo>()).ToList();
+
 							if (!isAdminMode) result.DripMarketingCampaigns = (await resultSets.ReadAsync<DripMarketingCampaignInfo>()).ToList();
 							if (!isAdminMode) result.Activities = (await resultSets.ReadAsync<ContactActivityInfo>()).ToList();
 

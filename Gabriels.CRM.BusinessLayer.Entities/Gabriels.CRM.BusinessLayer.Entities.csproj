@@ -216,7 +216,6 @@
     <Compile Include="Contacts\ContactEmail.cs" />
     <Compile Include="Contacts\ContactFamilyMember.cs" />
     <Compile Include="Contacts\Contact.cs" />
-    <Compile Include="Enums\CampaignType.cs" />
     <Compile Include="Listings\ContactInquiry.cs" />
     <Compile Include="Contacts\ContactListing.cs" />
     <Compile Include="Contacts\ContactLocation.cs" />

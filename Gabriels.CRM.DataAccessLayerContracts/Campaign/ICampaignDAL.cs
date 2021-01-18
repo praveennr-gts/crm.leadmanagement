@@ -1,13 +1,22 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
+using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
 
-namespace Gabriels.CRM.DataAccessLayerContracts.Campaign
+namespace Gabriels.CRM.DataAccessLayerContracts.Campaigns
 {
 	[Intercept(InterceptorService.Security)]
 	public interface ICampaignDAL
 	{
 		Task<int> UpdateCampaignScheduledDateTimeAsync(int idCampaign, DateTime scheduledDateTime, int idAppUserContext);
+
+		Task<IEnumerable<ListingSearchCampaignInfo>> GetListingSearchCampaignsByIdLeadAsync(int idLead, int idAppUserContext);
+
+		Task<IEnumerable<DripMarketingCampaignInfo>> GetDripMarketingCampaignsByIdLeadAsync(int idLead, int idAppUserContext);
+
+		Task<IEnumerable<DripMarketingCampaignInfo>> GetDripMarketingCampaignsByIdListingAsync(string idListing, int idAppUserContext);
+
 	}
 }

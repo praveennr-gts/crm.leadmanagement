@@ -1,8 +1,11 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.DataAccessLayer.Base;
+using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
-using Gabriels.CRM.DataAccessLayerContracts.Campaign;
+using Gabriels.CRM.DataAccessLayerContracts.Campaigns;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 
 namespace Gabriels.CRM.DataAccessLayer.Campaign
@@ -17,6 +20,37 @@ namespace Gabriels.CRM.DataAccessLayer.Campaign
 		public async Task<int> UpdateCampaignScheduledDateTimeAsync(int idCampaign, DateTime scheduledDateTime, int idAppUserContext)
 		{
 			return await ExecuteAsync("usp_CRM_UpdateCampaignScheduledDateTime", new { IdCampaign = idCampaign, ScheduledDateTime = scheduledDateTime, IdAppUserContext = idAppUserContext });
+		}
+
+		public async Task<IEnumerable<ListingSearchCampaignInfo>> GetListingSearchCampaignsByIdLeadAsync(int idLead, int idAppUserContext)
+		{
+			return await QueryAsync<ListingSearchCampaignInfo>("usp_CRM_GetCampaignByIdLead",
+				new { 
+				IdLead = idLead,
+				IdAppUserContext = idAppUserContext,
+				IdCampaignType = (int)CampaignType.ListingSearch 
+			});
+		}
+
+		public async Task<IEnumerable<DripMarketingCampaignInfo>> GetDripMarketingCampaignsByIdLeadAsync(int idLead, int idAppUserContext)
+		{
+			return await QueryAsync<DripMarketingCampaignInfo>("usp_CRM_GetCampaignByIdLead",
+				new
+				{
+					IdLead = idLead,
+					IdAppUserContext = idAppUserContext,
+					IdCampaignType = (int)CampaignType.DripMarketing
+				});
+		}
+
+		public async Task<IEnumerable<DripMarketingCampaignInfo>> GetDripMarketingCampaignsByIdListingAsync(string idListing, int idAppUserContext)
+		{
+			return await QueryAsync<DripMarketingCampaignInfo>("usp_CRM_GetCampaignsByIdListing",
+				new
+				{
+					IdListing = idListing,
+					IdAppUserContext = idAppUserContext
+				});
 		}
 	}
 }

@@ -1,11 +1,14 @@
 ﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Campaign;
+using Gabriels.CRM.BusinessLayer.Campaigns;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
+using Gabriels.CRM.BusinessLayer.ListingSearch;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.DataAccessLayerContracts.Campaign;
+using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
+using Gabriels.CRM.DataAccessLayerContracts.Campaigns;
 using Moq;
 using NUnit.Framework;
 
@@ -41,6 +44,81 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Campaign
 
 			//Assert
 			Assert.IsTrue(result);
+		}
+
+		[Test]
+		public async Task Test_GetListingSearchCampaignsByIdLeadAsync()
+		{
+			//Arrange
+			var campaignDAL = new Mock<ICampaignDAL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var timezoneBL = new Mock<ITimeZoneBL>();
+			var listingSearchFilters = new Mock<IListingSearchFilters>();
+
+			campaignDAL.Setup(dal => dal.GetListingSearchCampaignsByIdLeadAsync(It.IsAny<int>(),It.IsAny<int>()))
+				.Returns(Task.FromResult(Enumerable.Empty<ListingSearchCampaignInfo>()));
+
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
+
+			timezoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime>(), It.IsAny<int>())).Returns(new DateTime());
+
+			var campaignBL = new CampaignBL(campaignDAL.Object, appUserProvider.Object, timezoneBL.Object, listingSearchFilters.Object);
+
+			//Act
+			var result = await campaignBL.GetListingSearchCampaignsByIdLeadAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetDripMarketingCampaignsByIdLeadAsync()
+		{
+			//Arrange
+			var campaignDAL = new Mock<ICampaignDAL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var timezoneBL = new Mock<ITimeZoneBL>();
+			var listingSearchFilters = new Mock<IListingSearchFilters>();
+
+			campaignDAL.Setup(dal => dal.GetDripMarketingCampaignsByIdLeadAsync(It.IsAny<int>(), It.IsAny<int>()))
+				.Returns(Task.FromResult(Enumerable.Empty<DripMarketingCampaignInfo>()));
+
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
+
+			timezoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime>(), It.IsAny<int>())).Returns(new DateTime());
+
+			var campaignBL = new CampaignBL(campaignDAL.Object, appUserProvider.Object, timezoneBL.Object, listingSearchFilters.Object);
+
+			//Act
+			var result = await campaignBL.GetDripMarketingCampaignsByIdLeadAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetDripMarketingCampaignsByIdListingAsync()
+		{
+			//Arrange
+			var campaignDAL = new Mock<ICampaignDAL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var timezoneBL = new Mock<ITimeZoneBL>();
+			var listingSearchFilters = new Mock<IListingSearchFilters>();
+
+			campaignDAL.Setup(dal => dal.GetDripMarketingCampaignsByIdListingAsync(It.IsAny<string>(), It.IsAny<int>()))
+				.Returns(Task.FromResult(Enumerable.Empty<DripMarketingCampaignInfo>()));
+
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
+
+			timezoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime>(), It.IsAny<int>())).Returns(new DateTime());
+
+			var campaignBL = new CampaignBL(campaignDAL.Object, appUserProvider.Object, timezoneBL.Object, listingSearchFilters.Object);
+
+			//Act
+			var result = await campaignBL.GetDripMarketingCampaignsByIdListingAsync(It.IsAny<string>());
+
+			//Assert
+			Assert.IsNotNull(result);
 		}
 	}
 }
