@@ -87,7 +87,7 @@ namespace Gabriels.CRM.LeadService
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(ex));
+				ExceptionLogger.LogException(new CRMException($"ZTCLeadData {ztcPosted}", ex));
 				return new ResponseMessage { Success = false, Message = ex.Message };
 			}
 		}
@@ -130,7 +130,7 @@ namespace Gabriels.CRM.LeadService
 			catch (Exception ex)
 			{
 				const string message = "Could not process the request!";
-				ExceptionLogger.LogException(new CRMException(message, ex));
+				ExceptionLogger.LogException(new CRMException($"{message} - LeadData [{reqQueryStr}]", ex));
 				response.Message = $"{message} {Environment.NewLine} {ex.Message}";
 			}
 
