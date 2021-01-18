@@ -46,9 +46,10 @@ namespace Gabriels.CRM.LeadManagement
 				Server.MapPath("~/includes/templates/custom/"), new[] {"misc", "modals"});
 			LeadManagementHelper.CustomViewsCollection = LeadManagementHelper.GetCustomTemplates(
 				Server.MapPath("~/includes/js/views/custom/"));
-			LeadManagementHelper.FileServiceUrl = HttpContext.Current.IsDebuggingEnabled
+			LeadManagementHelper.FileServiceUrl = "http://localhost:9411";
+			/*LeadManagementHelper.FileServiceUrl = HttpContext.Current.IsDebuggingEnabled
 				? "http://localhost:9411"
-				: _enviromentVariablesBL.GetEnvironmentVariableAsync("FileServiceUrl").Result;
+				: _enviromentVariablesBL.GetEnvironmentVariableAsync("FileServiceUrl").Result;*/
 			LeadManagementHelper.ChartingServiceUrl = _enviromentVariablesBL.GetEnvironmentVariableAsync("ChartingServiceUrl").Result;
 			LeadManagementHelper.AdminV4SSOUrl = _enviromentVariablesBL.GetEnvironmentVariableAsync("AdminV4SSOUrl").Result;
 			LeadManagementHelper.IsDebugEnabled = HttpContext.Current.IsDebuggingEnabled;

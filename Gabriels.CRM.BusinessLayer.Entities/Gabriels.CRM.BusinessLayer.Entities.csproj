@@ -82,6 +82,7 @@
     <Compile Include="Account\User.cs" />
     <Compile Include="Authorization\ContextAccount.cs" />
     <Compile Include="Calendar\RecurringEvent.cs" />
+    <Compile Include="Calendar\RsvpEvent.cs" />
     <Compile Include="Configuration\AlertType.cs" />
     <Compile Include="Configuration\ListingEntryType.cs" />
     <Compile Include="Configuration\UserStatus.cs" />

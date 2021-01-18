@@ -15,8 +15,10 @@ namespace Gabriels.CRM.BusinessLayer.Calendar
 
 			CreateMap<RecurringEventInfo, RecurringEvent>()
 				.ForMember(dst => dst.AllowUpdate, map => map.ResolveUsing(src => src.AllowUpdate.HasValue ? src.AllowUpdate.Value : 'Y'));
-				
+
+			CreateMap<RsvpEventInfo, RsvpEvent>()
+				.ForMember(dst => dst.ConfirmedParticipantCount, map => map.ResolveUsing(src => src.ConfirmedParticipantCount.HasValue ? src.ConfirmedParticipantCount.Value : -1));
+
 		}
-		
 	}
 }

@@ -49,7 +49,7 @@ namespace LeadManagement.ajax
             {
                 case AcknowledgeRsvpEvent:
                 {
-                    var acknowledged = CalendarController.AcknowledgeRsvpEvent(ActionParameters.GetInt("IdRsvpEvent"));
+                    var acknowledged = await CalendarBL.AcknowledgeRsvpEventAsync(ActionParameters.GetInt("IdRsvpEvent"));
                     return new ProcessActionResult
                     {
                         Status = acknowledged
@@ -58,7 +58,7 @@ namespace LeadManagement.ajax
 
                 case ViewRsvpEventDetail:
                 {
-                    var rsvpEvent = CalendarController.GetRsvpEventById(ActionParameters.GetInt("id"));
+                    var rsvpEvent = await CalendarBL.GetRsvpEventByIdAsync(ActionParameters.GetInt("id"));
                     if (rsvpEvent != null)
                     {
                         return new ProcessActionResult
@@ -74,7 +74,7 @@ namespace LeadManagement.ajax
 
                 case ViewAllRsvpEvents:
                 {
-                    var rsvpEvents = CalendarController.GetRsvpEvents();
+                    var rsvpEvents = await CalendarBL.GetRsvpEventsAsync();
                     return new ProcessActionResult
                     {
                         Status = true,
@@ -84,7 +84,7 @@ namespace LeadManagement.ajax
 
                 case GetRsvpEventRecipientsById:
                 {
-                    var recipients = CalendarController.GetRsvpEventRecipientsById(
+                    var recipients = await CalendarBL.GetRsvpEventRecipientsByIdAsync(
                         ActionParameters.GetInt("IdRsvpEvent"));
                     return new ProcessActionResult
                     {
@@ -95,7 +95,7 @@ namespace LeadManagement.ajax
 
                 case AddRecurringEvent:
                 {
-                    var idRecurringEvent = CalendarController.CreateCalendarRecurringEvent(
+                    var idRecurringEvent = await CalendarBL.CreateCalendarRecurringEventAsync(
                         ActionParameters.GetString("title"),
                         ActionParameters.GetString("description"),
                         ActionParameters.Exists("isprivate")
@@ -111,8 +111,6 @@ namespace LeadManagement.ajax
                         ActionParameters.GetString("repeatdays"),
                         ActionParameters.GetString("startdate"),
                         ActionParameters.GetString("enddate"),
-                        ActionParameters.GetString("starttime"),
-                        ActionParameters.GetString("endtime"),
                         !ActionParameters.Exists("ideventtype")
                             ? 10
                             : ActionParameters.GetInt("ideventtype"),
@@ -170,7 +168,7 @@ namespace LeadManagement.ajax
 
                 case UpdateRecurringEvent:
                 {
-                    status = CalendarController.UpdateRecurringEvent(
+                    status = await CalendarBL.UpdateRecurringEventAsync(
                         ActionParameters.GetInt("idrecurringevent"),
                         ActionParameters.GetString("title"),
                         ActionParameters.GetString("description"),
@@ -190,8 +188,6 @@ namespace LeadManagement.ajax
                             : 'N',
                         ActionParameters.GetString("startdate"),
                         ActionParameters.GetString("enddate"),
-                        ActionParameters.GetString("starttime"),
-                        ActionParameters.GetString("endtime"),
                         !ActionParameters.Exists("ideventtype")
                             ? 10
                             : ActionParameters.GetInt("ideventtype"),
@@ -220,7 +216,7 @@ namespace LeadManagement.ajax
 
                 case DeleteRecurringEvent:
                 {
-                    status = CalendarController.DeleteRecurringEvent(
+                    status = await CalendarBL.DeleteRecurringEventAsync(
                         ActionParameters.GetInt("idrecurringevent"),
                         ActionParameters.Exists("forceupdate")
                             ? (ActionParameters.GetString("forceupdate") == "Y" ? 'Y' : 'N')
@@ -280,7 +276,7 @@ namespace LeadManagement.ajax
 
                 case UpdateRsvpEvent:
                 {
-                    var updateStatus = CalendarController.UpdateRsvpEvent(
+                    var updateStatus = await CalendarBL.UpdateRsvpEventAsync(
                         ActionParameters.GetInt("idRsvpEvent"),
                         ActionParameters.GetString("name"),
                         ActionParameters.GetString("description"),
@@ -303,7 +299,7 @@ namespace LeadManagement.ajax
 
                 case CreateRsvpEvent:
                 {
-                    var idRsvpEvent = CalendarController.AddRsvpEvent(
+                    var idRsvpEvent = await CalendarBL.AddRsvpEventAsync(
                         ActionParameters.GetString("Name"),
                         ActionParameters.GetString("Description"),
                         ActionParameters.GetString("startdate"),
@@ -325,7 +321,7 @@ namespace LeadManagement.ajax
 
                 case DeleteRsvpEvent:
                 {
-                    var stat = CalendarController.DeleteRsvpEvent(ActionParameters.GetInt("IdRsvpEvent"));
+                    var stat = await CalendarBL.DeleteRsvpEventAsync(ActionParameters.GetInt("IdRsvpEvent"));
                     return new ProcessActionResult
                     {
                         Status = stat
