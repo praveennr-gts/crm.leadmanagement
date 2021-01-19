@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Listing_DeleteListingDocument') IS NOT NULL
-	DROP PROCEDURE usp_Listing_DeleteListingDocument
-GO
-
-CREATE PROCEDURE [dbo].[usp_Listing_DeleteListingDocument] @IdDocument INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_DeleteListingDocument] @IdDocument INT
 	,@IdAppuser INT = NULL
 	,@AuthenticationToken VARCHAR(MAX) = NULL
 AS
@@ -23,8 +19,9 @@ BEGIN
 	END
 
 	SELECT @RecordType = RecordType
-	FROM AppUser
+	FROM dbo.vw_AppUser_AppUserContexts
 	WHERE IdAppUser = @IdAppuser
+	AND DefaultContext = 1
 
 	UPDATE [PrintDocuments]
 	SET Active = 'N'

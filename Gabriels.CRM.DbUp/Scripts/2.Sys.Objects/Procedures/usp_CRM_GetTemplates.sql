@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetTemplates') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetTemplates
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetTemplates] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetTemplates] @IdAppUserContext INT
 	,@ForEmail BIT = NULL
 	,@IdTemplateTags IntTVP READONLY
 	,@SearchTerm NVARCHAR(200) = NULL
@@ -49,7 +45,7 @@ BEGIN
 		INSERT INTO @TeamUsers
 		SELECT AC.IdAppUser
 		FROM dbo.AppUser A
-		INNER JOIN dbo.AppUser_Contexts AC ON A.IdAppUser = AC.IdAppUser
+		INNER JOIN dbo.AppUser_Contexts AC ON A.IdAppUser = AC.IdAppUser AND AC.IsDefault = 1
 		INNER JOIN dbo.TeamAgentAssociation TA ON TA.IdTeam = @IdAgent
 			AND TA.IdAgent = AC.IdAgent
 		WHERE A.Active = 'Y'

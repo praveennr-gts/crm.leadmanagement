@@ -18,8 +18,8 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 
 		Task<Deal> GetDealByIdDealAsync(int idDeal);
 
-		Task<Tuple<IEnumerable<Deal>, int>> GetDealsAsync(int? recordsFrom, int? recordsTo, string searchTerm, string orderBy,
-			bool? orderAscending, int? dealStatus, int? channel, DateTime? startDate, DateTime? endDate,
+		Task<Tuple<IEnumerable<Deal>, int>> GetDealsAsync(int? recordsFrom, int? recordsTo, string searchTerm,
+			string orderBy, bool? orderAscending, int? dealStatus, int? channel, DateTime? startDate, DateTime? endDate,
 			IEnumerable<ContactType> contactTypes);
 
 		Task<IEnumerable<Deal>> GetDealsByIdLeadAsync(int idLead);
@@ -27,7 +27,8 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 		Task<bool> AddDeal(int idAppUser, int idLead, string idListing, int? idDealStatus, string displayAddress,
 			double listingPrice, string mlsId, double contractPrice, DateTime? startDate, DateTime? closingDate,
 			int idDealSide, List<StringValue> idsAgentBuy, List<StringValue> idsAgentList, int? idDealType,
-			double? referralAmount, decimal? referralRate);
+			double? referralAmount, decimal? referralRate, double? commissionBuy, double? commissionList,
+			string paidDate);
 
 		Task<bool> UpdateDeal(int idDeal, int? idLead, int? idDealStatus, double? listingPrice,
 			double? contractPrice, DateTime? startDate, DateTime? closingDate, int? idDealSide,

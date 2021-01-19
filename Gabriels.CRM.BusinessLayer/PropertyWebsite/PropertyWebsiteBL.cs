@@ -73,8 +73,8 @@ namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 				var renderData = new Dictionary<string, object>
 				{
 					{ "Name", string.Join(" ", nameParts.ToArray()) },
-					{ "RequestDate", DateTime.Now.ToShortDateString() },
-					{ "RequestType", 8 },
+					{ "RequestDate", DateTime.Now.ToString("yyyy-dd-MM HH:mm") },
+					{ "RequestType", "extend property website" },
 					{ "ExtendPropertyWebsiteRequest", true },
 					{ "PropertyWebsiteUrl", result.WebsiteUrl },
 					{ "ListingDetailURL", String.Format("https://{0}/ListingDetail/{1}", user.Website.WebsiteUrl, idListing )},

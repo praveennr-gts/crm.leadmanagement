@@ -18,6 +18,7 @@ BEGIN
 	Inner Join AppUser_Contexts b
 	On a.IdAppUser=b.IdAppUser
 	WHERE ProcessStatus = 0
+	AND b.IsDefault = 1
 END
 
 GO

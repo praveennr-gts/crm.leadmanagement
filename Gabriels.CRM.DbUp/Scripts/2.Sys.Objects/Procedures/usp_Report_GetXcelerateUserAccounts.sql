@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROCEDURE [dbo].[]] @IdAccountGroup INT = 1
+CREATE	OR ALTER PROCEDURE [dbo].[usp_Report_GetXcelerateUserAccounts] @IdAccountGroup INT = 1
 	,@IdAccount INT = 1
 	,@IdAppUserContext INT = 1
 	,@Startdate DATETIME

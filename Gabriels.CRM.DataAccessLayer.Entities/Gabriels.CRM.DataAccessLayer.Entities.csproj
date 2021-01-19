@@ -144,6 +144,7 @@
     <Compile Include="Contacts\ActivityQuestionInfo.cs" />
     <Compile Include="Contacts\ActivityTypeQuestionAnswersInfo.cs" />
     <Compile Include="Contacts\AgentMatchingRentersInfo.cs" />
+    <Compile Include="Contacts\LevelOfInterestInfo.cs" />
     <Compile Include="Contacts\ListingPreferenceInfo.cs" />
     <Compile Include="Contacts\Constants\ContactTypes.cs" />
     <Compile Include="Contacts\ContactActivityInfo.cs" />
@@ -156,13 +157,11 @@
     <Compile Include="Contacts\ContactTagResultInfo.cs" />
     <Compile Include="Contacts\ETeamMemberInfo.cs" />
     <Compile Include="Contacts\ExternalSyncInfo.cs" />
-    <Compile Include="Contacts\LandlordPreferenceInfo.cs" />
     <Compile Include="Contacts\LeadTypeInfo.cs" />
     <Compile Include="Contacts\ContactStatusInfo.cs" />
     <Compile Include="Contacts\ContactPurchaseTypeInfo.cs" />
-    <Compile Include="Contacts\RenterPreferenceInfo.cs" />
+    <Compile Include="Contacts\BaseContactPreferenceInfo.cs" />
     <Compile Include="Contacts\SecondaryOwnerInfo.cs" />
-    <Compile Include="Contacts\SellerPreferenceInfo.cs" />
     <Compile Include="Contacts\LaunchStatusInfo.cs" />
     <Compile Include="Contacts\ContactTagInfo.cs" />
     <Compile Include="Contacts\ContactAssignmentInfo.cs" />

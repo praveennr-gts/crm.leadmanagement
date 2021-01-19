@@ -34,7 +34,8 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 
 		public async Task<IEnumerable<DealTypeInfo>> GetDealTypesStatusesAsync(int idWebsite)
 		{
-			var result = await QueryAsync<dynamic>("usp_Configuration_GetDealTypesStatuses", new {IdWebsite = idWebsite});
+			var result = await QueryAsync<dynamic>("usp_Configuration_GetDealTypesStatuses",
+				new {IdWebsite = idWebsite});
 			return Slapper.AutoMapper.MapDynamic<DealTypeInfo>(result);
 		}
 
@@ -47,15 +48,14 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 		public async Task<DealInfo> GetDealByIdDealAsync(int idDeal, int idAppUserContext)
 		{
 			return await QueryFirstOrDefaultAsync<DealInfo>("usp_CRM_GetDealById",
-				new {IdDeal = idDeal, IdAppUserContext = idAppUserContext });
+				new {IdDeal = idDeal, IdAppUserContext = idAppUserContext});
 		}
 
 		public async Task<Tuple<IEnumerable<DealInfo>, int>> GetDealsAsync(int idAppUserContext, int? recordsFrom,
-			int? recordsTo, string searchTerm, string orderBy,
-			bool? orderAscending, int? idDealStatus, int? idDealType, DateTime? startDate, DateTime? endDate,
-			IEnumerable<ContactTypeInfo> contactTypes)
+			int? recordsTo, string searchTerm, string orderBy, bool? orderAscending, int? idDealStatus, int? idDealType,
+			DateTime? startDate, DateTime? endDate, IEnumerable<ContactTypeInfo> contactTypes)
 		{
-			var result = await QueryAsync<DealInfo>("usp_CRM_GetDeals", new
+			var result = (await QueryAsync<DealInfo>("usp_CRM_GetDeals", new
 			{
 				EndDate = endDate,
 				StartDate = startDate,
@@ -68,9 +68,11 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 				ContactType = contactTypes.AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
 				RecordsFrom = recordsFrom + 1,
 				RecordsTo = recordsTo
-			});
+			})).ToList();
+			
+			var totalResults = result.Any() ? result.First().TotalResults : 0;
 
-			return new Tuple<IEnumerable<DealInfo>, int>(result, result.Any() ? result.First().TotalResults : 0);
+			return new Tuple<IEnumerable<DealInfo>, int>(result, totalResults);
 		}
 
 		public async Task<IEnumerable<DealInfo>> GetDealsByIdLeadAsync(int idLead)
@@ -82,7 +84,8 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 			string idListing, int? idDealStatus, string displayAddress, double listingPrice, string mlsId,
 			double contractPrice, DateTime? startDate, DateTime? closingDate, int idDealSide,
 			IEnumerable<StringValueInfo> idsAgentBuy, IEnumerable<StringValueInfo> idsAgentList, int? idDealType,
-			double? referralAmount, decimal? referralRate)
+			double? referralAmount, decimal? referralRate, double? commissionBuy, double? commissionList,
+			DateTime? paidDate)
 		{
 			return await ExecuteAsync("usp_CRM_CreateDeal", new
 			{
@@ -106,7 +109,10 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 				CreatedBy = idUser,
 				IdDealType = idDealType,
 				ReferralAmount = referralAmount,
-				ReferralRate = referralRate
+				ReferralRate = referralRate,
+				CommissionBuy = commissionBuy,
+				CommissionList = commissionList,
+				PaidDate = paidDate
 			});
 		}
 

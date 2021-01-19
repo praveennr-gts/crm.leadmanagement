@@ -151,9 +151,10 @@ BEGIN
 						SELECT ',' + b.IdAgent
 						FROM dbo.Team a WITH (NOLOCK)
 						INNER JOIN dbo.TeamAgentAssociation b WITH (NOLOCK) ON a.IdTeam = b.IdTeam
-						INNER JOIN dbo.AppUser c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
+						INNER JOIN dbo.vw_AppUser_AppUserContexts c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
 							AND a.IdAccount = c.IdAccount
-							AND b.IdAgent = c.IdRecord
+							AND b.IdAgent = c.IdAgent
+							AND c.DefaultContext = 1
 						WHERE a.IdTeam = @LatestNotifiedAgent
 							AND c.RecordType = 2
 							AND ISNULL(c.LeadRoutingEnabled, 'Y') = 'Y'
@@ -162,13 +163,14 @@ BEGIN
 		END
 		ELSE
 		BEGIN
-			SELECT @RoutingAgents = IdRecord
-			FROM dbo.AppUser WITH (NOLOCK)
+			SELECT @RoutingAgents = IdAgent
+			FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 			WHERE IdAccountGroup = @IdAccountGroup
 				AND IdAccount = @IdAccount
-				AND IdRecord = @LatestNotifiedAgent
+				AND IdAgent = @LatestNotifiedAgent
 				AND RecordType = 2
 				AND ISNULL(LeadRoutingEnabled, 'Y') = 'Y'
+				AND DefaultContext = 1
 		END
 	END
 
@@ -469,19 +471,14 @@ BEGIN
 		,MaxPriceCommercial
 		,MinSqFtCommercial
 		,MaxSqFtCommercial
-		,IdLevelOfInterest
-		,s.NAME AS LevelOfInterest
 		,ResidentialBudget
 		,CommercialBudget
 		,IdPropertyPurpose
-		,dbo.[udf_CRM_GetContactBuyersRank](c.IdContact, NULL) AS 'Rank'
-	FROM BuyerPreference c WITH (NOLOCK)
-	LEFT JOIN dbo.Configuration_ContactStatus s WITH (NOLOCK) ON c.IdLevelOfInterest = s.IdContactStatus
-		AND s.IdWebsite = @IdWebsite_Status
-	WHERE Idcontact = @IdContact
-	ORDER BY LevelOfInterest
+		,IdLevelOfInterest
+		,dbo.[udf_CRM_GetContactBuyersRank](IdContact, NULL) AS 'Rank'
+	FROM BuyerPreference WHERE IdContact = @IdContact
 
-	SELECT IdPreference
+	SELECT IdListingPreference
 		,IdListing
 		,Address1
 		,Address2
@@ -497,37 +494,16 @@ BEGIN
 			WHEN ISNULL(IdListing, '') <> ''
 				THEN 1
 			ELSE 0
-			END Active
-	FROM SellerPreference WITH (NOLOCK)
+			END AS Active
+	FROM SellerListingPreference WITH (NOLOCK)
 	WHERE IdContact = @IdContact
 	ORDER BY Address1
 
-	SELECT IdPreference
-		,IdListing
-		,Address1
-		,Address2
-		,Country
-		,[State]
-		,City
-		,Zip
-		,Bedrooms
-		,Bathrooms
-		,MinPrice
-		,MaxPrice		
-		,CASE 
-			WHEN ISNULL(IdListing, '') <> ''
-				THEN 1
-			ELSE 0
-			END Active
-	FROM RenterPreference WITH (NOLOCK)
-	WHERE IdContact = @IdContact
-	ORDER BY Address1
-
-	SELECT RenterBudget 
-	FROM RenterBudget
+	SELECT IdLevelOfInterest
+	FROM SellerPreference
 	WHERE IdContact = @IdContact
 
-	SELECT IdPreference
+	SELECT IdListingPreference
 		,IdListing
 		,Address1
 		,Address2
@@ -543,10 +519,43 @@ BEGIN
 			WHEN ISNULL(IdListing, '') <> ''
 				THEN 1
 			ELSE 0
-			END Active
-	FROM LandlordPreference WITH (NOLOCK)
+			END AS Active
+	FROM RenterListingPreference WITH (NOLOCK)
 	WHERE IdContact = @IdContact
 	ORDER BY Address1
+
+	SELECT Budget
+	FROM RenterPreference
+	WHERE IdContact = @IdContact
+
+	SELECT IdLevelOfInterest
+	FROM RenterPreference
+	WHERE IdContact = @IdContact	
+
+	SELECT IdListingPreference
+		,IdListing
+		,Address1
+		,Address2
+		,Country
+		,[State]
+		,City
+		,Zip
+		,Bedrooms
+		,Bathrooms
+		,MinPrice
+		,MaxPrice
+		,CASE 
+			WHEN ISNULL(IdListing, '') <> ''
+				THEN 1
+			ELSE 0
+			END AS Active
+	FROM LandlordListingPreference WITH (NOLOCK)
+	WHERE IdContact = @IdContact
+	ORDER BY Address1
+
+	SELECT IdLevelOfInterest
+	FROM LandlordPreference
+	WHERE IdContact = @IdContact
 
 	IF (@IsAdminMode = 0)
 		EXEC usp_CRM_GetContactListings @IdLead
@@ -644,8 +653,8 @@ BEGIN
 				,[3]
 				,[4]
 				)) PIV
-	
-		------ To Satisfy Code side. Code side except a row to be returned
+
+	------ To Satisfy Code side. Code side except a row to be returned
 	IF (
 			NOT EXISTS (
 				SELECT *
@@ -663,7 +672,6 @@ BEGIN
 	SELECT *
 	FROM @ExternalSync
 	ORDER BY [ReSource] DESC
-
 
 	SELECT SharedIdAppUser AS Value
 	FROM Contact_Users

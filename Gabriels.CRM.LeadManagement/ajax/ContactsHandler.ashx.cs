@@ -1228,8 +1228,8 @@ namespace LeadManagement.ajax
 				case AddUpdateSellerPreference:
 				{
 					var preferenceData = ActionParameters.GetString("preference");
-					var basePreference = (ListingPreference)LeadManagementHelper.Deserialize(preferenceData, typeof(ListingPreference));
-					basePreference.Action = basePreference.IdPreference == 0 ? "insert" : "update";
+					var listingPreference = (ListingPreference)LeadManagementHelper.Deserialize(preferenceData, typeof(ListingPreference));
+						listingPreference.Action = listingPreference.IdListingPreference == 0 ? "insert" : "update";
 
 					var preferenceType = action == AddUpdateLandlordPreference
 						? "landlord"
@@ -1237,7 +1237,7 @@ namespace LeadManagement.ajax
 							? "renter"
 							: "seller";
 
-					await ContactsBL.AddUpdateContactPreference(idContact, basePreference, preferenceType);
+					await ContactsBL.AddUpdateContactListingPreference(idContact, listingPreference, preferenceType);
 
 					return new ProcessActionResult
 					{
@@ -1249,14 +1249,14 @@ namespace LeadManagement.ajax
 				case DeleteRenterPreference:
 				case DeleteSellerPreference:
 				{
-					var idPreference = ActionParameters.GetInt("idPreference");
+					var idListingPreference = ActionParameters.GetInt("idListingPreference");
 					var preferenceType = action == DeleteLandlordPreference
 						? "landlord"
 						: action == DeleteRenterPreference
 							? "renter"
 							: "seller";
 
-					await ContactsBL.DeleteContactPreference(idPreference, preferenceType);
+					await ContactsBL.DeleteContactListingPreference(idListingPreference, preferenceType);
 
 						return new ProcessActionResult
 					{
