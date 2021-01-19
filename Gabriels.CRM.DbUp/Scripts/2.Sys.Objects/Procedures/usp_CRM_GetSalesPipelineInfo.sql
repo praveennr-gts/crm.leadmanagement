@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetSalesPipelineInfo') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetSalesPipelineInfo
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetSalesPipelineInfo] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetSalesPipelineInfo] @IdAppUserContext INT
 	,@StartDate DATETIME
 	,@EndDate DATETIME
 AS
@@ -73,6 +69,7 @@ BEGIN
 			,TotalAmountOfClosedHomeSalesForSellers
 			,TotalClosedListingsForSellers
 			,Commission
+			,TotalSellersWithListings
 		FROM Cache_SalesPipelineInfo
 		WHERE IdWebsite = @IdWebsite
 			AND IdAccountGroup = @IdAccountGroup
@@ -118,6 +115,7 @@ BEGIN
 			,TotalAmountOfClosedHomeSalesForSellers
 			,TotalClosedListingsForSellers
 			,Commission
+			,TotalSellersWithListings
 		FROM Cache_SalesPipelineInfo
 		WHERE IdWebsite = @IdWebsite
 			AND IdAccountGroup = @IdAccountGroup

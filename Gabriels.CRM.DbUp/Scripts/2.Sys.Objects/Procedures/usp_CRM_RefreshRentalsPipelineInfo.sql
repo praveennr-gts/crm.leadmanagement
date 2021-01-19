@@ -31,6 +31,7 @@ BEGIN
 		,@IdWebsite INT
 		,@AccountHierarchy VARCHAR(400)
 		,@ClientIdWebsite INT
+		,@TotalLandlordsWithListings INT
 
 	SELECT @IdAccountGroup = b.IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(b.IdAccountGroup, b.IdAccount)
@@ -81,12 +82,17 @@ BEGIN
 		AND a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
 
 	SELECT a.Idcontact
-		,ISNULL(MAX(d.MaxPrice), 0) AS 'Budget'
+		,ISNULL(e.price, ISNULL(d.MaxPrice, 0)) AS 'Budget'
 	INTO #LandLordContacts
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN dbo.ContactTypes b WITH (NOLOCK) ON a.IdContact = b.IdContact
 	INNER JOIN dbo.#BuyerType c WITH (NOLOCK) ON b.IdContactType = c.IdContactType
-	LEFT JOIN dbo.LandlordListingPreference d WITH (NOLOCK) ON a.IdContact = d.IdContact
+	INNER JOIN dbo.LandlordListingPreference d WITH (NOLOCK) ON a.IdContact = d.IdContact
+	INNER JOIN dbo.ListingDetails_MarketPulse e WITH (NOLOCK) ON d.IdListing = e.IdListing
+		AND e.CodeListingType IN (
+			'R'
+			,'V'
+			)
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND (
 			a.IdAccount = @IdAccount
@@ -102,6 +108,12 @@ BEGIN
 
 	SELECT @TotalRepresentedRenters = Count(DISTINCT a.IdContact)
 	FROM dbo.#RenterContacts a WITH (NOLOCK)
+
+	SELECT @TotalAmountOfLandlordsHomePrices = SUM(ISNULL(Budget, 0))
+	FROM dbo.#LandLordContacts WITH (NOLOCK)
+
+	SELECT @TotalLandlordsWithListings = Count(DISTINCT IdContact)
+	FROM dbo.#LandLordContacts WITH (NOLOCK)
 
 	SELECT @TotalAmountOfLandlordsPocketListingPrices = SUM(Convert(DECIMAL, ISNULL(dbo.[udf_CRM_GetExtraInfoKeyValue_Price](ListingInfo, 'Price'), 0)))
 	FROM dbo.Listing_PocketListing WITH (NOLOCK)
@@ -381,15 +393,6 @@ BEGIN
 			END
 		AND IdAgent = ISNULL(@IdAgent, '')
 
-	SELECT @TotalAmountOfLandlordsHomePrices = SUM(ISNULL(e.price, ISNULL(b.MaxPrice, 0)))
-	FROM dbo.#LandLordContacts a WITH (NOLOCK)
-	INNER JOIN dbo.LandlordListingPreference b WITH (NOLOCK) ON a.Idcontact = b.IdContact
-	LEFT JOIN dbo.ListingDetails_MarketPulse e WITH (NOLOCK) ON b.IdListing = e.IdListing
-		AND e.CodeListingType IN (
-			'R'
-			,'V'
-			)
-
 	INSERT INTO Cache_RentalsPipelineInfo
 	SELECT @IdWebsite AS IdWebsite
 		,ISNULL(@IdAgent, '') AS IdAgent
@@ -414,6 +417,7 @@ BEGIN
 		,ISNULL(@Commission, 0) AS Commission
 		,GetDate()
 		,@AccountHierarchy
+		,@TotalLandlordsWithListings AS TotalLandlordsWithListings
 END
 GO
 
