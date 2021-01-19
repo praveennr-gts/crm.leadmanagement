@@ -6,7 +6,6 @@ using Gabriels.CRM.ApplicationService.Utilities;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts.Api;
 using Gabriels.CRM.Common.ContextDataProvider;
-using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using log4net;
 using System;
 using System.Collections.Generic;
@@ -23,10 +22,10 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		private const int Size = 100;
 		private static readonly ILog Logger = LogManager.GetLogger("ApplicationServiceExceptionLogger");
 
-		private readonly IMapper _mapper;
 		private readonly IContactsApiBL _contactsApiBL;
 		private readonly IAccountBL _accountBL;
 		private readonly IDynamicDataProviderFactory _dynamicDataProviderFactory;
+		private readonly IElasticSearchContactsProcessor _elasticSearchContactsProcessor;
 
 		/// <summary>
 		/// Contacts API controller's constructor.
@@ -49,10 +48,9 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				cfg.ValidateInlineMaps = false;
 			});
 
-			_mapper = mapperConfiguration.CreateMapper();
+			var mapper = mapperConfiguration.CreateMapper();
+			_elasticSearchContactsProcessor = new ElasticSearchContactsProcessor(_accountBL, mapper);
 		}
-
-		#region GetContacts API calls
 
 		/// <summary>
 		/// Get contacts for a time frame, starting with the mentioned DateTime variable.
@@ -73,7 +71,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		public async Task<ProcessResultContacts> Get(string externalAuthenticationToken, string agentEmail,
 			DateTime startDate)
 			=> await Get(externalAuthenticationToken, agentEmail, startDate, DateTime.Now, From, Size);
-		
+
 		/// <summary>
 		/// Get contacts for a time frame, starting with the mentioned DateTime variable.
 		/// If agent's email is preset, the contacts will be limited to that agent.
@@ -112,7 +110,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		public async Task<ProcessResultContacts> Get(string externalAuthenticationToken, string agentEmail,
 			DateTime startDate, int from, int size)
 			=> await Get(externalAuthenticationToken, agentEmail, startDate, DateTime.Now, from, size);
-		
+
 		/// <summary>
 		/// Get contacts for a time frame, starting with the mentioned DateTime variable.
 		/// If agent's email is preset, the contacts will be limited to that agent.
@@ -146,7 +144,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 						startDate, endDate, from, size);
 
 					var contacts = (result?.Item1 != null && result.Item1.Any()
-						? await ProcessContactsESInfo(result.Item1.ToList())
+						? await _elasticSearchContactsProcessor.ProcessContactsESInfo(result.Item1.ToList())
 						: new List<Contact>()).ToList();
 					var total = contacts.Count;
 					var scrollId = !string.IsNullOrWhiteSpace(result?.Item2) ? result.Item2 : string.Empty;
@@ -201,7 +199,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					var result = await _contactsApiBL.GetContactsWithScrollAsync(scrollId);
 
 					var contacts = (result.Item1.Any()
-						? await ProcessContactsESInfo(result.Item1.ToList())
+						? await _elasticSearchContactsProcessor.ProcessContactsESInfo(result.Item1.ToList())
 						: new List<Contact>()).ToList();
 
 					return new ProcessResultContacts
@@ -233,54 +231,5 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				};
 			}
 		}
-
-		#endregion GetContacts API calls
-
-		#region Helper methods
-
-		/// <summary>
-		/// Add agent info to the contacts from result.
-		/// </summary>
-		/// <param name="list"></param>
-		/// <returns></returns>
-		private async Task<IEnumerable<Contact>> ProcessContactsESInfo(IEnumerable<ContactESInfo> list)
-		{
-			if (list == null)
-			{
-				return null;
-			}
-
-			var contactESInfos = list.ToList();
-			if (!contactESInfos.Any())
-			{
-				return new List<Contact>();
-			}
-
-			var idAgents = contactESInfos.Select(contact => contact.IdAgent);
-			var appUserLookup = (await _accountBL.GetApplicationUsersByIdAgentsAsync(idAgents))?.ToList();
-
-			if (appUserLookup == null || !appUserLookup.Any())
-			{
-				return _mapper.Map<List<Contact>>(contactESInfos);
-			}
-
-			var processedContacts = new List<Contact>();
-			foreach (var contactESInfo in contactESInfos)
-			{
-				var contact = _mapper.Map<Contact>(contactESInfo);
-				var item = appUserLookup.FirstOrDefault(rec => string.Equals(rec.IdAgent, contactESInfo.IdAgent,
-					StringComparison.CurrentCultureIgnoreCase));
-				if (item != null)
-				{
-					contact.AgentEmail = item.Email;
-				}
-
-				processedContacts.Add(contact);
-			}
-
-			return processedContacts;
-		}
-
-		#endregion Helper methods
 	}
 }

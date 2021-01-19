@@ -148,7 +148,9 @@
     <Compile Include="ContactServiceModule.cs" />
     <Compile Include="Controllers\ContactsController.cs" />
     <Compile Include="Controllers\DeletedContactsController.cs" />
+    <Compile Include="Models\ContactsApi\ElasticSeachContactsProcessor.cs" />
     <Compile Include="Controllers\FilterAttributes\ThrottleAttribute.cs" />
+    <Compile Include="Models\ContactsApi\IElasticSearchContactsProcessor.cs" />
     <Compile Include="Controllers\ListingController.cs" />
     <Compile Include="Models\ProcessResultContacts.cs" />
     <Compile Include="Fakes\ApplicationUserProvider.cs" />
