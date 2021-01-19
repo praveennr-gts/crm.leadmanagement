@@ -48,7 +48,7 @@ namespace LeadManagement.ajax
 		private const string UpdateListingSearchStatus = "UpdateListingSearchStatus";
 		private const string UpdateListingSearchFilters = "UpdateListingSearchFilters";
 		private const string ResetListingSearch = "ResetListingSearch";
-		private const string GetListingSearchCampaignsByIdLead = "GetListingSearchCampaignsByIdLead";
+		private const string GetListingSearchCampaignsByIdContact = "GetListingSearchCampaignsByIdLead";
 
 
 		public ICampaignBL CampaignBL { get; set; }
@@ -525,7 +525,9 @@ namespace LeadManagement.ajax
 						? ActionParameters.GetInt("type")
 						: (int) CampaignType.DripMarketing;
 
-					status = CampaignController.AddDripMarketingCampaign(ActionParameters.GetInt("idcontact"),
+					int idContact = ActionParameters.GetInt("idcontact");
+
+					status = CampaignController.AddDripMarketingCampaign(idContact,
 						ActionParameters.GetInt("dripmarketingworkflow"),
 						ActionParameters.GetString("StartDate"),
 						ActionParameters.GetString("IdListing"),
@@ -536,8 +538,8 @@ namespace LeadManagement.ajax
 					{
 						if (dripType == (int) CampaignType.DripMarketing)
 						{
-							dripMarketing = (await CampaignBL.GetDripMarketingCampaignsByIdLeadAsync(
-								ActionParameters.GetInt("idlead"))).ToList();
+							dripMarketing = (await CampaignBL.GetDripMarketingCampaignsByIdContactAsync(
+								idContact)).ToList();
 						}
 						else if (dripType == (int) CampaignType.ListingDripWorkflow)
 						{
@@ -556,10 +558,10 @@ namespace LeadManagement.ajax
 					};
 				}
 							
-				case GetListingSearchCampaignsByIdLead:
+				case GetListingSearchCampaignsByIdContact:
 				{
-						var idLead = ActionParameters.GetInt("IdLead");
-						var result = await CampaignBL.GetListingSearchCampaignsByIdLeadAsync(idLead);
+						var idContact = ActionParameters.GetInt("IdContact");
+						var result = await CampaignBL.GetListingSearchCampaignsByIdContactAsync(idContact);
 						return new ProcessActionResult
 						{
 							Status = result != null,

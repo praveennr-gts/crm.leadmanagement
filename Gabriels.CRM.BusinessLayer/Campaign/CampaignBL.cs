@@ -44,11 +44,11 @@ namespace Gabriels.CRM.BusinessLayer.Campaigns
 		}
 
 
-		public async Task<IEnumerable<ListingSearchCampaign>> GetListingSearchCampaignsByIdLeadAsync(int idLead)
+		public async Task<IEnumerable<ListingSearchCampaign>> GetListingSearchCampaignsByIdContactAsync(int idContact)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			
-			var result = Mapper.Map<IEnumerable<ListingSearchCampaign>>(await _campaignDAL.GetListingSearchCampaignsByIdLeadAsync(idLead, user.CurrentContext.IdAppUserContext));
+			var result = Mapper.Map<IEnumerable<ListingSearchCampaign>>(await _campaignDAL.GetListingSearchCampaignsByIdContactAsync(idContact, user.CurrentContext.IdAppUserContext));
 			
 			result.ToList()?.ForEach(listingSearchCampaign =>
 			{
@@ -63,11 +63,11 @@ namespace Gabriels.CRM.BusinessLayer.Campaigns
 				
 		}
 
-		public async Task<IEnumerable<DripMarketingCampaign>> GetDripMarketingCampaignsByIdLeadAsync(int idLead)
+		public async Task<IEnumerable<DripMarketingCampaign>> GetDripMarketingCampaignsByIdContactAsync(int idContact)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = Mapper.Map<IEnumerable<DripMarketingCampaign>>(await _campaignDAL.GetDripMarketingCampaignsByIdLeadAsync(idLead, user.CurrentContext.IdAppUserContext));
+			var result = Mapper.Map<IEnumerable<DripMarketingCampaign>>(await _campaignDAL.GetDripMarketingCampaignsByIdContactAsync(idContact, user.CurrentContext.IdAppUserContext));
 
 			result.ToList()?.ForEach(dripCampaign =>
 			{

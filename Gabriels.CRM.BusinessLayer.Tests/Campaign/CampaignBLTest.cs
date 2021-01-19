@@ -55,7 +55,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Campaign
 			var timezoneBL = new Mock<ITimeZoneBL>();
 			var listingSearchFilters = new Mock<IListingSearchFilters>();
 
-			campaignDAL.Setup(dal => dal.GetListingSearchCampaignsByIdLeadAsync(It.IsAny<int>(),It.IsAny<int>()))
+			campaignDAL.Setup(dal => dal.GetListingSearchCampaignsByIdContactAsync(It.IsAny<int>(),It.IsAny<int>()))
 				.Returns(Task.FromResult(Enumerable.Empty<ListingSearchCampaignInfo>()));
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
@@ -65,7 +65,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Campaign
 			var campaignBL = new CampaignBL(campaignDAL.Object, appUserProvider.Object, timezoneBL.Object, listingSearchFilters.Object);
 
 			//Act
-			var result = await campaignBL.GetListingSearchCampaignsByIdLeadAsync(It.IsAny<int>());
+			var result = await campaignBL.GetListingSearchCampaignsByIdContactAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -80,7 +80,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Campaign
 			var timezoneBL = new Mock<ITimeZoneBL>();
 			var listingSearchFilters = new Mock<IListingSearchFilters>();
 
-			campaignDAL.Setup(dal => dal.GetDripMarketingCampaignsByIdLeadAsync(It.IsAny<int>(), It.IsAny<int>()))
+			campaignDAL.Setup(dal => dal.GetDripMarketingCampaignsByIdContactAsync(It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(Enumerable.Empty<DripMarketingCampaignInfo>()));
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
@@ -90,7 +90,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Campaign
 			var campaignBL = new CampaignBL(campaignDAL.Object, appUserProvider.Object, timezoneBL.Object, listingSearchFilters.Object);
 
 			//Act
-			var result = await campaignBL.GetDripMarketingCampaignsByIdLeadAsync(It.IsAny<int>());
+			var result = await campaignBL.GetDripMarketingCampaignsByIdContactAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);

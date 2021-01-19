@@ -9,9 +9,9 @@ namespace Gabriels.CRM.BusinessLayer.Campaigns
 	{
 		Task<bool> UpdateCampaignScheduledDateTimeAsync(int idCampaign, DateTime scheduledDateTime);
 
-		Task<IEnumerable<ListingSearchCampaign>> GetListingSearchCampaignsByIdLeadAsync(int idLead);
+		Task<IEnumerable<ListingSearchCampaign>> GetListingSearchCampaignsByIdContactAsync(int idContact);
 
-		Task<IEnumerable<DripMarketingCampaign>> GetDripMarketingCampaignsByIdLeadAsync(int idLead);
+		Task<IEnumerable<DripMarketingCampaign>> GetDripMarketingCampaignsByIdContactAsync(int idContact);
 
 		Task<IEnumerable<DripMarketingCampaign>> GetDripMarketingCampaignsByIdListingAsync(string idListing);
 	}

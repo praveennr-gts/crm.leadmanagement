@@ -22,22 +22,22 @@ namespace Gabriels.CRM.DataAccessLayer.Campaign
 			return await ExecuteAsync("usp_CRM_UpdateCampaignScheduledDateTime", new { IdCampaign = idCampaign, ScheduledDateTime = scheduledDateTime, IdAppUserContext = idAppUserContext });
 		}
 
-		public async Task<IEnumerable<ListingSearchCampaignInfo>> GetListingSearchCampaignsByIdLeadAsync(int idLead, int idAppUserContext)
+		public async Task<IEnumerable<ListingSearchCampaignInfo>> GetListingSearchCampaignsByIdContactAsync(int idContact, int idAppUserContext)
 		{
 			return await QueryAsync<ListingSearchCampaignInfo>("usp_CRM_GetCampaignByIdLead",
 				new { 
-				IdLead = idLead,
+				IdContact = idContact,
 				IdAppUserContext = idAppUserContext,
 				IdCampaignType = (int)CampaignType.ListingSearch 
 			});
 		}
 
-		public async Task<IEnumerable<DripMarketingCampaignInfo>> GetDripMarketingCampaignsByIdLeadAsync(int idLead, int idAppUserContext)
+		public async Task<IEnumerable<DripMarketingCampaignInfo>> GetDripMarketingCampaignsByIdContactAsync(int idContact, int idAppUserContext)
 		{
 			return await QueryAsync<DripMarketingCampaignInfo>("usp_CRM_GetCampaignByIdLead",
 				new
 				{
-					IdLead = idLead,
+					IdContact = idContact,
 					IdAppUserContext = idAppUserContext,
 					IdCampaignType = (int)CampaignType.DripMarketing
 				});

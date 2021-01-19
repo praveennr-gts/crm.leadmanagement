@@ -12,9 +12,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Campaigns
 	{
 		Task<int> UpdateCampaignScheduledDateTimeAsync(int idCampaign, DateTime scheduledDateTime, int idAppUserContext);
 
-		Task<IEnumerable<ListingSearchCampaignInfo>> GetListingSearchCampaignsByIdLeadAsync(int idLead, int idAppUserContext);
+		Task<IEnumerable<ListingSearchCampaignInfo>> GetListingSearchCampaignsByIdContactAsync(int idContact, int idAppUserContext);
 
-		Task<IEnumerable<DripMarketingCampaignInfo>> GetDripMarketingCampaignsByIdLeadAsync(int idLead, int idAppUserContext);
+		Task<IEnumerable<DripMarketingCampaignInfo>> GetDripMarketingCampaignsByIdContactAsync(int idContact, int idAppUserContext);
 
 		Task<IEnumerable<DripMarketingCampaignInfo>> GetDripMarketingCampaignsByIdListingAsync(string idListing, int idAppUserContext);
 
