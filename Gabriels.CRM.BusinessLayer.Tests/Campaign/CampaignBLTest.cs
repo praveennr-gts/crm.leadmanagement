@@ -47,7 +47,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Campaign
 		}
 
 		[Test]
-		public async Task Test_GetListingSearchCampaignsByIdLeadAsync()
+		public async Task Test_GetListingSearchCampaignsByIdContactAsync()
 		{
 			//Arrange
 			var campaignDAL = new Mock<ICampaignDAL>();
@@ -72,7 +72,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Campaign
 		}
 
 		[Test]
-		public async Task Test_GetDripMarketingCampaignsByIdLeadAsync()
+		public async Task Test_GetDripMarketingCampaignsByIdContactAsync()
 		{
 			//Arrange
 			var campaignDAL = new Mock<ICampaignDAL>();
