@@ -5,5 +5,7 @@
 		int GetOverrideIdWebsite(int idWebsite);
 
 		System.Collections.Generic.IReadOnlyDictionary<int, int> WebsiteOverrides { get; }
+
+		bool IsMobile { get; }
 	}
 }

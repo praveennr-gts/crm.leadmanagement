@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_utility_ProcessSyncGmailMessages') IS NOT NULL
-	DROP PROCEDURE usp_utility_ProcessSyncGmailMessages
-GO
-
-CREATE PROCEDURE [dbo].[usp_utility_ProcessSyncGmailMessages] @GmailLastModifiedToken VARCHAR(500)
+CREATE OR ALTER PROCEDURE [dbo].[usp_utility_ProcessSyncGmailMessages] @GmailLastModifiedToken VARCHAR(500)
 	,@GmailLastSyncTimeStamp DATETIME
 	,@AuthenticationToken VARCHAR(500)
 	,@GmailMessageTVP GmailMessageTVP READONLY
@@ -27,9 +23,10 @@ BEGIN
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
-		,@IdAgent = IdRecord
-	FROM AppUser
+		,@IdAgent = IdAgent
+	FROM vw_AppUser_AppUserContexts
 	WHERE AuthenticationToken = @AuthenticationToken
+		AND DefaultContext = 1
 
 	DECLARE @GmailMessage TABLE (
 		Id INT Identity(1, 1)
