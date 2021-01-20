@@ -373,6 +373,9 @@ namespace LeadManagement.ajax
 			httpWReq.ContentType = "application/x-www-form-urlencoded";
 			httpWReq.ContentLength = data.Length;
 
+			//bypass certificate errors as GTS is in control of the services
+			httpWReq.ServerCertificateValidationCallback = (sender, certificate, chain, errors) => true;
+
 			try
 			{
 				using (var stream = httpWReq.GetRequestStream())
