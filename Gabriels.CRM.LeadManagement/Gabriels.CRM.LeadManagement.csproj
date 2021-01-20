@@ -202,9 +202,9 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="ApplicationError.html" />
+    <Content Include="Billing\billingmanager.aspx" />
     <Content Include="healthcheck.html" />
     <Content Include="OAuth\OAuth.aspx" />
-    <Content Include="Billing\billingmanager.aspx" />
     <Content Include="Billing\css\custom.css" />
     <Content Include="Billing\css\foundation-icons.css" />
     <Content Include="Billing\css\foundation.css" />
@@ -386,6 +386,10 @@
     <Compile Include="Billing\ajax\BillingHandler.ashx.cs">
       <DependentUpon>BillingHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="Billing\billingmanager.aspx.cs">
+      <DependentUpon>billingmanager.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="InternalClasses\CampaignEmailListing.cs" />
     <Compile Include="InternalClasses\ListingImpressions.cs" />
     <Compile Include="InternalClasses\OAuthSyncConfiguration.cs" />
@@ -403,11 +407,6 @@
     <Compile Include="Base\BasePage.cs">
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="Billing\billingmanager.aspx.cs">
-      <DependentUpon>billingmanager.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Billing\InternalClasses\BillingController.cs" />
     <Compile Include="InternalClasses\ContactCompany.cs" />
     <Compile Include="InternalClasses\ContactPhone.cs" />
     <Compile Include="InternalClasses\ContactResult.cs" />
@@ -591,6 +590,10 @@
     <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj">
       <Project>{0022d314-5981-46a1-930c-283aaf554ecb}</Project>
       <Name>Gabriels.CRM.Common</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer.Entities\Gabriels.CRM.DataAccessLayer.Entities.csproj">
+      <Project>{A198BB27-D113-4813-937F-91D04E3CCB37}</Project>
+      <Name>Gabriels.CRM.DataAccessLayer.Entities</Name>
     </ProjectReference>
     <ProjectReference Include="..\Gabriels.CRM.ModuleContainer\Gabriels.CRM.ModuleContainer.csproj">
       <Project>{f2334e4c-7a4b-4412-ae17-8389c58ad275}</Project>
