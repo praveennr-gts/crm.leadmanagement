@@ -304,9 +304,6 @@
     <Compile Include="ajax\ContactsHandler.ashx.cs">
       <DependentUpon>ContactsHandler.ashx</DependentUpon>
     </Compile>
-    <Compile Include="ajax\CustomFormManagerHandler.ashx.cs">
-      <DependentUpon>CustomFormManagerHandler.ashx</DependentUpon>
-    </Compile>
     <Compile Include="ajax\EmailHandler.ashx.cs">
       <DependentUpon>EmailHandler.ashx</DependentUpon>
     </Compile>
@@ -421,7 +418,6 @@
     <Compile Include="InternalClasses\AODTask.cs" />
     <Compile Include="InternalClasses\AQProjectTaskController.cs" />
     <Compile Include="InternalClasses\FilteredTableSearchResult.cs" />
-    <Compile Include="InternalClasses\FormController.cs" />
     <Compile Include="InternalClasses\JsonWebToken.cs" />
     <Compile Include="InternalClasses\LeadReferralInfo.cs" />
     <Compile Include="InternalClasses\LeadRouting.cs" />
@@ -551,7 +547,6 @@
     <Content Include="ajax\ProcessPaymentHandler.ashx" />
     <Content Include="ajax\SubscribeHandler.ashx" />
     <Content Include="ajax\WidgetHandler.ashx" />
-    <Content Include="ajax\CustomFormManagerHandler.ashx" />
     <Content Include="ajax\EmailHandler.ashx" />
     <Content Include="ajax\MiscHandler.ashx" />
     <Content Include="ajax\MobileHandler.ashx" />
