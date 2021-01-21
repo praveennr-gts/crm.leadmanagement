@@ -119,7 +119,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 				{
 					var fieldSortDescriptor = new FieldSortDescriptor<ContactESInfo>();
 					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.Lead.Type);
-					fieldSortDescriptor = fieldSortDescriptor.Nested(selector => selector.Path(path => path.Lead));
 					fieldSortDescriptor.Order(sortOrder);
 					return fieldSortDescriptor;
 				});
