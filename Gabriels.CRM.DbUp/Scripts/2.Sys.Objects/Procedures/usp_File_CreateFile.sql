@@ -54,7 +54,8 @@ BEGIN
 		          Tag,
 		          AccountHierarchy,
 				  IsSharedWithAgents,
-				  IdListing
+				  IdListing,
+				  IdAppUserContext
 		        )
 		VALUES  ( 
 				  @IdParentFile,
@@ -68,7 +69,8 @@ BEGIN
 				  @Tag,
 				  @AccountHierarchy,
 				  @IsSharedWithAgents,
-				  @IdListing
+				  @IdListing,
+				  @IdAppUserContext
 		        )
 		        
 		SELECT IdFile ,
@@ -76,11 +78,15 @@ BEGIN
 		        IdParentFile ,
 		        FileName ,
 		        Url ,
-		        DateCreated,
+		        a.DateCreated,
 		        Tag,
-				IdListing
-		FROM dbo.File_Public WHERE IdFile = SCOPE_IDENTITY()
-		AND Active = 'Y'
+				IdListing,
+				b.FirstName+' '+b.LastName as Uploader 
+		FROM dbo.File_Public a
+		LEFT JOIN dbo.vw_AppUser_AppUserContexts b
+		ON a.IdAppUserContext = b.IdAppUserContext
+		WHERE IdFile = SCOPE_IDENTITY()
+		AND a.Active = 'Y'
 
 	END		        	
 END

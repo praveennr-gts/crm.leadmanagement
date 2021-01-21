@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_File_GetFiles] @IdFileType INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_File_GetFiles] @IdFileType IntTVP readonly
 	,@IdAppUserContext INT
 	,@Tag VARCHAR(50) = NULL
 	,@IdListing VARCHAR(100) = NULL
@@ -16,14 +16,7 @@ BEGIN
 		,@IdAgent VARCHAR(50)
 		,@IdWebsite INT
 		,@FilePermission INT = 0
-		,@ShareAdminFiles BIT = 1
-		,@ShareAdminTemplateStudioFiles BIT = 0
-		,@ShareAdminChartFiles BIT = 0
-		,@ShareAgentHeadShots BIT = 0
-		,@ShareCompanyTagFiles BIT = 0
-		,@DefaultConfig BIT = 1
 		,@AccountHierarchy NVARCHAR(200)
-		,@SortByColumnChange BIT = 0
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -40,40 +33,59 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	IF @IdWebsite IN (
-			170
-			,600
-			,607
-			,617
-			)
-		AND @IdFileType = 11
-		OR @IdAccountGroup = 526
-	BEGIN
-		SET @SortByColumnChange = 1
-	END
+	CREATE TABLE #TEMP (
+		Id INT Identity(1, 1)
+		,IdFileType INT
+		,ShareAdminFiles BIT
+		,ShareAdminTemplateStudioFiles BIT
+		,ShareAdminChartFiles BIT
+		,ShareAgentHeadShots BIT
+		,ShareCompanyTagFiles BIT
+		)
 
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM dbo.Configuration_Files WITH (NOLOCK)
-			WHERE IdWebsite = @IdWebsite
-				AND IdFileType = @IdFileType
-			)
-	BEGIN
-		SET @DefaultConfig = 0
-	END
+	INSERT INTO #TEMP (
+		IdFileType
+		,ShareAdminFiles
+		,ShareAdminTemplateStudioFiles
+		,ShareAdminChartFiles
+		,ShareAgentHeadShots
+		,ShareCompanyTagFiles
+		)
+	SELECT [Value]
+		,ISNULL(ShareAdminFiles, 1)
+		,ISNULL(ShareAdminTemplateStudioFiles, 0)
+		,ISNULL(ShareAdminChartFiles, 0)
+		,ISNULL(ShareAgentHeadShots, 0)
+		,ISNULL(ShareCompanyTagFiles, 0)
+	FROM @IdFileType a
+	INNER JOIN dbo.Configuration_Files b ON a.[Value] = b.IdFileType
+	WHERE IdWebsite = @IdWebsite
 
-	SELECT @ShareAdminFiles = ShareAdminFiles
-		,@ShareAdminTemplateStudioFiles = ShareAdminTemplateStudioFiles
-		,@ShareAdminChartFiles = ShareAdminChartFiles
-		,@ShareAgentHeadShots = ShareAgentHeadShots
-		,@ShareCompanyTagFiles = ShareCompanyTagFiles
-	FROM dbo.Configuration_Files WITH (NOLOCK)
-	WHERE IdWebsite = CASE 
-			WHEN @DefaultConfig = 0
-				THEN @IdWebsite
-			ELSE 0
-			END
-		AND IdFileType = @IdFileType
+	;WITH CTE
+	AS (
+		SELECT [Value] AS IdFileType
+		FROM @IdFileType a
+		LEFT JOIN dbo.Configuration_Files b ON a.[Value] = b.IdFileType
+		WHERE IdWebsite = @IdWebsite
+			AND b.IdFileType IS NULL
+		)
+	INSERT INTO #TEMP (
+		IdFileType
+		,ShareAdminFiles
+		,ShareAdminTemplateStudioFiles
+		,ShareAdminChartFiles
+		,ShareAgentHeadShots
+		,ShareCompanyTagFiles
+		)
+	SELECT a.IdFileType
+		,ShareAdminFiles
+		,ShareAdminTemplateStudioFiles
+		,ShareAdminChartFiles
+		,ShareAgentHeadShots
+		,ShareCompanyTagFiles
+	FROM CTE a
+	INNER JOIN dbo.Configuration_Files b ON a.IdFileType = b.IdFileType
+	WHERE IdWebsite = 0
 
 	SELECT @FilePermission = P.IdPermission
 	FROM AppUser_Contexts AC WITH (NOLOCK)
@@ -112,23 +124,28 @@ BEGIN
 		,Permissions_Key = P.[Key]
 		,Permissions_PermissionName = P.PermissionName
 		,Permissions_Category = P.Category
-		,AllowDelete = CASE WHEN CFA.IdParentFile IS NOT NULL THEN CFA.AllowDelete
-							WHEN FP.IdAgent = ISNULL(@IdAgent, FP.IdAgent) 
-							THEN 1
-						ELSE 0
-						END
+		,AllowDelete = CASE 
+			WHEN CFA.IdParentFile IS NOT NULL
+				THEN CFA.AllowDelete
+			WHEN FP.IdAgent = ISNULL(@IdAgent, FP.IdAgent)
+				THEN 1
+			ELSE 0
+			END
+		,ISNULL(APP.FirstName+' '+APP.LastName,'Added by Admin') as Uploader
 	FROM dbo.File_Public FP WITH (NOLOCK)
 	LEFT JOIN File_Public_Permissions FPP WITH (NOLOCK) ON FP.IdFile = FPP.IdFile
 	LEFT JOIN File_Public_Permissions FPPP WITH (NOLOCK) ON FP.IdParentFile = FPPP.IdFile
 	LEFT JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = FPP.IdPermission
-	LEFT JOIN Configuration_FileAccess CFA ON FP.IdParentFile  = CFA.IdParentFile
+	LEFT JOIN Configuration_FileAccess CFA ON FP.IdParentFile = CFA.IdParentFile
+	LEFT JOIN #TEMP TP ON TP.IdFileType = FP.IdFileType
+	LEFT JOIN vw_AppUser_AppUserContexts APP ON FP.IdAppuserContext = APP.IdAppUserContext
 	WHERE (
 			FP.IdAccount = @IdAccount
 			OR FP.IdAccount = 0
-			OR AccountHierarchy LIKE @AccountHierarchy + '%'
+			OR FP.AccountHierarchy LIKE @AccountHierarchy + '%'
 			OR (
 				FP.IdAgent = ''
-				AND @ShareAdminFiles = 1
+				AND TP.ShareAdminFiles = 1
 				AND @AccountHierarchy LIKE FP.AccountHierarchy + '%'
 				)
 			OR (
@@ -140,18 +157,18 @@ BEGIN
 		AND FP.IdAccountGroup = @IdAccountGroup
 		AND (
 			FP.IdAgent = ''
-			AND @ShareAdminFiles = 1
+			AND TP.ShareAdminFiles = 1
 			AND (
 				ISNULL(@tag, '') <> 'template_studio'
-				OR @ShareAdminTemplateStudioFiles = 1
+				OR TP.ShareAdminTemplateStudioFiles = 1
 				)
 			AND (
 				ISNULL(@tag, '') <> 'Charts'
-				OR @ShareAdminChartFiles = 1
+				OR TP.ShareAdminChartFiles = 1
 				)
 			AND (
 				ISNULL(@tag, '') <> 'agent_headshot'
-				OR @ShareAgentHeadShots = 1
+				OR TP.ShareAgentHeadShots = 1
 				)
 			OR (
 				FP.IdAgent = ISNULL(@IdAgent, FP.IdAgent)
@@ -159,14 +176,17 @@ BEGIN
 				)
 			OR (
 				ISNULL(@tag, '') = 'Company'
-				AND @ShareCompanyTagFiles = 1
+				AND TP.ShareCompanyTagFiles = 1
 				)
 			OR (
 				ISNULL(FP.IsSharedWithAgents, 0) = 1
 				AND ISNULL(@IdAgent, '') <> ''
 				)
 			)
-		AND FP.IdFileType = @IdFileType
+		AND FP.IdFileType IN (
+			SELECT [Value]
+			FROM @IdFileType
+			)
 		AND FP.Active = 'Y'
 		AND FP.Tag = ISNULL(@Tag, FP.Tag)
 		AND (
@@ -178,21 +198,37 @@ BEGIN
 				AND FP.IdAgent = @IdAgent
 				)
 			)
-		AND ISNULL(IdListing,'') = ISNULL(@IdListing,ISNULL(IdListing,''))
-		AND FP.IdParentFile = ISNULL(@IdParentFile,FP.IdParentFile)
-		ORDER BY FP.FileOrderNo DESC
+		AND ISNULL(IdListing, '') = ISNULL(@IdListing, ISNULL(IdListing, ''))
+		AND FP.IdParentFile = ISNULL(@IdParentFile, FP.IdParentFile)
+	ORDER BY FP.FileOrderNo DESC
 		,CASE 
-			WHEN @SortByColumnChange = 0
-				THEN DateCreated
-			END DESC
-		,CASE 
-			WHEN @SortByColumnChange = 1
+			WHEN @IdAccountGroup = 526
+				OR (
+					@IdWebsite IN (
+						170
+						,600
+						,607
+						,617
+						)
+					AND FP.IdFileType = 11
+					)
 				THEN FileName
 			END ASC
+		,CASE 
+			WHEN (
+					@IdWebsite IN (
+						170
+						,600
+						,607
+						,617
+						)
+					AND FP.IdFileType <> 11
+					)
+				THEN FP.DateCreated
+			ELSE FP.DateCreated
+			END DESC
 END
-
 GO
-
 GRANT EXEC
 	ON [dbo].usp_File_GetFiles
 	TO [crm]
