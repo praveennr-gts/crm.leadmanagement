@@ -93,7 +93,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 					return fieldSortDescriptor;
 				});
 			}
-			else if (string.Equals(orderBy, "ContactType", StringComparison.CurrentCultureIgnoreCase))
+			else if (string.Equals(orderBy, "ContactTypes", StringComparison.CurrentCultureIgnoreCase))
 			{
 				sortDescriptor = sortDescriptor.Field(sortSelector =>
 				{
