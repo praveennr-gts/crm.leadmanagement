@@ -174,7 +174,7 @@ BEGIN
 						AND RecordType = 4
 						)
 					)
-				AND DefaultContext  = 1
+				AND IsDefault = 1
 
 		--------------------------------------------
 		-- Create Campaign

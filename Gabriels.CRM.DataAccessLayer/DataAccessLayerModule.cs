@@ -6,6 +6,7 @@ using Gabriels.CRM.DataAccessLayer.Agents;
 using Gabriels.CRM.DataAccessLayer.Authorization;
 using Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayer.Base.Configuration.Sql;
+using Gabriels.CRM.DataAccessLayer.Billings;
 using Gabriels.CRM.DataAccessLayer.Calendar;
 using Gabriels.CRM.DataAccessLayer.Campaign;
 using Gabriels.CRM.DataAccessLayer.ComingSoonPropertyWebsite;
@@ -49,6 +50,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Agents;
 using Gabriels.CRM.DataAccessLayerContracts.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
+using Gabriels.CRM.DataAccessLayerContracts.Billing;
 using Gabriels.CRM.DataAccessLayerContracts.Calendar;
 using Gabriels.CRM.DataAccessLayerContracts.Campaign;
 using Gabriels.CRM.DataAccessLayerContracts.ComingSoonPropertyWebsite;
@@ -145,7 +147,8 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<ListingDocumentsDAL>().As<IListingDocumentsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ListingNotesDAL>().As<IListingNotesDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CalendarDAL>().As<ICalendarDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-
+			builder.RegisterType<BillingDAL>().As<IBillingDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			
 			builder.RegisterType<AgentFollowUpContactsGetter>().As<IAgentFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CityRealtyManagerFollowUpContactsGetter>().As<ICityRealtyManagerFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CityRealtyConsultantFollowUpContactsGetter>().As<ICityRealtyConsultantFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

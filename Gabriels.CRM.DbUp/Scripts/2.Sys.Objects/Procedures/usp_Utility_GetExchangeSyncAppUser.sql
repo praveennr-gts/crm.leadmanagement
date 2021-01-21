@@ -7,6 +7,7 @@ GO
 CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetExchangeSyncAppUser] @SyncType INT = 10
 	,-- 10 Calendar, 20 Contact, 30 Sent Email
 	@SyncProviderType INT = 1
+	,@IsInitSync BIT = 0
 AS
 BEGIN
 	IF @SyncType = 10
@@ -63,10 +64,30 @@ BEGIN
 				(
 					@SyncProviderType = 1
 					AND ae.ExchangeSyncEnabled = 1
+					AND (
+						(
+							@IsInitSync = 1
+							AND ISNULL(ae.ExchangeSyncCalendarLastModifiedToken, '') = ''
+							)
+						OR (
+							@IsInitSync = 0
+							AND ISNULL(ae.ExchangeSyncCalendarLastModifiedToken, '') <> ''
+							)
+						)
 					)
 				OR (
 					ExchangeServerSyncEnabled = 1
 					AND @SyncProviderType = 3
+					AND (
+						(
+							@IsInitSync = 1
+							AND ISNULL(ae.ExchangeServerSyncCalendarLastModifiedToken, '') = ''
+							)
+						OR (
+							@IsInitSync = 0
+							AND ISNULL(ae.ExchangeServerSyncCalendarLastModifiedToken, '') <> ''
+							)
+						)
 					)
 				)
 			---https://workflow.gabriels.net/browse/CLM-2925 Turn off the user for sync processing
@@ -79,7 +100,10 @@ BEGIN
 				)
 			AND ae.EnableCalendarSync = 1
 			AND k.DefaultContext = 1
-			AND (ISNULL(ae.ExchangeSyncRefreshToken,'')<>'' OR ISNULL(ae.ExchangeSyncAccessToken,'')<>'')
+			AND (
+				ISNULL(ae.ExchangeSyncRefreshToken, '') <> ''
+				OR ISNULL(ae.ExchangeSyncAccessToken, '') <> ''
+				)
 
 	IF @SyncType = 20
 		SELECT k.IdAppUser
@@ -124,10 +148,30 @@ BEGIN
 				(
 					@SyncProviderType = 1
 					AND ae.ExchangeSyncEnabled = 1
+					AND (
+						(
+							@IsInitSync = 1
+							AND ISNULL(ae.ExchangeSyncContactFolderLastModifiedToken, '') = ''
+							)
+						OR (
+							@IsInitSync = 0
+							AND ISNULL(ae.ExchangeSyncContactFolderLastModifiedToken, '') <> ''
+							)
+						)
 					)
 				OR (
 					ExchangeServerSyncEnabled = 1
 					AND @SyncProviderType = 3
+					AND (
+						(
+							@IsInitSync = 1
+							AND ISNULL(ae.ExchangeServerSyncContactFolderLastModifiedToken, '') = ''
+							)
+						OR (
+							@IsInitSync = 0
+							AND ISNULL(ae.ExchangeServerSyncContactFolderLastModifiedToken, '') <> ''
+							)
+						)
 					)
 				)
 			--https://workflow.gabriels.net/browse/CLM-2911---Peace SIR - Outlook Integration - Disable Contact Sync
@@ -141,7 +185,10 @@ BEGIN
 				)
 			AND ae.EnableContactSync = 1
 			AND k.DefaultContext = 1
-			AND (ISNULL(ae.ExchangeSyncRefreshToken,'')<>'' OR ISNULL(ae.ExchangeSyncAccessToken,'')<>'')
+			AND (
+				ISNULL(ae.ExchangeSyncRefreshToken, '') <> ''
+				OR ISNULL(ae.ExchangeSyncAccessToken, '') <> ''
+				)
 
 	IF @SyncType = 30
 		SELECT k.IdAppUser
@@ -167,10 +214,30 @@ BEGIN
 				(
 					@SyncProviderType = 1
 					AND ae.ExchangeSyncEnabled = 1
+					AND (
+						(
+							@IsInitSync = 1
+							AND ISNULL(ae.ExchangeSyncSentMailFolderLastModifiedToken, '') = ''
+							)
+						OR (
+							@IsInitSync = 0
+							AND ISNULL(ae.ExchangeSyncSentMailFolderLastModifiedToken, '') <> ''
+							)
+						)
 					)
 				OR (
 					ExchangeServerSyncEnabled = 1
 					AND @SyncProviderType = 3
+					AND (
+						(
+							@IsInitSync = 1
+							AND ISNULL(ae.ExchangeServerSyncSentMailFolderLastModifiedToken, '') = ''
+							)
+						OR (
+							@IsInitSync = 0
+							AND ISNULL(ae.ExchangeServerSyncSentMailFolderLastModifiedToken, '') <> ''
+							)
+						)
 					)
 				)
 			AND NOT EXISTS (
@@ -182,7 +249,10 @@ BEGIN
 				)
 			AND ae.EnableEmailSync = 1
 			AND k.DefaultContext = 1
-			AND (ISNULL(ae.ExchangeSyncRefreshToken,'')<>'' OR ISNULL(ae.ExchangeSyncAccessToken,'')<>'')
+			AND (
+				ISNULL(ae.ExchangeSyncRefreshToken, '') <> ''
+				OR ISNULL(ae.ExchangeSyncAccessToken, '') <> ''
+				)
 
 	IF @SyncType = 40
 		SELECT k.IdAppUser
@@ -208,10 +278,30 @@ BEGIN
 				(
 					@SyncProviderType = 1
 					AND ae.ExchangeSyncEnabled = 1
+					AND (
+						(
+							@IsInitSync = 1
+							AND ISNULL(ae.ExchangeSyncInboxLastModifiedToken, '') = ''
+							)
+						OR (
+							@IsInitSync = 0
+							AND ISNULL(ae.ExchangeSyncInboxLastModifiedToken, '') <> ''
+							)
+						)
 					)
 				OR (
 					ExchangeServerSyncEnabled = 1
 					AND @SyncProviderType = 3
+					AND (
+						(
+							@IsInitSync = 1
+							AND ISNULL(ae.ExchangeServerSyncInboxLastModifiedToken, '') = ''
+							)
+						OR (
+							@IsInitSync = 0
+							AND ISNULL(ae.ExchangeServerSyncInboxLastModifiedToken, '') <> ''
+							)
+						)
 					)
 				)
 			AND NOT EXISTS (
@@ -223,9 +313,10 @@ BEGIN
 				)
 			AND ae.EnableEmailSync = 1
 			AND k.DefaultContext = 1
-			AND (ISNULL(ae.ExchangeSyncRefreshToken,'')<>'' OR ISNULL(ae.ExchangeSyncAccessToken,'')<>'')
-
-
+			AND (
+				ISNULL(ae.ExchangeSyncRefreshToken, '') <> ''
+				OR ISNULL(ae.ExchangeSyncAccessToken, '') <> ''
+				)
 END
 
 GO

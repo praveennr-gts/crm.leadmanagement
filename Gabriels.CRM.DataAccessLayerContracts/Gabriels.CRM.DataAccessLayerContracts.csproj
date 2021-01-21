@@ -98,6 +98,7 @@
     <Compile Include="Base\Configuration\Sql\ICRMListingsSqlConfigurationProvider.cs" />
     <Compile Include="Base\Configuration\Sql\ICRMSqlConfigurationProvider.cs" />
     <Compile Include="Base\Configuration\Sql\ISqlConfigurationProvider.cs" />
+    <Compile Include="Billing\IBillingDAL.cs" />
     <Compile Include="Calendar\ICalendarDAL.cs" />
     <Compile Include="Campaign\ICampaignDAL.cs" />
     <Compile Include="Authorization\IAuthorizationDAL.cs" />

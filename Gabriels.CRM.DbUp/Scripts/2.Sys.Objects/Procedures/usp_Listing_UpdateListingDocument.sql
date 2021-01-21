@@ -1,14 +1,10 @@
-﻿SET ANSI_NULLS ON
+SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Listing_UpdateListingDocument') IS NOT NULL
-	DROP PROCEDURE usp_Listing_UpdateListingDocument
-GO
-
-CREATE PROCEDURE [dbo].[usp_Listing_UpdateListingDocument] @IdDocument INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_UpdateListingDocument] @IdDocument INT
 	,@IdDocumentTemplate VARCHAR(20) = NULL
 	,@IdDocumentType INT = NULL
 	,@DocumentName VARCHAR(500) = NULL
@@ -29,8 +25,9 @@ BEGIN
 	END
 
 	SELECT @RecordType = RecordType
-	FROM AppUser
+	FROM vw_AppUser_AppUserContexts
 	WHERE IdAppUser = @IdAppuser
+		AND DefaultContext = 1
 
 	SELECT @PrevDocumentName = DocumentName
 	FROM PrintDocuments
