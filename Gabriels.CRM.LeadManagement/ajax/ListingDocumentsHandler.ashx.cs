@@ -1,17 +1,16 @@
-﻿using System;
-using System.Net;
-using System.Threading.Tasks;
-using System.Web;
-using System.Web.SessionState;
-using Gabriels.CRM.BusinessLayer.ListingDocuments;
+﻿using Gabriels.CRM.BusinessLayer.ListingDocuments;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
-using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.BusinessLayer.ListingDocuments;
-using System.Linq;
 using Gabriels.CRM.LeadManagement;
+using System;
+using System.Linq;
+using System.Net;
+using System.Threading.Tasks;
+using System.Web;
+using System.Web.SessionState;
+using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.ajax
 {
@@ -115,7 +114,7 @@ namespace LeadManagement.ajax
 						var idDocument = ActionParameters.GetString("IdDocument");
 						var artworkUrl = ActionParameters.GetString("pdfUrl");
 						var supplierPartId = ActionParameters.GetString("supplierPartID");
-						var isSecureConnection = HttpContext.Current.Request.IsSecureConnection ? "https://" : "http://";
+						var isSecureConnection = AuthenticationManager.GetHttpExtension(HttpContext.Current.Request.IsSecureConnection);
 						var returnUrl = $"{isSecureConnection}{urlHost}/ListingDetail/{idListing}?referer=mylistingmanager";
 						var buyerSessionId = HttpContext.Current.Session.SessionID;
 
@@ -215,7 +214,7 @@ namespace LeadManagement.ajax
 					{
 						if (!string.IsNullOrEmpty(ActionParameters.GetString("pdfUrl")))
 						{
-							var currentUser = Gabriels.CRM.LeadManagement.AuthenticationManager.CurrentUser;
+							var currentUser = AuthenticationManager.CurrentUser;
 							var serviceProvider = await XpressDocsServiceProviderBL.GetServiceProviderByIdWebsiteAsync(currentUser.Website.IdWebsite);
 
 							DynamicDataProviderFactory.CookieDataProvider.PdfUrl = ActionParameters.GetString("pdfUrl");

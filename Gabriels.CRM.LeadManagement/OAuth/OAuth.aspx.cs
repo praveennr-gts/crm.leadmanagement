@@ -58,7 +58,7 @@ namespace LeadManagement
 							oauthSyncConfiguration.client_id,
 							/*for office365 the client secret needs to be url encoded*/
 							HttpUtility.UrlEncode(oauthSyncConfiguration.client_secret),
-							$"{(IsSecureConnection ? "https://" : "http://")}{Request.Url.Host}/{oauthSyncConfiguration.crm_oauth_path}");
+							$"{AuthenticationManager.GetHttpExtension(IsSecureConnection)}{Request.Url.Host}/{oauthSyncConfiguration.crm_oauth_path}");
 						var encodedPostData = Encoding.UTF8.GetBytes(postData);
 						httpWReq.ContentLength = encodedPostData.Length;
 
@@ -184,7 +184,7 @@ namespace LeadManagement
 							@"{0}?client_id={1}&response_type=code&redirect_uri={2}&state={3}",
 							oauthSyncConfiguration.auth_uri,
 							oauthSyncConfiguration.client_id,
-							$"{(IsSecureConnection ? "https://" : "http://")}{Request.Url.Host}/{oauthSyncConfiguration.crm_oauth_path}",
+							$"{AuthenticationManager.GetHttpExtension(IsSecureConnection)}{Request.Url.Host}/{oauthSyncConfiguration.crm_oauth_path}",
 							state);
 						if (Action != PageAction.BuysideOAuth)
 						{
