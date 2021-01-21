@@ -1316,7 +1316,7 @@ BEGIN
 						,@Comments = 'A duplicate lead was submitted with a different agent. The existing lead is marked unassigned.'
 						,@ActivityType = 1
 						,@IdNotificationType = 25
-						,@ShouldNotifyAgentByEmail = 'Y'
+						,@ShouldNotifyAgentByEmail = 1
 				END
 
 				IF @IdWebsite = 529

@@ -10,9 +10,10 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_ReassignLead] @IdLead INT
 	,@ActivityType INT = 1
 	,--Default to Lead Assigned
 	@IdNotificationType INT = 21
-	,@ShouldNotifyAgentByEmail CHAR(1) = 'Y'
+	,@ShouldNotifyAgentByEmail BIT = 1
 	,@IdAppUserContext INT = NULL
 	,@IdContact INT = NULL
+	,@IdAppUserCityRealtyMember INT = NULL
 AS
 BEGIN
 	IF @IdLead IS NULL
@@ -41,14 +42,12 @@ BEGIN
 		,@IdTag INT
 		,@IdContactStatus INT
 		,@IdAppUser INT
+		,@IsManager BIT = 0
 
 	SELECT @IdAppUser = IdAppUser
 	FROM AppUser_Contexts
-	WHERE IdAppUserContext = @IdAppUserContext
-
-	---Town residential Sylvia Ang Reassignment notification
-	IF @Idappuser = 4276
-		SET @IdNotificationType = 26
+	WHERE IdAppUserContext = @IdAppUserContext	
+	
 
 	-----------------------------------------------------------------
 	-- Get Old IdAgent
@@ -98,15 +97,59 @@ BEGIN
 		FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAgent = @IdAgent
+			AND DefaultContext = 1
+
+	IF(ISNULL(@IdAppUserCityRealtyMember,0) <> 0)
+	BEGIN
+
+	SET @IdAgent = ''
+
+	SELECT @IdAgent = A.IdAgent FROM dbo.vw_AppUser_AppUserContexts A INNER JOIN dbo.Cache_Agent B
+		ON A.IdAgent = B.IdAgent
+		WHERE A.IdAppUser = @IdAppUserCityRealtyMember AND A.DefaultContext = 1
+
+	IF @IdAgent = ''
+		SET @IsManager = 1
+
+	SELECT @ContactMobile = CASE 
+				WHEN IdNotificationPreference & 2 = 2
+					THEN ISNULL(ContactMobile, '')
+				ELSE ''
+				END
+		FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND IdAppUser = @IdAppUserCityRealtyMember
+			AND DefaultContext = 1
+
+	END
 
 	IF @IdAccountGroup = 526
 	BEGIN
+
+		IF(ISNULL(@IdAppUserCityRealtyMember,0) <> 0)
+		BEGIN
+
+		SELECT @RoleName = RoleName
+		FROM Roles a
+		INNER JOIN AppUser_Context_Roles b ON a.IdRole = b.IdRole
+		INNER JOIN AppUser_Contexts c ON b.IdAppUserContext = c.IdAppUserContext
+		WHERE c.IdAppUser = @IdAppUserCityRealtyMember
+			AND c.IdAccountGroup = @IdAccountGroup
+			AND c.IsDefault = 1
+
+		END
+		ELSE
+		BEGIN
+
 		SELECT @RoleName = RoleName
 		FROM Roles a
 		INNER JOIN AppUser_Context_Roles b ON a.IdRole = b.IdRole
 		INNER JOIN AppUser_Contexts c ON b.IdAppUserContext = c.IdAppUserContext
 		WHERE c.IdAgent = @IdAgent
 			AND c.IdAccountGroup = @IdAccountGroup
+			AND c.IsDefault = 1
+
+		END
 
 		SELECT @AssigneeRoleName = RoleName
 		FROM Roles a
@@ -122,6 +165,10 @@ BEGIN
 		IF @RoleName = 'Clearing Center Consultant'
 			AND @AssigneeRoleName = 'Clearing Center Manager'
 			SET @AssignmentType = 'clearing-center'
+
+		IF(ISNULL(@IdAppUserCityRealtyMember,0) <> 0)
+			SET @AssignmentType = 'city-realty-team'
+
 	END
 
 	-----------------------------------------------------------------
@@ -169,8 +216,12 @@ BEGIN
 			,@AssignmentType
 			,@IdAppUser
 
-		EXEC [usp_Utility_StartLeadRouting] @IdLead = @IdLead
-			,@Title = @IdAgent
+		IF @IsManager = 1
+			EXEC [usp_Utility_StartLeadRouting] @IdLead = @IdLead
+				,@Title = @IdAppUserCityRealtyMember
+		ELSE
+			EXEC [usp_Utility_StartLeadRouting] @IdLead = @IdLead
+				,@Title = @IdAgent
 
 		IF @AssignmentType = 'Agent'
 		BEGIN
@@ -263,7 +314,7 @@ BEGIN
 			,@IdAppUser = @IdAppUser
 
 	IF ISNULL(@IdAgentOld, '') <> ISNULL(@IdAgent, '')
-		OR @ShouldNotifyAgentByEmail = 'Y'
+		OR @ShouldNotifyAgentByEmail = 1
 	BEGIN
 		-----------------------------------------------------------------
 		-- Set Notifications
@@ -279,7 +330,7 @@ BEGIN
 		WHERE c.IdLead = @IdLead
 
 		IF @IdNotificationPreference & 1 > 0
-			AND @ShouldNotifyAgentByEmail = 'Y'
+			AND @ShouldNotifyAgentByEmail = 1
 		BEGIN
 			--Send Email Notification
 			INSERT INTO dbo.Queue_EmailNotification (
