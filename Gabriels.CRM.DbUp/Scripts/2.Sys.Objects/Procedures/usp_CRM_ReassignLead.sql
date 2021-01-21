@@ -126,20 +126,7 @@ BEGIN
 	IF @IdAccountGroup = 526
 	BEGIN
 
-		IF(ISNULL(@IdAppUserCityRealtyMember,0) <> 0)
-		BEGIN
-
-		SELECT @RoleName = RoleName
-		FROM Roles a
-		INNER JOIN AppUser_Context_Roles b ON a.IdRole = b.IdRole
-		INNER JOIN AppUser_Contexts c ON b.IdAppUserContext = c.IdAppUserContext
-		WHERE c.IdAppUser = @IdAppUserCityRealtyMember
-			AND c.IdAccountGroup = @IdAccountGroup
-			AND c.IsDefault = 1
-
-		END
-		ELSE
-		BEGIN
+		
 
 		SELECT @RoleName = RoleName
 		FROM Roles a
@@ -147,9 +134,7 @@ BEGIN
 		INNER JOIN AppUser_Contexts c ON b.IdAppUserContext = c.IdAppUserContext
 		WHERE c.IdAgent = @IdAgent
 			AND c.IdAccountGroup = @IdAccountGroup
-			AND c.IsDefault = 1
-
-		END
+			AND c.IsDefault = 1		
 
 		SELECT @AssigneeRoleName = RoleName
 		FROM Roles a
