@@ -176,6 +176,9 @@
     <Compile Include="Agents\AgentsBL.cs" />
     <Compile Include="Agents\IAgentsBL.cs" />
     <Compile Include="Agents\Mappers\AgentESInfoToAgentESMapperProfile.cs" />
+    <Compile Include="Billings\BillingBL.cs" />
+    <Compile Include="Billings\BillingMapperProfile.cs" />
+    <Compile Include="Billings\IBillingBL.cs" />
     <Compile Include="Calendar\CalendarBL.cs" />
     <Compile Include="Calendar\CalendarMapperProfile.cs" />
     <Compile Include="Calendar\ICalendarBL.cs" />
