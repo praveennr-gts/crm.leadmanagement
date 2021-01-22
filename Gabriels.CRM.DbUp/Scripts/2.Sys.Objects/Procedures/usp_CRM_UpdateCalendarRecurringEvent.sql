@@ -108,9 +108,6 @@ BEGIN
 			,@ForceUpdate = @ForceUpdate
 			,@RecurringEventStatus = 'EDITED'
 			,@IdAppUserContext = @IdAppUserContext
-			,@IdAccountGroup = @IdAccountGroup
-			,@IdAccount = @IdAccount
-			,@IdAgent = @IdAgent
 
 		DECLARE @TempStartDate DATETIME
 			,@TempEndDate DATETIME
