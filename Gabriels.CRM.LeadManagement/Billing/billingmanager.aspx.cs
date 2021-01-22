@@ -1,10 +1,10 @@
-﻿using Gabriels.CRM.BusinessLayer.Contacts;
-using Gabriels.CRM.Common.Utilities;
-using Gabriels.CRM.LeadManagement;
-using System;
+﻿using System;
 using System.Web.UI;
+using Gabriels.CRM.BusinessLayer.Billings;
+using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.Common.Utilities;
 
-namespace LeadManagement.Billing
+namespace Gabriels.CRM.LeadManagement.Billing
 {
 	public class BillingManager : BaseAjaxPage
 	{
@@ -13,6 +13,7 @@ namespace LeadManagement.Billing
 		protected string JsBillingItems { get; set; }
 
 		public IContactsBL ContactsBL { get; set; }
+		public IBillingBL BillingBL { get; set; }
 
 		protected void Page_Load(object sender, EventArgs e)
 		{
@@ -26,7 +27,7 @@ namespace LeadManagement.Billing
 					{
 						lead.FirstName, lead.LastName
 					});
-					var billingTerms = BillingController.GetBillingTerms(IdLead);
+					var billingTerms = await BillingBL.GetCustomerBillingAsync(lead.IdContact);
 
 					JsBillingItems = LeadManagementHelper.Serialize(billingTerms);
 					JsBillingItems = JsBillingItems.Trim();

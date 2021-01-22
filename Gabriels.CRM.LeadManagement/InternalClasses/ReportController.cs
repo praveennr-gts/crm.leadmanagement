@@ -233,11 +233,6 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-			string IdAgent = currentUser.IdAgent;
-			int IdAppUser = currentUser.IdAppUser;
-
 			List<KeyValuePair<string, int>> widgetData = new List<KeyValuePair<string, int>>();
 
 			int idChartWidget = Parameters.GetInt("IdChartWidget");
@@ -256,10 +251,7 @@ namespace Gabriels.CRM.LeadManagement
 					string[] keys = Parameters.GetAllKeys();
 					List<SqlParameter> sqlParams = new List<SqlParameter>
 													   {
-														   new SqlParameter("@IdAccount", IdAccount),
-														   new SqlParameter("@IdAccountGroup", IdAccountGroup),
-														   new SqlParameter("@IdAgent", IdAgent),
-														   new SqlParameter("@IdAppUser", IdAppUser)
+														   new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext),
 													   };
 					sqlParams.AddRange(keys.Where(T => T.ToUpper() != "IDCHARTWIDGET").Select(T => new SqlParameter("@" + T, String.IsNullOrEmpty(Parameters.GetString(T)) ? null : Parameters.GetString(T))));
 					string strSqlProcedureLog = String.Join(" ,", sqlParams.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
