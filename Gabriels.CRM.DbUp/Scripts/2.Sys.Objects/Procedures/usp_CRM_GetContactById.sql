@@ -576,7 +576,7 @@ BEGIN
 			,@IdAppUserContext	
 
 	IF (@IsAdminMode = 0)
-		EXEC usp_CRM_GetCampaignByIdLead @IdContact
+		EXEC usp_CRM_GetCampaignByIdContact @IdContact
 			,50
 			,@IdAppUserContext
 
