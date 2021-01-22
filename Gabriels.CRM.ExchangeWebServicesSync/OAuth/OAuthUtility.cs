@@ -85,11 +85,10 @@ namespace Gabriels.CRM.ExchangeWebServicesSync.OAuth
 					{
 						// we will check for objErr.error == "invalid_grant" and unlink user
 						// we need a procedure that will not only unlink but also add error details
-
 						await _accountBL.UpdateApplicationUserAsync(authenticationToken: appUser.AuthenticationToken, exchangeAutoSyncEnabled: false, exchangeSyncEnabled: false);
 					}
 				}				
-				// check the content if needed 
+				
 			}
 			catch (Exception ex)
 			{
