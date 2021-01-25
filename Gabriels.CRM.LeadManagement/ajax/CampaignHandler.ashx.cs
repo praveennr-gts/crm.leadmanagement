@@ -48,7 +48,7 @@ namespace LeadManagement.ajax
 		private const string UpdateListingSearchStatus = "UpdateListingSearchStatus";
 		private const string UpdateListingSearchFilters = "UpdateListingSearchFilters";
 		private const string ResetListingSearch = "ResetListingSearch";
-		private const string GetListingSearchCampaignsByIdContact = "GetListingSearchCampaignsByIdLead";
+		private const string GetListingSearchCampaignsByIdContact = "GetListingSearchCampaignsByIdContact";
 
 
 		public ICampaignBL CampaignBL { get; set; }
