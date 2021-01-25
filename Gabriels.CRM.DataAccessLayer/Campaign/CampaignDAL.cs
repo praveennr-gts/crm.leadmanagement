@@ -24,7 +24,7 @@ namespace Gabriels.CRM.DataAccessLayer.Campaign
 
 		public async Task<IEnumerable<ListingSearchCampaignInfo>> GetListingSearchCampaignsByIdContactAsync(int idContact, int idAppUserContext)
 		{
-			return await QueryAsync<ListingSearchCampaignInfo>("usp_CRM_GetCampaignByIdLead",
+			return await QueryAsync<ListingSearchCampaignInfo>("usp_CRM_GetCampaignByIdContact",
 				new { 
 				IdContact = idContact,
 				IdAppUserContext = idAppUserContext,
@@ -34,7 +34,7 @@ namespace Gabriels.CRM.DataAccessLayer.Campaign
 
 		public async Task<IEnumerable<DripMarketingCampaignInfo>> GetDripMarketingCampaignsByIdContactAsync(int idContact, int idAppUserContext)
 		{
-			return await QueryAsync<DripMarketingCampaignInfo>("usp_CRM_GetCampaignByIdLead",
+			return await QueryAsync<DripMarketingCampaignInfo>("usp_CRM_GetCampaignByIdContact",
 				new
 				{
 					IdContact = idContact,
