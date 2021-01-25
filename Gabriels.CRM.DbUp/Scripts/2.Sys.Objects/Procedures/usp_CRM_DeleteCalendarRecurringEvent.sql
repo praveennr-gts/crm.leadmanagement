@@ -4,16 +4,13 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_DeleteCalendarRecurringEvent') IS NOT NULL
-	DROP PROCEDURE usp_CRM_DeleteCalendarRecurringEvent
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_DeleteCalendarRecurringEvent] @IdRecurringEvent INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_DeleteCalendarRecurringEvent] @IdRecurringEvent INT
 	,@ForceUpdate CHAR(1) = 'N'
 	,@RecurringEventStatus VARCHAR(200) = 'DELETED'
 	,@IdAppUserContext INT = NULL
 AS
 BEGIN
+
 	---------------------------------------------------------------------------------------
 	-- Temporary Variables
 	---------------------------------------------------------------------------------------
@@ -24,6 +21,10 @@ BEGIN
 		,@IdAgent VARCHAR(200)
 		,@IdAppUser INT
 
+	BEGIN TRANSACTION
+
+	BEGIN TRY
+
 	---------------------------------------------------------------------------------------
 	-- Get Credentials
 	---------------------------------------------------------------------------------------
@@ -33,7 +34,7 @@ BEGIN
 			ELSE ''
 			END
 		,@RecordType = RecordType
-		,@IdAccount = @IdAccount
+		,@IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
 		,@IdAppUser = IdAppUser
 	FROM dbo.vw_AppUser_AppUserContexts
@@ -59,7 +60,9 @@ BEGIN
 				)
 			OR @ForceUpdate = 'Y'
 			)
-
+	
+	IF(@RecurringEventStatus = 'DELETED')
+	BEGIN
 	------------------------------------------------------------------------------------------------------
 	-- To Update Active='N' in CalendarRecurringEvent table, the Active column is not used
 	-- for any logic. It's just a reference column to find out the active or non active recurring events.
@@ -91,6 +94,17 @@ BEGIN
 	SET Active = 'N'
 	WHERE cast(getdate() AS DATE) > cast(enddate AS DATE)
 		AND Active = 'Y'
+	END
+	
+	COMMIT TRANSACTION
+	END TRY
+	
+	BEGIN CATCH
+	ROLLBACK TRANSACTION
+	SELECT
+    ERROR_MESSAGE() AS ErrorMessage;
+	END CATCH;
+
 END
 GO
 

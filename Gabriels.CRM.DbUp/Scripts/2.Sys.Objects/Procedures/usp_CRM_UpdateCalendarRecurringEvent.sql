@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_UpdateCalendarRecurringEvent') IS NOT NULL
-	DROP PROCEDURE usp_CRM_UpdateCalendarRecurringEvent
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_UpdateCalendarRecurringEvent] @IdRecurringEvent INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateCalendarRecurringEvent] @IdRecurringEvent INT
 	,@IdEventType INT = 10
 	,@Title VARCHAR(500) = NULL
 	,@Description VARCHAR(MAX) = NULL
@@ -35,6 +31,10 @@ BEGIN
 	---------------------------------------------------------------------------------------
 	DECLARE @UpdateAnyPublicEvent CHAR(1) = 'N'
 		,@RecordType INT
+
+	BEGIN TRANSACTION
+
+	BEGIN TRY
 
 	---------------------------------------------------------------------------------------
 	-- Get Credentials
@@ -293,6 +293,16 @@ BEGIN
 			END
 		END
 	END
+
+	COMMIT TRANSACTION
+	END TRY
+	
+	BEGIN CATCH
+	ROLLBACK TRANSACTION
+	SELECT
+    ERROR_MESSAGE() AS ErrorMessage;
+	END CATCH;
+
 END
 GO
 
