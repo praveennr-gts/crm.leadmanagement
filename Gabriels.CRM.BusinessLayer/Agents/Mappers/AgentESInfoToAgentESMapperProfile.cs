@@ -85,8 +85,8 @@ namespace Gabriels.CRM.BusinessLayer.Agents.Mappers
 					}))
 				.ForMember(dst => dst.AgentTitle,
 					map => map.ResolveUsing(src =>
-						src.Description != null && !string.IsNullOrEmpty(src.Description.Title)
-							? src.Description.Title
+						src.Description != null && src.Description.Title != null && src.Description.Title.Any()
+							? src.Description.Title[0]
 							: string.Empty))
 				.ForMember(dst => dst.FacebookUrl,
 					map => map.ResolveUsing(src =>

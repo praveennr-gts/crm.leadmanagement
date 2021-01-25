@@ -8,7 +8,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Base.Sales.Elements.Abs
 	public abstract class SalesMeta : MetaBase
 	{
 		[JsonProperty("type")]
-		[JsonConverter(typeof(StringToArrayConverter))]
 		public string[] Type { get; set; }
 
 		[JsonProperty("idWeb")]
