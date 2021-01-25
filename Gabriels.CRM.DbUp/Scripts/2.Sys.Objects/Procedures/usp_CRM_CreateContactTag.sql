@@ -23,6 +23,7 @@ BEGIN
 		,@ManageCompanyTag BIT
 		,@ManageCompanySendOnlyTag BIT
 		,@IdAppuser INT
+		,@Key varchar(200)
 
 	SET @IdAppuser  = (SELECT IdAppuser FROM AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext)
 
@@ -96,12 +97,15 @@ BEGIN
 
 		SET @IdTag = SCOPE_IDENTITY()
 
+		SELECT TOP 1 @Key = Lower(dbo.[fn_GenerateSlug](NAME) + '-' + convert(VARCHAR, IdTag)) FROM Configuration_Tags WHERE IdTag = @IdTag
+
 		UPDATE Configuration_Tags
-		SET [key] = Lower(dbo.[fn_GenerateSlug](NAME) + '-' + convert(VARCHAR, IdTag))
+		SET [key] = @Key
 		WHERE IdTag = @IdTag
 
 		SELECT @IdTag AS IdTag
 			,@Name AS NAME
+			,@Key AS [Key]
 			,@IsPredefined AS IsPredefined
 			,@IsRestricted AS IsRestricted
 			,@IsCompany AS IsCompany
