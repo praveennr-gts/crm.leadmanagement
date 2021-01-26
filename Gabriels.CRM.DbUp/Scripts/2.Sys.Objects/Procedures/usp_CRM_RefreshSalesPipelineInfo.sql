@@ -4,8 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_RefreshSalesPipelineInfo] 
-	@IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_RefreshSalesPipelineInfo] @IdAppUserContext INT
 	,@StartDate DATETIME
 	,@EndDate DATETIME
 AS
@@ -32,6 +31,7 @@ BEGIN
 		,@IdWebsite INT
 		,@AccountHierarchy VARCHAR(400)
 		,@ClientIdWebsite INT
+		,@TotalSellersWithListings INT
 
 	SELECT @IdAccountGroup = a.IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(a.IdAccountGroup, a.IdAccount)
@@ -301,12 +301,14 @@ BEGIN
 			END
 		AND IdAgent = ISNULL(@IdAgent, '')
 
-	SELECT @TotalAmountOfSellersHomePrices = SUM(ISNULL(e.price, ISNULL(c.MaxPrice, 0)))
+	SELECT a.IdContact
+		,ISNULL(e.price, ISNULL(c.MaxPrice, 0)) AS 'Price'
+	INTO #Sellers
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN dbo.ContactTypes b WITH (NOLOCK) ON a.IdContact = b.IdContact
 	INNER JOIN dbo.SellerListingPreference c WITH (NOLOCK) ON a.Idcontact = c.IdContact
 	INNER JOIN dbo.#BuyerType d WITH (NOLOCK) ON b.IdContactType = d.IdContactType
-	LEFT JOIN dbo.ListingDetails_MarketPulse e WITH (NOLOCK) ON c.IdListing = e.IdListing
+	INNER JOIN dbo.ListingDetails_MarketPulse e WITH (NOLOCK) ON c.IdListing = e.IdListing
 		AND e.CodeListingType = 'S'
 		AND e.IdWebsite = @ClientIdWebsite
 	WHERE a.IdAccountGroup = @IdAccountGroup
@@ -318,6 +320,12 @@ BEGIN
 		AND a.Active = 1
 		AND d.ContactType = 'S'
 		AND a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
+
+	SELECT @TotalAmountOfSellersHomePrices = SUM(ISNULL(Price, 0))
+	FROM dbo.#Sellers WITH (NOLOCK)
+
+	SELECT @TotalSellersWithListings = Count(DISTINCT IdContact)
+	FROM dbo.#Sellers WITH (NOLOCK)
 
 	INSERT INTO Cache_SalesPipelineInfo
 	SELECT @IdWebsite AS IdWebsite
@@ -343,6 +351,7 @@ BEGIN
 		,@Commission AS Commission
 		,GetDate()
 		,@AccountHierarchy
+		,@TotalSellersWithListings AS TotalSellersWithListings
 END
 GO
 
