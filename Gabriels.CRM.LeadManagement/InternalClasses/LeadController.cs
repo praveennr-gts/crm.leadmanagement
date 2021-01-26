@@ -589,29 +589,6 @@ namespace Gabriels.CRM.LeadManagement
 			return false;
 		}
 
-		public static bool ReassignAgentLead(int IdLead, string IdAgent, string Comments, string ShouldNotifyAgentByEmail = "Y")
-		{
-			SqlParameter[] parameters = {
-											new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext),
-											new SqlParameter("@IdLead", IdLead),
-											new SqlParameter("@IdAgent", IdAgent),
-											new SqlParameter( "@Comments", Comments),
-											new SqlParameter( "@ShouldNotifyAgentByEmail", ShouldNotifyAgentByEmail)
-										};
-			try
-			{
-				int RowsAffected = 0;
-				DbHelperSQL.RunProcedure("usp_CRM_ReassignLead", parameters, out RowsAffected);
-				return RowsAffected > 0;
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("ReassignAgentLead Lead {0}{1}", IdLead, IdAgent), ex));
-			}
-			return false;
-
-		}
-
 		// This method is not used anywhere else. It can be removed after confirmation.
 		[Obsolete]
 		public static List<SavedEntry> GetSavedEntries(EntryType Type, int IdUser, Website Website)
