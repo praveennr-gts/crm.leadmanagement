@@ -487,6 +487,7 @@
     <Compile Include="ServiceProxy.ashx.cs">
       <DependentUpon>ServiceProxy.ashx</DependentUpon>
     </Compile>
+    <Compile Include="SingleSignOn\SamlAuthenticationHandler.cs" />
     <Compile Include="sso\auth.aspx.cs">
       <DependentUpon>auth.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
