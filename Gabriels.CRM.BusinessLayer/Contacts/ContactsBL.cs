@@ -1626,5 +1626,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 							_contactsDAL.DeleteLeadListingAssociationAsync(idLeadRecordAssociation, user.CurrentContext.IdAppUserContext) > 0);
 			return status;
 		}
+
+		public async Task<bool> ReassignLeadAsync(int idLead, string idAgent, string comments, bool shouldNotifyAgentByEmail, int? idAppUserCityRealtyMember = null)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			bool status =
+						await
+							_contactsDAL.ReassignLeadAsync(user.CurrentContext.IdAppUserContext, idLead, idAgent, comments, shouldNotifyAgentByEmail, idAppUserCityRealtyMember) > 0;
+			return status;
+		}
 	}
 }
