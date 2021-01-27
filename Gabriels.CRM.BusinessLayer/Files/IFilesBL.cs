@@ -1,14 +1,15 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Files;
 
 namespace Gabriels.CRM.BusinessLayer.Files
 {
 	public interface IFilesBL
 	{
-		Task<IEnumerable<UploadedFile>> GetFilesAsync(int idFileType, string tag, int? idParentFile, string idListing = "");
+		Task<IEnumerable<UploadedFile>> GetFilesAsync(IEnumerable<int> idFileTypes, string tag, int? idParentFile, string idListing = "");
 
-		Task<IEnumerable<string>> GetFileTagsAsync(int idFileType);
+		Task<IEnumerable<string>> GetFileTagsAsync(IEnumerable<int> idFileTypes);
 
 		Task<UploadedFile> CreateFileAsync(int idFileType, int idParentFile, string fileName, string url, string tag);
 

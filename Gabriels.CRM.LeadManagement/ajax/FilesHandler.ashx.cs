@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Files;
 using Gabriels.CRM.LeadManagement;
 
@@ -30,14 +32,24 @@ namespace LeadManagement.ajax
 						//"" - "default" no-tag tag for "unmarked" file
 						var tag = ActionParameters.GetString("Tag");
 						var fileTag = tag == null || tag == "all" ? null : tag;
+						var fileTypes = new List<int>();
+						// handle single int value
+						if (ActionParameters.GetInt("IdFileType") > 0)
+						{
+							fileTypes.Add(ActionParameters.GetInt("IdFileType"));
+						}
+						else
+						{
+							fileTypes = (List<int>)LeadManagementHelper.Deserialize(
+							ActionParameters.GetString("IdFileType", "[]"), typeof(List<int>));
+						}					
 
-						var fileType = ActionParameters.GetInt("IdFileType");
 						var idParentFile = ActionParameters.GetIntOrNull("IdParentFile");
 
 						var idListing = ActionParameters.GetString("idlisting");
 
-						var files = await FilesBL.GetFilesAsync(fileType, fileTag, idParentFile, idListing);
-						var tags = await FilesBL.GetFileTagsAsync(fileType);
+						var files = await FilesBL.GetFilesAsync(fileTypes, fileTag, idParentFile, idListing);
+						var tags = await FilesBL.GetFileTagsAsync(fileTypes);
 
 						return new ProcessActionResult
 						{
@@ -54,7 +66,18 @@ namespace LeadManagement.ajax
 					}
 				case GetFileTags:
 					{
-						var tags = await FilesBL.GetFileTagsAsync(ActionParameters.GetInt("IdFileType"));
+						var fileTypes = new List<int>();
+						// handle single int value
+						if (ActionParameters.GetInt("IdFileType") > 0)
+						{
+							fileTypes.Add(ActionParameters.GetInt("IdFileType"));
+						}
+						else
+						{
+							fileTypes = (List<int>)LeadManagementHelper.Deserialize(
+							ActionParameters.GetString("IdFileType", "[]"), typeof(List<int>));
+						}
+						var tags = await FilesBL.GetFileTagsAsync(fileTypes);
 
 						return new ProcessActionResult
 						{

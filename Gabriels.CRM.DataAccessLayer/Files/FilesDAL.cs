@@ -1,5 +1,7 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Base;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Files;
+using Gabriels.CRM.DataAccessLayer.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Files;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
@@ -15,13 +17,13 @@ namespace Gabriels.CRM.DataAccessLayer.Files
 		{
 		}
 
-		public async Task<IEnumerable<UploadedFileInfo>> GetFilesAsync(int idAppUserContext, int idFileType, string tag, int? idParentFile, string idListing)
+		public async Task<IEnumerable<UploadedFileInfo>> GetFilesAsync(int idAppUserContext, IEnumerable<IntValueInfo> idFileTypes, string tag, int? idParentFile, string idListing)
 		{
 			var uploadedFiles = await QueryAsync<dynamic>("usp_File_GetFiles",
 				new
 				{
 					IdAppUserContext = idAppUserContext, 
-					IdFileType = idFileType, 
+					IdFileType = (idFileTypes ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType), 
 					Tag = tag,
 					IdParentFile = idParentFile,
 					IdListing = idListing
@@ -29,9 +31,13 @@ namespace Gabriels.CRM.DataAccessLayer.Files
 			return Slapper.AutoMapper.MapDynamic<UploadedFileInfo>(uploadedFiles);
 		}
 
-		public async Task<IEnumerable<string>> GetFileTagsAsync(int idAppUserContext, int idFileType)
+		public async Task<IEnumerable<string>> GetFileTagsAsync(int idAppUserContext, IEnumerable<IntValueInfo> idFileTypes)
 		{
-			return await QueryAsync<string>("usp_Configuration_FileTag", new { IdAppUserContext = idAppUserContext, IdFileType = idFileType });
+			return await QueryAsync<string>("usp_Configuration_FileTag", new
+			{
+				IdAppUserContext = idAppUserContext,
+				IdFileType = (idFileTypes ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+			});
 		}
 
 		public async Task<UploadedFileInfo> CreateFileAsync(int idAppUserContext, int idFileType, int idParentFile, string fileName, string url, string tag)
