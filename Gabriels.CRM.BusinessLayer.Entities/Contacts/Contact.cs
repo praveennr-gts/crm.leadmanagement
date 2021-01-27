@@ -88,8 +88,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public List<SavedSearch> SavedSearches { get; set; }
 		public List<ContactActivity> Activities { get; set; }
 		public List<CalendarEvent> CalendarEvents { get; set; }
-		public List<DripMarketingCampaign> DripMarketingCampaigns { get; set; }
-		public List<ListingSearchCampaign> ListingSearchCampaigns { get; set; }
+		public List<DripMarketingCampaign> DripMarketingCampaigns { get; set; }		
 		public int? IdAppUserConsultant { get; set; }
 		public IEnumerable<SecondaryOwner> SecondaryOwners { get; set; }
 		public ExternalSync ExternalSyncInfo { get; set; }
