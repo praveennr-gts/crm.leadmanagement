@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
+CREATE OR ALTER PROCEDURE  [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@SubscribedToEmails BIT = NULL
 	,@FirstName NVARCHAR(100) = NULL
 	,@LastName NVARCHAR(100) = NULL
@@ -627,6 +627,7 @@ BEGIN
 					OR a.IsAgentTag = 0
 					)
 				AND c.Tag IS NULL
+				AND a.Title IS NULL
 
 			SELECT @MinId = MIN(IdNo)
 				,@MaxId = MAX(IdNo)
@@ -1748,6 +1749,7 @@ BEGIN
 		END CATCH
 	END
 END
+
 GO
 
 GRANT EXEC
