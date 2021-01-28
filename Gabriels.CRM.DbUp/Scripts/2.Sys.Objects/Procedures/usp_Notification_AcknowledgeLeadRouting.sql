@@ -1,14 +1,9 @@
 SET ANSI_NULLS ON
 GO
-
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Notification_AcknowledgeLeadRouting') IS NOT NULL
-	DROP PROCEDURE usp_Notification_AcknowledgeLeadRouting
-GO
-
-CREATE PROCEDURE [dbo].[usp_Notification_AcknowledgeLeadRouting] ---'A5F8C666-3AD6-48D3-8227-7D862B1FD036~537-aux00000838'
+CREATE OR ALTER PROCEDURE [dbo].[usp_Notification_AcknowledgeLeadRouting] ---'A5F8C666-3AD6-48D3-8227-7D862B1FD036~537-aux00000838'
 	@VerificationCode VARCHAR(4000)
 AS
 BEGIN
@@ -33,6 +28,7 @@ BEGIN
 		,@UserAccountHierarchy NVARCHAR(200)
 		,@ActivityType INT
 		,@NoOfRoutes INT
+		,@IsManager BIT
 
 	----------------------------------------------------------------------------------------
 	-- Split VerificationCode In Components
@@ -72,18 +68,31 @@ BEGIN
 			)
 	WHERE a.VerificationCode = @RoutingCode
 
+
+	IF EXISTS(SELECT TOP 1 1 FROM dbo.Cache_Agent WHERE IdAgent = @IdAgent AND IdAccountGroup = @IdAccountGroup)
+				SET @IsManager = 0			
+
+				ELSE			
+
+				SET @IsManager = 1
+
 	IF @IdAccountGroup = 526
 		AND @RoutingType IN (
 			'Manager'
 			,'city-realty'
 			,'clearing-center'
 			,'Rental'
+			,'city-realty-team'
 			)
 	BEGIN
 		IF @RoutingType = 'Manager'
 			OR (
 				@RoutingType = 'Rental'
 				AND @NoOfRoutes = 1
+				)
+			OR (
+				@RoutingType = 'city-realty-team'
+				AND @IsManager = 1
 				)
 		BEGIN
 			SELECT @IdAppUser = Value
@@ -95,6 +104,10 @@ BEGIN
 					@RoutingType = 'Rental'
 					AND @NoOfRoutes = 1
 					)
+				OR (
+				@RoutingType = 'city-realty-team'
+				AND @IsManager = 1
+				)
 				IF NOT EXISTS (
 						SELECT a.Value
 						FROM dbo.Split(@LatestNotifiedAgent, ',') a
@@ -123,6 +136,10 @@ BEGIN
 					@RoutingType = 'Rental'
 					AND @NoOfRoutes = 1
 					)
+				OR (
+				@RoutingType = 'city-realty-team'
+				AND @IsManager = 1
+				)
 			BEGIN
 				SELECT @RoleName = RoleName
 					,@UserIdAccount = c.IdAccount
@@ -260,11 +277,16 @@ BEGIN
 			IF @RoutingType NOT IN (
 					'Manager'
 					,'Rental'
+					,'city-realty-team'
 					)
 				OR (
 					@RoutingType = 'Rental'
 					AND @NoOfRoutes = 2
 					)
+				OR (
+				@RoutingType = 'city-realty-team'
+				AND @IsManager = 2
+				)
 				EXEC [usp_ProcessLeadRouting_Notification] @IdLead = @IdLead
 					,@Type = 'Lead Acknowledged & Accepted'
 					,@IdAgent = @IdAgent
@@ -450,6 +472,10 @@ BEGIN
 							RoutingType = 'Rental'
 							AND NoOfRoutes = 1
 							)
+						OR (
+				@RoutingType = 'city-realty-team'
+				AND @IsManager = 1
+				)
 						)
 				)
 			SELECT @IdAppUser = Value
@@ -477,6 +503,10 @@ BEGIN
 					a.RoutingType = 'Rental'
 					AND a.NoOfRoutes = 1
 					)
+				OR (
+				@RoutingType = 'city-realty-team'
+				AND @IsManager = 1
+				)
 				)
 			AND d.IdAppUser = @IdAppUser
 
@@ -488,11 +518,15 @@ BEGIN
 		INNER JOIN ContactSecondaryOwners d ON c.IdContact = d.IdContact
 		WHERE a.VerificationCode = @RoutingCode
 			AND (
-				a.RoutingType <> 'Manager'
+				a.RoutingType NOT IN ('Manager','Rental','city-realty-team')
 				OR (
 					a.RoutingType = 'Rental'
 					AND a.NoOfRoutes = 2
 					)
+				OR (
+				@RoutingType = 'city-realty-team'
+				AND @IsManager = 0
+				)
 				)
 			AND ISNULL(a.RoutingType, '') <> ''
 			AND d.IdAgent = @IdAgent
@@ -529,7 +563,7 @@ BEGIN
 		,Host = ISNULL(@Host, 'crm.gabriels.net')
 END
 GO
-
 GRANT EXEC
-	ON [dbo].usp_Notification_AcknowledgeLeadRouting
-	TO [crm]
+	ON [usp_Notification_AcknowledgeLeadRouting]
+	TO CRM
+	
