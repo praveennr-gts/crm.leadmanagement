@@ -10,7 +10,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Files
 	[Intercept(InterceptorService.Security)]
 	public interface IFilesDAL
 	{
-		Task<IEnumerable<UploadedFileInfo>> GetFilesAsync(int idAppUserContext, IEnumerable<IntValueInfo> idFileTypes, string tag, int? idParentFile, string idListing);
+		Task<IEnumerable<UploadedFileInfo>> GetFilesAsync(int idAppUserContext, IEnumerable<IntValueInfo> idFileTypes, string tag, int? idParentFile, string idListing, bool checkForChildren);
 
 		Task<IEnumerable<string>> GetFileTagsAsync(int idAppUserContext, IEnumerable<IntValueInfo> idFileTypes);
 

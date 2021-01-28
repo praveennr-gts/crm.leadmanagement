@@ -19,5 +19,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Files
 		public string Tag { get; set; }
 		public IEnumerable<PermissionInfo> Permissions { get; set; }
 		public bool AllowDelete { get; set; }
+		public bool? HasChildren { get; set; }
 	}
 }

@@ -45,10 +45,12 @@ namespace LeadManagement.ajax
 						}					
 
 						var idParentFile = ActionParameters.GetIntOrNull("IdParentFile");
+						var checkForChildren = ActionParameters.GetBoolorNull("CheckForChildren") ?? false;
+
 
 						var idListing = ActionParameters.GetString("idlisting");
 
-						var files = await FilesBL.GetFilesAsync(fileTypes, fileTag, idParentFile, idListing);
+						var files = await FilesBL.GetFilesAsync(fileTypes, fileTag, idParentFile, idListing, checkForChildren);
 						var tags = await FilesBL.GetFileTagsAsync(fileTypes);
 
 						return new ProcessActionResult

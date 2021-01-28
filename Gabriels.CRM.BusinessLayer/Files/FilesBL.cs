@@ -25,7 +25,7 @@ namespace Gabriels.CRM.BusinessLayer.Files
 			_applicationUserProvider = applicationUserProvider;
 		}
 
-		public async Task<IEnumerable<UploadedFile>> GetFilesAsync(IEnumerable<int> idFileTypes, string tag, int? idParentFile, string idListing = "")
+		public async Task<IEnumerable<UploadedFile>> GetFilesAsync(IEnumerable<int> idFileTypes, string tag, int? idParentFile, string idListing = "", bool checkForChildren = false)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			var uploadedFilesInfo = await _filesDAL.GetFilesAsync(user.CurrentContext.IdAppUserContext,
@@ -34,7 +34,9 @@ namespace Gabriels.CRM.BusinessLayer.Files
 					.ConvertAll(item => new DataAccessLayer.Entities.Common.IntValueInfo { Value = item }), 
 				tag,
 				idParentFile,
-				idListing);
+				idListing,
+				checkForChildren);
+
 			var uploadedFiles = Mapper.Map<IEnumerable<UploadedFile>>(uploadedFilesInfo).ToList();
 
 			foreach (var file in uploadedFiles)
