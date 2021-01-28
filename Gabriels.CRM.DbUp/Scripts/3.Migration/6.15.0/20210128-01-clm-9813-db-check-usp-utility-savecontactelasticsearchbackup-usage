@@ -1,0 +1,3 @@
+DROP PROCEDURE IF EXISTS usp_Utility_SaveContactElasticSearchBackup;
+
+DROP TABLE IF EXISTS ContactElasticSearchBackups;
