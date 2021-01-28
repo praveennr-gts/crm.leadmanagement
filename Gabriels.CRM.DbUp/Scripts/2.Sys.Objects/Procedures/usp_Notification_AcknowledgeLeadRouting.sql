@@ -285,7 +285,7 @@ BEGIN
 					)
 				OR (
 				@RoutingType = 'city-realty-team'
-				AND @IsManager = 2
+				AND @IsManager = 0
 				)
 				EXEC [usp_ProcessLeadRouting_Notification] @IdLead = @IdLead
 					,@Type = 'Lead Acknowledged & Accepted'
@@ -473,8 +473,8 @@ BEGIN
 							AND NoOfRoutes = 1
 							)
 						OR (
-				@RoutingType = 'city-realty-team'
-				AND @IsManager = 1
+				RoutingType = 'city-realty-team'
+				AND ISNUMERIC(LatestNotifiedAgent) = 1
 				)
 						)
 				)
@@ -504,8 +504,8 @@ BEGIN
 					AND a.NoOfRoutes = 1
 					)
 				OR (
-				@RoutingType = 'city-realty-team'
-				AND @IsManager = 1
+				a.RoutingType = 'city-realty-team'
+				AND ISNUMERIC(a.LatestNotifiedAgent) = 1
 				)
 				)
 			AND d.IdAppUser = @IdAppUser
@@ -524,8 +524,8 @@ BEGIN
 					AND a.NoOfRoutes = 2
 					)
 				OR (
-				@RoutingType = 'city-realty-team'
-				AND @IsManager = 0
+				a.RoutingType = 'city-realty-team'
+				AND ISNUMERIC(a.LatestNotifiedAgent) = 0
 				)
 				)
 			AND ISNULL(a.RoutingType, '') <> ''
