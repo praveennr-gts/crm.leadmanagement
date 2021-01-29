@@ -376,13 +376,12 @@ namespace LeadManagement.ajax
 						}
 						else
 						{
-							var reassignStatus = LeadController.ReassignAgentLead(
+							var reassignStatus = await ContactsBL.ReassignLeadAsync(
 								ActionParameters.GetInt("idlead"),
 								ActionParameters.GetString("idagent"),
 								ActionParameters.GetString("comments"),
-								string.IsNullOrEmpty(ActionParameters.GetString("ShouldNotifyAgentByEmail"))
-									? "Y"
-									: ActionParameters.GetString("ShouldNotifyAgentByEmail"));
+								ActionParameters.GetBoolorNull("ShouldNotifyAgentByEmail") ?? true,
+								ActionParameters.GetIntOrNull("IdAppUserCityRealtyMember"));
 							var contact = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
 							await ContactsBL.UpdateLastActiveDateAsync(contact.IdContact);
 

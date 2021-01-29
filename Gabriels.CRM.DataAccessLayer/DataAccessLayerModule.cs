@@ -6,6 +6,7 @@ using Gabriels.CRM.DataAccessLayer.Agents;
 using Gabriels.CRM.DataAccessLayer.Authorization;
 using Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayer.Base.Configuration.Sql;
+using Gabriels.CRM.DataAccessLayer.Billings;
 using Gabriels.CRM.DataAccessLayer.Campaign;
 using Gabriels.CRM.DataAccessLayer.ComingSoonPropertyWebsite;
 using Gabriels.CRM.DataAccessLayer.Configuration;
@@ -39,7 +40,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Agents;
 using Gabriels.CRM.DataAccessLayerContracts.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
-using Gabriels.CRM.DataAccessLayerContracts.Campaign;
+using Gabriels.CRM.DataAccessLayerContracts.Campaigns;
 using Gabriels.CRM.DataAccessLayerContracts.ComingSoonPropertyWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
@@ -83,6 +84,7 @@ using Gabriels.CRM.DataAccessLayer.EWS.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.EWS.Getters;
 using Gabriels.CRM.DataAccessLayer.EWS.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.EWS.Utility;
+using Gabriels.CRM.DataAccessLayerContracts.Billing;
 
 namespace Gabriels.CRM.DataAccessLayer
 {
@@ -144,7 +146,8 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<ListingDocumentsDAL>().As<IListingDocumentsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ListingNotesDAL>().As<IListingNotesDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CalendarDAL>().As<ICalendarDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-
+			builder.RegisterType<BillingDAL>().As<IBillingDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			
 			builder.RegisterType<AgentFollowUpContactsGetter>().As<IAgentFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CityRealtyManagerFollowUpContactsGetter>().As<ICityRealtyManagerFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CityRealtyConsultantFollowUpContactsGetter>().As<ICityRealtyConsultantFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

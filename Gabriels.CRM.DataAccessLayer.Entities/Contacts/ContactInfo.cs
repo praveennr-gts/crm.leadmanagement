@@ -88,7 +88,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public List<ContactActivityInfo> Activities { get; set; }
 		public List<CalendarEventInfo> CalendarEvents { get; set; }
 		public List<DripMarketingCampaignInfo> DripMarketingCampaigns { get; set; }
-		public List<ListingSearchCampaignInfo> ListingSearchCampaigns { get; set; }
 		public List<ContactTagInfo> ContactTags { get; set; }
 		public string ContactTypeIds { get; set; }
 		public int? IdAppUserConsultant { get; set; }

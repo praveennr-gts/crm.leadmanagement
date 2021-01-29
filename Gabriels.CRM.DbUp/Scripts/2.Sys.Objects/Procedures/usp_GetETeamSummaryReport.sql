@@ -425,8 +425,7 @@ BEGIN
 		SET @ConversionRate = 0
 
 	SELECT @TotalReferrals AS 'Total # Unique Contacts'
-		,ISNULL(@ReferralValue, 0) AS 'Referral Value'
-		,@AverageReferralPrice AS 'Average Referral Price'
+		,ISNULL(@ReferralValue, 0) AS 'Referral Amount'
 		,@NumberofBuyer AS 'Number of Buyer'
 		,@NumberofRenter AS 'Number of Renter'
 		,@NumberofSeller AS 'Number of Seller'
@@ -442,4 +441,3 @@ GO
 GRANT EXEC
 	ON [dbo].usp_GetETeamSummaryReport
 	TO [crm]
-

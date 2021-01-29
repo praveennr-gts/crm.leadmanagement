@@ -137,6 +137,7 @@
     <Compile Include="ExchangeWebServicesSyncModule.cs" />
     <Compile Include="Fakes\ApplicationUserProvider.cs" />
     <Compile Include="OAuth\OAuthSyncConfiguration.cs" />
+    <Compile Include="OAuth\OAuthSyncErrorResponse.cs" />
     <Compile Include="OAuth\OAuthSyncResponse.cs" />
     <Compile Include="OAuth\OAuthUtility.cs" />
     <Compile Include="Utility\Base.cs" />

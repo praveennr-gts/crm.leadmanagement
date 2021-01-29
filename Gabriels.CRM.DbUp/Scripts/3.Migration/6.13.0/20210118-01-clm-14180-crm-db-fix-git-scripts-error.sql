@@ -1,0 +1,11 @@
+DROP PROCEDURE IF EXISTS usp_CRM_CreateContactGroup
+DROP PROCEDURE IF EXISTS usp_CRM_GetContactGroupsByKeys
+DROP PROCEDURE IF EXISTS usp_CRM_GetContactGroupsByAccountData
+DROP PROCEDURE IF EXISTS usp_CRM_GetContactGroupsByIds
+DROP PROCEDURE IF EXISTS usp_CRM_GetContactGroup
+DROP PROCEDURE IF EXISTS usp_CRM_MoveContactGroup
+DROP PROCEDURE IF EXISTS usp_Report_GetSharedContactgroupUsage
+DROP PROCEDURE IF EXISTS usp_CRM_DeleteContactGroup
+DROP PROCEDURE IF EXISTS usp_CRM_UpdateAdminTOMasterAccount
+DROP PROCEDURE IF EXISTS usp_Report_GetTownResidentialRole
+GO

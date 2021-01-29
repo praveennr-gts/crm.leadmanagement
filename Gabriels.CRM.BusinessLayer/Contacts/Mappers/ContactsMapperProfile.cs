@@ -10,6 +10,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
+using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.Calendar;
 using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
@@ -237,10 +238,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dest => dest.Type, opt => opt.MapFrom(src => (CampaignType)src.Type))
 				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.IdCampaign))
 				.ForMember(dst => dst.Name, map => map.MapFrom(src => src.CampaignName));
-
-			CreateMap<ListingSearchCampaignInfo, ListingSearchCampaign>()
-				.ForMember(dst => dst.SerializedFilters, map => map.MapFrom(src => src.SerializedSearchParameters))
-				.IncludeBase<CampaignInfo, Entities.Campaigns.Campaign>();
 
 			CreateMap<DripMarketingCampaignInfo, DripMarketingCampaign>()
 				.IncludeBase<CampaignInfo, Entities.Campaigns.Campaign>();

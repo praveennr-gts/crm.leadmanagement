@@ -1,10 +1,12 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Files;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Files;
 using Gabriels.CRM.DataAccessLayerContracts.Files;
 using Moq;
@@ -23,7 +25,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Files
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-			filesDAL.Setup(dal => dal.GetFilesAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>())).Returns(Task.FromResult(Enumerable.Empty<UploadedFileInfo>()));
+			filesDAL.Setup(dal => dal.GetFilesAsync(It.IsAny<int>(), It.IsAny<IEnumerable<IntValueInfo>>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>())).Returns(Task.FromResult(Enumerable.Empty<UploadedFileInfo>()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
 			  {
@@ -33,7 +35,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Files
 			var filesBL = new FilesBL(filesDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
 
 			//Act
-			var result = await filesBL.GetFilesAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>());
+			var result = await filesBL.GetFilesAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>());
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -47,7 +49,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Files
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-			filesDAL.Setup(dal => dal.GetFileTagsAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Empty<string>()));
+			filesDAL.Setup(dal => dal.GetFileTagsAsync(It.IsAny<int>(), It.IsAny<IEnumerable<IntValueInfo>>())).Returns(Task.FromResult(Enumerable.Empty<string>()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
 			  {
@@ -57,7 +59,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Files
 			var filesBL = new FilesBL(filesDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
 
 			//Act
-			var result = await filesBL.GetFileTagsAsync(It.IsAny<int>());
+			var result = await filesBL.GetFileTagsAsync(It.IsAny<IEnumerable<int>>());
 
 			//Assert
 			Assert.IsNotNull(result);

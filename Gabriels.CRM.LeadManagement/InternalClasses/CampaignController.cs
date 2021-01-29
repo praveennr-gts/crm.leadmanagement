@@ -326,73 +326,7 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #endregion
-
-        #region Get GetDripMarketingCampaigns By IdLead / By IdListing
-
-        public static List<DripMarketingCampaign> GetDripMarketingCampaignsByIdLead(int idLead)
-        {
-            var lstCampaigns = new List<DripMarketingCampaign>();
-            var parameters = new[]
-            {
-                new SqlParameter("@IdLead", idLead),
-                new SqlParameter("@IdCampaignType", (int) CampaignType.DripMarketing),
-                new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext)
-            };
-
-            try
-            {
-                DataSet leadCampaigns =
-                    DbHelperSQL.RunProcedure("usp_CRM_GetCampaignByIdLead", parameters, "LeadCampaigns");
-                if (leadCampaigns != null)
-                {
-                    lstCampaigns.AddRange(from DataRow record in leadCampaigns.Tables[0].Rows
-                        select new DripMarketingCampaign(record));
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException($"Retrieving Lead Campaigns for {idLead} Error ", ex));
-
-            }
-
-            return lstCampaigns;
-        }
-
-        public static List<DripMarketingCampaign> GetDripMarketingCampaignsByIdListing(string idListing)
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-            string authenticationToken = currentUser.Token;
-            List<DripMarketingCampaign> lstCampaigns = new List<DripMarketingCampaign>();
-            SqlParameter[] parameters = new[]
-            {
-                new SqlParameter("@IdListing", idListing),
-                new SqlParameter("@AuthenticationToken", authenticationToken)
-            };
-
-            try
-            {
-                DataSet leadCampaigns =
-                    DbHelperSQL.RunProcedure("usp_CRM_GetCampaignsByIdListing", parameters, "ListingCampaigns");
-                if (leadCampaigns != null)
-                {
-                    lstCampaigns.AddRange(from DataRow record in leadCampaigns.Tables[0].Rows
-                        select new DripMarketingCampaign(record));
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException($"Retrieving Listing Campaigns for {idListing} Error ",
-                    ex));
-
-            }
-
-            return lstCampaigns;
-        }
-
-        #endregion
-
+       
         #region Get Campaign / CampaignEmails By Id Campaign
 
         public static ListingSearchCampaign GetListingSearchById(int id)
@@ -475,8 +409,6 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #endregion
-
-
 
         #region Add Campaign
 

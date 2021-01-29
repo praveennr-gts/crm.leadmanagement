@@ -81,8 +81,7 @@
     <Compile Include="Account\SalesPipeline.cs" />
     <Compile Include="Account\User.cs" />
     <Compile Include="Authorization\ContextAccount.cs" />
-    <Compile Include="Calendar\RecurringEvent.cs" />
-    <Compile Include="Calendar\RsvpEvent.cs" />
+    <Compile Include="Billings\Billing.cs" />
     <Compile Include="Configuration\AlertType.cs" />
     <Compile Include="Configuration\ListingEntryType.cs" />
     <Compile Include="Configuration\UserStatus.cs" />
@@ -218,7 +217,6 @@
     <Compile Include="Contacts\ContactEmail.cs" />
     <Compile Include="Contacts\ContactFamilyMember.cs" />
     <Compile Include="Contacts\Contact.cs" />
-    <Compile Include="Enums\CampaignType.cs" />
     <Compile Include="Listings\ContactInquiry.cs" />
     <Compile Include="Contacts\ContactListing.cs" />
     <Compile Include="Contacts\ContactLocation.cs" />
