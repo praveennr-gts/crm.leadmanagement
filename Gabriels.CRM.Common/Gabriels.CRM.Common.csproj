@@ -114,6 +114,7 @@
     <Compile Include="ContextDataProvider\StaticContext\StaticContextGetter.cs" />
     <Compile Include="ContextDataProvider\StaticContext\StaticContextRemover.cs" />
     <Compile Include="ContextDataProvider\StaticContext\StaticContextSetter.cs" />
+    <Compile Include="Enums\CampaignType.cs" />
     <Compile Include="Enums\ElasticSearchType.cs" />
     <Compile Include="Enums\EventStatus.cs" />
     <Compile Include="Enums\MessageType.cs" />

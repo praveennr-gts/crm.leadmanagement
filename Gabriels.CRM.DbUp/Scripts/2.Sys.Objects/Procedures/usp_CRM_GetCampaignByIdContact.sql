@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetCampaignByIdLead] @IdLead INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetCampaignByIdContact] @IdContact INT
 	,@IdCampaignType INT = 10
 	,@IdAppUserContext INT = NULL
 AS
@@ -17,6 +17,9 @@ BEGIN
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(50)
 		,@AccountHierarchy NVARCHAR(200)
+		,@IdLead INT 
+
+	SELECT @IdLead = IdLead FROM dbo.[Lead] WHERE IdContact = @IdContact
 
 	-----------------------------------------------------------------------
 	-- User & Account Details
@@ -201,5 +204,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_GetCampaignByIdLead
+	ON [dbo].usp_CRM_GetCampaignByIdContact
 	TO [crm]

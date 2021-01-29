@@ -16,6 +16,11 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_ReassignLead] @IdLead INT
 	,@IdAppUserCityRealtyMember INT = NULL
 AS
 BEGIN
+
+	IF(ISNULL(@IdAppUserCityRealtyMember,0)<>0)
+	IF EXISTS(SELECT TOP 1 1 FROM dbo.ContactSecondaryOwners WHERE IdContact = @IdContact AND IdAppUser = @IdAppUserCityRealtyMember)
+	RETURN
+
 	IF @IdLead IS NULL
 		SELECT @IdLead = IdLead
 		FROM dbo.Lead WITH (NOLOCK)

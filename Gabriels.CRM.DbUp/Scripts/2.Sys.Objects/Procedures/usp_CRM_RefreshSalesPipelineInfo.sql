@@ -310,7 +310,6 @@ BEGIN
 	INNER JOIN dbo.#BuyerType d WITH (NOLOCK) ON b.IdContactType = d.IdContactType
 	INNER JOIN dbo.ListingDetails_MarketPulse e WITH (NOLOCK) ON c.IdListing = e.IdListing
 		AND e.CodeListingType = 'S'
-		AND e.IdWebsite = @ClientIdWebsite
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND (
 			a.IdAccount = @IdAccount
