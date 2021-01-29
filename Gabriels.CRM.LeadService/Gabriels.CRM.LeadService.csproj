@@ -147,10 +147,6 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">
-      <Project>{d7ae2942-8db2-4966-8ec0-fccdd971924c}</Project>
-      <Name>Gabriels.CRM.BusinessLayer.Entities</Name>
-    </ProjectReference>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer\Gabriels.CRM.BusinessLayer.csproj">
       <Project>{a53d32b7-ce44-4684-a859-750d3044673d}</Project>
       <Name>Gabriels.CRM.BusinessLayer</Name>
@@ -158,10 +154,6 @@
     <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj">
       <Project>{0022D314-5981-46A1-930C-283AAF554ECB}</Project>
       <Name>Gabriels.CRM.Common</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer.Entities\Gabriels.CRM.DataAccessLayer.Entities.csproj">
-      <Project>{a198bb27-d113-4813-937f-91d04e3ccb37}</Project>
-      <Name>Gabriels.CRM.DataAccessLayer.Entities</Name>
     </ProjectReference>
     <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer\Gabriels.CRM.DataAccessLayer.csproj">
       <Project>{4ff7fcd2-e3de-4461-b1ed-541e651443dd}</Project>
