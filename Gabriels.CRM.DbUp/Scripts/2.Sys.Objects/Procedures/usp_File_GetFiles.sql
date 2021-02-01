@@ -226,6 +226,8 @@ BEGIN
 					)
 				THEN FP.DateCreated
 			ELSE FP.DateCreated
+				THEN DateCreated
+			ELSE DateCreated
 			END DESC
 END
 GO

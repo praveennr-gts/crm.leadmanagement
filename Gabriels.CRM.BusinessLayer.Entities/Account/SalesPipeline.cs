@@ -7,6 +7,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public decimal TotalAmountOfBuyersBudgets { get; set; }
 		public int TotalRepresentedBuyers { get; set; }
 		public decimal TotalAmountOfSellersHomePrices { get; set; }
+		public int TotalSellersWithListings { get; set; }
 		public int TotalRepresentedSellersListings { get; set; }
 		public decimal TotalAmountOfSellersPocketListingPrices { get; set; }
 		public int TotalRepresentedSellersPocketListings { get; set; }

@@ -32,12 +32,14 @@ BEGIN
 		,DateCreated = CONVERT(VARCHAR, DateCreated, 20)
 		,SearchLocation
 	FROM dbo.vw_Personalization_Saved_Searches_Listings WITH (NOLOCK)
-	LEFT JOIN dbo.Configuration_CorpRegionWebsiteMapping CW WITH (NOLOCK) ON CW.CorpIdWebsite = @IdWebsite
 	WHERE IdUser = @IdUser
 		AND @IdUser <> 0
-		AND (
-			IdWebsite = ISNULL(@IdWebsite, IdWebsite)
-			OR IdWebsite = CW.RegionIdWebsite
+		AND (Idwebsite = ISNULL(@IdWebsite, IdWebsite)
+			OR Idwebsite IN (
+				SELECT RegionIdWebsite
+				FROM Configuration_CorpRegionWebsiteMapping
+				WHERE CorpIdWebsite = @IdWebsite
+				)
 			)
 		AND MarkToDelete = 0
 		AND EntryType = 'Search'

@@ -19,7 +19,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Agent.Elements
         public string TagLine { get; set; }
 
         [JsonProperty("title")]
-        public string Title { get; set; }
+        public string[] Title { get; set; }
 
         [JsonProperty("headline")]
         public MultiLanguageField Headline { get; set; }

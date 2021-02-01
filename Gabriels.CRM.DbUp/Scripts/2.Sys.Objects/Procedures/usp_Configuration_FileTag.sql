@@ -9,7 +9,7 @@ IF OBJECT_ID('usp_Configuration_FileTag') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_Configuration_FileTag] @IdAppUserContext INT
-	,@IdFileType INT
+	,@IdFileType IntTVP readonly
 AS
 BEGIN
 	SET NOCOUNT ON;

@@ -1,5 +1,5 @@
 ﻿using FizzWare.NBuilder;
-using Gabriels.CRM.BusinessLayer.Campaign;
+using Gabriels.CRM.BusinessLayer.Campaigns;
 using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
@@ -16,6 +16,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.Campaigns;
 
 namespace LeadManagement.ajax
 {
@@ -47,6 +48,7 @@ namespace LeadManagement.ajax
 		private const string UpdateListingSearchStatus = "UpdateListingSearchStatus";
 		private const string UpdateListingSearchFilters = "UpdateListingSearchFilters";
 		private const string ResetListingSearch = "ResetListingSearch";
+		private const string GetListingSearchCampaignsByIdContact = "GetListingSearchCampaignsByIdContact";
 
 
 		public ICampaignBL CampaignBL { get; set; }
@@ -523,25 +525,27 @@ namespace LeadManagement.ajax
 						? ActionParameters.GetInt("type")
 						: (int) CampaignType.DripMarketing;
 
-					status = CampaignController.AddDripMarketingCampaign(ActionParameters.GetInt("idcontact"),
+					int idContact = ActionParameters.GetInt("idcontact");
+
+					status = CampaignController.AddDripMarketingCampaign(idContact,
 						ActionParameters.GetInt("dripmarketingworkflow"),
 						ActionParameters.GetString("StartDate"),
 						ActionParameters.GetString("IdListing"),
 						dripType);
 
-					List<DripMarketingCampaign> dripMarketing = null;
+					List<Gabriels.CRM.BusinessLayer.Entities.Campaigns.DripMarketingCampaign> dripMarketing = null;
 					if (status)
 					{
 						if (dripType == (int) CampaignType.DripMarketing)
 						{
-							dripMarketing = CampaignController.GetDripMarketingCampaignsByIdLead(
-								ActionParameters.GetInt("idlead"));
+							dripMarketing = (await CampaignBL.GetDripMarketingCampaignsByIdContactAsync(
+								idContact)).ToList();
 						}
 						else if (dripType == (int) CampaignType.ListingDripWorkflow)
 						{
-							dripMarketing = CampaignController.GetDripMarketingCampaignsByIdListing(
-								ActionParameters.GetString("IdListing"));
-						}
+							dripMarketing = (await CampaignBL.GetDripMarketingCampaignsByIdListingAsync(
+								ActionParameters.GetString("IdListing"))).ToList();
+							}
 					}
 
 					return new ProcessActionResult
@@ -553,7 +557,19 @@ namespace LeadManagement.ajax
 						Data = new {DripCampaigns = status ? dripMarketing : null}
 					};
 				}
+							
+				case GetListingSearchCampaignsByIdContact:
+				{
+						var idContact = ActionParameters.GetInt("IdContact");
+						var result = await CampaignBL.GetListingSearchCampaignsByIdContactAsync(idContact);
+						return new ProcessActionResult
+						{
+							Status = result != null,
+							Data = new { ListingSearchCampaigns = result }
+						};
 
+
+				}
 				case AddDripMarketingCampaignRecipients:
 				{
 					var idCampaignType = ActionParameters.Exists("type")

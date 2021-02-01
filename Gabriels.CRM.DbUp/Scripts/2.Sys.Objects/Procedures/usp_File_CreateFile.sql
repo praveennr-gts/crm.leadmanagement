@@ -34,9 +34,9 @@ BEGIN
 	SET	@IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup,@IdAccount)
 	
 	SET @IdParentFile= CASE 
-							WHEN @IdParentFile = 0 and @IdAgent = '' and @IdFileType = 11 and @IdAccount = 0 THEN 10
-							WHEN @IdParentFile = 0 and @IdAgent = '' and @IdFileType = 11 THEN 20
-							WHEN @IdParentFile = 0 and @IdAgent <> '' and @IdFileType = 11 THEN 30
+							WHEN @IdParentFile = 0 and @IdAgent = '' and @IdFileType in (11,110) and @IdAccount = 0 THEN 10
+							WHEN @IdParentFile = 0 and @IdAgent = '' and @IdFileType in (11,110) THEN 20
+							WHEN @IdParentFile = 0 and @IdAgent <> '' and @IdFileType in (11,110) THEN 30
 							ELSE @IdParentFile
 							END
 	IF @IdAgent IS NOT NULL
