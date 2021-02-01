@@ -179,6 +179,7 @@
     <Compile Include="Base\Configuration\Sql\CRMListingAlertSqlConfigurationProvider.cs" />
     <Compile Include="Base\Configuration\Sql\CRMListingsSqlConfigurationProvider.cs" />
     <Compile Include="Base\Contracts\IElasticSearchDataAccessLayer.cs" />
+    <Compile Include="Billings\BillingDAL.cs" />
     <Compile Include="Calendar\CalendarDAL.cs" />
     <Compile Include="Campaign\CampaignDAL.cs" />
     <Compile Include="Authorization\AuthorizationDAL.cs" />
@@ -241,6 +242,7 @@
     <Compile Include="MarketingAutomationSettings\MarketingAutomationSettingsDAL.cs" />
     <Compile Include="MassEmail\MassEmailDAL.cs" />
     <Compile Include="MessageCenter\MessageCenterDAL.cs" />
+    <Compile Include="MyMarketingMatters\MarketingMattersDAL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteDAL.cs" />
     <Compile Include="Reports\TemplateEventDAL.cs" />
     <Compile Include="Saml\IdentityProviderLoggerDAL.cs" />

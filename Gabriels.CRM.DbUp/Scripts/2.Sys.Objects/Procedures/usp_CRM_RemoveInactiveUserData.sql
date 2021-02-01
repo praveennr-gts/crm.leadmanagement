@@ -720,7 +720,7 @@ BEGIN
 				,[IdCampaign]
 				,[IdAccount]
 				,[AlterType]
-				,[AlertType]
+				,[IdAlertType] AlertType
 				,[IdTemplate]
 			INTO #ListingAlerts
 			FROM CRM_ListingAlert.dbo.ListingAlerts
@@ -3736,7 +3736,7 @@ BEGIN
 				,[IdCampaign]
 				,[IdAccount]
 				,[AlterType]
-				,[AlertType]
+				,[IdAlertType] AlertType
 				,[IdTemplate]
 			INTO #ListingAlerts1
 			FROM CRM_ListingAlert.dbo.ListingAlerts

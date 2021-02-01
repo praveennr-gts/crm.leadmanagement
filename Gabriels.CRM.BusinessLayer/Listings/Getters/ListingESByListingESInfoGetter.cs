@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Web;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
@@ -109,6 +110,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Getters
 				if (noOfPhotos == int.MaxValue && listingES.Floorplans != null && listingES.Floorplans.Count > 0)
 				{
 					listingES.Photos.AddRange(listingES.Floorplans);
+					listingES.PhotosUrlEncoded.AddRange(listingES.Floorplans.Select((t, j) => new KeyValuePair<int, string>(j + 1, HttpUtility.UrlEncode(t.Value))));
 				}
 
 				return listingES;

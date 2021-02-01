@@ -16,7 +16,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Configuration
 		public static readonly Dictionary<string, object> DefaultConfiguration = new Dictionary<string, object>
 		{
 			{"host", ""},
-			{"isMobile", false},
 			{"tplBaseUrl", "/includes/templates/"},
 			{"allowChildContactsPerAccount", false},
 			{"enableGTS", false},

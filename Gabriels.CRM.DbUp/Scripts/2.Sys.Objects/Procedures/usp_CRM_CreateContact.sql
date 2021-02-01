@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateContact] @IdAgent VARCHAR(50)
+CREATE OR ALTER PROCEDURE  [dbo].[usp_CRM_CreateContact] @IdAgent VARCHAR(50)
 	,@IdAccount INT
 	,@IdAccountGroup INT
 	,@FirstName NVARCHAR(100)
@@ -164,6 +164,7 @@ BEGIN
 					)
 				OR a.IsAgentTag = 0
 				)
+			AND a.Title IS NULL
 
 		SELECT @MinId = Min(idno)
 			,@MaxId = Max(idno)
@@ -1181,6 +1182,7 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
+
 GO
 
 GRANT EXEC

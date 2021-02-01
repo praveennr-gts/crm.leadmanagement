@@ -573,15 +573,10 @@ BEGIN
 
 	IF (@IsAdminMode = 0)
 		EXEC usp_CRM_GetContactCalendarEvents @IdContact
-			,@IdAppUserContext
+			,@IdAppUserContext	
 
 	IF (@IsAdminMode = 0)
-		EXEC usp_CRM_GetCampaignByIdLead @IdLead
-			,10
-			,@IdAppUserContext
-
-	IF (@IsAdminMode = 0)
-		EXEC usp_CRM_GetCampaignByIdLead @IdLead
+		EXEC usp_CRM_GetCampaignByIdContact @IdContact
 			,50
 			,@IdAppUserContext
 

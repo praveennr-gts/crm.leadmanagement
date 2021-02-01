@@ -117,6 +117,7 @@
     <Compile Include="Account\AccountUrlBLTest.cs" />
     <Compile Include="Account\WelcomeCardsBLTest.cs" />
     <Compile Include="Account\AdminToolSSOBLTest.cs" />
+    <Compile Include="Billings\BillingBLTest.cs" />
     <Compile Include="Calendar\CalendarBLTest.cs" />
     <Compile Include="Campaign\CampaignBLTest.cs" />
     <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteBLTest.cs" />
@@ -146,6 +147,7 @@
     <Compile Include="ListingSearch\ListingSearchTemplatesBLTests.cs" />
     <Compile Include="MarketingAutomation\MarketingAutomationSettingsBLTest.cs" />
     <Compile Include="MessageCenter\MessageCenterBLTest.cs" />
+    <Compile Include="MyMarketingMatters\MarketingMattersBLTests.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteBLTest.cs" />
     <Compile Include="Contacts\MetadataMappers\PropertyTypeMetadataMapperTest.cs" />
     <Compile Include="Contacts\MetadataMappers\PropertyDescriptionTypeMetadataMapperTest.cs" />

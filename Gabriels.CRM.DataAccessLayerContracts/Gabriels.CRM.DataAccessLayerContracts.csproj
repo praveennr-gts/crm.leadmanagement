@@ -98,6 +98,7 @@
     <Compile Include="Base\Configuration\Sql\ICRMListingsSqlConfigurationProvider.cs" />
     <Compile Include="Base\Configuration\Sql\ICRMSqlConfigurationProvider.cs" />
     <Compile Include="Base\Configuration\Sql\ISqlConfigurationProvider.cs" />
+    <Compile Include="Billing\IBillingDAL.cs" />
     <Compile Include="Calendar\ICalendarDAL.cs" />
     <Compile Include="Campaign\ICampaignDAL.cs" />
     <Compile Include="Authorization\IAuthorizationDAL.cs" />
@@ -145,6 +146,7 @@
     <Compile Include="MarketingAutomationSettings\IMarketingAutomationSettingsDAL.cs" />
     <Compile Include="MassEmail\IMassEmailDAL.cs" />
     <Compile Include="MessageCenter\IMessageCenterDAL.cs" />
+    <Compile Include="MyMarketingMatters\IMarketingMattersDAL.cs" />
     <Compile Include="PropertyWebsite\IPropertyWebsiteDAL.cs" />
     <Compile Include="Reports\ITemplateEventDAL.cs" />
     <Compile Include="Saml\IIdentityProviderLoggerDAL.cs" />

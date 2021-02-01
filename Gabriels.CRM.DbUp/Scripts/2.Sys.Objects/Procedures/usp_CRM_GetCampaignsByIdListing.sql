@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetCampaignsByIdListing') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetCampaignsByIdListing
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetCampaignsByIdListing] 
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetCampaignsByIdListing] 
 	@IdListing VARCHAR(100)
 	,@IdCampaignType INT = 60
 	,@IdAppUserContext INT = NULL

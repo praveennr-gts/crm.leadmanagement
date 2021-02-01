@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetLeadRoutingSummary') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetLeadRoutingSummary
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetLeadRoutingSummary]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetLeadRoutingSummary]
 	@IdAccountgroup INT,
 	@IdAccount INT,
 	@IdAppUserContext INT,
@@ -31,7 +27,7 @@ BEGIN
 
 	Select @AccountHierarchy = AccountHierarchy
 	From AppUser_Contexts WITH(NOLOCK)
-	Where IdAppuserContext=@IdUser
+	Where IdAppuserContext=@IdAppUserContext
 
 
 	-------------------------------Lead Routing Details-----------------------------------------------
