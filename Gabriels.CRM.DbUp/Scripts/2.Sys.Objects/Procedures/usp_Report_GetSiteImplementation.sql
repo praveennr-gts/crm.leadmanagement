@@ -4,13 +4,9 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetSiteImplementation') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetSiteImplementation
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetSiteImplementation] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetSiteImplementation] @IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 	,@IdAgent NVARCHARTVP READONLY
 AS
 BEGIN
