@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_LogBouncedCampaignEmail') IS NOT NULL
-	DROP PROCEDURE usp_Utility_LogBouncedCampaignEmail
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_LogBouncedCampaignEmail] @IdMessage VARCHAR(200)
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_LogBouncedCampaignEmail] @IdMessage VARCHAR(200)
 	,@BounceDetail VARCHAR(MAX)
 	,@BounceType VARCHAR(200) = ''
 	,@BounceDestination VARCHAR(200) = ''
@@ -17,11 +13,11 @@ BEGIN
 	DECLARE @IdContact INT
 		,@Email VARCHAR(200)
 
-	SET @IdContact = (
-			SELECT IdContact
-			FROM CampaignEmail WITH (NOLOCK)
-			WHERE IdMessage = @IdMessage
-			)
+	SELECT @IdContact = CE.IdContact
+			FROM CampaignEmail CE WITH (NOLOCK)
+			INNER JOIN Contact C ON CE.IdContact = C.IdContact
+			WHERE CE.IdMessage = @IdMessage AND C.Active = 1
+			
 
 	IF @IdContact IS NOT NULL
 	BEGIN
@@ -106,4 +102,3 @@ GO
 GRANT EXEC
 	ON [dbo].usp_Utility_LogBouncedCampaignEmail
 	TO [crm]
-
