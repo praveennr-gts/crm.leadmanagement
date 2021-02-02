@@ -146,34 +146,15 @@ BEGIN
 		INNER JOIN dbo.AppUser_ExchangeSync ae WITH (NOLOCK) ON k.IdAppUser = ae.IdAppUser
 		WHERE (
 				(
-					@SyncProviderType = 1
-					AND ae.ExchangeSyncEnabled = 1
-					AND (
-						(
-							@IsInitSync = 1
-							AND ISNULL(ae.ExchangeSyncContactFolderLastModifiedToken, '') = ''
-							)
-						OR (
-							@IsInitSync = 0
-							AND ISNULL(ae.ExchangeSyncContactFolderLastModifiedToken, '') <> ''
-							)
-						)
-					)
-				OR (
-					ExchangeServerSyncEnabled = 1
-					AND @SyncProviderType = 3
-					AND (
-						(
-							@IsInitSync = 1
-							AND ISNULL(ae.ExchangeServerSyncContactFolderLastModifiedToken, '') = ''
-							)
-						OR (
-							@IsInitSync = 0
-							AND ISNULL(ae.ExchangeServerSyncContactFolderLastModifiedToken, '') <> ''
-							)
-						)
-					)
+					@IsInitSync = 1
+					AND ISNULL(ae.ExchangeSyncIdContactFolder, '') = ''
 				)
+			OR 
+				(
+					@IsInitSync = 0
+					AND ISNULL(ae.ExchangeSyncIdContactFolder, '') <> ''
+				)
+			)
 			--https://workflow.gabriels.net/browse/CLM-2911---Peace SIR - Outlook Integration - Disable Contact Sync
 			---https://workflow.gabriels.net/browse/CLM-2925 Turn off the user for sync processing
 			AND NOT EXISTS (
