@@ -145,6 +145,8 @@
     <Content Include="Billing\js\vendor\placeholder.js" />
     <Content Include="Impersonate.aspx" />
     <Content Include="Global.asax" />
+    <Content Include="Scripts\jquery.signalR-2.2.2.js" />
+    <Content Include="Scripts\jquery.signalR-2.2.2.min.js" />
     <Content Include="_app_offline.htm" />
     <Content Include="ajax\utility\4dee0aea-5dea-47c6-b46a-b22703fc93c2.ashx" />
     <Content Include="sso\auth.aspx" />
