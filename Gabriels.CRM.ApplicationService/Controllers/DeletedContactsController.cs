@@ -40,7 +40,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		}
 
 		#region GetDeletedContacts API calls
-		
+
 		/// <summary>
 		/// Get deleted contacts for a time frame, starting with the mentioned DateTime variable.
 		/// </summary>
@@ -49,6 +49,42 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// <returns></returns>
 		public async Task<ProcessResultDeletedContacts> Get(string externalAuthenticationToken, DateTime startDate)
 			=> await Get(externalAuthenticationToken, "", startDate, DateTime.Now, From, Size);
+
+		/// <summary>
+		/// Get deleted contacts for a time frame, starting with the mentioned DateTime variable.
+		/// </summary>
+		/// <param name="externalAuthenticationToken"></param>
+		/// <param name="startDate"></param>
+		/// <param name="endDate"></param>
+		/// <returns></returns>
+		public async Task<ProcessResultDeletedContacts> Get(string externalAuthenticationToken, DateTime startDate,
+			DateTime endDate)
+			=> await Get(externalAuthenticationToken, "", startDate, endDate, From, Size);
+
+		/// <summary>
+		/// Get deleted contacts for a time frame, starting with the mentioned DateTime variable.
+		/// </summary>
+		/// <param name="externalAuthenticationToken"></param>
+		/// <param name="startDate"></param>
+		/// <param name="from"></param>
+		/// <param name="size"></param>
+		/// <returns></returns>
+		public async Task<ProcessResultDeletedContacts> Get(string externalAuthenticationToken, DateTime startDate,
+			int from, int size)
+			=> await Get(externalAuthenticationToken, "", startDate, DateTime.Now, from, size);
+
+		/// <summary>
+		/// Get deleted contacts for a time frame, starting with the mentioned DateTime variable.
+		/// </summary>
+		/// <param name="externalAuthenticationToken"></param>
+		/// <param name="startDate"></param>
+		/// <param name="endDate"></param>
+		/// <param name="from"></param>
+		/// <param name="size"></param>
+		/// <returns></returns>
+		public async Task<ProcessResultDeletedContacts> Get(string externalAuthenticationToken, DateTime startDate,
+			DateTime endDate, int from, int size)
+			=> await Get(externalAuthenticationToken, "", startDate, endDate, from, size);
 
 		/// <summary>
 		/// Get deleted contacts for a time frame, starting with the mentioned DateTime variable.
@@ -73,18 +109,6 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		public async Task<ProcessResultDeletedContacts> Get(string externalAuthenticationToken, string agentEmail,
 			DateTime startDate, DateTime endDate)
 			=> await Get(externalAuthenticationToken, agentEmail, startDate, endDate, From, Size);
-
-		/// <summary>
-		/// Get deleted contacts for a time frame, starting with the mentioned DateTime variable.
-		/// </summary>
-		/// <param name="externalAuthenticationToken"></param>
-		/// <param name="startDate"></param>
-		/// <param name="from"></param>
-		/// <param name="size"></param>
-		/// <returns></returns>
-		public async Task<ProcessResultDeletedContacts> Get(string externalAuthenticationToken, DateTime startDate,
-			int from, int size)
-			=> await Get(externalAuthenticationToken, "", startDate, DateTime.Now, from, size);
 
 		/// <summary>
 		/// Get deleted contacts for a time frame, starting with the mentioned DateTime variable.
@@ -115,12 +139,12 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			DateTime startDate, DateTime endDate, int from, int size)
 		{
 			Logger.Info("Contacts API :: GetPaginatedDeletedContacts :: Parameters" + Environment.NewLine +
-						$"    Authentication Token :: {externalAuthenticationToken} ::" + Environment.NewLine +
-						$"    Agent Email :: {agentEmail} ::" + Environment.NewLine +
-						$"    Start Date :: {startDate} ::" + Environment.NewLine +
-						$"    End Date :: {endDate} ::" + Environment.NewLine +
-						$"    Page Start :: {from} ::" + Environment.NewLine +
-						$"    Page Size :: {size} ::" + Environment.NewLine);
+			            $"    Authentication Token :: {externalAuthenticationToken} ::" + Environment.NewLine +
+			            $"    Agent Email :: {agentEmail} ::" + Environment.NewLine +
+			            $"    Start Date :: {startDate} ::" + Environment.NewLine +
+			            $"    End Date :: {endDate} ::" + Environment.NewLine +
+			            $"    Page Start :: {from} ::" + Environment.NewLine +
+			            $"    Page Size :: {size} ::" + Environment.NewLine);
 			try
 			{
 				var isAuthenticated = await AuthenticationManager.AuthenticateApiUserByExternalToken(Logger,
@@ -129,6 +153,9 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				{
 					var applicationUser = AuthenticationManager.GetApplicationUserFromCache(Logger,
 						_dynamicDataProviderFactory, externalAuthenticationToken);
+					startDate = startDate.Date;
+					endDate = endDate.Date;
+
 					var result = await _contactsApiBL.GetDeletedContactsAsync(applicationUser.CurrentContext
 						.IdAppUserContext, agentEmail, startDate, endDate, from, size);
 
