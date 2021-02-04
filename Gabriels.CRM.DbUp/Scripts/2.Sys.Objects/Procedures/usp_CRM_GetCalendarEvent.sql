@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetCalendarEvent') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetCalendarEvent
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetCalendarEvent] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetCalendarEvent] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAgent NVARCHAR(50) = NULL
 	,@IdListing NVARCHAR(100) = NULL
@@ -18,13 +14,17 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetCalendarEvent] @IdAccountGroup INT
 	,@IdAgents NVarCharTVP READONLY
 AS
 BEGIN
-	
 	DECLARE @AccountHierarchy NVARCHAR(200)
 		,@PrimaryAccount INT
 		,@ListingCalendarEventsSharing BIT = 0
-		,@IdAppuser  INT
+		,@IdAppuser INT
+		,@IdTeam NVARCHAR(400) = NULL
 
-	SET @IdAppuser  = (SELECT IdAppuser FROM AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext)
+	SET @IdAppuser = (
+			SELECT IdAppuser
+			FROM AppUser_Contexts
+			WHERE IdAppUserContext = @IdAppUserContext
+			)
 
 	DECLARE @IdAppUsers_Table TABLE (IdAppUser INT PRIMARY KEY)
 	DECLARE @CalendarEvents_FilteredTable TABLE (IdCalendarEvent INT)
@@ -32,9 +32,8 @@ BEGIN
 	IF @IdAppUserContext IS NOT NULL
 	BEGIN
 		-- User's own event
-		INSERT INTO @IdAppUsers_Table
-			(IdAppUser)
-		VALUES(@IdAppuser)
+		INSERT INTO @IdAppUsers_Table (IdAppUser)
+		VALUES (@IdAppuser)
 
 		SELECT @IdAccountGroup = IdAccountGroup
 			,@IdAccount = IdAccount
@@ -67,10 +66,8 @@ BEGIN
 	BEGIN
 		SET @ListingCalendarEventsSharing = 1
 
-		INSERT INTO @IdAppUsers_Table
-			(IdAppUser)
-		SELECT 
-			IdAppuser
+		INSERT INTO @IdAppUsers_Table (IdAppUser)
+		SELECT IdAppuser
 		FROM AppUser_Contexts
 		WHERE IdAgent IN (
 				SELECT ISNULL(CASE 
@@ -81,57 +78,67 @@ BEGIN
 				FROM @IdAgents
 				)
 			AND IsDefault = 1
-			AND IdAppUser NOT IN(SELECT IdAppUser FROM @IdAppUsers_Table)
+			AND IdAppUser NOT IN (
+				SELECT IdAppUser
+				FROM @IdAppUsers_Table
+				)
 	END
 
 	-- Company public event
-	INSERT INTO @CalendarEvents_FilteredTable
-		(IdCalendarEvent)
-	SELECT 
-		a.IdCalendarEvent
+	INSERT INTO @CalendarEvents_FilteredTable (IdCalendarEvent)
+	SELECT a.IdCalendarEvent
 	FROM dbo.AppUser_Contexts ap WITH (NOLOCK)
-		INNER JOIN CalendarEvent a
-			ON a.IdAppUser = ap.IdAppUser
-		INNER JOIN AppUser_Context_Roles cr 
-			ON ap.IdAppUserContext = cr.IdAppUserContext
-		INNER JOIN Roles r 
-			ON cr.IdRole = r.IdRole
-		INNER JOIN RolePermissions rp 
-			ON r.IdRole = rp.IdRole
-		INNER JOIN Permissions p 
-			ON rp.IdPermission = p.IdPermission
-			AND p.[Key] = 'view-calendar-public-events'		
+	INNER JOIN CalendarEvent a ON a.IdAppUser = ap.IdAppUser
+	INNER JOIN AppUser_Context_Roles cr ON ap.IdAppUserContext = cr.IdAppUserContext
+	INNER JOIN Roles r ON cr.IdRole = r.IdRole
+	INNER JOIN RolePermissions rp ON r.IdRole = rp.IdRole
+	INNER JOIN Permissions p ON rp.IdPermission = p.IdPermission
+		AND p.[Key] = 'view-calendar-public-events'
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND (
 			IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 			OR IdAccount = 0
 			OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 			OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
-			)								
-		AND a.IsPrivate = 'N';		
+			)
+		AND a.IsPrivate = 'N'
+		AND r.RoleName <> 'Team Leader'
+
+	--- TeamLeader Public Events
+	SELECT @IdTeam = T.IdTeam
+	FROM AppUser_Contexts AC
+	INNER JOIN Team T ON AC.IdAccountGroup = T.IdAccountGroup
+	INNER JOIN TeamAgentAssociation TA ON T.IdTeam = TA.IdTeam
+		AND AC.IdAgent = TA.IdAgent
+	WHERE AC.IdAppUserContext = @IdAppUserContext
+		AND AC.IdAccountGroup = @IdAccountGroup
+		AND T.Active = 'Y'
+
+	IF ISNULL(@IdTeam, '') <> ''
+	BEGIN
+		INSERT INTO @CalendarEvents_FilteredTable (IdCalendarEvent)
+		SELECT C.IdCalendarEvent
+		FROM dbo.AppUser_Contexts AC WITH (NOLOCK)
+		INNER JOIN CalendarEvent C ON AC.IdAppUser = C.IdAppUser
+		INNER JOIN TeamAgentAssociation TA ON AC.IdAgent = TA.IdAgent
+		WHERE TA.IdTeam = @IdTeam
+			AND TA.IsTeamLeader = 'Y'
+			AND C.IsPrivate = 'N'
+	END
 
 	-- GGSIR public event access to Decker and Dreyfus
 	IF @IdAccountGroup = 10
 	BEGIN
-
-		INSERT INTO @CalendarEvents_FilteredTable
-			(IdCalendarEvent)
-		SELECT 
-			a.IdCalendarEvent
+		INSERT INTO @CalendarEvents_FilteredTable (IdCalendarEvent)
+		SELECT a.IdCalendarEvent
 		FROM dbo.AppUser_Contexts ap WITH (NOLOCK)
-			INNER JOIN CalendarEvent a
-				ON a.IdAppUser = ap.IdAppUser
-			INNER JOIN AppUser_Context_Roles cr 
-				ON ap.IdAppUserContext = cr.IdAppUserContext
-			INNER JOIN Roles r 
-				ON cr.IdRole = r.IdRole
-			INNER JOIN RolePermissions rp 
-				ON r.IdRole = rp.IdRole
-			INNER JOIN Permissions p 
-				ON rp.IdPermission = p.IdPermission
-				AND p.[Key] = 'view-calendar-public-events'
-			LEFT JOIN @CalendarEvents_FilteredTable cft
-				ON a.IdCalendarEvent = cft.IdCalendarEvent
+		INNER JOIN CalendarEvent a ON a.IdAppUser = ap.IdAppUser
+		INNER JOIN AppUser_Context_Roles cr ON ap.IdAppUserContext = cr.IdAppUserContext
+		INNER JOIN Roles r ON cr.IdRole = r.IdRole
+		INNER JOIN RolePermissions rp ON r.IdRole = rp.IdRole
+		INNER JOIN Permissions p ON rp.IdPermission = p.IdPermission
+			AND p.[Key] = 'view-calendar-public-events'
+		LEFT JOIN @CalendarEvents_FilteredTable cft ON a.IdCalendarEvent = cft.IdCalendarEvent
 		WHERE IdAccountGroup = 10
 			AND (
 				ap.IdAccount = CASE 
@@ -206,102 +213,94 @@ BEGIN
 	END
 
 	-- INDBWR-208: Beth Wolff Realtors - Enable Agent added event(s) to be visible under Admin account
-	IF @IdAccountGroup = 598 AND ISNULL(@IdAgent, '') = ''
+	IF @IdAccountGroup = 598
+		AND ISNULL(@IdAgent, '') = ''
 	BEGIN
-		INSERT INTO @CalendarEvents_FilteredTable
-			(IdCalendarEvent)
+		INSERT INTO @CalendarEvents_FilteredTable (IdCalendarEvent)
 		SELECT c.IdCalendarEvent
 		FROM CalendarEvent c
-			LEFT JOIN @CalendarEvents_FilteredTable cft
-				ON c.IdCalendarEvent = cft.IdCalendarEvent
-		WHERE AccountHierarchy = @AccountHierarchy			
+		LEFT JOIN @CalendarEvents_FilteredTable cft ON c.IdCalendarEvent = cft.IdCalendarEvent
+		WHERE AccountHierarchy = @AccountHierarchy
 			AND cft.IdCalendarEvent IS NULL
 			AND c.Title NOT LIKE '%Follow Up%'
 	END
 
 	-- CHC-127: Events added by admin on the agents lead should show up on the agent login.
-	INSERT INTO @CalendarEvents_FilteredTable
-		(IdCalendarEvent)
-	SELECT 
-		a.IdCalendarEvent 
+	INSERT INTO @CalendarEvents_FilteredTable (IdCalendarEvent)
+	SELECT a.IdCalendarEvent
 	FROM CalendarEvent a
-		INNER JOIN dbo.Lead b WITH (NOLOCK) 
-			ON a.IdLead = b.IdLead
-		INNER JOIN dbo.Contact c WITH (NOLOCK) 
-			ON b.IdContact = c.IdContact
-			AND c.IdAgent = ISNULL(CAST(@IdAgent AS VARCHAR(50)), c.IdAgent)
-			AND C.IdAccountGroup = @IdAccountGroup
-		LEFT JOIN @CalendarEvents_FilteredTable cft
-				ON a.IdCalendarEvent = cft.IdCalendarEvent
+	INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
+	INNER JOIN dbo.Contact c WITH (NOLOCK) ON b.IdContact = c.IdContact
+		AND c.IdAgent = ISNULL(CAST(@IdAgent AS VARCHAR(50)), c.IdAgent)
+		AND C.IdAccountGroup = @IdAccountGroup
+	LEFT JOIN @CalendarEvents_FilteredTable cft ON a.IdCalendarEvent = cft.IdCalendarEvent
 	WHERE a.AccountHierarchy LIKE @AccountHierarchy + '%'
 		AND cft.IdCalendarEvent IS NULL;
 
 	-- Final Result
-	SELECT 
-		IdAgent				=	@IdAgent
-		,IdCalendarEvent	=	a.IdCalendarEvent
-		,IdEventType		=	a.IdEventType
-		,IdEventStatus		=	a.IdEventStatus
-		,Title				=	a.Title
-		,[Description]		=	ISNULL(a.[Description], '')
-		,IsPrivate			=	a.IsPrivate
-		,IsAllDay			=	a.IsAllDay
-		,StartDate			=	a.StartDate
-		,EndDate			=	a.EndDate
-		,IdLead				=	ISNULL(a.IdLead, 0)
-		,LeadName			=	ISNULL(c.FirstName, '') + ' ' + ISNULL(c.LastName, '')
-		,DateCreated		=	dbo.udf_CRM_GetUTCAdjustedDateTime(@IdAccountGroup, @IdAccount, a.DateCreated, NULL)
-		,AllowUpdate		=	CASE 
-									WHEN a.IdAppUser = @IdAppUser
-										OR (
-											@ListingCalendarEventsSharing = 1
-											AND a.IdAppUser IN (
-												SELECT IdAppUser
-												FROM @IdAppUsers_Table						
-												)
-											)
-										THEN 'Y'
-									ELSE 'N'
-								END
-		,IdRecurringEvent	=	a.IdRecurringEvent
-		,IdListing			=	a.IdListing
-		,ListingTitle		=	f.Title
-		,ExternalSyncId		=	CASE 
-									WHEN ISNULL(@SyncProviderType, '') <> ''
-										THEN ISNULL(ces.ExternalSyncId, '')
-									ELSE NULL
-								END
-		,DateModified		=	ISNULL(a.DateModified, '')
-		,IdContact			=	ISNULL(C.IdContact, 0)
-		,IdAppUser			=	a.IdAppUser
-		,CreatedBy			=	AU.FirstName + ' ' + AU.LastName
+	SELECT IdAgent = @IdAgent
+		,IdCalendarEvent = a.IdCalendarEvent
+		,IdEventType = a.IdEventType
+		,IdEventStatus = a.IdEventStatus
+		,Title = a.Title
+		,[Description] = ISNULL(a.[Description], '')
+		,IsPrivate = a.IsPrivate
+		,IsAllDay = a.IsAllDay
+		,StartDate = a.StartDate
+		,EndDate = a.EndDate
+		,IdLead = ISNULL(a.IdLead, 0)
+		,LeadName = ISNULL(c.FirstName, '') + ' ' + ISNULL(c.LastName, '')
+		,DateCreated = dbo.udf_CRM_GetUTCAdjustedDateTime(@IdAccountGroup, @IdAccount, a.DateCreated, NULL)
+		,AllowUpdate = CASE 
+			WHEN a.IdAppUser = @IdAppUser
+				OR (
+					@ListingCalendarEventsSharing = 1
+					AND a.IdAppUser IN (
+						SELECT IdAppUser
+						FROM @IdAppUsers_Table
+						)
+					)
+				THEN 'Y'
+			ELSE 'N'
+			END
+		,IdRecurringEvent = a.IdRecurringEvent
+		,IdListing = a.IdListing
+		,ListingTitle = f.Title
+		,ExternalSyncId = CASE 
+			WHEN ISNULL(@SyncProviderType, '') <> ''
+				THEN ISNULL(ces.ExternalSyncId, '')
+			ELSE NULL
+			END
+		,DateModified = ISNULL(a.DateModified, '')
+		,IdContact = ISNULL(C.IdContact, 0)
+		,IdAppUser = a.IdAppUser
+		,CreatedBy = AU.FirstName + ' ' + AU.LastName
 	FROM dbo.CalendarEvent a WITH (NOLOCK)
-		LEFT JOIN dbo.Lead b WITH (NOLOCK) 
-			ON a.IdLead = b.IdLead
-		LEFT JOIN dbo.Contact c WITH (NOLOCK) 
-			ON b.IdContact = c.IdContact
-		LEFT JOIN dbo.AppUser AU WITH (NOLOCK) 
-			ON a.IdAppUser = AU.IdAppUser
-		LEFT JOIN dbo.RecordLookup f WITH (NOLOCK) 
-			ON a.IdListing = f.IdRecord
-		LEFT JOIN Calendar_ExternalSync ces WITH (NOLOCK) 
-			ON a.IdCalendarEvent = ces.IdCalendar
-			AND ces.SyncProviderType = @SyncProviderType
+	LEFT JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
+	LEFT JOIN dbo.Contact c WITH (NOLOCK) ON b.IdContact = c.IdContact
+	LEFT JOIN dbo.AppUser AU WITH (NOLOCK) ON a.IdAppUser = AU.IdAppUser
+	LEFT JOIN dbo.RecordLookup f WITH (NOLOCK) ON a.IdListing = f.IdRecord
+	LEFT JOIN Calendar_ExternalSync ces WITH (NOLOCK) ON a.IdCalendarEvent = ces.IdCalendar
+		AND ces.SyncProviderType = @SyncProviderType
 	WHERE (
-			a.IdAppUser IN(SELECT IdAppUser FROM @IdAppUsers_Table)
-			OR a.IdCalendarEvent IN(SELECT IdCalendarEvent FROM @CalendarEvents_FilteredTable)
-		)
+			a.IdAppUser IN (
+				SELECT IdAppUser
+				FROM @IdAppUsers_Table
+				)
+			OR a.IdCalendarEvent IN (
+				SELECT IdCalendarEvent
+				FROM @CalendarEvents_FilteredTable
+				)
+			)
 		AND (
-				ISNULL(@LastSyncTimeStamp, '') = ''
-				OR a.DateCreated > @LastSyncTimeStamp
-				OR a.DateModified > @LastSyncTimeStamp
+			ISNULL(@LastSyncTimeStamp, '') = ''
+			OR a.DateCreated > @LastSyncTimeStamp
+			OR a.DateModified > @LastSyncTimeStamp
 			)
 		AND ISNULL(a.IdListing, '') = COALESCE(@IdListing, a.IdListing, '')
-
 END
 GO
 
-GRANT EXECUTE 
-	ON [dbo].[usp_CRM_GetCalendarEvent] 
+GRANT EXECUTE
+	ON [dbo].[usp_CRM_GetCalendarEvent]
 	TO [crm]
-GO
