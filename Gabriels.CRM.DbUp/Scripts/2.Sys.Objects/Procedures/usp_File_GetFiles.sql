@@ -9,6 +9,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_File_GetFiles] @IdFileType IntTVP readonly
 	,@Tag VARCHAR(50) = NULL
 	,@IdListing VARCHAR(100) = NULL
 	,@IdParentFile INT = NULL
+	,@CheckForChildren BIT = 0
 AS
 BEGIN
 	DECLARE @IdAccountGroup INT
@@ -110,6 +111,8 @@ BEGIN
 			)
 
 	-- All Default Fallback
+	;WITH cte
+	AS (
 	SELECT FP.IdFile
 		,FP.IdFileType
 		,FP.IdParentFile
@@ -124,6 +127,7 @@ BEGIN
 		,Permissions_Key = P.[Key]
 		,Permissions_PermissionName = P.PermissionName
 		,Permissions_Category = P.Category
+		,FP.FileOrderNo 
 		,AllowDelete = CASE 
 			WHEN CFA.IdParentFile IS NOT NULL
 				THEN CFA.AllowDelete
@@ -198,7 +202,41 @@ BEGIN
 			)
 		AND ISNULL(IdListing, '') = ISNULL(@IdListing, ISNULL(IdListing, ''))
 		AND FP.IdParentFile = ISNULL(@IdParentFile, FP.IdParentFile)
-	ORDER BY FP.FileOrderNo DESC
+		)
+	SELECT a.IdFile
+		,IdFileType
+		,a.IdParentFile
+		,IdAgent
+		,IdAccount
+		,IdAccountGroup
+		,[FileName]
+		,[Url]
+		,DateCreated
+		,Tag
+		,Permissions_IdPermission
+		,Permissions_Key
+		,Permissions_PermissionName
+		,Permissions_Category
+		,AllowDelete
+		,CASE 
+			WHEN b.IdFile IS NOT NULL
+				THEN 1
+			ELSE 0
+			END AS 'HasChildren'
+	FROM cte a
+	LEFT JOIN (
+		SELECT IdFile
+			,IdParentFile
+			,ROW_NUMBER() OVER (
+				PARTITION BY IdParentFile ORDER BY (IdFile)
+				) AS RowNum
+		FROM File_Public
+		WHERE Active = 'Y'
+		) b ON a.IdFile = b.IdParentFile
+		AND RowNum = 1
+		AND @CheckForChildren = 1
+		AND a.IdFileType = 20
+	ORDER BY a.FileOrderNo DESC
 		,CASE 
 			WHEN @IdAccountGroup = 526
 				OR (
@@ -208,7 +246,7 @@ BEGIN
 						,607
 						,617
 						)
-					AND FP.IdFileType = 11
+					AND a.IdFileType = 11
 					)
 				THEN FileName
 			END ASC
@@ -220,7 +258,7 @@ BEGIN
 						,607
 						,617
 						)
-					AND FP.IdFileType <> 11
+					AND a.IdFileType <> 11
 					)
 				THEN DateCreated
 			ELSE DateCreated
