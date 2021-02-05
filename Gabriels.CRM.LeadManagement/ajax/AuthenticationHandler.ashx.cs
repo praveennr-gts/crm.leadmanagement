@@ -133,17 +133,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					};
 				}
 
-				case ForgotPassword:
-				{
-					var found = await AuthenticationManager.ResetPasswordByEmail(ActionParameters);
-
-					return new ProcessActionResult
-					{
-						Status = found.Key,
-						Message = found.Value
-					};
-				}
-
 				case SendForgotPasswordNotification:
 				{
 					var email = ActionParameters.GetString("email").Trim().ToLower();

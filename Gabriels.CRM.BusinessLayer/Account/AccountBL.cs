@@ -679,7 +679,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		public async Task<bool> IsValidResetLinkFromEmailAsync(string resetPasswordToken)
 		{
 			var decryptedParts = _decryptor.DecryptString(resetPasswordToken).Split('|');
-			return await _accountDAL.IsValidResetLinkFromEmailAsync(decryptedParts[0]);
+			var email = await _accountDAL.GetEmailFromResetLinkAsync(decryptedParts[0]);
+			return !string.IsNullOrWhiteSpace(email) && email.Contains("@");
 		}
 
 		public async Task<KeyValuePair<bool, string>> SendForgotPasswordNotificationAsync(string email)

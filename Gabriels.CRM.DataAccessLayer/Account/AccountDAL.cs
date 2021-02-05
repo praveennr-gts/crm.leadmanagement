@@ -392,17 +392,12 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 
 		public async Task<string> GetEmailFromResetLinkAsync(string resetPasswordToken)
 		{
-			return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetEmailFromResetLink", new {resetPasswordToken});
-		}
-
-		public async Task<bool> IsValidResetLinkFromEmailAsync(string resetPasswordToken)
-		{
-			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_IsValidResetLinkFromEmail", new {resetPasswordToken});
+			return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetResetPasswordRequest", new {resetPasswordToken});
 		}
 
 		public async Task SaveResetPasswordRequestAsync(string email, string resetPasswordToken)
 		{
-			await ExecuteAsync("usp_CRM_SaveResetPasswordRequest", new {email, resetPasswordToken});
+			await ExecuteAsync("usp_CRM_CreateResetPasswordRequest", new {email, resetPasswordToken});
 		}
 	}
 }

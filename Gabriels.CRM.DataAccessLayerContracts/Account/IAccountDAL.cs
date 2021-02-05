@@ -115,8 +115,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<string> GetEmailFromResetLinkAsync(string resetPasswordToken);
 
-		Task<bool> IsValidResetLinkFromEmailAsync(string resetPasswordToken);
-
 		Task SaveResetPasswordRequestAsync(string email, string resetPasswordToken);
 	}
 }
