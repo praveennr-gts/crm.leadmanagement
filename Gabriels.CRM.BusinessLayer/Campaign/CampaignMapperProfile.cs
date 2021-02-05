@@ -1,8 +1,19 @@
-﻿using AutoMapper;
+﻿using System;
+using AutoMapper;
+using Gabriels.CRM.BusinessLayer.Entities.Campaigns;
+using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
 
-namespace Gabriels.CRM.BusinessLayer.Campaign
+namespace Gabriels.CRM.BusinessLayer.Campaigns
 {
 	public class CampaignMapperProfile : Profile
 	{
+		public CampaignMapperProfile()
+		{
+			CreateMap<ListingSearchCampaignInfo, ListingSearchCampaign>()
+					.ForMember(dst => dst.SerializedFilters, map => map.MapFrom(src => src.SerializedSearchParameters))
+					.IncludeBase<CampaignInfo, Entities.Campaigns.Campaign>();
+
+		}
 	}
 }
+

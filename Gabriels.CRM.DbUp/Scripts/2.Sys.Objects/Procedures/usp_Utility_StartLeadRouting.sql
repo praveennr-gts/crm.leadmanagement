@@ -505,6 +505,7 @@ BEGIN
 			IF @RoutingType IN (
 					'city-realty'
 					,'clearing-center'
+					,'city-realty-team'
 					)
 				SET @Interval = 1440
 			SET @IdAgentTeamList = @Title
@@ -590,7 +591,7 @@ BEGIN
 		EXEC usp_CRM_ReassignLead @IdLead = @IdLead
 			,@IdAgent = ''
 			,@Comments = @ReassignComments
-			,@ShouldNotifyAgentByEmail = 'Y'
+			,@ShouldNotifyAgentByEmail = 1
 	END
 END
 

@@ -110,12 +110,12 @@ BEGIN
 		,''
 		,'' FROM Auxiliary_Agent WITH (NOLOCK) WHERE Active = 'Y'
 		)
-
+		
+	----------------------------CLM-14004------------------------------
 	UPDATE dbo.InternalProcessing_Cache_Agent
-	SET AgentPhonePrimary = REPLACE(ISNULL(AgentPhonePrimary, ''), '+1 ', '')
-		,AgentPhoneOffice = REPLACE(ISNULL(AgentPhoneOffice, ''), '+1 ', '')
-		,AgentPhoneMobile = REPLACE(ISNULL(AgentPhoneMobile, ''), '+1 ', '')
-	WHERE IdWebSite = 561
+	SET AgentPhonePrimary = LTRIM(RTRIM(REPLACE(ISNULL(AgentPhonePrimary, ''), '+1', '')))
+		,AgentPhoneOffice = LTRIM(RTRIM(REPLACE(ISNULL(AgentPhoneOffice, ''), '+1', '')))
+		,AgentPhoneMobile = LTRIM(RTRIM(REPLACE(ISNULL(AgentPhoneMobile, ''), '+1', '')))
 
 	UPDATE dbo.InternalProcessing_Cache_Agent
 	SET AgentPhonePrimary = AgentPhoneMobile
@@ -137,14 +137,6 @@ BEGIN
 			END
 	WHERE IdWebSite = 479
 
-	---------------Kuper SIR - Agent Phone Primary field changed to this ###.###.#### Format-------------------------
-	----https://workflow.gabriels.net/browse/CLM-2789
-	UPDATE dbo.InternalProcessing_Cache_Agent
-	SET AgentPhonePrimary = LTRIM(RTRIM(REPLACE(ISNULL(AgentPhonePrimary, ''), '+1', '')))
-		,AgentPhoneOffice = LTRIM(RTRIM(REPLACE(ISNULL(AgentPhoneOffice, ''), '+1', '')))
-		,AgentPhoneMobile = LTRIM(RTRIM(REPLACE(ISNULL(AgentPhoneMobile, ''), '+1', '')))
-	WHERE IdWebsite = 452
-
 	---------------British Virgin Islands Office Phone Number Update for this Format +1 ###.###.####-------------------------
 	---------------https://workflow.gabriels.net/browse/CLM-3107-------------------------------------------------------------
 	UPDATE dbo.InternalProcessing_Cache_Agent
@@ -161,13 +153,7 @@ BEGIN
 	SET AgentTitle = REPLACE(AgentTitle, 'HI License ', '')
 	WHERE IdWebsite = 479
 
-	------AFH -- Remove +1 in Office and phone primary-------------------
-	UPDATE dbo.InternalProcessing_Cache_Agent
-	SET AgentPhonePrimary = LTRIM(RTRIM(REPLACE(AgentPhonePrimary, '+1 ', '')))
-		,AgentPhoneOffice = LTRIM(RTRIM(REPLACE(AgentPhoneOffice, '+1 ', '')))
-		,AgentPhoneMobile = LTRIM(RTRIM(REPLACE(AgentPhoneMobile, '+1 ', '')))
-	WHERE IdWebsite = 258
-
+	
 	----------------------------------------------------------------------------------
 	--LIST SIR Agent Designation Converted to Abbreviation
 	----------------------------------------------------------------------------------
@@ -513,6 +499,12 @@ BEGIN
 				AND Change > @ChangeThreshold
 			)
 
+	----------------------------CLM-14004------------------------------
+	UPDATE dbo.InternalProcessing_Agent_ContactInfo
+	SET AgentPhonePrimary = LTRIM(RTRIM(REPLACE(ISNULL(AgentPhonePrimary, ''), '+1', '')))
+		,AgentPhoneOffice = LTRIM(RTRIM(REPLACE(ISNULL(AgentPhoneOffice, ''), '+1', '')))
+		,AgentPhoneMobile = LTRIM(RTRIM(REPLACE(ISNULL(AgentPhoneMobile, ''), '+1', '')))
+			
 	UPDATE InternalProcessing_Agent_ContactInfo
 	SET PrimaryContactEmail = 'info@venturesir.com'
 	WHERE IdWebsite = 470
@@ -775,6 +767,10 @@ BEGIN
 	END CATCH
 
 
+	----------------------------CLM-14004------------------------------
+	UPDATE dbo.AppUser
+	SET ContactMobile = LTRIM(RTRIM(REPLACE(ContactMobile, '+1', '')))
+	
 	---------------------------------------------------------------------------------------------------
 	----CLM-12173 ---- New tab under link section
 	---------------------------------------------------------------------------------------------------

@@ -669,7 +669,8 @@ BEGIN
 					)
 				OR a.IsAgentTag = 0
 				)
-			AND d.Tag IS NULL;
+			AND d.Tag IS NULL
+			AND a.Title IS NULL;
 
 		WITH CTE
 		AS (
@@ -1280,6 +1281,7 @@ BEGIN
 			,@Message Error
 	END CATCH
 END
+
 GO
 
 GRANT EXEC
