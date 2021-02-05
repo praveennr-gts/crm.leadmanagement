@@ -33,6 +33,7 @@ using Gabriels.CRM.DataAccessLayer.ListingSearch;
 using Gabriels.CRM.DataAccessLayer.MarketingAutomationSettings;
 using Gabriels.CRM.DataAccessLayer.MassEmail;
 using Gabriels.CRM.DataAccessLayer.MessageCenter;
+using Gabriels.CRM.DataAccessLayer.MyMarketingMatters;
 using Gabriels.CRM.DataAccessLayer.PrintProviders.XpressDocs;
 using Gabriels.CRM.DataAccessLayer.PropertyMarketingPackage;
 using Gabriels.CRM.DataAccessLayer.PropertyWebsite;
@@ -52,7 +53,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Billing;
 using Gabriels.CRM.DataAccessLayerContracts.Calendar;
-using Gabriels.CRM.DataAccessLayerContracts.Campaign;
+using Gabriels.CRM.DataAccessLayerContracts.Campaigns;
 using Gabriels.CRM.DataAccessLayerContracts.ComingSoonPropertyWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
@@ -73,6 +74,7 @@ using Gabriels.CRM.DataAccessLayerContracts.ListingSearch;
 using Gabriels.CRM.DataAccessLayerContracts.MarketingAutomationSettings;
 using Gabriels.CRM.DataAccessLayerContracts.MassEmail;
 using Gabriels.CRM.DataAccessLayerContracts.MessageCenter;
+using Gabriels.CRM.DataAccessLayerContracts.MyMarketingMatters;
 using Gabriels.CRM.DataAccessLayerContracts.PrintProviders.XpressDocs;
 using Gabriels.CRM.DataAccessLayerContracts.PropertyMarketingPackage;
 using Gabriels.CRM.DataAccessLayerContracts.PropertyWebsite;
@@ -148,7 +150,8 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<ListingNotesDAL>().As<IListingNotesDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CalendarDAL>().As<ICalendarDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<BillingDAL>().As<IBillingDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			
+			builder.RegisterType<MarketingMattersDAL>().As<IMarketingMattersDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+
 			builder.RegisterType<AgentFollowUpContactsGetter>().As<IAgentFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CityRealtyManagerFollowUpContactsGetter>().As<ICityRealtyManagerFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CityRealtyConsultantFollowUpContactsGetter>().As<ICityRealtyConsultantFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

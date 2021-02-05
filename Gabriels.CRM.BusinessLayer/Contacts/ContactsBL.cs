@@ -13,7 +13,6 @@ using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
-using Gabriels.CRM.BusinessLayer.ListingSearch;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Authorization;
@@ -44,7 +43,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly ITimeZoneBL _timeZoneBL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly IConfigurationBL _configurationBL;
-		private readonly IListingSearchFilters _listingSearchFilters;
 		private readonly IListingsDAL _listingsDAL;
 		private readonly IDXServiceProxyBL _dxServiceProxyBL;
 		private readonly IContactESInfoByContactInfoGetter _contactESInfoByContactInfoGetter;
@@ -87,23 +85,21 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		}
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL,
-			IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL,
-			IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL)
+			IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL,	IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL)
 		{
 			_contactsDAL = contactsDAL;
 			_timeZoneBL = timeZoneBL;
 			_applicationUserProvider = applicationUserProvider;
-			_configurationBL = configurationBL;
-			_listingSearchFilters = listingSearchFilters;
+			_configurationBL = configurationBL;			
 			_listingsDAL = listingsDAL;
 			_dxServiceProxyBL = dxServiceProxyBL;
 		}
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL,
 			IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL,
-			IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
+			IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
 			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter)
-			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL,
+			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingsDAL,
 				dxServiceProxyBL)
 		{
 			_contactESInfoByContactInfoGetter = contactESInfoByContactInfoGetter;
@@ -111,11 +107,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL,
 			IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL,
-			IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
+			IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
 			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter, IContactValidatorBL contactValidatorBL,
 			IAuthorizationManager authorizationManager, IContactSyncApi contactSyncApi, IAccountBL accountBL,
 			IContactPhoneProcessor contactPhoneProcessor, ICompanyLeadFlagProvider companyLeadFlagProvider)
-			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL,
+			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingsDAL,
 				dxServiceProxyBL)
 		{
 			_contactESInfoByContactInfoGetter = contactESInfoByContactInfoGetter;
@@ -129,7 +125,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL,
 			IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL,
-			IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
+			IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
 			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter, IContactValidatorBL contactValidatorBL,
 			IAuthorizationManager authorizationManager, IContactSyncApi contactSyncApi, IAccountBL accountBL,
 			IAgentFollowUpContactsGetter agentFollowUpContactsGetter,
@@ -138,7 +134,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			ICityRealtyManagerFollowUpContactsGetter cityRealtyManagerFollowUpContactsGetter,
 			ICityRealtyConsultantFollowUpContactsGetter cityRealtyConsultantFollowUpContactsGetter,
 			IContactPhoneProcessor contactPhoneProcessor, ICompanyLeadFlagProvider companyLeadFlagProvider)
-			: this (contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL,
+			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingsDAL,
 				dxServiceProxyBL)
 		{
 			_contactESInfoByContactInfoGetter = contactESInfoByContactInfoGetter;
@@ -984,15 +980,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 												dripCampaign.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
 				});
 
-				contact.ListingSearchCampaigns?.ForEach(listingSearchCampaign =>
-				{
-					listingSearchCampaign.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
-												listingSearchCampaign.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
-					listingSearchCampaign.DateUnsubscribed = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
-												listingSearchCampaign.DateUnsubscribed, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
-					listingSearchCampaign.SerializedFilters = _listingSearchFilters.ToJson(listingSearchCampaign.SerializedFilters);
-				});
-
+				
 				if (contact.LaunchStatuses != null)
 				{
 					var ix = 0;
@@ -1240,15 +1228,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var result = await _contactsDAL.GetETeamMembersAsync(user.CurrentContext.IdAppUserContext);
 
 			return Mapper.Map<IEnumerable<ETeamMember>>(result);
-		}
-
-		public async Task<IEnumerable<ContactConsultant>> GetConsultantsAsync()
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _contactsDAL.GetConsultantsAsync(user.CurrentContext.IdAppUserContext);
-
-			return Mapper.Map<IEnumerable<ContactConsultant>>(result);
 		}
 
 		public async Task<IEnumerable<ContactConsultant>> GetGTSConsultantsAsync()
@@ -1604,6 +1583,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var user = _applicationUserProvider.GetApplicationUser();
 			var status = (await _contactsDAL.DeleteLeadListingAssociationAsync(idLeadRecordAssociation,
 				              user.CurrentContext.IdAppUserContext) > 0);
+			return status;
+		}
+
+		public async Task<bool> ReassignLeadAsync(int idLead, string idAgent, string comments, bool shouldNotifyAgentByEmail, int? idAppUserCityRealtyMember = null)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			bool status =
+						await
+							_contactsDAL.ReassignLeadAsync(user.CurrentContext.IdAppUserContext, idLead, idAgent, comments, shouldNotifyAgentByEmail, idAppUserCityRealtyMember) > 0;
 			return status;
 		}
 	}

@@ -5,52 +5,13 @@ using Microsoft.Exchange.WebServices.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.ExchangeWebServicesSync
 {
-    static class EwsUtility
+	static class EwsUtility
     {
-
-		//TODO: WE CAN USE THE COMMENTED CODE TO STORE LEAD, NAME etc... 
-		//private static readonly PropertyDefinitionBase AppointementIdPropertyDefinition = new ExtendedPropertyDefinition(DefaultExtendedPropertySet.PublicStrings, "AppointmentID", MapiPropertyType.String);
-		//public static PropertySet MyPropertySet = new PropertySet(BasePropertySet.FirstClassProperties, AppointementIdPropertyDefinition);
-
-		//Setting the property for the appointment 
-		/*public static void SetGuidForAppointement(Appointment Appointment)
-        {
-            try
-            {
-                Appointment.SetExtendedProperty((ExtendedPropertyDefinition)AppointementIdPropertyDefinition, Guid.NewGuid().ToString());
-                Appointment.Update(ConflictResolutionMode.AlwaysOverwrite, SendInvitationsOrCancellationsMode.SendToNone);
-            }
-            catch (Exception ex)
-            {
-                // logging the exception
-            }
-        }
-
-        //Getting the property for the appointment
-        public static string GetGuidForAppointement(Appointment Appointment)
-        {
-            var result = "";
-            try
-            {
-                Appointment.Load(MyPropertySet);
-                foreach (var extendedProperty in Appointment.ExtendedProperties)
-                {
-                    if (extendedProperty.PropertyDefinition.Name == "AppointmentID")
-                    {
-                        result = extendedProperty.Value.ToString();
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                // logging the exception
-            }
-            return result;
-        } */
 
 		#region Rename Existing Folder
 		public static void RenameFolder(ExchangeService Service, AppUser appUser)
@@ -119,45 +80,46 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
         }
 
         #endregion
-        public static void SaveSyncLastModifiedToken(ExchangeService Service, string AuthenticationToken, string SyncFolderId, DateTime? ProcessedTimeStamp, string SyncState = null )
-        {
-            //always save the last saved state so, that when you pass it for the next processing in ShouldSyncExchangeFolder 
-            //you get items that were modified since...
-            
-            FolderId folderId = new FolderId(SyncFolderId);
-            string sSyncState = SyncState;
-            bool moreChangesAvailable = false;
-            do
-            {
-                ChangeCollection<ItemChange> icc = Service.SyncFolderItems(folderId, PropertySet.IdOnly, null, 512,
-                                                                          SyncFolderItemsScope.NormalItems, sSyncState);
-                sSyncState = icc.SyncState;
-                moreChangesAvailable= icc.MoreChangesAvailable;
-            } while (moreChangesAvailable);
-            
-            AppUserController.SaveSyncLastModifiedToken(AuthenticationToken, ProcessedTimeStamp, sSyncState);
-        }
-        public static void SaveMailFolderSyncState(ExchangeService Service, 
+        public static void SaveSyncLastModifiedToken(ExchangeService Service, 
             string AuthenticationToken, 
-            FolderId folderId, 
-            DateTime? ProcessedTimeStamp, 
-            string SyncState = null)
+            FolderId SyncFolderId, 
+            DateTime? ProcessedTimeStamp,
+            string SyncState = null
+            )
         {
             //always save the last saved state so, that when you pass it for the next processing in ShouldSyncExchangeFolder 
             //you get items that were modified since...
-            
+                       
             string sSyncState = SyncState;
             bool moreChangesAvailable = false;
-            do
+            
+            try
             {
-                ChangeCollection<ItemChange> icc = Service.SyncFolderItems(folderId, PropertySet.IdOnly, null, 512,
-                                                                          SyncFolderItemsScope.NormalItems, sSyncState);
-                sSyncState = icc.SyncState;
-                moreChangesAvailable = icc.MoreChangesAvailable;
-            } while (moreChangesAvailable);
-
+                do
+                {
+                    ChangeCollection<ItemChange> icc = Service.SyncFolderItems(SyncFolderId, PropertySet.IdOnly, null, 512,
+                                                                               SyncFolderItemsScope.NormalItems, sSyncState);
+                    
+                    sSyncState = icc.SyncState;
+                    moreChangesAvailable = icc.MoreChangesAvailable;
+                } while (moreChangesAvailable);
+            }
+            catch (ServerBusyException ex)
+            {
+                ExceptionLogger.LogException(new EWSException(String.Format("Integration EWStility.SaveSyncLastModifiedToken  ServerBusyException - AuthenticationToken [ {0} ]", AuthenticationToken), ex));
+                
+                int backoff = ex.BackOffMilliseconds == 0 ? 30000 : ex.BackOffMilliseconds + 5000;
+                Thread.Sleep(backoff);
+                SaveSyncLastModifiedToken(Service, AuthenticationToken, SyncFolderId, ProcessedTimeStamp, sSyncState);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new EWSException(String.Format("Integration EWStility.SaveSyncLastModifiedToken  Error - AuthenticationToken [ {0} ]", AuthenticationToken), ex));
+                throw;
+            }
             AppUserController.SaveSyncLastModifiedToken(AuthenticationToken, ProcessedTimeStamp, sSyncState);
         }
+
         public static FolderId GetWellKnownFolderIdByName(ExchangeService Service, string AuthenticationToken, WellKnownFolderName folderName)
         { 
             try
@@ -243,33 +205,54 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
         #region Mail Related
         //ParseOutlookMailMessages
         
-        public static bool ParseOutlookMailMessages(ExchangeService Service, FolderId folderId, AppUser appUser, WellKnownFolderName folderName)
+        private static bool ProcessParsedOutlookMailMessages(AppUser appUser, List<EmailMessage> mailmessages, bool emailSent)
         {
-            if(!(folderName == WellKnownFolderName.Inbox || folderName == WellKnownFolderName.SentItems) )
+			
+            Parallel.ForEach(mailmessages, msg =>
             {
-                ExceptionLogger.LogException(new EWSException(String.Format("Integration EWStility.ParseOutlookMailMessages  Error - AuthenticationToken [ {0} ]", appUser.AuthenticationToken)));
-                return false;
-            }
+                try
+                {
+                    EmailAddress from = msg?.From;
+                    EmailAddressCollection to = msg?.ToRecipients;
 
-            bool emailSent = (folderName == WellKnownFolderName.SentItems);
+                    string contacts = emailSent
+                        ? to == null ? "" : String.Join(",", to.Where(r => r?.Address != null).Select(r => r.Address).ToArray())
+                        : from?.Address;
 
-            string syncState = !String.IsNullOrEmpty(appUser.ExchangeSyncLastModifiedToken)
-                                   ? appUser.ExchangeSyncLastModifiedToken
-                                   : null;
+                    bool test = contacts == null;
+                    string subject = msg.Subject;
+                    string body = msg.Body.Text;
+                    body = String.IsNullOrEmpty(subject) ? body : String.Format("<h6>{0}</h6>{1}", subject, body);
+                    AppUserController.LogMailMessage(appUser.IdAppUserContext, contacts, body, emailSent, appUser.ExchangeAutoSyncEnabled);
+                }
+                catch (Exception ex)
+                {
+                    ExceptionLogger.LogException(
+                        new EWSException(
+                            String.Format(
+                                "{0}|ParseOutlookMailMessages: ERROR Parsing outlook mail message for {1} from:{2} to:{3}",
+                                DateTime.Now, appUser.AuthenticationToken, msg?.From, msg?.ToRecipients?.Count), ex));
 
+
+                }
+            });
             
-            if (syncState==null)
+            return true;               
+            
+		}
+        public static bool ParseOutlookMailMessages(ExchangeService Service, FolderId folderId, AppUser appUser, WellKnownFolderName folderName, string syncState, List<EmailMessage> mailmessages = null)
+        {
+                       
+            if (Base.InitializeSyncStateOnly)
             {
-                //we will write the the state to DB and exit, do not sync sent or recieved previously messages
                 return true;
-            }
-           
-            List<EmailMessage> mailmessages = new List<EmailMessage>();
+			}
+
+            mailmessages = mailmessages ?? new List<EmailMessage>();
 
             try
             {
-                bool moreChangesAvailable = false;
-                
+                bool moreChangesAvailable = false;                
 
                 do
                 {
@@ -293,52 +276,34 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					moreChangesAvailable = icc.MoreChangesAvailable;
 
                 } while (moreChangesAvailable);
-
-               
-                #region folder items
-                if (mailmessages.Count > 0)
+                
+                if(mailmessages.Count == 0)
                 {
+                    return true;
+				}
 
-					Parallel.ForEach(mailmessages, msg =>
-					{
-						try
-						{
-							EmailAddress from = msg?.From;
-                            EmailAddressCollection to = msg?.ToRecipients;
+                
+            }
+            catch (ServerBusyException ex)
+            {
+                ExceptionLogger.LogException(new EWSException(String.Format("Integration EWStility.ParseOutlookMailMessages  ServerBusyException - AuthenticationToken [ {0} ]", appUser.AuthenticationToken), ex));
 
-                            string contacts = emailSent
-                                ? to == null ? "" : String.Join(",", to.Where(r => r?.Address != null).Select(r => r.Address).ToArray())
-                                : from?.Address;
+                int backoff = ex.BackOffMilliseconds == 0 ? 30000 : ex.BackOffMilliseconds + 5000;
+                Thread.Sleep(backoff);
 
-                            bool test = contacts == null;
-							string subject = msg.Subject;
-							string body = msg.Body.Text;
-							body = String.IsNullOrEmpty(subject) ? body : String.Format("<h6>{0}</h6>{1}", subject, body);
-							AppUserController.LogMailMessage(appUser.IdAppUserContext, contacts, body, emailSent, appUser.ExchangeAutoSyncEnabled);
-						}
-						catch (Exception ex)
-						{
-							ExceptionLogger.LogException(
-								new EWSException(
-									String.Format(
-                                        "{0}|ParseOutlookMailMessages: ERROR Parsing outlook mail message for {1} from:{2} to:{3}",
-										DateTime.Now, appUser.AuthenticationToken, msg?.From, msg?.ToRecipients?.Count), ex));
+                return ParseOutlookMailMessages(Service, folderId, appUser, folderName, syncState, mailmessages);
 
 
-						}
-					});
-                }
-                #endregion
-
-
-                return true;
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new EWSException(String.Format("Integration EWStility.ParseOutlookMailMessages  Error - AuthenticationToken [ {0} ]", appUser.AuthenticationToken), ex));
                 return false;
             }
-            
+
+            bool emailSent = (folderName == WellKnownFolderName.SentItems);
+            return ProcessParsedOutlookMailMessages(appUser, mailmessages, emailSent);
+
 
         }
         #endregion
@@ -385,21 +350,115 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
             return status ? calendarFolderId : null;
 
         }
-        public static bool SyncChangedOutlookAppointments(ExchangeService Service, AppUser appUser, List<CalendarEvent> crmEvents)
+        
+        private static bool ProcessChangedOutlookAppointments(AppUser appUser,
+            List<CalendarEvent> crmEvents,
+            List<Appointment> Updated,
+            List<string> Deleted,
+            List<Appointment> Created)
         {
-            string syncFolderId = appUser.ExchangeSyncIdCalendar;
-            string syncState = !String.IsNullOrEmpty(appUser.ExchangeSyncLastModifiedToken)
-                                   ? appUser.ExchangeSyncLastModifiedToken
-                                   : null;
+            try
+            {
+                #region Updated Events
+                if (Updated.Count > 0)
+                {
+                    int count = Updated.Count;
+                    Parallel.ForEach(Updated, apt =>
+                    {
+                        CalendarEvent crmEvent =
+                           crmEvents.FirstOrDefault(c => c.ExternalSyncId == apt.Id.UniqueId && c.IdEventStatus > 0);
 
-            List<Appointment> Updated = new List<Appointment>();
-            List<String> Deleted = new List<String>();
-            List<Appointment> Created = new List<Appointment>();
+
+                        if (crmEvent != null)
+                        {
+                            //update the crm event
+                            bool status = CalendarEventController.UpdateEvent(appUser.IdAppUserContext,
+                                                                        crmEvent.IdCalendarEvent,
+                                                                        apt.LastModifiedTime,
+                                                                        crmEvent.ExternalSyncId,
+                                                                        apt.Subject,
+                                                                        apt.Body,
+                                                                        apt.Sensitivity == Sensitivity.Normal ? 'N' : 'Y',
+                                                                        apt.Start,
+                                                                        apt.End,
+                                                                        apt.IsAllDayEvent ? 'Y' : 'N');
+                        }
+                    });
+                }
+
+                #endregion
+                #region Created Events
+                if (Created.Count > 0)
+                {
+                    Parallel.ForEach(Created, apt =>
+                    {
+                        CalendarEvent crmEvent =
+                           crmEvents.FirstOrDefault(c => c.ExternalSyncId == apt.Id.UniqueId);
+                        if (crmEvent == null)
+                        {
+
+
+                            int id = CalendarEventController.AddEvent(appUser.IdAppUserContext,
+                                                                      appUser.IdAccountGroup,
+                                                                      appUser.IdAccount,
+                                                                      apt.Subject,
+                                                                      apt.Body.Text,
+                                                                      apt.Sensitivity == Sensitivity.Normal ? 'N' : 'Y',
+                                                                      apt.Start,
+                                                                      apt.End,
+                                                                      apt.IsAllDayEvent ? 'Y' : 'N',
+                                                                      appUser.IdAgent,
+                                                                      apt.Id.UniqueId,
+                                                                      apt.LastModifiedTime);
+                        }
+
+                    });
+                }
+                #endregion
+                #region Deleted Events
+                if (Deleted.Count > 0)
+                {
+                    List<CalendarEvent> toBeDeletedInCrm =
+                    crmEvents.Where(e => !String.IsNullOrEmpty(e.ExternalSyncId) && e.IdEventStatus > 0 && Deleted.Any(A => A == e.ExternalSyncId)).ToList();
+
+                    if (toBeDeletedInCrm.Count > 0)
+                    {
+                        //we pass outlook events to SET DATEMODIFIED to outlook appointments's last updated time
+                        CalendarEventController.DeleteEvents(toBeDeletedInCrm, appUser);
+                    }
+                }
+                #endregion
+
+                return true;
+            }
+            catch(Exception ex)
+            { 
+            }
+            return false;
+
+		}
+        public static bool SyncChangedOutlookAppointments(ExchangeService Service, 
+            AppUser appUser,
+            FolderId folderId,
+            List<CalendarEvent> crmEvents,
+            string syncState,
+            List<Appointment> Updated = null,
+            List<string> Deleted = null,
+            List<Appointment> Created = null
+            )
+        {
+
+            if (Base.InitializeSyncStateOnly)
+            {
+                return true;
+            }
+            Updated = Updated ?? new List<Appointment>();
+            Deleted = Deleted ?? new List<string>();
+            Created = Created ?? new List<Appointment>();
             
             try
             {
-                bool moreChangesAvailable = false;
-                FolderId folderId = new FolderId(syncFolderId);
+                bool moreChangesAvailable = false;               
 
                 do
                 {
@@ -410,8 +469,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                     //If the count of changes is zero, there are no changes to synchronize.
                     if (icc.Count == 0)
                     {
-                        return true;
-                        
+                        return true;                        
                     }
                     
                     if (icc.Any(I => I.ChangeType == ChangeType.Update))
@@ -438,77 +496,18 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
                 } while (moreChangesAvailable);
 
-                #region Updated Events
-                if (Updated.Count > 0)
-                {
-                    int count = Updated.Count;
-					Parallel.ForEach(Updated, apt =>
-					{
-						CalendarEvent crmEvent =
-						   crmEvents.FirstOrDefault(c => c.ExternalSyncId == apt.Id.UniqueId && c.IdEventStatus > 0);
+                
+            }
+            catch (ServerBusyException ex)
+            {
+                ExceptionLogger.LogException(new EWSException(String.Format("Integration EWStility.SyncChangedOutlookAppointments  ServerBusyException - AuthenticationToken [ {0} ]", appUser.AuthenticationToken), ex));
 
+                int backoff = ex.BackOffMilliseconds == 0 ? 30000 : ex.BackOffMilliseconds + 5000;
+                Thread.Sleep(backoff);
 
-						if (crmEvent != null)
-						{
-							//update the crm event
-							bool status = CalendarEventController.UpdateEvent(appUser.IdAppUserContext,
-																		crmEvent.IdCalendarEvent,
-																		apt.LastModifiedTime,
-																		crmEvent.ExternalSyncId,
-																		apt.Subject,
-																		apt.Body,
-																		apt.Sensitivity == Sensitivity.Normal ? 'N' : 'Y',
-																		apt.Start,
-																		apt.End,
-																		apt.IsAllDayEvent ? 'Y' : 'N');
-						}
-					});
-                }
+                //continue processing;
 
-                #endregion
-                #region Created Events
-                if (Created.Count > 0)
-                {
-					Parallel.ForEach(Created, apt =>
-					{
-						CalendarEvent crmEvent =
-						   crmEvents.FirstOrDefault(c => c.ExternalSyncId == apt.Id.UniqueId);
-						if (crmEvent == null)
-						{
-
-
-							int id = CalendarEventController.AddEvent(appUser.IdAppUserContext,
-																	  appUser.IdAccountGroup,
-																	  appUser.IdAccount,
-																	  apt.Subject,
-																	  apt.Body.Text,
-																	  apt.Sensitivity == Sensitivity.Normal ? 'N' : 'Y',
-																	  apt.Start,
-																	  apt.End,
-																	  apt.IsAllDayEvent ? 'Y' : 'N',
-																	  appUser.IdAgent,
-																	  apt.Id.UniqueId,
-																	  apt.LastModifiedTime);
-						}
-
-					});
-                }
-                #endregion
-                #region Deleted Events
-                if (Deleted.Count > 0)
-                {
-                    List<CalendarEvent> toBeDeletedInCrm =
-                    crmEvents.Where(e => !String.IsNullOrEmpty(e.ExternalSyncId) && e.IdEventStatus > 0 && Deleted.Any(A => A == e.ExternalSyncId)).ToList();
-
-                    if (toBeDeletedInCrm.Count > 0)
-                    {
-                        //we pass outlook events to SET DATEMODIFIED to outlook appointments's last updated time
-                        CalendarEventController.DeleteEvents(toBeDeletedInCrm, appUser);
-                    }
-                }
-                #endregion
-
-                return true;
+                return SyncChangedOutlookAppointments(Service, appUser, folderId, crmEvents, syncState, Updated, Deleted, Created);
             }
             catch (Exception ex)
             {
@@ -517,14 +516,18 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                 {
                     //the folder was removed by user - the user goes in the failurelog..
                     AppUserController.LogFailedExchangeSync(appUser.AuthenticationToken, ex.Message);
-                }else if (ex.Message.Contains("The SMTP address has no mailbox associated with it."))
+                }
+                else if (ex.Message.Contains("The SMTP address has no mailbox associated with it."))
                 {
                     AppUserController.LogFailedExchangeSync(appUser.AuthenticationToken, ex.Message);
                 }
+                return false;
 
             }
-            return false;
+
+            return ProcessChangedOutlookAppointments(appUser, crmEvents, Updated, Deleted, Created);
         }
+
         public static bool CreateCalendarAppointments(List<CalendarEvent> NewCrmEvents, ExchangeService Service, AppUser AppUser)
         {
             FolderId folderId = new FolderId(AppUser.ExchangeSyncIdCalendar);
@@ -567,42 +570,6 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			}
 
             return status;
-        }
-        public static List<Appointment> GetCalendarItems(ExchangeService Service, string IdCalendar)
-        {
-            try
-            {
-                FolderId folderId = new FolderId(IdCalendar);
-                ItemView iv = new ItemView(1000);
-                PropertySet prpSet = new PropertySet(BasePropertySet.FirstClassProperties) { RequestedBodyType = BodyType.Text };
-                FindItemsResults<Item> fiResults = null;
-                List<Appointment> appointments = new List<Appointment>();
-                do
-                {
-                    fiResults = Service.FindItems(folderId, iv);
-
-                    foreach (Item itItem in fiResults.Items)
-                    {
-                        if (itItem is Appointment)
-                        {
-                            appointments.Add((Appointment)itItem);
-
-                        }
-                    }
-                    //Service.LoadPropertiesForItems(lstAppointments, prpSet);
-                    iv.Offset += fiResults.Items.Count;
-                } while (fiResults.MoreAvailable);
-
-                return appointments;
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new EWSException(String.Format("Integration EWStility.GetCalendarItems  Error - IdCalendar [ {0} ]", IdCalendar), ex));
-                return null;
-            }
-
-
         }
         public static bool UpdateCalendarAppointments(List<CalendarEvent> CrmEvents, ExchangeService Service, AppUser AppUser)
         {
@@ -652,28 +619,6 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
         }
         #endregion
         #region Contact Related
-        public static bool CreateFolderAndContact(ExchangeService Service, string FolderName)
-        {
-            try
-            {
-                //ContactsFolder folder = new ContactsFolder(Service) { DisplayName = FolderName };
-                //folder.Save(WellKnownFolderName.Contacts);
-                //FolderId id = folder.Id;
-
-                Contact contact = new Contact(Service);
-                contact.GivenName = "Irina";
-                contact.MiddleName = "Alex";
-                contact.Surname = "Khubelashvili";
-                contact.Save(WellKnownFolderName.Contacts);
-                Item item = Item.Bind(Service, contact.Id, new PropertySet(BasePropertySet.FirstClassProperties));
-                string uniqueId = item.Id.UniqueId;
-                return true;
-            }catch(Exception ex)
-            {
-                return false;
-            }
-
-        }
         public static string CreateContactFolder(ExchangeService Service, string AuthenticationToken, bool ExchangeAutoSyncEnabled)
         {
             bool status = false;
@@ -713,78 +658,35 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
             return status ? contactFolderId : null;
 
         }
-        public static bool SyncChangedOutlookContacts (ExchangeService Service, AppUser appUser, List<CrmContact> crmContacts)
+        private static bool ProcessSyncChangedOutlookContacts(
+            AppUser appUser, 
+            List<CrmContact> crmContacts,            
+            List<Contact> Updated,
+            List<string> Deleted,
+            List<Contact> Created)
         {
-            string syncFolderId = appUser.ExchangeSyncIdContactFolder;
-            string syncState = !String.IsNullOrEmpty(appUser.ExchangeSyncLastModifiedToken)
-                                   ? appUser.ExchangeSyncLastModifiedToken
-                                   : null;
-
-            List<Contact> contactsUpdated = new List<Contact>();
-            List<String> contactsDeleted = new List<String>();
-            List<Contact> tempDeleted = new List<Contact>();
-            List<Contact> contactsCreated = new List<Contact>();
-            
+            //NOW sync with CRM ..
+            //ANY ERROR in the code will resolve in returning FALSE and will not contunue processing of application...
             try
             {
-                bool moreChangesAvailable = false;
-                FolderId folderId = new FolderId(syncFolderId);
-                do
-                {
-                    ChangeCollection<ItemChange> icc = Service.SyncFolderItems(folderId, PropertySet.IdOnly, null, 512,
-                                                                               SyncFolderItemsScope.NormalAndAssociatedItems,
-                                                                               syncState);
-
-                    //If the count of changes is zero, there are no changes to synchronize.
-                    if (icc.Count == 0)
-                    {
-                        return true;
-                    }
-                    //List<Contact> lstContacts = icc.OfType<Contact>().Select(Item => Item as Contact).ToList();
-                    if (icc.Any(I => I.ChangeType == ChangeType.Update))
-                    {
-                        ServiceResponseCollection<GetItemResponse> contactsUpdatedResponse =
-                        Service.BindToItems(icc.Where(I => I.ChangeType == ChangeType.Update).Select(c => c.ItemId).AsEnumerable(), new PropertySet(BasePropertySet.FirstClassProperties) { RequestedBodyType = BodyType.Text });
-                        contactsUpdated.AddRange(contactsUpdatedResponse.Select(R => R.Item as Contact).ToList());
-
-                    }
-                    if (icc.Any(I => I.ChangeType == ChangeType.Delete))
-                    {
-                       contactsDeleted.AddRange(icc.Where(I => I.ChangeType == ChangeType.Delete).Select(c =>  c.ItemId.ToString()).ToList());
-                    }
-                    if (icc.Any(I => I.ChangeType == ChangeType.Create))
-                    {
-                        ServiceResponseCollection<GetItemResponse> contactsCreatedResponse =
-                        Service.BindToItems(icc.Where(I => I.ChangeType == ChangeType.Create).Select(c => c.ItemId).AsEnumerable(), new PropertySet(BasePropertySet.FirstClassProperties) { RequestedBodyType = BodyType.Text });
-                        contactsCreated.AddRange(contactsCreatedResponse.Select(R => R.Item as Contact).ToList());
-						contactsCreated.RemoveAll(R => R == null);
-                    }
-                    syncState = icc.SyncState;
-                    moreChangesAvailable = icc.MoreChangesAvailable;
-
-                } while (moreChangesAvailable);
-
-                //NOW sync with CRM ..
-                //ANY ERROR in the code will resolve in returning FALSE and will not contunue processing of application...
-
                 var ewsContactsBL = Container.Resolve<IEWSContactsBL>();
 
                 #region Contact Updated
-                if (contactsUpdated.Count > 0)
+                if (Updated.Count > 0)
                 {
-                    int count = contactsUpdated.Count;
-					Parallel.ForEach(contactsUpdated, async outlookContact =>
-					{
+                    int count = Updated.Count;
+                    Parallel.ForEach(Updated, async outlookContact =>
+                    {
 
-						CrmContact crmContact =
-							crmContacts.FirstOrDefault(c => c.ExternalSyncId == outlookContact.Id.UniqueId && c.Active);
-						if (crmContact != null)
-						{
-							string phone = EwsUtility.TryGetPhone(outlookContact);
-							string email = EwsUtility.TryGetEmail(outlookContact);
-							string name = EwsUtility.TryGetName(outlookContact);
+                        CrmContact crmContact =
+                            crmContacts.FirstOrDefault(c => c.ExternalSyncId == outlookContact.Id.UniqueId && c.Active);
+                        if (crmContact != null)
+                        {
+                            string phone = EwsUtility.TryGetPhone(outlookContact);
+                            string email = EwsUtility.TryGetEmail(outlookContact);
+                            string name = EwsUtility.TryGetName(outlookContact);
 
-                            
+
                             bool status = await ewsContactsBL.UpdateContactAsync(crmContact.IdContact,
                                                             outlookContact.LastModifiedTime,
                                                             (int)Base.SyncProviderType,
@@ -793,18 +695,18 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                                                             phone);
 
 
-                           
-							count--;
-						}
-					});
+
+                            count--;
+                        }
+                    });
 
                 }
                 #endregion
-                #region contactCreated
-                if (contactsCreated.Count > 0)
+                #region  Created
+                if (Created.Count > 0)
                 {
                     //create in CRM
-                    Parallel.ForEach(contactsCreated, async c =>
+                    Parallel.ForEach(Created, async c =>
                     {
                         CrmContact crmContact =
                                    crmContacts.FirstOrDefault(A => A.ExternalSyncId == c.Id.UniqueId);
@@ -826,21 +728,23 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                             catch (Exception ex)
                             {
                                 ExceptionLogger.LogException(new EWSException(String.Format("AddContact for  {0} [outlook id {1}]", appUser.AuthenticationToken, c.Id.UniqueId), ex));
+                                // swallow?
+                                // throw;
                             }
                         }
                     });
                 }
                 #endregion
                 #region contactsDeleted
-                if (contactsDeleted.Count > 0)
+                if (Deleted.Count > 0)
                 {
                     List<CrmContact> toBeDeletedInCrm =
-                    crmContacts.Where(c => !String.IsNullOrEmpty(c.ExternalSyncId) && c.Active && contactsDeleted.Any(o => o == c.ExternalSyncId)).ToList();
+                    crmContacts.Where(c => !String.IsNullOrEmpty(c.ExternalSyncId) && c.Active && Deleted.Any(o => o == c.ExternalSyncId)).ToList();
 
                     if (toBeDeletedInCrm.Count > 0)
                     {
                         //we dont have datelastupdated on deleted items - so as an exception we will update to now..
-                        
+
                         Parallel.ForEach(toBeDeletedInCrm, async contact =>
                         {
                             await ewsContactsBL.DeleteContactAsync(contact.IdContact, DateTime.Now, (int)Base.SyncProviderType);
@@ -851,6 +755,81 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                 #endregion
 
                 return true;
+            }
+            catch(Exception ex)
+            {
+                ExceptionLogger.LogException(new EWSException(String.Format("ProcessSyncChangedOutlookContacts exception {0}", appUser.AuthenticationToken), ex));
+            }
+            return false;
+           
+        }
+        public static bool SyncChangedOutlookContacts (ExchangeService Service,
+            AppUser appUser,
+            FolderId folderId,
+            List<CrmContact> crmContacts,
+            string syncState,
+            List<Contact> Updated = null,
+            List<string> Deleted = null,
+            List<Contact> Created = null
+            )
+        {
+            if (Base.InitializeSyncStateOnly)
+            {
+                return true;
+            }
+            Updated = Updated ?? new List<Contact>();
+            Deleted = Deleted ?? new List<string>();
+            Created = Created ?? new List<Contact>();
+            
+            try
+            {
+                bool moreChangesAvailable = false;
+                
+                do
+                {
+                    ChangeCollection<ItemChange> icc = Service.SyncFolderItems(folderId, PropertySet.IdOnly, null, 512,
+                                                                               SyncFolderItemsScope.NormalAndAssociatedItems,
+                                                                               syncState);
+
+                    // If the count of changes is zero, there are no changes to synchronize.
+                    if (icc.Count == 0)
+                    {
+                        return true;
+                    }
+                   
+                    if (icc.Any(I => I.ChangeType == ChangeType.Update))
+                    {
+                        ServiceResponseCollection<GetItemResponse> contactsUpdatedResponse =
+                        Service.BindToItems(icc.Where(I => I.ChangeType == ChangeType.Update).Select(c => c.ItemId).AsEnumerable(), new PropertySet(BasePropertySet.FirstClassProperties) { RequestedBodyType = BodyType.Text });
+                        Updated.AddRange(contactsUpdatedResponse.Select(R => R.Item as Contact).ToList());
+
+                    }
+                    if (icc.Any(I => I.ChangeType == ChangeType.Delete))
+                    {
+                       Deleted.AddRange(icc.Where(I => I.ChangeType == ChangeType.Delete).Select(c =>  c.ItemId.ToString()).ToList());
+                    }
+                    if (icc.Any(I => I.ChangeType == ChangeType.Create))
+                    {
+                        ServiceResponseCollection<GetItemResponse> contactsCreatedResponse =
+                        Service.BindToItems(icc.Where(I => I.ChangeType == ChangeType.Create).Select(c => c.ItemId).AsEnumerable(), new PropertySet(BasePropertySet.FirstClassProperties) { RequestedBodyType = BodyType.Text });
+                        Created.AddRange(contactsCreatedResponse.Select(R => R.Item as Contact).ToList());
+						Created.RemoveAll(R => R == null);
+                    }
+                    syncState = icc.SyncState;
+                    moreChangesAvailable = icc.MoreChangesAvailable;
+
+                } while (moreChangesAvailable);
+              
+            }
+            catch (ServerBusyException ex)
+            {
+                ExceptionLogger.LogException(new EWSException(String.Format("Integration EWStility.SyncChangedOutlookContacts  ServerBusyException - AuthenticationToken [ {0} ]", appUser.AuthenticationToken), ex));
+
+                int backoff = ex.BackOffMilliseconds == 0 ? 30000 : ex.BackOffMilliseconds + 5000;
+                Thread.Sleep(backoff);
+
+                //continue processing;
+                return SyncChangedOutlookContacts(Service, appUser, folderId, crmContacts, syncState, Updated, Deleted, Created);
             }
             catch (Exception ex)
             {
@@ -863,10 +842,11 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                 else if (ex.Message.Contains("The SMTP address has no mailbox associated with it."))
                 {
                     AppUserController.LogFailedExchangeSync(appUser.AuthenticationToken, ex.Message);
-
                 }
+                return false;
             }
-            return false;
+
+            return ProcessSyncChangedOutlookContacts(appUser, crmContacts, Updated, Deleted, Created);
         }
         
         public static async Task<bool> CreateContacts(List<CrmContact> NewCrmContacts, ExchangeService Service, AppUser AppUser)

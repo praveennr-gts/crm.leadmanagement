@@ -5,7 +5,7 @@ using Gabriels.CRM.BusinessLayer.Agents;
 using Gabriels.CRM.BusinessLayer.Authorization;
 using Gabriels.CRM.BusinessLayer.Billings;
 using Gabriels.CRM.BusinessLayer.Calendar;
-using Gabriels.CRM.BusinessLayer.Campaign;
+using Gabriels.CRM.BusinessLayer.Campaigns;
 using Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts;
@@ -33,6 +33,7 @@ using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using Gabriels.CRM.BusinessLayer.MarketingAutomationSettings;
 using Gabriels.CRM.BusinessLayer.MassEmail;
 using Gabriels.CRM.BusinessLayer.MessageCenter;
+using Gabriels.CRM.BusinessLayer.MyMarketingMatters;
 using Gabriels.CRM.BusinessLayer.PrintProviders.XpressDocs;
 using Gabriels.CRM.BusinessLayer.PropertyMarketingPackage;
 using Gabriels.CRM.BusinessLayer.PropertyWebsite;
@@ -114,6 +115,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ListingNotesBL>().As<IListingNotesBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CalendarBL>().As<ICalendarBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<BillingBL>().As<IBillingBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<MarketingMattersBL>().As<IMarketingMattersBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			builder.RegisterType<AgentsWithMatchingRentersSearcher>().As<IAgentsWithMatchingRentersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AgentsWithMatchingResidentialBuyersSearcher>().As<IAgentsWithMatchingResidentialBuyersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

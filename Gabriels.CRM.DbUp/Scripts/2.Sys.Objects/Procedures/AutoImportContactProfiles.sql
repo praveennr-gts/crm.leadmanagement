@@ -1295,7 +1295,7 @@ BEGIN
 				FROM RenterPreference
 				WHERE IdContact = @IdContact
 				)
-			INSERT INTO RenterBudget (
+			INSERT INTO RenterPreference (
 				IdContact
 				,Budget
 				)

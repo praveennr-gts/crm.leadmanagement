@@ -119,8 +119,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<IEnumerable<ETeamMemberInfo>> GetETeamMembersAsync(int idAppUserContext);
 
-		Task<IEnumerable<ContactConsultantInfo>> GetConsultantsAsync(int idAppUserContext);
-
 		Task<IEnumerable<ContactConsultantInfo>> GetGTSConsultantsAsync(int idAppUserContext);
 
 		Task IndexAsync(ContactESInfo contactInfo);
@@ -200,6 +198,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<int> AddLeadListingAssociationAsync(int idLead, string message, string idListing, string title, string propertyThumbnail, string channel);
 
 		Task<int> DeleteLeadListingAssociationAsync(int idLeadRecordAssociation, int idAppUserContext);
+
+		Task<int> ReassignLeadAsync(int idAppUserContext, int idLead, string idAgent, string comments, bool shouldNotifyAgentByEmail, int? idAppUserCityRealtyMember);
 		
 		Task<IEnumerable<ContactInfo>> GetDeletedContactsAsync(int idAppUserContext, DateTime startDate,
 			DateTime endDate, string idAgent = "");

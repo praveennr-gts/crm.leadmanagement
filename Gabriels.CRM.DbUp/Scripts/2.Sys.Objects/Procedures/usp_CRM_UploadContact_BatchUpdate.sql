@@ -47,6 +47,7 @@ BEGIN
 		FROM @ContactBatchUpdateTVP T
 		INNER JOIN Contact C WITH (NOLOCK) ON C.IdContact = T.IdContact
 			AND C.IdAgent = ISNULL(@IdAgent, IdAgent)
+			AND C.Active = 1
 
 		INSERT INTO [Archive_Contact_Upload] (
 			IdContact

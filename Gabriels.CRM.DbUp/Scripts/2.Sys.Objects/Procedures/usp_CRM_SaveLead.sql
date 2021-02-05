@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
+CREATE OR ALTER PROCEDURE  [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@IdAccount INT
 	,@Name NVARCHAR(100)
 	,@Email NVARCHAR(150)
@@ -559,6 +559,10 @@ BEGIN
 					OR IdChannel IS NULL
 					)
 				AND [Location] IS NULL
+				AND (
+					Title = @Title
+					OR Title IS NULL )
+
 
 			--------------------------------------------
 			IF @IdAccountGroup = 581
@@ -820,14 +824,14 @@ BEGIN
 				IF @IdAccountGroup = 526
 				BEGIN
 					IF ISNULL(@ContactIdAgent, '') = ''
-						AND @IdLeadType IN (
+						AND (@IdLeadType IN (
 							10
 							,4100
 							,4102
 							,4107
 							,4534
 							,1020
-							)
+							) OR @Title = 'Think Of Selling')
 						SET @RoutingActive = 'Y'
 
 					IF (
@@ -838,7 +842,7 @@ BEGIN
 								)
 							OR (
 								ISNULL(@Channel, '') = ''
-								AND @IdLeadType <> 1020
+								AND @Title <> 'Think Of Selling'
 								)
 							)
 						AND @ListingPrice <= 5000
@@ -989,6 +993,7 @@ BEGIN
 							)
 						OR a.IsAgentTag = 0
 						)
+					AND (Title = @Title OR Title IS NULL)
 
 				IF EXISTS (
 						SELECT TOP 1 1
@@ -1007,6 +1012,7 @@ BEGIN
 											AND AgentAssociation = 0
 											)
 										OR IdLeadType = @IdLeadType
+										OR Title= @Title
 										)
 									)
 								)
@@ -1028,13 +1034,14 @@ BEGIN
 										AND AgentAssociation = 0
 										)
 									OR IdLeadType = @IdLeadType
+									OR Title= @Title
 									)
 								)
 							)
 
-					IF @IdLeadType = 1020
+					IF @Title = 'Think Of Selling'
 					BEGIN
-						SET @IdContactType = 9
+						SET @IdLeadType = 10
 					END
 
 					IF @IdContactType IS NOT NULL
@@ -1085,8 +1092,10 @@ BEGIN
 								IdContactType = @IdContactType
 								OR @IdContactType = 9
 								)
-							AND IdChannel IS NULL
-							AND AgentAssociation = 0
+							AND ((IdChannel IS NULL
+							AND AgentAssociation = 0)
+							OR Title = @Title)
+
 						)
 					SET @EnableNewLeadContacttype = 1
 
@@ -1316,7 +1325,7 @@ BEGIN
 						,@Comments = 'A duplicate lead was submitted with a different agent. The existing lead is marked unassigned.'
 						,@ActivityType = 1
 						,@IdNotificationType = 25
-						,@ShouldNotifyAgentByEmail = 'Y'
+						,@ShouldNotifyAgentByEmail = 1
 				END
 
 				IF @IdWebsite = 529
@@ -1817,6 +1826,7 @@ BEGIN
 	WHERE DateCreated < GETDATE() - 30
 		
 END
+
 GO
 
 GRANT EXEC
