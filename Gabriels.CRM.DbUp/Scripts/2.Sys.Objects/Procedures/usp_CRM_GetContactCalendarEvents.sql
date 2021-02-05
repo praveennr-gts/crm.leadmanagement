@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetContactCalendarEvents') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetContactCalendarEvents
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetContactCalendarEvents] @IdContact INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetContactCalendarEvents] @IdContact INT
 	,@IdAppUserContext INT
 AS
 BEGIN
@@ -16,6 +12,9 @@ BEGIN
 		,@IdAccountGroup INT
 		,@IdAccount INT
 		,@IdAgent VARCHAR(30)
+		,@IdTeam NVARCHAR(400) = NULL
+		
+	DECLARE @IdAppUsers_Table TABLE (IdAppUser INT PRIMARY KEY)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = IdAccount
@@ -27,6 +26,26 @@ BEGIN
 		,@IdAppUser = IdAppUser
 	FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 	WHERE IdAppUserContext = @IdAppUserContext
+
+	--- TeamLeader Public Events
+	SELECT @IdTeam = T.IdTeam
+	FROM AppUser_Contexts AC
+	INNER JOIN Team T ON AC.IdAccountGroup = T.IdAccountGroup
+	INNER JOIN TeamAgentAssociation TA ON T.IdTeam = TA.IdTeam
+		AND AC.IdAgent = TA.IdAgent
+	WHERE AC.IdAppUserContext = @IdAppUserContext
+		AND AC.IdAccountGroup = @IdAccountGroup
+		AND T.Active = 'Y'
+
+	IF ISNULL(@IdTeam, '') <> ''
+	BEGIN
+		INSERT INTO @IdAppUsers_Table (IdAppUser)
+		SELECT AC.IdAppuser
+		FROM dbo.AppUser_Contexts AC WITH (NOLOCK)
+		INNER JOIN TeamAgentAssociation TA ON AC.IdAgent = TA.IdAgent
+		WHERE TA.IdTeam = @IdTeam
+			AND TA.IsTeamLeader = 'Y'
+	END
 
 	SELECT IdAgent = @IdAgent
 		,IdCalendarEvent = a.IdCalendarEvent
@@ -61,15 +80,25 @@ BEGIN
 			OR (
 				a.IdAppUser IN (
 					-- Company public event
-					SELECT IdAppUser
-					FROM dbo.AppUser_Contexts WITH (NOLOCK)
+					SELECT AC.IdAppUser
+					FROM dbo.AppUser_Contexts AC WITH (NOLOCK)
+					INNER JOIN AppUser_Context_Roles cr WITH (NOLOCK) ON AC.IdAppUserContext = cr.IdAppUserContext
+					INNER JOIN Roles r ON cr.IdRole = r.IdRole
 					WHERE IdAccountGroup = @IdAccountGroup
 						AND IsDefault = 1
 						AND (
 							IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 							OR IdAccount = 0
 							)
-						AND dbo.udf_IsUserAuthorizedByContext(IdAppUserContext, 'view-calendar-public-events') = 1
+						AND dbo.udf_IsUserAuthorizedByContext(AC.IdAppUserContext, 'view-calendar-public-events') = 1
+						AND r.RoleName <> 'Team Leader'
+					)
+				AND a.IsPrivate = 'N'
+				)
+			OR (
+				a.IdAppUser IN (
+					SELECT IdAppuser
+					FROM @IdAppUsers_Table
 					)
 				AND a.IsPrivate = 'N'
 				)
