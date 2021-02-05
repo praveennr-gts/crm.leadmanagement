@@ -971,7 +971,7 @@
       $(function () {
             //Add billing item each time option/control is selected
             var params = [];
-            function addBillingItem(name, type, value, label, pSetup, pMonthly, note) {
+          function addBillingItem(name, type, value, label, pSetup, pMonthly, note) {
                 var billingitem = { IdLead: <%=IdLead %> ,
                             FieldName  : name,
                             FieldType  : type,
@@ -1064,12 +1064,12 @@
                 var total = 0;
                 var monthly = 0;
                 
-                //Empty the global array each time we calculate total
+                //Empty the global array each time we calculate totalS
                 params = [];
                 switch ($(this).data("type")) {
                     case "unit":
                         var unit = parseFloat($(this).val());
-                        if(unit!=NaN) {
+                        if (!Number.isNaN(unit)) {
                             var unitPrice = parseFloat($(this).data("unit-price"));
                             $(this).data("unit", unit);
                             $(this).data("price-setup", unit * unitPrice);
@@ -1080,8 +1080,11 @@
                 }
 
                 $("input[data-type='unit']").each(function () {
-                   total += $(this).data("unit") * $(this).data('unit-price');
-                   addBillingItem(this.name, this.type, this.value, $(this).data("label"), $(this).data("price-setup"), $(this).data("price-monthly"), "");
+                    var price = $(this).data("unit") * $(this).data('unit-price');
+                    if (!Number.isNaN(price)) {
+                        total += price;
+                    }
+                    addBillingItem(this.name, this.type, this.value, $(this).data("label"), $(this).data("price-setup"), $(this).data("price-monthly"), "");
                 });
 
                 $("select").each(function () {
@@ -1090,7 +1093,10 @@
                         if(selOpt.get(0).index > 0) {
                             addBillingItem(this.name, this.type, this.value, selOpt.data("label"), selOpt.data("price-setup"), selOpt.data("price-monthly"), "");
                         }
-                        total += selOpt.data("price-setup");
+                        var price = selOpt.data("price-setup");
+                        if (!Number.isNaN(price)) {
+                            total += price;
+                        }
                         monthly += selOpt.data("price-monthly");
                     }
                 });
@@ -1099,7 +1105,10 @@
                 $("input:checked").each(function () {
                     if ($(this).data("type") == "fixed") {
 
-                        total += $(this).data("price-setup");
+                        var price = $(this).data("price-setup");
+                        if (!Number.isNaN(price)) {
+                            total += price;
+                        }
                         monthly += $(this).data("price-monthly");
                         addBillingItem(this.name, this.type, this.value, $(this).data("label"), $(this).data("price-setup"), $(this).data("price-monthly"), "");
                       

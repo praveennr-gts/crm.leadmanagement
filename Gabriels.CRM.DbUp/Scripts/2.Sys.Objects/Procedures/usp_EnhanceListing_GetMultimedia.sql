@@ -22,7 +22,7 @@ BEGIN
 		,Caption
 		,[Type]
 	FROM [$ListingsDatabase$].[dbo].[Enhanced_ListingsMultimedia]  WITH (NOLOCK)
-	WHERE Replace(Idlisting,'-offline','') = Replace(@IdListing,'-offline','')
+	WHERE Idlisting = @IdListing
 		AND IdAccountGroup = @IdAccountGroup
     
 	RETURN @@ROWCOUNT

@@ -85,8 +85,6 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					{
 						RenameExchangeFolders = (arg.ToLower().Replace("renameexchangefolders:", "") == "y") ? true : false;
 					}
-
-
 					else if (arg.StartsWith("Token:"))
 					{
 						//IMPORTANT: do not lower the original string; use Encrypt 
@@ -100,6 +98,10 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					else if (arg.ToLower().StartsWith("isexchangeserversync:"))
 					{
 						Base.IsExchangeServerSync = Convert.ToBoolean(arg.ToLower().Replace("isexchangeserversync:", ""));
+					}
+					else if (arg.ToLower().StartsWith("isinitsync:"))
+					{
+						Base.InitializeSyncStateOnly = Convert.ToBoolean(arg.ToLower().Replace("isinitsync:", ""));
 					}
 				}
 				#endregion
@@ -122,6 +124,13 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					Base.IdAgent = appUser.IdAgent;
 					Base.IdAppUserContext = appUser.IdAppUserContext;
 					Base.AuthenticationToken = token;
+
+					// run initial sync only for users with no syncstate saved - except contacts, all other can be scheduled to 
+					// run more often ..
+
+					Base.InitializeSyncStateOnly = Base.InitializeSyncStateOnly
+						&& String.IsNullOrEmpty(appUser.ExchangeSyncLastModifiedToken);
+						
 
 					if (ClearExchangeFolder)
 					{
@@ -172,6 +181,12 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 									}
 									appUser.ExchangeSyncIdContactFolder = folderId;
 								}
+								// for contacts we will create or obtain the folder reference to initialize the syncronization
+								// we need to sync the entire folder first time - since "beg." of folder..
+								if (Base.InitializeSyncStateOnly)
+								{
+									return (int)ProcessCode.Success;
+								}									
 								return (int)(await ContactsProcessSyncAppUsers(ProcessedTimeStamp, appUser));
 								
 							}
@@ -219,7 +234,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					
 			try
 			{
-				ExchangeService service = await Service.ConnectToService(appUser, null);// new TraceListener());
+				ExchangeService service = await Service.ConnectToService(appUser, null); // new TraceListener());
 				if (service == null) return ProcessCode.CredentialsNotFound;
 
 				FolderId folderId = EwsUtility.GetWellKnownFolderIdByName(service, appUser.AuthenticationToken, folderName);
@@ -227,10 +242,23 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 				{
 					return ProcessCode.GetWellKnownFolderIdByName;
 				}
-				bool status = EwsUtility.ParseOutlookMailMessages(service, folderId, appUser, folderName);
+
+				if (Base.InitializeSyncStateOnly)
+				{
+					EwsUtility.SaveSyncLastModifiedToken(service, appUser.AuthenticationToken, folderId, ProcessedTimeStamp);
+					return ProcessCode.Success;
+
+				}
+
+				string syncState = !String.IsNullOrEmpty(appUser.ExchangeSyncLastModifiedToken)
+								  ? appUser.ExchangeSyncLastModifiedToken
+								  : null;
+
+				bool status = syncState == null || EwsUtility.ParseOutlookMailMessages(service, folderId, appUser, folderName, syncState);
+				
 				if (status)
 				{
-					EwsUtility.SaveMailFolderSyncState(service, appUser.AuthenticationToken, folderId, ProcessedTimeStamp, !String.IsNullOrEmpty(appUser.ExchangeSyncLastModifiedToken) ? appUser.ExchangeSyncLastModifiedToken : null);
+					EwsUtility.SaveSyncLastModifiedToken(service, appUser.AuthenticationToken, folderId, ProcessedTimeStamp, !String.IsNullOrEmpty(appUser.ExchangeSyncLastModifiedToken) ? appUser.ExchangeSyncLastModifiedToken : null);
 				}
 			}
 			catch (Exception ex)
@@ -307,14 +335,26 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 				if (service == null) return ProcessCode.CredentialsNotFound;
 
+				FolderId folderId = new FolderId(appUser.ExchangeSyncIdCalendar);
+
+				if (Base.InitializeSyncStateOnly)
+				{
+					EwsUtility.SaveSyncLastModifiedToken(service, appUser.AuthenticationToken, folderId, ProcessedTimeStamp);
+					return ProcessCode.Success;
+				}
+
+				string syncState = !String.IsNullOrEmpty(appUser.ExchangeSyncLastModifiedToken)
+									   ? appUser.ExchangeSyncLastModifiedToken
+									   : null;
 				List<CalendarEvent> crmEvents = CalendarEventController.GetEvents(appUser.AuthenticationToken);
 
 				if (crmEvents == null)
 				{
 					return ProcessCode.GetEventsError;
 
-				}
-				bool syncStatus = EwsUtility.SyncChangedOutlookAppointments(service, appUser, crmEvents);
+				}				
+
+				bool syncStatus = EwsUtility.SyncChangedOutlookAppointments(service, appUser, folderId, crmEvents, syncState);
 				if (!syncStatus)
 				{
 					return ProcessCode.SyncOutlookEventsError;
@@ -322,7 +362,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 				bool statusCreateOrUpdate = true;
 				var s = new DateTime();
 
-				if (appUser.ShouldSyncXceleratetoExchange || String.IsNullOrEmpty(appUser.ExchangeSyncIdCalendar))
+				if (appUser.ShouldSyncXceleratetoExchange)
 				{
 					bool validDate = false;
 
@@ -391,7 +431,8 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 				}
 				//if (statusCreateOrUpdate)
 				//{
-				EwsUtility.SaveSyncLastModifiedToken(service, appUser.AuthenticationToken, appUser.ExchangeSyncIdCalendar, ProcessedTimeStamp, !String.IsNullOrEmpty(appUser.ExchangeSyncLastModifiedToken) ? appUser.ExchangeSyncLastModifiedToken : null);
+				
+				EwsUtility.SaveSyncLastModifiedToken(service, appUser.AuthenticationToken, folderId, ProcessedTimeStamp, !String.IsNullOrEmpty(appUser.ExchangeSyncLastModifiedToken) ? appUser.ExchangeSyncLastModifiedToken : null);
 				//}else
 				//{
 				//    EwsUtility.SaveSyncLastModifiedToken(service, appUser.AuthenticationToken, appUser.ExchangeSyncIdCalendar, null, !String.IsNullOrEmpty(appUser.ExchangeSyncLastModifiedToken) ? appUser.ExchangeSyncLastModifiedToken : null);
@@ -429,7 +470,13 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					return ProcessCode.GetContactsError;
 				}
 
-				bool syncSucess = EwsUtility.SyncChangedOutlookContacts(service, appUser, crmContacts.ToList());
+				FolderId folderId = new FolderId(appUser.ExchangeSyncIdContactFolder);
+								
+				string syncState = !String.IsNullOrEmpty(appUser.ExchangeSyncLastModifiedToken)
+								  ? appUser.ExchangeSyncLastModifiedToken
+								  : null;
+
+				bool syncSucess = EwsUtility.SyncChangedOutlookContacts(service, appUser, folderId, crmContacts.ToList(), syncState);
 
 				if (!syncSucess)
 				{
@@ -495,7 +542,8 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 				//if (statusCreateOrUpdate)
 				//{
-				EwsUtility.SaveSyncLastModifiedToken(service, appUser.AuthenticationToken, appUser.ExchangeSyncIdContactFolder, ProcessedTimeStamp, !String.IsNullOrEmpty(appUser.ExchangeSyncLastModifiedToken) ? appUser.ExchangeSyncLastModifiedToken : null);
+				
+					EwsUtility.SaveSyncLastModifiedToken(service, appUser.AuthenticationToken, folderId, ProcessedTimeStamp, !String.IsNullOrEmpty(appUser.ExchangeSyncLastModifiedToken) ? appUser.ExchangeSyncLastModifiedToken : null);
 				//}
 				//else
 				//{
@@ -511,8 +559,6 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 			return ProcessCode.Success;
 		}
-
-
 		static async Task<ProcessCode> EmptyExchangeFolder(AppUser appUser, bool deleteExchangeFolder = false)
 		{
 			bool status = false;
@@ -542,7 +588,6 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 			return ProcessCode.Success;
 		}
-
 		private static ProcessCode RenameUserFolders()
 		{
 			List<AppUser> users = AppUserController.GetRenameExchangeFolderAppUsers();

@@ -316,7 +316,7 @@ namespace LeadManagement
 				}
 
 				config.Current.Add("AdminMode", curLoginUser != null && curLoginUser.RecordType == RecordType.Broker);
-				config.Current.Add(nameof(WebsiteConfigurationProvider.IsMobile), WebsiteConfigurationProvider.IsMobile);
+				config.Current.Add("isMobile", WebsiteConfigurationProvider.IsMobile);
 
 				configuration = ConfigurationBL.GetJsonConfiguration(config);
 

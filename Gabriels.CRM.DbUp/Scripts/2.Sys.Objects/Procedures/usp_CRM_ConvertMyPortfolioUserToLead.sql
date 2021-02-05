@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_ConvertMyPortfolioUserToLead') IS NOT NULL
-	DROP PROCEDURE usp_CRM_ConvertMyPortfolioUserToLead
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_ConvertMyPortfolioUserToLead] ---397557,493,495,493,1
+CREATE OR ALTER PROCEDURE  [dbo].[usp_CRM_ConvertMyPortfolioUserToLead] 
 	@IdUser INT
 	,@IdWebsite INT
 	,@IdAccount INT
@@ -209,6 +205,7 @@ BEGIN
 					)
 				OR a.IsAgentTag = 0
 				)
+			AND a.Title IS NULL
 
 		IF @IdTag < 1
 			SELECT @IdTag = IdTag

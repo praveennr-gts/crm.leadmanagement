@@ -75,10 +75,12 @@ BEGIN
 		FROM Lead WITH (NOLOCK)
 		WHERE IdLead = @IdLead
 
+	
+
 	------------------------------------------------------------------------------------------------------
 	-- Update Lead
 	------------------------------------------------------------------------------------------------------
-	IF @IdLead IS NOT NULL
+	IF @IdLead IS NOT NULL AND EXISTS(SELECT TOP 1 1 FROM dbo.Contact WHERE IdContact = @IdContact AND Active = 1)
 	BEGIN
 		DECLARE @CurrentStatus AS INT
 

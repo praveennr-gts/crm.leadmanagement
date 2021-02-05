@@ -1,7 +1,8 @@
-﻿using Gabriels.CRM.Common.Authorization;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Configuration;
+using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.LeadManagement.ajax;
 using System;
 using System.Collections.Generic;
-using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 
 namespace LeadManagement.ajax
 {

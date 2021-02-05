@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Files;
 using Gabriels.CRM.BusinessLayer.TimeZone;
@@ -24,11 +25,16 @@ namespace Gabriels.CRM.BusinessLayer.Files
 			_applicationUserProvider = applicationUserProvider;
 		}
 
-		public async Task<IEnumerable<UploadedFile>> GetFilesAsync(int idFileType, string tag, int? idParentFile, string idListing = "")
+		public async Task<IEnumerable<UploadedFile>> GetFilesAsync(IEnumerable<int> idFileTypes, string tag, int? idParentFile, string idListing = "")
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var uploadedFilesInfo = await _filesDAL.GetFilesAsync(user.CurrentContext.IdAppUserContext, idFileType, 
-				tag, idParentFile, idListing);
+			var uploadedFilesInfo = await _filesDAL.GetFilesAsync(user.CurrentContext.IdAppUserContext,
+				(idFileTypes ?? new List<int>())
+					.ToList()
+					.ConvertAll(item => new DataAccessLayer.Entities.Common.IntValueInfo { Value = item }), 
+				tag,
+				idParentFile,
+				idListing);
 			var uploadedFiles = Mapper.Map<IEnumerable<UploadedFile>>(uploadedFilesInfo).ToList();
 
 			foreach (var file in uploadedFiles)
@@ -62,7 +68,7 @@ namespace Gabriels.CRM.BusinessLayer.Files
 				file.DateCreated = (DateTime) _timeZoneBL.ConvertToLocalDateTime(file.DateCreated, user.UTCOffsetMinutes);
 			}
 
-			if (string.IsNullOrEmpty(tag) || tag.ToLower() != "template_studio" || idFileType != ((int) FileType.Image))
+			if (string.IsNullOrEmpty(tag) || tag.ToLower() != "template_studio" || !idFileTypes.Contains((int) FileType.Image))
 			{
 				return uploadedFiles;
 			}
@@ -87,10 +93,12 @@ namespace Gabriels.CRM.BusinessLayer.Files
 			return uploadedFiles;
 		}
 
-		public async Task<IEnumerable<string>> GetFileTagsAsync(int idFileType)
+		public async Task<IEnumerable<string>> GetFileTagsAsync(IEnumerable<int> idFileTypes)
 		{
+			
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _filesDAL.GetFileTagsAsync(user.CurrentContext.IdAppUserContext, idFileType);
+			return await _filesDAL.GetFileTagsAsync(user.CurrentContext.IdAppUserContext, (idFileTypes ?? new List<int>()).ToList()
+					.ConvertAll(item => new DataAccessLayer.Entities.Common.IntValueInfo { Value = item }));
 		}
 
 		public async Task<UploadedFile> CreateFileAsync(int idFileType, int idParentFile, string fileName, string url, string tag)

@@ -382,6 +382,24 @@ BEGIN
 			)
 
 	DELETE a
+	FROM SellerListingPreference a
+	INNER JOIN Contact b ON a.IdContact = b.IdContact
+	WHERE b.IdAccountGroup = @IdAccountGroup
+		AND b.IdAccount IN (
+			SELECT IdAccount
+			FROM @IdAccounts
+			)
+
+	DELETE a
+	FROM RenterListingPreference a
+	INNER JOIN Contact b ON a.IdContact = b.IdContact
+	WHERE b.IdAccountGroup = @IdAccountGroup
+		AND b.IdAccount IN (
+			SELECT IdAccount
+			FROM @IdAccounts
+			)
+
+	DELETE a
 	FROM RenterPreference a
 	INNER JOIN Contact b ON a.IdContact = b.IdContact
 	WHERE b.IdAccountGroup = @IdAccountGroup
@@ -391,7 +409,7 @@ BEGIN
 			)
 
 	DELETE a
-	FROM RenterBudget a
+	FROM LandlordPreference a
 	INNER JOIN Contact b ON a.IdContact = b.IdContact
 	WHERE b.IdAccountGroup = @IdAccountGroup
 		AND b.IdAccount IN (
@@ -400,7 +418,7 @@ BEGIN
 			)
 
 	DELETE a
-	FROM LandlordPreference a
+	FROM LandlordListingPreference a
 	INNER JOIN Contact b ON a.IdContact = b.IdContact
 	WHERE b.IdAccountGroup = @IdAccountGroup
 		AND b.IdAccount IN (
@@ -570,4 +588,3 @@ GRANT EXEC
 	ON usp_CRM_RemoveInActiveClientData
 	TO CRM
 GO
-
