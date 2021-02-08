@@ -1,1 +1,1 @@
-﻿<%@ WebHandler Language="C#" CodeBehind="AuthenticationHandler.ashx.cs" Class="Gabriels.CRM.LeadManagement.ajax.AuthenticationHandler" %>
+﻿<%@ WebHandler Language="C#" CodeBehind="AuthenticationHandler.ashx.cs" Class="LeadManagement.ajax.AuthenticationHandler" %>

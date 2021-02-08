@@ -1,14 +1,15 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using LeadManagement.ajax;
+using Gabriels.CRM.LeadManagement;
 using LeadManagement.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
 using System.Web;
+using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
-namespace Gabriels.CRM.LeadManagement.ajax
+namespace LeadManagement.ajax
 {
 	/// <summary>
 	/// Summary description for AuthenticationHandler
