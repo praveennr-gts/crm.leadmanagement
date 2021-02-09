@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
@@ -15,12 +16,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Api
 		private readonly IContactsDAL _contactsDAL;
 		private readonly IAccountBL _accountBL;
 		private readonly IContactsApiGetter _contactsApiGetter;
+		private readonly IApplicationUserProvider _applicationUserProvider;
 
-		public ContactsApiBL(IContactsDAL contactsDAL, IAccountBL accountBL, IContactsApiGetter contactsApiGetter)
+		public ContactsApiBL(IContactsDAL contactsDAL, IAccountBL accountBL, IContactsApiGetter contactsApiGetter, IApplicationUserProvider applicationUserProvider)
 		{
 			_contactsDAL = contactsDAL;
 			_accountBL = accountBL;
 			_contactsApiGetter = contactsApiGetter;
+			_applicationUserProvider = applicationUserProvider;
 		}
 
 		public async Task<Tuple<IEnumerable<ContactESInfo>, string, long>> GetContactsAsync(string accountHierarchy,

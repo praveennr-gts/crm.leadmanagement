@@ -3,6 +3,7 @@ using Gabriels.CRM.ApplicationService.Models;
 using Gabriels.CRM.ApplicationService.Utilities;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts.Api;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
 using log4net;
 using System;
@@ -10,6 +11,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Web.Http;
+using Gabriels.CRM.BusinessLayer.Authorization;
+using Gabriels.CRM.BusinessLayer.Security;
+using Gabriels.CRM.DataAccessLayerContracts.Account;
 
 namespace Gabriels.CRM.ApplicationService.Controllers
 {
@@ -20,23 +24,21 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		private const int Size = 100;
 		private static readonly ILog Logger = LogManager.GetLogger("ApplicationServiceExceptionLogger");
 
-		private readonly IContactsApiBL _contactsApiBL;
-		private readonly IAccountBL _accountBL;
-		private readonly IDynamicDataProviderFactory _dynamicDataProviderFactory;
+		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
-		/// <summary>
-		/// Contacts API controller's constructor.
-		/// where we inject the necessary DLLs
-		/// </summary>
-		/// <param name="contactsApiBL"></param>
-		/// <param name="accountBL"></param>
-		/// <param name="dynamicDataProviderFactory"></param>
-		public DeletedContactsController(IContactsApiBL contactsApiBL, IAccountBL accountBL,
-			IDynamicDataProviderFactory dynamicDataProviderFactory)
+		private IAccountBL AccountBL { get; set; }
+
+		private IContactsApiBL ContactsApiBL { get; set; }
+
+		private IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
+
+		public DeletedContactsController(AccountBL accountBL, IContactsApiBL contactsApiBL,
+			IDynamicDataProviderFactory dynamicDataProviderFactory, ApplicationUserProvider applicationUserProvider)
 		{
-			_contactsApiBL = contactsApiBL;
-			_accountBL = accountBL;
-			_dynamicDataProviderFactory = dynamicDataProviderFactory;
+			AccountBL = accountBL;
+			ContactsApiBL = contactsApiBL;
+			DynamicDataProviderFactory = dynamicDataProviderFactory;
+			ApplicationUserProvider = applicationUserProvider;
 		}
 
 		#region GetDeletedContacts API calls
@@ -148,15 +150,15 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			try
 			{
 				var isAuthenticated = await AuthenticationManager.AuthenticateApiUserByExternalToken(Logger,
-					_dynamicDataProviderFactory, _accountBL, externalAuthenticationToken);
+					DynamicDataProviderFactory, AccountBL, externalAuthenticationToken);
 				if (isAuthenticated)
 				{
 					var applicationUser = AuthenticationManager.GetApplicationUserFromCache(Logger,
-						_dynamicDataProviderFactory, externalAuthenticationToken);
+						DynamicDataProviderFactory, externalAuthenticationToken);
 					startDate = startDate.Date;
 					endDate = endDate.Date;
 
-					var result = await _contactsApiBL.GetDeletedContactsAsync(applicationUser.CurrentContext
+					var result = await ContactsApiBL.GetDeletedContactsAsync(applicationUser.CurrentContext
 						.IdAppUserContext, agentEmail, startDate, endDate, from, size);
 
 					var deletedContacts = result.Item1?.ToList() ?? new List<int>();

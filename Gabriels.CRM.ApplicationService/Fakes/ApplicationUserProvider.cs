@@ -1,15 +1,28 @@
-﻿using Gabriels.CRM.BusinessLayer.Account;
+﻿using System.Diagnostics;
+using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Utilities;
-using Gabriels.CRM.ModuleContainer;
 using System.Web;
 
 namespace Gabriels.CRM.ApplicationService
 {
 	public class ApplicationUserProvider : IApplicationUserProvider
 	{
+		private readonly IAccountBL _accountBL;
+		private readonly IDynamicDataProviderFactory _dynamicDataProviderFactory;
+
+		public ApplicationUserProvider()
+		{
+		}
+
+		public ApplicationUserProvider(IAccountBL accountBL, IDynamicDataProviderFactory dynamicDataProviderFactory)
+		{
+			_accountBL = accountBL;
+			_dynamicDataProviderFactory = dynamicDataProviderFactory;
+		}
+
 		public ApplicationUser GetApplicationUser()
 		{
 			var idWebsite = 0;
@@ -22,19 +35,20 @@ namespace Gabriels.CRM.ApplicationService
 					int.TryParse(requestQueryString["idWebsite"], out idWebsite);
 				}
 
-				if (requestQueryString.HasKeys() && !string.IsNullOrEmpty(requestQueryString["ExternalAuthenticationToken"]))
+				if (requestQueryString.HasKeys() &&
+				    !string.IsNullOrEmpty(requestQueryString["ExternalAuthenticationToken"]))
 				{
 					externalAuthenticationToken = requestQueryString["ExternalAuthenticationToken"];
-					var applicationUser = AsyncPump.Run(() => Container.Resolve<IAccountBL>()
+					var applicationUser = AsyncPump.Run(() => _accountBL
 						.GetApplicationUserInfoByExternalTokenAsync(externalAuthenticationToken));
-					Container.Resolve<IDynamicDataProviderFactory>()
-						.CacheDataProvider[$"applicationUser_{externalAuthenticationToken}"] = applicationUser;
+					_dynamicDataProviderFactory.CacheDataProvider[$"applicationUser_{externalAuthenticationToken}"] =
+						applicationUser;
 				}
 			}
 
 			var appUser = !string.IsNullOrWhiteSpace(externalAuthenticationToken)
-				? (ApplicationUser) Container.Resolve<IDynamicDataProviderFactory>()
-					.CacheDataProvider[$"applicationUser_{externalAuthenticationToken}"]
+				? (ApplicationUser) _dynamicDataProviderFactory.CacheDataProvider[
+					$"applicationUser_{externalAuthenticationToken}"]
 				: null;
 			return appUser ?? new ApplicationUser
 			{
@@ -47,3 +61,4 @@ namespace Gabriels.CRM.ApplicationService
 		}
 	}
 }
+

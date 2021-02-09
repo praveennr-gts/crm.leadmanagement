@@ -9,6 +9,7 @@ using Gabriels.CRM.BusinessLayer.Campaigns;
 using Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.Contacts.Api;
 using Gabriels.CRM.BusinessLayer.Contacts.Getters;
 using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata;
 using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract;
@@ -222,7 +223,7 @@ namespace Gabriels.CRM.BusinessLayer
 
 			// Contacts API
 			builder.RegisterType<ContactsApiGetter>().As<IContactsApiGetter>();
-			//builder.RegisterType<ScrollApiUtility>().As<IScrollApiUtility>();
+			builder.RegisterType<ContactsApiBL>().As<IContactsApiBL>();
 
 		}
 	}

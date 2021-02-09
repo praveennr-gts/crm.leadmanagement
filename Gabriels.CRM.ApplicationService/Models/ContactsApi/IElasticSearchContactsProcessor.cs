@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.ApplicationService.Models.ContactsApi
 {
-	interface IElasticSearchContactsProcessor
+	public interface IElasticSearchContactsProcessor
 	{
 		Task<IEnumerable<Contact>> ProcessContactsESInfo(IEnumerable<ContactESInfo> list);
 	}

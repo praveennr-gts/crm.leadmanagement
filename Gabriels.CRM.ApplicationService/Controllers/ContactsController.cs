@@ -5,6 +5,7 @@ using Gabriels.CRM.ApplicationService.Models.ContactsApi;
 using Gabriels.CRM.ApplicationService.Utilities;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts.Api;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
 using log4net;
 using System;
@@ -22,10 +23,19 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		private const int Size = 100;
 		private static readonly ILog Logger = LogManager.GetLogger("ApplicationServiceExceptionLogger");
 
-		private readonly IContactsApiBL _contactsApiBL;
-		private readonly IAccountBL _accountBL;
-		private readonly IDynamicDataProviderFactory _dynamicDataProviderFactory;
-		private readonly IElasticSearchContactsProcessor _elasticSearchContactsProcessor;
+		public IApplicationUserProvider ApplicationUserProvider { get; set; }
+
+		public IAccountBL AccountBL { get; set; }
+
+		public IContactsApiBL ContactsApiBL { get; set; }
+
+		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
+
+		public IElasticSearchContactsProcessor ElasticSearchContactsProcessor { get; set; }
+
+		public ContactsController()
+		{
+		}
 
 		/// <summary>
 		/// Contacts API controller's constructor.
@@ -37,9 +47,9 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		public ContactsController(IContactsApiBL contactsApiBL, IAccountBL accountBL,
 			IDynamicDataProviderFactory dynamicDataProviderFactory)
 		{
-			_contactsApiBL = contactsApiBL;
-			_accountBL = accountBL;
-			_dynamicDataProviderFactory = dynamicDataProviderFactory;
+			ContactsApiBL = contactsApiBL;
+			AccountBL = accountBL;
+			DynamicDataProviderFactory = dynamicDataProviderFactory;
 
 			var contactProfile = new ContactsMapperProfile();
 			var mapperConfiguration = new MapperConfiguration(cfg =>
@@ -49,7 +59,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			});
 
 			var mapper = mapperConfiguration.CreateMapper();
-			_elasticSearchContactsProcessor = new ElasticSearchContactsProcessor(_accountBL, mapper);
+			ElasticSearchContactsProcessor = new ElasticSearchContactsProcessor(AccountBL, mapper);
 		}
 
 		/// <summary>
@@ -159,19 +169,19 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			try
 			{
 				var isAuthenticated = await AuthenticationManager.AuthenticateApiUserByExternalToken(Logger,
-					_dynamicDataProviderFactory, _accountBL, externalAuthenticationToken);
+					DynamicDataProviderFactory, AccountBL, externalAuthenticationToken);
 				if (isAuthenticated)
 				{
 					var applicationUser = AuthenticationManager.GetApplicationUserFromCache(Logger,
-						_dynamicDataProviderFactory, externalAuthenticationToken);
+						DynamicDataProviderFactory, externalAuthenticationToken);
 					startDate = startDate.Date;
 					endDate = endDate.Date;
 
-					var result = await _contactsApiBL.GetContactsAsync(applicationUser.AccountHierarchy, agentEmail,
+					var result = await ContactsApiBL.GetContactsAsync(applicationUser.AccountHierarchy, agentEmail,
 						startDate, endDate, from, size);
 
 					var contacts = (result?.Item1 != null && result.Item1.Any()
-						? await _elasticSearchContactsProcessor.ProcessContactsESInfo(result.Item1.ToList())
+						? await ElasticSearchContactsProcessor.ProcessContactsESInfo(result.Item1.ToList())
 						: new List<Contact>()).ToList();
 					var total = contacts.Count;
 					var scrollId = !string.IsNullOrWhiteSpace(result?.Item2) ? result.Item2 : string.Empty;
@@ -220,13 +230,13 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			try
 			{
 				var isAuthenticated = await AuthenticationManager.AuthenticateApiUserByExternalToken(Logger,
-					_dynamicDataProviderFactory, _accountBL, externalAuthenticationToken);
+					DynamicDataProviderFactory, AccountBL, externalAuthenticationToken);
 				if (isAuthenticated)
 				{
-					var result = await _contactsApiBL.GetContactsWithScrollAsync(scrollId);
+					var result = await ContactsApiBL.GetContactsWithScrollAsync(scrollId);
 
 					var contacts = (result.Item1.Any()
-						? await _elasticSearchContactsProcessor.ProcessContactsESInfo(result.Item1.ToList())
+						? await ElasticSearchContactsProcessor.ProcessContactsESInfo(result.Item1.ToList())
 						: new List<Contact>()).ToList();
 
 					return new ProcessResultContacts
