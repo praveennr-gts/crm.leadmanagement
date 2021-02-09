@@ -39,7 +39,7 @@ namespace Gabriels.CRM.ESUp.MigrationCore
 			return result;
 		}
 
-		public async Task<bool> Rollback()
+		public bool Rollback()
 		{
 			throw new NotImplementedException();
 		}

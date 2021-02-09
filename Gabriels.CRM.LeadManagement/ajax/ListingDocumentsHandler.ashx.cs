@@ -130,7 +130,7 @@ namespace LeadManagement.ajax
 							await MyMarketingMattersBL.GetMyMarketingMattersAsync(currentUser.IdAccountGroup,
 								currentUser.IdAccount);
 
-						var responseData = await MyMarketingMattersBL.PunchoutToPortalAndGetRedirectUrl(urlHost,
+						var responseData = MyMarketingMattersBL.PunchoutToPortalAndGetRedirectUrl(urlHost,
 							artworkUrl, returnUrl, idDocument, supplierPartId, buyerSessionId, currentUser, myMarketingMatters);
 
 						return new ProcessActionResult

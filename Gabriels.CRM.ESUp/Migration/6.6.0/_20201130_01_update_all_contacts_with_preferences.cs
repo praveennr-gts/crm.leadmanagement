@@ -45,7 +45,7 @@ namespace Gabriels.CRM.ESUp.Migration._6._6._0
 
 		public override async Task ProcessContact(dynamic contact)
 		{
-			//await esDAL.IndexAsync(contact);
+			await esDAL.IndexAsync(contact);
 		}
 	}
 }
