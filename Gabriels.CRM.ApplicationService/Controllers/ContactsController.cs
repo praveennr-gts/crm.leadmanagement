@@ -2,7 +2,6 @@
 using Gabriels.CRM.ApplicationService.Controllers.FilterAttributes;
 using Gabriels.CRM.ApplicationService.Models;
 using Gabriels.CRM.ApplicationService.Models.ContactsApi;
-using Gabriels.CRM.ApplicationService.Utilities;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts.Api;
 using Gabriels.CRM.Common.Authorization;
@@ -25,41 +24,27 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
-		public IAccountBL AccountBL { get; set; }
-
 		public IContactsApiBL ContactsApiBL { get; set; }
-
-		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 
 		public IElasticSearchContactsProcessor ElasticSearchContactsProcessor { get; set; }
 
-		public ContactsController()
-		{
-		}
+		public IExternalAuthorizationBL ExternalAuthorizationBL { get; set; }
 
 		/// <summary>
 		/// Contacts API controller's constructor.
 		/// where we inject the necessary DLLs
 		/// </summary>
 		/// <param name="contactsApiBL"></param>
-		/// <param name="accountBL"></param>
-		/// <param name="dynamicDataProviderFactory"></param>
-		public ContactsController(IContactsApiBL contactsApiBL, IAccountBL accountBL,
-			IDynamicDataProviderFactory dynamicDataProviderFactory)
+		/// <param name="applicationUserProvider"></param>
+		/// <param name="externalAuthorizationBL"></param>
+		public ContactsController(IContactsApiBL contactsApiBL, IApplicationUserProvider applicationUserProvider,
+			IExternalAuthorizationBL externalAuthorizationBL)
 		{
 			ContactsApiBL = contactsApiBL;
-			AccountBL = accountBL;
-			DynamicDataProviderFactory = dynamicDataProviderFactory;
+			ApplicationUserProvider = applicationUserProvider;
+			ExternalAuthorizationBL = externalAuthorizationBL;
 
-			var contactProfile = new ContactsMapperProfile();
-			var mapperConfiguration = new MapperConfiguration(cfg =>
-			{
-				cfg.AddProfile(contactProfile);
-				cfg.ValidateInlineMaps = false;
-			});
-
-			var mapper = mapperConfiguration.CreateMapper();
-			ElasticSearchContactsProcessor = new ElasticSearchContactsProcessor(AccountBL, mapper);
+			ElasticSearchContactsProcessor = new ElasticSearchContactsProcessor(ExternalAuthorizationBL);
 		}
 
 		/// <summary>
@@ -168,12 +153,9 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			            $"    Page Size :: {size} ::" + Environment.NewLine);
 			try
 			{
-				var isAuthenticated = await AuthenticationManager.AuthenticateApiUserByExternalToken(Logger,
-					DynamicDataProviderFactory, AccountBL, externalAuthenticationToken);
-				if (isAuthenticated)
+				var applicationUser = ApplicationUserProvider.GetApplicationUser();
+				if (applicationUser != null)
 				{
-					var applicationUser = AuthenticationManager.GetApplicationUserFromCache(Logger,
-						DynamicDataProviderFactory, externalAuthenticationToken);
 					startDate = startDate.Date;
 					endDate = endDate.Date;
 
@@ -229,9 +211,8 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			            $"    ScrollId :: {scrollId} ::" + Environment.NewLine);
 			try
 			{
-				var isAuthenticated = await AuthenticationManager.AuthenticateApiUserByExternalToken(Logger,
-					DynamicDataProviderFactory, AccountBL, externalAuthenticationToken);
-				if (isAuthenticated)
+				var applicationUser = ApplicationUserProvider.GetApplicationUser();
+				if (applicationUser != null)
 				{
 					var result = await ContactsApiBL.GetContactsWithScrollAsync(scrollId);
 

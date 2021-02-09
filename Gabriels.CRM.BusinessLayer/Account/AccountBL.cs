@@ -7,7 +7,6 @@ using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Serialization;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
@@ -33,14 +32,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private readonly IEncryptor _encryptor;
 		private readonly IDecryptor _decryptor;
 		private readonly IEWSDAL _ewsDAL;
-		private readonly IDynamicDataProviderFactory _dynamicDataProviderFactory;
-
-		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL, IDecryptor decryptor)
-		{
-			_accountDAL = accountDAL;
-			_authorizationBL = authorizationBL;
-			_decryptor = decryptor;
-		}
 
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
 			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher)
@@ -50,14 +41,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_applicationUserProvider = applicationUserProvider;
 			_timeZoneBL = timeZoneBL;
 			_md5Hasher = md5Hasher;
-		}
-
-		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
-			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher,
-			IDynamicDataProviderFactory dynamicDataProviderFactory) : this(accountDAL, authorizationBL,
-			applicationUserProvider, timeZoneBL, md5Hasher)
-		{
-			_dynamicDataProviderFactory = dynamicDataProviderFactory;
 		}
 
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
@@ -74,30 +57,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_ewsDAL = ewsDAL;
 		}
 
-		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
-			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher,
-			IEncryptor encryptor, IDecryptor decryptor, IEWSDAL ewsDAL,
-			IDynamicDataProviderFactory dynamicDataProviderFactory)
-		{
-			_accountDAL = accountDAL;
-			_authorizationBL = authorizationBL;
-			_applicationUserProvider = applicationUserProvider;
-			_timeZoneBL = timeZoneBL;
-			_md5Hasher = md5Hasher;
-			_encryptor = encryptor;
-			_decryptor = decryptor;
-			_ewsDAL = ewsDAL;
-			_dynamicDataProviderFactory = dynamicDataProviderFactory;
-		}
-
 		public async Task<ApplicationUser> GetApplicationUserInfoByTokenAsync(string token)
 		{
 			return await GetApplicationUserFromApplicationUserInfoAsync(await _accountDAL.GetApplicationUserInfoByTokenAsync(token));
-		}
-
-		public async Task<ApplicationUser> GetApplicationUserInfoByExternalTokenAsync(string token)
-		{
-			return await GetApplicationUserFromApplicationUserInfoAsync(await _accountDAL.GetApplicationUserInfoByExternalTokenAsync(token));
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByEmailAsync(string email)
@@ -197,12 +159,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return Mapper.Map<Agent>(agentInfo);
 		}
 
-		public async Task<string> GetAgentIdByAgentEmailAsync(string email)
-		{
-			var agentInfo = await _accountDAL.GetAgentByAgentEmailAsync(email);
-			return agentInfo?.IdAgent;
-		}
-
 		public bool IsAccountDataMatchedByCurrentContext(int idAccountGroup, int idAccount, string idAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -239,7 +195,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string contactEmail = null, string contactMobile = null, string contactWebsite = null,
 			string profileImageUrl = null, string profileRoundelImageUrl = null,
 			decimal? salesGoal = null, decimal? rentalsGoal = null,
-			double? salesCommissionGoal = null, double? rentalsCommissionGoal = null, bool followUpSMS = false,
+			double? salesCommissionGoal = null, double? rentalsCommissionGoal = null, bool followUpSms = false,
 			bool followUpEmail = false, bool followUpCalendar = false, bool includeMyListingInDailyQuickLook = false,
 			bool authorizeLogInAs = false, string googleSyncEnabledStartDate = null, bool? exchangeAutoSyncEnabled = null)
 		{
@@ -253,7 +209,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 						exchangeServer, leadRoutingEnabled, instagramUrl, contactEmail, contactMobile, contactWebsite,
 						profileImageUrl, profileRoundelImageUrl,
 						salesGoal, rentalsGoal, salesCommissionGoal, rentalsCommissionGoal,
-						followUpSMS, followUpEmail, followUpCalendar, includeMyListingInDailyQuickLook,
+						followUpSms, followUpEmail, followUpCalendar, includeMyListingInDailyQuickLook,
 						authorizeLogInAs, googleSyncEnabledStartDate, exchangeAutoSyncEnabled) > 0;
 		}
 
@@ -295,14 +251,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			if (idAppUsers.IsNullOrEmpty()) return Enumerable.Empty<ApplicationUser>();
 
 			var result = await _accountDAL.GetApplicationUsersByIdsAsync((idAppUsers ?? new List<int>()).ToList()
-				.ConvertAll(item => new DataAccessLayer.Entities.Common.IntValueInfo { Value = item }));
+				.ConvertAll(item => new IntValueInfo { Value = item }));
 
-			return Mapper.Map<IEnumerable<ApplicationUser>>(result);
-		}
-
-		public async Task<IEnumerable<ApplicationUser>> GetApplicationUsersByIdAgentsAsync(IEnumerable<string> idAgents)
-		{
-			var result = await _accountDAL.GetApplicationUsersByIdAgentsAsync(idAgents);
 			return Mapper.Map<IEnumerable<ApplicationUser>>(result);
 		}
 

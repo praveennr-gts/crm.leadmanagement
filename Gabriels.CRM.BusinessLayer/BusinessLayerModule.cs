@@ -224,6 +224,7 @@ namespace Gabriels.CRM.BusinessLayer
 			// Contacts API
 			builder.RegisterType<ContactsApiGetter>().As<IContactsApiGetter>();
 			builder.RegisterType<ContactsApiBL>().As<IContactsApiBL>();
+			builder.RegisterType<ExternalAuthorizationBL>().As<IExternalAuthorizationBL>();
 
 		}
 	}

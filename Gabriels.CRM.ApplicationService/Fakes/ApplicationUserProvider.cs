@@ -5,21 +5,18 @@ using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Utilities;
 using System.Web;
+using Gabriels.CRM.BusinessLayer.Contacts.Api;
 
 namespace Gabriels.CRM.ApplicationService
 {
 	public class ApplicationUserProvider : IApplicationUserProvider
 	{
-		private readonly IAccountBL _accountBL;
+		private readonly IExternalAuthorizationBL _externalAuthorizationBL;
 		private readonly IDynamicDataProviderFactory _dynamicDataProviderFactory;
 
-		public ApplicationUserProvider()
+		public ApplicationUserProvider(IExternalAuthorizationBL externalAuthorizationBL, IDynamicDataProviderFactory dynamicDataProviderFactory)
 		{
-		}
-
-		public ApplicationUserProvider(IAccountBL accountBL, IDynamicDataProviderFactory dynamicDataProviderFactory)
-		{
-			_accountBL = accountBL;
+			_externalAuthorizationBL = externalAuthorizationBL;
 			_dynamicDataProviderFactory = dynamicDataProviderFactory;
 		}
 
@@ -39,8 +36,8 @@ namespace Gabriels.CRM.ApplicationService
 				    !string.IsNullOrEmpty(requestQueryString["ExternalAuthenticationToken"]))
 				{
 					externalAuthenticationToken = requestQueryString["ExternalAuthenticationToken"];
-					var applicationUser = AsyncPump.Run(() => _accountBL
-						.GetApplicationUserInfoByExternalTokenAsync(externalAuthenticationToken));
+					var applicationUser = AsyncPump.Run(() => _externalAuthorizationBL
+							.GetApplicationUserInfoByExternalTokenAsync(externalAuthenticationToken));
 					_dynamicDataProviderFactory.CacheDataProvider[$"applicationUser_{externalAuthenticationToken}"] =
 						applicationUser;
 				}

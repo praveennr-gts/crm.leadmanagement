@@ -14,8 +14,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 	{
 		Task<ApplicationUser> GetApplicationUserInfoByTokenAsync(string token);
 
-		Task<ApplicationUser> GetApplicationUserInfoByExternalTokenAsync(string token);
-
 		Task<ApplicationUser> GetApplicationUserInfoByEmailAsync(string email);
 
 		Task<ApplicationUser> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password);
@@ -27,8 +25,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		Task<Website> GetAccountWebsiteInfoAsync(int idAccountGroup, int idAccount);
 
 		Task<Agent> GetAgentByIdAppUserContextAsync(int idAppUserContext);
-
-		Task<string> GetAgentIdByAgentEmailAsync(string email);
 
 		Task<Agent> GetAgentInfoByIdListingAndIdAppUserAsync(string idListing);
 
@@ -60,8 +56,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		Task<RentalsPipeline> GetRentalsPipelineInfoAsync(DateTime startDate, DateTime endDate);
 
 		Task<IEnumerable<ApplicationUser>> GetApplicationUsersByIdsAsync(IEnumerable<int> idAppUsers);
-
-		Task<IEnumerable<ApplicationUser>> GetApplicationUsersByIdAgentsAsync(IEnumerable<string> idAgents);
 
 		Task<Tuple<IEnumerable<Agent>, int>> GetAgentsByTeamAsync(string idTeam, string searchTerm, int? maxNoOfAgents);
 		Task<IEnumerable<Agent>> GetAgentsByTeamLeaderAsync(string searchTerm, int maxNoOfAgents);

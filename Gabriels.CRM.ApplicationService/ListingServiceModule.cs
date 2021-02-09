@@ -8,7 +8,7 @@ namespace Gabriels.CRM.ApplicationService
 	{
 		protected override void Load(ContainerBuilder builder)
 		{
-			builder.RegisterType<ApplicationUserProvider>().As<IApplicationUserProvider>();
+			builder.RegisterType<ApplicationUserProvider>().As<IApplicationUserProvider>().SingleInstance();
 		}
 	}
 }

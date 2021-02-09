@@ -1,5 +1,5 @@
 ﻿using AutoMapper;
-using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Contacts.Api;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using System;
 using System.Collections.Generic;
@@ -10,13 +10,20 @@ namespace Gabriels.CRM.ApplicationService.Models.ContactsApi
 {
 	public class ElasticSearchContactsProcessor : IElasticSearchContactsProcessor
 	{
-		private readonly IAccountBL _accountBL;
+		private readonly IExternalAuthorizationBL _externalAuthorizationBL;
 		private readonly IMapper _mapper;
 
-		public ElasticSearchContactsProcessor(IAccountBL accountBL, IMapper mapper)
+		public ElasticSearchContactsProcessor(IExternalAuthorizationBL externalAuthorizationBL)
 		{
-			_accountBL = accountBL;
-			_mapper = mapper;
+			_externalAuthorizationBL = externalAuthorizationBL;
+
+			var contactProfile = new ContactsMapperProfile();
+			var mapperConfiguration = new MapperConfiguration(cfg =>
+			{
+				cfg.AddProfile(contactProfile);
+				cfg.ValidateInlineMaps = false;
+			});
+			_mapper = mapperConfiguration.CreateMapper();
 		}
 
 		/// <summary>
@@ -38,7 +45,7 @@ namespace Gabriels.CRM.ApplicationService.Models.ContactsApi
 			}
 
 			var idAgents = contactESInfos.Select(contact => contact.IdAgent);
-			var appUserLookup = (await _accountBL.GetApplicationUsersByIdAgentsAsync(idAgents))?.ToList();
+			var appUserLookup = (await _externalAuthorizationBL.GetApplicationUsersByIdAgentsAsync(idAgents))?.ToList();
 
 			if (appUserLookup == null || !appUserLookup.Any())
 			{

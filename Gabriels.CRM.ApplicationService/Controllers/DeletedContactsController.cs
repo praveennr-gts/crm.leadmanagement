@@ -1,19 +1,13 @@
 ﻿using Gabriels.CRM.ApplicationService.Controllers.FilterAttributes;
 using Gabriels.CRM.ApplicationService.Models;
-using Gabriels.CRM.ApplicationService.Utilities;
-using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts.Api;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.ContextDataProvider;
 using log4net;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Web.Http;
-using Gabriels.CRM.BusinessLayer.Authorization;
-using Gabriels.CRM.BusinessLayer.Security;
-using Gabriels.CRM.DataAccessLayerContracts.Account;
 
 namespace Gabriels.CRM.ApplicationService.Controllers
 {
@@ -26,19 +20,12 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 
 		private IApplicationUserProvider ApplicationUserProvider { get; set; }
 
-		private IAccountBL AccountBL { get; set; }
-
 		private IContactsApiBL ContactsApiBL { get; set; }
 
-		private IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
-
-		public DeletedContactsController(IAccountBL accountBL, IContactsApiBL contactsApiBL,
-			IDynamicDataProviderFactory dynamicDataProviderFactory)//, IApplicationUserProvider applicationUserProvider)
+		public DeletedContactsController(IApplicationUserProvider applicationUserProvider, IContactsApiBL contactsApiBL)
 		{
-			AccountBL = accountBL;
+			ApplicationUserProvider = applicationUserProvider;
 			ContactsApiBL = contactsApiBL;
-			DynamicDataProviderFactory = dynamicDataProviderFactory;
-			//ApplicationUserProvider = applicationUserProvider;
 		}
 
 		#region GetDeletedContacts API calls
@@ -149,12 +136,9 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			            $"    Page Size :: {size} ::" + Environment.NewLine);
 			try
 			{
-				var isAuthenticated = await AuthenticationManager.AuthenticateApiUserByExternalToken(Logger,
-					DynamicDataProviderFactory, AccountBL, externalAuthenticationToken);
-				if (isAuthenticated)
+				var applicationUser = ApplicationUserProvider.GetApplicationUser();
+				if (applicationUser != null)
 				{
-					var applicationUser = AuthenticationManager.GetApplicationUserFromCache(Logger,
-						DynamicDataProviderFactory, externalAuthenticationToken);
 					startDate = startDate.Date;
 					endDate = endDate.Date;
 
