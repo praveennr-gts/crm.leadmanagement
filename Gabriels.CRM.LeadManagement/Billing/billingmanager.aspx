@@ -1122,31 +1122,30 @@
             });
             
             $("#btnSubmit,.btn-save").click(function () {
-                
+                const showMessage = function (classes, message) {
+                    $("#promptArea")
+                      .html('<div data-alert class="alert-box ' + classes + '">' + message + ' <a href="#" class="close">&times;</a></div>')
+                      // "alert"    libraries -- if it's undefined or "reflow" it will loop on all libs
+                      // undefined  method -- if it's undefined it will call init
+                      .foundation("alert", undefined, {
+                        speed: "slow",
+                        animation: "slideUp",
+                        callback: function() {}}).show();
+                  }
+
                 $.ajax({
-                    async: true,
-                    url: "ajax/BillingHandler.ashx?action=billing",
-                    method: "POST",
-                    dataType: "json",
-                    data: { "params": JSON.stringify(params) }
+                  async: true,
+                  url: "ajax/BillingHandler.ashx?action=billing",
+                  method: "POST",
+                  dataType: "json",
+                  data: {
+                    "params": JSON.stringify(params)
+                  }
                 }).success(function(result) {
-                    var alertBox = '<div data-alert class="alert-box success radius">Success Save Billing Items. <a href="#" class="close">&times;</a></div>';
-                    $("#promptArea").html("");
-                    $("#promptArea").append(alertBox).foundation("alert", // libraries -- if it's undefined or "reflow" it will loop on all libs
-                                                                undefined, // method -- if it's undefined it will call init
-                                                                {speed: "slow", animation: "slideUp", callback: function() {}}).show();
-                    
+                  result.Status ? showMessage("success radius", "Success Save Billing Items.") : showMessage("alert round", "Error!");
                 }).error(function(err, ajaxOptions, thrownError) {
-//                     $("#message").html("Error.");
-//                     $(".prompt").removeClass("alert-box success radius").addClass("alert-box alert round").show();
-//                     setTimeout("RemovePrompt();", 3000);
-                    var alertBox = '<div data-alert class="alert-box alert round">Error <a href="#" class="close">&times;</a></div>';
-                    $("#promptArea").html("");
-                    $("#promptArea").append(alertBox).foundation("alert", // libraries -- if it's undefined or "reflow" it will loop on all libs
-                                                                undefined, // method -- if it's undefined it will call init
-                                                                {speed: "slow", animation: "slideUp", callback: function() {}}).show();
+                  showMessage("alert round", "Error!");
                 });
-                //end of ajax call
             });
 
             $("form").get(0).reset();
