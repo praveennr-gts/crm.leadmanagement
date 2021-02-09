@@ -499,7 +499,7 @@
       <Version>3.1.8.2349</Version>
     </PackageReference>
     <PackageReference Include="JWT">
-      <Version>2.4.2</Version>
+      <Version>8.1.0-beta1</Version>
     </PackageReference>
     <PackageReference Include="log4net.ElasticSearch">
       <Version>2.5.0</Version>
@@ -508,7 +508,7 @@
       <Version>7.23.1</Version>
     </PackageReference>
     <PackageReference Include="Microsoft.AspNet.SignalR">
-      <Version>2.2.2</Version>
+      <Version>2.4.1</Version>
     </PackageReference>
     <PackageReference Include="Microsoft.IdentityModel.Tokens.Saml">
       <Version>5.2.1</Version>
