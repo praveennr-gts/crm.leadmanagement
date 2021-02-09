@@ -1,6 +1,5 @@
 ﻿using Newtonsoft.Json;
 using RestSharp;
-using RestSharp.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -169,18 +168,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         {
             return HttpUtility.UrlEncode(str);
         }
-
-        /// <summary>
-        /// Create FileParameter based on Stream.
-        /// </summary>
-        /// <param name="name">Parameter name.</param>
-        /// <param name="stream">Input stream.</param>
-        /// <returns>FileParameter.</returns>
-        public FileParameter ParameterToFile(string name, Stream stream) =>
-            FileParameter.Create(name, stream?.ReadAsBytes(),
-                stream is FileStream
-                    ? Path.GetFileName(((FileStream) stream).Name)
-                    : "no_file_name_provided");
 
         /// <summary>
         /// If parameter is DateTime, output in a formatted string (default ISO 8601), customizable with Configuration.DateTime.

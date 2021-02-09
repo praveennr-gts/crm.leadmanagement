@@ -43,7 +43,9 @@ namespace Gabriels.CRM.Monitor
 
 			Initialize();
 
+#pragma warning disable 4014
 			ProcessPendingContacts();
+#pragma warning restore 4014
 
 			processPendingContactsTimer.Elapsed += async (sender, e) => await ProcessPendingContacts();
 			processPendingContactsTimer.Start();
