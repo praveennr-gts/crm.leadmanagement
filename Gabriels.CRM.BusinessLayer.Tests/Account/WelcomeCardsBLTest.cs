@@ -20,7 +20,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		}
 
 		[Test]
-		public async Task Test_SendWelcomeCardAsync()
+		public void Test_SendWelcomeCardAsync()
 		{
 			//Arrange
 			var adminToolSSODAL = new Mock<IAdminToolSSODAL>();

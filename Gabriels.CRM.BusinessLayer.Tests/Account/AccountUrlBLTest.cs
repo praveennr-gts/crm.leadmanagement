@@ -30,7 +30,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		}
 
 		[Test]
-		public async Task Test_GetLoginPingUrl()
+		public void Test_GetLoginPingUrl()
 		{
 			//Arrange
 			var appUserProvider = new Mock<IApplicationUserProvider>();
@@ -52,7 +52,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		}
 
 		[Test]
-		public async Task Test_GetLoginAuthenticateUrl()
+		public void Test_GetLoginAuthenticateUrl()
 		{
 			//Arrange
 			var appUserProvider = new Mock<IApplicationUserProvider>();
@@ -74,7 +74,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		}
 
 		[Test]
-		public async Task Test_GetLogoutUrl()
+		public void Test_GetLogoutUrl()
 		{
 			//Arrange
 			var appUserProvider = new Mock<IApplicationUserProvider>();

@@ -30,7 +30,7 @@ namespace Gabriels.CRM.ESUp.MigrationCore
 					MarkMigrationCode(migrationCode);
 
 				}
-				catch (Exception ex)
+				catch (Exception)
 				{
 					await migrationCode.Rollback();
 					result = false;

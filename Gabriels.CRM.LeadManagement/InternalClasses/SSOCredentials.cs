@@ -190,7 +190,7 @@ namespace Gabriels.CRM.LeadManagement
 				return String.Format(_urlFormatListHub, UserID, timestamp, hash);
 
 			}
-			catch (Exception ex)
+			catch (Exception)
 			{
 				IsValid = false;
 			}
@@ -207,7 +207,7 @@ namespace Gabriels.CRM.LeadManagement
 
 
 			}
-			catch (Exception ex)
+			catch (Exception)
 			{
 				IsValid = false;
 			}
@@ -224,7 +224,7 @@ namespace Gabriels.CRM.LeadManagement
 				var sid = Container.Resolve<IMD5Hasher>().GetHash(s);
 				return String.Format(_urlFormatCloudCMA, sid, timestamp, EmailAddress);
 			}
-			catch (Exception ex)
+			catch (Exception)
 			{
 				IsValid = false;
 			}

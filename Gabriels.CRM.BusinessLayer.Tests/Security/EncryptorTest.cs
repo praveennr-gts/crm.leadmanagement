@@ -13,7 +13,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Security
 		}
 
 		[Test]
-		public async Task Test_EncryptString()
+		public void Test_EncryptString()
 		{
 			//Arrange
 			var encryptor = new Encryptor();

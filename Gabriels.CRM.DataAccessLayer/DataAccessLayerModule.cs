@@ -78,7 +78,6 @@ using Gabriels.CRM.DataAccessLayerContracts.Calendar;
 using Gabriels.CRM.DataAccessLayer.Calendar;
 using Gabriels.CRM.DataAccessLayer.ServiceProviders;
 using Gabriels.CRM.DataAccessLayerContracts.ServiceProviders;
-using Gabriels.CRM.DataAccessLayerContracts.EWS;
 using Gabriels.CRM.DataAccessLayer.EWS;
 using Gabriels.CRM.DataAccessLayer.EWS.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.EWS.Getters;

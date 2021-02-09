@@ -706,7 +706,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 		}
 
 		[Test]
-		public async Task Test_GetContactTitlesAsync()
+		public void Test_GetContactTitlesAsync()
 		{
 			//Arrange
 			var configurationDAL = new Mock<IConfigurationDAL>();
@@ -741,7 +741,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 		}
 		
 		[Test]
-		public async Task Test_GetBuyerTypesAsync()
+		public void Test_GetBuyerTypesAsync()
 		{
 			//Arrange
 			var configurationDAL = new Mock<IConfigurationDAL>();
@@ -760,7 +760,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 		}
 
 		[Test]
-		public async Task Test_GetContactManagerColumnsConfigurationAsync()
+		public void Test_GetContactManagerColumnsConfigurationAsync()
 		{
 			//Arrange
 			var configurationDAL = new Mock<IConfigurationDAL>();
@@ -799,7 +799,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 		}
 		
 		[Test]
-		public async Task Test_GetAlertTypesAsync()
+		public void Test_GetAlertTypesAsync()
 		{
 			//Arrange
 			var configurationDAL = new Mock<IConfigurationDAL>();
@@ -818,7 +818,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 		}
 		
 		[Test]
-		public async Task Test_GetLevelOfInterestAsync()
+		public void Test_GetLevelOfInterestAsync()
 		{
 			//Arrange
 			var configurationDAL = new Mock<IConfigurationDAL>();

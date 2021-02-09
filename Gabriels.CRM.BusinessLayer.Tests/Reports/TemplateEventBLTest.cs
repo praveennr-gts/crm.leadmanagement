@@ -15,7 +15,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Deals
 	public class TemplateEventBLTest
 	{
 		[Test]
-		public async Task Test_LogTemplateEventAsync()
+		public void Test_LogTemplateEventAsync()
 		{
 			//Arrange
 			var templateEventDAL = new Mock<ITemplateEventDAL>();

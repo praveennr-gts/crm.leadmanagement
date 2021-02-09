@@ -17,7 +17,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 	public class ContactAgentBulkHandlerBLTest
 	{
 		[Test]
-		public async Task Test_BulkUpdateContactAgentAsync()
+		public void Test_BulkUpdateContactAgentAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
