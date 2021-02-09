@@ -78,6 +78,8 @@
     <Compile Include="Account\User.cs" />
     <Compile Include="Authorization\ContextAccount.cs" />
     <Compile Include="Billings\Billing.cs" />
+    <Compile Include="Calendar\RecurringEvent.cs" />
+    <Compile Include="Calendar\RsvpEvent.cs" />
     <Compile Include="Configuration\AlertType.cs" />
     <Compile Include="Configuration\ListingEntryType.cs" />
     <Compile Include="Configuration\UserStatus.cs" />
@@ -274,7 +276,6 @@
     </PackageReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
   <Target Name="BeforeBuild">
