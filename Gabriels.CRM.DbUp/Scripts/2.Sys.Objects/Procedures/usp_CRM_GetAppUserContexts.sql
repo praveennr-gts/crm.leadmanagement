@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetAppUserContexts] @IdAppUser INT
+CREATE OR ALTER PROCEDURE  [dbo].[usp_CRM_GetAppUserContexts] @IdAppUser INT
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -38,6 +38,7 @@ BEGIN
 	INNER JOIN dbo.Cache_Websites_AccountHierarchy CA ON CP.IdWebsite = CA.IdWebsite 
 	WHERE AC.IsDefault = 1 AND AC.IdAppUser = @IdAppUser
 
+	;WITH CteContexts as (
 	SELECT AC.IdAppUserContext
 		,AC.IdAccountGroup
 		,AC.IdAccount		
@@ -53,10 +54,14 @@ BEGIN
 		,@WebsiteAccountHierarchy
 	FROM AppUser_Contexts AC WITH (NOLOCK)	
 	WHERE AC.IdAppUser = @IdAppUser 
-	AND AC.RecordType = 2
-
+	AND AC.RecordType = 2)
+	
+	SELECT c1.IdAppUserContext, c2.IdAccountGroup , c2.IdAccount , c2.AccountHierarchy
+    FROM CteContexts c1 
+        CROSS Join CteContexts c2
 
 END
+
 GO
 
 GRANT EXEC
