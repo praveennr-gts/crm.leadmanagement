@@ -48,31 +48,8 @@ namespace Gabriels.CRM.ApplicationService.Utilities
 				throw new Exception($"Authentication failed for token ${externalAuthenticationToken}.");
 			}
 
-			//InitializeContactsContainer();
-
 			return true;
 		}
-
-		//private static void InitializeContactsContainer()
-		//{
-		//	// Get your HttpConfiguration.
-		//	var config = GlobalConfiguration.Configuration;
-
-		//	var container = Container.Initialize(new List<Autofac.Module> {new ContactServiceModule()},
-		//		builder =>
-		//		{
-		//			// Register your Web API controllers.
-		//			builder.RegisterApiControllers(Assembly.GetExecutingAssembly());
-
-		//			// OPTIONAL: Register the Auto-fac filter provider.
-		//			builder.RegisterWebApiFilterProvider(config);
-
-		//			// OPTIONAL: Register the Auto-fac model binder provider.
-		//			builder.RegisterWebApiModelBinderProvider();
-		//		});
-
-		//	GlobalConfiguration.Configuration.DependencyResolver = new AutofacWebApiDependencyResolver(container);
-		//}
 
 		internal static ApplicationUser GetApplicationUserFromCache(ILog logger,
 			IDynamicDataProviderFactory dynamicDataProviderFactory, 

@@ -24,7 +24,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		private const int Size = 100;
 		private static readonly ILog Logger = LogManager.GetLogger("ApplicationServiceExceptionLogger");
 
-		public IApplicationUserProvider ApplicationUserProvider { get; set; }
+		private IApplicationUserProvider ApplicationUserProvider { get; set; }
 
 		private IAccountBL AccountBL { get; set; }
 
@@ -32,13 +32,13 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 
 		private IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 
-		public DeletedContactsController(AccountBL accountBL, IContactsApiBL contactsApiBL,
-			IDynamicDataProviderFactory dynamicDataProviderFactory, ApplicationUserProvider applicationUserProvider)
+		public DeletedContactsController(IAccountBL accountBL, IContactsApiBL contactsApiBL,
+			IDynamicDataProviderFactory dynamicDataProviderFactory)//, IApplicationUserProvider applicationUserProvider)
 		{
 			AccountBL = accountBL;
 			ContactsApiBL = contactsApiBL;
 			DynamicDataProviderFactory = dynamicDataProviderFactory;
-			ApplicationUserProvider = applicationUserProvider;
+			//ApplicationUserProvider = applicationUserProvider;
 		}
 
 		#region GetDeletedContacts API calls

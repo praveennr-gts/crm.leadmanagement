@@ -84,7 +84,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="App_Start\WebApiConfig.cs" />
-    <Compile Include="ContactServiceModule.cs" />
     <Compile Include="Controllers\ContactsController.cs" />
     <Compile Include="Controllers\DeletedContactsController.cs" />
     <Compile Include="Models\ContactsApi\ElasticSeachContactsProcessor.cs" />
