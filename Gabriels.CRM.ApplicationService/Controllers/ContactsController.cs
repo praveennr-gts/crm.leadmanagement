@@ -154,7 +154,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			try
 			{
 				var applicationUser = ApplicationUserProvider.GetApplicationUser();
-				if (applicationUser != null)
+				if (applicationUser?.AccountHierarchy != null)
 				{
 					startDate = startDate.Date;
 					endDate = endDate.Date;

@@ -137,7 +137,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			try
 			{
 				var applicationUser = ApplicationUserProvider.GetApplicationUser();
-				if (applicationUser != null)
+				if (applicationUser?.CurrentContext != null)
 				{
 					startDate = startDate.Date;
 					endDate = endDate.Date;

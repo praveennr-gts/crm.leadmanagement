@@ -72,7 +72,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Utilities
 			var elasticClient = ElasticSearchClientProvider.GetClient();
 			// using [from] is not allowed in a scroll context
 			var searchResponse = scrollPageStart == 0
-				? await elasticClient.SearchAsync<T>(sd => searchDescriptor.Scroll(scrollTimeout).Take(scrollPageSize).From(scrollPageStart))
+				? await elasticClient.SearchAsync<T>(sd => searchDescriptor.Scroll(scrollTimeout).Take(scrollPageSize).From(scrollPageStart).TrackTotalHits())
 				: await elasticClient.SearchAsync<T>(search => searchDescriptor);
 
 			return await ProcessSearchResponseAsync(searchResponse, elasticClient);

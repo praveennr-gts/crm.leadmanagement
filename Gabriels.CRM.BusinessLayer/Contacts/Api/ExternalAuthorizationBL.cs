@@ -8,29 +8,21 @@ using Gabriels.CRM.DataAccessLayerContracts.Account;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Base;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.Api
 {
-	public class ExternalAuthorizationBL : IExternalAuthorizationBL
+	public class ExternalAuthorizationBL : BaseBL, IExternalAuthorizationBL
 	{
 		private readonly IAccountDAL _accountDAL;
 		private readonly IAuthorizationBL _authorizationBL;
 		private readonly IDecryptor _decryptor;
-		private readonly IMapper _mapper;
 
 		public ExternalAuthorizationBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL, IDecryptor decryptor)
 		{
 			_accountDAL = accountDAL;
 			_authorizationBL = authorizationBL;
 			_decryptor = decryptor;
-
-			var accountMapperProfile = new AccountMapperProfile();
-			var mapperConfiguration = new MapperConfiguration(cfg =>
-			{
-				cfg.AddProfile(accountMapperProfile);
-				cfg.ValidateInlineMaps = false;
-			});
-			_mapper = mapperConfiguration.CreateMapper();
 		}
 		
 		public async Task<IEnumerable<ApplicationUser>> GetApplicationUsersByIdAgentsAsync(IEnumerable<string> idAgents)
@@ -50,7 +42,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Api
 		private async Task<ApplicationUser> GetApplicationUserFromApplicationUserInfoAsync(
 			ApplicationUserInfo applicationUserInfo)
 		{
-			var applicationUser = _mapper.Map<ApplicationUser>(applicationUserInfo);
+			var applicationUser = Mapper.Map<ApplicationUser>(applicationUserInfo);
 			if (applicationUser == null)
 			{
 				return null;
@@ -58,7 +50,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Api
 
 			var accountWebsiteInfo =
 				await _accountDAL.GetAccountWebsiteInfoAsync(applicationUser.IdAccountGroup, applicationUser.IdAccount);
-			applicationUser.Website = _mapper.Map<Website>(accountWebsiteInfo);
+			applicationUser.Website = Mapper.Map<Website>(accountWebsiteInfo);
 			if (applicationUser.Website == null)
 			{
 				return null;

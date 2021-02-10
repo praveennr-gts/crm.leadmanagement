@@ -7,7 +7,6 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.Api
 {
-	[Intercept(InterceptorService.Security)]
 	public interface IContactsApiBL
 	{
 		Task<Tuple<IEnumerable<ContactESInfo>, string, long>> GetContactsAsync(string accountHierarchy,

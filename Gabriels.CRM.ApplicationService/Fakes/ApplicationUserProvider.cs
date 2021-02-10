@@ -37,9 +37,12 @@ namespace Gabriels.CRM.ApplicationService
 				{
 					externalAuthenticationToken = requestQueryString["ExternalAuthenticationToken"];
 					var applicationUser = AsyncPump.Run(() => _externalAuthorizationBL
-							.GetApplicationUserInfoByExternalTokenAsync(externalAuthenticationToken));
-					_dynamicDataProviderFactory.CacheDataProvider[$"applicationUser_{externalAuthenticationToken}"] =
-						applicationUser;
+						.GetApplicationUserInfoByExternalTokenAsync(externalAuthenticationToken));
+					if (applicationUser != null)
+					{
+						_dynamicDataProviderFactory.CacheDataProvider[$"applicationUser_{externalAuthenticationToken}"]
+							= applicationUser;
+					}
 				}
 			}
 
