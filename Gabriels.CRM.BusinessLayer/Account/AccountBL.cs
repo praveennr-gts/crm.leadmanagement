@@ -733,7 +733,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private string GetResetPasswordUrl(ApplicationUser appUser)
 		{
 			var resetPasswordToken = GetResetPasswordToken(appUser);
-			return $"https://{appUser.Website.VelocityWebsiteUrl}/reset_from_email/{resetPasswordToken}";
+			return $"https://{appUser.Website.VelocityWebsiteUrl}/reset_password_from_email/{resetPasswordToken}";
 		}
 
 		private async Task<bool> SendForgotPasswordEmailAsync(int idAppUserContext, string username, string userEmail,

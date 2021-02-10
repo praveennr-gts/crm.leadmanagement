@@ -30,6 +30,7 @@ namespace Gabriels.CRM.LeadManagement
 		public const string DefaultLoginPage = "/Login";
 		public const string DefaultLandingPage = "/Dashboard";
 		public const string DefaultResetPasswordPage = "/ResetPassword";
+		public const string DefaultResetPasswordView = "/ResetPasswordView";
 
 		private static readonly ConcurrentDictionary<string, AuthenticatedUser> AuthenticatedUsers =
 			new ConcurrentDictionary<string, AuthenticatedUser>();

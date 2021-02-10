@@ -90,6 +90,7 @@ namespace LeadManagement
 					if (config["view"].ToString() != "homeview"
 						&& config["view"].ToString() != "loginview"
 						&& config["view"].ToString() != "signupview"
+						&& config["view"].ToString() != "resetpasswordview"
 						&& config["view"].ToString() != "privacypolicyview")
 					{
 						var redirectUrl = view + (!string.IsNullOrEmpty(context.Request["id"]) ? "/" + context.Request["id"] : "");
@@ -206,9 +207,16 @@ namespace LeadManagement
 				}
 				else
 				{
-					if (string.Equals(view, "login", StringComparison.InvariantCultureIgnoreCase) || string.Equals(view, "signup", StringComparison.InvariantCultureIgnoreCase))
+					if (string.Equals(view, "login", StringComparison.InvariantCultureIgnoreCase) || 
+					    string.Equals(view, "signup", StringComparison.InvariantCultureIgnoreCase))
 					{
 						context.Response.Redirect(AuthenticationManager.DefaultLandingPage, true);
+						return;
+					}
+
+					if (string.Equals(view, "resetpassword", StringComparison.InvariantCultureIgnoreCase))
+					{
+						context.Response.Redirect(AuthenticationManager.DefaultResetPasswordView, true);
 						return;
 					}
 

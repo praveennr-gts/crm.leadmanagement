@@ -153,7 +153,7 @@ namespace LeadManagement.ajax
 					{
 						var email = await AccountBL.GetEmailFromResetLinkAsync(resetPasswordToken);
 						HttpContext.Current.Response.Redirect(
-							$"{AuthenticationManager.DefaultResetPasswordPage}?email={email}&token={resetPasswordToken}",
+							$"{AuthenticationManager.DefaultResetPasswordView}?email={email}&token={resetPasswordToken}",
 							true);
 					}
 					else
