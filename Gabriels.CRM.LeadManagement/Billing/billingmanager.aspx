@@ -944,7 +944,7 @@
                     | <a id="security" href="javascript:;">Security</a>
                     | <a id="support" href="javascript:;">Support</a>
                     
-                    <br>&copy; 2014 GTS All rights reserved.
+                    <br>&copy; <span class="js-current-year"></span> GTS All rights reserved.
                   </div>
                 </footer>
 
@@ -1150,10 +1150,11 @@
 
             $("form").get(0).reset();
             $("#btnSubmit").hide();
-            
+
+            // use current year instead of hard coded value
+            $(".js-current-year").html(new Date().getFullYear());            
             
             //serializing form
-            
             var initialized = <%=JsBillingItems %>;
             
             $.each(initialized, function(ind, ele) {
