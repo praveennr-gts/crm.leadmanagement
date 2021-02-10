@@ -43,7 +43,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Api.Getters
 				// using [from] is not allowed in a scroll context
 				var searchDescriptor = from == 0
 					? new SearchDescriptor<ContactESInfo>().Query(query => queryContainer)
-					: new SearchDescriptor<ContactESInfo>().From(from).Size(size).Query(query => queryContainer);
+					: new SearchDescriptor<ContactESInfo>().From(from).Size(size).Query(query => queryContainer).TrackTotalHits();
 				return await _scrollApiUtility.GetAsync(searchDescriptor, scrollTimeout, from, size);
 			}
 			catch (Exception ex)
