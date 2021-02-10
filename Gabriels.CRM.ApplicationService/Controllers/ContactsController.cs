@@ -1,11 +1,8 @@
-﻿using AutoMapper;
-using Gabriels.CRM.ApplicationService.Controllers.FilterAttributes;
+﻿using Gabriels.CRM.ApplicationService.Controllers.FilterAttributes;
 using Gabriels.CRM.ApplicationService.Models;
 using Gabriels.CRM.ApplicationService.Models.ContactsApi;
-using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts.Api;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.ContextDataProvider;
 using log4net;
 using System;
 using System.Collections.Generic;

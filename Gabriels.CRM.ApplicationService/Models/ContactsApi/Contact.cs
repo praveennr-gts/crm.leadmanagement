@@ -1,15 +1,14 @@
 ﻿using Newtonsoft.Json;
 using System;
-using System.ComponentModel.DataAnnotations;
 using System.IO;
 using System.Runtime.Serialization;
 
 namespace Gabriels.CRM.ApplicationService.Models.ContactsApi
 {
-    /// <summary>
-    /// Contact used to synchronize with DE Intranet => Contacts API
-    /// </summary>
-    [DataContract(Namespace = "", Name = "Contact")]
+	/// <summary>
+	/// Contact used to synchronize with DE Intranet => Contacts API
+	/// </summary>
+	[DataContract(Namespace = "", Name = "Contact")]
     public class Contact
     {
         /// <summary>

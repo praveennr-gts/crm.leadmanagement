@@ -1,14 +1,12 @@
-﻿using System.Collections.Generic;
-using AutoMapper;
-using Gabriels.CRM.BusinessLayer.Authorization;
+﻿using Gabriels.CRM.BusinessLayer.Authorization;
+using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Account;
-using Gabriels.CRM.BusinessLayer.Base;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.Api
 {

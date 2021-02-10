@@ -1,9 +1,8 @@
-using System;
 using Gabriels.CRM.BusinessLayer.Entities.DataMiddleware;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
-using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.Common.Enums;
+using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 
@@ -16,22 +15,17 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 		private readonly IDynamicDataProviderFactory _dynamicDataProviderFactory;
 		private const string ElasticSearchConfigurationInfoCacheKeyFormat = "ElasticSearchConfigurationInfo_{0}";
 
-		public ElasticSearchConfigurationProvider(IApplicationUserProvider applicationUserProvider, IDynamicDataProviderFactory dynamicDataProviderFactory, IConfigurationDAL configurationDAL)
+		public ElasticSearchConfigurationProvider(IApplicationUserProvider applicationUserProvider,
+			IDynamicDataProviderFactory dynamicDataProviderFactory, IConfigurationDAL configurationDAL)
 		{
 			_applicationUserProvider = applicationUserProvider;
 			_dynamicDataProviderFactory = dynamicDataProviderFactory;
 			_configurationDAL = configurationDAL;
 		}
 
-		public int IdWebsite
-		{
-			get { return _applicationUserProvider.GetApplicationUser()?.Website.ClientIdWebsite ?? 0; }
-		}
+		public int IdWebsite => _applicationUserProvider.GetApplicationUser()?.Website.ClientIdWebsite ?? 0;
 
-		private string CacheKey
-		{
-			get { return string.Format(ElasticSearchConfigurationInfoCacheKeyFormat, IdWebsite); }
-		}
+		private string CacheKey => string.Format(ElasticSearchConfigurationInfoCacheKeyFormat, IdWebsite);
 
 		private ElasticSearchConfigurationInfo ElasticSearchConfigurationInformation
 		{

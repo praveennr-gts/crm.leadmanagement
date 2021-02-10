@@ -1,4 +1,6 @@
-﻿using Gabriels.CRM.DataAccessLayer.Base;
+﻿using Dapper;
+using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
@@ -12,8 +14,6 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Threading.Tasks;
-using Dapper;
-using Gabriels.CRM.Common.Logging;
 
 namespace Gabriels.CRM.DataAccessLayer.Account
 {
@@ -30,10 +30,10 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				new {AuthenticationToken = token});
 		}
 
-		public async Task<ApplicationUserInfo> GetApplicationUserInfoByExternalTokenAsync(string token)
+		public async Task<ApplicationUserInfo> GetApplicationUserInfoByExternalTokenAsync(string externalToken)
 		{
 			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUserByExternalToken",
-				new {AuthenticationToken = token});
+				new {AuthenticationToken = externalToken});
 		}
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByEmailAsync(string email)

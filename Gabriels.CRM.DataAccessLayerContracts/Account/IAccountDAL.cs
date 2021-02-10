@@ -15,7 +15,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 	{
 		Task<ApplicationUserInfo> GetApplicationUserInfoByTokenAsync(string token);
 
-		Task<ApplicationUserInfo> GetApplicationUserInfoByExternalTokenAsync(string token);
+		Task<ApplicationUserInfo> GetApplicationUserInfoByExternalTokenAsync(string externalToken);
 		
 		Task<ApplicationUserInfo> GetApplicationUserInfoByEmailAsync(string email);
 

@@ -1,13 +1,12 @@
-﻿using Gabriels.CRM.BusinessLayer.Account;
-using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+﻿using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
+using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Api.Getters;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.DataAccessLayerContracts.Account;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.Api
 {

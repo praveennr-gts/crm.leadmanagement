@@ -73,7 +73,6 @@ namespace Gabriels.CRM.ApplicationService.Models.ContactsApi
 					src => src.Notes != null && src.Notes.Any()
 						? string.Join("<br />\r\n", src.Notes.Select(i => i.Note).ToList())
 						: string.Empty));
-
 		}
 	}
 }

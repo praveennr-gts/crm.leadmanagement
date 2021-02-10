@@ -165,44 +165,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		}
 
 		[Test]
-		public async Task Test_GetApplicationUserInfoByExternalTokenAsync()
-		{
-			//Arrange
-			var accountDAL = new Mock<IAccountDAL>();
-			var authBL = new Mock<IAuthorizationBL>();
-			var appUserProvider = new Mock<IApplicationUserProvider>();
-			var timezoneBL = new Mock<ITimeZoneBL>();
-			var md5Hasher = new Mock<IMD5Hasher>();
-
-			accountDAL.Setup(dal => dal.GetApplicationUserInfoByExternalTokenAsync(It.IsAny<string>()))
-				.Returns(Task.FromResult(new ApplicationUserInfo()));
-
-			accountDAL.Setup(dal => dal.GetAccountWebsiteInfoAsync(It.IsAny<int>(), It.IsAny<int>()))
-				.Returns(Task.FromResult(new WebsiteInfo()));
-
-			accountDAL.Setup(dal => dal.GetAgentByIdAppUserContextAsync(It.IsAny<int>()))
-				.Returns(Task.FromResult(new AgentInfo()));
-
-			accountDAL.Setup(dal => dal.UpdateApplicationUserInfoContextAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(false));
-
-			authBL.Setup(bl => bl.GetApplicationUserContextsAsync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Repeat(new Context { IsDefault = true }, 10)));
-
-			appUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser
-				{
-					CurrentContext = new Context()
-				});
-
-			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
-
-			//Act
-			var result = 1;// await accountBL.GetApplicationUserInfoByExternalTokenAsync(It.IsAny<string>());
-
-			//Assert
-			Assert.IsNotNull(result);
-		}
-
-		[Test]
 		public async Task Test_GetAgentByIdAppUserContextAsync()
 		{
 			//Arrange

@@ -18,9 +18,9 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		private const int Size = 100;
 		private static readonly ILog Logger = LogManager.GetLogger("ApplicationServiceExceptionLogger");
 
-		private IApplicationUserProvider ApplicationUserProvider { get; set; }
+		private IApplicationUserProvider ApplicationUserProvider { get; }
 
-		private IContactsApiBL ContactsApiBL { get; set; }
+		private IContactsApiBL ContactsApiBL { get; }
 
 		public DeletedContactsController(IApplicationUserProvider applicationUserProvider, IContactsApiBL contactsApiBL)
 		{

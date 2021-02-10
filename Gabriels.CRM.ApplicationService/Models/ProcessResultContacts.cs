@@ -12,6 +12,7 @@ namespace Gabriels.CRM.ApplicationService.Models
 		public long TotalContacts { get; set; }
 		public string ScrollId { get; set; }
 	}
+
 	public class ProcessResultDeletedContacts
 	{
 		public bool SuccessStatus { get; set; }

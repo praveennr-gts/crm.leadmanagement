@@ -235,8 +235,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi
             sb.Append("  WorkPhone: ").Append(WorkPhone).Append("\n");
             sb.Append("  Email: ").Append(Email).Append("\n");
             sb.Append("  AgentEmail: ").Append(AgentEmail).Append("\n");
-            sb.Append("  Adress1: ").Append(Address1).Append("\n");
-            sb.Append("  Adress2: ").Append(Address2).Append("\n");
+            sb.Append("  Address1: ").Append(Address1).Append("\n");
+            sb.Append("  Address2: ").Append(Address2).Append("\n");
             sb.Append("  City: ").Append(City).Append("\n");
             sb.Append("  State: ").Append(State).Append("\n");
             sb.Append("  Zip: ").Append(Zip).Append("\n");

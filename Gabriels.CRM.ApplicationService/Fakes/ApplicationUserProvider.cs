@@ -1,11 +1,9 @@
-﻿using System.Diagnostics;
-using Gabriels.CRM.BusinessLayer.Account;
+﻿using Gabriels.CRM.BusinessLayer.Contacts.Api;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Utilities;
 using System.Web;
-using Gabriels.CRM.BusinessLayer.Contacts.Api;
 
 namespace Gabriels.CRM.ApplicationService
 {
