@@ -24,6 +24,8 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 				{
 					throw new CRMException(response.DebugInformation, response.OriginalException);
 				}
+
+				ExceptionLogger.LogInfo(new CRMException($"ElasticSearch DebugInformation: {response.DebugInformation}"));
 			}
 			catch (Exception ex)
 			{
@@ -43,6 +45,8 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 				{
 					throw new CRMException(response.DebugInformation, response.OriginalException);
 				}
+
+				ExceptionLogger.LogInfo(new CRMException($"ElasticSearch DebugInformation: {response.DebugInformation}"));
 			}
 			catch (Exception ex)
 			{
@@ -64,6 +68,8 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 				{
 					throw new CRMException(response.DebugInformation, response.OriginalException);
 				}
+
+				ExceptionLogger.LogInfo(new CRMException($"ElasticSearch DebugInformation: {response.DebugInformation}"));
 			}
 			catch (Exception ex)
 			{
@@ -87,6 +93,8 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 				{
 					throw new CRMException(response.DebugInformation, response.OriginalException);
 				}
+
+				ExceptionLogger.LogInfo(new CRMException($"ElasticSearch DebugInformation: {response.DebugInformation}"));
 			}
 			catch (Exception ex)
 			{
@@ -106,6 +114,8 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 				{
 					throw new CRMException(response.DebugInformation, response.OriginalException);
 				}
+
+				ExceptionLogger.LogInfo(new CRMException($"ElasticSearch DebugInformation: {response.DebugInformation}"));
 			}
 			catch (Exception ex)
 			{
@@ -125,6 +135,8 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 				{
 					throw new CRMException(response.DebugInformation, response.OriginalException);
 				}
+
+				ExceptionLogger.LogInfo(new CRMException($"ElasticSearch DebugInformation: {response.DebugInformation}"));
 			}
 			catch (Exception ex)
 			{
@@ -144,6 +156,8 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 				{
 					throw new CRMException(response.DebugInformation, response.OriginalException);
 				}
+
+				ExceptionLogger.LogInfo(new CRMException($"ElasticSearch DebugInformation: {response.DebugInformation}"));
 			}
 			catch (Exception ex)
 			{

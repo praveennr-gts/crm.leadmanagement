@@ -131,16 +131,18 @@ BEGIN
 				THEN 1
 			ELSE 0
 			END
+		,ISNULL(APP.FirstName+' '+APP.LastName,'Added by Admin') as Uploader
 	FROM dbo.File_Public FP WITH (NOLOCK)
 	LEFT JOIN File_Public_Permissions FPP WITH (NOLOCK) ON FP.IdFile = FPP.IdFile
 	LEFT JOIN File_Public_Permissions FPPP WITH (NOLOCK) ON FP.IdParentFile = FPPP.IdFile
 	LEFT JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = FPP.IdPermission
 	LEFT JOIN Configuration_FileAccess CFA ON FP.IdParentFile = CFA.IdParentFile
 	LEFT JOIN #TEMP TP ON TP.IdFileType = FP.IdFileType
+	LEFT JOIN vw_AppUser_AppUserContexts APP ON FP.IdAppuserContext = APP.IdAppUserContext
 	WHERE (
 			FP.IdAccount = @IdAccount
 			OR FP.IdAccount = 0
-			OR AccountHierarchy LIKE @AccountHierarchy + '%'
+			OR FP.AccountHierarchy LIKE @AccountHierarchy + '%'
 			OR (
 				FP.IdAgent = ''
 				AND TP.ShareAdminFiles = 1
@@ -222,6 +224,8 @@ BEGIN
 						)
 					AND FP.IdFileType <> 11
 					)
+				THEN FP.DateCreated
+			ELSE FP.DateCreated
 				THEN DateCreated
 			ELSE DateCreated
 			END DESC
