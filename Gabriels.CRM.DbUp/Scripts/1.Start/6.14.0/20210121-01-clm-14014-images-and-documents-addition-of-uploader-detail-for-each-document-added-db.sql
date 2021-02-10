@@ -1,0 +1,9 @@
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'File_Public'
+			AND COLUMN_NAME = 'IdAppUserContext'
+		)
+BEGIN
+	ALTER TABLE File_Public ADD IdAppUserContext INT
+END

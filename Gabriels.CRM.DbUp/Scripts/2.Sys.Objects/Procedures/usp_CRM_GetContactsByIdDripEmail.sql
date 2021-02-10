@@ -162,7 +162,11 @@ BEGIN
 						)
 					AND ISNULL(@IdAgent, '') = ''
 					)
-				OR cts.IsCompanySendOnly = 1
+				OR (cts.IsCompanySendOnly = 1 AND LEN(@IdTagGroups) > 0
+					AND t.IdTag IN (
+						SELECT IdTagGroup
+						FROM @IdTagGroupsTable
+						))
 				OR a.IdAgent IN (
 					SELECT a11.Value
 					FROM dbo.Split(@IdAgent, ',') a11
