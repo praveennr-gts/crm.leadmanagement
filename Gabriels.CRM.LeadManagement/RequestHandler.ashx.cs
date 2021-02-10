@@ -214,12 +214,6 @@ namespace LeadManagement
 						return;
 					}
 
-					if (string.Equals(view, "resetpassword", StringComparison.InvariantCultureIgnoreCase))
-					{
-						context.Response.Redirect(AuthenticationManager.DefaultResetPasswordView, true);
-						return;
-					}
-
 					AddMobileResponseHeaders();
 
 					config["curUser"] = curLoginUser.AppUserName;
@@ -280,6 +274,18 @@ namespace LeadManagement
 						config["error"] = "Not authorized!";
 						await RenderPageAsync(context, config, ViewName.Error);
 						return;
+					}
+				}
+
+				if (string.Equals(view, "resetpassword", StringComparison.InvariantCultureIgnoreCase))
+				{
+					if (!string.IsNullOrEmpty(context.Request["email"]))
+					{
+						config["email"] = context.Request["email"];
+					}
+					if (!string.IsNullOrEmpty(context.Request["token"]))
+					{
+						config["token"] = context.Request["token"];
 					}
 				}
 

@@ -22,7 +22,6 @@ namespace LeadManagement.ajax
 		private const string LoginFromEmail = "LoginFromEmail";
 		private const string RegisterUser = "RegisterUser";
 		private const string CheckIfUserIsLoggedIn = "CheckIfUserIsLoggedIn";
-		private const string ForgotPassword = "ForgotPassword";
 		private const string SendForgotPasswordNotification = "SendForgotPasswordNotification";
 		private const string ViewResetPasswordPage = "ViewResetPasswordPage";
 		private const string UpdatePasswordFromResetPage = "UpdatePasswordFromResetPage";
@@ -148,19 +147,17 @@ namespace LeadManagement.ajax
 
 				case ViewResetPasswordPage:
 				{
-					var resetPasswordToken = ActionParameters.GetString("token");
+					var resetPasswordToken = ActionParameters.GetString("resetPasswordToken");
 					if (await AccountBL.IsValidResetLinkFromEmailAsync(resetPasswordToken))
 					{
 						var email = await AccountBL.GetEmailFromResetLinkAsync(resetPasswordToken);
 						HttpContext.Current.Response.Redirect(
-							$"{AuthenticationManager.DefaultResetPasswordView}?email={email}&token={resetPasswordToken}",
-							true);
+							$"{AuthenticationManager.DefaultResetPasswordPage}/{resetPasswordToken}/{email}", true);
 					}
 					else
 					{
-						await RenderPageAsync(HttpContext.Current,
-							new Dictionary<string, object> {{"error", "Invalid/expired reset link."}},
-							ViewName.Dashboard);
+						await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+							{{"error", "Invalid/expired reset link."}}, ViewName.Dashboard);
 					}
 
 					return null;
@@ -170,33 +167,54 @@ namespace LeadManagement.ajax
 				{
 					var email = ActionParameters.GetString("email").Trim().ToLower();
 					var password = ActionParameters.GetString("password").Trim().ToLower();
-					var resetPasswordToken = ActionParameters.GetString("token").Trim().ToLower();
+					var resetPasswordToken = ActionParameters.GetString("resetPasswordToken").Trim().ToLower();
 
-					if (await AccountBL.IsValidResetLinkFromEmailAsync(resetPasswordToken))
+					if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password) ||
+					    string.IsNullOrWhiteSpace(resetPasswordToken))
 					{
-						var wasNewPasswordUpdated = await AccountBL.UpdateApplicationUserAsync(email, password);
-						if (wasNewPasswordUpdated)
+						return new ProcessActionResult
 						{
-
-							var authToken = AccountBL.GetAuthenticationTokenFromLoginFromEmailToken(resetPasswordToken);
-							await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
-							HttpContext.Current.Response.Redirect(AuthenticationManager.DefaultLandingPage, true);
-						}
-						else
-						{
-							await RenderPageAsync(HttpContext.Current,
-								new Dictionary<string, object> {{"error", "Invalid token received"}},
-								ViewName.Dashboard);
-						}
-					}
-					else
-					{
-						await RenderPageAsync(HttpContext.Current,
-							new Dictionary<string, object> {{"error", "Invalid/expired reset link."}},
-							ViewName.Dashboard);
+							Status = false,
+							Data = null,
+							Message = "Please complete all fields."
+						};
 					}
 
-					return null;
+					if (!await AccountBL.IsValidResetLinkFromEmailAsync(resetPasswordToken))
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Data = null,
+							Message = "Invalid/expired reset link."
+						};
+					}
+
+					var wasNewPasswordUpdated = await AccountBL.UpdateApplicationUserAsync(email, password);
+					if (!wasNewPasswordUpdated)
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Data = null,
+							Message = "Invalid token received"
+						};
+					}
+
+					var authToken = AccountBL.GetAuthenticationTokenFromLoginFromEmailToken(resetPasswordToken);
+					var applicationUser = await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
+
+					return new ProcessActionResult
+					{
+						Status = applicationUser != null,
+						Data = applicationUser == null
+							? null
+							: new
+							{
+								token = applicationUser.Token,
+								velocityWebsiteUrl = applicationUser.Website.VelocityWebsiteUrl
+							}
+					};
 				}
 
 				default:
