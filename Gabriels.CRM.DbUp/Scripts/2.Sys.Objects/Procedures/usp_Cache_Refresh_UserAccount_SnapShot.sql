@@ -1,14 +1,8 @@
 SET ANSI_NULLS ON
 GO
-
 SET QUOTED_IDENTIFIER ON
 GO
-
-IF OBJECT_ID('usp_Cache_Refresh_UserAccount_SnapShot') IS NOT NULL
-	DROP PROCEDURE usp_Cache_Refresh_UserAccount_SnapShot
-GO
-
-CREATE PROCEDURE [dbo].[usp_Cache_Refresh_UserAccount_SnapShot]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Cache_Refresh_UserAccount_SnapShot]
 AS
 BEGIN
  	
@@ -86,12 +80,12 @@ BEGIN
 			) AS InactiveAgentAccount,
  		f.DateCreated as LaunchDate
  	INTO #TEMP
- 	FROM dbo.vw_AppUser_AppUserContexts a WITH(NOLOCK)
- 		INNER JOIN dbo.Cache_ParentAccounts b WITH(NOLOCK)
+ 	FROM CRM.dbo.vw_AppUser_AppUserContexts a WITH(NOLOCK)
+ 		INNER JOIN CRM.dbo.Cache_ParentAccounts b WITH(NOLOCK)
  			ON a.IdAccount = b.IdAccount 
 			AND a.IdAccountGroup = b.IdAccountGroup
 			AND a.DefaultContext = 1
- 		INNER JOIN dbo.vw_Admin_Website c WITH(NOLOCK)
+ 		INNER JOIN CRM.dbo.vw_Admin_Website c WITH(NOLOCK)
  			ON b.IdWebsite=c.IdWebSite
  		INNER JOIN dbo.GTS_CustomerInfo d
  			ON b.IdWebsite = d.IdWebsite
@@ -138,9 +132,8 @@ BEGIN
  	
  	
 END
-
 GO
 
-GRANT EXEC
-	ON [dbo].usp_Cache_Refresh_UserAccount_SnapShot
-	TO [crm]
+GRANT EXEC 
+	ON usp_Cache_Refresh_UserAccount_SnapShot
+	TO CRM

@@ -766,15 +766,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		}
 
-		public async Task<IEnumerable<ContactConsultantInfo>> GetConsultantsAsync(int idAppUserContext)
-		{
-			return await QueryAsync<ContactConsultantInfo>("usp_CRM_GetConsultants", new
-			{
-				IdAppUserContext = idAppUserContext
-			});
-
-		}
-
 		public async Task<IEnumerable<ContactConsultantInfo>> GetGTSConsultantsAsync(int idAppUserContext)
 		{
 			return await QueryAsync<ContactConsultantInfo>("usp_GTS_GetConsultants", new

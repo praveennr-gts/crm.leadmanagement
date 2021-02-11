@@ -8,10 +8,13 @@ using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
-using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.BusinessLayer.ListingDocuments;
 using System.Linq;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.MyMarketingMatters;
 using Gabriels.CRM.LeadManagement;
+using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
+using Gabriels.CRM.BusinessLayer.MyMarketingMatters;
+using log4net.ElasticSearch;
 
 namespace LeadManagement.ajax
 {
@@ -38,6 +41,8 @@ namespace LeadManagement.ajax
 		public IXpressDocsServiceProviderBL XpressDocsServiceProviderBL { get; set; }
 
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
+
+		public IMarketingMattersBL MyMarketingMattersBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -119,14 +124,20 @@ namespace LeadManagement.ajax
 						var returnUrl = $"{isSecureConnection}{urlHost}/ListingDetail/{idListing}?referer=mylistingmanager";
 						var buyerSessionId = HttpContext.Current.Session.SessionID;
 
-						var responseData = MyMarketingMattersController.PunchoutToPortalAndGetRedirectUrl(urlHost,
-							artworkUrl, returnUrl, idDocument, supplierPartId, buyerSessionId);
+						var currentUser = AuthenticationManager.CurrentUser;
+
+						var myMarketingMatters =
+							await MyMarketingMattersBL.GetMyMarketingMattersAsync(currentUser.IdAccountGroup,
+								currentUser.IdAccount);
+
+						var responseData = await MyMarketingMattersBL.PunchoutToPortalAndGetRedirectUrl(urlHost,
+							artworkUrl, returnUrl, idDocument, supplierPartId, buyerSessionId, currentUser, myMarketingMatters);
 
 						return new ProcessActionResult
 						{
-							Status = string.IsNullOrEmpty(responseData.Value),
-							Message = responseData.Value,
-							Data = new { redirectUrl = responseData.Key }
+							Status = string.IsNullOrEmpty(responseData.Item1),
+							Message = responseData.Item2,
+							Data = new { redirectUrl = responseData.Item1 }
 						};
 					}
 

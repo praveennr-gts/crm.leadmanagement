@@ -1,0 +1,18 @@
+﻿<?xml version="1.0"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2010/07/nuspec.xsd">
+  <metadata>
+	<id>Gabriels.CRM.DbUp</id>
+	<title>Gabriels.CRM.DbUp - Database Scripts</title>
+	<version>$version$</version>
+	<authors>GTS</authors>
+	<owners>GTS</owners>
+	<licenseUrl>http://www.gabriels.net/</licenseUrl>
+	<projectUrl>http://www.gabriels.net/</projectUrl>
+	<requireLicenseAcceptance>false</requireLicenseAcceptance>
+	<description>Database deployment scripts for the Gabriels.CRM.LeadManagement application.</description>
+  </metadata>
+  <files>
+	<!--<file src="bin\$configuration$\*.*" target="." />-->
+	<file src="scripts\**\*.*" target="Scripts" />
+  </files>
+</package>

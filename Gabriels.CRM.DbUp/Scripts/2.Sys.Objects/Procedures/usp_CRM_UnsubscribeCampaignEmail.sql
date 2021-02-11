@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_UnsubscribeCampaignEmail') IS NOT NULL
-	DROP PROCEDURE usp_CRM_UnsubscribeCampaignEmail
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_UnsubscribeCampaignEmail] @ValidationGuid VARCHAR(200)
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UnsubscribeCampaignEmail] @ValidationGuid VARCHAR(200)
 	,@UnsubscribeIdAgent VARCHAR(50) = NULL
 AS
 BEGIN
@@ -48,6 +44,7 @@ BEGIN
 		SET SubscribedToEmails = 0
 		FROM dbo.Contact a
 		WHERE IdContact = @IdContact
+		AND Active = 1
 
 	--Add to Global Unsubscription List
 	INSERT INTO dbo.Configuration_UnsubscribedEmails (
@@ -68,6 +65,7 @@ BEGIN
 	INNER JOIN dbo.Cache_ParentAccounts b ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
 	WHERE a.IdContact = @IdContact
+		AND a.Active = 1
 		AND ISNULL(ce.Email, '') <> ''
 		AND NOT EXISTS (
 			SELECT *
@@ -88,6 +86,7 @@ BEGIN
 	LEFT JOIN ContactEmails ce ON a.IdContact = ce.IdContact
 		AND ce.[Primary] = 1
 	WHERE a.IdContact = @IdContact
+		AND a.Active = 1
 
 	--------------------------------------
 	-- Return Email and Disclaimer

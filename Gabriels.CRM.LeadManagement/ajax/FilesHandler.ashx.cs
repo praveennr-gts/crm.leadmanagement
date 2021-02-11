@@ -4,6 +4,9 @@ using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Files;
 using Gabriels.CRM.LeadManagement;
+using FizzWare.NBuilder;
+using Gabriels.CRM.BusinessLayer.Entities.Files;
+using System.Linq;
 
 namespace LeadManagement.ajax
 {
@@ -50,7 +53,27 @@ namespace LeadManagement.ajax
 
 						var idListing = ActionParameters.GetString("idlisting");
 
-						var files = await FilesBL.GetFilesAsync(fileTypes, fileTag, idParentFile, idListing, checkForChildren);
+						var files = await FilesBL.GetFilesAsync(fileTypes, fileTag, idParentFile, idListing, checkForChildren);					
+						
+						
+						 if (ShouldMockData && checkForChildren)
+						 {
+							int count = 0;
+							var tempfolders = files.Where(f => f.Type == Gabriels.CRM.BusinessLayer.Entities.Enums.FileType.Folder);
+							
+							foreach(var folder in tempfolders)
+							{
+								if (count > 10) break;
+								var temp = files.Where(f => f.IdParentFile == folder.IdFile);
+								if(temp.Any())
+								{
+									folder.HasChildren = true;
+									count++;
+								}
+							   
+							}
+						 }
+
 						var tags = await FilesBL.GetFileTagsAsync(fileTypes);
 
 						return new ProcessActionResult

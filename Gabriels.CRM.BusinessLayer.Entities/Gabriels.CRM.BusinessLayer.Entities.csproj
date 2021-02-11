@@ -13,7 +13,6 @@
     <FileAlignment>512</FileAlignment>
     <TargetFrameworkProfile />
     <SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\</SolutionDir>
-    <RestorePackages>true</RestorePackages>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
@@ -55,9 +54,6 @@
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Newtonsoft.Json, Version=12.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-      <HintPath>..\packages\Newtonsoft.Json.12.0.2\lib\net45\Newtonsoft.Json.dll</HintPath>
-    </Reference>
     <Reference Include="System" />
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Core" />
@@ -82,6 +78,8 @@
     <Compile Include="Account\User.cs" />
     <Compile Include="Authorization\ContextAccount.cs" />
     <Compile Include="Billings\Billing.cs" />
+    <Compile Include="Calendar\RecurringEvent.cs" />
+    <Compile Include="Calendar\RsvpEvent.cs" />
     <Compile Include="Configuration\AlertType.cs" />
     <Compile Include="Configuration\ListingEntryType.cs" />
     <Compile Include="Configuration\UserStatus.cs" />
@@ -178,6 +176,21 @@
     <Compile Include="MassEmail\MassEmailContactStats.cs" />
     <Compile Include="MassEmail\MassEmailStats.cs" />
     <Compile Include="MessageCenter\MessageQueueItem.cs" />
+    <Compile Include="MyMarketingMatters\Credential.cs" />
+    <Compile Include="MyMarketingMatters\cXML.cs" />
+    <Compile Include="MyMarketingMatters\cXMLFromTo.cs" />
+    <Compile Include="MyMarketingMatters\cXMLHeader.cs" />
+    <Compile Include="MyMarketingMatters\cXMLHeaderSender.cs" />
+    <Compile Include="MyMarketingMatters\cXMLRequest.cs" />
+    <Compile Include="MyMarketingMatters\cXMLRequestPunchOutSetupRequest.cs" />
+    <Compile Include="MyMarketingMatters\cXMLRequestPunchOutSetupRequestBrowserFormPost.cs" />
+    <Compile Include="MyMarketingMatters\cXMLRequestPunchOutSetupRequestExtrinsic.cs" />
+    <Compile Include="MyMarketingMatters\cXMLRequestPunchOutSetupRequestSelectedItemItemID.cs" />
+    <Compile Include="MyMarketingMatters\cXMLResponse.cs" />
+    <Compile Include="MyMarketingMatters\cXMLResponsePunchOutSetupResponse.cs" />
+    <Compile Include="MyMarketingMatters\cXMLResponsePunchOutSetupResponseStartPage.cs" />
+    <Compile Include="MyMarketingMatters\cXMLResponseStatus.cs" />
+    <Compile Include="MyMarketingMatters\MarketingMatters.cs" />
     <Compile Include="ServiceProviders\ServiceProvider.cs" />
     <Compile Include="ServiceProviders\ServiceProviderCategory.cs" />
     <Compile Include="ServiceProviders\ServiceProviderReview.cs" />
@@ -258,17 +271,11 @@
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderUser.cs" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="packages.config" />
+    <PackageReference Include="Newtonsoft.Json">
+      <Version>12.0.2</Version>
+    </PackageReference>
   </ItemGroup>
-  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <Import Project="$(SolutionDir)\.nuget\NuGet.targets" Condition="Exists('$(SolutionDir)\.nuget\NuGet.targets')" />
-  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
-    <PropertyGroup>
-      <ErrorText>This project references NuGet package(s) that are missing on this computer. Enable NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
-    </PropertyGroup>
-    <Error Condition="!Exists('$(SolutionDir)\.nuget\NuGet.targets')" Text="$([System.String]::Format('$(ErrorText)', '$(SolutionDir)\.nuget\NuGet.targets'))" />
-  </Target>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
   <Target Name="BeforeBuild">

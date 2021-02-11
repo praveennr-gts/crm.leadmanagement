@@ -796,6 +796,11 @@ BEGIN
 	UPDATE Cache_ParentAccounts_IN
 	SET IdWebsite = 526
 	WHERE IdAccountGroup = 526
+	
+	----------------------------CLM-14004------------------------------
+	UPDATE dbo.Cache_ParentAccounts_IN
+	SET PrimaryContactPhone1 = LTRIM(RTRIM(REPLACE(PrimaryContactPhone1, '+1', '')))
+		,PrimaryContactPhone2 = LTRIM(RTRIM(REPLACE(PrimaryContactPhone2, '+1', '')))
 
 	INSERT INTO [ext].[vw_Refresh_Log] (Message)
 	VALUES ('usp_Cache_RefreshAccount - Custom Updates Completed')
