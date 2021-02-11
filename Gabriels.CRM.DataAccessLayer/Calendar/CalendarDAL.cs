@@ -215,7 +215,7 @@ namespace Gabriels.CRM.DataAccessLayer.Calendar
 		}
 		public async Task<IEnumerable<string>> GetRsvpEventRecipientsByIdAsync(int idRsvpEvent)
 		{
-			return await QueryAsync<string>("usp_CRM_GetRSVPEvents", new
+			return await QueryAsync<string>("usp_CRM_GetRSVPEventRecipientsById", new
 			{
 				IdRSVPEvent = idRsvpEvent
 			});
@@ -274,7 +274,7 @@ namespace Gabriels.CRM.DataAccessLayer.Calendar
 		}
 		public async Task<RsvpEventInfo> GetRsvpEventByIdAsync(int idRsvpEvent, int idAppUserContext)
 		{
-			return await QueryFirstOrDefaultAsync<RsvpEventInfo>("usp_CRM_CreateRSVPEvent", new
+			return await QueryFirstOrDefaultAsync<RsvpEventInfo>("usp_CRM_GetRSVPEventById", new
 			{
 				IdRSVPEvent = idRsvpEvent,
 				IdAppUserContext = idAppUserContext
