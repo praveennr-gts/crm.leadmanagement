@@ -53,26 +53,25 @@ namespace LeadManagement.ajax
 
 						var idListing = ActionParameters.GetString("idlisting");
 
-						var files = await FilesBL.GetFilesAsync(fileTypes, fileTag, idParentFile, idListing, checkForChildren);					
-						
-						
-						 if (ShouldMockData && checkForChildren)
-						 {
-							int count = 0;
-							var tempfolders = files.Where(f => f.Type == Gabriels.CRM.BusinessLayer.Entities.Enums.FileType.Folder);
-							
-							foreach(var folder in tempfolders)
+						var files = await FilesBL.GetFilesAsync(fileTypes, fileTag, idParentFile, idListing, checkForChildren);
+											
+
+						if (ShouldMockData && checkForChildren)
+						{
+							var tempfolders = files.Where(f => f.Type == Gabriels.CRM.BusinessLayer.Entities.Enums.FileType.Folder);	
+
+							foreach (var folder in tempfolders)
 							{
-								if (count > 10) break;
+								
 								var temp = files.Where(f => f.IdParentFile == folder.IdFile);
 								if(temp.Any())
 								{
 									folder.HasChildren = true;
-									count++;
+									
 								}
 							   
 							}
-						 }
+						}
 
 						var tags = await FilesBL.GetFileTagsAsync(fileTypes);
 
