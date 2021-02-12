@@ -779,7 +779,8 @@ namespace LeadManagement.ajax
 					}
 
 					var markAsSpam = !string.IsNullOrEmpty(ActionParameters.GetString("markAsSpam")) &&
-					                 ActionParameters.GetString("markAsSpam") == "Yes";
+					                 ActionParameters.GetString("markAsSpam").Equals("Yes",
+						                 StringComparison.InvariantCultureIgnoreCase);
 
 						var result = await ContactsBL.DeleteContactAsync(idContact, markAsSpam);
 
