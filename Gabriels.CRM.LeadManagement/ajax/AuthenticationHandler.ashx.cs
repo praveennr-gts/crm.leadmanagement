@@ -147,7 +147,19 @@ namespace LeadManagement.ajax
 
 				case ViewResetPasswordPage:
 				{
-					var resetPasswordToken = ActionParameters.GetString("resetPasswordToken");
+					var resetPasswordToken = HttpContext.Current.Request.RawUrl.Contains("/reset_password_from_email/")
+						? HttpContext.Current.Request.RawUrl.Replace("/reset_password_from_email/", string.Empty)
+						: string.Empty;
+
+					//TODO find a cleaner way to do this; current problem: HttpContext.Current.Request["resetPasswordToken"] removes +
+					//var resetPasswordToken = HttpContext.Current.Request["resetPasswordToken"] != null &&
+					//						 !string.IsNullOrWhiteSpace(HttpContext.Current.Request["resetPasswordToken"])
+					//	? HttpContext.Current.Request["resetPasswordToken"]
+					//	: string.Empty;
+
+					//resetPasswordToken = HttpUtility.UrlEncode(resetPasswordToken);
+					//resetPasswordToken = HttpUtility.UrlDecode(resetPasswordToken);
+
 					if (await AccountBL.IsValidResetLinkFromEmailAsync(resetPasswordToken))
 					{
 						var email = await AccountBL.GetEmailFromResetLinkAsync(resetPasswordToken);

@@ -19,7 +19,10 @@ using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Threading.Tasks;
+using System.Web;
+using HttpUtility = AuthorizeNet.Util.HttpUtility;
 
 namespace Gabriels.CRM.BusinessLayer.Account
 {
@@ -672,14 +675,22 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		public async Task<string> GetEmailFromResetLinkAsync(string resetPasswordToken)
 		{
-			var decryptedParts = _decryptor.DecryptString(resetPasswordToken).Split('|');
-			return await _accountDAL.GetEmailFromResetLinkAsync(decryptedParts[0]);
+			if (string.IsNullOrWhiteSpace(resetPasswordToken))
+			{
+				return string.Empty;
+			}
+
+			return await _accountDAL.GetEmailFromResetLinkAsync(resetPasswordToken);
 		}
 
 		public async Task<bool> IsValidResetLinkFromEmailAsync(string resetPasswordToken)
 		{
-			var decryptedParts = _decryptor.DecryptString(resetPasswordToken).Split('|');
-			var email = await _accountDAL.GetEmailFromResetLinkAsync(decryptedParts[0]);
+			if (string.IsNullOrWhiteSpace(resetPasswordToken))
+			{
+				return false;
+			}
+
+			var email = await _accountDAL.GetEmailFromResetLinkAsync(resetPasswordToken);
 			return !string.IsNullOrWhiteSpace(email) && email.Contains("@");
 		}
 
@@ -687,24 +698,27 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			try
 			{
-				var appUser = await GetApplicationUserInfoByEmailAsync(email);
-				if (appUser != null)
+				if (!string.IsNullOrWhiteSpace(email))
 				{
-					await SaveResetPasswordRequestAsync(email, GetResetPasswordToken(appUser));
-
-					var applicationUserInfo = await GetApplicationUserInfoByIdAppUserAsync(appUser.IdAppUser);
-					var wasEmailSend = await SendForgotPasswordEmailAsync(
-						applicationUserInfo.CurrentContext.IdAppUserContext,
-						$"{applicationUserInfo.FirstName} {applicationUserInfo.LastName}",
-						applicationUserInfo.Email,
-						GetResetPasswordUrl(appUser),
-						appUser.TemplateHeaderLogo);
-
-					if (!wasEmailSend)
+					var appUser = await GetApplicationUserInfoByEmailAsync(email);
+					if (appUser != null)
 					{
-						ExceptionLogger.LogException(new CRMException("The reset password email was not send."));
-						return new KeyValuePair<bool, string>(false,
-							"An error was thrown while sending the notification. Please try again. If the problem persists, contact support");
+						await SaveResetPasswordRequestAsync(email, GetResetPasswordToken(appUser));
+
+						var applicationUserInfo = await GetApplicationUserInfoByIdAppUserAsync(appUser.IdAppUser);
+						var wasEmailSend = await SendForgotPasswordEmailAsync(
+							applicationUserInfo.CurrentContext.IdAppUserContext,
+							$"{applicationUserInfo.FirstName} {applicationUserInfo.LastName}",
+							applicationUserInfo.Email,
+							GetResetPasswordUrl(appUser),
+							appUser.TemplateHeaderLogo);
+
+						if (!wasEmailSend)
+						{
+							ExceptionLogger.LogException(new CRMException("The reset password email was not send."));
+							return new KeyValuePair<bool, string>(false,
+								"An error was thrown while sending the notification. Please try again. If the problem persists, contact support");
+						}
 					}
 				}
 
