@@ -14,7 +14,7 @@ BEGIN
 		,@IdAgent VARCHAR(30)
 		,@IdTeam NVARCHAR(400) = NULL
 		
-	DECLARE @IdAppUsers_Table TABLE (IdAppUser INT PRIMARY KEY)
+	DECLARE @IdAppUsers_Table TABLE (IdAppUser INT)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = IdAccount
