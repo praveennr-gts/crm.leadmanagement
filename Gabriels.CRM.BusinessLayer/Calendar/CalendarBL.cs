@@ -152,7 +152,7 @@ namespace Gabriels.CRM.BusinessLayer.Calendar
 			revent.StartDate = _timeZoneBL.ConvertDateTimeToString(startDate, "M/d/yyyy h:mm tt");
 
 			var endDate = _timeZoneBL.ConvertToLocalDateTime(revent.EndDate, user.UTCOffsetMinutes);
-			revent.StartDate = _timeZoneBL.ConvertDateTimeToString(endDate, "M/d/yyyy h:mm tt");
+			revent.EndDate = _timeZoneBL.ConvertDateTimeToString(endDate, "M/d/yyyy h:mm tt");
 
 			var startTime = Convert.ToDateTime(revent.StartDate).ToShortDateString() + " " + Convert.ToDateTime(revent.StartTime).ToShortTimeString();
 			revent.StartTime = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(startTime, user.UTCOffsetMinutes), "h:mm tt");
