@@ -169,7 +169,7 @@ namespace LeadManagement.ajax
 					else
 					{
 						await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
-							{{"error", "Invalid/expired reset link."}}, ViewName.Dashboard);
+							{{"error", "Invalid/expired reset link."}}, ViewName.Error);
 					}
 
 					return null;
