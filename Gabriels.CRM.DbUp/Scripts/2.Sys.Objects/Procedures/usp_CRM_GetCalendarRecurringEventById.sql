@@ -4,13 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetCalendarRecurringEventById') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetCalendarRecurringEventById
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetCalendarRecurringEventById] @IdAppUserContext INT = NULL
-	,@IdAccountGroup INT
-	,@IdAccount INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetCalendarRecurringEventById] @IdAppUserContext INT = NULL
 	,@IdAgent VARCHAR(200)
 	,@IdRecurringEvent INT
 AS
@@ -19,6 +13,8 @@ BEGIN
 	-- Temporary Variables
 	---------------------------------------------------------------------------------------
 	DECLARE @UpdateAnyPublicEvent CHAR(1) = 'N'
+		,@IdAccountGroup INT
+		,@IdAccount INT
 
 	---------------------------------------------------------------------------------------
 	-- Get Credentials
@@ -28,10 +24,10 @@ BEGIN
 				THEN @IdAgent
 			ELSE ''
 			END
-	FROM dbo.[vw_AppUser_AppUserContexts]
-	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @IdAccount
-		AND IdAppUserContext = @IdAppUserContext
+		,@IdAccountGroup = IdAccountGroup
+		,@IdAccount = IdAccount
+	FROM dbo.AppUser_Contexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	---------------------------------------------------------------------------------------
 	-- Enable for Alta Realty Broker-Level Users
