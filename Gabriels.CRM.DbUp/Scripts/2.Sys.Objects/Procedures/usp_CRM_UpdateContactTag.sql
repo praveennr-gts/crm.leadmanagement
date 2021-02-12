@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_UpdateContactTag') IS NOT NULL
-	DROP PROCEDURE usp_CRM_UpdateContactTag
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_UpdateContactTag] @Name VARCHAR(100)
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateContactTag] @Name VARCHAR(100)
 	,@IsPredefined BIT
 	,@IdAppUserContext INT
 	,@IdTag INT
@@ -27,7 +23,7 @@ BEGIN
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAppUser = IdAppUser
 	FROM dbo.AppUser_Contexts WITH (NOLOCK)
-	WHERE IdAppUser = @IdAppUserContext
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @Duplicated_IdTag = IdTag
 	FROM dbo.Configuration_Tags WITH (NOLOCK)
