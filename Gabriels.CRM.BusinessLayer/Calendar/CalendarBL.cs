@@ -142,7 +142,7 @@ namespace Gabriels.CRM.BusinessLayer.Calendar
 		public async Task<RecurringEvent> GetRecurringEventByIdAsync(int idRecurringEvent)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var result = await _calendarDAL.GetRecurringEventByIdAsync(idRecurringEvent, user.CurrentContext.IdAppUserContext, user.IdAccountGroup, user.IdAccount, user.IdAgent);
+			var result = await _calendarDAL.GetRecurringEventByIdAsync(idRecurringEvent, user.CurrentContext.IdAppUserContext, user.IdAgent);
 			var revent = Mapper.Map<RecurringEvent>(result);
 
 			var dateCreated = _timeZoneBL.ConvertToLocalDateTime(revent.DateCreated, user.UTCOffsetMinutes);
@@ -188,7 +188,7 @@ namespace Gabriels.CRM.BusinessLayer.Calendar
 			var endTime = end != null
 					? end.Value.ToShortTimeString()
 					: string.Empty;
-			return await _calendarDAL.CreateCalendarRecurringEventAsync(title, description, isPrivate, isAllDay, isRepeating, repeatType, repeatDays, start, end, startTime, endTime, idEventType, idLead, idListing, user.IdAccount, user.IdAccountGroup, user.CurrentContext.IdAppUserContext, user.IdAgent);
+			return await _calendarDAL.CreateCalendarRecurringEventAsync(title, description, isPrivate, isAllDay, isRepeating, repeatType, repeatDays, start, end, startTime, endTime, idEventType, idLead, idListing, user.CurrentContext.IdAppUserContext, user.IdAgent);
 		}
 
 		public async Task<bool> UpdateRecurringEventAsync(
@@ -217,7 +217,7 @@ namespace Gabriels.CRM.BusinessLayer.Calendar
 			var endTime = end != null
 					? end.Value.ToShortTimeString()
 					: string.Empty;
-			var result = await _calendarDAL.UpdateRecurringEventAsync(idRecurringEvent, title, description, isPrivate, isAllDay, isRepeating, repeatType, repeatDays, forceUpdate, start, end, startTime, endTime, idEventType, idLead, user.IdAccount, user.IdAccountGroup, user.CurrentContext.IdAppUserContext, user.IdAgent);
+			var result = await _calendarDAL.UpdateRecurringEventAsync(idRecurringEvent, title, description, isPrivate, isAllDay, isRepeating, repeatType, repeatDays, forceUpdate, start, end, startTime, endTime, idEventType, idLead, user.CurrentContext.IdAppUserContext, user.IdAgent);
 
 			return result > 0;
 		}
@@ -230,7 +230,7 @@ namespace Gabriels.CRM.BusinessLayer.Calendar
 		public async Task<IEnumerable<RsvpEvent>> GetRsvpEventsAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var result = await _calendarDAL.GetRsvpEventsAsync(user.CurrentContext.IdAppUserContext, user.IdAccountGroup, user.IdAccount, user.IdAgent);
+			var result = await _calendarDAL.GetRsvpEventsAsync(user.CurrentContext.IdAppUserContext, user.IdAgent);
 
 			var rsvpEvents = Mapper.Map<IEnumerable<RsvpEvent>>(result);
 
@@ -265,7 +265,7 @@ namespace Gabriels.CRM.BusinessLayer.Calendar
 			DateTime? end = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(endDate),
 						user.UTCOffsetMinutes);
 
-			return await _calendarDAL.AddRsvpEventAsync(name, description, start, end, isAllDay, participantLimit, user.IdAccountGroup, user.IdAccount);
+			return await _calendarDAL.AddRsvpEventAsync(name, description, start, end, isAllDay, participantLimit, user.CurrentContext.IdAppUserContext);
 		}
 		public async Task<bool> DeleteRsvpEventAsync(int idRsvpEvent)
 		{
@@ -290,7 +290,7 @@ namespace Gabriels.CRM.BusinessLayer.Calendar
 		public async Task<bool> AcknowledgeRsvpEventAsync(int idRsvpEvent)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var result = await _calendarDAL.AcknowledgeRsvpEventAsync(idRsvpEvent, user.IdAppUser, user.IdAccountGroup, user.IdAccount, user.IdAgent);
+			var result = await _calendarDAL.AcknowledgeRsvpEventAsync(idRsvpEvent, user.CurrentContext.IdAppUserContext);
 			return result > 0;
 		}
 		public async Task<RsvpEvent> GetRsvpEventByIdAsync(int idRsvpEvent)
