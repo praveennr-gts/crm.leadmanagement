@@ -14,6 +14,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 	{
 		Task<ApplicationUserInfo> GetApplicationUserInfoByTokenAsync(string token);
 
+		Task<ApplicationUserInfo> GetApplicationUserInfoByExternalTokenAsync(string externalToken);
+		
 		Task<ApplicationUserInfo> GetApplicationUserInfoByEmailAsync(string email);
 
 		Task<ApplicationUserInfo> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password);
@@ -25,6 +27,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 		Task<AgentInfo> GetAgentByIdAppUserContextAsync(int idAppUserContext);
 
 		Task<AgentInfo> GetAgentInfoByIdListingAndIdAppUserAsync(string idListing, int idAppUser);
+
+		Task<AgentInfo> GetAgentByAgentEmailAsync(string email);
 
 		Task UpdateApplicationUserInfoContextAsync(int idAppUser, int idAppUserContext);
 

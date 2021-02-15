@@ -129,7 +129,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Calendar
 		public async Task Test_GetRecurringEventByIdAsync()
 		{
 			//Arrange
-			calendarDAL.Setup(dal => dal.GetRecurringEventByIdAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>()))
+			calendarDAL.Setup(dal => dal.GetRecurringEventByIdAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>()))
 				.Returns(Task.FromResult<RecurringEventInfo>(new RecurringEventInfo()));
 
 			var calendarBL = new CalendarBL(calendarDAL.Object, applicationUserProvider.Object, timeZoneBL.Object, configurationBL.Object, listingsBL.Object);
@@ -148,7 +148,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Calendar
 		public async Task Test_CreateCalendarRecurringEventAsync()
 		{
 			//Arrange
-			calendarDAL.Setup(dal => dal.CreateCalendarRecurringEventAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<char>(), It.IsAny<char>(), It.IsAny<char>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>()))
+			calendarDAL.Setup(dal => dal.CreateCalendarRecurringEventAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<char>(), It.IsAny<char>(), It.IsAny<char>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>()))
 				.Returns(Task.FromResult<int>(1));
 
 			//Act
@@ -164,7 +164,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Calendar
 		public async Task Test_UpdateRecurringEventAsync()
 		{
 			//Arrange
-			calendarDAL.Setup(dal => dal.UpdateRecurringEventAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<char>(), It.IsAny<char>(), It.IsAny<char>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<char>(), It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>()))
+			calendarDAL.Setup(dal => dal.UpdateRecurringEventAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<char>(), It.IsAny<char>(), It.IsAny<char>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<char>(), It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>()))
 				.Returns(Task.FromResult<int>(1));
 
 			//Act
@@ -196,11 +196,98 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Calendar
 		public async Task Test_GetRsvpEventsAsync()
 		{
 			//Arrange
-			calendarDAL.Setup(dal => dal.GetRsvpEventsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>()))
+			calendarDAL.Setup(dal => dal.GetRsvpEventsAsync(It.IsAny<int>(), It.IsAny<string>()))
 				.Returns(Task.FromResult<IEnumerable<RsvpEventInfo>>(new List<RsvpEventInfo>()));
 
 			//Act
 			var result = await calendarBL.GetRsvpEventsAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetRsvpEventRecipientsByIdAsync()
+		{
+			//Arrange
+			calendarDAL.Setup(dal => dal.GetRsvpEventRecipientsByIdAsync(It.IsAny<int>()))
+				.Returns(Task.FromResult<IEnumerable<string>>(new List<string>()));
+
+			//Act
+			var result = await calendarBL.GetRsvpEventRecipientsByIdAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_AddRsvpEventAsync()
+		{
+			//Arrange
+			calendarDAL.Setup(dal => dal.AddRsvpEventAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<char>(), It.IsAny<int>(), It.IsAny<int>()))
+				.Returns(Task.FromResult<int>(1));
+
+			//Act
+			var result = await calendarBL.AddRsvpEventAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<char>(), It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_DeleteRsvpEventAsync()
+		{
+			//Arrange
+			calendarDAL.Setup(dal => dal.DeleteRsvpEventAsync(It.IsAny<int>()))
+				.Returns(Task.FromResult<int>(1));
+
+			//Act
+			var result = await calendarBL.DeleteRsvpEventAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+			Assert.AreEqual(true, result);
+		}
+
+		[Test]
+		public async Task Test_UpdateRsvpEventAsync()
+		{
+			//Arrange
+			calendarDAL.Setup(dal => dal.UpdateRsvpEventAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>()))
+				.Returns(Task.FromResult<int>(1));
+
+			//Act
+			var result = await calendarBL.UpdateRsvpEventAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), string.Empty, It.IsAny<int>(), It.IsAny<string>());
+
+			//Assert
+			Assert.IsNotNull(result);
+			Assert.AreEqual(true, result);
+		}
+
+		[Test]
+		public async Task Test_AcknowledgeRsvpEventAsync()
+		{
+			//Arrange
+			calendarDAL.Setup(dal => dal.AcknowledgeRsvpEventAsync(It.IsAny<int>(), It.IsAny<int>()))
+				.Returns(Task.FromResult<int>(1));
+
+			//Act
+			var result = await calendarBL.AcknowledgeRsvpEventAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+			Assert.AreEqual(true, result);
+		}
+
+		[Test]
+		public async Task Test_GetRsvpEventByIdAsync()
+		{
+			//Arrange
+			calendarDAL.Setup(dal => dal.GetRsvpEventByIdAsync(It.IsAny<int>(), It.IsAny<int>()))
+				.Returns(Task.FromResult<RsvpEventInfo>(new RsvpEventInfo()));
+
+			//Act
+			var result = await calendarBL.GetRsvpEventByIdAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);
