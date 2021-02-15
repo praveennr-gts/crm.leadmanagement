@@ -116,6 +116,10 @@
     <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteMapperProfile.cs" />
     <Compile Include="ComingSoonPropertyWebsite\IComingSoonPropertyWebsiteBL.cs" />
     <Compile Include="Configuration\FeatureFlags.cs" />
+    <Compile Include="Contacts\Api\ContactsApiBL.cs" />
+    <Compile Include="Contacts\Api\ExternalAuthorizationBL.cs" />
+    <Compile Include="Contacts\Api\IContactsApiBL.cs" />
+    <Compile Include="Contacts\Api\IExternalAuthorizationBL.cs" />
     <Compile Include="Contacts\ContactSharedAgentBulkHandlerBL.cs" />
     <Compile Include="Contacts\ContactSyncBulkHandlerBL.cs" />
     <Compile Include="Contacts\Mappers\Metadata\Abstract\ILevelOfInterestMetadataMapper.cs" />

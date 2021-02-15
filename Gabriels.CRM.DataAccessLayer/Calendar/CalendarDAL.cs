@@ -89,13 +89,11 @@ namespace Gabriels.CRM.DataAccessLayer.Calendar
 			});
 		}
 
-		public async Task<RecurringEventInfo> GetRecurringEventByIdAsync(int idRecurringEvent, int idAppUserContext, int idAccountGroup, int idAccount, string idAgent)
+		public async Task<RecurringEventInfo> GetRecurringEventByIdAsync(int idRecurringEvent, int idAppUserContext, string idAgent)
 		{
 			return await QueryFirstOrDefaultAsync<RecurringEventInfo>("usp_CRM_GetCalendarRecurringEventById", new
 			{
 				IdAppUserContext = idAppUserContext,
-				IdAccountGroup = idAccountGroup,
-				IdAccount = idAccount,
 				IdAgent = idAgent,
 				IdRecurringEvent = idRecurringEvent
 			});
@@ -116,16 +114,12 @@ namespace Gabriels.CRM.DataAccessLayer.Calendar
 			int idEventType,
 			int idLead,
 			string idListing,
-			int idAccount,
-			int idAccountGroup,
 			int idAppUserContext,
 			string idAgent)
 		{
 			var result = await QueryFirstOrDefaultAsync<RecurringEventInfo>("usp_CRM_CreateCalendarRecurringEvent", new
 			{
 				IdAppUserContext = idAppUserContext,
-				IdAccountGroup = idAccountGroup,
-				IdAccount = idAccount,
 				IdAgent = idAgent,
 				Title = title,
 				Description = description,
@@ -166,8 +160,6 @@ namespace Gabriels.CRM.DataAccessLayer.Calendar
 			string endTime,
 			int idEventType,
 			string idLead,
-			int idAccount,
-			int idAccountGroup,
 			int idAppUserContext,
 			string idAgent)
 		{
@@ -189,8 +181,6 @@ namespace Gabriels.CRM.DataAccessLayer.Calendar
 				IsAllDay = isAllDay,
 				IdLead = idLead,
 				IdAppUserContext = idAppUserContext,
-				IdAccountGroup = idAccountGroup,
-				IdAccount = idAccount,
 				IdAgent = idAgent
 			});
 		}
@@ -203,29 +193,26 @@ namespace Gabriels.CRM.DataAccessLayer.Calendar
 				IdAppUserContext = idAppUserContext
 			});
 		}
-		public async Task<IEnumerable<RsvpEventInfo>> GetRsvpEventsAsync(int idAppUserContext, int idAccountGroup, int idAccount, string idAgent)
+		public async Task<IEnumerable<RsvpEventInfo>> GetRsvpEventsAsync(int idAppUserContext, string idAgent)
 		{
 			return await QueryAsync<RsvpEventInfo>("usp_CRM_GetRSVPEvents", new
 			{
 				IdAppUserContext = idAppUserContext,
-				IdAccountGroup = idAccountGroup,
-				IdAccount = idAccount,
 				IdAgent = idAgent
 			});
 		}
 		public async Task<IEnumerable<string>> GetRsvpEventRecipientsByIdAsync(int idRsvpEvent)
 		{
-			return await QueryAsync<string>("usp_CRM_GetRSVPEvents", new
+			return await QueryAsync<string>("usp_CRM_GetRSVPEventRecipientsById", new
 			{
 				IdRSVPEvent = idRsvpEvent
 			});
 		}
-		public async Task<int> AddRsvpEventAsync(string name, string description, DateTime? startDate, DateTime? endDate, char isAllDay, int participantLimit, int idAccountGroup, int idAccount)
+		public async Task<int> AddRsvpEventAsync(string name, string description, DateTime? startDate, DateTime? endDate, char isAllDay, int participantLimit, int idAppUserContext)
 		{
 			var result = await QueryFirstOrDefaultAsync<RsvpEventInfo>("usp_CRM_CreateRSVPEvent", new
 			{
-				IdAccountGroup = idAccountGroup,
-				IdAccount = idAccount,
+				IdAppUserContext = idAppUserContext,
 				Name = name,
 				Description = description,
 				StartDate = startDate,
@@ -261,20 +248,17 @@ namespace Gabriels.CRM.DataAccessLayer.Calendar
 				Active = active
 			});
 		}
-		public async Task<int> AcknowledgeRsvpEventAsync(int idRsvpEvent, int idAppUser, int idAccountGroup, int idAccount, string idAgent)
+		public async Task<int> AcknowledgeRsvpEventAsync(int idRsvpEvent, int idAppUserContext)
 		{
 			return await ExecuteAsync("usp_CRM_AcknowledgeRSVPEvent", new
 			{
-				IdAccountGroup = idAccountGroup,
-				IdAccount = idAccount,
-				IdAgent = idAgent,
-				IdRSVPEvent = idRsvpEvent,
-				IdAppUser = idAppUser
+				IdAppUserContext = idAppUserContext,
+				IdRSVPEvent = idRsvpEvent
 			});
 		}
 		public async Task<RsvpEventInfo> GetRsvpEventByIdAsync(int idRsvpEvent, int idAppUserContext)
 		{
-			return await QueryFirstOrDefaultAsync<RsvpEventInfo>("usp_CRM_CreateRSVPEvent", new
+			return await QueryFirstOrDefaultAsync<RsvpEventInfo>("usp_CRM_GetRSVPEventById", new
 			{
 				IdRSVPEvent = idRsvpEvent,
 				IdAppUserContext = idAppUserContext

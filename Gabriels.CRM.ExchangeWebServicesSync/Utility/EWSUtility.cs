@@ -1,17 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.EWS;
+﻿using Gabriels.CRM.BusinessLayer.Entities.EWS;
 using Gabriels.CRM.BusinessLayer.EWS;
 using Gabriels.CRM.ModuleContainer;
 using Microsoft.Exchange.WebServices.Data;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.ExchangeWebServicesSync
 {
-    static class EwsUtility
+	static class EwsUtility
     {
 
 		#region Rename Existing Folder

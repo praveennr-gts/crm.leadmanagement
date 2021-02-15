@@ -145,27 +145,26 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			}
 
 			return new QueryContainerDescriptor<ContactESInfo>()
-					.Nested(nested => nested
-								.Path(path => path.SecondaryOwners)
-										.Query(query => query
-											.Bool(b => b.MustNot(query2 => query2
-												.Exists(exists => exists.Field(field => field.SecondaryOwners.First().IdAgent))))))
-					|| (
-						new QueryContainerDescriptor<ContactESInfo>()
-							.Nested(nested => nested
-								.Path(path => path.SecondaryOwners)
-										.Query(query => query
-											.Bool(b => b.Must(query2 => query2
-												.Exists(exists => exists.Field(field => field.SecondaryOwners.First().IdAgent))))))
-						&& 
-						new QueryContainerDescriptor<ContactESInfo>()
-							.Nested(nested => nested
-								.Path(path => path.SecondaryOwners)
-										.Query(query => query
-											.Bool(b => b.MustNot(query2 => query2
-												.Term(term => term.Field(field => field.SecondaryOwners.First().AssignmentType)
-													.Value(assignmentType))))))
-						);
+				       .Nested(nested => nested
+					       .Path(path => path.SecondaryOwners)
+					       .Query(query => query
+						       .Bool(b => b.MustNot(query2 => query2
+							       .Exists(exists => exists.Field(field => field.SecondaryOwners.First().IdAgent))))))
+			       || (new QueryContainerDescriptor<ContactESInfo>()
+				           .Nested(nested => nested
+					           .Path(path => path.SecondaryOwners)
+					           .Query(query => query
+						           .Bool(b => b.Must(query2 => query2
+							           .Exists(exists =>
+								           exists.Field(field => field.SecondaryOwners.First().IdAgent))))))
+			           && new QueryContainerDescriptor<ContactESInfo>()
+				           .Nested(nested => nested
+					           .Path(path => path.SecondaryOwners)
+					           .Query(query => query
+						           .Bool(b => b.MustNot(query2 => query2
+							           .Term(term => term.Field(field => field.SecondaryOwners.First().AssignmentType)
+								           .Value(assignmentType))))))
+			       );
 
 		}
 
@@ -226,62 +225,55 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 				return null;
 			}
 
-			var searchTermQuery = GetFullNameFilter(searchTerm) ||
-			                      (new QueryContainerDescriptor<ContactESInfo>()
-				                       .Nested(nested => nested.Path(path => path.Emails)
-					                       .Query(query => query.Term(term => term
-						                       .Field(field => field.Emails.First().IsPrimary).Value(true)))) &&
-			                       new QueryContainerDescriptor<ContactESInfo>()
-				                       .Nested(nested => nested.Path(path => path.Emails)
-					                       .Query(query => query.Wildcard(wildcard => wildcard
-						                       .Field(field => field.Emails.First().Email)
-						                       .Value("*" + searchTerm + "*")))))
-			                      ||
-			                      (new QueryContainerDescriptor<ContactESInfo>()
-				                       .Nested(nested => nested.Path(path => path.Phones)
-					                       .Query(query => query.Term(term => term
-						                       .Field(field => field.Phones.First().IsPrimary).Value(true)))) &&
-			                       new QueryContainerDescriptor<ContactESInfo>()
-				                       .Nested(nested => nested.Path(path => path.Phones)
-					                       .Query(query => query.Term(term => term
-						                       .Field(field => field.Phones.First().Phone).Value(searchTerm)))))
-			                      ||
-			                      new QueryContainerDescriptor<ContactESInfo>()
-				                      .Nested(nested => nested.Path(path => path.Addresses)
-					                      .Query(query => query.Terms(term => term
-						                      .Field(field => field.Addresses.First().Address1)
-						                      .Terms(searchTerm.Split(' ')))))
-			                      ||
-			                      new QueryContainerDescriptor<ContactESInfo>()
-				                      .Nested(nested => nested.Path(path => path.Addresses)
-					                      .Query(query => query.Terms(term => term
-						                      .Field(field => field.Addresses.First().Address2)
-						                      .Terms(searchTerm.Split(' ')))))
-			                      ||
-			                      new QueryContainerDescriptor<ContactESInfo>()
-				                      .Nested(nested => nested.Path(path => path.Addresses)
-					                      .Query(query => query.Term(term => term
-						                      .Field(field => field.Addresses.First().Country).Value(searchTerm))))
-			                      ||
-			                      new QueryContainerDescriptor<ContactESInfo>()
-				                      .Nested(nested => nested.Path(path => path.Addresses)
-					                      .Query(query => query.Term(term => term
-						                      .Field(field => field.Addresses.First().City).Value(searchTerm))))
-			                      ||
-			                      new QueryContainerDescriptor<ContactESInfo>()
-				                      .Nested(nested => nested.Path(path => path.Addresses)
-					                      .Query(query => query.Term(term => term
-						                      .Field(field => field.Addresses.First().State).Value(searchTerm))))
-			                      ||
-			                      new QueryContainerDescriptor<ContactESInfo>()
-				                      .Nested(nested => nested.Path(path => path.Addresses)
-					                      .Query(query => query.Term(term => term
-						                      .Field(field => field.Addresses.First().Zip).Value(searchTerm))))
-			                      ||
-			                      (int.TryParse(searchTerm, out _)
-				                      ? new QueryContainerDescriptor<ContactESInfo>()
-					                      .Term(term => term.Field(field => field.Id).Value(searchTerm))
-				                      : null);
+			var searchTermQuery =
+				GetFullNameFilter(searchTerm)
+				|| (new QueryContainerDescriptor<ContactESInfo>()
+					    .Nested(nested => nested.Path(path => path.Emails)
+						    .Query(query => query.Term(term => term
+							    .Field(field => field.Emails.First().IsPrimary).Value(true)))) &&
+				    new QueryContainerDescriptor<ContactESInfo>()
+					    .Nested(nested => nested.Path(path => path.Emails)
+						    .Query(query => query.Wildcard(wildcard => wildcard
+							    .Field(field => field.Emails.First().Email)
+							    .Value("*" + searchTerm + "*")))))
+				|| (new QueryContainerDescriptor<ContactESInfo>()
+					    .Nested(nested => nested.Path(path => path.Phones)
+						    .Query(query => query.Term(term => term
+							    .Field(field => field.Phones.First().IsPrimary).Value(true)))) &&
+				    new QueryContainerDescriptor<ContactESInfo>()
+					    .Nested(nested => nested.Path(path => path.Phones)
+						    .Query(query => query.Term(term => term
+							    .Field(field => field.Phones.First().Phone).Value(searchTerm)))))
+				|| new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(nested => nested.Path(path => path.Addresses)
+						.Query(query => query.Terms(term => term
+							.Field(field => field.Addresses.First().Address1)
+							.Terms(searchTerm.Split(' ')))))
+				|| new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(nested => nested.Path(path => path.Addresses)
+						.Query(query => query.Terms(term => term
+							.Field(field => field.Addresses.First().Address2)
+							.Terms(searchTerm.Split(' ')))))
+				|| new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(nested => nested.Path(path => path.Addresses)
+						.Query(query => query.Term(term => term
+							.Field(field => field.Addresses.First().Country).Value(searchTerm))))
+				|| new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(nested => nested.Path(path => path.Addresses)
+						.Query(query => query.Term(term => term
+							.Field(field => field.Addresses.First().City).Value(searchTerm))))
+				|| new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(nested => nested.Path(path => path.Addresses)
+						.Query(query => query.Term(term => term
+							.Field(field => field.Addresses.First().State).Value(searchTerm))))
+				|| new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(nested => nested.Path(path => path.Addresses)
+						.Query(query => query.Term(term => term
+							.Field(field => field.Addresses.First().Zip).Value(searchTerm))))
+				|| (int.TryParse(searchTerm, out _)
+					? new QueryContainerDescriptor<ContactESInfo>()
+						.Term(term => term.Field(field => field.Id).Value(searchTerm))
+					: null);
 			return searchTermQuery;
 		}
 
@@ -472,58 +464,36 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 						);
 		}
 
-		public QueryContainer GetDateModifiedFilter(DateTime? startDateModified, DateTime endDateModified)
-		{
-			return
-				startDateModified != null
-					? new QueryContainerDescriptor<ContactESInfo>()
-					.Nested(n => n
-						.Path(p => p.Date)
-							.Query(q => q
-								.DateRange(dr => dr
-									.Field(field => field.Date.DateModified)
-									.GreaterThanOrEquals(((DateTime)startDateModified).ToString(DateTimeFormats.ESDateFormatString))
-									.LessThanOrEquals(endDateModified.ToString(DateTimeFormats.ESDateFormatString))
-								)
-							)
-						)
-					: new QueryContainerDescriptor<ContactESInfo>()
-					.Nested(n => n
-						.Path(p => p.Date)
-							.Query(q => q
-								.DateRange(dr => dr
-									.Field(field => field.Date.DateModified)
-									.LessThanOrEquals(endDateModified.ToString(DateTimeFormats.ESDateFormatString))
-								)
-							)
-						);
-		}
-
 		public QueryContainer GetDateCreatedFilter(DateTime? startDate, DateTime endDate)
 		{
-			return
-				startDate != null
-					? new QueryContainerDescriptor<ContactESInfo>()
-					.Nested(n => n
-						.Path(p => p.Date)
-							.Query(q => q
-								.DateRange(dr => dr
-									.Field(field => field.Date.DateCreated)
-									.GreaterThanOrEquals(((DateTime)startDate).ToString(DateTimeFormats.ESDateFormatString))
-									.LessThanOrEquals(endDate.ToString(DateTimeFormats.ESDateFormatString))
-								)
-							)
-						)
-					: new QueryContainerDescriptor<ContactESInfo>()
-					.Nested(n => n
-						.Path(p => p.Date)
-							.Query(q => q
-								.DateRange(dr => dr
-									.Field(field => field.Date.DateCreated)
-									.LessThanOrEquals(endDate.ToString(DateTimeFormats.ESDateFormatString))
-								)
-							)
-						);
+			return startDate != null
+				? new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(n => n.Path(p => p.Date)
+						.Query(q => q.DateRange(dr => dr
+							.Field(field => field.Date.DateCreated)
+							.GreaterThanOrEquals(((DateTime) startDate).ToString(DateTimeFormats.ESDateFormatString))
+							.LessThanOrEquals(endDate.ToString(DateTimeFormats.ESDateFormatString)))))
+				: new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(n => n.Path(p => p.Date)
+						.Query(q => q.DateRange(dr => dr
+							.Field(field => field.Date.DateCreated)
+							.LessThanOrEquals(endDate.ToString(DateTimeFormats.ESDateFormatString)))));
+		}
+
+		public QueryContainer GetDateModifiedFilter(DateTime? startDate, DateTime endDate)
+		{
+			return startDate != null
+				? new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(n => n.Path(p => p.Date)
+						.Query(q => q.DateRange(dr => dr
+							.Field(field => field.Date.DateModified)
+							.GreaterThanOrEquals(((DateTime)startDate).ToString(DateTimeFormats.ESDateFormatString))
+							.LessThanOrEquals(endDate.ToString(DateTimeFormats.ESDateFormatString)))))
+				: new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(n => n.Path(p => p.Date)
+						.Query(q => q.DateRange(dr => dr
+							.Field(field => field.Date.DateModified)
+							.LessThanOrEquals(endDate.ToString(DateTimeFormats.ESDateFormatString)))));
 		}
 
 		public QueryContainer GetFieldFilter(string name, object value, bool checkIsPrimary = false, bool exactMatch = true)

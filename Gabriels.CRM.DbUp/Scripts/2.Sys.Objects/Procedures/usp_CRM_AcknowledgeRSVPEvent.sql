@@ -4,20 +4,17 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_AcknowledgeRSVPEvent') IS NOT NULL
-	DROP PROCEDURE usp_CRM_AcknowledgeRSVPEvent
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_AcknowledgeRSVPEvent] @IdAccountGroup INT
-	,@IdAccount INT
-	,@IdAgent VARCHAR(50)
-	,@IdAppUser INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_AcknowledgeRSVPEvent] @IdAppUserContext INT
 	,@IdRSVPEvent INT
 AS
 BEGIN
 	DECLARE @AccountHierarchy NVARCHAR(200)
+		,@IdAppUser INT
 
-	SELECT @AccountHierarchy = [dbo].[udf_CRM_GetAccountHierarchy](@IdAccountGroup, @IdAccount)
+	SELECT @AccountHierarchy = AccountHierarchy
+		,@IdAppUser = IdAppUser
+	FROM AppUser_Contexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	IF NOT EXISTS (
 			SELECT TOP 1 1
@@ -39,7 +36,8 @@ BEGIN
 			,DateModified
 			,AccountHierarchy
 			)
-		SELECT @IdAppUser,-- IdAgent - varchar(200)
+		SELECT @IdAppUser
+			,-- IdAgent - varchar(200)
 			Name
 			,-- Title - varchar(500)
 			Description

@@ -1,6 +1,6 @@
 ﻿namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 {
-	interface IContactsFieldSuffixProvider
+	public interface IContactsFieldSuffixProvider
 	{
 		string Keyword { get; }
 		

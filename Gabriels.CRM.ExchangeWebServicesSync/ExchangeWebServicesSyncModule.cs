@@ -1,12 +1,8 @@
 ﻿using Autofac;
-using Module = Autofac.Module;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
-using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.BusinessLayer.EWS;
-using Gabriels.CRM.BusinessLayer.TimeZone;
-using Gabriels.CRM.DataAccessLayerContracts.Contacts;
-using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.EWS;
+using Gabriels.CRM.Common.Authorization;
+using Module = Autofac.Module;
 
 namespace Gabriels.CRM.ExchangeWebServicesSync
 {
