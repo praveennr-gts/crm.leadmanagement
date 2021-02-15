@@ -64,6 +64,7 @@
     <Reference Include="System.Drawing" />
     <Reference Include="System.IO.Compression.FileSystem" />
     <Reference Include="System.Numerics" />
+    <Reference Include="System.ServiceModel" />
     <Reference Include="System.Web.DynamicData" />
     <Reference Include="System.Web.Entity" />
     <Reference Include="System.Web.ApplicationServices" />
@@ -83,12 +84,20 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="App_Start\WebApiConfig.cs" />
+    <Compile Include="Controllers\ContactsController.cs" />
+    <Compile Include="Controllers\DeletedContactsController.cs" />
+    <Compile Include="Models\ContactsApi\ElasticSeachContactsProcessor.cs" />
+    <Compile Include="Controllers\FilterAttributes\ThrottleAttribute.cs" />
+    <Compile Include="Models\ContactsApi\IElasticSearchContactsProcessor.cs" />
     <Compile Include="Controllers\ListingController.cs" />
+    <Compile Include="Models\ProcessResultContacts.cs" />
     <Compile Include="Fakes\ApplicationUserProvider.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="ListingServiceModule.cs" />
+    <Compile Include="Models\ContactsApi\Contact.cs" />
+    <Compile Include="Models\ContactsApi\ContactsMapperProfile.cs" />
     <Compile Include="Models\IListings.cs" />
     <Compile Include="Models\Listing.cs" />
     <Compile Include="Models\ListingsMapperProfile.cs" />
@@ -124,6 +133,18 @@
     <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj">
       <Project>{0022d314-5981-46a1-930c-283aaf554ecb}</Project>
       <Name>Gabriels.CRM.Common</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer.Entities\Gabriels.CRM.DataAccessLayer.Entities.csproj">
+      <Project>{A198BB27-D113-4813-937F-91D04E3CCB37}</Project>
+      <Name>Gabriels.CRM.DataAccessLayer.Entities</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayerContracts\Gabriels.CRM.DataAccessLayerContracts.csproj">
+      <Project>{D76E50A8-65AE-4E80-8869-357893D47399}</Project>
+      <Name>Gabriels.CRM.DataAccessLayerContracts</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer\Gabriels.CRM.DataAccessLayer.csproj">
+      <Project>{4FF7FCD2-E3DE-4461-B1ED-541E651443DD}</Project>
+      <Name>Gabriels.CRM.DataAccessLayer</Name>
     </ProjectReference>
     <ProjectReference Include="..\Gabriels.CRM.ModuleContainer\Gabriels.CRM.ModuleContainer.csproj">
       <Project>{f2334e4c-7a4b-4412-ae17-8389c58ad275}</Project>

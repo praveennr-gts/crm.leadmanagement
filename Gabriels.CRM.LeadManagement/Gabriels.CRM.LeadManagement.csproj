@@ -379,7 +379,6 @@
     <Compile Include="Startup.cs" />
     <Compile Include="Utilities\ApplicationUserIdProvider.cs" />
     <Compile Include="Utilities\ApplicationUserProvider.cs" />
-    <Compile Include="Utilities\AsyncPump.cs" />
     <Compile Include="Utilities\AuthenticatedUser.cs" />
     <Compile Include="Utilities\AuthenticationManager.cs" />
     <Compile Include="Utilities\FeatureConfiguration.cs" />
