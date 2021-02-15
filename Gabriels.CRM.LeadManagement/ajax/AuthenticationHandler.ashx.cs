@@ -179,7 +179,7 @@ namespace LeadManagement.ajax
 				{
 					var email = ActionParameters.GetString("email").Trim().ToLower();
 					var password = ActionParameters.GetString("password").Trim().ToLower();
-					var resetPasswordToken = ActionParameters.GetString("resetPasswordToken").Trim().ToLower();
+					var resetPasswordToken = ActionParameters.GetString("resetPasswordToken").Trim();
 
 					if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password) ||
 					    string.IsNullOrWhiteSpace(resetPasswordToken))
