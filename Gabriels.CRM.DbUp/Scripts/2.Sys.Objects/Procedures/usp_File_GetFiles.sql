@@ -225,9 +225,7 @@ BEGIN
 					AND FP.IdFileType <> 11
 					)
 				THEN FP.DateCreated
-			ELSE FP.DateCreated
-				THEN DateCreated
-			ELSE DateCreated
+			ELSE FP.DateCreated			
 			END DESC
 END
 GO

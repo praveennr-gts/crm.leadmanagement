@@ -7,7 +7,7 @@ GO
 CREATE
 	OR
 
-ALTER PROCEDURE PROCEDURE [dbo].[usp_Utility_ProcessNotificationEmail] @IdNotificationType INT = 10
+ALTER PROCEDURE  [dbo].[usp_Utility_ProcessNotificationEmail] @IdNotificationType INT = 10
 AS
 BEGIN
 	DECLARE @LastExecutedTime DATETIME
