@@ -25,6 +25,7 @@ using Gabriels.CRM.BusinessLayer.EWS.Getters;
 using Gabriels.CRM.BusinessLayer.Files;
 using Gabriels.CRM.BusinessLayer.Help;
 using Gabriels.CRM.BusinessLayer.Http;
+using Gabriels.CRM.BusinessLayer.Lead;
 using Gabriels.CRM.BusinessLayer.ListingDocuments;
 using Gabriels.CRM.BusinessLayer.ListingNotes;
 using Gabriels.CRM.BusinessLayer.Listings;
@@ -117,6 +118,8 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<CalendarBL>().As<ICalendarBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<BillingBL>().As<IBillingBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<MarketingMattersBL>().As<IMarketingMattersBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<LeadRoutingBL>().As<ILeadRoutingBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<LeadRoutingUpdateConfigBL>().As<ILeadRoutingUpdateConfigBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			builder.RegisterType<AgentsWithMatchingRentersSearcher>().As<IAgentsWithMatchingRentersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AgentsWithMatchingResidentialBuyersSearcher>().As<IAgentsWithMatchingResidentialBuyersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

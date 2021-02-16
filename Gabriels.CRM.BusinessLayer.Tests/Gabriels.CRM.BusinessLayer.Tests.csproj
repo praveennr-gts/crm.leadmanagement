@@ -110,6 +110,7 @@
     <Compile Include="Help\ConfluenceHelpBLTest.cs" />
     <Compile Include="Deals\DealsBLTest.cs" />
     <Compile Include="Files\FilesBLTest.cs" />
+    <Compile Include="Lead\LeadRoutingBLTest.cs" />
     <Compile Include="ListingDocuments\ListingDocumentsBLTest.cs" />
     <Compile Include="ListingNotes\ListingNotesBLTest.cs" />
     <Compile Include="ListingSearch\ListingSearchBLTests.cs" />
@@ -225,6 +226,7 @@
       <Version>3.13.0</Version>
     </PackageReference>
   </ItemGroup>
+  <ItemGroup />
   <Choose>
     <When Condition="'$(VisualStudioVersion)' == '10.0' And '$(IsCodedUITest)' == 'True'">
       <ItemGroup>
