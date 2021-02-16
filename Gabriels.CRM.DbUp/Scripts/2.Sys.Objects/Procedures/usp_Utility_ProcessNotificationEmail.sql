@@ -550,10 +550,6 @@ BEGIN
 		FROM Queue_EmailNotification a
 		INNER JOIN @NotificationType_Leads b ON a.IdNotificationEmail = b.IdNotificationEmail
 
-		INSERT INTO NotificationType_Leads_monitoring
-		SELECT *
-		FROM @NotificationType_Leads
-
 		SELECT *
 		FROM @NotificationType_Leads
 	END
