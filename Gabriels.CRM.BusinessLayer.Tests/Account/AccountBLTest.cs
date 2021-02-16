@@ -6,7 +6,6 @@ using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
@@ -38,10 +37,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 			var timezoneBL = new Mock<ITimeZoneBL>();
 			var md5Hasher = new Mock<IMD5Hasher>();
-			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
-			var contextGetter = new Mock<IContextGetter>();
-			var contextSetter = new Mock<IContextSetter>();
-			var dynamicDataProvider = new DynamicDataProvider(contextGetter.Object, contextSetter.Object);
 
 			accountDAL.Setup(dal => dal.GetApplicationUserInfoByIdAppUserAsync(It.IsAny<int>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
@@ -62,10 +57,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 					CurrentContext = new Context()
 				});
 
-			dynamicDataProviderFactory.Setup(factory => factory.CookieDataProvider).Returns(dynamicDataProvider);
-
-			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object,
-				md5Hasher.Object, dynamicDataProviderFactory.Object);
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
 
 			//Act
 			var result = await accountBL.GetApplicationUserInfoByIdAppUserAsync(It.IsAny<int>());
@@ -83,12 +75,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 			var timezoneBL = new Mock<ITimeZoneBL>();
 			var md5Hasher = new Mock<IMD5Hasher>();
-			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
 
 			accountDAL.Setup(dal => dal.GetApplicationUserInfoByEmailAsync(It.IsAny<string>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
 
-			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, dynamicDataProviderFactory.Object);
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
 
 			//Act
 			var result = await accountBL.GetApplicationUserInfoByEmailAsync(It.IsAny<string>());
@@ -106,10 +97,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 			var timezoneBL = new Mock<ITimeZoneBL>();
 			var md5Hasher = new Mock<IMD5Hasher>();
-			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
-			var contextGetter = new Mock<IContextGetter>();
-			var contextSetter = new Mock<IContextSetter>();
-			var dynamicDataProvider = new DynamicDataProvider(contextGetter.Object, contextSetter.Object);
 
 			accountDAL.Setup(dal => dal.GetApplicationUserInfoByUsernameAndPasswordAsync(It.IsAny<string>(), It.IsAny<string>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
@@ -130,10 +117,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 					CurrentContext = new Context()
 				});
 
-			dynamicDataProviderFactory.Setup(factory => factory.CookieDataProvider).Returns(dynamicDataProvider);
-
-			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object,
-				md5Hasher.Object, dynamicDataProviderFactory.Object);
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
 
 			//Act
 			var result = await accountBL.GetApplicationUserInfoByUsernameAndPasswordAsync(It.IsAny<string>(), It.IsAny<string>());
@@ -151,10 +135,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 			var timezoneBL = new Mock<ITimeZoneBL>();
 			var md5Hasher = new Mock<IMD5Hasher>();
-			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
-			var contextGetter = new Mock<IContextGetter>();
-			var contextSetter = new Mock<IContextSetter>();
-			var dynamicDataProvider = new DynamicDataProvider(contextGetter.Object, contextSetter.Object);
 
 			accountDAL.Setup(dal => dal.GetApplicationUserInfoByTokenAsync(It.IsAny<string>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
@@ -175,10 +155,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 					CurrentContext = new Context()
 				});
 
-			dynamicDataProviderFactory.Setup(factory => factory.CookieDataProvider).Returns(dynamicDataProvider);
-
-			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object,
-				md5Hasher.Object, dynamicDataProviderFactory.Object);
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
 
 			//Act
 			var result = await accountBL.GetApplicationUserInfoByTokenAsync(It.IsAny<string>());
@@ -1121,12 +1098,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var encryptor = new Encryptor();
 			var decryptor = new Decryptor();
 			var ewsDAL = new Mock<IEWSDAL>();
-			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
 
 			accountDAL.Setup(dal => dal.GetApplicationUserInfoByEmailAsync(It.IsAny<string>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
 
-			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, encryptor, decryptor, ewsDAL.Object, dynamicDataProviderFactory.Object);
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, encryptor, decryptor, ewsDAL.Object);
 
 			//Act
 			var result = accountBL.GetLoginFromEmailUrl(new ApplicationUser { Website = new Website()});
@@ -1147,12 +1123,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var encryptor = new Encryptor();
 			var decryptor = new Decryptor();
 			var ewsDAL = new Mock<IEWSDAL>();
-			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
 
 			accountDAL.Setup(dal => dal.GetApplicationUserInfoByEmailAsync(It.IsAny<string>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
 
-			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, encryptor, decryptor, ewsDAL.Object, dynamicDataProviderFactory.Object);
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, encryptor, decryptor, ewsDAL.Object);
 
 			//Act
 			var result = accountBL.GetAuthenticationTokenFromLoginFromEmailToken("aD6n5wNAKYyy15H60fnYTo9mjvkkFPMpre5uS4oSJcY=");
@@ -1173,12 +1148,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var encryptor = new Encryptor();
 			var decryptor = new Decryptor();
 			var ewsDAL = new Mock<IEWSDAL>();
-			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
 
 			accountDAL.Setup(dal => dal.GetApplicationUserInfoByEmailAsync(It.IsAny<string>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
 
-			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, encryptor, decryptor, ewsDAL.Object, dynamicDataProviderFactory.Object);
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, encryptor, decryptor, ewsDAL.Object);
 
 			var url = accountBL.GetLoginFromEmailUrl(new ApplicationUser {Website = new Website()});
 			//Act

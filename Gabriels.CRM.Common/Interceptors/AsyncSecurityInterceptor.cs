@@ -11,13 +11,13 @@ namespace Gabriels.CRM.Common.Interceptors
 	[Serializable]
 	public class AsyncSecurityInterceptor : IAsyncSecurityInterceptor
 	{
-		private IAuthorizationAttributeValidatorFactory _authorizationAttributeValidatorFactory { get; set; }
+		//private IAuthorizationAttributeValidatorFactory _authorizationAttributeValidatorFactory { get; set; }
 
 		private readonly IReflector _reflector;
 
-		public AsyncSecurityInterceptor(IAuthorizationAttributeValidatorFactory authorizationAttributeValidatorFactory, IReflector reflector)
+		public AsyncSecurityInterceptor(IReflector reflector)//, IAuthorizationAttributeValidatorFactory authorizationAttributeValidatorFactory)
 		{
-			_authorizationAttributeValidatorFactory = authorizationAttributeValidatorFactory;
+			//_authorizationAttributeValidatorFactory = authorizationAttributeValidatorFactory;
 			_reflector = reflector;
 		}
 
@@ -47,7 +47,7 @@ namespace Gabriels.CRM.Common.Interceptors
 				attributes = _reflector.GetAttributes<AuthorizeAttribute>(invocation.TargetType);
 			}
 
-			_authorizationAttributeValidatorFactory.AuthorizationAttributeValidator.Validate(attributes);
+			//_authorizationAttributeValidatorFactory.AuthorizationAttributeValidator.Validate(attributes);
 		}
 		
 		private async Task InternalInterceptAsynchronous(IInvocation invocation)

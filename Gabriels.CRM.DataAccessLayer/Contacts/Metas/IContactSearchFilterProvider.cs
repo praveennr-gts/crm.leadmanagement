@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 {
-	internal interface IContactSearchFilterProvider
+	public interface IContactSearchFilterProvider
 	{
 		QueryContainer GetAccountHierarchyFilter(string accountHierarchy);
 
@@ -65,9 +65,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		
 		QueryContainer GetLastActiveDateFilter(DateTime? startLastActiveDate, DateTime endLastActiveDate);
 
-		QueryContainer GetDateModifiedFilter(DateTime? startDateModified, DateTime endDateModified);
-
 		QueryContainer GetDateCreatedFilter(DateTime? startDate, DateTime endDate);
+
+		QueryContainer GetDateModifiedFilter(DateTime? startDate, DateTime endDate);
 
 		QueryContainer GetFieldFilter(string name, object value, bool checkIsPrimary = false, bool exactMatch = true);
 

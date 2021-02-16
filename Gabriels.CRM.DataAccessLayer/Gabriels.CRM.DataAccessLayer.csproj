@@ -97,6 +97,7 @@
     <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteDAL.cs" />
     <Compile Include="Configuration\ConfigurationDAL.cs" />
     <Compile Include="Base\Configuration\Sql\CRMSqlConfigurationProvider.cs" />
+    <Compile Include="Contacts\Api\Getters\ContactsApiGetter.cs" />
     <Compile Include="Contacts\ContactsAdminDAL.cs" />
     <Compile Include="Contacts\ContactsDAL.cs" />
     <Compile Include="Contacts\Getters\AgentFollowUpContactsGetter.cs" />
@@ -128,13 +129,13 @@
     <Compile Include="Contacts\Metas\IContactSortDescriptorProvider.cs" />
     <Compile Include="Contacts\Metas\ContactsFieldSuffixProvider.cs" />
     <Compile Include="Contacts\Metas\IContactsFieldSuffixProvider.cs" />
+    <Compile Include="Contacts\Utilities\ScrollApiUtility.cs" />
     <Compile Include="DataAccessLayerModule.cs" />
     <Compile Include="Deals\DealsDAL.cs" />
     <Compile Include="EnviromentVariables\EnviromentVariablesDAL.cs" />
     <Compile Include="EWS\EWSContactsDAL.cs" />
     <Compile Include="EWS\EWSDAL.cs" />
     <Compile Include="EWS\Getters\ContactsToSyncGetter.cs" />
-    <Compile Include="EWS\Utilities\ScrollAsyncUtility.cs" />
     <Compile Include="Files\FilesDAL.cs" />
     <Compile Include="Help\ConfluenceHelpDAL.cs" />
     <Compile Include="ListingDocuments\ListingDocumentsDAL.cs" />
