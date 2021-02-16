@@ -315,7 +315,6 @@
     <Compile Include="InternalClasses\AgentBlog.cs" />
     <Compile Include="InternalClasses\AgentInfo.cs" />
     <Compile Include="InternalClasses\AppUserInfo.cs" />
-    <Compile Include="InternalClasses\CalendarController.cs" />
     <Compile Include="InternalClasses\CalendarEvent.cs" />
     <Compile Include="InternalClasses\ChargeCreditCard.cs" />
     <Compile Include="InternalClasses\CustomerInfo.cs" />
@@ -381,7 +380,6 @@
     <Compile Include="Startup.cs" />
     <Compile Include="Utilities\ApplicationUserIdProvider.cs" />
     <Compile Include="Utilities\ApplicationUserProvider.cs" />
-    <Compile Include="Utilities\AsyncPump.cs" />
     <Compile Include="Utilities\AuthenticatedUser.cs" />
     <Compile Include="Utilities\AuthenticationManager.cs" />
     <Compile Include="Utilities\FeatureConfiguration.cs" />

@@ -43,7 +43,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			// define helper values
 			LeadManagementHelper.CustomTemplateCollection = LeadManagementHelper.GetCustomTemplates(
-				Server.MapPath("~/includes/templates/custom/"), new[] {"misc", "modals"});
+				Server.MapPath("~/includes/templates/custom/"), new[] { "misc", "modals" });
 			LeadManagementHelper.CustomViewsCollection = LeadManagementHelper.GetCustomTemplates(
 				Server.MapPath("~/includes/js/views/custom/"));
 			LeadManagementHelper.FileServiceUrl = HttpContext.Current.IsDebuggingEnabled
@@ -56,7 +56,7 @@ namespace Gabriels.CRM.LeadManagement
 			try
 			{
 				LeadManagementHelper.GoogleSyncConfiguration =
-					(OAuthSyncConfiguration) LeadManagementHelper.Deserialize(
+					(OAuthSyncConfiguration)LeadManagementHelper.Deserialize(
 						_enviromentVariablesBL.GetEnvironmentVariableAsync("GoogleSyncConfiguration").Result,
 						typeof(OAuthSyncConfiguration));
 			}
@@ -68,7 +68,7 @@ namespace Gabriels.CRM.LeadManagement
 			try
 			{
 				LeadManagementHelper.Office365SyncConfiguration =
-					(OAuthSyncConfiguration) LeadManagementHelper.Deserialize(
+					(OAuthSyncConfiguration)LeadManagementHelper.Deserialize(
 						_enviromentVariablesBL.GetEnvironmentVariableAsync("Office365SyncConfiguration").Result,
 						typeof(OAuthSyncConfiguration));
 			}
@@ -131,8 +131,8 @@ namespace Gabriels.CRM.LeadManagement
 		{
 
 			return exception == null ||
-			       exception is ThreadAbortException ||
-			       (exception is HttpException && exception.Message.Contains("Cannot redirect after HTTP headers have been sent"));
+				   exception is ThreadAbortException ||
+				   (exception is HttpException && exception.Message.Contains("Cannot redirect after HTTP headers have been sent"));
 		}
 
 		void Session_Start(object sender, EventArgs e)

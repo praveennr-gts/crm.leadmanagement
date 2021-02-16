@@ -1246,8 +1246,7 @@ namespace LeadManagement.ajax
 							: "seller";
 
 					await ContactsBL.DeleteContactListingPreference(idListingPreference, preferenceType);
-
-						return new ProcessActionResult
+					return new ProcessActionResult
 					{
 						Status = true
 					};

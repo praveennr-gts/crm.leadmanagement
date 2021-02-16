@@ -4,50 +4,45 @@ using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.EWS.Getters;
-using Gabriels.CRM.DataAccessLayerContracts.EWS.Utility;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Nest;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.EWS.Getters
 {
-    class ContactsToSyncGetter : BaseDataAccessLayer, IContactsToSyncGetter
+	class ContactsToSyncGetter : BaseDataAccessLayer, IContactsToSyncGetter
     {
 		private readonly IContactSearchFilterProvider _contactSearchFilterProvider;
-		private readonly IScrollAsyncUtility _scrollAsyncUtility;
+		private readonly IScrollApiUtility _scrollApiUtility;
 
 		public ContactsToSyncGetter(ISqlConfigurationProvider sqlConfigurationProvider,
 			IQueryStatsMessageProvider queryStatsMessageProvider,
 			IElasticSearchClientProvider elasticSearchClientProvider,
 			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
 			IContactSearchFilterProvider contactSearchFilterProvider,
-			IScrollAsyncUtility scrollAsyncUtility)
+			IScrollApiUtility scrollApiUtility)
 			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchClientProvider, elasticSearchConfigurationProvider)
 		{
-			_scrollAsyncUtility = scrollAsyncUtility;
+			_scrollApiUtility = scrollApiUtility;
 			_contactSearchFilterProvider = contactSearchFilterProvider;
 		}
 
 		public async Task<IEnumerable<ContactESInfo>> GetAsync(string accountHierarchy, string idAgent)
-        {
+		{
 			try
 			{
-				var agentFilter = _contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy) 
-					&& _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent);
+				var agentFilter = _contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy)
+				                  && _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent);
 
 				var queryContainer = agentFilter;
 
-				var searchDescriptor = new SearchDescriptor<ContactESInfo>()
-					.Query(query => queryContainer);
+				var searchDescriptor = new SearchDescriptor<ContactESInfo>().Query(query => queryContainer);
 
-				var elasticClient = ElasticSearchClientProvider.GetClient();
-
-				var result = await _scrollAsyncUtility.ScrollAsync(searchDescriptor);
+				var result = await _scrollApiUtility.GetWithBufferScrollAsync(searchDescriptor);
 
 				return result;
 
@@ -56,24 +51,24 @@ namespace Gabriels.CRM.DataAccessLayer.EWS.Getters
 			{
 				throw new CRMException(ex);
 			}
-			
 		}
 
 		public async Task<bool> ShouldSyncXcelerateToExchange(
-														string accountHierarchy,
-														string idAgent,
-														DateTime? startDateModified,
-														DateTime endDateModidified)
+			string accountHierarchy,
+			string idAgent,
+			DateTime? startDateModified,
+			DateTime endDateModified)
 		{
 			try
 			{
-				var queryContainer =
-					_contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy) && _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent);
+				var queryContainer = _contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy) &&
+				                     _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent);
 
-				queryContainer = queryContainer && _contactSearchFilterProvider.GetDateModifiedFilter(startDateModified, endDateModidified);
+				queryContainer = queryContainer &&
+				                 _contactSearchFilterProvider.GetDateModifiedFilter(startDateModified, endDateModified);
 
 				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(0).Size(0)
-										.Query(query => queryContainer);
+					.Query(query => queryContainer);
 
 				var elasticClient = ElasticSearchClientProvider.GetClient();
 
@@ -84,16 +79,12 @@ namespace Gabriels.CRM.DataAccessLayer.EWS.Getters
 					throw new CRMException(result.DebugInformation, result.OriginalException);
 				}
 
-				return (int)result.Total > 0;
+				return (int) result.Total > 0;
 			}
 			catch (Exception ex)
 			{
 				throw new CRMException(ex);
 			}
-
 		}
-
-
-
-	}
+    }
 }

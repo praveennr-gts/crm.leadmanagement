@@ -1,4 +1,6 @@
-﻿using Gabriels.CRM.DataAccessLayer.Base;
+﻿using Dapper;
+using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
@@ -12,8 +14,6 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Threading.Tasks;
-using Dapper;
-using Gabriels.CRM.Common.Logging;
 
 namespace Gabriels.CRM.DataAccessLayer.Account
 {
@@ -26,14 +26,21 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByTokenAsync(string token)
 		{
-			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUser", new { AuthenticationToken = token });
+			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUser",
+				new {AuthenticationToken = token});
+		}
+
+		public async Task<ApplicationUserInfo> GetApplicationUserInfoByExternalTokenAsync(string externalToken)
+		{
+			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUserByExternalToken",
+				new {AuthenticationToken = externalToken});
 		}
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByEmailAsync(string email)
 		{
-			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUserByEmail", new { email = email });
+			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUserByEmail",
+				new {email = email});
 		}
-
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password)
 		{
@@ -88,6 +95,12 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 		public async Task<AgentInfo> GetAgentInfoByIdListingAndIdAppUserAsync(string idListing, int idAppUserContext)
 		{
 			return await QueryFirstOrDefaultAsync<AgentInfo>("usp_Utility_GetAgentInfoByIdListingAndIdAppUser", new { IdListing = idListing, IdAppUserContext = idAppUserContext });
+		}
+
+		public async Task<AgentInfo> GetAgentByAgentEmailAsync(string email)
+		{
+			return await QueryFirstOrDefaultAsync<AgentInfo>("usp_Utility_GetIdAgentbyAgentEmail",
+				new {AgentEmail = email});
 		}
 
 		public async Task UpdateApplicationUserInfoContextAsync(int idAppUser, int idAppUserContext)

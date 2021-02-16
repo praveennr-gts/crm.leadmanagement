@@ -21,7 +21,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Calendar
 				int idEventType,
 				int idLead,
 				string idListing,
-				int idAccount, 
+				int idAccount,
 				int idAccountGroup,
 				int idAppUserContext,
 				string idAgent
@@ -40,5 +40,51 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Calendar
 		);
 		Task<int> UpdateEventStatusAsync(int idCalendarEvent, EventStatus eventStatus, int idAppUserContext, IEnumerable<StringValueInfo> idAgentsShared);
 		Task<IEnumerable<CalendarEventInfo>> GetCalendarEventsAsync(int idAppUserContext, int idAccountGroup, int idAccount, string idAgent, string idListing, IEnumerable<StringValueInfo> idAgentsShared);
+		Task<RecurringEventInfo> GetRecurringEventByIdAsync(int idRecurringEvent, int idAppUserContext, string idAgent);
+		Task<int> CreateCalendarRecurringEventAsync(
+			string title,
+			string description,
+			char isPrivate,
+			char isAllDay,
+			char isRepeating,
+			string repeatType,
+			string repeatDays,
+			DateTime? startDate,
+			DateTime? endDate,
+			string startTime,
+			string endTime,
+			int idEventType,
+			int idLead,
+			string idListing,
+			int idAppUserContext,
+			string idAgent
+		);
+		Task<int> UpdateRecurringEventAsync(
+			int idRecurringEvent,
+			string title,
+			string description,
+			char isPrivate,
+			char isAllDay,
+			char isRepeating,
+			string repeatType,
+			string repeatDays,
+			char forceUpdate,
+			DateTime? startDate,
+			DateTime? endDate,
+			string startTime,
+			string endTime,
+			int idEventType,
+			string idLead,
+			int idAppUserContext,
+			string idAgent
+		);
+		Task<int> DeleteRecurringEventAsync(int idRecurringEvent, char forceUpdate, int idAppUserContext);
+		Task<IEnumerable<RsvpEventInfo>> GetRsvpEventsAsync(int idAppUserContext, string idAgent);
+		Task<IEnumerable<string>> GetRsvpEventRecipientsByIdAsync(int idRsvpEvent);
+		Task<int> AddRsvpEventAsync(string name, string description, DateTime? startDate, DateTime? endDate, char isAllDay, int participantLimit, int idAppUserContext);
+		Task<int> DeleteRsvpEventAsync(int idRsvpEvent);
+		Task<int> UpdateRsvpEventAsync(int idRsvpEvent, string name, string description, DateTime? startDate, DateTime? endDate, string isAllDay, int participantLimit, string active);
+		Task<int> AcknowledgeRsvpEventAsync(int idRsvpEvent, int idAppUserContext);
+		Task<RsvpEventInfo> GetRsvpEventByIdAsync(int idRsvpEvent, int idAppUserContext);
 	}
 }

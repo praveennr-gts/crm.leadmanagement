@@ -1,6 +1,6 @@
 ﻿using Autofac;
-using Gabriels.CRM.BusinessLayer.EWS;
 using Gabriels.CRM.BusinessLayer.Entities.EWS;
+using Gabriels.CRM.BusinessLayer.EWS;
 using Gabriels.CRM.ModuleContainer;
 using Microsoft.Exchange.WebServices.Data;
 using System;

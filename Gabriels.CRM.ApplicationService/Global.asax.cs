@@ -1,23 +1,26 @@
 ﻿using Autofac.Integration.WebApi;
 using Gabriels.CRM.ModuleContainer;
+using log4net.Config;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Web;
 using System.Web.Http;
+using Module = Autofac.Module;
 
 namespace Gabriels.CRM.ApplicationService
 {
-	public class WebApiApplication : System.Web.HttpApplication
+	public class WebApiApplication : HttpApplication
 	{
 		protected void Application_Start()
 		{
-			log4net.Config.XmlConfigurator.Configure();
+			XmlConfigurator.Configure();
 
 			GlobalConfiguration.Configure(WebApiConfig.Register);
 
 			// Get your HttpConfiguration.
 			var config = GlobalConfiguration.Configuration;
 
-			var container = Container.Initialize(new List<Autofac.Module> { new ListingServiceModule() },
+			var container = Container.Initialize(new List<Module> {new ListingServiceModule()},
 				builder =>
 				{
 					// Register your Web API controllers.

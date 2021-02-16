@@ -4,13 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_CreateCalendarRecurringEvent') IS NOT NULL
-	DROP PROCEDURE usp_CRM_CreateCalendarRecurringEvent
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_CreateCalendarRecurringEvent] @IdAccountGroup INT
-	,@IdAccount INT
-	,@IdAgent VARCHAR(200)
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateCalendarRecurringEvent] @IdAgent VARCHAR(200)
 	,@IdEventType INT = 10
 	,@Title VARCHAR(500)
 	,@Description VARCHAR(MAX)
@@ -28,6 +22,14 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateCalendarRecurringEvent] @IdAccountGroup IN
 	,@IdListing VARCHAR(50) = NULL
 AS
 BEGIN
+	DECLARE @IdAccountGroup INT
+		,@IdAccount INT
+
+	SELECT @IdAccountGroup = IdAccountGroup
+		,@IdAccount = IdAccount
+	FROM dbo.AppUser_Contexts
+	WHERE IdAppUserContext = @IdAppUserContext
+
 	---------------------------------------------------------------------------------------
 	-- To add entries into CalendarRecurringEvent Table
 	---------------------------------------------------------------------------------------

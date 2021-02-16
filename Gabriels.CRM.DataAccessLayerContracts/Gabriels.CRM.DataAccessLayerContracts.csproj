@@ -84,6 +84,7 @@
     <Compile Include="Base\IDataAccessLayer.cs" />
     <Compile Include="ComingSoonPropertyWebsite\IComingSoonPropertyWebsite.cs" />
     <Compile Include="Configuration\IConfigurationDAL.cs" />
+    <Compile Include="Contacts\Api\Getters\IContactsApiGetter.cs" />
     <Compile Include="Contacts\Getters\IAgentFollowUpContactsGetter.cs" />
     <Compile Include="Contacts\Getters\IAgentsWithMatchingResidentialBuyersGetter.cs" />
     <Compile Include="Contacts\Getters\ICityRealtyConsultantFollowUpContactsGetter.cs" />
@@ -107,15 +108,16 @@
     <Compile Include="Contacts\Getters\IMatchingRentersByAgentResultsGetter.cs" />
     <Compile Include="Contacts\IContactsAdminDAL.cs" />
     <Compile Include="Contacts\IContactsDAL.cs" />
+    <Compile Include="Contacts\Utilities\IScrollApiUtility.cs" />
     <Compile Include="DataMiddleware\IConnectionProviderDAL.cs" />
     <Compile Include="Deals\IDealsDAL.cs" />
     <Compile Include="EnviromentVariables\IEnviromentVariablesDAL.cs" />
     <Compile Include="EWS\Getters\IContactsToSyncGetter.cs" />
     <Compile Include="EWS\IEWSContactsDAL.cs" />
     <Compile Include="EWS\IEWSDAL.cs" />
-    <Compile Include="EWS\Utility\IScrollAsyncUtility.cs" />
     <Compile Include="Files\IFilesDAL.cs" />
     <Compile Include="Help\IConfluenceHelpDAL.cs" />
+    <Compile Include="Lead\ILeadRoutingDAL.cs" />
     <Compile Include="ListingDocuments\IListingDocumentsDAL.cs" />
     <Compile Include="ListingNotes\IListingNotesDAL.cs" />
     <Compile Include="ListingSearch\IListingSearchDAL.cs" />
@@ -172,6 +174,7 @@
       <Version>7.3.1</Version>
     </PackageReference>
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
