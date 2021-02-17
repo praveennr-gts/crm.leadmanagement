@@ -61,10 +61,9 @@ namespace LeadManagement.ajax
 				case SendLoginFromEmailNotification:
 				{
 					var email = ActionParameters.GetString("email")?.ToLower().Trim();
-
 					var user = await AccountBL.GetApplicationUserInfoByEmailAsync(email);
+					var notificationSent = false;
 
-					bool notificationSent = false;
 					if (user != null)
 					{
 						var renderData = new Dictionary<string, object>
@@ -151,15 +150,6 @@ namespace LeadManagement.ajax
 						? HttpContext.Current.Request.RawUrl.Replace("/reset_password_from_email/", string.Empty)
 						: string.Empty;
 
-					//TODO find a cleaner way to do this; current problem: HttpContext.Current.Request["resetPasswordToken"] removes +
-					//var resetPasswordToken = HttpContext.Current.Request["resetPasswordToken"] != null &&
-					//						 !string.IsNullOrWhiteSpace(HttpContext.Current.Request["resetPasswordToken"])
-					//	? HttpContext.Current.Request["resetPasswordToken"]
-					//	: string.Empty;
-
-					//resetPasswordToken = HttpUtility.UrlEncode(resetPasswordToken);
-					//resetPasswordToken = HttpUtility.UrlDecode(resetPasswordToken);
-
 					if (await AccountBL.IsValidResetLinkFromEmailAsync(resetPasswordToken))
 					{
 						var email = await AccountBL.GetEmailFromResetLinkAsync(resetPasswordToken);
@@ -212,6 +202,9 @@ namespace LeadManagement.ajax
 							Message = "Invalid token received"
 						};
 					}
+
+					//// sign out the current user / if any
+					//AuthenticationManager.SignOutCurrentUser();
 
 					var authToken = AccountBL.GetAuthenticationTokenFromLoginFromEmailToken(resetPasswordToken);
 					var applicationUser = await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
