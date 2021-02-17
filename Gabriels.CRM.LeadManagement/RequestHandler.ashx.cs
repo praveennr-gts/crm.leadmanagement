@@ -277,18 +277,6 @@ namespace LeadManagement
 					}
 				}
 
-				if (string.Equals(view, "resetpassword", StringComparison.InvariantCultureIgnoreCase))
-				{
-					if (!string.IsNullOrEmpty(context.Request["email"]))
-					{
-						config["email"] = context.Request["email"];
-					}
-					if (!string.IsNullOrEmpty(context.Request["token"]))
-					{
-						config["token"] = context.Request["token"];
-					}
-				}
-
 				config["siteSettings"] = currentSiteSettings;
 				config["AdminMode"] = curLoginUser != null && curLoginUser.RecordType == RecordType.Broker;
 				
