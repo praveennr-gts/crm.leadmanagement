@@ -1,281 +1,286 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
-  <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{D7AE2942-8DB2-4966-8EC0-FCCDD971924C}</ProjectGuid>
-    <OutputType>Library</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>Gabriels.CRM.BusinessLayer.Entities</RootNamespace>
-    <AssemblyName>Gabriels.CRM.BusinessLayer.Entities</AssemblyName>
-    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
-    <TargetFrameworkProfile />
-    <SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\</SolutionDir>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release.DE|AnyCPU'">
-    <OutputPath>bin\Release.DE\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <Optimize>true</Optimize>
-    <DebugType>pdbonly</DebugType>
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <ErrorReport>prompt</ErrorReport>
-    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'ContinuousIntegration|AnyCPU'">
-    <DebugSymbols>true</DebugSymbols>
-    <OutputPath>bin\ContinuousIntegration\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <DebugType>full</DebugType>
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <ErrorReport>prompt</ErrorReport>
-    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
-  </PropertyGroup>
-  <PropertyGroup>
-    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
-  </PropertyGroup>
-  <ItemGroup>
-    <Reference Include="System" />
-    <Reference Include="System.ComponentModel.DataAnnotations" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.IdentityModel" />
-    <Reference Include="System.Runtime.Serialization" />
-    <Reference Include="System.Web.Extensions" />
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Data.DataSetExtensions" />
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Xml" />
-  </ItemGroup>
-  <ItemGroup>
-    <Compile Include="Account\AdminToolToken.cs" />
-    <Compile Include="Account\Office.cs" />
-    <Compile Include="Account\Agent.cs" />
-    <Compile Include="Account\ApplicationUser.cs" />
-    <Compile Include="Account\AppUser.cs" />
-    <Compile Include="Account\Region.cs" />
-    <Compile Include="Account\RentalsPipeline.cs" />
-    <Compile Include="Account\SalesPipeline.cs" />
-    <Compile Include="Account\User.cs" />
-    <Compile Include="Authorization\ContextAccount.cs" />
-    <Compile Include="Billings\Billing.cs" />
-    <Compile Include="Calendar\RecurringEvent.cs" />
-    <Compile Include="Calendar\RsvpEvent.cs" />
-    <Compile Include="Configuration\AlertType.cs" />
-    <Compile Include="Configuration\ListingEntryType.cs" />
-    <Compile Include="Configuration\UserStatus.cs" />
-    <Compile Include="Agents\AgentES.cs" />
-    <Compile Include="Configuration\ContactManagerColumnsConfiguration.cs" />
-    <Compile Include="Contacts\ActivityType.cs" />
-    <Compile Include="Base\IKey.cs" />
-    <Compile Include="Calendar\CalendarEvent.cs" />
-    <Compile Include="Campaigns\Campaign.cs" />
-    <Compile Include="Campaigns\DripMarketingCampaign.cs" />
-    <Compile Include="Campaigns\ListingSearchCampaign.cs" />
-    <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsite.cs" />
-    <Compile Include="ComingSoonPropertyWebsite\Listing.cs" />
-    <Compile Include="Common\IntValue.cs" />
-    <Compile Include="Common\StringValue.cs" />
-    <Compile Include="Common\TypeIdValue.cs" />
-    <Compile Include="Common\TypeValue.cs" />
-    <Compile Include="Configuration\ConfigurationFeature.cs" />
-    <Compile Include="Configuration\ContactSecondaryOwnerConfiguration.cs" />
-    <Compile Include="Configuration\DashboardWidgetConfig.cs" />
-    <Compile Include="Configuration\DashboardWidgetsConfiguration.cs" />
-    <Compile Include="Configuration\FollowUpLeadConfiguration.cs" />
-    <Compile Include="Configuration\PropertyPurpose.cs" />
-    <Compile Include="Configuration\ValidatorConfiguration.cs" />
-    <Compile Include="Configuration\DocusignConfiguration.cs" />
-    <Compile Include="Configuration\WidgetConfiguration.cs" />
-    <Compile Include="Contacts\ActivityQuestion.cs" />
-    <Compile Include="Contacts\ActivityTypeQuestionAnswer.cs" />
-    <Compile Include="Contacts\AgentMatchingRenters.cs" />
-    <Compile Include="Contacts\AgentMatchingResidentialBuyers.cs" />
-    <Compile Include="Contacts\LevelOfInterest.cs" />
-    <Compile Include="Contacts\ListingPreference.cs" />
-    <Compile Include="Contacts\ContactAssignment.cs" />
-    <Compile Include="Contacts\ContactChangeLog.cs" />
-    <Compile Include="Contacts\ContactConsultant.cs" />
-    <Compile Include="Contacts\ContactFollowUp.cs" />
-    <Compile Include="Contacts\ContactPurchaseType.cs" />
-    <Compile Include="Contacts\ContactValidator.cs" />
-    <Compile Include="Contacts\ContactTagResult.cs" />
-    <Compile Include="Contacts\ETeamMember.cs" />
-    <Compile Include="Contacts\ExternalSync.cs" />
-    <Compile Include="Contacts\FieldValidator.cs" />
-    <Compile Include="Contacts\LaunchStatus.cs" />
-    <Compile Include="Contacts\LandlordPreference.cs" />
-    <Compile Include="Contacts\ContactStatus.cs" />
-    <Compile Include="Contacts\LeadSuggestResult.cs" />
-    <Compile Include="Contacts\LeadType.cs" />
-    <Compile Include="Contacts\RenterPreference.cs" />
-    <Compile Include="Contacts\SecondaryOwner.cs" />
-    <Compile Include="Contacts\SellerPreference.cs" />
-    <Compile Include="Contacts\SyncApi\ContactBulkSync.cs" />
-    <Compile Include="Contacts\SyncApi\CustomerOperationResponse.cs" />
-    <Compile Include="Contacts\SyncApi\SyncContact.cs" />
-    <Compile Include="Contacts\ContactTag.cs" />
-    <Compile Include="Contacts\Validator.cs" />
-    <Compile Include="Contacts\WidgetsStats.cs" />
-    <Compile Include="DataMiddleware\ConnectionDetails.cs" />
-    <Compile Include="Deals\Deal.cs" />
-    <Compile Include="Deals\DealSide.cs" />
-    <Compile Include="Deals\DealStatus.cs" />
-    <Compile Include="Deals\DealType.cs" />
-    <Compile Include="DX\LocationSuggestResult.cs" />
-    <Compile Include="Enums\ContactTypes.cs" />
-    <Compile Include="Enums\CustomFilter.cs" />
-    <Compile Include="Enums\FileType.cs" />
-    <Compile Include="Enums\ListingFilterType.cs" />
-    <Compile Include="Enums\ListingsQueryType.cs" />
-    <Compile Include="Configuration\MetaTypeValue.cs" />
-    <Compile Include="Enums\PipelineType.cs" />
-    <Compile Include="Enums\ShareType.cs" />
-    <Compile Include="Enums\SyncProviderType.cs" />
-    <Compile Include="Files\UploadedProtectedFile.cs" />
-    <Compile Include="EWS\CrmContact.cs" />
-    <Compile Include="Files\UploadedFile.cs" />
-    <Compile Include="ListinDocuments\ListingDocument.cs" />
-    <Compile Include="ListingNotes\ListingNote.cs" />
-    <Compile Include="ListingSearch\ListingSearchTemplate.cs" />
-    <Compile Include="Listings\CrossMarketingListing.cs" />
-    <Compile Include="Listings\CrossMarketingListingShareOption.cs" />
-    <Compile Include="Listings\CrossMarketingListingShareUser.cs" />
-    <Compile Include="Listings\Impressions.cs" />
-    <Compile Include="Listings\ListingDailyQuickLookConfig.cs" />
-    <Compile Include="Listings\ListingExpenseCategory.cs" />
-    <Compile Include="Listings\ListingImpressionsReportData.cs" />
-    <Compile Include="Listings\ListingLead.cs" />
-    <Compile Include="Listings\PocketListing.cs" />
-    <Compile Include="Listings\ListingsES\ListingAgent.cs" />
-    <Compile Include="Listings\ListingsES\ListingData.cs" />
-    <Compile Include="Listings\ListingsES\ListingDataMultimedia.cs" />
-    <Compile Include="Listings\ListingsES\ListingExtraData.cs" />
-    <Compile Include="Listings\ListingsES\Listing\ListingES.cs" />
-    <Compile Include="MarketingAutomationSettings\MarketingAutomationSetting.cs" />
-    <Compile Include="MassEmail\MassEmailClickThroughURLStats.cs" />
-    <Compile Include="MassEmail\MassEmailContactStats.cs" />
-    <Compile Include="MassEmail\MassEmailStats.cs" />
-    <Compile Include="MessageCenter\MessageQueueItem.cs" />
-    <Compile Include="MyMarketingMatters\Credential.cs" />
-    <Compile Include="MyMarketingMatters\cXML.cs" />
-    <Compile Include="MyMarketingMatters\cXMLFromTo.cs" />
-    <Compile Include="MyMarketingMatters\cXMLHeader.cs" />
-    <Compile Include="MyMarketingMatters\cXMLHeaderSender.cs" />
-    <Compile Include="MyMarketingMatters\cXMLRequest.cs" />
-    <Compile Include="MyMarketingMatters\cXMLRequestPunchOutSetupRequest.cs" />
-    <Compile Include="MyMarketingMatters\cXMLRequestPunchOutSetupRequestBrowserFormPost.cs" />
-    <Compile Include="MyMarketingMatters\cXMLRequestPunchOutSetupRequestExtrinsic.cs" />
-    <Compile Include="MyMarketingMatters\cXMLRequestPunchOutSetupRequestSelectedItemItemID.cs" />
-    <Compile Include="MyMarketingMatters\cXMLResponse.cs" />
-    <Compile Include="MyMarketingMatters\cXMLResponsePunchOutSetupResponse.cs" />
-    <Compile Include="MyMarketingMatters\cXMLResponsePunchOutSetupResponseStartPage.cs" />
-    <Compile Include="MyMarketingMatters\cXMLResponseStatus.cs" />
-    <Compile Include="MyMarketingMatters\MarketingMatters.cs" />
-    <Compile Include="ServiceProviders\ServiceProvider.cs" />
-    <Compile Include="ServiceProviders\ServiceProviderCategory.cs" />
-    <Compile Include="ServiceProviders\ServiceProviderReview.cs" />
-    <Compile Include="Teams\Team.cs" />
-    <Compile Include="Templates\EmailTemplate.cs" />
-    <Compile Include="Templates\Template.cs" />
-    <Compile Include="PropertyWebsite\PropertyWebsiteData.cs" />
-    <Compile Include="PropertyWebsite\PropertyWebsiteTheme.cs" />
-    <Compile Include="Templates\TemplateDraft.cs" />
-    <Compile Include="Enums\NotificationType.cs" />
-    <Compile Include="ListingSearch\area.cs" />
-    <Compile Include="ListingSearch\lifeStyle.cs" />
-    <Compile Include="ListingSearch\ListingSearchFilters.cs" />
-    <Compile Include="ListingSearch\location.cs" />
-    <Compile Include="ListingSearch\nameIdField.cs" />
-    <Compile Include="ListingSearch\nameValueField.cs" />
-    <Compile Include="ListingSearch\neighborhood.cs" />
-    <Compile Include="ListingSearch\parking.cs" />
-    <Compile Include="ListingSearch\petPolicy.cs" />
-    <Compile Include="ListingSearch\propertyType.cs" />
-    <Compile Include="ListingSearch\searchLocation.cs" />
-    <Compile Include="Configuration\Configuration.cs" />
-    <Compile Include="Account\Website.cs" />
-    <Compile Include="Authorization\Context.cs" />
-    <Compile Include="Authorization\Permission.cs" />
-    <Compile Include="Authorization\View.cs" />
-    <Compile Include="Authorization\Role.cs" />
-    <Compile Include="Base\IBusinessEntity.cs" />
-    <Compile Include="Configuration\Channel.cs" />
-    <Compile Include="Configuration\ClientCustomerType.cs" />
-    <Compile Include="Configuration\LifeStyle.cs" />
-    <Compile Include="Configuration\PropertyDescriptionType.cs" />
-    <Compile Include="Configuration\PropertyType.cs" />
-    <Compile Include="Contacts\ContactActivity.cs" />
-    <Compile Include="Contacts\ContactAddress.cs" />
-    <Compile Include="Contacts\ContactCompany.cs" />
-    <Compile Include="Contacts\ContactEmail.cs" />
-    <Compile Include="Contacts\ContactFamilyMember.cs" />
-    <Compile Include="Contacts\Contact.cs" />
-    <Compile Include="Listings\ContactInquiry.cs" />
-    <Compile Include="Contacts\ContactListing.cs" />
-    <Compile Include="Contacts\ContactLocation.cs" />
-    <Compile Include="Contacts\ContactNote.cs" />
-    <Compile Include="Contacts\ContactPhone.cs" />
-    <Compile Include="Contacts\ContactPhoneType.cs" />
-    <Compile Include="Contacts\ContactPreference.cs" />
-    <Compile Include="Contacts\ContactRelationshipType.cs" />
-    <Compile Include="Contacts\ContactResult.cs" />
-    <Compile Include="Contacts\ContactType.cs" />
-    <Compile Include="Enums\RecordType.cs" />
-    <Compile Include="Listings\AccountSummary.cs" />
-    <Compile Include="Listings\MarketPulseData.cs" />
-    <Compile Include="Listings\Listing.cs" />
-    <Compile Include="Listings\SavedSearch.cs" />
-    <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProvider.cs" />
-    <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintOrderApiResult.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="QuickSearch\QuickLinkConfiguration.cs" />
-    <Compile Include="QuickSearch\QuickSearchResultItem.cs" />
-    <Compile Include="QuickSearch\QuickSearchResult.cs" />
-    <Compile Include="QuickSearch\QuickSearcherConfiguration.cs" />
-    <Compile Include="QuickSearch\QuickSearchResultSection.cs" />
-    <Compile Include="QuickSearch\QuickSearchSectionConfiguration.cs" />
-    <Compile Include="QuickSearch\QuickSearchConfiguration.cs" />
-    <Compile Include="Saml\Dotloop\DotloopServiceProvider.cs" />
-    <Compile Include="Saml\XpressDocs\XpressDocsPrintOrder.cs" />
-    <Compile Include="Saml\XpressDocs\XpressDocsServiceProvider.cs" />
-    <Compile Include="Saml\IdentityProvider.cs" />
-    <Compile Include="Saml\ServiceProviderResponseRequestResult.cs" />
-    <Compile Include="Templates\TemplateShareOption.cs" />
-    <Compile Include="Templates\TemplateShareUser.cs" />
-    <Compile Include="Templates\TemplateSharingRule.cs" />
-    <Compile Include="Templates\TemplatesTags.cs" />
-    <Compile Include="Templates\TemplateType.cs" />
-    <Compile Include="Templates\Theme.cs" />
-    <Compile Include="Views\FeatureFlag.cs" />
-    <Compile Include="Views\ViewFeatureFlags.cs" />
-    <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderUser.cs" />
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="Newtonsoft.Json">
-      <Version>12.0.2</Version>
-    </PackageReference>
-  </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+	<Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+	<PropertyGroup>
+		<Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+		<Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+		<ProjectGuid>{D7AE2942-8DB2-4966-8EC0-FCCDD971924C}</ProjectGuid>
+		<OutputType>Library</OutputType>
+		<AppDesignerFolder>Properties</AppDesignerFolder>
+		<RootNamespace>Gabriels.CRM.BusinessLayer.Entities</RootNamespace>
+		<AssemblyName>Gabriels.CRM.BusinessLayer.Entities</AssemblyName>
+		<TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+		<FileAlignment>512</FileAlignment>
+		<TargetFrameworkProfile />
+		<SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\</SolutionDir>
+	</PropertyGroup>
+	<PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+		<DebugSymbols>true</DebugSymbols>
+		<DebugType>full</DebugType>
+		<Optimize>false</Optimize>
+		<OutputPath>bin\Debug\</OutputPath>
+		<DefineConstants>DEBUG;TRACE</DefineConstants>
+		<ErrorReport>prompt</ErrorReport>
+		<WarningLevel>4</WarningLevel>
+		<GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+	</PropertyGroup>
+	<PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+		<DebugType>pdbonly</DebugType>
+		<Optimize>true</Optimize>
+		<OutputPath>bin\Release\</OutputPath>
+		<DefineConstants>TRACE</DefineConstants>
+		<ErrorReport>prompt</ErrorReport>
+		<WarningLevel>4</WarningLevel>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release.DE|AnyCPU'">
+		<OutputPath>bin\Release.DE\</OutputPath>
+		<DefineConstants>TRACE</DefineConstants>
+		<Optimize>true</Optimize>
+		<DebugType>pdbonly</DebugType>
+		<PlatformTarget>AnyCPU</PlatformTarget>
+		<ErrorReport>prompt</ErrorReport>
+		<CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'ContinuousIntegration|AnyCPU'">
+		<DebugSymbols>true</DebugSymbols>
+		<OutputPath>bin\ContinuousIntegration\</OutputPath>
+		<DefineConstants>DEBUG;TRACE</DefineConstants>
+		<DebugType>full</DebugType>
+		<PlatformTarget>AnyCPU</PlatformTarget>
+		<ErrorReport>prompt</ErrorReport>
+		<CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+	</PropertyGroup>
+	<PropertyGroup>
+		<AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+	</PropertyGroup>
+	<ItemGroup>
+		<Reference Include="System" />
+		<Reference Include="System.ComponentModel.DataAnnotations" />
+		<Reference Include="System.Core" />
+		<Reference Include="System.IdentityModel" />
+		<Reference Include="System.Runtime.Serialization" />
+		<Reference Include="System.Web.Extensions" />
+		<Reference Include="System.Xml.Linq" />
+		<Reference Include="System.Data.DataSetExtensions" />
+		<Reference Include="Microsoft.CSharp" />
+		<Reference Include="System.Data" />
+		<Reference Include="System.Xml" />
+	</ItemGroup>
+	<ItemGroup>
+		<Compile Include="Account\AdminToolToken.cs" />
+		<Compile Include="Account\Office.cs" />
+		<Compile Include="Account\Agent.cs" />
+		<Compile Include="Account\ApplicationUser.cs" />
+		<Compile Include="Account\AppUser.cs" />
+		<Compile Include="Account\Region.cs" />
+		<Compile Include="Account\RentalsPipeline.cs" />
+		<Compile Include="Account\SalesPipeline.cs" />
+		<Compile Include="Account\User.cs" />
+		<Compile Include="Authorization\ContextAccount.cs" />
+		<Compile Include="Billings\Billing.cs" />
+		<Compile Include="Calendar\RecurringEvent.cs" />
+		<Compile Include="Calendar\RsvpEvent.cs" />
+		<Compile Include="Configuration\AlertType.cs" />
+		<Compile Include="Configuration\ListingEntryType.cs" />
+		<Compile Include="Configuration\UserStatus.cs" />
+		<Compile Include="Agents\AgentES.cs" />
+		<Compile Include="Configuration\ContactManagerColumnsConfiguration.cs" />
+		<Compile Include="Contacts\ActivityType.cs" />
+		<Compile Include="Base\IKey.cs" />
+		<Compile Include="Calendar\CalendarEvent.cs" />
+		<Compile Include="Campaigns\Campaign.cs" />
+		<Compile Include="Campaigns\DripMarketingCampaign.cs" />
+		<Compile Include="Campaigns\ListingSearchCampaign.cs" />
+		<Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsite.cs" />
+		<Compile Include="ComingSoonPropertyWebsite\Listing.cs" />
+		<Compile Include="Common\IntValue.cs" />
+		<Compile Include="Common\StringValue.cs" />
+		<Compile Include="Common\TypeIdValue.cs" />
+		<Compile Include="Common\TypeValue.cs" />
+		<Compile Include="Configuration\ConfigurationFeature.cs" />
+		<Compile Include="Configuration\ContactSecondaryOwnerConfiguration.cs" />
+		<Compile Include="Configuration\DashboardWidgetConfig.cs" />
+		<Compile Include="Configuration\DashboardWidgetsConfiguration.cs" />
+		<Compile Include="Configuration\FollowUpLeadConfiguration.cs" />
+		<Compile Include="Configuration\PropertyPurpose.cs" />
+		<Compile Include="Configuration\ValidatorConfiguration.cs" />
+		<Compile Include="Configuration\DocusignConfiguration.cs" />
+		<Compile Include="Configuration\WidgetConfiguration.cs" />
+		<Compile Include="Contacts\ActivityQuestion.cs" />
+		<Compile Include="Contacts\ActivityTypeQuestionAnswer.cs" />
+		<Compile Include="Contacts\AgentMatchingRenters.cs" />
+		<Compile Include="Contacts\AgentMatchingResidentialBuyers.cs" />
+		<Compile Include="Contacts\LevelOfInterest.cs" />
+		<Compile Include="Contacts\ListingPreference.cs" />
+		<Compile Include="Contacts\ContactAssignment.cs" />
+		<Compile Include="Contacts\ContactChangeLog.cs" />
+		<Compile Include="Contacts\ContactConsultant.cs" />
+		<Compile Include="Contacts\ContactFollowUp.cs" />
+		<Compile Include="Contacts\ContactPurchaseType.cs" />
+		<Compile Include="Contacts\ContactValidator.cs" />
+		<Compile Include="Contacts\ContactTagResult.cs" />
+		<Compile Include="Contacts\ETeamMember.cs" />
+		<Compile Include="Contacts\ExternalSync.cs" />
+		<Compile Include="Contacts\FieldValidator.cs" />
+		<Compile Include="Contacts\LaunchStatus.cs" />
+		<Compile Include="Contacts\LandlordPreference.cs" />
+		<Compile Include="Contacts\ContactStatus.cs" />
+		<Compile Include="Contacts\LeadSuggestResult.cs" />
+		<Compile Include="Contacts\LeadType.cs" />
+		<Compile Include="Contacts\RenterPreference.cs" />
+		<Compile Include="Contacts\SecondaryOwner.cs" />
+		<Compile Include="Contacts\SellerPreference.cs" />
+		<Compile Include="Contacts\SyncApi\ContactBulkSync.cs" />
+		<Compile Include="Contacts\SyncApi\CustomerOperationResponse.cs" />
+		<Compile Include="Contacts\SyncApi\SyncContact.cs" />
+		<Compile Include="Contacts\ContactTag.cs" />
+		<Compile Include="Contacts\Validator.cs" />
+		<Compile Include="Contacts\WidgetsStats.cs" />
+		<Compile Include="DataMiddleware\ConnectionDetails.cs" />
+		<Compile Include="Deals\Deal.cs" />
+		<Compile Include="Deals\DealSide.cs" />
+		<Compile Include="Deals\DealStatus.cs" />
+		<Compile Include="Deals\DealType.cs" />
+		<Compile Include="DX\LocationSuggestResult.cs" />
+		<Compile Include="Enums\ContactTypes.cs" />
+		<Compile Include="Enums\CustomFilter.cs" />
+		<Compile Include="Enums\FileType.cs" />
+		<Compile Include="Enums\ListingFilterType.cs" />
+		<Compile Include="Enums\ListingsQueryType.cs" />
+		<Compile Include="Configuration\MetaTypeValue.cs" />
+		<Compile Include="Enums\PipelineType.cs" />
+		<Compile Include="Enums\ShareType.cs" />
+		<Compile Include="Enums\SyncProviderType.cs" />
+		<Compile Include="Files\UploadedProtectedFile.cs" />
+		<Compile Include="EWS\CrmContact.cs" />
+		<Compile Include="Files\UploadedFile.cs" />
+		<Compile Include="Lead\FloorDuty.cs" />
+		<Compile Include="Lead\LeadRouting.cs" />
+		<Compile Include="Lead\LeadRoutingType.cs" />
+		<Compile Include="ListinDocuments\ListingDocument.cs" />
+		<Compile Include="ListingNotes\ListingNote.cs" />
+		<Compile Include="ListingSearch\ListingSearchTemplate.cs" />
+		<Compile Include="Listings\CrossMarketingListing.cs" />
+		<Compile Include="Listings\CrossMarketingListingShareOption.cs" />
+		<Compile Include="Listings\CrossMarketingListingShareUser.cs" />
+		<Compile Include="Listings\Impressions.cs" />
+		<Compile Include="Listings\ListingDailyQuickLookConfig.cs" />
+		<Compile Include="Listings\ListingExpenseCategory.cs" />
+		<Compile Include="Listings\ListingImpressionsReportData.cs" />
+		<Compile Include="Listings\ListingLead.cs" />
+		<Compile Include="Listings\PocketListing.cs" />
+		<Compile Include="Listings\ListingsES\ListingAgent.cs" />
+		<Compile Include="Listings\ListingsES\ListingData.cs" />
+		<Compile Include="Listings\ListingsES\ListingDataMultimedia.cs" />
+		<Compile Include="Listings\ListingsES\ListingExtraData.cs" />
+		<Compile Include="Listings\ListingsES\Listing\ListingES.cs" />
+		<Compile Include="MarketingAutomationSettings\MarketingAutomationSetting.cs" />
+		<Compile Include="MassEmail\MassEmailClickThroughURLStats.cs" />
+		<Compile Include="MassEmail\MassEmailContactStats.cs" />
+		<Compile Include="MassEmail\MassEmailStats.cs" />
+		<Compile Include="MessageCenter\MessageQueueItem.cs" />
+		<Compile Include="MyMarketingMatters\Credential.cs" />
+		<Compile Include="MyMarketingMatters\cXML.cs" />
+		<Compile Include="MyMarketingMatters\cXMLFromTo.cs" />
+		<Compile Include="MyMarketingMatters\cXMLHeader.cs" />
+		<Compile Include="MyMarketingMatters\cXMLHeaderSender.cs" />
+		<Compile Include="MyMarketingMatters\cXMLRequest.cs" />
+		<Compile Include="MyMarketingMatters\cXMLRequestPunchOutSetupRequest.cs" />
+		<Compile Include="MyMarketingMatters\cXMLRequestPunchOutSetupRequestBrowserFormPost.cs" />
+		<Compile Include="MyMarketingMatters\cXMLRequestPunchOutSetupRequestExtrinsic.cs" />
+		<Compile Include="MyMarketingMatters\cXMLRequestPunchOutSetupRequestSelectedItemItemID.cs" />
+		<Compile Include="MyMarketingMatters\cXMLResponse.cs" />
+		<Compile Include="MyMarketingMatters\cXMLResponsePunchOutSetupResponse.cs" />
+		<Compile Include="MyMarketingMatters\cXMLResponsePunchOutSetupResponseStartPage.cs" />
+		<Compile Include="MyMarketingMatters\cXMLResponseStatus.cs" />
+		<Compile Include="MyMarketingMatters\MarketingMatters.cs" />
+		<Compile Include="ServiceProviders\ServiceProvider.cs" />
+		<Compile Include="ServiceProviders\ServiceProviderCategory.cs" />
+		<Compile Include="ServiceProviders\ServiceProviderReview.cs" />
+		<Compile Include="Teams\Team.cs" />
+		<Compile Include="Templates\EmailTemplate.cs" />
+		<Compile Include="Templates\Template.cs" />
+		<Compile Include="PropertyWebsite\PropertyWebsiteData.cs" />
+		<Compile Include="PropertyWebsite\PropertyWebsiteTheme.cs" />
+		<Compile Include="Templates\TemplateDraft.cs" />
+		<Compile Include="Enums\NotificationType.cs" />
+		<Compile Include="ListingSearch\area.cs" />
+		<Compile Include="ListingSearch\lifeStyle.cs" />
+		<Compile Include="ListingSearch\ListingSearchFilters.cs" />
+		<Compile Include="ListingSearch\location.cs" />
+		<Compile Include="ListingSearch\nameIdField.cs" />
+		<Compile Include="ListingSearch\nameValueField.cs" />
+		<Compile Include="ListingSearch\neighborhood.cs" />
+		<Compile Include="ListingSearch\parking.cs" />
+		<Compile Include="ListingSearch\petPolicy.cs" />
+		<Compile Include="ListingSearch\propertyType.cs" />
+		<Compile Include="ListingSearch\searchLocation.cs" />
+		<Compile Include="Configuration\Configuration.cs" />
+		<Compile Include="Account\Website.cs" />
+		<Compile Include="Authorization\Context.cs" />
+		<Compile Include="Authorization\Permission.cs" />
+		<Compile Include="Authorization\View.cs" />
+		<Compile Include="Authorization\Role.cs" />
+		<Compile Include="Base\IBusinessEntity.cs" />
+		<Compile Include="Configuration\Channel.cs" />
+		<Compile Include="Configuration\ClientCustomerType.cs" />
+		<Compile Include="Configuration\LifeStyle.cs" />
+		<Compile Include="Configuration\PropertyDescriptionType.cs" />
+		<Compile Include="Configuration\PropertyType.cs" />
+		<Compile Include="Contacts\ContactActivity.cs" />
+		<Compile Include="Contacts\ContactAddress.cs" />
+		<Compile Include="Contacts\ContactCompany.cs" />
+		<Compile Include="Contacts\ContactEmail.cs" />
+		<Compile Include="Contacts\ContactFamilyMember.cs" />
+		<Compile Include="Contacts\Contact.cs" />
+		<Compile Include="Listings\ContactInquiry.cs" />
+		<Compile Include="Contacts\ContactListing.cs" />
+		<Compile Include="Contacts\ContactLocation.cs" />
+		<Compile Include="Contacts\ContactNote.cs" />
+		<Compile Include="Contacts\ContactPhone.cs" />
+		<Compile Include="Contacts\ContactPhoneType.cs" />
+		<Compile Include="Contacts\ContactPreference.cs" />
+		<Compile Include="Contacts\ContactRelationshipType.cs" />
+		<Compile Include="Contacts\ContactResult.cs" />
+		<Compile Include="Contacts\ContactType.cs" />
+		<Compile Include="Enums\RecordType.cs" />
+		<Compile Include="Listings\AccountSummary.cs" />
+		<Compile Include="Listings\MarketPulseData.cs" />
+		<Compile Include="Listings\Listing.cs" />
+		<Compile Include="Listings\SavedSearch.cs" />
+		<Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProvider.cs" />
+		<Compile Include="PrintProviders\XpressDocs\XpressDocsPrintOrderApiResult.cs" />
+		<Compile Include="Properties\AssemblyInfo.cs" />
+		<Compile Include="QuickSearch\QuickLinkConfiguration.cs" />
+		<Compile Include="QuickSearch\QuickSearchResultItem.cs" />
+		<Compile Include="QuickSearch\QuickSearchResult.cs" />
+		<Compile Include="QuickSearch\QuickSearcherConfiguration.cs" />
+		<Compile Include="QuickSearch\QuickSearchResultSection.cs" />
+		<Compile Include="QuickSearch\QuickSearchSectionConfiguration.cs" />
+		<Compile Include="QuickSearch\QuickSearchConfiguration.cs" />
+		<Compile Include="Saml\Dotloop\DotloopServiceProvider.cs" />
+		<Compile Include="Saml\XpressDocs\XpressDocsPrintOrder.cs" />
+		<Compile Include="Saml\XpressDocs\XpressDocsServiceProvider.cs" />
+		<Compile Include="Saml\IdentityProvider.cs" />
+		<Compile Include="Saml\ServiceProviderResponseRequestResult.cs" />
+		<Compile Include="Templates\TemplateShareOption.cs" />
+		<Compile Include="Templates\TemplateShareUser.cs" />
+		<Compile Include="Templates\TemplateSharingRule.cs" />
+		<Compile Include="Templates\TemplatesTags.cs" />
+		<Compile Include="Templates\TemplateType.cs" />
+		<Compile Include="Templates\Theme.cs" />
+		<Compile Include="Views\FeatureFlag.cs" />
+		<Compile Include="Views\ViewFeatureFlags.cs" />
+		<Compile Include="Saml\XpressDocs\XpressDocsServiceProviderUser.cs" />
+	</ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="Newtonsoft.Json">
+			<Version>12.0.2</Version>
+		</PackageReference>
+	</ItemGroup>
+	<ItemGroup />
+	<Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
   <Target Name="BeforeBuild">

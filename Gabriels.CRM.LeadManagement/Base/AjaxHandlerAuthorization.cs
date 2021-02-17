@@ -207,10 +207,6 @@ namespace LeadManagement.ajax
 					new List<string> {PermissionKey.AddEditLead}
 				},
 				{
-					new Tuple<Type, string>(typeof(LeadsHandler), LeadsHandler.DeleteLead),
-					new List<string> {PermissionKey.DeleteLead}
-				},
-				{
 					new Tuple<Type, string>(typeof(LeadsHandler), LeadsHandler.GetLeadRoutingList),
 					new List<string> {PermissionKey.RouteLead}
 				},

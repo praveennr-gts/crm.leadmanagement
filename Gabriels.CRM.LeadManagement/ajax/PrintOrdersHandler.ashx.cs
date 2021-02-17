@@ -13,7 +13,9 @@ namespace LeadManagement.ajax
 		internal const string ViewAll = "ViewAll";
 		private const string UpdatePrintOrderStatus = "UpdatePrintOrderStatus";
 
+#pragma warning disable 1998
 		public override async Task<ProcessActionResult> GetActionResult(string action)
+#pragma warning restore 1998
 		{
 			switch (action)
 			{

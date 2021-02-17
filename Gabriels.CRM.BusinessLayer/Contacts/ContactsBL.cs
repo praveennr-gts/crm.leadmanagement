@@ -1064,8 +1064,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 							new[] { decimal.Parse(location.IdRegion) })).ToArray();
 						if (regions.Any())
 						{
-							var locRegion = (await _dxServiceProxyBL
-								.GetLocationsSuggestResultFromRenoRegionAsync(regions)).ToArray();
+							var locRegion = _dxServiceProxyBL.GetLocationsSuggestResultFromRenoRegionAsync(regions).ToArray();
 							if (locRegion.Any())
 							{
 								locationRegions.Add(locRegion.First().IdRegionsFull);

@@ -7,8 +7,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.MyMarketingMatters
     [XmlType(AnonymousType = true)]
     public class cXMLRequestPunchOutSetupRequest
     {
-        private string _value;
-
         [XmlIgnore]
         public string Extra { get; set; }
 
@@ -40,10 +38,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.MyMarketingMatters
             get
             {
                 return new XmlNode[] { (new XmlDocument()).CreateCDataSection(Extra) };
-            }
-            set
-            {
-                _value = "";
             }
         }
     }

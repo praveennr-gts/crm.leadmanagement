@@ -27,7 +27,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 
 			await PopulateFromDBEntity(contactESInfo, dbContactInfo);
 
-			await PopulateFromEntity(contactESInfo, contactInfo);
+			PopulateFromEntity(contactESInfo, contactInfo);
 
 			return contactESInfo;
 		}
@@ -218,7 +218,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 			if (contactESInfo.Addresses.IsNullOrEmpty()) contactESInfo.Addresses = new List<AddressESInfo>();
 		}
 
-		private async Task PopulateFromEntity(ContactESInfo contactESInfo, ContactInfo contactInfo)
+		private void PopulateFromEntity(ContactESInfo contactESInfo, ContactInfo contactInfo)
 		{
 			if (contactInfo != null)
 			{

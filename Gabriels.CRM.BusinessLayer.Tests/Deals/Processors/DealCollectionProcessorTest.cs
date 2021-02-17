@@ -21,7 +21,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.Processors
 	public class DealCollectionProcessorTest
 	{
 		[Test]
-		public async Task Test_ProcessAsync()
+		public void Test_ProcessAsync()
 		{
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();

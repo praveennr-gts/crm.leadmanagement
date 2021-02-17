@@ -45,7 +45,7 @@ namespace Gabriels.CRM.LeadManagement
 
 		private static readonly object Locker = new object();
 
-		public static async Task<string> GetRefreshVersion(System.Web.Caching.Cache appCache)
+		public static string GetRefreshVersion(System.Web.Caching.Cache appCache)
 		{
 			var version = appCache["Version"] as string;
 

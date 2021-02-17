@@ -26,6 +26,7 @@
     <LangVersion>default</LangVersion>
     <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
     <SGenUseProxyTypes>false</SGenUseProxyTypes>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
@@ -227,6 +228,11 @@
     <Compile Include="Help\IConfluenceHelpBL.cs" />
     <Compile Include="Help\ITooltipHtmlNodesProvider.cs" />
     <Compile Include="Help\TooltipHtmlNodesProvider.cs" />
+    <Compile Include="Lead\ILeadRoutingBL.cs" />
+    <Compile Include="Lead\ILeadRoutingUpdateConfigBL.cs" />
+    <Compile Include="Lead\LeadRoutingBL.cs" />
+    <Compile Include="Lead\LeadRoutingMapper.cs" />
+    <Compile Include="Lead\LeadRoutingUpdateConfigBL.cs" />
     <Compile Include="ListingDocuments\IListingDocumentsBL.cs" />
     <Compile Include="ListingDocuments\ListingDocumentsBL.cs" />
     <Compile Include="ListingDocuments\ListingDocumentsMapperProfile.cs" />
@@ -844,9 +850,7 @@
   <ItemGroup>
     <WCFMetadata Include="Service References\" />
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="DataMiddleware\" />
-  </ItemGroup>
+  <ItemGroup />
   <ItemGroup>
     <WCFMetadataStorage Include="Service References\DXService\" />
   </ItemGroup>
@@ -867,10 +871,10 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Autofac">
-      <Version>4.6.2</Version>
+      <Version>6.1.0</Version>
     </PackageReference>
     <PackageReference Include="Autofac.Extras.DynamicProxy">
-      <Version>4.4.0</Version>
+      <Version>6.0.0</Version>
     </PackageReference>
     <PackageReference Include="AutoMapper">
       <Version>6.2.2</Version>
@@ -879,10 +883,10 @@
       <Version>7.3.1</Version>
     </PackageReference>
     <PackageReference Include="FluentValidation">
-      <Version>8.4.0</Version>
+      <Version>9.5.0</Version>
     </PackageReference>
     <PackageReference Include="HtmlAgilityPack">
-      <Version>1.8.14</Version>
+      <Version>1.11.30</Version>
     </PackageReference>
     <PackageReference Include="Microsoft.IdentityModel.Tokens.Saml">
       <Version>5.2.1</Version>

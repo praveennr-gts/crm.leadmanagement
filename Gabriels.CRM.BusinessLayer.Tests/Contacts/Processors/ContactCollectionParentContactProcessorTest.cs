@@ -20,7 +20,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.Processors
 	public class ContactCollectionParentContactProcessorTest
 	{
 		[Test]
-		public async Task Test_ProcessAsync()
+		public void Test_ProcessAsync()
 		{
 			//Arrange
 			

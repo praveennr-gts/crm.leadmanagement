@@ -431,7 +431,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
                 return true;
             }
-            catch(Exception ex)
+            catch(Exception)
             { 
             }
             return false;
@@ -1061,7 +1061,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
               try
               {
                   name = contact.CompleteName.FullName;
-              }catch(Exception ex)
+              }catch(Exception)
               {
                   name = !String.IsNullOrEmpty(contact.DisplayName)?contact.DisplayName:"";
               }

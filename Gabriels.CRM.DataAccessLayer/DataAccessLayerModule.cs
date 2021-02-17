@@ -88,6 +88,8 @@ using Gabriels.CRM.DataAccessLayerContracts.Teams;
 using Gabriels.CRM.DataAccessLayerContracts.Templates;
 using Gabriels.CRM.DataAccessLayerContracts.Views;
 using Module = Autofac.Module;
+using Gabriels.CRM.DataAccessLayer.Lead;
+using Gabriels.CRM.DataAccessLayerContracts.Lead;
 
 namespace Gabriels.CRM.DataAccessLayer
 {
@@ -151,6 +153,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<CalendarDAL>().As<ICalendarDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<BillingDAL>().As<IBillingDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<MarketingMattersDAL>().As<IMarketingMattersDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<LeadRoutingDAL>().As<ILeadRoutingDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			builder.RegisterType<AgentFollowUpContactsGetter>().As<IAgentFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CityRealtyManagerFollowUpContactsGetter>().As<ICityRealtyManagerFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
