@@ -36,7 +36,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		private readonly IContactInfoByContactESInfoGetter _contactInfoByContactESInfoGetter;
 		private readonly IMetadataMapperFactory _metadataMapperFactory;
 		private readonly IContactCollectionConsultantProcessor _contactCollectionConsultantProcessor;
-		private readonly IContactCollectionCityRealtyClearingCenterConsultantProcessor _contactCollectionCityRealtyClearingCenterConsultantProcessor;
 		private readonly IContactCollectionParentContactProcessor _contactCollectionParentContactProcessor;
 		private readonly IContactCollectionCompanyInfoProcessor _contactCollectionCompanyInfoProcessor;
 		private readonly ITimeZoneBL _timeZoneBL;
@@ -65,8 +64,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			_contactInfoByContactESInfoGetter = contactInfoByContactESInfoGetter;
 			_metadataMapperFactory = metadataMapperFactory;
 			_contactCollectionConsultantProcessor = contactCollectionConsultantProcessor;
-			_contactCollectionCityRealtyClearingCenterConsultantProcessor =
-				contactCollectionCityRealtyClearingCenterConsultantProcessor;
 			_contactCollectionParentContactProcessor = contactCollectionParentContactProcessor;
 			_contactCollectionCompanyInfoProcessor = contactCollectionCompanyInfoProcessor;
 			_contactsForClearingCenterAndCityRealtyGetter = contactsForClearingCenterAndCityRealtyGetter;
@@ -260,15 +257,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			{
 				result.First().TotalResults = contacts.Item2;
 				await _contactCollectionParentContactProcessor.ProcessAsync(result);
-				if (_configurationBL.IsConfigurationFeatureEnabled(ConfigurationFeature
-					.EnableCityRealtyConsultantDisplayOnContactManager))
-				{
-					await _contactCollectionCityRealtyClearingCenterConsultantProcessor.ProcessAsync(result);
-				}
-				else
-				{
-					await _contactCollectionConsultantProcessor.ProcessAsync(result);
-				}
+
+				await _contactCollectionConsultantProcessor.ProcessAsync(result);
 
 				await _contactCollectionCompanyInfoProcessor.ProcessAsync(result);
 			}
