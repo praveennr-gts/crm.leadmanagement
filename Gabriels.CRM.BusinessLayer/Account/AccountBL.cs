@@ -4,6 +4,7 @@ using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
@@ -580,9 +581,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			try
 			{
-				var rowsAffected = await _accountDAL.AddEmailNotification(idAppUserContext, idNotificationType,
-					notificationData, comments);
-				return rowsAffected > 0;
+				await _accountDAL.AddEmailNotification(idAppUserContext, idNotificationType, notificationData, comments);
+				return true;
 			}
 			catch (Exception ex)
 			{
@@ -724,7 +724,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private async Task<bool> SendForgotPasswordEmailAsync(int idAppUserContext, string username, string userEmail,
 			string url, string templateHeaderLogo = "")
 		{
-			var idNotificationType = 14;
+			const int idNotificationType = (int) NotificationType.ResetYourPasswordNotification;
 			var userSignUpData = new
 			{
 				name = username,
