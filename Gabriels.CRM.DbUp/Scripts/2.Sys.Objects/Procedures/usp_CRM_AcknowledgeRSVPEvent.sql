@@ -14,7 +14,7 @@ BEGIN
 	DECLARE @AccountHierarchy NVARCHAR(200)
 		,@IdAppUser INT
 		,@ParticipantLimit INT
-		,@AgentAcknowledged INT
+		,@AgentsAcknowledgedcount INT
 
 	SELECT @AccountHierarchy = AccountHierarchy
 		,@IdAppUser = IdAppUser
@@ -25,12 +25,12 @@ BEGIN
 	FROM RSVPEvent
 	WHERE IdRSVPEvent = @IdRSVPEvent
 
-	SELECT @AgentAcknowledged = COUNT(*)
+	SELECT @AgentsAcknowledgedcount = COUNT(*)
 	FROM CalendarEvent
 	WHERE IdRSVPEvent = @IdRSVPEvent
 		AND IdEventStatus >= 0
 
-	IF @AgentAcknowledged < @ParticipantLimit
+	IF @AgentsAcknowledgedcount < @ParticipantLimit
 	BEGIN
 		IF NOT EXISTS (
 				SELECT TOP 1 1
