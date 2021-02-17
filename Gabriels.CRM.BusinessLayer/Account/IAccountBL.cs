@@ -122,5 +122,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<IEnumerable<Role>> GetRolesBySearchTermAsync(string searchTerm, int resultCount);
 
+		Task<string> GetEmailFromResetLinkAsync(string resetPasswordToken);
+
+		Task<bool> IsValidResetLinkFromEmailAsync(string resetPasswordToken);
+
+		Task<KeyValuePair<bool, string>> SendForgotPasswordNotificationAsync(string email);
 	}
 }
