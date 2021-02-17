@@ -1,16 +1,16 @@
-﻿using System;
-using System.Linq;
-using System.Net;
-using System.Threading.Tasks;
-using System.Web;
-using System.Web.SessionState;
-using Gabriels.CRM.BusinessLayer.ListingDocuments;
+﻿using Gabriels.CRM.BusinessLayer.ListingDocuments;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.MyMarketingMatters;
 using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
 using LeadManagement.ajax;
+using System;
+using System.Linq;
+using System.Net;
+using System.Threading.Tasks;
+using System.Web;
+using System.Web.SessionState;
 
 namespace Gabriels.CRM.LeadManagement.ajax
 {
@@ -126,7 +126,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var myMarketingMatters = await MyMarketingMattersBL.GetMyMarketingMattersAsync(
 						currentUser.IdAccountGroup, currentUser.IdAccount);
 
-					var responseData = await MyMarketingMattersBL.PunchoutToPortalAndGetRedirectUrl(urlHost,
+					var responseData = MyMarketingMattersBL.PunchoutToPortalAndGetRedirectUrl(urlHost,
 						artworkUrl, returnUrl, idDocument, supplierPartId, buyerSessionId, currentUser,
 						myMarketingMatters);
 

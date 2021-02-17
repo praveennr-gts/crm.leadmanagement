@@ -16,9 +16,6 @@ namespace Gabriels.CRM.DataAccessLayer.EWS
 {
 	class EWSContactsDAL : BaseDataAccessLayer, IEWSContactsDAL
 	{
-		private readonly IContactSortDescriptorProvider _contactSortDescriptorProvider;
-		private readonly IContactSearchFilterProvider _contactSearchFilterProvider;
-
 		public EWSContactsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchClientProvider elasticSearchClientProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider)
 			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchClientProvider, elasticSearchConfigurationProvider)
 		{	

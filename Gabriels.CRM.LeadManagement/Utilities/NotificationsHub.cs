@@ -1,7 +1,7 @@
 ﻿using System.Threading.Tasks;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
-using JetBrains.Annotations;
+//using JetBrains.Annotations;
 using Microsoft.AspNet.SignalR;
 
 namespace LeadManagement.Utilities
@@ -13,7 +13,6 @@ namespace LeadManagement.Utilities
 		/// Used to send a platform wide notification.
 		/// </summary>
 		/// <param name="message">The notification message to send.</param>
-		[UsedImplicitly]
 		public void NotifyAll(string message)
 		{
 			var user = AuthenticationManager.CurrentUser;
@@ -30,7 +29,6 @@ namespace LeadManagement.Utilities
 		/// Used to send a notification to the IdAccountGroup that the user belongs to.
 		/// </summary>
 		/// <param name="message">The notification message to send.</param>
-		[UsedImplicitly]
 		public void NotifyGroup(string message)
 		{
 			var user = AuthenticationManager.CurrentUser;
@@ -47,7 +45,6 @@ namespace LeadManagement.Utilities
 		/// Used to send a notification to the IdAccount that the user belongs to.
 		/// </summary>
 		/// <param name="message">The notification message to send.</param>
-		[UsedImplicitly]
 		public void NotifyAccount(string message)
 		{
 			var user = AuthenticationManager.CurrentUser;
@@ -60,7 +57,6 @@ namespace LeadManagement.Utilities
 			Clients.Groups(new[] { string.Format("IdAccountGroup:{0},IdAccount:{1}", user.IdAccountGroup, user.IdAccount) }).Notify(string.Format("{0} ({1}): {2}", Context.User.Identity.Name, user.Name, message));
 		}
 
-		[UsedImplicitly]
 		public void LogAuthorizationException(string[] permissions)
 		{
 			var user = AuthenticationManager.CurrentUser;
@@ -82,7 +78,6 @@ namespace LeadManagement.Utilities
 		/// </summary>
 		/// <param name="idAppUser">The id of the user to which to send the message.</param>
 		/// <param name="message">The notification message to send.</param>
-		[UsedImplicitly]
 		public void NotifyUser(string idAppUser, string message)
 		{
 			var user = AuthenticationManager.CurrentUser;

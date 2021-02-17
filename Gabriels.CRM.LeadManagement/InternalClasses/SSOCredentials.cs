@@ -230,7 +230,7 @@ namespace Gabriels.CRM.LeadManagement
 				var hash = stringBuilder.ToString();
 				return string.Format(_urlFormatListHub, UserID, timestamp, hash);
 			}
-			catch (Exception ex)
+			catch (Exception)
 			{
 				IsValid = false;
 			}
@@ -245,7 +245,7 @@ namespace Gabriels.CRM.LeadManagement
 				var token = JsonWebToken.GenerateToken(OLRAgentId);
 				return string.Format(_urlFormatOLR, token);
 			}
-			catch (Exception ex)
+			catch (Exception)
 			{
 				IsValid = false;
 			}
@@ -262,7 +262,7 @@ namespace Gabriels.CRM.LeadManagement
 				var sid = Container.Resolve<IMD5Hasher>().GetHash(s);
 				return string.Format(_urlFormatCloudCMA, sid, timestamp, EmailAddress);
 			}
-			catch (Exception ex)
+			catch (Exception)
 			{
 				IsValid = false;
 			}

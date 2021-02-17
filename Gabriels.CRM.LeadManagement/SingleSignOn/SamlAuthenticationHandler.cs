@@ -15,7 +15,9 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 
 		private const string Login = "login";
 
+#pragma warning disable 1998
 		public override async Task<ProcessActionResult> GetActionResult(string action)
+#pragma warning restore 1998
 		{
 			switch (action)
 			{

@@ -23,7 +23,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
         }
         System.IO.File.WriteAllText(@"..\\TraceOutput\\" + fileName + DateTime.Now.Ticks + ".txt", traceContent);
       }
-      catch (IOException ex)
+      catch (IOException)
       {
       }
     }

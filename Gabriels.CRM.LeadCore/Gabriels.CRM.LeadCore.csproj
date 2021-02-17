@@ -25,6 +25,7 @@
     <WarningLevel>4</WarningLevel>
     <Prefer32Bit>false</Prefer32Bit>
     <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
@@ -93,16 +94,10 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="AuthorizeNet">
-      <Version>1.9.3</Version>
+      <Version>2.0.1</Version>
     </PackageReference>
     <PackageReference Include="CsvHelper">
-      <Version>6.1.1</Version>
-    </PackageReference>
-    <PackageReference Include="JWT">
-      <Version>2.4.2</Version>
-    </PackageReference>
-    <PackageReference Include="log4net">
-      <Version>2.0.8</Version>
+      <Version>22.1.2</Version>
     </PackageReference>
     <PackageReference Include="Newtonsoft.Json">
       <Version>12.0.2</Version>

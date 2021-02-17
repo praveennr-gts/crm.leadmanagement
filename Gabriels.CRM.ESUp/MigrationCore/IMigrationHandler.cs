@@ -7,7 +7,7 @@ namespace Gabriels.CRM.ESUp.MigrationCore
 	{
 		Task<bool> RollOut();
 
-		Task<bool> Rollback();
+		bool Rollback();
 
 		IEnumerable<IMigrationCode> GetMigrationCodes();
 

@@ -17,7 +17,9 @@ namespace LeadManagement.ajax
 
         private const string Detail = "Detail";
 
+#pragma warning disable 1998
         public override async Task<ProcessActionResult> GetActionResult(string action)
+#pragma warning restore 1998
         {
             switch (action)
             {

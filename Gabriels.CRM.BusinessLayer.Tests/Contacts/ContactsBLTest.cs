@@ -195,7 +195,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_DeleteContactAsync()
+		public void Test_DeleteContactAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -246,7 +246,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_AddContactNoteAsync()
+		public void Test_AddContactNoteAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -270,7 +270,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_UpdateContactNoteAsync()
+		public void Test_UpdateContactNoteAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -292,7 +292,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_DeleteContactNoteAsync()
+		public void Test_DeleteContactNoteAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -400,7 +400,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_IndexByIdContactAsync()
+		public void Test_IndexByIdContactAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -430,7 +430,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_IndexByIdLeadAsync()
+		public void Test_IndexByIdLeadAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -493,7 +493,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_IndexMany()
+		public void Test_IndexMany()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -517,7 +517,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_UpdateLastActiveDateAsync()
+		public void Test_UpdateLastActiveDateAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -704,7 +704,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_ConvertContactToLeadAsync()
+		public void Test_ConvertContactToLeadAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -915,7 +915,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_TagContactsAsync()
+		public void Test_TagContactsAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -947,7 +947,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_FlagContactsAsync()
+		public void Test_FlagContactsAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -975,7 +975,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_UpdateContactTagAsync()
+		public void Test_UpdateContactTagAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -1011,7 +1011,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_RemoveTagsAsync()
+		public void Test_RemoveTagsAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -1036,7 +1036,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_RemoveTagFromAllContactsAsync()
+		public void Test_RemoveTagFromAllContactsAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();

@@ -15,7 +15,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ListingSearch
 	public class ListingSearchBLTests
 	{
 		[Test]
-		public async Task Test_UpdateListingSearchFiltersAsync()
+		public void Test_UpdateListingSearchFiltersAsync()
 		{
 			//Arrange
 			var listingSearchDAL = new Mock<IListingSearchDAL>();
@@ -40,7 +40,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ListingSearch
 		}
 
 		[Test]
-		public async Task Test_UpdateListingSearchStatusAsync()
+		public void Test_UpdateListingSearchStatusAsync()
 		{
 			//Arrange
 			var listingSearchDAL = new Mock<IListingSearchDAL>();
@@ -65,7 +65,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ListingSearch
 		}
 
 		[Test]
-		public async Task Test_ResetListingSearchAsync()
+		public void Test_ResetListingSearchAsync()
 		{
 			//Arrange
 			var listingSearchDAL = new Mock<IListingSearchDAL>();

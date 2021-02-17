@@ -15,7 +15,9 @@ namespace LeadManagement.ajax
         private const string ProcessPrintBrochurePayment = "ProcessPrintBrochurePayment";
         private const string GetCustomerPaymentProfiles = "GetCustomerPaymentProfiles";
 
+#pragma warning disable 1998
         public override async Task<ProcessActionResult> GetActionResult(string action)
+#pragma warning restore 1998
         {
             var currentUser = AuthenticationManager.CurrentUser;
             ProcessActionResult actionResult;

@@ -35,7 +35,9 @@ namespace LeadManagement.Base
 			throw new Exception("The ProcessRequest method has no implementation.");
 		}
 
+#pragma warning disable 1998
 		public override async Task ProcessRequestAsync(HttpContext context)
+#pragma warning restore 1998
 		{
 			var attributes = Reflector.GetAttributes<AuthorizeAttribute>(GetType());
 
@@ -53,7 +55,7 @@ namespace LeadManagement.Base
 			var currentSiteSettings = SiteSettings.Current;
 
 			var template = "~/includes/templates/index.txt";
-			var version = await LeadManagementHelper.GetRefreshVersion(context.Cache);
+			var version = LeadManagementHelper.GetRefreshVersion(context.Cache);
 
 			// add view to the render information
 			renderData["view"] = view;

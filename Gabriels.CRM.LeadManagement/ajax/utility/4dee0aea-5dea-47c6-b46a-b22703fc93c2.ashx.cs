@@ -19,7 +19,9 @@ namespace LeadManagement.ajax.utility
 			throw new Exception("The ProcessRequest method has no implementation.");
 		}
 
+#pragma warning disable 1998
 		public override async Task ProcessRequestAsync(HttpContext context)
+#pragma warning restore 1998
 		{
 			var result = LeadManagementHelper.Serialize(new Dictionary<string, string>
 			{

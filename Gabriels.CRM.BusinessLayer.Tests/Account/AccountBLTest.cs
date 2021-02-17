@@ -971,7 +971,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		}
 
 		[Test]
-		public async Task Test_IsValidExchangeServerAccount()
+		public void Test_IsValidExchangeServerAccount()
 		{
 			//Arrange
 			var accountDAL = new Mock<IAccountDAL>();

@@ -556,6 +556,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		internal async Task<bool> SendUserConfirmationEmail(int idAppUserContext, string username, string userEmail,
 			string userPassword, bool isSignUp = true, string templateHeaderLogo = "", string hostName = "")
 		{
+			var idNotificationType = isSignUp ? 1 : 2;
 			var userSignUpData = new
 			{
 				Name = username,
@@ -571,18 +572,16 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			};
 			var notificationData = new JSSerializer().Serialize(renderData);
 
-			var idNotificationType = isSignUp ? 1 : 2;
-
-			return await AddEmailNotification(idAppUserContext, idNotificationType, notificationData, string.Empty);
+			return await AddEmailNotificationAsync(idAppUserContext, idNotificationType, notificationData);
 		}
 
-		public async Task<bool> AddEmailNotification(int idAppUserContext, int idNotificationType, string notificationData,
-			string comments)
+		public async Task<bool> AddEmailNotificationAsync(int idAppUserContext, int idNotificationType,
+			string notificationData, string comments = "")
 		{
 			try
 			{
-				var rowsAffected = await _accountDAL.AddEmailNotification(idAppUserContext, idNotificationType, notificationData,
-					comments);
+				var rowsAffected = await _accountDAL.AddEmailNotification(idAppUserContext, idNotificationType,
+					notificationData, comments);
 				return rowsAffected > 0;
 			}
 			catch (Exception ex)
@@ -643,5 +642,104 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return Mapper.Map<IEnumerable<Role>>(result);
 		}
 
+		#region Forgot Password Logic
+
+		public async Task<string> GetEmailFromResetLinkAsync(string resetPasswordToken)
+		{
+			if (string.IsNullOrWhiteSpace(resetPasswordToken))
+			{
+				return string.Empty;
+			}
+
+			return await _accountDAL.GetEmailFromResetLinkAsync(resetPasswordToken);
+		}
+
+		public async Task<bool> IsValidResetLinkFromEmailAsync(string resetPasswordToken)
+		{
+			if (string.IsNullOrWhiteSpace(resetPasswordToken))
+			{
+				return false;
+			}
+
+			var email = await _accountDAL.GetEmailFromResetLinkAsync(resetPasswordToken);
+			return !string.IsNullOrWhiteSpace(email) && email.Contains("@");
+		}
+
+		public async Task<KeyValuePair<bool, string>> SendForgotPasswordNotificationAsync(string email)
+		{
+			try
+			{
+				if (!string.IsNullOrWhiteSpace(email))
+				{
+					var appUser = await GetApplicationUserInfoByEmailAsync(email);
+					if (appUser != null)
+					{
+						await SaveResetPasswordRequestAsync(email, GetResetPasswordToken(appUser));
+
+						var applicationUserInfo = await GetApplicationUserInfoByIdAppUserAsync(appUser.IdAppUser);
+						var wasEmailSend = await SendForgotPasswordEmailAsync(
+							applicationUserInfo.CurrentContext.IdAppUserContext,
+							$"{applicationUserInfo.FirstName} {applicationUserInfo.LastName}",
+							applicationUserInfo.Email,
+							GetResetPasswordUrl(appUser),
+							appUser.TemplateHeaderLogo);
+
+						if (!wasEmailSend)
+						{
+							ExceptionLogger.LogException(new CRMException("The reset password email was not send."));
+							return new KeyValuePair<bool, string>(false,
+								"An error was thrown while sending the notification. Please try again. If the problem persists, contact support");
+						}
+					}
+				}
+
+				return new KeyValuePair<bool, string>(true,
+					"If there is an account associated with the provided email address, an email with a reset password link will be sent to that email address.");
+			}
+			catch (Exception exception)
+			{
+				ExceptionLogger.LogException(
+					new CRMException("An error was thrown while sending a forgot password notification.", exception));
+				return new KeyValuePair<bool, string>(false,
+					"An error was thrown when generating a reset link. Please try again. If the problem persists, contact support");
+			}
+		}
+
+		private async Task SaveResetPasswordRequestAsync(string email, string resetPasswordToken)
+		{
+			await _accountDAL.SaveResetPasswordRequestAsync(email, resetPasswordToken);
+		}
+
+		private string GetResetPasswordToken(ApplicationUser appUser)
+		{
+			return _encryptor.EncryptString($"{appUser.Token}|{DateTime.UtcNow}");
+		}
+
+		private string GetResetPasswordUrl(ApplicationUser appUser)
+		{
+			var resetPasswordToken = GetResetPasswordToken(appUser);
+			return $"https://{appUser.Website.VelocityWebsiteUrl}/reset_password_from_email/{resetPasswordToken}";
+		}
+
+		private async Task<bool> SendForgotPasswordEmailAsync(int idAppUserContext, string username, string userEmail,
+			string url, string templateHeaderLogo = "")
+		{
+			var idNotificationType = 14;
+			var userSignUpData = new
+			{
+				name = username,
+				email = userEmail,
+				resetPasswordUrl = url
+			};
+			var renderData = new Dictionary<string, object>
+			{
+				{"Message", userSignUpData},
+				{"TemplateHeaderLogo", templateHeaderLogo}
+			};
+			var notificationData = new JSSerializer().Serialize(renderData);
+			return await AddEmailNotificationAsync(idAppUserContext, idNotificationType, notificationData);
+		}
+
+		#endregion Forgot Password Logic
 	}
 }
