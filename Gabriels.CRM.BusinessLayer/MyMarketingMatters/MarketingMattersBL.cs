@@ -34,7 +34,7 @@ namespace Gabriels.CRM.BusinessLayer.MyMarketingMatters
             return _jsSerializer.Deserialize<MarketingMatters>(marketingJson);
 		}
 
-		public async Task<Tuple<string,string>> PunchoutToPortalAndGetRedirectUrl(string userAgent, string artworkUrl,
+		public Tuple<string,string> PunchoutToPortalAndGetRedirectUrl(string userAgent, string artworkUrl,
 			string returnUrl, string idDocument, string supplierPartId, string buyerSessionId,
 			ApplicationUser currentUser, MarketingMatters marketingMatters) 
         {

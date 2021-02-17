@@ -31,7 +31,9 @@ namespace Gabriels.CRM.Monitor
 
 		static async Task MainAsync()
 		{
+#pragma warning disable 1998
 			await Task.Run(async () =>
+#pragma warning restore 1998
 			{
 				ModuleContainer.Container.Initialize(new List<Module> {new MonitorModule()});
 

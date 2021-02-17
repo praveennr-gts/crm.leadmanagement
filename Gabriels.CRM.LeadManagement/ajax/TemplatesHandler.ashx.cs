@@ -726,21 +726,6 @@ namespace LeadManagement.ajax
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");
 			}
-
-			if (!HttpContext.Current.Response.IsClientConnected)
-			{
-				return new ProcessActionResult
-				{
-					Status = false,
-					Message = "Error Processing Templates - Client is not connected."
-				};
-			}
-
-			return new ProcessActionResult
-			{
-				Status = false,
-				Message = "Error Processing Templates."
-			};
 		}
 	}
 }

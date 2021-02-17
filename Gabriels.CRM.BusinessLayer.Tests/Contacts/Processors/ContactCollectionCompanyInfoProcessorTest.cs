@@ -16,7 +16,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.Processors
 	public class ContactCollectionCompanyInfoProcessorTest
 	{
 		[Test]
-		public async Task Test_ProcessAsync()
+		public void Test_ProcessAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();

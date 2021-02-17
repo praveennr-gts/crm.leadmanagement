@@ -77,7 +77,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Saml.XpressDocs
 		}
 
 		[Test]
-		public async Task Test_GetSessionIdForAuthenticationRequestAsync_Throws_When_NoSession_Is_Matched()
+		public void Test_GetSessionIdForAuthenticationRequestAsync_Throws_When_NoSession_Is_Matched()
 		{
 			//Arrange
 			var xpressDocsServiceProviderDAL = new Mock<IXpressDocsServiceProviderDAL>();

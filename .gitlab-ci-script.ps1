@@ -27,9 +27,7 @@ if ($targetsArray.Contains("build")) {
 	###
 	### run clean and rebuild targets for Gabriels.CRM.LeadManagement.sln
 	###
-	& $env:SystemWorkingFolder\.nuget\nuget.exe restore $env:SystemWorkingFolder\Gabriels.CRM.LeadManagement.sln
-
-	& "C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\MSBuild\Current\Bin\MSBuild" $env:SystemWorkingFolder\Gabriels.CRM.LeadManagement.sln /p:GenerateSerializationAssemblies=Off /p:Configuration=$env:SystemBuildConfiguration /t:Clean,Rebuild /v:minimal
+	& "C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\MSBuild\Current\Bin\MSBuild" $env:SystemWorkingFolder\Gabriels.CRM.LeadManagement.sln /p:GenerateSerializationAssemblies=Off /p:Configuration=$env:SystemBuildConfiguration /t:Clean,Restore,Rebuild /v:minimal
 
 	# check result
 	if ($LastExitCode -ne 0) {

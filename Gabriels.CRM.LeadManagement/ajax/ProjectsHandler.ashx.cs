@@ -920,7 +920,7 @@ namespace LeadManagement.ajax
 						}
 
 					}
-					catch (Exception ex)
+					catch (Exception)
 					{
 						//error parsing the 
 					}
@@ -1006,7 +1006,7 @@ namespace LeadManagement.ajax
 							result.Data = new {idTask = parentTask};
 						}
 					}
-					catch (Exception ex)
+					catch (Exception)
 					{
 						//error parsing the 
 					}

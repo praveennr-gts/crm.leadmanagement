@@ -13,7 +13,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Security
 		}
 
 		[Test]
-		public async Task Test_GetHash()
+		public void Test_GetHash()
 		{
 			//Arrange
 			var md5Hasher = new MD5Hasher();
