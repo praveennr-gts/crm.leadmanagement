@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_AddEmailNotification') IS NOT NULL
 	DROP PROCEDURE usp_CRM_AddEmailNotification
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_AddEmailNotification] @IdNotificationType INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_AddEmailNotification] @IdNotificationType INT
 	,@Comments VARCHAR(4000)
 	,@IdAppUserContext INT
 	,@NotificationData VARCHAR(MAX)
@@ -22,6 +22,7 @@ BEGIN
 		,@UserSignupNotification INT
 		,@AddNotificationToQueue BIT = 1
 		,@IdAppUser INT
+		,@IdNotificationEmail INT
 
 	SET @IdAppUser = (SELECT IdAppuser FROM AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext)
 
@@ -96,12 +97,17 @@ BEGIN
 				,@NotificationData
 		END
 
-		DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
-
+		SET @IdNotificationEmail = SCOPE_IDENTITY();
+		
 		EXEC usp_CRM_Redis_AddNotification @IdNotificationEmail
 	END
-END
 
+	IF(@IdNotificationEmail IS NULL) 
+	BEGIN
+		RAISERROR ('Notification was not added!', 16,1);
+	END
+END
 GO
+
 GRANT EXECUTE ON [dbo].[usp_CRM_AddEmailNotification] TO [crm]
 GO
