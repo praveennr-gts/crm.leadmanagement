@@ -9,7 +9,6 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_File_GetFiles] @IdFileType IntTVP readonly
 	,@Tag VARCHAR(50) = NULL
 	,@IdListing VARCHAR(100) = NULL
 	,@IdParentFile INT = NULL
-	,@CheckForChildren BIT = 0
 AS
 BEGIN
 	DECLARE @IdAccountGroup INT
@@ -164,6 +163,8 @@ BEGIN
 							AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
 							)
 						THEN 1
+					WHEN (ISNULL(@IdAgent,'') = '' AND ISNULL(FP.IdAgent, '') <> '' AND FP.AccountHierarchy LIKE @AccountHierarchy + '%')
+						THEN 1
 					WHEN FP.IdAgent = @IdAgent
 						THEN 1
 					ELSE 0
@@ -173,6 +174,8 @@ BEGIN
 							ISNULL(FP.IdAgent, '') = ''
 							AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
 							)
+						THEN 1
+					WHEN (ISNULL(@IdAgent,'') = '' AND ISNULL(FP.IdAgent, '') <> '' AND FP.AccountHierarchy LIKE @AccountHierarchy + '%')
 						THEN 1
 					WHEN FP.IdAgent = @IdAgent
 						THEN 1
@@ -184,6 +187,8 @@ BEGIN
 							AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
 							)
 						THEN 1
+					WHEN (ISNULL(@IdAgent,'') = '' AND ISNULL(FP.IdAgent, '') <> '' AND FP.AccountHierarchy LIKE @AccountHierarchy + '%')
+						THEN 1
 					WHEN FP.IdAgent = @IdAgent
 						THEN 1
 					ELSE 0
@@ -193,6 +198,8 @@ BEGIN
 							ISNULL(FP.IdAgent, '') = ''
 							AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
 							)
+						THEN 1
+					WHEN (ISNULL(@IdAgent,'') = '' AND ISNULL(FP.IdAgent, '') <> '' AND FP.AccountHierarchy LIKE @AccountHierarchy + '%')
 						THEN 1
 					WHEN FP.IdAgent = @IdAgent
 						THEN 1
@@ -204,6 +211,8 @@ BEGIN
 							AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
 							)
 						THEN 1
+					WHEN (ISNULL(@IdAgent,'') = '' AND ISNULL(FP.IdAgent, '') <> '' AND FP.AccountHierarchy LIKE @AccountHierarchy + '%')
+						THEN 1
 					WHEN FP.IdAgent = @IdAgent
 						THEN 1
 					ELSE 0
@@ -213,6 +222,8 @@ BEGIN
 							ISNULL(FP.IdAgent, '') = ''
 							AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
 							)
+						THEN 1
+					WHEN (ISNULL(@IdAgent,'') = '' AND ISNULL(FP.IdAgent, '') <> '' AND FP.AccountHierarchy LIKE @AccountHierarchy + '%')
 						THEN 1
 					WHEN FP.IdAgent = @IdAgent
 						THEN 1
@@ -239,7 +250,7 @@ BEGIN
 					OR (
 						ISNULL(@Idagent, '') = ''
 						AND ISNULL(FP.IdAgent, '') <> ''
-						AND @AccountHierarchy LIKE FP.AccountHierarchy + '%'
+						AND (@AccountHierarchy LIKE FP.AccountHierarchy + '%' OR FP.AccountHierarchy LIKE @AccountHierarchy + '%')
 						AND FP.Active = 'Y'
 						)
 					OR (
