@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Contacts.Api;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Utilities;
@@ -21,6 +22,7 @@ namespace Gabriels.CRM.ApplicationService
 		public ApplicationUser GetApplicationUser()
 		{
 			var idWebsite = 0;
+			var idAppUserContext = 0;
 			var externalAuthenticationToken = string.Empty;
 			if (HttpContext.Current != null)
 			{
@@ -28,6 +30,11 @@ namespace Gabriels.CRM.ApplicationService
 				if (requestQueryString.HasKeys() && !string.IsNullOrEmpty(requestQueryString["idWebsite"]))
 				{
 					int.TryParse(requestQueryString["idWebsite"], out idWebsite);
+				}
+
+				if (requestQueryString.HasKeys() && !string.IsNullOrEmpty(requestQueryString["idAppUserContext"]))
+				{
+					int.TryParse(requestQueryString["idAppUserContext"], out idAppUserContext);
 				}
 
 				if (requestQueryString.HasKeys() &&
@@ -54,6 +61,10 @@ namespace Gabriels.CRM.ApplicationService
 				{
 					IdWebsite = idWebsite,
 					ClientIdWebsite = idWebsite
+				},
+				CurrentContext = new Context
+				{
+					IdAppUserContext = idAppUserContext
 				}
 			};
 		}
