@@ -2,8 +2,10 @@
 
 namespace Gabriels.CRM.BusinessLayer.Entities.Listings
 {
-	public class PocketListing
+	public class PocketListing 
 	{
+		public string Account { get; set; }	
+		
 		public string AddrCity { get; set; }
 
 		public string AddrCountry { get; set; }

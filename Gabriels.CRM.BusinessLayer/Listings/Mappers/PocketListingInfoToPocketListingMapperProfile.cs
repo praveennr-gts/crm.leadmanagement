@@ -15,6 +15,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 		{
 			CreateMap<PocketListingInfo, PocketListing>()
 				.ForMember(dst => dst.RecordType, map => map.ResolveUsing(src => "PocketListing"))
+				.ForMember(dst => dst.Account, map => map.ResolveUsing(src => src.IdAccount))
 				.ForMember(dst => dst.AddrCity,
 					map =>
 						map.ResolveUsing(

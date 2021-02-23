@@ -77,11 +77,12 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					}
 
 					var pocketListing = await _listingsBL.GetPocketListingByIdAsync(id, idAppUserContext);
+					
 					return new ProcessResult
 					{
 						Data = new[] {_mapper.Map<Listing>(pocketListing)},
-						Message = "Invalid parameter(s).",
-						Success = false
+						Message = "1",
+						Success = true
 					};
 				}
 
