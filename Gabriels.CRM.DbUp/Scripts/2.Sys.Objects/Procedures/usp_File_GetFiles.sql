@@ -1,10 +1,7 @@
-SET ANSI_NULLS ON
-GO
+CREATE
+	OR
 
-SET QUOTED_IDENTIFIER ON
-GO
-
-CREATE OR ALTER PROCEDURE [dbo].[usp_File_GetFiles] @IdFileType IntTVP readonly
+ALTER PROCEDURE [dbo].[usp_File_GetFiles] @IdFileType IntTVP readonly
 	,@IdAppUserContext INT
 	,@Tag VARCHAR(50) = NULL
 	,@IdListing VARCHAR(100) = NULL
@@ -59,9 +56,9 @@ BEGIN
 		,ISNULL(ShareCompanyTagFiles, 0)
 	FROM @IdFileType a
 	INNER JOIN dbo.Configuration_Files b ON a.[Value] = b.IdFileType
-	WHERE IdWebsite = @IdWebsite
+	WHERE IdWebsite = @IdWebsite;
 
-	;WITH CTE
+	WITH CTE
 	AS (
 		SELECT [Value] AS IdFileType
 		FROM @IdFileType a
@@ -109,7 +106,7 @@ BEGIN
 			,'view-cire-nyc-folder'
 			)
 
-	-- All Default Fallback
+	-- All Default Fallback  
 	SELECT FP.IdFile
 		,FP.IdFileType
 		,FP.IdParentFile
@@ -131,7 +128,7 @@ BEGIN
 				THEN 1
 			ELSE 0
 			END
-		,ISNULL(APP.FirstName+' '+APP.LastName,'Added by Admin') as Uploader
+		,ISNULL(APP.FirstName + ' ' + APP.LastName, 'Added by Admin') AS Uploader
 	FROM dbo.File_Public FP WITH (NOLOCK)
 	LEFT JOIN File_Public_Permissions FPP WITH (NOLOCK) ON FP.IdFile = FPP.IdFile
 	LEFT JOIN File_Public_Permissions FPPP WITH (NOLOCK) ON FP.IdParentFile = FPPP.IdFile
@@ -139,10 +136,12 @@ BEGIN
 	LEFT JOIN Configuration_FileAccess CFA ON FP.IdParentFile = CFA.IdParentFile
 	LEFT JOIN #TEMP TP ON TP.IdFileType = FP.IdFileType
 	LEFT JOIN vw_AppUser_AppUserContexts APP ON FP.IdAppuserContext = APP.IdAppUserContext
-	WHERE (
-			FP.IdAccount = @IdAccount
-			OR FP.IdAccount = 0
-			OR FP.AccountHierarchy LIKE @AccountHierarchy + '%'
+	WHERE FP.IdAccount IN (
+			0
+			,@IdAccount
+			)
+		AND (
+			FP.AccountHierarchy LIKE @AccountHierarchy + '%'
 			OR (
 				FP.IdAgent = ''
 				AND TP.ShareAdminFiles = 1
@@ -225,10 +224,9 @@ BEGIN
 					AND FP.IdFileType <> 11
 					)
 				THEN FP.DateCreated
-			ELSE FP.DateCreated			
+			ELSE FP.DateCreated
 			END DESC
 END
+
 GO
-GRANT EXEC
-	ON [dbo].usp_File_GetFiles
-	TO [crm]
+GRANT EXEC ON [dbo].usp_File_GetFiles TO [crm]
