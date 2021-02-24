@@ -39,7 +39,7 @@ VALUES
    ,'Reset Your Velocity Password Notification Template'
    ,''
    ,''
-   ,'rotar_mihai@yahoo.com'
+   ,''
    ,'Reset your password'
    ,'<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;color:#707070;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;font-size:12px;">
 {{#Message}}
