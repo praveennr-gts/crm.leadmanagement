@@ -215,9 +215,23 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                     EmailAddress from = msg?.From;
                     EmailAddressCollection to = msg?.ToRecipients;
 
-                    string contacts = emailSent
-                        ? to == null ? "" : String.Join(",", to.Where(r => r?.Address != null).Select(r => r.Address).ToArray())
-                        : from?.Address;
+                    // string contacts = emailSent
+                    //    ? to == null ? "" : String.Join(",", to.Where(r => r?.Address != null).Select(r => r.Address).ToArray())
+                    //    : from?.Address;
+
+                    string contacts = "";
+
+                    if (emailSent && to != null)
+                    {
+                        contacts = String.Join(",", to
+                            .Where(r => r?.Address != null)
+                            .Select(r => String.Format("{1} <{0}>", r.Address, String.IsNullOrEmpty(r?.Name) || r.Name == r.Address ? "" : r.Name).Trim()).ToArray()
+                        );
+                    }
+                    else
+                    {
+                        contacts = String.IsNullOrEmpty(from?.Address) ? "" : String.Format("{1} <{0}>", from.Address, String.IsNullOrEmpty(from?.Name) || from.Name == from.Address ? "" : from.Name).Trim();
+                    }
 
                     bool test = contacts == null;
                     string subject = msg.Subject;
