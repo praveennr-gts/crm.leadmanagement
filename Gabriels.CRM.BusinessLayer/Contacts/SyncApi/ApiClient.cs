@@ -78,6 +78,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         {
             var request = RestRequestBuilder(path, method, queryParams, postBody, 
                 headerParams, formParams, fileParams, authSettings);
+
+            //TO DO: remove this when the client sets the certificate
+            RestClient.RemoteCertificateValidationCallback = (sender, certificate, chain, sslPolicyErrors) => true;
+
             return await RestClient.ExecuteAsync(request);
         }
 
