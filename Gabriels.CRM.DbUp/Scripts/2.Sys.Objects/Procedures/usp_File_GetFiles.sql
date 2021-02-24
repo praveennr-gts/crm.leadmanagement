@@ -136,12 +136,10 @@ BEGIN
 	LEFT JOIN Configuration_FileAccess CFA ON FP.IdParentFile = CFA.IdParentFile
 	LEFT JOIN #TEMP TP ON TP.IdFileType = FP.IdFileType
 	LEFT JOIN vw_AppUser_AppUserContexts APP ON FP.IdAppuserContext = APP.IdAppUserContext
-	WHERE FP.IdAccount IN (
-			0
-			,@IdAccount
-			)
-		AND (
-			FP.AccountHierarchy LIKE @AccountHierarchy + '%'
+	WHERE (
+		FP.IdAccount = @IdAccount
+		OR FP.IdAccount = 0
+		OR FP.AccountHierarchy LIKE @AccountHierarchy + '%'
 			OR (
 				FP.IdAgent = ''
 				AND TP.ShareAdminFiles = 1
