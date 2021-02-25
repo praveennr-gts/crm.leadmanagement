@@ -402,7 +402,7 @@ BEGIN
 			LEFT JOIN #TEMP TP ON TP.IdFileType = FP.IdFileType
 			LEFT JOIN vw_AppUser_AppUserContexts APP ON FP.IdAppuserContext = APP.IdAppUserContext
 			LEFT JOIN AppUser_Context_Roles ACR ON FP.IdAppuserContext = ACR.IdAppUserContext
-			LEFT JOIN ccusers_files Cuf ON FP.IdFileType = cuf.IdFileType
+			LEFT JOIN ClearingCenterUsers_Files Cuf ON FP.IdFileType = cuf.IdFileType
 				AND cuf.AccessRoles = @AccessRole
 				AND ACR.IdRole = cuf.CreatedBy
 			WHERE FP.Active = 'Y'
@@ -454,7 +454,7 @@ BEGIN
 			LEFT JOIN #TEMP TP ON TP.IdFileType = FP.IdFileType
 			LEFT JOIN vw_AppUser_AppUserContexts APP ON FP.IdAppuserContext = APP.IdAppUserContext
 			LEFT JOIN AppUser_Context_Roles ACR ON FP.IdAppuserContext = ACR.IdAppUserContext
-			LEFT JOIN ccusers_files Cuf ON FP.IdFileType = cuf.IdFileType
+			LEFT JOIN ClearingCenterUsers_Files Cuf ON FP.IdFileType = cuf.IdFileType
 				AND cuf.AccessRoles = @AccessRole
 				AND ACR.IdRole = cuf.CreatedBy
 			WHERE FP.IdAppuserContext = @IdAppUserContext
