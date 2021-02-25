@@ -163,7 +163,11 @@ BEGIN
 							AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
 							)
 						THEN 1
-					WHEN (ISNULL(@IdAgent,'') = '' AND ISNULL(FP.IdAgent, '') <> '' AND FP.AccountHierarchy LIKE @AccountHierarchy + '%')
+					WHEN (
+							ISNULL(@IdAgent, '') = ''
+							AND ISNULL(FP.IdAgent, '') <> ''
+							AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
+							)
 						THEN 1
 					WHEN FP.IdAgent = @IdAgent
 						THEN 1
@@ -175,7 +179,11 @@ BEGIN
 							AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
 							)
 						THEN 1
-					WHEN (ISNULL(@IdAgent,'') = '' AND ISNULL(FP.IdAgent, '') <> '' AND FP.AccountHierarchy LIKE @AccountHierarchy + '%')
+					WHEN (
+							ISNULL(@IdAgent, '') = ''
+							AND ISNULL(FP.IdAgent, '') <> ''
+							AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
+							)
 						THEN 1
 					WHEN FP.IdAgent = @IdAgent
 						THEN 1
@@ -187,7 +195,11 @@ BEGIN
 							AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
 							)
 						THEN 1
-					WHEN (ISNULL(@IdAgent,'') = '' AND ISNULL(FP.IdAgent, '') <> '' AND FP.AccountHierarchy LIKE @AccountHierarchy + '%')
+					WHEN (
+							ISNULL(@IdAgent, '') = ''
+							AND ISNULL(FP.IdAgent, '') <> ''
+							AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
+							)
 						THEN 1
 					WHEN FP.IdAgent = @IdAgent
 						THEN 1
@@ -199,7 +211,11 @@ BEGIN
 							AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
 							)
 						THEN 1
-					WHEN (ISNULL(@IdAgent,'') = '' AND ISNULL(FP.IdAgent, '') <> '' AND FP.AccountHierarchy LIKE @AccountHierarchy + '%')
+					WHEN (
+							ISNULL(@IdAgent, '') = ''
+							AND ISNULL(FP.IdAgent, '') <> ''
+							AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
+							)
 						THEN 1
 					WHEN FP.IdAgent = @IdAgent
 						THEN 1
@@ -211,7 +227,11 @@ BEGIN
 							AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
 							)
 						THEN 1
-					WHEN (ISNULL(@IdAgent,'') = '' AND ISNULL(FP.IdAgent, '') <> '' AND FP.AccountHierarchy LIKE @AccountHierarchy + '%')
+					WHEN (
+							ISNULL(@IdAgent, '') = ''
+							AND ISNULL(FP.IdAgent, '') <> ''
+							AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
+							)
 						THEN 1
 					WHEN FP.IdAgent = @IdAgent
 						THEN 1
@@ -223,7 +243,11 @@ BEGIN
 							AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
 							)
 						THEN 1
-					WHEN (ISNULL(@IdAgent,'') = '' AND ISNULL(FP.IdAgent, '') <> '' AND FP.AccountHierarchy LIKE @AccountHierarchy + '%')
+					WHEN (
+							ISNULL(@IdAgent, '') = ''
+							AND ISNULL(FP.IdAgent, '') <> ''
+							AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
+							)
 						THEN 1
 					WHEN FP.IdAgent = @IdAgent
 						THEN 1
@@ -238,10 +262,12 @@ BEGIN
 			LEFT JOIN Configuration_FileAccess CFA ON FP.IdParentFile = CFA.IdParentFile
 			LEFT JOIN #TEMP TP ON TP.IdFileType = FP.IdFileType
 			LEFT JOIN vw_AppUser_AppUserContexts APP ON APP.IdAppUserContext = FP.IdAppUserContext
-			WHERE (
-					FP.IdAccount = @IdAccount
-					OR FP.IdAccount = 0
-					OR FP.AccountHierarchy LIKE @AccountHierarchy + '%'
+			WHERE FP.IdAccount IN (
+					0
+					,@IdAccount
+					)
+				AND (
+					FP.AccountHierarchy LIKE @AccountHierarchy + '%'
 					OR (
 						FP.IdAgent = ''
 						AND TP.ShareAdminFiles = 1
@@ -250,7 +276,10 @@ BEGIN
 					OR (
 						ISNULL(@Idagent, '') = ''
 						AND ISNULL(FP.IdAgent, '') <> ''
-						AND (@AccountHierarchy LIKE FP.AccountHierarchy + '%' OR FP.AccountHierarchy LIKE @AccountHierarchy + '%')
+						AND (
+							@AccountHierarchy LIKE FP.AccountHierarchy + '%'
+							OR FP.AccountHierarchy LIKE @AccountHierarchy + '%'
+							)
 						AND FP.Active = 'Y'
 						)
 					OR (
@@ -372,108 +401,105 @@ BEGIN
 	END
 	ELSE IF (@IsManager = 1)
 	BEGIN
-
-			SELECT FP.IdFile
-				,FP.IdFileType
-				,FP.IdParentFile
-				,FP.IdAgent
-				,FP.IdAccount
-				,FP.IdAccountGroup
-				,FP.[FileName]
-				,FP.[Url]
-				,DateCreated = FP.DateCreated
-				,FP.Tag
-				,Permissions_IdPermission = P.IdPermission
-				,Permissions_Key = P.[Key]
-				,Permissions_PermissionName = P.PermissionName
-				,Permissions_Category = P.Category
-				,AllowDelete = ISNULL(cuf.AllowDelete, 0)
-				,AllowEdit = ISNULL(Cuf.AllowEdit, 0)
-				,AllowRename = ISNULL(Cuf.AllowRename, 0)
-				,AllowCut = ISNULL(Cuf.AllowCut, 0)
-				,AllowPaste = ISNULL(Cuf.AllowPaste, 0)
-				,AllowCopy = ISNULL(Cuf.AllowCopy, 0)
-				,ISNULL(APP.FirstName + ' ' + APP.LastName, 'Added by Admin') AS Uploader
-			FROM dbo.file_public FP WITH (NOLOCK)
-			LEFT JOIN File_Public_Permissions FPP WITH (NOLOCK) ON FP.IdFile = FPP.IdFile
-			LEFT JOIN File_Public_Permissions FPPP WITH (NOLOCK) ON FP.IdParentFile = FPPP.IdFile
-			LEFT JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = FPP.IdPermission
-			LEFT JOIN Configuration_FileAccess CFA ON FP.IdParentFile = CFA.IdParentFile
-			LEFT JOIN #TEMP TP ON TP.IdFileType = FP.IdFileType
-			LEFT JOIN vw_AppUser_AppUserContexts APP ON FP.IdAppuserContext = APP.IdAppUserContext
-			LEFT JOIN AppUser_Context_Roles ACR ON FP.IdAppuserContext = ACR.IdAppUserContext
-			LEFT JOIN ccusers_files Cuf ON FP.IdFileType = cuf.IdFileType
-				AND cuf.AccessRoles = @AccessRole
-				AND ACR.IdRole = cuf.CreatedBy
-			WHERE FP.Active = 'Y'
-				AND FP.IdAppusercontext IN (
-					SELECT a.IdAppusercontext
-					FROM AppUser_Contexts a
-					INNER JOIN AppUser_Context_Roles b ON a.IdAppUserContext = b.IdAppUserContext
-					INNER JOIN Roles R ON b.IdRole = R.IdRole
-					INNER JOIN RolePermissions c ON R.IdRole = c.IdRole
-					INNER JOIN [Permissions] d ON c.IdPermission = d.IdPermission
-					WHERE R.RoleName IN (
-							'City Realty Consultant'
-							,'City Realty Manager'
-							,'Clearing Center Manager'
-							,'Clearing Center Consultant'
-							)
-					)
-		
+		SELECT FP.IdFile
+			,FP.IdFileType
+			,FP.IdParentFile
+			,FP.IdAgent
+			,FP.IdAccount
+			,FP.IdAccountGroup
+			,FP.[FileName]
+			,FP.[Url]
+			,DateCreated = FP.DateCreated
+			,FP.Tag
+			,Permissions_IdPermission = P.IdPermission
+			,Permissions_Key = P.[Key]
+			,Permissions_PermissionName = P.PermissionName
+			,Permissions_Category = P.Category
+			,AllowDelete = ISNULL(cuf.AllowDelete, 0)
+			,AllowEdit = ISNULL(Cuf.AllowEdit, 0)
+			,AllowRename = ISNULL(Cuf.AllowRename, 0)
+			,AllowCut = ISNULL(Cuf.AllowCut, 0)
+			,AllowPaste = ISNULL(Cuf.AllowPaste, 0)
+			,AllowCopy = ISNULL(Cuf.AllowCopy, 0)
+			,ISNULL(APP.FirstName + ' ' + APP.LastName, 'Added by Admin') AS Uploader
+		FROM dbo.file_public FP WITH (NOLOCK)
+		LEFT JOIN File_Public_Permissions FPP WITH (NOLOCK) ON FP.IdFile = FPP.IdFile
+		LEFT JOIN File_Public_Permissions FPPP WITH (NOLOCK) ON FP.IdParentFile = FPPP.IdFile
+		LEFT JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = FPP.IdPermission
+		LEFT JOIN Configuration_FileAccess CFA ON FP.IdParentFile = CFA.IdParentFile
+		LEFT JOIN #TEMP TP ON TP.IdFileType = FP.IdFileType
+		LEFT JOIN vw_AppUser_AppUserContexts APP ON FP.IdAppuserContext = APP.IdAppUserContext
+		LEFT JOIN AppUser_Context_Roles ACR ON FP.IdAppuserContext = ACR.IdAppUserContext
+		LEFT JOIN ClearingCenterUsers_Files Cuf ON FP.IdFileType = cuf.IdFileType
+			AND cuf.AccessRoles = @AccessRole
+			AND ACR.IdRole = cuf.CreatedBy
+		WHERE FP.Active = 'Y'
+			AND FP.IdAppusercontext IN (
+				SELECT a.IdAppusercontext
+				FROM AppUser_Contexts a
+				INNER JOIN AppUser_Context_Roles b ON a.IdAppUserContext = b.IdAppUserContext
+				INNER JOIN Roles R ON b.IdRole = R.IdRole
+				INNER JOIN RolePermissions c ON R.IdRole = c.IdRole
+				INNER JOIN [Permissions] d ON c.IdPermission = d.IdPermission
+				WHERE R.RoleName IN (
+						'City Realty Consultant'
+						,'City Realty Manager'
+						,'Clearing Center Manager'
+						,'Clearing Center Consultant'
+						)
+				)
 	END
 	ELSE IF (@IsConsultant = 1)
 	BEGIN
-		
-			SELECT FP.IdFile
-				,FP.IdFileType
-				,FP.IdParentFile
-				,FP.IdAgent
-				,FP.IdAccount
-				,FP.IdAccountGroup
-				,FP.[FileName]
-				,FP.[Url]
-				,DateCreated = FP.DateCreated
-				,FP.Tag
-				,Permissions_IdPermission = P.IdPermission
-				,Permissions_Key = P.[Key]
-				,Permissions_PermissionName = P.PermissionName
-				,Permissions_Category = P.Category
-				,AllowDelete = ISNULL(cuf.AllowDelete, 0)
-				,AllowEdit = ISNULL(Cuf.AllowEdit, 0)
-				,AllowRename = ISNULL(Cuf.AllowRename, 0)
-				,AllowCut = ISNULL(Cuf.AllowCut, 0)
-				,AllowPaste = ISNULL(Cuf.AllowPaste, 0)
-				,AllowCopy = ISNULL(Cuf.AllowCopy, 0)
-				,ISNULL(APP.FirstName + ' ' + APP.LastName, 'Added by Admin') AS Uploader
-			FROM dbo.file_public FP WITH (NOLOCK)
-			LEFT JOIN File_Public_Permissions FPP WITH (NOLOCK) ON FP.IdFile = FPP.IdFile
-			LEFT JOIN File_Public_Permissions FPPP WITH (NOLOCK) ON FP.IdParentFile = FPPP.IdFile
-			LEFT JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = FPP.IdPermission
-			LEFT JOIN Configuration_FileAccess CFA ON FP.IdParentFile = CFA.IdParentFile
-			LEFT JOIN #TEMP TP ON TP.IdFileType = FP.IdFileType
-			LEFT JOIN vw_AppUser_AppUserContexts APP ON FP.IdAppuserContext = APP.IdAppUserContext
-			LEFT JOIN AppUser_Context_Roles ACR ON FP.IdAppuserContext = ACR.IdAppUserContext
-			LEFT JOIN ccusers_files Cuf ON FP.IdFileType = cuf.IdFileType
-				AND cuf.AccessRoles = @AccessRole
-				AND ACR.IdRole = cuf.CreatedBy
-			WHERE FP.IdAppuserContext = @IdAppUserContext
-				OR FP.IdAppusercontext IN (
-					SELECT a.IdAppusercontext
-					FROM AppUser_Contexts a
-					INNER JOIN AppUser_Context_Roles b ON a.IdAppUserContext = b.IdAppUserContext
-					INNER JOIN Roles R ON b.IdRole = R.IdRole
-					INNER JOIN RolePermissions c ON R.IdRole = c.IdRole
-					INNER JOIN [Permissions] d ON c.IdPermission = d.IdPermission
-					WHERE R.RoleName IN (
-							'City Realty Manager'
-							,'Clearing Center Manager'
-							)
-					)
-			
+		SELECT FP.IdFile
+			,FP.IdFileType
+			,FP.IdParentFile
+			,FP.IdAgent
+			,FP.IdAccount
+			,FP.IdAccountGroup
+			,FP.[FileName]
+			,FP.[Url]
+			,DateCreated = FP.DateCreated
+			,FP.Tag
+			,Permissions_IdPermission = P.IdPermission
+			,Permissions_Key = P.[Key]
+			,Permissions_PermissionName = P.PermissionName
+			,Permissions_Category = P.Category
+			,AllowDelete = ISNULL(cuf.AllowDelete, 0)
+			,AllowEdit = ISNULL(Cuf.AllowEdit, 0)
+			,AllowRename = ISNULL(Cuf.AllowRename, 0)
+			,AllowCut = ISNULL(Cuf.AllowCut, 0)
+			,AllowPaste = ISNULL(Cuf.AllowPaste, 0)
+			,AllowCopy = ISNULL(Cuf.AllowCopy, 0)
+			,ISNULL(APP.FirstName + ' ' + APP.LastName, 'Added by Admin') AS Uploader
+		FROM dbo.file_public FP WITH (NOLOCK)
+		LEFT JOIN File_Public_Permissions FPP WITH (NOLOCK) ON FP.IdFile = FPP.IdFile
+		LEFT JOIN File_Public_Permissions FPPP WITH (NOLOCK) ON FP.IdParentFile = FPPP.IdFile
+		LEFT JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = FPP.IdPermission
+		LEFT JOIN Configuration_FileAccess CFA ON FP.IdParentFile = CFA.IdParentFile
+		LEFT JOIN #TEMP TP ON TP.IdFileType = FP.IdFileType
+		LEFT JOIN vw_AppUser_AppUserContexts APP ON FP.IdAppuserContext = APP.IdAppUserContext
+		LEFT JOIN AppUser_Context_Roles ACR ON FP.IdAppuserContext = ACR.IdAppUserContext
+		LEFT JOIN ClearingCenterUsers_Files Cuf ON FP.IdFileType = cuf.IdFileType
+			AND cuf.AccessRoles = @AccessRole
+			AND ACR.IdRole = cuf.CreatedBy
+		WHERE FP.IdAppuserContext = @IdAppUserContext
+			OR FP.IdAppusercontext IN (
+				SELECT a.IdAppusercontext
+				FROM AppUser_Contexts a
+				INNER JOIN AppUser_Context_Roles b ON a.IdAppUserContext = b.IdAppUserContext
+				INNER JOIN Roles R ON b.IdRole = R.IdRole
+				INNER JOIN RolePermissions c ON R.IdRole = c.IdRole
+				INNER JOIN [Permissions] d ON c.IdPermission = d.IdPermission
+				WHERE R.RoleName IN (
+						'City Realty Manager'
+						,'Clearing Center Manager'
+						)
+				)
 	END
 END
 GO
+
 GRANT EXEC
 	ON [dbo].usp_File_GetFiles
 	TO [crm]
