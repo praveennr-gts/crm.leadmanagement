@@ -3,6 +3,7 @@ using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts.Getters;
 using Gabriels.CRM.BusinessLayer.Contacts.Processors;
+using Gabriels.CRM.BusinessLayer.Contacts.Processsors;
 using Gabriels.CRM.BusinessLayer.Contacts.SyncApi;
 using Gabriels.CRM.BusinessLayer.DXService;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
@@ -57,6 +58,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IAccountBL _accountBL;
 		private readonly IContactPhoneProcessor _contactPhoneProcessor;
 		private readonly ICompanyLeadFlagProvider _companyLeadFlagProvider;
+		private readonly IContactCollectionCityRealtyClearingCenterConsultantProcessor _contactCollectionCityRealtyClearingCenterConsultantProcessor;
 
 		public ContactsBL(IContactsDAL contactsDAL, IApplicationUserProvider applicationUserProvider)
 		{
@@ -133,7 +135,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			IClearingCenterConsultantFollowUpContactsGetter clearingCenterConsultantFollowUpContactsGetter,
 			ICityRealtyManagerFollowUpContactsGetter cityRealtyManagerFollowUpContactsGetter,
 			ICityRealtyConsultantFollowUpContactsGetter cityRealtyConsultantFollowUpContactsGetter,
-			IContactPhoneProcessor contactPhoneProcessor, ICompanyLeadFlagProvider companyLeadFlagProvider)
+			IContactPhoneProcessor contactPhoneProcessor, ICompanyLeadFlagProvider companyLeadFlagProvider,
+			IContactCollectionCityRealtyClearingCenterConsultantProcessor contactCollectionCityRealtyClearingCenterConsultantProcessor)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingsDAL,
 				dxServiceProxyBL)
 		{
@@ -149,6 +152,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_cityRealtyConsultantFollowUpContactsGetter = cityRealtyConsultantFollowUpContactsGetter;
 			_contactPhoneProcessor = contactPhoneProcessor;
 			_companyLeadFlagProvider = companyLeadFlagProvider;
+			_contactCollectionCityRealtyClearingCenterConsultantProcessor = contactCollectionCityRealtyClearingCenterConsultantProcessor;
 		}
 
 		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false,
@@ -247,6 +251,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 							? SecondaryOwnerAssignmentType.ClearingCenter
 							: SecondaryOwnerAssignmentType.CityRealty
 				});
+			}
+
+			if (contact.SecondaryOwners.Any() && _configurationBL.IsConfigurationFeatureEnabled(ConfigurationFeature
+					.EnableCityRealtyConsultantDisplayOnContactManager))
+			{
+				await _contactCollectionCityRealtyClearingCenterConsultantProcessor.ProcessAsync(contact);
 			}
 
 			contact.Birthday = _timeZoneBL.ConvertToServerTimeZone(
@@ -437,6 +447,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			contact.LastActive = _timeZoneBL.ConvertToServerTimeZone(
 				_timeZoneBL.ConvertStringToDateTime(DateTime.Now.ToString(CultureInfo.CurrentCulture)),
 				user.UTCOffsetMinutes).ToString();
+
+			if (contact.SecondaryOwners != null && contact.SecondaryOwners.Any() && _configurationBL.IsConfigurationFeatureEnabled(ConfigurationFeature
+					.EnableCityRealtyConsultantDisplayOnContactManager))
+			{
+				await _contactCollectionCityRealtyClearingCenterConsultantProcessor.ProcessAsync(contact);
+			}
 
 			await ProcessCityRegionId(contact);
 
