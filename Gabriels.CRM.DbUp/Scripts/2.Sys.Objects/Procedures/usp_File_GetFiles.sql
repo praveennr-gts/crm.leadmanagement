@@ -1,4 +1,3 @@
-
 SET ANSI_NULLS ON
 GO
 
@@ -735,4 +734,3 @@ END
 
 GO
 GRANT EXEC ON [dbo].usp_File_GetFiles TO [crm]
->>>>>>> Gabriels.CRM.DbUp/Scripts/2.Sys.Objects/Procedures/usp_File_GetFiles.sql
