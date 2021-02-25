@@ -81,7 +81,12 @@ BEGIN
 				INNER JOIN dbo.Contact d ON c.IdContact = d.IdContact
 				WHERE IdDripMarketingWorkflow = x.IdDripMarketingWorkflow
 					AND b.Active = 'Y'
-					AND d.IdAccount = @IdAccount
+					AND (
+						d.IdAccount = @IdAccount
+						OR d.IdAccount = 0
+						OR d.AccountHierarchy LIKE @AccountHierarchy + '%'
+						OR @AccountHierarchy LIKE d.AccountHierarchy + '%'
+						)
 					AND d.IdAccountGroup = @IdAccountGroup
 					AND d.IdAgent = ISNULL(@IdAgent, d.IdAgent)
 					AND d.IdContactStatus > 0
