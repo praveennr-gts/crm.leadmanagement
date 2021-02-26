@@ -23,11 +23,11 @@ BEGIN
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
-		,@IdAgent = CASE 
+		,  @IdAgent = CASE 
 			WHEN RecordType = 2
 				THEN IdAgent
 			END
-		,@AccessRole = b.IdRole
+		,  @AccessRole = b.IdRole
 	FROM dbo.AppUser_Contexts a WITH (NOLOCK)
 	INNER JOIN AppUser_Context_Roles b WITH (NOLOCK) ON a.IdAppUserContext = b.IdAppUserContext
 	WHERE a.IdAppUserContext = @IdAppUserContext
@@ -262,12 +262,10 @@ BEGIN
 			LEFT JOIN Configuration_FileAccess CFA ON FP.IdParentFile = CFA.IdParentFile
 			LEFT JOIN #TEMP TP ON TP.IdFileType = FP.IdFileType
 			LEFT JOIN vw_AppUser_AppUserContexts APP ON APP.IdAppUserContext = FP.IdAppUserContext
-			WHERE FP.IdAccount IN (
-					0
-					,@IdAccount
-					)
-				AND (
-					FP.AccountHierarchy LIKE @AccountHierarchy + '%'
+			WHERE (
+					   FP.IdAccount = @IdAccount
+					OR FP.IdAccount = 0
+					OR FP.AccountHierarchy LIKE @AccountHierarchy + '%'
 					OR (
 						FP.IdAgent = ''
 						AND TP.ShareAdminFiles = 1
