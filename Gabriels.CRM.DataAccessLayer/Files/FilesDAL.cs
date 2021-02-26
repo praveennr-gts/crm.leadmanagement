@@ -17,7 +17,7 @@ namespace Gabriels.CRM.DataAccessLayer.Files
 		{
 		}
 
-		public async Task<IEnumerable<UploadedFileInfo>> GetFilesAsync(int idAppUserContext, IEnumerable<IntValueInfo> idFileTypes, string tag, int? idParentFile, string idListing, bool checkForChildren)
+		public async Task<IEnumerable<UploadedFileInfo>> GetFilesAsync(int idAppUserContext, IEnumerable<IntValueInfo> idFileTypes, string tag, int? idParentFile, string idListing, bool checkForSubfolders)
 		{
 			var uploadedFiles = await QueryAsync<dynamic>("usp_File_GetFiles",
 				new
@@ -27,7 +27,7 @@ namespace Gabriels.CRM.DataAccessLayer.Files
 					Tag = tag,
 					IdParentFile = idParentFile,
 					IdListing = idListing,
-					CheckForChildren = checkForChildren
+					CheckForSubfolders = checkForSubfolders
 				});
 			return Slapper.AutoMapper.MapDynamic<UploadedFileInfo>(uploadedFiles);
 		}

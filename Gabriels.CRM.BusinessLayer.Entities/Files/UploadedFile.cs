@@ -20,6 +20,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Files
 		public FileType Type { get; set; }
 		public bool AllowDelete { get; set; }
 		public string Uploader { get; set; }
-		public bool HasChildren { get; set; }
+		public bool HasSubfolders { get; set; }
 	}
 }

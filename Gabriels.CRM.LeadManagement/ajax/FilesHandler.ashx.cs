@@ -48,25 +48,25 @@ namespace LeadManagement.ajax
 						}					
 
 						var idParentFile = ActionParameters.GetIntOrNull("IdParentFile");
-						var checkForChildren = ActionParameters.GetBoolorNull("CheckForChildren") ?? false;
+						var checkForSubfolders = ActionParameters.GetBoolorNull("CheckForSubfolders") ?? false;
 
 
 						var idListing = ActionParameters.GetString("idlisting");
 
-						var files = await FilesBL.GetFilesAsync(fileTypes, fileTag, idParentFile, idListing, checkForChildren);
+						var files = await FilesBL.GetFilesAsync(fileTypes, fileTag, idParentFile, idListing, checkForSubfolders);
 											
 
-						if (ShouldMockData && checkForChildren)
+						if (ShouldMockData && checkForSubfolders)
 						{
 							var tempfolders = files.Where(f => f.Type == Gabriels.CRM.BusinessLayer.Entities.Enums.FileType.Folder);	
 
 							foreach (var folder in tempfolders)
 							{
 								
-								var temp = files.Where(f => f.IdParentFile == folder.IdFile);
+								var temp = files.Where(f => f.IdParentFile == folder.IdFile && f.Type == Gabriels.CRM.BusinessLayer.Entities.Enums.FileType.Folder);
 								if(temp.Any())
 								{
-									folder.HasChildren = true;
+									folder.HasSubfolders = true;
 									
 								}
 							   

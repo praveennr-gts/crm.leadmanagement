@@ -20,6 +20,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Files
 		public IEnumerable<PermissionInfo> Permissions { get; set; }
 		public bool AllowDelete { get; set; }
 		public string Uploader { get; set; }
-		public bool HasChildren { get; set; }
+		public bool HasSubfolders { get; set; }
 	}
 }
