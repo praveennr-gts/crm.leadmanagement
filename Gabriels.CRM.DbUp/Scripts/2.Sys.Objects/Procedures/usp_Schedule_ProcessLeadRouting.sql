@@ -4,8 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
--- Every N Minute Interval
-CREATE OR ALTER PROCEDURE [dbo].[usp_Schedule_ProcessLeadRouting]
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_Schedule_ProcessLeadRouting]
 AS
 BEGIN
 	--07/08/15: CLM-1239 - Logic for new routing type "Round Robin - Floor Duty" added
@@ -19,6 +21,7 @@ BEGIN
 		,@IdAccountGroup INT
 		,@IdAccount INT
 		,@RoutingAgentList VARCHAR(4000)
+		,@RoutingAgentListTVP NVarCharTVP
 		,@DateModified DATETIME
 		,@OrderNo INT
 
@@ -109,11 +112,16 @@ BEGIN
 			,@DateModified = GETDATE()
 		FROM #RoundRobinRoutingList
 
+		INSERT INTO @RoutingAgentListTVP
+		SELECT a.Value
+		FROM dbo.Split(@RoutingAgentList, ',') a
+		WHERE ISNULL(a.Value, '') <> ''
+
 		EXEC usp_CRM_UpdateLeadRoutingConfiguration @IdAccountGroup = @IdAccountGroup
 			,@IdAccount = @IdAccount
 			,@Active = 'Y'
 			,@RoutingMode = 2
-			,@RoutingAgentList = @RoutingAgentList
+			,@RoutingAgentList = @RoutingAgentListTVP
 			,@DateModified = @DateModified
 
 		SELECT @OrderNo = MIN(OrderNo)
@@ -158,5 +166,5 @@ END
 GO
 
 GRANT EXEC
-	ON [usp_Schedule_ProcessLeadRouting]
-	TO CRM
+	ON [dbo].usp_Schedule_ProcessLeadRouting
+	TO [crm]
