@@ -276,5 +276,40 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			return await _templatesDAL.GetTemplateFooterHtmlAsync(user.CurrentContext.IdAppUserContext);
 
 		}
+
+		public async Task<int> AddEmailTemplateAsync(
+			string name,
+			int idEmailTemplateGroup,
+			string defaultCC,
+			string defaultBCC,
+			string useTemplateStudio,
+			string subject,
+			string body,
+			int idEmailTemplateType,
+			int? noOfPages,
+			string idListing,
+			string additionalData,
+			string socialMediaShareImageUrl,
+			string sourceTemplateId)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _templatesDAL.AddEmailTemplateAsync(user.IdAccountGroup, 
+				user.IdAccount, 
+				user.IdAppUser, 
+				user.IdAgent, 
+				name,
+				idEmailTemplateGroup,
+				defaultCC,
+				defaultBCC,
+				useTemplateStudio,
+				subject,
+				body,
+				idEmailTemplateType,
+				noOfPages,
+				idListing,
+				additionalData,
+				socialMediaShareImageUrl,
+				sourceTemplateId);
+		}
 	}
 }
