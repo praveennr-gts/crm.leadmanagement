@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetEmailTemplateById') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetEmailTemplateById
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetEmailTemplateById] @IdEmailTemplate INT
+CREATE OR  ALTER PROCEDURE [dbo].[usp_CRM_GetEmailTemplateById] @IdEmailTemplate INT
 	,@IdAppUserContext INT = NULL
 	,@IdAgents NVarCharTVP READONLY
 AS
@@ -102,6 +98,7 @@ BEGIN
 			,ISNULL(useTemplateStudio, 'N') AS 'useTemplateStudio'
 			,AdditionalData
 			,SocialMediaShareImageUrl
+			,SourceTemplateId
 		FROM dbo.EmailTemplate a WITH (NOLOCK)
 		LEFT JOIN (
 			SELECT IdEmailTemplate
