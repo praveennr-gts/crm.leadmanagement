@@ -84,7 +84,6 @@ namespace LeadManagement.ajax
 		private const string GetOwnMatchingRentersResults = "GetOwnMatchingRentersResults";
 		private const string ContactListingAgent = "ContactListingAgent";
 		private const string GetETeamMembers = "GetETeamMembers";
-		private const string GetConsultants = "GetConsultants";
 		private const string GetGtsConsultants = "GetGTSConsultants";
 		private const string AddUpdateLandlordPreference = "AddUpdateLandlordPreference";
 		private const string AddUpdateRenterPreference = "AddUpdateRenterPreference";
@@ -1203,16 +1202,6 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case GetConsultants:
-				{
-					var results = await ContactsBL.GetConsultantsAsync();
-					return new ProcessActionResult
-					{
-						Status = true,
-						Data = new { results }
-					};
-				}
-
 				case GetGtsConsultants:
 				{
 					var results = await ContactsBL.GetGTSConsultantsAsync();
@@ -1257,8 +1246,7 @@ namespace LeadManagement.ajax
 							: "seller";
 
 					await ContactsBL.DeleteContactListingPreference(idListingPreference, preferenceType);
-
-						return new ProcessActionResult
+					return new ProcessActionResult
 					{
 						Status = true
 					};

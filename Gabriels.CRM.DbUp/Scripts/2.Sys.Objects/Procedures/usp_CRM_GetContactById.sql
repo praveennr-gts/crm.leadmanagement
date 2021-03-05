@@ -216,7 +216,7 @@ BEGIN
 			,IdAccount = a.IdAccount
 			,IdAccountGroup = a.IdAccountGroup
 			,AccountHierarchy = a.AccountHierarchy
-			,AgentName = ISNULL(cag.AgentNameFirst, '') + ' ' + ISNULL(cag.AgentNameLast, '')
+			,AgentName = NULLIF(LTRIM(RTRIM(ISNULL(cag.AgentNameFirst, '') + ' ' + ISNULL(cag.AgentNameLast, ''))),'')
 			,FirstName = ISNULL(a.FirstName, '')
 			,LastName = ISNULL(a.LastName, '')
 			,ContactFirstName = ISNULL(a.FirstName, '')

@@ -9,6 +9,7 @@ using Gabriels.CRM.BusinessLayer.Campaigns;
 using Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.Contacts.Api;
 using Gabriels.CRM.BusinessLayer.Contacts.Getters;
 using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata;
 using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract;
@@ -24,6 +25,7 @@ using Gabriels.CRM.BusinessLayer.EWS.Getters;
 using Gabriels.CRM.BusinessLayer.Files;
 using Gabriels.CRM.BusinessLayer.Help;
 using Gabriels.CRM.BusinessLayer.Http;
+using Gabriels.CRM.BusinessLayer.Lead;
 using Gabriels.CRM.BusinessLayer.ListingDocuments;
 using Gabriels.CRM.BusinessLayer.ListingNotes;
 using Gabriels.CRM.BusinessLayer.Listings;
@@ -54,7 +56,9 @@ using Gabriels.CRM.BusinessLayer.Views;
 using Gabriels.CRM.BusinessLayer.Views.Validators;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Interceptors.Setup;
+using Gabriels.CRM.DataAccessLayer.Contacts.Api.Getters;
 using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts.Api.Getters;
 using Module = Autofac.Module;
 
 namespace Gabriels.CRM.BusinessLayer
@@ -114,6 +118,8 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<CalendarBL>().As<ICalendarBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<BillingBL>().As<IBillingBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<MarketingMattersBL>().As<IMarketingMattersBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<LeadRoutingBL>().As<ILeadRoutingBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<LeadRoutingUpdateConfigBL>().As<ILeadRoutingUpdateConfigBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			builder.RegisterType<AgentsWithMatchingRentersSearcher>().As<IAgentsWithMatchingRentersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AgentsWithMatchingResidentialBuyersSearcher>().As<IAgentsWithMatchingResidentialBuyersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
@@ -217,6 +223,12 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ContactSyncApi>().As<IContactSyncApi>().SingleInstance();
 
 			builder.RegisterType<CrmContactInfoByContactESInfoGetter>().As<ICrmContactInfoByContactESInfoGetter>();
+
+			// Contacts API
+			builder.RegisterType<ContactsApiGetter>().As<IContactsApiGetter>();
+			builder.RegisterType<ContactsApiBL>().As<IContactsApiBL>();
+			builder.RegisterType<ExternalAuthorizationBL>().As<IExternalAuthorizationBL>();
+
 		}
 	}
 }

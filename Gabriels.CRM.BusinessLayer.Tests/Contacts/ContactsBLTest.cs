@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq.Expressions;
-using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Account;
+﻿using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Contacts.Getters;
@@ -17,7 +13,6 @@ using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Listings;
-// using Gabriels.CRM.BusinessLayer.ListingSearch;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Authorization;
@@ -29,12 +24,15 @@ using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
-using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Moq;
 using NUnit.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq.Expressions;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 {
@@ -122,7 +120,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
-			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
 			var contactValidatorBL = new Mock<IContactValidatorBL>();
 			var authorizationManager = new Mock<IAuthorizationManager>();
@@ -143,9 +140,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
-				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object,
-				contactValidatorBL.Object, authorizationManager.Object, contactSyncApi.Object, accountBL.Object,
-				contactPhoneProcessor.Object, companyLeadFlagProvider.Object);
+				contactESInfoByContactInfoGetter.Object, contactValidatorBL.Object, authorizationManager.Object,
+				contactSyncApi.Object, accountBL.Object, contactPhoneProcessor.Object, companyLeadFlagProvider.Object);
 
 			//Act
 			var result = await contactsBL.CreateContactAsync(new Contact(), It.IsAny<bool>());
@@ -164,7 +160,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
-			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
 			var contactValidatorBL = new Mock<IContactValidatorBL>();
 			var authorizationManager = new Mock<IAuthorizationManager>();
@@ -188,8 +183,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				.Returns(Task.FromResult(new ContactESInfo()));
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-				configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
-				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object,
+				configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, contactESInfoByContactInfoGetter.Object,
 				contactValidatorBL.Object, authorizationManager.Object, contactSyncApi.Object, accountBL.Object,
 				contactPhoneProcessor.Object, companyLeadFlagProvider.Object);
 
@@ -201,7 +195,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_DeleteContactAsync()
+		public void Test_DeleteContactAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -210,14 +204,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
-			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
-
+					
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser { Website = new Website() });
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-				configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
-				elasticSearchConfigurationProvider.Object);
+				configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate = async () => await contactsBL.DeleteContactAsync(It.IsAny<int>());
@@ -254,7 +246,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_AddContactNoteAsync()
+		public void Test_AddContactNoteAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -264,13 +256,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
-			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-			configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
-			elasticSearchConfigurationProvider.Object);
+			configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate = async () => await contactsBL.AddContactNoteAsync(new ContactNote());
@@ -280,7 +270,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_UpdateContactNoteAsync()
+		public void Test_UpdateContactNoteAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -291,12 +281,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
 
-			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
-
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-			configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
-			elasticSearchConfigurationProvider.Object);
-
+				configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate = async () => await contactsBL.UpdateContactNoteAsync(new ContactNote());
@@ -306,7 +292,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_DeleteContactNoteAsync()
+		public void Test_DeleteContactNoteAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -317,11 +303,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
 
-			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
-
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-			configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
-			elasticSearchConfigurationProvider.Object);
+				configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate = async () => await contactsBL.DeleteContactNoteAsync(It.IsAny<int>());
@@ -342,10 +325,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
 
-			contactsDAL.Setup(dal => dal.GetContactNotesAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()))
-				.Returns(
-					Task.FromResult<Tuple<IEnumerable<ContactNoteInfo>, int>>(
-						new Tuple<IEnumerable<ContactNoteInfo>, int>(new List<ContactNoteInfo>(), 0)));
+			contactsDAL.Setup(dal => dal.GetContactNotesAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(),
+					It.IsAny<int>()))
+				.Returns(Task.FromResult(new Tuple<IEnumerable<ContactNoteInfo>, int>(new List<ContactNoteInfo>(), 0)));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser
 				{
@@ -418,7 +400,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_IndexByIdContactAsync()
+		public void Test_IndexByIdContactAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -428,7 +410,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
-			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
 
 			contactsDAL.Setup(dal => dal.GetContactByIdContactAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>()))
@@ -438,7 +419,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
-				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object);
+				contactESInfoByContactInfoGetter.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate =
@@ -449,7 +430,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_IndexByIdLeadAsync()
+		public void Test_IndexByIdLeadAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -459,7 +440,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
-			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
 
 			contactsDAL.Setup(dal => dal.GetContactByIdLeadAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>()))
@@ -467,7 +447,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
-				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object);
+				contactESInfoByContactInfoGetter.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate =
@@ -488,7 +468,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
-			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
 
 			contactsDAL.Setup(dal => dal.GetContactByIdContactAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>()))
@@ -504,7 +483,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
-				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object);
+				contactESInfoByContactInfoGetter.Object);
 
 			//Act
 			var result = await contactsBL.GetContactESInfoByIdContactAsync(It.IsAny<int>());
@@ -514,7 +493,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_IndexMany()
+		public void Test_IndexMany()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -524,12 +503,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
-			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-				configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
-				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object);
+				configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, contactESInfoByContactInfoGetter.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate =
@@ -540,7 +517,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_UpdateLastActiveDateAsync()
+		public void Test_UpdateLastActiveDateAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -550,7 +527,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
-			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -562,8 +538,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				.Returns(Task.FromResult(true));
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-				configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
-				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object);
+				configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, contactESInfoByContactInfoGetter.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate =
@@ -729,7 +704,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_ConvertContactToLeadAsync()
+		public void Test_ConvertContactToLeadAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -739,7 +714,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
-			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
 
 			timeZoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime?>(), It.IsAny<int>())).Returns(DateTime.Now);
@@ -751,8 +725,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				});
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-				configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
-				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object);
+				configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, contactESInfoByContactInfoGetter.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate =
@@ -829,7 +802,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
 
 			//Act
-			var result = await contactsBL.GetContactTagsForDripAsync(null, false);
+			var result = await contactsBL.GetContactTagsForDripAsync();
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -942,7 +915,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_TagContactsAsync()
+		public void Test_TagContactsAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -974,7 +947,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_FlagContactsAsync()
+		public void Test_FlagContactsAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -1002,7 +975,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_UpdateContactTagAsync()
+		public void Test_UpdateContactTagAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -1038,7 +1011,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_RemoveTagsAsync()
+		public void Test_RemoveTagsAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -1063,7 +1036,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_RemoveTagFromAllContactsAsync()
+		public void Test_RemoveTagFromAllContactsAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -1126,60 +1099,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_GetConsultantsAsync()
-		{
-			//Arrange
-			var contactsDAL = new Mock<IContactsDAL>();
-			var timeZoneBL = new Mock<ITimeZoneBL>();
-			var applicationUserProvider = new Mock<IApplicationUserProvider>();
-			var configurationBL = new Mock<IConfigurationBL>();
-			
-			var listingsDAL = new Mock<IListingsDAL>();
-			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
-
-			contactsDAL.Setup(dal => dal.GetConsultantsAsync(It.IsAny<int>()))
-				.Returns(Task.FromResult<IEnumerable<ContactConsultantInfo>>(new List<ContactConsultantInfo>()));
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website(), CurrentContext = new Context { IdAppUserContext = 1 } });
-
-			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-				configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
-
-			//Act
-			var result = await contactsBL.GetConsultantsAsync();
-
-			//Assert
-			Assert.IsNotNull(result);
-		}
-
-		[Test]
-		public async Task Test_GetGTSConsultantsAsync()
-		{
-			//Arrange
-			var contactsDAL = new Mock<IContactsDAL>();
-			var timeZoneBL = new Mock<ITimeZoneBL>();
-			var applicationUserProvider = new Mock<IApplicationUserProvider>();
-			var configurationBL = new Mock<IConfigurationBL>();
-			
-			var listingsDAL = new Mock<IListingsDAL>();
-			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
-
-			contactsDAL.Setup(dal => dal.GetConsultantsAsync(It.IsAny<int>()))
-				.Returns(Task.FromResult<IEnumerable<ContactConsultantInfo>>(new List<ContactConsultantInfo>()));
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { CurrentContext = new Context() });
-
-			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-				configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
-
-			//Act
-			var result = await contactsBL.GetGTSConsultantsAsync();
-
-			//Assert
-			Assert.IsNotNull(result);
-		}
-
-		[Test]
 		public async Task Test_GetUnprocessedContactChangeLogsAsync()
 		{
 			//Arrange
@@ -1217,7 +1136,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
 
 			contactsDAL.Setup(dal => dal.UpdateContactChangeLogStatusAsync(It.IsAny<int>(), It.IsAny<bool>()))
-				.Returns(Task.FromResult<int>(1));
+				.Returns(Task.FromResult(1));
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
@@ -1389,7 +1308,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			accountDAL.Setup(
 				dal =>
 					dal.GetApplicationUserInfoByIdAppUserAsync(It.IsAny<int>()))
-				.Returns(Task.FromResult<ApplicationUserInfo>(new ApplicationUserInfo()));
+				.Returns(Task.FromResult(new ApplicationUserInfo()));
 
 			contactsByContactIdsResultGetter.Setup(getter =>
 					getter.GetAsync(It.IsAny<IEnumerable<int>>(),
@@ -1634,8 +1553,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 					searcher => searcher.GetAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<SellerESInfo>()))
 				.Returns(Task.FromResult<IEnumerable<Contact>>(new List<Contact>()));
 
-			listingsBL
-				.Setup(listings => listings.GetRecordsByIdsAsync(null, new string[] { "123-l-567-234598" }, new string[] { "address" }, ElasticSearchType.Listings))
+			listingsBL.Setup(listings => listings.GetRecordsByIdsAsync(null, new[] {"123-l-567-234598"},
+					new[] {"address"}, ElasticSearchType.Listings))
 				.Returns(Task.FromResult(new Tuple<IEnumerable<ListingES>, int>(new List<ListingES>(), 0)));
 
 			rankByContactIdsGetter
@@ -1681,8 +1600,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 						It.IsAny<string>()))
 				.Returns(Task.FromResult<IEnumerable<int>>(new List<int>()));
 
-			listingsBL
-				.Setup(listings => listings.GetRecordsByIdsAsync(null, new string[] { "123-l-567-234598" }, new string[] { "address" }, ElasticSearchType.Listings))
+			listingsBL.Setup(listings => listings.GetRecordsByIdsAsync(null, new[] {"123-l-567-234598"},
+					new[] {"address"}, ElasticSearchType.Listings))
 				.Returns(Task.FromResult(new Tuple<IEnumerable<ListingES>, int>(new List<ListingES>(), 0)));
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())

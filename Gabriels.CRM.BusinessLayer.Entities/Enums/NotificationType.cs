@@ -3,6 +3,7 @@
 	public enum NotificationType
 	{
 		ContactTypeMatchNotification = 6,
-		LoginFromEmailNotification = 9
+		LoginFromEmailNotification = 9,
+		ResetYourPasswordNotification = 14
 	}
 }

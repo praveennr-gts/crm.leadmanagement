@@ -1,17 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.EWS;
+﻿using Gabriels.CRM.BusinessLayer.Entities.EWS;
 using Gabriels.CRM.BusinessLayer.EWS;
 using Gabriels.CRM.ModuleContainer;
 using Microsoft.Exchange.WebServices.Data;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.ExchangeWebServicesSync
 {
-    static class EwsUtility
+	static class EwsUtility
     {
 
 		#region Rename Existing Folder
@@ -432,7 +431,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
                 return true;
             }
-            catch(Exception ex)
+            catch(Exception)
             { 
             }
             return false;
@@ -1062,7 +1061,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
               try
               {
                   name = contact.CompleteName.FullName;
-              }catch(Exception ex)
+              }catch(Exception)
               {
                   name = !String.IsNullOrEmpty(contact.DisplayName)?contact.DisplayName:"";
               }

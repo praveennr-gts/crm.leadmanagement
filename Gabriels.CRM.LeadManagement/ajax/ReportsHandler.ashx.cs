@@ -5,6 +5,7 @@ using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.ModuleContainer;
 using System;
+using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -158,7 +159,7 @@ namespace LeadManagement.ajax
 						var columns = rd.Columns;
 						var rows = rd.DataRows;
 						var writer = new StringWriter();
-						var csv = new CsvWriter(writer);
+						var csv = new CsvWriter(writer, CultureInfo.CurrentCulture);
 						foreach (var col in columns)
 						{
 							csv.WriteField(col);

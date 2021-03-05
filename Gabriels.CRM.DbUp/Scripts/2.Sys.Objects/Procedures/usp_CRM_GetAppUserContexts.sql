@@ -12,9 +12,9 @@ BEGIN
 	DECLARE @WebsiteAccountHierarchy NVARCHAR(200)
 
 	SELECT c.IdAppUserContext
-		,c.IdAppUser		
+		,c.IdAppUser
 		,c.IdAgent
-		,r.RoleName+' - '+c.Name AS Name
+		,r.RoleName + ' - ' + c.Name AS Name
 		,c.IsDefault
 		,c.Dashboard
 		,r.IdRole Roles_IdRole
@@ -23,7 +23,11 @@ BEGIN
 		,p.[Key] Roles_Permissions_Key
 		,p.PermissionName Roles_Permissions_PermissionName
 		,p.Category Roles_Permissions_Category
-		,CASE WHEN r.RoleName = 'Team Leader' THEN 1 ELSE 0 END AS IsTeamLeader
+		,CASE 
+			WHEN r.RoleName = 'Team Leader'
+				THEN 1
+			ELSE 0
+			END AS IsTeamLeader
 		,c.IsActive
 	FROM AppUser_Contexts c WITH (NOLOCK)
 	INNER JOIN AppUser_Context_Roles cr WITH (NOLOCK) ON c.IdAppUserContext = cr.IdAppUserContext
@@ -32,30 +36,39 @@ BEGIN
 	INNER JOIN Permissions p WITH (NOLOCK) ON rp.IdPermission = p.IdPermission
 	WHERE c.IdAppUser = @IdAppUser
 
-
 	SELECT @WebsiteAccountHierarchy = CA.AccountHierarchy
-	FROM dbo.AppUser_Contexts AC INNER JOIN dbo.Cache_ParentAccounts CP ON AC.IdAccountGroup = CP.IdAccountGroup AND AC.IdAccount = CP.IdAccount
-	INNER JOIN dbo.Cache_Websites_AccountHierarchy CA ON CP.IdWebsite = CA.IdWebsite 
-	WHERE AC.IsDefault = 1 AND AC.IdAppUser = @IdAppUser
+	FROM dbo.AppUser_Contexts AC
+	INNER JOIN dbo.Cache_ParentAccounts CP ON AC.IdAccountGroup = CP.IdAccountGroup
+		AND AC.IdAccount = CP.IdAccount
+	INNER JOIN dbo.Cache_Websites_AccountHierarchy CA ON CP.IdWebsite = CA.IdWebsite
+	WHERE AC.IsDefault = 1
+		AND AC.IdAppUser = @IdAppUser;
 
-	SELECT AC.IdAppUserContext
-		,AC.IdAccountGroup
-		,AC.IdAccount		
-		,AC.AccountHierarchy
-	FROM AppUser_Contexts AC WITH (NOLOCK)	
-	WHERE AC.IdAppUser = @IdAppUser
-
-	UNION
-
-	SELECT AC.IdAppUserContext
-		,AC.IdAccountGroup
-		,AC.IdAccount		
-		,@WebsiteAccountHierarchy
-	FROM AppUser_Contexts AC WITH (NOLOCK)	
-	WHERE AC.IdAppUser = @IdAppUser 
-	AND AC.RecordType = 2
-
-
+	WITH CteContexts
+	AS (
+		SELECT AC.IdAppUserContext
+			,AC.IdAccountGroup
+			,AC.IdAccount
+			,AC.AccountHierarchy
+		FROM AppUser_Contexts AC WITH (NOLOCK)
+		WHERE AC.IdAppUser = @IdAppUser
+		
+		UNION
+		
+		SELECT AC.IdAppUserContext
+			,AC.IdAccountGroup
+			,AC.IdAccount
+			,@WebsiteAccountHierarchy
+		FROM AppUser_Contexts AC WITH (NOLOCK)
+		WHERE AC.IdAppUser = @IdAppUser
+			AND AC.RecordType = 2
+		)
+	SELECT DISTINCT c1.IdAppUserContext
+		,c2.IdAccountGroup
+		,c2.IdAccount
+		,c2.AccountHierarchy
+	FROM CteContexts c1
+	CROSS JOIN CteContexts c2
 END
 GO
 

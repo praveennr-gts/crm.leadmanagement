@@ -74,7 +74,7 @@ namespace Gabriels.CRM.LeadManagement
                             SAMLRequestString = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(context.Request.Params["SAMLRequest"]));
                             SAMLXML.LoadXml(SAMLRequestString);                            
                         }
-                        catch(Exception exc)
+                        catch(Exception)
                         {
                             //if the loadxml fires error lets try and deflate the string - could be zipped xml
                             SAMLRequestString = UnZipStr(Convert.FromBase64String(context.Request.Params["SAMLRequest"]));

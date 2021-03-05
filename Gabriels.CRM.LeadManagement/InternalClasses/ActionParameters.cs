@@ -22,7 +22,7 @@ namespace Gabriels.CRM.LeadManagement
                 {
                     parameters.Add(item.key.ToLower(), item.value);
                 }
-            }catch(Exception ex)
+            }catch(Exception)
             {
                 //do nothing
             }
@@ -43,7 +43,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 return Convert.ToInt32(parameters[Key.ToLower()]);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return 0;
             }
@@ -54,7 +54,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 return Convert.ToInt64(parameters[Key.ToLower()]);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return 0;
             }
@@ -67,7 +67,7 @@ namespace Gabriels.CRM.LeadManagement
                 return
                     LeadManagementHelper.Deserialize(jsonString, DeserializationType);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return null;
             }
@@ -79,7 +79,7 @@ namespace Gabriels.CRM.LeadManagement
             {
 	           return Convert.ToInt32(parameters[Key.ToLower()]);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return null;
             }
@@ -90,7 +90,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 return Convert.ToString(parameters[Key.ToLower()]).Trim();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return DefaultValue;
             }
@@ -106,7 +106,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 return Convert.ToBoolean(parameters[Key.ToLower()]);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return null;
             }
@@ -155,7 +155,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 return Convert.ToDecimal(parameters[Key.ToLower()]);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return 0;
             }
@@ -167,7 +167,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 return Convert.ToDecimal(parameters[Key.ToLower()]);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return null;
             }
@@ -178,7 +178,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 return Convert.ToDouble(parameters[Key.ToLower()]);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return 0;
             }
@@ -189,7 +189,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 return Convert.ToDouble(parameters[Key.ToLower()]);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return null;
             }
@@ -203,7 +203,7 @@ namespace Gabriels.CRM.LeadManagement
                 bool success = DateTime.TryParse(Convert.ToString(parameters[Key.ToLower()]), out temp);
                 return success ? temp : (DateTime?)null; ;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return (DateTime?) null;
             }
@@ -216,7 +216,7 @@ namespace Gabriels.CRM.LeadManagement
                 bool success = DateTime.TryParse(Convert.ToString(parameters[Key.ToLower()]), out temp);
                 return success ? temp.ToShortDateString()  : null; 
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return null;
             }

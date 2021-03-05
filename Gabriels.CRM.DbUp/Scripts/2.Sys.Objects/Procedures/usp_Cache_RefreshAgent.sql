@@ -207,6 +207,11 @@ BEGIN
 	WITH (ROWLOCK)
 	SET AgentUrl = ''
 	WHERE IdWebsite = 198
+	
+	DELETE
+	FROM InternalProcessing_Cache_Agent
+	WHERE IdWebsite = 561
+	AND CodeAgentType = 6
 
 	---https://workflow.gabriels.net/browse/CLM-10289
 	DELETE CA

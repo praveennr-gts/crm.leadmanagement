@@ -4,6 +4,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.ModuleContainer;
 using LeadManagement.Utilities;
@@ -29,6 +30,7 @@ namespace Gabriels.CRM.LeadManagement
 	{
 		public const string DefaultLoginPage = "/Login";
 		public const string DefaultLandingPage = "/Dashboard";
+		public const string DefaultResetPasswordPage = "/ResetPassword";
 
 		private static readonly ConcurrentDictionary<string, AuthenticatedUser> AuthenticatedUsers =
 			new ConcurrentDictionary<string, AuthenticatedUser>();
@@ -191,38 +193,6 @@ namespace Gabriels.CRM.LeadManagement
 
 			// sign out user
 			FederatedAuthentication.SessionAuthenticationModule.SignOut();
-		}
-		
-		public static async Task<KeyValuePair<bool, string>> ResetPasswordByEmail(ActionParams actionParameters)
-		{
-			var email = actionParameters.GetString("email").Trim().ToLower();
-
-			var appUser = await Container.Resolve<IAccountBL>().GetApplicationUserInfoByEmailAsync(email);
-
-			if (appUser == null)
-			{
-				return new KeyValuePair<bool, string>(false,
-					"The account with the provided email does not exists. Please try again. ");
-			}
-
-			var tempPwd = Guid.NewGuid().ToString("d").Substring(1, 7);
-
-			var accountBL = Container.Resolve<IAccountBL>();
-			var md5Hasher = Container.Resolve<IMD5Hasher>();
-
-			var success = await accountBL.UpdateApplicationUserAsync(email, tempPwd);
-
-			if (success)
-			{
-				var applicationUserInfo =
-					await accountBL.GetApplicationUserInfoByUsernameAndPasswordAsync(email, md5Hasher.GetHash(tempPwd));
-				SendUserConfirmationEmail(applicationUserInfo.CurrentContext.IdAppUserContext,
-					$"{applicationUserInfo.FirstName} {applicationUserInfo.LastName}", applicationUserInfo.Email,
-					tempPwd, false, applicationUserInfo.TemplateHeaderLogo);
-				return new KeyValuePair<bool, string>(true, string.Empty);
-			}
-
-			return new KeyValuePair<bool, string>(false, "Error updating the profile.");
 		}
 
 		private static Dictionary<string, string> GetAgentByIdWebsite(int idWebsite, string agentName,

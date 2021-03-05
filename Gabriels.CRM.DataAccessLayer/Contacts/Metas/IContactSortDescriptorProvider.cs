@@ -3,7 +3,7 @@ using Nest;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 {
-	internal interface IContactSortDescriptorProvider
+	public interface IContactSortDescriptorProvider
 	{
 		SortDescriptor<ContactESInfo> GetSortDescriptor(string orderBy, bool orderAscending);
 	}

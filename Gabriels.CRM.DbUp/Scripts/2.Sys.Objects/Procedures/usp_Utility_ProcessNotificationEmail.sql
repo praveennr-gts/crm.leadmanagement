@@ -4,18 +4,82 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_ProcessNotificationEmail') IS NOT NULL
-	DROP PROCEDURE usp_Utility_ProcessNotificationEmail
-GO
+CREATE
+	OR
 
-CREATE PROCEDURE [dbo].[usp_Utility_ProcessNotificationEmail] --- 20
-	@IdNotificationType INT = 10
+ALTER PROCEDURE  [dbo].[usp_Utility_ProcessNotificationEmail] @IdNotificationType INT = 10
 AS
 BEGIN
+	DECLARE @LastExecutedTime DATETIME
+
+	SELECT @LastExecutedTime = MAX(CallDate)
+	FROM Log_StoredProcedure_Call
+	WHERE StoredProcedureName = 'usp_Utility_ProcessNotificationEmail'
+		AND IdNotificationType = @IdNotificationType
+
+	IF DATEDIFF(MINUTE, GETDATE(), @LastExecutedTime) = 0
+		RETURN;
+
+	INSERT INTO Log_StoredProcedure_Call (
+		StoredProcedureName
+		,IdNotificationType
+		,IP_Address
+		)
+	SELECT 'usp_Utility_ProcessNotificationEmail'
+		,@IdNotificationType
+		,CAST(CONNECTIONPROPERTY('client_net_address') AS VARCHAR(200))
+
 	--08/27/15: Adjust dates with UTC offset for display
 	IF @IdNotificationType = 10
 		-- ProcessStatus BitWise = 1
 	BEGIN
+		DECLARE @NotificationType_10 TABLE (
+			IdNotificationEmail INT
+			,IdAgent VARCHAR(50)
+			,IdAccount INT
+			,IdAccountGroup INT
+			,AgentEmail VARCHAR(150)
+			,AgentName VARCHAR(100)
+			,AgentPhonePrimary VARCHAR(100)
+			,AgentPhoneOffice VARCHAR(100)
+			,ShowingAgent_AgentName NVARCHAR(100)
+			,ShowingAgent_AgentEmail VARCHAR(150)
+			,ShowingAgent_AgentPhonePrimary VARCHAR(100)
+			,ShowingAgent_ExtraInfo VARCHAR(MAX)
+			,StartDate VARCHAR(50)
+			,EndDate VARCHAR(50)
+			,IdListing VARCHAR(50)
+			,Listing_Url VARCHAR(500)
+			,Listing_PropertyThumbnail VARCHAR(4000)
+			,Listing_Title VARCHAR(4000)
+			,IdShowingStatusOption INT
+			,Note VARCHAR(MAX)
+			,TemplateHeaderLogo VARCHAR(500)
+			)
+
+		INSERT INTO @NotificationType_10 (
+			IdNotificationEmail
+			,IdAgent
+			,IdAccount
+			,IdAccountGroup
+			,AgentEmail
+			,AgentName
+			,AgentPhonePrimary
+			,AgentPhoneOffice
+			,ShowingAgent_AgentName
+			,ShowingAgent_AgentEmail
+			,ShowingAgent_AgentPhonePrimary
+			,ShowingAgent_ExtraInfo
+			,StartDate
+			,EndDate
+			,IdListing
+			,Listing_Url
+			,Listing_PropertyThumbnail
+			,Listing_Title
+			,IdShowingStatusOption
+			,Note
+			,TemplateHeaderLogo
+			)
 		SELECT DISTINCT IdNotificationEmail = a.IdNotificationEmail
 			,IdAgent = c.IdAgent
 			,IdAccount = d.IdAccount
@@ -68,11 +132,68 @@ BEGIN
 			AND a.IdNotificationType = 10
 			AND b.Active = 'Y'
 			AND cr.IdWebsite IS NULL
+
+		UPDATE a
+		SET a.ProcessStatus = 2
+		FROM Queue_EmailNotification a
+		INNER JOIN @NotificationType_10 b ON a.IdNotificationEmail = b.IdNotificationEmail
+
+		SELECT *
+		FROM @NotificationType_10
 	END
 
 	IF @IdNotificationType = 11
 		-- ProcessStatus BitWise = 2
 	BEGIN
+		DECLARE @NotificationType_11 TABLE (
+			IdNotificationEmail INT
+			,IdAgent VARCHAR(50)
+			,IdAccount INT
+			,IdAccountGroup INT
+			,AgentEmail VARCHAR(150)
+			,AgentName VARCHAR(100)
+			,AgentPhonePrimary VARCHAR(100)
+			,AgentPhoneOffice VARCHAR(100)
+			,AgentPhoto VARCHAR(300)
+			,ShowingAgent_AgentName NVARCHAR(100)
+			,ShowingAgent_AgentEmail VARCHAR(150)
+			,ShowingAgent_AgentPhonePrimary VARCHAR(100)
+			,ShowingAgent_ExtraInfo VARCHAR(MAX)
+			,StartDate VARCHAR(50)
+			,EndDate VARCHAR(50)
+			,IdListing VARCHAR(50)
+			,Listing_Url VARCHAR(500)
+			,Listing_PropertyThumbnail VARCHAR(4000)
+			,Listing_Title VARCHAR(4000)
+			,IdShowingStatusOption INT
+			,Note VARCHAR(MAX)
+			,TemplateHeaderLogo VARCHAR(500)
+			)
+
+		INSERT INTO @NotificationType_11 (
+			IdNotificationEmail
+			,IdAgent
+			,IdAccount
+			,IdAccountGroup
+			,AgentEmail
+			,AgentName
+			,AgentPhonePrimary
+			,AgentPhoneOffice
+			,AgentPhoto
+			,ShowingAgent_AgentName
+			,ShowingAgent_AgentEmail
+			,ShowingAgent_AgentPhonePrimary
+			,ShowingAgent_ExtraInfo
+			,StartDate
+			,EndDate
+			,IdListing
+			,Listing_Url
+			,Listing_PropertyThumbnail
+			,Listing_Title
+			,IdShowingStatusOption
+			,Note
+			,TemplateHeaderLogo
+			)
 		SELECT DISTINCT IdNotificationEmail = a.IdNotificationEmail
 			,IdAgent = c.IdAgent
 			,IdAccount = d.IdAccount
@@ -123,12 +244,69 @@ BEGIN
 			AND b.IdShowingStatusOption < 6 -- DO NOT SEND NOTIFICATION FOR FOLLOW UP EVENTS
 			AND b.Active = 'Y'
 			AND cr.IdWebsite IS NULL
-			-- Update ProcessStatus to 5 + 2 = 7 (111) or 1 + 2 = 3 (11) When Showing Feedback is Sent
+
+		-- Update ProcessStatus to 5 + 2 = 7 (111) or 1 + 2 = 3 (11) When Showing Feedback is Sent
+		UPDATE a
+		SET a.ProcessStatus = 20
+		FROM Queue_EmailNotification a
+		INNER JOIN @NotificationType_11 b ON a.IdNotificationEmail = b.IdNotificationEmail
+
+		SELECT *
+		FROM @NotificationType_11
 	END
 
 	IF @IdNotificationType = 12
 		-- ProcessStatus BitWise = 4
 	BEGIN
+		DECLARE @NotificationType_12 TABLE (
+			IdNotificationEmail INT
+			,IdAgent VARCHAR(50)
+			,IdAccount INT
+			,IdAccountGroup INT
+			,AgentEmail VARCHAR(150)
+			,AgentName VARCHAR(100)
+			,AgentPhonePrimary VARCHAR(100)
+			,AgentPhoneOffice VARCHAR(100)
+			,AgentPhoto VARCHAR(300)
+			,ShowingAgent_AgentName NVARCHAR(100)
+			,ShowingAgent_AgentEmail VARCHAR(150)
+			,ShowingAgent_AgentPhonePrimary VARCHAR(100)
+			,ShowingAgent_ExtraInfo VARCHAR(MAX)
+			,StartDate VARCHAR(50)
+			,EndDate VARCHAR(50)
+			,IdListing VARCHAR(50)
+			,Listing_Url VARCHAR(500)
+			,Listing_PropertyThumbnail VARCHAR(4000)
+			,Listing_Title VARCHAR(4000)
+			,IdShowingStatusOption INT
+			,Note VARCHAR(MAX)
+			,TemplateHeaderLogo VARCHAR(500)
+			)
+
+		INSERT INTO @NotificationType_12 (
+			IdNotificationEmail
+			,IdAgent
+			,IdAccount
+			,IdAccountGroup
+			,AgentEmail
+			,AgentName
+			,AgentPhonePrimary
+			,AgentPhoneOffice
+			,AgentPhoto
+			,ShowingAgent_AgentName
+			,ShowingAgent_AgentEmail
+			,ShowingAgent_AgentPhonePrimary
+			,ShowingAgent_ExtraInfo
+			,StartDate
+			,EndDate
+			,IdListing
+			,Listing_Url
+			,Listing_PropertyThumbnail
+			,Listing_Title
+			,IdShowingStatusOption
+			,Note
+			,TemplateHeaderLogo
+			)
 		SELECT DISTINCT IdNotificationEmail = a.IdNotificationEmail
 			,IdAgent = c.IdAgent
 			,IdAccount = d.IdAccount
@@ -180,7 +358,15 @@ BEGIN
 			AND b.Active = 'Y'
 			AND b.EndDate < GETDATE()
 			AND cr.IdWebsite IS NULL
-			--Updating the ProcessStatus to 1 + 4 = 5 after the notification has been sent
+
+		--Updating the ProcessStatus to 1 + 4 = 5 after the notification has been sent
+		UPDATE a
+		SET a.ProcessStatus = 5
+		FROM Queue_EmailNotification a
+		INNER JOIN @NotificationType_12 b ON a.IdNotificationEmail = b.IdNotificationEmail
+
+		SELECT *
+		FROM @NotificationType_12
 	END
 
 	IF @IdNotificationType IN (
@@ -199,6 +385,59 @@ BEGIN
 		--INSERT INTO #Configuration_Feature 
 		--SELECT IdAccountGroup,83246,Configuration,TemplateHeaderLogo,BrokerPhoto,IdNotificationPreference,'m.cohen@ggsir.com',PredefinedTags,IdSpamFilterType,UTCOffSetMinutes 
 		--FROM  Configuration_Feature where IdAccount=517
+		DECLARE @NotificationType_Leads TABLE (
+			IdNotificationEmail INT
+			,IdAccount INT
+			,IdAccountGroup INT
+			,IdLead INT
+			,IdContact INT
+			,IdUser INT
+			,ContactStatus VARCHAR(100)
+			,LeadType VARCHAR(100)
+			,ContactName NVARCHAR(100)
+			,ContactEmail VARCHAR(150)
+			,ContactPhone VARCHAR(100)
+			,ContactTag VARCHAR(10)
+			,ContactDateCreated VARCHAR(20)
+			,IdAgent VARCHAR(50)
+			,AgentEmail VARCHAR(150)
+			,AgentName NVARCHAR(100)
+			,AgentPhoneMobile VARCHAR(100)
+			,WebsiteUrl VARCHAR(500)
+			,Comments VARCHAR(MAX)
+			,IdWebsite INT
+			,TemplateHeaderLogo VARCHAR(500)
+			,ActionUrl VARCHAR(500)
+			,IdNotificationPreference INT
+			,TemplateHeaderLogoDark VARCHAR(500)
+			)
+
+		INSERT INTO @NotificationType_Leads (
+			IdNotificationEmail
+			,IdAccount
+			,IdAccountGroup
+			,IdLead
+			,IdContact
+			,IdUser
+			,ContactStatus
+			,LeadType
+			,ContactName
+			,ContactEmail
+			,ContactPhone
+			,ContactTag
+			,ContactDateCreated
+			,IdAgent
+			,AgentEmail
+			,AgentName
+			,AgentPhoneMobile
+			,WebsiteUrl
+			,Comments
+			,IdWebsite
+			,TemplateHeaderLogo
+			,ActionUrl
+			,IdNotificationPreference
+			,TemplateHeaderLogoDark
+			)
 		SELECT DISTINCT IdNotificationEmail = a.IdNotificationEmail
 			,IdAccount = c.IdAccount
 			,IdAccountGroup = c.IdAccountGroup
@@ -256,7 +495,8 @@ BEGIN
 		LEFT JOIN ContactPhones cp ON c.IdContact = cp.IdContact
 			AND cp.[Primary] = 1
 		INNER JOIN dbo.Configuration_LeadTypes e ON b.IdLeadType = e.IdLeadType
-		INNER JOIN dbo.Configuration_Website_LeadTypes CWL ON CWL.IdLeadType = e.IdLeadType AND CWL.IdWebsite = 0
+		INNER JOIN dbo.Configuration_Website_LeadTypes CWL ON CWL.IdLeadType = e.IdLeadType
+			AND CWL.IdWebsite = 0
 		CROSS APPLY (
 			SELECT TOP 1 [Name]
 			FROM dbo.Configuration_ContactStatus WITH (NOLOCK)
@@ -304,10 +544,71 @@ BEGIN
 				OR cwp.IdWebsite IS NULL
 				)
 			AND cr.IdWebsite IS NULL
+
+		UPDATE a
+		SET a.ProcessStatus = 2
+		FROM Queue_EmailNotification a
+		INNER JOIN @NotificationType_Leads b ON a.IdNotificationEmail = b.IdNotificationEmail
+
+		SELECT *
+		FROM @NotificationType_Leads
 	END
 
 	IF @IdNotificationType IN (40)
 	BEGIN
+		DECLARE @NotificationType_40 TABLE (
+			IdNotificationEmail INT
+			,IdAccount INT
+			,IdAccountGroup INT
+			,IdLead INT
+			,IdContact INT
+			,IdUser INT
+			,ContactStatus VARCHAR(100)
+			,LeadType VARCHAR(100)
+			,LeadDateLastActive DATETIME
+			,ContactName NVARCHAR(100)
+			,ContactEmail VARCHAR(150)
+			,ContactPhone VARCHAR(100)
+			,ContactTag VARCHAR(10)
+			,ContactDateCreated VARCHAR(20)
+			,IdAgent VARCHAR(50)
+			,AgentEmail VARCHAR(150)
+			,AgentName NVARCHAR(100)
+			,AgentPhoneMobile VARCHAR(100)
+			,WebsiteUrl VARCHAR(500)
+			,Comments VARCHAR(MAX)
+			,IdWebsite INT
+			,TemplateHeaderLogo VARCHAR(500)
+			,ActionUrl VARCHAR(500)
+			,IdNotificationPreference INT
+			)
+
+		INSERT INTO @NotificationType_40 (
+			IdNotificationEmail
+			,IdAccount
+			,IdAccountGroup
+			,IdLead
+			,IdContact
+			,IdUser
+			,ContactStatus
+			,LeadType
+			,LeadDateLastActive
+			,ContactName
+			,ContactEmail
+			,ContactPhone
+			,ContactTag
+			,ContactDateCreated
+			,IdAgent
+			,AgentEmail
+			,AgentName
+			,AgentPhoneMobile
+			,WebsiteUrl
+			,Comments
+			,IdWebsite
+			,TemplateHeaderLogo
+			,ActionUrl
+			,IdNotificationPreference
+			)
 		SELECT DISTINCT IdNotificationEmail = a.IdNotificationEmail
 			,IdAccount = c.IdAccount
 			,IdAccountGroup = c.IdAccountGroup
@@ -361,7 +662,8 @@ BEGIN
 		LEFT JOIN ContactPhones cp ON c.IdContact = cp.IdContact
 			AND cp.[Primary] = 1
 		INNER JOIN dbo.Configuration_LeadTypes e ON b.IdLeadType = e.IdLeadType
-		INNER JOIN dbo.Configuration_Website_LeadTypes CWL ON CWL.IdLeadType = e.IdLeadType AND CWL.IdWebsite = 0
+		INNER JOIN dbo.Configuration_Website_LeadTypes CWL ON CWL.IdLeadType = e.IdLeadType
+			AND CWL.IdWebsite = 0
 		CROSS APPLY (
 			SELECT TOP 1 [Name]
 			FROM dbo.Configuration_ContactStatus WITH (NOLOCK)
@@ -407,6 +709,14 @@ BEGIN
 					)
 				OR cwp.IdWebsite IS NULL
 				)
+
+		UPDATE a
+		SET a.ProcessStatus = 2
+		FROM Queue_EmailNotification a
+		INNER JOIN @NotificationType_40 b ON a.IdNotificationEmail = b.IdNotificationEmail
+
+		SELECT *
+		FROM @NotificationType_40
 	END
 
 	IF @IdNotificationType = 100
@@ -428,6 +738,33 @@ BEGIN
 			,9
 			)
 	BEGIN
+		DECLARE @NotificationType_Users TABLE (
+			FirstName NVARCHAR(100)
+			,LastName NVARCHAR(100)
+			,AgentEmail VARCHAR(150)
+			,TemplateHeaderLogo VARCHAR(500)
+			,HostName VARCHAR(500)
+			,IdNotificationType INT
+			,IdAccountGroup INT
+			,IdAccount INT
+			,NotificationData VARCHAR(MAX)
+			,Comments VARCHAR(MAX)
+			,IdNotificationEmail INT
+			)
+
+		INSERT INTO @NotificationType_Users (
+			FirstName
+			,LastName
+			,AgentEmail
+			,TemplateHeaderLogo
+			,HostName
+			,IdNotificationType
+			,IdAccountGroup
+			,IdAccount
+			,NotificationData
+			,Comments
+			,IdNotificationEmail
+			)
 		SELECT b.FirstName
 			,b.LastName
 			,b.Email AS AgentEmail
@@ -462,6 +799,14 @@ BEGIN
 				WHERE [NAME] = 'ReadyToProcess'
 				)
 			AND cr.IdWebsite IS NULL
+
+		UPDATE a
+		SET a.ProcessStatus = 2
+		FROM Queue_EmailNotification a
+		INNER JOIN @NotificationType_Users b ON a.IdNotificationEmail = b.IdNotificationEmail
+
+		SELECT *
+		FROM @NotificationType_Users
 	END
 END
 GO

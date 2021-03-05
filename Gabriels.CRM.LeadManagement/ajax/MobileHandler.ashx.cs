@@ -14,7 +14,9 @@ namespace LeadManagement.ajax
 		private const string UnRegisterPushNotification = "UnRegisterPushNotification";
 
 		/// <inheritdoc />
+#pragma warning disable 1998
 		public override async Task<ProcessActionResult> GetActionResult(string action)
+#pragma warning restore 1998
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 

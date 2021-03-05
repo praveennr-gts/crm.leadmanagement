@@ -61,7 +61,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.Processors
 			var processor = new ContactCollectionCityRealtyClearingCenterConsultantProcessor(accountBL.Object);
 
 			//Act
-			await processor.ProcessAsync(contacts);
+			await processor.ProcessAsync(contacts.FirstOrDefault());
 
 			//Assert
 			Assert.IsTrue(string.Equals(contacts.First().Consultant, "cityrealty consultant"));
@@ -74,14 +74,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.Processors
 			var accountBL = new Mock<IAccountBL>();
 
 			accountBL.Setup(dal => dal.GetApplicationUsersByIdsAsync(It.IsAny<IEnumerable<int>>()))
-				.Returns(Task.FromResult(appUsers));
+				.Returns(Task.FromResult(appUsers.Where(item => item.IdAppUser > 1)));
 
 			var processor = new ContactCollectionCityRealtyClearingCenterConsultantProcessor(accountBL.Object);
 
 			contacts.First().SecondaryOwners = contacts.First().SecondaryOwners.Where(item => item.IdAppUser > 1);
 
 			//Act
-			await processor.ProcessAsync(contacts);
+			await processor.ProcessAsync(contacts.FirstOrDefault());
 
 			//Assert
 			Assert.IsTrue(string.Equals(contacts.First().Consultant, "cityrealty manager"));
@@ -94,14 +94,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.Processors
 			var accountBL = new Mock<IAccountBL>();
 
 			accountBL.Setup(dal => dal.GetApplicationUsersByIdsAsync(It.IsAny<IEnumerable<int>>()))
-				.Returns(Task.FromResult(appUsers));
+				.Returns(Task.FromResult(appUsers.Where(item => item.IdAppUser > 2)));
 
 			var processor = new ContactCollectionCityRealtyClearingCenterConsultantProcessor(accountBL.Object);
 
 			contacts.First().SecondaryOwners = contacts.First().SecondaryOwners.Where(item => item.IdAppUser > 2);
 
 			//Act
-			await processor.ProcessAsync(contacts);
+			await processor.ProcessAsync(contacts.FirstOrDefault());
 
 			//Assert
 			Assert.IsTrue(string.Equals(contacts.First().Consultant, "clearingcenter consultant"));
@@ -114,14 +114,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.Processors
 			var accountBL = new Mock<IAccountBL>();
 
 			accountBL.Setup(dal => dal.GetApplicationUsersByIdsAsync(It.IsAny<IEnumerable<int>>()))
-				.Returns(Task.FromResult(appUsers));
+				.Returns(Task.FromResult(appUsers.Where(item => item.IdAppUser > 3)));
 
 			var processor = new ContactCollectionCityRealtyClearingCenterConsultantProcessor(accountBL.Object);
 
 			contacts.First().SecondaryOwners = contacts.First().SecondaryOwners.Where(item => item.IdAppUser > 3);
 
 			//Act
-			await processor.ProcessAsync(contacts);
+			await processor.ProcessAsync(contacts.FirstOrDefault());
 
 			//Assert
 			Assert.IsTrue(string.Equals(contacts.First().Consultant, "clearingcenter manager"));

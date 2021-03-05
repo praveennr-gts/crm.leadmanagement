@@ -6,7 +6,6 @@ using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Account
 {
@@ -15,6 +14,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 	{
 		Task<ApplicationUserInfo> GetApplicationUserInfoByTokenAsync(string token);
 
+		Task<ApplicationUserInfo> GetApplicationUserInfoByExternalTokenAsync(string externalToken);
+		
 		Task<ApplicationUserInfo> GetApplicationUserInfoByEmailAsync(string email);
 
 		Task<ApplicationUserInfo> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password);
@@ -26,6 +27,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 		Task<AgentInfo> GetAgentByIdAppUserContextAsync(int idAppUserContext);
 
 		Task<AgentInfo> GetAgentInfoByIdListingAndIdAppUserAsync(string idListing, int idAppUser);
+
+		Task<AgentInfo> GetAgentByAgentEmailAsync(string email);
 
 		Task UpdateApplicationUserInfoContextAsync(int idAppUser, int idAppUserContext);
 
@@ -113,5 +116,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 		Task<IEnumerable<OfficeInfo>> GetOfficesBySearchTermAsync(int idWebsite, string searchTerm, int resultCount, int? idRegion);
 
 		Task<IEnumerable<RoleInfo>> GetRolesBySearchTermAsync(int idWebsite, string searchTerm, int resultCount);
+
+		Task<string> GetEmailFromResetLinkAsync(string resetPasswordToken);
+
+		Task SaveResetPasswordRequestAsync(string email, string resetPasswordToken);
 	}
 }

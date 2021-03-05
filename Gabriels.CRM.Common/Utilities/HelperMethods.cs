@@ -18,7 +18,7 @@ namespace Gabriels.CRM.Common.Utilities
 				var intList = arrayList.OfType<int>().ToList();
 				intValueList = intList.Select(value => new IntValue { Value = value }).ToList();
 			}
-			catch (Exception ex)
+			catch (Exception)
 			{
 				return null;
 			}

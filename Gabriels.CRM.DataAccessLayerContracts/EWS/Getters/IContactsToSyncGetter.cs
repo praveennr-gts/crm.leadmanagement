@@ -17,6 +17,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.EWS.Getters
         Task<bool> ShouldSyncXcelerateToExchange(string accountHierarchy,
                                                         string idAgent,
                                                         DateTime? startDateModified,
-                                                        DateTime endDateModidified);
+                                                        DateTime endDateModified);
     }
 }

@@ -81,7 +81,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 					return new List<LocationSuggestResult>();
 				}
 
-				return await GetLocationsSuggestResultFromRenoRegionAsync(response.Result.Select(r => r.Region));
+				return GetLocationsSuggestResultFromRenoRegionAsync(response.Result.Select(r => r.Region));
 			}
 			catch (Exception ex)
 			{
@@ -125,7 +125,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 					return new List<LocationSuggestResult>();
 				}
 
-				return await GetLocationsSuggestResultFromRenoRegionAsync(response.Result.Select(r => r.Region));
+				return GetLocationsSuggestResultFromRenoRegionAsync(response.Result.Select(r => r.Region));
 			}
 			catch (Exception ex)
 			{
@@ -161,7 +161,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 					return new List<LocationSuggestResult>();
 				}
 
-				return await GetLocationsSuggestResultFromRenoRegionAsync(response.Result);
+				return GetLocationsSuggestResultFromRenoRegionAsync(response.Result);
 			}
 			catch (Exception ex)
 			{
@@ -233,7 +233,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 					return new List<LocationSuggestResult>();
 				}
 
-				return await GetLocationsSuggestResultFromRenoRegionAsync(response.Result);
+				return GetLocationsSuggestResultFromRenoRegionAsync(response.Result);
 			}
 			catch (Exception ex)
 			{
@@ -266,7 +266,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 					return new List<LocationSuggestResult>();
 				}
 
-				return await GetLocationsSuggestResultFromRenoRegionAsync(response.Result);
+				return GetLocationsSuggestResultFromRenoRegionAsync(response.Result);
 			}
 			catch (Exception ex)
 			{
@@ -276,7 +276,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			}
 		}
 
-		public async Task<IEnumerable<LocationSuggestResult>> GetLocationsSuggestResultFromRenoRegionAsync(IEnumerable<RenoRegion> regions)
+		public IEnumerable<LocationSuggestResult> GetLocationsSuggestResultFromRenoRegionAsync(IEnumerable<RenoRegion> regions)
 		{
 			return (from region in regions.Where(r => r != null)
 					let location = GetLocationFromRegion(region)

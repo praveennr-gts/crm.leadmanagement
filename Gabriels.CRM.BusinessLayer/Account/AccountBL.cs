@@ -4,10 +4,10 @@ using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Serialization;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
@@ -33,7 +33,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private readonly IEncryptor _encryptor;
 		private readonly IDecryptor _decryptor;
 		private readonly IEWSDAL _ewsDAL;
-		private readonly IDynamicDataProviderFactory _dynamicDataProviderFactory;
 
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
 			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher)
@@ -43,14 +42,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_applicationUserProvider = applicationUserProvider;
 			_timeZoneBL = timeZoneBL;
 			_md5Hasher = md5Hasher;
-		}
-
-		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
-			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher,
-			IDynamicDataProviderFactory dynamicDataProviderFactory) : this(accountDAL, authorizationBL,
-			applicationUserProvider, timeZoneBL, md5Hasher)
-		{
-			_dynamicDataProviderFactory = dynamicDataProviderFactory;
 		}
 
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
@@ -65,22 +56,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_encryptor = encryptor;
 			_decryptor = decryptor;
 			_ewsDAL = ewsDAL;
-		}
-
-		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
-			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher,
-			IEncryptor encryptor, IDecryptor decryptor, IEWSDAL ewsDAL,
-			IDynamicDataProviderFactory dynamicDataProviderFactory)
-		{
-			_accountDAL = accountDAL;
-			_authorizationBL = authorizationBL;
-			_applicationUserProvider = applicationUserProvider;
-			_timeZoneBL = timeZoneBL;
-			_md5Hasher = md5Hasher;
-			_encryptor = encryptor;
-			_decryptor = decryptor;
-			_ewsDAL = ewsDAL;
-			_dynamicDataProviderFactory = dynamicDataProviderFactory;
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByTokenAsync(string token)
@@ -99,8 +74,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			return appUser;
 		}
-
-
+		
 		public async Task<ApplicationUser> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password)
 		{
 			return await GetApplicationUserFromApplicationUserInfoAsync(await _accountDAL.GetApplicationUserInfoByUsernameAndPasswordAsync(email, password));
@@ -222,7 +196,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string contactEmail = null, string contactMobile = null, string contactWebsite = null,
 			string profileImageUrl = null, string profileRoundelImageUrl = null,
 			decimal? salesGoal = null, decimal? rentalsGoal = null,
-			double? salesCommissionGoal = null, double? rentalsCommissionGoal = null, bool followUpSMS = false,
+			double? salesCommissionGoal = null, double? rentalsCommissionGoal = null, bool followUpSms = false,
 			bool followUpEmail = false, bool followUpCalendar = false, bool includeMyListingInDailyQuickLook = false,
 			bool authorizeLogInAs = false, string googleSyncEnabledStartDate = null, bool? exchangeAutoSyncEnabled = null)
 		{
@@ -236,7 +210,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 						exchangeServer, leadRoutingEnabled, instagramUrl, contactEmail, contactMobile, contactWebsite,
 						profileImageUrl, profileRoundelImageUrl,
 						salesGoal, rentalsGoal, salesCommissionGoal, rentalsCommissionGoal,
-						followUpSMS, followUpEmail, followUpCalendar, includeMyListingInDailyQuickLook,
+						followUpSms, followUpEmail, followUpCalendar, includeMyListingInDailyQuickLook,
 						authorizeLogInAs, googleSyncEnabledStartDate, exchangeAutoSyncEnabled) > 0;
 		}
 
@@ -278,7 +252,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			if (idAppUsers.IsNullOrEmpty()) return Enumerable.Empty<ApplicationUser>();
 
 			var result = await _accountDAL.GetApplicationUsersByIdsAsync((idAppUsers ?? new List<int>()).ToList()
-				.ConvertAll(item => new DataAccessLayer.Entities.Common.IntValueInfo { Value = item }));
+				.ConvertAll(item => new IntValueInfo { Value = item }));
 
 			return Mapper.Map<IEnumerable<ApplicationUser>>(result);
 		}
@@ -583,6 +557,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		internal async Task<bool> SendUserConfirmationEmail(int idAppUserContext, string username, string userEmail,
 			string userPassword, bool isSignUp = true, string templateHeaderLogo = "", string hostName = "")
 		{
+			var idNotificationType = isSignUp ? 1 : 2;
 			var userSignUpData = new
 			{
 				Name = username,
@@ -598,19 +573,16 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			};
 			var notificationData = new JSSerializer().Serialize(renderData);
 
-			var idNotificationType = isSignUp ? 1 : 2;
-
-			return await AddEmailNotification(idAppUserContext, idNotificationType, notificationData, string.Empty);
+			return await AddEmailNotificationAsync(idAppUserContext, idNotificationType, notificationData);
 		}
 
-		public async Task<bool> AddEmailNotification(int idAppUserContext, int idNotificationType, string notificationData,
-			string comments)
+		public async Task<bool> AddEmailNotificationAsync(int idAppUserContext, int idNotificationType,
+			string notificationData, string comments = "")
 		{
 			try
 			{
-				var rowsAffected = await _accountDAL.AddEmailNotification(idAppUserContext, idNotificationType, notificationData,
-					comments);
-				return rowsAffected > 0;
+				await _accountDAL.AddEmailNotification(idAppUserContext, idNotificationType, notificationData, comments);
+				return true;
 			}
 			catch (Exception ex)
 			{
@@ -670,5 +642,105 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return Mapper.Map<IEnumerable<Role>>(result);
 		}
 
+		#region Forgot Password Logic
+
+		public async Task<string> GetEmailFromResetLinkAsync(string resetPasswordToken)
+		{
+			if (string.IsNullOrWhiteSpace(resetPasswordToken))
+			{
+				return string.Empty;
+			}
+
+			return await _accountDAL.GetEmailFromResetLinkAsync(resetPasswordToken);
+		}
+
+		public async Task<bool> IsValidResetLinkFromEmailAsync(string resetPasswordToken)
+		{
+			if (string.IsNullOrWhiteSpace(resetPasswordToken))
+			{
+				return false;
+			}
+
+			var email = await _accountDAL.GetEmailFromResetLinkAsync(resetPasswordToken);
+			return !string.IsNullOrWhiteSpace(email) && email.Contains("@");
+		}
+
+		public async Task<KeyValuePair<bool, string>> SendForgotPasswordNotificationAsync(string email)
+		{
+			try
+			{
+				if (!string.IsNullOrWhiteSpace(email))
+				{
+					var appUser = await GetApplicationUserInfoByEmailAsync(email);
+					if (appUser != null)
+					{
+						// generate reset password token and reset password url
+						var resetPasswordToken = GetResetPasswordToken(appUser);
+						var resetPasswordUrl = GetResetPasswordUrl(appUser.Website.VelocityWebsiteUrl,
+							resetPasswordToken);
+
+						// save reset password request
+						await SaveResetPasswordRequestAsync(email, resetPasswordToken);
+
+						// sent reset password notification email
+						var applicationUserInfo = await GetApplicationUserInfoByIdAppUserAsync(appUser.IdAppUser);
+						var wasEmailSend = await SendForgotPasswordEmailAsync(
+							applicationUserInfo.CurrentContext.IdAppUserContext,
+							$"{applicationUserInfo.FirstName} {applicationUserInfo.LastName}",
+							applicationUserInfo.Email,
+							resetPasswordUrl,
+							appUser.Website?.WebsiteDisplayName ?? string.Empty);
+
+						if (!wasEmailSend)
+						{
+							ExceptionLogger.LogException(new CRMException("The reset password email was not send."));
+							return new KeyValuePair<bool, string>(false,
+								"An error was thrown while sending the notification. Please try again. If the problem persists, contact support");
+						}
+					}
+				}
+
+				return new KeyValuePair<bool, string>(true,
+					"If there is an account associated with the provided email address, an email with a reset password link will be sent to that email address.");
+			}
+			catch (Exception exception)
+			{
+				ExceptionLogger.LogException(
+					new CRMException("An error was thrown while sending a forgot password notification.", exception));
+				return new KeyValuePair<bool, string>(false,
+					"An error was thrown when generating a reset link. Please try again. If the problem persists, contact support");
+			}
+		}
+
+		private async Task SaveResetPasswordRequestAsync(string email, string resetPasswordToken)
+			=> await _accountDAL.SaveResetPasswordRequestAsync(email, resetPasswordToken);
+
+		private string GetResetPasswordToken(ApplicationUser appUser) 
+			=> _encryptor.EncryptString($"{appUser.Token}|{DateTime.UtcNow}");
+
+		private string GetResetPasswordUrl(string websiteUrl, string resetPasswordToken) 
+			=> $"https://{websiteUrl}/reset_password_from_email/{resetPasswordToken}";
+
+		private async Task<bool> SendForgotPasswordEmailAsync(int idAppUserContext, string username, string userEmail,
+			string url, string websiteDisplayName)
+		{
+			const int idNotificationType = (int) NotificationType.ResetYourPasswordNotification;
+			var userSignUpData = new
+			{
+				Name = username,
+				Email = userEmail,
+				ResetPasswordUrl = url,
+				WebsiteDisplayName = websiteDisplayName,
+				Subject = $"Reset your {websiteDisplayName} password"
+			};
+			var renderData = new Dictionary<string, object>
+			{
+				{"Message", userSignUpData}
+			};
+			var notificationData = new JSSerializer().Serialize(renderData);
+			return await AddEmailNotificationAsync(idAppUserContext, idNotificationType, notificationData);
+		}
+
+		#endregion Forgot Password Logic
 	}
 }

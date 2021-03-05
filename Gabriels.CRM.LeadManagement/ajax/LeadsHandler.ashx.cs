@@ -18,8 +18,8 @@ using System.Net;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
-using Gabriels.CRM.BusinessLayer.Entities.Templates;
 using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Lead;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.ajax
@@ -30,7 +30,6 @@ namespace LeadManagement.ajax
 	public class LeadsHandler : AjaxHandler, IReadOnlySessionState
 	{
 		internal const string Detail = "Detail";
-		internal const string DeleteLead = "DeleteLead";
 		internal const string GetLeadRoutingList = "GetLeadRoutingList";
 		internal const string StartLeadRouting = "StartLeadRouting";
 		internal const string GetLeadRouting = "GetLeadRouting";
@@ -72,6 +71,8 @@ namespace LeadManagement.ajax
 
 		public IDXServiceProxyBL DxServiceProxyBL { get; set; }
 		public IAccountBL AccountBL { get; set; }
+		public ILeadRoutingBL LeadRoutingBL { get; set; }
+		public ILeadRoutingUpdateConfigBL LeadRoutingUpdateConfigBL { get; set; }
 
 		/// <inheritdoc />
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -362,7 +363,7 @@ namespace LeadManagement.ajax
 						return new ProcessActionResult
 						{
 							Status = false, Message = "Lead was not found."
-						};
+						}; 
 					}
 					else
 					{
@@ -393,31 +394,6 @@ namespace LeadManagement.ajax
 					}
 				}
 
-				case DeleteLead:
-				{
-					var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
-					if (lead == null)
-					{
-						//set error 500
-						HandleError((int) HttpStatusCode.InternalServerError, "Unauthorized lead");
-						break;
-					}
-					else
-					{
-						var markAsSpam = !string.IsNullOrEmpty(ActionParameters.GetString("markAsSpam")) &&
-										ActionParameters.GetString("markAsSpam") == "Yes";
-						var statusDeleted = LeadController.DeleteLead(ActionParameters.GetInt("idlead"),
-							ActionParameters.GetInt("idcontact"), markAsSpam);
-						return new ProcessActionResult
-						{
-							Status = statusDeleted,
-							Message = statusDeleted
-								? $"Lead has been deleted {(markAsSpam ? " and marked as spam" : string.Empty)}"
-								: "Error deleting lead"
-						};
-					}
-				}
-
 				case UpdateContactStatus:
 				{
 					var contact = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
@@ -443,25 +419,6 @@ namespace LeadManagement.ajax
 							Data = null
 						};
 					}
-				}
-
-				case DeleteLeads:
-				{
-					var leadsToBeDeleted = ActionParameters.GetString("idleads").Contains(",")
-						? ActionParameters.GetString("idleads")
-							.Split(new[] {","}, StringSplitOptions.RemoveEmptyEntries)
-						: new[] {ActionParameters.GetString("idleads")};
-					var statusDeleteLeads = true;
-					foreach (var l in leadsToBeDeleted)
-					{
-						statusDeleteLeads = LeadController.DeleteLead(Convert.ToInt32(l), 0);
-					}
-
-					return new ProcessActionResult
-					{
-						Status = statusDeleteLeads,
-						Message = statusDeleteLeads ? "Leads have been deleted" : "Error deleting some leads"
-					};
 				}
 
 				case AddLeadReferralSources:
@@ -552,7 +509,7 @@ namespace LeadManagement.ajax
 
 				case StartLeadRouting:
 				{
-					var stat = LeadController.StartLeadRouting(ActionParameters.GetInt("idlead"));
+					var stat = await LeadRoutingBL.StartLeadRoutingAsync(ActionParameters.GetInt("Idlead"));
 					return new ProcessActionResult
 					{
 						Status = stat, Message = stat ? string.Empty : "Error starting lead routing"
@@ -561,31 +518,37 @@ namespace LeadManagement.ajax
 
 				case GetLeadRouting:
 				{
-					var leadRouting = LeadController.GetLeadRouting();
-					var routingTypes = LeadController.GetLeadRoutingType();
+					var leadRouting = await LeadRoutingBL.GetLeadRoutingAsync();
+					var routingTypes = await LeadRoutingBL.GetLeadRoutingTypeAsync();
+
 					return new ProcessActionResult
-						{Status = true, Data = new {routing = leadRouting, routingType = routingTypes.ToArray()}};
+					{
+						Status = true,
+						Data = new
+						{
+							routing = leadRouting,
+							routingType = routingTypes
+								.Select(item => new KeyValuePair<int, string>(item.RoutingMode, item.Name)).ToArray()
+						}
+					};
 				}
 
 				case GetAgentsOnDuty:
 				{
-					var leadRouting = LeadController.GetLeadRouting();
-					//var agentList = routingConfig.RoutingAgentList;
+					var leadRouting = await LeadRoutingBL.GetLeadRoutingAsync();
 					return new ProcessActionResult {Status = true, Data = new {routingConfig = leadRouting}};
 				}
 
 				case UpdateLeadRouting:
 				{
-					var listIds = new List<string>(ActionParameters.GetString("RoutingAgentList").Split(','));
-					if (listIds.Count > 0)
+					var leadRouting = new Gabriels.CRM.BusinessLayer.Entities.Lead.LeadRouting
 					{
-						status = LeadController.UpdateLeadRouting(
-							ActionParameters.Exists("Active") &&
-							ActionParameters.GetBool("Active"),
-							ActionParameters.GetInt("RoutingMode"),
-							string.Join(",", listIds), DateTime.Now);
-					}
+						Active = ActionParameters.Exists("Active") && ActionParameters.GetBool("Active"),
+						RoutingAgentList = new List<string>(ActionParameters.GetString("RoutingAgentList").Split(',')),
+						RoutingMode = ActionParameters.GetInt("RoutingMode")
+					};
 
+					status = await LeadRoutingUpdateConfigBL.UpdateLeadRoutingConfigurationAsync(leadRouting, DateTime.Now);
 
 					return new ProcessActionResult
 					{
@@ -596,7 +559,15 @@ namespace LeadManagement.ajax
 
 				case RequestFloorDuty:
 				{
-					status = LeadController.RequestFloorDuty();
+					var leadRouting = new Gabriels.CRM.BusinessLayer.Entities.Lead.LeadRouting
+					{
+						Active = true,
+						RoutingAgentList = new List<string> {currentUser.IdUser},
+						RoutingMode = 2
+					};
+
+					status = await LeadRoutingUpdateConfigBL.UpdateLeadRoutingConfigurationAsync(leadRouting, DateTime.Now);
+
 					return new ProcessActionResult
 					{
 						Status = status,
@@ -606,7 +577,7 @@ namespace LeadManagement.ajax
 
 				case GetFloorDutySchedule:
 				{
-					var floorDutySchedule = LeadController.GetFloorDutySchedule();
+					var floorDutySchedule = await LeadRoutingUpdateConfigBL.GetFloorDutyScheduleAsync();
 					return new ProcessActionResult
 					{
 						Message = string.Empty,
@@ -660,9 +631,10 @@ namespace LeadManagement.ajax
 						break;
 					}
 
-					var forwardLead = LeadController.ForwardLead(
-						ActionParameters.GetInt("idlead"),
-						ActionParameters.GetString("email"));
+					var idAppUserContext = currentUser.CurrentContext.IdAppUserContext;
+
+						var forwardLead = await LeadRoutingBL.ForwardLeadAsync(ActionParameters.GetInt("idlead"),
+						ActionParameters.GetString("email"), idAppUserContext);
 					//TODO: should I email the lead info - any particular format, or we will do it on scheduled mailer process?
 					return new ProcessActionResult
 					{

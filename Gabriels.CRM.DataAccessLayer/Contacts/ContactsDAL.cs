@@ -766,15 +766,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		}
 
-		public async Task<IEnumerable<ContactConsultantInfo>> GetConsultantsAsync(int idAppUserContext)
-		{
-			return await QueryAsync<ContactConsultantInfo>("usp_CRM_GetConsultants", new
-			{
-				IdAppUserContext = idAppUserContext
-			});
-
-		}
-
 		public async Task<IEnumerable<ContactConsultantInfo>> GetGTSConsultantsAsync(int idAppUserContext)
 		{
 			return await QueryAsync<ContactConsultantInfo>("usp_GTS_GetConsultants", new
@@ -1126,5 +1117,26 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		}
 
 		#endregion Contact Preference Info 
+
+		/// <summary>
+		/// Deleted contacts are being retrieved from the DB, for now.
+		/// We don't have deleted contacts in ES...
+		/// </summary>
+		/// <param name="idAppUserContext"></param>
+		/// <param name="idAgent"></param>
+		/// <param name="startDate"></param>
+		/// <param name="endDate"></param>
+		/// <returns></returns>
+		public async Task<IEnumerable<ContactInfo>> GetDeletedContactsAsync(int idAppUserContext, DateTime startDate,
+			DateTime endDate, string idAgent = "")
+		{
+			return await QueryAsync<ContactInfo>("usp_CRM_GetDeletedContacts", new
+			{
+				IdAppUserContext = idAppUserContext,
+				IdAgent = idAgent,
+				StartDateModified = startDate,
+				EndDateModified = endDate
+			});
+		}
 	}
 }
