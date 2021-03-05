@@ -160,6 +160,7 @@ BEGIN
 						THEN CFA.AllowDelete
 					WHEN (
 							ISNULL(FP.IdAgent, '') = ''
+							AND ISNULL(@IdAgent, '') = ''
 							AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
 							)
 						THEN 1
@@ -176,22 +177,26 @@ BEGIN
 				,AllowEdit = CASE 
 					WHEN (
 							ISNULL(FP.IdAgent, '') = ''
+							AND ISNULL(@IdAgent, '') = ''
 							AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
+							AND FP.IdFileType = 10
 							)
 						THEN 1
 					WHEN (
 							ISNULL(@IdAgent, '') = ''
 							AND ISNULL(FP.IdAgent, '') <> ''
 							AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
+							AND FP.IdFileType = 10
 							)
 						THEN 1
-					WHEN FP.IdAgent = @IdAgent
+					WHEN (FP.IdAgent = @IdAgent AND FP.IdFileType = 10)
 						THEN 1
 					ELSE 0
 					END
 				,AllowRename = CASE 
 					WHEN (
 							ISNULL(FP.IdAgent, '') = ''
+							AND ISNULL(@IdAgent, '') = ''
 							AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
 							)
 						THEN 1
@@ -208,6 +213,7 @@ BEGIN
 				,AllowCut = CASE 
 					WHEN (
 							ISNULL(FP.IdAgent, '') = ''
+							AND ISNULL(@IdAgent, '') = ''
 							AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
 							)
 						THEN 1
@@ -224,6 +230,7 @@ BEGIN
 				,AllowPaste = CASE 
 					WHEN (
 							ISNULL(FP.IdAgent, '') = ''
+							AND ISNULL(@IdAgent, '') = ''
 							AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
 							)
 						THEN 1
@@ -240,6 +247,7 @@ BEGIN
 				,AllowCopy = CASE 
 					WHEN (
 							ISNULL(FP.IdAgent, '') = ''
+							AND ISNULL(@IdAgent, '') = ''
 							AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
 							)
 						THEN 1
@@ -446,6 +454,13 @@ BEGIN
 						,'Clearing Center Consultant'
 						)
 				)
+				AND FP.IdFileType IN (
+					SELECT [Value]
+					FROM @IdFileType
+					)
+				AND FP.Tag = ISNULL(@Tag, FP.Tag)
+				AND ISNULL(IdListing, '') = ISNULL(@IdListing, ISNULL(IdListing, ''))
+				AND FP.IdParentFile = ISNULL(@IdParentFile, FP.IdParentFile)
 	END
 	ELSE IF (@IsConsultant = 1)
 	BEGIN
@@ -481,7 +496,7 @@ BEGIN
 		LEFT JOIN ClearingCenterUsers_Files Cuf ON FP.IdFileType = cuf.IdFileType
 			AND cuf.AccessRoles = @AccessRole
 			AND ACR.IdRole = cuf.CreatedBy
-		WHERE FP.IdAppuserContext = @IdAppUserContext
+		WHERE FP.Active = 'Y' AND ( FP.IdAppuserContext = @IdAppUserContext
 			OR FP.IdAppusercontext IN (
 				SELECT a.IdAppusercontext
 				FROM AppUser_Contexts a
@@ -494,6 +509,14 @@ BEGIN
 						,'Clearing Center Manager'
 						)
 				)
+			)
+			AND FP.IdFileType IN (
+					SELECT [Value]
+					FROM @IdFileType
+					)
+				AND FP.Tag = ISNULL(@Tag, FP.Tag)
+				AND ISNULL(IdListing, '') = ISNULL(@IdListing, ISNULL(IdListing, ''))
+				AND FP.IdParentFile = ISNULL(@IdParentFile, FP.IdParentFile)
 	END
 END
 GO
