@@ -9,6 +9,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_File_GetFiles] @IdFileType IntTVP readonly
 	,@Tag VARCHAR(50) = NULL
 	,@IdListing VARCHAR(100) = NULL
 	,@IdParentFile INT = NULL
+	,@CheckForSubfolders BIT = 0
 AS
 BEGIN
 	DECLARE @IdAccountGroup INT
@@ -362,7 +363,24 @@ BEGIN
 			,AllowPaste
 			,AllowCopy
 			,Uploader
+			,CASE 
+			WHEN b.IdFile IS NOT NULL
+				THEN 1
+			ELSE 0
+			END AS 'HasSubfolders'
 		FROM cte a
+		LEFT JOIN (
+		SELECT IdFile
+			,IdParentFile
+			,ROW_NUMBER() OVER (
+				PARTITION BY IdParentFile ORDER BY (IdFile)
+				) AS RowNum
+		FROM File_Public
+		WHERE Active = 'Y'
+		AND IdFileType = 20
+		) b ON a.IdFile = b.IdParentFile
+		AND RowNum = 1
+		AND @CheckForSubfolders = 1
 		WHERE a.IdAppuserContext NOT IN (
 				SELECT a.IdAppusercontext
 				FROM AppUser_Contexts a
@@ -407,6 +425,9 @@ BEGIN
 	END
 	ELSE IF (@IsManager = 1)
 	BEGIN
+		; WITH CTE
+		AS
+		(
 		SELECT FP.IdFile
 			,FP.IdFileType
 			,FP.IdParentFile
@@ -461,9 +482,53 @@ BEGIN
 				AND FP.Tag = ISNULL(@Tag, FP.Tag)
 				AND ISNULL(IdListing, '') = ISNULL(@IdListing, ISNULL(IdListing, ''))
 				AND FP.IdParentFile = ISNULL(@IdParentFile, FP.IdParentFile)
+			)
+			SELECT a.IdFile
+			,IdFileType
+			,a.IdParentFile
+			,IdAgent
+			,IdAccount
+			,IdAccountGroup
+			,[FileName]
+			,[Url]
+			,DateCreated
+			,Tag
+			,Permissions_IdPermission
+			,Permissions_Key
+			,Permissions_PermissionName
+			,Permissions_Category
+			,AllowDelete
+			,AllowEdit
+			,AllowRename
+			,AllowCut
+			,AllowPaste
+			,AllowCopy
+			,Uploader
+			,CASE 
+			WHEN b.IdFile IS NOT NULL
+				THEN 1
+			ELSE 0
+			END AS 'HasSubfolders'
+		FROM cte a
+		LEFT JOIN (
+		SELECT IdFile
+			,IdParentFile
+			,ROW_NUMBER() OVER (
+				PARTITION BY IdParentFile ORDER BY (IdFile)
+				) AS RowNum
+		FROM File_Public
+		WHERE Active = 'Y'
+		AND IdFileType = 20
+		) b ON a.IdFile = b.IdParentFile
+		AND RowNum = 1
+		AND @CheckForSubfolders = 1
+
 	END
 	ELSE IF (@IsConsultant = 1)
 	BEGIN
+	; WITH CTE
+	AS
+	(
 		SELECT FP.IdFile
 			,FP.IdFileType
 			,FP.IdParentFile
@@ -485,6 +550,7 @@ BEGIN
 			,AllowPaste = ISNULL(Cuf.AllowPaste, 0)
 			,AllowCopy = ISNULL(Cuf.AllowCopy, 0)
 			,ISNULL(APP.FirstName + ' ' + APP.LastName, 'Added by Admin') AS Uploader
+			,'' AS 'HasSubfolders'
 		FROM dbo.file_public FP WITH (NOLOCK)
 		LEFT JOIN File_Public_Permissions FPP WITH (NOLOCK) ON FP.IdFile = FPP.IdFile
 		LEFT JOIN File_Public_Permissions FPPP WITH (NOLOCK) ON FP.IdParentFile = FPPP.IdFile
@@ -517,6 +583,46 @@ BEGIN
 				AND FP.Tag = ISNULL(@Tag, FP.Tag)
 				AND ISNULL(IdListing, '') = ISNULL(@IdListing, ISNULL(IdListing, ''))
 				AND FP.IdParentFile = ISNULL(@IdParentFile, FP.IdParentFile)
+		)
+		SELECT a.IdFile
+			,IdFileType
+			,a.IdParentFile
+			,IdAgent
+			,IdAccount
+			,IdAccountGroup
+			,[FileName]
+			,[Url]
+			,DateCreated
+			,Tag
+			,Permissions_IdPermission
+			,Permissions_Key
+			,Permissions_PermissionName
+			,Permissions_Category
+			,AllowDelete
+			,AllowEdit
+			,AllowRename
+			,AllowCut
+			,AllowPaste
+			,AllowCopy
+			,Uploader
+			,CASE 
+			WHEN b.IdFile IS NOT NULL
+				THEN 1
+			ELSE 0
+			END AS 'HasSubfolders'
+		FROM cte a
+		LEFT JOIN (
+		SELECT IdFile
+			,IdParentFile
+			,ROW_NUMBER() OVER (
+				PARTITION BY IdParentFile ORDER BY (IdFile)
+				) AS RowNum
+		FROM File_Public
+		WHERE Active = 'Y'
+		AND IdFileType = 20
+		) b ON a.IdFile = b.IdParentFile
+		AND RowNum = 1
+		AND @CheckForSubfolders = 1
 	END
 END
 GO
