@@ -6,7 +6,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Processsors
 {
 	public interface IContactCollectionCityRealtyClearingCenterConsultantProcessor
 	{
-		Task ProcessAsync(IEnumerable<Contact> contacts);
+		Task ProcessAsync(Contact contact);
 
 		Task ProcessAsync(IEnumerable<Contact> contacts, IEnumerable<ContactAssignment> contactAssignments);
 	}
