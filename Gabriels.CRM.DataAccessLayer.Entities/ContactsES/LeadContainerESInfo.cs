@@ -9,5 +9,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 
 		[JsonProperty("type")]
 		public string Type { get; set; }
+
+		[JsonProperty("name")]
+		public string Name { get; set; }
 	}
 }

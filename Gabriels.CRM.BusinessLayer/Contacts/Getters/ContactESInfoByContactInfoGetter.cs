@@ -41,16 +41,30 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 
 			if (dbContactInfo.IdContactStatus.HasValue)
 			{
-				if (contactESInfo.Lead == null) contactESInfo.Lead = new LeadContainerESInfo();
+				if (contactESInfo.Lead == null)
+				{
+					contactESInfo.Lead = new LeadContainerESInfo();
+				}
 
 				contactESInfo.ContactStatus = await _metadataMapperFactory.ContactStatusMetadataMapper.GetMetadataKeyByIdAsync(dbContactInfo.IdContactStatus.Value);
 			}
 
 			if (dbContactInfo.IdLeadType.HasValue)
 			{
-				if (contactESInfo.Lead == null) contactESInfo.Lead = new LeadContainerESInfo();
+				if (contactESInfo.Lead == null)
+				{
+					contactESInfo.Lead = new LeadContainerESInfo();
+				}
 
-				contactESInfo.Lead.Type = await _metadataMapperFactory.LeadTypeMetadataMapper.GetMetadataKeyByIdAsync(dbContactInfo.IdLeadType.Value);
+				contactESInfo.Lead.Type = await _metadataMapperFactory.LeadTypeMetadataMapper.GetMetadataKeyByIdAsync(
+					dbContactInfo.IdLeadType.Value);
+				
+				contactESInfo.Lead.Name = (await _metadataMapperFactory.LeadTypeMetadataMapper
+					.GetRecordByMetadataKeyAsync(contactESInfo.Lead.Type))?.Name; 
+				// or just use ? dbContactInfo.LeadTypeName;
+				contactESInfo.Lead.Name = string.IsNullOrWhiteSpace(contactESInfo.Lead.Name)
+					? dbContactInfo.LeadTypeName
+					: string.Empty;
 			}
 
 			if (!dbContactInfo.ContactTypes.IsNullOrEmpty())
@@ -149,15 +163,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 
 			if (!dbContactInfo.Locations.IsNullOrEmpty())
 			{
-				var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(
-					dbContactInfo.Locations.Select(l => l.IdRegion));
+				var regions = (await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(
+					dbContactInfo.Locations.Select(l => l.IdRegion))).ToList();
 				
 				if (!regions.IsNullOrEmpty())
 				{
-					regions = regions.Where(item => item != null);
+					regions = regions.Where(item => item != null).ToList();
 					if (regions.Any())
 					{
-						contactESInfo.Preference.ResidentialBuyer.Locations = regions.ToList().ConvertAll(item => item.SEOPath);
+						contactESInfo.Preference.ResidentialBuyer.Locations = regions.ConvertAll(item => item.SEOPath);
 					}
 				}
 			}
@@ -222,7 +236,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 		{
 			if (contactInfo != null)
 			{
-
+				// TODO: should we remove this method?!
 			}
 		}
 	}

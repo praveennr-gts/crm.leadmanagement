@@ -3,6 +3,7 @@ using Castle.Core.Internal;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
@@ -23,7 +24,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.Website,
 					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Website) ? src.Website : null))
 				.ForMember(dst => dst.OfficeLocation,
-					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.OfficeLocation) ? src.OfficeLocation : null))
+					map => map.ResolveUsing(
+						src => !string.IsNullOrEmpty(src.OfficeLocation) ? src.OfficeLocation : null))
 				.ForMember(dst => dst.Account,
 					map => map.ResolveUsing(src => src.AccountHierarchy))
 				.ForMember(dst => dst.IsSubscribedToEmails,
@@ -33,11 +35,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					{
 						if (!string.IsNullOrEmpty(src.UnsubscribedFrom))
 						{
-							var emails = src.UnsubscribedFrom.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+							var emails = src.UnsubscribedFrom.Split(new[] {','},
+								StringSplitOptions.RemoveEmptyEntries);
 							return emails.Any() ? emails : null;
 						}
+
 						return null;
-					})).AfterMap((src, dest) => dest.UnsubscribedFrom = dest.UnsubscribedFrom.Any() ? dest.UnsubscribedFrom : null)
+					})).AfterMap((src, dest) =>
+					dest.UnsubscribedFrom = dest.UnsubscribedFrom.Any() ? dest.UnsubscribedFrom : null)
 				.ForMember(dst => dst.Date,
 					map => map.ResolveUsing(src => new DateContainerESInfo
 					{
@@ -50,11 +55,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 						PurchaseDate = src.PurchaseDate
 					}))
 				.ForMember(dst => dst.IdCompany,
-					map => map.ResolveUsing(src => src.Company != null ? src.Company.IdCompany : null))
+					map => map.ResolveUsing(src => src.Company?.IdCompany))
 				.ForMember(dst => dst.Lead,
-					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Flag) ? new LeadContainerESInfo { Flag = src.Flag } : null))
+					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Flag) 
+						? new LeadContainerESInfo
+						{
+							Flag = src.Flag,
+							Name = src.LeadTypeName
+						} : null))
 				.ForMember(dst => dst.Tags,
-					map => map.ResolveUsing(src => !src.ContactTags.IsNullOrEmpty() ? src.ContactTags.ConvertAll(item => item.Key) : null))
+					map => map.ResolveUsing(src =>
+						!src.ContactTags.IsNullOrEmpty() ? src.ContactTags.ConvertAll(item => item.Key) : null))
 				.ForMember(x => x.Preference, opt => opt.Ignore());
 
 			CreateMap<ContactEmailInfo, EmailESInfo>()
@@ -133,17 +144,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 
 			CreateMap<SellerPreferenceInfo, SellerESInfo>()
 				.ForMember(dst => dst.ListingPreferences, map => map.ResolveUsing(
-					src => src.ListingPreferences ?? new System.Collections.Generic.List<ListingPreferenceInfo>()));
+					src => src.ListingPreferences ?? new List<ListingPreferenceInfo>()));
 
 			CreateMap<RenterPreferenceInfo, RenterESInfo>()
 				.ForMember(dst => dst.ListingPreferences, map => map.ResolveUsing(
-					src => src.ListingPreferences ?? new System.Collections.Generic.List<ListingPreferenceInfo>()))
+					src => src.ListingPreferences ?? new List<ListingPreferenceInfo>()))
 				.ForMember(dst => dst.Budget, map => map.ResolveUsing(
 					src => src.Budget));
 
 			CreateMap<LandlordPreferenceInfo, LandlordESInfo>()
 				.ForMember(dst => dst.ListingPreferences, map => map.ResolveUsing(
-					src => src.ListingPreferences ?? new System.Collections.Generic.List<ListingPreferenceInfo>()));
+					src => src.ListingPreferences ?? new List<ListingPreferenceInfo>()));
 
 			CreateMap<SecondaryOwnerInfo, SecondaryOwnerESInfo>()
 				.ForMember(dst => dst.IdAgent,
