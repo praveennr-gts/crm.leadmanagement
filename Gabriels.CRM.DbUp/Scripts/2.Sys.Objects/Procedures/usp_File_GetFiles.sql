@@ -381,7 +381,7 @@ BEGIN
 		) b ON a.IdFile = b.IdParentFile
 		AND RowNum = 1
 		AND @CheckForSubfolders = 1
-		WHERE a.IdAppuserContext NOT IN (
+		WHERE (ISNULL(a.IdAppuserContext,'') = ''  OR a.IdAppuserContext NOT IN (
 				SELECT a.IdAppusercontext
 				FROM AppUser_Contexts a
 				INNER JOIN AppUser_Context_Roles b ON a.IdAppUserContext = b.IdAppUserContext
@@ -393,7 +393,7 @@ BEGIN
 						,'City Realty Manager'
 						,'Clearing Center Manager'
 						,'Clearing Center Consultant'
-						)
+						))
 				)
 		ORDER BY a.FileOrderNo DESC
 			,CASE 
