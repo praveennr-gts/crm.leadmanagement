@@ -21,32 +21,6 @@ namespace Gabriels.CRM.LeadManagement
 
 		#endregion
 
-		#region RequestLeadUpdate
-		public static bool RequestLeadUpdate(int IdLead, string Comments)
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
-			int idAppUser = currentUser.IdAppUser;
-
-			SqlParameter[] parameters = {
-											new SqlParameter("@Comments", Comments),
-											new SqlParameter("@IdLead", IdLead),
-											new SqlParameter("@IdAppUser", idAppUser)
-
-										};
-			try
-			{
-				int rowsAffected = 0;
-				DbHelperSQL.RunProcedure("usp_CRM_RequestLeadUpdate", parameters, out rowsAffected);
-				return (rowsAffected > 0);
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("Request Lead Update {0}", IdLead), ex));
-			}
-			return false;
-		}
-
-		#endregion
 		#region GetCustomerDocumentTypes
 		public static List<KeyValuePair<string, int>> GetCustomerDocumentTypes()
 		{

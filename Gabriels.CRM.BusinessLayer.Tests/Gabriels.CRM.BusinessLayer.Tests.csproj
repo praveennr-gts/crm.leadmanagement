@@ -111,6 +111,7 @@
     <Compile Include="Deals\DealsBLTest.cs" />
     <Compile Include="Files\FilesBLTest.cs" />
     <Compile Include="Lead\LeadRoutingBLTest.cs" />
+    <Compile Include="Lead\LeadUpdateRequestBLTest.cs" />
     <Compile Include="ListingDocuments\ListingDocumentsBLTest.cs" />
     <Compile Include="ListingNotes\ListingNotesBLTest.cs" />
     <Compile Include="ListingSearch\ListingSearchBLTests.cs" />

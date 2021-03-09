@@ -230,9 +230,11 @@
     <Compile Include="Help\TooltipHtmlNodesProvider.cs" />
     <Compile Include="Lead\ILeadRoutingBL.cs" />
     <Compile Include="Lead\ILeadRoutingUpdateConfigBL.cs" />
+    <Compile Include="Lead\ILeadUpdateRequestBL.cs" />
     <Compile Include="Lead\LeadRoutingBL.cs" />
     <Compile Include="Lead\LeadRoutingMapper.cs" />
     <Compile Include="Lead\LeadRoutingUpdateConfigBL.cs" />
+    <Compile Include="Lead\LeadUpdateRequestBL.cs" />
     <Compile Include="ListingDocuments\IListingDocumentsBL.cs" />
     <Compile Include="ListingDocuments\ListingDocumentsBL.cs" />
     <Compile Include="ListingDocuments\ListingDocumentsMapperProfile.cs" />

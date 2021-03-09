@@ -29,5 +29,7 @@
 		public int IdDripEmail { get; set; }
 		
 		public bool? HasEmailPreviewData { get; set; }
+
+		public bool? AllowsReply { get; set; }
 	}
 }
