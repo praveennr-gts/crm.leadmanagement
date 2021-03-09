@@ -9,5 +9,10 @@ namespace LeadManagement.Utilities
 		{
 			return Container.Resolve<IConfigurationBL>().IsConfigurationFeatureEnabled(key);
 		}
+
+		public static int? GetIntValueByKey(string key)
+		{
+			return Container.Resolve<IConfigurationBL>().GetIntValueByKey(key);
+		}
 	}
 }

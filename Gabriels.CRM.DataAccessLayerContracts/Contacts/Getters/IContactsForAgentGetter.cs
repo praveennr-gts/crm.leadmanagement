@@ -32,6 +32,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters
 			bool allowBrokerAccessAgentContacts,
 			IEnumerable<string> teamMemberIdAgents,
 			bool? syncWithResource,
-			bool? excludeUnengagedContacts);
+			bool? excludeUnengagedContacts,
+			IEnumerable<string> excludedSpamEmails);
 	}
 }

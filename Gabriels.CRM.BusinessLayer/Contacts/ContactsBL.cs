@@ -1609,5 +1609,36 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 							_contactsDAL.ReassignLeadAsync(user.CurrentContext.IdAppUserContext, idLead, idAgent, comments, shouldNotifyAgentByEmail, idAppUserCityRealtyMember) > 0;
 			return status;
 		}
+
+		public async Task<IEnumerable<SpamEmail>> GetSpamEmailsWithContactCountAsync(int recordsFrom, int recordsTo, string orderBy, bool orderAscending, string searchTerm)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var spamEmailsInfo = await _contactsDAL.GetSpamEmailsWithContactCountAsync(user.CurrentContext.IdAppUserContext, 
+				user.AccountHierarchy,
+				recordsFrom,
+				recordsTo, 
+				orderBy,
+				orderAscending, 
+				searchTerm);
+			return Mapper.Map<IEnumerable<SpamEmail>>(spamEmailsInfo);
+		}
+
+		public async Task<IEnumerable<string>> GetSpamEmailsAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _contactsDAL.GetSpamEmailsAsync(user.CurrentContext.IdAppUserContext, user.AccountHierarchy);
+		}
+
+		public async Task<bool> MarkEmailsAsSpamAsync(IEnumerable<StringValue> emails, bool isSpam)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _contactsDAL.MarkEmailsAsSpamAsync(user.CurrentContext.IdAppUserContext, user.AccountHierarchy, Mapper.Map<IEnumerable<StringValueInfo>>(emails), isSpam) > 0;
+		}
+
+		public async Task<bool> CheckContactIsSpamAsync(int idContact, string primaryEmail)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _contactsDAL.CheckContactIsSpamAsync(user.CurrentContext.IdAppUserContext, user.AccountHierarchy, idContact, primaryEmail) > 0;
+		}
 	}
 }

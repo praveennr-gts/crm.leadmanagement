@@ -1140,5 +1140,50 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				EndDateModified = endDate
 			});
 		}
+
+		public async Task<IEnumerable<SpamEmailInfo>> GetSpamEmailsWithContactCountAsync(int idAppUserContext, string accountHierarchy, int recordsFrom, int recordsTo, string orderBy, bool orderAscending, string searchTerm)
+		{
+			return await QueryAsync<SpamEmailInfo>("usp_CRM_GetSpamEmailsWithContactCount", new
+			{
+				IdAppUserContext = idAppUserContext,
+				AccountHierarchy = accountHierarchy,
+				RecordsFrom = recordsFrom,
+				RecordsTo = recordsTo,
+				OrderBy = orderBy,
+				OrderAscending = orderAscending,
+				SearchTerm = searchTerm
+			});
+		}
+
+		public async Task<IEnumerable<string>> GetSpamEmailsAsync(int idAppUserContext, string accountHierarchy)
+		{
+			return await QueryAsync<string>("usp_CRM_GetSpamEmails", new
+			{
+				IdAppUserContext = idAppUserContext,
+				AccountHierarchy = accountHierarchy
+			});
+		}
+
+		public async Task<int> MarkEmailsAsSpamAsync(int idAppUserContext, string accountHierarchy, IEnumerable<StringValueInfo> emails, bool isSpam)
+		{
+			return await ExecuteAsync("usp_CRM_AddUpdateSpamEmails", new
+			{
+				IdAppUserContext = idAppUserContext,
+				AccountHierarchy = accountHierarchy,
+				Emails = (emails ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType),
+				IsSpam = isSpam
+			});
+		}
+
+		public async Task<int> CheckContactIsSpamAsync(int idAppUserContext, string accountHierarchy, int idContact, string primaryEmail)
+		{
+			return await QueryFirstOrDefaultAsync<int>("usp_CRM_CheckContactIsSpam", new
+			{
+				IdAppUserContext = idAppUserContext,
+				AccountHierarchy = accountHierarchy,
+				IdContact = idContact,
+				PrimaryEmail = primaryEmail
+			});
+		}
 	}
 }
