@@ -97,9 +97,7 @@ namespace LeadManagement.ajax
 					if (AccountBL.IsValidLoginFromEmailToken(token))
 					{
 						var authToken = AccountBL.GetAuthenticationTokenFromLoginFromEmailToken(token);
-
 						await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
-
 						HttpContext.Current.Response.Redirect(AuthenticationManager.DefaultLandingPage, true);
 					}
 					else
@@ -135,7 +133,9 @@ namespace LeadManagement.ajax
 				case SendForgotPasswordNotification:
 				{
 					var email = ActionParameters.GetString("email").Trim().ToLower();
-					var wasNotificationSend = await AccountBL.SendForgotPasswordNotificationAsync(email);
+					var requestHostUrl = HttpContext.Current.Request.Url.Host;
+					var wasNotificationSend = await AccountBL.SendForgotPasswordNotificationAsync(requestHostUrl,
+						email);
 
 					return new ProcessActionResult
 					{
@@ -202,9 +202,6 @@ namespace LeadManagement.ajax
 							Message = "Invalid token received"
 						};
 					}
-
-					//// sign out the current user / if any
-					//AuthenticationManager.SignOutCurrentUser();
 
 					var authToken = AccountBL.GetAuthenticationTokenFromLoginFromEmailToken(resetPasswordToken);
 					var applicationUser = await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
