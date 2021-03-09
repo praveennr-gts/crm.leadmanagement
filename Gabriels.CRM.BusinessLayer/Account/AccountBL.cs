@@ -597,24 +597,18 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		public string GetLoginFromEmailUrl(ApplicationUser appUser)
 		{
 			var token = _encryptor.EncryptString($"{appUser.Token}|{DateTime.UtcNow}");
-
-			// TODO: is this correct? or even working?!
-			// Should we replace it with HttpContext.Current.Request.Url.Host;
-			// as we did when we've generated the email reset password link?
 			return $"https://{appUser.Website.VelocityWebsiteUrl}/login_with_email/{token}";
 		}
 
 		public string GetAuthenticationTokenFromLoginFromEmailToken(string token)
 		{
 			var decryptedParts = _decryptor.DecryptString(token).Split('|');
-
 			return decryptedParts[0];
 		}
 
 		public bool IsValidLoginFromEmailToken(string token)
 		{
 			var decryptedParts = _decryptor.DecryptString(token).Split('|');
-
 			return DateTime.Parse(decryptedParts[1]).AddMinutes(30) >= DateTime.UtcNow;
 		}
 
@@ -648,14 +642,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		#region Forgot Password Logic
 
 		public async Task<string> GetEmailFromResetLinkAsync(string resetPasswordToken)
-		{
-			if (string.IsNullOrWhiteSpace(resetPasswordToken))
-			{
-				return string.Empty;
-			}
-
-			return await _accountDAL.GetEmailFromResetLinkAsync(resetPasswordToken);
-		}
+			=> string.IsNullOrWhiteSpace(resetPasswordToken)
+				? string.Empty
+				: await _accountDAL.GetEmailFromResetLinkAsync(resetPasswordToken);
 
 		public async Task<bool> IsValidResetLinkFromEmailAsync(string resetPasswordToken)
 		{

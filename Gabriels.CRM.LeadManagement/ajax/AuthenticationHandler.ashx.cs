@@ -49,9 +49,6 @@ namespace LeadManagement.ajax
 					var user = await AuthenticationManager.SetLoginUserByUsernameAndPasswordAsync(
 						emailUser, password);
 
-					// TODO: is the Data.velocityWebsiteUrl even working?!
-					// Should we replace it with HttpContext.Current.Request.Url.Host;
-					// as we did when we've generated the email reset password link?
 					return new ProcessActionResult
 					{
 						Status = user != null,
@@ -69,9 +66,6 @@ namespace LeadManagement.ajax
 
 					if (user != null)
 					{
-						// TODO: is the renderData.velocity URL even working?!
-						// Should we replace it with HttpContext.Current.Request.Url.Host;
-						// as we did when we've generated the email reset password link?
 						var renderData = new Dictionary<string, object>
 						{
 							{"name", $"{user.FirstName} {user.LastName}"},
@@ -103,9 +97,7 @@ namespace LeadManagement.ajax
 					if (AccountBL.IsValidLoginFromEmailToken(token))
 					{
 						var authToken = AccountBL.GetAuthenticationTokenFromLoginFromEmailToken(token);
-
 						await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
-
 						HttpContext.Current.Response.Redirect(AuthenticationManager.DefaultLandingPage, true);
 					}
 					else
@@ -211,15 +203,9 @@ namespace LeadManagement.ajax
 						};
 					}
 
-					//// sign out the current user / if any
-					//AuthenticationManager.SignOutCurrentUser();
-
 					var authToken = AccountBL.GetAuthenticationTokenFromLoginFromEmailToken(resetPasswordToken);
 					var applicationUser = await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
 
-					// TODO: is the Data.velocityWebsiteUrl even working?!
-					// Should we replace it with HttpContext.Current.Request.Url.Host;
-					// as we did when we've generated the email reset password link?
 					return new ProcessActionResult
 					{
 						Status = applicationUser != null,
