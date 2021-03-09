@@ -49,6 +49,9 @@ namespace LeadManagement.ajax
 					var user = await AuthenticationManager.SetLoginUserByUsernameAndPasswordAsync(
 						emailUser, password);
 
+					// TODO: is the Data.velocityWebsiteUrl even working?!
+					// Should we replace it with HttpContext.Current.Request.Url.Host;
+					// as we did when we've generated the email reset password link?
 					return new ProcessActionResult
 					{
 						Status = user != null,
@@ -66,6 +69,9 @@ namespace LeadManagement.ajax
 
 					if (user != null)
 					{
+						// TODO: is the renderData.velocity URL even working?!
+						// Should we replace it with HttpContext.Current.Request.Url.Host;
+						// as we did when we've generated the email reset password link?
 						var renderData = new Dictionary<string, object>
 						{
 							{"name", $"{user.FirstName} {user.LastName}"},
@@ -135,7 +141,9 @@ namespace LeadManagement.ajax
 				case SendForgotPasswordNotification:
 				{
 					var email = ActionParameters.GetString("email").Trim().ToLower();
-					var wasNotificationSend = await AccountBL.SendForgotPasswordNotificationAsync(email);
+					var requestHostUrl = HttpContext.Current.Request.Url.Host;
+					var wasNotificationSend = await AccountBL.SendForgotPasswordNotificationAsync(requestHostUrl,
+						email);
 
 					return new ProcessActionResult
 					{
@@ -209,6 +217,9 @@ namespace LeadManagement.ajax
 					var authToken = AccountBL.GetAuthenticationTokenFromLoginFromEmailToken(resetPasswordToken);
 					var applicationUser = await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
 
+					// TODO: is the Data.velocityWebsiteUrl even working?!
+					// Should we replace it with HttpContext.Current.Request.Url.Host;
+					// as we did when we've generated the email reset password link?
 					return new ProcessActionResult
 					{
 						Status = applicationUser != null,

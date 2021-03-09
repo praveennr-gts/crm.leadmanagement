@@ -598,6 +598,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			var token = _encryptor.EncryptString($"{appUser.Token}|{DateTime.UtcNow}");
 
+			// TODO: is this correct? or even working?!
+			// Should we replace it with HttpContext.Current.Request.Url.Host;
+			// as we did when we've generated the email reset password link?
 			return $"https://{appUser.Website.VelocityWebsiteUrl}/login_with_email/{token}";
 		}
 
@@ -665,7 +668,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return !string.IsNullOrWhiteSpace(email) && email.Contains("@");
 		}
 
-		public async Task<KeyValuePair<bool, string>> SendForgotPasswordNotificationAsync(string email)
+		public async Task<KeyValuePair<bool, string>> SendForgotPasswordNotificationAsync(string requestHostUrl,
+			string email)
 		{
 			try
 			{
@@ -676,8 +680,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					{
 						// generate reset password token and reset password url
 						var resetPasswordToken = GetResetPasswordToken(appUser);
-						var resetPasswordUrl = GetResetPasswordUrl(appUser.Website.VelocityWebsiteUrl,
-							resetPasswordToken);
+						var resetPasswordUrl = GetResetPasswordUrl(string.IsNullOrWhiteSpace(requestHostUrl)
+							? appUser.Website.VelocityWebsiteUrl
+							: requestHostUrl, resetPasswordToken);
 
 						// save reset password request
 						await SaveResetPasswordRequestAsync(email, resetPasswordToken);
