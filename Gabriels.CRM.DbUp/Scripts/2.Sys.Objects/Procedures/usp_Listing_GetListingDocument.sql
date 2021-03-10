@@ -16,10 +16,12 @@ BEGIN
 		,@CheckEnableCrossMarketing BIT = 0
 		,@IdAccountgroup INT
 		,@IdAccount INT
+		,@AccountHierarchy NVARCHAR(500)
 
 	SELECT @IdAccountgroup = IdAccountGroup,
 			@IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount),
-			@Recordtype = RecordType
+			@Recordtype = RecordType,
+			@AccountHierarchy = AccountHierarchy
 	FROM dbo.vw_AppUser_AppUserContexts
 			WHERE IdAppUser = @IdAppUser
 			AND DefaultContext = 1
@@ -448,6 +450,11 @@ BEGIN
 				)
 			AND IdEmailTemplateType = 26
 			AND a.Active = 'Y'
+			AND a.IdAccountGroup = @IdAccountGroup
+					AND (
+						a.IdAccount = @IdAccount
+						OR a.IdAccount = 0
+						OR a.AccountHierarchy LIKE @AccountHierarchy + '%')
 		
 		UNION
 		
@@ -469,12 +476,18 @@ BEGIN
 		FROM [dbo].PrintDocuments P WITH (NOLOCK)
 		LEFT JOIN [dbo].Listing_PrintDocuments LP WITH (NOLOCK) ON LP.IdPrintDocument = P.IdDocument
 		LEFT JOIN Appuser AP WITH (NOLOCK) ON P.IdAppuser = AP.IdAppUser
+		LEFT JOIN [dbo].vw_AppUser_AppUserContexts AA ON AP.IdAppuser = AA.IdAppUser
+			AND AA.DefaultContext = 1
 		WHERE (
 				P.IdAppuser = @IdAppUser
 				OR @Adminuser = 1
 				)
 			AND ISNULL(P.Active, 'Y') = 'Y'
 			AND LP.IdPrintDocument IS NULL
+			AND AA.IdAccountGroup = @IdAccountGroup
+					AND (
+						AA.IdAccount = @IdAccount
+						OR AA.AccountHierarchy LIKE @AccountHierarchy + '%')			
 	END
 END
 
