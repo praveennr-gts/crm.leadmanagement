@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetEmailTemplates') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetEmailTemplates
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetEmailTemplates] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetEmailTemplates] @IdAppUserContext INT
 	,@IdEmailTemplateType INT = 20
 	,@SearchTerm VARCHAR(128) = NULL
 	,@IsShared BIT = NULL
@@ -52,6 +48,7 @@ BEGIN
 		,useTemplateStudio CHAR(1)
 		,ShareType TINYINT
 		,SocialMediaShareImageUrl VARCHAR(500)
+		,SourceTemplateId INT
 		)
 	DECLARE @DistinctTemplates TABLE (
 		IdEmailTemplate INT
@@ -72,6 +69,7 @@ BEGIN
 		,useTemplateStudio CHAR(1)
 		,ShareType TINYINT
 		,SocialMediaShareImageUrl VARCHAR(500)
+		,SourceTemplateId INT
 		,RowNumber INT
 		)
 
@@ -184,6 +182,7 @@ BEGIN
 				ELSE 2
 				END AS 'ShareType'
 			,SocialMediaShareImageUrl
+			,SourceTemplateId
 		FROM dbo.EmailTemplate a WITH (NOLOCK)
 		LEFT JOIN (
 			SELECT IdEmailTemplate
@@ -335,6 +334,7 @@ BEGIN
 				ELSE 2
 				END AS 'ShareType'
 			,SocialMediaShareImageUrl
+			,SourceTemplateId
 		FROM dbo.EmailTemplate a WITH (NOLOCK)
 		LEFT JOIN (
 			SELECT IdEmailTemplate
@@ -511,6 +511,7 @@ BEGIN
 				ELSE 2
 				END AS 'ShareType'
 			,SocialMediaShareImageUrl
+			,SourceTemplateId
 		FROM dbo.EmailTemplate a WITH (NOLOCK)
 		LEFT JOIN (
 			SELECT IdEmailTemplate
@@ -674,6 +675,7 @@ BEGIN
 			,useTemplateStudio
 			,ShareType
 			,SocialMediaShareImageUrl
+			,SourceTemplateId
 			,ROW_NUMBER() OVER (
 				ORDER BY NAME ASC
 				) AS RowNumber
@@ -700,6 +702,7 @@ BEGIN
 			,useTemplateStudio
 			,ShareType
 			,SocialMediaShareImageUrl
+			,SourceTemplateId
 			,ROW_NUMBER() OVER (
 				ORDER BY DateModified DESC
 				) RowNumber
@@ -726,6 +729,7 @@ BEGIN
 			,useTemplateStudio
 			,ShareType
 			,SocialMediaShareImageUrl
+			,SourceTemplateId
 			,ROW_NUMBER() OVER (
 				ORDER BY CASE 
 						WHEN @SortByColumnChange = 0
@@ -762,6 +766,7 @@ BEGIN
 			ELSE 1
 			END IsFavorite
 		,SocialMediaShareImageUrl
+		,SourceTemplateId
 		,RowNumber
 	FROM @DistinctTemplates T
 	LEFT JOIN FavoriteEmailTemplates F WITH (NOLOCK) ON T.IdEmailTemplate = F.IdEmailTemplate

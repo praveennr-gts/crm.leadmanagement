@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_CreateEmailTemplates') IS NOT NULL
-	DROP PROCEDURE usp_CRM_CreateEmailTemplates
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_CreateEmailTemplates] @IdAccount INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateEmailTemplates] @IdAccount INT
 	,@IdAccountGroup INT
 	,@IdAgent VARCHAR(50)
 	,@Name VARCHAR(200)
@@ -26,6 +22,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateEmailTemplates] @IdAccount INT
 	,@PreviewImageUrl VARCHAR(500) = ''
 	,@ReturnResult BIT = 1
 	,@SocialMediaShareImageUrl VARCHAR(500) = ''
+	,@SourceTemplateId INT = NULL
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -73,6 +70,7 @@ BEGIN
 		,AccountHierarchy
 		,PreviewImageUrl
 		,SocialMediaShareImageUrl
+		,SourceTemplateId
 		)
 	VALUES (
 		@IdAccount
@@ -103,6 +101,7 @@ BEGIN
 		,@AccountHierarchy
 		,@PreviewImageUrl
 		,@SocialMediaShareImageUrl
+		,@SourceTemplateId
 		)
 
 	SET @IdEmailTemplate = SCOPE_IDENTITY()
@@ -133,7 +132,6 @@ BEGIN
 
 	RETURN @IdEmailTemplate
 END
-
 GO
 
 GRANT EXEC
