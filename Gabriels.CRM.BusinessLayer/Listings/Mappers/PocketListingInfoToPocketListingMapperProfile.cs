@@ -197,7 +197,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 										 src.SourceListingInfo["Channel"] != null
 							? src.SourceListingInfo["Channel"]
 							: string.Empty;
-						string codeListingType = channel.Split('|').Length > 0 ? channel.Split('|')[1] : "";
+						string codeListingType = !string.IsNullOrEmpty(channel) && channel.Split('|').Length > 1 ? channel.Split('|')[1] : "";
 						if (codeListingType.Length > 0)
 						{
 							codeListingType = codeListingType.Substring(0, 1).ToLower();
@@ -378,7 +378,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					map =>
 						map.ResolveUsing(
 							src =>
-								src.SourceListingInfo.ContainsKey("PricePer") && src.SourceListingInfo["PricePer"] != null
+								src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("PricePer") && src.SourceListingInfo["PricePer"] != null
 									? src.SourceListingInfo["PricePer"]
 									: string.Empty))
 				.ForMember(dst => dst.PropertyThumbnail, map =>
