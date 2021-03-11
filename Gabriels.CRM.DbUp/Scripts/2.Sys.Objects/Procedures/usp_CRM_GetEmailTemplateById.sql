@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetEmailTemplateById') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetEmailTemplateById
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetEmailTemplateById] @IdEmailTemplate INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetEmailTemplateById] @IdEmailTemplate INT
 	,@IdAppUserContext INT = NULL
 	,@IdAgents NVarCharTVP READONLY
 AS
@@ -22,6 +18,8 @@ BEGIN
 		,@ListingDocumentSharing BIT = 0
 		,@AuthenticationToken VARCHAR(500)
 		,@IdRole INT
+		,@CheckEnableCrossMarketing BIT = 0
+		,@IdListing NVARCHAR(300)
 
 	SELECT @IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
@@ -43,6 +41,26 @@ BEGIN
 	IF EXISTS (
 			SELECT 1
 			FROM AppUser_Features
+			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue(Features, 'enableCrossMarketing') = 'true'
+				AND IdAppuser = @IdAppUser
+			)
+		OR EXISTS (
+			SELECT 1
+			FROM Configuration_Feature
+			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'enableCrossMarketing') = 'true'
+				AND IdAccountGroup = @IdAccountgroup
+				AND (
+					IdAccount = @IdAccount
+					OR IdAccount = 0
+					)
+			)
+	BEGIN
+		SET @CheckEnableCrossMarketing = 1
+	END
+
+	IF EXISTS (
+			SELECT 1
+			FROM AppUser_Features
 			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue(Features, 'enableListingDocumentsSharing') = 'true'
 				AND IdAppuser = @IdAppUser
 			)
@@ -55,6 +73,10 @@ BEGIN
 			SET @ListingDocumentSharing = 1
 		END
 	END
+
+	SELECT @IdListing = IdListing
+	FROM EmailTemplate WITH (NOLOCK)
+	WHERE IdEmailTemplate = @IdEmailTemplate
 
 	IF @IdAccount IS NOT NULL
 	BEGIN
@@ -75,7 +97,10 @@ BEGIN
 				WHEN (
 						CreatedBy = ISNULL(@IdAgent, '')
 						OR (
-							@ListingDocumentSharing = 1
+							(
+								@ListingDocumentSharing = 1
+								OR @CheckEnableCrossMarketing = 1
+								)
 							AND CreatedBy IN (
 								SELECT ISNULL(CASE 
 											WHEN (VALUE LIKE '%-a-%')
@@ -83,6 +108,25 @@ BEGIN
 											ELSE VALUE
 											END, '')
 								FROM @IdAgents
+								)
+							)
+						OR (
+							@CheckEnableCrossMarketing = 1
+							AND (
+								CreatedBy IN (
+									SELECT IdAgent
+									FROM AppUser_Contexts
+									WHERE IdAppuser IN (
+											SELECT IdAppuser
+											FROM CrossMarketing_Listings_Users
+											WHERE IdCrossMarketingListing IN (
+													SELECT IdCrossMarketingListing
+													FROM CrossMarketing_Listings
+													WHERE IdAppuser = @IdAppuser
+													)
+											)
+									)
+								OR CML.IsSharedGlobally = 1
 								)
 							)
 						)
@@ -93,6 +137,7 @@ BEGIN
 						OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 						OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
 						OR @ListingDocumentSharing = 1
+						OR @CheckEnableCrossMarketing = 1
 						)
 					THEN 'Y'
 				WHEN @AuthenticationToken = '0E6350F5-A2BD-4746-8D56-B3D30A74FC78'
@@ -120,6 +165,7 @@ BEGIN
 		LEFT JOIN RegionAccountsLink RAL WITH (NOLOCK) ON RAL.IdRegion = ETS.IdRegion
 		LEFT JOIN Cache_ParentAccounts CPA WITH (NOLOCK) ON RAL.IdAccountGroup = CPA.IdAccountGroup
 			AND RAL.IdAccount = CPA.IdAccount
+		LEFT JOIN CrossMarketing_Listings CML WITH (NOLOCK) ON CML.IdListing = @IdListing
 		WHERE a.IdEmailTemplate = @IdEmailTemplate
 			AND (
 				(
@@ -129,6 +175,7 @@ BEGIN
 						OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 						OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
 						OR @ListingDocumentSharing = 1
+						OR @CheckEnableCrossMarketing = 1
 						OR (
 							1 = CASE 
 								WHEN ISNULL(ETS.IdAccount, '') <> ''
@@ -172,7 +219,7 @@ BEGIN
 								ELSE 0
 								END
 							)
-							OR b.IdAppUser = @IdAppUser
+						OR b.IdAppUser = @IdAppUser
 						)
 					AND a.IdAccountGroup = @IdAccountGroup
 					AND (
@@ -181,7 +228,10 @@ BEGIN
 						OR IsShared = 1
 						OR ETS.IdTemplate = a.IdEmailTemplate
 						OR (
-							@ListingDocumentSharing = 1
+							(
+								@ListingDocumentSharing = 1
+								OR @CheckEnableCrossMarketing = 1
+								)
 							AND CreatedBy IN (
 								SELECT ISNULL(CASE 
 											WHEN (VALUE LIKE '%-a-%')
@@ -189,6 +239,25 @@ BEGIN
 											ELSE VALUE
 											END, '')
 								FROM @IdAgents
+								)
+							)
+						OR (
+							@CheckEnableCrossMarketing = 1
+							AND (
+								CreatedBy IN (
+									SELECT IdAgent
+									FROM AppUser_Contexts
+									WHERE IdAppuser IN (
+											SELECT IdAppuser
+											FROM CrossMarketing_Listings_Users
+											WHERE IdCrossMarketingListing IN (
+													SELECT IdCrossMarketingListing
+													FROM CrossMarketing_Listings
+													WHERE IdAppuser = @IdAppuser
+													)
+											)
+									)
+								OR CML.IsSharedGlobally = 1
 								)
 							)
 						)

@@ -1,7 +1,5 @@
 ﻿using Castle.Core.Internal;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
-using Gabriels.CRM.DataAccessLayer.Entities.Common;
-using Gabriels.CRM.DataAccessLayerContracts.Account;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -48,25 +46,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Processsors
 			_accountBL = accountBL;
 		}
 
-		public async Task ProcessAsync(IEnumerable<Contact> contacts)
+		public async Task ProcessAsync(Contact contact)
 		{
-			if (!contacts.IsNullOrEmpty())
+			var secondaryOwner = ownerSelector(contact.SecondaryOwners);
+
+			var appUser = (await _accountBL.GetApplicationUsersByIdsAsync(new List<int> { secondaryOwner.IdAppUser })).FirstOrDefault();
+
+			if (appUser != null)
 			{
-				var contactOwnerCollection = contacts.Select(item => new { Contact = item, SecondaryOwner = ownerSelector(item.SecondaryOwners) }).Where(item => item.SecondaryOwner != null);
-
-				var idAppUsers = contactOwnerCollection.Select(item => item.SecondaryOwner.IdAppUser).Distinct();
-
-				var appUsersDictionary = (await _accountBL.GetApplicationUsersByIdsAsync(idAppUsers)).Distinct().ToDictionary(appUser => appUser.IdAppUser, value => value);
-
-				foreach (var contactOwner in contactOwnerCollection)
-				{
-					if (appUsersDictionary.ContainsKey(contactOwner.SecondaryOwner.IdAppUser))
-					{
-						var appUser = appUsersDictionary[contactOwner.SecondaryOwner.IdAppUser];
-						contactOwner.Contact.Consultant = $"{appUser.FirstName} {appUser.LastName}";
-					}
-				}
+				contact.Consultant = $"{appUser.FirstName} {appUser.LastName}".Trim();
 			}
+
 		}
 
 		public async Task ProcessAsync(IEnumerable<Contact> contacts, IEnumerable<ContactAssignment> contactAssignments)

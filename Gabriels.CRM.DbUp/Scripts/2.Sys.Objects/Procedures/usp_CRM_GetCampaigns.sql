@@ -431,27 +431,64 @@ BEGIN
 		SELECT a.IdCampaign
 			,b.IdDripMarketingWorkflow
 			,COUNT(*) AS 'MaxSequence'
-		INTO #CampaignReciptient
+		INTO #CampaignReciptientFilter
 		FROM dbo.Campaign a
 		INNER JOIN dbo.Campaign_DripMarketing b ON a.IdCampaign = b.idcampaign
 		INNER JOIN dbo.DripMarketingWorkflow c ON b.IdDripMarketingWorkflow = c.IdDripMarketingWorkflow
 		INNER JOIN dbo.DripMarketingWorkflowtask d ON c.IdDripMarketingWorkflow = d.IdDripMarketingWorkflow
-		WHERE EXISTS (
-				SELECT *
-				FROM dbo.Calendarevent ca
-				WHERE idcampaign = a.IdCampaign
-					AND d.IdDripMarketingWorkflowTask = ca.IdDripMarketingWorkflowTask
-				)
-			OR EXISTS (
-				SELECT *
-				FROM dbo.Queue_DripEmail qd
-				WHERE idcampaign = a.IdCampaign
-					AND d.IdDripMarketingWorkflowTask = qd.IdDripMarketingWorkflowTask
-				)
-			AND a.Active = 'Y'
+		WHERE a.Active = 'Y'
 			AND a.IdCampaignType = 50
 		GROUP BY a.IdCampaign
 			,b.IdDripMarketingWorkflow
+
+		SELECT DISTINCT a.IdCampaign
+			,a.IdDripMarketingWorkflow
+			,a.MaxSequence
+		INTO #CampaignReciptientcalendar
+		FROM #CampaignReciptientFilter a
+		INNER JOIN DripMarketingWorkflowtask b ON a.IdDripMarketingWorkflow = b.IdDripMarketingWorkflow
+		WHERE EXISTS (
+				SELECT *
+				FROM dbo.Calendarevent ca
+				WHERE ca.idcampaign = a.IdCampaign
+					AND b.IdDripMarketingWorkflowTask = ca.IdDripMarketingWorkflowTask
+				)
+
+		SELECT DISTINCT a.IdCampaign
+			,a.IdDripMarketingWorkflow
+			,a.MaxSequence
+		INTO #CampaignReciptientemail
+		FROM #CampaignReciptientFilter a
+		INNER JOIN DripMarketingWorkflowtask b ON a.IdDripMarketingWorkflow = b.IdDripMarketingWorkflow
+		WHERE EXISTS (
+				SELECT *
+				FROM dbo.Queue_DripEmail qd
+				WHERE qd.idcampaign = a.IdCampaign
+					AND b.IdDripMarketingWorkflowTask = qd.IdDripMarketingWorkflowTask
+				)
+
+		CREATE TABLE #CampaignReciptient (
+			IdCampaign INT
+			,IdDripMarketingWorkflow INT
+			,MaxSequence INT
+			)
+
+		INSERT INTO #CampaignReciptient (
+			IdCampaign
+			,IdDripMarketingWorkflow
+			,MaxSequence
+			)
+		SELECT IdCampaign
+			,IdDripMarketingWorkflow
+			,MaxSequence
+		FROM #CampaignReciptientcalendar
+		
+		UNION
+		
+		SELECT IdCampaign
+			,IdDripMarketingWorkflow
+			,MaxSequence
+		FROM #CampaignReciptientemail
 
 		SELECT IdCampaign = a.IdCampaign
 			,CampaignName = a.Name
@@ -476,7 +513,8 @@ BEGIN
 		INNER JOIN dbo.DripMarketingWorkflow h ON g.IdDripMarketingWorkflow = h.IdDripMarketingWorkflow
 		INNER JOIN #CampaignReciptient i ON h.IdDripMarketingWorkflow = i.IdDripMarketingWorkflow
 			AND i.IdCampaign = a.IdCampaign
-		LEFT JOIN dbo.vw_AppUser_AppUserContexts AUP ON a.IdAppUser = AUP.IdAppuser AND AUP.ActiveContext = 1
+		LEFT JOIN dbo.vw_AppUser_AppUserContexts AUP ON a.IdAppUser = AUP.IdAppuser
+			AND AUP.ActiveContext = 1
 		LEFT JOIN ContactSecondaryOwners CS WITH (NOLOCK) ON CS.IdContact = c.IdContact
 			AND @IsSecondaryOwners = 1
 		LEFT JOIN @ChildRoles CR ON CR.IdAgent = CS.IdAgent

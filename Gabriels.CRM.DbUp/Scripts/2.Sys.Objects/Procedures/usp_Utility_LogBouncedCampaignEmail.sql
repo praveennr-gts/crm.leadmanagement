@@ -14,10 +14,10 @@ BEGIN
 		,@Email VARCHAR(200)
 
 	SELECT @IdContact = CE.IdContact
-			FROM CampaignEmail CE WITH (NOLOCK)
-			INNER JOIN Contact C ON CE.IdContact = C.IdContact
-			WHERE CE.IdMessage = @IdMessage AND C.Active = 1
-			
+	FROM CampaignEmail CE WITH (NOLOCK)
+	INNER JOIN Contact C ON CE.IdContact = C.IdContact
+	WHERE CE.IdMessage = @IdMessage
+		AND C.Active = 1
 
 	IF @IdContact IS NOT NULL
 	BEGIN
@@ -32,6 +32,7 @@ BEGIN
 
 		SET SubscribedToEmails = 0
 		WHERE IdContact = @IdContact
+			AND @BounceType <> 'Undetermined'
 
 		INSERT INTO [Log_SESBounce] (
 			[IdMessage]
@@ -58,6 +59,7 @@ BEGIN
 						,83246
 						)
 					AND IdContact = @IdContact
+					AND @BounceType <> 'Undetermined'
 				)
 		BEGIN
 			SELECT @Email = ce.Email
@@ -97,6 +99,7 @@ BEGIN
 		END
 	END
 END
+
 GO
 
 GRANT EXEC

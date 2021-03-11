@@ -22,6 +22,7 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.Lead;
 
 // ReSharper disable once CheckNamespace
 namespace Gabriels.CRM.LeadManagement
@@ -122,13 +123,17 @@ namespace Gabriels.CRM.LeadManagement
 		private static void AddUserConfiguration(ApplicationUser user)
 		{
 			var configurationBL = Container.Resolve<IConfigurationBL>();
+			var leadStatsBL = Container.Resolve<ILeadStatsBL>();
+
+			var websiteName = user.Website.WebsiteUrl?.Replace("www.", string.Empty).Split('?')[0];
+			var leadType = AsyncPump.Run(() => leadStatsBL.GetLeadTypeAsync(user.IdAccountGroup, user.IdAccount, websiteName));
+			var leadTypeKvp = leadType.Select(t => new KeyValuePair<string, int>(t.Name, t.IdLeadType));
 
 			var statuses = AsyncPump.Run(() => configurationBL.GetContactStatusesAsync(user.CurrentContext.IdAppUserContext));
 
 			// add configuration
 			user.Configuration = configurationBL.GetConfiguration(user.UnparsedConfiguration,
-				JToken.FromObject(LeadController.GetLeadType(user.IdAccount, user.IdAccountGroup,
-					user.Website.WebsiteUrl?.Replace("www.", string.Empty).Split('?')[0])),
+				JToken.FromObject(leadTypeKvp),
 				JToken.FromObject(LeadController.GetLeadFlag(user.IdAccount, user.IdAccountGroup)),
 				JToken.FromObject(
 					statuses.Select(item => new KeyValuePair<string, int>(item.Name, item.IdContactStatus))),
