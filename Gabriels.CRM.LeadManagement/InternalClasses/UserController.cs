@@ -8,9 +8,11 @@ using System.Security.Cryptography;
 using System.Text;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Lead;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
@@ -91,8 +93,11 @@ namespace Gabriels.CRM.LeadManagement
 			int IdAccountGroup = currentUser.IdAccountGroup;
 			Website Website = currentUser.Website;
 			string WebsiteName = Website.WebsiteName;
-			return LeadController.GetLeadType(IdAccount, IdAccountGroup, WebsiteName = null);
+			var leadStatsBL = Container.Resolve<ILeadStatsBL>();
 
+			var leadType = AsyncPump.Run(() => leadStatsBL.GetLeadTypeAsync(currentUser.IdAccountGroup, currentUser.IdAccount));
+			var leadTypeKvp = leadType.Select(t => new KeyValuePair<string, int>(t.Name, t.IdLeadType)).ToList();
+			return leadTypeKvp;
 		}
 
 		public static string GetAgentCMSWebsiteUrl()

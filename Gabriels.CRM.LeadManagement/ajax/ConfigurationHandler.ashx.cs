@@ -4,6 +4,8 @@ using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.LeadManagement;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace LeadManagement.ajax
@@ -39,6 +41,7 @@ namespace LeadManagement.ajax
 		private const string GetListingEntryTypes = "GetListingEntryTypes";
 		private const string GetAlertTypes = "GetAlertTypes";
 		private const string GetLevelOfInterest = "GetLevelOfInterest";
+		private const string GetLeadTypeByContext = "GetLeadTypeByContext";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -392,6 +395,18 @@ namespace LeadManagement.ajax
 							levelOfInterest = await ConfigurationBL.GetLevelOfInterestAsync()
 						}
 					};
+				}
+				case GetLeadTypeByContext:
+				{
+					var leadTypes = await ConfigurationBL.GetLeadTypeByContextAsync();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								leadType = leadTypes.Select(lt => new KeyValuePair<string, int>(lt.Name, lt.IdLeadType))
+							}
+						};
 				}
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");

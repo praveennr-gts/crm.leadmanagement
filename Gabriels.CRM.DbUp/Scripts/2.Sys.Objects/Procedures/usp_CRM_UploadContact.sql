@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UploadContact] @IdAgent VARCHAR(50)
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_UploadContact] @IdAgent VARCHAR(50)
 	,@IdAccount INT
 	,@IdAccountGroup INT
 	,@IdAppUserContext INT = NULL
@@ -25,6 +28,7 @@ BEGIN
 			,@ConvertToLead BIT = 0
 			,@IdAppUser INT
 			,@IdLeadType INT
+			,@IdWebsite_ContactType INT = 0
 		DECLARE @Contacts_Changed TABLE (
 			IdContact INT
 			,IdAccountGroup INT
@@ -52,18 +56,23 @@ BEGIN
 		FROM Cache_ParentAccounts WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
-			
+
 		SELECT @IdLeadtype = IdLeadType
 		FROM Configuration_LeadTypes
 		WHERE [key] = 'contact-upload'
-		
-
 
 		SET @IdLeadtype = (
-			SELECT IdLeadType
-			FROM Configuration_LeadTypes
-			WHERE [key] = 'contact-upload'
-		)
+				SELECT IdLeadType
+				FROM Configuration_LeadTypes
+				WHERE [key] = 'contact-upload'
+				)
+
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM dbo.Configuration_Website_ContactTypes
+				WHERE IdWebsite = @IdWebsite
+				)
+			SET @IdWebsite_ContactType = @IdWebsite
 
 		SELECT @IdAgentAccount = IdAccount
 			,@IdAgentAppUser = IdAppUser
@@ -900,10 +909,7 @@ BEGIN
 		FROM #Contacts C
 		CROSS APPLY dbo.Split(IdContactType, '^') F
 		INNER JOIN Configuration_Website_ContactTypes CW WITH (NOLOCK) ON CW.IdContactType = F.[Value]
-			AND (
-				CW.IDWebsite = @IdWebsite
-				OR CW.IDWebsite = 0
-				)
+			AND CW.IdWebsite = @IdWebsite_ContactType
 			AND CW.[Enabled] = 1
 		WHERE ISNUMERIC(F.[Value]) = 1
 
@@ -936,10 +942,7 @@ BEGIN
 		FROM Contact_ContactTypes CCT WITH (NOLOCK)
 		INNER JOIN #Contacts C ON CCT.[NAME] = 'Residential Buyer'
 		LEFT JOIN ContactTypes CT WITH (NOLOCK) ON C.IdContact = CT.IdContact
-		INNER JOIN Configuration_Website_ContactTypes CWC WITH (NOLOCK) ON (
-				CWC.IdWebsite = @IdWebsite
-				OR CWC.IdWebsite = 0
-				)
+		INNER JOIN Configuration_Website_ContactTypes CWC WITH (NOLOCK) ON CWC.IdWebsite = @IdWebsite_ContactType
 			AND CWC.[Enabled] = 1
 			AND CCT.IdContactType = CWC.IdContactType
 		WHERE CT.IdContact IS NULL
@@ -1222,7 +1225,7 @@ BEGIN
 		FROM RenterPreference C
 		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
 		WHERE T.ActionType = 'INSERT'
-			OR ISNULL(T.Budget, 0.00) <> 0.00
+			OR ISNULL(T.RenterBudget, 0.00) <> 0.00
 
 		UPDATE CP
 		SET CP.Budget = AC.Budget
@@ -1281,7 +1284,6 @@ BEGIN
 			,@Message Error
 	END CATCH
 END
-
 GO
 
 GRANT EXEC

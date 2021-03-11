@@ -7,15 +7,27 @@ GO
 CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_DeleteContact] @IdContact INT
 	,@IdAppUserContext INT = NULL
 	,@IsAdminMode BIT = 0
+	,@markAsSpam BIT = 0
 AS
 BEGIN
 	DECLARE @IdAgent VARCHAR(50)
 		,@IdAppUser INT
+		,@IdAccountGroup INT
+		,@IdAccount INT
+		,@IdCampaign INT
+		,@Email VARCHAR(100)
 
 	SELECT @IdAgent = IdAgent
 		,@IdAppUser = IdAppUser
 	FROM AppUser_Contexts
 	WHERE IdAppUser = @IdAppUserContext
+
+	SELECT @IdAccountGroup = IdAccountGroup
+		,@IdAccount = IdAccount
+		,@Email = CE.Email
+	FROM dbo.Contact C
+	INNER JOIN ContactEmails CE ON C.IdContact = CE.IdContact
+	WHERE C.IdContact = @IdContact
 
 	IF EXISTS (
 			SELECT 1
@@ -120,7 +132,55 @@ BEGIN
 		DELETE
 		FROM dbo.LandlordListingPreference
 		WHERE IdContact = @IdContact
+	END
 
+	IF @markAsSpam = 1
+		AND NOT EXISTS (
+			SELECT 1
+			FROM dbo.SpamEmails
+			WHERE IdAccountGroup = @IdAccountGroup
+				AND IdAccount = @IdAccount
+				AND Email = @Email
+			)
+	BEGIN
+		INSERT INTO dbo.SpamEmails (
+			IdAccountGroup
+			,IdAccount
+			,Email
+			,DATETIME
+			,IdSpamRule
+			,Comments
+			)
+		SELECT IdAccountGroup
+			,IdAccount
+			,@Email
+			,GETDATE()
+			,0
+			,'Manual Mark as Spam'
+		FROM dbo.Contact
+		WHERE IdContact = @IdContact
+
+		--------------------------------------
+		-- Deactivate Campaigns & Events
+		--------------------------------------
+		SELECT IdCampaign
+		INTO #ActiveCampaigns
+		FROM dbo.Campaign
+		WHERE IdLead = @IdLead
+			AND Active = 'Y'
+
+		SELECT @IdCampaign = MIN(IdCampaign)
+		FROM #ActiveCampaigns
+
+		WHILE @IdCampaign IS NOT NULL
+		BEGIN
+			EXEC usp_CRM_UpdateCampaign @IdCampaign = @IdCampaign
+				,@Active = 'N'
+
+			SELECT @IdCampaign = MIN(IdCampaign)
+			FROM #ActiveCampaigns
+			WHERE IdCampaign > @IdCampaign
+		END
 	END
 END
 GO
