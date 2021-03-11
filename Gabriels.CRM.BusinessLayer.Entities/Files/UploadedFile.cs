@@ -25,5 +25,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Files
 		public bool AllowPaste { get; set; }
 		public bool AllowRename { get; set; }
 		public string Uploader { get; set; }
+		public bool HasSubfolders { get; set; }
 	}
 }

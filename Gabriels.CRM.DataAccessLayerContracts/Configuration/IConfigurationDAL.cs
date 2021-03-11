@@ -77,5 +77,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		Task<IEnumerable<AlertTypeInfo>> GetAlertTypesAsync(int idWebsite);
 		
 		Task<IEnumerable<LevelOfInterestInfo>> GetLevelOfInterestAsync(int idWebsite);
+
+		Task<IEnumerable<LeadTypeInfo>> GetLeadTypeByContextAsync(int idAppUserContext);
 	}
 }

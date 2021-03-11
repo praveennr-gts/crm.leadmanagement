@@ -208,5 +208,13 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 				IdWebsite = idWebsite
 			});
 		}
+
+		public async Task<IEnumerable<LeadTypeInfo>> GetLeadTypeByContextAsync(int idAppUserContext)
+		{
+			return await QueryAsync<LeadTypeInfo>("usp_Configuration_GetLeadTypeByContext", new
+			{
+				IdAppUserContext = idAppUserContext
+			});
+		}
 	}
 }

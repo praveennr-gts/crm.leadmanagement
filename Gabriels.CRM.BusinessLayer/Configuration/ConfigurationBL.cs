@@ -392,5 +392,34 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 			return Mapper.Map<IEnumerable<LevelOfInterest>>(result);
 		}
+
+		public async Task<IEnumerable<LeadType>> GetLeadTypeByContextAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var websiteName = user.Website.WebsiteUrl?.Replace("www.", string.Empty).Split('?')[0];
+
+			var idAccountGroup = user.IdAccountGroup;
+
+			var result = await _configurationDAL.GetLeadTypeByContextAsync(user.CurrentContext.IdAppUserContext);
+
+			var leadTypes = Mapper.Map<IEnumerable<LeadType>>(result);
+
+			if (leadTypes.Any())
+			{
+				var useWebsiteNameForWebLeadType = !string.IsNullOrEmpty(websiteName) &&
+															idAccountGroup != 10 &&
+															idAccountGroup != 170;
+				foreach (LeadType lt in leadTypes)
+				{
+					lt.Name = useWebsiteNameForWebLeadType && lt.IdLeadType == 10
+						? websiteName
+						: lt.Name;					
+				}
+			}
+
+			return leadTypes;
+		}
+
 	}
 }

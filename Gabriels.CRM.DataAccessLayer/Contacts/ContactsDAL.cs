@@ -293,19 +293,21 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			}));
 		}
 
-		public async Task<int> DeleteContactAsync(int? idAppUserContext, int idContact, bool isAdmin)
+		public async Task<int> DeleteContactAsync(int? idAppUserContext, int idContact, bool isAdmin, bool markAsSpam)
 		{
 			return idAppUserContext.HasValue
 				? await ExecuteAsync("usp_CRM_DeleteContact", new
 				{
 					IdAppUserContext = idAppUserContext.Value,
 					IdContact = idContact,
-					IsAdminMode = isAdmin
+					IsAdminMode = isAdmin,
+					MarkAsSpam = markAsSpam
 				})
 				: await ExecuteAsync("usp_CRM_DeleteContact", new
 				{
 					IdContact = idContact,
-					IsAdminMode = isAdmin
+					IsAdminMode = isAdmin,
+					MarkAsSpam = markAsSpam
 				});
 		}
 

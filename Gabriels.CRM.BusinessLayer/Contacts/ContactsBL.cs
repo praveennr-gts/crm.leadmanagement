@@ -601,7 +601,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				secondaryOwnerIdAppUsers, fields, 0, 1, "dateCreated", false);
 		}
 
-		public async Task<bool> DeleteContactAsync(int idContact, bool isAdminMode = false)
+		public async Task<bool> DeleteContactAsync(int idContact, bool isAdminMode = false, bool markAsSpam = false)
 		{
 			// validate contact
 			if (idContact <= 0)
@@ -641,7 +641,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				var initialShares = sharedIdAppUsers.Count;
 				sharedIdAppUsers.Remove(user.IdAppUser);
 				if (initialShares > sharedIdAppUsers.Count &&
-					await _contactsDAL.DeleteContactAsync(user.CurrentContext?.IdAppUserContext, idContact, false) > 0)
+					await _contactsDAL.DeleteContactAsync(user.CurrentContext?.IdAppUserContext, idContact, false, markAsSpam) > 0)
 				{
 					//update SharedIdAppUsers for both db and es
 					await UpdateContactSharedAgentAsync(idContact,
@@ -700,7 +700,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			}
 
 			// if possible, delete the contact from our db
-			isSuccessful = isSuccessful && await _contactsDAL.DeleteContactAsync(user.CurrentContext?.IdAppUserContext, idContact, isAdminMode) > 0;
+			isSuccessful = isSuccessful && await _contactsDAL.DeleteContactAsync(user.CurrentContext?.IdAppUserContext, idContact, isAdminMode, markAsSpam) > 0;
 
 			// if elastic search is enabled, delete the contact from ES too
 			if (isSuccessful)
@@ -1330,18 +1330,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				var renoRegions = regions as RenoRegion[] ?? regions.ToArray();
 				if (renoRegions.Any())
 				{
+					var preferenceLookup = contact.RenterPreference.ListingPreferences.ToLookup(x => x.CityRegionId);
 					foreach (var region in renoRegions)
 					{
-						var contactRenterPreference = contact.RenterPreference.ListingPreferences.FirstOrDefault(
-							preference => preference.CityRegionId == region.CityRegionId);
-						if (contactRenterPreference == null)
+						foreach (var preference in preferenceLookup[region.CityRegionId])
 						{
-							continue;
+							preference.City = region.City;
+							preference.State = region.StateAbbreviation;
+							preference.Country = region.CountryAbbreviation;
 						}
-
-						contactRenterPreference.City = region.City;
-						contactRenterPreference.State = region.StateAbbreviation;
-						contactRenterPreference.Country = region.CountryAbbreviation;
 					}
 				}
 			}
@@ -1358,18 +1355,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				var renoRegions = regions as RenoRegion[] ?? regions.ToArray();
 				if (renoRegions.Any())
 				{
+					var preferenceLookup = contact.SellerPreference.ListingPreferences.ToLookup(x => x.CityRegionId);
 					foreach (var region in renoRegions)
 					{
-						var contactSellerPreference = contact.SellerPreference.ListingPreferences.FirstOrDefault(
-							preference => preference.CityRegionId == region.CityRegionId);
-						if (contactSellerPreference == null)
+						foreach (var preference in preferenceLookup[region.CityRegionId])
 						{
-							continue;
+							preference.City = region.City;
+							preference.State = region.StateAbbreviation;
+							preference.Country = region.CountryAbbreviation;
 						}
-
-						contactSellerPreference.City = region.City;
-						contactSellerPreference.State = region.StateAbbreviation;
-						contactSellerPreference.Country = region.CountryAbbreviation;
 					}
 				}
 			}
@@ -1386,18 +1380,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				var renoRegions = regions as RenoRegion[] ?? regions.ToArray();
 				if (renoRegions.Any())
 				{
+					var preferenceLookup = contact.LandlordPreference.ListingPreferences.ToLookup(x => x.CityRegionId);
 					foreach (var region in renoRegions)
 					{
-						var contactLandlordPreference = contact.LandlordPreference.ListingPreferences.FirstOrDefault(
-							preference => preference.CityRegionId == region.CityRegionId);
-						if (contactLandlordPreference == null)
+						foreach (var preference in preferenceLookup[region.CityRegionId])
 						{
-							continue;
+							preference.City = region.City;
+							preference.State = region.StateAbbreviation;
+							preference.Country = region.CountryAbbreviation;
 						}
-
-						contactLandlordPreference.City = region.City;
-						contactLandlordPreference.State = region.StateAbbreviation;
-						contactLandlordPreference.Country = region.CountryAbbreviation;
 					}
 				}
 			}
