@@ -1330,10 +1330,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				var renoRegions = regions as RenoRegion[] ?? regions.ToArray();
 				if (renoRegions.Any())
 				{
-					var preferenceLookup = contact.RenterPreference.ListingPreferences.ToLookup(x => new { x.CityRegionId });
+					var preferenceLookup = contact.RenterPreference.ListingPreferences.ToLookup(x => x.CityRegionId);
 					foreach (var region in renoRegions)
 					{
-						foreach (var preference in preferenceLookup[new { region.CityRegionId }])
+						foreach (var preference in preferenceLookup[region.CityRegionId])
 						{
 							preference.City = region.City;
 							preference.State = region.StateAbbreviation;
@@ -1355,10 +1355,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				var renoRegions = regions as RenoRegion[] ?? regions.ToArray();
 				if (renoRegions.Any())
 				{
-					var preferenceLookup = contact.SellerPreference.ListingPreferences.ToLookup(x => new { x.CityRegionId });
+					var preferenceLookup = contact.SellerPreference.ListingPreferences.ToLookup(x => x.CityRegionId);
 					foreach (var region in renoRegions)
 					{
-						foreach (var preference in preferenceLookup[new { region.CityRegionId }])
+						foreach (var preference in preferenceLookup[region.CityRegionId])
 						{
 							preference.City = region.City;
 							preference.State = region.StateAbbreviation;
@@ -1380,10 +1380,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				var renoRegions = regions as RenoRegion[] ?? regions.ToArray();
 				if (renoRegions.Any())
 				{
-					var preferenceLookup = contact.LandlordPreference.ListingPreferences.ToLookup(x => new { x.CityRegionId });
+					var preferenceLookup = contact.LandlordPreference.ListingPreferences.ToLookup(x => x.CityRegionId);
 					foreach (var region in renoRegions)
 					{
-						foreach (var preference in preferenceLookup[new { region.CityRegionId }])
+						foreach (var preference in preferenceLookup[region.CityRegionId])
 						{
 							preference.City = region.City;
 							preference.State = region.StateAbbreviation;
