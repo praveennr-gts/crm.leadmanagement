@@ -94,68 +94,6 @@ namespace Gabriels.CRM.LeadManagement
 		}
 
 		#endregion
-
-		#region AddTemplate
-		public static int AddTemplate(string Name,
-			int IdEmailTemplateGroup,
-			string DefaultCC,
-			string DefaultBCC,
-			string UseTemplateStudio,
-			string Subject,
-			string Body,
-			int IdEmailTemplateType,
-			int? NoOfPages,
-			string IdListing = null,
-			string AdditionalData = null,
-			string SocialMediaShareImageUrl = null)
-		{
-
-			var currentUser = AuthenticationManager.CurrentUser;
-			//int IdAppUser = currentUser.IdAppUser;
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-			string IdAgent = currentUser.IdAgent;
-			int IdAppUser = currentUser.IdAppUser;
-			SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdAccount", IdAccount),
-												new SqlParameter("@IdAccountGroup", IdAccountGroup),
-												new SqlParameter("@IdAgent", IdAgent),
-												new SqlParameter("@Name", Name),
-												new SqlParameter("@IdEmailTemplateGroup", IdEmailTemplateGroup),
-												new SqlParameter("@IdEmailTemplateType", IdEmailTemplateType),
-												new SqlParameter("@DefaultCC", DefaultCC),
-												new SqlParameter("@DefaultBCC", DefaultBCC),
-												new SqlParameter("@useTemplateStudio", UseTemplateStudio ),
-												new SqlParameter("@Subject", Subject),
-												new SqlParameter("@Body", Body),
-												new SqlParameter("@IdListing", IdListing),
-												new SqlParameter("@NoOfPages", NoOfPages),
-												new SqlParameter("@IdAppuser", IdAppUser),
-												new SqlParameter("@AdditionalData", AdditionalData),
-												new SqlParameter("@SocialMediaShareImageUrl", SocialMediaShareImageUrl)
-											};
-
-			try
-			{
-				ExceptionLogger.LogInfo(new CRMException("usp_CRM_CreateEmailTemplates " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
-				DataSet newTemplate = DbHelperSQL.RunProcedure("usp_CRM_CreateEmailTemplates", parameters, "Template");
-				if (newTemplate != null)
-				{
-					DataRow row = newTemplate.Tables[0].Rows[0];
-					return Convert.ToInt32(row["IdEmailTemplate"]);
-				}
-
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("AddTemplate IdAccount {0} ", IdAccount), ex));
-
-			}
-			return -1;
-		}
-		#endregion
-
 		
 		#region Delete Template
 		public static bool DeleteTemplate(int IdEmailTemplate)
