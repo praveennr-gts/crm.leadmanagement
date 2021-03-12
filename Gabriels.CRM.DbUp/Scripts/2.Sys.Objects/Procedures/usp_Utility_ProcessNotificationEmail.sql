@@ -555,7 +555,6 @@ BEGIN
 				OR cwp.IdWebsite IS NULL
 				)
 			AND cr.IdWebsite IS NULL
-			OR a.IdNotificationEmail = 684388
 
 		UPDATE a
 		SET a.ProcessStatus = 2
