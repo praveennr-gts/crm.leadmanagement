@@ -4,12 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetLeadActivities') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetLeadActivities
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetLeadActivities] ---1475542
-	@IdLead INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetLeadActivities] @IdLead INT
 AS
 BEGIN
 	DECLARE @IdWebsite INT
@@ -54,11 +49,19 @@ BEGIN
 			ELSE ap.FirstName + ' ' + ap.LastName
 			END
 		,HasEmailPreviewData = CASE 
-			WHEN a.IdCampaignEmail IS NOT NULL AND a.ActivityType <> 1160
+			WHEN a.IdCampaignEmail IS NOT NULL
+				AND a.ActivityType <> 1160
+				THEN 1
+			ELSE 0
+			END
+		,AllowsReply = CASE 
+			WHEN a.ActivityType = 1150
+				AND L.IdNotificationEmail_Reply IS NULL
 				THEN 1
 			ELSE 0
 			END
 	FROM dbo.LeadActivity a
+	LEFT JOIN RequestLeadUpdateActivityLog L WITH (NOLOCK) ON L.IdLeadActivity = A.IdLeadActivity
 	LEFT JOIN dbo.CampaignEmail b WITH (NOLOCK) ON a.IdCampaignEmail = b.IdCampaignEmail
 	INNER JOIN dbo.Lead c WITH (NOLOCK) ON a.IdLead = c.IdLead
 	INNER JOIN dbo.Contact d WITH (NOLOCK) ON c.IdContact = d.IdContact
@@ -71,9 +74,7 @@ BEGIN
 	ORDER BY a.DateCreated DESC
 END
 
-
 GO
-
 GRANT EXEC
-	ON [dbo].usp_CRM_GetLeadActivities
+	ON [dbo].[usp_CRM_GetLeadActivities]
 	TO [crm]
