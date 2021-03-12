@@ -407,6 +407,7 @@ BEGIN
 			,ActionUrl VARCHAR(500)
 			,IdNotificationPreference INT
 			,TemplateHeaderLogoDark VARCHAR(500)
+			,ReplyTo VARCHAR(500)
 			)
 
 		INSERT INTO @NotificationType_Leads (
@@ -434,6 +435,7 @@ BEGIN
 			,ActionUrl
 			,IdNotificationPreference
 			,TemplateHeaderLogoDark
+			,ReplyTo
 			)
 		SELECT DISTINCT IdNotificationEmail = a.IdNotificationEmail
 			,IdAccount = c.IdAccount
@@ -484,6 +486,7 @@ BEGIN
 				END
 			,IdNotificationPreference = ISNULL(j.IdNotificationPreference, 1)
 			,TemplateHeaderLogoDark = REPLACE(g.TemplateHeaderLogo, '/bright/', '/dark/')
+			,ReplyTo = 'http://' + u.WebsiteUrl + '/ContactDetail/' + CONVERT(VARCHAR, b.IdContact) + '?action=reply-mail&mailto=' + ce.Email + '&subject=Your inquiry on ' + ISNULL(lra.Address1, rl.Title)
 		FROM dbo.Queue_EmailNotification a WITH (NOLOCK)
 		INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
 		INNER JOIN dbo.Contact c WITH (NOLOCK) ON b.IdContact = c.IdContact
@@ -525,6 +528,17 @@ BEGIN
 			AND c.IdAccount = bo.IdAccount
 		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = h.ClientIdWebSite
 		LEFT JOIN dbo.Configuration_RedisClients cr WITH (NOLOCK) ON cr.IdWebsite = h.ClientIdWebSite
+		LEFT JOIN (
+			SELECT IdLead
+				,IdRecord
+				,Address1
+				,ROW_NUMBER() OVER (
+					PARTITION BY IdLead ORDER BY IdLeadRecordAssociation DESC
+					) AS RowNum
+			FROM LeadRecordAssociation
+			) lra ON b.IdLead = lra.IdLead
+			AND lra.RowNum = 1
+		LEFT JOIN dbo.RecordLookup rl ON lra.IdRecord = rl.IdRecord
 		WHERE a.ProcessStatus = (
 				SELECT IdEmailProcessStatus
 				FROM Configuration_EmailProcessStatus
@@ -541,6 +555,7 @@ BEGIN
 				OR cwp.IdWebsite IS NULL
 				)
 			AND cr.IdWebsite IS NULL
+			OR a.IdNotificationEmail = 684388
 
 		UPDATE a
 		SET a.ProcessStatus = 2
