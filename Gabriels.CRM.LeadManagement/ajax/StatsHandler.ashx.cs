@@ -69,14 +69,13 @@ namespace LeadManagement.ajax
 	                    bool eof;
 	                    latestLeadMessages.AddRange((latestLeadMessage).Skip((pageNumber - 1) * 10));
 
-	                    if (latestLeadMessage.Count > 10)
+	                    if (latestLeadMessages.Count > 10)
 	                    {
-		                    latestLeadMessages = latestLeadMessage.Take(10).ToList();
+		                    latestLeadMessages = latestLeadMessages.Take(10).ToList();
 		                    eof = false;
 	                    }
 	                    else
 	                    {
-		                    latestLeadMessages = latestLeadMessage.Take(latestLeadMessage.Count).ToList();
 		                    eof = true;
 	                    }
 
