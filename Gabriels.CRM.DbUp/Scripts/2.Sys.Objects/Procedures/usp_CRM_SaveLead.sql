@@ -36,6 +36,8 @@ CREATE OR ALTER PROCEDURE  [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@AppointmentType NVARCHAR(64) = NULL
 	,@IsFromMobileApp BIT = 0
 	,@IdMLS NVARCHAR(100) = NULL
+	,@Notes NVARCHAR(MAX) = NULL
+	,@ContactTypeName VARCHAR(300) = NULL
 AS
 BEGIN
 	-------------------------------------------------------------------------------------------------------------------------
@@ -100,6 +102,7 @@ BEGIN
 		,@ClientIdWebsite INT
 		,@BrokerEmail NVARCHAR(100)
 		,@IdListing_ThirdParty NVARCHAR(50)
+		,@IdAppuser INT 
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -935,6 +938,60 @@ BEGIN
 	
 				SET @IdContact = SCOPE_IDENTITY()
 
+				IF(ISNULL(@Tag,'')<>'')
+				BEGIN
+					SELECT [Value] as TagName INTO #TagValue
+					FROM [dbo].[Split] (@Tag, ',') 
+
+					IF(ISNULL(@ContactIdAgent ,'') <> '')
+					BEGIN
+					SET @IdAppuser = (SELECT DISTINCT TOP 1 IdAppuser FROM AppUser_Contexts WHERE IdAgent = @ContactIdAgent AND IsDefault = 1)
+
+					DECLARE @Tags nvarchartvp
+
+					INSERT INTO @Tags
+					SELECT TagName
+					FROM #TagValue
+
+					EXEC [usp_Utility_AddTagsIfMissing] @IdAppUser = @IdAppuser
+						,@Tags = @Tags
+
+					SELECT b.IdTag,TagName INTO #IdTagValue
+					FROM #TagValue a
+					INNER JOIN Configuration_Tags b
+					ON LTRIM(RTRIM(a.TagName)) = LTRIM(RTRIM(b.[Name]))
+					WHERE b.IdAppuser = @IdAppuser
+
+					INSERT INTO dbo.ContactTag (
+						IdContact
+						,IdTag
+						,Active
+						)
+					SELECT @IdContact
+							,IdTag
+							,1
+					FROM #IdTagValue
+					WHERE ISNULL(IdTag,'') <> ''
+
+					END
+
+				END
+
+				IF ISNULL(@Notes,'') <> ''
+				BEGIN
+				INSERT INTO Contact_Note
+				(
+					IdContact
+					,Note
+					,DateCreated
+					,IdUser
+				)
+				SELECT @IdContact	
+					,@Notes
+					,GETDATE()
+					,@IdAppuser
+				END
+
 				INSERT INTO ContactPhones (
 					Idcontact
 					,IdPhoneType
@@ -958,6 +1015,7 @@ BEGIN
 					,@Email
 					,0
 					,1
+
 
 				IF @IdTag > 1
 					INSERT INTO dbo.ContactTag (
@@ -1066,6 +1124,27 @@ BEGIN
 					FROM Configuration_LeadConversion_ContactTypes
 					WHERE IdWebsite = 0
 						AND IdChannel = @IdChannel
+						AND ISNULL(@ContactTypeName,'') = ''
+
+					IF(ISNULL(@ContactTypeName,'') <> '')
+					BEGIN
+						SELECT @IdContactType = IdContactType
+						FROM Contact_ContactTypes
+						WHERE [Name] = @ContactTypeName
+
+						IF NOT EXISTS (
+								SELECT TOP 1 1
+								FROM dbo.ContactTypes WITH (NOLOCK)
+								WHERE IdContact = @IdContact
+									AND IdContactType = @IdContactType
+								)
+							INSERT INTO ContactTypes (
+								Idcontact
+								,IdContactType
+								)
+							SELECT @IdContact
+								,@IdContactType			
+					END
 
 					IF @IdContactType IS NOT NULL
 					BEGIN
