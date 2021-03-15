@@ -236,5 +236,45 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 			return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetTemplateFooterHtml",
 				new { IdAppUserContext = idAppUserContext });
 		}
+
+		public async Task<int> AddEmailTemplateAsync(int idAccountGroup,
+			int idAccount,
+			int idAppUser, 
+			string idAgent,
+			string name,
+			int idEmailTemplateGroup,
+			string defaultCC,
+			string defaultBCC,
+			string useTemplateStudio,
+			string subject,
+			string body,
+			int idEmailTemplateType,
+			int? noOfPages,
+			string idListing,
+			string additionalData,
+			string socialMediaShareImageUrl,
+			string sourceTemplateId)
+		{
+			return await QueryFirstOrDefaultAsync<int>("usp_CRM_CreateEmailTemplates", new 
+			{
+				IdAccountGroup = idAccountGroup,
+				IdAccount = idAccount,
+				IdAppUser = idAppUser,
+				IdAgent = idAgent,
+				Name = name,
+				IdEmailTemplateGroup = idEmailTemplateGroup,
+				IdEmailTemplateType = idEmailTemplateType,
+				DefaultCC = defaultCC,
+				DefaultBCC = defaultBCC,
+				UseTemplateStudio = useTemplateStudio,
+				Subject = subject,
+				Body = body,
+				NoOfPages = noOfPages,
+				IdListing = idListing,
+				AdditionalData = additionalData,
+				SocialMediaShareImageUrl = socialMediaShareImageUrl,
+				SourceTemplateId = sourceTemplateId
+			});
+		}
 	}
 }

@@ -33,7 +33,7 @@ namespace LeadManagement.ajax
 		internal const string UpdateTemplate = "UpdateTemplate";
 		internal const string DeleteTemplate = "DeleteTemplate";
 
-		private const string AddEmailTemplate = "AddTemplate2";
+		private const string AddEmailTemplate = "AddEmailTemplate";
 		private const string UpdateEmailTemplate = "UpdateTemplate2";
 		private const string DeleteEmailTemplate = "DeleteTemplate2";
 
@@ -487,7 +487,7 @@ namespace LeadManagement.ajax
 							};
 						}
 
-						var idEmailTemplate = TemplateController.AddTemplate(
+						var idEmailTemplate = await TemplatesBL.AddEmailTemplateAsync(
 							ActionParameters.GetString("Name"),
 							ActionParameters.Exists("IdEmailTemplateGroup")
 								? ActionParameters.GetInt("IdEmailTemplateGroup")
@@ -506,7 +506,8 @@ namespace LeadManagement.ajax
 							ActionParameters.GetIntOrNull("NoOfPages"),
 							idListing,
 							ActionParameters.GetString("AdditionalData"),
-							ActionParameters.GetString("SocialMediaShareImageUrl"));
+							ActionParameters.GetString("SocialMediaShareImageUrl"),
+							ActionParameters.GetString("SourceTemplateId"));
 
 						return new ProcessActionResult
 						{

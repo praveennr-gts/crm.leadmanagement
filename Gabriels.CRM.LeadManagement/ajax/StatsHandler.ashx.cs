@@ -12,7 +12,12 @@ using System.Web;
 using System.Web.SessionState;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Lead;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.ModuleContainer;
 using LeadManagement.Utilities;
+using Gabriels.CRM.BusinessLayer.Entities.Lead;
+using LatestLeadMessage = Gabriels.CRM.BusinessLayer.Entities.Lead.LatestLeadMessage;
 
 namespace LeadManagement.ajax
 {
@@ -44,8 +49,10 @@ namespace LeadManagement.ajax
         public IMassEmailBL MassEmailBL { get; set; }
         public IAppUserTagsSearcher AppUserTagsGetter { get; set; }
 		public IContactsBL ContactsBL { get; set; }
+        public ILeadStatsBL LeadStatsBL { get; set; }
+        public ICustomerStatusBL CustomerStatusBL { get; set; }
 
-		/// <inheritdoc />
+        /// <inheritdoc />
         public override async Task<ProcessActionResult> GetActionResult(string action)
         {
             switch (action)
@@ -55,24 +62,46 @@ namespace LeadManagement.ajax
                     var recordCount = (ActionParameters.GetInt("count") == 0)
                         ? 10
                         : ActionParameters.GetInt("count");
-                    return LeadController.GetLatestLeadMessage(recordCount);
-                    //List<LatestLeadMessage> latestLeadMessage = currentUser.GetLatestLeadMessage(recordCount);
-                    //return new ProcessActionResult
-                    //                   {Status = true, Data = new {leadMessage = latestLeadMessage.ToArray()}};
+                    var latestLeadMessage = (await CustomerStatusBL.GetLatestLeadMessageAsync(recordCount)).ToList();
+                    var latestLeadMessages = new List<LatestLeadMessage>();
+
+                        var pageNumber = recordCount / 10;
+	                    bool eof = true;
+	                    latestLeadMessages.AddRange((latestLeadMessage).Skip((pageNumber - 1) * 10));
+
+	                    if (latestLeadMessages.Count > 10)
+	                    {
+		                    latestLeadMessages = latestLeadMessages.Take(10).ToList();
+		                    eof = false;
+	                    }
+
+	                    return new ProcessActionResult
+	                    {
+		                    Status = true,
+		                    Data = new {leadMessage = latestLeadMessages.ToArray(), eof},
+		                    Message = string.Empty
+	                    };
                 }
 
                 case GetLeadCount:
                 {
-                    //TODO: should we modify here as well to load the data by team - that requires changes from Brians side
-                    var latestLeadCount = LeadController.GetLatestLeadCount(
-                        ActionParameters.GetInt("mode"),
-                        ActionParameters.GetInt("IdContactStatus"),
-                        ActionParameters.GetString("IdAgent"));
-                    return new ProcessActionResult
-                    {
-                        Status = true,
-                        Data = new {leadCount = latestLeadCount.ToArray()}
-                    };
+	                //TODO: should we modify here as well to load the data by team - that requires changes from Brians side
+	                var latestLeadCount = await LeadStatsBL.GetLatestLeadCountAsync(
+		                ActionParameters.GetInt("mode"),
+		                ActionParameters.GetInt("IdContactStatus"),
+		                ActionParameters.GetString("IdAgent"));
+	                var timezoneBL = Container.Resolve<ITimeZoneBL>();
+                        return new ProcessActionResult
+	                {
+		                Status = true,
+		                Data = new
+		                {
+			                leadCount = latestLeadCount.Select(item =>
+				                new KeyValuePair<string, long?>(timezoneBL.ConvertDateTimeToString(
+					                timezoneBL.ConvertToLocalDateTime(item.ReportDate,
+						                AuthenticationManager.CurrentUser.UTCOffsetMinutes), "yyyy-MM-dd"), item.ReportCount)).ToArray()
+		                }
+	                };
                 }
 
                 case GetAllActivityType:
@@ -93,7 +122,7 @@ namespace LeadManagement.ajax
                     var timeUnit = ActionParameters.GetInt("TimeUnit");
                     var idTeam = ActionParameters.GetString("IdTeam");
                     var idContactStatus = ActionParameters.GetInt("IdContactStatus");
-                    var summary = LeadController.GetAgentActivitySummary(timeUnit, idTeam, idContactStatus);
+                    var summary = await LeadStatsBL.GetAgentActivitySummaryAsync(timeUnit, idTeam, idContactStatus);
                     return new ProcessActionResult
                     {
                         Status = true,
@@ -143,16 +172,16 @@ namespace LeadManagement.ajax
 
                 case GetContactStatusCount:
                 {
-                    //TODO: should we modify here as well to load the data by team - that requires changes from Brians side
-                    var contactStatusCount = LeadController.GetContactStatusCount();
-                    var result = contactStatusCount.Select(kvp => new
-                    {
-                        name = kvp.Key, count = (long?) kvp.Value
-                    }).ToList();
-                    return new ProcessActionResult
-                    {
-                        Status = true, Data = new {contactStatusCount = result.ToArray()}
-                    };
+	                //TODO: should we modify here as well to load the data by team - that requires changes from Brians side
+	                var contactStatusCount = await LeadStatsBL.GetContactStatusCountAsync();
+
+	                var result = contactStatusCount
+		                .Select(item => new KeyValuePair<string, long?>(item.Name, item.CNT)).ToArray();
+
+	                return new ProcessActionResult
+	                {
+		                Status = true, Data = new {contactStatusCount = result}
+	                };
                 }
 
                 case GetTagCount:
@@ -215,18 +244,22 @@ namespace LeadManagement.ajax
                 }
 
 				case GetLaunchAllStatus:
-                {
-                    var customerAllStatus = LeadController.GetCustomerAllStatus();
+				{
+					var customerAllStatus = await LeadStatsBL.GetCustomerAllStatusAsync();
                     return new ProcessActionResult
                     {
                         Status = true,
-                        Data = new {lauchAllStatus = customerAllStatus.ToArray()}
+                        Data = new
+                        {
+	                        lauchAllStatus = customerAllStatus.Select(item => new KeyValuePair<string, int>(item.Name, item.IdLaunchStatus)).ToArray()
+                        }
                     };
                 }
 
                 case GetLaunchStatusById:
                 {
-                    var customerStatus = LeadController.GetCustomerStatusById(ActionParameters.GetInt("IdLead"));
+                    var customerStatus = await CustomerStatusBL.GetCustomerStatusByIdAsync(ActionParameters.GetInt("IdLead"));
+
                     return new ProcessActionResult
                     {
                         Status = true,
@@ -236,7 +269,7 @@ namespace LeadManagement.ajax
 
                 case UpdateLaunchStatus:
                 {
-                    var status = LeadController.UpdateLaunchStatus(
+                    var status = await CustomerStatusBL.UpdateLaunchStatusAsync(
                         ActionParameters.GetInt("IdLead"),
                         ActionParameters.GetInt("IdLaunchStatus"),
                         ActionParameters.GetString("date"));

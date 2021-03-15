@@ -37,11 +37,12 @@ namespace Gabriels.CRM.LeadManagement
 				
 				if(!int.TryParse(source, out temp))
 				{
-					LeadAggregationSource = source; 
+					LeadAggregationSource = source.ToUpper(); 
 					SEOUrl = Convert.ToString(Record["PropertyLink"]);
 				}
 				else
 				{
+					LeadAggregationSource = null;
 					LeadAggregationSource = Website.WebsiteName;
 					SEOUrl = $"http://{Website.WebsiteUrl}/id/{IdRecord}";
 				}
