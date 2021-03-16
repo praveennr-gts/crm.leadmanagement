@@ -7,11 +7,14 @@ public partial class StoredProcedures
 {
 	public static void Common(string url, string postData)
 	{
-		WebRequest request = WebRequest.Create(url);
+		ServicePointManager.ServerCertificateValidationCallback = (sender, certificate, chain, errors) => true;
+
+		HttpWebRequest request = (HttpWebRequest)WebRequest.Create(url);
 		request.Method = "POST";
 		byte[] byteArray = Encoding.UTF8.GetBytes(postData);
 		request.ContentType = "application/x-www-form-urlencoded";
 		request.ContentLength = byteArray.Length;
+		
 		Stream dataStream = request.GetRequestStream();
 		dataStream.Write(byteArray, 0, byteArray.Length);
 		dataStream.Close();

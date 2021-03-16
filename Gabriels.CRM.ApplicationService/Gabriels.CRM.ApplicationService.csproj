@@ -87,12 +87,15 @@
     <Compile Include="App_Start\WebApiConfig.cs" />
     <Compile Include="Controllers\ContactsController.cs" />
     <Compile Include="Controllers\DeletedContactsController.cs" />
+    <Compile Include="Controllers\ElasticSearchContactSyncController.cs" />
+    <Compile Include="Filters\ApplicationServiceExceptionFilter.cs" />
     <Compile Include="Models\ContactsApi\ElasticSeachContactsProcessor.cs" />
-    <Compile Include="Controllers\FilterAttributes\ThrottleAttribute.cs" />
+    <Compile Include="Filters\ThrottleAttribute.cs" />
     <Compile Include="Models\ContactsApi\IElasticSearchContactsProcessor.cs" />
     <Compile Include="Controllers\ListingController.cs" />
+    <Compile Include="Models\ContactSyncModel.cs" />
     <Compile Include="Models\ProcessResultContacts.cs" />
-    <Compile Include="Fakes\ApplicationUserProvider.cs" />
+    <Compile Include="Account\ApplicationUserProvider.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
