@@ -4,6 +4,7 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Http;
 using Gabriels.CRM.ApplicationService.Models;
+using Gabriels.CRM.ApplicationService.Models.Contacts;
 using Gabriels.CRM.BusinessLayer.Contacts;
 #pragma warning disable 4014
 #pragma warning disable 1998

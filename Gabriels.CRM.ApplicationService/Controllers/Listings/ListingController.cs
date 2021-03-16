@@ -14,6 +14,10 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Http;
+using Gabriels.CRM.ApplicationService.Enums;
+using Gabriels.CRM.ApplicationService.Models.Listings;
+using Gabriels.CRM.ApplicationService.Responses;
+using ListingsMapperProfile = Gabriels.CRM.ApplicationService.Mappers.ListingsMapperProfile;
 
 namespace Gabriels.CRM.ApplicationService.Controllers
 {
@@ -30,7 +34,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			_listingsBL = listingsBL;
 			_agentsBL = agentsBL;
 
-			var listingProfile = new Models.ListingsMapperProfile();
+			var listingProfile = new ListingsMapperProfile();
 			var mapperConfiguration = new MapperConfiguration(cfg =>
 			{
 				cfg.AddProfile(listingProfile);
@@ -40,12 +44,12 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			_mapper = mapperConfiguration.CreateMapper();
 		}
 
-		public async Task<ProcessResult> Get(string idListing, string accountHierarchy = null, int idAppUserContext = 0,
+		public async Task<GenericResultsResponseMessage<Listing>> Get(string idListing, string accountHierarchy = null, int idAppUserContext = 0,
 			int searchType = 1, string recordAttributes = null)
 		{
 			if (string.IsNullOrEmpty(idListing))
 			{
-				return new ProcessResult
+				return new GenericResultsResponseMessage<Listing>
 				{
 					Message = "Invalid idListing parameter.",
 					Success = false
@@ -54,7 +58,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 
 			if (!Enum.IsDefined(typeof(SearchType), searchType))
 			{
-				return new ProcessResult
+				return new GenericResultsResponseMessage<Listing>
 				{
 					Message = "Invalid value for searchType parameter.",
 					Success = false
@@ -68,7 +72,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					int id;
 					if (idAppUserContext <= 0 || !int.TryParse(idListing.Replace("-pocket", ""), out id))
 					{
-						return new ProcessResult
+						return new GenericResultsResponseMessage<Listing>
 						{
 							Message = "Invalid parameter(s).",
 							Success = false
@@ -76,7 +80,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					}
 
 					var pocketListing = await _listingsBL.GetPocketListingByIdAsync(id, idAppUserContext);
-					return new ProcessResult
+					return new GenericResultsResponseMessage<Listing>
 					{
 						Data = new[] {_mapper.Map<Listing>(pocketListing)},
 						Message = "Invalid parameter(s).",
@@ -97,7 +101,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					accountHierarchy, listingIds, fields, elasticSearchType);
 				if (listingsES == null || listingsES.Item2 <= 0)
 				{
-					return new ProcessResult
+					return new GenericResultsResponseMessage<Listing>
 					{
 						Message = "No listings found.",
 						Success = false
@@ -105,7 +109,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				}
 
 				var listings = await ProcessESListings(listingsES.Item1, elasticSearchType, accountHierarchy);
-				return new ProcessResult
+				return new GenericResultsResponseMessage<Listing>
 				{
 					Data = listings.OrderBy(l => l.IdListing).ToList(),
 					Message = listingsES.Item2.ToString(),
@@ -115,7 +119,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			catch (Exception ex)
 			{
 				Logger.Error("Execute error", ex);
-				return new ProcessResult
+				return new GenericResultsResponseMessage<Listing>
 				{
 					Message = "Error.",
 					Success = false
@@ -123,12 +127,12 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			}
 		}
 
-		public async Task<ProcessResult> Get(string idAgent, string accountHierarchy = null, int searchType = 1,
+		public async Task<GenericResultsResponseMessage<Listing>> Get(string idAgent, string accountHierarchy = null, int searchType = 1,
 			string recordAttributes = null)
 		{
 			if (string.IsNullOrEmpty(idAgent))
 			{
-				return new ProcessResult
+				return new GenericResultsResponseMessage<Listing>
 				{
 					Message = "Invalid 'idAgent' parameter.",
 					Success = false
@@ -137,7 +141,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 
 			if (!Enum.IsDefined(typeof(SearchType), searchType))
 			{
-				return new ProcessResult
+				return new GenericResultsResponseMessage<Listing>
 				{
 					Message = "Invalid value for searchType parameter.",
 					Success = false
@@ -151,7 +155,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				accountHierarchy, idAgent, fields, elasticSearchType);
 			if (listingsES == null || listingsES.Item2 <= 0)
 			{
-				return new ProcessResult
+				return new GenericResultsResponseMessage<Listing>
 				{
 					Message = "No listings found.",
 					Success = false
@@ -159,7 +163,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			}
 
 			var listings = await ProcessESListings(listingsES.Item1, elasticSearchType, accountHierarchy);
-			return new ProcessResult
+			return new GenericResultsResponseMessage<Listing>
 			{
 				Data = listings.OrderBy(l => l.IdListing).ToList(),
 				Message = listingsES.Item2.ToString(),
@@ -167,12 +171,12 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			};
 		}
 
-		public async Task<ProcessResult> Get(string idMls, string zip, string accountHierarchy = null,
+		public async Task<GenericResultsResponseMessage<Listing>> Get(string idMls, string zip, string accountHierarchy = null,
 			int searchType = 1, string recordAttributes = null)
 		{
 			if (string.IsNullOrEmpty(idMls))
 			{
-				return new ProcessResult
+				return new GenericResultsResponseMessage<Listing>
 				{
 					Message = "Invalid 'idMLS' parameter.",
 					Success = false
@@ -181,7 +185,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 
 			if (string.IsNullOrEmpty(zip))
 			{
-				return new ProcessResult
+				return new GenericResultsResponseMessage<Listing>
 				{
 					Message = "Invalid 'zip' parameter.",
 					Success = false
@@ -190,7 +194,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 
 			if (!Enum.IsDefined(typeof(SearchType), searchType))
 			{
-				return new ProcessResult
+				return new GenericResultsResponseMessage<Listing>
 				{
 					Message = "Invalid value for searchType parameter.",
 					Success = false
@@ -207,7 +211,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				accountHierarchy, channels, idMls, zip, fields);
 			if (listingsES == null || listingsES.Item2 <= 0)
 			{
-				return new ProcessResult
+				return new GenericResultsResponseMessage<Listing>
 				{
 					Message = "No listings found.",
 					Success = false
@@ -215,7 +219,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			}
 
 			var listings = await ProcessESListings(listingsES.Item1, elasticSearchType, accountHierarchy);
-			return new ProcessResult
+			return new GenericResultsResponseMessage<Listing>
 			{
 				Data = listings.OrderBy(l => l.IdListing).ToList(),
 				Message = listingsES.Item2.ToString(),
@@ -223,12 +227,12 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			};
 		}
 
-		public async Task<ProcessResultAgents> Get(string idAgent, bool agentRecord, string accountHierarchy = null,
+		public async Task<GenericResultsResponseMessage<AgentES>> Get(string idAgent, bool agentRecord, string accountHierarchy = null,
 			string recordAttributes = null)
 		{
 			if (string.IsNullOrEmpty(idAgent))
 			{
-				return new ProcessResultAgents
+				return new GenericResultsResponseMessage<AgentES>
 				{
 					Message = "Invalid 'idAgent' parameter.",
 					Success = false
@@ -237,7 +241,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 
 			if (!agentRecord)
 			{
-				return new ProcessResultAgents
+				return new GenericResultsResponseMessage<AgentES>
 				{
 					Message = "Invalid 'agentRecord' parameter.",
 					Success = false
@@ -249,7 +253,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 
 			if (agentsES == null || agentsES.Item2 <= 0)
 			{
-				return new ProcessResultAgents
+				return new GenericResultsResponseMessage<AgentES>
 				{
 					Message = "No agents found.",
 					Success = false
@@ -257,7 +261,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			}
 
 			var agents = await ProcessESAgents(agentsES.Item1, accountHierarchy);
-			return new ProcessResultAgents
+			return new GenericResultsResponseMessage<AgentES>
 			{
 				Data = agents,
 				Message = agentsES.Item2.ToString(),

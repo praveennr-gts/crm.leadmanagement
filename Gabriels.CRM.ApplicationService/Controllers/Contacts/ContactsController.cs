@@ -1,5 +1,4 @@
 ﻿using Gabriels.CRM.ApplicationService.Models;
-using Gabriels.CRM.ApplicationService.Models.ContactsApi;
 using Gabriels.CRM.BusinessLayer.Contacts.Api;
 using Gabriels.CRM.Common.Authorization;
 using log4net;
@@ -9,6 +8,10 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Web.Http;
 using Gabriels.CRM.ApplicationService.Filters;
+using Gabriels.CRM.ApplicationService.Models.Contacts;
+using Gabriels.CRM.ApplicationService.Processors;
+using Gabriels.CRM.ApplicationService.Responses;
+using Gabriels.CRM.ApplicationService.Responses.Contacts;
 
 namespace Gabriels.CRM.ApplicationService.Controllers
 {
@@ -50,7 +53,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// <param name="externalAuthenticationToken"></param>
 		/// <param name="startDate"></param>
 		/// <returns></returns>
-		public async Task<ProcessResultContacts> Get(string externalAuthenticationToken, DateTime startDate)
+		public async Task<ContactsResultsResponseMessage> Get(string externalAuthenticationToken, DateTime startDate)
 			=> await Get(externalAuthenticationToken, "", startDate, DateTime.Now, From, Size);
 
 		/// <summary>
@@ -60,7 +63,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// <param name="startDate"></param>
 		/// <param name="endDate"></param>
 		/// <returns></returns>
-		public async Task<ProcessResultContacts> Get(string externalAuthenticationToken, DateTime startDate,
+		public async Task<ContactsResultsResponseMessage> Get(string externalAuthenticationToken, DateTime startDate,
 			DateTime endDate)
 			=> await Get(externalAuthenticationToken, "", startDate, endDate, From, Size);
 
@@ -72,7 +75,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// <param name="from"></param>
 		/// <param name="size"></param>
 		/// <returns></returns>
-		public async Task<ProcessResultContacts> Get(string externalAuthenticationToken, DateTime startDate,
+		public async Task<ContactsResultsResponseMessage> Get(string externalAuthenticationToken, DateTime startDate,
 			int from, int size)
 			=> await Get(externalAuthenticationToken, "", startDate, DateTime.Now, from, size);
 
@@ -85,7 +88,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// <param name="from"></param>
 		/// <param name="size"></param>
 		/// <returns></returns>
-		public async Task<ProcessResultContacts> Get(string externalAuthenticationToken, DateTime startDate,
+		public async Task<ContactsResultsResponseMessage> Get(string externalAuthenticationToken, DateTime startDate,
 			DateTime endDate, int from, int size)
 			=> await Get(externalAuthenticationToken, "", startDate, endDate, from, size);
 
@@ -96,7 +99,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// <param name="agentEmail"></param>
 		/// <param name="startDate"></param>
 		/// <returns></returns>
-		public async Task<ProcessResultContacts> Get(string externalAuthenticationToken, string agentEmail,
+		public async Task<ContactsResultsResponseMessage> Get(string externalAuthenticationToken, string agentEmail,
 			DateTime startDate)
 			=> await Get(externalAuthenticationToken, agentEmail, startDate, DateTime.Now, From, Size);
 
@@ -109,7 +112,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// <param name="startDate"></param>
 		/// <param name="endDate"></param>
 		/// <returns></returns>
-		public async Task<ProcessResultContacts> Get(string externalAuthenticationToken, string agentEmail,
+		public async Task<ContactsResultsResponseMessage> Get(string externalAuthenticationToken, string agentEmail,
 			DateTime startDate, DateTime endDate)
 			=> await Get(externalAuthenticationToken, agentEmail, startDate, endDate, From, Size);
 
@@ -123,7 +126,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// <param name="from"></param>
 		/// <param name="size"></param>
 		/// <returns></returns>
-		public async Task<ProcessResultContacts> Get(string externalAuthenticationToken, string agentEmail,
+		public async Task<ContactsResultsResponseMessage> Get(string externalAuthenticationToken, string agentEmail,
 			DateTime startDate, int from, int size)
 			=> await Get(externalAuthenticationToken, agentEmail, startDate, DateTime.Now, from, size);
 
@@ -138,7 +141,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// <param name="from"></param>
 		/// <param name="size"></param>
 		/// <returns></returns>
-		public async Task<ProcessResultContacts> Get(string externalAuthenticationToken, string agentEmail,
+		public async Task<ContactsResultsResponseMessage> Get(string externalAuthenticationToken, string agentEmail,
 			DateTime startDate, DateTime endDate, int from, int size)
 		{
 			Logger.Info("Contacts API :: GetPaginated :: Parameters" + Environment.NewLine +
@@ -165,7 +168,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					var total = contacts.Count;
 					var scrollId = !string.IsNullOrWhiteSpace(result?.Item2) ? result.Item2 : string.Empty;
 
-					return new ProcessResultContacts
+					return new ContactsResultsResponseMessage
 					{
 						Data = contacts,
 						RetrievedContacts = total,
@@ -177,7 +180,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				else
 				{
 					Logger.Error("Contacts API Error :: Authentication failed.");
-					return new ProcessResultContacts
+					return new ContactsResultsResponseMessage
 					{
 						Message = "Contacts API Error :: Authentication failed.",
 						SuccessStatus = false
@@ -187,7 +190,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			catch (Exception ex)
 			{
 				Logger.Error($"Contacts API Error :: {ex.Message}");
-				return new ProcessResultContacts
+				return new ContactsResultsResponseMessage
 				{
 					Message = $"Contacts API Error :: {ex.Message}",
 					SuccessStatus = false
@@ -201,7 +204,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// <param name="externalAuthenticationToken"></param>
 		/// <param name="scrollId"></param>
 		/// <returns></returns>
-		public async Task<ProcessResultContacts> GetWithScrolling(string externalAuthenticationToken, string scrollId)
+		public async Task<ContactsResultsResponseMessage> GetWithScrolling(string externalAuthenticationToken, string scrollId)
 		{
 			Logger.Info("Contacts API :: GetPaginated :: Parameters" + Environment.NewLine +
 			            $"    Authentication Token :: {externalAuthenticationToken} ::" + Environment.NewLine +
@@ -217,7 +220,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 						? await ElasticSearchContactsProcessor.ProcessContactsESInfo(result.Item1.ToList())
 						: new List<Contact>()).ToList();
 
-					return new ProcessResultContacts
+					return new ContactsResultsResponseMessage
 					{
 						Data = contacts,
 						RetrievedContacts = contacts.ToList().Count,
@@ -229,7 +232,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				else
 				{
 					Logger.Error("Contacts API Error :: Authentication failed.");
-					return new ProcessResultContacts
+					return new ContactsResultsResponseMessage
 					{
 						Message = "Contacts API Error :: Authentication failed.",
 						SuccessStatus = false
@@ -239,7 +242,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			catch (Exception ex)
 			{
 				Logger.Error($"Contacts API Error :: {ex.Message}");
-				return new ProcessResultContacts
+				return new ContactsResultsResponseMessage
 				{
 					Message = $"Contacts API Error :: {ex.Message}",
 					SuccessStatus = false

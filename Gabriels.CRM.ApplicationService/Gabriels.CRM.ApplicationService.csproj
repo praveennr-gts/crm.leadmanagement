@@ -85,28 +85,28 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="App_Start\WebApiConfig.cs" />
-    <Compile Include="Controllers\ContactsController.cs" />
-    <Compile Include="Controllers\DeletedContactsController.cs" />
-    <Compile Include="Controllers\ElasticSearchContactSyncController.cs" />
+    <Compile Include="Controllers\Contacts\ContactsController.cs" />
+    <Compile Include="Controllers\Contacts\DeletedContactsController.cs" />
+    <Compile Include="Controllers\Sync\ElasticSearchContactSyncController.cs" />
     <Compile Include="Filters\ApplicationServiceExceptionFilter.cs" />
-    <Compile Include="Models\ContactsApi\ElasticSeachContactsProcessor.cs" />
+    <Compile Include="Processors\ElasticSeachContactsProcessor.cs" />
     <Compile Include="Filters\ThrottleAttribute.cs" />
-    <Compile Include="Models\ContactsApi\IElasticSearchContactsProcessor.cs" />
-    <Compile Include="Controllers\ListingController.cs" />
-    <Compile Include="Models\ContactSyncModel.cs" />
-    <Compile Include="Models\ProcessResultContacts.cs" />
+    <Compile Include="Processors\IElasticSearchContactsProcessor.cs" />
+    <Compile Include="Controllers\Listings\ListingController.cs" />
+    <Compile Include="Models\Contacts\ContactSyncModel.cs" />
+    <Compile Include="Responses\Contacts\DeletedContactsResponseMessage.cs" />
+    <Compile Include="Responses\Contacts\ContactsResultsResponseMessage.cs" />
     <Compile Include="Account\ApplicationUserProvider.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="ListingServiceModule.cs" />
-    <Compile Include="Models\ContactsApi\Contact.cs" />
-    <Compile Include="Models\ContactsApi\ContactsMapperProfile.cs" />
-    <Compile Include="Models\IListings.cs" />
-    <Compile Include="Models\Listing.cs" />
-    <Compile Include="Models\ListingsMapperProfile.cs" />
-    <Compile Include="Models\ProcessResult.cs" />
-    <Compile Include="Models\SearchType.cs" />
+    <Compile Include="Models\Contacts\Contact.cs" />
+    <Compile Include="Mappers\ContactsMapperProfile.cs" />
+    <Compile Include="Models\Listings\Listing.cs" />
+    <Compile Include="Mappers\ListingsMapperProfile.cs" />
+    <Compile Include="Responses\GenericResultsResponseMessage.cs" />
+    <Compile Include="Enums\SearchType.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

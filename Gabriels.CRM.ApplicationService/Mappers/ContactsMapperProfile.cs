@@ -1,8 +1,9 @@
-﻿using AutoMapper;
+﻿using System.Linq;
+using AutoMapper;
+using Gabriels.CRM.ApplicationService.Models.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
-using System.Linq;
 
-namespace Gabriels.CRM.ApplicationService.Models.ContactsApi
+namespace Gabriels.CRM.ApplicationService.Mappers
 {
 	public class ContactsMapperProfile : Profile
 	{

@@ -1,12 +1,14 @@
-﻿using AutoMapper;
-using Gabriels.CRM.BusinessLayer.Contacts.Api;
-using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using AutoMapper;
+using Gabriels.CRM.ApplicationService.Mappers;
+using Gabriels.CRM.ApplicationService.Models.Contacts;
+using Gabriels.CRM.BusinessLayer.Contacts.Api;
+using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 
-namespace Gabriels.CRM.ApplicationService.Models.ContactsApi
+namespace Gabriels.CRM.ApplicationService.Processors
 {
 	public class ElasticSearchContactsProcessor : IElasticSearchContactsProcessor
 	{
