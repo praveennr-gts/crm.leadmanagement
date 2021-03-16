@@ -155,9 +155,16 @@
     <Compile Include="Files\UploadedProtectedFile.cs" />
     <Compile Include="EWS\CrmContact.cs" />
     <Compile Include="Files\UploadedFile.cs" />
+    <Compile Include="Lead\ActivitySummary.cs" />
     <Compile Include="Lead\FloorDuty.cs" />
+    <Compile Include="Lead\GTSCustomerLaunchStatus.cs" />
+    <Compile Include="Lead\LatestLeadCount.cs" />
+    <Compile Include="Lead\LatestLeadMessage.cs" />
+    <Compile Include="Lead\LaunchStatus.cs" />
     <Compile Include="Lead\LeadRouting.cs" />
     <Compile Include="Lead\LeadRoutingType.cs" />
+    <Compile Include="Lead\LeadStatsCount.cs" />
+    <Compile Include="Lead\LeadType.cs" />
     <Compile Include="ListinDocuments\ListingDocument.cs" />
     <Compile Include="ListingNotes\ListingNote.cs" />
     <Compile Include="ListingSearch\ListingSearchTemplate.cs" />

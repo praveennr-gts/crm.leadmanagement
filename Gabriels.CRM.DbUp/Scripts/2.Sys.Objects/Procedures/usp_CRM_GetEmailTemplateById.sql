@@ -147,6 +147,7 @@ BEGIN
 			,ISNULL(useTemplateStudio, 'N') AS 'useTemplateStudio'
 			,AdditionalData
 			,SocialMediaShareImageUrl
+			,SourceTemplateId
 		FROM dbo.EmailTemplate a WITH (NOLOCK)
 		LEFT JOIN (
 			SELECT IdEmailTemplate
