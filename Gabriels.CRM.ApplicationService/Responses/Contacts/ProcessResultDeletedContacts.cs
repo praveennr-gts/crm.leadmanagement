@@ -2,7 +2,7 @@
 
 namespace Gabriels.CRM.ApplicationService.Responses.Contacts
 {
-	public class DeletedContactsResponseMessage
+	public class ProcessResultDeletedContacts
 	{
 		public bool SuccessStatus { get; set; }
 		public string Message { get; set; }

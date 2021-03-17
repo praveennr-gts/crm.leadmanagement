@@ -2,10 +2,11 @@ using Microsoft.SqlServer.Server;
 using System.IO;
 using System.Net;
 using System.Text;
+using System.Threading;
 
 public partial class StoredProcedures
 {
-	public static void Common(string url, string postData)
+	public static void PerformRequestAndWaitForResponse(string url, string postData)
 	{
 		ServicePointManager.ServerCertificateValidationCallback = (sender, certificate, chain, errors) => true;
 

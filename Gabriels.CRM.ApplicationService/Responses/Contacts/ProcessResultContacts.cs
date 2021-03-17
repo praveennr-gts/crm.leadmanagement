@@ -3,7 +3,7 @@ using Gabriels.CRM.ApplicationService.Models.Contacts;
 
 namespace Gabriels.CRM.ApplicationService.Responses.Contacts
 {
-	public class ContactsResultsResponseMessage
+	public class ProcessResultContacts
 	{
 		public bool SuccessStatus { get; set; }
 		public string Message { get; set; }

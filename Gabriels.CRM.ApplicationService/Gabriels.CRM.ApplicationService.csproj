@@ -93,9 +93,8 @@
     <Compile Include="Filters\ThrottleAttribute.cs" />
     <Compile Include="Processors\IElasticSearchContactsProcessor.cs" />
     <Compile Include="Controllers\Listings\ListingController.cs" />
-    <Compile Include="Models\Contacts\ContactSyncModel.cs" />
-    <Compile Include="Responses\Contacts\DeletedContactsResponseMessage.cs" />
-    <Compile Include="Responses\Contacts\ContactsResultsResponseMessage.cs" />
+    <Compile Include="Responses\Contacts\ProcessResultDeletedContacts.cs" />
+    <Compile Include="Responses\Contacts\ProcessResultContacts.cs" />
     <Compile Include="Account\ApplicationUserProvider.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
@@ -105,6 +104,8 @@
     <Compile Include="Mappers\ContactsMapperProfile.cs" />
     <Compile Include="Models\Listings\Listing.cs" />
     <Compile Include="Mappers\ListingsMapperProfile.cs" />
+    <Compile Include="Responses\ProcessResultAgents.cs" />
+    <Compile Include="Responses\ProcessResult.cs" />
     <Compile Include="Responses\GenericResultsResponseMessage.cs" />
     <Compile Include="Enums\SearchType.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

@@ -8,14 +8,14 @@ GO
 IF OBJECT_ID('usp_CRM_ElasticSearch_SyncContact') IS NOT NULL
 	DROP PROCEDURE usp_CRM_ElasticSearch_SyncContact
 GO
---exec usp_CRM_ElasticSearch_SyncContact 1, 1, 's'
+--exec usp_CRM_ElasticSearch_SyncContact 524257, 2340928, 'update'
 CREATE PROCEDURE [dbo].[usp_CRM_ElasticSearch_SyncContact] @IdContactChangeLog INT, @IdContact INT, @Action VARCHAR(50)
 AS
 BEGIN
 	
 	SET NOCOUNT ON;
 
-	DECLARE @ApplicationServiceUrl VARCHAR(250) = dbo.udf_CRM_GetEnvironmentVariable('ApplicationServiceUrl') + '/api/ElasticSearchContactSync/PerformSynchronization';
+	DECLARE @ApplicationServiceUrl VARCHAR(250) = dbo.udf_CRM_GetEnvironmentVariable('ApplicationServiceUrl') + '/api/ElasticSearchContactSync/PerformSynchronizationFireAndForget';
 	print @ApplicationServiceUrl
 	BEGIN TRY
 		EXEC usp_CRM_CLR_SyncContactToElasticSearch @IdContactChangeLog
