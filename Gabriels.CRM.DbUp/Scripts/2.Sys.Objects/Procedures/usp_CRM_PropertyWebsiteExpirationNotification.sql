@@ -378,7 +378,7 @@ BEGIN
 					END
 			WHERE CP.ClientIdWebSite = @IdWebsite
 
-			SELECT @VelocityUrl = 'http://' + CC.WebsiteUrl + '/ListingDetail/' + @TempIdListing
+			SELECT @VelocityUrl = 'http://' + CC.WebsiteUrl + '/ListingDetail/' + @TempIdListing + '?action=showpropertywebsite'
 			FROM Configuration_AccountGroupCRMUrlAssociation CC WITH (NOLOCK)
 			LEFT JOIN Configuration_WebsitePrimaryAccount CW WITH (NOLOCK) ON CW.IdWebsite = @IdWebsite
 			INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON CC.IdAccountGroup = CP.IdAccountGroup
