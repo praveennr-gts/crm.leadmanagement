@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_Utility_GetContactsByIdDripEmail] @IdDripEmail INT
+CREATE OR ALTER PROCEDURE  [dbo].[usp_Utility_GetContactsByIdDripEmail] @IdDripEmail INT
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -50,10 +47,9 @@ BEGIN
 		,@ProfileRoundelImageUrl = c.ProfileRoundelImageUrl
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
 	INNER JOIN Campaign ca WITH (NOLOCK) ON a.IdCampaign = ca.IdCampaign
-	INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.AuthenticationToken = B.AuthenticationToken
-		AND DefaultContext = 1
-	---AND ca.IdAppUserContext = b.IdAppUserContext
-	LEFT JOIN AppUser_ProfileInfo c WITH (NOLOCK) ON b.IdAppUser = c.IdAppUser
+	INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.AuthenticationToken = B.AuthenticationToken AND DefaultContext = 1
+		---AND ca.IdAppUserContext = b.IdAppUserContext
+	LEFT JOIN AppUser_ProfileInfo c WITH (NOLOCK) ON b.IdAppUser = c.IdAppUser 
 	WHERE a.IdDripEmail = @IdDripEmail
 
 	SET @IdAgent = CASE 
@@ -273,7 +269,7 @@ BEGIN
 					CASE 
 						WHEN b.AgentUrl LIKE '%http://%'
 							THEN b.AgentUrl
-						ELSE 'http://' + @WebsiteUrl + '/associate/' + CONVERT(VARCHAR, @ClientIdWebsite) + '-a-' + ISNULL(@IdAgent, a.IdAgent)
+						ELSE 'http://' + @WebsiteUrl + '/associate/' + CONVERT(VARCHAR, b.IdWebsite) + '-a-' + ISNULL(@IdAgent, a.IdAgent)
 						END
 					)
 			END
@@ -293,6 +289,7 @@ BEGIN
 			END
 		,OfficeName = ISNULL(cp.AccountName, @AccountName)
 		,IdAccountName = ISNULL(cp.AccountName, @AccountName)
+
 		--,ContactFlag = ISNULL(a.ContactFlag, '')
 		,BrokerPhone = ISNULL(CAT.PrimaryContactPhone1, @AccountPrimaryContactPhone)
 		,BrokerEmail = ISNULL(CAT.PrimaryContactEmail, @AccountPrimaryContactEmail)
@@ -349,8 +346,7 @@ BEGIN
 	LEFT JOIN dbo.vw_AppUser_AppUserContexts ap WITH (NOLOCK) ON b.IdAccountGroup = ap.IdAccountGroup
 		AND b.IdAccount = ap.IdAccount
 		AND b.IdAgent = ap.IdAgent
-		AND ap.active = 'Y'
-		AND ap.DefaultContext = 1
+		AND ap.active = 'Y' AND ap.DefaultContext = 1
 	LEFT JOIN dbo.AppUser_ProfileInfo aup WITH (NOLOCK) ON ap.IdAppUser = aup.IdAppUser
 	LEFT JOIN @Cache_Agent_ContactInfo_Drip CAT ON ISNULL(@IdAgent, a.IdAgent) = CAT.IdAgent
 		AND CAT.IdWebsite = @ClientIdWebsite
