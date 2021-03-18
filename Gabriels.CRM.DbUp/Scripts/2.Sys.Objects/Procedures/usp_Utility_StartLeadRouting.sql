@@ -410,6 +410,13 @@ BEGIN
 	IF @IdAccountGroup = 10
 		AND @PrimaryAccount = 749
 	BEGIN
+		DECLARE @ConfigProcessingAgentList NVARCHAR(MAX)
+
+		SELECT @ConfigProcessingAgentList = ProcessingAgentList
+		FROM Configuration_LeadRouting
+		WHERE IdAccountGroup = 10
+			AND IdAccount = 749
+
 		CREATE TABLE #Zipcode_Kurfiss_Routing (
 			IdNo INT IDENTITY(1, 1)
 			,Zipcode VARCHAR(50)
@@ -446,22 +453,25 @@ BEGIN
 			,IdAgentRouting VARCHAR(50)
 			)
 
-
-		IF ISNULL(@IdAgentOld,'')<>''
-		INSERT INTO #KurfissAgentsRoutingEntities
-		select @IdAgentOld
-
+		IF ISNULL(@IdAgentOld, '') <> ''
+			INSERT INTO #KurfissAgentsRoutingEntities
+			SELECT @IdAgentOld
 
 		INSERT INTO #KurfissAgentsRoutingEntities
-		SELECT a.IdAgent
-		FROM Configuration_LeadRouting_Zipcode a WITH (NOLOCK)
-		INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
-		WHERE b.IdaccountGroup = 10
-			AND [dbo].[udf_CRM_GetPrimaryAccount](b.IdAccountGroup, b.IdAccount) = 749
-			AND b.Active = 'Y'
-			AND b.LeadRoutingEnabled = 'Y'
-			AND Zipcode = @Zipcode
-			AND a.IdAgent<>@IdAgentOld
+		SELECT a.Value
+		FROM dbo.Split(@ConfigProcessingAgentList, ',') a
+		WHERE ISNULL(a.Value, '') <> ''
+			AND ISNULL(a.Value, '') IN (
+				SELECT a.IdAgent
+				FROM Configuration_LeadRouting_Zipcode a WITH (NOLOCK)
+				INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
+				WHERE b.IdaccountGroup = 10
+					AND [dbo].[udf_CRM_GetPrimaryAccount](b.IdAccountGroup, b.IdAccount) = 749
+					AND b.Active = 'Y'
+					AND b.LeadRoutingEnabled = 'Y'
+					AND Zipcode = @Zipcode
+					AND a.IdAgent <> @IdAgentOld
+				)
 
 		SET @IdAgentTeamList = STUFF((
 					SELECT ',' + IdAgentRouting

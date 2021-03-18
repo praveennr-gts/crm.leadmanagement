@@ -25,7 +25,7 @@ BEGIN
 	----------------------------------------------------------------------------
 	DECLARE @MinOrderNo INT
 		,@Result VARCHAR(50)
-		,@ConfigProcessingAgentList NVARCHAr(MAX)
+		,@ConfigProcessingAgentList NVARCHAR(MAX)
 	DECLARE @RoutingAgents AS TABLE (
 		OrderNo INT
 		,IdAgent VARCHAR(50)
