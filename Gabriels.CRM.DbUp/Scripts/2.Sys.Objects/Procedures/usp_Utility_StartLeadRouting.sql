@@ -151,9 +151,10 @@ BEGIN
 	--- MCR BAHAMAS
 	-----------------------------------------------------------------------------------
 	IF @IdAccountGroup = 585
-		AND @PrimaryAccount = 586 ---AND DATENAME(DW, GETDATE()) <> 'Sunday'
+		AND @PrimaryAccount = 586
 	BEGIN
 		DECLARE @FloorAgentList VARCHAR(MAX)
+			,@AdditionalRoutingAgentList VARCHAR(MAX)
 
 		CREATE TABLE #TeamAgentsRoutingEntities5 (
 			OrderNo INT
@@ -165,7 +166,13 @@ BEGIN
 			,IdAgentRouting5 VARCHAR(50)
 			)
 
+		CREATE TABLE #AdditionalTeamAgentsRoutingEntities (
+			OrderNo INT
+			,IdAgentRouting VARCHAR(50)
+			)
+
 		SELECT @ProcessingAgentList = ProcessingAgentList
+			,@AdditionalRoutingAgentList = AdditionalRoutingAgentList
 		FROM dbo.Configuration_LeadRouting
 		WHERE IdAccountGroup = 585
 			AND Active = 'Y'
@@ -174,6 +181,13 @@ BEGIN
 		SELECT a.Id
 			,a.Value
 		FROM dbo.Split(@ProcessingAgentList, ',') a
+		WHERE ISNULL(a.Value, '') <> ''
+		ORDER BY a.Id
+
+		INSERT INTO #AdditionalTeamAgentsRoutingEntities
+		SELECT a.Id
+			,a.Value
+		FROM dbo.Split(@AdditionalRoutingAgentList, ',') a
 		WHERE ISNULL(a.Value, '') <> ''
 		ORDER BY a.Id
 
@@ -189,7 +203,7 @@ BEGIN
 		BEGIN
 			SET @IdAgentTeamList = STUFF((
 						SELECT ',' + IdAgentRouting
-						FROM #TeamAgentsRoutingEntities5
+						FROM #AdditionalTeamAgentsRoutingEntities
 						ORDER BY OrderNo
 						FOR XML PATH('')
 						), 1, 1, '')
@@ -203,9 +217,24 @@ BEGIN
 						ORDER BY OrderNo5
 						FOR XML PATH('')
 						), 1, 1, '')
+
+			IF ISNULL(@IdAgentTeamList, '') = ''
+			BEGIN
+				SET @IdAgentTeamList = STUFF((
+							SELECT ',' + IdAgentRouting
+							FROM #TeamAgentsRoutingEntities5
+							ORDER BY OrderNo
+							FOR XML PATH('')
+							), 1, 1, '')
+			END
 		END
 		ELSE IF DATENAME(DW, GETDATE()) = 'Sunday'
-			SET @IdAgentTeamList = 'df18041716355855863'
+			SET @IdAgentTeamList = STUFF((
+						SELECT ',' + IdAgentRouting
+						FROM #TeamAgentsRoutingEntities5
+						ORDER BY OrderNo
+						FOR XML PATH('')
+						), 1, 1, '')
 	END
 
 	------------------------------------------------------------
@@ -409,6 +438,13 @@ BEGIN
 	IF @IdAccountGroup = 10
 		AND @PrimaryAccount = 749
 	BEGIN
+		DECLARE @ConfigProcessingAgentList NVARCHAR(MAX)
+
+		SELECT @ConfigProcessingAgentList = ProcessingAgentList
+		FROM Configuration_LeadRouting
+		WHERE IdAccountGroup = 10
+			AND IdAccount = 749
+
 		CREATE TABLE #Zipcode_Kurfiss_Routing (
 			IdNo INT IDENTITY(1, 1)
 			,Zipcode VARCHAR(50)
@@ -445,15 +481,25 @@ BEGIN
 			,IdAgentRouting VARCHAR(50)
 			)
 
+		IF ISNULL(@IdAgentOld, '') <> ''
+			INSERT INTO #KurfissAgentsRoutingEntities
+			SELECT @IdAgentOld
+
 		INSERT INTO #KurfissAgentsRoutingEntities
-		SELECT a.IdAgent
-		FROM Configuration_LeadRouting_Zipcode a WITH (NOLOCK)
-		INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
-		WHERE b.IdaccountGroup = 10
-			AND [dbo].[udf_CRM_GetPrimaryAccount](b.IdAccountGroup, b.IdAccount) = 749
-			AND b.Active = 'Y'
-			AND b.LeadRoutingEnabled = 'Y'
-			AND Zipcode = @Zipcode
+		SELECT a.Value
+		FROM dbo.Split(@ConfigProcessingAgentList, ',') a
+		WHERE ISNULL(a.Value, '') <> ''
+			AND ISNULL(a.Value, '') IN (
+				SELECT a.IdAgent
+				FROM Configuration_LeadRouting_Zipcode a WITH (NOLOCK)
+				INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
+				WHERE b.IdaccountGroup = 10
+					AND [dbo].[udf_CRM_GetPrimaryAccount](b.IdAccountGroup, b.IdAccount) = 749
+					AND b.Active = 'Y'
+					AND b.LeadRoutingEnabled = 'Y'
+					AND Zipcode = @Zipcode
+					AND a.IdAgent <> @IdAgentOld
+				)
 
 		SET @IdAgentTeamList = STUFF((
 					SELECT ',' + IdAgentRouting
@@ -467,7 +513,7 @@ BEGIN
 					THEN 'N'
 				ELSE 'Y'
 				END
-		SET @Interval = 60
+		SET @Interval = 120
 	END
 
 	IF @IdAccountGroup = 526
@@ -594,7 +640,6 @@ BEGIN
 			,@ShouldNotifyAgentByEmail = 1
 	END
 END
-
 GO
 
 GRANT EXEC
