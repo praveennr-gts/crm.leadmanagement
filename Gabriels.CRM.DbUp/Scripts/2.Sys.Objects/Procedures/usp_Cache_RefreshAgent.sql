@@ -4,7 +4,8 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Cache_RefreshAgent]
+CREATE OR
+ALTER PROCEDURE [dbo].[usp_Cache_RefreshAgent]
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -1007,6 +1008,10 @@ BEGIN
 		AND C.DisableSync = 1
 	WHERE TM.IdTeam IS NULL
 		AND C.IdTeam IS NULL
+
+	UPDATE Team
+	SET Active = 'Y'
+	WHERE IdTeam IN('12','13','14')
 
 	UPDATE T
 	SET T.Active = 'Y'
