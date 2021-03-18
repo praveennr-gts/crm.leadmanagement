@@ -15,6 +15,7 @@ CREATE FUNCTION [dbo].[udf_CRM_GetNextRoutingAgent] (
 	,@ProcessingAgentList VARCHAR(4000)
 	,@NotifiedAgentList VARCHAR(4000)
 	,@RoutingMode INT = 0 --Default 0 "Round Robin"
+	,@NoOfRoutes INT = 0
 	)
 RETURNS VARCHAR(50)
 AS
@@ -24,6 +25,7 @@ BEGIN
 	----------------------------------------------------------------------------
 	DECLARE @MinOrderNo INT
 		,@Result VARCHAR(50)
+		,@ConfigProcessingAgentList NVARCHAR(MAX)
 	DECLARE @RoutingAgents AS TABLE (
 		OrderNo INT
 		,IdAgent VARCHAR(50)
@@ -69,6 +71,43 @@ BEGIN
 	----------------------------------------------------------------------------
 	-- Get Unnotified Active Agents
 	----------------------------------------------------------------------------
+	IF @IdAccountGroup=10 AND @IdAccount=749 AND @NoOfRoutes >=1
+	Begin
+
+	Select @ConfigProcessingAgentList=ProcessingAgentList
+	From Configuration_LeadRouting
+	WHERE IdAccountGroup=10 AND IdAccount=749
+
+	INSERT INTO @RoutingAgents (
+		OrderNo
+		,IdAgent
+		)
+
+	Select a.Id
+		,a.Value
+	FROM dbo.Split(@ConfigProcessingAgentList, ',') a
+	WHERE ISNULL(a.Value, '') <> ''
+	AND ISNULL(a.Value, '') IN(SELECT
+		a.Value
+	FROM dbo.Split(@ProcessingAgentList, ',') a
+	WHERE ISNULL(a.Value, '') <> ''
+		AND NOT EXISTS (
+			SELECT *
+			FROM @InactiveAgents
+			WHERE IdAgent = a.Value
+			)
+		AND NOT EXISTS (
+			SELECT *
+			FROM dbo.Split(@NotifiedAgentList, ',')
+			WHERE Value = a.Value
+			))
+
+	END
+
+	ELSE
+
+	BEGIN
+
 	INSERT INTO @RoutingAgents (
 		OrderNo
 		,IdAgent
@@ -87,6 +126,7 @@ BEGIN
 			FROM dbo.Split(@NotifiedAgentList, ',')
 			WHERE Value = a.Value
 			)
+	END
 
 	----------------------------------------------------------------------------
 	-- Get Next Agent
@@ -100,6 +140,7 @@ BEGIN
 
 	RETURN @Result
 END
+
 GO
 
 GRANT EXEC
