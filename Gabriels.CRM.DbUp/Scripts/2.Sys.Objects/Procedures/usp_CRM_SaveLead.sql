@@ -4,7 +4,9 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR
+CREATE
+	OR
+
 ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@IdAccount INT
 	,@Name NVARCHAR(100)
@@ -1941,7 +1943,6 @@ BEGIN
 	FROM SaveLead_Log
 	WHERE DateCreated < GETDATE() - 30
 END
-
 GO
 
 GRANT EXEC
