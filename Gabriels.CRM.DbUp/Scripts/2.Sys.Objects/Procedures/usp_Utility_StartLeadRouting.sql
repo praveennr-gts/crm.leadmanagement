@@ -4,7 +4,8 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_StartLeadRouting] @IdLead INT
+CREATE OR
+ALTER PROCEDURE [dbo].[usp_Utility_StartLeadRouting] @IdLead INT
 	,@Title VARCHAR(4000) = NULL
 	,@ListingPrice MONEY = NULL
 AS
@@ -445,6 +446,12 @@ BEGIN
 			,IdAgentRouting VARCHAR(50)
 			)
 
+
+		IF ISNULL(@IdAgentOld,'')<>''
+		INSERT INTO #KurfissAgentsRoutingEntities
+		select @IdAgentOld
+
+
 		INSERT INTO #KurfissAgentsRoutingEntities
 		SELECT a.IdAgent
 		FROM Configuration_LeadRouting_Zipcode a WITH (NOLOCK)
@@ -454,6 +461,7 @@ BEGIN
 			AND b.Active = 'Y'
 			AND b.LeadRoutingEnabled = 'Y'
 			AND Zipcode = @Zipcode
+			AND a.IdAgent<>@IdAgentOld
 
 		SET @IdAgentTeamList = STUFF((
 					SELECT ',' + IdAgentRouting
@@ -467,7 +475,7 @@ BEGIN
 					THEN 'N'
 				ELSE 'Y'
 				END
-		SET @Interval = 60
+		SET @Interval = 120
 	END
 
 	IF @IdAccountGroup = 526
