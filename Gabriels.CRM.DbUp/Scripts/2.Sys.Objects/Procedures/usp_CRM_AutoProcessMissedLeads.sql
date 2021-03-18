@@ -4,11 +4,8 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_AutoProcessMissedLeads') IS NOT NULL
-	DROP PROCEDURE usp_CRM_AutoProcessMissedLeads
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_AutoProcessMissedLeads]
+CREATE OR
+ALTER PROCEDURE [dbo].[usp_CRM_AutoProcessMissedLeads]
 AS
 BEGIN
 	DECLARE @MissedLeads AS TABLE (
@@ -17,7 +14,7 @@ BEGIN
 		)
 
 	INSERT INTO @MissedLeads (IdSaveLeadLog)
-	SELECT top 5 Id
+	SELECT top 50 Id
 	FROM SaveLead_Log WITH (NOLOCK)
 	WHERE ISNULL(IdLead, 0) = 0
 		AND IsSpam = 0
