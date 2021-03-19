@@ -174,6 +174,8 @@ namespace LeadManagement.ajax
 					}
 				}
 
+
+
 				case GetWorkflows:
 				{
 					var idCampaignType = ActionParameters.GetInt("type") > 0
@@ -209,6 +211,70 @@ namespace LeadManagement.ajax
 						Data = new {workflowTasks = workflowTaskList}
 					};
 				}
+
+				case CreateDripMarketingWorkflow:
+				{
+						var idDripMarketingWorkflow = CampaignController.CreateDripMarketingWorkflow(
+							ActionParameters.GetString("Name"),
+							ActionParameters.GetString("Description"),
+							ActionParameters.GetIntOrNull("IdDripMarketingWorkflow"),
+							fixedDate: ActionParameters.Exists("FixedDate")
+								? ActionParameters.GetString("FixedDate")
+								: "N");
+						var success = idDripMarketingWorkflow > 0;
+
+						return new ProcessActionResult
+						{
+							Status = success,
+							Data = new { id = idDripMarketingWorkflow },
+							Message = success ? "Success Creating Drip Workflow" : "Error Creating Drip Workflow"
+						};
+					}
+
+				case UpdateDripMarketingWorkflow:
+				{
+						var updateDripWorkflowStatus = CampaignController.UpdateDripMarketingWorkflow(
+							ActionParameters.GetInt("IdDripMarketingWorkflow"),
+							ActionParameters.GetString("Name"),
+							ActionParameters.GetString("Description"),
+							ActionParameters.Exists("FixedDate")
+								? (ActionParameters.GetString("FixedDate") == "Y" ? 'Y' : 'N')
+								: 'N');
+
+						return new ProcessActionResult
+						{
+							Status = updateDripWorkflowStatus,
+							Message = updateDripWorkflowStatus
+								? "Success Updating Drip Workflow"
+								: "Error Updating Drip Workflow"
+						};
+					}
+
+				case RemoveWorkflowTask:
+				{
+						status = CampaignController.RemoveWorkflowTask(ActionParameters.GetInt("idTask"),
+							ActionParameters.GetInt("idWorkflow"));
+						return new ProcessActionResult
+						{
+							Status = status,
+							Message = status ? string.Empty : "Error removing task",
+							Data = null
+						};
+					}
+
+				case RemoveWorkflow:
+				{
+						status = CampaignController.RemoveWorkflow(ActionParameters.GetInt("idWorkflow"));
+						return new ProcessActionResult
+						{
+							Status = status,
+							Message = status ? string.Empty : "Error removing workflow",
+							Data = null
+						};
+					}
+
+
+
 
 				case Detail:
 				{
@@ -622,43 +688,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case CreateDripMarketingWorkflow:
-				{
-					var idDripMarketingWorkflow = CampaignController.CreateDripMarketingWorkflow(
-						ActionParameters.GetString("Name"),
-						ActionParameters.GetString("Description"),
-						ActionParameters.GetIntOrNull("IdDripMarketingWorkflow"),
-						fixedDate: ActionParameters.Exists("FixedDate")
-							? ActionParameters.GetString("FixedDate")
-							: "N");
-					var success = idDripMarketingWorkflow > 0;
 
-					return new ProcessActionResult
-					{
-						Status = success,
-						Data = new {id = idDripMarketingWorkflow},
-						Message = success ? "Success Creating Drip Workflow" : "Error Creating Drip Workflow"
-					};
-				}
-
-				case UpdateDripMarketingWorkflow:
-				{
-					var updateDripWorkflowStatus = CampaignController.UpdateDripMarketingWorkflow(
-						ActionParameters.GetInt("IdDripMarketingWorkflow"),
-						ActionParameters.GetString("Name"),
-						ActionParameters.GetString("Description"),
-						ActionParameters.Exists("FixedDate")
-							? (ActionParameters.GetString("FixedDate") == "Y" ? 'Y' : 'N')
-							: 'N');
-
-					return new ProcessActionResult
-					{
-						Status = updateDripWorkflowStatus,
-						Message = updateDripWorkflowStatus
-							? "Success Updating Drip Workflow"
-							: "Error Updating Drip Workflow"
-					};
-				}
 
 				case UpdateCampaignStatus:
 				{
@@ -677,25 +707,6 @@ namespace LeadManagement.ajax
 						Message = status
 							? "Campaign status has been updated successfully"
 							: "Error Updating Campaign Status"
-					};
-				}
-
-				case RemoveWorkflowTask:
-				{
-					status = CampaignController.RemoveWorkflowTask(ActionParameters.GetInt("idTask"),
-						ActionParameters.GetInt("idWorkflow"));
-					return new ProcessActionResult
-					{
-						Status = status, Message = status ? string.Empty : "Error removing task", Data = null
-					};
-				}
-
-				case RemoveWorkflow:
-				{
-					status = CampaignController.RemoveWorkflow(ActionParameters.GetInt("idWorkflow"));
-					return new ProcessActionResult
-					{
-						Status = status, Message = status ? string.Empty : "Error removing workflow", Data = null
 					};
 				}
 

@@ -230,70 +230,8 @@ namespace Gabriels.CRM.LeadManagement
             return new Tuple<List<MassEmailCampaign>, int>(emailCampaigns, 0);
         }
 
-        /// <summary>
-        /// Gets all campaigns by idUser or idAccount (for broker)
-        /// </summary>
-        /// <param name="idCampaignType"></param>
-        /// <returns></returns>
-        public static List<DripMarketingWorkflow> GetDripMarketingWorkflows(int idCampaignType)
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-
-			var lstWorkflows = new List<DripMarketingWorkflow>();
-			var parameters = new[]
-			{
-				new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
-				new SqlParameter("@IdCampaignType", idCampaignType),
-				new SqlParameter("@IdAgent", currentUser.IdAgent),
-			};
-
-			try
-			{
-				DataSet workflows = DbHelperSQL.RunProcedure("usp_CRM_GetDripMarketingWorkflow", parameters, "Workflows");
-				if (workflows != null)
-				{
-					lstWorkflows.AddRange(from DataRow record in workflows.Tables[0].Rows select new DripMarketingWorkflow(record));
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("Retrieving Workflows for {0} Error ", currentUser.CurrentContext.IdAppUserContext.ToString()), ex));
-			}
-
-			return lstWorkflows;
-		}
-        public static DripMarketingWorkflow GetDripMarketingWorkflowById(int idDripMarketingWorkflow)
-        {
-            var idAppUserContext = AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext;
-
-            var parameters = new[]
-            {
-                new SqlParameter("@IdDripMarketingWorkflow", idDripMarketingWorkflow),
-                new SqlParameter("@IdAppUserContext", idAppUserContext)
-            };
-
-            try
-            {
-                var workflow = DbHelperSQL.RunProcedure("usp_CRM_GetDripMarketingWorkflowById", parameters, "Workflow");
-                if (workflow != null)
-                {
-                    var record = workflow.Tables[0].Rows[0];
-                    return new DripMarketingWorkflow(record);
-
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(
-                    $"Retrieving Workflow for {idAppUserContext}; IdDripMarketingWorkflow {idDripMarketingWorkflow} Error ",
-                    ex));
-
-            }
-
-            return null;
-
-        }
+       
+        
 
         public static List<DripMarketingCampaign> GetDripMarketingCampaigns()
         {
@@ -680,12 +618,7 @@ namespace Gabriels.CRM.LeadManagement
 
         #endregion
 
-        #region workflowtasks
 
-
-
-
-        #endregion
 
         public static CampaignReciepientGroups GetMassEmailRecipientGroups(int idCampaign)
         {
@@ -712,6 +645,78 @@ namespace Gabriels.CRM.LeadManagement
             }
 
             return null;
+        }
+
+
+
+
+
+
+
+
+        /// <summary>
+        /// Gets all campaigns by idUser or idAccount (for broker)
+        /// </summary>
+        /// <param name="idCampaignType"></param>
+        /// <returns></returns>
+        public static List<DripMarketingWorkflow> GetDripMarketingWorkflows(int idCampaignType)
+        {
+            var currentUser = AuthenticationManager.CurrentUser;
+
+            var lstWorkflows = new List<DripMarketingWorkflow>();
+            var parameters = new[]
+            {
+                new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
+                new SqlParameter("@IdCampaignType", idCampaignType),
+                new SqlParameter("@IdAgent", currentUser.IdAgent),
+            };
+
+            try
+            {
+                DataSet workflows = DbHelperSQL.RunProcedure("usp_CRM_GetDripMarketingWorkflow", parameters, "Workflows");
+                if (workflows != null)
+                {
+                    lstWorkflows.AddRange(from DataRow record in workflows.Tables[0].Rows select new DripMarketingWorkflow(record));
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving Workflows for {0} Error ", currentUser.CurrentContext.IdAppUserContext.ToString()), ex));
+            }
+
+            return lstWorkflows;
+        }
+        public static DripMarketingWorkflow GetDripMarketingWorkflowById(int idDripMarketingWorkflow)
+        {
+            var idAppUserContext = AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext;
+
+            var parameters = new[]
+            {
+                new SqlParameter("@IdDripMarketingWorkflow", idDripMarketingWorkflow),
+                new SqlParameter("@IdAppUserContext", idAppUserContext)
+            };
+
+            try
+            {
+                var workflow = DbHelperSQL.RunProcedure("usp_CRM_GetDripMarketingWorkflowById", parameters, "Workflow");
+                if (workflow != null)
+                {
+                    var record = workflow.Tables[0].Rows[0];
+                    return new DripMarketingWorkflow(record);
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(
+                    $"Retrieving Workflow for {idAppUserContext}; IdDripMarketingWorkflow {idDripMarketingWorkflow} Error ",
+                    ex));
+
+            }
+
+            return null;
+
         }
 
         public static int CreateDripMarketingWorkflow(string name, string description,

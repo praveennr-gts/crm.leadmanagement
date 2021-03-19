@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Web;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Sharing;
 using Gabriels.CRM.BusinessLayer.Entities.Templates;
 using Gabriels.CRM.BusinessLayer.Templates;
 using Gabriels.CRM.Common.Authorization;
@@ -48,11 +49,7 @@ namespace LeadManagement.ajax
 		private const string GetFavoriteTemplates = "GetFavoriteTemplates";
 		private const string SetFavoriteEmailTemplate = "SetFavoriteEmailTemplate";
 
-		private const string GetEmailSubjectInvalidTerms = "GetEmailSubjectInvalidTerms";
-
-		private const string GetSharingFilterRegions = "GetSharingFilterRegions";
-		private const string GetSharingFilterOffices = "GetSharingFilterOffices";
-		private const string GetSharingFilterRoles = "GetSharingFilterRoles";
+		private const string GetEmailSubjectInvalidTerms = "GetEmailSubjectInvalidTerms";		
 
 		private const string GetTemplateFooterHtml = "GetTemplateFooterHtml";
 
@@ -105,74 +102,6 @@ namespace LeadManagement.ajax
 						};
 					}
 
-				case GetSharingFilterRegions:
-					{
-						var res = new ProcessActionResult();
-
-						try
-						{
-							var searchTerm = ActionParameters.GetString("searchTerm") ?? string.Empty;
-							var resultCount = ActionParameters.GetIntOrNull("resultCount") ?? 20;
-
-							var regions = await AccountBL.GetRegionsBySearchTermAsync(searchTerm, resultCount);
-
-							res.Data = regions;
-							res.Status = true;
-						}
-						catch (Exception ex)
-						{
-							res.Message = ex.Message;
-							res.Status = false;
-						}
-
-						return res;
-					}
-				case GetSharingFilterOffices:
-					{
-						var res = new ProcessActionResult();
-
-						try
-						{
-							var searchTerm = ActionParameters.GetString("searchTerm") ?? string.Empty;
-							var resultCount = ActionParameters.GetIntOrNull("resultCount") ?? 20;
-							var idRegion = ActionParameters.GetIntOrNull("idRegion");
-
-							var offices = await AccountBL.GetOfficesBySearchTermAsync(searchTerm, resultCount, idRegion);
-
-							res.Data = offices;
-							res.Status = true;
-						}
-						catch (Exception ex)
-						{
-							res.Message = ex.Message;
-							res.Status = false;
-						}
-
-						return res;
-					}
-				case GetSharingFilterRoles:
-					{
-						var res = new ProcessActionResult();
-
-						try
-						{
-							var searchTerm = ActionParameters.GetString("searchTerm") ?? string.Empty;
-							var resultCount = ActionParameters.GetIntOrNull("resultCount") ?? 20;
-
-							var userRoles = await AccountBL.GetRolesBySearchTermAsync(searchTerm, resultCount);
-
-							res.Data = userRoles;
-							res.Status = true;
-						}
-						catch (Exception ex)
-						{
-							res.Message = ex.Message;
-							res.Status = false;
-						}
-
-						return res;
-					}
-
 				case GetTemplateShareOption:
 					{
 						var idTemplate = ActionParameters.GetIntOrNull("idTemplate");
@@ -185,20 +114,20 @@ namespace LeadManagement.ajax
 							};
 						}
 
-						var templateShareOption = await TemplatesBL.GetTemplateShareOptionAsync(
+						var shareOption = await TemplatesBL.GetTemplateShareOptionAsync(
 							currentUser.IdAppUser, idTemplate.Value);
 
-						var templateSharingRules = await TemplatesBL.GetTemplateSharingRulesAsync(idTemplate.Value);
-						if (templateSharingRules.Count() > 0)
+						var sharingRules = await TemplatesBL.GetTemplateSharingRulesAsync(idTemplate.Value);
+						if (sharingRules.Count() > 0)
 						{
-							templateShareOption.Type = ShareType.ByRules;
+							shareOption.Type = ShareType.ByRules;
 						}
 
 						return new ProcessActionResult
 						{
 							Status = true,
 							Message = "Success",
-							Data = new { templateShareOption, templateSharingRules }
+							Data = new { shareOption, sharingRules }
 						};
 					}
 
@@ -241,7 +170,7 @@ namespace LeadManagement.ajax
 							};
 						}
 
-						List<TemplateSharingRule> sharingRules = new List<TemplateSharingRule>();
+						List<SharingRule> sharingRules = new List<SharingRule>();
 						if (shareType == ShareType.ByRules)
 						{
 							var rulesPresent = ActionParameters.Exists("templateSharingRules");
@@ -251,7 +180,7 @@ namespace LeadManagement.ajax
 							{
 								foreach (Dictionary<string, object> rule in rules)
 								{
-									var tsr = new TemplateSharingRule();
+									var tsr = new SharingRule();
 
 									int.TryParse(Convert.ToString(rule["Id"]), out int t);
 									tsr.Id = t;

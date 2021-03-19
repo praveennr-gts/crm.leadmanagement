@@ -160,6 +160,7 @@
     <Compile Include="Reports\TemplateEventDAL.cs" />
     <Compile Include="Saml\IdentityProviderLoggerDAL.cs" />
     <Compile Include="ServiceProviders\ServiceProvidersDAL.cs" />
+    <Compile Include="Sharing\SharingDAL.cs" />
     <Compile Include="Teams\TeamsDAL.cs" />
     <Compile Include="Templates\TemplatesDAL.cs" />
     <Compile Include="Instrumentation\DapperStatsMessageProvider.cs" />
@@ -178,6 +179,7 @@
     <Compile Include="Utilities\TVPType.cs" />
     <Compile Include="Views\ViewsDAL.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderDAL.cs" />
+    <Compile Include="Workflows\WorkflowDAL.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">

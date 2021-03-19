@@ -133,6 +133,7 @@
     <Compile Include="Reports\ITemplateEventDAL.cs" />
     <Compile Include="Saml\IIdentityProviderLoggerDAL.cs" />
     <Compile Include="ServiceProviders\IServiceProvidersDAL.cs" />
+    <Compile Include="Sharing\ISharingDAL.cs" />
     <Compile Include="Teams\ITeamsDAL.cs" />
     <Compile Include="Templates\ITemplatesDAL.cs" />
     <Compile Include="Instrumentation\IQueryStatsMessageProvider.cs" />
@@ -147,6 +148,7 @@
     <Compile Include="Saml\IServiceProviderDAL.cs" />
     <Compile Include="Saml\IIdentityProviderDAL.cs" />
     <Compile Include="Views\IViewsDAL.cs" />
+    <Compile Include="Workflows\IWorkflowDAL.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">

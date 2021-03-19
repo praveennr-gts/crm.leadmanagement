@@ -386,6 +386,9 @@
     <Compile Include="Views\ViewsMapperProfile.cs" />
     <Compile Include="Views\IViewsBL.cs" />
     <Compile Include="Views\ViewsBL.cs" />
+    <Compile Include="Workflows\IWorkflowBL.cs" />
+    <Compile Include="Workflows\WorkflowBL.cs" />
+    <Compile Include="Workflows\WorkflowMapperProfile.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">

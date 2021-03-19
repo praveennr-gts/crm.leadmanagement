@@ -205,6 +205,9 @@
     <Compile Include="ServiceProviders\ServiceProvider.cs" />
     <Compile Include="ServiceProviders\ServiceProviderCategory.cs" />
     <Compile Include="ServiceProviders\ServiceProviderReview.cs" />
+    <Compile Include="Sharing\ShareOption.cs" />
+    <Compile Include="Sharing\ShareUser.cs" />
+    <Compile Include="Sharing\SharingRule.cs" />
     <Compile Include="Teams\Team.cs" />
     <Compile Include="Templates\EmailTemplate.cs" />
     <Compile Include="Templates\Template.cs" />
@@ -271,15 +274,14 @@
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProvider.cs" />
     <Compile Include="Saml\IdentityProvider.cs" />
     <Compile Include="Saml\ServiceProviderResponseRequestResult.cs" />
-    <Compile Include="Templates\TemplateShareOption.cs" />
-    <Compile Include="Templates\TemplateShareUser.cs" />
-    <Compile Include="Templates\TemplateSharingRule.cs" />
     <Compile Include="Templates\TemplatesTags.cs" />
     <Compile Include="Templates\TemplateType.cs" />
     <Compile Include="Templates\Theme.cs" />
     <Compile Include="Views\FeatureFlag.cs" />
     <Compile Include="Views\ViewFeatureFlags.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderUser.cs" />
+    <Compile Include="Workflows\Workflow.cs" />
+    <Compile Include="Workflows\WorkflowTask.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json">

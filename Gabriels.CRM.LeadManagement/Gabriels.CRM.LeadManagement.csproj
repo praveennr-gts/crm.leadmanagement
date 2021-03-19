@@ -261,6 +261,9 @@
     <Compile Include="ajax\WidgetHandler.ashx.cs">
       <DependentUpon>WidgetHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\WorkflowsHandler.ashx.cs">
+      <DependentUpon>WorkflowsHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="Base\AjaxHandlerAuthorization.cs" />
     <Compile Include="Billing\ajax\BillingHandler.ashx.cs">
       <DependentUpon>BillingHandler.ashx</DependentUpon>
@@ -427,6 +430,7 @@
     <Content Include="ajax\MobileHandler.ashx" />
     <Content Include="ajax\NotificationsHandler.ashx" />
     <Content Include="ajax\MarketingAutomationHandler.ashx" />
+    <Content Include="ajax\WorkflowsHandler.ashx" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />
