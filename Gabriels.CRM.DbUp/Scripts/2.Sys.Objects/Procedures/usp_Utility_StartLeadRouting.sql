@@ -152,9 +152,10 @@ BEGIN
 	--- MCR BAHAMAS
 	-----------------------------------------------------------------------------------
 	IF @IdAccountGroup = 585
-		AND @PrimaryAccount = 586 ---AND DATENAME(DW, GETDATE()) <> 'Sunday'
+		AND @PrimaryAccount = 586
 	BEGIN
 		DECLARE @FloorAgentList VARCHAR(MAX)
+			,@AdditionalRoutingAgentList VARCHAR(MAX)
 
 		CREATE TABLE #TeamAgentsRoutingEntities5 (
 			OrderNo INT
@@ -166,7 +167,13 @@ BEGIN
 			,IdAgentRouting5 VARCHAR(50)
 			)
 
+		CREATE TABLE #AdditionalTeamAgentsRoutingEntities (
+			OrderNo INT
+			,IdAgentRouting VARCHAR(50)
+			)
+
 		SELECT @ProcessingAgentList = ProcessingAgentList
+			,@AdditionalRoutingAgentList = AdditionalRoutingAgentList
 		FROM dbo.Configuration_LeadRouting
 		WHERE IdAccountGroup = 585
 			AND Active = 'Y'
@@ -175,6 +182,13 @@ BEGIN
 		SELECT a.Id
 			,a.Value
 		FROM dbo.Split(@ProcessingAgentList, ',') a
+		WHERE ISNULL(a.Value, '') <> ''
+		ORDER BY a.Id
+
+		INSERT INTO #AdditionalTeamAgentsRoutingEntities
+		SELECT a.Id
+			,a.Value
+		FROM dbo.Split(@AdditionalRoutingAgentList, ',') a
 		WHERE ISNULL(a.Value, '') <> ''
 		ORDER BY a.Id
 
@@ -190,7 +204,7 @@ BEGIN
 		BEGIN
 			SET @IdAgentTeamList = STUFF((
 						SELECT ',' + IdAgentRouting
-						FROM #TeamAgentsRoutingEntities5
+						FROM #AdditionalTeamAgentsRoutingEntities
 						ORDER BY OrderNo
 						FOR XML PATH('')
 						), 1, 1, '')
@@ -204,9 +218,24 @@ BEGIN
 						ORDER BY OrderNo5
 						FOR XML PATH('')
 						), 1, 1, '')
+
+			IF ISNULL(@IdAgentTeamList, '') = ''
+			BEGIN
+				SET @IdAgentTeamList = STUFF((
+							SELECT ',' + IdAgentRouting
+							FROM #TeamAgentsRoutingEntities5
+							ORDER BY OrderNo
+							FOR XML PATH('')
+							), 1, 1, '')
+			END
 		END
 		ELSE IF DATENAME(DW, GETDATE()) = 'Sunday'
-			SET @IdAgentTeamList = 'df18041716355855863'
+			SET @IdAgentTeamList = STUFF((
+						SELECT ',' + IdAgentRouting
+						FROM #TeamAgentsRoutingEntities5
+						ORDER BY OrderNo
+						FOR XML PATH('')
+						), 1, 1, '')
 	END
 
 	------------------------------------------------------------
@@ -612,7 +641,6 @@ BEGIN
 			,@ShouldNotifyAgentByEmail = 1
 	END
 END
-
 GO
 
 GRANT EXEC
