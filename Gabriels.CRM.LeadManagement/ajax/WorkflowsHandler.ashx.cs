@@ -22,6 +22,8 @@ namespace LeadManagement.ajax
 		private const string RemoveWorkflow = "RemoveWorkflow";
 		private const string GetWorkflowShareOption = "GetWorkflowShareOption";
 		private const string SetWorkflowShareOption = "SetWorkflowShareOption";
+		private const string CreateDripMarketingWorkflowTask = "CreateDripMarketingWorkflowTask";
+		private const string UpdateDripMarketingWorkflowTask = "UpdateDripMarketingWorkflowTask";
 
 		public IWorkflowBL WorkflowBL { get; set; }
 		
@@ -119,6 +121,56 @@ namespace LeadManagement.ajax
 							Message = updateDripWorkflowStatus
 								? "Success Updating Drip Workflow"
 								: "Error Updating Drip Workflow"
+						};
+					}
+
+				case CreateDripMarketingWorkflowTask:
+					{
+						var idDripMarketingWorkflowTask = await WorkflowBL.CreateWorkflowTaskAsync(
+							ActionParameters.GetInt("IdDripMarketingWorkflow"),
+							ActionParameters.GetInt("TaskType"),
+							ActionParameters.Exists("DelayUnit") ? ActionParameters.GetInt("DelayUnit") : -1,
+							ActionParameters.Exists("DelayValue") ? ActionParameters.GetInt("DelayValue") : -1,
+							ActionParameters.GetString("ScheduledDate"),
+							ActionParameters.GetString("WorkflowTaskDescription"),
+							ActionParameters.GetString("Email_Subject"),
+							ActionParameters.GetString("Email_Body"),
+							ActionParameters.GetString("CalendarEvent_Title"),
+							ActionParameters.GetString("CalendarEvent_Description"));
+
+						return new ProcessActionResult
+						{
+							Status = idDripMarketingWorkflowTask > 0,
+							Data = new { id = idDripMarketingWorkflowTask },
+							Message =
+								idDripMarketingWorkflowTask > 0
+									? "Success Creating Drip Workflow Task"
+									: "Error Creating Drip Workflow Task"
+						};
+					}
+
+				case UpdateDripMarketingWorkflowTask:
+					{
+						var statusUpdateTask = await WorkflowBL.UpdateWorkflowTaskAsync(
+							ActionParameters.GetInt("IdDripMarketingWorkflow"),
+							ActionParameters.GetInt("IdDripMarketingWorkflowTask"),
+							ActionParameters.GetInt("TaskType"),
+							ActionParameters.Exists("DelayUnit") ? ActionParameters.GetInt("DelayUnit") : -1,
+							ActionParameters.Exists("DelayValue") ? ActionParameters.GetInt("DelayValue") : -1,
+							ActionParameters.GetString("ScheduledDate"),
+							ActionParameters.GetString("WorkflowTaskDescription"),
+							ActionParameters.GetString("Email_Subject"),
+							ActionParameters.GetString("Email_Body"),
+							ActionParameters.GetString("CalendarEvent_Title"),
+							ActionParameters.GetString("CalendarEvent_Description"));
+
+						return new ProcessActionResult
+						{
+							Status = statusUpdateTask,
+							Data = null,
+							Message = statusUpdateTask
+								? "Success Updating Drip Workflow Task"
+								: "Error Updating Drip Workflow Task"
 						};
 					}
 

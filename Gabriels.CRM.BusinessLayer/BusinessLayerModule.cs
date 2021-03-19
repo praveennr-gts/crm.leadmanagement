@@ -54,6 +54,7 @@ using Gabriels.CRM.BusinessLayer.Templates;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BusinessLayer.Views;
 using Gabriels.CRM.BusinessLayer.Views.Validators;
+using Gabriels.CRM.BusinessLayer.Workflows;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Contacts.Api.Getters;
@@ -122,6 +123,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<LeadRoutingUpdateConfigBL>().As<ILeadRoutingUpdateConfigBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<LeadStatsBL>().As<ILeadStatsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CustomerStatusBL>().As<ICustomerStatusBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<WorkflowBL>().As<IWorkflowBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			builder.RegisterType<AgentsWithMatchingRentersSearcher>().As<IAgentsWithMatchingRentersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AgentsWithMatchingResidentialBuyersSearcher>().As<IAgentsWithMatchingResidentialBuyersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
