@@ -29,7 +29,7 @@ namespace Gabriels.CRM.DataAccessLayer.Workflows
 
 		public async Task<int> CreateWorkflowAsync(int idAppUserContext, string name, string description, int? idWorkflowCopySource, int status, int idCampaignType = 50, string fixedDate = "N")
 		{
-			return await ExecuteAsync("usp_CRM_CreateDripMarketingWorkflow", new
+			return await QueryFirstOrDefaultAsync<int>("usp_CRM_CreateDripMarketingWorkflow", new
 			{ 
 				IdAppUserContext = idAppUserContext,
 				Name = name,
@@ -42,7 +42,7 @@ namespace Gabriels.CRM.DataAccessLayer.Workflows
 		}
 		public async Task<int> CreateWorkflowTaskAsync(int idAppUserContext, int idWorkflow, int taskType, int? delayUnit, int? delayValue, DateTime? scheduledDate, string description, string emailSubject, string emailBody, string calendarEventTitle, string calendarEventDescription)
 		{
-			return await ExecuteAsync("usp_CRM_CreateDripMarketingWorkflowTask", new
+			return await QueryFirstOrDefaultAsync<int>("usp_CRM_CreateDripMarketingWorkflowTask", new
 			{
 				IdAppUserContext = idAppUserContext,
 				IdDripMarketingWorkflow = idWorkflow,
