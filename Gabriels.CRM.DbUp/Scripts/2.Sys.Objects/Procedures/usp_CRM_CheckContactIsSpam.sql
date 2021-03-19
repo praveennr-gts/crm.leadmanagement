@@ -39,6 +39,7 @@ BEGIN
 		SELECT 0 AS Result
 END
 
+
 GO
 GRANT EXEC
 	ON [dbo].[usp_CRM_CheckContactIsSpam]
