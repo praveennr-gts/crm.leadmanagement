@@ -4,67 +4,51 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE 	OR ALTER PROCEDURE [dbo].[usp_CRM_AddUpdateSpamEmails] @IdAppUserContext INT
-	,@AccountHierarchy NVARCHAR(100) 
+CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_AddUpdateSpamEmails] @IdAppUserContext INT
+	,@AccountHierarchy NVARCHAR(100) = NULL
 	,@Emails NVarCharTVP READONLY
 	,@IsSpam BIT
-	,@Comments NVARCHAR(1000) = NULL
 AS
 BEGIN
 	DECLARE @IdAccount INT
 		,@IdAccountGroup INT
 
-	SELECT @IdAccount = IdAccount
+	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAccountGroup = IdAccountGroup
 	FROM AppUser_Contexts
 	WHERE IdAppUserContext = @IdAppUserContext
 
-	IF EXISTS (
-			SELECT 1
-			FROM SpamEmails S
-			INNER JOIN @Emails E ON E.Value = S.Email
-			WHERE S.IdAppUserContext = @IdAppUserContext
-			)
-	BEGIN
-		UPDATE C
-		SET C.IsSpam = ISNULL(@IsSpam, C.IsSpam)
-		FROM SpamEmails C
-		JOIN @Emails E ON E.Value = C.Email
-		WHERE IdAppUserContext = @IdAppUserContext
-			AND AccountHierarchy = @AccountHierarchy
+	UPDATE C
+	SET C.IsSpam = ISNULL(@IsSpam, C.IsSpam)
+	FROM SpamEmails C
+	JOIN @Emails E ON E.Value = C.Email
+	WHERE IdAppUserContext = @IdAppUserContext
 
-		SELECT 'Updated ' + + cast(@@ROWCOUNT AS VARCHAR(20)) + ' ' + 'Rows'
-	END
-	ELSE
-	BEGIN
-		INSERT INTO SpamEmails (
-			IdAccount
-			,IdAccountGroup
-			,Email
-			,DATETIME
-			,IdSpamRule
-			,Comments
-			,IdAppUserContext
-			,AccountHierarchy
-			,IsSpam
-			)
-		SELECT @IdAccount
-			,@IdAccountGroup
-			,Value
-			,GETDATE()
-			,0
-			,@Comments
-			,@IdAppUserContext
-			,@AccountHierarchy
-			,@IsSpam
-		FROM @Emails
-
-		SELECT S.*
-		FROM SpamEmails S
-		INNER JOIN @Emails E ON E.Value = S.Email
-		WHERE S.IdAppUserContext = @IdAppUserContext
-	END
+	INSERT INTO SpamEmails (
+		IdAccount
+		,IdAccountGroup
+		,Email
+		,DATETIME
+		,IdSpamRule
+		,IdAppUserContext
+		,AccountHierarchy
+		,IsSpam
+		)
+	SELECT @IdAccount
+		,@IdAccountGroup
+		,a.Value
+		,GETDATE()
+		,0
+		,@IdAppUserContext
+		,@AccountHierarchy
+		,@IsSpam
+	FROM @Emails a
+	LEFT JOIN SpamEmails b ON a.Value = b.Email
+		AND b.IdAppUserContext = @IdAppUserContext
+	WHERE b.Email IS NULL
 END
+
+
 
 GO
 GRANT EXEC

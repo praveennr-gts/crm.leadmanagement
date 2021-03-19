@@ -4,114 +4,42 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE dbo.usp_CRM_CheckContactIsSpam @IdAppUserContext INT
-	,@AccountHierarchy VARCHAR(100) 
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CheckContactIsSpam] @IdAppUserContext INT
+	,@AccountHierarchy VARCHAR(100)
 	,@IdContact INT
 AS
 BEGIN
+	DECLARE @Email NVARCHAR(200)
 
-DECLARE @IdAccountGroup INT
-		,@IdAccount INT
-		,@IdAgent VARCHAR(50)
-		,@RecordType INT
-		,@Idwebsite INT
-		,@IsManager BIT = 0
-		,@IsAgent BIT = 0
-
-	SELECT @IdAccountGroup = IdAccountGroup
-		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
-		,@IdAgent = CASE 
-			WHEN RecordType = 2
-				THEN IdAgent
-			WHEN RecordType = 3
-				THEN ''
-			END
-		,@RecordType = A.RecordType
-		,@AccountHierarchy = A.AccountHierarchy
-	FROM dbo.AppUser_Contexts a WITH (NOLOCK)
-	WHERE a.IdAppUserContext = @IdAppUserContext
-
-	SELECT @IdWebsite = ClientIdWebsite
-	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
-	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @IdAccount
-
-	IF (
-			(dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-city-realty-manager-behavior') = 1)
-			OR (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-clearing-center-manager-behavior') = 1)
-			)
-	BEGIN
-		SET @IsManager = 1
-	END
-
-	IF @RecordType = 2
-	BEGIN
-		SET @IsAgent = 1
-	END
+	SELECT @Email = Email
+	FROM ContactEmails
+	WHERE IdContact = @IdContact
+		AND [Primary] = 1
 
 	IF EXISTS (
-			SELECT DISTINCT e.Email
-				,c.IdContact
-			FROM Contact C WITH (NOLOCK)
-			INNER JOIN ContactEmails E WITH (NOLOCK) ON E.IdContact = C.IdContact
-				AND E.[Primary] = 1
-			INNER JOIN SpamEmails S WITH (NOLOCK) ON S.Email = E.Email
-			INNER JOIN AppUser_Contexts A WITH (NOLOCK) ON A.IdAccountGroup = C.IdAccountGroup 
-			WHERE C.IDCONTACT=@IdContact AND (
-					c.Active = 1
-					AND ISNULL(E.Email, '') <> ''
-					AND E.EMAIL <> ''
-					AND A.ISACTIVE = 1
-					)
-				AND (
-					(
-						A.IdAppUserContext = @IdAppUserContext
-						AND S.IsSpam = 1
-						)
-					OR (
-						S.IdAppUserContext = @IdAppUserContext
-						AND S.IsSpam = 1
-						)
-					)
-				AND (
-					C.AccountHierarchy LIKE @AccountHierarchy + '%'
-					AND (
-						@IdAgent = C.IdAgent
-						OR ISNULL(@IdAgent, '') = ''
-						)
-					)
-				AND (
-					ISNULL(@IdAgent, '') = ''
-					OR ISNULL(@IdAgent, '') <> ''
-					OR C.IdAgent = @IdAgent
-					OR c.IdAccountGroup = @IdAccountGroup
-					)
-				AND 1 = CASE 
-					WHEN @IsManager = 0
-						AND @IsAgent = 0
-						THEN 1
-					WHEN @IsManager = 1
-						AND @IsAgent = 0
-						THEN 1
-					WHEN @IsAgent = 1
-						AND ISNULL(@IdAgent, '') <> ''
-						AND A.IdAppUserContext = @IdAppUserContext
-						THEN 1
-					END
-				)
-
-
-	BEGIN
-		SELECT 1 AS Result --Email Is Markd As Spam
-	END
+			SELECT TOP 1 1
+			FROM SpamEmails
+			WHERE IdAppUserContext = @IdAppUserContext
+				AND Email = @Email
+			)
+		SELECT IsSpam AS Result
+		FROM SpamEmails
+		WHERE IdAppUserContext = @IdAppUserContext
+			AND Email = @Email
+	ELSE IF EXISTS (
+			SELECT TOP 1 1
+			FROM AppUser_Contexts a
+			INNER JOIN SpamEmails b ON a.IdAppUserContext = b.IdAppUserContext
+				AND b.IsSpam = 1
+			WHERE @AccountHierarchy LIKE a.AccountHierarchy + '%'
+				AND RecordType > 2
+			)
+		SELECT 1 AS Result
 	ELSE
-	BEGIN
-		SELECT 0 AS Result --- Email is Not Spam 
-	END
+		SELECT 0 AS Result
 END
 
 GO
-
 GRANT EXEC
 	ON [dbo].[usp_CRM_CheckContactIsSpam]
 	TO [crm]
