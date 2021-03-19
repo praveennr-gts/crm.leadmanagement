@@ -66,6 +66,7 @@ BEGIN
 	----------------------------------------------------------------------------
 	-- Get Unnotified Active Agents
 	----------------------------------------------------------------------------
+
 	IF @IdAccountGroup = 10
 		AND @IdAccount = 749
 		AND @NoOfRoutes >= 1
@@ -109,33 +110,7 @@ BEGIN
 		INSERT INTO @RoutingAgents (
 			OrderNo
 			,IdAgent
-			)
-		SELECT a.Id
-			,a.Value
-		FROM dbo.Split(@ConfigProcessingAgentList, ',') a
-		WHERE ISNULL(a.Value, '') <> ''
-			AND ISNULL(a.Value, '') IN (
-				SELECT a.Value
-				FROM dbo.Split(@ProcessingAgentList, ',') a
-				WHERE ISNULL(a.Value, '') <> ''
-					AND NOT EXISTS (
-						SELECT *
-						FROM @InactiveAgents
-						WHERE IdAgent = a.Value
-						)
-					AND NOT EXISTS (
-						SELECT *
-						FROM dbo.Split(@NotifiedAgentList, ',')
-						WHERE Value = a.Value
-						)
-				)
-	END
-	ELSE
-	BEGIN
-		INSERT INTO @RoutingAgents (
-			OrderNo
-			,IdAgent
-			)
+
 		SELECT a.Id
 			,a.Value
 		FROM dbo.Split(@ProcessingAgentList, ',') a
@@ -150,6 +125,7 @@ BEGIN
 				FROM dbo.Split(@NotifiedAgentList, ',')
 				WHERE Value = a.Value
 				)
+
 	END
 
 	----------------------------------------------------------------------------
@@ -164,6 +140,7 @@ BEGIN
 
 	RETURN @Result
 END
+
 GO
 
 GRANT EXEC
