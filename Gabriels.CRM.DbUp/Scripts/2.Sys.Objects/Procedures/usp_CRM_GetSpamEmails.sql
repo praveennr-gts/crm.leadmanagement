@@ -6,8 +6,7 @@ GO
 
 CREATE	OR ALTER PROC dbo.[usp_CRM_GetSpamEmails] @IdAppUserContext INT
 	,@AccountHierarchy NVARCHAR(100)
-	,@PagiNation INT = 1
-	,@NofRecordsPerPage INT = 50
+	
 AS
 BEGIN
 	DECLARE @IdAccountGroup INT
@@ -103,18 +102,13 @@ BEGIN
 				
 			)
 		SELECT DISTINCT c.Email
-			,IdContact
-			,ROW_NUMBER() OVER (
-				ORDER BY EMAIL
-				) RID
+			,IdContact			
 		INTO #AdminSpamEmails
 		FROM CTE_AdminSpamEmails c
 
 		SELECT Email
-		FROM #AdminSpamEmails
-		WHERE RID BETWEEN (@PagiNation - 1) * @NofRecordsPerPage + 1
-				AND @PagiNation * @NofRecordsPerPage
-		ORDER BY RID
+		FROM #AdminSpamEmails		
+		ORDER BY Email
 
 		SELECT TotalRecords = count(*)
 		FROM #AdminSpamEmails

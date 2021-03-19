@@ -29,8 +29,7 @@ SELECT DISTINCT R.IdRole
 FROM Roles R
 INNER JOIN Permissions p ON p.[key] = 'mark-contact-as-spam'
 LEFT JOIN RolePermissions RP ON RP.IdPermission = P.IdPermission
-WHERE IdWebsite = 526
-	AND R.RoleName NOT IN (
+WHERE  R.RoleName NOT IN (
 		'City Realty Consultant'		
 		,'Clearing Center Consultant'
 		)
