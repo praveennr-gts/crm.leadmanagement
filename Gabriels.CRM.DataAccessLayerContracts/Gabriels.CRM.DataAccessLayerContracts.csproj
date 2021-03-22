@@ -147,6 +147,7 @@
     <Compile Include="Saml\IServiceProviderDAL.cs" />
     <Compile Include="Saml\IIdentityProviderDAL.cs" />
     <Compile Include="Views\IViewsDAL.cs" />
+    <Compile Include="WebsiteSettings\IWebsiteSettingsDAL.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">

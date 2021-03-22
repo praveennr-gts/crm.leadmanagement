@@ -5,9 +5,9 @@ using System.Net;
 using System.Web;
 using System.Web.SessionState;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.WebsiteSettings;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
-using LeadManagement.Utilities;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement
@@ -35,6 +35,8 @@ namespace LeadManagement
 
     public class ServiceProxy : IHttpAsyncHandler, IReadOnlySessionState
     {
+		public IWebsiteSettingsBL WebsiteSettingsBL { get; set; }
+
         public bool IsReusable
         {
             get
@@ -72,7 +74,8 @@ namespace LeadManagement
 		                uriString = string.Format("{0}/{1}?IdAppUser={2}&Token={3}&IdAppUserContext={4}", LeadManagementHelper.FileServiceUrl, context.Request["method"], curLoginUser.IdAppUser, curLoginUser.Token, curLoginUser.CurrentContext.IdAppUserContext);
 		                break;
 	                case "mailer":
-		                uriString = string.Format("{0}/{1}?IdAppUser={2}&Token={3}&IdAppUserContext={4}", SiteSettings.Current.EmailServiceUrl, context.Request["method"], curLoginUser.IdAppUser, curLoginUser.Token, curLoginUser.CurrentContext.IdAppUserContext);
+						var websiteSettings = WebsiteSettingsBL.GetWebsiteSettings();
+						uriString = string.Format("{0}/{1}?IdAppUser={2}&Token={3}&IdAppUserContext={4}", websiteSettings.EmailServiceUrl, context.Request["method"], curLoginUser.IdAppUser, curLoginUser.Token, curLoginUser.CurrentContext.IdAppUserContext);
 		                break;
 	                default:
 		                throw new Exception("Wrong Service Parameter");

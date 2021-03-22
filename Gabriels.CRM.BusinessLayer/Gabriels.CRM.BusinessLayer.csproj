@@ -295,6 +295,8 @@
     <Compile Include="ServiceProviders\ServiceProvidersBL.cs" />
     <Compile Include="Tags\AppUserTagsSearcher.cs" />
     <Compile Include="Tags\IAppUserTagsSearcher.cs" />
+    <Compile Include="WebsiteSettings\IWebsiteSettingsBL.cs" />
+    <Compile Include="WebsiteSettings\WebsiteSettingsBL.cs" />
     <Compile Include="Teams\ITeamsBL.cs" />
     <Compile Include="Teams\TeamsBL.cs" />
     <Compile Include="Templates\TemplatesMapperProfile.cs" />
@@ -386,6 +388,7 @@
     <Compile Include="Views\ViewsMapperProfile.cs" />
     <Compile Include="Views\IViewsBL.cs" />
     <Compile Include="Views\ViewsBL.cs" />
+    <Compile Include="WebsiteSettings\WebsiteSettingsMapperProfile.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">

@@ -49,7 +49,7 @@ namespace LeadManagement
 		{
 			await base.ProcessRequestAsync(context);
 
-			var currentSiteSettings = SiteSettings.Current;
+			var currentSiteSettings = CurrentSiteSettings;
 
 			var curLoginUser = AuthenticationManager.CurrentUser;
 
@@ -78,7 +78,7 @@ namespace LeadManagement
 
 				if (curLoginUser == null)
 				{
-					if (ConfigurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableIdentityProviderRedirect, GetCurrentConfiguration()))
+					if (ConfigurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableIdentityProviderRedirect, GetCurrentConfiguration(currentSiteSettings.Configuration)))
 					{
 						var identityProvider = await IdentityProviderBL.GetIdentityProviderInfoByIdWebsiteAsync(currentSiteSettings.IdWebsite);
 						if (identityProvider != null && !string.IsNullOrEmpty(identityProvider.SSOHttpRedirectBinding))
@@ -292,10 +292,10 @@ namespace LeadManagement
 				context.Response.Cache.SetNoStore();
 				context.Response.Cache.SetExpires(DateTime.UtcNow.AddHours(-1));
 
-				var config = GetCurrentConfiguration();
+				var config = GetCurrentConfiguration(currentSiteSettings.Configuration);
 
 				if (!config.Current.ContainsKey("siteSettings"))
-					config.Current.Add("siteSettings", JObject.FromObject(SiteSettings.Current));
+					config.Current.Add("siteSettings", JObject.FromObject(currentSiteSettings));
 
 				if (!config.Current.ContainsKey("templates"))
 				{
@@ -356,11 +356,11 @@ namespace LeadManagement
 			return Nustache.Core.Render.StringToString(templateContents, data);
 		}
 
-		private Configuration GetCurrentConfiguration()
+		private Configuration GetCurrentConfiguration(string configuration)
 		{
 			var config = AuthenticationManager.CurrentUser != null
 							? AuthenticationManager.CurrentUser.Configuration
-							: ConfigurationBL.GetConfiguration(SiteSettings.GetConfiguration());
+							: ConfigurationBL.GetConfiguration(configuration);
 
 			return new Configuration
 			{
