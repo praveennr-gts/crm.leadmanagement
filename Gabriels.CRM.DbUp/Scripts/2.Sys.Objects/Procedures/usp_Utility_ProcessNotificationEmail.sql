@@ -97,7 +97,7 @@ BEGIN
 			,Listing_Url = CASE 
 				WHEN ISNULL(f.WebsiteUrl, '') = ''
 					THEN ''
-				ELSE 'http://' + f.WebsiteUrl + '/id/' + b.IdListing
+				ELSE 'https://' + f.WebsiteUrl + '/id/' + b.IdListing
 				END
 			,Listing_PropertyThumbnail = e.PropertyThumbnail
 			,Listing_Title = e.Title
@@ -210,7 +210,7 @@ BEGIN
 			,Listing_Url = CASE 
 				WHEN ISNULL(f.WebsiteUrl, '') = ''
 					THEN ''
-				ELSE 'http://' + f.WebsiteUrl + '/id/' + b.IdListing
+				ELSE 'https://' + f.WebsiteUrl + '/id/' + b.IdListing
 				END
 			,Listing_PropertyThumbnail = e.PropertyThumbnail
 			,Listing_Title = e.Title
@@ -323,7 +323,7 @@ BEGIN
 			,Listing_Url = CASE 
 				WHEN ISNULL(f.WebsiteUrl, '') = ''
 					THEN ''
-				ELSE 'http://' + f.WebsiteUrl + '/id/' + b.IdListing
+				ELSE 'https://' + f.WebsiteUrl + '/id/' + b.IdListing
 				END
 			,Listing_PropertyThumbnail = e.PropertyThumbnail
 			,Listing_Title = e.Title
@@ -482,11 +482,11 @@ BEGIN
 			,ActionUrl = CASE 
 				WHEN u.WebsiteUrl IS NULL
 					THEN '#'
-				ELSE 'http://' + u.WebsiteUrl + '/ContactDetail/' + CONVERT(VARCHAR, b.IdContact)
+				ELSE 'https://' + u.WebsiteUrl + '/ContactDetail/' + CONVERT(VARCHAR, b.IdContact)
 				END
 			,IdNotificationPreference = ISNULL(j.IdNotificationPreference, 1)
 			,TemplateHeaderLogoDark = REPLACE(g.TemplateHeaderLogo, '/bright/', '/dark/')
-			,ReplyTo = 'http://' + u.WebsiteUrl + '/ContactDetail/' + CONVERT(VARCHAR, b.IdContact) + '?action=reply-mail&mailto=' + ce.Email + '&subject=Your inquiry on ' + ISNULL(lra.Address1, rl.Title)
+			,ReplyTo = 'https://' + u.WebsiteUrl + '/ContactDetail/' + CONVERT(VARCHAR, b.IdContact) + '?action=reply-mail&mailto=' + ce.Email + '&subject=Your inquiry on ' + ISNULL(lra.Address1, rl.Title)
 		FROM dbo.Queue_EmailNotification a WITH (NOLOCK)
 		INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
 		INNER JOIN dbo.Contact c WITH (NOLOCK) ON b.IdContact = c.IdContact
@@ -662,7 +662,7 @@ BEGIN
 			,ActionUrl = CASE 
 				WHEN u.WebsiteUrl IS NULL
 					THEN '#'
-				ELSE 'http://' + u.WebsiteUrl + '/ContactDetail/' + CONVERT(VARCHAR, b.IdContact)
+				ELSE 'https://' + u.WebsiteUrl + '/ContactDetail/' + CONVERT(VARCHAR, b.IdContact)
 				END
 			,IdNotificationPreference = ISNULL(j.IdNotificationPreference, 1)
 		FROM dbo.Queue_EmailNotification a
