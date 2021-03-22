@@ -1330,18 +1330,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				var renoRegions = regions as RenoRegion[] ?? regions.ToArray();
 				if (renoRegions.Any())
 				{
+					var preferenceLookup = contact.RenterPreference.ListingPreferences.ToLookup(x => x.CityRegionId);
 					foreach (var region in renoRegions)
 					{
-						var contactRenterPreference = contact.RenterPreference.ListingPreferences.FirstOrDefault(
-							preference => preference.CityRegionId == region.CityRegionId);
-						if (contactRenterPreference == null)
+						foreach (var preference in preferenceLookup[region.CityRegionId])
 						{
-							continue;
+							preference.City = region.City;
+							preference.State = region.StateAbbreviation;
+							preference.Country = region.CountryAbbreviation;
 						}
-
-						contactRenterPreference.City = region.City;
-						contactRenterPreference.State = region.StateAbbreviation;
-						contactRenterPreference.Country = region.CountryAbbreviation;
 					}
 				}
 			}
@@ -1358,18 +1355,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				var renoRegions = regions as RenoRegion[] ?? regions.ToArray();
 				if (renoRegions.Any())
 				{
+					var preferenceLookup = contact.SellerPreference.ListingPreferences.ToLookup(x => x.CityRegionId);
 					foreach (var region in renoRegions)
 					{
-						var contactSellerPreference = contact.SellerPreference.ListingPreferences.FirstOrDefault(
-							preference => preference.CityRegionId == region.CityRegionId);
-						if (contactSellerPreference == null)
+						foreach (var preference in preferenceLookup[region.CityRegionId])
 						{
-							continue;
+							preference.City = region.City;
+							preference.State = region.StateAbbreviation;
+							preference.Country = region.CountryAbbreviation;
 						}
-
-						contactSellerPreference.City = region.City;
-						contactSellerPreference.State = region.StateAbbreviation;
-						contactSellerPreference.Country = region.CountryAbbreviation;
 					}
 				}
 			}
@@ -1386,18 +1380,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				var renoRegions = regions as RenoRegion[] ?? regions.ToArray();
 				if (renoRegions.Any())
 				{
+					var preferenceLookup = contact.LandlordPreference.ListingPreferences.ToLookup(x => x.CityRegionId);
 					foreach (var region in renoRegions)
 					{
-						var contactLandlordPreference = contact.LandlordPreference.ListingPreferences.FirstOrDefault(
-							preference => preference.CityRegionId == region.CityRegionId);
-						if (contactLandlordPreference == null)
+						foreach (var preference in preferenceLookup[region.CityRegionId])
 						{
-							continue;
+							preference.City = region.City;
+							preference.State = region.StateAbbreviation;
+							preference.Country = region.CountryAbbreviation;
 						}
-
-						contactLandlordPreference.City = region.City;
-						contactLandlordPreference.State = region.StateAbbreviation;
-						contactLandlordPreference.Country = region.CountryAbbreviation;
 					}
 				}
 			}

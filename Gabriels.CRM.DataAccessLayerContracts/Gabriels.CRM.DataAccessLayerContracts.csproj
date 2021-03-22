@@ -119,6 +119,7 @@
     <Compile Include="Files\IFilesDAL.cs" />
     <Compile Include="Help\IConfluenceHelpDAL.cs" />
     <Compile Include="Lead\ILeadRoutingDAL.cs" />
+    <Compile Include="Lead\ILeadStatsDAL.cs" />
     <Compile Include="ListingDocuments\IListingDocumentsDAL.cs" />
     <Compile Include="ListingNotes\IListingNotesDAL.cs" />
     <Compile Include="ListingSearch\IListingSearchDAL.cs" />

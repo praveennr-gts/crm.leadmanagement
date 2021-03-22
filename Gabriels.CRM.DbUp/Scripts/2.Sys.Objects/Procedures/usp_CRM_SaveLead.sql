@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE  [dbo].[usp_CRM_SaveLead] @IdWebsite INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@IdAccount INT
 	,@Name NVARCHAR(100)
 	,@Email NVARCHAR(150)
@@ -36,6 +39,8 @@ CREATE OR ALTER PROCEDURE  [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@AppointmentType NVARCHAR(64) = NULL
 	,@IsFromMobileApp BIT = 0
 	,@IdMLS NVARCHAR(100) = NULL
+	,@Notes NVARCHAR(MAX) = NULL
+	,@ContactTypeName VARCHAR(300) = NULL
 AS
 BEGIN
 	-------------------------------------------------------------------------------------------------------------------------
@@ -100,6 +105,7 @@ BEGIN
 		,@ClientIdWebsite INT
 		,@BrokerEmail NVARCHAR(100)
 		,@IdListing_ThirdParty NVARCHAR(50)
+		,@IdAppuser INT
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -207,9 +213,9 @@ BEGIN
 		WHERE @IdLeadType IN (
 				SELECT a.IdleadType
 				FROM Configuration_LeadTypes a
-				INNER JOIN Configuration_Website_LeadTypes b
-				ON a.IdLeadType = b.IdLeadType
-				WHERE b.Name = 'StreetEasy' AND b.IdWebsite = 0
+				INNER JOIN Configuration_Website_LeadTypes b ON a.IdLeadType = b.IdLeadType
+				WHERE b.Name = 'StreetEasy'
+					AND b.IdWebsite = 0
 				)
 	END TRY
 
@@ -561,8 +567,8 @@ BEGIN
 				AND [Location] IS NULL
 				AND (
 					Title = @Title
-					OR Title IS NULL )
-
+					OR Title IS NULL
+					)
 
 			--------------------------------------------
 			IF @IdAccountGroup = 581
@@ -626,12 +632,15 @@ BEGIN
 				SELECT @IdTag = IdTag
 				FROM Configuration_Tags
 				WHERE IdAccountGroup = @Idaccountgroup
-				AND (
-					IdAccount = @PrimaryAccount
-					OR IdAccount IN (0,1,170)
-				)
-				AND Name = 'WebsiteInquiry'
-
+					AND (
+						IdAccount = @PrimaryAccount
+						OR IdAccount IN (
+							0
+							,1
+							,170
+							)
+						)
+					AND Name = 'WebsiteInquiry'
 
 			---Soleil Agent Website Inquiry Check
 			IF @IdAccountGroup = 10
@@ -659,6 +668,20 @@ BEGIN
 					SET @AgentWebsiteInquiry = 'Y'
 				END
 
+			IF @IdAccountGroup = 10
+				AND @PrimaryAccount = 749
+				IF EXISTS (
+						SELECT 1
+						FROM dbo.Cache_Agent WITH (NOLOCK)
+						WHERE IdWebsite = 616
+							AND @SEOUrl LIKE CASE 
+								WHEN AgentUrl LIKE 'https://%'
+									THEN '%' + AgentUrl + '%'
+								ELSE '%https://' + AgentUrl + '.kurfiss.com%'
+								END
+						)
+					SET @AgentWebsiteInquiry = 'Y'
+
 			--------------------------------------------
 			-- Check Lead Exists
 			--------------------------------------------
@@ -673,9 +696,7 @@ BEGIN
 			BEGIN
 				SET @FlagNameCheck = CASE 
 						WHEN @IdAccountGroup = 10
-							AND @PrimaryAccount IN (
-								684
-								)
+							AND @PrimaryAccount IN (684)
 							THEN 1
 						ELSE 0
 						END
@@ -739,12 +760,8 @@ BEGIN
 			-----GGSIR Multiple Inquiry Check
 			IF ISNULL(@IdLead, '') <> ''
 				AND (
-					@PrimaryAccount IN (
-						83246
-						)
-					OR @IdAccountGroup IN (
-						526
-						)
+					@PrimaryAccount IN (83246)
+					OR @IdAccountGroup IN (526)
 					)
 			BEGIN
 				IF EXISTS (
@@ -767,7 +784,6 @@ BEGIN
 
 					RETURN
 				END
-						
 			END
 
 			--------------------------------------------
@@ -824,14 +840,17 @@ BEGIN
 				IF @IdAccountGroup = 526
 				BEGIN
 					IF ISNULL(@ContactIdAgent, '') = ''
-						AND (@IdLeadType IN (
-							10
-							,4100
-							,4102
-							,4107
-							,4534
-							,1020
-							) OR @Title = 'Think Of Selling')
+						AND (
+							@IdLeadType IN (
+								10
+								,4100
+								,4102
+								,4107
+								,4534
+								,1020
+								)
+							OR @Title = 'Think Of Selling'
+							)
 						SET @RoutingActive = 'Y'
 
 					IF (
@@ -860,31 +879,34 @@ BEGIN
 					SET @FirstName = left(@Name, len(@Name) - CHARINDEX(' ', REVERSE(@Name)))
 					SET @LastName = substring(@Name, len(@Name) - CHARINDEX(' ', REVERSE(@Name)) + 2, len(@Name))
 				END
-				
-				
-				IF (ISNULL(@IdMLS,'') <> '')
+
+				IF (ISNULL(@IdMLS, '') <> '')
 				BEGIN
-					IF(@PrimaryAccountSetup = 'N')
+					IF (@PrimaryAccountSetup = 'N')
 					BEGIN
-					SET @IdListing_ThirdParty = (SELECT TOP 1 IdListing_Web 
-						FROM [vw_ALL_Endeca_Listings] WITH(NOLOCK) WHERE IdMLS = @IdMLS 
-						AND REPLACE(LEFT(IdListing,CHARINDEX('l',IdListing)),'-l','') = @IdAccountGroup)
+						SET @IdListing_ThirdParty = (
+								SELECT TOP 1 IdListing_Web
+								FROM [vw_ALL_Endeca_Listings] WITH (NOLOCK)
+								WHERE IdMLS = @IdMLS
+									AND REPLACE(LEFT(IdListing, CHARINDEX('l', IdListing)), '-l', '') = @IdAccountGroup
+								)
 					END
 					ELSE
 					BEGIN
-					SET @IdListing_ThirdParty = (SELECT TOP 1 IdListing_Web
-						FROM [vw_ALL_Endeca_Listings] WITH(NOLOCK) WHERE IdMLS = @IdMLS 
-						AND REPLACE(LEFT(IdListing,CHARINDEX('l',IdListing)),'-l','') = @IdAccountGroup
-						AND IdWebsite = @IdWebsite)
+						SET @IdListing_ThirdParty = (
+								SELECT TOP 1 IdListing_Web
+								FROM [vw_ALL_Endeca_Listings] WITH (NOLOCK)
+								WHERE IdMLS = @IdMLS
+									AND REPLACE(LEFT(IdListing, CHARINDEX('l', IdListing)), '-l', '') = @IdAccountGroup
+									AND IdWebsite = @IdWebsite
+								)
 					END
 
-					IF (ISNULL(@IdListing_ThirdParty,'')<> '')
+					IF (ISNULL(@IdListing_ThirdParty, '') <> '')
 					BEGIN
 						SET @IdRecord = @IdListing_ThirdParty
 					END
-
 				END
-
 
 				--------------------------------------------
 				-- Add Contact
@@ -932,8 +954,65 @@ BEGIN
 					,@AccountHierarchy
 					)
 
-	
 				SET @IdContact = SCOPE_IDENTITY()
+
+				IF (ISNULL(@Tag, '') <> '')
+				BEGIN
+					SELECT [Value] AS TagName
+					INTO #TagValue
+					FROM [dbo].[Split](@Tag, ',')
+
+					IF (ISNULL(@ContactIdAgent, '') <> '')
+					BEGIN
+						SET @IdAppuser = (
+								SELECT DISTINCT TOP 1 IdAppuser
+								FROM AppUser_Contexts
+								WHERE IdAgent = @ContactIdAgent
+									AND IsDefault = 1
+								)
+
+						DECLARE @Tags nvarchartvp
+
+						INSERT INTO @Tags
+						SELECT TagName
+						FROM #TagValue
+
+						EXEC [usp_Utility_AddTagsIfMissing] @IdAppUser = @IdAppuser
+							,@Tags = @Tags
+
+						SELECT b.IdTag
+							,TagName
+						INTO #IdTagValue
+						FROM #TagValue a
+						INNER JOIN Configuration_Tags b ON LTRIM(RTRIM(a.TagName)) = LTRIM(RTRIM(b.[Name]))
+						WHERE b.IdAppuser = @IdAppuser
+
+						INSERT INTO dbo.ContactTag (
+							IdContact
+							,IdTag
+							,Active
+							)
+						SELECT @IdContact
+							,IdTag
+							,1
+						FROM #IdTagValue
+						WHERE ISNULL(IdTag, '') <> ''
+					END
+				END
+
+				IF ISNULL(@Notes, '') <> ''
+				BEGIN
+					INSERT INTO Contact_Note (
+						IdContact
+						,Note
+						,DateCreated
+						,IdUser
+						)
+					SELECT @IdContact
+						,@Notes
+						,GETDATE()
+						,@IdAppuser
+				END
 
 				INSERT INTO ContactPhones (
 					Idcontact
@@ -993,7 +1072,10 @@ BEGIN
 							)
 						OR a.IsAgentTag = 0
 						)
-					AND (Title = @Title OR Title IS NULL)
+					AND (
+						Title = @Title
+						OR Title IS NULL
+						)
 
 				IF EXISTS (
 						SELECT TOP 1 1
@@ -1012,7 +1094,7 @@ BEGIN
 											AND AgentAssociation = 0
 											)
 										OR IdLeadType = @IdLeadType
-										OR Title= @Title
+										OR Title = @Title
 										)
 									)
 								)
@@ -1034,7 +1116,7 @@ BEGIN
 										AND AgentAssociation = 0
 										)
 									OR IdLeadType = @IdLeadType
-									OR Title= @Title
+									OR Title = @Title
 									)
 								)
 							)
@@ -1066,6 +1148,27 @@ BEGIN
 					FROM Configuration_LeadConversion_ContactTypes
 					WHERE IdWebsite = 0
 						AND IdChannel = @IdChannel
+						AND ISNULL(@ContactTypeName, '') = ''
+
+					IF (ISNULL(@ContactTypeName, '') <> '')
+					BEGIN
+						SELECT @IdContactType = IdContactType
+						FROM Contact_ContactTypes
+						WHERE [Name] = @ContactTypeName
+
+						IF NOT EXISTS (
+								SELECT TOP 1 1
+								FROM dbo.ContactTypes WITH (NOLOCK)
+								WHERE IdContact = @IdContact
+									AND IdContactType = @IdContactType
+								)
+							INSERT INTO ContactTypes (
+								Idcontact
+								,IdContactType
+								)
+							SELECT @IdContact
+								,@IdContactType
+					END
 
 					IF @IdContactType IS NOT NULL
 					BEGIN
@@ -1092,10 +1195,13 @@ BEGIN
 								IdContactType = @IdContactType
 								OR @IdContactType = 9
 								)
-							AND ((IdChannel IS NULL
-							AND AgentAssociation = 0)
-							OR Title = @Title)
-
+							AND (
+								(
+									IdChannel IS NULL
+									AND AgentAssociation = 0
+									)
+								OR Title = @Title
+								)
 						)
 					SET @EnableNewLeadContacttype = 1
 
@@ -1200,6 +1306,16 @@ BEGIN
 
 				SET @LeadRecordAssociation = 1
 
+				-----Kurfis Lead Routing Check
+				IF @IdAccountgroup = 10
+					AND @PrimaryAccount = 749
+					AND (
+						@ListingPrice > 1000000
+						OR ISNULL(@AgentWebsiteInquiry, '') = 'Y'
+						OR @RecordType <> 1
+						)
+					SET @RoutingActive = 'N'
+
 				--------------------------------------------
 				-- Lead Routing
 				--------------------------------------------
@@ -1231,9 +1347,11 @@ BEGIN
 
 				-----Kurfis Lead Routing Check
 				IF @IdAccountgroup = 10
-				  AND @PrimaryAccount = 749
-				  AND @ListingPrice >=1000000
-				  SET @EnableRouting = 'N'
+					AND @PrimaryAccount = 749
+					AND @RecordType = 1
+					AND @ListingPrice < 1000000
+					AND ISNULL(@AgentWebsiteInquiry, '') <> 'Y'
+					SET @EnableRouting = 'Y'
 
 				IF @EnableRouting = 'Y'
 				BEGIN
@@ -1281,9 +1399,7 @@ BEGIN
 						,@Idagent = @ContactIdAgent
 						,@Address = @Address
 						,@SEOUrl = @SEOUrl
-						
 				END
-						
 			END
 					--------------------------------------------
 					-- Logic When Lead Already Exist
@@ -1378,28 +1494,33 @@ BEGIN
 					OR CW.RegionIdWebsite = @IdWebsite
 					)
 
-			IF (ISNULL(@IdMLS,'') <> '')
+			IF (ISNULL(@IdMLS, '') <> '')
+			BEGIN
+				IF (@PrimaryAccountSetup = 'N')
 				BEGIN
-					IF(@PrimaryAccountSetup = 'N')
-					BEGIN
-					SET @IdListing_ThirdParty = (SELECT TOP 1 IdListing_Web 
-						FROM [vw_ALL_Endeca_Listings] WITH(NOLOCK) WHERE IdMLS = @IdMLS 
-						AND REPLACE(LEFT(IdListing,CHARINDEX('l',IdListing)),'-l','') = @IdAccountGroup)
-					END
-					ELSE
-					BEGIN
-					SET @IdListing_ThirdParty = (SELECT TOP 1 IdListing_Web
-						FROM [vw_ALL_Endeca_Listings] WITH(NOLOCK) WHERE IdMLS = @IdMLS 
-						AND REPLACE(LEFT(IdListing,CHARINDEX('l',IdListing)),'-l','') = @IdAccountGroup
-						AND IdWebsite = @IdWebsite)
-					END
-
-					IF (ISNULL(@IdListing_ThirdParty,'')<> '')
-					BEGIN
-						SET @IdRecord = @IdListing_ThirdParty
-					END
-
+					SET @IdListing_ThirdParty = (
+							SELECT TOP 1 IdListing_Web
+							FROM [vw_ALL_Endeca_Listings] WITH (NOLOCK)
+							WHERE IdMLS = @IdMLS
+								AND REPLACE(LEFT(IdListing, CHARINDEX('l', IdListing)), '-l', '') = @IdAccountGroup
+							)
 				END
+				ELSE
+				BEGIN
+					SET @IdListing_ThirdParty = (
+							SELECT TOP 1 IdListing_Web
+							FROM [vw_ALL_Endeca_Listings] WITH (NOLOCK)
+							WHERE IdMLS = @IdMLS
+								AND REPLACE(LEFT(IdListing, CHARINDEX('l', IdListing)), '-l', '') = @IdAccountGroup
+								AND IdWebsite = @IdWebsite
+							)
+				END
+
+				IF (ISNULL(@IdListing_ThirdParty, '') <> '')
+				BEGIN
+					SET @IdRecord = @IdListing_ThirdParty
+				END
+			END
 
 			IF @LeadRecordAssociation = 0
 			BEGIN
@@ -1519,9 +1640,7 @@ BEGIN
 				-- Special logic for Zillow ZTC leads
 				-- Exculding Kuper SIR -- LIVE for Lead Routing -- Added by Brian on 5/26/2016
 				IF @IdLeadType = 36
-					AND @PrimaryAccount NOT IN (
-						601
-						)
+					AND @PrimaryAccount NOT IN (601)
 					SET @IdNotificationPreference = 0
 
 				IF @PrimaryAccount = 1145
@@ -1553,7 +1672,7 @@ BEGIN
 							WHERE IdAccountGroup = @IdAccountGroup
 								AND IdAgent = @ContactIdAgent
 								AND Active = 'Y'
-								AND DefaultContext =1 
+								AND DefaultContext = 1
 							)
 						SET @EnableLeadNotification = 1
 
@@ -1606,7 +1725,6 @@ BEGIN
 							AND IdAgent = @ContactIdAgent
 
 						SET @SMSBody = '[New Lead] ' + @Name + ' / ' + @Email + ' / ' + @Phone
-								
 
 						SELECT @ActionUrl = CASE 
 								WHEN WebsiteUrl IS NULL
@@ -1824,9 +1942,7 @@ BEGIN
 	DELETE
 	FROM SaveLead_Log
 	WHERE DateCreated < GETDATE() - 30
-		
 END
-
 GO
 
 GRANT EXEC

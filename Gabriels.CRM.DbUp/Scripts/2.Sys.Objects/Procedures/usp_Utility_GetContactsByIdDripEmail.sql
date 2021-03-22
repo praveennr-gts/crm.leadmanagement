@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetContactsByIdDripEmail] @IdDripEmail INT
+CREATE OR ALTER PROCEDURE  [dbo].[usp_Utility_GetContactsByIdDripEmail] @IdDripEmail INT
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -269,7 +269,7 @@ BEGIN
 					CASE 
 						WHEN b.AgentUrl LIKE '%http://%'
 							THEN b.AgentUrl
-						ELSE 'http://' + @WebsiteUrl + '/associate/' + CONVERT(VARCHAR, @IdWebsite) + '-a-' + ISNULL(@IdAgent, a.IdAgent)
+						ELSE 'http://' + @WebsiteUrl + '/associate/' + CONVERT(VARCHAR, b.IdWebsite) + '-a-' + ISNULL(@IdAgent, a.IdAgent)
 						END
 					)
 			END
@@ -358,6 +358,7 @@ BEGIN
 		AND ISNULL(ISNULL(@IdAgent, a.IdAgent), '') = ''
 	ORDER BY ContactName ASC
 END
+
 GO
 
 GRANT EXEC

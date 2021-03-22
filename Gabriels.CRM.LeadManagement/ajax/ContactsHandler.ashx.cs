@@ -1266,7 +1266,7 @@ namespace LeadManagement.ajax
 
 				case GetSpamEmails:
 				{
-					if (FeatureConfiguration.IsFeatureEnabled(FeatureFlags.EnableMarkEmailAsSpam))
+					if (!FeatureConfiguration.IsFeatureEnabled(FeatureFlags.EnableMarkEmailAsSpam))
 					{
 						return new ProcessActionResult
 						{
@@ -1292,7 +1292,7 @@ namespace LeadManagement.ajax
 
 				case MarkEmailsAsSpam:
 				{
-					if (FeatureConfiguration.IsFeatureEnabled(FeatureFlags.EnableMarkEmailAsSpam))
+					if (!FeatureConfiguration.IsFeatureEnabled(FeatureFlags.EnableMarkEmailAsSpam))
 					{
 						return new ProcessActionResult
 						{

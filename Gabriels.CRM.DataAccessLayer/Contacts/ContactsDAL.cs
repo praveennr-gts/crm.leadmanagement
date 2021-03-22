@@ -1181,8 +1181,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			{
 				IdAppUserContext = idAppUserContext,
 				AccountHierarchy = accountHierarchy,
-				IdContact = idContact,
-				PrimaryEmail = primaryEmail
+				IdContact = idContact
 			});
 		}
 	}

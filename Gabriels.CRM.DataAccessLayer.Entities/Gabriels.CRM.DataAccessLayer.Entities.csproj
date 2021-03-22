@@ -1,354 +1,361 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-	<Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
-	<PropertyGroup>
-		<Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-		<Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-		<ProjectGuid>{A198BB27-D113-4813-937F-91D04E3CCB37}</ProjectGuid>
-		<OutputType>Library</OutputType>
-		<AppDesignerFolder>Properties</AppDesignerFolder>
-		<RootNamespace>Gabriels.CRM.DataAccessLayer.Entities</RootNamespace>
-		<AssemblyName>Gabriels.CRM.DataAccessLayer.Entities</AssemblyName>
-		<TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-		<FileAlignment>512</FileAlignment>
-		<TargetFrameworkProfile />
-		<SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\</SolutionDir>
-	</PropertyGroup>
-	<PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-		<DebugSymbols>true</DebugSymbols>
-		<DebugType>full</DebugType>
-		<Optimize>false</Optimize>
-		<OutputPath>bin\Debug\</OutputPath>
-		<DefineConstants>DEBUG;TRACE</DefineConstants>
-		<ErrorReport>prompt</ErrorReport>
-		<WarningLevel>4</WarningLevel>
-		<GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{A198BB27-D113-4813-937F-91D04E3CCB37}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Gabriels.CRM.DataAccessLayer.Entities</RootNamespace>
+    <AssemblyName>Gabriels.CRM.DataAccessLayer.Entities</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <TargetFrameworkProfile />
+    <SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\</SolutionDir>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-	</PropertyGroup>
-	<PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-		<DebugType>pdbonly</DebugType>
-		<Optimize>true</Optimize>
-		<OutputPath>bin\Release\</OutputPath>
-		<DefineConstants>TRACE</DefineConstants>
-		<ErrorReport>prompt</ErrorReport>
-		<WarningLevel>4</WarningLevel>
-	</PropertyGroup>
-	<PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release.DE|AnyCPU'">
-		<OutputPath>bin\Release.DE\</OutputPath>
-		<DefineConstants>TRACE</DefineConstants>
-		<Optimize>true</Optimize>
-		<DebugType>pdbonly</DebugType>
-		<PlatformTarget>AnyCPU</PlatformTarget>
-		<ErrorReport>prompt</ErrorReport>
-		<CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
-	</PropertyGroup>
-	<PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'ContinuousIntegration|AnyCPU'">
-		<DebugSymbols>true</DebugSymbols>
-		<OutputPath>bin\ContinuousIntegration\</OutputPath>
-		<DefineConstants>DEBUG;TRACE</DefineConstants>
-		<DebugType>full</DebugType>
-		<PlatformTarget>AnyCPU</PlatformTarget>
-		<ErrorReport>prompt</ErrorReport>
-		<CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
-	</PropertyGroup>
-	<PropertyGroup>
-		<AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
-	</PropertyGroup>
-	<ItemGroup>
-		<Reference Include="System" />
-		<Reference Include="System.Core" />
-		<Reference Include="System.Xml.Linq" />
-		<Reference Include="System.Data.DataSetExtensions" />
-		<Reference Include="Microsoft.CSharp" />
-		<Reference Include="System.Data" />
-		<Reference Include="System.Xml" />
-	</ItemGroup>
-	<ItemGroup>
-		<Compile Include="Account\AdminToolTokenInfo.cs" />
-		<Compile Include="Account\AppUserInfo.cs" />
-		<Compile Include="Account\UserInfo.cs" />
-		<Compile Include="Account\OfficeInfo.cs" />
-		<Compile Include="Account\RegionInfo.cs" />
-		<Compile Include="Account\RentalsPipelineInfo.cs" />
-		<Compile Include="Account\SalesPipelineInfo.cs" />
-		<Compile Include="Account\AgentInfo.cs" />
-		<Compile Include="Authorization\ContextAccountInfo.cs" />
-		<Compile Include="Billings\BillingInfo.cs" />
-		<Compile Include="Calendar\RecurringEventInfo.cs" />
-		<Compile Include="Calendar\RsvpEventInfo.cs" />
-		<Compile Include="Configuration\CustomSiteVariablesInfo.cs" />
-		<Compile Include="Configuration\AlertTypeInfo.cs" />
-		<Compile Include="Configuration\ListingEntryTypeInfo.cs" />
-		<Compile Include="Configuration\UserStatusInfo.cs" />
-		<Compile Include="Configuration\ContactManagerColumnsConfigurationInfo.cs" />
-		<Compile Include="Contacts\ActivityTypeInfo.cs" />
-		<Compile Include="Authorization\ContextInfo.cs" />
-		<Compile Include="Authorization\PermissionInfo.cs" />
-		<Compile Include="Authorization\ViewInfo.cs" />
-		<Compile Include="Authorization\RoleInfo.cs" />
-		<Compile Include="Account\WebsiteInfo.cs" />
-		<Compile Include="Base\IEntity.cs" />
-		<Compile Include="Calendar\CalendarEventInfo.cs" />
-		<Compile Include="Campaigns\CampaignInfo.cs" />
-		<Compile Include="Campaigns\DripMarketingCampaignInfo.cs" />
-		<Compile Include="Campaigns\ListingSearchCampaignInfo.cs" />
-		<Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteInfo.cs" />
-		<Compile Include="ComingSoonPropertyWebsite\ListingInfo.cs" />
-		<Compile Include="Common\StringValueInfo.cs" />
-		<Compile Include="Common\TypeIdValueInfo.cs" />
-		<Compile Include="Common\TypeValueInfo.cs" />
-		<Compile Include="Common\IntValueInfo.cs" />
-		<Compile Include="Configuration\DashboardWidgetsConfigurationInfo.cs" />
-		<Compile Include="Configuration\FollowUpLeadConfigurationInfo.cs" />
-		<Compile Include="Configuration\ContactSecondaryOwnerConfigurationInfo.cs" />
-		<Compile Include="Configuration\ElasticSearchConfigurationInfo.cs" />
-		<Compile Include="Configuration\PropertyPurposeInfo.cs" />
-		<Compile Include="Configuration\ValidatorInfo.cs" />
-		<Compile Include="Configuration\DocuSignConfigurationInfo.cs" />
-		<Compile Include="Configuration\WidgetConfigurationInfo.cs" />
-		<Compile Include="ContactsES\ContactAreaESInfo.cs" />
-		<Compile Include="ContactsES\ContactNoteESInfo.cs" />
-		<Compile Include="ContactsES\SecondaryOwnerESInfo.cs" />
-		<Compile Include="ContactsES\AddressESInfo.cs" />
-		<Compile Include="ContactsES\ListingPreferenceESInfo.cs" />
-		<Compile Include="ContactsES\CommercialBuyerESInfo.cs" />
-		<Compile Include="ContactsES\ContactChangeLogInfo.cs" />
-		<Compile Include="ContactsES\ContactESInfo.cs" />
-		<Compile Include="ContactsES\DateContainerESInfo.cs" />
-		<Compile Include="ContactsES\DecimalIntervalESInfo.cs" />
-		<Compile Include="ContactsES\EmailESInfo.cs" />
-		<Compile Include="ContactsES\ExternalSyncESInfo.cs" />
-		<Compile Include="ContactsES\FamilyMemberESInfo.cs" />
-		<Compile Include="ContactsES\LandlordESInfo.cs" />
-		<Compile Include="ContactsES\LeadContainerESInfo.cs" />
-		<Compile Include="ContactsES\PhoneESInfo.cs" />
-		<Compile Include="ContactsES\PreferenceContainerESInfo.cs" />
-		<Compile Include="ContactsES\RenterESInfo.cs" />
-		<Compile Include="ContactsES\ResidentialBuyerESInfo.cs" />
-		<Compile Include="ContactsES\SellerESInfo.cs" />
-		<Compile Include="Contacts\ActivityQuestionInfo.cs" />
-		<Compile Include="Contacts\ActivityTypeQuestionAnswersInfo.cs" />
-		<Compile Include="Contacts\AgentMatchingRentersInfo.cs" />
-		<Compile Include="Contacts\LevelOfInterestInfo.cs" />
-		<Compile Include="Contacts\ListingPreferenceInfo.cs" />
-		<Compile Include="Contacts\Constants\ContactTypes.cs" />
-		<Compile Include="Contacts\ContactActivityInfo.cs" />
-		<Compile Include="Contacts\AgentMatchingResidentialBuyersInfo.cs" />
-		<Compile Include="Contacts\ContactBulkSyncInfo.cs" />
-		<Compile Include="Contacts\ContactFollowUpInfo.cs" />
-		<Compile Include="Contacts\ContactConsultantInfo.cs" />
-		<Compile Include="Contacts\ContactInquiryDataInfo.cs" />
-		<Compile Include="Contacts\ContactRankInfo.cs" />
-		<Compile Include="Contacts\ContactTagResultInfo.cs" />
-		<Compile Include="Contacts\ETeamMemberInfo.cs" />
-		<Compile Include="Contacts\ExternalSyncInfo.cs" />
-		<Compile Include="Contacts\LeadTypeInfo.cs" />
-		<Compile Include="Contacts\ContactStatusInfo.cs" />
-		<Compile Include="Contacts\ContactPurchaseTypeInfo.cs" />
-		<Compile Include="Contacts\BaseContactPreferenceInfo.cs" />
-		<Compile Include="Contacts\SecondaryOwnerInfo.cs" />
-		<Compile Include="Contacts\LaunchStatusInfo.cs" />
-		<Compile Include="Contacts\ContactTagInfo.cs" />
-		<Compile Include="Contacts\ContactAssignmentInfo.cs" />
-		<Compile Include="Contacts\SpamEmailInfo.cs" />
-		<Compile Include="Contacts\WidgetsStatsInfo.cs" />
-		<Compile Include="DataMiddleware\ConnectionDetailsInfo.cs" />
-		<Compile Include="Deals\DealInfo.cs" />
-		<Compile Include="Deals\DealSideInfo.cs" />
-		<Compile Include="Deals\DealStatusInfo.cs" />
-		<Compile Include="Deals\DealTypeInfo.cs" />
-		<Compile Include="Files\UploadedProtectedFileInfo.cs" />
-		<Compile Include="EWS\CrmContactInfo.cs" />
-		<Compile Include="Files\UploadedFileInfo.cs" />
-		<Compile Include="Lead\FloorDutyInfo.cs" />
-		<Compile Include="Lead\LeadRoutingInfo.cs" />
-		<Compile Include="Lead\LeadRoutingTypeInfo.cs" />
-		<Compile Include="ListingDocuments\ListingDocumentInfo.cs" />
-		<Compile Include="ListingNotes\ListingNoteInfo.cs" />
-		<Compile Include="ListingSearch\ListingSearchTemplateInfo.cs" />
-		<Compile Include="Listings\CrossMarketingListingInfo.cs" />
-		<Compile Include="Listings\CrossMarketingListingShareOptionInfo.cs" />
-		<Compile Include="Listings\CrossMarketingListingShareUserInfo.cs" />
-		<Compile Include="Listings\CustomFilterInfo.cs" />
-		<Compile Include="Listings\ListingDailyQuickLookConfigInfo.cs" />
-		<Compile Include="Listings\ListingExpenseCategoryInfo.cs" />
-		<Compile Include="Listings\ListingImpressionsInfo.cs" />
-		<Compile Include="Listings\ListingLeadInfo.cs" />
-		<Compile Include="Listings\PocketListingInfo.cs" />
-		<Compile Include="MarketingAutomationSettings\MarketingAutomationSettingInfo.cs" />
-		<Compile Include="MassEmail\MassEmailClickThroughUrlStatsInfo.cs" />
-		<Compile Include="MassEmail\MassEmailContactStatsInfo.cs" />
-		<Compile Include="MassEmail\MassEmailStatsInfo.cs" />
-		<Compile Include="MessageCenter\MessageQueueItemInfo.cs" />
-		<Compile Include="PropertyWebsite\PropertyWebsiteDataInfo.cs" />
-		<Compile Include="PropertyWebsite\PropertyWebsiteThemeInfo.cs" />
-		<Compile Include="RecordES\Agent\Abstract\IAgentESInfo.cs" />
-		<Compile Include="RecordES\Agent\AgentESInfo.cs" />
-		<Compile Include="RecordES\Agent\AgentTypeKeys.cs" />
-		<Compile Include="RecordES\Agent\Elements\Advertiser.cs" />
-		<Compile Include="RecordES\Agent\Elements\AgentContact.cs" />
-		<Compile Include="RecordES\Agent\Elements\AgentDescription.cs" />
-		<Compile Include="RecordES\Agent\Elements\AgentFeatures.cs" />
-		<Compile Include="RecordES\Agent\Elements\AgentFlags.cs" />
-		<Compile Include="RecordES\Agent\Elements\AgentLeads.cs" />
-		<Compile Include="RecordES\Agent\Elements\AgentListings.cs" />
-		<Compile Include="RecordES\Agent\Elements\AgentMedia.cs" />
-		<Compile Include="RecordES\Agent\Elements\AgentMeta.cs" />
-		<Compile Include="RecordES\Agent\Elements\Broker.cs" />
-		<Compile Include="RecordES\Agent\Elements\ListingInfoForChannel.cs" />
-		<Compile Include="RecordES\Agent\Elements\PriceRange.cs" />
-		<Compile Include="RecordES\Agent\Elements\Team.cs" />
-		<Compile Include="RecordES\Serialization\StringToArrayConverter.cs" />
-		<Compile Include="ServiceProviders\ServiceProviderCategoryInfo.cs" />
-		<Compile Include="ServiceProviders\ServiceProviderInfo.cs" />
-		<Compile Include="ServiceProviders\ServiceProviderReviewInfo.cs" />
-		<Compile Include="Teams\TeamInfo.cs" />
-		<Compile Include="RecordES\Agent\Elements\Video.cs" />
-		<Compile Include="RecordES\Base\AgentBroker\Abstract\IRawAgentBrokerRecord.cs" />
-		<Compile Include="RecordES\Base\AgentBroker\Elements\Abstract\AgentBrokerContactBase.cs" />
-		<Compile Include="RecordES\Base\AgentBroker\Elements\Abstract\AgentBrokerDescriptionBase.cs" />
-		<Compile Include="RecordES\Base\AgentBroker\Elements\Abstract\AgentBrokerListingsBase.cs" />
-		<Compile Include="RecordES\Base\AgentBroker\Elements\Abstract\AgentBrokerMediaBase.cs" />
-		<Compile Include="RecordES\Base\AgentBroker\Elements\Abstract\AgentBrokerMetaBase.cs" />
-		<Compile Include="RecordES\Base\AgentBroker\Elements\Abstract\SoldCounts.cs" />
-		<Compile Include="RecordES\Base\AgentBroker\Elements\AgentBrokerFeatures.cs" />
-		<Compile Include="RecordES\Base\AgentBroker\Elements\ListingCount.cs" />
-		<Compile Include="RecordES\Base\AgentBroker\RawAgentBrokerBase.cs" />
-		<Compile Include="RecordES\Base\Elements\Common\Abstract\FlagsBase.cs" />
-		<Compile Include="RecordES\Base\Elements\Common\Abstract\MediaBase.cs" />
-		<Compile Include="RecordES\Base\Elements\Common\Abstract\MetaBase.cs" />
-		<Compile Include="RecordES\Base\Elements\Common\AddressElement.cs" />
-		<Compile Include="RecordES\Base\Elements\Common\CatchAll.cs" />
-		<Compile Include="RecordES\Base\Elements\Common\CatchAllItem.cs" />
-		<Compile Include="RecordES\Base\Elements\Common\Details.cs" />
-		<Compile Include="RecordES\Base\Elements\Common\MultiLanguageField.cs" />
-		<Compile Include="RecordES\Base\Elements\Common\Parent.cs" />
-		<Compile Include="RecordES\Base\Elements\Common\Regions.cs" />
-		<Compile Include="RecordES\Base\Record\Abstract\IRawRecord.cs" />
-		<Compile Include="RecordES\Base\Record\RawRecord.cs" />
-		<Compile Include="RecordES\Base\Sales\Abstract\IRawSalesRecord.cs" />
-		<Compile Include="RecordES\Base\Sales\Elements\Abstract\SalesAdvertiserBase.cs" />
-		<Compile Include="RecordES\Base\Sales\Elements\Abstract\SalesDateBase.cs" />
-		<Compile Include="RecordES\Base\Sales\Elements\Abstract\SalesFeaturesBase.cs" />
-		<Compile Include="RecordES\Base\Sales\Elements\Abstract\SalesLeads.cs" />
-		<Compile Include="RecordES\Base\Sales\Elements\Abstract\SalesMeta.cs" />
-		<Compile Include="RecordES\Base\Sales\Elements\AgentAddress.cs" />
-		<Compile Include="RecordES\Base\Sales\Elements\AgentAddressRegions.cs" />
-		<Compile Include="RecordES\Base\Sales\Elements\Area.cs" />
-		<Compile Include="RecordES\Base\Sales\Elements\Backfill.cs" />
-		<Compile Include="RecordES\Base\Sales\Elements\District.cs" />
-		<Compile Include="RecordES\Base\Sales\Elements\Floorplan.cs" />
-		<Compile Include="RecordES\Base\Sales\Elements\Phone.cs" />
-		<Compile Include="RecordES\Base\Sales\Elements\Photo.cs" />
-		<Compile Include="RecordES\Base\Sales\Elements\SalesAgent.cs" />
-		<Compile Include="RecordES\Base\Sales\Elements\SalesAgentContact.cs" />
-		<Compile Include="RecordES\Base\Sales\Elements\SalesBroker.cs" />
-		<Compile Include="RecordES\Base\Sales\Elements\SalesBrokerContact.cs" />
-		<Compile Include="RecordES\Base\Sales\Elements\SalesDescription.cs" />
-		<Compile Include="RecordES\Base\Sales\Elements\SalesMedia.cs" />
-		<Compile Include="RecordES\Base\Sales\Elements\Schools.cs" />
-		<Compile Include="RecordES\Base\Sales\Elements\SocialMedia.cs" />
-		<Compile Include="RecordES\Base\Sales\Elements\SocialMediaItem.cs" />
-		<Compile Include="RecordES\Base\Sales\Elements\Vod.cs" />
-		<Compile Include="RecordES\Base\Sales\Elements\VodLanguageAndValue.cs" />
-		<Compile Include="RecordES\Base\Sales\RawSalesRecord.cs" />
-		<Compile Include="RecordES\Listing\Abstract\IListingESInfo.cs" />
-		<Compile Include="RecordES\Listing\Elements\BuildingOrCommunity.cs" />
-		<Compile Include="RecordES\Listing\Elements\ChangePercentage.cs" />
-		<Compile Include="RecordES\Listing\Elements\DeepLink.cs" />
-		<Compile Include="RecordES\Listing\Elements\History.cs" />
-		<Compile Include="RecordES\Listing\Elements\ListingAdvertiser.cs" />
-		<Compile Include="RecordES\Listing\Elements\ListingBaths.cs" />
-		<Compile Include="RecordES\Listing\Elements\ListingDate.cs" />
-		<Compile Include="RecordES\Listing\Elements\ListingFeatures.cs" />
-		<Compile Include="RecordES\Listing\Elements\ListingFlags.cs" />
-		<Compile Include="RecordES\Listing\Elements\ListingIncludeFlagKeys.cs" />
-		<Compile Include="RecordES\Listing\Elements\ListingMedia.cs" />
-		<Compile Include="RecordES\Listing\Elements\ListingMeta.cs" />
-		<Compile Include="RecordES\Listing\Elements\ListingPrice.cs" />
-		<Compile Include="RecordES\Listing\Elements\ListingSizes.cs" />
-		<Compile Include="RecordES\Listing\Elements\Maintenance.cs" />
-		<Compile Include="RecordES\Listing\Elements\OpenHouse.cs" />
-		<Compile Include="RecordES\Listing\Elements\PriceInfo.cs" />
-		<Compile Include="RecordES\Listing\Elements\RentalPeriod\AllSeason.cs" />
-		<Compile Include="RecordES\Listing\Elements\RentalPeriod\Annual.cs" />
-		<Compile Include="RecordES\Listing\Elements\RentalPeriod\Period.cs" />
-		<Compile Include="RecordES\Listing\Elements\RentalPeriod\PeriodPrice.cs" />
-		<Compile Include="RecordES\Listing\Elements\RentalPeriod\PriceRental.cs" />
-		<Compile Include="RecordES\Listing\Elements\RentalPeriod\RentalInfo.cs" />
-		<Compile Include="RecordES\Listing\Elements\SizeInfo.cs" />
-		<Compile Include="RecordES\Listing\Elements\SizeInfos.cs" />
-		<Compile Include="RecordES\Listing\Elements\StatusFlagKeys.cs" />
-		<Compile Include="RecordES\Listing\Elements\Tax.cs" />
-		<Compile Include="RecordES\Listing\ListingAgentInfo.cs" />
-		<Compile Include="RecordES\Listing\ListingDataInfo.cs" />
-		<Compile Include="RecordES\Listing\ListingDataMultimediaInfo.cs" />
-		<Compile Include="RecordES\Listing\ListingESInfo.cs" />
-		<Compile Include="RecordES\Listing\ListingExtraDataInfo.cs" />
-		<Compile Include="Templates\TemplateDraftInfo.cs" />
-		<Compile Include="Listings\ContactInquiryInfo.cs" />
-		<Compile Include="Contacts\ContactNoteInfo.cs" />
-		<Compile Include="Contacts\ContactPhoneTypeInfo.cs" />
-		<Compile Include="Contacts\ContactPreferenceInfo.cs" />
-		<Compile Include="Contacts\ContactLocationInfo.cs" />
-		<Compile Include="Configuration\PropertyDescriptionTypeInfo.cs" />
-		<Compile Include="Configuration\ClientCustomerTypeInfo.cs" />
-		<Compile Include="Configuration\LifeStyleInfo.cs" />
-		<Compile Include="Configuration\ChannelInfo.cs" />
-		<Compile Include="Configuration\PropertyTypeInfo.cs" />
-		<Compile Include="Contacts\ContactAddressInfo.cs" />
-		<Compile Include="Contacts\ContactCompanyInfo.cs" />
-		<Compile Include="Contacts\ContactEmailInfo.cs" />
-		<Compile Include="Contacts\ContactFamilyMemberInfo.cs" />
-		<Compile Include="Contacts\ContactInfo.cs" />
-		<Compile Include="Contacts\ContactListingInfo.cs" />
-		<Compile Include="Contacts\ContactPhoneInfo.cs" />
-		<Compile Include="Contacts\ContactResultInfo.cs" />
-		<Compile Include="Contacts\ContactRelationshipTypeInfo.cs" />
-		<Compile Include="Contacts\ContactTypeInfo.cs" />
-		<Compile Include="Listings\MarketPulseDataInfo.cs" />
-		<Compile Include="Listings\ListingInfo.cs" />
-		<Compile Include="Listings\AccountSummaryInfo.cs" />
-		<Compile Include="Listings\SavedSearchInfo.cs" />
-		<Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderInfo.cs" />
-		<Compile Include="Properties\AssemblyInfo.cs" />
-		<Compile Include="Account\ApplicationUserInfo.cs" />
-		<Compile Include="QuickSearch\QuickSearchConfigurationInfo.cs" />
-		<Compile Include="QuickSearch\QuickSearchResultItemInfo.cs" />
-		<Compile Include="Saml\IdentityProviderInfo.cs" />
-		<Compile Include="Templates\EmailTemplateInfo.cs" />
-		<Compile Include="Templates\TemplateInfo.cs" />
-		<Compile Include="Templates\TemplateShareOptionInfo.cs" />
-		<Compile Include="Templates\TemplateShareUserInfo.cs" />
-		<Compile Include="Saml\Dotloop\DotloopServiceProviderInfo.cs" />
-		<Compile Include="Templates\TemplateSharingRuleInfo.cs" />
-		<Compile Include="Templates\TemplatesTagsInfo.cs" />
-		<Compile Include="Templates\ThemeInfo.cs" />
-		<Compile Include="Views\FeatureFlagInfo.cs" />
-		<Compile Include="Views\ViewFeatureFlagsInfo.cs" />
-		<Compile Include="Saml\XpressDocs\XpressDocsServiceProviderInfo.cs" />
-		<Compile Include="Saml\XpressDocs\XpressDocsServiceProviderUserInfo.cs" />
-	</ItemGroup>
-	<ItemGroup>
-		<ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">
-			<Project>{D7AE2942-8DB2-4966-8EC0-FCCDD971924C}</Project>
-			<Name>Gabriels.CRM.BusinessLayer.Entities</Name>
-		</ProjectReference>
-	</ItemGroup>
-	<ItemGroup>
-		<PackageReference Include="NEST">
-			<Version>7.3.1</Version>
-		</PackageReference>
-		<PackageReference Include="Newtonsoft.Json">
-			<Version>12.0.2</Version>
-		</PackageReference>
-		<PackageReference Include="Slapper.AutoMapper">
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release.DE|AnyCPU'">
+    <OutputPath>bin\Release.DE\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'ContinuousIntegration|AnyCPU'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\ContinuousIntegration\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <DebugType>full</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+  <PropertyGroup>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Account\AdminToolTokenInfo.cs" />
+    <Compile Include="Account\AppUserInfo.cs" />
+    <Compile Include="Account\UserInfo.cs" />
+    <Compile Include="Account\OfficeInfo.cs" />
+    <Compile Include="Account\RegionInfo.cs" />
+    <Compile Include="Account\RentalsPipelineInfo.cs" />
+    <Compile Include="Account\SalesPipelineInfo.cs" />
+    <Compile Include="Account\AgentInfo.cs" />
+    <Compile Include="Authorization\ContextAccountInfo.cs" />
+    <Compile Include="Billings\BillingInfo.cs" />
+    <Compile Include="Calendar\RecurringEventInfo.cs" />
+    <Compile Include="Calendar\RsvpEventInfo.cs" />
+    <Compile Include="Configuration\CustomSiteVariablesInfo.cs" />
+    <Compile Include="Configuration\AlertTypeInfo.cs" />
+    <Compile Include="Configuration\ListingEntryTypeInfo.cs" />
+    <Compile Include="Configuration\UserStatusInfo.cs" />
+    <Compile Include="Configuration\ContactManagerColumnsConfigurationInfo.cs" />
+    <Compile Include="Contacts\ActivityTypeInfo.cs" />
+    <Compile Include="Authorization\ContextInfo.cs" />
+    <Compile Include="Authorization\PermissionInfo.cs" />
+    <Compile Include="Authorization\ViewInfo.cs" />
+    <Compile Include="Authorization\RoleInfo.cs" />
+    <Compile Include="Account\WebsiteInfo.cs" />
+    <Compile Include="Base\IEntity.cs" />
+    <Compile Include="Calendar\CalendarEventInfo.cs" />
+    <Compile Include="Campaigns\CampaignInfo.cs" />
+    <Compile Include="Campaigns\DripMarketingCampaignInfo.cs" />
+    <Compile Include="Campaigns\ListingSearchCampaignInfo.cs" />
+    <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteInfo.cs" />
+    <Compile Include="ComingSoonPropertyWebsite\ListingInfo.cs" />
+    <Compile Include="Common\StringValueInfo.cs" />
+    <Compile Include="Common\TypeIdValueInfo.cs" />
+    <Compile Include="Common\TypeValueInfo.cs" />
+    <Compile Include="Common\IntValueInfo.cs" />
+    <Compile Include="Configuration\DashboardWidgetsConfigurationInfo.cs" />
+    <Compile Include="Configuration\FollowUpLeadConfigurationInfo.cs" />
+    <Compile Include="Configuration\ContactSecondaryOwnerConfigurationInfo.cs" />
+    <Compile Include="Configuration\ElasticSearchConfigurationInfo.cs" />
+    <Compile Include="Configuration\PropertyPurposeInfo.cs" />
+    <Compile Include="Configuration\ValidatorInfo.cs" />
+    <Compile Include="Configuration\DocuSignConfigurationInfo.cs" />
+    <Compile Include="Configuration\WidgetConfigurationInfo.cs" />
+    <Compile Include="ContactsES\ContactAreaESInfo.cs" />
+    <Compile Include="ContactsES\ContactNoteESInfo.cs" />
+    <Compile Include="ContactsES\SecondaryOwnerESInfo.cs" />
+    <Compile Include="ContactsES\AddressESInfo.cs" />
+    <Compile Include="ContactsES\ListingPreferenceESInfo.cs" />
+    <Compile Include="ContactsES\CommercialBuyerESInfo.cs" />
+    <Compile Include="ContactsES\ContactChangeLogInfo.cs" />
+    <Compile Include="ContactsES\ContactESInfo.cs" />
+    <Compile Include="ContactsES\DateContainerESInfo.cs" />
+    <Compile Include="ContactsES\DecimalIntervalESInfo.cs" />
+    <Compile Include="ContactsES\EmailESInfo.cs" />
+    <Compile Include="ContactsES\ExternalSyncESInfo.cs" />
+    <Compile Include="ContactsES\FamilyMemberESInfo.cs" />
+    <Compile Include="ContactsES\LandlordESInfo.cs" />
+    <Compile Include="ContactsES\LeadContainerESInfo.cs" />
+    <Compile Include="ContactsES\PhoneESInfo.cs" />
+    <Compile Include="ContactsES\PreferenceContainerESInfo.cs" />
+    <Compile Include="ContactsES\RenterESInfo.cs" />
+    <Compile Include="ContactsES\ResidentialBuyerESInfo.cs" />
+    <Compile Include="ContactsES\SellerESInfo.cs" />
+    <Compile Include="Contacts\ActivityQuestionInfo.cs" />
+    <Compile Include="Contacts\ActivityTypeQuestionAnswersInfo.cs" />
+    <Compile Include="Contacts\AgentMatchingRentersInfo.cs" />
+    <Compile Include="Contacts\LevelOfInterestInfo.cs" />
+    <Compile Include="Contacts\ListingPreferenceInfo.cs" />
+    <Compile Include="Contacts\Constants\ContactTypes.cs" />
+    <Compile Include="Contacts\ContactActivityInfo.cs" />
+    <Compile Include="Contacts\AgentMatchingResidentialBuyersInfo.cs" />
+    <Compile Include="Contacts\ContactBulkSyncInfo.cs" />
+    <Compile Include="Contacts\ContactFollowUpInfo.cs" />
+    <Compile Include="Contacts\ContactConsultantInfo.cs" />
+    <Compile Include="Contacts\ContactInquiryDataInfo.cs" />
+    <Compile Include="Contacts\ContactRankInfo.cs" />
+    <Compile Include="Contacts\ContactTagResultInfo.cs" />
+    <Compile Include="Contacts\ETeamMemberInfo.cs" />
+    <Compile Include="Contacts\ExternalSyncInfo.cs" />
+    <Compile Include="Contacts\LeadTypeInfo.cs" />
+    <Compile Include="Contacts\ContactStatusInfo.cs" />
+    <Compile Include="Contacts\ContactPurchaseTypeInfo.cs" />
+    <Compile Include="Contacts\BaseContactPreferenceInfo.cs" />
+    <Compile Include="Contacts\SecondaryOwnerInfo.cs" />
+    <Compile Include="Contacts\LaunchStatusInfo.cs" />
+    <Compile Include="Contacts\ContactTagInfo.cs" />
+    <Compile Include="Contacts\ContactAssignmentInfo.cs" />
+    <Compile Include="Contacts\SpamEmailInfo.cs" />
+    <Compile Include="Contacts\WidgetsStatsInfo.cs" />
+    <Compile Include="DataMiddleware\ConnectionDetailsInfo.cs" />
+    <Compile Include="Deals\DealInfo.cs" />
+    <Compile Include="Deals\DealSideInfo.cs" />
+    <Compile Include="Deals\DealStatusInfo.cs" />
+    <Compile Include="Deals\DealTypeInfo.cs" />
+    <Compile Include="Files\UploadedProtectedFileInfo.cs" />
+    <Compile Include="EWS\CrmContactInfo.cs" />
+    <Compile Include="Files\UploadedFileInfo.cs" />
+    <Compile Include="Lead\ActivitySummaryInfo.cs" />
+    <Compile Include="Lead\FloorDutyInfo.cs" />
+    <Compile Include="Lead\GTSCustomerLaunchStatusInfo.cs" />
+    <Compile Include="Lead\LatestLeadCountInfo.cs" />
+    <Compile Include="Lead\LatestLeadMessageInfo.cs" />
+    <Compile Include="Lead\LaunchStatusInfo.cs" />
+    <Compile Include="Lead\LeadRoutingInfo.cs" />
+    <Compile Include="Lead\LeadRoutingTypeInfo.cs" />
+    <Compile Include="Lead\LeadStatsCountInfo.cs" />
+    <Compile Include="Lead\LeadTypeInfo.cs" />
+    <Compile Include="ListingDocuments\ListingDocumentInfo.cs" />
+    <Compile Include="ListingNotes\ListingNoteInfo.cs" />
+    <Compile Include="ListingSearch\ListingSearchTemplateInfo.cs" />
+    <Compile Include="Listings\CrossMarketingListingInfo.cs" />
+    <Compile Include="Listings\CrossMarketingListingShareOptionInfo.cs" />
+    <Compile Include="Listings\CrossMarketingListingShareUserInfo.cs" />
+    <Compile Include="Listings\CustomFilterInfo.cs" />
+    <Compile Include="Listings\ListingDailyQuickLookConfigInfo.cs" />
+    <Compile Include="Listings\ListingExpenseCategoryInfo.cs" />
+    <Compile Include="Listings\ListingImpressionsInfo.cs" />
+    <Compile Include="Listings\ListingLeadInfo.cs" />
+    <Compile Include="Listings\PocketListingInfo.cs" />
+    <Compile Include="MarketingAutomationSettings\MarketingAutomationSettingInfo.cs" />
+    <Compile Include="MassEmail\MassEmailClickThroughUrlStatsInfo.cs" />
+    <Compile Include="MassEmail\MassEmailContactStatsInfo.cs" />
+    <Compile Include="MassEmail\MassEmailStatsInfo.cs" />
+    <Compile Include="MessageCenter\MessageQueueItemInfo.cs" />
+    <Compile Include="PropertyWebsite\PropertyWebsiteDataInfo.cs" />
+    <Compile Include="PropertyWebsite\PropertyWebsiteThemeInfo.cs" />
+    <Compile Include="RecordES\Agent\Abstract\IAgentESInfo.cs" />
+    <Compile Include="RecordES\Agent\AgentESInfo.cs" />
+    <Compile Include="RecordES\Agent\AgentTypeKeys.cs" />
+    <Compile Include="RecordES\Agent\Elements\Advertiser.cs" />
+    <Compile Include="RecordES\Agent\Elements\AgentContact.cs" />
+    <Compile Include="RecordES\Agent\Elements\AgentDescription.cs" />
+    <Compile Include="RecordES\Agent\Elements\AgentFeatures.cs" />
+    <Compile Include="RecordES\Agent\Elements\AgentFlags.cs" />
+    <Compile Include="RecordES\Agent\Elements\AgentLeads.cs" />
+    <Compile Include="RecordES\Agent\Elements\AgentListings.cs" />
+    <Compile Include="RecordES\Agent\Elements\AgentMedia.cs" />
+    <Compile Include="RecordES\Agent\Elements\AgentMeta.cs" />
+    <Compile Include="RecordES\Agent\Elements\Broker.cs" />
+    <Compile Include="RecordES\Agent\Elements\ListingInfoForChannel.cs" />
+    <Compile Include="RecordES\Agent\Elements\PriceRange.cs" />
+    <Compile Include="RecordES\Agent\Elements\Team.cs" />
+    <Compile Include="RecordES\Serialization\StringToArrayConverter.cs" />
+    <Compile Include="ServiceProviders\ServiceProviderCategoryInfo.cs" />
+    <Compile Include="ServiceProviders\ServiceProviderInfo.cs" />
+    <Compile Include="ServiceProviders\ServiceProviderReviewInfo.cs" />
+    <Compile Include="Teams\TeamInfo.cs" />
+    <Compile Include="RecordES\Agent\Elements\Video.cs" />
+    <Compile Include="RecordES\Base\AgentBroker\Abstract\IRawAgentBrokerRecord.cs" />
+    <Compile Include="RecordES\Base\AgentBroker\Elements\Abstract\AgentBrokerContactBase.cs" />
+    <Compile Include="RecordES\Base\AgentBroker\Elements\Abstract\AgentBrokerDescriptionBase.cs" />
+    <Compile Include="RecordES\Base\AgentBroker\Elements\Abstract\AgentBrokerListingsBase.cs" />
+    <Compile Include="RecordES\Base\AgentBroker\Elements\Abstract\AgentBrokerMediaBase.cs" />
+    <Compile Include="RecordES\Base\AgentBroker\Elements\Abstract\AgentBrokerMetaBase.cs" />
+    <Compile Include="RecordES\Base\AgentBroker\Elements\Abstract\SoldCounts.cs" />
+    <Compile Include="RecordES\Base\AgentBroker\Elements\AgentBrokerFeatures.cs" />
+    <Compile Include="RecordES\Base\AgentBroker\Elements\ListingCount.cs" />
+    <Compile Include="RecordES\Base\AgentBroker\RawAgentBrokerBase.cs" />
+    <Compile Include="RecordES\Base\Elements\Common\Abstract\FlagsBase.cs" />
+    <Compile Include="RecordES\Base\Elements\Common\Abstract\MediaBase.cs" />
+    <Compile Include="RecordES\Base\Elements\Common\Abstract\MetaBase.cs" />
+    <Compile Include="RecordES\Base\Elements\Common\AddressElement.cs" />
+    <Compile Include="RecordES\Base\Elements\Common\CatchAll.cs" />
+    <Compile Include="RecordES\Base\Elements\Common\CatchAllItem.cs" />
+    <Compile Include="RecordES\Base\Elements\Common\Details.cs" />
+    <Compile Include="RecordES\Base\Elements\Common\MultiLanguageField.cs" />
+    <Compile Include="RecordES\Base\Elements\Common\Parent.cs" />
+    <Compile Include="RecordES\Base\Elements\Common\Regions.cs" />
+    <Compile Include="RecordES\Base\Record\Abstract\IRawRecord.cs" />
+    <Compile Include="RecordES\Base\Record\RawRecord.cs" />
+    <Compile Include="RecordES\Base\Sales\Abstract\IRawSalesRecord.cs" />
+    <Compile Include="RecordES\Base\Sales\Elements\Abstract\SalesAdvertiserBase.cs" />
+    <Compile Include="RecordES\Base\Sales\Elements\Abstract\SalesDateBase.cs" />
+    <Compile Include="RecordES\Base\Sales\Elements\Abstract\SalesFeaturesBase.cs" />
+    <Compile Include="RecordES\Base\Sales\Elements\Abstract\SalesLeads.cs" />
+    <Compile Include="RecordES\Base\Sales\Elements\Abstract\SalesMeta.cs" />
+    <Compile Include="RecordES\Base\Sales\Elements\AgentAddress.cs" />
+    <Compile Include="RecordES\Base\Sales\Elements\AgentAddressRegions.cs" />
+    <Compile Include="RecordES\Base\Sales\Elements\Area.cs" />
+    <Compile Include="RecordES\Base\Sales\Elements\Backfill.cs" />
+    <Compile Include="RecordES\Base\Sales\Elements\District.cs" />
+    <Compile Include="RecordES\Base\Sales\Elements\Floorplan.cs" />
+    <Compile Include="RecordES\Base\Sales\Elements\Phone.cs" />
+    <Compile Include="RecordES\Base\Sales\Elements\Photo.cs" />
+    <Compile Include="RecordES\Base\Sales\Elements\SalesAgent.cs" />
+    <Compile Include="RecordES\Base\Sales\Elements\SalesAgentContact.cs" />
+    <Compile Include="RecordES\Base\Sales\Elements\SalesBroker.cs" />
+    <Compile Include="RecordES\Base\Sales\Elements\SalesBrokerContact.cs" />
+    <Compile Include="RecordES\Base\Sales\Elements\SalesDescription.cs" />
+    <Compile Include="RecordES\Base\Sales\Elements\SalesMedia.cs" />
+    <Compile Include="RecordES\Base\Sales\Elements\Schools.cs" />
+    <Compile Include="RecordES\Base\Sales\Elements\SocialMedia.cs" />
+    <Compile Include="RecordES\Base\Sales\Elements\SocialMediaItem.cs" />
+    <Compile Include="RecordES\Base\Sales\Elements\Vod.cs" />
+    <Compile Include="RecordES\Base\Sales\Elements\VodLanguageAndValue.cs" />
+    <Compile Include="RecordES\Base\Sales\RawSalesRecord.cs" />
+    <Compile Include="RecordES\Listing\Abstract\IListingESInfo.cs" />
+    <Compile Include="RecordES\Listing\Elements\BuildingOrCommunity.cs" />
+    <Compile Include="RecordES\Listing\Elements\ChangePercentage.cs" />
+    <Compile Include="RecordES\Listing\Elements\DeepLink.cs" />
+    <Compile Include="RecordES\Listing\Elements\History.cs" />
+    <Compile Include="RecordES\Listing\Elements\ListingAdvertiser.cs" />
+    <Compile Include="RecordES\Listing\Elements\ListingBaths.cs" />
+    <Compile Include="RecordES\Listing\Elements\ListingDate.cs" />
+    <Compile Include="RecordES\Listing\Elements\ListingFeatures.cs" />
+    <Compile Include="RecordES\Listing\Elements\ListingFlags.cs" />
+    <Compile Include="RecordES\Listing\Elements\ListingIncludeFlagKeys.cs" />
+    <Compile Include="RecordES\Listing\Elements\ListingMedia.cs" />
+    <Compile Include="RecordES\Listing\Elements\ListingMeta.cs" />
+    <Compile Include="RecordES\Listing\Elements\ListingPrice.cs" />
+    <Compile Include="RecordES\Listing\Elements\ListingSizes.cs" />
+    <Compile Include="RecordES\Listing\Elements\Maintenance.cs" />
+    <Compile Include="RecordES\Listing\Elements\OpenHouse.cs" />
+    <Compile Include="RecordES\Listing\Elements\PriceInfo.cs" />
+    <Compile Include="RecordES\Listing\Elements\RentalPeriod\AllSeason.cs" />
+    <Compile Include="RecordES\Listing\Elements\RentalPeriod\Annual.cs" />
+    <Compile Include="RecordES\Listing\Elements\RentalPeriod\Period.cs" />
+    <Compile Include="RecordES\Listing\Elements\RentalPeriod\PeriodPrice.cs" />
+    <Compile Include="RecordES\Listing\Elements\RentalPeriod\PriceRental.cs" />
+    <Compile Include="RecordES\Listing\Elements\RentalPeriod\RentalInfo.cs" />
+    <Compile Include="RecordES\Listing\Elements\SizeInfo.cs" />
+    <Compile Include="RecordES\Listing\Elements\SizeInfos.cs" />
+    <Compile Include="RecordES\Listing\Elements\StatusFlagKeys.cs" />
+    <Compile Include="RecordES\Listing\Elements\Tax.cs" />
+    <Compile Include="RecordES\Listing\ListingAgentInfo.cs" />
+    <Compile Include="RecordES\Listing\ListingDataInfo.cs" />
+    <Compile Include="RecordES\Listing\ListingDataMultimediaInfo.cs" />
+    <Compile Include="RecordES\Listing\ListingESInfo.cs" />
+    <Compile Include="RecordES\Listing\ListingExtraDataInfo.cs" />
+    <Compile Include="Templates\TemplateDraftInfo.cs" />
+    <Compile Include="Listings\ContactInquiryInfo.cs" />
+    <Compile Include="Contacts\ContactNoteInfo.cs" />
+    <Compile Include="Contacts\ContactPhoneTypeInfo.cs" />
+    <Compile Include="Contacts\ContactPreferenceInfo.cs" />
+    <Compile Include="Contacts\ContactLocationInfo.cs" />
+    <Compile Include="Configuration\PropertyDescriptionTypeInfo.cs" />
+    <Compile Include="Configuration\ClientCustomerTypeInfo.cs" />
+    <Compile Include="Configuration\LifeStyleInfo.cs" />
+    <Compile Include="Configuration\ChannelInfo.cs" />
+    <Compile Include="Configuration\PropertyTypeInfo.cs" />
+    <Compile Include="Contacts\ContactAddressInfo.cs" />
+    <Compile Include="Contacts\ContactCompanyInfo.cs" />
+    <Compile Include="Contacts\ContactEmailInfo.cs" />
+    <Compile Include="Contacts\ContactFamilyMemberInfo.cs" />
+    <Compile Include="Contacts\ContactInfo.cs" />
+    <Compile Include="Contacts\ContactListingInfo.cs" />
+    <Compile Include="Contacts\ContactPhoneInfo.cs" />
+    <Compile Include="Contacts\ContactResultInfo.cs" />
+    <Compile Include="Contacts\ContactRelationshipTypeInfo.cs" />
+    <Compile Include="Contacts\ContactTypeInfo.cs" />
+    <Compile Include="Listings\MarketPulseDataInfo.cs" />
+    <Compile Include="Listings\ListingInfo.cs" />
+    <Compile Include="Listings\AccountSummaryInfo.cs" />
+    <Compile Include="Listings\SavedSearchInfo.cs" />
+    <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderInfo.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Account\ApplicationUserInfo.cs" />
+    <Compile Include="QuickSearch\QuickSearchConfigurationInfo.cs" />
+    <Compile Include="QuickSearch\QuickSearchResultItemInfo.cs" />
+    <Compile Include="Saml\IdentityProviderInfo.cs" />
+    <Compile Include="Templates\EmailTemplateInfo.cs" />
+    <Compile Include="Templates\TemplateInfo.cs" />
+    <Compile Include="Templates\TemplateShareOptionInfo.cs" />
+    <Compile Include="Templates\TemplateShareUserInfo.cs" />
+    <Compile Include="Saml\Dotloop\DotloopServiceProviderInfo.cs" />
+    <Compile Include="Templates\TemplateSharingRuleInfo.cs" />
+    <Compile Include="Templates\TemplatesTagsInfo.cs" />
+    <Compile Include="Templates\ThemeInfo.cs" />
+    <Compile Include="Views\FeatureFlagInfo.cs" />
+    <Compile Include="Views\ViewFeatureFlagsInfo.cs" />
+    <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderInfo.cs" />
+    <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderUserInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">
+      <Project>{D7AE2942-8DB2-4966-8EC0-FCCDD971924C}</Project>
+      <Name>Gabriels.CRM.BusinessLayer.Entities</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NEST">
+      <Version>7.3.1</Version>
+    </PackageReference>
+    <PackageReference Include="Newtonsoft.Json">
+      <Version>12.0.2</Version>
+    </PackageReference>
+    <PackageReference Include="Slapper.AutoMapper">
       <Version>2.0.1</Version>
-		</PackageReference>
-	</ItemGroup>
-	<ItemGroup />
-	<Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-	<!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup />
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
   <Target Name="BeforeBuild">
   </Target>

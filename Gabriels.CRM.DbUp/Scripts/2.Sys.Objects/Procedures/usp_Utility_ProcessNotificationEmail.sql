@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE  [dbo].[usp_Utility_ProcessNotificationEmail] @IdNotificationType INT = 10
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_ProcessNotificationEmail] @IdNotificationType INT = 10
 AS
 BEGIN
 	DECLARE @LastExecutedTime DATETIME
@@ -100,7 +97,7 @@ BEGIN
 			,Listing_Url = CASE 
 				WHEN ISNULL(f.WebsiteUrl, '') = ''
 					THEN ''
-				ELSE 'http://' + f.WebsiteUrl + '/id/' + b.IdListing
+				ELSE 'https://' + f.WebsiteUrl + '/id/' + b.IdListing
 				END
 			,Listing_PropertyThumbnail = e.PropertyThumbnail
 			,Listing_Title = e.Title
@@ -213,7 +210,7 @@ BEGIN
 			,Listing_Url = CASE 
 				WHEN ISNULL(f.WebsiteUrl, '') = ''
 					THEN ''
-				ELSE 'http://' + f.WebsiteUrl + '/id/' + b.IdListing
+				ELSE 'https://' + f.WebsiteUrl + '/id/' + b.IdListing
 				END
 			,Listing_PropertyThumbnail = e.PropertyThumbnail
 			,Listing_Title = e.Title
@@ -326,7 +323,7 @@ BEGIN
 			,Listing_Url = CASE 
 				WHEN ISNULL(f.WebsiteUrl, '') = ''
 					THEN ''
-				ELSE 'http://' + f.WebsiteUrl + '/id/' + b.IdListing
+				ELSE 'https://' + f.WebsiteUrl + '/id/' + b.IdListing
 				END
 			,Listing_PropertyThumbnail = e.PropertyThumbnail
 			,Listing_Title = e.Title
@@ -410,6 +407,7 @@ BEGIN
 			,ActionUrl VARCHAR(500)
 			,IdNotificationPreference INT
 			,TemplateHeaderLogoDark VARCHAR(500)
+			,ReplyTo VARCHAR(500)
 			)
 
 		INSERT INTO @NotificationType_Leads (
@@ -437,6 +435,7 @@ BEGIN
 			,ActionUrl
 			,IdNotificationPreference
 			,TemplateHeaderLogoDark
+			,ReplyTo
 			)
 		SELECT DISTINCT IdNotificationEmail = a.IdNotificationEmail
 			,IdAccount = c.IdAccount
@@ -483,10 +482,11 @@ BEGIN
 			,ActionUrl = CASE 
 				WHEN u.WebsiteUrl IS NULL
 					THEN '#'
-				ELSE 'http://' + u.WebsiteUrl + '/ContactDetail/' + CONVERT(VARCHAR, b.IdContact)
+				ELSE 'https://' + u.WebsiteUrl + '/ContactDetail/' + CONVERT(VARCHAR, b.IdContact)
 				END
 			,IdNotificationPreference = ISNULL(j.IdNotificationPreference, 1)
 			,TemplateHeaderLogoDark = REPLACE(g.TemplateHeaderLogo, '/bright/', '/dark/')
+			,ReplyTo = 'https://' + u.WebsiteUrl + '/ContactDetail/' + CONVERT(VARCHAR, b.IdContact) + '?action=reply-mail&mailto=' + ce.Email + '&subject=Your inquiry on ' + ISNULL(lra.Address1, rl.Title)
 		FROM dbo.Queue_EmailNotification a WITH (NOLOCK)
 		INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
 		INNER JOIN dbo.Contact c WITH (NOLOCK) ON b.IdContact = c.IdContact
@@ -528,6 +528,17 @@ BEGIN
 			AND c.IdAccount = bo.IdAccount
 		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = h.ClientIdWebSite
 		LEFT JOIN dbo.Configuration_RedisClients cr WITH (NOLOCK) ON cr.IdWebsite = h.ClientIdWebSite
+		LEFT JOIN (
+			SELECT IdLead
+				,IdRecord
+				,Address1
+				,ROW_NUMBER() OVER (
+					PARTITION BY IdLead ORDER BY IdLeadRecordAssociation DESC
+					) AS RowNum
+			FROM LeadRecordAssociation
+			) lra ON b.IdLead = lra.IdLead
+			AND lra.RowNum = 1
+		LEFT JOIN dbo.RecordLookup rl ON lra.IdRecord = rl.IdRecord
 		WHERE a.ProcessStatus = (
 				SELECT IdEmailProcessStatus
 				FROM Configuration_EmailProcessStatus
@@ -651,7 +662,7 @@ BEGIN
 			,ActionUrl = CASE 
 				WHEN u.WebsiteUrl IS NULL
 					THEN '#'
-				ELSE 'http://' + u.WebsiteUrl + '/ContactDetail/' + CONVERT(VARCHAR, b.IdContact)
+				ELSE 'https://' + u.WebsiteUrl + '/ContactDetail/' + CONVERT(VARCHAR, b.IdContact)
 				END
 			,IdNotificationPreference = ISNULL(j.IdNotificationPreference, 1)
 		FROM dbo.Queue_EmailNotification a
@@ -736,6 +747,7 @@ BEGIN
 			,7
 			,8
 			,9
+			,14
 			)
 	BEGIN
 		DECLARE @NotificationType_Users TABLE (
@@ -809,6 +821,7 @@ BEGIN
 		FROM @NotificationType_Users
 	END
 END
+
 GO
 
 GRANT EXEC

@@ -49,20 +49,4 @@ namespace Gabriels.CRM.LeadManagement
             ActivityDoneBy = !record.Table.Columns.Contains("ActivityDoneBy") || record["ActivityDoneBy"] is DBNull ? "" : Convert.ToString(record["ActivityDoneBy"]);
         }
     }
-
-	public class ActivitySummary
-    {
-        public string Name { get; set; }
-        public string Activity { get; set; }
-        public int Count { get; set; }
-        public int LeadCount { get; set; }
-
-        public ActivitySummary(DataRow record)
-        {
-            Name = Convert.ToString(record["AgentNameFirst"]);
-            Activity = Convert.ToString(record["Description"]);
-            Count = Convert.ToInt32(record["ActivityCount"]);
-            LeadCount = 0; //initialize later...
-        }
-    }
 }

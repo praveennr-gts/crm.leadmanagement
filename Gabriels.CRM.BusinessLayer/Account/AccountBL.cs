@@ -597,21 +597,18 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		public string GetLoginFromEmailUrl(ApplicationUser appUser)
 		{
 			var token = _encryptor.EncryptString($"{appUser.Token}|{DateTime.UtcNow}");
-
 			return $"https://{appUser.Website.VelocityWebsiteUrl}/login_with_email/{token}";
 		}
 
 		public string GetAuthenticationTokenFromLoginFromEmailToken(string token)
 		{
 			var decryptedParts = _decryptor.DecryptString(token).Split('|');
-
 			return decryptedParts[0];
 		}
 
 		public bool IsValidLoginFromEmailToken(string token)
 		{
 			var decryptedParts = _decryptor.DecryptString(token).Split('|');
-
 			return DateTime.Parse(decryptedParts[1]).AddMinutes(30) >= DateTime.UtcNow;
 		}
 
@@ -645,14 +642,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		#region Forgot Password Logic
 
 		public async Task<string> GetEmailFromResetLinkAsync(string resetPasswordToken)
-		{
-			if (string.IsNullOrWhiteSpace(resetPasswordToken))
-			{
-				return string.Empty;
-			}
-
-			return await _accountDAL.GetEmailFromResetLinkAsync(resetPasswordToken);
-		}
+			=> string.IsNullOrWhiteSpace(resetPasswordToken)
+				? string.Empty
+				: await _accountDAL.GetEmailFromResetLinkAsync(resetPasswordToken);
 
 		public async Task<bool> IsValidResetLinkFromEmailAsync(string resetPasswordToken)
 		{
@@ -665,7 +657,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return !string.IsNullOrWhiteSpace(email) && email.Contains("@");
 		}
 
-		public async Task<KeyValuePair<bool, string>> SendForgotPasswordNotificationAsync(string email)
+		public async Task<KeyValuePair<bool, string>> SendForgotPasswordNotificationAsync(string requestHostUrl,
+			string email)
 		{
 			try
 			{
@@ -676,8 +669,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					{
 						// generate reset password token and reset password url
 						var resetPasswordToken = GetResetPasswordToken(appUser);
-						var resetPasswordUrl = GetResetPasswordUrl(appUser.Website.VelocityWebsiteUrl,
-							resetPasswordToken);
+						var resetPasswordUrl = GetResetPasswordUrl(string.IsNullOrWhiteSpace(requestHostUrl)
+							? appUser.Website.VelocityWebsiteUrl
+							: requestHostUrl, resetPasswordToken);
 
 						// save reset password request
 						await SaveResetPasswordRequestAsync(email, resetPasswordToken);

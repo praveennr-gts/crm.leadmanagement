@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_GetListingDocument] @IdListing VARCHAR(50)
+CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_GetListingDocument] @IdListing VARCHAR(50)= NULL
 	,@IdAppUser INT
 	,@IdAgents NVarCharTVP READONLY	
 AS
@@ -13,18 +13,41 @@ BEGIN
 		,@Adminuser BIT = 0
 		,@ListingDocumentSharing BIT = 0
 		,@IdAppuser_Agents NVARCHAR(MAX)
+		,@CheckEnableCrossMarketing BIT = 0
+		,@IdAccountgroup INT
+		,@IdAccount INT
+		,@AccountHierarchy NVARCHAR(500)
 
-	SET @Recordtype = (
-			SELECT RecordType
-			FROM dbo.vw_AppUser_AppUserContexts
+	SELECT @IdAccountgroup = IdAccountGroup,
+			@IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount),
+			@Recordtype = RecordType,
+			@AccountHierarchy = AccountHierarchy
+	FROM dbo.vw_AppUser_AppUserContexts
 			WHERE IdAppUser = @IdAppUser
 			AND DefaultContext = 1
-			)
 
 	IF (@Recordtype > 2)
 	BEGIN
 		SET @Adminuser = 1
 	END
+
+	IF EXISTS (
+			SELECT 1
+			FROM AppUser_Features
+			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue(Features, 'enableCrossMarketing') = 'true'
+				AND IdAppuser = @IdAppUser
+			)
+	OR EXISTS (
+			SELECT 1
+			FROM Configuration_Feature
+			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'enableCrossMarketing') = 'true'
+				AND IdAccountGroup = @IdAccountgroup
+				AND (IdAccount = @IdAccount OR IdAccount = 0)
+			)
+	BEGIN
+		SET @CheckEnableCrossMarketing = 1
+	END
+
 
 	IF EXISTS (
 			SELECT 1
@@ -41,7 +64,9 @@ BEGIN
 			SET @ListingDocumentSharing = 1
 		END
 	END;
-
+	
+	IF ISNULL(@IdListing, '') <> ''
+	BEGIN
 	WITH CTE
 	AS (
 		SELECT P.IdDocument
@@ -55,7 +80,7 @@ BEGIN
 			,ISNULL(P.IdAppuser, 0) IdAppuser
 			,P.IdApprovalStatus
 			,P.IdApprovalStatus as 'PrintApprovalStatus'
-			,'' AS IdMkAutomationPackage
+			,0 AS IdMkAutomationPackage
 			,'' AS MkAutomationPackageName
 			,AP.FirstName + ' ' + AP.LastName AS CreatedBy		
 		FROM [dbo].PrintDocuments P WITH (NOLOCK)
@@ -142,6 +167,62 @@ BEGIN
 				,1
 				,2
 				)
+
+		UNION
+
+		SELECT P.IdDocument
+			,ISNULL(P.IdDocumentTemplate, '') IdDocumentTemplate
+			,ISNULL(P.IdDocumentType, 0) IdDocumentType
+			,ISNULL(P.DocumentName, '') DocumentName
+			,ISNULL(P.DocumentContent, '') DocumentContent
+			,ISNULL(P.DateCreated, '') DateCreated
+			,ISNULL(P.DateModified, '') DateModified
+			,ISNULL(P.DocumentMetaData, '') DocumentMetaData
+			,ISNULL(P.IdAppuser, 0) IdAppuser
+			,P.IdApprovalStatus
+			,P.IdApprovalStatus as 'PrintApprovalStatus'
+			,0 AS IdMkAutomationPackage
+			,'' AS MkAutomationPackageName
+			,AP.FirstName + ' ' + AP.LastName AS CreatedBy		
+		FROM [dbo].PrintDocuments P WITH (NOLOCK)
+		INNER JOIN Listing_PrintDocuments LP WITH (NOLOCK) ON LP.IdPrintDocument = P.IdDocument
+		INNER JOIN CrossMarketing_Listings CML WITH (NOLOCK) ON CML.IdListing = LP.IdListing
+		LEFT JOIN Appuser AP WITH (NOLOCK) ON P.IdAppuser = AP.IdAppUser
+		WHERE LP.IdListing = @IdListing
+		AND (
+				P.IdAppuser = @IdAppUser
+				OR @Adminuser = 1
+				OR (@CheckEnableCrossMarketing = 1 
+						AND ( P.IdAppuser IN (
+							SELECT IdAppuser 
+							FROM  CrossMarketing_Listings_Users
+							WHERE IdCrossMarketingListing IN(SELECT IdCrossMarketingListing FROM CrossMarketing_Listings WHERE IdListing = @IdListing))
+								OR CML.IsSharedGlobally = 1)
+					)
+				OR (
+					(@ListingDocumentSharing = 1 OR @CheckEnableCrossMarketing = 1)
+					AND P.IdAppuser IN (
+						SELECT IdAppuser
+						FROM dbo.vw_AppUser_AppUserContexts
+						WHERE IdAgent IN (
+								SELECT ISNULL(CASE 
+											WHEN (VALUE LIKE '%-a-%')
+												THEN LTRIM(RTRIM(REPLACE(SUBSTRING(VALUE, CHARINDEX('-a-', VALUE), LEN(VALUE)), '-a-', '')))
+											ELSE VALUE
+											END, '')
+								FROM @IdAgents
+								)
+						AND DefaultContext = 1
+						
+						)
+					)
+				)
+			AND ISNULL(P.Active, 'Y') = 'Y'
+			AND P.IdApprovalStatus IN (
+				0
+				,1
+				,2
+				)
 		)
 	SELECT DISTINCT IdDocument
 		,STUFF((
@@ -179,7 +260,7 @@ BEGIN
 		,''
 		,0
 		,0
-		,'' AS IdMkAutomationPackage
+		,0 AS IdMkAutomationPackage
 		,'' AS MkAutomationPackageName
 		,AP.FirstName + ' ' + AP.LastName AS CreatedBy
 	FROM [dbo].[EmailTemplate] a WITH (NOLOCK)
@@ -216,6 +297,65 @@ BEGIN
 			,2
 			)
 		AND c.IdEmailTemplate IS NULL
+
+
+		UNION ALL
+
+
+		SELECT DISTINCT a.IdEmailTemplate AS IdDocument
+		,a.IdListing
+		,''
+		,20 AS IdDocumentType
+		,a.Name AS DocumentName
+		,''
+		,ISNULL(a.DateModified, '') AS DateCreated
+		,ISNULL(a.DateModified, '') AS DateModified
+		,''
+		,''
+		,0
+		,0
+		,0 AS IdMkAutomationPackage
+		,'' AS MkAutomationPackageName
+		,AP.FirstName + ' ' + AP.LastName AS CreatedBy
+	FROM [dbo].[EmailTemplate] a WITH (NOLOCK)
+	INNER JOIN EmailTemplate_Listings b WITH (NOLOCK) ON a.IdEmailTemplate = b.IdEmailTemplate
+	INNER JOIN CrossMarketing_Listings c ON b.IdListing = c.IdListing
+	LEFT JOIN Appuser AP ON a.IdAppUser = AP.IdAppUser
+
+	WHERE (',' + a.IdListing + ',') LIKE '%,' + @IdListing + ',%'
+		AND (
+			a.IdAppUser = @IdAppuser
+			OR @Adminuser = 1
+			OR (@CheckEnableCrossMarketing = 1 
+						AND (a.IdAppuser IN (
+							SELECT IdAppuser 
+							FROM  CrossMarketing_Listings_Users
+							WHERE IdCrossMarketingListing IN(SELECT IdCrossMarketingListing FROM CrossMarketing_Listings WHERE IdListing = @IdListing))
+								OR c.IsSharedGlobally = 1)
+					)
+			OR (
+				(@ListingDocumentSharing = 1 OR @CheckEnableCrossMarketing = 1)
+				AND a.IdAppuser IN (
+					SELECT IdAppuser
+					FROM dbo.vw_AppUser_AppUserContexts
+					WHERE IdAgent IN (
+							SELECT ISNULL(CASE 
+										WHEN (VALUE LIKE '%-a-%')
+											THEN LTRIM(RTRIM(REPLACE(SUBSTRING(VALUE, CHARINDEX('-a-', VALUE), LEN(VALUE)), '-a-', '')))
+										ELSE VALUE
+										END, '')
+							FROM @IdAgents
+							)
+					AND DefaultContext = 1
+					)
+				)
+			)
+		AND IdEmailTemplateType = 25
+		AND a.Active = 'Y'
+		AND b.IdApprovalStatus IN (
+			1
+			,2
+			)
 	
 	UNION ALL
 	
@@ -231,7 +371,7 @@ BEGIN
 		,a1.IdAppUser AS IdAppUser
 		,0
 		,0
-		,'' AS IdMkAutomationPackage
+		,0 AS IdMkAutomationPackage
 		,'' AS MkAutomationPackageName
 		,AP.FirstName + ' ' + AP.LastName AS CreatedBy
 	FROM PropertyMarketing_Packages_ListingDocuments a1 WITH (NOLOCK)
@@ -284,6 +424,71 @@ BEGIN
 			1
 			,2
 			)
+			END
+	ELSE
+	BEGIN
+		SELECT DISTINCT a.IdEmailTemplate AS IdDocument
+			,'' AS IdListing
+			,'' AS IdDocumentTemplate
+			,20 AS IdDocumentType
+			,a.Name AS DocumentName
+			,'' AS DocumentContent
+			,ISNULL(a.DateModified, '') AS DateCreated
+			,ISNULL(a.DateModified, '') AS DateModified
+			,'' AS DocumentMetaData
+			,'' AS IdAppuser
+			,0 AS IdApprovalStatus
+			,0 AS PrintApprovalStatus
+			,0 AS IdMkAutomationPackage
+			,'' AS MkAutomationPackageName
+			,AP.FirstName + ' ' + AP.LastName AS CreatedBy
+		FROM [dbo].[EmailTemplate] a
+		LEFT JOIN Appuser AP ON a.IdAppUser = AP.IdAppUser
+		WHERE (
+				a.IdAppUser = @IdAppuser
+				OR @Adminuser = 1
+				)
+			AND IdEmailTemplateType = 26
+			AND a.Active = 'Y'
+			AND a.IdAccountGroup = @IdAccountGroup
+					AND (
+						a.IdAccount = @IdAccount
+						OR a.IdAccount = 0
+						OR a.AccountHierarchy LIKE @AccountHierarchy + '%')
+		
+		UNION
+		
+		SELECT P.IdDocument
+			,'' AS IdListing
+			,ISNULL(P.IdDocumentTemplate, '') IdDocumentTemplate
+			,ISNULL(P.IdDocumentType, 0) IdDocumentType
+			,ISNULL(P.DocumentName, '') DocumentName
+			,ISNULL(P.DocumentContent, '') DocumentContent
+			,ISNULL(P.DateCreated, '') DateCreated
+			,ISNULL(P.DateModified, '') DateModified
+			,ISNULL(P.DocumentMetaData, '') DocumentMetaData
+			,ISNULL(P.IdAppuser, 0) IdAppuser
+			,P.IdApprovalStatus
+			,P.IdApprovalStatus AS 'PrintApprovalStatus'
+			,0 AS IdMkAutomationPackage
+			,'' AS MkAutomationPackageName
+			,AP.FirstName + ' ' + AP.LastName AS CreatedBy
+		FROM [dbo].PrintDocuments P WITH (NOLOCK)
+		LEFT JOIN [dbo].Listing_PrintDocuments LP WITH (NOLOCK) ON LP.IdPrintDocument = P.IdDocument
+		LEFT JOIN Appuser AP WITH (NOLOCK) ON P.IdAppuser = AP.IdAppUser
+		LEFT JOIN [dbo].vw_AppUser_AppUserContexts AA ON AP.IdAppuser = AA.IdAppUser
+			AND AA.DefaultContext = 1
+		WHERE (
+				P.IdAppuser = @IdAppUser
+				OR @Adminuser = 1
+				)
+			AND ISNULL(P.Active, 'Y') = 'Y'
+			AND LP.IdPrintDocument IS NULL
+			AND AA.IdAccountGroup = @IdAccountGroup
+					AND (
+						AA.IdAccount = @IdAccount
+						OR AA.AccountHierarchy LIKE @AccountHierarchy + '%')			
+	END
 END
 
 GO
