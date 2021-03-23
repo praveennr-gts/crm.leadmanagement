@@ -1,9 +1,9 @@
-﻿using Newtonsoft.Json;
-using System;
+﻿using System;
 using System.IO;
 using System.Runtime.Serialization;
+using Newtonsoft.Json;
 
-namespace Gabriels.CRM.ApplicationService.Models.ContactsApi
+namespace Gabriels.CRM.ApplicationService.Models.Contacts
 {
 	/// <summary>
 	/// Contact used to synchronize with DE Intranet => Contacts API

@@ -14,7 +14,10 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Http;
-using System.Web.Script.Serialization;
+using Gabriels.CRM.ApplicationService.Enums;
+using Gabriels.CRM.ApplicationService.Models.Listings;
+using Gabriels.CRM.ApplicationService.Responses;
+using ListingsMapperProfile = Gabriels.CRM.ApplicationService.Mappers.ListingsMapperProfile;
 
 namespace Gabriels.CRM.ApplicationService.Controllers
 {
@@ -31,7 +34,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			_listingsBL = listingsBL;
 			_agentsBL = agentsBL;
 
-			var listingProfile = new Models.ListingsMapperProfile();
+			var listingProfile = new ListingsMapperProfile();
 			var mapperConfiguration = new MapperConfiguration(cfg =>
 			{
 				cfg.AddProfile(listingProfile);

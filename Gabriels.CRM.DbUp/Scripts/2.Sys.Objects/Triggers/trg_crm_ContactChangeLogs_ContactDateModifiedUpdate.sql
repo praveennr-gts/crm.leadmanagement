@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER TRIGGER [dbo].[trg_crm_ContactChangeLogs_ContactDateModifiedUpdate] ON [dbo].[ContactChangeLogs]
+CREATE OR ALTER TRIGGER [dbo].[trg_CRM_ContactChangeLogs_ContactDateModifiedUpdate] ON [dbo].[ContactChangeLogs]
 AFTER INSERT
 AS
 BEGIN
@@ -24,7 +24,7 @@ BEGIN
 END
 GO
 
-sp_settriggerorder @triggername = 'trg_crm_ContactChangeLogs_ContactDateModifiedUpdate'
+sp_settriggerorder @triggername = 'trg_CRM_ContactChangeLogs_ContactDateModifiedUpdate'
 	,@order = 'FIRST'
 	,@stmttype = 'INSERT'
 GO

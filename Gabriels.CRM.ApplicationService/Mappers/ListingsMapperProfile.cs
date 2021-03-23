@@ -1,8 +1,10 @@
-﻿using AutoMapper;
+﻿using System.Linq;
+using AutoMapper;
+using Gabriels.CRM.ApplicationService.Models;
+using Gabriels.CRM.ApplicationService.Models.Listings;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
-using System.Linq;
 
-namespace Gabriels.CRM.ApplicationService.Models
+namespace Gabriels.CRM.ApplicationService.Mappers
 {
 	public class ListingsMapperProfile : Profile
 	{
