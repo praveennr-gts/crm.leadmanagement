@@ -141,6 +141,7 @@
     <Compile Include="Help\ConfluenceHelpDAL.cs" />
     <Compile Include="Lead\LeadRoutingDAL.cs" />
     <Compile Include="Lead\LeadStatsDAL.cs" />
+    <Compile Include="Lead\LeadUpdateRequestDAL.cs" />
     <Compile Include="ListingDocuments\ListingDocumentsDAL.cs" />
     <Compile Include="ListingNotes\ListingNotesDAL.cs" />
     <Compile Include="ListingSearch\ListingSearchDAL.cs" />

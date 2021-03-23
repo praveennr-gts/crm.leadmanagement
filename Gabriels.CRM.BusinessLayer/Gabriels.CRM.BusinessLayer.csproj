@@ -238,6 +238,8 @@
     <Compile Include="Lead\LeadRoutingUpdateConfigBL.cs" />
     <Compile Include="Lead\LeadStatsBL.cs" />
     <Compile Include="Lead\LeadStatsMapper.cs" />
+    <Compile Include="Lead\ILeadUpdateRequestBL.cs" />
+    <Compile Include="Lead\LeadUpdateRequestBL.cs" />
     <Compile Include="ListingDocuments\IListingDocumentsBL.cs" />
     <Compile Include="ListingDocuments\ListingDocumentsBL.cs" />
     <Compile Include="ListingDocuments\ListingDocumentsMapperProfile.cs" />

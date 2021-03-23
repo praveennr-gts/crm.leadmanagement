@@ -37,6 +37,7 @@ namespace LeadManagement.ajax
 		internal const string RequestFloorDuty = "RequestFloorDuty";
 		internal const string GetCustomerInfo = "GetCustomerInfo";
 		internal const string RequestLeadUpdate = "RequestLeadUpdate";
+		internal const string ReplyToLeadUpdateRequest = "ReplyToLeadUpdateRequest";
 
 		private const string GetLeadEmailContext = "GetLeadEmailContext";		
 
@@ -73,6 +74,7 @@ namespace LeadManagement.ajax
 		public IAccountBL AccountBL { get; set; }
 		public ILeadRoutingBL LeadRoutingBL { get; set; }
 		public ILeadRoutingUpdateConfigBL LeadRoutingUpdateConfigBL { get; set; }
+		public ILeadUpdateRequestBL LeadUpdateRequestBL { get; set; }
 
 		/// <inheritdoc />
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -609,7 +611,7 @@ namespace LeadManagement.ajax
 						break;
 					}
 
-					status = LeadController.RequestLeadUpdate(
+					status = await LeadUpdateRequestBL.RequestLeadUpdateAsync(
 						ActionParameters.GetInt("idlead"),
 						ActionParameters.GetString("comments"));
 
@@ -621,6 +623,22 @@ namespace LeadManagement.ajax
 						Status = status
 					};
 				}
+
+				case ReplyToLeadUpdateRequest:
+				{
+						status = await LeadUpdateRequestBL.ReplyToLeadUpdateRequestAsync(
+								ActionParameters.GetInt("Idlead"),
+								ActionParameters.GetInt("IdLeadActivity"),
+								ActionParameters.GetString("Comments"));
+
+						var contactRecord = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
+						await ContactsBL.UpdateLastActiveDateAsync(contactRecord.IdContact);
+
+						return new ProcessActionResult
+						{
+							Status = status
+						};
+					}
 
 				case ForwardLead:
 				{
