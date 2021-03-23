@@ -386,6 +386,7 @@ namespace LeadManagement.ajax
 								ActionParameters.GetBoolorNull("ShouldNotifyAgentByEmail") ?? true,
 								ActionParameters.GetIntOrNull("IdAppUserCityRealtyMember"));
 							var contact = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
+							await ContactsBL.ReassignLeadESAsync(contact);
 							await ContactsBL.UpdateLastActiveDateAsync(contact.IdContact);
 
 							return new ProcessActionResult
