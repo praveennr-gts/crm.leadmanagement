@@ -102,7 +102,7 @@ namespace LeadManagement.ajax
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			var status = false;
-			var siteSettings = CurrentSiteSettings;
+			var siteSettings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
 
 			switch (action)
 			{

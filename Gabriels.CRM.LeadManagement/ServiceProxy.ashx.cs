@@ -74,7 +74,7 @@ namespace LeadManagement
 		                uriString = string.Format("{0}/{1}?IdAppUser={2}&Token={3}&IdAppUserContext={4}", LeadManagementHelper.FileServiceUrl, context.Request["method"], curLoginUser.IdAppUser, curLoginUser.Token, curLoginUser.CurrentContext.IdAppUserContext);
 		                break;
 	                case "mailer":
-						var websiteSettings = WebsiteSettingsBL.GetWebsiteSettings();
+						var websiteSettings = WebsiteSettingsBL.GetWebsiteSettingsAsync().GetAwaiter().GetResult();
 						uriString = string.Format("{0}/{1}?IdAppUser={2}&Token={3}&IdAppUserContext={4}", websiteSettings.EmailServiceUrl, context.Request["method"], curLoginUser.IdAppUser, curLoginUser.Token, curLoginUser.CurrentContext.IdAppUserContext);
 		                break;
 	                default:

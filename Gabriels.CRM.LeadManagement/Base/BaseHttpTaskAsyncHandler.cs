@@ -20,14 +20,6 @@ namespace LeadManagement.Base
 
 		public IWebsiteSettingsBL WebsiteSettingsBL { get; set; }
 
-		public SiteSettings CurrentSiteSettings
-		{
-			get
-			{
-				return WebsiteSettingsBL.GetWebsiteSettings();
-			}
-		}
-
 		/// <summary>
 		/// When overridden in a derived class, gets a value that indicates whether the task handler class instance can be reused for another asynchronous task.
 		/// </summary>
@@ -61,7 +53,7 @@ namespace LeadManagement.Base
 		/// <returns></returns>
 		protected async Task RenderPageAsync(HttpContext context, IDictionary<string, object> renderData, string view) 
 		{
-			var currentSiteSettings = CurrentSiteSettings;
+			var currentSiteSettings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
 
 			var template = "~/includes/templates/index.txt";
 			var version = LeadManagementHelper.GetRefreshVersion(context.Cache);

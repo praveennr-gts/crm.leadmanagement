@@ -194,7 +194,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<ContactsApiGetter>().As<IContactsApiGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ScrollApiUtility>().As<IScrollApiUtility>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
-			builder.RegisterType<WebsiteSettingsDAL>().As<IWebsiteSettingsDAL>().SingleInstance();
+			builder.RegisterType<WebsiteSettingsDAL>().As<IWebsiteSettingsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 		}
 	}
 }

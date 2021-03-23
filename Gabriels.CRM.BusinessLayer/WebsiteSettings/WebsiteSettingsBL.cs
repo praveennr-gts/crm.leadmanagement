@@ -1,4 +1,7 @@
-﻿using System.Net;
+﻿using System;
+using System.Collections.Concurrent;
+using System.Net;
+using System.Threading.Tasks;
 using System.Web;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.WebsiteSettings;
@@ -11,7 +14,11 @@ namespace Gabriels.CRM.BusinessLayer.WebsiteSettings
 	{
 		private readonly IWebsiteSettingsDAL _websiteSettingsDAL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
-		private SiteSettings _siteSettings;
+
+		// collection of website domains
+		private static readonly ConcurrentDictionary<string, int> WebsiteDomains = new ConcurrentDictionary<string, int>(StringComparer.InvariantCultureIgnoreCase);
+		// collection of website settings per id website
+		public static readonly ConcurrentDictionary<int, SiteSettings> WebsiteSettings = new ConcurrentDictionary<int, SiteSettings>();
 
 		public WebsiteSettingsBL(IWebsiteSettingsDAL websiteSettingsDAL, IApplicationUserProvider applicationUserProvider)
 		{
@@ -19,13 +26,8 @@ namespace Gabriels.CRM.BusinessLayer.WebsiteSettings
 			_applicationUserProvider = applicationUserProvider;
 		}
 
-		public SiteSettings GetWebsiteSettings()
+		public async Task<SiteSettings> GetWebsiteSettingsAsync()
 		{
-			if (_siteSettings != null)
-			{
-				return _siteSettings;
-			}
-
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			int currentIdWebsite;
@@ -37,31 +39,50 @@ namespace Gabriels.CRM.BusinessLayer.WebsiteSettings
 			else
 			{
 				// get the host name from the request
-				var domain = HttpContext.Current.Request.Headers[HttpRequestHeader.Host.ToString()];
+				var domainName = HttpContext.Current.Request.Headers[HttpRequestHeader.Host.ToString()];
 
-				// get the website with settings based on the current request domain
-				// if not found, return default id website (0)
-				currentIdWebsite = _websiteSettingsDAL.GetIdWebsiteByDomain(domain);
-			}
-
-			var currentSiteSettings = _websiteSettingsDAL.GetWebsiteSettingsByIdWebsite(currentIdWebsite);
-
-			if (currentSiteSettings == null || string.IsNullOrEmpty(currentSiteSettings.ThemeName))
-			{
-				var defaultSiteSettings = _websiteSettingsDAL.GetWebsiteSettingsByIdWebsite(0);
-				if (currentSiteSettings == null)
+				// get idwebsite from the dictionary
+				if (WebsiteDomains.ContainsKey(domainName))
 				{
-					currentSiteSettings = defaultSiteSettings;
+					WebsiteDomains.TryGetValue(domainName, out currentIdWebsite);
 				}
-				// extend site settings with defaults from the default website
+				// get idwebsite based on the domain name and add it to dictionary
 				else
 				{
-					currentSiteSettings.ThemeName = defaultSiteSettings.ThemeName;
+					currentIdWebsite = await _websiteSettingsDAL.GetIdWebsiteByDomainAsync(domainName);
+					WebsiteDomains.TryAdd(domainName, currentIdWebsite);
 				}
 			}
 
-			_siteSettings = Mapper.Map<SiteSettings>(currentSiteSettings);
-			return _siteSettings;
+			if (WebsiteSettings.ContainsKey(currentIdWebsite))
+			{
+				WebsiteSettings.TryGetValue(currentIdWebsite, out SiteSettings siteSettings);
+				return siteSettings;				
+			}
+			
+			var siteSettingsInfo = await _websiteSettingsDAL.GetWebsiteSettingsByIdWebsiteAsync(currentIdWebsite);
+
+			if (siteSettingsInfo == null || string.IsNullOrEmpty(siteSettingsInfo.ThemeName))
+			{
+				if (!WebsiteSettings.ContainsKey(0))
+				{
+					WebsiteSettings.TryAdd(0, Mapper.Map<SiteSettings>(await _websiteSettingsDAL.GetWebsiteSettingsByIdWebsiteAsync(0)));
+				}
+				WebsiteSettings.TryGetValue(0, out SiteSettings defaultSiteSettings);
+
+				if (siteSettingsInfo == null)
+				{					
+					return defaultSiteSettings;
+				}
+
+				// extend site settings with defaults from the default website
+				siteSettingsInfo.ThemeName = defaultSiteSettings.Theme;
+			}
+
+			var currentSiteSettings = Mapper.Map<SiteSettings>(siteSettingsInfo);
+			WebsiteSettings.TryAdd(currentIdWebsite, currentSiteSettings);
+			return currentSiteSettings;
+		
 		}
 	}
 }

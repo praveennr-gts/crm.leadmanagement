@@ -49,7 +49,7 @@ namespace LeadManagement
 		{
 			await base.ProcessRequestAsync(context);
 
-			var currentSiteSettings = CurrentSiteSettings;
+			var currentSiteSettings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
 
 			var curLoginUser = AuthenticationManager.CurrentUser;
 
