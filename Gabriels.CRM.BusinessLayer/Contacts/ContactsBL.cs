@@ -1603,7 +1603,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		public async Task ReassignLeadESAsync(Contact contact)
 		{
-			ContactESInfo contactESInfo = new ContactESInfo { IdAccount = contact.IdAccount, IdAgent = contact.IdAgent, AgentName = contact.AgentName };
+			ContactESInfo contactESInfo = new ContactESInfo { IdAccount = contact.IdAccount, IdAgent = contact.IdAgent, AgentName = contact.AgentName, IsSubscribedToEmails = contact.SubscribedToEmails, Unengaged = contact.Unengaged };
 
 			await _contactsDAL.UpdatePartialAsync(contact.IdContact, contactESInfo);
 		}

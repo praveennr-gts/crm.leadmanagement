@@ -50,7 +50,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		public string ExtraInfo { get; set; }
 
 		[JsonProperty("isSubscribedToEmails", DefaultValueHandling = DefaultValueHandling.Include)]
-		public bool IsSubscribedToEmails { get; set; }
+		public bool? IsSubscribedToEmails { get; set; }
 
 		[JsonProperty("unsubscribedFrom")]
 		public IEnumerable<string> UnsubscribedFrom { get; set; }
