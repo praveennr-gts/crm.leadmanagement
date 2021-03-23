@@ -1,17 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
-using Gabriels.CRM.BusinessLayer.Entities.Lead;
-using Gabriels.CRM.BusinessLayer.Lead;
-using Gabriels.CRM.BusinessLayer.TimeZone;
+﻿using Gabriels.CRM.BusinessLayer.Lead;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.DataAccessLayer.Entities.Common;
-using Gabriels.CRM.DataAccessLayer.Entities.Lead;
 using Gabriels.CRM.DataAccessLayerContracts.Lead;
 using Moq;
 using NUnit.Framework;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Lead
 {
@@ -32,6 +24,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Lead
 
 			Assert.IsTrue(result);
 		}
+
 		[Test]
 		public async Task Test_ReplyToLeadUpdateRequestAsync()
 		{
