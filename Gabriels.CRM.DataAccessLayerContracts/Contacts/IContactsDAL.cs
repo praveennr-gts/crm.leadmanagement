@@ -210,6 +210,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<int> MarkEmailsAsSpamAsync(int idAppUserContext, string accountHierarchy, IEnumerable<StringValueInfo> emails, bool isSpam);
 
-		Task<int> CheckContactIsSpamAsync(int idAppUserContext, string accountHierarchy, int idContact, string primaryEmail);
+		Task<int> CheckContactIsSpamAsync(int idAppUserContext, string accountHierarchy, int idContact);
 	}
 }

@@ -1626,10 +1626,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return await _contactsDAL.MarkEmailsAsSpamAsync(user.CurrentContext.IdAppUserContext, user.AccountHierarchy, Mapper.Map<IEnumerable<StringValueInfo>>(emails), isSpam) > 0;
 		}
 
-		public async Task<bool> CheckContactIsSpamAsync(int idContact, string primaryEmail)
+		public async Task<bool> CheckContactIsSpamAsync(int idContact)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _contactsDAL.CheckContactIsSpamAsync(user.CurrentContext.IdAppUserContext, user.AccountHierarchy, idContact, primaryEmail) > 0;
+			return await _contactsDAL.CheckContactIsSpamAsync(user.CurrentContext.IdAppUserContext, user.AccountHierarchy, idContact) > 0;
 		}
 	}
 }

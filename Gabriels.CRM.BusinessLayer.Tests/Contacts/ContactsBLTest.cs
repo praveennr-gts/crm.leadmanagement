@@ -1772,7 +1772,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsDAL = new Mock<IContactsDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-			contactsDAL.Setup(dal => dal.CheckContactIsSpamAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>()))
+			contactsDAL.Setup(dal => dal.CheckContactIsSpamAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(1));
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -1784,7 +1784,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsBL = new ContactsBL(contactsDAL.Object, applicationUserProvider.Object);
 
 			//Act
-			var result = await contactsBL.CheckContactIsSpamAsync(It.IsAny<int>(), It.IsAny<string>());
+			var result = await contactsBL.CheckContactIsSpamAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);

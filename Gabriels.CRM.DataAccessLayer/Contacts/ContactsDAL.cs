@@ -1175,7 +1175,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		public async Task<int> CheckContactIsSpamAsync(int idAppUserContext, string accountHierarchy, int idContact, string primaryEmail)
+		public async Task<int> CheckContactIsSpamAsync(int idAppUserContext, string accountHierarchy, int idContact)
 		{
 			return await QueryFirstOrDefaultAsync<int>("usp_CRM_CheckContactIsSpam", new
 			{

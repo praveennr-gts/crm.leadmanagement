@@ -1338,8 +1338,7 @@ namespace LeadManagement.ajax
 				case CheckContactIsSpam:
 				{
 					var paramIdContact = ActionParameters.GetIntOrNull("idContact");
-					var primaryEmail = ActionParameters.GetString("primaryEmail");
-					if (paramIdContact == null || paramIdContact <= 0 || string.IsNullOrEmpty(primaryEmail))
+					if (paramIdContact == null || paramIdContact <= 0)
 					{
 						return new ProcessActionResult
 						{
@@ -1348,7 +1347,7 @@ namespace LeadManagement.ajax
 						};
 					}
 
-					var isSpam = await ContactsBL.CheckContactIsSpamAsync((int)paramIdContact, primaryEmail);
+					var isSpam = await ContactsBL.CheckContactIsSpamAsync((int)paramIdContact);
 
 					return new ProcessActionResult
 					{
