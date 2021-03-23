@@ -4,23 +4,30 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_CreateDripMarketingWorkflow') IS NOT NULL
-	DROP PROCEDURE usp_CRM_CreateDripMarketingWorkflow
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_CreateDripMarketingWorkflow]
-	@IdAccount INT,
-	@IdAccountGroup INT,
-	@IdAgent VARCHAR(50) = NULL,
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateDripMarketingWorkflow] @IdAppUserContext  INT,
 	@Name VARCHAR(200) = '',
 	@Description VARCHAR (2000) = '',
 	@IdCampaignType INT = 50,
 	@FixedDate CHAR(1) = 'Y',
-	@IdDripMarketingWorkflowCopySource INT = NULL
+	@IdDripMarketingWorkflowCopySource INT = NULL,
+	@Status INT = 10
 AS
 BEGIN
 
-	DECLARE @AccountHierarchy NVARCHAR(200)
+	DECLARE @AccountHierarchy NVARCHAR(200),
+	@IdAccount INT,
+	@IdAccountGroup INT,
+	@IdAgent VARCHAR(50) = NULL
+
+	SELECT @IdAccount = IdAccount
+		,@IdAccountGroup = IdAccountGroup
+		,@IdAgent = CASE 
+			WHEN RecordType = 2
+				THEN IdAgent
+			ELSE NULL
+			END
+	FROM dbo.AppUser_Contexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @AccountHierarchy = AccountHierarchy
 	FROM Cache_ParentAccounts WITH (NOLOCK)
@@ -33,7 +40,7 @@ BEGIN
 	          IdAgent ,
 	          IdAccount ,
 	          IdAccountGroup ,
-	          Active ,
+	          [Status] ,
 	          IdCampaignType,
 	          FixedDate,
 			  AccountHierarchy
@@ -43,7 +50,7 @@ BEGIN
 	          ISNULL(@IdAgent, '') , -- IdAgent - varchar(50)
 	          @IdAccount , -- IdAccount - int
 	          @IdAccountGroup , -- IdAccountGroup - int
-	          'Y' , -- Active - char(1)
+	          @Status ,
 	          @IdCampaignType,  -- IdCampaignType - int
 	          @FixedDate,
 			  @AccountHierarchy
