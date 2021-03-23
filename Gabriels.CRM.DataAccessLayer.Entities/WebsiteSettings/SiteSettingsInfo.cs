@@ -18,5 +18,7 @@
 		public string AgentHelpIconInfo { get; set; }
 		public string EmailServiceUrl { get; set; }
 		public string AdminV4SSOUrl { get; set; }
+		public int UTCOffSetMinutes { get; set; }
+		public string WebsiteURL { get; set; }
 	}
 }
