@@ -33,12 +33,12 @@ BEGIN
 				AND b.IsSpam = 1
 			WHERE @AccountHierarchy LIKE a.AccountHierarchy + '%'
 				AND RecordType > 2
+				AND B.Email=@Email
 			)
 		SELECT 1 AS Result
 	ELSE
 		SELECT 0 AS Result
 END
-
 
 GO
 GRANT EXEC
