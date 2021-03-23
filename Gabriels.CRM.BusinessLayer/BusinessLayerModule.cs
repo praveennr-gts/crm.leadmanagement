@@ -123,8 +123,9 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<LeadRoutingUpdateConfigBL>().As<ILeadRoutingUpdateConfigBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<LeadStatsBL>().As<ILeadStatsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CustomerStatusBL>().As<ICustomerStatusBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<LeadUpdateRequestBL>().As<ILeadUpdateRequestBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<WorkflowBL>().As<IWorkflowBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-
+			
 			builder.RegisterType<AgentsWithMatchingRentersSearcher>().As<IAgentsWithMatchingRentersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AgentsWithMatchingResidentialBuyersSearcher>().As<IAgentsWithMatchingResidentialBuyersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<PocketListingByPocketListingInfoGetter>().As<IPocketListingByPocketListingInfoGetter>();

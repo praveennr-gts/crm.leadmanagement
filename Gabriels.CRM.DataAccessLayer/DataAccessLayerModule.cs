@@ -159,6 +159,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<MarketingMattersDAL>().As<IMarketingMattersDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<LeadRoutingDAL>().As<ILeadRoutingDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<LeadStatsDAL>().As<ILeadStatsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<LeadUpdateRequestDAL>().As<ILeadUpdateRequestDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<SharingDAL>().As<ISharingDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<WorkflowDAL>().As<IWorkflowDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 

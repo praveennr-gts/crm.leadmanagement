@@ -20,7 +20,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Workflows
 		Task<bool> RemoveWorkflowAsync(int idAppUserContext, int idWorkflow);
 
 		Task<bool> UpdateWorkflowAsync(int idAppUserContext, int idWorkflow, string name, string description, int status, string fixedDate = "N");
-		Task<bool> UpdateWorkflowTaskAsync(int idAppUserContext, int idgWorkflow, int idWorkflowTask, int taskType, int? delayUnit, int? delayValue, DateTime? scheduledDate, string description, string emailSubject, string emailBody, string calendarEventTitle, string calendarEventDescription);
+		Task<bool> UpdateWorkflowTaskAsync(int idAppUserContext, int idWorkflow, int idWorkflowTask, int taskType, int? delayUnit, int? delayValue, DateTime? scheduledDate, string description, string emailSubject, string emailBody, string calendarEventTitle, string calendarEventDescription);
 		
 		Task<int> CreateWorkflowTaskAsync(int idAppUserContext, int idWorkflow, int taskType, int? delayUnit, int? delayValue, DateTime? scheduledDate, string description, string emailSubject, string emailBody, string calendarEventTitle, string calendarEventDescription);
 		Task<int> CreateWorkflowAsync(int idAppUserContext, string name, string description, int? idWorkflowCopySource, int status, int idCampaignType = 50, string fixedDate = "N");

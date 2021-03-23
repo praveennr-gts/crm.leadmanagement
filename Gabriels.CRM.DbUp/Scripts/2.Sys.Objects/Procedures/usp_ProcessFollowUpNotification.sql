@@ -4,11 +4,8 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_ProcessFollowUpNotification') IS NOT NULL
-	DROP PROCEDURE usp_ProcessFollowUpNotification
-GO
-
-CREATE PROCEDURE [dbo].[usp_ProcessFollowUpNotification] @IdWebsite INT
+CREATE OR
+ALTER PROCEDURE [dbo].[usp_ProcessFollowUpNotification] @IdWebsite INT
 	,@IdAppUserContext INT
 	,@FollowUpLeadTVP [FollowUpLeadTVP] READONLY
 	,@Type VARCHAR(30)
@@ -55,7 +52,7 @@ BEGIN
 	WHERE c.IdWebsite = @IdWebsite
 		AND a.IdAppUserContext = @IdAppUserContext
 
-	SET @FollowUpEmail = 1
+
 
 	SELECT @ClientContactDetailsUrl = 'http://' + WebsiteUrl + '/ContactDetail/'
 	FROM Configuration_AccountGroupCRMUrlAssociation
@@ -124,8 +121,9 @@ BEGIN
 		SET @EmailBody = REPLACE(REPLACE(REPLACE(REPLACE(@EmailBody, '{{AgentName}}', @AgentName), '{{Number}}', CONVERT(VARCHAR, @LeadCount)), '{{LeadDetails}}', @LeadDetails), '{{TemplateHeaderLogo}}', @TemplateHeaderLogo)
 	END
 
-	--Disabling Followup  Email for all clients
+	--Disabling Followup  Email and SMS for all clients
 	SET @FollowUpEmail=0
+	SET @FollowUpSMS=0
 
 	IF @FollowUpEmail = 1 AND ISNULL(@AgentEmail,'') <>''
 		INSERT INTO Queue_Email (
@@ -212,10 +210,8 @@ BEGIN
 	END
 END
 
-
 GO
 
 GRANT EXEC
 	ON [dbo].usp_ProcessFollowUpNotification
 	TO [crm]
-	

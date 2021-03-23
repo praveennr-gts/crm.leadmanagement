@@ -4,7 +4,8 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_ProcessLeadRouting] @IdLead INT
+CREATE OR
+ALTER PROCEDURE [dbo].[usp_Utility_ProcessLeadRouting] @IdLead INT
 AS
 BEGIN
 	----------------------------------------------------------------------------------------
@@ -39,6 +40,7 @@ BEGIN
 		,@IdNotificationType INT = NULL
 		,@RecordType INT
 		,@IdLeadType INT
+		,@NoOfRoutes INT = 0
 
 	CREATE TABLE #AgentEmailList (
 		IdAgent VARCHAR(50)
@@ -72,9 +74,7 @@ BEGIN
 	WHERE a.IdLead = @IdLead
 		AND ISNULL(c.IdRecord, '') <> 'BHHS-l-NOMLSID'
 
-	IF @IdAccountGroup = 526 --and 1=0
-	BEGIN
-		SELECT @FreezeRouting = CASE 
+	SELECT @FreezeRouting = CASE 
 				WHEN CAST(GETDATE() AS TIME) < StartTime
 					OR CAST(GETDATE() AS TIME) > EndTime
 					THEN 1
@@ -87,6 +87,9 @@ BEGIN
 				IdAccount = @IdAccount
 				OR IdAccount = 0
 				)
+
+	IF @IdAccountGroup = 526 --and 1=0
+	BEGIN
 
 		IF (@FreezeRouting = 0)
 		BEGIN
@@ -120,7 +123,8 @@ BEGIN
 				279
 				,585
 				)
-			SELECT @ProcessingAgentList = IdAgentTeamList
+			SELECT @ProcessingAgentList = IdAgentTeamList,
+			@NoOfRoutes=NoOfRoutes
 			FROM dbo.Process_LeadRouting WITH (NOLOCK)
 			WHERE IdLead = @IdLead
 
@@ -222,7 +226,7 @@ BEGIN
 				-------------------------------------------------
 				-- Get New Routing Agent/Team
 				-------------------------------------------------
-				SELECT @NewIdAgent = dbo.udf_CRM_GetNextRoutingAgent(@IdAccountGroup, @IdAccount, @ProcessingAgentList, @NotifiedAgentList, @RoutingMode)
+				SELECT @NewIdAgent = dbo.udf_CRM_GetNextRoutingAgent(@IdAccountGroup, @IdAccount, @ProcessingAgentList, @NotifiedAgentList, @RoutingMode,@NoOfRoutes)
 
 				-------------------------------------------------
 				-- Advance to Next Agent/Team
@@ -831,6 +835,7 @@ BEGIN
 					--END
 	END
 END
+
 GO
 
 GRANT EXEC

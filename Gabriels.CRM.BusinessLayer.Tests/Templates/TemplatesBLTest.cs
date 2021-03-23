@@ -16,6 +16,7 @@ using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Sharing;
 using Gabriels.CRM.DataAccessLayer.Entities.Templates;
+using Gabriels.CRM.DataAccessLayerContracts.Sharing;
 using Gabriels.CRM.DataAccessLayerContracts.Templates;
 using Moq;
 using NUnit.Framework;
@@ -94,6 +95,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			var appUser = new Mock<ApplicationUser>();
 			var context = new Mock<Context>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var sharingDAL = new Mock<ISharingDAL>();
 
 			var testValue = new ShareOptionInfo
 			{

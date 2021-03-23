@@ -112,6 +112,7 @@
     <Compile Include="Files\FilesBLTest.cs" />
     <Compile Include="Lead\LeadRoutingBLTest.cs" />
     <Compile Include="Lead\LeadStatsBLTest.cs" />
+    <Compile Include="Lead\LeadUpdateRequestBLTest.cs" />
     <Compile Include="ListingDocuments\ListingDocumentsBLTest.cs" />
     <Compile Include="ListingNotes\ListingNotesBLTest.cs" />
     <Compile Include="ListingSearch\ListingSearchBLTests.cs" />
@@ -174,6 +175,7 @@
     <Compile Include="Views\Validators\ViewFeatureValidatorTest.cs" />
     <Compile Include="Views\ViewsBLTest.cs" />
     <Compile Include="Views\ViewsFeatureFlagsDictionaryProviderTest.cs" />
+    <Compile Include="Workflows\WorkflowsBLTest.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">
