@@ -4,7 +4,8 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetEmailTemplateById] @IdEmailTemplate INT
+CREATE OR
+ALTER PROCEDURE [dbo].[usp_CRM_GetEmailTemplateById] @IdEmailTemplate INT
 	,@IdAppUserContext INT = NULL
 	,@IdAgents NVarCharTVP READONLY
 AS
@@ -96,6 +97,10 @@ BEGIN
 			,AllowUpdate = CASE 
 				WHEN (
 						CreatedBy = ISNULL(@IdAgent, '')
+						OR (
+							CreatedBy = ISNULL(@IdAgent, CreatedBy)
+							AND a.IdEmailTemplateType = 26
+							)
 						OR (
 							(
 								@ListingDocumentSharing = 1
@@ -225,6 +230,10 @@ BEGIN
 					AND a.IdAccountGroup = @IdAccountGroup
 					AND (
 						CreatedBy = ISNULL(@IdAgent, '')
+						OR (
+							CreatedBy = ISNULL(@IdAgent, CreatedBy)
+							AND a.IdEmailTemplateType = 26
+							)
 						OR b.IdAppUser = @IdAppUser
 						OR IsShared = 1
 						OR ETS.IdTemplate = a.IdEmailTemplate
@@ -276,6 +285,7 @@ BEGIN
 				) -- Allow Shared GTS Account to Update ANY Template  
 	END
 END
+
 GO
 
 GRANT EXEC
