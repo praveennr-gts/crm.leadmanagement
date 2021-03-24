@@ -155,13 +155,13 @@ namespace Gabriels.CRM.BusinessLayer.Workflows
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			var serverScheduledDate = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(scheduledDate), user.UTCOffsetMinutes);
-
+			
 			return await _workflowDAL.UpdateWorkflowTaskAsync(user.CurrentContext.IdAppUserContext,
 				idWorkflow,
 				idWorkflowTask,
 				taskType,
-				delayUnit > 0 ? delayUnit : null,
-				delayValue > 0 ? delayValue : null,
+				delayUnit > 0 ? (int?)delayUnit : null,
+				delayValue > 0 ? (int?)delayValue : null,
 				serverScheduledDate,
 				description,
 				emailSubject,
