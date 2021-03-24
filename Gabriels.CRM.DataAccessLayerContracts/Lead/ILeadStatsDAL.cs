@@ -18,5 +18,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Lead
 		Task<int> UpdateLaunchStatusAsync(int idLead, int idLaunchStatus, DateTime? dateCreated);
 		Task<IEnumerable<LatestLeadMessageInfo>> GetLatestLeadMessageAsync(int idAppUserContext, int recordCount = 10);
 		Task<IEnumerable<CustomerDocumentTypesInfo>> GetCustomerDocumentTypesAsync();
+		Task<int> UpdateContactStatusAsync(int idContact, int idContactStatus, int idAppUserContext, string reason,
+			string competitor, string comments);
 	}
 }
