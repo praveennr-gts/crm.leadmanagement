@@ -796,7 +796,7 @@ namespace LeadManagement.ajax
 					var agentsRankedList = new List<KeyValuePair<string, string>>();
 					if (region != null)
 					{
-						agentsRankedList = LeadController.GetAgentsRanked(zip: region.SRLevel.Equals(
+						var agentsRanked = await LeadRoutingBL.GetAgentsRankedAsync(zip: region.SRLevel.Equals(
 								(double) RegionLevels.Zip)
 								? region.Name
 								: null,
@@ -806,8 +806,10 @@ namespace LeadManagement.ajax
 							city: region.City,
 							stateAbbr: region.StateAbbreviation,
 							countryAbbr: region.CountryAbbreviation);
-					}
 
+							agentsRankedList.AddRange(agentsRanked.Select(item => new KeyValuePair<string, string>(item.IdAgent, item.AgentName)));
+					}
+					
 					return new ProcessActionResult
 					{
 						Status = region != null,

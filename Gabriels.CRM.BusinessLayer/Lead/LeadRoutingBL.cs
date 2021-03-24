@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Lead;
@@ -42,5 +43,16 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 				await _leadRoutingDAL.GetLeadRoutingTypeAsync(user.IdAccount, user.IdAccountGroup));
 		}
 
+		public async Task<IEnumerable<AgentRank>> GetAgentsRankedAsync(string zip = null, string neighborhood = null,
+			string city = null, string stateAbbr = null, string countryAbbr = null)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var idAccountGroup = user?.IdAccountGroup ?? 0;
+			var idAccount = user?.IdAccount ?? 0;
+
+			var result = await _leadRoutingDAL.GetAgentsRankedAsync(idAccount, idAccountGroup, zip,
+				neighborhood, city, stateAbbr, countryAbbr);
+			return Mapper.Map<IEnumerable<AgentRank>>(result);
+		}
 	}
 }
