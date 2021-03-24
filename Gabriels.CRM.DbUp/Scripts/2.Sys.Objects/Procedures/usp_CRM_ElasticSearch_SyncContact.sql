@@ -16,14 +16,14 @@ BEGIN
 	SET NOCOUNT ON;
 
 	DECLARE @ApplicationServiceUrl VARCHAR(250) = dbo.udf_CRM_GetEnvironmentVariable('ApplicationServiceUrl') + '/api/ElasticSearchContactSync/PerformSynchronizationFireAndForget';
-	print @ApplicationServiceUrl
+	--PRINT @ApplicationServiceUrl
 	BEGIN TRY
 		EXEC usp_CRM_CLR_SyncContactToElasticSearch @IdContactChangeLog
 			,@IdContact
 			,@Action
 			,@ApplicationServiceUrl
 
-		PRINT 'SUCCESS'
+		--PRINT 'SUCCESS'
 	END TRY
 
 	BEGIN CATCH
@@ -35,7 +35,7 @@ BEGIN
 			,@ErrorMessage
 			,'error';
 
-		PRINT ERROR_MESSAGE()
+		--PRINT ERROR_MESSAGE()
 	END CATCH
 END
 
