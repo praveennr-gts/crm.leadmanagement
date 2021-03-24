@@ -20,55 +20,6 @@ namespace Gabriels.CRM.LeadManagement
 		public static IAuthorizationManager AuthorizationManager => Container.Resolve<IAuthorizationManager>();
 
 		#endregion
-
-		#region RequestLeadUpdate
-		public static bool RequestLeadUpdate(int IdLead, string Comments)
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
-			int idAppUser = currentUser.IdAppUser;
-
-			SqlParameter[] parameters = {
-											new SqlParameter("@Comments", Comments),
-											new SqlParameter("@IdLead", IdLead),
-											new SqlParameter("@IdAppUser", idAppUser)
-
-										};
-			try
-			{
-				int rowsAffected = 0;
-				DbHelperSQL.RunProcedure("usp_CRM_RequestLeadUpdate", parameters, out rowsAffected);
-				return (rowsAffected > 0);
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("Request Lead Update {0}", IdLead), ex));
-			}
-			return false;
-		}
-
-		#endregion
-		#region GetCustomerDocumentTypes
-		public static List<KeyValuePair<string, int>> GetCustomerDocumentTypes()
-		{
-			var types = new List<KeyValuePair<string, int>>();
-
-			try
-			{
-				var typeList = DbHelperSQL.RunProcedure("usp_GTS_GetCustomerDocumentType", new IDataParameter[] { }, "types");
-				if (typeList != null)
-				{
-					types.AddRange(from DataRow record in typeList.Tables[0].Rows select new KeyValuePair<string, int>(Convert.ToString(record["Name"]), Convert.ToInt16(record["IdDocumentType"])));
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException("GTS Get Customer Document Type Error", ex));
-
-			}
-			return types;
-		}
-		#endregion
 		
 		public static bool UpdateContactStatus(int IdContact, int IdContactStatus, string Reason, string Competitor, string Comments)
 		{
@@ -738,44 +689,6 @@ namespace Gabriels.CRM.LeadManagement
 
 		}
 		#endregion
-
-		#region GetAgentsRanked
-
-		public static List<KeyValuePair<string, string>> GetAgentsRanked(string zip = null, string neighborhood = null, string city = null, string stateAbbr = null, string countryAbbr = null)
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
-			var agentsRanked = new List<KeyValuePair<string, string>>();
-			var contextAccounts = currentUser.CurrentContext.ContextAccounts.FirstOrDefault();
-			var idAccountGroup = contextAccounts?.IdAccountGroup ?? 0;
-			var idAccount = contextAccounts?.IdAccount ?? 0;
-
-			IDataParameter[] parameters =
-			{
-				new SqlParameter("@IdAccountGroup", idAccountGroup),
-				new SqlParameter("@IdAccount", idAccount),
-				new SqlParameter("@Zip", zip),
-				new SqlParameter("@Neighborhood", neighborhood),
-				new SqlParameter("@City", city),
-				new SqlParameter("@StateAbbr", stateAbbr),
-				new SqlParameter("@CountryAbbr", countryAbbr)
-			};
-
-			try
-			{
-				var rankedAgentsListDataSet = DbHelperSQL.RunProcedure("usp_Report_AgentBenchmarking_Ranking", parameters);
-				while (rankedAgentsListDataSet.Read())
-				{
-					agentsRanked.Add(new KeyValuePair<string, string>(rankedAgentsListDataSet.GetString(rankedAgentsListDataSet.GetOrdinal("IdAgent")), rankedAgentsListDataSet.GetString(rankedAgentsListDataSet.GetOrdinal("AgentName"))));
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("Get Agents Ranked: {0}{1}{2}, {3}, {4}", !string.IsNullOrEmpty(zip) ? zip + ", " : string.Empty, !string.IsNullOrEmpty(neighborhood) ? neighborhood + ", " : string.Empty, city, stateAbbr, countryAbbr, ex)));
-			}
-
-			return agentsRanked;
-		}
-
-		#endregion
+		
 	}
 }

@@ -155,5 +155,23 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Lead
 
 			Assert.IsNotNull(result);
 		}
+
+		[Test]
+		public async Task Test_GetAgentsRankedAsync()
+		{
+			var leadRoutingDal = new Mock<ILeadRoutingDAL>();
+			var applicationUser = new Mock<IApplicationUserProvider>();
+			var appUser = new Mock<ApplicationUser>();
+			applicationUser.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+
+			leadRoutingDal.Setup(dal => dal.GetAgentsRankedAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(),
+					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+				.Returns(Task.FromResult(Enumerable.Empty<AgentRankInfo>()));
+
+			var leadRouting = new LeadRoutingBL(leadRoutingDal.Object, applicationUser.Object);
+			var results = await leadRouting.GetAgentsRankedAsync(It.IsAny<string>(),
+				It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
+			Assert.IsNotNull(results);
+		}
 	}
 }

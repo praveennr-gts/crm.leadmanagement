@@ -215,6 +215,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.SearchLocation, map => map.NullSubstitute(string.Empty));
 
 			CreateMap<ContactActivityInfo, ContactActivity>()
+				.ForMember(dst => dst.AllowsReply,
+					map => map.ResolveUsing(src => src.AllowsReply ?? false))
 				.ForMember(dst => dst.HasEmailPreviewData,
 					map => map.ResolveUsing(src => src.HasEmailPreviewData ?? false))
 				.ForMember(dst => dst.Description, map => map.MapFrom(src => src.ActivityDescription))

@@ -157,6 +157,8 @@
     <Compile Include="EWS\CrmContact.cs" />
     <Compile Include="Files\UploadedFile.cs" />
     <Compile Include="Lead\ActivitySummary.cs" />
+    <Compile Include="Lead\AgentRank.cs" />
+    <Compile Include="Lead\CustomerDocumentTypes.cs" />
     <Compile Include="Lead\FloorDuty.cs" />
     <Compile Include="Lead\GTSCustomerLaunchStatus.cs" />
     <Compile Include="Lead\LatestLeadCount.cs" />

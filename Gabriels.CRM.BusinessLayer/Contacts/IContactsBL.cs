@@ -134,6 +134,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<bool> ReassignLeadAsync(int idLead, string idAgent, string comments, bool shouldNotifyAgentByEmail, int? idAppUserCityRealtyMember = null);
 
+		Task ReassignLeadESAsync(Contact contact);
+		
 		Task<IEnumerable<SpamEmail>> GetSpamEmailsWithContactCountAsync(int recordsFrom, int recordsTo, string orderBy, bool orderAscending, string searchTerm);
 
 		Task<IEnumerable<string>> GetSpamEmailsAsync();

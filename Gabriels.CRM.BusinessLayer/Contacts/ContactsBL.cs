@@ -1601,6 +1601,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return status;
 		}
 
+		public async Task ReassignLeadESAsync(Contact contact)
+		{
+			ContactESInfo contactESInfo = new ContactESInfo { IdAccount = contact.IdAccount, IdAgent = contact.IdAgent, AgentName = contact.AgentName, IsSubscribedToEmails = contact.SubscribedToEmails, Unengaged = contact.Unengaged };
+
+			await _contactsDAL.UpdatePartialAsync(contact.IdContact, contactESInfo);
+		}
+		
 		public async Task<IEnumerable<SpamEmail>> GetSpamEmailsWithContactCountAsync(int recordsFrom, int recordsTo, string orderBy, bool orderAscending, string searchTerm)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();

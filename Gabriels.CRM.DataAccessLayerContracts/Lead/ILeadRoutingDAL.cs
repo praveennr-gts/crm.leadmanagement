@@ -16,5 +16,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Lead
 			int idAccountGroup, DateTime dateTimeModified);
 		Task<IEnumerable<FloorDutyInfo>> GetFloorDutyScheduleAsync(int idAccount, int idAccountGroup,
 			DateTime? startDate, DateTime? endDate);
+		Task<IEnumerable<AgentRankInfo>> GetAgentsRankedAsync(int idAccount, int idAccountGroup,
+			string zip = null, string neighborhood = null, string city = null, string stateAbbr = null,
+			string countryAbbr = null);
 	}
 }

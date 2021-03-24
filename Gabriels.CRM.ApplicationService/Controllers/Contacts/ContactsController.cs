@@ -1,6 +1,4 @@
-﻿using Gabriels.CRM.ApplicationService.Controllers.FilterAttributes;
-using Gabriels.CRM.ApplicationService.Models;
-using Gabriels.CRM.ApplicationService.Models.ContactsApi;
+﻿using Gabriels.CRM.ApplicationService.Models;
 using Gabriels.CRM.BusinessLayer.Contacts.Api;
 using Gabriels.CRM.Common.Authorization;
 using log4net;
@@ -9,6 +7,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Web.Http;
+using Gabriels.CRM.ApplicationService.Filters;
+using Gabriels.CRM.ApplicationService.Models.Contacts;
+using Gabriels.CRM.ApplicationService.Processors;
+using Gabriels.CRM.ApplicationService.Responses;
+using Gabriels.CRM.ApplicationService.Responses.Contacts;
 
 namespace Gabriels.CRM.ApplicationService.Controllers
 {

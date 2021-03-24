@@ -7,7 +7,7 @@ using System.Web.Caching;
 using System.Web.Http.Controllers;
 using System.Web.Http.Filters;
 
-namespace Gabriels.CRM.ApplicationService.Controllers.FilterAttributes
+namespace Gabriels.CRM.ApplicationService.Filters
 {
 	public class ThrottleAttribute : ActionFilterAttribute
 	{
