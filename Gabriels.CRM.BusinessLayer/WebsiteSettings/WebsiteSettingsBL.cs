@@ -18,7 +18,7 @@ namespace Gabriels.CRM.BusinessLayer.WebsiteSettings
 		// collection of website domains
 		private static readonly ConcurrentDictionary<string, int> WebsiteDomains = new ConcurrentDictionary<string, int>(StringComparer.InvariantCultureIgnoreCase);
 		// collection of website settings per id website
-		public static readonly ConcurrentDictionary<int, SiteSettings> WebsiteSettings = new ConcurrentDictionary<int, SiteSettings>();
+		private static readonly ConcurrentDictionary<int, SiteSettings> WebsiteSettings = new ConcurrentDictionary<int, SiteSettings>();
 
 		public WebsiteSettingsBL(IWebsiteSettingsDAL websiteSettingsDAL, IApplicationUserProvider applicationUserProvider)
 		{

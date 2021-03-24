@@ -14,7 +14,7 @@ using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement
 {
-	public class BeginProcessExecutionData
+	public class ProcessExecutionData
 	{
 		public readonly bool Success;
 		public readonly int? StatusCode;
@@ -24,7 +24,7 @@ namespace LeadManagement
 		public readonly HttpContext RequestContext;
 		public readonly HttpWebRequest UtilityProxyRequest;
 
-		public BeginProcessExecutionData(bool success, Exception exception, int? statusCode, HttpContext requestContext, HttpWebRequest utilityProxyRequest)
+		public ProcessExecutionData(bool success, Exception exception, int? statusCode, HttpContext requestContext, HttpWebRequest utilityProxyRequest)
 		{
 			Success = success;
 			StatusCode = statusCode;
@@ -45,7 +45,7 @@ namespace LeadManagement
 		/// <returns>true if the handler can be reused; otherwise, false.  The default is false.</returns>
 		public override bool IsReusable => true;
 
-		protected void HandleError(BeginProcessExecutionData data)
+		protected void HandleError(ProcessExecutionData data)
 		{
 			HttpContext.Current.Response.Clear();
 			HttpContext.Current.Response.ClearContent();
@@ -72,7 +72,7 @@ namespace LeadManagement
 			catch (Exception ex)
 	        {
 				var exception = ex is CRMException ? ex : new CRMException("Service Proxy Handler: getting user session error.", ex);
-				HandleError(new BeginProcessExecutionData(false, exception, 403, context, null));
+				HandleError(new ProcessExecutionData(false, exception, 403, context, null));
 				return;
 			}
 
@@ -96,7 +96,7 @@ namespace LeadManagement
             catch (Exception ex)
             {
 				var exception = new CRMException($"Service Proxy Handler BeginProcessRequest: {context.Request["service"]}", ex);
-				HandleError(new BeginProcessExecutionData(false, exception, 400, context, null));
+				HandleError(new ProcessExecutionData(false, exception, 400, context, null));
 				return;
 			}
 
@@ -144,14 +144,14 @@ namespace LeadManagement
 			catch(Exception ex)
             {
 				var exception = new CRMException("Error generating proxy request.", ex);
-				HandleError(new BeginProcessExecutionData(false, exception, 500, context, utilityProxyRequest));
+				HandleError(new ProcessExecutionData(false, exception, 500, context, utilityProxyRequest));
 				return;
 			}
 
 			string result;
 			try
 			{
-				using (var response = utilityProxyRequest.GetResponse())
+				using (var response = await utilityProxyRequest.GetResponseAsync())
 				{
 					using (var reader = new StreamReader(response.GetResponseStream()))
 					{
@@ -162,79 +162,13 @@ namespace LeadManagement
 			catch (Exception ex)
 			{
 				var exception = new CRMException("Error getting the response from proxy request.", ex);
-				HandleError(new BeginProcessExecutionData(false, exception, 500, context, utilityProxyRequest));
+				HandleError(new ProcessExecutionData(false, exception, 500, context, utilityProxyRequest));
 				return;
 			}
 
 			context.Response.Write(result);
 			context.Response.End();
 		}
-
-
-		public void EndProcessRequest(IAsyncResult result)
-		{
-			var beginProcessExecutionData = (BeginProcessExecutionData) result.AsyncState;
-			var httpResponse = beginProcessExecutionData.RequestContext.Response;
-			var utilityProxyRequest = beginProcessExecutionData.UtilityProxyRequest;
-
-
-			// if any errors encountered
-			if (!beginProcessExecutionData.Success)
-			{
-				// if any exception reported, log it
-				if (beginProcessExecutionData.Exception != null)
-					ExceptionLogger.LogInfo(new CRMException(utilityProxyRequest != null ? $"Service Proxy Handler Uri: {utilityProxyRequest.RequestUri.AbsoluteUri}" : null, beginProcessExecutionData.Exception));
-
-				// send the response back to the client
-				httpResponse.StatusCode = beginProcessExecutionData.StatusCode ?? 500;
-				httpResponse.Write(beginProcessExecutionData.Exception == null ? "There was an error with the request" : beginProcessExecutionData.Exception.Message);
-				httpResponse.End();
-
-				return;
-			}
-
-			try
-			{
-				// get the response from the NodeJS call
-				using (var utilityProxyCallResponse = (HttpWebResponse) utilityProxyRequest.EndGetResponse(result))
-				{
-					// set the response values based on received values
-					httpResponse.StatusCode = (int) utilityProxyCallResponse.StatusCode;
-					httpResponse.StatusDescription = utilityProxyCallResponse.StatusDescription;
-					httpResponse.ContentType = utilityProxyCallResponse.ContentType;
-
-					// get all other headers
-					httpResponse.Headers.Add(utilityProxyCallResponse.Headers);
-
-					// write the response
-					using (var responseStream = utilityProxyCallResponse.GetResponseStream())
-					{
-						// ReSharper disable once UseNullPropagation
-						if (responseStream != null) 
-							responseStream.CopyTo(httpResponse.OutputStream);
-					}
-
-					// close the response
-					utilityProxyCallResponse.Close();
-				}
-
-				// close the response
-				httpResponse.End();
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException($"Service Proxy Handler Uri: {utilityProxyRequest.RequestUri.AbsoluteUri}", ex));
-				
-				httpResponse.StatusCode = 500;
-				httpResponse.Write(ex.Message);
-				httpResponse.End();
-            }
-        }
-
-		public override void ProcessRequest(HttpContext context)
-        {
-            throw new NotImplementedException();
-        }
     }
 
 
