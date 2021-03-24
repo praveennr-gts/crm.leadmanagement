@@ -94,15 +94,27 @@ BEGIN
 	INNER JOIN RolePermissions rp ON r.IdRole = rp.IdRole
 	INNER JOIN Permissions p ON rp.IdPermission = p.IdPermission
 		AND p.[Key] = 'view-calendar-public-events'
+	LEFT JOIN (
+		SELECT Le.IdLead
+		FROM Contact Con
+		INNER JOIN Lead Le ON Con.IdContact = Le.IdContact
+		WHERE Con.IdAccountGroup = @IdAccountGroup
+			AND Con.IdAccount = @PrimaryAccount
+			AND Con.IdAgent = @IdAgent
+			AND Con.Active = 1
+		) c ON a.IdLead = c.IdLead
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND (
 			IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 			OR IdAccount = 0
-			OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 			OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
 			)
 		AND a.IsPrivate = 'N'
-		AND r.RoleName <> 'Team Leader'
+		AND ap.RecordType > 2
+		AND (
+			a.IdLead IS NULL
+			OR c.IdLead IS NOT NULL
+			)
 
 	--- TeamLeader Public Events
 	SELECT @IdTeam = T.IdTeam
@@ -299,8 +311,9 @@ BEGIN
 			)
 		AND ISNULL(a.IdListing, '') = COALESCE(@IdListing, a.IdListing, '')
 END
+
 GO
 
-GRANT EXECUTE
-	ON [dbo].[usp_CRM_GetCalendarEvent]
+GRANT EXEC
+	ON [dbo].usp_CRM_GetCalendarEvent
 	TO [crm]
