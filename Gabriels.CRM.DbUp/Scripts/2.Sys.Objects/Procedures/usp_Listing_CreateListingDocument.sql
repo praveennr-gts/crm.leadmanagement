@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Listing_CreateListingDocument') IS NOT NULL
-	DROP PROCEDURE usp_Listing_CreateListingDocument
-GO
-
-CREATE PROCEDURE [dbo].[usp_Listing_CreateListingDocument] @IdListing VARCHAR(500)
+CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_CreateListingDocument] @IdListing VARCHAR(500) = NULL
 	,@IdDocumentTemplate VARCHAR(20) = NULL
 	,@IdDocumentType INT = NULL
 	,---- description: 10 for print, 20 for email
@@ -25,7 +21,11 @@ BEGIN
 		,@IdWebsite INT
 		,@IdAppuser INT
 
-	SET @IdAppuser  = (SELECT IdAppuser FROM AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext)
+	SET @IdAppuser = (
+			SELECT IdAppuser
+			FROM AppUser_Contexts
+			WHERE IdAppUserContext = @IdAppUserContext
+			)
 
 	SELECT @IdWebsite = a.IdWebsite
 	FROM Cache_ParentAccounts a
@@ -66,14 +66,17 @@ BEGIN
 
 	SET @IdPrintTDocument = SCOPE_IDENTITY()
 
-	INSERT INTO Listing_PrintDocuments (
-		IdPrintDocument
-		,IdListing
-		)
-	SELECT @IdPrintTDocument
-		,a.Value
-	FROM dbo.Split(@IdListing, ',') a
-	WHERE ISNULL(a.Value, '') <> ''
+	IF ISNULL(@IdListing, '') <> ''
+	BEGIN
+		INSERT INTO Listing_PrintDocuments (
+			IdPrintDocument
+			,IdListing
+			)
+		SELECT @IdPrintTDocument
+			,a.Value
+		FROM dbo.Split(@IdListing, ',') a
+		WHERE ISNULL(a.Value, '') <> ''
+	END
 
 	IF @IdListing LIKE '533%'
 	BEGIN
@@ -92,14 +95,15 @@ BEGIN
 		EXEC [usp_CRM_DeleteTemplateDrafts] @IdAppUser = @IdAppUser
 			,@IdTemplate = NULL
 			,@TemplateType = 3
-	
+
 	IF @ReturnResult = 1
-	SELECT @IdPrintTDocument AS IdDocument
+		SELECT @IdPrintTDocument AS IdDocument
 
-	Return @IdPrintTDocument
-
+	RETURN @IdPrintTDocument
 END
 
 GO
-GRANT EXECUTE ON [dbo].[usp_Listing_CreateListingDocument] TO [crm]
-GO
+
+GRANT EXEC
+	ON [dbo].usp_Listing_CreateListingDocument
+	TO [crm]

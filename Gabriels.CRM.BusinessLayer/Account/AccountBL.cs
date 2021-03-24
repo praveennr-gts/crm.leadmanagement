@@ -597,21 +597,18 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		public string GetLoginFromEmailUrl(ApplicationUser appUser)
 		{
 			var token = _encryptor.EncryptString($"{appUser.Token}|{DateTime.UtcNow}");
-
 			return $"https://{appUser.Website.VelocityWebsiteUrl}/login_with_email/{token}";
 		}
 
 		public string GetAuthenticationTokenFromLoginFromEmailToken(string token)
 		{
 			var decryptedParts = _decryptor.DecryptString(token).Split('|');
-
 			return decryptedParts[0];
 		}
 
 		public bool IsValidLoginFromEmailToken(string token)
 		{
 			var decryptedParts = _decryptor.DecryptString(token).Split('|');
-
 			return DateTime.Parse(decryptedParts[1]).AddMinutes(30) >= DateTime.UtcNow;
 		}
 
@@ -645,14 +642,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		#region Forgot Password Logic
 
 		public async Task<string> GetEmailFromResetLinkAsync(string resetPasswordToken)
-		{
-			if (string.IsNullOrWhiteSpace(resetPasswordToken))
-			{
-				return string.Empty;
-			}
-
-			return await _accountDAL.GetEmailFromResetLinkAsync(resetPasswordToken);
-		}
+			=> string.IsNullOrWhiteSpace(resetPasswordToken)
+				? string.Empty
+				: await _accountDAL.GetEmailFromResetLinkAsync(resetPasswordToken);
 
 		public async Task<bool> IsValidResetLinkFromEmailAsync(string resetPasswordToken)
 		{
@@ -665,7 +657,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return !string.IsNullOrWhiteSpace(email) && email.Contains("@");
 		}
 
-		public async Task<KeyValuePair<bool, string>> SendForgotPasswordNotificationAsync(string email)
+		public async Task<KeyValuePair<bool, string>> SendForgotPasswordNotificationAsync(string requestHostUrl,
+			string email)
 		{
 			try
 			{
@@ -674,15 +667,23 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					var appUser = await GetApplicationUserInfoByEmailAsync(email);
 					if (appUser != null)
 					{
-						await SaveResetPasswordRequestAsync(email, GetResetPasswordToken(appUser));
+						// generate reset password token and reset password url
+						var resetPasswordToken = GetResetPasswordToken(appUser);
+						var resetPasswordUrl = GetResetPasswordUrl(string.IsNullOrWhiteSpace(requestHostUrl)
+							? appUser.Website.VelocityWebsiteUrl
+							: requestHostUrl, resetPasswordToken);
 
+						// save reset password request
+						await SaveResetPasswordRequestAsync(email, resetPasswordToken);
+
+						// sent reset password notification email
 						var applicationUserInfo = await GetApplicationUserInfoByIdAppUserAsync(appUser.IdAppUser);
 						var wasEmailSend = await SendForgotPasswordEmailAsync(
 							applicationUserInfo.CurrentContext.IdAppUserContext,
 							$"{applicationUserInfo.FirstName} {applicationUserInfo.LastName}",
 							applicationUserInfo.Email,
-							GetResetPasswordUrl(appUser),
-							appUser.TemplateHeaderLogo);
+							resetPasswordUrl,
+							appUser.Website?.WebsiteDisplayName ?? string.Empty);
 
 						if (!wasEmailSend)
 						{
@@ -706,35 +707,29 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		}
 
 		private async Task SaveResetPasswordRequestAsync(string email, string resetPasswordToken)
-		{
-			await _accountDAL.SaveResetPasswordRequestAsync(email, resetPasswordToken);
-		}
+			=> await _accountDAL.SaveResetPasswordRequestAsync(email, resetPasswordToken);
 
-		private string GetResetPasswordToken(ApplicationUser appUser)
-		{
-			return _encryptor.EncryptString($"{appUser.Token}|{DateTime.UtcNow}");
-		}
+		private string GetResetPasswordToken(ApplicationUser appUser) 
+			=> _encryptor.EncryptString($"{appUser.Token}|{DateTime.UtcNow}");
 
-		private string GetResetPasswordUrl(ApplicationUser appUser)
-		{
-			var resetPasswordToken = GetResetPasswordToken(appUser);
-			return $"https://{appUser.Website.VelocityWebsiteUrl}/reset_password_from_email/{resetPasswordToken}";
-		}
+		private string GetResetPasswordUrl(string websiteUrl, string resetPasswordToken) 
+			=> $"https://{websiteUrl}/reset_password_from_email/{resetPasswordToken}";
 
 		private async Task<bool> SendForgotPasswordEmailAsync(int idAppUserContext, string username, string userEmail,
-			string url, string templateHeaderLogo = "")
+			string url, string websiteDisplayName)
 		{
 			const int idNotificationType = (int) NotificationType.ResetYourPasswordNotification;
 			var userSignUpData = new
 			{
-				name = username,
-				email = userEmail,
-				resetPasswordUrl = url
+				Name = username,
+				Email = userEmail,
+				ResetPasswordUrl = url,
+				WebsiteDisplayName = websiteDisplayName,
+				Subject = $"Reset your {websiteDisplayName} password"
 			};
 			var renderData = new Dictionary<string, object>
 			{
-				{"Message", userSignUpData},
-				{"TemplateHeaderLogo", templateHeaderLogo}
+				{"Message", userSignUpData}
 			};
 			var notificationData = new JSSerializer().Serialize(renderData);
 			return await AddEmailNotificationAsync(idAppUserContext, idNotificationType, notificationData);

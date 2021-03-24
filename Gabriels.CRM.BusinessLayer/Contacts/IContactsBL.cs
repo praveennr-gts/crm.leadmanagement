@@ -27,7 +27,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<ContactResult> UpdateContactAsync(Contact contact, bool syncWithReSource = false);
 
-		Task<bool> DeleteContactAsync(int idContact, bool isAdminMode = false);
+		Task<bool> DeleteContactAsync(int idContact, bool isAdminMode = false, bool markAsSpam = false);
 
 		Task<IEnumerable<ContactFamilyMember>> GetContactFamilyMembersByIdContactAsync(int idContact);
 
@@ -133,5 +133,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<bool> DeleteLeadListingAssociationAsync(int idLeadRecordAssociation);
 
 		Task<bool> ReassignLeadAsync(int idLead, string idAgent, string comments, bool shouldNotifyAgentByEmail, int? idAppUserCityRealtyMember = null);
+
+		Task ReassignLeadESAsync(Contact contact);
 	}
 }

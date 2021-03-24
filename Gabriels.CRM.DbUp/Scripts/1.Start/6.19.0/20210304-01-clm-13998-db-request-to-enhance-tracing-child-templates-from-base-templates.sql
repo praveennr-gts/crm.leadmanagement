@@ -1,0 +1,10 @@
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'EmailTemplate'
+			AND COLUMN_NAME = 'SourceTemplateId'
+		)
+BEGIN
+	ALTER TABLE EmailTemplate ADD SourceTemplateId INT
+END
+GO

@@ -37,6 +37,7 @@ namespace LeadManagement.ajax
 		internal const string RequestFloorDuty = "RequestFloorDuty";
 		internal const string GetCustomerInfo = "GetCustomerInfo";
 		internal const string RequestLeadUpdate = "RequestLeadUpdate";
+		internal const string ReplyToLeadUpdateRequest = "ReplyToLeadUpdateRequest";
 
 		private const string GetLeadEmailContext = "GetLeadEmailContext";		
 
@@ -47,7 +48,6 @@ namespace LeadManagement.ajax
 		private const string ReassignLead = "ReassignLead";
 		private const string UpdateContactStatus = "UpdateContactStatus";
 		private const string DeleteLeads = "DeleteLeads";
-		private const string AddLeadReferralSources = "AddLeadReferralSources";
 		private const string AddLeadReferralInfo = "AddLeadReferralInfo";
 		private const string GetSmsTemplates = "GetSmsTemplates";
 		private const string ConvertPortfolioUserToLead = "ConvertPortfolioUserToLead";
@@ -73,6 +73,8 @@ namespace LeadManagement.ajax
 		public IAccountBL AccountBL { get; set; }
 		public ILeadRoutingBL LeadRoutingBL { get; set; }
 		public ILeadRoutingUpdateConfigBL LeadRoutingUpdateConfigBL { get; set; }
+		public ILeadReferralBL LeadReferralBL { get; set; }
+		public ILeadUpdateRequestBL LeadUpdateRequestBL { get; set; }
 
 		/// <inheritdoc />
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -384,6 +386,7 @@ namespace LeadManagement.ajax
 								ActionParameters.GetBoolorNull("ShouldNotifyAgentByEmail") ?? true,
 								ActionParameters.GetIntOrNull("IdAppUserCityRealtyMember"));
 							var contact = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
+							await ContactsBL.ReassignLeadESAsync(contact);
 							await ContactsBL.UpdateLastActiveDateAsync(contact.IdContact);
 
 							return new ProcessActionResult
@@ -421,21 +424,9 @@ namespace LeadManagement.ajax
 					}
 				}
 
-				case AddLeadReferralSources:
-				{
-					var statusAction = LeadController.AddLeadReferralSources(ActionParameters.GetString("Sources"));
-					return new ProcessActionResult()
-					{
-						Status = statusAction,
-						Message = statusAction ? string.Empty : "Error Adding Lead Referral Sources"
-					};
-				}
-
 				case AddLeadReferralInfo:
 				{
-					status = LeadController.AddLeadReferralInfo(
-						ActionParameters.GetInt("IdLead"),
-						ActionParameters.GetString("Date"),
+					status = await LeadReferralBL.AddLeadReferralInfoAsync(ActionParameters.GetString("Date"),
 						ActionParameters.GetString("ReferralSource"),
 						ActionParameters.GetString("ReferralAgent"),
 						ActionParameters.GetString("ReceivingBroker"),
@@ -609,7 +600,7 @@ namespace LeadManagement.ajax
 						break;
 					}
 
-					status = LeadController.RequestLeadUpdate(
+					status = await LeadUpdateRequestBL.RequestLeadUpdateAsync(
 						ActionParameters.GetInt("idlead"),
 						ActionParameters.GetString("comments"));
 
@@ -621,6 +612,22 @@ namespace LeadManagement.ajax
 						Status = status
 					};
 				}
+
+				case ReplyToLeadUpdateRequest:
+				{
+						status = await LeadUpdateRequestBL.ReplyToLeadUpdateRequestAsync(
+								ActionParameters.GetInt("Idlead"),
+								ActionParameters.GetInt("IdLeadActivity"),
+								ActionParameters.GetString("Comments"));
+
+						var contactRecord = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
+						await ContactsBL.UpdateLastActiveDateAsync(contactRecord.IdContact);
+
+						return new ProcessActionResult
+						{
+							Status = status
+						};
+					}
 
 				case ForwardLead:
 				{
@@ -656,10 +663,18 @@ namespace LeadManagement.ajax
 					//TODO: must figure out what data is returned by 
 					//CLM-4253
 					//The Spreadsheet -Backend - API calls
-					var leadReferralAgents = LeadController.GetLeadReferralAgents();
-					var contactReferralStatuses = LeadController.GetContactReferralStatus();
-					var leadReferralCategories = LeadController.GetLeadReferralCategory();
-					var leadReferralSources = LeadController.GetLeadReferralSources();
+					var leadReferralAgents = (await LeadReferralBL.GetLeadReferralAgentsAsync()).Select(item => 
+						new KeyValuePair<string, string>(item.Idagent, item.Name));
+
+					var contactReferralStatuses = (await LeadReferralBL.GetContactReferralStatusAsync()).Select(item =>
+						new KeyValuePair<int, string>(item.IdContactStatus, item.Name));
+
+					var leadReferralCategories = (await LeadReferralBL.GetLeadReferralCategoryAsync()).Select(item => 
+						new KeyValuePair<int, string>(item.IdCategory, item.Name));
+
+					var leadReferralSources = (await LeadReferralBL.GetLeadReferralSourcesAsync()).Select(item =>
+						new KeyValuePair<int, string>(item.IdSource, item.Name));
+					
 					return new ProcessActionResult
 					{
 						Status = true, Data = new
@@ -671,7 +686,7 @@ namespace LeadManagement.ajax
 
 				case DeleteLeadReferral:
 				{
-					var deleteSuccess = LeadController.DeleteLeadReferral(ActionParameters.GetInt("idreferral"));
+					var deleteSuccess = await LeadReferralBL.DeleteLeadReferralAsync(ActionParameters.GetInt("idreferral"));
 					return new ProcessActionResult
 					{
 						Status = deleteSuccess
@@ -680,7 +695,7 @@ namespace LeadManagement.ajax
 
 				case GetLeadReferralInfo:
 				{
-					var leadReferralInfo = LeadController.GetLeadReferralInfo(ActionParameters.GetInt("idreferral"));
+					var leadReferralInfo = await LeadReferralBL.GetLeadReferralInfoAsync(ActionParameters.GetInt("idreferral"));
 					return new ProcessActionResult
 					{
 						Status = true, Data = new {learReferralInfo = leadReferralInfo}
@@ -689,23 +704,23 @@ namespace LeadManagement.ajax
 
 				case GetLeadReferrals:
 				{
-					var leadReferralResult = LeadController.GetLeadReferrals(
+					var leadReferralResult = await LeadReferralBL.GetLeadReferralsAsync(
 						ActionParameters.GetInt("referraltype"),
 						ActionParameters.GetDateTimeOrNull("start"),
 						ActionParameters.GetDateTimeOrNull("end"),
 						ActionParameters.GetString("service"),
-						RecordsFrom: ActionParameters.GetInt("from"),
-						RecordsTo: ActionParameters.GetIntOrNull("to"),
-						OrderBy: ActionParameters.GetString("orderBy"),
-						OrderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false,
-						SearchTerm: ActionParameters.GetString("searchTerm"));
+						recordsFrom: ActionParameters.GetInt("from"),
+						recordsTo: ActionParameters.GetIntOrNull("to"),
+						orderBy: ActionParameters.GetString("orderBy"),
+						orderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false,
+						searchTerm: ActionParameters.GetString("searchTerm"));
 					return new ProcessActionResult
 					{
 						Message = string.Empty,
 						Status = true,
 						Data = new
 						{
-							leadReferrals = (List<LeadReferralInfo>) leadReferralResult.Data,
+							leadReferrals = leadReferralResult.Data,
 							totalResults = leadReferralResult.TotalResults,
 							draw = ActionParameters.GetInt("draw")
 						}
@@ -777,7 +792,7 @@ namespace LeadManagement.ajax
 					var agentsRankedList = new List<KeyValuePair<string, string>>();
 					if (region != null)
 					{
-						agentsRankedList = LeadController.GetAgentsRanked(zip: region.SRLevel.Equals(
+						var agentsRanked = await LeadRoutingBL.GetAgentsRankedAsync(zip: region.SRLevel.Equals(
 								(double) RegionLevels.Zip)
 								? region.Name
 								: null,
@@ -787,8 +802,10 @@ namespace LeadManagement.ajax
 							city: region.City,
 							stateAbbr: region.StateAbbreviation,
 							countryAbbr: region.CountryAbbreviation);
-					}
 
+							agentsRankedList.AddRange(agentsRanked.Select(item => new KeyValuePair<string, string>(item.IdAgent, item.AgentName)));
+					}
+					
 					return new ProcessActionResult
 					{
 						Status = region != null,

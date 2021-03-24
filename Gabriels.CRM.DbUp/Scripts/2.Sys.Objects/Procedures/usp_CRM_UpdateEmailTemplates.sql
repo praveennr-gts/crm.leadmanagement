@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_UpdateEmailTemplates') IS NOT NULL
-	DROP PROCEDURE usp_CRM_UpdateEmailTemplates
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_UpdateEmailTemplates] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateEmailTemplates] @IdAppUserContext INT
 	,@IdEmailTemplate INT
 	,@IdEmailTemplateGroup INT = NULL
 	,@Name VARCHAR(200) = NULL
@@ -30,6 +26,9 @@ BEGIN
 		,@IdAppUser INT
 		,@AccountHierarchy NVARCHAR(200)
 		,@ListingDocumentSharing BIT = 0
+		,@CheckEnableCrossMarketing BIT = 0
+		,@IdListing NVARCHAR(300)
+		,@IsSharedCrossMarketing BIT
 
 	SELECT @IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
@@ -44,6 +43,34 @@ BEGIN
 	WHERE IdAppUserContext = @IdAppUserContext
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
+
+	SELECT @IdListing = IdListing
+	FROM EmailTemplate
+	WHERE IdEmailTemplate = @IdEmailTemplate
+
+	SELECT @IsSharedCrossMarketing = IsSharedGlobally
+	FROM CrossMarketing_Listings WITH (NOLOCK)
+	WHERE IdListing = @IdListing
+
+	IF EXISTS (
+			SELECT 1
+			FROM AppUser_Features
+			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue(Features, 'enableCrossMarketing') = 'true'
+				AND IdAppuser = @IdAppUser
+			)
+		OR EXISTS (
+			SELECT 1
+			FROM Configuration_Feature
+			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'enableCrossMarketing') = 'true'
+				AND IdAccountGroup = @IdAccountgroup
+				AND (
+					IdAccount = @IdAccount
+					OR IdAccount = 0
+					)
+			)
+	BEGIN
+		SET @CheckEnableCrossMarketing = 1
+	END
 
 	SELECT @IdEmailTemplateType = IdEmailTemplateType
 	FROM EmailTemplate
@@ -99,12 +126,16 @@ BEGIN
 						OR AccountHierarchy LIKE @AccountHierarchy + '%'
 						OR @AccountHierarchy LIKE AccountHierarchy + '%'
 						OR @ListingDocumentSharing = 1
+						OR @CheckEnableCrossMarketing = 1
 						)
 					AND IdAccountGroup = @IdAccountGroup
 					AND (
 						CreatedBy = ISNULL(@IdAgent, '')
 						OR (
-							@ListingDocumentSharing = 1
+							(
+								@ListingDocumentSharing = 1
+								OR @CheckEnableCrossMarketing = 1
+								)
 							AND @IdEmailTemplateType = 25
 							AND CreatedBy IN (
 								SELECT ISNULL(CASE 
@@ -115,8 +146,28 @@ BEGIN
 								FROM @IdAgents
 								)
 							)
+						OR (
+							@CheckEnableCrossMarketing = 1
+							AND @IdEmailTemplateType = 25
+							AND (
+								CreatedBy IN (
+									SELECT IdAgent
+									FROM AppUser_Contexts
+									WHERE IdAppuser IN (
+											SELECT IdAppuser
+											FROM CrossMarketing_Listings_Users
+											WHERE IdCrossMarketingListing IN (
+													SELECT IdCrossMarketingListing
+													FROM CrossMarketing_Listings
+													WHERE IdAppuser = @IdAppuser
+													)
+											)
+									)
+								OR @IsSharedCrossMarketing = 1
+								)
+							)
 						)
-					)				
+					)
 				) --Master Account --GTS Internal User Only
 
 		IF @IdEmailTemplateType = 20
@@ -130,6 +181,7 @@ BEGIN
 	END
 END
 GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_UpdateEmailTemplates
 	TO [crm]
