@@ -1,1 +1,2 @@
-﻿<%@ WebHandler Language="C#" CodeBehind="WorkflowsHandler.ashx.cs" Class="Gabriels.CRM.LeadManagement.ajax.WorkflowsHandler" %>
+﻿<%@ WebHandler Language="C#" CodeBehind="WorkflowsHandler.ashx.cs" Class="LeadManagement.ajax.WorkflowsHandler"%>
+

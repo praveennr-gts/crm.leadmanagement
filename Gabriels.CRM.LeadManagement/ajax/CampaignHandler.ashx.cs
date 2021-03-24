@@ -26,9 +26,6 @@ namespace LeadManagement.ajax
 		private const string UpdateDripEmailStatus = "UpdateDripEmailStatus";
 		private const string GetQueueDripEmailPending = "GetQueueDripEmailPending";
 		internal const string ViewAll = "ViewAll";
-		private const string GetWorkflows = "GetWorkflows";
-		private const string GetWorkflowById = "GetWorkflowById";
-		private const string GetWorkflowTasks = "GetWorkflowTasks";
 		private const string Detail = "Detail";
 		private const string GetMassEmailRecipientGroups = "GetMassEmailReciepientGroups";
 		private const string GetCampaignEmails = "GetCampaignEmails";
