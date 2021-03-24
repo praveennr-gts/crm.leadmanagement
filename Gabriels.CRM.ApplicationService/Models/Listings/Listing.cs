@@ -1,9 +1,8 @@
-﻿
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 
-namespace Gabriels.CRM.ApplicationService.Models
+namespace Gabriels.CRM.ApplicationService.Models.Listings
 {
 	public class Listing : ListingES
 	{

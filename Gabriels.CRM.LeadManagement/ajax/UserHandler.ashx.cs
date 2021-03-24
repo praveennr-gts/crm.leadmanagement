@@ -21,6 +21,7 @@ using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.Lead;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.ajax
@@ -95,7 +96,7 @@ namespace LeadManagement.ajax
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 		public ITeamsBL TeamsBL { get; set; }
 		public IListingsBL ListingsBL { get; set; }
-
+		public ILeadStatsBL LeadStatsBL { get; set; }
 		public IMessageCenterBL MessageCenterBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -964,11 +965,11 @@ namespace LeadManagement.ajax
 
 				case GetCustomerDocumentTypes:
 				{
-					var types = LeadController.GetCustomerDocumentTypes();
+					var types = await LeadStatsBL.GetCustomerDocumentTypesAsync();
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new {customerDocumentTypes = types.ToArray()}
+						Data = new {customerDocumentTypes = types.Select(item => new KeyValuePair<string, int>(item.Name, item.IdDocumentType)).ToArray()}
 					};
 				}
 

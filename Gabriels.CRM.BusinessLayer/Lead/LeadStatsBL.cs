@@ -67,6 +67,12 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 			var results = await _leadStatsDAL.GetCustomerAllStatusAsync();
 			return Mapper.Map<IEnumerable<LaunchStatus>>(results);
 		}
+
+		public async Task<IEnumerable<CustomerDocumentTypes>> GetCustomerDocumentTypesAsync()
+		{
+			var result = await _leadStatsDAL.GetCustomerDocumentTypesAsync();
+			return Mapper.Map<IEnumerable<CustomerDocumentTypes>>(result);
+		}
 	}
 }
 	

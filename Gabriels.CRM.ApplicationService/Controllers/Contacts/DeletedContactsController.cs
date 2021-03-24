@@ -1,15 +1,16 @@
-﻿using Gabriels.CRM.ApplicationService.Controllers.FilterAttributes;
-using Gabriels.CRM.ApplicationService.Models;
-using Gabriels.CRM.BusinessLayer.Contacts.Api;
-using Gabriels.CRM.Common.Authorization;
-using log4net;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Web.Http;
+using Gabriels.CRM.ApplicationService.Filters;
+using Gabriels.CRM.ApplicationService.Responses;
+using Gabriels.CRM.ApplicationService.Responses.Contacts;
+using Gabriels.CRM.BusinessLayer.Contacts.Api;
+using Gabriels.CRM.Common.Authorization;
+using log4net;
 
-namespace Gabriels.CRM.ApplicationService.Controllers
+namespace Gabriels.CRM.ApplicationService.Controllers.Contacts
 {
 	[Throttle(Name = "ContactsAPI-DeletedContacts", Seconds = 2)]
 	public class DeletedContactsController : ApiController

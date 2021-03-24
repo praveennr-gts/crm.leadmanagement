@@ -37,6 +37,7 @@ namespace LeadManagement.ajax
 		internal const string RequestFloorDuty = "RequestFloorDuty";
 		internal const string GetCustomerInfo = "GetCustomerInfo";
 		internal const string RequestLeadUpdate = "RequestLeadUpdate";
+		internal const string ReplyToLeadUpdateRequest = "ReplyToLeadUpdateRequest";
 
 		private const string GetLeadEmailContext = "GetLeadEmailContext";		
 
@@ -73,6 +74,7 @@ namespace LeadManagement.ajax
 		public IAccountBL AccountBL { get; set; }
 		public ILeadRoutingBL LeadRoutingBL { get; set; }
 		public ILeadRoutingUpdateConfigBL LeadRoutingUpdateConfigBL { get; set; }
+		public ILeadUpdateRequestBL LeadUpdateRequestBL { get; set; }
 
 		/// <inheritdoc />
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -384,6 +386,7 @@ namespace LeadManagement.ajax
 								ActionParameters.GetBoolorNull("ShouldNotifyAgentByEmail") ?? true,
 								ActionParameters.GetIntOrNull("IdAppUserCityRealtyMember"));
 							var contact = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
+							await ContactsBL.ReassignLeadESAsync(contact);
 							await ContactsBL.UpdateLastActiveDateAsync(contact.IdContact);
 
 							return new ProcessActionResult
@@ -609,7 +612,7 @@ namespace LeadManagement.ajax
 						break;
 					}
 
-					status = LeadController.RequestLeadUpdate(
+					status = await LeadUpdateRequestBL.RequestLeadUpdateAsync(
 						ActionParameters.GetInt("idlead"),
 						ActionParameters.GetString("comments"));
 
@@ -621,6 +624,22 @@ namespace LeadManagement.ajax
 						Status = status
 					};
 				}
+
+				case ReplyToLeadUpdateRequest:
+				{
+						status = await LeadUpdateRequestBL.ReplyToLeadUpdateRequestAsync(
+								ActionParameters.GetInt("Idlead"),
+								ActionParameters.GetInt("IdLeadActivity"),
+								ActionParameters.GetString("Comments"));
+
+						var contactRecord = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
+						await ContactsBL.UpdateLastActiveDateAsync(contactRecord.IdContact);
+
+						return new ProcessActionResult
+						{
+							Status = status
+						};
+					}
 
 				case ForwardLead:
 				{
@@ -777,7 +796,7 @@ namespace LeadManagement.ajax
 					var agentsRankedList = new List<KeyValuePair<string, string>>();
 					if (region != null)
 					{
-						agentsRankedList = LeadController.GetAgentsRanked(zip: region.SRLevel.Equals(
+						var agentsRanked = await LeadRoutingBL.GetAgentsRankedAsync(zip: region.SRLevel.Equals(
 								(double) RegionLevels.Zip)
 								? region.Name
 								: null,
@@ -787,8 +806,10 @@ namespace LeadManagement.ajax
 							city: region.City,
 							stateAbbr: region.StateAbbreviation,
 							countryAbbr: region.CountryAbbreviation);
-					}
 
+							agentsRankedList.AddRange(agentsRanked.Select(item => new KeyValuePair<string, string>(item.IdAgent, item.AgentName)));
+					}
+					
 					return new ProcessActionResult
 					{
 						Status = region != null,
