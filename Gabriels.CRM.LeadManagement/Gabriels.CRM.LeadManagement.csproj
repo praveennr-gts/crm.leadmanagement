@@ -298,9 +298,7 @@
     <Compile Include="InternalClasses\AODAssistant.cs" />
     <Compile Include="InternalClasses\AODTask.cs" />
     <Compile Include="InternalClasses\AQProjectTaskController.cs" />
-    <Compile Include="InternalClasses\FilteredTableSearchResult.cs" />
     <Compile Include="InternalClasses\JsonWebToken.cs" />
-    <Compile Include="InternalClasses\LeadReferralInfo.cs" />
     <Compile Include="InternalClasses\LeadRouting.cs" />
     <Compile Include="InternalClasses\MarketingRequest.cs" />
     <Compile Include="InternalClasses\PMPProjectTaskController.cs" />

@@ -110,6 +110,7 @@
     <Compile Include="Help\ConfluenceHelpBLTest.cs" />
     <Compile Include="Deals\DealsBLTest.cs" />
     <Compile Include="Files\FilesBLTest.cs" />
+    <Compile Include="Lead\LeadReferralBLTest.cs" />
     <Compile Include="Lead\LeadRoutingBLTest.cs" />
     <Compile Include="Lead\LeadStatsBLTest.cs" />
     <Compile Include="Lead\LeadUpdateRequestBLTest.cs" />
