@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Specialized;
+using System.IO;
 using System.Linq;
 using System.Net;
+using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
@@ -33,21 +35,30 @@ namespace LeadManagement
 		}
 	}
 
-    public class ServiceProxy : IHttpAsyncHandler, IReadOnlySessionState
+    public class ServiceProxy : HttpTaskAsyncHandler, IReadOnlySessionState
     {
 		public IWebsiteSettingsBL WebsiteSettingsBL { get; set; }
 
-        public bool IsReusable
-        {
-            get
-            {
-	            // ReSharper disable once ConvertPropertyToExpressionBody
-                return true;
-            }
-        }
-        
-        public IAsyncResult BeginProcessRequest(HttpContext context, AsyncCallback cb, object extraData)
-        {
+		/// <summary>
+		/// When overridden in a derived class, gets a value that indicates whether the task handler class instance can be reused for another asynchronous task.
+		/// </summary>
+		/// <returns>true if the handler can be reused; otherwise, false.  The default is false.</returns>
+		public override bool IsReusable => true;
+
+		protected void HandleError(BeginProcessExecutionData data)
+		{
+			HttpContext.Current.Response.Clear();
+			HttpContext.Current.Response.ClearContent();
+			HttpContext.Current.Response.ClearHeaders();
+
+			HttpContext.Current.Response.StatusCode = (int)data.StatusCode;
+			HttpContext.Current.Response.ContentType = "application/json";
+			HttpContext.Current.Response.Write(LeadManagementHelper.Serialize(data));
+			HttpContext.Current.Response.End();
+		}
+
+		public override async Task ProcessRequestAsync(HttpContext context)
+		{
 			ApplicationUser curLoginUser;
 			var httpRequest = context.Request;
 
@@ -60,9 +71,10 @@ namespace LeadManagement
 	        }
 			catch (Exception ex)
 	        {
-		        var exception = ex is CRMException ? ex : new CRMException("Service Proxy Handler: getting user session error.", ex);
-		        return new Action(() => { }).BeginInvoke(cb, new BeginProcessExecutionData(false, exception, 403, context, null));
-	        }
+				var exception = ex is CRMException ? ex : new CRMException("Service Proxy Handler: getting user session error.", ex);
+				HandleError(new BeginProcessExecutionData(false, exception, 403, context, null));
+				return;
+			}
 
 	        string uriString;
 
@@ -74,7 +86,7 @@ namespace LeadManagement
 		                uriString = string.Format("{0}/{1}?IdAppUser={2}&Token={3}&IdAppUserContext={4}", LeadManagementHelper.FileServiceUrl, context.Request["method"], curLoginUser.IdAppUser, curLoginUser.Token, curLoginUser.CurrentContext.IdAppUserContext);
 		                break;
 	                case "mailer":
-						var websiteSettings = WebsiteSettingsBL.GetWebsiteSettingsAsync().GetAwaiter().GetResult();
+						var websiteSettings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
 						uriString = string.Format("{0}/{1}?IdAppUser={2}&Token={3}&IdAppUserContext={4}", websiteSettings.EmailServiceUrl, context.Request["method"], curLoginUser.IdAppUser, curLoginUser.Token, curLoginUser.CurrentContext.IdAppUserContext);
 		                break;
 	                default:
@@ -84,7 +96,8 @@ namespace LeadManagement
             catch (Exception ex)
             {
 				var exception = new CRMException($"Service Proxy Handler BeginProcessRequest: {context.Request["service"]}", ex);
-				return new Action(() => { }).BeginInvoke(cb, new BeginProcessExecutionData(false, exception, 400, context, null));
+				HandleError(new BeginProcessExecutionData(false, exception, 400, context, null));
+				return;
 			}
 
 			// if the request contains query string parameters, we need to add them to the utility proxy URL call
@@ -131,11 +144,30 @@ namespace LeadManagement
 			catch(Exception ex)
             {
 				var exception = new CRMException("Error generating proxy request.", ex);
-				return new Action(() => { }).BeginInvoke(cb, new BeginProcessExecutionData(false, exception, 500, context, utilityProxyRequest));
+				HandleError(new BeginProcessExecutionData(false, exception, 500, context, utilityProxyRequest));
+				return;
 			}
 
-			// begin get response from the request to NodeJs
-			return utilityProxyRequest.BeginGetResponse(cb, new BeginProcessExecutionData(true, null, null, context, utilityProxyRequest));
+			string result;
+			try
+			{
+				using (var response = utilityProxyRequest.GetResponse())
+				{
+					using (var reader = new StreamReader(response.GetResponseStream()))
+					{
+						result = reader.ReadToEnd();
+					}
+				}
+			}
+			catch (Exception ex)
+			{
+				var exception = new CRMException("Error getting the response from proxy request.", ex);
+				HandleError(new BeginProcessExecutionData(false, exception, 500, context, utilityProxyRequest));
+				return;
+			}
+
+			context.Response.Write(result);
+			context.Response.End();
 		}
 
 
@@ -199,7 +231,7 @@ namespace LeadManagement
             }
         }
 
-        public void ProcessRequest(HttpContext context)
+		public override void ProcessRequest(HttpContext context)
         {
             throw new NotImplementedException();
         }
