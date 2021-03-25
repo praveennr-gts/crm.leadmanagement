@@ -7,6 +7,7 @@ GO
 CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_ContactListingAddressUpdate] @IdContact INT
 	,@IdAccountGroup INT
 	,@IdWebsite INT
+	,@ListingType VARCHAR(30) = NULL
 AS
 BEGIN
 	DECLARE @Idlead INT
@@ -442,6 +443,7 @@ BEGIN
 			AND d.IdLead = @Idlead
 	END
 
+	IF @ListingType = 'Sales'
 	INSERT INTO ContactLocation (
 		Idcontact
 		,NAME
@@ -455,6 +457,7 @@ BEGIN
 		AND l.IdContact = @IdContact
 	WHERE l.IdRegion IS NULL
 END
+
 GO
 
 GRANT EXEC
