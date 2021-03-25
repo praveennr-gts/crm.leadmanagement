@@ -443,7 +443,7 @@ BEGIN
 			AND d.IdLead = @Idlead
 	END
 
-	IF @ListingType = 'Sales'
+	IF @ListingType <> 'Rentals'
 	INSERT INTO ContactLocation (
 		Idcontact
 		,NAME
