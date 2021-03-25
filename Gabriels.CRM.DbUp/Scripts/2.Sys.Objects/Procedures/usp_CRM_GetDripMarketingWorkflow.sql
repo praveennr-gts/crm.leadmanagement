@@ -118,14 +118,12 @@ BEGIN
 				FROM #TMP
 				WHERE IdDripMarketingWorkflow = x.IdDripMarketingWorkflow
 					AND TaskType = 10
-					AND Active = 'Y'
 				), 0)
 		,[CountCalendarEvent] = ISNULL((
 				SELECT TaskCount
 				FROM #TMP
 				WHERE IdDripMarketingWorkflow = x.IdDripMarketingWorkflow
 					AND TaskType = 20
-					AND Active = 'Y'
 				), 0)
 		,[CountActiveRecipient] = ISNULL((
 				SELECT COUNT(*)
