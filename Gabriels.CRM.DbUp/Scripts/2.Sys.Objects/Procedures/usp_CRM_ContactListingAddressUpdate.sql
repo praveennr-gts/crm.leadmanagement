@@ -19,6 +19,7 @@ BEGIN
 	DECLARE @RegionId TABLE (
 		RegionId DECIMAL(21, 0)
 		,Location VARCHAR(500)
+		,ListingType VARCHAR(30)
 		)
 
 	IF @IdAccountGroup = 10
@@ -38,6 +39,7 @@ BEGIN
 		INSERT INTO @RegionId (
 			RegionId
 			,Location
+			,ListingType
 			)
 		SELECT DISTINCT CASE 
 				WHEN CHARINDEX('^', b.AddrNeighborhood) > 0
@@ -66,6 +68,11 @@ BEGIN
 					THEN c.ISO3
 				ELSE ''
 				END
+			,CASE 
+					WHEN b.CodeListingType = 'S'
+						THEN 'Sales'
+					ELSE 'Rental'
+					END
 		FROM [ext].[vw_SIR_Endeca_ListingsByIdWebsite] a
 		INNER JOIN [ext].[vw_SIR_Endeca_Listings] b ON a.IdListing = b.IdListing
 		INNER JOIN LeadRecordAssociation d WITH (NOLOCK) ON a.IdListing_web = d.IdRecord
@@ -98,6 +105,7 @@ BEGIN
 		INSERT INTO @RegionId (
 			RegionId
 			,Location
+			,ListingType
 			)
 		SELECT DISTINCT CASE 
 				WHEN CHARINDEX('^', b.AddrNeighborhood) > 0
@@ -126,6 +134,11 @@ BEGIN
 					THEN c.ISO3
 				ELSE ''
 				END
+			,CASE 
+					WHEN b.CodeListingType = 'S'
+						THEN 'Sales'
+					ELSE 'Rental'
+					END
 		FROM [ext].[vw_CIRE_Endeca_ListingsByIdWebsite] a
 		INNER JOIN [ext].[vw_CIRE_Endeca_Listings] b ON a.IdListing = b.IdListing
 		INNER JOIN LeadRecordAssociation d WITH (NOLOCK) ON a.IdListing_web = d.IdRecord
@@ -162,6 +175,7 @@ BEGIN
 		INSERT INTO @RegionId (
 			RegionId
 			,Location
+			,ListingType
 			)
 		SELECT DISTINCT CASE 
 				WHEN CHARINDEX('^', b.AddrNeighborhood) > 0
@@ -190,6 +204,11 @@ BEGIN
 					THEN c.ISO3
 				ELSE ''
 				END
+			,CASE 
+					WHEN b.CodeListingType = 'S'
+						THEN 'Sales'
+					ELSE 'Rental'
+					END
 		FROM [ext].[vw_IndBrokersG2_Endeca_ListingsByIdWebsite] a
 		INNER JOIN [ext].[vw_IndBrokersG2_Endeca_Listings] b ON a.IdListing = b.IdListing
 		INNER JOIN LeadRecordAssociation d WITH (NOLOCK) ON a.IdListing_web = d.IdRecord
@@ -226,6 +245,7 @@ BEGIN
 		INSERT INTO @RegionId (
 			RegionId
 			,Location
+			,ListingType
 			)
 		SELECT DISTINCT CASE 
 				WHEN CHARINDEX('^', b.AddrNeighborhood) > 0
@@ -254,6 +274,11 @@ BEGIN
 					THEN c.ISO3
 				ELSE ''
 				END
+			,CASE 
+					WHEN b.CodeListingType = 'S'
+						THEN 'Sales'
+					ELSE 'Rental'
+					END
 		FROM [ext].[vw_NYPortal_Endeca_ListingsByIdWebsite] a
 		INNER JOIN [ext].[vw_NYPortal_Endeca_Listings] b ON a.IdListing = b.IdListing
 		INNER JOIN LeadRecordAssociation d WITH (NOLOCK) ON a.IdListing_web = d.IdRecord
@@ -286,6 +311,7 @@ BEGIN
 		INSERT INTO @RegionId (
 			RegionId
 			,Location
+			,ListingType
 			)
 		SELECT DISTINCT CASE 
 				WHEN CHARINDEX('^', b.AddrNeighborhood) > 0
@@ -314,6 +340,11 @@ BEGIN
 					THEN c.ISO3
 				ELSE ''
 				END
+			,CASE 
+					WHEN b.CodeListingType = 'S'
+						THEN 'Sales'
+					ELSE 'Rental'
+					END
 		FROM [ext].[vw_SIRAffG1_Endeca_ListingsByIdWebsite] a
 		INNER JOIN [ext].[vw_SIRAffG1_Endeca_Listings] b ON a.IdListing = b.IdListing
 		INNER JOIN LeadRecordAssociation d WITH (NOLOCK) ON a.IdListing_web = d.IdRecord
@@ -347,6 +378,7 @@ BEGIN
 		INSERT INTO @RegionId (
 			RegionId
 			,Location
+			,ListingType
 			)
 		SELECT DISTINCT CASE 
 				WHEN CHARINDEX('^', b.AddrNeighborhood) > 0
@@ -375,6 +407,11 @@ BEGIN
 					THEN c.ISO3
 				ELSE ''
 				END
+			,CASE 
+					WHEN b.CodeListingType = 'S'
+						THEN 'Sales'
+					ELSE 'Rental'
+					END
 		FROM [ext].[vw_IndBrokersG3_Endeca_ListingsByIdWebsite] a
 		INNER JOIN [ext].[vw_IndBrokersG3_Endeca_Listings] b ON a.IdListing = b.IdListing
 		INNER JOIN LeadRecordAssociation d WITH (NOLOCK) ON a.IdListing_web = d.IdRecord
@@ -403,6 +440,7 @@ BEGIN
 		INSERT INTO @RegionId (
 			RegionId
 			,Location
+			,ListingType
 			)
 		SELECT DISTINCT CASE 
 				WHEN CHARINDEX('^', b.AddrNeighborhood) > 0
@@ -431,6 +469,11 @@ BEGIN
 					THEN c.ISO3
 				ELSE ''
 				END
+			,CASE 
+					WHEN b.CodeListingType = 'S'
+						THEN 'Sales'
+					ELSE 'Rental'
+					END
 		FROM [ext].[vw_IndBrokers_Endeca_ListingsByIdWebsite] a
 		INNER JOIN [ext].[vw_IndBrokers_Endeca_Listings] b ON a.IdListing = b.IdListing
 		INNER JOIN LeadRecordAssociation d WITH (NOLOCK) ON a.IdListing_web = d.IdRecord
@@ -443,7 +486,7 @@ BEGIN
 			AND d.IdLead = @Idlead
 	END
 
-	IF @ListingType <> 'Rentals'
+	IF ISNULL(@ListingType,'') <> 'Rentals'
 	INSERT INTO ContactLocation (
 		Idcontact
 		,NAME
@@ -455,7 +498,7 @@ BEGIN
 	FROM @RegionId d
 	LEFT JOIN ContactLocation l ON d.RegionId = l.IdRegion
 		AND l.IdContact = @IdContact
-	WHERE l.IdRegion IS NULL
+	WHERE l.IdRegion IS NULL AND d.ListingType <> 'Rentals'
 END
 
 GO
