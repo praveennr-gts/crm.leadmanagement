@@ -73,6 +73,14 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 			var result = await _leadStatsDAL.GetCustomerDocumentTypesAsync();
 			return Mapper.Map<IEnumerable<CustomerDocumentTypes>>(result);
 		}
+
+		public async Task<bool> UpdateContactStatusAsync(int idContact, int idContactStatus, string reason,
+			string competitor, string comments)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _leadStatsDAL.UpdateContactStatusAsync(idContact, idContactStatus,
+				user.CurrentContext.IdAppUserContext, reason, competitor, comments) > 0;
+		}
 	}
 }
 	

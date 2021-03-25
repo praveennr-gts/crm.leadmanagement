@@ -75,6 +75,7 @@ namespace LeadManagement.ajax
 		public ILeadRoutingUpdateConfigBL LeadRoutingUpdateConfigBL { get; set; }
 		public ILeadReferralBL LeadReferralBL { get; set; }
 		public ILeadUpdateRequestBL LeadUpdateRequestBL { get; set; }
+		public ILeadStatsBL LeadStatsBL { get; set; }
 
 		/// <inheritdoc />
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -406,22 +407,20 @@ namespace LeadManagement.ajax
 						HandleError((int) HttpStatusCode.InternalServerError, "Unauthorized lead");
 						break;
 					}
-					else
-					{
-						var updateStatus = LeadController.UpdateContactStatus(contact.IdContact,
-							ActionParameters.GetInt("contactStatus"),
-							ActionParameters.GetString("Reason"),
-							ActionParameters.GetString("Competitor"),
-							ActionParameters.GetString("Comments"));
-						await ContactsBL.UpdateLastActiveDateAsync(contact.IdContact);
 
-						return new ProcessActionResult
-						{
-							Status = updateStatus,
-							Message = updateStatus ? string.Empty : "Success converting the lead",
-							Data = null
-						};
-					}
+					var updateStatus = await LeadStatsBL.UpdateContactStatusAsync(contact.IdContact,
+						ActionParameters.GetInt("contactStatus"),
+						ActionParameters.GetString("Reason"),
+						ActionParameters.GetString("Competitor"),
+						ActionParameters.GetString("Comments"));
+					await ContactsBL.UpdateLastActiveDateAsync(contact.IdContact);
+
+					return new ProcessActionResult
+					{
+						Status = updateStatus,
+						Message = updateStatus ? string.Empty : "Success converting the lead",
+						Data = null
+					};
 				}
 
 				case AddLeadReferralInfo:
