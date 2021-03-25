@@ -486,7 +486,7 @@ BEGIN
 			AND d.IdLead = @Idlead
 	END
 
-	IF ISNULL(@ListingType,'') <> 'Rentals'
+	IF ISNULL(@ListingType,'') <> 'Rental'
 	INSERT INTO ContactLocation (
 		Idcontact
 		,NAME
@@ -498,7 +498,7 @@ BEGIN
 	FROM @RegionId d
 	LEFT JOIN ContactLocation l ON d.RegionId = l.IdRegion
 		AND l.IdContact = @IdContact
-	WHERE l.IdRegion IS NULL AND d.ListingType <> 'Rentals'
+	WHERE l.IdRegion IS NULL AND d.ListingType <> 'Rental'
 END
 
 GO
