@@ -288,6 +288,7 @@
     <Compile Include="Views\FeatureFlag.cs" />
     <Compile Include="Views\ViewFeatureFlags.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderUser.cs" />
+    <Compile Include="WebsiteSettings\SiteSettings.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json">

@@ -90,6 +90,8 @@ using Gabriels.CRM.DataAccessLayerContracts.Views;
 using Module = Autofac.Module;
 using Gabriels.CRM.DataAccessLayer.Lead;
 using Gabriels.CRM.DataAccessLayerContracts.Lead;
+using Gabriels.CRM.DataAccessLayerContracts.WebsiteSettings;
+using Gabriels.CRM.DataAccessLayer.WebsiteSettings;
 
 namespace Gabriels.CRM.DataAccessLayer
 {
@@ -193,6 +195,8 @@ namespace Gabriels.CRM.DataAccessLayer
 
 			builder.RegisterType<ContactsApiGetter>().As<IContactsApiGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ScrollApiUtility>().As<IScrollApiUtility>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+
+			builder.RegisterType<WebsiteSettingsDAL>().As<IWebsiteSettingsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 		}
 	}
 }

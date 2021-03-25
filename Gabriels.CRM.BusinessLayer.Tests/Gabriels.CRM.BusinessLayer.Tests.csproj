@@ -176,6 +176,7 @@
     <Compile Include="Views\Validators\ViewFeatureValidatorTest.cs" />
     <Compile Include="Views\ViewsBLTest.cs" />
     <Compile Include="Views\ViewsFeatureFlagsDictionaryProviderTest.cs" />
+    <Compile Include="WebsiteSettings\WebsiteSettingsBLTest.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">
