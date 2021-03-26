@@ -1155,6 +1155,12 @@ BEGIN
 			,@PropertyType
 
 		IF @RegionId > 0
+			AND NOT EXISTS (
+				SELECT 1
+				FROM ContactLocation WITH (NOLOCK)
+				WHERE IdContact = @IdContact
+					AND IdRegion = @RegionId
+				)
 		BEGIN
 			INSERT INTO ContactLocation (
 				idcontact
