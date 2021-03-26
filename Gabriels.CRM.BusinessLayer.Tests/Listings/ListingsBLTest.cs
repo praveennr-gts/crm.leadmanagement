@@ -581,7 +581,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 					Task.FromResult(new ListingESInfo()));			
 			listingESByListingESInfoGetter
 				.Setup(dal => dal.GetListingES(It.IsAny<ListingESInfo>(), It.IsAny<bool>(), It.IsAny<int>()))
-				.Returns(new ListingES());
+				.Returns(Task.FromResult(new ListingES()));
 
 			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
 
