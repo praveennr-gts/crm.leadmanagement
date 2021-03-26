@@ -83,13 +83,18 @@ namespace LeadManagement
                 switch (context.Request["service"].ToLower())
                 {
 	                case "awsservice":
-		                uriString = string.Format("{0}/{1}?IdAppUser={2}&Token={3}&IdAppUserContext={4}", LeadManagementHelper.FileServiceUrl, context.Request["method"], curLoginUser.IdAppUser, curLoginUser.Token, curLoginUser.CurrentContext.IdAppUserContext);
+		                uriString =
+			                $"{LeadManagementHelper.FileServiceUrl}/{context.Request["method"]}?IdAppUser={curLoginUser.IdAppUser}&Token={curLoginUser.Token}&IdAppUserContext={curLoginUser.CurrentContext.IdAppUserContext}";
 		                break;
 	                case "mailer":
 						var websiteSettings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
-						uriString = string.Format("{0}/{1}?IdAppUser={2}&Token={3}&IdAppUserContext={4}", websiteSettings.EmailServiceUrl, context.Request["method"], curLoginUser.IdAppUser, curLoginUser.Token, curLoginUser.CurrentContext.IdAppUserContext);
+						uriString =
+							$"{websiteSettings.EmailServiceUrl}/{context.Request["method"]}?IdAppUser={curLoginUser.IdAppUser}&Token={curLoginUser.Token}&IdAppUserContext={curLoginUser.CurrentContext.IdAppUserContext}";
 		                break;
-	                default:
+	                case "adminapi":
+		                uriString = $"{LeadManagementHelper.AdminAPIUrl}";
+		                break;
+					default:
 		                throw new Exception("Wrong Service Parameter");
                 }
             }
