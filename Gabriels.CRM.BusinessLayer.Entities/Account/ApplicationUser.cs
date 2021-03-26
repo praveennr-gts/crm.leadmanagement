@@ -137,5 +137,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public IEnumerable<int> RegionalIdClientsForListings { get; set; }
 
 		public int Year { get; set; }
+
+		public int PAWIdAgent { get; set; }
 	}
 }
