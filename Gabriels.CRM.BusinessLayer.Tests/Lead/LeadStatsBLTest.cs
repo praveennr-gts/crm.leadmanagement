@@ -7,7 +7,9 @@ using Gabriels.CRM.BusinessLayer.Entities.Lead;
 using Gabriels.CRM.BusinessLayer.Lead;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.Lead;
+using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 using Gabriels.CRM.DataAccessLayerContracts.Lead;
 using Moq;
 using NUnit.Framework;
@@ -59,15 +61,15 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Lead
 		[Test]
 		public async Task Test_GetLeadTypeAsync()
 		{
-			var leadStatsDAL = new Mock<ILeadStatsDAL>();
+			var configDAL = new Mock<IConfigurationDAL>();
 			var applicationUser = new Mock<IApplicationUserProvider>();
 			var appUser = new Mock<ApplicationUser>();
 
 			applicationUser.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
-			leadStatsDAL.Setup(dal => dal.GetLeadTypeAsync(It.IsAny<int>(), It.IsAny<int>()))
+			configDAL.Setup(dal => dal.GetLeadTypesAsync(It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(Enumerable.Empty<LeadTypeInfo>()));
 
-			var leadStatsBL = new LeadStatsBL(applicationUser.Object, leadStatsDAL.Object);
+			var leadStatsBL = new LeadStatsBL(configDAL.Object);
 			var result = await leadStatsBL.GetLeadTypeAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>());
 
 			Assert.IsNotNull(result);
@@ -100,7 +102,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Lead
 
 			applicationUser.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 			leadStatsDAL.Setup(dal => dal.GetCustomerAllStatusAsync())
-				.Returns(Task.FromResult(Enumerable.Empty<LaunchStatusInfo>()));
+				.Returns(Task.FromResult(Enumerable.Empty<DataAccessLayer.Entities.Lead.LaunchStatusInfo>()));
 
 			var leadStatsBL = new LeadStatsBL(applicationUser.Object, leadStatsDAL.Object);
 			var result = await leadStatsBL.GetCustomerAllStatusAsync();

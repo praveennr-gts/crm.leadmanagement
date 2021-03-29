@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Lead;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 using Gabriels.CRM.DataAccessLayerContracts.Lead;
 using Nest;
 
@@ -11,6 +12,7 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 {
 	public class LeadStatsBL: BaseBL, ILeadStatsBL
 	{
+		private readonly IConfigurationDAL _configurationDAL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly ILeadStatsDAL _leadStatsDAL;
 
@@ -18,6 +20,11 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 		{
 			_applicationUserProvider = applicationUserProvider;
 			_leadStatsDAL = leadStatsDAL;
+		}
+
+		public LeadStatsBL(IConfigurationDAL configurationDAL)
+		{
+			_configurationDAL = configurationDAL;
 		}
 
 		public async Task<IEnumerable<LeadStatsCount>> GetContactStatusCountAsync()
@@ -39,7 +46,7 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 
 		public async Task<IEnumerable<LeadType>> GetLeadTypeAsync(int idAccountGroup, int idAccount, string websiteName = null)
 		{
-			var results = await _leadStatsDAL.GetLeadTypeAsync(idAccountGroup, idAccount);
+			var results = await _configurationDAL.GetLeadTypesAsync(idAccountGroup, idAccount);
 			var leadType = Mapper.Map<IEnumerable<LeadType>>(results).ToList();
 
 			var useWebsiteNameForWebLeadType = !string.IsNullOrEmpty(websiteName) &&
