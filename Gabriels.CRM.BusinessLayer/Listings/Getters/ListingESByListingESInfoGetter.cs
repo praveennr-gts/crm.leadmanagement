@@ -2,11 +2,12 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Web;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.BusinessLayer.WebsiteSettings;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
-using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
 
@@ -15,34 +16,34 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Getters
 	public class ListingESByListingESInfoGetter : BaseBL, IListingESByListingESInfoGetter
 	{
 		private readonly ITimeZoneBL _timeZoneBL;
-		private readonly IApplicationUserProvider _applicationUserProvider;
+		private readonly IWebsiteSettingsBL _websiteSettingsBL;
 
-		public ListingESByListingESInfoGetter(ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider)
+		public ListingESByListingESInfoGetter(ITimeZoneBL timeZoneBL, IWebsiteSettingsBL websiteSettingsBL)
 		{
 			_timeZoneBL = timeZoneBL;
-			_applicationUserProvider = applicationUserProvider;
+			_websiteSettingsBL = websiteSettingsBL;
 		}
 
-		public ListingES GetListingES(ListingESInfo listingESInfo, bool usePriceLocal = false, int noOfPhotos = 6)
+		public async Task<ListingES> GetListingES(ListingESInfo listingESInfo, bool usePriceLocal = false, int noOfPhotos = 6)
 		{
 			try
 			{
-				var user = _applicationUserProvider.GetApplicationUser();
+				var websiteSettings = await _websiteSettingsBL.GetWebsiteSettingsAsync();
 
 				var listingES = Mapper.Map<ListingES>(listingESInfo);
 
 				listingES.DateNewGTS = listingES.DateAdded > DateTime.MinValue
-					? _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingES.DateAdded, user.UTCOffsetMinutes), DateFormat)
+					? _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingES.DateAdded, websiteSettings.UTCOffSetMinutes), DateFormat)
 					: string.Empty;
 				listingES.DateNewSource = listingES.DateNewGTS;
 
 				listingES.SoldOrRentedDate = listingESInfo.Meta.Date.SoldOrRented != null && listingESInfo.Meta.Date.SoldOrRented > DateTime.MinValue
-					? _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingESInfo.Meta.Date.SoldOrRented, user.UTCOffsetMinutes), DateFormat)
+					? _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingESInfo.Meta.Date.SoldOrRented, websiteSettings.UTCOffSetMinutes), DateFormat)
 					: string.Empty;
 
 				if (string.IsNullOrEmpty(listingES.SeoURL))
 				{
-					listingES.SeoURL = string.Format("http://{0}/id/{1}", user.Website.WebsiteUrl, listingES.IdListing);
+					listingES.SeoURL = string.Format("http://{0}/id/{1}", websiteSettings.WebsiteURL, listingES.IdListing);
 				}
 
 
@@ -53,9 +54,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Getters
 					{
 						if (listingES.OpenHousesFrom != null && listingES.OpenHousesFrom.Length > i)
 						{
-							DateTime? openHouseDateFrom = _timeZoneBL.ConvertToLocalDateTime(listingES.OpenHousesFrom[i], user.UTCOffsetMinutes);
+							DateTime? openHouseDateFrom = _timeZoneBL.ConvertToLocalDateTime(listingES.OpenHousesFrom[i], websiteSettings.UTCOffSetMinutes);
 							DateTime? openHouseDateTo = listingES.OpenHousesTo != null && listingES.OpenHousesTo.Length > i
-								? _timeZoneBL.ConvertToLocalDateTime(listingES.OpenHousesTo[i], user.UTCOffsetMinutes)
+								? _timeZoneBL.ConvertToLocalDateTime(listingES.OpenHousesTo[i], websiteSettings.UTCOffSetMinutes)
 								: null;
 							var openHouseCustom = listingESInfo?.OpenHouses[i]?.Custom ?? string.Empty;
 

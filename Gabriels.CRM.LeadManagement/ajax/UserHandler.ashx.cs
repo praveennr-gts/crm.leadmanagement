@@ -1311,7 +1311,8 @@ namespace LeadManagement.ajax
 				LowResolutionLimit = user.LowResolutionLimit,
 				AuthorizeLogInAs = user.AuthorizeLogInAs,
 				ReferenceAgentId = user.ReferenceAgentId,
-				Year = user.Year
+				Year = user.Year,
+				PAWIdAgent = user.PAWIdAgent,
 			};
 		}
 	}

@@ -17,26 +17,9 @@ BEGIN
 
 	IF @IdAccountGroup IS NULL
 	BEGIN
-			;
-
-		WITH DefaultLeadType
-		AS (
-			SELECT DISTINCT b.Idleadtype
-				,a.[Name]
-				,b.[key]
-			FROM Configuration_Website_LeadTypes a
-			INNER JOIN Configuration_LeadTypes b ON a.IdLeadType = b.IdLeadType
-			)
-		SELECT Idleadtype
-			,[Name]
-			,[key]
-		FROM DefaultLeadType
-		ORDER BY CASE 
-				WHEN IdLeadType = 0
-					THEN 1
-				ELSE 2
-				END
-			,[NAME] ASC
+		SELECT DISTINCT IdLeadType
+			,[Key]
+		FROM Configuration_LeadTypes
 	END
 	ELSE
 	BEGIN

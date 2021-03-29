@@ -10,30 +10,12 @@ using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.WebsiteSettings;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
+using Newtonsoft.Json;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement
 {
-	public class ProcessExecutionData
-	{
-		public readonly bool Success;
-		public readonly int? StatusCode;
-
-		public readonly Exception Exception;
-
-		public readonly HttpContext RequestContext;
-		public readonly HttpWebRequest UtilityProxyRequest;
-
-		public ProcessExecutionData(bool success, Exception exception, int? statusCode, HttpContext requestContext, HttpWebRequest utilityProxyRequest)
-		{
-			Success = success;
-			StatusCode = statusCode;
-
-			Exception = exception;
-			RequestContext = requestContext;
-			UtilityProxyRequest = utilityProxyRequest;
-		}
-	}
+	
 
 	public class ServiceProxy : HttpTaskAsyncHandler, IReadOnlySessionState
 	{
@@ -45,15 +27,15 @@ namespace LeadManagement
 		/// <returns>true if the handler can be reused; otherwise, false.  The default is false.</returns>
 		public override bool IsReusable => true;
 
-		protected void HandleError(ProcessExecutionData data)
+		protected void HandleError(int statusCode, Exception exception)
 		{
 			HttpContext.Current.Response.Clear();
 			HttpContext.Current.Response.ClearContent();
 			HttpContext.Current.Response.ClearHeaders();
 
-			HttpContext.Current.Response.StatusCode = (int)data.StatusCode;
+			HttpContext.Current.Response.StatusCode = statusCode;
 			HttpContext.Current.Response.ContentType = "application/json";
-			HttpContext.Current.Response.Write(LeadManagementHelper.Serialize(data));
+			HttpContext.Current.Response.Write(JsonConvert.SerializeObject(exception));
 			HttpContext.Current.Response.End();
 		}
 
@@ -67,12 +49,12 @@ namespace LeadManagement
 				curLoginUser = AuthenticationManager.CurrentUser;
 
 				if (curLoginUser == null)
-					throw new CRMException("User not authenticated");
+			        throw new Exception("User not authenticated");
 			}
 			catch (Exception ex)
 			{
-				var exception = ex is CRMException ? ex : new CRMException("Service Proxy Handler: getting user session error.", ex);
-				HandleError(new ProcessExecutionData(false, exception, 403, context, null));
+				var exception = new Exception("Service Proxy Handler ProcessRequestAsync: getting user session error.", ex);
+				HandleError(403, exception);
 				return;
 			}
 
@@ -100,8 +82,8 @@ namespace LeadManagement
 			}
 			catch (Exception ex)
 			{
-				var exception = new CRMException($"Service Proxy Handler BeginProcessRequest: {context.Request["service"]}", ex);
-				HandleError(new ProcessExecutionData(false, exception, 400, context, null));
+				var exception = new Exception($"Service Proxy Handler ProcessRequestAsync: servive parameter incorrect = {context.Request["service"]}", ex);
+				HandleError(400, exception);
 				return;
 			}
 
@@ -145,8 +127,8 @@ namespace LeadManagement
 			}
 			catch (Exception ex)
 			{
-				var exception = new CRMException("Error generating proxy request.", ex);
-				HandleError(new ProcessExecutionData(false, exception, 500, context, utilityProxyRequest));
+				var exception = new Exception($"Error generating proxy request: {uriString}", ex);
+				HandleError(500, exception);
 				return;
 			}
 
@@ -165,8 +147,8 @@ namespace LeadManagement
 			}
 			catch (Exception ex)
 			{
-				var exception = new CRMException("Error getting the response from proxy request.", ex);
-				HandleError(new ProcessExecutionData(false, exception, 500, context, utilityProxyRequest));
+				var exception = new Exception($"Error getting the response from proxy request: {uriString}", ex);
+				HandleError(500, exception);
 				return;
 			}
 
