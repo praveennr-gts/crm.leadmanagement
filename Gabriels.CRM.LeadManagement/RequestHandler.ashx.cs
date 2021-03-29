@@ -261,7 +261,9 @@ namespace LeadManagement
 							ConfluenceHelpEnabled = curLoginUser.ConfluenceHelpEnabled,
 							IncludeMyListingInDailyQuickLook = curLoginUser.IncludeMyListingInDailyQuickLook,
 							AuthorizeLogInAs = curLoginUser.AuthorizeLogInAs,
-							ReferenceAgentId = curLoginUser.ReferenceAgentId
+							ReferenceAgentId = curLoginUser.ReferenceAgentId,
+							Year = curLoginUser.Year,
+							PAWIdAgent = curLoginUser.PAWIdAgent,
 							// ReSharper restore RedundantAnonymousTypePropertyName
 						};
 
