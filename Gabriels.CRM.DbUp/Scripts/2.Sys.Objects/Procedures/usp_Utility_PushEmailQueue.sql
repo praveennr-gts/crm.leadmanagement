@@ -64,7 +64,7 @@ BEGIN
 	,@ValidationGuid = ValidationGuid
 	,@IdAccountGroup = IdAccountGroup
 	,@IdAccount = IdAccount
-	,@AccountName = IdAccountName
+	,@AccountName = AccountName
 	,@IdWebsite = IdWebsite
 	,@PublicAccessToken = PublicAccessToken
 	FROM @DripContactsTVP
