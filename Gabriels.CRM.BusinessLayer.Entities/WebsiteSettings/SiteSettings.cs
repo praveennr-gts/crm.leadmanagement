@@ -2,7 +2,7 @@
 {
 	public class SiteSettings
 	{
-		public int IdWebsite { get; }
+		public int IdWebsite { get; set; }
 		public int IdAccount { get; set; }
 		public int IdAccountGroup { get; set; }
 		public string Name { get; set; }
