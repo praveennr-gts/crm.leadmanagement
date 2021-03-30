@@ -114,7 +114,7 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 					.Field("addresses.regions.county.raw")
 					.Aggregations(a => new AggregationContainerDescriptor<ListingESInfo>()
 						.TopHits("county_hits", childAgg => childAgg
-							.Source(s => s.Includes(i => i.Fields(f => f.Addresses[0].County, f => f.Addresses[0].Regions.County)))
+							.Source(s => s.Includes(i => i.Fields(f => f.Addresses[0].County, f => f.Addresses[0].Regions.County, f => f.Addresses[0].StateAbbreviation)))
 							.Size(1)))
 						.Size(int.MaxValue));
 
@@ -147,9 +147,13 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 					{
 						var rawRecord = addressesJson.ToObject<Entities.RecordES.Base.Record.RawRecord>();
 						var address = rawRecord.Addresses.FirstOrDefault(a => a.Regions.County == county.Key);
+						var stateAbr = rawRecord.Addresses.FirstOrDefault(a => !string.IsNullOrEmpty(a.StateAbbreviation));
 						if (address != null)
 						{
-							counties.Add(county.Key, address.County.Value);
+							var countyName = stateAbr != null && string.IsNullOrWhiteSpace(stateAbr.StateAbbreviation)
+								? address.County.Value
+								: address.County.Value + ", " + stateAbr.StateAbbreviation;
+							counties.Add(county.Key, countyName);
 						}
 					}
 

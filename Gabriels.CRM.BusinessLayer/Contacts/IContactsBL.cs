@@ -133,5 +133,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<bool> DeleteLeadListingAssociationAsync(int idLeadRecordAssociation);
 
 		Task<bool> ReassignLeadAsync(int idLead, string idAgent, string comments, bool shouldNotifyAgentByEmail, int? idAppUserCityRealtyMember = null);
+
+		Task ReassignLeadESAsync(Contact contact);
 	}
 }

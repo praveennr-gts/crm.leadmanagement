@@ -486,7 +486,7 @@ BEGIN
 				END
 			,IdNotificationPreference = ISNULL(j.IdNotificationPreference, 1)
 			,TemplateHeaderLogoDark = REPLACE(g.TemplateHeaderLogo, '/bright/', '/dark/')
-			,ReplyTo = 'https://' + u.WebsiteUrl + '/ContactDetail/' + CONVERT(VARCHAR, b.IdContact) + '?action=reply-mail&mailto=' + ce.Email + '&subject=Your inquiry on ' + ISNULL(lra.Address1, rl.Title)
+			,ReplyTo = 'https://' + u.WebsiteUrl + '/ContactDetail/' + CONVERT(VARCHAR, b.IdContact) + '?action=reply-mail&mailto=' + ce.Email + '&idlead=' + CONVERT(VARCHAR, a.IdLead) + '&idagent =' + CONVERT(VARCHAR, ISNULL(d.IdAgent, '')) + '&subject=Your inquiry on ' + ISNULL(lra.Address1, rl.Title)
 		FROM dbo.Queue_EmailNotification a WITH (NOLOCK)
 		INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
 		INNER JOIN dbo.Contact c WITH (NOLOCK) ON b.IdContact = c.IdContact

@@ -2,11 +2,12 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Web;
+using Gabriels.CRM.BusinessLayer.Entities.WebsiteSettings;
+using Gabriels.CRM.BusinessLayer.WebsiteSettings;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Authorization.Validators;
 using Gabriels.CRM.Common.Reflection;
 using Gabriels.CRM.LeadManagement;
-using LeadManagement.Utilities;
 using Newtonsoft.Json;
 
 namespace LeadManagement.Base
@@ -17,7 +18,7 @@ namespace LeadManagement.Base
 
 		public IReflector Reflector { get; set; }
 
-
+		public IWebsiteSettingsBL WebsiteSettingsBL { get; set; }
 
 		/// <summary>
 		/// When overridden in a derived class, gets a value that indicates whether the task handler class instance can be reused for another asynchronous task.
@@ -52,7 +53,7 @@ namespace LeadManagement.Base
 		/// <returns></returns>
 		protected async Task RenderPageAsync(HttpContext context, IDictionary<string, object> renderData, string view) 
 		{
-			var currentSiteSettings = SiteSettings.Current;
+			var currentSiteSettings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
 
 			var template = "~/includes/templates/index.txt";
 			var version = LeadManagementHelper.GetRefreshVersion(context.Cache);

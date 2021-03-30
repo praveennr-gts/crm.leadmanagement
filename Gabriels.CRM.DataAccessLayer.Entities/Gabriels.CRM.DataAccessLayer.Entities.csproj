@@ -160,11 +160,18 @@
     <Compile Include="EWS\CrmContactInfo.cs" />
     <Compile Include="Files\UploadedFileInfo.cs" />
     <Compile Include="Lead\ActivitySummaryInfo.cs" />
+    <Compile Include="Lead\AgentRankInfo.cs" />
+    <Compile Include="Lead\CustomerDocumentTypesInfo.cs" />
     <Compile Include="Lead\FloorDutyInfo.cs" />
     <Compile Include="Lead\GTSCustomerLaunchStatusInfo.cs" />
     <Compile Include="Lead\LatestLeadCountInfo.cs" />
     <Compile Include="Lead\LatestLeadMessageInfo.cs" />
     <Compile Include="Lead\LaunchStatusInfo.cs" />
+    <Compile Include="Lead\LeadReferralAgentsInfo.cs" />
+    <Compile Include="Lead\LeadReferralCategoryInfo.cs" />
+    <Compile Include="Lead\LeadReferralInfo.cs" />
+    <Compile Include="Lead\LeadReferralSourcesInfo.cs" />
+    <Compile Include="Lead\LeadReferralStatusInfo.cs" />
     <Compile Include="Lead\LeadRoutingInfo.cs" />
     <Compile Include="Lead\LeadRoutingTypeInfo.cs" />
     <Compile Include="Lead\LeadStatsCountInfo.cs" />
@@ -334,6 +341,7 @@
     <Compile Include="Views\ViewFeatureFlagsInfo.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderInfo.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderUserInfo.cs" />
+    <Compile Include="WebsiteSettings\SiteSettingsInfo.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">

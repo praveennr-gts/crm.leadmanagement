@@ -1,4 +1,5 @@
 ﻿using System.Web.Http;
+using Gabriels.CRM.ApplicationService.Filters;
 
 namespace Gabriels.CRM.ApplicationService
 {
@@ -15,6 +16,8 @@ namespace Gabriels.CRM.ApplicationService
 				name: "DefaultApi",
 				routeTemplate: "api/{controller}/{id}",
 				defaults: new {id = RouteParameter.Optional});
+
+			config.Filters.Add(new ApplicationServiceExceptionFilter());
 		}
 	}
 }

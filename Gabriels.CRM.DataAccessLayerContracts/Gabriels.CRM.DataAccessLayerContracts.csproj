@@ -118,8 +118,10 @@
     <Compile Include="EWS\IEWSDAL.cs" />
     <Compile Include="Files\IFilesDAL.cs" />
     <Compile Include="Help\IConfluenceHelpDAL.cs" />
+    <Compile Include="Lead\ILeadReferralDAL.cs" />
     <Compile Include="Lead\ILeadRoutingDAL.cs" />
     <Compile Include="Lead\ILeadStatsDAL.cs" />
+    <Compile Include="Lead\ILeadUpdateRequestDAL.cs" />
     <Compile Include="ListingDocuments\IListingDocumentsDAL.cs" />
     <Compile Include="ListingNotes\IListingNotesDAL.cs" />
     <Compile Include="ListingSearch\IListingSearchDAL.cs" />
@@ -147,6 +149,7 @@
     <Compile Include="Saml\IServiceProviderDAL.cs" />
     <Compile Include="Saml\IIdentityProviderDAL.cs" />
     <Compile Include="Views\IViewsDAL.cs" />
+    <Compile Include="WebsiteSettings\IWebsiteSettingsDAL.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">

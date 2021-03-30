@@ -1600,5 +1600,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 							_contactsDAL.ReassignLeadAsync(user.CurrentContext.IdAppUserContext, idLead, idAgent, comments, shouldNotifyAgentByEmail, idAppUserCityRealtyMember) > 0;
 			return status;
 		}
+
+		public async Task ReassignLeadESAsync(Contact contact)
+		{
+			ContactESInfo contactESInfo = new ContactESInfo { IdAccount = contact.IdAccount, IdAgent = contact.IdAgent, AgentName = contact.AgentName, IsSubscribedToEmails = contact.SubscribedToEmails, Unengaged = contact.Unengaged };
+
+			await _contactsDAL.UpdatePartialAsync(contact.IdContact, contactESInfo);
+		}
 	}
 }

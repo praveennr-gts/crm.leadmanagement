@@ -85,5 +85,24 @@ namespace Gabriels.CRM.DataAccessLayer.Lead
 
 			return result;
 		}
+
+		public async Task<IEnumerable<CustomerDocumentTypesInfo>> GetCustomerDocumentTypesAsync()
+		{
+			return await QueryAsync<CustomerDocumentTypesInfo>("usp_GTS_GetCustomerDocumentType");
+		}
+
+		public async Task<int> UpdateContactStatusAsync(int idContact, int idContactStatus, int idAppUserContext, string reason,
+			string competitor, string comments)
+		{
+			return await ExecuteAsync("usp_GTS_UpdateContactStatus", new
+			{
+				IdContact = idContact,
+				IdContactStatus = idContactStatus,
+				IdAppUserContext = idAppUserContext,
+				Reason = reason,
+				Competitor = competitor,
+				Comments = comments
+			});
+		}
 	}
 }

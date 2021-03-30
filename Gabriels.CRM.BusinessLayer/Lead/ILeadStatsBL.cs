@@ -11,5 +11,8 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 		Task<IEnumerable<LeadType>> GetLeadTypeAsync(int idAccountGroup, int idAccount, string websiteName = null);
 		Task<IEnumerable<ActivitySummary>> GetAgentActivitySummaryAsync(int timeUnit, string idTeam, int idContactStatus);
 		Task<IEnumerable<LaunchStatus>> GetCustomerAllStatusAsync();
+		Task<IEnumerable<CustomerDocumentTypes>> GetCustomerDocumentTypesAsync();
+		Task<bool> UpdateContactStatusAsync(int idContact, int idContactStatus, string reason,
+			string competitor, string comments);
 	}
 }

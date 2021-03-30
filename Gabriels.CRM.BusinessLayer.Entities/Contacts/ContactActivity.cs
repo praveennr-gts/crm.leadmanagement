@@ -22,6 +22,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public int IdCampaignEmail { get; set; }
 		public int IdDripEmail { get; set; }
 		public bool HasEmailPreviewData { get; set; }
+		public bool AllowsReply { get; set; }
 
 	}
 }
