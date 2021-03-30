@@ -6,7 +6,7 @@ BEGIN
 END
 ELSE
 BEGIN
-	SET @AdminAPIUrl = 'https://api.admin.gabriels.net'
+	SET @AdminAPIUrl = 'https://api.admintool.gabriels.net'
 END
 
 DELETE FROM Configuration_EnvironmentVariable WHERE VariableName = 'AdminAPIUrl'
