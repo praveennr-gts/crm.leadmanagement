@@ -21,31 +21,6 @@ namespace Gabriels.CRM.LeadManagement
 
 		#endregion
 		
-		public static bool UpdateContactStatus(int IdContact, int IdContactStatus, string Reason, string Competitor, string Comments)
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
-
-			SqlParameter[] parameters = {
-											new SqlParameter("@IdContact", IdContact),
-											new SqlParameter("@IdContactStatus", IdContactStatus),
-											new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
-											new SqlParameter("@Reason", Reason),
-											new SqlParameter("@Competitor", Competitor),
-											new SqlParameter("@Comments", Comments)
-										};
-			try
-			{
-				int rowsAffected = 0;
-				DbHelperSQL.RunProcedure("usp_GTS_UpdateContactStatus", parameters, out rowsAffected);
-				return (rowsAffected > 0);
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("Update GTS ContactStatus {0}", IdContact), ex));
-			}
-			return false;
-		}
-
 		public static bool DeleteLead(int idLead, int idContact, bool markAsSpam = false)
 		{
 			var idAppUser = AuthenticationManager.CurrentUser.IdAppUser;
@@ -224,85 +199,6 @@ namespace Gabriels.CRM.LeadManagement
 			return leadFlag;
 
 		}
-
-		#region CustomerInfo related calls
-		public static CustomerInfo GetCustomerInfo(int IdLead)
-		{
-			SqlParameter[] parameters = {
-											new SqlParameter("@IdLead", IdLead)
-										};
-			try
-			{
-				DataSet customerInfo = DbHelperSQL.RunProcedure("usp_GTS_GetCustomerInfo", parameters, "cInfo");
-				if (customerInfo.Tables.Count > 0)
-				{
-					DataRowCollection rows = customerInfo.Tables[0].Rows;
-					//the id is unique identifier we should have one lead
-					if (rows.Count > 0)
-					{
-						DataRow record = rows[0];
-						return new CustomerInfo(record);
-
-					}
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("GTS: Getting Customer Info for Lead {0}", IdLead), ex));
-			}
-			return new CustomerInfo();
-		}
-
-		public static bool UpdateCustomerInfo(int IdLead,
-											string IdAgentSales,
-											string IdAgentCsm,
-											int IdContractTerm,
-											int IdWebsite,
-											int ImplementationCycle,
-											int ImplementationType,
-											int? Monthly_AdvanceAgentWebsite = null,
-											int? Powering_Affinity = null,
-											int? Powering_Xcelerate = null,
-											int? Implementation_Affinity = null,
-											int? Implementation_Xcelerate = null,
-											int? CustomerTier = null,
-											string BetaSiteUrl = null,
-											string ProductionLaunchUrl = null,
-											string EstimatedLaunchDate = null)
-		{
-			var timezoneBL = Container.Resolve<ITimeZoneBL>();
-
-			SqlParameter[] parameters = {
-											new SqlParameter("@IdLead", IdLead),
-											new SqlParameter("@IdAgent_Sales", IdAgentSales),
-											new SqlParameter("@IdAgent_CSM", IdAgentCsm),
-											new SqlParameter("@IdContractTerm", IdContractTerm),
-											new SqlParameter("@IdWebsite", IdWebsite),
-											new SqlParameter("@ImplementationCycle", ImplementationCycle),
-											new SqlParameter("@ImplementationType", ImplementationType),
-											new SqlParameter("@Powering_Affinity", Powering_Affinity),
-											new SqlParameter("@Powering_Xcelerate", Powering_Xcelerate),
-											new SqlParameter("@Implementation_Affinity", Implementation_Affinity),
-											new SqlParameter("@Implementation_Xcelerate", Implementation_Xcelerate),
-											new SqlParameter("@CustomerTier", CustomerTier),
-											new SqlParameter("@BetaSiteUrl", BetaSiteUrl),
-											new SqlParameter("@ProductionLaunchUrl", ProductionLaunchUrl),
-											new SqlParameter("@EstimatedLaunchDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EstimatedLaunchDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
-											new SqlParameter("@Monthly_AdvanceAgentWebsite", Monthly_AdvanceAgentWebsite)
-										};
-			try
-			{
-				int RowsAffected = 0;
-				DbHelperSQL.RunProcedure("usp_GTS_UpdateCustomerInfo", parameters, out RowsAffected);
-				return (RowsAffected > 0);
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("Update Customer Info Error {0}", IdLead), ex));
-			}
-			return false;
-		}
-		#endregion
 
 		public static bool SaveCustomerAccountHealthSurvey(int IdLead,
 			int RatingOverall,

@@ -76,6 +76,7 @@ namespace LeadManagement.ajax
 		public ILeadReferralBL LeadReferralBL { get; set; }
 		public ILeadUpdateRequestBL LeadUpdateRequestBL { get; set; }
 		public ILeadStatsBL LeadStatsBL { get; set; }
+		public ILeadBL LeadBL { get; set; }
 
 		/// <inheritdoc />
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -650,7 +651,7 @@ namespace LeadManagement.ajax
 
 				case GetCustomerInfo:
 				{
-					var info = LeadController.GetCustomerInfo(ActionParameters.GetInt("idlead"));
+					var info = await LeadBL.GetCustomerInfoAsync(ActionParameters.GetInt("idlead"));
 					return new ProcessActionResult
 					{
 						Status = true, Data = new {customerInfo = info}
@@ -728,7 +729,7 @@ namespace LeadManagement.ajax
 
 				case UpdateCustomerInfo:
 				{
-					status = LeadController.UpdateCustomerInfo(ActionParameters.GetInt("IdLead"),
+					status = await LeadBL.UpdateCustomerInfoAsync(ActionParameters.GetInt("IdLead"),
 						ActionParameters.GetString("IdAgentSales"),
 						ActionParameters.GetString("IdAgentCsm"),
 						ActionParameters.GetInt("IdContractTerm"),
