@@ -17,8 +17,8 @@ namespace LeadManagement
 {
 	
 
-    public class ServiceProxy : HttpTaskAsyncHandler, IReadOnlySessionState
-    {
+	public class ServiceProxy : HttpTaskAsyncHandler, IReadOnlySessionState
+	{
 		public IWebsiteSettingsBL WebsiteSettingsBL { get; set; }
 
 		/// <summary>
@@ -44,100 +44,104 @@ namespace LeadManagement
 			ApplicationUser curLoginUser;
 			var httpRequest = context.Request;
 
-	        try
-	        {
-		        curLoginUser = AuthenticationManager.CurrentUser;
-				
-		        if (curLoginUser == null)
+			try
+			{
+				curLoginUser = AuthenticationManager.CurrentUser;
+
+				if (curLoginUser == null)
 			        throw new Exception("User not authenticated");
-	        }
+			}
 			catch (Exception ex)
-	        {
+			{
 				var exception = new Exception("Service Proxy Handler ProcessRequestAsync: getting user session error.", ex);
 				HandleError(403, exception);
 				return;
 			}
 
-	        string uriString;
+			string uriString;
 
 			try
 			{
-                switch (context.Request["service"].ToLower())
-                {
-	                case "awsservice":
-		                uriString = string.Format("{0}/{1}?IdAppUser={2}&Token={3}&IdAppUserContext={4}", LeadManagementHelper.FileServiceUrl, context.Request["method"], curLoginUser.IdAppUser, curLoginUser.Token, curLoginUser.CurrentContext.IdAppUserContext);
-		                break;
-	                case "mailer":
+				switch (context.Request["service"].ToLower())
+				{
+					case "awsservice":
+						uriString =
+							$"{LeadManagementHelper.FileServiceUrl}/{context.Request["method"]}?IdAppUser={curLoginUser.IdAppUser}&Token={curLoginUser.Token}&IdAppUserContext={curLoginUser.CurrentContext.IdAppUserContext}";
+						break;
+					case "mailer":
 						var websiteSettings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
-						uriString = string.Format("{0}/{1}?IdAppUser={2}&Token={3}&IdAppUserContext={4}", websiteSettings.EmailServiceUrl, context.Request["method"], curLoginUser.IdAppUser, curLoginUser.Token, curLoginUser.CurrentContext.IdAppUserContext);
-		                break;
-	                default:
-		                throw new Exception("Wrong Service Parameter");
-                }
-            }
-            catch (Exception ex)
-            {
+						uriString =
+							$"{websiteSettings.EmailServiceUrl}/{context.Request["method"]}?IdAppUser={curLoginUser.IdAppUser}&Token={curLoginUser.Token}&IdAppUserContext={curLoginUser.CurrentContext.IdAppUserContext}";
+						break;
+					case "adminapi":
+						uriString = $"{LeadManagementHelper.AdminAPIUrl}/{context.Request["method"]}?";
+						break;
+					default:
+						throw new Exception("Wrong Service Parameter");
+				}
+			}
+			catch (Exception ex)
+			{
 				var exception = new Exception($"Service Proxy Handler ProcessRequestAsync: servive parameter incorrect = {context.Request["service"]}", ex);
 				HandleError(400, exception);
 				return;
 			}
 
 			// if the request contains query string parameters, we need to add them to the utility proxy URL call
-			uriString += httpRequest.QueryString.Count > 0
-		        ? "&" + string.Join("&", httpRequest.QueryString.AllKeys.Select(key =>
-					{
-						// do not allow idappuser and token query string parameters from the incoming request (these are added based on the currently logged in user)
-						if (key.Equals("idappuser", StringComparison.CurrentCultureIgnoreCase) ||
-							key.Equals("token", StringComparison.CurrentCultureIgnoreCase) ||
-							key.Equals("method", StringComparison.CurrentCultureIgnoreCase) ||
-							key.Equals("service", StringComparison.CurrentCultureIgnoreCase))
-							return "";
+			var queryStringKeys = httpRequest.QueryString.AllKeys.Where(key => 
+					!key.Equals("idappuser", StringComparison.CurrentCultureIgnoreCase) &&
+					 !key.Equals("token", StringComparison.CurrentCultureIgnoreCase) &&
+					 !key.Equals("method", StringComparison.CurrentCultureIgnoreCase) &&
+					 !key.Equals("service", StringComparison.CurrentCultureIgnoreCase));
 
-						return key + "=" + httpRequest.QueryString[key];
-					}))
-		        : "";
+			if (queryStringKeys.Any())
+			{
+				uriString += $"{string.Join("&", queryStringKeys.Select(key => $"{key}={httpRequest.QueryString[key]}"))}";
+			}
 
-            // create an HttpWebRequest to send the URL on the utility and process results.
-            var utilityProxyRequest = (HttpWebRequest)WebRequest.Create(uriString);
+			// create an HttpWebRequest to send the URL on the utility and process results.
+			var utilityProxyRequest = (HttpWebRequest)WebRequest.Create(uriString);
 			// use the same method
-            utilityProxyRequest.Method = httpRequest.HttpMethod;
+			utilityProxyRequest.Method = httpRequest.HttpMethod;
 			// apply the same headers
-	        utilityProxyRequest.SetProxyHeadersFromCollection(httpRequest.Headers);
+			utilityProxyRequest.SetProxyHeadersFromCollection(httpRequest.Headers);
 
 			// set the body of ProxyRequest for POST requests to the proxy.
 			try
-            {
+			{
 				// set content length
 				utilityProxyRequest.ContentLength = httpRequest.InputStream.Length;
-				
+
 				//bypass certificate errors as GTS is in control of the services
 				utilityProxyRequest.ServerCertificateValidationCallback = (sender, certificate, chain, errors) => true;
-				
+
 				// if any contents in the input stream
 				if (httpRequest.InputStream.Length > 0)
-                {
+				{
 					// copy the request stream from the current request to the proxy request
-                    using (var utilityProxyRequestStream = utilityProxyRequest.GetRequestStream())
-                    {
+					using (var utilityProxyRequestStream = utilityProxyRequest.GetRequestStream())
+					{
 						httpRequest.InputStream.CopyTo(utilityProxyRequestStream);
-                    }
-                }
-            }
-			catch(Exception ex)
-            {
+					}
+				}
+			}
+			catch (Exception ex)
+			{
 				var exception = new Exception($"Error generating proxy request: {uriString}", ex);
 				HandleError(500, exception);
 				return;
 			}
 
 			string result;
+			int statusCode;
 			try
 			{
-				using (var response = await utilityProxyRequest.GetResponseAsync())
+				using (HttpWebResponse response = (HttpWebResponse)await utilityProxyRequest.GetResponseAsync())
 				{
 					using (var reader = new StreamReader(response.GetResponseStream()))
 					{
 						result = reader.ReadToEnd();
+						statusCode = (int)response.StatusCode;
 					}
 				}
 			}
@@ -149,9 +153,10 @@ namespace LeadManagement
 			}
 
 			context.Response.Write(result);
+			context.Response.StatusCode = statusCode;
 			context.Response.End();
 		}
-    }
+	}
 
 
 
@@ -162,7 +167,7 @@ namespace LeadManagement
 			foreach (string headerName in headers)
 			{
 				var headerValue = headers[headerName];
-				
+
 				// based on the header name, check if this is a restricted header in which case we need to set it
 				// using the property, or if this is a regular header in which case we add it directly to the headers collection
 				switch (headerName)
