@@ -110,6 +110,8 @@
     <Compile Include="Help\ConfluenceHelpBLTest.cs" />
     <Compile Include="Deals\DealsBLTest.cs" />
     <Compile Include="Files\FilesBLTest.cs" />
+    <Compile Include="Lead\LeadBLTest.cs" />
+    <Compile Include="Lead\LeadReferralBLTest.cs" />
     <Compile Include="Lead\LeadRoutingBLTest.cs" />
     <Compile Include="Lead\LeadStatsBLTest.cs" />
     <Compile Include="Lead\LeadUpdateRequestBLTest.cs" />
@@ -175,6 +177,7 @@
     <Compile Include="Views\Validators\ViewFeatureValidatorTest.cs" />
     <Compile Include="Views\ViewsBLTest.cs" />
     <Compile Include="Views\ViewsFeatureFlagsDictionaryProviderTest.cs" />
+    <Compile Include="WebsiteSettings\WebsiteSettingsBLTest.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">

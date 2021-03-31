@@ -139,6 +139,8 @@
     <Compile Include="EWS\Getters\ContactsToSyncGetter.cs" />
     <Compile Include="Files\FilesDAL.cs" />
     <Compile Include="Help\ConfluenceHelpDAL.cs" />
+    <Compile Include="Lead\LeadDAL.cs" />
+    <Compile Include="Lead\LeadReferralDAL.cs" />
     <Compile Include="Lead\LeadRoutingDAL.cs" />
     <Compile Include="Lead\LeadStatsDAL.cs" />
     <Compile Include="Lead\LeadUpdateRequestDAL.cs" />
@@ -179,6 +181,7 @@
     <Compile Include="Utilities\TVPType.cs" />
     <Compile Include="Views\ViewsDAL.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderDAL.cs" />
+    <Compile Include="WebsiteSettings\WebsiteSettingsDAL.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">

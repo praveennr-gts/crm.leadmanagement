@@ -1,8 +1,8 @@
 ﻿namespace Gabriels.CRM.DataAccessLayer.Entities.Lead
 {
-	public class LeadTypeInfo
+	public class LeadReferralAgentsInfo
 	{
-		public int IdLeadType { get; set; }
+		public string Idagent { get; set; }
 		public string Name { get; set; }
 	}
 }

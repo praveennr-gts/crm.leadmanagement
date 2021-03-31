@@ -157,6 +157,8 @@
     <Compile Include="EWS\CrmContact.cs" />
     <Compile Include="Files\UploadedFile.cs" />
     <Compile Include="Lead\ActivitySummary.cs" />
+    <Compile Include="Lead\Customer.cs" />
+    <Compile Include="Lead\FilteredTableSearchResult.cs" />
     <Compile Include="Lead\AgentRank.cs" />
     <Compile Include="Lead\CustomerDocumentTypes.cs" />
     <Compile Include="Lead\FloorDuty.cs" />
@@ -164,6 +166,11 @@
     <Compile Include="Lead\LatestLeadCount.cs" />
     <Compile Include="Lead\LatestLeadMessage.cs" />
     <Compile Include="Lead\LaunchStatus.cs" />
+    <Compile Include="Lead\LeadReferral.cs" />
+    <Compile Include="Lead\LeadReferralAgents.cs" />
+    <Compile Include="Lead\LeadReferralCategory.cs" />
+    <Compile Include="Lead\LeadReferralSources.cs" />
+    <Compile Include="Lead\LeadReferralStatus.cs" />
     <Compile Include="Lead\LeadRouting.cs" />
     <Compile Include="Lead\LeadRoutingType.cs" />
     <Compile Include="Lead\LeadStatsCount.cs" />
@@ -283,6 +290,7 @@
     <Compile Include="Views\FeatureFlag.cs" />
     <Compile Include="Views\ViewFeatureFlags.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderUser.cs" />
+    <Compile Include="WebsiteSettings\SiteSettings.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json">

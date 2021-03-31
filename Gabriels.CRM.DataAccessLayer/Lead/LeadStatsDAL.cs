@@ -32,15 +32,6 @@ namespace Gabriels.CRM.DataAccessLayer.Lead
 			});
 		}
 
-		public async Task<IEnumerable<LeadTypeInfo>> GetLeadTypeAsync(int idAccountGroup, int idAccount)
-		{
-			return await QueryAsync<LeadTypeInfo>("usp_Configuration_LeadType", new
-			{
-				IdAccountGroup = idAccountGroup, 
-				IdAccount = idAccount
-			});
-		}
-
 		public async Task<IEnumerable<ActivitySummaryInfo>> GetAgentActivitySummaryAsync(int timeUnit, string idTeam, int idContactStatus, string idAgent, int idAccountGroup, int idAccount)
 		{
 			return await QueryAsync<ActivitySummaryInfo>("usp_Report_GetAgentActivitySummary", new
@@ -89,6 +80,20 @@ namespace Gabriels.CRM.DataAccessLayer.Lead
 		public async Task<IEnumerable<CustomerDocumentTypesInfo>> GetCustomerDocumentTypesAsync()
 		{
 			return await QueryAsync<CustomerDocumentTypesInfo>("usp_GTS_GetCustomerDocumentType");
+		}
+
+		public async Task<int> UpdateContactStatusAsync(int idContact, int idContactStatus, int idAppUserContext, string reason,
+			string competitor, string comments)
+		{
+			return await ExecuteAsync("usp_GTS_UpdateContactStatus", new
+			{
+				IdContact = idContact,
+				IdContactStatus = idContactStatus,
+				IdAppUserContext = idAppUserContext,
+				Reason = reason,
+				Competitor = competitor,
+				Comments = comments
+			});
 		}
 	}
 }
