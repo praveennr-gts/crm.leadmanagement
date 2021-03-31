@@ -123,10 +123,8 @@ namespace Gabriels.CRM.LeadManagement
 		private static void AddUserConfiguration(ApplicationUser user)
 		{
 			var configurationBL = Container.Resolve<IConfigurationBL>();
-			var leadStatsBL = Container.Resolve<ILeadStatsBL>();
 
-			var websiteName = user.Website.WebsiteUrl?.Replace("www.", string.Empty).Split('?')[0];
-			var leadType = AsyncPump.Run(() => leadStatsBL.GetLeadTypeAsync(user.IdAccountGroup, user.IdAccount, websiteName));
+			var leadType = AsyncPump.Run(() => configurationBL.GetLeadTypeByContextAsync());
 			var leadTypeKvp = leadType.Select(t => new KeyValuePair<string, int>(t.Name, t.IdLeadType));
 
 			var statuses = AsyncPump.Run(() => configurationBL.GetContactStatusesAsync(user.CurrentContext.IdAppUserContext));
