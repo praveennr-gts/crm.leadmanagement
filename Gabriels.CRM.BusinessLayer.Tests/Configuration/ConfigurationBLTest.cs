@@ -849,7 +849,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = configurationBL.GetLeadTypeByContextAsync();
+			var result = configurationBL.GetLeadTypeByContextAsync(It.IsAny<ApplicationUser>());
 
 			//Assert
 			Assert.IsNotNull(result);
