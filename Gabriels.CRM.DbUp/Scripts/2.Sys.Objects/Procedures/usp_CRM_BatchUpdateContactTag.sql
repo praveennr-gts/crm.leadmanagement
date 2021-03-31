@@ -39,6 +39,7 @@ BEGIN
 	INNER JOIN @Tags b ON 1 = 1
 	LEFT JOIN ContactTag c ON c.IdContact = a.Value
 		AND c.IdTag = b.Value
+		AND c.Active = 1
 	WHERE c.IdContact IS NULL
 
 	-------------------------------------------------------------------------------------------------------------------------
