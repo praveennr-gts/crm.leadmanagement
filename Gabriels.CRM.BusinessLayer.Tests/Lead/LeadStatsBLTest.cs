@@ -59,23 +59,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Lead
 		}
 
 		[Test]
-		public async Task Test_GetLeadTypeAsync()
-		{
-			var configDAL = new Mock<IConfigurationDAL>();
-			var applicationUser = new Mock<IApplicationUserProvider>();
-			var appUser = new Mock<ApplicationUser>();
-
-			applicationUser.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
-			configDAL.Setup(dal => dal.GetLeadTypesAsync(It.IsAny<int>(), It.IsAny<int>()))
-				.Returns(Task.FromResult(Enumerable.Empty<LeadTypeInfo>()));
-
-			var leadStatsBL = new LeadStatsBL(configDAL.Object);
-			var result = await leadStatsBL.GetLeadTypeAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>());
-
-			Assert.IsNotNull(result);
-		}
-
-		[Test]
 		public async Task Test_GetAgentActivitySummaryAsync()
 		{
 			var leadStatsDAL = new Mock<ILeadStatsDAL>();
