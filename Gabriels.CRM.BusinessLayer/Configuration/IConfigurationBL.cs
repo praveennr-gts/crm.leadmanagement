@@ -92,6 +92,9 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		Task<IEnumerable<AlertType>> GetAlertTypesAsync();
 		
 		Task<IEnumerable<LevelOfInterest>> GetLevelOfInterestAsync();
+
 		Task<IEnumerable<LeadType>> GetLeadTypeByContextAsync(ApplicationUser user);
+
+		Task<string> GetMenuLinksAsync();
 	}
 }
