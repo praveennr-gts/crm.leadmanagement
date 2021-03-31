@@ -398,7 +398,7 @@ namespace LeadManagement.ajax
 				}
 				case GetLeadTypeByContext:
 				{
-					var leadTypes = await ConfigurationBL.GetLeadTypeByContextAsync();
+					var leadTypes = await ConfigurationBL.GetLeadTypeByContextAsync(user);
 						return new ProcessActionResult
 						{
 							Status = true,

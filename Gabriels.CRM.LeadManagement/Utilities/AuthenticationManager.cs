@@ -124,7 +124,7 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			var configurationBL = Container.Resolve<IConfigurationBL>();
 
-			var leadType = AsyncPump.Run(() => configurationBL.GetLeadTypeByContextAsync());
+			var leadType = AsyncPump.Run(() => configurationBL.GetLeadTypeByContextAsync(user));
 			var leadTypeKvp = leadType.Select(t => new KeyValuePair<string, int>(t.Name, t.IdLeadType));
 
 			var statuses = AsyncPump.Run(() => configurationBL.GetContactStatusesAsync(user.CurrentContext.IdAppUserContext));
