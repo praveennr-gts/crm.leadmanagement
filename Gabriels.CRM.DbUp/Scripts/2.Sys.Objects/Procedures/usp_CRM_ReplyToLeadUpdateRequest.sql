@@ -21,6 +21,7 @@ BEGIN
 	SELECT @IdAgent = IdAgent
 	FROM dbo.vw_AppUser_AppUserContexts
 	WHERE IdAppUser = @IdAppUser
+	AND Recordtype=2
 
 	-- IdNotificationType = 44 -send to lead update requester
 	INSERT INTO dbo.Queue_EmailNotification (
