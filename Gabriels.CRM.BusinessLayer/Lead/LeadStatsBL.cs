@@ -1,11 +1,9 @@
 ﻿using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Lead;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.Lead;
-using Nest;
 
 namespace Gabriels.CRM.BusinessLayer.Lead
 {
@@ -35,22 +33,6 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 			var result = await _leadStatsDAL.GetLatestLeadCountAsync(user.CurrentContext.IdAppUserContext, mode,
 				idContactStatus, idAgentPassed);
 			return Mapper.Map<IEnumerable<LatestLeadCount>>(result);
-		}
-
-		public async Task<IEnumerable<LeadType>> GetLeadTypeAsync(int idAccountGroup, int idAccount, string websiteName = null)
-		{
-			var results = await _leadStatsDAL.GetLeadTypeAsync(idAccountGroup, idAccount);
-			var leadType = Mapper.Map<IEnumerable<LeadType>>(results).ToList();
-
-			var useWebsiteNameForWebLeadType = !string.IsNullOrEmpty(websiteName) &&
-			                                   idAccountGroup != 10 &&
-			                                   idAccountGroup != 170;
-			foreach (var t in leadType)
-			{
-				t.Name = useWebsiteNameForWebLeadType && t.IdLeadType == 10 ? websiteName : t.Name;
-			}
-
-			return leadType;
 		}
 
 		public async Task<IEnumerable<ActivitySummary>> GetAgentActivitySummaryAsync(int timeUnit, string idTeam,

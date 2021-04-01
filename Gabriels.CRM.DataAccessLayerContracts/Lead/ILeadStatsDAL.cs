@@ -10,7 +10,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Lead
 		Task<IEnumerable<LeadStatsCountInfo>> GetContactStatusCountAsync(int idAppUserContext);
 		Task<IEnumerable<LatestLeadCountInfo>> GetLatestLeadCountAsync(int idAppUserContext, int timeUnit,
 			int idContactStatus = 0, string idAgentPassed = null);
-		Task<IEnumerable<LeadTypeInfo>> GetLeadTypeAsync(int idAccountGroup, int idAccount);
 		Task<IEnumerable<ActivitySummaryInfo>> GetAgentActivitySummaryAsync(int timeUnit, string idTeam,
 			int idContactStatus, string idAgent, int idAccountGroup, int idAccount);
 		Task<IEnumerable<LaunchStatusInfo>> GetCustomerAllStatusAsync();
