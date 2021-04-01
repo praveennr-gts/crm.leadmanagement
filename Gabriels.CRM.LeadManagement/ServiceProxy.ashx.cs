@@ -1,45 +1,50 @@
 ﻿using System;
 using System.Collections.Specialized;
-using System.IO;
 using System.Linq;
 using System.Net;
-using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.WebsiteSettings;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
-using Newtonsoft.Json;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement
 {
-	
-
-	public class ServiceProxy : HttpTaskAsyncHandler, IReadOnlySessionState
+	public class BeginProcessExecutionData
 	{
-		public IWebsiteSettingsBL WebsiteSettingsBL { get; set; }
+		public readonly bool Success;
+		public readonly int? StatusCode;
 
-		/// <summary>
-		/// When overridden in a derived class, gets a value that indicates whether the task handler class instance can be reused for another asynchronous task.
-		/// </summary>
-		/// <returns>true if the handler can be reused; otherwise, false.  The default is false.</returns>
-		public override bool IsReusable => true;
+		public readonly Exception Exception;
 
-		protected void HandleError(int statusCode, Exception exception)
+		public readonly HttpContext RequestContext;
+		public readonly HttpWebRequest UtilityProxyRequest;
+
+		public BeginProcessExecutionData(bool success, Exception exception, int? statusCode, HttpContext requestContext, HttpWebRequest utilityProxyRequest)
 		{
-			HttpContext.Current.Response.Clear();
-			HttpContext.Current.Response.ClearContent();
-			HttpContext.Current.Response.ClearHeaders();
+			Success = success;
+			StatusCode = statusCode;
 
-			HttpContext.Current.Response.StatusCode = statusCode;
-			HttpContext.Current.Response.ContentType = "application/json";
-			HttpContext.Current.Response.Write(JsonConvert.SerializeObject(exception));
-			HttpContext.Current.Response.End();
+			Exception = exception;
+			RequestContext = requestContext;
+			UtilityProxyRequest = utilityProxyRequest;
+		}
+	}
+
+	public class ServiceProxy : IHttpAsyncHandler, IReadOnlySessionState
+	{
+		public bool IsReusable
+		{
+			get
+			{
+				// ReSharper disable once ConvertPropertyToExpressionBody
+				return true;
+			}
 		}
 
-		public override async Task ProcessRequestAsync(HttpContext context)
+		public IAsyncResult BeginProcessRequest(HttpContext context, AsyncCallback cb, object extraData)
 		{
 			ApplicationUser curLoginUser;
 			var httpRequest = context.Request;
@@ -49,13 +54,12 @@ namespace LeadManagement
 				curLoginUser = AuthenticationManager.CurrentUser;
 
 				if (curLoginUser == null)
-			        throw new Exception("User not authenticated");
+					throw new CRMException("User not authenticated");
 			}
 			catch (Exception ex)
 			{
-				var exception = new Exception("Service Proxy Handler ProcessRequestAsync: getting user session error.", ex);
-				HandleError(403, exception);
-				return;
+				var exception = ex is CRMException ? ex : new CRMException("Service Proxy Handler: getting user session error.", ex);
+				return new Action(() => { }).BeginInvoke(cb, new BeginProcessExecutionData(false, exception, 403, context, null));
 			}
 
 			string uriString;
@@ -65,16 +69,10 @@ namespace LeadManagement
 				switch (context.Request["service"].ToLower())
 				{
 					case "awsservice":
-						uriString =
-							$"{LeadManagementHelper.FileServiceUrl}/{context.Request["method"]}?IdAppUser={curLoginUser.IdAppUser}&Token={curLoginUser.Token}&IdAppUserContext={curLoginUser.CurrentContext.IdAppUserContext}&";
+						uriString = string.Format("{0}/{1}?IdAppUser={2}&Token={3}&IdAppUserContext={4}", LeadManagementHelper.FileServiceUrl, context.Request["method"], curLoginUser.IdAppUser, curLoginUser.Token, curLoginUser.CurrentContext.IdAppUserContext);
 						break;
 					case "mailer":
-						var websiteSettings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
-						uriString =
-							$"{websiteSettings.EmailServiceUrl}/{context.Request["method"]}?IdAppUser={curLoginUser.IdAppUser}&Token={curLoginUser.Token}&IdAppUserContext={curLoginUser.CurrentContext.IdAppUserContext}&";
-						break;
-					case "adminapi":
-						uriString = $"{LeadManagementHelper.AdminAPIUrl}/{context.Request["method"]}?";
+						uriString = string.Format("{0}/{1}?IdAppUser={2}&Token={3}&IdAppUserContext={4}", LeadManagementHelper.EmailServiceUrl, context.Request["method"], curLoginUser.IdAppUser, curLoginUser.Token, curLoginUser.CurrentContext.IdAppUserContext);
 						break;
 					default:
 						throw new Exception("Wrong Service Parameter");
@@ -82,22 +80,24 @@ namespace LeadManagement
 			}
 			catch (Exception ex)
 			{
-				var exception = new Exception($"Service Proxy Handler ProcessRequestAsync: servive parameter incorrect = {context.Request["service"]}", ex);
-				HandleError(400, exception);
-				return;
+				var exception = new CRMException($"Service Proxy Handler BeginProcessRequest: {context.Request["service"]}", ex);
+				return new Action(() => { }).BeginInvoke(cb, new BeginProcessExecutionData(false, exception, 400, context, null));
 			}
 
 			// if the request contains query string parameters, we need to add them to the utility proxy URL call
-			var queryStringKeys = httpRequest.QueryString.AllKeys.Where(key => 
-					!key.Equals("idappuser", StringComparison.CurrentCultureIgnoreCase) &&
-					 !key.Equals("token", StringComparison.CurrentCultureIgnoreCase) &&
-					 !key.Equals("method", StringComparison.CurrentCultureIgnoreCase) &&
-					 !key.Equals("service", StringComparison.CurrentCultureIgnoreCase));
+			uriString += httpRequest.QueryString.Count > 0
+				? "&" + string.Join("&", httpRequest.QueryString.AllKeys.Select(key =>
+				{
+					// do not allow idappuser and token query string parameters from the incoming request (these are added based on the currently logged in user)
+					if (key.Equals("idappuser", StringComparison.CurrentCultureIgnoreCase) ||
+						key.Equals("token", StringComparison.CurrentCultureIgnoreCase) ||
+						key.Equals("method", StringComparison.CurrentCultureIgnoreCase) ||
+						key.Equals("service", StringComparison.CurrentCultureIgnoreCase))
+						return "";
 
-			if (queryStringKeys.Any())
-			{
-				uriString += $"{string.Join("&", queryStringKeys.Select(key => $"{key}={httpRequest.QueryString[key]}"))}";
-			}
+					return key + "=" + httpRequest.QueryString[key];
+				}))
+				: "";
 
 			// create an HttpWebRequest to send the URL on the utility and process results.
 			var utilityProxyRequest = (HttpWebRequest)WebRequest.Create(uriString);
@@ -127,29 +127,78 @@ namespace LeadManagement
 			}
 			catch (Exception ex)
 			{
-				var exception = new Exception($"Error generating proxy request: {uriString}", ex);
-				HandleError(500, exception);
+				var exception = new CRMException("Error generating proxy request.", ex);
+				return new Action(() => { }).BeginInvoke(cb, new BeginProcessExecutionData(false, exception, 500, context, utilityProxyRequest));
+			}
+
+			// begin get response from the request to NodeJs
+			return utilityProxyRequest.BeginGetResponse(cb, new BeginProcessExecutionData(true, null, null, context, utilityProxyRequest));
+		}
+
+
+		public void EndProcessRequest(IAsyncResult result)
+		{
+			var beginProcessExecutionData = (BeginProcessExecutionData)result.AsyncState;
+			var httpResponse = beginProcessExecutionData.RequestContext.Response;
+			var utilityProxyRequest = beginProcessExecutionData.UtilityProxyRequest;
+
+
+			// if any errors encountered
+			if (!beginProcessExecutionData.Success)
+			{
+				// if any exception reported, log it
+				if (beginProcessExecutionData.Exception != null)
+					ExceptionLogger.LogInfo(new CRMException(utilityProxyRequest != null ? $"Service Proxy Handler Uri: {utilityProxyRequest.RequestUri.AbsoluteUri}" : null, beginProcessExecutionData.Exception));
+
+				// send the response back to the client
+				httpResponse.StatusCode = beginProcessExecutionData.StatusCode ?? 500;
+				httpResponse.Write(beginProcessExecutionData.Exception == null ? "There was an error with the request" : beginProcessExecutionData.Exception.Message);
+				httpResponse.End();
+
 				return;
 			}
 
 			try
 			{
-				using (HttpWebResponse response = (HttpWebResponse)await utilityProxyRequest.GetResponseAsync())
+				// get the response from the NodeJS call
+				using (var utilityProxyCallResponse = (HttpWebResponse)utilityProxyRequest.EndGetResponse(result))
 				{
-					using (var reader = new StreamReader(response.GetResponseStream()))
+					// set the response values based on received values
+					httpResponse.StatusCode = (int)utilityProxyCallResponse.StatusCode;
+					httpResponse.StatusDescription = utilityProxyCallResponse.StatusDescription;
+					httpResponse.ContentType = utilityProxyCallResponse.ContentType;
+
+					// get all other headers
+					httpResponse.Headers.Add(utilityProxyCallResponse.Headers);
+
+					// write the response
+					using (var responseStream = utilityProxyCallResponse.GetResponseStream())
 					{
-						context.Response.Headers.Add(response.Headers);
-						context.Response.Write(reader.ReadToEnd());
-						context.Response.StatusCode = (int)response.StatusCode;
-						context.Response.End();
+						// ReSharper disable once UseNullPropagation
+						if (responseStream != null)
+							responseStream.CopyTo(httpResponse.OutputStream);
 					}
+
+					// close the response
+					utilityProxyCallResponse.Close();
 				}
+
+				// close the response
+				httpResponse.End();
 			}
 			catch (Exception ex)
 			{
-				var exception = new Exception($"Error getting the response from proxy request: {uriString}", ex);
-				HandleError(500, exception);
+				ExceptionLogger.LogException(new CRMException($"Service Proxy Handler Uri: {utilityProxyRequest.RequestUri.AbsoluteUri}", ex));
+
+				httpResponse.StatusCode = 500;
+				httpResponse.Write(ex.Message);
+				httpResponse.End();
 			}
+		}
+
+		public void ProcessRequest(HttpContext context)
+		{
+			throw new NotImplementedException();
 		}
 	}
 
