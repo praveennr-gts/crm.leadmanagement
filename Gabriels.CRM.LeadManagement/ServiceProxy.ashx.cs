@@ -132,7 +132,7 @@ namespace LeadManagement
 
 			try
 			{
-				using (var response = await utilityProxyRequest.GetResponseAsync())
+				using (HttpWebResponse response = (HttpWebResponse)await utilityProxyRequest.GetResponseAsync())
 				{
 					using (var reader = new StreamReader(response.GetResponseStream()))
 					{
