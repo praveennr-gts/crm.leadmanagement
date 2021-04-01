@@ -219,27 +219,12 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                case GetSuggest:
-                {
-	                var results = await DxServiceProxyBL.GetLocationSuggestResultAsync(ActionParameters.GetString("keyword"),
-	                    ActionParameters.GetBoolorNull("suggestWithCount") ?? false,
-	                    ActionParameters.GetString("levels"));
-
-
-					var suggest = results.Select(result => new KeyValuePair<string, string>(
-                        result.SuggestFull, $"{result.IdRegionsFull}:{result.IdRegion}"));
-
-                    return new ProcessActionResult
-                    {
-                        Status = true, Data = new {suggest = suggest.ToArray()}
-                    };
-                }
-
                 case GetFullLocationSuggest:
                 {
 	                var results = await DxServiceProxyBL.GetLocationSuggestResultAsync(ActionParameters.GetString("keyword"),
 		                ActionParameters.GetBoolorNull("suggestWithCount") ?? false,
-		                ActionParameters.GetString("levels"));
+		                ActionParameters.GetString("levels"),
+                        ActionParameters.GetBoolorNull("useClientIdWebsite") ?? false);
 
 	                return new ProcessActionResult
 	                {
