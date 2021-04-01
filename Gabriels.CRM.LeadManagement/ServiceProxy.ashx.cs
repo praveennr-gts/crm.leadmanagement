@@ -21,7 +21,7 @@ namespace LeadManagement
 
 		public readonly HttpContext RequestContext;
 		public readonly HttpWebRequest UtilityProxyRequest;
-
+		
 		public BeginProcessExecutionData(bool success, Exception exception, int? statusCode, HttpContext requestContext, HttpWebRequest utilityProxyRequest)
 		{
 			Success = success;
@@ -35,6 +35,8 @@ namespace LeadManagement
 
 	public class ServiceProxy : IHttpAsyncHandler, IReadOnlySessionState
 	{
+		public IWebsiteSettingsBL WebsiteSettingsBL { get; set; }
+
 		public bool IsReusable
 		{
 			get
@@ -63,16 +65,19 @@ namespace LeadManagement
 			}
 
 			string uriString;
-
+			var siteSettings = WebsiteSettingsBL.GetWebsiteSettingsAsync().Result;
 			try
 			{
 				switch (context.Request["service"].ToLower())
 				{
 					case "awsservice":
-						uriString = string.Format("{0}/{1}?IdAppUser={2}&Token={3}&IdAppUserContext={4}", LeadManagementHelper.FileServiceUrl, context.Request["method"], curLoginUser.IdAppUser, curLoginUser.Token, curLoginUser.CurrentContext.IdAppUserContext);
+						uriString = $"{LeadManagementHelper.FileServiceUrl}/{context.Request["method"]}?IdAppUser={curLoginUser.IdAppUser}&Token={curLoginUser.Token}&IdAppUserContext={curLoginUser.CurrentContext.IdAppUserContext}&";
 						break;
 					case "mailer":
-						uriString = string.Format("{0}/{1}?IdAppUser={2}&Token={3}&IdAppUserContext={4}", LeadManagementHelper.EmailServiceUrl, context.Request["method"], curLoginUser.IdAppUser, curLoginUser.Token, curLoginUser.CurrentContext.IdAppUserContext);
+						uriString = $"{siteSettings.EmailServiceUrl}/{context.Request["method"]}?IdAppUser={curLoginUser.IdAppUser}&Token={curLoginUser.Token}&IdAppUserContext={curLoginUser.CurrentContext.IdAppUserContext}&";
+						break;
+					case "adminapi":
+						uriString = $"{LeadManagementHelper.AdminAPIUrl}/{context.Request["method"]}?";
 						break;
 					default:
 						throw new Exception("Wrong Service Parameter");
@@ -85,19 +90,16 @@ namespace LeadManagement
 			}
 
 			// if the request contains query string parameters, we need to add them to the utility proxy URL call
-			uriString += httpRequest.QueryString.Count > 0
-				? "&" + string.Join("&", httpRequest.QueryString.AllKeys.Select(key =>
-				{
-					// do not allow idappuser and token query string parameters from the incoming request (these are added based on the currently logged in user)
-					if (key.Equals("idappuser", StringComparison.CurrentCultureIgnoreCase) ||
-						key.Equals("token", StringComparison.CurrentCultureIgnoreCase) ||
-						key.Equals("method", StringComparison.CurrentCultureIgnoreCase) ||
-						key.Equals("service", StringComparison.CurrentCultureIgnoreCase))
-						return "";
+			var queryStringKeys = httpRequest.QueryString.AllKeys.Where(key =>
+				!key.Equals("idappuser", StringComparison.CurrentCultureIgnoreCase) &&
+				!key.Equals("token", StringComparison.CurrentCultureIgnoreCase) &&
+				!key.Equals("method", StringComparison.CurrentCultureIgnoreCase) &&
+				!key.Equals("service", StringComparison.CurrentCultureIgnoreCase));
 
-					return key + "=" + httpRequest.QueryString[key];
-				}))
-				: "";
+			if (queryStringKeys.Any())
+			{
+				uriString += $"{string.Join("&", queryStringKeys.Select(key => $"{key}={httpRequest.QueryString[key]}"))}";
+			}
 
 			// create an HttpWebRequest to send the URL on the utility and process results.
 			var utilityProxyRequest = (HttpWebRequest)WebRequest.Create(uriString);
