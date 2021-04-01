@@ -11,7 +11,7 @@ SELECT 1170
 END
 	
 GO
-IF NOT EXISTS (SELECT 1 FROM Configuration_LeadActivity WHERE Activitytype=1170)
+IF NOT EXISTS (SELECT 1 FROM Configuration_LeadActivity WHERE Activitytype=1170 AND IdWebsite=526)
 BEGIN 
 INSERT INTO Configuration_LeadActivity (
 	IdWebsite
@@ -49,5 +49,3 @@ VALUES (
 	)
 END 
 GO
-
-
