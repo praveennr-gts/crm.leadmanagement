@@ -66,12 +66,12 @@ namespace LeadManagement
 				{
 					case "awsservice":
 						uriString =
-							$"{LeadManagementHelper.FileServiceUrl}/{context.Request["method"]}?IdAppUser={curLoginUser.IdAppUser}&Token={curLoginUser.Token}&IdAppUserContext={curLoginUser.CurrentContext.IdAppUserContext}";
+							$"{LeadManagementHelper.FileServiceUrl}/{context.Request["method"]}?IdAppUser={curLoginUser.IdAppUser}&Token={curLoginUser.Token}&IdAppUserContext={curLoginUser.CurrentContext.IdAppUserContext}&";
 						break;
 					case "mailer":
 						var websiteSettings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
 						uriString =
-							$"{websiteSettings.EmailServiceUrl}/{context.Request["method"]}?IdAppUser={curLoginUser.IdAppUser}&Token={curLoginUser.Token}&IdAppUserContext={curLoginUser.CurrentContext.IdAppUserContext}";
+							$"{websiteSettings.EmailServiceUrl}/{context.Request["method"]}?IdAppUser={curLoginUser.IdAppUser}&Token={curLoginUser.Token}&IdAppUserContext={curLoginUser.CurrentContext.IdAppUserContext}&";
 						break;
 					case "adminapi":
 						uriString = $"{LeadManagementHelper.AdminAPIUrl}/{context.Request["method"]}?";
