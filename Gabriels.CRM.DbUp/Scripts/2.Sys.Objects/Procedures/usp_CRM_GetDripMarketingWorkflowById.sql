@@ -192,6 +192,7 @@ BEGIN
 				AND x.IdAccountGroup = 0
 				)
 			)
+		AND [Status] IN(10,20)
 		AND x.IdDripMarketingWorkflow = @IdDripMarketingWorkflow
 
 	SELECT [IdDripMarketingWorkflow]

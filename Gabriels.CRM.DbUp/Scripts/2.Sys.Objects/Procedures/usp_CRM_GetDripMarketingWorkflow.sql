@@ -262,6 +262,7 @@ BEGIN
 				AND x.IdAccountGroup = 0
 				)
 			)
+		AND [Status] IN(10,20)	
 		AND 1 = CASE 
 			WHEN (
 					@IdAccountGroup = 10

@@ -100,6 +100,8 @@ BEGIN
 					THEN 20
 				ELSE ISNULL(@Status, [Status])
 				END
+			,IsShared = CASE WHEN (@Status = 10) THEN 1
+							WHEN (@Status = 20) THEN 0 END	
 		WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
 	END	
 END

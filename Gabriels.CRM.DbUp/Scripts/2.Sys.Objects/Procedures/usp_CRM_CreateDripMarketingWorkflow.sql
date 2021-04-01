@@ -43,7 +43,8 @@ BEGIN
 	          [Status] ,
 	          IdCampaignType,
 	          FixedDate,
-			  AccountHierarchy
+			  AccountHierarchy,
+			  IsShared
 	        )
 	VALUES  ( @Name , -- Name - varchar(60)
 	          @Description , -- Description - varchar(400)
@@ -53,7 +54,9 @@ BEGIN
 	          @Status ,
 	          @IdCampaignType,  -- IdCampaignType - int
 	          @FixedDate,
-			  @AccountHierarchy
+			  @AccountHierarchy,
+			  CASE WHEN @Status = 10 THEN 1 
+					WHEN @Status = 20 THEN 0 END
 	        )
 
 	DECLARE @IdDripMarketingWorkflow INT
