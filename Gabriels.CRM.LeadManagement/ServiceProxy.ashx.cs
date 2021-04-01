@@ -130,14 +130,16 @@ namespace LeadManagement
 				return;
 			}
 
-			string result;
 			try
 			{
 				using (var response = await utilityProxyRequest.GetResponseAsync())
 				{
 					using (var reader = new StreamReader(response.GetResponseStream()))
 					{
-						result = reader.ReadToEnd();
+						context.Response.Headers.Add(response.Headers);
+						context.Response.Write(reader.ReadToEnd());
+						context.Response.StatusCode = (int)response.StatusCode;
+						context.Response.End();
 					}
 				}
 			}
@@ -145,11 +147,7 @@ namespace LeadManagement
 			{
 				var exception = new Exception($"Error getting the response from proxy request: {uriString}", ex);
 				HandleError(500, exception);
-				return;
 			}
-
-			context.Response.Write(result);
-			context.Response.End();
 		}
     }
 
