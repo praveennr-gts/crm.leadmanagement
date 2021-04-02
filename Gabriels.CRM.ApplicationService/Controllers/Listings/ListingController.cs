@@ -81,9 +81,86 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 
 					var pocketListing = await _listingsBL.GetPocketListingByIdAsync(id, idAppUserContext);
 					
+					var listing = _mapper.Map<Listing>(pocketListing);
+
+					IEnumerable<ListingAgent> listingAgents = new List<ListingAgent>();
+					if (!string.IsNullOrEmpty(listing.IdAgents))
+					{
+						listingAgents = await _listingsBL.GetAgentContactInfoAsync(
+							listing.IdAgents.Split('^').Distinct());
+					}
+
+					if (listingAgents.Any())
+					{
+						listing.ContactListingAgentInfo = listingAgents.ToList();
+						var agentPhotos = listingAgents.Select(a => a.AgentPhoto).ToList();
+						if (agentPhotos.Any())
+						{
+							listing.ContactPhotos = string.Join("^", agentPhotos);
+							listing.PrimaryContactPhoto = agentPhotos.First();
+						}
+
+						var agentEmails = listingAgents.Select(a => a.AgentEmail).ToList();
+						if (agentEmails.Any())
+						{
+							listing.ContactEmails = string.Join("^", agentEmails);
+							listing.PrimaryContactEmail = agentEmails.First();
+						}
+
+						var agentProfile = listingAgents.Select(a => a.AgentProfile).ToList();
+						if (agentProfile.Any())
+						{
+							listing.AgentProfile = string.Join("^", agentProfile);
+							listing.PrimaryAgentProfile = agentProfile.First();
+						}
+
+						var agentTitle = listingAgents.Select(a => a.AgentTitle).ToList();
+						if (agentTitle.Any())
+						{
+							listing.AgentTitle = string.Join("^", agentTitle);
+							listing.ContactTitle = listing.AgentTitle;
+							listing.PrimaryContactTitle = agentTitle.First();
+						}
+
+						listing.AgentFax = string.Join("^", listingAgents.Select(a => a.AgentFax));
+						listing.AgentDesignation = string.Join("^", listingAgents.Select(a => a.AgentDesignation));
+
+						listing.FacebookUrl = string.Join("^", listingAgents.Select(a => a.FacebookUrl));
+						listing.TwitterUrl = string.Join("^", listingAgents.Select(a => a.TwitterUrl));
+						listing.LinkedInUrl = string.Join("^", listingAgents.Select(a => a.LinkedInUrl));
+						listing.InstagramUrl = string.Join("^", listingAgents.Select(a => a.InstagramUrl));
+					}
+					
+					// will adjust after discussion - seems the only place the photos are needed will be on the listing detail page
+					// also seems the poker detail page will no longer exist
+					// should we move existing photos to multimedia? 
+
+					var multimedia = (await _listingsBL.GetListingMultimediaAsync(accountHierarchy,	pocketListing.IdListing))?.ToList();
+					if (multimedia != null && multimedia.Any())
+					{
+						var photos = multimedia.Where(p => p.Type == 1).Select(p => p.Path).ToList();
+						if (photos.Any())
+						{
+							listing.Photos = string.Join("^", photos);
+							listing.PhotosUrlEncoded = string.Join("^", photos.Select(HttpUtility.UrlEncode));
+						}
+
+						var virtualTours = multimedia.Where(p => p.Type == 16).Select(p => p.Path).ToArray();
+						if (virtualTours.Length == 1)
+						{
+							listing.VirtualTour = virtualTours[0];
+						}
+
+						var videos = multimedia.Where(p => p.Type == 32).Select(p => p.Path).ToArray();
+						if (videos.Length == 1)
+						{
+							listing.VideoTour = videos[0];
+						}
+					}
+
 					return new ProcessResult
 					{
-						Data = new[] {_mapper.Map<Listing>(pocketListing)},
+						Data = new[] { listing },
 						Message = "1",
 						Success = true
 					};

@@ -256,14 +256,13 @@
     <Compile Include="ListingSearch\ListingSearchMapperProfile.cs" />
     <Compile Include="ListingSearch\IListingSearchTemplatesBL.cs" />
     <Compile Include="ListingSearch\ListingSearchTemplatesBL.cs" />
-    <Compile Include="Listings\Getters\IPocketListingByPocketListingInfoGetter.cs" />
-    <Compile Include="Listings\Getters\PocketListingByPocketListingInfoGetter.cs" />
     <Compile Include="Listings\Mappers\PocketListingInfoToPocketListingMapperProfile.cs" />
     <Compile Include="ListingSearch\IListingSearchFiltersBuilder.cs" />
     <Compile Include="ListingSearch\ListingSearchFiltersBuilder.cs" />
     <Compile Include="Listings\Getters\IListingESByListingESInfoGetter.cs" />
     <Compile Include="Listings\Getters\ListingESByListingESInfoGetter.cs" />
     <Compile Include="Listings\Mappers\ListingESInfoToListingESMapperProfile.cs" />
+    <Compile Include="Listings\Mappers\PocketListingToPocketListingInfoMapperProfile.cs" />
     <Compile Include="MarketingAutomationSettings\IMarketingAutomationSettingsBL.cs" />
     <Compile Include="MarketingAutomationSettings\MarketingAutomationSettingsBL.cs" />
     <Compile Include="MarketingAutomationSettings\MarketingAutomationSettingsMapperProfile.cs" />

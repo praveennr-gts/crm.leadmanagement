@@ -1293,33 +1293,13 @@ namespace LeadManagement.ajax
 
 				case AddPocketListing:
 				{
-					var listingInfo = ActionParameters.GetString("listinginfo");
-					var listingInfoDictionary =
-						JsonConvert.DeserializeObject<Dictionary<string, string>>(listingInfo);
-					var idListing = await ListingsBL.CreatePocketListingAsync(
-						listingInfo,
-						listingInfoDictionary.ContainsKey("AddrZip")
-							? listingInfoDictionary["AddrZip"]
-							: string.Empty,
-						listingInfoDictionary.ContainsKey("Address")
-							? listingInfoDictionary["Address"]
-							: string.Empty,
-						listingInfoDictionary.ContainsKey("AddrDisplay")
-							? listingInfoDictionary["AddrDisplay"]
-							: string.Empty,
-						listingInfoDictionary.ContainsKey("AddrCity")
-							? listingInfoDictionary["AddrCity"]
-							: string.Empty,
-						listingInfoDictionary.ContainsKey("AddrState")
-							? listingInfoDictionary["AddrState"]
-							: string.Empty,
-						listingInfoDictionary.ContainsKey("AddrCountry")
-							? listingInfoDictionary["AddrCountry"]
-							: string.Empty,
-						listingInfoDictionary.ContainsKey("Channel")
-							? listingInfoDictionary["Channel"].Split('|').Last().Trim()
-							: string.Empty
-					);
+					
+					var pocketListingData = ActionParameters.GetString("PocketListing");
+					ExceptionLogger.LogInfo(new CRMException($"AddPocketListing JSON [{pocketListingData}]"));
+
+					var pocketListing = (PocketListing)LeadManagementHelper.Deserialize(pocketListingData, typeof(PocketListing));
+					
+					var idListing = await ListingsBL.CreatePocketListingAsync(pocketListing);
 					return new ProcessActionResult
 					{
 						Status = true,
@@ -1329,8 +1309,7 @@ namespace LeadManagement.ajax
 
 				case DeletePocketListing:
 				{
-					status = await ListingsBL.UpdatePocketListingAsync(
-						ActionParameters.GetInt("idlisting"), null, false, null, null, null, null, null, null, null);
+					status = await ListingsBL.DeletePocketListingAsync(ActionParameters.GetInt("idlisting"));
 					return new ProcessActionResult
 					{
 						Status = status,
@@ -1340,35 +1319,12 @@ namespace LeadManagement.ajax
 
 				case UpdatePocketListing:
 				{
-					var listingInfo = ActionParameters.GetString("listinginfo");
-					var listingInfoDictionary =
-						JsonConvert.DeserializeObject<Dictionary<string, string>>(listingInfo);
+					var pocketListingData = ActionParameters.GetString("PocketListing");
+					ExceptionLogger.LogInfo(new CRMException($"UpdatePocketListing JSON [{pocketListingData}]"));
 
-					status = await ListingsBL.UpdatePocketListingAsync(
-						ActionParameters.GetInt("idlisting"),
-						ActionParameters.GetString("listinginfo"),
-						ActionParameters.GetBoolorNull("active"),
-						listingInfoDictionary.ContainsKey("AddrZip")
-							? listingInfoDictionary["AddrZip"]
-							: string.Empty,
-						listingInfoDictionary.ContainsKey("Address")
-							? listingInfoDictionary["Address"]
-							: string.Empty,
-						listingInfoDictionary.ContainsKey("AddrDisplay")
-							? listingInfoDictionary["AddrDisplay"]
-							: string.Empty,
-						listingInfoDictionary.ContainsKey("AddrCity")
-							? listingInfoDictionary["AddrCity"]
-							: string.Empty,
-						listingInfoDictionary.ContainsKey("AddrState")
-							? listingInfoDictionary["AddrState"]
-							: string.Empty,
-						listingInfoDictionary.ContainsKey("AddrCountry")
-							? listingInfoDictionary["AddrCountry"]
-							: string.Empty,
-						listingInfoDictionary.ContainsKey("Channel")
-							? listingInfoDictionary["Channel"].Split('|').Last().Trim()
-							: string.Empty);
+					var pocketListing = (PocketListing)LeadManagementHelper.Deserialize(pocketListingData, typeof(PocketListing));
+
+					status = await ListingsBL.UpdatePocketListingAsync(pocketListing);
 
 					return new ProcessActionResult
 					{
