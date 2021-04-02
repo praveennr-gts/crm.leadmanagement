@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.DXService;
@@ -51,7 +50,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<string>(), new List<int>(0), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result, new List<LocationSuggestResult>());
@@ -81,7 +80,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<string>(), new List<int>(0), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result, new List<LocationSuggestResult>());
@@ -112,7 +111,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<string>(), new List<int>(0), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result.ToList().Count, 1);
@@ -157,7 +156,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<string>(), new List<int>(0), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result.First().SuggestFull,
@@ -201,7 +200,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<string>(), new List<int>(0), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result.First().SuggestFull, "CityName, StateAbbreviationName, CountryAbbreviationName");
@@ -243,7 +242,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<string>(), new List<int>(0), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result.First().SuggestFull, "StateName, CountryAbbreviationName");
@@ -271,7 +270,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameAsync(It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameAsync(It.IsAny<string>(), new List<int>(0), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result, new List<LocationSuggestResult>());
@@ -300,7 +299,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameAsync(It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameAsync(It.IsAny<string>(), new List<int>(0), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result.ToList().Count, 1);
@@ -340,7 +339,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameAsync(It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameAsync(It.IsAny<string>(), new List<int>(0), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result.First().SuggestFull,
@@ -379,7 +378,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameAsync(It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameAsync(It.IsAny<string>(), new List<int>(0), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result.First().SuggestFull, "CityName, StateAbbreviationName, CountryAbbreviationName");
@@ -416,7 +415,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameAsync(It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameAsync(It.IsAny<string>(), new List<int>(0), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result.First().SuggestFull, "StateName, CountryAbbreviationName");
@@ -570,7 +569,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByZipAsync(It.IsAny<string>());
+			var result = await dxServiceProxyBL.GetRegionsByZipAsync(It.IsAny<string>(), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result, new List<LocationSuggestResult>());
@@ -599,7 +598,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByZipAsync(It.IsAny<string>());
+			var result = await dxServiceProxyBL.GetRegionsByZipAsync(It.IsAny<string>(), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result.ToList().Count, 1);
@@ -639,7 +638,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByZipAsync(It.IsAny<string>());
+			var result = await dxServiceProxyBL.GetRegionsByZipAsync(It.IsAny<string>(), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result.First().SuggestFull,

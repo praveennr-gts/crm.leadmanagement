@@ -26,7 +26,6 @@ namespace Gabriels.CRM.LeadManagement
 		public static string AdminAPIUrl { get; set; }
 		public static string FileServiceUrl { get; set; }
 		public static string ChartingServiceUrl { get; set; }
-		public static string EmailServiceUrl { get; set; }
 		public static string XcelerateConnectUrl { get; set; }
 		public static string AdminV4SSOUrl { get; set; }
 		public static bool IsDebugEnabled { get; set; }
