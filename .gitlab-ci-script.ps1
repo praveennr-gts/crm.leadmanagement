@@ -146,7 +146,7 @@ if ($targetsArray.Contains("publish")) {
 	###
 	### publish web application Gabriels.CRM.LeadManagement\Gabriels.CRM.LeadManagement.csproj
 	###
-	& "C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\MSBuild\Current\Bin\MSBuild" $env:SystemWorkingFolder\Gabriels.CRM.LeadManagement\Gabriels.CRM.LeadManagement.csproj /p:DeployOnBuild=true /p:PublishProfile="Local File System" /p:Configuration=$env:SystemBuildConfiguration /p:PublishUrl=$codePublishTempFolder /p:GenerateSerializationAssemblies=Off /v:minimal
+	& "C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\MSBuild\Current\Bin\MSBuild" $env:SystemWorkingFolder\Gabriels.CRM.LeadManagement\Gabriels.CRM.LeadManagement.csproj /p:DeployOnBuild=true /p:PublishProfile="Local File System" /p:Configuration=$env:SystemBuildConfiguration /p:PublishUrl=$codePublishTempFolder /p:GenerateSerializationAssemblies=Off /t:Clean,Restore,Rebuild /v:minimal
 
 	# check result
 	if ($LastExitCode -ne 0) {
