@@ -181,6 +181,7 @@
     <Compile Include="Listings\CrossMarketingListingShareOption.cs" />
     <Compile Include="Listings\CrossMarketingListingShareUser.cs" />
     <Compile Include="Listings\Impressions.cs" />
+    <Compile Include="Listings\MarketingRequest.cs" />
     <Compile Include="Listings\ListingDailyQuickLookConfig.cs" />
     <Compile Include="Listings\ListingExpenseCategory.cs" />
     <Compile Include="Listings\ListingImpressionsReportData.cs" />
@@ -191,6 +192,10 @@
     <Compile Include="Listings\ListingsES\ListingDataMultimedia.cs" />
     <Compile Include="Listings\ListingsES\ListingExtraData.cs" />
     <Compile Include="Listings\ListingsES\Listing\ListingES.cs" />
+    <Compile Include="Listings\Instructions.cs" />
+    <Compile Include="Listings\Showing.cs" />
+    <Compile Include="Listings\ListingExpense.cs" />
+    <Compile Include="Listings\TypeMultimedia.cs" />
     <Compile Include="MarketingAutomationSettings\MarketingAutomationSetting.cs" />
     <Compile Include="MassEmail\MassEmailClickThroughURLStats.cs" />
     <Compile Include="MassEmail\MassEmailContactStats.cs" />

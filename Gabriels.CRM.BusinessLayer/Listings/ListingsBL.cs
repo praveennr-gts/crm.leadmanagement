@@ -16,6 +16,7 @@ using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
@@ -603,6 +604,205 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				}
 			}
 			return idAgentsShared;
+		}
+
+		public async Task<bool> EnhanceListingAsync(string idListing, string ipAddress, IEnumerable<TypeMultimedia> multimedia, string commentsLong)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			if (idListing == null || idListing.IndexOf("-l-") == -1)
+			{
+				return false;
+			}
+			idListing = idListing.Split(new[] { "-l-" }, StringSplitOptions.None)[1];
+			var idAccount = idListing.Split(new[] { "-" }, StringSplitOptions.None)[0];
+			var multimediaInfo = Mapper.Map<IEnumerable<TypeMultimediaInfo>>(multimedia);
+
+			var rowsAffected = await _listingsDAL.EnhanceListingAsync(idListing, ipAddress, multimediaInfo, commentsLong, idAccount, user.IdAccountGroup);
+
+			return (rowsAffected > -1);
+		}
+
+		public async Task<bool> UpdateShowingAsync(int idShowing, string startDate, string endDate, int idContactShowingAgent, int idShowingStatusOption, string note, string buyer)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			DateTime? start = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(startDate),
+						user.UTCOffsetMinutes);
+			DateTime? end = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(endDate),
+						user.UTCOffsetMinutes);
+
+			var rowsAffected = await _listingsDAL.UpdateShowingAsync(idShowing, start, end, idContactShowingAgent, idShowingStatusOption, note, buyer);
+
+			return (rowsAffected > 0);
+		}
+
+		public async Task<bool> DeleteShowingAsync(int idShowing)
+		{
+			var rowsAffected = await _listingsDAL.DeleteShowingAsync(idShowing);
+
+			return (rowsAffected > 0);
+		}
+
+		public async Task<bool> AppendRecordLookupAsync(string idListing, string thumbnail, string channel, string title)
+		{
+			var rowsAffected = await _listingsDAL.AppendRecordLookupAsync(idListing, thumbnail, channel, title);
+
+			return (rowsAffected > 0);
+		}
+
+		public async Task<bool> AddShowingAsync(string idListing, string startDate, string endDate, int idContactShowingAgent, int idShowingStatusOption, string note, string idListingAgent, string buyer)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			DateTime? start = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(startDate),
+						user.UTCOffsetMinutes);
+			DateTime? end = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(endDate),
+						user.UTCOffsetMinutes);
+
+			if (idListingAgent != null)
+			{
+				idListingAgent =
+						idListingAgent.Contains("^") ? idListingAgent.Split('^')[0] : idListingAgent; //first agent 
+																									  //remove the client-a- part from idagent
+				idListingAgent = idListingAgent.ToLower().Contains("-a-")
+					? idListingAgent.Split(new[] { "-a-" }, StringSplitOptions.None)[1]
+					: idListingAgent;
+			}
+
+			var rowsAffected = await _listingsDAL.AddShowingAsync(idListing, start, end, idContactShowingAgent, idShowingStatusOption, note, idListingAgent, buyer);
+
+			return (rowsAffected > 0);
+		}
+
+		public async Task<IEnumerable<Showing>> GetAllShowingsAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var result = await _listingsDAL.GetAllShowingsAsync(user.IdAccount, user.IdAccountGroup, user.CurrentContext.IdAgent);
+			var showings = Mapper.Map<IEnumerable<Showing>>(result);
+
+			foreach (Showing showing in showings)
+			{
+				var startDate = _timeZoneBL.ConvertToLocalDateTime(showing.StartDate, user.UTCOffsetMinutes);
+				showing.StartDate = _timeZoneBL.ConvertDateTimeToString(startDate, "M/d/yyyy h:mm tt");
+				showing.UnixStartDate = _timeZoneBL.ConvertToUnixFormat(startDate);
+
+				var endDate = _timeZoneBL.ConvertToLocalDateTime(showing.EndDate, user.UTCOffsetMinutes);
+				showing.EndDate = _timeZoneBL.ConvertDateTimeToString(endDate, "M/d/yyyy h:mm tt");
+				showing.UnixEndDate = _timeZoneBL.ConvertToUnixFormat(endDate);
+			}
+
+			return showings;
+		}
+
+		public async Task<IEnumerable<Showing>> GetShowingsAsync(string idListing)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var result = await _listingsDAL.GetShowingsAsync(idListing);
+			var showings = Mapper.Map<IEnumerable<Showing>>(result);
+
+			foreach (Showing showing in showings)
+			{
+				var startDate = _timeZoneBL.ConvertToLocalDateTime(showing.StartDate, user.UTCOffsetMinutes);
+				showing.StartDate = _timeZoneBL.ConvertDateTimeToString(startDate, "M/d/yyyy h:mm tt");
+				showing.UnixStartDate = _timeZoneBL.ConvertToUnixFormat(startDate);
+
+				var endDate = _timeZoneBL.ConvertToLocalDateTime(showing.EndDate, user.UTCOffsetMinutes);
+				showing.EndDate = _timeZoneBL.ConvertDateTimeToString(endDate, "M/d/yyyy h:mm tt");
+				showing.UnixEndDate = _timeZoneBL.ConvertToUnixFormat(endDate);
+			}
+
+			return showings;
+		}
+
+		public async Task<Instructions> GetInstructionsAsync(string idListing)
+		{
+			var result = await _listingsDAL.GetInstructionsAsync(idListing);
+			return Mapper.Map<Instructions>(result);
+		}
+
+		public async Task<bool> UpdateInstructionsAsync(string idListing, char ifActive, char ifVacant, int idShowingInstructionOption, int idEntryInstructionOption, string instructionDetail, string note)
+		{
+			var rowsAffected = await _listingsDAL.UpdateInstructionsAsync(idListing, ifActive, ifVacant, idShowingInstructionOption, idEntryInstructionOption, instructionDetail, note);
+
+			return (rowsAffected > 0);
+		}
+
+		public async Task<bool> DeleteListingExpenseAsync(int idListingExpense)
+		{
+			var rowsAffected = await _listingsDAL.DeleteListingExpenseAsync(idListingExpense);
+
+			return (rowsAffected > 0);
+		}
+
+		public async Task<ListingExpense> AddListingExpenseAsync(string idListing, string date, string category, double amount, string comments, string attachments)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var dateCreated = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(date), user.UTCOffsetMinutes);
+			var result = await _listingsDAL.AddListingExpenseAsync(idListing, dateCreated, category, amount, comments, attachments);
+			var listingExpense = Mapper.Map<ListingExpense>(result);
+
+			listingExpense.Date = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingExpense.Date, user.UTCOffsetMinutes), "M/d/yyyy");
+
+			return listingExpense;
+		}
+
+		public async Task<IEnumerable<ListingExpense>> GetListingExpensesAsync(string idListing)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var result = await _listingsDAL.GetListingExpensesAsync(idListing);
+			var listingExpenses = Mapper.Map<IEnumerable<ListingExpense>>(result);
+
+			foreach (ListingExpense listingExpense in listingExpenses)
+			{
+				listingExpense.Date = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingExpense.Date, user.UTCOffsetMinutes), "M/d/yyyy");
+			}
+
+			return listingExpenses;
+		}
+
+		public async Task<string> GetListingRawDataByIdAsync(string idListing)
+		{
+			if (string.IsNullOrEmpty(idListing))
+			{
+				return "{\"Status\":false,\"Data\":null,\"Message\":\"Error\"}";
+			}
+			var user = _applicationUserProvider.GetApplicationUser();
+			idListing = idListing.Split(new[] { "-l-" }, StringSplitOptions.None)[1].ToUpper();
+
+			var listingRawData = await _listingsDAL.GetListingRawDataByIdAsync(idListing);
+
+			if (listingRawData != null)
+			{
+				var date = _timeZoneBL.ConvertDateTimeToString(
+							   _timeZoneBL.ConvertToLocalDateTime(listingRawData.DateAvailable, user.UTCOffsetMinutes),
+							   "dddd, MMMM dd, yyyy")
+						   ?? string.Empty;
+				var xml = "<Data>" +
+						  Convert.ToString(listingRawData.RawData) +
+						  Convert.ToString(listingRawData.Sellers) +
+						  "<DateAvailable>" + date + "</DateAvailable>" +
+						  "</Data>";
+				return Common.Utilities.HelperMethods.SerializeXmlNode(xml);
+			}
+
+			return "{\"Status\":false,\"Data\":null,\"Message\":\"Error\"}";
+		}
+
+		public async Task<MarketingRequest> GetListingMarketingRequestAsync(string idListing)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var result = await _listingsDAL.GetListingMarketingRequestAsync(idListing);
+			var marketingRequest = Mapper.Map<MarketingRequest>(result);
+
+			marketingRequest.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(marketingRequest.DateCreated, user.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
+
+			return marketingRequest;
+		}
+
+		public async Task<bool> CreateListingMarketingRequestAsync(string idListing, string marketingRequestData, int preferredDesigner, string comments)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var rowsAffected = await _listingsDAL.CreateListingMarketingRequestAsync(idListing, marketingRequestData, preferredDesigner, comments, user.CurrentContext.IdAppUser);
+
+			return (rowsAffected > 0);
 		}
 	}
 }

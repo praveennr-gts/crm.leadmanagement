@@ -80,6 +80,34 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<IEnumerable<String>> GetListingIdAgentsSharedAsync(string idListing);
 
+		Task<bool> EnhanceListingAsync(string idListing, string ipAddress, IEnumerable<TypeMultimedia> multimedia, string commentsLong);
 
+		Task<bool> UpdateShowingAsync(int idShowing, string startDate, string endDate, int idContactShowingAgent, int idShowingStatusOption, string note, string buyer);
+
+		Task<bool> DeleteShowingAsync(int idShowing);
+
+		Task<bool> AppendRecordLookupAsync(string idListing, string thumbnail, string channel, string title);
+
+		Task<bool> AddShowingAsync(string idListing, string startDate, string endDate, int idContactShowingAgent, int idShowingStatusOption, string note, string idListingAgent, string buyer);
+
+		Task<IEnumerable<Showing>> GetAllShowingsAsync();
+
+		Task<IEnumerable<Showing>> GetShowingsAsync(string idListing);
+
+		Task<Instructions> GetInstructionsAsync(string idListing);
+
+		Task<bool> UpdateInstructionsAsync(string idListing, char ifActive, char ifVacant, int idShowingInstructionOption, int idEntryInstructionOption, string instructionDetail, string note);
+
+		Task<bool> DeleteListingExpenseAsync(int idListingExpense);
+
+		Task<ListingExpense> AddListingExpenseAsync(string idListing, string date, string category, double amount, string comments, string attachments);
+
+		Task<IEnumerable<ListingExpense>> GetListingExpensesAsync(string idListing);
+
+		Task<string> GetListingRawDataByIdAsync(string idListing);
+
+		Task<MarketingRequest> GetListingMarketingRequestAsync(string idListing);
+
+		Task<bool> CreateListingMarketingRequestAsync(string idListing, string marketingRequestData, int preferredDesigner, string comments);
 	}
 }

@@ -186,8 +186,14 @@
     <Compile Include="Listings\ListingDailyQuickLookConfigInfo.cs" />
     <Compile Include="Listings\ListingExpenseCategoryInfo.cs" />
     <Compile Include="Listings\ListingImpressionsInfo.cs" />
+    <Compile Include="Listings\ListingRawDataInfo.cs" />
     <Compile Include="Listings\ListingLeadInfo.cs" />
     <Compile Include="Listings\PocketListingInfo.cs" />
+    <Compile Include="Listings\InstructionsInfo.cs" />
+    <Compile Include="Listings\ShowingInfo.cs" />
+    <Compile Include="Listings\ListingExpenseInfo.cs" />
+    <Compile Include="Listings\MarketingRequestInfo.cs" />
+    <Compile Include="Listings\TypeMultimediaInfo.cs" />
     <Compile Include="MarketingAutomationSettings\MarketingAutomationSettingInfo.cs" />
     <Compile Include="MassEmail\MassEmailClickThroughUrlStatsInfo.cs" />
     <Compile Include="MassEmail\MassEmailContactStatsInfo.cs" />

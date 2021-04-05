@@ -62,6 +62,26 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			CreateMap<ListingExtraDataInfo, ListingExtraData>();
 
 			CreateMap<ListingDataMultimediaInfo, ListingDataMultimedia>();
+
+			CreateMap<TypeMultimediaInfo, TypeMultimedia>();
+
+			CreateMap<ShowingInfo, Showing>();
+
+			CreateMap<InstructionsInfo, Instructions>()
+				.ForMember(dst => dst.IfActive, map => map.ResolveUsing(src => src.ActivelyShown == 'N' ? "No" : "Yes"))
+				.ForMember(dst => dst.IfVacant, map => map.ResolveUsing(src => src.Vacant == 'N' ? "No" : "Yes"))
+				.ForMember(dst => dst.ShowingInstruct, map => map.ResolveUsing(src => src.IdShowingInstructionOption))
+				.ForMember(dst => dst.EntryInstruct, map => map.ResolveUsing(src => src.IdEntryInstructionOption))
+				.ForMember(dst => dst.InstructDetails, map => map.ResolveUsing(src => src.InstructionDetail))
+				.ForMember(dst => dst.Note, map => map.ResolveUsing(src => src.SpecialNotes));
+
+			CreateMap<ListingExpenseInfo, ListingExpense>()
+				.ForMember(dst => dst.IdListingExpense, map => map.NullSubstitute(-1))
+				.ForMember(dst => dst.Amount, map => map.NullSubstitute(0))
+				.ForMember(dst => dst.Date, map => map.MapFrom(src => src.DateCreated));
+
+			CreateMap<MarketingRequestInfo, MarketingRequest>()
+				.ForMember(dst => dst.Designer, map => map.MapFrom(src => src.PreferredDesigner));
 		}
 	}
 }
