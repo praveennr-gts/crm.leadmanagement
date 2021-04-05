@@ -265,9 +265,16 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			return await QueryAsync<AgentInfo>("usp_CRM_GetAgentsByRole", new { IdAppUserContext = idAppUserContext, IdRole = idRole, SearchTerm = searchTerm, Count = count });
 		}
 
-		public async Task<IEnumerable<AgentInfo>> GetAgentsDetailsByIdsAsync(int idWebsite, IEnumerable<StringValueInfo> idAgents)
+		public async Task<IEnumerable<AgentInfo>> GetAgentsDetailsByIdsAsync(int idWebsite,
+			IEnumerable<StringValueInfo> idAgents)
 		{
-			return await QueryAsync<AgentInfo>("usp_CRM_GetAgentsDetailsByIds", new { IdWebsite = idWebsite, IdAgents = (idAgents ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType) });
+			return await QueryAsync<AgentInfo>("usp_CRM_GetAgentsDetailsByIds",
+				new
+				{
+					IdWebsite = idWebsite,
+					IdAgents = (idAgents ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String,
+						TVPColumnDefinition.StringType)
+				});
 		}
 
 		public async Task<IEnumerable<AgentInfo>> GetAgentsForReportFilterAsync(int idAppUserContext, string searchTerm, int count)

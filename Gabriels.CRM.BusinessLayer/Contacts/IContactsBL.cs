@@ -17,17 +17,23 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false,
 			bool isAdminMode = false);
 
+		Task<IEnumerable<Contact>> GetBulkContactsByIdContactAsync(List<int> idContacts, bool isAdminMode = false);
+
 		Task<Contact> GetContactByIdLeadAsync(int idLead);
 
 		Task<int> UpdateContactExternalSyncId(int idContact, string externalSyncId, int syncProviderType);
 
 		Task<int> DeleteContactExternalSyncId(int idContact, int syncProviderType, string externalSyncId = null);
 
+		Task<int> BulkDeleteContactsExternalSyncId(List<int> idContacts, int syncProviderType, string externalSyncId = null);
+
 		Task<ContactResult> CreateContactAsync(Contact contact, bool syncWithReSource = false);
 
 		Task<ContactResult> UpdateContactAsync(Contact contact, bool syncWithReSource = false);
 
 		Task<bool> DeleteContactAsync(int idContact, bool isAdminMode = false, bool markAsSpam = false);
+
+		Task<bool> BulkDeleteContactsAsync(string[] idContacts, bool isAdminMode = false, bool markAsSpam = false);
 
 		Task<IEnumerable<ContactFamilyMember>> GetContactFamilyMembersByIdContactAsync(int idContact);
 
@@ -117,8 +123,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<IEnumerable<ActivityType>> GetActivityTypesAsync(bool isCustomer, bool isCompanyLead, string idTeam = null);
 
 		Task UpdateContactSharedAgentAsync(int idContact, IEnumerable<IntValue> idAppUsers);
-
-		Task<IEnumerable<Agent>> GetContactSharedAgentsByIdContact(int idContact);
 
 		Task<IEnumerable<Agent>> GetAgentsDetailsBySharedIdAppUsersAsync(IEnumerable<IntValue> idAppUsers);
 
