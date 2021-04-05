@@ -176,7 +176,6 @@
     <Compile Include="Lead\LeadRoutingInfo.cs" />
     <Compile Include="Lead\LeadRoutingTypeInfo.cs" />
     <Compile Include="Lead\LeadStatsCountInfo.cs" />
-    <Compile Include="Lead\LeadTypeInfo.cs" />
     <Compile Include="ListingDocuments\ListingDocumentInfo.cs" />
     <Compile Include="ListingNotes\ListingNoteInfo.cs" />
     <Compile Include="ListingSearch\ListingSearchTemplateInfo.cs" />

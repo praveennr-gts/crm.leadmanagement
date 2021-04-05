@@ -24,7 +24,7 @@ BEGIN
 			,[website].Enabled
 			,[base].LeadType
 			,[base].[Key] AS 'Key'
-		FROM Contact_ContactTypes [base] WITH (NOLOCK)
+			FROM Contact_ContactTypes [base] WITH (NOLOCK)
 		INNER JOIN (
 			SELECT IdWebsite = MAX(IdWebsite)
 				,IdContactType

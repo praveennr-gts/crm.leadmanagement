@@ -41,10 +41,10 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			_configurationDAL = configurationDAL;
 		}
 
-		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameWithCountAsync(string term, List<int> regionLevels, int maxResults = 50)
+		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameWithCountAsync(string term, List<int> regionLevels, bool useClientIdWebsite, int maxResults = 50)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var idWebsite = currentUser.Website.IdWebsite;
+			var idWebsite = useClientIdWebsite ? currentUser.Website.ClientIdWebsite : currentUser.Website.IdWebsite;
 			var levels = regionLevels.Select(Convert.ToByte).ToArray();
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
@@ -91,12 +91,12 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			}
 		}
 
-		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByLevelWithCountAsync(int idAccountGroup, int regionLevel, int maxResults = 50)
+		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByLevelWithCountAsync(int idAccountGroup, int regionLevel, bool useClientIdWebsite, int maxResults = 50)
 		{
 			var level = Convert.ToByte(regionLevel);
 
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var idWebsite = currentUser.Website.IdWebsite;
+			var idWebsite = useClientIdWebsite ? currentUser.Website.ClientIdWebsite : currentUser.Website.IdWebsite;
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
 			if (string.IsNullOrEmpty(connectionInfo.Index) || string.IsNullOrEmpty(connectionInfo.Host))
@@ -135,10 +135,10 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			}
 		}
 
-		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameAsync(string term, List<int> regionLevels, int maxResults = 50)
+		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameAsync(string term, List<int> regionLevels, bool useClientIdWebsite, int maxResults = 50)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var idWebsite = currentUser.Website.IdWebsite;
+			var idWebsite = useClientIdWebsite ? currentUser.Website.ClientIdWebsite : currentUser.Website.IdWebsite;
 			var levels = regionLevels.Select(Convert.ToByte).ToArray();
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
@@ -243,12 +243,10 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			}
 		}
 
-		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByZipAsync(string zip)
+		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByZipAsync(string zip, bool useClientIdWebsite)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var idWebsite = currentUser.Website.IdWebsite;
-
-			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
+			var idWebsite = useClientIdWebsite ? currentUser.Website.ClientIdWebsite : currentUser.Website.IdWebsite;
 
 			var zipsByNameRequest = new ZipsByNamesRequest
 			{
@@ -295,7 +293,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 					}).ToList();
 		}
 
-		public async Task<IEnumerable<LocationSuggestResult>> GetLocationSuggestResultAsync(string keyword, bool suggestWithCount, string levels)
+		public async Task<IEnumerable<LocationSuggestResult>> GetLocationSuggestResultAsync(string keyword, bool suggestWithCount, string levels, bool useClientIdWebsite = false)
 		{
 			var regionLevels = new List<int>();
 			if (!string.IsNullOrEmpty(levels))
@@ -315,10 +313,10 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 			return regionLevels.Contains((int)RegionLevels.Zip) &&
 						  (UsZipRegex.IsMatch(keyword) || CanRegex.IsMatch(keyword))
-				? await GetRegionsByZipAsync(keyword)
+				? await GetRegionsByZipAsync(keyword, useClientIdWebsite)
 				: suggestWithCount
-					? await GetRegionsByNameWithCountAsync(keyword, regionLevels)
-					: await GetRegionsByNameAsync(keyword, regionLevels);
+					? await GetRegionsByNameWithCountAsync(keyword, regionLevels, useClientIdWebsite)
+					: await GetRegionsByNameAsync(keyword, regionLevels, useClientIdWebsite);
 		}
 
 		private static Tuple<string, string> GetLocationFromRegion(RenoRegion region)
