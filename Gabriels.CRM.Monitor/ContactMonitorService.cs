@@ -30,7 +30,9 @@ namespace Gabriels.CRM.Monitor
 		private const string UpdateAction = "update";
 		private const string DeleteAction = "delete";
 
-		private Timer processPendingContactsTimer = new Timer(int.Parse(ConfigurationManager.AppSettings["ProcessPendingContactsIntervalSeconds"]) * 1000) { AutoReset = true, Enabled = true};
+		private Timer processPendingContactsTimer = new Timer(int.Parse(ConfigurationManager.AppSettings["ProcessPendingContactsIntervalSeconds"]) * 1000) { AutoReset = true, Enabled = true };
+
+		private bool EnableSQLServerServiceBrokerEnabled = bool.Parse(ConfigurationManager.AppSettings["EnableSQLServerServiceBroker"]);
 
 		public ContactMonitorService()
 		{
@@ -74,11 +76,13 @@ namespace Gabriels.CRM.Monitor
 														MaxDegreeOfParallelism = Environment.ProcessorCount,
 													});
 
-
-				contactChangeLogDependency = new SqlTableDependency<ContactChangeLog>(CRMConnectionString, tableName: ContactChangeLogsTableName);
-				contactChangeLogDependency.OnChanged += ContactChangeLogDependency_OnChanged;
-				contactChangeLogDependency.OnError += ContactChangeLogDependency_OnError;
-				contactChangeLogDependency.Start();
+				if (EnableSQLServerServiceBrokerEnabled)
+				{
+					contactChangeLogDependency = new SqlTableDependency<ContactChangeLog>(CRMConnectionString, tableName: ContactChangeLogsTableName);
+					contactChangeLogDependency.OnChanged += ContactChangeLogDependency_OnChanged;
+					contactChangeLogDependency.OnError += ContactChangeLogDependency_OnError;
+					contactChangeLogDependency.Start();
+				}
 			}
 			catch (Exception ex)
 			{
@@ -96,8 +100,11 @@ namespace Gabriels.CRM.Monitor
 			{
 				cancellationTokenSource.Cancel();
 
-				contactChangeLogDependency.Stop();
-				contactChangeLogDependency.Dispose();
+				if (EnableSQLServerServiceBrokerEnabled)
+				{
+					contactChangeLogDependency.Stop();
+					contactChangeLogDependency.Dispose();
+				}
 
 				contactIndexBlock.Complete();
 
@@ -194,7 +201,7 @@ namespace Gabriels.CRM.Monitor
 		private void ContactChangeLogDependency_OnError(object sender, TableDependency.SqlClient.Base.EventArgs.ErrorEventArgs e)
 		{
 			Logger.Error("Sql dependency error", e.Error);
-			
+
 			Environment.Exit(1);
 		}
 	}

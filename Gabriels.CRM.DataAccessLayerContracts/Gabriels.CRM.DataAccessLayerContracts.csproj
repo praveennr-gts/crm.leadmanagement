@@ -118,6 +118,8 @@
     <Compile Include="EWS\IEWSDAL.cs" />
     <Compile Include="Files\IFilesDAL.cs" />
     <Compile Include="Help\IConfluenceHelpDAL.cs" />
+    <Compile Include="Lead\ILeadDAL.cs" />
+    <Compile Include="Lead\ILeadReferralDAL.cs" />
     <Compile Include="Lead\ILeadRoutingDAL.cs" />
     <Compile Include="Lead\ILeadStatsDAL.cs" />
     <Compile Include="Lead\ILeadUpdateRequestDAL.cs" />
@@ -149,6 +151,7 @@
     <Compile Include="Saml\IServiceProviderDAL.cs" />
     <Compile Include="Saml\IIdentityProviderDAL.cs" />
     <Compile Include="Views\IViewsDAL.cs" />
+    <Compile Include="WebsiteSettings\IWebsiteSettingsDAL.cs" />
     <Compile Include="Workflows\IWorkflowDAL.cs" />
   </ItemGroup>
   <ItemGroup>

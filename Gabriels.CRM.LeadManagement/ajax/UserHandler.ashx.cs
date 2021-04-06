@@ -21,6 +21,7 @@ using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.Lead;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.ajax
@@ -99,13 +100,14 @@ namespace LeadManagement.ajax
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 		public ITeamsBL TeamsBL { get; set; }
 		public IListingsBL ListingsBL { get; set; }
-
+		public ILeadStatsBL LeadStatsBL { get; set; }
 		public IMessageCenterBL MessageCenterBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			var status = false;
+			var siteSettings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
 
 			switch (action)
 			{
@@ -476,7 +478,7 @@ namespace LeadManagement.ajax
 				case GetSSORedirectUrlForRealEstateListings:
 				{
 					var url = await AdminToolSingleSignOnBl.GetSSORedirectUrlForRealEstateListingsAsync(
-						SiteSettings.Current.AdminV4SSOUrl);
+						siteSettings.AdminV4SSOUrl);
 
 					return new ProcessActionResult
 					{
@@ -488,7 +490,7 @@ namespace LeadManagement.ajax
 				case GetSSORedirectUrlForHomepageCarousel:
 				{
 					var url = await AdminToolSingleSignOnBl.GetSSORedirectUrlForHomepageCarouselAsync(
-						SiteSettings.Current.AdminV4SSOUrl);
+						siteSettings.AdminV4SSOUrl);
 
 					return new ProcessActionResult
 					{
@@ -499,7 +501,7 @@ namespace LeadManagement.ajax
 
 				case SendWelcomeCard:
 				{
-					await WelcomeCardsBL.SendWelcomeCardAsync(SiteSettings.Current.AdminV4SSOUrl,
+					await WelcomeCardsBL.SendWelcomeCardAsync(siteSettings.AdminV4SSOUrl,
 						ActionParameters.GetString("imageUrl"));
 
 					return new ProcessActionResult
@@ -900,7 +902,7 @@ namespace LeadManagement.ajax
 					//TODO: once we need more broad usage we can change the name as well as what we return
 					//TODO: right now we are using it only in upload-protected-manager and upload-manager module only 
 					var fileServiceUrl = LeadManagementHelper.FileServiceUrl;
-					var emailServiceUrl = SiteSettings.Current.EmailServiceUrl;
+					var emailServiceUrl = siteSettings.EmailServiceUrl;
 					var chartingServiceUrl = LeadManagementHelper.ChartingServiceUrl;
 					var uploadSettings = new
 					{
@@ -967,11 +969,11 @@ namespace LeadManagement.ajax
 
 				case GetCustomerDocumentTypes:
 				{
-					var types = LeadController.GetCustomerDocumentTypes();
+					var types = await LeadStatsBL.GetCustomerDocumentTypesAsync();
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new {customerDocumentTypes = types.ToArray()}
+						Data = new {customerDocumentTypes = types.Select(item => new KeyValuePair<string, int>(item.Name, item.IdDocumentType)).ToArray()}
 					};
 				}
 
@@ -1384,7 +1386,8 @@ namespace LeadManagement.ajax
 				LowResolutionLimit = user.LowResolutionLimit,
 				AuthorizeLogInAs = user.AuthorizeLogInAs,
 				ReferenceAgentId = user.ReferenceAgentId,
-				Year = user.Year
+				Year = user.Year,
+				PAWIdAgent = user.PAWIdAgent,
 			};
 		}
 	}

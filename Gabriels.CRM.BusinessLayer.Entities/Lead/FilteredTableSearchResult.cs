@@ -1,10 +1,10 @@
 ﻿using System.Collections.Generic;
 
-namespace LeadManagement.InternalClasses
+namespace Gabriels.CRM.BusinessLayer.Entities.Lead
 {
 	public class FilteredTableSearchResult
 	{
-		public IEnumerable<object> Data;
+		public IEnumerable<LeadReferral> Data;
 		public int TotalResults;
 	}
 }

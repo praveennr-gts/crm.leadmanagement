@@ -72,5 +72,20 @@ namespace Gabriels.CRM.DataAccessLayer.Lead
 				EndDate = endDate
 			});
 		}
+
+		public async Task<IEnumerable<AgentRankInfo>> GetAgentsRankedAsync(int idAccount, int idAccountGroup,
+			string zip = null, string neighborhood = null, string city = null, string stateAbbr = null, string countryAbbr = null)
+		{
+			return await QueryAsync<AgentRankInfo>("usp_Report_AgentBenchmarking_Ranking", new
+			{
+				IdAccountGroup = idAccountGroup,
+				IdAccount = idAccount,
+				Zip = zip,
+				Neighborhood = neighborhood,
+				City = city,
+				StateAbbr = stateAbbr,
+				CountryAbbr = countryAbbr
+			});
+		}
 	}
 }

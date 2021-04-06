@@ -31,6 +31,7 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 
 			CreateMap<LeadRoutingTypeInfo, LeadRoutingType>();
 			CreateMap<FloorDutyInfo, FloorDuty>();
+			CreateMap<AgentRankInfo, AgentRank>();
 		}
 	}
 }

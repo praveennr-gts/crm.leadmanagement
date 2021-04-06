@@ -6,6 +6,7 @@ using System.Linq;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Security.Cryptography;
 using System.Text;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Lead;
@@ -93,9 +94,9 @@ namespace Gabriels.CRM.LeadManagement
 			int IdAccountGroup = currentUser.IdAccountGroup;
 			Website Website = currentUser.Website;
 			string WebsiteName = Website.WebsiteName;
-			var leadStatsBL = Container.Resolve<ILeadStatsBL>();
+			var configurationBL = Container.Resolve<IConfigurationBL>();
 
-			var leadType = AsyncPump.Run(() => leadStatsBL.GetLeadTypeAsync(currentUser.IdAccountGroup, currentUser.IdAccount));
+			var leadType = AsyncPump.Run(() => configurationBL.GetLeadTypesAsync(currentUser.IdAccountGroup, currentUser.IdAccount));
 			var leadTypeKvp = leadType.Select(t => new KeyValuePair<string, int>(t.Name, t.IdLeadType)).ToList();
 			return leadTypeKvp;
 		}

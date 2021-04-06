@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Authorization;
@@ -393,10 +394,8 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return Mapper.Map<IEnumerable<LevelOfInterest>>(result);
 		}
 
-		public async Task<IEnumerable<LeadType>> GetLeadTypeByContextAsync()
+		public async Task<IEnumerable<LeadType>> GetLeadTypeByContextAsync(ApplicationUser user)
 		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
 			var websiteName = user.Website.WebsiteUrl?.Replace("www.", string.Empty).Split('?')[0];
 
 			var idAccountGroup = user.IdAccountGroup;
