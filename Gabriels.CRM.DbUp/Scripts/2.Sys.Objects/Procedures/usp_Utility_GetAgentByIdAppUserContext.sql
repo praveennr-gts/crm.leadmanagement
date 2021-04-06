@@ -122,7 +122,7 @@ DECLARE @CreatorIdAppUser INT
 		,@AuthorizeLogInAs = AuthorizeLogInAs
 		,@ProfileRoundelImageUrl = b.ProfileRoundelImageUrl
 	FROM dbo.AppUser a WITH (NOLOCK)
-	INNER JOIN AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser AND IsDefault = 1
+	INNER JOIN AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser AND IsActive = 1
 	LEFT JOIN dbo.AppUser_ProfileInfo b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	LEFT JOIN dbo.AppUser_Features c WITH (NOLOCK) ON a.IdAppUser = c.IdAppUser
 	WHERE AuthenticationToken = @AuthenticationToken	
