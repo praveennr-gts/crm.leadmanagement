@@ -36,6 +36,8 @@ namespace LeadManagement
 
 	public class ServiceProxy : IHttpAsyncHandler, IReadOnlySessionState
 	{
+		public IWebsiteSettingsBL WebsiteSettingsBL { get; set; }
+
 		public bool IsReusable
 		{
 			get
