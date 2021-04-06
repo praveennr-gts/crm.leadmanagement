@@ -8,9 +8,9 @@ namespace Gabriels.CRM.BusinessLayer.Sharing
 	{
 		public SharingMapperProfile()
 		{
-			CreateMap<ShareOptionInfo, ShareOption>();
-			CreateMap<ShareUserInfo, ShareUser>();
-			CreateMap<SharingRuleInfo, SharingRule>();
+			CreateMap<ShareOptionInfo, ShareOption>().ReverseMap();
+			CreateMap<ShareUserInfo, ShareUser>().ReverseMap();
+			CreateMap<SharingRuleInfo, SharingRule>().ReverseMap();
 
 		}
 	}
