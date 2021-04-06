@@ -1695,7 +1695,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
 			contactsDAL.Setup(dal => dal.GetSpamEmailsWithContactCountAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>()))
-				.Returns(Task.FromResult<IEnumerable<SpamEmailInfo>>(new List<SpamEmailInfo>()));
+				.Returns(Task.FromResult(new Tuple<IEnumerable<SpamEmailInfo>, int>(new List<SpamEmailInfo>(), 0)));
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser

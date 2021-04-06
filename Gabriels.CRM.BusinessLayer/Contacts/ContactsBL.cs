@@ -1608,17 +1608,18 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			await _contactsDAL.UpdatePartialAsync(contact.IdContact, contactESInfo);
 		}
 		
-		public async Task<IEnumerable<SpamEmail>> GetSpamEmailsWithContactCountAsync(int recordsFrom, int recordsTo, string orderBy, bool orderAscending, string searchTerm)
+		public async Task<Tuple<IEnumerable<SpamEmail>, int>> GetSpamEmailsWithContactCountAsync(int recordsFrom, int recordsTo, string orderBy, bool orderAscending, string searchTerm)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var spamEmailsInfo = await _contactsDAL.GetSpamEmailsWithContactCountAsync(user.CurrentContext.IdAppUserContext, 
+			var result = await _contactsDAL.GetSpamEmailsWithContactCountAsync(user.CurrentContext.IdAppUserContext, 
 				user.AccountHierarchy,
 				recordsFrom,
 				recordsTo, 
 				orderBy,
 				orderAscending, 
 				searchTerm);
-			return Mapper.Map<IEnumerable<SpamEmail>>(spamEmailsInfo);
+
+			return new Tuple<IEnumerable<SpamEmail>, int>(Mapper.Map<IEnumerable<SpamEmail>>(result.Item1), result.Item2);
 		}
 
 		public async Task<IEnumerable<string>> GetSpamEmailsAsync()

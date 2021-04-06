@@ -17,6 +17,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Nest;
+using Slapper;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -1141,9 +1142,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		public async Task<IEnumerable<SpamEmailInfo>> GetSpamEmailsWithContactCountAsync(int idAppUserContext, string accountHierarchy, int recordsFrom, int recordsTo, string orderBy, bool orderAscending, string searchTerm)
+		public async Task<Tuple<IEnumerable<SpamEmailInfo>, int>> GetSpamEmailsWithContactCountAsync(int idAppUserContext, string accountHierarchy, int recordsFrom, int recordsTo, string orderBy, bool orderAscending, string searchTerm)
 		{
-			return await QueryAsync<SpamEmailInfo>("usp_CRM_GetSpamEmailsWithContactCount", new
+			var resultSets =  await QueryMultipleAsync<dynamic, int>("usp_CRM_GetSpamEmailsWithContactCount", new
 			{
 				IdAppUserContext = idAppUserContext,
 				AccountHierarchy = accountHierarchy,
@@ -1153,6 +1154,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				OrderAscending = orderAscending,
 				SearchTerm = searchTerm
 			});
+
+			return new Tuple<IEnumerable<SpamEmailInfo>, int>(AutoMapper.MapDynamic<SpamEmailInfo>(resultSets.Item1), resultSets.Item2.FirstOrDefault());
 		}
 
 		public async Task<IEnumerable<string>> GetSpamEmailsAsync(int idAppUserContext, string accountHierarchy)

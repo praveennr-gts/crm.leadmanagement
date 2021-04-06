@@ -1293,9 +1293,9 @@ namespace LeadManagement.ajax
 						};
 					}
 
-					var spamEmails = await ContactsBL.GetSpamEmailsWithContactCountAsync(
-						ActionParameters.GetIntOrNull("recordsFrom") ?? 0,
-						ActionParameters.GetIntOrNull("recordsTo") ?? 10,							
+					var result = await ContactsBL.GetSpamEmailsWithContactCountAsync(
+						ActionParameters.GetIntOrNull("from") ?? 0,
+						ActionParameters.GetIntOrNull("to") ?? 10,							
 						ActionParameters.GetString("orderBy") ?? "email",
 						ActionParameters.GetBoolorNull("orderAscending") ?? true,
 						ActionParameters.GetString("searchTerm")
@@ -1304,7 +1304,12 @@ namespace LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new { spamEmails }
+						Data = new
+						{
+							spamEmails = result.Item1.ToArray(),
+							totalResults = result.Item2,
+							draw = ActionParameters.GetInt("draw")
+						}
 					};
 				}
 
