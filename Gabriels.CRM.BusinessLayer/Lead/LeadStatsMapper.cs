@@ -1,9 +1,9 @@
-﻿using System;
-using AutoMapper;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
+﻿using AutoMapper;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Lead;
+using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.Lead;
+using LaunchStatusInfo = Gabriels.CRM.DataAccessLayer.Entities.Lead.LaunchStatusInfo;
 
 namespace Gabriels.CRM.BusinessLayer.Lead
 {

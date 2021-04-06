@@ -32,15 +32,6 @@ namespace Gabriels.CRM.DataAccessLayer.Lead
 			});
 		}
 
-		public async Task<IEnumerable<LeadTypeInfo>> GetLeadTypeAsync(int idAccountGroup, int idAccount)
-		{
-			return await QueryAsync<LeadTypeInfo>("usp_Configuration_LeadType", new
-			{
-				IdAccountGroup = idAccountGroup, 
-				IdAccount = idAccount
-			});
-		}
-
 		public async Task<IEnumerable<ActivitySummaryInfo>> GetAgentActivitySummaryAsync(int timeUnit, string idTeam, int idContactStatus, string idAgent, int idAccountGroup, int idAccount)
 		{
 			return await QueryAsync<ActivitySummaryInfo>("usp_Report_GetAgentActivitySummary", new

@@ -5,7 +5,6 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_BatchUpdateContactTag]
-	--- 'praveen,ragul','229587,229930,230783,230850,230937','9B16B70D-0260-4914-9602-9DCCDBA56083' ,''
 	@Tags INTTVP readonly
 	,@IdContacts INTTVP readonly
 	,@IdAppUserContext INT
@@ -14,115 +13,47 @@ BEGIN
 	DECLARE @IdAccountGroup INT
 		,@IdAccount INT
 		,@IdAgent VARCHAR(50)
-		,@MinId INT
-		,@MaxId INT
-		,@TagId INT
-		,@MinIdCon INT
-		,@MaxIdCon INT
-		,@TempContact INT
+	DECLARE @TagAddedIdContact AS TABLE (IdContact INT)
 
-	SELECT @IdAccountGroup = idaccountgroup
-		,@IdAccount = [dbo].[Udf_crm_getprimaryaccount](idaccountgroup, idaccount)
+	SELECT @IdAccountGroup = IdAccountGroup
+		,@IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount)
 		,@IdAgent = CASE 
-			WHEN recordtype = 2
+			WHEN RecordType = 2
 				THEN IdAgent
 			ELSE NULL
 			END
 	FROM [vw_AppUser_AppUserContexts]
 	WHERE IdAppUserContext = @IdAppUserContext
 
-	CREATE TABLE #tag (
-		idno INT IDENTITY
-		,tagId VARCHAR(100)
+	INSERT INTO ContactTag (
+		IdContact
+		,IdTag
+		,Active
 		)
+	OUTPUT INSERTED.IdContact
+	INTO @TagAddedIdContact
+	SELECT a.Value AS IdContact
+		,b.Value AS IdTag
+		,1 AS Active
+	FROM @IdContacts a
+	INNER JOIN @Tags b ON 1 = 1
+	LEFT JOIN ContactTag c ON c.IdContact = a.Value
+		AND c.IdTag = b.Value
+		AND c.Active = 1
+	WHERE c.IdContact IS NULL
 
-	INSERT INTO #tag (Tagid)
-	SELECT value
-	FROM @Tags
-
-	CREATE TABLE #contact (
-		idno INT IDENTITY
-		,contact INT
+	-------------------------------------------------------------------------------------------------------------------------
+	-- Sync in ContactChangeLogs
+	-------------------------------------------------------------------------------------------------------------------------
+	INSERT INTO ContactChangeLogs (
+		IdContact
+		,[Action]
+		,[Source]
 		)
-
-	INSERT INTO #contact (contact)
-	SELECT value
-	FROM @IdContacts
-
-	IF EXISTS (
-			SELECT 1
-			FROM #tag
-			)
-	BEGIN
-		SELECT @MinIdCon = Min(idno)
-			,@MaxIdCon = Max(idno)
-		FROM #contact
-
-		WHILE @MinIdCon <= @MaxIdCon
-		BEGIN
-			SELECT @TempContact = contact
-			FROM #contact
-			WHERE idno = @MinIdCon
-
-			SELECT @MinId = Min(idno)
-				,@MaxId = Max(idno)
-			FROM #tag
-
-			WHILE @MinId <= @MaxID
-			BEGIN
-				SELECT @TagId = TagId
-				FROM #tag
-				WHERE idno = @MinId
-
-				----UPDATE dbo.Contact SET TAG=CASE WHEN ISNULL(TAG,'')='' THEN @TagValue ELSE TAG+','+@TagValue END AS
-				----WHERE IdAccountGroup=@IdAccountGroup AND IdAccount=@IdAccount AND IdAgent=ISNULL(@IdAgent,IdAgent)
-				----AND (',' + @IdContacts + ',') LIKE ('%,' + CONVERT(VARCHAR, IdContact) + ',%') 
-				----AND ISNULL(TAG,'') NOT LIKE '%'+@TagValue+'%' 
-				IF EXISTS (
-						SELECT 1
-						FROM dbo.contacttag
-						WHERE idcontact = @TempContact
-							AND IdTag = @TagId
-							AND active = 0
-						)
-					UPDATE contacttag
-					SET active = 1
-					WHERE idcontact = @TempContact
-						AND IdTag = @TagId
-						AND active = 0
-				ELSE IF NOT EXISTS (
-						SELECT 1
-						FROM dbo.contacttag
-						WHERE idcontact = @TempContact
-							AND IdTag = @TagId
-						)
-					INSERT INTO contacttag (
-						IdContact
-						,IdTag
-						,Active
-						)
-					VALUES (
-						@TempContact
-						,@TagId
-						,1
-						)
-
-				UPDATE Contact
-				SET DateModified = Getdate()
-				WHERE IdContact = @TempContact
-				
-				SET @MinId = @MinId + 1
-			END
-
-			-------------------------------------------------------------------------------------------------------------------------
-			-- Sync in ContactChangeLogs
-			-------------------------------------------------------------------------------------------------------------------------
-			INSERT INTO ContactChangeLogs(IdContact, [Action], [Source])
-			SELECT @TempContact, 'update', 'usp_CRM_BatchUpdateContactTag'
-
-			SET @MinIdCon = @MinIdCon + 1
-		END
-	END
+	SELECT IdContact
+		,'update'
+		,'usp_CRM_BatchUpdateContactTag'
+	FROM @TagAddedIdContact
 END
 
 GO
