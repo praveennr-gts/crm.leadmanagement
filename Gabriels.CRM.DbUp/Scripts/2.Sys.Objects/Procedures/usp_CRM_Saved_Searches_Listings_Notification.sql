@@ -80,6 +80,7 @@ BEGIN
 	INNER JOIN Contact C WITH (NOLOCK) ON L.IdContact = C.IdContact
 	INNER JOIN [vw_AppUser_AppUserContexts] AU WITH (NOLOCK) ON C.Idagent = AU.IdAgent
 		AND C.IdAccountGroup = AU.IdAccountGroup
+	LEFT JOIN Configuration_SavedSearchesListings_Notifications_Appuser CNA ON AU.IdAppuser = CNA.IdAppuser AND AU.IdAgent = CNA.IdAgent
 	LEFT JOIN dbo.Configuration_AccountGroupCRMUrlAssociation CU WITH (NOLOCK) ON CU.IdAccountGroup = C.IdAccountGroup
 		AND (
 			CU.IdAccount = C.IdAccount
@@ -104,6 +105,7 @@ BEGIN
 		AND C.Active = 1
 		AND AU.Active = 'Y'
 		AND S.EntryType = 'Listing'
+		AND CNA.IdAgent IS NULL
 
 	INSERT INTO #Queue_Email (
 		ToAddress
@@ -122,6 +124,7 @@ BEGIN
 	INNER JOIN Contact C WITH (NOLOCK) ON L.IdContact = C.IdContact
 	INNER JOIN [vw_AppUser_AppUserContexts] AU WITH (NOLOCK) ON C.Idagent = AU.IdAgent
 		AND C.IdAccountGroup = AU.IdAccountGroup AND AU.DefaultContext = 1
+	LEFT JOIN Configuration_SavedSearchesListings_Notifications_Appuser CNA ON AU.IdAppuser = CNA.IdAppuser AND AU.IdAgent = CNA.IdAgent
 	LEFT JOIN dbo.Configuration_AccountGroupCRMUrlAssociation CU WITH (NOLOCK) ON CU.IdAccountGroup = C.IdAccountGroup
 		AND (
 			CU.IdAccount = C.IdAccount
@@ -146,6 +149,7 @@ BEGIN
 		AND C.Active = 1
 		AND AU.Active = 'Y'
 		AND S.EntryType = 'Search'
+		AND CNA.IdAgent IS NULL
 
 	IF EXISTS (
 			SELECT TOP 1 1
