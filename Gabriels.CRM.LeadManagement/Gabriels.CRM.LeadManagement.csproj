@@ -261,6 +261,9 @@
     <Compile Include="ajax\WidgetHandler.ashx.cs">
       <DependentUpon>WidgetHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\WorkflowsHandler.ashx.cs">
+      <DependentUpon>WorkflowsHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="Base\AjaxHandlerAuthorization.cs" />
     <Compile Include="Billing\ajax\BillingHandler.ashx.cs">
       <DependentUpon>BillingHandler.ashx</DependentUpon>
@@ -351,7 +354,7 @@
     <Compile Include="InternalClasses\ListingSearch.cs" />
     <Compile Include="InternalClasses\ProcessActionResult.cs" />
     <Compile Include="InternalClasses\SavedEntry.cs" />
-    <Compile Include="InternalClasses\Workflow.cs" />
+    <Compile Include="InternalClasses\DripMarketingCampaign.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="RequestHandler.ashx.cs">
       <DependentUpon>RequestHandler.ashx</DependentUpon>
@@ -424,6 +427,7 @@
     <Content Include="ajax\MobileHandler.ashx" />
     <Content Include="ajax\NotificationsHandler.ashx" />
     <Content Include="ajax\MarketingAutomationHandler.ashx" />
+    <Content Include="ajax\WorkflowsHandler.ashx" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />

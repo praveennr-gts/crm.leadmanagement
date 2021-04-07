@@ -215,6 +215,9 @@
     <Compile Include="ServiceProviders\ServiceProviderCategoryInfo.cs" />
     <Compile Include="ServiceProviders\ServiceProviderInfo.cs" />
     <Compile Include="ServiceProviders\ServiceProviderReviewInfo.cs" />
+    <Compile Include="Sharing\ShareOptionInfo.cs" />
+    <Compile Include="Sharing\ShareUserInfo.cs" />
+    <Compile Include="Sharing\SharingRuleInfo.cs" />
     <Compile Include="Teams\TeamInfo.cs" />
     <Compile Include="RecordES\Agent\Elements\Video.cs" />
     <Compile Include="RecordES\Base\AgentBroker\Abstract\IRawAgentBrokerRecord.cs" />
@@ -331,16 +334,15 @@
     <Compile Include="Saml\IdentityProviderInfo.cs" />
     <Compile Include="Templates\EmailTemplateInfo.cs" />
     <Compile Include="Templates\TemplateInfo.cs" />
-    <Compile Include="Templates\TemplateShareOptionInfo.cs" />
-    <Compile Include="Templates\TemplateShareUserInfo.cs" />
     <Compile Include="Saml\Dotloop\DotloopServiceProviderInfo.cs" />
-    <Compile Include="Templates\TemplateSharingRuleInfo.cs" />
     <Compile Include="Templates\TemplatesTagsInfo.cs" />
     <Compile Include="Templates\ThemeInfo.cs" />
     <Compile Include="Views\FeatureFlagInfo.cs" />
     <Compile Include="Views\ViewFeatureFlagsInfo.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderInfo.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderUserInfo.cs" />
+    <Compile Include="Workflows\WorkflowInfo.cs" />
+    <Compile Include="Workflows\WorkflowTaskInfo.cs" />
     <Compile Include="WebsiteSettings\SiteSettingsInfo.cs" />
   </ItemGroup>
   <ItemGroup>
