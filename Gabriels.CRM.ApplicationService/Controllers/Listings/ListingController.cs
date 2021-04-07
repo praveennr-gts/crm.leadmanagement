@@ -135,7 +135,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					// also seems the poker detail page will no longer exist
 					// should we move existing photos to multimedia? 
 
-					var multimedia = (await _listingsBL.GetListingMultimediaAsync(accountHierarchy,	pocketListing.IdListing))?.ToList();
+					var multimedia = (await _listingsBL.GetListingMultimediaAsync(pocketListing.Account, pocketListing.IdListing))?.ToList();
 					if (multimedia != null && multimedia.Any())
 					{
 						var photos = multimedia.Where(p => p.Type == 1).Select(p => p.Path).ToList();
