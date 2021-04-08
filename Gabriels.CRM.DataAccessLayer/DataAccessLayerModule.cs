@@ -93,6 +93,12 @@ using Gabriels.CRM.DataAccessLayerContracts.Lead;
 using Gabriels.CRM.DataAccessLayerContracts.WebsiteSettings;
 using Gabriels.CRM.DataAccessLayer.WebsiteSettings;
 
+using Gabriels.CRM.DataAccessLayer.Sharing;
+using Gabriels.CRM.DataAccessLayerContracts.Sharing;
+using Gabriels.CRM.DataAccessLayer.Workflows;
+using Gabriels.CRM.DataAccessLayerContracts.Workflows;
+
+
 namespace Gabriels.CRM.DataAccessLayer
 {
 	public class DataAccessLayerModule : Module
@@ -160,6 +166,8 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<LeadReferralDAL>().As<ILeadReferralDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<LeadUpdateRequestDAL>().As<ILeadUpdateRequestDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<LeadDAL>().As<ILeadDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<SharingDAL>().As<ISharingDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<WorkflowDAL>().As<IWorkflowDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);			
 
 			builder.RegisterType<AgentFollowUpContactsGetter>().As<IAgentFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CityRealtyManagerFollowUpContactsGetter>().As<ICityRealtyManagerFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

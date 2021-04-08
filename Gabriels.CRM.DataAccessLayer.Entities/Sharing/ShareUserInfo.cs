@@ -1,8 +1,8 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Entities.Base;
 
-namespace Gabriels.CRM.DataAccessLayer.Entities.Templates
+namespace Gabriels.CRM.DataAccessLayer.Entities.Sharing
 {
-	public class TemplateShareUserInfo : IEntity
+	public class ShareUserInfo : IEntity
 	{
 		public int IdAppUser { get; set; }
 

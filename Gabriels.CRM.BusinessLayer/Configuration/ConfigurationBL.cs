@@ -420,5 +420,10 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return leadTypes;
 		}
 
+		public async Task<string> GetMenuLinksAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _configurationDAL.GetMenuLinksAsync(user.Website.IdWebsite);
+		}
 	}
 }

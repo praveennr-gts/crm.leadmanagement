@@ -23,7 +23,7 @@
 		public const string ActivityTypeQuestionAnswer = "dbo.ActivityTypeQuestionAnswerTVP";
 		public const string ContactBulkSync = "dbo.ContactBulkSyncTVP";
 		public const string IdValue = "dbo.IdValueTVP";
-		public const string TemplateSharingRules = "dbo.EmailTemplateShareTVP";
+		public const string SharingRules = "dbo.ShareTVP";
 		public const string ContactListingPreference = "dbo.ContactListingPreferenceTVP";
 		public const string ContactPreference = "dbo.ContactPreferenceTVP";
 	}

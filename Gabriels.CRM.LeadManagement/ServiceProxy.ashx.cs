@@ -27,6 +27,7 @@ namespace LeadManagement
 			Success = success;
 			StatusCode = statusCode;
 
+
 			Exception = exception;
 			RequestContext = requestContext;
 			UtilityProxyRequest = utilityProxyRequest;
@@ -97,7 +98,7 @@ namespace LeadManagement
 				!key.Equals("service", StringComparison.CurrentCultureIgnoreCase));
 
 			if (queryStringKeys.Any())
-			{
+					{
 				uriString += $"{string.Join("&", queryStringKeys.Select(key => $"{key}={httpRequest.QueryString[key]}"))}";
 			}
 
