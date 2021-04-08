@@ -811,10 +811,11 @@ namespace LeadManagement.ajax
 
 				case DeleteContacts:
 				{
-					var idContacts = ActionParameters.GetString("idcontacts").Contains(",")
-						? ActionParameters.GetString("idcontacts")
-							.Split(new[] { "," }, StringSplitOptions.RemoveEmptyEntries)
-						: new[] { ActionParameters.GetString("idcontacts") };
+					var idContacts = (ActionParameters.GetString("idcontacts").Contains(",")
+							? ActionParameters.GetString("idcontacts")
+								.Split(new[] {","}, StringSplitOptions.RemoveEmptyEntries)
+							: new[] {ActionParameters.GetString("idcontacts")}
+						).ToList();
 
 					var statusBulkDelete = false;
 
