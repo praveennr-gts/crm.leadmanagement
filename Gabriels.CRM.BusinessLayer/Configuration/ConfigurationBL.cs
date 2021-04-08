@@ -423,7 +423,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		public async Task<string> GetMenuLinksAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _configurationDAL.GetMenuLinksAsync(user.Website.IdWebsite);
+			return await _configurationDAL.GetMenuLinksAsync(user.AccountHierarchy);
 		}
 	}
 }
