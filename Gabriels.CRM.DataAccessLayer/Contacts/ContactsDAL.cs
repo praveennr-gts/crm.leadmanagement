@@ -53,16 +53,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				isAdminMode);
 		}
 
-		public async Task<IEnumerable<ContactInfo>> GetBulkContactsByIdContactAsync(
-			IEnumerable<IntValueInfo> idContacts, int? idAppUserContext = null, bool isAdminMode = false)
+		public async Task<IEnumerable<DeletedContactInfo>> GetBulkContactsByIdContactAsync(
+			IEnumerable<IntValueInfo> idContacts)
 		{
-			return await QueryAsync<ContactInfo>("GetBulkContactsByIdContact",
+			return await QueryAsync<DeletedContactInfo>("GetBulkContactsByIdContact",
 				new
 				{
 					IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
-						TVPColumnDefinition.IntType),
-					IdAppUserContext = idAppUserContext,
-					IsAdminMode = isAdminMode
+						TVPColumnDefinition.IntType)
 				});
 		}
 

@@ -169,15 +169,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			});
 		}
 
-		public async Task<IEnumerable<Contact>> GetBulkContactsByIdContactAsync(List<int> idContacts,
-			bool isAdminMode = false)
+		public async Task<IEnumerable<Contact>> GetBulkContactsByIdContactAsync(IList<int> idContacts)
 		{
-			var user = _applicationUserProvider.GetApplicationUser();
 			var idContactsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idContacts);
-			var contactsInfo = await _contactsDAL.GetBulkContactsByIdContactAsync(idContactsInfo,
-				user.CurrentContext?.IdAppUserContext, isAdminMode);
+			var deletedContactInfos = await _contactsDAL.GetBulkContactsByIdContactAsync(idContactsInfo);
 
-			return Mapper.Map<IEnumerable<Contact>>(contactsInfo);
+			return Mapper.Map<IEnumerable<Contact>>(deletedContactInfos);
 		}
 
 		public async Task<Contact> GetContactByIdLeadAsync(int idLead)
@@ -736,20 +733,31 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public async Task<bool> BulkDeleteContactsAsync(IList<string> idContactsValues, bool isAdminMode = false,
 			bool markAsSpam = false)
 		{
-			#region validate contacts
-
-			if (!idContactsValues.Any())
+			if (idContactsValues == null || !idContactsValues.Any())
 			{
 				return false;
 			}
 
 			var idContacts = HelperMethods.ConvertFromStringListToIntList(idContactsValues);
-			if (!idContacts.Any())
+			if (idContacts == null || !idContacts.Any())
 			{
 				return false;
 			}
 
-			var contacts = (await GetBulkContactsByIdContactAsync(idContacts, isAdminMode: isAdminMode)).ToList();
+			return await BulkDeleteContactsAsync(idContacts, isAdminMode, markAsSpam);
+		}
+
+		public async Task<bool> BulkDeleteContactsAsync(IList<int> idContacts, bool isAdminMode = false,
+			bool markAsSpam = false)
+		{
+			#region validate contacts
+
+			if (idContacts == null || !idContacts.Any())
+			{
+				return false;
+			}
+
+			var contacts = (await GetBulkContactsByIdContactAsync(idContacts)).ToList();
 			if (!contacts.Any())
 			{
 				return false;
@@ -807,9 +815,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public async Task<List<Contact>> DeleteSharedContactsAsync(IList<Contact> contacts, bool isAdminMode = false,
 			bool markAsSpam = false)
 		{
-			var user = _applicationUserProvider.GetApplicationUser();
+			if (contacts == null || !contacts.Any())
+			{
+				return new List<Contact>();
+			}
 
+			var user = _applicationUserProvider.GetApplicationUser();
 			var unsharedContacts = new List<Contact>();
+			
 			foreach (var contact in contacts)
 			{
 				if (string.Compare(user.IdAgent, contact.IdAgent, StringComparison.OrdinalIgnoreCase) == 0)

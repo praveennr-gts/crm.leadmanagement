@@ -16,8 +16,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<ContactInfo> GetContactByIdContactAsync(int idContact, int? idAppUserContext = null,
 			bool includeCustomerInfo = false, bool isAdminMode = false);
 
-		Task<IEnumerable<ContactInfo>> GetBulkContactsByIdContactAsync(
-			IEnumerable<IntValueInfo> idContacts, int? idAppUserContext = null, bool isAdminMode = false);
+		Task<IEnumerable<DeletedContactInfo>> GetBulkContactsByIdContactAsync(IEnumerable<IntValueInfo> idContacts);
 
 		Task<ContactInfo> GetContactByIdLeadAsync(int idLead, int idAppUserContext = 0, bool isAdminMode = false);
 

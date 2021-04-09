@@ -129,6 +129,7 @@
     <Compile Include="Contacts\ActivityQuestionInfo.cs" />
     <Compile Include="Contacts\ActivityTypeQuestionAnswersInfo.cs" />
     <Compile Include="Contacts\AgentMatchingRentersInfo.cs" />
+    <Compile Include="Contacts\DeletedContactInfo.cs" />
     <Compile Include="Contacts\LevelOfInterestInfo.cs" />
     <Compile Include="Contacts\ListingPreferenceInfo.cs" />
     <Compile Include="Contacts\Constants\ContactTypes.cs" />

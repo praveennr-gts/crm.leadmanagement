@@ -17,7 +17,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false,
 			bool isAdminMode = false);
 
-		Task<IEnumerable<Contact>> GetBulkContactsByIdContactAsync(List<int> idContacts, bool isAdminMode = false);
+		Task<IEnumerable<Contact>> GetBulkContactsByIdContactAsync(IList<int> idContacts);
 
 		Task<Contact> GetContactByIdLeadAsync(int idLead);
 
@@ -34,6 +34,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<bool> DeleteContactAsync(int idContact, bool isAdminMode = false, bool markAsSpam = false);
 
 		Task<bool> BulkDeleteContactsAsync(IList<string> idContacts, bool isAdminMode = false, bool markAsSpam = false);
+
+		Task<bool> BulkDeleteContactsAsync(IList<int> idContacts, bool isAdminMode = false, bool markAsSpam = false);
 
 		Task<List<Contact>> DeleteSharedContactsAsync(IList<Contact> contacts, bool isAdminMode = false,
 			bool markAsSpam = false);

@@ -44,6 +44,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.SharedIdAppUsers, map => map.ResolveUsing(src =>
 					HelperMethods.ConvertFromIntValueInfoListToIntList(src.SharedIdAppUsers)));
 
+			CreateMap<DeletedContactInfo, Contact>()
+				.ForMember(dst => dst.SyncWithResource, map => map.ResolveUsing(src =>
+					src.ReSource != null && !string.IsNullOrWhiteSpace(src.ReSource)))
+				.ForMember(dst => dst.SharedIdAppUsers, map => map.ResolveUsing(src =>
+					HelperMethods.ConvertFromStringListToIntList(src.SharedIdAppUsers
+						.Split(new char[] {','}, StringSplitOptions.RemoveEmptyEntries))))
+				.ForPath(dst => dst.ExternalSyncInfo.ReSource, map => map.MapFrom(src =>
+					src.ReSource != null && !string.IsNullOrWhiteSpace(src.ReSource) ? src.ReSource : null));
+
 			CreateMap<ContactCompanyInfo, ContactCompany>().ReverseMap();
 			CreateMap<ContactPreferenceInfo, ContactPreference>().ReverseMap();
 			CreateMap<ListingPreferenceInfo, ListingPreference>().ReverseMap();
