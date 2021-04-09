@@ -9,6 +9,8 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 		public LeadMapper()
 		{
 			CreateMap<CustomerInfo, Customer>();
+			CreateMap<LeadFlagInfo, LeadsFlag>();
+			CreateMap<PortfolioUserInfo, PortfolioUser>();
 		}
 	}
 }

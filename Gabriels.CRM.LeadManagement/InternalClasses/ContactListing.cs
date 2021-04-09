@@ -7,21 +7,7 @@ using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
-    public class LogMPSEmail
-    {
-        public string Subject { get; set; }
-        public string Body { get; set; }
-        public string DateCreated { get; set; }
-        public LogMPSEmail(DataRow Record)
-        {
-            Subject = Convert.ToString(Record["Subject"]);
-            Body = Convert.ToString(Record["Body"]); 
-
-			var timezoneBL = Container.Resolve<ITimeZoneBL>();
-			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes));
-        }
-
-}
+   
     public class ContactListing
     {
         public string IdRecord { get; set; }

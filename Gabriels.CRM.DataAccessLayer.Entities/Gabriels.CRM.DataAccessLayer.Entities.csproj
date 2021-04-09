@@ -168,6 +168,7 @@
     <Compile Include="Lead\LatestLeadCountInfo.cs" />
     <Compile Include="Lead\LatestLeadMessageInfo.cs" />
     <Compile Include="Lead\LaunchStatusInfo.cs" />
+    <Compile Include="Lead\LeadFlagInfo.cs" />
     <Compile Include="Lead\LeadReferralAgentsInfo.cs" />
     <Compile Include="Lead\LeadReferralCategoryInfo.cs" />
     <Compile Include="Lead\LeadReferralInfo.cs" />
@@ -176,6 +177,7 @@
     <Compile Include="Lead\LeadRoutingInfo.cs" />
     <Compile Include="Lead\LeadRoutingTypeInfo.cs" />
     <Compile Include="Lead\LeadStatsCountInfo.cs" />
+    <Compile Include="Lead\PortfolioUserInfo.cs" />
     <Compile Include="ListingDocuments\ListingDocumentInfo.cs" />
     <Compile Include="ListingNotes\ListingNoteInfo.cs" />
     <Compile Include="ListingSearch\ListingSearchTemplateInfo.cs" />
