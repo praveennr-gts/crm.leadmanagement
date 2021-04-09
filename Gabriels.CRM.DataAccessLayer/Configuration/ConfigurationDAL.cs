@@ -217,11 +217,11 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			});
 		}
 
-		public async Task<string> GetMenuLinksAsync(int idWebsite)
+		public async Task<string> GetMenuLinksAsync(string accountHierarchy)
 		{
 			var menuLinks = await QueryFirstOrDefaultAsync<string>("usp_Configuration_GetMenuLinks", new
 			{
-				IdWebsite = idWebsite
+				AccountHierarchy = accountHierarchy
 			});
 			return !string.IsNullOrEmpty(menuLinks) ? menuLinks : string.Empty;
 		}
