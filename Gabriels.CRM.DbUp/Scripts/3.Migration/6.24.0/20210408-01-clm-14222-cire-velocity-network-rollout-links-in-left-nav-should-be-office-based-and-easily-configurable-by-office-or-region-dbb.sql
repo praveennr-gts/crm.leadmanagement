@@ -1,6 +1,6 @@
 IF NOT EXISTS(SELECT *
           FROM   INFORMATION_SCHEMA.COLUMNS
-          WHERE  TABLE_NAME = 'configuration_menulinks'
+          WHERE  TABLE_NAME = 'Configuration_MenuLinks'
                  AND COLUMN_NAME = 'AccountHierarchy') 
 
 BEGIN
@@ -10,7 +10,7 @@ GO
 
 IF  EXISTS(SELECT *
           FROM   INFORMATION_SCHEMA.COLUMNS
-          WHERE  TABLE_NAME = 'configuration_menulinks'
+          WHERE  TABLE_NAME = 'Configuration_MenuLinks'
                  AND COLUMN_NAME = 'AccountHierarchy') 
 
 BEGIN
