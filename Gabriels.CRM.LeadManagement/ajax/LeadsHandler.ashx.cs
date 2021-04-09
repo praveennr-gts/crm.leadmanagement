@@ -44,13 +44,11 @@ namespace LeadManagement.ajax
 		private const string GetChildContacts = "GetChildContacts";
 		private const string GetContacts = "GetContacts";
 		private const string GetWizardContext = "GetWizardContext";
-		private const string GetMpsEmailById = "GetMPSEmailById";
 		private const string ReassignLead = "ReassignLead";
 		private const string UpdateContactStatus = "UpdateContactStatus";
 		private const string DeleteLeads = "DeleteLeads";
 		private const string AddLeadReferralInfo = "AddLeadReferralInfo";
 		private const string GetSmsTemplates = "GetSmsTemplates";
-		private const string ConvertPortfolioUserToLead = "ConvertPortfolioUserToLead";
 		private const string GetAgentsOnDuty = "GetAgentsOnDuty";
 		private const string GetFloorDutySchedule = "GetFloorDutySchedule";
 		private const string GetContactStatusTypeAndFlag = "GetContactStatusTypeAndFlag";
@@ -349,16 +347,6 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case GetMpsEmailById:
-				{
-					var email = LeadController.GetMPSEmailById(ActionParameters.GetInt("idEmail"));
-
-					return new ProcessActionResult
-					{
-						Status = (email != null), Data = new {logMPSEmail = email}
-					};
-				}
-
 				case ReassignLead:
 				{
 					var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
@@ -467,30 +455,7 @@ namespace LeadManagement.ajax
 					break;
 				}
 
-				case ConvertPortfolioUserToLead:
-				{
-					var result = new Tuple<int, int>(-1, -1);
-					if (ActionParameters.Exists("IdUser"))
-					{
-						result = LeadController.ConvertPortfolioUserToLead(ActionParameters.GetInt("IdUser"));
-					}
-
-					if (result.Item2 > 0)
-					{
-						await ContactsBL.UpdateLastActiveDateAsync(result.Item2);
-					}
-
-					return result.Item1 > 0
-						? new ProcessActionResult
-						{
-							Status = true, Message = string.Empty, Data = new {IdLead = result.Item1}
-						}
-						: new ProcessActionResult
-						{
-							Status = false, Message = "Error", Data = null
-						};
-				}
-
+				
 				case GetLeadRoutingList:
 				{
 					NotificationController.GetLeadRoutingList();
