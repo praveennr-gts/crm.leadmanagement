@@ -349,7 +349,6 @@
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
-    <Compile Include="InternalClasses\LeadController.cs" />
     <Compile Include="InternalClasses\ListingController.cs" />
     <Compile Include="InternalClasses\ListingSearch.cs" />
     <Compile Include="InternalClasses\ProcessActionResult.cs" />

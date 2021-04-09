@@ -1,10 +1,12 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Lead;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Lead;
+using Nest;
 
 namespace Gabriels.CRM.DataAccessLayer.Lead
 {
@@ -47,6 +49,34 @@ namespace Gabriels.CRM.DataAccessLayer.Lead
 				ProductionLaunchUrl = productionLaunchUrl,
 				EstimatedLaunchDate  = estimatedLaunchDate,
 				Monthly_AdvanceAgentWebsite  = monthlyAdvanceAgentWebsite
+			});
+		}
+
+		public async Task<IEnumerable<LeadFlagInfo>> GetLeadFlagAsync(int idAccount, int idAccountGroup)
+		{
+			return await QueryAsync<LeadFlagInfo>("usp_Configuration_LeadFlag", new
+			{
+				IdAccount = idAccount,
+				IdAccountGroup = idAccountGroup
+			});
+		}
+
+		public async Task<int> SaveCustomerAccountHealthSurveyAsync(int idLead, string idUser, int ratingOverall,
+			string commentsOverall, int ratingAffinity, string commentsAffinity,
+			int ratingXcelerate, string commentsXcelerate, int ratingCustomerService, string commentsCustomerService)
+		{
+			return await ExecuteAsync("usp_GTS_SaveCustomerAccountHealthSurvey", new
+			{
+				IdLead = idLead,
+				CreatedBy = idUser,
+				RatingOverall = ratingOverall,
+				CommentsOverall = commentsOverall,
+				RatingAffinity = ratingAffinity,
+				CommentsAffinity = commentsAffinity,
+				RatingXcelerate = ratingXcelerate,
+				CommentsXcelerate = commentsXcelerate,
+				RatingCustomerService = ratingCustomerService,
+				CommentsCustomerService = commentsCustomerService
 			});
 		}
 	}

@@ -26,6 +26,12 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 		{
 			_leadDAL = leadDAL;
 		}
+		
+		public LeadBL(ILeadDAL leadDAL, IApplicationUserProvider applicationUserProvider)
+		{
+			_leadDAL = leadDAL;
+			_applicationUserProvider = applicationUserProvider;
+		}
 
 		public async Task<IEnumerable<Customer>> GetCustomerInfoAsync(int idLead)
 		{
@@ -48,6 +54,21 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 				implementationType, monthlyAdvanceAgentWebsite, poweringAffinity, poweringXcelerate,
 				implementationAffinity, implementationXcelerate,
 				customerTier, betaSiteUrl, productionLaunchUrl, estimatedLaunchDate) > 0;
+		}
+
+		public async Task<IEnumerable<LeadsFlag>> GetLeadFlagAsync(int idAccount, int idAccountGroup)
+		{
+			var result = await _leadDAL.GetLeadFlagAsync(idAccount, idAccountGroup);
+			return Mapper.Map<IEnumerable<LeadsFlag>>(result);
+		}
+
+		public async Task<bool> SaveCustomerAccountHealthSurveyAsync(int idLead, int ratingOverall,
+			string commentsOverall, int ratingAffinity, string commentsAffinity,
+			int ratingXcelerate, string commentsXcelerate, int ratingCustomerService, string commentsCustomerService)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _leadDAL.SaveCustomerAccountHealthSurveyAsync(idLead, user.IdUser, ratingOverall, commentsOverall, ratingAffinity,
+				commentsAffinity, ratingXcelerate, commentsXcelerate, ratingCustomerService, commentsCustomerService) > 0;
 		}
 	}
 }

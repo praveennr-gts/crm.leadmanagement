@@ -21,6 +21,7 @@ using Gabriels.CRM.BusinessLayer.Templates;
 using Gabriels.CRM.BusinessLayer.Account;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 using Gabriels.CRM.BusinessLayer.Configuration;
+using Gabriels.CRM.BusinessLayer.Lead;
 using Gabriels.CRM.BusinessLayer.Workflows;
 
 namespace LeadManagement.ajax
@@ -40,7 +41,8 @@ namespace LeadManagement.ajax
 		public ITemplatesBL TemplatesBL { get; set; }
 		public IWorkflowBL WorkflowBL { get; set; }
 		public IAccountBL AccountBL { get; set; }
-		
+		public ILeadBL LeadBL { get; set; }
+
 		/// <inheritdoc />
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -272,7 +274,7 @@ namespace LeadManagement.ajax
 						0,
 						new List<StringValue>(),
 						true);
-					status = LeadController.SaveCustomerAccountHealthSurvey(ActionParameters.GetInt("IdLead"),
+					status = await LeadBL.SaveCustomerAccountHealthSurveyAsync(ActionParameters.GetInt("IdLead"),
 						ActionParameters.GetInt("RatingOverall"),
 						ActionParameters.GetString("CommentsOverall"),
 						ActionParameters.GetInt("RatingAffinity"),

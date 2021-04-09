@@ -80,6 +80,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 
 		Task<IEnumerable<LeadTypeInfo>> GetLeadTypeByContextAsync(int idAppUserContext);
 
-		Task<string> GetMenuLinksAsync(int idWebsite);
+		Task<string> GetMenuLinksAsync(string accountHierarchy);
 	}
 }
