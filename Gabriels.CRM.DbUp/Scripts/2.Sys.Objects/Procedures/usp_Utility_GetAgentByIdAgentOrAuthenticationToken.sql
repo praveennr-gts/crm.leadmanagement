@@ -21,13 +21,15 @@ BEGIN
 		SELECT @CreatorIdAppUser = IdAppUser
 			,@CreatorIdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 			,@CreatorIdAccountGroup = IdAccountGroup
-			,@CreatorAccountHierarchy  = AccountHierarchy
+			,@CreatorAccountHierarchy = AccountHierarchy
 		FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
-		WHERE AuthenticationToken = @AuthenticationToken AND ActiveContext = 1
+		WHERE AuthenticationToken = @AuthenticationToken
+			AND ActiveContext = 1
 
 		SELECT @CreatorAppUserContext = IdAppUserContext
 		FROM dbo.AppUser_Contexts WITH (NOLOCK)
-		WHERE IdAppUser = @CreatorIdAppUser AND IsDefault = 1
+		WHERE IdAppUser = @CreatorIdAppUser
+			AND IsDefault = 1
 
 		IF dbo.[udf_IsUserAuthorizedByContext](@CreatorAppUserContext, 'send-eblast-behalf-multiple-agents') = 1
 			OR dbo.[udf_IsUserAuthorizedByContext](@CreatorAppUserContext, 'send-eblast-behalf-single-agent') = 1
@@ -35,7 +37,10 @@ BEGIN
 			SELECT @IdAgentAuthenticationToken = AuthenticationToken
 			FROM vw_AppUser_AppUserContexts WITH (NOLOCK)
 			WHERE IdAccountGroup = @CreatorIdAccountGroup
-				AND (dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @CreatorIdAccount OR AccountHierarchy LIKE @CreatorAccountHierarchy + '%')
+				AND (
+					dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @CreatorIdAccount
+					OR AccountHierarchy LIKE @CreatorAccountHierarchy + '%'
+					)
 				AND IdAgent = @IdAgent
 
 			IF ISNULL(@IdAgentAuthenticationToken, '') <> ''
@@ -88,6 +93,7 @@ BEGIN
 		,@CanViewTeamContacts BIT = 0
 		,@UserFeatureConfiguration VARCHAR(MAX)
 		,@ProfileRoundelImageUrl VARCHAR(MAX)
+		,@Disclaimer NVARCHAR(MAX)
 
 	------------------------------------------------------------------------------------------------  
 	-- Get User  
@@ -111,7 +117,12 @@ BEGIN
 		,@AuthorizeLogInAs = AuthorizeLogInAs
 		,@ProfileRoundelImageUrl = b.ProfileRoundelImageUrl
 	FROM dbo.AppUser a WITH (NOLOCK)
-	INNER JOIN AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser AND 1=CASE WHEN ac.IsActive=1 THEN 1 ELSE ac.IsDefault END
+	INNER JOIN AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser
+		AND 1 = CASE 
+			WHEN ac.IsActive = 1
+				THEN 1
+			ELSE ac.IsDefault
+			END
 	LEFT JOIN dbo.AppUser_ProfileInfo b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	LEFT JOIN dbo.AppUser_Features c WITH (NOLOCK) ON a.IdAppUser = c.IdAppUser
 	WHERE AuthenticationToken = @AuthenticationToken
@@ -162,6 +173,17 @@ BEGIN
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
 	SELECT @TemplateHeaderLogo = TemplateHeaderLogo
+		,@Disclaimer = Disclaimer
+	FROM Configuration_Region_Feature
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
+	IF @TemplateHeaderLogo IS NULL
+		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
+		FROM Configuration_Region_Feature
+		WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
+
+	SELECT @TemplateHeaderLogo = ISNULL(@TemplateHeaderLogo, TemplateHeaderLogo)
 		,@FeatureConfiguration = ISNULL(Configuration, '')
 	FROM dbo.Configuration_Feature WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
@@ -169,18 +191,6 @@ BEGIN
 			IdAccount = @IdAccount
 			OR IdAccount = 0
 			)
-
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM Configuration_Region_Feature
-			WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
-				AND ISNULL(TemplateHeaderLogo, '') <> ''
-			)
-	BEGIN
-		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
-		FROM Configuration_Region_Feature
-		WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
-	END
 
 	SELECT @IdWebsite = a.ClientIdWebsite
 		,@WebsiteURL = ISNULL(a.WebsiteUrl, '')
@@ -421,7 +431,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,TemplateHeaderLogoDark = REPLACE(@TemplateHeaderLogo, 'bright', 'dark')
 				,IdWebsite = @IdWebsite
 				,WebsiteURL = CASE 
-					WHEN ISNULL(b.ContactWebsite, '') = ''						
+					WHEN ISNULL(b.ContactWebsite, '') = ''
 						THEN @WebsiteURL
 					ELSE d.WebsiteURL
 					END
@@ -431,7 +441,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,InstagramUrl = @InstagramUrl
 				,ReplyToEmail = ISNULL(@ReplyToEmail, '')
 				,IdDripProcessPreference = @IdDripProcessPreference
-				,AgentAddressHTML = @AgentAddressHTML				
+				,AgentAddressHTML = @AgentAddressHTML
 				,ZillowProfileUrl = ISNULL(c.ProfileUrl, '')
 				,ZillowRecentSaleCount = ISNULL(c.RecentSaleCount, 0)
 				,ZillowReviewCount = ISNULL(c.ReviewCount, 0)
@@ -516,7 +526,8 @@ s have earned us a reputation as skilled property consultants with an effective 
 							ELSE @ProfileImageUrl
 							END
 					END
-				,DATEPART(YYYY, GETDATE()) AS [Year]	
+				,DATEPART(YYYY, GETDATE()) AS [Year]
+				,@Disclaimer AS Disclaimer
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
@@ -554,9 +565,31 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,LastName = @LastName
 				,AgentEmail = @AccountPrimaryContactEmail
 				,AgentPhoto = @AccountLogo
-				,AgentPhonePrimary = CASE WHEN (@IdWebsite IN(170,600,607,617)) THEN '' ELSE @AccountPrimaryContactPhone END
+				,AgentPhonePrimary = CASE 
+					WHEN (
+							@IdWebsite IN (
+								170
+								,600
+								,607
+								,617
+								)
+							)
+						THEN ''
+					ELSE @AccountPrimaryContactPhone
+					END
 				,AgentPhoneOffice = @AccountPrimaryContactPhone
-				,AgentPhoneMobile = CASE WHEN (@IdWebsite IN(170,600,607,617)) THEN '' ELSE @AccountPrimaryContactPhone END
+				,AgentPhoneMobile = CASE 
+					WHEN (
+							@IdWebsite IN (
+								170
+								,600
+								,607
+								,617
+								)
+							)
+						THEN ''
+					ELSE @AccountPrimaryContactPhone
+					END
 				,AgentAddress = REPLACE(@AgentAddressHTML, '<br/>', '')
 				,AgentAddressStreet = @AgentAddressStreet
 				,AgentAddressCity = @AgentAddressCity
@@ -622,7 +655,8 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,IdAppUserContext = (
 					SELECT TOP 1 IdAppUserContext
 					FROM Appuser_Contexts
-					WHERE IdAppUser = @IdAppuser AND IsDefault = 1
+					WHERE IdAppUser = @IdAppuser
+						AND IsDefault = 1
 					)
 				,ListingsQueryAccountFilterType = @ListingsQueryAccountFilterType
 				,PrivateListingsQueryAccountFilterType = @PrivateListingsQueryAccountFilterType
@@ -640,6 +674,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 							END
 					END
 				,DATEPART(YYYY, GETDATE()) AS [Year]
+				,@Disclaimer AS Disclaimer
 		END
 	END
 END

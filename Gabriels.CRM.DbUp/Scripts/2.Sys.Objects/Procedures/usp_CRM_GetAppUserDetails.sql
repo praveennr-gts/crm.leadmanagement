@@ -19,22 +19,35 @@ BEGIN
 		,@IdWebsite INT
 		,@NonPrimaryClientCheck BIT = 0
 		,@IdAppUserContext INT = NULL
+		,@TemplateHeaderRegionLogo VARCHAR(500) = NULL
+		,@Disclaimer NVARCHAR(MAX)
+		,@AccountHierarchy VARCHAR(500)
 
-	SELECT @IdAppUserContext = IdAppUserContext FROM AppUser_Contexts WHERE IdAppUser = @IdAppUser AND IsActive = 1 
+	SELECT @IdAppUserContext = IdAppUserContext
+	FROM AppUser_Contexts
+	WHERE IdAppUser = @IdAppUser
+		AND IsActive = 1
 
 	IF @IdAppUserContext IS NULL
-	SELECT @IdAppUserContext = IdAppUserContext FROM AppUser_Contexts WHERE IdAppUser = @IdAppUser AND IsDefault = 1 
+		SELECT @IdAppUserContext = IdAppUserContext
+		FROM AppUser_Contexts
+		WHERE IdAppUser = @IdAppUser
+			AND IsDefault = 1
 
-	UPDATE AppUser_Contexts SET IsActive = 0 WHERE IdAppUser = @IdAppUser
+	UPDATE AppUser_Contexts
+	SET IsActive = 0
+	WHERE IdAppUser = @IdAppUser
 
-	UPDATE AppUser_Contexts SET IsActive = 1 WHERE IdAppUserContext = @IdAppUserContext
-
+	UPDATE AppUser_Contexts
+	SET IsActive = 1
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
+		,@AccountHierarchy = AccountHierarchy
 	FROM AppUser_Contexts
 	WHERE IdAppUserContext = @IdAppUserContext
-	
+
 	SELECT @ClientIdWebsite = ClientIdWebsite
 		,@IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts
@@ -44,7 +57,10 @@ BEGIN
 	IF NOT EXISTS (
 			SELECT 1
 			FROM Configuration_WebsitePrimaryAccount
-			WHERE (IdWebsite = @IdWebsite OR IdWebsite = @ClientIdWebsite)
+			WHERE (
+					IdWebsite = @IdWebsite
+					OR IdWebsite = @ClientIdWebsite
+					)
 			)
 	BEGIN
 		SET @NonPrimaryClientCheck = 1
@@ -70,7 +86,19 @@ BEGIN
 	FROM AppUser_Contexts AC WITH (NOLOCK)
 	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
 	INNER JOIN Role_Features RF WITH (NOLOCK) ON RF.IdRole = ACR.IdRole
-	WHERE AC.IdAppUserContext = @IdAppUserContext	
+	WHERE AC.IdAppUserContext = @IdAppUserContext
+
+	SELECT @TemplateHeaderRegionLogo = TemplateHeaderLogo
+		,@Disclaimer = Disclaimer
+	FROM Configuration_Region_Feature
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
+	IF @TemplateHeaderRegionLogo IS NULL
+		SELECT @TemplateHeaderRegionLogo = TemplateHeaderLogo
+			,@Disclaimer = Disclaimer
+		FROM Configuration_Region_Feature
+		WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
 
 	SELECT @TeamName = CA.TeamName
 		,@ReferenceAgentId = CA.IdAgentForeignKey
@@ -108,8 +136,8 @@ BEGIN
 		,ExchangeSyncEnabled = ISNULL(ae.ExchangeSyncEnabled, 0)
 		,FeatureConfiguration = ISNULL(b.Configuration, '')
 		,UserFeatures = COALESCE(af.Features, @RoleFeatures, '')
-		,TemplateHeaderLogo = COALESCE(CR.TemplateHeaderLogo, b.TemplateHeaderLogo, '')
-		,TemplateHeaderLogoDark = REPLACE(COALESCE(CR.TemplateHeaderLogo, b.TemplateHeaderLogo, ''), '/bright/', '/dark/')
+		,TemplateHeaderLogo = COALESCE(@TemplateHeaderRegionLogo, b.TemplateHeaderLogo, '')
+		,TemplateHeaderLogoDark = REPLACE(COALESCE(@TemplateHeaderRegionLogo, b.TemplateHeaderLogo, ''), '/bright/', '/dark/')
 		,AuthenticationToken = a.AuthenticationToken
 		,IdWebsite = c.ClientIdWebSite
 		,WebsiteURL = c.WebsiteURL
@@ -150,9 +178,11 @@ BEGIN
 		,ProfileRoundelImageUrl = ISNULL(ap.ProfileRoundelImageUrl, ap.ProfileImageUrl)
 		,ExchangeAutoSyncEnabled = ae.ExchangeAutoSyncEnabled
 		,DATEPART(YYYY, GETDATE()) AS [Year]
-		,paw.Id AS PAWIdAgent 
+		,paw.Id AS PAWIdAgent
+		,@Disclaimer AS Disclaimer
 	FROM UserIdentification
-	INNER JOIN dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser AND ActiveContext = 1
+	INNER JOIN dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
+		AND ActiveContext = 1
 	LEFT JOIN dbo.AppUser_GoogleSync ag WITH (NOLOCK) ON a.IdAppUser = ag.IdAppUser
 	LEFT JOIN dbo.AppUser_ExchangeSync ae WITH (NOLOCK) ON a.IdAppUser = ae.IdAppUser
 	LEFT JOIN dbo.Configuration_Feature b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
@@ -164,8 +194,6 @@ BEGIN
 	LEFT JOIN dbo.AppUser_ProfileInfo ap WITH (NOLOCK) ON a.IdAppUser = ap.IdAppUser
 	INNER JOIN dbo.Cache_ParentAccounts c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
 		AND a.IdAccount = c.IdAccount
-	LEFT JOIN dbo.Configuration_Region_Feature CR WITH (NOLOCK) ON C.AccountHierarchy LIKE CR.AccountHierarchy + '%'
-		AND ISNULL(CR.TemplateHeaderLogo, '') <> ''
 	LEFT JOIN Cache_Websites_AccountHierarchy CWAH WITH (NOLOCK) ON c.ClientIdWebSite = CWAH.IdWebsite
 	LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = c.ClientIdWebSite
 	LEFT JOIN dbo.Configuration_Website_Settings cws WITH (NOLOCK) ON cws.IdWebsite = c.ClientIdWebSite
