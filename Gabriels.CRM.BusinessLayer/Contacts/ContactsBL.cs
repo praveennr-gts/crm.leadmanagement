@@ -169,6 +169,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			});
 		}
 
+		public async Task<IEnumerable<Contact>> GetBulkContactsByIdContactAsync(IList<int> idContacts)
+		{
+			var idContactsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idContacts);
+			var deletedContactInfos = await _contactsDAL.GetBulkContactsByIdContactAsync(idContactsInfo);
+
+			return Mapper.Map<IEnumerable<Contact>>(deletedContactInfos);
+		}
+
 		public async Task<Contact> GetContactByIdLeadAsync(int idLead)
 		{
 			return await GetContact(async () =>
@@ -189,6 +197,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public async Task<int> DeleteContactExternalSyncId(int idContact, int syncProviderType, string externalSyncId = null)
 		{
 			return await _contactsDAL.DeleteContactExternalSyncId(idContact, syncProviderType, externalSyncId);
+		}
+
+		public async Task<int> BulkDeleteContactsExternalSyncId(List<int> idContacts, int syncProviderType,
+			string externalSyncId = null)
+		{
+			var idContactsInfo = HelperMethods.ConvertFromIntListToIntValueInfoList(idContacts);
+			return await _contactsDAL.BulkDeleteContactsExternalSyncId(idContactsInfo, syncProviderType,
+				externalSyncId);
 		}
 
 		public async Task<ContactResult> CreateContactAsync(Contact contact, bool syncWithReSource = false)
@@ -711,6 +727,210 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			// return the status of all the above
 			return isSuccessful;
 		}
+
+		#region BulkDeleteContactsAsync method & helpers
+
+		public async Task<bool> BulkDeleteContactsAsync(IList<string> idContactsValues, bool isAdminMode = false,
+			bool markAsSpam = false)
+		{
+			if (idContactsValues == null || !idContactsValues.Any())
+			{
+				return false;
+			}
+
+			var idContacts = HelperMethods.ConvertFromStringListToIntList(idContactsValues);
+			if (idContacts == null || !idContacts.Any())
+			{
+				return false;
+			}
+
+			return await BulkDeleteContactsAsync(idContacts, isAdminMode, markAsSpam);
+		}
+
+		public async Task<bool> BulkDeleteContactsAsync(IList<int> idContacts, bool isAdminMode = false,
+			bool markAsSpam = false)
+		{
+			#region validate contacts
+
+			if (idContacts == null || !idContacts.Any())
+			{
+				return false;
+			}
+
+			var contacts = (await GetBulkContactsByIdContactAsync(idContacts)).ToList();
+			if (!contacts.Any())
+			{
+				return false;
+			}
+
+			#endregion validate contacts
+
+			// check if the logged-in user is the owner, otherwise don't delete the contact
+			var userHasClearingCenterOrCityRealtyBehaviour = _authorizationManager.UserHasClearingCenterManagerBehaviour
+			                                                 || _authorizationManager
+				                                                 .UserHasClearingCenterConsultantBehaviour
+			                                                 || _authorizationManager.UserHasCityRealtyManagerBehaviour
+			                                                 || _authorizationManager
+				                                                 .UserHasCityRealtyConsultantBehaviour;
+			var isAdminOrHasCustomBehaviour = isAdminMode || userHasClearingCenterOrCityRealtyBehaviour;
+
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			// delete contact when shared contact with agents
+			// only from Shared Agents when EnableSharing Contacts is true and isAdmin == false
+			if (_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableSharingContacts) &&
+			    user.IsAgent && !isAdminOrHasCustomBehaviour)
+			{
+				var unsharedContacts = await DeleteSharedContactsAsync(contacts, markAsSpam);
+				if (unsharedContacts.Any())
+				{
+					contacts = unsharedContacts;
+				}
+				else
+				{
+					return true;
+				}
+			}
+
+			var isSuccessful = await TryDeleteContactsExternalSynced(contacts,
+				_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableReSourceSync));
+
+			// if possible, delete the contact from our db
+			if (isSuccessful)
+			{
+				isSuccessful = await BulkDeleteContactsAsync(contacts, user, isAdminMode, markAsSpam);
+
+				// if elastic search is enabled, delete the contact from ES too
+				if (isSuccessful)
+				{
+					await _contactsDAL.BulkDeleteByIdAsync(user.IdAgent, contacts.Select(i => i.IdContact).ToList(),
+						isAdminOrHasCustomBehaviour);
+				}
+			}
+
+			// return the status of all the above
+			return isSuccessful;
+		}
+
+		public async Task<List<Contact>> DeleteSharedContactsAsync(IList<Contact> contacts, bool isAdminMode = false,
+			bool markAsSpam = false)
+		{
+			if (contacts == null || !contacts.Any())
+			{
+				return new List<Contact>();
+			}
+
+			var user = _applicationUserProvider.GetApplicationUser();
+			var unsharedContacts = new List<Contact>();
+			
+			foreach (var contact in contacts)
+			{
+				if (string.Compare(user.IdAgent, contact.IdAgent, StringComparison.OrdinalIgnoreCase) == 0)
+				{
+					continue;
+				}
+
+				var sharedIdAppUsers = contact.SharedIdAppUsers;
+				if (sharedIdAppUsers.Any())
+				{
+					//delete IdAppUser from SharedIdAppUsers in the db
+					var initialShares = sharedIdAppUsers.Count;
+					sharedIdAppUsers.Remove(user.IdAppUser);
+
+					if (initialShares > sharedIdAppUsers.Count && await _contactsDAL.DeleteContactAsync(
+						user.CurrentContext?.IdAppUserContext, contact.IdContact, isAdminMode, markAsSpam) > 0)
+					{
+						//update SharedIdAppUsers for both db and es
+						await UpdateContactSharedAgentAsync(contact.IdContact,
+							HelperMethods.ConvertFromIntListToIntValueList(sharedIdAppUsers));
+					}
+					else
+					{
+						unsharedContacts.Add(contact);
+					}
+				}
+				else
+				{
+					unsharedContacts.Add(contact);
+				}
+			}
+
+			return unsharedContacts;
+		}
+
+		private async Task<bool> TryDeleteContactsExternalSynced(IList<Contact> contacts,
+			bool isEnableReSourceSyncEnabled = false)
+		{
+			// delete sync with reSource first, if available
+			if (!isEnableReSourceSyncEnabled)
+			{
+				return true;
+			}
+
+			var isSuccessful = true;
+
+			var agentsEmails = await GetAgentsEmailsForContactsAsync(contacts);
+
+			var successfulUnSyncedIds = new List<int>();
+			foreach (var contact in contacts)
+			{
+				// try to delete the sync contact first
+				try
+				{
+					int tempSyncId;
+					if (!string.IsNullOrEmpty(contact.ExternalSyncInfo.ReSource) &&
+					    int.TryParse(contact.ExternalSyncInfo.ReSource, out tempSyncId) && tempSyncId > 0)
+					{
+						await _contactSyncApi.DeleteContactAsync(tempSyncId,
+							agentsEmails[contact.IdAgent] ?? string.Empty);
+					}
+				}
+				catch (Exception ex)
+				{
+					var newError = $"Error deleting contact with id {contact.IdContact} and message: \"{ex.Message}\"";
+					var exceptionErrorMessage = $"reSource Integration - Delete Contact - {newError}";
+					ExceptionLogger.LogException(new CRMException(exceptionErrorMessage, ex));
+					isSuccessful = false;
+				}
+
+				successfulUnSyncedIds.Add(contact.IdContact);
+			}
+
+			// if synced contact was deleted, delete our link id to the external synced contact
+			if (successfulUnSyncedIds.Any() && isSuccessful)
+			{
+				try
+				{
+					await BulkDeleteContactsExternalSyncId(successfulUnSyncedIds, (int) SyncProviderType.ReSource);
+				}
+				catch (Exception ex)
+				{
+					var newError = $"Error deleting external sync for contacts and message: \"{ex.Message}\"";
+					var exceptionErrorMessage = $"reSource Integration - Delete External Sync Contact - {newError}";
+					ExceptionLogger.LogException(new CRMException(exceptionErrorMessage, ex));
+					isSuccessful = false;
+				}
+			}
+
+			return isSuccessful;
+		}
+
+		private async Task<Dictionary<string, string>> GetAgentsEmailsForContactsAsync(IList<Contact> contacts)
+		{
+			var idAgents = contacts.Select(i => i.IdAgent).ToList();
+			return await _accountBL.GetBulkAgentEmailByIdAgentAsync(idAgents);
+		}
+
+		private async Task<bool> BulkDeleteContactsAsync(IList<Contact> contacts, ApplicationUser user,
+			bool isAdminMode, bool markAsSpam)
+		{
+			var idContactsInfo = HelperMethods.ConvertFromIntListToIntValueInfoList(
+				contacts.Select(i => i.IdContact).ToList());
+			return await _contactsDAL.BulkDeleteContactsAsync(idContactsInfo,
+				user.CurrentContext?.IdAppUserContext, isAdminMode, markAsSpam) > 0;
+		}
+
+		#endregion BulkDeleteContactsAsync method & helpers
 
 		public async Task<IEnumerable<ContactFamilyMember>> GetContactFamilyMembersByIdContactAsync(int idContact)
 		{
@@ -1548,13 +1768,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				ExceptionLogger.LogException(new CRMException("update SharedIdAppUsers", ex));
 				throw;
 			}
-		}
-
-		public async Task<IEnumerable<Agent>> GetContactSharedAgentsByIdContact(int idContact)
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-			var result = await _contactsDAL.GetContactSharedAgentsByIdContact(user.CurrentContext.IdAppUserContext, idContact);
-			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
 		public async Task<IEnumerable<Agent>> GetAgentsDetailsBySharedIdAppUsersAsync(IEnumerable<IntValue> idAppUsers)
