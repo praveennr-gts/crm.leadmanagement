@@ -23,31 +23,22 @@ BEGIN
 		,@Disclaimer NVARCHAR(MAX)
 		,@AccountHierarchy VARCHAR(500)
 
-	SELECT @IdAppUserContext = IdAppUserContext
-	FROM AppUser_Contexts
-	WHERE IdAppUser = @IdAppUser
-		AND IsActive = 1
+	SELECT @IdAppUserContext = IdAppUserContext FROM AppUser_Contexts WHERE IdAppUser = @IdAppUser AND IsActive = 1 
 
 	IF @IdAppUserContext IS NULL
-		SELECT @IdAppUserContext = IdAppUserContext
-		FROM AppUser_Contexts
-		WHERE IdAppUser = @IdAppUser
-			AND IsDefault = 1
+	SELECT @IdAppUserContext = IdAppUserContext FROM AppUser_Contexts WHERE IdAppUser = @IdAppUser AND IsDefault = 1 
 
-	UPDATE AppUser_Contexts
-	SET IsActive = 0
-	WHERE IdAppUser = @IdAppUser
+	UPDATE AppUser_Contexts SET IsActive = 0 WHERE IdAppUser = @IdAppUser
 
-	UPDATE AppUser_Contexts
-	SET IsActive = 1
-	WHERE IdAppUserContext = @IdAppUserContext
+	UPDATE AppUser_Contexts SET IsActive = 1 WHERE IdAppUserContext = @IdAppUserContext
+
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@AccountHierarchy = AccountHierarchy
 	FROM AppUser_Contexts
 	WHERE IdAppUserContext = @IdAppUserContext
-
+	
 	SELECT @ClientIdWebsite = ClientIdWebsite
 		,@IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts
@@ -57,10 +48,7 @@ BEGIN
 	IF NOT EXISTS (
 			SELECT 1
 			FROM Configuration_WebsitePrimaryAccount
-			WHERE (
-					IdWebsite = @IdWebsite
-					OR IdWebsite = @ClientIdWebsite
-					)
+			WHERE (IdWebsite = @IdWebsite OR IdWebsite = @ClientIdWebsite)
 			)
 	BEGIN
 		SET @NonPrimaryClientCheck = 1
@@ -86,8 +74,8 @@ BEGIN
 	FROM AppUser_Contexts AC WITH (NOLOCK)
 	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
 	INNER JOIN Role_Features RF WITH (NOLOCK) ON RF.IdRole = ACR.IdRole
-	WHERE AC.IdAppUserContext = @IdAppUserContext
-
+	WHERE AC.IdAppUserContext = @IdAppUserContext	
+	
 	SELECT @TemplateHeaderRegionLogo = TemplateHeaderLogo
 		,@Disclaimer = Disclaimer
 	FROM Configuration_Region_Feature
@@ -178,11 +166,9 @@ BEGIN
 		,ProfileRoundelImageUrl = ISNULL(ap.ProfileRoundelImageUrl, ap.ProfileImageUrl)
 		,ExchangeAutoSyncEnabled = ae.ExchangeAutoSyncEnabled
 		,DATEPART(YYYY, GETDATE()) AS [Year]
-		,paw.Id AS PAWIdAgent
-		,@Disclaimer AS Disclaimer
+		,paw.Id AS PAWIdAgent 
 	FROM UserIdentification
-	INNER JOIN dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
-		AND ActiveContext = 1
+	INNER JOIN dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser AND ActiveContext = 1
 	LEFT JOIN dbo.AppUser_GoogleSync ag WITH (NOLOCK) ON a.IdAppUser = ag.IdAppUser
 	LEFT JOIN dbo.AppUser_ExchangeSync ae WITH (NOLOCK) ON a.IdAppUser = ae.IdAppUser
 	LEFT JOIN dbo.Configuration_Feature b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup

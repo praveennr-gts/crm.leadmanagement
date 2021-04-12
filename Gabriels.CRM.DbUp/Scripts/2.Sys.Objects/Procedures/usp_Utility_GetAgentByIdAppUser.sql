@@ -144,7 +144,7 @@ BEGIN
 			IdAccount = @IdAccount
 			OR IdAccount = 0
 			)
-
+			
 	SELECT @IdWebsite = a.IdWebsite
 		,@ClientIdWebsite = a.ClientIdWebSite
 		,@WebsiteURL = ISNULL(a.WebsiteUrl, '')
@@ -562,7 +562,6 @@ BEGIN
 		END
 	END
 END
-
 GO
 
 GRANT EXEC
