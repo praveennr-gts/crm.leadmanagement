@@ -56,10 +56,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		public async Task<IEnumerable<DeletedContactInfo>> GetBulkContactsByIdContactAsync(
 			IEnumerable<IntValueInfo> idContacts)
 		{
-			return await QueryAsync<DeletedContactInfo>("GetBulkContactsByIdContact",
+			return await QueryAsync<DeletedContactInfo>("usp_CRM_GetBulkContactsByIdContact",
 				new
 				{
-					IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
+					IdContact = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
 						TVPColumnDefinition.IntType)
 				});
 		}
@@ -99,7 +99,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			return await ExecuteAsync("usp_CRM_BulkDeleteContactsExternalSyncId", new
 			{
-				IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
+				IdContact = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
 					TVPColumnDefinition.IntType),
 				ExternalSyncId = externalSyncId,
 				SyncProviderType = syncProviderType
@@ -339,7 +339,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			return await ExecuteAsync("usp_CRM_BulkDeleteContacts", new
 			{
-				IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
+				IdContact = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
 					TVPColumnDefinition.IntType),
 				IdAppUserContext = idAppUserContext,
 				IsAdminMode = isAdminMode,

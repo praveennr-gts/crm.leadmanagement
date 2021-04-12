@@ -171,7 +171,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		public async Task<IEnumerable<Contact>> GetBulkContactsByIdContactAsync(IList<int> idContacts)
 		{
-			var idContactsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idContacts);
+			var idContactsInfo = HelperMethods.ConvertFromIntListToIntValueInfoList(idContacts);
 			var deletedContactInfos = await _contactsDAL.GetBulkContactsByIdContactAsync(idContactsInfo);
 
 			return Mapper.Map<IEnumerable<Contact>>(deletedContactInfos);
