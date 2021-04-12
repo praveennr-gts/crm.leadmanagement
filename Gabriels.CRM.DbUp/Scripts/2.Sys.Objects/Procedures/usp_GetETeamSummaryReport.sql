@@ -19,7 +19,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_GetETeamSummaryReport] @IdAccountGroup INT
 	,@StartDate DATETIME = NULL
 	,@EndDate DATETIME = NULL
 	,@IdAppUserCityRealtyMember INT = NULL
-	,@IdDealStatus INT = NULL
+	,@IdDealStatus INT = 0
 	,@IdRegion INT = NULL
 AS
 BEGIN
@@ -95,7 +95,7 @@ BEGIN
 	SELECT DISTINCT a.Idcontact
 		,b.IdLead
 		,ISNULL(a.FirstName, '') + ' ' + ISNULL(a.LastName, '') AS Name
-		,ISNULL(b.Referral, de.ReferralAmount) AS 'Referral Value'
+		,ISNULL((CONVERT(MONEY, b.Referral)), de.ReferralAmount) AS 'Referral Value'
 		,f.NAME AS 'ContactType'
 	INTO #TotalReferrals
 	FROM Contact a WITH (NOLOCK)
@@ -208,9 +208,9 @@ BEGIN
 				)
 			)
 		AND (
-			ISNULL(@IdDealStatus, '') = ''
+			ISNULL(@IdDealStatus, 0) = 0
 			OR (
-				ISNULL(@IdDealStatus, '') <> ''
+				ISNULL(@IdDealStatus, 0) <> 0
 				AND de.IdDealStatus = @IdDealStatus
 				)
 			)
@@ -339,9 +339,9 @@ BEGIN
 				)
 			)
 		AND (
-			ISNULL(@IdDealStatus, '') = ''
+			ISNULL(@IdDealStatus, 0) = 0
 			OR (
-				ISNULL(@IdDealStatus, '') <> ''
+				ISNULL(@IdDealStatus, 0) <> 0
 				AND de.IdDealStatus = @IdDealStatus
 				)
 			)
