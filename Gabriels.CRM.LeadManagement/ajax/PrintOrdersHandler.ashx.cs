@@ -2,6 +2,7 @@
 using System;
 using System.Threading.Tasks;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.PrintManager;
 
 namespace LeadManagement.ajax
 {
@@ -12,7 +13,7 @@ namespace LeadManagement.ajax
 	{
 		internal const string ViewAll = "ViewAll";
 		private const string UpdatePrintOrderStatus = "UpdatePrintOrderStatus";
-
+		public IPrintManagerBL PrintManagerBL { get; set; }
 #pragma warning disable 1998
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 #pragma warning restore 1998
@@ -21,7 +22,7 @@ namespace LeadManagement.ajax
 			{
 				case ViewAll:
 				{
-					var printOrders = PrintController.GetPrintOrders();
+					var printOrders = await PrintManagerBL.GetPrintOrdersAsync();
 					return new ProcessActionResult
 					{
 						Status = true,
@@ -32,7 +33,7 @@ namespace LeadManagement.ajax
 
 				case UpdatePrintOrderStatus:
 				{
-					var status = PrintController.UpdatePrintOrderStatus(
+					var status = await PrintManagerBL.UpdatePrintOrderStatusAsync(
 						ActionParameters.GetInt("IdPrintOrder"));
 					return new ProcessActionResult
 					{

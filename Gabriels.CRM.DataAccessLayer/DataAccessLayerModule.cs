@@ -89,9 +89,11 @@ using Gabriels.CRM.DataAccessLayerContracts.Templates;
 using Gabriels.CRM.DataAccessLayerContracts.Views;
 using Module = Autofac.Module;
 using Gabriels.CRM.DataAccessLayer.Lead;
+using Gabriels.CRM.DataAccessLayer.PrintManager;
 using Gabriels.CRM.DataAccessLayerContracts.Lead;
 using Gabriels.CRM.DataAccessLayerContracts.WebsiteSettings;
 using Gabriels.CRM.DataAccessLayer.WebsiteSettings;
+using Gabriels.CRM.DataAccessLayerContracts.PrintManager;
 
 using Gabriels.CRM.DataAccessLayer.Sharing;
 using Gabriels.CRM.DataAccessLayerContracts.Sharing;
@@ -166,6 +168,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<LeadReferralDAL>().As<ILeadReferralDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<LeadUpdateRequestDAL>().As<ILeadUpdateRequestDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<LeadDAL>().As<ILeadDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<PrintManagerDAL>().As<IPrintManagerDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<SharingDAL>().As<ISharingDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<WorkflowDAL>().As<IWorkflowDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);			
 
