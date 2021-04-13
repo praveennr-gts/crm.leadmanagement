@@ -220,6 +220,7 @@
     <Compile Include="Sharing\ShareOption.cs" />
     <Compile Include="Sharing\ShareUser.cs" />
     <Compile Include="Sharing\SharingRule.cs" />
+    <Compile Include="Teams\Agent.cs" />
     <Compile Include="Teams\Team.cs" />
     <Compile Include="Templates\EmailTemplate.cs" />
     <Compile Include="Templates\Template.cs" />

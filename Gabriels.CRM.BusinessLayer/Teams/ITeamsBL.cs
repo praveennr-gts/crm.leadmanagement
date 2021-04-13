@@ -11,5 +11,6 @@ namespace Gabriels.CRM.BusinessLayer.Teams
 	public interface ITeamsBL
 	{
 		Task<Tuple<IEnumerable<Team>, int>> GetTeamsAsync(int recordsFrom = 0, int recordsTo = 50, string searchTerm = null, string orderBy = "Name", bool orderAscending = true);
+		Task<IEnumerable<Agent>> GetTeamAgentsByTeamIdAsync(string idTeam);
 	}
 }

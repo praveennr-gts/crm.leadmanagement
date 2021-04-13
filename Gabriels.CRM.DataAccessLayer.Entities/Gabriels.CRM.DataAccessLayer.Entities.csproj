@@ -222,6 +222,7 @@
     <Compile Include="Sharing\ShareOptionInfo.cs" />
     <Compile Include="Sharing\ShareUserInfo.cs" />
     <Compile Include="Sharing\SharingRuleInfo.cs" />
+    <Compile Include="Teams\AgentInfo.cs" />
     <Compile Include="Teams\TeamInfo.cs" />
     <Compile Include="RecordES\Agent\Elements\Video.cs" />
     <Compile Include="RecordES\Base\AgentBroker\Abstract\IRawAgentBrokerRecord.cs" />
