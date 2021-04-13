@@ -1,8 +1,8 @@
-﻿using Gabriels.CRM.BusinessLayer.Entities.Base;
+﻿using Gabriels.CRM.DataAccessLayer.Entities.Base;
 
-namespace Gabriels.CRM.BusinessLayer.Entities.Templates
+namespace Gabriels.CRM.DataAccessLayer.Entities.Sharing
 {
-	public class TemplateSharingRule : IBusinessEntity
+	public class SharingRuleInfo : IEntity
 	{
 		public int Id { get; set; }
 

@@ -77,7 +77,6 @@
 		Update,
 		UpdateCampaignStatus,
 		UpdateEvent,
-		ConvertPortfolioUserToLead,
 
 		GetSearchFilters,
 		GetSuggest,
@@ -303,7 +302,6 @@
 		GetStaticPage,
 		GetCMSWebsiteRedirect,
 		DeleteListingNote,
-		GetMPSEmailById,
 		GetQuickSearchResults,
 		GetQueueDripEmailPending,
 		UpdateQueueDripEmail,

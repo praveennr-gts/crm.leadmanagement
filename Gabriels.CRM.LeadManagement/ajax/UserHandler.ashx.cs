@@ -88,6 +88,10 @@ namespace LeadManagement.ajax
 
 		private const string SetHelpVisibility = "SetHelpVisibility";
 
+		private const string GetSharingFilterRegions = "GetSharingFilterRegions";
+		private const string GetSharingFilterOffices = "GetSharingFilterOffices";
+		private const string GetSharingFilterRoles = "GetSharingFilterRoles";
+
 		public IAccountBL AccountBL { get; set; }
 		public IAdminToolSSOBL AdminToolSingleSignOnBl { get; set; }
 		public IWelcomeCardsBL WelcomeCardsBL { get; set; }
@@ -697,7 +701,7 @@ namespace LeadManagement.ajax
 				case AllowSiteSetup:
 				{
 					var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
-					var agents = TeamController.GetTeamAgentsByTeamId("2");
+					var agents = await TeamsBL.GetTeamAgentsByTeamIdAsync("2");
 					var agentInfo = agents.FirstOrDefault(agent => agent.AgentId == currentUser.IdUser);
 					return new ProcessActionResult
 					{
@@ -713,7 +717,7 @@ namespace LeadManagement.ajax
 				case GetTeamAgentsByTeamId:
 				{
 					var idTeam = ActionParameters.GetString("idTeam");
-					var teamAgents = TeamController.GetTeamAgentsByTeamId(idTeam);
+					var teamAgents = await TeamsBL.GetTeamAgentsByTeamIdAsync(idTeam);
 					//return new ProcessActionResult { Status = true, Data = new { teamAgents = teamAgents.Select(A => A.AgentId).ToArray() } };
 					return new ProcessActionResult
 					{
@@ -1245,6 +1249,77 @@ namespace LeadManagement.ajax
 				}
 
 				#endregion
+
+				#region Sharing Filters - Workflows and Templates
+				case GetSharingFilterRegions:
+					{
+						var res = new ProcessActionResult();
+
+						try
+						{
+							var searchTerm = ActionParameters.GetString("searchTerm") ?? string.Empty;
+							var resultCount = ActionParameters.GetIntOrNull("resultCount") ?? 20;
+
+							var regions = await AccountBL.GetRegionsBySearchTermAsync(searchTerm, resultCount);
+
+							res.Data = regions;
+							res.Status = true;
+						}
+						catch (Exception ex)
+						{
+							res.Message = ex.Message;
+							res.Status = false;
+						}
+
+						return res;
+					}
+				case GetSharingFilterOffices:
+					{
+						var res = new ProcessActionResult();
+
+						try
+						{
+							var searchTerm = ActionParameters.GetString("searchTerm") ?? string.Empty;
+							var resultCount = ActionParameters.GetIntOrNull("resultCount") ?? 20;
+							var idRegion = ActionParameters.GetIntOrNull("idRegion");
+
+							var offices = await AccountBL.GetOfficesBySearchTermAsync(searchTerm, resultCount, idRegion);
+
+							res.Data = offices;
+							res.Status = true;
+						}
+						catch (Exception ex)
+						{
+							res.Message = ex.Message;
+							res.Status = false;
+						}
+
+						return res;
+					}
+				case GetSharingFilterRoles:
+					{
+						var res = new ProcessActionResult();
+
+						try
+						{
+							var searchTerm = ActionParameters.GetString("searchTerm") ?? string.Empty;
+							var resultCount = ActionParameters.GetIntOrNull("resultCount") ?? 20;
+
+							var userRoles = await AccountBL.GetRolesBySearchTermAsync(searchTerm, resultCount);
+
+							res.Data = userRoles;
+							res.Status = true;
+						}
+						catch (Exception ex)
+						{
+							res.Message = ex.Message;
+							res.Status = false;
+						}
+
+						return res;
+					}
+				#endregion
+
 
 				default:
 				{

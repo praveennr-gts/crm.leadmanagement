@@ -79,6 +79,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<IEnumerable<Agent>> GetAgentsDetailsByIdsAsync(IEnumerable<StringValue> idAgents);
 
+		Task<Dictionary<string, string>> GetBulkAgentEmailByIdAgentAsync(List<string> idAgents);
+
 		Task<string> GetAgentEmailByIdAgentAsync(string idAgent);
 
 		Task<IEnumerable<Agent>> GetAgentsForReportFilterAsync(string searchTerm, int count);

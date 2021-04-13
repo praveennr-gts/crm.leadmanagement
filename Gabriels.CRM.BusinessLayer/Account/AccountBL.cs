@@ -376,6 +376,18 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return agents;
 		}
 
+		public async Task<Dictionary<string, string>> GetBulkAgentEmailByIdAgentAsync(List<string> idAgents)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var idAgentsInfo = idAgents.Select(
+				idAgent => new StringValueInfo {Value = !string.IsNullOrWhiteSpace(idAgent) ? idAgent : user.IdAgent}
+			).ToList().Distinct().ToList();
+
+			var result = await _accountDAL.GetAgentsDetailsByIdsAsync(user.Website.IdWebsite, idAgentsInfo);
+
+			return (Mapper.Map<IEnumerable<Agent>>(result)).ToDictionary(item => item.IdAgent, item => item.AgentEmail??user.Email);
+		}
+
 		public async Task<string> GetAgentEmailByIdAgentAsync(string idAgent)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();

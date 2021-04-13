@@ -219,6 +219,78 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
+		public void Test_BulkDeleteContactsStringAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
+			var listingsDAL = new Mock<IListingsDAL>();
+			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser { Website = new Website() });
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
+				configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
+
+			//Act
+			AsyncTestDelegate testDelegate = async () => await contactsBL.BulkDeleteContactsAsync(It.IsAny<IList<string>>());
+
+			//Assert
+			Assert.DoesNotThrowAsync(testDelegate);
+		}
+
+		[Test]
+		public void Test_BulkDeleteContactsIntAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
+			var listingsDAL = new Mock<IListingsDAL>();
+			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser { Website = new Website() });
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
+				configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
+
+			//Act
+			AsyncTestDelegate testDelegate = async () => await contactsBL.BulkDeleteContactsAsync(It.IsAny<IList<int>>());
+
+			//Assert
+			Assert.DoesNotThrowAsync(testDelegate);
+		}
+
+		[Test]
+		public void Test_DeleteSharedContactsAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
+			var listingsDAL = new Mock<IListingsDAL>();
+			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser { Website = new Website() });
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
+				configurationBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
+
+			//Act
+			AsyncTestDelegate testDelegate = async () => await contactsBL.DeleteSharedContactsAsync(It.IsAny<List<Contact>>());
+
+			//Assert
+			Assert.DoesNotThrowAsync(testDelegate);
+		}
+
+		[Test]
 		public async Task Test_GetContactFamilyMembersByIdContactAsync()
 		{
 			//Arrange
@@ -1619,7 +1691,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			Assert.IsNotNull(result);
 
 		}
-
 		
 		[Test]
 		public async Task Test_AddLeadListingAssociationAsync()

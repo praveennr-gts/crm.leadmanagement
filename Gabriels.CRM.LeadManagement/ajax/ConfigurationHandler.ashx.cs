@@ -42,6 +42,7 @@ namespace LeadManagement.ajax
 		private const string GetAlertTypes = "GetAlertTypes";
 		private const string GetLevelOfInterest = "GetLevelOfInterest";
 		private const string GetLeadTypeByContext = "GetLeadTypeByContext";
+		private const string GetMenuLinks = "GetMenuLinks";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -405,6 +406,17 @@ namespace LeadManagement.ajax
 							Data = new
 							{
 								leadType = leadTypes.Select(lt => new KeyValuePair<string, int>(lt.Name, lt.IdLeadType))
+							}
+						};
+				}
+				case GetMenuLinks:
+				{
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								links = await ConfigurationBL.GetMenuLinksAsync()
 							}
 						};
 				}

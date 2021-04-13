@@ -129,6 +129,7 @@
     <Compile Include="Contacts\ActivityQuestionInfo.cs" />
     <Compile Include="Contacts\ActivityTypeQuestionAnswersInfo.cs" />
     <Compile Include="Contacts\AgentMatchingRentersInfo.cs" />
+    <Compile Include="Contacts\DeletedContactInfo.cs" />
     <Compile Include="Contacts\LevelOfInterestInfo.cs" />
     <Compile Include="Contacts\ListingPreferenceInfo.cs" />
     <Compile Include="Contacts\Constants\ContactTypes.cs" />
@@ -168,6 +169,7 @@
     <Compile Include="Lead\LatestLeadCountInfo.cs" />
     <Compile Include="Lead\LatestLeadMessageInfo.cs" />
     <Compile Include="Lead\LaunchStatusInfo.cs" />
+    <Compile Include="Lead\LeadFlagInfo.cs" />
     <Compile Include="Lead\LeadReferralAgentsInfo.cs" />
     <Compile Include="Lead\LeadReferralCategoryInfo.cs" />
     <Compile Include="Lead\LeadReferralInfo.cs" />
@@ -176,6 +178,7 @@
     <Compile Include="Lead\LeadRoutingInfo.cs" />
     <Compile Include="Lead\LeadRoutingTypeInfo.cs" />
     <Compile Include="Lead\LeadStatsCountInfo.cs" />
+    <Compile Include="Lead\PortfolioUserInfo.cs" />
     <Compile Include="ListingDocuments\ListingDocumentInfo.cs" />
     <Compile Include="ListingNotes\ListingNoteInfo.cs" />
     <Compile Include="ListingSearch\ListingSearchTemplateInfo.cs" />
@@ -193,6 +196,7 @@
     <Compile Include="MassEmail\MassEmailContactStatsInfo.cs" />
     <Compile Include="MassEmail\MassEmailStatsInfo.cs" />
     <Compile Include="MessageCenter\MessageQueueItemInfo.cs" />
+    <Compile Include="PrintManager\PrintOrderInfo.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteDataInfo.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteThemeInfo.cs" />
     <Compile Include="RecordES\Agent\Abstract\IAgentESInfo.cs" />
@@ -215,6 +219,10 @@
     <Compile Include="ServiceProviders\ServiceProviderCategoryInfo.cs" />
     <Compile Include="ServiceProviders\ServiceProviderInfo.cs" />
     <Compile Include="ServiceProviders\ServiceProviderReviewInfo.cs" />
+    <Compile Include="Sharing\ShareOptionInfo.cs" />
+    <Compile Include="Sharing\ShareUserInfo.cs" />
+    <Compile Include="Sharing\SharingRuleInfo.cs" />
+    <Compile Include="Teams\AgentInfo.cs" />
     <Compile Include="Teams\TeamInfo.cs" />
     <Compile Include="RecordES\Agent\Elements\Video.cs" />
     <Compile Include="RecordES\Base\AgentBroker\Abstract\IRawAgentBrokerRecord.cs" />
@@ -331,16 +339,15 @@
     <Compile Include="Saml\IdentityProviderInfo.cs" />
     <Compile Include="Templates\EmailTemplateInfo.cs" />
     <Compile Include="Templates\TemplateInfo.cs" />
-    <Compile Include="Templates\TemplateShareOptionInfo.cs" />
-    <Compile Include="Templates\TemplateShareUserInfo.cs" />
     <Compile Include="Saml\Dotloop\DotloopServiceProviderInfo.cs" />
-    <Compile Include="Templates\TemplateSharingRuleInfo.cs" />
     <Compile Include="Templates\TemplatesTagsInfo.cs" />
     <Compile Include="Templates\ThemeInfo.cs" />
     <Compile Include="Views\FeatureFlagInfo.cs" />
     <Compile Include="Views\ViewFeatureFlagsInfo.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderInfo.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderUserInfo.cs" />
+    <Compile Include="Workflows\WorkflowInfo.cs" />
+    <Compile Include="Workflows\WorkflowTaskInfo.cs" />
     <Compile Include="WebsiteSettings\SiteSettingsInfo.cs" />
   </ItemGroup>
   <ItemGroup>

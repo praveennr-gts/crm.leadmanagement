@@ -123,6 +123,7 @@
     <Compile Include="MarketingAutomation\MarketingAutomationSettingsBLTest.cs" />
     <Compile Include="MessageCenter\MessageCenterBLTest.cs" />
     <Compile Include="MyMarketingMatters\MarketingMattersBLTests.cs" />
+    <Compile Include="PrintManager\PrintManagerBLTest.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteBLTest.cs" />
     <Compile Include="Contacts\MetadataMappers\PropertyTypeMetadataMapperTest.cs" />
     <Compile Include="Contacts\MetadataMappers\PropertyDescriptionTypeMetadataMapperTest.cs" />
@@ -178,6 +179,7 @@
     <Compile Include="Views\ViewsBLTest.cs" />
     <Compile Include="Views\ViewsFeatureFlagsDictionaryProviderTest.cs" />
     <Compile Include="WebsiteSettings\WebsiteSettingsBLTest.cs" />
+    <Compile Include="Workflows\WorkflowsBLTest.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">

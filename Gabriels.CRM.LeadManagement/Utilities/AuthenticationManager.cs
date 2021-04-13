@@ -123,16 +123,19 @@ namespace Gabriels.CRM.LeadManagement
 		private static void AddUserConfiguration(ApplicationUser user)
 		{
 			var configurationBL = Container.Resolve<IConfigurationBL>();
-
+			var leadBL = Container.Resolve<ILeadBL>();
+			
 			var leadType = AsyncPump.Run(() => configurationBL.GetLeadTypeByContextAsync(user));
 			var leadTypeKvp = leadType.Select(t => new KeyValuePair<string, int>(t.Name, t.IdLeadType));
 
+			var leadFlag = AsyncPump.Run(()=> leadBL.GetLeadFlagAsync(user.IdAccount, user.IdAccountGroup));
+			var leadFlagKvp = leadFlag.Select(t => new KeyValuePair<string, string>(t.LabelClass, t.LeadFlag));
 			var statuses = AsyncPump.Run(() => configurationBL.GetContactStatusesAsync(user.CurrentContext.IdAppUserContext));
 
 			// add configuration
 			user.Configuration = configurationBL.GetConfiguration(user.UnparsedConfiguration,
 				JToken.FromObject(leadTypeKvp),
-				JToken.FromObject(LeadController.GetLeadFlag(user.IdAccount, user.IdAccountGroup)),
+				JToken.FromObject(leadFlagKvp),
 				JToken.FromObject(
 					statuses.Select(item => new KeyValuePair<string, int>(item.Name, item.IdContactStatus))),
 				LeadManagementHelper.CustomTemplateCollection.ContainsKey(user.Website.IdWebsite)
