@@ -827,6 +827,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				if (string.Compare(user.IdAgent, contact.IdAgent, StringComparison.OrdinalIgnoreCase) == 0)
 				{
+					unsharedContacts.Add(contact);
 					continue;
 				}
 
