@@ -43,11 +43,17 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string exchangeSyncRefreshToken = null, bool? exchangeServerSyncEnabled = null,
 			string exchangeServerEmail = null, string exchangeServerLogin = null, string exchangeServerPassword = null,
 			string exchangeServer = null, string leadRoutingEnabled = null, string instagramUrl = null,
-			string contactEmail = null, string contactMobile = null, string contactWebsite = null,
-			string profileImageUrl = null, string profileRoundelImageUrl = null, decimal? salesGoal = null, decimal? rentalsGoal = null,
-			double? salesCommissionGoal = null, double? rentalsCommissionGoal = null, bool followUpSMS = false,
-			bool followUpEmail = false, bool followUpCalendar = false, bool includeMyListingInDailyQuickLook = false,
-			bool authorizeLogInAs = false, string googleSyncEnabledStartDate = null, bool? exchangeAutoSyncEnabled = null);
+			string primaryEmail = null, string mobilePhone = null, string website = null,
+			string profileImageUrl = null, string profileRoundelImageUrl = null, decimal? salesGoal = null,
+			decimal? rentalsGoal = null, double? salesCommissionGoal = null, double? rentalsCommissionGoal = null,
+			bool followUpSMS = false, bool followUpEmail = false, bool followUpCalendar = false,
+			bool includeMyListingInDailyQuickLook = false, bool authorizeLogInAs = false,
+			string googleSyncEnabledStartDate = null, bool? exchangeAutoSyncEnabled = null,
+			string agentTitle = "", string agentLogo = "", string bio = "", string address1 = "", string address2 = "",
+			string country = "", string state = "", string city = "", string neighborhood = "", string zip = "",
+			string officePhone = "", string homePhone = "", string fax = "", string secondaryEmail = "",
+			string videosWithLanguage = "", string title = "", string previewImage = "", string videoUrl = "",
+			string youtubeUrl = "", string vimeoUrl = "", string pinterestUrl = "");
 
 		Task<bool> SetHelpVisibility(bool confluenceHelpEnabled);
 

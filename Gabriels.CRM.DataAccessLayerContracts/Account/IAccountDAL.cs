@@ -40,11 +40,16 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 			string googleSyncRefreshToken, bool? exchangeSyncEnabled, string exchangeSyncAccessToken,
 			string exchangeSyncExpirationDate, string exchangeSyncRefreshToken, bool? exchangeServerSyncEnabled,
 			string exchangeServerEmail, string exchangeServerLogin, string exchangeServerPassword,
-			string exchangeServer, string leadRoutingEnabled, string instagramUrl, string contactEmail,
-			string contactMobile, string contactWebsite, string profileImageUrl, string profileRoundelImageUrl, decimal? salesGoal,
-			decimal? rentalsGoal, double? salesCommissionGoal, double? rentalsCommissionGoal, bool followUpSMS,
-			bool followUpEmail, bool followUpCalendar, bool includeMyListingInDailyQuickLook,
-			bool authorizeLogInAs = false, string googleSyncEnabledStartDate = null, bool? exchangeFolderEnabled = null);
+			string exchangeServer, string leadRoutingEnabled, string instagramUrl, string primaryEmail,
+			string mobilePhone, string website,
+			string profileImageUrl, string profileRoundelImageUrl, decimal? salesGoal, decimal? rentalsGoal,
+			double? salesCommissionGoal, double? rentalsCommissionGoal, bool followUpSMS, bool followUpEmail,
+			bool followUpCalendar, bool includeMyListingInDailyQuickLook, bool authorizeLogInAs,
+			string googleSyncEnabledStartDate, bool? exchangeFolderEnabled,
+			string agentTitle, string agentLogo, string bio, string address1, string address2, string country,
+			string state, string city, string neighborhood, string zip, string officePhone, string homePhone,
+			string fax, string secondaryEmail, string videosWithLanguage, string title, string previewImage,
+			string videoUrl, string youtubeUrl, string vimeoUrl, string pinterestUrl);
 
 		Task SetHelpVisibility(int idAppUser, bool confluenceHelpEnabled);
 

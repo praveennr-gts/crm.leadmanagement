@@ -120,10 +120,15 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			string exchangeSyncAccessToken, string exchangeSyncExpirationDate, string exchangeSyncRefreshToken,
 			bool? exchangeServerSyncEnabled, string exchangeServerEmail, string exchangeServerLogin,
 			string exchangeServerPassword, string exchangeServer, string leadRoutingEnabled, string instagramUrl,
-			string contactEmail, string contactMobile, string contactWebsite, string profileImageUrl, string profileRoundelImageUrl,
-			decimal? salesGoal, decimal? rentalsGoal, double? salesCommissionGoal, double? rentalsCommissionGoal,
-			bool followUpSMS, bool followUpEmail, bool followUpCalendar, bool includeMyListingInDailyQuickLook,
-			bool authorizeLogInAs, string googleSyncEnabledStartDate, bool? exchangeAutoSyncEnabled)
+			string primaryEmail, string mobilePhone, string website,
+			string profileImageUrl, string profileRoundelImageUrl, decimal? salesGoal, decimal? rentalsGoal,
+			double? salesCommissionGoal, double? rentalsCommissionGoal, bool followUpSMS, bool followUpEmail,
+			bool followUpCalendar, bool includeMyListingInDailyQuickLook, bool authorizeLogInAs,
+			string googleSyncEnabledStartDate, bool? exchangeAutoSyncEnabled,
+			string agentTitle, string agentLogo, string bio, string address1, string address2, string country,
+			string state, string city, string neighborhood, string zip, string officePhone, string homePhone,
+			string fax, string secondaryEmail, string videosWithLanguage, string title, string previewImage,
+			string videoUrl, string youtubeUrl, string vimeoUrl, string pinterestUrl)
 		{
 			return await ExecuteAsync("usp_CRM_UpdateAppUser", new
 			{
@@ -155,9 +160,11 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 
 				LeadRoutingEnabled = leadRoutingEnabled,
 				InstagramUrl = instagramUrl,
-				ContactEmail = contactEmail,
-				ContactMobile = contactMobile,
-				ContactWebsite = contactWebsite,
+
+				PrimaryEmail = primaryEmail,
+				MobilePhone = mobilePhone,
+				Website = website,
+
 				RealtorProfileUrl = realtorProfileUrl,
 				ProfileImageUrl = profileImageUrl,
 				ProfileRoundelImageUrl = profileRoundelImageUrl,
@@ -169,7 +176,31 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				FollowUpEmail = followUpEmail,
 				FollowUpCalendar = followUpCalendar,
 				IncludeMyListingInDailyQuickLook = includeMyListingInDailyQuickLook,
-				AuthorizeLogInAs = authorizeLogInAs
+				AuthorizeLogInAs = authorizeLogInAs,
+
+				AgentTitle = agentTitle,
+				AgentLogo = agentLogo,
+				Bio = bio,
+				Address1 = address1,
+				Address2 = address2,
+				Country = country,
+				State = state,
+				City = city,
+				Neighborhood = neighborhood,
+				Zip = zip,
+
+				OfficePhone = officePhone,
+				HomePhone = homePhone,
+				Fax = fax,
+				SecondaryEmail = secondaryEmail,
+
+				VideosWithLanguage = videosWithLanguage,
+				Title = title,
+				PreviewImage = previewImage,
+				VideoUrl = videoUrl,
+				YoutubeUrl = youtubeUrl,
+				VimeoUrl = vimeoUrl,
+				PinterestUr = pinterestUrl
 			});
 		}
 
