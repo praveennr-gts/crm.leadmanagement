@@ -23,7 +23,7 @@ namespace Gabriels.CRM.BusinessLayer.Teams
 				.ForMember(dst => dst.IsTeamLeader, map => map.ResolveUsing(
 					src => src.IsTeamLeader.Equals("Y")))
 				.ForMember(dst => dst.AgentDecodeSpokenLanguages, map => map.ResolveUsing(
-					src => src.AgentDecodeSpokenLanguages.Equals("Y")))
+					src => src.AgentDecodeSpokenLanguages ?? ""))
 				.ForMember(dst => dst.Active, map => map.ResolveUsing(
 					src => src.Active == 1))
 				.ForMember(dst => dst.IdAppUser, map => map.ResolveUsing(
