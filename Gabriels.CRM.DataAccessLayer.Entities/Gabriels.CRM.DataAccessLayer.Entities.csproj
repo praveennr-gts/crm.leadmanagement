@@ -196,6 +196,7 @@
     <Compile Include="MassEmail\MassEmailContactStatsInfo.cs" />
     <Compile Include="MassEmail\MassEmailStatsInfo.cs" />
     <Compile Include="MessageCenter\MessageQueueItemInfo.cs" />
+    <Compile Include="PrintManager\PrintOrderInfo.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteDataInfo.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteThemeInfo.cs" />
     <Compile Include="RecordES\Agent\Abstract\IAgentESInfo.cs" />

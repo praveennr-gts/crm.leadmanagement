@@ -132,6 +132,7 @@
     <Compile Include="MassEmail\IMassEmailDAL.cs" />
     <Compile Include="MessageCenter\IMessageCenterDAL.cs" />
     <Compile Include="MyMarketingMatters\IMarketingMattersDAL.cs" />
+    <Compile Include="PrintManager\IPrintManagerDAL.cs" />
     <Compile Include="PropertyWebsite\IPropertyWebsiteDAL.cs" />
     <Compile Include="Reports\ITemplateEventDAL.cs" />
     <Compile Include="Saml\IIdentityProviderLoggerDAL.cs" />
