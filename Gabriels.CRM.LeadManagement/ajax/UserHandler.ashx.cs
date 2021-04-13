@@ -830,7 +830,7 @@ namespace LeadManagement.ajax
 						leadRoutingEnabled: ActionParameters.GetString("LeadRoutingEnabled"),
 						primaryEmail: ActionParameters.GetString("PrimaryEmail"),
 						mobilePhone: ActionParameters.GetString("MobilePhone"),
-						website: ActionParameters.GetString("Website"),
+						websiteName: ActionParameters.GetString("Website"),
 						instagramUrl: ActionParameters.GetString("InstagramUrl"),
 						profileImageUrl: ActionParameters.GetString("ProfileImageUrl"),
 						profileRoundelImageUrl: ActionParameters.GetString("ProfileRoundelImageUrl"),
@@ -865,15 +865,7 @@ namespace LeadManagement.ajax
 						youtubeUrl: ActionParameters.GetString("YoutubeUrl"),
 						vimeoUrl: ActionParameters.GetString("VimeoUrl"),
 						pinterestUrl: ActionParameters.GetString("PinterestUrl"));
-
-					// AgentTitle, AgentLogo
-					// Bio(called AgentProfile in the Affinity Admin tool)
-					// Address1, Address2, Country, State, City, Neighborhood, Zip
-					// OfficePhone(read-only), HomePhone, Fax
-					// SecondaryEmail
-					// VideosWithLanguage, Title, PreviewImage, VideoUrl
-					// YoutubeUrl, VimeoUrl, PinterestUrl
-
+					
 					var message = "Error Updating Profile";
 					if (status)
 					{
@@ -1390,9 +1382,9 @@ namespace LeadManagement.ajax
 				ExchangeServerPassword = user.ExchangeServerPassword,
 				ExchangeServer = user.ExchangeServer,
 				InstagramUrl = user.InstagramUrl,
-				ContactEmail = user.ContactEmail,
-				ContactMobile = user.ContactMobile,
-				ContactWebsite = user.ContactWebsite,
+				ContactEmail = user.PrimaryEmail,
+				MobilePhone = user.MobilePhone,
+				Website = user.WebsiteName,
 				LeadRoutingEnabled = user.LeadRoutingEnabled,
 				IdWebsite = user.Website.IdWebsite,
 				TemplateHeaderLogo = user.TemplateHeaderLogo,

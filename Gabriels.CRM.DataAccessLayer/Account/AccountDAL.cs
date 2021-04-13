@@ -120,7 +120,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			string exchangeSyncAccessToken, string exchangeSyncExpirationDate, string exchangeSyncRefreshToken,
 			bool? exchangeServerSyncEnabled, string exchangeServerEmail, string exchangeServerLogin,
 			string exchangeServerPassword, string exchangeServer, string leadRoutingEnabled, string instagramUrl,
-			string primaryEmail, string mobilePhone, string website,
+			string primaryEmail, string mobilePhone, string websiteName,
 			string profileImageUrl, string profileRoundelImageUrl, decimal? salesGoal, decimal? rentalsGoal,
 			double? salesCommissionGoal, double? rentalsCommissionGoal, bool followUpSMS, bool followUpEmail,
 			bool followUpCalendar, bool includeMyListingInDailyQuickLook, bool authorizeLogInAs,
@@ -163,7 +163,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 
 				PrimaryEmail = primaryEmail,
 				MobilePhone = mobilePhone,
-				Website = website,
+				WebsiteName = websiteName,
 
 				RealtorProfileUrl = realtorProfileUrl,
 				ProfileImageUrl = profileImageUrl,
