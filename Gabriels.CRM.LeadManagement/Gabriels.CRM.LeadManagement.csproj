@@ -315,7 +315,6 @@
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="InternalClasses\AgentBlog.cs" />
-    <Compile Include="InternalClasses\AgentInfo.cs" />
     <Compile Include="InternalClasses\AppUserInfo.cs" />
     <Compile Include="InternalClasses\CalendarEvent.cs" />
     <Compile Include="InternalClasses\ChargeCreditCard.cs" />
@@ -330,7 +329,6 @@
     <Compile Include="InternalClasses\ReportController.cs" />
     <Compile Include="InternalClasses\ReportData.cs" />
     <Compile Include="InternalClasses\SSOCredentials.cs" />
-    <Compile Include="InternalClasses\TeamController.cs" />
     <Compile Include="InternalClasses\ShowingsInstructions.cs" />
     <Compile Include="InternalClasses\Template.cs" />
     <Compile Include="InternalClasses\TemplateController.cs" />

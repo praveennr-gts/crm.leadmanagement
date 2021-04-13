@@ -303,6 +303,7 @@
     <Compile Include="ServiceProviders\ServiceProvidersBL.cs" />
     <Compile Include="Tags\AppUserTagsSearcher.cs" />
     <Compile Include="Tags\IAppUserTagsSearcher.cs" />
+    <Compile Include="Teams\TeamsMapper.cs" />
     <Compile Include="WebsiteSettings\IWebsiteSettingsBL.cs" />
     <Compile Include="WebsiteSettings\WebsiteSettingsBL.cs" />
     <Compile Include="Sharing\SharingMapperProfile.cs" />

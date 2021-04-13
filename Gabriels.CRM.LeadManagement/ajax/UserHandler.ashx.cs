@@ -701,7 +701,7 @@ namespace LeadManagement.ajax
 				case AllowSiteSetup:
 				{
 					var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
-					var agents = TeamController.GetTeamAgentsByTeamId("2");
+					var agents = await TeamsBL.GetTeamAgentsByTeamIdAsync("2");
 					var agentInfo = agents.FirstOrDefault(agent => agent.AgentId == currentUser.IdUser);
 					return new ProcessActionResult
 					{
@@ -717,7 +717,7 @@ namespace LeadManagement.ajax
 				case GetTeamAgentsByTeamId:
 				{
 					var idTeam = ActionParameters.GetString("idTeam");
-					var teamAgents = TeamController.GetTeamAgentsByTeamId(idTeam);
+					var teamAgents = await TeamsBL.GetTeamAgentsByTeamIdAsync(idTeam);
 					//return new ProcessActionResult { Status = true, Data = new { teamAgents = teamAgents.Select(A => A.AgentId).ToArray() } };
 					return new ProcessActionResult
 					{
