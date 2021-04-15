@@ -92,26 +92,48 @@ BEGIN
 	FROM #AccountValues
 	WHERE IdNo = 2
 
-	SELECT DISTINCT a.Idcontact
+	SELECT a.IdContact
 		,b.IdLead
-		,ISNULL(a.FirstName, '') + ' ' + ISNULL(a.LastName, '') AS Name
-		,ISNULL((CONVERT(MONEY, b.Referral)), de.ReferralAmount) AS 'Referral Value'
-		,f.NAME AS 'ContactType'
-	INTO #TotalReferrals
+		,a.FirstName
+		,a.LastName
+		,a.AccountHierarchy
+		,a.DateCreated
+		,a.IdAccountGroup
+		,a.IdAccount
+		,b.IdLeadType
+		,a.IdContactStatus
+		,a.IdAgent
+		,b.Referral
+		,a.IdAppUserConsultant
+	INTO #contactreport
 	FROM Contact a WITH (NOLOCK)
 	INNER JOIN Lead b WITH (NOLOCK) ON a.IdContact = b.IdContact
-		AND b.LeadFlag = 'Company Lead'
+	WHERE A.Active = 1
+		AND a.IsAssignedThroughRouting = 1
+		AND a.IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
+		AND a.IdAccount = ISNULL(@IdAccount1, a.IdAccount)
+		AND B.LeadFlag = 'Company Lead'
+		AND CONVERT(VARCHAR, a.DateCreated, 101) >= @StartDate
+		AND CONVERT(VARCHAR, a.DateCreated, 101) <= @EndDate
+
+	SELECT DISTINCT a.Idcontact
+		,a.IdLead
+		,ISNULL(a.FirstName, '') + ' ' + ISNULL(a.LastName, '') AS Name
+		,ISNULL((CONVERT(MONEY, a.Referral)), de.ReferralAmount) AS 'Referral Value'
+		,f.NAME AS 'ContactType'
+	INTO #TotalReferrals
+	FROM #contactreport a WITH (NOLOCK)
 	INNER JOIN ContactTypes e WITH (NOLOCK) ON a.IdContact = e.IdContact
 	INNER JOIN Contact_ContactTypes f WITH (NOLOCK) ON e.IdContactType = f.IdContactType
 	INNER JOIN dbo.Configuration_ContactStatus ls WITH (NOLOCK) ON a.IdContactStatus = ls.IdContactStatus
 		AND ls.IdWebsite = @IdWebsite_Status
-	INNER JOIN dbo.Configuration_LeadTypes lt WITH (NOLOCK) ON b.IdLeadType = lt.IdLeadType
+	INNER JOIN dbo.Configuration_LeadTypes lt WITH (NOLOCK) ON a.IdLeadType = lt.IdLeadType
 	LEFT JOIN dbo.Cache_Agent caa WITH (NOLOCK) ON a.IdAgent = caa.IdAgent
 	LEFT JOIN dbo.Cache_ParentAccounts cpa WITH (NOLOCK) ON caa.IdAccountGroup = cpa.IdAccountGroup
 		AND caa.IdAccount = cpa.IdAccount
 	LEFT JOIN dbo.Appuser apu WITH (NOLOCK) ON a.IdAppUserConsultant = apu.IdAppUser
 	LEFT JOIN dbo.ContactTypes cte WITH (NOLOCK) ON a.IdContact = cte.IdContact
-	LEFT JOIN dbo.Deal de WITH (NOLOCK) ON b.IdLead = de.IdLead
+	LEFT JOIN dbo.Deal de WITH (NOLOCK) ON a.IdLead = de.IdLead
 	LEFT JOIN dbo.ContactPropertyType cpt WITH (NOLOCK) ON a.IdContact = cpt.IdContact
 	LEFT JOIN (
 		SELECT IdContact
@@ -124,11 +146,7 @@ BEGIN
 		AND RowNo = 1
 	LEFT JOIN ContactSecondaryOwners cso WITH (NOLOCK) ON a.IdContact = cso.IdContact
 	LEFT JOIN @AccountHierarchy AH ON AH.IdAccountGroup = a.IdAccountGroup
-	WHERE a.IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
-		AND a.IdAccount = ISNULL(@IdAccount1, a.IdAccount)
-		AND a.Active = 1
-		AND a.IsAssignedThroughRouting = 1
-		AND (
+	WHERE (
 			a.IdAgent IN (
 				SELECT Value
 				FROM @IdAgent
