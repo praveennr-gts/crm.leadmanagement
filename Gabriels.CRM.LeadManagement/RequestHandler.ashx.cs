@@ -116,6 +116,10 @@ namespace LeadManagement
 						{
 							redirectUrl = "contactmanager/buyers";
 						}
+						else if (redirectUrl.Equals("contactmanager-landlords", StringComparison.CurrentCultureIgnoreCase))
+						{
+							redirectUrl = "contactmanager/landlords";
+						}
 						else if (redirectUrl.Equals("contactManager-newly-added-leads", StringComparison.CurrentCultureIgnoreCase))
 						{
 							redirectUrl = "contactmanager/newly-added-leads";
