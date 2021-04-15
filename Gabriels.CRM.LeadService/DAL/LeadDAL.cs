@@ -21,7 +21,7 @@ namespace Gabriels.CRM.LeadService.DAL
 		{
 			return ProcessLeadData(lead.IdWebsite, lead.IdAccount, lead.Name, lead.Email, lead.Phone, lead.Message,
 				lead.ContactIdAgent, lead.IdRecord, lead.IdUser, lead.SEOUrl, lead.Title, lead.Address, lead.PropertyThumbnail,
-				lead.Channel, lead.ListingPrice, (int)lead.RecordType, lead.RequestDateTime, lead.PropertyLink,
+				lead.Channel, lead.PropertyType, lead.Bathroom, lead.Bedroom, lead.ListingPrice, (int)lead.RecordType, lead.RequestDateTime, lead.PropertyLink,
 				appointmentType: lead.AppointmentType, isFromMobileApp: lead.IsFromMobileApp);
 		}
 
@@ -30,7 +30,7 @@ namespace Gabriels.CRM.LeadService.DAL
 
 			ResponseMessage message = ProcessLeadData(lead.IdWebsite, lead.IdAccount, lead.Name, lead.Email, lead.Phone, lead.Message,
 				lead.ContactIdAgent, lead.IdRecord, 0, lead.SEOUrl, lead.Title, lead.Address, lead.PropertyThumbnail,
-				lead.Channel, lead.ListingPrice, 1, null, lead.SEOUrl, 36, lead.ContactDateTime);
+				lead.Channel, lead.PropertyType, lead.Bathroom, lead.Bedroom, lead.ListingPrice, 1, null, lead.SEOUrl, 36, lead.ContactDateTime);
 
 			string strSqlProcedureLog = "";
 
@@ -74,6 +74,9 @@ namespace Gabriels.CRM.LeadService.DAL
 			string address,
 			string propertyThumbnail,
 			string channel,
+			string propertyType,
+			string bathroom,
+			string bedroom,
 			decimal? listingPrice,
 			int recordType,
 			string requestDateTime,
@@ -103,6 +106,9 @@ namespace Gabriels.CRM.LeadService.DAL
 				new SqlParameter("@Address", address),
 				new SqlParameter("@PropertyThumbnail", propertyThumbnail),
 				new SqlParameter("@Channel", channel),
+				new SqlParameter("@Channel", propertyType),
+				new SqlParameter("@Channel", bathroom),
+				new SqlParameter("@Channel", bedroom),
 				new SqlParameter("@ListingPrice", listingPrice),
 				new SqlParameter("@RecordType", recordType),
 				new SqlParameter("@RequestDateTime", requestDateTime),
