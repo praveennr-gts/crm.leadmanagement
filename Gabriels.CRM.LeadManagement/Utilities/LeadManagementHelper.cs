@@ -184,8 +184,8 @@ namespace Gabriels.CRM.LeadManagement
 
 			IDataParameter[] sqlParameters =
 			{
-				new SqlParameter("@IdAccountGroup", user.IdAccountGroup),
-				new SqlParameter("@IdAccount", user.IdAccount),
+				new SqlParameter("@IdAccountGroup", user.CurrentContext.IdAccountGroup),
+				new SqlParameter("@IdAccount", user.CurrentContext.IdAccount),
 				new SqlParameter("@IdUser", user.IdUser),
 				new SqlParameter("@Platform", actionParameters.GetString("platform")),
 				new SqlParameter("@IdRegistration", actionParameters.GetString("idregistration"))

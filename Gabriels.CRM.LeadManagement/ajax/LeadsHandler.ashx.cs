@@ -303,7 +303,7 @@ namespace LeadManagement.ajax
 								leadtypegroups = leadTypes,
 								contactTypeGroups,
 								agents = currentUser.RecordType != RecordType.Agent
-									? (await AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(currentUser.IdAccount, currentUser.IdAgent, null, 50)).Item1
+									? (await AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(currentUser.CurrentContext.IdAccount, currentUser.CurrentContext.IdAgent, null, 50)).Item1
 									.Select(agentData => new { agentData.IdAgent, agentData.AgentName })
 									: null
 							}

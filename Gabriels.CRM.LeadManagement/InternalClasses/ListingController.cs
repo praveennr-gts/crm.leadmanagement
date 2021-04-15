@@ -202,7 +202,7 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			//var idAccount = currentUser.IdAccount;
-			var idAccountGroup = currentUser.IdAccountGroup;
+			var idAccountGroup = currentUser.CurrentContext.IdAccountGroup;
 
 			var jsonMultimedia = actionParameters.GetString("multimedia");
 			//var commentsLong = actionParameters.GetString("CommentsLong");
@@ -392,9 +392,9 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-			string IdAgent = currentUser.IdAgent;
+			int IdAccount = currentUser.CurrentContext.IdAccount;
+			int IdAccountGroup = currentUser.CurrentContext.IdAccountGroup;
+			string IdAgent = currentUser.CurrentContext.IdAgent;
 
 			List<Showing> listingShowings = new List<Showing>();
 			SqlParameter[] parameters =

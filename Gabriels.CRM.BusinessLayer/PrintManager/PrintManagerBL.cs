@@ -34,7 +34,7 @@ namespace Gabriels.CRM.BusinessLayer.PrintManager
 		public async Task<IEnumerable<PrintOrder>> GetPrintOrdersAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var result = await _printManagerDAL.GetPrintOrdersAsync(user.IdAccount, user.IdAccountGroup, user.IdAgent);
+			var result = await _printManagerDAL.GetPrintOrdersAsync(user.CurrentContext.IdAccount, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAgent);
 
 			foreach (var item in result)
 			{

@@ -25,8 +25,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 							$"action=getToken&" +
 							$"section=realestate.listings&" +
 							$"username={user.Email}&" +
-							$"idAccount={(user.IdAccount == 0 ? 1 : user.IdAccount)}&" +
-							$"idAccountGroup={user.IdAccountGroup}&" +
+							$"idAccount={(user.CurrentContext.IdAccount == 0 ? 1 : user.CurrentContext.IdAccount)}&" +
+							$"idAccountGroup={user.CurrentContext.IdAccountGroup}&" +
 							$"idAgent={user.CurrentContext.IdAgent}&" +
 							$"idWebsite={user.Website.ClientIdWebsite}";
 

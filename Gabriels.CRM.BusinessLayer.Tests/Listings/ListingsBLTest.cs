@@ -154,7 +154,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
             pocketListingByPocketListingInfoGetter.Setup(getter => getter.GetPocketListing(It.IsAny<PocketListingInfo>())).Returns(new PocketListing());
 			
 			listingDAL.Setup(dal => dal.CreatePocketListingAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult(1));
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
 
 			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
 
@@ -613,7 +613,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 					Tuple<IEnumerable<PocketListingInfo>, IEnumerable<int>>(new List<PocketListingInfo>(),
 						new List<int>()))));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser {Website = new Website()});
+				.Returns(new ApplicationUser { Website = new Website(), CurrentContext = new Context() });
 
 			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				pocketListingByPocketListingInfoGetter.Object, configurationBL.Object,

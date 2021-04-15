@@ -34,7 +34,7 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 				: new List<string>()).Select(id => new StringValueInfo { Value = id }).ToList();
 
 			return await _leadRoutingDAL.UpdateLeadRoutingConfigurationAsync(leadRouting.Active, routingAgentList,
-				       leadRouting.RoutingMode, user.IdAccount, user.IdAccountGroup, (DateTime)timeModified) > 0;
+				       leadRouting.RoutingMode, user.CurrentContext.IdAccount, user.CurrentContext.IdAccountGroup, (DateTime)timeModified) > 0;
 		}
 
 		public async Task<IEnumerable<FloorDuty>> GetFloorDutyScheduleAsync(DateTime? startDate = null, DateTime? endDate = null)
@@ -44,7 +44,7 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 			var serverEndDate = _timeZoneBL.ConvertToServerTimeZone(endDate, user.UTCOffsetMinutes);
 
 			return Mapper.Map<IEnumerable<FloorDuty>>(
-				await _leadRoutingDAL.GetFloorDutyScheduleAsync(user.IdAccount, user.IdAccountGroup, serverStartDate, serverEndDate));
+				await _leadRoutingDAL.GetFloorDutyScheduleAsync(user.CurrentContext.IdAccount, user.CurrentContext.IdAccountGroup, serverStartDate, serverEndDate));
 		}
 	}
 }
