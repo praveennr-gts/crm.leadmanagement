@@ -200,7 +200,7 @@ BEGIN
 					x.IdAccount = @IdAccount
 					OR x.IdAccount = 0
 					OR x.AccountHierarchy LIKE @AccountHierarchy + '%'
-					OR (@AccountHierarchy LIKE x.AccountHierarchy + '%' AND IsShared = 1)		  
+					OR (@AccountHierarchy LIKE x.AccountHierarchy + '%' AND (IsShared = 1 OR b.IdAppuser is not null))
 					OR (
 							1 = CASE 
 								WHEN ISNULL(ETS.IdAccount, '') <> ''
