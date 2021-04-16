@@ -253,6 +253,21 @@ BEGIN
 				ELSE 1020
 				END
 	END
+	
+	SELECT @FooterCode = Disclaimer
+			,@FooterCodeText = Disclaimer
+		FROM Configuration_Region_Feature
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND IdAccount = @IdAccount
+
+		IF ISNULL(@FooterCode, '') = ''
+			SELECT @FooterCode = Disclaimer
+				,@FooterCodeText = Disclaimer
+			FROM Configuration_Region_Feature
+			WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
+
+		IF ISNULL(@FooterCode, '') <> ''
+			SET @FooterChange = 'Y'
 
 	-----------------------------------------------------------------------------------------------------------------
 	-- Processing

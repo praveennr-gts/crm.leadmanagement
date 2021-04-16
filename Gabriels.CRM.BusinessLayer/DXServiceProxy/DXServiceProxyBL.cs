@@ -23,10 +23,6 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		private static readonly Regex UsZipRegex =
 			new Regex(@"^[0-9]{5}$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-		private static readonly Regex CanRegex =
-			new Regex(@"^[ABCEGHJKLMNPRSTVXY]\d[ABCEGHJKLMNPRSTVWXYZ] ?\d[ABCEGHJKLMNPRSTVWXYZ]\d$",
-				RegexOptions.IgnoreCase | RegexOptions.Compiled);
-
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly IDXServiceProviderBL _dxServiceProvider;
 		private readonly IElasticSearchConfigurationProvider _elasticSearchConfigurationProvider;
@@ -312,7 +308,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			}
 
 			return regionLevels.Contains((int)RegionLevels.Zip) &&
-						  (UsZipRegex.IsMatch(keyword) || CanRegex.IsMatch(keyword))
+						  UsZipRegex.IsMatch(keyword)
 				? await GetRegionsByZipAsync(keyword, useClientIdWebsite)
 				: suggestWithCount
 					? await GetRegionsByNameWithCountAsync(keyword, regionLevels, useClientIdWebsite)

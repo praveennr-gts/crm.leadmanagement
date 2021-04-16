@@ -213,12 +213,14 @@
     <Compile Include="MyMarketingMatters\cXMLResponsePunchOutSetupResponseStartPage.cs" />
     <Compile Include="MyMarketingMatters\cXMLResponseStatus.cs" />
     <Compile Include="MyMarketingMatters\MarketingMatters.cs" />
+    <Compile Include="PrintManager\PrintOrder.cs" />
     <Compile Include="ServiceProviders\ServiceProvider.cs" />
     <Compile Include="ServiceProviders\ServiceProviderCategory.cs" />
     <Compile Include="ServiceProviders\ServiceProviderReview.cs" />
     <Compile Include="Sharing\ShareOption.cs" />
     <Compile Include="Sharing\ShareUser.cs" />
     <Compile Include="Sharing\SharingRule.cs" />
+    <Compile Include="Teams\Agent.cs" />
     <Compile Include="Teams\Team.cs" />
     <Compile Include="Templates\EmailTemplate.cs" />
     <Compile Include="Templates\Template.cs" />

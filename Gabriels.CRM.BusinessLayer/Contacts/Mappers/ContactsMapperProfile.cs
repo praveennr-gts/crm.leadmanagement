@@ -47,9 +47,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<DeletedContactInfo, Contact>()
 				.ForMember(dst => dst.SyncWithResource, map => map.ResolveUsing(src =>
 					src.ReSource != null && !string.IsNullOrWhiteSpace(src.ReSource)))
-				.ForMember(dst => dst.SharedIdAppUsers, map => map.ResolveUsing(src =>
-					HelperMethods.ConvertFromStringListToIntList(src.SharedIdAppUsers
-						.Split(new char[] {','}, StringSplitOptions.RemoveEmptyEntries))))
+				.ForMember(dst => dst.SharedIdAppUsers, map => map.ResolveUsing(src => src.SharedIdAppUsers != null
+					? HelperMethods.ConvertFromStringListToIntList(src.SharedIdAppUsers
+						.Split(new char[] {','}, StringSplitOptions.RemoveEmptyEntries))
+					: new List<int>()))
 				.ForPath(dst => dst.ExternalSyncInfo.ReSource, map => map.MapFrom(src =>
 					src.ReSource != null && !string.IsNullOrWhiteSpace(src.ReSource) ? src.ReSource : null));
 
