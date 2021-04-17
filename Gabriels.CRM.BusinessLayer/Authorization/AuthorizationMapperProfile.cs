@@ -11,7 +11,8 @@ namespace Gabriels.CRM.BusinessLayer.Authorization
 		{
 			CreateMap<PermissionInfo, Permission>();
 			CreateMap<RoleInfo, Role>();
-			CreateMap<ContextInfo, Context>().ForMember(dst => dst.Permissions, map => map.ResolveUsing(src =>
+			CreateMap<ContextAccountInfo, ContextAccount>();
+			CreateMap<ContextInfo, Context>().ForMember(dst => dst.Permissions, map => map.MapFrom((src, dest, result) =>
 			{
 				var permissionsHashSet = new HashSet<string>();
 
@@ -29,7 +30,7 @@ namespace Gabriels.CRM.BusinessLayer.Authorization
 
 				return permissionsHashSet;
 			}));
-			CreateMap<ViewInfo, View>().ForMember(dst => dst.PermissionKeys, map => map.ResolveUsing(src =>
+			CreateMap<ViewInfo, View>().ForMember(dst => dst.PermissionKeys, map => map.MapFrom((src, dest, result) =>
 			{
 				var permissionKeys = new List<string>();
 

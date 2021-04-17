@@ -13,21 +13,21 @@ namespace Gabriels.CRM.BusinessLayer.EWS.Mappers
 		{
 			CreateMap<ContactESInfo, CrmContactInfo>()
 				.ForMember(dst => dst.IdContact,
-					map => map.ResolveUsing(src => src.Id))
+					map => map.MapFrom((src, dest, result) => src.Id))
 				.ForMember(dst => dst.IdAgent,
-					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.IdAgent) ? src.IdAgent : string.Empty))
+					map => map.MapFrom((src, dest, result) => !string.IsNullOrEmpty(src.IdAgent) ? src.IdAgent : string.Empty))
 				.ForMember(dst => dst.DateModified,
-					map => map.ResolveUsing(src => src.Date?.DateModified))
+					map => map.MapFrom((src, dest, result) => src.Date?.DateModified))
 				.ForMember(dst => dst.IdParentContact,
-					map => map.ResolveUsing(src => src.IdParentContact.HasValue ? src.IdParentContact.Value : 0 ))
+					map => map.MapFrom((src, dest, result) => src.IdParentContact.HasValue ? src.IdParentContact.Value : 0 ))
 				.ForMember(dst => dst.IdAccount,
-					map => map.ResolveUsing(src => src.IdAccount))
+					map => map.MapFrom((src, dest, result) => src.IdAccount))
 				.ForMember(dst => dst.IdAccountGroup,
-					map => map.ResolveUsing(src => src.IdAccountGroup))
+					map => map.MapFrom((src, dest, result) => src.IdAccountGroup))
 				.ForMember(dst => dst.Active,
-					map => map.ResolveUsing(src => true))
+					map => map.MapFrom((src, dest, result) => true))
 				.ForMember(dst => dst.Name,
-					map => map.ResolveUsing(src => {
+					map => map.MapFrom((src, dest, result) => {
 						if (!string.IsNullOrEmpty(src.FullName))
 						{
 							return src.FullName;
@@ -48,7 +48,7 @@ namespace Gabriels.CRM.BusinessLayer.EWS.Mappers
 						return string.Empty;
 					}))
 				.ForMember(dst => dst.Email,
-					map => map.ResolveUsing(src =>
+					map => map.MapFrom((src, dest, result) =>
 					{
 						if (src.Emails != null && src.Emails.Any())
 						{
@@ -59,7 +59,7 @@ namespace Gabriels.CRM.BusinessLayer.EWS.Mappers
 						return string.Empty;
 					}))
 					.ForMember(dst => dst.Phone,
-				map => map.ResolveUsing(src =>
+				map => map.MapFrom((src, dest, result) =>
 					{
 						if (src.Phones != null && src.Phones.Any())
 						{

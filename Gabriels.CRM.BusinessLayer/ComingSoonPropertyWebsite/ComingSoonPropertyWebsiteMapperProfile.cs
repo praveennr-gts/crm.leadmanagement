@@ -19,7 +19,7 @@ namespace Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite
 			CreateMap<ListingInfo, Listing>();
 			CreateMap<ComingSoonPropertyWebsiteDataInfo, ComingSoonPropertyWebsiteData>()
 				.ForMember(dst => dst.DateCreated,
-					map => map.ResolveUsing(src => src.DateCreated.HasValue ? src.DateCreated.ToString(): null));
+					map => map.MapFrom((src, dest, result) => src.DateCreated.HasValue ? src.DateCreated.ToString(): null));
 		}
 	}
 }

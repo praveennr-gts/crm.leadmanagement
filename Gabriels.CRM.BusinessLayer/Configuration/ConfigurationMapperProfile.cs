@@ -16,14 +16,14 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			CreateMap<ContactSecondaryOwnerConfigurationInfo, ContactSecondaryOwnerConfiguration>().ReverseMap();
 			CreateMap<UserStatusInfo, UserStatus>();				
 						
-			CreateMap<PropertyPurpose, PropertyPurposeInfo>();			
-			CreateMap<FollowUpLeadConfiguration, FollowUpLeadConfigurationInfo>();
-			CreateMap<WidgetConfiguration, WidgetConfigurationInfo>();
-			CreateMap<ValidatorConfiguration, ValidatorConfigurationInfo>();
-			CreateMap<DocusignConfiguration, DocuSignConfigurationInfo>();
-			CreateMap<ContactManagerColumnsConfiguration, ContactManagerColumnsConfigurationInfo>();
+			CreateMap<PropertyPurposeInfo, PropertyPurpose>().ReverseMap();			
+			CreateMap<FollowUpLeadConfigurationInfo, FollowUpLeadConfiguration>().ReverseMap();
+			CreateMap<WidgetConfigurationInfo, WidgetConfiguration>().ReverseMap();
+			CreateMap<ValidatorConfigurationInfo, ValidatorConfiguration>().ReverseMap();
+			CreateMap<DocuSignConfigurationInfo, DocuSignConfiguration>().ReverseMap();
+			CreateMap<ContactManagerColumnsConfigurationInfo, ContactManagerColumnsConfiguration>().ReverseMap();
 
-			CreateMap<ListingEntryType, ListingEntryTypeInfo>();
+			CreateMap<ListingEntryTypeInfo, ListingEntryType>().ReverseMap();
 		}
 	}
 }

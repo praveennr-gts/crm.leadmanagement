@@ -12,37 +12,37 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 		{
 			CreateMap<TemplateDraftInfo, TemplateDraft>()
 				.ForMember(dst => dst.LastSavedDate,
-					map => map.ResolveUsing(src => src.LastSavedDate.HasValue ? src.LastSavedDate.ToString() : null))
+					map => map.MapFrom((src, dest, result) => src.LastSavedDate.HasValue ? src.LastSavedDate.ToString() : null))
 				.ForMember(dst => dst.TemplateType,
-					map => map.ResolveUsing(src => (TemplateType)src.TemplateType));
+					map => map.MapFrom((src, dest, result) => (TemplateType)src.TemplateType));
 
 			CreateMap<TemplateInfo, Template>()
 				.ForMember(t => t.TemplateFileName,
-					map => map.ResolveUsing(ti => !string.IsNullOrEmpty(ti.TemplatePath) ? ti.TemplatePath.Split('\\').Last() : ti.TemplatePath));
+					map => map.MapFrom(ti => !string.IsNullOrEmpty(ti.TemplatePath) ? ti.TemplatePath.Split('\\').Last() : ti.TemplatePath));
 
 			CreateMap<TemplatesTagsInfo, TemplatesTags>();
 
 			CreateMap<EmailTemplateInfo, EmailTemplate>()
 				.ForMember(dst => dst.DateModified,
-					map => map.ResolveUsing(src => src.DateModified.HasValue ? src.DateModified.ToString() : null))
+					map => map.MapFrom((src, dest, result) => src.DateModified.HasValue ? src.DateModified.ToString() : null))
 				.ForMember(dst => dst.DefaultFromName,
-					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.DefaultFrom) ? src.DefaultFrom : string.Empty));
+					map => map.MapFrom((src, dest, result) => !string.IsNullOrEmpty(src.DefaultFrom) ? src.DefaultFrom : string.Empty));
 
 			CreateMap<ThemeInfo, Theme>()
 				.ForMember(dst => dst.id,
-					map => map.ResolveUsing(src => src.IdTheme))
+					map => map.MapFrom((src, dest, result) => src.IdTheme))
 				.ForMember(dst => dst.title,
-					map => map.ResolveUsing(src => src.Name))
+					map => map.MapFrom((src, dest, result) => src.Name))
 				.ForMember(dst => dst.description,
-					map => map.ResolveUsing(src => src.Description))
+					map => map.MapFrom((src, dest, result) => src.Description))
 				.ForMember(dst => dst.themeGroup,
-					map => map.ResolveUsing(src => src.ThemeGroup))
+					map => map.MapFrom((src, dest, result) => src.ThemeGroup))
 				.ForMember(dst => dst.img,
-					map => map.ResolveUsing(src => src.PreviewImageUrl))
+					map => map.MapFrom((src, dest, result) => src.PreviewImageUrl))
 				.ForMember(dst => dst.font,
-					map => map.ResolveUsing(src => src.Font))
+					map => map.MapFrom((src, dest, result) => src.Font))
 				.ForMember(dst => dst.ThemeFlag,
-					map => map.ResolveUsing(src => src.ThemeFlag));
+					map => map.MapFrom((src, dest, result) => src.ThemeFlag));
 		}
 	}
 }

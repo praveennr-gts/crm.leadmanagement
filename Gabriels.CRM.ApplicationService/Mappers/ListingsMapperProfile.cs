@@ -12,22 +12,22 @@ namespace Gabriels.CRM.ApplicationService.Mappers
 		{
 			CreateMap<ListingES, Listing>()
 				.ForMember(dst => dst.AgentDirectoryPhonePrimaries,
-					map => map.ResolveUsing(src => src.ContactPhonePrimaries))
+					map => map.MapFrom((src, dest, result) => src.ContactPhonePrimaries))
 				.ForMember(dst => dst.AgentDirectoryPhoneSecondaries,
-					map => map.ResolveUsing(src => src.ContactPhoneSecondaries))
+					map => map.MapFrom((src, dest, result) => src.ContactPhoneSecondaries))
 				.ForMember(dst => dst.Photos,
-					map => map.ResolveUsing(src => { return string.Join("^", src.Photos.Select(p => p.Value)); }))
+					map => map.MapFrom((src, dest, result) => { return string.Join("^", src.Photos.Select(p => p.Value)); }))
 				.ForMember(dst => dst.PhotosUrlEncoded,
-					map => map.ResolveUsing(src =>
+					map => map.MapFrom((src, dest, result) =>
 					{
 						return string.Join("^", src.PhotosUrlEncoded.Select(p => p.Value));
 					}))
 				.ForMember(dst => dst.Price, map =>
-					map.ResolveUsing(src => src.PriceUnformatted))
+					map.MapFrom((src, dest, result) => src.PriceUnformatted))
 				.ForMember(dst => dst.RealEstateTaxAnnual, map =>
-					map.ResolveUsing(src => src.RealEstateTaxAnnualUnformatted))
+					map.MapFrom((src, dest, result) => src.RealEstateTaxAnnualUnformatted))
 				.ForMember(dst => dst.RealEstateTaxMonthly, map =>
-					map.ResolveUsing(src => src.RealEstateTaxMonthlyUnformatted));
+					map.MapFrom((src, dest, result) => src.RealEstateTaxMonthlyUnformatted));
 		}
 	}
 }

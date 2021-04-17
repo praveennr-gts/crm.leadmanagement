@@ -9,9 +9,9 @@ namespace Gabriels.CRM.BusinessLayer.ServiceProviders
 		public ServiceProviderMapperProfile()
 		{
 			CreateMap<ServiceProviderInfo, ServiceProvider>()
-				.ForMember(dst => dst.Website, map => map.MapFrom(src =>
+				.ForMember(dst => dst.Website, map => map.MapFrom((src, dest, result) =>
 					!string.IsNullOrEmpty(src.Website) ? src.Website : string.Empty))
-				.ForMember(dst => dst.Active, map => map.MapFrom(src =>
+				.ForMember(dst => dst.Active, map => map.MapFrom((src, dest, result) =>
 					!string.IsNullOrEmpty(src.Active.Trim()) && src.Active.ToUpperInvariant() == "Y"));
 		}
 	}

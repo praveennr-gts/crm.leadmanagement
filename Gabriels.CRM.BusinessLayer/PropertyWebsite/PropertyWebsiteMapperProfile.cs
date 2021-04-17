@@ -17,11 +17,11 @@ namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 		{
 			CreateMap<PropertyWebsiteDataInfo, PropertyWebsiteData>()
 				.ForMember(dst => dst.DateCreated,
-					map => map.ResolveUsing(src => src.DateCreated.ToString(CultureInfo.InvariantCulture)))
+					map => map.MapFrom((src, dest, result) => src.DateCreated.ToString(CultureInfo.InvariantCulture)))
 				.ForMember(dst => dst.DateExpired,
-					map => map.ResolveUsing(src => src.DateExpired.HasValue ? src.DateExpired.Value.ToString(CultureInfo.InvariantCulture) : null))
+					map => map.MapFrom((src, dest, result) => src.DateExpired.HasValue ? src.DateExpired.Value.ToString(CultureInfo.InvariantCulture) : null))
 				.ForMember(dst => dst.RenewedDate,
-					map => map.ResolveUsing(src => src.RenewedDate.HasValue ? src.RenewedDate.Value.ToString(CultureInfo.InvariantCulture) : null));
+					map => map.MapFrom((src, dest, result) => src.RenewedDate.HasValue ? src.RenewedDate.Value.ToString(CultureInfo.InvariantCulture) : null));
 
 			CreateMap<PropertyWebsiteThemeInfo, PropertyWebsiteTheme>();
 		}
