@@ -215,7 +215,7 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.IdentityModel.Tokens">
-      <Version>6.10.0</Version>
+      <Version>6.10.2</Version>
     </PackageReference>
     <PackageReference Include="Moq">
       <Version>4.16.1</Version>

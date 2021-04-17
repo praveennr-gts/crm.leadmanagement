@@ -504,10 +504,10 @@
       <Version>2.4.1</Version>
     </PackageReference>
     <PackageReference Include="Microsoft.IdentityModel.Tokens.Saml">
-      <Version>6.10.0</Version>
+      <Version>6.10.2</Version>
     </PackageReference>
     <PackageReference Include="Microsoft.Net.Compilers">
-      <Version>2.8.2</Version>
+      <Version>3.9.0</Version>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
