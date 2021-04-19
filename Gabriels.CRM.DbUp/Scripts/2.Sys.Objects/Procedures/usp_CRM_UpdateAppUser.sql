@@ -28,9 +28,9 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] @Email VARCHAR(500) = NU
 	,@LeadRoutingEnabled CHAR(1) = NULL
 	,@IdNotificationPreference INT = NULL
 	,@InstagramUrl VARCHAR(500) = NULL
-	,@ContactEmail VARCHAR(500) = NULL
-	,@ContactMobile VARCHAR(500) = NULL
-	,@ContactWebsite VARCHAR(500) = NULL
+	,@PrimaryEmail VARCHAR(500) = NULL
+	,@MobilePhone VARCHAR(500) = NULL
+	,@WebsiteName VARCHAR(500) = NULL
 	,@ProfileImageUrl VARCHAR(MAX) = NULL
 	,@SalesGoal DECIMAL(14, 2) = NULL
 	,@RentalsGoal DECIMAL(14, 2) = NULL
@@ -72,6 +72,27 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] @Email VARCHAR(500) = NU
 	,@ExchangeSyncInboxLastSyncTimeStamp DATETIME = NULL
 	,@ExchangeServerSyncInboxLastModifiedToken VARCHAR(MAX) = NULL
 	,@ExchangeServerSyncInboxLastSyncTimeStamp DATETIME = NULL
+	,@AgentTitle [nvarchar](100) = NULL
+	,@AgentLogo [nvarchar](300) = NULL
+	,@Bio [nvarchar](2000) = NULL
+	,@SecondaryEmail [nvarchar](300) = NULL
+	,@VideosWithLanguage [nvarchar](max) = NULL
+	,@Title [nvarchar](100) = NULL
+	,@PreviewImage [nvarchar](300) = NULL
+	,@VideoUrl [nvarchar](300) = NULL
+	,@YoutubeUrl [nvarchar](300) = NULL
+	,@VimeoUrl [nvarchar](300) = NULL
+	,@PinterestUrl [nvarchar](300) = NULL
+	,@Address1 [nvarchar](200) = NULL
+	,@Address2 [nvarchar](200) = NULL
+	,@Country [nvarchar](200) = NULL
+	,@State [nvarchar](200) = NULL
+	,@City [nvarchar](200) = NULL
+	,@Neighborhood [nvarchar](200) = NULL
+	,@Zip [nvarchar](200) = NULL
+	,@OfficePhone [nvarchar](200) = NULL
+	,@HomePhone [nvarchar](200) = NULL
+	,@Fax [nvarchar](200) = NULL
 AS
 BEGIN
 	DECLARE @IdAppUser INT
@@ -91,9 +112,9 @@ BEGIN
 		,LeadRoutingEnabled = ISNULL(@LeadRoutingEnabled, LeadRoutingEnabled)
 		,IdNotificationPreference = ISNULL(@IdNotificationPreference, IdNotificationPreference)
 		,InstagramUrl = ISNULL(@InstagramUrl, InstagramUrl)
-		,ContactEmail = ISNULL(@ContactEmail, ContactEmail)
-		,ContactMobile = ISNULL(@ContactMobile, ContactMobile)
-		,ContactWebsite = ISNULL(@ContactWebsite, ContactWebsite)
+		,PrimaryEmail = ISNULL(@PrimaryEmail, PrimaryEmail)
+		,MobilePhone = ISNULL(@MobilePhone, MobilePhone)
+		,WebsiteName = ISNULL(@WebsiteName, WebsiteName)
 		,DateUpdated = GETDATE()
 		,SalesGoal = @SalesGoal
 		,RentalsGoal = @RentalsGoal
@@ -104,7 +125,41 @@ BEGIN
 		,FollowUpCalendar = ISNULL(@FollowUpCalendar, FollowUpCalendar)
 		,IncludeMyListingInDailyQuickLook = ISNULL(@IncludeMyListingInDailyQuickLook, IncludeMyListingInDailyQuickLook)
 		,AuthorizeLoginAs = ISNULL(@AuthorizeLoginAs, AuthorizeLoginAs)
+		,AgentTitle = ISNULL(@AgentTitle, AgentTitle)
+		,AgentLogo = ISNULL(@AgentLogo, AgentLogo)
+		,Bio = ISNULL(@Bio, Bio)
+		,SecondaryEmail = ISNULL(@SecondaryEmail, SecondaryEmail)
+		,VideosWithLanguage = ISNULL(@VideosWithLanguage, VideosWithLanguage)
+		,Title = ISNULL(@Title, Title)
+		,PreviewImage = ISNULL(@PreviewImage, PreviewImage)
+		,VideoUrl = ISNULL(@VideoUrl, VideoUrl)
+		,YoutubeUrl = ISNULL(@YoutubeUrl, YoutubeUrl)
+		,VimeoUrl = ISNULL(@VimeoUrl, VimeoUrl)
+		,PinterestUrl = ISNULL(@PinterestUrl, PinterestUrl)
 	WHERE AuthenticationToken = @AuthenticationToken
+
+	UPDATE a 
+	SET Address1 = ISNULL(@Address1, Address1)
+		,Address2 = ISNULL(@Address2, Address2)
+		,Country = ISNULL(@Country, Country)
+		,[State] = ISNULL(@State, [State])
+		,City = ISNULL(@City, City)
+		,Neighborhood = ISNULL(@Neighborhood, Neighborhood)
+		,Zip = ISNULL(@Zip, Zip)
+	FROM AppUser_Addresses a
+	INNER JOIN Appuser b
+	ON a.IdAppuser = b.IdAppuser
+	WHERE b.AuthenticationToken = @AuthenticationToken
+
+	UPDATE a 
+	SET OfficePhone = ISNULL(@OfficePhone, OfficePhone)
+		,HomePhone = ISNULL(@HomePhone, HomePhone)
+		,Fax = ISNULL(@Fax, Fax)
+	FROM AppUser_Phones a
+	INNER JOIN Appuser b
+	ON a.IdAppuser = b.IdAppuser
+	WHERE b.AuthenticationToken = @AuthenticationToken
+
 
 	IF ISNULL(@ProfileImageUrl, '') <> ''
 	BEGIN

@@ -89,6 +89,27 @@ BEGIN
 		,@UserFeatureConfiguration VARCHAR(MAX)
 		,@ProfileRoundelImageUrl VARCHAR(MAX)
 		,@Disclaimer NVARCHAR(MAX)
+		,@AgentTitle [nvarchar] (300)
+		,@AgentLogo [nvarchar] (300)
+		,@Bio [nvarchar] (2000)
+		,@SecondaryEmail [nvarchar] (300)
+		,@VideosWithLanguage [nvarchar] (max)
+		,@Title [nvarchar] (100) 
+		,@PreviewImage [nvarchar] (300)
+		,@VideoUrl [nvarchar] (300)
+		,@YoutubeUrl [nvarchar] (300)
+		,@VimeoUrl [nvarchar] (300)
+		,@PinterestUrl [nvarchar] (300)
+		,@Address1 [nvarchar](200)
+		,@Address2 [nvarchar](200)
+		,@Country [nvarchar](200)
+		,@State [nvarchar](200)
+		,@City [nvarchar](200)
+		,@Neighborhood [nvarchar](200)
+		,@Zip [nvarchar](200)
+		,@OfficePhone [nvarchar](200)
+		,@HomePhone [nvarchar](200)
+		,@Fax [nvarchar](200)
 
 	------------------------------------------------------------------------------------------------  
 	-- Get User  
@@ -111,10 +132,33 @@ BEGIN
 		,@UserFeatureConfiguration = c.Features
 		,@AuthorizeLogInAs = AuthorizeLogInAs
 		,@ProfileRoundelImageUrl = b.ProfileRoundelImageUrl
+		,@AgentTitle = a.AgentTitle
+		,@AgentLogo = a.AgentLogo
+		,@Bio = a.Bio
+		,@SecondaryEmail = a.SecondaryEmail
+		,@VideosWithLanguage = a.VideosWithLanguage
+		,@Title = a.Title
+		,@PreviewImage = a.PreviewImage
+		,@VideoUrl = a.VideoUrl
+		,@YoutubeUrl = a.YoutubeUrl
+		,@VimeoUrl = a.VimeoUrl
+		,@PinterestUrl = a.PinterestUrl
+		,@Address1 = AUA.Address1
+		,@Address2 = AUA.Address2
+		,@Country = AUA.Country
+		,@State = AUA.[State]
+		,@City = AUA.City
+		,@Neighborhood = AUA.Neighborhood
+		,@Zip = AUA.Zip
+		,@OfficePhone = AUP.OfficePhone
+		,@HomePhone = AUP.HomePhone
+		,@Fax = AUP.Fax
 	FROM dbo.AppUser a WITH (NOLOCK)
 	INNER JOIN AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser AND 1=CASE WHEN ac.IsActive=1 THEN 1 ELSE ac.IsDefault END
 	LEFT JOIN dbo.AppUser_ProfileInfo b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	LEFT JOIN dbo.AppUser_Features c WITH (NOLOCK) ON a.IdAppUser = c.IdAppUser
+	LEFT JOIN dbo.AppUser_Addresses AUA WITH (NOLOCK) ON ac.IdAppuserContext = AUA.IdAppuserContext
+	LEFT JOIN dbo.AppUser_Phones AUP WITH (NOLOCK) ON ac.IdAppuserContext = AUP.IdAppuserContext
 	WHERE AuthenticationToken = @AuthenticationToken
 
 	---To get the Agent or Admin office name.   
@@ -343,9 +387,9 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,FirstName = @FirstName
 				,LastName = @LastName
 				,AgentEmail = CASE 
-					WHEN ISNULL(b.ContactEmail, '') = ''
+					WHEN ISNULL(b.PrimaryEmail, '') = ''
 						THEN a.AgentEmail
-					ELSE b.ContactEmail
+					ELSE b.PrimaryEmail
 					END
 				,AgentPhoto = CASE 
 					WHEN ISNULL(@ProfileImageUrl, '') = ''
@@ -355,9 +399,9 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,a.AgentPhonePrimary
 				,a.AgentPhoneOffice
 				,AgentPhoneMobile = CASE 
-					WHEN ISNULL(b.ContactMobile, '') = ''
+					WHEN ISNULL(b.MobilePhone, '') = ''
 						THEN a.AgentPhoneMobile
-					ELSE b.ContactMobile
+					ELSE b.MobilePhone
 					END
 				,AgentAddress = REPLACE(@AgentAddressHTML, '<br/>', '')
 				,AgentAddressStreet = @AgentAddressStreet
@@ -375,11 +419,11 @@ s have earned us a reputation as skilled property consultants with an effective 
 							,4033
 							)
 						AND (
-							B.ContactWebsite LIKE 'http://%'
-							OR B.ContactWebsite LIKE 'www.%'
-							OR B.ContactWebsite LIKE 'https://%'
+							B.WebsiteName LIKE 'http://%'
+							OR B.WebsiteName LIKE 'www.%'
+							OR B.WebsiteName LIKE 'https://%'
 							)
-						THEN B.ContactWebsite
+						THEN B.WebsiteName
 					WHEN a.Agenturl NOT LIKE 'http%'
 						AND ISNULL(a.Agenturl, '') <> ''
 						THEN 'http://' + a.Agenturl + '.' + SUBSTRING(ISNULL(CW.WebsiteURL, ''), 5, LEN(ISNULL(CW.WebsiteURL, '')))
@@ -399,7 +443,11 @@ s have earned us a reputation as skilled property consultants with an effective 
 					ELSE a.Agenturl
 					END
 				,a.AgentProfile
-				,a.AgentTitle
+				,AgentTitle = CASE 
+					WHEN ISNULL(b.AgentTitle, '') = ''
+						THEN a.AgentTitle
+					ELSE b.AgentTitle
+					END
 				,AgentDesignation = CASE 
 					WHEN a.IdAccount = 724
 						AND a.IdAccountGroup = 10 -- Special Logic for Soleil SIR (https://workflow.gabriels.net/browse/SIRSOLEIL-122)  
@@ -421,7 +469,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,TemplateHeaderLogoDark = REPLACE(@TemplateHeaderLogo, 'bright', 'dark')
 				,IdWebsite = @IdWebsite
 				,WebsiteURL = CASE 
-					WHEN ISNULL(b.ContactWebsite, '') = ''						
+					WHEN ISNULL(b.WebsiteName, '') = ''						
 						THEN @WebsiteURL
 					ELSE d.WebsiteURL
 					END
@@ -518,6 +566,26 @@ s have earned us a reputation as skilled property consultants with an effective 
 					END
 				,DATEPART(YYYY, GETDATE()) AS [Year]
 				,@Disclaimer AS Disclaimer	
+				,AgentLogo = @AgentLogo 
+				,Bio = @Bio
+				,SecondaryEmail = @SecondaryEmail
+				,VideosWithLanguage = @VideosWithLanguage
+				,Title = @Title
+				,PreviewImage = @PreviewImage 
+				,VideoUrl = @VideoUrl
+				,YoutubeUrl = @YoutubeUrl 
+				,VimeoUrl = @VimeoUrl
+				,PinterestUrl = @PinterestUrl
+				,Address1 = @Address1
+				,Address2 = @Address2
+				,Country = @Country 
+				,[State] = @State 
+				,City = @City 
+				,Neighborhood = @Neighborhood 
+				,Zip = @Zip 
+				,OfficePhone = @OfficePhone 
+				,HomePhone = @HomePhone 
+				,Fax = @Fax 
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
@@ -642,6 +710,27 @@ s have earned us a reputation as skilled property consultants with an effective 
 					END
 				,DATEPART(YYYY, GETDATE()) AS [Year]
 				,@Disclaimer AS Disclaimer
+				,AgentTitle = @AgentTitle
+				,AgentLogo = @AgentLogo 
+				,Bio = @Bio
+				,SecondaryEmail = @SecondaryEmail
+				,VideosWithLanguage = @VideosWithLanguage
+				,Title = @Title
+				,PreviewImage = @PreviewImage 
+				,VideoUrl = @VideoUrl
+				,YoutubeUrl = @YoutubeUrl 
+				,VimeoUrl = @VimeoUrl
+				,PinterestUrl = @PinterestUrl
+				,Address1 = @Address1
+				,Address2 = @Address2
+				,Country = @Country 
+				,[State] = @State 
+				,City = @City 
+				,Neighborhood = @Neighborhood 
+				,Zip = @Zip 
+				,OfficePhone = @OfficePhone 
+				,HomePhone = @HomePhone 
+				,Fax = @Fax 
 		END
 	END
 END
