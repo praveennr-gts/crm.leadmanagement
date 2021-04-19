@@ -26,7 +26,7 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 						return output;
 					}))
 				.ForMember(dst => dst.Active,
-					map => map.MapFrom((src, dest, result) =>
+					map => map.MapFrom(src =>
 						string.Equals(src.Active, "Y", StringComparison.InvariantCultureIgnoreCase)));
 
 			CreateMap<LeadRoutingTypeInfo, LeadRoutingType>();

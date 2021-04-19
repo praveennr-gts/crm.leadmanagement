@@ -13,11 +13,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 		{
 			CreateMap<ContactESInfo, ContactInfo>()
 				.ForMember(dst => dst.IdContact,
-					map => map.MapFrom((src, dest, result) => src.Id))
+					map => map.MapFrom(src => src.Id))
 				.ForMember(dst => dst.IdAgent,
-					map => map.MapFrom((src, dest, result) => !string.IsNullOrEmpty(src.IdAgent) ? src.IdAgent : string.Empty))
+					map => map.MapFrom(src => !string.IsNullOrEmpty(src.IdAgent) ? src.IdAgent : string.Empty))
 				.ForMember(dst => dst.SubscribedToEmails,
-					map => map.MapFrom((src, dest, result) => src.IsSubscribedToEmails))
+					map => map.MapFrom(src => src.IsSubscribedToEmails))
 				.ForMember(dst => dst.DateCreated,
 					map => map.MapFrom((src, dest, result) => src.Date?.DateCreated))
 				.ForMember(dst => dst.DateModified,
@@ -32,33 +32,33 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					map => map.MapFrom((src, dest, result) => src.Date?.Anniversary))
 				.ForMember(dst => dst.PurchaseDate,
 					map => map.MapFrom((src, dest, result) => src.Date?.PurchaseDate))
-				.ForMember(dst => dst.Company, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.Company, map => map.MapFrom(src =>
 					src.IdCompany.HasValue && src.IdCompany > 0
 						? new ContactCompanyInfo {IdCompany = src.IdCompany}
 						: null))
 				.ForMember(dst => dst.Flag,
 					map => map.MapFrom((src, dest, result) => src.Lead?.Flag))
 				.ForMember(x => x.Preference, opt => opt.Ignore())
-				.ForMember(dst => dst.SharedIdAppUsers, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.SharedIdAppUsers, map => map.MapFrom(src =>
 					HelperMethods.ConvertFromIntListToIntValueInfoList(src.SharedIdAppUsers)));
 
 			CreateMap<EmailESInfo, ContactEmailInfo>()
 				.ForMember(dst => dst.Email,
-					map => map.MapFrom((src, dest, result) => src.Email))
+					map => map.MapFrom(src => src.Email))
 				.ForMember(dst => dst.Primary,
-					map => map.MapFrom((src, dest, result) => src.IsPrimary))
+					map => map.MapFrom(src => src.IsPrimary))
 				.ForMember(dst => dst.Verified,
-					map => map.MapFrom((src, dest, result) => src.IsVerified));
+					map => map.MapFrom(src => src.IsVerified));
 
 			CreateMap<FamilyMemberESInfo, ContactFamilyMemberInfo>()
 				.ForMember(dst => dst.IdContactConverted,
-					map => map.MapFrom((src, dest, result) => src.IdConvertedContact));
+					map => map.MapFrom(src => src.IdConvertedContact));
 
 			CreateMap<PhoneESInfo, ContactPhoneInfo>()
 				.ForMember(dst => dst.Primary,
-					map => map.MapFrom((src, dest, result) => src.IsPrimary))
+					map => map.MapFrom(src => src.IsPrimary))
 				.ForMember(dst => dst.Verified,
-					map => map.MapFrom((src, dest, result) => src.IsVerified));
+					map => map.MapFrom(src => src.IsVerified));
 
 			CreateMap<AddressESInfo, ContactAddressInfo>().ReverseMap();					   
 			CreateMap<AddressESInfo, ContactListingInfo>().ReverseMap();
@@ -73,7 +73,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.MaxSqFtResidential,
 					map => map.MapFrom((src, dest, result) => src.Sqft?.Max))
 				.ForMember(dst => dst.ResidentialBudget,
-					map => map.MapFrom((src, dest, result) => src.Budget));
+					map => map.MapFrom(src => src.Budget));
 
 			CreateMap<CommercialBuyerESInfo, ContactPreferenceInfo>()
 				.ForMember(dst => dst.MinPriceCommercial,
@@ -97,7 +97,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.MaxPercentageOfOffice,
 					map => map.MapFrom((src, dest, result) => src.PercentageOfOffice?.Max))
 				.ForMember(dst => dst.CommercialBudget,
-					map => map.MapFrom((src, dest, result) => src.Budget));
+					map => map.MapFrom(src => src.Budget));
 
 			CreateMap<ListingPreferenceESInfo, ListingPreferenceInfo>()
 				.ForMember(dst => dst.MinPrice,
@@ -119,21 +119,21 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 
 			CreateMap<ContactESInfo, ContactAssignmentInfo>()
 				.ForMember(dst => dst.IdContact,
-					map => map.MapFrom((src, dest, result) => src.Id))
+					map => map.MapFrom(src => src.Id))
 				.ForMember(dst => dst.DateCreated,
-					map => map.MapFrom((src, dest, result) => src.Date.DateCreated))
+					map => map.MapFrom(src => src.Date.DateCreated))
 				.ForMember(dts => dts.FirstName,
-					map => map.MapFrom((src, dest, result) => src.FirstName))
+					map => map.MapFrom(src => src.FirstName))
 				.ForMember(dts => dts.LastName,
-					map => map.MapFrom((src, dest, result) => src.LastName))
+					map => map.MapFrom(src => src.LastName))
 				.ForMember(dts => dts.AgentName,
-					map => map.MapFrom((src, dest, result) => src.AgentName))
+					map => map.MapFrom(src => src.AgentName))
 				.ForMember(dts => dts.DateAssigned,
-					map => map.MapFrom((src, dest, result) => src.Date.DateAssigned))
+					map => map.MapFrom(src => src.Date.DateAssigned))
 				.ForMember(dts => dts.Source,
 					map => map.MapFrom((src, dest, result) => src.Lead?.Type ?? string.Empty))
 				.ForMember(dts => dts.LastActive,
-					map => map.MapFrom((src, dest, result) => src.Date.LastActive));
+					map => map.MapFrom(src => src.Date.LastActive));
 			
 			CreateMap<SecondaryOwnerESInfo, SecondaryOwnerInfo>();
 
@@ -141,17 +141,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 
 			CreateMap<ContactESInfo, ContactFollowUpInfo>()
 				.ForMember(dst => dst.IdContact,
-					map => map.MapFrom((src, dest, result) => src.Id))
+					map => map.MapFrom(src => src.Id))
 				.ForMember(dts => dts.FirstName,
-					map => map.MapFrom((src, dest, result) => src.FirstName))
+					map => map.MapFrom(src => src.FirstName))
 				.ForMember(dts => dts.LastName,
-					map => map.MapFrom((src, dest, result) => src.LastName))
+					map => map.MapFrom(src => src.LastName))
 				.ForMember(dts => dts.LastActive,
-					map => map.MapFrom((src, dest, result) => src.Date.LastActive))
+					map => map.MapFrom(src => src.Date.LastActive))
 				.ForMember(dts => dts.Email,
-					map => map.MapFrom((src, dest, result) => src.Emails != null && src.Emails.Any() ? src.Emails.First().Email : null))
+					map => map.MapFrom(src => src.Emails != null && src.Emails.Any() ? src.Emails.First().Email : null))
 				.ForMember(dts => dts.Phone,
-					map => map.MapFrom((src, dest, result) => src.Phones != null && src.Phones.Any() ? src.Phones.First().Phone : null));
+					map => map.MapFrom(src => src.Phones != null && src.Phones.Any() ? src.Phones.First().Phone : null));
 
 			CreateMap<ContactNoteESInfo, ContactNoteInfo>();
 

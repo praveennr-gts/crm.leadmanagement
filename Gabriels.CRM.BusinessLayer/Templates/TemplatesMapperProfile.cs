@@ -12,9 +12,9 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 		{
 			CreateMap<TemplateDraftInfo, TemplateDraft>()
 				.ForMember(dst => dst.LastSavedDate,
-					map => map.MapFrom((src, dest, result) => src.LastSavedDate.HasValue ? src.LastSavedDate.ToString() : null))
+					map => map.MapFrom(src => src.LastSavedDate.HasValue ? src.LastSavedDate.ToString() : null))
 				.ForMember(dst => dst.TemplateType,
-					map => map.MapFrom((src, dest, result) => (TemplateType)src.TemplateType));
+					map => map.MapFrom(src => (TemplateType)src.TemplateType));
 
 			CreateMap<TemplateInfo, Template>()
 				.ForMember(t => t.TemplateFileName,
@@ -24,25 +24,25 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 
 			CreateMap<EmailTemplateInfo, EmailTemplate>()
 				.ForMember(dst => dst.DateModified,
-					map => map.MapFrom((src, dest, result) => src.DateModified.HasValue ? src.DateModified.ToString() : null))
+					map => map.MapFrom(src => src.DateModified.HasValue ? src.DateModified.ToString() : null))
 				.ForMember(dst => dst.DefaultFromName,
-					map => map.MapFrom((src, dest, result) => !string.IsNullOrEmpty(src.DefaultFrom) ? src.DefaultFrom : string.Empty));
+					map => map.MapFrom(src => !string.IsNullOrEmpty(src.DefaultFrom) ? src.DefaultFrom : string.Empty));
 
 			CreateMap<ThemeInfo, Theme>()
 				.ForMember(dst => dst.id,
-					map => map.MapFrom((src, dest, result) => src.IdTheme))
+					map => map.MapFrom(src => src.IdTheme))
 				.ForMember(dst => dst.title,
-					map => map.MapFrom((src, dest, result) => src.Name))
+					map => map.MapFrom(src => src.Name))
 				.ForMember(dst => dst.description,
-					map => map.MapFrom((src, dest, result) => src.Description))
+					map => map.MapFrom(src => src.Description))
 				.ForMember(dst => dst.themeGroup,
-					map => map.MapFrom((src, dest, result) => src.ThemeGroup))
+					map => map.MapFrom(src => src.ThemeGroup))
 				.ForMember(dst => dst.img,
-					map => map.MapFrom((src, dest, result) => src.PreviewImageUrl))
+					map => map.MapFrom(src => src.PreviewImageUrl))
 				.ForMember(dst => dst.font,
-					map => map.MapFrom((src, dest, result) => src.Font))
+					map => map.MapFrom(src => src.Font))
 				.ForMember(dst => dst.ThemeFlag,
-					map => map.MapFrom((src, dest, result) => src.ThemeFlag));
+					map => map.MapFrom(src => src.ThemeFlag));
 		}
 	}
 }

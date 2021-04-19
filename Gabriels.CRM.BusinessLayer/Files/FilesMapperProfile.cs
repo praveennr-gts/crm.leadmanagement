@@ -14,11 +14,11 @@ namespace Gabriels.CRM.BusinessLayer.Files
 
 			CreateMap<UploadedProtectedFileInfo, UploadedProtectedFile>()
 				.ForMember(dst => dst.DateCreated,
-					map => map.MapFrom((src, dest, result) => src.DateCreated.HasValue ? src.DateCreated.Value.ToString(CultureInfo.InvariantCulture) : string.Empty))
+					map => map.MapFrom(src => src.DateCreated.HasValue ? src.DateCreated.Value.ToString(CultureInfo.InvariantCulture) : string.Empty))
 				.ForMember(dst => dst.PasswordProtected,
-					map => map.MapFrom((src, dest, result) => string.Equals(src.PasswordProtected, "Y", StringComparison.InvariantCultureIgnoreCase)))
+					map => map.MapFrom(src => string.Equals(src.PasswordProtected, "Y", StringComparison.InvariantCultureIgnoreCase)))
 				.ForMember(dst => dst.IdDocumentType,
-					map => map.MapFrom((src, dest, result) => src.IdDocumentType ?? -1));
+					map => map.MapFrom(src => src.IdDocumentType ?? -1));
 		}
 	}
 }

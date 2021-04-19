@@ -9,7 +9,7 @@ namespace Gabriels.CRM.BusinessLayer.WebsiteSettings
 		public WebsiteSettingsMapperProfile()
 		{
 			CreateMap<SiteSettingsInfo, SiteSettings>()
-				.ForMember(dst => dst.Theme, map => map.MapFrom((src, dest, result) => src.ThemeName));
+				.ForMember(dst => dst.Theme, map => map.MapFrom(src => src.ThemeName));
 		}
 	}
 }

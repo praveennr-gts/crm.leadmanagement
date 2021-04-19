@@ -10,7 +10,7 @@ namespace Gabriels.CRM.BusinessLayer.Campaigns
 		public CampaignMapperProfile()
 		{
 			CreateMap<ListingSearchCampaignInfo, ListingSearchCampaign>()
-					.ForMember(dst => dst.SerializedFilters, map => map.MapFrom((src, dest, result) => src.SerializedSearchParameters))
+					.ForMember(dst => dst.SerializedFilters, map => map.MapFrom(src => src.SerializedSearchParameters))
 					.IncludeBase<CampaignInfo, Entities.Campaigns.Campaign>();
 
 		}

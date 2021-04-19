@@ -12,9 +12,9 @@ namespace Gabriels.CRM.ApplicationService.Mappers
 		{
 			CreateMap<ListingES, Listing>()
 				.ForMember(dst => dst.AgentDirectoryPhonePrimaries,
-					map => map.MapFrom((src, dest, result) => src.ContactPhonePrimaries))
+					map => map.MapFrom(src => src.ContactPhonePrimaries))
 				.ForMember(dst => dst.AgentDirectoryPhoneSecondaries,
-					map => map.MapFrom((src, dest, result) => src.ContactPhoneSecondaries))
+					map => map.MapFrom(src => src.ContactPhoneSecondaries))
 				.ForMember(dst => dst.Photos,
 					map => map.MapFrom((src, dest, result) => { return string.Join("^", src.Photos.Select(p => p.Value)); }))
 				.ForMember(dst => dst.PhotosUrlEncoded,
@@ -23,11 +23,11 @@ namespace Gabriels.CRM.ApplicationService.Mappers
 						return string.Join("^", src.PhotosUrlEncoded.Select(p => p.Value));
 					}))
 				.ForMember(dst => dst.Price, map =>
-					map.MapFrom((src, dest, result) => src.PriceUnformatted))
+					map.MapFrom(src => src.PriceUnformatted))
 				.ForMember(dst => dst.RealEstateTaxAnnual, map =>
-					map.MapFrom((src, dest, result) => src.RealEstateTaxAnnualUnformatted))
+					map.MapFrom(src => src.RealEstateTaxAnnualUnformatted))
 				.ForMember(dst => dst.RealEstateTaxMonthly, map =>
-					map.MapFrom((src, dest, result) => src.RealEstateTaxMonthlyUnformatted));
+					map.MapFrom(src => src.RealEstateTaxMonthlyUnformatted));
 		}
 	}
 }

@@ -13,19 +13,19 @@ namespace Gabriels.CRM.BusinessLayer.EWS.Mappers
 		{
 			CreateMap<ContactESInfo, CrmContactInfo>()
 				.ForMember(dst => dst.IdContact,
-					map => map.MapFrom((src, dest, result) => src.Id))
+					map => map.MapFrom(src => src.Id))
 				.ForMember(dst => dst.IdAgent,
-					map => map.MapFrom((src, dest, result) => !string.IsNullOrEmpty(src.IdAgent) ? src.IdAgent : string.Empty))
+					map => map.MapFrom(src => !string.IsNullOrEmpty(src.IdAgent) ? src.IdAgent : string.Empty))
 				.ForMember(dst => dst.DateModified,
 					map => map.MapFrom((src, dest, result) => src.Date?.DateModified))
 				.ForMember(dst => dst.IdParentContact,
-					map => map.MapFrom((src, dest, result) => src.IdParentContact.HasValue ? src.IdParentContact.Value : 0 ))
+					map => map.MapFrom(src => src.IdParentContact.HasValue ? src.IdParentContact.Value : 0 ))
 				.ForMember(dst => dst.IdAccount,
-					map => map.MapFrom((src, dest, result) => src.IdAccount))
+					map => map.MapFrom(src => src.IdAccount))
 				.ForMember(dst => dst.IdAccountGroup,
-					map => map.MapFrom((src, dest, result) => src.IdAccountGroup))
+					map => map.MapFrom(src => src.IdAccountGroup))
 				.ForMember(dst => dst.Active,
-					map => map.MapFrom((src, dest, result) => true))
+					map => map.MapFrom(src => true))
 				.ForMember(dst => dst.Name,
 					map => map.MapFrom((src, dest, result) => {
 						if (!string.IsNullOrEmpty(src.FullName))

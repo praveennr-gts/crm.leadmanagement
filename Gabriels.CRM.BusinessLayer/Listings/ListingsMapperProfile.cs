@@ -54,8 +54,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			CreateMap<ListingDailyQuickLookConfigInfo, ListingDailyQuickLookConfig>();
 
 			CreateMap<ListingAgentInfo, ListingAgent>()
-				.ForMember(dst => dst.AgentUrlDomain, map => map.MapFrom((src, dest, result) => HelperMethods.SetUrlDomain(src.AgentUrl)))
-				.ForMember(dst => dst.AgentOfficeAccountWebsiteUrlDomain, map => map.MapFrom((src, dest, result) => HelperMethods.SetUrlDomain(src.AgentOfficeAccountWebsiteUrl)));
+				.ForMember(dst => dst.AgentUrlDomain, map => map.MapFrom(src => HelperMethods.SetUrlDomain(src.AgentUrl)))
+				.ForMember(dst => dst.AgentOfficeAccountWebsiteUrlDomain, map => map.MapFrom(src => HelperMethods.SetUrlDomain(src.AgentOfficeAccountWebsiteUrl)));
 
 			CreateMap<ListingDataInfo, ListingData>();
 

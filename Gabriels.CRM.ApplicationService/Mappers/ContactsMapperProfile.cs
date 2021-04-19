@@ -12,11 +12,11 @@ namespace Gabriels.CRM.ApplicationService.Mappers
 		{
 			CreateMap<ContactESInfo, Contact>()
 				.ForMember(dst => dst.ContactId,
-					map => map.MapFrom((src, dest, result) => src.Id))
+					map => map.MapFrom(src => src.Id))
 				.ForMember(dst => dst.AgentId,
-					map => map.MapFrom((src, dest, result) => !string.IsNullOrEmpty(src.IdAgent) ? src.IdAgent : string.Empty))
+					map => map.MapFrom(src => !string.IsNullOrEmpty(src.IdAgent) ? src.IdAgent : string.Empty))
 				.ForMember(dst => dst.DateModified,
-					map => map.MapFrom((src, dest, result) => src.Date != null ? src.Date.DateModified : DateTime.MinValue))
+					map => map.MapFrom(src => src.Date != null ? src.Date.DateModified : DateTime.MinValue))
 				.ForMember(dst => dst.Email,
 					map => map.MapFrom((src, dest, result) =>
 					{

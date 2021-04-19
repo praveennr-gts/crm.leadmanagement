@@ -20,8 +20,8 @@ namespace Gabriels.CRM.BusinessLayer.Teams
 					src => src.AgentEmail ?? ""))
 				.ForMember(dst => dst.IdTeam, map => map.MapFrom(
 					src => src.IdTeam ?? "0"))
-				.ForMember(dst => dst.TeamName, map => map.MapFrom((src, dest, result) => string.Empty))
-				.ForMember(dst => dst.Token, map => map.MapFrom((src, dest, result) => string.Empty))
+				.ForMember(dst => dst.TeamName, map => map.MapFrom(src => string.Empty))
+				.ForMember(dst => dst.Token, map => map.MapFrom(src => string.Empty))
 				.ForMember(dst => dst.IsTeamLeader, map => map.MapFrom(
 					src => src.IsTeamLeader.Equals("Y")))
 				.ForMember(dst => dst.AgentDecodeSpokenLanguages, map => map.MapFrom(

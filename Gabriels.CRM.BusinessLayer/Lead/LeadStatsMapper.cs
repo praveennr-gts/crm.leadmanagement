@@ -15,18 +15,18 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 			CreateMap<LatestLeadCountInfo, LatestLeadCount>();
 			CreateMap<LeadTypeInfo, LeadType>();
 			CreateMap<ActivitySummaryInfo, ActivitySummary>()
-				.ForMember(dst => dst.Name, map => map.MapFrom((src, dest, result) => src.AgentNameFirst))
-				.ForMember(dst => dst.Activity, map => map.MapFrom((src, dest, result) => src.Description))
-				.ForMember(dst => dst.Count, map => map.MapFrom((src, dest, result) => src.ActivityCount));
+				.ForMember(dst => dst.Name, map => map.MapFrom(src => src.AgentNameFirst))
+				.ForMember(dst => dst.Activity, map => map.MapFrom(src => src.Description))
+				.ForMember(dst => dst.Count, map => map.MapFrom(src => src.ActivityCount));
 			CreateMap<LaunchStatusInfo, LaunchStatus>();
 			CreateMap<LatestLeadMessageInfo, LatestLeadMessage>()
 				.ForMember(dst => dst.Name, map => map.MapFrom(
 					src => string.IsNullOrEmpty(src.Name.Trim()) ? "[no name]" : src.Name.Trim()))
 				.ForMember(dst => dst.RecordType, map => map.MapFrom(
 					src => (RecordType)src.RecordType))
-				.ForMember(dst => dst.IdRecord, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.IdRecord, map => map.MapFrom(src =>
 					(RecordType)src.RecordType == RecordType.Listing ? src.IdRecord : string.Empty))
-				.ForMember(dst => dst.Title, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.Title, map => map.MapFrom(src =>
 					(RecordType)src.RecordType == RecordType.Listing ? src.Title : string.Empty))
 				.ForMember(dst => dst.LeadAggregationSource, map => map.MapFrom(
 					(src, dest, result) =>
