@@ -873,9 +873,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task UpdateLastActiveDateAsync(int idContact, DateTime dateTime)
 		{
-			await UpdatePartialAsync<ContactESInfo>(idContact, new ContactESInfo
+			await UpdatePartialAsync<ContactESInfo>(idContact, new 
 			{
-				Date = new DateContainerESInfo { LastActive = dateTime }
+				Date = new { LastActive = dateTime }
 			});
 		}
 

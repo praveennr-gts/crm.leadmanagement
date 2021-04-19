@@ -52,7 +52,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("isSubscribedToEmails", DefaultValueHandling = DefaultValueHandling.Include)]
 		public bool? IsSubscribedToEmails { get; set; }
 
-		[JsonProperty("unsubscribedFrom")]
+		[JsonProperty("unsubscribedFrom", DefaultValueHandling = DefaultValueHandling.Include)]
 		public IEnumerable<string> UnsubscribedFrom { get; set; }
 
 		[JsonProperty("consultant")]
