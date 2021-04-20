@@ -80,7 +80,7 @@ BEGIN
 	INNER JOIN Contact C WITH (NOLOCK) ON L.IdContact = C.IdContact
 	INNER JOIN [vw_AppUser_AppUserContexts] AU WITH (NOLOCK) ON C.Idagent = AU.IdAgent
 		AND C.IdAccountGroup = AU.IdAccountGroup
-	LEFT JOIN Configuration_SavedSearchesListings_Notifications_Appuser CNA ON AU.IdAppuser = CNA.IdAppuser AND AU.IdAgent = CNA.IdAgent
+	LEFT JOIN Configuration_SavedSearchesListings_Notifications_DeactivateUser CNA ON AU.IdAppuser = CNA.IdAppuser AND AU.IdAgent = CNA.IdAgent
 	LEFT JOIN dbo.Configuration_AccountGroupCRMUrlAssociation CU WITH (NOLOCK) ON CU.IdAccountGroup = C.IdAccountGroup
 		AND (
 			CU.IdAccount = C.IdAccount
