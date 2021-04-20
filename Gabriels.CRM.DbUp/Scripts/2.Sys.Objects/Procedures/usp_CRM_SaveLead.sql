@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
+CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@IdAccount INT
 	,@Name NVARCHAR(100)
 	,@Email NVARCHAR(150)
@@ -41,6 +38,9 @@ ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@IdMLS NVARCHAR(100) = NULL
 	,@Notes NVARCHAR(MAX) = NULL
 	,@ContactTypeName VARCHAR(300) = NULL
+	,@PropertyType VARCHAR(50) = NULL
+	,@Bathroom VARCHAR(50) = NULL
+	,@Bedroom VARCHAR(50) = NULL
 AS
 BEGIN
 	-------------------------------------------------------------------------------------------------------------------------
@@ -1290,6 +1290,9 @@ BEGIN
 					,IdLogMPSEmail
 					,AppointmentType
 					,IdMLS
+					,PropertyType
+					,Bedroom
+					,Bathroom
 					)
 				VALUES (
 					@IdLead
@@ -1302,6 +1305,9 @@ BEGIN
 					,@IdLogMPSEmail
 					,@AppointmentType
 					,@IdMLS
+					,@PropertyType
+					,@Bedroom
+					,@Bathroom
 					)
 
 				SET @LeadRecordAssociation = 1
@@ -1548,6 +1554,9 @@ BEGIN
 					,IdLogMPSEmail
 					,AppointmentType
 					,IdMLS
+					,PropertyType
+					,Bedroom
+					,Bathroom
 					)
 				VALUES (
 					@IdLead
@@ -1560,6 +1569,9 @@ BEGIN
 					,@IdLogMPSEmail
 					,@AppointmentType
 					,@IdMLS
+					,@PropertyType
+					,@Bedroom
+					,@Bathroom
 					)
 			END
 

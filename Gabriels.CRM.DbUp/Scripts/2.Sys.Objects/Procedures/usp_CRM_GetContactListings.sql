@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetContactListings] @IdLead INT
+CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_GetContactListings] @IdLead INT
 AS
 BEGIN
 	--08/21/15: Adjust DateCreated with UTC offset for display
@@ -22,28 +22,30 @@ BEGIN
 					c.Title = ''
 					AND b.RecordType = 3
 					)
-				THEN ISNULL(f.WebsiteName, 'Broker Inquiry - General')			
+				THEN ISNULL(f.WebsiteName, 'Broker Inquiry - General')
 			ELSE ISNULL(c.Title, '')
 			END
 		,Channel = ISNULL(c.Channel, '')
 		,PropertyLink = CASE 
-				WHEN ISNULL(b.ReferrerUrl, '') <> ''
+			WHEN ISNULL(b.ReferrerUrl, '') <> ''
 				THEN b.ReferrerUrl
-				WHEN ISNULL(b.ReferrerUrl, '') = ''
+			WHEN ISNULL(b.ReferrerUrl, '') = ''
 				THEN c.PropertyLink
-				ELSE COALESCE(b.ReferrerUrl, c.PropertyLink, '') END
+			ELSE COALESCE(b.ReferrerUrl, c.PropertyLink, '')
+			END
 		,-- Change all notification to display origination url
 		RecordType = b.RecordType
 		,ReferrerUrl = CASE 
-				WHEN ISNULL(b.ReferrerUrl, '') <> ''
+			WHEN ISNULL(b.ReferrerUrl, '') <> ''
 				THEN b.ReferrerUrl
-				WHEN ISNULL(b.ReferrerUrl, '') = ''
+			WHEN ISNULL(b.ReferrerUrl, '') = ''
 				THEN c.PropertyLink
-				ELSE COALESCE(b.ReferrerUrl, c.PropertyLink, '') END
+			ELSE COALESCE(b.ReferrerUrl, c.PropertyLink, '')
+			END
 		,[Message] = REPLACE(b.[Message], '\n', '<br/>') + ISNULL('<br/>Request Appointment: ' + REPLACE(REPLACE(NULLIF(b.RequestDateTime, ''), '^', ', '), '|', ' - '), '')
 		,DateCreated = CONVERT(VARCHAR, b.DateCreated, 20)
 		,IdLogMPSEmail = ISNULL(b.IdLogMPSEmail, 0)
-		,SeoURL = CASE
+		,SeoURL = CASE 
 			WHEN ISNULL(b.ReferrerUrl, '') <> ''
 				THEN b.ReferrerUrl
 			WHEN c.IdRecord LIKE '%-%'
@@ -53,7 +55,10 @@ BEGIN
 				THEN c.PropertyLink
 			ELSE COALESCE(b.ReferrerUrl, c.PropertyLink, '')
 			END
-			,IdEntryType = ISNULL(b.IdEntryType, 1)
+		,IdEntryType = ISNULL(b.IdEntryType, 1)
+		,PropertyType = ISNULL(b.PropertyType, '')
+		,Bedroom = ISNULL(b.Bedroom, '')
+		,Bathroom = ISNULL(b.Bathroom, '')
 	FROM dbo.[Lead] a
 	INNER JOIN dbo.LeadRecordAssociation b ON a.IdLead = b.IdLead
 	INNER JOIN dbo.RecordLookup c ON b.IdRecord = c.IdRecord
@@ -70,7 +75,6 @@ BEGIN
 		AND b.Message IS NOT NULL
 	ORDER BY b.DateCreated DESC
 END
-
 GO
 
 GRANT EXEC
