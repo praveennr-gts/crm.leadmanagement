@@ -20,7 +20,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.OfficeLocation, map => map.MapFrom(src => !string.IsNullOrEmpty(src.OfficeLocation) ? src.OfficeLocation : null))
 				.ForMember(dst => dst.Account, map => map.MapFrom(src => src.AccountHierarchy))
 				.ForMember(dst => dst.IsSubscribedToEmails, map => map.MapFrom(src => src.SubscribedToEmails))
-				.ForMember(dst => dst.UnsubscribedFrom, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.UnsubscribedFrom, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (!string.IsNullOrEmpty(src.UnsubscribedFrom))
 						{
@@ -29,16 +30,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 						}
 						return null;
 					})).AfterMap((src, dest) => dest.UnsubscribedFrom = dest.UnsubscribedFrom.Any() ? dest.UnsubscribedFrom : null)
-				.ForMember(dst => dst.Date, map => map.MapFrom(src => new DateContainerESInfo
-				{
-					DateCreated = src.DateCreated,
-					DateModified = src.DateModified,
-					DateAssigned = src.DateAssigned,
-					LastActive = src.LastActive,
-					Birthday = src.Birthday,
-					Anniversary = src.Anniversary,
-					PurchaseDate = src.PurchaseDate
-				}))
+				.ForMember(dst => dst.Date, map => map.MapFrom(
+					src => new DateContainerESInfo
+					{
+						DateCreated = src.DateCreated,
+						DateModified = src.DateModified,
+						DateAssigned = src.DateAssigned,
+						LastActive = src.LastActive,
+						Birthday = src.Birthday,
+						Anniversary = src.Anniversary,
+						PurchaseDate = src.PurchaseDate
+					}))
 				.ForMember(dst => dst.IdCompany, map => map.MapFrom(src => src.Company != null ? src.Company.IdCompany : null))
 				.ForMember(dst => dst.Lead, map => map.MapFrom(src => !string.IsNullOrEmpty(src.Flag) ? new LeadContainerESInfo { Flag = src.Flag } : null))
 				.ForMember(dst => dst.Tags, map => map.MapFrom(src => !src.ContactTags.IsNullOrEmpty() ? src.ContactTags.ConvertAll(item => item.Key) : null))
@@ -57,44 +59,51 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.IsVerified, map => map.MapFrom(src => src.Verified));
 
 			CreateMap<ContactPreferenceInfo, ResidentialBuyerESInfo>()
-				.ForMember(dst => dst.Price, map => map.MapFrom(src => src.MinPriceResidential.HasValue || src.MaxPriceResidential.HasValue ? new DecimalIntervalESInfo
-				{
-					Min = src.MinPriceResidential,
-					Max = src.MaxPriceResidential
-				} : null))
-				.ForMember(dst => dst.Sqft, map => map.MapFrom(src => src.MinSqFtResidential.HasValue || src.MaxSqFtResidential.HasValue ? new DecimalIntervalESInfo
-				{
-					Min = src.MinSqFtResidential,
-					Max = src.MaxSqFtResidential
-				} : null))
+				.ForMember(dst => dst.Price, map => map.MapFrom(
+					src => src.MinPriceResidential.HasValue || src.MaxPriceResidential.HasValue ? new DecimalIntervalESInfo
+					{
+						Min = src.MinPriceResidential,
+						Max = src.MaxPriceResidential
+					} : null))
+				.ForMember(dst => dst.Sqft, map => map.MapFrom(
+					src => src.MinSqFtResidential.HasValue || src.MaxSqFtResidential.HasValue ? new DecimalIntervalESInfo
+					{
+						Min = src.MinSqFtResidential,
+						Max = src.MaxSqFtResidential
+					} : null))
 				.ForMember(dst => dst.Budget, map => map.MapFrom(src => src.ResidentialBudget));
 
 			CreateMap<ContactPreferenceInfo, CommercialBuyerESInfo>()
-				.ForMember(dst => dst.Price, map => map.MapFrom(src => src.MinPriceCommercial.HasValue || src.MaxPriceCommercial.HasValue ? new DecimalIntervalESInfo
-				{
-					Min = src.MinPriceCommercial,
-					Max = src.MaxPriceCommercial
-				} : null))
-				.ForMember(dst => dst.Sqft, map => map.MapFrom(src => src.MinSqFtCommercial.HasValue || src.MaxSqFtCommercial.HasValue ? new DecimalIntervalESInfo
-				{
-					Min = src.MinSqFtCommercial,
-					Max = src.MaxSqFtCommercial
-				} : null))
-				.ForMember(dst => dst.CeilingHeight, map => map.MapFrom(src => src.MinCeilingHeight.HasValue || src.MaxCeilingHeight.HasValue ? new DecimalIntervalESInfo
-				{
-					Min = src.MinCeilingHeight,
-					Max = src.MaxCeilingHeight
-				} : null))
-				.ForMember(dst => dst.CapRate, map => map.MapFrom(src => src.MinCapRate.HasValue || src.MaxCapRate.HasValue ? new DecimalIntervalESInfo
-				{
-					Min = src.MinCapRate,
-					Max = src.MaxCapRate
-				} : null))
-				.ForMember(dst => dst.PercentageOfOffice, map => map.MapFrom(src => src.MinPercentageOfOffice.HasValue || src.MaxPercentageOfOffice.HasValue ? new DecimalIntervalESInfo
-				{
-					Min = src.MinPercentageOfOffice,
-					Max = src.MaxPercentageOfOffice
-				} : null))
+				.ForMember(dst => dst.Price, map => map.MapFrom(
+					src => src.MinPriceCommercial.HasValue || src.MaxPriceCommercial.HasValue ? new DecimalIntervalESInfo
+					{
+						Min = src.MinPriceCommercial,
+						Max = src.MaxPriceCommercial
+					} : null))
+				.ForMember(dst => dst.Sqft, map => map.MapFrom(
+					src => src.MinSqFtCommercial.HasValue || src.MaxSqFtCommercial.HasValue ? new DecimalIntervalESInfo
+					{
+						Min = src.MinSqFtCommercial,
+						Max = src.MaxSqFtCommercial
+					} : null))
+				.ForMember(dst => dst.CeilingHeight, map => map.MapFrom(
+					src => src.MinCeilingHeight.HasValue || src.MaxCeilingHeight.HasValue ? new DecimalIntervalESInfo
+					{
+						Min = src.MinCeilingHeight,
+						Max = src.MaxCeilingHeight
+					} : null))
+				.ForMember(dst => dst.CapRate, map => map.MapFrom(
+					src => src.MinCapRate.HasValue || src.MaxCapRate.HasValue ? new DecimalIntervalESInfo
+					{
+						Min = src.MinCapRate,
+						Max = src.MaxCapRate
+					} : null))
+				.ForMember(dst => dst.PercentageOfOffice, map => map.MapFrom(
+					src => src.MinPercentageOfOffice.HasValue || src.MaxPercentageOfOffice.HasValue ? new DecimalIntervalESInfo
+					{
+						Min = src.MinPercentageOfOffice,
+						Max = src.MaxPercentageOfOffice
+					} : null))
 				.ForMember(dst => dst.Budget, map => map.MapFrom(src => src.CommercialBudget));
 
 			CreateMap<ListingPreferenceInfo, ListingPreferenceESInfo>()
@@ -105,8 +114,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 
 			CreateMap<RenterPreferenceInfo, RenterESInfo>()
 				.ForMember(dst => dst.ListingPreferences, map => map.MapFrom(src => src.ListingPreferences ?? new System.Collections.Generic.List<ListingPreferenceInfo>()))
-				.ForMember(dst => dst.Budget, map => map.MapFrom(
-					src => src.Budget));
+				.ForMember(dst => dst.Budget, map => map.MapFrom(src => src.Budget));
 
 			CreateMap<LandlordPreferenceInfo, LandlordESInfo>()
 				.ForMember(dst => dst.ListingPreferences, map => map.MapFrom(src => src.ListingPreferences ?? new System.Collections.Generic.List<ListingPreferenceInfo>()));

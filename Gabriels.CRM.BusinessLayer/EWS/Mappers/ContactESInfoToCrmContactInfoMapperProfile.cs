@@ -17,7 +17,8 @@ namespace Gabriels.CRM.BusinessLayer.EWS.Mappers
 				.ForMember(dst => dst.IdAccount, map => map.MapFrom(src => src.IdAccount))
 				.ForMember(dst => dst.IdAccountGroup, map => map.MapFrom(src => src.IdAccountGroup))
 				.ForMember(dst => dst.Active, map => map.MapFrom(src => true))
-				.ForMember(dst => dst.Name, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.Name, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (!string.IsNullOrEmpty(src.FullName))
 						{
@@ -38,7 +39,8 @@ namespace Gabriels.CRM.BusinessLayer.EWS.Mappers
 						}
 						return string.Empty;
 					}))
-				.ForMember(dst => dst.Email, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.Email, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Emails != null && src.Emails.Any())
 						{
@@ -48,7 +50,8 @@ namespace Gabriels.CRM.BusinessLayer.EWS.Mappers
 						}
 						return string.Empty;
 					}))
-				.ForMember(dst => dst.Phone, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.Phone, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Phones != null && src.Phones.Any())
 						{

@@ -35,9 +35,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 
 			CreateMap<DeletedContactInfo, Contact>()
 				.ForMember(dst => dst.SyncWithResource, map => map.MapFrom(src => src.ReSource != null && !string.IsNullOrWhiteSpace(src.ReSource)))
-				.ForMember(dst => dst.SharedIdAppUsers, map => map.MapFrom(src => src.SharedIdAppUsers != null
-						? HelperMethods.ConvertFromStringListToIntList(src.SharedIdAppUsers
-							.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+				.ForMember(dst => dst.SharedIdAppUsers, map => map.MapFrom(
+					src => src.SharedIdAppUsers != null
+						? HelperMethods.ConvertFromStringListToIntList(src.SharedIdAppUsers.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
 						: new List<int>()))
 				.ForPath(dst => dst.ExternalSyncInfo.ReSource, opt => opt.MapFrom(src => src.ReSource != null && !string.IsNullOrWhiteSpace(src.ReSource) ? src.ReSource : null));
 
@@ -63,15 +63,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 
 			CreateMap<ContactFamilyMemberInfo, ContactFamilyMember>()
 				.ForMember(dst => dst.Birthday, map => map.MapFrom(src => src.Birthday.HasValue ? src.Birthday.ToString() : null))
-				.ForMember(dst => dst.ContactTypeIds, map => map.MapFrom((src, dest, result) =>
-				{
-					var output = new List<int>();
-					if (!string.IsNullOrEmpty(src.ContactsTypes))
+				.ForMember(dst => dst.ContactTypeIds, map => map.MapFrom(
+					(src, dest, result) =>
 					{
-						output = src.ContactsTypes.Split('^').ToList().ConvertAll(int.Parse);
-					}
-					return output;
-				}));
+						var output = new List<int>();
+						if (!string.IsNullOrEmpty(src.ContactsTypes))
+						{
+							output = src.ContactsTypes.Split('^').ToList().ConvertAll(int.Parse);
+						}
+						return output;
+					}));
 			CreateMap<ContactNoteInfo, ContactNote>()
 				.ForMember(dst => dst.DateCreated, map => map.MapFrom(src => src.DateCreated.ToString(CultureInfo.InvariantCulture)));
 
@@ -187,32 +188,34 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 
 			CreateMap<ContactInquiryInfo, ContactInquiry>()
 			.ForMember(dst => dst.RecordType, map => map.MapFrom(src => (RecordType)src.RecordType))
-			.ForMember(dst => dst.Channel, map => map.MapFrom((src, dest, result) =>
-			 {
-				 switch ((RecordType)src.RecordType)
+			.ForMember(dst => dst.Channel, map => map.MapFrom(
+				(src, dest, result) =>
 				 {
-					 case RecordType.Agent:
-						 return "Associates";
-					 case RecordType.Broker:
-						 return "Broker or Office";
-					 case RecordType.Listing:
-						 return src.Channel;
-				 }
-				 return string.Empty;
-			 }))
+					 switch ((RecordType)src.RecordType)
+					 {
+						 case RecordType.Agent:
+							 return "Associates";
+						 case RecordType.Broker:
+							 return "Broker or Office";
+						 case RecordType.Listing:
+							 return src.Channel;
+					 }
+					 return string.Empty;
+				 }))
 			 // .ForMember(dst => dst.IdLeadRecordAssociation, map => map.NullSubstitute(0))
-			 .ForMember(dst => dst.SEOUrl, map => map.MapFrom((src, dest, result) =>
-			 {
-				 switch ((RecordType)src.RecordType)
+			 .ForMember(dst => dst.SEOUrl, map => map.MapFrom(
+				(src, dest, result) =>
 				 {
-					 case RecordType.Agent:
-					 case RecordType.Broker:
-						 return string.IsNullOrEmpty(src.ReferrerUrl) ? string.Empty : src.ReferrerUrl;
-					 case RecordType.Listing:
-						 return src.SeoURL;
-				 }
-				 return string.Empty;
-			 }));
+					 switch ((RecordType)src.RecordType)
+					 {
+						 case RecordType.Agent:
+						 case RecordType.Broker:
+							 return string.IsNullOrEmpty(src.ReferrerUrl) ? string.Empty : src.ReferrerUrl;
+						 case RecordType.Listing:
+							 return src.SeoURL;
+					 }
+					 return string.Empty;
+				 }));
 
 			CreateMap<SavedSearchInfo, SavedSearch>()
 				.ForMember(dst => dst.DisplayTitle, map => map.MapFrom(src => src.Title))
@@ -230,19 +233,20 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					map => map.MapFrom(src => src.HasEmailPreviewData ?? false))
 				.ForMember(dst => dst.Description, map => map.MapFrom(src => src.ActivityDescription))
 				.ForMember(dst => dst.Type, map => map.MapFrom(src => src.ActivityType))
-				.ForMember(dst => dst.DisplayType, map => map.MapFrom((src, dest, result) =>
-				{
-					switch (src.ActivityType)
+				.ForMember(dst => dst.DisplayType, map => map.MapFrom(
+					(src, dest, result) =>
 					{
-						case 1:
-							return $"{src.ActivityDescription} to {src.AgentName}";
-						default:
-							return string.Format("[{0}] {1} {2}",
-								src.AgentName ?? src.ActivityDoneBy, src.ActivityDescription,
-								!string.IsNullOrEmpty(src.ContactName) ? $" - {src.ContactName}" : string.Empty);
-					}
+						switch (src.ActivityType)
+						{
+							case 1:
+								return $"{src.ActivityDescription} to {src.AgentName}";
+							default:
+								return string.Format("[{0}] {1} {2}",
+									src.AgentName ?? src.ActivityDoneBy, src.ActivityDescription,
+									!string.IsNullOrEmpty(src.ContactName) ? $" - {src.ContactName}" : string.Empty);
+						}
 
-				}));
+					}));
 
 			CreateMap<CampaignInfo, Entities.Campaigns.Campaign>()
 				.ForMember(dest => dest.Type, opt => opt.MapFrom(src => (CampaignType)src.Type))

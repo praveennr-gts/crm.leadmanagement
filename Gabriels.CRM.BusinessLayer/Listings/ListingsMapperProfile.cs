@@ -46,10 +46,11 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			CreateMap<CrossMarketingListingShareUserInfo, CrossMarketingListingShareUser>();
 
 			CreateMap<ListingLeadInfo, ListingLead>()
-				.ForMember(dst => dst.Website, map => map.MapFrom((src, dest, result) =>
-				{
-					return new Website(src.IdWebsite, src.WebsiteUrl, src.WebsiteName);
-				}));
+				.ForMember(dst => dst.Website, map => map.MapFrom(
+					(src, dest, result) =>
+					{
+						return new Website(src.IdWebsite, src.WebsiteUrl, src.WebsiteName);
+					}));
 
 			CreateMap<ListingDailyQuickLookConfigInfo, ListingDailyQuickLookConfig>();
 

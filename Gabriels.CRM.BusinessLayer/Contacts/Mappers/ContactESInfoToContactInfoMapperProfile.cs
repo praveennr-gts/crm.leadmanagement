@@ -11,26 +11,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 		public ContactESInfoToContactInfoMapperProfile()
 		{
 			CreateMap<ContactESInfo, ContactInfo>()
-				.ForMember(dst => dst.IdContact,
-					map => map.MapFrom(src => src.Id))
-				.ForMember(dst => dst.IdAgent,
-					map => map.MapFrom(src => !string.IsNullOrEmpty(src.IdAgent) ? src.IdAgent : string.Empty))
-				.ForMember(dst => dst.SubscribedToEmails,
-					map => map.MapFrom(src => src.IsSubscribedToEmails))
-				.ForMember(dst => dst.DateCreated,
-					map => map.MapFrom((src, dest, result) => src.Date?.DateCreated))
-				.ForMember(dst => dst.DateModified,
-					map => map.MapFrom((src, dest, result) => src.Date?.DateModified))
-				.ForMember(dst => dst.DateAssigned,
-					map => map.MapFrom((src, dest, result) => src.Date?.DateAssigned))
-				.ForMember(dst => dst.LastActive,
-					map => map.MapFrom((src, dest, result) => src.Date?.LastActive))
-				.ForMember(dst => dst.Birthday,
-					map => map.MapFrom((src, dest, result) => src.Date?.Birthday))
-				.ForMember(dst => dst.Anniversary,
-					map => map.MapFrom((src, dest, result) => src.Date?.Anniversary))
-				.ForMember(dst => dst.PurchaseDate,
-					map => map.MapFrom((src, dest, result) => src.Date?.PurchaseDate))
+				.ForMember(dst => dst.IdContact, map => map.MapFrom(src => src.Id))
+				.ForMember(dst => dst.IdAgent, map => map.MapFrom(src => !string.IsNullOrEmpty(src.IdAgent) ? src.IdAgent : string.Empty))
+				.ForMember(dst => dst.SubscribedToEmails, map => map.MapFrom(src => src.IsSubscribedToEmails))
+				.ForMember(dst => dst.DateCreated, map => map.MapFrom((src, dest, result) => src.Date?.DateCreated))
+				.ForMember(dst => dst.DateModified, map => map.MapFrom((src, dest, result) => src.Date?.DateModified))
+				.ForMember(dst => dst.DateAssigned, map => map.MapFrom((src, dest, result) => src.Date?.DateAssigned))
+				.ForMember(dst => dst.LastActive, map => map.MapFrom((src, dest, result) => src.Date?.LastActive))
+				.ForMember(dst => dst.Birthday, map => map.MapFrom((src, dest, result) => src.Date?.Birthday))
+				.ForMember(dst => dst.Anniversary, map => map.MapFrom((src, dest, result) => src.Date?.Anniversary))
+				.ForMember(dst => dst.PurchaseDate, map => map.MapFrom((src, dest, result) => src.Date?.PurchaseDate))
 				.ForMember(dst => dst.Company, map => map.MapFrom(src => src.IdCompany.HasValue && src.IdCompany > 0 ? new ContactCompanyInfo {IdCompany = src.IdCompany} : null))
 				.ForMember(dst => dst.Flag, map => map.MapFrom((src, dest, result) => src.Lead?.Flag))
 				.ForMember(x => x.Preference, opt => opt.Ignore())

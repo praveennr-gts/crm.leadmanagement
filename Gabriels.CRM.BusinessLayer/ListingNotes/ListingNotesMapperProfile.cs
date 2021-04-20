@@ -8,7 +8,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingNotes
 	{
 		public ListingNotesMapperProfile()
 		{
-				CreateMap<ListingNoteInfo, ListingNote>();
+			CreateMap<ListingNoteInfo, ListingNote>();
 		}
 	}
 }

@@ -15,15 +15,18 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 		{
 			CreateMap<ListingESInfo, ListingES>()
 				.ForMember(dst => dst.Account, map => map.MapFrom(src => !string.IsNullOrEmpty(src.Account) ? src.Account : string.Empty))
-				.ForMember(dst => dst.AccountEmailBCC, map => map.MapFrom(src => src.Meta != null && src.Meta.Leads != null && src.Meta.Leads.Bcc != null && src.Meta.Leads.Bcc.Length > 0
+				.ForMember(dst => dst.AccountEmailBCC, map => map.MapFrom(
+					src => src.Meta != null && src.Meta.Leads != null && src.Meta.Leads.Bcc != null && src.Meta.Leads.Bcc.Length > 0
 					? string.Join("^", src.Meta.Leads.Bcc)
 					: string.Empty))
-				.ForMember(dst => dst.AccountEmailLeadType, map => map.MapFrom(src => src.Meta != null && src.Meta.Leads != null && !string.IsNullOrEmpty(src.Meta.Leads.Type)
+				.ForMember(dst => dst.AccountEmailLeadType, map => map.MapFrom(
+					src => src.Meta != null && src.Meta.Leads != null && !string.IsNullOrEmpty(src.Meta.Leads.Type)
 					? src.Meta.Leads.Type
 					: string.Empty))
 				.ForMember(dst => dst.AddrCity, map => map.MapFrom(src => src.Addresses != null && src.Addresses.Length > 0 && src.Addresses[0].City.Value != null ? src.Addresses[0].City.Value : string.Empty))
 				.ForMember(dst => dst.AddrCountry, map => map.MapFrom(src => src.Addresses != null && src.Addresses.Length > 0 && src.Addresses[0].Country.Value != null ? src.Addresses[0].Country.Value : string.Empty))
-				.ForMember(dst => dst.AddrCounty, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.AddrCounty, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Addresses != null && src.Addresses.Length > 0)
 						{
@@ -31,7 +34,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return string.Empty;
 					}))
-				.ForMember(dst => dst.AddrCountyPrimary, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.AddrCountyPrimary, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Addresses != null && src.Addresses.Length > 0)
 						{
@@ -43,7 +47,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					}))
 				.ForMember(dst => dst.AddrCrossStreet, map => map.MapFrom(src => src.Addresses != null && src.Addresses.Length > 0 && src.Addresses[0].CrossStreet != null ? src.Addresses[0].CrossStreet : string.Empty))
 				.ForMember(dst => dst.AddrDisplay, map => map.MapFrom(src => src.Addresses != null && src.Addresses.Length > 0 && src.Addresses[0].StreetDisplay.Value != null ? src.Addresses[0].StreetDisplay.Value : string.Empty))
-				.ForMember(dst => dst.AddrNeighborhood, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.AddrNeighborhood, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Addresses != null && src.Addresses.Length > 0)
 						{
@@ -51,7 +56,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return string.Empty;
 					}))
-				.ForMember(dst => dst.AddrNeighborhoodPrimary, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.AddrNeighborhoodPrimary, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Addresses != null && src.Addresses.Length > 0)
 						{
@@ -65,7 +71,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.AddrStateAbbr, map => map.MapFrom(src => src.Addresses != null && src.Addresses.Length > 0 && src.Addresses[0].StateAbbreviation != null ? src.Addresses[0].StateAbbreviation : string.Empty))
 				.ForMember(dst => dst.AddrZip, map => map.MapFrom(src => src.Addresses != null && src.Addresses.Length > 0 && src.Addresses[0].Zip != null ? src.Addresses[0].Zip : string.Empty))
 				.ForMember(dst => dst.Address, map => map.MapFrom(src => src.Addresses != null && src.Addresses.Length > 0 && src.Addresses[0].Street != null ? src.Addresses[0].Street : string.Empty))
-				.ForMember(dst => dst.AddressDisplay, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.AddressDisplay, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						var address = src.Addresses != null && src.Addresses.Length > 0 && src.Addresses[0].Street != null
 									? src.Addresses[0].Street
@@ -80,7 +87,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return string.Join(", ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Distinct().ToArray());
 					}))
-				.ForMember(dst => dst.AddressFormatted, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.AddressFormatted, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						return src.Addresses != null && src.Addresses.Length > 0 && src.Addresses[0].Street != null
 									? src.Addresses[0].Street.Replace("#", "")
@@ -89,7 +97,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 										: string.Empty;
 					}))
 				.ForMember(dst => dst.AdvertiserName, map => map.MapFrom(src => src.Advertiser != null && !string.IsNullOrEmpty(src.Advertiser.Name) ? src.Advertiser.Name : string.Empty))
-				.ForMember(dst => dst.AgentDirectoryAddress1s, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.AgentDirectoryAddress1s, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Agents != null && src.Agents.Length > 0)
 						{
@@ -99,7 +108,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return string.Empty;
 					}))
-				.ForMember(dst => dst.AgentDirectoryAddress2s, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.AgentDirectoryAddress2s, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Agents != null && src.Agents.Length > 0)
 						{
@@ -110,7 +120,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						return string.Empty;
 					}))
 				.ForMember(dst => dst.AgentDirectoryEmail, map => map.MapFrom(src => src.Agents != null && src.Agents.Length > 0 && src.Agents[0].Contact != null ? src.Agents[0].Contact.Email : string.Empty))
-				.ForMember(dst => dst.AgentDirectoryEmails, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.AgentDirectoryEmails, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Agents != null && src.Agents.Length > 0)
 						{
@@ -119,7 +130,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						return null;
 					}))
 				.ForMember(dst => dst.AgentDirectoryName, map => map.MapFrom(src => src.Agents != null && src.Agents.Length > 0 && src.Agents[0].Name != null ? src.Agents[0].Name : string.Empty))
-				.ForMember(dst => dst.AgentDirectoryNames, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.AgentDirectoryNames, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Agents != null && src.Agents.Length > 0)
 						{
@@ -127,7 +139,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return string.Empty;
 					}))
-				.ForMember(dst => dst.AgentDirectorySubDomains, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.AgentDirectorySubDomains, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Agents != null && src.Agents.Length > 0)
 						{
@@ -135,7 +148,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return string.Empty;
 					}))
-				.ForMember(dst => dst.AgentDirectoryTitles, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.AgentDirectoryTitles, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Agents != null && src.Agents.Length > 0)
 						{
@@ -146,7 +160,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.AreaDescription, map => map.MapFrom((src, dest, result) => src.Description?.Area?.Description.Value != null ? src.Description.Area.Description.Value : string.Empty))
 				.ForMember(dst => dst.BathsFull, map => map.MapFrom((src, dest, result) => src.Features?.Baths != null && src.Features.Baths.Full > -1 ? src.Features.Baths.Full.ToString() : string.Empty))
 				.ForMember(dst => dst.BathsPartial, map => map.MapFrom((src, dest, result) => src.Features?.Baths != null && src.Features.Baths.Partial > -1 ? src.Features.Baths.Partial.ToString() : string.Empty))
-				.ForMember(dst => dst.BathsCombined, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.BathsCombined, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Features?.Baths == null || src.Features.Baths.Full < 0 && src.Features.Baths.Partial < 0)
 						{
@@ -158,7 +173,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.Bedroom, map => map.MapFrom((src, dest, result) => src.Features?.Bedrooms != null && src.Features.Bedrooms > -1 ? src.Features.Bedrooms.ToString() : string.Empty))
 				.ForMember(dst => dst.BrokerEmails, map => map.MapFrom(src => src.Broker != null && src.Broker.Contact != null && !string.IsNullOrEmpty(src.Broker.Contact.Email) ? src.Broker.Contact.Email : string.Empty))
 				.ForMember(dst => dst.BrokerName, map => map.MapFrom(src => src.Broker != null && !string.IsNullOrEmpty(src.Broker.Name) ? src.Broker.Name : string.Empty))
-				.ForMember(dst => dst.BrokerPhonePrimary, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.BrokerPhonePrimary, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Broker != null && src.Broker.Contact != null && src.Broker.Contact.Phones != null && src.Broker.Contact.Phones.Length > 0)
 						{
@@ -168,7 +184,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return null;
 					}))
-				.ForMember(dst => dst.BrokerPhoneSecondary, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.BrokerPhoneSecondary, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Broker != null && src.Broker.Contact != null && src.Broker.Contact.Phones != null && src.Broker.Contact.Phones.Length > 0)
 						{
@@ -184,7 +201,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.Category, map => map.MapFrom(src => string.Empty))
 
 				.ForMember(dst => dst.Channel, map => map.MapFrom((src, dest, result) => src.Meta?.Type != null && src.Meta.Type.Length > 0 ? src.Meta.Type[0] : string.Empty))
-				.ForMember(dst => dst.CodeMarketStatus, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.CodeMarketStatus, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Meta != null)
 							switch (src.Meta.MarketStatus)
@@ -207,7 +225,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.CommentsLong, map => map.MapFrom(src => src.Description != null && src.Description.Details != null && src.Description.Details.Full.Value != null ? src.Description.Details.Full.Value : string.Empty))
 				.ForMember(dst => dst.CommentsShort, map => map.MapFrom(src => src.Description != null && src.Description.Details != null && src.Description.Details.Excerpt.Value != null ? src.Description.Details.Excerpt.Value : string.Empty))
 
-				.ForMember(dst => dst.ContactEmails, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.ContactEmails, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Agents != null && src.Agents.Length > 0)
 						{
@@ -215,7 +234,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return null;
 					}))
-				.ForMember(dst => dst.ContactNames, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.ContactNames, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Agents != null && src.Agents.Length > 0)
 						{
@@ -223,7 +243,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return null;
 					}))
-				.ForMember(dst => dst.ContactPhonePrimaries, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.ContactPhonePrimaries, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Agents != null && src.Agents.Length > 0)
 						{
@@ -234,7 +255,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return null;
 					}))
-				.ForMember(dst => dst.ContactPhoneSecondaries, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.ContactPhoneSecondaries, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Agents != null && src.Agents.Length > 0)
 						{
@@ -245,7 +267,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return null;
 					}))
-				.ForMember(dst => dst.ContactPhotos, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.ContactPhotos, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Agents != null && src.Agents.Length > 0)
 						{
@@ -255,7 +278,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					}))
 				.ForMember(dst => dst.DateAdded, map => map.MapFrom(src => src.Meta != null && src.Meta.Date != null && src.Meta.Date.Added != null ? src.Meta.Date.Added : DateTime.MinValue))
 				.ForMember(dst => dst.DateLastUpdated, map => map.MapFrom(src => src.Meta != null && src.Meta.Date != null && src.Meta.Date.LastUpdated != null ? src.Meta.Date.LastUpdated : DateTime.MinValue))
-				.ForMember(dst => dst.DaysOnMarket, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.DaysOnMarket, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Meta != null && src.Meta.Date != null && src.Meta.Date.Added != null)
 						{
@@ -268,7 +292,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return 0;
 					}))
-				.ForMember(dst => dst.DecodeConstructionType, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.DecodeConstructionType, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Features != null && src.Features.ConstructionTypes != null && src.Features.ConstructionTypes.Length > 0)
 						{
@@ -276,7 +301,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return null;
 					}))
-				.ForMember(dst => dst.DecodeCoolingType, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.DecodeCoolingType, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Features != null && src.Features.CoolingTypes != null && src.Features.CoolingTypes.Length > 0)
 						{
@@ -286,7 +312,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					}))
 				.ForMember(dst => dst.DecodeListingDescriptionType, map => map.MapFrom(src => src.Features != null && src.Features.DescriptionTypes != null && src.Features.DescriptionTypes.Length > 0 ? src.Features.DescriptionTypes[0] : null))
 				.ForMember(dst => dst.DecodeMarketStatus, map => map.MapFrom(src => src.Meta != null && src.Meta.MarketStatus != null ? src.Meta.MarketStatus : null))
-				.ForMember(dst => dst.DecodeOptions, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.DecodeOptions, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Features != null && src.Features.Options != null && src.Features.Options.Length > 0)
 						{
@@ -294,7 +321,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return null;
 					}))
-				.ForMember(dst => dst.DecodeParking, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.DecodeParking, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Features != null && src.Features.ParkingTypes != null && src.Features.ParkingTypes.Length > 0)
 						{
@@ -302,7 +330,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return null;
 					}))
-				.ForMember(dst => dst.DecodePopularFeature, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.DecodePopularFeature, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Features != null && src.Features.PopularFeatures != null && src.Features.PopularFeatures.Length > 0)
 						{
@@ -317,7 +346,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				// ????
 				.ForMember(dst => dst.ExpirationDate, map => map.MapFrom(src => string.Empty))
 
-				.ForMember(dst => dst.Expired, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.Expired, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						DateTime sevenDaysAgo = DateTime.Now.AddDays(-7);
 						if (src.Meta != null && src.Meta.Date != null && src.Meta.Date.LastUpdated != null)
@@ -326,7 +356,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return false;
 					}))
-				.ForMember(dst => dst.Floorplans, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.Floorplans, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						var floorplans = new List<KeyValuePair<int, string>>();
 						if (src.Media != null && src.Media.Floorplans != null && src.Media.Floorplans.Length > 0)
@@ -338,7 +369,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					}))
 				.ForMember(dst => dst.GeoLatLng, map => map.MapFrom(src => src.Location != null && src.Location.Length > 0 ? string.Format("{0},{1}", src.Location[1], src.Location[0]) : string.Empty))
 				.ForMember(dst => dst.IdActiveListing, map => map.MapFrom(src => !string.IsNullOrEmpty(src.Id) ? src.Id : string.Empty))
-				.ForMember(dst => dst.IdAgents, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.IdAgents, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Agents != null && src.Agents.Length > 0)
 						{
@@ -346,7 +378,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return string.Empty;
 					}))
-				.ForMember(dst => dst.IdAgentsShared, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.IdAgentsShared, map => map.MapFrom(
+					(src, dest, result) =>
 				   {
 					   if (src.Meta != null && src.Meta.IdAgentsShared != null && src.Meta.IdAgentsShared.Length > 0)
 					   {
@@ -382,7 +415,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 							? Convert.ToDouble(src.Price.Maintenance.Monthly.Value)
 							: 0))
 				.ForMember(dst => dst.NameCountryISO3, map => map.MapFrom(src => src.Addresses != null && src.Addresses.Length > 0 && src.Addresses[0].CountryISO3 != null ? src.Addresses[0].CountryISO3 : string.Empty))
-				.ForMember(dst => dst.Neighborhood, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.Neighborhood, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Addresses != null && src.Addresses.Length > 0)
 						{
@@ -400,7 +434,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.OpenHouseTime2, map => map.MapFrom(src => string.Empty))
 				.ForMember(dst => dst.OpenHouseTime3, map => map.MapFrom(src => string.Empty))
 				.ForMember(dst => dst.OpenHouseTime4, map => map.MapFrom(src => string.Empty))
-				.ForMember(dst => dst.OpenHousesFrom, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.OpenHousesFrom, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.OpenHouses != null && src.OpenHouses.Length > 0)
 						{
@@ -409,7 +444,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return null;
 					}))
-				.ForMember(dst => dst.OpenHousesTo, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.OpenHousesTo, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.OpenHouses != null && src.OpenHouses.Length > 0)
 						{
@@ -418,7 +454,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return null;
 					}))
-				.ForMember(dst => dst.OpenHouseCustom, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.OpenHouseCustom, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.OpenHouses != null && src.OpenHouses.Length > 0)
 						{
@@ -427,7 +464,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return null;
 					}))
-				.ForMember(dst => dst.Photos, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.Photos, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						var photos = new List<KeyValuePair<int, string>>();
 						if (src.Media != null && src.Media.Photos != null && src.Media.Photos.Length > 0)
@@ -437,7 +475,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return photos;
 					}))
-				.ForMember(dst => dst.PhotosUrlEncoded, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.PhotosUrlEncoded, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						var photos = new List<KeyValuePair<int, string>>();
 						if (src.Media != null && src.Media.Photos != null && src.Media.Photos.Length > 0)
@@ -447,7 +486,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return photos;
 					}))
-				.ForMember(dst => dst.PostedDaysAgo, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.PostedDaysAgo, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						var daysOnMarket = -1;
 						if (src.Meta != null && src.Meta.Date != null && src.Meta.Date.Added != null)
@@ -471,7 +511,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 								return string.Format("{0} days ago", daysOnMarket);
 						}
 					}))
-				.ForMember(dst => dst.Price, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.Price, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Price != null && !string.IsNullOrEmpty(src.Price.Display))
 						{
@@ -480,7 +521,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return string.Empty;
 					}))
-				.ForMember(dst => dst.PriceDisplay, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.PriceDisplay, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Price != null && !string.IsNullOrEmpty(src.Price.Display))
 						{
@@ -489,7 +531,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return string.Empty;
 					}))
-				.ForMember(dst => dst.PriceLocal, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.PriceLocal, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						double price = 0;
 						if (src.Price != null && !string.IsNullOrEmpty(src.Price.Local) && double.TryParse(src.Price.Local, out price))
@@ -499,7 +542,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return 0;
 					}))
-				.ForMember(dst => dst.PriceLocalCurrency, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.PriceLocalCurrency, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Price != null && !string.IsNullOrEmpty(src.Price.LocalCurrency))
 						{
@@ -508,7 +552,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return "USD";
 					}))
-				.ForMember(dst => dst.PriceUnformatted, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.PriceUnformatted, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						double price = 0;
 						if (src.Price != null && !string.IsNullOrEmpty(src.Price.Value) && double.TryParse(src.Price.Value, out price))
@@ -518,7 +563,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return 0;
 					}))
-				.ForMember(dst => dst.PrimaryContactEmail, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.PrimaryContactEmail, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Agents != null && src.Agents.Length > 0)
 						{
@@ -532,7 +578,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return null;
 					}))
-				.ForMember(dst => dst.PrimaryContactName, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.PrimaryContactName, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Agents != null && src.Agents.Length > 0)
 						{
@@ -542,7 +589,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return null;
 					}))
-				.ForMember(dst => dst.PrimaryContactPhone, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.PrimaryContactPhone, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Agents != null && src.Agents.Length > 0)
 						{
@@ -558,7 +606,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return null;
 					}))
-				.ForMember(dst => dst.PrimaryContactPhoto, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.PrimaryContactPhoto, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Agents != null && src.Agents.Length > 0)
 						{
@@ -568,7 +617,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return null;
 					}))
-				.ForMember(dst => dst.PropertyThumbnail, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.PropertyThumbnail, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Media != null && !string.IsNullOrEmpty(src.Media.Thumbnail))
 						{
@@ -577,7 +627,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return string.Empty;
 					}))
-				.ForMember(dst => dst.PropertyThumbnailEncoded, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.PropertyThumbnailEncoded, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Media != null && !string.IsNullOrEmpty(src.Media.Thumbnail))
 						{
@@ -586,7 +637,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return string.Empty;
 					}))
-				.ForMember(dst => dst.PropertyWebsiteURL, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.PropertyWebsiteURL, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Meta != null && !string.IsNullOrEmpty(src.Meta.Website))
 						{
@@ -595,7 +647,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return string.Empty;
 					}))
-				.ForMember(dst => dst.RealEstateTaxAnnual, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.RealEstateTaxAnnual, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						double annualTax = 0;
 						if (src.Price != null && src.Price.Tax != null && src.Price.Tax.Annual != null && !string.IsNullOrEmpty(src.Price.Tax.Annual.Value) && double.TryParse(src.Price.Tax.Annual.Value, out annualTax))
@@ -605,7 +658,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return string.Empty;
 					}))
-				.ForMember(dst => dst.RealEstateTaxAnnualLocal, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.RealEstateTaxAnnualLocal, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						double annualTax = 0;
 						if (src.Price != null && src.Price.Tax != null && src.Price.Tax.Annual != null && !string.IsNullOrEmpty(src.Price.Tax.Annual.Local) && double.TryParse(src.Price.Tax.Annual.Local, out annualTax))
@@ -615,7 +669,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return string.Empty;
 					}))
-				.ForMember(dst => dst.RealEstateTaxAnnualUnformatted, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.RealEstateTaxAnnualUnformatted, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						double annualTax = 0;
 						if (src.Price != null && src.Price.Tax != null && src.Price.Tax.Annual != null && !string.IsNullOrEmpty(src.Price.Tax.Annual.Value) && double.TryParse(src.Price.Tax.Annual.Value, out annualTax))
@@ -625,7 +680,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return 0;
 					}))
-				.ForMember(dst => dst.RealEstateTaxMonthly, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.RealEstateTaxMonthly, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						double tax = 0;
 						if (src.Price != null && src.Price.Tax != null && src.Price.Tax.Monthly != null && !string.IsNullOrEmpty(src.Price.Tax.Monthly.Value) && double.TryParse(src.Price.Tax.Monthly.Value, out tax))
@@ -635,7 +691,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return string.Empty;
 					}))
-				.ForMember(dst => dst.RealEstateTaxMonthlyLocal, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.RealEstateTaxMonthlyLocal, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						double tax = 0;
 						if (src.Price != null && src.Price.Tax != null && src.Price.Tax.Monthly != null && !string.IsNullOrEmpty(src.Price.Tax.Monthly.Local) && double.TryParse(src.Price.Tax.Monthly.Local, out tax))
@@ -645,7 +702,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return string.Empty;
 					}))
-				.ForMember(dst => dst.RealEstateTaxMonthlyUnformatted, map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.RealEstateTaxMonthlyUnformatted, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						double tax = 0;
 						if (src.Price != null && src.Price.Tax != null && src.Price.Tax.Monthly != null && !string.IsNullOrEmpty(src.Price.Tax.Monthly.Value) && double.TryParse(src.Price.Tax.Monthly.Value, out tax))
@@ -657,40 +715,42 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					}))
 				.ForMember(dst => dst.RecordType, map => map.MapFrom((src, dest, result) => src.Meta?.Type != null && src.Meta.Type.Contains("Sold") ? "R" : "L"))
 				.ForMember(dst => dst.SeoURL, map => map.MapFrom(src => src.Meta != null && !string.IsNullOrEmpty(src.Meta.Website) ? src.Meta.Website : string.Empty))
-				.ForMember(dst => dst.SqFeetInteriorDisplay, map => map.MapFrom(src =>
-						src.Size != null && src.Size.Interior != null && src.Size.Interior.Imperial != null && src.Size.Interior.Imperial.Display != null
+				.ForMember(dst => dst.SqFeetInteriorDisplay, map => map.MapFrom(
+					src => src.Size != null && src.Size.Interior != null && src.Size.Interior.Imperial != null && src.Size.Interior.Imperial.Display != null
 							? src.Size.Interior.Imperial.Display
 							: string.Empty))
-				.ForMember(dst => dst.SqMeterInteriorDisplay, map => map.MapFrom(src =>
-						src.Size != null && src.Size.Interior != null && src.Size.Interior.Metric != null && src.Size.Interior.Metric.Display != null
+				.ForMember(dst => dst.SqMeterInteriorDisplay, map => map.MapFrom(
+					src => src.Size != null && src.Size.Interior != null && src.Size.Interior.Metric != null && src.Size.Interior.Metric.Display != null
 							? src.Size.Interior.Metric.Display
 							: string.Empty))
 				.ForMember(dst => dst.Subdivision, map => map.MapFrom(src => src.Addresses != null && src.Addresses.Length > 0 && src.Addresses[0].Subdivision.Value != null ? src.Addresses[0].Subdivision.Value : string.Empty))
 				.ForMember(dst => dst.UnitAptId, map => map.MapFrom(src => src.BuildingOrCommunity != null && !string.IsNullOrEmpty(src.BuildingOrCommunity.UnitId) ? src.BuildingOrCommunity.UnitId : string.Empty))
 				.ForMember(dst => dst.VideoEmbedCode, map => map.MapFrom(src => src.Media != null && !string.IsNullOrEmpty(src.Media.VideoEmbedCode) ? src.Media.VideoEmbedCode : string.Empty))
 				.ForMember(dst => dst.VideoTour, map => map.MapFrom(src => src.Media != null && !string.IsNullOrEmpty(src.Media.VideoTour) ? src.Media.VideoTour : string.Empty))
-				.ForMember(dst => dst.VirtualTour, map => map.MapFrom((src, dest, result) =>
-				{
-					if (src.Media != null)
+				.ForMember(dst => dst.VirtualTour, map => map.MapFrom(
+					(src, dest, result) =>
 					{
-						if (!string.IsNullOrEmpty(src.Media.VirtualTour))
+						if (src.Media != null)
 						{
-							return src.Media.VirtualTour;
+							if (!string.IsNullOrEmpty(src.Media.VirtualTour))
+							{
+								return src.Media.VirtualTour;
+							}
 						}
-					}
-					return string.Empty;
-				}))
-				.ForMember(dst => dst.VirtualTour3D, map => map.MapFrom((src, dest, result) =>
-				{
-					if (src.Media != null)
+						return string.Empty;
+					}))
+				.ForMember(dst => dst.VirtualTour3D, map => map.MapFrom(
+					(src, dest, result) =>
 					{
-						if (!string.IsNullOrEmpty(src.Media.VirtualTour3D))
+						if (src.Media != null)
 						{
-							return src.Media.VirtualTour3D;
+							if (!string.IsNullOrEmpty(src.Media.VirtualTour3D))
+							{
+								return src.Media.VirtualTour3D;
+							}
 						}
-					}
-					return string.Empty;
-				}));
+						return string.Empty;
+					}));
 
 		}
 	}
