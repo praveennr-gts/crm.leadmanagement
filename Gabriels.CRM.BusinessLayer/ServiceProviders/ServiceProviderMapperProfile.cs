@@ -13,6 +13,10 @@ namespace Gabriels.CRM.BusinessLayer.ServiceProviders
 					!string.IsNullOrEmpty(src.Website) ? src.Website : string.Empty))
 				.ForMember(dst => dst.Active, map => map.MapFrom(src =>
 					!string.IsNullOrEmpty(src.Active.Trim()) && src.Active.ToUpperInvariant() == "Y"));
+
+			CreateMap<ServiceProviderReviewInfo, ServiceProviderReview>();
+
+			CreateMap<ServiceProviderCategoryInfo, ServiceProviderCategory>();
 		}
 	}
 }

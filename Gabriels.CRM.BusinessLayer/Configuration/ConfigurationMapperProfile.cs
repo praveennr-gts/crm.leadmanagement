@@ -24,6 +24,8 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			CreateMap<ContactManagerColumnsConfigurationInfo, ContactManagerColumnsConfiguration>().ReverseMap();
 
 			CreateMap<ListingEntryTypeInfo, ListingEntryType>().ReverseMap();
+			CreateMap<DashboardWidgetsConfigurationInfo, DashboardWidgetsConfiguration>().ReverseMap();
+			CreateMap<AlertTypeInfo, AlertType>().ReverseMap();
 		}
 	}
 }

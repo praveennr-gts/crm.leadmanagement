@@ -75,8 +75,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					return agentName.Trim();
 				}));
 
+			CreateMap<OfficeInfo, Office>();
 			CreateMap<RegionInfo, Region>();
 			CreateMap<AdminToolTokenInfo, AdminToolToken>();
+			CreateMap<SalesPipelineInfo, SalesPipeline>();
+			CreateMap<RentalsPipelineInfo, RentalsPipeline>();
 		}
 	}
 }

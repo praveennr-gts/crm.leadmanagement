@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using Gabriels.CRM.BusinessLayer.Entities.Authorization;
-using Gabriels.CRM.BusinessLayer.Entities.Base;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Base;
 
 namespace Gabriels.CRM.BusinessLayer.Entities.ListinDocuments
 {

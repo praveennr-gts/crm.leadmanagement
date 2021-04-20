@@ -103,7 +103,7 @@
     <Compile Include="Configuration\ContactSecondaryOwnerConfigurationInfo.cs" />
     <Compile Include="Configuration\ElasticSearchConfigurationInfo.cs" />
     <Compile Include="Configuration\PropertyPurposeInfo.cs" />
-    <Compile Include="Configuration\ValidatorInfo.cs" />
+    <Compile Include="Configuration\ValidatorConfigurationInfo.cs" />
     <Compile Include="Configuration\DocuSignConfigurationInfo.cs" />
     <Compile Include="Configuration\WidgetConfigurationInfo.cs" />
     <Compile Include="ContactsES\ContactAreaESInfo.cs" />
