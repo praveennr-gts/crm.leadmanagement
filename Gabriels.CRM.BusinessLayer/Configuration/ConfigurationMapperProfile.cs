@@ -9,22 +9,35 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		public ConfigurationMapperProfile()
 		{
 			CreateMap<PropertyTypeInfo, PropertyType>().ReverseMap();
+
 			CreateMap<LifeStyleInfo, LifeStyle>().ReverseMap();
+			
 			CreateMap<ChannelInfo, Channel>().ReverseMap();
+			
 			CreateMap<ClientCustomerTypeInfo, ClientCustomerType>().ReverseMap();
+			
 			CreateMap<PropertyDescriptionTypeInfo, PropertyDescriptionType>().ReverseMap();
+			
 			CreateMap<ContactSecondaryOwnerConfigurationInfo, ContactSecondaryOwnerConfiguration>().ReverseMap();
-			CreateMap<UserStatusInfo, UserStatus>();				
+			
+			CreateMap<UserStatusInfo, UserStatus>().ReverseMap();				
 						
 			CreateMap<PropertyPurposeInfo, PropertyPurpose>().ReverseMap();			
+			
 			CreateMap<FollowUpLeadConfigurationInfo, FollowUpLeadConfiguration>().ReverseMap();
+			
 			CreateMap<WidgetConfigurationInfo, WidgetConfiguration>().ReverseMap();
+			
 			CreateMap<ValidatorConfigurationInfo, ValidatorConfiguration>().ReverseMap();
+			
 			CreateMap<DocuSignConfigurationInfo, DocuSignConfiguration>().ReverseMap();
+			
 			CreateMap<ContactManagerColumnsConfigurationInfo, ContactManagerColumnsConfiguration>().ReverseMap();
 
 			CreateMap<ListingEntryTypeInfo, ListingEntryType>().ReverseMap();
+			
 			CreateMap<DashboardWidgetsConfigurationInfo, DashboardWidgetsConfiguration>().ReverseMap();
+			
 			CreateMap<AlertTypeInfo, AlertType>().ReverseMap();
 		}
 	}

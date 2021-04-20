@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using AutoMapper;
-using Gabriels.CRM.BusinessLayer.Entities.Calendar;
 using Gabriels.CRM.BusinessLayer.Entities.Campaigns;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
@@ -12,7 +11,6 @@ using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.Common.Utilities;
-using Gabriels.CRM.DataAccessLayer.Entities.Calendar;
 using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
@@ -26,44 +24,43 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 		public ContactsMapperProfile()
 		{
 			CreateMap<ContactInfo, Contact>()
-				.ForMember(dst => dst.DateCreated,
-					map => map.MapFrom(src => src.DateCreated.ToString(CultureInfo.InvariantCulture)))
-				.ForMember(dst => dst.DateAssigned,
-					map => map.MapFrom(src => src.DateAssigned.HasValue ? src.DateAssigned.ToString() : null))
-				.ForMember(dst => dst.Birthday,
-					map => map.MapFrom(src => src.Birthday.HasValue ? src.Birthday.ToString() : null))
-				.ForMember(dst => dst.Anniversary,
-					map => map.MapFrom(src => src.Anniversary.HasValue ? src.Anniversary.ToString() : null))
-				.ForMember(dst => dst.PurchaseDate,
-					map => map.MapFrom(src => src.PurchaseDate.HasValue ? src.PurchaseDate.ToString() : null))
-				.ForMember(dst => dst.IsCompanyLead, map => map.MapFrom(src =>
-					!string.IsNullOrEmpty(src.Flag) && src.Flag.Equals("Company Lead",
-						StringComparison.InvariantCultureIgnoreCase)))
-				.ForMember(dst => dst.SyncWithResource, map => map.MapFrom(src =>
-					src.ExternalSyncInfo != null && !string.IsNullOrWhiteSpace(src.ExternalSyncInfo.ReSource)))
-				.ForMember(dst => dst.SharedIdAppUsers, map => map.MapFrom(src =>
-					HelperMethods.ConvertFromIntValueInfoListToIntList(src.SharedIdAppUsers)));
+				.ForMember(dst => dst.DateCreated, map => map.MapFrom(src => src.DateCreated.ToString(CultureInfo.InvariantCulture)))
+				.ForMember(dst => dst.DateAssigned, map => map.MapFrom(src => src.DateAssigned.HasValue ? src.DateAssigned.ToString() : null))
+				.ForMember(dst => dst.Birthday, map => map.MapFrom(src => src.Birthday.HasValue ? src.Birthday.ToString() : null))
+				.ForMember(dst => dst.Anniversary, map => map.MapFrom(src => src.Anniversary.HasValue ? src.Anniversary.ToString() : null))
+				.ForMember(dst => dst.PurchaseDate, map => map.MapFrom(src => src.PurchaseDate.HasValue ? src.PurchaseDate.ToString() : null))
+				.ForMember(dst => dst.IsCompanyLead, map => map.MapFrom(src => !string.IsNullOrEmpty(src.Flag) && src.Flag.Equals("Company Lead", StringComparison.InvariantCultureIgnoreCase)))
+				.ForMember(dst => dst.SyncWithResource, map => map.MapFrom(src => src.ExternalSyncInfo != null && !string.IsNullOrWhiteSpace(src.ExternalSyncInfo.ReSource)))
+				.ForMember(dst => dst.SharedIdAppUsers, map => map.MapFrom(src => HelperMethods.ConvertFromIntValueInfoListToIntList(src.SharedIdAppUsers)));
 
 			CreateMap<DeletedContactInfo, Contact>()
-				.ForMember(dst => dst.SyncWithResource, map => map.MapFrom(src =>
-					src.ReSource != null && !string.IsNullOrWhiteSpace(src.ReSource)))
-				.ForMember(dst => dst.SharedIdAppUsers, map => map.MapFrom(src =>
-					src.SharedIdAppUsers != null
+				.ForMember(dst => dst.SyncWithResource, map => map.MapFrom(src => src.ReSource != null && !string.IsNullOrWhiteSpace(src.ReSource)))
+				.ForMember(dst => dst.SharedIdAppUsers, map => map.MapFrom(src => src.SharedIdAppUsers != null
 						? HelperMethods.ConvertFromStringListToIntList(src.SharedIdAppUsers
 							.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
 						: new List<int>()))
 				.ForPath(dst => dst.ExternalSyncInfo.ReSource, opt => opt.MapFrom(src => src.ReSource != null && !string.IsNullOrWhiteSpace(src.ReSource) ? src.ReSource : null));
 
 			CreateMap<ContactCompanyInfo, ContactCompany>().ReverseMap();
+
 			CreateMap<ContactPreferenceInfo, ContactPreference>().ReverseMap();
+
 			CreateMap<ListingPreferenceInfo, ListingPreference>().ReverseMap();
+
 			CreateMap<SellerPreferenceInfo, SellerPreference>().ReverseMap();
+
 			CreateMap<RenterPreferenceInfo, RenterPreference>().ReverseMap();
+
 			CreateMap<LandlordPreferenceInfo, LandlordPreference>().ReverseMap();
+
 			CreateMap<ContactPhoneInfo, ContactPhone>().ReverseMap();
+
 			CreateMap<ContactEmailInfo, ContactEmail>().ReverseMap();
+
 			CreateMap<ContactAddressInfo, ContactAddress>().ReverseMap();
+
 			CreateMap<ContactListingInfo, ContactListing>().ReverseMap();
+
 			CreateMap<ContactFamilyMemberInfo, ContactFamilyMember>()
 				.ForMember(dst => dst.Birthday, map => map.MapFrom(src => src.Birthday.HasValue ? src.Birthday.ToString() : null))
 				.ForMember(dst => dst.ContactTypeIds, map => map.MapFrom((src, dest, result) =>
@@ -76,35 +73,50 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					return output;
 				}));
 			CreateMap<ContactNoteInfo, ContactNote>()
-				.ForMember(dst => dst.DateCreated,
-					map => map.MapFrom(src => src.DateCreated.ToString(CultureInfo.InvariantCulture)));
+				.ForMember(dst => dst.DateCreated, map => map.MapFrom(src => src.DateCreated.ToString(CultureInfo.InvariantCulture)));
+
 			CreateMap<ContactResultInfo, ContactResult>();
 
 			CreateMap<ContactLocationInfo, ContactLocation>()
-				.ForMember(dst => dst.IdRegion,
-					map => map.MapFrom(src => src.IdRegion > 0 ? src.IdRegion.ToString("F0", CultureInfo.InvariantCulture) : null));
+				.ForMember(dst => dst.IdRegion, map => map.MapFrom(src => src.IdRegion > 0 ? src.IdRegion.ToString("F0", CultureInfo.InvariantCulture) : null));
+
 			CreateMap<PropertyTypeInfo, PropertyType>().ReverseMap();
+
 			CreateMap<LifeStyleInfo, LifeStyle>().ReverseMap();
+
 			CreateMap<ChannelInfo, Channel>().ReverseMap();
+
 			CreateMap<ClientCustomerTypeInfo, ClientCustomerType>().ReverseMap();
+
 			CreateMap<PropertyDescriptionTypeInfo, PropertyDescriptionType>().ReverseMap();
+
 			CreateMap<ContactPhoneTypeInfo, ContactPhoneType>();
+
 			CreateMap<ContactRelationshipTypeInfo, ContactRelationshipType>();
+
 			CreateMap<LaunchStatusInfo, LaunchStatus>()
-				.ForMember(dst => dst.DateCreated,
-					map => map.MapFrom(src => src.DateCreated.ToString(CultureInfo.InvariantCulture)));
+				.ForMember(dst => dst.DateCreated, map => map.MapFrom(src => src.DateCreated.ToString(CultureInfo.InvariantCulture)));
 
 			CreateMap<ContactConsultantInfo, ContactConsultant>().ReverseMap();
+
 			CreateMap<ContactPurchaseTypeInfo, ContactPurchaseType>().ReverseMap();
+
 			CreateMap<ContactStatusInfo, ContactStatus>().ReverseMap();
+
 			CreateMap<ContactAssignmentInfo, ContactAssignment>().ReverseMap();
+
 			CreateMap<LeadTypeInfo, LeadType>();
+
 			CreateMap<ContactChangeLogInfo, ContactChangeLog>();
+
 			CreateMap<SecondaryOwnerInfo, SecondaryOwner>()
 				.ForMember(dst => dst.IdAgent, map => map.MapFrom(src => !string.IsNullOrEmpty(src.IdAgent) ? src.IdAgent.ToLowerInvariant() : null))
 				.ReverseMap();
+
 			CreateMap<ExternalSyncInfo, ExternalSync>().ReverseMap();
+
 			CreateMap<ContactBulkSyncInfo, ContactBulkSync>().ReverseMap();
+
 			var temp = 0;
 			CreateMap<Contact, SyncContact>()
 				.ForMember(dst => dst.AgentEmail, map => map.MapFrom(src => !string.IsNullOrEmpty(src.IdAgent) ? src.IdAgent.ToLowerInvariant() : null))
@@ -159,24 +171,19 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ContactFollowUpInfo, ContactFollowUp>().ReverseMap();
 
 			CreateMap<Contact, ContactInfo>()
-				.ForMember(dst => dst.Birthday,
-					map => map.MapFrom(src => !string.IsNullOrEmpty(src.Birthday) ? Convert.ToDateTime(src.Birthday) : (DateTime?)null))
-				.ForMember(dst => dst.Anniversary,
-					map => map.MapFrom(src => !string.IsNullOrEmpty(src.Anniversary) ? Convert.ToDateTime(src.Anniversary) : (DateTime?)null))
-				.ForMember(dst => dst.PurchaseDate,
-					map => map.MapFrom(src => !string.IsNullOrEmpty(src.PurchaseDate) ? Convert.ToDateTime(src.PurchaseDate) : (DateTime?)null));
+				.ForMember(dst => dst.Birthday, map => map.MapFrom(src => !string.IsNullOrEmpty(src.Birthday) ? Convert.ToDateTime(src.Birthday) : (DateTime?)null))
+				.ForMember(dst => dst.Anniversary, map => map.MapFrom(src => !string.IsNullOrEmpty(src.Anniversary) ? Convert.ToDateTime(src.Anniversary) : (DateTime?)null))
+				.ForMember(dst => dst.PurchaseDate, map => map.MapFrom(src => !string.IsNullOrEmpty(src.PurchaseDate) ? Convert.ToDateTime(src.PurchaseDate) : (DateTime?)null));
 
 			CreateMap<ContactFamilyMember, ContactFamilyMemberInfo>()
-				.ForMember(dst => dst.Birthday,
-					map => map.MapFrom(src => !string.IsNullOrEmpty(src.Birthday) ? Convert.ToDateTime(src.Birthday) : (DateTime?)null));
+				.ForMember(dst => dst.Birthday, map => map.MapFrom(src => !string.IsNullOrEmpty(src.Birthday) ? Convert.ToDateTime(src.Birthday) : (DateTime?)null));
+
 			CreateMap<ContactType, ContactTypeInfo>().ReverseMap();
+
 			CreateMap<ContactNote, ContactNoteInfo>();
 
 			CreateMap<ContactLocation, ContactLocationInfo>()
-				.ForMember(dst => dst.IdRegion,
-					map => map.MapFrom(src => !string.IsNullOrEmpty(src.IdRegion) ? decimal.Parse(src.IdRegion) : 0));
-
-
+				.ForMember(dst => dst.IdRegion, map => map.MapFrom(src => !string.IsNullOrEmpty(src.IdRegion) ? decimal.Parse(src.IdRegion) : 0));
 
 			CreateMap<ContactInquiryInfo, ContactInquiry>()
 			.ForMember(dst => dst.RecordType, map => map.MapFrom(src => (RecordType)src.RecordType))
@@ -237,7 +244,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 
 				}));
 
-
 			CreateMap<CampaignInfo, Entities.Campaigns.Campaign>()
 				.ForMember(dest => dest.Type, opt => opt.MapFrom(src => (CampaignType)src.Type))
 				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.IdCampaign))
@@ -247,18 +253,26 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.IncludeBase<CampaignInfo, Entities.Campaigns.Campaign>();
 
 			CreateMap<ContactTagInfo, ContactTag>();
+			
 			CreateMap<ContactTag, ContactTagInfo>()
 				.ForMember(dst => dst.Name, map => map.MapFrom(src => src.Name.Trim()));
 
 			CreateMap<AgentMatchingResidentialBuyersInfo, AgentMatchingResidentialBuyers>();
+			
 			CreateMap<AgentMatchingRentersInfo, AgentMatchingRenters>();
+			
 			CreateMap<WidgetsStats, WidgetsStatsInfo>();
 
 			CreateMap<ActivityTypeInfo, ActivityType>();
+			
 			CreateMap<LevelOfInterestInfo, LevelOfInterest>().ReverseMap();
+			
 			CreateMap<ETeamMemberInfo, ETeamMember>();
+			
 			CreateMap<ContactTagResultInfo, ContactTagResult>();
+			
 			CreateMap<ActivityTypeQuestionAnswersInfo, ActivityTypeQuestionAnswer>().ReverseMap();
+			
 			CreateMap<ActivityQuestionInfo, ActivityQuestion>();
 		}
 	}

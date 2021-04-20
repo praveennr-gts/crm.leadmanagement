@@ -10,6 +10,5 @@ namespace Gabriels.CRM.BusinessLayer.ListingNotes
 		{
 				CreateMap<ListingNoteInfo, ListingNote>();
 		}
-		
 	}
 }

@@ -11,10 +11,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		public AccountMapperProfile()
 		{
 			CreateMap<WebsiteInfo, Website>()
-					.ForMember(dst => dst.WebsiteName, map => map.MapFrom(src => !string.IsNullOrEmpty(src.WebsiteUrl)
-																							? src.WebsiteUrl.Replace("www.", "").Replace(".com", "")
-																							: null))
-					.ForMember(dst => dst.WebsiteDisplayName, map => map.MapFrom(src => src.WebsiteName));
+				.ForMember(dst => dst.WebsiteName, map => map.MapFrom(src => !string.IsNullOrEmpty(src.WebsiteUrl) ? src.WebsiteUrl.Replace("www.", "").Replace(".com", "") : null))
+				.ForMember(dst => dst.WebsiteDisplayName, map => map.MapFrom(src => src.WebsiteName));
 
 			CreateMap<ApplicationUserInfo, ApplicationUser>()
 				.ForMember(dst => dst.RecordType, map => map.MapFrom(src => (RecordType)src.RecordType))
@@ -48,20 +46,17 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					!string.IsNullOrWhiteSpace(src.LastName) ? src.LastName.Trim() : string.Empty))
 				.ForMember(dst => dst.Email, map => map.MapFrom(src =>
 					!string.IsNullOrWhiteSpace(src.Email) ? src.Email.Trim() : string.Empty))
-
 				.ForMember(dst => dst.IdAppUser, map => map.MapFrom(src => src.IdAppUser ?? -1))
 				.ForMember(dst => dst.IdRecord, map => map.MapFrom(src =>
 					!string.IsNullOrWhiteSpace(src.IdRecord) ? src.IdRecord.Trim() : string.Empty))
-
 				.ForMember(dst => dst.RecordType, map => map.MapFrom(src => src.RecordType ?? 0))
 				.ForMember(dst => dst.ReplyToEmail, map => map.MapFrom(src =>
 					!string.IsNullOrWhiteSpace(src.ReplyToEmail) ? src.ReplyToEmail.Trim() : string.Empty))
-
 				.ForMember(dst => dst.Active, map => map.MapFrom(src =>
 					!string.IsNullOrWhiteSpace(src.Active) && src.Active == "Y"))
 				.ForMember(dst => dst.LeadRoutingEnabled, map => map.MapFrom(src =>
 					!string.IsNullOrWhiteSpace(src.LeadRoutingEnabled) && src.LeadRoutingEnabled == "Y"));
-			
+
 			CreateMap<UserInfo, User>();
 
 			CreateMap<AgentInfo, Agent>()
@@ -76,9 +71,13 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				}));
 
 			CreateMap<OfficeInfo, Office>();
+
 			CreateMap<RegionInfo, Region>();
+
 			CreateMap<AdminToolTokenInfo, AdminToolToken>();
+
 			CreateMap<SalesPipelineInfo, SalesPipeline>();
+
 			CreateMap<RentalsPipelineInfo, RentalsPipeline>();
 		}
 	}

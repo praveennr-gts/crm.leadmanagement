@@ -1,6 +1,4 @@
-﻿using System;
-using System.Globalization;
-using AutoMapper;
+﻿using AutoMapper;
 using Gabriels.CRM.BusinessLayer.Entities.ListinDocuments;
 using Gabriels.CRM.DataAccessLayer.Entities.ListingDocuments;
 

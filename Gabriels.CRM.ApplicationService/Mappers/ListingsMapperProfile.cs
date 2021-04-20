@@ -1,6 +1,5 @@
 ﻿using System.Linq;
 using AutoMapper;
-using Gabriels.CRM.ApplicationService.Models;
 using Gabriels.CRM.ApplicationService.Models.Listings;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 

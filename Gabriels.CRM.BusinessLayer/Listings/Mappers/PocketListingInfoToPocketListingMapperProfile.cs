@@ -15,64 +15,40 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 		{
 			CreateMap<PocketListingInfo, PocketListing>()
 				.ForMember(dst => dst.RecordType, map => map.MapFrom(src => "PocketListing"))
-				.ForMember(dst => dst.AddrCity,
-					map =>
-						map.MapFrom(
-							src =>
+				.ForMember(dst => dst.AddrCity, map => map.MapFrom(src =>
 								src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("AddrCity") &&
 								src.SourceListingInfo["AddrCity"] != null
 									? src.SourceListingInfo["AddrCity"]
 									: string.Empty))
-				.ForMember(dst => dst.AddrCountry,
-					map =>
-						map.MapFrom(
-							src =>
+				.ForMember(dst => dst.AddrCountry, map => map.MapFrom(src =>
 								src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("AddrCountry") &&
 								src.SourceListingInfo["AddrCountry"] != null
 									? src.SourceListingInfo["AddrCountry"]
 									: string.Empty))
-				.ForMember(dst => dst.AddrDisplay,
-					map =>
-						map.MapFrom(
-							src =>
-								src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("AddrDisplay") &&
+				.ForMember(dst => dst.AddrDisplay, map => map.MapFrom(src => src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("AddrDisplay") &&
 								src.SourceListingInfo["AddrDisplay"] != null
 									? src.SourceListingInfo["AddrDisplay"]
 									: string.Empty))
-				.ForMember(dst => dst.AddrState,
-					map =>
-						map.MapFrom(
-							src =>
-								src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("AddrState") &&
-								src.SourceListingInfo["AddrState"] != null
+				.ForMember(dst => dst.AddrState, map => map.MapFrom(src => src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("AddrState") &&
+				                                                           src.SourceListingInfo["AddrState"] != null
 									? src.SourceListingInfo["AddrState"]
 									: string.Empty))
-				.ForMember(dst => dst.AddrStateAbbr,
-					map =>
-						map.MapFrom(
-							src =>
+				.ForMember(dst => dst.AddrStateAbbr, map => map.MapFrom(src =>
 								src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("AddrStateAbbr") &&
 								src.SourceListingInfo["AddrStateAbbr"] != null
 									? src.SourceListingInfo["AddrStateAbbr"]
 									: string.Empty))
-				.ForMember(dst => dst.AddrZip,
-					map =>
-						map.MapFrom(
-							src =>
+				.ForMember(dst => dst.AddrZip, map => map.MapFrom(src =>
 								src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("AddrZip") &&
 								src.SourceListingInfo["AddrZip"] != null
 									? src.SourceListingInfo["AddrZip"]
 									: string.Empty))
-				.ForMember(dst => dst.Address,
-					map =>
-						map.MapFrom(
-							src =>
+				.ForMember(dst => dst.Address, map => map.MapFrom(src =>
 								src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("Address") &&
 								src.SourceListingInfo["Address"] != null
 									? src.SourceListingInfo["Address"]
 									: string.Empty))
-				.ForMember(dst => dst.AddressDisplay,
-					map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.AddressDisplay, map => map.MapFrom((src, dest, result) =>
 					{
 						var addr = "";
 						if (src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("Address") &&
@@ -113,8 +89,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						return string.Join(", ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Distinct().ToArray());
 
 					}))
-				.ForMember(dst => dst.AddressFormatted,
-					map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.AddressFormatted, map => map.MapFrom((src, dest, result) =>
 					{
 						var addr = "";
 						if (src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("Address") &&
@@ -135,24 +110,17 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.AdvertiserName, map => map.MapFrom(src => string.Empty))
 				.ForMember(dst => dst.AgentDirectoryEmails, map => map.MapFrom(src => string.Empty))
 				.ForMember(dst => dst.AgentDirectoryNames, map => map.MapFrom(src => string.Empty))
-				.ForMember(dst => dst.BathsFull,
-					map =>
-						map.MapFrom(
-							src =>
+				.ForMember(dst => dst.BathsFull, map => map.MapFrom(src =>
 								src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("BathsFull") &&
 								src.SourceListingInfo["BathsFull"] != null && src.SourceListingInfo["BathsFull"] != "-1"
 									? src.SourceListingInfo["BathsFull"]
 									: string.Empty))
-				.ForMember(dst => dst.BathsPartial,
-					map =>
-						map.MapFrom(
-							src =>
+				.ForMember(dst => dst.BathsPartial, map => map.MapFrom(src =>
 								src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("BathsPartial") &&
 								src.SourceListingInfo["BathsPartial"] != null
 									? src.SourceListingInfo["BathsPartial"]
 									: string.Empty))
-				.ForMember(dst => dst.BathsCombined,
-					map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.BathsCombined, map => map.MapFrom((src, dest, result) =>
 					{
 						string bf = "0";
 						string bp = ".0";
@@ -172,25 +140,18 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						return bf + bp;
 
 					}))
-				.ForMember(dst => dst.Bedroom,
-					map =>
-						map.MapFrom(
-							src =>
+				.ForMember(dst => dst.Bedroom, map => map.MapFrom(src =>
 								src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("Bedroom") &&
 								src.SourceListingInfo["Bedroom"] != null
 									? src.SourceListingInfo["Bedroom"]
 									: string.Empty))
 				.ForMember(dst => dst.BuiltYear, map => map.MapFrom(src => string.Empty))
-				.ForMember(dst => dst.Category,
-					map =>
-						map.MapFrom(
-							src =>
+				.ForMember(dst => dst.Category, map => map.MapFrom(src =>
 								src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("Category") &&
 								src.SourceListingInfo["Category"] != null
 									? src.SourceListingInfo["Category"]
 									: string.Empty))
-				.ForMember(dst => dst.Channel,
-					map => map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.Channel, map => map.MapFrom((src, dest, result) =>
 					{
 						string displaychannel = "";
 						string channel = src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("Channel") &&
@@ -224,43 +185,28 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.CommentsAlternative, map => map.MapFrom(src => string.Empty))
 				.ForMember(dst => dst.CommentsAlternativeShort, map => map.MapFrom(src => string.Empty))
 				.ForMember(dst => dst.CommentsShort, map => map.MapFrom(src => string.Empty))
-				.ForMember(dst => dst.CommentsLong,
-					map =>
-						map.MapFrom(
-							src =>
+				.ForMember(dst => dst.CommentsLong, map => map.MapFrom(src =>
 								src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("CommentsLong") &&
 								src.SourceListingInfo["CommentsLong"] != null
 									? src.SourceListingInfo["CommentsLong"]
 									: string.Empty))
-				.ForMember(dst => dst.ContactEmail,
-					map =>
-						map.MapFrom(
-							src =>
+				.ForMember(dst => dst.ContactEmail, map => map.MapFrom(src =>
 								src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("ContactEmail") &&
 								src.SourceListingInfo["ContactEmail"] != null
 									? src.SourceListingInfo["ContactEmail"]
 									: string.Empty))
-				.ForMember(dst => dst.ContactName,
-					map =>
-						map.MapFrom(
-							src =>
+				.ForMember(dst => dst.ContactName, map => map.MapFrom(src =>
 								src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("ContactName") &&
 								src.SourceListingInfo["ContactName"] != null
 									? src.SourceListingInfo["ContactName"]
 									: string.Empty))
-				.ForMember(dst => dst.ContactPhone,
-					map =>
-						map.MapFrom(
-							src =>
+				.ForMember(dst => dst.ContactPhone, map => map.MapFrom(src =>
 								src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("ContactPhone") &&
 								src.SourceListingInfo["ContactPhone"] != null
 									? src.SourceListingInfo["ContactPhone"]
 									: string.Empty))
 				.ForMember(dst => dst.DaysOnMarket, map => map.MapFrom(src => -1))
-				.ForMember(dst => dst.ExpirationDate,
-					map =>
-						map.MapFrom(
-							src =>
+				.ForMember(dst => dst.ExpirationDate, map => map.MapFrom(src =>
 								src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("ExpirationDate") &&
 								src.SourceListingInfo["ExpirationDate"] != null
 									? src.SourceListingInfo["ExpirationDate"]
@@ -301,10 +247,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.IdAgents, map => map.MapFrom(src => src.IdAgent ?? string.Empty))
 				.ForMember(dst => dst.IdBroker, map => map.MapFrom(src => string.Empty))
 				.ForMember(dst => dst.IdMLS, map => map.MapFrom(src => string.Empty))
-				.ForMember(dst => dst.IdWeb,
-					map =>
-						map.MapFrom(
-							src =>
+				.ForMember(dst => dst.IdWeb, map => map.MapFrom(src =>
 								src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("IdWeb") &&
 								src.SourceListingInfo["IdWeb"] != null
 									? src.SourceListingInfo["IdWeb"]
@@ -338,10 +281,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.RealEstateTaxAnnual, map => map.MapFrom(src => string.Empty))
 				.ForMember(dst => dst.RealEstateTaxMonthlyUnformatted, map => map.MapFrom(src => 0))
 				.ForMember(dst => dst.SeoURL, map => map.MapFrom(src => string.Empty))
-				.ForMember(dst => dst.SqFeetInteriorDisplay,
-					map =>
-						map.MapFrom(
-							src =>
+				.ForMember(dst => dst.SqFeetInteriorDisplay, map => map.MapFrom(src =>
 								src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("SqFeetInterior") &&
 								src.SourceListingInfo["SqFeetInterior"] != null
 									? src.SourceListingInfo["SqFeetInterior"]
@@ -361,8 +301,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					return string.Empty;
 
 				}))
-				.ForMember(dst => dst.PriceUnformatted, map =>
-					map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.PriceUnformatted, map => map.MapFrom((src, dest, result) =>
 					{
 						double price = 0;
 						if (src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("Price") &&
@@ -374,15 +313,11 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return 0;
 					}))
-				.ForMember(dst => dst.PricePer,
-					map =>
-						map.MapFrom(
-							src =>
+				.ForMember(dst => dst.PricePer, map => map.MapFrom(src =>
 								src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("PricePer") && src.SourceListingInfo["PricePer"] != null
 									? src.SourceListingInfo["PricePer"]
 									: string.Empty))
-				.ForMember(dst => dst.PropertyThumbnail, map =>
-					map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.PropertyThumbnail, map => map.MapFrom((src, dest, result) =>
 					{
 						string photos = src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("Photos") &&
 										src.SourceListingInfo["Photos"] != null
@@ -397,8 +332,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return string.Empty;
 					}))
-				.ForMember(dst => dst.Photos, map =>
-					map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.Photos, map => map.MapFrom((src, dest, result) =>
 					{
 						string temp = src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("Photos") &&
 									  src.SourceListingInfo["Photos"] != null
@@ -413,8 +347,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						return photos;
 
 					}))
-				.ForMember(dst => dst.PhotosUrlEncoded, map =>
-					map.MapFrom((src, dest, result) =>
+				.ForMember(dst => dst.PhotosUrlEncoded, map => map.MapFrom((src, dest, result) =>
 					{
 						string temp = src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("Photos") &&
 									  src.SourceListingInfo["Photos"] != null
