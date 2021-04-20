@@ -50,6 +50,7 @@ BEGIN
 		,@PrivateListingsQueryAccountFilterType INT
 		,@ProfileRoundelImageUrl VARCHAR(MAX)
 		,@IdAppUserContext INT
+		,@Disclaimer NVARCHAR(MAX)
 
 	------------------------------------------------------------------------------------------------
 	-- Get User
@@ -125,6 +126,17 @@ BEGIN
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
 	SELECT @TemplateHeaderLogo = TemplateHeaderLogo
+		,@Disclaimer = Disclaimer
+	FROM Configuration_Region_Feature
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
+	IF @TemplateHeaderLogo IS NULL
+		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
+		FROM Configuration_Region_Feature
+		WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
+
+	SELECT @TemplateHeaderLogo = ISNULL(@TemplateHeaderLogo, TemplateHeaderLogo)
 		,@FeatureConfiguration = ISNULL(Configuration, '')
 	FROM dbo.Configuration_Feature WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
@@ -132,19 +144,7 @@ BEGIN
 			IdAccount = @IdAccount
 			OR IdAccount = 0
 			)
-
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM Configuration_Region_Feature
-			WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
-				AND ISNULL(TemplateHeaderLogo, '') <> ''
-			)
-	BEGIN
-		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
-		FROM Configuration_Region_Feature
-		WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
-	END
-
+			
 	SELECT @IdWebsite = a.IdWebsite
 		,@ClientIdWebsite = a.ClientIdWebSite
 		,@WebsiteURL = ISNULL(a.WebsiteUrl, '')
@@ -441,6 +441,7 @@ BEGIN
 					END
 				,IdAppUserContext = @IdAppUserContext
 				,[Year] = DATEPART(YYYY, GETDATE())
+				,@Disclaimer AS Disclaimer
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			INNER JOIN vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
@@ -557,6 +558,7 @@ BEGIN
 					END
 				,IdAppUserContext = @IdAppUserContext
 				,[Year] = DATEPART(YYYY, GETDATE())
+				,Disclaimer = @Disclaimer
 		END
 	END
 END

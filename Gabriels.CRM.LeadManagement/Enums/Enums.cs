@@ -321,7 +321,6 @@
 		GetJWToken,
 		GetOffices,
 		GetListingMarketingRequest,
-		GetSmsTemplates,
 		PushLeadSMSMessage,
 		GetLeadDeals,
 		GetAODTaskStatus,
