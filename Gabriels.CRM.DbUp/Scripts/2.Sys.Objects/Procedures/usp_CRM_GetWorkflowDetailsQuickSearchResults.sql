@@ -56,7 +56,7 @@ BEGIN
 				AND IdAccountGroup = 0
 				)
 			)
-		AND Active = 'Y'
+		AND a.[Status] in(10,20)
 		AND (
 			a.NAME LIKE '%' + @SearchTerm + '%'
 			OR a.Description LIKE '%' + @SearchTerm + '%'
