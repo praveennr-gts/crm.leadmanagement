@@ -37,7 +37,7 @@ namespace Gabriels.CRM.BusinessLayer.MessageCenter
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _messageCenterDAL.PushLeadSMSMessageQueue(idContact, body, toPhoneNumber, user.IdAppUser, user.IdAccount, user.IdAccountGroup);
+			var result = await _messageCenterDAL.PushLeadSMSMessageQueue(idContact, body, toPhoneNumber, user.IdAppUser, user.CurrentContext.IdAccount, user.CurrentContext.IdAccountGroup);
 
 			return result > 0;
 		}
@@ -55,7 +55,7 @@ namespace Gabriels.CRM.BusinessLayer.MessageCenter
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _messageCenterDAL.GetAllMessageQueueItem(user.IdAccount, user.IdAccountGroup, filterMonthLimit);
+			var result = await _messageCenterDAL.GetAllMessageQueueItem(user.CurrentContext.IdAccount, user.CurrentContext.IdAccountGroup, filterMonthLimit);
 
 			var items =  Mapper.Map<IEnumerable<MessageQueueItem>>(result);
 

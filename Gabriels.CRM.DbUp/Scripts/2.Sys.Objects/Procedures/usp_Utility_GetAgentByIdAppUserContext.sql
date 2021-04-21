@@ -98,6 +98,7 @@ DECLARE @CreatorIdAppUser INT
 		,@CanViewTeamContacts BIT = 0
 		,@UserFeatureConfiguration VARCHAR(MAX)
 		,@ProfileRoundelImageUrl VARCHAR(MAX)
+		,@Disclaimer NVARCHAR(MAX)
 
 	------------------------------------------------------------------------------------------------  
 	-- Get User  
@@ -122,7 +123,7 @@ DECLARE @CreatorIdAppUser INT
 		,@AuthorizeLogInAs = AuthorizeLogInAs
 		,@ProfileRoundelImageUrl = b.ProfileRoundelImageUrl
 	FROM dbo.AppUser a WITH (NOLOCK)
-	INNER JOIN AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser AND IsDefault = 1
+	INNER JOIN AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser AND IsActive = 1
 	LEFT JOIN dbo.AppUser_ProfileInfo b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	LEFT JOIN dbo.AppUser_Features c WITH (NOLOCK) ON a.IdAppUser = c.IdAppUser
 	WHERE AuthenticationToken = @AuthenticationToken	
@@ -173,25 +174,24 @@ DECLARE @CreatorIdAppUser INT
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
 	SELECT @TemplateHeaderLogo = TemplateHeaderLogo
+		,@Disclaimer = Disclaimer
+	FROM Configuration_Region_Feature
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
+	IF @TemplateHeaderLogo IS NULL
+		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
+		FROM Configuration_Region_Feature
+		WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
+
+	SELECT @TemplateHeaderLogo = ISNULL(@TemplateHeaderLogo, TemplateHeaderLogo)
 		,@FeatureConfiguration = ISNULL(Configuration, '')
 	FROM dbo.Configuration_Feature WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND (
 			IdAccount = @IdAccount
 			OR IdAccount = 0
-			)
-
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM Configuration_Region_Feature
-			WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
-				AND ISNULL(TemplateHeaderLogo, '') <> ''
-			)
-	BEGIN
-		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
-		FROM Configuration_Region_Feature
-		WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
-	END
+			)	
 
 	SELECT @IdWebsite = a.ClientIdWebsite
 		,@WebsiteURL = ISNULL(a.WebsiteUrl, '')
@@ -532,6 +532,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 					END
 				,IdAppUserContext = b.IdAppUserContext
 				,[Year] = DATEPART(YYYY, GETDATE())
+				,Disclaimer = @Disclaimer
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
@@ -672,6 +673,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 							END
 					END
 				,[Year] = DATEPART(YYYY, GETDATE())
+				,Disclaimer = @Disclaimer
 		END
 	
 END

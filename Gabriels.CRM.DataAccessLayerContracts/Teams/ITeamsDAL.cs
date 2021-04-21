@@ -11,5 +11,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Teams
 	public interface ITeamsDAL
 	{
 		Task<Tuple<IEnumerable<TeamInfo>, int>> GetTeamsAsync(int idAppUserContext, int recordsFrom, int recordsTo, string searchTerm, string orderBy, bool orderAscending);
+		Task<IEnumerable<AgentInfo>> GetTeamAgentsByTeamIdAsync(string idTeam);
 	}
 }

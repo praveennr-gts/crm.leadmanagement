@@ -32,6 +32,7 @@ BEGIN
 		,@ClientIdWebsite INT
 		,@AccountHierarchy NVARCHAR(200)
 		,@ProfileRoundelImageUrl VARCHAR(MAX)
+		,@Disclaimer NVARCHAR(MAX)
 
 	SELECT @IdAccountGroup = b.IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(b.IdAccountGroup, b.IdAccount)
@@ -60,24 +61,24 @@ BEGIN
 			END
 
 	SELECT @TemplateHeaderLogo = TemplateHeaderLogo
-	FROM dbo.Configuration_Feature WITH (NOLOCK)
+		,@Disclaimer = Disclaimer
+	FROM Configuration_Region_Feature
 	WHERE IdAccountGroup = @IdAccountGroup
-		AND (
-			IdAccount = @IdAccount
-			OR IdAccount = 0
-			)
+		AND IdAccount = @IdAccount
 
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM Configuration_Region_Feature
-			WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
-				AND ISNULL(TemplateHeaderLogo, '') <> ''
-			)
-	BEGIN
+	IF @TemplateHeaderLogo IS NULL
 		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
 		FROM Configuration_Region_Feature
 		WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
-	END
+
+	IF @TemplateHeaderLogo IS NULL
+		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
+		FROM dbo.Configuration_Feature WITH (NOLOCK)
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND (
+				IdAccount = @IdAccount
+				OR IdAccount = 0
+				)
 
 	CREATE TABLE #Contacts (IdContact INT)
 
@@ -336,6 +337,7 @@ BEGIN
 					END
 			END
 		,[Year] = DATEPART(YYYY, GETDATE())
+		,Disclaimer = @Disclaimer
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN #Contacts X ON a.IdContact = X.IdContact
 	LEFT JOIN dbo.Cache_Agent b WITH (NOLOCK) ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL  

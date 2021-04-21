@@ -166,6 +166,7 @@
     <Compile Include="Lead\LatestLeadCount.cs" />
     <Compile Include="Lead\LatestLeadMessage.cs" />
     <Compile Include="Lead\LaunchStatus.cs" />
+    <Compile Include="Lead\LeadsFlag.cs" />
     <Compile Include="Lead\LeadReferral.cs" />
     <Compile Include="Lead\LeadReferralAgents.cs" />
     <Compile Include="Lead\LeadReferralCategory.cs" />
@@ -175,6 +176,7 @@
     <Compile Include="Lead\LeadRoutingType.cs" />
     <Compile Include="Lead\LeadStatsCount.cs" />
     <Compile Include="Lead\LeadType.cs" />
+    <Compile Include="Lead\PortfolioUser.cs" />
     <Compile Include="ListinDocuments\ListingDocument.cs" />
     <Compile Include="ListingNotes\ListingNote.cs" />
     <Compile Include="ListingSearch\ListingSearchTemplate.cs" />
@@ -212,9 +214,14 @@
     <Compile Include="MyMarketingMatters\cXMLResponsePunchOutSetupResponseStartPage.cs" />
     <Compile Include="MyMarketingMatters\cXMLResponseStatus.cs" />
     <Compile Include="MyMarketingMatters\MarketingMatters.cs" />
+    <Compile Include="PrintManager\PrintOrder.cs" />
     <Compile Include="ServiceProviders\ServiceProvider.cs" />
     <Compile Include="ServiceProviders\ServiceProviderCategory.cs" />
     <Compile Include="ServiceProviders\ServiceProviderReview.cs" />
+    <Compile Include="Sharing\ShareOption.cs" />
+    <Compile Include="Sharing\ShareUser.cs" />
+    <Compile Include="Sharing\SharingRule.cs" />
+    <Compile Include="Teams\Agent.cs" />
     <Compile Include="Teams\Team.cs" />
     <Compile Include="Templates\EmailTemplate.cs" />
     <Compile Include="Templates\Template.cs" />
@@ -281,9 +288,6 @@
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProvider.cs" />
     <Compile Include="Saml\IdentityProvider.cs" />
     <Compile Include="Saml\ServiceProviderResponseRequestResult.cs" />
-    <Compile Include="Templates\TemplateShareOption.cs" />
-    <Compile Include="Templates\TemplateShareUser.cs" />
-    <Compile Include="Templates\TemplateSharingRule.cs" />
     <Compile Include="Templates\TemplatesTags.cs" />
     <Compile Include="Templates\TemplateType.cs" />
     <Compile Include="Templates\Theme.cs" />
@@ -291,6 +295,8 @@
     <Compile Include="Views\ViewFeatureFlags.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderUser.cs" />
     <Compile Include="WebsiteSettings\SiteSettings.cs" />
+    <Compile Include="Workflows\Workflow.cs" />
+    <Compile Include="Workflows\WorkflowTask.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json">

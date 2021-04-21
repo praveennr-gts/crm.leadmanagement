@@ -819,25 +819,23 @@ namespace LeadManagement.ajax
 
 				case DeleteContacts:
 				{
-					var contacts = ActionParameters.GetString("idcontacts").Contains(",")
-						? ActionParameters.GetString("idcontacts")
-							.Split(new[] { "," }, StringSplitOptions.RemoveEmptyEntries)
-						: new[] { ActionParameters.GetString("idcontacts") };
-					var statusDeleteContacts = true;
+					var idContacts = (ActionParameters.GetString("idcontacts").Contains(",")
+							? ActionParameters.GetString("idcontacts")
+								.Split(new[] {","}, StringSplitOptions.RemoveEmptyEntries)
+							: new[] {ActionParameters.GetString("idcontacts")}
+						).ToList();
 
-					foreach (var c in contacts)
+					var statusBulkDelete = false;
+
+					if (idContacts.Any())
 					{
-						var isSuccessful = await ContactsBL.DeleteContactAsync(Convert.ToInt32(c));
-						if (!isSuccessful)
-						{
-							statusDeleteContacts = false;
-						}
+						statusBulkDelete = await ContactsBL.BulkDeleteContactsAsync(idContacts);
 					}
 
 					return new ProcessActionResult
 					{
-						Status = statusDeleteContacts,
-						Message = statusDeleteContacts
+						Status = statusBulkDelete,
+						Message = statusBulkDelete
 							? "Contacts have been deleted"
 							: "Error deleting some contacts"
 					};

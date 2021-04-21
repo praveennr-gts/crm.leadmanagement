@@ -32,5 +32,13 @@ namespace Gabriels.CRM.DataAccessLayer.Teams
 			var teams = Slapper.AutoMapper.MapDynamic<TeamInfo>(result.Item1);
 			return new Tuple<IEnumerable<TeamInfo>, int>(teams, result.Item2.FirstOrDefault());
 		}
+
+		public async Task<IEnumerable<AgentInfo>> GetTeamAgentsByTeamIdAsync(string idTeam)
+		{
+			return await QueryAsync<AgentInfo>("usp_CRM_GetAgentsByIdTeam", new
+			{
+				IdTeam = idTeam
+			});
+		}
 	}
 }

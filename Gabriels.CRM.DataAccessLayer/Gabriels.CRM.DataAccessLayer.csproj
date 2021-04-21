@@ -159,10 +159,12 @@
     <Compile Include="MassEmail\MassEmailDAL.cs" />
     <Compile Include="MessageCenter\MessageCenterDAL.cs" />
     <Compile Include="MyMarketingMatters\MarketingMattersDAL.cs" />
+    <Compile Include="PrintManager\PrintManagerDAL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteDAL.cs" />
     <Compile Include="Reports\TemplateEventDAL.cs" />
     <Compile Include="Saml\IdentityProviderLoggerDAL.cs" />
     <Compile Include="ServiceProviders\ServiceProvidersDAL.cs" />
+    <Compile Include="Sharing\SharingDAL.cs" />
     <Compile Include="Teams\TeamsDAL.cs" />
     <Compile Include="Templates\TemplatesDAL.cs" />
     <Compile Include="Instrumentation\DapperStatsMessageProvider.cs" />
@@ -182,6 +184,7 @@
     <Compile Include="Views\ViewsDAL.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderDAL.cs" />
     <Compile Include="WebsiteSettings\WebsiteSettingsDAL.cs" />
+    <Compile Include="Workflows\WorkflowDAL.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">

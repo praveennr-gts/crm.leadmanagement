@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.DXService;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.DataMiddleware;
 using Gabriels.CRM.BusinessLayer.Entities.DX;
 using Gabriels.CRM.Common.Authorization;
@@ -42,7 +43,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
 				.ReturnsAsync(renoDXService.Object);
 			elasticSearchConfigurationProvider.Setup(provider => provider.GetConnectionDetails(ElasticSearchType.Listings)).Returns(new ConnectionDetails());
@@ -66,7 +67,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameWithCountAsync(It.IsAny<RegionsByNameWithCountRequest>()))
 				.ReturnsAsync(new RegionsByNameWithCountResponse
 				{
@@ -96,7 +97,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameWithCountAsync(It.IsAny<RegionsByNameWithCountRequest>()))
 				.ReturnsAsync(new RegionsByNameWithCountResponse
 				{
@@ -128,7 +129,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameWithCountAsync(It.IsAny<RegionsByNameWithCountRequest>()))
 				.ReturnsAsync(new RegionsByNameWithCountResponse
 				{
@@ -173,7 +174,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameWithCountAsync(It.IsAny<RegionsByNameWithCountRequest>()))
 				.ReturnsAsync(new RegionsByNameWithCountResponse
 				{
@@ -216,7 +217,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameWithCountAsync(It.IsAny<RegionsByNameWithCountRequest>()))
 				.ReturnsAsync(new RegionsByNameWithCountResponse
 				{
@@ -258,7 +259,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameAsync(It.IsAny<RegionsByNameRequest>()))
 				.ReturnsAsync(new RegionsByNameResponse
 				{
@@ -286,7 +287,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameAsync(It.IsAny<RegionsByNameRequest>()))
 				.ReturnsAsync(new RegionsByNameResponse
 				{
@@ -316,7 +317,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameAsync(It.IsAny<RegionsByNameRequest>()))
 				.ReturnsAsync(new RegionsByNameResponse
 				{
@@ -356,7 +357,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameAsync(It.IsAny<RegionsByNameRequest>()))
 				.ReturnsAsync(new RegionsByNameResponse
 				{
@@ -394,7 +395,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameAsync(It.IsAny<RegionsByNameRequest>()))
 				.ReturnsAsync(new RegionsByNameResponse
 				{
@@ -500,7 +501,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetRegionsByRegionIdsAsync(It.IsAny<RegionsByRegionIdsRequest>()))
 				.ReturnsAsync(new RegionsByRegionIdsResponse()
 				{
@@ -528,7 +529,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetRegionsByRegionIdsAsync(It.IsAny<RegionsByRegionIdsRequest>()))
 				.ReturnsAsync(new RegionsByRegionIdsResponse()
 				{
@@ -557,7 +558,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetZipsByNamesAsync(It.IsAny<ZipsByNamesRequest>()))
 				.ReturnsAsync(new ZipsByNamesResponse
 				{
@@ -585,7 +586,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetZipsByNamesAsync(It.IsAny<ZipsByNamesRequest>()))
 				.ReturnsAsync(new ZipsByNamesResponse
 				{
@@ -615,7 +616,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetZipsByNamesAsync(It.IsAny<ZipsByNamesRequest>()))
 				.ReturnsAsync(new ZipsByNamesResponse
 				{

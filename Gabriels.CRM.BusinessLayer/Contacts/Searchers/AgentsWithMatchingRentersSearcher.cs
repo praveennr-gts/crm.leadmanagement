@@ -59,7 +59,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			foreach (var kvp in allRentersResult)
 			{
 				var idAgent = kvp.Key.Split('/').Last();
-				var agent = appUserLookup.FirstOrDefault(rec => rec.IdRecord == idAgent);
+				var agent = appUserLookup.FirstOrDefault(rec => rec.IdAgent == idAgent);
 				if (agent == null)
 				{
 					continue;
@@ -69,7 +69,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				agentMatchingRentersResult.Add(new AgentMatchingRenters
 				{
 					IdAppUser = agent.IdAppUser,
-					AgentName = $"{agent.FirstName} {agent.LastName}",
+					AgentName = agent.AgentName.Trim(),
 					NumberOfNewRenters = numberOfNewRenters,
 					NumberOfRenters = kvp.Value ?? 0
 				});

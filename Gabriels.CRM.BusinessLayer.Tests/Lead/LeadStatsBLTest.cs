@@ -60,9 +60,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Lead
 		{
 			var leadStatsDAL = new Mock<ILeadStatsDAL>();
 			var applicationUser = new Mock<IApplicationUserProvider>();
-			var appUser = new Mock<ApplicationUser>();
 
-			applicationUser.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+			applicationUser.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
 			leadStatsDAL.Setup(dal => dal.GetAgentActivitySummaryAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(),
 					It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(Enumerable.Empty<ActivitySummaryInfo>()));

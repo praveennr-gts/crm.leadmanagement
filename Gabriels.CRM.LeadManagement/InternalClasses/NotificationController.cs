@@ -33,9 +33,9 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
             if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RouteLead))
                 throw new CRMException("Not Supported");
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.IdAgent;
+            int IdAccount = currentUser.CurrentContext.IdAccount;
+            int IdAccountGroup = currentUser.CurrentContext.IdAccountGroup;
+            string IdAgent = currentUser.CurrentContext.IdAgent;
 
             List<object> notificationData = new List<object>();
             SqlParameter[] parameters = new SqlParameter[]

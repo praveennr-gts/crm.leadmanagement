@@ -169,6 +169,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			});
 		}
 
+		public async Task<IEnumerable<Contact>> GetBulkContactsByIdContactAsync(IList<int> idContacts)
+		{
+			var idContactsInfo = HelperMethods.ConvertFromIntListToIntValueInfoList(idContacts);
+			var deletedContactInfos = await _contactsDAL.GetBulkContactsByIdContactAsync(idContactsInfo);
+
+			return Mapper.Map<IEnumerable<Contact>>(deletedContactInfos);
+		}
+
 		public async Task<Contact> GetContactByIdLeadAsync(int idLead)
 		{
 			return await GetContact(async () =>
@@ -189,6 +197,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public async Task<int> DeleteContactExternalSyncId(int idContact, int syncProviderType, string externalSyncId = null)
 		{
 			return await _contactsDAL.DeleteContactExternalSyncId(idContact, syncProviderType, externalSyncId);
+		}
+
+		public async Task<int> BulkDeleteContactsExternalSyncId(List<int> idContacts, int syncProviderType,
+			string externalSyncId = null)
+		{
+			var idContactsInfo = HelperMethods.ConvertFromIntListToIntValueInfoList(idContacts);
+			return await _contactsDAL.BulkDeleteContactsExternalSyncId(idContactsInfo, syncProviderType,
+				externalSyncId);
 		}
 
 		public async Task<ContactResult> CreateContactAsync(Contact contact, bool syncWithReSource = false)
@@ -216,7 +232,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var user = _applicationUserProvider.GetApplicationUser();
 			var idAgent = user.RecordType == RecordType.Agent && string.IsNullOrEmpty(contact.IdAgent)
-				? user.IdAgent
+				? user.CurrentContext.IdAgent
 				: contact.IdAgent;
 
 			if (idAgent == "0")
@@ -227,7 +243,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			contact.SecondaryOwners = contact.SecondaryOwners?.ToList() ?? new List<SecondaryOwner>();
 
 			if (contact.SecondaryOwners.FirstOrDefault(item => item.IdAppUser == user.IdAppUser) != null
-				&& string.Equals(idAgent, user.IdAgent, StringComparison.CurrentCultureIgnoreCase))
+				&& string.Equals(idAgent, user.CurrentContext.IdAgent, StringComparison.CurrentCultureIgnoreCase))
 			{
 				idAgent = null;
 			}
@@ -243,9 +259,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				((List<SecondaryOwner>)contact.SecondaryOwners).Add(new SecondaryOwner
 				{
 					IdAppUser = user.IdAppUser,
-					IdAccount = user.IdAccount,
-					IdAccountGroup = user.IdAccountGroup,
-					AccountHierarchy = user.AccountHierarchy,
+					IdAccount = user.CurrentContext.IdAccount,
+					IdAccountGroup = user.CurrentContext.IdAccountGroup,
+					AccountHierarchy = user.CurrentContext.AccountHierarchy,
 					AssignmentType =
 						_authorizationManager.IsUserAuthorized(PermissionKey.HasClearingCenterManagerBehavior)
 							? SecondaryOwnerAssignmentType.ClearingCenter
@@ -288,7 +304,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
 			var contactResultInfo = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite,
-				user.CurrentContext.IdAppUserContext, user.IdAccountGroup, user.IdAccount, idAgent);
+				user.CurrentContext.IdAppUserContext, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount, idAgent);
 
 			var syncErrorMessage = string.Empty;
 			if (contactResultInfo.IdContact > 0 && !contactResultInfo.IsDuplicate && syncWithReSource)
@@ -343,9 +359,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				contactInfo.IdLead = contactResultInfo.IdLead;
 				contactInfo.IdWebsite = user.Website.IdWebsite;
 				contactInfo.IdAgent = idAgent;
-				contactInfo.IdAccount = user.IdAccount;
-				contactInfo.IdAccountGroup = user.IdAccountGroup;
-				contactInfo.AccountHierarchy = user.AccountHierarchy;
+				contactInfo.IdAccount = user.CurrentContext.IdAccount;
+				contactInfo.IdAccountGroup = user.CurrentContext.IdAccountGroup;
+				contactInfo.AccountHierarchy = user.CurrentContext.AccountHierarchy;
 				contactInfo.Email = contactInfo.Emails.FirstOrDefault(e => e.Primary) != null
 					? contact.Emails.First(e => e.Primary).Email
 					: string.Empty;
@@ -353,7 +369,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				_timeZoneBL.ConvertStringToDateTime(DateTime.Now.ToString(CultureInfo.CurrentCulture)),
 				user.UTCOffsetMinutes).GetValueOrDefault();
 
-				var duplicatedContacts = await GetDuplicatedContacts(contactInfo, user.AccountHierarchy);
+				var duplicatedContacts = await GetDuplicatedContacts(contactInfo, user.CurrentContext.AccountHierarchy);
 
 				if (duplicatedContacts == null)
 				{
@@ -550,7 +566,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					? contact.Emails.First(e => e.Primary).Email
 					: string.Empty;
 
-				var duplicatedContacts = await GetDuplicatedContacts(contactToUpdate, user.AccountHierarchy);
+				var duplicatedContacts = await GetDuplicatedContacts(contactToUpdate, user.CurrentContext.AccountHierarchy);
 				if (duplicatedContacts == null)
 				{
 					contactResultInfo.Message = "Error Checking for Duplicated Contacts";
@@ -628,7 +644,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				|| _authorizationManager.UserHasCityRealtyConsultantBehaviour;
 
 			// check if the logged-in user is the owner, otherwise don't delete the contact
-			if (enableSharingContacts && !userHasClearingCenterOrCityRealtyBehaviour && user.IsAgent && string.Compare(user.IdAgent, 
+			if (enableSharingContacts && !userHasClearingCenterOrCityRealtyBehaviour && user.IsAgent && string.Compare(user.CurrentContext.IdAgent, 
 				    contact.IdAgent, StringComparison.OrdinalIgnoreCase) != 0 && !isAdminMode)
 			{
 				var sharedIdAppUsers = contact.SharedIdAppUsers;
@@ -705,12 +721,217 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			// if elastic search is enabled, delete the contact from ES too
 			if (isSuccessful)
 			{
-				await _contactsDAL.DeleteByIdAsync(user.IdAgent, idContact, isAdminMode || userHasClearingCenterOrCityRealtyBehaviour);
+				await _contactsDAL.DeleteByIdAsync(user.CurrentContext.IdAgent, idContact, isAdminMode || userHasClearingCenterOrCityRealtyBehaviour);
 			}
 
 			// return the status of all the above
 			return isSuccessful;
 		}
+
+		#region BulkDeleteContactsAsync method & helpers
+
+		public async Task<bool> BulkDeleteContactsAsync(IList<string> idContactsValues, bool isAdminMode = false,
+			bool markAsSpam = false)
+		{
+			if (idContactsValues == null || !idContactsValues.Any())
+			{
+				return false;
+			}
+
+			var idContacts = HelperMethods.ConvertFromStringListToIntList(idContactsValues);
+			if (idContacts == null || !idContacts.Any())
+			{
+				return false;
+			}
+
+			return await BulkDeleteContactsAsync(idContacts, isAdminMode, markAsSpam);
+		}
+
+		public async Task<bool> BulkDeleteContactsAsync(IList<int> idContacts, bool isAdminMode = false,
+			bool markAsSpam = false)
+		{
+			#region validate contacts
+
+			if (idContacts == null || !idContacts.Any())
+			{
+				return false;
+			}
+
+			var contacts = (await GetBulkContactsByIdContactAsync(idContacts)).ToList();
+			if (!contacts.Any())
+			{
+				return false;
+			}
+
+			#endregion validate contacts
+
+			// check if the logged-in user is the owner, otherwise don't delete the contact
+			var userHasClearingCenterOrCityRealtyBehaviour = _authorizationManager.UserHasClearingCenterManagerBehaviour
+			                                                 || _authorizationManager
+				                                                 .UserHasClearingCenterConsultantBehaviour
+			                                                 || _authorizationManager.UserHasCityRealtyManagerBehaviour
+			                                                 || _authorizationManager
+				                                                 .UserHasCityRealtyConsultantBehaviour;
+			var isAdminOrHasCustomBehaviour = isAdminMode || userHasClearingCenterOrCityRealtyBehaviour;
+
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			// delete contact when shared contact with agents
+			// only from Shared Agents when EnableSharing Contacts is true and isAdmin == false
+			if (_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableSharingContacts) &&
+			    user.IsAgent && !isAdminOrHasCustomBehaviour)
+			{
+				var unsharedContacts = await DeleteSharedContactsAsync(contacts, markAsSpam);
+				if (unsharedContacts.Any())
+				{
+					contacts = unsharedContacts;
+				}
+				else
+				{
+					return true;
+				}
+			}
+
+			var isSuccessful = await TryDeleteContactsExternalSynced(contacts,
+				_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableReSourceSync));
+
+			// if possible, delete the contact from our db
+			if (isSuccessful)
+			{
+				isSuccessful = await BulkDeleteContactsAsync(contacts, user, isAdminMode, markAsSpam);
+
+				// if elastic search is enabled, delete the contact from ES too
+				if (isSuccessful)
+				{
+					await _contactsDAL.BulkDeleteByIdAsync(user.CurrentContext.IdAgent, contacts.Select(i => i.IdContact).ToList(),
+						isAdminOrHasCustomBehaviour);
+				}
+			}
+
+			// return the status of all the above
+			return isSuccessful;
+		}
+
+		public async Task<List<Contact>> DeleteSharedContactsAsync(IList<Contact> contacts, bool isAdminMode = false,
+			bool markAsSpam = false)
+		{
+			if (contacts == null || !contacts.Any())
+			{
+				return new List<Contact>();
+			}
+
+			var user = _applicationUserProvider.GetApplicationUser();
+			var unsharedContacts = new List<Contact>();
+			
+			foreach (var contact in contacts)
+			{
+				if (string.Compare(user.CurrentContext.IdAgent, contact.IdAgent, StringComparison.OrdinalIgnoreCase) == 0)
+				{
+					unsharedContacts.Add(contact);
+					continue;
+				}
+
+				var sharedIdAppUsers = contact.SharedIdAppUsers;
+				if (sharedIdAppUsers.Any())
+				{
+					//delete IdAppUser from SharedIdAppUsers in the db
+					var initialShares = sharedIdAppUsers.Count;
+					sharedIdAppUsers.Remove(user.IdAppUser);
+
+					if (initialShares > sharedIdAppUsers.Count && await _contactsDAL.DeleteContactAsync(
+						user.CurrentContext?.IdAppUserContext, contact.IdContact, isAdminMode, markAsSpam) > 0)
+					{
+						//update SharedIdAppUsers for both db and es
+						await UpdateContactSharedAgentAsync(contact.IdContact,
+							HelperMethods.ConvertFromIntListToIntValueList(sharedIdAppUsers));
+					}
+					else
+					{
+						unsharedContacts.Add(contact);
+					}
+				}
+				else
+				{
+					unsharedContacts.Add(contact);
+				}
+			}
+
+			return unsharedContacts;
+		}
+
+		private async Task<bool> TryDeleteContactsExternalSynced(IList<Contact> contacts,
+			bool isEnableReSourceSyncEnabled = false)
+		{
+			// delete sync with reSource first, if available
+			if (!isEnableReSourceSyncEnabled)
+			{
+				return true;
+			}
+
+			var isSuccessful = true;
+
+			var agentsEmails = await GetAgentsEmailsForContactsAsync(contacts);
+
+			var successfulUnSyncedIds = new List<int>();
+			foreach (var contact in contacts)
+			{
+				// try to delete the sync contact first
+				try
+				{
+					int tempSyncId;
+					if (!string.IsNullOrEmpty(contact.ExternalSyncInfo.ReSource) &&
+					    int.TryParse(contact.ExternalSyncInfo.ReSource, out tempSyncId) && tempSyncId > 0)
+					{
+						await _contactSyncApi.DeleteContactAsync(tempSyncId,
+							agentsEmails[contact.IdAgent] ?? string.Empty);
+					}
+				}
+				catch (Exception ex)
+				{
+					var newError = $"Error deleting contact with id {contact.IdContact} and message: \"{ex.Message}\"";
+					var exceptionErrorMessage = $"reSource Integration - Delete Contact - {newError}";
+					ExceptionLogger.LogException(new CRMException(exceptionErrorMessage, ex));
+					isSuccessful = false;
+				}
+
+				successfulUnSyncedIds.Add(contact.IdContact);
+			}
+
+			// if synced contact was deleted, delete our link id to the external synced contact
+			if (successfulUnSyncedIds.Any() && isSuccessful)
+			{
+				try
+				{
+					await BulkDeleteContactsExternalSyncId(successfulUnSyncedIds, (int) SyncProviderType.ReSource);
+				}
+				catch (Exception ex)
+				{
+					var newError = $"Error deleting external sync for contacts and message: \"{ex.Message}\"";
+					var exceptionErrorMessage = $"reSource Integration - Delete External Sync Contact - {newError}";
+					ExceptionLogger.LogException(new CRMException(exceptionErrorMessage, ex));
+					isSuccessful = false;
+				}
+			}
+
+			return isSuccessful;
+		}
+
+		private async Task<Dictionary<string, string>> GetAgentsEmailsForContactsAsync(IList<Contact> contacts)
+		{
+			var idAgents = contacts.Select(i => i.IdAgent).ToList();
+			return await _accountBL.GetBulkAgentEmailByIdAgentAsync(idAgents);
+		}
+
+		private async Task<bool> BulkDeleteContactsAsync(IList<Contact> contacts, ApplicationUser user,
+			bool isAdminMode, bool markAsSpam)
+		{
+			var idContactsInfo = HelperMethods.ConvertFromIntListToIntValueInfoList(
+				contacts.Select(i => i.IdContact).ToList());
+			return await _contactsDAL.BulkDeleteContactsAsync(idContactsInfo,
+				user.CurrentContext?.IdAppUserContext, isAdminMode, markAsSpam) > 0;
+		}
+
+		#endregion BulkDeleteContactsAsync method & helpers
 
 		public async Task<IEnumerable<ContactFamilyMember>> GetContactFamilyMembersByIdContactAsync(int idContact)
 		{
@@ -787,23 +1008,23 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 				if (_authorizationManager.UserHasCityRealtyManagerBehaviour)
 				{
-					contactESInfoTuple = await _cityRealtyManagerFollowUpContactsGetter.GetAsync(user.AccountHierarchy, user.IdAppUser, start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
+					contactESInfoTuple = await _cityRealtyManagerFollowUpContactsGetter.GetAsync(user.CurrentContext.AccountHierarchy, user.IdAppUser, start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
 				}
 				else if (_authorizationManager.UserHasCityRealtyConsultantBehaviour)
 				{
-					contactESInfoTuple = await _cityRealtyConsultantFollowUpContactsGetter.GetAsync(user.AccountHierarchy, user.IdAppUser, start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
+					contactESInfoTuple = await _cityRealtyConsultantFollowUpContactsGetter.GetAsync(user.CurrentContext.AccountHierarchy, user.IdAppUser, start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
 				}
 				else if (_authorizationManager.UserHasClearingCenterManagerBehaviour)
 				{
-					contactESInfoTuple = await _clearingCenterManagerFollowUpContactsGetter.GetAsync(user.AccountHierarchy, user.IdAppUser, start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
+					contactESInfoTuple = await _clearingCenterManagerFollowUpContactsGetter.GetAsync(user.CurrentContext.AccountHierarchy, user.IdAppUser, start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
 				}
 				else if (_authorizationManager.UserHasClearingCenterConsultantBehaviour)
 				{
-					contactESInfoTuple = await _clearingCenterConsultantFollowUpContactsGetter.GetAsync(user.AccountHierarchy, user.IdAppUser, start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
+					contactESInfoTuple = await _clearingCenterConsultantFollowUpContactsGetter.GetAsync(user.CurrentContext.AccountHierarchy, user.IdAppUser, start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
 				}
 				else // default agent
 				{
-					contactESInfoTuple = await _agentFollowUpContactsGetter.GetAsync(user.AccountHierarchy, user.IdAgent?.ToLower(), start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
+					contactESInfoTuple = await _agentFollowUpContactsGetter.GetAsync(user.CurrentContext.AccountHierarchy, user.CurrentContext.IdAgent?.ToLower(), start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
 				}
 
 				var contactFollowUpInfoCollection = Mapper.Map<IEnumerable<ContactFollowUpInfo>>(contactESInfoTuple.Item1).ToList();
@@ -878,7 +1099,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _contactsDAL.GetShowingAgentsAsync(user.IdAccountGroup, user.IdAccount);
+			var result = await _contactsDAL.GetShowingAgentsAsync(user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount);
 
 			return Mapper.Map<IEnumerable<Contact>>(result);
 		}
@@ -960,7 +1181,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					if (viewedNotSavedListingIds.Any())
 					{
 						var fields = new[] { "addresses.street", "addresses.city", "addresses.stateAbbreviation", "addresses.zip", "price", "features.bedrooms", "features.baths", "account", "meta.idWeb" };
-						var listingESInfoList = await _listingsDAL.GetRecordsByIdsAsync(user.AccountHierarchy, viewedNotSavedListingIds, fields, ElasticSearchType.Listings);
+						var listingESInfoList = await _listingsDAL.GetRecordsByIdsAsync(user.CurrentContext.AccountHierarchy, viewedNotSavedListingIds, fields, ElasticSearchType.Listings);
 						var listingESList = new Tuple<IEnumerable<ListingES>, int>(Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1), listingESInfoList.Item2);
 
 						foreach (var listing in listingESList.Item1)
@@ -1120,7 +1341,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				listingTypes = new[]
 				{
-					MetaTypeValue.Sales, user.IdAccountGroup == 526 || user.IdAccountGroup == 10
+					MetaTypeValue.Sales, user.CurrentContext.IdAccountGroup == 526 || user.CurrentContext.IdAccountGroup == 10
 						? MetaTypeValue.VacationRentals
 						: MetaTypeValue.Rentals
 				};
@@ -1498,7 +1719,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public async Task<bool> AddLeadActivityAsync(int idContact, int idLead, int activityType, string comments, string idRecord, string idAgent, IEnumerable<ActivityTypeQuestionAnswer> activityTypeQuestionAnswers)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			idAgent = user.IdAgent ?? idAgent;
+			idAgent = user.CurrentContext.IdAgent ?? idAgent;
 			var activityTypeQuestionAnswersInfo = Mapper.Map<IEnumerable<ActivityTypeQuestionAnswersInfo>>(activityTypeQuestionAnswers);
 			var status = await _contactsDAL.AddLeadActivityAsync(user.IdAppUser, idContact, idLead, activityType,
 				             idAgent, comments, idRecord, activityTypeQuestionAnswersInfo) > 0;
@@ -1515,7 +1736,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _contactsDAL.GetActivityTypesAsync(user.IdAccountGroup, user.IdAccount, user.IdAgent, isCustomer, isCompanyLead, idTeam);
+			var result = await _contactsDAL.GetActivityTypesAsync(user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount, user.CurrentContext.IdAgent, isCustomer, isCompanyLead, idTeam);
 
 			return Mapper.Map<IEnumerable<ActivityType>>(result);
 		}
@@ -1548,13 +1769,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				ExceptionLogger.LogException(new CRMException("update SharedIdAppUsers", ex));
 				throw;
 			}
-		}
-
-		public async Task<IEnumerable<Agent>> GetContactSharedAgentsByIdContact(int idContact)
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-			var result = await _contactsDAL.GetContactSharedAgentsByIdContact(user.CurrentContext.IdAppUserContext, idContact);
-			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
 		public async Task<IEnumerable<Agent>> GetAgentsDetailsBySharedIdAppUsersAsync(IEnumerable<IntValue> idAppUsers)
