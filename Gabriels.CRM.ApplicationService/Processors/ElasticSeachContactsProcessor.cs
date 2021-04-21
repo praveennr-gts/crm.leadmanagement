@@ -61,7 +61,7 @@ namespace Gabriels.CRM.ApplicationService.Processors
 					StringComparison.CurrentCultureIgnoreCase));
 				if (item != null)
 				{
-					contact.AgentEmail = item.Email;
+					contact.AgentEmail = item.AgentEmail;
 				}
 
 				processedContacts.Add(contact);

@@ -69,7 +69,7 @@ namespace LeadManagement.ajax
 					var authToken = currentUser.Token;
 					if (idAgents.Count == 1 && currentUser.RecordType != RecordType.Agent)
 					{
-						var agentSelected = (await AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(currentUser.IdAccount, idAgents[0].Value, null, 1)).Item1;
+						var agentSelected = (await AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(currentUser.CurrentContext.IdAccount, idAgents[0].Value, null, 1)).Item1;
 
 						if (agentSelected != null && agentSelected.Any())
 						{
