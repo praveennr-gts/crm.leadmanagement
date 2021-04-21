@@ -173,8 +173,8 @@ namespace LeadManagement.ajax
 						List<SharingRule> sharingRules = new List<SharingRule>();
 						if (shareType == ShareType.ByRules)
 						{
-							var rulesPresent = ActionParameters.Exists("templateSharingRules");
-							var rules = (ArrayList)(rulesPresent ? ActionParameters.GetObjectOrNull("templateSharingRules") : null);
+							var rulesPresent = ActionParameters.Exists("sharingRules");
+							var rules = (ArrayList)(rulesPresent ? ActionParameters.GetObjectOrNull("sharingRules") : null);
 
 							if (rules != null)
 							{
