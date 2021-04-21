@@ -1826,7 +1826,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			var result = await _contactsDAL.GetSpamEmailsWithContactCountAsync(user.CurrentContext.IdAppUserContext, 
-				user.AccountHierarchy,
+				user.CurrentContext.AccountHierarchy,
 				recordsFrom,
 				recordsTo, 
 				orderBy,
@@ -1839,19 +1839,19 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public async Task<IEnumerable<string>> GetSpamEmailsAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _contactsDAL.GetSpamEmailsAsync(user.CurrentContext.IdAppUserContext, user.AccountHierarchy);
+			return await _contactsDAL.GetSpamEmailsAsync(user.CurrentContext.IdAppUserContext, user.CurrentContext.AccountHierarchy);
 		}
 
 		public async Task<bool> MarkEmailsAsSpamAsync(IEnumerable<StringValue> emails, bool isSpam)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _contactsDAL.MarkEmailsAsSpamAsync(user.CurrentContext.IdAppUserContext, user.AccountHierarchy, Mapper.Map<IEnumerable<StringValueInfo>>(emails), isSpam) > 0;
+			return await _contactsDAL.MarkEmailsAsSpamAsync(user.CurrentContext.IdAppUserContext, user.CurrentContext.AccountHierarchy, Mapper.Map<IEnumerable<StringValueInfo>>(emails), isSpam) > 0;
 		}
 
 		public async Task<bool> CheckContactIsSpamAsync(int idContact)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _contactsDAL.CheckContactIsSpamAsync(user.CurrentContext.IdAppUserContext, user.AccountHierarchy, idContact) > 0;
+			return await _contactsDAL.CheckContactIsSpamAsync(user.CurrentContext.IdAppUserContext, user.CurrentContext.AccountHierarchy, idContact) > 0;
 		}
 	}
 }
