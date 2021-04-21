@@ -52,7 +52,13 @@ namespace LeadManagement.ajax
 				case ViewAll:
 					{
 						var idListing = ActionParameters.GetString("idlisting");
-						var listingDocuments = await ListingDocumentsBL.GetListingDocumentsAsync(idListing);
+						var idDocumentType = ActionParameters.GetInt("idDocumentType");
+						var recordsFrom = ActionParameters.GetInt("from");
+						var recordsTo = ActionParameters.GetIntOrNull("to");
+						var orderBy = ActionParameters.GetString("orderBy");
+						var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
+						var searchTerm = ActionParameters.GetString("searchTerm");
+						var listingDocuments = await ListingDocumentsBL.GetListingDocumentsAsync(idListing, idDocumentType, recordsFrom, recordsTo, orderBy, orderAscending, searchTerm);
 						return new ProcessActionResult
 						{
 							Status = true,

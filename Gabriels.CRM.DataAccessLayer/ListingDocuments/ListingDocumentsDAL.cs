@@ -22,14 +22,20 @@ namespace Gabriels.CRM.DataAccessLayer.ListingDocuments
 			return await ExecuteAsync("usp_DeleteMkAutomationListingDocuments", new { IdMkAutomationPackage = idMkAutomationPackage });
 		}
 
-		public async Task<IEnumerable<ListingDocumentInfo>> GetListingDocumentsAsync(string idListing, int idAppUser, IEnumerable<StringValueInfo> idAgentsShared)
+		public async Task<IEnumerable<ListingDocumentInfo>> GetListingDocumentsAsync(string idListing, int idDocumentType, int recordsFrom, int? recordsTo, string orderBy, bool orderAscending, string searchTerm, int idAppUser, IEnumerable<StringValueInfo> idAgentsShared)
 		{
 			return await QueryAsync<ListingDocumentInfo>("usp_Listing_GetListingDocument", new
 			{
-				IdListing = idListing,	
-				IdAppUser = idAppUser,
+				IdListing = idListing,
+				IdDocumentType = idDocumentType,
+				IdAppUser = idAppUser,				
 				IdAgents = (idAgentsShared ?? new List<StringValueInfo>())
-					.AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType)
+					.AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType),
+				RecordsFrom = recordsFrom,
+				RecordsTo = recordsTo,
+				SearchTerm = searchTerm,
+				OrderBy = orderBy,
+				OrderAscending = orderAscending
 			});
 		}
 
