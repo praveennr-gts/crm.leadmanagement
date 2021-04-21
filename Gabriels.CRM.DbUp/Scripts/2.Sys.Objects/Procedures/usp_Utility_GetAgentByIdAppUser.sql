@@ -366,7 +366,7 @@ BEGIN
 					END
 				,TemplateHeaderLogo = @TemplateHeaderLogo
 				,TemplateHeaderLogoDark = REPLACE(@TemplateHeaderLogo, 'bright', 'dark')
-				,IdWebsite = @IdWebsite
+				,IdWebsite = @ClientIdWebsite
 				,WebsiteURL = CASE 
 					WHEN ISNULL(b.ContactWebsite, '') = ''
 						OR @IdWebsite = 279
@@ -521,7 +521,7 @@ BEGIN
 				,TemplateHeaderLogo = @TemplateHeaderLogo
 				,TemplateHeaderLogoDark = REPLACE(@TemplateHeaderLogo, 'bright', 'dark')
 				,AgentUrl = @WebsiteURL
-				,IdWebsite = @IdWebsite
+				,IdWebsite = @ClientIdWebsite
 				,WebsiteURL = @WebsiteURL
 				,FacebookUrl = @FacebookUrl
 				,TwitterUrl = @TwitterUrl
