@@ -105,7 +105,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser {Website = new Website()});
+				.Returns(new ApplicationUser { Website = new Website(), CurrentContext = new Entities.Authorization.Context() });
 
 			var contactsBL = new Mock<IContactsBL>();
 			contactsBL.Setup(bl => bl.GetContactTypesAsync(It.IsAny<int?>()))
@@ -167,7 +167,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser {Website = new Website()});
+				.Returns(new ApplicationUser { Website = new Website(), CurrentContext = new Entities.Authorization.Context() });
 
 			var contactsBL = new Mock<IContactsBL>();
 			contactsBL.Setup(bl => bl.GetContactTypesAsync(It.IsAny<int?>()))
@@ -421,7 +421,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser {Website = new Website()});
+				.Returns(new ApplicationUser { Website = new Website(), CurrentContext = new Entities.Authorization.Context() });
 
 			var contactsBL = new Mock<IContactsBL>();
 			contactsBL.Setup(bl => bl.GetContactTypesAsync(It.IsAny<int?>()))

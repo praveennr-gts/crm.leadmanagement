@@ -73,7 +73,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return await _listingsDAL.CreatePocketListingAsync(user.IdAccountGroup, user.IdAccount, user.IdAgent, listingInfo, zipCode, address, addrDisplay, city, state, country, channel);
+			return await _listingsDAL.CreatePocketListingAsync(user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount, user.CurrentContext.IdAgent, listingInfo, zipCode, address, addrDisplay, city, state, country, channel);
 		}
 
 		public async Task<bool> UpdatePocketListingAsync(int idListing, string listingInfo, bool? active, string zipCode, string address, string addrDisplay, string city, string state, string country, string channel)
@@ -141,7 +141,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				{"idlistings", string.Join(",", listingIds)},
 				{
 					"channel", MetaTypeValue.Sales + "," +
-					           ((user.IdAccountGroup == 526 || user.IdAccountGroup == 10)
+					           ((user.CurrentContext.IdAccountGroup == 526 || user.CurrentContext.IdAccountGroup == 10)
 						           ? MetaTypeValue.VacationRentals
 						           : MetaTypeValue.Rentals)
 				}
@@ -215,7 +215,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			var listingImpressionsReportDataItems = await _listingsDAL.GetlistingImpressionsReportDataAsync(
 				user.CurrentContext.IdAppUserContext,
-				user.IdAccountGroup, idAccountListing, shortIdListing, mode, startDate, endDate);
+				user.CurrentContext.IdAccountGroup, idAccountListing, shortIdListing, mode, startDate, endDate);
 
 			var listingImpressions = listingImpressionsReportDataItems.Item1.OrderBy(
 				rec => Convert.ToDateTime(rec.ReportDate));
@@ -338,7 +338,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			string showActive, string searchTerm, string orderBy, bool orderAscending)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var result = await _listingsDAL.GetPocketListingsAsync(user.IdAccount, user.IdAccountGroup, user.IdAgent,
+			var result = await _listingsDAL.GetPocketListingsAsync(user.CurrentContext.IdAccount, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAgent,
 				recordsFrom, recordsTo, showActive, searchTerm, orderBy, orderAscending);
 
 			var pocketListings = new List<PocketListing>();
@@ -412,7 +412,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				{
 					idAgents = filters.ContainsKey("idagentsfromteam") && !string.IsNullOrEmpty(filters["idagentsfromteam"].ToString())
 						? filters["idagentsfromteam"].ToString()
-						: $"{currentUser.Website.ClientIdWebsite}-a-{currentUser.IdAgent}";
+						: $"{currentUser.Website.ClientIdWebsite}-a-{currentUser.CurrentContext.IdAgent}";
 				}
 			}
 
@@ -430,7 +430,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				else
 				{
 					filters.Add("channel",
-						MetaTypeValue.Sales + "," + ((currentUser.IdAccountGroup == 526 || currentUser.IdAccountGroup == 10) && elasticSearchType == ElasticSearchType.Listings
+						MetaTypeValue.Sales + "," + ((currentUser.CurrentContext.IdAccountGroup == 526 || currentUser.CurrentContext.IdAccountGroup == 10) && elasticSearchType == ElasticSearchType.Listings
 							? MetaTypeValue.VacationRentals
 							: MetaTypeValue.Rentals));
 				}

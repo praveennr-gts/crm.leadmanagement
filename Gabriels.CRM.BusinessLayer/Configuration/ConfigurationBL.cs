@@ -398,7 +398,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		{
 			var websiteName = user.Website.WebsiteUrl?.Replace("www.", string.Empty).Split('?')[0];
 
-			var idAccountGroup = user.IdAccountGroup;
+			var idAccountGroup = user.CurrentContext.IdAccountGroup;
 
 			var result = await _configurationDAL.GetLeadTypeByContextAsync(user.CurrentContext.IdAppUserContext);
 
@@ -423,7 +423,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		public async Task<string> GetMenuLinksAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _configurationDAL.GetMenuLinksAsync(user.AccountHierarchy);
+			return await _configurationDAL.GetMenuLinksAsync(user.CurrentContext.AccountHierarchy);
 		}
 	}
 }

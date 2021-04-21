@@ -57,7 +57,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				MaxResultsNumber = maxResults,
 				Offset = 0,
 				WithCountRequestData = await GetWithCountRequestData(idWebsite, connectionInfo, currentUser),
-				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite)
+				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)
 			};
 
 			try
@@ -108,7 +108,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				MaxResultsNumber = maxResults,
 				Offset = 0,
 				WithCountRequestData = await GetWithCountRequestData(idWebsite, connectionInfo, currentUser),
-				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite)
+				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)
 			};
 
 			try
@@ -144,7 +144,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				SearchTerm = term,
 				SrLevels = levels,
 				MaxResultsNumber = maxResults,
-				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite)
+				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)
 			};
 
 			try
@@ -179,7 +179,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var request = new RegionsByRegionIdsRequest
 			{
 				RegionIds = regionIds.ToArray(),
-				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite)
+				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)
 			};
 
 			try
@@ -215,7 +215,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var request = new RegionsBySeoPathsRequest
 			{
 				SeoPaths = regionSeoPaths.ToArray(),
-				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite)
+				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)
 			};
 
 			try
@@ -247,7 +247,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var zipsByNameRequest = new ZipsByNamesRequest
 			{
 				ZipNames = new[] { zip },
-				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite)
+				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)
 			};
 
 			try
@@ -371,7 +371,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				Client = new WithCountRequestClient
 				{
 
-					AccountGroupId = currentUser.IdAccountGroup,
+					AccountGroupId = currentUser.CurrentContext.IdAccountGroup,
 					ServiceClientId = int.TryParse(customSiteVariables.ServiceClientId, out serviceClientId)
 						? serviceClientId
 						: idWebsite,

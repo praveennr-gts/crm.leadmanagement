@@ -30,7 +30,7 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch.Searcher
 			var contactTypes = await _contactsBL.GetContactTypesAsync(user.Website.IdWebsite);
 
 			var results = await _contactsSearcher.SearchContactsAsync(
-				user.IdAgent,
+				user.CurrentContext.IdAgent,
 				recordsTo: resultCount,
 				searchTerm: searchTerm,
 				excludedContactTypes: contactTypes.Where(c => !string.IsNullOrEmpty(c.LeadType))

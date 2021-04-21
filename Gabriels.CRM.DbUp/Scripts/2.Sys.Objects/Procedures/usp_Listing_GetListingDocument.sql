@@ -224,6 +224,9 @@ BEGIN
 				,2
 				)
 		)
+	SELECT *
+	INTO #ListingDocumentFinal
+	FROM (
 	SELECT DISTINCT IdDocument
 		,STUFF((
 				SELECT ',' + b.IdListing
@@ -424,6 +427,24 @@ BEGIN
 			1
 			,2
 			)
+		)dd
+
+		SELECT DISTINCT IdDocument
+		,IdListing
+		,IdDocumentTemplate
+		,IdDocumentType
+		,DocumentName
+		,DocumentContent
+		,DateCreated
+		,DateModified
+		,DocumentMetaData
+		,IdAppuser
+		,IdApprovalStatus
+		,PrintApprovalStatus
+		,IdMkAutomationPackage
+		,MkAutomationPackageName
+		,CreatedBy
+	FROM #ListingDocumentFinal
 			END
 	ELSE
 	BEGIN

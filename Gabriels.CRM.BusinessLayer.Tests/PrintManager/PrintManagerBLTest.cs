@@ -1,6 +1,7 @@
 ﻿using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.PrintManager;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
@@ -34,9 +35,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.PrintManager
 			var printManagerDAL = new Mock<IPrintManagerDAL>();
 			var timeZone = new Mock<ITimeZoneBL>();
 			var applicationUser = new Mock<IApplicationUserProvider>();
-			var appUser = new Mock<ApplicationUser>();
 
-			applicationUser.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+			applicationUser.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
 			printManagerDAL.Setup(dal => dal.GetPrintOrdersAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>()))
 				.Returns(Task.FromResult(Enumerable.Empty<PrintOrderInfo>()));
 

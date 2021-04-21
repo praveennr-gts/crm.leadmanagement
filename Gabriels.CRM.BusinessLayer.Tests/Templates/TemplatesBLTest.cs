@@ -590,7 +590,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			//Arrange
 			var templatesDAL = new Mock<ITemplatesDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
-			var appUser = new Mock<ApplicationUser>();
 			var context = new Mock<Context>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var listingsBL = new Mock<IListingsBL>();
@@ -616,7 +615,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 				It.IsAny<string>())
 			).Returns(Task.FromResult(1));
 
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
 
 			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object, listingsBL.Object, configurationBL.Object);
 

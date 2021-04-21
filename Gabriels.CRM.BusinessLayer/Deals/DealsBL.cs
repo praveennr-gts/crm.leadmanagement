@@ -107,8 +107,8 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
 
-			var idAccount = currentUser.IdAccount;
-			var idAccountGroup = currentUser.IdAccountGroup;
+			var idAccount = currentUser.CurrentContext.IdAccount;
+			var idAccountGroup = currentUser.CurrentContext.IdAccountGroup;
 			var idUser = currentUser.IdUser;
 
 			try
