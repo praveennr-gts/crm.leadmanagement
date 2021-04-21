@@ -14,13 +14,15 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 				{
 					IdWebsite = Base.IdWebsite
 				},
-				AccountHierarchy = Base.AccountHierarchy,
-				IdAgent = Base.IdAgent,
 				IdAppUser = Base.IdAppUser,
-				IdAccount = Base.IdAccount,
-				IdAccountGroup = Base.IdAccountGroup,
 				Token = Base.AuthenticationToken,
-				CurrentContext = new Context()
+				CurrentContext = new Context
+				{
+					AccountHierarchy = Base.AccountHierarchy,
+					IdAgent = Base.IdAgent,
+					IdAccount = Base.IdAccount,
+					IdAccountGroup = Base.IdAccountGroup
+				}
 				// more fields maybe be required - depends on what we will need to pass to EWS/BL...
 			};
 			appUser.CurrentContext.IdAppUserContext = Base.IdAppUserContext;

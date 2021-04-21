@@ -8,6 +8,12 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Authorization
 
 		public int IdAppUser { get; set; }
 
+		public int IdAccount { get; set; }
+
+		public int IdAccountGroup { get; set; }
+
+		public string AccountHierarchy { get; set; }
+
 		public virtual IEnumerable<ContextAccount> ContextAccounts { get; set; }
 
 		public virtual string IdAgent { get; set; }

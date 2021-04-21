@@ -62,9 +62,9 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			int IdAppUser = currentUser.IdAppUser;
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-			string IdAgent = currentUser.IdAgent;
+			int IdAccount = currentUser.CurrentContext.IdAccount;
+			int IdAccountGroup = currentUser.CurrentContext.IdAccountGroup;
+			string IdAgent = currentUser.CurrentContext.IdAgent;
 
 			List<KeyValuePair<string, int>> templateGroups = new List<KeyValuePair<string, int>>();
 			SqlParameter[] parameters = new SqlParameter[]
@@ -152,8 +152,8 @@ namespace Gabriels.CRM.LeadManagement
 		{
 
 			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
+			int IdAccount = currentUser.CurrentContext.IdAccount;
+			int IdAccountGroup = currentUser.CurrentContext.IdAccountGroup;
 
 			SqlParameter[] parameters = new SqlParameter[]
 											{
@@ -179,8 +179,8 @@ namespace Gabriels.CRM.LeadManagement
 
 			var currentUser = AuthenticationManager.CurrentUser;
 			int IdAppUser = currentUser.IdAppUser;
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
+			int IdAccount = currentUser.CurrentContext.IdAccount;
+			int IdAccountGroup = currentUser.CurrentContext.IdAccountGroup;
 
 			List<EventTemplateAssociation> templates = new List<EventTemplateAssociation>();
 			SqlParameter[] parameters = new SqlParameter[]

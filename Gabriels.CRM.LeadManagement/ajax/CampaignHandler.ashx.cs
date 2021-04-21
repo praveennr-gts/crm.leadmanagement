@@ -375,7 +375,7 @@ namespace LeadManagement.ajax
 					{
 						idCampaign = CampaignController.AddLeadCampaign(
 							currentUser.CurrentContext.IdAppUserContext,
-							currentUser.IdAccountGroup,
+							currentUser.CurrentContext.IdAccountGroup,
 							currentUser.IdUser,
 							ActionParameters.GetString("Name"),
 							idContacts,
@@ -631,7 +631,7 @@ namespace LeadManagement.ajax
 
 					status = CampaignController.UpdateListingSearchCampaign(
 						currentUser.IdAppUser,
-						currentUser.IdAccountGroup,
+						currentUser.CurrentContext.IdAccountGroup,
 						ActionParameters.GetInt("idcampaign"),
 						currentUser.IdUser, //question what is the meaning of IdAgent and CreatedBy???
 						ActionParameters.GetString("Name"),

@@ -58,9 +58,9 @@ namespace LeadManagement.InternalClasses
         public static List<KeyValuePair<string, int>> GetContactTagsCount()
 		{
             var currentUser = AuthenticationManager.CurrentUser;            
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;           
-            string IdAgent = currentUser.IdAgent;
+            int IdAccount = currentUser.CurrentContext.IdAccount;
+            int IdAccountGroup = currentUser.CurrentContext.IdAccountGroup;           
+            string IdAgent = currentUser.CurrentContext.IdAgent;
 
             var result = new List<KeyValuePair<string, int>>();
 
@@ -99,8 +99,8 @@ namespace LeadManagement.InternalClasses
 		{
             var currentUser = AuthenticationManager.CurrentUser;
 
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
+            int IdAccount = currentUser.CurrentContext.IdAccount;
+            int IdAccountGroup = currentUser.CurrentContext.IdAccountGroup;
             IDataParameter[] parameters =
 			{
 				new SqlParameter("@IdAccount", IdAccount),

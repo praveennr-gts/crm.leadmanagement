@@ -370,14 +370,14 @@ namespace LeadManagement.ajax
 								{
 									var filters = ActionParameters.GetParameters();
 									filters.Add("channel", MetaTypeValue.Expired);
-									filters.Add("agent", currentUser.IdAgent);
+									filters.Add("agent", currentUser.CurrentContext.IdAgent);
 
 									if (ActionParameters.Exists("showExclusive") &&
 										ActionParameters.GetBool("showExclusive"))
 									{
 										filters.Add("office",
-											currentUser.RecordType == RecordType.Agent || currentUser.IdAccount > 0
-												? currentUser.IdAccount.ToString()
+											currentUser.RecordType == RecordType.Agent || currentUser.CurrentContext.IdAccount > 0
+												? currentUser.CurrentContext.IdAccount.ToString()
 												: string.Join(",", (await AccountBL.GetOfficesForReassignAsync())
 													.Select(officeInfo => officeInfo.IdAccount)));
 									}
@@ -755,7 +755,7 @@ namespace LeadManagement.ajax
 
 						var filters = ActionParameters.GetParameters();
 						filters.Add("marketstatus", "Under Contract;Contract Pending");
-						filters.Add("agent", currentUser.IdAgent);
+						filters.Add("agent", currentUser.CurrentContext.IdAgent);
 
 						var listings = await ListingsBL.GetFilteredListingsAsync(filters, Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentListings);
 
@@ -819,7 +819,7 @@ namespace LeadManagement.ajax
 
 						var filters = ActionParameters.GetParameters();
 						filters.Add("marketstatus", "Temporarily Off Market");
-						filters.Add("agent", currentUser.IdAgent);
+						filters.Add("agent", currentUser.CurrentContext.IdAgent);
 
 						var listings = await ListingsBL.GetFilteredListingsAsync(filters, Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentListings, ElasticSearchType.OfflineListings);
 
@@ -914,7 +914,7 @@ namespace LeadManagement.ajax
 						var pocketListing = await ListingsBL.GetPocketListingByIdAsync(
 							ActionParameters.GetInt("idlisting"));
 						var filters = await ListingSearchFiltersBuilder.GetSearchFiltersAsync(
-							currentUser.AccountHierarchy, currentUser.IdAccountGroup, currentUser.IdAccount,
+							currentUser.CurrentContext.AccountHierarchy, currentUser.CurrentContext.IdAccountGroup, currentUser.CurrentContext.IdAccount,
 							currentUser.Website.IdWebsite, currentUser.ListingsQueryAccountFilterType);
 
 							var fileServiceUrl = LeadManagementHelper.FileServiceUrl;
@@ -1111,7 +1111,7 @@ namespace LeadManagement.ajax
 				{
 					var listingType = ActionParameters.GetString("listingType");
 					var searchFilters = await ListingSearchFiltersBuilder.GetSearchFiltersAsync(
-						currentUser.AccountHierarchy, currentUser.IdAccountGroup, currentUser.IdAccount,
+						currentUser.CurrentContext.AccountHierarchy, currentUser.CurrentContext.IdAccountGroup, currentUser.CurrentContext.IdAccount,
 						currentUser.Website.IdWebsite, currentUser.ListingsQueryAccountFilterType,
 						!string.IsNullOrEmpty(listingType) ? listingType : "active");
 
