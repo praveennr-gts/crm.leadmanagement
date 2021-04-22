@@ -52,13 +52,7 @@ namespace LeadManagement.ajax
 				case ViewAll:
 					{
 						var idListing = ActionParameters.GetString("idlisting");
-						var idDocumentType = ActionParameters.GetInt("idDocumentType");
-						var recordsFrom = ActionParameters.GetInt("from");
-						var recordsTo = ActionParameters.GetIntOrNull("to");
-						var orderBy = ActionParameters.GetString("orderBy");
-						var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
-						var searchTerm = ActionParameters.GetString("searchTerm");
-						var listingDocuments = await ListingDocumentsBL.GetListingDocumentsAsync(idListing, idDocumentType, recordsFrom, recordsTo, orderBy, orderAscending, searchTerm);
+						var listingDocuments = await ListingDocumentsBL.GetListingDocumentsAsync(idListing);
 						return new ProcessActionResult
 						{
 							Status = true,
@@ -133,8 +127,8 @@ namespace LeadManagement.ajax
 						var currentUser = AuthenticationManager.CurrentUser;
 
 						var myMarketingMatters =
-							await MyMarketingMattersBL.GetMyMarketingMattersAsync(currentUser.CurrentContext.IdAccountGroup,
-								currentUser.CurrentContext.IdAccount);
+							await MyMarketingMattersBL.GetMyMarketingMattersAsync(currentUser.IdAccountGroup,
+								currentUser.IdAccount);
 
 						var responseData = MyMarketingMattersBL.PunchoutToPortalAndGetRedirectUrl(urlHost,
 							artworkUrl, returnUrl, idDocument, supplierPartId, buyerSessionId, currentUser, myMarketingMatters);

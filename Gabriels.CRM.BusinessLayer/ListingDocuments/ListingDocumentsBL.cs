@@ -39,7 +39,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingDocuments
 		{
 			return (await _listingDocumentsDAL.DeleteMkAutomationListingDocumentsAsync(idMkAutomationPackage)) > 0;
 		}
-		public async Task<IEnumerable<ListingDocument>> GetListingDocumentsAsync(string idListing, int idDocumentType, int recordsFrom, int? recordsTo, string orderBy, bool orderAscending, string searchTerm)
+		public async Task<IEnumerable<ListingDocument>> GetListingDocumentsAsync(string idListing)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			var idAgents = new List<StringValueInfo>();
@@ -52,7 +52,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingDocuments
 
 			}
 
-			var result = await _listingDocumentsDAL.GetListingDocumentsAsync(idListing, idDocumentType, recordsFrom, recordsTo, orderBy, orderAscending, searchTerm, user.IdAppUser, idAgents);
+			var result = await _listingDocumentsDAL.GetListingDocumentsAsync(idListing, user.IdAppUser, idAgents);
 
 			var documents =  Mapper.Map<IEnumerable<ListingDocument>>(result);
 
