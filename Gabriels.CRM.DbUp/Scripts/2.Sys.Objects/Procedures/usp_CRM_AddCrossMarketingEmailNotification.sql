@@ -51,17 +51,14 @@ BEGIN
 		FROM @IdAppUsers a
 		INNER JOIN vw_AppUser_AppUserContexts b ON a.Value = b.IdAppUser
 			AND b.DefaultContext = 1
-		
-		UNION
-		
-		SELECT @IdAppUserContext
+	t
 
 	SELECT @Max = Max(IdNo)
 	FROM #AppUserContexts
 
 	WHILE @Min <= @Max
 	BEGIN
-		SELECT @TempIdAppUserContext = IdAppUserContext
+		SELECT @TempIdAppUserContext = @IdAppUserContext
 		FROM #AppUserContexts
 		WHERE IdNo = @Min
 
