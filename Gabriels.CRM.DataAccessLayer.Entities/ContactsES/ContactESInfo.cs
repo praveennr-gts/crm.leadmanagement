@@ -1,6 +1,7 @@
 ﻿using Nest;
 using Newtonsoft.Json;
 using System.Collections.Generic;
+using System.ComponentModel;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 {
@@ -11,6 +12,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		public ContactESInfo()
 		{
 			IsSubscribedToEmails = true;
+			UnsubscribedFrom = new List<string>();
 		}
 
 		[JsonProperty("id")]
