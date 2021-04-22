@@ -11,7 +11,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.ListingDocuments
 	public interface IListingDocumentsDAL
 	{
 		Task<int> DeleteMkAutomationListingDocumentsAsync(int idMkAutomationPackage);
-		Task<IEnumerable<ListingDocumentInfo>> GetListingDocumentsAsync(string idListing, int idDocumentType, int recordsFrom, int? recordsTo, string orderBy, bool orderAscending, string searchTerm, int idAppUser, IEnumerable<StringValueInfo> idAgentsShared);
+		Task<IEnumerable<ListingDocumentInfo>> GetListingDocumentsAsync(string idListing, int idAppUser, IEnumerable<StringValueInfo> idAgentsShared);
 
 	}
 }
