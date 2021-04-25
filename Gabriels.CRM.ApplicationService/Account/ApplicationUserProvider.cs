@@ -4,6 +4,7 @@ using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Utilities;
 using System.Web;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 
 namespace Gabriels.CRM.ApplicationService
 {
@@ -54,7 +55,8 @@ namespace Gabriels.CRM.ApplicationService
 				{
 					IdWebsite = idWebsite,
 					ClientIdWebsite = idWebsite
-				}
+				},
+				CurrentContext = new Context()
 			};
 		}
 	}
