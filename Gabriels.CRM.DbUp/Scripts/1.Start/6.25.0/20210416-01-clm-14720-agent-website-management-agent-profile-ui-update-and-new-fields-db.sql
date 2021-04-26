@@ -177,7 +177,6 @@ BEGIN
 	CREATE TABLE AppUser_Addresses (
 		IdAppUserAddress INT Identity(1, 1)
 		,IdAppUser INT
-		,IdAppUserContext INT
 		,Address1 [nvarchar](200)
 		,Address2 [nvarchar](200)
 		,Country [nvarchar](200)
@@ -185,6 +184,7 @@ BEGIN
 		,City [nvarchar](200)
 		,Neighborhood [nvarchar](200)
 		,Zip [nvarchar](200)
+		,FOREIGN KEY (IdAppUser) REFERENCES Appuser(IdAppUser)
 		)
 END
 GO
@@ -200,10 +200,10 @@ BEGIN
 	CREATE TABLE AppUser_Phones (
 		IdAppUserPhone INT Identity(1, 1)
 		,IdAppUser INT
-		,IdAppUserContext INT
 		,[OfficePhone] [nvarchar](200)
 		,[HomePhone] [nvarchar](200)
 		,[Fax] [nvarchar](200)
+		,FOREIGN KEY (IdAppUser) REFERENCES Appuser(IdAppUser)
 		)
 END
 GO
