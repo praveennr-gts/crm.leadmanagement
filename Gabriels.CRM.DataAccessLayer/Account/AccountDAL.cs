@@ -127,8 +127,8 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			string googleSyncEnabledStartDate, bool? exchangeAutoSyncEnabled,
 			string agentTitle, string agentLogo, string bio, string address1, string address2, string country,
 			string state, string city, string neighborhood, string zip, string officePhone, string homePhone,
-			string fax, string secondaryEmail, string videosWithLanguage, string title, string previewImage,
-			string videoUrl, string youtubeUrl, string vimeoUrl, string pinterestUrl)
+			string fax, string secondaryEmail, IList<ProfileVideoInfo> videosInfo, string youtubeUrl, string vimeoUrl,
+			string pinterestUrl)
 		{
 			return await ExecuteAsync("usp_CRM_UpdateAppUser", new
 			{
@@ -194,10 +194,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				Fax = fax,
 				SecondaryEmail = secondaryEmail,
 
-				VideosWithLanguage = videosWithLanguage,
-				Title = title,
-				PreviewImage = previewImage,
-				VideoUrl = videoUrl,
+				Videos = (videosInfo ?? new List<ProfileVideoInfo>()).AsTableValuedParameter(TVPType.ProfileVideo, TVPColumnDefinition.ProfileVideoType),
 				YoutubeUrl = youtubeUrl,
 				VimeoUrl = vimeoUrl,
 				PinterestUr = pinterestUrl

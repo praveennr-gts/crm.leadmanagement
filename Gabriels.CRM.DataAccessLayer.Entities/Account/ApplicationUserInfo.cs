@@ -124,13 +124,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 
 		public string SecondaryEmail { get; set; }
 
-		public string VideosWithLanguage { get; set; }
-
-		public string Title { get; set; }
-
-		public string PreviewImage { get; set; }
-
-		public string VideoUrl { get; set; }
+		public List<ProfileVideoInfo> Videos { get; set; }
 
 		public string YoutubeUrl { get; set; }
 

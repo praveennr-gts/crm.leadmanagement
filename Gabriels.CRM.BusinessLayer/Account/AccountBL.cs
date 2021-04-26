@@ -202,9 +202,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string agentTitle = "", string agentLogo = "", string bio = "", string address1 = "", string address2 = "",
 			string country = "", string state = "", string city = "", string neighborhood = "", string zip = "",
 			string officePhone = "", string homePhone = "", string fax = "", string secondaryEmail = "",
-			string videosWithLanguage = "", string title = "", string previewImage = "", string videoUrl = "",
-			string youtubeUrl = "", string vimeoUrl = "", string pinterestUrl = "")
+			IList<ProfileVideo> videos = null, string youtubeUrl = "", string vimeoUrl = "", string pinterestUrl = "")
 		{
+			var videosInfo = Mapper.Map<List<ProfileVideoInfo>>(videos);
 			return await _accountDAL.UpdateApplicationUserAsync(email,
 				string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password), facebookUrl, twitterUrl,
 				idNotificationPreference, linkedInUrl, realtorProfileUrl, authenticationToken, googleSyncEnabled,
@@ -212,13 +212,12 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				exchangeSyncAccessToken, exchangeSyncExpirationDate, exchangeSyncRefreshToken,
 				exchangeServerSyncEnabled, exchangeServerEmail, exchangeServerLogin,
 				string.IsNullOrEmpty(exchangeServerPassword) ? null : _encryptor.EncryptString(exchangeServerPassword),
-				exchangeServer, leadRoutingEnabled, instagramUrl, primaryEmail, mobilePhone, websiteName, profileImageUrl,
-				profileRoundelImageUrl, salesGoal, rentalsGoal, salesCommissionGoal, rentalsCommissionGoal, followUpSms,
-				followUpEmail, followUpCalendar, includeMyListingInDailyQuickLook, authorizeLogInAs,
-				googleSyncEnabledStartDate, exchangeAutoSyncEnabled,
+				exchangeServer, leadRoutingEnabled, instagramUrl, primaryEmail, mobilePhone, websiteName,
+				profileImageUrl, profileRoundelImageUrl, salesGoal, rentalsGoal, salesCommissionGoal,
+				rentalsCommissionGoal, followUpSms, followUpEmail, followUpCalendar, includeMyListingInDailyQuickLook,
+				authorizeLogInAs, googleSyncEnabledStartDate, exchangeAutoSyncEnabled,
 				agentTitle, agentLogo, bio, address1, address2, country, state, city, neighborhood, zip, officePhone,
-				homePhone, fax, secondaryEmail, videosWithLanguage, title, previewImage, videoUrl, youtubeUrl, vimeoUrl,
-				pinterestUrl) > 0;
+				homePhone, fax, secondaryEmail, videosInfo, youtubeUrl, vimeoUrl, pinterestUrl) > 0;
 		}
 
 		public async Task<bool> SetHelpVisibility(bool confluenceHelpEnabled)

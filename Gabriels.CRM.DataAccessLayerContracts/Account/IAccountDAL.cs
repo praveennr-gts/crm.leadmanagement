@@ -48,8 +48,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 			string googleSyncEnabledStartDate, bool? exchangeFolderEnabled,
 			string agentTitle, string agentLogo, string bio, string address1, string address2, string country,
 			string state, string city, string neighborhood, string zip, string officePhone, string homePhone,
-			string fax, string secondaryEmail, string videosWithLanguage, string title, string previewImage,
-			string videoUrl, string youtubeUrl, string vimeoUrl, string pinterestUrl);
+			string fax, string secondaryEmail, IList<ProfileVideoInfo> videosInfo, string youtubeUrl, string vimeoUrl,
+			string pinterestUrl);
 
 		Task SetHelpVisibility(int idAppUser, bool confluenceHelpEnabled);
 

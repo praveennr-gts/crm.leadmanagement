@@ -3,6 +3,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.Sharing;
 using System.Collections.Generic;
+using Gabriels.CRM.DataAccessLayer.Entities.Account;
 
 namespace Gabriels.CRM.DataAccessLayer.Utilities
 {
@@ -284,6 +285,15 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 		{
 			nameof(BaseContactPreferenceInfo.IdLevelOfInterest),
 			nameof(RenterPreferenceInfo.Budget)
+		};
+
+		public static List<string> ProfileVideoType { get; } = new List<string>
+		{
+			nameof(ProfileVideoInfo.VideoId),
+			nameof(ProfileVideoInfo.Language),
+			nameof(ProfileVideoInfo.Title),
+			nameof(ProfileVideoInfo.PreviewImage),
+			nameof(ProfileVideoInfo.VideoUrl)
 		};
 	}
 }

@@ -841,27 +841,26 @@ namespace LeadManagement.ajax
 						followUpSMS: ActionParameters.GetBoolorNull("FollowUpSMS") ?? false,
 						followUpEmail: ActionParameters.GetBoolorNull("FollowUpEmail") ?? false,
 						followUpCalendar: ActionParameters.GetBoolorNull("FollowUpCalendar") ?? false,
-						includeMyListingInDailyQuickLook: ActionParameters.GetBoolorNull("includeMyListingInDailyQuickLook") ?? false,
+						includeMyListingInDailyQuickLook: ActionParameters.GetBoolorNull(
+							"includeMyListingInDailyQuickLook") ?? false,
 						authorizeLogInAs: ActionParameters.GetBoolorNull("AuthorizeLogInAs") ?? false,
 						exchangeAutoSyncEnabled: ActionParameters.GetBoolorNull("ExchangeAutoSyncEnabled"),
 						agentTitle: ActionParameters.GetString("AgentTitle"),
 						agentLogo: ActionParameters.GetString("AgentLogo"),
 						bio: ActionParameters.GetString("Bio"), /*called Agent Profile in the Affinity Admin tool*/
-						address1: ActionParameters.GetString("Address1") ,
-						address2: ActionParameters.GetString("Address2") ,
-						country: ActionParameters.GetString("Country") ,
-						state: ActionParameters.GetString("State") ,
-						city: ActionParameters.GetString("City") ,
-						neighborhood: ActionParameters.GetString("Neighborhood"), 
+						address1: ActionParameters.GetString("Address1"),
+						address2: ActionParameters.GetString("Address2"),
+						country: ActionParameters.GetString("Country"),
+						state: ActionParameters.GetString("State"),
+						city: ActionParameters.GetString("City"),
+						neighborhood: ActionParameters.GetString("Neighborhood"),
 						zip: ActionParameters.GetString("Zip"),
 						officePhone: ActionParameters.GetString("OfficePhone"),
-						homePhone: ActionParameters.GetString("HomePhone"), 
+						homePhone: ActionParameters.GetString("HomePhone"),
 						fax: ActionParameters.GetString("Fax"),
 						secondaryEmail: ActionParameters.GetString("SecondaryEmail"),
-						videosWithLanguage: ActionParameters.GetString("VideosWithLanguage"),
-						title: ActionParameters.GetString("Title"),
-						previewImage: ActionParameters.GetString("PreviewImage"),
-						videoUrl: ActionParameters.GetString("VideoUrl"),
+						videos: (List<ProfileVideo>) LeadManagementHelper.Deserialize(
+							ActionParameters.GetString("Videos", "[]"), typeof(List<ProfileVideo>)),
 						youtubeUrl: ActionParameters.GetString("YoutubeUrl"),
 						vimeoUrl: ActionParameters.GetString("VimeoUrl"),
 						pinterestUrl: ActionParameters.GetString("PinterestUrl"));
@@ -1347,7 +1346,8 @@ namespace LeadManagement.ajax
 			}
 		}
 
-		[System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0037:Use inferred member name", Justification = "<Pending>")]
+		[System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0037:Use inferred member name",
+			Justification = "<Pending>")]
 		object GetUserProfileDetail(ApplicationUser user = null)
 		{
 			user = user ?? AuthenticationManager.CurrentUser;
@@ -1407,6 +1407,23 @@ namespace LeadManagement.ajax
 				ReferenceAgentId = user.ReferenceAgentId,
 				Year = user.Year,
 				PAWIdAgent = user.PAWIdAgent,
+				AgentTitle = user.AgentTitle,
+				AgentLogo = user.AgentLogo,
+				Bio = user.Bio,
+				SecondaryEmail = user.SecondaryEmail,
+				Video = user.Videos,
+				YoutubeUrl = user.YoutubeUrl,
+				VimeoUrl = user.VimeoUrl,
+				PinterestUrl = user.PinterestUrl,
+				Address1 = user.Address1,
+				Address2 = user.Address2,
+				Country = user.Country,
+				State = user.State,
+				City = user.City,
+				Neighborhood = user.Neighborhood,
+				Zip = user.Zip,
+				HomePhone = user.HomePhone,
+				Fax = user.Fax
 			};
 		}
 	}

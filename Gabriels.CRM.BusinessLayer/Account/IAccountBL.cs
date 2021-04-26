@@ -52,8 +52,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string agentTitle = "", string agentLogo = "", string bio = "", string address1 = "", string address2 = "",
 			string country = "", string state = "", string city = "", string neighborhood = "", string zip = "",
 			string officePhone = "", string homePhone = "", string fax = "", string secondaryEmail = "",
-			string videosWithLanguage = "", string title = "", string previewImage = "", string videoUrl = "",
-			string youtubeUrl = "", string vimeoUrl = "", string pinterestUrl = "");
+			IList<ProfileVideo> videos = null, string youtubeUrl = "", string vimeoUrl = "", string pinterestUrl = "");
 
 		Task<bool> SetHelpVisibility(bool confluenceHelpEnabled);
 
