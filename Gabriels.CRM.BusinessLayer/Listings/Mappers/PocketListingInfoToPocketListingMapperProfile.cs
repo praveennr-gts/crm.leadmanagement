@@ -153,7 +153,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 				}))
 				.ForMember(dst => dst.PricePer, map => map.ResolveUsing(src => src.PricePer ?? string.Empty))
-				.ForMember(dst => dst.PropertyThumbnail, map => map.ResolveUsing(src => src.PropertyThumbnail ?? string.Empty));
+				.ForMember(dst => dst.PropertyThumbnail, map => map.ResolveUsing(src => src.PropertyThumbnail ?? string.Empty))
+				.ForMember(dst => dst.PropertyThumbnailEncoded, map => map.ResolveUsing(src => !String.IsNullOrEmpty(src.PropertyThumbnail) ? HttpUtility.UrlEncode(src.PropertyThumbnail) : string.Empty ));
 
 		}
 	}

@@ -82,6 +82,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Listings
 
 		public string PropertyThumbnail { get; set; }
 
+		public string PropertyThumbnailEncoded { get; set; }
+
 		public string PropertyWebsiteURL { get; set; } // not sure where it is used
 
 		public string RecordType { get; set; }
