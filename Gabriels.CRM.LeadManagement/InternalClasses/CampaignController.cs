@@ -539,7 +539,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 var currentUser = AuthenticationManager.CurrentUser;
 
-                var idAgent = currentUser.IdAgent;
+                var idAgent = currentUser.CurrentContext.IdAgent;
                 var createdBy = currentUser.IdUser;
                 int rowsAffected;
 
@@ -579,7 +579,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             var currentUser = AuthenticationManager.CurrentUser;
 
-            var idAccountGroup = currentUser.IdAccountGroup;
+            var idAccountGroup = currentUser.CurrentContext.IdAccountGroup;
             var idUser = currentUser.IdUser;
 
             var parameters = new List<SqlParameter>

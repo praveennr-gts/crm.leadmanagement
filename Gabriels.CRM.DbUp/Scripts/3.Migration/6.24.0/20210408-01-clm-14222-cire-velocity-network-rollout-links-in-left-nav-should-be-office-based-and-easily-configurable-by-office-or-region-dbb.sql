@@ -24,6 +24,7 @@ BEGIN
 	UPDATE configuration_menulinks SET AccountHierarchy = '10/10/11/2144/2190/2746' WHERE IdWebsite = 412
 	UPDATE configuration_menulinks SET AccountHierarchy = '585/585/1' WHERE IdWebsite = 585
 	UPDATE configuration_menulinks SET AccountHierarchy = '598/598/1' WHERE IdWebsite = 598
+	UPDATE configuration_menulinks SET AccountHierarchy = '10/10/11/2144/2190/83246' WHERE IdWebsite = 561
 
 END
 GO

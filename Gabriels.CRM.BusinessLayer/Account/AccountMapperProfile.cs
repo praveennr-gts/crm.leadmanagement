@@ -20,26 +20,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				.ForMember(dst => dst.RecordType, map => map.MapFrom(src => (RecordType)src.RecordType))
 				.ForMember(dst => dst.AppUserName, map => map.MapFrom(src => src.FirstName + " " + src.LastName))
 				.ForMember(dst => dst.Token, map => map.MapFrom(src => src.AuthenticationToken))
-				.ForMember(dst => dst.IdUser, map => map.ResolveUsing(src =>
-				{
-					switch ((RecordType)src.RecordType)
-					{
-						case RecordType.Agent:
-							return src.IdRecord;
-						case RecordType.Broker:
-							return string.Format("{0}-{1}", src.IdAccount, "admin");
-					}
-					return string.Empty;
-				}))
 				.ForMember(dst => dst.RegionalIdClientsForListings, map => map.ResolveUsing(src =>
 				{
 					return src.RegionalIdClientsForListings?.Select(c => c.Value);
-				}))
-				.AfterMap((src, dst) =>
-				{
-					dst.IdAgent = dst.RecordType == RecordType.Agent
-									? dst.IdUser : null;
-				});
+				}));
 
 			CreateMap<AppUserInfo, AppUser>()
 				.ForMember(dst => dst.FirstName, map => map.MapFrom(src =>

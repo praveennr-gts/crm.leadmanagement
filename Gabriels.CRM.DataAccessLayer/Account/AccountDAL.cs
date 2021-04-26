@@ -227,16 +227,16 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				new { IdAppUsers = (idAppUsers ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType) });
 		}
 
-		public async Task<IEnumerable<ApplicationUserInfo>> GetApplicationUsersByIdAgentsAsync(IEnumerable<string> idAgents)
+		public async Task<IEnumerable<AgentInfo>> GetApplicationUsersByIdAgentsAsync(IEnumerable<string> idAgents)
 		{
 
 			if (idAgents == null || !idAgents.ToList().Any())
 			{
-				return Enumerable.Empty<ApplicationUserInfo>();
+				return Enumerable.Empty<AgentInfo>();
 			}
 			var ids = idAgents.ToList().ConvertAll(item => new StringValueInfo { Value = item }).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType);
 
-			return await QueryAsync<ApplicationUserInfo>("usp_CRM_GetAppUsersByIdAgents", new { IdAgents = ids });
+			return await QueryAsync<AgentInfo>("usp_CRM_GetAppUsersByIdAgents", new { IdAgents = ids });
 		}
 
 		public async Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByTeamAsync(string idTeam, string searchTerm, int? maxNoOfAgents)

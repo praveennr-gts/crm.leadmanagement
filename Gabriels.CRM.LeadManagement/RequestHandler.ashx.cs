@@ -116,6 +116,10 @@ namespace LeadManagement
 						{
 							redirectUrl = "contactmanager/buyers";
 						}
+						else if (redirectUrl.Equals("contactmanager-landlords", StringComparison.CurrentCultureIgnoreCase))
+						{
+							redirectUrl = "contactmanager/landlords";
+						}
 						else if (redirectUrl.Equals("contactManager-newly-added-leads", StringComparison.CurrentCultureIgnoreCase))
 						{
 							redirectUrl = "contactmanager/newly-added-leads";
@@ -224,8 +228,8 @@ namespace LeadManagement
 						{
 							// ReSharper disable RedundantAnonymousTypePropertyName
 							// disabling redundant type property name to protect from issues when refactoring, as this dynamic is used directly by the resources code
-							IdAccount = curLoginUser.IdAccount,
-							IdAccountGroup = curLoginUser.IdAccountGroup,
+							IdAccount = curLoginUser.CurrentContext.IdAccount,
+							IdAccountGroup = curLoginUser.CurrentContext.IdAccountGroup,
 							IdUser = curLoginUser.IdUser,
 							IdAppUser = curLoginUser.IdAppUser,
 							AppUserName = curLoginUser.AppUserName,

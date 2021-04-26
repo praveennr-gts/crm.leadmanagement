@@ -35,6 +35,8 @@ BEGIN
 		,@AgentAddressState VARCHAR(100)
 		,@AgentAddressZip VARCHAR(100)
 		,@ProfileRoundelImageUrl VARCHAR(MAX)
+		,@AccountHierarchy NVARCHAR(100)
+		,@Disclaimer NVARCHAR(MAX)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -50,6 +52,7 @@ BEGIN
 		,@AgentIdAccount = b.IdAccount
 		,@AgentPhoto = c.ProfileImageUrl
 		,@ProfileRoundelImageUrl = c.ProfileRoundelImageUrl
+		,@AccountHierarchy = b.AccountHierarchy
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
 	INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.AuthenticationToken = B.AuthenticationToken
 	LEFT JOIN AppUser_ProfileInfo c WITH (NOLOCK) ON b.IdAppUser = c.IdAppUser
@@ -57,12 +60,24 @@ BEGIN
 		AND b.DefaultContext = 1
 
 	SELECT @TemplateHeaderLogo = TemplateHeaderLogo
-	FROM dbo.Configuration_Feature WITH (NOLOCK)
+		,@Disclaimer = Disclaimer
+	FROM Configuration_Region_Feature
 	WHERE IdAccountGroup = @IdAccountGroup
-		AND (
-			IdAccount = @IdAccount
-			OR IdAccount = 0
-			)
+		AND IdAccount = @IdAccount
+
+	IF @TemplateHeaderLogo IS NULL
+		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
+		FROM Configuration_Region_Feature
+		WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
+
+	IF @TemplateHeaderLogo IS NULL
+		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
+		FROM dbo.Configuration_Feature WITH (NOLOCK)
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND (
+				IdAccount = @IdAccount
+				OR IdAccount = 0
+				)
 
 	SELECT @AccountName = a.AccountName
 		,@AccountLogo = ISNULL(b.BrokerPhoto, ISNULL(a.AccountLogo, ''))
@@ -314,6 +329,7 @@ BEGIN
 					END
 			END
 		,[Year] = DATEPART(YYYY, GETDATE())
+		,Disclaimer = @Disclaimer
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN @IdContacts X ON a.IdContact = X.Value
 	LEFT JOIN dbo.Cache_Agent b WITH (NOLOCK) ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL  
@@ -334,6 +350,7 @@ BEGIN
 		AND CW.IsDefault = 1
 	ORDER BY a.IdContact ASC
 END
+
 GO
 
 GRANT EXEC

@@ -48,7 +48,6 @@ namespace LeadManagement.ajax
 		private const string UpdateContactStatus = "UpdateContactStatus";
 		private const string DeleteLeads = "DeleteLeads";
 		private const string AddLeadReferralInfo = "AddLeadReferralInfo";
-		private const string GetSmsTemplates = "GetSmsTemplates";
 		private const string GetAgentsOnDuty = "GetAgentsOnDuty";
 		private const string GetFloorDutySchedule = "GetFloorDutySchedule";
 		private const string GetContactStatusTypeAndFlag = "GetContactStatusTypeAndFlag";
@@ -304,7 +303,7 @@ namespace LeadManagement.ajax
 								leadtypegroups = leadTypes,
 								contactTypeGroups,
 								agents = currentUser.RecordType != RecordType.Agent
-									? (await AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(currentUser.IdAccount, currentUser.IdAgent, null, 50)).Item1
+									? (await AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(currentUser.CurrentContext.IdAccount, currentUser.CurrentContext.IdAgent, null, 50)).Item1
 									.Select(agentData => new { agentData.IdAgent, agentData.AgentName })
 									: null
 							}
@@ -449,13 +448,6 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case GetSmsTemplates:
-				{
-					// TODO: remove API calls to this
-					break;
-				}
-
-				
 				case GetLeadRoutingList:
 				{
 					NotificationController.GetLeadRoutingList();

@@ -317,11 +317,11 @@ namespace LeadManagement.ajax
 
 					postData = "filters=" + HttpUtility.UrlEncode(filters);
 					postData += "&idcontact=" + idContact;
-					postData += "&idaccount=" + currentUser.IdAccount.ToString();
-					postData += "&idaccountgroup=" + currentUser.IdAccountGroup.ToString();
+					postData += "&idaccount=" + currentUser.CurrentContext.IdAccount.ToString();
+					postData += "&idaccountgroup=" + currentUser.CurrentContext.IdAccountGroup.ToString();
 					postData += "&idwebsite=" + currentUser.Website.IdWebsite.ToString();
 					postData += "&websiteurl=" + currentUser.Website.WebsiteUrl;
-					postData += "&idagent=" + currentUser.IdAgent;
+					postData += "&idagent=" + currentUser.CurrentContext.IdAgent;
 
 					return GetUtilityActionResult(currentUser, url, postData);
 				}

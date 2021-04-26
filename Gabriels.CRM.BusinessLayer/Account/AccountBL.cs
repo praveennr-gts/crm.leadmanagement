@@ -65,14 +65,14 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByEmailAsync(string email)
 		{
-			var appUser = Mapper.Map<ApplicationUser>(await _accountDAL.GetApplicationUserInfoByEmailAsync(email));
+			var appUserInfo = await _accountDAL.GetApplicationUserInfoByEmailAsync(email);
 
-			if (appUser != null)
+			if (appUserInfo != null)
 			{
-				appUser.Website = await GetAccountWebsiteInfoAsync(appUser.IdAccountGroup, appUser.IdAccount);
+				return await GetApplicationUserFromApplicationUserInfoAsync(appUserInfo);
 			}
 
-			return appUser;
+			return Mapper.Map<ApplicationUser>(appUserInfo);
 		}
 		
 		public async Task<ApplicationUser> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password)
@@ -94,17 +94,18 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			}
 
 			applicationUser.UnparsedConfiguration = GetFeatureConfiguration(applicationUser.IdAppUser, applicationUserInfo.FeatureConfiguration, applicationUserInfo.UserFeatures);
-			applicationUser.Website = await GetAccountWebsiteInfoAsync(applicationUser.IdAccountGroup, applicationUser.IdAccount);
-			if (applicationUser.Website == null)
-			{
-				return null;
-			}
 
 			var contextsTask = _authorizationBL.GetApplicationUserContextsAsync(applicationUser.IdAppUser);
 			applicationUser.Contexts = await contextsTask;
 
 			var activeContext = applicationUser.Contexts.FirstOrDefault(ctx => ctx.IsActive);
 			await SetCurrentContextData(applicationUser, activeContext?.IdAppUserContext ?? 0);
+
+			applicationUser.Website = await GetAccountWebsiteInfoAsync(applicationUser.CurrentContext.IdAccountGroup, applicationUser.CurrentContext.IdAccount);
+			if (applicationUser.Website == null)
+			{
+				return null;
+			}
 
 			var agentInfo = await _accountDAL.GetAgentByIdAppUserContextAsync(applicationUser.CurrentContext.IdAppUserContext);
 			if (agentInfo != null)
@@ -117,6 +118,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					: agentInfo.AgentPhoto;
 				applicationUser.AgentDecodeSpokenLanguages = agentInfo.AgentDecodeSpokenLanguages ?? string.Empty;
 				applicationUser.ProfileImageUrl = agentInfo.ProfileImageUrl;
+				applicationUser.IdUser = applicationUser.RecordType == RecordType.Agent || applicationUser.RecordType == RecordType.Broker ? applicationUser.CurrentContext.IdAgent : string.Empty;
+				applicationUser.CurrentContext.IdAgent = applicationUser.RecordType == RecordType.Agent
+								? applicationUser.CurrentContext.IdAgent : null;
 			}
 
 			if (!string.IsNullOrEmpty(applicationUser.ExchangeServerPassword))
@@ -283,7 +287,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _accountDAL.GetAgentsByAccountDataAsync(idAccount, user.IdAccountGroup, user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
+			var result = await _accountDAL.GetAgentsByAccountDataAsync(idAccount, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
 
 			var agents = Mapper.Map<IEnumerable<Agent>>(result.Item1).OrderBy(a => a.AgentName);
 
@@ -294,7 +298,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _accountDAL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(idAccount, idAgent, user.IdAccountGroup, user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
+			var result = await _accountDAL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(idAccount, idAgent, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
 
 			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
@@ -303,7 +307,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _accountDAL.GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(idAccount, user.IdAccountGroup, user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
+			var result = await _accountDAL.GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(idAccount, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
 
 			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
@@ -386,7 +390,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			var idAgentsInfo = idAgents.Select(
-				idAgent => new StringValueInfo {Value = !string.IsNullOrWhiteSpace(idAgent) ? idAgent : user.IdAgent}
+				idAgent => new StringValueInfo {Value = !string.IsNullOrWhiteSpace(idAgent) ? idAgent : user.CurrentContext.IdAgent}
 			).ToList().Distinct().ToList();
 
 			var result = await _accountDAL.GetAgentsDetailsByIdsAsync(user.Website.IdWebsite, idAgentsInfo);
@@ -403,7 +407,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				{
 					new StringValueInfo
 					{
-						Value = !string.IsNullOrWhiteSpace(idAgent) ? idAgent : user.IdAgent
+						Value = !string.IsNullOrWhiteSpace(idAgent) ? idAgent : user.CurrentContext.IdAgent
 					}
 				});
 

@@ -296,10 +296,10 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			string sourceTemplateId)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _templatesDAL.AddEmailTemplateAsync(user.IdAccountGroup, 
-				user.IdAccount, 
+			return await _templatesDAL.AddEmailTemplateAsync(user.CurrentContext.IdAccountGroup, 
+				user.CurrentContext.IdAccount, 
 				user.IdAppUser, 
-				user.IdAgent, 
+				user.CurrentContext.IdAgent, 
 				name,
 				idEmailTemplateGroup,
 				defaultCC,

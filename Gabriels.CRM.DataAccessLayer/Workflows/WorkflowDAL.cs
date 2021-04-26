@@ -145,7 +145,7 @@ namespace Gabriels.CRM.DataAccessLayer.Workflows
 
 		public async Task<bool> UpdateWorkflowTaskAsync(int idAppUserContext, int idWorkflow, int idWorkflowTask, int taskType, int? delayUnit, int? delayValue, DateTime? scheduledDate, string description, string emailSubject, string emailBody, string calendarEventTitle, string calendarEventDescription)
 		{
-			var result = await ExecuteAsync("usp_CRM_CreateDripMarketingWorkflowTask", new
+			var result = await ExecuteAsync("usp_CRM_UpdateDripMarketingWorkflowTask", new
 			{
 				IdAppUserContext = idAppUserContext,
 				IdDripMarketingWorkflow = idWorkflow,

@@ -194,7 +194,7 @@ namespace LeadManagement.ajax
 				case GetAgentsByAccountData:
 				{
 					var result = await AccountBL.GetAgentsByAccountDataAsync(
-						ActionParameters.GetIntOrNull("idAccount") ?? currentUser.IdAccount,
+						ActionParameters.GetIntOrNull("idAccount") ?? currentUser.CurrentContext.IdAccount,
 						ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("maxNoOfAgents"));
 
 					return new ProcessActionResult
@@ -411,8 +411,8 @@ namespace LeadManagement.ajax
 				case GetAgentsWithOrWithoutUserAccountsByAccountData:
 				{
 					var result = await AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(
-						ActionParameters.GetIntOrNull("idAccount") ?? currentUser.IdAccount,
-						ActionParameters.GetString("idAgent") ?? currentUser.IdAgent,
+						ActionParameters.GetIntOrNull("idAccount") ?? currentUser.CurrentContext.IdAccount,
+						ActionParameters.GetString("idAgent") ?? currentUser.CurrentContext.IdAgent,
 						ActionParameters.GetString("searchTerm"),
 						ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 50);
 
@@ -433,7 +433,7 @@ namespace LeadManagement.ajax
 				case GetBrokerAgentsWithOrWithoutUserAccountsByAccountData:
 				{
 					var result = await AccountBL.GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(
-						ActionParameters.GetIntOrNull("idAccount") ?? currentUser.IdAccount,
+						ActionParameters.GetIntOrNull("idAccount") ?? currentUser.CurrentContext.IdAccount,
 						ActionParameters.GetString("searchTerm"),
 						ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 50);
 
@@ -700,7 +700,7 @@ namespace LeadManagement.ajax
 				case AllowSiteSetup:
 				{
 					var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
-					var agents = TeamController.GetTeamAgentsByTeamId("2");
+					var agents = await TeamsBL.GetTeamAgentsByTeamIdAsync("2");
 					var agentInfo = agents.FirstOrDefault(agent => agent.AgentId == currentUser.IdUser);
 					return new ProcessActionResult
 					{
@@ -716,7 +716,7 @@ namespace LeadManagement.ajax
 				case GetTeamAgentsByTeamId:
 				{
 					var idTeam = ActionParameters.GetString("idTeam");
-					var teamAgents = TeamController.GetTeamAgentsByTeamId(idTeam);
+					var teamAgents = await TeamsBL.GetTeamAgentsByTeamIdAsync(idTeam);
 					//return new ProcessActionResult { Status = true, Data = new { teamAgents = teamAgents.Select(A => A.AgentId).ToArray() } };
 					return new ProcessActionResult
 					{
@@ -971,7 +971,7 @@ namespace LeadManagement.ajax
 					catch (Exception ex)
 					{
 						ExceptionLogger.LogException(new CRMException(
-							$"Send toolkit/xpressdoc login data account: {currentUser.IdAccount} user:{currentUser.IdAgent}, comments:{ActionParameters.GetString("comments")}",
+							$"Send toolkit/xpressdoc login data account: {currentUser.CurrentContext.IdAccount} user:{currentUser.CurrentContext.IdAgent}, comments:{ActionParameters.GetString("comments")}",
 							ex));
 						return new ProcessActionResult()
 						{
@@ -1256,7 +1256,7 @@ namespace LeadManagement.ajax
 					catch (Exception ex)
 					{
 						ExceptionLogger.LogException(new CRMException(
-							$"Send listing support request account: {currentUser.IdAccount} user:{currentUser.IdAgent}, listing:{ActionParameters.GetString("listing")}",
+							$"Send listing support request account: {currentUser.CurrentContext.IdAccount} user:{currentUser.CurrentContext.IdAgent}, listing:{ActionParameters.GetString("listing")}",
 							ex));
 						return new ProcessActionResult()
 						{
@@ -1354,8 +1354,8 @@ namespace LeadManagement.ajax
 
 			return new
 			{
-				IdAccount = user.IdAccount,
-				IdAccountGroup = user.IdAccountGroup,
+				IdAccount = user.CurrentContext.IdAccount,
+				IdAccountGroup = user.CurrentContext.IdAccountGroup,
 				IdUser = user.IdUser,
 				IdAppUser = user.IdAppUser,
 				IdAppUserContext = user.CurrentContext.IdAppUserContext,
