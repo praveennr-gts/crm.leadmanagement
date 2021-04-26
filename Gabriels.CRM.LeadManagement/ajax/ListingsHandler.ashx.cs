@@ -12,7 +12,6 @@ using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using Gabriels.CRM.BusinessLayer.PropertyWebsite;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Utilities;
@@ -25,11 +24,14 @@ using System.Net;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.Common.Entities.Configuration;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 using ContactType = Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType;
 
 namespace LeadManagement.ajax
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	public class ListingsHandler : AjaxHandler, IReadOnlySessionState
 	{
 		internal const string ViewMyListings = "ViewMyListings";

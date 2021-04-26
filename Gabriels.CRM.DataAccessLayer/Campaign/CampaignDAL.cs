@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
@@ -10,6 +9,8 @@ using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 
 namespace Gabriels.CRM.DataAccessLayer.Campaign
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	class CampaignDAL : BaseDataAccessLayer, ICampaignDAL
 	{
 		public CampaignDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)

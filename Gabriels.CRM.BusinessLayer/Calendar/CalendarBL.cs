@@ -8,7 +8,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Calendar;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.Enums;
+using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Calendar;
 

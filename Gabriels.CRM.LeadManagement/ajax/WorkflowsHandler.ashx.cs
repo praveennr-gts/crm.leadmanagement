@@ -7,10 +7,11 @@ using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Workflows;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Sharing;
-using Gabriels.CRM.Common.Enums;
 
 namespace LeadManagement.ajax
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	public class WorkflowsHandler : AjaxHandler
 	{
 		private const string GetWorkflows = "GetWorkflows";
@@ -35,7 +36,7 @@ namespace LeadManagement.ajax
 					{
 						var idCampaignType = ActionParameters.GetInt("type") > 0
 							? ActionParameters.GetInt("type")
-							: (int)Gabriels.CRM.Common.Enums.CampaignType.DripMarketing;
+							: (int)CampaignType.DripMarketing;
 						var workflowList = await WorkflowBL.GetWorkflowsAsync(idCampaignType);
 						return new ProcessActionResult
 						{

@@ -74,6 +74,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Attributes\AuthorizeAttribute.cs" />
+    <Compile Include="Authorization\ClientIdWebsiteProvider.cs" />
+    <Compile Include="Authorization\IClientIdWebsiteProvider.cs" />
     <Compile Include="Authorization\Validators\AuthenticationAttributeValidator.cs" />
     <Compile Include="Authorization\Validators\AuthorizationAttributeValidatorFactory.cs" />
     <Compile Include="Authorization\Validators\IAuthorizationAttributeValidatorFactory.cs" />
@@ -115,12 +117,6 @@
     <Compile Include="ContextDataProvider\StaticContext\StaticContextGetter.cs" />
     <Compile Include="ContextDataProvider\StaticContext\StaticContextRemover.cs" />
     <Compile Include="ContextDataProvider\StaticContext\StaticContextSetter.cs" />
-    <Compile Include="Enums\CampaignType.cs" />
-    <Compile Include="Enums\ElasticSearchType.cs" />
-    <Compile Include="Enums\EventStatus.cs" />
-    <Compile Include="Enums\MessageType.cs" />
-    <Compile Include="Enums\PropertyWebsiteRequestType.cs" />
-    <Compile Include="Enums\WorkflowStatus.cs" />
     <Compile Include="Interceptors\IAsyncLoggingInterceptor.cs" />
     <Compile Include="Interceptors\IAsyncSecurityInterceptor.cs" />
     <Compile Include="Interceptors\IAsyncCachingInterceptor.cs" />

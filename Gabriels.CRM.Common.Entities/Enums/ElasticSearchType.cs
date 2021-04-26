@@ -1,4 +1,4 @@
-﻿namespace Gabriels.CRM.Common.Enums
+﻿namespace Gabriels.CRM.Common.Entities.Enums
 {
 	public enum ElasticSearchType
 	{

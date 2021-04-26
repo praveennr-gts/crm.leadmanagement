@@ -1,5 +1,4 @@
 ﻿using Autofac.Extras.DynamicProxy;
-using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Sharing;

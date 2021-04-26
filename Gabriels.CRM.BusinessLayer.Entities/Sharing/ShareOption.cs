@@ -8,6 +8,8 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Entities.Sharing
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	public class ShareOption : IBusinessEntity
 	{
 		public ShareType Type { get; set; }

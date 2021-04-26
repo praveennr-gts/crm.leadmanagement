@@ -11,12 +11,13 @@ using Gabriels.CRM.DataAccessLayer.Entities.Calendar;
 using Gabriels.CRM.DataAccessLayerContracts.Calendar;
 using Moq;
 using NUnit.Framework;
-using Gabriels.CRM.Common.Enums;
 using System;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Calendar
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	[TestFixture]
 	public class CalendarBLTest
 	{

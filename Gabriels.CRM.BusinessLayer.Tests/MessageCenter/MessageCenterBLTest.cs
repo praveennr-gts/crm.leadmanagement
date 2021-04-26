@@ -2,13 +2,13 @@
 using Gabriels.CRM.BusinessLayer.MessageCenter;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.DataAccessLayer.Entities.MessageCenter;
 using Gabriels.CRM.DataAccessLayerContracts.MessageCenter;
 using Moq;
 using NUnit.Framework;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.Common.Entities.Enums;
 
 
 namespace Gabriels.CRM.BusinessLayer.Tests.MassEmail
