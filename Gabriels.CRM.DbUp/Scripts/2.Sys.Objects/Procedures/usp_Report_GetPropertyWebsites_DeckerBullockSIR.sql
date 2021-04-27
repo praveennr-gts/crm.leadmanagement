@@ -205,7 +205,7 @@ BEGIN
 		,[IdListing]
 		,[Additional Domain]
 		,[Additional Domain Purchased Date]
-		,'<button data-action="PropertyWebsiteDelete" data-id="' + CONVERT(VARCHAR, IdPropertyWebsite) + '.' + CONVERT(VARCHAR, @IdAppuser) + '" class="btn btn-primary btn-reportAction">Delete</button>' AS [Action]
+		,'<button data-action="PropertyWebsiteDelete" data-id="' + CONVERT(VARCHAR, IdPropertyWebsite) + '.' + CONVERT(VARCHAR, @IdAppuser) + '" class="btn btn-blue btn-reportAction">Delete</button>' AS [Action]
 	FROM #GG
 	ORDER BY CONVERT(DATE, [Date Created], 101) DESC
 END
