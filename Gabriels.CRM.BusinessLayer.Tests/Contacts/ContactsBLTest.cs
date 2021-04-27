@@ -16,7 +16,6 @@ using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
@@ -36,6 +35,8 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	[TestFixture]
 	public class ContactsBLTest
 	{

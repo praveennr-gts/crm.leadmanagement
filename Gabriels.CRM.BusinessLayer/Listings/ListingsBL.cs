@@ -14,12 +14,14 @@ using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.Enums;
+using Gabriels.CRM.Common.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	public class ListingsBL : BaseBL, IListingsBL
 	{
 		private readonly IListingsDAL _listingsDAL;
@@ -589,7 +591,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			var idAgentsShared = new List<String>();
 
-			var listingESList = await GetRecordsByIdsAsync(null, new string[] { idListing }, fields, Common.Enums.ElasticSearchType.Listings);
+			var listingESList = await GetRecordsByIdsAsync(null, new string[] { idListing }, fields, ElasticSearchType.Listings);
 
 			if (listingESList != null && listingESList.Item1.ToList().Any())
 			{

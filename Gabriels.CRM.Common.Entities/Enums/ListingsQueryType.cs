@@ -1,4 +1,4 @@
-﻿namespace Gabriels.CRM.BusinessLayer.Entities.Enums
+﻿namespace Gabriels.CRM.Common.Entities.Enums
 {
 	public enum ListingsQueryType
 	{

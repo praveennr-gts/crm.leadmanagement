@@ -5,7 +5,9 @@ using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
-    public class MassEmailCampaign:Campaign
+	using Gabriels.CRM.Common.Entities.Enums;
+
+	public class MassEmailCampaign:Campaign
     {
         #region Fields and Properties
 

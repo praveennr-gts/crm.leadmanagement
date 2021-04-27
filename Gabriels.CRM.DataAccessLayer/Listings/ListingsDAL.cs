@@ -2,8 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.Common.Enums;
+using Gabriels.CRM.Common.Entities.Configuration;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
@@ -20,6 +19,8 @@ using Nest;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	class ListingsDAL : BaseDataAccessLayer, IListingsDAL
 	{
 		private const double RangeFilterMaxValue = 999000000;

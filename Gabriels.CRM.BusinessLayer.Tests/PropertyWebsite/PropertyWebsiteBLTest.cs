@@ -17,12 +17,13 @@ using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Gabriels.CRM.DataAccessLayerContracts.PropertyWebsite;
 using Moq;
 using NUnit.Framework;
-using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.PropertyWebsite
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	[TestFixture]
 	public class PropertyWebsiteBLTest
 	{
