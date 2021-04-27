@@ -1,7 +1,4 @@
-﻿using System;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
-
-namespace Gabriels.CRM.BusinessLayer.Entities.DataMiddleware
+﻿namespace Gabriels.CRM.BusinessLayer.Entities.DataMiddleware
 {
 	public class ConnectionDetails
 	{

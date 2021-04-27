@@ -1,5 +1,4 @@
-﻿using System;
-using AutoMapper;
+﻿using AutoMapper;
 using Gabriels.CRM.BusinessLayer.Entities.EWS;
 using Gabriels.CRM.DataAccessLayer.Entities.EWS;
 

@@ -3,7 +3,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Base;
 
 namespace Gabriels.CRM.BusinessLayer.Entities.Configuration
 {
-	public class DocusignConfiguration : IBusinessEntity
+	public class DocuSignConfiguration : IBusinessEntity
 	{
 		public int IdWebsite { get; set; }
 
