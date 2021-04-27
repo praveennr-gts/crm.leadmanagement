@@ -1970,6 +1970,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 	WHERE DateCreated < GETDATE() - 30
 END
 
+
 GRANT EXEC
 	ON [dbo].[usp_CRM_SaveLead]
 	TO [CRM]
