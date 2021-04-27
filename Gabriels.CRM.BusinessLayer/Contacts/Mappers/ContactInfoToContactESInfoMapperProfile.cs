@@ -34,10 +34,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 						if (!string.IsNullOrEmpty(src.UnsubscribedFrom))
 						{
 							var emails = src.UnsubscribedFrom.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
-							return emails.Any() ? emails : null;
+							return emails.Any() ? emails : Enumerable.Empty<string>();
 						}
-						return null;
-					})).AfterMap((src, dest) => dest.UnsubscribedFrom = dest.UnsubscribedFrom.Any() ? dest.UnsubscribedFrom : null)
+						return Enumerable.Empty<string>();
+					}))
 				.ForMember(dst => dst.Date,
 					map => map.ResolveUsing(src => new DateContainerESInfo
 					{

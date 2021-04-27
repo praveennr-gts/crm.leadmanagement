@@ -159,15 +159,22 @@ BEGIN
 	END
 
 	SELECT @IdAccount = AC.IdAccount
-	,@IdAccountGroup = AC.IdAccountGroup
-	,@IdUser = CASE 
-		WHEN AC.RecordType = 2
-			THEN AC.IdAgent
+		,@IdAccountGroup = AC.IdAccountGroup
+		,@IdUser = CASE 
+		WHEN R.IdRole IS NOT NULL
+			THEN IdAgent
 		ELSE NULL
 		END
-	,@AccountHierarchy = AC.AccountHierarchy
-	FROM AppUser_Contexts AC
-	WHERE AC.IdAppuserContext = @IdAppUserContext
+		,@AccountHierarchy = AccountHierarchy
+	FROM [vw_AppUser_AppUserContexts] AC
+	LEFT JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+	LEFT JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
+		AND R.RoleName LIKE '%Agent%'
+		AND R.RoleName NOT IN (
+		'Agent Manager'
+		,'Agent - Admin'
+		)
+WHERE AC.IdAppuserContext = @IdAppUserContext
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
