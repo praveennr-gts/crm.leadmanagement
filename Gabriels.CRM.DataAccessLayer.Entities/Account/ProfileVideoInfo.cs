@@ -10,7 +10,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 	{
 		public int VideoId { get; set; }
 
-		public string Language { get; set; }
+		public string IdLanguage { get; set; }
 
 		public string Title { get; set; }
 
