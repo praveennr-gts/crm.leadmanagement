@@ -146,7 +146,7 @@ BEGIN
 		0
 		,618
 		,@IdEmailTemplate
-		,20
+		,26
 		)
 END
 GO
