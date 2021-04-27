@@ -40,7 +40,6 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			var mapperConfiguration = new MapperConfiguration(cfg =>
 			{
 				cfg.AddProfile(listingProfile);
-				cfg.ValidateInlineMaps = false;
 			});
 
 			_mapper = mapperConfiguration.CreateMapper();

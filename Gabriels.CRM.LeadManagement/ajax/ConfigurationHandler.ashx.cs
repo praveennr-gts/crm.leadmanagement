@@ -315,7 +315,7 @@ namespace LeadManagement.ajax
 					}
 				case GetDocumentsSignConfiguration:
 					{
-						var result = ShouldMockData ? Builder<DocusignConfiguration>.CreateNew().Build()
+						var result = ShouldMockData ? Builder<DocuSignConfiguration>.CreateNew().Build()
 															: await ConfigurationBL.GetDocuSignConfigurationAsync(user.Website.IdWebsite);
 						return new ProcessActionResult
 						{

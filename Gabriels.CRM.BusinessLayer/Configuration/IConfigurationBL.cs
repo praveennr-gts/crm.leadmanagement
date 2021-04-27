@@ -75,7 +75,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		Task<ValidatorConfiguration> GetValidatorConfigurationAsync(int idWebsite);
 		
-		Task<DocusignConfiguration> GetDocuSignConfigurationAsync(int idWebsite);
+		Task<DocuSignConfiguration> GetDocuSignConfigurationAsync(int idWebsite);
 
 		Task<IEnumerable<string>> GetContactTitlesAsync();
 
