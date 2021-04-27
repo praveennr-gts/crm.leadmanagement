@@ -23,7 +23,6 @@ namespace Gabriels.CRM.ApplicationService.Processors
 			var mapperConfiguration = new MapperConfiguration(cfg =>
 			{
 				cfg.AddProfile(contactProfile);
-				cfg.ValidateInlineMaps = false;
 			});
 			_mapper = mapperConfiguration.CreateMapper();
 		}

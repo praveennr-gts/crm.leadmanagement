@@ -339,11 +339,11 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return Mapper.Map<ValidatorConfiguration>(result);
 		}
 
-		public async Task<DocusignConfiguration> GetDocuSignConfigurationAsync(int idWebsite)
+		public async Task<DocuSignConfiguration> GetDocuSignConfigurationAsync(int idWebsite)
 		{
 			var result = await _configurationDAL.GetDocuSignConfigurationAsync(idWebsite);
 
-			return Mapper.Map<DocusignConfiguration>(result);
+			return Mapper.Map<DocuSignConfiguration>(result);
 		}
 
 		public async Task<IEnumerable<string>> GetContactTitlesAsync()
