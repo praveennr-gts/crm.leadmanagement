@@ -465,12 +465,14 @@ namespace Gabriels.CRM.BusinessLayer.Account
 																		string searchTerm,
 																		int? idRole,
 																		int? idUserStatus,
+																		int? idCompany, 
+																		int? idOffice,
 																		string orderBy,
 																		bool? orderAscending)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _accountDAL.GetUsersAsync(user.CurrentContext.IdAppUserContext, recordsFrom, recordsTo, searchTerm, idRole, idUserStatus, orderBy, orderAscending);
+			var result = await _accountDAL.GetUsersAsync(user.CurrentContext.IdAppUserContext, recordsFrom, recordsTo, searchTerm, idRole, idUserStatus, idCompany, idOffice, orderBy, orderAscending);
 
 			return new Tuple<IEnumerable<User>, int>(Mapper.Map<IEnumerable<User>>(result.Item1), result.Item2);
 		}
@@ -568,6 +570,12 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			}
 
 			return null;
+		}
+
+		public async Task<bool> UpdateBulkUserStatusAsync(IEnumerable<IntValue> idAppUsers, bool active)
+		{
+			var currentUser = _applicationUserProvider.GetApplicationUser();
+			return await _accountDAL.UpdateBulkUserStatusAsync(currentUser.CurrentContext.IdAppUserContext, Mapper.Map<IEnumerable<IntValueInfo>>(idAppUsers?.ToList() ?? new List<IntValue>()), active) > 0;
 		}
 
 		internal async Task<bool> SendUserConfirmationEmail(int idAppUserContext, string username, string userEmail,

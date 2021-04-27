@@ -345,6 +345,8 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 																			string searchTerm,
 																			int? idRole,
 																			int? idUserStatus,
+																			int? idCompany,
+																			int? idOffice,
 																			string orderBy,
 																			bool? orderAscending)
 		{
@@ -356,6 +358,8 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				SearchTerm = searchTerm,
 				IdRole = idRole,
 				IdUserStatus = idUserStatus,
+				IdCompany = idCompany,
+				IdOffice = idOffice,
 				OrderBy = orderBy,
 				OrderAscending = orderAscending
 			});
@@ -377,6 +381,17 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				IdAppUser = idAppUserPassed,
 				Password = password,
 				Active = active ? "Y" : "N"
+			});
+		}
+
+		public async Task<int> UpdateBulkUserStatusAsync(int loggedIdAppUserContext, IEnumerable<IntValueInfo> idAppUsers, bool active)
+		{
+			return await ExecuteAsync("usp_CRM_UpdateBulkUserStatus", new
+			{
+				LoggedIdAppUserContext = loggedIdAppUserContext,
+				IdAppUsers = (idAppUsers ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
+					TVPColumnDefinition.IntType),
+				Active = active
 			});
 		}
 

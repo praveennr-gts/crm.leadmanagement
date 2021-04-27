@@ -23,6 +23,7 @@ using System.Threading.Tasks;
 using System.Web.SessionState;
 using Gabriels.CRM.BusinessLayer.Lead;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 
 namespace LeadManagement.ajax
 {
@@ -68,6 +69,7 @@ namespace LeadManagement.ajax
 		private const string PushMessage = "PushMessage";
 		private const string GetTempAuthenticationToken = "GetTempAuthenticationToken";
 		private const string UpdateAppUser = "UpdateAppUser";
+		private const string UpdateBulkUserStatus = "UpdateUserStatus";
 		private const string ViewAllUsers = "ViewAllUsers";
 		private const string GetUserRoles = "GetUserRoles";
 		private const string GetOffices = "GetOffices";
@@ -88,9 +90,9 @@ namespace LeadManagement.ajax
 
 		private const string SetHelpVisibility = "SetHelpVisibility";
 
-		private const string GetSharingFilterRegions = "GetSharingFilterRegions";
-		private const string GetSharingFilterOffices = "GetSharingFilterOffices";
-		private const string GetSharingFilterRoles = "GetSharingFilterRoles";
+		private const string GetRegionsByTerm = "GetRegionsByTerm";
+		private const string GetOfficesByTerm = "GetOfficesByTerm";
+		private const string GetRolesByTerm = "GetRolesByTerm";
 
 		public IAccountBL AccountBL { get; set; }
 		public IAdminToolSSOBL AdminToolSingleSignOnBl { get; set; }
@@ -617,6 +619,44 @@ namespace LeadManagement.ajax
 					}
 				}
 
+				case UpdateBulkUserStatus:
+					{
+						if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.UpdateUserStatus }))
+						{
+							throw new AuthorizationException();
+						}
+
+						var idAppUsers = (List<IntValue>)LeadManagementHelper.Deserialize(
+							ActionParameters.GetString("IdAppUsers", "[]"), typeof(List<IntValue>));
+						var idAppUsersList = idAppUsers?.ToList() ?? new List<IntValue>();
+						if (!idAppUsersList.Any())
+						{
+							return new ProcessActionResult
+							{
+								Status = false,
+								Message = "Invalid 'IdAppUsers' parameter."
+							};
+						}
+
+						var active = ActionParameters.GetBoolorNull("Active");
+						if (active == null)
+						{
+							return new ProcessActionResult
+							{
+								Status = false,
+								Message = "Invalid 'Active' parameter."
+							};
+						}
+
+						var success = await AccountBL.UpdateBulkUserStatusAsync(idAppUsers, (bool)active);
+
+						return new ProcessActionResult
+						{
+							Status = success,
+							Message = success ? "Success" : "Error"
+						};
+					}
+
 				case ViewAllUsers:
 				{
 					var recordsFrom = ActionParameters.GetIntOrNull("from");
@@ -624,11 +664,13 @@ namespace LeadManagement.ajax
 					var searchTerm = ActionParameters.GetString("SearchTerm");
 					var idRole = ActionParameters.GetIntOrNull("IdRole");
 					var idUserStatus = ActionParameters.GetIntOrNull("IdUserStatus");
+					var idCompany = ActionParameters.GetIntOrNull("IdCompany");
+					var idOffice = ActionParameters.GetIntOrNull("IdOffice");
 					var orderBy = ActionParameters.GetString("OrderBy");
 					var orderAscending = ActionParameters.GetBoolorNull("OrderAscending");
 
 					var result = await AccountBL.GetUsersAsync(recordsFrom, recordsTo, searchTerm, idRole, idUserStatus,
-						orderBy, orderAscending);
+						idCompany, idOffice, orderBy, orderAscending);
 
 					return new ProcessActionResult
 					{
@@ -892,7 +934,6 @@ namespace LeadManagement.ajax
 
 						return actionResult;
 					}
-
 				#endregion
 
 				#region GetUtilityServiceContext
@@ -1250,8 +1291,8 @@ namespace LeadManagement.ajax
 
 				#endregion
 
-				#region Sharing Filters - Workflows and Templates
-				case GetSharingFilterRegions:
+				#region Regions, Offices and Roles Filters - Workflows, Templates and Users
+				case GetRegionsByTerm:
 					{
 						var res = new ProcessActionResult();
 
@@ -1273,7 +1314,7 @@ namespace LeadManagement.ajax
 
 						return res;
 					}
-				case GetSharingFilterOffices:
+				case GetOfficesByTerm:
 					{
 						var res = new ProcessActionResult();
 
@@ -1296,7 +1337,7 @@ namespace LeadManagement.ajax
 
 						return res;
 					}
-				case GetSharingFilterRoles:
+				case GetRolesByTerm:
 					{
 						var res = new ProcessActionResult();
 

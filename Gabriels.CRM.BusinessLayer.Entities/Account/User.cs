@@ -14,5 +14,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public string IdRecord { get; set; }
 		public int RecordType { get; set; }
 		public int IdUserStatus { get; set; }
+		public string Company { get; set; }
+		public string Office { get; set; }
 	}
 }
