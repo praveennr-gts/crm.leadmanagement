@@ -610,7 +610,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 
 			SELECT IdAppUser 
 					,[VideoId] 
-					,[Language] 
+					,[IdLanguage] 
 					,[Title]
 					,[PreviewImage]
 					,[VideoUrl]
@@ -760,7 +760,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 
 				SELECT IdAppUser 
 					,[VideoId] 
-					,[Language] 
+					,[IdLanguage] 
 					,[Title]
 					,[PreviewImage]
 					,[VideoUrl]

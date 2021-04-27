@@ -233,7 +233,7 @@ BEGIN
 
 	SELECT IdAppUser 
 		,[VideoId] 
-		,[Language] 
+		,[IdLanguage] 
 		,[Title]
 		,[PreviewImage]
 		,[VideoUrl]

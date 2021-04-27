@@ -172,7 +172,7 @@ IF NOT EXISTS (
 BEGIN
 	CREATE TYPE [dbo].[ProfileVideoTVP] AS TABLE (
 		[VideoId] INT
-		,[Language] [nvarchar](max)
+		,[IdLanguage] INT
 		,[Title] [nvarchar](300)
 		,[PreviewImage] [nvarchar](500)
 		,[VideoUrl] [nvarchar](500)
@@ -192,7 +192,7 @@ BEGIN
 		IdAppUserProfileVideo INT Identity(1, 1)
 		,IdAppUser INT
 		,[VideoId] INT
-		,[Language] [nvarchar](max)
+		,[IdLanguage] INT
 		,[Title] [nvarchar](300)
 		,[PreviewImage] [nvarchar](500)
 		,[VideoUrl] [nvarchar](500)

@@ -148,7 +148,7 @@ BEGIN
 	WHERE IdAppuser = @IdAppuser
 
 	UPDATE AppUser_ProfileVideo
-	SET [Language] = b.[Language]
+	SET [IdLanguage] = b.[IdLanguage]
 		,[Title] = b.[Title]
 		,[PreviewImage] = b.[PreviewImage]
 		,[VideoUrl] = b.[VideoUrl]
