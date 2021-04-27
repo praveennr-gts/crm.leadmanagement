@@ -39,8 +39,8 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 			int idContactStatus)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var results = await _leadStatsDAL.GetAgentActivitySummaryAsync(timeUnit, idTeam, idContactStatus, user.IdAgent,
-				user.IdAccountGroup, user.IdAccount);
+			var results = await _leadStatsDAL.GetAgentActivitySummaryAsync(timeUnit, idTeam, idContactStatus, user.CurrentContext.IdAgent,
+				user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount);
 			return Mapper.Map<IEnumerable<ActivitySummary>>(results);
 		}
 

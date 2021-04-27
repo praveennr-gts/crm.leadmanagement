@@ -13,6 +13,9 @@ BEGIN
 
 	SELECT c.IdAppUserContext
 		,c.IdAppUser
+		,c.IdAccountGroup
+		,c.IdAccount
+		,c.AccountHierarchy
 		,c.IdAgent
 		,r.RoleName + ' - ' + c.Name AS Name
 		,c.IsDefault

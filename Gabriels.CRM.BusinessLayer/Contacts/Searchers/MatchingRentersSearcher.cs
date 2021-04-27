@@ -1,8 +1,8 @@
-﻿using Gabriels.CRM.BusinessLayer.Base;
+﻿using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
-using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using System;
 using System.Collections.Generic;
@@ -15,25 +15,25 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 	public class MatchingRentersSearcher : BaseBL, IMatchingRentersSearcher
 	{
 		private readonly IMatchingRentersByAgentSearcher _matchingRentersByAgentSearcher;
-		private readonly IAccountDAL _accountDAL;
+		private readonly IAccountBL _accountBL;
 		private readonly IContactsByContactIdsResultGetter _contactsByContactIdsResultGetter;
 		private readonly IApplicationUserProvider _applicationUserProvider;
 
 		public MatchingRentersSearcher(IMatchingRentersByAgentSearcher matchingRentersByAgentSearcher,
-			IAccountDAL accountDAL,
+			IAccountBL accountBL,
 			IContactsByContactIdsResultGetter contactsByContactIdsResultGetter,
 			IApplicationUserProvider applicationUserProvider
 			)
 		{
 			_matchingRentersByAgentSearcher = matchingRentersByAgentSearcher;
-			_accountDAL = accountDAL;
+			_accountBL = accountBL;
 			_contactsByContactIdsResultGetter = contactsByContactIdsResultGetter;
 			_applicationUserProvider = applicationUserProvider;
 		}
 
 		public async Task<IEnumerable<Contact>> GetAsync(int idAppUser, int idContact)
 		{
-			var appUserAgent = await _accountDAL.GetApplicationUserInfoByIdAppUserAsync(idAppUser);
+			var appUserAgent = await _accountBL.GetApplicationUserInfoByIdAppUserAsync(idAppUser);
 			var results = (await _contactsByContactIdsResultGetter.GetAsync(new List<int> {idContact},
 				new List<Expression<Func<ContactESInfo, object>>>
 				{
@@ -49,7 +49,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			var contactES = results.FirstOrDefault();
 			var landlordESInfo = contactES?.Preference?.Landlord ?? new LandlordESInfo();
 
-			return await _matchingRentersByAgentSearcher.GetAsync(appUserAgent.AccountHierarchy, appUserAgent.IdRecord, landlordESInfo);		
+			return await _matchingRentersByAgentSearcher.GetAsync(appUserAgent.CurrentContext.AccountHierarchy, appUserAgent.CurrentContext.IdAgent, landlordESInfo);		
 		}
 
 		public async Task<IEnumerable<Contact>> GetAsync(int idContact)
@@ -73,7 +73,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			var landlordESInfo = contactES?.Preference?.Landlord ?? new LandlordESInfo();
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return await _matchingRentersByAgentSearcher.GetAsync(user.AccountHierarchy, user.IdAgent, landlordESInfo);
+			return await _matchingRentersByAgentSearcher.GetAsync(user.CurrentContext.AccountHierarchy, user.CurrentContext.IdAgent, landlordESInfo);
 		}
 	}
 }
