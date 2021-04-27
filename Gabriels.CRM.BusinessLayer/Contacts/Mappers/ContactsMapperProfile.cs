@@ -265,7 +265,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			
 			CreateMap<AgentMatchingRentersInfo, AgentMatchingRenters>();
 			
-			CreateMap<WidgetsStats, WidgetsStatsInfo>();
+			CreateMap<WidgetsStatsInfo, WidgetsStats>();
 
 			CreateMap<ActivityTypeInfo, ActivityType>();
 			
