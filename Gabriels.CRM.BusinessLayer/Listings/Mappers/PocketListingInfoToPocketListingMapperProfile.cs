@@ -129,6 +129,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.IdAgents, map => map.ResolveUsing(src => src.IdAgent ?? string.Empty))
 				.ForMember(dst => dst.IdWeb, map => map.ResolveUsing(src => src.IdWeb ?? string.Empty))
 				.ForMember(dst => dst.Neighborhood, map => map.ResolveUsing(src => src.AddrNeighborhood ?? string.Empty))
+				.ForMember(dst => dst.AddrNeighborhood, map => map.ResolveUsing(src => src.AddrNeighborhood ?? string.Empty))
 				.ForMember(dst => dst.SqFeetInteriorDisplay, map => map.ResolveUsing(src => src.SqFeetInterior ?? string.Empty))				
 				.ForMember(dst => dst.Price, map => map.ResolveUsing(src =>
 				{

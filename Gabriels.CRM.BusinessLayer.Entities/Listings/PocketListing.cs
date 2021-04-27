@@ -42,6 +42,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Listings
 		public string AddressFormatted { get; set; }
 		
 		public string Neighborhood { get; set; }
+		public string AddrNeighborhood { get; set; }
 
 		public string AddrNeighborhoodPrimary { get; set; }
 

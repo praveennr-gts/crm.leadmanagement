@@ -48,7 +48,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.PropertyType, map => map.ResolveUsing(src => src.DecodePropertyType))
 				.ForMember(dst => dst.DataSourceType, map => map.ResolveUsing(src => src.DataSourceType))
 				.ForMember(dst => dst.IdWeb, map => map.ResolveUsing(src => src.IdWeb))
-				.ForMember(dst => dst.AddrNeighborhood, map => map.ResolveUsing(src => src.Neighborhood))
+				.ForMember(dst => dst.AddrNeighborhood, map => map.ResolveUsing(src => src.AddrNeighborhood))
 				.ForMember(dst => dst.AddrNeighborhoodPrimary, map => map.ResolveUsing(src => src.AddrNeighborhoodPrimary))
 				.ForMember(dst => dst.SqFeetInterior, map => map.ResolveUsing(src => src.SqFeetInteriorDisplay))
 				.ForMember(dst => dst.Price, map => map.ResolveUsing(src => src.PriceUnformatted))
