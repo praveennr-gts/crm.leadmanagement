@@ -82,7 +82,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 					BathsPartial = pocketListingInfo.BathsPartial,
 					Bedroom = pocketListingInfo.Bedroom,
 					Category = pocketListingInfo.Category,
-					Channel = pocketListingInfo.AddrCity,
+					Channel = pocketListingInfo.Channel,
 					CommentsLong = pocketListingInfo.CommentsLong,
 					ContactEmail = pocketListingInfo.ContactEmail,
 					ContactName = pocketListingInfo.ContactName,
