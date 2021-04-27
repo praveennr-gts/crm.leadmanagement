@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using AutoMapper;
 using Gabriels.CRM.ApplicationService.Models.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
@@ -10,14 +11,12 @@ namespace Gabriels.CRM.ApplicationService.Mappers
 		public ContactsMapperProfile()
 		{
 			CreateMap<ContactESInfo, Contact>()
-				.ForMember(dst => dst.ContactId,
-					map => map.ResolveUsing(src => src.Id))
-				.ForMember(dst => dst.AgentId,
-					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.IdAgent) ? src.IdAgent : string.Empty))
+				.ForMember(dst => dst.ContactId, map => map.MapFrom(src => src.Id))
+				.ForMember(dst => dst.AgentId, map => map.MapFrom(src => !string.IsNullOrEmpty(src.IdAgent) ? src.IdAgent : string.Empty))
 				.ForMember(dst => dst.DateModified,
-					map => map.ResolveUsing(src => src.Date?.DateModified))
-				.ForMember(dst => dst.Email,
-					map => map.ResolveUsing(src =>
+					map => map.MapFrom(src => src.Date != null ? src.Date.DateModified : DateTime.MinValue))
+				.ForMember(dst => dst.Email, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Emails != null && src.Emails.Any())
 						{
@@ -30,8 +29,8 @@ namespace Gabriels.CRM.ApplicationService.Mappers
 
 						return string.Empty;
 					}))
-				.ForMember(dst => dst.Phone,
-					map => map.ResolveUsing(src =>
+				.ForMember(dst => dst.Phone, map => map.MapFrom(
+					(src, dest, result) =>
 					{
 						if (src.Phones != null && src.Phones.Any())
 						{

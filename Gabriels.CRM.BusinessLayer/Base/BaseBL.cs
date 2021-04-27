@@ -19,7 +19,7 @@ namespace Gabriels.CRM.BusinessLayer.Base
 
 			var mapperConfiguration = new MapperConfiguration(cfg =>
 			{
-				cfg.AddProfiles(Assembly.GetExecutingAssembly());
+				cfg.AddMaps(Assembly.GetExecutingAssembly());
 			});
 
 			Mapper = mapperConfiguration.CreateMapper();

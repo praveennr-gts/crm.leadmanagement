@@ -9,6 +9,8 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 	{
 		public DealsMapperProfile()
 		{
+			CreateMap<DealSideInfo, DealSide>();
+
 			CreateMap<DealTypeInfo, DealType>();
 
 			CreateMap<DealStatusInfo, DealStatus>();
