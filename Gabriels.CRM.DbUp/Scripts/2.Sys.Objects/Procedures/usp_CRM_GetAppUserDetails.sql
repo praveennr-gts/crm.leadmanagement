@@ -171,10 +171,6 @@ BEGIN
 		,AgentLogo = ISNULL(a.AgentLogo,'')
 		,Bio = ISNULL(a.Bio,'')
 		,SecondaryEmail = ISNULL(a.SecondaryEmail,'')
-		,VideosWithLanguage = ISNULL(a.VideosWithLanguage,'')
-		,Title = ISNULL(a.Title,'')
-		,PreviewImage = ISNULL(a.PreviewImage,'')
-		,VideoUrl = ISNULL(a.VideoUrl,'')
 		,YoutubeUrl = ISNULL(a.YoutubeUrl,'')
 		,VimeoUrl = ISNULL(a.VimeoUrl,'')
 		,PinterestUrl = ISNULL(a.PinterestUrl,'')
@@ -205,8 +201,8 @@ BEGIN
 	LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = c.ClientIdWebSite
 	LEFT JOIN dbo.Configuration_Website_Settings cws WITH (NOLOCK) ON cws.IdWebsite = c.ClientIdWebSite
 	LEFT JOIN [CRM_AffinityData].dbo.CMS_PremiumAgentWebsites paw ON a.IdAgent = paw.IdDataAgent
-	LEFT JOIN dbo.AppUser_Addresses aua WITH(NOLOCK) ON a.IdAppUserContext = aua.IdAppUserContext
-	LEFT JOIN dbo.AppUser_Phones aup WITH(NOLOCK) ON a.IdAppUserContext = aup.IdAppUserContext
+	LEFT JOIN dbo.AppUser_Addresses aua WITH(NOLOCK) ON a.IdAppuser = aua.IdAppuser
+	LEFT JOIN dbo.AppUser_Phones aup WITH(NOLOCK) ON a.IdAppuser = aup.IdAppuser
 	WHERE (
 			(
 				cwp.IdWebsite IS NOT NULL
@@ -233,6 +229,16 @@ BEGIN
 	FROM Configuration_CorpRegionWebsiteMapping
 	WHERE CorpIdWebsite = @IdWebsite
 		AND @RegionalClientsForListings = 1
+
+
+	SELECT IdAppUser 
+		,[VideoId] 
+		,[Language] 
+		,[Title]
+		,[PreviewImage]
+		,[VideoUrl]
+	FROM AppUser_ProfileVideo
+	WHERE IdAppuser = @IdAppUser
 END
 
 GO

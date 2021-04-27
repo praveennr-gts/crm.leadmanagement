@@ -103,10 +103,6 @@ DECLARE @CreatorIdAppUser INT
 		,@AgentLogo [nvarchar] (300)
 		,@Bio [nvarchar] (2000)
 		,@SecondaryEmail [nvarchar] (300)
-		,@VideosWithLanguage [nvarchar] (max)
-		,@Title [nvarchar] (100) 
-		,@PreviewImage [nvarchar] (300)
-		,@VideoUrl [nvarchar] (300)
 		,@YoutubeUrl [nvarchar] (300)
 		,@VimeoUrl [nvarchar] (300)
 		,@PinterestUrl [nvarchar] (300)
@@ -147,10 +143,6 @@ DECLARE @CreatorIdAppUser INT
 		,@AgentLogo = a.AgentLogo
 		,@Bio = a.Bio
 		,@SecondaryEmail = a.SecondaryEmail
-		,@VideosWithLanguage = a.VideosWithLanguage
-		,@Title = a.Title
-		,@PreviewImage = a.PreviewImage
-		,@VideoUrl = a.VideoUrl
 		,@YoutubeUrl = a.YoutubeUrl
 		,@VimeoUrl = a.VimeoUrl
 		,@PinterestUrl = a.PinterestUrl
@@ -168,8 +160,8 @@ DECLARE @CreatorIdAppUser INT
 	INNER JOIN AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser AND IsActive = 1
 	LEFT JOIN dbo.AppUser_ProfileInfo b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	LEFT JOIN dbo.AppUser_Features c WITH (NOLOCK) ON a.IdAppUser = c.IdAppUser
-	LEFT JOIN dbo.AppUser_Addresses AUA WITH (NOLOCK) ON ac.IdAppuserContext = AUA.IdAppuserContext
-	LEFT JOIN dbo.AppUser_Phones AUP WITH (NOLOCK) ON ac.IdAppuserContext = AUP.IdAppuserContext
+	LEFT JOIN dbo.AppUser_Addresses AUA WITH (NOLOCK) ON a.IdAppuser = AUA.IdAppuser
+	LEFT JOIN dbo.AppUser_Phones AUP WITH (NOLOCK) ON a.IdAppuser = AUP.IdAppuser
 	WHERE AuthenticationToken = @AuthenticationToken	
 
 	---To get the Agent or Admin office name.   
@@ -584,10 +576,6 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,AgentLogo = @AgentLogo 
 				,Bio = @Bio
 				,SecondaryEmail = @SecondaryEmail
-				,VideosWithLanguage = @VideosWithLanguage
-				,Title = @Title
-				,PreviewImage = @PreviewImage 
-				,VideoUrl = @VideoUrl
 				,YoutubeUrl = @YoutubeUrl 
 				,VimeoUrl = @VimeoUrl
 				,PinterestUrl = @PinterestUrl
@@ -619,6 +607,16 @@ s have earned us a reputation as skilled property consultants with an effective 
 			WHERE a.IdAgent = @IdRecord
 				AND a.IdWebsite = @IdWebsite
 				AND a.IdWebsite <> 180
+
+			SELECT IdAppUser 
+					,[VideoId] 
+					,[Language] 
+					,[Title]
+					,[PreviewImage]
+					,[VideoUrl]
+			FROM AppUser_ProfileVideo
+			WHERE IdAppuser = @CreatorIdAppUser 
+
 		END
 				--Broker-Level & Virtual Users  
 		ELSE
@@ -746,10 +744,6 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,AgentLogo = @AgentLogo 
 				,Bio = @Bio
 				,SecondaryEmail = @SecondaryEmail
-				,VideosWithLanguage = @VideosWithLanguage
-				,Title = @Title
-				,PreviewImage = @PreviewImage 
-				,VideoUrl = @VideoUrl
 				,YoutubeUrl = @YoutubeUrl 
 				,VimeoUrl = @VimeoUrl
 				,PinterestUrl = @PinterestUrl
@@ -763,6 +757,16 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,OfficePhone = @OfficePhone 
 				,HomePhone = @HomePhone 
 				,Fax = @Fax
+
+				SELECT IdAppUser 
+					,[VideoId] 
+					,[Language] 
+					,[Title]
+					,[PreviewImage]
+					,[VideoUrl]
+			FROM AppUser_ProfileVideo
+			WHERE IdAppuser = @CreatorIdAppUser 
+
 		END
 	
 END

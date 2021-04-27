@@ -56,10 +56,6 @@ AS
 		a.AgentLogo, 
 		a.Bio,
 		a.SecondaryEmail,
-		a.VideosWithLanguage,
-		a.Title,
-		a.PreviewImage,
-		a.VideoUrl,
 		a.YoutubeUrl,
 		a.VimeoUrl,
 		a.PinterestUrl

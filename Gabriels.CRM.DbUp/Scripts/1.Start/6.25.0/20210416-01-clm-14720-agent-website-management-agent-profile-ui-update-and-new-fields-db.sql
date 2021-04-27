@@ -93,50 +93,6 @@ IF NOT EXISTS (
 		SELECT *
 		FROM INFORMATION_SCHEMA.COLUMNS
 		WHERE TABLE_NAME = 'Appuser'
-			AND COLUMN_NAME = 'VideosWithLanguage'
-		)
-BEGIN
-	ALTER TABLE Appuser ADD VideosWithLanguage [nvarchar] (max)
-END
-GO
-
-IF NOT EXISTS (
-		SELECT *
-		FROM INFORMATION_SCHEMA.COLUMNS
-		WHERE TABLE_NAME = 'Appuser'
-			AND COLUMN_NAME = 'Title'
-		)
-BEGIN
-	ALTER TABLE Appuser ADD Title [nvarchar] (100)
-END
-GO
-
-IF NOT EXISTS (
-		SELECT *
-		FROM INFORMATION_SCHEMA.COLUMNS
-		WHERE TABLE_NAME = 'Appuser'
-			AND COLUMN_NAME = 'PreviewImage'
-		)
-BEGIN
-	ALTER TABLE Appuser ADD PreviewImage [nvarchar] (300)
-END
-GO
-
-IF NOT EXISTS (
-		SELECT *
-		FROM INFORMATION_SCHEMA.COLUMNS
-		WHERE TABLE_NAME = 'Appuser'
-			AND COLUMN_NAME = 'VideoUrl'
-		)
-BEGIN
-	ALTER TABLE Appuser ADD VideoUrl [nvarchar] (300)
-END
-GO
-
-IF NOT EXISTS (
-		SELECT *
-		FROM INFORMATION_SCHEMA.COLUMNS
-		WHERE TABLE_NAME = 'Appuser'
 			AND COLUMN_NAME = 'YoutubeUrl'
 		)
 BEGIN
@@ -203,6 +159,43 @@ BEGIN
 		,[OfficePhone] [nvarchar](200)
 		,[HomePhone] [nvarchar](200)
 		,[Fax] [nvarchar](200)
+		,FOREIGN KEY (IdAppUser) REFERENCES Appuser(IdAppUser)
+		)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT *
+		FROM [sys].[table_types]
+		WHERE user_type_id = Type_id(N'[dbo].[ProfileVideo]')
+		)
+BEGIN
+	CREATE TYPE [dbo].[ProfileVideo] AS TABLE (
+		[VideoId] INT
+		,[Language] [nvarchar](max)
+		,[Title] [nvarchar](300)
+		,[PreviewImage] [nvarchar](500)
+		,[VideoUrl] [nvarchar](500)
+		)
+END
+GO
+
+IF (
+		NOT EXISTS (
+			SELECT *
+			FROM INFORMATION_SCHEMA.TABLES
+			WHERE TABLE_NAME = 'AppUser_ProfileVideo'
+			)
+		)
+BEGIN
+	CREATE TABLE AppUser_ProfileVideo (
+		IdAppUserProfileVideo INT Identity(1, 1)
+		,IdAppUser INT
+		,[VideoId] INT
+		,[Language] [nvarchar](max)
+		,[Title] [nvarchar](300)
+		,[PreviewImage] [nvarchar](500)
+		,[VideoUrl] [nvarchar](500)
 		,FOREIGN KEY (IdAppUser) REFERENCES Appuser(IdAppUser)
 		)
 END

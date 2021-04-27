@@ -76,10 +76,11 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] @Email VARCHAR(500) = NU
 	,@AgentLogo [nvarchar](300) = NULL
 	,@Bio [nvarchar](2000) = NULL
 	,@SecondaryEmail [nvarchar](300) = NULL
-	,@VideosWithLanguage [nvarchar](max) = NULL
-	,@Title [nvarchar](100) = NULL
-	,@PreviewImage [nvarchar](300) = NULL
-	,@VideoUrl [nvarchar](300) = NULL
+	,@VideoId INT = NULL
+	,@Language [nvarchar](500) = NULL
+	,@Title [nvarchar](300) = NULL
+	,@PreviewImage [nvarchar](500) = NULL
+	,@VideoUrl [nvarchar](500) = NULL
 	,@YoutubeUrl [nvarchar](300) = NULL
 	,@VimeoUrl [nvarchar](300) = NULL
 	,@PinterestUrl [nvarchar](300) = NULL
@@ -129,16 +130,12 @@ BEGIN
 		,AgentLogo = ISNULL(@AgentLogo, AgentLogo)
 		,Bio = ISNULL(@Bio, Bio)
 		,SecondaryEmail = ISNULL(@SecondaryEmail, SecondaryEmail)
-		,VideosWithLanguage = ISNULL(@VideosWithLanguage, VideosWithLanguage)
-		,Title = ISNULL(@Title, Title)
-		,PreviewImage = ISNULL(@PreviewImage, PreviewImage)
-		,VideoUrl = ISNULL(@VideoUrl, VideoUrl)
 		,YoutubeUrl = ISNULL(@YoutubeUrl, YoutubeUrl)
 		,VimeoUrl = ISNULL(@VimeoUrl, VimeoUrl)
 		,PinterestUrl = ISNULL(@PinterestUrl, PinterestUrl)
 	WHERE AuthenticationToken = @AuthenticationToken
 
-	UPDATE a 
+	UPDATE AppUser_Addresses 
 	SET Address1 = ISNULL(@Address1, Address1)
 		,Address2 = ISNULL(@Address2, Address2)
 		,Country = ISNULL(@Country, Country)
@@ -146,20 +143,22 @@ BEGIN
 		,City = ISNULL(@City, City)
 		,Neighborhood = ISNULL(@Neighborhood, Neighborhood)
 		,Zip = ISNULL(@Zip, Zip)
-	FROM AppUser_Addresses a
-	INNER JOIN Appuser b
-	ON a.IdAppuser = b.IdAppuser
-	WHERE b.AuthenticationToken = @AuthenticationToken
+	WHERE IdAppuser = @IdAppuser
 
-	UPDATE a 
+	UPDATE AppUser_Phones 
 	SET OfficePhone = ISNULL(@OfficePhone, OfficePhone)
 		,HomePhone = ISNULL(@HomePhone, HomePhone)
 		,Fax = ISNULL(@Fax, Fax)
-	FROM AppUser_Phones a
-	INNER JOIN Appuser b
-	ON a.IdAppuser = b.IdAppuser
-	WHERE b.AuthenticationToken = @AuthenticationToken
+	WHERE IdAppuser = @IdAppuser
 
+	UPDATE AppUser_ProfileVideo
+	SET [Language] = ISNULL(@Language, [Language])
+		,[Title] = ISNULL(@Title, [Title])
+		,[PreviewImage] = ISNULL(@PreviewImage, [PreviewImage])
+		,[VideoUrl] = ISNULL(@VideoUrl, [VideoUrl])
+	WHERE IdAppuser = @IdAppuser
+	AND [VideoId] = @VideoId
+	
 
 	IF ISNULL(@ProfileImageUrl, '') <> ''
 	BEGIN

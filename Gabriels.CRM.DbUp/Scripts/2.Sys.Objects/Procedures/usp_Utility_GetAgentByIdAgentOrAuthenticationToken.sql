@@ -93,10 +93,6 @@ BEGIN
 		,@AgentLogo [nvarchar] (300)
 		,@Bio [nvarchar] (2000)
 		,@SecondaryEmail [nvarchar] (300)
-		,@VideosWithLanguage [nvarchar] (max)
-		,@Title [nvarchar] (100) 
-		,@PreviewImage [nvarchar] (300)
-		,@VideoUrl [nvarchar] (300)
 		,@YoutubeUrl [nvarchar] (300)
 		,@VimeoUrl [nvarchar] (300)
 		,@PinterestUrl [nvarchar] (300)
@@ -136,10 +132,6 @@ BEGIN
 		,@AgentLogo = a.AgentLogo
 		,@Bio = a.Bio
 		,@SecondaryEmail = a.SecondaryEmail
-		,@VideosWithLanguage = a.VideosWithLanguage
-		,@Title = a.Title
-		,@PreviewImage = a.PreviewImage
-		,@VideoUrl = a.VideoUrl
 		,@YoutubeUrl = a.YoutubeUrl
 		,@VimeoUrl = a.VimeoUrl
 		,@PinterestUrl = a.PinterestUrl
@@ -157,8 +149,8 @@ BEGIN
 	INNER JOIN AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser AND 1=CASE WHEN ac.IsActive=1 THEN 1 ELSE ac.IsDefault END
 	LEFT JOIN dbo.AppUser_ProfileInfo b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	LEFT JOIN dbo.AppUser_Features c WITH (NOLOCK) ON a.IdAppUser = c.IdAppUser
-	LEFT JOIN dbo.AppUser_Addresses AUA WITH (NOLOCK) ON ac.IdAppuserContext = AUA.IdAppuserContext
-	LEFT JOIN dbo.AppUser_Phones AUP WITH (NOLOCK) ON ac.IdAppuserContext = AUP.IdAppuserContext
+	LEFT JOIN dbo.AppUser_Addresses AUA WITH (NOLOCK) ON a.IdAppuser = AUA.IdAppuser
+	LEFT JOIN dbo.AppUser_Phones AUP WITH (NOLOCK) ON a.IdAppuser = AUP.IdAppuser
 	WHERE AuthenticationToken = @AuthenticationToken
 
 	---To get the Agent or Admin office name.   
@@ -566,26 +558,22 @@ s have earned us a reputation as skilled property consultants with an effective 
 					END
 				,DATEPART(YYYY, GETDATE()) AS [Year]
 				,@Disclaimer AS Disclaimer	
-				,AgentLogo = @AgentLogo 
-				,Bio = @Bio
-				,SecondaryEmail = @SecondaryEmail
-				,VideosWithLanguage = @VideosWithLanguage
-				,Title = @Title
-				,PreviewImage = @PreviewImage 
-				,VideoUrl = @VideoUrl
-				,YoutubeUrl = @YoutubeUrl 
-				,VimeoUrl = @VimeoUrl
-				,PinterestUrl = @PinterestUrl
-				,Address1 = @Address1
-				,Address2 = @Address2
-				,Country = @Country 
-				,[State] = @State 
-				,City = @City 
-				,Neighborhood = @Neighborhood 
-				,Zip = @Zip 
-				,OfficePhone = @OfficePhone 
-				,HomePhone = @HomePhone 
-				,Fax = @Fax 
+				,AgentLogo = ISNULL(@AgentLogo,'')
+				,Bio = ISNULL(@Bio,'')
+				,SecondaryEmail = ISNULL(@SecondaryEmail,'')
+				,YoutubeUrl = ISNULL(@YoutubeUrl,'') 
+				,VimeoUrl = ISNULL(@VimeoUrl,'')
+				,PinterestUrl = ISNULL(@PinterestUrl,'')
+				,Address1 = ISNULL(@Address1,'')
+				,Address2 = ISNULL(@Address2,'')
+				,Country = ISNULL(@Country,'') 
+				,[State] = ISNULL(@State,'') 
+				,City = ISNULL(@City,'') 
+				,Neighborhood = ISNULL(@Neighborhood,'') 
+				,Zip = ISNULL(@Zip,'') 
+				,OfficePhone = ISNULL(@OfficePhone,'') 
+				,HomePhone = ISNULL(@HomePhone,'') 
+				,Fax = ISNULL(@Fax,'') 
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
@@ -605,6 +593,16 @@ s have earned us a reputation as skilled property consultants with an effective 
 			WHERE a.IdAgent = @IdRecord
 				AND a.IdWebsite = @IdWebsite
 				AND a.IdWebsite <> 180
+
+			SELECT IdAppUser 
+					,[VideoId] 
+					,[Language] 
+					,[Title] 
+					,[PreviewImage] 
+					,[VideoUrl] 
+		FROM AppUser_ProfileVideo
+		WHERE IdAppuser = @CreatorIdAppUser
+
 		END
 				--Broker-Level & Virtual Users  
 		ELSE
@@ -714,10 +712,6 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,AgentLogo = @AgentLogo 
 				,Bio = @Bio
 				,SecondaryEmail = @SecondaryEmail
-				,VideosWithLanguage = @VideosWithLanguage
-				,Title = @Title
-				,PreviewImage = @PreviewImage 
-				,VideoUrl = @VideoUrl
 				,YoutubeUrl = @YoutubeUrl 
 				,VimeoUrl = @VimeoUrl
 				,PinterestUrl = @PinterestUrl
@@ -731,6 +725,16 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,OfficePhone = @OfficePhone 
 				,HomePhone = @HomePhone 
 				,Fax = @Fax 
+
+				SELECT IdAppUser 
+					,[VideoId] 
+					,[Language] 
+					,[Title] 
+					,[PreviewImage] 
+					,[VideoUrl] 
+		FROM AppUser_ProfileVideo
+		WHERE IdAppuser = @CreatorIdAppUser
+
 		END
 	END
 END
