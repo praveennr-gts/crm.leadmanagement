@@ -135,8 +135,8 @@ namespace Gabriels.CRM.LeadManagement
 
 			var currentUser = AuthenticationManager.CurrentUser;
 
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
+			int IdAccount = currentUser.CurrentContext.IdAccount;
+			int IdAccountGroup = currentUser.CurrentContext.IdAccountGroup;
 			int IdAppUser = currentUser.IdAppUser;
 
 			// add permission support to view reports for all agents
@@ -198,9 +198,9 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-			string IdAgent = currentUser.IdAgent;
+			int IdAccount = currentUser.CurrentContext.IdAccount;
+			int IdAccountGroup = currentUser.CurrentContext.IdAccountGroup;
+			string IdAgent = currentUser.CurrentContext.IdAgent;
 
 			List<WidgetConfig> widgets = new List<WidgetConfig>();
 			SqlParameter[] parameters = new SqlParameter[]

@@ -14,7 +14,9 @@ using System.Linq;
 // ReSharper disable once CheckNamespace
 namespace Gabriels.CRM.LeadManagement
 {
-    [SuppressMessage("ReSharper", "CoVariantArrayConversion")]
+	using Gabriels.CRM.Common.Entities.Enums;
+
+	[SuppressMessage("ReSharper", "CoVariantArrayConversion")]
     public static class CampaignController
     {
         #region Authorization
@@ -230,70 +232,8 @@ namespace Gabriels.CRM.LeadManagement
             return new Tuple<List<MassEmailCampaign>, int>(emailCampaigns, 0);
         }
 
-        /// <summary>
-        /// Gets all campaigns by idUser or idAccount (for broker)
-        /// </summary>
-        /// <param name="idCampaignType"></param>
-        /// <returns></returns>
-        public static List<DripMarketingWorkflow> GetDripMarketingWorkflows(int idCampaignType)
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-
-			var lstWorkflows = new List<DripMarketingWorkflow>();
-			var parameters = new[]
-			{
-				new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
-				new SqlParameter("@IdCampaignType", idCampaignType),
-				new SqlParameter("@IdAgent", currentUser.IdAgent),
-			};
-
-			try
-			{
-				DataSet workflows = DbHelperSQL.RunProcedure("usp_CRM_GetDripMarketingWorkflow", parameters, "Workflows");
-				if (workflows != null)
-				{
-					lstWorkflows.AddRange(from DataRow record in workflows.Tables[0].Rows select new DripMarketingWorkflow(record));
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("Retrieving Workflows for {0} Error ", currentUser.CurrentContext.IdAppUserContext.ToString()), ex));
-			}
-
-			return lstWorkflows;
-		}
-        public static DripMarketingWorkflow GetDripMarketingWorkflowById(int idDripMarketingWorkflow)
-        {
-            var idAppUserContext = AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext;
-
-            var parameters = new[]
-            {
-                new SqlParameter("@IdDripMarketingWorkflow", idDripMarketingWorkflow),
-                new SqlParameter("@IdAppUserContext", idAppUserContext)
-            };
-
-            try
-            {
-                var workflow = DbHelperSQL.RunProcedure("usp_CRM_GetDripMarketingWorkflowById", parameters, "Workflow");
-                if (workflow != null)
-                {
-                    var record = workflow.Tables[0].Rows[0];
-                    return new DripMarketingWorkflow(record);
-
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(
-                    $"Retrieving Workflow for {idAppUserContext}; IdDripMarketingWorkflow {idDripMarketingWorkflow} Error ",
-                    ex));
-
-            }
-
-            return null;
-
-        }
+       
+        
 
         public static List<DripMarketingCampaign> GetDripMarketingCampaigns()
         {
@@ -601,7 +541,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 var currentUser = AuthenticationManager.CurrentUser;
 
-                var idAgent = currentUser.IdAgent;
+                var idAgent = currentUser.CurrentContext.IdAgent;
                 var createdBy = currentUser.IdUser;
                 int rowsAffected;
 
@@ -641,7 +581,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             var currentUser = AuthenticationManager.CurrentUser;
 
-            var idAccountGroup = currentUser.IdAccountGroup;
+            var idAccountGroup = currentUser.CurrentContext.IdAccountGroup;
             var idUser = currentUser.IdUser;
 
             var parameters = new List<SqlParameter>
@@ -680,12 +620,7 @@ namespace Gabriels.CRM.LeadManagement
 
         #endregion
 
-        #region workflowtasks
 
-
-
-
-        #endregion
 
         public static CampaignReciepientGroups GetMassEmailRecipientGroups(int idCampaign)
         {
@@ -712,270 +647,6 @@ namespace Gabriels.CRM.LeadManagement
             }
 
             return null;
-        }
-
-        public static int CreateDripMarketingWorkflow(string name, string description,
-            int? idDripMarketingWorkflowCopySource, int idCampaignType = 50, string fixedDate = "N")
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-
-            var idAccount = currentUser.IdAccount;
-            var idAccountGroup = currentUser.IdAccountGroup;
-            var idAgent = currentUser.IdAgent;
-
-            var parameters = new[]
-            {
-                new SqlParameter("@Name", name),
-                new SqlParameter("@Description", description),
-                new SqlParameter("@IdDripMarketingWorkflowCopySource", idDripMarketingWorkflowCopySource),
-                new SqlParameter("@IdAccount", idAccount),
-                new SqlParameter("@IdAccountGroup", idAccountGroup),
-                new SqlParameter("@IdAgent", idAgent),
-                new SqlParameter("@IdCampaignType", idCampaignType),
-                new SqlParameter("@FixedDate", fixedDate)
-            };
-
-            try
-            {
-                var workflow = DbHelperSQL.RunProcedure("usp_CRM_CreateDripMarketingWorkflow", parameters, "workflow");
-                if (workflow != null && workflow.Tables.Count > 0 && workflow.Tables[0].Rows.Count > 0)
-                {
-                    return Convert.ToInt32(workflow.Tables[0].Rows[0]["IdDripMarketingWorkflow"]);
-                }
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(
-                    $"Create new workflow {name}-{idAccount}-{(!string.IsNullOrEmpty(idAgent) ? idAgent : "Admin")}",
-                    ex));
-            }
-
-            return 0;
-        }
-
-        public static int CreateDripMarketingWorkflowTask(
-            int idDripMarketingWorkflow,
-            int taskType,
-            int delayUnit,
-            int delayValue,
-            string scheduledDate,
-            string description,
-            string emailSubject,
-            string emailBody,
-            string calendarEventTitle,
-            string calendarEventDescription)
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-            var parameters = new List<SqlParameter>
-            {
-                new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
-                new SqlParameter("@IdDripMarketingWorkflow", idDripMarketingWorkflow),
-                new SqlParameter("@TaskType", taskType),
-                new SqlParameter("@Description", description),
-                new SqlParameter("@Email_Subject", emailSubject),
-                new SqlParameter("@Email_Body", emailBody),
-                new SqlParameter("@CalendarEvent_Title", calendarEventTitle),
-                new SqlParameter("@CalendarEvent_Description", calendarEventDescription),
-            };
-
-            if (delayUnit > 0 && delayValue > 0)
-            {
-                parameters.Add(new SqlParameter("@DelayUnit", delayUnit));
-                parameters.Add(new SqlParameter("@DelayValue", delayValue));
-            }
-
-            if (!string.IsNullOrEmpty(scheduledDate))
-            {
-                var timezoneBL = Container.Resolve<ITimeZoneBL>();
-                parameters.Add(new SqlParameter("@ScheduledDate",
-                    timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(scheduledDate),
-                        currentUser.UTCOffsetMinutes)));
-            }
-
-            try
-            {
-                var workflowTask = DbHelperSQL.RunProcedure("usp_CRM_CreateDripMarketingWorkflowTask",
-                    parameters.ToArray(), "workflowtask");
-                if (workflowTask != null && workflowTask.Tables.Count > 0 && workflowTask.Tables[0].Rows.Count > 0)
-                {
-                    return Convert.ToInt32(workflowTask.Tables[0].Rows[0]["IdDripMarketingWorkflowTask"]);
-                }
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(
-                    $"Create new workflow task IdAppUserContext[{currentUser.CurrentContext.IdAppUserContext}]- workflow[{idDripMarketingWorkflow}]", ex));
-            }
-
-            return 0;
-        }
-
-        public static bool UpdateDripMarketingWorkflowTask(
-            int idDripMarketingWorkflow,
-            int idDripMarketingWorkflowTask,
-            int taskType,
-            int delayUnit,
-            int delayValue,
-            string scheduledDate,
-            string description,
-            string emailSubject,
-            string emailBody,
-            string calendarEventTitle,
-            string calendarEventDescription)
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-
-            var parameters = new List<SqlParameter>
-            {
-                new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
-                new SqlParameter("@IdDripMarketingWorkflow", idDripMarketingWorkflow),
-                new SqlParameter("@IdDripMarketingWorkflowTask", idDripMarketingWorkflowTask),
-                new SqlParameter("@TaskType", taskType),
-                new SqlParameter("@Description", description),
-                new SqlParameter("@Email_Subject", emailSubject),
-                new SqlParameter("@Email_Body", emailBody),
-                new SqlParameter("@CalendarEvent_Title", calendarEventTitle),
-                new SqlParameter("@CalendarEvent_Description", calendarEventDescription),
-            };
-
-            if (delayUnit > 0 && delayValue > 0)
-            {
-                parameters.Add(new SqlParameter("@DelayUnit", delayUnit));
-                parameters.Add(new SqlParameter("@DelayValue", delayValue));
-            }
-
-            if (!string.IsNullOrEmpty(scheduledDate))
-            {
-                var timezoneBL = Container.Resolve<ITimeZoneBL>();
-                parameters.Add(new SqlParameter("@ScheduledDate",
-                    timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(scheduledDate),
-                        currentUser.UTCOffsetMinutes)));
-            }
-
-            try
-            {
-                int recordsAffected;
-                DbHelperSQL.RunProcedure("usp_CRM_UpdateDripMarketingWorkflowTask", parameters.ToArray(),
-                    out recordsAffected);
-                return recordsAffected > 0;
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(
-                    $"Create new workflow task user[{currentUser.CurrentContext.IdAppUserContext}]- workflow[{idDripMarketingWorkflow}]", ex));
-            }
-
-            return false;
-        }
-
-        public static List<WorkflowTask> GetDripMarketingWorkflowTasks(int idDripMarketingWorkflow)
-        {
-            var tasks = new List<WorkflowTask>();
-            var parameters = new[]
-            {
-                new SqlParameter("@IdDripMarketingWorkflow", idDripMarketingWorkflow)
-            };
-            try
-            {
-                var workflowTasks =
-                    DbHelperSQL.RunProcedure("usp_CRM_GetDripMarketingWorkflowTasks", parameters, "tasks");
-                if (workflowTasks != null)
-                {
-                    tasks.AddRange(from DataRow record in workflowTasks.Tables[0].Rows select new WorkflowTask(record));
-                }
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(
-                    $"CRM Getting GetDripMarketingWorkflowTasks  Details for {idDripMarketingWorkflow} Error ", ex));
-            }
-
-            return tasks;
-        }
-
-        public static bool RemoveWorkflowTask(int idDripMarketingWorkflowTask, int idDripMarketingWorkflow)
-        {
-	        var idAppUserContext = AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext;
-            var parameters = new[]
-            {
-                new SqlParameter("@IdAppUserContext", idAppUserContext),
-                new SqlParameter("@IdDripMarketingWorkflow", idDripMarketingWorkflow),
-                new SqlParameter("@IdDripMarketingWorkflowTask", idDripMarketingWorkflowTask)
-            };
-            try
-            {
-                int rowsAffected;
-                DbHelperSQL.RunProcedure("usp_CRM_DeleteDripMarketingWorkflowTask", parameters, out rowsAffected);
-                return rowsAffected > 0;
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(
-                    $"CampaignController DeleteTask  Error - IdDripMarketingWorkflowTask [{idDripMarketingWorkflowTask}-{idDripMarketingWorkflow}-{idAppUserContext}]",
-                    ex));
-
-            }
-
-            return false;
-        }
-
-        public static bool RemoveWorkflow(int idDripMarketingWorkflow)
-        {
-	        var idAppUserContext = AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext;
-            var parameters = new[]
-            {
-                new SqlParameter("@IdAppUserContext", idAppUserContext),
-                new SqlParameter("@IdDripMarketingWorkflow", idDripMarketingWorkflow)
-
-            };
-            try
-            {
-                int rowsAffected;
-                DbHelperSQL.RunProcedure("usp_CRM_DeleteDripMarketingWorkflow", parameters, out rowsAffected);
-                return rowsAffected > 0;
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(
-                    $"CampaignController RemoveWorkflow  Error - IdDripMarketingWorkflow [{idDripMarketingWorkflow}-{idAppUserContext}]",
-                    ex));
-
-            }
-
-            return false;
-        }
-
-        public static bool UpdateDripMarketingWorkflow(int idDripMarketingWorkflow, string name, string description,
-            char fixedDate = 'N')
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-
-            var parameters = new[]
-            {
-                new SqlParameter("@IdDripMarketingWorkflow", idDripMarketingWorkflow),
-                new SqlParameter("@Name", name),
-                new SqlParameter("@Description", description),
-                new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
-                new SqlParameter("@FixedDate", fixedDate)
-            };
-
-            try
-            {
-                int rowsAffected;
-                DbHelperSQL.RunProcedure("usp_CRM_UpdateDripMarketingWorkflow", parameters, out rowsAffected);
-                return rowsAffected > 0;
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(
-                    $"CampaignController usp_CRM_UpdateDripMarketingWorkflow  Error - IdDripMarketingWorkflow [{idDripMarketingWorkflow}-{currentUser.CurrentContext.IdAppUserContext}]",
-                    ex));
-
-            }
-
-            return false;
         }
     }
 }

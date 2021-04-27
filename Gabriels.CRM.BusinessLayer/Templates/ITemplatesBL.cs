@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Sharing;
 using Gabriels.CRM.BusinessLayer.Entities.Templates;
 using Gabriels.CRM.Common.Interceptors.Setup;
 
@@ -18,11 +19,11 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 		Task<int> DeleteTemplateDraftsAsync(int? idTemplate, TemplateType templateType);
 
 		Task<int> SaveTemplateShareOptionAsync(int idTemplate, bool isShared,
-			IEnumerable<IntValue> sharedIdAppUsers, IEnumerable<TemplateSharingRule> sharingRules);
+			IEnumerable<IntValue> sharedIdAppUsers, IEnumerable<SharingRule> sharingRules);
 
-		Task<TemplateShareOption> GetTemplateShareOptionAsync(int idAppUser, int idTemplate);
+		Task<ShareOption> GetTemplateShareOptionAsync(int idAppUser, int idTemplate);
 
-		Task<IEnumerable<TemplateSharingRule>> GetTemplateSharingRulesAsync(int idTemplate);
+		Task<IEnumerable<SharingRule>> GetTemplateSharingRulesAsync(int idTemplate);
 
 		Task<Template> GetTemplateByIdAsync(int idTemplate);
 

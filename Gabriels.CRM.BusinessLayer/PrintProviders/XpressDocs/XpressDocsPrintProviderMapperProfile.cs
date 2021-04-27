@@ -9,9 +9,9 @@ namespace Gabriels.CRM.BusinessLayer.PrintProviders.XpressDocs
 		public XpressDocsPrintProviderMapperProfile()
 		{
 			CreateMap<XpressDocsPrintProviderInfo, XpressDocsPrintProvider>()
-					.ForMember(dst => dst.IdPrintProvider, map => map.MapFrom(src => src.IdPrintProvider))
-					.ForMember(dst => dst.IdWebsite, map => map.MapFrom(src => src.IdWebsite))
-					.ForMember(dst => dst.PrintApiEndpointUri, map => map.MapFrom(src => src.PrintApiEndpointUri));
+				.ForMember(dst => dst.IdPrintProvider, map => map.MapFrom(src => src.IdPrintProvider))
+				.ForMember(dst => dst.IdWebsite, map => map.MapFrom(src => src.IdWebsite))
+				.ForMember(dst => dst.PrintApiEndpointUri, map => map.MapFrom(src => src.PrintApiEndpointUri));
 		}
 	}
 }

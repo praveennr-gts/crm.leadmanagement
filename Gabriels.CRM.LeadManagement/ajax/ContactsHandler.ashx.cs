@@ -30,7 +30,8 @@ namespace LeadManagement.ajax
 	{
 		private const string GetContactsAssignmentInfoAction = "GetContactsAssignmentInfo";
 		private const string GetActivityQuestionsByTypeAction = "GetActivityQuestionsByType";
-		private const string AddLeadActivityAction = "AddLeadActivity";
+		private const string AddLeadActivityAction = "AddLeadActivity"; 
+		private const string AddNotificationReplyLeadActivityAction = "AddNotificationReplyLeadActivity";
 		private const string GetFollowUpContactsInfoAction = "GetFollowUpContactsInfo";
 		private const string GetContactTagsForDrip = "GetContactTagsForDrip";
 		private const string GetCompanySendOnlyContactTags = "GetCompanySendOnlyContactTags";
@@ -206,6 +207,23 @@ namespace LeadManagement.ajax
 						Status = addLeadActStatus,
 						Message = !addLeadActStatus ? "Error Adding Lead Activity" : string.Empty,
 						Data = new { lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead")) }
+					};
+				}
+
+				case AddNotificationReplyLeadActivityAction:
+				{
+					var idAgent = ActionParameters.GetString("idagent");
+					var idLead = ActionParameters.GetInt("idlead");
+					var activityType = ActionParameters.GetInt("activitytype");
+					var comments = ActionParameters.GetString("comments") ?? string.Empty;
+					var addLeadActStatus =
+						await ContactsBL.AddLeadActivityAsync(-1, idLead, activityType, comments, null, idAgent, null);
+
+					return new ProcessActionResult
+					{
+						Status = addLeadActStatus,
+						Message = !addLeadActStatus ? "Error Adding Lead Activity" : string.Empty,
+						Data = new {lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"))}
 					};
 				}
 
@@ -793,25 +811,23 @@ namespace LeadManagement.ajax
 
 				case DeleteContacts:
 				{
-					var contacts = ActionParameters.GetString("idcontacts").Contains(",")
-						? ActionParameters.GetString("idcontacts")
-							.Split(new[] { "," }, StringSplitOptions.RemoveEmptyEntries)
-						: new[] { ActionParameters.GetString("idcontacts") };
-					var statusDeleteContacts = true;
+					var idContacts = (ActionParameters.GetString("idcontacts").Contains(",")
+							? ActionParameters.GetString("idcontacts")
+								.Split(new[] {","}, StringSplitOptions.RemoveEmptyEntries)
+							: new[] {ActionParameters.GetString("idcontacts")}
+						).ToList();
 
-					foreach (var c in contacts)
+					var statusBulkDelete = false;
+
+					if (idContacts.Any())
 					{
-						var isSuccessful = await ContactsBL.DeleteContactAsync(Convert.ToInt32(c));
-						if (!isSuccessful)
-						{
-							statusDeleteContacts = false;
-						}
+						statusBulkDelete = await ContactsBL.BulkDeleteContactsAsync(idContacts);
 					}
 
 					return new ProcessActionResult
 					{
-						Status = statusDeleteContacts,
-						Message = statusDeleteContacts
+						Status = statusBulkDelete,
+						Message = statusBulkDelete
 							? "Contacts have been deleted"
 							: "Error deleting some contacts"
 					};

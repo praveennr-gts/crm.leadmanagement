@@ -56,7 +56,7 @@ namespace Gabriels.CRM.Common.Utilities
 			return intValueInfoList;
 		}
 
-		public static List<int> ConvertFromIntValueInfoListToInt(IEnumerable<IntValueInfo> values)
+		public static List<int> ConvertFromIntValueInfoListToIntList(IEnumerable<IntValueInfo> values)
 		{
 			List<int> intList;
 			try
@@ -86,7 +86,22 @@ namespace Gabriels.CRM.Common.Utilities
 
 			return stringValueList;
 		}
-		
+
+		public static List<int> ConvertFromStringListToIntList(IList<string> values)
+		{
+			List<int> intList;
+			try
+			{
+				intList = values.Select(value => Convert.ToInt32(value)).ToList();
+			}
+			catch (Exception)
+			{
+				return null;
+			}
+
+			return intList;
+		}
+
 		public static string SetUrlDomain(string url)
 		{
 			if (string.IsNullOrEmpty(url) ||

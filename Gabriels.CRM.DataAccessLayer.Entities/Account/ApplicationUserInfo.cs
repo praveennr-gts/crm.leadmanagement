@@ -9,14 +9,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 	{
 		public int IdAppUser { get; set; }
 
-		public string IdRecord { get; set; }
-
-		public int IdAccount { get; set; }
-
-		public int IdAccountGroup { get; set; }
-
-		public string AccountHierarchy { get; set; }
-
 		public string WebsiteAccountHierarchy { get; set; }
 
 		public string FacebookUrl { get; set; }
@@ -104,13 +96,14 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		public string ProfileImageUrl { get; set; }
 		public string ProfileRoundelImageUrl { get; set; }
 
-		public IEnumerable<ContextInfo> Contexts { get; set; }
-
 		public int ListingsQueryAccountFilterType { get; set; }
 
 		public int PrivateListingsQueryAccountFilterType { get; set; }
 
 		public IEnumerable<IntValueInfo> RegionalIdClientsForListings { get; set; }
+		
 		public int Year { get; set; }
+
+		public int PAWIdAgent { get; set; }
 	}
 }

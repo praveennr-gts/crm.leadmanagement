@@ -36,6 +36,7 @@ using Gabriels.CRM.BusinessLayer.MarketingAutomationSettings;
 using Gabriels.CRM.BusinessLayer.MassEmail;
 using Gabriels.CRM.BusinessLayer.MessageCenter;
 using Gabriels.CRM.BusinessLayer.MyMarketingMatters;
+using Gabriels.CRM.BusinessLayer.PrintManager;
 using Gabriels.CRM.BusinessLayer.PrintProviders.XpressDocs;
 using Gabriels.CRM.BusinessLayer.PropertyMarketingPackage;
 using Gabriels.CRM.BusinessLayer.PropertyWebsite;
@@ -54,6 +55,8 @@ using Gabriels.CRM.BusinessLayer.Templates;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BusinessLayer.Views;
 using Gabriels.CRM.BusinessLayer.Views.Validators;
+using Gabriels.CRM.BusinessLayer.WebsiteSettings;
+using Gabriels.CRM.BusinessLayer.Workflows;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Contacts.Api.Getters;
@@ -122,14 +125,17 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<LeadRoutingUpdateConfigBL>().As<ILeadRoutingUpdateConfigBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<LeadStatsBL>().As<ILeadStatsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CustomerStatusBL>().As<ICustomerStatusBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-
+			builder.RegisterType<LeadReferralBL>().As<ILeadReferralBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<LeadUpdateRequestBL>().As<ILeadUpdateRequestBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<LeadBL>().As<ILeadBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<WorkflowBL>().As<IWorkflowBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AgentsWithMatchingRentersSearcher>().As<IAgentsWithMatchingRentersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AgentsWithMatchingResidentialBuyersSearcher>().As<IAgentsWithMatchingResidentialBuyersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<PocketListingByPocketListingInfoGetter>().As<IPocketListingByPocketListingInfoGetter>();
 			builder.RegisterType<FamilyMemberToContactConverter>().As<IFamilyMemberToContactConverter>();
 			builder.RegisterType<ListingESByListingESInfoGetter>().As<IListingESByListingESInfoGetter>();
 			builder.RegisterType<MarketingAutomationSettingsBL>().As<IMarketingAutomationSettingsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-
+			builder.RegisterType<PrintManagerBL>().As<IPrintManagerBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			
 
 			builder.RegisterType<ContactStatusBulkHandlerBL>().As<IContactStatusBulkHandlerBL>();
@@ -223,6 +229,7 @@ namespace Gabriels.CRM.BusinessLayer
 
 			builder.RegisterType<AuthorizationManager>().As<IAuthorizationManager>().SingleInstance();
 			builder.RegisterType<ContactSyncApi>().As<IContactSyncApi>().SingleInstance();
+			builder.RegisterType<WebsiteSettingsBL>().As<IWebsiteSettingsBL>().SingleInstance();
 
 			builder.RegisterType<CrmContactInfoByContactESInfoGetter>().As<ICrmContactInfoByContactESInfoGetter>();
 

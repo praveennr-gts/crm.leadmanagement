@@ -23,9 +23,9 @@ namespace Gabriels.CRM.LeadManagement
 	{
 		private const string ApplicationResourceVersion = "ApplicationResourceVersion";
 
+		public static string AdminAPIUrl { get; set; }
 		public static string FileServiceUrl { get; set; }
 		public static string ChartingServiceUrl { get; set; }
-		public static string EmailServiceUrl { get; set; }
 		public static string XcelerateConnectUrl { get; set; }
 		public static string AdminV4SSOUrl { get; set; }
 		public static bool IsDebugEnabled { get; set; }
@@ -184,8 +184,8 @@ namespace Gabriels.CRM.LeadManagement
 
 			IDataParameter[] sqlParameters =
 			{
-				new SqlParameter("@IdAccountGroup", user.IdAccountGroup),
-				new SqlParameter("@IdAccount", user.IdAccount),
+				new SqlParameter("@IdAccountGroup", user.CurrentContext.IdAccountGroup),
+				new SqlParameter("@IdAccount", user.CurrentContext.IdAccount),
 				new SqlParameter("@IdUser", user.IdUser),
 				new SqlParameter("@Platform", actionParameters.GetString("platform")),
 				new SqlParameter("@IdRegistration", actionParameters.GetString("idregistration"))

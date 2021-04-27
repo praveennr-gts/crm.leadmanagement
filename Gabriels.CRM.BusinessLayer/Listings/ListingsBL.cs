@@ -14,12 +14,14 @@ using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.Enums;
+using Gabriels.CRM.Common.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	public class ListingsBL : BaseBL, IListingsBL
 	{
 		private readonly IListingsDAL _listingsDAL;
@@ -73,7 +75,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return await _listingsDAL.CreatePocketListingAsync(user.IdAccountGroup, user.IdAccount, user.IdAgent, listingInfo, zipCode, address, addrDisplay, city, state, country, channel);
+			return await _listingsDAL.CreatePocketListingAsync(user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount, user.CurrentContext.IdAgent, listingInfo, zipCode, address, addrDisplay, city, state, country, channel);
 		}
 
 		public async Task<bool> UpdatePocketListingAsync(int idListing, string listingInfo, bool? active, string zipCode, string address, string addrDisplay, string city, string state, string country, string channel)
@@ -141,7 +143,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				{"idlistings", string.Join(",", listingIds)},
 				{
 					"channel", MetaTypeValue.Sales + "," +
-					           ((user.IdAccountGroup == 526 || user.IdAccountGroup == 10)
+					           ((user.CurrentContext.IdAccountGroup == 526 || user.CurrentContext.IdAccountGroup == 10)
 						           ? MetaTypeValue.VacationRentals
 						           : MetaTypeValue.Rentals)
 				}
@@ -155,14 +157,16 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				, null,
 				ElasticSearchType.Listings, 0, 100);
 
-			var listingESList = new List<ListingES>();
+			var listingESArr = new ListingES[] { };
 			if (listingESInfoList != null && listingESInfoList.Item2 > 0)
 			{
 				var usePriceLocal = _configurationBL.IsConfigurationFeatureEnabled("enableLocalCurrency");
-				listingESList = listingESInfoList.Item1.ToList().ConvertAll(item => _listingESByListingESInfoGetter.GetListingES(item, usePriceLocal));
+
+				listingESArr = await Task.WhenAll(listingESInfoList.Item1.ToList().ConvertAll(async item =>
+					await _listingESByListingESInfoGetter.GetListingES(item, usePriceLocal)));
 			}
 
-			return new Tuple<IEnumerable<ListingES>, int>(listingESList, listingESInfoList.Item2);
+			return new Tuple<IEnumerable<ListingES>, int>(listingESArr, listingESInfoList.Item2);
 		}
 
 		public async Task<int> UpdateCrossMarketingEBlastDateAsync(string idListing, DateTime? date)
@@ -213,7 +217,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			var listingImpressionsReportDataItems = await _listingsDAL.GetlistingImpressionsReportDataAsync(
 				user.CurrentContext.IdAppUserContext,
-				user.IdAccountGroup, idAccountListing, shortIdListing, mode, startDate, endDate);
+				user.CurrentContext.IdAccountGroup, idAccountListing, shortIdListing, mode, startDate, endDate);
 
 			var listingImpressions = listingImpressionsReportDataItems.Item1.OrderBy(
 				rec => Convert.ToDateTime(rec.ReportDate));
@@ -336,7 +340,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			string showActive, string searchTerm, string orderBy, bool orderAscending)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var result = await _listingsDAL.GetPocketListingsAsync(user.IdAccount, user.IdAccountGroup, user.IdAgent,
+			var result = await _listingsDAL.GetPocketListingsAsync(user.CurrentContext.IdAccount, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAgent,
 				recordsFrom, recordsTo, showActive, searchTerm, orderBy, orderAscending);
 
 			var pocketListings = new List<PocketListing>();
@@ -379,7 +383,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			var listingESInfo = await _listingsDAL.GetListingByIdMLSAsync(user.WebsiteAccountHierarchy, _configurationBL.GetIdClientsForListings(), user.ListingsQueryAccountFilterType, IdMLS, elasticSearchType);
 
-			return listingESInfo == null ? null : _listingESByListingESInfoGetter.GetListingES(listingESInfo);
+			return listingESInfo == null ? null : await _listingESByListingESInfoGetter.GetListingES(listingESInfo);
 		}
 
 		public async Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(Dictionary<string, object> filters, ListingFilterType filterType = ListingFilterType.All, ElasticSearchType elasticSearchType = ElasticSearchType.Listings, string[] fields = null, bool excludeFields = false)
@@ -410,7 +414,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				{
 					idAgents = filters.ContainsKey("idagentsfromteam") && !string.IsNullOrEmpty(filters["idagentsfromteam"].ToString())
 						? filters["idagentsfromteam"].ToString()
-						: $"{currentUser.Website.ClientIdWebsite}-a-{currentUser.IdAgent}";
+						: $"{currentUser.Website.ClientIdWebsite}-a-{currentUser.CurrentContext.IdAgent}";
 				}
 			}
 
@@ -428,7 +432,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				else
 				{
 					filters.Add("channel",
-						MetaTypeValue.Sales + "," + ((currentUser.IdAccountGroup == 526 || currentUser.IdAccountGroup == 10) && elasticSearchType == ElasticSearchType.Listings
+						MetaTypeValue.Sales + "," + ((currentUser.CurrentContext.IdAccountGroup == 526 || currentUser.CurrentContext.IdAccountGroup == 10) && elasticSearchType == ElasticSearchType.Listings
 							? MetaTypeValue.VacationRentals
 							: MetaTypeValue.Rentals));
 				}
@@ -493,14 +497,15 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(accountHierarchyList, _configurationBL.GetIdClientsForListings(), listingsQueryAccountFilterType, filters, fields, elasticSearchType, from, maxRecords - from, orderBy, orderAscending, excludeFields);
 
-			var listingESList = new List<ListingES>();
+			var listingESArr = new ListingES[] { };
 			if (listingESInfoList != null && listingESInfoList.Item2 > 0)
 			{
 				var usePriceLocal = _configurationBL.IsConfigurationFeatureEnabled("enableLocalCurrency");
-				listingESList = listingESInfoList.Item1.ToList().ConvertAll(item => _listingESByListingESInfoGetter.GetListingES(item, usePriceLocal));
+				listingESArr = await Task.WhenAll(listingESInfoList.Item1.ToList().ConvertAll(async item =>
+					await _listingESByListingESInfoGetter.GetListingES(item, usePriceLocal)));
 			}
 
-			return new Tuple<IEnumerable<ListingES>, int>(listingESList, listingESInfoList.Item2);
+			return new Tuple<IEnumerable<ListingES>, int>(listingESArr, listingESInfoList.Item2);
 		}
 
 		public async Task<Tuple<IEnumerable<ListingES>, int>> GetRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
@@ -510,35 +515,38 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			if (listingESInfoList == null || !listingESInfoList.Item1.Any())
 				return new Tuple<IEnumerable<ListingES>, int>(new List<ListingES>(), 0);
 
-			var listingESList = listingESInfoList.Item1.ToList().ConvertAll(item => _listingESByListingESInfoGetter.GetListingES(item, false, int.MaxValue));
+			var listingESArr = await Task.WhenAll(listingESInfoList.Item1.ToList().ConvertAll(async item =>
+					await _listingESByListingESInfoGetter.GetListingES(item, false, int.MaxValue)));
 
-			return new Tuple<IEnumerable<ListingES>, int>(listingESList, listingESInfoList.Item2);
+			return new Tuple<IEnumerable<ListingES>, int>(listingESArr, listingESInfoList.Item2);
 		}
 
 		public async Task<Tuple<IEnumerable<ListingES>, int>> GetListingsByIdMLSAndZipAsync(string accountHierarchy, string[] channels, string idMLS, string zip, string[] fields = null)
 		{
 			var listingESInfoList = await _listingsDAL.GetListingsByIdMLSAndZipAsync(accountHierarchy, channels, idMLS, zip, fields);
 
-			var listingESList = new List<ListingES>();
+			var listingESArr = new ListingES[] { };
 			if (listingESInfoList != null && listingESInfoList.Item2 > 0)
 			{
-				listingESList = listingESInfoList.Item1.ToList().ConvertAll(item => _listingESByListingESInfoGetter.GetListingES(item, false, int.MaxValue));
+				listingESArr = await Task.WhenAll(listingESInfoList.Item1.ToList().ConvertAll(async item =>
+					await _listingESByListingESInfoGetter.GetListingES(item, false, int.MaxValue)));
 			}
 
-			return new Tuple<IEnumerable<ListingES>, int>(listingESList, listingESInfoList.Item2);
+			return new Tuple<IEnumerable<ListingES>, int>(listingESArr, listingESInfoList.Item2);
 		}
 
 		public async Task<Tuple<IEnumerable<ListingES>, int>> GetRecordByIdAgentAsync(string accountHierarchy, string idAgent, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
 		{
 			var listingESInfoList = await _listingsDAL.GetRecordByIdAgentAsync(accountHierarchy, idAgent, fields, elasticSearchType);
 
-			var listingESList = new List<ListingES>();
+			var listingESArr = new ListingES[] { };
 			if (listingESInfoList != null && listingESInfoList.Item2 > 0)
 			{
-				listingESList = listingESInfoList.Item1.ToList().ConvertAll(item => _listingESByListingESInfoGetter.GetListingES(item, false, int.MaxValue));
+				listingESArr = await Task.WhenAll(listingESInfoList.Item1.ToList().ConvertAll(async item =>
+					await _listingESByListingESInfoGetter.GetListingES(item, false, int.MaxValue)));
 			}
 
-			return new Tuple<IEnumerable<ListingES>, int>(listingESList, listingESInfoList.Item2);
+			return new Tuple<IEnumerable<ListingES>, int>(listingESArr, listingESInfoList.Item2);
 		}
 
 		public async Task<IEnumerable<ListingAgent>> GetAgentContactInfoAsync(IEnumerable<string> idAgents)
@@ -583,7 +591,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			var idAgentsShared = new List<String>();
 
-			var listingESList = await GetRecordsByIdsAsync(null, new string[] { idListing }, fields, Common.Enums.ElasticSearchType.Listings);
+			var listingESList = await GetRecordsByIdsAsync(null, new string[] { idListing }, fields, ElasticSearchType.Listings);
 
 			if (listingESList != null && listingESList.Item1.ToList().Any())
 			{

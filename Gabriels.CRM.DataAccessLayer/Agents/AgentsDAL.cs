@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Agent;
@@ -16,6 +15,8 @@ using Nest;
 
 namespace Gabriels.CRM.DataAccessLayer.Agents
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	class AgentsDAL : BaseDataAccessLayer, IAgentsDAL
 	{
 		private IListingSearchFilterProvider _listingSearchFilterProvider;

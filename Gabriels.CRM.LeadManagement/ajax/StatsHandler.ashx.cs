@@ -66,15 +66,20 @@ namespace LeadManagement.ajax
                     var latestLeadMessages = new List<LatestLeadMessage>();
 
                         var pageNumber = recordCount / 10;
-	                    bool eof = true;
+	                    bool eof;
 	                    latestLeadMessages.AddRange((latestLeadMessage).Skip((pageNumber - 1) * 10));
 
-	                    if (latestLeadMessages.Count > 10)
+	                    if (latestLeadMessage.Count > 10)
 	                    {
-		                    latestLeadMessages = latestLeadMessages.Take(10).ToList();
+		                    latestLeadMessages = latestLeadMessage.Take(10).ToList();
 		                    eof = false;
 	                    }
-
+	                    else
+	                    {
+		                    latestLeadMessages = latestLeadMessage.Take(latestLeadMessage.Count).ToList();
+		                    eof = true;
+	                    }
+	                    
 	                    return new ProcessActionResult
 	                    {
 		                    Status = true,
@@ -214,27 +219,12 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                case GetSuggest:
-                {
-	                var results = await DxServiceProxyBL.GetLocationSuggestResultAsync(ActionParameters.GetString("keyword"),
-	                    ActionParameters.GetBoolorNull("suggestWithCount") ?? false,
-	                    ActionParameters.GetString("levels"));
-
-
-					var suggest = results.Select(result => new KeyValuePair<string, string>(
-                        result.SuggestFull, $"{result.IdRegionsFull}:{result.IdRegion}"));
-
-                    return new ProcessActionResult
-                    {
-                        Status = true, Data = new {suggest = suggest.ToArray()}
-                    };
-                }
-
                 case GetFullLocationSuggest:
                 {
 	                var results = await DxServiceProxyBL.GetLocationSuggestResultAsync(ActionParameters.GetString("keyword"),
 		                ActionParameters.GetBoolorNull("suggestWithCount") ?? false,
-		                ActionParameters.GetString("levels"));
+		                ActionParameters.GetString("levels"),
+                        ActionParameters.GetBoolorNull("useClientIdWebsite") ?? false);
 
 	                return new ProcessActionResult
 	                {

@@ -4,8 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR
-ALTER PROCEDURE [dbo].[usp_Utility_StartLeadRouting] @IdLead INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_StartLeadRouting] @IdLead INT
 	,@Title VARCHAR(4000) = NULL
 	,@ListingPrice MONEY = NULL
 AS
@@ -152,9 +151,10 @@ BEGIN
 	--- MCR BAHAMAS
 	-----------------------------------------------------------------------------------
 	IF @IdAccountGroup = 585
-		AND @PrimaryAccount = 586 ---AND DATENAME(DW, GETDATE()) <> 'Sunday'
+		AND @PrimaryAccount = 586
 	BEGIN
 		DECLARE @FloorAgentList VARCHAR(MAX)
+			,@AdditionalRoutingAgentList VARCHAR(MAX)
 
 		CREATE TABLE #TeamAgentsRoutingEntities5 (
 			OrderNo INT
@@ -166,7 +166,13 @@ BEGIN
 			,IdAgentRouting5 VARCHAR(50)
 			)
 
+		CREATE TABLE #AdditionalTeamAgentsRoutingEntities (
+			OrderNo INT
+			,IdAgentRouting VARCHAR(50)
+			)
+
 		SELECT @ProcessingAgentList = ProcessingAgentList
+			,@AdditionalRoutingAgentList = AdditionalRoutingAgentList
 		FROM dbo.Configuration_LeadRouting
 		WHERE IdAccountGroup = 585
 			AND Active = 'Y'
@@ -175,6 +181,13 @@ BEGIN
 		SELECT a.Id
 			,a.Value
 		FROM dbo.Split(@ProcessingAgentList, ',') a
+		WHERE ISNULL(a.Value, '') <> ''
+		ORDER BY a.Id
+
+		INSERT INTO #AdditionalTeamAgentsRoutingEntities
+		SELECT a.Id
+			,a.Value
+		FROM dbo.Split(@AdditionalRoutingAgentList, ',') a
 		WHERE ISNULL(a.Value, '') <> ''
 		ORDER BY a.Id
 
@@ -190,7 +203,7 @@ BEGIN
 		BEGIN
 			SET @IdAgentTeamList = STUFF((
 						SELECT ',' + IdAgentRouting
-						FROM #TeamAgentsRoutingEntities5
+						FROM #AdditionalTeamAgentsRoutingEntities
 						ORDER BY OrderNo
 						FOR XML PATH('')
 						), 1, 1, '')
@@ -204,9 +217,24 @@ BEGIN
 						ORDER BY OrderNo5
 						FOR XML PATH('')
 						), 1, 1, '')
+
+			IF ISNULL(@IdAgentTeamList, '') = ''
+			BEGIN
+				SET @IdAgentTeamList = STUFF((
+							SELECT ',' + IdAgentRouting
+							FROM #TeamAgentsRoutingEntities5
+							ORDER BY OrderNo
+							FOR XML PATH('')
+							), 1, 1, '')
+			END
 		END
 		ELSE IF DATENAME(DW, GETDATE()) = 'Sunday'
-			SET @IdAgentTeamList = 'df18041716355855863'
+			SET @IdAgentTeamList = STUFF((
+						SELECT ',' + IdAgentRouting
+						FROM #TeamAgentsRoutingEntities5
+						ORDER BY OrderNo
+						FOR XML PATH('')
+						), 1, 1, '')
 	END
 
 	------------------------------------------------------------
@@ -499,7 +527,7 @@ BEGIN
 
 		IF @RoutingType = 'Manager'
 		BEGIN
-			SET @Interval = 15
+			SET @Interval = 4320
 
 			SELECT @IdAgentTeamList = STUFF((
 						SELECT ',' + Convert(VARCHAR, a.IdAppUser)
@@ -507,7 +535,7 @@ BEGIN
 						INNER JOIN AppUser_Contexts b ON a.IdAppUser = b.IdAppUser
 						INNER JOIN AppUser_Context_Roles c ON b.IdAppUserContext = c.IdAppUserContext
 						INNER JOIN Roles d ON c.IdRole = d.IdRole
-						WHERE d.RoleName = 'Clearing Center Manager'
+						WHERE d.RoleName IN( 'Clearing Center Manager','City Realty Manager')
 							AND a.Active = 'Y'
 						FOR XML PATH('')
 						), 1, 1, '')
@@ -612,7 +640,6 @@ BEGIN
 			,@ShouldNotifyAgentByEmail = 1
 	END
 END
-
 GO
 
 GRANT EXEC

@@ -6,13 +6,14 @@ using Gabriels.CRM.DataAccessLayerContracts.Calendar;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Utilities;
-using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.DataAccessLayer.Entities.Calendar;
 using System.Linq;
 using System;
 
 namespace Gabriels.CRM.DataAccessLayer.Calendar
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	class CalendarDAL : BaseDataAccessLayer, ICalendarDAL
 	{
 		public CalendarDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)

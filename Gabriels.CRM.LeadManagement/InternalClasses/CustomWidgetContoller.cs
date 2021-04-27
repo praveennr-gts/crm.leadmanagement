@@ -48,8 +48,8 @@ namespace Gabriels.CRM.LeadManagement{
             if (!AuthorizationManager.IsUserAuthorized(PermissionKey.EditWidgets))
                 return null;
 
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
+            int IdAccount = currentUser.CurrentContext.IdAccount;
+            int IdAccountGroup = currentUser.CurrentContext.IdAccountGroup;
             
             List<CustomWidgetConfig> widgets = new List<CustomWidgetConfig>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -78,8 +78,8 @@ namespace Gabriels.CRM.LeadManagement{
         {
             var currentUser = AuthenticationManager.CurrentUser;
 
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
+            int IdAccount = currentUser.CurrentContext.IdAccount;
+            int IdAccountGroup = currentUser.CurrentContext.IdAccountGroup;
 
             CustomWidgetConfig widget = new CustomWidgetConfig();
             //add procedure name and remove comments

@@ -4,10 +4,11 @@ using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.PropertyWebsite;
 using Gabriels.CRM.Common.Interceptors.Setup;
-using Gabriels.CRM.Common.Enums;
 
 namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	[Intercept(InterceptorService.Security)]
 	public interface IPropertyWebsiteBL
 	{

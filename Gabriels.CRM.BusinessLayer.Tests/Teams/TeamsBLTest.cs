@@ -39,5 +39,21 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Teams
 			//Assert
 			Assert.IsNotNull(result);
 		}
+
+		[Test]
+		public async Task Test_GetTeamAgentsByTeamIdAsync()
+		{
+			var teamsDAL = new Mock<ITeamsDAL>();
+			teamsDAL.Setup(dal => dal.GetTeamAgentsByTeamIdAsync(It.IsAny<string>()))
+				.Returns(Task.FromResult(Enumerable.Empty<AgentInfo>()));
+
+			var teamsBL = new TeamsBL(teamsDAL.Object);
+
+			//Act
+			var result = await teamsBL.GetTeamAgentsByTeamIdAsync(It.IsAny<string>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
 	}
 }

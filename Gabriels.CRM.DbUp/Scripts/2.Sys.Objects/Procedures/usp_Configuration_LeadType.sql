@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Configuration_LeadType') IS NOT NULL
-	DROP PROCEDURE usp_Configuration_LeadType
-GO
-
-CREATE PROCEDURE [dbo].[usp_Configuration_LeadType] @IdAccount INT = NULL
+CREATE OR ALTER PROCEDURE [dbo].[usp_Configuration_LeadType] @IdAccount INT = NULL
 	,@IdAccountGroup INT = NULL
 AS
 BEGIN
@@ -21,27 +17,9 @@ BEGIN
 
 	IF @IdAccountGroup IS NULL
 	BEGIN
-			;
-
-		WITH DefaultLeadType
-		AS (
-			SELECT DISTINCT b.Idleadtype
-				,a.[Name]
-				,b.[key]
-			FROM Configuration_Website_LeadTypes a
-			INNER JOIN Configuration_LeadTypes b ON a.IdLeadType = b.IdLeadType
-			WHERE a.IdWebsite = 0
-			)
-		SELECT Idleadtype
-			,[Name]
-			,[key]
-		FROM DefaultLeadType
-		ORDER BY CASE 
-				WHEN IdLeadType = 0
-					THEN 1
-				ELSE 2
-				END
-			,[NAME] ASC
+		SELECT DISTINCT IdLeadType
+			,[Key]
+		FROM Configuration_LeadTypes
 	END
 	ELSE
 	BEGIN

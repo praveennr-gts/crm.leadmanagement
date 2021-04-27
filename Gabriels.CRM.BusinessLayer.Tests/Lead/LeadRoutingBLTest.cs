@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Lead;
 using Gabriels.CRM.BusinessLayer.Lead;
 using Gabriels.CRM.BusinessLayer.TimeZone;
@@ -83,9 +84,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Lead
 		{
 			var leadRoutingDal = new Mock<ILeadRoutingDAL>();
 			var applicationUser = new Mock<IApplicationUserProvider>();
-			var appUser = new Mock<ApplicationUser>();
 
-			applicationUser.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+			applicationUser.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
 			leadRoutingDal.Setup(dal => dal.GetLeadRoutingAsync(It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(new LeadRoutingInfo()));
 
@@ -100,9 +100,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Lead
 		{
 			var leadRoutingDal = new Mock<ILeadRoutingDAL>();
 			var applicationUser = new Mock<IApplicationUserProvider>();
-			var appUser = new Mock<ApplicationUser>();
 
-			applicationUser.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+			applicationUser.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
 			leadRoutingDal.Setup(dal => dal.GetLeadRoutingTypeAsync(It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(Enumerable.Empty<LeadRoutingTypeInfo>()));
 
@@ -117,10 +116,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Lead
 		{
 			var leadRoutingDal = new Mock<ILeadRoutingDAL>();
 			var applicationUser = new Mock<IApplicationUserProvider>();
-			var appUser = new Mock<ApplicationUser>();
 			var timeZone = new Mock<TimeZoneBL>();
 
-			applicationUser.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+			applicationUser.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
 			leadRoutingDal.Setup(dal => dal.UpdateLeadRoutingConfigurationAsync(It.IsAny<bool>(),
 					It.IsAny<IEnumerable<StringValueInfo>>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(),
 					It.IsAny<DateTime>()))
@@ -140,10 +138,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Lead
 		{
 			var leadRoutingDal = new Mock<ILeadRoutingDAL>();
 			var applicationUser = new Mock<IApplicationUserProvider>();
-			var appUser = new Mock<ApplicationUser>();
 			var timeZone = new Mock<TimeZoneBL>();
 
-			applicationUser.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+			applicationUser.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
 			leadRoutingDal.Setup(dal =>
 					dal.GetFloorDutyScheduleAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<DateTime>(),
 						It.IsAny<DateTime>()))
@@ -154,6 +151,24 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Lead
 			var result = await leadRoutingUpdateConfigBL.GetFloorDutyScheduleAsync();
 
 			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetAgentsRankedAsync()
+		{
+			var leadRoutingDal = new Mock<ILeadRoutingDAL>();
+			var applicationUser = new Mock<IApplicationUserProvider>();
+
+			applicationUser.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
+
+			leadRoutingDal.Setup(dal => dal.GetAgentsRankedAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(),
+					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+				.Returns(Task.FromResult(Enumerable.Empty<AgentRankInfo>()));
+
+			var leadRouting = new LeadRoutingBL(leadRoutingDal.Object, applicationUser.Object);
+			var results = await leadRouting.GetAgentsRankedAsync(It.IsAny<string>(),
+				It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
+			Assert.IsNotNull(results);
 		}
 	}
 }

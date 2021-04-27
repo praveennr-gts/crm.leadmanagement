@@ -1,14 +1,10 @@
-﻿SET ANSI_NULLS ON
+SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_DeleteDripMarketingWorkflow') IS NOT NULL
-	DROP PROCEDURE usp_CRM_DeleteDripMarketingWorkflow
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_DeleteDripMarketingWorkflow] @IdAppUserContext VARCHAR(500)
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_DeleteDripMarketingWorkflow] @IdAppUserContext VARCHAR(500)
 	,@IdDripMarketingWorkflow INT
 AS
 BEGIN
@@ -48,7 +44,7 @@ BEGIN
 			)
 	BEGIN
 		UPDATE dbo.DripMarketingWorkflow
-		SET Active = 'N'
+		SET [Status] = -10
 		WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
 	END
 END

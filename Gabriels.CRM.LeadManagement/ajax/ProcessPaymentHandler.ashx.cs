@@ -72,9 +72,9 @@ namespace LeadManagement.ajax
                     {
                         actionResult = AuthorizeCreditCard.ChargeCreditCard(
                             ActionParameters.GetInt("idDocument"),
-                            currentUser.IdAccount,
-                            currentUser.IdAccountGroup,
-                            currentUser.IdAppUser,
+                            currentUser.CurrentContext.IdAccount,
+                            currentUser.CurrentContext.IdAccountGroup,
+                            currentUser.CurrentContext.IdAppUser,
                             currentUser.Email,
                             ActionParameters.GetString("ccardNumber"),
                             ActionParameters.GetString("ccardExpDate"),
@@ -106,8 +106,8 @@ namespace LeadManagement.ajax
                     try
                     {
                         actionResult = AuthorizeCreditCard.GetCustomerPaymentProfiles(
-                            currentUser.IdAccount,
-                            currentUser.IdAccountGroup,
+                            currentUser.CurrentContext.IdAccount,
+                            currentUser.CurrentContext.IdAccountGroup,
                             currentUser.IdAppUser);
 
                     }

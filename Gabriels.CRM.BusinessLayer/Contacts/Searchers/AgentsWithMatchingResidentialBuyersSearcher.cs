@@ -97,7 +97,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				var idAgent = kvp.Key.Split('/').Last();
 
 				var agent = appUserLookup.FirstOrDefault(rec =>
-					string.Equals(rec.IdRecord, idAgent, StringComparison.CurrentCultureIgnoreCase));
+					string.Equals(rec.IdAgent, idAgent, StringComparison.CurrentCultureIgnoreCase));
 
 				if (agent == null) continue;
 
@@ -107,7 +107,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				agentMatchingResidentialBuyersResult.Add(new AgentMatchingResidentialBuyers
 				{
 					IdAppUser = agent.IdAppUser,
-					AgentName = $"{agent.FirstName} {agent.LastName}",
+					AgentName = agent.AgentName.Trim(),
 					NumberOfNewLeads = numberOfNewLeads,
 					NumberOfLeads = kvp.Value
 				});
@@ -194,7 +194,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				// I wonder if we should use only kvp.Key (we used to aggregate by account that included idAgent as a last part, but not anymore..)
 				var idAgent = kvp.Key;
 				var agent = appUserLookup.FirstOrDefault(rec =>
-					string.Equals(rec.IdRecord, idAgent, StringComparison.CurrentCultureIgnoreCase));
+					string.Equals(rec.IdAgent, idAgent, StringComparison.CurrentCultureIgnoreCase));
 				if (agent == null)
 				{
 					continue;
@@ -206,7 +206,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				agentMatchingResidentialBuyersResult.Add(new AgentMatchingResidentialBuyers
 				{
 					IdAppUser = agent.IdAppUser,
-					AgentName = $"{agent.FirstName} {agent.LastName}",
+					AgentName = agent.AgentName.Trim(),
 					NumberOfNewLeads = numberOfNewLeads,
 					NumberOfLeads = kvp.Value
 				});

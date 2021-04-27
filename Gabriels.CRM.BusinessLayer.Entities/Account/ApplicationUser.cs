@@ -2,20 +2,13 @@
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Entities.Enums;
 
 namespace Gabriels.CRM.BusinessLayer.Entities.Account
 {
 	public class ApplicationUser
 	{
 		public int IdAppUser { get; set; }
-
-		public virtual string IdAgent { get; set; }
-
-		public virtual int IdAccount { get; set; }
-
-		public virtual int IdAccountGroup { get; set; }
-
-		public string AccountHierarchy { get; set; }
 
 		public string WebsiteAccountHierarchy { get; set; }
 
@@ -137,5 +130,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public IEnumerable<int> RegionalIdClientsForListings { get; set; }
 
 		public int Year { get; set; }
+
+		public int PAWIdAgent { get; set; }
 	}
 }

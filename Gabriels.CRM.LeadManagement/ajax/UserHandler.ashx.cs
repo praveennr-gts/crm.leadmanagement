@@ -8,7 +8,6 @@ using Gabriels.CRM.BusinessLayer.MessageCenter;
 using Gabriels.CRM.BusinessLayer.Teams;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
-using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.LeadCore.Utilities;
@@ -21,10 +20,13 @@ using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.Lead;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.ajax
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	public class UserHandler : AjaxHandler, IReadOnlySessionState
 	{
 		internal const string GetTeamAgentsByTeamId = "GetTeamAgentsByTeamId";
@@ -87,6 +89,10 @@ namespace LeadManagement.ajax
 
 		private const string SetHelpVisibility = "SetHelpVisibility";
 
+		private const string GetSharingFilterRegions = "GetSharingFilterRegions";
+		private const string GetSharingFilterOffices = "GetSharingFilterOffices";
+		private const string GetSharingFilterRoles = "GetSharingFilterRoles";
+
 		public IAccountBL AccountBL { get; set; }
 		public IAdminToolSSOBL AdminToolSingleSignOnBl { get; set; }
 		public IWelcomeCardsBL WelcomeCardsBL { get; set; }
@@ -95,13 +101,14 @@ namespace LeadManagement.ajax
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 		public ITeamsBL TeamsBL { get; set; }
 		public IListingsBL ListingsBL { get; set; }
-
+		public ILeadStatsBL LeadStatsBL { get; set; }
 		public IMessageCenterBL MessageCenterBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			var status = false;
+			var siteSettings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
 
 			switch (action)
 			{
@@ -189,7 +196,7 @@ namespace LeadManagement.ajax
 				case GetAgentsByAccountData:
 				{
 					var result = await AccountBL.GetAgentsByAccountDataAsync(
-						ActionParameters.GetIntOrNull("idAccount") ?? currentUser.IdAccount,
+						ActionParameters.GetIntOrNull("idAccount") ?? currentUser.CurrentContext.IdAccount,
 						ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("maxNoOfAgents"));
 
 					return new ProcessActionResult
@@ -406,8 +413,8 @@ namespace LeadManagement.ajax
 				case GetAgentsWithOrWithoutUserAccountsByAccountData:
 				{
 					var result = await AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(
-						ActionParameters.GetIntOrNull("idAccount") ?? currentUser.IdAccount,
-						ActionParameters.GetString("idAgent") ?? currentUser.IdAgent,
+						ActionParameters.GetIntOrNull("idAccount") ?? currentUser.CurrentContext.IdAccount,
+						ActionParameters.GetString("idAgent") ?? currentUser.CurrentContext.IdAgent,
 						ActionParameters.GetString("searchTerm"),
 						ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 50);
 
@@ -428,7 +435,7 @@ namespace LeadManagement.ajax
 				case GetBrokerAgentsWithOrWithoutUserAccountsByAccountData:
 				{
 					var result = await AccountBL.GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(
-						ActionParameters.GetIntOrNull("idAccount") ?? currentUser.IdAccount,
+						ActionParameters.GetIntOrNull("idAccount") ?? currentUser.CurrentContext.IdAccount,
 						ActionParameters.GetString("searchTerm"),
 						ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 50);
 
@@ -472,7 +479,7 @@ namespace LeadManagement.ajax
 				case GetSSORedirectUrlForRealEstateListings:
 				{
 					var url = await AdminToolSingleSignOnBl.GetSSORedirectUrlForRealEstateListingsAsync(
-						SiteSettings.Current.AdminV4SSOUrl);
+						siteSettings.AdminV4SSOUrl);
 
 					return new ProcessActionResult
 					{
@@ -484,7 +491,7 @@ namespace LeadManagement.ajax
 				case GetSSORedirectUrlForHomepageCarousel:
 				{
 					var url = await AdminToolSingleSignOnBl.GetSSORedirectUrlForHomepageCarouselAsync(
-						SiteSettings.Current.AdminV4SSOUrl);
+						siteSettings.AdminV4SSOUrl);
 
 					return new ProcessActionResult
 					{
@@ -495,7 +502,7 @@ namespace LeadManagement.ajax
 
 				case SendWelcomeCard:
 				{
-					await WelcomeCardsBL.SendWelcomeCardAsync(SiteSettings.Current.AdminV4SSOUrl,
+					await WelcomeCardsBL.SendWelcomeCardAsync(siteSettings.AdminV4SSOUrl,
 						ActionParameters.GetString("imageUrl"));
 
 					return new ProcessActionResult
@@ -695,7 +702,7 @@ namespace LeadManagement.ajax
 				case AllowSiteSetup:
 				{
 					var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
-					var agents = TeamController.GetTeamAgentsByTeamId("2");
+					var agents = await TeamsBL.GetTeamAgentsByTeamIdAsync("2");
 					var agentInfo = agents.FirstOrDefault(agent => agent.AgentId == currentUser.IdUser);
 					return new ProcessActionResult
 					{
@@ -711,7 +718,7 @@ namespace LeadManagement.ajax
 				case GetTeamAgentsByTeamId:
 				{
 					var idTeam = ActionParameters.GetString("idTeam");
-					var teamAgents = TeamController.GetTeamAgentsByTeamId(idTeam);
+					var teamAgents = await TeamsBL.GetTeamAgentsByTeamIdAsync(idTeam);
 					//return new ProcessActionResult { Status = true, Data = new { teamAgents = teamAgents.Select(A => A.AgentId).ToArray() } };
 					return new ProcessActionResult
 					{
@@ -896,7 +903,7 @@ namespace LeadManagement.ajax
 					//TODO: once we need more broad usage we can change the name as well as what we return
 					//TODO: right now we are using it only in upload-protected-manager and upload-manager module only 
 					var fileServiceUrl = LeadManagementHelper.FileServiceUrl;
-					var emailServiceUrl = SiteSettings.Current.EmailServiceUrl;
+					var emailServiceUrl = siteSettings.EmailServiceUrl;
 					var chartingServiceUrl = LeadManagementHelper.ChartingServiceUrl;
 					var uploadSettings = new
 					{
@@ -947,7 +954,7 @@ namespace LeadManagement.ajax
 					catch (Exception ex)
 					{
 						ExceptionLogger.LogException(new CRMException(
-							$"Send toolkit/xpressdoc login data account: {currentUser.IdAccount} user:{currentUser.IdAgent}, comments:{ActionParameters.GetString("comments")}",
+							$"Send toolkit/xpressdoc login data account: {currentUser.CurrentContext.IdAccount} user:{currentUser.CurrentContext.IdAgent}, comments:{ActionParameters.GetString("comments")}",
 							ex));
 						return new ProcessActionResult()
 						{
@@ -963,11 +970,11 @@ namespace LeadManagement.ajax
 
 				case GetCustomerDocumentTypes:
 				{
-					var types = LeadController.GetCustomerDocumentTypes();
+					var types = await LeadStatsBL.GetCustomerDocumentTypesAsync();
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new {customerDocumentTypes = types.ToArray()}
+						Data = new {customerDocumentTypes = types.Select(item => new KeyValuePair<string, int>(item.Name, item.IdDocumentType)).ToArray()}
 					};
 				}
 
@@ -1232,7 +1239,7 @@ namespace LeadManagement.ajax
 					catch (Exception ex)
 					{
 						ExceptionLogger.LogException(new CRMException(
-							$"Send listing support request account: {currentUser.IdAccount} user:{currentUser.IdAgent}, listing:{ActionParameters.GetString("listing")}",
+							$"Send listing support request account: {currentUser.CurrentContext.IdAccount} user:{currentUser.CurrentContext.IdAgent}, listing:{ActionParameters.GetString("listing")}",
 							ex));
 						return new ProcessActionResult()
 						{
@@ -1243,6 +1250,77 @@ namespace LeadManagement.ajax
 				}
 
 				#endregion
+
+				#region Sharing Filters - Workflows and Templates
+				case GetSharingFilterRegions:
+					{
+						var res = new ProcessActionResult();
+
+						try
+						{
+							var searchTerm = ActionParameters.GetString("searchTerm") ?? string.Empty;
+							var resultCount = ActionParameters.GetIntOrNull("resultCount") ?? 20;
+
+							var regions = await AccountBL.GetRegionsBySearchTermAsync(searchTerm, resultCount);
+
+							res.Data = regions;
+							res.Status = true;
+						}
+						catch (Exception ex)
+						{
+							res.Message = ex.Message;
+							res.Status = false;
+						}
+
+						return res;
+					}
+				case GetSharingFilterOffices:
+					{
+						var res = new ProcessActionResult();
+
+						try
+						{
+							var searchTerm = ActionParameters.GetString("searchTerm") ?? string.Empty;
+							var resultCount = ActionParameters.GetIntOrNull("resultCount") ?? 20;
+							var idRegion = ActionParameters.GetIntOrNull("idRegion");
+
+							var offices = await AccountBL.GetOfficesBySearchTermAsync(searchTerm, resultCount, idRegion);
+
+							res.Data = offices;
+							res.Status = true;
+						}
+						catch (Exception ex)
+						{
+							res.Message = ex.Message;
+							res.Status = false;
+						}
+
+						return res;
+					}
+				case GetSharingFilterRoles:
+					{
+						var res = new ProcessActionResult();
+
+						try
+						{
+							var searchTerm = ActionParameters.GetString("searchTerm") ?? string.Empty;
+							var resultCount = ActionParameters.GetIntOrNull("resultCount") ?? 20;
+
+							var userRoles = await AccountBL.GetRolesBySearchTermAsync(searchTerm, resultCount);
+
+							res.Data = userRoles;
+							res.Status = true;
+						}
+						catch (Exception ex)
+						{
+							res.Message = ex.Message;
+							res.Status = false;
+						}
+
+						return res;
+					}
+				#endregion
+
 
 				default:
 				{
@@ -1258,8 +1336,8 @@ namespace LeadManagement.ajax
 
 			return new
 			{
-				IdAccount = user.IdAccount,
-				IdAccountGroup = user.IdAccountGroup,
+				IdAccount = user.CurrentContext.IdAccount,
+				IdAccountGroup = user.CurrentContext.IdAccountGroup,
 				IdUser = user.IdUser,
 				IdAppUser = user.IdAppUser,
 				IdAppUserContext = user.CurrentContext.IdAppUserContext,
@@ -1309,7 +1387,8 @@ namespace LeadManagement.ajax
 				LowResolutionLimit = user.LowResolutionLimit,
 				AuthorizeLogInAs = user.AuthorizeLogInAs,
 				ReferenceAgentId = user.ReferenceAgentId,
-				Year = user.Year
+				Year = user.Year,
+				PAWIdAgent = user.PAWIdAgent,
 			};
 		}
 	}
