@@ -454,7 +454,11 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				"media.photos",
 				"media.virtualTour",
 				"media.virtualTour3D",
-				"media.videoTour"
+				"media.videoTour",
+				"features.propertyType",
+				"features.baths.full",
+				"features.baths.partial",
+				"features.bedrooms"
 			};
 
 			return !string.IsNullOrEmpty(recordAttributes)
