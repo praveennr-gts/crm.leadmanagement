@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Interceptors.Setup;
@@ -74,7 +75,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		Task<ValidatorConfiguration> GetValidatorConfigurationAsync(int idWebsite);
 		
-		Task<DocusignConfiguration> GetDocuSignConfigurationAsync(int idWebsite);
+		Task<DocuSignConfiguration> GetDocuSignConfigurationAsync(int idWebsite);
 
 		Task<IEnumerable<string>> GetContactTitlesAsync();
 
@@ -91,6 +92,9 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		Task<IEnumerable<AlertType>> GetAlertTypesAsync();
 		
 		Task<IEnumerable<LevelOfInterest>> GetLevelOfInterestAsync();
-		Task<IEnumerable<LeadType>> GetLeadTypeByContextAsync();
+
+		Task<IEnumerable<LeadType>> GetLeadTypeByContextAsync(ApplicationUser user);
+
+		Task<string> GetMenuLinksAsync();
 	}
 }

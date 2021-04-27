@@ -216,5 +216,14 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 				IdAppUserContext = idAppUserContext
 			});
 		}
+
+		public async Task<string> GetMenuLinksAsync(string accountHierarchy)
+		{
+			var menuLinks = await QueryFirstOrDefaultAsync<string>("usp_Configuration_GetMenuLinks", new
+			{
+				AccountHierarchy = accountHierarchy
+			});
+			return !string.IsNullOrEmpty(menuLinks) ? menuLinks : string.Empty;
+		}
 	}
 }

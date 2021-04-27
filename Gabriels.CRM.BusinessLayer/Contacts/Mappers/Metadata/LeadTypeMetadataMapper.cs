@@ -34,13 +34,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var cacheKey = string.Format(leadTypeMetadataKeyDictionaryCacheKeyFormat, user.IdAccountGroup, user.IdAccount);
+			var cacheKey = string.Format(leadTypeMetadataKeyDictionaryCacheKeyFormat, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount);
 
 			var dictionary = (IDictionary<string, LeadType>)_dynamicDataProviderFactory.CacheDataProvider[cacheKey];
 
 			if (dictionary != null) return dictionary;
 
-			var leadTypes = await _configurationBL.GetLeadTypesAsync(user.IdAccountGroup, user.IdAccount);
+			var leadTypes = await _configurationBL.GetLeadTypesAsync(user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount);
 
 			dictionary = new ConcurrentDictionary<string, LeadType>();
 

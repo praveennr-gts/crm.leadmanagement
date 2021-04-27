@@ -4,12 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('udf_CRM_GetNextRoutingAgent') IS NOT NULL
-	DROP FUNCTION udf_CRM_GetNextRoutingAgent
-GO
-
--- =============================================
-CREATE FUNCTION [dbo].[udf_CRM_GetNextRoutingAgent] (
+CREATE OR ALTER FUNCTION [dbo].[udf_CRM_GetNextRoutingAgent] (
 	@IdAccountGroup INT
 	,@IdAccount INT
 	,@ProcessingAgentList VARCHAR(4000)
@@ -71,61 +66,90 @@ BEGIN
 	----------------------------------------------------------------------------
 	-- Get Unnotified Active Agents
 	----------------------------------------------------------------------------
-	IF @IdAccountGroup=10 AND @IdAccount=749 AND @NoOfRoutes >=1
-	Begin
-
-	Select @ConfigProcessingAgentList=ProcessingAgentList
-	From Configuration_LeadRouting
-	WHERE IdAccountGroup=10 AND IdAccount=749
-
-	INSERT INTO @RoutingAgents (
-		OrderNo
-		,IdAgent
-		)
-
-	Select a.Id
-		,a.Value
-	FROM dbo.Split(@ConfigProcessingAgentList, ',') a
-	WHERE ISNULL(a.Value, '') <> ''
-	AND ISNULL(a.Value, '') IN(SELECT
-		a.Value
-	FROM dbo.Split(@ProcessingAgentList, ',') a
-	WHERE ISNULL(a.Value, '') <> ''
-		AND NOT EXISTS (
-			SELECT *
-			FROM @InactiveAgents
-			WHERE IdAgent = a.Value
-			)
-		AND NOT EXISTS (
-			SELECT *
-			FROM dbo.Split(@NotifiedAgentList, ',')
-			WHERE Value = a.Value
-			))
-
-	END
-
-	ELSE
-
+	IF @IdAccountGroup = 10
+		AND @IdAccount = 749
+		AND @NoOfRoutes >= 1
 	BEGIN
+		SELECT @ConfigProcessingAgentList = ProcessingAgentList
+		FROM Configuration_LeadRouting
+		WHERE IdAccountGroup = 10
+			AND IdAccount = 749
 
-	INSERT INTO @RoutingAgents (
-		OrderNo
-		,IdAgent
-		)
-	SELECT a.Id
-		,a.Value
-	FROM dbo.Split(@ProcessingAgentList, ',') a
-	WHERE ISNULL(a.Value, '') <> ''
-		AND NOT EXISTS (
-			SELECT *
-			FROM @InactiveAgents
-			WHERE IdAgent = a.Value
+		INSERT INTO @RoutingAgents (
+			OrderNo
+			,IdAgent
 			)
-		AND NOT EXISTS (
-			SELECT *
-			FROM dbo.Split(@NotifiedAgentList, ',')
-			WHERE Value = a.Value
+		SELECT a.Id
+			,a.Value
+		FROM dbo.Split(@ConfigProcessingAgentList, ',') a
+		WHERE ISNULL(a.Value, '') <> ''
+			AND ISNULL(a.Value, '') IN (
+				SELECT a.Value
+				FROM dbo.Split(@ProcessingAgentList, ',') a
+				WHERE ISNULL(a.Value, '') <> ''
+					AND NOT EXISTS (
+						SELECT *
+						FROM @InactiveAgents
+						WHERE IdAgent = a.Value
+						)
+					AND NOT EXISTS (
+						SELECT *
+						FROM dbo.Split(@NotifiedAgentList, ',')
+						WHERE Value = a.Value
+						)
+				)
+	END
+	ELSE IF @IdAccountGroup = 585
+	BEGIN
+		SELECT @ConfigProcessingAgentList = ProcessingAgentList
+		FROM Configuration_LeadRouting
+		WHERE IdAccountGroup = 585
+			AND IdAccount = 586
+
+		INSERT INTO @RoutingAgents (
+			OrderNo
+			,IdAgent
 			)
+		SELECT a.Id
+			,a.Value
+		FROM dbo.Split(@ConfigProcessingAgentList, ',') a
+		WHERE ISNULL(a.Value, '') <> ''
+			AND ISNULL(a.Value, '') IN (
+				SELECT a.Value
+				FROM dbo.Split(@ProcessingAgentList, ',') a
+				WHERE ISNULL(a.Value, '') <> ''
+					AND NOT EXISTS (
+						SELECT *
+						FROM @InactiveAgents
+						WHERE IdAgent = a.Value
+						)
+					AND NOT EXISTS (
+						SELECT *
+						FROM dbo.Split(@NotifiedAgentList, ',')
+						WHERE Value = a.Value
+						)
+				)
+	END
+	ELSE
+	BEGIN
+		INSERT INTO @RoutingAgents (
+			OrderNo
+			,IdAgent
+			)
+		SELECT a.Id
+			,a.Value
+		FROM dbo.Split(@ProcessingAgentList, ',') a
+		WHERE ISNULL(a.Value, '') <> ''
+			AND NOT EXISTS (
+				SELECT *
+				FROM @InactiveAgents
+				WHERE IdAgent = a.Value
+				)
+			AND NOT EXISTS (
+				SELECT *
+				FROM dbo.Split(@NotifiedAgentList, ',')
+				WHERE Value = a.Value
+				)
 	END
 
 	----------------------------------------------------------------------------
@@ -140,7 +164,6 @@ BEGIN
 
 	RETURN @Result
 END
-
 GO
 
 GRANT EXEC

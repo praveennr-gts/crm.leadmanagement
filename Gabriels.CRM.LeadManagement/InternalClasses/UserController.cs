@@ -6,6 +6,7 @@ using System.Linq;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Security.Cryptography;
 using System.Text;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Lead;
@@ -89,13 +90,13 @@ namespace Gabriels.CRM.LeadManagement
 		public static List<KeyValuePair<string, int>> GetLeadType()
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
+			int IdAccount = currentUser.CurrentContext.IdAccount;
+			int IdAccountGroup = currentUser.CurrentContext.IdAccountGroup;
 			Website Website = currentUser.Website;
 			string WebsiteName = Website.WebsiteName;
-			var leadStatsBL = Container.Resolve<ILeadStatsBL>();
+			var configurationBL = Container.Resolve<IConfigurationBL>();
 
-			var leadType = AsyncPump.Run(() => leadStatsBL.GetLeadTypeAsync(currentUser.IdAccountGroup, currentUser.IdAccount));
+			var leadType = AsyncPump.Run(() => configurationBL.GetLeadTypesAsync(currentUser.CurrentContext.IdAccountGroup, currentUser.CurrentContext.IdAccount));
 			var leadTypeKvp = leadType.Select(t => new KeyValuePair<string, int>(t.Name, t.IdLeadType)).ToList();
 			return leadTypeKvp;
 		}
@@ -154,7 +155,7 @@ namespace Gabriels.CRM.LeadManagement
 		public static bool AppendAgentBlogLog(string idAgentPassed, string websiteUrl, string username, string password)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			idAgentPassed = !string.IsNullOrEmpty(currentUser.IdAgent) ? currentUser.IdAgent : idAgentPassed;
+			idAgentPassed = !string.IsNullOrEmpty(currentUser.CurrentContext.IdAgent) ? currentUser.CurrentContext.IdAgent : idAgentPassed;
 
 			IDataParameter[] parameters =
 			{

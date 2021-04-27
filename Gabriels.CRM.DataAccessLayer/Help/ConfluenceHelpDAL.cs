@@ -34,7 +34,7 @@ namespace Gabriels.CRM.DataAccessLayer.Help
 			var confluenceClient = ConfluenceClient.Create(new Uri(_uri));
 			confluenceClient.SetBasicAuthentication(_username, _password);
 			var query = Where.And(Where.Type.IsPage, Where.Title.Is(pageTitle));
-			var searchResult = await confluenceClient.Content.SearchAsync(query, limit: 1, expandSearch: _expandSearch);
+			var searchResult = await confluenceClient.Content.SearchAsync(query, expandSearch: _expandSearch);
 
 			foreach (var content in searchResult.Results)
 			{

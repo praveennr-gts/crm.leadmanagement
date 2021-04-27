@@ -61,6 +61,7 @@ namespace Gabriels.CRM.Common
 			builder.RegisterType<DynamicDataProviderFactory>().As<IDynamicDataProviderFactory>();
 			builder.RegisterType<ContextRemoverFactory>().As<IContextRemoverFactory>();
 
+			builder.RegisterType<ClientIdWebsiteProvider>().As< IClientIdWebsiteProvider>();
 		}
 	}
 }

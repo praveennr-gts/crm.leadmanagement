@@ -795,10 +795,6 @@ BEGIN
 						,note
 					FROM @ContactNotes
 
-					EXEC usp_CRM_ContactListingAddressUpdate @IdContact
-						,@IdAccountGroup
-						,@IdWebsite
-
 					INSERT INTO Contact_ExternalSync (
 						Idcontact
 						,ExternalSyncId
@@ -893,6 +889,11 @@ BEGIN
 								,@Comments = 'Lead Assigned'
 								,@AddedInUI = 1
 					END
+				
+					EXEC usp_CRM_ContactListingAddressUpdate @IdContact
+						,@IdAccountGroup
+						,@IdWebsite
+				
 				END
 
 				DECLARE @BirthDate DATE

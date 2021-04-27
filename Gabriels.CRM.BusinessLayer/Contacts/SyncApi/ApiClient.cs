@@ -202,7 +202,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <param name="type">Object type.</param>
         /// <param name="headers">HTTP headers.</param>
         /// <returns>Object representation of the JSON string.</returns>
+#pragma warning disable 618
         public object Deserialize(string content, Type type, IList<Parameter> headers = null)
+#pragma warning restore 618
         {
             if (type == typeof(Object)) // return an object
             {

@@ -103,7 +103,7 @@
     <Compile Include="Configuration\ContactSecondaryOwnerConfigurationInfo.cs" />
     <Compile Include="Configuration\ElasticSearchConfigurationInfo.cs" />
     <Compile Include="Configuration\PropertyPurposeInfo.cs" />
-    <Compile Include="Configuration\ValidatorInfo.cs" />
+    <Compile Include="Configuration\ValidatorConfigurationInfo.cs" />
     <Compile Include="Configuration\DocuSignConfigurationInfo.cs" />
     <Compile Include="Configuration\WidgetConfigurationInfo.cs" />
     <Compile Include="ContactsES\ContactAreaESInfo.cs" />
@@ -129,6 +129,7 @@
     <Compile Include="Contacts\ActivityQuestionInfo.cs" />
     <Compile Include="Contacts\ActivityTypeQuestionAnswersInfo.cs" />
     <Compile Include="Contacts\AgentMatchingRentersInfo.cs" />
+    <Compile Include="Contacts\DeletedContactInfo.cs" />
     <Compile Include="Contacts\LevelOfInterestInfo.cs" />
     <Compile Include="Contacts\ListingPreferenceInfo.cs" />
     <Compile Include="Contacts\Constants\ContactTypes.cs" />
@@ -160,15 +161,24 @@
     <Compile Include="EWS\CrmContactInfo.cs" />
     <Compile Include="Files\UploadedFileInfo.cs" />
     <Compile Include="Lead\ActivitySummaryInfo.cs" />
+    <Compile Include="Lead\AgentRankInfo.cs" />
+    <Compile Include="Lead\CustomerDocumentTypesInfo.cs" />
+    <Compile Include="Lead\CustomerInfo.cs" />
     <Compile Include="Lead\FloorDutyInfo.cs" />
     <Compile Include="Lead\GTSCustomerLaunchStatusInfo.cs" />
     <Compile Include="Lead\LatestLeadCountInfo.cs" />
     <Compile Include="Lead\LatestLeadMessageInfo.cs" />
     <Compile Include="Lead\LaunchStatusInfo.cs" />
+    <Compile Include="Lead\LeadFlagInfo.cs" />
+    <Compile Include="Lead\LeadReferralAgentsInfo.cs" />
+    <Compile Include="Lead\LeadReferralCategoryInfo.cs" />
+    <Compile Include="Lead\LeadReferralInfo.cs" />
+    <Compile Include="Lead\LeadReferralSourcesInfo.cs" />
+    <Compile Include="Lead\LeadReferralStatusInfo.cs" />
     <Compile Include="Lead\LeadRoutingInfo.cs" />
     <Compile Include="Lead\LeadRoutingTypeInfo.cs" />
     <Compile Include="Lead\LeadStatsCountInfo.cs" />
-    <Compile Include="Lead\LeadTypeInfo.cs" />
+    <Compile Include="Lead\PortfolioUserInfo.cs" />
     <Compile Include="ListingDocuments\ListingDocumentInfo.cs" />
     <Compile Include="ListingNotes\ListingNoteInfo.cs" />
     <Compile Include="ListingSearch\ListingSearchTemplateInfo.cs" />
@@ -186,6 +196,7 @@
     <Compile Include="MassEmail\MassEmailContactStatsInfo.cs" />
     <Compile Include="MassEmail\MassEmailStatsInfo.cs" />
     <Compile Include="MessageCenter\MessageQueueItemInfo.cs" />
+    <Compile Include="PrintManager\PrintOrderInfo.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteDataInfo.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteThemeInfo.cs" />
     <Compile Include="RecordES\Agent\Abstract\IAgentESInfo.cs" />
@@ -208,6 +219,10 @@
     <Compile Include="ServiceProviders\ServiceProviderCategoryInfo.cs" />
     <Compile Include="ServiceProviders\ServiceProviderInfo.cs" />
     <Compile Include="ServiceProviders\ServiceProviderReviewInfo.cs" />
+    <Compile Include="Sharing\ShareOptionInfo.cs" />
+    <Compile Include="Sharing\ShareUserInfo.cs" />
+    <Compile Include="Sharing\SharingRuleInfo.cs" />
+    <Compile Include="Teams\AgentInfo.cs" />
     <Compile Include="Teams\TeamInfo.cs" />
     <Compile Include="RecordES\Agent\Elements\Video.cs" />
     <Compile Include="RecordES\Base\AgentBroker\Abstract\IRawAgentBrokerRecord.cs" />
@@ -324,35 +339,34 @@
     <Compile Include="Saml\IdentityProviderInfo.cs" />
     <Compile Include="Templates\EmailTemplateInfo.cs" />
     <Compile Include="Templates\TemplateInfo.cs" />
-    <Compile Include="Templates\TemplateShareOptionInfo.cs" />
-    <Compile Include="Templates\TemplateShareUserInfo.cs" />
     <Compile Include="Saml\Dotloop\DotloopServiceProviderInfo.cs" />
-    <Compile Include="Templates\TemplateSharingRuleInfo.cs" />
     <Compile Include="Templates\TemplatesTagsInfo.cs" />
     <Compile Include="Templates\ThemeInfo.cs" />
     <Compile Include="Views\FeatureFlagInfo.cs" />
     <Compile Include="Views\ViewFeatureFlagsInfo.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderInfo.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderUserInfo.cs" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">
-      <Project>{D7AE2942-8DB2-4966-8EC0-FCCDD971924C}</Project>
-      <Name>Gabriels.CRM.BusinessLayer.Entities</Name>
-    </ProjectReference>
+    <Compile Include="Workflows\WorkflowInfo.cs" />
+    <Compile Include="Workflows\WorkflowTaskInfo.cs" />
+    <Compile Include="WebsiteSettings\SiteSettingsInfo.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="NEST">
-      <Version>7.3.1</Version>
+      <Version>7.12.0</Version>
     </PackageReference>
     <PackageReference Include="Newtonsoft.Json">
-      <Version>12.0.2</Version>
+      <Version>13.0.1</Version>
     </PackageReference>
     <PackageReference Include="Slapper.AutoMapper">
-      <Version>2.0.1</Version>
+      <Version>2.0.4</Version>
     </PackageReference>
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <ProjectReference Include="..\Gabriels.CRM.Common.Entities\Gabriels.CRM.Common.Entities.csproj">
+      <Project>{99535502-a0a7-4c5b-a6f9-ff839df70e7d}</Project>
+      <Name>Gabriels.CRM.Common.Entities</Name>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

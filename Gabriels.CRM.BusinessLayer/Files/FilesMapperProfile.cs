@@ -13,12 +13,9 @@ namespace Gabriels.CRM.BusinessLayer.Files
 			CreateMap<UploadedFileInfo, UploadedFile>();
 
 			CreateMap<UploadedProtectedFileInfo, UploadedProtectedFile>()
-				.ForMember(dst => dst.DateCreated,
-					map => map.ResolveUsing(src => src.DateCreated.HasValue ? src.DateCreated.Value.ToString(CultureInfo.InvariantCulture) : string.Empty))
-				.ForMember(dst => dst.PasswordProtected,
-					map => map.ResolveUsing(src => string.Equals(src.PasswordProtected, "Y", StringComparison.InvariantCultureIgnoreCase)))
-				.ForMember(dst => dst.IdDocumentType,
-					map => map.ResolveUsing(src => src.IdDocumentType ?? -1));
+				.ForMember(dst => dst.DateCreated, map => map.MapFrom(src => src.DateCreated.HasValue ? src.DateCreated.Value.ToString(CultureInfo.InvariantCulture) : string.Empty))
+				.ForMember(dst => dst.PasswordProtected, map => map.MapFrom(src => string.Equals(src.PasswordProtected, "Y", StringComparison.InvariantCultureIgnoreCase)))
+				.ForMember(dst => dst.IdDocumentType, map => map.MapFrom(src => src.IdDocumentType ?? -1));
 		}
 	}
 }

@@ -1,6 +1,5 @@
 ﻿using Elasticsearch.Net;
 using Gabriels.CRM.Common.Constants;
-using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Nest;
 using Nest.JsonNetSerializer;
@@ -10,6 +9,8 @@ using System;
 
 namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	internal class ElasticSearchClientProvider: IElasticSearchClientProvider
 	{
 		private readonly IElasticSearchConfigurationProvider _elasticSearchConfigurationProvider;

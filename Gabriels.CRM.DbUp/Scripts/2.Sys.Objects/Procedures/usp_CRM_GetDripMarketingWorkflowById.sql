@@ -13,6 +13,9 @@ BEGIN
 	DECLARE @IdAgent VARCHAR(50)
 	DECLARE @AllowUpdate CHAR(1)
 		,@AccountHierarchy NVARCHAR(200)
+		,@DefaultContext BIT = 1
+		,@IdRole INT
+		,@IdAppuser INT
 
 	SELECT @IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
@@ -21,15 +24,16 @@ BEGIN
 				THEN IdAgent
 			ELSE NULL
 			END
-	FROM dbo.vw_AppUser_AppUserContexts
-	WHERE IdAppUserContext = @IdAppUserContext
+		,@DefaultContext = IsDefault
+		,@IdAppUser = IdAppUser
+		,@AccountHierarchy = AccountHierarchy
+		,@IdRole = ACR.IdRole
+	FROM AppUser_Contexts AC WITH (NOLOCK)
+	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+	WHERE AC.IdAppUserContext = @IdAppUserContext
+	
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
-
-	SELECT @AccountHierarchy = AccountHierarchy
-	FROM Cache_ParentAccounts WITH (NOLOCK)
-	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @IdAccount
 
 	IF EXISTS (
 			SELECT *
@@ -54,7 +58,7 @@ BEGIN
 		,Duration VARCHAR(200)
 		,CountActiveRecipient INT
 		,AllowUpdate CHAR(1)
-		,Active CHAR(1)
+		,[Status] VARCHAR(100)
 		,FixedDate CHAR(1)
 		,DelayUnit INT
 		)
@@ -92,7 +96,7 @@ BEGIN
 					AND d.IdContactStatus > 0
 				), 0)
 		,AllowUpdate = @AllowUpdate
-		,Active = x.Active
+		,[Status] = x.[Status]
 		,FixedDate = ISNULL(FixedDate, '')
 		,DelayUnit = ISNULL((
 				SELECT MAX(DelayUnit)
@@ -101,27 +105,95 @@ BEGIN
 					AND Active = 'Y'
 				), 0)
 	FROM dbo.DripMarketingWorkflow x
+	LEFT JOIN (
+			SELECT IdWorkflow
+				,IdAppUser
+				,ROW_NUMBER() OVER (
+					PARTITION BY IdWorkflow ORDER BY CASE 
+							WHEN IdAppUser = @IdAppUser
+								THEN 1
+							ELSE 2
+							END
+					) AS RowNo
+			FROM Workflow_Users 
+			) b ON x.IdDripMarketingWorkflow = b.IdWorkflow
+			AND b.RowNo = 1
+	LEFT JOIN WorkflowShare ETS WITH (NOLOCK) ON x.IdDripMarketingWorkflow = ETS.IdWorkflow
+	LEFT JOIN RegionAccountsLink RAL WITH (NOLOCK) ON RAL.IdRegion = ETS.IdRegion
+	LEFT JOIN Cache_ParentAccounts CPA WITH (NOLOCK) ON RAL.IdAccountGroup = CPA.IdAccountGroup
+			AND RAL.IdAccount = CPA.IdAccount
 	WHERE (
 			(
 				(
-					IdAccount = @IdAccount
-					OR IdAccount = 0
-					OR AccountHierarchy LIKE @AccountHierarchy + '%'
-					OR @AccountHierarchy LIKE AccountHierarchy + '%'
+					x.IdAccount = @IdAccount
+					OR x.IdAccount = 0
+					OR x.AccountHierarchy LIKE @AccountHierarchy + '%'
+					OR @AccountHierarchy LIKE x.AccountHierarchy + '%'
+					OR (
+							1 = CASE 
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
+									AND ISNULL(ETS.IdRole, '') <> ''
+									AND ISNULL(ETS.IdRegion, '') <> ''
+									AND ETS.IdAccount = @IdAccount
+									AND ETS.IdRole = @IdRole
+									THEN 1
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
+									AND ISNULL(ETS.IdRole, '') <> ''
+									AND ISNULL(ETS.IdRegion, '') = ''
+									AND ETS.IdAccount = @IdAccount
+									AND ETS.IdRole = @IdRole
+									THEN 1
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
+									AND ISNULL(ETS.IdRole, '') = ''
+									AND ISNULL(ETS.IdRegion, '') <> ''
+									AND ETS.IdAccount = @IdAccount
+									THEN 1
+								WHEN ISNULL(ETS.IdAccount, '') = ''
+									AND ISNULL(ETS.IdRole, '') <> ''
+									AND ISNULL(ETS.IdRegion, '') <> ''
+									AND ETS.IdRole = @IdRole
+									AND @AccountHierarchy LIKE CPA.AccountHierarchy + '%'
+									THEN 1
+								WHEN ISNULL(ETS.IdAccount, '') = ''
+									AND ISNULL(ETS.IdRole, '') <> ''
+									AND ISNULL(ETS.IdRegion, '') = ''
+									AND ETS.IdRole = @IdRole
+									THEN 1
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
+									AND ISNULL(ETS.IdRole, '') = ''
+									AND ISNULL(ETS.IdRegion, '') = ''
+									AND ETS.IdAccount = @IdAccount
+									THEN 1
+								WHEN ISNULL(ETS.IdAccount, '') = ''
+									AND ISNULL(ETS.IdRole, '') = ''
+									AND ISNULL(ETS.IdRegion, '') <> ''
+									AND @AccountHierarchy LIKE CPA.AccountHierarchy + '%'
+									THEN 1
+								ELSE 0
+								END
+							)
+						OR b.IdAppUser = @IdAppUser
 					)
-				AND IdAccountGroup = @IdAccountGroup
+				AND x.IdAccountGroup = @IdAccountGroup
 				AND (
 					IdAgent = ISNULL(@IdAgent, IdAgent)
 					OR IdAgent = ''
+					OR b.IdAppUser = @IdAppUser
+					OR IsShared = 1
+					OR ETS.IdWorkflow = x.IdDripMarketingWorkflow
+					OR (
+							b.IdAppUser = @IdAppUser
+							AND @DefaultContext = 1
+							)
 					)
 				)
 			OR (
-				IdAccount = 0
-				AND IdAccountGroup = 0
+				x.IdAccount = 0
+				AND x.IdAccountGroup = 0
 				)
 			)
+		AND [Status] IN(10,20)
 		AND x.IdDripMarketingWorkflow = @IdDripMarketingWorkflow
-		AND x.Active = 'Y'
 
 	SELECT [IdDripMarketingWorkflow]
 		,[Name]
@@ -143,7 +215,7 @@ BEGIN
 			END AS 'Duration'
 		,[CountActiveRecipient]
 		,AllowUpdate
-		,Active
+		,[Status]
 		,FixedDate
 	FROM #Temp
 END

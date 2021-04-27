@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE  [dbo].[usp_CRM_UpdateContact] @IdContact INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@SubscribedToEmails BIT = NULL
 	,@FirstName NVARCHAR(100) = NULL
 	,@LastName NVARCHAR(100) = NULL
@@ -161,16 +161,20 @@ BEGIN
 	SELECT @IdAccount = AC.IdAccount
 		,@IdAccountGroup = AC.IdAccountGroup
 		,@IdUser = CASE 
-			WHEN R.IdRole IS NOT NULL
-				THEN IdAgent
-			ELSE NULL
-			END
+		WHEN R.IdRole IS NOT NULL
+			THEN IdAgent
+		ELSE NULL
+		END
 		,@AccountHierarchy = AccountHierarchy
 	FROM [vw_AppUser_AppUserContexts] AC
 	LEFT JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
 	LEFT JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
 		AND R.RoleName LIKE '%Agent%'
-	WHERE AC.IdAppuserContext = @IdAppUserContext
+		AND R.RoleName NOT IN (
+		'Agent Manager'
+		,'Agent - Admin'
+		)
+WHERE AC.IdAppuserContext = @IdAppUserContext
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
@@ -1170,7 +1174,6 @@ BEGIN
 			WHERE A.Action = 'add'
 				AND B.IdContactType IS NULL
 
-
 			IF ISNULL(@Idlead, '') = ''
 				AND (
 					EXISTS (
@@ -1264,6 +1267,18 @@ BEGIN
 			WHERE Action = 'add'
 
 			---contact Locations
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM @ContactTypes
+					WHERE Action = 'delete'
+						AND NAME = 'Residential Buyer'
+					)
+			BEGIN
+				DELETE
+				FROM ContactLocation
+				WHERE IdContact = @IdContact
+			END
+
 			DELETE
 			FROM ContactLocation
 			WHERE IdContact = @IdContact
@@ -1285,6 +1300,18 @@ BEGIN
 			WHERE Action = 'add'
 
 			---Contact PropertyType
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM @ContactTypes
+					WHERE Action = 'delete'
+						AND NAME = 'Residential Buyer'
+					)
+			BEGIN
+				DELETE
+				FROM ContactPropertyType
+				WHERE IdContact = @IdContact
+			END
+
 			DELETE
 			FROM ContactPropertyType
 			WHERE Idcontact = @IdContact
@@ -1304,6 +1331,18 @@ BEGIN
 			WHERE Action = 'add'
 
 			---Contact LifeStyle
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM @ContactTypes
+					WHERE Action = 'delete'
+						AND NAME = 'Residential Buyer'
+					)
+			BEGIN
+				DELETE
+				FROM ContactLifeStyle
+				WHERE IdContact = @IdContact
+			END
+
 			DELETE
 			FROM ContactLifeStyle
 			WHERE Idcontact = @IdContact
@@ -1323,6 +1362,18 @@ BEGIN
 			WHERE Action = 'add'
 
 			---Contact Channel
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM @ContactTypes
+					WHERE Action = 'delete'
+						AND NAME = 'Residential Buyer'
+					)
+			BEGIN
+				DELETE
+				FROM ContactChannel
+				WHERE IdContact = @IdContact
+			END
+
 			DELETE
 			FROM ContactChannel
 			WHERE Idcontact = @IdContact
@@ -1342,6 +1393,18 @@ BEGIN
 			WHERE Action = 'add'
 
 			---Contact CustomerType
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM @ContactTypes
+					WHERE Action = 'delete'
+						AND NAME = 'Commercial Buyer'
+					)
+			BEGIN
+				DELETE
+				FROM ContactClientCustomerType
+				WHERE IdContact = @IdContact
+			END
+
 			DELETE
 			FROM ContactClientCustomerType
 			WHERE Idcontact = @IdContact
@@ -1361,6 +1424,18 @@ BEGIN
 			WHERE Action = 'add'
 
 			---Contact PropertyDescription
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM @ContactTypes
+					WHERE Action = 'delete'
+						AND NAME = 'Commercial Buyer'
+					)
+			BEGIN
+				DELETE
+				FROM ContactPropertyDescriptionType
+				WHERE IdContact = @IdContact
+			END
+
 			DELETE
 			FROM ContactPropertyDescriptionType
 			WHERE Idcontact = @IdContact
@@ -1749,7 +1824,6 @@ BEGIN
 		END CATCH
 	END
 END
-
 GO
 
 GRANT EXEC

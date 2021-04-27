@@ -198,15 +198,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 						continue;
 					}
 
-					var contactESInfo = new ContactESInfo
-					{ 
-						Id = contactSyncInfo.IdContact,
+					await _contactsDAL.UpdatePartialAsync(contactSyncInfo.IdContact, new
+					{
 						ExternalSyncInfo = new ExternalSyncESInfo
 						{
 							ReSource = contactSyncInfo.ExternalSyncId
 						}
-					};
-					await _contactsDAL.UpdatePartialAsync(contactESInfo.Id, contactESInfo);
+					});
 				}
 			}
 			catch (Exception ex)

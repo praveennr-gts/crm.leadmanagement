@@ -1,14 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.DXService;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
-using Gabriels.CRM.BusinessLayer.Entities.DataMiddleware;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.DX;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.Enums;
+using Gabriels.CRM.Common.Entities.DataMiddleware;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
@@ -18,6 +17,8 @@ using NUnit.Framework;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	[TestFixture]
 	public class DXServiceProxyBLTest
 	{
@@ -43,7 +44,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
 				.ReturnsAsync(renoDXService.Object);
 			elasticSearchConfigurationProvider.Setup(provider => provider.GetConnectionDetails(ElasticSearchType.Listings)).Returns(new ConnectionDetails());
@@ -51,7 +52,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<string>(), new List<int>(0), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result, new List<LocationSuggestResult>());
@@ -67,7 +68,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameWithCountAsync(It.IsAny<RegionsByNameWithCountRequest>()))
 				.ReturnsAsync(new RegionsByNameWithCountResponse
 				{
@@ -81,7 +82,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<string>(), new List<int>(0), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result, new List<LocationSuggestResult>());
@@ -97,7 +98,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameWithCountAsync(It.IsAny<RegionsByNameWithCountRequest>()))
 				.ReturnsAsync(new RegionsByNameWithCountResponse
 				{
@@ -112,7 +113,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<string>(), new List<int>(0), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result.ToList().Count, 1);
@@ -129,7 +130,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameWithCountAsync(It.IsAny<RegionsByNameWithCountRequest>()))
 				.ReturnsAsync(new RegionsByNameWithCountResponse
 				{
@@ -157,7 +158,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<string>(), new List<int>(0), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result.First().SuggestFull,
@@ -174,7 +175,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameWithCountAsync(It.IsAny<RegionsByNameWithCountRequest>()))
 				.ReturnsAsync(new RegionsByNameWithCountResponse
 				{
@@ -201,7 +202,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<string>(), new List<int>(0), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result.First().SuggestFull, "CityName, StateAbbreviationName, CountryAbbreviationName");
@@ -217,7 +218,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameWithCountAsync(It.IsAny<RegionsByNameWithCountRequest>()))
 				.ReturnsAsync(new RegionsByNameWithCountResponse
 				{
@@ -243,7 +244,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<string>(), new List<int>(0), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result.First().SuggestFull, "StateName, CountryAbbreviationName");
@@ -259,7 +260,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameAsync(It.IsAny<RegionsByNameRequest>()))
 				.ReturnsAsync(new RegionsByNameResponse
 				{
@@ -271,7 +272,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameAsync(It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameAsync(It.IsAny<string>(), new List<int>(0), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result, new List<LocationSuggestResult>());
@@ -287,7 +288,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameAsync(It.IsAny<RegionsByNameRequest>()))
 				.ReturnsAsync(new RegionsByNameResponse
 				{
@@ -300,7 +301,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameAsync(It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameAsync(It.IsAny<string>(), new List<int>(0), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result.ToList().Count, 1);
@@ -317,7 +318,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameAsync(It.IsAny<RegionsByNameRequest>()))
 				.ReturnsAsync(new RegionsByNameResponse
 				{
@@ -340,7 +341,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameAsync(It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameAsync(It.IsAny<string>(), new List<int>(0), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result.First().SuggestFull,
@@ -357,7 +358,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameAsync(It.IsAny<RegionsByNameRequest>()))
 				.ReturnsAsync(new RegionsByNameResponse
 				{
@@ -379,7 +380,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameAsync(It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameAsync(It.IsAny<string>(), new List<int>(0), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result.First().SuggestFull, "CityName, StateAbbreviationName, CountryAbbreviationName");
@@ -395,7 +396,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameAsync(It.IsAny<RegionsByNameRequest>()))
 				.ReturnsAsync(new RegionsByNameResponse
 				{
@@ -416,7 +417,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameAsync(It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameAsync(It.IsAny<string>(), new List<int>(0), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result.First().SuggestFull, "StateName, CountryAbbreviationName");
@@ -501,7 +502,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetRegionsByRegionIdsAsync(It.IsAny<RegionsByRegionIdsRequest>()))
 				.ReturnsAsync(new RegionsByRegionIdsResponse()
 				{
@@ -529,7 +530,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetRegionsByRegionIdsAsync(It.IsAny<RegionsByRegionIdsRequest>()))
 				.ReturnsAsync(new RegionsByRegionIdsResponse()
 				{
@@ -558,7 +559,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetZipsByNamesAsync(It.IsAny<ZipsByNamesRequest>()))
 				.ReturnsAsync(new ZipsByNamesResponse
 				{
@@ -570,7 +571,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByZipAsync(It.IsAny<string>());
+			var result = await dxServiceProxyBL.GetRegionsByZipAsync(It.IsAny<string>(), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result, new List<LocationSuggestResult>());
@@ -586,7 +587,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetZipsByNamesAsync(It.IsAny<ZipsByNamesRequest>()))
 				.ReturnsAsync(new ZipsByNamesResponse
 				{
@@ -599,7 +600,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByZipAsync(It.IsAny<string>());
+			var result = await dxServiceProxyBL.GetRegionsByZipAsync(It.IsAny<string>(), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result.ToList().Count, 1);
@@ -616,7 +617,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
 			renoDXService.Setup(dxService => dxService.GetZipsByNamesAsync(It.IsAny<ZipsByNamesRequest>()))
 				.ReturnsAsync(new ZipsByNamesResponse
 				{
@@ -639,7 +640,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByZipAsync(It.IsAny<string>());
+			var result = await dxServiceProxyBL.GetRegionsByZipAsync(It.IsAny<string>(), It.IsAny<bool>());
 
 			//Assert
 			Assert.AreEqual(result.First().SuggestFull,

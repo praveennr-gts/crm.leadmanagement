@@ -53,6 +53,17 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				isAdminMode);
 		}
 
+		public async Task<IEnumerable<DeletedContactInfo>> GetBulkContactsByIdContactAsync(
+			IEnumerable<IntValueInfo> idContacts)
+		{
+			return await QueryAsync<DeletedContactInfo>("usp_CRM_GetBulkContactsByIdContact",
+				new
+				{
+					IdContact = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
+						TVPColumnDefinition.IntType)
+				});
+		}
+
 		public async Task<ContactInfo> GetContactByIdLeadAsync(int idLead, int idAppUserContext = 0,
 			bool isAdminMode = false)
 		{
@@ -81,6 +92,18 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					ExternalSyncId = externalSyncId,
 					SyncProviderType = syncProviderType
 				});
+		}
+
+		public async Task<int> BulkDeleteContactsExternalSyncId(IEnumerable<IntValueInfo> idContacts,
+			int syncProviderType, string externalSyncId = null)
+		{
+			return await ExecuteAsync("usp_CRM_BulkDeleteContactsExternalSyncId", new
+			{
+				IdContact = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
+					TVPColumnDefinition.IntType),
+				ExternalSyncId = externalSyncId,
+				SyncProviderType = syncProviderType
+			});
 		}
 
 		public async Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUserContext, int idAccountGroup, int idAccount, string idAgent)
@@ -309,6 +332,19 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					IsAdminMode = isAdmin,
 					MarkAsSpam = markAsSpam
 				});
+		}
+
+		public async Task<int> BulkDeleteContactsAsync(IEnumerable<IntValueInfo> idContacts,
+			int? idAppUserContext = null, bool isAdminMode = false, bool markAsSpam = false)
+		{
+			return await ExecuteAsync("usp_CRM_BulkDeleteContacts", new
+			{
+				IdContact = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
+					TVPColumnDefinition.IntType),
+				IdAppUserContext = idAppUserContext,
+				IsAdminMode = isAdminMode,
+				MarkAsSpam = markAsSpam
+			});
 		}
 
 		public async Task<IEnumerable<ContactFamilyMemberInfo>> GetContactFamilyMembersByIdContactAsync(int idContact)
@@ -819,11 +855,27 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			}
 		}
 
+		public async Task BulkDeleteByIdAsync(string idAgent, List<int> idContacts, bool isAdmin)
+		{
+			if (isAdmin)
+			{
+				await DeleteByQueryAsync<ContactESInfo>(selector => selector.Query(
+					query => query.Terms(term => term.Field(field => field.Id).Terms(idContacts.ToArray()))));
+			}
+			else
+			{
+				await DeleteByQueryAsync<ContactESInfo>(selector => selector.Query(
+					query => query.Bool(bool1 => bool1.Must(must =>
+						must.Terms(term => term.Field(field => field.Id).Terms(idContacts.ToArray())) &&
+						must.Term(term => term.Field(field => field.IdAgent).Value(idAgent))))));
+			}
+		}
+
 		public async Task UpdateLastActiveDateAsync(int idContact, DateTime dateTime)
 		{
-			await UpdatePartialAsync<ContactESInfo>(idContact, new ContactESInfo
+			await UpdatePartialAsync<ContactESInfo>(idContact, new 
 			{
-				Date = new DateContainerESInfo { LastActive = dateTime }
+				Date = new { LastActive = dateTime }
 			});
 		}
 
