@@ -33,7 +33,7 @@ BEGIN
 		,@CCAddress VARCHAR(4000)
 		,@Subject VARCHAR(200)
 		,@Body VARCHAR(MAX)
-		,@@AccountHierarchy NVARCHAR(150)
+		,@AccountHierarchy NVARCHAR(150)
 
 	-------------------------------------------------------------------------------------------------------    
 	-- Get AccountGroup and Primary IdAccount    
@@ -41,7 +41,7 @@ BEGIN
 	SELECT @IdAccount = IdAccountPrimary
 		,@IdWebsite = IdWebsite
 		,@WebsiteURL = WebsiteURL
-		,@@AccountHierarchy = AccountHierarchy
+		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
