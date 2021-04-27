@@ -170,7 +170,7 @@ IF NOT EXISTS (
 		WHERE user_type_id = Type_id(N'[dbo].[ProfileVideo]')
 		)
 BEGIN
-	CREATE TYPE [dbo].[ProfileVideo] AS TABLE (
+	CREATE TYPE [dbo].[ProfileVideoTVP] AS TABLE (
 		[VideoId] INT
 		,[Language] [nvarchar](max)
 		,[Title] [nvarchar](300)

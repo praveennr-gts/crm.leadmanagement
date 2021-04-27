@@ -76,11 +76,6 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] @Email VARCHAR(500) = NU
 	,@AgentLogo [nvarchar](300) = NULL
 	,@Bio [nvarchar](2000) = NULL
 	,@SecondaryEmail [nvarchar](300) = NULL
-	,@VideoId INT = NULL
-	,@Language [nvarchar](500) = NULL
-	,@Title [nvarchar](300) = NULL
-	,@PreviewImage [nvarchar](500) = NULL
-	,@VideoUrl [nvarchar](500) = NULL
 	,@YoutubeUrl [nvarchar](300) = NULL
 	,@VimeoUrl [nvarchar](300) = NULL
 	,@PinterestUrl [nvarchar](300) = NULL
@@ -94,6 +89,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] @Email VARCHAR(500) = NU
 	,@OfficePhone [nvarchar](200) = NULL
 	,@HomePhone [nvarchar](200) = NULL
 	,@Fax [nvarchar](200) = NULL
+	,@ProfileVideos ProfileVideoTVP READONLY
 AS
 BEGIN
 	DECLARE @IdAppUser INT
@@ -152,12 +148,13 @@ BEGIN
 	WHERE IdAppuser = @IdAppuser
 
 	UPDATE AppUser_ProfileVideo
-	SET [Language] = ISNULL(@Language, [Language])
-		,[Title] = ISNULL(@Title, [Title])
-		,[PreviewImage] = ISNULL(@PreviewImage, [PreviewImage])
-		,[VideoUrl] = ISNULL(@VideoUrl, [VideoUrl])
-	WHERE IdAppuser = @IdAppuser
-	AND [VideoId] = @VideoId
+	SET [Language] = b.[Language]
+		,[Title] = b.[Title]
+		,[PreviewImage] = b.[PreviewImage]
+		,[VideoUrl] = b.[VideoUrl]
+	FROM AppUser_ProfileVideo a
+	INNER JOIN @ProfileVideos b
+	ON a.[VideoId] = b.[VideoId]
 	
 
 	IF ISNULL(@ProfileImageUrl, '') <> ''
