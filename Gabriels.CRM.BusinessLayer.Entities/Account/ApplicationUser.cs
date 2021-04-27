@@ -2,6 +2,7 @@
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Entities.Enums;
 
 namespace Gabriels.CRM.BusinessLayer.Entities.Account
 {

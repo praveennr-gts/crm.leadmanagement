@@ -9,7 +9,6 @@ using Gabriels.CRM.BusinessLayer.MessageCenter;
 using Gabriels.CRM.BusinessLayer.Teams;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
-using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.LeadCore.Utilities;
@@ -25,6 +24,8 @@ using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.ajax
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	public class UserHandler : AjaxHandler, IReadOnlySessionState
 	{
 		internal const string GetTeamAgentsByTeamId = "GetTeamAgentsByTeamId";

@@ -17,12 +17,13 @@ using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BusinessLayer.Listings.Getters;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
-using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	[TestFixture]
 	public class ListingsBLTest
 	{

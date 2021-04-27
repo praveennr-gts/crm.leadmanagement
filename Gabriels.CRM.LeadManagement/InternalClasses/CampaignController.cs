@@ -14,7 +14,9 @@ using System.Linq;
 // ReSharper disable once CheckNamespace
 namespace Gabriels.CRM.LeadManagement
 {
-    [SuppressMessage("ReSharper", "CoVariantArrayConversion")]
+	using Gabriels.CRM.Common.Entities.Enums;
+
+	[SuppressMessage("ReSharper", "CoVariantArrayConversion")]
     public static class CampaignController
     {
         #region Authorization

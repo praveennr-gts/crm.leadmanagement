@@ -1,9 +1,10 @@
 ﻿using System.Collections.Generic;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.DataAccessLayer.Entities.Base;
+using Gabriels.CRM.Common.Entities.Enums;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.Sharing
 {
+
 	public class ShareOptionInfo : IEntity
 	{
 		public ShareType Type { get; set; }

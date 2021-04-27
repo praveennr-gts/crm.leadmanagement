@@ -4,11 +4,12 @@ using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Calendar;
-using Gabriels.CRM.Common.Enums;
 using System;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Calendar
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	[Intercept(InterceptorService.Security)]
 	public interface ICalendarDAL
 	{
