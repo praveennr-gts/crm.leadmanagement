@@ -22,7 +22,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		public string IdTeam { get; set; }
 		public string TeamName { get; set; }
 		public bool IsTeamLeader { get; set; }
-		public bool Active { get; set; }
+		public string Active { get; set; }
 		public string AdminGroup { get; set; }
 		public string AgentDesignation { get; set; }
 		public string AgentFax { get; set; }
