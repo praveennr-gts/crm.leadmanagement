@@ -96,7 +96,13 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 					Price = pocketListingInfo.Price,
 					PricePer = pocketListingInfo.PricePer,
 					PropertyThumbnail = pocketListingInfo.PropertyThumbnail,
-					SqFeetInterior = pocketListingInfo.SqFeetInterior
+					SqFeetInterior = pocketListingInfo.SqFeetInterior,
+					CommentsAlternative = pocketListingInfo.CommentsAlternative,
+					AdvertiserName = pocketListingInfo.AdvertiserName,
+					LotSize = pocketListingInfo.LotSize,
+					OpenHouseDate = pocketListingInfo.OpenHouseDate,
+					OpenHouseDate2 = pocketListingInfo.OpenHouseDate2,
+					UnitAptId = pocketListingInfo.UnitAptId
 				});
 		}
 
@@ -135,8 +141,14 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 					Price = pocketListingInfo.Price,
 					PricePer = pocketListingInfo.PricePer,
 					PropertyThumbnail = pocketListingInfo.PropertyThumbnail,
-					SqFeetInterior = pocketListingInfo.SqFeetInterior
-				});
+					SqFeetInterior = pocketListingInfo.SqFeetInterior,
+					CommentsAlternative = pocketListingInfo.CommentsAlternative,
+					AdvertiserName = pocketListingInfo.AdvertiserName,
+					LotSize = pocketListingInfo.LotSize,
+					OpenHouseDate = pocketListingInfo.OpenHouseDate,
+					OpenHouseDate2 = pocketListingInfo.OpenHouseDate2,
+					UnitAptId = pocketListingInfo.UnitAptId
+			});
 		}
 
 		public async Task<int> DeletePocketListingAsync(int idAppUserContext, int idPocketListing)

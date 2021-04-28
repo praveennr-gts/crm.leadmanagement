@@ -82,7 +82,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 
 					var pocketListing = await _listingsBL.GetPocketListingByIdAsync(id, idAppUserContext);
 					
-					var listing = _mapper.Map<Listing>(pocketListing);
+					var listing = _mapper.Map<Listing>(pocketListing);				
 
 					IEnumerable<ListingAgent> listingAgents = new List<ListingAgent>();
 					if (!string.IsNullOrEmpty(listing.IdAgents))

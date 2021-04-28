@@ -49,7 +49,16 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Listings
 
 		public string Channel { get; set; }
 
-		public string CommentsLong { get; set; } 
+		public string CommentsLong { get; set; }
+		public string CommentsAlternative { get; set; }
+
+		public string AdvertiserName { get; set; }
+		public string LotSize { get; set; }
+
+		public string OpenHouseDate { get; set; }
+		public string OpenHouseDate2 { get; set; }
+
+		public string UnitAptId { get; set; }
 
 		public string ContactEmail { get; set; } 
 

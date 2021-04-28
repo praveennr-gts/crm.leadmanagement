@@ -14,15 +14,38 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 		public PocketListingInfoToPocketListingMapperProfile()
 		{
 			CreateMap<PocketListingInfo, PocketListing>()
-				.ForMember(dst => dst.CommentsShort, map => map.MapFrom(src => string.Empty)) // we can cut something out from long?
-				.ForMember(dst => dst.CommentsAlternative, map => map.MapFrom(src => string.Empty))
-				.ForMember(dst => dst.AdvertiserName, map => map.MapFrom(src => string.Empty))
+				.ForMember(dst => dst.CommentsShort, map => map.MapFrom(
+					(src, dest, result) =>
+					{
+						// 	truncate at the end of the word
+						string tempComments = src.CommentsLong;
+						int maxlength = 200;
+						if (tempComments == null || tempComments.Length < maxlength || tempComments.IndexOf(" ", maxlength) == -1)
+						{
+							return tempComments;
+						}
+						return tempComments.Substring(0, tempComments.IndexOf(" ", maxlength));
+					})) 
+				.ForMember(dst => dst.CommentsAlternative, map => map.MapFrom(src => src.CommentsAlternative ?? string.Empty))
+				.ForMember(dst => dst.CommentsAlternativeShort, map => map.MapFrom(
+					(src, dest, result) =>
+					{
+						// 	truncate at the end of the word
+						string tempComments = src.CommentsAlternative;
+						int maxlength = 200;
+						if (tempComments == null || tempComments.Length < maxlength || tempComments.IndexOf(" ", maxlength) == -1)
+						{
+							return tempComments;
+						}
+						return tempComments.Substring(0, tempComments.IndexOf(" ", maxlength));
+					}))
+				.ForMember(dst => dst.AdvertiserName, map => map.MapFrom(src => src.AdvertiserName ?? string.Empty))
 				.ForMember(dst => dst.IdMLS, map => map.MapFrom(src => string.Empty))
-				.ForMember(dst => dst.LotSizeDisplay, map => map.MapFrom(src => string.Empty))
-				.ForMember(dst => dst.OpenHouseDate, map => map.MapFrom(src => string.Empty))
+				.ForMember(dst => dst.LotSizeDisplay, map => map.MapFrom(src => src.LotSize ?? string.Empty))
+				.ForMember(dst => dst.OpenHouseDate, map => map.MapFrom(src => src.OpenHouseDate ?? string.Empty))
 				.ForMember(dst => dst.OpenHouseDate2, map => map.MapFrom(src => string.Empty))
-				.ForMember(dst => dst.BuiltYear, map => map.MapFrom(src => string.Empty))
-				.ForMember(dst => dst.UnitAptId, map => map.MapFrom(src => string.Empty))		
+				.ForMember(dst => dst.BuiltYear, map => map.MapFrom(src => src.OpenHouseDate2 ?? string.Empty))
+				.ForMember(dst => dst.UnitAptId, map => map.MapFrom(src => src.UnitAptId ?? string.Empty))		
 				
 				.ForMember(dst => dst.VideoTour, map => map.MapFrom(src => string.Empty))
 				.ForMember(dst => dst.VirtualTour, map => map.MapFrom(src => string.Empty))

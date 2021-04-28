@@ -61,7 +61,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Listings
 
 		public string CommentsLong { get; set; }
 
-		public string CommentsShort { get; set; }
+		public string CommentsShort { get; set; }		
 
 		public string ContactEmail { get; set; }
 
@@ -113,10 +113,11 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Listings
 
 		public string CommentsAlternative { get; set; }
 
+		public string CommentsAlternativeShort { get; set; }
+
 		public string BuiltYear { get; set; }
 
 		public string UnitAptId { get; set; }
-
 
 	}
 }

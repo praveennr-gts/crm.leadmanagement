@@ -53,8 +53,14 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.SqFeetInterior, map => map.MapFrom(src => src.SqFeetInteriorDisplay))
 				.ForMember(dst => dst.Price, map => map.MapFrom(src => src.PriceUnformatted))
 				.ForMember(dst => dst.PricePer, map => map.MapFrom(src => src.PricePer))
-				.ForMember(dst => dst.PropertyThumbnail, map => map.MapFrom(src => src.PropertyThumbnail));
-
+				.ForMember(dst => dst.PropertyThumbnail, map => map.MapFrom(src => src.PropertyThumbnail))
+				.ForMember(dst => dst.CommentsLong, map => map.MapFrom(src => src.CommentsLong))
+				.ForMember(dst => dst.CommentsAlternative, map => map.MapFrom(src => src.CommentsAlternative))
+				.ForMember(dst => dst.AdvertiserName, map => map.MapFrom(src => src.AdvertiserName))
+				.ForMember(dst => dst.LotSize, map => map.MapFrom(src => src.LotSizeDisplay))
+				.ForMember(dst => dst.OpenHouseDate, map => map.MapFrom(src => src.OpenHouseDate))
+				.ForMember(dst => dst.OpenHouseDate2, map => map.MapFrom(src => src.OpenHouseDate2))
+				.ForMember(dst => dst.UnitAptId, map => map.MapFrom(src => src.UnitAptId));
 		}
 	}
 }
