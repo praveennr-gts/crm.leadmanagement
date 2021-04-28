@@ -144,7 +144,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				new
 				{
 					IdAppUserContext = idAppUserContext,
-					IdListsing = idPocketListing
+					IdListing = idPocketListing
 				});
 		}
 		public async Task<IEnumerable<ListingExpenseCategoryInfo>> GetListingExpenseCategoriesByIdWebsiteAsync(
