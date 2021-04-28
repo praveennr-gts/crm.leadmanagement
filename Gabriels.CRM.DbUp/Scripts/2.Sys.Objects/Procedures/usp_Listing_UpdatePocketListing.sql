@@ -30,7 +30,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_UpdatePocketListing] @IdAppUserCont
 	,@LifeStyle NVARCHAR(4000) = NULL
 	,@DataSourceType VARCHAR(200) = NULL
 	,@PropertyType NVARCHAR(200) = NULL
-	,@ExpirationDate DATETIME = NULL
+	,@ExpirationDate NVARCHAR(300) = NULL
 	,@IdWeb NVARCHAR(200) = NULL
 	,@Price VARCHAR(100) = NULL
 	,@PricePer VARCHAR(100) = NULL
@@ -47,22 +47,35 @@ BEGIN
 		,@IdAgent VARCHAR(50)
 		,@AllowBrokerListingAccess INT = 0
 		,@AccountHierarchy NVARCHAR(200)
+		,@RecordType INT
+		,@IdWebsite INT
 
 	----------------------------------------------------------------
 	-- Get Account Details
 	----------------------------------------------------------------
 	SELECT @IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
-		,@IdAgent = CASE 
-			WHEN RecordType = 2
-				THEN IdAgent
-			ELSE NULL
-			END
+		,@IdAgent = IdAgent
+		,@RecordType = RecordType
 		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.vw_AppUser_AppUserContexts
 	WHERE IdAppUserContext = @IdAppUserContext
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
+
+	SELECT @IdWebsite = ClientIdWebSite
+	FROM Cache_ParentAccounts
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
+	IF @RecordType = 2
+	BEGIN
+		SET @IdAgent = @IdWebsite + '-a-' + @IdAgent
+	END
+	ELSE
+	BEGIN
+		SET @IdAgent = ''
+	END
 
 	----------------------------------------------------------------
 	-- Get Broker Pocket Listing Access Setting
@@ -100,7 +113,7 @@ BEGIN
 			,CommentsLong = ISNULL(@CommentsLong, CommentsLong)
 			,Price = ISNULL(@Price, Price)
 			,PricePer = ISNULL(@PricePer, PricePer)
-			,ExpirationDate = ISNULL(@ExpirationDate, ExpirationDate)
+			,ExpirationDate = ISNULL(CONVERT(DATETIME, @ExpirationDate), ExpirationDate)
 			,Category = ISNULL(@Category, Category)
 			,ContactName = ISNULL(@ContactName, ContactName)
 			,ContactEmail = ISNULL(@ContactEmail, ContactEmail)

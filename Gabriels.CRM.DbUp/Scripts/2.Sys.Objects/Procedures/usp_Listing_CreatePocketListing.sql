@@ -28,7 +28,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_CreatePocketListing] @IdAppUserCont
 	,@LifeStyle NVARCHAR(4000) = NULL
 	,@DataSourceType VARCHAR(200) = NULL
 	,@PropertyType NVARCHAR(200) = NULL
-	,@ExpirationDate DATETIME = NULL
+	,@ExpirationDate NVARCHAR(300) = NULL
 	,@IdWeb NVARCHAR(200) = NULL
 	,@Price VARCHAR(100) = NULL
 	,@PricePer VARCHAR(100) = NULL
@@ -40,17 +40,30 @@ BEGIN
 		,@IdAccountGroup INT
 		,@IdAccount INT
 		,@IdAgent VARCHAR(50)
+		,@RecordType INT
+		,@IdWebsite INT
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAgent = IdAgent
+		,@RecordType = RecordType
 	FROM dbo.AppUser_Contexts
 	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @AccountHierarchy = AccountHierarchy
+		,@IdWebsite = ClientIdWebSite
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
+
+	IF @RecordType = 2
+	BEGIN
+		SET @IdAgent = @IdWebsite + '-a-' + @IdAgent
+	END
+	ELSE
+	BEGIN
+		SET @IdAgent = ''
+	END
 
 	INSERT INTO dbo.Listing_PocketListing (
 		IdAccountGroup
@@ -116,7 +129,7 @@ BEGIN
 		,@CommentsLong
 		,@Price
 		,@PricePer
-		,@ExpirationDate
+		,CONVERT(DATETIME, @ExpirationDate)
 		,@Category
 		,@ContactName
 		,@ContactEmail
