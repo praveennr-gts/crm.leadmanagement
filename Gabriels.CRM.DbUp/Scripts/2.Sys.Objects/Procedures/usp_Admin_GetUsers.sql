@@ -12,7 +12,7 @@ ALTER PROCEDURE [dbo].[usp_Admin_GetUsers] @IdAppUserContext INT
 	,@IdUserStatus INT = NULL
 	,@SearchTerm VARCHAR(128) = NULL
 	,@RecordsFrom INT = 0
-	,@RecordsTo INT = 10000
+	,@RecordsTo INT = 10
 	,@OrderBy NVARCHAR(64) = NULL
 	,@OrderAscending BIT = 1
 	,@IdCompany INT = NULL
