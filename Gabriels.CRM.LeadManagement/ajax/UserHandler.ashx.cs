@@ -70,7 +70,7 @@ namespace LeadManagement.ajax
 		private const string PushMessage = "PushMessage";
 		private const string GetTempAuthenticationToken = "GetTempAuthenticationToken";
 		private const string UpdateAppUser = "UpdateAppUser";
-		private const string UpdateBulkUserStatus = "UpdateUserStatus";
+		private const string UpdateBulkUserStatus = "UpdateBulkUserStatus";
 		private const string ViewAllUsers = "ViewAllUsers";
 		private const string GetUserRoles = "GetUserRoles";
 		private const string GetOffices = "GetOffices";
@@ -639,17 +639,17 @@ namespace LeadManagement.ajax
 							};
 						}
 
-						var active = ActionParameters.GetBoolorNull("Active");
-						if (active == null)
+						var activate = ActionParameters.GetBoolorNull("Activate");
+						if (activate == null)
 						{
 							return new ProcessActionResult
 							{
 								Status = false,
-								Message = "Invalid 'Active' parameter."
+								Message = "Invalid 'Activate' parameter."
 							};
 						}
 
-						var success = await AccountBL.UpdateBulkUserStatusAsync(idAppUsers, (bool)active);
+						var success = await AccountBL.UpdateBulkUserStatusAsync(idAppUsers, (bool)activate);
 
 						return new ProcessActionResult
 						{

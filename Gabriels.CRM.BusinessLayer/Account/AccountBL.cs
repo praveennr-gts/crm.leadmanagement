@@ -572,10 +572,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return null;
 		}
 
-		public async Task<bool> UpdateBulkUserStatusAsync(IEnumerable<IntValue> idAppUsers, bool active)
+		public async Task<bool> UpdateBulkUserStatusAsync(IEnumerable<IntValue> idAppUsers, bool activate)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			return await _accountDAL.UpdateBulkUserStatusAsync(currentUser.CurrentContext.IdAppUserContext, Mapper.Map<IEnumerable<IntValueInfo>>(idAppUsers?.ToList() ?? new List<IntValue>()), active) > 0;
+			return await _accountDAL.UpdateBulkUserStatusAsync(currentUser.CurrentContext.IdAppUserContext, Mapper.Map<IEnumerable<IntValueInfo>>(idAppUsers?.ToList() ?? new List<IntValue>()), activate) > 0;
 		}
 
 		internal async Task<bool> SendUserConfirmationEmail(int idAppUserContext, string username, string userEmail,

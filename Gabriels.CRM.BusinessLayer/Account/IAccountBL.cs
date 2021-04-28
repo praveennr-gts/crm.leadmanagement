@@ -114,7 +114,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<AppUser> UpdateAppUserSync(int idAppUserPassed, bool active, string password, bool sendNotification);
 
-		Task<bool> UpdateBulkUserStatusAsync(IEnumerable<IntValue> idAppUsers, bool active);
+		Task<bool> UpdateBulkUserStatusAsync(IEnumerable<IntValue> idAppUsers, bool activate);
 
 		string GetLoginFromEmailUrl(ApplicationUser appUser);
 

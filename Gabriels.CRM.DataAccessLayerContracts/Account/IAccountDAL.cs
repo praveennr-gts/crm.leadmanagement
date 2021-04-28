@@ -111,7 +111,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 		
 		Task<AppUserInfo> UpdateAppUserSync(int loggedIdAppUserContext, int idAppUserPassed, bool active, string password);
 
-		Task<int> UpdateBulkUserStatusAsync(int loggedIdAppUserContext, IEnumerable<IntValueInfo> idAppUsers, bool active);
+		Task<int> UpdateBulkUserStatusAsync(int loggedIdAppUserContext, IEnumerable<IntValueInfo> idAppUsers, bool activate);
 
 		Task<int> AddEmailNotification(int idAppUserContext, int idNotificationType, string notificationData, string comments);
 
