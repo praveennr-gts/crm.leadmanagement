@@ -9,6 +9,7 @@ namespace Gabriels.CRM.BusinessLayer.Views
 		public ViewsMapperProfile()
 		{
 			CreateMap<FeatureFlagInfo, FeatureFlag>();
+
 			CreateMap<ViewFeatureFlagsInfo, ViewFeatureFlags>();
 		}
 	}

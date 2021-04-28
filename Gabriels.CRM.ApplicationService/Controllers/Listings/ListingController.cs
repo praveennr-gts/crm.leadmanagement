@@ -6,7 +6,6 @@ using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
-using Gabriels.CRM.Common.Enums;
 using log4net;
 using System;
 using System.Collections.Generic;
@@ -17,10 +16,13 @@ using System.Web.Http;
 using Gabriels.CRM.ApplicationService.Enums;
 using Gabriels.CRM.ApplicationService.Models.Listings;
 using Gabriels.CRM.ApplicationService.Responses;
+using Gabriels.CRM.Common.Entities.Configuration;
 using ListingsMapperProfile = Gabriels.CRM.ApplicationService.Mappers.ListingsMapperProfile;
 
 namespace Gabriels.CRM.ApplicationService.Controllers
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	public class ListingController : ApiController
 	{
 		private static readonly ILog Logger = LogManager.GetLogger("ApplicationServiceExceptionLogger");
@@ -38,7 +40,6 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			var mapperConfiguration = new MapperConfiguration(cfg =>
 			{
 				cfg.AddProfile(listingProfile);
-				cfg.ValidateInlineMaps = false;
 			});
 
 			_mapper = mapperConfiguration.CreateMapper();
@@ -455,7 +456,11 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				"media.photos",
 				"media.virtualTour",
 				"media.virtualTour3D",
-				"media.videoTour"
+				"media.videoTour",
+				"features.propertyType",
+				"features.baths.full",
+				"features.baths.partial",
+				"features.bedrooms"
 			};
 
 			return !string.IsNullOrEmpty(recordAttributes)

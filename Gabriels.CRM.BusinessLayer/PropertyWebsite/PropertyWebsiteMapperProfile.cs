@@ -16,12 +16,9 @@ namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 		public PropertyWebsiteMapperProfile()
 		{
 			CreateMap<PropertyWebsiteDataInfo, PropertyWebsiteData>()
-				.ForMember(dst => dst.DateCreated,
-					map => map.ResolveUsing(src => src.DateCreated.ToString(CultureInfo.InvariantCulture)))
-				.ForMember(dst => dst.DateExpired,
-					map => map.ResolveUsing(src => src.DateExpired.HasValue ? src.DateExpired.Value.ToString(CultureInfo.InvariantCulture) : null))
-				.ForMember(dst => dst.RenewedDate,
-					map => map.ResolveUsing(src => src.RenewedDate.HasValue ? src.RenewedDate.Value.ToString(CultureInfo.InvariantCulture) : null));
+				.ForMember(dst => dst.DateCreated, map => map.MapFrom(src => src.DateCreated.ToString(CultureInfo.InvariantCulture)))
+				.ForMember(dst => dst.DateExpired, map => map.MapFrom(src => src.DateExpired.HasValue ? src.DateExpired.Value.ToString(CultureInfo.InvariantCulture) : null))
+				.ForMember(dst => dst.RenewedDate, map => map.MapFrom(src => src.RenewedDate.HasValue ? src.RenewedDate.Value.ToString(CultureInfo.InvariantCulture) : null));
 
 			CreateMap<PropertyWebsiteThemeInfo, PropertyWebsiteTheme>();
 		}

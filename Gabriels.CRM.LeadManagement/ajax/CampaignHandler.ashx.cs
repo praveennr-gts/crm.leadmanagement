@@ -20,6 +20,8 @@ using Gabriels.CRM.BusinessLayer.Entities.Campaigns;
 
 namespace LeadManagement.ajax
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	public class CampaignHandler : AjaxHandler
 	{
 		private const string UpdateCampaignScheduledDateTime = "UpdateCampaignScheduledDateTime";

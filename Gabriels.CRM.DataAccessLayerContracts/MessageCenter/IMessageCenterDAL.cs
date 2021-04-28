@@ -2,12 +2,13 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
-using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.MessageCenter;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.MessageCenter
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	[Intercept(InterceptorService.Security)]
 	public interface IMessageCenterDAL
 	{

@@ -1,5 +1,4 @@
 ﻿using System;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
@@ -12,13 +11,15 @@ using Nest;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Linq;
-using Gabriels.CRM.Common.Enums;
+using Gabriels.CRM.Common.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayerContracts.ListingSearch;
 using Newtonsoft.Json.Linq;
 
 namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	internal class ListingSearchFiltersDAL : BaseDataAccessLayer, IListingSearchFiltersDAL
 	{
 		private readonly IListingSearchFilterProvider _listingSearchFilterProvider;

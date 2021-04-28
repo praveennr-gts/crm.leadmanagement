@@ -6,12 +6,12 @@ using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
-using Gabriels.CRM.Common.Enums;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	[Intercept(InterceptorService.Security)]
 	public interface IListingsDAL
 	{

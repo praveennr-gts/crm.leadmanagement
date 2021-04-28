@@ -11,6 +11,7 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 			CreateMap<CustomerInfo, Customer>();
 			CreateMap<LeadFlagInfo, LeadsFlag>();
 			CreateMap<PortfolioUserInfo, PortfolioUser>();
+			CreateMap<GTSCustomerLaunchStatusInfo, GTSCustomerLaunchStatus>();
 		}
 	}
 }

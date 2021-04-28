@@ -137,21 +137,16 @@
     <Compile Include="Contacts\ContactTag.cs" />
     <Compile Include="Contacts\Validator.cs" />
     <Compile Include="Contacts\WidgetsStats.cs" />
-    <Compile Include="DataMiddleware\ConnectionDetails.cs" />
     <Compile Include="Deals\Deal.cs" />
     <Compile Include="Deals\DealSide.cs" />
     <Compile Include="Deals\DealStatus.cs" />
     <Compile Include="Deals\DealType.cs" />
     <Compile Include="DX\LocationSuggestResult.cs" />
     <Compile Include="Enums\ContactTypes.cs" />
-    <Compile Include="Enums\CustomFilter.cs" />
     <Compile Include="Enums\FileType.cs" />
     <Compile Include="Enums\ListingFilterType.cs" />
-    <Compile Include="Enums\ListingsQueryType.cs" />
-    <Compile Include="Configuration\MetaTypeValue.cs" />
-    <Compile Include="Enums\PipelineType.cs" />
-    <Compile Include="Enums\ShareType.cs" />
     <Compile Include="Enums\SyncProviderType.cs" />
+    <Compile Include="Enums\WorkflowStatus.cs" />
     <Compile Include="Files\UploadedProtectedFile.cs" />
     <Compile Include="EWS\CrmContact.cs" />
     <Compile Include="Files\UploadedFile.cs" />
@@ -299,10 +294,15 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json">
-      <Version>12.0.2</Version>
+      <Version>13.0.1</Version>
     </PackageReference>
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <ProjectReference Include="..\Gabriels.CRM.Common.Entities\Gabriels.CRM.Common.Entities.csproj">
+      <Project>{99535502-A0A7-4C5B-A6F9-FF839DF70E7D}</Project>
+      <Name>Gabriels.CRM.Common.Entities</Name>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Calendar;
-using Gabriels.CRM.Common.Enums;
 
 namespace Gabriels.CRM.BusinessLayer.Calendar
 {

@@ -45,6 +45,15 @@ namespace Gabriels.CRM.LeadService.Entities
 		public string Channel { get; set; }
 
 		[DataMember]
+		public string PropertyType { get; set; }
+
+		[DataMember]
+		public string Bedroom { get; set; }
+
+		[DataMember]
+		public string Bathroom { get; set; }
+
+		[DataMember]
 		public decimal? ListingPrice { get; set; }
 
 		[DataMember]

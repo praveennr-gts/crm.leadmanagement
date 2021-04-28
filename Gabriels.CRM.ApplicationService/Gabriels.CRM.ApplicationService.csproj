@@ -135,6 +135,10 @@
       <Project>{a53d32b7-ce44-4684-a859-750d3044673d}</Project>
       <Name>Gabriels.CRM.BusinessLayer</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.Common.Entities\Gabriels.CRM.Common.Entities.csproj">
+      <Project>{99535502-A0A7-4C5B-A6F9-FF839DF70E7D}</Project>
+      <Name>Gabriels.CRM.Common.Entities</Name>
+    </ProjectReference>
     <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj">
       <Project>{0022d314-5981-46a1-930c-283aaf554ecb}</Project>
       <Name>Gabriels.CRM.Common</Name>
@@ -167,7 +171,7 @@
       <Version>6.0.1</Version>
     </PackageReference>
     <PackageReference Include="AutoMapper">
-      <Version>6.2.2</Version>
+      <Version>10.1.1</Version>
     </PackageReference>
     <PackageReference Include="log4net.ElasticSearch">
       <Version>2.5.0</Version>
@@ -188,7 +192,7 @@
       <Version>2.8.3</Version>
     </PackageReference>
     <PackageReference Include="Newtonsoft.Json">
-      <Version>12.0.2</Version>
+      <Version>13.0.1</Version>
     </PackageReference>
     <PackageReference Include="WebGrease">
       <Version>1.6.0</Version>

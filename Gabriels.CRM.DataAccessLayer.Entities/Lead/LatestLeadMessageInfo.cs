@@ -1,6 +1,4 @@
-﻿using Gabriels.CRM.BusinessLayer.Entities.Enums;
-
-namespace Gabriels.CRM.DataAccessLayer.Entities.Lead
+﻿namespace Gabriels.CRM.DataAccessLayer.Entities.Lead
 {
 	public class LatestLeadMessageInfo
 	{

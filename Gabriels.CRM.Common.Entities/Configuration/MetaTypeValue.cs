@@ -1,4 +1,4 @@
-﻿namespace Gabriels.CRM.BusinessLayer.Entities.Enums
+﻿namespace Gabriels.CRM.Common.Entities.Configuration
 {
 	public static class MetaTypeValue
 	{
