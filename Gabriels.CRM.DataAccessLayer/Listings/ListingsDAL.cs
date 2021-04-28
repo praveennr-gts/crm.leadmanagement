@@ -105,7 +105,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				new
 				{
 					IdAppUserContext = idAppUserContext,
-					IdListsing = pocketListingInfo.IdPocketListing,
+					IdListing = pocketListingInfo.IdPocketListing,
 					AddrCity = pocketListingInfo.AddrCity,
 					AddrCountry = pocketListingInfo.AddrCountry,
 					AddrCounty = pocketListingInfo.AddrCounty,
