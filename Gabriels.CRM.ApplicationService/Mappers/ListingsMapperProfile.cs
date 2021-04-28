@@ -21,6 +21,18 @@ namespace Gabriels.CRM.ApplicationService.Mappers
 				.ForMember(dst => dst.Price, map => map.MapFrom(src => src.PriceUnformatted))
 				.ForMember(dst => dst.RealEstateTaxAnnual, map => map.MapFrom(src => src.RealEstateTaxAnnualUnformatted))
 				.ForMember(dst => dst.RealEstateTaxMonthly, map => map.MapFrom(src => src.RealEstateTaxMonthlyUnformatted));
-		}
+
+			CreateMap<BusinessLayer.Entities.Listings.PocketListing, Listing>()
+				.ForMember(dst => dst.Photos,
+					map => map.MapFrom(src => string.Empty))
+				.ForMember(dst => dst.PhotosUrlEncoded,
+					map => map.MapFrom(src => string.Empty))
+				.ForMember(dst => dst.Price, map =>
+					map.MapFrom(src => src.PriceUnformatted))
+				.ForMember(dst => dst.RealEstateTaxAnnual, map =>
+					map.MapFrom(src => string.Empty))
+				.ForMember(dst => dst.RealEstateTaxMonthly, map =>
+					map.MapFrom(src => string.Empty));
+				}
 	}
 }

@@ -43,6 +43,7 @@ namespace LeadManagement.ajax
 		internal const string UpdatePocketListing = "UpdatePocketListing";
 		internal const string GetPropertyWebsite = "GetPropertyWebsite";
 		internal const string EnhanceListing = "EnhanceListing";
+		internal const string GetListingMultimedia = "GetListingMultimedia";
 
 		private const string GetListingExpenseCategories = "GetListingExpenseCategories";
 		private const string AddRemoveListingForCrossMarketing = "AddRemoveListingForCrossMarketing";
@@ -919,9 +920,27 @@ namespace LeadManagement.ajax
 							currentUser.CurrentContext.AccountHierarchy, currentUser.CurrentContext.IdAccountGroup, currentUser.CurrentContext.IdAccount,
 							currentUser.Website.IdWebsite, currentUser.ListingsQueryAccountFilterType);
 
-							var fileServiceUrl = LeadManagementHelper.FileServiceUrl;
+						var pocketListingFilterKeys = new List<string> { "PropertyType", "Channel", "LifeStyle", "DataSourceType" };
+						var pocketListingFilters = new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>();
+						
+						foreach(string filter in pocketListingFilterKeys)
+						{
+							if (filters.Any() && filters.ContainsKey(filter))
+							{
+								List<KeyValuePair<string, string>> temp = new List<KeyValuePair<string, string>>();
+								foreach (KeyValuePair<string, string> keyValue in filters[filter])
+								{
+									temp.Add(new KeyValuePair<string, string>(keyValue.Key,
+									keyValue.Value.Split('|').Length > 1 ? keyValue.Value.Split('|')[0] : keyValue.Value));
+								}
+								pocketListingFilters[filter] = temp;
+							}
+						}
+						
 
-						if (filters.Count > 0)
+						var fileServiceUrl = LeadManagementHelper.FileServiceUrl;
+
+						if (pocketListingFilters.Count > 0)
 						{
 							var context = UserController.GetRenderContext();
 							return new ProcessActionResult
@@ -930,7 +949,7 @@ namespace LeadManagement.ajax
 								Data = new
 								{
 									Listing = pocketListing,
-									Filters = filters,
+									Filters = pocketListingFilters,
 									ServiceUrl = fileServiceUrl,
 									ContactInfo = new
 									{
@@ -1295,33 +1314,13 @@ namespace LeadManagement.ajax
 
 				case AddPocketListing:
 				{
-					var listingInfo = ActionParameters.GetString("listinginfo");
-					var listingInfoDictionary =
-						JsonConvert.DeserializeObject<Dictionary<string, string>>(listingInfo);
-					var idListing = await ListingsBL.CreatePocketListingAsync(
-						listingInfo,
-						listingInfoDictionary.ContainsKey("AddrZip")
-							? listingInfoDictionary["AddrZip"]
-							: string.Empty,
-						listingInfoDictionary.ContainsKey("Address")
-							? listingInfoDictionary["Address"]
-							: string.Empty,
-						listingInfoDictionary.ContainsKey("AddrDisplay")
-							? listingInfoDictionary["AddrDisplay"]
-							: string.Empty,
-						listingInfoDictionary.ContainsKey("AddrCity")
-							? listingInfoDictionary["AddrCity"]
-							: string.Empty,
-						listingInfoDictionary.ContainsKey("AddrState")
-							? listingInfoDictionary["AddrState"]
-							: string.Empty,
-						listingInfoDictionary.ContainsKey("AddrCountry")
-							? listingInfoDictionary["AddrCountry"]
-							: string.Empty,
-						listingInfoDictionary.ContainsKey("Channel")
-							? listingInfoDictionary["Channel"].Split('|').Last().Trim()
-							: string.Empty
-					);
+					
+					var pocketListingData = ActionParameters.GetString("PocketListing");
+					ExceptionLogger.LogInfo(new CRMException($"AddPocketListing JSON [{pocketListingData}]"));
+
+					var pocketListing = (PocketListing)LeadManagementHelper.Deserialize(pocketListingData, typeof(PocketListing));
+					
+					var idListing = await ListingsBL.CreatePocketListingAsync(pocketListing);
 					return new ProcessActionResult
 					{
 						Status = true,
@@ -1331,8 +1330,7 @@ namespace LeadManagement.ajax
 
 				case DeletePocketListing:
 				{
-					status = await ListingsBL.UpdatePocketListingAsync(
-						ActionParameters.GetInt("idlisting"), null, false, null, null, null, null, null, null, null);
+					status = await ListingsBL.DeletePocketListingAsync(ActionParameters.GetInt("idlisting"));
 					return new ProcessActionResult
 					{
 						Status = status,
@@ -1342,35 +1340,12 @@ namespace LeadManagement.ajax
 
 				case UpdatePocketListing:
 				{
-					var listingInfo = ActionParameters.GetString("listinginfo");
-					var listingInfoDictionary =
-						JsonConvert.DeserializeObject<Dictionary<string, string>>(listingInfo);
+					var pocketListingData = ActionParameters.GetString("PocketListing");
+					ExceptionLogger.LogInfo(new CRMException($"UpdatePocketListing JSON [{pocketListingData}]"));
 
-					status = await ListingsBL.UpdatePocketListingAsync(
-						ActionParameters.GetInt("idlisting"),
-						ActionParameters.GetString("listinginfo"),
-						ActionParameters.GetBoolorNull("active"),
-						listingInfoDictionary.ContainsKey("AddrZip")
-							? listingInfoDictionary["AddrZip"]
-							: string.Empty,
-						listingInfoDictionary.ContainsKey("Address")
-							? listingInfoDictionary["Address"]
-							: string.Empty,
-						listingInfoDictionary.ContainsKey("AddrDisplay")
-							? listingInfoDictionary["AddrDisplay"]
-							: string.Empty,
-						listingInfoDictionary.ContainsKey("AddrCity")
-							? listingInfoDictionary["AddrCity"]
-							: string.Empty,
-						listingInfoDictionary.ContainsKey("AddrState")
-							? listingInfoDictionary["AddrState"]
-							: string.Empty,
-						listingInfoDictionary.ContainsKey("AddrCountry")
-							? listingInfoDictionary["AddrCountry"]
-							: string.Empty,
-						listingInfoDictionary.ContainsKey("Channel")
-							? listingInfoDictionary["Channel"].Split('|').Last().Trim()
-							: string.Empty);
+					var pocketListing = (PocketListing)LeadManagementHelper.Deserialize(pocketListingData, typeof(PocketListing));
+
+					status = await ListingsBL.UpdatePocketListingAsync(pocketListing);
 
 					return new ProcessActionResult
 					{
@@ -1801,7 +1776,42 @@ namespace LeadManagement.ajax
 
 					break;
 				}
+				case GetListingMultimedia:
+				{
+						var idListing = ActionParameters.GetString("idlisting");
+						var accountHierarchy = String.IsNullOrEmpty(ActionParameters.GetString("account")) ? currentUser.CurrentContext.AccountHierarchy : ActionParameters.GetString("account");
+						List<string> Photos = new List<string>();
+						List<string> PhotosUrlEncoded = new List<string>();
+						string VirtualTour = "";
+						string VideoTour = "";
+						if (!string.IsNullOrEmpty(idListing))
+						{
+							
+							var multimedia = (await ListingsBL.GetListingMultimediaAsync(accountHierarchy, idListing))?.ToList();
+							if (multimedia != null && multimedia.Any())
+							{
+								Photos = multimedia.Where(p => p.Type == 1).Select(p => p.Path).ToList();
+								
+								var virtualTours = multimedia.Where(p => p.Type == 16).Select(p => p.Path).ToArray();
+								if (virtualTours.Length == 1)
+								{
+									VirtualTour = virtualTours[0];
+								}
 
+								var videos = multimedia.Where(p => p.Type == 32).Select(p => p.Path).ToArray();
+								if (videos.Length == 1)
+								{
+									VideoTour = videos[0];
+								}
+							}
+						}
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = "",
+							Data = new { Photos, VirtualTour, VideoTour }
+						};
+					}
 				case GetMarketPulseData:
 				{
 					if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewMarketPulseData}))
