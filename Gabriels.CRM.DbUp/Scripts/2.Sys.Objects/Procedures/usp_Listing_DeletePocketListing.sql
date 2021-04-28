@@ -8,8 +8,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_DeletePocketListing] @IdAppUserCont
 	,@IdListing INT
 AS
 BEGIN
-	INSERT INTO dbo.Archive_Listing_PocketListing (
-		,IdPocketListing
+	INSERT INTO dbo.Archive_Listing_PocketListing (IdPocketListing
 		,IdAccountGroup
 		,IdAccount
 		,IdAgent
