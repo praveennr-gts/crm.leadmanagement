@@ -106,6 +106,7 @@ BEGIN
 		,@BrokerEmail NVARCHAR(100)
 		,@IdListing_ThirdParty NVARCHAR(50)
 		,@IdAppuser INT
+		,@IdAppuserContext INT
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -363,6 +364,12 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @PrimaryAccount
 
+	SELECT @IdAppuserContext = IdAppuserContext
+	FROM AppUser_Contexts
+	WHERE IdAgent = @ContactIdAgent
+		AND IdAccountGroup = @IdAccountGroup
+		AND RecordType = 2
+
 	-------------------------------------------------------------------------------------------------------------------------  
 	-- Block Spammers  
 	-------------------------------------------------------------------------------------------------------------------------  
@@ -370,6 +377,7 @@ BEGIN
 	EXEC @IsSpam = usp_CRM_CheckSpamRules @IdAccountGroup = @IdAccountGroup
 		,@IdAccount = @PrimaryAccount
 		,@Email = @Email
+		,@IdAppUserContect = @IdAppuserContext
 
 	-----Decker Bullock Email Domains Block  
 	IF EXISTS (
@@ -412,7 +420,8 @@ BEGIN
 		--Generate a string of the list of SP parameters  
 		SET @ParamString = '@IdWebsite = ' + ISNULL(CONVERT(VARCHAR(50), @IdWebsite), 'NULL') + ', ' + '@IdAccount = ' + ISNULL(CONVERT(VARCHAR(50), @IdAccount), 'NULL') + ', ' + '@Name = ' + ISNULL('''' + @Name + '''', 'NULL') + ', ' + '@Email = ' + ISNULL('''
 ' + @Email + '''', 'NULL') + ', ' + '@Phone = ' + ISNULL('''' + @Phone + '''', 'NULL') + ', ' + '@Message = ' + ISNULL('''' + @Message + '''', 'NULL') + ', ' + '@IdRecord = ' + ISNULL('''' + @IdRecord + '''', 'NULL') + ', ' + '@ContactIdAgent = ' + ISNULL('''' + @ContactIdAgent + '''', 'NULL') + ', ' + '@Title = ' + ISNULL('''' + @Title + '''', 'NULL') + ', ' + '@PropertyThumbnail = ' + ISNULL('''' + @PropertyThumbnail + '''', 'NULL') + ', ' + '@Channel = ' + ISNULL('''' + @Channel + '''', 'NULL') + ', ' + '@PropertyLink = ' + ISNULL('''' + @PropertyLink + '''', 'NULL') + ', ' + '@ListingPrice = ' + ISNULL(CONVERT(VARCHAR(50), @ListingPrice), 'NULL') + ', ' + '@SEOUrl = ' + ISNULL('''' + @SEOUrl + '''', 'NULL') + ', ' + '@RecordType = ' + ISNULL(CONVERT(VARCHAR(50), @RecordType), 'NULL') + ', ' + '@RequestDateTime = ' + ISNULL('''' + @RequestDateTime + '''', 'NULL') + ', ' + '@IdUser = ' + 
-			ISNULL(CONVERT(VARCHAR(50), @IdUser), 'NULL') + ', ' + '@IdLeadType = ' + ISNULL(CONVERT(VARCHAR(50), @IdLeadType), 'NULL') + ', ' + '@ExtraInfo = ' + ISNULL('''' + @ExtraInfo + '''', 'NULL') + ', ' + '@LeadFlag = ' + ISNULL('''' + @LeadFlag + '''', 'NULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 'NULL') + ''''
+			ISNULL(CONVERT(VARCHAR(50), @IdUser), 'NULL') + ', ' + '@IdLeadType = ' + ISNULL(CONVERT(VARCHAR(50), @IdLeadType), 'NULL') + ', ' + '@ExtraInfo = ' + ISNULL('''' + @ExtraInfo + '''', 'NULL') + ', ' + '@LeadFlag = ' + ISNULL('''' + @LeadFlag + '''', 'N
+ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 'NULL') + ''''
 
 		--Log the spam request  
 		INSERT INTO Log_SpamRequest (
@@ -1961,7 +1970,6 @@ BEGIN
 	WHERE DateCreated < GETDATE() - 30
 END
 GO
-
 GRANT EXEC
-	ON [dbo].usp_CRM_SaveLead
-	TO [crm]
+	ON [dbo].[usp_CRM_SaveLead]
+	TO [CRM]
