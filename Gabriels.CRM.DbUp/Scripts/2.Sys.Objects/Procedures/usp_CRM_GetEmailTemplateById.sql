@@ -4,7 +4,9 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR
+CREATE
+	OR
+
 ALTER PROCEDURE [dbo].[usp_CRM_GetEmailTemplateById] @IdEmailTemplate INT
 	,@IdAppUserContext INT = NULL
 	,@IdAgents NVarCharTVP READONLY
@@ -96,7 +98,10 @@ BEGIN
 			,PreviewImageUrl
 			,AllowUpdate = CASE 
 				WHEN (
-						CreatedBy = ISNULL(@IdAgent, '')
+						(
+							CreatedBy = ISNULL(@IdAgent, '')
+							AND CEA.IdEmailTemplate IS NULL
+							)
 						OR (
 							CreatedBy = ISNULL(@IdAgent, CreatedBy)
 							AND a.IdEmailTemplateType = 26
@@ -134,6 +139,7 @@ BEGIN
 								OR CML.IsSharedGlobally = 1
 								)
 							)
+						OR (CEA.IdRole = @IdRole)
 						)
 					AND a.IdAccountGroup = @IdAccountGroup
 					AND (
@@ -172,6 +178,7 @@ BEGIN
 		LEFT JOIN Cache_ParentAccounts CPA WITH (NOLOCK) ON RAL.IdAccountGroup = CPA.IdAccountGroup
 			AND RAL.IdAccount = CPA.IdAccount
 		LEFT JOIN CrossMarketing_Listings CML WITH (NOLOCK) ON CML.IdListing = @IdListing
+		LEFT JOIN Configuration_EmailTemplate_AllowUpdate CEA WITH (NOLOCK) ON a.IdEmailTemplate = CEA.IdEmailTemplate
 		WHERE a.IdEmailTemplate = @IdEmailTemplate
 			AND (
 				(
