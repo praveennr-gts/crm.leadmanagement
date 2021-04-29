@@ -1,6 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="..\packages\Microsoft.Net.Compilers.2.8.2\build\Microsoft.Net.Compilers.props" Condition="Exists('..\packages\Microsoft.Net.Compilers.2.8.2\build\Microsoft.Net.Compilers.props')" />
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -454,6 +453,10 @@
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer\Gabriels.CRM.BusinessLayer.csproj">
       <Project>{a53d32b7-ce44-4684-a859-750d3044673d}</Project>
       <Name>Gabriels.CRM.BusinessLayer</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.Common.Entities\Gabriels.CRM.Common.Entities.csproj">
+      <Project>{99535502-A0A7-4C5B-A6F9-FF839DF70E7D}</Project>
+      <Name>Gabriels.CRM.Common.Entities</Name>
     </ProjectReference>
     <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj">
       <Project>{0022d314-5981-46a1-930c-283aaf554ecb}</Project>

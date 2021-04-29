@@ -1,4 +1,4 @@
-﻿namespace Gabriels.CRM.BusinessLayer.Entities.DataMiddleware
+﻿namespace Gabriels.CRM.Common.Entities.DataMiddleware
 {
 	public class ConnectionDetails
 	{

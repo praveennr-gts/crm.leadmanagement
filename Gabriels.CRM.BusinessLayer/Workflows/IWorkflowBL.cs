@@ -6,7 +6,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Gabriels.CRM.Common.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Entities.Enums;
 
 namespace Gabriels.CRM.BusinessLayer.Workflows
 {

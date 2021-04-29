@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Entities.Enums;
 using Nest;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings.Search

@@ -1,5 +1,4 @@
-﻿using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.Common.Logging;
+﻿using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Sharing;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
@@ -10,6 +9,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Gabriels.CRM.Common.Entities.Enums;
 
 namespace Gabriels.CRM.DataAccessLayer.Sharing
 {

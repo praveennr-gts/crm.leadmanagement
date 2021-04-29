@@ -1261,7 +1261,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("usp_AOD_AutomaticReassign   Error [{1}]", strSqlProcedureLog), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("usp_AOD_AutomaticReassign   Error [{0}]", strSqlProcedureLog), ex));
 
             }
             return false;

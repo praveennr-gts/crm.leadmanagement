@@ -16,6 +16,8 @@ using Template = Gabriels.CRM.LeadManagement.Template;
 
 namespace LeadManagement.ajax
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	public class TemplatesHandler : AjaxHandler
 	{
 		private const string GetTemplateDrafts = "GetTemplateDrafts";

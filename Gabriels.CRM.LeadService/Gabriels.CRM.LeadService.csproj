@@ -128,6 +128,10 @@
       <Project>{a53d32b7-ce44-4684-a859-750d3044673d}</Project>
       <Name>Gabriels.CRM.BusinessLayer</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.Common.Entities\Gabriels.CRM.Common.Entities.csproj">
+      <Project>{99535502-a0a7-4c5b-a6f9-ff839df70e7d}</Project>
+      <Name>Gabriels.CRM.Common.Entities</Name>
+    </ProjectReference>
     <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj">
       <Project>{0022D314-5981-46A1-930C-283AAF554ECB}</Project>
       <Name>Gabriels.CRM.Common</Name>
