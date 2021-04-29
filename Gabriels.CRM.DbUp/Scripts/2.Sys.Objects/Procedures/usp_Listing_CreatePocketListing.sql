@@ -141,7 +141,7 @@ BEGIN
 		,@CommentsLong
 		,@Price
 		,@PricePer
-		,CONVERT(DATETIME, @ExpirationDate)
+		,@ExpirationDate
 		,@Category
 		,@ContactName
 		,@ContactEmail

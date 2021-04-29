@@ -41,7 +41,7 @@ BEGIN
 		,CommentsLong NVARCHAR(MAX)
 		,Price VARCHAR(100)
 		,PricePer VARCHAR(100)
-		,ExpirationDate DATETIME
+		,ExpirationDate NVARCHAR(300)
 		,Category NVARCHAR(MAX)
 		,ContactName VARCHAR(100)
 		,ContactEmail VARCHAR(150)
@@ -93,7 +93,7 @@ BEGIN
 		,CommentsLong NVARCHAR(MAX)
 		,Price VARCHAR(100)
 		,PricePer VARCHAR(100)
-		,ExpirationDate DATETIME
+		,ExpirationDate NVARCHAR(300)
 		,Category NVARCHAR(MAX)
 		,ContactName VARCHAR(100)
 		,ContactEmail VARCHAR(150)

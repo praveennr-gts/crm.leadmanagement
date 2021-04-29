@@ -119,7 +119,7 @@ BEGIN
 			,CommentsLong = ISNULL(@CommentsLong, CommentsLong)
 			,Price = ISNULL(@Price, Price)
 			,PricePer = ISNULL(@PricePer, PricePer)
-			,ExpirationDate = ISNULL(CONVERT(DATETIME, @ExpirationDate), ExpirationDate)
+			,ExpirationDate = ISNULL(@ExpirationDate, ExpirationDate)
 			,Category = ISNULL(@Category, Category)
 			,ContactName = ISNULL(@ContactName, ContactName)
 			,ContactEmail = ISNULL(@ContactEmail, ContactEmail)
