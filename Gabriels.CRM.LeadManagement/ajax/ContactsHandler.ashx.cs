@@ -453,7 +453,7 @@ namespace LeadManagement.ajax
 							? ActionParameters.GetBoolorNull("excludeUnengagedContacts") 
 							: null;
 
-					var excludedSpamEmails = FeatureConfiguration.IsFeatureEnabled(FeatureFlags.EnableMarkEmailAsSpam)
+					var excludedSpamEmails = FeatureConfiguration.IsFeatureEnabled(FeatureFlags.EnableMarkEmailAsSpam) && !(ActionParameters.GetBoolorNull("showSpamContacts") ?? false)
 						? await ContactsBL.GetSpamEmailsAsync()
 						: null;				
 

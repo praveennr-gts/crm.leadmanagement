@@ -278,6 +278,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ActivityTypeQuestionAnswersInfo, ActivityTypeQuestionAnswer>().ReverseMap();
 			
 			CreateMap<ActivityQuestionInfo, ActivityQuestion>();
+
+			CreateMap<SpamEmailInfo, SpamEmail>().ReverseMap();
 		}
 	}
 }
