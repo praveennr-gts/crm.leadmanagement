@@ -1762,5 +1762,107 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			Assert.IsNotNull(result);
 		}
 
+		[Test]
+		public async Task Test_GetSpamEmailsWithContactCountAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			contactsDAL.Setup(dal => dal.GetSpamEmailsWithContactCountAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>()))
+				.Returns(Task.FromResult(new Tuple<IEnumerable<SpamEmailInfo>, int>(new List<SpamEmailInfo>(), 0)));
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context() { IdAppUserContext = 1 }
+				});
+
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await contactsBL.GetSpamEmailsWithContactCountAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetSpamEmailsAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			contactsDAL.Setup(dal => dal.GetSpamEmailsAsync(It.IsAny<int>(), It.IsAny<string>()))
+				.Returns(Task.FromResult<IEnumerable<string>>(new List<string>()));
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context() { IdAppUserContext = 1 }
+				});
+
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await contactsBL.GetSpamEmailsAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+
+		[Test]
+		public async Task Test_MarkEmailsAsSpamAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			contactsDAL.Setup(dal => dal.MarkEmailsAsSpamAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<IEnumerable<StringValueInfo>>(), It.IsAny<bool>()))
+				.Returns(Task.FromResult(1));
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context() { IdAppUserContext = 1 }
+				});
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, applicationUserProvider.Object);
+			
+			//Act
+			var result = await contactsBL.MarkEmailsAsSpamAsync(It.IsAny<IEnumerable<StringValue>>(), It.IsAny<bool>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_CheckContactIsSpamAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			contactsDAL.Setup(dal => dal.CheckContactIsSpamAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>()))
+				.Returns(Task.FromResult(1));
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context() { IdAppUserContext = 1 }
+				});
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await contactsBL.CheckContactIsSpamAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
 	}
 }

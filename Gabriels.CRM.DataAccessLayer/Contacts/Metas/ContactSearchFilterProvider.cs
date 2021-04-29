@@ -745,5 +745,24 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		{
 			return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Unengaged).Value(true));
 		}
+
+		public QueryContainer GetExcludedSpamEmailsFilter(IEnumerable<string> excludedSpamEmails)
+		{
+			var spamEmails = excludedSpamEmails?.ToList();
+			if (spamEmails == null || !spamEmails.Any())
+			{
+				return null;
+			}
+
+			return new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(nested => nested.Path(path => path.Emails)
+						.Query(query => query.Term(term => term
+							.Field(field => field.Emails.First().IsPrimary).Value(true)))) &&
+				new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(nested => nested.Path(path => path.Emails)
+						.Query(query => query.Bool(b => b
+							.MustNot(query2 => query2.Terms(term => term
+								.Field(field => field.Emails.First().Email).Terms(spamEmails))))));
+		}
 	}
 }
