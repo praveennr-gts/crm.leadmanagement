@@ -194,10 +194,11 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				Fax = fax,
 				SecondaryEmail = secondaryEmail,
 
-				Videos = (videosInfo ?? new List<ProfileVideoInfo>()).AsTableValuedParameter(TVPType.ProfileVideo, TVPColumnDefinition.ProfileVideoType),
+				ProfileVideos = (videosInfo ?? new List<ProfileVideoInfo>()).AsTableValuedParameter(
+					TVPType.ProfileVideo, TVPColumnDefinition.ProfileVideoType),
 				YoutubeUrl = youtubeUrl,
 				VimeoUrl = vimeoUrl,
-				PinterestUr = pinterestUrl
+				PinterestUrl = pinterestUrl
 			});
 		}
 

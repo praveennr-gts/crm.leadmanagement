@@ -1412,7 +1412,7 @@ namespace LeadManagement.ajax
 				AgentLogo = user.AgentLogo,
 				Bio = user.Bio,
 				SecondaryEmail = user.SecondaryEmail,
-				Video = user.Videos,
+				Video = user.ProfileVideos,
 				YoutubeUrl = user.YoutubeUrl,
 				VimeoUrl = user.VimeoUrl,
 				PinterestUrl = user.PinterestUrl,

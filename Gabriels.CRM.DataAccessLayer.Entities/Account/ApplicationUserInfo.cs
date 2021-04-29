@@ -114,7 +114,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 
 		public string SecondaryEmail { get; set; }
 
-		public List<ProfileVideoInfo> Videos { get; set; }
+		public List<ProfileVideoInfo> ProfileVideos { get; set; }
 
 		public string YoutubeUrl { get; set; }
 
