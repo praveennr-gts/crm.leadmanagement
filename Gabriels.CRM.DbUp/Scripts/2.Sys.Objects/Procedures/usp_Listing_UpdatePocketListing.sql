@@ -35,7 +35,13 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_UpdatePocketListing] @IdAppUserCont
 	,@Price VARCHAR(100) = NULL
 	,@PricePer VARCHAR(100) = NULL
 	,@PropertyThumbnail NVARCHAR(600) = NULL
-	,@SqFeetInterior VARCHAR(100) = NULL
+	,@SqFeetInterior NVARCHAR(100) = NULL
+	,@CommentsAlternative VARCHAR(MAX) = NULL
+	,@AdvertiserName NVARCHAR(200) = NULL
+	,@LotSize NVARCHAR(100) = NULL
+	,@OpenHouseDate NVARCHAR(300) = NULL
+	,@OpenHouseDate2 NVARCHAR(300) = NULL
+	,@UnitAptId NVARCHAR(300)  = NULL
 AS
 BEGIN
 	--06/17/15: CLM-1194 - Mauritius SIR would like Agents to be able to access Pocket Listings created by Brokers also
@@ -123,6 +129,12 @@ BEGIN
 			,DataSourceType = ISNULL(@DataSourceType, DataSourceType)
 			,LifeStyle = ISNULL(@LifeStyle, LifeStyle)
 			,DateLastUpdated = GETDATE()
+			,CommentsAlternative = ISNULL(@CommentsAlternative, CommentsAlternative)
+			,AdvertiserName = ISNULL(@AdvertiserName, AdvertiserName)
+			,LotSize = ISNULL(@LotSize, LotSize)
+			,OpenHouseDate = ISNULL(@OpenHouseDate, OpenHouseDate)
+			,OpenHouseDate2 = ISNULL(@OpenHouseDate2, OpenHouseDate2)
+			,UnitAptId = ISNULL(@UnitAptId, UnitAptId)
 		WHERE (
 				IdAccount = @IdAccount
 				OR @IdAccount = 0

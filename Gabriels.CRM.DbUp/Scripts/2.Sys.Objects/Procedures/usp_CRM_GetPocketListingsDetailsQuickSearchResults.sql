@@ -4,12 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetPocketListingsDetailsQuickSearchResults') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetPocketListingsDetailsQuickSearchResults
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetPocketListingsDetailsQuickSearchResults]
-	@IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetPocketListingsDetailsQuickSearchResults] @IdAppUserContext INT
 	,@SearchTerm VARCHAR(30)
 	,@ResultCount INT = 5
 AS
@@ -36,7 +31,7 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	SELECT TOP (@ResultCount) ISNULL(dbo.[udf_CRM_GetExtraInfoKeyValue_AddressPocket](listinginfo, 'addrdisplay'), '') AS Title
+	SELECT TOP (@ResultCount) ISNULL(AddrDisplay, '') AS Title
 		,'' AS Subtitle
 		,IdPocketListing AS Id
 	FROM Listing_PocketListing WITH (NOLOCK)
@@ -50,7 +45,7 @@ BEGIN
 			OR @IdAccount = 0
 			OR AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
-		AND dbo.[udf_CRM_GetExtraInfoKeyValue_AddressPocket](listinginfo, 'addrdisplay') LIKE '%' + @SearchTerm + '%'
+		AND AddrDisplay LIKE '%' + @SearchTerm + '%'
 END
 GO
 

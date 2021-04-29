@@ -33,7 +33,13 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_CreatePocketListing] @IdAppUserCont
 	,@Price VARCHAR(100) = NULL
 	,@PricePer VARCHAR(100) = NULL
 	,@PropertyThumbnail NVARCHAR(600) = NULL
-	,@SqFeetInterior VARCHAR(100) = NULL
+	,@SqFeetInterior NVARCHAR(100) = NULL
+	,@CommentsAlternative VARCHAR(MAX) = NULL
+	,@AdvertiserName NVARCHAR(200) = NULL
+	,@LotSize NVARCHAR(100) = NULL
+	,@OpenHouseDate NVARCHAR(300) = NULL
+	,@OpenHouseDate2 NVARCHAR(300) = NULL
+	,@UnitAptId NVARCHAR(300)  = NULL
 AS
 BEGIN
 	DECLARE @AccountHierarchy NVARCHAR(200)
@@ -102,6 +108,12 @@ BEGIN
 		,LifeStyle
 		,DateCreated
 		,DateLastUpdated
+		,CommentsAlternative
+		,AdvertiserName
+		,LotSize
+		,OpenHouseDate  
+		,OpenHouseDate2
+        ,UnitAptId 
 		)
 	VALUES (
 		@IdAccountGroup
@@ -140,6 +152,12 @@ BEGIN
 		,@LifeStyle
 		,GETDATE()
 		,GETDATE()
+		,@CommentsAlternative
+	    ,@AdvertiserName
+	    ,@LotSize
+	    ,@OpenHouseDate
+	    ,@OpenHouseDate2
+	    ,@UnitAptId
 		)
 
 	SELECT SCOPE_IDENTITY() AS IdListing

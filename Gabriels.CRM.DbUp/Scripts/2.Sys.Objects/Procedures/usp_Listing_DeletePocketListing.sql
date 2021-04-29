@@ -45,6 +45,12 @@ BEGIN
 		,LifeStyle
 		,DateCreated
 		,DateLastUpdated
+		,CommentsAlternative
+		,AdvertiserName
+		,LotSize
+		,OpenHouseDate  
+		,OpenHouseDate2
+        ,UnitAptId 
 		,DeletedBy
 		,DateDeleted
 		)
@@ -85,6 +91,12 @@ BEGIN
 		,LifeStyle
 		,DateCreated
 		,DateLastUpdated
+		,CommentsAlternative
+		,AdvertiserName
+		,LotSize
+		,OpenHouseDate  
+		,OpenHouseDate2
+        ,UnitAptId 
 		,@IdAppUserContext
 		,GETDATE()
 	FROM Listing_PocketListing

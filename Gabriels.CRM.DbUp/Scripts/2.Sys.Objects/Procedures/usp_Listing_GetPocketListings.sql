@@ -180,6 +180,12 @@ BEGIN
 		,a.PricePer
 		,a.PropertyThumbnail
 		,a.SqFeetInterior
+		,a.CommentsAlternative
+		,a.AdvertiserName
+		,a.LotSize
+		,a.OpenHouseDate  
+		,a.OpenHouseDate2
+        ,a.UnitAptId 
 	FROM dbo.Listing_PocketListing a WITH (NOLOCK)
 	INNER JOIN #ListingFilteredPocketListing c ON a.IdPocketListing = c.IdPocketListing
 	LEFT JOIN Listing_PocketListingMatch b WITH (NOLOCK) ON a.IdPocketListing = b.IdPocketListing

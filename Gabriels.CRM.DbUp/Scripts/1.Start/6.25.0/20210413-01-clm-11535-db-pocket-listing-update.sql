@@ -37,7 +37,7 @@ BEGIN
 		,Bedroom INT
 		,BathsFull INT
 		,BathsPartial INT
-		,SqFeetInterior VARCHAR(100)
+		,SqFeetInterior NVARCHAR(100)
 		,CommentsLong NVARCHAR(MAX)
 		,Price VARCHAR(100)
 		,PricePer VARCHAR(100)
@@ -54,6 +54,12 @@ BEGIN
 		,Longitude DECIMAL(9, 6)
 		,DateCreated DATETIME
 		,DateLastUpdated DATETIME
+		,CommentsAlternative VARCHAR(MAX)
+		,AdvertiserName NVARCHAR(200)
+		,LotSize NVARCHAR(100)
+		,OpenHouseDate NVARCHAR(300)  
+		,OpenHouseDate2 NVARCHAR(300)
+        ,UnitAptId NVARCHAR(300)  		
 		)
 END
 GO
@@ -83,7 +89,7 @@ BEGIN
 		,Bedroom INT
 		,BathsFull INT
 		,BathsPartial INT
-		,SqFeetInterior VARCHAR(100)
+		,SqFeetInterior NVARCHAR(100)
 		,CommentsLong NVARCHAR(MAX)
 		,Price VARCHAR(100)
 		,PricePer VARCHAR(100)
@@ -100,6 +106,12 @@ BEGIN
 		,Longitude DECIMAL(9, 6)
 		,DateCreated DATETIME
 		,DateLastUpdated DATETIME
+		,CommentsAlternative VARCHAR(MAX)
+		,AdvertiserName NVARCHAR(200)
+		,LotSize NVARCHAR(100)
+		,OpenHouseDate NVARCHAR(300)  
+		,OpenHouseDate2 NVARCHAR(300)
+        ,UnitAptId NVARCHAR(300)
 		,DeletedBy INT
 		,DateDeleted DATETIME
 		)
