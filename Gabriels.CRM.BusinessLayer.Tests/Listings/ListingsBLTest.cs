@@ -589,9 +589,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			
 			listingDAL
 				.Setup(dal => dal.GetPocketListingsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()))
-				.Returns(Task.FromResult((Tuple<IEnumerable<PocketListingInfo>, IEnumerable<int>>) (new
-					Tuple<IEnumerable<PocketListingInfo>, IEnumerable<int>>(new List<PocketListingInfo>(),
-						new List<int>()))));
+				.Returns(Task.FromResult((Tuple<IEnumerable<PocketListingInfo>, int>) (new
+					Tuple<IEnumerable<PocketListingInfo>, int>(new List<PocketListingInfo>(), 0))));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
 			  {

@@ -83,7 +83,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 					BathsPartial = pocketListingInfo.BathsPartial,
 					Bedroom = pocketListingInfo.Bedroom,
 					Category = pocketListingInfo.Category,
-					Channel = pocketListingInfo.AddrCity,
+					Channel = pocketListingInfo.Channel,
 					CommentsLong = pocketListingInfo.CommentsLong,
 					ContactEmail = pocketListingInfo.ContactEmail,
 					ContactName = pocketListingInfo.ContactName,
@@ -206,20 +206,28 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				new {IdAppUserContext = idAppUserContext});
 		}
 
-		public async Task<Tuple<IEnumerable<PocketListingInfo>, IEnumerable<int>>> GetPocketListingsAsync(
-			int idAppUserContext, int recordsFrom, int recordsTo, string showActive,
-			string searchTerm, string orderBy, bool orderAscending)
-			=> await QueryMultipleAsync<PocketListingInfo, int>("usp_Listing_GetPocketListings",
-				new
-				{
-					IdAppUserContext = idAppUserContext,
-					RecordsFrom = recordsFrom,
-					RecordsTo = recordsTo,
-					ShowActive = showActive,
-					SearchTerm = searchTerm,
-					OrderBy = orderBy,
-					OrderAscending = orderAscending
-				});
+		public async Task<Tuple<IEnumerable<PocketListingInfo>, int>> GetPocketListingsAsync(
+			int idAppUserContext, int recordsFrom, int recordsTo, string showActive, string searchTerm, string orderBy, bool orderAscending)
+		{
+
+			System.Diagnostics.Debugger.Launch();
+
+			var result = await QueryMultipleAsync<PocketListingInfo, int>("usp_Listing_GetPocketListings", new
+			{
+				IdAppUserContext = idAppUserContext,
+				   RecordsFrom = recordsFrom,
+				   RecordsTo = recordsTo,
+				   ShowActive = showActive,
+				   SearchTerm = searchTerm,
+				   OrderBy = orderBy,
+				   OrderAscending = orderAscending
+			});
+
+			// var listings = Slapper.AutoMapper.Map<PocketListingInfo>(result.Item1);
+
+			return new Tuple<IEnumerable<PocketListingInfo>, int>(result.Item1, result.Item2.FirstOrDefault());		
+
+		}
 
 		public async Task<PocketListingInfo> GetPocketListingByIdAsync(int idAppUserContext, int idListing)
 		{
@@ -280,6 +288,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 					StartDate = startDate,
 					EndDate = endDate
 				});
+
 		}
 
 		public async Task<string> GetRegionalCorporateAddressAsync(int idAppUserContext)

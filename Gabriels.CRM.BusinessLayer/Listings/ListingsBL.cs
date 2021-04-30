@@ -111,7 +111,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				pocketListings = (List<PocketListing>)Mapper.Map<IEnumerable<PocketListing>>(result.Item1);
 			}
 
-			return new Tuple<List<PocketListing>, int>(pocketListings, result?.Item2.FirstOrDefault() ?? 0);
+			return new Tuple<List<PocketListing>, int>(pocketListings, result.Item2);
 		}
 
 		public async Task<PocketListing> GetPocketListingByIdAsync(int idListing, int idAppUserContext = -1)

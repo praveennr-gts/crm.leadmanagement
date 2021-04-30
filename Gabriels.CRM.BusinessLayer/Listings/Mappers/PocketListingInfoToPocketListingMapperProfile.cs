@@ -43,8 +43,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.IdMLS, map => map.MapFrom(src => string.Empty))
 				.ForMember(dst => dst.LotSizeDisplay, map => map.MapFrom(src => src.LotSize ?? string.Empty))
 				.ForMember(dst => dst.OpenHouseDate, map => map.MapFrom(src => src.OpenHouseDate ?? string.Empty))
-				.ForMember(dst => dst.OpenHouseDate2, map => map.MapFrom(src => string.Empty))
-				.ForMember(dst => dst.BuiltYear, map => map.MapFrom(src => src.OpenHouseDate2 ?? string.Empty))
+				.ForMember(dst => dst.OpenHouseDate2, map => map.MapFrom(src => src.OpenHouseDate2 ?? string.Empty))
+				.ForMember(dst => dst.BuiltYear, map => map.MapFrom(src => string.Empty))
 				.ForMember(dst => dst.UnitAptId, map => map.MapFrom(src => src.UnitAptId ?? string.Empty))		
 				
 				.ForMember(dst => dst.VideoTour, map => map.MapFrom(src => string.Empty))
@@ -140,7 +140,6 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 								if (value > 0) bp = ".5";
 							}
 							return bf + bp;
-
 						}))
 				.ForMember(dst => dst.Bedroom, map => map.MapFrom(src => src.Bedroom ?? string.Empty))
 				.ForMember(dst => dst.Category, map => map.MapFrom(src => src.Category ?? string.Empty))
@@ -149,7 +148,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.ContactEmail, map => map.MapFrom(src => src.ContactEmail ?? string.Empty))
 				.ForMember(dst => dst.ContactName, map => map.MapFrom(src => src.ContactName ?? string.Empty))
 				.ForMember(dst => dst.ContactPhone, map => map.MapFrom(src => src.ContactPhone ?? string.Empty))
-				.ForMember(dst => dst.ExpirationDate, map => map.MapFrom(src => src.ExpirationDate ?? string.Empty)) // these are # of days
+			    .ForMember(dst => dst.ExpirationDate, map => map.MapFrom(src => src.ExpirationDate ?? string.Empty)) // these are # of days
 				.ForMember(dst => dst.Expired, map => map.MapFrom(src => src.Expired))
 				.ForMember(dst => dst.DecodeLifeStyle, map => map.MapFrom(src => src.LifeStyle ?? string.Empty))
 				.ForMember(dst => dst.DecodePropertyType, map => map.MapFrom(src => src.PropertyType ?? string.Empty))
