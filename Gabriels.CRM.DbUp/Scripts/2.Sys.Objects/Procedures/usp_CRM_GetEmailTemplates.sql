@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetEmailTemplates] @IdAppUserContext INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_GetEmailTemplates] @IdAppUserContext INT
 	,@IdEmailTemplateType INT = 20
 	,@SearchTerm VARCHAR(128) = NULL
 	,@IsShared BIT = NULL
@@ -498,6 +501,9 @@ BEGIN
 			,AllowUpdate = CASE 
 				WHEN CreatedBy = ISNULL(@IdAgent, '')
 					AND a.IdAccount = @IdAccount
+					AND CEA.IdEmailTemplate IS NULL
+					THEN 'Y'
+				WHEN CEA.IdRole = @IdRole
 					THEN 'Y'
 				ELSE 'N'
 				END
@@ -534,6 +540,7 @@ BEGIN
 		LEFT JOIN RegionAccountsLink RAL WITH (NOLOCK) ON RAL.IdRegion = ETS.IdRegion
 		LEFT JOIN Cache_ParentAccounts CPA WITH (NOLOCK) ON RAL.IdAccountGroup = CPA.IdAccountGroup
 			AND RAL.IdAccount = CPA.IdAccount
+		LEFT JOIN Configuration_EmailTemplate_AllowUpdate CEA WITH (NOLOCK) ON a.IdEmailTemplate = CEA.IdEmailTemplate
 		WHERE (
 				(
 					(
@@ -777,6 +784,7 @@ BEGIN
 	SELECT ISNULL(MAX(RowNumber), 0) AS TotalResults
 	FROM @DistinctTemplates
 END
+
 GO
 
 GRANT EXEC

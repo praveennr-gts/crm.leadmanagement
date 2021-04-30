@@ -212,5 +212,13 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		
 		Task<IEnumerable<ContactInfo>> GetDeletedContactsAsync(int idAppUserContext, DateTime startDate,
 			DateTime endDate, string idAgent = "");
+
+		Task<Tuple<IEnumerable<SpamEmailInfo>, int>> GetSpamEmailsWithContactCountAsync(int idAppUserContext, string accountHierarchy, int recordsFrom, int recordsTo, string orderBy, bool orderAscending, string searchTerm);
+
+		Task<IEnumerable<string>> GetSpamEmailsAsync(int idAppUserContext, string accountHierarchy);
+
+		Task<int> MarkEmailsAsSpamAsync(int idAppUserContext, string accountHierarchy, IEnumerable<StringValueInfo> emails, bool isSpam);
+
+		Task<int> CheckContactIsSpamAsync(int idAppUserContext, string accountHierarchy, int idContact);
 	}
 }
