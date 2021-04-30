@@ -315,9 +315,9 @@ namespace Gabriels.CRM.LeadManagement
                     return emails.Tables[0].Rows;
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException($"Retrieving Emails for Campaign id {idCampaign} - idContact {idContact} Error "));
+                ExceptionLogger.LogException(new CRMException($"Retrieving Emails for Campaign id {idCampaign} - idContact {idContact} Error ", ex));
             }
 
             return null;
