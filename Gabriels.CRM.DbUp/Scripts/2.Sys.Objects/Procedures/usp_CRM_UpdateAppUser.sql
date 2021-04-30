@@ -131,6 +131,8 @@ BEGIN
 		,PinterestUrl = ISNULL(@PinterestUrl, PinterestUrl)
 	WHERE AuthenticationToken = @AuthenticationToken
 
+	IF EXISTS(SELECT 1 FROM Appuser_Addresses WHERE IdAppuser = @IdAppuser)
+	BEGIN
 	UPDATE AppUser_Addresses 
 	SET Address1 = ISNULL(@Address1, Address1)
 		,Address2 = ISNULL(@Address2, Address2)
@@ -140,13 +142,34 @@ BEGIN
 		,Neighborhood = ISNULL(@Neighborhood, Neighborhood)
 		,Zip = ISNULL(@Zip, Zip)
 	WHERE IdAppuser = @IdAppuser
+	END
 
+	ELSE
+	BEGIN
+		
+		INSERT INTO AppUser_Addresses(IdAppuser,Address1,Address2,Country,[State],City,Neighborhood,Zip)
+		SELECT @IdAppUser,@Address1,@Address2,@Country,@State,@City,@Neighborhood,@Zip
+	END
+
+	IF EXISTS(SELECT 1 FROM AppUser_Phones WHERE IdAppuser = @IdAppuser)
+	BEGIN
 	UPDATE AppUser_Phones 
 	SET OfficePhone = ISNULL(@OfficePhone, OfficePhone)
 		,HomePhone = ISNULL(@HomePhone, HomePhone)
 		,Fax = ISNULL(@Fax, Fax)
 	WHERE IdAppuser = @IdAppuser
+	END
 
+	ELSE
+	BEGIN
+		
+		INSERT INTO AppUser_Phones(IdAppuser,OfficePhone,HomePhone,Fax)
+		SELECT @IdAppUser,@OfficePhone,@HomePhone,@Fax
+
+	END
+
+	IF EXISTS(SELECT 1 FROM AppUser_ProfileVideo WHERE IdAppuser = @IdAppuser)
+	BEGIN
 	UPDATE AppUser_ProfileVideo
 	SET [IdLanguage] = b.[IdLanguage]
 		,[Title] = b.[Title]
@@ -155,6 +178,25 @@ BEGIN
 	FROM AppUser_ProfileVideo a
 	INNER JOIN @ProfileVideos b
 	ON a.[VideoId] = b.[VideoId]
+	WHERE IdAppuser = @IdAppuser
+
+	INSERT INTO AppUser_ProfileVideo(IdAppuser,[VideoId],[IdLanguage],[Title],[PreviewImage],[VideoUrl])
+	SELECT @IdAppUser,a.[VideoId],a.[IdLanguage],a.[Title],a.[PreviewImage],a.[VideoUrl]
+	FROM @ProfileVideos a LEFT JOIN AppUser_ProfileVideo b
+	ON a.[VideoId] = b.[VideoId]
+	WHERE IdAppuser = @IdAppuser
+	AND b.[VideoId] IS NULL
+
+	END
+
+	ELSE
+	BEGIN
+		
+		INSERT INTO AppUser_ProfileVideo(IdAppuser,[VideoId],[IdLanguage],[Title],[PreviewImage],[VideoUrl])
+		SELECT @IdAppUser,[VideoId],[IdLanguage],[Title],[PreviewImage],[VideoUrl]
+		FROM @ProfileVideos
+
+	END
 	
 
 	IF ISNULL(@ProfileImageUrl, '') <> ''
