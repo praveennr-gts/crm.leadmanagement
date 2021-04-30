@@ -31,7 +31,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 								DefaultValueHandling = DefaultValueHandling.Ignore,
 								DateFormatString = DateTimeFormats.ESDateFormatString
 							},
-							resolver => resolver.NamingStrategy = new SnakeCaseNamingStrategy()
+							resolver => resolver.NamingStrategy = new DefaultNamingStrategy()
 						))
 				.DefaultIndex(_elasticSearchConfigurationProvider.GetAlias(type))
 				.DisableDirectStreaming();
