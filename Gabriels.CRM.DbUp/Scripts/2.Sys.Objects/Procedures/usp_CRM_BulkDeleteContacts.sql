@@ -23,7 +23,7 @@ BEGIN
 	SELECT @IdAgent = IdAgent
 		,@IdAppUser = IdAppUser
 	FROM AppUser_Contexts
-	WHERE IdAppUser = @IdAppUserContext
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	CREATE TABLE #TempContact (
 		ID INT IDENTITY(1, 1)

@@ -152,6 +152,7 @@
     <Compile Include="Contacts\LaunchStatusInfo.cs" />
     <Compile Include="Contacts\ContactTagInfo.cs" />
     <Compile Include="Contacts\ContactAssignmentInfo.cs" />
+    <Compile Include="Contacts\SpamEmailInfo.cs" />
     <Compile Include="Contacts\WidgetsStatsInfo.cs" />
     <Compile Include="DataMiddleware\ConnectionDetailsInfo.cs" />
     <Compile Include="Deals\DealInfo.cs" />

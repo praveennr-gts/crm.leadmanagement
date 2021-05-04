@@ -17,6 +17,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Nest;
+using Slapper;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -875,7 +876,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			await UpdatePartialAsync<ContactESInfo>(idContact, new 
 			{
-				Date = new { LastActive = dateTime }
+				date = new { LastActive = dateTime }
 			});
 		}
 
@@ -1190,6 +1191,52 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				IdAgent = idAgent,
 				StartDateModified = startDate,
 				EndDateModified = endDate
+			});
+		}
+
+		public async Task<Tuple<IEnumerable<SpamEmailInfo>, int>> GetSpamEmailsWithContactCountAsync(int idAppUserContext, string accountHierarchy, int recordsFrom, int recordsTo, string orderBy, bool orderAscending, string searchTerm)
+		{
+			var resultSets =  await QueryMultipleAsync<dynamic, int>("usp_CRM_GetSpamEmailsWithContactCount", new
+			{
+				IdAppUserContext = idAppUserContext,
+				AccountHierarchy = accountHierarchy,
+				RecordsFrom = recordsFrom,
+				RecordsTo = recordsTo,
+				OrderBy = orderBy,
+				OrderAscending = orderAscending,
+				SearchTerm = searchTerm
+			});
+
+			return new Tuple<IEnumerable<SpamEmailInfo>, int>(AutoMapper.MapDynamic<SpamEmailInfo>(resultSets.Item1), resultSets.Item2.FirstOrDefault());
+		}
+
+		public async Task<IEnumerable<string>> GetSpamEmailsAsync(int idAppUserContext, string accountHierarchy)
+		{
+			return await QueryAsync<string>("usp_CRM_GetSpamEmails", new
+			{
+				IdAppUserContext = idAppUserContext,
+				AccountHierarchy = accountHierarchy
+			});
+		}
+
+		public async Task<int> MarkEmailsAsSpamAsync(int idAppUserContext, string accountHierarchy, IEnumerable<StringValueInfo> emails, bool isSpam)
+		{
+			return await ExecuteAsync("usp_CRM_AddUpdateSpamEmails", new
+			{
+				IdAppUserContext = idAppUserContext,
+				AccountHierarchy = accountHierarchy,
+				Emails = (emails ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType),
+				IsSpam = isSpam
+			});
+		}
+
+		public async Task<int> CheckContactIsSpamAsync(int idAppUserContext, string accountHierarchy, int idContact)
+		{
+			return await QueryFirstOrDefaultAsync<int>("usp_CRM_CheckContactIsSpam", new
+			{
+				IdAppUserContext = idAppUserContext,
+				AccountHierarchy = accountHierarchy,
+				IdContact = idContact
 			});
 		}
 	}

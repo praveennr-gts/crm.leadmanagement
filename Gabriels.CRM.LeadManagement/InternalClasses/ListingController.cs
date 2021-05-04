@@ -201,7 +201,7 @@ namespace Gabriels.CRM.LeadManagement
 		public static bool EnhanceListing(string idListing, string ipAddress, ActionParams actionParameters)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			//var idAccount = currentUser.IdAccount;
+			var idAccount = currentUser.CurrentContext.IdAccount;
 			var idAccountGroup = currentUser.CurrentContext.IdAccountGroup;
 
 			var jsonMultimedia = actionParameters.GetString("multimedia");
@@ -210,8 +210,8 @@ namespace Gabriels.CRM.LeadManagement
 				typeof(List<TypeMultimedia>));
 			var lm = LeadManagementHelper.ConvertToDataTable(listingMultimedia);
 
-			idListing = idListing.Split(new[] {"-l-"}, StringSplitOptions.None)[1];
-			var idAccountListing = idListing.Split(new[] {"-"}, StringSplitOptions.None)[0];
+			idListing = idListing.IndexOf("-l-") > 0 ? idListing.Split(new[] { "-l-" }, StringSplitOptions.None)[1] : idListing;
+			var idAccountListing = idListing.IndexOf("-l-") > 0 ? idListing.Split(new[] { "-" }, StringSplitOptions.None)[0] : idAccount.ToString();
 			try
 			{
 				var parameters = new List<SqlParameter>

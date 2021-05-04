@@ -55,7 +55,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				{
 					await _contactsDAL.UpdatePartialAsync(idContact.Value, new
 					{
-						SharedIdAppUsers = sharedIdAppUsersESList
+						sharedIdAppUsers = sharedIdAppUsersESList
 					});
 				}
 			}

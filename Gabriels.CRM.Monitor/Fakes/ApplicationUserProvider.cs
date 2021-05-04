@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.Common.Authorization;
 
 namespace Gabriels.CRM.Monitor.Fakes
@@ -9,10 +10,8 @@ namespace Gabriels.CRM.Monitor.Fakes
 		{
 			return new ApplicationUser()
 			{
-				Website = new Website()
-				{
-					IdWebsite = 0
-				}
+				Website = new Website(),
+				CurrentContext = new Context()
 			};
 		}
 	}
