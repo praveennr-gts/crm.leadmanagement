@@ -109,7 +109,7 @@ BEGIN
 		,NULL 
 		,''
 		,''
-		,'' FROM Auxiliary_Agent WITH (NOLOCK) WHERE Active = 'Y'
+		,'',NULL,NULL,NULL,NULL,NULL,NULL FROM Auxiliary_Agent WITH (NOLOCK) WHERE Active = 'Y'
 		)
 		
 	----------------------------CLM-14004------------------------------
@@ -811,7 +811,7 @@ BEGIN
 
 	----------------------------CLM-14004------------------------------
 	UPDATE dbo.AppUser
-	SET ContactMobile = LTRIM(RTRIM(REPLACE(ContactMobile, '+1', '')))
+	SET MobilePhone = LTRIM(RTRIM(REPLACE(MobilePhone, '+1', '')))
 	
 	---------------------------------------------------------------------------------------------------
 	----CLM-12173 ---- New tab under link section
