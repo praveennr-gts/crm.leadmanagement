@@ -473,7 +473,7 @@ namespace LeadManagement.ajax
 						idAppUserConsultant: idAppUserConsultant,
 						syncWithResource: syncWithResource,
 						excludeUnengagedContacts: excludeUnengagedContacts,
-						excludedSpamEmails: excludedSpamEmails);
+						excludedSpamEmails: excludedSpamEmails.ToList().ConvertAll(e => e.ToLower()));
 
 					// remove extra info from results page
 					var contactsArray = contacts as Contact[]
