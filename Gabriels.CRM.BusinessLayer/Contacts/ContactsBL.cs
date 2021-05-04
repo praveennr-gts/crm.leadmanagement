@@ -1257,7 +1257,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var notes = await _contactsDAL.GetAllContactNotesByIdContactAsync(idContact);
 
-			await _contactsDAL.UpdatePartialAsync(idContact, new { Notes = notes });
+			await _contactsDAL.UpdatePartialAsync(idContact, new { notes = notes });
 		}
 
 		public async Task<Tuple<IEnumerable<Listing>, int>> GetMatchedListingsAsync(decimal? minPrice,
@@ -1757,7 +1757,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				await _contactsDAL.UpdatePartialAsync(idContact, new
 				{
-					SharedIdAppUsers = sharedIdAppUsersESList
+					sharedIdAppUsers = sharedIdAppUsersESList
 				});
 
 			}
@@ -1814,7 +1814,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		public async Task ReassignLeadESAsync(Contact contact)
 		{
-			await _contactsDAL.UpdatePartialAsync(contact.IdContact, new { IdAccount = contact.IdAccount, IdAgent = contact.IdAgent, AgentName = contact.AgentName, IsSubscribedToEmails = contact.SubscribedToEmails, Unengaged = contact.Unengaged });
+			await _contactsDAL.UpdatePartialAsync(contact.IdContact, new { idAccount = contact.IdAccount, idAgent = contact.IdAgent, agentName = contact.AgentName, isSubscribedToEmails = contact.SubscribedToEmails, unengaged = contact.Unengaged });
 		}
 		
 		public async Task<Tuple<IEnumerable<SpamEmail>, int>> GetSpamEmailsWithContactCountAsync(int recordsFrom, int recordsTo, string orderBy, bool orderAscending, string searchTerm)
