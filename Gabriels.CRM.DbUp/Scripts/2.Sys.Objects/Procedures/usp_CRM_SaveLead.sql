@@ -41,7 +41,7 @@ CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@PropertyType VARCHAR(50) = NULL
 	,@Bathroom VARCHAR(50) = NULL
 	,@Bedroom VARCHAR(50) = NULL
-	,@ListingPrice MONEY = NULL
+	
 AS
 BEGIN
 	-------------------------------------------------------------------------------------------------------------------------  
