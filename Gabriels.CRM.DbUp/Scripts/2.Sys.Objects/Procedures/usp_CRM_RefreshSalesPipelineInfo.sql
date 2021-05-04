@@ -90,7 +90,7 @@ BEGIN
 	SELECT @TotalRepresentedBuyers = Count(DISTINCT a.IdContact)
 	FROM dbo.#Buyers a WITH (NOLOCK)
 
-	SELECT @TotalAmountOfSellersPocketListingPrices = SUM(Convert(DECIMAL, ISNULL(replace(dbo.[udf_CRM_GetExtraInfoKeyValue_Price](ListingInfo, 'Price'), ',', ''), 0)))
+	SELECT @TotalAmountOfSellersPocketListingPrices = SUM(Convert(DECIMAL, ISNULL(Price, 0)))
 	FROM dbo.Listing_PocketListing WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND (
@@ -99,7 +99,7 @@ BEGIN
 			OR AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
 		AND Active = 1
-		AND dbo.[udf_CRM_GetExtraInfoKeyValue_Channel](ListingInfo, 'Channel') = '119603|Sales'
+		AND Channel = 'Sales'
 		AND IdAgent = ISNULL(@IdAgent, IdAgent)
 
 	SELECT @TotalRepresentedSellersPocketListings = Count(*)
@@ -112,7 +112,7 @@ BEGIN
 			)
 		AND Active = 1
 		AND IdAgent = ISNULL(@IdAgent, IdAgent)
-		AND dbo.[udf_CRM_GetExtraInfoKeyValue_Channel](ListingInfo, 'Channel') = '119603|Sales'
+		AND Channel = 'Sales'
 
 	SELECT d.IdLead
 		,d.ContractPrice
