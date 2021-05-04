@@ -220,6 +220,7 @@ BEGIN
 						452
 						,558
 						,553
+						,616
 						)
 					) -- Inform First Agent During Frozen Period / Excluding Kuper SIR, PeaceSIR, Guam Reality.
 			BEGIN
