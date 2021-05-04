@@ -118,6 +118,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					: agentInfo.AgentPhoto;
 				applicationUser.AgentDecodeSpokenLanguages = agentInfo.AgentDecodeSpokenLanguages ?? string.Empty;
 				applicationUser.ProfileImageUrl = agentInfo.ProfileImageUrl;
+				applicationUser.ProfileRoundelImageUrl = agentInfo.ProfileRoundelImageUrl;
 				applicationUser.IdUser = applicationUser.RecordType == RecordType.Agent || applicationUser.RecordType == RecordType.Broker ? applicationUser.CurrentContext.IdAgent : string.Empty;
 				applicationUser.CurrentContext.IdAgent = applicationUser.RecordType == RecordType.Agent
 								? applicationUser.CurrentContext.IdAgent : null;
