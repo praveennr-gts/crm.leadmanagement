@@ -84,9 +84,9 @@ BEGIN
 			WHEN ISNULL(@SearchTerm, '') = ''
 				THEN 1
 			WHEN (
-					Convert(VARCHAR, AddrCity) LIKE '%' + @SearchTerm + '%'
-					OR Convert(VARCHAR, Address) LIKE '%' + @SearchTerm + '%'
-					OR Convert(VARCHAR, AddrZip) LIKE '%' + @SearchTerm + '%'
+					AddrCity LIKE '%' + @SearchTerm + '%'
+					OR Address LIKE '%' + @SearchTerm + '%'
+					OR AddrZip LIKE '%' + @SearchTerm + '%'
 					)
 				THEN 1
 			ELSE 0
