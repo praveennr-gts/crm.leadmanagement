@@ -13,7 +13,7 @@ BEGIN
 	AuthenticationToken, IdNotificationPreference,
 	ISNULL(a.PrimaryEmail,'') as 'PrimaryEmail',
 	ISNULL(a.WebsiteName,'') as 'WebsiteName',
-	ISNULL(a.MobilePhone,'') as 'MobilePhone', 
+	ISNULL(a.PrimaryPhone,'') as 'PrimaryPhone', 
 	ISNULL(RealtorProfileUrl,'') as RealtorProfileUrl
 	FROM dbo.vw_AppUser_AppUserContexts a
 	LEFT JOIN (SELECT Email, MAX(LoginDate) AS LastLoginDate 

@@ -401,9 +401,9 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,a.AgentPhonePrimary
 				,a.AgentPhoneOffice
 				,AgentPhoneMobile = CASE 
-					WHEN ISNULL(b.MobilePhone, '') = ''
+					WHEN ISNULL(b.PrimaryPhone, '') = ''
 						THEN a.AgentPhoneMobile
-					ELSE b.MobilePhone
+					ELSE b.PrimaryPhone
 					END
 				,AgentAddress = REPLACE(@AgentAddressHTML, '<br/>', '')
 				,AgentAddressStreet = @AgentAddressStreet

@@ -16,7 +16,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
 	,@IdNotificationPreference INT = NULL
 	,@InstagramUrl VARCHAR(500) = NULL
 	,@PrimaryEmail VARCHAR(500) = NULL
-	,@MobilePhone VARCHAR(500) = NULL
+	,@PrimaryPhone VARCHAR(500) = NULL
 	,@WebsiteName VARCHAR(500) = NULL
 	,@FacebookUrl VARCHAR(500) = NULL
 	,@TwitterUrl VARCHAR(500) = NULL
@@ -62,10 +62,10 @@ BEGIN
 			OR CF.IdAccount = 0
 			)
 
-	SELECT @MobilePhone = CASE 
+	SELECT @PrimaryPhone = CASE 
 			WHEN @IdWebsite = 561
 				THEN AgentPhoneMobile
-			ELSE @MobilePhone
+			ELSE @PrimaryPhone
 			END
 	FROM Cache_Agent
 	WHERE IdWebsite = 561
@@ -107,7 +107,7 @@ BEGIN
 			,[IdNotificationPreference]
 			,[InstagramUrl]
 			,[PrimaryEmail]
-			,[MobilePhone]
+			,[PrimaryPhone]
 			,[WebsiteName]
 			,[FacebookUrl]
 			,[TwitterUrl]
@@ -125,7 +125,7 @@ BEGIN
 			,[IdNotificationPreference] = @IdNotificationPreference
 			,[InstagramUrl] = @InstagramUrl
 			,[PrimaryEmail] = @PrimaryEmail
-			,[MobilePhone] = @MobilePhone
+			,[PrimaryPhone] = @PrimaryPhone
 			,[WebsiteName] = @WebsiteName
 			,[FacebookUrl] = @FacebookUrl
 			,[TwitterUrl] = @TwitterUrl

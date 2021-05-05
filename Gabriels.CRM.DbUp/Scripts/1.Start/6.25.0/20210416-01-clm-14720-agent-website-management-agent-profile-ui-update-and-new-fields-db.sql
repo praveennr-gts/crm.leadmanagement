@@ -41,7 +41,7 @@ IF EXISTS (
 		)
 BEGIN
 	EXEC SP_RENAME 'Appuser.ContactMobile'
-		,'MobilePhone'
+		,'PrimaryPhone'
 END
 GO
 

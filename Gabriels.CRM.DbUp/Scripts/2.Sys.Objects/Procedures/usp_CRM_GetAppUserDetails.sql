@@ -136,7 +136,7 @@ BEGIN
 		,IdNotificationPreference = a.IdNotificationPreference
 		,InstagramUrl = ISNULL(a.InstagramUrl, '')
 		,PrimaryEmail = ISNULL(a.PrimaryEmail, '')
-		,MobilePhone = ISNULL(a.MobilePhone, '')
+		,PrimaryPhone = ISNULL(a.PrimaryPhone, '')
 		,WebsiteName = ISNULL(a.WebsiteName, '')
 		,RealtorProfileUrl = ISNULL(a.RealtorProfileUrl, '')
 		,SalesGoal = a.SalesGoal

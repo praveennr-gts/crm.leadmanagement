@@ -31,7 +31,7 @@ AS
 		a.IdNotificationPreference,
 		a.InstagramUrl,
 		a.PrimaryEmail,
-		a.MobilePhone,
+		a.PrimaryPhone,
 		a.WebsiteName,
 		a.RealtorProfileUrl,
 		a.DateUpdated,

@@ -29,7 +29,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] @Email VARCHAR(500) = NU
 	,@IdNotificationPreference INT = NULL
 	,@InstagramUrl VARCHAR(500) = NULL
 	,@PrimaryEmail VARCHAR(500) = NULL
-	,@MobilePhone VARCHAR(500) = NULL
+	,@PrimaryPhone VARCHAR(500) = NULL
 	,@WebsiteName VARCHAR(500) = NULL
 	,@ProfileImageUrl VARCHAR(MAX) = NULL
 	,@SalesGoal DECIMAL(14, 2) = NULL
@@ -110,7 +110,7 @@ BEGIN
 		,IdNotificationPreference = ISNULL(@IdNotificationPreference, IdNotificationPreference)
 		,InstagramUrl = ISNULL(@InstagramUrl, InstagramUrl)
 		,PrimaryEmail = ISNULL(@PrimaryEmail, PrimaryEmail)
-		,MobilePhone = ISNULL(@MobilePhone, MobilePhone)
+		,PrimaryPhone = ISNULL(@PrimaryPhone, PrimaryPhone)
 		,WebsiteName = ISNULL(@WebsiteName, WebsiteName)
 		,DateUpdated = GETDATE()
 		,SalesGoal = @SalesGoal
