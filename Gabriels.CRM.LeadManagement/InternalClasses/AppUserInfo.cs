@@ -14,6 +14,7 @@ namespace Gabriels.CRM.LeadManagement
 		public string IdRecord { get; set; }
 		public string MobilePhone { get; set; }
 		public string PrimaryEmail { get; set; }
+		public string PrimaryPhone { get; set; }
 		public string WebsiteName { get; set; }
 		public string AgentPhoto { get; set; }
 		public int? IdWebsite { get; set; }
@@ -28,6 +29,7 @@ namespace Gabriels.CRM.LeadManagement
 			Email = (record.Table.Columns.Contains("Email")) ? Convert.ToString(record["Email"]) : "";
 			IdRecord = (record.Table.Columns.Contains("IdRecord")) ? Convert.ToString(record["IdRecord"]) : "";
 			PrimaryEmail = (record.Table.Columns.Contains("PrimaryEmail")) ? Convert.ToString(record["PrimaryEmail"]) : "";
+			PrimaryPhone = (record.Table.Columns.Contains("PrimaryPhone")) ? Convert.ToString(record["PrimaryPhone"]) : "";
 			WebsiteName = (record.Table.Columns.Contains("Website")) ? Convert.ToString(record["Website"]) : "";
 			MobilePhone = (record.Table.Columns.Contains("MobilePhone")) ? Convert.ToString(record["MobilePhone"]) : "";
 			AgentPhoto = (record.Table.Columns.Contains("AgentPhoto")) ? Convert.ToString(record["AgentPhoto"]) : "";

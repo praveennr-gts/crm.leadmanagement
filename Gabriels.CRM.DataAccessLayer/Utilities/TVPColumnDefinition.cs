@@ -289,6 +289,7 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 
 		public static List<string> ProfileVideoType { get; } = new List<string>
 		{
+			nameof(ProfileVideoInfo.IdAppUserProfileVideo),
 			nameof(ProfileVideoInfo.VideoId),
 			nameof(ProfileVideoInfo.IdLanguage),
 			nameof(ProfileVideoInfo.Title),

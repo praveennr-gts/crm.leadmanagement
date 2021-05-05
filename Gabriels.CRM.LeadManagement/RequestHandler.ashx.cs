@@ -247,6 +247,7 @@ namespace LeadManagement
 							IdWebsite = curLoginUser.Website.IdWebsite,
 							InstagramUrl = curLoginUser.InstagramUrl,
 							ContactEmail = curLoginUser.PrimaryEmail,
+							PrimaryPhone = curLoginUser.PrimaryPhone,
 							ContactMobile = curLoginUser.MobilePhone,
 							ContactWebsite = curLoginUser.WebsiteName,
 							TemplateHeaderLogo = curLoginUser.TemplateHeaderLogo,

@@ -26,6 +26,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 
 		public string PrimaryEmail { get; set; }
 
+		public string PrimaryPhone { get; set; }
+
 		public string MobilePhone { get; set; }
 
 		public string WebsiteName { get; set; }

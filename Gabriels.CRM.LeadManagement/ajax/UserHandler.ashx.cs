@@ -830,6 +830,7 @@ namespace LeadManagement.ajax
 						exchangeServer: ActionParameters.GetString("exchangeServer"),
 						leadRoutingEnabled: ActionParameters.GetString("LeadRoutingEnabled"),
 						primaryEmail: ActionParameters.GetString("PrimaryEmail"),
+						primaryPhone: ActionParameters.GetString("PrimaryPhone"),
 						mobilePhone: ActionParameters.GetString("MobilePhone"),
 						websiteName: ActionParameters.GetString("Website"),
 						instagramUrl: ActionParameters.GetString("InstagramUrl"),
@@ -861,7 +862,7 @@ namespace LeadManagement.ajax
 						fax: ActionParameters.GetString("Fax"),
 						secondaryEmail: ActionParameters.GetString("SecondaryEmail"),
 						videos: (List<ProfileVideo>) LeadManagementHelper.Deserialize(
-							ActionParameters.GetString("Videos", "[]"), typeof(List<ProfileVideo>)),
+							ActionParameters.GetString("Video"), typeof(List<ProfileVideo>)),
 						youtubeUrl: ActionParameters.GetString("YoutubeUrl"),
 						vimeoUrl: ActionParameters.GetString("VimeoUrl"),
 						pinterestUrl: ActionParameters.GetString("PinterestUrl"));
@@ -1384,6 +1385,7 @@ namespace LeadManagement.ajax
 				ExchangeServer = user.ExchangeServer,
 				InstagramUrl = user.InstagramUrl,
 				ContactEmail = user.PrimaryEmail,
+				PrimaryPhone = user.PrimaryPhone,
 				MobilePhone = user.MobilePhone,
 				Website = user.WebsiteName,
 				LeadRoutingEnabled = user.LeadRoutingEnabled,

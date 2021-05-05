@@ -8,6 +8,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 {
 	public class ProfileVideoInfo
 	{
+		public int IdAppUserProfileVideo { get; set; }
+
 		public int VideoId { get; set; }
 
 		public int IdLanguage { get; set; }

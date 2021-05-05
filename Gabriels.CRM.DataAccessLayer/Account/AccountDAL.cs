@@ -69,6 +69,10 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 						{
 							result.RegionalIdClientsForListings = await resultSets.ReadAsync<IntValueInfo>();
 						}
+						if (!resultSets.IsConsumed && result != null)
+						{
+							result.ProfileVideos = (await resultSets.ReadAsync<ProfileVideoInfo>()).ToList();
+						}
 					}
 				}
 				catch (Exception ex)
@@ -120,7 +124,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			string exchangeSyncAccessToken, string exchangeSyncExpirationDate, string exchangeSyncRefreshToken,
 			bool? exchangeServerSyncEnabled, string exchangeServerEmail, string exchangeServerLogin,
 			string exchangeServerPassword, string exchangeServer, string leadRoutingEnabled, string instagramUrl,
-			string primaryEmail, string mobilePhone, string websiteName,
+			string primaryEmail, string primaryPhone, string mobilePhone, string websiteName,
 			string profileImageUrl, string profileRoundelImageUrl, decimal? salesGoal, decimal? rentalsGoal,
 			double? salesCommissionGoal, double? rentalsCommissionGoal, bool followUpSMS, bool followUpEmail,
 			bool followUpCalendar, bool includeMyListingInDailyQuickLook, bool authorizeLogInAs,
@@ -130,76 +134,85 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			string fax, string secondaryEmail, IList<ProfileVideoInfo> videosInfo, string youtubeUrl, string vimeoUrl,
 			string pinterestUrl)
 		{
-			return await ExecuteAsync("usp_CRM_UpdateAppUser", new
+			try
 			{
-				Email = email,
-				Password = password,
-				FacebookUrl = facebookUrl,
-				TwitterUrl = twitterUrl,
-				IdNotificationPreference = idNotificationPreference,
-				LinkedInUrl = linkedInUrl,
-				AuthenticationToken = authenticationToken,
+				return await ExecuteAsync("usp_CRM_UpdateAppUser", new
+				{
+					Email = email,
+					Password = password,
+					FacebookUrl = facebookUrl,
+					TwitterUrl = twitterUrl,
+					IdNotificationPreference = idNotificationPreference,
+					LinkedInUrl = linkedInUrl,
+					AuthenticationToken = authenticationToken,
 
-				GoogleSyncEnabled = googleSyncEnabled,
-				GoogleSyncAccessToken = googleSyncAccessToken,
-				GoogleSyncExpirationDate = googleSyncExpirationDate,
-				GoogleSyncRefreshToken = googleSyncRefreshToken,
-				GoogleSyncEnabledStartDate = googleSyncEnabledStartDate,
+					GoogleSyncEnabled = googleSyncEnabled,
+					GoogleSyncAccessToken = googleSyncAccessToken,
+					GoogleSyncExpirationDate = googleSyncExpirationDate,
+					GoogleSyncRefreshToken = googleSyncRefreshToken,
+					GoogleSyncEnabledStartDate = googleSyncEnabledStartDate,
 
-				ExchangeSyncEnabled = exchangeSyncEnabled,
-				ExchangeAutoSyncEnabled = exchangeAutoSyncEnabled,
-				ExchangeSyncAccessToken = exchangeSyncAccessToken,
-				ExchangeSyncExpirationDate = exchangeSyncExpirationDate,
-				ExchangeSyncRefreshToken = exchangeSyncRefreshToken,
+					ExchangeSyncEnabled = exchangeSyncEnabled,
+					ExchangeAutoSyncEnabled = exchangeAutoSyncEnabled,
+					ExchangeSyncAccessToken = exchangeSyncAccessToken,
+					ExchangeSyncExpirationDate = exchangeSyncExpirationDate,
+					ExchangeSyncRefreshToken = exchangeSyncRefreshToken,
 
-				ExchangeServerSyncEnabled = exchangeServerSyncEnabled,
-				ExchangeServerEmail = exchangeServerEmail,
-				ExchangeServerLogin = exchangeServerLogin,
-				ExchangeServerPassword = exchangeServerPassword,
-				ExchangeServer = exchangeServer,
+					ExchangeServerSyncEnabled = exchangeServerSyncEnabled,
+					ExchangeServerEmail = exchangeServerEmail,
+					ExchangeServerLogin = exchangeServerLogin,
+					ExchangeServerPassword = exchangeServerPassword,
+					ExchangeServer = exchangeServer,
 
-				LeadRoutingEnabled = leadRoutingEnabled,
-				InstagramUrl = instagramUrl,
+					LeadRoutingEnabled = leadRoutingEnabled,
+					InstagramUrl = instagramUrl,
 
-				PrimaryEmail = primaryEmail,
-				MobilePhone = mobilePhone,
-				WebsiteName = websiteName,
+					PrimaryEmail = primaryEmail,
+					PrimaryPhone = primaryPhone,
+					MobilePhone = mobilePhone,
+					WebsiteName = websiteName,
 
-				RealtorProfileUrl = realtorProfileUrl,
-				ProfileImageUrl = profileImageUrl,
-				ProfileRoundelImageUrl = profileRoundelImageUrl,
-				SalesGoal = salesGoal,
-				RentalsGoal = rentalsGoal,
-				SalesCommissionGoal = salesCommissionGoal,
-				RentalsCommissionGoal = rentalsCommissionGoal,
-				FollowUpSMS = followUpSMS,
-				FollowUpEmail = followUpEmail,
-				FollowUpCalendar = followUpCalendar,
-				IncludeMyListingInDailyQuickLook = includeMyListingInDailyQuickLook,
-				AuthorizeLogInAs = authorizeLogInAs,
+					RealtorProfileUrl = realtorProfileUrl,
+					ProfileImageUrl = profileImageUrl,
+					ProfileRoundelImageUrl = profileRoundelImageUrl,
+					SalesGoal = salesGoal,
+					RentalsGoal = rentalsGoal,
+					SalesCommissionGoal = salesCommissionGoal,
+					RentalsCommissionGoal = rentalsCommissionGoal,
+					FollowUpSMS = followUpSMS,
+					FollowUpEmail = followUpEmail,
+					FollowUpCalendar = followUpCalendar,
+					IncludeMyListingInDailyQuickLook = includeMyListingInDailyQuickLook,
+					AuthorizeLogInAs = authorizeLogInAs,
 
-				AgentTitle = agentTitle,
-				AgentLogo = agentLogo,
-				Bio = bio,
-				Address1 = address1,
-				Address2 = address2,
-				Country = country,
-				State = state,
-				City = city,
-				Neighborhood = neighborhood,
-				Zip = zip,
+					AgentTitle = agentTitle,
+					AgentLogo = agentLogo,
+					Bio = bio,
+					Address1 = address1,
+					Address2 = address2,
+					Country = country,
+					State = state,
+					City = city,
+					Neighborhood = neighborhood,
+					Zip = zip,
 
-				OfficePhone = officePhone,
-				HomePhone = homePhone,
-				Fax = fax,
-				SecondaryEmail = secondaryEmail,
+					OfficePhone = officePhone,
+					HomePhone = homePhone,
+					Fax = fax,
+					SecondaryEmail = secondaryEmail,
 
-				ProfileVideos = (videosInfo ?? new List<ProfileVideoInfo>()).AsTableValuedParameter(
-					TVPType.ProfileVideo, TVPColumnDefinition.ProfileVideoType),
-				YoutubeUrl = youtubeUrl,
-				VimeoUrl = vimeoUrl,
-				PinterestUrl = pinterestUrl
-			});
+					ProfileVideos = (videosInfo ?? new List<ProfileVideoInfo>()).AsTableValuedParameter(
+						TVPType.ProfileVideo, TVPColumnDefinition.ProfileVideoType),
+					YoutubeUrl = youtubeUrl,
+					VimeoUrl = vimeoUrl,
+					PinterestUrl = pinterestUrl
+				});
+			}
+			catch (Exception ex)
+			{
+				Console.WriteLine(ex);
+				throw;
+			}
 		}
 
 		public async Task SetHelpVisibility(int idAppUser, bool confluenceHelpEnabled)
