@@ -87,6 +87,7 @@ BEGIN
 					AddrCity LIKE '%' + @SearchTerm + '%'
 					OR Address LIKE '%' + @SearchTerm + '%'
 					OR AddrZip LIKE '%' + @SearchTerm + '%'
+					OR AddrDisplay LIKE '%' + @SearchTerm + '%' 
 					)
 				THEN 1
 			ELSE 0
