@@ -454,7 +454,7 @@ namespace LeadManagement.ajax
 							: null;
 
 					var excludedSpamEmails = FeatureConfiguration.IsFeatureEnabled(FeatureFlags.EnableMarkEmailAsSpam) && !(ActionParameters.GetBoolorNull("showSpamContacts") ?? false)
-						? await ContactsBL.GetSpamEmailsAsync()
+						? (await ContactsBL.GetSpamEmailsAsync()).ToList().ConvertAll(e => e.ToLower())
 						: null;				
 
 					var contacts = await ContactSearcher.SearchContactsAsync(
@@ -473,7 +473,7 @@ namespace LeadManagement.ajax
 						idAppUserConsultant: idAppUserConsultant,
 						syncWithResource: syncWithResource,
 						excludeUnengagedContacts: excludeUnengagedContacts,
-						excludedSpamEmails: excludedSpamEmails.ToList().ConvertAll(e => e.ToLower()));
+						excludedSpamEmails: excludedSpamEmails);
 
 					// remove extra info from results page
 					var contactsArray = contacts as Contact[]
