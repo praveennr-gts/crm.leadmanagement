@@ -32,6 +32,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		public string AgentProfile { get; set; }
 		public string AgentTitle { get; set; }
 		public string AgentUrl { get; set; }
+		public string AgentOfficeAccountWebsiteUrlDomain { get; set; }
 		public string AgentAddress { get; set; }
 		public string AgentAddressHTML { get; set; }
 		public string AgentAddress1 { get; set; }
