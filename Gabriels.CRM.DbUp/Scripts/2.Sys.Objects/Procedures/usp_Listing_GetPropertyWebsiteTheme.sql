@@ -21,7 +21,7 @@ BEGIN
 
 	Select IdPropertyWebsiteTheme,
 	CASE WHEN (ISNULL(b.ThemeName,'') = '' OR b.ThemeName IS NULL) THEN a.[Name] ELSE b.ThemeName END as ThemeName,
-	a.[PreviewURL]
+	a.[PreviewURL], a.[PreviewThumbnail]
 	From PropertyWebsite_Themes a
 	LEFT JOIN Configuration_PropertyWebsites_Themes b
 	ON a.ThemeId = b.IdPropertyWebsiteTheme
