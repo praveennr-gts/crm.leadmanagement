@@ -170,20 +170,32 @@
 
 		END
 
-		IF EXISTS(SELECT 1 FROM @ProfileVideos)
+
+
+		IF EXISTS(SELECT 1 FROM AppUser_ProfileVideo WHERE IdAppUser = @IdAppUser)
 		BEGIN
 
-		DELETE a FROM AppUser_ProfileVideo a
-		INNER JOIN @ProfileVideos b
-		ON a.[IdAppUserProfileVideo] = b.[IdAppUserProfileVideo]
-		WHERE a.IdAppuser = @IdAppuser
+			UPDATE AppUser_ProfileVideo
+				SET [IdLanguage] = b.[IdLanguage]
+					,[Title] = b.[Title]
+					,[PreviewImage] = b.[PreviewImage]
+					,[VideoUrl] = b.[VideoUrl]
+			FROM AppUser_ProfileVideo a
+				INNER JOIN @ProfileVideos b ON a.[IdAppUserProfileVideo] = b.[IdAppUserProfileVideo]
+			WHERE IdAppUser = @IdAppUser
 
-		INSERT INTO AppUser_ProfileVideo(IdAppuser,[IdLanguage],[Title],[PreviewImage],[VideoUrl])
-		SELECT @IdAppUser,a.[IdLanguage],a.[Title],a.[PreviewImage],a.[VideoUrl]
-		FROM @ProfileVideos a LEFT JOIN AppUser_ProfileVideo b
-		ON a.[IdAppUserProfileVideo] = b.[IdAppUserProfileVideo]
-		WHERE b.IdAppuser = @IdAppuser
-		AND b.[IdAppUserProfileVideo] IS NULL
+			INSERT INTO AppUser_ProfileVideo(IdAppUser,[IdLanguage],[Title],[PreviewImage],[VideoUrl])
+				SELECT @IdAppUser,[IdLanguage],[Title],[PreviewImage],[VideoUrl]
+			FROM @ProfileVideos 
+			WHERE [IdAppUserProfileVideo] IS NULL OR [IdAppUserProfileVideo] < 1
+
+		END
+		ELSE
+		BEGIN
+		
+			INSERT INTO AppUser_ProfileVideo(IdAppUser,[IdLanguage],[Title],[PreviewImage],[VideoUrl])
+				SELECT @IdAppUser,[IdLanguage],[Title],[PreviewImage],[VideoUrl]
+			FROM @ProfileVideos
 
 		END
 
