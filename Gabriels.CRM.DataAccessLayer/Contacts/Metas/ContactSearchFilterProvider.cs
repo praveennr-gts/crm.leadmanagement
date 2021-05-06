@@ -755,14 +755,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			}
 
 			return new QueryContainerDescriptor<ContactESInfo>()
-					.Nested(nested => nested.Path(path => path.Emails)
-						.Query(query => query.Term(term => term
-							.Field(field => field.Emails.First().IsPrimary).Value(true)))) &&
-				new QueryContainerDescriptor<ContactESInfo>()
-					.Nested(nested => nested.Path(path => path.Emails)
-						.Query(query => query.Bool(b => b
-							.MustNot(query2 => query2.Terms(term => term
-								.Field(field => field.Emails.First().Email).Terms(spamEmails))))));
+				.Nested(nested => nested.Path(path => path.Emails)
+					.Query(query => query.Bool(b => b
+						.MustNot(
+							q => q.Terms(term => term
+								.Field(field => field.Emails.First().Email).Terms(spamEmails)),
+							q => q.Term(term => term
+								.Field(field => field.Emails.First().IsPrimary).Value(false)))
+						)));
 		}
 	}
 }

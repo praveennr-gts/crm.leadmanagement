@@ -83,7 +83,12 @@ BEGIN
 		AND 1 = CASE 
 			WHEN ISNULL(@SearchTerm, '') = ''
 				THEN 1
-			WHEN Convert(VARCHAR, AddrCity) LIKE '%' + @SearchTerm + '%'
+			WHEN (
+					AddrCity LIKE '%' + @SearchTerm + '%'
+					OR Address LIKE '%' + @SearchTerm + '%'
+					OR AddrZip LIKE '%' + @SearchTerm + '%'
+					OR AddrDisplay LIKE '%' + @SearchTerm + '%' 
+					)
 				THEN 1
 			ELSE 0
 			END
@@ -183,9 +188,9 @@ BEGIN
 		,a.CommentsAlternative
 		,a.AdvertiserName
 		,a.LotSize
-		,a.OpenHouseDate  
+		,a.OpenHouseDate
 		,a.OpenHouseDate2
-        ,a.UnitAptId 
+		,a.UnitAptId
 	FROM dbo.Listing_PocketListing a WITH (NOLOCK)
 	INNER JOIN #ListingFilteredPocketListing c ON a.IdPocketListing = c.IdPocketListing
 	LEFT JOIN Listing_PocketListingMatch b WITH (NOLOCK) ON a.IdPocketListing = b.IdPocketListing
