@@ -181,6 +181,7 @@ BEGIN
 		,City = ISNULL(aua.City,'')
 		,Neighborhood = ISNULL(aua.Neighborhood,'')
 		,Zip = ISNULL(aua.Zip,'')
+		,MobilePhone = ISNULL(aup.MobilePhone,'')
 		,OfficePhone = ISNULL(aup.OfficePhone,'')
 		,HomePhone = ISNULL(aup.HomePhone,'')
 		,Fax = ISNULL(aup.Fax,'')
@@ -232,7 +233,7 @@ BEGIN
 
 
 	SELECT IdAppUser 
-		,[VideoId] 
+		,[IdAppUserProfileVideo] 
 		,[IdLanguage] 
 		,[Title]
 		,[PreviewImage]

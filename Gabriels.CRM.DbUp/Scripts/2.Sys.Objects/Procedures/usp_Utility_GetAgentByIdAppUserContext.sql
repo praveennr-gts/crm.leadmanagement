@@ -113,6 +113,7 @@ DECLARE @CreatorIdAppUser INT
 		,@City [nvarchar](200)
 		,@Neighborhood [nvarchar](200)
 		,@Zip [nvarchar](200)
+		,@MobilePhone [nvarchar](200)
 		,@OfficePhone [nvarchar](200)
 		,@HomePhone [nvarchar](200)
 		,@Fax [nvarchar](200)
@@ -153,6 +154,7 @@ DECLARE @CreatorIdAppUser INT
 		,@City = AUA.City
 		,@Neighborhood = AUA.Neighborhood
 		,@Zip = AUA.Zip
+		,@MobilePhone = AUP.MobilePhone
 		,@OfficePhone = AUP.OfficePhone
 		,@HomePhone = AUP.HomePhone
 		,@Fax = AUP.Fax
@@ -586,6 +588,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,City = @City 
 				,Neighborhood = @Neighborhood 
 				,Zip = @Zip 
+				,MobilePhone = @MobilePhone
 				,OfficePhone = @OfficePhone 
 				,HomePhone = @HomePhone 
 				,Fax = @Fax 
@@ -609,7 +612,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 				AND a.IdWebsite <> 180
 
 			SELECT IdAppUser 
-					,[VideoId] 
+					,[IdAppUserProfileVideo] 
 					,[IdLanguage] 
 					,[Title]
 					,[PreviewImage]
@@ -754,12 +757,13 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,City = @City 
 				,Neighborhood = @Neighborhood 
 				,Zip = @Zip 
+				,MobilePhone = @MobilePhone
 				,OfficePhone = @OfficePhone 
 				,HomePhone = @HomePhone 
 				,Fax = @Fax
 
 				SELECT IdAppUser 
-					,[VideoId] 
+					,[IdAppUserProfileVideo] 
 					,[IdLanguage] 
 					,[Title]
 					,[PreviewImage]

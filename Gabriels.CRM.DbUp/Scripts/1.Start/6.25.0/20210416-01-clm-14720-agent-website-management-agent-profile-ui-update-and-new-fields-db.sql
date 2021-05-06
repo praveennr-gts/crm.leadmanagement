@@ -156,6 +156,7 @@ BEGIN
 	CREATE TABLE AppUser_Phones (
 		IdAppUserPhone INT Identity(1, 1)
 		,IdAppUser INT
+		,[MobilePhone] [nvarchar](200)
 		,[OfficePhone] [nvarchar](200)
 		,[HomePhone] [nvarchar](200)
 		,[Fax] [nvarchar](200)
@@ -167,11 +168,11 @@ GO
 IF NOT EXISTS (
 		SELECT *
 		FROM [sys].[table_types]
-		WHERE user_type_id = Type_id(N'[dbo].[ProfileVideo]')
+		WHERE user_type_id = Type_id(N'[dbo].[ProfileVideoTVP]')
 		)
 BEGIN
 	CREATE TYPE [dbo].[ProfileVideoTVP] AS TABLE (
-		[VideoId] INT
+		[IdAppUserProfileVideo] INT
 		,[IdLanguage] INT
 		,[Title] [nvarchar](300)
 		,[PreviewImage] [nvarchar](500)
@@ -191,7 +192,6 @@ BEGIN
 	CREATE TABLE AppUser_ProfileVideo (
 		IdAppUserProfileVideo INT Identity(1, 1)
 		,IdAppUser INT
-		,[VideoId] INT
 		,[IdLanguage] INT
 		,[Title] [nvarchar](300)
 		,[PreviewImage] [nvarchar](500)
