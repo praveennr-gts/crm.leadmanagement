@@ -378,7 +378,7 @@ BEGIN
 	EXEC @IsSpam = usp_CRM_CheckSpamRules @IdAccountGroup = @IdAccountGroup
 		,@IdAccount = @PrimaryAccount
 		,@Email = @Email
-		,@IdAppUserContect = @IdAppuserContext
+		,@IdAppuserContext = @IdAppuserContext
 
 	-----Decker Bullock Email Domains Block  
 	IF EXISTS (
