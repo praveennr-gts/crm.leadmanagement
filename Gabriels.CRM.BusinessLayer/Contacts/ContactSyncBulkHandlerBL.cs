@@ -200,7 +200,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 					await _contactsDAL.UpdatePartialAsync(contactSyncInfo.IdContact, new
 					{
-						ExternalSyncInfo = new ExternalSyncESInfo
+						externalSyncInfo = new ExternalSyncESInfo
 						{
 							ReSource = contactSyncInfo.ExternalSyncId
 						}

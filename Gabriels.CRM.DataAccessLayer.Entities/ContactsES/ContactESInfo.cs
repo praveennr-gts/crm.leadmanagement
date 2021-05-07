@@ -11,8 +11,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 	{
 		public ContactESInfo()
 		{
-			IsSubscribedToEmails = true;
-			UnsubscribedFrom = new List<string>();
 		}
 
 		[JsonProperty("id")]
@@ -51,10 +49,11 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("extraInfo")]
 		public string ExtraInfo { get; set; }
 
-		[JsonProperty("isSubscribedToEmails", DefaultValueHandling = DefaultValueHandling.Include)]
+		[JsonProperty("isSubscribedToEmails")]
+		[DefaultValue(true)]
 		public bool? IsSubscribedToEmails { get; set; }
 
-		[JsonProperty("unsubscribedFrom", DefaultValueHandling = DefaultValueHandling.Include)]
+		[JsonProperty("unsubscribedFrom")]
 		public IEnumerable<string> UnsubscribedFrom { get; set; }
 
 		[JsonProperty("consultant")]

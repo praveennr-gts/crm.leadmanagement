@@ -1257,7 +1257,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var notes = await _contactsDAL.GetAllContactNotesByIdContactAsync(idContact);
 
-			await _contactsDAL.UpdatePartialAsync(idContact, new { Notes = notes });
+			await _contactsDAL.UpdatePartialAsync(idContact, new { notes = notes });
 		}
 
 		public async Task<Tuple<IEnumerable<Listing>, int>> GetMatchedListingsAsync(decimal? minPrice,
@@ -1757,7 +1757,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				await _contactsDAL.UpdatePartialAsync(idContact, new
 				{
-					SharedIdAppUsers = sharedIdAppUsersESList
+					sharedIdAppUsers = sharedIdAppUsersESList
 				});
 
 			}
@@ -1814,7 +1814,39 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		public async Task ReassignLeadESAsync(Contact contact)
 		{
-			await _contactsDAL.UpdatePartialAsync(contact.IdContact, new { IdAccount = contact.IdAccount, IdAgent = contact.IdAgent, AgentName = contact.AgentName, IsSubscribedToEmails = contact.SubscribedToEmails, Unengaged = contact.Unengaged });
+			await _contactsDAL.UpdatePartialAsync(contact.IdContact, new { idAccount = contact.IdAccount, idAgent = contact.IdAgent, agentName = contact.AgentName, isSubscribedToEmails = contact.SubscribedToEmails, unengaged = contact.Unengaged });
+		}
+		
+		public async Task<Tuple<IEnumerable<SpamEmail>, int>> GetSpamEmailsWithContactCountAsync(int recordsFrom, int recordsTo, string orderBy, bool orderAscending, string searchTerm)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var result = await _contactsDAL.GetSpamEmailsWithContactCountAsync(user.CurrentContext.IdAppUserContext, 
+				user.CurrentContext.AccountHierarchy,
+				recordsFrom,
+				recordsTo, 
+				orderBy,
+				orderAscending, 
+				searchTerm);
+
+			return new Tuple<IEnumerable<SpamEmail>, int>(Mapper.Map<IEnumerable<SpamEmail>>(result.Item1), result.Item2);
+		}
+
+		public async Task<IEnumerable<string>> GetSpamEmailsAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _contactsDAL.GetSpamEmailsAsync(user.CurrentContext.IdAppUserContext, user.CurrentContext.AccountHierarchy);
+		}
+
+		public async Task<bool> MarkEmailsAsSpamAsync(IEnumerable<StringValue> emails, bool isSpam)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _contactsDAL.MarkEmailsAsSpamAsync(user.CurrentContext.IdAppUserContext, user.CurrentContext.AccountHierarchy, Mapper.Map<IEnumerable<StringValueInfo>>(emails), isSpam) > 0;
+		}
+
+		public async Task<bool> CheckContactIsSpamAsync(int idContact)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _contactsDAL.CheckContactIsSpamAsync(user.CurrentContext.IdAppUserContext, user.CurrentContext.AccountHierarchy, idContact) > 0;
 		}
 	}
 }

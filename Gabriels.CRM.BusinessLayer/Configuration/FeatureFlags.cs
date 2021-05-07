@@ -23,5 +23,9 @@
 		public const string EnableSharingContacts = "enableSharingContacts";
 
 		public const string EnableUnengagedContacts = "enableUnengagedContacts";
+
+		public const string EnableMarkEmailAsSpam = "enableMarkEmailAsSpam";
+
+		public const string SpamEmailsLimit = "spamEmailsLimit";
 	}
 }

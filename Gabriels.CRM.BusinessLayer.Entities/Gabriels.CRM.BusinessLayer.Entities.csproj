@@ -131,6 +131,7 @@
     <Compile Include="Contacts\RenterPreference.cs" />
     <Compile Include="Contacts\SecondaryOwner.cs" />
     <Compile Include="Contacts\SellerPreference.cs" />
+    <Compile Include="Contacts\SpamEmail.cs" />
     <Compile Include="Contacts\SyncApi\ContactBulkSync.cs" />
     <Compile Include="Contacts\SyncApi\CustomerOperationResponse.cs" />
     <Compile Include="Contacts\SyncApi\SyncContact.cs" />

@@ -92,6 +92,9 @@ namespace LeadManagement.ajax
 		private const string DeleteLandlordPreference = "DeleteLandlordPreference";
 		private const string DeleteRenterPreference = "DeleteRenterPreference";
 		private const string DeleteSellerPreference = "DeleteSellerPreference";
+		private const string GetSpamEmails = "GetSpamEmails";
+		private const string MarkEmailsAsSpam = "MarkEmailsAsSpam";
+		private const string CheckContactIsSpam = "CheckContactIsSpam";
 
 
 		public IContactsBL ContactsBL { get; set; }
@@ -450,6 +453,10 @@ namespace LeadManagement.ajax
 							? ActionParameters.GetBoolorNull("excludeUnengagedContacts") 
 							: null;
 
+					var excludedSpamEmails = FeatureConfiguration.IsFeatureEnabled(FeatureFlags.EnableMarkEmailAsSpam) && !(ActionParameters.GetBoolorNull("showSpamContacts") ?? false)
+						? (await ContactsBL.GetSpamEmailsAsync()).ToList().ConvertAll(e => e.ToLower())
+						: null;				
+
 					var contacts = await ContactSearcher.SearchContactsAsync(
 						idAgent: idAgent,
 						tag: tag,
@@ -465,7 +472,8 @@ namespace LeadManagement.ajax
 						leadFlag: leadFlag,
 						idAppUserConsultant: idAppUserConsultant,
 						syncWithResource: syncWithResource,
-						excludeUnengagedContacts: excludeUnengagedContacts);
+						excludeUnengagedContacts: excludeUnengagedContacts,
+						excludedSpamEmails: excludedSpamEmails);
 
 					// remove extra info from results page
 					var contactsArray = contacts as Contact[]
@@ -1269,6 +1277,104 @@ namespace LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true
+					};
+				}
+
+				case GetSpamEmails:
+				{
+					if (!FeatureConfiguration.IsFeatureEnabled(FeatureFlags.EnableMarkEmailAsSpam))
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "ErrorAuthorizingAction"
+						};
+					}
+
+					var result = await ContactsBL.GetSpamEmailsWithContactCountAsync(
+						ActionParameters.GetIntOrNull("from") ?? 0,
+						ActionParameters.GetIntOrNull("to") ?? 10,							
+						ActionParameters.GetString("orderBy") ?? "email",
+						ActionParameters.GetBoolorNull("orderAscending") ?? true,
+						ActionParameters.GetString("searchTerm")
+					);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							spamEmails = result.Item1.ToArray(),
+							totalResults = result.Item2,
+							draw = ActionParameters.GetInt("draw")
+						}
+					};
+				}
+
+				case MarkEmailsAsSpam:
+				{
+					if (!FeatureConfiguration.IsFeatureEnabled(FeatureFlags.EnableMarkEmailAsSpam))
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "ErrorAuthorizingAction"
+						};
+					}
+
+					var emails = (List<StringValue>)LeadManagementHelper.Deserialize(
+							ActionParameters.GetString("emails", "[]"), typeof(List<StringValue>));
+					if (emails.Count == 0)
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Bad Parameters: no emails"
+						};
+					}
+
+					var spamEmailsLimit = FeatureConfiguration.GetIntValueByKey(FeatureFlags.SpamEmailsLimit) ?? 500;
+					var spamEmailsCount = (await ContactsBL.GetSpamEmailsAsync()).ToList().Count;
+					if (spamEmailsCount + emails.Count > spamEmailsLimit)
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = $"You have reached your limit for the number of {spamEmailsLimit} emails you can mark as spam",
+							Data = new { spamLimitReached = true }
+						};
+					}
+
+					var emailsMarkedAsSpam = await ContactsBL.MarkEmailsAsSpamAsync(emails, ActionParameters.GetBoolorNull("isSpam") ?? true);
+
+					return new ProcessActionResult
+					{
+						Status = emailsMarkedAsSpam,
+						Message = emailsMarkedAsSpam
+							? "Success"
+							: "An error occured when marking emails as spam"
+					};
+				}
+
+				case CheckContactIsSpam:
+				{
+					var paramIdContact = ActionParameters.GetIntOrNull("idContact");
+					if (paramIdContact == null || paramIdContact <= 0)
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Bad Parameters: idContact or primaryEmail is/are incorrect."
+						};
+					}
+
+					var isSpam = await ContactsBL.CheckContactIsSpamAsync((int)paramIdContact);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Message = "Success",
+						Data = new { isSpam }
 					};
 				}
 

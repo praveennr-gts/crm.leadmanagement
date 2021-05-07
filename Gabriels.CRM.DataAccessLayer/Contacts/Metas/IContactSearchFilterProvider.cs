@@ -82,5 +82,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		QueryContainer GetSharedIdAppUserContactFilter(int idAppUser);
 
 		QueryContainer GetUnengagedContactsFilter();
+
+		QueryContainer GetExcludedSpamEmailsFilter(IEnumerable<string> excludedSpamEmails);
 	}
 }

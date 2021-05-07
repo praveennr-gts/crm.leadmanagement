@@ -112,6 +112,28 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		}
 
 		[BypassCacheAttribute]
+		public int? GetIntValueByKey(string key, Entities.Configuration.Configuration configuration = null)
+		{
+			if (configuration == null)
+			{
+				configuration = _applicationUserProvider.GetApplicationUser().Configuration;
+			}
+
+			if (!ExistsKeyInConfiguration(key, configuration))
+			{
+				return null;
+			}
+
+			try
+			{
+				return Convert.ToInt32(configuration.Current[key]);
+			}
+			catch { }
+
+			return null;
+		}
+
+		[BypassCacheAttribute]
 		public bool AllowBrokerAccessAgentContacts(Entities.Configuration.Configuration configuration = null)
 		{
 			if (!ExistsKeyInConfiguration(FeatureFlags.AllowBrokerAccessAgentContacts, configuration))
