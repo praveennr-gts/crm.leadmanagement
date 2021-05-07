@@ -87,7 +87,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			
 			CreateMap<SecondaryOwnerESInfo, SecondaryOwnerInfo>();
 
-			CreateMap<ExternalSyncESInfo, ExternalSyncInfo>().ReverseMap();
+			CreateMap<ExternalSyncESInfo, ExternalSyncInfo>();
 
 			CreateMap<ContactESInfo, ContactFollowUpInfo>()
 				.ForMember(dst => dst.IdContact, map => map.MapFrom(src => src.Id))
