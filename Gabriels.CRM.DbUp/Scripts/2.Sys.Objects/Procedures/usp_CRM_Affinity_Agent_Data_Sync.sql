@@ -113,7 +113,7 @@ BEGIN
 	FROM vw_AppUser_AppUserContexts A
 	INNER JOIN Cache_Agent_ContactInfo B ON A.IdAgent = B.IdAgent
 		AND B.IdAccountGroup = A.IdAccountGroup
-	LEFT JOIN Appuser_Addresses C ON A.IdAppUser = C.IdAppUser
+	LEFT JOIN AppUser_Phones C ON A.IdAppUser = C.IdAppUser
 	WHERE A.IdAccountGroup = @IdAccountGroup
 		AND C.IdAppUser IS NULL
 		AND (
