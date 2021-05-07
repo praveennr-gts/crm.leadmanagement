@@ -862,7 +862,7 @@ namespace LeadManagement.ajax
 						fax: ActionParameters.GetString("Fax"),
 						secondaryEmail: ActionParameters.GetString("SecondaryEmail"),
 						videos: (List<ProfileVideo>) LeadManagementHelper.Deserialize(
-							ActionParameters.GetString("Video"), typeof(List<ProfileVideo>)),
+							ActionParameters.GetString("Video", "[]"), typeof(List<ProfileVideo>)),
 						youtubeUrl: ActionParameters.GetString("YoutubeUrl"),
 						vimeoUrl: ActionParameters.GetString("VimeoUrl"),
 						pinterestUrl: ActionParameters.GetString("PinterestUrl"));
