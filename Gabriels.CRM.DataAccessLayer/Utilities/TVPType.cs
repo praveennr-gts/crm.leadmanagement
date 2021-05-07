@@ -26,5 +26,6 @@
 		public const string SharingRules = "dbo.ShareTVP";
 		public const string ContactListingPreference = "dbo.ContactListingPreferenceTVP";
 		public const string ContactPreference = "dbo.ContactPreferenceTVP";
+		public const string ProfileVideo = "dbo.ProfileVideoTVP";
 	}
 }

@@ -73,6 +73,7 @@
     <Compile Include="Account\Agent.cs" />
     <Compile Include="Account\ApplicationUser.cs" />
     <Compile Include="Account\AppUser.cs" />
+    <Compile Include="Account\ProfileVideo.cs" />
     <Compile Include="Account\Region.cs" />
     <Compile Include="Account\RentalsPipeline.cs" />
     <Compile Include="Account\SalesPipeline.cs" />

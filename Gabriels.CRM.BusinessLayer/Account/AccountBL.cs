@@ -198,25 +198,31 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string exchangeSyncRefreshToken = null, bool? exchangeServerSyncEnabled = null,
 			string exchangeServerEmail = null, string exchangeServerLogin = null, string exchangeServerPassword = null,
 			string exchangeServer = null, string leadRoutingEnabled = null, string instagramUrl = null,
-			string contactEmail = null, string contactMobile = null, string contactWebsite = null,
-			string profileImageUrl = null, string profileRoundelImageUrl = null,
-			decimal? salesGoal = null, decimal? rentalsGoal = null,
-			double? salesCommissionGoal = null, double? rentalsCommissionGoal = null, bool followUpSms = false,
-			bool followUpEmail = false, bool followUpCalendar = false, bool includeMyListingInDailyQuickLook = false,
-			bool authorizeLogInAs = false, string googleSyncEnabledStartDate = null, bool? exchangeAutoSyncEnabled = null)
+			string primaryEmail = null, string primaryPhone = null, string mobilePhone = null, string websiteName = null,
+			string profileImageUrl = null, string profileRoundelImageUrl = null, decimal? salesGoal = null,
+			decimal? rentalsGoal = null, double? salesCommissionGoal = null, double? rentalsCommissionGoal = null,
+			bool followUpSms = false, bool followUpEmail = false, bool followUpCalendar = false,
+			bool includeMyListingInDailyQuickLook = false, bool authorizeLogInAs = false,
+			string googleSyncEnabledStartDate = null, bool? exchangeAutoSyncEnabled = null,
+			string agentTitle = "", string agentLogo = "", string bio = "", string address1 = "", string address2 = "",
+			string country = "", string state = "", string city = "", string neighborhood = "", string zip = "",
+			string officePhone = "", string homePhone = "", string fax = "", string secondaryEmail = "",
+			IList<ProfileVideo> videos = null, string youtubeUrl = "", string vimeoUrl = "", string pinterestUrl = "")
 		{
+			var videosInfo = Mapper.Map<List<ProfileVideoInfo>>(videos);
 			return await _accountDAL.UpdateApplicationUserAsync(email,
-						string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password), facebookUrl, twitterUrl,
-						idNotificationPreference, linkedInUrl, realtorProfileUrl, authenticationToken,
-						googleSyncEnabled, googleSyncAccessToken, googleSyncExpirationDate, googleSyncRefreshToken,
-						exchangeSyncEnabled, exchangeSyncAccessToken, exchangeSyncExpirationDate,
-						exchangeSyncRefreshToken, exchangeServerSyncEnabled, exchangeServerEmail, exchangeServerLogin,
-						string.IsNullOrEmpty(exchangeServerPassword) ? null : _encryptor.EncryptString(exchangeServerPassword),
-						exchangeServer, leadRoutingEnabled, instagramUrl, contactEmail, contactMobile, contactWebsite,
-						profileImageUrl, profileRoundelImageUrl,
-						salesGoal, rentalsGoal, salesCommissionGoal, rentalsCommissionGoal,
-						followUpSms, followUpEmail, followUpCalendar, includeMyListingInDailyQuickLook,
-						authorizeLogInAs, googleSyncEnabledStartDate, exchangeAutoSyncEnabled) > 0;
+				string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password), facebookUrl, twitterUrl,
+				idNotificationPreference, linkedInUrl, realtorProfileUrl, authenticationToken, googleSyncEnabled,
+				googleSyncAccessToken, googleSyncExpirationDate, googleSyncRefreshToken, exchangeSyncEnabled,
+				exchangeSyncAccessToken, exchangeSyncExpirationDate, exchangeSyncRefreshToken,
+				exchangeServerSyncEnabled, exchangeServerEmail, exchangeServerLogin,
+				string.IsNullOrEmpty(exchangeServerPassword) ? null : _encryptor.EncryptString(exchangeServerPassword),
+				exchangeServer, leadRoutingEnabled, instagramUrl, primaryEmail, primaryPhone, mobilePhone, websiteName,
+				profileImageUrl, profileRoundelImageUrl, salesGoal, rentalsGoal, salesCommissionGoal,
+				rentalsCommissionGoal, followUpSms, followUpEmail, followUpCalendar, includeMyListingInDailyQuickLook,
+				authorizeLogInAs, googleSyncEnabledStartDate, exchangeAutoSyncEnabled,
+				agentTitle, agentLogo, bio, address1, address2, country, state, city, neighborhood, zip, officePhone,
+				homePhone, fax, secondaryEmail, videosInfo, youtubeUrl, vimeoUrl, pinterestUrl) > 0;
 		}
 
 		public async Task<bool> SetHelpVisibility(bool confluenceHelpEnabled)

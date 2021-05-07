@@ -3,6 +3,7 @@ using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Lead;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.MessageCenter;
 using Gabriels.CRM.BusinessLayer.Teams;
@@ -12,7 +13,6 @@ using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
-using LeadManagement.Utilities;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -20,7 +20,6 @@ using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 using System.Web.SessionState;
-using Gabriels.CRM.BusinessLayer.Lead;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.ajax
@@ -830,9 +829,10 @@ namespace LeadManagement.ajax
 						exchangeServerPassword: ActionParameters.GetString("exchangeServerPassword"),
 						exchangeServer: ActionParameters.GetString("exchangeServer"),
 						leadRoutingEnabled: ActionParameters.GetString("LeadRoutingEnabled"),
-						contactEmail: ActionParameters.GetString("ContactEmail"),
-						contactMobile: ActionParameters.GetString("ContactMobile"),
-						contactWebsite: ActionParameters.GetString("ContactWebsite"),
+						primaryEmail: ActionParameters.GetString("PrimaryEmail"),
+						primaryPhone: ActionParameters.GetString("PrimaryPhone"),
+						mobilePhone: ActionParameters.GetString("MobilePhone"),
+						websiteName: ActionParameters.GetString("Website"),
 						instagramUrl: ActionParameters.GetString("InstagramUrl"),
 						profileImageUrl: ActionParameters.GetString("ProfileImageUrl"),
 						profileRoundelImageUrl: ActionParameters.GetString("ProfileRoundelImageUrl"),
@@ -843,11 +843,30 @@ namespace LeadManagement.ajax
 						followUpSMS: ActionParameters.GetBoolorNull("FollowUpSMS") ?? false,
 						followUpEmail: ActionParameters.GetBoolorNull("FollowUpEmail") ?? false,
 						followUpCalendar: ActionParameters.GetBoolorNull("FollowUpCalendar") ?? false,
-						includeMyListingInDailyQuickLook: ActionParameters.GetBoolorNull("includeMyListingInDailyQuickLook") ?? false,
+						includeMyListingInDailyQuickLook: ActionParameters.GetBoolorNull(
+							"includeMyListingInDailyQuickLook") ?? false,
 						authorizeLogInAs: ActionParameters.GetBoolorNull("AuthorizeLogInAs") ?? false,
-						exchangeAutoSyncEnabled: ActionParameters.GetBoolorNull("ExchangeAutoSyncEnabled")
-					);
-
+						exchangeAutoSyncEnabled: ActionParameters.GetBoolorNull("ExchangeAutoSyncEnabled"),
+						agentTitle: ActionParameters.GetString("AgentTitle"),
+						agentLogo: ActionParameters.GetString("AgentLogo"),
+						bio: ActionParameters.GetString("Bio"), /*called Agent Profile in the Affinity Admin tool*/
+						address1: ActionParameters.GetString("Address1"),
+						address2: ActionParameters.GetString("Address2"),
+						country: ActionParameters.GetString("Country"),
+						state: ActionParameters.GetString("State"),
+						city: ActionParameters.GetString("City"),
+						neighborhood: ActionParameters.GetString("Neighborhood"),
+						zip: ActionParameters.GetString("Zip"),
+						officePhone: ActionParameters.GetString("OfficePhone"),
+						homePhone: ActionParameters.GetString("HomePhone"),
+						fax: ActionParameters.GetString("Fax"),
+						secondaryEmail: ActionParameters.GetString("SecondaryEmail"),
+						videos: (List<ProfileVideo>) LeadManagementHelper.Deserialize(
+							ActionParameters.GetString("Video", "[]"), typeof(List<ProfileVideo>)),
+						youtubeUrl: ActionParameters.GetString("YoutubeUrl"),
+						vimeoUrl: ActionParameters.GetString("VimeoUrl"),
+						pinterestUrl: ActionParameters.GetString("PinterestUrl"));
+					
 					var message = "Error Updating Profile";
 					if (status)
 					{
@@ -1329,7 +1348,8 @@ namespace LeadManagement.ajax
 			}
 		}
 
-		[System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0037:Use inferred member name", Justification = "<Pending>")]
+		[System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0037:Use inferred member name",
+			Justification = "<Pending>")]
 		object GetUserProfileDetail(ApplicationUser user = null)
 		{
 			user = user ?? AuthenticationManager.CurrentUser;
@@ -1364,9 +1384,10 @@ namespace LeadManagement.ajax
 				ExchangeServerPassword = user.ExchangeServerPassword,
 				ExchangeServer = user.ExchangeServer,
 				InstagramUrl = user.InstagramUrl,
-				ContactEmail = user.ContactEmail,
-				ContactMobile = user.ContactMobile,
-				ContactWebsite = user.ContactWebsite,
+				ContactEmail = user.PrimaryEmail,
+				PrimaryPhone = user.PrimaryPhone,
+				MobilePhone = user.MobilePhone,
+				Website = user.WebsiteName,
 				LeadRoutingEnabled = user.LeadRoutingEnabled,
 				IdWebsite = user.Website.IdWebsite,
 				TemplateHeaderLogo = user.TemplateHeaderLogo,
@@ -1389,6 +1410,23 @@ namespace LeadManagement.ajax
 				ReferenceAgentId = user.ReferenceAgentId,
 				Year = user.Year,
 				PAWIdAgent = user.PAWIdAgent,
+				AgentTitle = user.AgentTitle,
+				AgentLogo = user.AgentLogo,
+				Bio = user.Bio,
+				SecondaryEmail = user.SecondaryEmail,
+				Video = user.ProfileVideos,
+				YoutubeUrl = user.YoutubeUrl,
+				VimeoUrl = user.VimeoUrl,
+				PinterestUrl = user.PinterestUrl,
+				Address1 = user.Address1,
+				Address2 = user.Address2,
+				Country = user.Country,
+				State = user.State,
+				City = user.City,
+				Neighborhood = user.Neighborhood,
+				Zip = user.Zip,
+				HomePhone = user.HomePhone,
+				Fax = user.Fax
 			};
 		}
 	}
