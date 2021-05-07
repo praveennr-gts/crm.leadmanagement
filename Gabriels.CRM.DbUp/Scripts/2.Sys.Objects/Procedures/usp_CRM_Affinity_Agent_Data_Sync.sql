@@ -20,7 +20,7 @@ BEGIN
 		,A.LinkedInUrl = ISNULL(A.LinkedInUrl, D.LinkedInUrl)
 		,A.InstagramUrl = ISNULL(A.InstagramUrl, D.InstagramUrl)
 		,A.PrimaryEmail = ISNULL(A.PrimaryEmail, D.PrimaryContactEmail)
-		,A.MobilePhone = ISNULL(A.MobilePhone, D.AgentPhoneMobile)
+		,A.PrimaryPhone = ISNULL(A.PrimaryPhone, C.AgentPhonePrimary)
 		,A.AgentTitle = ISNULL(A.AgentTitle, C.AgentTitle)
 		,A.AgentLogo = ISNULL(A.AgentLogo, D.AgentLogo)
 		,A.Bio = ISNULL(A.Bio, D.AgentProfile)
@@ -124,8 +124,7 @@ BEGIN
 		AND A.IdAgent = ISNULL(@IdAgent, A.IdAgent)
 
 	UPDATE A
-	SET A.VideoId = ISNULL(A.VideoId, C.VideoId)
-		,A.IdLanguage = ISNULL(A.IdLanguage, C.IdLanguage)
+	SET A.IdLanguage = ISNULL(A.IdLanguage, C.IdLanguage)
 		,A.Title = ISNULL(A.Title, C.Title)
 		,A.PreviewImage = ISNULL(A.PreviewImage, C.PreviewImage)
 		,A.VideoUrl = ISNULL(A.VideoUrl, C.VideoUrl)
@@ -133,20 +132,18 @@ BEGIN
 	INNER JOIN vw_AppUser_AppUserContexts B ON A.IdAppUser = B.IdAppUser
 	INNER JOIN [dbo].[vw_Agent_Videos] C ON B.IdAgent = C.IdAgent
 		AND B.IdAccountGroup = C.IdAccountGroup
-		AND A.VideoId = C.VideoId
+		AND A.IdAppUserProfileVideo = C.VideoId
 	WHERE B.IdAccountGroup = @IdAccountGroup
 		AND B.IdAgent = ISNULL(@IdAgent, B.IdAgent)
 
 	INSERT INTO AppUser_ProfileVideo (
 		IdAppuser
-		,VideoId
 		,IdLanguage
 		,Title
 		,PreviewImage
 		,VideoUrl
 		)
 	SELECT A.IdAppUser
-		,B.VideoId
 		,B.IdLanguage
 		,B.Title
 		,B.PreviewImage
@@ -158,6 +155,23 @@ BEGIN
 	WHERE A.IdAccountGroup = @IdAccountGroup
 		AND C.IdAppUser IS NULL
 		AND ISNULL(B.VideoId, '') <> ''
+		AND A.DefaultContext = 1
+		AND A.IdAgent = ISNULL(@IdAgent, A.IdAgent)
+		
+	INSERT INTO AppUser_ProfileInfo (
+		IdAppuser
+		,ProfileImageUrl
+		)
+	SELECT A.IdAppUser
+		,B.AgentPhoto
+	FROM vw_AppUser_AppUserContexts A
+	INNER JOIN Cache_Agent B ON A.IdAgent = B.IdAgent
+		AND B.IdAccountGroup = A.IdAccountGroup
+	LEFT JOIN AppUser_ProfileInfo C ON A.IdAppUser = C.IdAppUser
+	WHERE A.IdAccountGroup = @IdAccountGroup
+		AND C.IdAppUser IS NULL
+		AND ISNULL(B.AgentPhoto, '') <> ''
+		AND A.DefaultContext = 1
 		AND A.IdAgent = ISNULL(@IdAgent, A.IdAgent)
 END
 GO
