@@ -9,42 +9,6 @@ BEGIN
 END
 GO
 
-IF EXISTS (
-		SELECT *
-		FROM INFORMATION_SCHEMA.COLUMNS
-		WHERE TABLE_NAME = 'Appuser'
-			AND COLUMN_NAME = 'ContactEmail'
-		)
-BEGIN
-	EXEC SP_RENAME 'Appuser.ContactEmail'
-		,'PrimaryEmail'
-END
-GO
-
-IF EXISTS (
-		SELECT *
-		FROM INFORMATION_SCHEMA.COLUMNS
-		WHERE TABLE_NAME = 'Appuser'
-			AND COLUMN_NAME = 'ContactWebsite'
-		)
-BEGIN
-	EXEC SP_RENAME 'Appuser.ContactWebsite'
-		,'WebsiteName'
-END
-GO
-
-IF EXISTS (
-		SELECT *
-		FROM INFORMATION_SCHEMA.COLUMNS
-		WHERE TABLE_NAME = 'Appuser'
-			AND COLUMN_NAME = 'ContactMobile'
-		)
-BEGIN
-	EXEC SP_RENAME 'Appuser.ContactMobile'
-		,'PrimaryPhone'
-END
-GO
-
 IF NOT EXISTS (
 		SELECT *
 		FROM INFORMATION_SCHEMA.COLUMNS

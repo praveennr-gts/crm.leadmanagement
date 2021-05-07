@@ -30,9 +30,9 @@ BEGIN
 		a.IdAppUser,
 		a.IdAgent AS IdRecord ,
 		a.RecordType,
-		ISNULL(a.PrimaryEmail,'') as 'PrimaryEmail',
-		ISNULL(a.WebsiteName,'') as 'WebsiteName',
-		ISNULL(a.PrimaryPhone,'') as 'PrimaryPhone',
+		ISNULL(a.ContactEmail,'') as 'PrimaryEmail',
+		ISNULL(a.ContactWebsite,'') as 'WebsiteName',
+		ISNULL(a.ContactMobile,'') as 'PrimaryPhone',
 		AgentPhoto = ISNULL(c.ProfileImageUrl ,ISNULL(b.AgentPhoto, ''))
 	FROM dbo.vw_AppUser_AppUserContexts a
 		LEFT JOIN dbo.Cache_Agent b

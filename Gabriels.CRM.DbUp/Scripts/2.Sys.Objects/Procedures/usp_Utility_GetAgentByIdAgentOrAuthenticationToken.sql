@@ -381,9 +381,9 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,FirstName = @FirstName
 				,LastName = @LastName
 				,AgentEmail = CASE 
-					WHEN ISNULL(b.PrimaryEmail, '') = ''
+					WHEN ISNULL(b.ContactEmail, '') = ''
 						THEN a.AgentEmail
-					ELSE b.PrimaryEmail
+					ELSE b.ContactEmail
 					END
 				,AgentPhoto = CASE 
 					WHEN ISNULL(@ProfileImageUrl, '') = ''
@@ -393,9 +393,9 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,a.AgentPhonePrimary
 				,a.AgentPhoneOffice
 				,AgentPhoneMobile = CASE 
-					WHEN ISNULL(b.PrimaryPhone, '') = ''
+					WHEN ISNULL(b.ContactMobile, '') = ''
 						THEN a.AgentPhoneMobile
-					ELSE b.PrimaryPhone
+					ELSE b.ContactMobile
 					END
 				,AgentAddress = REPLACE(@AgentAddressHTML, '<br/>', '')
 				,AgentAddressStreet = @AgentAddressStreet
@@ -413,11 +413,11 @@ s have earned us a reputation as skilled property consultants with an effective 
 							,4033
 							)
 						AND (
-							B.WebsiteName LIKE 'http://%'
-							OR B.WebsiteName LIKE 'www.%'
-							OR B.WebsiteName LIKE 'https://%'
+							B.ContactWebsite LIKE 'http://%'
+							OR B.ContactWebsite LIKE 'www.%'
+							OR B.ContactWebsite LIKE 'https://%'
 							)
-						THEN B.WebsiteName
+						THEN B.ContactWebsite
 					WHEN a.Agenturl NOT LIKE 'http%'
 						AND ISNULL(a.Agenturl, '') <> ''
 						THEN 'http://' + a.Agenturl + '.' + SUBSTRING(ISNULL(CW.WebsiteURL, ''), 5, LEN(ISNULL(CW.WebsiteURL, '')))
@@ -463,7 +463,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,TemplateHeaderLogoDark = REPLACE(@TemplateHeaderLogo, 'bright', 'dark')
 				,IdWebsite = @IdWebsite
 				,WebsiteURL = CASE 
-					WHEN ISNULL(b.WebsiteName, '') = ''						
+					WHEN ISNULL(b.ContactWebsite, '') = ''						
 						THEN @WebsiteURL
 					ELSE d.WebsiteURL
 					END

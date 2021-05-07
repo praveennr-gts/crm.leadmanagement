@@ -110,9 +110,9 @@
 			,LeadRoutingEnabled = ISNULL(@LeadRoutingEnabled, LeadRoutingEnabled)
 			,IdNotificationPreference = ISNULL(@IdNotificationPreference, IdNotificationPreference)
 			,InstagramUrl = ISNULL(@InstagramUrl, InstagramUrl)
-			,PrimaryEmail = ISNULL(@PrimaryEmail, PrimaryEmail)
-			,PrimaryPhone = ISNULL(@PrimaryPhone, PrimaryPhone)
-			,WebsiteName = ISNULL(@WebsiteName, WebsiteName)
+			,ContactEmail = ISNULL(@PrimaryEmail, ContactEmail)
+			,ContactMobile = ISNULL(@PrimaryPhone, ContactMobile)
+			,ContactWebsite = ISNULL(@WebsiteName, ContactWebsite)
 			,DateUpdated = GETDATE()
 			,SalesGoal = @SalesGoal
 			,RentalsGoal = @RentalsGoal
@@ -170,32 +170,20 @@
 
 		END
 
-
-
-		IF EXISTS(SELECT 1 FROM AppUser_ProfileVideo WHERE IdAppUser = @IdAppUser)
+		IF EXISTS(SELECT 1 FROM @ProfileVideos)
 		BEGIN
 
-			UPDATE AppUser_ProfileVideo
-				SET [IdLanguage] = b.[IdLanguage]
-					,[Title] = b.[Title]
-					,[PreviewImage] = b.[PreviewImage]
-					,[VideoUrl] = b.[VideoUrl]
-			FROM AppUser_ProfileVideo a
-				INNER JOIN @ProfileVideos b ON a.[IdAppUserProfileVideo] = b.[IdAppUserProfileVideo]
-			WHERE IdAppUser = @IdAppUser
+		DELETE a FROM AppUser_ProfileVideo a
+		INNER JOIN @ProfileVideos b
+		ON a.[IdAppUserProfileVideo] = b.[IdAppUserProfileVideo]
+		WHERE a.IdAppuser = @IdAppuser
 
-			INSERT INTO AppUser_ProfileVideo(IdAppUser,[IdLanguage],[Title],[PreviewImage],[VideoUrl])
-				SELECT @IdAppUser,[IdLanguage],[Title],[PreviewImage],[VideoUrl]
-			FROM @ProfileVideos 
-			WHERE [IdAppUserProfileVideo] IS NULL OR [IdAppUserProfileVideo] < 1
-
-		END
-		ELSE
-		BEGIN
-		
-			INSERT INTO AppUser_ProfileVideo(IdAppUser,[IdLanguage],[Title],[PreviewImage],[VideoUrl])
-				SELECT @IdAppUser,[IdLanguage],[Title],[PreviewImage],[VideoUrl]
-			FROM @ProfileVideos
+		INSERT INTO AppUser_ProfileVideo(IdAppuser,[IdLanguage],[Title],[PreviewImage],[VideoUrl])
+		SELECT @IdAppUser,a.[IdLanguage],a.[Title],a.[PreviewImage],a.[VideoUrl]
+		FROM @ProfileVideos a LEFT JOIN AppUser_ProfileVideo b
+		ON a.[IdAppUserProfileVideo] = b.[IdAppUserProfileVideo]
+		WHERE b.IdAppuser = @IdAppuser
+		AND b.[IdAppUserProfileVideo] IS NULL
 
 		END
 

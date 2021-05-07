@@ -106,9 +106,9 @@ BEGIN
 			,[LeadRoutingEnabled]
 			,[IdNotificationPreference]
 			,[InstagramUrl]
-			,[PrimaryEmail]
-			,[PrimaryPhone]
-			,[WebsiteName]
+			,[ContactEmail]
+			,[ContactMobile]
+			,[ContactWebsite]
 			,[FacebookUrl]
 			,[TwitterUrl]
 			,[LinkedInUrl]
@@ -124,9 +124,9 @@ BEGIN
 			,[LeadRoutingEnabled] = @LeadRoutingEnabled
 			,[IdNotificationPreference] = @IdNotificationPreference
 			,[InstagramUrl] = @InstagramUrl
-			,[PrimaryEmail] = @PrimaryEmail
-			,[PrimaryPhone] = @PrimaryPhone
-			,[WebsiteName] = @WebsiteName
+			,[ContactEmail] = @PrimaryEmail
+			,[ContactMobile] = @PrimaryPhone
+			,[ContactWebsite] = @WebsiteName
 			,[FacebookUrl] = @FacebookUrl
 			,[TwitterUrl] = @TwitterUrl
 			,[LinkedInUrl] = @LinkedInUrl

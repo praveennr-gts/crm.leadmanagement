@@ -135,9 +135,9 @@ BEGIN
 		,TimeFormat = ISNULL(b.TimeFormat, 'HH:mm')
 		,IdNotificationPreference = a.IdNotificationPreference
 		,InstagramUrl = ISNULL(a.InstagramUrl, '')
-		,PrimaryEmail = ISNULL(a.PrimaryEmail, '')
-		,PrimaryPhone = ISNULL(a.PrimaryPhone, '')
-		,WebsiteName = ISNULL(a.WebsiteName, '')
+		,PrimaryEmail = ISNULL(a.ContactEmail, '')
+		,PrimaryPhone = ISNULL(a.ContactMobile, '')
+		,WebsiteName = ISNULL(a.ContactWebsite, '')
 		,RealtorProfileUrl = ISNULL(a.RealtorProfileUrl, '')
 		,SalesGoal = a.SalesGoal
 		,RentalsGoal = a.RentalsGoal
