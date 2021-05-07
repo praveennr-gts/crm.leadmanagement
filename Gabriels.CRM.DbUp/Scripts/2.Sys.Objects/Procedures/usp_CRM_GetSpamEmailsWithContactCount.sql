@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_GetSpamEmailsWithContactCount] @IdAppUserContext INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_GetSpamEmailsWithContactCount] @IdAppUserContext INT
 	,@AccountHierarchy NVARCHAR(100)
 	,@RecordsFrom INT = 1
 	,@RecordsTo INT = 20
@@ -182,32 +185,27 @@ BEGIN
 	INNER JOIN CTE_SpamEmails c ON b.Email = c.Email
 	LEFT JOIN @TeamAgents d ON a.IdAgent = d.IdAgent
 		AND a.IdAccountGroup = @IdAccountGroup
-	LEFT JOIN Lead e ON a.IdContact = b.IdContact
+	LEFT JOIN Lead e ON a.IdContact = e.IdContact
 		AND e.LeadFlag = 'Company Lead'
-		AND (
-			@IsCCManager = 1
-			OR @IsCRManager = 1
-			)
+		AND @IsCCManager = 1
 	LEFT JOIN ContactSecondaryOwners f ON a.IdContact = f.IdContact
-		AND (
-			@IsCCManager = 1
-			OR @IsCRManager = 1
-			)
+		AND @IsCRManager = 1
 	LEFT JOIN @CCUsers g ON f.IdAppUser = g.IdAppUser
-		AND (
-			@IsCCManager = 1
-			OR @IsCRManager = 1
-			)
+		AND @IsCRManager = 1
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND (
 			a.IdAccount = @IdAccount
 			OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
 		AND (
-			a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
+			(
+				a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
+				AND @IsCRManager = 0
+				AND @IsCCManager = 0
+				)
 			OR a.IdAgent = d.IdAgent
-			OR (@IsCCManager = 1)
-			OR (g.IdAppUser IS NOT NULL)
+			OR e.IdContact IS NOT NULL
+			OR g.IdAppUser IS NOT NULL
 			)
 		AND a.Active = 1
 	GROUP BY b.Email
@@ -222,8 +220,8 @@ BEGIN
 	SELECT TotalRecords = Count(*)
 	FROM #FinalResult
 END
-
 GO
+
 GRANT EXEC
-	ON [dbo].[usp_CRM_GetSpamEmailsWithContactCount]
+	ON [dbo].usp_CRM_GetSpamEmailsWithContactCount
 	TO [crm]
