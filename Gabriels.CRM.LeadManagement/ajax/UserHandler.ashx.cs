@@ -21,7 +21,9 @@ using System.Net;
 using System.Threading.Tasks;
 using System.Web.SessionState;
 using Gabriels.CRM.BusinessLayer.Lead;
+using Gabriels.CRM.BusinessLayer.Users;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
+using User = Dapplo.Confluence.Entities.User;
 
 namespace LeadManagement.ajax
 {
@@ -103,6 +105,7 @@ namespace LeadManagement.ajax
 		public IListingsBL ListingsBL { get; set; }
 		public ILeadStatsBL LeadStatsBL { get; set; }
 		public IMessageCenterBL MessageCenterBL { get; set; }
+		public IUserBL UserBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -575,7 +578,7 @@ namespace LeadManagement.ajax
 				case GetTempAuthenticationToken:
 				{
 					var idAppUser = ActionParameters.GetInt("idAppUser");
-					var tempAuthToken = UserController.GetTempAuthenticationToken(idAppUser);
+					var tempAuthToken = await UserBL.GetTempAuthenticationTokenAsync(idAppUser);
 					return !string.IsNullOrEmpty(tempAuthToken)
 						? new ProcessActionResult
 						{
@@ -669,10 +672,11 @@ namespace LeadManagement.ajax
 
 				case GetAgentContactInfo:
 				{
+					var x = await UserBL.GetRenderContextAsync();
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new {agentContactInfo = UserController.GetRenderContext()}
+						Data = new {agentContactInfo = x}
 					};
 				}
 

@@ -307,6 +307,9 @@
     <Compile Include="Tags\AppUserTagsSearcher.cs" />
     <Compile Include="Tags\IAppUserTagsSearcher.cs" />
     <Compile Include="Teams\TeamsMapper.cs" />
+    <Compile Include="Users\IUserBL.cs" />
+    <Compile Include="Users\UserBL.cs" />
+    <Compile Include="Users\UserMapper.cs" />
     <Compile Include="WebsiteSettings\IWebsiteSettingsBL.cs" />
     <Compile Include="WebsiteSettings\WebsiteSettingsBL.cs" />
     <Compile Include="Sharing\SharingMapperProfile.cs" />

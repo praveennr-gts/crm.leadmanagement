@@ -26,7 +26,7 @@ namespace Gabriels.CRM.LeadManagement
 		public static IAuthorizationManager AuthorizationManager => Container.Resolve<IAuthorizationManager>();
 
 		#endregion
-		
+		//login as another user
 		public static string GetTempAuthenticationToken(int idAppUserPassed)
 		{
 			if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ManageUsers)) return null;

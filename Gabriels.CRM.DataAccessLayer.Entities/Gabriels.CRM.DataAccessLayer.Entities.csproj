@@ -342,6 +342,7 @@
     <Compile Include="Saml\Dotloop\DotloopServiceProviderInfo.cs" />
     <Compile Include="Templates\TemplatesTagsInfo.cs" />
     <Compile Include="Templates\ThemeInfo.cs" />
+    <Compile Include="Users\SsoCredentialsInfo.cs" />
     <Compile Include="Views\FeatureFlagInfo.cs" />
     <Compile Include="Views\ViewFeatureFlagsInfo.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderInfo.cs" />
@@ -367,6 +368,7 @@
       <Name>Gabriels.CRM.Common.Entities</Name>
     </ProjectReference>
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
