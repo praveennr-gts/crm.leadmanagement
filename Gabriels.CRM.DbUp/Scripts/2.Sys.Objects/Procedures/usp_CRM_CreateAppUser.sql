@@ -15,9 +15,9 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
 	,@LeadRoutingEnabled CHAR(1) = 'Y'
 	,@IdNotificationPreference INT = NULL
 	,@InstagramUrl VARCHAR(500) = NULL
-	,@ContactEmail VARCHAR(500) = NULL
-	,@ContactMobile VARCHAR(500) = NULL
-	,@ContactWebsite VARCHAR(500) = NULL
+	,@PrimaryEmail VARCHAR(500) = NULL
+	,@PrimaryPhone VARCHAR(500) = NULL
+	,@WebsiteName VARCHAR(500) = NULL
 	,@FacebookUrl VARCHAR(500) = NULL
 	,@TwitterUrl VARCHAR(500) = NULL
 	,@LinkedInUrl VARCHAR(500) = NULL
@@ -62,19 +62,19 @@ BEGIN
 			OR CF.IdAccount = 0
 			)
 
-	SELECT @ContactMobile = CASE 
+	SELECT @PrimaryPhone = CASE 
 			WHEN @IdWebsite = 561
 				THEN AgentPhoneMobile
-			ELSE @ContactMobile
+			ELSE @PrimaryPhone
 			END
 	FROM Cache_Agent
 	WHERE IdWebsite = 561
 		AND IdAgent = @IdRecord
 
-	SELECT @ContactWebsite = CASE 
+	SELECT @WebsiteName = CASE 
 			WHEN @IdWebsite = 561
 				THEN LOWER(LTRIM(RTRIM(@FirstName)) + LTRIM(RTRIM(@LastName)) + '.goldengatesir.com/eng')
-			ELSE @ContactWebsite
+			ELSE @WebsiteName
 			END
 
 	SELECT @InstagramUrl = ISNULL(@InstagramUrl, InstagramUrl)
@@ -124,9 +124,9 @@ BEGIN
 			,[LeadRoutingEnabled] = @LeadRoutingEnabled
 			,[IdNotificationPreference] = @IdNotificationPreference
 			,[InstagramUrl] = @InstagramUrl
-			,[ContactEmail] = @ContactEmail
-			,[ContactMobile] = @ContactMobile
-			,[ContactWebsite] = @ContactWebsite
+			,[ContactEmail] = @PrimaryEmail
+			,[ContactMobile] = @PrimaryPhone
+			,[ContactWebsite] = @WebsiteName
 			,[FacebookUrl] = @FacebookUrl
 			,[TwitterUrl] = @TwitterUrl
 			,[LinkedInUrl] = @LinkedInUrl
