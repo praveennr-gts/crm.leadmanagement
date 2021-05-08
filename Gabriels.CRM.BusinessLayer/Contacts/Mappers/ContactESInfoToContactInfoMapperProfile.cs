@@ -3,6 +3,7 @@ using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using System.Linq;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 {
@@ -98,6 +99,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dts => dts.Phone, map => map.MapFrom(src => src.Phones != null && src.Phones.Any() ? src.Phones.First().Phone : null));
 
 			CreateMap<ContactNoteESInfo, ContactNoteInfo>();
+
+			CreateMap<int, IntValueInfo>()
+				.ForMember(dst => dst.Value, map => map.MapFrom(src => src));
 		}
 	}
 }

@@ -4,6 +4,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using System;
 using System.Linq;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 {
@@ -125,6 +126,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ExternalSyncInfo, ExternalSyncESInfo>();
 
 			CreateMap<ContactNoteInfo, ContactNoteESInfo>();
+
+			CreateMap<IntValueInfo, int>()
+				.ForMember(dst => dst, map => map.MapFrom(src => src != null ? src.Value : 0));
 		}
 	}
 }
