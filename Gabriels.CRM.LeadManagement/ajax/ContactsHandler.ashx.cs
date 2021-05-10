@@ -254,7 +254,7 @@ namespace LeadManagement.ajax
 					var recordsFrom = ActionParameters.GetInt("from");
 					var recordsTo = ActionParameters.GetIntOrNull("to");
 					var orderBy = ActionParameters.GetString("orderBy");
-					var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
+					var orderAscending = ActionParameters.GetBoolOrNull("orderAscending") ?? false;
 					var searchTerm = ActionParameters.GetString("searchTerm");
 					var result = await AssignedContactSearcher.GetAsync(
 						idAgent,
@@ -276,11 +276,11 @@ namespace LeadManagement.ajax
 				case GetFollowUpContactsInfoAction:
 				{
 					var status = ActionParameters.GetString("status");
-					var followUpToday = ActionParameters.GetBoolorNull("followUpToday") ?? true;
+					var followUpToday = ActionParameters.GetBoolOrNull("followUpToday") ?? true;
 					var recordsFrom = ActionParameters.GetInt("from");
 					var recordsTo = ActionParameters.GetIntOrNull("to");
 					var orderBy = ActionParameters.GetString("orderBy");
-					var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
+					var orderAscending = ActionParameters.GetBoolOrNull("orderAscending") ?? false;
 					var result = ShouldMockData
 						? new Tuple<IEnumerable<ContactFollowUp>, int>(
 							Builder<ContactFollowUp>.CreateListOfSize(10).Build(), 10)
@@ -433,7 +433,7 @@ namespace LeadManagement.ajax
 					var recordsFrom = ActionParameters.GetInt("from");
 					var recordsTo = ActionParameters.GetIntOrNull("to");
 					var orderBy = ActionParameters.GetString("orderBy");
-					var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
+					var orderAscending = ActionParameters.GetBoolOrNull("orderAscending") ?? false;
 					var searchTerm = ActionParameters.GetString("searchTerm");
 					var contactTypes = (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)
 						LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes", "[]"),
@@ -447,13 +447,13 @@ namespace LeadManagement.ajax
 						ActionParameters.GetString("leadTypes", "[]"), typeof(List<IntValue>));
 					var leadFlag = ActionParameters.GetString("leadFlag");
 					var idAppUserConsultant = ActionParameters.GetIntOrNull("idAppUserConsultant");
-					var syncWithResource = ActionParameters.GetBoolorNull("SyncWithResource");
+					var syncWithResource = ActionParameters.GetBoolOrNull("SyncWithResource");
 					var excludeUnengagedContacts = FeatureConfiguration.IsFeatureEnabled(FeatureFlags.EnableUnengagedContacts) 
 													&& AuthorizationManager.IsUserAuthorized(PermissionKey.ExcludeUnengagedContacts) 
-							? ActionParameters.GetBoolorNull("excludeUnengagedContacts") 
+							? ActionParameters.GetBoolOrNull("excludeUnengagedContacts") 
 							: null;
 
-					var excludedSpamEmails = FeatureConfiguration.IsFeatureEnabled(FeatureFlags.EnableMarkEmailAsSpam) && !(ActionParameters.GetBoolorNull("showSpamContacts") ?? false)
+					var excludedSpamEmails = FeatureConfiguration.IsFeatureEnabled(FeatureFlags.EnableMarkEmailAsSpam) && !(ActionParameters.GetBoolOrNull("showSpamContacts") ?? false)
 						? (await ContactsBL.GetSpamEmailsAsync()).ToList().ConvertAll(e => e.ToLower())
 						: null;				
 
@@ -547,10 +547,10 @@ namespace LeadManagement.ajax
 				case GetTags:
 				{
 					var tags = await AppUserTagsGetter.GetAsync(
-						ActionParameters.GetBoolorNull("includePredefinedTags") ?? true,
-						ActionParameters.GetBoolorNull("includeCompanyTags") ?? true,
-						ActionParameters.GetBoolorNull("includeCompanySendOnlyTags") ?? false,
-						ActionParameters.GetBoolorNull("includeCreatedByInfo") ?? false);
+						ActionParameters.GetBoolOrNull("includePredefinedTags") ?? true,
+						ActionParameters.GetBoolOrNull("includeCompanyTags") ?? true,
+						ActionParameters.GetBoolOrNull("includeCompanySendOnlyTags") ?? false,
+						ActionParameters.GetBoolOrNull("includeCreatedByInfo") ?? false);
 
 					return new ProcessActionResult
 					{
@@ -679,7 +679,7 @@ namespace LeadManagement.ajax
 
 				case Detail:
 				{
-					var includeCustomerInfo = ActionParameters.GetBoolorNull("includeCustomerInfo");
+					var includeCustomerInfo = ActionParameters.GetBoolOrNull("includeCustomerInfo");
 					var contactAsync = await ContactsBL.GetContactByIdContactAsync(
 						idContact, includeCustomerInfo ?? false);
 					if (contactAsync == null)
@@ -1295,7 +1295,7 @@ namespace LeadManagement.ajax
 						ActionParameters.GetIntOrNull("from") ?? 0,
 						ActionParameters.GetIntOrNull("to") ?? 10,							
 						ActionParameters.GetString("orderBy") ?? "email",
-						ActionParameters.GetBoolorNull("orderAscending") ?? true,
+						ActionParameters.GetBoolOrNull("orderAscending") ?? true,
 						ActionParameters.GetString("searchTerm")
 					);
 
@@ -1345,7 +1345,7 @@ namespace LeadManagement.ajax
 						};
 					}
 
-					var emailsMarkedAsSpam = await ContactsBL.MarkEmailsAsSpamAsync(emails, ActionParameters.GetBoolorNull("isSpam") ?? true);
+					var emailsMarkedAsSpam = await ContactsBL.MarkEmailsAsSpamAsync(emails, ActionParameters.GetBoolOrNull("isSpam") ?? true);
 
 					return new ProcessActionResult
 					{

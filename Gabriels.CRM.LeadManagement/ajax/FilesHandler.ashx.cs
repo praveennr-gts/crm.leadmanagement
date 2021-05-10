@@ -48,7 +48,7 @@ namespace LeadManagement.ajax
 						}					
 
 						var idParentFile = ActionParameters.GetIntOrNull("IdParentFile");
-						var checkForSubfolders = ActionParameters.GetBoolorNull("CheckForSubfolders") ?? false;
+						var checkForSubfolders = ActionParameters.GetBoolOrNull("CheckForSubfolders") ?? false;
 
 
 						var idListing = ActionParameters.GetString("idlisting");

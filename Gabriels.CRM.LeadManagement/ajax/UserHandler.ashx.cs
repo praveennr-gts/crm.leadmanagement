@@ -218,7 +218,7 @@ namespace LeadManagement.ajax
 				{
 					var agents = await AccountBL.GetAgentsBySearchTermAsync(ActionParameters.GetString("searchTerm"),
 						ActionParameters.GetIntOrNull("count") ?? 20,
-						ActionParameters.GetBoolorNull("includeAgentsWithoutUserAccounts") ?? true);
+						ActionParameters.GetBoolOrNull("includeAgentsWithoutUserAccounts") ?? true);
 
 					return new ProcessActionResult
 					{
@@ -239,7 +239,7 @@ namespace LeadManagement.ajax
 					{
 						var agents = await AccountBL.GetCompanyAgentsBySearchTermAsync(ActionParameters.GetString("searchTerm"),
 							ActionParameters.GetIntOrNull("count") ?? 20,
-							ActionParameters.GetBoolorNull("includeAgentsWithoutUserAccounts") ?? true);
+							ActionParameters.GetBoolOrNull("includeAgentsWithoutUserAccounts") ?? true);
 
 						return new ProcessActionResult
 						{
@@ -625,7 +625,7 @@ namespace LeadManagement.ajax
 					var idRole = ActionParameters.GetIntOrNull("IdRole");
 					var idUserStatus = ActionParameters.GetIntOrNull("IdUserStatus");
 					var orderBy = ActionParameters.GetString("OrderBy");
-					var orderAscending = ActionParameters.GetBoolorNull("OrderAscending");
+					var orderAscending = ActionParameters.GetBoolOrNull("OrderAscending");
 
 					var result = await AccountBL.GetUsersAsync(recordsFrom, recordsTo, searchTerm, idRole, idUserStatus,
 						orderBy, orderAscending);
@@ -733,7 +733,7 @@ namespace LeadManagement.ajax
 						ActionParameters.GetIntOrNull("to") ?? 50,
 						ActionParameters.GetString("searchTerm"),
 						ActionParameters.GetString("orderBy") ?? "Name",
-						ActionParameters.GetBoolorNull("orderAscending") ?? true);
+						ActionParameters.GetBoolOrNull("orderAscending") ?? true);
 
 					return new ProcessActionResult
 					{
@@ -821,9 +821,9 @@ namespace LeadManagement.ajax
 						idNotificationPreference: ActionParameters.GetString("IdNotificationPreference"),
 						linkedInUrl: ActionParameters.GetString("linkedinurl"),
 						realtorProfileUrl: ActionParameters.GetString("RealtorProfileUrl"),
-						googleSyncEnabled: ActionParameters.GetBoolorNull("googleSyncEnabled") ?? false,
-						exchangeSyncEnabled: ActionParameters.GetBoolorNull("exchangeSyncEnabled") ?? false,
-						exchangeServerSyncEnabled: ActionParameters.GetBoolorNull("exchangeServerSyncEnabled") ?? false,
+						googleSyncEnabled: ActionParameters.GetBoolOrNull("googleSyncEnabled") ?? false,
+						exchangeSyncEnabled: ActionParameters.GetBoolOrNull("exchangeSyncEnabled") ?? false,
+						exchangeServerSyncEnabled: ActionParameters.GetBoolOrNull("exchangeServerSyncEnabled") ?? false,
 						exchangeServerEmail: ActionParameters.GetString("exchangeServerEmail"),
 						exchangeServerLogin: ActionParameters.GetString("exchangeServerLogin"),
 						exchangeServerPassword: ActionParameters.GetString("exchangeServerPassword"),
@@ -840,13 +840,13 @@ namespace LeadManagement.ajax
 						rentalsGoal: ActionParameters.GetDecimalOrNull("RentalsGoal"),
 						salesCommissionGoal: ActionParameters.GetDoubleOrNull("SalesCommissionGoal"),
 						rentalsCommissionGoal: ActionParameters.GetDoubleOrNull("RentalsCommissionGoal"),
-						followUpSMS: ActionParameters.GetBoolorNull("FollowUpSMS") ?? false,
-						followUpEmail: ActionParameters.GetBoolorNull("FollowUpEmail") ?? false,
-						followUpCalendar: ActionParameters.GetBoolorNull("FollowUpCalendar") ?? false,
-						includeMyListingInDailyQuickLook: ActionParameters.GetBoolorNull(
+						followUpSMS: ActionParameters.GetBoolOrNull("FollowUpSMS") ?? false,
+						followUpEmail: ActionParameters.GetBoolOrNull("FollowUpEmail") ?? false,
+						followUpCalendar: ActionParameters.GetBoolOrNull("FollowUpCalendar") ?? false,
+						includeMyListingInDailyQuickLook: ActionParameters.GetBoolOrNull(
 							"includeMyListingInDailyQuickLook") ?? false,
-						authorizeLogInAs: ActionParameters.GetBoolorNull("AuthorizeLogInAs") ?? false,
-						exchangeAutoSyncEnabled: ActionParameters.GetBoolorNull("ExchangeAutoSyncEnabled"),
+						authorizeLogInAs: ActionParameters.GetBoolOrNull("AuthorizeLogInAs") ?? false,
+						exchangeAutoSyncEnabled: ActionParameters.GetBoolOrNull("ExchangeAutoSyncEnabled"),
 						agentTitle: ActionParameters.GetString("AgentTitle"),
 						agentLogo: ActionParameters.GetString("AgentLogo"),
 						bio: ActionParameters.GetString("Bio"), /*called Agent Profile in the Affinity Admin tool*/
@@ -890,7 +890,7 @@ namespace LeadManagement.ajax
 					{
 						var actionResult = new ProcessActionResult() { Status = false };
 
-						var confluenceHelpEnabled = ActionParameters.GetBoolorNull("confluenceHelpEnabled");
+						var confluenceHelpEnabled = ActionParameters.GetBoolOrNull("confluenceHelpEnabled");
 						if (confluenceHelpEnabled == null)
 						{
 							actionResult.Message = "Invalid parameters for action";
