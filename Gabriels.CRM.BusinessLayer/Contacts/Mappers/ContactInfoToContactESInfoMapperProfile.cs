@@ -4,6 +4,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using System;
 using System.Linq;
+using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
@@ -45,7 +46,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.IdCompany, map => map.MapFrom(src => src.Company != null ? src.Company.IdCompany : null))
 				.ForMember(dst => dst.Lead, map => map.MapFrom(src => !string.IsNullOrEmpty(src.Flag) ? new LeadContainerESInfo { Flag = src.Flag } : null))
 				.ForMember(dst => dst.Tags, map => map.MapFrom(src => !src.ContactTags.IsNullOrEmpty() ? src.ContactTags.ConvertAll(item => item.Key) : null))
-				.ForMember(x => x.Preference, opt => opt.Ignore());
+				.ForMember(x => x.Preference, opt => opt.Ignore())
+				.ForMember(dst => dst.SharedIdAppUsers, map => map.MapFrom(src => HelperMethods.ConvertFromIntValueInfoListToIntList(src.SharedIdAppUsers)));
 
 			CreateMap<ContactEmailInfo, EmailESInfo>()
 				.ForMember(dst => dst.Email, map => map.MapFrom(src => src.Email))
@@ -126,9 +128,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ExternalSyncInfo, ExternalSyncESInfo>();
 
 			CreateMap<ContactNoteInfo, ContactNoteESInfo>();
-
-			CreateMap<IntValueInfo, int>()
-				.ForMember(dst => dst, map => map.MapFrom(src => src != null ? src.Value : 0));
 		}
 	}
 }
