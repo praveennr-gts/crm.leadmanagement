@@ -59,6 +59,9 @@ BEGIN
 		,PropertyType = ISNULL(b.PropertyType, '')
 		,Bedroom = ISNULL(b.Bedroom, '')
 		,Bathroom = ISNULL(b.Bathroom, '')
+		,ListingPrice = ISNULL(b.ListingPrice, '')
+		,Address = ISNULL(c.Address, '')
+		,Address1 = ISNULL(B.Address1, '')
 	FROM dbo.[Lead] a
 	INNER JOIN dbo.LeadRecordAssociation b ON a.IdLead = b.IdLead
 	INNER JOIN dbo.RecordLookup c ON b.IdRecord = c.IdRecord
