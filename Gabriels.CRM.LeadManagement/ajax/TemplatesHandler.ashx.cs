@@ -70,7 +70,7 @@ namespace LeadManagement.ajax
 						var templateDrafts = await TemplatesBL.GetTemplateDraftsAsync(
 							ActionParameters.GetIntOrNull("idTemplate"),
 							(TemplateType)ActionParameters.GetInt("templateType"),
-							ActionParameters.GetBoolorNull("includeTemplateContent") ?? false);
+							ActionParameters.GetBoolOrNull("includeTemplateContent") ?? false);
 
 						return new ProcessActionResult
 						{
@@ -176,7 +176,7 @@ namespace LeadManagement.ajax
 						if (shareType == ShareType.ByRules)
 						{
 							var rulesPresent = ActionParameters.Exists("sharingRules");
-							var rules = (ArrayList)(rulesPresent ? ActionParameters.GetObjectOrNull("sharingRules") : null);
+							var rules = (ArrayList)(rulesPresent ? ActionParameters.GetObject("sharingRules") : null);
 
 							if (rules != null)
 							{
@@ -237,7 +237,7 @@ namespace LeadManagement.ajax
 								Message = "Invalid 'idTemplateTags' parameter."
 							};
 						}
-						var forEmail = ActionParameters.GetBoolorNull("forEmail");
+						var forEmail = ActionParameters.GetBoolOrNull("forEmail");
 						var searchTerm = ActionParameters.GetString("searchTerm");
 						var recordsFrom = ActionParameters.GetIntOrNull("from") ?? 0;
 						var recordsTo = ActionParameters.GetIntOrNull("to") ?? 50;
@@ -272,8 +272,8 @@ namespace LeadManagement.ajax
 							ActionParameters.GetString("name"),
 							ActionParameters.GetString("content"),
 							ActionParameters.GetString("documentMetaData"),
-							ActionParameters.GetBoolorNull("forPrint") ?? false,
-							ActionParameters.GetBoolorNull("forEmail") ?? false,
+							ActionParameters.GetBoolOrNull("forPrint") ?? false,
+							ActionParameters.GetBoolOrNull("forEmail") ?? false,
 							idTemplateTags);
 						return new ProcessActionResult
 						{
@@ -300,8 +300,8 @@ namespace LeadManagement.ajax
 							ActionParameters.GetString("name"),
 							ActionParameters.GetString("content"),
 							ActionParameters.GetString("documentMetaData"),
-							ActionParameters.GetBoolorNull("forPrint") ?? false,
-							ActionParameters.GetBoolorNull("forEmail") ?? false,
+							ActionParameters.GetBoolOrNull("forPrint") ?? false,
+							ActionParameters.GetBoolOrNull("forEmail") ?? false,
 							idTemplateTags);
 						return new ProcessActionResult
 						{
@@ -374,7 +374,7 @@ namespace LeadManagement.ajax
 						var emailTemplates = await TemplatesBL.GetEmailTemplatesAsync(
 							idEmailTemplateType ?? 20,
 							ActionParameters.GetString("searchTerm"),
-							ActionParameters.GetBoolorNull("isShared"),
+							ActionParameters.GetBoolOrNull("isShared"),
 							ActionParameters.GetIntOrNull("idEmailTemplateGroup"),
 							recordsFrom ?? 0,
 							recordsTo ?? 50);

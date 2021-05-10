@@ -140,7 +140,7 @@ namespace LeadManagement.ajax
 							var showActive = ActionParameters.GetString("showActive"); //default value is null
 							var searchTeam = ActionParameters.GetString("searchTerm"); //default value is null
 							var orderBy = ActionParameters.GetString("orderBy") ?? "DateCreated";
-							var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
+							var orderAscending = ActionParameters.GetBoolOrNull("orderAscending") ?? false;
 
 							var massEmails = CampaignController.GetMassEmailCampaign(
 								recordsFrom, recordsTo, showActive, searchTeam, orderBy, orderAscending);
@@ -385,7 +385,7 @@ namespace LeadManagement.ajax
 							ActionParameters.GetInt("IdTemplate"),
 							ActionParameters.GetInt("IdAlertType"),
 							xmlFilters,
-							ActionParameters.GetBoolorNull("active"));
+							ActionParameters.GetBoolOrNull("active"));
 					}
 
 					var stat = idCampaign > 0;
