@@ -42,7 +42,7 @@ namespace Gabriels.CRM.BusinessLayer.Users
 			return await _userDAL.GetTempAuthenticationTokenAsync(idAppUserPassed, user.Token);
 		}
 
-		public async Task<Tuple<IEnumerable<object>, IEnumerable<object>>> GetRenderContextAsync()
+		public async Task<IDictionary<string, object>> GetRenderContextAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			return await _userDAL.GetRenderContextAsync(user.CurrentContext.IdAppUserContext);

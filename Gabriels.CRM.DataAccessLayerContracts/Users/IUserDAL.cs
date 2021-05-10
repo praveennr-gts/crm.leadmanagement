@@ -8,7 +8,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Users
 	public interface IUserDAL
 	{
 		Task<string> GetTempAuthenticationTokenAsync(int idAppUserPassed, string authenticationToken);
-		Task<Tuple<IEnumerable<object>, IEnumerable<object>>> GetRenderContextAsync(int idAppUserContext);
+		Task<IDictionary<string, object>> GetRenderContextAsync(int idAppUserContext);
 		Task<SsoCredentialsInfo> GetSsoLoginCredentialsAsync(int ssoProvider, string authenticationToken);
 	}
 }

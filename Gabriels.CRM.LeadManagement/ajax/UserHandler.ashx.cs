@@ -672,11 +672,10 @@ namespace LeadManagement.ajax
 
 				case GetAgentContactInfo:
 				{
-					var x = await UserBL.GetRenderContextAsync();
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new {agentContactInfo = x}
+						Data = new {agentContactInfo = UserBL.GetRenderContextAsync() }
 					};
 				}
 

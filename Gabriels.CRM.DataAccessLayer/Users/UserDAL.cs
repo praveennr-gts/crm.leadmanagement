@@ -26,9 +26,9 @@ namespace Gabriels.CRM.DataAccessLayer.Users
 			});
 		}
 
-		public async Task<Tuple<IEnumerable<object>, IEnumerable<object>>> GetRenderContextAsync(int idAppUserContext)
+		public async Task<IDictionary<string, object>> GetRenderContextAsync(int idAppUserContext)
 		{
-			return await QueryMultipleAsync<object, object>("usp_Utility_GetAgentByIdAppUserContext", new
+			return await QueryDictionaryAsync("usp_Utility_GetAgentByIdAppUserContext", new
 			{
 				IdAppUserContext = idAppUserContext
 			});

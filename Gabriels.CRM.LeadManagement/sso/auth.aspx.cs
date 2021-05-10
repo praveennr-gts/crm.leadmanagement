@@ -19,24 +19,24 @@ namespace LeadManagement
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            
+			var currentUser = AuthenticationManager.CurrentUser;
 
-            RegisterAsyncTask(new PageAsyncTask(async cancellationToken =>
+			Url = (Request.IsSecureConnection ? "https://" : "http://") + Request.Url.Host +
+			      "/ajax/UserHandler.ashx";
+			if (currentUser == null)
+			{
+				Response.Redirect("home");
+				Response.End();
+				return;
+			}
+
+			SSOType = Request.QueryString["type"];
+
+			RegisterAsyncTask(new PageAsyncTask(async cancellationToken =>
             {
 	            try
 	            {
-		            var currentUser = AuthenticationManager.CurrentUser;
-
-		            Url = (Request.IsSecureConnection ? "https://" : "http://") + Request.Url.Host +
-		                  "/ajax/UserHandler.ashx";
-		            if (currentUser == null)
-		            {
-			            Response.Redirect("home");
-			            Response.End();
-			            return;
-		            }
-
-		            SSOType = Request.QueryString["type"];
+		            
 		            switch (SSOType)
 		            {
 			            case "toolkitcma":
@@ -106,9 +106,6 @@ namespace LeadManagement
 	            {
 
 	            }
-
-	            Response.Redirect(AuthenticationManager.DefaultLandingPage);
-
             }));
         }
     }

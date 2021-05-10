@@ -8,7 +8,7 @@ namespace Gabriels.CRM.BusinessLayer.Users
 	public interface IUserBL
 	{
 		Task<string> GetTempAuthenticationTokenAsync(int idAppUserPassed);
-		Task<Tuple<IEnumerable<object>, IEnumerable<object>>> GetRenderContextAsync();
+		Task<IDictionary<string, object>> GetRenderContextAsync();
 		Task<SsoCredentials> GetSsoLoginCredentialsAsync(SsoProvider ssoProvider);
 		string GetListHubRedirectUrl(SsoCredentials ssoCredentials);
 		string GetOlrRedirectUrl(SsoCredentials ssoCredentials, string jsonWebToken);
