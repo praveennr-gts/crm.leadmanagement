@@ -41,6 +41,7 @@ CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@PropertyType VARCHAR(50) = NULL
 	,@Bathroom VARCHAR(50) = NULL
 	,@Bedroom VARCHAR(50) = NULL
+	
 AS
 BEGIN
 	-------------------------------------------------------------------------------------------------------------------------  
@@ -1303,6 +1304,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					,PropertyType
 					,Bedroom
 					,Bathroom
+					,ListingPrice
 					)
 				VALUES (
 					@IdLead
@@ -1318,6 +1320,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					,@PropertyType
 					,@Bedroom
 					,@Bathroom
+					,@ListingPrice
 					)
 
 				SET @LeadRecordAssociation = 1
@@ -1567,6 +1570,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					,PropertyType
 					,Bedroom
 					,Bathroom
+					,ListingPrice
 					)
 				VALUES (
 					@IdLead
@@ -1582,6 +1586,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					,@PropertyType
 					,@Bedroom
 					,@Bathroom
+					,@ListingPrice
 					)
 			END
 

@@ -305,9 +305,10 @@ namespace Gabriels.CRM.LeadManagement
 			int idAccount,
 			int idAccountGroup,
 			int? idWebsite = null,
-			string contactEmail = null,
-			string contactMobile = null,
-			string contactWebsite = null,
+			string primaryEmail = null,
+			string primaryPhone = null,
+			string mobilePhone = null,
+			string websiteName = null,
 			string instagramUrl = null,
 			string realtorProfileUrl = null)
 		{
@@ -323,9 +324,10 @@ namespace Gabriels.CRM.LeadManagement
 				new SqlParameter("@IdAccount", idAccount),
 				new SqlParameter("@IdAccountGroup", idAccountGroup),
 				new SqlParameter("@IdWebsite", idWebsite),
-				new SqlParameter("@ContactEmail", contactEmail),
-				new SqlParameter("@ContactMobile", contactMobile),
-				new SqlParameter("@ContactWebsite", contactWebsite),
+				new SqlParameter("@PrimaryEmail", primaryEmail),
+				new SqlParameter("@PrimaryPhone", primaryPhone),
+				new SqlParameter("@MobilePhone", mobilePhone),
+				new SqlParameter("@WebsiteName", websiteName),
 				new SqlParameter("@InstagramUrl", instagramUrl),
 				new SqlParameter("@RealtorProfileUrl", realtorProfileUrl)
 			};

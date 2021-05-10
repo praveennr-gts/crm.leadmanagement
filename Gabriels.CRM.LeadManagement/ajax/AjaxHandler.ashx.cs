@@ -18,7 +18,7 @@ namespace LeadManagement.ajax
 
 		protected ActionParams ActionParameters { get; private set; }
 
-		protected bool ShouldMockData => ActionParameters?.GetBoolorNull("shouldMockData") ?? false;
+		protected bool ShouldMockData => ActionParameters?.GetBoolOrNull("shouldMockData") ?? false;
 
 		/// <summary>
 		/// When overridden in a derived class, gets a value that indicates whether the task handler class instance can be reused for another asynchronous task.

@@ -30,7 +30,13 @@ AS
 		AgentPhoneBroker,
 		AgentAddressCity, 
 		AgentAddressState, 
-		AgentCountry
+		AgentCountry,
+		AgentLogo,
+		AgentAddress1,
+		AgentAddress2,
+		AgentAddressZip,
+		AgentAddressNeighborhood,
+		AgentPhoneHome
 	FROM [CRM_AffinityData].[facade].[vw_NYPortal_Agents];
 GO
 

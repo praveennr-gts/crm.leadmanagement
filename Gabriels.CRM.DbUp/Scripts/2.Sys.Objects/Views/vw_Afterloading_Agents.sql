@@ -50,8 +50,13 @@ SELECT
 		AgentPhoneBroker		= a.AgentPhoneBroker,
 		AgentAddressCity		= a.AgentAddressCity, 
 		AgentAddressState		= a.AgentAddressState, 
-		AgentCountry			= a.AgentCountry
-		
+		AgentCountry			= a.AgentCountry,
+		AgentLogo 				= a.AgentLogo,
+		AgentAddress1 			= a.AgentAddress1,
+		AgentAddress2 			= a.AgentAddress2,
+		AgentAddressZip 		= a.AgentAddressZip,
+		AgentAddressNeighborhood = a.AgentAddressNeighborhood,
+		AgentPhoneHome	 		= a.AgentPhoneHome
 	FROM [ext].[vw_SIR_Agents] a
 		INNER JOIN [ext].[vw_SIR_Endeca_AgentsByIdWebsite] b 
 			ON CAST(a.IdAccountGroup AS VARCHAR) + '-a-' + a.IdAgent = b.IdAgent
@@ -95,7 +100,13 @@ SELECT
 		AgentPhoneBroker		= a.AgentPhoneBroker,
 		AgentAddressCity		= a.AgentAddressCity, 
 		AgentAddressState		= a.AgentAddressState, 
-		AgentCountry			= a.AgentCountry
+		AgentCountry			= a.AgentCountry,
+		AgentLogo 				= a.AgentLogo,
+		AgentAddress1 			= a.AgentAddress1,
+		AgentAddress2 			= a.AgentAddress2,
+		AgentAddressZip 		= a.AgentAddressZip,
+		AgentAddressNeighborhood = a.AgentAddressNeighborhood,
+		AgentPhoneHome	 		= a.AgentPhoneHome
 		
 	FROM [ext].[vw_IndBrokers_Agents] a 
 		INNER JOIN [ext].[vw_IndBrokers_Endeca_AgentsByIdWebsite] b 
@@ -141,7 +152,13 @@ UNION
 		AgentPhoneBroker		= a.AgentPhoneBroker,
 		AgentAddressCity		= a.AgentAddressCity, 
 		AgentAddressState		= a.AgentAddressState, 
-		AgentCountry			= a.AgentCountry
+		AgentCountry			= a.AgentCountry,
+		AgentLogo 				= a.AgentLogo,
+		AgentAddress1 			= a.AgentAddress1,
+		AgentAddress2 			= a.AgentAddress2,
+		AgentAddressZip 		= a.AgentAddressZip,
+		AgentAddressNeighborhood = a.AgentAddressNeighborhood,
+		AgentPhoneHome	 		= a.AgentPhoneHome
 
 	FROM [ext].[vw_CIRE_Agents] a 
 		INNER JOIN [ext].[vw_CIRE_Endeca_AgentsByIdWebsite] b 
@@ -188,7 +205,13 @@ UNION
 		AgentPhoneBroker		= a.AgentPhoneBroker,
 		AgentAddressCity		= a.AgentAddressCity, 
 		AgentAddressState		= a.AgentAddressState, 
-		AgentCountry			= a.AgentCountry
+		AgentCountry			= a.AgentCountry,
+		AgentLogo 				= a.AgentLogo,
+		AgentAddress1 			= a.AgentAddress1,
+		AgentAddress2 			= a.AgentAddress2,
+		AgentAddressZip 		= a.AgentAddressZip,
+		AgentAddressNeighborhood = a.AgentAddressNeighborhood,
+		AgentPhoneHome	 		= a.AgentPhoneHome
 
 	FROM [ext].[vw_SIRAffG1_Agents] a 
 		INNER JOIN [ext].[vw_SIRAffG1_Endeca_AgentsByIdWebsite] b 
@@ -233,7 +256,13 @@ UNION
 		AgentPhoneBroker		= a.AgentPhoneBroker,
 		AgentAddressCity		= a.AgentAddressCity, 
 		AgentAddressState		= a.AgentAddressState, 
-		AgentCountry			= a.AgentCountry
+		AgentCountry			= a.AgentCountry,
+		AgentLogo 				= a.AgentLogo,
+		AgentAddress1 			= a.AgentAddress1,
+		AgentAddress2 			= a.AgentAddress2,
+		AgentAddressZip 		= a.AgentAddressZip,
+		AgentAddressNeighborhood = a.AgentAddressNeighborhood,
+		AgentPhoneHome	 		= a.AgentPhoneHome
 
 	FROM [ext].[vw_IndBrokersG2_Agents] a
 		INNER JOIN [ext].[vw_IndBrokersG2_Endeca_AgentsByIdWebsite] b 
@@ -278,7 +307,13 @@ UNION
 		AgentPhoneBroker		= a.AgentPhoneBroker,
 		AgentAddressCity		= a.AgentAddressCity, 
 		AgentAddressState		= a.AgentAddressState, 
-		AgentCountry			= a.AgentCountry
+		AgentCountry			= a.AgentCountry,
+		AgentLogo 				= a.AgentLogo,
+		AgentAddress1 			= a.AgentAddress1,
+		AgentAddress2 			= a.AgentAddress2,
+		AgentAddressZip 		= a.AgentAddressZip,
+		AgentAddressNeighborhood = a.AgentAddressNeighborhood,
+		AgentPhoneHome	 		= a.AgentPhoneHome
 
 	FROM [ext].[vw_IndBrokersG3_Agents] a
 		INNER JOIN [ext].[vw_IndBrokersG3_Endeca_AgentsByIdWebsite] b 
@@ -322,7 +357,13 @@ UNION
 		AgentPhoneBroker		= a.AgentPhoneBroker,
 		AgentAddressCity		= a.AgentAddressCity, 
 		AgentAddressState		= a.AgentAddressState, 
-		AgentCountry			= a.AgentCountry
+		AgentCountry			= a.AgentCountry,
+		AgentLogo 				= a.AgentLogo,
+		AgentAddress1 			= a.AgentAddress1,
+		AgentAddress2 			= a.AgentAddress2,
+		AgentAddressZip 		= a.AgentAddressZip,
+		AgentAddressNeighborhood = a.AgentAddressNeighborhood,
+		AgentPhoneHome	 		= a.AgentPhoneHome
 
 	FROM [ext].[vw_NYPortal_Agents] a
 		INNER JOIN [ext].[vw_NYPortal_Endeca_AgentsByIdWebsite] b 

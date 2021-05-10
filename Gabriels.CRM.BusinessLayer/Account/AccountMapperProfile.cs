@@ -62,6 +62,17 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				.ForMember(dst => dst.Active, map => map.MapFrom(src =>
 					string.Compare(src.Active, "Y", StringComparison.InvariantCultureIgnoreCase)));
 
+			CreateMap<ProfileVideo, ProfileVideoInfo>()
+				.ForMember(dst => dst.IdAppUserProfileVideo, map => map.MapFrom(
+					src => src.VideoId.HasValue && src.VideoId.Value > 0 ? src.VideoId.Value : (int?) null))
+				.ForMember(dst => dst.IdLanguage, map => map.MapFrom(src => src.IdLanguage))
+				.ForMember(dst => dst.Title, map => map.MapFrom(src => src.Title.Trim()))
+				.ForMember(dst => dst.PreviewImage, map => map.MapFrom(src => src.PreviewImage))
+				.ForMember(dst => dst.VideoUrl, map => map.MapFrom(src => src.VideoUrl));
+
+			CreateMap<ProfileVideoInfo, ProfileVideo>()
+				.ForMember(dst => dst.VideoId, map => map.MapFrom(src => src.IdAppUserProfileVideo));
+
 			CreateMap<OfficeInfo, Office>();
 
 			CreateMap<RegionInfo, Region>();

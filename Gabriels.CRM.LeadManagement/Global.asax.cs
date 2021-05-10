@@ -9,6 +9,7 @@ using log4net;
 using log4net.Config;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IdentityModel.Services;
 using System.Net;
 using System.Security.Cryptography;
@@ -20,16 +21,13 @@ namespace Gabriels.CRM.LeadManagement
 {
 	public class Global : HttpApplication, IContainerProviderAccessor
 	{
-		private readonly IEnviromentVariablesBL _enviromentVariablesBL;
-
-		public Global()
-		{
-			Container.Initialize(new List<Module> { new PresentationModule() });
-			_enviromentVariablesBL = Container.Resolve<IEnviromentVariablesBL>();
-		}
-
 		void Application_Start(object sender, EventArgs e)
 		{
+			// initialize container
+			Container.Initialize(new List<Module> { new PresentationModule() });
+			
+			var _enviromentVariablesBL = Container.Resolve<IEnviromentVariablesBL>();
+
 			// set log4net variables
 			XmlConfigurator.ConfigureAndWatch(new System.IO.FileInfo(Server.MapPath("~") + "log4net.config"));
 
