@@ -42,7 +42,7 @@ namespace Gabriels.CRM.ModuleContainer
 				initializeAction?.Invoke(builder);
 
 				_container = builder.Build();
-				_containerProvider = new ContainerProvider(_container);		
+				_containerProvider = new ContainerProvider(_container);
 			}
 			catch (ReflectionTypeLoadException ex)
 			{
