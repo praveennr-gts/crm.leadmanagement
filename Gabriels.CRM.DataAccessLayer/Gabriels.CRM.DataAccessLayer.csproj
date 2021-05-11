@@ -139,8 +139,11 @@
     <Compile Include="EWS\Getters\ContactsToSyncGetter.cs" />
     <Compile Include="Files\FilesDAL.cs" />
     <Compile Include="Help\ConfluenceHelpDAL.cs" />
+    <Compile Include="Lead\LeadDAL.cs" />
+    <Compile Include="Lead\LeadReferralDAL.cs" />
     <Compile Include="Lead\LeadRoutingDAL.cs" />
     <Compile Include="Lead\LeadStatsDAL.cs" />
+    <Compile Include="Lead\LeadUpdateRequestDAL.cs" />
     <Compile Include="ListingDocuments\ListingDocumentsDAL.cs" />
     <Compile Include="ListingNotes\ListingNotesDAL.cs" />
     <Compile Include="ListingSearch\ListingSearchDAL.cs" />
@@ -156,10 +159,12 @@
     <Compile Include="MassEmail\MassEmailDAL.cs" />
     <Compile Include="MessageCenter\MessageCenterDAL.cs" />
     <Compile Include="MyMarketingMatters\MarketingMattersDAL.cs" />
+    <Compile Include="PrintManager\PrintManagerDAL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteDAL.cs" />
     <Compile Include="Reports\TemplateEventDAL.cs" />
     <Compile Include="Saml\IdentityProviderLoggerDAL.cs" />
     <Compile Include="ServiceProviders\ServiceProvidersDAL.cs" />
+    <Compile Include="Sharing\SharingDAL.cs" />
     <Compile Include="Teams\TeamsDAL.cs" />
     <Compile Include="Templates\TemplatesDAL.cs" />
     <Compile Include="Instrumentation\DapperStatsMessageProvider.cs" />
@@ -178,11 +183,13 @@
     <Compile Include="Utilities\TVPType.cs" />
     <Compile Include="Views\ViewsDAL.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderDAL.cs" />
+    <Compile Include="WebsiteSettings\WebsiteSettingsDAL.cs" />
+    <Compile Include="Workflows\WorkflowDAL.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">
-      <Project>{D7AE2942-8DB2-4966-8EC0-FCCDD971924C}</Project>
-      <Name>Gabriels.CRM.BusinessLayer.Entities</Name>
+    <ProjectReference Include="..\Gabriels.CRM.Common.Entities\Gabriels.CRM.Common.Entities.csproj">
+      <Project>{99535502-A0A7-4C5B-A6F9-FF839DF70E7D}</Project>
+      <Name>Gabriels.CRM.Common.Entities</Name>
     </ProjectReference>
     <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj">
       <Project>{0022d314-5981-46a1-930c-283aaf554ecb}</Project>
@@ -215,19 +222,19 @@
       <Version>2.0.78</Version>
     </PackageReference>
     <PackageReference Include="Dapplo.Confluence">
-      <Version>0.7.19</Version>
+      <Version>1.0.19</Version>
     </PackageReference>
     <PackageReference Include="Microsoft.Exchange.WebServices">
       <Version>2.2.0</Version>
     </PackageReference>
     <PackageReference Include="NEST.JsonNetSerializer">
-      <Version>7.3.1</Version>
+      <Version>7.12.0</Version>
     </PackageReference>
     <PackageReference Include="Newtonsoft.Json">
-      <Version>12.0.2</Version>
+      <Version>13.0.1</Version>
     </PackageReference>
     <PackageReference Include="Slapper.AutoMapper">
-      <Version>2.0.1</Version>
+      <Version>2.0.4</Version>
     </PackageReference>
   </ItemGroup>
   <ItemGroup />

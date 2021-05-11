@@ -23,10 +23,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Api
 			_decryptor = decryptor;
 		}
 		
-		public async Task<IEnumerable<ApplicationUser>> GetApplicationUsersByIdAgentsAsync(IEnumerable<string> idAgents)
+		public async Task<IEnumerable<Agent>> GetApplicationUsersByIdAgentsAsync(IEnumerable<string> idAgents)
 		{
 			var result = await _accountDAL.GetApplicationUsersByIdAgentsAsync(idAgents);
-			return Mapper.Map<IEnumerable<ApplicationUser>>(result);
+			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByExternalTokenAsync(string externalToken)
@@ -46,18 +46,18 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Api
 				return null;
 			}
 
+			var contextsTask = _authorizationBL.GetApplicationUserContextsAsync(applicationUser.IdAppUser);
+			applicationUser.Contexts = await contextsTask;
+			var activeContext = applicationUser.Contexts.FirstOrDefault(ctx => ctx.IsActive);
+			await SetCurrentContextData(applicationUser, activeContext?.IdAppUserContext ?? 0);
+
 			var accountWebsiteInfo =
-				await _accountDAL.GetAccountWebsiteInfoAsync(applicationUser.IdAccountGroup, applicationUser.IdAccount);
+				await _accountDAL.GetAccountWebsiteInfoAsync(applicationUser.CurrentContext.IdAccountGroup, applicationUser.CurrentContext.IdAccount);
 			applicationUser.Website = Mapper.Map<Website>(accountWebsiteInfo);
 			if (applicationUser.Website == null)
 			{
 				return null;
 			}
-
-			var contextsTask = _authorizationBL.GetApplicationUserContextsAsync(applicationUser.IdAppUser);
-			applicationUser.Contexts = await contextsTask;
-			var activeContext = applicationUser.Contexts.FirstOrDefault(ctx => ctx.IsActive);
-			await SetCurrentContextData(applicationUser, activeContext?.IdAppUserContext ?? 0);
 
 			var agentInfo = await _accountDAL.GetAgentByIdAppUserContextAsync(
 				applicationUser.CurrentContext.IdAppUserContext);

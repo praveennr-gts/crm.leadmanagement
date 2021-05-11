@@ -1,4 +1,4 @@
-﻿SET ANSI_NULLS ON
+SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -12,7 +12,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_SaveTemplateShareOption] @IdAppUserContext INT
 	,@IdTemplate INT
 	,@IsShared BIT
 	,@IdAppUsers IntTVP READONLY
-	,@EmailTemplateShare EmailTemplateShareTVP READONLY
+	,@EmailTemplateShare ShareTVP READONLY
 AS
 BEGIN
 	DECLARE @IdAgent VARCHAR(50) = NULL

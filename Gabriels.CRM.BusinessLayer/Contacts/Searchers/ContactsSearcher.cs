@@ -109,7 +109,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			string leadFlag = null,
 			int? idAppUserConsultant = null,
 			bool? syncWithResource = null,
-			bool? excludeUnengagedContacts = null)
+			bool? excludeUnengagedContacts = null,
+			IEnumerable<string> excludedSpamEmails = null)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
@@ -119,7 +120,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			if (_authorizationManager.UserHasConsultantBehaviour && user.IsAgent) // shouldn't we also check for idAppUserConsultant == null?
 			{
 				consultants = new List<int> { user.IdAppUser };
-				if (string.Equals(idAgent, user.IdAgent))
+				if (string.Equals(idAgent, user.CurrentContext.IdAgent))
 				{
 					idAgent = null;
 				}
@@ -178,11 +179,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				{
 					idAgent = string.Empty;
 				}
-				contacts = await _contactsForClearingCenterManagerGetter.GetAsync(user.AccountHierarchy,
+				contacts = await _contactsForClearingCenterManagerGetter.GetAsync(user.CurrentContext.AccountHierarchy,
 					idAgent?.ToLower(), idContactsCollection, tags, sharedTags, recordsFrom, recordsTo - recordsFrom,
 					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
 					contactStatusesKeys, leadTypeKeys, new List<int> { user.IdAppUser }, consultants,
-					_configurationBL.AllowBrokerAccessAgentContacts(), syncWithResource, excludeUnengagedContacts);
+					_configurationBL.AllowBrokerAccessAgentContacts(), syncWithResource, excludeUnengagedContacts, excludedSpamEmails);
 			}
 			else if (_authorizationManager.UserHasClearingCenterConsultantBehaviour ||
 					 _authorizationManager.UserHasCityRealtyManagerBehaviour ||
@@ -193,11 +194,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				{
 					idAgent = string.Empty;
 				}
-				contacts = await _contactsForClearingCenterAndCityRealtyGetter.GetAsync(user.AccountHierarchy,
+				contacts = await _contactsForClearingCenterAndCityRealtyGetter.GetAsync(user.CurrentContext.AccountHierarchy,
 					idAgent?.ToLower(), idContactsCollection, tags, sharedTags, recordsFrom, recordsTo - recordsFrom,
 					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
 					contactStatusesKeys, leadTypeKeys, leadFlag, consultants, _configurationBL.AllowBrokerAccessAgentContacts(),
-					syncWithResource, excludeUnengagedContacts);
+					syncWithResource, excludeUnengagedContacts, excludedSpamEmails);
 			}
 			else if (!user.IsAgent) /*check for admin*/
 			{
@@ -206,11 +207,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				{
 					idAgent = string.Empty;
 				}
-				contacts = await _contactsForAdminGetter.GetAsync(user.AccountHierarchy,
+				contacts = await _contactsForAdminGetter.GetAsync(user.CurrentContext.AccountHierarchy,
 					idAgent?.ToLower(), idContactsCollection, tags, sharedTags, recordsFrom, recordsTo - recordsFrom,
 					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
 					contactStatusesKeys, leadTypeKeys, leadFlag, consultants, _configurationBL.AllowBrokerAccessAgentContacts(),
-					syncWithResource, excludeUnengagedContacts);
+					syncWithResource, excludeUnengagedContacts, excludedSpamEmails);
 			}
 			else
 			{
@@ -230,7 +231,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 									  !_authorizationManager.UserHasClearingCenterConsultantBehaviour &&
 									  !_authorizationManager.UserHasCityRealtyManagerBehaviour &&
 									  !_authorizationManager.UserHasCityRealtyConsultantBehaviour
-					? user.IdAgent
+					? user.CurrentContext.IdAgent
 					: null;
 
 				if (string.Equals(loggedInIdAgent, idAgent, StringComparison.OrdinalIgnoreCase))
@@ -243,7 +244,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
 					contactStatusesKeys, leadTypeKeys, leadFlag, consultants, secondaryOwnerAssignment,
 					_configurationBL.AllowBrokerAccessAgentContacts(), teamMembers.Select(item => item.IdAgent),
-					syncWithResource, excludeUnengagedContacts);
+					syncWithResource, excludeUnengagedContacts, excludedSpamEmails);
 			}
 
 			var contactInfoCollection = contacts?.Item1?.ToList() != null

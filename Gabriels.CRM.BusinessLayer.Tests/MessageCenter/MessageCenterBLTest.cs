@@ -2,13 +2,13 @@
 using Gabriels.CRM.BusinessLayer.MessageCenter;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.DataAccessLayer.Entities.MessageCenter;
 using Gabriels.CRM.DataAccessLayerContracts.MessageCenter;
 using Moq;
 using NUnit.Framework;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.Common.Entities.Enums;
 
 
 namespace Gabriels.CRM.BusinessLayer.Tests.MassEmail
@@ -26,7 +26,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.MassEmail
 			messageCenterDAL.Setup(dal => dal.PushLeadSMSMessageQueue(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult<int>(1));
 
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Entities.Authorization.Context() });
 
 			var messageCenterBL = new MessageCenterBL(messageCenterDAL.Object, applicationUserProvider.Object);
 
@@ -70,7 +70,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.MassEmail
 			messageCenterDAL.Setup(dal => dal.GetAllMessageQueueItem(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult<IEnumerable<MessageQueueItemInfo>>(new List<MessageQueueItemInfo>()));
 
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Entities.Authorization.Context()});
 
 			var messageCenterBL = new MessageCenterBL(messageCenterDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
 

@@ -30,7 +30,8 @@ namespace LeadManagement.ajax
 	{
 		private const string GetContactsAssignmentInfoAction = "GetContactsAssignmentInfo";
 		private const string GetActivityQuestionsByTypeAction = "GetActivityQuestionsByType";
-		private const string AddLeadActivityAction = "AddLeadActivity";
+		private const string AddLeadActivityAction = "AddLeadActivity"; 
+		private const string AddNotificationReplyLeadActivityAction = "AddNotificationReplyLeadActivity";
 		private const string GetFollowUpContactsInfoAction = "GetFollowUpContactsInfo";
 		private const string GetContactTagsForDrip = "GetContactTagsForDrip";
 		private const string GetCompanySendOnlyContactTags = "GetCompanySendOnlyContactTags";
@@ -91,6 +92,9 @@ namespace LeadManagement.ajax
 		private const string DeleteLandlordPreference = "DeleteLandlordPreference";
 		private const string DeleteRenterPreference = "DeleteRenterPreference";
 		private const string DeleteSellerPreference = "DeleteSellerPreference";
+		private const string GetSpamEmails = "GetSpamEmails";
+		private const string MarkEmailsAsSpam = "MarkEmailsAsSpam";
+		private const string CheckContactIsSpam = "CheckContactIsSpam";
 
 
 		public IContactsBL ContactsBL { get; set; }
@@ -209,6 +213,23 @@ namespace LeadManagement.ajax
 					};
 				}
 
+				case AddNotificationReplyLeadActivityAction:
+				{
+					var idAgent = ActionParameters.GetString("idagent");
+					var idLead = ActionParameters.GetInt("idlead");
+					var activityType = ActionParameters.GetInt("activitytype");
+					var comments = ActionParameters.GetString("comments") ?? string.Empty;
+					var addLeadActStatus =
+						await ContactsBL.AddLeadActivityAsync(-1, idLead, activityType, comments, null, idAgent, null);
+
+					return new ProcessActionResult
+					{
+						Status = addLeadActStatus,
+						Message = !addLeadActStatus ? "Error Adding Lead Activity" : string.Empty,
+						Data = new {lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"))}
+					};
+				}
+
 				case GetActivityQuestionsByTypeAction:
 				{
 					var activityQuestions = ShouldMockData
@@ -233,7 +254,7 @@ namespace LeadManagement.ajax
 					var recordsFrom = ActionParameters.GetInt("from");
 					var recordsTo = ActionParameters.GetIntOrNull("to");
 					var orderBy = ActionParameters.GetString("orderBy");
-					var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
+					var orderAscending = ActionParameters.GetBoolOrNull("orderAscending") ?? false;
 					var searchTerm = ActionParameters.GetString("searchTerm");
 					var result = await AssignedContactSearcher.GetAsync(
 						idAgent,
@@ -255,11 +276,11 @@ namespace LeadManagement.ajax
 				case GetFollowUpContactsInfoAction:
 				{
 					var status = ActionParameters.GetString("status");
-					var followUpToday = ActionParameters.GetBoolorNull("followUpToday") ?? true;
+					var followUpToday = ActionParameters.GetBoolOrNull("followUpToday") ?? true;
 					var recordsFrom = ActionParameters.GetInt("from");
 					var recordsTo = ActionParameters.GetIntOrNull("to");
 					var orderBy = ActionParameters.GetString("orderBy");
-					var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
+					var orderAscending = ActionParameters.GetBoolOrNull("orderAscending") ?? false;
 					var result = ShouldMockData
 						? new Tuple<IEnumerable<ContactFollowUp>, int>(
 							Builder<ContactFollowUp>.CreateListOfSize(10).Build(), 10)
@@ -412,7 +433,7 @@ namespace LeadManagement.ajax
 					var recordsFrom = ActionParameters.GetInt("from");
 					var recordsTo = ActionParameters.GetIntOrNull("to");
 					var orderBy = ActionParameters.GetString("orderBy");
-					var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
+					var orderAscending = ActionParameters.GetBoolOrNull("orderAscending") ?? false;
 					var searchTerm = ActionParameters.GetString("searchTerm");
 					var contactTypes = (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)
 						LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes", "[]"),
@@ -426,11 +447,15 @@ namespace LeadManagement.ajax
 						ActionParameters.GetString("leadTypes", "[]"), typeof(List<IntValue>));
 					var leadFlag = ActionParameters.GetString("leadFlag");
 					var idAppUserConsultant = ActionParameters.GetIntOrNull("idAppUserConsultant");
-					var syncWithResource = ActionParameters.GetBoolorNull("SyncWithResource");
+					var syncWithResource = ActionParameters.GetBoolOrNull("SyncWithResource");
 					var excludeUnengagedContacts = FeatureConfiguration.IsFeatureEnabled(FeatureFlags.EnableUnengagedContacts) 
 													&& AuthorizationManager.IsUserAuthorized(PermissionKey.ExcludeUnengagedContacts) 
-							? ActionParameters.GetBoolorNull("excludeUnengagedContacts") 
+							? ActionParameters.GetBoolOrNull("excludeUnengagedContacts") 
 							: null;
+
+					var excludedSpamEmails = FeatureConfiguration.IsFeatureEnabled(FeatureFlags.EnableMarkEmailAsSpam) && !(ActionParameters.GetBoolOrNull("showSpamContacts") ?? false)
+						? (await ContactsBL.GetSpamEmailsAsync()).ToList().ConvertAll(e => e.ToLower())
+						: null;				
 
 					var contacts = await ContactSearcher.SearchContactsAsync(
 						idAgent: idAgent,
@@ -447,7 +472,8 @@ namespace LeadManagement.ajax
 						leadFlag: leadFlag,
 						idAppUserConsultant: idAppUserConsultant,
 						syncWithResource: syncWithResource,
-						excludeUnengagedContacts: excludeUnengagedContacts);
+						excludeUnengagedContacts: excludeUnengagedContacts,
+						excludedSpamEmails: excludedSpamEmails);
 
 					// remove extra info from results page
 					var contactsArray = contacts as Contact[]
@@ -521,10 +547,10 @@ namespace LeadManagement.ajax
 				case GetTags:
 				{
 					var tags = await AppUserTagsGetter.GetAsync(
-						ActionParameters.GetBoolorNull("includePredefinedTags") ?? true,
-						ActionParameters.GetBoolorNull("includeCompanyTags") ?? true,
-						ActionParameters.GetBoolorNull("includeCompanySendOnlyTags") ?? false,
-						ActionParameters.GetBoolorNull("includeCreatedByInfo") ?? false);
+						ActionParameters.GetBoolOrNull("includePredefinedTags") ?? true,
+						ActionParameters.GetBoolOrNull("includeCompanyTags") ?? true,
+						ActionParameters.GetBoolOrNull("includeCompanySendOnlyTags") ?? false,
+						ActionParameters.GetBoolOrNull("includeCreatedByInfo") ?? false);
 
 					return new ProcessActionResult
 					{
@@ -653,7 +679,7 @@ namespace LeadManagement.ajax
 
 				case Detail:
 				{
-					var includeCustomerInfo = ActionParameters.GetBoolorNull("includeCustomerInfo");
+					var includeCustomerInfo = ActionParameters.GetBoolOrNull("includeCustomerInfo");
 					var contactAsync = await ContactsBL.GetContactByIdContactAsync(
 						idContact, includeCustomerInfo ?? false);
 					if (contactAsync == null)
@@ -793,25 +819,23 @@ namespace LeadManagement.ajax
 
 				case DeleteContacts:
 				{
-					var contacts = ActionParameters.GetString("idcontacts").Contains(",")
-						? ActionParameters.GetString("idcontacts")
-							.Split(new[] { "," }, StringSplitOptions.RemoveEmptyEntries)
-						: new[] { ActionParameters.GetString("idcontacts") };
-					var statusDeleteContacts = true;
+					var idContacts = (ActionParameters.GetString("idcontacts").Contains(",")
+							? ActionParameters.GetString("idcontacts")
+								.Split(new[] {","}, StringSplitOptions.RemoveEmptyEntries)
+							: new[] {ActionParameters.GetString("idcontacts")}
+						).ToList();
 
-					foreach (var c in contacts)
+					var statusBulkDelete = false;
+
+					if (idContacts.Any())
 					{
-						var isSuccessful = await ContactsBL.DeleteContactAsync(Convert.ToInt32(c));
-						if (!isSuccessful)
-						{
-							statusDeleteContacts = false;
-						}
+						statusBulkDelete = await ContactsBL.BulkDeleteContactsAsync(idContacts);
 					}
 
 					return new ProcessActionResult
 					{
-						Status = statusDeleteContacts,
-						Message = statusDeleteContacts
+						Status = statusBulkDelete,
+						Message = statusBulkDelete
 							? "Contacts have been deleted"
 							: "Error deleting some contacts"
 					};
@@ -1253,6 +1277,104 @@ namespace LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true
+					};
+				}
+
+				case GetSpamEmails:
+				{
+					if (!FeatureConfiguration.IsFeatureEnabled(FeatureFlags.EnableMarkEmailAsSpam))
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "ErrorAuthorizingAction"
+						};
+					}
+
+					var result = await ContactsBL.GetSpamEmailsWithContactCountAsync(
+						ActionParameters.GetIntOrNull("from") ?? 0,
+						ActionParameters.GetIntOrNull("to") ?? 10,							
+						ActionParameters.GetString("orderBy") ?? "email",
+						ActionParameters.GetBoolOrNull("orderAscending") ?? true,
+						ActionParameters.GetString("searchTerm")
+					);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							spamEmails = result.Item1.ToArray(),
+							totalResults = result.Item2,
+							draw = ActionParameters.GetInt("draw")
+						}
+					};
+				}
+
+				case MarkEmailsAsSpam:
+				{
+					if (!FeatureConfiguration.IsFeatureEnabled(FeatureFlags.EnableMarkEmailAsSpam))
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "ErrorAuthorizingAction"
+						};
+					}
+
+					var emails = (List<StringValue>)LeadManagementHelper.Deserialize(
+							ActionParameters.GetString("emails", "[]"), typeof(List<StringValue>));
+					if (emails.Count == 0)
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Bad Parameters: no emails"
+						};
+					}
+
+					var spamEmailsLimit = FeatureConfiguration.GetIntValueByKey(FeatureFlags.SpamEmailsLimit) ?? 500;
+					var spamEmailsCount = (await ContactsBL.GetSpamEmailsAsync()).ToList().Count;
+					if (spamEmailsCount + emails.Count > spamEmailsLimit)
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = $"You have reached your limit for the number of {spamEmailsLimit} emails you can mark as spam",
+							Data = new { spamLimitReached = true }
+						};
+					}
+
+					var emailsMarkedAsSpam = await ContactsBL.MarkEmailsAsSpamAsync(emails, ActionParameters.GetBoolOrNull("isSpam") ?? true);
+
+					return new ProcessActionResult
+					{
+						Status = emailsMarkedAsSpam,
+						Message = emailsMarkedAsSpam
+							? "Success"
+							: "An error occured when marking emails as spam"
+					};
+				}
+
+				case CheckContactIsSpam:
+				{
+					var paramIdContact = ActionParameters.GetIntOrNull("idContact");
+					if (paramIdContact == null || paramIdContact <= 0)
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Bad Parameters: idContact or primaryEmail is/are incorrect."
+						};
+					}
+
+					var isSpam = await ContactsBL.CheckContactIsSpamAsync((int)paramIdContact);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Message = "Success",
+						Data = new { isSpam }
 					};
 				}
 

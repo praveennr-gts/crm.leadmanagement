@@ -1,225 +1,114 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Collections.Specialized;
-using System.Data;
 using System.Linq;
+using Castle.Core.Internal;
 
 namespace Gabriels.CRM.LeadManagement
 {
-    public class ActionParams 
-    {
-        #region Fields and Prop
-        Dictionary<string, object> parameters = new Dictionary<string, object>();
-        #endregion
-        
-        public ActionParams(NameValueCollection NameValueCol)
-        {
-            try
-            {
-                var items = NameValueCol.AllKeys.SelectMany(NameValueCol.GetValues, (k, v) => new { key = k, value = v });
-                foreach (var item in items)
-                {
-                    parameters.Add(item.key.ToLower(), item.value);
-                }
-            }catch(Exception)
-            {
-                //do nothing
-            }
-            
-        }
-        public ActionParams()
-        {
-        }
+	public class ActionParams
+	{
+		Dictionary<string, object> _parameters = new Dictionary<string, object>();
 
-        public void Add(string Key, object Value )
-        {
-            parameters.Add(Key.ToLower(), Value);
-
-        }
-        public int GetInt(string Key)
-        {
-            try
-            {
-                return Convert.ToInt32(parameters[Key.ToLower()]);
-            }
-            catch (Exception)
-            {
-                return 0;
-            }
-        }
-        public long GetInt64(string Key)
-        {
-            try
-            {
-                return Convert.ToInt64(parameters[Key.ToLower()]);
-            }
-            catch (Exception)
-            {
-                return 0;
-            }
-        }
-        public object GetJSONParsed(string Key, Type DeserializationType)
-        {
-            try
-            {
-                string jsonString = GetString(Key);
-                return
-                    LeadManagementHelper.Deserialize(jsonString, DeserializationType);
-            }
-            catch (Exception)
-            {
-                return null;
-            }
-        }
-
-        public int? GetIntOrNull(string Key)
-        {
-            try
-            {
-	           return Convert.ToInt32(parameters[Key.ToLower()]);
-            }
-            catch (Exception)
-            {
-                return null;
-            }
-        }
-        public string GetString(string Key, string DefaultValue = null)
-        {
-            try
-            {
-                return Convert.ToString(parameters[Key.ToLower()]).Trim();
-            }
-            catch (Exception)
-            {
-                return DefaultValue;
-            }
-        }
-        public bool GetBool(string Key)
-        {
-            //do not return default value rather check if parameter exists!!! IMPORTANT
-            return Convert.ToBoolean(parameters[Key.ToLower()]);
-        }
-        public bool? GetBoolorNull(string Key)
-        {
-            try
-            {
-                return Convert.ToBoolean(parameters[Key.ToLower()]);
-            }
-            catch (Exception)
-            {
-                return null;
-            }
-        }
-        public string[] GetAllKeys ()
-        {
-            return parameters.Keys.ToArray();
-        }
+		public string[] GetAllKeys()
+		{
+			return _parameters.Keys.ToArray();
+		}
 
 		public Dictionary<string, object> GetParameters()
 		{
-			return parameters;
+			return _parameters;
 		}
 
-		public bool Exists(string Key)
-        {
-            return parameters.ContainsKey(Key.ToLower());
-        }
-        public void Deserialize(string Request)
-        {
-			if(string.IsNullOrEmpty(Request)) return;
+		public bool Exists(string key)
+		{
+			return _parameters.ContainsKey(key.ToLower());
+		}
 
-            Dictionary<string, object> temp = (Dictionary<string, object>)LeadManagementHelper.Deserialize(Request, typeof(Dictionary<string, object>));
-            
-            foreach (string key in temp.Keys)
-            {
-                //duplicate keys will not be added
-                if(!parameters.ContainsKey(key))
-                    parameters.Add(key.ToLower(), temp[key]);
-            }
-        }
-        public object GetObject (string Key)
-        {
-            return parameters[Key.ToLower()];
-        }
-        public object GetObjectOrNull(string Key)
-        {
-            if (parameters.ContainsKey(Key.ToLower()) && GetString(Key) == "")
-                return null;
-            return parameters[Key.ToLower()];
-        }
+		public void Deserialize(string request)
+		{
+			if (string.IsNullOrEmpty(request)) return;
 
-        public decimal GetDecimal(string Key)
-        {
-            try
-            {
-                return Convert.ToDecimal(parameters[Key.ToLower()]);
-            }
-            catch (Exception)
-            {
-                return 0;
-            }
-        }
+			var temp = (Dictionary<string, object>)LeadManagementHelper.Deserialize(request, typeof(Dictionary<string, object>));
 
-        public decimal? GetDecimalOrNull(string Key)
-        {
-            try
-            {
-                return Convert.ToDecimal(parameters[Key.ToLower()]);
-            }
-            catch (Exception)
-            {
-                return null;
-            }
-        }
-        public double GetDouble(string Key)
-        {
-            try
-            {
-                return Convert.ToDouble(parameters[Key.ToLower()]);
-            }
-            catch (Exception)
-            {
-                return 0;
-            }
-        }
-        public double? GetDoubleOrNull(string Key)
-        {
-            try
-            {
-                return Convert.ToDouble(parameters[Key.ToLower()]);
-            }
-            catch (Exception)
-            {
-                return null;
-            }
-        }
+			foreach (string key in temp.Keys)
+			{
+				//duplicate keys will not be added
+				if (!_parameters.ContainsKey(key))
+					_parameters.Add(key.ToLower(), temp[key]);
+			}
+		}
 
-        public DateTime? GetDateTimeOrNull(string Key)
-        {
-            try
-            {
-                DateTime temp;
-                bool success = DateTime.TryParse(Convert.ToString(parameters[Key.ToLower()]), out temp);
-                return success ? temp : (DateTime?)null; ;
-            }
-            catch (Exception)
-            {
-                return (DateTime?) null;
-            }
-        }
-        public string GetShortDateStringOrNull(string Key)
-        {
-            try
-            {
-                DateTime temp;
-                bool success = DateTime.TryParse(Convert.ToString(parameters[Key.ToLower()]), out temp);
-                return success ? temp.ToShortDateString()  : null; 
-            }
-            catch (Exception)
-            {
-                return null;
-            }
-        }
-    }
+		public void Add(string key, object value)
+		{
+			_parameters.Add(key.ToLower(), value);
+		}
+
+		public int GetInt(string key)
+		{
+			return Exists(key) && !GetString(key).IsNullOrEmpty() ? Convert.ToInt32(_parameters[key.ToLower()]) : 0;
+		}
+
+		public int? GetIntOrNull(string key)
+		{
+			return Exists(key) && !GetString(key).IsNullOrEmpty() ? Convert.ToInt32(_parameters[key.ToLower()]) : (int?)null;
+		}
+
+		public string GetString(string key, string defaultValue = null)
+		{
+			return Exists(key) ? Convert.ToString(_parameters[key.ToLower()]).Trim() : defaultValue;
+		}
+
+		public bool GetBool(string key)
+		{
+			return Exists(key) && !GetString(key).IsNullOrEmpty() ? Convert.ToBoolean(_parameters[key.ToLower()]) : false;
+		}
+
+		public bool? GetBoolOrNull(string key)
+		{
+			return Exists(key) && !GetString(key).IsNullOrEmpty() ? Convert.ToBoolean(_parameters[key.ToLower()]) : (bool?)null;
+		}
+
+		public object GetObject(string key)
+		{
+			return Exists(key) && !GetString(key).IsNullOrEmpty() ? _parameters[key.ToLower()] : null;
+		}
+
+		public decimal GetDecimal(string key)
+		{
+			return Exists(key) && !GetString(key).IsNullOrEmpty() ? Convert.ToDecimal(_parameters[key.ToLower()]) : 0;
+		}
+
+		public decimal? GetDecimalOrNull(string key)
+		{
+			return Exists(key) && !GetString(key).IsNullOrEmpty() ? Convert.ToDecimal(_parameters[key.ToLower()]) : (decimal?)null;
+		}
+
+		public double GetDouble(string key)
+		{
+			return Exists(key) && !GetString(key).IsNullOrEmpty() ? Convert.ToDouble(_parameters[key.ToLower()]) : 0;
+		}
+
+		public double? GetDoubleOrNull(string key)
+		{
+			return Exists(key) && !GetString(key).IsNullOrEmpty() ? Convert.ToDouble(_parameters[key.ToLower()]) : (double?)null;
+		}
+
+		public DateTime? GetDateTimeOrNull(string key)
+		{
+			if (!Exists(key)) return null;
+
+			bool success = DateTime.TryParse(GetString(key), out var temp);
+			return success ? temp : (DateTime?)null;
+
+		}
+
+		public object GetJSONParsed(string key, Type deserializationType)
+		{
+			if (!Exists(key)) return null;
+
+			var jsonString = GetString(key);
+
+			return LeadManagementHelper.Deserialize(jsonString, deserializationType);
+		}
+	}
 }

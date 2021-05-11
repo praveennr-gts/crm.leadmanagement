@@ -38,7 +38,7 @@ namespace LeadManagement.Utilities
 				return;
 			}
 
-			Clients.Groups(new[] { string.Format("IdAccountGroup:{0}", user.IdAccountGroup) }).Notify(string.Format("{0} ({1}): {2}", Context.User.Identity.Name, user.Name, message));
+			Clients.Groups(new[] { string.Format("IdAccountGroup:{0}", user.CurrentContext.IdAccountGroup) }).Notify(string.Format("{0} ({1}): {2}", Context.User.Identity.Name, user.Name, message));
 		}
 
 		/// <summary>
@@ -54,7 +54,7 @@ namespace LeadManagement.Utilities
 				return;
 			}
 
-			Clients.Groups(new[] { string.Format("IdAccountGroup:{0},IdAccount:{1}", user.IdAccountGroup, user.IdAccount) }).Notify(string.Format("{0} ({1}): {2}", Context.User.Identity.Name, user.Name, message));
+			Clients.Groups(new[] { string.Format("IdAccountGroup:{0},IdAccount:{1}", user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount) }).Notify(string.Format("{0} ({1}): {2}", Context.User.Identity.Name, user.Name, message));
 		}
 
 		public void LogAuthorizationException(string[] permissions)
@@ -105,9 +105,9 @@ namespace LeadManagement.Utilities
 			if (user != null)
 			{
 				// id account group
-				Groups.Add(Context.ConnectionId, string.Format("IdAccountGroup:{0}", user.IdAccountGroup));
+				Groups.Add(Context.ConnectionId, string.Format("IdAccountGroup:{0}", user.CurrentContext.IdAccountGroup));
 				// id account, account group
-				Groups.Add(Context.ConnectionId, string.Format("IdAccountGroup:{0},IdAccount:{1}", user.IdAccountGroup, user.IdAccount));
+				Groups.Add(Context.ConnectionId, string.Format("IdAccountGroup:{0},IdAccount:{1}", user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount));
 
 				// TODO: add user to any custom defined groups (like those from the message center)
 			}

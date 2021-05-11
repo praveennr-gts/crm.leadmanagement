@@ -47,6 +47,10 @@ namespace Gabriels.CRM.LeadService.BL
 
 				Lead.PropertyThumbnail = listing?.PropertyThumbnail ?? string.Empty;
 				Lead.ListingPrice = (listing?.PriceUnformatted ?? 0) <= 0 ? null : (decimal?)listing.PriceUnformatted;
+
+				Lead.PropertyType = listing?.DecodePropertyType ?? string.Empty;
+				Lead.Bathroom = listing?.BathsCombined ?? string.Empty;
+				Lead.Bedroom = listing?.Bedroom ?? string.Empty;
 			}
 			else if (Lead.RecordType == RecordType.Agent)
 			{

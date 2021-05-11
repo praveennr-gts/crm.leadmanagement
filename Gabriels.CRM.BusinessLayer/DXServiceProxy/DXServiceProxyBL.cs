@@ -7,10 +7,10 @@ using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.DXService;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
-using Gabriels.CRM.BusinessLayer.Entities.DataMiddleware;
 using Gabriels.CRM.BusinessLayer.Entities.DX;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.Enums;
+using Gabriels.CRM.Common.Entities.DataMiddleware;
+using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
@@ -22,10 +22,6 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 	{
 		private static readonly Regex UsZipRegex =
 			new Regex(@"^[0-9]{5}$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-
-		private static readonly Regex CanRegex =
-			new Regex(@"^[ABCEGHJKLMNPRSTVXY]\d[ABCEGHJKLMNPRSTVWXYZ] ?\d[ABCEGHJKLMNPRSTVWXYZ]\d$",
-				RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly IDXServiceProviderBL _dxServiceProvider;
@@ -41,10 +37,10 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			_configurationDAL = configurationDAL;
 		}
 
-		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameWithCountAsync(string term, List<int> regionLevels, int maxResults = 50)
+		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameWithCountAsync(string term, List<int> regionLevels, bool useClientIdWebsite, int maxResults = 50)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var idWebsite = currentUser.Website.IdWebsite;
+			var idWebsite = useClientIdWebsite ? currentUser.Website.ClientIdWebsite : currentUser.Website.IdWebsite;
 			var levels = regionLevels.Select(Convert.ToByte).ToArray();
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
@@ -61,7 +57,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				MaxResultsNumber = maxResults,
 				Offset = 0,
 				WithCountRequestData = await GetWithCountRequestData(idWebsite, connectionInfo, currentUser),
-				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite)
+				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)
 			};
 
 			try
@@ -91,12 +87,12 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			}
 		}
 
-		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByLevelWithCountAsync(int idAccountGroup, int regionLevel, int maxResults = 50)
+		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByLevelWithCountAsync(int idAccountGroup, int regionLevel, bool useClientIdWebsite, int maxResults = 50)
 		{
 			var level = Convert.ToByte(regionLevel);
 
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var idWebsite = currentUser.Website.IdWebsite;
+			var idWebsite = useClientIdWebsite ? currentUser.Website.ClientIdWebsite : currentUser.Website.IdWebsite;
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
 			if (string.IsNullOrEmpty(connectionInfo.Index) || string.IsNullOrEmpty(connectionInfo.Host))
@@ -112,7 +108,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				MaxResultsNumber = maxResults,
 				Offset = 0,
 				WithCountRequestData = await GetWithCountRequestData(idWebsite, connectionInfo, currentUser),
-				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite)
+				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)
 			};
 
 			try
@@ -135,10 +131,10 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			}
 		}
 
-		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameAsync(string term, List<int> regionLevels, int maxResults = 50)
+		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameAsync(string term, List<int> regionLevels, bool useClientIdWebsite, int maxResults = 50)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var idWebsite = currentUser.Website.IdWebsite;
+			var idWebsite = useClientIdWebsite ? currentUser.Website.ClientIdWebsite : currentUser.Website.IdWebsite;
 			var levels = regionLevels.Select(Convert.ToByte).ToArray();
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
@@ -148,7 +144,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				SearchTerm = term,
 				SrLevels = levels,
 				MaxResultsNumber = maxResults,
-				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite)
+				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)
 			};
 
 			try
@@ -183,7 +179,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var request = new RegionsByRegionIdsRequest
 			{
 				RegionIds = regionIds.ToArray(),
-				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite)
+				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)
 			};
 
 			try
@@ -219,7 +215,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var request = new RegionsBySeoPathsRequest
 			{
 				SeoPaths = regionSeoPaths.ToArray(),
-				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite)
+				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)
 			};
 
 			try
@@ -243,17 +239,15 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			}
 		}
 
-		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByZipAsync(string zip)
+		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByZipAsync(string zip, bool useClientIdWebsite)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var idWebsite = currentUser.Website.IdWebsite;
-
-			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
+			var idWebsite = useClientIdWebsite ? currentUser.Website.ClientIdWebsite : currentUser.Website.IdWebsite;
 
 			var zipsByNameRequest = new ZipsByNamesRequest
 			{
 				ZipNames = new[] { zip },
-				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite)
+				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)
 			};
 
 			try
@@ -295,7 +289,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 					}).ToList();
 		}
 
-		public async Task<IEnumerable<LocationSuggestResult>> GetLocationSuggestResultAsync(string keyword, bool suggestWithCount, string levels)
+		public async Task<IEnumerable<LocationSuggestResult>> GetLocationSuggestResultAsync(string keyword, bool suggestWithCount, string levels, bool useClientIdWebsite = false)
 		{
 			var regionLevels = new List<int>();
 			if (!string.IsNullOrEmpty(levels))
@@ -314,11 +308,11 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			}
 
 			return regionLevels.Contains((int)RegionLevels.Zip) &&
-						  (UsZipRegex.IsMatch(keyword) || CanRegex.IsMatch(keyword))
-				? await GetRegionsByZipAsync(keyword)
+						  UsZipRegex.IsMatch(keyword)
+				? await GetRegionsByZipAsync(keyword, useClientIdWebsite)
 				: suggestWithCount
-					? await GetRegionsByNameWithCountAsync(keyword, regionLevels)
-					: await GetRegionsByNameAsync(keyword, regionLevels);
+					? await GetRegionsByNameWithCountAsync(keyword, regionLevels, useClientIdWebsite)
+					: await GetRegionsByNameAsync(keyword, regionLevels, useClientIdWebsite);
 		}
 
 		private static Tuple<string, string> GetLocationFromRegion(RenoRegion region)
@@ -377,7 +371,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				Client = new WithCountRequestClient
 				{
 
-					AccountGroupId = currentUser.IdAccountGroup,
+					AccountGroupId = currentUser.CurrentContext.IdAccountGroup,
 					ServiceClientId = int.TryParse(customSiteVariables.ServiceClientId, out serviceClientId)
 						? serviceClientId
 						: idWebsite,

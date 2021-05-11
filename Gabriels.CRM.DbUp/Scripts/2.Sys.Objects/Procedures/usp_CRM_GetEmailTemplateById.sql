@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetEmailTemplateById] @IdEmailTemplate INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_GetEmailTemplateById] @IdEmailTemplate INT
 	,@IdAppUserContext INT = NULL
 	,@IdAgents NVarCharTVP READONLY
 AS
@@ -95,7 +98,14 @@ BEGIN
 			,PreviewImageUrl
 			,AllowUpdate = CASE 
 				WHEN (
-						CreatedBy = ISNULL(@IdAgent, '')
+						(
+							CreatedBy = ISNULL(@IdAgent, '')
+							AND CEA.IdEmailTemplate IS NULL
+							)
+						OR (
+							CreatedBy = ISNULL(@IdAgent, CreatedBy)
+							AND a.IdEmailTemplateType = 26
+							)
 						OR (
 							(
 								@ListingDocumentSharing = 1
@@ -129,6 +139,7 @@ BEGIN
 								OR CML.IsSharedGlobally = 1
 								)
 							)
+						OR (CEA.IdRole = @IdRole)
 						)
 					AND a.IdAccountGroup = @IdAccountGroup
 					AND (
@@ -147,6 +158,7 @@ BEGIN
 			,ISNULL(useTemplateStudio, 'N') AS 'useTemplateStudio'
 			,AdditionalData
 			,SocialMediaShareImageUrl
+			,SourceTemplateId
 		FROM dbo.EmailTemplate a WITH (NOLOCK)
 		LEFT JOIN (
 			SELECT IdEmailTemplate
@@ -166,6 +178,7 @@ BEGIN
 		LEFT JOIN Cache_ParentAccounts CPA WITH (NOLOCK) ON RAL.IdAccountGroup = CPA.IdAccountGroup
 			AND RAL.IdAccount = CPA.IdAccount
 		LEFT JOIN CrossMarketing_Listings CML WITH (NOLOCK) ON CML.IdListing = @IdListing
+		LEFT JOIN Configuration_EmailTemplate_AllowUpdate CEA WITH (NOLOCK) ON a.IdEmailTemplate = CEA.IdEmailTemplate
 		WHERE a.IdEmailTemplate = @IdEmailTemplate
 			AND (
 				(
@@ -224,6 +237,10 @@ BEGIN
 					AND a.IdAccountGroup = @IdAccountGroup
 					AND (
 						CreatedBy = ISNULL(@IdAgent, '')
+						OR (
+							CreatedBy = ISNULL(@IdAgent, CreatedBy)
+							AND a.IdEmailTemplateType = 26
+							)
 						OR b.IdAppUser = @IdAppUser
 						OR IsShared = 1
 						OR ETS.IdTemplate = a.IdEmailTemplate
@@ -275,6 +292,7 @@ BEGIN
 				) -- Allow Shared GTS Account to Update ANY Template  
 	END
 END
+
 GO
 
 GRANT EXEC

@@ -69,7 +69,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			var filterConsultants = idAppUserConsultant != null ? new List<int> { idAppUserConsultant.Value } : new List<int>();
 			if (_authorizationManager.UserHasConsultantBehaviour && user.IsAgent)
 			{
-				if (string.Equals(idAgent, user.IdAgent, StringComparison.CurrentCultureIgnoreCase))
+				if (string.Equals(idAgent, user.CurrentContext.IdAgent, StringComparison.CurrentCultureIgnoreCase))
 				{
 					idAgent = null;
 				}
@@ -84,25 +84,25 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			if (_authorizationManager.UserHasConsultantBehaviour)
 			{
-				contactESInfoTuple = await _assignedContactsGetter.GetForConsultantAsync(user.AccountHierarchy,
+				contactESInfoTuple = await _assignedContactsGetter.GetForConsultantAsync(user.CurrentContext.AccountHierarchy,
 					idAgent?.ToLower(), consultants, startAssignedServerDate, endAssignedServerDate, recordsFrom,
 					recordsTo - recordsFrom, orderBy, orderAscending, searchTerm?.ToLower());
 			}
 			else if(_authorizationManager.UserHasClearingCenterManagerBehaviour)
 			{
-				contactESInfoTuple = await _assignedContactsGetter.GetForClearingCenterManagerAsync(user.AccountHierarchy,
+				contactESInfoTuple = await _assignedContactsGetter.GetForClearingCenterManagerAsync(user.CurrentContext.AccountHierarchy,
 					idAgent?.ToLower(), new List<int> { user.IdAppUser }, filterConsultants, startAssignedServerDate, endAssignedServerDate, recordsFrom,
 					recordsTo - recordsFrom, orderBy, orderAscending, searchTerm?.ToLower());
 			}
 			else if (_authorizationManager.UserHasCityRealtyManagerBehaviour)
 			{
-				contactESInfoTuple = await _assignedContactsGetter.GetForCityRealtyManagerAsync(user.AccountHierarchy,
+				contactESInfoTuple = await _assignedContactsGetter.GetForCityRealtyManagerAsync(user.CurrentContext.AccountHierarchy,
 					idAgent?.ToLower(), consultants, filterConsultants, startAssignedServerDate, endAssignedServerDate, recordsFrom,
 					recordsTo - recordsFrom, orderBy, orderAscending, searchTerm?.ToLower());
 			}
 			else
 			{
-				contactESInfoTuple = await _assignedContactsGetter.GetAsync(user.AccountHierarchy,
+				contactESInfoTuple = await _assignedContactsGetter.GetAsync(user.CurrentContext.AccountHierarchy,
 					idAgent?.ToLower(), filterConsultants, startAssignedServerDate, endAssignedServerDate, recordsFrom,
 					recordsTo - recordsFrom, orderBy, orderAscending, searchTerm?.ToLower());
 			}

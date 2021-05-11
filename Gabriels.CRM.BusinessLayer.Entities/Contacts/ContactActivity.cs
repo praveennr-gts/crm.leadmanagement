@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
+﻿namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 {
 	public class ContactActivity
 	{
@@ -22,6 +16,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public int IdCampaignEmail { get; set; }
 		public int IdDripEmail { get; set; }
 		public bool HasEmailPreviewData { get; set; }
+		public bool AllowsReply { get; set; }
 
 	}
 }

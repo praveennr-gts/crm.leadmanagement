@@ -19,6 +19,9 @@ BEGIN
 		,@IdWebsite INT
 		,@NonPrimaryClientCheck BIT = 0
 		,@IdAppUserContext INT = NULL
+		,@TemplateHeaderRegionLogo VARCHAR(500) = NULL
+		,@Disclaimer NVARCHAR(MAX)
+		,@AccountHierarchy VARCHAR(500)
 
 	SELECT @IdAppUserContext = IdAppUserContext FROM AppUser_Contexts WHERE IdAppUser = @IdAppUser AND IsActive = 1 
 
@@ -32,6 +35,7 @@ BEGIN
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
+		,@AccountHierarchy = AccountHierarchy
 	FROM AppUser_Contexts
 	WHERE IdAppUserContext = @IdAppUserContext
 	
@@ -71,6 +75,18 @@ BEGIN
 	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
 	INNER JOIN Role_Features RF WITH (NOLOCK) ON RF.IdRole = ACR.IdRole
 	WHERE AC.IdAppUserContext = @IdAppUserContext	
+	
+	SELECT @TemplateHeaderRegionLogo = TemplateHeaderLogo
+		,@Disclaimer = Disclaimer
+	FROM Configuration_Region_Feature
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
+	IF @TemplateHeaderRegionLogo IS NULL
+		SELECT @TemplateHeaderRegionLogo = TemplateHeaderLogo
+			,@Disclaimer = Disclaimer
+		FROM Configuration_Region_Feature
+		WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
 
 	SELECT @TeamName = CA.TeamName
 		,@ReferenceAgentId = CA.IdAgentForeignKey
@@ -108,8 +124,8 @@ BEGIN
 		,ExchangeSyncEnabled = ISNULL(ae.ExchangeSyncEnabled, 0)
 		,FeatureConfiguration = ISNULL(b.Configuration, '')
 		,UserFeatures = COALESCE(af.Features, @RoleFeatures, '')
-		,TemplateHeaderLogo = COALESCE(CR.TemplateHeaderLogo, b.TemplateHeaderLogo, '')
-		,TemplateHeaderLogoDark = REPLACE(COALESCE(CR.TemplateHeaderLogo, b.TemplateHeaderLogo, ''), '/bright/', '/dark/')
+		,TemplateHeaderLogo = COALESCE(@TemplateHeaderRegionLogo, b.TemplateHeaderLogo, '')
+		,TemplateHeaderLogoDark = REPLACE(COALESCE(@TemplateHeaderRegionLogo, b.TemplateHeaderLogo, ''), '/bright/', '/dark/')
 		,AuthenticationToken = a.AuthenticationToken
 		,IdWebsite = c.ClientIdWebSite
 		,WebsiteURL = c.WebsiteURL
@@ -119,9 +135,9 @@ BEGIN
 		,TimeFormat = ISNULL(b.TimeFormat, 'HH:mm')
 		,IdNotificationPreference = a.IdNotificationPreference
 		,InstagramUrl = ISNULL(a.InstagramUrl, '')
-		,ContactEmail = ISNULL(a.ContactEmail, '')
-		,ContactMobile = ISNULL(a.ContactMobile, '')
-		,ContactWebsite = ISNULL(a.ContactWebsite, '')
+		,PrimaryEmail = ISNULL(a.ContactEmail, '')
+		,PrimaryPhone = ISNULL(a.ContactMobile, '')
+		,WebsiteName = ISNULL(a.ContactWebsite, '')
 		,RealtorProfileUrl = ISNULL(a.RealtorProfileUrl, '')
 		,SalesGoal = a.SalesGoal
 		,RentalsGoal = a.RentalsGoal
@@ -150,6 +166,25 @@ BEGIN
 		,ProfileRoundelImageUrl = ISNULL(ap.ProfileRoundelImageUrl, ap.ProfileImageUrl)
 		,ExchangeAutoSyncEnabled = ae.ExchangeAutoSyncEnabled
 		,DATEPART(YYYY, GETDATE()) AS [Year]
+		,paw.Id AS PAWIdAgent 
+		,AgentTitle = ISNULL(a.AgentTitle,'')
+		,AgentLogo = ISNULL(a.AgentLogo,'')
+		,Bio = ISNULL(a.Bio,'')
+		,SecondaryEmail = ISNULL(a.SecondaryEmail,'')
+		,YoutubeUrl = ISNULL(a.YoutubeUrl,'')
+		,VimeoUrl = ISNULL(a.VimeoUrl,'')
+		,PinterestUrl = ISNULL(a.PinterestUrl,'')
+		,Address1 = ISNULL(aua.Address1,'')
+		,Address2 = ISNULL(aua.Address2,'')
+		,Country = ISNULL(aua.Country,'')
+		,[State] = ISNULL(aua.[State],'')
+		,City = ISNULL(aua.City,'')
+		,Neighborhood = ISNULL(aua.Neighborhood,'')
+		,Zip = ISNULL(aua.Zip,'')
+		,MobilePhone = ISNULL(aup.MobilePhone,'')
+		,OfficePhone = ISNULL(aup.OfficePhone,'')
+		,HomePhone = ISNULL(aup.HomePhone,'')
+		,Fax = ISNULL(aup.Fax,'')
 	FROM UserIdentification
 	INNER JOIN dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser AND ActiveContext = 1
 	LEFT JOIN dbo.AppUser_GoogleSync ag WITH (NOLOCK) ON a.IdAppUser = ag.IdAppUser
@@ -163,11 +198,12 @@ BEGIN
 	LEFT JOIN dbo.AppUser_ProfileInfo ap WITH (NOLOCK) ON a.IdAppUser = ap.IdAppUser
 	INNER JOIN dbo.Cache_ParentAccounts c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
 		AND a.IdAccount = c.IdAccount
-	LEFT JOIN dbo.Configuration_Region_Feature CR WITH (NOLOCK) ON C.AccountHierarchy LIKE CR.AccountHierarchy + '%'
-		AND ISNULL(CR.TemplateHeaderLogo, '') <> ''
 	LEFT JOIN Cache_Websites_AccountHierarchy CWAH WITH (NOLOCK) ON c.ClientIdWebSite = CWAH.IdWebsite
 	LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = c.ClientIdWebSite
 	LEFT JOIN dbo.Configuration_Website_Settings cws WITH (NOLOCK) ON cws.IdWebsite = c.ClientIdWebSite
+	LEFT JOIN [CRM_AffinityData].dbo.CMS_PremiumAgentWebsites paw ON a.IdAgent = paw.IdDataAgent
+	LEFT JOIN dbo.AppUser_Addresses aua WITH(NOLOCK) ON a.IdAppuser = aua.IdAppuser
+	LEFT JOIN dbo.AppUser_Phones aup WITH(NOLOCK) ON a.IdAppuser = aup.IdAppuser
 	WHERE (
 			(
 				cwp.IdWebsite IS NOT NULL
@@ -194,6 +230,16 @@ BEGIN
 	FROM Configuration_CorpRegionWebsiteMapping
 	WHERE CorpIdWebsite = @IdWebsite
 		AND @RegionalClientsForListings = 1
+
+
+	SELECT IdAppUser 
+		,[IdAppUserProfileVideo] 
+		,[IdLanguage] 
+		,[Title]
+		,[PreviewImage]
+		,[VideoUrl]
+	FROM AppUser_ProfileVideo
+	WHERE IdAppuser = @IdAppUser
 END
 
 GO

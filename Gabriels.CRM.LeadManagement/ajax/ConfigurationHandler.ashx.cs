@@ -42,6 +42,7 @@ namespace LeadManagement.ajax
 		private const string GetAlertTypes = "GetAlertTypes";
 		private const string GetLevelOfInterest = "GetLevelOfInterest";
 		private const string GetLeadTypeByContext = "GetLeadTypeByContext";
+		private const string GetMenuLinks = "GetMenuLinks";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -314,7 +315,7 @@ namespace LeadManagement.ajax
 					}
 				case GetDocumentsSignConfiguration:
 					{
-						var result = ShouldMockData ? Builder<DocusignConfiguration>.CreateNew().Build()
+						var result = ShouldMockData ? Builder<DocuSignConfiguration>.CreateNew().Build()
 															: await ConfigurationBL.GetDocuSignConfigurationAsync(user.Website.IdWebsite);
 						return new ProcessActionResult
 						{
@@ -398,13 +399,24 @@ namespace LeadManagement.ajax
 				}
 				case GetLeadTypeByContext:
 				{
-					var leadTypes = await ConfigurationBL.GetLeadTypeByContextAsync();
+					var leadTypes = await ConfigurationBL.GetLeadTypeByContextAsync(user);
 						return new ProcessActionResult
 						{
 							Status = true,
 							Data = new
 							{
 								leadType = leadTypes.Select(lt => new KeyValuePair<string, int>(lt.Name, lt.IdLeadType))
+							}
+						};
+				}
+				case GetMenuLinks:
+				{
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								links = await ConfigurationBL.GetMenuLinksAsync()
 							}
 						};
 				}

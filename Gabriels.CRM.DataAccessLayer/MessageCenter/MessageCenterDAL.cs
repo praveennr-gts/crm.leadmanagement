@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.MessageCenter;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
@@ -11,6 +10,8 @@ using Gabriels.CRM.DataAccessLayerContracts.MessageCenter;
 
 namespace Gabriels.CRM.DataAccessLayer.MessageCenter
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	class MessageCenterDAL : BaseDataAccessLayer, IMessageCenterDAL
 	{
 		public MessageCenterDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)

@@ -61,7 +61,7 @@ namespace LeadManagement.ajax
 					var recordsTo = ActionParameters.GetIntOrNull("to");
 					var searchTerm = ActionParameters.GetString("SearchTerm");
 					var orderBy = ActionParameters.GetString("OrderBy");
-					var orderAscending = ActionParameters.GetBoolorNull("OrderAscending");
+					var orderAscending = ActionParameters.GetBoolOrNull("OrderAscending");
 					var idDealStatus = ActionParameters.GetIntOrNull("IdDealStatus");
 					var idDealType = ActionParameters.GetIntOrNull("IdDealType");
 					var startDate = ActionParameters.GetDateTimeOrNull("startDate");

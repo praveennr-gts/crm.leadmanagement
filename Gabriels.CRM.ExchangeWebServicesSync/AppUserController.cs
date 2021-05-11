@@ -275,10 +275,13 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 		{
 
 			var parameters = new List<SqlParameter>()
-											{
-												new SqlParameter(Base.SyncProviderType == SyncProviderType.ExchangeOffice365 ? "@ExchangeSyncIdContactFolder" : "@ExchangeServerSyncIdContactFolder", SyncIdFolder),
-												new SqlParameter("@AuthenticationToken", AuthenticationToken)
-											};
+			{
+				new SqlParameter(
+					Base.SyncProviderType == SyncProviderType.ExchangeOffice365
+						? "@ExchangeSyncIdContactFolder"
+						: "@ExchangeServerSyncIdContactFolder", SyncIdFolder),
+				new SqlParameter("@AuthenticationToken", AuthenticationToken)
+			};
 
 			try
 			{

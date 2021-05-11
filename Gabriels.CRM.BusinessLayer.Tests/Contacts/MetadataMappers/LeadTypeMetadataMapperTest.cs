@@ -1,6 +1,7 @@
 ﻿using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
@@ -72,7 +73,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.MetadataMappers
 				.Returns(Task.FromResult(_collection));
 			
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser());
+				.Returns(new ApplicationUser { CurrentContext = new Context() });
 
 			dynamicDataProviderFactory.Setup(factory => factory.CacheDataProvider).Returns(dynamicDataProvider);
 			
@@ -102,7 +103,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.MetadataMappers
 				.Returns(Task.FromResult(_collection));
 			
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-							.Returns(new ApplicationUser());
+							.Returns(new ApplicationUser { CurrentContext = new Context() });
 
 			dynamicDataProviderFactory.Setup(factory => factory.CacheDataProvider).Returns(dynamicDataProvider);
 

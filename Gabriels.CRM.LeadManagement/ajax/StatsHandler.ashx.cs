@@ -79,7 +79,7 @@ namespace LeadManagement.ajax
 		                    latestLeadMessages = latestLeadMessage.Take(latestLeadMessage.Count).ToList();
 		                    eof = true;
 	                    }
-
+	                    
 	                    return new ProcessActionResult
 	                    {
 		                    Status = true,
@@ -201,10 +201,10 @@ namespace LeadManagement.ajax
 
                 case GetActivityType:
                 {
-                    var isCustomer = ActionParameters.GetBoolorNull("isCustomer") ?? false;
+                    var isCustomer = ActionParameters.GetBoolOrNull("isCustomer") ?? false;
 
 					var isCompanyLead = FeatureConfiguration.IsFeatureEnabled("enableCompanyLead") &&
-						(ActionParameters.GetBoolorNull("isCompanyLead") ?? false);
+						(ActionParameters.GetBoolOrNull("isCompanyLead") ?? false);
 
 					var activityTypes = await ContactsBL.GetActivityTypesAsync(isCustomer, isCompanyLead);
                     return new ProcessActionResult
@@ -219,27 +219,12 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                case GetSuggest:
-                {
-	                var results = await DxServiceProxyBL.GetLocationSuggestResultAsync(ActionParameters.GetString("keyword"),
-	                    ActionParameters.GetBoolorNull("suggestWithCount") ?? false,
-	                    ActionParameters.GetString("levels"));
-
-
-					var suggest = results.Select(result => new KeyValuePair<string, string>(
-                        result.SuggestFull, $"{result.IdRegionsFull}:{result.IdRegion}"));
-
-                    return new ProcessActionResult
-                    {
-                        Status = true, Data = new {suggest = suggest.ToArray()}
-                    };
-                }
-
                 case GetFullLocationSuggest:
                 {
 	                var results = await DxServiceProxyBL.GetLocationSuggestResultAsync(ActionParameters.GetString("keyword"),
-		                ActionParameters.GetBoolorNull("suggestWithCount") ?? false,
-		                ActionParameters.GetString("levels"));
+		                ActionParameters.GetBoolOrNull("suggestWithCount") ?? false,
+		                ActionParameters.GetString("levels"),
+                        ActionParameters.GetBoolOrNull("useClientIdWebsite") ?? false);
 
 	                return new ProcessActionResult
 	                {
@@ -321,7 +306,7 @@ namespace LeadManagement.ajax
                         recordsFrom: ActionParameters.GetIntOrNull("recordsFrom") ?? 0,
                         recordsTo: ActionParameters.GetIntOrNull("recordsTo") ?? 100,
                         orderBy: ActionParameters.GetString("orderBy") ?? "name",
-                        orderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
+                        orderAscending: ActionParameters.GetBoolOrNull("orderAscending") ?? false
                     );
 
                     return new ProcessActionResult

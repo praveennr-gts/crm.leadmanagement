@@ -7,13 +7,17 @@ using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Sharing;
 using Gabriels.CRM.BusinessLayer.Entities.Templates;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.Templates;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using Gabriels.CRM.DataAccessLayer.Entities.Sharing;
 using Gabriels.CRM.DataAccessLayer.Entities.Templates;
+using Gabriels.CRM.DataAccessLayerContracts.Sharing;
 using Gabriels.CRM.DataAccessLayerContracts.Templates;
 using Moq;
 using NUnit.Framework;
@@ -92,11 +96,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			var appUser = new Mock<ApplicationUser>();
 			var context = new Mock<Context>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var sharingDAL = new Mock<ISharingDAL>();
 
-			var testValue = new TemplateShareOptionInfo
+			var testValue = new ShareOptionInfo
 			{
 				Type = ShareType.Private,
-				Users = new List<TemplateShareUserInfo> { new TemplateShareUserInfo { IdAppUser = 1, Name = "test name" } }
+				Users = new List<ShareUserInfo> { new ShareUserInfo { IdAppUser = 1, Name = "test name" } }
 			};
 			shareTemplatesDAL.Setup(dal => dal.GetTemplateShareOptionAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(testValue));
 
@@ -128,7 +133,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 
 			shareTemplatesDAL.Setup(dal => dal.GetTemplateSharingRulesAsync(It.IsAny<int>(), It.IsAny<int>()))
-				.Returns(Task.FromResult((IEnumerable<TemplateSharingRuleInfo>)new List<TemplateSharingRuleInfo>()));
+				.Returns(Task.FromResult((IEnumerable<SharingRuleInfo>)new List<SharingRuleInfo>()));
 
 			var templatesBL = new TemplatesBL(shareTemplatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
 
@@ -149,14 +154,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			var context = new Mock<Context>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 
-			shareTemplatesDAL.Setup(dal => dal.SaveTemplateShareOptionAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<IEnumerable<IntValueInfo>>(), It.IsAny<IEnumerable<TemplateSharingRuleInfo>>())).Returns(Task.FromResult(1));
+			shareTemplatesDAL.Setup(dal => dal.SaveTemplateShareOptionAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<IEnumerable<IntValueInfo>>(), It.IsAny<IEnumerable<SharingRuleInfo>>())).Returns(Task.FromResult(1));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 
 			var templatesBL = new TemplatesBL(shareTemplatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
 
 			//Act
-			var result = await templatesBL.SaveTemplateShareOptionAsync(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<IEnumerable<IntValue>>(), It.IsAny<IEnumerable<TemplateSharingRule>>());
+			var result = await templatesBL.SaveTemplateShareOptionAsync(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<IEnumerable<IntValue>>(), It.IsAny<IEnumerable<SharingRule>>());
 
 			//Assert
 			Assert.IsTrue(result > 0);
@@ -575,6 +580,61 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 
 			//Act
 			var result = await templatesBL.GetTemplateFooterHtmlAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_AddEmailTemplateAsync()
+		{
+			//Arrange
+			var templatesDAL = new Mock<ITemplatesDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var context = new Mock<Context>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var listingsBL = new Mock<IListingsBL>();
+			var configurationBL = new Mock<IConfigurationBL>();
+
+			templatesDAL.Setup(dal => dal.AddEmailTemplateAsync(
+				It.IsAny<int>(), 
+				It.IsAny<int>(),
+				It.IsAny<int>(),
+				It.IsAny<string>(),
+				It.IsAny<string>(),
+				It.IsAny<int>(),
+				It.IsAny<string>(),
+				It.IsAny<string>(),
+				It.IsAny<string>(),
+				It.IsAny<string>(),
+				It.IsAny<string>(),
+				It.IsAny<int>(),
+				It.IsAny<int?>(),
+				It.IsAny<string>(),
+				It.IsAny<string>(),
+				It.IsAny<string>(),
+				It.IsAny<string>())
+			).Returns(Task.FromResult(1));
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
+
+			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object, listingsBL.Object, configurationBL.Object);
+
+			//Act
+			var result = await templatesBL.AddEmailTemplateAsync(
+				It.IsAny<string>(),
+				It.IsAny<int>(),
+				It.IsAny<string>(),
+				It.IsAny<string>(),
+				It.IsAny<string>(),
+				It.IsAny<string>(),
+				It.IsAny<string>(),
+				It.IsAny<int>(),
+				It.IsAny<int?>(),
+				It.IsAny<string>(),
+				It.IsAny<string>(),
+				It.IsAny<string>(),
+				It.IsAny<string>());
 
 			//Assert
 			Assert.IsNotNull(result);

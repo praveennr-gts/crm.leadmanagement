@@ -4,12 +4,18 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_LogBouncedCampaignEmail] @IdMessage VARCHAR(200)
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_Utility_LogBouncedCampaignEmail] @IdMessage VARCHAR(200)
 	,@BounceDetail VARCHAR(MAX)
 	,@BounceType VARCHAR(200) = ''
 	,@BounceDestination VARCHAR(200) = ''
 AS
 BEGIN
+
+	SET NOCOUNT ON;
+
 	DECLARE @IdContact INT
 		,@Email VARCHAR(200)
 
@@ -53,11 +59,7 @@ BEGIN
 				SELECT 1
 				FROM dbo.Contact WITH (NOLOCK)
 				WHERE IdAccountGroup = 10
-					AND IdAccount IN (
-						517
-						,3001
-						,83246
-						)
+					AND IdAccount = 83246
 					AND IdContact = @IdContact
 					AND @BounceType <> 'Undetermined'
 				)
@@ -68,34 +70,25 @@ BEGIN
 				AND ce.[Primary] = 1
 			WHERE a.IdContact = @IdContact
 
-			INSERT INTO Configuration_UnsubscribedEmails (
-				IdWebsite
-				,Email
-				,DateCreated
-				,IdAgent
-				,Source
-				)
-			SELECT 288
-				,@Email
-				,getdate()
-				,''
-				,'Bounced'
-			
-			UNION
-			
-			SELECT 398
-				,@Email
-				,getdate()
-				,''
-				,'Bounced'
-			
-			UNION
-			
-			SELECT 561
-				,@Email
-				,getdate()
-				,''
-				,'Bounced'
+			IF NOT EXISTS (
+					SELECT TOP 1 1
+					FROM Configuration_UnsubscribedEmails
+					WHERE IdWebsite = 561
+						AND Email = @Email
+						AND ISNULL(IdAgent, '') = ''
+					)
+				INSERT INTO Configuration_UnsubscribedEmails (
+					IdWebsite
+					,Email
+					,DateCreated
+					,IdAgent
+					,Source
+					)
+				SELECT 561
+					,@Email
+					,getdate()
+					,''
+					,'Bounced'
 		END
 	END
 END

@@ -62,10 +62,6 @@ BEGIN
 	FROM LeadRecordAssociation WITH (NOLOCK)
 	WHERE IdLead = @IdLead
 
-	EXEC [usp_CRM_ContactListingAddressUpdate] @IdContact = @IdContact
-		,@IdAccountGroup = @IdAccountGroup
-		,@IdWebsite = @IdWebsite
-
 	DECLARE @TempListingsAmenities AS TABLE (
 		Idlisting VARCHAR(30)
 		,AmenitiesId INT
@@ -909,6 +905,11 @@ BEGIN
 	IF @ListingType = 'Rental'
 		SET @IdProfileType = 2
 
+	EXEC [usp_CRM_ContactListingAddressUpdate] @IdContact = @IdContact
+		,@IdAccountGroup = @IdAccountGroup
+		,@IdWebsite = @IdWebsite
+		,@ListingType = @ListingType
+
 	IF EXISTS (
 			SELECT TOP 1 1
 			FROM BuyerPreference WITH (NOLOCK)
@@ -1154,6 +1155,12 @@ BEGIN
 			,@PropertyType
 
 		IF @RegionId > 0
+			AND NOT EXISTS (
+				SELECT 1
+				FROM ContactLocation WITH (NOLOCK)
+				WHERE IdContact = @IdContact
+					AND IdRegion = @RegionId
+				)
 		BEGIN
 			INSERT INTO ContactLocation (
 				idcontact
@@ -1303,6 +1310,7 @@ BEGIN
 				,@PriceMaxRange
 	END
 END
+
 GO
 
 GRANT EXEC

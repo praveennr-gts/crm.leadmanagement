@@ -20,15 +20,14 @@ using Gabriels.CRM.BusinessLayer.Entities.Campaigns;
 
 namespace LeadManagement.ajax
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	public class CampaignHandler : AjaxHandler
 	{
 		private const string UpdateCampaignScheduledDateTime = "UpdateCampaignScheduledDateTime";
 		private const string UpdateDripEmailStatus = "UpdateDripEmailStatus";
 		private const string GetQueueDripEmailPending = "GetQueueDripEmailPending";
 		internal const string ViewAll = "ViewAll";
-		private const string GetWorkflows = "GetWorkflows";
-		private const string GetWorkflowById = "GetWorkflowById";
-		private const string GetWorkflowTasks = "GetWorkflowTasks";
 		private const string Detail = "Detail";
 		private const string GetMassEmailRecipientGroups = "GetMassEmailReciepientGroups";
 		private const string GetCampaignEmails = "GetCampaignEmails";
@@ -141,7 +140,7 @@ namespace LeadManagement.ajax
 							var showActive = ActionParameters.GetString("showActive"); //default value is null
 							var searchTeam = ActionParameters.GetString("searchTerm"); //default value is null
 							var orderBy = ActionParameters.GetString("orderBy") ?? "DateCreated";
-							var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
+							var orderAscending = ActionParameters.GetBoolOrNull("orderAscending") ?? false;
 
 							var massEmails = CampaignController.GetMassEmailCampaign(
 								recordsFrom, recordsTo, showActive, searchTeam, orderBy, orderAscending);
@@ -174,42 +173,7 @@ namespace LeadManagement.ajax
 					}
 				}
 
-				case GetWorkflows:
-				{
-					var idCampaignType = ActionParameters.GetInt("type") > 0
-						? ActionParameters.GetInt("type")
-						: (int) CampaignType.DripMarketing;
-					var workflowList = CampaignController.GetDripMarketingWorkflows(idCampaignType);
-					return new ProcessActionResult
-					{
-						Status = true,
-						Data = new {workflows = workflowList}
-					};
-				}
-
-				case GetWorkflowById:
-				{
-					var idDripMarketingWorkflow = ActionParameters.GetInt("id");
-					var workflow = CampaignController.GetDripMarketingWorkflowById(idDripMarketingWorkflow);
-					return new ProcessActionResult
-					{
-						Status = workflow != null,
-						Data = new {workflow}
-					};
-				}
-
-				case GetWorkflowTasks:
-				{
-					var idDripMarketingWorkflow = ActionParameters.GetInt("id");
-					var workflowTaskList = CampaignController.GetDripMarketingWorkflowTasks(
-						idDripMarketingWorkflow);
-					return new ProcessActionResult
-					{
-						Status = true,
-						Data = new {workflowTasks = workflowTaskList}
-					};
-				}
-
+							
 				case Detail:
 				{
 					var listingSearch = CampaignController.GetListingSearchById(
@@ -413,7 +377,7 @@ namespace LeadManagement.ajax
 					{
 						idCampaign = CampaignController.AddLeadCampaign(
 							currentUser.CurrentContext.IdAppUserContext,
-							currentUser.IdAccountGroup,
+							currentUser.CurrentContext.IdAccountGroup,
 							currentUser.IdUser,
 							ActionParameters.GetString("Name"),
 							idContacts,
@@ -421,7 +385,7 @@ namespace LeadManagement.ajax
 							ActionParameters.GetInt("IdTemplate"),
 							ActionParameters.GetInt("IdAlertType"),
 							xmlFilters,
-							ActionParameters.GetBoolorNull("active"));
+							ActionParameters.GetBoolOrNull("active"));
 					}
 
 					var stat = idCampaign > 0;
@@ -622,43 +586,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case CreateDripMarketingWorkflow:
-				{
-					var idDripMarketingWorkflow = CampaignController.CreateDripMarketingWorkflow(
-						ActionParameters.GetString("Name"),
-						ActionParameters.GetString("Description"),
-						ActionParameters.GetIntOrNull("IdDripMarketingWorkflow"),
-						fixedDate: ActionParameters.Exists("FixedDate")
-							? ActionParameters.GetString("FixedDate")
-							: "N");
-					var success = idDripMarketingWorkflow > 0;
 
-					return new ProcessActionResult
-					{
-						Status = success,
-						Data = new {id = idDripMarketingWorkflow},
-						Message = success ? "Success Creating Drip Workflow" : "Error Creating Drip Workflow"
-					};
-				}
-
-				case UpdateDripMarketingWorkflow:
-				{
-					var updateDripWorkflowStatus = CampaignController.UpdateDripMarketingWorkflow(
-						ActionParameters.GetInt("IdDripMarketingWorkflow"),
-						ActionParameters.GetString("Name"),
-						ActionParameters.GetString("Description"),
-						ActionParameters.Exists("FixedDate")
-							? (ActionParameters.GetString("FixedDate") == "Y" ? 'Y' : 'N')
-							: 'N');
-
-					return new ProcessActionResult
-					{
-						Status = updateDripWorkflowStatus,
-						Message = updateDripWorkflowStatus
-							? "Success Updating Drip Workflow"
-							: "Error Updating Drip Workflow"
-					};
-				}
 
 				case UpdateCampaignStatus:
 				{
@@ -677,25 +605,6 @@ namespace LeadManagement.ajax
 						Message = status
 							? "Campaign status has been updated successfully"
 							: "Error Updating Campaign Status"
-					};
-				}
-
-				case RemoveWorkflowTask:
-				{
-					status = CampaignController.RemoveWorkflowTask(ActionParameters.GetInt("idTask"),
-						ActionParameters.GetInt("idWorkflow"));
-					return new ProcessActionResult
-					{
-						Status = status, Message = status ? string.Empty : "Error removing task", Data = null
-					};
-				}
-
-				case RemoveWorkflow:
-				{
-					status = CampaignController.RemoveWorkflow(ActionParameters.GetInt("idWorkflow"));
-					return new ProcessActionResult
-					{
-						Status = status, Message = status ? string.Empty : "Error removing workflow", Data = null
 					};
 				}
 
@@ -724,7 +633,7 @@ namespace LeadManagement.ajax
 
 					status = CampaignController.UpdateListingSearchCampaign(
 						currentUser.IdAppUser,
-						currentUser.IdAccountGroup,
+						currentUser.CurrentContext.IdAccountGroup,
 						ActionParameters.GetInt("idcampaign"),
 						currentUser.IdUser, //question what is the meaning of IdAgent and CreatedBy???
 						ActionParameters.GetString("Name"),

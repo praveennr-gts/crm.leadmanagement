@@ -123,18 +123,19 @@ namespace Gabriels.CRM.LeadManagement
 		private static void AddUserConfiguration(ApplicationUser user)
 		{
 			var configurationBL = Container.Resolve<IConfigurationBL>();
-			var leadStatsBL = Container.Resolve<ILeadStatsBL>();
-
-			var websiteName = user.Website.WebsiteUrl?.Replace("www.", string.Empty).Split('?')[0];
-			var leadType = AsyncPump.Run(() => leadStatsBL.GetLeadTypeAsync(user.IdAccountGroup, user.IdAccount, websiteName));
+			var leadBL = Container.Resolve<ILeadBL>();
+			
+			var leadType = AsyncPump.Run(() => configurationBL.GetLeadTypeByContextAsync(user));
 			var leadTypeKvp = leadType.Select(t => new KeyValuePair<string, int>(t.Name, t.IdLeadType));
 
+			var leadFlag = AsyncPump.Run(()=> leadBL.GetLeadFlagAsync(user.CurrentContext.IdAccount, user.CurrentContext.IdAccountGroup));
+			var leadFlagKvp = leadFlag.Select(t => new KeyValuePair<string, string>(t.LabelClass, t.LeadFlag));
 			var statuses = AsyncPump.Run(() => configurationBL.GetContactStatusesAsync(user.CurrentContext.IdAppUserContext));
 
 			// add configuration
 			user.Configuration = configurationBL.GetConfiguration(user.UnparsedConfiguration,
 				JToken.FromObject(leadTypeKvp),
-				JToken.FromObject(LeadController.GetLeadFlag(user.IdAccount, user.IdAccountGroup)),
+				JToken.FromObject(leadFlagKvp),
 				JToken.FromObject(
 					statuses.Select(item => new KeyValuePair<string, int>(item.Name, item.IdContactStatus))),
 				LeadManagementHelper.CustomTemplateCollection.ContainsKey(user.Website.IdWebsite)
@@ -143,7 +144,7 @@ namespace Gabriels.CRM.LeadManagement
 				LeadManagementHelper.CustomViewsCollection.ContainsKey(user.Website.IdWebsite)
 					? JToken.FromObject(LeadManagementHelper.CustomViewsCollection[user.Website.IdWebsite])
 					: null,
-				user.IdAccountGroup, user.IdAccount
+				user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount
 			);
 		}
 
@@ -162,8 +163,8 @@ namespace Gabriels.CRM.LeadManagement
 			{
 				new Claim(ClaimTypes.Name, user.AppUserName),
 				new Claim(ClaimTypes.Sid, user.IdAppUser.ToString()),
-				new Claim(ClaimTypes.UserData, $"IdAccountGroup:{user.IdAccountGroup}"),
-				new Claim(ClaimTypes.UserData, $"IdAccount:{user.IdAccount}")
+				new Claim(ClaimTypes.UserData, $"IdAccountGroup:{user.CurrentContext.IdAccountGroup}"),
+				new Claim(ClaimTypes.UserData, $"IdAccount:{user.CurrentContext.IdAccount}")
 			});
 
 			// generate identity
@@ -311,9 +312,10 @@ namespace Gabriels.CRM.LeadManagement
 			int idAccount,
 			int idAccountGroup,
 			int? idWebsite = null,
-			string contactEmail = null,
-			string contactMobile = null,
-			string contactWebsite = null,
+			string primaryEmail = null,
+			string primaryPhone = null,
+			string mobilePhone = null,
+			string websiteName = null,
 			string instagramUrl = null,
 			string realtorProfileUrl = null)
 		{
@@ -329,9 +331,10 @@ namespace Gabriels.CRM.LeadManagement
 				new SqlParameter("@IdAccount", idAccount),
 				new SqlParameter("@IdAccountGroup", idAccountGroup),
 				new SqlParameter("@IdWebsite", idWebsite),
-				new SqlParameter("@ContactEmail", contactEmail),
-				new SqlParameter("@ContactMobile", contactMobile),
-				new SqlParameter("@ContactWebsite", contactWebsite),
+				new SqlParameter("@PrimaryEmail", primaryEmail),
+				new SqlParameter("@PrimaryPhone", primaryPhone),
+				new SqlParameter("@MobilePhone", mobilePhone),
+				new SqlParameter("@WebsiteName", websiteName),
 				new SqlParameter("@InstagramUrl", instagramUrl),
 				new SqlParameter("@RealtorProfileUrl", realtorProfileUrl)
 			};

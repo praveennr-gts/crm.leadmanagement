@@ -40,11 +40,16 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 			string googleSyncRefreshToken, bool? exchangeSyncEnabled, string exchangeSyncAccessToken,
 			string exchangeSyncExpirationDate, string exchangeSyncRefreshToken, bool? exchangeServerSyncEnabled,
 			string exchangeServerEmail, string exchangeServerLogin, string exchangeServerPassword,
-			string exchangeServer, string leadRoutingEnabled, string instagramUrl, string contactEmail,
-			string contactMobile, string contactWebsite, string profileImageUrl, string profileRoundelImageUrl, decimal? salesGoal,
-			decimal? rentalsGoal, double? salesCommissionGoal, double? rentalsCommissionGoal, bool followUpSMS,
-			bool followUpEmail, bool followUpCalendar, bool includeMyListingInDailyQuickLook,
-			bool authorizeLogInAs = false, string googleSyncEnabledStartDate = null, bool? exchangeFolderEnabled = null);
+			string exchangeServer, string leadRoutingEnabled, string instagramUrl, 
+			string primaryEmail, string primaryPhone, string mobilePhone, string websiteName,
+			string profileImageUrl, string profileRoundelImageUrl, decimal? salesGoal, decimal? rentalsGoal,
+			double? salesCommissionGoal, double? rentalsCommissionGoal, bool followUpSMS, bool followUpEmail,
+			bool followUpCalendar, bool includeMyListingInDailyQuickLook, bool authorizeLogInAs,
+			string googleSyncEnabledStartDate, bool? exchangeFolderEnabled,
+			string agentTitle, string agentLogo, string bio, string address1, string address2, string country,
+			string state, string city, string neighborhood, string zip, string officePhone, string homePhone,
+			string fax, string secondaryEmail, IList<ProfileVideoInfo> videosInfo, string youtubeUrl, string vimeoUrl,
+			string pinterestUrl);
 
 		Task SetHelpVisibility(int idAppUser, bool confluenceHelpEnabled);
 
@@ -54,7 +59,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<IEnumerable<ApplicationUserInfo>> GetApplicationUsersByIdsAsync(IEnumerable<IntValueInfo> idAppUsers);
 
-		Task<IEnumerable<ApplicationUserInfo>> GetApplicationUsersByIdAgentsAsync(IEnumerable<string> idAgents);
+		Task<IEnumerable<AgentInfo>> GetApplicationUsersByIdAgentsAsync(IEnumerable<string> idAgents);
 
 		Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByTeamAsync(string idTeam, string searchTerm, int? maxNoOfAgents);
 

@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Authorization;
@@ -108,6 +109,28 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			}
 
 			return configuration != null && configuration.Current.ContainsKey(key);
+		}
+
+		[BypassCacheAttribute]
+		public int? GetIntValueByKey(string key, Entities.Configuration.Configuration configuration = null)
+		{
+			if (configuration == null)
+			{
+				configuration = _applicationUserProvider.GetApplicationUser().Configuration;
+			}
+
+			if (!ExistsKeyInConfiguration(key, configuration))
+			{
+				return null;
+			}
+
+			try
+			{
+				return Convert.ToInt32(configuration.Current[key]);
+			}
+			catch { }
+
+			return null;
 		}
 
 		[BypassCacheAttribute]
@@ -316,11 +339,11 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return Mapper.Map<ValidatorConfiguration>(result);
 		}
 
-		public async Task<DocusignConfiguration> GetDocuSignConfigurationAsync(int idWebsite)
+		public async Task<DocuSignConfiguration> GetDocuSignConfigurationAsync(int idWebsite)
 		{
 			var result = await _configurationDAL.GetDocuSignConfigurationAsync(idWebsite);
 
-			return Mapper.Map<DocusignConfiguration>(result);
+			return Mapper.Map<DocuSignConfiguration>(result);
 		}
 
 		public async Task<IEnumerable<string>> GetContactTitlesAsync()
@@ -393,13 +416,11 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return Mapper.Map<IEnumerable<LevelOfInterest>>(result);
 		}
 
-		public async Task<IEnumerable<LeadType>> GetLeadTypeByContextAsync()
+		public async Task<IEnumerable<LeadType>> GetLeadTypeByContextAsync(ApplicationUser user)
 		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
 			var websiteName = user.Website.WebsiteUrl?.Replace("www.", string.Empty).Split('?')[0];
 
-			var idAccountGroup = user.IdAccountGroup;
+			var idAccountGroup = user.CurrentContext.IdAccountGroup;
 
 			var result = await _configurationDAL.GetLeadTypeByContextAsync(user.CurrentContext.IdAppUserContext);
 
@@ -421,5 +442,10 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return leadTypes;
 		}
 
+		public async Task<string> GetMenuLinksAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _configurationDAL.GetMenuLinksAsync(user.CurrentContext.AccountHierarchy);
+		}
 	}
 }

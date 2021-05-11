@@ -849,7 +849,26 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = configurationBL.GetLeadTypeByContextAsync();
+			var result = configurationBL.GetLeadTypeByContextAsync(It.IsAny<ApplicationUser>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public void Test_GetMenuLinksAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			configurationDAL.Setup(dal => dal.GetMenuLinksAsync(It.IsAny<string>())).Returns(Task.FromResult(string.Empty));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+
+			//Act
+			var result = configurationBL.GetMenuLinksAsync();
 
 			//Assert
 			Assert.IsNotNull(result);

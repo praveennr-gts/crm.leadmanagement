@@ -34,15 +34,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			if (!(appUserAgent.Any() && idContacts.Any()))
 				return;
 
-			ApplicationUserInfo appUserAgentInfo = appUserAgent.First();
-
-			string agentName = $"{ appUserAgentInfo.FirstName ?? "" } { appUserAgentInfo.LastName ?? "" }";
+			AgentInfo appUserAgentInfo = appUserAgent.First();
 			
 			var idContactsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idContacts);
 
 			await _contactsDAL.BulkUpdateContactAgentAsync(idContactsInfo, user.IdAppUser, idAgent);
 
-			await _contactsDAL.BulkUpdateContactESAgentAsync(idContacts.ToList().ConvertAll(p => p.Value), appUserAgentInfo.IdAccountGroup, appUserAgentInfo.IdAccount, appUserAgentInfo.AccountHierarchy, appUserAgentInfo.IdRecord, agentName.Trim());
+			await _contactsDAL.BulkUpdateContactESAgentAsync(idContacts.ToList().ConvertAll(p => p.Value), appUserAgentInfo.IdAccountGroup, appUserAgentInfo.IdAccount, appUserAgentInfo.AccountHierarchy, appUserAgentInfo.IdAgent, appUserAgentInfo.AgentName.Trim());
 
 		}
 	}

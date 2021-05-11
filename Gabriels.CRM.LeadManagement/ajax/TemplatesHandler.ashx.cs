@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Web;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Sharing;
 using Gabriels.CRM.BusinessLayer.Entities.Templates;
 using Gabriels.CRM.BusinessLayer.Templates;
 using Gabriels.CRM.Common.Authorization;
@@ -15,6 +16,8 @@ using Template = Gabriels.CRM.LeadManagement.Template;
 
 namespace LeadManagement.ajax
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	public class TemplatesHandler : AjaxHandler
 	{
 		private const string GetTemplateDrafts = "GetTemplateDrafts";
@@ -33,7 +36,7 @@ namespace LeadManagement.ajax
 		internal const string UpdateTemplate = "UpdateTemplate";
 		internal const string DeleteTemplate = "DeleteTemplate";
 
-		private const string AddEmailTemplate = "AddTemplate2";
+		private const string AddEmailTemplate = "AddEmailTemplate";
 		private const string UpdateEmailTemplate = "UpdateTemplate2";
 		private const string DeleteEmailTemplate = "DeleteTemplate2";
 
@@ -48,11 +51,7 @@ namespace LeadManagement.ajax
 		private const string GetFavoriteTemplates = "GetFavoriteTemplates";
 		private const string SetFavoriteEmailTemplate = "SetFavoriteEmailTemplate";
 
-		private const string GetEmailSubjectInvalidTerms = "GetEmailSubjectInvalidTerms";
-
-		private const string GetSharingFilterRegions = "GetSharingFilterRegions";
-		private const string GetSharingFilterOffices = "GetSharingFilterOffices";
-		private const string GetSharingFilterRoles = "GetSharingFilterRoles";
+		private const string GetEmailSubjectInvalidTerms = "GetEmailSubjectInvalidTerms";		
 
 		private const string GetTemplateFooterHtml = "GetTemplateFooterHtml";
 
@@ -71,7 +70,7 @@ namespace LeadManagement.ajax
 						var templateDrafts = await TemplatesBL.GetTemplateDraftsAsync(
 							ActionParameters.GetIntOrNull("idTemplate"),
 							(TemplateType)ActionParameters.GetInt("templateType"),
-							ActionParameters.GetBoolorNull("includeTemplateContent") ?? false);
+							ActionParameters.GetBoolOrNull("includeTemplateContent") ?? false);
 
 						return new ProcessActionResult
 						{
@@ -105,74 +104,6 @@ namespace LeadManagement.ajax
 						};
 					}
 
-				case GetSharingFilterRegions:
-					{
-						var res = new ProcessActionResult();
-
-						try
-						{
-							var searchTerm = ActionParameters.GetString("searchTerm") ?? string.Empty;
-							var resultCount = ActionParameters.GetIntOrNull("resultCount") ?? 20;
-
-							var regions = await AccountBL.GetRegionsBySearchTermAsync(searchTerm, resultCount);
-
-							res.Data = regions;
-							res.Status = true;
-						}
-						catch (Exception ex)
-						{
-							res.Message = ex.Message;
-							res.Status = false;
-						}
-
-						return res;
-					}
-				case GetSharingFilterOffices:
-					{
-						var res = new ProcessActionResult();
-
-						try
-						{
-							var searchTerm = ActionParameters.GetString("searchTerm") ?? string.Empty;
-							var resultCount = ActionParameters.GetIntOrNull("resultCount") ?? 20;
-							var idRegion = ActionParameters.GetIntOrNull("idRegion");
-
-							var offices = await AccountBL.GetOfficesBySearchTermAsync(searchTerm, resultCount, idRegion);
-
-							res.Data = offices;
-							res.Status = true;
-						}
-						catch (Exception ex)
-						{
-							res.Message = ex.Message;
-							res.Status = false;
-						}
-
-						return res;
-					}
-				case GetSharingFilterRoles:
-					{
-						var res = new ProcessActionResult();
-
-						try
-						{
-							var searchTerm = ActionParameters.GetString("searchTerm") ?? string.Empty;
-							var resultCount = ActionParameters.GetIntOrNull("resultCount") ?? 20;
-
-							var userRoles = await AccountBL.GetRolesBySearchTermAsync(searchTerm, resultCount);
-
-							res.Data = userRoles;
-							res.Status = true;
-						}
-						catch (Exception ex)
-						{
-							res.Message = ex.Message;
-							res.Status = false;
-						}
-
-						return res;
-					}
-
 				case GetTemplateShareOption:
 					{
 						var idTemplate = ActionParameters.GetIntOrNull("idTemplate");
@@ -185,20 +116,20 @@ namespace LeadManagement.ajax
 							};
 						}
 
-						var templateShareOption = await TemplatesBL.GetTemplateShareOptionAsync(
+						var shareOption = await TemplatesBL.GetTemplateShareOptionAsync(
 							currentUser.IdAppUser, idTemplate.Value);
 
-						var templateSharingRules = await TemplatesBL.GetTemplateSharingRulesAsync(idTemplate.Value);
-						if (templateSharingRules.Count() > 0)
+						var sharingRules = await TemplatesBL.GetTemplateSharingRulesAsync(idTemplate.Value);
+						if (sharingRules.Count() > 0)
 						{
-							templateShareOption.Type = ShareType.ByRules;
+							shareOption.Type = ShareType.ByRules;
 						}
 
 						return new ProcessActionResult
 						{
 							Status = true,
 							Message = "Success",
-							Data = new { templateShareOption, templateSharingRules }
+							Data = new { shareOption, sharingRules }
 						};
 					}
 
@@ -241,17 +172,17 @@ namespace LeadManagement.ajax
 							};
 						}
 
-						List<TemplateSharingRule> sharingRules = new List<TemplateSharingRule>();
+						List<SharingRule> sharingRules = new List<SharingRule>();
 						if (shareType == ShareType.ByRules)
 						{
-							var rulesPresent = ActionParameters.Exists("templateSharingRules");
-							var rules = (ArrayList)(rulesPresent ? ActionParameters.GetObjectOrNull("templateSharingRules") : null);
+							var rulesPresent = ActionParameters.Exists("sharingRules");
+							var rules = (ArrayList)(rulesPresent ? ActionParameters.GetObject("sharingRules") : null);
 
 							if (rules != null)
 							{
 								foreach (Dictionary<string, object> rule in rules)
 								{
-									var tsr = new TemplateSharingRule();
+									var tsr = new SharingRule();
 
 									int.TryParse(Convert.ToString(rule["Id"]), out int t);
 									tsr.Id = t;
@@ -306,7 +237,7 @@ namespace LeadManagement.ajax
 								Message = "Invalid 'idTemplateTags' parameter."
 							};
 						}
-						var forEmail = ActionParameters.GetBoolorNull("forEmail");
+						var forEmail = ActionParameters.GetBoolOrNull("forEmail");
 						var searchTerm = ActionParameters.GetString("searchTerm");
 						var recordsFrom = ActionParameters.GetIntOrNull("from") ?? 0;
 						var recordsTo = ActionParameters.GetIntOrNull("to") ?? 50;
@@ -341,8 +272,8 @@ namespace LeadManagement.ajax
 							ActionParameters.GetString("name"),
 							ActionParameters.GetString("content"),
 							ActionParameters.GetString("documentMetaData"),
-							ActionParameters.GetBoolorNull("forPrint") ?? false,
-							ActionParameters.GetBoolorNull("forEmail") ?? false,
+							ActionParameters.GetBoolOrNull("forPrint") ?? false,
+							ActionParameters.GetBoolOrNull("forEmail") ?? false,
 							idTemplateTags);
 						return new ProcessActionResult
 						{
@@ -369,8 +300,8 @@ namespace LeadManagement.ajax
 							ActionParameters.GetString("name"),
 							ActionParameters.GetString("content"),
 							ActionParameters.GetString("documentMetaData"),
-							ActionParameters.GetBoolorNull("forPrint") ?? false,
-							ActionParameters.GetBoolorNull("forEmail") ?? false,
+							ActionParameters.GetBoolOrNull("forPrint") ?? false,
+							ActionParameters.GetBoolOrNull("forEmail") ?? false,
 							idTemplateTags);
 						return new ProcessActionResult
 						{
@@ -443,7 +374,7 @@ namespace LeadManagement.ajax
 						var emailTemplates = await TemplatesBL.GetEmailTemplatesAsync(
 							idEmailTemplateType ?? 20,
 							ActionParameters.GetString("searchTerm"),
-							ActionParameters.GetBoolorNull("isShared"),
+							ActionParameters.GetBoolOrNull("isShared"),
 							ActionParameters.GetIntOrNull("idEmailTemplateGroup"),
 							recordsFrom ?? 0,
 							recordsTo ?? 50);
@@ -487,7 +418,7 @@ namespace LeadManagement.ajax
 							};
 						}
 
-						var idEmailTemplate = TemplateController.AddTemplate(
+						var idEmailTemplate = await TemplatesBL.AddEmailTemplateAsync(
 							ActionParameters.GetString("Name"),
 							ActionParameters.Exists("IdEmailTemplateGroup")
 								? ActionParameters.GetInt("IdEmailTemplateGroup")
@@ -506,7 +437,8 @@ namespace LeadManagement.ajax
 							ActionParameters.GetIntOrNull("NoOfPages"),
 							idListing,
 							ActionParameters.GetString("AdditionalData"),
-							ActionParameters.GetString("SocialMediaShareImageUrl"));
+							ActionParameters.GetString("SocialMediaShareImageUrl"),
+							ActionParameters.GetString("SourceTemplateId"));
 
 						return new ProcessActionResult
 						{

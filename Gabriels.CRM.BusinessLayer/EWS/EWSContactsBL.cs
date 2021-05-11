@@ -54,7 +54,7 @@ namespace Gabriels.CRM.BusinessLayer.EWS
 		public async Task<bool> ShouldSyncXcelerateToExchange(DateTime? startDateModified, DateTime endDateModidified)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _contactsToSyncGetter.ShouldSyncXcelerateToExchange(user.AccountHierarchy, user.IdAgent, startDateModified, endDateModidified);			
+			return await _contactsToSyncGetter.ShouldSyncXcelerateToExchange(user.CurrentContext.AccountHierarchy, user.CurrentContext.IdAgent, startDateModified, endDateModidified);			
 		}
 
 		public async Task<IEnumerable<CrmContact>> GetCrmContactsAsync(int syncProviderType)
@@ -64,7 +64,7 @@ namespace Gabriels.CRM.BusinessLayer.EWS
 			var deletedContactsResult = await _ewsContactsDAL.GetDeletedCrmContactsAsync(user.CurrentContext.IdAppUserContext, syncProviderType);
 			deletedContactsResult = deletedContactsResult.Any() ? deletedContactsResult.ToList() : new List<CrmContactInfo>();
 			
-			var activeContacts = await _contactsToSyncGetter.GetAsync(user.AccountHierarchy, user.IdAgent);			
+			var activeContacts = await _contactsToSyncGetter.GetAsync(user.CurrentContext.AccountHierarchy, user.CurrentContext.IdAgent);			
 			var activeContactsResults = activeContacts.ToList().ConvertAll(item =>  _crmContactInfoByContactESInfoGetter.GetRecordAsync(item, syncProviderType));
 			
 			var result = deletedContactsResult.Any() ?

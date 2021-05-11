@@ -9,13 +9,14 @@ using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.PropertyWebsite;
-using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.Common.Serialization;
 using Gabriels.CRM.Common.Logging;
 
 namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	public class PropertyWebsiteBL: BaseBL, IPropertyWebsiteBL
 	{
 		private readonly IPropertyWebsiteDAL _propertyWebsiteDAL;

@@ -3,7 +3,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
-using Gabriels.CRM.BusinessLayer.Entities.Lead;
 using Gabriels.CRM.BusinessLayer.Lead;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
@@ -57,30 +56,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Lead
 		}
 
 		[Test]
-		public async Task Test_GetLeadTypeAsync()
-		{
-			var leadStatsDAL = new Mock<ILeadStatsDAL>();
-			var applicationUser = new Mock<IApplicationUserProvider>();
-			var appUser = new Mock<ApplicationUser>();
-
-			applicationUser.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
-			leadStatsDAL.Setup(dal => dal.GetLeadTypeAsync(It.IsAny<int>(), It.IsAny<int>()))
-				.Returns(Task.FromResult(Enumerable.Empty<LeadTypeInfo>()));
-
-			var leadStatsBL = new LeadStatsBL(applicationUser.Object, leadStatsDAL.Object);
-			var result = await leadStatsBL.GetLeadTypeAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>());
-
-			Assert.IsNotNull(result);
-		}
-
-		[Test]
 		public async Task Test_GetAgentActivitySummaryAsync()
 		{
 			var leadStatsDAL = new Mock<ILeadStatsDAL>();
 			var applicationUser = new Mock<IApplicationUserProvider>();
-			var appUser = new Mock<ApplicationUser>();
 
-			applicationUser.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+			applicationUser.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
 			leadStatsDAL.Setup(dal => dal.GetAgentActivitySummaryAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(),
 					It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(Enumerable.Empty<ActivitySummaryInfo>()));
@@ -100,7 +81,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Lead
 
 			applicationUser.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 			leadStatsDAL.Setup(dal => dal.GetCustomerAllStatusAsync())
-				.Returns(Task.FromResult(Enumerable.Empty<LaunchStatusInfo>()));
+				.Returns(Task.FromResult(Enumerable.Empty<DataAccessLayer.Entities.Lead.LaunchStatusInfo>()));
 
 			var leadStatsBL = new LeadStatsBL(applicationUser.Object, leadStatsDAL.Object);
 			var result = await leadStatsBL.GetCustomerAllStatusAsync();

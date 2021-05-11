@@ -1,13 +1,5 @@
 ﻿namespace Gabriels.CRM.LeadManagement
 {
-	public enum CampaignType
-	{
-		ListingSearch = 10,
-		DripMarketing = 50,
-		ListingDripWorkflow = 60,
-		MassEmail = 1000
-	}
-
 	public enum SSOProvider
 	{
 		ToolkitCMA = 10, XpressDocs = 20, ListHub = 30, DotLoop = 40, OLR = 50, CloudCMA = 60, Default = 0
@@ -77,7 +69,6 @@
 		Update,
 		UpdateCampaignStatus,
 		UpdateEvent,
-		ConvertPortfolioUserToLead,
 
 		GetSearchFilters,
 		GetSuggest,
@@ -303,7 +294,6 @@
 		GetStaticPage,
 		GetCMSWebsiteRedirect,
 		DeleteListingNote,
-		GetMPSEmailById,
 		GetQuickSearchResults,
 		GetQueueDripEmailPending,
 		UpdateQueueDripEmail,
@@ -323,7 +313,6 @@
 		GetJWToken,
 		GetOffices,
 		GetListingMarketingRequest,
-		GetSmsTemplates,
 		PushLeadSMSMessage,
 		GetLeadDeals,
 		GetAODTaskStatus,

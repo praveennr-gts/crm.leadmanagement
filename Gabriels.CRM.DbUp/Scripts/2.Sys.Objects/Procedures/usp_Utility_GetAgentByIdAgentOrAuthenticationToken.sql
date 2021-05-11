@@ -88,6 +88,25 @@ BEGIN
 		,@CanViewTeamContacts BIT = 0
 		,@UserFeatureConfiguration VARCHAR(MAX)
 		,@ProfileRoundelImageUrl VARCHAR(MAX)
+		,@Disclaimer NVARCHAR(MAX)
+		,@AgentTitle [nvarchar] (300)
+		,@AgentLogo [nvarchar] (300)
+		,@Bio [nvarchar] (2000)
+		,@SecondaryEmail [nvarchar] (300)
+		,@YoutubeUrl [nvarchar] (300)
+		,@VimeoUrl [nvarchar] (300)
+		,@PinterestUrl [nvarchar] (300)
+		,@Address1 [nvarchar](200)
+		,@Address2 [nvarchar](200)
+		,@Country [nvarchar](200)
+		,@State [nvarchar](200)
+		,@City [nvarchar](200)
+		,@Neighborhood [nvarchar](200)
+		,@Zip [nvarchar](200)
+		,@MobilePhone [nvarchar](200)
+		,@OfficePhone [nvarchar](200)
+		,@HomePhone [nvarchar](200)
+		,@Fax [nvarchar](200)
 
 	------------------------------------------------------------------------------------------------  
 	-- Get User  
@@ -110,10 +129,30 @@ BEGIN
 		,@UserFeatureConfiguration = c.Features
 		,@AuthorizeLogInAs = AuthorizeLogInAs
 		,@ProfileRoundelImageUrl = b.ProfileRoundelImageUrl
+		,@AgentTitle = a.AgentTitle
+		,@AgentLogo = a.AgentLogo
+		,@Bio = a.Bio
+		,@SecondaryEmail = a.SecondaryEmail
+		,@YoutubeUrl = a.YoutubeUrl
+		,@VimeoUrl = a.VimeoUrl
+		,@PinterestUrl = a.PinterestUrl
+		,@Address1 = AUA.Address1
+		,@Address2 = AUA.Address2
+		,@Country = AUA.Country
+		,@State = AUA.[State]
+		,@City = AUA.City
+		,@Neighborhood = AUA.Neighborhood
+		,@Zip = AUA.Zip
+		,@MobilePhone = AUP.MobilePhone
+		,@OfficePhone = AUP.OfficePhone
+		,@HomePhone = AUP.HomePhone
+		,@Fax = AUP.Fax
 	FROM dbo.AppUser a WITH (NOLOCK)
 	INNER JOIN AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser AND 1=CASE WHEN ac.IsActive=1 THEN 1 ELSE ac.IsDefault END
 	LEFT JOIN dbo.AppUser_ProfileInfo b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	LEFT JOIN dbo.AppUser_Features c WITH (NOLOCK) ON a.IdAppUser = c.IdAppUser
+	LEFT JOIN dbo.AppUser_Addresses AUA WITH (NOLOCK) ON a.IdAppuser = AUA.IdAppuser
+	LEFT JOIN dbo.AppUser_Phones AUP WITH (NOLOCK) ON a.IdAppuser = AUP.IdAppuser
 	WHERE AuthenticationToken = @AuthenticationToken
 
 	---To get the Agent or Admin office name.   
@@ -162,6 +201,17 @@ BEGIN
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
 	SELECT @TemplateHeaderLogo = TemplateHeaderLogo
+		,@Disclaimer = Disclaimer
+	FROM Configuration_Region_Feature
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
+	IF @TemplateHeaderLogo IS NULL
+		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
+		FROM Configuration_Region_Feature
+		WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
+
+	SELECT @TemplateHeaderLogo = ISNULL(@TemplateHeaderLogo, TemplateHeaderLogo)
 		,@FeatureConfiguration = ISNULL(Configuration, '')
 	FROM dbo.Configuration_Feature WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
@@ -169,18 +219,6 @@ BEGIN
 			IdAccount = @IdAccount
 			OR IdAccount = 0
 			)
-
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM Configuration_Region_Feature
-			WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
-				AND ISNULL(TemplateHeaderLogo, '') <> ''
-			)
-	BEGIN
-		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
-		FROM Configuration_Region_Feature
-		WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
-	END
 
 	SELECT @IdWebsite = a.ClientIdWebsite
 		,@WebsiteURL = ISNULL(a.WebsiteUrl, '')
@@ -399,7 +437,11 @@ s have earned us a reputation as skilled property consultants with an effective 
 					ELSE a.Agenturl
 					END
 				,a.AgentProfile
-				,a.AgentTitle
+				,AgentTitle = CASE 
+					WHEN ISNULL(b.AgentTitle, '') = ''
+						THEN a.AgentTitle
+					ELSE b.AgentTitle
+					END
 				,AgentDesignation = CASE 
 					WHEN a.IdAccount = 724
 						AND a.IdAccountGroup = 10 -- Special Logic for Soleil SIR (https://workflow.gabriels.net/browse/SIRSOLEIL-122)  
@@ -516,7 +558,25 @@ s have earned us a reputation as skilled property consultants with an effective 
 							ELSE @ProfileImageUrl
 							END
 					END
-				,DATEPART(YYYY, GETDATE()) AS [Year]	
+				,DATEPART(YYYY, GETDATE()) AS [Year]
+				,@Disclaimer AS Disclaimer	
+				,AgentLogo = ISNULL(@AgentLogo,'')
+				,Bio = ISNULL(@Bio,'')
+				,SecondaryEmail = ISNULL(@SecondaryEmail,'')
+				,YoutubeUrl = ISNULL(@YoutubeUrl,'') 
+				,VimeoUrl = ISNULL(@VimeoUrl,'')
+				,PinterestUrl = ISNULL(@PinterestUrl,'')
+				,Address1 = ISNULL(@Address1,'')
+				,Address2 = ISNULL(@Address2,'')
+				,Country = ISNULL(@Country,'') 
+				,[State] = ISNULL(@State,'') 
+				,City = ISNULL(@City,'') 
+				,Neighborhood = ISNULL(@Neighborhood,'') 
+				,Zip = ISNULL(@Zip,'') 
+				,MobilePhone = ISNULL(@MobilePhone,'')
+				,OfficePhone = ISNULL(@OfficePhone,'') 
+				,HomePhone = ISNULL(@HomePhone,'') 
+				,Fax = ISNULL(@Fax,'') 
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
@@ -536,6 +596,16 @@ s have earned us a reputation as skilled property consultants with an effective 
 			WHERE a.IdAgent = @IdRecord
 				AND a.IdWebsite = @IdWebsite
 				AND a.IdWebsite <> 180
+
+			SELECT IdAppUser 
+					,[IdAppUserProfileVideo] 
+					,[IdLanguage] 
+					,[Title] 
+					,[PreviewImage] 
+					,[VideoUrl] 
+		FROM AppUser_ProfileVideo
+		WHERE IdAppuser = @CreatorIdAppUser
+
 		END
 				--Broker-Level & Virtual Users  
 		ELSE
@@ -640,6 +710,35 @@ s have earned us a reputation as skilled property consultants with an effective 
 							END
 					END
 				,DATEPART(YYYY, GETDATE()) AS [Year]
+				,@Disclaimer AS Disclaimer
+				,AgentTitle = @AgentTitle
+				,AgentLogo = @AgentLogo 
+				,Bio = @Bio
+				,SecondaryEmail = @SecondaryEmail
+				,YoutubeUrl = @YoutubeUrl 
+				,VimeoUrl = @VimeoUrl
+				,PinterestUrl = @PinterestUrl
+				,Address1 = @Address1
+				,Address2 = @Address2
+				,Country = @Country 
+				,[State] = @State 
+				,City = @City 
+				,Neighborhood = @Neighborhood 
+				,Zip = @Zip 
+				,MobilePhone = @MobilePhone
+				,OfficePhone = @OfficePhone 
+				,HomePhone = @HomePhone 
+				,Fax = @Fax 
+
+				SELECT IdAppUser 
+					,[IdAppUserProfileVideo] 
+					,[IdLanguage] 
+					,[Title] 
+					,[PreviewImage] 
+					,[VideoUrl] 
+		FROM AppUser_ProfileVideo
+		WHERE IdAppuser = @CreatorIdAppUser
+
 		END
 	END
 END

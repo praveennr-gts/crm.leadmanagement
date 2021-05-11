@@ -13,14 +13,14 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetAccountWebsite] @IdAccountGroup INT
 AS
 BEGIN
 	DECLARE @IdWebsite INT
-	DECLARE @VelocityWebsiteUrl NVARCHAR(50)
+	DECLARE @VelocityWebsiteUrl NVARCHAR(50)='velocity.crm.gabriels.net'
 
 	SELECT @IdWebsite = Idwebsite
 	FROM dbo.Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	SET @VelocityWebsiteUrl = (SELECT TOP 1 ISNULL(WebsiteUrl, 'velocity.crm.gabriels.net') FROM  Configuration_Website_Domains WHERE IdWebsite = @IdWebsite ORDER BY IdWebsiteDomain)
+	--SET @VelocityWebsiteUrl = (SELECT TOP 1 ISNULL(WebsiteUrl, 'velocity.crm.gabriels.net') FROM  Configuration_Website_Domains WHERE IdWebsite = @IdWebsite ORDER BY IdWebsiteDomain)
 
 	IF @IdAccountGroup = 434
 	BEGIN

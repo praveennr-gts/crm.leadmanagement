@@ -14,14 +14,18 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 	public partial interface IContactsDAL
 	{
 		Task<ContactInfo> GetContactByIdContactAsync(int idContact, int? idAppUserContext = null,
-			bool includeCustomerInfo = false,
-			bool isAdminMode = false);
+			bool includeCustomerInfo = false, bool isAdminMode = false);
+
+		Task<IEnumerable<DeletedContactInfo>> GetBulkContactsByIdContactAsync(IEnumerable<IntValueInfo> idContacts);
 
 		Task<ContactInfo> GetContactByIdLeadAsync(int idLead, int idAppUserContext = 0, bool isAdminMode = false);
 
 		Task<int> UpdateContactExternalSyncId(int idContact, string externalSyncId, int syncProviderType);
 
 		Task<int> DeleteContactExternalSyncId(int idContact, int syncProviderType, string externalSyncId = null);
+		
+		Task<int> BulkDeleteContactsExternalSyncId(IEnumerable<IntValueInfo> idContacts,
+			int syncProviderType, string externalSyncId = null);
 
 		Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser,
 			int idAccountGroup, int idAccount, string idAgent);
@@ -30,6 +34,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<int> DeleteContactAsync(int? idAppUserContext, int idContact, bool isAdmin, bool markAsSpam);
 
+		Task<int> BulkDeleteContactsAsync(IEnumerable<IntValueInfo> idContacts,
+			int? idAppUserContext = null, bool isAdminMode = false, bool markAsSpam = false);
+		
 		Task<IEnumerable<ContactFamilyMemberInfo>> GetContactFamilyMembersByIdContactAsync(int idContact);
 
 		Task<IEnumerable<ContactNoteESInfo>> GetAllContactNotesByIdContactAsync(int idContact);
@@ -135,6 +142,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task DeleteByIdAsync(string idAgent, int idContact, bool isAdmin);
 
+		Task BulkDeleteByIdAsync(string idAgent, List<int> idContacts, bool isAdmin);
+
 		Task UpdateLastActiveDateAsync(int idContact, DateTime dateTime);
 
 		Task DisassociateTagsFromContactsAsync(IEnumerable<string> tagKeys);
@@ -203,5 +212,13 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		
 		Task<IEnumerable<ContactInfo>> GetDeletedContactsAsync(int idAppUserContext, DateTime startDate,
 			DateTime endDate, string idAgent = "");
+
+		Task<Tuple<IEnumerable<SpamEmailInfo>, int>> GetSpamEmailsWithContactCountAsync(int idAppUserContext, string accountHierarchy, int recordsFrom, int recordsTo, string orderBy, bool orderAscending, string searchTerm);
+
+		Task<IEnumerable<string>> GetSpamEmailsAsync(int idAppUserContext, string accountHierarchy);
+
+		Task<int> MarkEmailsAsSpamAsync(int idAppUserContext, string accountHierarchy, IEnumerable<StringValueInfo> emails, bool isSpam);
+
+		Task<int> CheckContactIsSpamAsync(int idAppUserContext, string accountHierarchy, int idContact);
 	}
 }

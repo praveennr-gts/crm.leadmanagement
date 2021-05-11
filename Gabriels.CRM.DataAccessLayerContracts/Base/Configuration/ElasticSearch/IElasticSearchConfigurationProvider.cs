@@ -1,12 +1,10 @@
-﻿using Gabriels.CRM.BusinessLayer.Entities.DataMiddleware;
-using Gabriels.CRM.Common.Enums;
+﻿using Gabriels.CRM.Common.Entities.DataMiddleware;
+using Gabriels.CRM.Common.Entities.Enums;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch
 {
 	public interface IElasticSearchConfigurationProvider
 	{
-		int IdWebsite { get; }
-
 		string GetAlias(ElasticSearchType type);
 
 		string GetUri(ElasticSearchType type);

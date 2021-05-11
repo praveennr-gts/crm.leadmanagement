@@ -20,7 +20,7 @@ BEGIN
 	SELECT @IdAgent = IdAgent
 		,@IdAppUser = IdAppUser
 	FROM AppUser_Contexts
-	WHERE IdAppUser = @IdAppUserContext
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = IdAccount

@@ -47,6 +47,12 @@ namespace Gabriels.CRM.LeadService.Entities
 		/// </summary>
 		public string Channel { get; set; }
 
+		public string PropertyType { get; set; }
+
+		public string Bedroom { get; set; }
+
+		public string Bathroom { get; set; }
+
 		/// <summary>
 		/// The Price of the contacted listing 
 		/// </summary>

@@ -100,7 +100,7 @@ namespace Gabriels.CRM.LeadManagement
 
 				if (!MultiSelectParameters.ContainsKey(ParameterName))
 				{
-					return new SqlParameter(ParameterName, ActionParameters.GetObjectOrNull(ParameterName));
+					return new SqlParameter(ParameterName, ActionParameters.GetObject(ParameterName));
 				}
 
 				Type paramType = MultiSelectParameters[ParameterName];
@@ -135,8 +135,8 @@ namespace Gabriels.CRM.LeadManagement
 
 			var currentUser = AuthenticationManager.CurrentUser;
 
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
+			int IdAccount = currentUser.CurrentContext.IdAccount;
+			int IdAccountGroup = currentUser.CurrentContext.IdAccountGroup;
 			int IdAppUser = currentUser.IdAppUser;
 
 			// add permission support to view reports for all agents
@@ -154,7 +154,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			//null option is passed to view reports for all designers
 			if (ActionParameters.Exists("IdDesigner") &&
-				ActionParameters.GetObjectOrNull("IdDesigner") == null &&
+				ActionParameters.GetObject("IdDesigner") == null &&
 				!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewReportsAllDesigners }))
 			{
 				throw new AuthorizationException();
@@ -198,9 +198,9 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-			string IdAgent = currentUser.IdAgent;
+			int IdAccount = currentUser.CurrentContext.IdAccount;
+			int IdAccountGroup = currentUser.CurrentContext.IdAccountGroup;
+			string IdAgent = currentUser.CurrentContext.IdAgent;
 
 			List<WidgetConfig> widgets = new List<WidgetConfig>();
 			SqlParameter[] parameters = new SqlParameter[]

@@ -85,7 +85,7 @@ namespace LeadManagement.ajax
 					//we should not allow render ProjectManager without IdTaskType or TaskTypeGroup passed
 
 					var idTaskTypeGroup = ActionParameters.GetIntOrNull("IdTaskTypeGroup");
-					var excludeClosedTasks = ActionParameters.GetBoolorNull("excludeClosedTasks")
+					var excludeClosedTasks = ActionParameters.GetBoolOrNull("excludeClosedTasks")
 						.GetValueOrDefault();
 					if (idTaskTypeGroup == 4)
 					{

@@ -8,10 +8,11 @@ using Gabriels.CRM.DataAccessLayer.Entities.PropertyWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.PropertyWebsite;
-using Gabriels.CRM.Common.Enums;
 
 namespace Gabriels.CRM.DataAccessLayer.PropertyWebsite
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	class PropertyWebsiteDAL: BaseDataAccessLayer, IPropertyWebsiteDAL
 	{
 		public PropertyWebsiteDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
