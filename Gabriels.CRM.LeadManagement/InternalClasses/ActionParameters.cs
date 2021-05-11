@@ -43,63 +43,48 @@ namespace Gabriels.CRM.LeadManagement
 			_parameters.Add(key.ToLower(), value);
 		}
 
-		public int GetInt(string key)
-		{
-			return Exists(key) && !GetString(key).IsNullOrEmpty() ? Convert.ToInt32(_parameters[key.ToLower()]) : 0;
-		}
+		public int GetInt(string key) 
+			=> Exists(key) && int.TryParse(GetString(key.ToLower()), out var temp) ? temp :  0;
 
-		public int? GetIntOrNull(string key)
-		{
-			return Exists(key) && !GetString(key).IsNullOrEmpty() ? Convert.ToInt32(_parameters[key.ToLower()]) : (int?)null;
-		}
+		public int? GetIntOrNull(string key) 
+			=> Exists(key) && int.TryParse(GetString(key.ToLower()), out var temp) ? temp : (int?)null;
 
 		public string GetString(string key, string defaultValue = null)
 		{
 			return Exists(key) ? Convert.ToString(_parameters[key.ToLower()]).Trim() : defaultValue;
 		}
 
-		public bool GetBool(string key)
-		{
-			return Exists(key) && !GetString(key).IsNullOrEmpty() ? Convert.ToBoolean(_parameters[key.ToLower()]) : false;
-		}
+		public bool GetBool(string key) 
+			=> Exists(key) && bool.TryParse(GetString(key.ToLower()), out var temp) && temp;
 
-		public bool? GetBoolOrNull(string key)
-		{
-			return Exists(key) && !GetString(key).IsNullOrEmpty() ? Convert.ToBoolean(_parameters[key.ToLower()]) : (bool?)null;
-		}
+		public bool? GetBoolOrNull(string key) 
+			=> Exists(key) && bool.TryParse(GetString(key.ToLower()), out var temp) ? temp : (bool?)null;
 
-		public object GetObject(string key)
-		{
-			return Exists(key) && !GetString(key).IsNullOrEmpty() ? _parameters[key.ToLower()] : null;
-		}
+		public object GetObject(string key) 
+			=> Exists(key) && !GetString(key).IsNullOrEmpty() ? _parameters[key.ToLower()] : null;
 
-		public decimal GetDecimal(string key)
-		{
-			return Exists(key) && !GetString(key).IsNullOrEmpty() ? Convert.ToDecimal(_parameters[key.ToLower()]) : 0;
-		}
+		public decimal GetDecimal(string key) 
+			=> Exists(key) && decimal.TryParse(GetString(key.ToLower()), out var temp) ? temp : 0;
 
-		public decimal? GetDecimalOrNull(string key)
-		{
-			return Exists(key) && !GetString(key).IsNullOrEmpty() ? Convert.ToDecimal(_parameters[key.ToLower()]) : (decimal?)null;
-		}
+		public decimal? GetDecimalOrNull(string key) 
+			=> Exists(key) && decimal.TryParse(GetString(key.ToLower()), out var temp) ? temp : (decimal?)null;
 
-		public double GetDouble(string key)
-		{
-			return Exists(key) && !GetString(key).IsNullOrEmpty() ? Convert.ToDouble(_parameters[key.ToLower()]) : 0;
-		}
+		public double GetDouble(string key) 
+			=> Exists(key) && double.TryParse(GetString(key.ToLower()), out var temp) ? temp : 0;
 
 		public double? GetDoubleOrNull(string key)
-		{
-			return Exists(key) && !GetString(key).IsNullOrEmpty() ? Convert.ToDouble(_parameters[key.ToLower()]) : (double?)null;
-		}
+			=> Exists(key) && double.TryParse(GetString(key.ToLower()), out var temp) ? temp : (double?) null;
 
 		public DateTime? GetDateTimeOrNull(string key)
 		{
-			if (!Exists(key)) return null;
+			if (!Exists(key))
+			{
+				return null;
+			}
 
-			bool success = DateTime.TryParse(GetString(key), out var temp);
+			var success = DateTime.TryParse(GetString(key), out var temp);
+
 			return success ? temp : (DateTime?)null;
-
 		}
 
 		public object GetJSONParsed(string key, Type deserializationType)
