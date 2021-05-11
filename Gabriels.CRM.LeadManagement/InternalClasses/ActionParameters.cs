@@ -60,12 +60,12 @@ namespace Gabriels.CRM.LeadManagement
 
 		public bool GetBool(string key)
 		{
-			return Exists(key) ? Convert.ToBoolean(_parameters[key.ToLower()]) : false;
+			return Exists(key) && !GetString(key).IsNullOrEmpty() ? Convert.ToBoolean(_parameters[key.ToLower()]) : false;
 		}
 
 		public bool? GetBoolOrNull(string key)
 		{
-			return Exists(key) ? Convert.ToBoolean(_parameters[key.ToLower()]) : (bool?)null;
+			return Exists(key) && !GetString(key).IsNullOrEmpty() ? Convert.ToBoolean(_parameters[key.ToLower()]) : (bool?)null;
 		}
 
 		public object GetObject(string key)
@@ -75,22 +75,22 @@ namespace Gabriels.CRM.LeadManagement
 
 		public decimal GetDecimal(string key)
 		{
-			return Exists(key) ? Convert.ToDecimal(_parameters[key.ToLower()]) : 0;
+			return Exists(key) && !GetString(key).IsNullOrEmpty() ? Convert.ToDecimal(_parameters[key.ToLower()]) : 0;
 		}
 
 		public decimal? GetDecimalOrNull(string key)
 		{
-			return Exists(key) ? Convert.ToDecimal(_parameters[key.ToLower()]) : (decimal?)null;
+			return Exists(key) && !GetString(key).IsNullOrEmpty() ? Convert.ToDecimal(_parameters[key.ToLower()]) : (decimal?)null;
 		}
 
 		public double GetDouble(string key)
 		{
-			return Exists(key) ? Convert.ToDouble(_parameters[key.ToLower()]) : 0;
+			return Exists(key) && !GetString(key).IsNullOrEmpty() ? Convert.ToDouble(_parameters[key.ToLower()]) : 0;
 		}
 
 		public double? GetDoubleOrNull(string key)
 		{
-			return Exists(key) ? Convert.ToDouble(_parameters[key.ToLower()]) : (double?)null;
+			return Exists(key) && !GetString(key).IsNullOrEmpty() ? Convert.ToDouble(_parameters[key.ToLower()]) : (double?)null;
 		}
 
 		public DateTime? GetDateTimeOrNull(string key)
