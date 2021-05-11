@@ -124,7 +124,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var currentUser = AuthenticationManager.CurrentUser;
 
 					var myMarketingMatters = await MyMarketingMattersBL.GetMyMarketingMattersAsync(
-						currentUser.IdAccountGroup, currentUser.IdAccount);
+						currentUser.CurrentContext.IdAccountGroup, currentUser.CurrentContext.IdAccount);
 
 					var responseData = MyMarketingMattersBL.PunchoutToPortalAndGetRedirectUrl(urlHost,
 						artworkUrl, returnUrl, idDocument, supplierPartId, buyerSessionId, currentUser,
