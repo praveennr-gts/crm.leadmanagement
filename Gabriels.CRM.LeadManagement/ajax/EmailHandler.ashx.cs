@@ -77,7 +77,7 @@ namespace LeadManagement.ajax
 						}
 					}
 
-					var isQuickMessage = ActionParameters.GetBoolorNull("isQuickMessage") ?? false;
+					var isQuickMessage = ActionParameters.GetBoolOrNull("isQuickMessage") ?? false;
 					var sendForApproval = !isQuickMessage &&
 										(AuthorizationManager.IsUserAuthorized(PermissionKey.AqApprovalEmail) &&
 										FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue") ||
@@ -92,7 +92,7 @@ namespace LeadManagement.ajax
 						sendForApproval = false;
 					}
 
-					if (ActionParameters.GetBoolorNull("isCrossMarketing") == true)
+					if (ActionParameters.GetBoolOrNull("isCrossMarketing") == true)
 					{
 						sendForApproval = false;
 					}
@@ -243,7 +243,7 @@ namespace LeadManagement.ajax
 							idAgents,
 							childContactsOnly,
 							authToken,
-							ActionParameters.GetBoolorNull("excludeUnengagedContacts"));
+							ActionParameters.GetBoolOrNull("excludeUnengagedContacts"));
 						result.Status = true;
 					}
 

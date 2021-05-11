@@ -100,7 +100,7 @@ namespace Gabriels.CRM.LeadManagement
 
 				if (!MultiSelectParameters.ContainsKey(ParameterName))
 				{
-					return new SqlParameter(ParameterName, ActionParameters.GetObjectOrNull(ParameterName));
+					return new SqlParameter(ParameterName, ActionParameters.GetObject(ParameterName));
 				}
 
 				Type paramType = MultiSelectParameters[ParameterName];
@@ -154,7 +154,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			//null option is passed to view reports for all designers
 			if (ActionParameters.Exists("IdDesigner") &&
-				ActionParameters.GetObjectOrNull("IdDesigner") == null &&
+				ActionParameters.GetObject("IdDesigner") == null &&
 				!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewReportsAllDesigners }))
 			{
 				throw new AuthorizationException();

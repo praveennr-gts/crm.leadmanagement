@@ -210,7 +210,7 @@ namespace LeadManagement.ajax
 
 						// if we will want more control over what tags are returned for senderType single or multiple
 						// we can pass OnBehalfOfMultipleAgents = true (false is default)
-						var onBehalfOfMultipleAgents = ActionParameters.GetBoolorNull("senderTypeMultiple") ?? false;
+						var onBehalfOfMultipleAgents = ActionParameters.GetBoolOrNull("senderTypeMultiple") ?? false;
 						if (idAgents == null)
 						{
 							onBehalfOfMultipleAgents = false;
@@ -372,7 +372,7 @@ namespace LeadManagement.ajax
 								ActionParameters.GetInt("idlead"),
 								ActionParameters.GetString("idagent"),
 								ActionParameters.GetString("comments"),
-								ActionParameters.GetBoolorNull("ShouldNotifyAgentByEmail") ?? true,
+								ActionParameters.GetBoolOrNull("ShouldNotifyAgentByEmail") ?? true,
 								ActionParameters.GetIntOrNull("IdAppUserCityRealtyMember"));
 							var contact = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
 							await ContactsBL.ReassignLeadESAsync(contact);
@@ -669,7 +669,7 @@ namespace LeadManagement.ajax
 						recordsFrom: ActionParameters.GetInt("from"),
 						recordsTo: ActionParameters.GetIntOrNull("to"),
 						orderBy: ActionParameters.GetString("orderBy"),
-						orderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false,
+						orderAscending: ActionParameters.GetBoolOrNull("orderAscending") ?? false,
 						searchTerm: ActionParameters.GetString("searchTerm"));
 					return new ProcessActionResult
 					{

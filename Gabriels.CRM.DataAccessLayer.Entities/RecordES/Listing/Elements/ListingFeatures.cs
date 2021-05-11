@@ -20,7 +20,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing.Elements
 		public int Rooms { get; set; }
 
 		[JsonProperty("remodeledYear")]
-		public int RemodeledYear { get; set; }
+		public int? RemodeledYear { get; set; }
 
 		[JsonProperty("landUsages")]
 		public string[] LandUsages { get; set; }

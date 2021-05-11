@@ -4,8 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR
-ALTER PROCEDURE [dbo].[usp_ProcessFollowUpNotification] @IdWebsite INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_ProcessFollowUpNotification] @IdWebsite INT
 	,@IdAppUserContext INT
 	,@FollowUpLeadTVP [FollowUpLeadTVP] READONLY
 	,@Type VARCHAR(30)

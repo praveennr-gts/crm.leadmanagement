@@ -109,7 +109,6 @@ BEGIN
 	FROM Contact a WITH (NOLOCK)
 	INNER JOIN Lead b WITH (NOLOCK) ON a.IdContact = b.IdContact
 	WHERE A.Active = 1
-		AND a.IsAssignedThroughRouting = 1
 		AND a.IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
 		AND a.IdAccount = ISNULL(@IdAccount1, a.IdAccount)
 		AND B.LeadFlag = 'Company Lead'
@@ -276,7 +275,6 @@ BEGIN
 	LEFT JOIN @AccountHierarchy AH ON AH.IdAccountGroup = a.IdAccountGroup
 	WHERE d.IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
 		AND d.IdAccount = ISNULL(@IdAccount1, d.IdAccount)
-		AND a.IsAssignedThroughRouting = 1
 		AND (
 			a.IdAgent IN (
 				SELECT Value

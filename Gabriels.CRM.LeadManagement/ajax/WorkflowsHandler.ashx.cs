@@ -269,7 +269,7 @@ namespace LeadManagement.ajax
 						if (shareType == ShareType.ByRules)
 						{
 							var rulesPresent = ActionParameters.Exists("sharingRules");
-							var rules = (System.Collections.ArrayList)(rulesPresent ? ActionParameters.GetObjectOrNull("sharingRules") : null);
+							var rules = (System.Collections.ArrayList)(rulesPresent ? ActionParameters.GetObject("sharingRules") : null);
 
 							if (rules != null)
 							{

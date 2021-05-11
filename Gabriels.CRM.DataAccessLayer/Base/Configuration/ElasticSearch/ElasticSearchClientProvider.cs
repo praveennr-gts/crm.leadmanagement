@@ -27,11 +27,11 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 					(builtin, settings) =>
 						new JsonNetSerializer(builtin, settings, () => new JsonSerializerSettings
 							{
-								NullValueHandling = NullValueHandling.Ignore,
-								DefaultValueHandling = DefaultValueHandling.Ignore,
+								NullValueHandling = NullValueHandling.Include,
+								DefaultValueHandling = DefaultValueHandling.Include,
 								DateFormatString = DateTimeFormats.ESDateFormatString
 							},
-							resolver => resolver.NamingStrategy = new SnakeCaseNamingStrategy()
+							resolver => resolver.NamingStrategy = new DefaultNamingStrategy()
 						))
 				.DefaultIndex(_elasticSearchConfigurationProvider.GetAlias(type))
 				.DisableDirectStreaming();

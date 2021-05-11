@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using AutoMapper;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
@@ -11,18 +12,19 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		public AccountMapperProfile()
 		{
 			CreateMap<WebsiteInfo, Website>()
-				.ForMember(dst => dst.WebsiteName, map => map.MapFrom(src => !string.IsNullOrEmpty(src.WebsiteUrl) ? src.WebsiteUrl.Replace("www.", "").Replace(".com", "") : null))
+				.ForMember(dst => dst.WebsiteName,
+					map => map.MapFrom(src =>
+						!string.IsNullOrEmpty(src.WebsiteUrl)
+							? src.WebsiteUrl.Replace("www.", string.Empty).Replace(".com", string.Empty)
+							: null))
 				.ForMember(dst => dst.WebsiteDisplayName, map => map.MapFrom(src => src.WebsiteName));
 
 			CreateMap<ApplicationUserInfo, ApplicationUser>()
-				.ForMember(dst => dst.RecordType, map => map.MapFrom(src => (RecordType)src.RecordType))
+				.ForMember(dst => dst.RecordType, map => map.MapFrom(src => (RecordType) src.RecordType))
 				.ForMember(dst => dst.AppUserName, map => map.MapFrom(src => src.FirstName + " " + src.LastName))
 				.ForMember(dst => dst.Token, map => map.MapFrom(src => src.AuthenticationToken))
 				.ForMember(dst => dst.RegionalIdClientsForListings, map => map.MapFrom(
-					(src, dest, result) =>
-					{
-						return src.RegionalIdClientsForListings?.Select(c => c.Value);
-					}));
+					(src, dest, result) => { return src.RegionalIdClientsForListings?.Select(c => c.Value); }));
 
 			CreateMap<AppUserInfo, AppUser>()
 				.ForMember(dst => dst.FirstName, map => map.MapFrom(src =>
@@ -45,17 +47,31 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			CreateMap<UserInfo, User>();
 
 			CreateMap<AgentInfo, Agent>()
-				.ForMember(dst => dst.AgentName, map => map.MapFrom(
-					(src, dest, result) =>
+				.ForMember(dst => dst.AgentName, map => map.MapFrom((src, dest, result) =>
+				{
+					var agentName = src.AgentName;
+					if (string.IsNullOrWhiteSpace(agentName))
 					{
-						var agentName = src.AgentName;
+						agentName = string.Format("{0} {1}",
+							(!string.IsNullOrWhiteSpace(src.AgentNameFirst) ? src.AgentNameFirst : string.Empty),
+							(!string.IsNullOrWhiteSpace(src.AgentNameLast) ? src.AgentNameLast : string.Empty));
+					}
 
-						if (string.IsNullOrEmpty(agentName))
-						{
-							agentName = (!string.IsNullOrEmpty(src.AgentNameFirst) ? src.AgentNameFirst : "") + " " + (!string.IsNullOrEmpty(src.AgentNameLast) ? src.AgentNameLast : "");
-						}
-						return agentName.Trim();
-					}));
+					return agentName?.Trim();
+				}))
+				.ForMember(dst => dst.Active, map => map.MapFrom(src =>
+					string.Compare(src.Active, "Y", StringComparison.InvariantCultureIgnoreCase)));
+
+			CreateMap<ProfileVideo, ProfileVideoInfo>()
+				.ForMember(dst => dst.IdAppUserProfileVideo, map => map.MapFrom(
+					src => src.VideoId.HasValue && src.VideoId.Value > 0 ? src.VideoId.Value : (int?) null))
+				.ForMember(dst => dst.IdLanguage, map => map.MapFrom(src => src.IdLanguage))
+				.ForMember(dst => dst.Title, map => map.MapFrom(src => src.Title.Trim()))
+				.ForMember(dst => dst.PreviewImage, map => map.MapFrom(src => src.PreviewImage))
+				.ForMember(dst => dst.VideoUrl, map => map.MapFrom(src => src.VideoUrl));
+
+			CreateMap<ProfileVideoInfo, ProfileVideo>()
+				.ForMember(dst => dst.VideoId, map => map.MapFrom(src => src.IdAppUserProfileVideo));
 
 			CreateMap<OfficeInfo, Office>();
 

@@ -57,7 +57,7 @@ BEGIN
 			ELSE b.Address END AS 'Address'
 		,CASE WHEN la.IdAccountGroup = 605 THEN ISNULL(b.AddrNeighborhood,b.AddrCity) 
 			  WHEN la.IdAccountGroup = 618 AND b.AddrCity = 'New York' THEN 'Manhattan'		
-		ELSE b.AddrCity END AS 'AddrCity'
+				ELSE b.AddrCity END AS 'AddrCity'
 		,b.AddrStateAbbr
 		,b.AddressFormatted
 		,b.AddrZip
@@ -81,6 +81,7 @@ BEGIN
 		,b.CBSAName
 		,b.AgentPhoto
 		,CASE WHEN a.IdWebsite=605 THEN 'Hamptons Daily'
+			WHEN a.IdWebsite=618 THEN 'Homes.NYC Daily'
 			WHEN ISNULL(a.ContactAgentName, '') <> ''
 				THEN a.ContactAgentName
 			WHEN ISNULL(b.AgentName, '') <> ''
@@ -94,6 +95,7 @@ BEGIN
 		,b.AgentPhonePrimary
 		,b.AgentPhoneOffice
 		,CASE WHEN a.IdWebsite=605 THEN 'hamptonsdaily@hamptonsre.com'
+			WHEN a.IdWebsite=618 THEN 'homesnycdaily@homes.nyc'
 			WHEN ISNULL(a.ContactAgentEmail, '') <> ''
 				THEN a.ContactAgentEmail
 			WHEN ISNULL(b.AgentEmail,'')<>''
@@ -142,6 +144,11 @@ BEGIN
 			ELSE ''
 			END AS 'SeeMoreInContractListingsUrl'
 		,'' AS 'SeeMoreSoldListingsUrl'
+		,CASE
+			WHEN la.IdAccountGroup = 605 AND cc.NoOfListings >= 50
+				THEN 'https://www.hamptonsre.com/rentals/the-hamptons-and-north-fork-ny-area/price-high-sort/41.176801--72.066878-40.775038--72.720222-map/not-in-contract-alt/today-open-house'
+			ELSE ''
+			END AS 'SeeMoreRentalOpenHousesUrl'
 		,la.IsAgentAlert
 		,b.Agent1Name
 		,b.Agent1Email
@@ -161,7 +168,6 @@ BEGIN
 		,b.Agent4PhoneOffice
 		,b.IdMLS
 		,b.Region
-		,DATEPART(YYYY, GETDATE()) AS [Year]
 	FROM Process_ListingAlert a
 		INNER JOIN ListingAlert_Data b 
 			ON a.IdCampaign = b.IdCampaign
