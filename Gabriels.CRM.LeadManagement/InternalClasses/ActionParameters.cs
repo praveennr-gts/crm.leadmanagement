@@ -45,12 +45,12 @@ namespace Gabriels.CRM.LeadManagement
 
 		public int GetInt(string key)
 		{
-			return Exists(key) ? Convert.ToInt32(_parameters[key.ToLower()]) : 0;
+			return Exists(key) && !GetString(key).IsNullOrEmpty() ? Convert.ToInt32(_parameters[key.ToLower()]) : 0;
 		}
 
 		public int? GetIntOrNull(string key)
 		{
-			return Exists(key) ? Convert.ToInt32(_parameters[key.ToLower()]) : (int?)null;
+			return Exists(key) && !GetString(key).IsNullOrEmpty() ? Convert.ToInt32(_parameters[key.ToLower()]) : (int?)null;
 		}
 
 		public string GetString(string key, string defaultValue = null)
