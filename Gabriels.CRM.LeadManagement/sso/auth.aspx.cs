@@ -13,9 +13,9 @@ namespace LeadManagement
 
 		protected void Page_Load(object sender, EventArgs e)
 		{
-			var currentUser = AuthenticationManager.CurrentUser;
-
 			Url = $"{AuthenticationManager.GetHttpExtension(Request.IsSecureConnection)}{Request.Url.Host}/ajax/UserHandler.ashx";
+			
+			var currentUser = AuthenticationManager.CurrentUser;
 			if (currentUser == null)
 			{
 				Response.Redirect("home");
@@ -28,20 +28,22 @@ namespace LeadManagement
 			{
 				case "toolkitcma":
 				{
-					LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.ToolkitCMA);
 					SSOTypeDisplay = "Toolkit CMA";
+					LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.ToolkitCMA);
 					break;
 				}
 				case "xpressdocs":
 				{
-					LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.XpressDocs);
 					SSOTypeDisplay = "Xpressdocs";
+					LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.XpressDocs);
 					break;
 				}
+
 				case "listhub":
 				{
 					SSOTypeDisplay = "ListHub";
 					LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.ListHub);
+
 					var listHubUrl = LoginSSO.GetListHubRedirectURL();
 					if (!string.IsNullOrEmpty(listHubUrl))
 					{
@@ -52,12 +54,12 @@ namespace LeadManagement
 
 					LoginSSO.IsValid = false;
 					break;
-					//
 				}
 				case "olr":
 				{
 					SSOTypeDisplay = "OLR";
 					LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.OLR);
+
 					var olrUrl = LoginSSO.GetOLRRedirectURL();
 					if (!string.IsNullOrEmpty(olrUrl))
 					{
@@ -68,12 +70,12 @@ namespace LeadManagement
 
 					LoginSSO.IsValid = false;
 					break;
-					//
 				}
 				case "cloudcma":
 				{
 					SSOTypeDisplay = "CloudCMA";
 					LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.CloudCMA);
+
 					var cloudCmaRedirectUrl = LoginSSO.GetCloudCMARedirectURL();
 					if (!string.IsNullOrEmpty(cloudCmaRedirectUrl))
 					{
@@ -84,7 +86,6 @@ namespace LeadManagement
 
 					LoginSSO.IsValid = false;
 					break;
-					//
 				}
 			}
 		}

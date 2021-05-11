@@ -7,7 +7,6 @@ using System.Security.Cryptography.X509Certificates;
 using System.Threading;
 using System.Web.UI.HtmlControls;
 
-
 namespace LeadManagement
 {
 	public class SSOSaml : BasePage

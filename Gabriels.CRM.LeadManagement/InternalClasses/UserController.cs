@@ -1,20 +1,17 @@
-﻿using System;
+﻿using Gabriels.CRM.BusinessLayer.Configuration;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.Common.Utilities;
+using Gabriels.CRM.LeadCore.Utilities;
+using Gabriels.CRM.ModuleContainer;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using Gabriels.CRM.LeadCore.Utilities;
 using System.Security.Cryptography;
 using System.Text;
-using Gabriels.CRM.BusinessLayer.Configuration;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.BusinessLayer.Lead;
-using Gabriels.CRM.BusinessLayer.Security;
-using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.Common.Utilities;
-using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -31,11 +28,11 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ManageUsers)) return null;
 
-			string AuthenticationToken = AuthenticationManager.CurrentUser.Token;
+			var authenticationToken = AuthenticationManager.CurrentUser.Token;
 			IDataParameter[] parameters =
 			{
 				new SqlParameter("@IdAppUser", idAppUserPassed),
-				new SqlParameter("@AuthenticationToken", AuthenticationToken)
+				new SqlParameter("@AuthenticationToken", authenticationToken)
 			};
 
 			try
@@ -58,21 +55,24 @@ namespace Gabriels.CRM.LeadManagement
 		public static SsoCredentials GetSSOLoginCredentials(SSOProvider ssoProvider)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			string Email = currentUser.Email;
-			string AuthenticationToken = currentUser.Token;
+			var email = currentUser.Email;
+			var authenticationToken = currentUser.Token;
 
 			if (ssoProvider == SSOProvider.CloudCMA)
-				return new SsoCredentials(Email);
+			{
+				return new SsoCredentials(email);
+			}
 
 			IDataParameter[] parameters =
 			{
-				new SqlParameter("@AuthenticationToken", AuthenticationToken),
+				new SqlParameter("@AuthenticationToken", authenticationToken),
 				new SqlParameter("@IdSSOProvider", (int) ssoProvider)
 			};
 
 			try
 			{
-				var loginData = DbHelperSQL.RunProcedure("usp_Utility_GetSSOMetaDataByAuthenticationToken", parameters, "ssologincredentials");
+				var loginData = DbHelperSQL.RunProcedure("usp_Utility_GetSSOMetaDataByAuthenticationToken", parameters,
+					"ssologincredentials");
 				if (loginData != null && loginData.Tables.Count > 0 && loginData.Tables[0].Rows.Count > 0)
 				{
 					return new SsoCredentials(loginData.Tables[0].Rows[0], ssoProvider);
@@ -80,23 +80,20 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(
-					new CRMException(string.Format("usp_Utility_GetSSOMetaDataByAuthenticationToken {0} Error", AuthenticationToken), ex));
-
+				ExceptionLogger.LogException(new CRMException(
+					$"usp_Utility_GetSSOMetaDataByAuthenticationToken {authenticationToken} Error", ex));
 			}
 
 			return new SsoCredentials();
 		}
+
 		public static List<KeyValuePair<string, int>> GetLeadType()
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAccount = currentUser.CurrentContext.IdAccount;
-			int IdAccountGroup = currentUser.CurrentContext.IdAccountGroup;
-			Website Website = currentUser.Website;
-			string WebsiteName = Website.WebsiteName;
 			var configurationBL = Container.Resolve<IConfigurationBL>();
 
-			var leadType = AsyncPump.Run(() => configurationBL.GetLeadTypesAsync(currentUser.CurrentContext.IdAccountGroup, currentUser.CurrentContext.IdAccount));
+			var leadType = AsyncPump.Run(() => configurationBL.GetLeadTypesAsync(
+				currentUser.CurrentContext.IdAccountGroup, currentUser.CurrentContext.IdAccount));
 			var leadTypeKvp = leadType.Select(t => new KeyValuePair<string, int>(t.Name, t.IdLeadType)).ToList();
 			return leadTypeKvp;
 		}
@@ -105,14 +102,15 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			if (currentUser.RecordType == RecordType.Broker)
+			{
 				return null;
+			}
 
-			int IdAppUser = currentUser.IdAppUser;
-			string AuthenticationToken = currentUser.Token;
-			int IdWebsite = currentUser.Website.IdWebsite;
-			string IdUser = currentUser.IdUser;
+			var authenticationToken = currentUser.Token;
+			var idWebsite = currentUser.Website.IdWebsite;
+			var idUser = currentUser.IdUser;
 
-			IDataParameter[] parameters = { new SqlParameter("@AuthenticationToken", AuthenticationToken) };
+			IDataParameter[] parameters = { new SqlParameter("@AuthenticationToken", authenticationToken) };
 
 			try
 			{
@@ -123,7 +121,7 @@ namespace Gabriels.CRM.LeadManagement
 					var secretKey = "ILkaserHLzposyhelAAsTLSDTtreiSZxMUyr";
 					var urlFormat = "{0}/authenticate?idagent={1}-a-{2}&time={3}&passcode={4}";
 					var timestamp = DateTime.Now.ToString("yyyy:MM:dd:HH:mm");
-					var s = string.Format("{0}-a-{1}|{2}|{3}", IdWebsite, IdUser, timestamp, secretKey);
+					var s = $"{idWebsite}-a-{idUser}|{timestamp}|{secretKey}";
 
 					var md5Hasher = MD5.Create();
 					// Convert the input string to a byte array and compute the hash.
@@ -140,13 +138,13 @@ namespace Gabriels.CRM.LeadManagement
 
 					// Return the hexadecimal string.
 					var hash = sBuilder.ToString();
-					return string.Format(urlFormat, websiteUrl, IdWebsite, IdUser, timestamp, hash);
+					return string.Format(urlFormat, websiteUrl, idWebsite, idUser, timestamp, hash);
 				}
 			}
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(
-					new CRMException(string.Format("GetAgentCMSWebsiteUrl {0} Error", AuthenticationToken), ex));
+					new CRMException($"GetAgentCMSWebsiteUrl {authenticationToken} Error", ex));
 			}
 
 			return null;
@@ -167,16 +165,13 @@ namespace Gabriels.CRM.LeadManagement
 
 			try
 			{
-				int rowsAffected;
-				DbHelperSQL.RunProcedure("usp_TMP_BHHSNJ_AppendAgentBlogLog", parameters, out rowsAffected);
+				DbHelperSQL.RunProcedure("usp_TMP_BHHSNJ_AppendAgentBlogLog", parameters, out var rowsAffected);
 				return rowsAffected > 0;
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(
-					new CRMException(
-						string.Format("CRM AppendAgentBlogLog {0},{1},{2},{3} Error ", idAgentPassed, websiteUrl, username, password), ex));
-
+				ExceptionLogger.LogException(new CRMException(
+					$"CRM AppendAgentBlogLog {idAgentPassed},{websiteUrl},{username},{password} Error ", ex));
 			}
 
 			return false;
@@ -186,8 +181,7 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			//we will override the parameter with curLoginUser IdUser if it is Agent
 			var currentUser = AuthenticationManager.CurrentUser;
-			idAppUserPassed = (currentUser.RecordType == RecordType.Agent) ?
-				currentUser.IdAppUser : idAppUserPassed;
+			idAppUserPassed = currentUser.RecordType == RecordType.Agent ? currentUser.IdAppUser : idAppUserPassed;
 
 			IDataParameter[] parameters =
 			{
@@ -198,20 +192,14 @@ namespace Gabriels.CRM.LeadManagement
 			try
 			{
 				var agentBlog = DbHelperSQL.RunProcedure("usp_TMP_BHHSNJ_GetAgentBlogByIdAppUser", parameters, "blog");
-				if (agentBlog != null && agentBlog.Tables.Count > 0 && agentBlog.Tables[0].Rows.Count > 0)
-				{
-					ab = new AgentBlog(agentBlog.Tables[0].Rows[0]);
-				}
-				else
-				{
-					ab = new AgentBlog(-10);
-				}
-
+				ab = agentBlog != null && agentBlog.Tables.Count > 0 && agentBlog.Tables[0].Rows.Count > 0
+					? new AgentBlog(agentBlog.Tables[0].Rows[0])
+					: new AgentBlog(-10);
 			}
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(
-					new CRMException(string.Format("CRM GetAgentBlog {0} Error", idAppUserPassed), ex));
+					new CRMException($"CRM GetAgentBlog {idAppUserPassed} Error", ex));
 			}
 
 			return ab;
@@ -234,15 +222,15 @@ namespace Gabriels.CRM.LeadManagement
 
 				if (result != null && result.Tables.Count > 0)
 				{
-					renderContext =
-						result.Tables[0].Rows[0].Table.Columns.Cast<DataColumn>()
-							.ToDictionary(column => column.ColumnName, column => result.Tables[0].Rows[0][column.ColumnName]);
+					renderContext = result.Tables[0].Rows[0].Table.Columns.Cast<DataColumn>()
+						.ToDictionary(column => column.ColumnName,
+							column => result.Tables[0].Rows[0][column.ColumnName]);
 				}
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(
-					new CRMException(string.Format("UserController.GetRenderContext for IdAppUserContext {0} Error ", idAppUserContext), ex));
+				ExceptionLogger.LogException(new CRMException(
+					$"UserController.GetRenderContext for IdAppUserContext {idAppUserContext} Error ", ex));
 			}
 
 			return renderContext;

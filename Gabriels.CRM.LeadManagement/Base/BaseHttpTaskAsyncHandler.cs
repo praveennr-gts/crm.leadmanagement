@@ -45,7 +45,7 @@ namespace LeadManagement.Base
 			authorizationAttributeValidatorFactory.AuthenticationAttributeValidator.Validate(attributes);
 		}
 
-				/// <summary>
+		/// <summary>
 		/// Helper method to render the single sign on page
 		/// </summary>
 		/// <param name="context"></param>
