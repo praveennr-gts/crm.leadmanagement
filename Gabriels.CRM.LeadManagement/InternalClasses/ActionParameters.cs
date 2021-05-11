@@ -45,12 +45,12 @@ namespace Gabriels.CRM.LeadManagement
 
 		public int GetInt(string key)
 		{
-			return Exists(key) ? Convert.ToInt32(_parameters[key.ToLower()]) : 0;
+			return Exists(key) && int.TryParse(GetString(key), out var temp) ? temp : 0;
 		}
 
 		public int? GetIntOrNull(string key)
 		{
-			return Exists(key) ? Convert.ToInt32(_parameters[key.ToLower()]) : (int?)null;
+			return Exists(key) && int.TryParse(GetString(key), out var temp) ? temp : (int?)null;
 		}
 
 		public string GetString(string key, string defaultValue = null)
@@ -60,12 +60,12 @@ namespace Gabriels.CRM.LeadManagement
 
 		public bool GetBool(string key)
 		{
-			return Exists(key) ? Convert.ToBoolean(_parameters[key.ToLower()]) : false;
+			return Exists(key) && bool.TryParse(GetString(key), out var temp) && temp;
 		}
 
 		public bool? GetBoolOrNull(string key)
 		{
-			return Exists(key) ? Convert.ToBoolean(_parameters[key.ToLower()]) : (bool?)null;
+			return Exists(key) && bool.TryParse(GetString(key), out var temp) ? temp : (bool?)null;
 		}
 
 		public object GetObject(string key)
@@ -75,30 +75,27 @@ namespace Gabriels.CRM.LeadManagement
 
 		public decimal GetDecimal(string key)
 		{
-			return Exists(key) ? Convert.ToDecimal(_parameters[key.ToLower()]) : 0;
+			return Exists(key) && decimal.TryParse(GetString(key), out var temp) ? temp : 0;
 		}
 
 		public decimal? GetDecimalOrNull(string key)
 		{
-			return Exists(key) ? Convert.ToDecimal(_parameters[key.ToLower()]) : (decimal?)null;
+			return Exists(key) && decimal.TryParse(GetString(key), out var temp) ? temp : (decimal?)null;
 		}
 
 		public double GetDouble(string key)
 		{
-			return Exists(key) ? Convert.ToDouble(_parameters[key.ToLower()]) : 0;
+			return Exists(key) && double.TryParse(GetString(key), out var temp) ? temp : 0;
 		}
 
 		public double? GetDoubleOrNull(string key)
 		{
-			return Exists(key) ? Convert.ToDouble(_parameters[key.ToLower()]) : (double?)null;
+			return Exists(key) && double.TryParse(GetString(key), out var temp) ? temp : (double?)null;
 		}
 
 		public DateTime? GetDateTimeOrNull(string key)
 		{
-			if (!Exists(key)) return null;
-
-			bool success = DateTime.TryParse(GetString(key), out var temp);
-			return success ? temp : (DateTime?)null;
+			return Exists(key) && DateTime.TryParse(GetString(key), out var temp) ? temp : (DateTime?)null;
 
 		}
 
