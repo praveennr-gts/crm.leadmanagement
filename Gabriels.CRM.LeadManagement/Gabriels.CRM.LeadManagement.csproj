@@ -360,7 +360,12 @@
     <Compile Include="ServiceProxy.ashx.cs">
       <DependentUpon>ServiceProxy.ashx</DependentUpon>
     </Compile>
-    <Compile Include="SingleSignOn\SamlAuthenticationHandler.cs" />
+    <Compile Include="SingleSignOn\AuthHandler.ashx.cs">
+      <DependentUpon>AuthHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="SingleSignOn\SamlAuthenticationHandler.ashx.cs">
+      <DependentUpon>SamlAuthenticationHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="sso\auth.aspx.cs">
       <DependentUpon>auth.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -445,6 +450,8 @@
     <Content Include="ServiceProxy.ashx" />
     <Content Include="ResourcesHandler.ashx" />
     <Content Include="sso\SamlHandler.ashx" />
+    <Content Include="SingleSignOn\SamlAuthenticationHandler.ashx" />
+    <Content Include="SingleSignOn\AuthHandler.ashx" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">
