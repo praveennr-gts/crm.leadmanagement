@@ -271,6 +271,9 @@
       <DependentUpon>billingmanager.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="ImpersonateHandler.ashx.cs">
+      <DependentUpon>ImpersonateHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="InternalClasses\CampaignEmailListing.cs" />
     <Compile Include="InternalClasses\ListingImpressions.cs" />
     <Compile Include="InternalClasses\OAuthSyncConfiguration.cs" />
@@ -445,6 +448,7 @@
     <None Include="Billing\fonts\icons\foundation-icons.ttf" />
     <None Include="Billing\fonts\icons\foundation-icons.woff" />
     <Content Include="log4net.config" />
+    <Content Include="ImpersonateHandler.ashx" />
     <None Include="Properties\PublishProfiles\Local Export.pubxml" />
     <None Include="Properties\PublishProfiles\Local File System.pubxml" />
     <Content Include="ServiceProxy.ashx" />
