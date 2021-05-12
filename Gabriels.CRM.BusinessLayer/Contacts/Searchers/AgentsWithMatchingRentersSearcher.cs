@@ -54,18 +54,19 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			var allRentersResult = await _agentsWithMatchingRentersGetter.GetAsync(contactES?.Account,
 				contactES?.IdAgent, null, landlordESInfo);
 			var ids = allRentersResult.Keys.ToList().Select(a => a.Split('/').Last()).ToList();
-			var appUserLookup = (await _accountDAL.GetApplicationUsersByIdAgentsAsync(ids)).ToList();
+			var agentInfos = (await _accountDAL.GetApplicationUsersByIdAgentsAsync(ids)).ToList();
 
 			foreach (var kvp in allRentersResult)
 			{
 				var idAgent = kvp.Key.Split('/').Last();
-				var agent = appUserLookup.FirstOrDefault(rec => rec.IdAgent == idAgent);
+				var agent = agentInfos.FirstOrDefault(rec => rec.IdAgent == idAgent);
 				if (agent == null)
 				{
 					continue;
 				}
 
 				var numberOfNewRenters = newRentersResult.FirstOrDefault(r => r.Key == idAgent).Value ?? 0;
+
 				agentMatchingRentersResult.Add(new AgentMatchingRenters
 				{
 					IdAppUser = agent.IdAppUser,
