@@ -638,7 +638,7 @@ namespace LeadManagement.ajax
 							};
 						}
 
-						var activate = ActionParameters.GetBoolorNull("Activate");
+						var activate = ActionParameters.GetBoolOrNull("Activate");
 						if (activate == null)
 						{
 							return new ProcessActionResult
