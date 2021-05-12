@@ -45,7 +45,7 @@ namespace Gabriels.CRM.ApplicationService.Processors
 				return new List<Contact>();
 			}
 
-			var idAgents = contactESInfos.Select(contact => contact.IdAgent);
+			var idAgents = contactESInfos.Select(contact => contact.IdAgent).ToList();
 			var appUserLookup = (await _externalAuthorizationBL.GetApplicationUsersByIdAgentsAsync(idAgents))?.ToList();
 
 			if (appUserLookup == null || !appUserLookup.Any())
