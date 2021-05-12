@@ -59,33 +59,19 @@ namespace LeadManagement.ajax
             {
                 case GetLeadMessage:
                 {
-                    var recordCount = (ActionParameters.GetInt("count") == 0)
-                        ? 10
-                        : ActionParameters.GetInt("count");
-                    var latestLeadMessage = (await CustomerStatusBL.GetLatestLeadMessageAsync(recordCount)).ToList();
-                    var latestLeadMessages = new List<LatestLeadMessage>();
+                    var recordCount = ActionParameters.GetInt("count");
+                    var latestLeadMessage = (await CustomerStatusBL.GetLatestLeadMessageAsync(recordCount == 0 ? 10 : recordCount)).ToArray();
 
-                        var pageNumber = recordCount / 10;
-	                    bool eof;
-	                    latestLeadMessages.AddRange((latestLeadMessage).Skip((pageNumber - 1) * 10));
-
-	                    if (latestLeadMessage.Count > 10)
-	                    {
-		                    latestLeadMessages = latestLeadMessage.Take(10).ToList();
-		                    eof = false;
-	                    }
-	                    else
-	                    {
-		                    latestLeadMessages = latestLeadMessage.Take(latestLeadMessage.Count).ToList();
-		                    eof = true;
-	                    }
-	                    
-	                    return new ProcessActionResult
-	                    {
-		                    Status = true,
-		                    Data = new {leadMessage = latestLeadMessages.ToArray(), eof},
-		                    Message = string.Empty
-	                    };
+                    return new ProcessActionResult
+                    {
+                        Status = true,
+                        Data = new
+                        {
+                            leadMessage = latestLeadMessage.Skip((recordCount / 10 - 1) * 10).Take(10),
+                            eof = (latestLeadMessage.Length - recordCount) <= 0
+                        },
+                        Message = string.Empty
+                    };
                 }
 
                 case GetLeadCount:
