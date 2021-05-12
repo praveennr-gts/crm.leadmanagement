@@ -106,12 +106,10 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public string ContactPhotos { get; set; }
 
-		[ScriptIgnore]
 		public DateTime DateAdded { get; set; }
 
 		public string DateNewGTS { get; set; }
 
-		[ScriptIgnore]
 		public DateTime DateLastUpdated { get; set; }
 
 		public string DateNewSource { get; set; }
@@ -142,7 +140,6 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public bool Expired { get; set; }
 
-		[ScriptIgnore]
 		public List<KeyValuePair<int, string>> Floorplans { get; set; }
 
 		public string GeoLatLng { get; set; }
@@ -181,13 +178,10 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public string[] OpenHouse { get; set; }
 
-		[ScriptIgnore]
 		public DateTime[] OpenHousesFrom { get; set; }
 
-		[ScriptIgnore]
 		public DateTime[] OpenHousesTo { get; set; }
 
-		[ScriptIgnore]
 		public string[] OpenHouseCustom { get; set; }
 
 		public string OpenHouseDate { get; set; }
@@ -216,12 +210,10 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public string PriceDisplay { get; set; }
 
-		[ScriptIgnore]
 		public double PriceLocal { get; set; }
 
 		public string PriceLocalFormatted { get; set; }
 
-		[ScriptIgnore]
 		public string PriceLocalCurrency { get; set; }
 
 		public double PriceUnformatted { get; set; }
