@@ -209,9 +209,6 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		public async Task<Tuple<IEnumerable<PocketListingInfo>, int>> GetPocketListingsAsync(
 			int idAppUserContext, int recordsFrom, int recordsTo, string showActive, string searchTerm, string orderBy, bool orderAscending)
 		{
-
-			System.Diagnostics.Debugger.Launch();
-
 			var result = await QueryMultipleAsync<PocketListingInfo, int>("usp_Listing_GetPocketListings", new
 			{
 				IdAppUserContext = idAppUserContext,
