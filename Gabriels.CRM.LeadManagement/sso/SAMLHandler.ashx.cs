@@ -1,7 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Saml;
 using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.ModuleContainer;
 using LeadManagement.Base;
 using LeadManagement.Utilities;
@@ -11,7 +10,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Web;
 
-namespace LeadManagement.sso
+namespace Gabriels.CRM.LeadManagement.sso
 {
 	/// <summary>
 	/// Summary description for SAMLHandler
@@ -21,14 +20,16 @@ namespace LeadManagement.sso
 		private const string AuthenticationRequestInvalid = "Authentication request invalid.";
 		private const string Error = "error";
 		private const string InvalidUserOrUserIsNotAuthorized = "Invalid user or user is not authorized.";
-		private const string SamlResponse = "SAML Response";
-		private const string SamlHandlerProcess = "SAML ServiceProvider SSO Process";
-		private const string SsoRedirectUrl = "ssoRedirectUrl";
+		private const string SSORedirectUrl = "ssoRedirectUrl";
 
-		private readonly string _ssoInfoMessage = $"{SamlHandlerProcess}. {SamlResponse}: ";
-		private readonly string _ssoErrorMessage = $"{SamlHandlerProcess} Error. {SamlResponse}: ";
+		private const string SAMLHandlerProcess = "SAML ServiceProvider SSO Process";
+		private const string SAMLResponse = "SAML Response";
+
+		private readonly string _ssoInfoMessage = $"{SAMLHandlerProcess}. {SAMLResponse}: ";
+		private readonly string _ssoErrorMessage = $"{SAMLHandlerProcess} Error. {SAMLResponse}: ";
 
 		public IServiceProviderBL ServiceProviderBL { get; set; }
+
 		public IIdentityProviderLoggerBL IdentityProviderLoggerBL { get; set; }
 
 		/// <summary>
@@ -61,12 +62,12 @@ namespace LeadManagement.sso
 			//	4. logs in the user with the retrieved IdAppUser
 			//	5. redirects the user to the landing page
 
-			var rawSamlResponse = context.Request.Form["SAMLResponse"];
+			var rawSAMLResponse = context.Request.Form["SAMLResponse"];
 			string samlResponseString = null;
 
 			try
 			{
-				samlResponseString = Encoding.UTF8.GetString(Convert.FromBase64String(rawSamlResponse));
+				samlResponseString = Encoding.UTF8.GetString(Convert.FromBase64String(rawSAMLResponse));
 
 				ExceptionLogger.LogInfo(new CRMException($"{_ssoInfoMessage}{samlResponseString}"));
 
@@ -94,7 +95,7 @@ namespace LeadManagement.sso
 				await RenderPageAsync(context, new Dictionary<string, object>
 				{
 					{Error, AuthenticationRequestInvalid},
-					{SsoRedirectUrl, ServiceProviderBL.IdentityProvider.SSOHttpRedirectBinding}
+					{SSORedirectUrl, ServiceProviderBL.IdentityProvider.SSOHttpRedirectBinding}
 				}, ViewName.SSO);
 				return;
 			}
@@ -120,7 +121,7 @@ namespace LeadManagement.sso
 					await RenderPageAsync(context, new Dictionary<string, object>
 					{
 						{Error, InvalidUserOrUserIsNotAuthorized},
-						{SsoRedirectUrl, ServiceProviderBL.IdentityProvider.SSOHttpRedirectBinding}
+						{SSORedirectUrl, ServiceProviderBL.IdentityProvider.SSOHttpRedirectBinding}
 					}, ViewName.SSO);
 					return;
 				}
@@ -136,7 +137,7 @@ namespace LeadManagement.sso
 					await RenderPageAsync(context, new Dictionary<string, object>
 					{
 						{Error, InvalidUserOrUserIsNotAuthorized},
-						{SsoRedirectUrl, ServiceProviderBL.IdentityProvider.SSOHttpRedirectBinding}
+						{SSORedirectUrl, ServiceProviderBL.IdentityProvider.SSOHttpRedirectBinding}
 					}, ViewName.SSO);
 					return;
 				}
@@ -149,11 +150,11 @@ namespace LeadManagement.sso
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException($"{SamlHandlerProcess} Error", ex));
+				ExceptionLogger.LogException(new CRMException($"{SAMLHandlerProcess} Error", ex));
 				await RenderPageAsync(context, new Dictionary<string, object>
 				{
 					{Error, InvalidUserOrUserIsNotAuthorized},
-					{SsoRedirectUrl, ServiceProviderBL.IdentityProvider.SSOHttpRedirectBinding}
+					{SSORedirectUrl, ServiceProviderBL.IdentityProvider.SSOHttpRedirectBinding}
 				}, ViewName.SSO);
 			}
 		}
