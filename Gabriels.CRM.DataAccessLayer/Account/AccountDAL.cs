@@ -386,17 +386,21 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 																			string searchTerm,
 																			int? idRole,
 																			int? idUserStatus,
+																			int? idCompany,
+																			int? idOffice,
 																			string orderBy,
 																			bool? orderAscending)
 		{
 			var result = await QueryMultipleAsync<UserInfo, int>("usp_Admin_GetUsers", new
 			{
 				IdAppUserContext = idAppUserContext,
-				RecordsFrom = recordsFrom + 1,
-				RecordsTo = recordsTo,
+				RecordsFrom = (recordsFrom ?? 0) + 1,
+				RecordsTo = recordsTo ?? 10,
 				SearchTerm = searchTerm,
 				IdRole = idRole,
 				IdUserStatus = idUserStatus,
+				IdCompany = idCompany,
+				IdOffice = idOffice,
 				OrderBy = orderBy,
 				OrderAscending = orderAscending
 			});
@@ -418,6 +422,17 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				IdAppUser = idAppUserPassed,
 				Password = password,
 				Active = active ? "Y" : "N"
+			});
+		}
+
+		public async Task<int> UpdateBulkUserStatusAsync(int loggedIdAppUserContext, IEnumerable<IntValueInfo> idAppUsers, bool activate)
+		{
+			return await QueryFirstOrDefaultAsync<int>("usp_CRM_UpdateBulkUserStatus", new
+			{
+				LoggedIdAppUserContext = loggedIdAppUserContext,
+				IdAppUsers = (idAppUsers ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
+					TVPColumnDefinition.IntType),
+				Activate = activate
 			});
 		}
 

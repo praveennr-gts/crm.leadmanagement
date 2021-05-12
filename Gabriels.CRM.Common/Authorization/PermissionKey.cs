@@ -302,5 +302,7 @@ namespace Gabriels.CRM.Common.Authorization
 		public const string ManageMkAutomationSettings = "manage-marketing-automation-settings";
 		[JsonProperty]
 		public const string ExcludeUnengagedContacts = "exclude-unengaged-contacts";
+		[JsonProperty]
+		public const string UpdateUserStatus = "deactivate-users";
 	}
 }
