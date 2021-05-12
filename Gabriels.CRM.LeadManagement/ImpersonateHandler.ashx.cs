@@ -1,10 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using Gabriels.CRM.Common.Logging;
+using LeadManagement.Base;
+using System;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
-using LeadManagement.Base;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -36,20 +35,26 @@ namespace Gabriels.CRM.LeadManagement
 		/// <param name="context">The HTTP context.</param>
 		public override async Task ProcessRequestAsync(HttpContext context)
 		{
+			var authenticationToken = string.Empty;
 			try
 			{
 				// sign out the current user / if any
 				AuthenticationManager.SignOutCurrentUser();
 
 				// try to authenticate as the user passed in
-				await AuthenticationManager.SetLoginUserByTokenAsync(context.Request.QueryString["token"]);
+				authenticationToken = context.Request.QueryString["token"];
+				await AuthenticationManager.SetLoginUserByTokenAsync(authenticationToken);
 			}
-			catch (Exception)
+			catch (Exception ex)
 			{
-				// TODO: login failed authentication attempt using impersonate token
+				// login failed authentication attempt using impersonate token
+				ExceptionLogger.LogException(new CRMException(
+					$"Impersonation failed for token {authenticationToken}", ex));
 			}
-
-			context.Response.Redirect(AuthenticationManager.DefaultLandingPage);
+			finally
+			{
+				context.Response.Redirect(AuthenticationManager.DefaultLandingPage);
+			}
 		}
 	}
 }
