@@ -24,8 +24,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var accountDAL = new Mock<IAccountDAL>();
 
-			accountDAL.Setup(dal => dal.GetApplicationUserInfoByIdAppUserAsync(It.IsAny<int>()))
-				.Returns(Task.FromResult(new ApplicationUserInfo()));
+			accountDAL.Setup(dal => dal.GetApplicationUsersByIdAgentsAsync(It.IsAny<IList<string>>()))
+				.Returns(Task.FromResult((IEnumerable<AgentInfo>)new List<AgentInfo> { new AgentInfo { AgentName = string.Empty} }));
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser {Website = new Website()});
@@ -43,7 +43,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			//Act
 			AsyncTestDelegate testDelegate = async () =>
-				await contactAgentBulkHandlerBL.BulkUpdateContactAgentAsync(It.IsAny<IEnumerable<IntValue>>(),
+				await contactAgentBulkHandlerBL.BulkUpdateContactAgentAsync(new List<IntValue> { new IntValue() },
 					It.IsAny<string>());
 
 			//Assert
