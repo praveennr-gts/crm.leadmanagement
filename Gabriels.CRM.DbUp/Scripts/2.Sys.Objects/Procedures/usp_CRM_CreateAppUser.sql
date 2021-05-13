@@ -23,6 +23,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
 	,@LinkedInUrl VARCHAR(500) = NULL
 	,@RealtorProfileUrl VARCHAR(500) = NULL
 	,@IdWebsite INT = NULL
+	,@MobilePhone VARCHAR(500) = NULL
 AS
 BEGIN
 	DECLARE @AuthenticationToken VARCHAR(500)
