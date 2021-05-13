@@ -132,7 +132,7 @@ BEGIN
 		AND caa.IdAccount = cpa.IdAccount
 	LEFT JOIN dbo.Appuser apu WITH (NOLOCK) ON a.IdAppUserConsultant = apu.IdAppUser
 	LEFT JOIN dbo.ContactTypes cte WITH (NOLOCK) ON a.IdContact = cte.IdContact
-	LEFT JOIN dbo.Deal de WITH (NOLOCK) ON a.IdLead = de.IdLead
+	LEFT JOIN dbo.Deal de WITH (NOLOCK) ON a.IdLead = de.IdLead AND de.Active = 'Y'
 	LEFT JOIN dbo.ContactPropertyType cpt WITH (NOLOCK) ON a.IdContact = cpt.IdContact
 	LEFT JOIN (
 		SELECT IdContact
