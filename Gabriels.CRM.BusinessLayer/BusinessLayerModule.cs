@@ -71,70 +71,70 @@ namespace Gabriels.CRM.BusinessLayer
 		protected override void Load(ContainerBuilder builder)
 		{
 			//General
-			builder.RegisterType<TimeZoneBL>().As<ITimeZoneBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<AccountBL>().As<IAccountBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<AccountUrlBL>().As<IAccountUrlBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<AdminToolSSOBL>().As<IAdminToolSSOBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<WelcomeCardsBL>().As<IWelcomeCardsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<AuthorizationBL>().As<IAuthorizationBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<IdentityProviderBL>().As<IIdentityProviderBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<IdentityProviderLoggerBL>().As<IIdentityProviderLoggerBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<ServiceProviderBL>().As<IServiceProviderBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<ListingsBL>().As<IListingsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<ViewsBL>().As<IViewsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<ContactsBL>().As<IContactsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<ContactsSearcher>().As<IContactsSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<AssignedContactsSearcher>().As<IAssignedContactsSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<ConfigurationBL>().As<IConfigurationBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<ListingSearchFiltersBL>().As<IListingSearchFilters>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<ListingSearchFiltersBuilder>().As<IListingSearchFiltersBuilder>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<QuickSearchConfigurationBL>().As<IQuickSearchConfigurationBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<QuickSearchBL>().As<IQuickSearchBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<QuickSearchersProvider>().As<IQuickSearchersProvider>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<PropertyMarketingPackageBL>().As<IPropertyMarketingPackageBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<TemplatesBL>().As<ITemplatesBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<CampaignBL>().As<ICampaignBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<TimeZoneBL>().As<ITimeZoneBL>();
+			builder.RegisterType<AccountBL>().As<IAccountBL>();
+			builder.RegisterType<AccountUrlBL>().As<IAccountUrlBL>();
+			builder.RegisterType<AdminToolSSOBL>().As<IAdminToolSSOBL>();
+			builder.RegisterType<WelcomeCardsBL>().As<IWelcomeCardsBL>();
+			builder.RegisterType<AuthorizationBL>().As<IAuthorizationBL>();
+			builder.RegisterType<IdentityProviderBL>().As<IIdentityProviderBL>();
+			builder.RegisterType<IdentityProviderLoggerBL>().As<IIdentityProviderLoggerBL>();
+			builder.RegisterType<ServiceProviderBL>().As<IServiceProviderBL>();
+			builder.RegisterType<ListingsBL>().As<IListingsBL>();
+			builder.RegisterType<ViewsBL>().As<IViewsBL>();
+			builder.RegisterType<ContactsBL>().As<IContactsBL>();
+			builder.RegisterType<ContactsSearcher>().As<IContactsSearcher>();
+			builder.RegisterType<AssignedContactsSearcher>().As<IAssignedContactsSearcher>();
+			builder.RegisterType<ConfigurationBL>().As<IConfigurationBL>();
+			builder.RegisterType<ListingSearchFiltersBL>().As<IListingSearchFilters>();
+			builder.RegisterType<ListingSearchFiltersBuilder>().As<IListingSearchFiltersBuilder>();
+			builder.RegisterType<QuickSearchConfigurationBL>().As<IQuickSearchConfigurationBL>();
+			builder.RegisterType<QuickSearchBL>().As<IQuickSearchBL>();
+			builder.RegisterType<QuickSearchersProvider>().As<IQuickSearchersProvider>();
+			builder.RegisterType<PropertyMarketingPackageBL>().As<IPropertyMarketingPackageBL>();
+			builder.RegisterType<TemplatesBL>().As<ITemplatesBL>();
+			builder.RegisterType<CampaignBL>().As<ICampaignBL>();
 			builder.RegisterType<MD5Hasher>().As<IMD5Hasher>();
 			builder.RegisterType<Encryptor>().As<IEncryptor>();
 			builder.RegisterType<Decryptor>().As<IDecryptor>();
-			builder.RegisterType<ComingSoonPropertyWebsiteBL>().As<IComingSoonPropertyWebsiteBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<PropertyWebsiteBL>().As<IPropertyWebsiteBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ComingSoonPropertyWebsiteBL>().As<IComingSoonPropertyWebsiteBL>();
+			builder.RegisterType<PropertyWebsiteBL>().As<IPropertyWebsiteBL>();
 			builder.RegisterType<ContactESInfoByContactInfoGetter>().As<IContactESInfoByContactInfoGetter>();
 			builder.RegisterType<ContactInfoByContactESInfoGetter>().As<IContactInfoByContactESInfoGetter>();
 			builder.RegisterType<ContactCollectionConsultantProcessor>().As<IContactCollectionConsultantProcessor>();
 			builder.RegisterType<ContactCollectionCityRealtyClearingCenterConsultantProcessor>().As<IContactCollectionCityRealtyClearingCenterConsultantProcessor>();
 			builder.RegisterType<ContactCollectionParentContactProcessor>().As<IContactCollectionParentContactProcessor>();
 			builder.RegisterType<ContactCollectionCompanyInfoProcessor>().As<IContactCollectionCompanyInfoProcessor>();
-			builder.RegisterType<FilesBL>().As<IFilesBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<DealsBL>().As<IDealsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<FilesBL>().As<IFilesBL>();
+			builder.RegisterType<DealsBL>().As<IDealsBL>();
 			builder.RegisterType<DealCollectionProcessor>().As<IDealCollectionProcessor>();
-			builder.RegisterType<ContactValidatorBL>().As<IContactValidatorBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<AppUserTagsSearcher>().As<IAppUserTagsSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<MatchingRentersSearcher>().As<IMatchingRentersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<MatchingRentersByAgentSearcher>().As<IMatchingRentersByAgentSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<MatchingResidentialBuyersSearcher>().As<IMatchingResidentialBuyersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<MatchingResidentialBuyersByIdsSearcher>().As<IMatchingResidentialBuyersByIdsSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<TeamsBL>().As<ITeamsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<AgentsBL>().As<IAgentsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<ListingDocumentsBL>().As<IListingDocumentsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<ListingNotesBL>().As<IListingNotesBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<CalendarBL>().As<ICalendarBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<BillingBL>().As<IBillingBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<MarketingMattersBL>().As<IMarketingMattersBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<LeadRoutingBL>().As<ILeadRoutingBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<LeadRoutingUpdateConfigBL>().As<ILeadRoutingUpdateConfigBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<LeadStatsBL>().As<ILeadStatsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<CustomerStatusBL>().As<ICustomerStatusBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<LeadReferralBL>().As<ILeadReferralBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<LeadUpdateRequestBL>().As<ILeadUpdateRequestBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<LeadBL>().As<ILeadBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<WorkflowBL>().As<IWorkflowBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<AgentsWithMatchingRentersSearcher>().As<IAgentsWithMatchingRentersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<AgentsWithMatchingResidentialBuyersSearcher>().As<IAgentsWithMatchingResidentialBuyersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ContactValidatorBL>().As<IContactValidatorBL>();
+			builder.RegisterType<AppUserTagsSearcher>().As<IAppUserTagsSearcher>();
+			builder.RegisterType<MatchingRentersSearcher>().As<IMatchingRentersSearcher>();
+			builder.RegisterType<MatchingRentersByAgentSearcher>().As<IMatchingRentersByAgentSearcher>();
+			builder.RegisterType<MatchingResidentialBuyersSearcher>().As<IMatchingResidentialBuyersSearcher>();
+			builder.RegisterType<MatchingResidentialBuyersByIdsSearcher>().As<IMatchingResidentialBuyersByIdsSearcher>();
+			builder.RegisterType<TeamsBL>().As<ITeamsBL>();
+			builder.RegisterType<AgentsBL>().As<IAgentsBL>();
+			builder.RegisterType<ListingDocumentsBL>().As<IListingDocumentsBL>();
+			builder.RegisterType<ListingNotesBL>().As<IListingNotesBL>();
+			builder.RegisterType<CalendarBL>().As<ICalendarBL>();
+			builder.RegisterType<BillingBL>().As<IBillingBL>();
+			builder.RegisterType<MarketingMattersBL>().As<IMarketingMattersBL>();
+			builder.RegisterType<LeadRoutingBL>().As<ILeadRoutingBL>();
+			builder.RegisterType<LeadRoutingUpdateConfigBL>().As<ILeadRoutingUpdateConfigBL>();
+			builder.RegisterType<LeadStatsBL>().As<ILeadStatsBL>();
+			builder.RegisterType<CustomerStatusBL>().As<ICustomerStatusBL>();
+			builder.RegisterType<LeadReferralBL>().As<ILeadReferralBL>();
+			builder.RegisterType<LeadUpdateRequestBL>().As<ILeadUpdateRequestBL>();
+			builder.RegisterType<LeadBL>().As<ILeadBL>();
+			builder.RegisterType<WorkflowBL>().As<IWorkflowBL>();
+			builder.RegisterType<AgentsWithMatchingRentersSearcher>().As<IAgentsWithMatchingRentersSearcher>();
+			builder.RegisterType<AgentsWithMatchingResidentialBuyersSearcher>().As<IAgentsWithMatchingResidentialBuyersSearcher>();
 			builder.RegisterType<FamilyMemberToContactConverter>().As<IFamilyMemberToContactConverter>();
 			builder.RegisterType<ListingESByListingESInfoGetter>().As<IListingESByListingESInfoGetter>();
-			builder.RegisterType<MarketingAutomationSettingsBL>().As<IMarketingAutomationSettingsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<PrintManagerBL>().As<IPrintManagerBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<MarketingAutomationSettingsBL>().As<IMarketingAutomationSettingsBL>();
+			builder.RegisterType<PrintManagerBL>().As<IPrintManagerBL>();
 			
 
 			builder.RegisterType<ContactStatusBulkHandlerBL>().As<IContactStatusBulkHandlerBL>();
@@ -145,34 +145,34 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ContactPhoneProcessor>().As<IContactPhoneProcessor>();
 			builder.RegisterType<CompanyLeadFlagProvider>().As<ICompanyLeadFlagProvider>();
 
-			builder.RegisterType<ListingSearchTemplatesBL>().As<IListingSearchTemplatesBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<ContactsByIdCampaignSearcher>().As<IContactsByIdCampaignSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<ListingSearchBL>().As<IListingSearchBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ListingSearchTemplatesBL>().As<IListingSearchTemplatesBL>();
+			builder.RegisterType<ContactsByIdCampaignSearcher>().As<IContactsByIdCampaignSearcher>();
+			builder.RegisterType<ListingSearchBL>().As<IListingSearchBL>();
 
-			builder.RegisterType<TemplateEventBL>().As<ITemplateEventBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<TemplateEventBL>().As<ITemplateEventBL>();
 
-			builder.RegisterType<MessageCenterBL>().As<IMessageCenterBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<MessageCenterBL>().As<IMessageCenterBL>();
 
-			builder.RegisterType<ServiceProvidersBL>().As<IServiceProvidersBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-
-			//Singletons
-			builder.RegisterType<ViewFeatureFlagsDictionaryProvider>().As<IViewFeatureFlagsDictionaryProvider>().SingleInstance().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<MassEmailBL>().As<IMassEmailBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ServiceProvidersBL>().As<IServiceProvidersBL>();
 
 			//Singletons
-			builder.RegisterType<ViewFeatureFlagsDictionaryProvider>().As<IViewFeatureFlagsDictionaryProvider>().SingleInstance().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<ViewPermissionsDictionaryProvider>().As<IViewPermissionsDictionaryProvider>().SingleInstance().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ViewFeatureFlagsDictionaryProvider>().As<IViewFeatureFlagsDictionaryProvider>().SingleInstance();
+			builder.RegisterType<MassEmailBL>().As<IMassEmailBL>();
+
+			//Singletons
+			builder.RegisterType<ViewFeatureFlagsDictionaryProvider>().As<IViewFeatureFlagsDictionaryProvider>().SingleInstance();
+			builder.RegisterType<ViewPermissionsDictionaryProvider>().As<IViewPermissionsDictionaryProvider>().SingleInstance();
 
 			//Factories
 			builder.RegisterType<ViewFeatureValidator>();
 			builder.RegisterType<ViewPermissionValidator>();
 			builder.RegisterType<ViewValidatorFactory>().As<IViewValidatorFactory>();
-			builder.RegisterType<XpressDocsServiceProviderBL>().As<IXpressDocsServiceProviderBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<XpressDocsPrintProviderBL>().As<IXpressDocsPrintProviderBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<XpressDocsServiceProviderBL>().As<IXpressDocsServiceProviderBL>();
+			builder.RegisterType<XpressDocsPrintProviderBL>().As<IXpressDocsPrintProviderBL>();
 			builder.RegisterType<HttpRequestor>().As<IHttpRequestor>();
 			builder.RegisterType<XmlSerializerBL>().As<IXmlSerializerBL>();
-			builder.RegisterType<DotloopServiceProviderBL>().As<IDotloopServiceProviderBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<DotloopServiceProviderBL>().As<IDotloopServiceProviderBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<DotloopServiceProviderBL>().As<IDotloopServiceProviderBL>();
+			builder.RegisterType<DotloopServiceProviderBL>().As<IDotloopServiceProviderBL>();
 			//Searchers
 			builder.RegisterType<LeadsDetailsSearcher>();
 			builder.RegisterType<LeadsAdditionalDocsSearcher>();
@@ -223,7 +223,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<DXServiceProxyBL>().As<IDXServiceProxyBL>();
 			builder.RegisterType<DXServiceProviderBL>().As<IDXServiceProviderBL>();
 
-			builder.RegisterType<ConfluenceHelpBL>().As<IConfluenceHelpBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ConfluenceHelpBL>().As<IConfluenceHelpBL>();
 			builder.RegisterType<TooltipHtmlNodesProvider>().As<ITooltipHtmlNodesProvider>().SingleInstance();
 
 			builder.RegisterType<AuthorizationManager>().As<IAuthorizationManager>().SingleInstance();
