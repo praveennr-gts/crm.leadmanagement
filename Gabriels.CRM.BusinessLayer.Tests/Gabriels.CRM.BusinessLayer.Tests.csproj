@@ -174,6 +174,7 @@
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderBLTest.cs" />
     <Compile Include="ServiceSettings\ServiceModelTest.cs" />
     <Compile Include="TimeZone\TimeZoneBLTest.cs" />
+    <Compile Include="Users\UsersBLTests.cs" />
     <Compile Include="Views\Validators\ViewPermissionValidatorTest.cs" />
     <Compile Include="Views\Validators\ViewFeatureValidatorTest.cs" />
     <Compile Include="Views\ViewsBLTest.cs" />

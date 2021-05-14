@@ -393,7 +393,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				try
 				{
-					result = await connection.QueryFirstAsync<Dictionary<string, object>> (sql, parameters, null, SqlConfigurationProvider.SqlTimeout, commandType);
+					result = await connection.QueryFirstAsync(sql, parameters, null, SqlConfigurationProvider.SqlTimeout, commandType);
 				}
 				catch (Exception ex)
 				{

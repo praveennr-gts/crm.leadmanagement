@@ -10,5 +10,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Users
 		Task<string> GetTempAuthenticationTokenAsync(int idAppUserPassed, string authenticationToken);
 		Task<IDictionary<string, object>> GetRenderContextAsync(int idAppUserContext);
 		Task<SsoCredentialsInfo> GetSsoLoginCredentialsAsync(int ssoProvider, string authenticationToken);
+		Task<string> GetAgentCmsWebsiteUrlAsync(string authenticationToken);
 	}
 }

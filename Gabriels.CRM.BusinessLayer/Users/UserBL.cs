@@ -33,9 +33,22 @@ namespace Gabriels.CRM.BusinessLayer.Users
 			_md5Hasher = md5Hasher;
 		}
 
+		public UserBL(IAuthorizationManager authorizationManager, IUserDAL userDAL, IApplicationUserProvider applicationUserProvider)
+		{
+			_authorizationManager = authorizationManager;
+			_userDAL = userDAL;
+			_applicationUserProvider = applicationUserProvider;
+		}
+
+		public UserBL(IUserDAL userDAL, IApplicationUserProvider applicationUserProvider)
+		{
+			_userDAL = userDAL;
+			_applicationUserProvider = applicationUserProvider;
+		}
+
 		public async Task<string> GetTempAuthenticationTokenAsync(int idAppUserPassed)
 		{
-			if (!_authorizationManager.IsUserAuthorized(PermissionKey.ManageUsers)) 
+			if (!_authorizationManager.IsUserAuthorized(PermissionKey.ManageUsers))
 				return null;
 
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -186,6 +199,36 @@ namespace Gabriels.CRM.BusinessLayer.Users
 				ssoCredentials.IsValid = false;
 			}
 			return null;
+		}
+
+		public async Task<string> GetAgentCmsWebsiteUrlAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var website = await _userDAL.GetAgentCmsWebsiteUrlAsync(user.Token);
+			if (!string.IsNullOrEmpty(website)) 
+				return null;
+
+			var secretKey = "ILkaserHLzposyhelAAsTLSDTtreiSZxMUyr";
+			var urlFormat = "{0}/authenticate?idagent={1}-a-{2}&time={3}&passcode={4}";
+			var timestamp = DateTime.Now.ToString("yyyy:MM:dd:HH:mm");
+			var s = string.Format("{0}-a-{1}|{2}|{3}", user.Website.IdWebsite, user.IdUser, timestamp, secretKey);
+
+			var md5Hasher = MD5.Create();
+			// Convert the input string to a byte array and compute the hash.
+			var hashBytes = md5Hasher.ComputeHash(Encoding.Default.GetBytes(s));
+			// Create a new StringBuilder to collect the bytes
+			// and create a string.
+			var sBuilder = new StringBuilder();
+			// Loop through each byte of the hashed data 
+			// and format each one as a hexadecimal string.
+			foreach (var b in hashBytes)
+			{
+				sBuilder.Append(b.ToString("x2"));
+			}
+
+			// Return the hexadecimal string.
+			var hash = sBuilder.ToString();
+			return string.Format(urlFormat, website, user.Website.IdWebsite, user.IdUser, timestamp, hash);
 		}
 	}
 }

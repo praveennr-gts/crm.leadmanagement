@@ -13,5 +13,6 @@ namespace Gabriels.CRM.BusinessLayer.Users
 		string GetListHubRedirectUrl(SsoCredentials ssoCredentials);
 		string GetOlrRedirectUrl(SsoCredentials ssoCredentials, string jsonWebToken);
 		string GetCloudCmaRedirectUrl(SsoCredentials ssoCredentials);
+		Task<string> GetAgentCmsWebsiteUrlAsync();
 	}
 }

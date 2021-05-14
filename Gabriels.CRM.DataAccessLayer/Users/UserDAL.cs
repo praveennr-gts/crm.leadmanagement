@@ -42,5 +42,13 @@ namespace Gabriels.CRM.DataAccessLayer.Users
 				IdSSOProvider = ssoProvider
 			});
 		}
+
+		public async Task<string> GetAgentCmsWebsiteUrlAsync(string authenticationToken)
+		{
+			return await QueryFirstOrDefaultAsync<string>("usp_CRM_Kuper_GetAgentWebsite", new
+			{
+				AuthenticationToken = authenticationToken
+			});
+		}
 	}
 }

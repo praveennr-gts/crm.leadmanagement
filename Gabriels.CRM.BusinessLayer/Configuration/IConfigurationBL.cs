@@ -46,6 +46,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		Task<IEnumerable<ContactStatus>> GetContactStatusesAsync(int? idAppUserContext = null);
 
 		Task<IEnumerable<LeadType>> GetLeadTypesAsync(int? idAccountGroup = null, int? idAccount = null);
+		Task<IEnumerable<LeadType>> GetLeadTypesBasedOnCurrentContextAsync();
 
 		Task<IEnumerable<ContactSecondaryOwnerConfiguration>> GetContactSecondaryOwnerConfigurationInfoAsync();
 
