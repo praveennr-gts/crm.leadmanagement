@@ -1,79 +1,34 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{4467505D-8B06-47F8-8DA9-4EBCC14A1BAE}</ProjectGuid>
     <OutputType>Library</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>Gabriels.CRM.BusinessLayer.Tests</RootNamespace>
-    <AssemblyName>Gabriels.CRM.BusinessLayer.Tests</AssemblyName>
-    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
-    <ProjectTypeGuids>{3AC096D0-A1C2-E12C-1390-A8335801FDAB};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
-    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
-    <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
-    <ReferencePath>$(ProgramFiles)\Common Files\microsoft shared\VSTT\$(VisualStudioVersion)\UITestExtensionPackages</ReferencePath>
-    <IsCodedUITest>False</IsCodedUITest>
-    <TestProjectType>UnitTest</TestProjectType>
-    <NuGetPackageImportStamp>
-    </NuGetPackageImportStamp>
-    <TargetFrameworkProfile />
     <SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\</SolutionDir>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <PlatformTarget>AnyCPU</PlatformTarget>
     <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-  </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release.DE|AnyCPU'">
     <OutputPath>bin\Release.DE\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
     <Optimize>true</Optimize>
-    <DebugType>pdbonly</DebugType>
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <ErrorReport>prompt</ErrorReport>
     <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'ContinuousIntegration|AnyCPU'">
     <DebugSymbols>true</DebugSymbols>
     <OutputPath>bin\ContinuousIntegration\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <DebugType>full</DebugType>
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <ErrorReport>prompt</ErrorReport>
     <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
   <PropertyGroup>
-    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <TargetFramework>net48</TargetFramework>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Gabriels.CRM.Common.XmlSerializers, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>_dlls\Gabriels.CRM.Common.XmlSerializers.dll</HintPath>
     </Reference>
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="System" />
     <Reference Include="System.Configuration" />
-    <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.ServiceModel" />
     <Reference Include="System.Web" />
-    <Reference Include="System.Xml" />
   </ItemGroup>
   <Choose>
     <When Condition="('$(VisualStudioVersion)' == '10.0' or '$(VisualStudioVersion)' == '') and '$(TargetFrameworkVersion)' == 'v3.5'">
@@ -84,141 +39,19 @@
     <Otherwise />
   </Choose>
   <ItemGroup>
-    <Compile Include="Account\AccountUrlBLTest.cs" />
-    <Compile Include="Account\WelcomeCardsBLTest.cs" />
-    <Compile Include="Account\AdminToolSSOBLTest.cs" />
-    <Compile Include="Billings\BillingBLTest.cs" />
-    <Compile Include="Calendar\CalendarBLTest.cs" />
-    <Compile Include="Campaign\CampaignBLTest.cs" />
-    <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteBLTest.cs" />
-    <Compile Include="Contacts\ContactAgentBulkHandlerBLTest.cs" />
-    <Compile Include="Contacts\AssignedContactSearcherTest.cs" />
-    <Compile Include="Contacts\ContactSharedAgentBulkHandlerBLTest.cs" />
-    <Compile Include="Contacts\ContactSyncBulkHandlerBLTest.cs" />
-    <Compile Include="Contacts\FamilyMemberToContactConverterTest.cs" />
-    <Compile Include="Contacts\ContactSearcherTest.cs" />
-    <Compile Include="Contacts\ContactStatusBulkHandlerBLTest.cs" />
-    <Compile Include="Contacts\ContactTypesBulkHandlerBLTest.cs" />
-    <Compile Include="Contacts\ContactValidatorBLTest.cs" />
-    <Compile Include="Contacts\MetadataMappers\PropertyPurposeMetadataMapperTest.cs" />
-    <Compile Include="Contacts\Processors\ContactCollectionCompanyInfoProcessorTest.cs" />
-    <Compile Include="Contacts\Processors\ContactCollectionCityRealtyClearingCenterConsultantProcessorTest.cs" />
-    <Compile Include="Contacts\Processors\ContactCollectionParentContactProcessorTest.cs" />
-    <Compile Include="Contacts\Processors\ContactPhoneProcessorTest.cs" />
-    <Compile Include="Deals\Processors\DealCollectionProcessorTest.cs" />
-    <Compile Include="EWS\EWSContactsBLTests.cs" />
-    <Compile Include="Help\ConfluenceHelpBLTest.cs" />
-    <Compile Include="Deals\DealsBLTest.cs" />
-    <Compile Include="Files\FilesBLTest.cs" />
-    <Compile Include="Lead\LeadBLTest.cs" />
-    <Compile Include="Lead\LeadReferralBLTest.cs" />
-    <Compile Include="Lead\LeadRoutingBLTest.cs" />
-    <Compile Include="Lead\LeadStatsBLTest.cs" />
-    <Compile Include="Lead\LeadUpdateRequestBLTest.cs" />
-    <Compile Include="ListingDocuments\ListingDocumentsBLTest.cs" />
-    <Compile Include="ListingNotes\ListingNotesBLTest.cs" />
-    <Compile Include="ListingSearch\ListingSearchBLTests.cs" />
-    <Compile Include="ListingSearch\ListingSearchContactsBLTests.cs" />
-    <Compile Include="ListingSearch\ListingSearchTemplatesBLTests.cs" />
-    <Compile Include="MarketingAutomation\MarketingAutomationSettingsBLTest.cs" />
-    <Compile Include="MessageCenter\MessageCenterBLTest.cs" />
-    <Compile Include="MyMarketingMatters\MarketingMattersBLTests.cs" />
-    <Compile Include="PrintManager\PrintManagerBLTest.cs" />
-    <Compile Include="PropertyWebsite\PropertyWebsiteBLTest.cs" />
-    <Compile Include="Contacts\MetadataMappers\PropertyTypeMetadataMapperTest.cs" />
-    <Compile Include="Contacts\MetadataMappers\PropertyDescriptionTypeMetadataMapperTest.cs" />
-    <Compile Include="Contacts\MetadataMappers\LifestyleMetadataMapperTest.cs" />
-    <Compile Include="Contacts\MetadataMappers\LeadTypeMetadataMapperTest.cs" />
-    <Compile Include="Contacts\MetadataMappers\ContactStatusMetadataMapperTest.cs" />
-    <Compile Include="Contacts\MetadataMappers\ContactTypeMetadataMapperTest.cs" />
-    <Compile Include="Contacts\MetadataMappers\ContactRelationshipTypeMetadataMapperTest.cs" />
-    <Compile Include="Contacts\MetadataMappers\ContactPurchaseTypeMetadataMapperTest.cs" />
-    <Compile Include="Contacts\MetadataMappers\ContactPhoneTypeMetadataMapperTest.cs" />
-    <Compile Include="Contacts\MetadataMappers\ClientCustomerTypeMetadataMapperTest.cs" />
-    <Compile Include="Contacts\MetadataMappers\ChannelMetadataMapperTest.cs" />
-    <Compile Include="Contacts\Processors\ContactCollectionConsultantProcessorTest.cs" />
-    <Compile Include="Reports\TemplateEventBLTest.cs" />
-    <Compile Include="Saml\IdentityProviderLoggerBLTests.cs" />
-    <Compile Include="Security\DecryptorTest.cs" />
-    <Compile Include="Security\EncryptorTest.cs" />
-    <Compile Include="Security\MD5HasherTest.cs" />
-    <Compile Include="Configuration\ConfigurationBLTest.cs" />
-    <Compile Include="Account\AccountBLTest.cs" />
-    <Compile Include="Authorization\ViewsPermissionsDictionaryProviderTest.cs" />
-    <Compile Include="Contacts\ContactsBLTest.cs" />
-    <Compile Include="DXServiceProxy\DXServiceProviderBLTest.cs" />
-    <Compile Include="DXServiceProxy\DXServiceProxyBLTest.cs" />
-    <Compile Include="EnviromentVariables\EnviromentVariablesBLTest.cs" />
-    <Compile Include="MassEmail\MassEmailBLTest.cs" />
-    <Compile Include="PropertyMarketingPackage\PropertyMarketingPackageBLTest.cs" />
-    <Compile Include="ServiceProviders\ServiceProvidersBLTest.cs" />
-    <Compile Include="Tags\Getters\AppUserTagsGetterTest.cs" />
-    <Compile Include="Teams\TeamsBLTest.cs" />
-    <Compile Include="Templates\TemplatesBLTest.cs" />
-    <Compile Include="ListingSearch\ListingSearchFiltersBLTest.cs" />
-    <Compile Include="Listings\ListingsBLTest.cs" />
-    <Compile Include="Authorization\AuthorizationBLTest.cs" />
-    <Compile Include="ContextDataProvider\TestCacheContextProvider.cs" />
-    <Compile Include="ContextDataProvider\TestDynamicDataProvider.cs" />
-    <Compile Include="ContextDataProvider\TestHttpContextProvider.cs" />
-    <Compile Include="ContextDataProvider\TestStaticContextProvider.cs" />
-    <Compile Include="Http\HttpRequestorTest.cs" />
-    <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderBLTest.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="QuickSearch\QuickSearchBLTest.cs" />
-    <Compile Include="QuickSearch\QuickSearchersProviderTest.cs" />
-    <Compile Include="QuickSearch\QuickSearchConfigurationBLTest.cs" />
-    <Compile Include="QuickSearch\QuickSearcherFactoryTest.cs" />
-    <Compile Include="QuickSearch\SearcherTest.cs" />
-    <Compile Include="Saml\ServiceProviderBLTest.cs" />
-    <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderBLTest.cs" />
-    <Compile Include="ServiceSettings\ServiceModelTest.cs" />
-    <Compile Include="TimeZone\TimeZoneBLTest.cs" />
-    <Compile Include="Users\UsersBLTests.cs" />
-    <Compile Include="Views\Validators\ViewPermissionValidatorTest.cs" />
-    <Compile Include="Views\Validators\ViewFeatureValidatorTest.cs" />
-    <Compile Include="Views\ViewsBLTest.cs" />
-    <Compile Include="Views\ViewsFeatureFlagsDictionaryProviderTest.cs" />
-    <Compile Include="WebsiteSettings\WebsiteSettingsBLTest.cs" />
-    <Compile Include="Workflows\WorkflowsBLTest.cs" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">
-      <Project>{d7ae2942-8db2-4966-8ec0-fccdd971924c}</Project>
-      <Name>Gabriels.CRM.BusinessLayer.Entities</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Gabriels.CRM.BusinessLayer\Gabriels.CRM.BusinessLayer.csproj">
-      <Project>{a53d32b7-ce44-4684-a859-750d3044673d}</Project>
-      <Name>Gabriels.CRM.BusinessLayer</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Gabriels.CRM.Common.Entities\Gabriels.CRM.Common.Entities.csproj">
-      <Project>{99535502-A0A7-4C5B-A6F9-FF839DF70E7D}</Project>
-      <Name>Gabriels.CRM.Common.Entities</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj">
-      <Project>{0022d314-5981-46a1-930c-283aaf554ecb}</Project>
-      <Name>Gabriels.CRM.Common</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer.Entities\Gabriels.CRM.DataAccessLayer.Entities.csproj">
-      <Project>{a198bb27-d113-4813-937f-91d04e3ccb37}</Project>
-      <Name>Gabriels.CRM.DataAccessLayer.Entities</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayerContracts\Gabriels.CRM.DataAccessLayerContracts.csproj">
-      <Project>{D76E50A8-65AE-4E80-8869-357893D47399}</Project>
-      <Name>Gabriels.CRM.DataAccessLayerContracts</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer\Gabriels.CRM.DataAccessLayer.csproj">
-      <Project>{4FF7FCD2-E3DE-4461-B1ED-541E651443DD}</Project>
-      <Name>Gabriels.CRM.DataAccessLayer</Name>
-    </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="app.config" />
+    <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj" />
+    <ProjectReference Include="..\Gabriels.CRM.BusinessLayer\Gabriels.CRM.BusinessLayer.csproj" />
+    <ProjectReference Include="..\Gabriels.CRM.Common.Entities\Gabriels.CRM.Common.Entities.csproj" />
+    <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj" />
+    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer.Entities\Gabriels.CRM.DataAccessLayer.Entities.csproj" />
+    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayerContracts\Gabriels.CRM.DataAccessLayerContracts.csproj" />
+    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer\Gabriels.CRM.DataAccessLayer.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="_dlls\Gabriels.CRM.Common.XmlSerializers.dll" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
     <PackageReference Include="Microsoft.IdentityModel.Tokens">
       <Version>6.10.2</Version>
     </PackageReference>
@@ -235,7 +68,6 @@
       <Version>3.17.0</Version>
     </PackageReference>
   </ItemGroup>
-  <ItemGroup />
   <Choose>
     <When Condition="'$(VisualStudioVersion)' == '10.0' And '$(IsCodedUITest)' == 'True'">
       <ItemGroup>
@@ -254,13 +86,4 @@
       </ItemGroup>
     </When>
   </Choose>
-  <Import Project="$(VSToolsPath)\TeamTest\Microsoft.TestTools.targets" Condition="Exists('$(VSToolsPath)\TeamTest\Microsoft.TestTools.targets')" />
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
-       Other similar extension points exist, see Microsoft.Common.targets.
-  <Target Name="BeforeBuild">
-  </Target>
-  <Target Name="AfterBuild">
-  </Target>
-  -->
 </Project>

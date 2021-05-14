@@ -1,216 +1,39 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{4FF7FCD2-E3DE-4461-B1ED-541E651443DD}</ProjectGuid>
+    <TargetFramework>net48</TargetFramework>
     <OutputType>Library</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>Gabriels.CRM.DataAccessLayer</RootNamespace>
-    <AssemblyName>Gabriels.CRM.DataAccessLayer</AssemblyName>
-    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
-    <TargetFrameworkProfile />
     <SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\</SolutionDir>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
+    <ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
     <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-  </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release.DE|AnyCPU'">
     <OutputPath>bin\Release.DE\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
     <Optimize>true</Optimize>
-    <DebugType>pdbonly</DebugType>
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <ErrorReport>prompt</ErrorReport>
     <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'ContinuousIntegration|AnyCPU'">
     <DebugSymbols>true</DebugSymbols>
     <OutputPath>bin\ContinuousIntegration\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <DebugType>full</DebugType>
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <ErrorReport>prompt</ErrorReport>
     <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
-  <PropertyGroup>
-    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
-  </PropertyGroup>
   <ItemGroup>
-    <Reference Include="PresentationCore" />
-    <Reference Include="PresentationFramework" />
-    <Reference Include="System" />
-    <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Configuration" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Drawing" />
     <Reference Include="System.IO.Compression" />
-    <Reference Include="System.IO.Compression.FileSystem" />
-    <Reference Include="System.Net.Http" />
     <Reference Include="System.Net.Http.WebRequest" />
-    <Reference Include="System.Numerics" />
-    <Reference Include="System.Runtime.Caching" />
-    <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.ServiceModel" />
-    <Reference Include="System.Windows.Forms" />
-    <Reference Include="System.Xaml" />
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Data.DataSetExtensions" />
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Xml" />
-    <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Account\AdminToolSSODAL.cs" />
-    <Compile Include="Agents\AgentsDAL.cs" />
-    <Compile Include="Base\BaseElasticSearchAccessLayer.cs" />
-    <Compile Include="Base\BaseDataAccessLayer.cs" />
-    <Compile Include="Base\Configuration\ElasticSearch\ElasticSearchClientProvider.cs" />
-    <Compile Include="Base\Configuration\ElasticSearch\ElasticSearchConfigurationProvider.cs" />
-    <Compile Include="Base\Configuration\Sql\CRMListingAlertSqlConfigurationProvider.cs" />
-    <Compile Include="Base\Configuration\Sql\CRMListingsSqlConfigurationProvider.cs" />
-    <Compile Include="Base\Contracts\IElasticSearchDataAccessLayer.cs" />
-    <Compile Include="Billings\BillingDAL.cs" />
-    <Compile Include="Calendar\CalendarDAL.cs" />
-    <Compile Include="Campaign\CampaignDAL.cs" />
-    <Compile Include="Authorization\AuthorizationDAL.cs" />
-    <Compile Include="Base\BaseSqlDataAccessLayer.cs" />
-    <Compile Include="Base\Contracts\ISqlDataAccessLayer.cs" />
-    <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteDAL.cs" />
-    <Compile Include="Configuration\ConfigurationDAL.cs" />
-    <Compile Include="Base\Configuration\Sql\CRMSqlConfigurationProvider.cs" />
-    <Compile Include="Contacts\Api\Getters\ContactsApiGetter.cs" />
-    <Compile Include="Contacts\ContactsAdminDAL.cs" />
-    <Compile Include="Contacts\ContactsDAL.cs" />
-    <Compile Include="Contacts\Getters\AgentFollowUpContactsGetter.cs" />
-    <Compile Include="Contacts\Getters\AgentsWithMatchingResidentialBuyersGetter.cs" />
-    <Compile Include="Contacts\Getters\CityRealtyConsultantFollowUpContactsGetter.cs" />
-    <Compile Include="Contacts\Getters\CityRealtyManagerFollowUpContactsGetter.cs" />
-    <Compile Include="Contacts\Getters\ClearingCenterConsultantFollowUpContactsGetter.cs" />
-    <Compile Include="Contacts\Getters\ClearingCenterManagerFollowUpContactsGetter.cs" />
-    <Compile Include="Contacts\Getters\AssignedContactsGetter.cs" />
-    <Compile Include="Contacts\Getters\ContactsByContactIdsAllFieldsResultGetter.cs" />
-    <Compile Include="Contacts\Getters\ContactsByContactIdsResultGetter.cs" />
-    <Compile Include="Contacts\Getters\ContactsForAdminGetter.cs" />
-    <Compile Include="Contacts\Getters\ContactsForClearingCenterAndCityRealtyGetter.cs" />
-    <Compile Include="Contacts\Getters\ContactsForClearingCenterManagerGetter.cs" />
-    <Compile Include="Contacts\Getters\ContactsForAgentGetter.cs" />
-    <Compile Include="Contacts\Getters\AgentsWithMatchingRentersGetter.cs" />
-    <Compile Include="Contacts\Getters\MatchingResidentialBuyerIdsGetter.cs" />
-    <Compile Include="Contacts\Getters\MatchingResidentialBuyersResultsGetter.cs" />
-    <Compile Include="Contacts\Getters\RankByContactIdsGetter.cs" />
-    <Compile Include="Contacts\Getters\TagsContactsCountForClearingCenterManagerGetter.cs" />
-    <Compile Include="Contacts\Getters\TagsContactsCountGetter.cs" />
-    <Compile Include="Contacts\Getters\LeadSuggestResultGetter.cs" />
-    <Compile Include="Contacts\Getters\MatchingRentersByAgentResultsGetter.cs" />
-    <Compile Include="Contacts\Metas\CompanyLeadFlagProvider.cs" />
-    <Compile Include="Contacts\Metas\ContactSearchFilterProvider.cs" />
-    <Compile Include="Contacts\Metas\ContactSortDescriptorProvider.cs" />
-    <Compile Include="Contacts\Metas\ICompanyLeadFlagProvider.cs" />
-    <Compile Include="Contacts\Metas\IContactSearchFilterProvider.cs" />
-    <Compile Include="Contacts\Metas\IContactSortDescriptorProvider.cs" />
-    <Compile Include="Contacts\Metas\ContactsFieldSuffixProvider.cs" />
-    <Compile Include="Contacts\Metas\IContactsFieldSuffixProvider.cs" />
-    <Compile Include="Contacts\Utilities\ScrollApiUtility.cs" />
-    <Compile Include="DataAccessLayerModule.cs" />
-    <Compile Include="Deals\DealsDAL.cs" />
-    <Compile Include="EnviromentVariables\EnviromentVariablesDAL.cs" />
-    <Compile Include="EWS\EWSContactsDAL.cs" />
-    <Compile Include="EWS\EWSDAL.cs" />
-    <Compile Include="EWS\Getters\ContactsToSyncGetter.cs" />
-    <Compile Include="Files\FilesDAL.cs" />
-    <Compile Include="Help\ConfluenceHelpDAL.cs" />
-    <Compile Include="Lead\LeadDAL.cs" />
-    <Compile Include="Lead\LeadReferralDAL.cs" />
-    <Compile Include="Lead\LeadRoutingDAL.cs" />
-    <Compile Include="Lead\LeadStatsDAL.cs" />
-    <Compile Include="Lead\LeadUpdateRequestDAL.cs" />
-    <Compile Include="ListingDocuments\ListingDocumentsDAL.cs" />
-    <Compile Include="ListingNotes\ListingNotesDAL.cs" />
-    <Compile Include="ListingSearch\ListingSearchDAL.cs" />
-    <Compile Include="ListingSearch\ListingSearchFiltersDAL.cs" />
-    <Compile Include="ListingSearch\ListingSearchTemplatesDAL.cs" />
-    <Compile Include="Listings\Metas\IListingsFieldSuffixProvider.cs" />
-    <Compile Include="Listings\Metas\IListingSortDescriptorProvider.cs" />
-    <Compile Include="Listings\Metas\ListingsFieldSuffixProvider.cs" />
-    <Compile Include="Listings\Metas\IListingSearchFilterProvider.cs" />
-    <Compile Include="Listings\Metas\ListingSearchFilterProvider.cs" />
-    <Compile Include="Listings\Metas\ListingSortDescriptorProvider.cs" />
-    <Compile Include="MarketingAutomationSettings\MarketingAutomationSettingsDAL.cs" />
-    <Compile Include="MassEmail\MassEmailDAL.cs" />
-    <Compile Include="MessageCenter\MessageCenterDAL.cs" />
-    <Compile Include="MyMarketingMatters\MarketingMattersDAL.cs" />
-    <Compile Include="PrintManager\PrintManagerDAL.cs" />
-    <Compile Include="PropertyWebsite\PropertyWebsiteDAL.cs" />
-    <Compile Include="Reports\TemplateEventDAL.cs" />
-    <Compile Include="Saml\IdentityProviderLoggerDAL.cs" />
-    <Compile Include="ServiceProviders\ServiceProvidersDAL.cs" />
-    <Compile Include="Sharing\SharingDAL.cs" />
-    <Compile Include="Teams\TeamsDAL.cs" />
-    <Compile Include="Templates\TemplatesDAL.cs" />
-    <Compile Include="Instrumentation\DapperStatsMessageProvider.cs" />
-    <Compile Include="Listings\ListingsDAL.cs" />
-    <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderDAL.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Account\AccountDAL.cs" />
-    <Compile Include="PropertyMarketingPackage\PropertyMarketingPackageDAL.cs" />
-    <Compile Include="QuickSearch\QuickSearcherDAL.cs" />
-    <Compile Include="QuickSearch\QuickSearchConfigurationDAL.cs" />
-    <Compile Include="Saml\ServiceProviderDAL.cs" />
-    <Compile Include="Saml\IdentityProviderDAL.cs" />
-    <Compile Include="Saml\Dotloop\DotloopServiceProviderDAL.cs" />
-    <Compile Include="Users\UserDAL.cs" />
-    <Compile Include="Utilities\Extensions.cs" />
-    <Compile Include="Utilities\TVPColumnDefinition.cs" />
-    <Compile Include="Utilities\TVPType.cs" />
-    <Compile Include="Views\ViewsDAL.cs" />
-    <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderDAL.cs" />
-    <Compile Include="WebsiteSettings\WebsiteSettingsDAL.cs" />
-    <Compile Include="Workflows\WorkflowDAL.cs" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\Gabriels.CRM.Common.Entities\Gabriels.CRM.Common.Entities.csproj">
-      <Project>{99535502-A0A7-4C5B-A6F9-FF839DF70E7D}</Project>
-      <Name>Gabriels.CRM.Common.Entities</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj">
-      <Project>{0022d314-5981-46a1-930c-283aaf554ecb}</Project>
-      <Name>Gabriels.CRM.Common</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer.Entities\Gabriels.CRM.DataAccessLayer.Entities.csproj">
-      <Project>{a198bb27-d113-4813-937f-91d04e3ccb37}</Project>
-      <Name>Gabriels.CRM.DataAccessLayer.Entities</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayerContracts\Gabriels.CRM.DataAccessLayerContracts.csproj">
-      <Project>{D76E50A8-65AE-4E80-8869-357893D47399}</Project>
-      <Name>Gabriels.CRM.DataAccessLayerContracts</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Gabriels.CRM.LeadCore\Gabriels.CRM.LeadCore.csproj">
-      <Project>{9a1b8d88-8745-4068-bd1d-bc2c486a6ed2}</Project>
-      <Name>Gabriels.CRM.LeadCore</Name>
-    </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="app.config" />
+    <ProjectReference Include="..\Gabriels.CRM.Common.Entities\Gabriels.CRM.Common.Entities.csproj" />
+    <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj" />
+    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer.Entities\Gabriels.CRM.DataAccessLayer.Entities.csproj" />
+    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayerContracts\Gabriels.CRM.DataAccessLayerContracts.csproj" />
+    <ProjectReference Include="..\Gabriels.CRM.LeadCore\Gabriels.CRM.LeadCore.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Autofac">
@@ -225,6 +48,7 @@
     <PackageReference Include="Dapplo.Confluence">
       <Version>1.0.19</Version>
     </PackageReference>
+    <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
     <PackageReference Include="Microsoft.Exchange.WebServices">
       <Version>2.2.0</Version>
     </PackageReference>
@@ -237,14 +61,11 @@
     <PackageReference Include="Slapper.AutoMapper">
       <Version>2.0.4</Version>
     </PackageReference>
+    <PackageReference Include="System.ComponentModel.Annotations" Version="5.0.0" />
+    <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0" />
+    <PackageReference Include="System.Runtime.Caching" Version="5.0.0" />
   </ItemGroup>
-  <ItemGroup />
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <!-- To modify your build process, add your task inside one of the targets below and uncomment it.
-       Other similar extension points exist, see Microsoft.Common.targets.
-  <Target Name="BeforeBuild">
-  </Target>
-  <Target Name="AfterBuild">
-  </Target>
-  -->
+  <ItemGroup>
+    <Compile Remove="Contacts\Metas\ContactSortFieldProvider.cs" />
+  </ItemGroup>
 </Project>

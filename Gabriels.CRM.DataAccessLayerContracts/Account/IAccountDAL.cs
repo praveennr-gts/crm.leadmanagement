@@ -59,7 +59,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<IEnumerable<ApplicationUserInfo>> GetApplicationUsersByIdsAsync(IEnumerable<IntValueInfo> idAppUsers);
 
-		Task<IEnumerable<AgentInfo>> GetApplicationUsersByIdAgentsAsync(IEnumerable<string> idAgents);
+		Task<IEnumerable<AgentInfo>> GetApplicationUsersByIdAgentsAsync(IList<string> idAgents);
 
 		Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByTeamAsync(string idTeam, string searchTerm, int? maxNoOfAgents);
 
@@ -107,12 +107,16 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 																string searchTerm,
 																int? idRole,
 																int? idUserStatus,
+																int? idCompany,
+																int? idOffice,
 																string orderBy,
 																bool? orderAscending);
 
 		Task<IEnumerable<OfficeInfo>> GetOfficesForReassignAsync(int idAppUserContext, int? idRegion);
 		
 		Task<AppUserInfo> UpdateAppUserSync(int loggedIdAppUserContext, int idAppUserPassed, bool active, string password);
+
+		Task<int> UpdateBulkUserStatusAsync(int loggedIdAppUserContext, IEnumerable<IntValueInfo> idAppUsers, bool activate);
 
 		Task<int> AddEmailNotification(int idAppUserContext, int idNotificationType, string notificationData, string comments);
 

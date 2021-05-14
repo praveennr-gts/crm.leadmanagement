@@ -4,14 +4,14 @@
 
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head runat="server">
-    <title></title>
+	<title></title>
 </head>
 <body runat="server" id="bodySSO">
-    <form id="IdPFormRedirect" runat="server">
-     <div style="display: none">
-        <input id="SAMLResponse" type="text" runat="server" enableviewstate="False" />
-        <input id="RelayState" type="text" runat="server" enableviewstate="False" />
-    </div>
-    </form>
+	<form id="IdPFormRedirect" runat="server">
+		<div style="display: none">
+			<input id="SAMLResponse" type="text" runat="server" enableviewstate="False" />
+			<input id="RelayState" type="text" runat="server" enableviewstate="False" />
+		</div>
+	</form>
 </body>
 </html>

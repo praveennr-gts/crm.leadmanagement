@@ -201,45 +201,6 @@ namespace Gabriels.CRM.LeadManagement
 			FederatedAuthentication.SessionAuthenticationModule.SignOut();
 		}
 
-		private static Dictionary<string, string> GetAgentByIdWebsite(int idWebsite, string agentName,
-			string agentEmail)
-		{
-			var agents = new List<Dictionary<string, string>>();
-			IDataParameter[] parameters = {new SqlParameter("@IdWebsite", idWebsite)};
-
-			try
-			{
-				var ds = DbHelperSQL.RunProcedure("usp_CRM_GetAgentsByIdWebsite", parameters, "agents");
-				if (ds != null && ds.Tables.Count > 0)
-				{
-					foreach (DataRow row in ds.Tables[0].Rows)
-					{
-						var temp = new Dictionary<string, string>
-						{
-							{"IdAccount", Convert.ToString(row["IdAccount"])},
-							{"IdAccountGroup", Convert.ToString(row["IdAccountGroup"])},
-							{"IdAgent", Convert.ToString(row["IdAgent"])},
-							{"AgentEmail", Convert.ToString(row["AgentEmail"])},
-							{
-								"AgentName",
-								$"{Convert.ToString(row["AgentNameFirst"])} {Convert.ToString(row["AgentNameLast"])}"
-							}
-						};
-						agents.Add(temp);
-					}
-
-					var record = agents.FirstOrDefault(agent =>
-						agent["AgentName"] == agentName && agent["AgentEmail"] == agentEmail);
-					return record;
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException("DB GetAgentByIdWebsite", ex));
-			}
-
-			return null;
-		}
 
 		// returns the success and the reason (if sign up fails)
 		public static KeyValuePair<int, string> RegisterAppUser(ActionParams actionParameters)
@@ -251,6 +212,11 @@ namespace Gabriels.CRM.LeadManagement
 			var idWebsite = actionParameters.GetInt("idwebsite");
 
 			return CreateAppUser(firstName, lastName, email, idWebsite, websiteUrl);
+		}
+
+		public static string GetHttpExtension(bool isSecureConnection)
+		{
+			return isSecureConnection ? "https://" : "http://";
 		}
 
 		#region Helper Methods
@@ -297,6 +263,46 @@ namespace Gabriels.CRM.LeadManagement
 			return new KeyValuePair<int, string>((int) appUserCreateStatus["IdAppUser"], "Sign Up/Register Succeeded.");
 		}
 
+		private static Dictionary<string, string> GetAgentByIdWebsite(int idWebsite, string agentName,
+			string agentEmail)
+		{
+			var agents = new List<Dictionary<string, string>>();
+			IDataParameter[] parameters = { new SqlParameter("@IdWebsite", idWebsite) };
+
+			try
+			{
+				var ds = DbHelperSQL.RunProcedure("usp_CRM_GetAgentsByIdWebsite", parameters, "agents");
+				if (ds != null && ds.Tables.Count > 0)
+				{
+					foreach (DataRow row in ds.Tables[0].Rows)
+					{
+						var temp = new Dictionary<string, string>
+						{
+							{"IdAccount", Convert.ToString(row["IdAccount"])},
+							{"IdAccountGroup", Convert.ToString(row["IdAccountGroup"])},
+							{"IdAgent", Convert.ToString(row["IdAgent"])},
+							{"AgentEmail", Convert.ToString(row["AgentEmail"])},
+							{
+								"AgentName",
+								$"{Convert.ToString(row["AgentNameFirst"])} {Convert.ToString(row["AgentNameLast"])}"
+							}
+						};
+						agents.Add(temp);
+					}
+
+					var record = agents.FirstOrDefault(agent =>
+						agent["AgentName"] == agentName && agent["AgentEmail"] == agentEmail);
+					return record;
+				}
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException("DB GetAgentByIdWebsite", ex));
+			}
+
+			return null;
+		}
+
 		private static Dictionary<string, object> SaveAppUser(string email,
 			string firstName,
 			string lastName,
@@ -307,7 +313,6 @@ namespace Gabriels.CRM.LeadManagement
 			int? idWebsite = null,
 			string primaryEmail = null,
 			string primaryPhone = null,
-			string mobilePhone = null,
 			string websiteName = null,
 			string instagramUrl = null,
 			string realtorProfileUrl = null)
@@ -326,7 +331,6 @@ namespace Gabriels.CRM.LeadManagement
 				new SqlParameter("@IdWebsite", idWebsite),
 				new SqlParameter("@PrimaryEmail", primaryEmail),
 				new SqlParameter("@PrimaryPhone", primaryPhone),
-				new SqlParameter("@MobilePhone", mobilePhone),
 				new SqlParameter("@WebsiteName", websiteName),
 				new SqlParameter("@InstagramUrl", instagramUrl),
 				new SqlParameter("@RealtorProfileUrl", realtorProfileUrl)

@@ -4,11 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Admin_GetUsers') IS NOT NULL
-	DROP PROCEDURE usp_Admin_GetUsers
-GO
+CREATE
+	OR
 
-CREATE PROCEDURE [dbo].[usp_Admin_GetUsers] @IdAppUserContext INT
+ALTER PROCEDURE [dbo].[usp_Admin_GetUsers] @IdAppUserContext INT
 	,@IdRole INT = NULL
 	,@IdUserStatus INT = NULL
 	,@SearchTerm VARCHAR(128) = NULL
@@ -16,8 +15,12 @@ CREATE PROCEDURE [dbo].[usp_Admin_GetUsers] @IdAppUserContext INT
 	,@RecordsTo INT = 10
 	,@OrderBy NVARCHAR(64) = NULL
 	,@OrderAscending BIT = 1
+	,@IdCompany INT = NULL
+	,@IdOffice INT = NULL
 AS
 BEGIN
+	SET NOCOUNT ON;
+
 	DECLARE @IdWebsite INT
 		,@IdAccount INT
 		,@IdAccountGroup INT
@@ -27,6 +30,14 @@ BEGIN
 		,@AccountHierarchy NVARCHAR(200)
 		,@RoleLevel INT = 0
 	DECLARE @LoginRoles TABLE (IdPermission INT)
+	DECLARE @AccountHierarchyMatch TABLE (
+		AccountHierarchy NVARCHAR(300)
+		,IdAccountGroup INT
+		)
+	DECLARE @AccountMatch TABLE (
+		IdAccount INT
+		,IdAccountGroup INT
+		)
 
 	IF (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-clearing-center-manager-behavior') = 1)
 	BEGIN
@@ -69,6 +80,31 @@ BEGIN
 	INNER JOIN Roles R WITH (NOLOCK) ON R.IdRole = AUCR.IdRole
 	WHERE AUC.IdAppUserContext = @IdAppUserContext
 
+	IF @IdCompany IS NOT NULL
+	BEGIN
+		INSERT INTO @AccountHierarchyMatch (
+			AccountHierarchy
+			,IdAccountGroup
+			)
+		SELECT A.AccountHierarchy
+			,A.IdAccountGroup
+		FROM Cache_ParentAccounts A WITH (NOLOCK)
+		INNER JOIN RegionAccountsLink B ON A.IdAccountGroup = B.IdAccountGroup
+			AND A.IdAccount = B.IdAccount
+		WHERE A.IdAccountGroup = @IdAccountGroup
+			AND B.IdRegion = @IdCompany
+
+		INSERT INTO @AccountMatch (
+			IdAccount
+			,IdAccountGroup
+			)
+		SELECT A.IdAccount
+			,A.IdAccountGroup
+		FROM Cache_ParentAccounts A WITH (NOLOCK)
+		INNER JOIN @AccountHierarchyMatch B ON A.IdAccountGroup = b.IdAccountGroup
+			AND A.AccountHierarchy LIKE B.AccountHierarchy + '%'
+	END
+
 	IF EXISTS (
 			SELECT TOP 1 1
 			FROM Configuration_WebsitePrimaryAccount
@@ -89,6 +125,8 @@ BEGIN
 		,IdUserStatus INT
 		,ContextName VARCHAR(200)
 		,IdWebsite INT
+		,Company VARCHAR(200)
+		,Office VARCHAR(200)
 		)
 
 	INSERT INTO @Results (
@@ -102,6 +140,8 @@ BEGIN
 		,IdUserStatus
 		,ContextName
 		,IdWebsite
+		,Company
+		,Office
 		)
 	SELECT DISTINCT AUC.IdAppUser
 		,AUC.Email
@@ -117,6 +157,8 @@ BEGIN
 			END
 		,AUC.ContextName AS ContextName
 		,CP.IdWebsite
+		,ISNULL(RAL.AcccountRegionName, RE.RegionName)
+		,CP.AccountName
 	FROM dbo.vw_AppUser_AppUserContexts AUC
 	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON AUC.IdAccount = CP.IdAccount
 		AND AUC.IdAccountGroup = CP.IdAccountGroup
@@ -126,6 +168,12 @@ BEGIN
 		AND @IsManager = 1
 	LEFT JOIN @LoginRoles L ON L.IdPermission = RP.IdPermission
 		AND @IsManager = 1
+	LEFT JOIN Regions RE WITH (NOLOCK) ON CP.ClientIdWebSite = RE.RegionIdWebsite
+	LEFT JOIN RegionAccountsLink RAL WITH (NOLOCK) ON CP.IdAccountGroup = RAL.IdAccountGroup
+		AND CP.IdAccount = RAL.IdAccount
+	LEFT JOIN @AccountMatch AM ON CP.IdAccountGroup = AM.IdAccountGroup
+		AND CP.IdAccount = AM.IdAccount
+		AND @IdCompany IS NOT NULL
 	WHERE AUC.Active = CASE 
 			WHEN @IdUserStatus = 0
 				THEN 'N'
@@ -173,6 +221,14 @@ BEGIN
 			ELSE 0
 			END
 		AND AUC.IdAppUserContext <> @IdAppUserContext
+		AND (
+			@IdOffice IS NULL
+			OR CP.IdAccount = @IdOffice
+			)
+		AND (
+			@IdCompany IS NULL
+			OR AM.IdAccount IS NOT NULL
+			)
 	---To return Not Registered users
 	
 	UNION ALL
@@ -187,11 +243,21 @@ BEGIN
 		,2
 		,''
 		,CA.IdWebsite
+		,ISNULL(RAL.AcccountRegionName, RE.RegionName)
+		,CP.AccountName
 	FROM dbo.AppUser_Contexts AU WITH (NOLOCK)
 	RIGHT JOIN dbo.Cache_Agent CA WITH (NOLOCK) ON AU.IdAgent = CA.IdAgent
 		AND AU.IdAccountGroup = CA.IdAccountGroup
 	LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.RegionIdWebsite = CA.IdWebsite
 		AND CCRM.CorpIdWebsite = @IdWebsite
+	LEFT JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON CA.IdAccount = CP.IdAccount
+		AND CA.IdAccountGroup = CP.IdAccountGroup
+	LEFT JOIN Regions RE WITH (NOLOCK) ON CP.ClientIdWebSite = RE.RegionIdWebsite
+	LEFT JOIN RegionAccountsLink RAL WITH (NOLOCK) ON CP.IdAccountGroup = RAL.IdAccountGroup
+		AND CP.IdAccount = RAL.IdAccount
+	LEFT JOIN @AccountMatch AM ON CP.IdAccountGroup = AM.IdAccountGroup
+		AND CP.IdAccount = AM.IdAccount
+		AND @IdCompany IS NOT NULL
 	WHERE AU.IdAgent IS NULL
 		AND (
 			(
@@ -222,7 +288,15 @@ BEGIN
 			WHEN CA.AgentEmail LIKE '%' + @SearchTerm + '%'
 				THEN 1
 			ELSE 0
-			END;
+			END
+		AND (
+			@IdOffice IS NULL
+			OR CP.IdAccount = @IdOffice
+			)
+		AND (
+			@IdCompany IS NULL
+			OR AM.IdAccount IS NOT NULL
+			);
 
 	WITH CTEResults
 	AS (
@@ -236,6 +310,8 @@ BEGIN
 			,IdUserStatus
 			,ContextName
 			,IdWebsite
+			,Company
+			,Office
 			,ROW_NUMBER() OVER (
 				ORDER BY CASE 
 						WHEN @OrderAscending = 1
@@ -277,6 +353,7 @@ BEGIN
 	SELECT Count(*) AS TotalResults
 	FROM @Results
 END
+
 GO
 
 GRANT EXEC

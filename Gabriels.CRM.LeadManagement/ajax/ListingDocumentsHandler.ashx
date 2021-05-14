@@ -1,1 +1,1 @@
-﻿<%@ WebHandler Language="C#" CodeBehind="ListingDocumentsHandler.ashx.cs" Class="LeadManagement.ajax.ListingDocumentsHandler" %>
+﻿<%@ WebHandler Language="C#" CodeBehind="ListingDocumentsHandler.ashx.cs" Class="Gabriels.CRM.LeadManagement.ajax.ListingDocumentsHandler" %>

@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "Gabriels.CRM.ExchangeWebServicesSync": {
+      "commandName": "Project",
+      "commandLineArgs": "Token:0842A0E7-6862-49FB-A0FA-F726C8778B70 synctype:20 isexchangeserversync:false"
+    }
+  }
+}

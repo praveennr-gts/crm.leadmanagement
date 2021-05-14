@@ -1448,7 +1448,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			accountDAL
 				.Setup(
 					dal =>
-						dal.GetApplicationUsersByIdAgentsAsync(It.IsAny<IEnumerable<string>>()))
+						dal.GetApplicationUsersByIdAgentsAsync(It.IsAny<IList<string>>()))
 				.Returns(Task.FromResult<IEnumerable<AgentInfo>>(new List<AgentInfo>()));
 
 
@@ -1573,7 +1573,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			accountDAL
 				.Setup(
 					dal =>
-						dal.GetApplicationUsersByIdAgentsAsync(It.IsAny<IEnumerable<string>>()))
+						dal.GetApplicationUsersByIdAgentsAsync(It.IsAny<IList<string>>()))
 				.Returns(Task.FromResult<IEnumerable<AgentInfo>>(new List<AgentInfo>()));
 
 			agentsWithMatchingResidentialBuyersGetter.Setup(getter =>
@@ -1659,7 +1659,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 
 			accountDAL.Setup(dal =>
-					dal.GetApplicationUsersByIdAgentsAsync(It.IsAny<IEnumerable<string>>()))
+					dal.GetApplicationUsersByIdAgentsAsync(It.IsAny<IList<string>>()))
 				.Returns(Task.FromResult<IEnumerable<AgentInfo>>(new List<AgentInfo>()));
 
 			agentsWithMatchingResidentialBuyersGetter.Setup(getter =>

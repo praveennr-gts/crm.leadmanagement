@@ -110,12 +110,16 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string searchTerm,
 			int? idRole,
 			int? idUserStatus,
+			int? idCompany,
+			int? idOffice,
 			string orderBy,
 			bool? orderAscending);
 
 		Task<IEnumerable<Office>> GetOfficesForReassignAsync(int? idRegion = null);
 
 		Task<AppUser> UpdateAppUserSync(int idAppUserPassed, bool active, string password, bool sendNotification);
+
+		Task<bool> UpdateBulkUserStatusAsync(IEnumerable<IntValue> idAppUsers, bool activate);
 
 		string GetLoginFromEmailUrl(ApplicationUser appUser);
 
