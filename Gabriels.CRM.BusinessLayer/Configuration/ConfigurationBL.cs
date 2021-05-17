@@ -204,14 +204,6 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return Mapper.Map<IEnumerable<LeadType>>(result);
 		}
 
-		public async Task<IEnumerable<LeadType>> GetLeadTypesBasedOnCurrentContextAsync()
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-			var result = await _configurationDAL.GetLeadTypesAsync(user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount);
-
-			return Mapper.Map<IEnumerable<LeadType>>(result);
-		}
-
 		public async Task<IEnumerable<ContactSecondaryOwnerConfiguration>> GetContactSecondaryOwnerConfigurationInfoAsync()
 		{
 			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;

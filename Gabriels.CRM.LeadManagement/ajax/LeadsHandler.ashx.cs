@@ -255,7 +255,8 @@ namespace LeadManagement.ajax
 								})
 							.Where(templateGroup => templateGroup.templates.Any());
 
-						var leadTypesFromConfig = (await ConfigurationBL.GetLeadTypesBasedOnCurrentContextAsync()).ToList();
+						var leadTypesFromConfig = (await ConfigurationBL.GetLeadTypesAsync(
+							currentUser.CurrentContext.IdAccountGroup, currentUser.CurrentContext.IdAccount)).ToList();
 						var leadTypesKvp = leadTypesFromConfig.Select(t => new KeyValuePair<string, int>(t.Name, t.IdLeadType)).ToList();
 							
 						// gets the values for lead type
