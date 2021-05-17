@@ -324,6 +324,10 @@ BEGIN
 										THEN CAST(IdUserStatus AS VARCHAR)
 									WHEN @OrderBy = 'context'
 										THEN ContextName
+									WHEN @OrderBy = 'Company'
+										THEN Company
+									WHEN @OrderBy = 'Office'
+										THEN Office
 									ELSE FirstName
 									END
 						END ASC
@@ -338,6 +342,10 @@ BEGIN
 										THEN CAST(IdUserStatus AS VARCHAR)
 									WHEN @OrderBy = 'context'
 										THEN ContextName
+									WHEN @OrderBy = 'Company'
+										THEN Company
+									WHEN @OrderBy = 'Office'
+										THEN Office
 									ELSE FirstName
 									END
 						END DESC
