@@ -513,7 +513,12 @@ BEGIN
 					THEN 'N'
 				ELSE 'Y'
 				END
-		SET @Interval = 120
+		
+		IF ISNULL(@IdAgentOld, '') <> ''
+			SET @Interval = 120
+		ELSE
+			SET @Interval = 15
+	
 	END
 
 	IF @IdAccountGroup = 526
