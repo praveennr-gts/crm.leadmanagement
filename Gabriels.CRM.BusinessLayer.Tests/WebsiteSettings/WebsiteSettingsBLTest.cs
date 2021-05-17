@@ -5,6 +5,7 @@ using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.WebsiteSettings;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.WebsiteSettings;
+using Gabriels.CRM.Common.HttpContextInfo;
 using NUnit.Framework;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.WebsiteSettings
@@ -18,13 +19,16 @@ namespace Gabriels.CRM.BusinessLayer.Tests.WebsiteSettings
 			//Arrange
 			var websiteSettingsDAL = new Mock<IWebsiteSettingsDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var httpContextInfoProvider = new Mock<IHttpContextInfoProvider>();
 
 			websiteSettingsDAL.Setup(dal => dal.GetWebsiteSettingsByIdWebsiteAsync(It.IsAny<int>()))
 				.Returns(Task.FromResult<SiteSettingsInfo>(new SiteSettingsInfo()));
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
-			var websiteSettingsBL = new WebsiteSettingsBL(websiteSettingsDAL.Object, applicationUserProvider.Object);
+			httpContextInfoProvider.Setup(provider => provider.DomainName).Returns(string.Empty);
+
+			var websiteSettingsBL = new WebsiteSettingsBL(websiteSettingsDAL.Object, applicationUserProvider.Object, httpContextInfoProvider.Object);
 
 			//Act
 			var result = await websiteSettingsBL.GetWebsiteSettingsAsync();

@@ -10,6 +10,7 @@ using System.Reflection;
 using Gabriels.CRM.ApplicationService.Core.Modules;
 using Module = Autofac.Module;
 using Autofac.Extensions.DependencyInjection;
+using Newtonsoft.Json.Serialization;
 
 namespace Gabriels.CRM.ApplicationService.Core
 {
@@ -25,13 +26,17 @@ namespace Gabriels.CRM.ApplicationService.Core
 		// This method gets called by the runtime. Use this method to add services to the container.
 		public IServiceProvider ConfigureServices(IServiceCollection services)
 		{
-			services.AddMvc().SetCompatibilityVersion(CompatibilityVersion.Version_2_1);
+			services
+				.AddMvc(opt =>
+						{
+							//opt.Filters.Add(new ProducesAttribute("application/xml"));
+						})
+				.AddJsonOptions(opt =>
+				{
+					opt.SerializerSettings.ContractResolver = new DefaultContractResolver { NamingStrategy = new DefaultNamingStrategy() };
+				})
+				.AddXmlSerializerFormatters().SetCompatibilityVersion(CompatibilityVersion.Version_2_1);
 
-			//var builder = new ContainerBuilder();
-			//builder.Populate(services);
-
-			//var config = GlobalConfiguration.Configuration;
-			
 			var container = Container.Initialize(new List<Module> { new CoreModule() },
 				builder =>
 				{

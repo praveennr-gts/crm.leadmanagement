@@ -6,6 +6,7 @@ using System.Web;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.WebsiteSettings;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.HttpContextInfo;
 using Gabriels.CRM.DataAccessLayerContracts.WebsiteSettings;
 
 namespace Gabriels.CRM.BusinessLayer.WebsiteSettings
@@ -14,16 +15,18 @@ namespace Gabriels.CRM.BusinessLayer.WebsiteSettings
 	{
 		private readonly IWebsiteSettingsDAL _websiteSettingsDAL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
+		private readonly IHttpContextInfoProvider _httpContextInfoProvider;
 
 		// collection of website domains
 		private static readonly ConcurrentDictionary<string, int> WebsiteDomains = new ConcurrentDictionary<string, int>(StringComparer.InvariantCultureIgnoreCase);
 		// collection of website settings per id website
 		private static readonly ConcurrentDictionary<int, SiteSettings> WebsiteSettings = new ConcurrentDictionary<int, SiteSettings>();
 
-		public WebsiteSettingsBL(IWebsiteSettingsDAL websiteSettingsDAL, IApplicationUserProvider applicationUserProvider)
+		public WebsiteSettingsBL(IWebsiteSettingsDAL websiteSettingsDAL, IApplicationUserProvider applicationUserProvider, IHttpContextInfoProvider httpContextInfoProvider)
 		{
 			_websiteSettingsDAL = websiteSettingsDAL;
 			_applicationUserProvider = applicationUserProvider;
+			_httpContextInfoProvider = httpContextInfoProvider;
 		}
 
 		public async Task<SiteSettings> GetWebsiteSettingsAsync()
@@ -39,7 +42,7 @@ namespace Gabriels.CRM.BusinessLayer.WebsiteSettings
 			else
 			{
 				// get the host name from the request
-				var domainName = HttpContext.Current.Request.Headers[HttpRequestHeader.Host.ToString()];
+				var domainName = _httpContextInfoProvider.DomainName;
 
 				// get idwebsite from the dictionary
 				if (WebsiteDomains.ContainsKey(domainName))
