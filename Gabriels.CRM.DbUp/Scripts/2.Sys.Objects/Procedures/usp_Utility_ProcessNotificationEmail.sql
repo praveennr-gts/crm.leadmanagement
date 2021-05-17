@@ -538,6 +538,7 @@ BEGIN
 			SELECT IdLead
 				,IdRecord
 				,Address1
+				,RecordType
 				,ROW_NUMBER() OVER (
 					PARTITION BY IdLead ORDER BY IdLeadRecordAssociation DESC
 					) AS RowNum
