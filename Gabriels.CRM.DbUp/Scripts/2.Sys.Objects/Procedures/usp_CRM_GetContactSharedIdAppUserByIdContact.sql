@@ -15,7 +15,7 @@ AS
 BEGIN
 
 	IF (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'enable-shared-contact') = 1)
-	SELECT a.SharedIdAppUser
+	SELECT a.SharedIdAppUser as SharedIdAppUsers
 	FROM Contact_Users a
 	INNER JOIN AppUser b ON a.SharedIdAppUser = b.IdAppUser
 	WHERE a.IdContact = @IdContact

@@ -54,7 +54,7 @@ BEGIN
 
 	SELECT IdContact = c.IdContact
 		,IdAgent = IdAgent
-		,SharedIdAppUser = ISNULL(string_agg(SharedIdAppUser, ','), '')  
+		,SharedIdAppUsers = ISNULL(string_agg(SharedIdAppUser, ','), '')  
 		,[ReSource] = ISNULL([ReSource], '')
 	FROM Contact c
 	INNER JOIN @IdContact A ON A.[VALUE] = C.IDCONTACT
