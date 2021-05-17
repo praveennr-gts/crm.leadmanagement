@@ -4,37 +4,22 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_GetAgentsDetailsByIds] @IdWebsite INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetAgentsDetailsByIds]
+	@IdWebsite INT
 	,@IdAgents NVarCharTVP READONLY
 AS
 BEGIN
 	DECLARE @WebsiteUrl VARCHAR(500)
 
-	CREATE TABLE #GetAgents (
-		Id INT Identity(1, 1)
-		,IdAgent VARCHAR(300)
-		,WebsiteUrl VARCHAR(500)
-		,IdWebsite INT
-		,ClientIdWebsite INT
-		)
+	CREATE TABLE #GetAgents(Id INT Identity(1,1), IdAgent VARCHAR(300), WebsiteUrl VARCHAR(500), IdWebsite INT, ClientIdWebsite INT)
 
-	INSERT INTO #GetAgents (
-		IdAgent
-		,WebsiteUrl
-		,IdWebsite
-		,ClientIdWebsite
-		)
-	SELECT DISTINCT Value
-		,c.WebsiteURL
-		,@IdWebsite
-		,c.ClientIdWebSite
+	INSERT INTO #GetAgents(IdAgent, WebsiteUrl, IdWebsite, ClientIdWebsite)
+	SELECT DISTINCT Value, c.WebsiteURL , @IdWebsite, c.ClientIdWebSite 
 	FROM @IdAgents a
-	INNER JOIN Cache_Agent_ContactInfo b ON a.Value = b.IdAgent
-	INNER JOIN Cache_ParentAccounts c ON b.IdAccount = c.IdAccount
-		AND b.IdAccountGroup = c.IdAccountGroup
+	INNER JOIN Cache_Agent_ContactInfo b
+	ON a.Value = b.IdAgent 
+	INNER JOIN Cache_ParentAccounts c
+	ON b.IdAccount = c.IdAccount AND b.IdAccountGroup = c.IdAccountGroup 
 
 	SELECT @WebsiteUrl = ISNULL(WebsiteUrl, '')
 	FROM Cache_ParentAccounts WITH (NOLOCK)
@@ -47,46 +32,21 @@ BEGIN
 		,IdAgent = LOWER(a.IdAgent)
 		,AgentNameFirst = a.AgentNameFirst
 		,AgentNameLast = a.AgentNameLast
-		,AgentEmail = CASE 
-			WHEN ISNULL(b.ContactEmail, '') = ''
-				THEN a.AgentEmail
-			ELSE b.ContactEmail
-			END
-		,AgentPhoto = CASE 
-			WHEN adc.AgentPhotoTable = 'AppUser_ProfileInfo'
-				AND ISNULL(API.ProfileImageUrl, '') <> ''
-				THEN API.ProfileImageUrl
-			ELSE a.AgentPhoto
-			END
+		,AgentEmail = CASE WHEN ISNULL(b.ContactEmail, '') = '' THEN a.AgentEmail ELSE b.ContactEmail END
+		,AgentPhoto = CASE WHEN adc.AgentPhotoTable = 'AppUser_ProfileInfo'
+				AND ISNULL(API.ProfileImageUrl, '') <> '' THEN API.ProfileImageUrl ELSE a.AgentPhoto END
 		,AgentPhonePrimary = a.AgentPhonePrimary
 		,AgentPhoneOffice = a.AgentPhoneOffice
-		,AgentPhoneMobile = CASE 
-			WHEN ISNULL(b.ContactMobile, '') = ''
-				THEN a.AgentPhoneMobile
-			ELSE b.ContactMobile
-			END
-		,AgentUrl = CASE 
-			WHEN adc.AgentUrlTable = 'AppUser'
+		,AgentPhoneMobile = CASE WHEN ISNULL(b.ContactMobile, '') = '' THEN a.AgentPhoneMobile ELSE b.ContactMobile END
+		,AgentUrl = CASE WHEN adc.AgentUrlTable = 'AppUser'
 				AND (
 					B.ContactWebsite LIKE 'http://%'
 					OR B.ContactWebsite LIKE 'www.%'
 					OR B.ContactWebsite LIKE 'https://%'
-					)
-				THEN B.ContactWebsite
-			WHEN a.AgentUrl LIKE '%http://%'
-				OR a.AgentUrl LIKE '%https://%'
-				THEN a.AgentUrl
-			WHEN ISNULL(adc.AgentUrlAppendValue, '') <> ''
-				AND ISNULL(a.AgentUrl, '') <> ''
-				THEN 'http://' + a.AgentUrl + adc.AgentUrlAppendValue
-			WHEN ISNULL(@WebsiteUrl, '') <> ''
-				THEN 'http://' + GA.WebsiteUrl + '/associate/' + CASE 
-						WHEN (GA.IdWebsite <> GA.ClientIdWebsite)
-							THEN CONVERT(VARCHAR, GA.ClientIdWebsite)
-						ELSE CONVERT(VARCHAR, GA.IdWebsite)
-						END + '-a-' + a.IdAgent
-			ELSE ''
-			END
+					) THEN B.ContactWebsite WHEN a.AgentUrl LIKE '%http://%'
+				OR a.AgentUrl LIKE '%https://%' THEN a.AgentUrl WHEN ISNULL(adc.AgentUrlAppendValue, '') <> ''
+				AND ISNULL(a.AgentUrl, '') <> '' THEN 'http://' + a.AgentUrl + adc.AgentUrlAppendValue 
+				WHEN ISNULL(@WebsiteUrl, '') <> '' THEN 'http://' + GA.WebsiteUrl + '/associate/' + CASE WHEN (GA.IdWebsite <> GA.ClientIdWebsite) THEN CONVERT(VARCHAR, GA.ClientIdWebsite) ELSE CONVERT(VARCHAR, GA.IdWebsite) END + '-a-' + a.IdAgent ELSE '' END
 		,AgentProfile = a.AgentProfile
 		,AgentTitle = a.AgentTitle
 		,AgentDesignation = a.AgentDesignation
@@ -100,21 +60,13 @@ BEGIN
 		,AgentAddressCountry = a.AccountAddressCountry
 		,BrokerName = d.AccountName
 		,BrokerOfficeName = d.WebsiteURL
-		,BrokerPhone = CASE 
-			WHEN ISNULL(a.PrimaryContactPhone1, '') <> ''
-				THEN a.PrimaryContactPhone1
-			ELSE a.AgentPhoneOffice
-			END
+		,BrokerPhone = CASE WHEN ISNULL(a.PrimaryContactPhone1, '') <> '' THEN a.PrimaryContactPhone1 ELSE a.AgentPhoneOffice END
 		,BrokerEmail = a.PrimaryContactEmail
 		,IdNotificationPreference = ISNULL(b.IdNotificationPreference, 1)
 		,AgentFax = ISNULL(a.AgentFax, '')
 		,AgentDecodeSpokenLanguages = ISNULL(a.AgentDecodeSpokenLanguages, '')
 		,MobileAppCode = ISNULL(AD.MobileAppCode, '')
-		,Active = CASE 
-			WHEN b.IdAppUser IS NULL
-				THEN 0
-			ELSE 1
-			END
+		,Active = CASE WHEN b.IdAppUser IS NULL THEN 0 ELSE 1 END
 		,FacebookUrl = b.FacebookUrl
 		,TwitterUrl = b.TwitterUrl
 		,LinkedInUrl = b.LinkedInUrl
@@ -135,7 +87,7 @@ BEGIN
 		AND a.IdAccount = b.IdAccount
 		AND a.IdAccountGroup = b.IdAccountGroup
 		AND b.Active = 'Y'
-	--AND b.DefaultContext = 1
+		--AND b.DefaultContext = 1
 	LEFT JOIN dbo.AppUser_ProfileInfo API WITH (NOLOCK) ON b.IdAppUser = API.IdAppUser
 	LEFT JOIN [dbo].AgentDesignation AD WITH (NOLOCK) ON a.IdAgent = AD.IdAgent
 	LEFT JOIN dbo.Configuration_AgentData adc WITH (NOLOCK) ON a.IdWebsite = adc.IdWebsite
@@ -150,6 +102,7 @@ BEGIN
 			)
 	ORDER BY a.AgentNameFirst
 END
+
 GO
 
 GRANT EXEC
