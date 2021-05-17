@@ -1,4 +1,5 @@
-﻿using System.Web.Script.Serialization;
+﻿
+using Newtonsoft.Json;
 
 namespace Gabriels.CRM.Common.Serialization
 {
@@ -7,13 +8,13 @@ namespace Gabriels.CRM.Common.Serialization
 		public string Serialize(object obj)
 		{
 			if (obj == null) return null;
-			return new JavaScriptSerializer().Serialize(obj);
+			return  JsonConvert.SerializeObject(obj);
 		}
 
 		public T Deserialize<T>(string input)
 		{
 			if (string.IsNullOrEmpty(input)) return default(T);
-			return (T)new JavaScriptSerializer().Deserialize(input, typeof(T));
+			return (T)JsonConvert.DeserializeObject(input, typeof(T));
 		}
 	}
 }

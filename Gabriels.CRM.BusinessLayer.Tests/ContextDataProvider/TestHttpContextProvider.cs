@@ -1,8 +1,13 @@
 ﻿using System;
 using System.IO;
-using System.Web;
 using Gabriels.CRM.Common.ContextDataProvider.HttpContext;
+using Gabriels.CRM.Common.HttpContextInfo;
+using Microsoft.AspNetCore.Http;
+using Moq;
 using NUnit.Framework;
+using HttpContext = System.Web.HttpContext;
+using HttpRequest = System.Web.HttpRequest;
+using HttpResponse = System.Web.HttpResponse;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.ContextDataProvider
 {
@@ -13,8 +18,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ContextDataProvider
 		public void Test_HttpContextSetter()
 		{
 			//Arrange
-			HttpContext.Current = new HttpContext(new HttpRequest(string.Empty, "http://tempuri.org", string.Empty), new HttpResponse(new StringWriter()));
-			var setter = new HttpContextSetter();
+			var httpContextInfoProvider = new Mock<IHttpContextInfoProvider>();
+			httpContextInfoProvider.Setup(provider => provider.Current).Returns(new DefaultHttpContext());
+			var setter = new HttpContextSetter(httpContextInfoProvider.Object);
 
 			//Act
 			var result = setter.SetData(string.Empty, string.Empty);
@@ -27,9 +33,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ContextDataProvider
 		public void Test_HttpContextGetter()
 		{
 			//Arrange
-			HttpContext.Current = new HttpContext(new HttpRequest(string.Empty, "http://tempuri.org", string.Empty), new HttpResponse(new StringWriter()));
-			var setter = new HttpContextSetter();
-			var getter = new HttpContextGetter();
+			var httpContextInfoProvider = new Mock<IHttpContextInfoProvider>();
+			httpContextInfoProvider.Setup(provider => provider.Current).Returns(new DefaultHttpContext());
+			var setter = new HttpContextSetter(httpContextInfoProvider.Object);
+			var getter = new HttpContextGetter(httpContextInfoProvider.Object);
 			setter.SetData(string.Empty, string.Empty);
 
 			//Act
@@ -43,9 +50,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ContextDataProvider
 		public void Test_HttpContextRemover()
 		{
 			//Arrange
-			HttpContext.Current = new HttpContext(new HttpRequest(string.Empty, "http://tempuri.org", string.Empty), new HttpResponse(new StringWriter()));
-			var setter = new HttpContextSetter();
-			var remover = new HttpContextRemover();
+			var httpContextInfoProvider = new Mock<IHttpContextInfoProvider>();
+			httpContextInfoProvider.Setup(provider => provider.Current).Returns(new DefaultHttpContext());
+			var setter = new HttpContextSetter(httpContextInfoProvider.Object);
+			var remover = new HttpContextRemover(httpContextInfoProvider.Object);
 			setter.SetData(string.Empty, string.Empty);
 
 			//Act
@@ -60,8 +68,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ContextDataProvider
 		{
 			//Arrange
 			HttpContext.Current = new HttpContext(new HttpRequest(string.Empty, "http://tempuri.org", string.Empty), new HttpResponse(new StringWriter()));
-			var getter = new HttpContextGetter();
-			var remover = new HttpContextRemover();
+			var httpContextInfoProvider = new Mock<IHttpContextInfoProvider>();
+			var getter = new HttpContextGetter(httpContextInfoProvider.Object);
+			var remover = new HttpContextRemover(httpContextInfoProvider.Object);
 			remover.RemoveData(string.Empty);
 
 			//Act

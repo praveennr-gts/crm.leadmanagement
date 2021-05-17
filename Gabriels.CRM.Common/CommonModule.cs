@@ -9,11 +9,13 @@ using Gabriels.CRM.Common.ContextDataProvider.CookieContext;
 using Gabriels.CRM.Common.ContextDataProvider.HttpContext;
 using Gabriels.CRM.Common.ContextDataProvider.SessionContext;
 using Gabriels.CRM.Common.ContextDataProvider.StaticContext;
+using Gabriels.CRM.Common.HttpContextInfo;
 using Gabriels.CRM.Common.Interceptors;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.Common.Reflection;
 using Gabriels.CRM.Common.Serialization;
 using Gabriels.CRM.Common.Web;
+using Microsoft.AspNetCore.Http;
 using Module = Autofac.Module;
 
 namespace Gabriels.CRM.Common
@@ -22,6 +24,9 @@ namespace Gabriels.CRM.Common
 	{
 		protected override void Load(ContainerBuilder builder)
 		{
+			builder.RegisterType<HttpContextAccessor>().As<IHttpContextAccessor>().SingleInstance();
+			builder.RegisterType<HttpContextInfoProvider>().As<IHttpContextInfoProvider>().SingleInstance();
+
 			builder.RegisterType<ApplicationConfigurationProvider>().As<IApplicationConfigurationProvider>().SingleInstance();
 			builder.RegisterType<WebsiteConfigurationProvider>().As<IWebsiteConfigurationProvider>().SingleInstance();
 			builder.RegisterType<WebRequestor>().As<IWebRequestor>();

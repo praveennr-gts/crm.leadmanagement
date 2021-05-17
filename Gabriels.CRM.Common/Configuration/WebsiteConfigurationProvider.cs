@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Web;
+using Gabriels.CRM.Common.HttpContextInfo;
+using Microsoft.Net.Http.Headers;
 
 namespace Gabriels.CRM.Common.Configuration
 {
@@ -13,7 +14,14 @@ namespace Gabriels.CRM.Common.Configuration
 		});
 
 		private const string mobileHeader = "mobile";
-		
+
+		private readonly IHttpContextInfoProvider _httpContextInfoProvider;
+
+		public WebsiteConfigurationProvider(IHttpContextInfoProvider httpContextInfoProvider)
+		{
+			_httpContextInfoProvider = httpContextInfoProvider;
+		}
+
 		public int GetOverrideIdWebsite(int idWebsite)
 		{
 			return WebsiteOverrides.ContainsKey(idWebsite) ? WebsiteOverrides[idWebsite] : idWebsite;
@@ -28,9 +36,9 @@ namespace Gabriels.CRM.Common.Configuration
 		{
 			get
 			{
-				if (HttpContext.Current == null || HttpContext.Current.Request == null) return false;
+				if (_httpContextInfoProvider.Current?.Request == null) return false;
 
-				return HttpContext.Current.Request.Browser.IsMobileDevice || (HttpContext.Current.Request.UserAgent?.ToLowerInvariant().Contains(mobileHeader) ?? false);
+				return _httpContextInfoProvider.Current.Request.Headers[HeaderNames.UserAgent].ToString().ToLowerInvariant().Contains(mobileHeader);
 			}
 		}
 	}

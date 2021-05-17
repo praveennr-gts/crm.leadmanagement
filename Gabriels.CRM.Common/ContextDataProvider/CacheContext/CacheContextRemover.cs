@@ -1,4 +1,5 @@
-﻿using System.Web;
+﻿
+using System.Runtime.Caching;
 
 namespace Gabriels.CRM.Common.ContextDataProvider.CacheContext
 {
@@ -6,7 +7,7 @@ namespace Gabriels.CRM.Common.ContextDataProvider.CacheContext
 	{
 		public bool RemoveData(string key)
 		{
-			HttpRuntime.Cache.Remove(key);
+			MemoryCache.Default.Remove(key);
 
 			return true;
 		}

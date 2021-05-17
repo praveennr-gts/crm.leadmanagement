@@ -1,4 +1,5 @@
-﻿using System.Web;
+﻿
+using System.Runtime.Caching;
 
 namespace Gabriels.CRM.Common.ContextDataProvider.CacheContext
 {
@@ -17,7 +18,7 @@ namespace Gabriels.CRM.Common.ContextDataProvider.CacheContext
 
 			lock (locker)
 			{
-				return HttpRuntime.Cache[key];
+				return MemoryCache.Default.Get(key);
 			}
 		}
 	}

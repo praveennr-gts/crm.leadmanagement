@@ -1,5 +1,5 @@
-﻿using System.Web;
-using System.Web.Caching;
+﻿
+using System.Runtime.Caching;
 
 namespace Gabriels.CRM.Common.ContextDataProvider.CacheContext
 {
@@ -18,8 +18,7 @@ namespace Gabriels.CRM.Common.ContextDataProvider.CacheContext
 
 			lock (locker)
 			{
-				HttpRuntime.Cache.Add(key, value, null, Cache.NoAbsoluteExpiration, Cache.NoSlidingExpiration,
-					CacheItemPriority.Default, null);
+				MemoryCache.Default.Add(key, value, new CacheItemPolicy());
 			}
 			return true;
 		}

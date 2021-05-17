@@ -1,12 +1,21 @@
-﻿namespace Gabriels.CRM.Common.ContextDataProvider.HttpContext
+﻿using Gabriels.CRM.Common.HttpContextInfo;
+
+namespace Gabriels.CRM.Common.ContextDataProvider.HttpContext
 {
 	public class HttpContextSetter : IContextSetter
 	{
+		private readonly IHttpContextInfoProvider _httpContextInfoProvider;
+
+		public HttpContextSetter(IHttpContextInfoProvider httpContextInfoProvider)
+		{
+			_httpContextInfoProvider = httpContextInfoProvider;
+		}
+
 		public bool SetData(string key, object value)
 		{
-			if (System.Web.HttpContext.Current == null) return false;
+			if (_httpContextInfoProvider.Current == null) return false;
 
-			System.Web.HttpContext.Current.Items[key] = value;
+			_httpContextInfoProvider.Current.Items[key] = value;
 			
 			return true;
 		}

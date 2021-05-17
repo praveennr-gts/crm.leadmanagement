@@ -1,12 +1,21 @@
-﻿namespace Gabriels.CRM.Common.ContextDataProvider.SessionContext
+﻿using Gabriels.CRM.Common.HttpContextInfo;
+
+namespace Gabriels.CRM.Common.ContextDataProvider.SessionContext
 {
 	public class SessionContextRemover : IContextRemover
 	{
+		private readonly IHttpContextInfoProvider _httpContextInfoProvider;
+
+		public SessionContextRemover(IHttpContextInfoProvider httpContextInfoProvider)
+		{
+			_httpContextInfoProvider = httpContextInfoProvider;
+		}
+
 		public bool RemoveData(string key)
 		{
-			if (System.Web.HttpContext.Current == null || System.Web.HttpContext.Current.Session == null) return false;
+			if (_httpContextInfoProvider.Current?.Session == null) return false;
 
-			System.Web.HttpContext.Current.Session.Remove(key);
+			_httpContextInfoProvider.Current.Session.Remove(key);
 
 			return true;
 		}

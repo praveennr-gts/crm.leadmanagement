@@ -1,12 +1,21 @@
-﻿namespace Gabriels.CRM.Common.ContextDataProvider.HttpContext
+﻿using Gabriels.CRM.Common.HttpContextInfo;
+
+namespace Gabriels.CRM.Common.ContextDataProvider.HttpContext
 {
 	public class HttpContextRemover : IContextRemover
 	{
+		private readonly IHttpContextInfoProvider _httpContextInfoProvider;
+
+		public HttpContextRemover(IHttpContextInfoProvider httpContextInfoProvider)
+		{
+			_httpContextInfoProvider = httpContextInfoProvider;
+		}
+
 		public bool RemoveData(string key)
 		{
-			if (System.Web.HttpContext.Current == null || !System.Web.HttpContext.Current.Items.Contains(key)) return false;
+			if (_httpContextInfoProvider.Current == null || !_httpContextInfoProvider.Current.Items.ContainsKey(key)) return false;
 
-			System.Web.HttpContext.Current.Items.Remove(key);
+			_httpContextInfoProvider.Current.Items.Remove(key);
 
 			return true;
 		}

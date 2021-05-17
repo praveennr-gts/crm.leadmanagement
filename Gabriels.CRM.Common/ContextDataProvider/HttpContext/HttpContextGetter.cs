@@ -1,10 +1,19 @@
-﻿namespace Gabriels.CRM.Common.ContextDataProvider.HttpContext
+﻿using Gabriels.CRM.Common.HttpContextInfo;
+
+namespace Gabriels.CRM.Common.ContextDataProvider.HttpContext
 {
 	public class HttpContextGetter : IContextGetter
 	{
+		private readonly IHttpContextInfoProvider _httpContextInfoProvider;
+
+		public HttpContextGetter(IHttpContextInfoProvider httpContextInfoProvider)
+		{
+			_httpContextInfoProvider = httpContextInfoProvider;
+		}
+
 		public object GetData(string key)
 		{
-			return System.Web.HttpContext.Current != null ? (System.Web.HttpContext.Current.Items.Contains(key) ? System.Web.HttpContext.Current.Items[key] : null) : null;
+			return _httpContextInfoProvider.Current != null ? _httpContextInfoProvider.Current.Items.ContainsKey(key) ? _httpContextInfoProvider.Current.Items[key] : null : null;
 		}
 	}
 }

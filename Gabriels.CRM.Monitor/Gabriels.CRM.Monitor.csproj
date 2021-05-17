@@ -39,9 +39,7 @@
     <Reference Include="System.ServiceProcess" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Update="ContactMonitorService.cs">
-      <SubType>Component</SubType>
-    </Compile>
+    <Compile Update="ContactMonitorService.cs" />
     <Compile Update="ContactMonitorService.Designer.cs">
       <DependentUpon>ContactMonitorService.cs</DependentUpon>
     </Compile>
