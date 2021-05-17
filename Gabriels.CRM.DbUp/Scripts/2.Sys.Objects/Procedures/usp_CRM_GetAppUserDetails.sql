@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetAppUserDetails] @IdAppUser INT
+CREATE OR ALTER PROCEDURE PROCEDURE [dbo].[usp_CRM_GetAppUserDetails] @IdAppUser INT
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -22,23 +22,34 @@ BEGIN
 		,@TemplateHeaderRegionLogo VARCHAR(500) = NULL
 		,@Disclaimer NVARCHAR(MAX)
 		,@AccountHierarchy VARCHAR(500)
+		,@ContactEmail VARCHAR(100)
+		,@AgentEmail VARCHAR(100)
 
-	SELECT @IdAppUserContext = IdAppUserContext FROM AppUser_Contexts WHERE IdAppUser = @IdAppUser AND IsActive = 1 
+	SELECT @IdAppUserContext = IdAppUserContext
+	FROM AppUser_Contexts
+	WHERE IdAppUser = @IdAppUser
+		AND IsActive = 1
 
 	IF @IdAppUserContext IS NULL
-	SELECT @IdAppUserContext = IdAppUserContext FROM AppUser_Contexts WHERE IdAppUser = @IdAppUser AND IsDefault = 1 
+		SELECT @IdAppUserContext = IdAppUserContext
+		FROM AppUser_Contexts
+		WHERE IdAppUser = @IdAppUser
+			AND IsDefault = 1
 
-	UPDATE AppUser_Contexts SET IsActive = 0 WHERE IdAppUser = @IdAppUser
+	UPDATE AppUser_Contexts
+	SET IsActive = 0
+	WHERE IdAppUser = @IdAppUser
 
-	UPDATE AppUser_Contexts SET IsActive = 1 WHERE IdAppUserContext = @IdAppUserContext
-
+	UPDATE AppUser_Contexts
+	SET IsActive = 1
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@AccountHierarchy = AccountHierarchy
 	FROM AppUser_Contexts
 	WHERE IdAppUserContext = @IdAppUserContext
-	
+
 	SELECT @ClientIdWebsite = ClientIdWebsite
 		,@IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts
@@ -48,7 +59,10 @@ BEGIN
 	IF NOT EXISTS (
 			SELECT 1
 			FROM Configuration_WebsitePrimaryAccount
-			WHERE (IdWebsite = @IdWebsite OR IdWebsite = @ClientIdWebsite)
+			WHERE (
+					IdWebsite = @IdWebsite
+					OR IdWebsite = @ClientIdWebsite
+					)
 			)
 	BEGIN
 		SET @NonPrimaryClientCheck = 1
@@ -74,8 +88,8 @@ BEGIN
 	FROM AppUser_Contexts AC WITH (NOLOCK)
 	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
 	INNER JOIN Role_Features RF WITH (NOLOCK) ON RF.IdRole = ACR.IdRole
-	WHERE AC.IdAppUserContext = @IdAppUserContext	
-	
+	WHERE AC.IdAppUserContext = @IdAppUserContext
+
 	SELECT @TemplateHeaderRegionLogo = TemplateHeaderLogo
 		,@Disclaimer = Disclaimer
 	FROM Configuration_Region_Feature
@@ -90,6 +104,7 @@ BEGIN
 
 	SELECT @TeamName = CA.TeamName
 		,@ReferenceAgentId = CA.IdAgentForeignKey
+		,@AgentEmail = CA.AgentEmail
 	FROM Cache_Agent CA WITH (NOLOCK)
 	INNER JOIN AppUser_Contexts A WITH (NOLOCK) ON CA.IdAgent = A.IdAgent
 		AND CA.IdAccountGroup = A.IdAccountGroup
@@ -135,7 +150,11 @@ BEGIN
 		,TimeFormat = ISNULL(b.TimeFormat, 'HH:mm')
 		,IdNotificationPreference = a.IdNotificationPreference
 		,InstagramUrl = ISNULL(a.InstagramUrl, '')
-		,PrimaryEmail = ISNULL(a.ContactEmail, '')
+		,PrimaryEmail = CASE 
+			WHEN ISNULL(a.ContactEmail, '') <> ''
+				THEN a.ContactEmail
+			ELSE @AgentEmail
+			END
 		,PrimaryPhone = ISNULL(a.ContactMobile, '')
 		,WebsiteName = ISNULL(a.ContactWebsite, '')
 		,RealtorProfileUrl = ISNULL(a.RealtorProfileUrl, '')
@@ -166,27 +185,28 @@ BEGIN
 		,ProfileRoundelImageUrl = ISNULL(ap.ProfileRoundelImageUrl, ap.ProfileImageUrl)
 		,ExchangeAutoSyncEnabled = ae.ExchangeAutoSyncEnabled
 		,DATEPART(YYYY, GETDATE()) AS [Year]
-		,paw.Id AS PAWIdAgent 
-		,AgentTitle = ISNULL(a.AgentTitle,'')
-		,AgentLogo = ISNULL(a.AgentLogo,'')
-		,Bio = ISNULL(a.Bio,'')
-		,SecondaryEmail = ISNULL(a.SecondaryEmail,'')
-		,YoutubeUrl = ISNULL(a.YoutubeUrl,'')
-		,VimeoUrl = ISNULL(a.VimeoUrl,'')
-		,PinterestUrl = ISNULL(a.PinterestUrl,'')
-		,Address1 = ISNULL(aua.Address1,'')
-		,Address2 = ISNULL(aua.Address2,'')
-		,Country = ISNULL(aua.Country,'')
-		,[State] = ISNULL(aua.[State],'')
-		,City = ISNULL(aua.City,'')
-		,Neighborhood = ISNULL(aua.Neighborhood,'')
-		,Zip = ISNULL(aua.Zip,'')
-		,MobilePhone = ISNULL(aup.MobilePhone,'')
-		,OfficePhone = ISNULL(aup.OfficePhone,'')
-		,HomePhone = ISNULL(aup.HomePhone,'')
-		,Fax = ISNULL(aup.Fax,'')
+		,paw.Id AS PAWIdAgent
+		,AgentTitle = ISNULL(a.AgentTitle, '')
+		,AgentLogo = ISNULL(a.AgentLogo, '')
+		,Bio = ISNULL(a.Bio, '')
+		,SecondaryEmail = ISNULL(a.SecondaryEmail, '')
+		,YoutubeUrl = ISNULL(a.YoutubeUrl, '')
+		,VimeoUrl = ISNULL(a.VimeoUrl, '')
+		,PinterestUrl = ISNULL(a.PinterestUrl, '')
+		,Address1 = ISNULL(aua.Address1, '')
+		,Address2 = ISNULL(aua.Address2, '')
+		,Country = ISNULL(aua.Country, '')
+		,[State] = ISNULL(aua.[State], '')
+		,City = ISNULL(aua.City, '')
+		,Neighborhood = ISNULL(aua.Neighborhood, '')
+		,Zip = ISNULL(aua.Zip, '')
+		,MobilePhone = ISNULL(aup.MobilePhone, '')
+		,OfficePhone = ISNULL(aup.OfficePhone, '')
+		,HomePhone = ISNULL(aup.HomePhone, '')
+		,Fax = ISNULL(aup.Fax, '')
 	FROM UserIdentification
-	INNER JOIN dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser AND ActiveContext = 1
+	INNER JOIN dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
+		AND ActiveContext = 1
 	LEFT JOIN dbo.AppUser_GoogleSync ag WITH (NOLOCK) ON a.IdAppUser = ag.IdAppUser
 	LEFT JOIN dbo.AppUser_ExchangeSync ae WITH (NOLOCK) ON a.IdAppUser = ae.IdAppUser
 	LEFT JOIN dbo.Configuration_Feature b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
@@ -202,8 +222,8 @@ BEGIN
 	LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = c.ClientIdWebSite
 	LEFT JOIN dbo.Configuration_Website_Settings cws WITH (NOLOCK) ON cws.IdWebsite = c.ClientIdWebSite
 	LEFT JOIN [CRM_AffinityData].dbo.CMS_PremiumAgentWebsites paw ON a.IdAgent = paw.IdDataAgent
-	LEFT JOIN dbo.AppUser_Addresses aua WITH(NOLOCK) ON a.IdAppuser = aua.IdAppuser
-	LEFT JOIN dbo.AppUser_Phones aup WITH(NOLOCK) ON a.IdAppuser = aup.IdAppuser
+	LEFT JOIN dbo.AppUser_Addresses aua WITH (NOLOCK) ON a.IdAppuser = aua.IdAppuser
+	LEFT JOIN dbo.AppUser_Phones aup WITH (NOLOCK) ON a.IdAppuser = aup.IdAppuser
 	WHERE (
 			(
 				cwp.IdWebsite IS NOT NULL
@@ -231,10 +251,9 @@ BEGIN
 	WHERE CorpIdWebsite = @IdWebsite
 		AND @RegionalClientsForListings = 1
 
-
-	SELECT IdAppUser 
-		,[IdAppUserProfileVideo] 
-		,[IdLanguage] 
+	SELECT IdAppUser
+		,[IdAppUserProfileVideo]
+		,[IdLanguage]
 		,[Title]
 		,[PreviewImage]
 		,[VideoUrl]
@@ -245,5 +264,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_GetAppUserDetails
+	ON [dbo].usp_Listing_GetPropertyWebsite
 	TO [crm]
