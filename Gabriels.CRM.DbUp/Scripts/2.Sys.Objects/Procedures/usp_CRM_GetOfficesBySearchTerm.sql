@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_GetOfficesBySearchTerm] @IdWebsite INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetOfficesBySearchTerm] @IdWebsite INT
 	,@IdRegion INT
 	,@SearchTerm VARCHAR(30) = NULL
 	,@ResultCount INT = 20
@@ -29,7 +26,7 @@ BEGIN
 		AND A.IdAccount = B.IdAccount
 	WHERE B.IdRegion = @IdRegion
 
-	SELECT DISTINCT 'Office' + ISNULL(' - ' + c.AccountAddress1 + ', ' + c.AccountAddressCity, '') AS [AccountName]
+	SELECT DISTINCT TOP (@ResultCount) 'Office' + ISNULL(' - ' + c.AccountAddress1 + ', ' + c.AccountAddressCity, '') AS [AccountName]
 		,a.IdAccount
 	FROM dbo.Cache_ParentAccounts a
 	INNER JOIN Brokers_ManuallyEntered b ON a.IdAccountGroup = b.IdAccountGroup

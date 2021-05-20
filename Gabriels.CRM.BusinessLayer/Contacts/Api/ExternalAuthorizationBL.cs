@@ -22,8 +22,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Api
 			_authorizationBL = authorizationBL;
 			_decryptor = decryptor;
 		}
-		
-		public async Task<IEnumerable<Agent>> GetApplicationUsersByIdAgentsAsync(IEnumerable<string> idAgents)
+
+		public async Task<IEnumerable<Agent>> GetApplicationUsersByIdAgentsAsync(IList<string> idAgents)
 		{
 			var result = await _accountDAL.GetApplicationUsersByIdAgentsAsync(idAgents);
 			return Mapper.Map<IEnumerable<Agent>>(result);

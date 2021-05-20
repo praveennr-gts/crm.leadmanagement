@@ -7,7 +7,6 @@ using System.Security.Cryptography.X509Certificates;
 using System.Threading;
 using System.Web.UI.HtmlControls;
 
-
 namespace LeadManagement
 {
 	public class SSOSaml : BasePage
@@ -30,9 +29,7 @@ namespace LeadManagement
 				Session["Issuer"] = Request.Params["Issuer"];
 			}
 
-			if (Session["RelayState"] == null ||
-				Session["ConsumerServiceUrl"] == null ||
-				Session["Issuer"] == null)
+			if (Session["RelayState"] == null || Session["ConsumerServiceUrl"] == null || Session["Issuer"] == null)
 			{
 				//error - what do we do here?
 				var temp = (Session["RelayState"] ?? "RelayState") + Environment.NewLine;
@@ -40,7 +37,7 @@ namespace LeadManagement
 				temp += (Session["Issuer"] ?? "Issuer") + Environment.NewLine;
 
 				ExceptionLogger.LogInfo(new CRMException("One of Session Variables set to null or doesn't exists " + temp));
-				Response.Redirect("/Login");
+				Response.Redirect(AuthenticationManager.DefaultLoginPage);
 				Response.End();
 			}
 
@@ -49,7 +46,7 @@ namespace LeadManagement
 				if (currentUser == null)
 				{
 					//this is not what we worry about as we assume the agent logs into docusign as direct link
-					Response.Redirect("/Login?redirectUrl=SSO");
+					Response.Redirect($"{AuthenticationManager.DefaultLoginPage}?redirectUrl=SSO");
 					Response.End();
 				}
 				else
@@ -71,7 +68,6 @@ namespace LeadManagement
 							emailAddress = sso.EmailAddress;
 							userId = sso.UserID;
 						}
-
 						//assertionIssuer = "http://connect.kuperrealty.com/SSO";
 					}
 
@@ -81,13 +77,13 @@ namespace LeadManagement
 						{"http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname", firstName},
 						{"http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname", lastName}
 					};
+
 					// optional -- "http://schemas.account.docusign.com/ws/2015/09/identity/claims/accountid"  if we have DocuSign ID for the account associated with the user
 					// optional - "http://schemas.account.docusign.com/ws/2015/09/identity/claims/permissionprofileid" 
 
-					var certPath = System.Web.Hosting.HostingEnvironment.MapPath(@"~/App_Data/gabriels.cert.pfx")
-								   ?? string.Empty;
-
+					var certPath = System.Web.Hosting.HostingEnvironment.MapPath(@"~/App_Data/gabriels.cert.pfx") ?? string.Empty;
 					var signingCert = new X509Certificate2(certPath, "irina");
+
 					// Add base 64 encoded SAML Response to form for POST
 					var nameId = userId;
 
@@ -95,7 +91,6 @@ namespace LeadManagement
 					var samlRelay = Session["RelayState"].ToString();
 					var consumerUrl = Session["ConsumerServiceUrl"].ToString();
 					var audience = Session["Issuer"].ToString();
-
 
 					//change to assertionIssuer ...
 					var samlResponse = SAML20Assertion.CreateSAML20Response(assertionIssuer,
@@ -115,12 +110,13 @@ namespace LeadManagement
 					Session["ConsumerServiceUrl"] = null;
 					Session["Issuer"] = null;
 
-					var body = (HtmlGenericControl)Page.FindControl("bodySSO");
+					var body = (HtmlGenericControl) Page.FindControl("bodySSO");
 					body?.Attributes.Add("onload", "document.forms.IdPFormRedirect.submit();");
 				}
 			}
 			catch (ThreadAbortException)
-			{ }
+			{
+			}
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(new CRMException("Process SAML Request and Create SAML Response try/catch", ex));

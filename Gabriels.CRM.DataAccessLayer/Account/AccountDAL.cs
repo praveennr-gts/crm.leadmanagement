@@ -241,16 +241,17 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				new { IdAppUsers = (idAppUsers ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType) });
 		}
 
-		public async Task<IEnumerable<AgentInfo>> GetApplicationUsersByIdAgentsAsync(IEnumerable<string> idAgents)
+		public async Task<IEnumerable<AgentInfo>> GetApplicationUsersByIdAgentsAsync(IList<string> idAgents)
 		{
-
-			if (idAgents == null || !idAgents.ToList().Any())
+			if (idAgents == null || !idAgents.Any())
 			{
 				return Enumerable.Empty<AgentInfo>();
 			}
-			var ids = idAgents.ToList().ConvertAll(item => new StringValueInfo { Value = item }).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType);
 
-			return await QueryAsync<AgentInfo>("usp_CRM_GetAppUsersByIdAgents", new { IdAgents = ids });
+			var ids = idAgents.ToList().ConvertAll(item => new StringValueInfo {Value = item})
+				.AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType);
+
+			return await QueryAsync<AgentInfo>("usp_CRM_GetAppUsersByIdAgents", new {IdAgents = ids});
 		}
 
 		public async Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByTeamAsync(string idTeam, string searchTerm, int? maxNoOfAgents)
@@ -385,17 +386,21 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 																			string searchTerm,
 																			int? idRole,
 																			int? idUserStatus,
+																			int? idCompany,
+																			int? idOffice,
 																			string orderBy,
 																			bool? orderAscending)
 		{
 			var result = await QueryMultipleAsync<UserInfo, int>("usp_Admin_GetUsers", new
 			{
 				IdAppUserContext = idAppUserContext,
-				RecordsFrom = recordsFrom + 1,
-				RecordsTo = recordsTo,
+				RecordsFrom = (recordsFrom ?? 0) + 1,
+				RecordsTo = recordsTo ?? 10,
 				SearchTerm = searchTerm,
 				IdRole = idRole,
 				IdUserStatus = idUserStatus,
+				IdCompany = idCompany,
+				IdOffice = idOffice,
 				OrderBy = orderBy,
 				OrderAscending = orderAscending
 			});
@@ -417,6 +422,17 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				IdAppUser = idAppUserPassed,
 				Password = password,
 				Active = active ? "Y" : "N"
+			});
+		}
+
+		public async Task<int> UpdateBulkUserStatusAsync(int loggedIdAppUserContext, IEnumerable<IntValueInfo> idAppUsers, bool activate)
+		{
+			return await QueryFirstOrDefaultAsync<int>("usp_CRM_UpdateBulkUserStatus", new
+			{
+				LoggedIdAppUserContext = loggedIdAppUserContext,
+				IdAppUsers = (idAppUsers ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
+					TVPColumnDefinition.IntType),
+				Activate = activate
 			});
 		}
 

@@ -1,1 +1,1 @@
-﻿<%@ WebHandler Language="C#" CodeBehind="SamlHandler.ashx.cs" Class="LeadManagement.sso.SamlHandler" %>
+﻿<%@ WebHandler Language="C#" CodeBehind="SamlHandler.ashx.cs" Class="Gabriels.CRM.LeadManagement.sso.SamlHandler" %>

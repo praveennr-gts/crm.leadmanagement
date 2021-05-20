@@ -86,14 +86,14 @@ namespace LeadManagement.ajax
                 return new ProcessActionResult
                 {
                     Status = false,
-                    Message = "Error Processing Calendar - Client is not connected."
+                    Message = "Error Processing Widget - Client is not connected."
                 };
             }
 
             return new ProcessActionResult
             {
                 Status = false,
-                Message = "Error Processing Calendar."
+                Message = "Error Processing Widget."
             };
         }
     }

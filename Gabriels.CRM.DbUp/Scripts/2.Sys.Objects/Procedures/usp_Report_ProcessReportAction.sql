@@ -112,6 +112,10 @@ BEGIN
 			,@IdTemplate = @IdTemplate
 			,@ListingAddress = @ListingAddress
 			,@RequestType = 3
+
+		UPDATE Listing_PropertyWebsite
+		SET ProcessStatus = 0
+		WHERE IdPropertyWebsite = @IdPropertyWebsite
 	END
 END
 GO

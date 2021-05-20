@@ -1,6 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.EnviromentVariables;
-using Gabriels.CRM.BusinessLayer.EWS;
 using Gabriels.CRM.ModuleContainer;
 using System;
 using System.Globalization;
@@ -9,7 +8,7 @@ using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using System.Web;
-using System.Web.Script.Serialization;
+using Newtonsoft.Json;
 
 namespace Gabriels.CRM.ExchangeWebServicesSync.OAuth
 {
@@ -19,7 +18,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync.OAuth
 				
 		private static T JavascriptDeserialize<T>(string content)
 		{
-			return (T)new JavaScriptSerializer().Deserialize(content, typeof(T));
+			return (T)JsonConvert.DeserializeObject(content, typeof(T));
 		}
 
 		public static async Task<string> GetAccessToken(string refreshToken, AppUser appUser)

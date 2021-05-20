@@ -271,6 +271,9 @@
       <DependentUpon>billingmanager.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="ImpersonateHandler.ashx.cs">
+      <DependentUpon>ImpersonateHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="InternalClasses\CampaignEmailListing.cs" />
     <Compile Include="InternalClasses\ListingImpressions.cs" />
     <Compile Include="InternalClasses\OAuthSyncConfiguration.cs" />
@@ -360,6 +363,12 @@
     <Compile Include="ServiceProxy.ashx.cs">
       <DependentUpon>ServiceProxy.ashx</DependentUpon>
     </Compile>
+    <Compile Include="SingleSignOn\AuthHandler.ashx.cs">
+      <DependentUpon>AuthHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="SingleSignOn\SamlAuthenticationHandler.ashx.cs">
+      <DependentUpon>SamlAuthenticationHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="sso\auth.aspx.cs">
       <DependentUpon>auth.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -439,11 +448,14 @@
     <None Include="Billing\fonts\icons\foundation-icons.ttf" />
     <None Include="Billing\fonts\icons\foundation-icons.woff" />
     <Content Include="log4net.config" />
+    <Content Include="ImpersonateHandler.ashx" />
     <None Include="Properties\PublishProfiles\Local Export.pubxml" />
     <None Include="Properties\PublishProfiles\Local File System.pubxml" />
     <Content Include="ServiceProxy.ashx" />
     <Content Include="ResourcesHandler.ashx" />
     <Content Include="sso\SamlHandler.ashx" />
+    <Content Include="SingleSignOn\SamlAuthenticationHandler.ashx" />
+    <Content Include="SingleSignOn\AuthHandler.ashx" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">

@@ -1,22 +1,18 @@
-﻿using System;
+﻿using Gabriels.CRM.BusinessLayer.ListingDocuments;
+using Gabriels.CRM.BusinessLayer.Listings;
+using Gabriels.CRM.BusinessLayer.MyMarketingMatters;
+using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
+using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.ContextDataProvider;
+using LeadManagement.ajax;
+using System;
+using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
-using Gabriels.CRM.BusinessLayer.ListingDocuments;
-using Gabriels.CRM.BusinessLayer.Listings;
-using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
-using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.ContextDataProvider;
-using System.Linq;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.BusinessLayer.Entities.MyMarketingMatters;
-using Gabriels.CRM.LeadManagement;
-using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
-using Gabriels.CRM.BusinessLayer.MyMarketingMatters;
-using log4net.ElasticSearch;
 
-namespace LeadManagement.ajax
+namespace Gabriels.CRM.LeadManagement.ajax
 {
 	/// <summary>
 	/// Summary description for ListingDocumentsHandler
@@ -50,219 +46,224 @@ namespace LeadManagement.ajax
 			switch (action)
 			{
 				case ViewAll:
+				{
+					var idListing = ActionParameters.GetString("idlisting");
+					var listingDocuments = await ListingDocumentsBL.GetListingDocumentsAsync(idListing);
+					return new ProcessActionResult
 					{
-						var idListing = ActionParameters.GetString("idlisting");
-						var listingDocuments = await ListingDocumentsBL.GetListingDocumentsAsync(idListing);
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = new { listingDocuments = listingDocuments.ToArray() }
-						};
-					}
+						Status = true,
+						Data = new {listingDocuments = listingDocuments.ToArray()}
+					};
+				}
 
 				case DeleteEmailListingTemplate:
+				{
+					if (AuthorizationManager.IsUserAuthorized(PermissionKey.DeleteEmailListingTemplate))
 					{
-						if (AuthorizationManager.IsUserAuthorized(PermissionKey.DeleteEmailListingTemplate))
-						{
-							var idListing = ActionParameters.GetString("idlisting");
-							var idEmailTemplate = ActionParameters.GetInt("idEmailTemplate");
-							await ListingsBL.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(
-								idListing, idEmailTemplate);
-							return new ProcessActionResult
-							{
-								Status = true,
-								Message = "Success deleting listing document"
-							};
-						}
-						else
-						{
-							return new ProcessActionResult
-							{
-								Status = false,
-								Message = "Error deleting listing document"
-							};
-						}
-					}
-
-				case UpdateListingDocument:
-					{
-						status = ListingDocumentController.UpdateListingDocument(
-							ActionParameters.GetInt("IdDocument"),
-							ActionParameters.GetString("IdDocumentTemplate"),
-							ActionParameters.GetInt("IdDocumentType"),
-							ActionParameters.GetString("DocumentName"),
-							ActionParameters.GetString("DocumentContent"),
-							ActionParameters.GetString("DocumentMetaData"));
-						return new ProcessActionResult
-						{
-							Status = status,
-							Message = status
-								? "Success updating listing document"
-								: "Error updating listing document"
-						};
-					}
-
-				case DeleteListingDocument:
-					{
-						status = ListingDocumentController.DeleteListingDocument(ActionParameters.GetInt("IdDocument"));
-						return new ProcessActionResult
-						{
-							Status = status,
-							Message = status ? "Success deleting listing document" : "Error deleting listing document"
-						};
-					}
-
-				case ConnectToMyMarketingMattersPrintPortal:
-					{
-						//parameters
-						var urlHost = HttpContext.Current.Request.Url.Host;
-						var idListing = ActionParameters.GetString("IdListing");
-						var idDocument = ActionParameters.GetString("IdDocument");
-						var artworkUrl = ActionParameters.GetString("pdfUrl");
-						var supplierPartId = ActionParameters.GetString("supplierPartID");
-						var isSecureConnection = HttpContext.Current.Request.IsSecureConnection ? "https://" : "http://";
-						var returnUrl = $"{isSecureConnection}{urlHost}/ListingDetail/{idListing}?referer=mylistingmanager";
-						var buyerSessionId = HttpContext.Current.Session.SessionID;
-
-						var currentUser = AuthenticationManager.CurrentUser;
-
-						var myMarketingMatters =
-							await MyMarketingMattersBL.GetMyMarketingMattersAsync(currentUser.CurrentContext.IdAccountGroup,
-								currentUser.CurrentContext.IdAccount);
-
-						var responseData = MyMarketingMattersBL.PunchoutToPortalAndGetRedirectUrl(urlHost,
-							artworkUrl, returnUrl, idDocument, supplierPartId, buyerSessionId, currentUser, myMarketingMatters);
-
-						return new ProcessActionResult
-						{
-							Status = string.IsNullOrEmpty(responseData.Item1),
-							Message = responseData.Item2,
-							Data = new { redirectUrl = responseData.Item1 }
-						};
-					}
-
-				case GetListingDocumentTypes:
-					{
-						var listingDocumentTypes = ListingDocumentController.GetListingDocumentTypes();
+						var idListing = ActionParameters.GetString("idlisting");
+						var idEmailTemplate = ActionParameters.GetInt("idEmailTemplate");
+						await ListingsBL.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(
+							idListing, idEmailTemplate);
 						return new ProcessActionResult
 						{
 							Status = true,
-							Data = new { listingDocumentTypes }
+							Message = "Success deleting listing document"
 						};
 					}
+					else
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Error deleting listing document"
+						};
+					}
+				}
+
+				case UpdateListingDocument:
+				{
+					status = ListingDocumentController.UpdateListingDocument(
+						ActionParameters.GetInt("IdDocument"),
+						ActionParameters.GetString("IdDocumentTemplate"),
+						ActionParameters.GetInt("IdDocumentType"),
+						ActionParameters.GetString("DocumentName"),
+						ActionParameters.GetString("DocumentContent"),
+						ActionParameters.GetString("DocumentMetaData"));
+					return new ProcessActionResult
+					{
+						Status = status,
+						Message = status
+							? "Success updating listing document"
+							: "Error updating listing document"
+					};
+				}
+
+				case DeleteListingDocument:
+				{
+					status = ListingDocumentController.DeleteListingDocument(ActionParameters.GetInt("IdDocument"));
+					return new ProcessActionResult
+					{
+						Status = status,
+						Message = status ? "Success deleting listing document" : "Error deleting listing document"
+					};
+				}
+
+				case ConnectToMyMarketingMattersPrintPortal:
+				{
+					//parameters
+					var urlHost = HttpContext.Current.Request.Url.Host;
+					var idListing = ActionParameters.GetString("IdListing");
+					var idDocument = ActionParameters.GetString("IdDocument");
+					var artworkUrl = ActionParameters.GetString("pdfUrl");
+					var supplierPartId = ActionParameters.GetString("supplierPartID");
+					var isSecureConnection = AuthenticationManager.GetHttpExtension(HttpContext.Current.Request
+						.IsSecureConnection);
+					var returnUrl = $"{isSecureConnection}{urlHost}/ListingDetail/{idListing}?referer=mylistingmanager";
+					var buyerSessionId = HttpContext.Current.Session.SessionID;
+
+					var currentUser = AuthenticationManager.CurrentUser;
+
+					var myMarketingMatters = await MyMarketingMattersBL.GetMyMarketingMattersAsync(
+						currentUser.CurrentContext.IdAccountGroup, currentUser.CurrentContext.IdAccount);
+
+					var responseData = MyMarketingMattersBL.PunchoutToPortalAndGetRedirectUrl(urlHost,
+						artworkUrl, returnUrl, idDocument, supplierPartId, buyerSessionId, currentUser,
+						myMarketingMatters);
+
+					return new ProcessActionResult
+					{
+						Status = string.IsNullOrEmpty(responseData.Item1),
+						Message = responseData.Item2,
+						Data = new {redirectUrl = responseData.Item1}
+					};
+				}
+
+				case GetListingDocumentTypes:
+				{
+					var listingDocumentTypes = ListingDocumentController.GetListingDocumentTypes();
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new {listingDocumentTypes}
+					};
+				}
 
 				case CloneAqTask:
+				{
+					var idCloneTask = ProjectTaskController.CloneApprovalTask(
+						ActionParameters.GetInt("IdPrintDocument"),
+						ActionParameters.GetString("DocumentName"));
+					if (idCloneTask > 0)
 					{
-						var idCloneTask = ProjectTaskController.CloneApprovalTask(
-							ActionParameters.GetInt("IdPrintDocument"),
-							ActionParameters.GetString("DocumentName"));
-						if (idCloneTask > 0)
-						{
-							status = true;
-						}
-
-						return new ProcessActionResult
-						{
-							Status = status,
-							Message = status
-								? "New approval request is cloned in approval queue"
-								: "Error cloning new approval request",
-							Data = new { idTask = idCloneTask }
-						};
+						status = true;
 					}
+
+					return new ProcessActionResult
+					{
+						Status = status,
+						Message = status
+							? "New approval request is cloned in approval queue"
+							: "Error cloning new approval request",
+						Data = new {idTask = idCloneTask}
+					};
+				}
 
 				case AddListingDocument:
+				{
+					var idListingDocument = ListingDocumentController.AddListingDocument(
+						ActionParameters.GetString("IdListing"),
+						ActionParameters.GetString("IdDocumentTemplate"),
+						ActionParameters.GetInt("IdDocumentType"),
+						ActionParameters.GetString("DocumentName"),
+						ActionParameters.GetString("DocumentContent"),
+						ActionParameters.GetString("DocumentMetaData"));
+
+					if (idListingDocument > 0)
 					{
-						var idListingDocument = ListingDocumentController.AddListingDocument(
-							ActionParameters.GetString("IdListing"),
-							ActionParameters.GetString("IdDocumentTemplate"),
-							ActionParameters.GetInt("IdDocumentType"),
-							ActionParameters.GetString("DocumentName"),
-							ActionParameters.GetString("DocumentContent"),
-							ActionParameters.GetString("DocumentMetaData"));
-
-						if (idListingDocument > 0)
-						{
-							status = true;
-						}
-
-						return new ProcessActionResult
-						{
-							Status = status,
-							Message = status
-								? "New listing document is added"
-								: "Error adding new listing document",
-							Data = new { IdDocument = idListingDocument }
-						};
+						status = true;
 					}
+
+					return new ProcessActionResult
+					{
+						Status = status,
+						Message = status
+							? "New listing document is added"
+							: "Error adding new listing document",
+						Data = new {IdDocument = idListingDocument}
+					};
+				}
 
 				case AddApprovalTaskPrint:
-					{
-						var idTask = ProjectTaskController.AddApprovalTaskPrint(
-							ActionParameters.GetString("IdPrintDocument"),
-							ActionParameters.GetString("OrderTitle"),
-							ActionParameters.GetString("OrderDescription"),
-							ActionParameters.GetString("FileType"),
-							ActionParameters.GetInt("NumberOfPages"),
-							ActionParameters.GetString("DueDate"),
-							ActionParameters.GetString("Address"));
+				{
+					var idTask = ProjectTaskController.AddApprovalTaskPrint(
+						ActionParameters.GetString("IdPrintDocument"),
+						ActionParameters.GetString("OrderTitle"),
+						ActionParameters.GetString("OrderDescription"),
+						ActionParameters.GetString("FileType"),
+						ActionParameters.GetInt("NumberOfPages"),
+						ActionParameters.GetString("DueDate"),
+						ActionParameters.GetString("Address"));
 
-						if (idTask > 0)
-						{
-							status = true;
-						}
+					if (idTask > 0)
+					{
+						status = true;
+					}
+
+					return new ProcessActionResult
+					{
+						Status = status,
+						Message = status
+							? "New approval request is added in approval queue"
+							: "Error adding new approval request",
+						Data = new {idTask}
+					};
+				}
+
+				case InitiateXpressDocsPrintOrder:
+				{
+					if (!string.IsNullOrEmpty(ActionParameters.GetString("pdfUrl")))
+					{
+						var currentUser = AuthenticationManager.CurrentUser;
+						var serviceProvider = await XpressDocsServiceProviderBL.GetServiceProviderByIdWebsiteAsync(
+							currentUser.Website.IdWebsite);
+
+						DynamicDataProviderFactory.CookieDataProvider.PdfUrl = ActionParameters.GetString("pdfUrl");
+						DynamicDataProviderFactory.CookieDataProvider.ProductId = ActionParameters
+							.GetString("productid");
 
 						return new ProcessActionResult
 						{
-							Status = status,
-							Message = status
-								? "New approval request is added in approval queue"
-								: "Error adding new approval request",
-							Data = new { idTask }
+							Status = true,
+							Data = new {redirectUrl = Convert.ToString(serviceProvider.SSOHttpRedirectBinding)}
 						};
 					}
 
-				case InitiateXpressDocsPrintOrder:
-					{
-						if (!string.IsNullOrEmpty(ActionParameters.GetString("pdfUrl")))
-						{
-							var currentUser = Gabriels.CRM.LeadManagement.AuthenticationManager.CurrentUser;
-							var serviceProvider = await XpressDocsServiceProviderBL.GetServiceProviderByIdWebsiteAsync(currentUser.Website.IdWebsite);
-
-							DynamicDataProviderFactory.CookieDataProvider.PdfUrl = ActionParameters.GetString("pdfUrl");
-							DynamicDataProviderFactory.CookieDataProvider.ProductId = ActionParameters.GetString("productid");
-
-							return new ProcessActionResult
-							{
-								Status = true,
-								Data = new { redirectUrl = Convert.ToString(serviceProvider.SSOHttpRedirectBinding) }
-							};
-						}
-
-						HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters for action");
-						break;
-					}
+					HandleError((int) HttpStatusCode.InternalServerError, "Invalid parameters for action");
+					break;
+				}
 
 				case DeleteMkAutomationListingDocuments:
+				{
+					if (ActionParameters.Exists("IdMkAutomationPackage") &&
+					    ActionParameters.GetInt("IdMkAutomationPackage") > 0)
 					{
-						if (ActionParameters.Exists("IdMkAutomationPackage") && ActionParameters.GetInt("IdMkAutomationPackage") > 0)
+						status = await ListingDocumentsBL.DeleteMkAutomationListingDocumentsAsync(
+							ActionParameters.GetInt("IdMkAutomationPackage"));
+
+						return new ProcessActionResult
 						{
-							status = await ListingDocumentsBL.DeleteMkAutomationListingDocumentsAsync(ActionParameters.GetInt("IdMkAutomationPackage"));
-
-							return new ProcessActionResult
-							{
-								Status = status
-							};
-						}
-
-						HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters for action");
-						break;
-
+							Status = status
+						};
 					}
+
+					HandleError((int) HttpStatusCode.InternalServerError, "Invalid parameters for action");
+					break;
+
+				}
 				default:
-					{
-						throw new Exception($"Action implementation is missing for {action}.");
-					}
+				{
+					throw new Exception($"Action implementation is missing for {action}.");
+				}
 
 			}
 

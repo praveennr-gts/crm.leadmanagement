@@ -1,0 +1,10 @@
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'RegionAccountsLink'
+			AND COLUMN_NAME = 'AcccountRegionName'
+		)
+BEGIN
+	ALTER TABLE RegionAccountsLink ADD AcccountRegionName VARCHAR(200)
+END
+GO
