@@ -63,7 +63,6 @@ BEGIN
 	ORDER BY DateCreated DESC
 END
 GO
-
 GRANT EXEC
 	ON [dbo].[usp_CRM_GetCampaignEmails]
 	TO [crm]
