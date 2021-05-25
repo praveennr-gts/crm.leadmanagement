@@ -22,6 +22,8 @@ BEGIN
 		,@TemplateHeaderRegionLogo VARCHAR(500) = NULL
 		,@Disclaimer NVARCHAR(MAX)
 		,@AccountHierarchy VARCHAR(500)
+		,@AgentEmail VARCHAR(100)
+
 
 	SELECT @IdAppUserContext = IdAppUserContext FROM AppUser_Contexts WHERE IdAppUser = @IdAppUser AND IsActive = 1 
 
@@ -90,6 +92,7 @@ BEGIN
 
 	SELECT @TeamName = CA.TeamName
 		,@ReferenceAgentId = CA.IdAgentForeignKey
+		,@AgentEmail = CA.AgentEmail
 	FROM Cache_Agent CA WITH (NOLOCK)
 	INNER JOIN AppUser_Contexts A WITH (NOLOCK) ON CA.IdAgent = A.IdAgent
 		AND CA.IdAccountGroup = A.IdAccountGroup
@@ -135,7 +138,11 @@ BEGIN
 		,TimeFormat = ISNULL(b.TimeFormat, 'HH:mm')
 		,IdNotificationPreference = a.IdNotificationPreference
 		,InstagramUrl = ISNULL(a.InstagramUrl, '')
-		,PrimaryEmail = ISNULL(a.ContactEmail, '')
+		,PrimaryEmail = CASE 
+			WHEN ISNULL(a.ContactEmail, '') <> ''
+				THEN a.ContactEmail
+			ELSE @AgentEmail
+			END
 		,PrimaryPhone = ISNULL(a.ContactMobile, '')
 		,WebsiteName = ISNULL(a.ContactWebsite, '')
 		,RealtorProfileUrl = ISNULL(a.RealtorProfileUrl, '')
