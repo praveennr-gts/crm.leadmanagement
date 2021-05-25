@@ -28,7 +28,7 @@ BEGIN
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
-		,@IdAgent = IdAgent
+		,@IdAgent = CASE WHEN (RecordType = 2) THEN IdAgent ELSE NULL END
 		,@IdAppUser = IdAppUser
 	FROM dbo.AppUser_Contexts
 	WHERE IdAppUserContext = @IdAppUserContext
