@@ -47,13 +47,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ListingDocuments
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
-			listingDocumentsDAL.Setup(dal => dal.GetListingDocumentsAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<IEnumerable<StringValueInfo>>()))
+			listingDocumentsDAL.Setup(dal => dal.GetListingDocumentsAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<IEnumerable<StringValueInfo>>()))
 				.Returns(Task.FromResult<IEnumerable<ListingDocumentInfo>>(new List<ListingDocumentInfo>()));
 
 			var listingDocumentsBL = new ListingDocumentsBL(listingDocumentsDAL.Object, applicationUserProvider.Object, timeZoneBL.Object, configurationBL.Object, listingsBL.Object);
 
 			//Act
-			var result = await listingDocumentsBL.GetListingDocumentsAsync(It.IsAny<string>());
+			var result = await listingDocumentsBL.GetListingDocumentsAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>());
 
 			//Assert
 			Assert.IsNotNull(result);
