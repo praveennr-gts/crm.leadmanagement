@@ -73,6 +73,7 @@ BEGIN
 		,InstagramUrl = b.InstagramUrl
 		,IdAppUser = ISNULL(b.IdAppUser, 0)
 		,AgentOfficeAccountWebsiteUrl = ISNULL(d.LocalSiteURL, '')
+		,AgentOfficeAccountWebsiteUrlDomain = ISNULL(d.LocalSiteURL, '')
 		,TeamName = ISNULL(a.TeamName, '')
 		,AgentPhoneBroker = ca.AgentPhoneBroker
 		,ProfileRoundelImageUrl = COALESCE(API.ProfileRoundelImageUrl, API.ProfileImageUrl, a.AgentPhoto)

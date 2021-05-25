@@ -545,6 +545,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,ListingsQueryAccountFilterType = @ListingsQueryAccountFilterType
 				,PrivateListingsQueryAccountFilterType = @PrivateListingsQueryAccountFilterType
 				,AgentOfficeAccountWebsiteUrl = d.LocalSiteURL
+				,AgentOfficeAccountWebsiteUrlDomain = d.LocalSiteURL
 				,TeamName = ISNULL(a.TeamName, '')
 				,CanViewTeamContacts = @CanViewTeamContacts
 				,AuthorizeLogInAs = @AuthorizeLogInAs
@@ -697,6 +698,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,ListingsQueryAccountFilterType = @ListingsQueryAccountFilterType
 				,PrivateListingsQueryAccountFilterType = @PrivateListingsQueryAccountFilterType
 				,AgentOfficeAccountWebsiteUrl = @AgentOfficeAccountWebsiteUrl
+				,AgentOfficeAccountWebsiteUrlDomain = @AgentOfficeAccountWebsiteUrl
 				,TeamName = ''
 				,CanViewTeamContacts = @CanViewTeamContacts
 				,AuthorizeLogInAs = @AuthorizeLogInAs

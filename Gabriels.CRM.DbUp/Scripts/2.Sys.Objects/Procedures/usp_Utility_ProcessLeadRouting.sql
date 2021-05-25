@@ -4,8 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR
-ALTER PROCEDURE [dbo].[usp_Utility_ProcessLeadRouting] @IdLead INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_ProcessLeadRouting] @IdLead INT
 AS
 BEGIN
 	----------------------------------------------------------------------------------------
@@ -572,7 +571,7 @@ BEGIN
 								END
 							,BCCAddress = @BCCAddress
 							,[Subject] = @Subject
-							,Body = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(@Message, '{{LeadRoutingCode}}', @VerificationCode + '~' + a.IdAgent), '{{EmailServiceUrl}}', dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')), '{{AgentName}}', AgentNameFirst), '{{TemplateHeaderLogo}}', @TemplateHeaderLogo), '{{ListingAddress}}', ISNULL(@ListingAddress, '')), '{{LeadType}}', ISNULL(@LeadType, '')), '{{ContactName}}', ISNULL(@ContactName, '')), '{{Title}}', ISNULL(@ListingAddress, '')), '{{{Message}}}', ISNULL(@ListingNote, '')), '{{AgentPhoto}}', ISNULL(AgentPhoto, '')), '{{AgentTitle}}', ISNULL(AgentTitle, '')), '{{AgentPhonePrimary}}', ISNULL(AgentPhonePrimary, '')), '{{AgentPhoneOffice}}', ISNULL(AgentPhoneOffice, '')), '{{AgentEmail}}', ISNULL(AgentEmail, '')), '{{AgentUrl}}', ISNULL(AgentUrl, ''))
+							,Body = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(@Message, '{{LeadRoutingCode}}', @VerificationCode + '~' + a.IdAgent), '{{EmailServiceUrl}}', dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')), '{{AgentName}}', AgentNameFirst), '{{TemplateHeaderLogo}}', @TemplateHeaderLogo), '{{ListingAddress}}', ISNULL(@ListingAddress, '')), '{{LeadType}}', ISNULL(@LeadType, '')), '{{ContactName}}', ISNULL(@ContactName, '')), '{{Title}}', ISNULL(@ListingAddress, '')), '{{{Message}}}', ISNULL(@ListingNote, '')), '{{AgentPhoto}}', ISNULL(AgentPhoto, '')), '{{AgentTitle}}', ISNULL(a.AgentTitle, '')), '{{AgentPhonePrimary}}', ISNULL(AgentPhonePrimary, '')), '{{AgentPhoneOffice}}', ISNULL(AgentPhoneOffice, '')), '{{AgentEmail}}', ISNULL(AgentEmail, '')), '{{AgentUrl}}', ISNULL(AgentUrl, ''))
 							,Headers = ''
 							,Attachments = ''
 							,DateCreated = GETDATE()

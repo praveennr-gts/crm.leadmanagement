@@ -41,7 +41,7 @@ BEGIN
 	IF EXISTS (
 			SELECT 1
 			FROM PropertyWebsiteRequest WITH (NOLOCK)
-			WHERE IdListing = @IdListing
+			WHERE REPLACE(IdListing, '-offline', '') = REPLACE(@IdListing, '-offline', '')
 				AND ProcessStatus <> 1
 			)
 	BEGIN
@@ -68,9 +68,9 @@ BEGIN
 			IF NOT EXISTS (
 					SELECT 1
 					FROM dbo.Listing_PropertyWebsite WITH (NOLOCK)
-					WHERE REPLACE(IdListing, '-offline', '') = @IdListing
-						OR IdListing = @IdListing
+					WHERE REPLACE(IdListing, '-offline', '') = REPLACE(@IdListing, '-offline', '')
 					)
+				--OR IdListing = @IdListing
 			BEGIN
 				INSERT INTO dbo.Listing_PropertyWebsite (
 					IdListing
@@ -104,8 +104,8 @@ BEGIN
 					,@ExistingDomain = DedicatedDomain
 				FROM Listing_PropertyWebsite WITH (NOLOCK)
 				WHERE (
-						REPLACE(IdListing, '-offline', '') = @IdListing
-						OR IdListing = @IdListing
+						REPLACE(IdListing, '-offline', '') = REPLACE(@IdListing, '-offline', '')
+						--OR IdListing = @IdListing
 						)
 					AND ProcessStatus = 1
 
