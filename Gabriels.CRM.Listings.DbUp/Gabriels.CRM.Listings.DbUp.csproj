@@ -44,6 +44,6 @@
   </PropertyGroup>
   <PropertyGroup />
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">
-    <Exec Command="xcopy /i /e /y $(ProjectDir)Scripts $(ProjectDir)$(OutDir)Scripts&#xD;&#xA;xcopy /y $(ProjectDir)$(OutDir)Gabriels.CRM.Listings.DbUp.exe $(ProjectDir)&#xD;&#xA;xcopy /y $(ProjectDir)$(OutDir)Gabriels.CRM.Listings.DbUp.exe.config $(ProjectDir)&#xD;&#xA;xcopy /y $(ProjectDir)$(OutDir)Gabriels.DbUp.dll $(ProjectDir)" />
+    <Exec Command="xcopy /i /e /y $(ProjectDir)Scripts $(ProjectDir)$(OutDir)Scripts&#xD;&#xA;xcopy /y $(ProjectDir)$(OutDir)Gabriels.CRM.Listings.DbUp.exe $(ProjectDir)&#xD;&#xA;xcopy /y $(ProjectDir)$(OutDir)Gabriels.CRM.Listings.DbUp.exe.config $(ProjectDir)&#xD;&#xA;xcopy /y $(ProjectDir)$(OutDir)Gabriels.DbUp.dll $(ProjectDir)&#xD;&#xA;xcopy /y $(ProjectDir)$(OutDir)dbup-core.dll $(ProjectDir)&#xD;&#xA;xcopy /y $(ProjectDir)$(OutDir)dbup-sqlserver.dll $(ProjectDir)" />
   </Target>
 </Project>
