@@ -20,6 +20,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.SSOUrlProvider;
+using Gabriels.CRM.BusinessLayer.Entities.Users;
 
 namespace Gabriels.CRM.BusinessLayer.Account
 {
@@ -33,7 +35,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private readonly IEncryptor _encryptor;
 		private readonly IDecryptor _decryptor;
 		private readonly IEWSDAL _ewsDAL;
-
+		private readonly IAuthorizationManager _authorizationManager;
+		
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
 			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher)
 		{
@@ -56,6 +59,19 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_encryptor = encryptor;
 			_decryptor = decryptor;
 			_ewsDAL = ewsDAL;
+		}
+
+		public AccountBL(IAuthorizationManager authorizationManager, IAccountDAL accountDAL, IApplicationUserProvider applicationUserProvider)
+		{
+			_authorizationManager = authorizationManager;
+			_accountDAL = accountDAL;
+			_applicationUserProvider = applicationUserProvider;
+		}
+
+		public AccountBL(IAccountDAL accountDAL, IApplicationUserProvider applicationUserProvider)
+		{
+			_accountDAL = accountDAL;
+			_applicationUserProvider = applicationUserProvider;
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByTokenAsync(string token)
@@ -767,5 +783,104 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		}
 
 		#endregion Forgot Password Logic
+
+		public async Task<string> GetTempAuthenticationTokenAsync(int idAppUserPassed)
+		{
+			if (!_authorizationManager.IsUserAuthorized(PermissionKey.ManageUsers))
+				return null;
+
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _accountDAL.GetTempAuthenticationTokenAsync(idAppUserPassed, user.Token);
+		}
+
+		public async Task<IDictionary<string, object>> GetRenderContextAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _accountDAL.GetRenderContextAsync(user.CurrentContext.IdAppUserContext);
+		}
+
+		public async Task<SSOCredentials> GetSSOLoginCredentialsAsync(SSOProvider ssoProvider)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			if (ssoProvider == SSOProvider.CloudCMA)
+				return new SSOCredentials
+				{
+					IsValid = true,
+					EmailAddress = user.Email
+				};
+
+			var result = await _accountDAL.GetSSOLoginCredentialsAsync((int)ssoProvider, user.Token);
+			var ssoCredentials = Mapper.Map<SSOCredentials>(result);
+
+			List<string> loginData = new List<string>();
+			switch (ssoProvider)
+			{
+				case SSOProvider.XpressDocs:
+					{
+						loginData.AddRange(new List<string>
+											   {
+												   ssoCredentials.CompanyID,
+												   ssoCredentials.OfficeID,
+												   ssoCredentials.UId,
+												   ssoCredentials.LastName,
+												   ssoCredentials.EmailAddress,
+												   ssoCredentials.OfficeName,
+												   ssoCredentials.OfficeAddress1,
+												   ssoCredentials.OfficeCity,
+												   ssoCredentials.OfficeState,
+												   ssoCredentials.OfficeZip,
+												   ssoCredentials.OfficeCountry
+											   });
+						break;
+					}
+				case SSOProvider.ToolkitCMA:
+					{
+
+						loginData.AddRange(new List<string>
+						{
+							ssoCredentials.CompanyID,
+							ssoCredentials.Login,
+							ssoCredentials.UserID,
+							ssoCredentials.FirstName,
+							ssoCredentials.LastName,
+							ssoCredentials.EmailAddress
+						});
+						break;
+					}
+				case SSOProvider.ListHub:
+					{
+						loginData.AddRange(new List<string> { ssoCredentials.UserID });
+						break;
+					}
+				case SSOProvider.DotLoop:
+					{
+						loginData.AddRange(new List<string> {
+							ssoCredentials.UserID,
+							ssoCredentials.EmailAddress,
+							ssoCredentials.FirstName,
+							ssoCredentials.LastName });
+						break;
+					}
+				case SSOProvider.CloudCMA:
+					{
+						loginData.AddRange(new List<string> { ssoCredentials.EmailAddress });
+						break;
+					}
+				case SSOProvider.OLR:
+					{
+						//if null the credentials are invalid
+						loginData.AddRange(new List<string> { ssoCredentials.OLRAgentId });
+						break;
+					}
+
+			}
+
+			if (loginData.Count == 0 || loginData.Where(String.IsNullOrEmpty).ToList().Any())
+			{
+				ssoCredentials.IsValid = false;
+			}
+
+			return ssoCredentials;
+		}
 	}
 }

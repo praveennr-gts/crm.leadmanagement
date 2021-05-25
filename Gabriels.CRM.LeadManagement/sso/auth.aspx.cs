@@ -1,9 +1,10 @@
 ﻿using Gabriels.CRM.LeadManagement;
 using System;
 using System.Web.UI;
+using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Entities.SSOUrlProvider;
 using Gabriels.CRM.BusinessLayer.Entities.Users;
-using Gabriels.CRM.BusinessLayer.Users;
-using SsoCredentials = Gabriels.CRM.BusinessLayer.Entities.Users.SsoCredentials;
+using Gabriels.CRM.BusinessLayer.SSOUrlProvider;
 
 namespace LeadManagement
 {
@@ -12,10 +13,10 @@ namespace LeadManagement
         protected string SSOType;
         protected string SSOTypeDisplay;
         protected string Url;
-        protected SsoCredentials LoginSSO = new SsoCredentials();
+        protected SSOCredentials LoginSSO = new SSOCredentials();
         protected string Version = string.Empty;
-        public IUserBL UserBL { get; set; }
-
+        public IAccountBL AccountBL { get; set; }
+        public ISSOUrlProviderBL SSOUrlProviderBL { get; set; }
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -41,21 +42,21 @@ namespace LeadManagement
 		            {
 			            case "toolkitcma":
 			            {
-				            LoginSSO = await UserBL.GetSsoLoginCredentialsAsync(SsoProvider.ToolkitCMA);
+				            LoginSSO = await AccountBL.GetSSOLoginCredentialsAsync(SSOProvider.ToolkitCMA);
 				            SSOTypeDisplay = "Toolkit CMA";
 				            break;
 			            }
 			            case "xpressdocs":
 			            {
-				            LoginSSO = await UserBL.GetSsoLoginCredentialsAsync(SsoProvider.XpressDocs);
+				            LoginSSO = await AccountBL.GetSSOLoginCredentialsAsync(SSOProvider.XpressDocs);
 				            SSOTypeDisplay = "Xpressdocs";
 				            break;
 			            }
 			            case "listhub":
 			            {
 				            SSOTypeDisplay = "ListHub";
-				            LoginSSO = await UserBL.GetSsoLoginCredentialsAsync(SsoProvider.ListHub);
-				            var listHubUrl = UserBL.GetListHubRedirectUrl(LoginSSO);
+				            LoginSSO = await AccountBL.GetSSOLoginCredentialsAsync(SSOProvider.ListHub);
+				            var listHubUrl = SSOUrlProviderBL.GetListHubRedirectUrl(LoginSSO);
 				            if (!string.IsNullOrEmpty(listHubUrl))
 				            {
 					            Response.Redirect(listHubUrl);
@@ -70,9 +71,9 @@ namespace LeadManagement
 			            case "olr":
 			            {
 				            SSOTypeDisplay = "OLR";
-				            LoginSSO = await UserBL.GetSsoLoginCredentialsAsync(SsoProvider.OLR);
+				            LoginSSO = await AccountBL.GetSSOLoginCredentialsAsync(SSOProvider.OLR);
 				            string token = JsonWebToken.GenerateToken(LoginSSO.OLRAgentId);
-								var olrUrl = UserBL.GetOlrRedirectUrl(LoginSSO, token);
+								var olrUrl = SSOUrlProviderBL.GetOlrRedirectUrl(LoginSSO, token);
 				            if (!string.IsNullOrEmpty(olrUrl))
 				            {
 					            Response.Redirect(olrUrl);
@@ -87,8 +88,8 @@ namespace LeadManagement
 			            case "cloudcma":
 			            {
 				            SSOTypeDisplay = "CloudCMA";
-				            LoginSSO = await UserBL.GetSsoLoginCredentialsAsync(SsoProvider.CloudCMA);
-				            var cloudCmaRedirectUrl = UserBL.GetCloudCmaRedirectUrl(LoginSSO);
+				            LoginSSO = await AccountBL.GetSSOLoginCredentialsAsync(SSOProvider.CloudCMA);
+				            var cloudCmaRedirectUrl = SSOUrlProviderBL.GetCloudCmaRedirectUrl(LoginSSO);
 				            if (!string.IsNullOrEmpty(cloudCmaRedirectUrl))
 				            {
 					            Response.Redirect(cloudCmaRedirectUrl);

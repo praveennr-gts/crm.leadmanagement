@@ -1,10 +1,12 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.Users;
-using Gabriels.CRM.BusinessLayer.Users;
 using LeadManagement.Base;
 using System;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Entities.SSOUrlProvider;
+using Gabriels.CRM.BusinessLayer.SSOUrlProvider;
 
 namespace Gabriels.CRM.LeadManagement.SingleSignOn
 {
@@ -18,8 +20,9 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 		/// </summary>
 		/// <returns>true if the handler can be reused; otherwise, false.  The default is false.</returns>
 		public override bool IsReusable => true;
+		public IAccountBL AccountBL { get; set; }
+		public ISSOUrlProviderBL SSOUrlProviderBL { get; set; }
 
-		public IUserBL UserBL { get; set; }
 		/// <summary>
 		/// When overridden in a derived class, provides code that handles a synchronous task.
 		/// </summary>
@@ -38,7 +41,7 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 		public override async Task ProcessRequestAsync(HttpContext context)
 		{
 
-			SsoCredentials loginSSO;
+			SSOCredentials loginSSO;
 			string ssoTypeDisplay;
 
 			var url = $"{AuthenticationManager.GetHttpExtension(context.Request.IsSecureConnection)}{context.Request.Url.Host}/ajax/UserHandler.ashx";
@@ -60,7 +63,7 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 				case "toolkitcma":
 				{
 					ssoTypeDisplay = "Toolkit CMA";
-					loginSSO = await UserBL.GetSsoLoginCredentialsAsync(SsoProvider.ToolkitCMA);
+					loginSSO = await AccountBL.GetSSOLoginCredentialsAsync(SSOProvider.ToolkitCMA);
 
 					SubmitToolkitCmaLoginForm(context, version, loginSSO);
 					return;
@@ -68,7 +71,7 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 				case "xpressdocs":
 				{
 					ssoTypeDisplay = "Xpressdocs";
-					loginSSO = await UserBL.GetSsoLoginCredentialsAsync(SsoProvider.XpressDocs);
+					loginSSO = await AccountBL.GetSSOLoginCredentialsAsync(SSOProvider.XpressDocs);
 
 					SubmitXpressDocsLoginForm(context, version, loginSSO);
 					return;
@@ -77,9 +80,9 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 				case "listhub":
 				{
 					ssoTypeDisplay = "ListHub";
-					loginSSO = await UserBL.GetSsoLoginCredentialsAsync(SsoProvider.ListHub);
+					loginSSO = await AccountBL.GetSSOLoginCredentialsAsync(SSOProvider.ListHub);
 
-					var listHubUrl = UserBL.GetListHubRedirectUrl(loginSSO);
+					var listHubUrl = SSOUrlProviderBL.GetListHubRedirectUrl(loginSSO);
 					if (!string.IsNullOrEmpty(listHubUrl))
 					{
 						context.Response.Redirect(listHubUrl);
@@ -93,9 +96,9 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 				case "olr":
 				{
 					ssoTypeDisplay = "OLR";
-					loginSSO = await UserBL.GetSsoLoginCredentialsAsync(SsoProvider.OLR);
+					loginSSO = await AccountBL.GetSSOLoginCredentialsAsync(SSOProvider.OLR);
 					string token = JsonWebToken.GenerateToken(loginSSO.OLRAgentId);
-					var olrUrl = UserBL.GetOlrRedirectUrl(loginSSO, token);
+					var olrUrl = SSOUrlProviderBL.GetOlrRedirectUrl(loginSSO, token);
 					if (!string.IsNullOrEmpty(olrUrl))
 					{
 						context.Response.Redirect(olrUrl);
@@ -109,9 +112,9 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 				case "cloudcma":
 				{
 					ssoTypeDisplay = "CloudCMA";
-					loginSSO = await UserBL.GetSsoLoginCredentialsAsync(SsoProvider.CloudCMA);
+					loginSSO = await AccountBL.GetSSOLoginCredentialsAsync(SSOProvider.CloudCMA);
 
-					var cloudCmaRedirectUrl = UserBL.GetCloudCmaRedirectUrl(loginSSO);
+					var cloudCmaRedirectUrl = SSOUrlProviderBL.GetCloudCmaRedirectUrl(loginSSO);
 					if (!string.IsNullOrEmpty(cloudCmaRedirectUrl))
 					{
 						context.Response.Redirect(cloudCmaRedirectUrl);
@@ -125,7 +128,7 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 			}
 		}
 
-		private static void SubmitToolkitCmaLoginForm(HttpContext context, int version, SsoCredentials loginSSO)
+		private static void SubmitToolkitCmaLoginForm(HttpContext context, int version, SSOCredentials loginSSO)
 		{
 			context.Response.Write(string.Format($@"<html>
 				<head><title></title></head>
@@ -162,7 +165,7 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 			context.Response.End();
 		}
 
-		private static void SubmitXpressDocsLoginForm(HttpContext context, int version, SsoCredentials loginSSO)
+		private static void SubmitXpressDocsLoginForm(HttpContext context, int version, SSOCredentials loginSSO)
 		{
 			context.Response.Write(string.Format($@"<html>
 				<head><title></title></head>

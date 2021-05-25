@@ -1,6 +1,6 @@
-﻿namespace Gabriels.CRM.DataAccessLayer.Entities.Users
+﻿namespace Gabriels.CRM.DataAccessLayer.Entities.SSOUrlProvider
 {
-	public class SsoCredentialsInfo
+	public class SSOCredentialsInfo
 	{
 		public string Login { get; set; } //toolkitcma loging - seems the same as email address
 

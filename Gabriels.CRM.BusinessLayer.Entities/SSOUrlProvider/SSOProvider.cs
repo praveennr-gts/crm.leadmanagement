@@ -1,6 +1,6 @@
 ﻿namespace Gabriels.CRM.BusinessLayer.Entities.Users
 {
-	public enum SsoProvider
+	public enum SSOProvider
 	{
 		ToolkitCMA = 10, 
 		XpressDocs = 20, 

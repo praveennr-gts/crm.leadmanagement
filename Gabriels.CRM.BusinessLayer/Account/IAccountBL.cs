@@ -6,6 +6,8 @@ using Gabriels.CRM.Common.Interceptors.Setup;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.SSOUrlProvider;
+using Gabriels.CRM.BusinessLayer.Entities.Users;
 
 namespace Gabriels.CRM.BusinessLayer.Account
 {
@@ -138,5 +140,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		Task<bool> IsValidResetLinkFromEmailAsync(string resetPasswordToken);
 
 		Task<KeyValuePair<bool, string>> SendForgotPasswordNotificationAsync(string requestHostUrl, string email);
+		Task<string> GetTempAuthenticationTokenAsync(int idAppUserPassed);
+		Task<IDictionary<string, object>> GetRenderContextAsync();
+		Task<SSOCredentials> GetSSOLoginCredentialsAsync(SSOProvider ssoProvider);
 	}
 }

@@ -1,15 +1,14 @@
-﻿using System;
-using AutoMapper;
-using Gabriels.CRM.BusinessLayer.Entities.Users;
-using Gabriels.CRM.DataAccessLayer.Entities.Users;
+﻿using AutoMapper;
+using Gabriels.CRM.BusinessLayer.Entities.SSOUrlProvider;
+using Gabriels.CRM.DataAccessLayer.Entities.SSOUrlProvider;
 
-namespace Gabriels.CRM.BusinessLayer.Users
+namespace Gabriels.CRM.BusinessLayer.SSOUrlProvider
 {
-	public class UserMapper : Profile
+	public class SSOUrlProviderMapper : Profile
 	{
-		public UserMapper()
+		public SSOUrlProviderMapper()
 		{
-			CreateMap<SsoCredentialsInfo, SsoCredentials>()
+			CreateMap<SSOCredentialsInfo, SSOCredentials>()
 				.ForMember(dst => dst.Login, map => map.MapFrom(src => src.Login ?? string.Empty))
 				.ForMember(dst => dst.UserID, map => map.MapFrom(src => src.UserID ?? string.Empty))
 				.ForMember(dst => dst.UId, map => map.MapFrom(src => src.AgentLinkID ?? string.Empty))
@@ -30,7 +29,8 @@ namespace Gabriels.CRM.BusinessLayer.Users
 						var officePhone = src.OfficePhone;
 						if(!string.IsNullOrEmpty(officePhone) && officePhone.Contains("Office:"))
 						{
-							officePhone = src.OfficePhone.Split(':')[1].Trim();
+							var officeParts = src.OfficePhone.Split(':');
+							officePhone = officeParts.Length > 1 ? src.OfficePhone.Split(':')[1].Trim() : null;
 						}
 
 						return officePhone;
@@ -42,7 +42,8 @@ namespace Gabriels.CRM.BusinessLayer.Users
 						var cellPhoneMobile = src.CellPhoneMobile;
 						if (!string.IsNullOrEmpty(cellPhoneMobile) && cellPhoneMobile.Contains("Office:"))
 						{
-							cellPhoneMobile = src.CellPhoneMobile.Split(':')[1].Trim();
+							var cellPhoneParts = src.CellPhoneMobile.Split(':');
+							cellPhoneMobile = cellPhoneParts.Length > 1 ? src.CellPhoneMobile.Split(':')[1].Trim() : null;
 						}
 
 						return cellPhoneMobile;

@@ -8,8 +8,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Users;
-using Gabriels.CRM.BusinessLayer.Users;
 using LeadManagement.Base;
 
 namespace Gabriels.CRM.LeadManagement.SingleSignOn
@@ -25,7 +25,7 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 		/// <returns>true if the handler can be reused; otherwise, false.  The default is false.</returns>
 		public override bool IsReusable => true;
 
-		public IUserBL UserBL { get; set; }
+		public IAccountBL AccountBL { get; set; }
 		/// <summary>
 		/// When overridden in a derived class, provides code that handles a synchronous task.
 		/// </summary>
@@ -90,7 +90,7 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 					if (currentUser.Website.IdWebsite == 452)
 					{
 						//TODO: if kuperrealty will implement saml for other sso providers we need to verify provider type here - ConsumerServiceUrl? 
-						var sso = await UserBL.GetSsoLoginCredentialsAsync(SsoProvider.DotLoop);
+						var sso = await AccountBL.GetSSOLoginCredentialsAsync(SSOProvider.DotLoop);
 						if (sso.IsValid)
 						{
 							lastName = sso.LastName;

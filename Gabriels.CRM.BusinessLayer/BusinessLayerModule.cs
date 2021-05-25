@@ -49,11 +49,11 @@ using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.BusinessLayer.Serialization;
 using Gabriels.CRM.BusinessLayer.ServiceProviders;
+using Gabriels.CRM.BusinessLayer.SSOUrlProvider;
 using Gabriels.CRM.BusinessLayer.Tags.Getters;
 using Gabriels.CRM.BusinessLayer.Teams;
 using Gabriels.CRM.BusinessLayer.Templates;
 using Gabriels.CRM.BusinessLayer.TimeZone;
-using Gabriels.CRM.BusinessLayer.Users;
 using Gabriels.CRM.BusinessLayer.Views;
 using Gabriels.CRM.BusinessLayer.Views.Validators;
 using Gabriels.CRM.BusinessLayer.WebsiteSettings;
@@ -136,7 +136,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ListingESByListingESInfoGetter>().As<IListingESByListingESInfoGetter>();
 			builder.RegisterType<MarketingAutomationSettingsBL>().As<IMarketingAutomationSettingsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<PrintManagerBL>().As<IPrintManagerBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<UserBL>().As<IUserBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<SSOUrlProviderBL>().As<ISSOUrlProviderBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 
 			builder.RegisterType<ContactStatusBulkHandlerBL>().As<IContactStatusBulkHandlerBL>();

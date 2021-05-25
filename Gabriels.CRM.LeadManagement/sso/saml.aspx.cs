@@ -7,8 +7,8 @@ using System.Security.Cryptography.X509Certificates;
 using System.Threading;
 using System.Web.UI;
 using System.Web.UI.HtmlControls;
+using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Users;
-using Gabriels.CRM.BusinessLayer.Users;
 
 namespace LeadManagement
 {
@@ -17,7 +17,7 @@ namespace LeadManagement
 		protected HtmlForm IdPFormRedirect;
 		protected HtmlInputText SAMLResponse;
 		protected HtmlInputText RelayState;
-		public IUserBL UserBL { get; set; }
+		public IAccountBL AccountBL { get; set; }
 
 		protected void Page_Load(object sender, EventArgs e)
 		{
@@ -67,7 +67,7 @@ namespace LeadManagement
 							if (currentUser.Website.IdWebsite == 452)
 							{
 								//TODO: if kuperrealty will implement saml for other sso providers we need to verify provider type here - ConsumerServiceUrl? 
-								var sso = await UserBL.GetSsoLoginCredentialsAsync(SsoProvider.DotLoop);
+								var sso = await AccountBL.GetSSOLoginCredentialsAsync(SSOProvider.DotLoop);
 								if (sso.IsValid)
 								{
 									lastName = sso.LastName;

@@ -1,6 +1,6 @@
-﻿namespace Gabriels.CRM.BusinessLayer.Entities.Users
+﻿namespace Gabriels.CRM.BusinessLayer.Entities.SSOUrlProvider
 {
-	public class SsoCredentials
+	public class SSOCredentials
 	{
 		public string Login { get; set; } //toolkitcma loging - seems the same as email address
 		public string UserID { get; set; } //unique agent identifier for toolkitcma

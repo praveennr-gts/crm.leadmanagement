@@ -21,7 +21,6 @@ using System.Web.SessionState;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Lead;
-using Gabriels.CRM.BusinessLayer.Users;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.ajax
@@ -76,9 +75,7 @@ namespace LeadManagement.ajax
 		public ILeadUpdateRequestBL LeadUpdateRequestBL { get; set; }
 		public ILeadStatsBL LeadStatsBL { get; set; }
 		public ILeadBL LeadBL { get; set; }
-		public IUserBL UserBL { get; set; }
-
-
+		
 		/// <inheritdoc />
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -104,7 +101,7 @@ namespace LeadManagement.ajax
 							return new ProcessActionResult
 							{
 								Status = true,
-								Data = new {leadcontext = leadContext, user = await UserBL.GetRenderContextAsync()}
+								Data = new {leadcontext = leadContext, user = await AccountBL.GetRenderContextAsync()}
 							};
 						}
 					}
