@@ -444,3 +444,4 @@ $RECYCLE.BIN/
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
+/Gabriels.CRM.DbUp/Scripts/1.Start/4.6.0/6.17.0
