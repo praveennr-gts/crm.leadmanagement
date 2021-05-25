@@ -340,6 +340,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			try
 			{
+				result["IdAppUser"] = int.Parse(ds.Tables[0].Rows[0]["IdAppUser"].ToString());
 				result["IdAppUserContext"] = int.Parse(ds.Tables[0].Rows[0]["IdAppUserContext"].ToString());
 				result["TemplateHeaderLogo"] = ds.Tables[1].Rows[0]["TemplateHeaderLogo"].ToString();
 			}
