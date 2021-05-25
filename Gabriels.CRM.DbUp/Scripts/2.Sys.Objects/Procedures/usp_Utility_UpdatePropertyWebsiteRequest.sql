@@ -61,7 +61,7 @@ BEGIN
 		FROM Listing_PropertyWebsite A
 		INNER JOIN PropertyWebsiteRequest B ON (
 				A.IdListing = B.IdListing
-				OR REPLACE(A.IdListing, '-offline', '') = B.IdListing
+				OR REPLACE(A.IdListing, '-offline', '') = REPLACE(B.IdListing, '-offline', '')
 				)
 			AND B.IdRequest = @IdRequest
 
@@ -69,7 +69,7 @@ BEGIN
 		FROM Listing_PropertyWebsite A
 		INNER JOIN PropertyWebsiteRequest B ON (
 				A.IdListing = B.IdListing
-				OR REPLACE(A.IdListing, '-offline', '') = B.IdListing
+				OR REPLACE(A.IdListing, '-offline', '') = REPLACE(B.IdListing, '-offline', '')
 				)
 			AND B.IdRequest = @IdRequest
 	END
@@ -91,7 +91,7 @@ BEGIN
 		FROM Listing_PropertyWebsite a
 		INNER JOIN PropertyWebsiteRequest b ON (
 				a.IdListing = b.IdListing
-				OR REPLACE(a.IdListing, '-offline', '') = b.IdListing
+				OR REPLACE(a.IdListing, '-offline', '') = REPLACE(b.IdListing, '-offline', '')
 				)
 			AND b.IdRequest = @IdRequest
 	END
@@ -120,6 +120,7 @@ BEGIN
 			)
 	END
 END
+
 GO
 
 GRANT EXEC
