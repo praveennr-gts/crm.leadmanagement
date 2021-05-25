@@ -19,6 +19,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.ListinDocuments
 		public int IdTask { get; set; }
 		public int IdMkAutomationPackage { get; set; }
 		public string MkAutomationPackageName { get; set; }
-	
+		public int TotalResults { get; set; }
 	}
 }

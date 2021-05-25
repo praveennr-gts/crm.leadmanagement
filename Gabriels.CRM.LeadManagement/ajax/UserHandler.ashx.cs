@@ -613,7 +613,7 @@ namespace LeadManagement.ajax
 						return new ProcessActionResult
 						{
 							Status = false,
-							Message = "Error",
+							Message = "Error updating user",
 							Data = null
 						};
 					}
