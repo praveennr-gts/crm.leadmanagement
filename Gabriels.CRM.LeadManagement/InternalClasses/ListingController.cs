@@ -655,7 +655,7 @@ namespace Gabriels.CRM.LeadManagement
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(new CRMException(
-					$"CRM GetListingRawDataById IdListing[ {idListing} ] Error ", ex));
+					$"CRM GetListingRawDataByIdAsync IdListing[ {idListing} ] Error ", ex));
 			}
 
 			return "{\"Status\":false,\"Data\":null,\"Message\":\"Error\"}";

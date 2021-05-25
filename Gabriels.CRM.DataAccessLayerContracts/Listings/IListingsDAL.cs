@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
@@ -93,5 +94,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 		Task<IEnumerable<ListingDataMultimediaInfo>> GetListingMultimediaAsync(string accountHierarchy, string idListing);
 
 		Task<ListingESInfo> GetRandomListingAsync(string accountHierarchy);
+		Task<InstructionsInfo> GetInstructionsAsync(string idListing);
+		Task<RawXmlDataInfo> GetListingRawDataByIdAsync(string idListing);
+		Task<ListingExpenseInfo> AddListingExpenseAsync(string idListing, DateTime? date, string category,
+			double amount, string comments, string attachments);
 	}
 }

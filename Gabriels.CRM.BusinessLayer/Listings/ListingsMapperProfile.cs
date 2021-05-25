@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+﻿using System;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES;
@@ -6,6 +6,8 @@ using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
+using Nest;
+using Profile = AutoMapper.Profile;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
@@ -63,6 +65,18 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			CreateMap<ListingExtraDataInfo, ListingExtraData>();
 
 			CreateMap<ListingDataMultimediaInfo, ListingDataMultimedia>();
+
+			CreateMap<InstructionsInfo, Instructions>()
+				.ForMember(dst => dst.IfActive,
+					map => map.MapFrom(src =>
+						src.ActivelyShown.Equals("N", StringComparison.CurrentCultureIgnoreCase) ? "No" : "Yes"))
+				.ForMember(dst => dst.IfVacant,
+					map => map.MapFrom(src =>
+						src.ActivelyShown.Equals("N", StringComparison.CurrentCultureIgnoreCase) ? "No" : "Yes"));
+
+			CreateMap<ListingExpenseInfo, ListingExpense>()
+				.ForMember(dst => dst.IdListingExpense, map => map.MapFrom(src => src.IdListingExpense ?? -1))
+				.ForMember(dst => dst.Amount, map => map.MapFrom(src => src.Amount ?? 0));
 		}
 	}
 }

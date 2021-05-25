@@ -1056,7 +1056,7 @@ namespace LeadManagement.ajax
 
 				case AddListingExpense:
 				{
-					var expense = ListingController.AddListingExpense(
+					var expense = await ListingsBL.AddListingExpenseAsync(
 						ActionParameters.GetString("idlisting"),
 						ActionParameters.GetString("Date"),
 						ActionParameters.GetString("Category"),
@@ -1145,7 +1145,7 @@ namespace LeadManagement.ajax
 
 				case GetInstructions:
 				{
-					var instruct = ListingController.GetInstructions(ActionParameters.GetString("idlisting"));
+					var instruct = await ListingsBL.GetInstructionsAsync(ActionParameters.GetString("idlisting"));
 					return new ProcessActionResult
 					{
 						Status = true,
@@ -1748,7 +1748,7 @@ namespace LeadManagement.ajax
 					//TODO: check if this is still used, if it's correct and why it crashes - usp_Listings_GetRawXMLDataById
 					//Invalid object name 'CRM_Listings.dbo.ListingData_RawXML'.
 					return (ProcessActionResult) LeadManagementHelper.Deserialize(
-						ListingController.GetListingRawDataById(ActionParameters.GetString("idlisting")),
+						await ListingsBL.GetListingRawDataByIdAsync(ActionParameters.GetString("idlisting")),
 						typeof(ProcessActionResult));
 				}
 

@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.Common.Entities.Configuration;
@@ -789,6 +791,36 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			var results = await GetListingsAsync(queryContainer, new[] {"account"}, ElasticSearchType.Listings, 0, 1);
 
 			return results.Item2 > 0 ? results.Item1.FirstOrDefault() : new ListingESInfo();
+		}
+
+		public async Task<InstructionsInfo> GetInstructionsAsync(string idListing)
+		{
+			return await QueryFirstOrDefaultAsync<InstructionsInfo>("usp_Listing_GetShowingInstruction", new
+			{
+				IdListing = idListing
+			});
+		}
+
+		public async Task<RawXmlDataInfo> GetListingRawDataByIdAsync(string idListing)
+		{
+			return await QueryFirstOrDefaultAsync<RawXmlDataInfo>("usp_Listings_GetRawXMLDataById", new
+			{
+				IdListing = idListing
+			});
+		}
+
+		public async Task<ListingExpenseInfo> AddListingExpenseAsync(string idListing, DateTime? date, string category, double amount,
+			string comments, string attachments)
+		{
+			return await QueryFirstOrDefaultAsync<ListingExpenseInfo>("usp_Listing_CreateExpense", new
+			{
+				IdListing = idListing,
+				DateCreated = date,
+				Comments = comments,
+				Attachments = attachments,
+				Category = category,
+				Amount = (SqlDbType) amount
+			});
 		}
 
 		private async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsAsync(
