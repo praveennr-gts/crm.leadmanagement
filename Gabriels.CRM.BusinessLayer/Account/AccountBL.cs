@@ -5,6 +5,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Subscriptions;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
@@ -767,5 +768,21 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		}
 
 		#endregion Forgot Password Logic
+
+		public async Task<Agent> GetAgentByIdMLSOrEmailAsync(string idMLS, string email)
+		{
+			var result = await _accountDAL.GetAgentByIdMLSOrEmailAsync(idMLS, email);
+
+			return Mapper.Map<Agent>(result);
+		}
+
+		public async Task<IEnumerable<Subscription>> GetAppUserSubscriptionsAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _accountDAL.GetAppUserSubscriptionsAsync(user.IdAppUser);
+
+			return Mapper.Map<IEnumerable<Subscription>>(result);
+		}
 	}
 }

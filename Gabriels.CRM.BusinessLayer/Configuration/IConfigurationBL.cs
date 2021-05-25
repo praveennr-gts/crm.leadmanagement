@@ -4,6 +4,7 @@ using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
+using Gabriels.CRM.BusinessLayer.Entities.RegistrationCities;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Newtonsoft.Json.Linq;
 
@@ -98,5 +99,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		Task<IEnumerable<LeadType>> GetLeadTypeByContextAsync(ApplicationUser user);
 
 		Task<string> GetMenuLinksAsync();
+
+		Task<IEnumerable<RegistrationCity>> GetRegisterUserCitiesAsync();
 	}
 }

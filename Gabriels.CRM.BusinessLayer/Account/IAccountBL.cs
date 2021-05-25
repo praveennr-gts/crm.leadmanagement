@@ -2,6 +2,7 @@
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Subscriptions;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using System;
 using System.Collections.Generic;
@@ -138,5 +139,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		Task<bool> IsValidResetLinkFromEmailAsync(string resetPasswordToken);
 
 		Task<KeyValuePair<bool, string>> SendForgotPasswordNotificationAsync(string requestHostUrl, string email);
+
+		Task<Agent> GetAgentByIdMLSOrEmailAsync(string idMLS, string email);
+
+		Task<IEnumerable<Subscription>> GetAppUserSubscriptionsAsync();
 	}
 }

@@ -4,6 +4,7 @@ using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+using Gabriels.CRM.DataAccessLayer.Entities.RegistrationCities;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 {
@@ -81,5 +82,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		Task<IEnumerable<LeadTypeInfo>> GetLeadTypeByContextAsync(int idAppUserContext);
 
 		Task<string> GetMenuLinksAsync(string accountHierarchy);
+
+		Task<IEnumerable<RegistrationCityInfo>> GetRegisterUserCitiesAsync();
 	}
 }

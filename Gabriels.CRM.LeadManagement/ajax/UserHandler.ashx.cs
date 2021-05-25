@@ -94,6 +94,10 @@ namespace LeadManagement.ajax
 		private const string GetOfficesByTerm = "GetOfficesByTerm";
 		private const string GetRolesByTerm = "GetRolesByTerm";
 
+		private const string GetAgentByIdMLSOrEmail = "GetAgentByIdMLSOrEmail";
+		private const string GetAppUserSubscriptions = "GetAppUserSubscriptions";
+		private const string RegisterCityHomesUser = "RegisterCityHomesUser";
+
 		public IAccountBL AccountBL { get; set; }
 		public IAdminToolSSOBL AdminToolSingleSignOnBl { get; set; }
 		public IWelcomeCardsBL WelcomeCardsBL { get; set; }
@@ -736,6 +740,18 @@ namespace LeadManagement.ajax
 					};
 				}
 
+				case GetAgentByIdMLSOrEmail:
+					{
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								agent = await AccountBL.GetAgentByIdMLSOrEmailAsync(ActionParameters.GetString("IdMLS"), ActionParameters.GetString("Email"))
+							}
+						};
+					}
+
 				#endregion
 
 				#region Teams
@@ -954,6 +970,20 @@ namespace LeadManagement.ajax
 
 						return actionResult;
 					}
+
+				case GetAppUserSubscriptions:
+					{
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								subscriptions = await AccountBL.GetAppUserSubscriptionsAsync()
+							}
+						};
+					}
+
+
 				#endregion
 
 				#region GetUtilityServiceContext

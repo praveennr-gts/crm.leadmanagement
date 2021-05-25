@@ -9,6 +9,7 @@ using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+using Gabriels.CRM.DataAccessLayer.Entities.RegistrationCities;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
@@ -224,6 +225,11 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 				AccountHierarchy = accountHierarchy
 			});
 			return !string.IsNullOrEmpty(menuLinks) ? menuLinks : string.Empty;
+		}
+
+		public async Task<IEnumerable<RegistrationCityInfo>> GetRegisterUserCitiesAsync()
+		{
+			return await QueryAsync<RegistrationCityInfo>("usp_Configuration_GetRegisterUserCities", new {});
 		}
 	}
 }

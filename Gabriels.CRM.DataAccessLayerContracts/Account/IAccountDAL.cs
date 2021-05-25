@@ -3,6 +3,7 @@ using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using Gabriels.CRM.DataAccessLayer.Entities.Subscriptions;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -129,5 +130,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 		Task<string> GetEmailFromResetLinkAsync(string resetPasswordToken);
 
 		Task SaveResetPasswordRequestAsync(string email, string resetPasswordToken);
+
+		Task<AgentInfo> GetAgentByIdMLSOrEmailAsync(string idMLS, string email);
+
+		Task<IEnumerable<SubscriptionInfo>> GetAppUserSubscriptionsAsync(int idAppUser);
 	}
 }

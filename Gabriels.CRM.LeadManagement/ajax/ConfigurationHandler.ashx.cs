@@ -43,6 +43,7 @@ namespace LeadManagement.ajax
 		private const string GetLevelOfInterest = "GetLevelOfInterest";
 		private const string GetLeadTypeByContext = "GetLeadTypeByContext";
 		private const string GetMenuLinks = "GetMenuLinks";
+		private const string GetRegisterUserCities = "GetRegisterUserCities";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -420,6 +421,17 @@ namespace LeadManagement.ajax
 							}
 						};
 				}
+				case GetRegisterUserCities:
+					{
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								cities = await ConfigurationBL.GetRegisterUserCitiesAsync()
+							}
+						};
+					}
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");
 			}
