@@ -18,6 +18,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.Users;
+using Gabriels.CRM.DataAccessLayer.Entities.SSOUrlProvider;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Account
 {
@@ -1289,7 +1291,57 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			//Assert
 			Assert.IsNotNull(result);
 		}
+		[Test]
+		public async Task Test_GetTempAuthenticationTokenAsync()
+		{
+			var accountDAL = new Mock<IAccountDAL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var authorizationManager = new Mock<IAuthorizationManager>();
 
+			accountDAL.Setup(dal => dal.GetTempAuthenticationTokenAsync(It.IsAny<int>(), It.IsAny<string>()))
+				.Returns(Task.FromResult(string.Empty));
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
+			authorizationManager.Setup(manager => manager.IsUserAuthorized(It.IsAny<string>(), It.IsAny<int?>())).Returns(true);
+
+			var accountBL = new AccountBL(authorizationManager.Object, accountDAL.Object, appUserProvider.Object);
+
+			var result = await accountBL.GetTempAuthenticationTokenAsync(It.IsAny<int>());
+
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetRenderContextAsync()
+		{
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var accountDAL = new Mock<IAccountDAL>();
+
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
+			accountDAL.Setup(dal => dal.GetRenderContextAsync(It.IsAny<int>()))
+				.Returns(Task.FromResult(It.IsAny<IDictionary<string, object>>()));
+
+			var accountBL = new AccountBL(accountDAL.Object, appUserProvider.Object);
+			var result = await accountBL.GetRenderContextAsync();
+
+			Assert.IsNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetSSOLoginCredentialsAsync()
+		{
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var accountDAL = new Mock<IAccountDAL>();
+
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
+			accountDAL.Setup(dal => dal.GetSSOLoginCredentialsAsync(It.IsAny<int>(), It.IsAny<string>()))
+				.Returns(Task.FromResult(new SSOCredentialsInfo()));
+
+			var accountBL = new AccountBL(accountDAL.Object, appUserProvider.Object);
+			var result = await accountBL.GetSSOLoginCredentialsAsync(It.IsAny<SSOProvider>());
+
+			Assert.IsNotNull(result);
+		}
+		
 		[Test]
 		public async Task Test_GetAgentByIdMLSOrEmailAsync()
 		{
