@@ -1425,7 +1425,7 @@ namespace LeadManagement.ajax
 				ExchangeServerPassword = user.ExchangeServerPassword,
 				ExchangeServer = user.ExchangeServer,
 				InstagramUrl = user.InstagramUrl,
-				ContactEmail = user.PrimaryEmail,
+				PrimaryEmail = user.PrimaryEmail,
 				PrimaryPhone = user.PrimaryPhone,
 				MobilePhone = user.MobilePhone,
 				Website = user.WebsiteName,
