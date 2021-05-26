@@ -58,6 +58,7 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 				{
 					//this is not what we worry about as we assume the agent logs into docusign as direct link
 					context.Response.Redirect($"{AuthenticationManager.DefaultLoginPage}?redirectUrl=SSO");
+					context.Response.End();
 				}
 				else
 				{
@@ -134,30 +135,24 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 								</script>
 							</body>
 						</html>");
+					context.Response.Flush();
+					context.Response.End();
 				}
 			}
 			catch (ThreadAbortException threadAbortException)
 			{
 				ExceptionLogger.LogException(new CRMException(
 					"SAML Authentication Handler try/catch block request", threadAbortException));
-				context.Response.Redirect(AuthenticationManager.DefaultLoginPage);
 			}
 			catch (AuthenticationException authenticationException)
 			{
 				ExceptionLogger.LogException(new CRMException(
 					"SAML Authentication Handler try/catch block request", authenticationException));
-				context.Response.Redirect(AuthenticationManager.DefaultLoginPage);
 			}
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(new CRMException(
 					"SAML Authentication Handler try/catch block request", ex));
-				context.Response.Redirect(AuthenticationManager.DefaultLoginPage);
-			}
-			finally
-			{
-				context.Response.Flush();
-				context.Response.End();
 			}
 		}
 	}
