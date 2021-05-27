@@ -1346,6 +1346,17 @@ namespace LeadManagement.ajax
 						};
 					}
 
+					var onlyCheckLimit = ActionParameters.GetBoolOrNull("onlyCheckLimit") ?? false;
+					if (onlyCheckLimit)
+					{
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = "The limit for spam emails was not reached.",
+							Data = new { spamLimitReached = false }
+						};
+					}
+
 					var emailsMarkedAsSpam = await ContactsBL.MarkEmailsAsSpamAsync(emails, isSpam);
 
 					return new ProcessActionResult
