@@ -1013,15 +1013,16 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var timezoneBL = new Mock<ITimeZoneBL>();
 			var md5Hasher = new Mock<IMD5Hasher>();
 			var exchangeServerDAL = new Mock<IEWSDAL>();
+			var authorizationManager = new Mock<IAuthorizationManager>();
 
 			exchangeServerDAL.Setup(dal => dal.ExistsInboxFolder(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).Returns(true);
 
-			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, null, null, exchangeServerDAL.Object);
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, null, null, exchangeServerDAL.Object, authorizationManager.Object);
 
 			//Act
 			var result = accountBL.IsValidExchangeServerAccount(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
 
-			//Assert
+			//AssertS
 			Assert.IsTrue(result);
 		}
 
@@ -1155,14 +1156,15 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var encryptor = new Encryptor();
 			var decryptor = new Decryptor();
 			var ewsDAL = new Mock<IEWSDAL>();
+			var authorizationManager = new Mock<IAuthorizationManager>();
 
 			accountDAL.Setup(dal => dal.GetApplicationUserInfoByEmailAsync(It.IsAny<string>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
 
-			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, encryptor, decryptor, ewsDAL.Object);
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, encryptor, decryptor, ewsDAL.Object, authorizationManager.Object);
 
 			//Act
-			var result = accountBL.GetLoginFromEmailUrl(new ApplicationUser { Website = new Website()});
+			var result = accountBL.GetLoginFromEmailUrl(new ApplicationUser { Website = new Website() });
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -1180,11 +1182,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var encryptor = new Encryptor();
 			var decryptor = new Decryptor();
 			var ewsDAL = new Mock<IEWSDAL>();
+			var authorizationManager = new Mock<IAuthorizationManager>();
 
 			accountDAL.Setup(dal => dal.GetApplicationUserInfoByEmailAsync(It.IsAny<string>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
 
-			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, encryptor, decryptor, ewsDAL.Object);
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, encryptor, decryptor, ewsDAL.Object, authorizationManager.Object);
 
 			//Act
 			var result = accountBL.GetAuthenticationTokenFromEncryptedToken("aD6n5wNAKYyy15H60fnYTo9mjvkkFPMpre5uS4oSJcY=");
@@ -1205,13 +1208,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var encryptor = new Encryptor();
 			var decryptor = new Decryptor();
 			var ewsDAL = new Mock<IEWSDAL>();
+			var authorizationManager = new Mock<IAuthorizationManager>();
 
 			accountDAL.Setup(dal => dal.GetApplicationUserInfoByEmailAsync(It.IsAny<string>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
 
-			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, encryptor, decryptor, ewsDAL.Object);
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, encryptor, decryptor, ewsDAL.Object, authorizationManager.Object);
 
-			var url = accountBL.GetLoginFromEmailUrl(new ApplicationUser {Website = new Website()});
+			var url = accountBL.GetLoginFromEmailUrl(new ApplicationUser { Website = new Website() });
 			//Act
 			var result = accountBL.IsValidLoginFromEmailToken(url.Split(new[] { "login_with_email/" }, StringSplitOptions.RemoveEmptyEntries)[1]);
 
@@ -1290,11 +1294,18 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			//Assert
 			Assert.IsNotNull(result);
 		}
+
 		[Test]
 		public async Task Test_GetTempAuthenticationTokenAsync()
 		{
 			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var timezoneBL = new Mock<ITimeZoneBL>();
+			var md5Hasher = new Mock<IMD5Hasher>();
+			var encryptor = new Encryptor();
+			var decryptor = new Decryptor();
+			var ewsDAL = new Mock<IEWSDAL>();
 			var authorizationManager = new Mock<IAuthorizationManager>();
 
 			accountDAL.Setup(dal => dal.GetTempAuthenticationTokenAsync(It.IsAny<int>(), It.IsAny<string>()))
@@ -1302,7 +1313,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
 			authorizationManager.Setup(manager => manager.IsUserAuthorized(It.IsAny<string>(), It.IsAny<int?>())).Returns(true);
 
-			var accountBL = new AccountBL(authorizationManager.Object, accountDAL.Object, appUserProvider.Object);
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, encryptor, decryptor, ewsDAL.Object, authorizationManager.Object);
 
 			var result = await accountBL.GetTempAuthenticationTokenAsync(It.IsAny<int>());
 

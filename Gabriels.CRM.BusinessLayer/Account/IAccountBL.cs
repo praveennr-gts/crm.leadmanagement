@@ -144,7 +144,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<KeyValuePair<bool, string>> SendForgotPasswordNotificationAsync(string requestHostUrl, string email);
 		Task<string> GetTempAuthenticationTokenAsync(int idAppUserPassed);
-		Task<IDictionary<string, object>> GetRenderContextAsync();
+		Task<Dictionary<string, object>> GetRenderContextAsync();
 		Task<SSOCredentials> GetSSOLoginCredentialsAsync(SSOProvider ssoProvider);
 		
 		Task<Agent> GetAgentByIdMLSOrEmailAsync(string idMLS, string email);
