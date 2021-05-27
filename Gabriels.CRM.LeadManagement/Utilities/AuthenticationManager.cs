@@ -32,7 +32,7 @@ namespace Gabriels.CRM.LeadManagement
 		public const string DefaultLoginPage = "/Login";
 		public const string DefaultLandingPage = "/Dashboard";
 		public const string DefaultResetPasswordPage = "/ResetPassword";
-		public const string DefaultEmailConfirmationPage = "/RequestHandler.ashx?view=Dashboard&status=Emailconfirmed&packageType=";
+		public const string DefaultEmailConfirmationPage = "/RequestHandler.ashx?view=Dashboard&status=EmailConfirmed&packageType=";
 
 		private static readonly ConcurrentDictionary<string, AuthenticatedUser> AuthenticatedUsers =
 			new ConcurrentDictionary<string, AuthenticatedUser>();

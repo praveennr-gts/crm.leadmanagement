@@ -980,7 +980,7 @@ namespace LeadManagement.ajax
 							Status = true,
 							Data = new
 							{
-								subscriptions = await UserBL.GetAppUserPaymentsAsync()
+								userPayments = await UserBL.GetAppUserPaymentsAsync()
 							}
 						};
 					}
