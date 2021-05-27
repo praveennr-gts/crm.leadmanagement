@@ -1328,12 +1328,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
 			accountDAL.Setup(dal => dal.GetRenderContextAsync(It.IsAny<int>()))
-				.Returns(Task.FromResult(It.IsAny<IDictionary<string, object>>()));
+				.Returns(Task.FromResult<IDictionary<string, object>>(new Dictionary<string, object>()));
 
 			var accountBL = new AccountBL(accountDAL.Object, appUserProvider.Object);
 			var result = await accountBL.GetRenderContextAsync();
 
-			Assert.IsNull(result);
+			Assert.IsNotNull(result);
 		}
 
 		[Test]
