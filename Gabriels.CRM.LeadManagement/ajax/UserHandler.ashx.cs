@@ -26,6 +26,7 @@ using Gabriels.CRM.BusinessLayer.SSOUrlProvider;
 
 namespace LeadManagement.ajax
 {
+	using Gabriels.CRM.BusinessLayer.Users;
 	using Gabriels.CRM.Common.Entities.Enums;
 
 	public class UserHandler : AjaxHandler, IReadOnlySessionState
@@ -94,7 +95,7 @@ namespace LeadManagement.ajax
 		private const string GetRolesByTerm = "GetRolesByTerm";
 
 		private const string GetAgentByIdMLSOrEmail = "GetAgentByIdMLSOrEmail";
-		private const string GetAppUserSubscriptions = "GetAppUserSubscriptions";
+		private const string GetAppUserPayments = "GetAppUserPayments";
 		private const string RegisterCityHomesUser = "RegisterCityHomesUser";
 
 		public IAccountBL AccountBL { get; set; }
@@ -108,6 +109,7 @@ namespace LeadManagement.ajax
 		public ILeadStatsBL LeadStatsBL { get; set; }
 		public IMessageCenterBL MessageCenterBL { get; set; }
 		public ISSOUrlProviderBL SSOUrlProviderBL { get; set; }
+		public IUserBL UserBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -971,19 +973,46 @@ namespace LeadManagement.ajax
 						return actionResult;
 					}
 
-				case GetAppUserSubscriptions:
+				case GetAppUserPayments:
 					{
 						return new ProcessActionResult
 						{
 							Status = true,
 							Data = new
 							{
-								subscriptions = await AccountBL.GetAppUserSubscriptionsAsync()
+								subscriptions = await UserBL.GetAppUserPaymentsAsync()
 							}
 						};
 					}
 
+				case RegisterCityHomesUser:
+					{
+						var newAppUser = await UserBL.RegisterCityHomesUserAsync(
+							ActionParameters.GetIntOrNull("IdAgent"),
+							ActionParameters.GetString("Name"),
+							ActionParameters.GetString("Email"),
+							ActionParameters.GetString("Password"),
+							ActionParameters.GetString("Phone"));
 
+						var notificationSent = false;
+
+						if (newAppUser != null)
+						{
+							notificationSent = await AccountBL.SendEmailConfirmationNotification(
+								newAppUser, 
+								ActionParameters.GetIntOrNull("IdPaymentType") ?? 1);
+						}
+
+						return new ProcessActionResult
+						{
+							Status = notificationSent,
+							Message = notificationSent
+								? "Message has been sent!"
+								: newAppUser != null
+									? "Message cannot be sent at this time. Please contact tech support!"
+									: "User couldn't be created!"
+						};
+					}
 				#endregion
 
 				#region GetUtilityServiceContext

@@ -5,7 +5,6 @@ using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.BusinessLayer.Entities.Subscriptions;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
@@ -716,7 +715,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					if (appUser != null)
 					{
 						// generate reset password token and reset password url
-						var resetPasswordToken = GetResetPasswordToken(appUser);
+						var resetPasswordToken = CreateUserToken(appUser);
 						var resetPasswordUrl = GetResetPasswordUrl(string.IsNullOrWhiteSpace(requestHostUrl)
 							? appUser.Website.VelocityWebsiteUrl
 							: requestHostUrl, resetPasswordToken);
@@ -755,9 +754,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		}
 
 		private async Task SaveResetPasswordRequestAsync(string email, string resetPasswordToken)
-			=> await _accountDAL.SaveResetPasswordRequestAsync(email, resetPasswordToken);
+			=> await _accountDAL.AddTokenRequestAsync(email, resetPasswordToken, "Reset Password");
 
-		private string GetResetPasswordToken(ApplicationUser appUser) 
+		private string CreateUserToken(ApplicationUser appUser) 
 			=> _encryptor.EncryptString($"{appUser.Token}|{DateTime.UtcNow}");
 
 		private string GetResetPasswordUrl(string websiteUrl, string resetPasswordToken) 
@@ -891,13 +890,32 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return Mapper.Map<Agent>(result);
 		}
 
-		public async Task<IEnumerable<Subscription>> GetAppUserSubscriptionsAsync()
+		public async Task<bool> SendEmailConfirmationNotification(ApplicationUser appUser, int idPaymentType)
 		{
-			var user = _applicationUserProvider.GetApplicationUser();
+			var userToken = CreateUserToken(appUser);
 
-			var result = await _accountDAL.GetAppUserSubscriptionsAsync(user.IdAppUser);
+			await _accountDAL.AddTokenRequestAsync(appUser.Email, userToken, "Email Confirmation");
 
-			return Mapper.Map<IEnumerable<Subscription>>(result);
+			var renderData = new Dictionary<string, object>
+			{
+				{"name", $"{appUser.FirstName} {appUser.LastName}"},
+				{"packageName", $"{idPaymentType}"},
+				{"emailConfirmationUrl", $"https://{appUser.Website.VelocityWebsiteUrl}/email_confirmation/{userToken}"}
+			};
+
+			var notificationData = new JSSerializer().Serialize(renderData);
+
+			var emailSent = await AddEmailNotificationAsync(
+				appUser.CurrentContext.IdAppUserContext,
+				(int)NotificationType.SignUpNotification,
+				notificationData);
+
+			if (!emailSent)
+			{
+				ExceptionLogger.LogException(new CRMException("The email confirmation was not sent."));
+			}
+
+			return emailSent;
 		}
 	}
 }

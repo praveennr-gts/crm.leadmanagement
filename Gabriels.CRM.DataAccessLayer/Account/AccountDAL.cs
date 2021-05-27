@@ -4,12 +4,10 @@ using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
-using Gabriels.CRM.DataAccessLayer.Entities.Subscriptions;
 using Gabriels.CRM.DataAccessLayer.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
-using Slapper;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -473,9 +471,9 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetResetPasswordRequest", new {resetPasswordToken});
 		}
 
-		public async Task SaveResetPasswordRequestAsync(string email, string resetPasswordToken)
+		public async Task AddTokenRequestAsync(string email, string token, string requestType)
 		{
-			await ExecuteAsync("usp_CRM_CreateResetPasswordRequest", new {email, resetPasswordToken});
+			await ExecuteAsync("usp_CRM_AddTokenRequest", new {email, token, requestType });
 		}
 
 		public async Task<string> GetTempAuthenticationTokenAsync(int idAppUserPassed, string authenticationToken)
@@ -507,11 +505,6 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 		public async Task<AgentInfo> GetAgentByIdMLSOrEmailAsync(string idMLS, string email)
 		{
 			return await QueryFirstOrDefaultAsync<AgentInfo>("usp_CRM_GetAgentByIdMLSOrEmail", new { IdMLS = idMLS, Email = email });
-		}
-
-		public async Task<IEnumerable<SubscriptionInfo>> GetAppUserSubscriptionsAsync(int idAppUser)
-		{
-			return await QueryAsync<SubscriptionInfo>("usp_CRM_GetAppUserSubscriptions", new { IdAppUser = idAppUser });
 		}
 	}
 }

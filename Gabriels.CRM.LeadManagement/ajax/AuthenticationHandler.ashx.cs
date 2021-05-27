@@ -25,6 +25,7 @@ namespace LeadManagement.ajax
 		private const string SendForgotPasswordNotification = "SendForgotPasswordNotification";
 		private const string ViewResetPasswordPage = "ViewResetPasswordPage";
 		private const string UpdatePasswordFromResetPage = "UpdatePasswordFromResetPage";
+		private const string EmailConfirmation = "EmailConfirmation";
 
 		public IAccountBL AccountBL { get; set; }
 
@@ -218,6 +219,27 @@ namespace LeadManagement.ajax
 							}
 					};
 				}
+
+				case EmailConfirmation:
+					{
+						var token = HttpContext.Current.Request.RawUrl.Contains("/email_confirmation/")
+							? HttpContext.Current.Request.RawUrl.Replace("/email_confirmation/", string.Empty)
+							: string.Empty;
+
+						if (!string.IsNullOrWhiteSpace(token))
+						{
+							var idPaymentType = await AccountBL.GetEmailFromResetLinkAsync(token);
+							HttpContext.Current.Response.Redirect(
+								$"{AuthenticationManager.DefaultEmailConfirmationPage}/{token}/{idPaymentType}", true);
+						}
+						else
+						{
+							await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+							{{"error", "Invalid email confirmation link."}}, ViewName.Error);
+						}
+
+						return null;
+					}
 
 				default:
 				{
