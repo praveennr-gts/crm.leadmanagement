@@ -793,10 +793,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return await _accountDAL.GetTempAuthenticationTokenAsync(idAppUserPassed, user.Token);
 		}
 
-		public async Task<IDictionary<string, object>> GetRenderContextAsync()
+		public async Task<Dictionary<string, object>> GetRenderContextAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _accountDAL.GetRenderContextAsync(user.CurrentContext.IdAppUserContext);
+			var result = await _accountDAL.GetRenderContextAsync(user.CurrentContext.IdAppUserContext);
+			return new Dictionary<string, object>(result);
 		}
 
 		public async Task<SSOCredentials> GetSSOLoginCredentialsAsync(SSOProvider ssoProvider)
