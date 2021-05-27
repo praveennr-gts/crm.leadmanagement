@@ -49,7 +49,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
 			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher,
-			IEncryptor encryptor, IDecryptor decryptor, IEWSDAL ewsDAL)
+			IEncryptor encryptor, IDecryptor decryptor, IEWSDAL ewsDAL, IAuthorizationManager authorizationManager)
 		{
 			_accountDAL = accountDAL;
 			_authorizationBL = authorizationBL;
@@ -59,15 +59,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_encryptor = encryptor;
 			_decryptor = decryptor;
 			_ewsDAL = ewsDAL;
-		}
-
-		public AccountBL(IAuthorizationManager authorizationManager, IAccountDAL accountDAL, IApplicationUserProvider applicationUserProvider)
-		{
 			_authorizationManager = authorizationManager;
-			_accountDAL = accountDAL;
-			_applicationUserProvider = applicationUserProvider;
-		}
 
+		}
+	
 		public AccountBL(IAccountDAL accountDAL, IApplicationUserProvider applicationUserProvider)
 		{
 			_accountDAL = accountDAL;
@@ -793,10 +788,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return await _accountDAL.GetTempAuthenticationTokenAsync(idAppUserPassed, user.Token);
 		}
 
-		public async Task<IDictionary<string, object>> GetRenderContextAsync()
+		public async Task<Dictionary<string, object>> GetRenderContextAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _accountDAL.GetRenderContextAsync(user.CurrentContext.IdAppUserContext);
+			var result = await _accountDAL.GetRenderContextAsync(user.CurrentContext.IdAppUserContext);
+			return new Dictionary<string, object>(result);
 		}
 
 		public async Task<SSOCredentials> GetSSOLoginCredentialsAsync(SSOProvider ssoProvider)
