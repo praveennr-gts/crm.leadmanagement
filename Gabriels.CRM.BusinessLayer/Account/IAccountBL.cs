@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.SSOUrlProvider;
 using Gabriels.CRM.BusinessLayer.Entities.Users;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 
 namespace Gabriels.CRM.BusinessLayer.Account
 {
@@ -125,7 +126,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		string GetLoginFromEmailUrl(ApplicationUser appUser);
 
-		string GetAuthenticationTokenFromLoginFromEmailToken(string token);
+		string GetAuthenticationTokenFromEncryptedToken(string token);
+
+		public int? GetIdAppUserFromEncryptedToken(string token);
 
 		bool IsValidLoginFromEmailToken(string token);
 
@@ -146,6 +149,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		
 		Task<Agent> GetAgentByIdMLSOrEmailAsync(string idMLS, string email);
 
-		Task<bool> SendEmailConfirmationNotification(ApplicationUser appUser, int idPaymentType);
+		Task<bool> SendEmailConfirmationNotification(ApplicationUser appUser, PaymentType idPaymentType);
 	}
 }

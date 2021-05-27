@@ -60,5 +60,26 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Users
 			//Assert
 			Assert.IsNotNull(result);
 		}
+
+		[Test]
+		public async Task Test_SetCityHomesUserActiveAsync()
+		{
+			//Arrange
+			var userDAL = new Mock<IUserDAL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser { });
+
+			userDAL.Setup(dal => dal.SetCityHomesUserActiveAsync(It.IsAny<int>()))
+				.Returns(Task.FromResult(1));
+
+			var userBL = new UserBL(userDAL.Object, appUserProvider.Object);
+
+			//Act
+			var result = await userBL.SetCityHomesUserActiveAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsTrue(result);
+		}
 	}
 }

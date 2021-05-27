@@ -2,7 +2,6 @@
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
-using Gabriels.CRM.BusinessLayer.Entities.RegistrationCities;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Interceptors.Attributes;
 using Gabriels.CRM.Common.Serialization;
@@ -455,6 +454,14 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			var result = await _configurationDAL.GetRegisterUserCitiesAsync();
 
 			return Mapper.Map<IEnumerable<RegistrationCity>>(result);
+		}
+
+		public async Task<IEnumerable<PaymentType>> GetPaymentTypesAsync()
+		{
+
+			var result = await _configurationDAL.GetPaymentTypesAsync();
+
+			return Mapper.Map<IEnumerable<PaymentType>>(result);
 		}
 	}
 }

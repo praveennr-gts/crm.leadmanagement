@@ -22,6 +22,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.SSOUrlProvider;
 using Gabriels.CRM.BusinessLayer.Entities.Users;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 
 namespace Gabriels.CRM.BusinessLayer.Account
 {
@@ -647,10 +648,18 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return $"https://{appUser.Website.VelocityWebsiteUrl}/login_with_email/{token}";
 		}
 
-		public string GetAuthenticationTokenFromLoginFromEmailToken(string token)
+		public string GetAuthenticationTokenFromEncryptedToken(string token)
 		{
 			var decryptedParts = _decryptor.DecryptString(token).Split('|');
 			return decryptedParts[0];
+		}
+
+		public int? GetIdAppUserFromEncryptedToken(string token)
+		{
+			var decryptedParts = _decryptor.DecryptString(token).Split('|');
+			return decryptedParts.Length > 1 && int.TryParse(decryptedParts[1], out int idAppUser)
+				? idAppUser
+				: null;
 		}
 
 		public bool IsValidLoginFromEmailToken(string token)
@@ -715,7 +724,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					if (appUser != null)
 					{
 						// generate reset password token and reset password url
-						var resetPasswordToken = CreateUserToken(appUser);
+						var resetPasswordToken = GetResetPasswordToken(appUser);
 						var resetPasswordUrl = GetResetPasswordUrl(string.IsNullOrWhiteSpace(requestHostUrl)
 							? appUser.Website.VelocityWebsiteUrl
 							: requestHostUrl, resetPasswordToken);
@@ -756,8 +765,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private async Task SaveResetPasswordRequestAsync(string email, string resetPasswordToken)
 			=> await _accountDAL.AddTokenRequestAsync(email, resetPasswordToken, "Reset Password");
 
+		private string GetResetPasswordToken(ApplicationUser appUser)
+		=> _encryptor.EncryptString($"{appUser.Token}|{DateTime.UtcNow}");
+
 		private string CreateUserToken(ApplicationUser appUser) 
-			=> _encryptor.EncryptString($"{appUser.Token}|{DateTime.UtcNow}");
+			=> _encryptor.EncryptString($"{appUser.Token}|{appUser.IdAppUser}|{DateTime.UtcNow}");
 
 		private string GetResetPasswordUrl(string websiteUrl, string resetPasswordToken) 
 			=> $"https://{websiteUrl}/reset_password_from_email/{resetPasswordToken}";
@@ -890,7 +902,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return Mapper.Map<Agent>(result);
 		}
 
-		public async Task<bool> SendEmailConfirmationNotification(ApplicationUser appUser, int idPaymentType)
+		public async Task<bool> SendEmailConfirmationNotification(ApplicationUser appUser, PaymentType paymentType)
 		{
 			var userToken = CreateUserToken(appUser);
 
@@ -899,8 +911,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var renderData = new Dictionary<string, object>
 			{
 				{"name", $"{appUser.FirstName} {appUser.LastName}"},
-				{"packageName", $"{idPaymentType}"},
-				{"emailConfirmationUrl", $"https://{appUser.Website.VelocityWebsiteUrl}/email_confirmation/{userToken}"}
+				{"packageName", $"{paymentType.DisplayName}"},
+				{"emailConfirmationUrl", $"https://{appUser.Website.VelocityWebsiteUrl}/email_confirmation/{paymentType.PackageType}/{userToken}"}
 			};
 
 			var notificationData = new JSSerializer().Serialize(renderData);

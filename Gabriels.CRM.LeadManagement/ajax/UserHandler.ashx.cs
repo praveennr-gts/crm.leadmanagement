@@ -998,9 +998,19 @@ namespace LeadManagement.ajax
 
 						if (newAppUser != null)
 						{
+							var paymentType = (await ConfigurationBL.GetPaymentTypesAsync())
+								.Where(p => p.IdPaymentType.Equals(ActionParameters.GetIntOrNull("IdPaymentType") ?? 1))
+								.FirstOrDefault();
+							if (paymentType == null)
+								return new ProcessActionResult
+								{
+									Status = false,
+									Message = "Error getting payment types."
+								};
+
 							notificationSent = await AccountBL.SendEmailConfirmationNotification(
-								newAppUser, 
-								ActionParameters.GetIntOrNull("IdPaymentType") ?? 1);
+								newAppUser,
+								paymentType);
 						}
 
 						return new ProcessActionResult

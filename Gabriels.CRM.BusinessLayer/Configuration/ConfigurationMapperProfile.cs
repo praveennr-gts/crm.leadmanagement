@@ -39,6 +39,11 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			CreateMap<DashboardWidgetsConfigurationInfo, DashboardWidgetsConfiguration>().ReverseMap();
 			
 			CreateMap<AlertTypeInfo, AlertType>().ReverseMap();
+
+			CreateMap<RegistrationCityInfo, RegistrationCity>().ReverseMap();
+
+			CreateMap<PaymentTypeInfo, PaymentType>()
+				.ForMember(dst => dst.PackageType, map => map.MapFrom(src => src.PaymentType.Trim())).ReverseMap();
 		}
 	}
 }

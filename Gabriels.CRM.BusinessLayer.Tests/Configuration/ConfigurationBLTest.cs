@@ -11,12 +11,8 @@ using Moq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
-using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Serialization;
-using Gabriels.CRM.BusinessLayer.Entities.Configuration;
-using System.Linq;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
-using Gabriels.CRM.DataAccessLayer.Entities.RegistrationCities;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 {
@@ -889,6 +885,25 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 
 			//Act
 			var result = configurationBL.GetRegisterUserCitiesAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public void Test_GetPaymentTypesAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			configurationDAL.Setup(dal => dal.GetPaymentTypesAsync()).Returns(Task.FromResult<IEnumerable<PaymentTypeInfo>>(new List<PaymentTypeInfo>()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+
+			//Act
+			var result = configurationBL.GetPaymentTypesAsync();
 
 			//Assert
 			Assert.IsNotNull(result);

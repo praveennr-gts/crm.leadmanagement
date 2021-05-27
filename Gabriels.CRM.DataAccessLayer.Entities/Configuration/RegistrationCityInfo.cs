@@ -1,4 +1,4 @@
-﻿namespace Gabriels.CRM.DataAccessLayer.Entities.RegistrationCities
+﻿namespace Gabriels.CRM.DataAccessLayer.Entities.Configuration
 {
 	public class RegistrationCityInfo
 	{

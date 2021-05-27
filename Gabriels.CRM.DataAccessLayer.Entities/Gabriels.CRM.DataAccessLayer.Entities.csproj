@@ -35,4 +35,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.Common.Entities\Gabriels.CRM.Common.Entities.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Folder Include="RegistrationCities\" />
+  </ItemGroup>
 </Project>

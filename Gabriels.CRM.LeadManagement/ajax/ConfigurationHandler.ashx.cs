@@ -44,6 +44,7 @@ namespace LeadManagement.ajax
 		private const string GetLeadTypeByContext = "GetLeadTypeByContext";
 		private const string GetMenuLinks = "GetMenuLinks";
 		private const string GetRegisterUserCities = "GetRegisterUserCities";
+		private const string GetPaymentTypes = "GetPaymentTypes";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -429,6 +430,17 @@ namespace LeadManagement.ajax
 							Data = new
 							{
 								cities = await ConfigurationBL.GetRegisterUserCitiesAsync()
+							}
+						};
+					}
+				case GetPaymentTypes:
+					{
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								paymentTypes = await ConfigurationBL.GetPaymentTypesAsync()
 							}
 						};
 					}
