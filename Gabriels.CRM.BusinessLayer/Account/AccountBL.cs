@@ -49,7 +49,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
 			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher,
-			IEncryptor encryptor, IDecryptor decryptor, IEWSDAL ewsDAL)
+			IEncryptor encryptor, IDecryptor decryptor, IEWSDAL ewsDAL, IAuthorizationManager authorizationManager)
 		{
 			_accountDAL = accountDAL;
 			_authorizationBL = authorizationBL;
@@ -59,15 +59,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_encryptor = encryptor;
 			_decryptor = decryptor;
 			_ewsDAL = ewsDAL;
-		}
-
-		public AccountBL(IAuthorizationManager authorizationManager, IAccountDAL accountDAL, IApplicationUserProvider applicationUserProvider)
-		{
 			_authorizationManager = authorizationManager;
-			_accountDAL = accountDAL;
-			_applicationUserProvider = applicationUserProvider;
-		}
 
+		}
+	
 		public AccountBL(IAccountDAL accountDAL, IApplicationUserProvider applicationUserProvider)
 		{
 			_accountDAL = accountDAL;
