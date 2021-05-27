@@ -1,10 +1,9 @@
-
-
 DECLARE  @IdAppuser INT
 
 SET @IdAppuser = (SELECT IdAppuser FROM Appuser WHERE Email = 'zwright@christies.com')
 
 BEGIN
+
 UPDATE A
 SET Features = dbo.fn_UpdateConfiguration(Features, 'enableRecentInquiriesWidget', 'false')
 FROM AppUser_Features A
@@ -39,40 +38,28 @@ SET Features = dbo.fn_UpdateConfiguration(Features, 'enableContactInquiriesSecti
 FROM AppUser_Features A
 WHERE IdAppuser = @IdAppuser
 
-
 UPDATE A
-SET Features = dbo.fn_UpdateConfiguration(Features, 'enableRecentInquiriesWidget', 'true')
+SET Features = dbo.fn_UpdateConfiguration(Features, 'enableContactLandlordNavigation', 'false')
 FROM AppUser_Features A
-WHERE IdAppuser <> @IdAppuser
-
-
-UPDATE A
-SET Features = dbo.fn_UpdateConfiguration(Features, 'enableListingMoreButton', 'true')
-FROM AppUser_Features A
-WHERE IdAppuser <> @IdAppuser
+WHERE IdAppuser = @IdAppuser
 
 
 UPDATE A
-SET Features = dbo.fn_UpdateConfiguration(Features, 'enableListingMatchingBuyer', 'true')
+SET Features = dbo.fn_UpdateConfiguration(Features, 'enableContactAddDeal', 'false')
 FROM AppUser_Features A
-WHERE IdAppuser <> @IdAppuser
+WHERE IdAppuser = @IdAppuser
 
 
 UPDATE A
-SET Features = dbo.fn_UpdateConfiguration(Features, 'enableContactLogActivityButton', 'true')
+SET Features = dbo.fn_UpdateConfiguration(Features, 'enableContactAddNote', 'false')
 FROM AppUser_Features A
-WHERE IdAppuser <> @IdAppuser
+WHERE IdAppuser = @IdAppuser
 
 
 UPDATE A
-SET Features = dbo.fn_UpdateConfiguration(Features, 'enableContactNotesSection', 'true')
+SET Features = dbo.fn_UpdateConfiguration(Features, 'enableContactAddEvents', 'false')
 FROM AppUser_Features A
-WHERE IdAppuser <> @IdAppuser
+WHERE IdAppuser = @IdAppuser
 
-
-UPDATE A
-SET Features = dbo.fn_UpdateConfiguration(Features, 'enableContactInquiriesSection', 'true')
-FROM AppUser_Features A
-WHERE IdAppuser <> @IdAppuser
 
 END

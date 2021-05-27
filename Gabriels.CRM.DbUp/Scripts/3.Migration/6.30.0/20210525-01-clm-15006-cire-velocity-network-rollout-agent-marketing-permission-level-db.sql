@@ -28,4 +28,23 @@ SET Configuration = dbo.fn_UpdateConfiguration(Configuration, 'enableContactInqu
 FROM Configuration_Feature A
 GO
 
+UPDATE A
+SET Configuration = dbo.fn_UpdateConfiguration(Configuration, 'enableContactLandlordNavigation', 'true')
+FROM Configuration_Feature A
+GO
+
+UPDATE A
+SET Configuration = dbo.fn_UpdateConfiguration(Configuration, 'enableContactAddDeal', 'true')
+FROM Configuration_Feature A
+GO
+
+UPDATE A
+SET Configuration = dbo.fn_UpdateConfiguration(Configuration, 'enableContactAddNote', 'true')
+FROM Configuration_Feature A
+GO
+
+UPDATE A
+SET Configuration = dbo.fn_UpdateConfiguration(Configuration, 'enableContactAddEvents', 'true')
+FROM Configuration_Feature A
+GO
 
