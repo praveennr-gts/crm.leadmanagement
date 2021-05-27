@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('vw_Report_ListingImpressions_Yearly') IS NOT NULL
-	DROP VIEW vw_Report_ListingImpressions_Yearly
-GO
-CREATE VIEW [dbo].[vw_Report_ListingImpressions_Yearly]
+CREATE OR ALTER VIEW [dbo].[vw_Report_ListingImpressions_Yearly]
 AS
 
 	SELECT
@@ -27,7 +24,7 @@ AS
 	SELECT
 		IdAccountGroup, IdWebsite, IdAccount, IdListing, ReportDate, ListingType, AddrDisplay, ResultPageView_Count,
 		DetailPageView_Count, ClickThroughListingDetail_Count, ClickResultPageView_Percent
-	FROM [172.20.29.29].RE_RENO_CMS_Reports.dbo.Report_ListingLevel_Impressions_Yearly WITH(NOLOCK)
+	FROM [172.20.29.29].RE_RENO_CMS_G3_Reports.dbo.Report_ListingLevel_Impressions_Yearly WITH(NOLOCK)
 
 GO
 

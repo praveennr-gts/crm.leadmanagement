@@ -24,6 +24,7 @@ using System.Net;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.SSOUrlProvider;
 using Gabriels.CRM.Common.Entities.Configuration;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 using ContactType = Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType;
@@ -104,6 +105,7 @@ namespace LeadManagement.ajax
 		public IAccountBL AccountBL { get; set; }
 		public IListingNotesBL ListingNotesBL { get; set; }
 		public ICalendarBL CalendarBL { get; set; }
+		public ISSOUrlProviderBL SSOUrlProviderBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -942,7 +944,7 @@ namespace LeadManagement.ajax
 
 						if (pocketListingFilters.Count > 0)
 						{
-							var context = UserController.GetRenderContext();
+							var context = await AccountBL.GetRenderContextAsync();
 							return new ProcessActionResult
 							{
 								Status = true,

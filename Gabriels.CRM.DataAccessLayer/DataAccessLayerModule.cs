@@ -46,6 +46,7 @@ using Gabriels.CRM.DataAccessLayer.Saml.Dotloop;
 using Gabriels.CRM.DataAccessLayer.Saml.XpressDocs;
 using Gabriels.CRM.DataAccessLayer.ServiceProviders;
 using Gabriels.CRM.DataAccessLayer.Sharing;
+using Gabriels.CRM.DataAccessLayer.SSOUrlProvider;
 using Gabriels.CRM.DataAccessLayer.Teams;
 using Gabriels.CRM.DataAccessLayer.Templates;
 using Gabriels.CRM.DataAccessLayer.Views;
@@ -96,6 +97,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Teams;
 using Gabriels.CRM.DataAccessLayerContracts.Templates;
 using Gabriels.CRM.DataAccessLayerContracts.Views;
 using Gabriels.CRM.DataAccessLayerContracts.WebsiteSettings;
+using Gabriels.CRM.DataAccessLayerContracts.SSOUrlProvider;
 using Gabriels.CRM.DataAccessLayerContracts.Workflows;
 using Module = Autofac.Module;
 
@@ -169,7 +171,8 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<LeadDAL>().As<ILeadDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<PrintManagerDAL>().As<IPrintManagerDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<SharingDAL>().As<ISharingDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<WorkflowDAL>().As<IWorkflowDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);			
+			builder.RegisterType<WorkflowDAL>().As<IWorkflowDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<SSOUrlProviderDAL>().As<ISSOUrlProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			builder.RegisterType<AgentFollowUpContactsGetter>().As<IAgentFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CityRealtyManagerFollowUpContactsGetter>().As<ICityRealtyManagerFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

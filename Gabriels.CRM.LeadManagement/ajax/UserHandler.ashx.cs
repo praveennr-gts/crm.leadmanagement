@@ -22,6 +22,7 @@ using System.Threading.Tasks;
 using System.Web.SessionState;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.SSOUrlProvider;
 
 namespace LeadManagement.ajax
 {
@@ -84,8 +85,6 @@ namespace LeadManagement.ajax
 		private const string GetUtilityServiceContext = "GetUtilityServiceContext";
 		private const string SendSSOLoginData = "SendSSOLoginData";
 		private const string GetCustomerDocumentTypes = "GetCustomerDocumentTypes";
-		private const string CreateAgentBlog = "CreateAgentBlog";
-		private const string GetAgentBlog = "GetAgentBlog";
 		private const string RequestListingSupport = "RequestListingSupport";
 
 		private const string SetHelpVisibility = "SetHelpVisibility";
@@ -104,6 +103,7 @@ namespace LeadManagement.ajax
 		public IListingsBL ListingsBL { get; set; }
 		public ILeadStatsBL LeadStatsBL { get; set; }
 		public IMessageCenterBL MessageCenterBL { get; set; }
+		public ISSOUrlProviderBL SSOUrlProviderBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -576,7 +576,7 @@ namespace LeadManagement.ajax
 				case GetTempAuthenticationToken:
 				{
 					var idAppUser = ActionParameters.GetInt("idAppUser");
-					var tempAuthToken = UserController.GetTempAuthenticationToken(idAppUser);
+					var tempAuthToken = await AccountBL.GetTempAuthenticationTokenAsync(idAppUser);
 					return !string.IsNullOrEmpty(tempAuthToken)
 						? new ProcessActionResult
 						{
@@ -613,7 +613,7 @@ namespace LeadManagement.ajax
 						return new ProcessActionResult
 						{
 							Status = false,
-							Message = "Error",
+							Message = "Error updating user",
 							Data = null
 						};
 					}
@@ -713,7 +713,7 @@ namespace LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new {agentContactInfo = UserController.GetRenderContext()}
+						Data = new {agentContactInfo = await AccountBL.GetRenderContextAsync() }
 					};
 				}
 
@@ -795,7 +795,7 @@ namespace LeadManagement.ajax
 
 				case GetCMSWebsiteRedirect:
 				{
-					var websiteUrl = UserController.GetAgentCMSWebsiteUrl();
+					var websiteUrl = await SSOUrlProviderBL.GetAgentCmsWebsiteUrlAsync();
 					return new ProcessActionResult
 					{
 						Status = !string.IsNullOrEmpty(websiteUrl),
@@ -1035,112 +1035,6 @@ namespace LeadManagement.ajax
 					{
 						Status = true,
 						Data = new {customerDocumentTypes = types.Select(item => new KeyValuePair<string, int>(item.Name, item.IdDocumentType)).ToArray()}
-					};
-				}
-
-				#endregion
-
-				#region AgentBlog
-
-				case CreateAgentBlog:
-				{
-					var idAppUser = ActionParameters.GetInt("IdAppUser");
-					var agentBlog = UserController.GetAgentBlog(idAppUser);
-
-					if (agentBlog.ProcessStatus == 1)
-					{
-						return new ProcessActionResult
-						{
-							Data = new {agentBlog = agentBlog.ToAgentBlogWrapper()},
-							Message = string.Empty,
-							Status = true
-						};
-					}
-					else if (agentBlog.ProcessStatus == -10)
-					{
-						//TODO: I need token by idAppUser
-						var serviceUrl = "http://172.20.3.55:13000/GenerateAgentBlog?token=" +
-						                 agentBlog.AuthenticationToken;
-						var httpWReq = (HttpWebRequest) WebRequest.Create(serviceUrl);
-						httpWReq.Timeout = 300000;
-						httpWReq.Method = "GET";
-						try
-						{
-							var response = (HttpWebResponse) httpWReq.GetResponse();
-							var streamTxt = response.GetResponseStream();
-
-							if (streamTxt != null)
-							{
-								var responseString = new StreamReader(streamTxt).ReadToEnd();
-								var obj = (GenerateAgentStatusResponse) LeadManagementHelper.Deserialize(
-									responseString, typeof(GenerateAgentStatusResponse));
-								if (!obj.Equals(default(GenerateAgentStatusResponse)))
-								{
-									var createBlogStatus = obj.Status;
-									var stat = false;
-									if (createBlogStatus)
-									{
-										stat = UserController.AppendAgentBlogLog(
-											agentBlog.IdAgent, obj.WebsiteUrl,
-											obj.Username, obj.Password);
-									}
-
-									agentBlog = UserController.GetAgentBlog(idAppUser);
-									return createBlogStatus && stat
-										? new ProcessActionResult
-										{
-											Data = new {agentBlog},
-											Message = string.Empty,
-											Status = agentBlog.ProcessStatus == 1
-										}
-										: new ProcessActionResult
-										{
-											Data = new {agentBlog = new AgentBlog(-1)},
-											Message = obj.Message + "[" + obj.TimeStamp + "]",
-											Status = false
-										};
-								}
-							}
-
-							return new ProcessActionResult
-							{
-								Status = false,
-								Data = new {agentBlog = new AgentBlog(-1)},
-								Message = "Service Error Setting Up Agent Blog - No Response Stream"
-							};
-						}
-						catch (Exception ex)
-						{
-							ExceptionLogger.LogException(new CRMException(
-								$"CRM GetHTTPResponse to generate AgentBlog  IdAppUser[ {idAppUser} ] Error ", ex));
-							return new ProcessActionResult
-							{
-								Data = new {agentBlog = new AgentBlog(-1)},
-								Message = "Service Error Setting Up Agent Blog",
-								Status = false
-							};
-						}
-					}
-					else
-					{
-						return new ProcessActionResult
-						{
-							Data = new {agentBlog = new AgentBlog(-1)},
-							Message = "Service Error Setting Up Agent Blog",
-							Status = false
-						};
-					}
-				}
-
-				case GetAgentBlog:
-				{
-					var idAppUser = ActionParameters.GetInt("IdAppUser");
-					var agentBlog = UserController.GetAgentBlog(idAppUser);
-					return new ProcessActionResult
-					{
-						Data = new {agentBlog = agentBlog.ToAgentBlogWrapper()},
-						Message = string.Empty,
-						Status = true
 					};
 				}
 
@@ -1425,7 +1319,7 @@ namespace LeadManagement.ajax
 				ExchangeServerPassword = user.ExchangeServerPassword,
 				ExchangeServer = user.ExchangeServer,
 				InstagramUrl = user.InstagramUrl,
-				ContactEmail = user.PrimaryEmail,
+				PrimaryEmail = user.PrimaryEmail,
 				PrimaryPhone = user.PrimaryPhone,
 				MobilePhone = user.MobilePhone,
 				Website = user.WebsiteName,

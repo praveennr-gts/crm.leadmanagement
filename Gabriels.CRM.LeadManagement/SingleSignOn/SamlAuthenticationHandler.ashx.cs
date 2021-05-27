@@ -5,23 +5,43 @@ using System.Collections.Generic;
 using System.Security.Authentication;
 using System.Security.Cryptography.X509Certificates;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Users;
+using LeadManagement.Base;
 
 namespace Gabriels.CRM.LeadManagement.SingleSignOn
 {
 	/// <summary>
 	/// Summary description for SamlAuthenticationHandler
 	/// </summary>
-	public class SamlAuthenticationHandler : IHttpHandler, IRequiresSessionState
+	public class SamlAuthenticationHandler : BaseHttpTaskAsyncHandler, IRequiresSessionState
 	{
 		/// <summary>
 		/// When overridden in a derived class, gets a value that indicates whether the task handler class instance can be reused for another asynchronous task.
 		/// </summary>
 		/// <returns>true if the handler can be reused; otherwise, false.  The default is false.</returns>
-		public bool IsReusable => true;
+		public override bool IsReusable => true;
 
-		public void ProcessRequest(HttpContext context)
+		public IAccountBL AccountBL { get; set; }
+		/// <summary>
+		/// When overridden in a derived class, provides code that handles a synchronous task.
+		/// </summary>
+		/// <param name="context">The HTTP context.</param>
+		/// <exception cref="T:System.NotSupportedException">The method is implemented but does not provide any default handling for synchronous tasks.</exception>
+		public override void ProcessRequest(HttpContext context)
+		{
+			throw new Exception("The ProcessRequest method has no implementation.");
+		}
+
+		/// <summary>
+		/// When overridden in a derived class, provides code that handles an asynchronous task.
+		/// </summary>
+		/// <returns>The asynchronous task.</returns>
+		/// <param name="context">The HTTP context.</param>
+		public override async Task ProcessRequestAsync(HttpContext context)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 
@@ -58,6 +78,7 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 				{
 					//this is not what we worry about as we assume the agent logs into docusign as direct link
 					context.Response.Redirect($"{AuthenticationManager.DefaultLoginPage}?redirectUrl=SSO");
+					context.Response.End();
 				}
 				else
 				{
@@ -70,7 +91,7 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 					if (currentUser.Website.IdWebsite == 452)
 					{
 						//TODO: if kuperrealty will implement saml for other sso providers we need to verify provider type here - ConsumerServiceUrl? 
-						var sso = UserController.GetSSOLoginCredentials(SSOProvider.DotLoop);
+						var sso = await AccountBL.GetSSOLoginCredentialsAsync(SSOProvider.DotLoop);
 						if (sso.IsValid)
 						{
 							lastName = sso.LastName;
@@ -134,30 +155,24 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 								</script>
 							</body>
 						</html>");
+					context.Response.Flush();
+					context.Response.End();
 				}
 			}
 			catch (ThreadAbortException threadAbortException)
 			{
 				ExceptionLogger.LogException(new CRMException(
 					"SAML Authentication Handler try/catch block request", threadAbortException));
-				context.Response.Redirect(AuthenticationManager.DefaultLoginPage);
 			}
 			catch (AuthenticationException authenticationException)
 			{
 				ExceptionLogger.LogException(new CRMException(
 					"SAML Authentication Handler try/catch block request", authenticationException));
-				context.Response.Redirect(AuthenticationManager.DefaultLoginPage);
 			}
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(new CRMException(
 					"SAML Authentication Handler try/catch block request", ex));
-				context.Response.Redirect(AuthenticationManager.DefaultLoginPage);
-			}
-			finally
-			{
-				context.Response.Flush();
-				context.Response.End();
 			}
 		}
 	}
