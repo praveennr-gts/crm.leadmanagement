@@ -370,11 +370,12 @@ namespace LeadManagement.ajax
 						var idEmailTemplateType = ActionParameters.GetIntOrNull("type");
 						var recordsFrom = ActionParameters.GetIntOrNull("from");
 						var recordsTo = ActionParameters.GetIntOrNull("to");
+						var isShared = ActionParameters.GetIntOrNull("isShared");
 
 						var emailTemplates = await TemplatesBL.GetEmailTemplatesAsync(
 							idEmailTemplateType ?? 20,
 							ActionParameters.GetString("searchTerm"),
-							ActionParameters.GetBoolOrNull("isShared"),
+							isShared != null ? isShared != 0: default(bool?),
 							ActionParameters.GetIntOrNull("idEmailTemplateGroup"),
 							recordsFrom ?? 0,
 							recordsTo ?? 50);
