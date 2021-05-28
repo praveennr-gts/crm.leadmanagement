@@ -764,11 +764,7 @@ BEGIN
 		,AccountLogo = 'https://s3.amazonaws.com/xcelerate.xcelerate-us/logos/custom/Cire/CIRE-Seattle-logo-black-background-300x300.jpg'
 	WHERE ClientIdWebSite = 617
 		AND IdAccount = 83872
-		AND IdAccountGroup = 170
-
-	UPDATE Cache_ParentAccounts_IN
-	SET localsiteURL = ISNULL(REPLACE(REPLACE(REPLACE(localsiteURL, 'http://', ''), 'https://', ''), 'www.', ''), '')
-	WHERE IdWebsite = 170
+		AND IdAccountGroup = 170	
 
 	UPDATE A
 	SET A.PrimaryContactEmail = B.EmailAddress
@@ -798,6 +794,10 @@ BEGIN
 			,607
 			,617
 			)
+
+    UPDATE Cache_ParentAccounts_IN
+	SET localsiteURL = ISNULL(REPLACE(REPLACE(REPLACE(localsiteURL, 'http://', ''), 'https://', ''), 'www.', ''), '')
+	WHERE IdWebsite = 170
 
 	UPDATE Cache_ParentAccounts_IN
 	SET IdWebsite = 526
