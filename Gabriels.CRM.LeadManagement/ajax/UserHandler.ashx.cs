@@ -95,7 +95,7 @@ namespace LeadManagement.ajax
 		private const string GetRolesByTerm = "GetRolesByTerm";
 
 		private const string GetAgentByIdMLSOrEmail = "GetAgentByIdMLSOrEmail";
-		private const string GetAppUserPayments = "GetAppUserPayments";
+		private const string GetAppUserRecurringPayments = "GetAppUserRecurringPayments";
 		private const string RegisterCityHomesUser = "RegisterCityHomesUser";
 
 		public IAccountBL AccountBL { get; set; }
@@ -973,14 +973,14 @@ namespace LeadManagement.ajax
 						return actionResult;
 					}
 
-				case GetAppUserPayments:
+				case GetAppUserRecurringPayments:
 					{
 						return new ProcessActionResult
 						{
 							Status = true,
 							Data = new
 							{
-								userPayments = await UserBL.GetAppUserPaymentsAsync()
+								userRecurringPayments = await UserBL.GetAppUserRecurringPaymentsAsync()
 							}
 						};
 					}

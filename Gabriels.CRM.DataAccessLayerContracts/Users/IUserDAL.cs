@@ -10,7 +10,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Users
 	[Intercept(InterceptorService.Security)]
 	public interface IUserDAL
 	{
-		Task<IEnumerable<PaymentInfo>> GetAppUserPaymentsAsync(int idAppUser);
+		Task<IEnumerable<PaymentInfo>> GetAppUserRecurringPaymentsAsync(int idAppUser);
 
 		Task<ApplicationUserInfo> RegisterCityHomesUserAsync(int? idAgent, string name, string email, string password, string phone);
 

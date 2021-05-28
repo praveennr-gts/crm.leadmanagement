@@ -10,7 +10,7 @@ namespace Gabriels.CRM.BusinessLayer.Users
 	[Intercept(InterceptorService.Security)]
 	public interface IUserBL
 	{
-		Task<IEnumerable<Payment>> GetAppUserPaymentsAsync();
+		Task<IEnumerable<Payment>> GetAppUserRecurringPaymentsAsync();
 
 		Task<ApplicationUser> RegisterCityHomesUserAsync(int? idAgent, string name, string email, string password, string phone);
 

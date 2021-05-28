@@ -28,13 +28,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Users
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser {});
 
-			userDAL.Setup(dal => dal.GetAppUserPaymentsAsync(It.IsAny<int>()))
+			userDAL.Setup(dal => dal.GetAppUserRecurringPaymentsAsync(It.IsAny<int>()))
 				.Returns(Task.FromResult((IEnumerable<PaymentInfo>)new List<PaymentInfo>()));
 
 			var userBL = new UserBL(userDAL.Object, appUserProvider.Object);
 
 			//Act
-			var result = await userBL.GetAppUserPaymentsAsync();
+			var result = await userBL.GetAppUserRecurringPaymentsAsync();
 
 			//Assert
 			Assert.IsNotNull(result);
