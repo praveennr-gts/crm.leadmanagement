@@ -12,7 +12,7 @@ BEGIN
 	SELECT DISTINCT a.idcampaign
 	INTO #Top50Campaign
 	FROM Process_ListingAlert a
-	INNER JOIN ListingAlert_Data b ON a.IdCampaign = b.IdCampaign
+	INNER JOIN ListingAlert_Data b ON a.IdCampaign = b.IdCampaign OR a.MatchListing = 0
 	INNER JOIN (
 		SELECT DISTINCT TOP 50 c.IdCampaign
 		FROM Process_ListingAlert c
@@ -243,9 +243,9 @@ BEGIN
 		,b.IdMLS
 		,b.Region
 	FROM Process_ListingAlert a
-	INNER JOIN ListingAlert_Data b ON a.IdCampaign = b.IdCampaign
 	INNER JOIN ListingAlerts la ON a.IdCampaign = la.IdCampaign
-	INNER JOIN (
+	LEFT JOIN ListingAlert_Data b ON a.IdCampaign = b.IdCampaign
+	LEFT JOIN (
 		SELECT IdCampaign
 			,COUNT(*) NoOfListings
 		FROM ListingAlert_Data
