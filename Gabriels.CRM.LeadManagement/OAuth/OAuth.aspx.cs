@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Text;
+using System.Threading.Tasks;
 using System.Web;
 using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Account;
@@ -39,7 +40,7 @@ namespace LeadManagement
 					return;
 				}
 
-				var oauthSyncConfiguration = GetOAuthSyncConfiguration();
+				var oauthSyncConfiguration = await GetOAuthSyncConfiguration();
 				var currentUser = AuthenticationManager.CurrentUser;
 				var userState = Request["state"];
 				if (!string.IsNullOrEmpty(userState))
@@ -207,16 +208,20 @@ namespace LeadManagement
 				string.Equals((Request.Headers[ProtocolHeader] ?? string.Empty).Trim(), "https",
 					StringComparison.InvariantCultureIgnoreCase);
 
-		private OAuthSyncConfiguration GetOAuthSyncConfiguration()
+		private async Task<OAuthSyncConfiguration> GetOAuthSyncConfiguration()
 		{
 			switch (Action)
 			{
 				case PageAction.BuysideOAuth:
 					return LeadManagementHelper.BuySideSSOConfiguration;
 				case PageAction.GoogleOAuth:
-					return LeadManagementHelper.GoogleSyncConfiguration;
+					return (OAuthSyncConfiguration)LeadManagementHelper.Deserialize(
+						await ConfigurationBL.GetGoogleSyncConfigurationAsync(),
+						typeof(OAuthSyncConfiguration));
 				default:
-					return LeadManagementHelper.Office365SyncConfiguration;
+					return (OAuthSyncConfiguration)LeadManagementHelper.Deserialize(
+						await ConfigurationBL.GetOffice365SyncConfigurationAsync(),
+						typeof(OAuthSyncConfiguration));
 			}
 		}
 	}
