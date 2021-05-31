@@ -99,6 +99,10 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		Task<string> GetMenuLinksAsync();
 
+		Task<string> GetOffice365SyncConfigurationAsync();
+
+		Task<string> GetGoogleSyncConfigurationAsync();
+		
 		Task<IEnumerable<RegistrationCity>> GetRegisterUserCitiesAsync();
 
 		Task<IEnumerable<PaymentType>> GetPaymentTypesAsync();

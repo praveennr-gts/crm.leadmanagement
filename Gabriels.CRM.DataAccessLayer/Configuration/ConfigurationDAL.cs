@@ -220,6 +220,22 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			return !string.IsNullOrEmpty(menuLinks) ? menuLinks : string.Empty;
 		}
 
+		public async Task<string> GetOffice365SyncConfigurationAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<string>("usp_Configuration_GetOffice365SyncByIdWebsite", new
+			{
+				IdWebsite = idWebsite
+			});
+		}
+
+		public async Task<string> GetGoogleSyncConfigurationAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<string>("usp_Configuration_GetGoogleSyncByIdWebsite", new
+			{
+				IdWebsite = idWebsite
+			});
+		}
+		
 		public async Task<IEnumerable<RegistrationCityInfo>> GetRegisterUserCitiesAsync()
 		{
 			return await QueryAsync<RegistrationCityInfo>("usp_Configuration_GetRegisterUserCities", new {});

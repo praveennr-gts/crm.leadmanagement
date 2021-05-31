@@ -196,8 +196,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task UpdateContactSharedAgentAsync(int idAppUserContext, int idContact, IEnumerable<IntValueInfo> sharedIdAppUsers);
 
-		Task<IEnumerable<AgentInfo>> GetContactSharedAgentsByIdContact(int idAppUserContext, int idContact);
-
 		Task<IEnumerable<AgentInfo>> GetAgentsDetailsBySharedIdAppUsersAsync(int idAppUser, IEnumerable<IntValueInfo> sharedIdAppUsers);
 
 		Task AddUpdateContactListingPreference(int idContact, string preferenceType, ListingPreferenceInfo listingPreferenceInfo);

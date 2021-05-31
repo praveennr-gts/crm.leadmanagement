@@ -82,6 +82,10 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 
 		Task<string> GetMenuLinksAsync(string accountHierarchy);
 
+		Task<string> GetOffice365SyncConfigurationAsync(int idWebsite);
+
+		Task<string> GetGoogleSyncConfigurationAsync(int idWebsite);
+		
 		Task<IEnumerable<RegistrationCityInfo>> GetRegisterUserCitiesAsync();
 
 		Task<IEnumerable<PaymentTypeInfo>> GetPaymentTypesAsync();
