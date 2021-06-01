@@ -636,21 +636,21 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			#region "delete" contact only from Shared Agents when EnableSharing Contacts is true and isAdmin == false
 
-			// delete contact when shared contact with agents
-			var enableSharingContacts = _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableSharingContacts);
-
 			var userHasClearingCenterOrCityRealtyBehaviour = _authorizationManager.UserHasClearingCenterManagerBehaviour
 				|| _authorizationManager.UserHasClearingCenterConsultantBehaviour
 				|| _authorizationManager.UserHasCityRealtyManagerBehaviour
 				|| _authorizationManager.UserHasCityRealtyConsultantBehaviour;
 
 			// check if the logged-in user is the owner, otherwise don't delete the contact
-			if (enableSharingContacts && !userHasClearingCenterOrCityRealtyBehaviour && user.IsAgent && string.Compare(user.CurrentContext.IdAgent, 
+			if (!userHasClearingCenterOrCityRealtyBehaviour && user.IsAgent && string.Compare(user.CurrentContext.IdAgent, 
 					contact.IdAgent, StringComparison.OrdinalIgnoreCase) != 0 && !isAdminMode)
 			{
 				var sharedIdAppUsers = contact.SharedIdAppUsers;
 				if (!sharedIdAppUsers.Any())
 				{
+					//update SharedIdAppUsers only on es
+					await UpdateContactSharedAgentAsync(idContact,
+						HelperMethods.ConvertFromIntListToIntValueList(sharedIdAppUsers), false);
 					return false;
 				}
 
@@ -667,6 +667,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				}
 				else
 				{
+					//update SharedIdAppUsers only on es
+					await UpdateContactSharedAgentAsync(idContact,
+						HelperMethods.ConvertFromIntListToIntValueList(sharedIdAppUsers), false);
 					return false;
 				}
 			}
