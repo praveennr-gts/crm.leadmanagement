@@ -163,7 +163,6 @@ BEGIN
 	SELECT SCOPE_IDENTITY() AS IdListing
 END
 GO
-
 GRANT EXEC
 	ON [dbo].[usp_Listing_CreatePocketListing]
 	TO [CRM]
