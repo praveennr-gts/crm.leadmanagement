@@ -127,7 +127,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<IEnumerable<ActivityType>> GetActivityTypesAsync(bool isCustomer, bool isCompanyLead, string idTeam = null);
 
-		Task UpdateContactSharedAgentAsync(int idContact, IEnumerable<IntValue> idAppUsers);
+		Task UpdateContactSharedAgentAsync(int idContact, IEnumerable<IntValue> idAppUsers, bool updateDB = true);
 
 		Task<IEnumerable<Agent>> GetAgentsDetailsBySharedIdAppUsersAsync(IEnumerable<IntValue> idAppUsers);
 
