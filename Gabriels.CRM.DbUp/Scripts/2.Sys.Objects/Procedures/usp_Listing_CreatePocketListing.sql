@@ -39,7 +39,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_CreatePocketListing] @IdAppUserCont
 	,@LotSize NVARCHAR(100) = NULL
 	,@OpenHouseDate NVARCHAR(300) = NULL
 	,@OpenHouseDate2 NVARCHAR(300) = NULL
-	,@UnitAptId NVARCHAR(300)  = NULL
+	,@UnitAptId NVARCHAR(300) = NULL
 AS
 BEGIN
 	DECLARE @AccountHierarchy NVARCHAR(200)
@@ -64,7 +64,7 @@ BEGIN
 
 	IF @RecordType = 2
 	BEGIN
-		SET @IdAgent = @IdWebsite + '-a-' + @IdAgent
+		SET @IdAgent = CONVERT(VARCHAR, @IdWebsite) + '-a-' + @IdAgent
 	END
 	ELSE
 	BEGIN
@@ -111,9 +111,9 @@ BEGIN
 		,CommentsAlternative
 		,AdvertiserName
 		,LotSize
-		,OpenHouseDate  
+		,OpenHouseDate
 		,OpenHouseDate2
-        ,UnitAptId 
+		,UnitAptId
 		)
 	VALUES (
 		@IdAccountGroup
@@ -153,11 +153,11 @@ BEGIN
 		,GETDATE()
 		,GETDATE()
 		,@CommentsAlternative
-	    ,@AdvertiserName
-	    ,@LotSize
-	    ,@OpenHouseDate
-	    ,@OpenHouseDate2
-	    ,@UnitAptId
+		,@AdvertiserName
+		,@LotSize
+		,@OpenHouseDate
+		,@OpenHouseDate2
+		,@UnitAptId
 		)
 
 	SELECT SCOPE_IDENTITY() AS IdListing
@@ -165,5 +165,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_Listing_CreatePocketListing
-	TO [crm]
+	ON [dbo].[usp_Listing_CreatePocketListing]
+	TO [CRM]
