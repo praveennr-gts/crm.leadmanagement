@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_Listing_GetListingDocument] @IdListing VARCHAR(50) = NULL
+CREATE	OR ALTER PROCEDURE [dbo].[usp_Listing_GetListingDocument] @IdListing VARCHAR(50) = NULL
 	,@IdAppUser INT
 	,@IdAgents NVarCharTVP READONLY
 	,@IdDocumentType INT = NULL
@@ -79,7 +76,7 @@ BEGIN
 	DECLARE @ListingDocumentsResults AS TABLE (
 		RowNo INT Identity(1, 1)
 		,IdDocument INT
-		,IdListing VARCHAR(30)
+		,IdListing VARCHAR(100)
 		,IdDocumentTemplate VARCHAR(20)
 		,IdDocumentType INT
 		,DocumentName VARCHAR(500)
