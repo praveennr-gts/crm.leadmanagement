@@ -648,9 +648,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				var sharedIdAppUsers = contact.SharedIdAppUsers;
 				if (!sharedIdAppUsers.Any())
 				{
-					//update SharedIdAppUsers only on es
-					await UpdateContactSharedAgentAsync(idContact,
-						HelperMethods.ConvertFromIntListToIntValueList(sharedIdAppUsers), false);
 					return false;
 				}
 
@@ -667,9 +664,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				}
 				else
 				{
-					//update SharedIdAppUsers only on es
-					await UpdateContactSharedAgentAsync(idContact,
-						HelperMethods.ConvertFromIntListToIntValueList(sharedIdAppUsers), false);
 					return false;
 				}
 			}
@@ -835,7 +829,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				}
 
 				var sharedIdAppUsers = contact.SharedIdAppUsers;
-				var sharedIdAppUsersUpdatedOnES = false;
 				if (sharedIdAppUsers.Any())
 				{
 					//delete IdAppUser from SharedIdAppUsers in the db
@@ -848,7 +841,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 						//update SharedIdAppUsers for both db and es
 						await UpdateContactSharedAgentAsync(contact.IdContact,
 							HelperMethods.ConvertFromIntListToIntValueList(sharedIdAppUsers));
-						sharedIdAppUsersUpdatedOnES = true;
 					}
 					else
 					{
@@ -858,12 +850,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				else
 				{
 					unsharedContacts.Add(contact);
-				}
-				if (!sharedIdAppUsersUpdatedOnES)
-				{
-					//update SharedIdAppUsers only on es
-					await UpdateContactSharedAgentAsync(contact.IdContact,
-						HelperMethods.ConvertFromIntListToIntValueList(sharedIdAppUsers), false);
 				}
 			}
 
@@ -1750,7 +1736,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<IEnumerable<ActivityType>>(result);
 		}
 
-		public async Task UpdateContactSharedAgentAsync(int idContact, IEnumerable<IntValue> idAppUsers, bool updateDB = true)
+		public async Task UpdateContactSharedAgentAsync(int idContact, IEnumerable<IntValue> idAppUsers)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			if (idContact < 0)
@@ -1760,10 +1746,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var sharedIdAppUsers = Mapper.Map<IEnumerable<IntValueInfo>>(idAppUsers);
 			var sharedIdAppUsersList = sharedIdAppUsers.ToList();
-			if (updateDB)
-			{
-				await _contactsDAL.UpdateContactSharedAgentAsync(user.CurrentContext.IdAppUserContext, idContact, sharedIdAppUsersList);
-			}
+			await _contactsDAL.UpdateContactSharedAgentAsync(user.CurrentContext.IdAppUserContext, idContact, sharedIdAppUsersList);
 
 			var sharedIdAppUsersESList = sharedIdAppUsersList.Select(i => i.Value).ToList();
 			try
