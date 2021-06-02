@@ -13,7 +13,7 @@ BEGIN
 	SET @DefaultGoogleSyncKey = (SELECT [Key] FROM Configuration_GoogleSync WHERE IdWebsite = 0)
 
 	SELECT DISTINCT a.AuthenticationToken
-		,CASE WHEN (cgs.IdWebsite IS NULL) THEN @DefaultGoogleSyncKey ELSE cgs.[key] END
+		,CASE WHEN (cgs.IdWebsite IS NULL) THEN @DefaultGoogleSyncKey ELSE cgs.[key] END AS GoogleSyncRefreshToken
 		,dbo.udf_CRM_GetEnvironmentVariable('GoogleSyncConfiguration') AS GoogleSyncConfiguration
 	FROM dbo.AppUser a WITH (NOLOCK)
 	INNER JOIN dbo.AppUser_GoogleSync b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
