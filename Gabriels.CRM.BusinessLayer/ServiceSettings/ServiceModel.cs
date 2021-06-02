@@ -56,7 +56,7 @@ namespace Gabriels.CRM.BusinessLayer.ServiceSettings
 				OpenTimeout = TimeSpan.FromMinutes(serviceModel.BindingSettings.OpenTimeout),
 				ReceiveTimeout = TimeSpan.FromMinutes(serviceModel.BindingSettings.ReceiveTimeout),
 				SendTimeout = TimeSpan.FromMinutes(serviceModel.BindingSettings.SendTimeout),
-				HostNameComparisonMode = serviceModel.BindingSettings.HostNameComparisonMode,
+				//HostNameComparisonMode = serviceModel.BindingSettings.HostNameComparisonMode,
 				MaxBufferPoolSize = serviceModel.BindingSettings.MaxBufferPoolSize,
 				MaxReceivedMessageSize = serviceModel.BindingSettings.MaxReceivedMessageSize,
 				ReaderQuotas = new XmlDictionaryReaderQuotas
@@ -86,7 +86,7 @@ namespace Gabriels.CRM.BusinessLayer.ServiceSettings
 				SendTimeout = TimeSpan.FromMinutes(serviceModel.BindingSettings.SendTimeout),
 				TransactionFlow = serviceModel.BindingSettings.TransactionFlow,
 				TransferMode = serviceModel.BindingSettings.TransferMode,
-				HostNameComparisonMode = serviceModel.BindingSettings.HostNameComparisonMode,
+				//HostNameComparisonMode = serviceModel.BindingSettings.HostNameComparisonMode,
 				ListenBacklog = serviceModel.BindingSettings.ListenBacklog,
 				MaxBufferPoolSize = serviceModel.BindingSettings.MaxBufferPoolSize,
 				MaxBufferSize = serviceModel.BindingSettings.MaxBufferSize,
@@ -118,7 +118,7 @@ namespace Gabriels.CRM.BusinessLayer.ServiceSettings
 				ReceiveTimeout = TimeSpan.FromMinutes(serviceModel.BindingSettings.ReceiveTimeout),
 				SendTimeout = TimeSpan.FromMinutes(serviceModel.BindingSettings.SendTimeout),
 				TransactionFlow = serviceModel.BindingSettings.TransactionFlow,
-				HostNameComparisonMode = serviceModel.BindingSettings.HostNameComparisonMode,
+				//HostNameComparisonMode = serviceModel.BindingSettings.HostNameComparisonMode,
 				MaxBufferPoolSize = serviceModel.BindingSettings.MaxBufferPoolSize,
 				MaxReceivedMessageSize = serviceModel.BindingSettings.MaxReceivedMessageSize,
 				ReaderQuotas = new XmlDictionaryReaderQuotas

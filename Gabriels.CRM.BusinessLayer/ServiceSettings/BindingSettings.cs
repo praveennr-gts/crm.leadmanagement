@@ -64,11 +64,11 @@ namespace Gabriels.CRM.BusinessLayer.ServiceSettings
 		[XmlElement(ElementName = "transactionProtocol")]
 		public String TransactionProtocol { get; set; }
 
-		/// <summary>
-		/// Gets or sets a value that indicates whether the hostname is used to reach the service when matching the URI.
-		/// </summary>
-		[XmlElement(ElementName = "hostNameComparisonMode")]
-		public HostNameComparisonMode HostNameComparisonMode { get; set; }
+		///// <summary>
+		///// Gets or sets a value that indicates whether the hostname is used to reach the service when matching the URI.
+		///// </summary>
+		//[XmlElement(ElementName = "hostNameComparisonMode")]
+		//public HostNameComparisonMode HostNameComparisonMode { get; set; }
 
 		/// <summary>
 		/// Gets or sets the maximum number of queued connection requests that can be pending.
@@ -115,7 +115,7 @@ namespace Gabriels.CRM.BusinessLayer.ServiceSettings
 			OpenTimeout = 1;
 			ReceiveTimeout = 1;
 			SendTimeout = 1;
-			HostNameComparisonMode = HostNameComparisonMode.StrongWildcard;
+			//HostNameComparisonMode = HostNameComparisonMode.StrongWildcard;
 			MaxBufferPoolSize = 524288;
 			MaxReceivedMessageSize = 65536;
 
