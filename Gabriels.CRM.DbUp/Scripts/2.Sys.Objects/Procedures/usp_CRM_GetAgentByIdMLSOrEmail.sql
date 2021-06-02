@@ -12,8 +12,8 @@ ALTER PROCEDURE [dbo].[usp_CRM_GetAgentByIdMLSOrEmail] @IdMLS VARCHAR(100) = NUL
 AS
 BEGIN
 	SELECT DISTINCT IdAgent
-		,AgentNameFirst + ' ' + AgentNameLast AS [Name]
-		,AgentEmail AS Email
+		,AgentNameFirst + ' ' + AgentNameLast AS [AgentName]
+		,AgentEmail
 	FROM Cache_Agent
 	WHERE IdAgentForeignKey = @IdMLS
 		OR AgentEmail = @Email

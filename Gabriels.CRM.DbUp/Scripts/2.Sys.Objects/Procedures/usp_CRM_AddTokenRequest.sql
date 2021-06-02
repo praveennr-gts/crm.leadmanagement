@@ -8,7 +8,7 @@ CREATE
 	OR
 
 ALTER PROCEDURE [dbo].[usp_CRM_AddTokenRequest] @Email NVARCHAR(500)
-	,@ResetPasswordToken NVARCHAR(500)
+	,@Token NVARCHAR(500)
 	,@RequestType VARCHAR(50)
 AS
 BEGIN
@@ -29,7 +29,7 @@ BEGIN
 			,RequestType
 			)
 		SELECT @Email
-			,@ResetPasswordToken
+			,@Token
 			,1
 			,GETDATE()
 			,@RequestType

@@ -183,10 +183,20 @@ BEGIN
 		SELECT @IdAppUserContext
 			,@IdRole
 
-		SELECT @IdAppUser AS IdAppUser
+		SELECT IdAppUser
+			,Email
+			,FirstName
+			,LastName
+			,AuthenticationToken
+		FROM AppUser
+		WHERE IdAppUser = @IdAppUser
 	END
 	ELSE
 		SELECT NULL AS IdAppUser
+			,NULL AS Email
+			,NULL AS FirstName
+			,NULL AS LastName
+			,NULL AS AuthenticationToken
 END
 GO
 
