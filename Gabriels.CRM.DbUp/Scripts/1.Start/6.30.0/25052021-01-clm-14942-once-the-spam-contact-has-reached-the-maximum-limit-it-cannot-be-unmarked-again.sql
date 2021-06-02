@@ -5,7 +5,7 @@ DROP CONSTRAINT PK_spamemails
 
 GO
 
-CREATE CLUSTERED INDEX PK_spamemails ON SpamEmails (
+CREATE UNIQUE CLUSTERED INDEX PK_spamemails ON SpamEmails (
 	[IdAccountGroup] ASC
 	,[IdAccount] ASC
 	,[Email] ASC
