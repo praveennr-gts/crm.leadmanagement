@@ -904,11 +904,15 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			await _accountDAL.AddTokenRequestAsync(appUser.Email, userToken, "Email Confirmation");
 
+			appUser.Contexts = await _authorizationBL.GetApplicationUserContextsAsync(appUser.IdAppUser);
+			appUser.CurrentContext = appUser.Contexts.FirstOrDefault(ctx => ctx.IsDefault);
+			appUser.Website = await GetAccountWebsiteInfoAsync(appUser.CurrentContext.IdAccountGroup, appUser.CurrentContext.IdAccount);
+
 			var renderData = new Dictionary<string, object>
 			{
 				{"name", $"{appUser.FirstName} {appUser.LastName}"},
 				{"packageName", $"{paymentType.DisplayName}"},
-				{"emailConfirmationUrl", $"https://{appUser.Website.VelocityWebsiteUrl}/email_confirmation/{paymentType.PackageType}/{userToken}"}
+				{"emailConfirmationUrl", $"https://{appUser.Website.WebsiteUrl}/email_confirmation/{paymentType.PackageType}/{userToken}"}
 			};
 
 			var notificationData = new JSSerializer().Serialize(renderData);
