@@ -81,5 +81,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		Task<IEnumerable<LeadTypeInfo>> GetLeadTypeByContextAsync(int idAppUserContext);
 
 		Task<string> GetMenuLinksAsync(string accountHierarchy);
+
+		Task<string> GetOffice365SyncConfigurationAsync(int idWebsite);
+
+		Task<string> GetGoogleSyncConfigurationAsync(int idWebsite);
 	}
 }

@@ -19,16 +19,17 @@ BEGIN
 						ELSE (
 								SELECT TOP 1 MIN(IdAppUser)
 								FROM dbo.vw_AppUser_AppUserContexts b
+								INNER JOIN dbo.Cache_ParentAccounts c
+								ON b.IdAccountGroup = c.IdAccountGroup AND b.IdAccount = c.IdAccount
 								WHERE b.RecordType IN (
 										3
 										,4
 										)
 									AND b.Active = 'Y'
-									AND b.IdAccount = IdAccount
-									AND b.IdAccountGroup = IdAccountGroup
 									AND b.DefaultContext = 1
-								GROUP BY IdAccount
-									,IdAccountGroup
+									AND c.IdWebsite = a.IdWebsite
+								GROUP BY b.IdAccount
+									,b.IdAccountGroup
 								)
 						END
 				END
@@ -44,7 +45,7 @@ BEGIN
 		,ForEmail
 		,IsPredefined
 		,DocumentMetaData
-	FROM dbo.Templates
+	FROM dbo.Templates a
 	WHERE ShouldGeneratePreviewImage = 1
 END
 GO

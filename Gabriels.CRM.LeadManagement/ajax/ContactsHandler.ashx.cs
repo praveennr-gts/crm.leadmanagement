@@ -1335,7 +1335,8 @@ namespace LeadManagement.ajax
 
 					var spamEmailsLimit = FeatureConfiguration.GetIntValueByKey(FeatureFlags.SpamEmailsLimit) ?? 500;
 					var spamEmailsCount = (await ContactsBL.GetSpamEmailsAsync()).ToList().Count;
-					if (spamEmailsCount + emails.Count > spamEmailsLimit)
+					var isSpam = ActionParameters.GetBoolOrNull("isSpam") ?? true;
+					if (spamEmailsCount + emails.Count > spamEmailsLimit && isSpam)
 					{
 						return new ProcessActionResult
 						{
@@ -1345,7 +1346,18 @@ namespace LeadManagement.ajax
 						};
 					}
 
-					var emailsMarkedAsSpam = await ContactsBL.MarkEmailsAsSpamAsync(emails, ActionParameters.GetBoolOrNull("isSpam") ?? true);
+					var onlyCheckLimit = ActionParameters.GetBoolOrNull("onlyCheckLimit") ?? false;
+					if (onlyCheckLimit)
+					{
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = "The limit for spam emails was not reached.",
+							Data = new { spamLimitReached = false }
+						};
+					}
+
+					var emailsMarkedAsSpam = await ContactsBL.MarkEmailsAsSpamAsync(emails, isSpam);
 
 					return new ProcessActionResult
 					{

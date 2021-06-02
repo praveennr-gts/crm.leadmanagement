@@ -447,5 +447,17 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			var user = _applicationUserProvider.GetApplicationUser();
 			return await _configurationDAL.GetMenuLinksAsync(user.CurrentContext.AccountHierarchy);
 		}
+
+		public async Task<string> GetOffice365SyncConfigurationAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _configurationDAL.GetOffice365SyncConfigurationAsync(user.Website.IdWebsite);
+		}
+
+		public async Task<string> GetGoogleSyncConfigurationAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _configurationDAL.GetGoogleSyncConfigurationAsync(user.Website.IdWebsite);
+		}
 	}
 }

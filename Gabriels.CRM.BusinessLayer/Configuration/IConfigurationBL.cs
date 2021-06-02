@@ -98,5 +98,9 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		Task<IEnumerable<LeadType>> GetLeadTypeByContextAsync(ApplicationUser user);
 
 		Task<string> GetMenuLinksAsync();
+
+		Task<string> GetOffice365SyncConfigurationAsync();
+
+		Task<string> GetGoogleSyncConfigurationAsync();
 	}
 }

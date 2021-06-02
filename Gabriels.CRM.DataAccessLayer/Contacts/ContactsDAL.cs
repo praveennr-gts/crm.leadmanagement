@@ -1100,15 +1100,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		public async Task<IEnumerable<AgentInfo>> GetContactSharedAgentsByIdContact(int idAppUserContext, int idContact)
-		{
-			return await QueryAsync<AgentInfo>("usp_CRM_GetContactSharedIdAppUserByIdContact", new
-			{
-				IdAppUserContext = idAppUserContext,
-				IdContact = idContact
-			});
-		}
-
 		public async Task<IEnumerable<AgentInfo>> GetAgentsDetailsBySharedIdAppUsersAsync(int idAppUser, IEnumerable<IntValueInfo> sharedIdAppUsers)
 		{
 			return await QueryAsync<AgentInfo>("usp_CRM_GetAgentsDetailsBySharedIdAppUsers", new

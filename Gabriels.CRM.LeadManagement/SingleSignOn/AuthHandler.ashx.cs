@@ -1,22 +1,47 @@
-﻿using System.Web;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Users;
+using LeadManagement.Base;
+using System;
+using System.Threading.Tasks;
+using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Entities.SSOUrlProvider;
+using Gabriels.CRM.BusinessLayer.SSOUrlProvider;
 
 namespace Gabriels.CRM.LeadManagement.SingleSignOn
 {
 	/// <summary>
 	/// Summary description for AuthHandler
 	/// </summary>
-	public class AuthHandler : IHttpHandler, IReadOnlySessionState
+	public class AuthHandler : BaseHttpTaskAsyncHandler, IReadOnlySessionState
 	{
 		/// <summary>
 		/// When overridden in a derived class, gets a value that indicates whether the task handler class instance can be reused for another asynchronous task.
 		/// </summary>
 		/// <returns>true if the handler can be reused; otherwise, false.  The default is false.</returns>
-		public bool IsReusable => true;
+		public override bool IsReusable => true;
+		public IAccountBL AccountBL { get; set; }
+		public ISSOUrlProviderBL SSOUrlProviderBL { get; set; }
 
-		public void ProcessRequest(HttpContext context)
+		/// <summary>
+		/// When overridden in a derived class, provides code that handles a synchronous task.
+		/// </summary>
+		/// <param name="context">The HTTP context.</param>
+		/// <exception cref="T:System.NotSupportedException">The method is implemented but does not provide any default handling for synchronous tasks.</exception>
+		public override void ProcessRequest(HttpContext context)
 		{
-			SsoCredentials loginSSO;
+			throw new Exception("The ProcessRequest method has no implementation.");
+		}
+
+		/// <summary>
+		/// When overridden in a derived class, provides code that handles an asynchronous task.
+		/// </summary>
+		/// <returns>The asynchronous task.</returns>
+		/// <param name="context">The HTTP context.</param>
+		public override async Task ProcessRequestAsync(HttpContext context)
+		{
+
+			SSOCredentials loginSSO;
 			string ssoTypeDisplay;
 
 			var url = $"{AuthenticationManager.GetHttpExtension(context.Request.IsSecureConnection)}{context.Request.Url.Host}/ajax/UserHandler.ashx";
@@ -32,12 +57,13 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 			}
 
 			var ssoType = context.Request.QueryString["type"];
+
 			switch (ssoType)
 			{
 				case "toolkitcma":
 				{
 					ssoTypeDisplay = "Toolkit CMA";
-					loginSSO = UserController.GetSSOLoginCredentials(SSOProvider.ToolkitCMA);
+					loginSSO = await AccountBL.GetSSOLoginCredentialsAsync(SSOProvider.ToolkitCMA);
 
 					SubmitToolkitCmaLoginForm(context, version, loginSSO);
 					return;
@@ -45,7 +71,7 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 				case "xpressdocs":
 				{
 					ssoTypeDisplay = "Xpressdocs";
-					loginSSO = UserController.GetSSOLoginCredentials(SSOProvider.XpressDocs);
+					loginSSO = await AccountBL.GetSSOLoginCredentialsAsync(SSOProvider.XpressDocs);
 
 					SubmitXpressDocsLoginForm(context, version, loginSSO);
 					return;
@@ -54,9 +80,9 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 				case "listhub":
 				{
 					ssoTypeDisplay = "ListHub";
-					loginSSO = UserController.GetSSOLoginCredentials(SSOProvider.ListHub);
+					loginSSO = await AccountBL.GetSSOLoginCredentialsAsync(SSOProvider.ListHub);
 
-					var listHubUrl = loginSSO.GetListHubRedirectURL();
+					var listHubUrl = SSOUrlProviderBL.GetListHubRedirectUrl(loginSSO);
 					if (!string.IsNullOrEmpty(listHubUrl))
 					{
 						context.Response.Redirect(listHubUrl);
@@ -70,9 +96,9 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 				case "olr":
 				{
 					ssoTypeDisplay = "OLR";
-					loginSSO = UserController.GetSSOLoginCredentials(SSOProvider.OLR);
-
-					var olrUrl = loginSSO.GetOLRRedirectURL();
+					loginSSO = await AccountBL.GetSSOLoginCredentialsAsync(SSOProvider.OLR);
+					string token = JsonWebToken.GenerateToken(loginSSO.OLRAgentId);
+					var olrUrl = SSOUrlProviderBL.GetOlrRedirectUrl(loginSSO, token);
 					if (!string.IsNullOrEmpty(olrUrl))
 					{
 						context.Response.Redirect(olrUrl);
@@ -86,9 +112,9 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 				case "cloudcma":
 				{
 					ssoTypeDisplay = "CloudCMA";
-					loginSSO = UserController.GetSSOLoginCredentials(SSOProvider.CloudCMA);
+					loginSSO = await AccountBL.GetSSOLoginCredentialsAsync(SSOProvider.CloudCMA);
 
-					var cloudCmaRedirectUrl = loginSSO.GetCloudCMARedirectURL();
+					var cloudCmaRedirectUrl = SSOUrlProviderBL.GetCloudCmaRedirectUrl(loginSSO);
 					if (!string.IsNullOrEmpty(cloudCmaRedirectUrl))
 					{
 						context.Response.Redirect(cloudCmaRedirectUrl);
@@ -102,7 +128,7 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 			}
 		}
 
-		private static void SubmitToolkitCmaLoginForm(HttpContext context, int version, SsoCredentials loginSSO)
+		private static void SubmitToolkitCmaLoginForm(HttpContext context, int version, SSOCredentials loginSSO)
 		{
 			context.Response.Write(string.Format($@"<html>
 				<head><title></title></head>
@@ -139,7 +165,7 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 			context.Response.End();
 		}
 
-		private static void SubmitXpressDocsLoginForm(HttpContext context, int version, SsoCredentials loginSSO)
+		private static void SubmitXpressDocsLoginForm(HttpContext context, int version, SSOCredentials loginSSO)
 		{
 			context.Response.Write(string.Format($@"<html>
 				<head><title></title></head>

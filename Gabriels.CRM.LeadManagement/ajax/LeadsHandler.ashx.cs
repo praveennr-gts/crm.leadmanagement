@@ -19,6 +19,7 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
 using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Lead;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
@@ -39,7 +40,7 @@ namespace LeadManagement.ajax
 		internal const string RequestLeadUpdate = "RequestLeadUpdate";
 		internal const string ReplyToLeadUpdateRequest = "ReplyToLeadUpdateRequest";
 
-		private const string GetLeadEmailContext = "GetLeadEmailContext";		
+		private const string GetLeadEmailContext = "GetLeadEmailContext";
 
 		private const string GetChildContacts = "GetChildContacts";
 		private const string GetContacts = "GetContacts";
@@ -74,7 +75,7 @@ namespace LeadManagement.ajax
 		public ILeadUpdateRequestBL LeadUpdateRequestBL { get; set; }
 		public ILeadStatsBL LeadStatsBL { get; set; }
 		public ILeadBL LeadBL { get; set; }
-
+		
 		/// <inheritdoc />
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -100,7 +101,7 @@ namespace LeadManagement.ajax
 							return new ProcessActionResult
 							{
 								Status = true,
-								Data = new {leadcontext = leadContext, user = UserController.GetRenderContext()}
+								Data = new {leadcontext = leadContext, user = await AccountBL.GetRenderContextAsync()}
 							};
 						}
 					}
@@ -251,8 +252,12 @@ namespace LeadManagement.ajax
 								})
 							.Where(templateGroup => templateGroup.templates.Any());
 
+						var leadTypesFromConfig = (await ConfigurationBL.GetLeadTypesAsync(
+							currentUser.CurrentContext.IdAccountGroup, currentUser.CurrentContext.IdAccount)).ToList();
+						var leadTypesKvp = leadTypesFromConfig.Select(t => new KeyValuePair<string, int>(t.Name, t.IdLeadType)).ToList();
+							
 						// gets the values for lead type
-						var leadTypes = UserController.GetLeadType().Select(leadType => new
+						var leadTypes = leadTypesKvp.Select(leadType => new
 						{
 							IdLeadType = leadType.Value,
 							Name = leadType.Key

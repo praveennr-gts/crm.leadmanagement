@@ -636,16 +636,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			#region "delete" contact only from Shared Agents when EnableSharing Contacts is true and isAdmin == false
 
-			// delete contact when shared contact with agents
-			var enableSharingContacts = _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableSharingContacts);
-
 			var userHasClearingCenterOrCityRealtyBehaviour = _authorizationManager.UserHasClearingCenterManagerBehaviour
 				|| _authorizationManager.UserHasClearingCenterConsultantBehaviour
 				|| _authorizationManager.UserHasCityRealtyManagerBehaviour
 				|| _authorizationManager.UserHasCityRealtyConsultantBehaviour;
 
 			// check if the logged-in user is the owner, otherwise don't delete the contact
-			if (enableSharingContacts && !userHasClearingCenterOrCityRealtyBehaviour && user.IsAgent && string.Compare(user.CurrentContext.IdAgent, 
+			if (!userHasClearingCenterOrCityRealtyBehaviour && user.IsAgent && string.Compare(user.CurrentContext.IdAgent, 
 					contact.IdAgent, StringComparison.OrdinalIgnoreCase) != 0 && !isAdminMode)
 			{
 				var sharedIdAppUsers = contact.SharedIdAppUsers;
@@ -779,8 +776,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			// delete contact when shared contact with agents
 			// only from Shared Agents when EnableSharing Contacts is true and isAdmin == false
-			if (_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableSharingContacts) &&
-				user.IsAgent && !isAdminOrHasCustomBehaviour)
+			if (user.IsAgent && !isAdminOrHasCustomBehaviour)
 			{
 				var unsharedContacts = await DeleteSharedContactsAsync(contacts, markAsSpam);
 				if (unsharedContacts.Any())
