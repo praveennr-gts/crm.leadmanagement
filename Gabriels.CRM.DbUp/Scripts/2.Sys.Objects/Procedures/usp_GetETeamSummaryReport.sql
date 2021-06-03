@@ -37,10 +37,15 @@ BEGIN
 		,@IdAccount1 INT = NULL
 		,@IdWebsite_Status INT = 0
 		,@IdAgentUserCityRealtyMember VARCHAR(30) = NULL
+		,@RegionName VARCHAR(300)
 	DECLARE @AccountHierarchy TABLE (
 		AccountHierarchy NVARCHAR(300)
 		,IdAccountGroup INT
 		)
+
+	SELECT @RegionName = RegionName
+	FROM Regions
+	WHERE IdRegion = @IdRegion
 
 	INSERT INTO @AccountHierarchy (
 		AccountHierarchy
@@ -132,7 +137,8 @@ BEGIN
 		AND caa.IdAccount = cpa.IdAccount
 	LEFT JOIN dbo.Appuser apu WITH (NOLOCK) ON a.IdAppUserConsultant = apu.IdAppUser
 	LEFT JOIN dbo.ContactTypes cte WITH (NOLOCK) ON a.IdContact = cte.IdContact
-	LEFT JOIN dbo.Deal de WITH (NOLOCK) ON a.IdLead = de.IdLead AND de.Active = 'Y'
+	LEFT JOIN dbo.Deal de WITH (NOLOCK) ON a.IdLead = de.IdLead
+		AND de.Active = 'Y'
 	LEFT JOIN dbo.ContactPropertyType cpt WITH (NOLOCK) ON a.IdContact = cpt.IdContact
 	LEFT JOIN (
 		SELECT IdContact
@@ -440,7 +446,11 @@ BEGIN
 	ELSE
 		SET @ConversionRate = 0
 
-	SELECT @TotalReferrals AS 'Total # Unique Contacts'
+	SELECT CASE 
+			WHEN ISNULL(@IdRegion, '') <> ''
+				THEN @RegionName + '</br>' + CAST(@TotalReferrals AS VARCHAR)
+			ELSE CAST(@TotalReferrals AS VARCHAR)
+			END AS 'Total # Unique Contacts'
 		,ISNULL(@ReferralValue, 0) AS 'Referral Amount'
 		,@NumberofBuyer AS 'Number of Buyer'
 		,@NumberofRenter AS 'Number of Renter'

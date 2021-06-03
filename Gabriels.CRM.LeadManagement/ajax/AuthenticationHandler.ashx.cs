@@ -158,8 +158,21 @@ namespace LeadManagement.ajax
 					}
 					else
 					{
-						await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
-							{{"error", "Invalid/expired reset link."}}, ViewName.Error);
+						// hack for correcting the single-slash that was encoded from two slashes
+						var replacedToken = resetPasswordToken.Replace("/", "//");
+						if (resetPasswordToken.Contains("/") && !resetPasswordToken.Contains("//") &&
+						    await AccountBL.IsValidResetLinkFromEmailAsync(replacedToken))
+						{
+							var email = await AccountBL.GetEmailFromResetLinkAsync(replacedToken);
+							HttpContext.Current.Response.Redirect(
+								$"{AuthenticationManager.DefaultResetPasswordPage}/{replacedToken}/{email}",
+								true);
+						}
+						else
+						{
+							await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+								{{"error", "Invalid/expired reset link."}}, ViewName.Error);
+						}
 					}
 
 					return null;
@@ -184,12 +197,20 @@ namespace LeadManagement.ajax
 
 					if (!await AccountBL.IsValidResetLinkFromEmailAsync(resetPasswordToken))
 					{
-						return new ProcessActionResult
+						// hack for correcting the single-slash that was encoded from two slashes
+						if (resetPasswordToken.Contains("/") && !resetPasswordToken.Contains("//"))
 						{
-							Status = false,
-							Data = null,
-							Message = "Invalid/expired reset link."
-						};
+							resetPasswordToken = resetPasswordToken.Replace("/", "//");
+							if (!await AccountBL.IsValidResetLinkFromEmailAsync(resetPasswordToken))
+							{
+								return new ProcessActionResult
+								{
+									Status = false,
+									Data = null,
+									Message = "Invalid/expired reset link."
+								};
+							}
+						}
 					}
 
 					var wasNewPasswordUpdated = await AccountBL.UpdateApplicationUserAsync(email, password);

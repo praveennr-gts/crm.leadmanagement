@@ -15,6 +15,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.DataAccessLayer.Entities.SSOUrlProvider;
 
 namespace Gabriels.CRM.DataAccessLayer.Account
 {
@@ -474,6 +475,32 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 		public async Task SaveResetPasswordRequestAsync(string email, string resetPasswordToken)
 		{
 			await ExecuteAsync("usp_CRM_CreateResetPasswordRequest", new {email, resetPasswordToken});
+		}
+
+		public async Task<string> GetTempAuthenticationTokenAsync(int idAppUserPassed, string authenticationToken)
+		{
+			return await QueryFirstOrDefaultAsync<string>("usp_Admin_GetTempAuthenticationToken", new
+			{
+				IdAppUser = idAppUserPassed,
+				AuthenticationToken = authenticationToken
+			});
+		}
+
+		public async Task<IDictionary<string, object>> GetRenderContextAsync(int idAppUserContext)
+		{
+			return await QueryDictionaryAsync("usp_Utility_GetAgentByIdAppUserContext", new
+			{
+				IdAppUserContext = idAppUserContext
+			});
+		}
+
+		public async Task<SSOCredentialsInfo> GetSSOLoginCredentialsAsync(int ssoProvider, string authenticationToken)
+		{
+			return await QueryFirstOrDefaultAsync<SSOCredentialsInfo>("usp_Utility_GetSSOMetaDataByAuthenticationToken", new
+			{
+				AuthenticationToken = authenticationToken,
+				IdSSOProvider = ssoProvider
+			});
 		}
 	}
 }

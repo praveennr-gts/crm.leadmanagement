@@ -144,7 +144,7 @@ namespace Gabriels.CRM.ApplicationService.Models.Contacts
         /// </summary>
         /// <value>Contact's birthday</value>
         [DataMember(Name = "Birthday", EmitDefaultValue = false)]
-        [JsonProperty(PropertyName = "birthday ")]
+        [JsonProperty(PropertyName = "birthday")]
         public string Birthday { get; set; }
 
         /// <summary>
@@ -152,7 +152,7 @@ namespace Gabriels.CRM.ApplicationService.Models.Contacts
         /// </summary>
         /// <value>Contact's anniversary</value>
         [DataMember(Name = "Anniversary", EmitDefaultValue = false)]
-        [JsonProperty(PropertyName = "anniversary  ")]
+        [JsonProperty(PropertyName = "anniversary")]
         public string Anniversary { get; set; }
 
         /// <summary>
@@ -160,7 +160,7 @@ namespace Gabriels.CRM.ApplicationService.Models.Contacts
         /// </summary>
         /// <value>Contact's info last modified date</value>
         [DataMember(Name = "DateModified", EmitDefaultValue = false)]
-        [JsonProperty(PropertyName = "dateModified  ")]
+        [JsonProperty(PropertyName = "dateModified")]
         public DateTime DateModified { get; set; }
 
         /// <summary>

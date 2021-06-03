@@ -8,22 +8,18 @@ using System.ServiceProcess;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Threading.Tasks.Dataflow;
-using TableDependency.SqlClient;
 using System.Timers;
 using Timer = System.Timers.Timer;
 
 namespace Gabriels.CRM.Monitor
 {
-	public partial class ContactMonitorService : ServiceBase
+	public partial class ContactMonitorService
 	{
 		private static ILog Logger = LogManager.GetLogger("MonitorExceptionLogger");
 
-		private string CRMConnectionString = ConfigurationManager.ConnectionStrings["CRMConnectionString"].ConnectionString;
 		private int ActionBlockBoundedCapacity = int.Parse(ConfigurationManager.AppSettings["ActionBlockBoundedCapacity"]);
-		private const string ContactChangeLogsTableName = "ContactChangeLogs";
 		private CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
 
-		private SqlTableDependency<ContactChangeLog> contactChangeLogDependency;
 		private ActionBlock<ContactChangeLog> contactIndexBlock;
 
 		private const string InsertAction = "insert";
@@ -32,14 +28,7 @@ namespace Gabriels.CRM.Monitor
 
 		private Timer processPendingContactsTimer = new Timer(int.Parse(ConfigurationManager.AppSettings["ProcessPendingContactsIntervalSeconds"]) * 1000) { AutoReset = true, Enabled = true };
 
-		private bool EnableSQLServerServiceBrokerEnabled = bool.Parse(ConfigurationManager.AppSettings["EnableSQLServerServiceBroker"]);
-
-		public ContactMonitorService()
-		{
-			InitializeComponent();
-		}
-
-		protected override void OnStart(string[] args)
+		public void Start()
 		{
 			Logger.Info("Starting service.");
 
@@ -53,7 +42,7 @@ namespace Gabriels.CRM.Monitor
 			processPendingContactsTimer.Start();
 		}
 
-		protected override void OnStop()
+		public void Stop()
 		{
 			Logger.Info("Stopping service.");
 
@@ -75,14 +64,6 @@ namespace Gabriels.CRM.Monitor
 														BoundedCapacity = ActionBlockBoundedCapacity,
 														MaxDegreeOfParallelism = Environment.ProcessorCount,
 													});
-
-				if (EnableSQLServerServiceBrokerEnabled)
-				{
-					contactChangeLogDependency = new SqlTableDependency<ContactChangeLog>(CRMConnectionString, tableName: ContactChangeLogsTableName);
-					contactChangeLogDependency.OnChanged += ContactChangeLogDependency_OnChanged;
-					contactChangeLogDependency.OnError += ContactChangeLogDependency_OnError;
-					contactChangeLogDependency.Start();
-				}
 			}
 			catch (Exception ex)
 			{
@@ -99,12 +80,6 @@ namespace Gabriels.CRM.Monitor
 			try
 			{
 				cancellationTokenSource.Cancel();
-
-				if (EnableSQLServerServiceBrokerEnabled)
-				{
-					contactChangeLogDependency.Stop();
-					contactChangeLogDependency.Dispose();
-				}
 
 				contactIndexBlock.Complete();
 
@@ -184,25 +159,6 @@ namespace Gabriels.CRM.Monitor
 			{
 				Logger.Error("Execute error", ex);
 			}
-		}
-
-		private void ContactChangeLogDependency_OnChanged(object sender, TableDependency.SqlClient.Base.EventArgs.RecordChangedEventArgs<ContactChangeLog> e)
-		{
-			Logger.InfoFormat("ContactChangeLogDependency_OnChanged: {0} {1} {2}", e.Entity.IdContact, e.Entity.Action.ToString(), e.ChangeType);
-
-			if (e.ChangeType == TableDependency.SqlClient.Base.Enums.ChangeType.Insert || e.ChangeType == TableDependency.SqlClient.Base.Enums.ChangeType.Update)
-			{
-				contactIndexBlock.SendAsync(e.Entity);
-
-				//ConsumeContactChangeLog(e.Entity);
-			}
-		}
-
-		private void ContactChangeLogDependency_OnError(object sender, TableDependency.SqlClient.Base.EventArgs.ErrorEventArgs e)
-		{
-			Logger.Error("Sql dependency error", e.Error);
-
-			Environment.Exit(1);
 		}
 	}
 }
