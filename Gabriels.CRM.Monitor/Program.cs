@@ -4,6 +4,7 @@ using log4net;
 using log4net.Config;
 using Nito.AsyncEx;
 using System.Collections.Generic;
+using System.Configuration;
 using System.ServiceProcess;
 using System.Threading.Tasks;
 using Topshelf;
@@ -19,6 +20,8 @@ namespace Gabriels.CRM.Monitor
 		{
 			XmlConfigurator.Configure();
 
+			var serviceId = ConfigurationManager.AppSettings["ServiceId"];
+
 			ModuleContainer.Container.Initialize(new List<Module> { new MonitorModule() });
 
 			var rc = HostFactory.Run(x =>                                  
@@ -31,9 +34,9 @@ namespace Gabriels.CRM.Monitor
 				});
 				x.RunAsLocalSystem();                                       
 
-				x.SetDescription("CRM - Contact Monitor");                   
-				x.SetDisplayName("CRM - Contact Monitor");                                  
-				x.SetServiceName("CRM - Contact Monitor");                                 
+				x.SetDescription($"CRM - Contact Monitor {serviceId}");                   
+				x.SetDisplayName($"CRM - Contact Monitor {serviceId}");                                  
+				x.SetServiceName($"CRM - Contact Monitor {serviceId}");                                 
 			});                                                             
 
 			var exitCode = (int)Convert.ChangeType(rc, rc.GetTypeCode());  
