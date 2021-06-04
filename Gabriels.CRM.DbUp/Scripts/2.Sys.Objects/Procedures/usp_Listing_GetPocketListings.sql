@@ -220,7 +220,6 @@ BEGIN
 	FROM #ListingPocketListing
 END
 GO
-
 GRANT EXEC
 	ON [dbo].[usp_Listing_GetPocketListings]
 	TO [crm]
