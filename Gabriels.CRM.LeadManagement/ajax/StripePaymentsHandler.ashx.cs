@@ -7,6 +7,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.Payment;
+using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 
 namespace Gabriels.CRM.LeadManagement.ajax
@@ -48,7 +50,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						? string.Empty
 						: HttpContext.Current.Request.QueryString.Get("idListing");
 
-						// get Configuration_PaymentTypes payment type == PropertyWebsite
+					// get Configuration_PaymentTypes payment type == PropertyWebsite
+					var paymentType = new StripePaymentBL().GetConfigurationPaymentType(PaymentType.PropertyWebsite);
+
 					var options = new SessionCreateOptions
 					{
 						PaymentMethodTypes = new List<string>
