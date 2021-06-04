@@ -279,7 +279,7 @@ BEGIN
 
 		IF @IdDocumentType = 20
 		BEGIN
-			SELECT a.IdEmailTemplate AS IdDocument
+			SELECT DISTINCT a.IdEmailTemplate AS IdDocument
 				,a.IdListing
 				,'' AS IdDocumentTemplate
 				,20 AS IdDocumentType
