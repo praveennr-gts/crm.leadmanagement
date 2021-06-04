@@ -996,7 +996,7 @@ namespace LeadManagement.ajax
 
 						var notificationSent = false;
 
-						if (newAppUser != null)
+						if (newAppUser != null && newAppUser.IdAppUser > 0)
 						{
 							var paymentType = (await ConfigurationBL.GetPaymentTypesAsync())
 								.Where(p => p.IdPaymentType.Equals(ActionParameters.GetIntOrNull("IdPaymentType") ?? 1))
@@ -1016,11 +1016,11 @@ namespace LeadManagement.ajax
 						return new ProcessActionResult
 						{
 							Status = notificationSent,
-							Message = notificationSent
-								? "Message has been sent!"
-								: newAppUser != null
-									? "Message cannot be sent at this time. Please contact tech support!"
-									: "User couldn't be created!"
+							Message = newAppUser == null || newAppUser.IdAppUser == 0
+								? "User couldn't be created!"
+								: notificationSent
+									? "Message has been sent!"
+									: "Message cannot be sent at this time. Please contact tech support!"
 						};
 					}
 				#endregion
