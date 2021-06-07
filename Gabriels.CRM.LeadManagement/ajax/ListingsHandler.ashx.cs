@@ -24,6 +24,8 @@ using System.Net;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.Listings.Instructions;
+using Gabriels.CRM.BusinessLayer.Listings.Showings;
 using Gabriels.CRM.BusinessLayer.SSOUrlProvider;
 using Gabriels.CRM.Common.Entities.Configuration;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
@@ -106,6 +108,8 @@ namespace LeadManagement.ajax
 		public IListingNotesBL ListingNotesBL { get; set; }
 		public ICalendarBL CalendarBL { get; set; }
 		public ISSOUrlProviderBL SSOUrlProviderBL { get; set; }
+		public IListingInstructionsBL ListingInstructionsBL { get; set; }
+		public IListingShowingsBL ListingShowingsBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -1147,7 +1151,7 @@ namespace LeadManagement.ajax
 
 				case GetInstructions:
 				{
-					var instruct = await ListingsBL.GetInstructionsAsync(ActionParameters.GetString("idlisting"));
+					var instruct = await ListingInstructionsBL.GetInstructionsAsync(ActionParameters.GetString("idlisting"));
 					return new ProcessActionResult
 					{
 						Status = true,
@@ -1178,7 +1182,7 @@ namespace LeadManagement.ajax
 
 				case UpdateInstructions:
 				{
-					status = ListingController.UpdateInstructions(
+					status = await ListingInstructionsBL.UpdateInstructionsAsync(
 						ActionParameters.GetString("idlisting"),
 						ActionParameters.GetString("ifActive") == "No" ? 'N' : 'Y',
 						ActionParameters.GetString("ifVacant") == "No" ? 'N' : 'Y',
@@ -1229,16 +1233,18 @@ namespace LeadManagement.ajax
 						idContact = contactResult.IdContact;
 					}
 
-					status = idContact > 0 && ListingController.UpdateShowing(
-								ActionParameters.GetInt("IdShowing"),
-								ActionParameters.GetString("startDate"),
-								ActionParameters.GetString("endDate"),
-								idContact,
-								ActionParameters.GetInt("status"),
-								ActionParameters.GetString("note"),
-								ActionParameters.GetString("Buyer"));
+					var updateStatus = await ListingShowingsBL.UpdateShowingAsync(
+						ActionParameters.GetInt("IdShowing"),
+						ActionParameters.GetString("startDate"),
+						ActionParameters.GetString("endDate"),
+						idContact,
+						ActionParameters.GetInt("status"),
+						ActionParameters.GetString("note"),
+						ActionParameters.GetString("Buyer"));
 
-					return new ProcessActionResult
+						status = idContact > 0 && updateStatus;
+						
+						return new ProcessActionResult
 					{
 						Status = status,
 						Message = status ? "Success updating showing " : "Error updating showing"

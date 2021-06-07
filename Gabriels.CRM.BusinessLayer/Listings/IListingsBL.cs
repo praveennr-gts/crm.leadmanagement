@@ -82,7 +82,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<IEnumerable<String>> GetListingIdAgentsSharedAsync(string idListing);
 
-		Task<Instructions> GetInstructionsAsync(string idListing);
+		
 
 		Task<string> GetListingRawDataByIdAsync(string idListing);
 

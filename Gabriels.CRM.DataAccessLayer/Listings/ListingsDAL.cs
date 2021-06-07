@@ -793,13 +793,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			return results.Item2 > 0 ? results.Item1.FirstOrDefault() : new ListingESInfo();
 		}
 
-		public async Task<InstructionsInfo> GetInstructionsAsync(string idListing)
-		{
-			return await QueryFirstOrDefaultAsync<InstructionsInfo>("usp_Listing_GetShowingInstruction", new
-			{
-				IdListing = idListing
-			});
-		}
+		
 
 		public async Task<RawXmlDataInfo> GetListingRawDataByIdAsync(string idListing)
 		{

@@ -66,7 +66,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			CreateMap<ListingDataMultimediaInfo, ListingDataMultimedia>();
 
-			CreateMap<InstructionsInfo, Instructions>()
+			CreateMap<InstructionsInfo, Entities.Listings.Instructions>()
 				.ForMember(dst => dst.IfActive,
 					map => map.MapFrom(src =>
 						src.ActivelyShown.Equals("N", StringComparison.CurrentCultureIgnoreCase) ? "No" : "Yes"))

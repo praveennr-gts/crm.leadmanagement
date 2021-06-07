@@ -621,11 +621,6 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return idAgentsShared;
 		}
 
-		public async Task<Instructions> GetInstructionsAsync(string idListing)
-		{
-			var result = await _listingsDAL.GetInstructionsAsync(idListing);
-			return Mapper.Map<InstructionsInfo, Instructions>(result);
-		}
 
 		public async Task<string> GetListingRawDataByIdAsync(string idListing)
 		{
