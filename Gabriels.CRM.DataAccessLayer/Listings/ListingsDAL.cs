@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.SqlClient;
-using System.Linq;
-using System.Threading.Tasks;
-using Gabriels.CRM.Common.Entities.Configuration;
+﻿using Gabriels.CRM.Common.Entities.Configuration;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
@@ -18,6 +12,10 @@ using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Nest;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings
 {
@@ -792,31 +790,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			return results.Item2 > 0 ? results.Item1.FirstOrDefault() : new ListingESInfo();
 		}
-
 		
-
-		public async Task<RawXmlDataInfo> GetListingRawDataByIdAsync(string idListing)
-		{
-			return await QueryFirstOrDefaultAsync<RawXmlDataInfo>("usp_Listings_GetRawXMLDataById", new
-			{
-				IdListing = idListing
-			});
-		}
-
-		public async Task<ListingExpenseInfo> AddListingExpenseAsync(string idListing, DateTime? date, string category, double amount,
-			string comments, string attachments)
-		{
-			return await QueryFirstOrDefaultAsync<ListingExpenseInfo>("usp_Listing_CreateExpense", new
-			{
-				IdListing = idListing,
-				DateCreated = date,
-				Comments = comments,
-				Attachments = attachments,
-				Category = category,
-				Amount = (SqlDbType) amount
-			});
-		}
-
 		private async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsAsync(
 			QueryContainer queryContainer,
 			string[] fields,

@@ -68,15 +68,34 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			CreateMap<InstructionsInfo, Entities.Listings.Instructions>()
 				.ForMember(dst => dst.IfActive,
-					map => map.MapFrom(src =>
-						src.ActivelyShown.Equals("N", StringComparison.CurrentCultureIgnoreCase) ? "No" : "Yes"))
+					map => map.MapFrom(
+						src => src.ActivelyShown == 'N' ? "No" : "Yes"))
 				.ForMember(dst => dst.IfVacant,
+					map => map.MapFrom(
+						src => src.Vacant == 'N' ? "No" : "Yes"))
+				.ForMember(dst => dst.ShowingInstruct,
 					map => map.MapFrom(src =>
-						src.ActivelyShown.Equals("N", StringComparison.CurrentCultureIgnoreCase) ? "No" : "Yes"));
+						src.IdShowingInstructionOption))
+				.ForMember(dst => dst.EntryInstruct,
+					map => map.MapFrom(src =>
+						src.IdEntryInstructionOption))
+				.ForMember(dst => dst.InstructDetails,
+					map => map.MapFrom(src =>
+						src.InstructionDetail))
+				.ForMember(dst => dst.Note,
+					map => map.MapFrom(src =>
+						src.SpecialNotes));
 
 			CreateMap<ListingExpenseInfo, ListingExpense>()
-				.ForMember(dst => dst.IdListingExpense, map => map.MapFrom(src => src.IdListingExpense ?? -1))
-				.ForMember(dst => dst.Amount, map => map.MapFrom(src => src.Amount ?? 0));
+				.ForMember(dst => dst.IdListingExpense, map => map.NullSubstitute(-1))
+				.ForMember(dst => dst.Amount, map => map.NullSubstitute(0))
+				.ForMember(dst => dst.Date, map => map.MapFrom(src => src.DateCreated));
+
+			CreateMap<ShowingInfo, Showing>();
+
+			CreateMap<MarketingRequestInfo, Entities.Listings.MarketingRequest>()
+				.ForMember(dst => dst.Designer, map => map.MapFrom(src => src.PreferredDesigner));
+
 		}
 	}
 }

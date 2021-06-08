@@ -1,13 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Threading.Tasks;
-using Autofac.Extras.DynamicProxy;
+﻿using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
-using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
-using Gabriels.CRM.DataAccessLayer.Entities.Account;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 {
@@ -94,9 +92,5 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 		Task<IEnumerable<ListingDataMultimediaInfo>> GetListingMultimediaAsync(string accountHierarchy, string idListing);
 
 		Task<ListingESInfo> GetRandomListingAsync(string accountHierarchy);
-		
-		Task<RawXmlDataInfo> GetListingRawDataByIdAsync(string idListing);
-		Task<ListingExpenseInfo> AddListingExpenseAsync(string idListing, DateTime? date, string category,
-			double amount, string comments, string attachments);
 	}
 }

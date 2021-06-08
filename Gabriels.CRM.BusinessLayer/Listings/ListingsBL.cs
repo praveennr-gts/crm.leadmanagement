@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Linq;
-using System.Threading.Tasks;
-using System.Xml;
-using System.Xml.Linq;
-using Gabriels.CRM.BusinessLayer.Base;
+﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
@@ -19,9 +12,12 @@ using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
-using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
-using Newtonsoft.Json;
+using Gabriels.CRM.DataAccessLayerContracts.Listings;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
@@ -619,64 +615,6 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				}
 			}
 			return idAgentsShared;
-		}
-
-
-		public async Task<string> GetListingRawDataByIdAsync(string idListing)
-		{
-			if (string.IsNullOrEmpty(idListing))
-			{
-				return "{\"Status\":false,\"Data\":null,\"Message\":\"Error\"}";
-			}
-
-			var currentUser = _applicationUserProvider.GetApplicationUser();
-			idListing = idListing.Length > 1 && idListing.Contains("-l-") ? idListing.Split(new [] { "-l-" }, StringSplitOptions.None)[1].ToUpper() : null;
-
-			var listingRawData = await _listingsDAL.GetListingRawDataByIdAsync(idListing);
-			if (listingRawData == null) 
-				return "{\"Status\":false,\"Data\":null,\"Message\":\"Error\"}";
-			var date = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingRawData.DateAvailable, currentUser.UTCOffsetMinutes),
-				"dddd, MMMM dd, yyyy") ?? string.Empty;
-			var xml = "<Data>" + 
-			          Convert.ToString(listingRawData.RawData) + 
-			          Convert.ToString(listingRawData.Sellers) + 
-			          "<DateAvailable>" + date + "</DateAvailable>" +
-			          "</Data>";
-			var rawData = SerializeXmlNode(xml);
-			return rawData;
-		}
-
-		public async Task<ListingExpense> AddListingExpenseAsync(string idListing, string date, string category, double amount,
-			string comments, string attachments)
-		{
-			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var dateModified = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(date),
-				currentUser.UTCOffsetMinutes);
-			var result = await _listingsDAL.AddListingExpenseAsync(idListing, dateModified, category, amount, comments, attachments);
-
-			var listingExpense =  Mapper.Map<ListingExpenseInfo, ListingExpense>(result);
-			listingExpense.Date = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(result.Date,
-				currentUser.UTCOffsetMinutes), "M/d/yyyy");
-			return listingExpense;
-		}
-
-		private static string SerializeXmlNode(string xml)
-		{
-
-			var d = XDocument.Parse(xml);
-			foreach (var des in d.Descendants())
-			{
-				des.RemoveAttributes();
-			}
-
-			var doc = new XmlDocument();
-			using (var xmlReader = d.CreateReader())
-			{
-				doc.Load(xmlReader);
-			}
-
-			return JsonConvert.SerializeXmlNode(doc);
-
 		}
 	}
 }
