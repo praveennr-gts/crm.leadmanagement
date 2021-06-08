@@ -1,11 +1,13 @@
-﻿using System.Collections.Generic;
-using System.Threading.Tasks;
-using Autofac.Extras.DynamicProxy;
+﻿using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration.Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
+using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Newtonsoft.Json.Linq;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Configuration
 {
@@ -76,13 +78,13 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		Task<WidgetConfiguration> GetNewsWidgetConfigurationAsync(int idWebsite);
 
 		Task<ValidatorConfiguration> GetValidatorConfigurationAsync(int idWebsite);
-		
+
 		Task<DocuSignConfiguration> GetDocuSignConfigurationAsync(int idWebsite);
 
 		Task<IEnumerable<string>> GetContactTitlesAsync();
 
 		Task<IEnumerable<UserStatus>> GetUserStatusesAsync();
-	
+
 		Task<IEnumerable<int>> GetBuyerTypesAsync();
 
 		IEnumerable<int> GetIdClientsForListings();
@@ -90,9 +92,9 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		Task<ContactManagerColumnsConfiguration> GetContactManagerColumnsConfigurationAsync();
 
 		Task<IEnumerable<ListingEntryType>> GetListingEntryTypesAsync();
-		
+
 		Task<IEnumerable<AlertType>> GetAlertTypesAsync();
-		
+
 		Task<IEnumerable<LevelOfInterest>> GetLevelOfInterestAsync();
 
 		Task<IEnumerable<LeadType>> GetLeadTypeByContextAsync(ApplicationUser user);
@@ -102,5 +104,16 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		Task<string> GetOffice365SyncConfigurationAsync();
 
 		Task<string> GetGoogleSyncConfigurationAsync();
+
+		Task<StripePayment> GetConfigurationPaymentTypeAsync(PaymentType propertyWebsite);
+
+		Task<StripePayment> GetConfigurationPaymentTypeByProductIdAsync(string productId);
+
+		Task<int> AddPaymentLogEntry(int idAppUser, int idPaymentType, string idListing, string stripeSessionId);
+
+		Task<PaymentLog> GetPaymentLogEntryAsync(string stripeSessionId);
+
+		Task<int> UpdatePaymentLogEntryAsync(string stripeSessionId, string invoiceId, string invoiceStatus,
+			string paymentIntentId, string paymentStatus, string paymentIntentStatus);
 	}
 }

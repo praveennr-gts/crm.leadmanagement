@@ -1,9 +1,9 @@
-﻿using System.Collections.Generic;
-using System.Threading.Tasks;
-using Autofac.Extras.DynamicProxy;
+﻿using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 {
@@ -85,5 +85,16 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		Task<string> GetOffice365SyncConfigurationAsync(int idWebsite);
 
 		Task<string> GetGoogleSyncConfigurationAsync(int idWebsite);
+
+		Task<StripePaymentInfo> GetConfigurationPaymentTypeAsync(string paymentType);
+
+		Task<StripePaymentInfo> GetConfigurationPaymentTypeByProductIdAsync(string productId);
+
+		Task<int> AddPaymentLogEntry(int idAppUser, int idPaymentType, string idListing, string stripeSessionId);
+
+		Task<PaymentLogInfo> GetPaymentLogEntryAsync(string stripeSessionId);
+
+		Task<int> UpdatePaymentLogEntryAsync(string stripeSessionId, string invoiceId, string invoiceStatus,
+			string paymentIntentId, string paymentStatus, string paymentIntentStatus);
 	}
 }
