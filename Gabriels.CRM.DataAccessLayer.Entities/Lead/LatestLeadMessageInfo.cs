@@ -11,5 +11,6 @@
 		public string IdRecord { get; set; }
 		public string DateCreated { get; set; }
 		public string PropertyLink { get; set; }
+		public string LeadAggregationSource { get; set; }
 	}
 }

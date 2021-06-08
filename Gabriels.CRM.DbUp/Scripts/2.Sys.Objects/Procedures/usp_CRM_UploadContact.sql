@@ -226,7 +226,7 @@ BEGIN
 			,UC.CommercialBudget
 			,UC.ResidentialBudget
 			,UC.RenterBudget
-			,UC.IdContactStatus
+			,CASE WHEN (UC.IdContactStatus IS NULL) THEN 10 ELSE UC.IdContactStatus END
 			,UC.AgentEmail
 			,COALESCE(CA.IdAgent, @IdAgent, '')
 			,CASE 

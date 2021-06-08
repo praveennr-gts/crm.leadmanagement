@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetLatestLeadMessage] @IdAppUserContext INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_GetLatestLeadMessage] @IdAppUserContext INT
 	,@RecordCount INT = 10
 AS
 BEGIN
@@ -17,6 +20,7 @@ BEGIN
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(50)
 		,@IdAppUser INT
+		,@IdWebsite INT
 
 	SELECT @AccountHierarchy = A.AccountHierarchy
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(A.IdAccountGroup, A.IdAccount)
@@ -27,8 +31,18 @@ BEGIN
 			ELSE NULL
 			END
 		,@IdAppUser = A.IdAppUser
+		,@IdWebsite = B.IdWebsite
 	FROM [vw_AppUser_AppUserContexts] A WITH (NOLOCK)
+	INNER JOIN Cache_ParentAccounts B WITH (NOLOCK) ON A.IdAccountGroup = B.IdAccountGroup
+		AND A.IdAccount = B.IdAccount
 	WHERE A.IdAppUserContext = @IdAppUserContext
+
+	IF NOT EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_Website_LeadTypes
+			WHERE IdWebsite = @IdWebsite
+			)
+		SET @IdWebsite = 0
 
 	IF ISNULL(@IdAgent, '') = ''
 	BEGIN
@@ -51,12 +65,15 @@ BEGIN
 				ELSE coalesce(a.ReferrerUrl, c.PropertyLink, '')
 				END
 			,IdContact = ct.IdContact
+			,LeadAggregationSource = ISNULL(cwl.Name, '')
 		FROM dbo.LeadRecordAssociation a WITH (NOLOCK)
 		INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
 		INNER JOIN dbo.Contact ct WITH (NOLOCK) ON b.IdContact = ct.IdContact
 		LEFT JOIN dbo.RecordLookup c WITH (NOLOCK) ON a.IdRecord = c.IdRecord
 		LEFT JOIN dbo.Contact_Users cu WITH (NOLOCK) ON ct.IdContact = cu.IdContact
 			AND cu.SharedIdAppUser = @IdAppUser
+		LEFT JOIN dbo.Configuration_Website_LeadTypes cwl WITH (NOLOCK) ON b.IdLeadType = cwl.IdLeadType
+			AND cwl.IdWebsite = @IdWebsite
 		WHERE (
 				ct.IdAgent = ct.IdAgent
 				OR cu.IdContact IS NOT NULL
@@ -106,13 +123,17 @@ BEGIN
 				ELSE coalesce(a.ReferrerUrl, c.PropertyLink, '')
 				END
 			,IdContact = ct.IdContact
+			,LeadAggregationSource = ISNULL(cwl.Name, '')
 		FROM dbo.#TmpContact ct WITH (NOLOCK)
 		INNER JOIN dbo.Lead b WITH (NOLOCK) ON ct.IdContact = b.IdContact
 		INNER JOIN dbo.LeadRecordAssociation a WITH (NOLOCK) ON b.IdLead = a.IdLead
 		LEFT JOIN dbo.RecordLookup c WITH (NOLOCK) ON a.IdRecord = c.IdRecord
+		LEFT JOIN dbo.Configuration_Website_LeadTypes cwl WITH (NOLOCK) ON b.IdLeadType = cwl.IdLeadType
+			AND cwl.IdWebsite = @IdWebsite
 		ORDER BY a.DateCreated DESC
 	END
 END
+
 GO
 
 GRANT EXEC
