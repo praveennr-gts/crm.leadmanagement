@@ -100,6 +100,6 @@ echo OutDir='$(OutDir)'
 rd /s /q $(ProjectDir)$(OutDir)Scripts</PreBuildEvent>
   </PropertyGroup>
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">
-    <Exec Command="xcopy /i /e /y $(ProjectDir)Scripts $(ProjectDir)$(OutDir)Scripts&#xD;&#xA;xcopy /y $(ProjectDir)$(OutDir)Gabriels.CRM.DbUp.exe $(ProjectDir)&#xD;&#xA;xcopy /y $(ProjectDir)$(OutDir)Gabriels.CRM.DbUp.exe.config $(ProjectDir)&#xD;&#xA;xcopy /y $(ProjectDir)$(OutDir)Gabriels.DbUp.dll $(ProjectDir)" />
+    <Exec Command="xcopy /i /e /y $(ProjectDir)Scripts $(ProjectDir)$(OutDir)Scripts&#xD;&#xA;xcopy /y $(ProjectDir)$(OutDir)Gabriels.CRM.DbUp.exe $(ProjectDir)&#xD;&#xA;xcopy /y $(ProjectDir)$(OutDir)Gabriels.CRM.DbUp.exe.config $(ProjectDir)&#xD;&#xA;xcopy /y $(ProjectDir)$(OutDir)dbup-core.dll $(ProjectDir)&#xD;&#xA;xcopy /y $(ProjectDir)$(OutDir)dbup-sqlserver.dll $(ProjectDir)" />
   </Target>
 </Project>

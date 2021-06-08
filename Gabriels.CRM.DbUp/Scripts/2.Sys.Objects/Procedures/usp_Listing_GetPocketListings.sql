@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_GetPocketListings] @IdAppUserContext INT
+CREATE	OR ALTER PROCEDURE [dbo].[usp_Listing_GetPocketListings] @IdAppUserContext INT
 	,@RecordsFrom INT = 0
 	,@RecordsTo INT = NULL
 	,@ShowActive CHAR(1) = NULL
@@ -13,10 +13,10 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_GetPocketListings] @IdAppUserContex
 	,@OrderAscending BIT = 0
 AS
 BEGIN
-	--06/17/15: CLM-1194 - Mauritius SIR would like Agents to be able to access Pocket Listings created by Brokers also
-	----------------------------------------------------------------
-	-- Get Broker Pocket Listing Access Setting
-	----------------------------------------------------------------
+	--06/17/15: CLM-1194 - Mauritius SIR would like Agents to be able to access Pocket Listings created by Brokers also  
+	----------------------------------------------------------------  
+	-- Get Broker Pocket Listing Access Setting  
+	----------------------------------------------------------------  
 	DECLARE @AccountHierarchy NVARCHAR(200)
 		,@AllowBrokerListingAccess INT = 0
 		,@AllowAllListingAccess INT = 0
@@ -25,32 +25,52 @@ BEGIN
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(50)
 		,@IdAppUser INT
+		,@IdWebsite INT
+		,@RecordType INT
 
 	SELECT @IdAccountGroup = IdAccountGroup
+		,@RecordType = RecordType
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
-		,@IdAgent = IdAgent
+		,@IdAgent = CASE 
+			WHEN (RecordType = 2)
+				THEN IdAgent
+			ELSE NULL
+			END
 		,@IdAppUser = IdAppUser
 	FROM dbo.AppUser_Contexts
 	WHERE IdAppUserContext = @IdAppUserContext
 
-	SELECT @AllowAllListingAccess = 1
-	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	SELECT @AccountHierarchy = AccountHierarchy
+		,@IdWebsite = ClientIdWebSite
+		,@AllowAllListingAccess = CASE 
+			WHEN IdWebsite = 561
+				THEN 1
+			ELSE 0
+			END
+		,@AllowBrokerListingAccess = CASE 
+			WHEN IdWebsite = 487 --Mauritius SIR 
+				THEN 1
+			ELSE 0
+			END
+	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
-		AND IdWebsite = 561
 
-	SELECT @AllowBrokerListingAccess = 1
-	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
-	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @IdAccount
-		AND IdWebsite IN (487) --Mauritius SIR
+	IF @RecordType = 2
+	BEGIN
+		SET @IdAgent = CONVERT(VARCHAR, @IdWebsite) + '-a-' + @IdAgent
+	END
+	ELSE
+	BEGIN
+		SET @IdAgent = ''
+	END
 
 	SET @AccountHierarchy = [dbo].[udf_CRM_GetAccountHierarchy](@IdAccountGroup, @IdAccount)
 	SET @RecordsTo = ISNULL(@RecordsTo, @RecordsFrom + @MaxAllowedRecords - 1)
 
-	----------------------------------------------------------------
-	-- Return Pocket Listings
-	----------------------------------------------------------------
+	----------------------------------------------------------------  
+	-- Return Pocket Listings  
+	----------------------------------------------------------------  
 	SELECT IdPocketListing
 		,AddrCity
 		,Price
@@ -66,13 +86,13 @@ BEGIN
 			OR AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
 		AND (
-			IdAgent = ISNULL(@IdAgent, IdAgent) --Brokers access all listings and Agents access their own only
+			IdAgent = ISNULL(@IdAgent, IdAgent) --Brokers access all listings and Agents access their own only  
 			OR (
 				@AllowBrokerListingAccess = 1
 				AND ISNULL(IdAgent, '') = ''
 				)
 			OR @AllowAllListingAccess = 1
-			) --Agents can access Broker listings if setting is enabled
+			) --Agents can access Broker listings if setting is enabled  
 		AND (
 			(
 				Active = 1
@@ -87,7 +107,7 @@ BEGIN
 					AddrCity LIKE '%' + @SearchTerm + '%'
 					OR Address LIKE '%' + @SearchTerm + '%'
 					OR AddrZip LIKE '%' + @SearchTerm + '%'
-					OR AddrDisplay LIKE '%' + @SearchTerm + '%' 
+					OR AddrDisplay LIKE '%' + @SearchTerm + '%'
 					)
 				THEN 1
 			ELSE 0
@@ -200,7 +220,6 @@ BEGIN
 	FROM #ListingPocketListing
 END
 GO
-
 GRANT EXEC
-	ON [dbo].usp_Listing_GetPocketListings
+	ON [dbo].[usp_Listing_GetPocketListings]
 	TO [crm]

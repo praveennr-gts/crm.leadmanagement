@@ -6,6 +6,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.DataAccessLayer.Entities.SSOUrlProvider;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Account
 {
@@ -129,5 +130,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 		Task<string> GetEmailFromResetLinkAsync(string resetPasswordToken);
 
 		Task SaveResetPasswordRequestAsync(string email, string resetPasswordToken);
+		Task<string> GetTempAuthenticationTokenAsync(int idAppUserPassed, string authenticationToken);
+		Task<IDictionary<string, object>> GetRenderContextAsync(int idAppUserContext);
+		Task<SSOCredentialsInfo> GetSSOLoginCredentialsAsync(int ssoProvider, string authenticationToken);
 	}
 }

@@ -20,5 +20,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingDocuments
 		public int IdTask { get; set; }
 		public int IdMkAutomationPackage { get; set; }
 		public string MkAutomationPackageName { get; set; }
+		public int TotalResults { get; set; }
 	}
 }

@@ -263,7 +263,6 @@ namespace Gabriels.CRM.LeadManagement
 			return new KeyValuePair<int, string>((int) appUserCreateStatus["IdAppUser"], "Sign Up/Register Succeeded.");
 		}
 
-
 		private static Dictionary<string, string> GetAgentByIdWebsite(int idWebsite, string agentName,
 			string agentEmail)
 		{
@@ -314,7 +313,6 @@ namespace Gabriels.CRM.LeadManagement
 			int? idWebsite = null,
 			string primaryEmail = null,
 			string primaryPhone = null,
-			string mobilePhone = null,
 			string websiteName = null,
 			string instagramUrl = null,
 			string realtorProfileUrl = null)
@@ -333,7 +331,6 @@ namespace Gabriels.CRM.LeadManagement
 				new SqlParameter("@IdWebsite", idWebsite),
 				new SqlParameter("@PrimaryEmail", primaryEmail),
 				new SqlParameter("@PrimaryPhone", primaryPhone),
-				new SqlParameter("@MobilePhone", mobilePhone),
 				new SqlParameter("@WebsiteName", websiteName),
 				new SqlParameter("@InstagramUrl", instagramUrl),
 				new SqlParameter("@RealtorProfileUrl", realtorProfileUrl)
@@ -343,6 +340,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			try
 			{
+				result["IdAppUser"] = int.Parse(ds.Tables[0].Rows[0]["IdAppUser"].ToString());
 				result["IdAppUserContext"] = int.Parse(ds.Tables[0].Rows[0]["IdAppUserContext"].ToString());
 				result["TemplateHeaderLogo"] = ds.Tables[1].Rows[0]["TemplateHeaderLogo"].ToString();
 			}

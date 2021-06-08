@@ -54,30 +54,6 @@ namespace Gabriels.CRM.LeadManagement
 
 			try
 			{
-				LeadManagementHelper.GoogleSyncConfiguration =
-					(OAuthSyncConfiguration)LeadManagementHelper.Deserialize(
-						_enviromentVariablesBL.GetEnvironmentVariableAsync("GoogleSyncConfiguration").Result,
-						typeof(OAuthSyncConfiguration));
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException("GoogleSyncConfiguration Deserialization error", ex));
-			}
-
-			try
-			{
-				LeadManagementHelper.Office365SyncConfiguration =
-					(OAuthSyncConfiguration)LeadManagementHelper.Deserialize(
-						_enviromentVariablesBL.GetEnvironmentVariableAsync("Office365SyncConfiguration").Result,
-						typeof(OAuthSyncConfiguration));
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException("Office365SyncConfiguration Deserialization error", ex));
-			}
-
-			try
-			{
 				LeadManagementHelper.BuySideSSOConfiguration =
 					(OAuthSyncConfiguration)LeadManagementHelper.Deserialize(
 						_enviromentVariablesBL.GetEnvironmentVariableAsync("BuySideSSOConfiguration").Result,
