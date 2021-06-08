@@ -446,7 +446,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 								nested2.Path(nestedPath => nestedPath.OpenHouses)
 									.Query(query2 => query2.Bool(bool2 => bool2.Must(must2 => must2.DateRange(term =>
 										term.Field(field => field.OpenHouses.First().To)
-											.LessThanOrEquals(today.AddDays(3)
+											.LessThanOrEquals(nextSaturday.AddDays(2)
 												.ToString(DateTimeFormats.ESDateFormatString)))))));
 						break;
 					}
