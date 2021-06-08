@@ -44,6 +44,7 @@ BEGIN
 			ISNULL(@SearchTerm, '') = ''
 			OR c.AccountAddress1 LIKE '%' + @SearchTerm + '%'
 			OR c.AccountAddressCity LIKE '%' + @SearchTerm + '%'
+			OR a.AccountName LIKE '%' + @SearchTerm + '%'
 			)
 	ORDER BY AccountName
 END
