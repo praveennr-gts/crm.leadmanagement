@@ -97,7 +97,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var session = await service.CreateAsync(options);
 
 					// add Payments_Logs entry IdAppUser, IdPaymentType, idListing, session.Id
-					await ConfigurationBL.AddPaymentLogEntry(currentUser.IdAppUser,
+					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
 						stripePayment.IdPaymentType, idListing, session.Id);
 
 					return new ProcessActionResult
@@ -167,7 +167,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var session = await service.CreateAsync(options);
 
 					// add Payments_Logs entry IdAppUser, IdPaymentType, idListing, session.Id
-					await ConfigurationBL.AddPaymentLogEntry(currentUser.IdAppUser,
+					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
 						stripePayment.IdPaymentType, null, session.Id);
 
 					return new ProcessActionResult

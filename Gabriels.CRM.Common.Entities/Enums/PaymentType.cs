@@ -2,9 +2,9 @@
 {
 	public enum PaymentType
 	{
-		Free = 0,
-		AgentWebsite = 1,
-		PropertyWebsite = 2,
+		Free = 1,
+		AgentWebsite = 2,
+		PropertyWebsite = 3,
 		FullVelocity = 4
 	}
 }

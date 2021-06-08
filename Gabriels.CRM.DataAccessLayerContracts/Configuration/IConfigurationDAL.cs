@@ -90,7 +90,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 
 		Task<StripePaymentInfo> GetConfigurationPaymentTypeByProductIdAsync(string productId);
 
-		Task<int> AddPaymentLogEntry(int idAppUser, int idPaymentType, string idListing, string stripeSessionId);
+		Task<int> AddPaymentLogEntryAsync(int idAppUser, int idPaymentType, string idListing, string stripeSessionId);
 
 		Task<PaymentLogInfo> GetPaymentLogEntryAsync(string stripeSessionId);
 

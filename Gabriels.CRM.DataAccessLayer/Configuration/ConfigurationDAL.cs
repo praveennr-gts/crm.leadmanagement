@@ -252,7 +252,7 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			});
 		}
 
-		public async Task<int> AddPaymentLogEntry(int idAppUser, int idPaymentType, string idListing, string stripeSessionId)
+		public async Task<int> AddPaymentLogEntryAsync(int idAppUser, int idPaymentType, string idListing, string stripeSessionId)
 		{
 			return await ExecuteAsync("usp_CRM_AddPaymentLog", new
 			{

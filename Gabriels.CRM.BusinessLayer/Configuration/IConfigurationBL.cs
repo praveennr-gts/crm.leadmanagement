@@ -105,11 +105,11 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		Task<string> GetGoogleSyncConfigurationAsync();
 
-		Task<StripePayment> GetConfigurationPaymentTypeAsync(PaymentType propertyWebsite);
+		Task<StripePayment> GetConfigurationPaymentTypeAsync(PaymentType paymentType);
 
 		Task<StripePayment> GetConfigurationPaymentTypeByProductIdAsync(string productId);
 
-		Task<int> AddPaymentLogEntry(int idAppUser, int idPaymentType, string idListing, string stripeSessionId);
+		Task<int> AddPaymentLogEntryAsync(int idAppUser, int idPaymentType, string idListing, string stripeSessionId);
 
 		Task<PaymentLog> GetPaymentLogEntryAsync(string stripeSessionId);
 
