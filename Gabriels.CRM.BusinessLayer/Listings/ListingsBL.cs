@@ -616,5 +616,23 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			}
 			return idAgentsShared;
 		}
+
+		public async Task<bool> EnhanceListingAsync(string idListing, string ipAddress, IEnumerable<TypeMultimedia> multimedia, string commentsLong)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			if (idListing == null || idListing.IndexOf("-l-") == -1)
+			{
+				return false;
+			}
+			idListing = idListing.Split(new[] { "-l-" }, StringSplitOptions.None)[1];
+			var idAccount = idListing.Split(new[] { "-" }, StringSplitOptions.None)[0];
+			var multimediaInfo = Mapper.Map<IEnumerable<TypeMultimediaInfo>>(multimedia);
+
+			var rowsAffected = await _listingsDAL.EnhanceListingAsync(idListing, ipAddress, multimediaInfo,
+				commentsLong, idAccount, user.CurrentContext.IdAccountGroup);
+
+			return (rowsAffected > -1);
+		}
+
 	}
 }

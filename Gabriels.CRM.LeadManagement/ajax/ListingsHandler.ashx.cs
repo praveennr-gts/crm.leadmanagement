@@ -1774,10 +1774,15 @@ namespace LeadManagement.ajax
 							idListing += "-offline";
 						}
 
-						status = ListingController.EnhanceListing(idListing,
-							HttpContext.Current.Request.UserHostAddress, ActionParameters);
+						var jsonMultimedia = ActionParameters.GetString("multimedia");
+						var commentsLong = ActionParameters.GetString("CommentsLong");
+						var listingMultimedia = (List<Gabriels.CRM.BusinessLayer.Entities.Listings.TypeMultimedia>)LeadManagementHelper.Deserialize(jsonMultimedia,
+							typeof(List<Gabriels.CRM.BusinessLayer.Entities.Listings.TypeMultimedia>));
 
-						return new ProcessActionResult
+							status = await ListingsBL.EnhanceListingAsync(idListing,
+							HttpContext.Current.Request.UserHostAddress, listingMultimedia, commentsLong);
+
+							return new ProcessActionResult
 						{
 							Status = status,
 							Message = status

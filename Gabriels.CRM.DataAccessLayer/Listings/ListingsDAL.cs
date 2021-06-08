@@ -790,7 +790,23 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			return results.Item2 > 0 ? results.Item1.FirstOrDefault() : new ListingESInfo();
 		}
-		
+
+		public async Task<int> EnhanceListingAsync(string idListing, string ipAddress, IEnumerable<TypeMultimediaInfo> multimedia, string commentsLong, string idAccount, int idAccountGroup)
+		{
+			return await ExecuteAsync("usp_EnhanceListing_Multimedia", new
+			{
+				IdAppUser = 10,
+				IpAddress = ipAddress,
+				IdAccountgroup = idAccountGroup,
+				IdAccount = idAccount,
+				IdListing = idListing,
+				CommentsLong = commentsLong,
+				LM =
+					(multimedia ?? new List<TypeMultimediaInfo>()).AsTableValuedParameter(TVPType.String,
+						TVPColumnDefinition.StringType)
+			});
+		}
+
 		private async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsAsync(
 			QueryContainer queryContainer,
 			string[] fields,
