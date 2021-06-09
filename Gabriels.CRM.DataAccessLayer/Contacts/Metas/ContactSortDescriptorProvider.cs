@@ -135,8 +135,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 				});
 			}
 
-			return sortDescriptor
-				.Descending(field => field.Id);
+			return sortDescriptor;
 		}
 	}
 }
