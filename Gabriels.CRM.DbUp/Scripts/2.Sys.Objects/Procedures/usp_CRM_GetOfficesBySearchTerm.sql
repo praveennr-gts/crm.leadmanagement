@@ -26,7 +26,7 @@ BEGIN
 		AND A.IdAccount = B.IdAccount
 	WHERE B.IdRegion = @IdRegion
 
-	SELECT DISTINCT TOP (@ResultCount) 'Office' + ISNULL(' - ' + c.AccountAddress1 + ', ' + c.AccountAddressCity, '') AS [AccountName]
+	SELECT DISTINCT TOP (@ResultCount) 'Office' + ISNULL(' - ' + c.AccountAddress1 + ', ' + c.AccountAddressCity, ' - ' + a.AccountName) AS [AccountName]
 		,a.IdAccount
 	FROM dbo.Cache_ParentAccounts a
 	LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] c ON a.IdAccountGroup = c.IdAccountGroup
@@ -44,11 +44,12 @@ BEGIN
 			ISNULL(@SearchTerm, '') = ''
 			OR c.AccountAddress1 LIKE '%' + @SearchTerm + '%'
 			OR c.AccountAddressCity LIKE '%' + @SearchTerm + '%'
+			OR a.AccountName LIKE '%' + @SearchTerm + '%'
 			)
 	ORDER BY AccountName
 END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_GetOfficesBySearchTerm
+	ON [dbo].[usp_CRM_GetOfficesBySearchTerm]
 	TO [crm]

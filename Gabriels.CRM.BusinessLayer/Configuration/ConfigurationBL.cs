@@ -1,8 +1,10 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration.Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Interceptors.Attributes;
 using Gabriels.CRM.Common.Serialization;
 using Gabriels.CRM.DataAccessLayerContracts.Configuration;
@@ -421,22 +423,22 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			var websiteName = user.Website.WebsiteUrl?.Replace("www.", string.Empty).Split('?')[0];
 
 			var idAccountGroup = user.CurrentContext.IdAccountGroup;
-
 			var result = await _configurationDAL.GetLeadTypeByContextAsync(user.CurrentContext.IdAppUserContext);
 
-			var leadTypes = Mapper.Map<IEnumerable<LeadType>>(result);
-
-			if (leadTypes.Any())
+			var leadTypes = Mapper.Map<IEnumerable<LeadType>>(result).ToList();
+			if (!leadTypes.Any())
 			{
-				var useWebsiteNameForWebLeadType = !string.IsNullOrEmpty(websiteName) &&
-															idAccountGroup != 10 &&
-															idAccountGroup != 170;
-				foreach (LeadType lt in leadTypes)
-				{
-					lt.Name = useWebsiteNameForWebLeadType && lt.IdLeadType == 10
-						? websiteName
-						: lt.Name;					
-				}
+				return leadTypes;
+			}
+
+			var useWebsiteNameForWebLeadType = !string.IsNullOrEmpty(websiteName) &&
+			                                   idAccountGroup != 10 &&
+			                                   idAccountGroup != 170;
+			foreach (var lt in leadTypes)
+			{
+				lt.Name = useWebsiteNameForWebLeadType && lt.IdLeadType == 10
+					? websiteName
+					: lt.Name;					
 			}
 
 			return leadTypes;
@@ -458,6 +460,40 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			return await _configurationDAL.GetGoogleSyncConfigurationAsync(user.Website.IdWebsite);
+		}
+
+		public async Task<StripePayment> GetConfigurationPaymentTypeAsync(PaymentType paymentType)
+		{
+			var paymentTypeName = Enum.GetName(typeof(PaymentType), paymentType);
+			var result = await _configurationDAL.GetConfigurationPaymentTypeAsync(paymentTypeName);
+
+			return Mapper.Map<StripePayment>(result);
+		}
+
+		public async Task<StripePayment> GetConfigurationPaymentTypeByProductIdAsync(string productId)
+		{
+			var result = await _configurationDAL.GetConfigurationPaymentTypeByProductIdAsync(productId);
+
+			return Mapper.Map<StripePayment>(result);
+		}
+		
+		public async Task<int> AddPaymentLogEntryAsync(int idAppUser, int idPaymentType, string idListing, string stripeSessionId)
+		{
+			return await _configurationDAL.AddPaymentLogEntryAsync(idAppUser, idPaymentType, idListing, stripeSessionId);
+		}
+
+		public async Task<PaymentLog> GetPaymentLogEntryAsync(string stripeSessionId)
+		{
+			var result = await _configurationDAL.GetPaymentLogEntryAsync(stripeSessionId);
+
+			return Mapper.Map<PaymentLog>(result);
+		}
+
+		public async Task<int> UpdatePaymentLogEntryAsync(string stripeSessionId, string invoiceId, string invoiceStatus,
+			string paymentIntentId, string paymentStatus, string paymentIntentStatus)
+		{
+			return await _configurationDAL.UpdatePaymentLogEntryAsync(stripeSessionId, invoiceId, invoiceStatus,
+				paymentIntentId, paymentStatus, paymentIntentStatus);
 		}
 		
 		public async Task<IEnumerable<RegistrationCity>> GetRegisterUserCitiesAsync()

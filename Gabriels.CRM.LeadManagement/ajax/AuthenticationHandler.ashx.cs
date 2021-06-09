@@ -184,7 +184,7 @@ namespace LeadManagement.ajax
 				case UpdatePasswordFromResetPage:
 				{
 					var email = ActionParameters.GetString("email").Trim().ToLower();
-					var password = ActionParameters.GetString("password").Trim().ToLower();
+					var password = ActionParameters.GetString("password");
 					var resetPasswordToken = ActionParameters.GetString("resetPasswordToken").Trim();
 
 					if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password) ||
