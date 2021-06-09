@@ -2,13 +2,13 @@
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
+using Gabriels.CRM.BusinessLayer.Entities.SSOUrlProvider;
+using Gabriels.CRM.BusinessLayer.Entities.Users;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.SSOUrlProvider;
-using Gabriels.CRM.BusinessLayer.Entities.Users;
-using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 
 namespace Gabriels.CRM.BusinessLayer.Account
 {
@@ -149,6 +149,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		
 		Task<Agent> GetAgentByIdMLSOrEmailAsync(string idMLS, string email);
 
-		Task<bool> SendEmailConfirmationNotification(ApplicationUser appUser, PaymentType idPaymentType);
+		Task<bool> SendEmailConfirmationNotification(ApplicationUser appUser, ConfigPaymentType idPaymentType);
 	}
 }

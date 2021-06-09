@@ -4,7 +4,10 @@ using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.SSOUrlProvider;
+using Gabriels.CRM.BusinessLayer.Entities.Users;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
@@ -20,9 +23,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.SSOUrlProvider;
-using Gabriels.CRM.BusinessLayer.Entities.Users;
-using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 
 namespace Gabriels.CRM.BusinessLayer.Account
 {
@@ -84,9 +84,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				return await GetApplicationUserFromApplicationUserInfoAsync(appUserInfo);
 			}
 
-			return Mapper.Map<ApplicationUser>(appUserInfo);
+			return null;
 		}
-		
+
 		public async Task<ApplicationUser> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password)
 		{
 			return await GetApplicationUserFromApplicationUserInfoAsync(await _accountDAL.GetApplicationUserInfoByUsernameAndPasswordAsync(email, password));
@@ -652,9 +652,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		public int? GetIdAppUserFromEncryptedToken(string token)
 		{
 			var decryptedParts = _decryptor.DecryptString(token).Split('|');
-			return decryptedParts.Length > 1 && int.TryParse(decryptedParts[1], out int idAppUser)
+			int idAppUser;
+			return decryptedParts.Length > 1 && int.TryParse(decryptedParts[1], out idAppUser)
 				? idAppUser
-				: null;
+				: (int?) null;
 		}
 
 		public bool IsValidLoginFromEmailToken(string token)
@@ -898,7 +899,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return Mapper.Map<Agent>(result);
 		}
 
-		public async Task<bool> SendEmailConfirmationNotification(ApplicationUser appUser, PaymentType paymentType)
+		public async Task<bool> SendEmailConfirmationNotification(ApplicationUser appUser, ConfigPaymentType paymentType)
 		{
 			var userToken = CreateUserToken(appUser);
 
@@ -906,7 +907,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			appUser.Contexts = await _authorizationBL.GetApplicationUserContextsAsync(appUser.IdAppUser);
 			appUser.CurrentContext = appUser.Contexts.FirstOrDefault(ctx => ctx.IsDefault);
-			appUser.Website = await GetAccountWebsiteInfoAsync(appUser.CurrentContext.IdAccountGroup, appUser.CurrentContext.IdAccount);
+			appUser.Website = await GetAccountWebsiteInfoAsync(appUser.CurrentContext?.IdAccountGroup ?? -1,
+				appUser.CurrentContext?.IdAccount ?? -1);
 
 			var renderData = new Dictionary<string, object>
 			{
@@ -918,8 +920,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var notificationData = new JSSerializer().Serialize(renderData);
 
 			var emailSent = await AddEmailNotificationAsync(
-				appUser.CurrentContext.IdAppUserContext,
-				(int)NotificationType.SignUpNotification,
+				appUser.CurrentContext?.IdAppUserContext ?? -1,
+				(int) NotificationType.SignUpNotification,
 				notificationData);
 
 			if (!emailSent)

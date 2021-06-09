@@ -118,6 +118,6 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		
 		Task<IEnumerable<RegistrationCity>> GetRegisterUserCitiesAsync();
 
-		Task<IEnumerable<PaymentType>> GetPaymentTypesAsync();
+		Task<IEnumerable<ConfigPaymentType>> GetPaymentTypesAsync();
 	}
 }

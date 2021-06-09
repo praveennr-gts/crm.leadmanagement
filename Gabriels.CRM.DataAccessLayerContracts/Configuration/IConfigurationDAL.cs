@@ -99,6 +99,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		
 		Task<IEnumerable<RegistrationCityInfo>> GetRegisterUserCitiesAsync();
 
-		Task<IEnumerable<PaymentTypeInfo>> GetPaymentTypesAsync();
+		Task<IEnumerable<ConfigPaymentTypeInfo>> GetPaymentTypesAsync();
 	}
 }

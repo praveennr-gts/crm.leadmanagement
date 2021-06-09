@@ -290,9 +290,9 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			return await QueryAsync<RegistrationCityInfo>("usp_Configuration_GetRegisterUserCities");
 		}
 
-		public async Task<IEnumerable<PaymentTypeInfo>> GetPaymentTypesAsync()
+		public async Task<IEnumerable<ConfigPaymentTypeInfo>> GetPaymentTypesAsync()
 		{
-			return await QueryAsync<PaymentTypeInfo>("usp_Configuration_GetPaymentTypes");
+			return await QueryAsync<ConfigPaymentTypeInfo>("usp_Configuration_GetPaymentTypes");
 		}
 	}
 }

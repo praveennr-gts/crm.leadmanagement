@@ -504,12 +504,12 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return Mapper.Map<IEnumerable<RegistrationCity>>(result);
 		}
 
-		public async Task<IEnumerable<PaymentType>> GetPaymentTypesAsync()
+		public async Task<IEnumerable<ConfigPaymentType>> GetPaymentTypesAsync()
 		{
 
 			var result = await _configurationDAL.GetPaymentTypesAsync();
 
-			return Mapper.Map<IEnumerable<PaymentType>>(result);
+			return Mapper.Map<IEnumerable<ConfigPaymentType>>(result);
 		}
 	}
 }

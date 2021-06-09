@@ -1,6 +1,6 @@
 ﻿namespace Gabriels.CRM.DataAccessLayer.Entities.Configuration
 {
-	public class PaymentTypeInfo
+	public class ConfigPaymentTypeInfo
 	{
 		public int IdPaymentType { get; set; }
 		public string PaymentType { get; set; }

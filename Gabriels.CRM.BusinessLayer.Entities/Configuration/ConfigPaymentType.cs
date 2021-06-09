@@ -2,7 +2,7 @@
 
 namespace Gabriels.CRM.BusinessLayer.Entities.Configuration
 {
-	public class PaymentType : IBusinessEntity
+	public class ConfigPaymentType : IBusinessEntity
 	{
 		public int IdPaymentType { get; set; }
 		public string PackageType { get; set; }
