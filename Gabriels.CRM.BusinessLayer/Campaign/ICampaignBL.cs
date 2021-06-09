@@ -14,5 +14,7 @@ namespace Gabriels.CRM.BusinessLayer.Campaigns
 		Task<IEnumerable<DripMarketingCampaign>> GetDripMarketingCampaignsByIdContactAsync(int idContact);
 
 		Task<IEnumerable<DripMarketingCampaign>> GetDripMarketingCampaignsByIdListingAsync(string idListing);
+
+		Task<int> GetCampaignEmailCountSentTodayByUserAsync();
 	}
 }

@@ -53,5 +53,13 @@ namespace Gabriels.CRM.DataAccessLayer.Campaign
 					IdAppUserContext = idAppUserContext
 				});
 		}
+
+		public async Task<int> GetCampaignEmailCountSentTodayByUserAsync(int idAppUserContext)
+		{
+			return await QueryFirstOrDefaultAsync<int>("usp_CRM_GetUserTodayEmailSentCount", new
+			{
+				IdAppUserContext = idAppUserContext
+			});
+		}
 	}
 }

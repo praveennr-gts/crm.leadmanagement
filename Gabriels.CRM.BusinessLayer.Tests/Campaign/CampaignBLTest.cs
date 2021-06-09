@@ -120,5 +120,30 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Campaign
 			//Assert
 			Assert.IsNotNull(result);
 		}
+
+		[Test]
+		public async Task Test_GetCampaignEmailCountSentTodayByUserAsync()
+		{
+			//Arrange
+			var campaignDAL = new Mock<ICampaignDAL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var timezoneBL = new Mock<ITimeZoneBL>();
+			var listingSearchFilters = new Mock<IListingSearchFilters>();
+
+			campaignDAL.Setup(dal => dal.GetCampaignEmailCountSentTodayByUserAsync(It.IsAny<int>()))
+				.Returns(Task.FromResult(1));
+
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
+
+			timezoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime>(), It.IsAny<int>())).Returns(new DateTime());
+
+			var campaignBL = new CampaignBL(campaignDAL.Object, appUserProvider.Object, timezoneBL.Object, listingSearchFilters.Object);
+
+			//Act
+			var result = await campaignBL.GetCampaignEmailCountSentTodayByUserAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
 	}
 }

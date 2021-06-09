@@ -43,6 +43,7 @@ namespace LeadManagement.ajax
 		private const string GetLevelOfInterest = "GetLevelOfInterest";
 		private const string GetLeadTypeByContext = "GetLeadTypeByContext";
 		private const string GetMenuLinks = "GetMenuLinks";
+		private const string GetCampaignEmailLimits = "GetCampaignEmailLimits";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -419,6 +420,17 @@ namespace LeadManagement.ajax
 								links = await ConfigurationBL.GetMenuLinksAsync()
 							}
 						};
+				}
+				case GetCampaignEmailLimits:
+					{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							configuration = await ConfigurationBL.GetCampaignEmailLimitsAsync()
+						}
+					};
 				}
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");

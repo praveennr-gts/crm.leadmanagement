@@ -96,5 +96,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 
 		Task<int> UpdatePaymentLogEntryAsync(string stripeSessionId, string invoiceId, string invoiceStatus,
 			string paymentIntentId, string paymentStatus, string paymentIntentStatus);
+
+		Task<CampaignEmailLimitsInfo> GetCampaignEmailLimitsAsync(int idAppUserContext);
 	}
 }
