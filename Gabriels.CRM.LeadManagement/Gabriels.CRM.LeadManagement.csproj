@@ -374,7 +374,7 @@
       <DependentUpon>saml.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="sso\SamlHandler.ashx.cs">
+    <Compile Include="SingleSignOn\SamlHandler.ashx.cs">
       <DependentUpon>SamlHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="Startup.cs" />
@@ -450,7 +450,7 @@
     <None Include="Properties\PublishProfiles\Local File System.pubxml" />
     <Content Include="ServiceProxy.ashx" />
     <Content Include="ResourcesHandler.ashx" />
-    <Content Include="sso\SamlHandler.ashx" />
+    <Content Include="SingleSignOn\SamlHandler.ashx" />
     <Content Include="SingleSignOn\SamlAuthenticationHandler.ashx" />
     <Content Include="SingleSignOn\AuthHandler.ashx" />
   </ItemGroup>

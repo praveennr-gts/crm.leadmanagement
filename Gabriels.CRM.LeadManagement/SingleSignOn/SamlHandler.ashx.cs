@@ -1,16 +1,16 @@
-﻿using Gabriels.CRM.BusinessLayer.Account;
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Threading.Tasks;
+using System.Web;
+using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Saml;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.ModuleContainer;
 using LeadManagement.Base;
 using LeadManagement.Utilities;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Threading.Tasks;
-using System.Web;
 
-namespace Gabriels.CRM.LeadManagement.sso
+namespace Gabriels.CRM.LeadManagement.SingleSignOn
 {
 	/// <summary>
 	/// Summary description for SAMLHandler
