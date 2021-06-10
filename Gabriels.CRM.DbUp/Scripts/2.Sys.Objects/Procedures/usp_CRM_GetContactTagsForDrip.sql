@@ -163,10 +163,20 @@ BEGIN
 		FROM ContactTag a
 		INNER JOIN Contact b ON a.IdContact = b.IdContact
 			AND a.Active = 1
+		INNER JOIN ContactEmails c ON b.IdContact = c.IdContact
+			AND c.[Primary] = 1
+		LEFT JOIN Configuration_UnsubscribedEmails d ON c.Email = d.Email
+			AND d.IdWebsite = @IdWebsite
+			AND (
+				d.IdAgent = @ContextIdAgent
+				OR ISNULL(d.IdAgent, '') = ''
+				)
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = @IdAccount
 			AND b.IdAgent = @ContextIdAgent
 			AND b.Active = 1
+			AND SubscribedToEmails = 1
+			AND d.Email IS NULL
 		GROUP BY IdTag
 
 		SELECT a.IdTag
