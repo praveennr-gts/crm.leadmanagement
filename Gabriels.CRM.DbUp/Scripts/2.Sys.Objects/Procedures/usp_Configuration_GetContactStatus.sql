@@ -141,7 +141,7 @@ BEGIN
 	BEGIN
 		INSERT INTO @ContactCount (
 			IdContactStatus
-			,ContactCount
+			,NumberOfContacts
 			)
 		SELECT IdContactStatus
 			,Count(*)
@@ -165,7 +165,7 @@ BEGIN
 		SELECT a.IdContactStatus
 			,[Name]
 			,[Key]
-			,ISNULL(ContactCount, 0) AS ContactCount
+			,ISNULL(NumberOfContacts, 0) AS NumberOfContacts
 		FROM @Configuration_ContactStatus a
 		LEFT JOIN @ContactCount b ON a.IdContactStatus = b.IdContactStatus
 	END
@@ -173,7 +173,7 @@ BEGIN
 		SELECT IdContactStatus
 			,[Name]
 			,[Key]
-			,0 AS ContactCount
+			,0 AS NumberOfContacts
 		FROM @Configuration_ContactStatus
 END
 GO
