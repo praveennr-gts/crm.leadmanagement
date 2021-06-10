@@ -48,6 +48,7 @@ namespace LeadManagement.ajax
 		private const string UpdateListingSearchFilters = "UpdateListingSearchFilters";
 		private const string ResetListingSearch = "ResetListingSearch";
 		private const string GetListingSearchCampaignsByIdContact = "GetListingSearchCampaignsByIdContact";
+		private const string GetCampaignEmailCountSentTodayByUser = "GetCampaignEmailCountSentTodayByUser";
 
 
 		public ICampaignBL CampaignBL { get; set; }
@@ -650,7 +651,17 @@ namespace LeadManagement.ajax
 							: "Error Updating Campaign"
 					};
 				}
-
+				case GetCampaignEmailCountSentTodayByUser:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							totalEmailSentToday = await CampaignBL.GetCampaignEmailCountSentTodayByUserAsync()
+						}
+					};
+				}
 				default:
 				{
 					throw new Exception($"Action implementation is missing for {action}.");

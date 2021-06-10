@@ -495,5 +495,12 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return await _configurationDAL.UpdatePaymentLogEntryAsync(stripeSessionId, invoiceId, invoiceStatus,
 				paymentIntentId, paymentStatus, paymentIntentStatus);
 		}
+
+		public async Task<CampaignEmailLimits> GetCampaignEmailLimitsAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var result = await _configurationDAL.GetCampaignEmailLimitsAsync(user.CurrentContext.IdAppUserContext);
+			return Mapper.Map<CampaignEmailLimits>(result);
+		}
 	}
 }
