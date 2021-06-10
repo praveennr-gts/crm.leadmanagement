@@ -40,7 +40,7 @@ namespace LeadManagement
 				var currentUser = AuthenticationManager.CurrentUser;
 				var userState = Request["state"];
 
-				var oAuthSyncConfiguration = await GetOAuthSyncConfiguration();
+				var oAuthSyncConfiguration = await GetOAuthSyncConfiguration(Action);
 
 				if (!string.IsNullOrEmpty(userState))
 				{
@@ -57,7 +57,7 @@ namespace LeadManagement
 						httpWReq.Method = "POST";
 						httpWReq.ContentType = "application/x-www-form-urlencoded";
 
-						var encodedPostData = GenerateEncodedPostData(oAuthSyncConfiguration);
+						var encodedPostData = GenerateEncodedPostData(oAuthSyncConfiguration, this.Context, Action);
 						httpWReq.ContentLength = encodedPostData.Length;
 
 						try
@@ -136,7 +136,7 @@ namespace LeadManagement
 									: currentUser.ExchangeAutoSyncEnabled);
 						}
 
-						var authCodeUrl = GenerateAuthCodeUrl(oAuthSyncConfiguration, state, Action);
+						var authCodeUrl = GenerateAuthCodeUrl(oAuthSyncConfiguration, state, this.Context, Action);
 
 						Response.Redirect(authCodeUrl);
 						return;
@@ -150,7 +150,7 @@ namespace LeadManagement
 		}
 
 		private string GenerateAuthCodeUrl(OAuthSyncConfiguration oAuthSyncConfiguration, string state,
-			PageAction pageAction)
+			HttpContext context, PageAction pageAction)
 		{
 			// &approval_prompt=force - this parameter should be included to re-prompt the user for consent,
 			// before obtaining refresh token (if token was lost or something)
@@ -161,7 +161,7 @@ namespace LeadManagement
 				authCodeUrlFormat,
 				oAuthSyncConfiguration.auth_uri,
 				oAuthSyncConfiguration.client_id,
-				$"{AuthenticationManager.GetHttpExtension(IsSecureConnection)}{Request.Url.Host}/{oAuthSyncConfiguration.crm_oauth_path}",
+				$"{AuthenticationManager.GetHttpExtension(IsSecureConnection(context, pageAction))}{Request.Url.Host}/{oAuthSyncConfiguration.crm_oauth_path}",
 				state);
 			if (pageAction != PageAction.BuysideOAuth)
 			{
@@ -183,7 +183,7 @@ namespace LeadManagement
 				currentUser.Email);
 		}
 
-		private byte[] GenerateEncodedPostData(OAuthSyncConfiguration oAuthSyncConfiguration)
+		private byte[] GenerateEncodedPostData(OAuthSyncConfiguration oAuthSyncConfiguration, HttpContext context, PageAction pageAction)
 		{
 			var postDataFormat = "code={0}&client_id={1}&client_secret={2}&redirect_uri={3}&grant_type=authorization_code";
 			var postData = string.Format(
@@ -192,7 +192,7 @@ namespace LeadManagement
 				oAuthSyncConfiguration.client_id,
 				/* for office365 the client secret needs to be url encoded */
 				HttpUtility.UrlEncode(oAuthSyncConfiguration.client_secret),
-				$"{AuthenticationManager.GetHttpExtension(IsSecureConnection)}{Request.Url.Host}/{oAuthSyncConfiguration.crm_oauth_path}");
+				$"{AuthenticationManager.GetHttpExtension(IsSecureConnection(context, pageAction))}{Request.Url.Host}/{oAuthSyncConfiguration.crm_oauth_path}");
 			return Encoding.UTF8.GetBytes(postData);
 		}
 
@@ -220,23 +220,25 @@ namespace LeadManagement
 				googleSyncEnabledStartDate: DateTime.Now.ToString(CultureInfo.InvariantCulture));
 		}
 
-		private bool IsSecureConnection
-			=> Action == PageAction.Office365OAuth || Request.IsSecureConnection ||
-			   string.Equals((Request.Headers[ProtocolHeader] ?? string.Empty).Trim(), "https",
-				   StringComparison.InvariantCultureIgnoreCase);
-
-		private async Task<OAuthSyncConfiguration> GetOAuthSyncConfiguration()
+		private bool IsSecureConnection(HttpContext context, PageAction pageAction)
 		{
-			switch (Action)
+			return pageAction == PageAction.Office365OAuth || context.Request.IsSecureConnection ||
+			       string.Equals((context.Request.Headers[ProtocolHeader] ?? string.Empty).Trim(), "https",
+				       StringComparison.InvariantCultureIgnoreCase);
+		}
+
+		private async Task<OAuthSyncConfiguration> GetOAuthSyncConfiguration(PageAction pageAction)
+		{
+			switch (pageAction)
 			{
 				case PageAction.BuysideOAuth:
 					return LeadManagementHelper.BuySideSSOConfiguration;
 				case PageAction.GoogleOAuth:
-					return (OAuthSyncConfiguration) LeadManagementHelper.Deserialize(
+					return (OAuthSyncConfiguration)LeadManagementHelper.Deserialize(
 						await ConfigurationBL.GetGoogleSyncConfigurationAsync(),
 						typeof(OAuthSyncConfiguration));
 				default:
-					return (OAuthSyncConfiguration) LeadManagementHelper.Deserialize(
+					return (OAuthSyncConfiguration)LeadManagementHelper.Deserialize(
 						await ConfigurationBL.GetOffice365SyncConfigurationAsync(),
 						typeof(OAuthSyncConfiguration));
 			}
