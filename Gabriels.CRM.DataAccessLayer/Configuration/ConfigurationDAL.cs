@@ -48,9 +48,13 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			return await QueryAsync<ContactPurchaseTypeInfo>("usp_Configuration_GetPurchaseTypes");
 		}
 
-		public async Task<IEnumerable<ContactStatusInfo>> GetContactStatusesAsync(int? idAppUserContext = null)
+		public async Task<IEnumerable<ContactStatusInfo>> GetContactStatusesAsync(int? idAppUserContext = null, bool enableEmailSendingCountLimit = false)
 		{
-			return await QueryAsync<ContactStatusInfo>("usp_Configuration_GetContactStatus", new { IdAppUserContext = idAppUserContext });
+			return await QueryAsync<ContactStatusInfo>("usp_Configuration_GetContactStatus", new 
+			{ 
+				IdAppUserContext = idAppUserContext,
+				ReturnContactCount = enableEmailSendingCountLimit
+			});
 		}
 
 		public async Task<IEnumerable<LeadTypeInfo>> GetLeadTypesAsync(int? idAccountGroup = null, int? idAccount = null)

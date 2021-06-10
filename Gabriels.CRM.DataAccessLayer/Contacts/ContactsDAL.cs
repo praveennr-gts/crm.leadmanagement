@@ -680,13 +680,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsForDripAsync(int idAppUserContext, IEnumerable<StringValueInfo> idAgents, bool onBehalfOfMultipleAgents = false)
+		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsForDripAsync(int idAppUserContext, IEnumerable<StringValueInfo> idAgents, bool onBehalfOfMultipleAgents = false, bool enableEmailSendingCountLimit = false)
 		{
 			return await QueryAsync<ContactTagInfo>("usp_CRM_GetContactTagsForDrip", new
 			{
 				IdAppUserContext = idAppUserContext,
 				OnBehalfOfMultipleAgents = onBehalfOfMultipleAgents,
-				IdAgents = (idAgents ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType)
+				IdAgents = (idAgents ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType),
+				ReturnContactCount = enableEmailSendingCountLimit
 			});
 		}
 

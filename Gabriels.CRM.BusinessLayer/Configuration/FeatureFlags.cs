@@ -27,5 +27,7 @@
 		public const string EnableMarkEmailAsSpam = "enableMarkEmailAsSpam";
 
 		public const string SpamEmailsLimit = "spamEmailsLimit";
+
+		public const string EnableEmailSendingCountLimit = "enableEmailSendingCountLimit";
 	}
 }
