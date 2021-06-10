@@ -4,15 +4,23 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Configuration_GetContactStatus') IS NOT NULL
-	DROP PROCEDURE usp_Configuration_GetContactStatus
-GO
+--EXEC [usp_Configuration_GetContactStatus] @IdAppUserContext=10122,@ReturnContactCount=1
+CREATE
+	OR
 
-CREATE PROCEDURE [dbo].[usp_Configuration_GetContactStatus] @IdAppUserContext INT = NULL
+ALTER PROCEDURE [dbo].[usp_Configuration_GetContactStatus] @IdAppUserContext INT = NULL,
+@ReturnContactCount BIT = 0
 AS
 BEGIN
+
+	DECLARE @Configuration_ContactStatus TABLE(IdContactStatus INT,[Name] NVARCHAR(400),
+		[Key] NVARCHAR(400))
+
+	DECLARE @ContactCount TABLE(IdContactStatus INT,ContactCount INT)
+
 	IF (@IdAppUserContext IS NULL)
 	BEGIN
+		INSERT INTO @Configuration_ContactStatus(IdContactStatus,[Name],[Key])
 		SELECT DISTINCT IdContactStatus
 			,[Name]
 			,[Key] AS 'Key'
@@ -24,9 +32,17 @@ BEGIN
 		DECLARE @IdWebsite INT = 0
 			,@IdRole INT
 			,@IdAppUser INT
+			,@IdAgent VARCHAR(30)
+			,@RecordType INT
+			,@IdAccountGroup INT
+			,@IdAccount INT
 
 		SELECT @IdWebsite = IdWebsite
 			,@IdAppUser = AC.IdAppUser
+			,@IdAgent = AC.IdAgent
+			,@RecordType = AC.RecordType
+			,@IdAccountGroup = AC.IdAccountGroup
+			,@IdAccount = AC.IdAccount
 		FROM AppUser_Contexts AC
 		INNER JOIN dbo.Cache_ParentAccounts CP WITH (NOLOCK) ON AC.IdAccountGroup = CP.IdAccountGroup
 			AND AC.IdAccount = CP.IdAccount
@@ -51,6 +67,8 @@ BEGIN
 				WHERE IdAppuser = @IdAppUser
 				)
 		BEGIN
+
+			INSERT INTO @Configuration_ContactStatus(IdContactStatus,[Name],[Key])
 			SELECT CL.IdContactStatus
 				,CL.[Name]
 				,CL.[Key] AS 'Key'
@@ -76,6 +94,7 @@ BEGIN
 				WHERE IdRole = @IdRole
 				)
 		BEGIN
+			INSERT INTO @Configuration_ContactStatus(IdContactStatus,[Name],[Key])
 			SELECT CL.IdContactStatus
 				,CL.[Name]
 				,CL.[Key] AS 'Key'
@@ -87,6 +106,7 @@ BEGIN
 		END
 		ELSE
 		BEGIN
+			INSERT INTO @Configuration_ContactStatus(IdContactStatus,[Name],[Key])
 			SELECT IdContactStatus
 				,[Name]
 				,[Key] AS 'Key'
@@ -96,6 +116,33 @@ BEGIN
 			ORDER BY [Name]
 		END
 	END
+
+	IF @ReturnContactCount = 1 AND @RecordType = 2
+	BEGIN
+
+	INSERT INTO @ContactCount(IdContactStatus,ContactCount)
+	Select IdContactStatus, Count(*)
+	FROM Contact a
+	INNER JOIN ContactEmails b
+	ON a.IdContact = b.IdContact AND b.[Primary] = 1
+	LEFT JOIN Configuration_UnsubscribedEmails c
+	ON b.Email = c.Email AND c.IdWebsite = @IdWebsite AND (c.IdAgent = @IdAgent OR ISNULL(c.IdAgent,'')='')
+	WHERE IdAccountGroup = @IdAccountGroup
+	AND IdAccount = @IdAccount
+	AND a.IdAgent = @IdAgent
+	AND Active = 1
+	AND SubscribedToEmails = 1
+	AND c.Email IS NULL
+	GROUP BY IdContactStatus
+
+	SELECT a.IdContactStatus,[Name],[Key],ISNULL(ContactCount,0) AS ContactCount
+	FROM @Configuration_ContactStatus a
+	LEFT JOIN @ContactCount b
+	ON a.IdContactStatus = b.IdContactStatus
+
+	END
+	ELSE
+	SELECT IdContactStatus,[Name],[Key],0 AS ContactCount FROM @Configuration_ContactStatus
 END
 
 GO

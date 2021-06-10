@@ -4,17 +4,18 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetContactTagsForDrip') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetContactTagsForDrip
-GO
+--EXEC [usp_CRM_GetContactTagsForDrip] @IdAppUserContext=10122,@ReturnContactCount=1
+CREATE
+	OR
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetContactTagsForDrip] @IdAppUserContext INT
+ALTER PROCEDURE [dbo].[usp_CRM_GetContactTagsForDrip] @IdAppUserContext INT
 	,@IncludePredefined BIT = 1
 	,@IncludeCompany BIT = 1
 	,@IncludeCreatedByInfo BIT = 0
 	,@IncludeCompanySendOnly BIT = 1
 	,@IdAgents NVarCharTVP READONLY
 	,@OnBehalfOfMultipleAgents BIT = 0
+	,@ReturnContactCount BIT = 0
 	WITH RECOMPILE
 AS
 BEGIN
@@ -27,17 +28,37 @@ BEGIN
 		,@IdRole INT
 		,@IdRoleAgent INT
 		,@IdAppUser INT
+		,@RecordType INT
+		,@ContextIdAgent VARCHAR(30)
+	DECLARE @ContactCount TABLE (
+		IdTag INT
+		,NumberOfContacts INT
+		)
+	DECLARE @Configuration_Tags TABLE (
+		IdTag INT
+		,NAME VARCHAR(500)
+		,IsPredefined BIT
+		,IsCompany BIT
+		,NumberOfContacts INT
+		,UserName VARCHAR(200)
+		,IsRestricted BIT
+		,[Key] VARCHAR(200)
+		,IsCompanySendOnly BIT
+		)
 
 	SELECT @IdAccount = dbo.[udf_CRM_GetPrimaryAccount](IdAccountgroup, IdAccount)
 		,@IdAccountgroup = IdAccountgroup
 		,@AccountHierarchy = AccountHierarchy
 		,@IdAppUser = IdAppUser
+		,@RecordType = RecordType
+		,@ContextIdAgent = IdAgent
 	FROM vw_AppUser_AppUserContexts WITH (NOLOCK)
 	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdRole = ACR.IdRole
 	FROM AppUser_Context_Roles ACR
-	INNER JOIN AppUser_Contexts AC ON ACR.IdAppUserContext = AC.IdAppUserContext AND AC.IsDefault = 1
+	INNER JOIN AppUser_Contexts AC ON ACR.IdAppUserContext = AC.IdAppUserContext
+		AND AC.IsDefault = 1
 	WHERE AC.IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdWebsite = IdWebsite
@@ -56,11 +77,23 @@ BEGIN
 
 	SELECT @IdRoleAgent = ACR.IdRole
 	FROM AppUser_Context_Roles ACR WITH (NOLOCK)
-	INNER JOIN AppUser_Contexts AC WITH (NOLOCK) ON ACR.IdAppUserContext = AC.IdAppUserContext AND AC.IsDefault = 1
+	INNER JOIN AppUser_Contexts AC WITH (NOLOCK) ON ACR.IdAppUserContext = AC.IdAppUserContext
+		AND AC.IsDefault = 1
 	WHERE AC.IdAppUser = @IdAgentAppUser
 
 	SELECT @IncludeCompanySendOnly = dbo.udf_IsUserAuthorized(@IdAppUser, 'send-email-company-send-only-tag')
 
+	INSERT INTO @Configuration_Tags (
+		IdTag
+		,[NAME]
+		,IsPredefined
+		,IsCompany
+		,NumberOfContacts
+		,UserName
+		,IsRestricted
+		,[Key]
+		,IsCompanySendOnly
+		)
 	SELECT DISTINCT co.IdTag
 		,co.NAME AS NAME
 		,co.IsPredefined
@@ -117,7 +150,50 @@ BEGIN
 			ISNULL(CO.IsRoleTag, 0) = 0
 			OR CT.IdTag IS NOT NULL
 			)
-	ORDER BY NAME
+
+	IF @ReturnContactCount = 1
+		AND @RecordType = 2
+	BEGIN
+		INSERT INTO @ContactCount (
+			IdTag
+			,NumberOfContacts
+			)
+		SELECT IdTag
+			,Count(*)
+		FROM ContactTag a
+		INNER JOIN Contact b ON a.IdContact = b.IdContact
+			AND a.Active = 1
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND IdAccount = @IdAccount
+			AND b.IdAgent = @ContextIdAgent
+			AND b.Active = 1
+		GROUP BY IdTag
+
+		SELECT a.IdTag
+			,[NAME]
+			,IsPredefined
+			,IsCompany
+			,ISNULL(b.NumberOfContacts, a.NumberOfContacts) AS NumberOfContacts
+			,UserName
+			,IsRestricted
+			,[Key]
+			,IsCompanySendOnly
+		FROM @Configuration_Tags a
+		LEFT JOIN @ContactCount b ON a.IdTag = b.IdTag
+		ORDER BY NAME
+	END
+	ELSE
+		SELECT IdTag
+			,[NAME]
+			,IsPredefined
+			,IsCompany
+			,NumberOfContacts
+			,UserName
+			,IsRestricted
+			,[Key]
+			,IsCompanySendOnly
+		FROM @Configuration_Tags
+		ORDER BY NAME
 END
 GO
 
