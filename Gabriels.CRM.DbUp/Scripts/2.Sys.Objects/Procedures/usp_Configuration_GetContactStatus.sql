@@ -19,7 +19,7 @@ BEGIN
 		)
 	DECLARE @ContactCount TABLE (
 		IdContactStatus INT
-		,ContactCount INT
+		,NumberOfContacts INT
 		)
 
 	IF (@IdAppUserContext IS NULL)
