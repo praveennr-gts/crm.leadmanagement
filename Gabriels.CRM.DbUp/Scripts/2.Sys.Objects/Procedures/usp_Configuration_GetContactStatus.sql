@@ -8,19 +8,27 @@ GO
 CREATE
 	OR
 
-ALTER PROCEDURE [dbo].[usp_Configuration_GetContactStatus] @IdAppUserContext INT = NULL,
-@ReturnContactCount BIT = 0
+ALTER PROCEDURE [dbo].[usp_Configuration_GetContactStatus] @IdAppUserContext INT = NULL
+	,@ReturnContactCount BIT = 0
 AS
 BEGIN
-
-	DECLARE @Configuration_ContactStatus TABLE(IdContactStatus INT,[Name] NVARCHAR(400),
-		[Key] NVARCHAR(400))
-
-	DECLARE @ContactCount TABLE(IdContactStatus INT,ContactCount INT)
+	DECLARE @Configuration_ContactStatus TABLE (
+		IdContactStatus INT
+		,[Name] NVARCHAR(400)
+		,[Key] NVARCHAR(400)
+		)
+	DECLARE @ContactCount TABLE (
+		IdContactStatus INT
+		,ContactCount INT
+		)
 
 	IF (@IdAppUserContext IS NULL)
 	BEGIN
-		INSERT INTO @Configuration_ContactStatus(IdContactStatus,[Name],[Key])
+		INSERT INTO @Configuration_ContactStatus (
+			IdContactStatus
+			,[Name]
+			,[Key]
+			)
 		SELECT DISTINCT IdContactStatus
 			,[Name]
 			,[Key] AS 'Key'
@@ -67,8 +75,11 @@ BEGIN
 				WHERE IdAppuser = @IdAppUser
 				)
 		BEGIN
-
-			INSERT INTO @Configuration_ContactStatus(IdContactStatus,[Name],[Key])
+			INSERT INTO @Configuration_ContactStatus (
+				IdContactStatus
+				,[Name]
+				,[Key]
+				)
 			SELECT CL.IdContactStatus
 				,CL.[Name]
 				,CL.[Key] AS 'Key'
@@ -94,7 +105,11 @@ BEGIN
 				WHERE IdRole = @IdRole
 				)
 		BEGIN
-			INSERT INTO @Configuration_ContactStatus(IdContactStatus,[Name],[Key])
+			INSERT INTO @Configuration_ContactStatus (
+				IdContactStatus
+				,[Name]
+				,[Key]
+				)
 			SELECT CL.IdContactStatus
 				,CL.[Name]
 				,CL.[Key] AS 'Key'
@@ -106,7 +121,11 @@ BEGIN
 		END
 		ELSE
 		BEGIN
-			INSERT INTO @Configuration_ContactStatus(IdContactStatus,[Name],[Key])
+			INSERT INTO @Configuration_ContactStatus (
+				IdContactStatus
+				,[Name]
+				,[Key]
+				)
 			SELECT IdContactStatus
 				,[Name]
 				,[Key] AS 'Key'
@@ -117,34 +136,46 @@ BEGIN
 		END
 	END
 
-	IF @ReturnContactCount = 1 AND @RecordType = 2
+	IF @ReturnContactCount = 1
+		AND @RecordType = 2
 	BEGIN
+		INSERT INTO @ContactCount (
+			IdContactStatus
+			,ContactCount
+			)
+		SELECT IdContactStatus
+			,Count(*)
+		FROM Contact a
+		INNER JOIN ContactEmails b ON a.IdContact = b.IdContact
+			AND b.[Primary] = 1
+		LEFT JOIN Configuration_UnsubscribedEmails c ON b.Email = c.Email
+			AND c.IdWebsite = @IdWebsite
+			AND (
+				c.IdAgent = @IdAgent
+				OR ISNULL(c.IdAgent, '') = ''
+				)
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND IdAccount = @IdAccount
+			AND a.IdAgent = @IdAgent
+			AND Active = 1
+			AND SubscribedToEmails = 1
+			AND c.Email IS NULL
+		GROUP BY IdContactStatus
 
-	INSERT INTO @ContactCount(IdContactStatus,ContactCount)
-	Select IdContactStatus, Count(*)
-	FROM Contact a
-	INNER JOIN ContactEmails b
-	ON a.IdContact = b.IdContact AND b.[Primary] = 1
-	LEFT JOIN Configuration_UnsubscribedEmails c
-	ON b.Email = c.Email AND c.IdWebsite = @IdWebsite AND (c.IdAgent = @IdAgent OR ISNULL(c.IdAgent,'')='')
-	WHERE IdAccountGroup = @IdAccountGroup
-	AND IdAccount = @IdAccount
-	AND a.IdAgent = @IdAgent
-	AND Active = 1
-	AND SubscribedToEmails = 1
-	AND c.Email IS NULL
-	GROUP BY IdContactStatus
-
-	SELECT a.IdContactStatus,[Name],[Key],ISNULL(ContactCount,0) AS ContactCount
-	FROM @Configuration_ContactStatus a
-	LEFT JOIN @ContactCount b
-	ON a.IdContactStatus = b.IdContactStatus
-
+		SELECT a.IdContactStatus
+			,[Name]
+			,[Key]
+			,ISNULL(ContactCount, 0) AS ContactCount
+		FROM @Configuration_ContactStatus a
+		LEFT JOIN @ContactCount b ON a.IdContactStatus = b.IdContactStatus
 	END
 	ELSE
-	SELECT IdContactStatus,[Name],[Key],0 AS ContactCount FROM @Configuration_ContactStatus
+		SELECT IdContactStatus
+			,[Name]
+			,[Key]
+			,0 AS ContactCount
+		FROM @Configuration_ContactStatus
 END
-
 GO
 
 GRANT EXEC
