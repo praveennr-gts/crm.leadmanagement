@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
---EXEC [usp_CRM_GetContactTagsForDrip] @IdAppUserContext=10122,@ReturnContactCount=1
+--EXEC [usp_CRM_GetContactTagsForDrip] @IdAppUserContext=10122
 CREATE
 	OR
 
@@ -15,7 +15,6 @@ ALTER PROCEDURE [dbo].[usp_CRM_GetContactTagsForDrip] @IdAppUserContext INT
 	,@IncludeCompanySendOnly BIT = 1
 	,@IdAgents NVarCharTVP READONLY
 	,@OnBehalfOfMultipleAgents BIT = 0
-	,@ReturnContactCount BIT = 0
 	WITH RECOMPILE
 AS
 BEGIN
@@ -30,6 +29,11 @@ BEGIN
 		,@IdAppUser INT
 		,@RecordType INT
 		,@ContextIdAgent VARCHAR(30)
+		,@FeatureConfiguration VARCHAR(MAX)
+		,@UserFeatureConfiguration VARCHAR(MAX)
+		,@ReturnContactCount BIT = 0
+		,@AppFeature NVARCHAR(4)
+		,@UserFeature NVARCHAR(4)
 	DECLARE @ContactCount TABLE (
 		IdTag INT
 		,NumberOfContacts INT
@@ -65,6 +69,33 @@ BEGIN
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountgroup
 		AND IdAccount = @IdAccount
+
+	SELECT @FeatureConfiguration = Configuration
+	FROM Configuration_Feature a
+	LEFT JOIN Configuration_WebsitePrimaryAccount b ON a.IdAccount = b.IdAccountPrimary
+		AND b.IdWebsite = @IdWebsite
+	WHERE a.IdAccountGroup = @IdAccountGroup
+		AND (
+			a.IdAccount = @IdAccount
+			OR (
+				a.IdAccount = 0
+				AND b.IdWebsite IS NULL
+				)
+			)
+
+	SELECT @UserFeatureConfiguration = Features
+	FROM AppUser_Features
+	WHERE IdAppUser = @IdAppUser
+
+	SET @AppFeature = [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@FeatureConfiguration, 'enableEmailSendingCountLimit')
+	SET @UserFeature = [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@UserFeatureConfiguration, 'enableEmailSendingCountLimit')
+
+	IF (
+			@AppFeature = 'true'
+			AND ISNULL(@UserFeature, 'true') <> 'false'
+			)
+		OR @UserFeature = 'true'
+		SET @ReturnContactCount = 1
 
 	SELECT @IdAgent = Value
 	FROM @IdAgents
