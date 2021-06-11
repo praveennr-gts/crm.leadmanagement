@@ -1379,10 +1379,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var enableEmailSendingCountLimit = _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableEmailSendingCountLimit, user.Configuration);
-
 			var result =
-				await _contactsDAL.GetContactTagsForDripAsync(user.CurrentContext.IdAppUserContext, Mapper.Map<IEnumerable<StringValueInfo>>(idAgents), onBehalfOfMultipleAgents, enableEmailSendingCountLimit);
+				await _contactsDAL.GetContactTagsForDripAsync(user.CurrentContext.IdAppUserContext, Mapper.Map<IEnumerable<StringValueInfo>>(idAgents), onBehalfOfMultipleAgents);
 
 			return Mapper.Map<IEnumerable<ContactTag>>(result);
 		}

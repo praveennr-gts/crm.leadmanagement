@@ -22,6 +22,7 @@ using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Lead;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
+using Gabriels.CRM.BusinessLayer.Tags.Getters;
 
 namespace LeadManagement.ajax
 {
@@ -75,7 +76,8 @@ namespace LeadManagement.ajax
 		public ILeadUpdateRequestBL LeadUpdateRequestBL { get; set; }
 		public ILeadStatsBL LeadStatsBL { get; set; }
 		public ILeadBL LeadBL { get; set; }
-		
+		public IAppUserTagsSearcher AppUserTagsGetter { get; set; }
+
 		/// <inheritdoc />
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -220,7 +222,7 @@ namespace LeadManagement.ajax
 						var contactTags = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactTag>();
 						if (AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewSendEmailContactTag }))
 						{
-							contactTags = (await ContactsBL.GetContactTagsForDripAsync(idAgents, onBehalfOfMultipleAgents)).OrderBy(c => c.Name).ToList();
+							contactTags = (await AppUserTagsGetter.GetTagsWithCountForDripAsync(idAgents, onBehalfOfMultipleAgents)).OrderBy(c => c.Name).ToList();
 						}						
 
 						// get lead status

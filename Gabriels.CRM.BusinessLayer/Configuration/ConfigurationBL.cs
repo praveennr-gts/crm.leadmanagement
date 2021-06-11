@@ -194,8 +194,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		public async Task<IEnumerable<ContactStatus>> GetContactStatusesAsync(int? idAppUserContext = null)
 		{
-			var enableEmailSendingCountLimit = IsConfigurationFeatureEnabled(FeatureFlags.EnableEmailSendingCountLimit);
-			var result = await _configurationDAL.GetContactStatusesAsync(idAppUserContext, enableEmailSendingCountLimit);
+			var result = await _configurationDAL.GetContactStatusesAsync(idAppUserContext);
 
 			return Mapper.Map<IEnumerable<ContactStatus>>(result);
 		}

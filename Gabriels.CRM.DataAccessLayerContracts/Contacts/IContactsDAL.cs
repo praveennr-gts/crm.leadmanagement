@@ -102,7 +102,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 			bool includeCompany = true, bool includeCompanySendOnly = true, bool includeCreatedByInfo = false);
 
 		Task<IEnumerable<ContactTagInfo>> GetContactTagsForDripAsync(int idAppUserContext,
-			IEnumerable<StringValueInfo> idAgents, bool onBehalfOfMultipleAgents = false, bool enableEmailSendingCountLimit = false);
+			IEnumerable<StringValueInfo> idAgents, bool onBehalfOfMultipleAgents = false);
 
 		Task<IEnumerable<ContactTagInfo>> GetCompanySendOnlyContactTagsAsync(int idAppUserContext);
 
