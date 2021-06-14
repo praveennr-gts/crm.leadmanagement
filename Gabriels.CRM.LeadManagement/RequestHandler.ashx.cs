@@ -91,7 +91,8 @@ namespace LeadManagement
 						&& config["view"].ToString() != "loginview"
 						&& config["view"].ToString() != "signupview"
 						&& config["view"].ToString() != "resetpasswordview"
-						&& config["view"].ToString() != "privacypolicyview")
+						&& config["view"].ToString() != "privacypolicyview"
+						&& config["view"].ToString() != "registercityhomesuserview")
 					{
 						var redirectUrl = view + (!string.IsNullOrEmpty(context.Request["id"]) ? "/" + context.Request["id"] : "");
 
