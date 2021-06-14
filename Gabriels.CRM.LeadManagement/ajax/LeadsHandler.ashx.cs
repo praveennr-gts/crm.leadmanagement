@@ -22,6 +22,7 @@ using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Lead;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
+using Gabriels.CRM.BusinessLayer.Tags.Getters;
 
 namespace LeadManagement.ajax
 {
@@ -75,7 +76,8 @@ namespace LeadManagement.ajax
 		public ILeadUpdateRequestBL LeadUpdateRequestBL { get; set; }
 		public ILeadStatsBL LeadStatsBL { get; set; }
 		public ILeadBL LeadBL { get; set; }
-		
+		public IAppUserTagsSearcher AppUserTagsGetter { get; set; }
+
 		/// <inheritdoc />
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -217,18 +219,18 @@ namespace LeadManagement.ajax
 							onBehalfOfMultipleAgents = false;
 						}
 
-						var contactTags =
-							await ContactsBL.GetContactTagsForDripAsync(idAgents, onBehalfOfMultipleAgents);
-
-						contactTags = contactTags.OrderBy(c => c.Name);
+						var contactTags = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactTag>();
+						if (AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewSendEmailContactTag }))
+						{
+							contactTags = (await AppUserTagsGetter.GetTagsWithCountForDripAsync(idAgents, onBehalfOfMultipleAgents)).OrderBy(c => c.Name).ToList();
+						}						
 
 						// get lead status
-						var contactStatuses = (await ConfigurationBL.GetContactStatusesAsync(currentUser.CurrentContext.IdAppUserContext))
-							.Select(item => new
-							{
-								Name = item.Name,
-								IdStatusGroup = item.IdContactStatus
-							});
+						var contactStatuses = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactStatus>();
+						if (AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewSendEmailContactStatus }))
+						{
+							contactStatuses = (await ConfigurationBL.GetContactStatusesAsync(currentUser.CurrentContext.IdAppUserContext)).ToList();
+						}
 
 						var idEmailTemplate = ActionParameters.GetInt("idEmailTemplate");
 						var emailTemplatesAsync = idEmailTemplate > 0
@@ -252,8 +254,12 @@ namespace LeadManagement.ajax
 								})
 							.Where(templateGroup => templateGroup.templates.Any());
 
-						var leadTypesFromConfig = (await ConfigurationBL.GetLeadTypesAsync(
+						var leadTypesFromConfig = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.LeadType>();
+						if (AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewSendEmailLeadSource }))
+						{
+							leadTypesFromConfig = (await ConfigurationBL.GetLeadTypesAsync(
 							currentUser.CurrentContext.IdAccountGroup, currentUser.CurrentContext.IdAccount)).ToList();
+						}
 						var leadTypesKvp = leadTypesFromConfig.Select(t => new KeyValuePair<string, int>(t.Name, t.IdLeadType)).ToList();
 							
 						// gets the values for lead type
@@ -263,15 +269,12 @@ namespace LeadManagement.ajax
 							Name = leadType.Key
 						});
 
-							// get the values for contact types
-							var contactTypeGroups = (await ContactsBL.GetContactTypesAsync(currentUser.Website.IdWebsite))
-								.Select(contactType => new
-								{
-									Name = contactType.Name,
-									IdContactType = contactType.IdContactType
-								});
-
-
+						// get the values for contact types
+						var contactTypeGroups = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>();
+						if (AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewSendEmailContactType }))
+						{
+							contactTypeGroups = (await ContactsBL.GetContactTypesAsync(currentUser.Website.IdWebsite)).ToList();
+						}
 
 						// if type greater than 20
 						if (ActionParameters.GetInt("type") > 20)
@@ -294,19 +297,27 @@ namespace LeadManagement.ajax
 							};
 						}
 
-						var tags = contactTags.ToList();
 						return new ProcessActionResult
 						{
 							Status = true, Message = string.Empty,
 							Data = new
 							{
-								statusgroups = contactStatuses,
+								statusgroups = contactStatuses.Select(item => new
+								{
+									Name = item.Name,
+									IdStatusGroup = item.IdContactStatus,
+									NumberOfContacts = item.NumberOfContacts
+								}),
 								templates,
 								templateGroups,
-								tagGroups = tags.Where(c => !c.IsPredefined).ToArray(),
-								predefinedTagGroups = tags.Where(c => c.IsPredefined).ToArray(),
+								tagGroups = contactTags.Where(c => !c.IsPredefined).ToArray(),
+								predefinedTagGroups = contactTags.Where(c => c.IsPredefined).ToArray(),
 								leadtypegroups = leadTypes,
-								contactTypeGroups,
+								contactTypeGroups = contactTypeGroups.Select(contactType => new
+								{
+									Name = contactType.Name,
+									IdContactType = contactType.IdContactType
+								}),
 								agents = currentUser.RecordType != RecordType.Agent
 									? (await AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(currentUser.CurrentContext.IdAccount, currentUser.CurrentContext.IdAgent, null, 50)).Item1
 									.Select(agentData => new { agentData.IdAgent, agentData.AgentName })
