@@ -7,6 +7,7 @@ using Gabriels.CRM.ModuleContainer;
 using System;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
@@ -30,6 +31,7 @@ namespace LeadManagement.ajax
 		private const string LogTemplateEvent = "LogTemplateEvent";
 
 		public ITemplateEventBL TemplateEventBL { get; set; }
+		public IReportsBL ReportsBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -51,10 +53,11 @@ namespace LeadManagement.ajax
 				}
 				case ViewAll:
 				{
+					var reports = await ReportsBL.GetReportsAsync();
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new {reports = ReportController.GetReports()}
+						Data = new {reports = reports.ToList() }
 					};
 				}
 
@@ -132,7 +135,7 @@ namespace LeadManagement.ajax
 						}
 					}
 
-					var configs = ReportController.GetWidgetsConfigurations(type);
+					var configs = await ReportsBL.GetWidgetsConfigurationsAsync(type);
 					return new ProcessActionResult
 					{
 						Status = true,
