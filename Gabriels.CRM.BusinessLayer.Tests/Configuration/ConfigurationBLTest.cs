@@ -872,6 +872,25 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 		}
 
 		[Test]
+		public void Test_GetCampaignEmailLimitsAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			configurationDAL.Setup(dal => dal.GetCampaignEmailLimitsAsync(It.IsAny<int>())).Returns(Task.FromResult<CampaignEmailLimitsInfo>(new CampaignEmailLimitsInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+
+			//Act
+			var result = configurationBL.GetCampaignEmailLimitsAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
 		public void Test_GetRegisterUserCitiesAsync()
 		{
 			//Arrange

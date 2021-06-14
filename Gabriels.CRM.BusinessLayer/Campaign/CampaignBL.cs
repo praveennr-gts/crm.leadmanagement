@@ -93,5 +93,11 @@ namespace Gabriels.CRM.BusinessLayer.Campaigns
 			return result;
 		}
 
+		public async Task<int> GetCampaignEmailCountSentTodayByUserAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _campaignDAL.GetCampaignEmailCountSentTodayByUserAsync(user.CurrentContext.IdAppUserContext);
+		}
+
 	}
 }

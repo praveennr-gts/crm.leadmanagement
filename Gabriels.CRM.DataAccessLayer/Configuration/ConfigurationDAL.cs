@@ -284,6 +284,14 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 				AdditionalInfo = paymentIntentStatus
 			});
 		}
+
+		public async Task<CampaignEmailLimitsInfo> GetCampaignEmailLimitsAsync(int idAppUserContext)
+		{
+			return await QueryFirstOrDefaultAsync<CampaignEmailLimitsInfo>("usp_Configuration_GetEmailSendingCountLimit", new
+			{
+				IdAppUserContext = idAppUserContext
+			});
+		}
 		
 		public async Task<IEnumerable<RegistrationCityInfo>> GetRegisterUserCitiesAsync()
 		{

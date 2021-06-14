@@ -115,7 +115,8 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		Task<int> UpdatePaymentLogEntryAsync(string stripeSessionId, string invoiceId, string invoiceStatus,
 			string paymentIntentId, string paymentStatus, string paymentIntentStatus);
-		
+
+		Task<CampaignEmailLimits> GetCampaignEmailLimitsAsync();
 		Task<IEnumerable<RegistrationCity>> GetRegisterUserCitiesAsync();
 
 		Task<IEnumerable<ConfigPaymentType>> GetPaymentTypesAsync();
