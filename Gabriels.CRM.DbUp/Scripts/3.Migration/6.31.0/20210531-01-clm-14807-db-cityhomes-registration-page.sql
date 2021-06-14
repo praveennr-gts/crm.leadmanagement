@@ -252,5 +252,8 @@ UPDATE Configuration_Feature
 SET Configuration = REPLACE(Configuration, ',"enableAgentProfile":true,', ',')
 WHERE IdAccountGroup = 618
 
+UPDATE Configuration_Feature
+SET Configuration = REPLACE(Configuration, ',"enableSignUp":true,', ',')
+WHERE IdAccountGroup = 618
 
 	

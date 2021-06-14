@@ -15,8 +15,9 @@ BEGIN
 		,AgentNameFirst + ' ' + AgentNameLast AS [AgentName]
 		,AgentEmail
 	FROM Cache_Agent
-	WHERE IdAgentForeignKey = @IdMLS
-		OR AgentEmail = @Email
+	WHERE IdWebsite = 618
+	AND( IdAgentForeignKey = @IdMLS
+		OR AgentEmail = @Email )
 END
 GO
 
