@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Admin_GetUsers] @IdAppUserContext INT
+CREATE	OR ALTER PROCEDURE [dbo].[usp_Admin_GetUsers] @IdAppUserContext INT
 	,@IdRole INT = NULL
 	,@IdUserStatus INT = NULL
 	,@SearchTerm VARCHAR(128) = NULL
@@ -155,7 +155,11 @@ BEGIN
 		,AUC.ContextName AS ContextName
 		,CP.IdWebsite
 		,ISNULL(RAL.AcccountRegionName, RE.RegionName)
-		,ISNULL(c.AccountAddress1 + ', ' + c.AccountAddressCity, cp.AccountName) AccountName
+		,CASE 
+			WHEN LEN(ISNULL(c.AccountAddress1, '')) = 0
+				THEN ISNULL(c.AccountAddressCity, cp.AccountName)
+			ELSE ISNULL(c.AccountAddress1 + ', ' + c.AccountAddressCity, cp.AccountName)
+			END AS [AccountName]
 	FROM dbo.vw_AppUser_AppUserContexts AUC
 	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON AUC.IdAccount = CP.IdAccount
 		AND AUC.IdAccountGroup = CP.IdAccountGroup
@@ -243,7 +247,11 @@ BEGIN
 		,''
 		,CA.IdWebsite
 		,ISNULL(RAL.AcccountRegionName, RE.RegionName)
-		,ISNULL(c.AccountAddress1 + ', ' + c.AccountAddressCity, cp.AccountName) AccountName
+		,CASE 
+			WHEN LEN(ISNULL(c.AccountAddress1, '')) = 0
+				THEN ISNULL(c.AccountAddressCity, cp.AccountName)
+			ELSE ISNULL(c.AccountAddress1 + ', ' + c.AccountAddressCity, cp.AccountName)
+			END AS [AccountName]
 	FROM dbo.AppUser_Contexts AU WITH (NOLOCK)
 	RIGHT JOIN dbo.Cache_Agent CA WITH (NOLOCK) ON AU.IdAgent = CA.IdAgent
 		AND AU.IdAccountGroup = CA.IdAccountGroup
