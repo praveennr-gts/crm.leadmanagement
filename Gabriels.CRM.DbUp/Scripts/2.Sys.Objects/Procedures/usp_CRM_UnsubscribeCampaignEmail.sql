@@ -54,7 +54,7 @@ BEGIN
 		,IdAgent
 		,[Source]
 		)
-	SELECT DISTINCT IdWebsite = b.ClientIdWebSite
+	SELECT DISTINCT IdWebsite = b.IdWebSite
 		,Email = ce.Email
 		,DateCreated = GETDATE()
 		,ISNULL(@UnsubscribeIdAgent, '')
@@ -70,7 +70,7 @@ BEGIN
 		AND NOT EXISTS (
 			SELECT *
 			FROM dbo.Configuration_UnsubscribedEmails
-			WHERE IdWebsite = b.ClientIdWebSite
+			WHERE IdWebsite = b.IdWebsite
 				AND Email = ce.Email
 				AND ISNULL(IdAgent, '') = ISNULL(@UnsubscribeIdAgent, '')
 			)

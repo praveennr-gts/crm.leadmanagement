@@ -50,7 +50,10 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 
 		public async Task<IEnumerable<ContactStatusInfo>> GetContactStatusesAsync(int? idAppUserContext = null)
 		{
-			return await QueryAsync<ContactStatusInfo>("usp_Configuration_GetContactStatus", new { IdAppUserContext = idAppUserContext });
+			return await QueryAsync<ContactStatusInfo>("usp_Configuration_GetContactStatus", new 
+			{ 
+				IdAppUserContext = idAppUserContext
+			});
 		}
 
 		public async Task<IEnumerable<LeadTypeInfo>> GetLeadTypesAsync(int? idAccountGroup = null, int? idAccount = null)

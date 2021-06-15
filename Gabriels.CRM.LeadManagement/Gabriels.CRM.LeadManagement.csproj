@@ -366,6 +366,9 @@
     <Compile Include="SingleSignOn\AuthHandler.ashx.cs">
       <DependentUpon>AuthHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="SingleSignOn\OAuth.ashx.cs">
+      <DependentUpon>OAuth.ashx</DependentUpon>
+    </Compile>
     <Compile Include="SingleSignOn\SamlAuthenticationHandler.ashx.cs">
       <DependentUpon>SamlAuthenticationHandler.ashx</DependentUpon>
     </Compile>
@@ -377,7 +380,7 @@
       <DependentUpon>saml.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="sso\SamlHandler.ashx.cs">
+    <Compile Include="SingleSignOn\SamlHandler.ashx.cs">
       <DependentUpon>SamlHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="Startup.cs" />
@@ -454,9 +457,10 @@
     <None Include="Properties\PublishProfiles\Local File System.pubxml" />
     <Content Include="ServiceProxy.ashx" />
     <Content Include="ResourcesHandler.ashx" />
-    <Content Include="sso\SamlHandler.ashx" />
+    <Content Include="SingleSignOn\SamlHandler.ashx" />
     <Content Include="SingleSignOn\SamlAuthenticationHandler.ashx" />
     <Content Include="SingleSignOn\AuthHandler.ashx" />
+    <Content Include="SingleSignOn\OAuth.ashx" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">
