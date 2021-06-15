@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_Admin_GetUsers] @IdAppUserContext INT
+CREATE	OR ALTER PROCEDURE [dbo].[usp_Admin_GetUsers] @IdAppUserContext INT
 	,@IdRole INT = NULL
 	,@IdUserStatus INT = NULL
 	,@SearchTerm VARCHAR(128) = NULL
@@ -158,10 +155,16 @@ BEGIN
 		,AUC.ContextName AS ContextName
 		,CP.IdWebsite
 		,ISNULL(RAL.AcccountRegionName, RE.RegionName)
-		,CP.AccountName
+		,CASE 
+			WHEN LEN(ISNULL(c.AccountAddress1, '')) = 0
+				THEN ISNULL(c.AccountAddressCity, cp.AccountName)
+			ELSE ISNULL(c.AccountAddress1 + ', ' + c.AccountAddressCity, cp.AccountName)
+			END AS [AccountName]
 	FROM dbo.vw_AppUser_AppUserContexts AUC
 	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON AUC.IdAccount = CP.IdAccount
 		AND AUC.IdAccountGroup = CP.IdAccountGroup
+	LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] c ON cp.IdAccountGroup = c.IdAccountGroup
+		AND cp.IdAccount = c.IdAccount
 	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON ACR.IdAppUserContext = AUC.IdAppUserContext
 	INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
 	LEFT JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
@@ -229,7 +232,7 @@ BEGIN
 			@IdCompany IS NULL
 			OR AM.IdAccount IS NOT NULL
 			)
-	---To return Not Registered users
+	---To return Not Registered users  
 	
 	UNION ALL
 	
@@ -244,7 +247,11 @@ BEGIN
 		,''
 		,CA.IdWebsite
 		,ISNULL(RAL.AcccountRegionName, RE.RegionName)
-		,CP.AccountName
+		,CASE 
+			WHEN LEN(ISNULL(c.AccountAddress1, '')) = 0
+				THEN ISNULL(c.AccountAddressCity, cp.AccountName)
+			ELSE ISNULL(c.AccountAddress1 + ', ' + c.AccountAddressCity, cp.AccountName)
+			END AS [AccountName]
 	FROM dbo.AppUser_Contexts AU WITH (NOLOCK)
 	RIGHT JOIN dbo.Cache_Agent CA WITH (NOLOCK) ON AU.IdAgent = CA.IdAgent
 		AND AU.IdAccountGroup = CA.IdAccountGroup
@@ -252,6 +259,8 @@ BEGIN
 		AND CCRM.CorpIdWebsite = @IdWebsite
 	LEFT JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON CA.IdAccount = CP.IdAccount
 		AND CA.IdAccountGroup = CP.IdAccountGroup
+	LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] c ON cp.IdAccountGroup = c.IdAccountGroup
+		AND cp.IdAccount = c.IdAccount
 	LEFT JOIN Regions RE WITH (NOLOCK) ON CP.ClientIdWebSite = RE.RegionIdWebsite
 	LEFT JOIN RegionAccountsLink RAL WITH (NOLOCK) ON CP.IdAccountGroup = RAL.IdAccountGroup
 		AND CP.IdAccount = RAL.IdAccount
@@ -361,9 +370,8 @@ BEGIN
 	SELECT Count(*) AS TotalResults
 	FROM @Results
 END
-
 GO
 
 GRANT EXEC
-	ON [dbo].usp_Admin_GetUsers
+	ON [dbo].[usp_Admin_GetUsers]
 	TO [crm]

@@ -18,5 +18,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Campaigns
 
 		Task<IEnumerable<DripMarketingCampaignInfo>> GetDripMarketingCampaignsByIdListingAsync(string idListing, int idAppUserContext);
 
+		Task<int> GetCampaignEmailCountSentTodayByUserAsync(int idAppUserContext);
+
 	}
 }

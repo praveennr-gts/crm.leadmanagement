@@ -5,11 +5,9 @@ using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.ModuleContainer;
 using LeadManagement;
-using log4net;
 using log4net.Config;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IdentityModel.Services;
 using System.Net;
 using System.Security.Cryptography;
@@ -26,7 +24,7 @@ namespace Gabriels.CRM.LeadManagement
 			// initialize container
 			Container.Initialize(new List<Module> { new PresentationModule() });
 			
-			var _enviromentVariablesBL = Container.Resolve<IEnviromentVariablesBL>();
+			var environmentVariablesBL = Container.Resolve<IEnviromentVariablesBL>();
 
 			// set log4net variables
 			XmlConfigurator.ConfigureAndWatch(new System.IO.FileInfo(Server.MapPath("~") + "log4net.config"));
@@ -35,7 +33,7 @@ namespace Gabriels.CRM.LeadManagement
 			DbHelperSQL.ConnectionString = BaseConfiguration.CRMConnectionString;
 
 			// set resource version
-			var version = _enviromentVariablesBL.GetEnvironmentVariableAsync("ApplicationResourceVersion").Result;
+			var version = environmentVariablesBL.GetEnvironmentVariableAsync("ApplicationResourceVersion").Result;
 			// insert into cache
 			HttpContext.Current.Cache.Insert("Version", version, null, DateTime.Now.AddMinutes(5), TimeSpan.Zero);
 
@@ -44,19 +42,18 @@ namespace Gabriels.CRM.LeadManagement
 				Server.MapPath("~/includes/templates/custom/"), new[] { "misc", "modals" });
 			LeadManagementHelper.CustomViewsCollection = LeadManagementHelper.GetCustomTemplates(
 				Server.MapPath("~/includes/js/views/custom/"));
-			LeadManagementHelper.AdminAPIUrl = _enviromentVariablesBL.GetEnvironmentVariableAsync("AdminAPIUrl").Result;
+			LeadManagementHelper.AdminAPIUrl = environmentVariablesBL.GetEnvironmentVariableAsync("AdminAPIUrl").Result;
 			LeadManagementHelper.FileServiceUrl = HttpContext.Current.IsDebuggingEnabled
 				? "http://localhost:9411"
-				: _enviromentVariablesBL.GetEnvironmentVariableAsync("FileServiceUrl").Result;
-			LeadManagementHelper.ChartingServiceUrl = _enviromentVariablesBL.GetEnvironmentVariableAsync("ChartingServiceUrl").Result;
-			LeadManagementHelper.AdminV4SSOUrl = _enviromentVariablesBL.GetEnvironmentVariableAsync("AdminV4SSOUrl").Result;
+				: environmentVariablesBL.GetEnvironmentVariableAsync("FileServiceUrl").Result;
+			LeadManagementHelper.ChartingServiceUrl = environmentVariablesBL.GetEnvironmentVariableAsync("ChartingServiceUrl").Result;
+			LeadManagementHelper.AdminV4SSOUrl = environmentVariablesBL.GetEnvironmentVariableAsync("AdminV4SSOUrl").Result;
 			LeadManagementHelper.IsDebugEnabled = HttpContext.Current.IsDebuggingEnabled;
 
 			try
 			{
-				LeadManagementHelper.BuySideSSOConfiguration =
-					(OAuthSyncConfiguration)LeadManagementHelper.Deserialize(
-						_enviromentVariablesBL.GetEnvironmentVariableAsync("BuySideSSOConfiguration").Result,
+				LeadManagementHelper.BuySideSSOConfiguration = (OAuthSyncConfiguration) LeadManagementHelper
+					.Deserialize(environmentVariablesBL.GetEnvironmentVariableAsync("BuySideSSOConfiguration").Result,
 						typeof(OAuthSyncConfiguration));
 			}
 			catch (Exception ex)

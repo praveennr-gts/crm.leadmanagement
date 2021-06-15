@@ -1,17 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.SqlClient;
-using System.Linq;
-using System.Threading.Tasks;
-using Dapper;
-using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.DataAccessLayer.Base;
+﻿using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Configuration
 {
@@ -56,7 +50,10 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 
 		public async Task<IEnumerable<ContactStatusInfo>> GetContactStatusesAsync(int? idAppUserContext = null)
 		{
-			return await QueryAsync<ContactStatusInfo>("usp_Configuration_GetContactStatus", new { IdAppUserContext = idAppUserContext });
+			return await QueryAsync<ContactStatusInfo>("usp_Configuration_GetContactStatus", new 
+			{ 
+				IdAppUserContext = idAppUserContext
+			});
 		}
 
 		public async Task<IEnumerable<LeadTypeInfo>> GetLeadTypesAsync(int? idAccountGroup = null, int? idAccount = null)
@@ -239,6 +236,63 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			return await QueryFirstOrDefaultAsync<string>("usp_Configuration_GetGoogleSyncByIdWebsite", new
 			{
 				IdWebsite = idWebsite
+			});
+		}
+
+		public async Task<StripePaymentInfo> GetConfigurationPaymentTypeAsync(string paymentType)
+		{
+			return await QueryFirstOrDefaultAsync<StripePaymentInfo>("usp_CRM_GetPaymentTypeByPaymentType", new
+			{
+				PaymentType = paymentType
+			});
+		}
+
+		public async Task<StripePaymentInfo> GetConfigurationPaymentTypeByProductIdAsync(string productId)
+		{
+			return await QueryFirstOrDefaultAsync<StripePaymentInfo>("usp_CRM_GetPaymentTypeByProductId", new
+			{
+				StripeProductId = productId
+			});
+		}
+
+		public async Task<int> AddPaymentLogEntryAsync(int idAppUser, int idPaymentType, string idListing, string stripeSessionId)
+		{
+			return await ExecuteAsync("usp_CRM_AddPaymentLog", new
+			{
+				IdAppUser = idAppUser,
+				IdPaymentType = idPaymentType,
+				StripeSessionId = stripeSessionId,
+				IdListing = idListing
+			});
+		}
+
+		public async Task<PaymentLogInfo> GetPaymentLogEntryAsync(string stripeSessionId)
+		{
+			return await QueryFirstOrDefaultAsync<PaymentLogInfo>("usp_CRM_GetPaymentLogByStripeSessionId ", new
+			{
+				StripeSessionId = stripeSessionId
+			});
+		}
+
+		public async Task<int> UpdatePaymentLogEntryAsync(string stripeSessionId, string invoiceId, string invoiceStatus, 
+			string paymentIntentId, string paymentStatus, string paymentIntentStatus)
+		{
+			return await ExecuteAsync("usp_CRM_UpdatePaymentLog", new
+			{
+				StripeSessionId = stripeSessionId,
+				InvoiceId = invoiceId,
+				InvoiceStatus = invoiceStatus,
+				PaymentIntentId = paymentIntentId,
+				PaymentStatus = paymentStatus,
+				AdditionalInfo = paymentIntentStatus
+			});
+		}
+
+		public async Task<CampaignEmailLimitsInfo> GetCampaignEmailLimitsAsync(int idAppUserContext)
+		{
+			return await QueryFirstOrDefaultAsync<CampaignEmailLimitsInfo>("usp_Configuration_GetEmailSendingCountLimit", new
+			{
+				IdAppUserContext = idAppUserContext
 			});
 		}
 	}

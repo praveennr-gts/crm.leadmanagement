@@ -4,12 +4,50 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
+---exec usp_CRM_TrackCampaignEmail @ValidationGuid='08F8F2DF-D9C5-4088-BD10-4F4EBFCBF419',@Action='redirect',@Redirect='http://manning-napier.sindiffimgoiania.org.br/',@ListingId=NULL
+
 CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_TrackCampaignEmail] @ValidationGuid VARCHAR(200)
 	,@Action VARCHAR(50) = NULL
 	,@Redirect VARCHAR(2000) = NULL
 	,@ListingId VARCHAR(50) = NULL
 AS
 BEGIN
+
+SET NOCOUNT ON;
+
+	BEGIN TRY
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM Configuration_CampaignEmailBlockedDomains
+				WHERE DomainURL = @Redirect
+				)
+			RAISERROR (
+					'Blocked Domain URL.'
+					,16
+					,1
+					);
+
+		IF NOT EXISTS (
+				SELECT TOP 1 1
+				FROM CampaignEmail
+				WHERE ValidationGuid = @ValidationGuid
+				)
+		BEGIN
+			IF NOT EXISTS (
+					SELECT TOP 1 1
+					FROM Configuration_CampaignEmailBlockedDomains
+					WHERE DomainURL = @Redirect
+					)
+				INSERT INTO Configuration_CampaignEmailBlockedDomains (DomainURL)
+				SELECT @Redirect
+
+			RAISERROR (
+					'Invalid ValidationGuid.'
+					,16
+					,1
+					);
+		END
+
 	---------------------------------------------------------------------------------------------
 	-- Temp Variables
 	---------------------------------------------------------------------------------------------
@@ -189,11 +227,24 @@ BEGIN
 	END
 
 	SELECT @CustomTracking AS CustomTracking
+END TRY
+
+	BEGIN CATCH
+		DECLARE @ErrorMessage NVARCHAR(MAX);
+
+		SELECT @ErrorMessage = ERROR_MESSAGE();
+
+		RAISERROR (
+				@ErrorMessage
+				,16
+				,1
+				);
+	END CATCH
 END
+
 GO
 
 GRANT EXEC
 	ON [usp_CRM_TrackCampaignEmail]
 	TO CRM
 GO
-
