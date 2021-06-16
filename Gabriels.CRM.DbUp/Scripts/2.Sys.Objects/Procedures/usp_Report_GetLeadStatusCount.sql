@@ -3,7 +3,6 @@ GO
 
 SET QUOTED_IDENTIFIER ON
 GO
-
 CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetLeadStatusCount] @IdAccountGroup INT
 	,-- IdAgent is uniquely identified under each IdAccountGroup  
 	@IdAgent NVARCHAR(50) = NULL
