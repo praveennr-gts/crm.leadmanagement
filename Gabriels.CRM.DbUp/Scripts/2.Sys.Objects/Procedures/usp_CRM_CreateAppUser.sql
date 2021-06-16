@@ -34,7 +34,6 @@ BEGIN
 		,@WebsiteAccountHierarchy NVARCHAR(200)
 		,@RecordType INT
 		,@AuthorizeLoginAs BIT = 1
-		,@LoginDomain NVARCHAR(300) = NULL
 
 	SELECT @IdWebsite = ClientIdWebSite
 		,@AccountHierarchy = AccountHierarchy
