@@ -4,19 +4,14 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetLeadStatusCount') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetLeadStatusCount
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetLeadStatusCount] 
-	@IdAccountGroup INT
-	,-- IdAgent is uniquely identified under each IdAccountGroup
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetLeadStatusCount] @IdAccountGroup INT
+	,-- IdAgent is uniquely identified under each IdAccountGroup  
 	@IdAgent NVARCHAR(50) = NULL
 	,@IdAccount INT = NULL
 AS
 BEGIN
-	-- SET NOCOUNT ON added to prevent extra result sets from
-	-- interfering with SELECT statements.
+	-- SET NOCOUNT ON added to prevent extra result sets from  
+	-- interfering with SELECT statements.  
 	SET NOCOUNT ON;
 
 	DECLARE @IdWebsite_Status INT = 0
@@ -28,12 +23,12 @@ BEGIN
 
 	IF NOT EXISTS (
 			SELECT TOP 1 1
-			FROM dbo.Configuration_LeadStatus WITH (NOLOCK)
+			FROM dbo.Configuration_ContactStatus WITH (NOLOCK)
 			WHERE IdWebsite = @IdWebsite_Status
 			)
 		SET @IdWebsite_Status = 0
 
-	--DECLARE @T TABLE (IdLeadStatus INT, NAME VARCHAR(200))
+	--DECLARE @T TABLE (IdLeadStatus INT, NAME VARCHAR(200))  
 	CREATE TABLE #Result (
 		IdLeadstatus INT
 		,NAME VARCHAR(300)
@@ -88,7 +83,7 @@ BEGIN
 				)
 			VALUES (
 				0
-				,-- IdLeadStatus - int
+				,-- IdLeadStatus - int  
 				'Assigned'
 				,@TotalAssigned
 				)
@@ -100,7 +95,7 @@ BEGIN
 				)
 			VALUES (
 				0
-				,-- IdLeadStatus - int
+				,-- IdLeadStatus - int  
 				'Assigned_Sales'
 				,@TotalSaleAssigned
 				)
@@ -112,14 +107,14 @@ BEGIN
 				)
 			VALUES (
 				0
-				,-- IdLeadStatus - int
+				,-- IdLeadStatus - int  
 				'Assigned_Rentals'
 				,@TotalRentalAssigned
 				)
 		END
 		ELSE
 		BEGIN
-			---TRUNCATE TABLE #Result
+			---TRUNCATE TABLE #Result  
 			DECLARE @TotalUnassigned INT
 			DECLARE @TotalSaleUnassigned INT
 			DECLARE @TotalRentalUnassigned INT
@@ -163,7 +158,7 @@ BEGIN
 				)
 			VALUES (
 				0
-				,-- IdLeadStatus - int
+				,-- IdLeadStatus - int  
 				'Unassigned'
 				,@TotalUnassigned
 				)
@@ -175,7 +170,7 @@ BEGIN
 				)
 			VALUES (
 				0
-				,-- IdLeadStatus - int
+				,-- IdLeadStatus - int  
 				'Unassigned_Sales'
 				,@TotalSaleUnassigned
 				)
@@ -187,7 +182,7 @@ BEGIN
 				)
 			VALUES (
 				0
-				,-- IdLeadStatus - int
+				,-- IdLeadStatus - int  
 				'Unassigned_Rentals'
 				,@TotalRentalUnassigned
 				)
@@ -202,9 +197,11 @@ BEGIN
 			)
 
 		INSERT INTO #TEMP
-		SELECT IdLeadStatus,[NAME],[KEY]
-			FROM dbo.Configuration_LeadStatus WITH (NOLOCK)
-			WHERE IdWebsite = @IdWebsite_Status
+		SELECT IdContactStatus
+			,[NAME]
+			,[KEY]
+		FROM dbo.Configuration_ContactStatus WITH (NOLOCK)
+		WHERE IdWebsite = @IdWebsite_Status
 
 		CREATE TABLE #TEMP1 (
 			Idleadstatus INT
@@ -267,9 +264,8 @@ BEGIN
 		ORDER BY IdLeadStatus
 			,NAME
 END
-
 GO
 
 GRANT EXEC
-	ON [dbo].usp_Report_GetLeadStatusCount
+	ON [dbo].[usp_Report_GetLeadStatusCount]
 	TO [crm]
