@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Gabriels.CRM.Common.Entities.Configuration;
+﻿using Gabriels.CRM.Common.Entities.Configuration;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
@@ -16,6 +12,10 @@ using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Nest;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings
 {
@@ -789,6 +789,22 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			var results = await GetListingsAsync(queryContainer, new[] {"account"}, ElasticSearchType.Listings, 0, 1);
 
 			return results.Item2 > 0 ? results.Item1.FirstOrDefault() : new ListingESInfo();
+		}
+
+		public async Task<int> EnhanceListingAsync(string idListing, string ipAddress, IEnumerable<TypeMultimediaInfo> multimedia, string commentsLong, string idAccount, int idAccountGroup)
+		{
+			return await ExecuteAsync("usp_EnhanceListing_Multimedia", new
+			{
+				IdAppUser = 10,
+				IpAddress = ipAddress,
+				IdAccountgroup = idAccountGroup,
+				IdAccount = idAccount,
+				IdListing = idListing,
+				CommentsLong = commentsLong,
+				LM =
+					(multimedia ?? new List<TypeMultimediaInfo>()).AsTableValuedParameter(TVPType.String,
+						TVPColumnDefinition.StringType)
+			});
 		}
 
 		private async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsAsync(

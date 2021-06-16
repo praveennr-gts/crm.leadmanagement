@@ -30,6 +30,8 @@ using Gabriels.CRM.BusinessLayer.ListingDocuments;
 using Gabriels.CRM.BusinessLayer.ListingNotes;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.Listings.Getters;
+using Gabriels.CRM.BusinessLayer.Listings.Instructions;
+using Gabriels.CRM.BusinessLayer.Listings.Showings;
 using Gabriels.CRM.BusinessLayer.ListingSearch;
 using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using Gabriels.CRM.BusinessLayer.MarketingAutomationSettings;
@@ -137,6 +139,8 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<MarketingAutomationSettingsBL>().As<IMarketingAutomationSettingsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<PrintManagerBL>().As<IPrintManagerBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<SSOUrlProviderBL>().As<ISSOUrlProviderBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ListingInstructionsBL>().As<IListingInstructionsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ListingShowingsBL>().As<IListingShowingsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 
 			builder.RegisterType<ContactStatusBulkHandlerBL>().As<IContactStatusBulkHandlerBL>();
