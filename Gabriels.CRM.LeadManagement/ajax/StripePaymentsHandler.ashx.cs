@@ -73,15 +73,14 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							{
 								PriceData = new SessionLineItemPriceDataOptions
 								{
-									UnitAmount = stripePayment.Cost,
+									UnitAmount = stripePayment.Cost * 100, //the amount is in cents
 									Currency = "usd",
 									ProductData = new SessionLineItemPriceDataProductDataOptions
 									{
 										Name = !string.IsNullOrWhiteSpace(stripePayment.DisplayName)
 											? stripePayment.DisplayName
 											: "Property Website",
-									},
-
+									}
 								},
 								Quantity = 1,
 							},
@@ -175,7 +174,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case CreateFullVelocityCheckoutSession:
 				{
-					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeByProductIdAsync("GET ACTUAL PRODUCT ID");
+					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(PaymentType.FullVelocity);
 					//var stripePayment = new StripePayment
 					//{
 					//	IdPaymentType = 3,
@@ -196,8 +195,22 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						{
 							new SessionLineItemOptions
 							{
-								Price = "price_1J03zhBUmBAZBIgtZt8bDu9K",
-								// For metered billing, do not pass quantity
+								PriceData = new SessionLineItemPriceDataOptions
+								{
+									UnitAmount = stripePayment.Cost * 100, //the amount is in cents
+									Currency = "usd",
+									ProductData = new SessionLineItemPriceDataProductDataOptions
+									{
+										Name = !string.IsNullOrWhiteSpace(stripePayment.DisplayName)
+											? stripePayment.DisplayName
+											: "Full Velocity",
+									},
+									Recurring = new SessionLineItemPriceDataRecurringOptions
+									{
+										Interval = "month",
+										IntervalCount = 1
+									}
+								},
 								Quantity = 1,
 							},
 						},
