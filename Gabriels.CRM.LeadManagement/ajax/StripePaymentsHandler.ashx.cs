@@ -284,6 +284,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							stripeSession.PaymentIntent.Status);
 
 						var websiteUrl = "https://www.google.com/";//string.Empty
+						var subscription = !string.IsNullOrWhiteSpace(stripeSession.Mode) &&
+						                   stripeSession.Mode == "subscription";
 
 						return new ProcessActionResult
 						{
@@ -291,17 +293,16 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							Data = new
 							{
 								id = sessionId,
-								customer,
 								modalTitle = action == OrderSuccess ? "Payment successful" : "Payment error",
 								buttonText = action == OrderSuccess
-									? (!string.IsNullOrWhiteSpace(stripeSession.Mode) && stripeSession.Mode == "subscription"
-										? "Close "
-										: "View Website")
+									? (subscription ? "Close" : "View Website")
 									: "Retry",
-								link = websiteUrl
+								link = websiteUrl,
+								subscription,
+								customer,
 							},
 							Message = action == OrderSuccess
-								? (!string.IsNullOrWhiteSpace(stripeSession.Mode) && stripeSession.Mode == "subscription"
+								? (subscription
 									? $"<html><body><h1>Thank you for purchasing Velocity CRM, {customer.Name}!</h1></body></html>"
 									: $"<html><body><h1>Congratulations on purchasing your Property Website. Here is the link to your website: {websiteUrl}</h1></body></html>")
 								: "<html><body><h1>Payment was unsuccessful. You were not charged.</h1></body></html>"
