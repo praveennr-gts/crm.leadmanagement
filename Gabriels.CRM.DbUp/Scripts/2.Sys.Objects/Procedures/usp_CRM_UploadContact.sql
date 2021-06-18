@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_UploadContact] @IdAgent VARCHAR(50)
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UploadContact] @IdAgent VARCHAR(50)
 	,@IdAccount INT
 	,@IdAccountGroup INT
 	,@IdAppUserContext INT = NULL
@@ -29,6 +26,8 @@ BEGIN
 			,@IdAppUser INT
 			,@IdLeadType INT
 			,@IdWebsite_ContactType INT = 0
+			,@RecordType INT
+			,@LeadFlag VARCHAR(200) = NULL
 		DECLARE @Contacts_Changed TABLE (
 			IdContact INT
 			,IdAccountGroup INT
@@ -49,8 +48,14 @@ BEGIN
 		DECLARE @Lead TABLE (IdLead INT)
 
 		SELECT @IdAppUser = IdAppUser
+			,@RecordType = RecordType
 		FROM AppUser_Contexts
 		WHERE IdAppUserContext = @IdAppUserContext
+
+		IF @RecordType > 2
+		BEGIN
+			SET @LeadFlag = 'Company Lead'
+		END
 
 		SELECT @IdWebsite = IdWebsite
 		FROM Cache_ParentAccounts WITH (NOLOCK)
@@ -287,23 +292,82 @@ BEGIN
 		INNER JOIN Cache_ParentAccounts CP ON C.IdAccount = CP.IdAccount
 			AND CP.IdAccountGroup = @IdAccountGroup
 
-		UPDATE CT
-		SET CT.IdContact = CC.IdContact
-			,CT.ActionType = 'UPDATE'
-		FROM #Contacts CT
-		INNER JOIN Contact CC WITH (NOLOCK) ON ISNULL(CT.FirstName, '') = ISNULL(CC.FirstName, '')
-			AND ISNULL(CT.LastName, '') = ISNULL(CC.LastName, '')
-			AND CT.IdAccount = CC.IdAccount
-			AND ISNULL(CT.IdAgent, '') = ISNULL(CC.IdAgent, '')
-		LEFT JOIN ContactEmails CE ON CC.IdContact = CE.IdContact
-			AND ISNULL(CT.PrimaryEmail, '') = ISNULL(CE.Email, '')
-			AND CE.[Primary] = 1
-		WHERE CC.IdAccountGroup = @IdAccountGroup
-			AND (
-				ISNULL(PrimaryEmail, '') = ''
-				OR CE.IdContact IS NOT NULL
+		IF ISNULL(@IdAgent, '') <> ''
+		BEGIN
+				;
+
+			WITH CTE
+			AS (
+				SELECT CC.FirstName
+					,CC.LastName
+					,cc.IdAccountgroup
+					,cc.IdAccount
+					,cc.IdAgent
+					,cc.IdContact
+					,ce.Email
+				FROM Contact cc
+				INNER JOIN ContactEmails CE ON cc.IdContact = ce.Idcontact
+				WHERE CC.IdAccountGroup = @IdAccountGroup
+					AND cc.IdAccount = @IdAgentAccount
+					AND cc.IdAgent = @IdAgent
+					AND cc.Active = 1
 				)
-			AND CC.Active = 1
+				,CTE2
+			AS (
+				SELECT a.FirstName
+					,a.LastName
+					,a.IdAccountgroup
+					,a.IdAccount
+					,a.IdAgent
+					,a.IdContact
+					,b.PrimaryEmail
+				FROM #Contacts b
+				LEFT JOIN Contact a ON ISNULL(a.FirstName, '') = ISNULL(b.FirstName, '')
+					AND ISNULL(a.LastName, '') = ISNULL(b.LastName, '')
+					AND ISNULL(b.PrimaryEmail, '') = ISNULL(a.Email, '')
+				WHERE a.IdAccountGroup = @IdAccountGroup
+					AND a.IdAccount = @IdAgentAccount
+					AND a.IdAgent = @IdAgent
+					AND a.Active = 1
+				)
+			SELECT DISTINCT a.idcontact
+				,a.PrimaryEmail
+				,a.IdAgent
+			INTO #ContactExists_Update
+			FROM CTE2 a
+			LEFT JOIN CTE b ON LTRIM(RTRIM(ISNULL(a.FirstName, ''))) = LTRIM(RTRIM(ISNULL(b.FirstName, '')))
+				AND LTRIM(RTRIM(ISNULL(a.LastName, ''))) = LTRIM(RTRIM(ISNULL(b.LastName, '')))
+				AND LTRIM(RTRIM(ISNULL(a.PrimaryEmail, ''))) = LTRIM(RTRIM(ISNULL(b.Email, '')))
+				AND a.IdAccountGroup = b.IdAccountGroup
+				AND a.IdAccount = b.IdAccount
+
+			UPDATE CT
+			SET CT.IdContact = CEU.IdContact
+				,CT.ActionType = 'UPDATE'
+			FROM #Contacts CT
+			INNER JOIN #ContactExists_Update CEU ON CT.ContactEmails = CEU.PrimaryEmail
+				AND CT.Idagent = CEU.IdAgent
+		END
+		ELSE
+		BEGIN
+			UPDATE CT
+			SET CT.IdContact = CC.IdContact
+				,CT.ActionType = 'UPDATE'
+			FROM #Contacts CT
+			INNER JOIN Contact CC WITH (NOLOCK) ON ISNULL(CT.FirstName, '') = ISNULL(CC.FirstName, '')
+				AND ISNULL(CT.LastName, '') = ISNULL(CC.LastName, '')
+				AND CT.IdAccount = CC.IdAccount
+				AND ISNULL(CT.IdAgent, '') = ISNULL(CC.IdAgent, '')
+			LEFT JOIN ContactEmails CE ON CC.IdContact = CE.IdContact
+				AND ISNULL(CT.PrimaryEmail, '') = ISNULL(CE.Email, '')
+				AND CE.[Primary] = 1
+			WHERE CC.IdAccountGroup = @IdAccountGroup
+				AND (
+					ISNULL(PrimaryEmail, '') = ''
+					OR CE.IdContact IS NOT NULL
+					)
+				AND CC.Active = 1
+		END
 
 		INSERT INTO Contact (
 			IdParentContact
@@ -918,6 +982,7 @@ BEGIN
 			,IdContact
 			,IdUser
 			,IdLeadType
+			,LeadFlag
 			)
 		OUTPUT INSERTED.IdLead
 		INTO @Lead
@@ -925,6 +990,7 @@ BEGIN
 			,C.IdContact
 			,0
 			,@IdLeadType
+			,@LeadFlag
 		FROM #Contacts C
 		LEFT JOIN [Lead] L WITH (NOLOCK) ON C.IdContact = L.IdContact
 		WHERE (
