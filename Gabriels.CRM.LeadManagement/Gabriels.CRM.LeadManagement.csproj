@@ -331,7 +331,6 @@
     <Compile Include="InternalClasses\PropertyWebsite.cs" />
     <Compile Include="InternalClasses\ReportController.cs" />
     <Compile Include="InternalClasses\ReportData.cs" />
-    <Compile Include="InternalClasses\ShowingsInstructions.cs" />
     <Compile Include="InternalClasses\Template.cs" />
     <Compile Include="InternalClasses\TemplateController.cs" />
     <Compile Include="InternalClasses\WidgetConfig.cs" />
@@ -348,7 +347,6 @@
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
-    <Compile Include="InternalClasses\ListingController.cs" />
     <Compile Include="InternalClasses\ListingSearch.cs" />
     <Compile Include="InternalClasses\ProcessActionResult.cs" />
     <Compile Include="InternalClasses\SavedEntry.cs" />
@@ -436,6 +434,7 @@
     <Content Include="ajax\MarketingAutomationHandler.ashx" />
     <Content Include="ajax\WorkflowsHandler.ashx" />
     <Content Include="ajax\StripePaymentsHandler.ashx" />
+    <Content Include=".well-known\microsoft-identity-association.json" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />

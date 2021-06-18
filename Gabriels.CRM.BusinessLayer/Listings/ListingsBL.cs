@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Base;
+﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
@@ -16,8 +12,12 @@ using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
-using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
+using Gabriels.CRM.DataAccessLayerContracts.Listings;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
@@ -616,5 +616,23 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			}
 			return idAgentsShared;
 		}
+
+		public async Task<bool> EnhanceListingAsync(string idListing, string ipAddress, IEnumerable<TypeMultimedia> multimedia, string commentsLong)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			if (idListing == null || idListing.IndexOf("-l-") == -1)
+			{
+				return false;
+			}
+			idListing = idListing.Split(new[] { "-l-" }, StringSplitOptions.None)[1];
+			var idAccount = idListing.Split(new[] { "-" }, StringSplitOptions.None)[0];
+			var multimediaInfo = Mapper.Map<IEnumerable<TypeMultimediaInfo>>(multimedia);
+
+			var rowsAffected = await _listingsDAL.EnhanceListingAsync(idListing, ipAddress, multimediaInfo,
+				commentsLong, idAccount, user.CurrentContext.IdAccountGroup);
+
+			return (rowsAffected > -1);
+		}
+
 	}
 }

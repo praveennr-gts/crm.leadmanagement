@@ -3,9 +3,9 @@
 	public class CustomerInfo
 	{
 		public int IdLead { get; set; }
-		public string IdAgentSales { get; set; }
-		public string IdAgentSim { get; set; }
-		public string IdAgentCsm { get; set; }
+		public string IdAgent_Sales { get; set; }
+		public string IdAgent_SIM { get; set; }
+		public string IdAgent_CSM { get; set; }
 		public int IdContractTerm { get; set; }
 		public int IdWebsite { get; set; }
 		public int ImplementationCycle { get; set; }

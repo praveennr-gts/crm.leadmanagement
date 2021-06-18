@@ -16,17 +16,7 @@ BEGIN
 SET NOCOUNT ON;
 
 	BEGIN TRY
-		IF EXISTS (
-				SELECT TOP 1 1
-				FROM Configuration_CampaignEmailBlockedDomains
-				WHERE DomainURL = @Redirect
-				)
-			RAISERROR (
-					'Blocked Domain URL.'
-					,16
-					,1
-					);
-
+		
 		IF NOT EXISTS (
 				SELECT TOP 1 1
 				FROM CampaignEmail

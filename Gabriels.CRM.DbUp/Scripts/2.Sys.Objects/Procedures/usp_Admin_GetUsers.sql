@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROCEDURE [dbo].[usp_Admin_GetUsers] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Admin_GetUsers] @IdAppUserContext INT
 	,@IdRole INT = NULL
 	,@IdUserStatus INT = NULL
 	,@SearchTerm VARCHAR(128) = NULL
@@ -91,15 +91,44 @@ BEGIN
 		WHERE A.IdAccountGroup = @IdAccountGroup
 			AND B.IdRegion = @IdCompany
 
-		INSERT INTO @AccountMatch (
-			IdAccount
-			,IdAccountGroup
-			)
-		SELECT A.IdAccount
-			,A.IdAccountGroup
-		FROM Cache_ParentAccounts A WITH (NOLOCK)
-		INNER JOIN @AccountHierarchyMatch B ON A.IdAccountGroup = b.IdAccountGroup
-			AND A.AccountHierarchy LIKE B.AccountHierarchy + '%'
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM Regions
+				WHERE IdRegion = @IdCompany
+					AND RegionIdWebsite IS NOT NULL
+				)
+		BEGIN
+			INSERT INTO @AccountMatch (
+				IdAccount
+				,IdAccountGroup
+				)
+			SELECT A.IdAccount
+				,A.IdAccountGroup
+			FROM Cache_ParentAccounts A WITH (NOLOCK)
+			INNER JOIN @AccountHierarchyMatch B ON A.IdAccountGroup = b.IdAccountGroup
+				AND A.AccountHierarchy LIKE B.AccountHierarchy + '/%'
+			LEFT JOIN RegionAccountsLink C ON A.IdAccount = C.IdAccount
+			WHERE C.IdAccount IS NULL
+			
+			UNION
+			
+			SELECT IdAccount
+				,IdAccountGroup
+			FROM RegionAccountsLink
+			WHERE IdRegion = @IdCompany
+		END
+		ELSE
+		BEGIN
+			INSERT INTO @AccountMatch (
+				IdAccount
+				,IdAccountGroup
+				)
+			SELECT A.IdAccount
+				,A.IdAccountGroup
+			FROM Cache_ParentAccounts A WITH (NOLOCK)
+			INNER JOIN @AccountHierarchyMatch B ON A.IdAccountGroup = b.IdAccountGroup
+				AND A.AccountHierarchy LIKE B.AccountHierarchy + '%'
+		END
 	END
 
 	IF EXISTS (

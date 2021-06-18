@@ -695,5 +695,36 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			//Assert
 			Assert.IsNotNull(result);
 		}
+
+		[Test]
+		public async Task Test_EnhanceListingAsync()
+		{
+			var listingDAL = new Mock<IListingsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
+			var listingESByListingESInfoGetter = new Mock<IListingESByListingESInfoGetter>();
+
+			//Arrange
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context { IdAppUserContext = 1 }
+				});
+			listingDAL.Setup(dal => dal.EnhanceListingAsync(It.IsAny<string>(), It.IsAny<string>(),
+					It.IsAny<IEnumerable<TypeMultimediaInfo>>(), It.IsAny<string>(), It.IsAny<string>(),
+					It.IsAny<int>()))
+				.Returns(Task.FromResult(1));
+
+			//Act
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
+				configurationBL.Object, listingESByListingESInfoGetter.Object);
+			var result = await listingsBL.EnhanceListingAsync("123-l-123123", It.IsAny<string>(),
+				It.IsAny<IEnumerable<TypeMultimedia>>(), It.IsAny<string>());
+
+			//Assert
+			Assert.IsTrue(result);
+		}
+
 	}
 }

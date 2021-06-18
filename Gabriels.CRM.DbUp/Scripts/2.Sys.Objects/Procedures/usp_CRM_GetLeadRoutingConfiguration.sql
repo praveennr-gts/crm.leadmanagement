@@ -38,7 +38,7 @@ BEGIN
 		FROM dbo.fn_Split(@RoutingAgentList, ',')
 
 		SELECT 1 AS Id
-			,b.RoutingAgent + ':' + a.[Name] AS TeamAgentList
+			,b.RoutingAgent + ':' + REPLACE(a.[Name],',','^') AS TeamAgentList
 		INTO #TeamAgentList
 		FROM Team a
 		INNER JOIN #RoutingAgentList b ON a.IdTeam = b.RoutingAgent
