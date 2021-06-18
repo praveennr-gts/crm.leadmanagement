@@ -25,8 +25,11 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string OrderSuccess = "OrderSuccess";
 		private const string OrderCancel = "OrderCancel";
 
-		private const string PublishableApiKey = "pk_test_51HpJ2yBUmBAZBIgtWXEkix31IRG7e7D40fIJT98femDelisnuC37LNj8NZdI0AHSkUyDOB1uZlTsv199iG7sWTED00jrBoJLhG";
-		private const string SecretApiKey = "sk_test_51HpJ2yBUmBAZBIgtJ5W0hdIJfzNWY5umo6WcPIyWcFjC3a50lc7b4hVkzitivywLy7ysBDnEScp07MvefW2ikNs600BDb1PwAd";
+		private const string PublishableApiKey =
+			"pk_test_51HpJ2yBUmBAZBIgtWXEkix31IRG7e7D40fIJT98femDelisnuC37LNj8NZdI0AHSkUyDOB1uZlTsv199iG7sWTED00jrBoJLhG";
+
+		private const string SecretApiKey =
+			"sk_test_51HpJ2yBUmBAZBIgtJ5W0hdIJfzNWY5umo6WcPIyWcFjC3a50lc7b4hVkzitivywLy7ysBDnEScp07MvefW2ikNs600BDb1PwAd";
 
 		public StripePaymentsHandler()
 		{
@@ -36,10 +39,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			var websiteUrl = string.IsNullOrWhiteSpace(HttpContext.Current.Request.Url.Host)
+			var hostUrl = string.IsNullOrWhiteSpace(HttpContext.Current.Request.Url.Host)
 				? currentUser.Website.VelocityWebsiteUrl
 				: HttpContext.Current.Request.Url.Host;
-			
+
 			var siteSettings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
 
 			switch (action)
@@ -51,7 +54,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						? string.Empty
 						: HttpContext.Current.Request.QueryString.Get("idListing");
 
-					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(PaymentType.PropertyWebsite);
+					var stripePayment =
+						await ConfigurationBL.GetConfigurationPaymentTypeAsync(PaymentType.PropertyWebsite);
 
 					var options = new SessionCreateOptions
 					{
@@ -67,7 +71,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								{
 									// the amount sent to Stripe is in cents, we set it in dollars
 									// can we set it up in cents as well?
-									UnitAmount = stripePayment.Cost * 100, 
+									UnitAmount = stripePayment.Cost * 100,
 									Currency = "usd",
 									ProductData = new SessionLineItemPriceDataProductDataOptions
 									{
@@ -80,9 +84,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							},
 						},
 						Mode = "payment",
-						SuccessUrl = "https://" + websiteUrl +
+						SuccessUrl = "https://" + hostUrl +
 						             "/DashboardPage?status=successful-payment&session_id={CHECKOUT_SESSION_ID}",
-						CancelUrl = "https://" + websiteUrl +
+						CancelUrl = "https://" + hostUrl +
 						            "/DashboardPage?status=cancel-payment&session_id={CHECKOUT_SESSION_ID}",
 					};
 
@@ -105,16 +109,17 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				}
 
 				case CreateAgentWebsiteCheckoutSession:
-					{
-						var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(PaymentType.PropertyWebsite);
+				{
+					var stripePayment =
+						await ConfigurationBL.GetConfigurationPaymentTypeAsync(PaymentType.PropertyWebsite);
 
-						var options = new SessionCreateOptions
-						{
-							PaymentMethodTypes = new List<string>
+					var options = new SessionCreateOptions
+					{
+						PaymentMethodTypes = new List<string>
 						{
 							"card",
 						},
-							LineItems = new List<SessionLineItemOptions>
+						LineItems = new List<SessionLineItemOptions>
 						{
 							new SessionLineItemOptions
 							{
@@ -135,34 +140,35 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								Quantity = 1,
 							},
 						},
-							Mode = "payment",
-							SuccessUrl = "https://" + websiteUrl +
-										 "/DashboardPage?status=successful-payment&session_id={CHECKOUT_SESSION_ID}",
-							CancelUrl = "https://" + websiteUrl +
-										"/DashboardPage?status=cancel-payment&session_id={CHECKOUT_SESSION_ID}",
-						};
+						Mode = "payment",
+						SuccessUrl = "https://" + hostUrl +
+						             "/DashboardPage?status=successful-payment&session_id={CHECKOUT_SESSION_ID}",
+						CancelUrl = "https://" + hostUrl +
+						            "/DashboardPage?status=cancel-payment&session_id={CHECKOUT_SESSION_ID}",
+					};
 
-						var service = new SessionService();
-						var session = await service.CreateAsync(options);
+					var service = new SessionService();
+					var session = await service.CreateAsync(options);
 
-						// add Payments_Logs entry IdAppUser, IdPaymentType, idListing, session.Id
-						await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
-							stripePayment.IdPaymentType, null, session.Id);
+					// add Payments_Logs entry IdAppUser, IdPaymentType, idListing, session.Id
+					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
+						stripePayment.IdPaymentType, null, session.Id);
 
-						return new ProcessActionResult
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								sessionId = session.Id,
-								stripeKey = PublishableApiKey
-							}
-						};
-					}
+							sessionId = session.Id,
+							stripeKey = PublishableApiKey
+						}
+					};
+				}
 
 				case CreateFullVelocityCheckoutSession:
 				{
-					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(PaymentType.FullVelocity);
+					var stripePayment =
+						await ConfigurationBL.GetConfigurationPaymentTypeAsync(PaymentType.FullVelocity);
 
 					var options = new SessionCreateOptions
 					{
@@ -176,7 +182,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							{
 								Price = "price_1J03zhBUmBAZBIgtZt8bDu9K",
 								// For metered billing, do not pass quantity
-								Quantity = 1, 
+								Quantity = 1,
 								//PriceData = new SessionLineItemPriceDataOptions
 								//{
 								//	Product = "prod_JdKfBkpQYnmUTm"
@@ -202,9 +208,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							},
 						},
 						Mode = "subscription",
-						SuccessUrl = "https://" + websiteUrl +
+						SuccessUrl = "https://" + hostUrl +
 						             "/DashboardPage?status=successful-payment&session_id={CHECKOUT_SESSION_ID}",
-						CancelUrl = "https://" + websiteUrl +
+						CancelUrl = "https://" + hostUrl +
 						            "/DashboardPage?status=cancel-payment&session_id={CHECKOUT_SESSION_ID}",
 					};
 
@@ -277,6 +283,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							stripeSession.PaymentStatus,
 							stripeSession.PaymentIntent.Status);
 
+						var websiteUrl = "https://www.google.com/";//string.Empty
+
 						return new ProcessActionResult
 						{
 							Status = true,
@@ -285,18 +293,24 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								id = sessionId,
 								customer,
 								modalTitle = action == OrderSuccess ? "Payment successful" : "Payment error",
-								buttonText = action == OrderSuccess ? "View Website" : "Retry",
-								link = "https://www.google.com/" //string.Empty
+								buttonText = action == OrderSuccess
+									? (!string.IsNullOrWhiteSpace(stripeSession.Mode) && stripeSession.Mode == "subscription"
+										? "Close "
+										: "View Website")
+									: "Retry",
+								link = websiteUrl
 							},
 							Message = action == OrderSuccess
-								? $"<html><body><h1>Thank you for purchasing Velocity CRM, {customer.Name}!</h1></body></html>"
+								? (!string.IsNullOrWhiteSpace(stripeSession.Mode) && stripeSession.Mode == "subscription"
+									? $"<html><body><h1>Thank you for purchasing Velocity CRM, {customer.Name}!</h1></body></html>"
+									: $"<html><body><h1>Congratulations on purchasing your Property Website. Here is the link to your website: {websiteUrl}</h1></body></html>")
 								: "<html><body><h1>Payment was unsuccessful. You were not charged.</h1></body></html>"
-							//Message = $"<html><body><h1>Congratulations on purchasing your Property Website. Here is the link to your website: [link]</h1></body></html>"
 						};
 					}
 					catch (ArgumentException argumentException)
 					{
-						ExceptionLogger.LogException(new CRMException($"Stripe session id cannot be null or whitespace: {sessionId}.", argumentException));
+						ExceptionLogger.LogException(new CRMException(
+							$"Stripe session id cannot be null or whitespace: {sessionId}.", argumentException));
 						return new ProcessActionResult()
 						{
 							Status = false,
@@ -313,7 +327,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					}
 					catch (StripeException stripeException)
 					{
-						ExceptionLogger.LogException(new CRMException($"Stripe session id is not valid: {sessionId}.", stripeException));
+						ExceptionLogger.LogException(new CRMException($"Stripe session id is not valid: {sessionId}.",
+							stripeException));
 						return new ProcessActionResult()
 						{
 							Status = false,
