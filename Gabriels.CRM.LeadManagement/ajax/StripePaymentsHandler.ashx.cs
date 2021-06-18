@@ -25,12 +25,12 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string OrderSuccess = "OrderSuccess";
 		private const string OrderCancel = "OrderCancel";
 
-		private const string ApiKey =
-			"sk_test_51HpJ2yBUmBAZBIgtJ5W0hdIJfzNWY5umo6WcPIyWcFjC3a50lc7b4hVkzitivywLy7ysBDnEScp07MvefW2ikNs600BDb1PwAd";
+		private const string PublishableApiKey = "pk_test_51HpJ2yBUmBAZBIgtWXEkix31IRG7e7D40fIJT98femDelisnuC37LNj8NZdI0AHSkUyDOB1uZlTsv199iG7sWTED00jrBoJLhG";
+		private const string SecretApiKey = "sk_test_51HpJ2yBUmBAZBIgtJ5W0hdIJfzNWY5umo6WcPIyWcFjC3a50lc7b4hVkzitivywLy7ysBDnEScp07MvefW2ikNs600BDb1PwAd";
 
 		public StripePaymentsHandler()
 		{
-			StripeConfiguration.ApiKey = ApiKey;
+			StripeConfiguration.ApiKey = SecretApiKey;
 		}
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -52,14 +52,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						: HttpContext.Current.Request.QueryString.Get("idListing");
 
 					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(PaymentType.PropertyWebsite);
-					//var stripePayment = new StripePayment
-					//{
-					//	IdPaymentType = 1,
-					//	PackageType = "PropertyWebsite",
-					//	DisplayName = "Property Website",
-					//	Description = "Property Website package type",
-					//	Cost = 500
-					//};
 
 					var options = new SessionCreateOptions
 					{
@@ -73,7 +65,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							{
 								PriceData = new SessionLineItemPriceDataOptions
 								{
-									UnitAmount = stripePayment.Cost * 100, //the amount is in cents
+									// the amount sent to Stripe is in cents, we set it in dollars
+									// can we set it up in cents as well?
+									UnitAmount = stripePayment.Cost * 100, 
 									Currency = "usd",
 									ProductData = new SessionLineItemPriceDataProductDataOptions
 									{
@@ -105,7 +99,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Data = new
 						{
 							sessionId = session.Id,
-							stripeKey = ApiKey
+							stripeKey = PublishableApiKey
 						}
 					};
 				}
@@ -113,14 +107,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case CreateAgentWebsiteCheckoutSession:
 					{
 						var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(PaymentType.PropertyWebsite);
-						//var stripePayment = new StripePayment
-						//{
-						//	IdPaymentType = 1,
-						//	PackageType = "AgentWebsite",
-						//	DisplayName = "Agent Website",
-						//	Description = "Agent Website package type",
-						//	Cost = 500
-						//};
 
 						var options = new SessionCreateOptions
 						{
@@ -134,7 +120,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							{
 								PriceData = new SessionLineItemPriceDataOptions
 								{
-									UnitAmount = stripePayment.Cost,
+									// the amount sent to Stripe is in cents, we set it in dollars
+									// can we set it up in cents as well?
+									UnitAmount = stripePayment.Cost * 100,
 									Currency = "usd",
 									ProductData = new SessionLineItemPriceDataProductDataOptions
 									{
@@ -167,7 +155,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							Data = new
 							{
 								sessionId = session.Id,
-								stripeKey = ApiKey
+								stripeKey = PublishableApiKey
 							}
 						};
 					}
@@ -175,15 +163,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case CreateFullVelocityCheckoutSession:
 				{
 					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(PaymentType.FullVelocity);
-					//var stripePayment = new StripePayment
-					//{
-					//	IdPaymentType = 3,
-					//	PackageType = "FullVelocity",
-					//	DisplayName = "Velocity CRM",
-					//	Description = "Full Velocity package type",
-					//	Cost = 5000,
-					//	IsRecurring = true
-					//};
 
 					var options = new SessionCreateOptions
 					{
@@ -195,23 +174,31 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						{
 							new SessionLineItemOptions
 							{
-								PriceData = new SessionLineItemPriceDataOptions
-								{
-									UnitAmount = stripePayment.Cost * 100, //the amount is in cents
-									Currency = "usd",
-									ProductData = new SessionLineItemPriceDataProductDataOptions
-									{
-										Name = !string.IsNullOrWhiteSpace(stripePayment.DisplayName)
-											? stripePayment.DisplayName
-											: "Full Velocity",
-									},
-									Recurring = new SessionLineItemPriceDataRecurringOptions
-									{
-										Interval = "month",
-										IntervalCount = 1
-									}
-								},
-								Quantity = 1,
+								Price = "price_1J03zhBUmBAZBIgtZt8bDu9K",
+								// For metered billing, do not pass quantity
+								Quantity = 1, 
+								//PriceData = new SessionLineItemPriceDataOptions
+								//{
+								//	Product = "prod_JdKfBkpQYnmUTm"
+								//},
+								//PriceData = new SessionLineItemPriceDataOptions
+								//{
+								//	// the amount sent to Stripe is in cents, we set it in dollars
+								//	// can we set it up in cents as well?
+								//	UnitAmount = stripePayment.Cost * 100,
+								//	Currency = "usd",
+								//	ProductData = new SessionLineItemPriceDataProductDataOptions
+								//	{
+								//		Name = !string.IsNullOrWhiteSpace(stripePayment.DisplayName)
+								//			? stripePayment.DisplayName
+								//			: "Full Velocity",
+								//	},
+								//	Recurring = new SessionLineItemPriceDataRecurringOptions
+								//	{
+								//		Interval = "month",
+								//		IntervalCount = 1
+								//	}
+								//},
 							},
 						},
 						Mode = "subscription",
@@ -234,7 +221,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Data = new
 						{
 							sessionId = session.Id,
-							stripeKey = ApiKey
+							stripeKey = PublishableApiKey
 						}
 					};
 				}
