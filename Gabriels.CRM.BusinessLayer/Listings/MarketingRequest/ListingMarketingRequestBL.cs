@@ -45,7 +45,10 @@ namespace Gabriels.CRM.BusinessLayer.Listings.MarketingRequest
 				return "{\"Status\":false,\"Data\":null,\"Message\":\"Error\"}";
 			}
 			var user = _applicationUserProvider.GetApplicationUser();
-			idListing = idListing.Split(new[] { "-l-" }, StringSplitOptions.None)[1].ToUpper();
+			var idListingPart = idListing.Split(new[] { "-l-" }, StringSplitOptions.None);
+			idListing = idListingPart.Length > 1
+				? idListing.Split(new[] {"-l-"}, StringSplitOptions.None)[1].ToUpper()
+				: idListing;
 
 			var listingRawData = await _listingMarketingRequestDAL.GetListingRawDataByIdAsync(idListing);
 
