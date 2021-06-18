@@ -620,18 +620,23 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		public async Task<bool> EnhanceListingAsync(string idListing, string ipAddress, IEnumerable<TypeMultimedia> multimedia, string commentsLong)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			if (idListing == null || idListing.IndexOf("-l-") == -1)
-			{
-				return false;
-			}
-			idListing = idListing.Split(new[] { "-l-" }, StringSplitOptions.None)[1];
-			var idAccount = idListing.Split(new[] { "-" }, StringSplitOptions.None)[0];
+
+			var idListingPart = idListing.Split(new[] { "-l-" }, StringSplitOptions.None);
+			idListing = idListingPart.Length > 1
+				? idListing.Split(new[] { "-l-" }, StringSplitOptions.None)[1]
+				: idListing;
+
+			var idAccountPart = idListing.Split(new[] {"-"}, StringSplitOptions.None);
+			var idAccount = idAccountPart.Length > 1
+				? idListing.Split(new[] {"-"}, StringSplitOptions.None)[0]
+				: user.CurrentContext.IdAccount.ToString();
+
 			var multimediaInfo = Mapper.Map<IEnumerable<TypeMultimediaInfo>>(multimedia);
 
 			var rowsAffected = await _listingsDAL.EnhanceListingAsync(idListing, ipAddress, multimediaInfo,
 				commentsLong, idAccount, user.CurrentContext.IdAccountGroup);
 
-			return (rowsAffected > -1);
+			return rowsAffected > -1;
 		}
 
 	}
