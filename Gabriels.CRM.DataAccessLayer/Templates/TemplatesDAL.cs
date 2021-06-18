@@ -81,17 +81,44 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 			return new Tuple<IEnumerable<TemplateInfo>, int>(result.Item1, result.Item2.FirstOrDefault());
 		}
 
-		public async Task<int> AddTemplateAsync(int idAppUserContext, string name, string content, string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags)
+		public async Task<int> AddTemplateAsync(int idAppUserContext, string name, string content,
+			string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags,
+			bool isListingPresentation)
 		{
-			return await ExecuteAsync("usp_CRM_AddTemplate", new { IdAppUserContext = idAppUserContext, Name = name, Content = content, DocumentMetaData = documentMetaData, ForPrint = forPrint, ForEmail = forEmail, IdTemplateTags = idTemplateTags.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType) });
+			return await ExecuteAsync("usp_CRM_AddTemplate",
+				new
+				{
+					IdAppUserContext = idAppUserContext,
+					Name = name,
+					Content = content,
+					DocumentMetaData = documentMetaData,
+					ForPrint = forPrint,
+					ForEmail = forEmail,
+					IdTemplateTags = idTemplateTags.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+					IsListingPresentation = isListingPresentation
+				});
 		}
 
-		public async Task<int> UpdateTemplateAsync(int idAppUserContext, int idTemplate, string name, string content, string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags)
+		public async Task<int> UpdateTemplateAsync(int idAppUserContext, int idTemplate, string name, string content,
+			string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags,
+			bool isListingPresentation)
 		{
-			return await ExecuteAsync("usp_CRM_UpdateTemplate", new { IdAppUserContext = idAppUserContext, IdTemplate = idTemplate, Name = name, Content = content, DocumentMetaData = documentMetaData, ForPrint = forPrint, ForEmail = forEmail, IdTemplateTags = idTemplateTags.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType) });
+			return await ExecuteAsync("usp_CRM_UpdateTemplate",
+				new
+				{
+					IdAppUserContext = idAppUserContext,
+					IdTemplate = idTemplate,
+					Name = name,
+					Content = content,
+					DocumentMetaData = documentMetaData,
+					ForPrint = forPrint,
+					ForEmail = forEmail,
+					IdTemplateTags = idTemplateTags.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+					IsListingPresentation = isListingPresentation
+				});
 		}
 
-		public async Task<int> DeleteTemplateAsync(int idAppUserContext, int idTemplate)
+		public async Task<int> DeleteTemplateAsync(int idAppUserContext, int idTemplate)//, bool isListingPresentation)
 		{
 			return await ExecuteAsync("usp_CRM_DeleteTemplate", new { IdAppUserContext = idAppUserContext, IdTemplate = idTemplate });
 		}

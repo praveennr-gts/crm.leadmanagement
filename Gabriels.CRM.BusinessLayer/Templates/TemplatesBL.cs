@@ -127,18 +127,24 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			return new Tuple<IEnumerable<Template>, int>(templates, res.Item2);
 		}
 
-		public async Task<int> AddTemplateAsync(string name, string content, string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags)
+		public async Task<int> AddTemplateAsync(string name, string content, string documentMetaData, bool forPrint,
+			bool forEmail, IEnumerable<IntValue> idTemplateTags, bool isListingPresentation)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return await _templatesDAL.AddTemplateAsync(user.CurrentContext.IdAppUserContext, name, content, documentMetaData, forPrint, forEmail, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplateTags));
+			return await _templatesDAL.AddTemplateAsync(user.CurrentContext.IdAppUserContext, name, content,
+				documentMetaData, forPrint, forEmail, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplateTags),
+				isListingPresentation);
 		}
 
-		public async Task<int> UpdateTemplateAsync(int idTemplate, string name, string content, string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags)
+		public async Task<int> UpdateTemplateAsync(int idTemplate, string name, string content, string documentMetaData,
+			bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags, bool isListingPresentation)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return await _templatesDAL.UpdateTemplateAsync(user.CurrentContext.IdAppUserContext, idTemplate, name, content, documentMetaData, forPrint, forEmail, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplateTags));
+			return await _templatesDAL.UpdateTemplateAsync(user.CurrentContext.IdAppUserContext, idTemplate, name,
+				content, documentMetaData, forPrint, forEmail, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplateTags),
+				isListingPresentation);
 		}
 
 		public async Task<int> DeleteTemplateAsync(int idTemplate)

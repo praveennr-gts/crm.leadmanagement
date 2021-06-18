@@ -29,9 +29,11 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 
 		Task<Tuple<IEnumerable<Template>, int>> GetTemplatesAsync(bool? forEmail, IEnumerable<IntValue> idTemplateTags, string searchTerm, int recordsFrom, int recordsTo);
 
-		Task<int> AddTemplateAsync(string name, string content, string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags);
+		Task<int> AddTemplateAsync(string name, string content, string documentMetaData, bool forPrint, bool forEmail,
+			IEnumerable<IntValue> idTemplateTags, bool isListingPresentation);
 
-		Task<int> UpdateTemplateAsync(int idTemplate, string name, string content, string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags);
+		Task<int> UpdateTemplateAsync(int idTemplate, string name, string content, string documentMetaData,
+			bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags, bool isListingPresentation);
 
 		Task<int> DeleteTemplateAsync(int idTemplate);
 
