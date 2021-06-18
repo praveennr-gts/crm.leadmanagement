@@ -434,6 +434,7 @@
     <Content Include="ajax\MarketingAutomationHandler.ashx" />
     <Content Include="ajax\WorkflowsHandler.ashx" />
     <Content Include="ajax\StripePaymentsHandler.ashx" />
+    <Content Include=".well-known\microsoft-identity-association.json" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />
