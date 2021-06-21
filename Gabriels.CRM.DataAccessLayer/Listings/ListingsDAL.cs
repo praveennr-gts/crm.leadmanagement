@@ -150,8 +150,11 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 					LotSize = pocketListingInfo.LotSize,
 					OpenHouseDate = pocketListingInfo.OpenHouseDate,
 					OpenHouseDate2 = pocketListingInfo.OpenHouseDate2,
-					UnitAptId = pocketListingInfo.UnitAptId
-			});
+					UnitAptId = pocketListingInfo.UnitAptId,
+					BuiltYear = pocketListingInfo.BuiltYear,
+					VirtualTour = pocketListingInfo.VirtualTour,
+					VideoTour = pocketListingInfo.VideoTour
+				});
 		}
 
 		public async Task<int> DeletePocketListingAsync(int idAppUserContext, int idPocketListing)
