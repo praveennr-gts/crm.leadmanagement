@@ -96,6 +96,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			CreateMap<MarketingRequestInfo, Entities.Listings.MarketingRequest>()
 				.ForMember(dst => dst.Designer, map => map.MapFrom(src => src.PreferredDesigner));
 
+			CreateMap<TypeMultimedia, TypeMultimediaInfo>();
+
 		}
 	}
 }

@@ -26,18 +26,20 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 	public class ListingsBL : BaseBL, IListingsBL
 	{
 		private readonly IListingsDAL _listingsDAL;
+		private readonly IListingEnhancementDAL _listingEnhancementDAL;
 		private readonly ITimeZoneBL _timeZoneBL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly IConfigurationBL _configurationBL;
 		private readonly IListingESByListingESInfoGetter _listingESByListingESInfoGetter;
 
-		public ListingsBL(IListingsDAL listingsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL, IListingESByListingESInfoGetter listingESByListingESInfoGetter)
+		public ListingsBL(IListingsDAL listingsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL, IListingESByListingESInfoGetter listingESByListingESInfoGetter, IListingEnhancementDAL listingEnhancementDAL)
 		{
 			_listingsDAL = listingsDAL;
 			_timeZoneBL = timeZoneBL;
 			_applicationUserProvider = applicationUserProvider;			
 			_configurationBL = configurationBL;
 			_listingESByListingESInfoGetter = listingESByListingESInfoGetter;
+			_listingEnhancementDAL = listingEnhancementDAL;
 		}
 
 		public async Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate)
@@ -633,8 +635,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			var multimediaInfo = Mapper.Map<IEnumerable<TypeMultimediaInfo>>(multimedia);
 
-			var rowsAffected = await _listingsDAL.EnhanceListingAsync(idListing, ipAddress, multimediaInfo,
-				commentsLong, idAccount, user.CurrentContext.IdAccountGroup);
+			var rowsAffected = await _listingEnhancementDAL.EnhanceListingAsync(idListing, ipAddress, multimediaInfo,
+				commentsLong, idAccount, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAppUser);
 
 			return rowsAffected > -1;
 		}

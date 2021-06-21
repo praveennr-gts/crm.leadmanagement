@@ -35,8 +35,6 @@ namespace Gabriels.CRM.ApplicationService.Mappers
 					map.MapFrom(src => string.Empty))
 				.ForMember(dst => dst.RealEstateTaxMonthly, map =>
 					map.MapFrom(src => string.Empty));
-
-			CreateMap<TypeMultimediaInfo, TypeMultimedia>();
 		}
 	}
 }
