@@ -629,9 +629,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				: idListing;
 
 			var idAccountPart = idListing.Split(new[] {"-"}, StringSplitOptions.None);
-			var idAccount = idAccountPart.Length > 1
-				? idAccountPart[0]
-				: user.CurrentContext.IdAccount.ToString();
+			var idAccount = idAccountPart.Length > 1 && int.TryParse(idAccountPart[0], out int idAcc)
+				? idAcc
+				: user.CurrentContext.IdAccount;
 
 			var multimediaInfo = Mapper.Map<IEnumerable<TypeMultimediaInfo>>(multimedia);
 
