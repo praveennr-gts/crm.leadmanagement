@@ -24,6 +24,10 @@ using System.Net;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.Listings.Expense;
+using Gabriels.CRM.BusinessLayer.Listings.Instructions;
+using Gabriels.CRM.BusinessLayer.Listings.MarketingRequest;
+using Gabriels.CRM.BusinessLayer.Listings.Showings;
 using Gabriels.CRM.BusinessLayer.SSOUrlProvider;
 using Gabriels.CRM.Common.Entities.Configuration;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
@@ -106,6 +110,10 @@ namespace LeadManagement.ajax
 		public IListingNotesBL ListingNotesBL { get; set; }
 		public ICalendarBL CalendarBL { get; set; }
 		public ISSOUrlProviderBL SSOUrlProviderBL { get; set; }
+		public IListingInstructionsBL ListingInstructionsBL { get; set; }
+		public IListingShowingsBL ListingShowingsBL { get; set; }
+		public IListingExpenseBL ListingExpenseBL { get; set; }
+		public IListingMarketingRequestBL ListingMarketingRequestBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -1044,7 +1052,7 @@ namespace LeadManagement.ajax
 				{
 					if (ActionParameters.GetInt("idlistingexpense") != 0)
 					{
-						status = ListingController.DeleteListingExpense(
+						status = await ListingExpenseBL.DeleteListingExpenseAsync(
 							ActionParameters.GetInt("idlistingexpense"));
 						return new ProcessActionResult
 						{
@@ -1058,7 +1066,7 @@ namespace LeadManagement.ajax
 
 				case AddListingExpense:
 				{
-					var expense = ListingController.AddListingExpense(
+					var expense = await ListingExpenseBL.AddListingExpenseAsync(
 						ActionParameters.GetString("idlisting"),
 						ActionParameters.GetString("Date"),
 						ActionParameters.GetString("Category"),
@@ -1076,7 +1084,7 @@ namespace LeadManagement.ajax
 				{
 					if (!string.IsNullOrEmpty(ActionParameters.GetString("idlisting")))
 					{
-						var expenses = ListingController.GetListingExpenses(
+						var expenses = await ListingExpenseBL.GetListingExpensesAsync(
 							ActionParameters.GetString("idlisting"));
 
 						return new ProcessActionResult
@@ -1147,7 +1155,7 @@ namespace LeadManagement.ajax
 
 				case GetInstructions:
 				{
-					var instruct = ListingController.GetInstructions(ActionParameters.GetString("idlisting"));
+					var instruct = await ListingInstructionsBL.GetInstructionsAsync(ActionParameters.GetString("idlisting"));
 					return new ProcessActionResult
 					{
 						Status = true,
@@ -1157,7 +1165,7 @@ namespace LeadManagement.ajax
 
 				case GetShowings:
 				{
-					var listingShowings = ListingController.GetShowings(
+					var listingShowings = await ListingShowingsBL.GetShowingsAsync(
 						ActionParameters.GetString("idlisting"));
 					return new ProcessActionResult
 					{
@@ -1168,8 +1176,8 @@ namespace LeadManagement.ajax
 
 				case GetAllShowings:
 				{
-					var listingShowings = ListingController.GetAllShowings();
-					return new ProcessActionResult
+					var listingShowings = await ListingShowingsBL.GetAllShowingsAsync();
+						return new ProcessActionResult
 					{
 						Status = true,
 						Data = new {showings = listingShowings}
@@ -1178,7 +1186,7 @@ namespace LeadManagement.ajax
 
 				case UpdateInstructions:
 				{
-					status = ListingController.UpdateInstructions(
+					status = await ListingInstructionsBL.UpdateInstructionsAsync(
 						ActionParameters.GetString("idlisting"),
 						ActionParameters.GetString("ifActive") == "No" ? 'N' : 'Y',
 						ActionParameters.GetString("ifVacant") == "No" ? 'N' : 'Y',
@@ -1229,16 +1237,18 @@ namespace LeadManagement.ajax
 						idContact = contactResult.IdContact;
 					}
 
-					status = idContact > 0 && ListingController.UpdateShowing(
-								ActionParameters.GetInt("IdShowing"),
-								ActionParameters.GetString("startDate"),
-								ActionParameters.GetString("endDate"),
-								idContact,
-								ActionParameters.GetInt("status"),
-								ActionParameters.GetString("note"),
-								ActionParameters.GetString("Buyer"));
+					var updateStatus = await ListingShowingsBL.UpdateShowingAsync(
+						ActionParameters.GetInt("IdShowing"),
+						ActionParameters.GetString("startDate"),
+						ActionParameters.GetString("endDate"),
+						idContact,
+						ActionParameters.GetInt("status"),
+						ActionParameters.GetString("note"),
+						ActionParameters.GetString("Buyer"));
 
-					return new ProcessActionResult
+						status = idContact > 0 && updateStatus;
+						
+						return new ProcessActionResult
 					{
 						Status = status,
 						Message = status ? "Success updating showing " : "Error updating showing"
@@ -1247,7 +1257,7 @@ namespace LeadManagement.ajax
 
 				case DeleteShowing:
 				{
-					status = ListingController.DeleteShowing(ActionParameters.GetInt("idshowing"));
+					status = await ListingShowingsBL.DeleteShowingAsync(ActionParameters.GetInt("idshowing"));
 					return new ProcessActionResult
 					{
 						Status = status,
@@ -1296,7 +1306,7 @@ namespace LeadManagement.ajax
 							idContact = contactResult.IdContact;
 						}
 
-						status = idContact >= 0 && ListingController.AddShowing(
+						status = idContact >= 0 && await ListingShowingsBL.AddShowingAsync(
 									ActionParameters.GetString("idlisting"),
 									ActionParameters.GetString("startDate"),
 									ActionParameters.GetString("endDate"),
@@ -1358,7 +1368,7 @@ namespace LeadManagement.ajax
 
 				case AppendRecordLookup:
 				{
-					status = ListingController.AppendRecordLookup(
+					status = await ListingShowingsBL.AppendRecordLookupAsync(
 						ActionParameters.GetString("idlisting"),
 						ActionParameters.GetString("thumbnail"),
 						ActionParameters.GetString("channel"),
@@ -1373,7 +1383,7 @@ namespace LeadManagement.ajax
 
 				case RequestMarketingPackage:
 				{
-					status = ListingController.CreateListingMarketingRequest(
+					status = await ListingMarketingRequestBL.CreateListingMarketingRequestAsync(
 						ActionParameters.GetString("IdListing"),
 						ActionParameters.GetString("MarketingRequestData"),
 						ActionParameters.GetInt("Designer"),
@@ -1390,7 +1400,7 @@ namespace LeadManagement.ajax
 				{
 					if (!string.IsNullOrEmpty(ActionParameters.GetString("IdListing")))
 					{
-						var listingMarketingRequest = ListingController.GetListingMarketingRequest(
+						var listingMarketingRequest = await ListingMarketingRequestBL.GetListingMarketingRequestAsync(
 							ActionParameters.GetString("IdListing"));
 						return new ProcessActionResult
 						{
@@ -1750,7 +1760,7 @@ namespace LeadManagement.ajax
 					//TODO: check if this is still used, if it's correct and why it crashes - usp_Listings_GetRawXMLDataById
 					//Invalid object name 'CRM_Listings.dbo.ListingData_RawXML'.
 					return (ProcessActionResult) LeadManagementHelper.Deserialize(
-						ListingController.GetListingRawDataById(ActionParameters.GetString("idlisting")),
+						await ListingMarketingRequestBL.GetListingRawDataByIdAsync(ActionParameters.GetString("idlisting")),
 						typeof(ProcessActionResult));
 				}
 
@@ -1764,10 +1774,15 @@ namespace LeadManagement.ajax
 							idListing += "-offline";
 						}
 
-						status = ListingController.EnhanceListing(idListing,
-							HttpContext.Current.Request.UserHostAddress, ActionParameters);
+						var jsonMultimedia = ActionParameters.GetString("multimedia");
+						var commentsLong = ActionParameters.GetString("CommentsLong");
+						var listingMultimedia = (List<Gabriels.CRM.BusinessLayer.Entities.Listings.TypeMultimedia>)LeadManagementHelper.Deserialize(jsonMultimedia,
+							typeof(List<Gabriels.CRM.BusinessLayer.Entities.Listings.TypeMultimedia>));
 
-						return new ProcessActionResult
+							status = await ListingsBL.EnhanceListingAsync(idListing,
+							HttpContext.Current.Request.UserHostAddress, listingMultimedia, commentsLong);
+
+							return new ProcessActionResult
 						{
 							Status = status,
 							Message = status

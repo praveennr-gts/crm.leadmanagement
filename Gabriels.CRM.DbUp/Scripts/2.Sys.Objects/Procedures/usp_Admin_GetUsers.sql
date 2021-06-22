@@ -91,15 +91,44 @@ BEGIN
 		WHERE A.IdAccountGroup = @IdAccountGroup
 			AND B.IdRegion = @IdCompany
 
-		INSERT INTO @AccountMatch (
-			IdAccount
-			,IdAccountGroup
-			)
-		SELECT A.IdAccount
-			,A.IdAccountGroup
-		FROM Cache_ParentAccounts A WITH (NOLOCK)
-		INNER JOIN @AccountHierarchyMatch B ON A.IdAccountGroup = b.IdAccountGroup
-			AND A.AccountHierarchy LIKE B.AccountHierarchy + '%'
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM Regions
+				WHERE IdRegion = @IdCompany
+					AND RegionIdWebsite IS NOT NULL
+				)
+		BEGIN
+			INSERT INTO @AccountMatch (
+				IdAccount
+				,IdAccountGroup
+				)
+			SELECT A.IdAccount
+				,A.IdAccountGroup
+			FROM Cache_ParentAccounts A WITH (NOLOCK)
+			INNER JOIN @AccountHierarchyMatch B ON A.IdAccountGroup = b.IdAccountGroup
+				AND A.AccountHierarchy LIKE B.AccountHierarchy + '/%'
+			LEFT JOIN RegionAccountsLink C ON A.IdAccount = C.IdAccount
+			WHERE C.IdAccount IS NULL
+			
+			UNION
+			
+			SELECT IdAccount
+				,IdAccountGroup
+			FROM RegionAccountsLink
+			WHERE IdRegion = @IdCompany
+		END
+		ELSE
+		BEGIN
+			INSERT INTO @AccountMatch (
+				IdAccount
+				,IdAccountGroup
+				)
+			SELECT A.IdAccount
+				,A.IdAccountGroup
+			FROM Cache_ParentAccounts A WITH (NOLOCK)
+			INNER JOIN @AccountHierarchyMatch B ON A.IdAccountGroup = b.IdAccountGroup
+				AND A.AccountHierarchy LIKE B.AccountHierarchy + '%'
+		END
 	END
 
 	IF EXISTS (
@@ -155,7 +184,11 @@ BEGIN
 		,AUC.ContextName AS ContextName
 		,CP.IdWebsite
 		,ISNULL(RAL.AcccountRegionName, RE.RegionName)
-		,ISNULL(c.AccountAddress1 + ', ' + c.AccountAddressCity, cp.AccountName) AccountName
+		,CASE 
+			WHEN LEN(ISNULL(c.AccountAddress1, '')) = 0
+				THEN ISNULL(c.AccountAddressCity, cp.AccountName)
+			ELSE ISNULL(c.AccountAddress1 + ', ' + c.AccountAddressCity, cp.AccountName)
+			END AS [AccountName]
 	FROM dbo.vw_AppUser_AppUserContexts AUC
 	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON AUC.IdAccount = CP.IdAccount
 		AND AUC.IdAccountGroup = CP.IdAccountGroup
@@ -243,7 +276,11 @@ BEGIN
 		,''
 		,CA.IdWebsite
 		,ISNULL(RAL.AcccountRegionName, RE.RegionName)
-		,ISNULL(c.AccountAddress1 + ', ' + c.AccountAddressCity, cp.AccountName) AccountName
+		,CASE 
+			WHEN LEN(ISNULL(c.AccountAddress1, '')) = 0
+				THEN ISNULL(c.AccountAddressCity, cp.AccountName)
+			ELSE ISNULL(c.AccountAddress1 + ', ' + c.AccountAddressCity, cp.AccountName)
+			END AS [AccountName]
 	FROM dbo.AppUser_Contexts AU WITH (NOLOCK)
 	RIGHT JOIN dbo.Cache_Agent CA WITH (NOLOCK) ON AU.IdAgent = CA.IdAgent
 		AND AU.IdAccountGroup = CA.IdAccountGroup
