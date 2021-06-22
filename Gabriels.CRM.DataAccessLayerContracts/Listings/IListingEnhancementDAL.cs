@@ -11,7 +11,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 	public interface IListingEnhancementDAL
 	{
 		Task<int> EnhanceListingAsync(string idListing, string ipAddress, IEnumerable<TypeMultimediaInfo> multimedia,
-			string commentsLong, string idAccount, int idAccountGroup, int idAppUser);
+			string commentsLong, int idAccount, int idAccountGroup, int idAppUser);
 
 	}
 }

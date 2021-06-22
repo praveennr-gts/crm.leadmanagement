@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
+﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
@@ -18,9 +16,9 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		{
 		}
 
-		public async Task<int> EnhanceListingAsync(string idListing, string ipAddress, IEnumerable<TypeMultimediaInfo> multimedia, string commentsLong, string idAccount, int idAccountGroup, int idAppUser)
+		public async Task<int> EnhanceListingAsync(string idListing, string ipAddress, IEnumerable<TypeMultimediaInfo> multimedia, string commentsLong, int idAccount, int idAccountGroup, int idAppUser)
 		{
-			return await ExecuteAsync("usp_EnhanceListing_Multimedia", new
+			return await QueryFirstOrDefaultAsync<int>("usp_EnhanceListing_Multimedia", new
 			{
 				IdAppUser = idAppUser,
 				IpAddress = ipAddress,
