@@ -17,7 +17,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Instructions
 		public async Task<Entities.Listings.Instructions> GetInstructionsAsync(string idListing)
 		{
 			var result = await _listingsInstructionsDAL.GetInstructionsAsync(idListing);
-			return Mapper.Map<InstructionsInfo, Entities.Listings.Instructions>(result);
+			return result == null ? new Entities.Listings.Instructions() : Mapper.Map<InstructionsInfo, Entities.Listings.Instructions>(result);
 		}
 
 		public async Task<bool> UpdateInstructionsAsync(string idListing, char ifActive, char ifVacant, int idShowingInstructionOption, int idEntryInstructionOption, string instructionDetail, string note)
