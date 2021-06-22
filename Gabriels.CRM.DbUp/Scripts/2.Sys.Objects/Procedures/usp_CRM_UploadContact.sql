@@ -53,13 +53,13 @@ BEGIN
 		IF EXISTS (
 				SELECT 1
 				FROM AppUser_Features
-				WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue(Features, 'allowBrokerAccesAgentContacts') = 'false'
+				WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue(Features, 'allowBrokerAccessAgentContacts') = 'false'
 					AND IdAppuser = @IdAppUser
 				)
 			OR EXISTS (
 				SELECT 1
 				FROM Configuration_Feature
-				WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'allowBrokerAccesAgentContacts') = 'false'
+				WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'allowBrokerAccessAgentContacts') = 'false'
 					AND IdAccountGroup = @IdAccountgroup
 					AND (
 						IdAccount = @IdAccount
