@@ -625,12 +625,12 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			var idListingPart = idListing.Split(new[] { "-l-" }, StringSplitOptions.None);
 			idListing = idListingPart.Length > 1
-				? idListing.Split(new[] { "-l-" }, StringSplitOptions.None)[1]
+				? idListingPart[1]
 				: idListing;
 
 			var idAccountPart = idListing.Split(new[] {"-"}, StringSplitOptions.None);
 			var idAccount = idAccountPart.Length > 1
-				? idListing.Split(new[] {"-"}, StringSplitOptions.None)[0]
+				? idAccountPart[0]
 				: user.CurrentContext.IdAccount.ToString();
 
 			var multimediaInfo = Mapper.Map<IEnumerable<TypeMultimediaInfo>>(multimedia);
