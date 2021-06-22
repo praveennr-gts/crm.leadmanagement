@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+﻿using System;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES;
@@ -6,6 +6,8 @@ using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
+using Nest;
+using Profile = AutoMapper.Profile;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
@@ -63,6 +65,39 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			CreateMap<ListingExtraDataInfo, ListingExtraData>();
 
 			CreateMap<ListingDataMultimediaInfo, ListingDataMultimedia>();
+
+			CreateMap<InstructionsInfo, Entities.Listings.Instructions>()
+				.ForMember(dst => dst.IfActive,
+					map => map.MapFrom(
+						src => src.ActivelyShown == 'N' ? "No" : "Yes"))
+				.ForMember(dst => dst.IfVacant,
+					map => map.MapFrom(
+						src => src.Vacant == 'N' ? "No" : "Yes"))
+				.ForMember(dst => dst.ShowingInstruct,
+					map => map.MapFrom(src =>
+						src.IdShowingInstructionOption))
+				.ForMember(dst => dst.EntryInstruct,
+					map => map.MapFrom(src =>
+						src.IdEntryInstructionOption))
+				.ForMember(dst => dst.InstructDetails,
+					map => map.MapFrom(src =>
+						src.InstructionDetail))
+				.ForMember(dst => dst.Note,
+					map => map.MapFrom(src =>
+						src.SpecialNotes));
+
+			CreateMap<ListingExpenseInfo, ListingExpense>()
+				.ForMember(dst => dst.IdListingExpense, map => map.NullSubstitute(-1))
+				.ForMember(dst => dst.Amount, map => map.NullSubstitute(0))
+				.ForMember(dst => dst.Date, map => map.MapFrom(src => src.DateCreated));
+
+			CreateMap<ShowingInfo, Showing>();
+
+			CreateMap<MarketingRequestInfo, Entities.Listings.MarketingRequest>()
+				.ForMember(dst => dst.Designer, map => map.MapFrom(src => src.PreferredDesigner));
+
+			CreateMap<TypeMultimedia, TypeMultimediaInfo>();
+
 		}
 	}
 }

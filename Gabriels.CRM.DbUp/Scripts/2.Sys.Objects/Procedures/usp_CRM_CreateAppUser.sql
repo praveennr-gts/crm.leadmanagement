@@ -76,6 +76,12 @@ BEGIN
 				THEN LOWER(LTRIM(RTRIM(@FirstName)) + LTRIM(RTRIM(@LastName)) + '.goldengatesir.com/eng')
 			ELSE @WebsiteName
 			END
+	
+	IF (@IdWebsite = 561) 
+	BEGIN
+		SET @Email = SUBSTRING(@Email,1,CHARINDEX('@',@Email)-1)+'@sothebysrealty.com'
+	END
+	
 
 	SELECT @InstagramUrl = ISNULL(@InstagramUrl, InstagramUrl)
 		,@FacebookUrl = ISNULL(@FacebookUrl, FacebookUrl)

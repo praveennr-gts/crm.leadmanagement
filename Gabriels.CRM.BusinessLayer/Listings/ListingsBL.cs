@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Base;
+﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
@@ -16,8 +12,12 @@ using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
-using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
+using Gabriels.CRM.DataAccessLayerContracts.Listings;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
@@ -26,18 +26,20 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 	public class ListingsBL : BaseBL, IListingsBL
 	{
 		private readonly IListingsDAL _listingsDAL;
+		private readonly IListingEnhancementDAL _listingEnhancementDAL;
 		private readonly ITimeZoneBL _timeZoneBL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly IConfigurationBL _configurationBL;
 		private readonly IListingESByListingESInfoGetter _listingESByListingESInfoGetter;
 
-		public ListingsBL(IListingsDAL listingsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL, IListingESByListingESInfoGetter listingESByListingESInfoGetter)
+		public ListingsBL(IListingsDAL listingsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL, IListingESByListingESInfoGetter listingESByListingESInfoGetter, IListingEnhancementDAL listingEnhancementDAL)
 		{
 			_listingsDAL = listingsDAL;
 			_timeZoneBL = timeZoneBL;
 			_applicationUserProvider = applicationUserProvider;			
 			_configurationBL = configurationBL;
 			_listingESByListingESInfoGetter = listingESByListingESInfoGetter;
+			_listingEnhancementDAL = listingEnhancementDAL;
 		}
 
 		public async Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate)
@@ -616,5 +618,28 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			}
 			return idAgentsShared;
 		}
+
+		public async Task<bool> EnhanceListingAsync(string idListing, string ipAddress, IEnumerable<TypeMultimedia> multimedia, string commentsLong)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var idListingPart = idListing.Split(new[] { "-l-" }, StringSplitOptions.None);
+			idListing = idListingPart.Length > 1
+				? idListing.Split(new[] { "-l-" }, StringSplitOptions.None)[1]
+				: idListing;
+
+			var idAccountPart = idListing.Split(new[] {"-"}, StringSplitOptions.None);
+			var idAccount = idAccountPart.Length > 1
+				? idListing.Split(new[] {"-"}, StringSplitOptions.None)[0]
+				: user.CurrentContext.IdAccount.ToString();
+
+			var multimediaInfo = Mapper.Map<IEnumerable<TypeMultimediaInfo>>(multimedia);
+
+			var rowsAffected = await _listingEnhancementDAL.EnhanceListingAsync(idListing, ipAddress, multimediaInfo,
+				commentsLong, idAccount, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAppUser);
+
+			return rowsAffected > -1;
+		}
+
 	}
 }

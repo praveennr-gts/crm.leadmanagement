@@ -116,7 +116,7 @@ BEGIN
 			,ShouldGeneratePreviewImage = 'Y'
 			,IdEmailTemplateGroup = ISNULL(@IdEmailTemplateGroup, IdEmailTemplateGroup)
 			,useTemplateStudio = ISNULL(@useTemplateStudio, useTemplateStudio)
-			,AdditionalData = @AdditionalData
+			,AdditionalData = ISNULL(@AdditionalData, AdditionalData)
 			,SocialMediaShareImageUrl = ISNULL(@SocialMediaShareImageUrl, SocialMediaShareImageUrl)
 		WHERE IdEmailTemplate = @IdEmailTemplate
 			AND (
