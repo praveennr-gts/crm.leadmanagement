@@ -9,6 +9,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.PropertyWebsite;
 
 namespace Gabriels.CRM.LeadManagement.ajax
 {
@@ -30,6 +31,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 		private const string SecretApiKey =
 			"sk_test_51HpJ2yBUmBAZBIgtJ5W0hdIJfzNWY5umo6WcPIyWcFjC3a50lc7b4hVkzitivywLy7ysBDnEScp07MvefW2ikNs600BDb1PwAd";
+
+		public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
 
 		public StripePaymentsHandler()
 		{
@@ -245,13 +248,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					{
 						var stripeSession = await sessionService.GetAsync(sessionId);
 
-						var customerService = new CustomerService();
-						var customer = await customerService.GetAsync(stripeSession.CustomerId);
-
 						// get Payments_Logs entry by session.Id
 						var paymentLog = await ConfigurationBL.GetPaymentLogEntryAsync(sessionId);
 
-						if (paymentLog != null)
+						if (paymentLog == null)
 						{
 							ExceptionLogger.LogException(new CRMException(
 								$"The Stripe session id {sessionId} is not valid."));
@@ -261,7 +261,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								Data = new
 								{
 									id = sessionId,
-									customer = string.Empty,
 									modalTitle = "Payment error",
 									buttonText = "Retry",
 									link = string.Empty
@@ -286,6 +285,17 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						var websiteUrl = "https://www.google.com/";//string.Empty
 						var subscription = !string.IsNullOrWhiteSpace(stripeSession.Mode) &&
 						                   stripeSession.Mode == "subscription";
+						if (!subscription && !string.IsNullOrWhiteSpace(paymentLog.IdListing))
+						{
+							// TODO: confirm if I should I explicitly call the create property website or it is being handled from the DB?
+							//var websiteData = await PropertyWebsiteBL.CreatePropertyWebsiteRequestAsync(
+							//	PropertyWebsiteRequestType.Create,
+							//	paymentLog.IdListing, string.Empty, hostUrl, 0);
+
+							// or this should be enough?!
+							var websiteData = await PropertyWebsiteBL.GetPropertyWebsiteAsync(paymentLog.IdListing);
+							websiteUrl = websiteData.WebsiteUrl;
+						}
 
 						return new ProcessActionResult
 						{
@@ -298,12 +308,11 @@ namespace Gabriels.CRM.LeadManagement.ajax
 									? (subscription ? "Close" : "View Website")
 									: "Retry",
 								link = websiteUrl,
-								subscription,
-								customer,
+								subscription
 							},
 							Message = action == OrderSuccess
 								? (subscription
-									? $"<html><body><h1>Thank you for purchasing Velocity CRM, {customer.Name}!</h1></body></html>"
+									? "<html><body><h1>Thank you for purchasing Velocity CRM!</h1></body></html>"
 									: $"<html><body><h1>Congratulations on purchasing your Property Website. Here is the link to your website: {websiteUrl}</h1></body></html>")
 								: "<html><body><h1>Payment was unsuccessful. You were not charged.</h1></body></html>"
 						};
@@ -318,7 +327,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							Data = new
 							{
 								id = sessionId,
-								customer = string.Empty,
 								modalTitle = "Payment error",
 								buttonText = "Retry",
 								link = string.Empty
@@ -336,7 +344,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							Data = new
 							{
 								id = sessionId,
-								customer = string.Empty,
 								modalTitle = "Payment error",
 								buttonText = "Retry",
 								link = string.Empty
