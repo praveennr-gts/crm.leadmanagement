@@ -502,5 +502,21 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			var result = await _configurationDAL.GetCampaignEmailLimitsAsync(user.CurrentContext.IdAppUserContext);
 			return Mapper.Map<CampaignEmailLimits>(result);
 		}
+		
+		public async Task<IEnumerable<RegistrationCity>> GetRegisterUserCitiesAsync()
+		{
+
+			var result = await _configurationDAL.GetRegisterUserCitiesAsync();
+
+			return Mapper.Map<IEnumerable<RegistrationCity>>(result);
+		}
+
+		public async Task<IEnumerable<ConfigPaymentType>> GetPaymentTypesAsync()
+		{
+
+			var result = await _configurationDAL.GetPaymentTypesAsync();
+
+			return Mapper.Map<IEnumerable<ConfigPaymentType>>(result);
+		}
 	}
 }

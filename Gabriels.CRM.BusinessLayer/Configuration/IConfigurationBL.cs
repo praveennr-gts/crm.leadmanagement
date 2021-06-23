@@ -117,5 +117,8 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			string paymentIntentId, string paymentStatus, string paymentIntentStatus);
 
 		Task<CampaignEmailLimits> GetCampaignEmailLimitsAsync();
+		Task<IEnumerable<RegistrationCity>> GetRegisterUserCitiesAsync();
+
+		Task<IEnumerable<ConfigPaymentType>> GetPaymentTypesAsync();
 	}
 }

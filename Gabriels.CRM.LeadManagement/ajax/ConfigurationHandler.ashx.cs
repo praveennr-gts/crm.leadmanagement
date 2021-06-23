@@ -44,6 +44,8 @@ namespace LeadManagement.ajax
 		private const string GetLeadTypeByContext = "GetLeadTypeByContext";
 		private const string GetMenuLinks = "GetMenuLinks";
 		private const string GetCampaignEmailLimits = "GetCampaignEmailLimits";
+		private const string GetRegisterUserCities = "GetRegisterUserCities";
+		private const string GetPaymentTypes = "GetPaymentTypes";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -423,15 +425,37 @@ namespace LeadManagement.ajax
 				}
 				case GetCampaignEmailLimits:
 					{
-					return new ProcessActionResult
-					{
-						Status = true,
-						Data = new
+						return new ProcessActionResult
 						{
-							configuration = await ConfigurationBL.GetCampaignEmailLimitsAsync()
-						}
-					};
-				}
+							Status = true,
+							Data = new
+							{
+								configuration = await ConfigurationBL.GetCampaignEmailLimitsAsync()
+							}
+						};
+					}
+				case GetRegisterUserCities:
+					{
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								cities = await ConfigurationBL.GetRegisterUserCitiesAsync()
+							}
+						};
+					}
+				case GetPaymentTypes:
+					{
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								paymentTypes = await ConfigurationBL.GetPaymentTypesAsync()
+							}
+						};
+					}
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");
 			}
