@@ -47,6 +47,8 @@ BEGIN
 	LEFT JOIN #TEMP1 b ON a.IdWebsite = b.IdWebsite
 	WHERE a.ApprovedOn >= @StartDate
 		AND a.ApprovedOn < @EndDate
+		AND a.IssueType NOT LIKE '%Data Feed - Monthly Fee - MLS Feed%'
+		AND a.IssueType NOT LIKE '%Data Feed - Monthly Fee - Reverse Feed%'
 		AND a.[TicketId] NOT IN (
 			SELECT TicketId
 			FROM Log_InvoicedBillableItem

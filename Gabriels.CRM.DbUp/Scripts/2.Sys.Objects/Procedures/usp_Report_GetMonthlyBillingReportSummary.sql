@@ -9,8 +9,8 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetMonthlyBillingReportSummary] --43
 	,@IdAccount INT
 	,@IdAppUserContext INT
 	,@StartDate DATETIME
-	,@EndDate DATETIME AS
-
+	,@EndDate DATETIME
+AS
 BEGIN
 	SET @EndDate = DATEADD(dd, 1, @EndDate)
 
@@ -281,21 +281,55 @@ BEGIN
 		,ISNULL([# of Dedicated Domain Purchased], 0) + ISNULL([# of Additional Domain Purchased], 0) + ISNULL([# of Dedicated Domain renewed], 0)
 	FROM #TEMP3 ---group by IdWebsite
 
+	SELECT IdWebsite
+		,COUNT(IdWebsite) AS TotalCount
+	INTO #MLSCount
+	FROM Cache_BillableItems
+	WHERE [IssueType] LIKE '%Data Feed - Monthly Fee - MLS Feed%'
+	GROUP BY IdWebsite
+
+	SELECT IdWebsite
+		,COUNT(IdWebsite) AS TotalCount
+	INTO #ReverseFeedCount
+	FROM Cache_BillableItems
+	WHERE [IssueType] LIKE '%Data Feed - Monthly Fee - Reverse Feed%'
+	GROUP BY IdWebsite
+
+	CREATE TABLE #TotalMLSCount (
+		IdWebsite INT PRIMARY KEY
+		,TotalCount INT
+		)
+
+	INSERT INTO #TotalMLSCount (
+		IdWebsite
+		,TotalCount
+		)
+	SELECT A.IdWebsite
+		,ISNULL(A.Total, 0) + ISNULL(B.TotalCount, 0) AS TotalCount
+	FROM MLS_Count A
+	LEFT JOIN #MLSCount B ON A.IdWebsite = B.IdWebsite
+
+	INSERT INTO #TotalMLSCount (
+		IdWebsite
+		,TotalCount
+		)
+	SELECT A.IdWebsite
+		,A.TotalCount AS TotalCount
+	FROM #MLSCount A
+	LEFT JOIN MLS_Count B ON A.IdWebsite = B.IdWebsite
+	WHERE B.IdWebsite IS NULL
+
 	SELECT ISNULL(a.IdWebsite, '') AS 'IdWebsite'
 		,ISNULL(a.name, '') AS CustomerName
 		,convert(VARCHAR, Convert(DATE, b.[Affinity Launch Date])) AS 'Affinity Launch Date'
 		,c.AgentCount AS 'Agents'
 		,'$' + Convert(VARCHAR, h.Monthly) AS 'SSL Monthly Fee'
-		,CASE 
-			WHEN CAST(DATEADD(DAY, - DAY(h.[Date]) + 1, CAST(h.[Date] AS DATE)) AS DATE) = @StartDate
-				THEN h.Upfront
-			ELSE ''
-			END AS 'SSL UpFront Fee'
 		,
 		---CASE WHEN ISNULL(i.website,'N')<>'N' THEN 'Y' ELSE  'N' END 
 		ISNULL(i.Active, 'N') AS 'AAW'
 		,d.PAWCount AS 'PAW'
-		,e.total AS 'MLS'
+		,e.TotalCount AS 'MLS'
+		,j.TotalCount AS 'Reverse Feed'
 		,convert(VARCHAR, convert(DATE, b.[Xcelerate Launch Date])) AS 'Xcelerate Launch Date'
 		,f.TotalUser AS 'Xcelerate Active Users'
 		,g.NewPropertyWebsites AS 'New Property Websites'
@@ -308,11 +342,12 @@ BEGIN
 	LEFT JOIN #AllClientLaunchStatus b ON a.idlead = b.idlead
 	LEFT JOIN #AgentCount c ON a.idwebsite = c.IdWebsite
 	LEFT JOIN #PAWCount d ON a.idwebsite = d.idwebsite
-	LEFT JOIN MLS_Count e ON a.IdWebsite = e.idwebsite
+	LEFT JOIN #TotalMLSCount e ON a.IdWebsite = e.idwebsite
 	LEFT JOIN #ActiveCRMUsers f ON a.IdWebsite = f.Idwebsite
 	LEFT JOIN #PropertyWebsiteFinal g ON a.IdWebsite = g.IdWebsite
 	LEFT JOIN SSL_Billing h ON a.IdWebsite = h.IdWebsite
 	LEFT JOIN Cache_AAWCount i ON a.IdWebsite = i.IdWebSite
+	LEFT JOIN #ReverseFeedCount j ON a.IdWebsite = j.IdWebsite
 	WHERE a.IdWebsite <> 0
 	ORDER BY a.name
 END
