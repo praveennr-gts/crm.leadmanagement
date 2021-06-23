@@ -578,7 +578,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 					CurrentContext = new Context { IdAppUserContext = 1 }
 				});
 			listingEnhancementDAL.Setup(dal => dal.EnhanceListingAsync(It.IsAny<string>(), It.IsAny<string>(),
-					It.IsAny<IEnumerable<TypeMultimediaInfo>>(), It.IsAny<string>(), It.IsAny<string>(),
+					It.IsAny<IEnumerable<TypeMultimediaInfo>>(), It.IsAny<string>(), It.IsAny<int>(),
 					It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(1));
 
