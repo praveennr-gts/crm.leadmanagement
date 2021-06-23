@@ -35,7 +35,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 			string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags,
 			bool isListingPresentation);
 
-		Task<int> DeleteTemplateAsync(int idAppUserContext, int idTemplate);
+		Task<int> DeleteTemplateAsync(int idAppUserContext, int idTemplate, bool isListingPresentation);
 
 		Task<IEnumerable<TemplateInfo>> GetCrossMarketingWebsiteTemplatesAsync(int idAppUserContext);
 

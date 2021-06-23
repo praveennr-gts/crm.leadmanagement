@@ -118,9 +118,15 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 				});
 		}
 
-		public async Task<int> DeleteTemplateAsync(int idAppUserContext, int idTemplate)//, bool isListingPresentation)
+		public async Task<int> DeleteTemplateAsync(int idAppUserContext, int idTemplate, bool isListingPresentation)
 		{
-			return await ExecuteAsync("usp_CRM_DeleteTemplate", new { IdAppUserContext = idAppUserContext, IdTemplate = idTemplate });
+			return await ExecuteAsync("usp_CRM_DeleteTemplate",
+				new
+				{
+					IdAppUserContext = idAppUserContext, 
+					IdTemplate = idTemplate,
+					IsListingPresentation = isListingPresentation
+				});
 		}
 
 		public async Task<IEnumerable<TemplateInfo>> GetCrossMarketingWebsiteTemplatesAsync(int idAppUserContext)

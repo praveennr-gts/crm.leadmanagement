@@ -147,11 +147,12 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 				isListingPresentation);
 		}
 
-		public async Task<int> DeleteTemplateAsync(int idTemplate)
+		public async Task<int> DeleteTemplateAsync(int idTemplate, bool isListingPresentation)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return await _templatesDAL.DeleteTemplateAsync(user.CurrentContext.IdAppUserContext, idTemplate);
+			return await _templatesDAL.DeleteTemplateAsync(user.CurrentContext.IdAppUserContext, idTemplate,
+				isListingPresentation);
 		}
 
 		public async Task<IEnumerable<Template>> GetCrossMarketingWebsiteTemplatesAsync()

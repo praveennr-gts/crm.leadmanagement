@@ -35,7 +35,7 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 		Task<int> UpdateTemplateAsync(int idTemplate, string name, string content, string documentMetaData,
 			bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags, bool isListingPresentation);
 
-		Task<int> DeleteTemplateAsync(int idTemplate);
+		Task<int> DeleteTemplateAsync(int idTemplate, bool isListingPresentation);
 
 		Task<IEnumerable<Template>> GetCrossMarketingWebsiteTemplatesAsync();
 

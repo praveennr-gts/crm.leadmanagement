@@ -315,8 +315,8 @@ namespace LeadManagement.ajax
 
 				case DeleteTemplate:
 				{
-					var result = await TemplatesBL.DeleteTemplateAsync(ActionParameters.GetInt("idTemplate"));
-						//ActionParameters.GetBoolOrNull("isListingPresentation") ?? false);
+					var result = await TemplatesBL.DeleteTemplateAsync(ActionParameters.GetInt("idTemplate"),
+						ActionParameters.GetBoolOrNull("isListingPresentation") ?? false);
 
 					return new ProcessActionResult
 					{
