@@ -4,18 +4,19 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE dbo.[usp_CRM_DeleteResetPasswordRequest]
-AS 
-BEGIN
+CREATE
+	OR
 
-	UPDATE ResetPasswordRequest
+ALTER PROCEDURE [dbo].[usp_CRM_DeleteResetPasswordRequest]
+AS
+BEGIN
+	UPDATE TokenRequest
 	SET Active = 0
 	WHERE DATEDIFF(hour, RequestDate, GETDATE()) > 2
-	AND Active = 1
-
+		AND Active = 1
 END
 GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_DeleteResetPasswordRequest
 	TO [crm]
-	

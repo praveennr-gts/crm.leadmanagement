@@ -1,4 +1,6 @@
-﻿using LeadManagement.ajax;
+﻿using Gabriels.CRM.Common.Entities.Enums;
+using Gabriels.CRM.Common.Logging;
+using LeadManagement.ajax;
 using Stripe;
 using Stripe.Checkout;
 using System;
@@ -7,10 +9,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
-using Gabriels.CRM.BusinessLayer.Configuration;
-using Gabriels.CRM.BusinessLayer.Entities.Configuration;
-using Gabriels.CRM.Common.Entities.Enums;
-using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.BusinessLayer.PropertyWebsite;
 
 namespace Gabriels.CRM.LeadManagement.ajax
 {
@@ -27,21 +26,26 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string OrderSuccess = "OrderSuccess";
 		private const string OrderCancel = "OrderCancel";
 
-		private const string ApiKey =
+		private const string PublishableApiKey =
+			"pk_test_51HpJ2yBUmBAZBIgtWXEkix31IRG7e7D40fIJT98femDelisnuC37LNj8NZdI0AHSkUyDOB1uZlTsv199iG7sWTED00jrBoJLhG";
+
+		private const string SecretApiKey =
 			"sk_test_51HpJ2yBUmBAZBIgtJ5W0hdIJfzNWY5umo6WcPIyWcFjC3a50lc7b4hVkzitivywLy7ysBDnEScp07MvefW2ikNs600BDb1PwAd";
+
+		public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
 
 		public StripePaymentsHandler()
 		{
-			StripeConfiguration.ApiKey = ApiKey;
+			StripeConfiguration.ApiKey = SecretApiKey;
 		}
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			var websiteUrl = string.IsNullOrWhiteSpace(HttpContext.Current.Request.Url.Host)
+			var hostUrl = string.IsNullOrWhiteSpace(HttpContext.Current.Request.Url.Host)
 				? currentUser.Website.VelocityWebsiteUrl
 				: HttpContext.Current.Request.Url.Host;
-			
+
 			var siteSettings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
 
 			switch (action)
@@ -53,15 +57,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						? string.Empty
 						: HttpContext.Current.Request.QueryString.Get("idListing");
 
-					// var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(PaymentType.PropertyWebsite);
-					var stripePayment = new StripePayment
-					{
-						IdPaymentType = 1,
-						PackageType = "PropertyWebsite",
-						DisplayName = "Property Website",
-						Description = "Property Website package type",
-						Cost = 500
-					};
+					var stripePayment =
+						await ConfigurationBL.GetConfigurationPaymentTypeAsync(PaymentType.PropertyWebsite);
 
 					var options = new SessionCreateOptions
 					{
@@ -75,21 +72,24 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							{
 								PriceData = new SessionLineItemPriceDataOptions
 								{
-									UnitAmount = stripePayment.Cost,
+									// the amount sent to Stripe is in cents, we set it in dollars
+									// can we set it up in cents as well?
+									UnitAmount = stripePayment.Cost * 100,
 									Currency = "usd",
 									ProductData = new SessionLineItemPriceDataProductDataOptions
 									{
-										Name = stripePayment.DisplayName,
-									},
-
+										Name = !string.IsNullOrWhiteSpace(stripePayment.DisplayName)
+											? stripePayment.DisplayName
+											: "Property Website",
+									}
 								},
 								Quantity = 1,
 							},
 						},
 						Mode = "payment",
-						SuccessUrl = "https://" + websiteUrl +
+						SuccessUrl = "https://" + hostUrl +
 						             "/DashboardPage?status=successful-payment&session_id={CHECKOUT_SESSION_ID}",
-						CancelUrl = "https://" + websiteUrl +
+						CancelUrl = "https://" + hostUrl +
 						            "/DashboardPage?status=cancel-payment&session_id={CHECKOUT_SESSION_ID}",
 					};
 
@@ -106,32 +106,15 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Data = new
 						{
 							sessionId = session.Id,
-							stripeKey = ApiKey
+							stripeKey = PublishableApiKey
 						}
 					};
 				}
 
 				case CreateAgentWebsiteCheckoutSession:
 				{
-					return new ProcessActionResult
-					{
-						Status = false,
-						Data = null
-					};
-				}
-
-				case CreateFullVelocityCheckoutSession:
-				{
-					//var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeByProductIdAsync("GET ACTUAL PRODUCT ID");
-					var stripePayment = new StripePayment
-					{
-						IdPaymentType = 3,
-						PackageType = "FullVelocity",
-						DisplayName = "Velocity CRM",
-						Description = "Full Velocity package type",
-						Cost = 5000,
-						IsRecurring = true
-					};
+					var stripePayment =
+						await ConfigurationBL.GetConfigurationPaymentTypeAsync(PaymentType.PropertyWebsite);
 
 					var options = new SessionCreateOptions
 					{
@@ -145,11 +128,15 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							{
 								PriceData = new SessionLineItemPriceDataOptions
 								{
-									UnitAmount = stripePayment.Cost,
+									// the amount sent to Stripe is in cents, we set it in dollars
+									// can we set it up in cents as well?
+									UnitAmount = stripePayment.Cost * 100,
 									Currency = "usd",
 									ProductData = new SessionLineItemPriceDataProductDataOptions
 									{
-										Name = stripePayment.DisplayName,
+										Name = !string.IsNullOrWhiteSpace(stripePayment.DisplayName)
+											? stripePayment.DisplayName
+											: "Agent Website",
 									},
 
 								},
@@ -157,9 +144,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							},
 						},
 						Mode = "payment",
-						SuccessUrl = "https://" + websiteUrl +
+						SuccessUrl = "https://" + hostUrl +
 						             "/DashboardPage?status=successful-payment&session_id={CHECKOUT_SESSION_ID}",
-						CancelUrl = "https://" + websiteUrl +
+						CancelUrl = "https://" + hostUrl +
 						            "/DashboardPage?status=cancel-payment&session_id={CHECKOUT_SESSION_ID}",
 					};
 
@@ -176,7 +163,74 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Data = new
 						{
 							sessionId = session.Id,
-							stripeKey = ApiKey
+							stripeKey = PublishableApiKey
+						}
+					};
+				}
+
+				case CreateFullVelocityCheckoutSession:
+				{
+					var stripePayment =
+						await ConfigurationBL.GetConfigurationPaymentTypeAsync(PaymentType.FullVelocity);
+
+					var options = new SessionCreateOptions
+					{
+						PaymentMethodTypes = new List<string>
+						{
+							"card",
+						},
+						LineItems = new List<SessionLineItemOptions>
+						{
+							new SessionLineItemOptions
+							{
+								Price = "price_1J03zhBUmBAZBIgtZt8bDu9K",
+								// For metered billing, do not pass quantity
+								Quantity = 1,
+								//PriceData = new SessionLineItemPriceDataOptions
+								//{
+								//	Product = "prod_JdKfBkpQYnmUTm"
+								//},
+								//PriceData = new SessionLineItemPriceDataOptions
+								//{
+								//	// the amount sent to Stripe is in cents, we set it in dollars
+								//	// can we set it up in cents as well?
+								//	UnitAmount = stripePayment.Cost * 100,
+								//	Currency = "usd",
+								//	ProductData = new SessionLineItemPriceDataProductDataOptions
+								//	{
+								//		Name = !string.IsNullOrWhiteSpace(stripePayment.DisplayName)
+								//			? stripePayment.DisplayName
+								//			: "Full Velocity",
+								//	},
+								//	Recurring = new SessionLineItemPriceDataRecurringOptions
+								//	{
+								//		Interval = "month",
+								//		IntervalCount = 1
+								//	}
+								//},
+							},
+						},
+						Mode = "subscription",
+						SuccessUrl = "https://" + hostUrl +
+						             "/DashboardPage?status=successful-payment&session_id={CHECKOUT_SESSION_ID}",
+						CancelUrl = "https://" + hostUrl +
+						            "/DashboardPage?status=cancel-payment&session_id={CHECKOUT_SESSION_ID}",
+					};
+
+					var service = new SessionService();
+					var session = await service.CreateAsync(options);
+
+					// add Payments_Logs entry IdAppUser, IdPaymentType, idListing, session.Id
+					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
+						stripePayment.IdPaymentType, null, session.Id);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							sessionId = session.Id,
+							stripeKey = PublishableApiKey
 						}
 					};
 				}
@@ -194,13 +248,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					{
 						var stripeSession = await sessionService.GetAsync(sessionId);
 
-						var customerService = new CustomerService();
-						var customer = await customerService.GetAsync(stripeSession.CustomerId);
-
 						// get Payments_Logs entry by session.Id
 						var paymentLog = await ConfigurationBL.GetPaymentLogEntryAsync(sessionId);
 
-						if (paymentLog != null)
+						if (paymentLog == null)
 						{
 							ExceptionLogger.LogException(new CRMException(
 								$"The Stripe session id {sessionId} is not valid."));
@@ -210,7 +261,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								Data = new
 								{
 									id = sessionId,
-									customer = string.Empty,
 									modalTitle = "Payment error",
 									buttonText = "Retry",
 									link = string.Empty
@@ -232,33 +282,51 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							stripeSession.PaymentStatus,
 							stripeSession.PaymentIntent.Status);
 
+						var websiteUrl = "https://www.google.com/";//string.Empty
+						var subscription = !string.IsNullOrWhiteSpace(stripeSession.Mode) &&
+						                   stripeSession.Mode == "subscription";
+						if (!subscription && !string.IsNullOrWhiteSpace(paymentLog.IdListing))
+						{
+							// TODO: confirm if I should I explicitly call the create property website or it is being handled from the DB?
+							//var websiteData = await PropertyWebsiteBL.CreatePropertyWebsiteRequestAsync(
+							//	PropertyWebsiteRequestType.Create,
+							//	paymentLog.IdListing, string.Empty, hostUrl, 0);
+
+							// or this should be enough?!
+							var websiteData = await PropertyWebsiteBL.GetPropertyWebsiteAsync(paymentLog.IdListing);
+							websiteUrl = websiteData.WebsiteUrl;
+						}
+
 						return new ProcessActionResult
 						{
 							Status = true,
 							Data = new
 							{
 								id = sessionId,
-								customer = customer,
 								modalTitle = action == OrderSuccess ? "Payment successful" : "Payment error",
-								buttonText = action == OrderSuccess ? "View Website" : "Retry",
-								link = "https://www.google.com/" //string.Empty
+								buttonText = action == OrderSuccess
+									? (subscription ? "Close" : "View Website")
+									: "Retry",
+								link = websiteUrl,
+								subscription
 							},
 							Message = action == OrderSuccess
-								? $"<html><body><h1>Thank you for purchasing Velocity CRM, {customer.Name}!</h1></body></html>"
-								: $"<html><body><h1>Payment was unsuccessful. You were not charged.</h1></body></html>"
-							//Message = $"<html><body><h1>Congratulations on purchasing your Property Website. Here is the link to your website: [link]</h1></body></html>"
+								? (subscription
+									? "<html><body><h1>Thank you for purchasing Velocity CRM!</h1></body></html>"
+									: $"<html><body><h1>Congratulations on purchasing your Property Website. Here is the link to your website: {websiteUrl}</h1></body></html>")
+								: "<html><body><h1>Payment was unsuccessful. You were not charged.</h1></body></html>"
 						};
 					}
 					catch (ArgumentException argumentException)
 					{
-						ExceptionLogger.LogException(new CRMException($"Stripe session id cannot be null or whitespace: {sessionId}.", argumentException));
+						ExceptionLogger.LogException(new CRMException(
+							$"Stripe session id cannot be null or whitespace: {sessionId}.", argumentException));
 						return new ProcessActionResult()
 						{
 							Status = false,
 							Data = new
 							{
 								id = sessionId,
-								customer = string.Empty,
 								modalTitle = "Payment error",
 								buttonText = "Retry",
 								link = string.Empty
@@ -268,14 +336,14 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					}
 					catch (StripeException stripeException)
 					{
-						ExceptionLogger.LogException(new CRMException($"Stripe session id is not valid: {sessionId}.", stripeException));
+						ExceptionLogger.LogException(new CRMException($"Stripe session id is not valid: {sessionId}.",
+							stripeException));
 						return new ProcessActionResult()
 						{
 							Status = false,
 							Data = new
 							{
 								id = sessionId,
-								customer = string.Empty,
 								modalTitle = "Payment error",
 								buttonText = "Retry",
 								link = string.Empty

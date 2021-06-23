@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Users;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Utilities;
 using System;
@@ -25,8 +26,10 @@ namespace LeadManagement.ajax
 		private const string SendForgotPasswordNotification = "SendForgotPasswordNotification";
 		private const string ViewResetPasswordPage = "ViewResetPasswordPage";
 		private const string UpdatePasswordFromResetPage = "UpdatePasswordFromResetPage";
+		private const string EmailConfirmed = "EmailConfirmed";
 
 		public IAccountBL AccountBL { get; set; }
+		public IUserBL UserBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -96,7 +99,7 @@ namespace LeadManagement.ajax
 
 					if (AccountBL.IsValidLoginFromEmailToken(token))
 					{
-						var authToken = AccountBL.GetAuthenticationTokenFromLoginFromEmailToken(token);
+						var authToken = AccountBL.GetAuthenticationTokenFromEncryptedToken(token);
 						await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
 						HttpContext.Current.Response.Redirect(AuthenticationManager.DefaultLandingPage, true);
 					}
@@ -224,7 +227,7 @@ namespace LeadManagement.ajax
 						};
 					}
 
-					var authToken = AccountBL.GetAuthenticationTokenFromLoginFromEmailToken(resetPasswordToken);
+					var authToken = AccountBL.GetAuthenticationTokenFromEncryptedToken(resetPasswordToken);
 					var applicationUser = await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
 
 					return new ProcessActionResult
@@ -239,6 +242,43 @@ namespace LeadManagement.ajax
 							}
 					};
 				}
+
+				case EmailConfirmed:
+					{
+						var token = ActionParameters.GetString("token").Trim();
+						if (string.IsNullOrEmpty(token))
+						{
+							await RenderPageAsync(HttpContext.Current,
+								new Dictionary<string, object> { { "error", "Invalid token received." } }, ViewName.Error);
+						}
+
+						var idAppUser = AccountBL.GetIdAppUserFromEncryptedToken(token);
+						if (idAppUser == null)
+						{
+							await RenderPageAsync(HttpContext.Current,
+								new Dictionary<string, object> { { "error", "Couldn't get IdAppUser based on token." } }, ViewName.Error);
+						}
+
+						var userActivated = await UserBL.SetCityHomesUserActiveAsync((int)idAppUser);
+						if (!userActivated)
+						{
+							await RenderPageAsync(HttpContext.Current,
+								new Dictionary<string, object> { { "error", "User couldn't be set as active." } }, ViewName.Error);
+						}
+
+						var authToken = AccountBL.GetAuthenticationTokenFromEncryptedToken(token);
+						var user = await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
+						if (user == null)
+						{
+							await RenderPageAsync(HttpContext.Current,
+								new Dictionary<string, object> { { "error", "Couldn't login user based on token." } }, ViewName.Error);
+						}						
+
+						HttpContext.Current.Response.Redirect(
+							$"{AuthenticationManager.DefaultEmailConfirmationPage}{ActionParameters.GetString("packageType") ?? "Free"}", true);
+
+						return null;
+					}
 
 				default:
 				{

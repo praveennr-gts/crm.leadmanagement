@@ -45,6 +45,11 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 				.ForMember(dst => dst.Cost, map => map.MapFrom(src =>(double)src.Cost)).ReverseMap();
 
 			CreateMap<CampaignEmailLimitsInfo, CampaignEmailLimits>();
+			
+			CreateMap<RegistrationCityInfo, RegistrationCity>().ReverseMap();
+
+			CreateMap<ConfigPaymentTypeInfo, ConfigPaymentType>()
+				.ForMember(dst => dst.PackageType, map => map.MapFrom(src => src.PaymentType.Trim())).ReverseMap();
 		}
 	}
 }

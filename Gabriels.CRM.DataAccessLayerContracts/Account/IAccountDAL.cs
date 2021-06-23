@@ -129,9 +129,11 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<string> GetEmailFromResetLinkAsync(string resetPasswordToken);
 
-		Task SaveResetPasswordRequestAsync(string email, string resetPasswordToken);
+		Task AddTokenRequestAsync(string email, string token, string requestType);
 		Task<string> GetTempAuthenticationTokenAsync(int idAppUserPassed, string authenticationToken);
 		Task<IDictionary<string, object>> GetRenderContextAsync(int idAppUserContext);
 		Task<SSOCredentialsInfo> GetSSOLoginCredentialsAsync(int ssoProvider, string authenticationToken);
+		
+		Task<AgentInfo> GetAgentByIdMLSOrEmailAsync(string idMLS, string email);
 	}
 }

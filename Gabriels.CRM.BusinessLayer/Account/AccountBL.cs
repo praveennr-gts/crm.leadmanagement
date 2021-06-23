@@ -4,7 +4,10 @@ using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.SSOUrlProvider;
+using Gabriels.CRM.BusinessLayer.Entities.Users;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
@@ -20,8 +23,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.SSOUrlProvider;
-using Gabriels.CRM.BusinessLayer.Entities.Users;
 
 namespace Gabriels.CRM.BusinessLayer.Account
 {
@@ -83,9 +84,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				return await GetApplicationUserFromApplicationUserInfoAsync(appUserInfo);
 			}
 
-			return Mapper.Map<ApplicationUser>(appUserInfo);
+			return null;
 		}
-		
+
 		public async Task<ApplicationUser> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password)
 		{
 			return await GetApplicationUserFromApplicationUserInfoAsync(await _accountDAL.GetApplicationUserInfoByUsernameAndPasswordAsync(email, password));
@@ -642,10 +643,19 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return $"https://{appUser.Website.VelocityWebsiteUrl}/login_with_email/{token}";
 		}
 
-		public string GetAuthenticationTokenFromLoginFromEmailToken(string token)
+		public string GetAuthenticationTokenFromEncryptedToken(string token)
 		{
 			var decryptedParts = _decryptor.DecryptString(token).Split('|');
 			return decryptedParts[0];
+		}
+
+		public int? GetIdAppUserFromEncryptedToken(string token)
+		{
+			var decryptedParts = _decryptor.DecryptString(token).Split('|');
+			int idAppUser;
+			return decryptedParts.Length > 1 && int.TryParse(decryptedParts[1], out idAppUser)
+				? idAppUser
+				: (int?) null;
 		}
 
 		public bool IsValidLoginFromEmailToken(string token)
@@ -749,10 +759,13 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		}
 
 		private async Task SaveResetPasswordRequestAsync(string email, string resetPasswordToken)
-			=> await _accountDAL.SaveResetPasswordRequestAsync(email, resetPasswordToken);
+			=> await _accountDAL.AddTokenRequestAsync(email, resetPasswordToken, "Reset Password");
 
-		private string GetResetPasswordToken(ApplicationUser appUser) 
-			=> _encryptor.EncryptString($"{appUser.Token}|{DateTime.UtcNow}");
+		private string GetResetPasswordToken(ApplicationUser appUser)
+		=> _encryptor.EncryptString($"{appUser.Token}|{DateTime.UtcNow}");
+
+		private string CreateUserToken(ApplicationUser appUser) 
+			=> _encryptor.EncryptString($"{appUser.Token}|{appUser.IdAppUser}|{DateTime.UtcNow}");
 
 		private string GetResetPasswordUrl(string websiteUrl, string resetPasswordToken) 
 			=> $"https://{websiteUrl}/reset_password_from_email/{resetPasswordToken}";
@@ -877,6 +890,46 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			}
 
 			return ssoCredentials;
+		}
+		
+		public async Task<Agent> GetAgentByIdMLSOrEmailAsync(string idMLS, string email)
+		{
+			var result = await _accountDAL.GetAgentByIdMLSOrEmailAsync(idMLS, email);
+
+			return Mapper.Map<Agent>(result);
+		}
+
+		public async Task<bool> SendEmailConfirmationNotification(ApplicationUser appUser, ConfigPaymentType paymentType)
+		{
+			var userToken = CreateUserToken(appUser);
+
+			await _accountDAL.AddTokenRequestAsync(appUser.Email, userToken, "Email Confirmation");
+
+			appUser.Contexts = await _authorizationBL.GetApplicationUserContextsAsync(appUser.IdAppUser);
+			appUser.CurrentContext = appUser.Contexts.FirstOrDefault(ctx => ctx.IsDefault);
+			appUser.Website = await GetAccountWebsiteInfoAsync(appUser.CurrentContext?.IdAccountGroup ?? -1,
+				appUser.CurrentContext?.IdAccount ?? -1);
+
+			var renderData = new Dictionary<string, object>
+			{
+				{"name", $"{appUser.FirstName} {appUser.LastName}"},
+				{"packageName", $"{paymentType.DisplayName}"},
+				{"emailConfirmationUrl", $"https://{appUser.Website.WebsiteUrl}/email_confirmation/{paymentType.PackageType}/{userToken}"}
+			};
+
+			var notificationData = new JSSerializer().Serialize(renderData);
+
+			var emailSent = await AddEmailNotificationAsync(
+				appUser.CurrentContext?.IdAppUserContext ?? -1,
+				(int) NotificationType.SignUpNotification,
+				notificationData);
+
+			if (!emailSent)
+			{
+				ExceptionLogger.LogException(new CRMException("The email confirmation was not sent."));
+			}
+
+			return emailSent;
 		}
 	}
 }
