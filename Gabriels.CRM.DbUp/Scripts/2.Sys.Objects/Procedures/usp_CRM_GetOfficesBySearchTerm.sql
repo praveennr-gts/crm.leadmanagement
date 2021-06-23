@@ -26,7 +26,11 @@ BEGIN
 		AND A.IdAccount = B.IdAccount
 	WHERE B.IdRegion = @IdRegion
 
-	SELECT DISTINCT TOP (@ResultCount) 'Office' + ISNULL(' - ' + c.AccountAddress1 + ', ' + c.AccountAddressCity, ' - ' + a.AccountName) AS [AccountName]
+	SELECT DISTINCT TOP (@ResultCount) CASE 
+			WHEN LEN(ISNULL(c.AccountAddress1, '')) = 0
+				THEN ISNULL(c.AccountAddressCity, a.AccountName)
+			ELSE ISNULL(c.AccountAddress1 + ', ' + c.AccountAddressCity, a.AccountName)
+			END AS [AccountName]
 		,a.IdAccount
 	FROM dbo.Cache_ParentAccounts a
 	LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] c ON a.IdAccountGroup = c.IdAccountGroup

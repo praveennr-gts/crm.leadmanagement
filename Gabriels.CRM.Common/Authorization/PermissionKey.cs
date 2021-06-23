@@ -304,5 +304,13 @@ namespace Gabriels.CRM.Common.Authorization
 		public const string ExcludeUnengagedContacts = "exclude-unengaged-contacts";
 		[JsonProperty]
 		public const string UpdateUserStatus = "deactivate-users";
+		[JsonProperty]
+		public const string ViewSendEmailContactStatus = "view-send-email-contact-status";
+		[JsonProperty]
+		public const string ViewSendEmailContactTag = "view-send-email-contact-tag";
+		[JsonProperty]
+		public const string ViewSendEmailContactType = "view-send-email-contact-type";
+		[JsonProperty]
+		public const string ViewSendEmailLeadSource = "view-send-email-lead-source";
 	}
 }
