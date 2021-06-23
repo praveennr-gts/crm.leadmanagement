@@ -26,7 +26,6 @@ BEGIN
 			,@IdAppUser INT
 			,@IdLeadType INT
 			,@IdWebsite_ContactType INT = 0
-			,@RecordType INT
 			,@LeadFlag VARCHAR(200) = NULL
 		DECLARE @Contacts_Changed TABLE (
 			IdContact INT
@@ -48,11 +47,25 @@ BEGIN
 		DECLARE @Lead TABLE (IdLead INT)
 
 		SELECT @IdAppUser = IdAppUser
-			,@RecordType = RecordType
 		FROM AppUser_Contexts
 		WHERE IdAppUserContext = @IdAppUserContext
 
-		IF @RecordType > 2
+		IF EXISTS (
+				SELECT 1
+				FROM AppUser_Features
+				WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue(Features, 'allowBrokerAccessAgentContacts') = 'false'
+					AND IdAppuser = @IdAppUser
+				)
+			OR EXISTS (
+				SELECT 1
+				FROM Configuration_Feature
+				WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'allowBrokerAccessAgentContacts') = 'false'
+					AND IdAccountGroup = @IdAccountgroup
+					AND (
+						IdAccount = @IdAccount
+						OR IdAccount = 0
+						)
+				)
 		BEGIN
 			SET @LeadFlag = 'Company Lead'
 		END
@@ -231,7 +244,11 @@ BEGIN
 			,UC.CommercialBudget
 			,UC.ResidentialBudget
 			,UC.RenterBudget
-			,CASE WHEN (UC.IdContactStatus IS NULL) THEN 10 ELSE UC.IdContactStatus END
+			,CASE 
+				WHEN (UC.IdContactStatus IS NULL)
+					THEN 10
+				ELSE UC.IdContactStatus
+				END
 			,UC.AgentEmail
 			,COALESCE(CA.IdAgent, @IdAgent, '')
 			,CASE 
