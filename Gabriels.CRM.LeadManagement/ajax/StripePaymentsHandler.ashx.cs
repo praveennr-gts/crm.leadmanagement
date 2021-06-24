@@ -238,10 +238,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case OrderSuccess:
 				case OrderCancel:
 				{
-					var sessionId = HttpContext.Current.Request.QueryString.AllKeys.Contains("session_id") &&
-					                string.IsNullOrEmpty(HttpContext.Current.Request.QueryString.Get("session_id"))
-						? string.Empty
-						: HttpContext.Current.Request.QueryString.Get("session_id");
+					var sessionId = ActionParameters.GetString("session_id");
 
 					var sessionService = new SessionService();
 					try
@@ -270,19 +267,20 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						}
 
 						// update Payments_Logs entry by session.Id
-						// session.PaymentIntentId
-						// session.PaymentIntent.Status
+						// session.PaymentIntentId - is null for subscription
+						// session.PaymentIntent.Status - is null for subscription
 						// session.PaymentStatus
-						// session.PaymentIntent.Invoice.Id
-						// session.PaymentIntent.Invoice.Status
+						// session.PaymentIntent.Invoice.Id - is null for subscription
+						// session.PaymentIntent.Invoice.Status - is null for subscription
+						// we have stripeSession.SubscriptionId and stripeSession.PaymentMethodTypes?.FirstOrDefault()
 						await ConfigurationBL.UpdatePaymentLogEntryAsync(sessionId,
-							stripeSession.PaymentIntent.Invoice.Id,
-							stripeSession.PaymentIntent.Invoice.Status,
-							stripeSession.PaymentIntentId,
+							stripeSession.PaymentIntent?.Invoice?.Id,
+							stripeSession.PaymentIntent?.Invoice?.Status,
+							stripeSession.SubscriptionId,
 							stripeSession.PaymentStatus,
-							stripeSession.PaymentIntent.Status);
+							stripeSession.PaymentMethodTypes?.FirstOrDefault());
 
-						var websiteUrl = "https://www.google.com/";//string.Empty
+						var websiteUrl = string.Empty; //"https://www.google.com/";
 						var subscription = !string.IsNullOrWhiteSpace(stripeSession.Mode) &&
 						                   stripeSession.Mode == "subscription";
 						if (!subscription && !string.IsNullOrWhiteSpace(paymentLog.IdListing))

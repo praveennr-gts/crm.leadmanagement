@@ -1,7 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
-using Gabriels.CRM.BusinessLayer.Entities.Configuration.Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Entities.Enums;
@@ -130,6 +129,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			{
 				return Convert.ToInt32(configuration.Current[key]);
 			}
+			// ReSharper disable once EmptyGeneralCatchClause
 			catch { }
 
 			return null;
