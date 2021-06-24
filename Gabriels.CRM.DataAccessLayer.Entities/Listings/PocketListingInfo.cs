@@ -87,10 +87,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Listings
 		public string SqFeetInterior { get; set; }
 
 		public string BuiltYear { get; set; }
-
-		public string VideoTour { get; set; }
-
-		public string VirtualTour { get; set; }
 	}
 }
 

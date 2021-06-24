@@ -104,8 +104,6 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 					OpenHouseDate2 = pocketListingInfo.OpenHouseDate2,
 					UnitAptId = pocketListingInfo.UnitAptId,
 					BuiltYear = pocketListingInfo.BuiltYear,
-					VirtualTour = pocketListingInfo.VirtualTour,
-					VideoTour = pocketListingInfo.VideoTour
 				});
 		}
 
@@ -152,8 +150,6 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 					OpenHouseDate2 = pocketListingInfo.OpenHouseDate2,
 					UnitAptId = pocketListingInfo.UnitAptId,
 					BuiltYear = pocketListingInfo.BuiltYear,
-					VirtualTour = pocketListingInfo.VirtualTour,
-					VideoTour = pocketListingInfo.VideoTour
 				});
 		}
 
