@@ -23,6 +23,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Web;
 
 namespace Gabriels.CRM.BusinessLayer.Account
 {
@@ -912,9 +913,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			var renderData = new Dictionary<string, object>
 			{
+				{"Message", new { appUser.Email }},
 				{"name", $"{appUser.FirstName} {appUser.LastName}"},
 				{"packageName", $"{paymentType.DisplayName}"},
-				{"emailConfirmationUrl", $"https://{appUser.Website.WebsiteUrl}/email_confirmation/{paymentType.PackageType}/{userToken}"}
+				{"emailConfirmationUrl", $"https://{appUser.Website.VelocityWebsiteUrl}/email_confirmation/{paymentType.PackageType}/{HttpUtility.UrlEncode(userToken)}"}
 			};
 
 			var notificationData = new JSSerializer().Serialize(renderData);

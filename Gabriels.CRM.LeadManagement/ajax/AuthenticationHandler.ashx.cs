@@ -245,7 +245,7 @@ namespace LeadManagement.ajax
 
 				case EmailConfirmed:
 					{
-						var token = ActionParameters.GetString("token").Trim();
+						var token = (HttpUtility.UrlDecode(HttpContext.Current.Request.Params["token"]) ?? string.Empty).Trim();
 						if (string.IsNullOrEmpty(token))
 						{
 							await RenderPageAsync(HttpContext.Current,
@@ -274,8 +274,9 @@ namespace LeadManagement.ajax
 								new Dictionary<string, object> { { "error", "Couldn't login user based on token." } }, ViewName.Error);
 						}						
 
+						var packageType = (HttpContext.Current.Request.Params["packageType"] ?? "Free").Trim();
 						HttpContext.Current.Response.Redirect(
-							$"{AuthenticationManager.DefaultEmailConfirmationPage}{ActionParameters.GetString("packageType") ?? "Free"}", true);
+							$"{AuthenticationManager.DefaultEmailConfirmationPage}{packageType}", true);
 
 						return null;
 					}
