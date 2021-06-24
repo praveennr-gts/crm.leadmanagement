@@ -304,7 +304,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 
-			templatesDAL.Setup(dal => dal.DeleteTemplateAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(1));
+			templatesDAL.Setup(dal => dal.DeleteTemplateAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>())).Returns(Task.FromResult(1));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
 			  {
@@ -314,7 +314,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
 
 			//Act
-			var result = await templatesBL.DeleteTemplateAsync(It.IsAny<int>());
+			var result = await templatesBL.DeleteTemplateAsync(It.IsAny<int>(), It.IsAny<bool>());
 
 			//Assert
 			Assert.IsTrue(result > 0);
