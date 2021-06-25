@@ -78,7 +78,8 @@ namespace LeadManagement
 
 				if (curLoginUser == null)
 				{
-					if (ConfigurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableIdentityProviderRedirect, GetCurrentConfiguration(currentSiteSettings.Configuration)))
+					if (ConfigurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableIdentityProviderRedirect, GetCurrentConfiguration(currentSiteSettings.Configuration))
+					&& config["view"].ToString() != "homeview")
 					{
 						var identityProvider = await IdentityProviderBL.GetIdentityProviderInfoByIdWebsiteAsync(currentSiteSettings.IdWebsite);
 						if (identityProvider != null && !string.IsNullOrEmpty(identityProvider.SSOHttpRedirectBinding))
