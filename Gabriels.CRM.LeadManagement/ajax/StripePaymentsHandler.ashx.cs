@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.Common.Entities.Enums;
+﻿using Gabriels.CRM.BusinessLayer.PropertyWebsite;
+using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 using LeadManagement.ajax;
 using Stripe;
@@ -9,7 +10,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
-using Gabriels.CRM.BusinessLayer.PropertyWebsite;
 
 namespace Gabriels.CRM.LeadManagement.ajax
 {
@@ -87,10 +87,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							},
 						},
 						Mode = "payment",
-						SuccessUrl = "https://" + hostUrl +
-						             "/DashboardPage?status=successful-payment&session_id={CHECKOUT_SESSION_ID}",
-						CancelUrl = "https://" + hostUrl +
-						            "/DashboardPage?status=cancel-payment&session_id={CHECKOUT_SESSION_ID}",
+						SuccessUrl =
+							$"https://{hostUrl}/ListingDetailPage/{idListing}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
+						CancelUrl =
+							$"https://{hostUrl}/ListingDetailPage/{idListing}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}",
 					};
 
 					var service = new SessionService();
@@ -144,10 +144,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							},
 						},
 						Mode = "payment",
-						SuccessUrl = "https://" + hostUrl +
-						             "/DashboardPage?status=successful-payment&session_id={CHECKOUT_SESSION_ID}",
-						CancelUrl = "https://" + hostUrl +
-						            "/DashboardPage?status=cancel-payment&session_id={CHECKOUT_SESSION_ID}",
+						SuccessUrl =
+							$"https://{hostUrl}/DashboardPage?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
+						CancelUrl =
+							$"https://{hostUrl}/DashboardPage?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}",
 					};
 
 					var service = new SessionService();
@@ -211,10 +211,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							},
 						},
 						Mode = "subscription",
-						SuccessUrl = "https://" + hostUrl +
-						             "/DashboardPage?status=successful-payment&session_id={CHECKOUT_SESSION_ID}",
-						CancelUrl = "https://" + hostUrl +
-						            "/DashboardPage?status=cancel-payment&session_id={CHECKOUT_SESSION_ID}",
+						SuccessUrl =
+							$"https://{hostUrl}/DashboardPage?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
+						CancelUrl =
+							$"https://{hostUrl}/DashboardPage?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}",
 					};
 
 					var service = new SessionService();
