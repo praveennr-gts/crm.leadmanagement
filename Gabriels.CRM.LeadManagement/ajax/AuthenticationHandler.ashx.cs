@@ -246,21 +246,24 @@ namespace LeadManagement.ajax
 				case EmailConfirmed:
 					{
 						var token = (HttpContext.Current.Request.Params["token"] ?? string.Empty).Trim().Replace(" ", "+");
-						if (!await AccountBL.IsValidLinkFromEmailAsync(token) && !token.Contains("/"))
-						{
-							await RenderPageAsync(HttpContext.Current,
-								new Dictionary<string, object> { { "error", "Invalid token received." } }, ViewName.Error);
-							return null;
-						}
-
-						token = token.Replace("/", "//");
 						if (!await AccountBL.IsValidLinkFromEmailAsync(token))
 						{
-							await RenderPageAsync(HttpContext.Current,
+							if (!token.Contains("/"))
+							{
+								await RenderPageAsync(HttpContext.Current,
 								new Dictionary<string, object> { { "error", "Invalid token received." } }, ViewName.Error);
-							return null;
-						}
+								return null;
+							}
 
+							token = token.Replace("/", "//");
+							if (!await AccountBL.IsValidLinkFromEmailAsync(token))
+							{
+								await RenderPageAsync(HttpContext.Current,
+									new Dictionary<string, object> { { "error", "Invalid token received." } }, ViewName.Error);
+								return null;
+							}
+						}
+						
 						var idAppUser = AccountBL.GetIdAppUserFromEncryptedToken(token);
 						if (idAppUser == null)
 						{
