@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_AddTemplate') IS NOT NULL
-	DROP PROCEDURE usp_CRM_AddTemplate
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_AddTemplate] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_AddTemplate] @IdAppUserContext INT
 	,@Name VARCHAR(200)
 	,@Content VARCHAR(MAX)
 	,@DocumentMetaData VARCHAR(MAX)
@@ -21,9 +17,22 @@ BEGIN
 		,@IdWebsite INT
 		,@IdTemplate INT
 		,@IsTeamTemplate BIT
+		,@IdAccountGroup INT
+		,@IdAccount INT
+		,@AccountHierarchy NVARCHAR(300)
+		,@IdAgent NVARCHAR(50)
+		,@IdTemplateTag INT
+		
+	SELECT @IdTemplateTag = [value]
+	FROM @IdTemplateTags
+	WHERE ISNULL([value], '') <> ''
 
 	SELECT @IdAppUser = a.IdAppUser
 		,@IdWebsite = b.IdWebsite
+		,@IdAccount = a.IdAccount
+		,@IdAccountGroup = a.IdAccountGroup
+		,@AccountHierarchy = a.AccountHierarchy
+		,@IdAgent = CASE WHEN a.RecordType = 2 THEN a.IdAgent ELSE NULL END
 	FROM dbo.AppUser_Contexts a WITH (NOLOCK)
 	INNER JOIN dbo.Cache_ParentAccounts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
@@ -51,6 +60,11 @@ BEGIN
 		,ForEmail
 		,ShouldGeneratePreviewImage
 		,IsTeamTemplate
+		,IdAccount
+		,IdAccountGroup
+		,AccountHierarchy
+		,IdAgent
+		,IsShared
 		)
 	SELECT @IdWebsite
 		,ISNULL(@Name, '')
@@ -64,6 +78,11 @@ BEGIN
 		,@ForEmail
 		,1
 		,@IsTeamTemplate
+		,@IdAccount
+		,@IdAccountGroup
+		,@AccountHierarchy
+		,@IdAgent
+		,0
 
 	SET @IdTemplate = SCOPE_IDENTITY()
 
@@ -75,6 +94,10 @@ BEGIN
 		,[Value]
 	FROM @IdTemplateTags
 	WHERE ISNULL([value], '') <> ''
+	
+	EXEC [usp_CRM_DeleteTemplateDrafts] @IdAppUserContext = @IdAppUserContext
+		,@IdTemplateTag = @IdTemplateTag
+		,@IsAutoDraft = 1
 END
 GO
 
