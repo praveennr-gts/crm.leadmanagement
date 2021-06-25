@@ -1,57 +1,74 @@
-﻿SET ANSI_NULLS ON
+SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_SaveTemplateDraft') IS NOT NULL
-    DROP PROCEDURE usp_CRM_SaveTemplateDraft
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_SaveTemplateDraft] @IdAppUser INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_SaveTemplateDraft] --10020,NULL,4,'Test Content','Test Meta Data',NULL,NULL,0 
+	@IdAppUserContext INT
 	,@IdTemplate INT = NULL
-	,@TemplateType INT
-	,@TemplateContent VARCHAR(max)
-	,@AdditionalData VARCHAR(max) = NULL
+	,@IdTemplateTag INT
+	,@TemplateContent VARCHAR(MAX)
+	,@DocumentMetaData VARCHAR(MAX) = NULL
+	,@IdTemplateDraft INT = NULL
+	,@TemplateName VARCHAR(300) = NULL
+	,@IsAutoDraft BIT = 0
 AS
 BEGIN
-	DECLARE @TemplateName VARCHAR(300) = NULL
+	DECLARE @IdAppUser INT
+
+	SELECT @IdAppUser = IdAppUser
+	FROM AppUser_Contexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	IF @IdTemplate IS NOT NULL
-		AND @TemplateType IN (2, 4, 7)
+		AND @TemplateName IS NULL
+		AND @IdTemplateDraft IS NULL
+	BEGIN
 		SELECT @TemplateName = NAME
-		FROM emailtemplate
-		WHERE IdEmailTemplate = @IdTemplate
-
-	IF @IdTemplate IS NOT NULL
-		AND @TemplateType IN (0, 1, 3)
-		SELECT @TemplateName = documentname
-		FROM PrintDocuments
-		WHERE IdDocument = @IdTemplate
+		FROM Templates
+		WHERE IdTemplate = @IdTemplate
+	END
 
 	IF @TemplateName IS NULL
-		AND @TemplateType IN (2, 4, 5, 6, 7)
-		SET @TemplateName = 'New Email Template Draft'
+		AND @IdTemplateDraft IS NULL
+	BEGIN
+		SELECT @TemplateName = NAME + ' Template Draft'
+		FROM TemplatesTags
+		WHERE IdTemplateTag = @IdTemplateTag
+	END
 
-	IF @TemplateName IS NULL
-		AND @TemplateType IN (0, 1, 3)
-		SET @TemplateName = 'New Print Template Draft'
-
-	--EXEC [usp_CRM_DeleteTemplateDrafts] @IdAppUser,@IdTemplate,@TemplateType
-
-	INSERT INTO TemplateDrafts (
-		IdAppuser
-		,IdTemplate
-		,TemplateType
-		,TemplateName
-		,TemplateContent
-		,AdditionalData
-		)
-	SELECT @IdAppUser
-		,@IdTemplate
-		,@TemplateType
-		,@TemplateName
-		,@TemplateContent
-		,@AdditionalData
+	IF @IdTemplateDraft IS NOT NULL
+	BEGIN
+		UPDATE TemplateDrafts
+		SET TemplateContent = ISNULL(@TemplateContent, TemplateContent)
+			,DocumentMetaData = ISNULL(@DocumentMetaData, DocumentMetaData)
+			,TemplateName = ISNULL(@TemplateName, TemplateName)
+		WHERE IdTemplateDraft = @IdTemplateDraft
+			AND IdAppuser = @IdAppUser
+	END
+	ELSE
+	BEGIN
+		INSERT INTO TemplateDrafts (
+			IdAppuser
+			,IdTemplate
+			,IdTemplateTag
+			,TemplateName
+			,TemplateContent
+			,DocumentMetaData
+			,IsAutoDraft
+			)
+		SELECT @IdAppUser
+			,@IdTemplate
+			,@IdTemplateTag
+			,@TemplateName
+			,@TemplateContent
+			,@DocumentMetaData
+			,@IsAutoDraft
+	END
 END
 GO
-GRANT EXEC ON [dbo].usp_CRM_SaveTemplateDraft TO [crm]
+
+GRANT EXEC
+	ON [dbo].usp_CRM_SaveTemplateDraft
+	TO [crm]

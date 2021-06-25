@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_CreateDripMarketingWorkflowTask') IS NOT NULL
-	DROP PROCEDURE usp_CRM_CreateDripMarketingWorkflowTask
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_CreateDripMarketingWorkflowTask] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateDripMarketingWorkflowTask] @IdAppUserContext INT
 	,@IdDripMarketingWorkflow INT
 	,@TaskType INT
 	,
@@ -135,7 +131,7 @@ BEGIN
 			)
 	END
 
-	EXEC [usp_CRM_DeleteTemplateDrafts] @IdAppUser = @IdAppUser
+	EXEC [usp_CRM_DeleteEmailPrintTemplateDrafts] @IdAppUser = @IdAppUser
 		,@IdTemplate = NULL
 		,@TemplateType = 5
 

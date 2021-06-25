@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_UpdateTemplate') IS NOT NULL
-	DROP PROCEDURE usp_CRM_UpdateTemplate
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_UpdateTemplate] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateTemplate] @IdAppUserContext INT
 	,@IdTemplate INT
 	,@Name VARCHAR(200)
 	,@Content VARCHAR(MAX)
@@ -20,6 +16,11 @@ AS
 BEGIN
 	DECLARE @IdAppUser INT
 		,@IdWebsite INT
+		,@IdTemplateTag INT
+
+	SELECT @IdTemplateTag = [value]
+	FROM @IdTemplateTags
+	WHERE ISNULL([value], '') <> ''
 
 	SELECT @IdAppUser = b.IdAppUser
 		,@IdWebsite = c.IdWebsite
@@ -51,7 +52,14 @@ BEGIN
 		,[Value]
 	FROM @IdTemplateTags
 	WHERE ISNULL([value], '') <> ''
+
+	EXEC [usp_CRM_DeleteTemplateDrafts] @IdAppUserContext = @IdAppUserContext
+		,@IdTemplate = @IdTemplate
+		,@IdTemplateTag = @IdTemplateTag
+		,@IsAutoDraft = 1
 END
 GO
-GRANT EXECUTE ON [dbo].[usp_CRM_UpdateTemplate] TO [crm]
-GO
+
+GRANT EXECUTE
+	ON [dbo].[usp_CRM_UpdateTemplate]
+	TO [crm]
