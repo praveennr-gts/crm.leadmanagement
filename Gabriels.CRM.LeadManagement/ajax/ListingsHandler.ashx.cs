@@ -92,7 +92,6 @@ namespace LeadManagement.ajax
 		private const string GetPropertyWebsiteThemes = "GetPropertyWebsiteThemes";
 		private const string ExtendPropertyWebsiteExpirationDate = "ExtendPropertyWebsiteExpirationDate";
 		private const string AppendRecordLookup = "AppendRecordLookup";
-		private const string GetListingRawDataById = "GetListingRawDataById";
 		private const string GetMarketPulseData = "GetMarketPulseData";
 		private const string ViewContractSignedListings = "ViewContractSignedListings";
 		private const string ViewTemporaryOffMarketListings = "ViewTemporaryOffMarketListings";
@@ -1753,15 +1752,6 @@ namespace LeadManagement.ajax
 						Status = true,
 						Data = new {propertyWebsite, themes}
 					};
-				}
-
-				case GetListingRawDataById:
-				{
-					//TODO: check if this is still used, if it's correct and why it crashes - usp_Listings_GetRawXMLDataById
-					//Invalid object name 'CRM_Listings.dbo.ListingData_RawXML'.
-					return (ProcessActionResult) LeadManagementHelper.Deserialize(
-						await ListingMarketingRequestBL.GetListingRawDataByIdAsync(ActionParameters.GetString("idlisting")),
-						typeof(ProcessActionResult));
 				}
 
 				case EnhanceListing:

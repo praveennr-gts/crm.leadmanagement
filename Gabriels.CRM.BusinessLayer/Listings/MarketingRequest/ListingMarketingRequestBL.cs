@@ -37,37 +37,5 @@ namespace Gabriels.CRM.BusinessLayer.Listings.MarketingRequest
 
 			return (rowsAffected > 0);
 		}
-
-		public async Task<string> GetListingRawDataByIdAsync(string idListing)
-		{
-			if (string.IsNullOrEmpty(idListing))
-			{
-				return "{\"Status\":false,\"Data\":null,\"Message\":\"Error\"}";
-			}
-			var user = _applicationUserProvider.GetApplicationUser();
-			var idListingPart = idListing.Split(new[] { "-l-" }, StringSplitOptions.None);
-			idListing = idListingPart.Length > 1
-				? idListing.Split(new[] {"-l-"}, StringSplitOptions.None)[1].ToUpper()
-				: idListing;
-
-			var listingRawData = await _listingMarketingRequestDAL.GetListingRawDataByIdAsync(idListing);
-
-			if (listingRawData != null)
-			{
-				var date = _timeZoneBL.ConvertDateTimeToString(
-					           _timeZoneBL.ConvertToLocalDateTime(listingRawData.DateAvailable, user.UTCOffsetMinutes),
-					           "dddd, MMMM dd, yyyy")
-				           ?? string.Empty;
-				var xml = "<Data>" +
-				          Convert.ToString(listingRawData.RawData) +
-				          Convert.ToString(listingRawData.Sellers) +
-				          "<DateAvailable>" + date + "</DateAvailable>" +
-				          "</Data>";
-				return Common.Utilities.HelperMethods.SerializeXmlNode(xml);
-			}
-
-			return "{\"Status\":false,\"Data\":null,\"Message\":\"Error\"}";
-		}
-
 	}
 }
