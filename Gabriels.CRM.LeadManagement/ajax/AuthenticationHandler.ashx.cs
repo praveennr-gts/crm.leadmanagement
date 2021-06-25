@@ -153,7 +153,7 @@ namespace LeadManagement.ajax
 						? HttpContext.Current.Request.RawUrl.Replace("/reset_password_from_email/", string.Empty)
 						: string.Empty;
 
-					if (await AccountBL.IsValidResetLinkFromEmailAsync(resetPasswordToken))
+					if (await AccountBL.IsValidLinkFromEmailAsync(resetPasswordToken))
 					{
 						var email = await AccountBL.GetEmailFromResetLinkAsync(resetPasswordToken);
 						HttpContext.Current.Response.Redirect(
@@ -164,7 +164,7 @@ namespace LeadManagement.ajax
 						// hack for correcting the single-slash that was encoded from two slashes
 						var replacedToken = resetPasswordToken.Replace("/", "//");
 						if (resetPasswordToken.Contains("/") && !resetPasswordToken.Contains("//") &&
-						    await AccountBL.IsValidResetLinkFromEmailAsync(replacedToken))
+						    await AccountBL.IsValidLinkFromEmailAsync(replacedToken))
 						{
 							var email = await AccountBL.GetEmailFromResetLinkAsync(replacedToken);
 							HttpContext.Current.Response.Redirect(
@@ -198,13 +198,13 @@ namespace LeadManagement.ajax
 						};
 					}
 
-					if (!await AccountBL.IsValidResetLinkFromEmailAsync(resetPasswordToken))
+					if (!await AccountBL.IsValidLinkFromEmailAsync(resetPasswordToken))
 					{
 						// hack for correcting the single-slash that was encoded from two slashes
 						if (resetPasswordToken.Contains("/") && !resetPasswordToken.Contains("//"))
 						{
 							resetPasswordToken = resetPasswordToken.Replace("/", "//");
-							if (!await AccountBL.IsValidResetLinkFromEmailAsync(resetPasswordToken))
+							if (!await AccountBL.IsValidLinkFromEmailAsync(resetPasswordToken))
 							{
 								return new ProcessActionResult
 								{
@@ -245,11 +245,20 @@ namespace LeadManagement.ajax
 
 				case EmailConfirmed:
 					{
-						var token = (HttpUtility.UrlDecode(HttpContext.Current.Request.Params["token"]) ?? string.Empty).Trim();
-						if (string.IsNullOrEmpty(token))
+						var token = (HttpContext.Current.Request.Params["token"] ?? string.Empty).Trim().Replace(" ", "+");
+						if (!await AccountBL.IsValidLinkFromEmailAsync(token) && !token.Contains("/"))
 						{
 							await RenderPageAsync(HttpContext.Current,
 								new Dictionary<string, object> { { "error", "Invalid token received." } }, ViewName.Error);
+							return null;
+						}
+
+						token = token.Replace("/", "//");
+						if (!await AccountBL.IsValidLinkFromEmailAsync(token))
+						{
+							await RenderPageAsync(HttpContext.Current,
+								new Dictionary<string, object> { { "error", "Invalid token received." } }, ViewName.Error);
+							return null;
 						}
 
 						var idAppUser = AccountBL.GetIdAppUserFromEncryptedToken(token);
@@ -257,6 +266,7 @@ namespace LeadManagement.ajax
 						{
 							await RenderPageAsync(HttpContext.Current,
 								new Dictionary<string, object> { { "error", "Couldn't get IdAppUser based on token." } }, ViewName.Error);
+							return null;
 						}
 
 						var userActivated = await UserBL.SetCityHomesUserActiveAsync((int)idAppUser);
@@ -264,6 +274,7 @@ namespace LeadManagement.ajax
 						{
 							await RenderPageAsync(HttpContext.Current,
 								new Dictionary<string, object> { { "error", "User couldn't be set as active." } }, ViewName.Error);
+							return null;
 						}
 
 						var authToken = AccountBL.GetAuthenticationTokenFromEncryptedToken(token);
@@ -272,6 +283,7 @@ namespace LeadManagement.ajax
 						{
 							await RenderPageAsync(HttpContext.Current,
 								new Dictionary<string, object> { { "error", "Couldn't login user based on token." } }, ViewName.Error);
+							return null;
 						}						
 
 						var packageType = (HttpContext.Current.Request.Params["packageType"] ?? "Free").Trim();

@@ -200,3 +200,8 @@ BEGIN
 	EXEC sp_rename 'ResetPasswordRequest'
 		,'TokenRequest'
 END
+
+
+IF OBJECT_ID('usp_CRM_GetResetPasswordRequest') IS NOT NULL
+	DROP PROCEDURE usp_CRM_GetResetPasswordRequest
+GO

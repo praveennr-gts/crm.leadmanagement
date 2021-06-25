@@ -140,7 +140,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<string> GetEmailFromResetLinkAsync(string resetPasswordToken);
 
-		Task<bool> IsValidResetLinkFromEmailAsync(string resetPasswordToken);
+		Task<bool> IsValidLinkFromEmailAsync(string token);
 
 		Task<KeyValuePair<bool, string>> SendForgotPasswordNotificationAsync(string requestHostUrl, string email);
 		Task<string> GetTempAuthenticationTokenAsync(int idAppUserPassed);

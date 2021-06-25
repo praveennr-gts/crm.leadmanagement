@@ -697,16 +697,16 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		public async Task<string> GetEmailFromResetLinkAsync(string resetPasswordToken)
 			=> string.IsNullOrWhiteSpace(resetPasswordToken)
 				? string.Empty
-				: await _accountDAL.GetEmailFromResetLinkAsync(resetPasswordToken);
+				: await _accountDAL.GetEmailFromLinkAsync(resetPasswordToken);
 
-		public async Task<bool> IsValidResetLinkFromEmailAsync(string resetPasswordToken)
+		public async Task<bool> IsValidLinkFromEmailAsync(string token)
 		{
-			if (string.IsNullOrWhiteSpace(resetPasswordToken))
+			if (string.IsNullOrWhiteSpace(token))
 			{
 				return false;
 			}
 
-			var email = await _accountDAL.GetEmailFromResetLinkAsync(resetPasswordToken);
+			var email = await _accountDAL.GetEmailFromLinkAsync(token);
 			return !string.IsNullOrWhiteSpace(email) && email.Contains("@");
 		}
 
@@ -916,7 +916,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				{"Message", new { appUser.Email }},
 				{"name", $"{appUser.FirstName} {appUser.LastName}"},
 				{"packageName", $"{paymentType.DisplayName}"},
-				{"emailConfirmationUrl", $"https://{appUser.Website.VelocityWebsiteUrl}/email_confirmation/{paymentType.PackageType}/{HttpUtility.UrlEncode(userToken)}"}
+				{"emailConfirmationUrl", $"https://{appUser.Website.VelocityWebsiteUrl}/email_confirmation/{paymentType.PackageType}/{userToken}"}
 			};
 
 			var notificationData = new JSSerializer().Serialize(renderData);

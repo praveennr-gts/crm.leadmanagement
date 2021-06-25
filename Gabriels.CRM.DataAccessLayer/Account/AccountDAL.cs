@@ -466,9 +466,9 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				new { IdWebsite = idWebsite, SearchTerm = searchTerm, ResultCount = resultCount });
 		}
 
-		public async Task<string> GetEmailFromResetLinkAsync(string resetPasswordToken)
+		public async Task<string> GetEmailFromLinkAsync(string token)
 		{
-			return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetResetPasswordRequest", new {resetPasswordToken});
+			return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetEmailFromTokenRequest", new {token});
 		}
 
 		public async Task AddTokenRequestAsync(string email, string token, string requestType)
