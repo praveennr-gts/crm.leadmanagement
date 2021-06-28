@@ -991,7 +991,7 @@ namespace LeadManagement.ajax
 							ActionParameters.GetIntOrNull("IdAgent"),
 							ActionParameters.GetString("Name"),
 							ActionParameters.GetString("Email"),
-							ActionParameters.GetString("Password"),
+							ActionParameters.GetString("Password")?.Trim(),
 							ActionParameters.GetString("Phone"));
 
 						var notificationSent = false;
