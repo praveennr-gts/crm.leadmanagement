@@ -60,29 +60,5 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			//Assert
 			Assert.IsNotNull(result);
 		}
-		[Test]
-		public async Task Test_GetListingRawDataByIdAsync()
-		{
-			var listingMarketingRequestDAL = new Mock<IListingMarketingRequestDAL>();
-			var timeZone = new Mock<ITimeZoneBL>();
-			var applicationUserProvider = new Mock<IApplicationUserProvider>();
-			var appUser = new Mock<ApplicationUser>();
-			var context = new Mock<Context>();
-
-			//Arrange
-			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
-			listingMarketingRequestDAL.Setup(dal => dal.GetListingRawDataByIdAsync(It.IsAny<string>()))
-				.Returns(Task.FromResult(new RawXmlDataInfo()));
-
-
-			var listingMarketingRequestBL = new ListingMarketingRequestBL(listingMarketingRequestDAL.Object,
-				timeZone.Object, applicationUserProvider.Object);
-			//Act
-			var result = await listingMarketingRequestBL.GetListingRawDataByIdAsync(It.IsAny<string>());
-
-			//Assert
-			Assert.IsNotNull(result);
-		}
 	}
 }

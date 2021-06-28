@@ -124,23 +124,5 @@ namespace Gabriels.CRM.Common.Utilities
 				return null;
 			}
 		}
-
-		public static string SerializeXmlNode(string xml)
-		{
-			var d = XDocument.Parse(xml);
-			foreach (var des in d.Descendants())
-			{
-				des.RemoveAttributes();
-			}
-
-			var doc = new XmlDocument();
-			using (var xmlReader = d.CreateReader())
-			{
-				doc.Load(xmlReader);
-			}
-
-			return JsonConvert.SerializeXmlNode(doc);
-		}
-
 	}
 }
