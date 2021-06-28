@@ -288,8 +288,8 @@ namespace LeadManagement.ajax
 						var user = await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
 						if (user == null)
 						{
-							HttpContext.Current.Response.Redirect(
-							$"{AuthenticationManager.DefaultEmailAlreadyConfirmedPage}", true);
+							await RenderPageAsync(HttpContext.Current,
+								new Dictionary<string, object> { { "error", "Couldn't login user based on token." } }, ViewName.Error);
 							return null;
 						}
 
