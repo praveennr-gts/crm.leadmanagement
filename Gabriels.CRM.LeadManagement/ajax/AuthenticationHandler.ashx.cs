@@ -272,22 +272,33 @@ namespace LeadManagement.ajax
 							return null;
 						}
 
-						var userActivated = await UserBL.SetCityHomesUserActiveAsync((int)idAppUser);
-						if (!userActivated)
+						var appUserIsActive = await UserBL.CheckAppUserIsActive((int)idAppUser);
+						if (!appUserIsActive)
 						{
-							await RenderPageAsync(HttpContext.Current,
-								new Dictionary<string, object> { { "error", "User couldn't be set as active." } }, ViewName.Error);
-							return null;
+							var userActivated = await UserBL.SetCityHomesUserActiveAsync((int)idAppUser);
+							if (!userActivated)
+							{
+								await RenderPageAsync(HttpContext.Current,
+									new Dictionary<string, object> { { "error", "User couldn't be set as active." } }, ViewName.Error);
+								return null;
+							}
 						}
 
 						var authToken = AccountBL.GetAuthenticationTokenFromEncryptedToken(token);
 						var user = await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
 						if (user == null)
 						{
-							await RenderPageAsync(HttpContext.Current,
-								new Dictionary<string, object> { { "error", "Couldn't login user based on token." } }, ViewName.Error);
+							HttpContext.Current.Response.Redirect(
+							$"{AuthenticationManager.DefaultEmailAlreadyConfirmedPage}", true);
 							return null;
-						}						
+						}
+
+						if (appUserIsActive)
+						{
+							HttpContext.Current.Response.Redirect(
+							$"{AuthenticationManager.DefaultEmailAlreadyConfirmedPage}", true);
+							return null;
+						}
 
 						var packageType = (HttpContext.Current.Request.Params["packageType"] ?? "Free").Trim();
 						HttpContext.Current.Response.Redirect(

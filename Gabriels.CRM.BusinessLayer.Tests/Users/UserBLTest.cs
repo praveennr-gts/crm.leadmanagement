@@ -71,5 +71,18 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Users
 			//Assert
 			Assert.IsTrue(result);
 		}
+
+		[Test]
+		public async Task Test_CheckAppUserIsActive()
+		{
+			userDAL.Setup(dal => dal.CheckAppUserIsActive(It.IsAny<int>()))
+				.Returns(Task.FromResult(1));
+
+			//Act
+			var result = await userBL.CheckAppUserIsActive(It.IsAny<int>());
+
+			//Assert
+			Assert.IsTrue(result);
+		}
 	}
 }

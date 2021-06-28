@@ -37,5 +37,10 @@ namespace Gabriels.CRM.DataAccessLayer.Users
 		{
 			return await ExecuteAsync("usp_Admin_SetCityHomesUserActive", new { IdAppUser = idAppUser });
 		}
+
+		public async Task<int> CheckAppUserIsActive(int idAppUser)
+		{
+			return await QueryFirstOrDefaultAsync<int>("usp_CRM_CheckAppUserIsActive", new { IdAppUser = idAppUser });
+		}
 	}
 }
