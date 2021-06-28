@@ -1,6 +1,7 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Users;
+using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.Users;
 using System.Collections.Generic;
@@ -12,11 +13,13 @@ namespace Gabriels.CRM.BusinessLayer.Users
 	{
 		private readonly IUserDAL _userDAL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
+		private readonly IMD5Hasher _md5Hasher;
 
-		public UserBL(IUserDAL userDAL, IApplicationUserProvider applicationUserProvider)
+		public UserBL(IUserDAL userDAL, IApplicationUserProvider applicationUserProvider, IMD5Hasher md5Hasher)
 		{
 			_userDAL = userDAL;
 			_applicationUserProvider = applicationUserProvider;
+			_md5Hasher = md5Hasher;
 		}
 
 
@@ -31,7 +34,7 @@ namespace Gabriels.CRM.BusinessLayer.Users
 
 		public async Task<ApplicationUser> RegisterCityHomesUserAsync(int? idAgent, string name, string email, string password, string phone)
 		{
-			var result = await _userDAL.RegisterCityHomesUserAsync(idAgent, name, email, password, phone);
+			var result = await _userDAL.RegisterCityHomesUserAsync(idAgent, name, email, _md5Hasher.GetHash(password), phone);
 
 			return Mapper.Map<ApplicationUser>(result);
 		}
