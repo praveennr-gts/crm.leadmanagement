@@ -15,7 +15,7 @@ BEGIN
 	FROM Payments_Logs a
 	INNER JOIN Configuration_PaymentTypes b ON a.IdPaymentType = b.IdPaymentType
 	WHERE IdAppUser = @IdAppUser
-		AND PaymentStatus = 'Success'
+		AND PaymentStatus = 'paid'
 		AND b.IsRecurring = 1
 END
 GO
