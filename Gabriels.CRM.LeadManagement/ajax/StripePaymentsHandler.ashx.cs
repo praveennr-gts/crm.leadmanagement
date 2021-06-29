@@ -52,11 +52,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			{
 				case CreatePropertyWebsiteCheckoutSession:
 				{
-					var idListing = HttpContext.Current.Request.QueryString.AllKeys.Contains("idListing") &&
-					                string.IsNullOrEmpty(HttpContext.Current.Request.QueryString.Get("idListing"))
-						? string.Empty
-						: HttpContext.Current.Request.QueryString.Get("idListing");
-
+					var idListing = ActionParameters.GetString("idListing") ?? string.Empty;
 					var stripePayment =
 						await ConfigurationBL.GetConfigurationPaymentTypeAsync(PaymentType.PropertyWebsite);
 
