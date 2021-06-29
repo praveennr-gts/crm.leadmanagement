@@ -235,6 +235,30 @@ BEGIN
 		END
 	END
 	ELSE
+		
+		DECLARE @DefaultFrom NVARCHAR(500)
+				,@ReplyAddress NVARCHAR(500)
+				,@CheckForCireCorpAccount BIT = 0
+				,@CheckForCireCorpIdWebsite INT
+
+			SET @CheckForCireCorpIdWebsite = (
+					SELECT TOP 1 ClientIdWebsite
+					FROM Cache_ParentAccounts
+					WHERE AccountHierarchy IN (
+							SELECT AccountHierarchy
+							FROM Campaign
+							WHERE IdCampaign = @IdCampaign
+								AND CreatedBy = 'CRM Auto Create'
+							)
+					)
+
+			IF (@CheckForCireCorpIdWebsite = 170)
+			BEGIN
+				SET @CheckForCireCorpAccount = 1
+				SET @DefaultFrom = 'Christie''s International Real Estate Client Services <clientservices@christiesrealestate.com>'
+				SET @ReplyAddress = 'clientservices@christiesrealestate.com'
+			END
+
 		INSERT INTO dbo.Queue_DripEmail (
 			IdContacts
 			,IdStatusGroups
@@ -283,12 +307,12 @@ BEGIN
 			,-- varchar(200)
 			@Body
 			,-- varchar(max)
-			@FromAddress
+			CASE WHEN @CheckForCireCorpAccount = 1 THEN @DefaultFrom ELSE @FromAddress END
 			,@CCAddress
 			,-- varchar(4000)
 			@BCCAddress
 			,-- varchar(4000)
-			@ReplyToAddress
+			CASE WHEN @CheckForCireCorpAccount = 1 THEN @ReplyAddress ELSE @ReplyToAddress END
 			,-- varchar(4000)
 			@IdRecords
 			,-- varchar(max)
