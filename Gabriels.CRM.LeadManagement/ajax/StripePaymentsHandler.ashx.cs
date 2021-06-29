@@ -288,7 +288,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 							// or this should be enough?!
 							var websiteData = await PropertyWebsiteBL.GetPropertyWebsiteAsync(paymentLog.IdListing);
-							websiteUrl = websiteData.WebsiteUrl;
+							websiteUrl = websiteData?.WebsiteUrl ?? string.Empty;
 						}
 
 						return new ProcessActionResult
