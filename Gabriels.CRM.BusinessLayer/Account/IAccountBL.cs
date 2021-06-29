@@ -128,7 +128,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		string GetAuthenticationTokenFromEncryptedToken(string token);
 
-		public int? GetIdAppUserFromEncryptedToken(string token);
+		int? GetIdAppUserFromEncryptedToken(string token);
 
 		bool IsValidLoginFromEmailToken(string token);
 
