@@ -32,8 +32,11 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND AccountHierarchy = @AccountHierarchy
 
-	SELECT 
-		@EnableLeadFunctionality = CASE WHEN [dbo].[udf_CRM_GetConfigurationInfoKeyValue]([Configuration], 'enableLeadFunctionality') = 'False' THEN 0 ELSE 1 END
+	SELECT @EnableLeadFunctionality = CASE 
+			WHEN [dbo].[udf_CRM_GetConfigurationInfoKeyValue]([Configuration], 'enableLeadFunctionality') = 'False'
+				THEN 0
+			ELSE 1
+			END
 	FROM Configuration_Feature
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND (
@@ -41,20 +44,26 @@ BEGIN
 			OR IdAccount = 0
 			)
 
-	DROP TABLE IF EXISTS #Result;
-	DROP TABLE IF EXISTS #TEMP;
-	DROP TABLE IF EXISTS #TEMP1;
+	DROP TABLE
 
-	CREATE TABLE #Result (
-		IdContactStatus INT
-		,NAME VARCHAR(300)
-		,CNT INT
-		)
+	IF EXISTS #Result;
+		DROP TABLE
+
+	IF EXISTS #TEMP;
+		DROP TABLE
+
+	IF EXISTS #TEMP1;
+		CREATE TABLE #Result (
+			IdContactStatus INT
+			,NAME VARCHAR(300)
+			,CNT INT
+			)
 
 	CREATE TABLE #TEMP (
 		IdContactStatus INT
 		,[NAME] VARCHAR(200)
 		,[KEY] VARCHAR(200)
+		,NumOfContacts INT
 		)
 
 	INSERT INTO #TEMP
@@ -65,73 +74,70 @@ BEGIN
 		,CNT INT
 		)
 
-	IF @EnableLeadFunctionality = 0 
+	IF @EnableLeadFunctionality = 0
 	BEGIN
 		INSERT INTO #TEMP1
-		SELECT 
-			IdContactStatus,
-			SUM(CNT)
-		FROM
-			(
-				SELECT IdContactStatus
-					,COUNT(*) AS CNT
-				FROM dbo.Contact ct WITH (NOLOCK)
-				WHERE ( IdAgent = ISNULL(@IdAgent, IdAgent))
-					AND ct.AccountHierarchy LIKE @AccountHierarchy + '%'
-					AND IdAccountGroup = @IdAccountGroup
-					AND ct.IdContactStatus > 0
-					AND ct.Active = 1
-				GROUP BY IdContactStatus
-
-				UNION ALL
-
-				SELECT IdContactStatus
-					,COUNT(*) AS CNT
-				FROM dbo.Contact ct WITH (NOLOCK)
-				INNER JOIN dbo.Contact_Users cu WITH (NOLOCK) ON ct.IdContact = cu.IdContact AND cu.SharedIdAppUser = @IdAppUser
-				WHERE ( IdAgent = ISNULL(@IdAgent, IdAgent))
-					AND ct.AccountHierarchy LIKE @AccountHierarchy + '%'
-					AND IdAccountGroup = @IdAccountGroup
-					AND ct.IdContactStatus > 0
-					AND ct.Active = 1
-				GROUP BY IdContactStatus
-			)dt
+		SELECT IdContactStatus
+			,SUM(CNT)
+		FROM (
+			SELECT IdContactStatus
+				,COUNT(*) AS CNT
+			FROM dbo.Contact ct WITH (NOLOCK)
+			WHERE (IdAgent = ISNULL(@IdAgent, IdAgent))
+				AND ct.AccountHierarchy LIKE @AccountHierarchy + '%'
+				AND IdAccountGroup = @IdAccountGroup
+				AND ct.IdContactStatus > 0
+				AND ct.Active = 1
+			GROUP BY IdContactStatus
+			
+			UNION ALL
+			
+			SELECT IdContactStatus
+				,COUNT(*) AS CNT
+			FROM dbo.Contact ct WITH (NOLOCK)
+			INNER JOIN dbo.Contact_Users cu WITH (NOLOCK) ON ct.IdContact = cu.IdContact
+				AND cu.SharedIdAppUser = @IdAppUser
+			WHERE (IdAgent = ISNULL(@IdAgent, IdAgent))
+				AND ct.AccountHierarchy LIKE @AccountHierarchy + '%'
+				AND IdAccountGroup = @IdAccountGroup
+				AND ct.IdContactStatus > 0
+				AND ct.Active = 1
+			GROUP BY IdContactStatus
+			) dt
 		GROUP BY IdContactStatus;
-
 	END
 	ELSE
 	BEGIN
 		INSERT INTO #TEMP1
-		SELECT 
-			IdContactStatus,
-			SUM(CNT)
-		FROM
-			(
-				SELECT IdContactStatus
-					,COUNT(*) AS CNT
-				FROM Lead a WITH (NOLOCK)
-					INNER JOIN dbo.Contact ct WITH (NOLOCK) ON a.idContact = ct.IdContact
-				WHERE ( IdAgent = ISNULL(@IdAgent, IdAgent))
-					AND ct.AccountHierarchy LIKE @AccountHierarchy + '%'
-					AND IdAccountGroup = @IdAccountGroup
-					AND ct.IdContactStatus > 0
-					AND ct.Active = 1
-				GROUP BY IdContactStatus
-
-				UNION ALL
-
-				SELECT IdContactStatus
-					,COUNT(*) AS CNT
-				FROM Lead a WITH (NOLOCK)
-					INNER JOIN dbo.Contact ct WITH (NOLOCK) ON a.idContact = ct.IdContact
-					INNER JOIN dbo.Contact_Users cu WITH (NOLOCK) ON ct.IdContact = cu.IdContact AND cu.SharedIdAppUser = @IdAppUser
-				WHERE ( IdAgent = ISNULL(@IdAgent, IdAgent))
-					AND ct.AccountHierarchy LIKE @AccountHierarchy + '%'
-					AND IdAccountGroup = @IdAccountGroup
-					AND ct.IdContactStatus > 0
-					AND ct.Active = 1
-				GROUP BY IdContactStatus
-			)dt
+		SELECT IdContactStatus
+			,SUM(CNT)
+		FROM (
+			SELECT IdContactStatus
+				,COUNT(*) AS CNT
+			FROM Lead a WITH (NOLOCK)
+			INNER JOIN dbo.Contact ct WITH (NOLOCK) ON a.idContact = ct.IdContact
+			WHERE (IdAgent = ISNULL(@IdAgent, IdAgent))
+				AND ct.AccountHierarchy LIKE @AccountHierarchy + '%'
+				AND IdAccountGroup = @IdAccountGroup
+				AND ct.IdContactStatus > 0
+				AND ct.Active = 1
+			GROUP BY IdContactStatus
+			
+			UNION ALL
+			
+			SELECT IdContactStatus
+				,COUNT(*) AS CNT
+			FROM Lead a WITH (NOLOCK)
+			INNER JOIN dbo.Contact ct WITH (NOLOCK) ON a.idContact = ct.IdContact
+			INNER JOIN dbo.Contact_Users cu WITH (NOLOCK) ON ct.IdContact = cu.IdContact
+				AND cu.SharedIdAppUser = @IdAppUser
+			WHERE (IdAgent = ISNULL(@IdAgent, IdAgent))
+				AND ct.AccountHierarchy LIKE @AccountHierarchy + '%'
+				AND IdAccountGroup = @IdAccountGroup
+				AND ct.IdContactStatus > 0
+				AND ct.Active = 1
+			GROUP BY IdContactStatus
+			) dt
 		GROUP BY IdContactStatus;
 	END
 
@@ -144,7 +150,7 @@ BEGIN
 	WHERE a.IdContactStatus > 0
 		AND a.IdContactStatus < 1000
 	ORDER BY a.IdContactStatus
-	
+
 	SELECT IdContactStatus
 		,NAME
 		,CNT
@@ -152,7 +158,10 @@ BEGIN
 	ORDER BY IdContactStatus
 		,NAME
 END
+GO
 
+GRANT EXECUTE
+	ON [dbo].[usp_Report_GetContactStatusCount]
+	TO [crm]
 GO
-GRANT EXECUTE ON [dbo].[usp_Report_GetContactStatusCount] TO [crm]
-GO
+

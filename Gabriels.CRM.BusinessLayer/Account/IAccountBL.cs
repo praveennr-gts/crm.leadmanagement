@@ -2,12 +2,13 @@
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
+using Gabriels.CRM.BusinessLayer.Entities.SSOUrlProvider;
+using Gabriels.CRM.BusinessLayer.Entities.Users;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.SSOUrlProvider;
-using Gabriels.CRM.BusinessLayer.Entities.Users;
 
 namespace Gabriels.CRM.BusinessLayer.Account
 {
@@ -125,7 +126,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		string GetLoginFromEmailUrl(ApplicationUser appUser);
 
-		string GetAuthenticationTokenFromLoginFromEmailToken(string token);
+		string GetAuthenticationTokenFromEncryptedToken(string token);
+
+		int? GetIdAppUserFromEncryptedToken(string token);
 
 		bool IsValidLoginFromEmailToken(string token);
 
@@ -137,11 +140,15 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<string> GetEmailFromResetLinkAsync(string resetPasswordToken);
 
-		Task<bool> IsValidResetLinkFromEmailAsync(string resetPasswordToken);
+		Task<bool> IsValidLinkFromEmailAsync(string token);
 
 		Task<KeyValuePair<bool, string>> SendForgotPasswordNotificationAsync(string requestHostUrl, string email);
 		Task<string> GetTempAuthenticationTokenAsync(int idAppUserPassed);
 		Task<Dictionary<string, object>> GetRenderContextAsync();
 		Task<SSOCredentials> GetSSOLoginCredentialsAsync(SSOProvider ssoProvider);
+		
+		Task<Agent> GetAgentByIdMLSOrEmailAsync(string idMLS, string email);
+
+		Task<bool> SendEmailConfirmationNotification(ApplicationUser appUser, ConfigPaymentType idPaymentType);
 	}
 }

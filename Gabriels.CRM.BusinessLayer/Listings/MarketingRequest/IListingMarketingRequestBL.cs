@@ -6,6 +6,5 @@ namespace Gabriels.CRM.BusinessLayer.Listings.MarketingRequest
 	{
 		Task<Entities.Listings.MarketingRequest> GetListingMarketingRequestAsync(string idListing);
 		Task<bool> CreateListingMarketingRequestAsync(string idListing, string marketingRequestData, int preferredDesigner, string comments);
-		Task<string> GetListingRawDataByIdAsync(string idListing);
 	}
 }

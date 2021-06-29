@@ -7,7 +7,7 @@ GO
 CREATE
 	OR
 
-ALTER PROCEDURE usp_CRM_UpdatePaymentLog @StripeSessionId VARCHAR(100)
+ALTER PROCEDURE [dbo].[usp_CRM_UpdatePaymentLog] @StripeSessionId VARCHAR(100)
 	,@InvoiceId VARCHAR(100) = NULL
 	,@InvoiceStatus VARCHAR(100) = NULL
 	,@PaymentIntentId VARCHAR(100) = NULL
@@ -17,6 +17,7 @@ AS
 BEGIN
 	DECLARE @IdRole INT
 		,@IdAppUser INT
+		,@RoleName VARCHAR(200)
 
 	UPDATE Payments_Logs
 	SET InvoiceId = ISNULL(@InvoiceId, InvoiceId)
@@ -27,7 +28,7 @@ BEGIN
 		,DateUpdated = GETDATE()
 	WHERE StripeSessionId = @StripeSessionId
 
-	IF @PaymentStatus = 'Success'
+	IF @PaymentStatus = 'paid'
 	BEGIN
 		SELECT @IdAppUser = IdAppUser
 			,@IdRole = b.IdRole
@@ -35,12 +36,24 @@ BEGIN
 		INNER JOIN Configuration_PaymentTypes b ON a.IdPaymentType = b.IdPaymentType
 		WHERE StripeSessionId = @StripeSessionId
 
-		UPDATE a
-		SET a.IdRole = @IdRole
-		FROM AppUser_Context_Roles a
-		INNER JOIN AppUser_Contexts b ON a.IdAppUserContext = b.IdAppUserContext
-		WHERE b.IdAppUser = @IdAppUser
-			AND b.IsDefault = 1
+		IF ISNULL(@IdRole, 0) <> 0
+		BEGIN
+			SELECT @RoleName = RoleName
+			FROM Roles
+			WHERE IdRole = @IdRole
+
+			UPDATE AppUser_Contexts
+			SET Name = @RoleName
+			WHERE IdAppUser = @IdAppUser
+				AND IsDefault = 1
+
+			UPDATE a
+			SET a.IdRole = @IdRole
+			FROM AppUser_Context_Roles a
+			INNER JOIN AppUser_Contexts b ON a.IdAppUserContext = b.IdAppUserContext
+			WHERE b.IdAppUser = @IdAppUser
+				AND b.IsDefault = 1
+		END
 	END
 END
 GO

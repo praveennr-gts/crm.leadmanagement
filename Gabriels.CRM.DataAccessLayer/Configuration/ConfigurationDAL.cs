@@ -295,5 +295,15 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 				IdAppUserContext = idAppUserContext
 			});
 		}
+		
+		public async Task<IEnumerable<RegistrationCityInfo>> GetRegisterUserCitiesAsync()
+		{
+			return await QueryAsync<RegistrationCityInfo>("usp_Configuration_GetRegisterUserCities");
+		}
+
+		public async Task<IEnumerable<ConfigPaymentTypeInfo>> GetPaymentTypesAsync()
+		{
+			return await QueryAsync<ConfigPaymentTypeInfo>("usp_Configuration_GetPaymentTypes");
+		}
 	}
 }
