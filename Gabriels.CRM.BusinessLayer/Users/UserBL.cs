@@ -43,5 +43,10 @@ namespace Gabriels.CRM.BusinessLayer.Users
 		{
 			return await _userDAL.SetCityHomesUserActiveAsync(idAppUser) > 0;
 		}
+
+		public async Task<bool> CheckAppUserIsActive(int idAppUser)
+		{
+			return await _userDAL.CheckAppUserIsActive(idAppUser) > 0;
+		}
 	}
 }
