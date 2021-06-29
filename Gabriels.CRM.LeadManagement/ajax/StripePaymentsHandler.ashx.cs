@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.PropertyWebsite;
+using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 using LeadManagement.ajax;
@@ -33,6 +34,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			"sk_test_51HpJ2yBUmBAZBIgtJ5W0hdIJfzNWY5umo6WcPIyWcFjC3a50lc7b4hVkzitivywLy7ysBDnEScp07MvefW2ikNs600BDb1PwAd";
 
 		public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
+		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 
 		public StripePaymentsHandler()
 		{
@@ -289,6 +291,12 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							// or this should be enough?!
 							var websiteData = await PropertyWebsiteBL.GetPropertyWebsiteAsync(paymentLog.IdListing);
 							websiteUrl = websiteData?.WebsiteUrl ?? string.Empty;
+						}
+
+						// if it is a successful subscription payment, the user role will be updated in DB (to FullVelocity or AgentWebsite) so we need to update the user's profile data
+						if (subscription && action == OrderSuccess)
+						{
+							DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
 						}
 
 						return new ProcessActionResult
