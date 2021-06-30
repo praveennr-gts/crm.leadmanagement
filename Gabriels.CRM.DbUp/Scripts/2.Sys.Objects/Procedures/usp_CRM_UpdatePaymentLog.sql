@@ -1,3 +1,5 @@
+GO
+
 SET ANSI_NULLS ON
 GO
 
@@ -36,6 +38,11 @@ BEGIN
 		INNER JOIN Configuration_PaymentTypes b ON a.IdPaymentType = b.IdPaymentType
 		WHERE StripeSessionId = @StripeSessionId
 
+		UPDATE PropertyWebsiteRequest
+		SET ProcessStatus = 0
+		WHERE StripeSessionId = @StripeSessionId
+			AND ProcessStatus = - 2
+
 		IF ISNULL(@IdRole, 0) <> 0
 		BEGIN
 			SELECT @RoleName = RoleName
@@ -56,6 +63,7 @@ BEGIN
 		END
 	END
 END
+
 GO
 
 GRANT EXEC
