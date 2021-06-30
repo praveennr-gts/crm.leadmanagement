@@ -1633,7 +1633,7 @@ namespace LeadManagement.ajax
 				{
 					var idListing = ActionParameters.GetString("idlisting");
 					var requestTypeValue = ActionParameters.GetIntOrNull("requestType");
-					PropertyWebsiteRequestType requestType = PropertyWebsiteRequestType.Create;
+					var requestType = PropertyWebsiteRequestType.Create;
 
 					if (requestTypeValue.HasValue && Enum.IsDefined(typeof(PropertyWebsiteRequestType), requestTypeValue))
                     {
@@ -1641,7 +1641,6 @@ namespace LeadManagement.ajax
 					}
 
 					// handle the default on DB
-
 
 					var listingType = ActionParameters.GetInt("listingtype");
 					//var ListingTypeEnum = { ACTIVE: 1, EXPIRED: 2, POCKET: 3, OFFLINE:4 };
@@ -1660,17 +1659,17 @@ namespace LeadManagement.ajax
 							break;
 					}
 
-					
-
 					var idTemplate = ActionParameters.Exists("IdTemplate")
 						? ActionParameters.GetInt("IdTemplate")
 						: -1;
 					var domainName = ActionParameters.GetString("domainName");
-
 					var listingAddress = ActionParameters.GetString("listingAddress");
+					
+					var stripeSessionId = ActionParameters.GetString("StripeSessionId");
 
 					var propertyWebsite = await PropertyWebsiteBL.CreatePropertyWebsiteRequestAsync(
-						requestType, idListing, listingAddress, domainName, idTemplate);
+						requestType, idListing, listingAddress, domainName, idTemplate, stripeSessionId);
+
 					return new ProcessActionResult
 					{
 						Status = true,
