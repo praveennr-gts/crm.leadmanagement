@@ -53,6 +53,7 @@ BEGIN
         ,UnitAptId 
 		,DeletedBy
 		,DateDeleted
+		,BuiltYear
 		)
 	SELECT IdPocketListing
 		,IdAccountGroup
@@ -99,12 +100,14 @@ BEGIN
         ,UnitAptId 
 		,@IdAppUserContext
 		,GETDATE()
+		,BuiltYear
 	FROM Listing_PocketListing
 	WHERE IdPocketListing = @IdListing
 
 	DELETE
 	FROM Listing_PocketListing
 	WHERE IdPocketListing = @IdListing
+
 END
 GO
 
