@@ -49,7 +49,6 @@ BEGIN
 		,@IdAgent VARCHAR(50)
 		,@RecordType INT
 		,@IdWebsite INT
-		,@IdPocketIdlisting INT
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
