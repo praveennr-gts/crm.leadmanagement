@@ -283,8 +283,11 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						{
 							// TODO: confirm if I should I explicitly call the create property website or it is being handled from the DB?
 							//var websiteData = await PropertyWebsiteBL.CreatePropertyWebsiteRequestAsync(
-							//	PropertyWebsiteRequestType.Create,
-							//	paymentLog.IdListing, string.Empty, hostUrl, 0);
+							//	PropertyWebsiteRequestType.Create, 
+							//	paymentLog.IdListing,
+							//	string.Empty, //listingAddress
+							//	hostUrl, //domainName
+							//	0); //idTemplate
 
 							// or this should be enough?!
 							var websiteData = await PropertyWebsiteBL.GetPropertyWebsiteAsync(paymentLog.IdListing);
