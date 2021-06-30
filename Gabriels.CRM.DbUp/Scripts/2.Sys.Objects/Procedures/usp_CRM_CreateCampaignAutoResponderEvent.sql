@@ -111,7 +111,7 @@ BEGIN
 			AND IdAccount = @PrimaryAccount
 		)
 
-	IF (@IdWebsite = 170)
+	IF (@IdWebsite = 170 AND @IdLeadType = 10 AND @RecordType = 1)
 	BEGIN
 		SET @ClientIdAccount = 170
 		SET @CheckCorpIdWebsite = 1
