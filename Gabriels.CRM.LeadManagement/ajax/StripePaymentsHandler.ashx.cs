@@ -46,8 +46,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				? currentUser.Website.VelocityWebsiteUrl
 				: HttpContext.Current.Request.Url.Host;
 
-			var siteSettings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
-
 			switch (action)
 			{
 				case CreatePropertyWebsiteCheckoutSession:
@@ -92,7 +90,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var service = new SessionService();
 					var session = await service.CreateAsync(options);
 
-					// add Payments_Logs entry IdAppUser, IdPaymentType, idListing, session.Id
 					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
 						stripePayment.IdPaymentType, idListing, session.Id);
 
@@ -149,7 +146,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var service = new SessionService();
 					var session = await service.CreateAsync(options);
 
-					// add Payments_Logs entry IdAppUser, IdPaymentType, idListing, session.Id
 					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
 						stripePayment.IdPaymentType, null, session.Id);
 
@@ -182,28 +178,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								Price = "price_1J03zhBUmBAZBIgtZt8bDu9K",
 								// For metered billing, do not pass quantity
 								Quantity = 1,
-								//PriceData = new SessionLineItemPriceDataOptions
-								//{
-								//	Product = "prod_JdKfBkpQYnmUTm"
-								//},
-								//PriceData = new SessionLineItemPriceDataOptions
-								//{
-								//	// the amount sent to Stripe is in cents, we set it in dollars
-								//	// can we set it up in cents as well?
-								//	UnitAmount = stripePayment.Cost * 100,
-								//	Currency = "usd",
-								//	ProductData = new SessionLineItemPriceDataProductDataOptions
-								//	{
-								//		Name = !string.IsNullOrWhiteSpace(stripePayment.DisplayName)
-								//			? stripePayment.DisplayName
-								//			: "Full Velocity",
-								//	},
-								//	Recurring = new SessionLineItemPriceDataRecurringOptions
-								//	{
-								//		Interval = "month",
-								//		IntervalCount = 1
-								//	}
-								//},
 							},
 						},
 						Mode = "subscription",
@@ -216,7 +190,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var service = new SessionService();
 					var session = await service.CreateAsync(options);
 
-					// add Payments_Logs entry IdAppUser, IdPaymentType, idListing, session.Id
 					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
 						stripePayment.IdPaymentType, null, session.Id);
 
@@ -240,8 +213,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					try
 					{
 						var stripeSession = await sessionService.GetAsync(sessionId);
-
-						// get Payments_Logs entry by session.Id
 						var paymentLog = await ConfigurationBL.GetPaymentLogEntryAsync(sessionId);
 
 						if (paymentLog == null)
@@ -262,10 +233,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							};
 						}
 
-						// update Payments_Logs entry by session.Id
 						// session.PaymentIntentId - is null for subscription
 						// session.PaymentIntent.Status - is null for subscription
-						// session.PaymentStatus
 						// session.PaymentIntent.Invoice.Id - is null for subscription
 						// session.PaymentIntent.Invoice.Status - is null for subscription
 						// we have stripeSession.SubscriptionId and stripeSession.PaymentMethodTypes?.FirstOrDefault()
@@ -281,15 +250,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						                   stripeSession.Mode == "subscription";
 						if (!subscription && !string.IsNullOrWhiteSpace(paymentLog.IdListing))
 						{
-							// TODO: confirm if I should I explicitly call the create property website or it is being handled from the DB?
-							//var websiteData = await PropertyWebsiteBL.CreatePropertyWebsiteRequestAsync(
-							//	PropertyWebsiteRequestType.Create, 
-							//	paymentLog.IdListing,
-							//	string.Empty, //listingAddress
-							//	hostUrl, //domainName
-							//	0); //idTemplate
-
-							// or this should be enough?!
 							var websiteData = await PropertyWebsiteBL.GetPropertyWebsiteAsync(paymentLog.IdListing);
 							websiteUrl = websiteData?.WebsiteUrl ?? string.Empty;
 						}
