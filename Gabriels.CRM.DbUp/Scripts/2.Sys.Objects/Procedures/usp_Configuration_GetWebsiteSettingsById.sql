@@ -14,6 +14,7 @@ BEGIN
 		,ISNULL(ca.AdminV4SSOUrl, dbo.udf_CRM_GetEnvironmentVariable('AdminV4SSOUrl')) AS AdminV4SSOUrl
 		,cf.UTCOffSetMinutes
 		,(SELECT TOP 1 WebsiteURL FROM Cache_ParentAccounts WHERE ClientIdWebsite = @IdWebsite) as WebsiteURL
+		,dbo.udf_CRM_GetEnvironmentVariable('StripeUrl') AS StripeUrl
 	FROM Configuration_Website_Settings a WITH (NOLOCK)
 	LEFT JOIN [ext].[vw_Affinity_GoogleMapKey] b WITH (NOLOCK) ON a.IdWebsite = b.IdWebsite
 	LEFT JOIN Configuration_Feature cf WITH (NOLOCK) ON a.IdAccountGroup = cf.IdAccountGroup
