@@ -33,14 +33,5 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				Comments = comments
 			});
 		}
-
-		public async Task<RawXmlDataInfo> GetListingRawDataByIdAsync(string idListing)
-		{
-			return await QueryFirstOrDefaultAsync<RawXmlDataInfo>("usp_Listings_GetRawXMLDataById", new
-			{
-				IdListing = idListing
-			});
-		}
-
 	}
 }

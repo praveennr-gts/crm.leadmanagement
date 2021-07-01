@@ -200,7 +200,6 @@
 		GetCampaignEmailById,
 		CheckDomainNames,
 		GetlistingImpressionsReportData,
-		GetListingRawDataById,
 		AddRecurringEvent,
 		UpdateRecurringEvent,
 		ViewAllRecurringEvents,

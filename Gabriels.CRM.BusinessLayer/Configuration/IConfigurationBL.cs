@@ -1,7 +1,6 @@
 ﻿using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
-using Gabriels.CRM.BusinessLayer.Entities.Configuration.Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Interceptors.Setup;
@@ -117,5 +116,8 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			string paymentIntentId, string paymentStatus, string paymentIntentStatus);
 
 		Task<CampaignEmailLimits> GetCampaignEmailLimitsAsync();
+		Task<IEnumerable<RegistrationCity>> GetRegisterUserCitiesAsync();
+
+		Task<IEnumerable<ConfigPaymentType>> GetPaymentTypesAsync();
 	}
 }

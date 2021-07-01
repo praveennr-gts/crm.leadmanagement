@@ -100,7 +100,8 @@ using Gabriels.CRM.DataAccessLayerContracts.WebsiteSettings;
 using Gabriels.CRM.DataAccessLayerContracts.SSOUrlProvider;
 using Gabriels.CRM.DataAccessLayerContracts.Workflows;
 using Module = Autofac.Module;
-
+using Gabriels.CRM.DataAccessLayer.Users;
+using Gabriels.CRM.DataAccessLayerContracts.Users;
 
 namespace Gabriels.CRM.DataAccessLayer
 {
@@ -119,6 +120,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<IdentityProviderDAL>().As<IIdentityProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<IdentityProviderLoggerDAL>().As<IIdentityProviderLoggerDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ListingsDAL>().As<IListingsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ListingEnhancementDAL>().As<IListingEnhancementDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ViewsDAL>().As<IViewsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<XpressDocsServiceProviderDAL>().As<IXpressDocsServiceProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<XpressDocsPrintProviderDAL>().As<IXpressDocsPrintProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
@@ -215,6 +217,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<ScrollApiUtility>().As<IScrollApiUtility>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			builder.RegisterType<WebsiteSettingsDAL>().As<IWebsiteSettingsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<UserDAL>().As<IUserDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 		}
 	}
 }

@@ -22,6 +22,11 @@ BEGIN
 
 	--SET @VelocityWebsiteUrl = (SELECT TOP 1 ISNULL(WebsiteUrl, 'velocity.crm.gabriels.net') FROM  Configuration_Website_Domains WHERE IdWebsite = @IdWebsite ORDER BY IdWebsiteDomain)
 
+	SELECT @VelocityWebsiteUrl = WebsiteUrl
+	FROM Configuration_AccountGroupCRMUrlAssociation
+	Where IdAccountGroup = @IdAccountGroup
+	AND (IdAccount = @IdAccount OR IdAccount = 0)
+
 	IF @IdAccountGroup = 434
 	BEGIN
 		SELECT 'www.gabriels.net' AS WebsiteUrl

@@ -1190,7 +1190,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, encryptor, decryptor, ewsDAL.Object, authorizationManager.Object);
 
 			//Act
-			var result = accountBL.GetAuthenticationTokenFromLoginFromEmailToken("aD6n5wNAKYyy15H60fnYTo9mjvkkFPMpre5uS4oSJcY=");
+			var result = accountBL.GetAuthenticationTokenFromEncryptedToken("aD6n5wNAKYyy15H60fnYTo9mjvkkFPMpre5uS4oSJcY=");
 
 			//Assert
 			Assert.IsEmpty(result);
@@ -1349,6 +1349,31 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var accountBL = new AccountBL(accountDAL.Object, appUserProvider.Object);
 			var result = await accountBL.GetSSOLoginCredentialsAsync(It.IsAny<SSOProvider>());
 
+			Assert.IsNotNull(result);
+		}
+		
+		[Test]
+		public async Task Test_GetAgentByIdMLSOrEmailAsync()
+		{
+			//Arrange
+			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var timezoneBL = new Mock<ITimeZoneBL>();
+			var md5Hasher = new Mock<IMD5Hasher>();
+
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context { IdAppUserContext = 1 } });
+			timezoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime>(), It.IsAny<int>())).Returns(DateTime.Now);
+
+			accountDAL.Setup(dal => dal.GetAgentByIdMLSOrEmailAsync(It.IsAny<string>(), It.IsAny<string>()))
+				.Returns(Task.FromResult(new AgentInfo()));
+
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
+
+			//Act
+			var result = await accountBL.GetAgentByIdMLSOrEmailAsync(It.IsAny<string>(), It.IsAny<string>());
+
+			//Assert
 			Assert.IsNotNull(result);
 		}
 	}
