@@ -465,7 +465,7 @@ BEGIN
 						AND @IdNotificationType = 20
 						THEN bo.NotificationEmail + ','
 					ELSE ''
-					END, '') + COALESCE(dbo.udf_Customization_GetAgentNotificationEmail(c.IdContact, @IdNotificationType), NULLIF(d.AgentEmail, ''), CASE 
+					END, '') + COALESCE(dbo.udf_Customization_GetAgentNotificationEmail(c.IdContact, @IdNotificationType), CASE WHEN (c.IdAccountgroup = 10 AND c.IdAccount = 696) THEN NULLIF(g.NotificationEmail,'') ELSE NULLIF(d.AgentEmail, '') END, CASE 
 					WHEN c.IdAccountGroup = 514
 						AND ISNULL(b.LeadFlag, '') <> 'Company Lead'
 						THEN ''
