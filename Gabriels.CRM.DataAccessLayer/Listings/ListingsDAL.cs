@@ -103,7 +103,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 					OpenHouseDate = pocketListingInfo.OpenHouseDate,
 					OpenHouseDate2 = pocketListingInfo.OpenHouseDate2,
 					UnitAptId = pocketListingInfo.UnitAptId,
-					BuiltYear = pocketListingInfo.BuiltYear,
+					BuiltYear = pocketListingInfo.BuiltYear
 				});
 		}
 
@@ -149,7 +149,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 					OpenHouseDate = pocketListingInfo.OpenHouseDate,
 					OpenHouseDate2 = pocketListingInfo.OpenHouseDate2,
 					UnitAptId = pocketListingInfo.UnitAptId,
-					BuiltYear = pocketListingInfo.BuiltYear,
+					BuiltYear = pocketListingInfo.BuiltYear
 				});
 		}
 
