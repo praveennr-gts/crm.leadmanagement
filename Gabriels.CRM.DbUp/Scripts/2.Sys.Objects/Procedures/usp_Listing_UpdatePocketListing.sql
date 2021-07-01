@@ -77,7 +77,7 @@ BEGIN
 
 	IF @RecordType = 2
 	BEGIN
-		SET @IdAgent = @IdWebsite + '-a-' + @IdAgent
+		SET @IdAgent = CAST(@IdWebsite AS VARCHAR(10)) + '-a-' + @IdAgent
 	END
 	ELSE
 	BEGIN
