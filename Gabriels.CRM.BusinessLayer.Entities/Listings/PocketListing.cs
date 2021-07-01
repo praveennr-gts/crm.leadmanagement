@@ -94,11 +94,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Listings
 
 		public string SqFeetInteriorDisplay { get; set; }
 
-		public string VideoTour { get; set; }
-
-		public string VirtualTour { get; set; }
-
-
 		// fields to support current template tokens used by other listing types
 
 		public string AdvertiserName { get; set; }
@@ -118,7 +113,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Listings
 		public string BuiltYear { get; set; }
 
 		public string UnitAptId { get; set; }
-
 	}
 }
 
