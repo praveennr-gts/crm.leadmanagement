@@ -79,13 +79,14 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Listings
 		public string IdWeb { get; set; } 
 		
 		public string Price { get; set; }
+		
 		public string PricePer { get; set; } 
 
 		public string PropertyThumbnail { get; set; } 
 
 		public string SqFeetInterior { get; set; }
 
-				
+		public string BuiltYear { get; set; }
 	}
 }
 
