@@ -275,8 +275,7 @@ namespace LeadManagement.ajax
 						ActionParameters.GetString("documentMetaData"),
 						ActionParameters.GetBoolOrNull("forPrint") ?? false,
 						ActionParameters.GetBoolOrNull("forEmail") ?? false,
-						idTemplateTags,
-						ActionParameters.GetBoolOrNull("isListingPresentation") ?? false);
+						idTemplateTags);
 					return new ProcessActionResult
 					{
 						Status = result > 0,
@@ -304,8 +303,7 @@ namespace LeadManagement.ajax
 						ActionParameters.GetString("documentMetaData"),
 						ActionParameters.GetBoolOrNull("forPrint") ?? false,
 						ActionParameters.GetBoolOrNull("forEmail") ?? false,
-						idTemplateTags,
-						ActionParameters.GetBoolOrNull("isListingPresentation") ?? false);
+						idTemplateTags);
 					return new ProcessActionResult
 					{
 						Status = result > 0,
@@ -315,8 +313,7 @@ namespace LeadManagement.ajax
 
 				case DeleteTemplate:
 				{
-					var result = await TemplatesBL.DeleteTemplateAsync(ActionParameters.GetInt("idTemplate"),
-						ActionParameters.GetBoolOrNull("isListingPresentation") ?? false);
+					var result = await TemplatesBL.DeleteTemplateAsync(ActionParameters.GetInt("idTemplate"));
 
 					return new ProcessActionResult
 					{

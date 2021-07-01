@@ -29,13 +29,12 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 			string searchTerm, int recordsFrom, int recordsTo);
 
 		Task<int> AddTemplateAsync(int idAppUserContext, string name, string content, string documentMetaData,
-			bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags, bool isListingPresentation);
+			bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags);
 
 		Task<int> UpdateTemplateAsync(int idAppUserContext, int idTemplate, string name, string content,
-			string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags,
-			bool isListingPresentation);
+			string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags);
 
-		Task<int> DeleteTemplateAsync(int idAppUserContext, int idTemplate, bool isListingPresentation);
+		Task<int> DeleteTemplateAsync(int idAppUserContext, int idTemplate);
 
 		Task<IEnumerable<TemplateInfo>> GetCrossMarketingWebsiteTemplatesAsync(int idAppUserContext);
 

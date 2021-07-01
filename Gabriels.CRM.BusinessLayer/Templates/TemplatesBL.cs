@@ -128,31 +128,28 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 		}
 
 		public async Task<int> AddTemplateAsync(string name, string content, string documentMetaData, bool forPrint,
-			bool forEmail, IEnumerable<IntValue> idTemplateTags, bool isListingPresentation)
+			bool forEmail, IEnumerable<IntValue> idTemplateTags)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			return await _templatesDAL.AddTemplateAsync(user.CurrentContext.IdAppUserContext, name, content,
-				documentMetaData, forPrint, forEmail, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplateTags),
-				isListingPresentation);
+				documentMetaData, forPrint, forEmail, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplateTags));
 		}
 
 		public async Task<int> UpdateTemplateAsync(int idTemplate, string name, string content, string documentMetaData,
-			bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags, bool isListingPresentation)
+			bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			return await _templatesDAL.UpdateTemplateAsync(user.CurrentContext.IdAppUserContext, idTemplate, name,
-				content, documentMetaData, forPrint, forEmail, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplateTags),
-				isListingPresentation);
+				content, documentMetaData, forPrint, forEmail, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplateTags));
 		}
 
-		public async Task<int> DeleteTemplateAsync(int idTemplate, bool isListingPresentation)
+		public async Task<int> DeleteTemplateAsync(int idTemplate)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return await _templatesDAL.DeleteTemplateAsync(user.CurrentContext.IdAppUserContext, idTemplate,
-				isListingPresentation);
+			return await _templatesDAL.DeleteTemplateAsync(user.CurrentContext.IdAppUserContext, idTemplate);
 		}
 
 		public async Task<IEnumerable<Template>> GetCrossMarketingWebsiteTemplatesAsync()

@@ -82,8 +82,7 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 		}
 
 		public async Task<int> AddTemplateAsync(int idAppUserContext, string name, string content,
-			string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags,
-			bool isListingPresentation)
+			string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags)
 		{
 			return await ExecuteAsync("usp_CRM_AddTemplate",
 				new
@@ -94,14 +93,12 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 					DocumentMetaData = documentMetaData,
 					ForPrint = forPrint,
 					ForEmail = forEmail,
-					IdTemplateTags = idTemplateTags.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
-					IsListingPresentation = isListingPresentation
+					IdTemplateTags = idTemplateTags.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType)
 				});
 		}
 
 		public async Task<int> UpdateTemplateAsync(int idAppUserContext, int idTemplate, string name, string content,
-			string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags,
-			bool isListingPresentation)
+			string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags)
 		{
 			return await ExecuteAsync("usp_CRM_UpdateTemplate",
 				new
@@ -113,19 +110,17 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 					DocumentMetaData = documentMetaData,
 					ForPrint = forPrint,
 					ForEmail = forEmail,
-					IdTemplateTags = idTemplateTags.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
-					IsListingPresentation = isListingPresentation
+					IdTemplateTags = idTemplateTags.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType)
 				});
 		}
 
-		public async Task<int> DeleteTemplateAsync(int idAppUserContext, int idTemplate, bool isListingPresentation)
+		public async Task<int> DeleteTemplateAsync(int idAppUserContext, int idTemplate)
 		{
 			return await ExecuteAsync("usp_CRM_DeleteTemplate",
 				new
 				{
 					IdAppUserContext = idAppUserContext, 
-					IdTemplate = idTemplate,
-					IsListingPresentation = isListingPresentation
+					IdTemplate = idTemplate
 				});
 		}
 
