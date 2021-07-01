@@ -109,6 +109,7 @@ BEGIN
 			,a.OpenHouseDate
 			,a.OpenHouseDate2
 			,a.UnitAptId
+			,ISNULL(a.BuiltYear,'') AS BuiltYear
 		FROM dbo.Listing_PocketListing a WITH (NOLOCK)
 		LEFT JOIN Listing_PocketListingMatch b WITH (NOLOCK) ON a.IdPocketListing = b.IdPocketListing
 		WHERE a.IdAccountGroup = @IdAccountGroup

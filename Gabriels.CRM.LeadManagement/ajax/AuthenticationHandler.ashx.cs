@@ -245,7 +245,7 @@ namespace LeadManagement.ajax
 
 				case EmailConfirmed:
 					{
-						var token = (HttpContext.Current.Request.Params["token"] ?? string.Empty).Trim().Replace(" ", "+");
+						var token = (HttpContext.Current.Request.Params["token"] ?? string.Empty).TrimEnd().Replace(" ", "+");
 						if (!await AccountBL.IsValidLinkFromEmailAsync(token))
 						{
 							if (!token.Contains("/"))
