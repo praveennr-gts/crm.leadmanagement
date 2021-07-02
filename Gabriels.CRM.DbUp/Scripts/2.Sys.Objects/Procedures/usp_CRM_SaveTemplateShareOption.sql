@@ -4,6 +4,12 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
+--DECLARE @TemplateShare ShareTVP, @IdAppUsers IntTVP
+--INSERT INTO @TemplateShare([IdRegion],[IdAccount],[IdRole])
+--SELECT '','',727
+
+--EXEC [usp_CRM_SaveTemplateShareOption] @IdAppUserContext = 10020, @IdTemplate = 608, @IsShared = 0, @IdAppUsers = @IdAppUsers, @TemplateShare = @TemplateShare
+
 CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_SaveTemplateShareOption] @IdAppUserContext INT
 	,@IdTemplate INT
 	,@IsShared BIT

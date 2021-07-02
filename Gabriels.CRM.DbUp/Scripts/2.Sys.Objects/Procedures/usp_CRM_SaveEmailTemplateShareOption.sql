@@ -4,11 +4,13 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_SaveTemplateShareOption') IS NOT NULL
-	DROP PROCEDURE usp_CRM_SaveTemplateShareOption
-GO
+--DECLARE @EmailTemplateShare ShareTVP, @IdAppUsers IntTVP
+--INSERT INTO @EmailTemplateShare([IdRegion],[IdAccount],[IdRole])
+--SELECT '','',727
 
-CREATE PROCEDURE [dbo].[usp_CRM_SaveEmailTemplateShareOption] @IdAppUserContext INT
+--EXEC [usp_CRM_SaveEmailTemplateShareOption] @IdAppUserContext = 10020, @IdTemplate = 608, @IsShared = 0, @IdAppUsers = @IdAppUsers, @EmailTemplateShare = @EmailTemplateShare
+
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_SaveEmailTemplateShareOption] @IdAppUserContext INT
 	,@IdTemplate INT
 	,@IsShared BIT
 	,@IdAppUsers IntTVP READONLY

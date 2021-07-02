@@ -4,6 +4,14 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
+--DECLARE @IdTemplateTags IntTVP
+
+--INSERT INTO @IdTemplateTags ([Value])
+--SELECT 1
+
+--EXEC [usp_CRM_AddTemplate] @IdAppUserContext = 10020, @Name = 'Template Test', @Content = 'Test', @DocumentMetaData = 'Test data', @ForPrint = 0, @ForEmail = 1, @IdTemplateTags = @IdTemplateTags
+
+
 CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_AddTemplate] @IdAppUserContext INT
 	,@Name VARCHAR(200)
 	,@Content VARCHAR(MAX)

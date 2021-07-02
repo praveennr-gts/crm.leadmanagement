@@ -4,6 +4,8 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
+--EXEC [usp_CRM_GetTemplateById]  @IdTemplate = 608,  @IdAppUserContext = 10020
+
 CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetTemplateById] @IdTemplate INT
 	,@IdAppUserContext INT
 AS

@@ -4,11 +4,9 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetTemplateShareOption') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetTemplateShareOption
-GO
+--EXEC [usp_CRM_GetEmailTemplateShareOption] @IdAppUserContext = 10020, @IdEmailTemplate = 32648
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetEmailTemplateShareOption] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetEmailTemplateShareOption] @IdAppUserContext INT
 	,@IdEmailTemplate INT
 AS
 BEGIN

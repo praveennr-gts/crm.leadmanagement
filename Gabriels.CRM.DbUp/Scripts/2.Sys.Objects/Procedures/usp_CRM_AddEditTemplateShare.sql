@@ -4,6 +4,12 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
+--DECLARE @TemplateShare ShareTVP
+--INSERT INTO @TemplateShare([IdRegion],[IdAccount],[IdRole])
+--SELECT '','','727'
+
+--EXEC [usp_CRM_AddEditTemplateShare] @IdAppUserContext = 10020, @IdTemplate = 608, @TemplateShare = @TemplateShare
+
 CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_AddEditTemplateShare] @IdAppUserContext INT
 	,@IdTemplate INT
 	,@TemplateShare ShareTVP READONLY
