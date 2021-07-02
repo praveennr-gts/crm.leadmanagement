@@ -4,7 +4,8 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateEmailTemplates] @IdAccount INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateEmailTemplates] --1,618,'','Test Name','defaultcc@gabriels.net','defaultbcc@gabriels.net','Test Subject','Test Body',20,0,NULL,'N',8696,NULL,'Test Addtional Data','',1,'',NULL
+	@IdAccount INT
 	,@IdAccountGroup INT
 	,@IdAgent VARCHAR(50)
 	,@Name VARCHAR(200)

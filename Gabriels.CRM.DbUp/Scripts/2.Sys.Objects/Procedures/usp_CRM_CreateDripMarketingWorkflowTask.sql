@@ -4,7 +4,8 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateDripMarketingWorkflowTask] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateDripMarketingWorkflowTask] --36,303,10,'Test Description','Test Subject','Test Body',NULL,NULL,'from@gabriels.net','bcc@gabriels.net',NULL,NULL,NULL,0
+	@IdAppUserContext INT
 	,@IdDripMarketingWorkflow INT
 	,@TaskType INT
 	,

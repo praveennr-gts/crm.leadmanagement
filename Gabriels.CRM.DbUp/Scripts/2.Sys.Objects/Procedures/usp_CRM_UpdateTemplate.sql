@@ -4,7 +4,8 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateTemplate] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateTemplate] --10020,608,'Test update name','Test update content','test update metadata',0,1
+	@IdAppUserContext INT
 	,@IdTemplate INT
 	,@Name VARCHAR(200)
 	,@Content VARCHAR(MAX)

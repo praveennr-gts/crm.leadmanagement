@@ -4,7 +4,8 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_SaveEmailPrintTemplateDraft] @IdAppUser INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_SaveEmailPrintTemplateDraft] --8696,NULL,2,'Test Content','Test additional data'
+	@IdAppUser INT
 	,@IdTemplate INT = NULL
 	,@TemplateType INT
 	,@TemplateContent VARCHAR(max)

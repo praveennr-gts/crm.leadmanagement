@@ -4,7 +4,8 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_CreateListingDocument] @IdListing VARCHAR(500) = NULL
+CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_CreateListingDocument] --'618-l-936-7116082','000',10,'Test Name','Test Content','Test meta data',10020,NULL,1
+	@IdListing VARCHAR(500) = NULL
 	,@IdDocumentTemplate VARCHAR(20) = NULL
 	,@IdDocumentType INT = NULL
 	,---- description: 10 for print, 20 for email

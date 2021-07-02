@@ -4,7 +4,8 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_UpdateListingDocument] @IdDocument INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_UpdateListingDocument] --2514,'000',10,'Test update Name','Test update Content','Test update meta data',8696,NULL
+	@IdDocument INT
 	,@IdDocumentTemplate VARCHAR(20) = NULL
 	,@IdDocumentType INT = NULL
 	,@DocumentName VARCHAR(500) = NULL

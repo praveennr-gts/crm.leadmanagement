@@ -4,7 +4,8 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_DeleteEmailPrintTemplateDrafts] @IdAppUser INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_DeleteEmailPrintTemplateDrafts] --8696,NULL,2
+	 @IdAppUser INT
 	,@IdTemplate INT = NULL
 	,@TemplateType INT
 AS
