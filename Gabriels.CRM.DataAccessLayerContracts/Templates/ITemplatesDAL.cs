@@ -12,9 +12,11 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 	[Intercept(InterceptorService.Security)]
 	public interface ITemplatesDAL
 	{
-		Task<IEnumerable<TemplateDraftInfo>> GetTemplateDraftsAsync(int idAppUser, int? idTemplate, int templateType, bool includeTemplateContent);
+		Task<IEnumerable<TemplateDraftInfo>> GetTemplateDraftsAsync(int idAppUser, int? idTemplate, int templateType,
+			bool includeTemplateContent);
 
-		Task<int> SaveTemplateDraftAsync(int idAppUser, int? idTemplate, int templateType, string templateContent, string additionalData);
+		Task<int> SaveTemplateDraftAsync(int idAppUser, int? idTemplate, int templateType, string templateContent,
+			string additionalData);
 
 		Task<int> DeleteTemplateDraftsAsync(int idAppUser, int? idTemplate, int templateType);
 
@@ -23,9 +25,12 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 
 		Task<ShareOptionInfo> GetTemplateShareOptionAsync(int idAppUserContext, int idTemplate);
 
+		Task<IEnumerable<SharingRuleInfo>> GetTemplateSharingRulesAsync(int idAppUserContext, int idTemplate);
+
 		Task<TemplateInfo> GetTemplateByIdAsync(int idTemplate, int idAppUserContext);
 
-		Task<Tuple<IEnumerable<TemplateInfo>, int>> GetTemplatesAsync(int idAppUserContext, bool? forEmail, IEnumerable<IntValueInfo> idTemplateTags,
+		Task<Tuple<IEnumerable<TemplateInfo>, int>> GetTemplatesAsync(int idAppUserContext, bool? forEmail,
+			IEnumerable<IntValueInfo> idTemplateTags,
 			string searchTerm, int recordsFrom, int recordsTo);
 
 		Task<int> AddTemplateAsync(int idAppUserContext, string name, string content, string documentMetaData,
@@ -38,17 +43,22 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 
 		Task<IEnumerable<TemplateInfo>> GetCrossMarketingWebsiteTemplatesAsync(int idAppUserContext);
 
-		Task<int> EnableCrossMarketingSettingForTemplatesAsync(int idAppUserContext, IEnumerable<IntValueInfo> idTemplates);
+		Task<int> EnableCrossMarketingSettingForTemplatesAsync(int idAppUserContext,
+			IEnumerable<IntValueInfo> idTemplates);
 
 		Task<IEnumerable<TemplatesTagsInfo>> GetTemplatesTagsAsync();
 
-		Task<Tuple<IEnumerable<EmailTemplateInfo>, int>> GetEmailTemplatesAsync(int idAppUserContext, int idEmailTemplateType, string searchTerm, bool? isShared, int? idEmailTemplateGroup, int recordsFrom, int recordsTo);
+		Task<Tuple<IEnumerable<EmailTemplateInfo>, int>> GetEmailTemplatesAsync(int idAppUserContext,
+			int idEmailTemplateType, string searchTerm, bool? isShared, int? idEmailTemplateGroup, int recordsFrom,
+			int recordsTo);
 
 		Task<IEnumerable<ThemeInfo>> GetThemesAsync(int idAppUserContext, string section);
 
-		Task<EmailTemplateInfo> GetEmailTemplateByIdAsync(int idEmailTemplate, int idAppUserContext, IEnumerable<StringValueInfo> idAgentsShared);
+		Task<EmailTemplateInfo> GetEmailTemplateByIdAsync(int idEmailTemplate, int idAppUserContext,
+			IEnumerable<StringValueInfo> idAgentsShared);
 
-		Task<Tuple<IEnumerable<EmailTemplateInfo>, int>> GetFavoriteTemplatesAsync(int idAppUserContext, string searchTerm, int recordsFrom, int recordsTo);
+		Task<Tuple<IEnumerable<EmailTemplateInfo>, int>> GetFavoriteTemplatesAsync(int idAppUserContext,
+			string searchTerm, int recordsFrom, int recordsTo);
 
 		Task<int> SetFavoriteEmailTemplateAsync(int idAppUser, int idEmailTemplate, bool isFavorite);
 
@@ -56,26 +66,29 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 
 		Task<String> GetIdListingByIdEmailTemplateAsync(int idEmailTemplate);
 
-		Task<int> UpdateEmailTemplateAsync(int idEmailTemplate, string name, int? idEmailTemplateGroup, string defaultCC, string defaultBCC, string defaultFrom, string subject, string body, string useTemplateStudio, string additionalData, string socialMediaShareImageUrl, int idAppUserContext, IEnumerable<StringValueInfo> idAgentsShared);
-		Task<IEnumerable<SharingRuleInfo>> GetTemplateSharingRulesAsync(int idAppUserContext, int idTemplate);
+		Task<int> UpdateEmailTemplateAsync(int idEmailTemplate, string name, int? idEmailTemplateGroup,
+			string defaultCC, string defaultBCC, string defaultFrom, string subject, string body,
+			string useTemplateStudio, string additionalData, string socialMediaShareImageUrl, int idAppUserContext,
+			IEnumerable<StringValueInfo> idAgentsShared);
+
 		Task<string> GetTemplateFooterHtmlAsync(int idAppUserContext);
 
 		Task<int> AddEmailTemplateAsync(int idAccountGroup,
-		   int idAccount,
-		   int idAppUser,
-		   string idAgent,
-		   string name,
-		   int idEmailTemplateGroup,
-		   string defaultCC,
-		   string defaultBCC,
-		   string useTemplateStudio,
-		   string subject,
-		   string body,
-		   int idEmailTemplateType,
-		   int? noOfPages,
-		   string idListing,
-		   string additionalData,
-		   string socialMediaShareImageUrl,
-		   string sourceTemplateId);
+			int idAccount,
+			int idAppUser,
+			string idAgent,
+			string name,
+			int idEmailTemplateGroup,
+			string defaultCC,
+			string defaultBCC,
+			string useTemplateStudio,
+			string subject,
+			string body,
+			int idEmailTemplateType,
+			int? noOfPages,
+			string idListing,
+			string additionalData,
+			string socialMediaShareImageUrl,
+			string sourceTemplateId);
 	}
 }

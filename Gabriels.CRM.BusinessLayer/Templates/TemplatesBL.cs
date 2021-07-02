@@ -7,14 +7,12 @@ using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
-using Gabriels.CRM.DataAccessLayer.Entities.Templates;
 using Gabriels.CRM.DataAccessLayer.Entities.Sharing;
-
+using Gabriels.CRM.DataAccessLayerContracts.Templates;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.DataAccessLayerContracts.Templates;
 
 namespace Gabriels.CRM.BusinessLayer.Templates
 {

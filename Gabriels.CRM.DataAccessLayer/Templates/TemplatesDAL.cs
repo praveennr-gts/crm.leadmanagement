@@ -1,46 +1,62 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.DataAccessLayer.Base;
+﻿using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
-using Gabriels.CRM.DataAccessLayer.Entities.Templates;
 using Gabriels.CRM.DataAccessLayer.Entities.Sharing;
+using Gabriels.CRM.DataAccessLayer.Entities.Templates;
 using Gabriels.CRM.DataAccessLayer.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Sharing;
 using Gabriels.CRM.DataAccessLayerContracts.Templates;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Templates
 {
 	class TemplatesDAL : BaseDataAccessLayer, ITemplatesDAL
 	{
 		private readonly ISharingDAL _sharingDAL;
-		public TemplatesDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
+
+		public TemplatesDAL(ISqlConfigurationProvider sqlConfigurationProvider,
+			IQueryStatsMessageProvider queryStatsMessageProvider)
 			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
 		}
-		public TemplatesDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, ISharingDAL sharingDAL)
+
+		public TemplatesDAL(ISqlConfigurationProvider sqlConfigurationProvider,
+			IQueryStatsMessageProvider queryStatsMessageProvider, ISharingDAL sharingDAL)
 			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
 			_sharingDAL = sharingDAL;
 		}
 
-		public async Task<IEnumerable<TemplateDraftInfo>> GetTemplateDraftsAsync(int idAppUser, int? idTemplate, int templateType, bool includeTemplateContent)
+		public async Task<IEnumerable<TemplateDraftInfo>> GetTemplateDraftsAsync(int idAppUser, int? idTemplate,
+			int templateType, bool includeTemplateContent)
 		{
-			return await QueryAsync<TemplateDraftInfo>("usp_CRM_GetTemplateDrafts", new { IdAppUser = idAppUser, IdTemplate = idTemplate, TemplateType = templateType, IncludeTemplateContent = includeTemplateContent });
+			return await QueryAsync<TemplateDraftInfo>("usp_CRM_GetTemplateDrafts",
+				new
+				{
+					IdAppUser = idAppUser, IdTemplate = idTemplate, TemplateType = templateType,
+					IncludeTemplateContent = includeTemplateContent
+				});
 		}
 
-		public async Task<int> SaveTemplateDraftAsync(int idAppUser, int? idTemplate, int templateType, string templateContent, string additionalData)
+		public async Task<int> SaveTemplateDraftAsync(int idAppUser, int? idTemplate, int templateType,
+			string templateContent, string additionalData)
 		{
-			return await ExecuteAsync("usp_CRM_SaveTemplateDraft", new { IdAppUser = idAppUser, IdTemplate = idTemplate, TemplateType = templateType, TemplateContent = templateContent, AdditionalData = additionalData });
+			return await ExecuteAsync("usp_CRM_SaveTemplateDraft",
+				new
+				{
+					IdAppUser = idAppUser, IdTemplate = idTemplate, TemplateType = templateType,
+					TemplateContent = templateContent, AdditionalData = additionalData
+				});
 		}
 
 		public async Task<int> DeleteTemplateDraftsAsync(int idAppUser, int? idTemplate, int templateType)
 		{
-			return await ExecuteAsync("usp_CRM_DeleteTemplateDrafts", new { IdAppUser = idAppUser, IdTemplate = idTemplate, TemplateType = templateType });
+			return await ExecuteAsync("usp_CRM_DeleteTemplateDrafts",
+				new {IdAppUser = idAppUser, IdTemplate = idTemplate, TemplateType = templateType});
 		}
 
 		public async Task<int> SaveTemplateShareOptionAsync(int idAppUserContext, int idTemplate, bool isShared,
@@ -52,21 +68,32 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 				IdTemplate = idTemplate,
 				IsShared = isShared ? 1 : 0,
 				IdAppUsers = sharedIdAppUsers.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
-				EmailTemplateShare = sharingRules.AsTableValuedParameter(TVPType.SharingRules, TVPColumnDefinition.SharingRules)
+				EmailTemplateShare =
+					sharingRules.AsTableValuedParameter(TVPType.SharingRules, TVPColumnDefinition.SharingRules)
 			});
 		}
 
 		public async Task<ShareOptionInfo> GetTemplateShareOptionAsync(int idAppUserContext, int idTemplate)
 		{
-			return await _sharingDAL.GetShareOptionResultAsync("usp_CRM_GetTemplateShareOption", new { IdAppUserContext = idAppUserContext, IdEmailTemplate = idTemplate });
+			return await _sharingDAL.GetShareOptionResultAsync("usp_CRM_GetTemplateShareOption",
+				new {IdAppUserContext = idAppUserContext, IdEmailTemplate = idTemplate});
+		}
+
+		public async Task<IEnumerable<SharingRuleInfo>> GetTemplateSharingRulesAsync(int idAppUserContext,
+			int idTemplate)
+		{
+			return await QueryAsync<SharingRuleInfo>("usp_CRM_GetEmailTemplateShare",
+				new { IdAppUserContext = idAppUserContext, IdTemplate = idTemplate });
 		}
 
 		public async Task<TemplateInfo> GetTemplateByIdAsync(int idTemplate, int idAppUserContext)
 		{
-			return await QueryFirstOrDefaultAsync<TemplateInfo>("usp_CRM_GetTemplateById", new { IdTemplate = idTemplate, IdAppUserContext = idAppUserContext });
+			return await QueryFirstOrDefaultAsync<TemplateInfo>("usp_CRM_GetTemplateById",
+				new {IdTemplate = idTemplate, IdAppUserContext = idAppUserContext});
 		}
 
-		public async Task<Tuple<IEnumerable<TemplateInfo>, int>> GetTemplatesAsync(int idAppUserContext, bool? forEmail, IEnumerable<IntValueInfo> idTemplateTags, string searchTerm = null, int recordsFrom = 0, int recordsTo = 50)
+		public async Task<Tuple<IEnumerable<TemplateInfo>, int>> GetTemplatesAsync(int idAppUserContext, bool? forEmail,
+			IEnumerable<IntValueInfo> idTemplateTags, string searchTerm = null, int recordsFrom = 0, int recordsTo = 50)
 		{
 			var result = await QueryMultipleAsync<TemplateInfo, int>("usp_CRM_GetTemplates", new
 			{
@@ -119,19 +146,26 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 			return await ExecuteAsync("usp_CRM_DeleteTemplate",
 				new
 				{
-					IdAppUserContext = idAppUserContext, 
+					IdAppUserContext = idAppUserContext,
 					IdTemplate = idTemplate
 				});
 		}
 
 		public async Task<IEnumerable<TemplateInfo>> GetCrossMarketingWebsiteTemplatesAsync(int idAppUserContext)
 		{
-			return await QueryAsync<TemplateInfo>("usp_CRM_GetCrossMarketingWebsiteTemplates", new { IdAppUserContext = idAppUserContext });
+			return await QueryAsync<TemplateInfo>("usp_CRM_GetCrossMarketingWebsiteTemplates",
+				new {IdAppUserContext = idAppUserContext});
 		}
 
-		public async Task<int> EnableCrossMarketingSettingForTemplatesAsync(int idAppUserContext, IEnumerable<IntValueInfo> idTemplates)
+		public async Task<int> EnableCrossMarketingSettingForTemplatesAsync(int idAppUserContext,
+			IEnumerable<IntValueInfo> idTemplates)
 		{
-			return await ExecuteAsync("usp_CRM_EnableCrossMarketingSettingForTemplates", new { IdAppUserContext = idAppUserContext, IdTemplates = idTemplates.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType) });
+			return await ExecuteAsync("usp_CRM_EnableCrossMarketingSettingForTemplates",
+				new
+				{
+					IdAppUserContext = idAppUserContext,
+					IdTemplates = idTemplates.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType)
+				});
 		}
 
 		public async Task<IEnumerable<TemplatesTagsInfo>> GetTemplatesTagsAsync()
@@ -139,7 +173,9 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 			return await QueryAsync<TemplatesTagsInfo>("usp_CRM_GetTemplatesTags");
 		}
 
-		public async Task<Tuple<IEnumerable<EmailTemplateInfo>, int>> GetEmailTemplatesAsync(int idAppUserContext, int idEmailTemplateType, string searchTerm, bool? isShared, int? idEmailTemplateGroup, int recordsFrom, int recordsTo)
+		public async Task<Tuple<IEnumerable<EmailTemplateInfo>, int>> GetEmailTemplatesAsync(int idAppUserContext,
+			int idEmailTemplateType, string searchTerm, bool? isShared, int? idEmailTemplateGroup, int recordsFrom,
+			int recordsTo)
 		{
 			var result = await QueryMultipleAsync<dynamic, int>("usp_CRM_GetEmailTemplates", new
 			{
@@ -158,10 +194,12 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 
 		public async Task<IEnumerable<ThemeInfo>> GetThemesAsync(int idAppUserContext, string section)
 		{
-			return await QueryAsync<ThemeInfo>("usp_CRM_GetTemplateStudioTheme", new { IdAppUserContext = idAppUserContext, Section = section });
+			return await QueryAsync<ThemeInfo>("usp_CRM_GetTemplateStudioTheme",
+				new {IdAppUserContext = idAppUserContext, Section = section});
 		}
 
-		public async Task<Tuple<IEnumerable<EmailTemplateInfo>, int>> GetFavoriteTemplatesAsync(int idAppUserContext, string searchTerm, int recordsFrom, int recordsTo)
+		public async Task<Tuple<IEnumerable<EmailTemplateInfo>, int>> GetFavoriteTemplatesAsync(int idAppUserContext,
+			string searchTerm, int recordsFrom, int recordsTo)
 		{
 			var result = await QueryMultipleAsync<dynamic, int>("usp_CRM_GetFavoriteTemplates", new
 			{
@@ -177,14 +215,16 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 
 		public async Task<int> SetFavoriteEmailTemplateAsync(int idAppUser, int idEmailTemplate, bool isFavorite)
 		{
-			return await ExecuteAsync("usp_CRM_SetFavoriteEmailTemplate", new { IdAppUser = idAppUser, IdEmailTemplate = idEmailTemplate, IsFavorite = isFavorite });
+			return await ExecuteAsync("usp_CRM_SetFavoriteEmailTemplate",
+				new {IdAppUser = idAppUser, IdEmailTemplate = idEmailTemplate, IsFavorite = isFavorite});
 
 		}
 
-		public async Task<EmailTemplateInfo> GetEmailTemplateByIdAsync(int idEmailTemplate, int idAppUserContext, IEnumerable<StringValueInfo> idAgentsShared)
+		public async Task<EmailTemplateInfo> GetEmailTemplateByIdAsync(int idEmailTemplate, int idAppUserContext,
+			IEnumerable<StringValueInfo> idAgentsShared)
 		{
-			return await QueryFirstOrDefaultAsync<EmailTemplateInfo>("usp_CRM_GetEmailTemplateById", new 
-			{ 
+			return await QueryFirstOrDefaultAsync<EmailTemplateInfo>("usp_CRM_GetEmailTemplateById", new
+			{
 				IdEmailTemplate = idEmailTemplate,
 				IdAppUserContext = idAppUserContext,
 				IdAgents = (idAgentsShared ?? new List<StringValueInfo>())
@@ -200,6 +240,7 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 				IdAppUserContext = idAppUserContext
 			});
 		}
+
 		public async Task<String> GetIdListingByIdEmailTemplateAsync(int idEmailTemplate)
 		{
 			return await QueryFirstOrDefaultAsync<String>("usp_CRM_GetIdListingByIdEmailTemplate", new
@@ -208,10 +249,13 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 			});
 		}
 
-		public async Task<int> UpdateEmailTemplateAsync(int idEmailTemplate, string name, int? idEmailTemplateGroup, string defaultCC, string defaultBCC, string defaultFrom, string subject, string body, string useTemplateStudio, string additionalData, string socialMediaShareImageUrl, int idAppUserContext, IEnumerable<StringValueInfo> idAgentsShared)
+		public async Task<int> UpdateEmailTemplateAsync(int idEmailTemplate, string name, int? idEmailTemplateGroup,
+			string defaultCC, string defaultBCC, string defaultFrom, string subject, string body,
+			string useTemplateStudio, string additionalData, string socialMediaShareImageUrl, int idAppUserContext,
+			IEnumerable<StringValueInfo> idAgentsShared)
 		{
-			
-			return await ExecuteAsync("usp_CRM_UpdateEmailTemplates", new 
+
+			return await ExecuteAsync("usp_CRM_UpdateEmailTemplates", new
 			{
 				IdEmailTemplate = idEmailTemplate,
 				Name = name,
@@ -231,21 +275,15 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 			});
 		}
 
-		public async Task<IEnumerable<SharingRuleInfo>> GetTemplateSharingRulesAsync(int idAppUserContext, int idTemplate)
-		{
-			return await QueryAsync<SharingRuleInfo>("usp_CRM_GetEmailTemplateShare",
-				new { IdAppUserContext = idAppUserContext, IdTemplate = idTemplate });
-		}
-
 		public async Task<string> GetTemplateFooterHtmlAsync(int idAppUserContext)
 		{
 			return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetTemplateFooterHtml",
-				new { IdAppUserContext = idAppUserContext });
+				new {IdAppUserContext = idAppUserContext});
 		}
 
 		public async Task<int> AddEmailTemplateAsync(int idAccountGroup,
 			int idAccount,
-			int idAppUser, 
+			int idAppUser,
 			string idAgent,
 			string name,
 			int idEmailTemplateGroup,
@@ -261,7 +299,7 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 			string socialMediaShareImageUrl,
 			string sourceTemplateId)
 		{
-			return await QueryFirstOrDefaultAsync<int>("usp_CRM_CreateEmailTemplates", new 
+			return await QueryFirstOrDefaultAsync<int>("usp_CRM_CreateEmailTemplates", new
 			{
 				IdAccountGroup = idAccountGroup,
 				IdAccount = idAccount,
