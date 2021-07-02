@@ -627,7 +627,7 @@ namespace LeadManagement.ajax
 
 				case DeleteEmailTemplate:
 				{
-					status = TemplateController.DeleteTemplate(ActionParameters.GetInt("IdEmailTemplate"));
+					status = TemplateController.DeleteEmailTemplate(ActionParameters.GetInt("IdEmailTemplate"));
 					return new ProcessActionResult
 					{
 						Status = status,
