@@ -132,13 +132,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 
-			shareTemplatesDAL.Setup(dal => dal.GetTemplateSharingRulesAsync(It.IsAny<int>(), It.IsAny<int>()))
+			shareTemplatesDAL.Setup(dal => dal.GetEmailTemplateSharingRulesAsync(It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult((IEnumerable<SharingRuleInfo>)new List<SharingRuleInfo>()));
 
 			var templatesBL = new TemplatesBL(shareTemplatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
 
 			//Act
-			var result = await templatesBL.GetTemplateSharingRulesAsync(It.IsAny<int>());
+			var result = await templatesBL.GetEmailTemplateSharingRulesAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -500,21 +500,22 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			var listingsBL = new Mock<IListingsBL>();
 			var configurationBL = new Mock<IConfigurationBL>();
 
-			templatesDAL.Setup(dal => dal.GetEmailTemplateByIdAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IEnumerable<StringValueInfo>>())).Returns(Task.FromResult(new EmailTemplateInfo()));
+			templatesDAL.Setup(dal => dal.GetEmailTemplateByIdAsync(It.IsAny<int>(),
+					It.IsAny<int>(), It.IsAny<IEnumerable<StringValueInfo>>()))
+				.Returns(Task.FromResult(new EmailTemplateInfo()));
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 
-			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object, listingsBL.Object, configurationBL.Object);
-			
+			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object,
+				listingsBL.Object, configurationBL.Object);
+
 			//Act
 			var result = await templatesBL.GetEmailTemplateByIdAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);
 		}
-
-
 
 		[Test]
 		public async Task Test_GetEmailSubjectInvalidTermsAsync()

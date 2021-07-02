@@ -18,22 +18,29 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 
 		Task<int> DeleteTemplateDraftsAsync(int? idTemplate, TemplateType templateType);
 
-		Task<int> SaveTemplateShareOptionAsync(int idTemplate, bool isShared,
-			IEnumerable<IntValue> sharedIdAppUsers, IEnumerable<SharingRule> sharingRules);
+		Task<int> SaveTemplateShareOptionAsync(int idTemplate, bool isShared, IEnumerable<IntValue> sharedIdAppUsers, IEnumerable<SharingRule> sharingRules);
+
+		Task<int> SaveEmailTemplateShareOptionAsync(int idEmailTemplate, bool isShared, IEnumerable<IntValue> sharedIdAppUsers, IEnumerable<SharingRule> sharingRules);
 
 		Task<ShareOption> GetTemplateShareOptionAsync(int idAppUser, int idTemplate);
 
+		Task<ShareOption> GetEmailTemplateShareOptionAsync(int idAppUser, int idEmailTemplate);
+
 		Task<IEnumerable<SharingRule>> GetTemplateSharingRulesAsync(int idTemplate);
+
+		Task<IEnumerable<SharingRule>> GetEmailTemplateSharingRulesAsync(int idEmailTemplate);
 
 		Task<Template> GetTemplateByIdAsync(int idTemplate);
 
+		Task<EmailTemplate> GetEmailTemplateByIdAsync(int idEmailTemplate);
+
 		Task<Tuple<IEnumerable<Template>, int>> GetTemplatesAsync(bool? forEmail, IEnumerable<IntValue> idTemplateTags, string searchTerm, int recordsFrom, int recordsTo);
 
-		Task<int> AddTemplateAsync(string name, string content, string documentMetaData, bool forPrint, bool forEmail,
-			IEnumerable<IntValue> idTemplateTags);
+		Task<Tuple<IEnumerable<EmailTemplate>, int>> GetEmailTemplatesAsync(int idEmailTemplateType = 20, string searchTerm = null, bool? isShared = null, int? idEmailTemplateGroup = null, int recordsFrom = 0, int recordsTo = 50);
 
-		Task<int> UpdateTemplateAsync(int idTemplate, string name, string content, string documentMetaData,
-			bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags);
+		Task<int> AddTemplateAsync(string name, string content, string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags);
+
+		Task<int> UpdateTemplateAsync(int idTemplate, string name, string content, string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags);
 
 		Task<int> DeleteTemplateAsync(int idTemplate);
 
@@ -43,11 +50,7 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 
 		Task<IEnumerable<TemplatesTags>> GetTemplatesTagsAsync();
 
-		Task<Tuple<IEnumerable<EmailTemplate>, int>> GetEmailTemplatesAsync(int idEmailTemplateType = 20, string searchTerm = null, bool? isShared = null, int? idEmailTemplateGroup = null, int recordsFrom = 0, int recordsTo = 50);
-
 		Task<IEnumerable<Theme>> GetThemesAsync(string section);
-
-		Task<EmailTemplate> GetEmailTemplateByIdAsync(int idEmailTemplate);
 
 		Task<Tuple<IEnumerable<EmailTemplate>, int>> GetFavoriteTemplatesAsync(string searchTerm = null, int recordsFrom = 0, int recordsTo = 50);
 
@@ -55,24 +58,10 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 
 		Task<IEnumerable<string>> GetEmailSubjectInvalidTermsAsync();
 
-		Task<bool> UpdateEmailTemplateAsync(int idEmailTemplate, string name, int? idEmailTemplateGroup,	string defaultCC, string defaultBCC, string defaultFrom, string subject, string body, string useTemplateStudio,	string additionalData = null, string socialMediaShareImageUrl = null);
-
 		Task<string> GetTemplateFooterHtmlAsync();
 
-		Task<int> AddEmailTemplateAsync(
-			string name,
-			int idEmailTemplateGroup,
-			string defaultCC,
-			string defaultBCC,
-			string useTemplateStudio,
-			string subject,
-			string body,
-			int idEmailTemplateType,
-			int? noOfPages,
-			string idListing,
-			string additionalData,
-			string socialMediaShareImageUrl,
-			string sourceTemplateId);
+		Task<int> AddEmailTemplateAsync(string name, int idEmailTemplateGroup, string defaultCC, string defaultBCC, string useTemplateStudio, string subject, string body, int idEmailTemplateType, int? noOfPages, string idListing, string additionalData, string socialMediaShareImageUrl, string sourceTemplateId);
 
+		Task<bool> UpdateEmailTemplateAsync(int idEmailTemplate, string name, int? idEmailTemplateGroup, string defaultCC, string defaultBCC, string defaultFrom, string subject, string body, string useTemplateStudio, string additionalData = null, string socialMediaShareImageUrl = null);
 	}
 }

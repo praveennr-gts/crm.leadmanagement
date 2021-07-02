@@ -30,14 +30,16 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			_applicationUserProvider = applicationUserProvider;
 		}
 
-		public TemplatesBL(ITemplatesDAL templatesDAL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL)
+		public TemplatesBL(ITemplatesDAL templatesDAL, IApplicationUserProvider applicationUserProvider,
+			ITimeZoneBL timeZoneBL)
 		{
 			_templatesDAL = templatesDAL;
 			_applicationUserProvider = applicationUserProvider;
 			_timeZoneBL = timeZoneBL;
 		}
 
-		public TemplatesBL(ITemplatesDAL templatesDAL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IListingsBL listingsBL, IConfigurationBL configurationBL)
+		public TemplatesBL(ITemplatesDAL templatesDAL, IApplicationUserProvider applicationUserProvider,
+			ITimeZoneBL timeZoneBL, IListingsBL listingsBL, IConfigurationBL configurationBL)
 		{
 			_templatesDAL = templatesDAL;
 			_applicationUserProvider = applicationUserProvider;
@@ -46,36 +48,52 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			_configurationBL = configurationBL;
 		}
 
-		public async Task<IEnumerable<TemplateDraft>> GetTemplateDraftsAsync(int? idTemplate, TemplateType templateType, bool includeTemplateContent)
+		public async Task<IEnumerable<TemplateDraft>> GetTemplateDraftsAsync(int? idTemplate, TemplateType templateType,
+			bool includeTemplateContent)
 		{
-			var templateDrafts = Mapper.Map<IEnumerable<TemplateDraft>>(await _templatesDAL.GetTemplateDraftsAsync(_applicationUserProvider.GetApplicationUser().IdAppUser, idTemplate, (int)templateType, includeTemplateContent));
+			var templateDrafts = Mapper.Map<IEnumerable<TemplateDraft>>(await _templatesDAL.GetTemplateDraftsAsync(
+				_applicationUserProvider.GetApplicationUser().IdAppUser, idTemplate, (int) templateType,
+				includeTemplateContent)).ToList();
 
 			foreach (var templateDraft in templateDrafts)
 			{
-				templateDraft.LastSavedDate = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(templateDraft.LastSavedDate),
-																						_applicationUserProvider.GetApplicationUser().UTCOffsetMinutes).ToString();
+				templateDraft.LastSavedDate = _timeZoneBL.ConvertToServerTimeZone(
+					_timeZoneBL.ConvertStringToDateTime(templateDraft.LastSavedDate),
+					_applicationUserProvider.GetApplicationUser().UTCOffsetMinutes).ToString();
 			}
 
 			return templateDrafts;
 		}
 
-		public async Task<int> SaveTemplateDraftAsync(int? idTemplate, TemplateType templateType, string templateContent, string additionalData)
+		public async Task<int> SaveTemplateDraftAsync(int? idTemplate, TemplateType templateType,
+			string templateContent, string additionalData)
 		{
-			return await _templatesDAL.SaveTemplateDraftAsync(_applicationUserProvider.GetApplicationUser().IdAppUser, idTemplate, (int)templateType, templateContent, additionalData);
+			return await _templatesDAL.SaveTemplateDraftAsync(_applicationUserProvider.GetApplicationUser().IdAppUser,
+				idTemplate, (int) templateType, templateContent, additionalData);
 		}
 
 		public async Task<int> DeleteTemplateDraftsAsync(int? idTemplate, TemplateType templateType)
 		{
-			return await _templatesDAL.DeleteTemplateDraftsAsync(_applicationUserProvider.GetApplicationUser().IdAppUser, idTemplate, (int)templateType);
+			return await _templatesDAL.DeleteTemplateDraftsAsync(
+				_applicationUserProvider.GetApplicationUser().IdAppUser, idTemplate, (int) templateType);
 		}
 
 		public async Task<int> SaveTemplateShareOptionAsync(int idTemplate, bool isShared,
 			IEnumerable<IntValue> sharedIdAppUsers, IEnumerable<SharingRule> sharingRules)
 		{
 			return await _templatesDAL.SaveTemplateShareOptionAsync(
-				_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext,
-				idTemplate,
-				isShared,
+				_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext, 
+				idTemplate, isShared,
+				Mapper.Map<IEnumerable<IntValueInfo>>(sharedIdAppUsers),
+				Mapper.Map<IEnumerable<SharingRuleInfo>>(sharingRules));
+		}
+
+		public async Task<int> SaveEmailTemplateShareOptionAsync(int idEmailTemplate, bool isShared,
+			IEnumerable<IntValue> sharedIdAppUsers, IEnumerable<SharingRule> sharingRules)
+		{
+			return await _templatesDAL.SaveEmailTemplateShareOptionAsync(
+				_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext, 
+				idEmailTemplate, isShared,
 				Mapper.Map<IEnumerable<IntValueInfo>>(sharedIdAppUsers),
 				Mapper.Map<IEnumerable<SharingRuleInfo>>(sharingRules));
 		}
@@ -83,8 +101,15 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 		public async Task<ShareOption> GetTemplateShareOptionAsync(int idAppUser, int idTemplate)
 		{
 			var result = await _templatesDAL.GetTemplateShareOptionAsync(
-				_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext,
-				idTemplate);
+				_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext, idTemplate);
+
+			return Mapper.Map<ShareOption>(result);
+		}
+
+		public async Task<ShareOption> GetEmailTemplateShareOptionAsync(int idAppUser, int idEmailTemplate)
+		{
+			var result = await _templatesDAL.GetEmailTemplateShareOptionAsync(
+				_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext, idEmailTemplate);
 
 			return Mapper.Map<ShareOption>(result);
 		}
@@ -92,8 +117,15 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 		public async Task<IEnumerable<SharingRule>> GetTemplateSharingRulesAsync(int idTemplate)
 		{
 			var result = await _templatesDAL.GetTemplateSharingRulesAsync(
-				_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext,
-				idTemplate);
+				_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext, idTemplate);
+
+			return Mapper.Map<IEnumerable<SharingRule>>(result);
+		}
+
+		public async Task<IEnumerable<SharingRule>> GetEmailTemplateSharingRulesAsync(int idEmailTemplate)
+		{
+			var result = await _templatesDAL.GetEmailTemplateSharingRulesAsync(
+				_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext, idEmailTemplate);
 
 			return Mapper.Map<IEnumerable<SharingRule>>(result);
 		}
@@ -102,27 +134,84 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var template = Mapper.Map<Template>(await _templatesDAL.GetTemplateByIdAsync(idTemplate, user.CurrentContext.IdAppUserContext));
+			var template = Mapper.Map<Template>(await _templatesDAL.GetTemplateByIdAsync(
+				user.CurrentContext.IdAppUserContext, idTemplate));
 			if (template != null)
 			{
-				template.DateUpdated = _timeZoneBL.ConvertToLocalDateTime(template.DateUpdated, user.UTCOffsetMinutes) ?? template.DateUpdated;
+				template.DateUpdated = _timeZoneBL.ConvertToLocalDateTime(template.DateUpdated,
+					user.UTCOffsetMinutes) ?? template.DateUpdated;
 			}
 
 			return template;
 		}
 
-		public async Task<Tuple<IEnumerable<Template>, int>> GetTemplatesAsync(bool? forEmail, IEnumerable<IntValue> idTemplateTags, string searchTerm = null, int recordsFrom = 0, int recordsTo = 50)
+		public async Task<EmailTemplate> GetEmailTemplateByIdAsync(int idEmailTemplate)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var res = await _templatesDAL.GetTemplatesAsync(user.CurrentContext.IdAppUserContext, forEmail, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplateTags), searchTerm, recordsFrom, recordsTo);
+			var idAgents = new List<StringValueInfo>();
 
-			var templates = Mapper.Map<IEnumerable<Template>>(res.Item1);
-			templates.ToList().ForEach(item =>
+			if (_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableListingDocumentsSharing))
 			{
-				item.DateUpdated = _timeZoneBL.ConvertToLocalDateTime(item.DateUpdated, user.UTCOffsetMinutes) ?? item.DateUpdated;
+				var idListing = await _templatesDAL.GetIdListingByIdEmailTemplateAsync(idEmailTemplate);
+				if (!string.IsNullOrEmpty(idListing))
+				{
+					var idAgentsShared = (await _listingsBL.GetListingIdAgentsSharedAsync(idListing)).ToList();
+					idAgents = (idAgentsShared.Any()
+							? idAgentsShared
+							: new List<string>())
+						.Select(id => new StringValueInfo { Value = id }).ToList();
+				}
+			}
+
+			var emailTemplate = Mapper.Map<EmailTemplate>(await _templatesDAL.GetEmailTemplateByIdAsync(
+				user.CurrentContext.IdAppUserContext, idEmailTemplate, idAgents));
+
+			if (emailTemplate != null)
+			{
+				emailTemplate.DateModified = _timeZoneBL.ConvertDateTimeToString(
+					_timeZoneBL.ConvertToLocalDateTime(emailTemplate.DateModified, user.UTCOffsetMinutes),
+					DateFormat) ?? string.Empty;
+			}
+
+			return emailTemplate;
+		}
+
+		public async Task<Tuple<IEnumerable<Template>, int>> GetTemplatesAsync(bool? forEmail,
+			IEnumerable<IntValue> idTemplateTags, string searchTerm = null, int recordsFrom = 0, int recordsTo = 50)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var res = await _templatesDAL.GetTemplatesAsync(user.CurrentContext.IdAppUserContext, forEmail,
+				Mapper.Map<IEnumerable<IntValueInfo>>(idTemplateTags), searchTerm, recordsFrom, recordsTo);
+
+			var templates = Mapper.Map<IEnumerable<Template>>(res.Item1).ToList();
+			templates.ForEach(item =>
+			{
+				item.DateUpdated = _timeZoneBL.ConvertToLocalDateTime(item.DateUpdated, user.UTCOffsetMinutes) ??
+				                   item.DateUpdated;
 			});
 
 			return new Tuple<IEnumerable<Template>, int>(templates, res.Item2);
+		}
+
+		public async Task<Tuple<IEnumerable<EmailTemplate>, int>> GetEmailTemplatesAsync(int idEmailTemplateType = 20,
+			string searchTerm = null, bool? isShared = null, int? idEmailTemplateGroup = null, int recordsFrom = 0,
+			int recordsTo = 50)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _templatesDAL.GetEmailTemplatesAsync(user.CurrentContext.IdAppUserContext,
+				idEmailTemplateType, searchTerm, isShared, idEmailTemplateGroup, recordsFrom, recordsTo);
+
+			var emailTemplates = Mapper.Map<IEnumerable<EmailTemplate>>(result.Item1).ToList();
+			emailTemplates?.ForEach(emailTemplate =>
+			{
+				emailTemplate.DateModified = _timeZoneBL.ConvertDateTimeToString(
+					_timeZoneBL.ConvertToLocalDateTime(emailTemplate.DateModified, user.UTCOffsetMinutes),
+					DateFormat) ?? string.Empty;
+			});
+
+			return new Tuple<IEnumerable<EmailTemplate>, int>(emailTemplates, result.Item2);
 		}
 
 		public async Task<int> AddTemplateAsync(string name, string content, string documentMetaData, bool forPrint,
@@ -154,14 +243,16 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return Mapper.Map<IEnumerable<Template>>(await _templatesDAL.GetCrossMarketingWebsiteTemplatesAsync(user.CurrentContext.IdAppUserContext));
+			return Mapper.Map<IEnumerable<Template>>(
+				await _templatesDAL.GetCrossMarketingWebsiteTemplatesAsync(user.CurrentContext.IdAppUserContext));
 		}
 
 		public async Task<int> EnableCrossMarketingSettingForTemplatesAsync(IEnumerable<IntValue> idTemplates)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return await _templatesDAL.EnableCrossMarketingSettingForTemplatesAsync(user.CurrentContext.IdAppUserContext, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplates));
+			return await _templatesDAL.EnableCrossMarketingSettingForTemplatesAsync(
+				user.CurrentContext.IdAppUserContext, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplates));
 		}
 
 		public async Task<IEnumerable<TemplatesTags>> GetTemplatesTagsAsync()
@@ -169,47 +260,29 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			return Mapper.Map<IEnumerable<TemplatesTags>>(await _templatesDAL.GetTemplatesTagsAsync());
 		}
 
-		public async Task<Tuple<IEnumerable<EmailTemplate>, int>> GetEmailTemplatesAsync(int idEmailTemplateType = 20, string searchTerm = null, bool? isShared = null, int? idEmailTemplateGroup = null, int recordsFrom = 0, int recordsTo = 50)
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _templatesDAL.GetEmailTemplatesAsync(user.CurrentContext.IdAppUserContext, idEmailTemplateType, searchTerm, isShared, idEmailTemplateGroup, recordsFrom, recordsTo);
-
-			var emailTemplates = Mapper.Map<IEnumerable<EmailTemplate>>(result.Item1);
-
-			if (emailTemplates != null)
-				emailTemplates.ToList().ForEach(emailTemplate =>
-				{
-					emailTemplate.DateModified =
-					_timeZoneBL.ConvertDateTimeToString(
-						_timeZoneBL.ConvertToLocalDateTime(emailTemplate.DateModified, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
-				});
-
-			return new Tuple<IEnumerable<EmailTemplate>, int>(emailTemplates, result.Item2);
-		}
-
 		public async Task<IEnumerable<Theme>> GetThemesAsync(string section)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return Mapper.Map<IEnumerable<Theme>>(await _templatesDAL.GetThemesAsync(user.CurrentContext.IdAppUserContext, section));
+			return Mapper.Map<IEnumerable<Theme>>(await _templatesDAL.GetThemesAsync(
+				user.CurrentContext.IdAppUserContext, section));
 		}
 
-		public async Task<Tuple<IEnumerable<EmailTemplate>, int>> GetFavoriteTemplatesAsync(string searchTerm = null, int recordsFrom = 0, int recordsTo = 50)
+		public async Task<Tuple<IEnumerable<EmailTemplate>, int>> GetFavoriteTemplatesAsync(string searchTerm = null,
+			int recordsFrom = 0, int recordsTo = 50)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _templatesDAL.GetFavoriteTemplatesAsync(user.CurrentContext.IdAppUserContext, searchTerm, recordsFrom, recordsTo);
+			var result = await _templatesDAL.GetFavoriteTemplatesAsync(user.CurrentContext.IdAppUserContext, searchTerm,
+				recordsFrom, recordsTo);
 
-			var emailTemplates = Mapper.Map<IEnumerable<EmailTemplate>>(result.Item1);
-
-			if (emailTemplates != null)
-				emailTemplates.ToList().ForEach(emailTemplate =>
-				{
-					emailTemplate.DateModified =
-						_timeZoneBL.ConvertDateTimeToString(
-							_timeZoneBL.ConvertToLocalDateTime(emailTemplate.DateModified, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
-				});
+			var emailTemplates = Mapper.Map<IEnumerable<EmailTemplate>>(result.Item1).ToList();
+			emailTemplates?.ForEach(emailTemplate =>
+			{
+				emailTemplate.DateModified = _timeZoneBL.ConvertDateTimeToString(
+					_timeZoneBL.ConvertToLocalDateTime(emailTemplate.DateModified, user.UTCOffsetMinutes),
+					DateFormat) ?? string.Empty;
+			});
 
 			return new Tuple<IEnumerable<EmailTemplate>, int>(emailTemplates, result.Item2);
 		}
@@ -221,87 +294,32 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			return await _templatesDAL.SetFavoriteEmailTemplateAsync(user.IdAppUser, idEmailTemplate, isFavorite);
 		}
 
-		public async Task<EmailTemplate> GetEmailTemplateByIdAsync(int idEmailTemplate)
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-			var idAgents = new List<StringValueInfo>();
-
-			if (_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableListingDocumentsSharing))
-			{
-				var idlisting = await _templatesDAL.GetIdListingByIdEmailTemplateAsync(idEmailTemplate);
-				if (!String.IsNullOrEmpty(idlisting))
-				{
-					var idAgentsShared = await _listingsBL.GetListingIdAgentsSharedAsync(idlisting);
-					idAgents = (idAgentsShared != null && idAgentsShared.Any() ? idAgentsShared : new List<String>()).Select(id => new StringValueInfo { Value = id }).ToList();
-				}
-
-			}
-			
-			var emailTemplate = Mapper.Map<EmailTemplate>(await _templatesDAL.GetEmailTemplateByIdAsync(idEmailTemplate, user.CurrentContext.IdAppUserContext, idAgents));
-
-			if (emailTemplate != null)
-				emailTemplate.DateModified =
-					_timeZoneBL.ConvertDateTimeToString(
-						_timeZoneBL.ConvertToLocalDateTime(emailTemplate.DateModified, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
-
-			return emailTemplate;
-		}
-
 		public async Task<IEnumerable<string>> GetEmailSubjectInvalidTermsAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return Mapper.Map<IEnumerable<string>>(
-				await _templatesDAL.GetEmailSubjectInvalidTermsAsync(user.CurrentContext.IdAppUserContext));
-		}
-
-
-		public async Task<bool> UpdateEmailTemplateAsync(int idEmailTemplate, string name, int? idEmailTemplateGroup, string defaultCC, string defaultBCC, string defaultFrom, string subject, string body, string useTemplateStudio, string additionalData = null, string socialMediaShareImageUrl = null)
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-			var idAgents = new List<StringValueInfo>();
-
-			if (_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableListingDocumentsSharing))
-			{
-				var idlisting = await _templatesDAL.GetIdListingByIdEmailTemplateAsync(idEmailTemplate);
-				if (!String.IsNullOrEmpty(idlisting))
-				{
-					var idAgentsShared = await _listingsBL.GetListingIdAgentsSharedAsync(idlisting);
-					idAgents = (idAgentsShared != null && idAgentsShared.Any() ? idAgentsShared : new List<String>()).Select(id => new StringValueInfo { Value = id }).ToList();
-				}
-
-			}
-			return await _templatesDAL.UpdateEmailTemplateAsync(idEmailTemplate, name, idEmailTemplateGroup, defaultCC, defaultBCC, defaultFrom, subject, body, useTemplateStudio, additionalData, socialMediaShareImageUrl, user.CurrentContext.IdAppUserContext, idAgents) > 0;
+			return Mapper.Map<IEnumerable<string>>(await _templatesDAL.GetEmailSubjectInvalidTermsAsync(
+				user.CurrentContext.IdAppUserContext));
 		}
 
 		public async Task<string> GetTemplateFooterHtmlAsync()
 		{
-
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _templatesDAL.GetTemplateFooterHtmlAsync(user.CurrentContext.IdAppUserContext);
 
+			return await _templatesDAL.GetTemplateFooterHtmlAsync(user.CurrentContext.IdAppUserContext);
 		}
 
-		public async Task<int> AddEmailTemplateAsync(
-			string name,
-			int idEmailTemplateGroup,
-			string defaultCC,
-			string defaultBCC,
-			string useTemplateStudio,
-			string subject,
-			string body,
-			int idEmailTemplateType,
-			int? noOfPages,
-			string idListing,
-			string additionalData,
-			string socialMediaShareImageUrl,
+		public async Task<int> AddEmailTemplateAsync(string name, int idEmailTemplateGroup, string defaultCC,
+			string defaultBCC, string useTemplateStudio, string subject, string body, int idEmailTemplateType,
+			int? noOfPages, string idListing, string additionalData, string socialMediaShareImageUrl,
 			string sourceTemplateId)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _templatesDAL.AddEmailTemplateAsync(user.CurrentContext.IdAccountGroup, 
-				user.CurrentContext.IdAccount, 
-				user.IdAppUser, 
-				user.CurrentContext.IdAgent, 
+
+			return await _templatesDAL.AddEmailTemplateAsync(user.CurrentContext.IdAccountGroup,
+				user.CurrentContext.IdAccount,
+				user.IdAppUser,
+				user.CurrentContext.IdAgent,
 				name,
 				idEmailTemplateGroup,
 				defaultCC,
@@ -315,6 +333,31 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 				additionalData,
 				socialMediaShareImageUrl,
 				sourceTemplateId);
+		}
+
+		public async Task<bool> UpdateEmailTemplateAsync(int idEmailTemplate, string name, int? idEmailTemplateGroup,
+			string defaultCC, string defaultBCC, string defaultFrom, string subject, string body,
+			string useTemplateStudio, string additionalData = null, string socialMediaShareImageUrl = null)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var idAgents = new List<StringValueInfo>();
+
+			if (_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableListingDocumentsSharing))
+			{
+				var idListing = await _templatesDAL.GetIdListingByIdEmailTemplateAsync(idEmailTemplate);
+				if (!string.IsNullOrEmpty(idListing))
+				{
+					var idAgentsShared = (await _listingsBL.GetListingIdAgentsSharedAsync(idListing)).ToList();
+					idAgents = (idAgentsShared.Any()
+							? idAgentsShared
+							: new List<string>())
+						.Select(id => new StringValueInfo { Value = id }).ToList();
+				}
+			}
+
+			return await _templatesDAL.UpdateEmailTemplateAsync(idEmailTemplate, name, idEmailTemplateGroup, defaultCC,
+				defaultBCC, defaultFrom, subject, body, useTemplateStudio, additionalData, socialMediaShareImageUrl,
+				user.CurrentContext.IdAppUserContext, idAgents) > 0;
 		}
 	}
 }

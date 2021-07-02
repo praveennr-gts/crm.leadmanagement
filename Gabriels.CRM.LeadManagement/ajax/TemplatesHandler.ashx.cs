@@ -21,8 +21,12 @@ namespace LeadManagement.ajax
 		private const string GetTemplateDrafts = "GetTemplateDrafts";
 		private const string SaveTemplateDraft = "SaveTemplateDraft";
 		private const string DeleteTemplateDrafts = "DeleteTemplateDrafts";
+
 		private const string GetTemplateShareOption = "GetTemplateShareOption";
 		private const string SetTemplateShareOption = "SetTemplateShareOption";
+		private const string GetEmailTemplateShareOption = "GetEmailTemplateShareOption";
+		private const string SetEmailTemplateShareOption = "SetEmailTemplateShareOption";
+
 		private const string GetTemplateById = "GetTemplateById";
 		private const string GetTemplates = "GetTemplates";
 		private const string GetTemplatesTags = "GetTemplatesTags";
@@ -113,9 +117,8 @@ namespace LeadManagement.ajax
 						};
 					}
 
-					var shareOption = await TemplatesBL.GetTemplateShareOptionAsync(
-						currentUser.IdAppUser, idTemplate.Value);
-
+					var shareOption = await TemplatesBL.GetTemplateShareOptionAsync(currentUser.IdAppUser,
+						idTemplate.Value);
 					var sharingRules = (await TemplatesBL.GetTemplateSharingRulesAsync(idTemplate.Value)).ToList();
 					if (sharingRules.Any())
 					{
@@ -159,9 +162,8 @@ namespace LeadManagement.ajax
 					}
 
 					var shareType = (ShareType) isShared;
-
-					var idAppUsers =
-						HelperMethods.ConvertFromObjectToIntValueList(ActionParameters.GetObject("sharedIdAppUsers"));
+					var idAppUsers = HelperMethods.ConvertFromObjectToIntValueList(
+						ActionParameters.GetObject("sharedIdAppUsers"));
 					if (idAppUsers == null)
 					{
 						return new ProcessActionResult
@@ -171,7 +173,7 @@ namespace LeadManagement.ajax
 						};
 					}
 
-					List<SharingRule> sharingRules = new List<SharingRule>();
+					var sharingRules = new List<SharingRule>();
 					if (shareType == ShareType.ByRules)
 					{
 						var rulesPresent = ActionParameters.Exists("sharingRules");
@@ -181,29 +183,140 @@ namespace LeadManagement.ajax
 						{
 							foreach (Dictionary<string, object> rule in rules)
 							{
-								var tsr = new SharingRule();
+								var tempSharingRule = new SharingRule();
 
-								int.TryParse(Convert.ToString(rule["Id"]), out int t);
-								tsr.Id = t;
+								int.TryParse(Convert.ToString(rule["Id"]), out var t);
+								tempSharingRule.Id = t;
 
 								int.TryParse(Convert.ToString(rule["IdRegion"]), out t);
-								tsr.IdRegion = t;
-								tsr.RegionName = Convert.ToString(rule["RegionName"]);
+								tempSharingRule.IdRegion = t;
+								tempSharingRule.RegionName = Convert.ToString(rule["RegionName"]);
 
 								int.TryParse(Convert.ToString(rule["IdAccount"]), out t);
-								tsr.IdAccount = t;
-								tsr.AccountName = Convert.ToString(rule["AccountName"]);
+								tempSharingRule.IdAccount = t;
+								tempSharingRule.AccountName = Convert.ToString(rule["AccountName"]);
 
 								int.TryParse(Convert.ToString(rule["IdRole"]), out t);
-								tsr.IdRole = t;
-								tsr.RoleName = Convert.ToString(rule["RoleName"]);
+								tempSharingRule.IdRole = t;
+								tempSharingRule.RoleName = Convert.ToString(rule["RoleName"]);
 
-								sharingRules.Add(tsr);
+								sharingRules.Add(tempSharingRule);
 							}
 						}
 					}
 
-					var result = await TemplatesBL.SaveTemplateShareOptionAsync(idTemplate.Value,
+					var result = await TemplatesBL.SaveTemplateShareOptionAsync(idTemplate.Value, isShared.Equals(0),
+						idAppUsers, sharingRules);
+
+					return new ProcessActionResult
+					{
+						Status = result > 0,
+						Message = "Success"
+					};
+				}
+
+				case GetEmailTemplateShareOption:
+				{
+					var idEmailTemplate = ActionParameters.GetIntOrNull("idEmailTemplate");
+					if (idEmailTemplate == null)
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Invalid 'idEmailTemplate' parameter."
+						};
+					}
+
+					var shareOption = await TemplatesBL.GetEmailTemplateShareOptionAsync(currentUser.IdAppUser,
+						idEmailTemplate.Value);
+					var sharingRules = (await TemplatesBL.GetEmailTemplateSharingRulesAsync(idEmailTemplate.Value))
+						.ToList();
+					if (sharingRules.Any())
+					{
+						shareOption.Type = ShareType.ByRules;
+					}
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Message = "Success",
+						Data = new {shareOption, sharingRules}
+					};
+				}
+
+				case SetEmailTemplateShareOption:
+				{
+					var idEmailTemplate = ActionParameters.GetIntOrNull("idEmailTemplate");
+					if (idEmailTemplate == null)
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Invalid 'idEmailTemplate' parameter."
+						};
+					}
+
+					var isShared = ActionParameters.GetIntOrNull("isShared");
+					/* isShared should have one of these values:
+					 *		0 - for public template,
+					 *		1 - for private template,
+					 *		2 - for custom shared template with agents,
+					 *		3 - for custom shared template by rules
+					 */
+					if (isShared == null || !Enum.IsDefined(typeof(ShareType), isShared))
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Invalid 'isShared' parameter."
+						};
+					}
+
+					var shareType = (ShareType) isShared;
+					var idAppUsers = HelperMethods.ConvertFromObjectToIntValueList(
+						ActionParameters.GetObject("sharedIdAppUsers"));
+					if (idAppUsers == null)
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Invalid 'sharedIdAppUsers' parameter."
+						};
+					}
+
+					var sharingRules = new List<SharingRule>();
+					if (shareType == ShareType.ByRules)
+					{
+						var rulesPresent = ActionParameters.Exists("sharingRules");
+						var rules = (ArrayList) (rulesPresent ? ActionParameters.GetObject("sharingRules") : null);
+
+						if (rules != null)
+						{
+							foreach (Dictionary<string, object> rule in rules)
+							{
+								var tempSharingRule = new SharingRule();
+
+								int.TryParse(Convert.ToString(rule["Id"]), out var t);
+								tempSharingRule.Id = t;
+
+								int.TryParse(Convert.ToString(rule["IdRegion"]), out t);
+								tempSharingRule.IdRegion = t;
+								tempSharingRule.RegionName = Convert.ToString(rule["RegionName"]);
+
+								int.TryParse(Convert.ToString(rule["IdAccount"]), out t);
+								tempSharingRule.IdAccount = t;
+								tempSharingRule.AccountName = Convert.ToString(rule["AccountName"]);
+
+								int.TryParse(Convert.ToString(rule["IdRole"]), out t);
+								tempSharingRule.IdRole = t;
+								tempSharingRule.RoleName = Convert.ToString(rule["RoleName"]);
+
+								sharingRules.Add(tempSharingRule);
+							}
+						}
+					}
+
+					var result = await TemplatesBL.SaveTemplateShareOptionAsync(idEmailTemplate.Value,
 						isShared.Equals(0), idAppUsers, sharingRules);
 
 					return new ProcessActionResult
@@ -651,6 +764,7 @@ namespace LeadManagement.ajax
 						}
 					};
 				}
+
 				case GetTemplateFooterHtml:
 				{
 					var result = await TemplatesBL.GetTemplateFooterHtmlAsync();
