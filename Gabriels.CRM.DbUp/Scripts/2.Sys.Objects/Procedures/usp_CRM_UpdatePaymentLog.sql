@@ -1,5 +1,3 @@
-GO
-
 SET ANSI_NULLS ON
 GO
 
@@ -20,6 +18,7 @@ BEGIN
 	DECLARE @IdRole INT
 		,@IdAppUser INT
 		,@RoleName VARCHAR(200)
+		,@IdListing VARCHAR(30)
 
 	UPDATE Payments_Logs
 	SET InvoiceId = ISNULL(@InvoiceId, InvoiceId)
@@ -28,6 +27,10 @@ BEGIN
 		,PaymentStatus = ISNULL(@PaymentStatus, PaymentStatus)
 		,AdditionalInfo = ISNULL(@AdditionalInfo, AdditionalInfo)
 		,DateUpdated = GETDATE()
+	WHERE StripeSessionId = @StripeSessionId
+
+	SELECT @IdListing = ISNULL(IdListing, '')
+	FROM Payments_Logs
 	WHERE StripeSessionId = @StripeSessionId
 
 	IF @PaymentStatus = 'paid'
@@ -41,6 +44,11 @@ BEGIN
 		UPDATE PropertyWebsiteRequest
 		SET ProcessStatus = 0
 		WHERE StripeSessionId = @StripeSessionId
+			AND ProcessStatus = - 2
+
+		UPDATE Listing_PropertyWebsite
+		SET ProcessStatus = 0
+		WHERE IdListing = @IdListing
 			AND ProcessStatus = - 2
 
 		IF ISNULL(@IdRole, 0) <> 0
@@ -63,7 +71,6 @@ BEGIN
 		END
 	END
 END
-
 GO
 
 GRANT EXEC
