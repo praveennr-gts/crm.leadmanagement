@@ -925,7 +925,8 @@ namespace LeadManagement.ajax
 							ActionParameters.GetString("Video", "[]"), typeof(List<ProfileVideo>)),
 						youtubeUrl: ActionParameters.GetString("YoutubeUrl"),
 						vimeoUrl: ActionParameters.GetString("VimeoUrl"),
-						pinterestUrl: ActionParameters.GetString("PinterestUrl"));
+						pinterestUrl: ActionParameters.GetString("PinterestUrl"),
+						utcOffsetMinutes: ActionParameters.GetIntOrNull("UTCOffsetMinutes"));
 					
 					var message = "Error Updating Profile";
 					if (status)
@@ -1430,7 +1431,8 @@ namespace LeadManagement.ajax
 				Neighborhood = user.Neighborhood,
 				Zip = user.Zip,
 				HomePhone = user.HomePhone,
-				Fax = user.Fax
+				Fax = user.Fax,
+				UTCOffsetMinutes = user.UTCOffsetMinutes
 			};
 		}
 	}
