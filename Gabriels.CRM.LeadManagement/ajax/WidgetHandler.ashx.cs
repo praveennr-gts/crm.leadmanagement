@@ -4,6 +4,8 @@ using System.Net;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.CustomWidgets;
+using System.Linq;
 
 namespace LeadManagement.ajax
 {
@@ -16,7 +18,7 @@ namespace LeadManagement.ajax
         internal const string UpdateWidget = "UpdateWidget";
 
         private const string Detail = "Detail";
-
+        public ICustomWidgetBL CustomWidgetBL { get; set; }
 #pragma warning disable 1998
         public override async Task<ProcessActionResult> GetActionResult(string action)
 #pragma warning restore 1998
@@ -25,7 +27,7 @@ namespace LeadManagement.ajax
             {
                 case ViewAll:
                 {
-                    var widgets = CustomWidgetController.GetCustomWidgetConfigurations();
+                    var widgets = await CustomWidgetBL.GetCustomWidgetConfigurationsAsnyc();
                     return new ProcessActionResult
                     {
                         Status = true,
@@ -45,8 +47,7 @@ namespace LeadManagement.ajax
                         break;
                     }
 
-                    var widget = CustomWidgetController.GetCustomWidgetByIdWidgetTemplate(
-                        ActionParameters.GetInt("IdCustomWidgetTemplate"));
+                    var widget = await CustomWidgetBL.GetCustomWidgetByIdWidgetTemplateAsnyc(ActionParameters.GetInt("IdCustomWidgetTemplate"));
 
                     return new ProcessActionResult
                     {
@@ -63,7 +64,7 @@ namespace LeadManagement.ajax
                         break;
                     }
 
-                    var status = CustomWidgetController.UpdateCustomWidgetbyId(
+                    var status = await CustomWidgetBL.UpdateCustomWidgetbyIdAsync(
                         ActionParameters.GetInt("IdCustomWidget"),
                         ActionParameters.GetString("WidgetConfiguration"));
 
