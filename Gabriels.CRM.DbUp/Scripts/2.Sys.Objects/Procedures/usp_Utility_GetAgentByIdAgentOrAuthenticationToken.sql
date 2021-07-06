@@ -107,6 +107,7 @@ BEGIN
 		,@OfficePhone [nvarchar](200)
 		,@HomePhone [nvarchar](200)
 		,@Fax [nvarchar](200)
+		,@UTCOffsetMinutes INT = NULL
 
 	------------------------------------------------------------------------------------------------  
 	-- Get User  
@@ -147,6 +148,7 @@ BEGIN
 		,@OfficePhone = AUP.OfficePhone
 		,@HomePhone = AUP.HomePhone
 		,@Fax = AUP.Fax
+		,@UTCOffsetMinutes = c.UTCOffsetMinutes
 	FROM dbo.AppUser a WITH (NOLOCK)
 	INNER JOIN AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser AND 1=CASE WHEN ac.IsActive=1 THEN 1 ELSE ac.IsDefault END
 	LEFT JOIN dbo.AppUser_ProfileInfo b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
@@ -578,6 +580,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,OfficePhone = ISNULL(@OfficePhone,'') 
 				,HomePhone = ISNULL(@HomePhone,'') 
 				,Fax = ISNULL(@Fax,'') 
+				,UTCOffsetMinutes = ISNULL(@UTCOffsetMinutes,'')
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
@@ -730,7 +733,8 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,MobilePhone = @MobilePhone
 				,OfficePhone = @OfficePhone 
 				,HomePhone = @HomePhone 
-				,Fax = @Fax 
+				,Fax = @Fax
+				,UTCOffsetMinutes = ISNULL(@UTCOffsetMinutes,'')			
 
 				SELECT IdAppUser 
 					,[IdAppUserProfileVideo] 
