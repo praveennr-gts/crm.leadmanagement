@@ -108,6 +108,7 @@ BEGIN
 		,@HomePhone [nvarchar](200)
 		,@Fax [nvarchar](200)
 		,@UTCOffsetMinutes INT = NULL
+		,@UTCOffsetMinutes_Client INT = NULL
 
 	------------------------------------------------------------------------------------------------  
 	-- Get User  
@@ -215,6 +216,7 @@ BEGIN
 
 	SELECT @TemplateHeaderLogo = ISNULL(@TemplateHeaderLogo, TemplateHeaderLogo)
 		,@FeatureConfiguration = ISNULL(Configuration, '')
+		,@UTCOffsetMinutes_Client = UTCOffsetMinutes
 	FROM dbo.Configuration_Feature WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND (
@@ -580,7 +582,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,OfficePhone = ISNULL(@OfficePhone,'') 
 				,HomePhone = ISNULL(@HomePhone,'') 
 				,Fax = ISNULL(@Fax,'') 
-				,UTCOffsetMinutes = ISNULL(@UTCOffsetMinutes,'')
+				,UTCOffsetMinutes = COALESCE(@UTCOffsetMinutes,@UTCOffsetMinutes_Client)
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
@@ -734,7 +736,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,OfficePhone = @OfficePhone 
 				,HomePhone = @HomePhone 
 				,Fax = @Fax
-				,UTCOffsetMinutes = ISNULL(@UTCOffsetMinutes,'')			
+				,UTCOffsetMinutes = COALESCE(@UTCOffsetMinutes,@UTCOffsetMinutes_Client)			
 
 				SELECT IdAppUser 
 					,[IdAppUserProfileVideo] 
