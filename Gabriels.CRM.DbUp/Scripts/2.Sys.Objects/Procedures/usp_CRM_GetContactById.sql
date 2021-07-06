@@ -230,19 +230,19 @@ BEGIN
 			,IdLead = COALESCE(d.IdLead, e.IdLead, - 1)
 			,IdContactStatus = a.IdContactStatus
 			,SubscribedToEmails = a.SubscribedToEmails
-			,(
-				SELECT STUFF(',' + (
+			,STUFF(
+				(SELECT ',' + (
 							CASE 
 								WHEN ISNULL(IdAgent, '') <> ''
 									THEN CAST(IdAgent AS VARCHAR)
 								ELSE 'from-company'
 								END
-							), 1, 1, '')
+							)
 				FROM Configuration_UnsubscribedEmails
 				WHERE IdWebsite = @IdWebsite
 					AND Email = cee.Email
 				FOR XML PATH('')
-				) AS UnsubscribedFrom
+				),1,1,'') AS UnsubscribedFrom
 			,a.Title
 			,a.Birthday
 			,a.Anniversary

@@ -40,6 +40,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_CreatePocketListing] @IdAppUserCont
 	,@OpenHouseDate NVARCHAR(300) = NULL
 	,@OpenHouseDate2 NVARCHAR(300) = NULL
 	,@UnitAptId NVARCHAR(300) = NULL
+	,@BuiltYear INT = NULL
 AS
 BEGIN
 	DECLARE @AccountHierarchy NVARCHAR(200)
@@ -114,6 +115,7 @@ BEGIN
 		,OpenHouseDate
 		,OpenHouseDate2
 		,UnitAptId
+		,BuiltYear
 		)
 	VALUES (
 		@IdAccountGroup
@@ -158,6 +160,7 @@ BEGIN
 		,@OpenHouseDate
 		,@OpenHouseDate2
 		,@UnitAptId
+		,ISNULL(@BuiltYear,'')
 		)
 
 	SELECT SCOPE_IDENTITY() AS IdListing

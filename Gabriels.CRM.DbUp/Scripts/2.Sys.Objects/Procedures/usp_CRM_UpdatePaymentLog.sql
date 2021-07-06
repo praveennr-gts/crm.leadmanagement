@@ -18,6 +18,7 @@ BEGIN
 	DECLARE @IdRole INT
 		,@IdAppUser INT
 		,@RoleName VARCHAR(200)
+		,@IdListing VARCHAR(30)
 
 	UPDATE Payments_Logs
 	SET InvoiceId = ISNULL(@InvoiceId, InvoiceId)
@@ -28,6 +29,10 @@ BEGIN
 		,DateUpdated = GETDATE()
 	WHERE StripeSessionId = @StripeSessionId
 
+	SELECT @IdListing = ISNULL(IdListing, '')
+	FROM Payments_Logs
+	WHERE StripeSessionId = @StripeSessionId
+
 	IF @PaymentStatus = 'paid'
 	BEGIN
 		SELECT @IdAppUser = IdAppUser
@@ -35,6 +40,16 @@ BEGIN
 		FROM Payments_Logs a
 		INNER JOIN Configuration_PaymentTypes b ON a.IdPaymentType = b.IdPaymentType
 		WHERE StripeSessionId = @StripeSessionId
+
+		UPDATE PropertyWebsiteRequest
+		SET ProcessStatus = 0
+		WHERE StripeSessionId = @StripeSessionId
+			AND ProcessStatus = - 2
+
+		UPDATE Listing_PropertyWebsite
+		SET ProcessStatus = 0
+		WHERE IdListing = @IdListing
+			AND ProcessStatus = - 2
 
 		IF ISNULL(@IdRole, 0) <> 0
 		BEGIN

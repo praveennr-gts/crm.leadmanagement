@@ -32,6 +32,9 @@ BEGIN
 		,@LeadSource VARCHAR(200)
 		,@AccountHierarchy NVARCHAR(200)
 		,@IdAppUserContext INT
+		,@ClientIdAccount INT
+		,@IdWebsite INT
+		,@CheckCorpIdWebsite BIT = 0
 
 	SELECT @LeadSource = b.NAME
 	FROM Configuration_LeadTypes a
@@ -101,6 +104,19 @@ BEGIN
 		SET @IdEventType = 80
 	SET @AccountHierarchy = [dbo].[udf_CRM_GetAccountHierarchy](@IdAccountGroup, @PrimaryAccount)
 
+	SET @IdWebsite = (
+		SELECT TOP 1 ClientIdWebSite
+		FROM Cache_ParentAccounts
+		WHERE IdAccountgroup = @IdAccountGroup
+			AND IdAccount = @PrimaryAccount
+		)
+
+	IF (@IdWebsite = 170 AND @IdLeadType = 10 AND @RecordType = 1)
+	BEGIN
+		SET @ClientIdAccount = 170
+		SET @CheckCorpIdWebsite = 1
+	END
+
 	--------------------------------------------
 	-- Get Email Template
 	--------------------------------------------
@@ -111,7 +127,7 @@ BEGIN
 	INNER JOIN dbo.EmailTemplate c WITH (NOLOCK) ON a.IdEmailTemplate = c.IdEmailTemplate
 	WHERE a.IdEventType = @IdEventType -- New Web Lead
 		AND (
-			a.IdAccount = @PrimaryAccount
+			a.IdAccount = CASE WHEN (@CheckCorpIdWebsite = 1) THEN @ClientIdAccount ELSE @PrimaryAccount END
 			OR a.IdAccount = 0
 			)
 		AND a.IdAccountGroup = @IdAccountGroup
@@ -132,6 +148,7 @@ BEGIN
 				@IdAccountGroup = 170
 				AND @PrimaryAccount = 82278
 				)
+			OR @CheckCorpIdWebsite = 1
 			)
 	BEGIN
 		--------------------------------------------

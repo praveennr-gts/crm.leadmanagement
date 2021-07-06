@@ -20,5 +20,6 @@
 		public string AdminV4SSOUrl { get; set; }
 		public int UTCOffSetMinutes { get; set; }
 		public string WebsiteURL { get; set; }
+		public string StripeUrl { get; set; }
 	}
 }

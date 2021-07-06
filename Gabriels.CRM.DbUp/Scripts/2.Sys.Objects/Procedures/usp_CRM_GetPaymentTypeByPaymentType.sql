@@ -7,11 +7,11 @@ GO
 CREATE
 	OR
 
-ALTER PROCEDURE usp_CRM_GetPaymentTypeByPaymentType @IdPaymentType INT
+ALTER PROCEDURE usp_CRM_GetPaymentTypeByPaymentType @PaymentType VARCHAR(100)
 AS
 BEGIN
 	SELECT * FROM Configuration_PaymentTypes 
-	WHERE IdPaymentType = @IdPaymentType
+	WHERE PaymentType = @PaymentType
 	
 END
 GO
