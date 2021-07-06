@@ -12,6 +12,9 @@ BEGIN
 		,@ImageHeight INT
 		,@ImageWidth INT
 		,@AccessToken NVARCHAR(500)
+		,@WebsiteURL NVARCHAR(300)
+		,@WebsiteThemeName NVARCHAR(300)
+		,@CheckforEnableFlag BIT = 0
 
 	SELECT @IdCampaign = IdCampaign
 	FROM dbo.Campaign_MassEmail
@@ -37,6 +40,35 @@ BEGIN
 			AND b.IdAccount = cp.IdAccount
 		WHERE b.IdAccountGroup = ISNULL(a.IdAccountGroup, b.IdAccountGroup)
 			AND a.IdCampaign = @IdCampaign
+
+		IF EXISTS (
+			SELECT 1
+			FROM Configuration_Feature
+			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'hasViewInBrowserResourceOverride') = 'true'
+				AND IdAccountGroup = @IdAccountgroup
+				AND (
+					IdAccount = @IdAccount
+					OR IdAccount = 0
+					)
+				)
+			BEGIN
+				SET @CheckforEnableFlag = 1
+			END
+
+		SET @WebsiteURL = (
+				SELECT TOP 1 WebsiteURL
+				FROM Configuration_AccountGroupCRMUrlAssociation
+				WHERE IdAccountGroup = @IdAccountGroup
+					AND (
+						IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+						OR IdAccount = 0
+						)
+				)
+		SET @WebsiteThemeName = (
+				SELECT TOP 1 ThemeName
+				FROM Configuration_Website_Settings
+				WHERE IdWebsite = @IdWebsite
+				)
 
 		DECLARE @Disclaimer VARCHAR(1000)
 
@@ -66,6 +98,8 @@ BEGIN
 			,@ImageWidth AS ImageWidth
 			,@AccessToken AS AccessToken
 			,@IdWebsite AS IdWebsite
+			,ISNULL(@WebsiteURL,'') AS DomainName
+			,CASE WHEN (@CheckforEnableFlag = 1) THEN ISNULL(@WebsiteThemeName,'default') ELSE 'default' END AS ThemeName
 		FROM dbo.Campaign_MassEmail
 		WHERE PublicAccessToken = @PublicAccessToken
 	END
