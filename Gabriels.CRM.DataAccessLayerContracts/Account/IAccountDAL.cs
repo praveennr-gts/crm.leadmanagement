@@ -50,7 +50,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 			string agentTitle, string agentLogo, string bio, string address1, string address2, string country,
 			string state, string city, string neighborhood, string zip, string officePhone, string homePhone,
 			string fax, string secondaryEmail, IList<ProfileVideoInfo> videosInfo, string youtubeUrl, string vimeoUrl,
-			string pinterestUrl);
+			string pinterestUrl, int? utcOffsetMinutes);
 
 		Task SetHelpVisibility(int idAppUser, bool confluenceHelpEnabled);
 
