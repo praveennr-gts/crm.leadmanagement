@@ -4,7 +4,8 @@
 	SET QUOTED_IDENTIFIER ON
 	GO
 
-	CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] @Email VARCHAR(500) = NULL
+	CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] --@Email='1234@gmail.com',@UTCOffsetMinutes=-360
+		@Email VARCHAR(500) = NULL
 		,@Password VARCHAR(500) = NULL
 		,@AuthenticationToken VARCHAR(500) = NULL
 		,@FacebookUrl VARCHAR(500) = NULL
@@ -91,6 +92,7 @@
 		,@HomePhone [nvarchar](200) = NULL
 		,@Fax [nvarchar](200) = NULL
 		,@ProfileVideos ProfileVideoTVP READONLY
+		,@UTCOffsetMinutes INT = NULL
 	AS
 	BEGIN
 		DECLARE @IdAppUser INT
@@ -248,6 +250,31 @@
 					,@ProfileRoundelImageUrl
 					)
 		END
+		
+		IF ISNULL(@UTCOffsetMinutes, '') <> ''
+			BEGIN
+				IF EXISTS (
+						SELECT TOP 1 1
+						FROM dbo.AppUser_Features(NOLOCK)
+						WHERE IdAppUser = @IdAppUser
+						)
+				BEGIN
+					UPDATE AppUser_Features
+					SET UTCOffsetMinutes = @UTCOffsetMinutes
+					WHERE IdAppUser = @IdAppUser
+				END
+				ELSE
+				BEGIN
+					INSERT INTO AppUser_Features (
+						IdAppUser
+						,UTCOffsetMinutes
+						)
+					VALUES (
+						@IdAppUser
+						,@UTCOffsetMinutes
+						)
+				END
+			END
 
 		IF ISNULL(@IdAppUser, '') <> ''
 		BEGIN
