@@ -251,7 +251,7 @@
 					)
 		END
 		
-		IF ISNULL(@UTCOffsetMinutes, '') <> ''
+		IF @UTCOffsetMinutes IS NOT NULL
 			BEGIN
 				IF EXISTS (
 						SELECT TOP 1 1
