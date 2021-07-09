@@ -640,5 +640,150 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			Assert.IsNotNull(result);
 		}
 
+		[Test]
+		public async Task Test_MoveEmailTemplateGroupAsync()
+		{
+			//Arrange
+			var templatesDAL = new Mock<ITemplatesDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			templatesDAL.Setup(dal => dal.MoveEmailTemplateGroupAsync(It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult<int>(1));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+			  .Returns(new ApplicationUser
+			  {
+				  CurrentContext = new Context { IdAppUserContext = 1 }
+			  });
+
+			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await templatesBL.MoveEmailTemplateGroupAsync(It.IsAny<string>(), It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetEmailTemplateListingSectionAsync()
+		{
+			//Arrange
+			var templatesDAL = new Mock<ITemplatesDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			templatesDAL.Setup(dal => dal.GetEmailTemplateListingSectionAsync())
+			.Returns(Task.FromResult<IEnumerable<TemplateListingSectionInfo>>(new List<TemplateListingSectionInfo>()));
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+			  .Returns(new ApplicationUser
+			  {
+				  CurrentContext = new Context { IdAppUserContext = 1 }
+			  });
+
+			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await templatesBL.GetEmailTemplateListingSectionAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetEmailTemplateGroupsAsync()
+		{
+			//Arrange
+			var templatesDAL = new Mock<ITemplatesDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			templatesDAL.Setup(dal => dal.GetEmailTemplateGroupsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>()))
+			.Returns(Task.FromResult<List<KeyValuePair<string, int>>>(new List<KeyValuePair<string, int>>()));
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+			  .Returns(new ApplicationUser
+			  {
+				  CurrentContext = new Context { IdAppUserContext = 1 }
+			  });
+
+			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await templatesBL.GetEmailTemplateGroupsAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_AddEventTemplateAssociationAsync()
+		{
+			//Arrange
+			var templatesDAL = new Mock<ITemplatesDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			templatesDAL.Setup(dal => dal.AddEventTemplateAssociationAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>())).
+				Returns(Task.FromResult<int>(1));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+			  .Returns(new ApplicationUser
+			  {
+				  CurrentContext = new Context { IdAppUserContext = 1 }
+			  });
+
+			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await templatesBL.AddEventTemplateAssociationAsync(It.IsAny<int>(), It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetEventTemplateAssociationsAsync()
+		{
+			//Arrange
+			var templatesDAL = new Mock<ITemplatesDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			templatesDAL.Setup(dal => dal.GetEventTemplateAssociationsAsync(It.IsAny<int>(), It.IsAny<int>()))
+			.Returns(Task.FromResult<IEnumerable<EventTemplateAssociationInfo>>(new List<EventTemplateAssociationInfo>()));
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+			  .Returns(new ApplicationUser
+			  {
+				  CurrentContext = new Context { IdAppUserContext = 1 }
+			  });
+
+			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await templatesBL.GetEventTemplateAssociationsAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_DeleteEmailTemplateAsync()
+		{
+			//Arrange
+			var templatesDAL = new Mock<ITemplatesDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+
+			templatesDAL.Setup(dal => dal.DeleteEmailTemplateAsync(It.IsAny<int>())).Returns(Task.FromResult(1));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+			  .Returns(new ApplicationUser
+			  {
+				  CurrentContext = new Context { IdAppUserContext = 1 }
+			  });
+
+			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
+
+			//Act
+			var result = await templatesBL.DeleteEmailTemplateAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsTrue(result > 0);
+		}
 	}
 }

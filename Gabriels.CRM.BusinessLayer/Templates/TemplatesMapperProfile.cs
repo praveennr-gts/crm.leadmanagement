@@ -31,6 +31,10 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 				.ForMember(dst => dst.img, map => map.MapFrom(src => src.PreviewImageUrl))
 				.ForMember(dst => dst.font, map => map.MapFrom(src => src.Font))
 				.ForMember(dst => dst.ThemeFlag, map => map.MapFrom(src => src.ThemeFlag));
+
+			CreateMap<EventTemplateAssociationInfo, EventTemplateAssociation>().ReverseMap();
+
+			CreateMap<TemplateListingSectionInfo, TemplateListingSection>().ReverseMap();
 		}
 	}
 }

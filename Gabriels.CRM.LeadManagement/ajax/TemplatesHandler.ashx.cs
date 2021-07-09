@@ -506,11 +506,11 @@ namespace LeadManagement.ajax
 
 				case DeleteEmailTemplate:
 					{
-						status = TemplateController.DeleteTemplate(ActionParameters.GetInt("IdEmailTemplate"));
+						var result = await TemplatesBL.DeleteEmailTemplateAsync(ActionParameters.GetInt("IdEmailTemplate"));
 						return new ProcessActionResult
 						{
-							Status = status,
-							Message = status ? "Template has been deleted" : "Error deleting Template"
+							Status = result > 0,
+							Message = result > 0 ? "Template has been deleted" : "Error deleting Template"
 						};
 					}
 
@@ -522,7 +522,7 @@ namespace LeadManagement.ajax
 
 						foreach (var eAss in eventTypeAssociations)
 						{
-							if (!TemplateController.AddEventTemplateAssociation(eAss.IdEventType, eAss.IdEmailTemplate))
+							if (!await TemplatesBL.AddEventTemplateAssociationAsync(eAss.IdEventType, eAss.IdEmailTemplate))
 							{
 								allStatus = false;
 							}
@@ -539,7 +539,7 @@ namespace LeadManagement.ajax
 
 				case GetEventTemplateAssociations:
 					{
-						List<EventTemplateAssociation> associations = TemplateController.GetEventTemplateAssociations();
+						IEnumerable<EventTemplateAssociation> associations = await TemplatesBL.GetEventTemplateAssociationsAsync();
 						return new ProcessActionResult
 						{
 							Status = true,
@@ -549,7 +549,7 @@ namespace LeadManagement.ajax
 
 				case GetEmailTemplateGroups:
 					{
-						var templateGroups = TemplateController.GetEmailTemplateGroups();
+						var templateGroups = await TemplatesBL.GetEmailTemplateGroupsAsync();
 						return new ProcessActionResult
 						{
 							Status = true,
@@ -559,7 +559,7 @@ namespace LeadManagement.ajax
 
 				case MoveEmailTemplateGroup:
 					{
-						status = TemplateController.MoveEmailTemplateGroup(
+						status = await TemplatesBL.MoveEmailTemplateGroupAsync(
 							ActionParameters.GetString("IdEmailTemplates"),
 							ActionParameters.GetInt("IdEmailTemplateGroup"));
 						return new ProcessActionResult
@@ -574,7 +574,7 @@ namespace LeadManagement.ajax
 						return new ProcessActionResult
 						{
 							Status = true,
-							Data = TemplateController.GetEmailTemplateListingSection()
+							Data = TemplatesBL.GetEmailTemplateListingSectionAsync()
 						};
 					}
 

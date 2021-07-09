@@ -173,7 +173,7 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 
 			var result = await _templatesDAL.GetEmailTemplatesAsync(user.CurrentContext.IdAppUserContext, idEmailTemplateType, searchTerm, isShared, idEmailTemplateGroup, recordsFrom, recordsTo);
 
-			var emailTemplates = Mapper.Map<IEnumerable<EmailTemplate>>(result.Item1);
+			var emailTemplates = Mapper.Map<IEnumerable<EmailTemplate>>(result.Item1); 
 
 			if (emailTemplates != null)
 				emailTemplates.ToList().ForEach(emailTemplate =>
@@ -313,6 +313,42 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 				additionalData,
 				socialMediaShareImageUrl,
 				sourceTemplateId);
+		}
+
+        public async Task<bool> MoveEmailTemplateGroupAsync(string idEmailTemplates, int idEmailTemplateGroup)
+        {			
+			var result = await _templatesDAL.MoveEmailTemplateGroupAsync(idEmailTemplates, idEmailTemplateGroup);
+			return result > 0;
+		}
+
+		public async Task<IEnumerable<TemplateListingSection>> GetEmailTemplateListingSectionAsync()
+        {
+			return Mapper.Map<IEnumerable<TemplateListingSection>>(await _templatesDAL.GetEmailTemplateListingSectionAsync());
+		}
+
+		public async Task<IEnumerable<KeyValuePair<string, int>>> GetEmailTemplateGroupsAsync()
+        {
+			var user = _applicationUserProvider.GetApplicationUser();
+			var result = await _templatesDAL.GetEmailTemplateGroupsAsync(user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount, user.CurrentContext.IdAgent);
+			return result;
+		}
+
+		public async Task<bool> AddEventTemplateAssociationAsync(int idEventType, int idEmailTemplate)
+        {
+			var user = _applicationUserProvider.GetApplicationUser();
+			var result = await _templatesDAL.AddEventTemplateAssociationAsync(user.CurrentContext.IdAccountGroup,user.CurrentContext.IdAccount,idEventType, idEmailTemplate);
+			return result > 0;
+		}
+
+		public async Task<IEnumerable<EventTemplateAssociation>> GetEventTemplateAssociationsAsync()
+        {
+			var user = _applicationUserProvider.GetApplicationUser();
+			return Mapper.Map<IEnumerable<EventTemplateAssociation>>(await _templatesDAL.GetEventTemplateAssociationsAsync(user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount));
+		}
+
+		public async Task<int> DeleteEmailTemplateAsync(int idEmailTemplate)
+		{
+			return await _templatesDAL.DeleteEmailTemplateAsync(idEmailTemplate);
 		}
 	}
 }

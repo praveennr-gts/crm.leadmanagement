@@ -254,5 +254,40 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 				SourceTemplateId = sourceTemplateId
 			});
 		}
+
+		public async Task<int> MoveEmailTemplateGroupAsync(string idEmailTemplates, int idEmailTemplateGroup)
+        {
+			return await ExecuteAsync("usp_CRM_MoveEmailTemplateGroup", new { IdEmailTemplates = idEmailTemplates, IdEmailTemplateGroup = idEmailTemplateGroup });
+		}
+
+		public async Task<IEnumerable<TemplateListingSectionInfo>> GetEmailTemplateListingSectionAsync()
+        {
+			return await QueryAsync<TemplateListingSectionInfo>("usp_Listing_GetEmailTemplateListingSection");
+		}
+
+		public async Task<List<KeyValuePair<string, int>>> GetEmailTemplateGroupsAsync(int idAccountGroup, int idAccount, string idAgent)
+        {
+			List<KeyValuePair<string, int>> templateGroups = new List<KeyValuePair<string, int>>();			
+			var result = await QueryAsync<EmailTemplateGroupInfo>("usp_CRM_GetEmailTemplateGroup", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount, IdAgent = idAgent });
+			var returnValue = result
+					.Select(item => new KeyValuePair<string, int>(item.Name, item.IdEmailTemplateGroup))
+					.ToList();
+			return returnValue;
+		}
+
+		public async Task<int> AddEventTemplateAssociationAsync(int idAccountGroup, int idAccount, int idEventType, int idEmailTemplate)
+        {
+			return await ExecuteAsync("usp_CRM_CreateEventTemplateAssociation", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount, IdEventType = idEventType, IdEmailTemplate = idEmailTemplate });
+		}
+
+		public async Task<IEnumerable<EventTemplateAssociationInfo>> GetEventTemplateAssociationsAsync(int idAccountGroup, int idAccount)
+		{
+			return await QueryAsync<EventTemplateAssociationInfo>("usp_Listing_GetEmailTemplateListingSection", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount});
+		}
+
+		public async Task<int> DeleteEmailTemplateAsync(int idEmailTemplate)
+		{
+			return await ExecuteAsync("usp_CRM_DeleteEmailTemplate", new { IdEmailTemplate = idEmailTemplate });
+		}
 	}
 }
