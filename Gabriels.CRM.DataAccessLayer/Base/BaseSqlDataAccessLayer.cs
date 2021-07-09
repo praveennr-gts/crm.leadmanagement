@@ -407,5 +407,28 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			return result;
 		}
 
+		public async Task<IEnumerable<T>> QueryAsyncUsingDynamicParameter<T>(string sql, Dictionary<string, string> dictionary = null, CommandType commandType = CommandType.StoredProcedure, CancellationToken cancellationToken = default(CancellationToken))
+		{
+			IEnumerable<T> result;
+
+			using (var connection = new SqlConnection(SqlConfigurationProvider.ConnectionString))
+			{
+				connection.StatisticsEnabled = true;
+
+				await connection.OpenAsync();
+
+				try
+				{
+					result = await connection.QueryAsync<T>(new CommandDefinition(sql, new DynamicParameters(dictionary), null, SqlConfigurationProvider.SqlTimeout, commandType, cancellationToken: cancellationToken));
+				}
+				catch (Exception ex)
+				{
+					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, new DynamicParameters(dictionary)), ex);
+				}
+
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, new DynamicParameters(dictionary), connection.RetrieveStatistics())));
+			}
+			return result;
+		}
 	}
 }

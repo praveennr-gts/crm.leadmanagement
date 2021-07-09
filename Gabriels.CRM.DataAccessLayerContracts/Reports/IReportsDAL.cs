@@ -11,7 +11,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Reports
 		Task<IEnumerable<WidgetConfigInfo>> GetWidgetsConfigurationsAsync(int idAccount, int idAccountGroup,
 			string idAgent, string type = null);
 
-		Task<IEnumerable<WidgetDataInfo>> GetWidgetDataAsync(int idChartWidget, int idAppUserContext,
-			int? idStatusOption = null, int? idTaskType = null);
+		Task<string> GetChartWidgetStoredProcedureByIdAsync(int idChartWidget);
+
+		Task<IEnumerable<WidgetDataInfo>> GetWidgetDataAsync(string storedProcedure,
+			Dictionary<string, string> dictionary = null);
 	}
 }

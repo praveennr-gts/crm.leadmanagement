@@ -34,5 +34,13 @@ namespace Gabriels.CRM.BusinessLayer.Reports
 			return Mapper.Map<IEnumerable<WidgetConfig>>(result);
 		}
 
+		public async Task<IEnumerable<WidgetData>> GetWidgetDataAsync(int idChartWidget, Dictionary<string, string> dictionary = null)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var sp = await _reportsDAL.GetChartWidgetStoredProcedureByIdAsync(idChartWidget);
+
+			var result = await _reportsDAL.GetWidgetDataAsync(sp, dictionary);
+			return Mapper.Map<IEnumerable<WidgetData>>(result);
+		}
 	}
 }

@@ -8,5 +8,8 @@ namespace Gabriels.CRM.BusinessLayer.Reports
 	{
 		Task<IEnumerable<ReportConfig>> GetReportsAsync();
 		Task<IEnumerable<WidgetConfig>> GetWidgetsConfigurationsAsync(string type = null);
+
+		Task<IEnumerable<WidgetData>> GetWidgetDataAsync(int idChartWidget,
+			Dictionary<string, string> dictionary = null);
 	}
 }

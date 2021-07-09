@@ -5,6 +5,7 @@ using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.ModuleContainer;
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -145,8 +146,13 @@ namespace LeadManagement.ajax
 
 				case GetWidgetData:
 				{
-					var data = ReportController.GetWidgetData(ActionParameters);
-					return new ProcessActionResult
+					//var data = ReportController.GetWidgetData(ActionParameters);
+					var parameters = ActionParameters.GetAllKeys().ToList();
+					var idChartWidget = ActionParameters.GetInt("IdChartWidget");
+					var dictionary = parameters.Where(T => T.ToUpper() != "IDCHARTWIDGET")
+						.ToDictionary(key => key, value => value);
+					var data = await ReportsBL.GetWidgetDataAsync(idChartWidget, dictionary);
+						return new ProcessActionResult
 					{
 						Status = data != null,
 						Data = data == null ? null : new {widgetData = data.ToArray()}
