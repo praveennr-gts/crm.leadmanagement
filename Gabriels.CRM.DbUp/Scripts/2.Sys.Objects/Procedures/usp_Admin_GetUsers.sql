@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Admin_GetUsers] @IdAppUserContext INT
+CREATE	OR ALTER PROCEDURE [dbo].[usp_Admin_GetUsers] @IdAppUserContext INT
 	,@IdRole INT = NULL
 	,@IdUserStatus INT = NULL
 	,@SearchTerm VARCHAR(128) = NULL
@@ -261,12 +261,16 @@ BEGIN
 			@IdCompany IS NULL
 			OR AM.IdAccount IS NOT NULL
 			)
-	---To return Not Registered users  
+	---To return Not Registered users    
 	
 	UNION ALL
 	
 	SELECT 0
-		,LOWER(CA.AgentEmail)
+		,CASE 
+			WHEN CA.IdWebsite = 561
+				THEN LOWER(SUBSTRING(CA.AgentEmail, 1, CHARINDEX('@', CA.AgentEmail) - 1) + '@sothebysrealty.com')
+			ELSE LOWER(CA.AgentEmail)
+			END AgentEmail
 		,CA.AgentNameFirst
 		,CA.AgentNameLast
 		,CA.IdAgent
