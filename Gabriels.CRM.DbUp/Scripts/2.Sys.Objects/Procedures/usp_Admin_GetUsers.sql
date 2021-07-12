@@ -268,7 +268,7 @@ BEGIN
 	SELECT 0
 		,CASE 
 			WHEN CA.IdWebsite = 561
-				THEN LOWER(SUBSTRING(CA.AgentEmail, 1, CHARINDEX('@', CA.AgentEmail) - 1) + '@sothebysrealty.com')
+				THEN LOWER(CA.AgentEmail2)
 			ELSE LOWER(CA.AgentEmail)
 			END AgentEmail
 		,CA.AgentNameFirst
