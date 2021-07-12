@@ -1474,9 +1474,11 @@ WHERE AC.IdAppuserContext = @IdAppUserContext
 			INSERT INTO Contact_Note (
 				IdContact
 				,Note
+				,IdUser
 				)
 			SELECT @IdContact
 				,Note
+				,@IdAppuser
 			FROM @ContactNotes
 			WHERE [Action] = 'add'
 
