@@ -21,5 +21,6 @@
 		public int UTCOffSetMinutes { get; set; }
 		public string WebsiteURL { get; set; }
 		public string StripeUrl { get; set; }
+		public string AgentSyncOnAffinityAPI { get; set; }
 	}
 }
