@@ -103,17 +103,21 @@ namespace Gabriels.CRM.BusinessLayer.Files
 					.ConvertAll(item => new DataAccessLayer.Entities.Common.IntValueInfo { Value = item }));
 		}
 
-		public async Task<UploadedFile> CreateFileAsync(int idFileType, int idParentFile, string fileName, string url, string tag)
+		public async Task<UploadedFile> CreateFileAsync(int idFileType, int idParentFile, string fileName, string url,
+			string tag, string idListing = "")
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var result = await _filesDAL.CreateFileAsync(user.CurrentContext.IdAppUserContext, idFileType, idParentFile, fileName, url, tag);
-			return Mapper.Map <UploadedFile>(result);
+			var result = await _filesDAL.CreateFileAsync(user.CurrentContext.IdAppUserContext, idFileType, idParentFile,
+				fileName, url, tag, idListing);
+			return Mapper.Map<UploadedFile>(result);
 		}
 
-		public async Task<bool> UpdateFileAsync(int idFile, int idParentFile, string idAgent, string fileName, string tag)
+		public async Task<bool> UpdateFileAsync(int idFile, int idParentFile, string idAgent, string fileName,
+			string tag, string idListing = "")
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var result = await _filesDAL.UpdateFileAsync(user.CurrentContext.IdAppUserContext, idFile, idParentFile, idAgent, fileName, tag);
+			var result = await _filesDAL.UpdateFileAsync(user.CurrentContext.IdAppUserContext, idFile, idParentFile,
+				idAgent, fileName, tag, idListing);
 			return result > 0;
 		}
 
