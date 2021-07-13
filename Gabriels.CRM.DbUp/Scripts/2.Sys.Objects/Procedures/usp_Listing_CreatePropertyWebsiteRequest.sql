@@ -1,5 +1,3 @@
-GO
-
 SET ANSI_NULLS ON
 GO
 
@@ -93,7 +91,11 @@ BEGIN
 				VALUES (
 					@IdListing
 					,-- IdListing - varchar(50)
-					0
+					CASE 
+						WHEN ISNULL(@StripeSessionId, '') <> ''
+							THEN - 2
+						ELSE 0
+						END
 					,DATEADD(MONTH, @MonthExpiration, getdate())
 					,1
 					,@IdTemplate
@@ -123,6 +125,7 @@ BEGIN
 					AND ProcessStatus IN (
 						0
 						,1
+						,- 2
 						)
 
 				IF (
