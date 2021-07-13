@@ -14,16 +14,17 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetContactsNotes] @IdContact INT
 	,@IdAppUserContext INT
 AS
 BEGIN
-	DECLARE @MaxAllowedRecords INT = 100, @IdAppuser INT
+	DECLARE @MaxAllowedRecords INT = 100, @IdAppuser INT, @AppuserName VARCHAR(300)
 
 	SET @RecordsTo = ISNULL(@RecordsTo, @RecordsFrom + @MaxAllowedRecords - 1)
 	SET @IdAppuser  = (SELECT IdAppuser FROM AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext)
+	SET @AppuserName = (SELECT TOP 1 FirstName + ' ' + LastName FROM vw_AppUser_AppUserContexts WHERE IdAppuser = @IdAppuser)
 
 	SELECT a.IdContactNote
 		,a.Note
 		,a.DateCreated
 		,a.IdUser
-		,b.FirstName + ' ' + b.LastName AS CreatedBy
+		,COALESCE(b.FirstName + ' ' + b.LastName,@AppuserName,'') AS CreatedBy
 		,ROW_NUMBER() OVER (
 			ORDER BY IdContactNote DESC
 			) AS RowNumber

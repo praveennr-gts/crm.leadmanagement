@@ -85,6 +85,7 @@
   <ItemGroup>
     <Content Include="ApplicationError.html" />
     <Content Include="Billing\billingmanager.aspx" />
+    <Content Include="google5944d22e1ea96ee6.html" />
     <Content Include="healthcheck.html" />
     <Content Include="OAuth\OAuth.aspx" />
     <Content Include="Billing\css\custom.css" />

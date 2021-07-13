@@ -4,7 +4,8 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetAppUserDetails] @IdAppUser INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetAppUserDetails] --@IdAppUser=8822
+	@IdAppUser INT
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -133,7 +134,7 @@ BEGIN
 		,IdWebsite = c.ClientIdWebSite
 		,WebsiteURL = c.WebsiteURL
 		,LeadRoutingEnabled = a.LeadRoutingEnabled
-		,UTCOffsetMinutes = b.UTCOffsetMinutes
+		,UTCOffsetMinutes = COALESCE(af.UTCOffsetMinutes,b.UTCOffsetMinutes)
 		,DATEFORMAT = ISNULL(b.DATEFORMAT, 'MM/dd/yyyy')
 		,TimeFormat = ISNULL(b.TimeFormat, 'HH:mm')
 		,IdNotificationPreference = a.IdNotificationPreference

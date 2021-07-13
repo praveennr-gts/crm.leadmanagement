@@ -1463,7 +1463,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 						,@ShouldNotifyAgentByEmail = 1
 				END
 
-				IF @IdWebsite = 529
+				IF @IdWebsite IN (529,170)
 				BEGIN
 					SELECT @IdContact = IdContact
 					FROM Lead WITH (NOLOCK)
