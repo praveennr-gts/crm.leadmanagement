@@ -315,7 +315,6 @@
     <Compile Include="InternalClasses\ProjectTaskController.cs" />
     <Compile Include="InternalClasses\SamlRequestHandler.cs" />
     <Compile Include="InternalClasses\SmsTemplate.cs" />
-    <Compile Include="InternalClasses\TestimonialController.cs" />
     <Compile Include="Impersonate.aspx.cs">
       <DependentUpon>Impersonate.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
