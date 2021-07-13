@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace Gabriels.CRM.BusinessLayer.Entities.Listings
 {
@@ -68,6 +69,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Listings
 		public string ContactName { get; set; }
 
 		public string ContactPhone { get; set; }
+		
+		public DateTime DateCreated { get; set; }
 
 		public string DecodeLifeStyle { get; set; }
 		public string DecodeDataSourceType { get; set; }
