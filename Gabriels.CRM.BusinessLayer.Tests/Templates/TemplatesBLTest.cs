@@ -500,7 +500,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 
 			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object, listingsBL.Object, configurationBL.Object);
-			
+
 			//Act
 			var result = await templatesBL.GetEmailTemplateByIdAsync(It.IsAny<int>());
 
@@ -568,7 +568,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			//Arrange
 			var templatesDAL = new Mock<ITemplatesDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
-			
+
 			templatesDAL.Setup(dal => dal.GetTemplateFooterHtmlAsync(It.IsAny<int>())).Returns(Task.FromResult(String.Empty));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
@@ -597,7 +597,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			var configurationBL = new Mock<IConfigurationBL>();
 
 			templatesDAL.Setup(dal => dal.AddEmailTemplateAsync(
-				It.IsAny<int>(), 
+				It.IsAny<int>(),
 				It.IsAny<int>(),
 				It.IsAny<int>(),
 				It.IsAny<string>(),

@@ -574,7 +574,7 @@ namespace LeadManagement.ajax
 						return new ProcessActionResult
 						{
 							Status = true,
-							Data = TemplatesBL.GetEmailTemplateListingSectionAsync()
+							Data = await TemplatesBL.GetEmailTemplateListingSectionAsync()
 						};
 					}
 
