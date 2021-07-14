@@ -6,11 +6,11 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.CustomWidget
 {
-    [Intercept(InterceptorService.Security)]
-    public interface ICustomWidgetDAL
-    {
-        Task<IEnumerable<CustomWidgetInfo>> GetCustomWidgetConfigurationsAsnyc(int idAccount, int idAccountGroup);
-        Task<CustomWidgetInfo> GetCustomWidgetByIdWidgetTemplateAsnyc(int idAccount, int idAccountGroup,int IdWidgetTemplate);
-        Task<int> UpdateCustomWidgetbyIdAsync(int IdCustomWidget, string WidgetConfiguration);
-    }
+	[Intercept(InterceptorService.Security)]
+	public interface ICustomWidgetDAL
+	{
+		Task<IEnumerable<CustomWidgetInfo>> GetCustomWidgetConfigurationsAsync(int idAccount, int idAccountGroup);
+		Task<CustomWidgetInfo> GetCustomWidgetByIdWidgetTemplateAsync(int idAccount, int idAccountGroup, int IdWidgetTemplate);
+		Task<int> UpdateCustomWidgetbyIdAsync(int IdCustomWidget, string WidgetConfiguration);
+	}
 }

@@ -27,7 +27,7 @@ namespace LeadManagement.ajax
             {
                 case ViewAll:
                 {
-                    var widgets = await CustomWidgetBL.GetCustomWidgetConfigurationsAsnyc();
+                    var widgets = await CustomWidgetBL.GetCustomWidgetConfigurationsAsync();
                     return new ProcessActionResult
                     {
                         Status = true,
@@ -47,7 +47,7 @@ namespace LeadManagement.ajax
                         break;
                     }
 
-                    var widget = await CustomWidgetBL.GetCustomWidgetByIdWidgetTemplateAsnyc(ActionParameters.GetInt("IdCustomWidgetTemplate"));
+                    var widget = await CustomWidgetBL.GetCustomWidgetByIdWidgetTemplateAsync(ActionParameters.GetInt("IdCustomWidgetTemplate"));
 
                     return new ProcessActionResult
                     {

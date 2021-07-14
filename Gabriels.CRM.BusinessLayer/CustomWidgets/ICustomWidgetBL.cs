@@ -4,10 +4,10 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.CustomWidgets
 {
-    public interface ICustomWidgetBL
-    {
-        Task<IEnumerable<CustomWidget>> GetCustomWidgetConfigurationsAsnyc();
-        Task<CustomWidget> GetCustomWidgetByIdWidgetTemplateAsnyc(int idWidgetTemplate);
-        Task<bool> UpdateCustomWidgetbyIdAsync(int idCustomWidget, string widgetConfiguration);
-    }
+	public interface ICustomWidgetBL
+	{
+		Task<IEnumerable<CustomWidget>> GetCustomWidgetConfigurationsAsync();
+		Task<CustomWidget> GetCustomWidgetByIdWidgetTemplateAsync(int idWidgetTemplate);
+		Task<bool> UpdateCustomWidgetbyIdAsync(int idCustomWidget, string widgetConfiguration);
+	}
 }

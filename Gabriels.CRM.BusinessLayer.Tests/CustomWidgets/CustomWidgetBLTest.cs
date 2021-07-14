@@ -12,9 +12,9 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.CustomWidgets
 {
-    [TestFixture]
+	[TestFixture]
 	public class CustomWidgetBLTest
-    {
+	{
 		public CustomWidgetBL customWidgetBL;
 		public Mock<ICustomWidgetDAL> customWidgetDAL;
 		public Mock<IApplicationUserProvider> applicationUserProvider;
@@ -33,33 +33,34 @@ namespace Gabriels.CRM.BusinessLayer.Tests.CustomWidgets
 			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 			customWidgetBL = new CustomWidgetBL(customWidgetDAL.Object, applicationUserProvider.Object);
 		}
+
 		[Test]
-		public async Task Test_GetCustomWidgetByIdWidgetTemplateAsnyc()
+		public async Task Test_GetCustomWidgetByIdWidgetTemplateAsync()
 		{
 			//Arrange
-			customWidgetDAL.Setup(dal => dal.GetCustomWidgetByIdWidgetTemplateAsnyc(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()))
+			customWidgetDAL.Setup(dal => dal.GetCustomWidgetByIdWidgetTemplateAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult<CustomWidgetInfo>(new CustomWidgetInfo()));
 
 			var customWidgetBL = new CustomWidgetBL(customWidgetDAL.Object, applicationUserProvider.Object);
 
 			//Act
-			var result = await customWidgetBL.GetCustomWidgetByIdWidgetTemplateAsnyc(It.IsAny<int>());
+			var result = await customWidgetBL.GetCustomWidgetByIdWidgetTemplateAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);
 		}
 
 		[Test]
-		public async Task Test_GetCustomWidgetConfigurationsAsnyc()
+		public async Task Test_GetCustomWidgetConfigurationsAsync()
 		{
 			//Arrange
-			customWidgetDAL.Setup(dal => dal.GetCustomWidgetConfigurationsAsnyc(It.IsAny<int>(), It.IsAny<int>()))
+			customWidgetDAL.Setup(dal => dal.GetCustomWidgetConfigurationsAsync(It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult<IEnumerable<CustomWidgetInfo>>(new List<CustomWidgetInfo>()));
 
 			var customWidgetBL = new CustomWidgetBL(customWidgetDAL.Object, applicationUserProvider.Object);
 
 			//Act
-			var result = await customWidgetBL.GetCustomWidgetConfigurationsAsnyc();
+			var result = await customWidgetBL.GetCustomWidgetConfigurationsAsync();
 
 			//Assert
 			Assert.IsNotNull(result);
