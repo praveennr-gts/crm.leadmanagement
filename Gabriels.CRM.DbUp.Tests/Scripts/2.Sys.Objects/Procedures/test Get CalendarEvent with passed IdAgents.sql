@@ -1,5 +1,6 @@
 
 
+
 USE [CRM_Dev_UnitTests]
 GO
 
@@ -9,29 +10,15 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROCEDURE [TestGetCalendarEvent].[test GetCalendarEvents If SyncProviderType equal to 3 passed]
+CREATE	OR ALTER PROCEDURE [TestGetCalendarEvent].[test Get CalendarEvent with passed IdAgents]
 AS
 BEGIN
-	DROP TABLE
-
-	IF EXISTS actual;
-		DROP TABLE
-
-	IF EXISTS expected;
-		EXEC tSQLt.FakeTable @TableName = 'CalendarEvent'
-			,@Identity = 1
-			,@Defaults = 1;
-
-	EXEC tSQLt.FakeTable @TableName = 'Contact'
-		,@Identity = 1
-		,@Defaults = 1;
-
-	EXEC tSQLt.FakeTable @TableName = 'Lead'
-		,@Identity = 1
-		,@Defaults = 1;
-	EXEC tSQLt.FakeTable @TableName = 'Calendar_ExternalSync'
-		,@Identity = 1
-		,@Defaults = 1;
+	DROP TABLE	IF EXISTS actual;
+	DROP TABLE	IF EXISTS expected;
+	EXEC tSQLt.FakeTable @TableName = 'CalendarEvent' ,@Identity = 1,@Defaults = 1;
+	EXEC tSQLt.FakeTable @TableName = 'Contact' ,@Identity = 1,@Defaults = 1;
+	EXEC tSQLt.FakeTable @TableName = 'Lead' ,@Identity = 1,@Defaults = 1;
+	
 
 	CREATE TABLE actual (
 		IdAgent NVARCHAR(50)
@@ -97,10 +84,6 @@ BEGIN
 		,@IdContact INT
 		,@IdLead INT
 		,@IdAppUserContext INT = 4875
-		,@BdayDate DATETIME
-		,@Anniversary  DATETIME
-		,@PurchaseDate DATETIME
-
 
 	INSERT INTO contact (
 		IdAgent
@@ -154,7 +137,7 @@ BEGIN
 		,DateModified
 		,IdAppUser
 		,AccountHierarchy
-		,IdRecurringEvent		
+		,IdRecurringEvent
 		)
 	SELECT 1
 		,10
@@ -173,12 +156,8 @@ BEGIN
 		,5400
 		,'526/526/1/777/12/601'
 		,0
-		
 
 	SET IDENTITY_INSERT CalendarEvent OFF;
-
-	INSERT INTO Calendar_ExternalSync(IdCalendar,ExternalSyncId,SyncProviderType)
-	SELECT 1,'ExchangeServer',3
 
 	INSERT INTO expected (
 		IdAgent
@@ -204,7 +183,7 @@ BEGIN
 		,IdAppUser
 		,CreatedBy
 		)
-	SELECT 'df1812072109526601245'
+	SELECT NULL
 		,IdCalendarEvent
 		,IdEventType
 		,IdEventStatus
@@ -221,27 +200,27 @@ BEGIN
 		,IdRecurringEvent
 		,IdListing
 		,NULL
-		,'ExchangeServer'
+		,ExternalSyncId
 		,DateModified
 		,IdContact
 		,5400
 		,'Barbara Russo'
 	FROM CalendarEvent
 	WHERE IdCalendarEvent = 1
+	
+   DECLARE @IdAgents NVarCharTVP
+   INSERT INTO @IdAgents(VALUE)
+   SELECT 'df1812072109526601245'
 
 	INSERT INTO actual
-	EXEC tSQLt.ResultSetFilter 1
-		,' EXECUTE [dbo].[usp_CRM_GetCalendarEvent] 
+	 EXECUTE [dbo].[usp_CRM_GetCalendarEvent] 
 		 @IdAccountGroup =  526
-        ,@IdAccount  = 601
-		,@IdAppUserContext  = 4875
-		,@SyncProviderType = 3';		
+        ,@IdAccount  = 1		
+		,@IdAgents = @IdAgents;
 
 	
 	EXECUTE tSQLt.AssertEqualsTable 'expected'
 		,'actual';
-
-		
 END
 GO
 
