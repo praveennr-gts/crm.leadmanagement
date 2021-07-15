@@ -2,9 +2,8 @@ SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
-GO
-
-CREATE OR ALTER  PROCEDURE [dbo].[usp_Cache_RefreshAgent]  
+GO  
+CREATE OR ALTER PROCEDURE [dbo].[usp_Cache_RefreshAgent]  
 AS  
 BEGIN  
  SET NOCOUNT ON;  
@@ -57,7 +56,8 @@ BEGIN
   ,IdWebsite  
   ,LTRIM(RTRIM(AgentNameFirst))  
   ,LTRIM(RTRIM(AgentNameLast))  
-  ,AgentEmail  
+  ,AgentEmail
+  ,AgentEmail2
   ,AgentPhoto  
   ,AgentPhonePrimary  
   ,AgentPhoneOffice  
@@ -76,7 +76,9 @@ BEGIN
   ,AgentPhoneBroker   
   ,AgentAddressCity   
   ,AgentAddressState  
-  ,AgentCountry,AgentLogo,AgentAddress1,AgentAddress2,AgentAddressZip,AgentAddressNeighborhood,AgentPhoneHome FROM vw_Afterloading_Agents a WITH (NOLOCK) WHERE EXISTS (  
+  ,AgentCountry,AgentLogo,AgentAddress1,AgentAddress2,AgentAddressZip,AgentAddressNeighborhood,AgentPhoneHome 
+  FROM vw_Afterloading_Agents a WITH (NOLOCK) 
+  WHERE EXISTS (  
    SELECT 1  
    FROM Cache_AccountGroup WITH (NOLOCK)  
    WHERE IdAccountGroup = a.IdAccountGroup  
@@ -91,7 +93,7 @@ BEGIN
   ,IdWebsite  
   ,AgentNameFirst  
   ,AgentNameLast  
-  ,AgentEmail
+  ,AgentEmail 
   ,''
   ,AgentPhoto  
   ,AgentPhonePrimary  
@@ -397,7 +399,7 @@ BEGIN
     ,IdWebsite  
     ,AgentNameFirst  
     ,AgentNameLast  
-    ,LOWER(LTRIM(RTRIM(AgentEmail))) 
+    ,LOWER(LTRIM(RTRIM(AgentEmail)))
 	,LOWER(LTRIM(RTRIM(AgentEmail2))) 
     ,AgentPhoto  
     ,AgentPhonePrimary  
@@ -481,8 +483,8 @@ BEGIN
   ,a.IdWebsite  
   ,a.AgentNameFirst  
   ,a.AgentNameLast  
-  ,LOWER(LTRIM(RTRIM(a.AgentEmail)))
-  ,LOWER(LTRIM(RTRIM(a.AgentEmail2)))
+  ,LOWER(LTRIM(RTRIM(a.AgentEmail))) 
+  ,LOWER(LTRIM(RTRIM(a.AgentEmail2))) 
   ,a.AgentPhoto  
   ,a.AgentPhonePrimary  
   ,a.AgentPhoneOffice  
@@ -540,7 +542,7 @@ BEGIN
  SET AgentDesignation = 'Estate Agent'  
  WHERE IdWebsite = 198  
   AND IdAgent NOT IN (  
-   '1144-184140'  
+   '1144-184140'     
    ,'1145-1466046'  
    ,'1148-12122968'  
    ,'1145-732314'  
@@ -727,7 +729,7 @@ BEGIN
     ,IdWebsite  
     ,AgentNameFirst  
     ,AgentNameLast  
-    ,AgentEmail 
+    ,AgentEmail
 	,AgentEmail2
     ,AgentPhoto  
     ,AgentPhonePrimary  
@@ -1160,7 +1162,10 @@ BEGIN
   AND b.IsTeamLeader = 'Y'  
   AND c.DefaultContext = 1  
   
- INSERT INTO AppUser_Features  
+ INSERT INTO AppUser_Features (  
+  IdAppUser  
+  ,Features  
+  )  
  SELECT Distinct a.IdAppuser  
   ,'{"enableTeamLeadToViewTeamContacts":true}'  
  FROM #DETeamLeaders a  
@@ -1354,9 +1359,10 @@ BEGIN
    ,GETDATE()  
    )  
  END  
-END
+END  
+ 
 GO
 
 GRANT EXEC
-	ON [dbo].usp_Cache_RefreshAgent
+	ON [dbo].[usp_Cache_RefreshAgent]
 	TO [crm]
