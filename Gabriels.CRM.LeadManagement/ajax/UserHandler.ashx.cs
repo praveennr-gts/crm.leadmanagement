@@ -933,6 +933,7 @@ namespace LeadManagement.ajax
 					{
 						message = string.Empty;
 						DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
+						DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
 					}
 
 					currentUser = AuthenticationManager.CurrentUser;
