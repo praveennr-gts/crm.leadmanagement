@@ -22,7 +22,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Security
 			var result = encryptor.EncryptString("test");
 
 			//Assert
-			Assert.AreEqual(result, "0nlNvhSIPGwAZIP/0nmbeA==");
+			Assert.AreEqual(result, "0nlNvhSIPGwAZIP_0nmbeA2");
 		}
 	}
 }
