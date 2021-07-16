@@ -305,5 +305,13 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		{
 			return await QueryAsync<ConfigPaymentTypeInfo>("usp_Configuration_GetPaymentTypes");
 		}
+
+		public async Task<ListingEnhancementConfigurationInfo> GetListingEnhancementConfigurationAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<ListingEnhancementConfigurationInfo>("usp_Configuration_GetListingEnhancement", new
+			{
+				IdWebsite = idWebsite
+			});
+		}
 	}
 }
