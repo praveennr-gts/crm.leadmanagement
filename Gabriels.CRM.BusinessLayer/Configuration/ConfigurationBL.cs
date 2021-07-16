@@ -518,5 +518,17 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 			return Mapper.Map<IEnumerable<ConfigPaymentType>>(result);
 		}
+
+		public async Task<IEnumerable<int>> GetActiveIdWebsitesAsync()
+		{
+
+			return await _configurationDAL.GetActiveIdWebsitesAsync();
+		}
+
+		public async Task<int> LogFailedRequestAsync(int idWebsite, string responseCode)
+		{
+
+			return await _configurationDAL.LogFailedRequestAsync(idWebsite, responseCode);
+		}
 	}
 }

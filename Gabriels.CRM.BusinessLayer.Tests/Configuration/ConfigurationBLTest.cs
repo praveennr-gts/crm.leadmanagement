@@ -927,5 +927,43 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			//Assert
 			Assert.IsNotNull(result);
 		}
+
+		[Test]
+		public void Test_GetActiveIdWebsitesAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			configurationDAL.Setup(dal => dal.GetActiveIdWebsitesAsync()).Returns(Task.FromResult<IEnumerable<int>>(new List<int>()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+
+			//Act
+			var result = configurationBL.GetActiveIdWebsitesAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_LogFailedRequestAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			configurationDAL.Setup(dal => dal.LogFailedRequestAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(1));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+
+			//Act
+			var result = await configurationBL.LogFailedRequestAsync(It.IsAny<int>(), It.IsAny<string>());
+
+			//Assert
+			Assert.AreEqual(result, 1);
+		}
 	}
 }

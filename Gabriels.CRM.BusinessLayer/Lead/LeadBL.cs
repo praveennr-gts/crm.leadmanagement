@@ -70,5 +70,37 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 			return await _leadDAL.SaveCustomerAccountHealthSurveyAsync(idLead, user.IdUser, ratingOverall, commentsOverall, ratingAffinity,
 				commentsAffinity, ratingXcelerate, commentsXcelerate, ratingCustomerService, commentsCustomerService) > 0;
 		}
+
+		public async Task<int> SaveLeadAsync(int idWebsite,
+			int idAccount,
+			string name,
+			string email,
+			string phone,
+			string message,
+			string contactIdAgent,
+			string idRecord,
+			int idUser,
+			string seoUrl,
+			string title,
+			string address,
+			string propertyThumbnail,
+			string channel,
+			string propertyType,
+			string bathroom,
+			string bedroom,
+			decimal? listingPrice,
+			int recordType,
+			string requestDateTime,
+			string propertyLink,
+			int? idLeadType = null,
+			string contactDateTime = null,
+			string appointmentType = null,
+			bool isFromMobileApp = false)
+		{
+			return await _leadDAL.SaveLeadAsync(idWebsite, idAccount, name, email, phone, message, contactIdAgent, idRecord, idUser,
+				seoUrl, title, address, propertyThumbnail, channel, propertyType, bathroom, bedroom, listingPrice, recordType,
+				requestDateTime, propertyLink, idLeadType, contactDateTime, appointmentType, isFromMobileApp);
+
+		}
 	}
 }

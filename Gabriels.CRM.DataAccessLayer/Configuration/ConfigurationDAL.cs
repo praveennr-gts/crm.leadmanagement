@@ -305,5 +305,19 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		{
 			return await QueryAsync<ConfigPaymentTypeInfo>("usp_Configuration_GetPaymentTypes");
 		}
+
+		public async Task<IEnumerable<int>> GetActiveIdWebsitesAsync()
+		{
+			return await QueryAsync<int>("usp_CRM_GetActiveIdWebsite");
+		}
+
+		public async Task<int> LogFailedRequestAsync(int idWebsite, string responseCode)
+		{
+			return await ExecuteAsync("usp_CRM_LogFailedRequest", new
+			{
+				IdWebsite = idWebsite,
+				ResponseCode = responseCode
+			});
+		}
 	}
 }
