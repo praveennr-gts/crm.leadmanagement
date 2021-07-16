@@ -1,4 +1,5 @@
 ﻿using Autofac.Extras.DynamicProxy;
+using Gabriels.CRM.Common.Interceptors.Attributes;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
@@ -23,6 +24,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 
 		Task<IEnumerable<ContactPurchaseTypeInfo>> GetPurchaseTypesAsync();
 
+		[BypassCache]
 		Task<IEnumerable<ContactStatusInfo>> GetContactStatusesAsync(int? idAppUserContext = null);
 
 		Task<IEnumerable<LeadTypeInfo>> GetLeadTypesAsync(int? idAccountGroup = null, int? idAccount = null);
