@@ -30,7 +30,7 @@ namespace Gabriels.CRM.DataAccessLayer.CustomWidgets
 			{
 				IdAccount = idAccount,
 				IdAccountGroup = idAccountGroup,
-				IdWidgetTemplate = idWidgetTemplate
+				IdCustomWidgetTemplate = idWidgetTemplate
 			});
 		}
 
