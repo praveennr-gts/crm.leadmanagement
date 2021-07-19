@@ -1,7 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
-using Gabriels.CRM.BusinessLayer.Entities.Configuration.Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Entities.Enums;
@@ -130,6 +129,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			{
 				return Convert.ToInt32(configuration.Current[key]);
 			}
+			// ReSharper disable once EmptyGeneralCatchClause
 			catch { }
 
 			return null;
@@ -501,6 +501,22 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			var user = _applicationUserProvider.GetApplicationUser();
 			var result = await _configurationDAL.GetCampaignEmailLimitsAsync(user.CurrentContext.IdAppUserContext);
 			return Mapper.Map<CampaignEmailLimits>(result);
+		}
+		
+		public async Task<IEnumerable<RegistrationCity>> GetRegisterUserCitiesAsync()
+		{
+
+			var result = await _configurationDAL.GetRegisterUserCitiesAsync();
+
+			return Mapper.Map<IEnumerable<RegistrationCity>>(result);
+		}
+
+		public async Task<IEnumerable<ConfigPaymentType>> GetPaymentTypesAsync()
+		{
+
+			var result = await _configurationDAL.GetPaymentTypesAsync();
+
+			return Mapper.Map<IEnumerable<ConfigPaymentType>>(result);
 		}
 	}
 }

@@ -1,4 +1,5 @@
 ﻿using Autofac.Extras.DynamicProxy;
+using Gabriels.CRM.Common.Interceptors.Attributes;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
@@ -23,6 +24,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 
 		Task<IEnumerable<ContactPurchaseTypeInfo>> GetPurchaseTypesAsync();
 
+		[BypassCache]
 		Task<IEnumerable<ContactStatusInfo>> GetContactStatusesAsync(int? idAppUserContext = null);
 
 		Task<IEnumerable<LeadTypeInfo>> GetLeadTypesAsync(int? idAccountGroup = null, int? idAccount = null);
@@ -98,5 +100,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 			string paymentIntentId, string paymentStatus, string paymentIntentStatus);
 
 		Task<CampaignEmailLimitsInfo> GetCampaignEmailLimitsAsync(int idAppUserContext);
+		Task<IEnumerable<RegistrationCityInfo>> GetRegisterUserCitiesAsync();
+
+		Task<IEnumerable<ConfigPaymentTypeInfo>> GetPaymentTypesAsync();
 	}
 }

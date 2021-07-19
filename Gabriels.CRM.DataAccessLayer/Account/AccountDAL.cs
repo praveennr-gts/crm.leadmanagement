@@ -8,7 +8,6 @@ using Gabriels.CRM.DataAccessLayer.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
-using Slapper;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -133,7 +132,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			string agentTitle, string agentLogo, string bio, string address1, string address2, string country,
 			string state, string city, string neighborhood, string zip, string officePhone, string homePhone,
 			string fax, string secondaryEmail, IList<ProfileVideoInfo> videosInfo, string youtubeUrl, string vimeoUrl,
-			string pinterestUrl)
+			string pinterestUrl, int? utcOffsetMinutes)
 		{
 			try
 			{
@@ -206,7 +205,9 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 						TVPType.ProfileVideo, TVPColumnDefinition.ProfileVideoType),
 					YoutubeUrl = youtubeUrl,
 					VimeoUrl = vimeoUrl,
-					PinterestUrl = pinterestUrl
+					PinterestUrl = pinterestUrl,
+
+					UTCOffsetMinutes = utcOffsetMinutes
 				});
 			}
 			catch (Exception ex)
@@ -467,14 +468,14 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				new { IdWebsite = idWebsite, SearchTerm = searchTerm, ResultCount = resultCount });
 		}
 
-		public async Task<string> GetEmailFromResetLinkAsync(string resetPasswordToken)
+		public async Task<string> GetEmailFromLinkAsync(string token)
 		{
-			return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetResetPasswordRequest", new {resetPasswordToken});
+			return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetEmailFromTokenRequest", new {token});
 		}
 
-		public async Task SaveResetPasswordRequestAsync(string email, string resetPasswordToken)
+		public async Task AddTokenRequestAsync(string email, string token, string requestType)
 		{
-			await ExecuteAsync("usp_CRM_CreateResetPasswordRequest", new {email, resetPasswordToken});
+			await ExecuteAsync("usp_CRM_AddTokenRequest", new {email, token, requestType });
 		}
 
 		public async Task<string> GetTempAuthenticationTokenAsync(int idAppUserPassed, string authenticationToken)
@@ -501,6 +502,11 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				AuthenticationToken = authenticationToken,
 				IdSSOProvider = ssoProvider
 			});
+		}
+		
+		public async Task<AgentInfo> GetAgentByIdMLSOrEmailAsync(string idMLS, string email)
+		{
+			return await QueryFirstOrDefaultAsync<AgentInfo>("usp_CRM_GetAgentByIdMLSOrEmail", new { IdMLS = idMLS, Email = email });
 		}
 	}
 }

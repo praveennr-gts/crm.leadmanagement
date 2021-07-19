@@ -1152,7 +1152,10 @@ BEGIN
 		AND b.IsTeamLeader = 'Y'
 		AND c.DefaultContext = 1
 
-	INSERT INTO AppUser_Features
+	INSERT INTO AppUser_Features (
+		IdAppUser
+		,Features
+		)
 	SELECT Distinct a.IdAppuser
 		,'{"enableTeamLeadToViewTeamContacts":true}'
 	FROM #DETeamLeaders a

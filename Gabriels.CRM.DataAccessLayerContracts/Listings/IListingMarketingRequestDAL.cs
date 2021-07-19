@@ -7,6 +7,5 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 	{
 		Task<MarketingRequestInfo> GetListingMarketingRequestAsync(string idListing);
 		Task<int> CreateListingMarketingRequestAsync(string idListing, string marketingRequestData, int preferredDesigner, string comments, int idAppUser);
-		Task<RawXmlDataInfo> GetListingRawDataByIdAsync(string idListing);
 	}
 }

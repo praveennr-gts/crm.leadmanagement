@@ -1,7 +1,10 @@
 {
-  "associatedApplications": [
-    {
-      "applicationId": "4f7ab3ff-91fb-489c-b258-92d447f0bef7"
-    }
-  ]
+	"associatedApplications": [
+		{
+			"applicationId": "e5daee57-3764-412f-84cc-7247c9236073"
+		},
+		{
+			"applicationId": "fcbcf23e-8697-420b-9b24-fc3deafeb298"
+		}
+	]
 }

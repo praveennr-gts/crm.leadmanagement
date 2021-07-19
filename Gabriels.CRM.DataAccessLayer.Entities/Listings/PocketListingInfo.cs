@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Gabriels.CRM.DataAccessLayer.Entities.Base;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.Listings
@@ -64,7 +65,9 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Listings
 
 		public string ContactName { get; set; }
 
-		public string ContactPhone { get; set; } 
+		public string ContactPhone { get; set; }
+
+		public DateTime DateCreated { get; set; }
 
 		public string LifeStyle { get; set; } 
 
@@ -79,13 +82,14 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Listings
 		public string IdWeb { get; set; } 
 		
 		public string Price { get; set; }
+		
 		public string PricePer { get; set; } 
 
 		public string PropertyThumbnail { get; set; } 
 
 		public string SqFeetInterior { get; set; }
 
-				
+		public string BuiltYear { get; set; }
 	}
 }
 

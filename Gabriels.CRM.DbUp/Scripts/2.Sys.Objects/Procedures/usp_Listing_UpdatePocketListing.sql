@@ -42,6 +42,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_UpdatePocketListing] @IdAppUserCont
 	,@OpenHouseDate NVARCHAR(300) = NULL
 	,@OpenHouseDate2 NVARCHAR(300) = NULL
 	,@UnitAptId NVARCHAR(300)  = NULL
+	,@BuiltYear INT = NULL
 AS
 BEGIN
 	--06/17/15: CLM-1194 - Mauritius SIR would like Agents to be able to access Pocket Listings created by Brokers also
@@ -76,7 +77,7 @@ BEGIN
 
 	IF @RecordType = 2
 	BEGIN
-		SET @IdAgent = @IdWebsite + '-a-' + @IdAgent
+		SET @IdAgent = CAST(@IdWebsite AS VARCHAR(10)) + '-a-' + @IdAgent
 	END
 	ELSE
 	BEGIN
@@ -135,6 +136,7 @@ BEGIN
 			,OpenHouseDate = ISNULL(@OpenHouseDate, OpenHouseDate)
 			,OpenHouseDate2 = ISNULL(@OpenHouseDate2, OpenHouseDate2)
 			,UnitAptId = ISNULL(@UnitAptId, UnitAptId)
+			,BuiltYear = ISNULL(@BuiltYear, BuiltYear)
 		WHERE (
 				IdAccount = @IdAccount
 				OR @IdAccount = 0
@@ -149,6 +151,7 @@ BEGIN
 					)
 				) --Agents can access Broker listings if setting is enabled
 			AND IdPocketListing = @IdListing
+
 	END
 END
 GO
