@@ -12,13 +12,13 @@ BEGIN
 		)
 	SELECT 
 		'AgentSyncOnAffinityAPI'
-		,'http://api.admin-staging.gabriels.net/api/Agent'
+		,'https://api-stg.admintool.gabriels.net/api/Agent'
+		
 END
 GO
 
 UPDATE A
-SET Configuration = dbo.fn_UpdateConfiguration(Configuration, 'enableAgentSyncOnAffinity', 'false')
+SET Configuration = dbo.fn_UpdateConfiguration(Configuration, 'enableAgentSyncOnAffinity', 'true')
 FROM Configuration_Feature A
 WHERE IdAccountGroup = 618
 GO
-
