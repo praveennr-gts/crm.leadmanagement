@@ -24,5 +24,6 @@ IF (DB_NAME() = 'CRM')
 	SET VariableValue = 'https://api.admintool.gabriels.net/api/agent'
 	WHERE VariableName = 'AgentSyncOnAffinityAPI'
 
+
 GO
 
