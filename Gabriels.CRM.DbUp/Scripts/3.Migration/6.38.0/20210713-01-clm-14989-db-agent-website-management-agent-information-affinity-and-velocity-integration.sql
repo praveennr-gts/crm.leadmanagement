@@ -23,5 +23,6 @@ IF (DB_NAME() = 'CRM')
 	UPDATE Configuration_EnvironmentVariable
 	SET VariableValue = 'https://api.admintool.gabriels.net/api/agent'
 	WHERE VariableName = 'AgentSyncOnAffinityAPI'
+
 GO
 
