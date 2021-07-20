@@ -200,20 +200,12 @@ namespace LeadManagement.ajax
 
 					if (!await AccountBL.IsValidLinkFromEmailAsync(resetPasswordToken))
 					{
-						// hack for correcting the single-slash that was encoded from two slashes
-						if (resetPasswordToken.Contains("/") && !resetPasswordToken.Contains("//"))
+						return new ProcessActionResult
 						{
-							resetPasswordToken = resetPasswordToken.Replace("/", "//");
-							if (!await AccountBL.IsValidLinkFromEmailAsync(resetPasswordToken))
-							{
-								return new ProcessActionResult
-								{
-									Status = false,
-									Data = null,
-									Message = "Invalid/expired reset link."
-								};
-							}
-						}
+							Status = false,
+							Data = null,
+							Message = "Invalid/expired reset link."
+						};
 					}
 
 					var wasNewPasswordUpdated = await AccountBL.UpdateApplicationUserAsync(email, password);
@@ -245,23 +237,12 @@ namespace LeadManagement.ajax
 
 				case EmailConfirmed:
 					{
-						var token = (HttpContext.Current.Request.Params["token"] ?? string.Empty).TrimEnd().Replace(" ", "+");
+						var token = (HttpContext.Current.Request.Params["token"] ?? string.Empty).Trim();
 						if (!await AccountBL.IsValidLinkFromEmailAsync(token))
 						{
-							if (!token.Contains("/"))
-							{
-								await RenderPageAsync(HttpContext.Current,
+							await RenderPageAsync(HttpContext.Current,
 								new Dictionary<string, object> { { "error", "Invalid token received." } }, ViewName.Error);
-								return null;
-							}
-
-							token = token.Replace("/", "//");
-							if (!await AccountBL.IsValidLinkFromEmailAsync(token))
-							{
-								await RenderPageAsync(HttpContext.Current,
-									new Dictionary<string, object> { { "error", "Invalid token received." } }, ViewName.Error);
-								return null;
-							}
+							return null;
 						}
 						
 						var idAppUser = AccountBL.GetIdAppUserFromEncryptedToken(token);
@@ -296,7 +277,7 @@ namespace LeadManagement.ajax
 						if (appUserIsActive)
 						{
 							HttpContext.Current.Response.Redirect(
-							$"{AuthenticationManager.DefaultEmailAlreadyConfirmedPage}", true);
+								$"{AuthenticationManager.DefaultEmailAlreadyConfirmedPage}", true);
 							return null;
 						}
 

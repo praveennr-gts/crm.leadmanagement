@@ -3,6 +3,7 @@ using System;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using System.Web;
 
 namespace Gabriels.CRM.BusinessLayer.Security
 {
@@ -31,7 +32,7 @@ namespace Gabriels.CRM.BusinessLayer.Security
             byte[] cipherTextBytes = memoryStream.ToArray();
             memoryStream.Close();
             cryptoStream.Close();
-            return Convert.ToBase64String(cipherTextBytes);
+            return HttpServerUtility.UrlTokenEncode(cipherTextBytes);
         }
     }
 }

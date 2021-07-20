@@ -56,7 +56,8 @@ namespace Gabriels.CRM.LeadManagement
 				out DateTime updateDateTime);
 
 			if (!existsUser || !authenticatedUser.IsValidForSession(currentSessionId) ||
-			    authenticatedUser.AuthenticationDateTime < updateDateTime)
+			    authenticatedUser.AuthenticationDateTime < updateDateTime ||
+				((bool?)dynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload ?? false))
 			{
 				// get user details
 				var user = AsyncPump.Run(() => Container.Resolve<IAccountBL>()
