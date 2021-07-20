@@ -70,6 +70,7 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 
 				context.Response.Redirect(AuthenticationManager.DefaultLoginPage);
 				context.Response.End();
+				return;
 			}
 
 			try
