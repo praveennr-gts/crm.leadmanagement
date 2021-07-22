@@ -31,6 +31,7 @@ SELECT
 										WHEN b.IdWebsite = 198 AND a.AgentEmail2 LIKE '%_@sothebysrealty.com'
 											THEN a.AgentEmail2		
 										ELSE ISNULL(a.AgentEmail1, a.AgentEmail2) END,
+        AgentEmail2             = a.AgentEmail2,
 		AgentPhoto				= a.AgentPhoto,
 		AgentPhonePrimary		= a.AgentPhonePrimary,
 		AgentPhoneOffice		= a.AgentPhoneOffice,
@@ -55,6 +56,7 @@ SELECT
 		AgentAddress1 			= a.AgentAddress1,
 		AgentAddress2 			= a.AgentAddress2,
 		AgentAddressZip 		= a.AgentAddressZip,
+
 		AgentAddressNeighborhood = a.AgentAddressNeighborhood,
 		AgentPhoneHome	 		= a.AgentPhoneHome
 	FROM [ext].[vw_SIR_Agents] a
@@ -81,6 +83,7 @@ SELECT
 		AgentNameFirst			= a.AgentNameFirst,
 		AgentNameLast			= a.AgentNameLast,
 		AgentEmail				= ISNULL(a.AgentEmail1, a.AgentEmail2),
+		AgentEmail2             = ISNULL(a.AgentEmail2,''),
 		AgentPhoto				= a.AgentPhoto,
 		AgentPhonePrimary		= a.AgentPhonePrimary,
 		AgentPhoneOffice		= a.AgentPhoneOffice,
@@ -133,6 +136,7 @@ UNION
 		AgentNameFirst			= a.AgentNameFirst,
 		AgentNameLast			= a.AgentNameLast,
 		AgentEmail				= ISNULL(a.AgentEmail1, a.AgentEmail2),
+		AgentEmail2             = ISNULL(a.AgentEmail2,''),
 		AgentPhoto				= a.AgentPhoto,
 		AgentPhonePrimary		= a.AgentPhonePrimary,
 		AgentPhoneOffice		= a.AgentPhoneOffice,
@@ -186,6 +190,7 @@ UNION
 		AgentEmail				= CASE WHEN b.Idwebsite = 279 AND a.AgentEmail2 LIKE '%_@ttrsir.com'
 											THEN a.AgentEmail2
 									ELSE ISNULL(a.AgentEmail1, a.AgentEmail2) END ,
+		AgentEmail2             = ISNULL(a.AgentEmail2,''),
 		AgentPhoto				= a.AgentPhoto,
 		AgentPhonePrimary		= a.AgentPhonePrimary,
 		AgentPhoneOffice		= a.AgentPhoneOffice,
@@ -237,6 +242,7 @@ UNION
 		AgentNameFirst			= a.AgentNameFirst,
 		AgentNameLast			= a.AgentNameLast,
 		AgentEmail				= ISNULL(a.AgentEmail1, a.AgentEmail2),
+		AgentEmail2             = ISNULL(a.AgentEmail2,''),
 		AgentPhoto				= a.AgentPhoto,
 		AgentPhonePrimary		= a.AgentPhonePrimary,
 		AgentPhoneOffice		= a.AgentPhoneOffice,
@@ -288,6 +294,7 @@ UNION
 		AgentNameFirst			= a.AgentNameFirst,
 		AgentNameLast			= a.AgentNameLast,
 		AgentEmail				= ISNULL(a.AgentEmail1, a.AgentEmail2),
+		AgentEmail2             = ISNULL(a.AgentEmail2,''),
 		AgentPhoto				= a.AgentPhoto,
 		AgentPhonePrimary		= a.AgentPhonePrimary,
 		AgentPhoneOffice		= a.AgentPhoneOffice,
@@ -338,6 +345,7 @@ UNION
 		AgentNameFirst			= a.AgentNameFirst,
 		AgentNameLast			= a.AgentNameLast,
 		AgentEmail				= ISNULL(a.AgentEmail1, a.AgentEmail2),
+		AgentEmail2             = ISNULL(a.AgentEmail2,''),
 		AgentPhoto				= a.AgentPhoto,
 		AgentPhonePrimary		= a.AgentPhonePrimary,
 		AgentPhoneOffice		= a.AgentPhoneOffice,
@@ -377,5 +385,3 @@ UNION
 				AND b.IdAgent_Web = d.IdAgent_Web
 				AND d.FieldName = 'DecodeSpokenLanguages'
 GO
-
-
