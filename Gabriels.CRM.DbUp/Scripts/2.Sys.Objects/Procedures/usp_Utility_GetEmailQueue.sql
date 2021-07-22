@@ -4,11 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_GetEmailQueue') IS NOT NULL
-	DROP PROCEDURE usp_Utility_GetEmailQueue
-GO
+CREATE
+	OR
 
-CREATE PROCEDURE [dbo].[usp_Utility_GetEmailQueue] @NoOfRecords INT = 400
+ALTER PROCEDURE [dbo].[usp_Utility_GetEmailQueue] @NoOfRecords INT = 400
 	,@IdClient INT = 0
 AS
 BEGIN
@@ -36,6 +35,7 @@ BEGIN
 		,CampaignPublicAccessUrl
 		,BodyText
 		,ValidationGuid
+		,IsEmailSESVerfied
 	FROM ' + @TableName + ' WHERE RequiresReview = 0
 		AND body IS NOT NULL
 	ORDER BY CASE WHEN IsPriority = 1 THEN 1 WHEN BCCAddress = ''gtsautoresponder@gmail.com'' THEN 2 ELSE 3 END
@@ -43,6 +43,7 @@ BEGIN
 
 	EXEC sp_executesql @Query
 END
+
 GO
 
 GRANT EXEC
