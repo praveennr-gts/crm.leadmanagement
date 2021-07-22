@@ -4,16 +4,13 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_File_UpdateFile') IS NOT NULL
-	DROP PROCEDURE usp_File_UpdateFile
-GO
-
-CREATE PROCEDURE [dbo].[usp_File_UpdateFile] @IdFile INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_File_UpdateFile] @IdFile INT
 	,@IdParentFile INT = NULL
 	,@FileName VARCHAR(500) = NULL
 	,@IdAgent VARCHAR(50) = NULL
 	,@Tag VARCHAR(50) = NULL
 	,@IdAppUserContext INT
+	,@IdListing VARCHAR(100) = NULL
 AS
 BEGIN
 	DECLARE @IdRecord AS VARCHAR(50)
@@ -36,13 +33,16 @@ BEGIN
 			,[FileName] = ISNULL(@FileName, [FileName])
 			,IdAgent = ISNULL(@IdAgent, IdAgent)
 			,Tag = ISNULL(@Tag, Tag)
+			,IdListing = ISNULL(@IdListing, IdListing)
 		WHERE IdFile = @IdFile
 			AND (
 				IdAccount = @IdAccount
-				OR AccountHierarchy LIKE @AccountHierarchy+'%'
+				OR AccountHierarchy LIKE @AccountHierarchy + '%'
 				)
 			AND IdAccountGroup = @IdAccountGroup
 END
 GO
-GRANT EXECUTE ON [dbo].[usp_File_UpdateFile] TO [crm]
-GO
+
+GRANT EXEC
+	ON [dbo].[usp_File_UpdateFile]
+	TO [crm]

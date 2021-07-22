@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.DataAccessLayer.Base;
+﻿using Gabriels.CRM.Common.Interceptors.Attributes;
+using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
@@ -48,6 +49,7 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			return await QueryAsync<ContactPurchaseTypeInfo>("usp_Configuration_GetPurchaseTypes");
 		}
 
+		[BypassCache]
 		public async Task<IEnumerable<ContactStatusInfo>> GetContactStatusesAsync(int? idAppUserContext = null)
 		{
 			return await QueryAsync<ContactStatusInfo>("usp_Configuration_GetContactStatus", new 

@@ -1433,7 +1433,8 @@ namespace LeadManagement.ajax
 				Zip = user.Zip,
 				HomePhone = user.HomePhone,
 				Fax = user.Fax,
-				UTCOffsetMinutes = user.UTCOffsetMinutes
+				UTCOffsetMinutes = user.UTCOffsetMinutes,
+				IsEmailSESVerfied = user.IsEmailSESVerfied
 			};
 		}
 	}
