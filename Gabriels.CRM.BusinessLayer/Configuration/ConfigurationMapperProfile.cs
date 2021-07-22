@@ -52,6 +52,8 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 				.ForMember(dst => dst.PackageType, map => map.MapFrom(src => src.PaymentType.Trim())).ReverseMap();
 
 			CreateMap<PaymentLogInfo, PaymentLog>().ReverseMap();
+
+			CreateMap<ListingEnhancementConfigurationInfo, ListingEnhancementConfiguration>();
 		}
 	}
 }
