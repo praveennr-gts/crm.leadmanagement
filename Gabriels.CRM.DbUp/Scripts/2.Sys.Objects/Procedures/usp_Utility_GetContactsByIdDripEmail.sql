@@ -7,8 +7,7 @@ GO
 CREATE
 	OR
 
-ALTER PROCEDURE [dbo].[usp_Utility_GetContactsByIdDripEmail] @IdDripEmail INT,
-@IdContacts IntTVP READONLY
+ALTER PROCEDURE [dbo].[usp_Utility_GetContactsByIdDripEmail] @IdDripEmail INT
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -84,6 +83,10 @@ BEGIN
 				OR IdAccount = 0
 				)
 
+	CREATE TABLE #Contacts (IdContact INT)
+
+	INSERT INTO #Contacts
+	EXEC usp_CRM_GetContactsByIdDripEmail @IdDripEmail
 
 	SELECT @AccountName = a.AccountName
 		,@AccountLogo = ISNULL(b.BrokerPhoto, ISNULL(a.AccountLogo, ''))
@@ -399,9 +402,8 @@ BEGIN
 			END
 		,[Year] = DATEPART(YYYY, GETDATE())
 		,Disclaimer = @Disclaimer
-		,IsEmailSESVerfied = ap.IsEmailSESVerfied 
 	FROM dbo.Contact a WITH (NOLOCK)
-	INNER JOIN @IdContacts X ON a.IdContact = x.value
+	INNER JOIN #Contacts X ON a.IdContact = X.IdContact
 	LEFT JOIN @Cache_Agent_Drip b ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL  
 		--AND b.IdWebsite = @ClientIdWebsite --Agent is distinct by IdWebsite level  
 	LEFT JOIN dbo.Cache_ParentAccounts cp WITH (NOLOCK) ON b.IdAccountGroup = cp.IdAccountGroup
