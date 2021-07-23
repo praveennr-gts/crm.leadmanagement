@@ -135,5 +135,14 @@ namespace Gabriels.CRM.DataAccessLayer.Lead
 				IdLeadType = idLeadType ?? 10
 			});
 		}
+
+		public async Task<int> LogFailedRequestAsync(int idWebsite, string responseCode)
+		{
+			return await ExecuteAsync("usp_CRM_LogFailedRequest", new
+			{
+				IdWebsite = idWebsite,
+				ResponseCode = responseCode
+			});
+		}
 	}
 }

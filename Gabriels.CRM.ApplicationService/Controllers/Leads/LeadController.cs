@@ -146,7 +146,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 						{
 							try
 							{
-								int rowsAffected = await _configurationBL.LogFailedRequestAsync(idWebsite, errorCode);
+								int rowsAffected = await _leadBL.LogFailedRequestAsync(idWebsite, errorCode);
 								return new ProcessResultLead() { Success = true, IdLead = -1, Message = string.Format("{0}-inserted records {1}", errorCode, rowsAffected) };
 							}
 							catch (Exception ex)

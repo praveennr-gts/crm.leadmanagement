@@ -122,7 +122,5 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		Task<ListingEnhancementConfiguration> GetListingEnhancementConfigurationAsync();
 		
 		Task<IEnumerable<int>> GetActiveIdWebsitesAsync();
-
-		Task<int> LogFailedRequestAsync(int idWebsite, string responseCode);
 	}
 }

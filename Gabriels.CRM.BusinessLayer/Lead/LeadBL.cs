@@ -102,5 +102,11 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 				requestDateTime, propertyLink, idLeadType, contactDateTime, appointmentType, isFromMobileApp);
 
 		}
+
+		public async Task<int> LogFailedRequestAsync(int idWebsite, string responseCode)
+		{
+
+			return await _leadDAL.LogFailedRequestAsync(idWebsite, responseCode);
+		}
 	}
 }

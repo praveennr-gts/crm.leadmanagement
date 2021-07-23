@@ -320,14 +320,5 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		{
 			return await QueryAsync<int>("usp_CRM_GetActiveIdWebsite");
 		}
-
-		public async Task<int> LogFailedRequestAsync(int idWebsite, string responseCode)
-		{
-			return await ExecuteAsync("usp_CRM_LogFailedRequest", new
-			{
-				IdWebsite = idWebsite,
-				ResponseCode = responseCode
-			});
-		}
 	}
 }
