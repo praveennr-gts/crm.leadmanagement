@@ -27,6 +27,8 @@ namespace Gabriels.CRM.BusinessLayer.Reports
 				.ForMember(dst => dst.Title, map => map.MapFrom(src => src.Title ?? ""))
 				.ForMember(dst => dst.ToolbarConfiguration, map => map.MapFrom(src => src.ToolbarConfiguration ?? ""))
 				.ForMember(dst => dst.IdChartType, map => map.MapFrom(src => src.IdChartType ?? 0));
+
+			CreateMap<WidgetDataInfo, WidgetData>();
 		}
 	}
 }

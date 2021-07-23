@@ -146,16 +146,19 @@ namespace LeadManagement.ajax
 
 				case GetWidgetData:
 				{
-					//var data = ReportController.GetWidgetData(ActionParameters);
-					var parameters = ActionParameters.GetAllKeys().ToList();
+					var keys = ActionParameters.GetAllKeys().ToList();
 					var idChartWidget = ActionParameters.GetInt("IdChartWidget");
-					var dictionary = parameters.Where(T => T.ToUpper() != "IDCHARTWIDGET")
+					var dictionary = keys.Where(T => T.ToUpper() != "IDCHARTWIDGET").Select(T =>
+							string.IsNullOrEmpty(ActionParameters.GetString(T)) ? null : ActionParameters.GetString(T))
 						.ToDictionary(key => key, value => value);
+
 					var data = await ReportsBL.GetWidgetDataAsync(idChartWidget, dictionary);
-						return new ProcessActionResult
+					var dataKvp = data.Select(t =>
+						new KeyValuePair<string, int>(t.DisplayName + " " + t.DisplayValue, t.DisplayValue));
+					return new ProcessActionResult
 					{
 						Status = data != null,
-						Data = data == null ? null : new {widgetData = data.ToArray()}
+						Data = data == null ? null : new {widgetData = dataKvp.ToArray()}
 					};
 				}
 

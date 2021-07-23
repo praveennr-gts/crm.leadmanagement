@@ -32,9 +32,9 @@ namespace Gabriels.CRM.DataAccessLayer.Reports
 			});
 		}
 
-		public async Task<string> GetChartWidgetStoredProcedureByIdAsync(int idChartWidget)
+		public async Task<WidgetConfigInfo> GetChartWidgetStoredProcedureByIdAsync(int idChartWidget)
 		{
-			return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetChartWidgetConfigurationById", new { IdChartWidget = idChartWidget });
+			return await QueryFirstOrDefaultAsync<WidgetConfigInfo>("usp_CRM_GetChartWidgetConfigurationById", new { IdChartWidget = idChartWidget });
 		}
 
 		public async Task<IEnumerable<WidgetDataInfo>> GetWidgetDataAsync(string storedProcedure,

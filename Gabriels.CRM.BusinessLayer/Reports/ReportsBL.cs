@@ -37,7 +37,9 @@ namespace Gabriels.CRM.BusinessLayer.Reports
 		public async Task<IEnumerable<WidgetData>> GetWidgetDataAsync(int idChartWidget, Dictionary<string, string> dictionary = null)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var sp = await _reportsDAL.GetChartWidgetStoredProcedureByIdAsync(idChartWidget);
+			var widgetConfig = await _reportsDAL.GetChartWidgetStoredProcedureByIdAsync(idChartWidget);
+			var sp = widgetConfig.StoredProcedureName;
+			dictionary.Add("@IdAppUserContext", user.CurrentContext.IdAppUserContext.ToString());
 
 			var result = await _reportsDAL.GetWidgetDataAsync(sp, dictionary);
 			return Mapper.Map<IEnumerable<WidgetData>>(result);

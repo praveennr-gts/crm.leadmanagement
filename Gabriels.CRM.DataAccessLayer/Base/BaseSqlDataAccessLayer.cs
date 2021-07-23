@@ -417,9 +417,16 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				await connection.OpenAsync();
 
+				var dynamicParameters = new DynamicParameters();
+
+				foreach (var item in dictionary)
+				{
+					dynamicParameters.Add("@" + item.Key, item.Value);
+				}
+
 				try
 				{
-					result = await connection.QueryAsync<T>(new CommandDefinition(sql, new DynamicParameters(dictionary), null, SqlConfigurationProvider.SqlTimeout, commandType, cancellationToken: cancellationToken));
+					result = await connection.QueryAsync<T>(new CommandDefinition(sql, dynamicParameters, null, SqlConfigurationProvider.SqlTimeout, commandType, cancellationToken: cancellationToken));
 				}
 				catch (Exception ex)
 				{
