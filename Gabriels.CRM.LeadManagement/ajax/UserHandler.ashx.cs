@@ -96,6 +96,7 @@ namespace LeadManagement.ajax
 
 		private const string GetAgentByIdMLSOrEmail = "GetAgentByIdMLSOrEmail";
 		private const string GetAppUserRecurringPayments = "GetAppUserRecurringPayments";
+		private const string GetMyActiveSubscriptions = "GetMyActiveSubscriptions";
 		private const string RegisterCityHomesUser = "RegisterCityHomesUser";
 
 		public IAccountBL AccountBL { get; set; }
@@ -976,16 +977,28 @@ namespace LeadManagement.ajax
 					}
 
 				case GetAppUserRecurringPayments:
+				{
+					return new ProcessActionResult
 					{
-						return new ProcessActionResult
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								userRecurringPayments = await UserBL.GetAppUserRecurringPaymentsAsync()
-							}
-						};
-					}
+							userRecurringPayments = await UserBL.GetAppUserRecurringPaymentsAsync()
+						}
+					};
+				}
+
+				case GetMyActiveSubscriptions:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							subscriptions = await UserBL.GetMyActiveSubscriptionsAsync()
+						}
+					};
+				}
 
 				case RegisterCityHomesUser:
 					{

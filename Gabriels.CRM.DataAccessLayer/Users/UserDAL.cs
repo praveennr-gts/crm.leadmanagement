@@ -18,7 +18,18 @@ namespace Gabriels.CRM.DataAccessLayer.Users
 
 		public async Task<IEnumerable<PaymentInfo>> GetAppUserRecurringPaymentsAsync(int idAppUser)
 		{
-			return await QueryAsync<PaymentInfo>("usp_CRM_GetAppUserRecurringPayments", new { IdAppUser = idAppUser });
+			return await QueryAsync<PaymentInfo>("usp_CRM_GetAppUserRecurringPayments", new
+			{
+				IdAppUser = idAppUser
+			});
+		}
+
+		public async Task<IEnumerable<PaymentInfo>> GetMyActiveSubscriptionsAsync(int idAppUser)
+		{
+			return await QueryAsync<PaymentInfo>("usp_CRM_GetMyActiveSubscriptions", new
+			{
+				IdAppUser = idAppUser
+			});
 		}
 
 		public async Task<ApplicationUserInfo> RegisterCityHomesUserAsync(int? idAgent, string name, string email, string password, string phone)

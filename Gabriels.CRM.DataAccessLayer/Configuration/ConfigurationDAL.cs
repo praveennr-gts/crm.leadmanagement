@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.Common.Interceptors.Attributes;
+﻿using System;
+using Gabriels.CRM.Common.Interceptors.Attributes;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
@@ -276,6 +277,14 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			});
 		}
 
+		public async Task<PaymentLogInfo> GetSubscriptionByIdAsync(string subscriptionId)
+		{
+			return await QueryFirstOrDefaultAsync<PaymentLogInfo>("usp_CRM_GetPaymentLogBySubscriptionId ", new
+			{
+				SubscriptionId = subscriptionId
+			});
+		}
+
 		public async Task<int> UpdatePaymentLogEntryAsync(string stripeSessionId, string invoiceId, string invoiceStatus, 
 			string paymentIntentId, string paymentStatus, string paymentIntentStatus)
 		{
@@ -287,6 +296,16 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 				PaymentIntentId = paymentIntentId,
 				PaymentStatus = paymentStatus,
 				AdditionalInfo = paymentIntentStatus
+			});
+		}
+
+		public async Task<int> CancelSubscriptionAsync(string subscriptionId, string paymentStatus, DateTime subscriptionEndDate)
+		{
+			return await ExecuteAsync("usp_CRM_CancelSubscription", new
+			{
+				SubscriptionId = subscriptionId,
+				PaymentStatus = paymentStatus,
+				SubscriptionEndDate = subscriptionEndDate
 			});
 		}
 

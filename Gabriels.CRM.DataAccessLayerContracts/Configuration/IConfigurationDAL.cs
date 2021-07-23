@@ -2,6 +2,7 @@
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -94,8 +95,12 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 
 		Task<PaymentLogInfo> GetPaymentLogEntryAsync(string stripeSessionId);
 
+		Task<PaymentLogInfo> GetSubscriptionByIdAsync(string subscriptionId);
+
 		Task<int> UpdatePaymentLogEntryAsync(string stripeSessionId, string invoiceId, string invoiceStatus,
 			string paymentIntentId, string paymentStatus, string paymentIntentStatus);
+
+		Task<int> CancelSubscriptionAsync(string subscriptionId, string paymentStatus, DateTime subscriptionEndDate);
 
 		Task<CampaignEmailLimitsInfo> GetCampaignEmailLimitsAsync(int idAppUserContext);
 		Task<IEnumerable<RegistrationCityInfo>> GetRegisterUserCitiesAsync();
