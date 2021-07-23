@@ -12,13 +12,22 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 	[Intercept(InterceptorService.Security)]
 	public interface ITemplatesDAL
 	{
-		Task<IEnumerable<TemplateDraftInfo>> GetTemplateDraftsAsync(int idAppUser, int? idTemplate, int templateType,
-			bool includeTemplateContent);
+		Task<IEnumerable<TemplateDraftInfo>> GetTemplateDraftsAsync(int idAppUserContext, int? idTemplate,
+			int idTemplateTag, int? idTemplateDraft, bool isAutoDraft);
 
-		Task<int> SaveTemplateDraftAsync(int idAppUser, int? idTemplate, int templateType, string templateContent,
-			string additionalData);
+		Task<IEnumerable<EmailTemplateDraftInfo>> GetEmailPrintTemplateDraftsAsync(int idAppUserContext,
+			int? idEmailTemplate, int templateType, bool includeTemplateContent);
 
-		Task<int> DeleteTemplateDraftsAsync(int idAppUser, int? idTemplate, int templateType);
+		Task<int> SaveTemplateDraftAsync(int idAppUserContext, int? idTemplate, int idTemplateTag,
+			string templateContent, string documentMetaData, int? idTemplateDraft, string templateName,
+			bool isAutoDraft);
+
+		Task<int> SaveEmailTemplateDraftAsync(int idAppUserContext, int? idEmailTemplate, int templateType,
+			string templateContent, string additionalData);
+
+		Task<int> DeleteTemplateDraftsAsync(int idAppUserContext, int? idTemplate, int templateType);
+
+		Task<int> DeleteEmailTemplateDraftsAsync(int idAppUserContext, int? idEmailTemplate, int templateType);
 
 		Task<int> SaveTemplateShareOptionAsync(int idAppUserContext, int idTemplate, bool isShared,
 			IEnumerable<IntValueInfo> sharedIdAppUsers, IEnumerable<SharingRuleInfo> templateShare);

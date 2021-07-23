@@ -1,5 +1,5 @@
-﻿using System;
-using Gabriels.CRM.DataAccessLayer.Entities.Base;
+﻿using Gabriels.CRM.DataAccessLayer.Entities.Base;
+using System;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.Templates
 {

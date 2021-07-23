@@ -48,12 +48,12 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			_configurationBL = configurationBL;
 		}
 
-		public async Task<IEnumerable<TemplateDraft>> GetTemplateDraftsAsync(int? idTemplate, TemplateType templateType,
-			bool includeTemplateContent)
+		public async Task<IEnumerable<TemplateDraft>> GetTemplateDraftsAsync(int? idTemplate,
+			int idTemplateTag, int? idTemplateDraft, bool isAutoDraft)
 		{
 			var templateDrafts = Mapper.Map<IEnumerable<TemplateDraft>>(await _templatesDAL.GetTemplateDraftsAsync(
-				_applicationUserProvider.GetApplicationUser().IdAppUser, idTemplate, (int) templateType,
-				includeTemplateContent)).ToList();
+				_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext,
+				idTemplate, idTemplateTag, idTemplateTag, isAutoDraft)).ToList();
 
 			foreach (var templateDraft in templateDrafts)
 			{
@@ -65,17 +65,53 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			return templateDrafts;
 		}
 
-		public async Task<int> SaveTemplateDraftAsync(int? idTemplate, TemplateType templateType,
+		public async Task<IEnumerable<EmailTemplateDraft>> GetEmailTemplateDraftsAsync(int? idEmailTemplate,
+			TemplateType templateType, bool includeTemplateContent)
+		{
+			var templateDrafts = Mapper.Map<IEnumerable<EmailTemplateDraft>>(
+				await _templatesDAL.GetEmailPrintTemplateDraftsAsync(
+					_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext,
+					idEmailTemplate, (int) templateType, includeTemplateContent)).ToList();
+
+			foreach (var templateDraft in templateDrafts)
+			{
+				templateDraft.LastSavedDate = _timeZoneBL.ConvertToServerTimeZone(
+					_timeZoneBL.ConvertStringToDateTime(templateDraft.LastSavedDate),
+					_applicationUserProvider.GetApplicationUser().UTCOffsetMinutes).ToString();
+			}
+
+			return templateDrafts;
+		}
+
+		public async Task<int> SaveTemplateDraftAsync(int? idTemplate, int idTemplateTag, string templateContent,
+			string documentMetaData, int? idTemplateDraft, string templateName, bool isAutoDraft)
+		{
+			return await _templatesDAL.SaveTemplateDraftAsync(
+				_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext,
+				idTemplate, idTemplateTag, templateContent, documentMetaData, idTemplateDraft, templateName,
+				isAutoDraft);
+		}
+
+		public async Task<int> SaveEmailTemplateDraftAsync(int? idEmailTemplate, TemplateType templateType,
 			string templateContent, string additionalData)
 		{
-			return await _templatesDAL.SaveTemplateDraftAsync(_applicationUserProvider.GetApplicationUser().IdAppUser,
-				idTemplate, (int) templateType, templateContent, additionalData);
+			return await _templatesDAL.SaveEmailTemplateDraftAsync(
+				_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext,
+				idEmailTemplate, (int) templateType, templateContent, additionalData);
 		}
 
 		public async Task<int> DeleteTemplateDraftsAsync(int? idTemplate, TemplateType templateType)
 		{
 			return await _templatesDAL.DeleteTemplateDraftsAsync(
-				_applicationUserProvider.GetApplicationUser().IdAppUser, idTemplate, (int) templateType);
+				_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext, idTemplate,
+				(int) templateType);
+		}
+
+		public async Task<int> DeleteEmailTemplateDraftsAsync(int? idEmailTemplate, TemplateType templateType)
+		{
+			return await _templatesDAL.DeleteEmailTemplateDraftsAsync(
+				_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext, idEmailTemplate,
+				(int) templateType);
 		}
 
 		public async Task<int> SaveTemplateShareOptionAsync(int idTemplate, bool isShared,
@@ -204,7 +240,7 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 				idEmailTemplateType, searchTerm, isShared, idEmailTemplateGroup, recordsFrom, recordsTo);
 
 			var emailTemplates = Mapper.Map<IEnumerable<EmailTemplate>>(result.Item1).ToList();
-			emailTemplates?.ForEach(emailTemplate =>
+			emailTemplates.ForEach(emailTemplate =>
 			{
 				emailTemplate.DateModified = _timeZoneBL.ConvertDateTimeToString(
 					_timeZoneBL.ConvertToLocalDateTime(emailTemplate.DateModified, user.UTCOffsetMinutes),
@@ -277,7 +313,7 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 				recordsFrom, recordsTo);
 
 			var emailTemplates = Mapper.Map<IEnumerable<EmailTemplate>>(result.Item1).ToList();
-			emailTemplates?.ForEach(emailTemplate =>
+			emailTemplates.ForEach(emailTemplate =>
 			{
 				emailTemplate.DateModified = _timeZoneBL.ConvertDateTimeToString(
 					_timeZoneBL.ConvertToLocalDateTime(emailTemplate.DateModified, user.UTCOffsetMinutes),

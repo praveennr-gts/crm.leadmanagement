@@ -21,6 +21,9 @@ namespace LeadManagement.ajax
 		private const string GetTemplateDrafts = "GetTemplateDrafts";
 		private const string SaveTemplateDraft = "SaveTemplateDraft";
 		private const string DeleteTemplateDrafts = "DeleteTemplateDrafts";
+		private const string GetEmailTemplateDrafts = "GetEmailTemplateDrafts";
+		private const string SaveEmailTemplateDraft = "SaveEmailTemplateDraft";
+		private const string DeleteEmailTemplateDrafts = "DeleteEmailTemplateDrafts";
 
 		private const string GetTemplateShareOption = "GetTemplateShareOption";
 		private const string SetTemplateShareOption = "SetTemplateShareOption";
@@ -70,13 +73,28 @@ namespace LeadManagement.ajax
 				{
 					var templateDrafts = await TemplatesBL.GetTemplateDraftsAsync(
 						ActionParameters.GetIntOrNull("idTemplate"),
+						ActionParameters.GetInt("idTemplateTag"),
+						ActionParameters.GetIntOrNull("idTemplateDraft"),
+						ActionParameters.GetBoolOrNull("isAutoDraft") ?? false);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new { templateDrafts }
+					};
+				}
+
+				case GetEmailTemplateDrafts:
+				{
+					var emailTemplateDrafts = await TemplatesBL.GetEmailTemplateDraftsAsync(
+						ActionParameters.GetIntOrNull("idTemplate"),
 						(TemplateType) ActionParameters.GetInt("templateType"),
 						ActionParameters.GetBoolOrNull("includeTemplateContent") ?? false);
 
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new {templateDrafts}
+						Data = new {templateDrafts = emailTemplateDrafts}
 					};
 				}
 
@@ -84,8 +102,26 @@ namespace LeadManagement.ajax
 				{
 					var itemCount = await TemplatesBL.SaveTemplateDraftAsync(
 						ActionParameters.GetIntOrNull("idTemplate"),
+						ActionParameters.GetInt("idTemplateTag"),
+						ActionParameters.GetString("templateContent") ?? string.Empty,
+						ActionParameters.GetString("documentMetaData"),
+						ActionParameters.GetIntOrNull("idTemplateDraft"),
+						ActionParameters.GetString("templateName"),
+						ActionParameters.GetBoolOrNull("isAutoDraft") ?? false);
+
+					return new ProcessActionResult
+					{
+						Status = itemCount > 0,
+					};
+				}
+
+				case SaveEmailTemplateDraft:
+				{
+					var itemCount = await TemplatesBL.SaveEmailTemplateDraftAsync(
+						ActionParameters.GetIntOrNull("idTemplate"),
 						(TemplateType) ActionParameters.GetInt("templateType"),
-						ActionParameters.GetString("templateContent"), ActionParameters.GetString("additionalData"));
+						ActionParameters.GetString("templateContent") ?? string.Empty,
+						ActionParameters.GetString("additionalData"));
 
 					return new ProcessActionResult
 					{
@@ -96,6 +132,18 @@ namespace LeadManagement.ajax
 				case DeleteTemplateDrafts:
 				{
 					var itemCount = await TemplatesBL.DeleteTemplateDraftsAsync(
+						ActionParameters.GetIntOrNull("idTemplate"),
+						(TemplateType) ActionParameters.GetInt("templateType"));
+
+					return new ProcessActionResult
+					{
+						Status = itemCount > 0,
+					};
+				}
+
+				case DeleteEmailTemplateDrafts:
+				{
+					var itemCount = await TemplatesBL.DeleteEmailTemplateDraftsAsync(
 						ActionParameters.GetIntOrNull("idTemplate"),
 						(TemplateType) ActionParameters.GetInt("templateType"));
 
@@ -316,7 +364,7 @@ namespace LeadManagement.ajax
 						}
 					}
 
-					var result = await TemplatesBL.SaveTemplateShareOptionAsync(idEmailTemplate.Value,
+					var result = await TemplatesBL.SaveEmailTemplateShareOptionAsync(idEmailTemplate.Value,
 						isShared.Equals(0), idAppUsers, sharingRules);
 
 					return new ProcessActionResult

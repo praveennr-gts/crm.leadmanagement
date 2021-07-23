@@ -14,6 +14,10 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 				.ForMember(dst => dst.LastSavedDate, map => map.MapFrom(src => src.LastSavedDate.HasValue ? src.LastSavedDate.ToString() : null))
 				.ForMember(dst => dst.TemplateType, map => map.MapFrom(src => (TemplateType)src.TemplateType));
 
+			CreateMap<EmailTemplateDraftInfo, EmailTemplateDraft>()
+				.ForMember(dst => dst.LastSavedDate, map => map.MapFrom(src => src.LastSavedDate.HasValue ? src.LastSavedDate.ToString() : null))
+				.ForMember(dst => dst.TemplateType, map => map.MapFrom(src => (TemplateType)src.TemplateType));
+
 			CreateMap<TemplateInfo, Template>()
 				.ForMember(t => t.TemplateFileName, map => map.MapFrom(ti => !string.IsNullOrEmpty(ti.TemplatePath) ? ti.TemplatePath.Split('\\').Last() : ti.TemplatePath));
 

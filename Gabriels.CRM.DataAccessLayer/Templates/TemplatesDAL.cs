@@ -31,37 +31,78 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 			_sharingDAL = sharingDAL;
 		}
 
-		public async Task<IEnumerable<TemplateDraftInfo>> GetTemplateDraftsAsync(int idAppUser, int? idTemplate,
-			int templateType, bool includeTemplateContent)
+		public async Task<IEnumerable<TemplateDraftInfo>> GetTemplateDraftsAsync(int idAppUserContext, int? idTemplate,
+			int idTemplateTag, int? idTemplateDraft, bool isAutoDraft)
 		{
 			return await QueryAsync<TemplateDraftInfo>("usp_CRM_GetTemplateDrafts", new
 			{
-				IdAppUser = idAppUser,
+				IdAppUserContext = idAppUserContext,
 				IdTemplate = idTemplate,
+				IdTemplateTag = idTemplateTag,
+				IdTemplateDraft = idTemplateDraft,
+				IsAutoDraft = isAutoDraft
+			});
+		}
+
+		public async Task<IEnumerable<EmailTemplateDraftInfo>> GetEmailPrintTemplateDraftsAsync(int idAppUserContext,
+			int? idEmailTemplate, int templateType, bool includeTemplateContent)
+		{
+			return await QueryAsync<EmailTemplateDraftInfo>("usp_CRM_GetEmailPrintTemplateDrafts", new
+			{
+				IdAppUserContext = idAppUserContext,
+				IdTemplate = idEmailTemplate,
 				TemplateType = templateType,
 				IncludeTemplateContent = includeTemplateContent
 			});
 		}
 
-		public async Task<int> SaveTemplateDraftAsync(int idAppUser, int? idTemplate, int templateType,
-			string templateContent, string additionalData)
+		public async Task<int> SaveTemplateDraftAsync(int idAppUserContext, int? idTemplate, int idTemplateTag,
+			string templateContent, string documentMetaData, int? idTemplateDraft, string templateName,
+			bool isAutoDraft)
 		{
 			return await ExecuteAsync("usp_CRM_SaveTemplateDraft", new
 			{
-				IdAppUser = idAppUser,
+				IdAppUserContext = idAppUserContext,
 				IdTemplate = idTemplate,
+				IdTemplateTag = idTemplateTag,
+				TemplateContent = templateContent,
+				DocumentMetaData = documentMetaData,
+				IdTemplateDraft = idTemplateDraft,
+				TemplateName = templateName,
+				IsAutoDraft = isAutoDraft
+			});
+		}
+		
+		public async Task<int> SaveEmailTemplateDraftAsync(int idAppUserContext, int? idEmailTemplate, int templateType,
+			string templateContent, string additionalData)
+		{
+			return await ExecuteAsync("usp_CRM_SaveEmailPrintTemplateDraft", new
+			{
+				IdAppUserContext = idAppUserContext,
+				IdTemplate = idEmailTemplate,
 				TemplateType = templateType,
 				TemplateContent = templateContent,
 				AdditionalData = additionalData
 			});
 		}
 
-		public async Task<int> DeleteTemplateDraftsAsync(int idAppUser, int? idTemplate, int templateType)
+		public async Task<int> DeleteTemplateDraftsAsync(int idAppUserContext, int? idTemplate, int templateType)
 		{
 			return await ExecuteAsync("usp_CRM_DeleteTemplateDrafts", new
 			{
-				IdAppUser = idAppUser,
+				IdAppUserContext = idAppUserContext,
 				IdTemplate = idTemplate,
+				TemplateType = templateType
+			});
+		}
+
+		public async Task<int> DeleteEmailTemplateDraftsAsync(int idAppUserContext, int? idEmailTemplate,
+			int templateType)
+		{
+			return await ExecuteAsync("usp_CRM_DeleteEmailPrintTemplateDrafts", new
+			{
+				IdAppUserContext = idAppUserContext,
+				IdTemplate = idEmailTemplate,
 				TemplateType = templateType
 			});
 		}
