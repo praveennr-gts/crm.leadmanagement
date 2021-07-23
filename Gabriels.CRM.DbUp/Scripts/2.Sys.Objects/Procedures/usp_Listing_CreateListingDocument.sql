@@ -85,15 +85,15 @@ BEGIN
 	END
 
 	IF @IdDocumentType = 10
-		EXEC [usp_CRM_DeleteEmailPrintTemplateDrafts] @IdAppUser = @IdAppUser
+		EXEC [usp_CRM_DeleteEmailPrintTemplateDrafts] @IdAppUserContext = @IdAppUserContext
 			,@IdTemplate = NULL
 			,@TemplateType = 0
 	ELSE IF @IdDocumentType = 110
-		EXEC [usp_CRM_DeleteEmailPrintTemplateDrafts] @IdAppUser = @IdAppUser
+		EXEC [usp_CRM_DeleteEmailPrintTemplateDrafts] @IdAppUserContext = @IdAppUserContext
 			,@IdTemplate = NULL
 			,@TemplateType = 1
 	ELSE IF @IdDocumentType = 3
-		EXEC [usp_CRM_DeleteEmailPrintTemplateDrafts] @IdAppUser = @IdAppUser
+		EXEC [usp_CRM_DeleteEmailPrintTemplateDrafts] @IdAppUserContext = @IdAppUserContext
 			,@IdTemplate = NULL
 			,@TemplateType = 3
 

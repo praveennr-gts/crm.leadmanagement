@@ -172,11 +172,11 @@ BEGIN
 				) --Master Account --GTS Internal User Only
 
 		IF @IdEmailTemplateType = 20
-			EXEC [usp_CRM_DeleteEmailPrintTemplateDrafts] @IdAppUser = @IdAppUser
+			EXEC [usp_CRM_DeleteEmailPrintTemplateDrafts] @IdAppUserContext = @IdAppUserContext
 				,@IdTemplate = @IdEmailTemplate
 				,@TemplateType = 4
 		ELSE
-			EXEC [usp_CRM_DeleteEmailPrintTemplateDrafts] @IdAppUser = @IdAppUser
+			EXEC [usp_CRM_DeleteEmailPrintTemplateDrafts] @IdAppUserContext = @IdAppUserContext
 				,@IdTemplate = @IdEmailTemplate
 				,@TemplateType = 2
 	END

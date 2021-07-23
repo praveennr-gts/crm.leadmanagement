@@ -132,7 +132,7 @@ BEGIN
 			)
 	END
 
-	EXEC [usp_CRM_DeleteEmailPrintTemplateDrafts] @IdAppUser = @IdAppUser
+	EXEC [usp_CRM_DeleteEmailPrintTemplateDrafts] @IdAppUserContext = @IdAppUserContext
 		,@IdTemplate = NULL
 		,@TemplateType = 5
 

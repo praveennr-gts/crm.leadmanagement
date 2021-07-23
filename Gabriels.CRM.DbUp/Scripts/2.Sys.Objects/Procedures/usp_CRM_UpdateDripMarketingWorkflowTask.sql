@@ -136,7 +136,7 @@ BEGIN
 			WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
 			) b ON a.IdDripMarketingWorkflowTask = b.IdDripMarketingWorkflowTask
 
-		EXEC [usp_CRM_DeleteEmailPrintTemplateDrafts] @IdAppUser = @IdAppUser
+		EXEC [usp_CRM_DeleteEmailPrintTemplateDrafts] @IdAppUserContext = @IdAppUserContext
 			,@IdTemplate = @IdDripMarketingWorkflowTask
 			,@TemplateType = 5
 	END

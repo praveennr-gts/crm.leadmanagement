@@ -4,13 +4,19 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetEmailPrintTemplateDrafts] --8696,NULL,2,0
-	@IdAppUser INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetEmailPrintTemplateDrafts] --10020,NULL,2,0
+	@IdAppUserContext INT
 	,@IdTemplate INT = NULL
 	,@TemplateType INT
 	,@IncludeTemplateContent BIT = 0
 AS
 BEGIN
+	DECLARE @IdAppUser INT
+
+	SELECT @IdAppUser = IdAppUser
+	FROM AppUser_Contexts
+	WHERE IdAppUserContext = @IdAppUserContext
+
 	SELECT IdTemplate
 		,TemplateType
 		,TemplateName
