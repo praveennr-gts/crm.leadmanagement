@@ -23,7 +23,6 @@ namespace Gabriels.CRM.Common
 		protected override void Load(ContainerBuilder builder)
 		{
 			builder.RegisterType<ApplicationConfigurationProvider>().As<IApplicationConfigurationProvider>().SingleInstance();
-			builder.RegisterType<WebsiteConfigurationProvider>().As<IWebsiteConfigurationProvider>().SingleInstance();
 			builder.RegisterType<WebRequestor>().As<IWebRequestor>();
 
 			builder.RegisterType<AuthorizationManager>().As<IAuthorizationManager>().SingleInstance();
