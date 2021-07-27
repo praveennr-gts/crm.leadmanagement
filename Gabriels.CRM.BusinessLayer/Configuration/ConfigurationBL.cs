@@ -526,5 +526,11 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 			return Mapper.Map<ListingEnhancementConfiguration>(result);
 		}
+		
+		public async Task<IEnumerable<int>> GetActiveIdWebsitesAsync()
+		{
+
+			return await _configurationDAL.GetActiveIdWebsitesAsync();
+		}
 	}
 }

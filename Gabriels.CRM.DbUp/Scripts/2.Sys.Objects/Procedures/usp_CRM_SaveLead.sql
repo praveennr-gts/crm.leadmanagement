@@ -439,7 +439,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 			,SPParameters = @ParamString
 
 		--No lead created or updated  
-		SELECT @IdLead AS Result
+		SELECT -1 AS Result
 
 		UPDATE SaveLead_Log
 		SET IsSpam = 1
