@@ -926,7 +926,7 @@ namespace LeadManagement.ajax
 						var pocketListing = await ListingsBL.GetPocketListingByIdAsync(
 							ActionParameters.GetInt("idlisting"));
 						var filters = await ListingSearchFiltersBuilder.GetSearchFiltersAsync(
-							currentUser.CurrentContext.AccountHierarchy, currentUser.CurrentContext.IdAccountGroup, currentUser.CurrentContext.IdAccount,
+							currentUser.WebsiteAccountHierarchy, currentUser.CurrentContext.IdAccountGroup, currentUser.CurrentContext.IdAccount,
 							currentUser.Website.IdWebsite, currentUser.ListingsQueryAccountFilterType);
 
 						var pocketListingFilterKeys = new List<string> { "PropertyType", "Channel", "LifeStyle", "DataSourceType" };
