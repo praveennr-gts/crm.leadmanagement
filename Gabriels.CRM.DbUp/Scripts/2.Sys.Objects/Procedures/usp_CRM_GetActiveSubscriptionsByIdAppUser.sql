@@ -18,7 +18,7 @@ SELECT a.*
 	FROM Payments_Logs a
 	INNER JOIN Configuration_PaymentTypes b ON a.IdPaymentType = b.IdPaymentType
 	WHERE IdAppUser = @IdAppUser
-		AND (PaymentStatus = 'paid' OR (PaymentStatus = 'Cancelled' AND SubscriptionEndDate > GETDATE()))
+		AND (PaymentStatus = 'paid' OR (PaymentStatus = 'canceled' AND SubscriptionEndDate > GETDATE()))
 		AND b.IsRecurring = 1
 		
 END

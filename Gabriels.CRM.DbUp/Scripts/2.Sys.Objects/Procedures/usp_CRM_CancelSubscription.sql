@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
---EXEC usp_CRM_CancelSubscription @SubscriptionId = 'subscriptionidtest', @PaymentStatus = 'cancelled',
+--EXEC usp_CRM_CancelSubscription @SubscriptionId = 'subscriptionidtest', @PaymentStatus = 'canceled',
 --@SubscriptionEndDate = '2021-07-28 08:23:34.087'
 
 CREATE
