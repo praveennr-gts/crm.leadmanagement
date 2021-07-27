@@ -13,6 +13,8 @@ BEGIN
 		,@UserIdRole INT
 		,@LoginAsIdRole INT
 		,@AuthorizeLoginAs BIT = 0
+		,@UserRoleLevel INT = NULL
+		,@LoginAsRoleLevel INT = NULL
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = IdAccount
@@ -34,20 +36,20 @@ BEGIN
 			OR CF.IdAccount = 0
 			)
 
+	SELECT @LoginAsIdRole = ACR.IdRole
+	FROM AppUser_Contexts AC WITH (NOLOCK)
+	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+	WHERE AC.IdAppUser = @IdAppUser
+		AND AC.IsActive = 1
+
+	SELECT @UserIdRole = ACR.IdRole
+	FROM AppUser_Contexts AC WITH (NOLOCK)
+	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+	WHERE AC.IdAppUser = @CurrentIdAppUser
+		AND AC.IsDefault = 1
+
 	IF (@AuthorizeLoginAs = 1)
 	BEGIN
-		SELECT @LoginAsIdRole = ACR.IdRole
-		FROM AppUser_Contexts AC WITH (NOLOCK)
-		INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-		WHERE AC.IdAppUser = @IdAppUser
-			AND AC.IsActive = 1
-
-		SELECT @UserIdRole = ACR.IdRole
-		FROM AppUser_Contexts AC WITH (NOLOCK)
-		INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-		WHERE AC.IdAppUser = @CurrentIdAppUser
-			AND AC.IsDefault = 1
-
 		IF EXISTS (
 				SELECT TOP 1 1
 				FROM dbo.Configuration_LoginAs
@@ -64,10 +66,10 @@ BEGIN
 		IF EXISTS (
 				SELECT TOP 1 1
 				FROM dbo.Configuration_LoginAs
-				WHERE UserIdRole = @UserIdRole  
+				WHERE UserIdRole = @UserIdRole
 					AND LoginAsIdRole = @LoginAsIdRole
 					AND CheckAuthorizeLoginAs = 1
-					AND '%,'+AllowedUsers+',%' NOT LIKE  '%,'+Convert(varchar,@CurrentIdAppUser)+',%'
+					AND '%,' + AllowedUsers + ',%' NOT LIKE '%,' + Convert(VARCHAR, @CurrentIdAppUser) + ',%'
 				)
 		BEGIN
 			IF EXISTS (
@@ -75,7 +77,6 @@ BEGIN
 					FROM AppUser WITH (NOLOCK)
 					WHERE IdAppUser = @IdAppUser
 						AND ISNULL(AuthorizeLoginAs, 0) = 0
-								
 					)
 			BEGIN
 				SELECT 0 AS Result
@@ -128,6 +129,14 @@ BEGIN
 	WHERE IdAppUser = @IdAppUser
 		AND IsDefault = 1
 
+	SELECT @UserRoleLevel = RoleLevel
+	FROM Roles
+	WHERE IdRole = @UserIdRole
+
+	SELECT @LoginAsRoleLevel = RoleLevel
+	FROM Roles
+	WHERE IdRole = @LoginAsIdRole
+
 	IF NOT EXISTS (
 			SELECT a.idpermission
 				,b.PermissionName
@@ -142,11 +151,15 @@ BEGIN
 				)
 			AND @NewUserIdRecord < 3
 			)
+		OR (
+			@UserRoleLevel IS NOT NULL
+			AND @LoginAsRoleLevel IS NOT NULL
+			AND @UserRoleLevel > @LoginAsRoleLevel
+			)
 		SELECT 1 AS Result
 	ELSE
 		SELECT 0 AS Result
 END
-
 GO
 
 GRANT EXEC

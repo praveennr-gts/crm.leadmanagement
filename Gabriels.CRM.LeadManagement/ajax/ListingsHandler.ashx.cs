@@ -205,7 +205,7 @@ namespace LeadManagement.ajax
 					};
 					var notificationData = LeadManagementHelper.Serialize(renderData);
 					var listingForCrossMarketingAsync = await ListingsBL.AddRemoveListingForCrossMarketingAsync(
-						idListing, ActionParameters.GetBool("isSharedGlobally"), idAppUsers, notificationData);
+						idListing, ActionParameters.GetInt("isSharedGlobally").Equals(1), idAppUsers, notificationData);
 
 					return new ProcessActionResult
 					{

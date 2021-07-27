@@ -518,5 +518,13 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 			return Mapper.Map<IEnumerable<ConfigPaymentType>>(result);
 		}
+
+		public async Task<ListingEnhancementConfiguration> GetListingEnhancementConfigurationAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var result = await _configurationDAL.GetListingEnhancementConfigurationAsync(user.Website.IdWebsite);
+
+			return Mapper.Map<ListingEnhancementConfiguration>(result);
+		}
 	}
 }

@@ -46,6 +46,7 @@ namespace LeadManagement.ajax
 		private const string GetCampaignEmailLimits = "GetCampaignEmailLimits";
 		private const string GetRegisterUserCities = "GetRegisterUserCities";
 		private const string GetPaymentTypes = "GetPaymentTypes";
+		private const string GetListingEnhancementConfiguration = "GetListingEnhancementConfiguration";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -456,6 +457,14 @@ namespace LeadManagement.ajax
 							}
 						};
 					}
+				case GetListingEnhancementConfiguration:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = await ConfigurationBL.GetListingEnhancementConfigurationAsync()
+					};
+				}
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");
 			}

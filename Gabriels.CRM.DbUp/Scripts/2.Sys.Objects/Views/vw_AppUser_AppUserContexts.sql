@@ -58,10 +58,11 @@ AS
 		a.SecondaryEmail,
 		a.YoutubeUrl,
 		a.VimeoUrl,
-		a.PinterestUrl
+		a.PinterestUrl,
+		a.IsEmailSESVerfied 
 	FROM [dbo].[AppUser] a
 	INNER JOIN [dbo].[AppUser_Contexts] b
-	ON a.IdAppUser = b.IdAppUser 
+	ON a.IdAppUser = b.IdAppUser
 GO
 
 
