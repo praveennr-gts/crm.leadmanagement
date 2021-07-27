@@ -231,7 +231,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 					.Nested(nested => nested.Path(path => path.Emails)
 						.Query(query => query.Bool(boolQuery => boolQuery.Must(
 							mustQuery => mustQuery.Term(term => term.Field(field => field.Emails.First().IsPrimary).Value(true)),
-							mustQuery => mustQuery.Wildcard(wildcard => wildcard.Field(field => field.Emails.First().Email).Value("*" + searchTerm + "*"))))))
+							mustQuery => mustQuery.Term(term => term.Field(field => field.Emails.First().Email).Value(searchTerm))))))
 				|| new QueryContainerDescriptor<ContactESInfo>()
 					.Nested(nested => nested.Path(path => path.Phones)
 						.Query(query => query.Bool(boolQuery => boolQuery.Must(
