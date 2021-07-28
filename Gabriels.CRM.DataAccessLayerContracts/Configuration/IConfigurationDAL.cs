@@ -101,5 +101,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		Task<IEnumerable<RegistrationCityInfo>> GetRegisterUserCitiesAsync();
 
 		Task<IEnumerable<ConfigPaymentTypeInfo>> GetPaymentTypesAsync();
+		Task<ListingEnhancementConfigurationInfo> GetListingEnhancementConfigurationAsync(int idWebsite);
+		
+		Task<IEnumerable<int>> GetActiveIdWebsitesAsync();
 	}
 }
