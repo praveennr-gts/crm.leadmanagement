@@ -26,7 +26,7 @@ namespace Gabriels.CRM.DataAccessLayer.Users
 
 		public async Task<IEnumerable<PaymentInfo>> GetMyActiveSubscriptionsAsync(int idAppUser)
 		{
-			return await QueryAsync<PaymentInfo>("usp_CRM_GetMyActiveSubscriptions", new
+			return await QueryAsync<PaymentInfo>("usp_CRM_GetActiveSubscriptionsByIdAppUser", new
 			{
 				IdAppUser = idAppUser
 			});

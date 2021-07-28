@@ -22,6 +22,7 @@ using System.Threading.Tasks;
 using System.Web.SessionState;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Users;
 using Gabriels.CRM.BusinessLayer.SSOUrlProvider;
 
 namespace LeadManagement.ajax
@@ -990,12 +991,18 @@ namespace LeadManagement.ajax
 
 				case GetMyActiveSubscriptions:
 				{
+					var activeSubscriptions = (await UserBL.GetMyActiveSubscriptionsAsync()).ToList();
+					var subscriptions = activeSubscriptions.Any()
+						? activeSubscriptions.Where(p => !string.IsNullOrWhiteSpace(p.SubscriptionName))
+							.ToDictionary(p => p.SubscriptionName, p => p)
+						: new Dictionary<string, Payment>();
+
 					return new ProcessActionResult
 					{
 						Status = true,
 						Data = new
 						{
-							subscriptions = await UserBL.GetMyActiveSubscriptionsAsync()
+							subscriptions
 						}
 					};
 				}
