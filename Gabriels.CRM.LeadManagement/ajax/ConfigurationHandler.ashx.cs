@@ -457,6 +457,7 @@ namespace LeadManagement.ajax
 							}
 						};
 					}
+
 				case GetListingEnhancementConfiguration:
 				{
 					return new ProcessActionResult
@@ -465,6 +466,7 @@ namespace LeadManagement.ajax
 						Data = await ConfigurationBL.GetListingEnhancementConfigurationAsync()
 					};
 				}
+
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");
 			}

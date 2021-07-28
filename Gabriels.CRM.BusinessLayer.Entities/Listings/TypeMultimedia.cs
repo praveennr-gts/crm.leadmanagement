@@ -1,4 +1,6 @@
-﻿namespace Gabriels.CRM.BusinessLayer.Entities.Listings
+﻿using System;
+
+namespace Gabriels.CRM.BusinessLayer.Entities.Listings
 {
 	public class TypeMultimedia
 	{
@@ -6,5 +8,11 @@
 		public int? OrderNo { get; set; }
 		public string Caption { get; set; }
 		public int? Type { get; set; }
+
+		public string Uploader { get; set; }
+
+		public string Title { get; set; }
+
+		public DateTime? UploadedDate { get; set; }
 	}
 }

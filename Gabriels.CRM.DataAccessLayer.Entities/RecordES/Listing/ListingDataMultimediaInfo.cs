@@ -1,4 +1,6 @@
-﻿namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing
+﻿using System;
+
+namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing
 {
 	public class ListingDataMultimediaInfo
 	{
@@ -9,5 +11,11 @@
 		public int? OrderNo { get; set; }
 		public string Caption { get; set; }
 		public int? Type { get; set; }
+
+		public string Uploader { get; set; }
+
+		public string Title { get; set; }
+
+		public DateTime? UploadedDate { get; set; }
 	}
 }

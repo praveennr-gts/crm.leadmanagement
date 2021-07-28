@@ -302,7 +302,10 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(TypeMultimediaInfo.Path),
 			nameof(TypeMultimediaInfo.OrderNo),
 			nameof(TypeMultimediaInfo.Caption),
-			nameof(TypeMultimediaInfo.Type)
+			nameof(TypeMultimediaInfo.Type),
+			nameof(TypeMultimediaInfo.Uploader),
+			nameof(TypeMultimediaInfo.Title),
+			nameof(TypeMultimediaInfo.UploadedDate)
 		};
 	}
 }
