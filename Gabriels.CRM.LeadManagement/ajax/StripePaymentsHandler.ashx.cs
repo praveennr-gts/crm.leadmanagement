@@ -237,7 +237,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							};
 						}
 
-						// session.PaymentIntentId - is null for subscription
 						// session.PaymentIntent.Status - is null for subscription
 						// session.PaymentIntent.Invoice.Id - is null for subscription
 						// session.PaymentIntent.Invoice.Status - is null for subscription
@@ -361,10 +360,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					{
 						var subscription = await service.UpdateAsync(subscriptionId, options);
 
-						var records = await ConfigurationBL.CancelSubscriptionAsync(subscriptionId, "canceled",
+						var records = await ConfigurationBL.CancelSubscriptionAsync(subscriptionId,
 							subscription.CurrentPeriodEnd);
 
-						// if it is a successful subscription cancelation, the user role will be updated in DB (to FreeAgent or AgentWebsite)
+						// if it is a successful subscription cancellation, the user role will be updated in DB (to FreeAgent or AgentWebsite)
 						// so we need to update the user's profile data
 						DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
 

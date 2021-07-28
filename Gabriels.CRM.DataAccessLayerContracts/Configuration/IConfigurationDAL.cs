@@ -98,9 +98,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		Task<PaymentLogInfo> GetSubscriptionByIdAsync(string subscriptionId);
 
 		Task<int> UpdatePaymentLogEntryAsync(string stripeSessionId, string invoiceId, string invoiceStatus,
-			string paymentIntentId, string paymentStatus, string paymentIntentStatus);
+			string subscriptionId, string paymentStatus, string paymentIntentStatus);
 
-		Task<int> CancelSubscriptionAsync(string subscriptionId, string paymentStatus, DateTime subscriptionEndDate);
+		Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate);
 
 		Task<CampaignEmailLimitsInfo> GetCampaignEmailLimitsAsync(int idAppUserContext);
 		Task<IEnumerable<RegistrationCityInfo>> GetRegisterUserCitiesAsync();

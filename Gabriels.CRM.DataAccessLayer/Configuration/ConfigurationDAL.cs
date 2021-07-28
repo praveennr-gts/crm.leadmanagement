@@ -286,25 +286,25 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		}
 
 		public async Task<int> UpdatePaymentLogEntryAsync(string stripeSessionId, string invoiceId, string invoiceStatus, 
-			string paymentIntentId, string paymentStatus, string paymentIntentStatus)
+			string subscriptionId, string paymentStatus, string paymentIntentStatus)
 		{
 			return await ExecuteAsync("usp_CRM_UpdatePaymentLog", new
 			{
 				StripeSessionId = stripeSessionId,
 				InvoiceId = invoiceId,
 				InvoiceStatus = invoiceStatus,
-				PaymentIntentId = paymentIntentId,
+				SubscriptionId = subscriptionId,
 				PaymentStatus = paymentStatus,
 				AdditionalInfo = paymentIntentStatus
 			});
 		}
 
-		public async Task<int> CancelSubscriptionAsync(string subscriptionId, string paymentStatus, DateTime subscriptionEndDate)
+		public async Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate)
 		{
 			return await ExecuteAsync("usp_CRM_CancelSubscription", new
 			{
 				SubscriptionId = subscriptionId,
-				PaymentStatus = paymentStatus,
+				PaymentStatus = "canceled",
 				SubscriptionEndDate = subscriptionEndDate
 			});
 		}

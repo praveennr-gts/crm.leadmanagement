@@ -33,7 +33,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Users
 		}
 
 		[Test]
-		public async Task Test_GetAppUserPaymentsAsync()
+		public async Task Test_GetAppUserRecurringPaymentsAsync()
 		{
 			_userDAL.Setup(dal => dal.GetAppUserRecurringPaymentsAsync(It.IsAny<int>()))
 				.Returns(Task.FromResult((IEnumerable<PaymentInfo>) new List<PaymentInfo>()));

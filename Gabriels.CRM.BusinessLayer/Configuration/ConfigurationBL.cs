@@ -495,14 +495,14 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		}
 
 		public async Task<int> UpdatePaymentLogEntryAsync(string stripeSessionId, string invoiceId, string invoiceStatus,
-			string paymentIntentId, string paymentStatus, string paymentIntentStatus)
+			string subscriptionId, string paymentStatus, string paymentIntentStatus)
 		{
 			return await _configurationDAL.UpdatePaymentLogEntryAsync(stripeSessionId, invoiceId, invoiceStatus,
-				paymentIntentId, paymentStatus, paymentIntentStatus);
+				subscriptionId, paymentStatus, paymentIntentStatus);
 		}
-		public async Task<int> CancelSubscriptionAsync(string subscriptionId, string paymentStatus, DateTime subscriptionEndDate)
+		public async Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate)
 		{
-			return await _configurationDAL.CancelSubscriptionAsync(subscriptionId, paymentStatus, subscriptionEndDate);
+			return await _configurationDAL.CancelSubscriptionAsync(subscriptionId, subscriptionEndDate);
 		}
 
 		public async Task<CampaignEmailLimits> GetCampaignEmailLimitsAsync()
