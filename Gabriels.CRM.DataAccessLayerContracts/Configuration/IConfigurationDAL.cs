@@ -13,13 +13,13 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 	public interface IConfigurationDAL
 	{
 		Task<IEnumerable<PropertyTypeInfo>> GetPropertyTypesAsync(int idWebsite);
-		
+
 		Task<IEnumerable<LifeStyleInfo>> GetLifeStylesAsync(int idWebsite);
-		
+
 		Task<IEnumerable<ChannelInfo>> GetChannelsAsync();
-		
+
 		Task<IEnumerable<ClientCustomerTypeInfo>> GetClientCustomerTypesAsync(int? idWebsite = null);
-		
+
 		Task<IEnumerable<PropertyDescriptionTypeInfo>> GetPropertyDescriptionTypesAsync();
 
 		Task<IEnumerable<ContactPurchaseTypeInfo>> GetPurchaseTypesAsync();
@@ -30,13 +30,15 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 
 		ElasticSearchConfigurationInfo GetElasticSearchConfigurationInfoByIdWebsite(int idWebsite);
 
-		Task<IEnumerable<ContactSecondaryOwnerConfigurationInfo>> GetContactSecondaryOwnerConfigurationInfoByIdWebsiteAsync(int idWebsite);
+		Task<IEnumerable<ContactSecondaryOwnerConfigurationInfo>>
+			GetContactSecondaryOwnerConfigurationInfoByIdWebsiteAsync(int idWebsite);
 
-		Task<FollowUpLeadConfigurationInfo> GetFollowUpLeadConfigurationInfoByIdAppUserContextAsync(int idAppUserContext);
+		Task<FollowUpLeadConfigurationInfo> GetFollowUpLeadConfigurationInfoByIdAppUserContextAsync(
+			int idAppUserContext);
 
 		Task<IEnumerable<PropertyPurposeInfo>> GetPropertyPurposesAsync(int idWebsite);
 
-		
+
 		Task<DashboardWidgetsConfigurationInfo> GetDashboardWidgetsConfigurationAsyncByIdWebsiteAsync(int idWebsite);
 
 		Task<WidgetConfigurationInfo> GetLeadSummaryWidgetConfigurationAsync(int idWebsite);
@@ -66,7 +68,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		Task<IEnumerable<string>> GetContactTitlesAsync(int idWebsite);
 
 		Task<IEnumerable<UserStatusInfo>> GetUserStatusesAsync();
-	
+
 		Task<IEnumerable<int>> GetBuyerTypesAsync(int idWebsite);
 
 		Task<GetCustomSiteVariablesInfo> GetCustomSiteVariablesAsync(int idWebsite);
@@ -74,9 +76,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		Task<ContactManagerColumnsConfigurationInfo> GetContactManagerColumnsConfigurationAsync(int idWebsite);
 
 		Task<IEnumerable<ListingEntryTypeInfo>> GetListingEntryTypesAsync(int idWebsite);
-		
+
 		Task<IEnumerable<AlertTypeInfo>> GetAlertTypesAsync(int idWebsite);
-		
+
 		Task<IEnumerable<LevelOfInterestInfo>> GetLevelOfInterestAsync(int idWebsite);
 
 		Task<IEnumerable<LeadTypeInfo>> GetLeadTypeByContextAsync(int idAppUserContext);
@@ -107,5 +109,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 
 		Task<IEnumerable<ConfigPaymentTypeInfo>> GetPaymentTypesAsync();
 		Task<ListingEnhancementConfigurationInfo> GetListingEnhancementConfigurationAsync(int idWebsite);
+
+		Task<IEnumerable<int>> GetActiveIdWebsitesAsync();
 	}
 }

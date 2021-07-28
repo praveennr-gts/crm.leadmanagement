@@ -334,5 +334,10 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 				IdWebsite = idWebsite
 			});
 		}
+		
+		public async Task<IEnumerable<int>> GetActiveIdWebsitesAsync()
+		{
+			return await QueryAsync<int>("usp_CRM_GetActiveIdWebsite");
+		}
 	}
 }
