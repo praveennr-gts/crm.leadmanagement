@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
+using System.Web.SessionState;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
 using LeadManagement.Base;
@@ -11,7 +12,7 @@ using LeadManagement.Base;
 namespace LeadManagement.admin.clearcache
 {
 	[Authorize(new []{PermissionKey.ClearCache})]
-	public class ClearCacheHandler : BaseHttpTaskAsyncHandler
+	public class ClearCacheHandler : BaseHttpTaskAsyncHandler, IRequiresSessionState
 	{
 		public IContextRemoverFactory ContextRemoverFactory { get; set; }
 

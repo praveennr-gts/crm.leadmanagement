@@ -15,7 +15,7 @@ namespace Gabriels.CRM.Common.ContextDataProvider.CookieContext
 
 		public IEnumerable<string> GetAllKeys()
 		{
-			return System.Web.HttpContext.Current.Response.Cookies.AllKeys;
+			return System.Web.HttpContext.Current.Request.Cookies.AllKeys;
 		}
 	}
 }

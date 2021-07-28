@@ -77,9 +77,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ContextDataProvider
 		public void Test_CookieContextRemover_GetAllKeys()
 		{
 			//Arrange
-			var setter = new CookieContextSetter();
+			HttpContext.Current.Request.Cookies.Set(new HttpCookie("testkey", "testvalue"));
 			var remover = new CookieContextRemover();
-			setter.SetData("testkey", "testvalue");
 
 			//Act
 			var result = remover.GetAllKeys();

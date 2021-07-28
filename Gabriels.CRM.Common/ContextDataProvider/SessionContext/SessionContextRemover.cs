@@ -21,7 +21,15 @@ namespace Gabriels.CRM.Common.ContextDataProvider.SessionContext
 				return new List<string>();
 			}
 
-			return System.Web.HttpContext.Current.Session.Keys.Cast<string>();
+			var keys = new List<string>();
+
+			var enumerator = System.Web.HttpContext.Current.Session.Keys.GetEnumerator();
+			while (enumerator.MoveNext())
+			{
+				if (enumerator.Current != null) keys.Add(enumerator.Current.ToString());
+			}
+
+			return keys;
 		}
 	}
 }
