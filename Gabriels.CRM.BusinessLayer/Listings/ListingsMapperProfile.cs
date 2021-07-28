@@ -99,6 +99,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			CreateMap<TypeMultimedia, TypeMultimediaInfo>();
 
+			CreateMap<RecordDataInfo, RecordData>();
+
 		}
 	}
 }

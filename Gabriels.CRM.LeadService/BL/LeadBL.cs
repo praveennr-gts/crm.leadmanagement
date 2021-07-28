@@ -123,7 +123,7 @@ namespace Gabriels.CRM.LeadService.BL
 		private ListingES GetListing(string IdRecord)
 		{
 			var listingsBL = ModuleContainer.Container.Resolve<IListingsBL>();
-			var listings = listingsBL.GetRecordsByIdsAsync(null, new[] { IdRecord }).GetAwaiter().GetResult();
+			var listings = listingsBL.GetESRecordsByIdsAsync(null, new[] { IdRecord }).GetAwaiter().GetResult();
 
 			ListingES listing = null;
 			if (listings.Item2 > 0)

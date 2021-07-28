@@ -176,7 +176,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					listingIds = listingIds.Select(id => id.Replace("-offline", "")).ToArray();
 				}
 
-				var listingsES = await _listingsBL.GetRecordsByIdsAsync(
+				var listingsES = await _listingsBL.GetESRecordsByIdsAsync(
 					accountHierarchy, listingIds, fields, elasticSearchType);
 				if (listingsES == null || listingsES.Item2 <= 0)
 				{

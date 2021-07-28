@@ -10,6 +10,7 @@ using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BusinessLayer.Lead;
 using Gabriels.CRM.Common.Logging;
 using Newtonsoft.Json;
@@ -215,22 +216,22 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			lead.PropertyLink = requestQueryString[RequestKeys.PropertyLink] ?? string.Empty;
 			lead.SEOUrl = requestQueryString[RequestKeys.SEOUrl];
 
-			var listing = await GetListing(lead.IdRecord);
+			var listing = await GetRecordById(lead.IdRecord);
 			lead.RecordType = GetRecordType(lead.IdRecord);
 			if (lead.RecordType == RecordType.Listing)
 			{
-				lead.Address = listing?.AddressDisplay?.Replace(", apt.", "") ?? string.Empty;
+				lead.Address = listing?.Address?.Replace(", apt.", "") ?? string.Empty;
 				lead.Channel = listing?.Channel ?? string.Empty;
 				lead.EneContactId = lead.ContactIdAgent = requestQueryString[RequestKeys.ContactAgentId].Split('^')[0];
 				lead.ContactIdAgent = RemoveSiteAndRecordTypePrefix(lead.ContactIdAgent);
-				lead.Title = listing == null ? string.Empty : SetTitle(listing);
+				//lead.Title = listing == null ? string.Empty : SetTitle(listing);
 
 				lead.PropertyThumbnail = listing?.PropertyThumbnail ?? string.Empty;
-				lead.ListingPrice = (listing?.PriceUnformatted ?? 0) <= 0 ? null : (decimal?)listing.PriceUnformatted;
+				lead.ListingPrice = (listing?.Price ?? 0) <= 0 ? null : (decimal?)listing.Price;
 
-				lead.PropertyType = listing?.DecodePropertyType ?? string.Empty;
-				lead.Bathroom = listing?.BathsCombined ?? string.Empty;
-				lead.Bedroom = listing?.Bedroom ?? string.Empty;
+				lead.PropertyType = listing?.PropertyType ?? string.Empty;
+				lead.Bathroom = listing?.Baths ?? string.Empty;
+				lead.Bedroom = listing?.Bedrooms ?? string.Empty;
 			}
 			else if (lead.RecordType == RecordType.Agent)
 			{
@@ -238,8 +239,8 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				lead.Channel = "Associates";
 				lead.ContactIdAgent = RemoveSiteAndRecordTypePrefix(lead.IdRecord);
 				lead.EneContactId = lead.IdRecord;
-				lead.Title = listing?.AgentDirectoryName ?? string.Empty;
-				lead.Title = listing?.AgentDirectoryName ?? string.Empty;
+				//lead.Title = listing?.AgentDirectoryName ?? string.Empty;
+				//lead.Title = listing?.AgentDirectoryName ?? string.Empty;
 			}
 			else // RecordType == RecordType.Broker
 			{
@@ -247,7 +248,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				lead.Channel = "Associates";
 				lead.ContactIdAgent = string.Empty;
 				lead.EneContactId = lead.IdRecord;
-				lead.Title = listing?.AdvertiserName ?? string.Empty;
+				//lead.Title = listing?.AdvertiserName ?? string.Empty;
 			}
 
 			lead.IdAccount = GetIdAccount(lead.IdRecord);
@@ -289,13 +290,20 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 
 		private async Task<ListingES> GetListing(string idRecord)
 		{
-			var listings = await _listingsBL.GetRecordsByIdsAsync(null, new[] { idRecord });
+			var listings = await _listingsBL.GetESRecordsByIdsAsync(null, new[] { idRecord });
 
 			ListingES listing = null;
 			if (listings.Item2 > 0)
 			{
 				listing = listings.Item1.First();
 			}
+
+			return listing;
+		}
+
+		private async Task<RecordData> GetRecordById(string idRecord)
+		{
+			var listing = await _listingsBL.GetRecordsByIdsAsync(idRecord);
 
 			return listing;
 		}
