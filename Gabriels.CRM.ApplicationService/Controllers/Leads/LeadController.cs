@@ -240,8 +240,8 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				lead.Channel = "Associates";
 				lead.ContactIdAgent = RemoveSiteAndRecordTypePrefix(lead.IdRecord);
 				lead.EneContactId = lead.IdRecord;
-				lead.Title = record?.AgentDirectoryName ?? string.Empty;
-				lead.Title = record?.AgentDirectoryName ?? string.Empty;
+				lead.Title = record?.AgentName ?? string.Empty;
+				lead.Title = record?.AgentName ?? string.Empty;
 			}
 			else // RecordType == RecordType.Broker
 			{

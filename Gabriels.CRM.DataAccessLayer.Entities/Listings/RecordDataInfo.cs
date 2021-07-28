@@ -9,7 +9,7 @@
 		public double Price { get; set; }
 		public string Bedrooms { get; set; }
 		public string Baths { get; set; }
-		public string AgentDirectoryName { get; set; }
+		public string AgentName { get; set; }
 		public string AdvertiserName { get; set; }
 	}
 }
