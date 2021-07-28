@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using Gabriels.CRM.Common.ContextDataProvider.CacheContext;
 using NUnit.Framework;
 
@@ -63,6 +64,21 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ContextDataProvider
 
 			//Assert
 			Assert.AreEqual(result, null);
+		}
+
+		[Test]
+		public void Test_CacheContextRemover_GetAllKeys()
+		{
+			//Arrange
+			var setter = new CacheContextSetter();
+			var remover = new CacheContextRemover();
+			setter.SetData("testkey", "testvalue");
+
+			//Act
+			var result = remover.GetAllKeys();
+
+			//Assert
+			Assert.AreEqual(result.ToList().FirstOrDefault(), "testkey");
 		}
 	}
 }
