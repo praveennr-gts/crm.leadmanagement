@@ -4,7 +4,8 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetAppUserDetails] @IdAppUser INT
+CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_GetAppUserDetails] --@IdAppUser=8822  
+	@IdAppUser INT
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -23,7 +24,6 @@ BEGIN
 		,@Disclaimer NVARCHAR(MAX)
 		,@AccountHierarchy VARCHAR(500)
 		,@AgentEmail VARCHAR(100)
-		,@IsAffinityAgent BIT
 
 	SELECT @IdAppUserContext = IdAppUserContext
 	FROM AppUser_Contexts
