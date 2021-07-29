@@ -446,17 +446,18 @@ namespace LeadManagement.ajax
 							}
 						};
 					}
+
 				case GetPaymentTypes:
+				{
+					return new ProcessActionResult
 					{
-						return new ProcessActionResult
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								paymentTypes = await ConfigurationBL.GetPaymentTypesAsync()
-							}
-						};
-					}
+							paymentTypes = await ConfigurationBL.GetPaymentTypesAsync()
+						}
+					};
+				}
 
 				case GetListingEnhancementConfiguration:
 				{

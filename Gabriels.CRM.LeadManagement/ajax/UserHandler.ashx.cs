@@ -4,6 +4,7 @@ using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Users;
 using Gabriels.CRM.BusinessLayer.Lead;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.MessageCenter;
@@ -94,6 +95,7 @@ namespace LeadManagement.ajax
 
 		private const string GetAgentByIdMLSOrEmail = "GetAgentByIdMLSOrEmail";
 		private const string GetAppUserRecurringPayments = "GetAppUserRecurringPayments";
+		private const string GetMyActiveSubscriptions = "GetMyActiveSubscriptions";
 		private const string RegisterCityHomesUser = "RegisterCityHomesUser";
 
 		public IAccountBL AccountBL { get; set; }
@@ -974,16 +976,38 @@ namespace LeadManagement.ajax
 					}
 
 				case GetAppUserRecurringPayments:
+				{
+					return new ProcessActionResult
 					{
-						return new ProcessActionResult
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								userRecurringPayments = await UserBL.GetAppUserRecurringPaymentsAsync()
-							}
-						};
-					}
+							userRecurringPayments = await UserBL.GetAppUserRecurringPaymentsAsync()
+						}
+					};
+				}
+
+				case GetMyActiveSubscriptions:
+				{
+					var activeSubscriptions = (await UserBL.GetMyActiveSubscriptionsAsync()).ToList();
+
+					// TODO: this shouldn't be necessary once the DB is fixed and working correctly
+					var subscriptions = activeSubscriptions.Any()
+						? activeSubscriptions.Where(p => !string.IsNullOrWhiteSpace(p.SubscriptionName))
+							//.ToDictionary(p => p.SubscriptionName, p => p)
+							.GroupBy(p => p.SubscriptionName, StringComparer.OrdinalIgnoreCase)
+							.ToDictionary(p => p.Key, p => p.First(), StringComparer.OrdinalIgnoreCase)
+						: new Dictionary<string, Payment>();
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							subscriptions
+						}
+					};
+				}
 
 				case RegisterCityHomesUser:
 				{
@@ -999,9 +1023,8 @@ namespace LeadManagement.ajax
 					if (newAppUser != null && newAppUser.IdAppUser > 0)
 					{
 						var idPaymentType = ActionParameters.GetIntOrNull("IdPaymentType") ?? 1;
-						var paymentType =
-							(await ConfigurationBL.GetPaymentTypesAsync()).FirstOrDefault(
-								p => p.IdPaymentType.Equals(idPaymentType));
+						var paymentType = (await ConfigurationBL.GetPaymentTypesAsync()).FirstOrDefault(
+							p => p.IdPaymentType.Equals(idPaymentType));
 						if (paymentType == null)
 						{
 							return new ProcessActionResult
