@@ -173,7 +173,6 @@ BEGIN
 		,ReferenceAgentId = @ReferenceAgentId
 		,ProfileRoundelImageUrl = ISNULL(ap.ProfileRoundelImageUrl, ap.ProfileImageUrl)
 		,ExchangeAutoSyncEnabled = ae.ExchangeAutoSyncEnabled
-		,DATEPART(YYYY, GETDATE()) AS [Year]
 		,paw.Id AS PAWIdAgent 
 		,AgentTitle = ISNULL(a.AgentTitle,'')
 		,AgentLogo = ISNULL(a.AgentLogo,'')

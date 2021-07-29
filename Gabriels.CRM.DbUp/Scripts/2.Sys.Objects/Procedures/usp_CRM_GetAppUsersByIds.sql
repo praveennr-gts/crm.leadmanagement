@@ -8,7 +8,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetAppUsersByIds]
 	@IdAppUsers IntTVP ReadOnly
 AS
 BEGIN
-	SELECT *, DATEPART(YYYY, GETDATE()) AS [Year] FROM dbo.vw_AppUser_AppUserContexts
+	SELECT * FROM dbo.vw_AppUser_AppUserContexts
 	WHERE IdAppUser IN (
 			SELECT [value]
 			FROM @IdAppUsers

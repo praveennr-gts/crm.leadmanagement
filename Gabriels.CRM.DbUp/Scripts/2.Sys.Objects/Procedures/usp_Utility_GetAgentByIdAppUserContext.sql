@@ -573,7 +573,6 @@ s have earned us a reputation as skilled property consultants with an effective 
 							END
 					END
 				,IdAppUserContext = b.IdAppUserContext
-				,[Year] = DATEPART(YYYY, GETDATE())
 				,Disclaimer = @Disclaimer
 				,AgentLogo = @AgentLogo 
 				,Bio = @Bio
@@ -741,7 +740,6 @@ s have earned us a reputation as skilled property consultants with an effective 
 							ELSE @ProfileImageUrl
 							END
 					END
-				,[Year] = DATEPART(YYYY, GETDATE())
 				,Disclaimer = @Disclaimer
 				,AgentTitle = @AgentTitle
 				,AgentLogo = @AgentLogo 

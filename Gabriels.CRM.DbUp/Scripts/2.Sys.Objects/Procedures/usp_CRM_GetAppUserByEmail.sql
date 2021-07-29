@@ -10,7 +10,6 @@ BEGIN
 
 	SELECT *
 		, AuthenticationToken AS Token
-		, DATEPART(YYYY, GETDATE()) AS [Year]
 		, b.IdAccountGroup
 		, b.IdAccount
 		, b.IdAgent

@@ -77,7 +77,6 @@ BEGIN
 		,TeamName = ISNULL(a.TeamName, '')
 		,AgentPhoneBroker = ca.AgentPhoneBroker
 		,ProfileRoundelImageUrl = COALESCE(API.ProfileRoundelImageUrl, API.ProfileImageUrl, a.AgentPhoto)
-		,[Year] = DATEPART(YYYY, GETDATE())
 	FROM dbo.Cache_Agent_ContactInfo a WITH (NOLOCK)
 	INNER JOIN Cache_Agent ca WITH (NOLOCK) ON a.IdAgent = ca.IdAgent
 	INNER JOIN dbo.Cache_ParentAccounts d WITH (NOLOCK) ON a.IdAccount = d.IdAccount

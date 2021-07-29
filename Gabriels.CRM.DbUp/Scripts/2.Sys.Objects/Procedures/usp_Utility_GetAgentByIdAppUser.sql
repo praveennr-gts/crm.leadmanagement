@@ -440,7 +440,6 @@ BEGIN
 							END
 					END
 				,IdAppUserContext = @IdAppUserContext
-				,[Year] = DATEPART(YYYY, GETDATE())
 				,@Disclaimer AS Disclaimer
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			INNER JOIN vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
@@ -557,7 +556,6 @@ BEGIN
 							END
 					END
 				,IdAppUserContext = @IdAppUserContext
-				,[Year] = DATEPART(YYYY, GETDATE())
 				,Disclaimer = @Disclaimer
 		END
 	END

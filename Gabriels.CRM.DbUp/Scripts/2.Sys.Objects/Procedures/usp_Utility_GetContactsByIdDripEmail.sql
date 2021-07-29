@@ -400,7 +400,6 @@ BEGIN
 					ELSE @AgentPhoto
 					END
 			END
-		,[Year] = DATEPART(YYYY, GETDATE())
 		,Disclaimer = @Disclaimer
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN #Contacts X ON a.IdContact = X.IdContact

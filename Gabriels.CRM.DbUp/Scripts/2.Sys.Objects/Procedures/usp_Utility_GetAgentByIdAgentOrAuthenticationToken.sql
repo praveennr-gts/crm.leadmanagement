@@ -563,7 +563,6 @@ s have earned us a reputation as skilled property consultants with an effective 
 							ELSE @ProfileImageUrl
 							END
 					END
-				,DATEPART(YYYY, GETDATE()) AS [Year]
 				,@Disclaimer AS Disclaimer	
 				,AgentLogo = ISNULL(@AgentLogo,'')
 				,Bio = ISNULL(@Bio,'')
@@ -716,7 +715,6 @@ s have earned us a reputation as skilled property consultants with an effective 
 							ELSE @ProfileImageUrl
 							END
 					END
-				,DATEPART(YYYY, GETDATE()) AS [Year]
 				,@Disclaimer AS Disclaimer
 				,AgentTitle = @AgentTitle
 				,AgentLogo = @AgentLogo 

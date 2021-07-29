@@ -91,7 +91,6 @@ BEGIN
 		,TeamName = ISNULL(a.TeamName,'')
 		,AgentPhoneBroker = a.AgentPhoneBroker
 		,ProfileRoundelImageUrl = ISNULL(api.ProfileRoundelImageUrl, api.ProfileImageUrl)
-		,[Year] = DATEPART(YYYY, GETDATE())
 	FROM dbo.Cache_Agent a WITH (NOLOCK)
 	LEFT JOIN vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 		AND a.IdAccountGroup = b.IdAccountGroup

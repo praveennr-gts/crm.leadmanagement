@@ -396,7 +396,6 @@ BEGIN
 					ELSE @AgentPhoto
 					END
 			END
-		,[Year] = DATEPART(YYYY, GETDATE())
 		,Disclaimer = @Disclaimer
 		,IsEmailSESVerfied = ap.IsEmailSESVerfied
 	FROM dbo.Contact a WITH (NOLOCK)

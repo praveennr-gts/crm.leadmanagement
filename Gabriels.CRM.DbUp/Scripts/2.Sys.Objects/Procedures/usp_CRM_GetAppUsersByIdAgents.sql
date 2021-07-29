@@ -11,8 +11,7 @@ BEGIN
 	SELECT *,
 		Email AS AgentEmail,
 		IdAgent AS IdRecord,
-		FirstName + ' ' + LastName AS  AgentName,
-		DATEPART(YYYY, GETDATE()) AS [Year]
+		FirstName + ' ' + LastName AS  AgentName
 	FROM dbo.vw_AppUser_AppUserContexts
 	WHERE IdAgent IN (
 			SELECT [value]
