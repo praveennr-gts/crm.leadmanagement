@@ -992,9 +992,13 @@ namespace LeadManagement.ajax
 				case GetMyActiveSubscriptions:
 				{
 					var activeSubscriptions = (await UserBL.GetMyActiveSubscriptionsAsync()).ToList();
+
+					// TODO: this shouldn't be necessary once the DB is fixed and working correctly
 					var subscriptions = activeSubscriptions.Any()
 						? activeSubscriptions.Where(p => !string.IsNullOrWhiteSpace(p.SubscriptionName))
-							.ToDictionary(p => p.SubscriptionName, p => p)
+							//.ToDictionary(p => p.SubscriptionName, p => p)
+							.GroupBy(p => p.SubscriptionName, StringComparer.OrdinalIgnoreCase)
+							.ToDictionary(p => p.Key, p => p.First(), StringComparer.OrdinalIgnoreCase)
 						: new Dictionary<string, Payment>();
 
 					return new ProcessActionResult
