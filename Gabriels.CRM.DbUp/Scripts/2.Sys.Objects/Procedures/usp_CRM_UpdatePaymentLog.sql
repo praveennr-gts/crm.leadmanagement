@@ -4,15 +4,19 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
+--EXEC [usp_CRM_UpdatePaymentLog] @StripeSessionId='Stripetest',@SubscriptionId='subscriptionidtest',
+--@PaymentStatus='paid',@SubscriptionEndDate='2021-07-27 08:16:08.283'
+
 CREATE
 	OR
 
 ALTER PROCEDURE [dbo].[usp_CRM_UpdatePaymentLog] @StripeSessionId VARCHAR(100)
 	,@InvoiceId VARCHAR(100) = NULL
 	,@InvoiceStatus VARCHAR(100) = NULL
-	,@PaymentIntentId VARCHAR(100) = NULL
+	,@SubscriptionId VARCHAR(100) = NULL
 	,@PaymentStatus VARCHAR(100) = NULL
 	,@AdditionalInfo VARCHAR(500) = NULL
+	,@SubscriptionEndDate DATETIME = NULL
 AS
 BEGIN
 	DECLARE @IdRole INT
@@ -23,10 +27,11 @@ BEGIN
 	UPDATE Payments_Logs
 	SET InvoiceId = ISNULL(@InvoiceId, InvoiceId)
 		,InvoiceStatus = ISNULL(@InvoiceStatus, InvoiceStatus)
-		,PaymentIntentId = ISNULL(@PaymentIntentId, PaymentIntentId)
+		,SubscriptionId = ISNULL(@SubscriptionId, SubscriptionId)
 		,PaymentStatus = ISNULL(@PaymentStatus, PaymentStatus)
 		,AdditionalInfo = ISNULL(@AdditionalInfo, AdditionalInfo)
 		,DateUpdated = GETDATE()
+		,SubscriptionEndDate = ISNULL(@SubscriptionEndDate, SubscriptionEndDate)
 	WHERE StripeSessionId = @StripeSessionId
 
 	SELECT @IdListing = ISNULL(IdListing, '')
