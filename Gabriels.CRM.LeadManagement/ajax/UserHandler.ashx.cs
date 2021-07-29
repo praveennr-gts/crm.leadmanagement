@@ -22,6 +22,7 @@ using System.Threading.Tasks;
 using System.Web.SessionState;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Users;
 using Gabriels.CRM.BusinessLayer.SSOUrlProvider;
 
 namespace LeadManagement.ajax
@@ -96,6 +97,7 @@ namespace LeadManagement.ajax
 
 		private const string GetAgentByIdMLSOrEmail = "GetAgentByIdMLSOrEmail";
 		private const string GetAppUserRecurringPayments = "GetAppUserRecurringPayments";
+		private const string GetMyActiveSubscriptions = "GetMyActiveSubscriptions";
 		private const string RegisterCityHomesUser = "RegisterCityHomesUser";
 
 		public IAccountBL AccountBL { get; set; }
@@ -976,16 +978,38 @@ namespace LeadManagement.ajax
 					}
 
 				case GetAppUserRecurringPayments:
+				{
+					return new ProcessActionResult
 					{
-						return new ProcessActionResult
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								userRecurringPayments = await UserBL.GetAppUserRecurringPaymentsAsync()
-							}
-						};
-					}
+							userRecurringPayments = await UserBL.GetAppUserRecurringPaymentsAsync()
+						}
+					};
+				}
+
+				case GetMyActiveSubscriptions:
+				{
+					var activeSubscriptions = (await UserBL.GetMyActiveSubscriptionsAsync()).ToList();
+
+					// TODO: this shouldn't be necessary once the DB is fixed and working correctly
+					var subscriptions = activeSubscriptions.Any()
+						? activeSubscriptions.Where(p => !string.IsNullOrWhiteSpace(p.SubscriptionName))
+							//.ToDictionary(p => p.SubscriptionName, p => p)
+							.GroupBy(p => p.SubscriptionName, StringComparer.OrdinalIgnoreCase)
+							.ToDictionary(p => p.Key, p => p.First(), StringComparer.OrdinalIgnoreCase)
+						: new Dictionary<string, Payment>();
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							subscriptions
+						}
+					};
+				}
 
 				case RegisterCityHomesUser:
 					{

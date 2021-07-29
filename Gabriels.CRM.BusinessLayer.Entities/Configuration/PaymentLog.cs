@@ -16,7 +16,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Configuration
 
 		public string InvoiceStatus { get; set; }
 
-		public string PaymentIntentId { get; set; }
+		public string SubscriptionId { get; set; }
 
 		public string PaymentStatus { get; set; }
 
@@ -27,5 +27,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Configuration
 		public DateTime? DateCreated { get; set; }
 
 		public DateTime? DateUpdated { get; set; }
+
+		public DateTime? SubscriptionEndDate { get; set; }
 	}
 }
