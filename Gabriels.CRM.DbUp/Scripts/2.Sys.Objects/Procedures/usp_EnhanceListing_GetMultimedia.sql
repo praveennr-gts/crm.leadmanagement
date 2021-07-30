@@ -4,6 +4,8 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
+--[usp_EnhanceListing_GetMultimedia_Praveen] '493/493/1/495','495-1608041702091102'
+
 CREATE OR ALTER PROCEDURE [dbo].[usp_EnhanceListing_GetMultimedia] @AccountHierarchy VARCHAR(200)
 	,@IdListing VARCHAR(110)
 AS
@@ -21,7 +23,12 @@ BEGIN
 		,OrderNo
 		,Caption
 		,[Type]
-	FROM [$ListingsDatabase$].[dbo].[Enhanced_ListingsMultimedia] WITH (NOLOCK)
+		,a.FirstName+' '+a.LastName AS Uploader
+		,Title
+		,UploadedDate
+	FROM [$ListingsDatabase$].[dbo].[Enhanced_ListingsMultimedia] el WITH (NOLOCK)
+	LEFT JOIN [dbo].AppUser a WITH (NOLOCK)
+	ON el.Uploader = a.IdAppUser
 	WHERE Idlisting = @IdListing
 		AND IdAccountGroup = @IdAccountGroup
 
@@ -29,6 +36,7 @@ BEGIN
 
 	SET NOCOUNT OFF;
 END
+
 GO
 
 GRANT EXEC
