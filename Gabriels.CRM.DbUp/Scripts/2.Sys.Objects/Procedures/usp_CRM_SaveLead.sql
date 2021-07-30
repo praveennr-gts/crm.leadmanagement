@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
+CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@IdAccount INT
 	,@Name NVARCHAR(100)
 	,@Email NVARCHAR(150)
@@ -463,7 +460,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 			,SPParameters = @ParamString
 
 		--No lead created or updated  
-		SELECT -1 AS Result
+		SELECT - 1 AS Result
 
 		UPDATE SaveLead_Log
 		SET IsSpam = 1
@@ -1006,6 +1003,71 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					)
 
 				SET @IdContact = SCOPE_IDENTITY()
+
+				DECLARE @RegionIdWebsite INT
+					,@RegionTagName VARCHAR(50)
+					,@ZipCode VARCHAR(10)
+					,@RegionNameByZipCode VARCHAR(50)
+
+				IF @IdAccountGroup = 526
+					AND @Channel LIKE '%Rentals%'
+					AND @RecordType = 1
+				BEGIN
+					SELECT @RegionIdWebsite = ClientIdWebSite
+					FROM cache_parentaccounts
+					WHERE IdAccountGroup = 526
+						AND Idaccount = @Idaccount
+
+					SELECT @RegionTagName = RegionName + '-' + 'RE'
+					FROM Regions
+					WHERE Idwebsite = 526
+						AND regionIdwebsite = @RegionIdWebsite
+
+					SELECT @ZipCode = a.AddrZip
+					FROM CRM_AffinityData.crm.IndBrokersG2_Endeca_Listings a
+					JOIN CRM_AffinityData.crm.[IndBrokersG2_Endeca_ListingsByIdWebsite] b ON a.IdListing = b.IdListing
+					WHERE b.IdListing_Web = @IdRecord
+
+					SELECT @RegionNameByZipCode = RegionName + '-' + 'RE'
+					FROM Configuration_Region_Zipcode
+					WHERE zipcode = @ZipCode
+
+					IF EXISTS (
+							SELECT TOP 1 1
+							FROM Configuration_Tags
+							WHERE LTRIM(RTRIM(Name)) = LTRIM(RTRIM(@RegionNameByZipCode))
+							)
+						AND ISNULL(@RegionNameByZipCode, '') <> ''
+					BEGIN
+						INSERT INTO dbo.ContactTag (
+							IdContact
+							,IdTag
+							,Active
+							)
+						SELECT @IdContact
+							,IdTag
+							,1
+						FROM Configuration_tags
+						WHERE [Name] = @RegionNameByZipCode
+					END
+					ELSE IF EXISTS (
+							SELECT TOP 1 1
+							FROM Configuration_Tags
+							WHERE LTRIM(RTRIM(Name)) = LTRIM(RTRIM(@RegionTagName))
+							)
+					BEGIN
+						INSERT INTO dbo.ContactTag (
+							IdContact
+							,IdTag
+							,Active
+							)
+						SELECT @IdContact
+							,IdTag
+							,1
+						FROM Configuration_tags
+						WHERE [Name] = @RegionTagName
+					END
+				END
 
 				IF (ISNULL(@Tag, '') <> '')
 				BEGIN
@@ -2003,9 +2065,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 	UPDATE SaveLead_Log
 	SET IdLead = @Idlead
 	WHERE Id = @SaveLeadIdLog
-	
 END
-
 GO
 
 GRANT EXEC
