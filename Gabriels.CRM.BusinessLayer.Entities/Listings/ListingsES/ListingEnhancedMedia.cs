@@ -2,7 +2,7 @@
 
 namespace Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES
 {
-	public class ListingDataMultimedia
+	public class ListingEnhancedMedia
 	{
 		public int IdAccountGroup { get; set; }
 		public int IdAccount { get; set; }
