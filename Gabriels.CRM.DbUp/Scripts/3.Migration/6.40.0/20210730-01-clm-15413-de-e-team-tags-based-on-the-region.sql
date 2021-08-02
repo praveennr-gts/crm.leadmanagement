@@ -33,9 +33,9 @@ INSERT INTO Configuration_Region_Zipcode (
 	,RegionName
 	)
 SELECT NULL
-	,[Zip code]
-	,[Region Name]
-FROM [172.20.4.25].CRM_Dev.dbo.FinalZipCodes$
+	,Zipcode
+	,RegionName
+FROM [172.20.4.25].CRM_Dev.dbo.Configuration_Region_Zipcode
 END
 GO
 
