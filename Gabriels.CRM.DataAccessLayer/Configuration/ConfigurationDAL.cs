@@ -285,8 +285,9 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			});
 		}
 
-		public async Task<int> UpdatePaymentLogEntryAsync(string stripeSessionId, string invoiceId, string invoiceStatus, 
-			string subscriptionId, string paymentStatus, string paymentIntentStatus)
+		public async Task<int> UpdatePaymentLogEntryAsync(string stripeSessionId, string invoiceId,
+			string invoiceStatus, string subscriptionId, string paymentStatus, string paymentIntentStatus,
+			DateTime? subscriptionEndDate)
 		{
 			return await ExecuteAsync("usp_CRM_UpdatePaymentLog", new
 			{
@@ -295,7 +296,8 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 				InvoiceStatus = invoiceStatus,
 				SubscriptionId = subscriptionId,
 				PaymentStatus = paymentStatus,
-				AdditionalInfo = paymentIntentStatus
+				AdditionalInfo = paymentIntentStatus,
+				subscriptionEndDate = subscriptionEndDate
 			});
 		}
 
