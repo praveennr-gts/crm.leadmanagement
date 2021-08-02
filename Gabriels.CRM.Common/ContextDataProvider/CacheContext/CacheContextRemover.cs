@@ -1,4 +1,5 @@
-﻿using System.Web;
+﻿using System.Collections.Generic;
+using System.Web;
 
 namespace Gabriels.CRM.Common.ContextDataProvider.CacheContext
 {
@@ -9,6 +10,19 @@ namespace Gabriels.CRM.Common.ContextDataProvider.CacheContext
 			HttpRuntime.Cache.Remove(key);
 
 			return true;
+		}
+
+		public IEnumerable<string> GetAllKeys()
+		{
+			var keys = new List<string>();
+
+			var enumerator = HttpRuntime.Cache.GetEnumerator();
+			while (enumerator.MoveNext())
+			{
+				if (enumerator.Key != null) keys.Add(enumerator.Key.ToString());
+			}
+
+			return keys;
 		}
 	}
 }

@@ -35,6 +35,8 @@ BEGIN
 		,@ClientIdAccount INT
 		,@IdWebsite INT
 		,@CheckCorpIdWebsite BIT = 0
+		,@DefaultAdminAuthenticationToken VARCHAR(500) = NULL
+		,@DefaultAdminAppuserContext INT = NULL
 
 	SELECT @LeadSource = b.NAME
 	FROM Configuration_LeadTypes a
@@ -115,6 +117,8 @@ BEGIN
 	BEGIN
 		SET @ClientIdAccount = 170
 		SET @CheckCorpIdWebsite = 1
+		SET @DefaultAdminAuthenticationToken = '1D280F9D-2099-4F03-AB73-5D23D0BD0681'		
+		SET @DefaultAdminAppuserContext = (SELECT TOP 1 IdAppuserContext FROM vw_AppUser_AppUserContexts WHERE AuthenticationToken = @DefaultAdminAuthenticationToken)
 	END
 
 	--------------------------------------------
@@ -193,6 +197,9 @@ BEGIN
 					)
 				AND IsDefault = 1
 
+		IF ISNULL(@IdAppuserContext, '') = '' AND @IdWebsite=170
+		SET @IdAppuserContext = @DefaultAdminAppuserContext
+
 		--------------------------------------------
 		-- Create Campaign
 		--------------------------------------------
@@ -252,6 +259,9 @@ BEGIN
 						)
 					)
 					AND DefaultContext = 1
+
+		IF ISNULL(@AuthenticationToken, '') = '' AND @IdWebsite=170
+		SET @AuthenticationToken = @DefaultAdminAuthenticationToken
 
 		EXEC dbo.usp_Utility_PushDripCampaignQueue @IdContacts = @IdContact
 			,-- varchar(max)

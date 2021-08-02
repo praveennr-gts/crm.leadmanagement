@@ -106,6 +106,9 @@ BEGIN
 			,@AccountHierarchy VARCHAR(255)
 			,@SecondaryOwnerExists BIT = 0
 			,@FeatureConfiguration VARCHAR(MAX)
+			,@IdAppuser INT
+
+		SET @IdAppuser = (SELECT TOP 1 IdAppuser FROM vw_AppUser_AppUserContexts WHERE IdAppUserContext = @IdAppUserContext)
 
 		SELECT @FeatureConfiguration = ISNULL(Configuration, '')
 		FROM dbo.Configuration_Feature WITH (NOLOCK)
@@ -790,9 +793,11 @@ BEGIN
 					INSERT INTO contact_note (
 						idcontact
 						,note
+						,IdUser
 						)
 					SELECT @IdContact
 						,note
+						,@IdAppuser
 					FROM @ContactNotes
 
 					INSERT INTO Contact_ExternalSync (

@@ -165,8 +165,8 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="admin\ClearCacheHandler.ashx.cs">
-      <DependentUpon>ClearCacheHandler.ashx</DependentUpon>
+    <Compile Include="admin\clearcache\02ea5a29-cde3-4df9-b953-d8fa0858cd01.ashx.cs">
+      <DependentUpon>02ea5a29-cde3-4df9-b953-d8fa0858cd01.ashx</DependentUpon>
     </Compile>
     <Compile Include="ajax\AuthenticationHandler.ashx.cs">
       <DependentUpon>AuthenticationHandler.ashx</DependentUpon>
@@ -323,7 +323,6 @@
     <Compile Include="InternalClasses\CalendarEvent.cs" />
     <Compile Include="InternalClasses\ChargeCreditCard.cs" />
     <Compile Include="InternalClasses\CustomerInfo.cs" />
-    <Compile Include="InternalClasses\CustomWidgetContoller.cs" />
     <Compile Include="InternalClasses\OAuthSyncResponse.cs" />
     <Compile Include="InternalClasses\ListingDocumentController.cs" />
     <Compile Include="InternalClasses\MassEmail.cs" />
@@ -401,7 +400,7 @@
   <ItemGroup>
     <Content Include="App_Data\gabriels.cert.pfx" />
     <Content Include="ajax\ConfigurationHandler.ashx" />
-    <Content Include="admin\ClearCacheHandler.ashx" />
+    <Content Include="admin\clearcache\02ea5a29-cde3-4df9-b953-d8fa0858cd01.ashx" />
     <Content Include="ajax\QuickSearchHandler.ashx" />
     <Content Include="ajax\AjaxHandler.ashx" />
     <Content Include="ajax\TemplatesHandler.ashx" />

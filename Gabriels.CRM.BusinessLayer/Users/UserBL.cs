@@ -22,13 +22,17 @@ namespace Gabriels.CRM.BusinessLayer.Users
 			_md5Hasher = md5Hasher;
 		}
 
-
 		public async Task<IEnumerable<Payment>> GetAppUserRecurringPaymentsAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
 			var result = await _userDAL.GetAppUserRecurringPaymentsAsync(user.IdAppUser);
+			return Mapper.Map<IEnumerable<Payment>>(result);
+		}
 
+		public async Task<IEnumerable<Payment>> GetMyActiveSubscriptionsAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var result = await _userDAL.GetMyActiveSubscriptionsAsync(user.IdAppUser);
 			return Mapper.Map<IEnumerable<Payment>>(result);
 		}
 

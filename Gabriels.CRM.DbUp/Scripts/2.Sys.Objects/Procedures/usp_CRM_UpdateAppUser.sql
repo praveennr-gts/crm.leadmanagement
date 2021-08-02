@@ -95,13 +95,19 @@
 		,@UTCOffsetMinutes INT = NULL
 	AS
 	BEGIN
-		DECLARE @IdAppUser INT
+		DECLARE @IdAppUser INT,
+		@ContactEmail VARCHAR(200),
+		@IsEmailSESVerfied BIT = NULL
 
 		SELECT @IdAppUser = IdAppUser
 			,@AuthenticationToken = AuthenticationToken
+			,@ContactEmail = ContactEmail
 		FROM dbo.AppUser(NOLOCK)
 		WHERE Email = @Email
 			OR AuthenticationToken = @AuthenticationToken
+			
+		IF ISNULL(@ContactEmail,'')<>ISNULL(@PrimaryEmail,'')
+		SET @IsEmailSESVerfied = 0
 
 		UPDATE dbo.AppUser
 		SET [Password] = ISNULL(@Password, [Password])
@@ -132,6 +138,7 @@
 			,YoutubeUrl = ISNULL(@YoutubeUrl, YoutubeUrl)
 			,VimeoUrl = ISNULL(@VimeoUrl, VimeoUrl)
 			,PinterestUrl = ISNULL(@PinterestUrl, PinterestUrl)
+			,IsEmailSESVerfied = ISNULL(@IsEmailSESVerfied, IsEmailSESVerfied)
 		WHERE AuthenticationToken = @AuthenticationToken
 
 		IF EXISTS(SELECT 1 FROM Appuser_Addresses WHERE IdAppuser = @IdAppuser)

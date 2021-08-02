@@ -1,26 +1,30 @@
-﻿using System.Collections.Generic;
-using System.Threading.Tasks;
-using Autofac.Extras.DynamicProxy;
+﻿using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Files;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Files
 {
 	[Intercept(InterceptorService.Security)]
 	public interface IFilesDAL
 	{
-		Task<IEnumerable<UploadedFileInfo>> GetFilesAsync(int idAppUserContext, IEnumerable<IntValueInfo> idFileTypes, string tag, int? idParentFile, string idListing, bool checkForSubfolders);
+		Task<IEnumerable<UploadedFileInfo>> GetFilesAsync(int idAppUserContext, IEnumerable<IntValueInfo> idFileTypes,
+			string tag, int? idParentFile, string idListing, bool checkForSubfolders);
 
 		Task<IEnumerable<string>> GetFileTagsAsync(int idAppUserContext, IEnumerable<IntValueInfo> idFileTypes);
 
-		Task<UploadedFileInfo> CreateFileAsync(int idAppUserContext, int idFileType, int idParentFile, string fileName, string url, string tag);
+		Task<UploadedFileInfo> CreateFileAsync(int idAppUserContext, int idFileType, int idParentFile, string fileName,
+			string url, string tag, string idListing);
 
-		Task<int> UpdateFileAsync(int idAppUserContext, int idFile, int idParentFile, string idAgent, string fileName, string tag);
+		Task<int> UpdateFileAsync(int idAppUserContext, int idFile, int idParentFile, string idAgent, string fileName,
+			string tag, string idListing);
 
 		Task<int> DeleteFileAsync(int idFile);
 
-		Task<IEnumerable<UploadedProtectedFileInfo>> GetProtectedFilesAsync(int idAppUserContext, int idFileType, string idSource);
+		Task<IEnumerable<UploadedProtectedFileInfo>> GetProtectedFilesAsync(int idAppUserContext, int idFileType,
+			string idSource);
 
 		Task<int> UpdateProtectedFileAsync(int idFile, int idDocumentType);
 
