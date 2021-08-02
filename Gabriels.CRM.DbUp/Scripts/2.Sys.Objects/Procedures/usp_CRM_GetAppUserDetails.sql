@@ -204,6 +204,7 @@ BEGIN
 		,OfficePhone = ISNULL(aup.OfficePhone, '')
 		,HomePhone = ISNULL(aup.HomePhone, '')
 		,Fax = ISNULL(aup.Fax, '')
+		,IsEmailSESVerfied = a.IsEmailSESVerfied
 		,IsAffinityAgent = CASE 
 			WHEN ISNULL(aa.IdAgent, '') = ''
 				THEN 1
