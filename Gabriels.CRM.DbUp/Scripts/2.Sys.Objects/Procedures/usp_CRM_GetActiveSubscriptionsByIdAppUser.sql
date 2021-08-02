@@ -11,7 +11,7 @@ CREATE
 ALTER PROCEDURE usp_CRM_GetActiveSubscriptionsByIdAppUser @IdAppUser INT
 AS
 BEGIN
-	SELECT b.PaymentType AS SubscriptionName
+	SELECT b.DisplayName AS SubscriptionName
 		,a.SubscriptionId
 		,a.PaymentStatus
 		,a.SubscriptionEndDate
@@ -32,7 +32,7 @@ BEGIN
 	
 	UNION
 	
-	SELECT 'Free'
+	SELECT 'Agent Profile Free Account'
 		,NULL
 		,NULL
 		,NULL
