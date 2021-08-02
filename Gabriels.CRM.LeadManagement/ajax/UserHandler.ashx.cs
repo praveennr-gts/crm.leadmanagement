@@ -1458,7 +1458,8 @@ namespace LeadManagement.ajax
 				HomePhone = user.HomePhone,
 				Fax = user.Fax,
 				UTCOffsetMinutes = user.UTCOffsetMinutes,
-				IsEmailSESVerfied = user.IsEmailSESVerfied
+				IsEmailSESVerfied = user.IsEmailSESVerfied,
+				IsAffinityAgent = user.IsAffinityAgent
 			};
 		}
 	}
