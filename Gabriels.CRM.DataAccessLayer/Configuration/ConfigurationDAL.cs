@@ -297,7 +297,7 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 				SubscriptionId = subscriptionId,
 				PaymentStatus = paymentStatus,
 				AdditionalInfo = paymentIntentStatus,
-				subscriptionEndDate = subscriptionEndDate
+				SubscriptionEndDate = subscriptionEndDate
 			});
 		}
 
