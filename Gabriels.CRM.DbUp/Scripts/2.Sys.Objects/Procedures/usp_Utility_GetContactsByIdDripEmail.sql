@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetContactsByIdDripEmail] @IdDripEmail INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_Utility_GetContactsByIdDripEmail] @IdDripEmail INT
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -102,6 +105,65 @@ BEGIN
 	WHERE a.IdAccount = @IdAccount
 		AND a.IdAccountGroup = @IdAccountGroup
 
+	DECLARE @Cache_Agent_Drip TABLE (
+		IdAccount INT
+		,IdAccountGroup INT
+		,IdWebsite INT
+		,IdAgent VARCHAR(50)
+		,AgentNameFirst VARCHAR(50)
+		,AgentNameLast VARCHAR(50)
+		,AgentEmail VARCHAR(150)
+		,AgentPhoto VARCHAR(300)
+		,AgentPhonePrimary VARCHAR(100)
+		,AgentPhoneOffice VARCHAR(100)
+		,AgentPhoneMobile VARCHAR(100)
+		,AgentUrl VARCHAR(500)
+		,AgentTitle VARCHAR(200)
+		,AgentDesignation VARCHAR(MAX)
+		,AgentPhoneBroker VARCHAR(100)
+		,TeamName VARCHAR(500)
+		)
+
+	INSERT INTO @Cache_Agent_Drip (
+		IdAccount
+		,IdAccountGroup
+		,IdWebsite
+		,IdAgent
+		,AgentNameFirst
+		,AgentNameLast
+		,AgentEmail
+		,AgentPhoto
+		,AgentPhonePrimary
+		,AgentPhoneOffice
+		,AgentPhoneMobile
+		,AgentUrl
+		,AgentTitle
+		,AgentDesignation
+		,AgentPhoneBroker
+		,TeamName
+		)
+	SELECT a.IdAccount
+		,a.IdAccountGroup
+		,a.IdWebsite
+		,IdAgent
+		,AgentNameFirst
+		,AgentNameLast
+		,AgentEmail
+		,AgentPhoto
+		,AgentPhonePrimary
+		,AgentPhoneOffice
+		,AgentPhoneMobile
+		,AgentUrl
+		,AgentTitle
+		,AgentDesignation
+		,AgentPhoneBroker
+		,TeamName
+	FROM Cache_Agent a WITH (NOLOCK)
+	INNER JOIN Cache_ParentAccounts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
+		AND a.IdAccount = b.IdAccount
+		AND a.IdWebsite = b.ClientIdWebSite
+	WHERE b.IdWebsite = @IdWebsite
+
 	DECLARE @Cache_Agent_ContactInfo_Drip TABLE (
 		[IdWebsite] [int] NOT NULL
 		,[IdAgent] [varchar](50) NOT NULL
@@ -130,19 +192,21 @@ BEGIN
 		,LinkedInUrl
 		,YoutubeUrl
 		)
-	SELECT IdWebsite
+	SELECT a.IdWebsite
 		,IdAgent
 		,AgentPhoneMobile
-		,PrimaryContactPhone1
-		,PrimaryContactEmail
+		,a.PrimaryContactPhone1
+		,a.PrimaryContactEmail
 		,FacebookUrl
 		,TwitterUrl
 		,InstagramUrl
 		,LinkedInUrl
 		,YoutubeUrl
-	FROM Cache_Agent_ContactInfo WITH (NOLOCK)
-	WHERE IdWebsite = @IdWebsite
-		OR IdWebsite = @ClientIdWebsite
+	FROM Cache_Agent_ContactInfo a WITH (NOLOCK)
+	INNER JOIN Cache_ParentAccounts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
+		AND a.IdAccount = b.IdAccount
+		AND a.IdWebsite = b.ClientIdWebSite
+	WHERE b.IdWebsite = @IdWebsite
 
 	SELECT @AgentAddressHTML = CASE 
 			WHEN @PrimaryIdAccount = 82278
@@ -340,8 +404,8 @@ BEGIN
 		,Disclaimer = @Disclaimer
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN #Contacts X ON a.IdContact = X.IdContact
-	LEFT JOIN dbo.Cache_Agent b WITH (NOLOCK) ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL  
-		AND b.IdWebsite = @ClientIdWebsite --Agent is distinct by IdWebsite level  
+	LEFT JOIN @Cache_Agent_Drip b ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL  
+		--AND b.IdWebsite = @ClientIdWebsite --Agent is distinct by IdWebsite level  
 	LEFT JOIN dbo.Cache_ParentAccounts cp WITH (NOLOCK) ON b.IdAccountGroup = cp.IdAccountGroup
 		AND b.IdAccount = cp.IdAccount
 		AND cp.IdWebsite = @IdWebsite
@@ -352,7 +416,7 @@ BEGIN
 		AND ap.DefaultContext = 1
 	LEFT JOIN dbo.AppUser_ProfileInfo aup WITH (NOLOCK) ON ap.IdAppUser = aup.IdAppUser
 	LEFT JOIN @Cache_Agent_ContactInfo_Drip CAT ON ISNULL(@IdAgent, a.IdAgent) = CAT.IdAgent
-		AND CAT.IdWebsite = @ClientIdWebsite
+	---AND CAT.IdWebsite = @ClientIdWebsite
 	LEFT JOIN [dbo].AgentDesignation AD WITH (NOLOCK) ON b.IdAgent = AD.IdAgent
 		AND AD.IdWebsite = @IdWebsite
 	LEFT JOIN dbo.ContactEmails ce WITH (NOLOCK) ON a.IdContact = ce.IdContact

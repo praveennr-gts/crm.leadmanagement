@@ -45,7 +45,9 @@ namespace Gabriels.CRM.ApplicationService.Models.Listings
 		public new string PhotosUrlEncoded { get; set; }
 
 		public new string Price { get; set; }
-
+		
+		public string PricePer { get; set; }
+		
 		public string PrimaryAgentProfile { get; set; }
 
 		public string PrimaryContactTitle { get; set; }

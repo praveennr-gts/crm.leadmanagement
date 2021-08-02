@@ -193,6 +193,7 @@ BEGIN
 		,OfficePhone = ISNULL(aup.OfficePhone,'')
 		,HomePhone = ISNULL(aup.HomePhone,'')
 		,Fax = ISNULL(aup.Fax,'')
+		,IsEmailSESVerfied = a.IsEmailSESVerfied
 	FROM UserIdentification
 	INNER JOIN dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser AND ActiveContext = 1
 	LEFT JOIN dbo.AppUser_GoogleSync ag WITH (NOLOCK) ON a.IdAppUser = ag.IdAppUser

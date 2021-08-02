@@ -1,4 +1,6 @@
-﻿using Gabriels.CRM.DataAccessLayer.Base;
+﻿using System;
+using Gabriels.CRM.Common.Interceptors.Attributes;
+using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
@@ -48,6 +50,7 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			return await QueryAsync<ContactPurchaseTypeInfo>("usp_Configuration_GetPurchaseTypes");
 		}
 
+		[BypassCache]
 		public async Task<IEnumerable<ContactStatusInfo>> GetContactStatusesAsync(int? idAppUserContext = null)
 		{
 			return await QueryAsync<ContactStatusInfo>("usp_Configuration_GetContactStatus", new 
@@ -274,17 +277,35 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			});
 		}
 
+		public async Task<PaymentLogInfo> GetSubscriptionByIdAsync(string subscriptionId)
+		{
+			return await QueryFirstOrDefaultAsync<PaymentLogInfo>("usp_CRM_GetPaymentLogBySubscriptionId ", new
+			{
+				SubscriptionId = subscriptionId
+			});
+		}
+
 		public async Task<int> UpdatePaymentLogEntryAsync(string stripeSessionId, string invoiceId, string invoiceStatus, 
-			string paymentIntentId, string paymentStatus, string paymentIntentStatus)
+			string subscriptionId, string paymentStatus, string paymentIntentStatus)
 		{
 			return await ExecuteAsync("usp_CRM_UpdatePaymentLog", new
 			{
 				StripeSessionId = stripeSessionId,
 				InvoiceId = invoiceId,
 				InvoiceStatus = invoiceStatus,
-				PaymentIntentId = paymentIntentId,
+				SubscriptionId = subscriptionId,
 				PaymentStatus = paymentStatus,
 				AdditionalInfo = paymentIntentStatus
+			});
+		}
+
+		public async Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate)
+		{
+			return await ExecuteAsync("usp_CRM_CancelSubscription", new
+			{
+				SubscriptionId = subscriptionId,
+				PaymentStatus = "canceled",
+				SubscriptionEndDate = subscriptionEndDate
 			});
 		}
 
@@ -304,6 +325,19 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		public async Task<IEnumerable<ConfigPaymentTypeInfo>> GetPaymentTypesAsync()
 		{
 			return await QueryAsync<ConfigPaymentTypeInfo>("usp_Configuration_GetPaymentTypes");
+		}
+
+		public async Task<ListingEnhancementConfigurationInfo> GetListingEnhancementConfigurationAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<ListingEnhancementConfigurationInfo>("usp_Configuration_GetListingEnhancement", new
+			{
+				IdWebsite = idWebsite
+			});
+		}
+		
+		public async Task<IEnumerable<int>> GetActiveIdWebsitesAsync()
+		{
+			return await QueryAsync<int>("usp_CRM_GetActiveIdWebsite");
 		}
 	}
 }

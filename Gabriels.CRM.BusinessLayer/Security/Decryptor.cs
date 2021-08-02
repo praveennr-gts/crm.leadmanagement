@@ -3,6 +3,7 @@ using System;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using System.Web;
 
 namespace Gabriels.CRM.BusinessLayer.Security
 {
@@ -18,7 +19,7 @@ namespace Gabriels.CRM.BusinessLayer.Security
         public string DecryptString(string CipherText)
         {
             byte[] initVectorBytes = Encoding.ASCII.GetBytes(InitVector);
-            byte[] cipherTextBytes = Convert.FromBase64String(CipherText);
+            byte[] cipherTextBytes = HttpServerUtility.UrlTokenDecode(CipherText);
             PasswordDeriveBytes password = new PasswordDeriveBytes("littlelukebigjoe", null);
             byte[] keyBytes = password.GetBytes(Keysize / 8);
             RijndaelManaged symmetricKey = new RijndaelManaged {Mode = CipherMode.CBC};
