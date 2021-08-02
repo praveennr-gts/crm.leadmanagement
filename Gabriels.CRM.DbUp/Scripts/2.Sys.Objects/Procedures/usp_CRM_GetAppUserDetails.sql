@@ -266,6 +266,7 @@ BEGIN
 	FROM AppUser_ProfileVideo
 	WHERE IdAppuser = @IdAppUser
 END
+
 GO
 
 GRANT EXEC
