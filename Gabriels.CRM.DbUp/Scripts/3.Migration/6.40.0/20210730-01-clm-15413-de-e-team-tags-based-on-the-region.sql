@@ -39,6 +39,8 @@ SET ct.[key] = LOWER(dbo.[fn_GenerateSlug]([Name]) + '-' + CONVERT(VARCHAR, CT.I
 FROM Configuration_Tags CT
 INNER JOIN regions B ON B.RegionName + '-' + 'RE' = CT.Name
 WHERE B.Idwebsite = 526
+AND CT.IsCompany = 1
+AND CT.IdAccountGroup = 526
 GO
 
 

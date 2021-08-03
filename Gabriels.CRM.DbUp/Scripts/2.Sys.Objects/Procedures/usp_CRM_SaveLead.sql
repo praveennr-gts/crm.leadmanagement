@@ -1011,7 +1011,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 
 				IF @IdAccountGroup = 526
 					AND @Channel LIKE '%Rentals%'
-					AND @RecordType = 1
+					
 				BEGIN
 					SELECT @RegionIdWebsite = ClientIdWebSite
 					FROM cache_parentaccounts
@@ -1036,6 +1036,8 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 							SELECT TOP 1 1
 							FROM Configuration_Tags
 							WHERE LTRIM(RTRIM(Name)) = LTRIM(RTRIM(@RegionNameByZipCode))
+							AND IdAccountGroup = 526
+							AND IsCompany = 1
 							)
 						AND ISNULL(@RegionNameByZipCode, '') <> ''
 					BEGIN
@@ -1049,11 +1051,15 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 							,1
 						FROM Configuration_tags
 						WHERE [Name] = @RegionNameByZipCode
+						AND IdAccountGroup = 526
+						AND IsCompany = 1
 					END
 					ELSE IF EXISTS (
 							SELECT TOP 1 1
 							FROM Configuration_Tags
 							WHERE LTRIM(RTRIM(Name)) = LTRIM(RTRIM(@RegionTagName))
+							AND IdAccountGroup = 526
+							AND IsCompany = 1
 							)
 					BEGIN
 						INSERT INTO dbo.ContactTag (
@@ -1066,6 +1072,8 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 							,1
 						FROM Configuration_tags
 						WHERE [Name] = @RegionTagName
+						AND IdAccountGroup = 526
+						AND IsCompany = 1
 					END
 				END
 
