@@ -12,6 +12,8 @@ namespace Gabriels.CRM.BusinessLayer.Users
 	{
 		Task<IEnumerable<Payment>> GetAppUserRecurringPaymentsAsync();
 
+		Task<IEnumerable<Payment>> GetMyActiveSubscriptionsAsync();
+
 		Task<ApplicationUser> RegisterCityHomesUserAsync(int? idAgent, string name, string email, string password, string phone);
 
 		Task<bool> SetCityHomesUserActiveAsync(int idAppUser);
