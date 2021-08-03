@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using Gabriels.CRM.Common.ContextDataProvider.StaticContext;
 using NUnit.Framework;
 
@@ -63,6 +64,21 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ContextDataProvider
 
 			//Assert
 			Assert.AreEqual(result, null);
+		}
+
+		[Test]
+		public void Test_StaticContextRemover_GetAllKeys()
+		{
+			//Arrange
+			var setter = new StaticContextSetter();
+			var remover = new StaticContextRemover();
+			setter.SetData("testkey", "testvalue");
+
+			//Act
+			var result = remover.GetAllKeys();
+
+			//Assert
+			Assert.AreEqual(result.ToList().FirstOrDefault(), "testkey");
 		}
 	}
 }

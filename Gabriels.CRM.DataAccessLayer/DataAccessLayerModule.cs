@@ -102,6 +102,8 @@ using Gabriels.CRM.DataAccessLayerContracts.Workflows;
 using Module = Autofac.Module;
 using Gabriels.CRM.DataAccessLayer.Users;
 using Gabriels.CRM.DataAccessLayerContracts.Users;
+using Gabriels.CRM.DataAccessLayer.CustomWidgets;
+using Gabriels.CRM.DataAccessLayerContracts.CustomWidget;
 
 namespace Gabriels.CRM.DataAccessLayer
 {
@@ -219,6 +221,7 @@ namespace Gabriels.CRM.DataAccessLayer
 
 			builder.RegisterType<WebsiteSettingsDAL>().As<IWebsiteSettingsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<UserDAL>().As<IUserDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<CustomWidgetDAL>().As<ICustomWidgetDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 		}
 	}
 }
