@@ -4,16 +4,33 @@ INSERT INTO Configuration_Tags (
 	,IdAccountGroup
 	,IdAccount
 	,IsCompany
+	,AccountHierarchy
+	,Active
 	)
 SELECT B.RegionName + '-' + 'RE' AS TagName
 	,0
-	,526
+	,c.IdAccountGroup
+	,c.IdAccount
 	,1
+	,c.AccountHierarchy
 	,1
-FROM regions B
+FROM Regions B
 LEFT JOIN Configuration_Tags A ON Name = B.RegionName + '-' + 'RE'
+INNER JOIN Cache_ParentAccounts c ON c.ClientIdWebSite = b.RegionIdWebsite
 WHERE B.Idwebsite = 526
 	AND A.IDTAG IS NULL
+	AND RTRIM(LTRIM(c.AccountName)) IN (
+		'New York State'
+		,'NewYork City'
+		,'NewJersey'
+		,'Massachusetts'
+		,'Florida'
+		,'DE'
+		,'Colorado'
+		,'Connecticut'
+		,'California'
+		,'Texas'
+		)
 ORDER BY TagName
 GO
 
