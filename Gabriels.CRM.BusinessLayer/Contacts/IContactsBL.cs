@@ -25,7 +25,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<int> DeleteContactExternalSyncId(int idContact, int syncProviderType, string externalSyncId = null);
 
-		Task<int> BulkDeleteContactsExternalSyncId(List<int> idContacts, int syncProviderType, string externalSyncId = null);
+		Task<int> BulkDeleteContactsExternalSyncId(List<int> idContacts, int syncProviderType,
+			string externalSyncId = null);
 
 		Task<ContactResult> CreateContactAsync(Contact contact, bool syncWithReSource = false);
 
@@ -125,7 +126,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<WidgetsStats> GetWidgetsStatsAsync(int idAppUser);
 
-		Task<IEnumerable<ActivityType>> GetActivityTypesAsync(bool isCustomer, bool isCompanyLead, string idTeam = null);
+		Task<IEnumerable<ActivityType>> GetActivityTypesAsync(bool isCustomer, bool isCompanyLead,
+			string idTeam = null);
 
 		Task UpdateContactSharedAgentAsync(int idContact, IEnumerable<IntValue> idAppUsers);
 
@@ -141,11 +143,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<bool> DeleteLeadListingAssociationAsync(int idLeadRecordAssociation);
 
-		Task<bool> ReassignLeadAsync(int idLead, string idAgent, string comments, bool shouldNotifyAgentByEmail, int? idAppUserCityRealtyMember = null);
+		Task<bool> ReassignLeadAsync(int idLead, string idAgent, string comments, bool shouldNotifyAgentByEmail,
+			int? idAppUserCityRealtyMember = null, int? idAppUserClearingCenterConsultant = null);
 
 		Task ReassignLeadESAsync(Contact contact);
 
-		Task<Tuple<IEnumerable<SpamEmail>, int>> GetSpamEmailsWithContactCountAsync(int recordsFrom, int recordsTo, string orderBy, bool orderAscending, string searchTerm);
+		Task<Tuple<IEnumerable<SpamEmail>, int>> GetSpamEmailsWithContactCountAsync(int recordsFrom, int recordsTo,
+			string orderBy, bool orderAscending, string searchTerm);
 
 		Task<IEnumerable<string>> GetSpamEmailsAsync();
 

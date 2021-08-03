@@ -1799,13 +1799,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return status;
 		}
 
-		public async Task<bool> ReassignLeadAsync(int idLead, string idAgent, string comments, bool shouldNotifyAgentByEmail, int? idAppUserCityRealtyMember = null)
+		public async Task<bool> ReassignLeadAsync(int idLead, string idAgent, string comments,
+			bool shouldNotifyAgentByEmail, int? idAppUserCityRealtyMember = null,
+			int? idAppUserClearingCenterConsultant = null)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			bool status =
-						await
-							_contactsDAL.ReassignLeadAsync(user.CurrentContext.IdAppUserContext, idLead, idAgent, comments, shouldNotifyAgentByEmail, idAppUserCityRealtyMember) > 0;
-			return status;
+			return await _contactsDAL.ReassignLeadAsync(user.CurrentContext.IdAppUserContext, idLead, idAgent, comments,
+				shouldNotifyAgentByEmail, idAppUserCityRealtyMember, idAppUserClearingCenterConsultant) > 0;
 		}
 
 		public async Task ReassignLeadESAsync(Contact contact)
