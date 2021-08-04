@@ -21,7 +21,7 @@ BEGIN
 		,@FirstName VARCHAR(50)
 		,@LastName VARCHAR(50)
 		,@NameWithEmail NVARCHAR(100)
-		,@IsIdContactExistInCrm BIT
+		,@IsIdContactExistInCrm BIT = 0
 		,@ContactNameByEmail NVARCHAR(50)
 
 	SELECT @AgentEmail = Email
