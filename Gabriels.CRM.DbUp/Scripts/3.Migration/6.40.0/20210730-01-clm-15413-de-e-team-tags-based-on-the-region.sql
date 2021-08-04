@@ -63,22 +63,6 @@ WHERE B.Idwebsite = 526
 		,'Texas'
 		)
 
-UNION ALL
-	SELECT RegionName
-	,0
-	,526
-	,1
-	,1
-	,'526/526/1'
-	,1
-FROM Regions
-WHERE Idwebsite = 526
-	AND RegionName IN (
-		'Brooklyn'
-		,'Long Island'
-		,'Westchester'
-		,'Hamptons'
-		)
 GO
 
 UPDATE CT
