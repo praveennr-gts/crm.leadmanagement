@@ -211,7 +211,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<int> DeleteLeadListingAssociationAsync(int idLeadRecordAssociation, int idAppUserContext);
 
 		Task<int> ReassignLeadAsync(int idAppUserContext, int idLead, string idAgent, string comments,
-			bool shouldNotifyAgentByEmail, int? idAppUserCityRealtyMember, int? idAppUserClearingCenterConsultant);
+			bool shouldNotifyAgentByEmail, int? idAppUserCityRealtyMember, int? idAppUserClearingCenterMember);
 
 		Task<IEnumerable<ContactInfo>> GetDeletedContactsAsync(int idAppUserContext, DateTime startDate,
 			DateTime endDate, string idAgent = "");

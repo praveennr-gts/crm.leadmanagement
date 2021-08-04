@@ -342,7 +342,7 @@ namespace LeadManagement.ajax
 								ActionParameters.GetString("comments"),
 								ActionParameters.GetBoolOrNull("ShouldNotifyAgentByEmail") ?? true,
 								ActionParameters.GetIntOrNull("IdAppUserCityRealtyMember"),
-								ActionParameters.GetIntOrNull("IdAppUserClearingCenterConsultant"));
+								ActionParameters.GetIntOrNull("IdAppUserClearingCenterMember"));
 							var contact = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
 							await ContactsBL.ReassignLeadESAsync(contact);
 							await ContactsBL.UpdateLastActiveDateAsync(contact.IdContact);

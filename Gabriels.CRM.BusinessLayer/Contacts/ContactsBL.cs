@@ -1801,11 +1801,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		public async Task<bool> ReassignLeadAsync(int idLead, string idAgent, string comments,
 			bool shouldNotifyAgentByEmail, int? idAppUserCityRealtyMember = null,
-			int? idAppUserClearingCenterConsultant = null)
+			int? idAppUserClearingCenterMember = null)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			return await _contactsDAL.ReassignLeadAsync(user.CurrentContext.IdAppUserContext, idLead, idAgent, comments,
-				shouldNotifyAgentByEmail, idAppUserCityRealtyMember, idAppUserClearingCenterConsultant) > 0;
+				shouldNotifyAgentByEmail, idAppUserCityRealtyMember, idAppUserClearingCenterMember) > 0;
 		}
 
 		public async Task ReassignLeadESAsync(Contact contact)
