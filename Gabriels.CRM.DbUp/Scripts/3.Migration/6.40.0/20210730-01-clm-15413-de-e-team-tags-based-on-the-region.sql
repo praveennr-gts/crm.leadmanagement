@@ -1,5 +1,3 @@
-
-
 INSERT INTO Configuration_Tags (
 	[Name]
 	,IsPredefined
@@ -9,7 +7,7 @@ INSERT INTO Configuration_Tags (
 	,AccountHierarchy
 	,Active
 	)
-SELECT B.RegionName + '-' + 'RE' AS TagName
+SELECT B.RegionName + '-' + 'RE'
 	,0
 	,c.IdAccountGroup
 	,c.IdAccount
@@ -17,12 +15,12 @@ SELECT B.RegionName + '-' + 'RE' AS TagName
 	,c.AccountHierarchy
 	,1
 FROM Regions B
-LEFT JOIN Configuration_Tags A ON Name = B.RegionName + '-' + 'RE'
 INNER JOIN Cache_ParentAccounts c ON c.ClientIdWebSite = b.RegionIdWebsite
+LEFT JOIN Configuration_Tags A ON [Name] = B.RegionName + '-' + 'RE'
+	AND a.IsCompany = 1
 WHERE B.Idwebsite = 526
-	AND A.IDTAG IS NULL
-	AND A.IdAppUser IS NULL
-	AND a.IdAccountGroup = 526
+	AND c.IdAccountGroup = 526
+	AND IdTag IS NULL
 	AND RTRIM(LTRIM(c.AccountName)) IN (
 		'New York State'
 		,'NewYork City'
@@ -38,7 +36,7 @@ WHERE B.Idwebsite = 526
 
 UNION ALL
 
-SELECT B.RegionName 
+SELECT B.RegionName
 	,0
 	,c.IdAccountGroup
 	,c.IdAccount
@@ -46,12 +44,12 @@ SELECT B.RegionName
 	,c.AccountHierarchy
 	,1
 FROM Regions B
-LEFT JOIN Configuration_Tags A ON [Name] = B.RegionName
 INNER JOIN Cache_ParentAccounts c ON c.ClientIdWebSite = b.RegionIdWebsite
+LEFT JOIN Configuration_Tags A ON [Name] = B.RegionName
+	AND a.IsCompany = 1
 WHERE B.Idwebsite = 526
-	AND A.IDTAG IS NULL
-	AND A.IdAppUser IS NULL
-	AND a.IdAccountGroup = 526
+	AND c.IdAccountGroup = 526
+	AND IdTag IS NULL
 	AND RTRIM(LTRIM(c.AccountName)) IN (
 		'New York State'
 		,'NewYork City'
@@ -63,6 +61,23 @@ WHERE B.Idwebsite = 526
 		,'Connecticut'
 		,'California'
 		,'Texas'
+		)
+
+UNION ALL
+	SELECT RegionName
+	,0
+	,526
+	,1
+	,1
+	,'526/526/1'
+	,1
+FROM Regions
+WHERE Idwebsite = 526
+	AND RegionName IN (
+		'Brooklyn'
+		,'Long Island'
+		,'Westchester'
+		,'Hamptons'
 		)
 GO
 

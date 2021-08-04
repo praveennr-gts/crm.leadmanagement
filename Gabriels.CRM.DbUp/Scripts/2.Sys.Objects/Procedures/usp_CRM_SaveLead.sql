@@ -4,8 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] 
-    @IdWebsite INT
+CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@IdAccount INT
 	,@Name NVARCHAR(100)
 	,@Email NVARCHAR(150)
@@ -42,7 +41,6 @@ CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead]
 	,@PropertyType VARCHAR(50) = NULL
 	,@Bathroom VARCHAR(50) = NULL
 	,@Bedroom VARCHAR(50) = NULL
-
 AS
 BEGIN
 	-------------------------------------------------------------------------------------------------------------------------  
@@ -1013,7 +1011,6 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 
 				IF @IdAccountGroup = 526
 					AND @RoutingType = 'Rental'
-					AND @IdChannel = 2
 					AND @ListingPrice <= 5000
 					AND @ContactIdAgent = ''
 				BEGIN
@@ -1042,7 +1039,6 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 							WHERE LTRIM(RTRIM(Name)) = LTRIM(RTRIM(@RegionNameByZipCode))
 								AND IdAccountGroup = 526
 								AND IsCompany = 1
-								AND IdAppUser IS NULL
 							)
 						AND ISNULL(@RegionNameByZipCode, '') <> ''
 					BEGIN
@@ -1055,10 +1051,9 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 							,IdTag
 							,1
 						FROM Configuration_tags
-						WHERE LTRIM(RTRIM([Name])) = LTRIM(RTRIM(@RegionNameByZipCode))
+						WHERE LTRIM(RTRIM(Name)) = LTRIM(RTRIM(@RegionNameByZipCode))
 							AND IdAccountGroup = 526
 							AND IsCompany = 1
-							AND IdAppUser IS NULL
 					END
 					ELSE
 					BEGIN
@@ -1071,91 +1066,45 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 							,IdTag
 							,1
 						FROM Configuration_tags
-						WHERE LTRIM(RTRIM([Name])) = LTRIM(RTRIM(@RegionTagName))
+						WHERE LTRIM(RTRIM(Name)) = LTRIM(RTRIM(@RegionTagName))
 							AND IdAccountGroup = 526
 							AND IsCompany = 1
-							AND IdAppUser IS NULL
 					END
 				END
-
-				SELECT @RegionIdWebsite = ClientIdWebSite
-				FROM cache_parentaccounts
-				WHERE IdAccountGroup = 526
-					AND Idaccount = @Idaccount
-
-				SELECT @RegionTagName = RegionName
-				FROM Regions
-				WHERE Idwebsite = 526
-					AND regionIdwebsite = @RegionIdWebsite
-
-				SELECT @ZipCode = a.AddrZip
-				FROM CRM_AffinityData.crm.IndBrokersG2_Endeca_Listings a
-				JOIN CRM_AffinityData.crm.[IndBrokersG2_Endeca_ListingsByIdWebsite] b ON a.IdListing = b.IdListing
-				WHERE b.IdListing_Web = @IdRecord
-
-				SELECT @RegionNameByZipCode = RegionName
-				FROM Configuration_Region_Zipcode
-				WHERE zipcode = @ZipCode
 
 				IF @IdAccountGroup = 526
 					AND @ListingPrice > 5000
 					AND @ContactIdAgent = ''
-					AND @RoutingType = 'Rental'
-					AND @IdChannal = 2
+					AND (
+						@RoutingType = 'Manager'
+						OR @Channel = 'Sales'
+						)
 				BEGIN
-					IF EXISTS (
-							SELECT TOP 1 1
-							FROM Configuration_Tags
-							WHERE LTRIM(RTRIM(Name)) = LTRIM(RTRIM(@RegionNameByZipCode))
-								AND IdAccountGroup = 526
-								AND IsCompany = 1
-								AND IdAppUser IS NULL
-							)
-						AND ISNULL(@RegionNameByZipCode, '') <> ''
-					BEGIN
-						INSERT INTO dbo.ContactTag (
-							IdContact
-							,IdTag
-							,Active
-							)
-						SELECT @IdContact
-							,IdTag
-							,1
-						FROM Configuration_tags
-						WHERE LTRIM(RTRIM(Name)) = LTRIM(RTRIM(@RegionNameByZipCode))
-							AND IdAccountGroup = 526
-							AND IsCompany = 1
-							AND IdAppUser IS NULL
-					END
-					ELSE
-					BEGIN
-						INSERT INTO dbo.ContactTag (
-							IdContact
-							,IdTag
-							,Active
-							)
-						SELECT @IdContact
-							,IdTag
-							,1
-						FROM Configuration_tags
-						WHERE LTRIM(RTRIM(Name)) = LTRIM(RTRIM(@RegionTagName))
-							AND IdAccountGroup = 526
-							AND IsCompany = 1
-							AND IdAppUser IS NULL
-					END
-				END
+					SELECT @RegionIdWebsite = ClientIdWebSite
+					FROM cache_parentaccounts
+					WHERE IdAccountGroup = 526
+						AND Idaccount = @Idaccount
 
-				IF @IdAccountGroup = 526
-					AND @ContactIdAgent = ''
-					AND @IdChannal = 1
-				BEGIN
+					SELECT @RegionTagName = RegionName
+					FROM Regions
+					WHERE Idwebsite = 526
+						AND regionIdwebsite = @RegionIdWebsite
+
+					SELECT @ZipCode = a.AddrZip
+					FROM CRM_AffinityData.crm.IndBrokersG2_Endeca_Listings a
+					JOIN CRM_AffinityData.crm.[IndBrokersG2_Endeca_ListingsByIdWebsite] b ON a.IdListing = b.IdListing
+					WHERE b.IdListing_Web = @IdRecord
+
+					SELECT @RegionNameByZipCode = RegionName
+					FROM Configuration_Region_Zipcode
+					WHERE zipcode = @ZipCode
+
 					IF EXISTS (
 							SELECT TOP 1 1
 							FROM Configuration_Tags
 							WHERE LTRIM(RTRIM(Name)) = LTRIM(RTRIM(@RegionNameByZipCode))
 								AND IdAccountGroup = 526
 								AND IsCompany = 1
-								AND IdAppUser IS NULL
 							)
 						AND ISNULL(@RegionNameByZipCode, '') <> ''
 					BEGIN
@@ -1171,7 +1120,6 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 						WHERE LTRIM(RTRIM(Name)) = LTRIM(RTRIM(@RegionNameByZipCode))
 							AND IdAccountGroup = 526
 							AND IsCompany = 1
-							AND IdAppUser IS NULL
 					END
 					ELSE
 					BEGIN
@@ -1187,7 +1135,6 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 						WHERE LTRIM(RTRIM(Name)) = LTRIM(RTRIM(@RegionTagName))
 							AND IdAccountGroup = 526
 							AND IsCompany = 1
-							AND IdAppUser IS NULL
 					END
 				END
 
@@ -2093,63 +2040,6 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 						)
 					SELECT @IdContact
 						,@IdContactType
-			END
-
-			DECLARE @IdContactTypeforRegion INT
-
-			SELECT @IdContactTypeforRegion = IdContact
-			FROM ContactTypes
-			WHERE IdContact = @IdContact
-
-			IF @IdAccountGroup = 526
-				AND @ContactIdAgent = ''
-				AND @ListingPrice > 5000
-				AND @IdContactTypeforRegion IN (
-					9
-					,5
-					,27
-					)
-			BEGIN
-				IF EXISTS (
-						SELECT TOP 1 1
-						FROM Configuration_Tags
-						WHERE LTRIM(RTRIM(Name)) = LTRIM(RTRIM(@RegionNameByZipCode))
-							AND IdAccountGroup = 526
-							AND IsCompany = 1
-							AND IdAppUser IS NULL
-						)
-					AND ISNULL(@RegionNameByZipCode, '') <> ''
-				BEGIN
-					INSERT INTO dbo.ContactTag (
-						IdContact
-						,IdTag
-						,Active
-						)
-					SELECT @IdContact
-						,IdTag
-						,1
-					FROM Configuration_tags
-					WHERE LTRIM(RTRIM(Name)) = LTRIM(RTRIM(@RegionNameByZipCode))
-						AND IdAccountGroup = 526
-						AND IsCompany = 1
-						AND IdAppUser IS NULL
-				END
-				ELSE
-				BEGIN
-					INSERT INTO dbo.ContactTag (
-						IdContact
-						,IdTag
-						,Active
-						)
-					SELECT @IdContact
-						,IdTag
-						,1
-					FROM Configuration_tags
-					WHERE LTRIM(RTRIM(Name)) = LTRIM(RTRIM(@RegionTagName))
-						AND IdAccountGroup = 526
-						AND IsCompany = 1
-						AND IdAppUser IS NULL
-				END
 			END
 
 			IF @IdAccountGroup = 581
