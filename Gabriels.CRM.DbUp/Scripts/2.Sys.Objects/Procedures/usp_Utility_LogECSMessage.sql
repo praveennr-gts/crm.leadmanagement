@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROCEDURE [dbo].[usp_Utility_LogECSMessage] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_LogECSMessage] @IdAppUserContext INT
 	,@ContactEmail VARCHAR(200)
 	,@Message VARCHAR(MAX)
 	,@EmailSent BIT = 1
@@ -20,6 +20,9 @@ BEGIN
 		,@NewContact BIT = 0
 		,@FirstName VARCHAR(50)
 		,@LastName VARCHAR(50)
+		,@NameWithEmail NVARCHAR(100)
+		,@IsIdContactExistInCrm BIT
+		,@ContactNameByEmail NVARCHAR(50)
 
 	SELECT @AgentEmail = Email
 		,@IdAccount = IdAccount
@@ -34,9 +37,9 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	--------------------------------------------------------------------    
-	-- TEMP LOG    
-	---------------------------------------------------------------------    
+	--------------------------------------------------------------------      
+	-- TEMP LOG      
+	---------------------------------------------------------------------      
 	INSERT INTO dbo.Log_ECSEmail (
 		AgentEmail
 		,ContactEmail
@@ -46,19 +49,19 @@ BEGIN
 		)
 	VALUES (
 		@AgentEmail
-		,-- AgentEmail - varchar(200)    
+		,-- AgentEmail - varchar(200)      
 		@ContactEmail
-		,-- ContactEmail - varchar(200)    
+		,-- ContactEmail - varchar(200)      
 		@Message
-		,-- Message - varchar(max)    
+		,-- Message - varchar(max)      
 		@IdAccountGroup
-		,-- IdAccountGroup - int    
-		@IdAccount -- IdAccount - int    
+		,-- IdAccountGroup - int      
+		@IdAccount -- IdAccount - int      
 		)
 
-	--------------------------------------------------------------------    
-	-- TEMP VARIABLES    
-	---------------------------------------------------------------------    
+	--------------------------------------------------------------------      
+	-- TEMP VARIABLES      
+	---------------------------------------------------------------------      
 	DECLARE @IdContact INT
 		,@IdLead INT
 		,@IdLeadActivity INT
@@ -69,9 +72,9 @@ BEGIN
 
 	CREATE TABLE #IdLeadActivities (IdLeadActivity INT)
 
-	-------------------------------------------------------------------------------    
-	-- GET PRIMARY ACCOUNT    
-	--------------------------------------------------------------------------------    
+	-------------------------------------------------------------------------------      
+	-- GET PRIMARY ACCOUNT      
+	--------------------------------------------------------------------------------      
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
 	CREATE TABLE #ContactEmails (
@@ -96,45 +99,48 @@ BEGIN
 		FROM #ContactEmails
 		WHERE OrderNo = @MinId
 
-		----------------------------------------------------------------------------------    
-		-- GET IDCONTACT    
-		-----------------------------------------------------------------------------------    
-		SELECT @IdContact = ISNULL(a.IdContact, '')
+		----------------------------------------------------------------------------------      
+		-- GET IDCONTACT      
+		-----------------------------------------------------------------------------------      
+		SELECT @IdContact = a.IdContact
 		FROM Contact A WITH (NOLOCK)
-		LEFT JOIN ContactEmails ce WITH (NOLOCK) ON a.IdContact = ce.IdContact
+		INNER JOIN ContactEmails ce WITH (NOLOCK) ON a.IdContact = ce.IdContact
 			AND ce.[Primary] = 1
-		WHERE A.IdAccount = @IdAccount
+		WHERE A.Active = 1
+			AND A.IdAccount = @IdAccount
 			AND A.IdAccountGroup = @IdAccountGroup
 			AND A.IdAgent = @IdAgent
 			AND ce.Email = @ContactEmailTemp
 
-		----------------------------------------------------------------------------------    
-		-- GET First Name and LastName if contact Exist/Not Exist  
-		-----------------------------------------------------------------------------------  
-		IF @ExchangeAutoSyncEnabled = 1
-			AND ISNULL(@IdContact, '') <> ''
-			SELECT @FirstName = ISNULL(FirstName, '')
-				,@LastName = Isnull(LastName, '')
-			FROM Contact
-			WHERE IdContact = @IdContact
+		----------------------------------------------------------------------------------      
+		-- GET First Name and LastName if contact Not Exist IN CRM   
+		----------------------------------------------------------------------------------- 
+		IF ISNULL(@IdContact, '') <> ''
+			SET @IsIdContactExistInCrm = 1
 
 		IF ISNULL(@IdContact, '') = ''
 			AND @ExchangeAutoSyncEnabled = 1
+			AND @IsIdContactExistInCrm = 0
 		BEGIN
-			SET @FirstName = CASE 
-					WHEN  @ContactEmailTemp LIKE '%@%'
-						THEN LEFT(@ContactEmailTemp, CHARINDEX('@', @ContactEmailTemp) - 1)
-					ELSE @ContactEmailTemp
-					END
+			SET @ContactNameByEmail = [dbo].[InitCap](CASE 
+						WHEN @ContactEmailTemp LIKE '%@%'
+							THEN LEFT(@ContactEmailTemp, CHARINDEX('@', @ContactEmailTemp) - 1)
+						ELSE @ContactEmailTemp
+						END)
+			SET @FirstName = left(@ContactNameByEmail, len(@ContactNameByEmail) - CHARINDEX(' ', REVERSE(@ContactNameByEmail)))
+			SET @LastName = substring(@ContactNameByEmail, len(@ContactNameByEmail) - CHARINDEX(' ', REVERSE(@ContactNameByEmail)) + 2, len(@ContactNameByEmail))
+		END
+		ELSE
+		BEGIN
+			SET @FirstName = ''
 			SET @LastName = ''
 		END
 
-		SET @Body = 'FROM: ' + @AgentEmail + '<br/>' + 'TO: ' + ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + '<' + @ContactEmailTemp + '>' + '<br/><br/>' + @Message
-
-		
+		SET @NameWithEmail = ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + ' <' + @ContactEmailTemp + '>'
+		SET @Body = 'FROM: ' + @AgentEmail + '<br/>' + 'TO: ' + @NameWithEmail + '<br/><br/>' + @Message
 
 		IF (
-				@IdContact IS NULL
+				ISNULL(@IdContact, '') = ''
 				AND @ExchangeAutoSyncEnabled = 1
 				)
 		BEGIN
@@ -149,6 +155,7 @@ BEGIN
 				,DateCreated
 				,Active
 				,FirstName
+				,LastName
 				)
 			SELECT @IdAccountGroup
 				,@IdAccount
@@ -158,6 +165,7 @@ BEGIN
 				,GETDATE()
 				,1
 				,@FirstName
+				,@LastName
 
 			SELECT @IdContact = SCOPE_IDENTITY()
 
@@ -214,9 +222,9 @@ BEGIN
 
 		IF @EmailSent = 1
 		BEGIN
-			-----------------------------------------------------------------------------------------------    
-			-- Append Email Activity and get IdLeadActivity    
-			------------------------------------------------------------------------------------------------    
+			-----------------------------------------------------------------------------------------------      
+			-- Append Email Activity and get IdLeadActivity      
+			------------------------------------------------------------------------------------------------      
 			EXEC @IdLeadActivity = usp_CRM_AppendLeadActivity @IdLead = @IdLead
 				,@IdLeadContact = @IdContact
 				,@ActivityType = 10
@@ -248,15 +256,14 @@ BEGIN
 		SET @MinId = @MinId + 1
 	END
 
-	---------------------------------------------------------------------------------------------    
-	--GET DETAILS    
-	------------------------------------------------------------------------------------------------    
+	---------------------------------------------------------------------------------------------      
+	--GET DETAILS      
+	------------------------------------------------------------------------------------------------      
 	SELECT IdLeadActivity
 	FROM #IdLeadActivities
 END
-
 GO
+
 GRANT EXEC
 	ON [dbo].[usp_Utility_LogECSMessage]
-	TO [crm]
-GO
+	TO [CRM]
