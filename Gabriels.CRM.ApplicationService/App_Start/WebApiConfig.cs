@@ -13,11 +13,6 @@ namespace Gabriels.CRM.ApplicationService
 			config.MapHttpAttributeRoutes();
 
 			config.Routes.MapHttpRoute(
-				name: "LeadService",
-				routeTemplate: "LeadService_svc/rest/{id}",
-				defaults: new { controller = "Lead" });
-
-			config.Routes.MapHttpRoute(
 				name: "DefaultApi",
 				routeTemplate: "api/{controller}/{id}",
 				defaults: new {id = RouteParameter.Optional});
