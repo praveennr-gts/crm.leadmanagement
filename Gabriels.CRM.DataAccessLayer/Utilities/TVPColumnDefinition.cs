@@ -303,7 +303,7 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(TypeMultimediaInfo.OrderNo),
 			nameof(TypeMultimediaInfo.Caption),
 			nameof(TypeMultimediaInfo.Type),
-			nameof(TypeMultimediaInfo.Uploader),
+			nameof(TypeMultimediaInfo.UploaderAppUserId),
 			nameof(TypeMultimediaInfo.Title),
 			nameof(TypeMultimediaInfo.UploadedDate)
 		};
