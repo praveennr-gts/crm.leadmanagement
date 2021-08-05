@@ -1,6 +1,5 @@
 SET ANSI_NULLS ON
 GO
-
 SET QUOTED_IDENTIFIER ON
 GO
 
@@ -11,9 +10,12 @@ GO
 --insert into @p7 values(N'http://RealEstateAdminImages.gabriels.net/493/831e024a-63a7-4899-bd7c-9a53c031a559.jpg',4,NULL,1,195,NULL,NULL)
 
 --exec usp_EnhanceListing_Multimedia @IdAppUser=195,@IpAddress=N'172.22.2.214',@IdAccountgroup=493,@IdAccount=495,
---@IdListing=N'495-1608041702091102',@CommentsLong=N'Comments.',@LM=@p7
+--@IdListing=N'495-16080417020911022',@CommentsLong=N'Comments.',@LM=@p7
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_EnhanceListing_Multimedia] @IdAppUser BIGINT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_EnhanceListing_Multimedia] @IdAppUser BIGINT
 	,@IpAddress VARCHAR(100)
 	,@IdAccountgroup INT
 	,@IdAccount INT
@@ -79,7 +81,7 @@ BEGIN
 		,[Caption]
 		,[Type]
 		,[Datecreated]
-		,[Uploader]
+		,[UploaderAppUserId]
 		,[Title]
 		)
 	SELECT @EnhanceListing_Multimedia_IdLog
@@ -87,8 +89,8 @@ BEGIN
 		,[OrderNo]
 		,[Caption]
 		,[Type]
-		,ISNULL(UploadedDate, GETDATE())
-		,[Uploader]
+		,[UploadedDate]
+		,[UploaderAppUserId]
 		,[Title]
 	FROM @LM
 
@@ -140,7 +142,7 @@ BEGIN
 			,OrderNo
 			,Caption
 			,[Type]
-			,[Uploader]
+			,[UploaderAppUserId]
 			,[Title]
 			,[UploadedDate]
 			)
@@ -151,13 +153,9 @@ BEGIN
 			,OrderNo
 			,Caption
 			,[Type]
-			,[Uploader]
-			,CASE 
-				WHEN ISNULL([Title], '') <> ''
-					THEN [Title]
-				ELSE RIGHT([Path], CHARINDEX('/', REVERSE([Path])) - 1)
-				END
-			,ISNULL([UploadedDate], GETDATE())
+			,[UploaderAppUserId]
+			,[Title]
+			,[UploadedDate]
 		FROM @LM
 
 		INSERT INTO Enhanced_Listings (
@@ -224,7 +222,7 @@ BEGIN
 		UPDATE a
 		SET a.AllowUpdate = b.AllowUpdate
 		FROM Queue_SyncListingsToAdmin a
-		INNER JOIN crm.dbo.[vw_CRM_ListingEnhancementConfig] b ON a.Idaccountgroup = b.IdAccountGroup
+		INNER JOIN crm_DEV.dbo.[vw_CRM_ListingEnhancementConfig] b ON a.Idaccountgroup = b.IdAccountGroup
 			AND (
 				b.IdAccount = dbo.udf_CRM_GetPrimaryAccount(a.IdAccountgroup, a.IdAccount)
 				OR b.IdAccount = 0
