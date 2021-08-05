@@ -1,3 +1,4 @@
+
 INSERT INTO Configuration_Tags (
 	[Name]
 	,IsPredefined
@@ -63,6 +64,45 @@ WHERE B.Idwebsite = 526
 		,'Texas'
 		)
 
+UNION ALL
+
+SELECT DISTINCT RegionName
+	,0
+	,526
+	,1
+	,1
+	,'526/526/1'
+	,1
+FROM Regions a
+LEFT JOIN Configuration_Tags b ON A.RegionName = b.[Name]
+	AND IsCompany = 1
+WHERE b.IdTag IS NULL
+	AND RegionName IN (
+		'Brooklyn'
+		,'Long Island'
+		,'Westchester'
+		,'Hamptons'
+		)
+
+UNION ALL
+
+SELECT DISTINCT RegionName + '-' + 'RE'
+	,0
+	,526
+	,1
+	,1
+	,'526/526/1'
+	,1
+FROM Regions a
+LEFT JOIN Configuration_Tags b ON A.RegionName + '-' + 'RE' = b.[Name]
+	AND IsCompany = 1
+WHERE IdTag IS NULL
+	AND RegionName IN (
+		'Brooklyn'
+		,'Long Island'
+		,'Westchester'
+		,'Hamptons'
+		)
 GO
 
 UPDATE CT
