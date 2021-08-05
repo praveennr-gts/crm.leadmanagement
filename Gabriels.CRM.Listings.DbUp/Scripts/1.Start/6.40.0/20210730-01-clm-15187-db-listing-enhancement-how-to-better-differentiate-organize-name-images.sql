@@ -3,11 +3,11 @@ IF (
 			SELECT *
 			FROM INFORMATION_SCHEMA.COLUMNS
 			WHERE TABLE_NAME = 'Enhanced_ListingsMultimedia'
-				AND COLUMN_NAME = 'Uploader'
+				AND COLUMN_NAME = 'UploaderAppUserId'
 			)
 		)
 BEGIN
-	ALTER TABLE Enhanced_ListingsMultimedia ADD Uploader INT
+	ALTER TABLE Enhanced_ListingsMultimedia ADD UploaderAppUserId INT
 END
 GO
 
@@ -60,7 +60,7 @@ CREATE TYPE [dbo].[typ_Multimedia] AS TABLE(
 	[OrderNo] [int] NULL,
 	[Caption] [nvarchar](200) NULL,
 	[Type] [int] NULL,
-	[Uploader] [int] NULL,
+	[UploaderAppUserId] [int],
 	[Title] [nvarchar](200) NULL,
 	[UploadedDate] [datetime] NULL 
 )
@@ -71,11 +71,11 @@ IF (
 			SELECT *
 			FROM INFORMATION_SCHEMA.COLUMNS
 			WHERE TABLE_NAME = 'EnhanceListing_Multimedia_Log_Photos'
-				AND COLUMN_NAME = 'Uploader'
+				AND COLUMN_NAME = 'UploaderAppUserId'
 			)
 		)
 BEGIN
-	ALTER TABLE EnhanceListing_Multimedia_Log_Photos ADD Uploader INT
+	ALTER TABLE EnhanceListing_Multimedia_Log_Photos ADD UploaderAppUserId INT
 END
 GO
 
