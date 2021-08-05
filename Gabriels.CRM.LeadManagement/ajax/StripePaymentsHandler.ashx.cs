@@ -237,6 +237,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							};
 						}
 
+						var isSubscription = !string.IsNullOrWhiteSpace(stripeSession.Mode) &&
+						                   stripeSession.Mode == "subscription";
+						var subscriptionEndDate = await GetSubscriptionEndDate(isSubscription, stripeSession);
+
 						// session.PaymentIntent.Status - is null for subscription
 						// session.PaymentIntent.Invoice.Id - is null for subscription
 						// session.PaymentIntent.Invoice.Status - is null for subscription
@@ -246,12 +250,11 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							stripeSession.PaymentIntent?.Invoice?.Status,
 							stripeSession.SubscriptionId,
 							stripeSession.PaymentStatus,
-							stripeSession.PaymentMethodTypes?.FirstOrDefault());
+							stripeSession.PaymentMethodTypes?.FirstOrDefault(),
+							subscriptionEndDate);
 
 						var websiteUrl = string.Empty; //"https://www.google.com/";
-						var subscription = !string.IsNullOrWhiteSpace(stripeSession.Mode) &&
-						                   stripeSession.Mode == "subscription";
-						if (!subscription && !string.IsNullOrWhiteSpace(paymentLog.IdListing))
+						if (!isSubscription && !string.IsNullOrWhiteSpace(paymentLog.IdListing))
 						{
 							var websiteData = await PropertyWebsiteBL.GetPropertyWebsiteAsync(paymentLog.IdListing);
 							websiteUrl = websiteData?.WebsiteUrl ?? string.Empty;
@@ -259,7 +262,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 						// if it is a successful subscription payment, the user role will be updated in DB (to FullVelocity or AgentWebsite)
 						// so we need to update the user's profile data
-						if (subscription && action == OrderSuccess)
+						if (isSubscription && action == OrderSuccess)
 						{
 							DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
 						}
@@ -272,13 +275,13 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								id = sessionId,
 								modalTitle = action == OrderSuccess ? "Payment successful" : "Payment error",
 								buttonText = action == OrderSuccess
-									? (subscription ? "Close" : "View Website")
+									? (isSubscription ? "Close" : "View Website")
 									: "Retry",
 								link = websiteUrl,
-								subscription
+								subscription = isSubscription
 							},
 							Message = action == OrderSuccess
-								? (subscription
+								? (isSubscription
 									? "<html><body><h1>Thank you for purchasing Velocity CRM!</h1></body></html>"
 									: $"<html><body><h1>Congratulations on purchasing your Property Website. Here is the link to your website: {websiteUrl}</h1></body></html>"
 								)
@@ -414,6 +417,19 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					throw new Exception($"Action implementation is missing for {action}.");
 				}
 			}
+		}
+
+		private static async Task<DateTime?> GetSubscriptionEndDate(bool isSubscription, Session stripeSession)
+		{
+			if (!isSubscription || string.IsNullOrWhiteSpace(stripeSession.SubscriptionId))
+			{
+				return null;
+			}
+
+			var service = new SubscriptionService();
+			var subscription = await service.GetAsync(stripeSession.SubscriptionId);
+
+			return subscription?.CurrentPeriodEnd;
 		}
 	}
 }
