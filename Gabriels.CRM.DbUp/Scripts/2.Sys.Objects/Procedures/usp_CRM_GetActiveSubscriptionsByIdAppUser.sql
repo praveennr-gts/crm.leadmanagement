@@ -11,10 +11,11 @@ CREATE
 ALTER PROCEDURE usp_CRM_GetActiveSubscriptionsByIdAppUser @IdAppUser INT
 AS
 BEGIN
-	SELECT b.PaymentType AS SubscriptionName
+	SELECT b.DisplayName AS SubscriptionName
 		,a.SubscriptionId
 		,a.PaymentStatus
 		,a.SubscriptionEndDate
+		,a.IdPaymentType
 	FROM Payments_Logs a
 	INNER JOIN Configuration_PaymentTypes b ON a.IdPaymentType = b.IdPaymentType
 	WHERE IdAppUser = @IdAppUser
@@ -32,7 +33,8 @@ BEGIN
 	
 	UNION
 	
-	SELECT 'Free'
+	SELECT 'Agent Profile Free Account'
+		,NULL
 		,NULL
 		,NULL
 		,NULL

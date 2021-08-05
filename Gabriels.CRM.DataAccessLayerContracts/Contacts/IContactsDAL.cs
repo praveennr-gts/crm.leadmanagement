@@ -23,7 +23,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<int> UpdateContactExternalSyncId(int idContact, string externalSyncId, int syncProviderType);
 
 		Task<int> DeleteContactExternalSyncId(int idContact, int syncProviderType, string externalSyncId = null);
-		
+
 		Task<int> BulkDeleteContactsExternalSyncId(IEnumerable<IntValueInfo> idContacts,
 			int syncProviderType, string externalSyncId = null);
 
@@ -36,7 +36,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<int> BulkDeleteContactsAsync(IEnumerable<IntValueInfo> idContacts,
 			int? idAppUserContext = null, bool isAdminMode = false, bool markAsSpam = false);
-		
+
 		Task<IEnumerable<ContactFamilyMemberInfo>> GetContactFamilyMembersByIdContactAsync(int idContact);
 
 		Task<IEnumerable<ContactNoteESInfo>> GetAllContactNotesByIdContactAsync(int idContact);
@@ -194,28 +194,36 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task BulkUpdateContactSharedAgentAsync(int idAppUserContext, IEnumerable<IntValueInfo> idContacts,
 			IEnumerable<IntValueInfo> sharedIdAppUsers);
 
-		Task UpdateContactSharedAgentAsync(int idAppUserContext, int idContact, IEnumerable<IntValueInfo> sharedIdAppUsers);
+		Task UpdateContactSharedAgentAsync(int idAppUserContext, int idContact,
+			IEnumerable<IntValueInfo> sharedIdAppUsers);
 
-		Task<IEnumerable<AgentInfo>> GetAgentsDetailsBySharedIdAppUsersAsync(int idAppUser, IEnumerable<IntValueInfo> sharedIdAppUsers);
+		Task<IEnumerable<AgentInfo>> GetAgentsDetailsBySharedIdAppUsersAsync(int idAppUser,
+			IEnumerable<IntValueInfo> sharedIdAppUsers);
 
-		Task AddUpdateContactListingPreference(int idContact, string preferenceType, ListingPreferenceInfo listingPreferenceInfo);
+		Task AddUpdateContactListingPreference(int idContact, string preferenceType,
+			ListingPreferenceInfo listingPreferenceInfo);
 
 		Task DeleteContactListingPreference(int idListingPreference, string preferenceType);
 
-		Task<int> AddLeadListingAssociationAsync(int idLead, string message, string idListing, string title, string propertyThumbnail, string channel);
+		Task<int> AddLeadListingAssociationAsync(int idLead, string message, string idListing, string title,
+			string propertyThumbnail, string channel);
 
 		Task<int> DeleteLeadListingAssociationAsync(int idLeadRecordAssociation, int idAppUserContext);
 
-		Task<int> ReassignLeadAsync(int idAppUserContext, int idLead, string idAgent, string comments, bool shouldNotifyAgentByEmail, int? idAppUserCityRealtyMember);
-		
+		Task<int> ReassignLeadAsync(int idAppUserContext, int idLead, string idAgent, string comments,
+			bool shouldNotifyAgentByEmail, int? idAppUserCityRealtyMember, int? idAppUserClearingCenterMember);
+
 		Task<IEnumerable<ContactInfo>> GetDeletedContactsAsync(int idAppUserContext, DateTime startDate,
 			DateTime endDate, string idAgent = "");
 
-		Task<Tuple<IEnumerable<SpamEmailInfo>, int>> GetSpamEmailsWithContactCountAsync(int idAppUserContext, string accountHierarchy, int recordsFrom, int recordsTo, string orderBy, bool orderAscending, string searchTerm);
+		Task<Tuple<IEnumerable<SpamEmailInfo>, int>> GetSpamEmailsWithContactCountAsync(int idAppUserContext,
+			string accountHierarchy, int recordsFrom, int recordsTo, string orderBy, bool orderAscending,
+			string searchTerm);
 
 		Task<IEnumerable<string>> GetSpamEmailsAsync(int idAppUserContext, string accountHierarchy);
 
-		Task<int> MarkEmailsAsSpamAsync(int idAppUserContext, string accountHierarchy, IEnumerable<StringValueInfo> emails, bool isSpam);
+		Task<int> MarkEmailsAsSpamAsync(int idAppUserContext, string accountHierarchy,
+			IEnumerable<StringValueInfo> emails, bool isSpam);
 
 		Task<int> CheckContactIsSpamAsync(int idAppUserContext, string accountHierarchy, int idContact);
 	}
