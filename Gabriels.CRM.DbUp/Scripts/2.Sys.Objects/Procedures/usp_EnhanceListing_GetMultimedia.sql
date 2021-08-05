@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
---[usp_EnhanceListing_GetMultimedia_Praveen] '493/493/1/495','495-1608041702091102'
+--[usp_EnhanceListing_GetMultimedia] '493/493/1/495','495-160804170209110228888'
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_EnhanceListing_GetMultimedia] @AccountHierarchy VARCHAR(200)
 	,@IdListing VARCHAR(110)
@@ -23,12 +23,13 @@ BEGIN
 		,OrderNo
 		,Caption
 		,[Type]
-		,a.FirstName+' '+a.LastName AS Uploader
+		,el.UploaderAppUserId
+		,a.FirstName+' '+a.LastName AS UploaderAppUserName
 		,Title
 		,UploadedDate
-	FROM [$ListingsDatabase$].[dbo].[Enhanced_ListingsMultimedia] el WITH (NOLOCK)
+	FROM CRM_Listings_Dev.[dbo].[Enhanced_ListingsMultimedia] el WITH (NOLOCK)
 	LEFT JOIN [dbo].AppUser a WITH (NOLOCK)
-	ON el.Uploader = a.IdAppUser
+	ON el.UploaderAppUserId = a.IdAppUser
 	WHERE Idlisting = @IdListing
 		AND IdAccountGroup = @IdAccountGroup
 
