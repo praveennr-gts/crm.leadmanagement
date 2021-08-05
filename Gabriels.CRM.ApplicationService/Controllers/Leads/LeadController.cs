@@ -83,7 +83,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			return response;
 		}
 
-		[Route("LeadService_svc/rest/crmpostztclead")]
+		[Route("LeadService.svc/rest/crmpostztclead")]
 		public async Task<ProcessResultLead> CRMPostZtcLead(Lead ztcLead)
 		{
 			var ztcPosted = string.Empty;
@@ -129,7 +129,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			}
 		}
 
-		[Route("LeadService_svc/rest/crmsubmiterrorcode")]
+		[Route("LeadService.svc/rest/crmsubmiterrorcode")]
 		public async Task<ProcessResultLead> CRMSubmitErrorCode()
 		{
 			var errorCode = string.Empty;
