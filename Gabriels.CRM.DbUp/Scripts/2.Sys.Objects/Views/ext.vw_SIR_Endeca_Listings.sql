@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('ext.vw_SIR_Endeca_Listings') IS NOT NULL
-	DROP VIEW [ext].[vw_SIR_Endeca_Listings]
-GO
-
-CREATE VIEW [ext].[vw_SIR_Endeca_Listings]
+CREATE OR ALTER VIEW [ext].[vw_SIR_Endeca_Listings]
 AS
 	SELECT
 		IdAccountGroup,
@@ -44,10 +40,6 @@ AS
 		OpenHouse1Time,
 		NameCountryISO3,
 		SoldOrRentedDate,
-		AreaDescription
+		AdvertiserName
 	FROM [CRM_AffinityData].[facade].[vw_SIR_Endeca_Listings];
-
-
 GO
-
-
