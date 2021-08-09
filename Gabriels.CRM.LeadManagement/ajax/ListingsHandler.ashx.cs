@@ -1765,13 +1765,14 @@ namespace LeadManagement.ajax
 
 						var jsonMultimedia = ActionParameters.GetString("multimedia");
 						var commentsLong = ActionParameters.GetString("CommentsLong");
-						var listingMultimedia = (List<Gabriels.CRM.BusinessLayer.Entities.Listings.TypeMultimedia>)LeadManagementHelper.Deserialize(jsonMultimedia,
-							typeof(List<Gabriels.CRM.BusinessLayer.Entities.Listings.TypeMultimedia>));
+						var listingMultimedia = (List<Gabriels.CRM.BusinessLayer.Entities.Listings.TypeMultimedia>)
+							LeadManagementHelper.Deserialize(jsonMultimedia,
+								typeof(List<Gabriels.CRM.BusinessLayer.Entities.Listings.TypeMultimedia>));
 
-							status = await ListingsBL.EnhanceListingAsync(idListing,
+						status = await ListingsBL.EnhanceListingAsync(idListing,
 							HttpContext.Current.Request.UserHostAddress, listingMultimedia, commentsLong);
 
-							return new ProcessActionResult
+						return new ProcessActionResult
 						{
 							Status = status,
 							Message = status
@@ -1782,42 +1783,46 @@ namespace LeadManagement.ajax
 
 					break;
 				}
+
 				case GetListingMultimedia:
 				{
-						var idListing = ActionParameters.GetString("idlisting");
-						var accountHierarchy = String.IsNullOrEmpty(ActionParameters.GetString("account")) ? currentUser.CurrentContext.AccountHierarchy : ActionParameters.GetString("account");
-						List<string> Photos = new List<string>();
-						List<string> PhotosUrlEncoded = new List<string>();
-						string VirtualTour = "";
-						string VideoTour = "";
-						if (!string.IsNullOrEmpty(idListing))
-						{
-							
-							var multimedia = (await ListingsBL.GetListingMultimediaAsync(accountHierarchy, idListing))?.ToList();
-							if (multimedia != null && multimedia.Any())
-							{
-								Photos = multimedia.Where(p => p.Type == 1).Select(p => p.Path).ToList();
-								
-								var virtualTours = multimedia.Where(p => p.Type == 16).Select(p => p.Path).ToArray();
-								if (virtualTours.Length == 1)
-								{
-									VirtualTour = virtualTours[0];
-								}
+					var idListing = ActionParameters.GetString("idlisting");
+					var accountHierarchy = String.IsNullOrEmpty(ActionParameters.GetString("account"))
+						? currentUser.CurrentContext.AccountHierarchy
+						: ActionParameters.GetString("account");
+					var Photos = new List<string>();
+					var VirtualTour = string.Empty;
+					var VideoTour = string.Empty;
+					if (!string.IsNullOrEmpty(idListing))
+					{
 
-								var videos = multimedia.Where(p => p.Type == 32).Select(p => p.Path).ToArray();
-								if (videos.Length == 1)
-								{
-									VideoTour = videos[0];
-								}
+						var multimedia = (await ListingsBL.GetListingMultimediaAsync(accountHierarchy, idListing))
+							?.ToList();
+						if (multimedia != null && multimedia.Any())
+						{
+							Photos = multimedia.Where(p => p.Type == 1).Select(p => p.Path).ToList();
+							var virtualTours = multimedia.Where(p => p.Type == 16).Select(p => p.Path).ToArray();
+							if (virtualTours.Length == 1)
+							{
+								VirtualTour = virtualTours[0];
+							}
+
+							var videos = multimedia.Where(p => p.Type == 32).Select(p => p.Path).ToArray();
+							if (videos.Length == 1)
+							{
+								VideoTour = videos[0];
 							}
 						}
-						return new ProcessActionResult
-						{
-							Status = true,
-							Message = "",
-							Data = new { Photos, VirtualTour, VideoTour }
-						};
 					}
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Message = string.Empty,
+						Data = new {Photos, VirtualTour, VideoTour}
+					};
+				}
+
 				case GetMarketPulseData:
 				{
 					if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewMarketPulseData}))

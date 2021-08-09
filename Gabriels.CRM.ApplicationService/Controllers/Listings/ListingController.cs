@@ -144,6 +144,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 						{
 							listing.Photos = string.Join("^", photos);
 							listing.PhotosUrlEncoded = string.Join("^", photos.Select(HttpUtility.UrlEncode));
+							listing.PhotosEnhanced = multimedia;
 						}
 
 						var virtualTours = multimedia.Where(p => p.Type == 16).Select(p => p.Path).ToArray();
@@ -447,6 +448,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 							{
 								listing.Photos = string.Join("^", photos);
 								listing.PhotosUrlEncoded = string.Join("^", photos.Select(HttpUtility.UrlEncode));
+								listing.PhotosEnhanced = multimedia;
 							}
 
 							var virtualTours = multimedia.Where(p => p.Type == 16).Select(p => p.Path).ToArray();
