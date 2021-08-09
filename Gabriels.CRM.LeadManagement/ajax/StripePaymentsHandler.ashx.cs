@@ -28,14 +28,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string OrderCancel = "OrderCancel";
 		private const string CancelSubscription = "CancelSubscription";
 
-		private const string StripePublishableApiKey =
-			"pk_test_51HpJ2yBUmBAZBIgtWXEkix31IRG7e7D40fIJT98femDelisnuC37LNj8NZdI0AHSkUyDOB1uZlTsv199iG7sWTED00jrBoJLhG";
-
-		private const string StripeSecretApiKey =
-			"sk_test_51HpJ2yBUmBAZBIgtJ5W0hdIJfzNWY5umo6WcPIyWcFjC3a50lc7b4hVkzitivywLy7ysBDnEScp07MvefW2ikNs600BDb1PwAd";
-
-		private const string FullVelocityStripeSubscriptionPriceId = "price_1J03zhBUmBAZBIgtZt8bDu9K";
-
 		private const string CardPaymentMethodType = "card";
 		private const string USDCurrency = "usd";
 		private const string StripeSessionModePayment = "payment";
@@ -44,13 +36,13 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 
-		public StripePaymentsHandler()
-		{
-			StripeConfiguration.ApiKey = StripeSecretApiKey;
-		}
-
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
+			var settings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
+			StripeConfiguration.ApiKey = settings.StripeSecretApiKey;
+			var stripePublishableApiKey = settings.StripePublishableApiKey;
+			var fullVelocityPriceId = settings.FullVelocityStripeSubscriptionPriceId;
+
 			var currentUser = AuthenticationManager.CurrentUser;
 			var hostUrl = string.IsNullOrWhiteSpace(HttpContext.Current.Request.Url.Host)
 				? currentUser.Website.VelocityWebsiteUrl
@@ -109,7 +101,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Data = new
 						{
 							sessionId = session.Id,
-							stripeKey = StripePublishableApiKey
+							stripeKey = stripePublishableApiKey
 						}
 					};
 				}
@@ -165,7 +157,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Data = new
 						{
 							sessionId = session.Id,
-							stripeKey = StripePublishableApiKey
+							stripeKey = stripePublishableApiKey
 						}
 					};
 				}
@@ -185,7 +177,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						{
 							new SessionLineItemOptions
 							{
-								Price = FullVelocityStripeSubscriptionPriceId,
+								Price = fullVelocityPriceId,
 								// For metered billing, do not pass quantity
 								Quantity = 1,
 							},
@@ -209,7 +201,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Data = new
 						{
 							sessionId = session.Id,
-							stripeKey = StripePublishableApiKey
+							stripeKey = stripePublishableApiKey
 						}
 					};
 				}
