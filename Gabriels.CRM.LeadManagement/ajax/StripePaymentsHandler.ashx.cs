@@ -26,21 +26,27 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		//[HttpGet("/order/success")]
 		private const string OrderSuccess = "OrderSuccess";
 		private const string OrderCancel = "OrderCancel";
-
 		private const string CancelSubscription = "CancelSubscription";
 
-		private const string PublishableApiKey =
+		private const string StripePublishableApiKey =
 			"pk_test_51HpJ2yBUmBAZBIgtWXEkix31IRG7e7D40fIJT98femDelisnuC37LNj8NZdI0AHSkUyDOB1uZlTsv199iG7sWTED00jrBoJLhG";
 
-		private const string SecretApiKey =
+		private const string StripeSecretApiKey =
 			"sk_test_51HpJ2yBUmBAZBIgtJ5W0hdIJfzNWY5umo6WcPIyWcFjC3a50lc7b4hVkzitivywLy7ysBDnEScp07MvefW2ikNs600BDb1PwAd";
+
+		private const string FullVelocityStripeSubscriptionPriceId = "price_1J03zhBUmBAZBIgtZt8bDu9K";
+
+		private const string CardPaymentMethodType = "card";
+		private const string USDCurrency = "usd";
+		private const string StripeSessionModePayment = "payment";
+		private const string StripeSessionModeSubscription = "subscription";
 
 		public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 
 		public StripePaymentsHandler()
 		{
-			StripeConfiguration.ApiKey = SecretApiKey;
+			StripeConfiguration.ApiKey = StripeSecretApiKey;
 		}
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -55,14 +61,14 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case CreatePropertyWebsiteCheckoutSession:
 				{
 					var idListing = ActionParameters.GetString("idListing") ?? string.Empty;
-					var stripePayment =
-						await ConfigurationBL.GetConfigurationPaymentTypeAsync(PaymentType.PropertyWebsite);
+					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
+						PaymentType.PropertyWebsite);
 
 					var options = new SessionCreateOptions
 					{
 						PaymentMethodTypes = new List<string>
 						{
-							"card",
+							CardPaymentMethodType,
 						},
 						LineItems = new List<SessionLineItemOptions>
 						{
@@ -73,7 +79,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 									// the amount sent to Stripe is in cents, we set it in dollars
 									// can we set it up in cents as well?
 									UnitAmount = stripePayment.Cost * 100,
-									Currency = "usd",
+									Currency = USDCurrency,
 									ProductData = new SessionLineItemPriceDataProductDataOptions
 									{
 										Name = !string.IsNullOrWhiteSpace(stripePayment.DisplayName)
@@ -84,7 +90,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								Quantity = 1,
 							},
 						},
-						Mode = "payment",
+						Mode = StripeSessionModePayment,
 						SuccessUrl =
 							$"https://{hostUrl}/ListingDetailPage/{idListing}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
 						CancelUrl =
@@ -94,8 +100,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var service = new SessionService();
 					var session = await service.CreateAsync(options);
 
-					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
-						stripePayment.IdPaymentType, idListing, session.Id);
+					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, stripePayment.IdPaymentType,
+						idListing, session.Id);
 
 					return new ProcessActionResult
 					{
@@ -103,21 +109,21 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Data = new
 						{
 							sessionId = session.Id,
-							stripeKey = PublishableApiKey
+							stripeKey = StripePublishableApiKey
 						}
 					};
 				}
 
 				case CreateAgentWebsiteCheckoutSession:
 				{
-					var stripePayment =
-						await ConfigurationBL.GetConfigurationPaymentTypeAsync(PaymentType.PropertyWebsite);
+					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
+						PaymentType.PropertyWebsite);
 
 					var options = new SessionCreateOptions
 					{
 						PaymentMethodTypes = new List<string>
 						{
-							"card",
+							CardPaymentMethodType,
 						},
 						LineItems = new List<SessionLineItemOptions>
 						{
@@ -128,7 +134,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 									// the amount sent to Stripe is in cents, we set it in dollars
 									// can we set it up in cents as well?
 									UnitAmount = stripePayment.Cost * 100,
-									Currency = "usd",
+									Currency = USDCurrency,
 									ProductData = new SessionLineItemPriceDataProductDataOptions
 									{
 										Name = !string.IsNullOrWhiteSpace(stripePayment.DisplayName)
@@ -140,7 +146,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								Quantity = 1,
 							},
 						},
-						Mode = "payment",
+						Mode = StripeSessionModePayment,
 						SuccessUrl =
 							$"https://{hostUrl}/DashboardPage?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
 						CancelUrl =
@@ -150,8 +156,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var service = new SessionService();
 					var session = await service.CreateAsync(options);
 
-					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
-						stripePayment.IdPaymentType, null, session.Id);
+					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, stripePayment.IdPaymentType,
+						null, session.Id);
 
 					return new ProcessActionResult
 					{
@@ -159,7 +165,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Data = new
 						{
 							sessionId = session.Id,
-							stripeKey = PublishableApiKey
+							stripeKey = StripePublishableApiKey
 						}
 					};
 				}
@@ -173,18 +179,18 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					{
 						PaymentMethodTypes = new List<string>
 						{
-							"card",
+							CardPaymentMethodType,
 						},
 						LineItems = new List<SessionLineItemOptions>
 						{
 							new SessionLineItemOptions
 							{
-								Price = "price_1J03zhBUmBAZBIgtZt8bDu9K",
+								Price = FullVelocityStripeSubscriptionPriceId,
 								// For metered billing, do not pass quantity
 								Quantity = 1,
 							},
 						},
-						Mode = "subscription",
+						Mode = StripeSessionModeSubscription,
 						SuccessUrl =
 							$"https://{hostUrl}/DashboardPage?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
 						CancelUrl =
@@ -194,8 +200,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var service = new SessionService();
 					var session = await service.CreateAsync(options);
 
-					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
-						stripePayment.IdPaymentType, null, session.Id);
+					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, stripePayment.IdPaymentType,
+						null, session.Id);
 
 					return new ProcessActionResult
 					{
@@ -203,7 +209,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Data = new
 						{
 							sessionId = session.Id,
-							stripeKey = PublishableApiKey
+							stripeKey = StripePublishableApiKey
 						}
 					};
 				}
@@ -238,7 +244,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						}
 
 						var isSubscription = !string.IsNullOrWhiteSpace(stripeSession.Mode) &&
-						                   stripeSession.Mode == "subscription";
+						                     stripeSession.Mode == StripeSessionModeSubscription;
 						var subscriptionEndDate = await GetSubscriptionEndDate(isSubscription, stripeSession);
 
 						// session.PaymentIntent.Status - is null for subscription
