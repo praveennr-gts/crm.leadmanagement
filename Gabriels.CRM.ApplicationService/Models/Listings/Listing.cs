@@ -1,6 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
+using System.Collections.Generic;
 
 namespace Gabriels.CRM.ApplicationService.Models.Listings
 {
@@ -43,6 +44,8 @@ namespace Gabriels.CRM.ApplicationService.Models.Listings
 		public new string Photos { get; set; }
 
 		public new string PhotosUrlEncoded { get; set; }
+
+		public List<ListingEnhancedMedia> PhotosEnhanced { get; set; }
 
 		public new string Price { get; set; }
 		
