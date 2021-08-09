@@ -52,7 +52,6 @@
     <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer.Entities\Gabriels.CRM.DataAccessLayer.Entities.csproj" />
     <ProjectReference Include="..\Gabriels.CRM.DataAccessLayerContracts\Gabriels.CRM.DataAccessLayerContracts.csproj" />
     <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer\Gabriels.CRM.DataAccessLayer.csproj" />
-    <ProjectReference Include="..\Gabriels.CRM.LeadCore\Gabriels.CRM.LeadCore.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Update="Service References\DXService\DXService.xsd">
