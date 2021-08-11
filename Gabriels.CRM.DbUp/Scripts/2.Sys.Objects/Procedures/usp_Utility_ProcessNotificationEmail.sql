@@ -1040,6 +1040,43 @@ BEGIN
 		SELECT *
 		FROM @NotificationType_13
 	END
+
+	IF @IdNotificationType = 45
+	BEGIN
+		DECLARE @NotificationType_45 TABLE (
+			IdNotificationEmail INT
+			,AgentName VARCHAR(500)
+			,Tags NVARCHAR(MAX)
+			,AgentEmail VARCHAR(150)
+			)
+
+		INSERT INTO @NotificationType_45 (IdNotificationEmail,AgentName,Tags,AgentEmail)
+		SELECT IdNotificationEmail = a.IdNotificationEmail, 
+			   AgentName = LTRIM(RTRIM(ISNULL(b.FirstName+' '+b.LastName,''))),
+			   Tags = ISNULL(a.NotificationData,''),
+			   AgentEmail = COALESCE(c.AgentEmail,b.ContactEmail,b.Email)
+		FROM Queue_EmailNotification a WITH(NOLOCK)
+		INNER JOIN vw_AppUser_AppUserContexts b WITH(NOLOCK)
+		ON a.IdAppUser = b.IdAppuser AND b.DefaultContext = 1
+		LEFT JOIN Cache_Agent c WITH(NOLOCK)
+		ON b.IdAccountGroup = c.IdAccountGroup AND b.IdAccount = c.IdAccount
+			AND b.IdAgent = c.IdAgent
+		WHERE a.IdNotificationType = @IdNotificationType
+			AND a.ProcessStatus = (
+				SELECT IdEmailProcessStatus
+				FROM Configuration_EmailProcessStatus
+				WHERE [NAME] = 'ReadyToProcess'
+				)
+
+		UPDATE a
+		SET a.ProcessStatus = 2
+		FROM Queue_EmailNotification a
+		INNER JOIN @NotificationType_45 b ON a.IdNotificationEmail = b.IdNotificationEmail
+
+		SELECT *
+		FROM @NotificationType_45
+	END
+
 END
 GO
 
