@@ -266,6 +266,6 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public string ZipCode { get; set; }
 
-		public string[] Status { get; set; }
+		public string[] StatusFlags { get; set; }
 	}
 }
