@@ -40,6 +40,7 @@ AS
 		OpenHouse1Time,
 		NameCountryISO3,
 		SoldOrRentedDate,
+		AreaDescription,
 		AdvertiserName
 	FROM [CRM_AffinityData].[facade].[vw_SIR_Endeca_Listings];
 GO
