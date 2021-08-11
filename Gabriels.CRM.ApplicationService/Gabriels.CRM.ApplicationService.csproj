@@ -85,10 +85,13 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="App_Start\WebApiConfig.cs" />
+    <Compile Include="Models\Leads\RequestKeys.cs" />
     <Compile Include="Controllers\Contacts\ContactsController.cs" />
     <Compile Include="Controllers\Contacts\DeletedContactsController.cs" />
+    <Compile Include="Controllers\Leads\LeadController.cs" />
     <Compile Include="Controllers\Sync\ElasticSearchContactSyncController.cs" />
     <Compile Include="Filters\ApplicationServiceExceptionFilter.cs" />
+    <Compile Include="Models\Leads\Lead.cs" />
     <Compile Include="Processors\ElasticSeachContactsProcessor.cs" />
     <Compile Include="Filters\ThrottleAttribute.cs" />
     <Compile Include="Processors\IElasticSearchContactsProcessor.cs" />
@@ -104,6 +107,7 @@
     <Compile Include="Mappers\ContactsMapperProfile.cs" />
     <Compile Include="Models\Listings\Listing.cs" />
     <Compile Include="Mappers\ListingsMapperProfile.cs" />
+    <Compile Include="Responses\ProcessResultLead.cs" />
     <Compile Include="Responses\ProcessResultAgents.cs" />
     <Compile Include="Responses\ProcessResult.cs" />
     <Compile Include="Responses\GenericResultsResponseMessage.cs" />

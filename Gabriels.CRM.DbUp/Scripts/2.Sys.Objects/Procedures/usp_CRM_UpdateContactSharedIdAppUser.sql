@@ -51,7 +51,7 @@ BEGIN
 				,Value
 			FROM @SharedIdAppUsers
 			WHERE Value IS NOT NULL
-				AND Value <> @ContactIdAppUser
+				AND Value <> ISNULL(@ContactIdAppUser,'')
 		END
 		ELSE
 		BEGIN
@@ -67,7 +67,7 @@ BEGIN
 				,Value
 			FROM @SharedIdAppUsers
 			WHERE Value IS NOT NULL
-				AND Value <> @ContactIdAppUser
+				AND Value <> ISNULL(@ContactIdAppUser,'')
 		END
 
 		SELECT 1 AS Result

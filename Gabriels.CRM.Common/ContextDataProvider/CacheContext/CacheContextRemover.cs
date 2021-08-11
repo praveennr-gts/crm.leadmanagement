@@ -1,4 +1,5 @@
-﻿
+﻿using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.Caching;
 
 namespace Gabriels.CRM.Common.ContextDataProvider.CacheContext
@@ -10,6 +11,11 @@ namespace Gabriels.CRM.Common.ContextDataProvider.CacheContext
 			MemoryCache.Default.Remove(key);
 
 			return true;
+		}
+
+		public IEnumerable<string> GetAllKeys()
+		{
+			return MemoryCache.Default.ToDictionary(item => item.Key, item => item.Value).Keys;
 		}
 	}
 }

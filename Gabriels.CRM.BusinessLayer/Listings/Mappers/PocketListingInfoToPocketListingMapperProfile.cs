@@ -44,11 +44,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.LotSizeDisplay, map => map.MapFrom(src => src.LotSize ?? string.Empty))
 				.ForMember(dst => dst.OpenHouseDate, map => map.MapFrom(src => src.OpenHouseDate ?? string.Empty))
 				.ForMember(dst => dst.OpenHouseDate2, map => map.MapFrom(src => src.OpenHouseDate2 ?? string.Empty))
-				.ForMember(dst => dst.BuiltYear, map => map.MapFrom(src => string.Empty))
+				.ForMember(dst => dst.BuiltYear, map => map.MapFrom(src => src.BuiltYear))
 				.ForMember(dst => dst.UnitAptId, map => map.MapFrom(src => src.UnitAptId ?? string.Empty))		
-				
-				.ForMember(dst => dst.VideoTour, map => map.MapFrom(src => string.Empty))
-				.ForMember(dst => dst.VirtualTour, map => map.MapFrom(src => string.Empty))
 				
 				.ForMember(dst => dst.RecordType, map => map.MapFrom(src => "PocketListing"))
 				.ForMember(dst => dst.IdAccount, map => map.MapFrom(src => src.IdAccount))

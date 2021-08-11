@@ -28,7 +28,6 @@ namespace Gabriels.CRM.Common
 			builder.RegisterType<HttpContextInfoProvider>().As<IHttpContextInfoProvider>().SingleInstance();
 
 			builder.RegisterType<ApplicationConfigurationProvider>().As<IApplicationConfigurationProvider>().SingleInstance();
-			builder.RegisterType<WebsiteConfigurationProvider>().As<IWebsiteConfigurationProvider>().SingleInstance();
 			builder.RegisterType<WebRequestor>().As<IWebRequestor>();
 
 			builder.RegisterType<AuthorizationManager>().As<IAuthorizationManager>().SingleInstance();

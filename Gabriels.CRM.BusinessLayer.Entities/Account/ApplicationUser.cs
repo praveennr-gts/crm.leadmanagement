@@ -168,5 +168,9 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public string HomePhone { get; set; }
 
 		public string Fax { get; set; }
+
+		public bool IsEmailSESVerfied { get; set; }
+		
+		public bool IsAffinityAgent { get; set; }
 	}
 }

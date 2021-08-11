@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.Common.HttpContextInfo;
+﻿using System.Collections.Generic;
+using Gabriels.CRM.Common.HttpContextInfo;
 
 namespace Gabriels.CRM.Common.ContextDataProvider.CookieContext
 {
@@ -18,6 +19,11 @@ namespace Gabriels.CRM.Common.ContextDataProvider.CookieContext
 			_httpContextInfoProvider.Current.Response.Cookies.Delete(key);
 
 			return true;
+		}
+
+		public IEnumerable<string> GetAllKeys()
+		{
+			return _httpContextInfoProvider.Current.Request.Cookies.Keys;
 		}
 	}
 }

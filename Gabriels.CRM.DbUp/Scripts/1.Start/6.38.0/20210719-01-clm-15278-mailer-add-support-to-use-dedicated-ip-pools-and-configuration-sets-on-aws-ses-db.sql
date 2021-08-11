@@ -1,0 +1,11 @@
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'Configuration_CustomSMTP'
+			AND COLUMN_NAME = 'ConfigurationSet'
+		)
+BEGIN
+	ALTER TABLE Configuration_CustomSMTP ADD ConfigurationSet NVARCHAR(500)
+END
+
+

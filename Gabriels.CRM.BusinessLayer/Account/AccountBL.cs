@@ -220,7 +220,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string agentTitle = "", string agentLogo = "", string bio = "", string address1 = "", string address2 = "",
 			string country = "", string state = "", string city = "", string neighborhood = "", string zip = "",
 			string officePhone = "", string homePhone = "", string fax = "", string secondaryEmail = "",
-			IList<ProfileVideo> videos = null, string youtubeUrl = "", string vimeoUrl = "", string pinterestUrl = "")
+			IList<ProfileVideo> videos = null, string youtubeUrl = "", string vimeoUrl = "", string pinterestUrl = "", int? utcOffsetMinutes = null)
 		{
 			var videosInfo = Mapper.Map<List<ProfileVideoInfo>>(videos);
 			return await _accountDAL.UpdateApplicationUserAsync(email,
@@ -235,7 +235,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				rentalsCommissionGoal, followUpSms, followUpEmail, followUpCalendar, includeMyListingInDailyQuickLook,
 				authorizeLogInAs, googleSyncEnabledStartDate, exchangeAutoSyncEnabled,
 				agentTitle, agentLogo, bio, address1, address2, country, state, city, neighborhood, zip, officePhone,
-				homePhone, fax, secondaryEmail, videosInfo, youtubeUrl, vimeoUrl, pinterestUrl) > 0;
+				homePhone, fax, secondaryEmail, videosInfo, youtubeUrl, vimeoUrl, pinterestUrl, utcOffsetMinutes) > 0;
 		}
 
 		public async Task<bool> SetHelpVisibility(bool confluenceHelpEnabled)

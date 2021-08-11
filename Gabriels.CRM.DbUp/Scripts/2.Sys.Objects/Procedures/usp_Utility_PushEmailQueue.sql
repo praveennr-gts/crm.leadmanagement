@@ -34,6 +34,7 @@ BEGIN
 		,@PublicAccessToken VARCHAR(500) = NULL
 		,@MinIdContact INT
 		,@MaxIdContact INT
+		,@IsEmailSESVerfied BIT
 
 	Select	@MinIdContact = MIN(IdContact),
 			@MaxIdContact = MAX(IdContact)
@@ -67,6 +68,7 @@ BEGIN
 	,@AccountName = AccountName
 	,@IdWebsite = IdWebsite
 	,@PublicAccessToken = PublicAccessToken
+	,@IsEmailSESVerfied = ISNULL(IsEmailSESVerfied,0)
 	FROM @DripContactsTVP
 	WHERE IdContact = @MinIdContact
 
@@ -82,13 +84,13 @@ BEGIN
 		,@Comments VARCHAR(MAX)
 		,@ActivityType INT = 10
 		,--Default "Email" Activity
-		@TrackBody VARCHAR(MAX)
-		,@TrackClick VARCHAR(MAX)
+		@TrackBody NVARCHAR(MAX)
+		,@TrackClick NVARCHAR(MAX)
 		,@IdCampaignEmail INT
-		,@TrackOpen VARCHAR(MAX)
-		,@TrackOpenText VARCHAR(MAX)
-		,@Unsubscribe VARCHAR(MAX) = ''
-		,@UnsubscribeText VARCHAR(MAX) = ''
+		,@TrackOpen NVARCHAR(MAX)
+		,@TrackOpenText NVARCHAR(MAX)
+		,@Unsubscribe NVARCHAR(MAX) = ''
+		,@UnsubscribeText NVARCHAR(MAX) = ''
 		,@IdSMTPConfig INT = 0
 		,@IdEmail INT
 		,@FooterCode NVARCHAR(4000)
@@ -96,10 +98,10 @@ BEGIN
 		,@FooterChange CHAR(1) = 'N'
 		,@IdParentContact INT
 		,@CampaignPublicAccessUrl VARCHAR(500) = 'http://stmservice.crm.gabriels.net/viewInBrowser?accesstoken='
-		,@PoweredBy VARCHAR(MAX)
-		,@PoweredByText VARCHAR(MAX)
-		,@RomanYear VARCHAR(100)
-		,@Year VARCHAR(4)
+		,@PoweredBy NVARCHAR(MAX)
+		,@PoweredByText NVARCHAR(MAX)
+		,@RomanYear NVARCHAR(100)
+		,@Year NVARCHAR(4)
 		,@AccountHierarchy NVARCHAR(400)
 		,@Query NVARCHAR(MAX)
 		,@TableName VARCHAR(100)
@@ -224,7 +226,7 @@ BEGIN
 			SET @BodyText = 'Having difficulty reading this e-mail? ' + @ServiceUrl + '/viewInBrowser?accesstoken=' + @PublicAccessToken + 'View it in your Web Browser' + @BodyText
 		END
 	END
-
+	
 	-----------------------------------------------------------------------------------------------------------------
 	IF (			
 		@IdAccountGroup IN (
@@ -494,7 +496,7 @@ BEGIN
 			SET @Body = REPLACE(@Body, '(TrackClick)', '')
 			SET @BodyText = REPLACE(@BodyText, '(TrackClick)', '')
 		END
-
+		
 		-------------------------------------------
 		-- Create Main Email
 		-------------------------------------------
@@ -520,6 +522,7 @@ BEGIN
 			,CampaignPublicAccessUrl
 			,BodyText
 			,ValidationGuid
+			,IsEmailSESVerfied
 			)
 		VALUES (''' + @FromAddress + '''' + ',' 
 		+ ISNULL('''' + @ReplyToAddress + '''', '''''') + ',' 
@@ -533,7 +536,8 @@ BEGIN
 		+ Convert(VARCHAR, @IdCampaignEmail) + ',' 
 		+ ISNULL('''' + @CampaignPublicAccessUrl + '''', '''''') + ',' 
 		+ ISNULL('''' + @BodyText + '''', '''''') + ',' 
-		+ ISNULL('''' + @ValidationGuid + '''', '''''') + 
+		+ ISNULL('''' + @ValidationGuid + '''', '''''') + ',' 
+		+ Convert(VARCHAR, @IsEmailSESVerfied) +   
 		')'
 
 		EXEC sp_executesql @Query
@@ -560,6 +564,7 @@ BEGIN
 	,@AccountName = NULL
 	,@IdWebsite = NULL
 	,@PublicAccessToken = NULL
+	,@IsEmailSESVerfied = 0
 	
 	SELECT @MinIdContact = MIN(IdContact)
 	FROM @DripContactsTVP

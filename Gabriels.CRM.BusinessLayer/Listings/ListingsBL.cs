@@ -583,11 +583,11 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return Mapper.Map<ListingData>(result);
 		}
 
-		public async Task<IEnumerable<ListingDataMultimedia>> GetListingMultimediaAsync(string accountHierarchy, string idListing)
+		public async Task<IEnumerable<ListingEnhancedMedia>> GetListingMultimediaAsync(string accountHierarchy, string idListing)
 		{
 			var result = await _listingsDAL.GetListingMultimediaAsync(accountHierarchy, idListing);
 
-			return Mapper.Map<IEnumerable<ListingDataMultimedia>>(result);
+			return Mapper.Map<IEnumerable<ListingEnhancedMedia>>(result);
 		}
 
 		public async Task<ListingES> GetRandomListingAsync(string accountHierarchy)

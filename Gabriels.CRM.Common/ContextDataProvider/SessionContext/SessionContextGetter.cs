@@ -7,7 +7,7 @@ namespace Gabriels.CRM.Common.ContextDataProvider.SessionContext
 	public class SessionContextGetter : IContextGetter
 	{
 		private readonly IHttpContextInfoProvider _httpContextInfoProvider;
-
+		
 		public SessionContextGetter(IHttpContextInfoProvider httpContextInfoProvider)
 		{
 			_httpContextInfoProvider = httpContextInfoProvider;

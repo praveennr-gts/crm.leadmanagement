@@ -1,4 +1,6 @@
-﻿using Gabriels.CRM.Common.HttpContextInfo;
+﻿using System.Collections.Generic;
+using Gabriels.CRM.Common.HttpContextInfo;
+using System.Linq;
 
 namespace Gabriels.CRM.Common.ContextDataProvider.HttpContext
 {
@@ -18,6 +20,11 @@ namespace Gabriels.CRM.Common.ContextDataProvider.HttpContext
 			_httpContextInfoProvider.Current.Items.Remove(key);
 
 			return true;
+		}
+
+		public IEnumerable<string> GetAllKeys()
+		{
+			return _httpContextInfoProvider.Current.Items.Keys.ToList().ConvertAll(item => (string)item);
 		}
 	}
 }

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace Gabriels.CRM.BusinessLayer.Entities.Listings
 {
@@ -68,6 +69,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Listings
 		public string ContactName { get; set; }
 
 		public string ContactPhone { get; set; }
+		
+		public DateTime DateCreated { get; set; }
 
 		public string DecodeLifeStyle { get; set; }
 		public string DecodeDataSourceType { get; set; }
@@ -94,11 +97,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Listings
 
 		public string SqFeetInteriorDisplay { get; set; }
 
-		public string VideoTour { get; set; }
-
-		public string VirtualTour { get; set; }
-
-
 		// fields to support current template tokens used by other listing types
 
 		public string AdvertiserName { get; set; }
@@ -118,7 +116,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Listings
 		public string BuiltYear { get; set; }
 
 		public string UnitAptId { get; set; }
-
 	}
 }
 
