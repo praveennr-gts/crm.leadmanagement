@@ -4,7 +4,8 @@
 	SET QUOTED_IDENTIFIER ON
 	GO
 
-	CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] @Email VARCHAR(500) = NULL
+	CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] --@Email='1234@gmail.com',@UTCOffsetMinutes=-360
+		@Email VARCHAR(500) = NULL
 		,@Password VARCHAR(500) = NULL
 		,@AuthenticationToken VARCHAR(500) = NULL
 		,@FacebookUrl VARCHAR(500) = NULL
@@ -91,15 +92,22 @@
 		,@HomePhone [nvarchar](200) = NULL
 		,@Fax [nvarchar](200) = NULL
 		,@ProfileVideos ProfileVideoTVP READONLY
+		,@UTCOffsetMinutes INT = NULL
 	AS
 	BEGIN
-		DECLARE @IdAppUser INT
+		DECLARE @IdAppUser INT,
+		@ContactEmail VARCHAR(200),
+		@IsEmailSESVerfied BIT = NULL
 
 		SELECT @IdAppUser = IdAppUser
 			,@AuthenticationToken = AuthenticationToken
+			,@ContactEmail = ContactEmail
 		FROM dbo.AppUser(NOLOCK)
 		WHERE Email = @Email
 			OR AuthenticationToken = @AuthenticationToken
+			
+		IF ISNULL(@ContactEmail,'')<>ISNULL(@PrimaryEmail,'')
+		SET @IsEmailSESVerfied = 0
 
 		UPDATE dbo.AppUser
 		SET [Password] = ISNULL(@Password, [Password])
@@ -130,6 +138,7 @@
 			,YoutubeUrl = ISNULL(@YoutubeUrl, YoutubeUrl)
 			,VimeoUrl = ISNULL(@VimeoUrl, VimeoUrl)
 			,PinterestUrl = ISNULL(@PinterestUrl, PinterestUrl)
+			,IsEmailSESVerfied = ISNULL(@IsEmailSESVerfied, IsEmailSESVerfied)
 		WHERE AuthenticationToken = @AuthenticationToken
 
 		IF EXISTS(SELECT 1 FROM Appuser_Addresses WHERE IdAppuser = @IdAppuser)
@@ -248,6 +257,31 @@
 					,@ProfileRoundelImageUrl
 					)
 		END
+		
+		IF @UTCOffsetMinutes IS NOT NULL
+			BEGIN
+				IF EXISTS (
+						SELECT TOP 1 1
+						FROM dbo.AppUser_Features(NOLOCK)
+						WHERE IdAppUser = @IdAppUser
+						)
+				BEGIN
+					UPDATE AppUser_Features
+					SET UTCOffsetMinutes = @UTCOffsetMinutes
+					WHERE IdAppUser = @IdAppUser
+				END
+				ELSE
+				BEGIN
+					INSERT INTO AppUser_Features (
+						IdAppUser
+						,UTCOffsetMinutes
+						)
+					VALUES (
+						@IdAppUser
+						,@UTCOffsetMinutes
+						)
+				END
+			END
 
 		IF ISNULL(@IdAppUser, '') <> ''
 		BEGIN

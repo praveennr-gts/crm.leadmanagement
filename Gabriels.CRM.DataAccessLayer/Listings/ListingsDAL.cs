@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Gabriels.CRM.Common.Entities.Configuration;
+﻿using Gabriels.CRM.Common.Entities.Configuration;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
@@ -16,6 +12,10 @@ using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Nest;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings
 {
@@ -102,7 +102,8 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 					LotSize = pocketListingInfo.LotSize,
 					OpenHouseDate = pocketListingInfo.OpenHouseDate,
 					OpenHouseDate2 = pocketListingInfo.OpenHouseDate2,
-					UnitAptId = pocketListingInfo.UnitAptId
+					UnitAptId = pocketListingInfo.UnitAptId,
+					BuiltYear = pocketListingInfo.BuiltYear
 				});
 		}
 
@@ -147,8 +148,9 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 					LotSize = pocketListingInfo.LotSize,
 					OpenHouseDate = pocketListingInfo.OpenHouseDate,
 					OpenHouseDate2 = pocketListingInfo.OpenHouseDate2,
-					UnitAptId = pocketListingInfo.UnitAptId
-			});
+					UnitAptId = pocketListingInfo.UnitAptId,
+					BuiltYear = pocketListingInfo.BuiltYear
+				});
 		}
 
 		public async Task<int> DeletePocketListingAsync(int idAppUserContext, int idPocketListing)
@@ -760,21 +762,30 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 		public async Task<ListingExtraDataInfo> GetListingExtraInfoAsync(string accountHierarchy, string idListing)
 		{
-			return await QueryFirstOrDefaultAsync<ListingExtraDataInfo>("usp_Listing_GetExtraInfo",
-				new {AccountHierarchy = accountHierarchy, IdListing = idListing});
+			return await QueryFirstOrDefaultAsync<ListingExtraDataInfo>("usp_Listing_GetExtraInfo", new
+			{
+				AccountHierarchy = accountHierarchy, 
+				IdListing = idListing
+			});
 		}
 
 		public async Task<ListingDataInfo> GetListingInfoAsync(string accountHierarchy, string idListing)
 		{
-			return await QueryFirstOrDefaultAsync<ListingDataInfo>("usp_EnhanceListing_GetListingInfo",
-				new {AccountHierarchy = accountHierarchy, IdListing = idListing});
+			return await QueryFirstOrDefaultAsync<ListingDataInfo>("usp_EnhanceListing_GetListingInfo", new
+			{
+				AccountHierarchy = accountHierarchy, 
+				IdListing = idListing
+			});
 		}
 
 		public async Task<IEnumerable<ListingDataMultimediaInfo>> GetListingMultimediaAsync(string accountHierarchy,
 			string idListing)
 		{
-			return await QueryAsync<ListingDataMultimediaInfo>("usp_EnhanceListing_GetMultimedia",
-				new {AccountHierarchy = accountHierarchy, IdListing = idListing});
+			return await QueryAsync<ListingDataMultimediaInfo>("usp_EnhanceListing_GetMultimedia", new
+			{
+				AccountHierarchy = accountHierarchy, 
+				IdListing = idListing
+			});
 		}
 
 		public async Task<ListingESInfo> GetRandomListingAsync(string accountHierarchy)
@@ -785,9 +796,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			}
 
 			var queryContainer = _listingSearchFilterProvider.GetRandomRecordFilter(accountHierarchy);
-
 			var results = await GetListingsAsync(queryContainer, new[] {"account"}, ElasticSearchType.Listings, 0, 1);
-
 			return results.Item2 > 0 ? results.Item1.FirstOrDefault() : new ListingESInfo();
 		}
 

@@ -1,9 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Autofac.Extras.DynamicProxy;
+﻿using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.PropertyWebsite;
 using Gabriels.CRM.Common.Interceptors.Setup;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 {
@@ -16,8 +15,10 @@ namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 
 		Task<IEnumerable<PropertyWebsiteTheme>> GetPropertyWebsiteThemesAsync();
 
-		Task<PropertyWebsiteData> CreatePropertyWebsiteRequestAsync(PropertyWebsiteRequestType requestType, string idListing, string listingAddress, string domainName, int idTemplate);
+		Task<PropertyWebsiteData> CreatePropertyWebsiteRequestAsync(PropertyWebsiteRequestType requestType,
+			string idListing, string listingAddress, string domainName, int idTemplate, string stripeSessionId = "");
 
-		Task<PropertyWebsiteData> ExtendPropertyWebsiteExpirationDateAsync(int idPropertyWebsite, string idListing, string listingAddress);
+		Task<PropertyWebsiteData> ExtendPropertyWebsiteExpirationDateAsync(int idPropertyWebsite, string idListing,
+			string listingAddress);
 	}
 }

@@ -32,6 +32,8 @@ namespace Gabriels.CRM.LeadManagement
 		public const string DefaultLoginPage = "/Login";
 		public const string DefaultLandingPage = "/Dashboard";
 		public const string DefaultResetPasswordPage = "/ResetPassword";
+		public const string DefaultEmailConfirmationPage = "/RequestHandler.ashx?view=Dashboard&status=EmailConfirmed&packageType=";
+		public const string DefaultEmailAlreadyConfirmedPage = "/RequestHandler.ashx?view=Dashboard&status=EmailAlreadyConfirmed";
 
 		private static readonly ConcurrentDictionary<string, AuthenticatedUser> AuthenticatedUsers =
 			new ConcurrentDictionary<string, AuthenticatedUser>();
@@ -54,7 +56,8 @@ namespace Gabriels.CRM.LeadManagement
 				out DateTime updateDateTime);
 
 			if (!existsUser || !authenticatedUser.IsValidForSession(currentSessionId) ||
-			    authenticatedUser.AuthenticationDateTime < updateDateTime)
+			    authenticatedUser.AuthenticationDateTime < updateDateTime ||
+				((bool?)dynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload ?? false))
 			{
 				// get user details
 				var user = AsyncPump.Run(() => Container.Resolve<IAccountBL>()

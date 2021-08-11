@@ -24,6 +24,10 @@ using System.Net;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.Listings.Expense;
+using Gabriels.CRM.BusinessLayer.Listings.Instructions;
+using Gabriels.CRM.BusinessLayer.Listings.MarketingRequest;
+using Gabriels.CRM.BusinessLayer.Listings.Showings;
 using Gabriels.CRM.BusinessLayer.SSOUrlProvider;
 using Gabriels.CRM.Common.Entities.Configuration;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
@@ -88,7 +92,6 @@ namespace LeadManagement.ajax
 		private const string GetPropertyWebsiteThemes = "GetPropertyWebsiteThemes";
 		private const string ExtendPropertyWebsiteExpirationDate = "ExtendPropertyWebsiteExpirationDate";
 		private const string AppendRecordLookup = "AppendRecordLookup";
-		private const string GetListingRawDataById = "GetListingRawDataById";
 		private const string GetMarketPulseData = "GetMarketPulseData";
 		private const string ViewContractSignedListings = "ViewContractSignedListings";
 		private const string ViewTemporaryOffMarketListings = "ViewTemporaryOffMarketListings";
@@ -106,6 +109,10 @@ namespace LeadManagement.ajax
 		public IListingNotesBL ListingNotesBL { get; set; }
 		public ICalendarBL CalendarBL { get; set; }
 		public ISSOUrlProviderBL SSOUrlProviderBL { get; set; }
+		public IListingInstructionsBL ListingInstructionsBL { get; set; }
+		public IListingShowingsBL ListingShowingsBL { get; set; }
+		public IListingExpenseBL ListingExpenseBL { get; set; }
+		public IListingMarketingRequestBL ListingMarketingRequestBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -198,7 +205,7 @@ namespace LeadManagement.ajax
 					};
 					var notificationData = LeadManagementHelper.Serialize(renderData);
 					var listingForCrossMarketingAsync = await ListingsBL.AddRemoveListingForCrossMarketingAsync(
-						idListing, ActionParameters.GetBool("isSharedGlobally"), idAppUsers, notificationData);
+						idListing, ActionParameters.GetInt("isSharedGlobally").Equals(1), idAppUsers, notificationData);
 
 					return new ProcessActionResult
 					{
@@ -919,7 +926,7 @@ namespace LeadManagement.ajax
 						var pocketListing = await ListingsBL.GetPocketListingByIdAsync(
 							ActionParameters.GetInt("idlisting"));
 						var filters = await ListingSearchFiltersBuilder.GetSearchFiltersAsync(
-							currentUser.CurrentContext.AccountHierarchy, currentUser.CurrentContext.IdAccountGroup, currentUser.CurrentContext.IdAccount,
+							currentUser.WebsiteAccountHierarchy, currentUser.CurrentContext.IdAccountGroup, currentUser.CurrentContext.IdAccount,
 							currentUser.Website.IdWebsite, currentUser.ListingsQueryAccountFilterType);
 
 						var pocketListingFilterKeys = new List<string> { "PropertyType", "Channel", "LifeStyle", "DataSourceType" };
@@ -1044,7 +1051,7 @@ namespace LeadManagement.ajax
 				{
 					if (ActionParameters.GetInt("idlistingexpense") != 0)
 					{
-						status = ListingController.DeleteListingExpense(
+						status = await ListingExpenseBL.DeleteListingExpenseAsync(
 							ActionParameters.GetInt("idlistingexpense"));
 						return new ProcessActionResult
 						{
@@ -1058,7 +1065,7 @@ namespace LeadManagement.ajax
 
 				case AddListingExpense:
 				{
-					var expense = ListingController.AddListingExpense(
+					var expense = await ListingExpenseBL.AddListingExpenseAsync(
 						ActionParameters.GetString("idlisting"),
 						ActionParameters.GetString("Date"),
 						ActionParameters.GetString("Category"),
@@ -1076,7 +1083,7 @@ namespace LeadManagement.ajax
 				{
 					if (!string.IsNullOrEmpty(ActionParameters.GetString("idlisting")))
 					{
-						var expenses = ListingController.GetListingExpenses(
+						var expenses = await ListingExpenseBL.GetListingExpensesAsync(
 							ActionParameters.GetString("idlisting"));
 
 						return new ProcessActionResult
@@ -1147,7 +1154,7 @@ namespace LeadManagement.ajax
 
 				case GetInstructions:
 				{
-					var instruct = ListingController.GetInstructions(ActionParameters.GetString("idlisting"));
+					var instruct = await ListingInstructionsBL.GetInstructionsAsync(ActionParameters.GetString("idlisting"));
 					return new ProcessActionResult
 					{
 						Status = true,
@@ -1157,7 +1164,7 @@ namespace LeadManagement.ajax
 
 				case GetShowings:
 				{
-					var listingShowings = ListingController.GetShowings(
+					var listingShowings = await ListingShowingsBL.GetShowingsAsync(
 						ActionParameters.GetString("idlisting"));
 					return new ProcessActionResult
 					{
@@ -1168,8 +1175,8 @@ namespace LeadManagement.ajax
 
 				case GetAllShowings:
 				{
-					var listingShowings = ListingController.GetAllShowings();
-					return new ProcessActionResult
+					var listingShowings = await ListingShowingsBL.GetAllShowingsAsync();
+						return new ProcessActionResult
 					{
 						Status = true,
 						Data = new {showings = listingShowings}
@@ -1178,7 +1185,7 @@ namespace LeadManagement.ajax
 
 				case UpdateInstructions:
 				{
-					status = ListingController.UpdateInstructions(
+					status = await ListingInstructionsBL.UpdateInstructionsAsync(
 						ActionParameters.GetString("idlisting"),
 						ActionParameters.GetString("ifActive") == "No" ? 'N' : 'Y',
 						ActionParameters.GetString("ifVacant") == "No" ? 'N' : 'Y',
@@ -1229,16 +1236,18 @@ namespace LeadManagement.ajax
 						idContact = contactResult.IdContact;
 					}
 
-					status = idContact > 0 && ListingController.UpdateShowing(
-								ActionParameters.GetInt("IdShowing"),
-								ActionParameters.GetString("startDate"),
-								ActionParameters.GetString("endDate"),
-								idContact,
-								ActionParameters.GetInt("status"),
-								ActionParameters.GetString("note"),
-								ActionParameters.GetString("Buyer"));
+					var updateStatus = await ListingShowingsBL.UpdateShowingAsync(
+						ActionParameters.GetInt("IdShowing"),
+						ActionParameters.GetString("startDate"),
+						ActionParameters.GetString("endDate"),
+						idContact,
+						ActionParameters.GetInt("status"),
+						ActionParameters.GetString("note"),
+						ActionParameters.GetString("Buyer"));
 
-					return new ProcessActionResult
+						status = idContact > 0 && updateStatus;
+						
+						return new ProcessActionResult
 					{
 						Status = status,
 						Message = status ? "Success updating showing " : "Error updating showing"
@@ -1247,7 +1256,7 @@ namespace LeadManagement.ajax
 
 				case DeleteShowing:
 				{
-					status = ListingController.DeleteShowing(ActionParameters.GetInt("idshowing"));
+					status = await ListingShowingsBL.DeleteShowingAsync(ActionParameters.GetInt("idshowing"));
 					return new ProcessActionResult
 					{
 						Status = status,
@@ -1296,7 +1305,7 @@ namespace LeadManagement.ajax
 							idContact = contactResult.IdContact;
 						}
 
-						status = idContact >= 0 && ListingController.AddShowing(
+						status = idContact >= 0 && await ListingShowingsBL.AddShowingAsync(
 									ActionParameters.GetString("idlisting"),
 									ActionParameters.GetString("startDate"),
 									ActionParameters.GetString("endDate"),
@@ -1358,7 +1367,7 @@ namespace LeadManagement.ajax
 
 				case AppendRecordLookup:
 				{
-					status = ListingController.AppendRecordLookup(
+					status = await ListingShowingsBL.AppendRecordLookupAsync(
 						ActionParameters.GetString("idlisting"),
 						ActionParameters.GetString("thumbnail"),
 						ActionParameters.GetString("channel"),
@@ -1373,7 +1382,7 @@ namespace LeadManagement.ajax
 
 				case RequestMarketingPackage:
 				{
-					status = ListingController.CreateListingMarketingRequest(
+					status = await ListingMarketingRequestBL.CreateListingMarketingRequestAsync(
 						ActionParameters.GetString("IdListing"),
 						ActionParameters.GetString("MarketingRequestData"),
 						ActionParameters.GetInt("Designer"),
@@ -1390,7 +1399,7 @@ namespace LeadManagement.ajax
 				{
 					if (!string.IsNullOrEmpty(ActionParameters.GetString("IdListing")))
 					{
-						var listingMarketingRequest = ListingController.GetListingMarketingRequest(
+						var listingMarketingRequest = await ListingMarketingRequestBL.GetListingMarketingRequestAsync(
 							ActionParameters.GetString("IdListing"));
 						return new ProcessActionResult
 						{
@@ -1624,7 +1633,7 @@ namespace LeadManagement.ajax
 				{
 					var idListing = ActionParameters.GetString("idlisting");
 					var requestTypeValue = ActionParameters.GetIntOrNull("requestType");
-					PropertyWebsiteRequestType requestType = PropertyWebsiteRequestType.Create;
+					var requestType = PropertyWebsiteRequestType.Create;
 
 					if (requestTypeValue.HasValue && Enum.IsDefined(typeof(PropertyWebsiteRequestType), requestTypeValue))
                     {
@@ -1632,7 +1641,6 @@ namespace LeadManagement.ajax
 					}
 
 					// handle the default on DB
-
 
 					var listingType = ActionParameters.GetInt("listingtype");
 					//var ListingTypeEnum = { ACTIVE: 1, EXPIRED: 2, POCKET: 3, OFFLINE:4 };
@@ -1651,17 +1659,17 @@ namespace LeadManagement.ajax
 							break;
 					}
 
-					
-
 					var idTemplate = ActionParameters.Exists("IdTemplate")
 						? ActionParameters.GetInt("IdTemplate")
 						: -1;
 					var domainName = ActionParameters.GetString("domainName");
-
 					var listingAddress = ActionParameters.GetString("listingAddress");
+					
+					var stripeSessionId = ActionParameters.GetString("StripeSessionId");
 
 					var propertyWebsite = await PropertyWebsiteBL.CreatePropertyWebsiteRequestAsync(
-						requestType, idListing, listingAddress, domainName, idTemplate);
+						requestType, idListing, listingAddress, domainName, idTemplate, stripeSessionId);
+
 					return new ProcessActionResult
 					{
 						Status = true,
@@ -1745,15 +1753,6 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case GetListingRawDataById:
-				{
-					//TODO: check if this is still used, if it's correct and why it crashes - usp_Listings_GetRawXMLDataById
-					//Invalid object name 'CRM_Listings.dbo.ListingData_RawXML'.
-					return (ProcessActionResult) LeadManagementHelper.Deserialize(
-						ListingController.GetListingRawDataById(ActionParameters.GetString("idlisting")),
-						typeof(ProcessActionResult));
-				}
-
 				case EnhanceListing:
 				{
 					var idListing = ActionParameters.GetString("idlisting");
@@ -1764,8 +1763,14 @@ namespace LeadManagement.ajax
 							idListing += "-offline";
 						}
 
-						status = ListingController.EnhanceListing(idListing,
-							HttpContext.Current.Request.UserHostAddress, ActionParameters);
+						var jsonMultimedia = ActionParameters.GetString("multimedia");
+						var commentsLong = ActionParameters.GetString("CommentsLong");
+						var listingMultimedia = (List<Gabriels.CRM.BusinessLayer.Entities.Listings.TypeMultimedia>)
+							LeadManagementHelper.Deserialize(jsonMultimedia,
+								typeof(List<Gabriels.CRM.BusinessLayer.Entities.Listings.TypeMultimedia>));
+
+						status = await ListingsBL.EnhanceListingAsync(idListing,
+							HttpContext.Current.Request.UserHostAddress, listingMultimedia, commentsLong);
 
 						return new ProcessActionResult
 						{
@@ -1778,42 +1783,46 @@ namespace LeadManagement.ajax
 
 					break;
 				}
+
 				case GetListingMultimedia:
 				{
-						var idListing = ActionParameters.GetString("idlisting");
-						var accountHierarchy = String.IsNullOrEmpty(ActionParameters.GetString("account")) ? currentUser.CurrentContext.AccountHierarchy : ActionParameters.GetString("account");
-						List<string> Photos = new List<string>();
-						List<string> PhotosUrlEncoded = new List<string>();
-						string VirtualTour = "";
-						string VideoTour = "";
-						if (!string.IsNullOrEmpty(idListing))
-						{
-							
-							var multimedia = (await ListingsBL.GetListingMultimediaAsync(accountHierarchy, idListing))?.ToList();
-							if (multimedia != null && multimedia.Any())
-							{
-								Photos = multimedia.Where(p => p.Type == 1).Select(p => p.Path).ToList();
-								
-								var virtualTours = multimedia.Where(p => p.Type == 16).Select(p => p.Path).ToArray();
-								if (virtualTours.Length == 1)
-								{
-									VirtualTour = virtualTours[0];
-								}
+					var idListing = ActionParameters.GetString("idlisting");
+					var accountHierarchy = String.IsNullOrEmpty(ActionParameters.GetString("account"))
+						? currentUser.CurrentContext.AccountHierarchy
+						: ActionParameters.GetString("account");
+					var Photos = new List<string>();
+					var VirtualTour = string.Empty;
+					var VideoTour = string.Empty;
+					if (!string.IsNullOrEmpty(idListing))
+					{
 
-								var videos = multimedia.Where(p => p.Type == 32).Select(p => p.Path).ToArray();
-								if (videos.Length == 1)
-								{
-									VideoTour = videos[0];
-								}
+						var multimedia = (await ListingsBL.GetListingMultimediaAsync(accountHierarchy, idListing))
+							?.ToList();
+						if (multimedia != null && multimedia.Any())
+						{
+							Photos = multimedia.Where(p => p.Type == 1).Select(p => p.Path).ToList();
+							var virtualTours = multimedia.Where(p => p.Type == 16).Select(p => p.Path).ToArray();
+							if (virtualTours.Length == 1)
+							{
+								VirtualTour = virtualTours[0];
+							}
+
+							var videos = multimedia.Where(p => p.Type == 32).Select(p => p.Path).ToArray();
+							if (videos.Length == 1)
+							{
+								VideoTour = videos[0];
 							}
 						}
-						return new ProcessActionResult
-						{
-							Status = true,
-							Message = "",
-							Data = new { Photos, VirtualTour, VideoTour }
-						};
 					}
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Message = string.Empty,
+						Data = new {Photos, VirtualTour, VideoTour}
+					};
+				}
+
 				case GetMarketPulseData:
 				{
 					if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewMarketPulseData}))

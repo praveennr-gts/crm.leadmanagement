@@ -28,7 +28,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.FirstName.Suffix(_contactsFieldSuffixProvider.Keyword));
 					fieldSortDescriptor.Order(sortOrder);
 					return fieldSortDescriptor;
-				}); 
+				});
 			}
 			else if (string.Equals(orderBy, "LastName", StringComparison.CurrentCultureIgnoreCase))
 			{
@@ -135,7 +135,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 				});
 			}
 
-			return sortDescriptor;
+			return sortDescriptor
+				.Descending(field => field.Id);
 		}
 	}
 }

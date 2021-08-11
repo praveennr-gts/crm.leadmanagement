@@ -1,7 +1,9 @@
 ﻿using System.Linq;
 using AutoMapper;
-using Gabriels.CRM.ApplicationService.Models.Listings;
+using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
+using Gabriels.CRM.DataAccessLayer.Entities.Listings;
+using Listing = Gabriels.CRM.ApplicationService.Models.Listings.Listing;
 
 namespace Gabriels.CRM.ApplicationService.Mappers
 {
@@ -31,8 +33,10 @@ namespace Gabriels.CRM.ApplicationService.Mappers
 					map.MapFrom(src => src.PriceUnformatted))
 				.ForMember(dst => dst.RealEstateTaxAnnual, map =>
 					map.MapFrom(src => string.Empty))
+				.ForMember(dst => dst.DateAdded, map =>
+					map.MapFrom(src => src.DateCreated))
 				.ForMember(dst => dst.RealEstateTaxMonthly, map =>
 					map.MapFrom(src => string.Empty));
-				}
+		}
 	}
 }

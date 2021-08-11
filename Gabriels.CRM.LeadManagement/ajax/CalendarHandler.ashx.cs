@@ -1,6 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.Calendar;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.LeadManagement;
 using LeadManagement.Utilities;
 using System;
 using System.Collections.Generic;
@@ -9,6 +8,9 @@ using System.Net;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.Listings.Showings;
+using Gabriels.CRM.LeadManagement;
+using Showing = Gabriels.CRM.BusinessLayer.Entities.Listings.Showing;
 
 namespace LeadManagement.ajax
 {
@@ -40,6 +42,7 @@ namespace LeadManagement.ajax
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 		public ICalendarBL CalendarBL { get; set; }
+		public IListingShowingsBL ListingShowingsBL{ get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -336,7 +339,7 @@ namespace LeadManagement.ajax
 
 						if (ActionParameters.GetBool("IncludeListingShowing"))
 						{
-							listingShowings = ListingController.GetAllShowings();
+							listingShowings = (await ListingShowingsBL.GetAllShowingsAsync()).ToList();
 						}
 
 						if (ActionParameters.GetBool("IncludeAODAssistantEvents") &&

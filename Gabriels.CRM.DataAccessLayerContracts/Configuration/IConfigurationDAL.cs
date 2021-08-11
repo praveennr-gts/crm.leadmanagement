@@ -1,9 +1,10 @@
-﻿using System.Collections.Generic;
-using System.Threading.Tasks;
-using Autofac.Extras.DynamicProxy;
+﻿using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 {
@@ -12,13 +13,13 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 	public interface IConfigurationDAL
 	{
 		Task<IEnumerable<PropertyTypeInfo>> GetPropertyTypesAsync(int idWebsite);
-		
+
 		Task<IEnumerable<LifeStyleInfo>> GetLifeStylesAsync(int idWebsite);
-		
+
 		Task<IEnumerable<ChannelInfo>> GetChannelsAsync();
-		
+
 		Task<IEnumerable<ClientCustomerTypeInfo>> GetClientCustomerTypesAsync(int? idWebsite = null);
-		
+
 		Task<IEnumerable<PropertyDescriptionTypeInfo>> GetPropertyDescriptionTypesAsync();
 
 		Task<IEnumerable<ContactPurchaseTypeInfo>> GetPurchaseTypesAsync();
@@ -29,13 +30,15 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 
 		ElasticSearchConfigurationInfo GetElasticSearchConfigurationInfoByIdWebsite(int idWebsite);
 
-		Task<IEnumerable<ContactSecondaryOwnerConfigurationInfo>> GetContactSecondaryOwnerConfigurationInfoByIdWebsiteAsync(int idWebsite);
+		Task<IEnumerable<ContactSecondaryOwnerConfigurationInfo>>
+			GetContactSecondaryOwnerConfigurationInfoByIdWebsiteAsync(int idWebsite);
 
-		Task<FollowUpLeadConfigurationInfo> GetFollowUpLeadConfigurationInfoByIdAppUserContextAsync(int idAppUserContext);
+		Task<FollowUpLeadConfigurationInfo> GetFollowUpLeadConfigurationInfoByIdAppUserContextAsync(
+			int idAppUserContext);
 
 		Task<IEnumerable<PropertyPurposeInfo>> GetPropertyPurposesAsync(int idWebsite);
 
-		
+
 		Task<DashboardWidgetsConfigurationInfo> GetDashboardWidgetsConfigurationAsyncByIdWebsiteAsync(int idWebsite);
 
 		Task<WidgetConfigurationInfo> GetLeadSummaryWidgetConfigurationAsync(int idWebsite);
@@ -65,7 +68,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		Task<IEnumerable<string>> GetContactTitlesAsync(int idWebsite);
 
 		Task<IEnumerable<UserStatusInfo>> GetUserStatusesAsync();
-	
+
 		Task<IEnumerable<int>> GetBuyerTypesAsync(int idWebsite);
 
 		Task<GetCustomSiteVariablesInfo> GetCustomSiteVariablesAsync(int idWebsite);
@@ -73,9 +76,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		Task<ContactManagerColumnsConfigurationInfo> GetContactManagerColumnsConfigurationAsync(int idWebsite);
 
 		Task<IEnumerable<ListingEntryTypeInfo>> GetListingEntryTypesAsync(int idWebsite);
-		
+
 		Task<IEnumerable<AlertTypeInfo>> GetAlertTypesAsync(int idWebsite);
-		
+
 		Task<IEnumerable<LevelOfInterestInfo>> GetLevelOfInterestAsync(int idWebsite);
 
 		Task<IEnumerable<LeadTypeInfo>> GetLeadTypeByContextAsync(int idAppUserContext);
@@ -85,5 +88,28 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		Task<string> GetOffice365SyncConfigurationAsync(int idWebsite);
 
 		Task<string> GetGoogleSyncConfigurationAsync(int idWebsite);
+
+		Task<StripePaymentInfo> GetConfigurationPaymentTypeAsync(string paymentType);
+
+		Task<StripePaymentInfo> GetConfigurationPaymentTypeByProductIdAsync(string productId);
+
+		Task<int> AddPaymentLogEntryAsync(int idAppUser, int idPaymentType, string idListing, string stripeSessionId);
+
+		Task<PaymentLogInfo> GetPaymentLogEntryAsync(string stripeSessionId);
+
+		Task<PaymentLogInfo> GetSubscriptionByIdAsync(string subscriptionId);
+
+		Task<int> UpdatePaymentLogEntryAsync(string stripeSessionId, string invoiceId, string invoiceStatus,
+			string subscriptionId, string paymentStatus, string paymentIntentStatus, DateTime? subscriptionEndDate);
+
+		Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate);
+
+		Task<CampaignEmailLimitsInfo> GetCampaignEmailLimitsAsync(int idAppUserContext);
+		Task<IEnumerable<RegistrationCityInfo>> GetRegisterUserCitiesAsync();
+
+		Task<IEnumerable<ConfigPaymentTypeInfo>> GetPaymentTypesAsync();
+		Task<ListingEnhancementConfigurationInfo> GetListingEnhancementConfigurationAsync(int idWebsite);
+
+		Task<IEnumerable<int>> GetActiveIdWebsitesAsync();
 	}
 }

@@ -76,12 +76,12 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<ListingData> GetListingInfoAsync(string accountHierarchy, string idListing);
 
-		Task<IEnumerable<ListingDataMultimedia>> GetListingMultimediaAsync(string accountHierarchy, string idListing);
+		Task<IEnumerable<ListingEnhancedMedia>> GetListingMultimediaAsync(string accountHierarchy, string idListing);
 
 		Task<ListingES> GetRandomListingAsync(string accountHierarchy);
 
 		Task<IEnumerable<String>> GetListingIdAgentsSharedAsync(string idListing);
 
-
+		Task<bool> EnhanceListingAsync(string idListing, string ipAddress, IEnumerable<TypeMultimedia> multimedia, string commentsLong);
 	}
 }

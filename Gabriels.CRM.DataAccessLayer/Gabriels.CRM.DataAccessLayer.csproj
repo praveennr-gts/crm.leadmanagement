@@ -33,7 +33,6 @@
     <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj" />
     <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer.Entities\Gabriels.CRM.DataAccessLayer.Entities.csproj" />
     <ProjectReference Include="..\Gabriels.CRM.DataAccessLayerContracts\Gabriels.CRM.DataAccessLayerContracts.csproj" />
-    <ProjectReference Include="..\Gabriels.CRM.LeadCore\Gabriels.CRM.LeadCore.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Autofac">

@@ -1,11 +1,13 @@
-
 SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_ProcessNotificationEmail] @IdNotificationType INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_Utility_ProcessNotificationEmail] @IdNotificationType INT
 AS
 BEGIN
 	DECLARE @LastExecutedTime DATETIME
@@ -463,7 +465,7 @@ BEGIN
 						AND @IdNotificationType = 20
 						THEN bo.NotificationEmail + ','
 					ELSE ''
-					END, '') + COALESCE(dbo.udf_Customization_GetAgentNotificationEmail(c.IdContact, @IdNotificationType), NULLIF(d.AgentEmail, ''), CASE 
+					END, '') + COALESCE(dbo.udf_Customization_GetAgentNotificationEmail(c.IdContact, @IdNotificationType), CASE WHEN (c.IdAccountgroup = 10 AND c.IdAccount = 696) THEN NULLIF(g.NotificationEmail,'') ELSE NULLIF(d.AgentEmail, '') END, CASE 
 					WHEN c.IdAccountGroup = 514
 						AND ISNULL(b.LeadFlag, '') <> 'Company Lead'
 						THEN ''
@@ -492,7 +494,11 @@ BEGIN
 				END
 			,IdNotificationPreference = ISNULL(j.IdNotificationPreference, 1)
 			,TemplateHeaderLogoDark = REPLACE(g.TemplateHeaderLogo, '/bright/', '/dark/')
-			,ReplyTo = 'https://' + u.WebsiteUrl + '/ContactDetail/' + CONVERT(VARCHAR, b.IdContact) + '?action=reply-mail&mailto=' + ce.Email + '&idlead=' + CONVERT(VARCHAR, a.IdLead) + '&idagent =' + CONVERT(VARCHAR, ISNULL(d.IdAgent, '')) + CASE WHEN lra.RecordType = 1 THEN '&subject=Thank you for your inquiry on ' + ISNULL(lra.Address1, rl.Title) ELSE '&subject=Thank you for your message.'END
+			,ReplyTo = 'https://' + u.WebsiteUrl + '/ContactDetail/' + CONVERT(VARCHAR, b.IdContact) + '?action=reply-mail&mailto=' + ce.Email + '&idlead=' + CONVERT(VARCHAR, a.IdLead) + '&idagent =' + CONVERT(VARCHAR, ISNULL(d.IdAgent, '')) + CASE 
+				WHEN lra.RecordType = 1
+					THEN '&subject=Thank you for your inquiry on ' + ISNULL(lra.Address1, rl.Title)
+				ELSE '&subject=Thank you for your message.'
+				END
 		FROM dbo.Queue_EmailNotification a WITH (NOLOCK)
 		INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
 		INNER JOIN dbo.Contact c WITH (NOLOCK) ON b.IdContact = c.IdContact
@@ -954,10 +960,89 @@ BEGIN
 		SELECT *
 		FROM @NotificationType_Users
 	END
-END
 
+	IF @IdNotificationType = 13
+	BEGIN
+		DECLARE @NotificationType_13 TABLE (
+			FirstName NVARCHAR(100)
+			,LastName NVARCHAR(100)
+			,AgentEmail VARCHAR(150)
+			,TemplateHeaderLogo VARCHAR(500)
+			,IdNotificationType INT
+			,IdAccountGroup INT
+			,IdAccount INT
+			,NotificationData VARCHAR(MAX)
+			,IdNotificationEmail INT
+			,ActionUrl VARCHAR(500)
+			,CampainName VARCHAR(500)
+			)
+
+		INSERT INTO @NotificationType_13 (
+			FirstName
+			,LastName
+			,AgentEmail
+			,TemplateHeaderLogo
+			,IdNotificationType
+			,IdAccountGroup
+			,IdAccount
+			,NotificationData
+			,IdNotificationEmail
+			,ActionUrl
+			,CampainName
+			)
+		SELECT b.FirstName
+			,b.LastName
+			,b.Email AS AgentEmail
+			,c.TemplateHeaderLogo
+			,a.IdNotificationType
+			,b.IdAccountGroup
+			,dbo.udf_CRM_GetPrimaryAccount(b.idaccountgroup, b.idaccount) AS IdAccount
+			,a.NotificationData
+			,a.IdNotificationEmail
+			,CASE 
+				WHEN cp.WebsiteUrl IS NULL
+					THEN '#'
+				ELSE 'https://' + cp.WebsiteUrl + '/CampaignDetail/' + a.NotificationData
+				END
+			,ca.Name
+		FROM Queue_EmailNotification a
+		INNER JOIN Campaign ca ON Convert(INT, a.NotificationData) = ca.IdCampaign
+		INNER JOIN Queue_DripEmail qd ON ca.IdCampaign = qd.IdCampaign
+		INNER JOIN AppUser au ON qd.AuthenticationToken = au.AuthenticationToken
+		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON au.IdAppUser = b.IdAppUser
+			AND b.DefaultContext = 1
+		INNER JOIN Configuration_Feature c ON b.IdAccountGroup = c.IdAccountGroup
+			AND (
+				dbo.udf_CRM_GetPrimaryAccount(b.idaccountgroup, b.idaccount) = c.IdAccount
+				OR c.IdAccount = 0
+				)
+		INNER JOIN Configuration_AccountGroupCRMUrlAssociation d ON b.IdAccountGroup = d.IdAccountGroup
+			AND (
+				dbo.udf_CRM_GetPrimaryAccount(b.idaccountgroup, b.idaccount) = d.IdAccount
+				OR d.IdAccount = 0
+				)
+		INNER JOIN Cache_ParentAccounts cp ON b.IdAccountGroup = cp.IdAccountGroup
+			AND b.IdAccount = cp.IdAccount
+		LEFT JOIN dbo.Configuration_RedisClients cr WITH (NOLOCK) ON cr.IdWebsite = cp.ClientIdWebSite
+		WHERE a.IdNotificationType = @IdNotificationType
+			AND a.ProcessStatus = (
+				SELECT IdEmailProcessStatus
+				FROM Configuration_EmailProcessStatus
+				WHERE [NAME] = 'ReadyToProcess'
+				)
+			AND cr.IdWebsite IS NULL
+
+		UPDATE a
+		SET a.ProcessStatus = 2
+		FROM Queue_EmailNotification a
+		INNER JOIN @NotificationType_13 b ON a.IdNotificationEmail = b.IdNotificationEmail
+
+		SELECT *
+		FROM @NotificationType_13
+	END
+END
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_Utility_ProcessNotificationEmail]
+	ON [dbo].usp_Utility_ProcessNotificationEmail
 	TO [crm]

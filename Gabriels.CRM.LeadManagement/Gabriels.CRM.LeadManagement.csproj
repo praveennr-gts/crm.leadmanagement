@@ -85,6 +85,7 @@
   <ItemGroup>
     <Content Include="ApplicationError.html" />
     <Content Include="Billing\billingmanager.aspx" />
+    <Content Include="google5944d22e1ea96ee6.html" />
     <Content Include="healthcheck.html" />
     <Content Include="OAuth\OAuth.aspx" />
     <Content Include="Billing\css\custom.css" />
@@ -164,8 +165,8 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="admin\ClearCacheHandler.ashx.cs">
-      <DependentUpon>ClearCacheHandler.ashx</DependentUpon>
+    <Compile Include="admin\clearcache\02ea5a29-cde3-4df9-b953-d8fa0858cd01.ashx.cs">
+      <DependentUpon>02ea5a29-cde3-4df9-b953-d8fa0858cd01.ashx</DependentUpon>
     </Compile>
     <Compile Include="ajax\AuthenticationHandler.ashx.cs">
       <DependentUpon>AuthenticationHandler.ashx</DependentUpon>
@@ -232,6 +233,9 @@
     </Compile>
     <Compile Include="ajax\StatsHandler.ashx.cs">
       <DependentUpon>StatsHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="ajax\StripePaymentsHandler.ashx.cs">
+      <DependentUpon>StripePaymentsHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="ajax\SubscribeHandler.ashx.cs">
       <DependentUpon>SubscribeHandler.ashx</DependentUpon>
@@ -320,7 +324,6 @@
     <Compile Include="InternalClasses\CalendarEvent.cs" />
     <Compile Include="InternalClasses\ChargeCreditCard.cs" />
     <Compile Include="InternalClasses\CustomerInfo.cs" />
-    <Compile Include="InternalClasses\CustomWidgetContoller.cs" />
     <Compile Include="InternalClasses\OAuthSyncResponse.cs" />
     <Compile Include="InternalClasses\ListingDocumentController.cs" />
     <Compile Include="InternalClasses\MassEmail.cs" />
@@ -328,7 +331,6 @@
     <Compile Include="InternalClasses\PropertyWebsite.cs" />
     <Compile Include="InternalClasses\ReportController.cs" />
     <Compile Include="InternalClasses\ReportData.cs" />
-    <Compile Include="InternalClasses\ShowingsInstructions.cs" />
     <Compile Include="InternalClasses\Template.cs" />
     <Compile Include="InternalClasses\TemplateController.cs" />
     <Compile Include="InternalClasses\WidgetConfig.cs" />
@@ -345,7 +347,6 @@
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
-    <Compile Include="InternalClasses\ListingController.cs" />
     <Compile Include="InternalClasses\ListingSearch.cs" />
     <Compile Include="InternalClasses\ProcessActionResult.cs" />
     <Compile Include="InternalClasses\SavedEntry.cs" />
@@ -363,6 +364,9 @@
     <Compile Include="SingleSignOn\AuthHandler.ashx.cs">
       <DependentUpon>AuthHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="SingleSignOn\OAuth.ashx.cs">
+      <DependentUpon>OAuth.ashx</DependentUpon>
+    </Compile>
     <Compile Include="SingleSignOn\SamlAuthenticationHandler.ashx.cs">
       <DependentUpon>SamlAuthenticationHandler.ashx</DependentUpon>
     </Compile>
@@ -374,7 +378,7 @@
       <DependentUpon>saml.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="sso\SamlHandler.ashx.cs">
+    <Compile Include="SingleSignOn\SamlHandler.ashx.cs">
       <DependentUpon>SamlHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="Startup.cs" />
@@ -382,8 +386,10 @@
     <Compile Include="Utilities\ApplicationUserProvider.cs" />
     <Compile Include="Utilities\AuthenticatedUser.cs" />
     <Compile Include="Utilities\AuthenticationManager.cs" />
+    <Compile Include="Utilities\DBHelperSQL.cs" />
     <Compile Include="Utilities\FeatureConfiguration.cs" />
     <Compile Include="Utilities\LeadManagementHelper.cs" />
+    <Compile Include="Utilities\MailUtility.cs" />
     <Compile Include="Utilities\NotificationsHub.cs" />
     <Compile Include="Utilities\TranslationsCollection.cs" />
     <Compile Include="Utilities\ViewName.cs" />
@@ -397,7 +403,7 @@
   <ItemGroup>
     <Content Include="App_Data\gabriels.cert.pfx" />
     <Content Include="ajax\ConfigurationHandler.ashx" />
-    <Content Include="admin\ClearCacheHandler.ashx" />
+    <Content Include="admin\clearcache\02ea5a29-cde3-4df9-b953-d8fa0858cd01.ashx" />
     <Content Include="ajax\QuickSearchHandler.ashx" />
     <Content Include="ajax\AjaxHandler.ashx" />
     <Content Include="ajax\TemplatesHandler.ashx" />
@@ -429,6 +435,8 @@
     <Content Include="ajax\NotificationsHandler.ashx" />
     <Content Include="ajax\MarketingAutomationHandler.ashx" />
     <Content Include="ajax\WorkflowsHandler.ashx" />
+    <Content Include="ajax\StripePaymentsHandler.ashx" />
+    <Content Include=".well-known\microsoft-identity-association.json" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />
@@ -450,9 +458,10 @@
     <None Include="Properties\PublishProfiles\Local File System.pubxml" />
     <Content Include="ServiceProxy.ashx" />
     <Content Include="ResourcesHandler.ashx" />
-    <Content Include="sso\SamlHandler.ashx" />
+    <Content Include="SingleSignOn\SamlHandler.ashx" />
     <Content Include="SingleSignOn\SamlAuthenticationHandler.ashx" />
     <Content Include="SingleSignOn\AuthHandler.ashx" />
+    <Content Include="SingleSignOn\OAuth.ashx" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">
@@ -478,10 +487,6 @@
     <ProjectReference Include="..\Gabriels.CRM.ModuleContainer\Gabriels.CRM.ModuleContainer.csproj">
       <Project>{f2334e4c-7a4b-4412-ae17-8389c58ad275}</Project>
       <Name>Gabriels.CRM.ModuleContainer</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Gabriels.CRM.LeadCore\Gabriels.CRM.LeadCore.csproj">
-      <Project>{9a1b8d88-8745-4068-bd1d-bc2c486a6ed2}</Project>
-      <Name>Gabriels.CRM.LeadCore</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
@@ -540,6 +545,9 @@
     </PackageReference>
     <PackageReference Include="ReSharper.Annotations">
       <Version>7.1.3.130415</Version>
+    </PackageReference>
+    <PackageReference Include="Stripe.net">
+      <Version>39.49.0</Version>
     </PackageReference>
     <PackageReference Include="System.Security.Cryptography.X509Certificates">
       <Version>4.3.2</Version>

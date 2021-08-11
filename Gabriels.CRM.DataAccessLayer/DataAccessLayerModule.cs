@@ -100,7 +100,10 @@ using Gabriels.CRM.DataAccessLayerContracts.WebsiteSettings;
 using Gabriels.CRM.DataAccessLayerContracts.SSOUrlProvider;
 using Gabriels.CRM.DataAccessLayerContracts.Workflows;
 using Module = Autofac.Module;
-
+using Gabriels.CRM.DataAccessLayer.Users;
+using Gabriels.CRM.DataAccessLayerContracts.Users;
+using Gabriels.CRM.DataAccessLayer.CustomWidgets;
+using Gabriels.CRM.DataAccessLayerContracts.CustomWidget;
 
 namespace Gabriels.CRM.DataAccessLayer
 {
@@ -119,6 +122,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<IdentityProviderDAL>().As<IIdentityProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<IdentityProviderLoggerDAL>().As<IIdentityProviderLoggerDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ListingsDAL>().As<IListingsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ListingEnhancementDAL>().As<IListingEnhancementDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ViewsDAL>().As<IViewsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<XpressDocsServiceProviderDAL>().As<IXpressDocsServiceProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<XpressDocsPrintProviderDAL>().As<IXpressDocsPrintProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
@@ -173,6 +177,10 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<SharingDAL>().As<ISharingDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<WorkflowDAL>().As<IWorkflowDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<SSOUrlProviderDAL>().As<ISSOUrlProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ListingsInstructionsDAL>().As<IListingsInstructionsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ListingShowingsDAL>().As<IListingShowingsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ListingMarketingRequestDAL>().As<IListingMarketingRequestDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ListingExpenseDAL>().As<IListingExpenseDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			builder.RegisterType<AgentFollowUpContactsGetter>().As<IAgentFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CityRealtyManagerFollowUpContactsGetter>().As<ICityRealtyManagerFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
@@ -207,10 +215,12 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<ContactsToSyncGetter>().As<IContactsToSyncGetter>();
 			//builder.RegisterType<ScrollAsyncUtility>().As<IScrollAsyncUtility>();
 
-			builder.RegisterType<ContactsApiGetter>().As<IContactsApiGetter>();
-			builder.RegisterType<ScrollApiUtility>().As<IScrollApiUtility>();
+			builder.RegisterType<ContactsApiGetter>().As<IContactsApiGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ScrollApiUtility>().As<IScrollApiUtility>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
-			builder.RegisterType<WebsiteSettingsDAL>().As<IWebsiteSettingsDAL>();
+			builder.RegisterType<WebsiteSettingsDAL>().As<IWebsiteSettingsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<UserDAL>().As<IUserDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<CustomWidgetDAL>().As<ICustomWidgetDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 		}
 	}
 }

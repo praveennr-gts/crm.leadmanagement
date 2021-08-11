@@ -4,6 +4,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.Sharing;
 using System.Collections.Generic;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
+using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 
 namespace Gabriels.CRM.DataAccessLayer.Utilities
 {
@@ -294,6 +295,17 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(ProfileVideoInfo.Title),
 			nameof(ProfileVideoInfo.PreviewImage),
 			nameof(ProfileVideoInfo.VideoUrl)
+		};
+
+		public static List<string> TypeMultimedia { get; } = new List<string>
+		{
+			nameof(TypeMultimediaInfo.Path),
+			nameof(TypeMultimediaInfo.OrderNo),
+			nameof(TypeMultimediaInfo.Caption),
+			nameof(TypeMultimediaInfo.Type),
+			nameof(TypeMultimediaInfo.UploaderAppUserId),
+			nameof(TypeMultimediaInfo.Title),
+			nameof(TypeMultimediaInfo.UploadedDate)
 		};
 	}
 }

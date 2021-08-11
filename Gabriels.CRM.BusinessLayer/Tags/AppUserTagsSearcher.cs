@@ -10,6 +10,8 @@ using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 
 namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 {
@@ -35,7 +37,7 @@ namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 			_configurationBL = configurationBL;
 		}
 
-		public async Task<IEnumerable<ContactTag>> GetAsync(bool includePredefined = true, bool includeCompany = true, bool includeCompanySendOnly = false, bool includeCreatedByInfo = false)
+		private async Task<IDictionary<string, long?>> GetTagsWithCount()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
@@ -47,18 +49,37 @@ namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 
 			var agents = GetAgentsFromTeam(teamMembers);
 
-			IDictionary<string, long?> tagsWithContactsCountDictionary = null;
-
 			if (_authorizationManager.UserHasClearingCenterManagerBehaviour)
 			{
-				tagsWithContactsCountDictionary = await _tagsContactsCountForClearingCenterManagerGetter.GetAsync(user.CurrentContext.AccountHierarchy, new List<int> { user.IdAppUser });
+				return await _tagsContactsCountForClearingCenterManagerGetter.GetAsync(user.CurrentContext.AccountHierarchy, new List<int> { user.IdAppUser });
 			}
-			else
-			{
-				tagsWithContactsCountDictionary = await _tagsContactsCountGetter.GetAsync(user.CurrentContext.AccountHierarchy, idAgent, consultants, agents);
-			}
+			return await _tagsContactsCountGetter.GetAsync(user.CurrentContext.AccountHierarchy, idAgent, consultants, agents);
+		}
+
+		public async Task<IEnumerable<ContactTag>> GetAsync(bool includePredefined = true, bool includeCompany = true, bool includeCompanySendOnly = false, bool includeCreatedByInfo = false)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			IDictionary<string, long?> tagsWithContactsCountDictionary = await GetTagsWithCount();
 
 			var tags = await _contactsDAL.GetContactTagsAsync(user.CurrentContext.IdAppUserContext, includePredefined, includeCompany, includeCompanySendOnly, includeCreatedByInfo);
+
+			Parallel.ForEach(tags, item =>
+			{
+				if (!string.IsNullOrEmpty(item.Key) && tagsWithContactsCountDictionary.ContainsKey(item.Key))
+				{
+					item.NumberOfContacts = tagsWithContactsCountDictionary[item.Key];
+				}
+			});
+
+			return Mapper.Map<IEnumerable<ContactTag>>(tags);
+		}
+
+		public async Task<IEnumerable<ContactTag>> GetTagsWithCountForDripAsync(IEnumerable<StringValue> idAgents = null, bool onBehalfOfMultipleAgents = false)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			IDictionary<string, long?> tagsWithContactsCountDictionary = await GetTagsWithCount();
+
+			var tags = await _contactsDAL.GetContactTagsForDripAsync(user.CurrentContext.IdAppUserContext, Mapper.Map<IEnumerable<StringValueInfo>>(idAgents), onBehalfOfMultipleAgents);
 
 			Parallel.ForEach(tags, item =>
 			{
