@@ -1,15 +1,35 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Reports;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Base;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Reports;
+using Gabriels.CRM.DataAccessLayer.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Reports;
+using Gabriels.CRM.LeadCore.Utilities;
 
 namespace Gabriels.CRM.DataAccessLayer.Reports
 {
 	public class ReportsDAL:  BaseDataAccessLayer, IReportsDAL
 	{
+
+		private static readonly Dictionary<string, Type> MultiSelectParameters = new Dictionary<string, Type>
+		{
+			{ "IdAgent", typeof(StringValue)},
+			{ "IdContactStatus",  typeof(IntValue)},
+			{ "IdContactType",  typeof(IntValue)},
+			{ "IdLeadType", typeof(IntValue)}
+		};
+
 		public ReportsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
 			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
@@ -42,5 +62,30 @@ namespace Gabriels.CRM.DataAccessLayer.Reports
 		{
 			return await QueryAsyncUsingDynamicParameter<WidgetDataInfo>(storedProcedure, dictionary);
 		}
+
+		public async Task<ReportConfigInfo> GetReportConfigByIdAsync(int idReport)
+		{
+			return await QueryFirstOrDefaultAsync<ReportConfigInfo>("usp_Report_GetReportById", new
+			{
+				IdReport = idReport
+			});
+		}
+
+		public DataSet RunReportAsync(string procedureName, List<SqlParameter> sqlParameterList, int idAccount, int idAccountGroup, int idAppUserContext)
+		{
+
+			// make sure to remove null TVPs
+			sqlParameterList.RemoveAll(p => p.SqlDbType == SqlDbType.Structured && p.Value == null);
+
+			sqlParameterList.Add(new SqlParameter("IdAccount", idAccount));
+			sqlParameterList.Add(new SqlParameter("IdAccountGroup", idAccountGroup));
+			sqlParameterList.Add(new SqlParameter("IdAppUserContext", idAppUserContext));
+
+			DataSet reportData = DbHelperSQL.RunProcedure(procedureName, sqlParameterList.ToArray(), "ReportData");
+			
+			return reportData;
+		}
+
+		
 	}
 }

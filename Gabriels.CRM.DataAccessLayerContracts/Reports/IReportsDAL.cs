@@ -1,4 +1,6 @@
 ﻿using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
 using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Entities.Reports;
 
@@ -15,5 +17,10 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Reports
 
 		Task<IEnumerable<WidgetDataInfo>> GetWidgetDataAsync(string storedProcedure,
 			Dictionary<string, string> dictionary = null);
+
+		Task<ReportConfigInfo> GetReportConfigByIdAsync(int idReport);
+
+		DataSet RunReportAsync(string procedureName, List<SqlParameter> sqlParameterList, int idAccount, int idAccountGroup,
+			int idAppUserContext);
 	}
 }

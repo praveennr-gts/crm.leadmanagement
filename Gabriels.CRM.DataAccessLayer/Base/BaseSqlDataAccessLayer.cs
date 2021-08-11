@@ -430,10 +430,10 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 				}
 				catch (Exception ex)
 				{
-					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, new DynamicParameters(dictionary)), ex);
+					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, dynamicParameters), ex);
 				}
 
-				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, new DynamicParameters(dictionary), connection.RetrieveStatistics())));
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, dynamicParameters, connection.RetrieveStatistics())));
 			}
 			return result;
 		}

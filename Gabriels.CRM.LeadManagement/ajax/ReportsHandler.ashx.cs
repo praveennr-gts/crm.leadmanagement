@@ -1,4 +1,5 @@
 ﻿using CsvHelper;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Reports;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Logging;
@@ -6,6 +7,8 @@ using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.ModuleContainer;
 using System;
 using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -13,6 +16,8 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.Common.Authorization;
+using LeadManagement.Utilities;
 
 namespace LeadManagement.ajax
 {
@@ -30,9 +35,16 @@ namespace LeadManagement.ajax
 		private const string GetWidgetData = "GetWidgetData";
 		private const string ToCsv = "ToCSV";
 		private const string LogTemplateEvent = "LogTemplateEvent";
-
+		private static readonly Dictionary<string, Type> MultiSelectParameters = new Dictionary<string, Type>
+		{
+			{ "IdAgent", typeof(StringValue)},
+			{ "IdContactStatus",  typeof(IntValue)},
+			{ "IdContactType",  typeof(IntValue)},
+			{ "IdLeadType", typeof(IntValue)}
+		};
 		public ITemplateEventBL TemplateEventBL { get; set; }
 		public IReportsBL ReportsBL { get; set; }
+		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -79,12 +91,94 @@ namespace LeadManagement.ajax
 						var idReport = ActionParameters.GetInt("IdReport");
 						ExceptionLogger.LogInfo(new CRMException($"RunReport {idReport}"));
 
-						var rd = ReportController.RunReport(idReport, ActionParameters);
-
-						return new ProcessActionResult
+						// add permission support to view reports for all agents
+						if (ActionParameters.Exists("IdAgent"))
 						{
-							Data = new {reportData = rd},
-							Message = rd.DataRows.Count > 0 ? string.Empty : "No Report Data",
+							List<StringValue> idagents = (List<StringValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("IdAgent", "[]"),
+								typeof(List<StringValue>)) ?? null;
+							if ((idagents == null || idagents.Count == 0 || idagents.FirstOrDefault(s => String.IsNullOrEmpty(s.Value)) != null) &&
+							    !AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewReportsAllAgents }))
+							{
+								throw new AuthorizationException();
+							}
+
+						}
+
+						//null option is passed to view reports for all designers
+						if (ActionParameters.Exists("IdDesigner") &&
+						    ActionParameters.GetObject("IdDesigner") == null &&
+						    !AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewReportsAllDesigners }))
+						{
+							throw new AuthorizationException();
+						}
+
+						//var rd = ReportController.RunReport(idReport, ActionParameters);
+
+							//null option is passed to view reports for all designers
+							if (ActionParameters.Exists("IdDesigner") &&
+								ActionParameters.GetObject("IdDesigner") == null &&
+								!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewReportsAllDesigners }))
+							{
+								throw new AuthorizationException();
+							}
+
+
+							var config = await ReportsBL.GetReportConfigByIdAsync(idReport);
+							if (config.IdReport <= 0) return null;
+
+							var parameterList =
+								config.StoredProcedureParams.Where(
+									s => s != "" || s != "IdAccount" || s != "IdAccountGroup" || s != "IdUser").
+									ToArray();
+
+							var sqlParameter = new SqlParameter();
+							var sqlParameterList = new List<SqlParameter>();
+
+							if (parameterList.Length > 0)
+							{
+								foreach (var parameter in parameterList.Where(p => !string.IsNullOrWhiteSpace(p)))
+								{
+									try
+									{
+
+										if (!MultiSelectParameters.ContainsKey(parameter))
+										{
+											sqlParameter = new SqlParameter(parameter, ActionParameters.GetObject(parameter));
+											sqlParameterList.Add(sqlParameter);
+										}
+
+										if (MultiSelectParameters[parameter] == typeof(IntValue))
+										{
+											var intValueListParameters = (List<IntValue>)LeadManagementHelper.Deserialize(
+												ActionParameters.GetString(parameter, "[]"), typeof(List<IntValue>));
+											var intDataTableParameters = intValueListParameters != null ? LeadManagementHelper.ConvertToDataTable(intValueListParameters) : null;
+											sqlParameter = new SqlParameter(parameter, intDataTableParameters) { SqlDbType = SqlDbType.Structured };
+											sqlParameterList.Add(sqlParameter);
+										}
+
+										if (MultiSelectParameters[parameter] == typeof(StringValue))
+										{
+											var stringValueListParameters = (List<StringValue>)LeadManagementHelper.Deserialize(
+												ActionParameters.GetString(parameter, "[]"), typeof(List<StringValue>));
+											var stringDataTableParameters = stringValueListParameters != null ? LeadManagementHelper.ConvertToDataTable(stringValueListParameters) : null;
+											sqlParameter = new SqlParameter(parameter, stringDataTableParameters) { SqlDbType = SqlDbType.Structured };
+											sqlParameterList.Add(sqlParameter);
+										}
+									}
+									catch (Exception ex)
+									{
+										ExceptionLogger.LogException(new CRMException("GetProcedureParameter", ex));
+									}
+								}
+							}
+
+
+							var rd2 = ReportsBL.RunReportAsync(config.StoredProcedureName, sqlParameterList);
+							
+							return new ProcessActionResult
+						{
+							Data = new {reportData = rd2},
+							Message = rd2.DataRows.Count > 0 ? string.Empty : "No Report Data",
 							Status = true
 						};
 					}
@@ -248,5 +342,43 @@ namespace LeadManagement.ajax
 				Message = "Error Processing Reports."
 			};
 		}
+
+		//private static List<StringValue> GetIntProcedureParameter(string ParameterName, ActionParams ActionParameters)
+		//{
+		//	try
+		//	{
+
+		//		if (!MultiSelectParameters.ContainsKey(ParameterName))
+		//		{
+		//			return new SqlParameter(ParameterName, ActionParameters.GetObject(ParameterName));
+		//		}
+
+		//		Type paramType = MultiSelectParameters[ParameterName];
+		//		if (paramType == typeof(StringValue))
+		//		{
+		//			List<StringValue> parameterValue = (List<StringValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString(ParameterName, "[]"),
+		//				typeof(List<StringValue>)) ?? null;
+		//			DataTable dtParameter = parameterValue != null ? LeadManagementHelper.ConvertToDataTable<StringValue>(parameterValue) : null;
+		//			return new SqlParameter(ParameterName, dtParameter) { SqlDbType = SqlDbType.Structured };
+		//		}
+		//		else if (paramType == typeof(IntValue))
+		//		{
+		//			List<IntValue> parameterValue = (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString(ParameterName, "[]"),
+		//				typeof(List<IntValue>)) ?? null;
+
+		//			DataTable dtParameter = parameterValue != null ? LeadManagementHelper.ConvertToDataTable<IntValue>(parameterValue) : null;
+		//			return new SqlParameter(ParameterName, dtParameter) { SqlDbType = SqlDbType.Structured };
+
+		//		}
+
+		//	}
+		//	catch (Exception ex)
+		//	{
+		//		ExceptionLogger.LogException(new CRMException("GetProcedureParameter", ex));
+		//		return null;
+		//	}
+		//	return new SqlParameter(ParameterName, null);
+
+		//}
 	}
 }

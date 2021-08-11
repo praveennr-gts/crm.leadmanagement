@@ -1,8 +1,13 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Data.SqlClient;
+using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Reports;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.DataAccessLayer.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Reports;
 
 namespace Gabriels.CRM.BusinessLayer.Reports
@@ -11,6 +16,13 @@ namespace Gabriels.CRM.BusinessLayer.Reports
 	{
 		private readonly IReportsDAL _reportsDAL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
+		private static readonly Dictionary<string, Type> MultiSelectParameters = new Dictionary<string, Type>
+		{
+			{ "IdAgent", typeof(StringValue)},
+			{ "IdContactStatus",  typeof(IntValue)},
+			{ "IdContactType",  typeof(IntValue)},
+			{ "IdLeadType", typeof(IntValue)}
+		};
 
 		public ReportsBL(IReportsDAL reportsDAL, IApplicationUserProvider applicationUserProvider)
 		{
@@ -43,6 +55,26 @@ namespace Gabriels.CRM.BusinessLayer.Reports
 
 			var result = await _reportsDAL.GetWidgetDataAsync(sp, dictionary);
 			return Mapper.Map<IEnumerable<WidgetData>>(result);
+		}
+
+		public async Task<ReportConfig> GetReportConfigByIdAsync(int idReport)
+		{
+			var result = await _reportsDAL.GetReportConfigByIdAsync(idReport);
+			return Mapper.Map<ReportConfig>(result);
+		}
+
+		public ReportData RunReportAsync(string procedureName, List<SqlParameter> sqlParameterList)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var reportData = _reportsDAL.RunReportAsync(procedureName, sqlParameterList, user.CurrentContext.IdAccount, user.CurrentContext.IdAccountGroup,
+				user.CurrentContext.IdAppUserContext);
+			ReportData report = new ReportData();
+			if (reportData != null)
+			{
+				return reportData.Tables.Count > 0 ? new ReportData(reportData.Tables[0]) : new ReportData();
+			}
+
+			return report;
 		}
 	}
 }

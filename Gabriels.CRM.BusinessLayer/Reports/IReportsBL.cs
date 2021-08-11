@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Data.SqlClient;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Reports;
 
@@ -11,5 +12,9 @@ namespace Gabriels.CRM.BusinessLayer.Reports
 
 		Task<IEnumerable<WidgetData>> GetWidgetDataAsync(int idChartWidget,
 			Dictionary<string, string> dictionary = null);
+
+		Task<ReportConfig> GetReportConfigByIdAsync(int idReport);
+
+		ReportData RunReportAsync(string procedureName, List<SqlParameter> sqlParameterList);
 	}
 }
