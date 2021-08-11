@@ -100,7 +100,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		Task<PaymentLogInfo> GetSubscriptionByIdAsync(string subscriptionId);
 
 		Task<int> UpdatePaymentLogEntryAsync(string stripeSessionId, string invoiceId, string invoiceStatus,
-			string subscriptionId, string paymentStatus, string paymentIntentStatus);
+			string subscriptionId, string paymentStatus, string paymentIntentStatus, DateTime? subscriptionEndDate);
 
 		Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate);
 

@@ -2,10 +2,13 @@
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Users;
 using Gabriels.CRM.BusinessLayer.Lead;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.MessageCenter;
+using Gabriels.CRM.BusinessLayer.SSOUrlProvider;
 using Gabriels.CRM.BusinessLayer.Teams;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
@@ -15,15 +18,10 @@ using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Net;
 using System.Threading.Tasks;
 using System.Web.SessionState;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
-using Gabriels.CRM.BusinessLayer.Entities.Common;
-using Gabriels.CRM.BusinessLayer.Entities.Users;
-using Gabriels.CRM.BusinessLayer.SSOUrlProvider;
 
 namespace LeadManagement.ajax
 {
@@ -1012,43 +1010,45 @@ namespace LeadManagement.ajax
 				}
 
 				case RegisterCityHomesUser:
+				{
+					var newAppUser = await UserBL.RegisterCityHomesUserAsync(
+						ActionParameters.GetIntOrNull("IdAgent"),
+						ActionParameters.GetString("Name"),
+						ActionParameters.GetString("Email"),
+						ActionParameters.GetString("Password")?.Trim(),
+						ActionParameters.GetString("Phone"));
+
+					var notificationSent = false;
+
+					if (newAppUser != null && newAppUser.IdAppUser > 0)
 					{
-						var newAppUser = await UserBL.RegisterCityHomesUserAsync(
-							ActionParameters.GetIntOrNull("IdAgent"),
-							ActionParameters.GetString("Name"),
-							ActionParameters.GetString("Email"),
-							ActionParameters.GetString("Password")?.Trim(),
-							ActionParameters.GetString("Phone"));
-
-						var notificationSent = false;
-
-						if (newAppUser != null && newAppUser.IdAppUser > 0)
+						var idPaymentType = ActionParameters.GetIntOrNull("IdPaymentType") ?? 1;
+						var paymentType = (await ConfigurationBL.GetPaymentTypesAsync()).FirstOrDefault(
+							p => p.IdPaymentType.Equals(idPaymentType));
+						if (paymentType == null)
 						{
-							var paymentType = (await ConfigurationBL.GetPaymentTypesAsync())
-								.Where(p => p.IdPaymentType.Equals(ActionParameters.GetIntOrNull("IdPaymentType") ?? 1))
-								.FirstOrDefault();
-							if (paymentType == null)
-								return new ProcessActionResult
-								{
-									Status = false,
-									Message = "Error getting payment types."
-								};
-
-							notificationSent = await AccountBL.SendEmailConfirmationNotification(
-								newAppUser,
-								paymentType);
+							return new ProcessActionResult
+							{
+								Status = false,
+								Message = "Error getting payment types."
+							};
 						}
 
-						return new ProcessActionResult
-						{
-							Status = notificationSent,
-							Message = newAppUser == null || newAppUser.IdAppUser == 0
-								? "User couldn't be created!"
-								: notificationSent
-									? "Message has been sent!"
-									: "Message cannot be sent at this time. Please contact tech support!"
-						};
+						notificationSent = await AccountBL.SendEmailConfirmationNotification(
+							newAppUser, paymentType);
 					}
+
+					return new ProcessActionResult
+					{
+						Status = notificationSent,
+						Message = newAppUser == null || newAppUser.IdAppUser == 0
+							? "User couldn't be created!"
+							: notificationSent
+								? "Message has been sent!"
+								: "Message cannot be sent at this time. Please contact tech support!"
+					};
+				}
+
 				#endregion
 
 				#region GetUtilityServiceContext
