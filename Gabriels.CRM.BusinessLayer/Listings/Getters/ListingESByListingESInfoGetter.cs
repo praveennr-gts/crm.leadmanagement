@@ -110,7 +110,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Getters
 
 				if (noOfPhotos == int.MaxValue && listingES.Floorplans != null && listingES.Floorplans.Count > 0)
 				{
-					var FloorplanImages = listingES.Floorplans.Where(fp => !fp.Value.Contains(".pdf")).ToList();
+					var FloorplanImages = listingES.Floorplans.Where(fp => !fp.Value.ToLower().Contains(".pdf")).ToList();
 					if (FloorplanImages.Any())
 					{
 						listingES.Photos.AddRange(FloorplanImages);
