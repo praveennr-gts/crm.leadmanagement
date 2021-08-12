@@ -24,7 +24,7 @@ CREATE TYPE [dbo].[UploadContactTVP] AS TABLE(
 	[MobilePhone] [varchar](40) NULL,
 	[WorkPhone] [varchar](40) NULL,
 	[IdContactType] [varchar](30) NULL,
-	[ContactType] [nvarchar](max) NULL,
+	[UnMatchedContactTypes] [nvarchar](max) NULL,
 	[Company] [varchar](128) NULL,
 	[Address1] [varchar](150) NULL,
 	[Address2] [varchar](150) NULL,

@@ -130,7 +130,7 @@ BEGIN
 			,MobilePhone VARCHAR(40)
 			,WorkPhone VARCHAR(40)
 			,IdContactType VARCHAR(30)
-			,ContactType NVARCHAR(MAX)
+			,UnMatchedContactTypes NVARCHAR(MAX)
 			,Company VARCHAR(128)
 			,Address1 VARCHAR(150)
 			,Address2 VARCHAR(150)
@@ -202,7 +202,7 @@ BEGIN
 			,MobilePhone
 			,WorkPhone
 			,IdContactType
-			,ContactType
+			,UnMatchedContactTypes
 			,Company
 			,Address1
 			,Address2
@@ -234,7 +234,7 @@ BEGIN
 			,UC.MobilePhone
 			,UC.WorkPhone
 			,UC.IdContactType
-			,UC.ContactType
+			,UC.UnMatchedContactTypes
 			,UC.Company
 			,UC.Address1
 			,UC.Address2
@@ -997,107 +997,161 @@ BEGIN
 		WHERE ISNUMERIC(F.[Value]) = 1
 
 		---Insert the contacttype as Undefined for empty ContactType
-
-		INSERT INTO ContactTypes (
-			IdContact
-			,IdContactType
-			)
-		SELECT DISTINCT C.IdContact
-			,CCT.IdContactType
-		FROM Contact_ContactTypes CCT WITH (NOLOCK)
-		INNER JOIN #Contacts C ON CCT.[NAME] = 'Undefined'
-		LEFT JOIN ContactTypes CT WITH (NOLOCK) ON C.IdContact = CT.IdContact 
-		INNER JOIN Configuration_Website_ContactTypes CWC WITH (NOLOCK) ON CWC.IdWebsite = @IdWebsite_ContactType
-		AND CWC.[Enabled] = 1
-		AND CCT.IdContactType = CWC.IdContactType
-		WHERE ISNULL(C.IdContactType,'') = '' AND ISNULL(C.ContactType,'') = ''
-
-		--- Undefined ContactType should assign to mismatched ContactType and create a new tag for the mismatch contacttype
-
-		DECLARE @IdnotificationType INT, @MismatchedTags nvarchartvp, @CombinedTags NVARCHAR(MAX)
-
-		CREATE TABLE #MismatchedContactType(Id INT Identity(1,1), IdContact INT, IdContactType INT, ContactType NVARCHAR(MAX), IdTag INT)
-		CREATE TABLE #SplitContactType(Id INT Identity(1,1), IdContact INT, ContactType NVARCHAR(MAX))
-
-		SET @IdnotificationType = (SELECT IdNotificationType FROM NotificationType WHERE [Description] = 'ContactType Tag Notification')
-
-		INSERT INTO #SplitContactType(IdContact,ContactType)
-		SELECT DISTINCT C.IdContact, CONVERT(varchar, F.[Value])
-		FROM #Contacts C
-		CROSS APPLY dbo.Split(ContactType, '^') F
-		WHERE ISNULL(C.IdContactType,'') = '' AND ISNULL(C.ContactType,'') <> ''
-
-		IF EXISTS (SELECT TOP 1 1 FROM #SplitContactType)
+		
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM #Contacts
+				WHERE ISNULL(IdContactType, '') = ''
+					OR IdContactType IS NULL
+				)
 		BEGIN
+			SELECT DISTINCT C.IdContact
+				,CCT.IdContactType
+			INTO #EmptyContactType
+			FROM Contact_ContactTypes CCT WITH (NOLOCK)
+			INNER JOIN #Contacts C ON CCT.[NAME] = 'undefined'
+			LEFT JOIN ContactTypes CT WITH (NOLOCK) ON C.IdContact = CT.IdContact
+			INNER JOIN Configuration_Website_ContactTypes CWC WITH (NOLOCK) ON CWC.IdWebsite = @IdWebsite_ContactType
+				AND CWC.[Enabled] = 1
+				AND CCT.IdContactType = CWC.IdContactType
+			WHERE ISNULL(C.IdContactType, '') = ''
 
-		SELECT DISTINCT C.IdContact
-			,CCT.IdContactType
-			,C.ContactType
-		INTO #MismatchedContactTypeCombined
-		FROM Contact_ContactTypes CCT WITH (NOLOCK)
-		INNER JOIN #SplitContactType C ON CCT.[NAME] = 'Undefined'
-		LEFT JOIN ContactTypes CT WITH (NOLOCK) ON C.IdContact = CT.IdContact 
-		INNER JOIN Configuration_Website_ContactTypes CWC WITH (NOLOCK) ON CWC.IdWebsite = @IdWebsite_ContactType
-		AND CWC.[Enabled] = 1
-		AND CCT.IdContactType = CWC.IdContactType
-		--WHERE CT.IdContact IS NULL
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM #EmptyContactType
+					)
+			BEGIN
+				INSERT INTO ContactTypes (
+					IdContact
+					,IdContactType
+					)
+				SELECT DISTINCT a.IdContact
+					,a.IdContactType
+				FROM #EmptyContactType a
+				LEFT JOIN contacttypes b ON a.idcontact = b.idcontact
+				WHERE b.Idcontact IS NULL
+			END
+		END
 
-		INSERT INTO ContactTypes (
-			IdContact
-			,IdContactType
+
+		----- Undefined ContactType should assign to mismatched ContactType and create a new tag for the mismatch contacttype
+
+		DECLARE @IdnotificationType INT
+			,@MismatchedTags nvarchartvp
+			,@CombinedTags VARCHAR(MAX)
+
+		CREATE TABLE #MismatchedContactType (
+			Id INT Identity(1, 1)
+			,IdContact INT
+			,ContactType NVARCHAR(MAX)
+			,IdTag INT
 			)
-		SELECT DISTINCT IdContact
-			,IdContactType
-		FROM #MismatchedContactTypeCombined 
 
-		INSERT INTO @MismatchedTags([Value])
-		SELECT DISTINCT ContactType
-		FROM #MismatchedContactTypeCombined C
-		WHERE ISNULL(ContactType,'') <> ''
+		CREATE TABLE #SplitContactType (
+			Id INT Identity(1, 1)
+			,IdContact INT
+			,ContactType NVARCHAR(MAX)
+			)
 
-		EXEC [usp_Utility_AddTagsIfMissing] @IdAppUser = @IdAppUser
-			,@Tags = @MismatchedTags
+		CREATE TABLE #DistinctContactType (
+			Id INT
+			,ContactType NVARCHAR(MAX)
+			)
 
-		INSERT INTO #MismatchedContactType(IdContact, IdContactType, ContactType)
-		SELECT DISTINCT C.IdContact, c.IdContactType, ContactType
-		FROM #MismatchedContactTypeCombined C
+		SET @IdnotificationType = (
+				SELECT IdNotificationType
+				FROM NotificationType
+				WHERE [Description] = 'ContactType Tag Notification'
+				)
 
-		Update #MismatchedContactType
-		SET IdTag = b.IdTag
-		FROM #MismatchedContactType a
-		INNER JOIN Configuration_Tags b
-		ON LTRIM(RTRIM(a.ContactType)) = LTRIM(RTRIM(b.Name))
-		WHERE b.IdAppUser = @IdAppuser
+		INSERT INTO #SplitContactType (
+			IdContact
+			,ContactType
+			)
+		SELECT DISTINCT C.IdContact
+			,CONVERT(VARCHAR, F.[Value])
+		FROM #Contacts C
+		CROSS APPLY dbo.Split(UnMatchedContactTypes, '^') F
+		WHERE ISNULL(C.UnMatchedContactTypes, '') <> ''
 
-		INSERT INTO ContactTag(IdContact,Tag,Active,IdTag)
-		SELECT DISTINCT IdContact,NULL,1,IdTag
-		FROM #MismatchedContactType
-		WHERE ISNULL(IdTag,'') <> ''
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM #SplitContactType
+				)
+		BEGIN
+			INSERT INTO @MismatchedTags ([Value])
+			SELECT DISTINCT ContactType
+			FROM #SplitContactType C
+			WHERE ISNULL(ContactType, '') <> ''
 
-		SELECT IdContact,STUFF((SELECT ', ' + CAST(ContactType AS VARCHAR(100)) [text()]
-         FROM #MismatchedContactTypeCombined 
-         WHERE Idcontact = t.Idcontact
-         FOR XML PATH(''), TYPE)
-        .value('.','NVARCHAR(MAX)'),1,2,' ') Tag
-		INTO #CombinedTags
-		FROM #MismatchedContactTypeCombined t 
+			EXEC [usp_Utility_AddTagsIfMissing] @IdAppUser = @IdAppUser
+				,@Tags = @MismatchedTags
 
-		SET @CombinedTags = (SELECT Tag FROM #CombinedTags)
+			INSERT INTO #MismatchedContactType (
+				IdContact
+				,ContactType
+				)
+			SELECT DISTINCT C.IdContact
+				,ContactType
+			FROM #SplitContactType C
 
-		EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdnotificationType
-		,@Comments = 'ContactType Tag Notification'
-		,@IdAppUserContext = @IdAppUserContext
-		,@NotificationData = @CombinedTags
+			UPDATE #MismatchedContactType
+			SET IdTag = b.IdTag
+			FROM #MismatchedContactType a
+			INNER JOIN Configuration_Tags b ON LTRIM(RTRIM(a.ContactType)) = LTRIM(RTRIM(b.Name))
+			WHERE b.IdAppUser = @IdAppuser
 
+			INSERT INTO ContactTag (
+				IdContact
+				,Tag
+				,Active
+				,IdTag
+				)
+			SELECT DISTINCT a.IdContact
+				,NULL
+				,1
+				,a.IdTag
+			FROM #MismatchedContactType a
+			LEFT JOIN ContactTag b ON a.IdContact = b.IdContact
+				AND a.IdTag = b.IdTag
+			WHERE ISNULL(a.IdTag, '') <> ''
+				AND b.IdContact IS NULL
+
+			INSERT INTO #DistinctContactType (
+				Id
+				,ContactType
+				)
+			SELECT DISTINCT 1
+				,ContactType
+			FROM #MismatchedContactType
+
+			SELECT DISTINCT Id
+				,STUFF((
+						SELECT ', ' + CAST(ContactType AS VARCHAR(100)) [text()]
+						FROM #DistinctContactType
+						WHERE Id = t.Id
+						FOR XML PATH('')
+							,TYPE
+						).value('.', 'NVARCHAR(MAX)'), 1, 2, ' ') Tag
+			INTO #CombinedTags
+			FROM #DistinctContactType t
+
+			SET @CombinedTags = (
+					SELECT Tag
+					FROM #CombinedTags
+					)
+
+			EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdnotificationType
+				,@Comments = 'ContactType Tag Notification'
+				,@IdAppUserContext = @IdAppUserContext
+				,@NotificationData = @CombinedTags
 		END
 		ELSE
 		BEGIN
-
 			EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdnotificationType
-			,@Comments = 'ContactType Tag Notification'
-			,@IdAppUserContext = @IdAppUserContext
-			,@NotificationData = NULL
-
+				,@Comments = 'ContactType Tag Notification'
+				,@IdAppUserContext = @IdAppUserContext
+				,@NotificationData = NULL
 		END
 
 		-----------------------------------------------------------------------------------------------------------------------------------
