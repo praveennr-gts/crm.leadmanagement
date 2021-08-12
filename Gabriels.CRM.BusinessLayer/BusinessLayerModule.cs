@@ -140,14 +140,14 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<AgentsWithMatchingResidentialBuyersSearcher>().As<IAgentsWithMatchingResidentialBuyersSearcher>();
 			builder.RegisterType<FamilyMemberToContactConverter>().As<IFamilyMemberToContactConverter>();
 			builder.RegisterType<ListingESByListingESInfoGetter>().As<IListingESByListingESInfoGetter>();
-			builder.RegisterType<MarketingAutomationSettingsBL>().As<IMarketingAutomationSettingsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<PrintManagerBL>().As<IPrintManagerBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<SSOUrlProviderBL>().As<ISSOUrlProviderBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<ListingInstructionsBL>().As<IListingInstructionsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<ListingShowingsBL>().As<IListingShowingsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<ListingMarketingRequestBL>().As<IListingMarketingRequestBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<ListingExpenseBL>().As<IListingExpenseBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<UserBL>().As<IUserBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<MarketingAutomationSettingsBL>().As<IMarketingAutomationSettingsBL>();
+			builder.RegisterType<PrintManagerBL>().As<IPrintManagerBL>();
+			builder.RegisterType<SSOUrlProviderBL>().As<ISSOUrlProviderBL>();
+			builder.RegisterType<ListingInstructionsBL>().As<IListingInstructionsBL>();
+			builder.RegisterType<ListingShowingsBL>().As<IListingShowingsBL>();
+			builder.RegisterType<ListingMarketingRequestBL>().As<IListingMarketingRequestBL>();
+			builder.RegisterType<ListingExpenseBL>().As<IListingExpenseBL>();
+			builder.RegisterType<UserBL>().As<IUserBL>();
 
 			builder.RegisterType<ContactStatusBulkHandlerBL>().As<IContactStatusBulkHandlerBL>();
 			builder.RegisterType<ContactAgentBulkHandlerBL>().As<IContactAgentBulkHandlerBL>();
@@ -167,7 +167,7 @@ namespace Gabriels.CRM.BusinessLayer
 
 			builder.RegisterType<ServiceProvidersBL>().As<IServiceProvidersBL>();
 
-			builder.RegisterType<CustomWidgetBL>().As<ICustomWidgetBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<CustomWidgetBL>().As<ICustomWidgetBL>();
 
 			//Singletons
 			builder.RegisterType<ViewFeatureFlagsDictionaryProvider>().As<IViewFeatureFlagsDictionaryProvider>().SingleInstance();
