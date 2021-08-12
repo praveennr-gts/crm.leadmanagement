@@ -992,7 +992,8 @@ BEGIN
 			)
 		SELECT b.FirstName
 			,b.LastName
-			,b.Email AS AgentEmail
+			,CASE WHEN ISNULL(b.ContactEmail,'')<>'' AND b.IsEmailSESVerfied = 1 THEN b.ContactEmail
+				ELSE b.Email END AS AgentEmail
 			,c.TemplateHeaderLogo
 			,a.IdNotificationType
 			,b.IdAccountGroup
