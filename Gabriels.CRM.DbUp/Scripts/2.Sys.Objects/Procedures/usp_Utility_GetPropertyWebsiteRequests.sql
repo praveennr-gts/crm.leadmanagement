@@ -11,13 +11,16 @@ GO
 CREATE PROCEDURE [dbo].[usp_Utility_GetPropertyWebsiteRequests]
 AS
 BEGIN
-	SELECT Distinct LEFT(IdListing, CHARINDEX('-', IdListing) - 1) AS IdWebsite
+	SELECT Distinct LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1) AS IdWebsite
 		,a.*
 		,b.IdAppUserContext
+		,c.WebsiteUrl
 	FROM PropertyWebsiteRequest a
 	Inner Join AppUser_Contexts b
 	On a.IdAppUser=b.IdAppUser
-	WHERE ProcessStatus = 0
+	Inner Join Listing_PropertyWebsite c
+	ON a.IdPropertyWebsite = c.IdPropertyWebsite
+	WHERE a.ProcessStatus = 0
 	AND b.IsDefault = 1
 END
 
