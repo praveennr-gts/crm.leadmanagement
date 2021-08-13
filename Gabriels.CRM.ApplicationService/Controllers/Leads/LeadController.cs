@@ -289,19 +289,6 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			return recordType;
 		}
 
-		private async Task<ListingES> GetListing(string idRecord)
-		{
-			var listings = await _listingsBL.GetESRecordsByIdsAsync(null, new[] { idRecord });
-
-			ListingES listing = null;
-			if (listings.Item2 > 0)
-			{
-				listing = listings.Item1.First();
-			}
-
-			return listing;
-		}
-
 		private async Task<RecordData> GetRecordById(string idRecord)
 		{
 			var listing = await _listingsBL.GetRecordsByIdsAsync(idRecord);
