@@ -11,6 +11,7 @@ namespace Gabriels.CRM.BusinessLayer.Base
 		protected const string DateFormat = "M/d/yyyy";
 		protected const string TimeFormat = "hh:mm tt";
 		protected const string DateTimeFormat = "M/d/yyyy h:mm:ss tt";
+		protected const string DateTimeFormatWithoutSecond = "M/d/yyyy h:mm tt";
 
 		protected static IMapper Mapper;
 

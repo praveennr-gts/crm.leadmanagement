@@ -336,7 +336,6 @@
     <Compile Include="InternalClasses\WidgetConfig.cs" />
     <Compile Include="InternalClasses\Activity.cs" />
     <Compile Include="InternalClasses\Campaign.cs" />
-    <Compile Include="InternalClasses\CampaignController.cs" />
     <Compile Include="InternalClasses\ContactController.cs" />
     <Compile Include="InternalClasses\ContactListing.cs" />
     <Compile Include="InternalClasses\LatestLeadMessage.cs" />

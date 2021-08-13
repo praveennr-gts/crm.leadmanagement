@@ -1,16 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.ListingSearch;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.ListingSearch
 {
 	public class ListingSearchBL : IListingSearchBL
 	{
-		
+
 		private readonly IListingSearchDAL _listingSearchDAL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
 
@@ -35,6 +33,20 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			return (await _listingSearchDAL.UpdateListingSearchStatusAsync(user.CurrentContext.IdAppUserContext, idCampaign, status) > 0);
+		}
+		public async Task<bool> UpdateListingSearchCampaignAsync(int idAppUser, int idAccountGroup, int idCampaign, string idAgent, string name, List<IntValue> idContacts, int? frequency, int? idAlertType, int? idTemplate)
+		{
+			var result = await _listingSearchDAL.UpdateListingSearchCampaignAsync(idAppUser, idAccountGroup, idCampaign, idAgent, name, idContacts, frequency, idAlertType, idTemplate);
+			return result > 0;
+		}
+		public async Task<bool> DeleteListingSearchCampaignAsync(int idAppUserContext, int idCampaign, string idAgent)
+		{
+			var result = await _listingSearchDAL.DeleteListingSearchCampaignAsync(idAppUserContext, idCampaign, idAgent);
+			return result > 0;
+		}
+		public async Task<int> AddLeadCampaignAsync(int idAppUserContext, int idAccountGroup, string createdBy, string name, List<IntValue> idContacts, int frequency, int idTemplate, int idAlertType, string serializedSearchParameters, bool? active)
+		{
+			return await _listingSearchDAL.AddLeadCampaignAsync(idAppUserContext, idAccountGroup, createdBy, name, idContacts, frequency, idTemplate, idAlertType, serializedSearchParameters, active);
 		}
 	}
 }
