@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@IdAccount INT
 	,@Name NVARCHAR(100)
 	,@Email NVARCHAR(150)
@@ -41,7 +44,6 @@ CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@PropertyType VARCHAR(50) = NULL
 	,@Bathroom VARCHAR(50) = NULL
 	,@Bedroom VARCHAR(50) = NULL
-	
 AS
 BEGIN
 	-------------------------------------------------------------------------------------------------------------------------  
@@ -313,12 +315,33 @@ BEGIN
 	END
 
 	IF (
-			@IdAccount = 0
-			OR @PrimaryAccountSetup = 'N'
+			(
+				@IdAccount = 0
+				OR @PrimaryAccountSetup = 'N'
+				)
+			AND ISNULL(@ContactIdAgent, '') <> ''
 			)
+	BEGIN
+		DECLARE @WebsiteMatch AS TABLE (IdWebsite INT)
+
+		INSERT INTO @WebsiteMatch (IdWebsite)
+		SELECT @IdWebsite
+		
+		UNION
+		
+		SELECT RegionIdWebsite
+		FROM Regions
+		WHERE Idwebsite = @IdWebsite
+			AND RegionIdWebsite IS NOT NULL
+
 		SELECT @IdAccount = IdAccount
-		FROM Cache_Agent WITH (NOLOCK)
-		WHERE IdAgent = @ContactIdAgent
+		FROM Cache_Agent a WITH (NOLOCK)
+		WHERE a.IdAgent = @ContactIdAgent
+			AND a.IdWebsite IN (
+				SELECT @IdWebsite
+				FROM @WebsiteMatch
+				)
+	END
 
 	-------------------------------------------------------------------------------------------------------------------------  
 	-- Get IdAccountGroup  
@@ -365,11 +388,12 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @PrimaryAccount
 
-	SELECT @IdAppuserContext = IdAppuserContext
-	FROM AppUser_Contexts
-	WHERE IdAgent = @ContactIdAgent
-		AND IdAccountGroup = @IdAccountGroup
-		AND RecordType = 2
+	IF ISNULL(@ContactIdAgent, '') <> ''
+		SELECT @IdAppuserContext = IdAppuserContext
+		FROM AppUser_Contexts
+		WHERE IdAgent = @ContactIdAgent
+			AND IdAccountGroup = @IdAccountGroup
+			AND RecordType = 2
 
 	-------------------------------------------------------------------------------------------------------------------------  
 	-- Block Spammers  
@@ -584,25 +608,18 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 			--------------------------------------------  
 			IF @IdAccountGroup = 581
 			BEGIN
-				SET @Id = (
-						SELECT TOP 1 1
+				DECLARE @Neighborhood VARCHAR(500)
+
+				SET @Neighborhood = (
+						SELECT AddrNeighborhood_Custom
 						FROM [ext].[vw_IndBrokers_Endeca_ListingsByIdWebsite_Custom] WITH (NOLOCK)
 						WHERE IdWebsite = @IdWebsite
 							AND IdListing_web = @IdRecord
 						)
 
-				IF @id = 1
+				IF ISNULL(@Neighborhood, '') <> ''
 					AND ISNULL(@ContactIdAgent, '') = ''
 				BEGIN
-					DECLARE @Neighborhood VARCHAR(500)
-
-					SET @Neighborhood = (
-							SELECT AddrNeighborhood_Custom
-							FROM [ext].[vw_IndBrokers_Endeca_ListingsByIdWebsite_Custom] WITH (NOLOCK)
-							WHERE IdWebsite = @IdWebsite
-								AND IdListing_web = @IdRecord
-							)
-
 					SELECT @ContactIdAgent = ISNULL(ProcessingIdAgent, @ContactIdAgent)
 						,@PrimaryAccount = ISNULL(IdAccountPrimary, @PrimaryAccount)
 						,@QueueNotification = ISNULL(QueueNotification, @QueueNotification)
@@ -656,28 +673,23 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 			---Soleil Agent Website Inquiry Check  
 			IF @IdAccountGroup = 10
 				AND @PrimaryAccount = 724
-				IF EXISTS (
-						SELECT 1
-						FROM dbo.Cache_Agent WITH (NOLOCK)
-						WHERE IdWebsite = 453
-							AND @SEOUrl LIKE CASE 
-								WHEN AgentUrl LIKE 'http://%'
-									THEN '%' + AgentUrl + '%'
-								ELSE '%http://' + AgentUrl + '.soleilsir.com%'
-								END
-						)
-				BEGIN
-					SELECT @ContactIdAgent = IdAgent
-					FROM dbo.Cache_Agent WITH (NOLOCK)
-					WHERE IdWebsite = 453
-						AND @SEOUrl LIKE CASE 
-							WHEN AgentUrl LIKE 'http://%'
-								THEN '%' + AgentUrl + '%'
-							ELSE '%http://' + AgentUrl + '.soleilsir.com%'
-							END
+			BEGIN
+				DECLARE @ContactIdAgentCount INT = 0
 
+				SELECT @ContactIdAgent = IdAgent
+				FROM dbo.Cache_Agent WITH (NOLOCK)
+				WHERE IdWebsite = 453
+					AND @SEOUrl LIKE CASE 
+						WHEN AgentUrl LIKE 'http://%'
+							THEN '%' + AgentUrl + '%'
+						ELSE '%http://' + AgentUrl + '.soleilsir.com%'
+						END
+
+				SET @ContactIdAgentCount = @@ROWCOUNT
+
+				IF @ContactIdAgentCount > 0
 					SET @AgentWebsiteInquiry = 'Y'
-				END
+			END
 
 			IF @IdAccountGroup = 10
 				AND @PrimaryAccount = 749
@@ -829,7 +841,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 				-- IdAgent = '484-500046' -- Luann  
 				IF @IdWebsite = 483
 					AND EXISTS (
-						SELECT *
+						SELECT 1
 						FROM dbo.Configuration_LeadRouting WITH (NOLOCK)
 						WHERE IdAccountgroup = @IdWebsite
 							AND RoutingAgentList = '484-500046'
@@ -893,24 +905,52 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 
 				IF (ISNULL(@IdMLS, '') <> '')
 				BEGIN
-					IF (@PrimaryAccountSetup = 'N')
+					IF @IdAccountGroup = 10
 					BEGIN
-						SET @IdListing_ThirdParty = (
-								SELECT TOP 1 IdListing_Web
-								FROM [vw_ALL_Endeca_Listings] WITH (NOLOCK)
-								WHERE IdMLS = @IdMLS
-									AND REPLACE(LEFT(IdListing, CHARINDEX('l', IdListing)), '-l', '') = @IdAccountGroup
-								)
+						SELECT @IdListing_ThirdParty = b.IdListing_Web
+						FROM CRM_AffinityData.crm.SIR_Endeca_Listings a
+						INNER JOIN CRM_AffinityData.crm.SIR_Endeca_ListingsByIdWebsite b ON a.IdListing = b.IdListing
+						WHERE IdMLS = @IdMLS
+					END
+					ELSE IF @IdAccountGroup = 526
+					BEGIN
+						SELECT @IdListing_ThirdParty = b.IdListing_Web
+						FROM CRM_AffinityData.crm.IndBrokersG2_Endeca_Listings a
+						INNER JOIN CRM_AffinityData.crm.IndBrokersG2_Endeca_ListingsByIdWebsite b ON a.IdListing = b.IdListing
+						WHERE IdMLS = @IdMLS
+					END
+					ELSE IF @IdAccountGroup = 170
+					BEGIN
+						SELECT @IdListing_ThirdParty = b.IdListing_Web
+						FROM CRM_AffinityData.crm.CIRE_Endeca_Listings a
+						INNER JOIN CRM_AffinityData.crm.CIRE_Endeca_ListingsByIdWebsite b ON a.IdListing = b.IdListing
+						WHERE IdMLS = @IdMLS
+					END
+					ELSE IF @IdAccountGroup = 618
+					BEGIN
+						SELECT @IdListing_ThirdParty = b.IdListing_Web
+						FROM CRM_AffinityData.crm.NYPortal_Endeca_Listings a
+						INNER JOIN CRM_AffinityData.crm.NYPortal_Endeca_ListingsByIdWebsite b ON a.IdListing = b.IdListing
+						WHERE IdMLS = @IdMLS
+					END
+					ELSE IF @IdAccountGroup IN (
+							524
+							,584
+							,605
+							,536
+							)
+					BEGIN
+						SELECT @IdListing_ThirdParty = b.IdListing_Web
+						FROM CRM_AffinityData.crm.IndBrokersG3_Endeca_Listings a
+						INNER JOIN CRM_AffinityData.crm.IndBrokersG3_Endeca_ListingsByIdWebsite b ON a.IdListing = b.IdListing
+						WHERE IdMLS = @IdMLS
 					END
 					ELSE
 					BEGIN
-						SET @IdListing_ThirdParty = (
-								SELECT TOP 1 IdListing_Web
-								FROM [vw_ALL_Endeca_Listings] WITH (NOLOCK)
-								WHERE IdMLS = @IdMLS
-									AND REPLACE(LEFT(IdListing, CHARINDEX('l', IdListing)), '-l', '') = @IdAccountGroup
-									AND IdWebsite = @IdWebsite
-								)
+						SELECT @IdListing_ThirdParty = b.IdListing_Web
+						FROM CRM_AffinityData.crm.IndBrokers_Endeca_Listings a
+						INNER JOIN CRM_AffinityData.crm.IndBrokers_Endeca_ListingsByIdWebsite b ON a.IdListing = b.IdListing
+						WHERE IdMLS = @IdMLS
 					END
 
 					IF (ISNULL(@IdListing_ThirdParty, '') <> '')
@@ -1088,50 +1128,33 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 						OR Title IS NULL
 						)
 
-				IF EXISTS (
-						SELECT TOP 1 1
-						FROM Configuration_LeadConversion_ContactTypes
-						WHERE IdWebsite = @IdWebsite
+				DECLARE @IdContactType_RowCount INT = 0
+
+				SELECT @IdContactType = IdContactType
+				FROM Configuration_LeadConversion_ContactTypes
+				WHERE IdWebsite = @IdWebsite
+					AND (
+						IdChannel = @IdChannel
+						OR (
+							ISNULL(IdChannel, '') = ''
 							AND (
-								IdChannel = @IdChannel
-								OR (
-									ISNULL(IdChannel, '') = ''
-									AND (
-										(
-											(
-												ISNULL(@ContactIdAgent, '') = ''
-												OR @IdLeadType = 4104
-												)
-											AND AgentAssociation = 0
-											)
-										OR IdLeadType = @IdLeadType
-										OR Title = @Title
-										)
-									)
-								)
-						)
-				BEGIN
-					SELECT @IdContactType = IdContactType
-					FROM Configuration_LeadConversion_ContactTypes
-					WHERE IdWebsite = @IdWebsite
-						AND (
-							IdChannel = @IdChannel
-							OR (
-								ISNULL(IdChannel, '') = ''
-								AND (
+								(
 									(
-										(
-											ISNULL(@ContactIdAgent, '') = ''
-											OR @IdLeadType = 4104
-											)
-										AND AgentAssociation = 0
+										ISNULL(@ContactIdAgent, '') = ''
+										OR @IdLeadType = 4104
 										)
-									OR IdLeadType = @IdLeadType
-									OR Title = @Title
+									AND AgentAssociation = 0
 									)
+								OR IdLeadType = @IdLeadType
+								OR Title = @Title
 								)
 							)
+						)
 
+				SET @IdContactType_RowCount = @@ROWCOUNT
+
+				IF @IdContactType_RowCount > 0
+				BEGIN
 					IF @Title = 'Think Of Selling'
 					BEGIN
 						SET @IdLeadType = 10
@@ -1344,26 +1367,6 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					SET @EnableRouting = 'Y'
 				END
 
-				IF @IdWebsite = 514
-					AND @IdLeadType IN (
-						10
-						,2420
-						)
-					AND ISNULL(@ContactIdAgent, '') = '' -- IDX Lead From Website or National  
-					-- Auto append "Company Lead" flag if IDX lead is generated on BHHSNJ website  
-				BEGIN
-					SET @LeadFlag = 'Company Lead' -- Trigger Auto Responder Notification  
-
-					UPDATE dbo.Lead
-					SET LeadFlag = @LeadFlag
-						,IdLeadType = CASE 
-							WHEN @IdLeadType = 10
-								THEN 2410
-							ELSE IdLeadType
-							END ---https://workflow.gabriels.net/browse/CLM-2314, Lead Type change as per client request  
-					WHERE IdLead = @IdLead
-				END
-
 				-----Kurfis Lead Routing Check  
 				IF @IdAccountgroup = 10
 					AND @PrimaryAccount = 749
@@ -1443,7 +1446,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 							,'601-4033534'
 							)
 						AND EXISTS (
-							SELECT *
+							SELECT TOP 1 1
 							FROM dbo.Lead a WITH (NOLOCK)
 							INNER JOIN dbo.Contact b WITH (NOLOCK) ON a.IdContact = b.IdContact
 							WHERE a.IdLead = @IdLead
@@ -1463,7 +1466,10 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 						,@ShouldNotifyAgentByEmail = 1
 				END
 
-				IF @IdWebsite IN (529,170)
+				IF @IdWebsite IN (
+						529
+						,170
+						)
 				BEGIN
 					SELECT @IdContact = IdContact
 					FROM Lead WITH (NOLOCK)
@@ -1515,24 +1521,52 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 
 			IF (ISNULL(@IdMLS, '') <> '')
 			BEGIN
-				IF (@PrimaryAccountSetup = 'N')
+				IF @IdAccountGroup = 10
 				BEGIN
-					SET @IdListing_ThirdParty = (
-							SELECT TOP 1 IdListing_Web
-							FROM [vw_ALL_Endeca_Listings] WITH (NOLOCK)
-							WHERE IdMLS = @IdMLS
-								AND REPLACE(LEFT(IdListing, CHARINDEX('l', IdListing)), '-l', '') = @IdAccountGroup
-							)
+					SELECT @IdListing_ThirdParty = b.IdListing_Web
+					FROM CRM_AffinityData.crm.SIR_Endeca_Listings a
+					INNER JOIN CRM_AffinityData.crm.SIR_Endeca_ListingsByIdWebsite b ON a.IdListing = b.IdListing
+					WHERE IdMLS = @IdMLS
+				END
+				ELSE IF @IdAccountGroup = 526
+				BEGIN
+					SELECT @IdListing_ThirdParty = b.IdListing_Web
+					FROM CRM_AffinityData.crm.IndBrokersG2_Endeca_Listings a
+					INNER JOIN CRM_AffinityData.crm.IndBrokersG2_Endeca_ListingsByIdWebsite b ON a.IdListing = b.IdListing
+					WHERE IdMLS = @IdMLS
+				END
+				ELSE IF @IdAccountGroup = 170
+				BEGIN
+					SELECT @IdListing_ThirdParty = b.IdListing_Web
+					FROM CRM_AffinityData.crm.CIRE_Endeca_Listings a
+					INNER JOIN CRM_AffinityData.crm.CIRE_Endeca_ListingsByIdWebsite b ON a.IdListing = b.IdListing
+					WHERE IdMLS = @IdMLS
+				END
+				ELSE IF @IdAccountGroup = 618
+				BEGIN
+					SELECT @IdListing_ThirdParty = b.IdListing_Web
+					FROM CRM_AffinityData.crm.NYPortal_Endeca_Listings a
+					INNER JOIN CRM_AffinityData.crm.NYPortal_Endeca_ListingsByIdWebsite b ON a.IdListing = b.IdListing
+					WHERE IdMLS = @IdMLS
+				END
+				ELSE IF @IdAccountGroup IN (
+						524
+						,584
+						,605
+						,536
+						)
+				BEGIN
+					SELECT @IdListing_ThirdParty = b.IdListing_Web
+					FROM CRM_AffinityData.crm.IndBrokersG3_Endeca_Listings a
+					INNER JOIN CRM_AffinityData.crm.IndBrokersG3_Endeca_ListingsByIdWebsite b ON a.IdListing = b.IdListing
+					WHERE IdMLS = @IdMLS
 				END
 				ELSE
 				BEGIN
-					SET @IdListing_ThirdParty = (
-							SELECT TOP 1 IdListing_Web
-							FROM [vw_ALL_Endeca_Listings] WITH (NOLOCK)
-							WHERE IdMLS = @IdMLS
-								AND REPLACE(LEFT(IdListing, CHARINDEX('l', IdListing)), '-l', '') = @IdAccountGroup
-								AND IdWebsite = @IdWebsite
-							)
+					SELECT @IdListing_ThirdParty = b.IdListing_Web
+					FROM CRM_AffinityData.crm.IndBrokers_Endeca_Listings a
+					INNER JOIN CRM_AffinityData.crm.IndBrokers_Endeca_ListingsByIdWebsite b ON a.IdListing = b.IdListing
+					WHERE IdMLS = @IdMLS
 				END
 
 				IF (ISNULL(@IdListing_ThirdParty, '') <> '')
@@ -1969,12 +2003,11 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 	UPDATE SaveLead_Log
 	SET IdLead = @Idlead
 	WHERE Id = @SaveLeadIdLog
-
-	DELETE
-	FROM SaveLead_Log
-	WHERE DateCreated < GETDATE() - 30
+	
 END
+
 GO
+
 GRANT EXEC
-	ON [dbo].[usp_CRM_SaveLead]
-	TO [CRM]
+	ON [dbo].usp_CRM_SaveLead
+	TO [crm]

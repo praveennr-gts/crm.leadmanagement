@@ -1,4 +1,6 @@
-﻿namespace Gabriels.CRM.Common.ContextDataProvider.StaticContext
+﻿using System.Collections.Generic;
+
+namespace Gabriels.CRM.Common.ContextDataProvider.StaticContext
 {
 	public class StaticContextRemover : BaseStaticContext, IContextRemover
 	{
@@ -6,6 +8,11 @@
 		{
 			object value;
 			return Store.TryRemove(key, out value);
+		}
+
+		public IEnumerable<string> GetAllKeys()
+		{
+			return Store.Keys;
 		}
 	}
 }

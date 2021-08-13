@@ -485,15 +485,26 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		public async Task<PaymentLog> GetPaymentLogEntryAsync(string stripeSessionId)
 		{
 			var result = await _configurationDAL.GetPaymentLogEntryAsync(stripeSessionId);
-
 			return Mapper.Map<PaymentLog>(result);
 		}
 
-		public async Task<int> UpdatePaymentLogEntryAsync(string stripeSessionId, string invoiceId, string invoiceStatus,
-			string paymentIntentId, string paymentStatus, string paymentIntentStatus)
+		public async Task<PaymentLog> GetSubscriptionByIdAsync(string subscriptionId)
+		{
+			var result = await _configurationDAL.GetSubscriptionByIdAsync(subscriptionId);
+			return Mapper.Map<PaymentLog>(result);
+		}
+
+		public async Task<int> UpdatePaymentLogEntryAsync(string stripeSessionId, string invoiceId,
+			string invoiceStatus, string subscriptionId, string paymentStatus, string paymentIntentStatus,
+			DateTime? subscriptionEndDate)
 		{
 			return await _configurationDAL.UpdatePaymentLogEntryAsync(stripeSessionId, invoiceId, invoiceStatus,
-				paymentIntentId, paymentStatus, paymentIntentStatus);
+				subscriptionId, paymentStatus, paymentIntentStatus, subscriptionEndDate);
+		}
+
+		public async Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate)
+		{
+			return await _configurationDAL.CancelSubscriptionAsync(subscriptionId, subscriptionEndDate);
 		}
 
 		public async Task<CampaignEmailLimits> GetCampaignEmailLimitsAsync()

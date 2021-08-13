@@ -4,19 +4,17 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
+using System.Web.SessionState;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
-using Gabriels.CRM.Common.Logging;
 using LeadManagement.Base;
 
-namespace LeadManagement.admin
+namespace LeadManagement.admin.clearcache
 {
-	[AuthorizeAttribute(new []{PermissionKey.ClearCache})]
-	public class ClearCacheHandler : BaseHttpTaskAsyncHandler
+	[Authorize(new []{PermissionKey.ClearCache})]
+	public class ClearCacheHandler : BaseHttpTaskAsyncHandler, IRequiresSessionState
 	{
 		public IContextRemoverFactory ContextRemoverFactory { get; set; }
-		public IAuthorizationManager AuthorizationManager{ get; set; }
-		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
 		/// <summary>
 		/// When overridden in a derived class, gets a value that indicates whether the task handler class instance can be reused for another asynchronous task.
@@ -43,32 +41,49 @@ namespace LeadManagement.admin
 		{
 			await base.ProcessRequestAsync(context);
 
-			var keys = new List<string>();
-
-			var enumerator = HttpRuntime.Cache.GetEnumerator();
-			while (enumerator.MoveNext())
-			{
-				if (enumerator.Key != null) keys.Add(enumerator.Key.ToString());
-			}
-
 			var pattern = context.Request.QueryString["pattern"];
 			
 			var regex = new Regex(pattern, RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
+			var removedData = RemoveData(ContextRemoverFactory.CacheDataRemover, regex);
+			context.Response.Write("<br>" 
+				+ (!string.IsNullOrEmpty(removedData)
+				? $"Removed the following cache keys: <br><br>{removedData}."
+				: "No cache keys were removed."));
+
+			removedData = RemoveData(ContextRemoverFactory.CookieDataRemover, regex);
+			context.Response.Write("<br>___________________________________________________<br>"
+				+ (!string.IsNullOrEmpty(removedData)
+				? $"Removed the following cookies: <br><br>{removedData}."
+				: "No cookies were removed."));
+
+			removedData = RemoveData(ContextRemoverFactory.SessionDataRemover, regex);
+			context.Response.Write("<br>___________________________________________________<br>"
+				+ (!string.IsNullOrEmpty(removedData)
+				? $"Removed the following session data: <br><br>{removedData}."
+				: "No session data was removed."));
+
+			removedData = RemoveData(ContextRemoverFactory.StaticDataRemover, regex);
+			context.Response.Write("<br>___________________________________________________<br>"
+				+ (!string.IsNullOrEmpty(removedData)
+				? $"Removed the following static dictionary keys: <br><br>{removedData}."
+				: "No static dictionary keys were removed."));
+
+			context.Response.End();
+		}
+
+		private string RemoveData(IContextRemover remover, Regex regex)
+		{
 			var removedKeys = new List<string>();
-			foreach (string key in keys)
+			foreach (string key in remover.GetAllKeys())
 			{
 				if (!regex.IsMatch(key)) continue;
 
 				removedKeys.Add(key);
-				HttpRuntime.Cache.Remove(key);
+				remover.RemoveData(key);
 			}
 
-			context.Response.Write(removedKeys.Any()
-				? $"Removed following cache keys: <br><br>{string.Join("<br> ", removedKeys)}."
-				: "No cache keys were removed.");
-
-			context.Response.End();
+			return removedKeys.Any() ? string.Join("<br> ", removedKeys) : string.Empty;
 		}
 	}
 }
