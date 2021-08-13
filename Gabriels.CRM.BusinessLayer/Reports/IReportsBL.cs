@@ -16,5 +16,7 @@ namespace Gabriels.CRM.BusinessLayer.Reports
 		Task<ReportConfig> GetReportConfigByIdAsync(int idReport);
 
 		ReportData RunReportAsync(string procedureName, List<SqlParameter> sqlParameterList);
+
+		Task<bool> RunReportActionAsync(string idObject, string action);
 	}
 }

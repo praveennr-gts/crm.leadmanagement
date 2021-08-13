@@ -22,5 +22,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Reports
 
 		DataSet RunReportAsync(string procedureName, List<SqlParameter> sqlParameterList, int idAccount, int idAccountGroup,
 			int idAppUserContext);
+
+		Task<int> RunReportActionAsync(string idObject, string action);
 	}
 }

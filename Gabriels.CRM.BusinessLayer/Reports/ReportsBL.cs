@@ -1,13 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
-using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Reports;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.DataAccessLayer.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Reports;
 
 namespace Gabriels.CRM.BusinessLayer.Reports
@@ -75,6 +73,11 @@ namespace Gabriels.CRM.BusinessLayer.Reports
 			}
 
 			return report;
+		}
+
+		public async Task<bool> RunReportActionAsync(string idObject, string action)
+		{
+			return await _reportsDAL.RunReportActionAsync(idObject, action) > 0;
 		}
 	}
 }

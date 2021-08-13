@@ -86,6 +86,13 @@ namespace Gabriels.CRM.DataAccessLayer.Reports
 			return reportData;
 		}
 
-		
+		public async Task<int> RunReportActionAsync(string idObject, string action)
+		{
+			return await ExecuteAsync("usp_Report_ProcessReportAction", new 
+			{ 
+				IdObject = idObject,
+				Action = action
+			});
+		}
 	}
 }
