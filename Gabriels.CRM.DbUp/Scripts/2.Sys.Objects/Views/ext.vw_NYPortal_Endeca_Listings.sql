@@ -39,8 +39,7 @@ AS
 		OpenHouse1Date,
 		OpenHouse1Time,
 		NameCountryISO3,
-		SoldOrRentedDate
+		SoldOrRentedDate,
+		AdvertiserName
 	FROM [CRM_AffinityData].[facade].[vw_NYPortal_Endeca_Listings];
 GO
-
-
