@@ -1,15 +1,10 @@
-GO
-
 SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_RegisterCityHomesUser] @IdAgent VARCHAR(30) = NULL
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_RegisterCityHomesUser] @IdAgent VARCHAR(30) = NULL
 	,@Name VARCHAR(100)
 	,@Email VARCHAR(100)
 	,@Password VARCHAR(500)
@@ -26,6 +21,11 @@ BEGIN
 		,@AgentCount INT
 		,@IdRole INT
 		,@RoleName VARCHAR(100)
+		,@IdNotificationType INT
+
+	SELECT @IdNotificationType = IdNotificationType
+	FROM NotificationType
+	WHERE [Description] = 'Post Purchase Welcome Email - Free Account/Velocity CRM Notification'
 
 	IF NOT EXISTS (
 			SELECT TOP 1 1
@@ -182,6 +182,11 @@ BEGIN
 			)
 		SELECT @IdAppUserContext
 			,@IdRole
+
+		EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdNotificationType
+			,@Comments = 'Post Purchase Welcome Email - Free Account/Velocity CRM Notification'
+			,@IdAppUserContext = @IdAppUserContext
+			,@NotificationData = 'the Free Account'
 
 		SELECT IdAppUser
 			,Email

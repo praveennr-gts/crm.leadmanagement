@@ -6,11 +6,7 @@ GO
 
 --EXEC [usp_CRM_UpdatePaymentLog] @StripeSessionId='Stripetest',@SubscriptionId='subscriptionidtest',
 --@PaymentStatus='paid',@SubscriptionEndDate='2021-07-27 08:16:08.283'
-
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_UpdatePaymentLog] @StripeSessionId VARCHAR(100)
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdatePaymentLog] @StripeSessionId VARCHAR(100)
 	,@InvoiceId VARCHAR(100) = NULL
 	,@InvoiceStatus VARCHAR(100) = NULL
 	,@SubscriptionId VARCHAR(100) = NULL
@@ -23,6 +19,9 @@ BEGIN
 		,@IdAppUser INT
 		,@RoleName VARCHAR(200)
 		,@IdListing VARCHAR(30)
+		,@IdNotificationType INT
+		,@IdPaymentType INT
+		,@IdAppUserContext INT
 
 	UPDATE Payments_Logs
 	SET InvoiceId = ISNULL(@InvoiceId, InvoiceId)
@@ -42,6 +41,7 @@ BEGIN
 	BEGIN
 		SELECT @IdAppUser = IdAppUser
 			,@IdRole = b.IdRole
+			,@IdPaymentType = b.IdPaymentType
 		FROM Payments_Logs a
 		INNER JOIN Configuration_PaymentTypes b ON a.IdPaymentType = b.IdPaymentType
 		WHERE StripeSessionId = @StripeSessionId
@@ -73,6 +73,71 @@ BEGIN
 			INNER JOIN AppUser_Contexts b ON a.IdAppUserContext = b.IdAppUserContext
 			WHERE b.IdAppUser = @IdAppUser
 				AND b.IsDefault = 1
+		END
+
+		SELECT @IdAppUserContext = IdAppUserContext
+		FROM AppUser_Contexts
+		WHERE IdAppUser = @IdAppUser
+			AND IsDefault = 1
+
+		IF @IdPaymentType = 2
+		BEGIN
+			SELECT @IdNotificationType = IdNotificationType
+			FROM NotificationType
+			WHERE [Description] = 'Post Purchase Welcome Email - Agent Website Notification'
+
+			EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdNotificationType
+				,@Comments = 'Post Purchase Welcome Email - Agent Website Notification'
+				,@IdAppUserContext = @IdAppUserContext
+				,@NotificationData = NULL
+		END
+
+		IF @IdPaymentType = 3
+			AND ISNULL(@IdListing, '') = ''
+		BEGIN
+			SELECT @IdNotificationType = IdNotificationType
+			FROM NotificationType
+			WHERE [Description] = 'Post Purchase Welcome Email - Free Account/Velocity CRM Notification'
+
+			EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdNotificationType
+				,@Comments = 'Post Purchase Welcome Email - Free Account/Velocity CRM Notification'
+				,@IdAppUserContext = @IdAppUserContext
+				,@NotificationData = 'the Free Account'
+		END
+
+		IF @IdPaymentType = 4
+		BEGIN
+			SELECT @IdNotificationType = IdNotificationType
+			FROM NotificationType
+			WHERE [Description] = 'Post Purchase Welcome Email - Free Account/Velocity CRM Notification'
+
+			EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdNotificationType
+				,@Comments = 'Post Purchase Welcome Email - Agent Website Notification'
+				,@IdAppUserContext = @IdAppUserContext
+				,@NotificationData = 'Velocity CRM'
+		END
+
+		IF @IdPaymentType = 3
+			AND ISNULL(@IdListing, '') <> ''
+		BEGIN
+			DECLARE @PropertyWebsiteCount INT = 0
+
+			SELECT @PropertyWebsiteCount = COUNT(*)
+			FROM Payments_Logs
+			WHERE IdAppUser = @IdAppUser
+				AND ISNULL(IdListing, '') <> ''
+
+			IF @PropertyWebsiteCount = 1
+			BEGIN
+				SELECT @IdNotificationType = IdNotificationType
+				FROM NotificationType
+				WHERE [Description] = 'Post Purchase Welcome Email - Property Website Notification'
+
+				EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdNotificationType
+					,@Comments = 'Post Purchase Welcome Email - Property Website Notification'
+					,@IdAppUserContext = @IdAppUserContext
+					,@NotificationData = @IdListing
+			END
 		END
 	END
 END
