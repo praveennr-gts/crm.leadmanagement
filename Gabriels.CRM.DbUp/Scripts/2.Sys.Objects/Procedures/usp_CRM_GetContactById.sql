@@ -367,7 +367,7 @@ BEGIN
 							SELECT IdAgent
 							FROM #Cache_AgentTeamIdAgents
 							)
-						OR @IsShared = 1
+						OR @IsShared = 1 AND @IdAgent IS NULL
 						OR a.IdAppUserConsultant = @IdAppUser
 						OR CSO.IdContact IS NOT NULL
 						OR cou.IdContact IS NOT NULL
