@@ -15,6 +15,9 @@ BEGIN
 		,cf.UTCOffSetMinutes
 		,(SELECT TOP 1 WebsiteURL FROM Cache_ParentAccounts WHERE ClientIdWebsite = @IdWebsite) as WebsiteURL
 		,dbo.udf_CRM_GetEnvironmentVariable('StripeUrl') AS StripeUrl
+		,dbo.udf_CRM_GetEnvironmentVariable('StripePublishableApiKey') AS StripePublishableApiKey
+		,dbo.udf_CRM_GetEnvironmentVariable('StripeSecretApiKey') AS StripeSecretApiKey
+		,dbo.udf_CRM_GetEnvironmentVariable('FullVelocityStripeSubscriptionPriceId') AS FullVelocityStripeSubscriptionPriceId
 	FROM Configuration_Website_Settings a WITH (NOLOCK)
 	LEFT JOIN [ext].[vw_Affinity_GoogleMapKey] b WITH (NOLOCK) ON a.IdWebsite = b.IdWebsite
 	LEFT JOIN Configuration_Feature cf WITH (NOLOCK) ON a.IdAccountGroup = cf.IdAccountGroup

@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
+CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@IdAccount INT
 	,@Name NVARCHAR(100)
 	,@Email NVARCHAR(150)
@@ -463,7 +460,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 			,SPParameters = @ParamString
 
 		--No lead created or updated  
-		SELECT -1 AS Result
+		SELECT - 1 AS Result
 
 		UPDATE SaveLead_Log
 		SET IsSpam = 1
@@ -1509,6 +1506,140 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 			FROM dbo.Lead
 			WHERE IdLead = @IdLead
 
+			DECLARE @RegionIdWebsite INT
+				,@RegionTagName VARCHAR(50)
+				,@ZipCode VARCHAR(10)
+				,@RegionNameByZipCode VARCHAR(50)
+
+			IF @IdAccountGroup = 526
+				AND @RoutingType = 'Rental'
+				AND @ListingPrice <= 5000
+				AND @ContactIdAgent = ''
+			BEGIN
+				SELECT @RegionIdWebsite = ClientIdWebSite
+				FROM cache_parentaccounts
+				WHERE IdAccountGroup = 526
+					AND Idaccount = @Idaccount
+
+				SELECT @RegionTagName = RegionName + '-' + 'RE'
+				FROM Regions
+				WHERE Idwebsite = 526
+					AND regionIdwebsite = @RegionIdWebsite
+
+				SELECT @ZipCode = a.AddrZip
+				FROM CRM_AffinityData.crm.IndBrokersG2_Endeca_Listings a
+				JOIN CRM_AffinityData.crm.[IndBrokersG2_Endeca_ListingsByIdWebsite] b ON a.IdListing = b.IdListing
+				WHERE b.IdListing_Web = @IdRecord
+
+				SELECT @RegionNameByZipCode = RegionName + '-' + 'RE'
+				FROM Configuration_Region_Zipcode
+				WHERE zipcode = @ZipCode
+
+				IF EXISTS (
+						SELECT TOP 1 1
+						FROM Configuration_Tags
+						WHERE LTRIM(RTRIM(Name)) = LTRIM(RTRIM(@RegionNameByZipCode))
+							AND IdAccountGroup = 526
+							AND IsCompany = 1
+						)
+					AND ISNULL(@RegionNameByZipCode, '') <> ''
+				BEGIN
+					INSERT INTO dbo.ContactTag (
+						IdContact
+						,IdTag
+						,Active
+						)
+					SELECT @IdContact
+						,IdTag
+						,1
+					FROM Configuration_tags
+					WHERE LTRIM(RTRIM(Name)) = LTRIM(RTRIM(@RegionNameByZipCode))
+						AND IdAccountGroup = 526
+						AND IsCompany = 1
+				END
+				ELSE
+				BEGIN
+					INSERT INTO dbo.ContactTag (
+						IdContact
+						,IdTag
+						,Active
+						)
+					SELECT @IdContact
+						,IdTag
+						,1
+					FROM Configuration_tags
+					WHERE LTRIM(RTRIM(Name)) = LTRIM(RTRIM(@RegionTagName))
+						AND IdAccountGroup = 526
+						AND IsCompany = 1
+				END
+			END
+
+			IF @IdAccountGroup = 526
+				AND @ListingPrice > 5000
+				AND @ContactIdAgent = ''
+				AND (
+					@RoutingType = 'Manager'
+					OR @Channel = 'Sales'
+					)
+			BEGIN
+				SELECT @RegionIdWebsite = ClientIdWebSite
+				FROM cache_parentaccounts
+				WHERE IdAccountGroup = 526
+					AND Idaccount = @Idaccount
+
+				SELECT @RegionTagName = RegionName
+				FROM Regions
+				WHERE Idwebsite = 526
+					AND regionIdwebsite = @RegionIdWebsite
+
+				SELECT @ZipCode = a.AddrZip
+				FROM CRM_AffinityData.crm.IndBrokersG2_Endeca_Listings a
+				JOIN CRM_AffinityData.crm.[IndBrokersG2_Endeca_ListingsByIdWebsite] b ON a.IdListing = b.IdListing
+				WHERE b.IdListing_Web = @IdRecord
+
+				SELECT @RegionNameByZipCode = RegionName
+				FROM Configuration_Region_Zipcode
+				WHERE zipcode = @ZipCode
+
+				IF EXISTS (
+						SELECT TOP 1 1
+						FROM Configuration_Tags
+						WHERE LTRIM(RTRIM(Name)) = LTRIM(RTRIM(@RegionNameByZipCode))
+							AND IdAccountGroup = 526
+							AND IsCompany = 1
+						)
+					AND ISNULL(@RegionNameByZipCode, '') <> ''
+				BEGIN
+					INSERT INTO dbo.ContactTag (
+						IdContact
+						,IdTag
+						,Active
+						)
+					SELECT @IdContact
+						,IdTag
+						,1
+					FROM Configuration_tags
+					WHERE LTRIM(RTRIM(Name)) = LTRIM(RTRIM(@RegionNameByZipCode))
+						AND IdAccountGroup = 526
+						AND IsCompany = 1
+				END
+				ELSE
+				BEGIN
+					INSERT INTO dbo.ContactTag (
+						IdContact
+						,IdTag
+						,Active
+						)
+					SELECT @IdContact
+						,IdTag
+						,1
+					FROM Configuration_tags
+					WHERE LTRIM(RTRIM(Name)) = LTRIM(RTRIM(@RegionTagName))
+						AND IdAccountGroup = 526
+						AND IsCompany = 1
+				END
+			END
+
 			DELETE CT
 			FROM ContactTypes CT
 			INNER JOIN Configuration_MyPortfolioUsers CP ON CT.IdContactType = CP.IdContactType
@@ -2003,11 +2134,9 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 	UPDATE SaveLead_Log
 	SET IdLead = @Idlead
 	WHERE Id = @SaveLeadIdLog
-	
 END
-
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_SaveLead
+	ON [dbo].[usp_CRM_SaveLead]
 	TO [crm]

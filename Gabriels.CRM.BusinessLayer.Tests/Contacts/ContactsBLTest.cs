@@ -11,7 +11,6 @@ using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
@@ -1753,7 +1752,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, applicationUserProvider.Object);
 
-			contactsDAL.Setup(dal => dal.ReassignLeadAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<int?>()))
+			contactsDAL.Setup(dal => dal.ReassignLeadAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(),
+					It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<int?>(), It.IsAny<int?>()))
 				.Returns(Task.FromResult(1));
 			//Act
 			var result = await contactsBL.ReassignLeadAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<int?>());

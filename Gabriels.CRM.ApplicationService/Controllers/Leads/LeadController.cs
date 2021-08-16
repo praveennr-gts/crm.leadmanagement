@@ -34,7 +34,8 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			_listingsBL = listingsBL;
 		}
 
-		[Route("LeadService_svc/rest/crmsubmitlead")]
+		[Route("LeadService.svc/rest/crmsubmitlead")]
+		[AcceptVerbs(new[] { "GET", "POST" })]
 		public async Task<ProcessResultLead> CRMSubmitLead()
 		{
 			var response = new ProcessResultLead() { Success = false, IdLead = -1, Message = "Error" };
@@ -84,7 +85,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			return response;
 		}
 
-		[Route("LeadService_svc/rest/crmpostztclead")]
+		[Route("LeadService.svc/rest/crmpostztclead")]
 		public async Task<ProcessResultLead> CRMPostZtcLead(Lead ztcLead)
 		{
 			var ztcPosted = string.Empty;
@@ -130,7 +131,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			}
 		}
 
-		[Route("LeadService_svc/rest/crmsubmiterrorcode")]
+		[Route("LeadService.svc/rest/crmsubmiterrorcode")]
 		public async Task<ProcessResultLead> CRMSubmitErrorCode()
 		{
 			var errorCode = string.Empty;

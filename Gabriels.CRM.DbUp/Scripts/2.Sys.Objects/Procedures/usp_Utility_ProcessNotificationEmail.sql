@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_Utility_ProcessNotificationEmail] @IdNotificationType INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_ProcessNotificationEmail] @IdNotificationType INT
 AS
 BEGIN
 	DECLARE @LastExecutedTime DATETIME
@@ -888,13 +885,16 @@ BEGIN
 			,8
 			,9
 			,14
+			,15
 			)
 	BEGIN
 		DECLARE @NotificationType_Users TABLE (
 			FirstName NVARCHAR(100)
 			,LastName NVARCHAR(100)
+			,AgentName VARCHAR(255)
 			,AgentEmail VARCHAR(150)
 			,TemplateHeaderLogo VARCHAR(500)
+			,TemplateHeaderLogoDark VARCHAR(500)
 			,HostName VARCHAR(500)
 			,IdNotificationType INT
 			,IdAccountGroup INT
@@ -907,8 +907,10 @@ BEGIN
 		INSERT INTO @NotificationType_Users (
 			FirstName
 			,LastName
+			,AgentName
 			,AgentEmail
 			,TemplateHeaderLogo
+			,TemplateHeaderLogoDark
 			,HostName
 			,IdNotificationType
 			,IdAccountGroup
@@ -919,8 +921,10 @@ BEGIN
 			)
 		SELECT b.FirstName
 			,b.LastName
+			,AgentName = LTRIM(RTRIM(ISNULL(b.FirstName+' '+b.LastName,'')))
 			,b.Email AS AgentEmail
 			,c.TemplateHeaderLogo
+			,TemplateHeaderLogoDark = REPLACE(c.TemplateHeaderLogo, '/bright/', '/dark/')
 			,d.WebsiteUrl AS HostName
 			,a.IdNotificationType
 			,b.IdAccountGroup
@@ -992,7 +996,8 @@ BEGIN
 			)
 		SELECT b.FirstName
 			,b.LastName
-			,b.Email AS AgentEmail
+			,CASE WHEN ISNULL(b.ContactEmail,'')<>'' AND b.IsEmailSESVerfied = 1 THEN b.ContactEmail
+				ELSE b.Email END AS AgentEmail
 			,c.TemplateHeaderLogo
 			,a.IdNotificationType
 			,b.IdAccountGroup
@@ -1040,9 +1045,9 @@ BEGIN
 		SELECT *
 		FROM @NotificationType_13
 	END
+
 END
 GO
-
 GRANT EXEC
-	ON [dbo].usp_Utility_ProcessNotificationEmail
-	TO [crm]
+	ON [usp_Utility_ProcessNotificationEmail]
+	TO CRM
