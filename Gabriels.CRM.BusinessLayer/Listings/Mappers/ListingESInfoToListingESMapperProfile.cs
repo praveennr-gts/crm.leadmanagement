@@ -750,7 +750,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 							}
 						}
 						return string.Empty;
-					}));
+					}))
+				.ForMember(dst => dst.StatusFlags, map => map.MapFrom(src => src.Flags.Status));
 
 		}
 	}

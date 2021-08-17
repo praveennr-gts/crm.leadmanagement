@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Specialized;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Web;
@@ -10,6 +11,7 @@ using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BusinessLayer.Lead;
 using Gabriels.CRM.Common.Logging;
 using Newtonsoft.Json;
@@ -216,22 +218,22 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			lead.PropertyLink = requestQueryString[RequestKeys.PropertyLink] ?? string.Empty;
 			lead.SEOUrl = requestQueryString[RequestKeys.SEOUrl];
 
-			var listing = await GetListing(lead.IdRecord);
+			var record = await GetRecordById(lead.IdRecord);
 			lead.RecordType = GetRecordType(lead.IdRecord);
 			if (lead.RecordType == RecordType.Listing)
 			{
-				lead.Address = listing?.AddressDisplay?.Replace(", apt.", "") ?? string.Empty;
-				lead.Channel = listing?.Channel ?? string.Empty;
+				lead.Address = record?.Address?.Replace(", apt.", "") ?? string.Empty;
+				lead.Channel = record?.Channel ?? string.Empty;
 				lead.EneContactId = lead.ContactIdAgent = requestQueryString[RequestKeys.ContactAgentId].Split('^')[0];
 				lead.ContactIdAgent = RemoveSiteAndRecordTypePrefix(lead.ContactIdAgent);
-				lead.Title = listing == null ? string.Empty : SetTitle(listing);
+				lead.Title = record == null ? string.Empty : SetTitle(record);
 
-				lead.PropertyThumbnail = listing?.PropertyThumbnail ?? string.Empty;
-				lead.ListingPrice = (listing?.PriceUnformatted ?? 0) <= 0 ? null : (decimal?)listing.PriceUnformatted;
+				lead.PropertyThumbnail = record?.PropertyThumbnail ?? string.Empty;
+				lead.ListingPrice = (record?.Price ?? 0) <= 0 ? null : (decimal?)record.Price;
 
-				lead.PropertyType = listing?.DecodePropertyType ?? string.Empty;
-				lead.Bathroom = listing?.BathsCombined ?? string.Empty;
-				lead.Bedroom = listing?.Bedroom ?? string.Empty;
+				lead.PropertyType = record?.PropertyType ?? string.Empty;
+				lead.Bathroom = record?.Baths ?? string.Empty;
+				lead.Bedroom = record?.Bedrooms ?? string.Empty;
 			}
 			else if (lead.RecordType == RecordType.Agent)
 			{
@@ -239,8 +241,8 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				lead.Channel = "Associates";
 				lead.ContactIdAgent = RemoveSiteAndRecordTypePrefix(lead.IdRecord);
 				lead.EneContactId = lead.IdRecord;
-				lead.Title = listing?.AgentDirectoryName ?? string.Empty;
-				lead.Title = listing?.AgentDirectoryName ?? string.Empty;
+				lead.Title = record?.AgentName ?? string.Empty;
+				lead.Title = record?.AgentName ?? string.Empty;
 			}
 			else // RecordType == RecordType.Broker
 			{
@@ -248,7 +250,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				lead.Channel = "Associates";
 				lead.ContactIdAgent = string.Empty;
 				lead.EneContactId = lead.IdRecord;
-				lead.Title = listing?.AdvertiserName ?? string.Empty;
+				lead.Title = record?.AdvertiserName ?? string.Empty;
 			}
 
 			lead.IdAccount = GetIdAccount(lead.IdRecord);
@@ -288,29 +290,23 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			return recordType;
 		}
 
-		private async Task<ListingES> GetListing(string idRecord)
+		private async Task<RecordData> GetRecordById(string idRecord)
 		{
-			var listings = await _listingsBL.GetRecordsByIdsAsync(null, new[] { idRecord });
-
-			ListingES listing = null;
-			if (listings.Item2 > 0)
-			{
-				listing = listings.Item1.First();
-			}
+			var listing = await _listingsBL.GetRecordsByIdsAsync(idRecord);
 
 			return listing;
 		}
 
-		private string SetTitle(ListingES listing)
+		private string SetTitle(RecordData record)
 		{
-			var title = listing?.AddressDisplay?.Replace(", apt.", "") ?? string.Empty;
+			var title = record?.Address?.Replace(", apt.", "") ?? string.Empty;
 
-			title += string.IsNullOrEmpty(listing?.Price) ? string.Empty :
-				decimal.TryParse(listing.Price, out decimal price) ? string.Format(" {0:C} ", price) : listing.Price;
+			var recordPrice = record.Price.ToString(CultureInfo.InvariantCulture);
+			title += recordPrice.Equals(0) ? recordPrice : string.Format(" {0:C} ", recordPrice);
 
 			title += string.Format("{0}/{1}",
-				string.IsNullOrEmpty(listing?.Bedroom) ? string.Empty : $" {listing.Bedroom} BD ",
-				string.IsNullOrEmpty(listing?.BathsFull) ? string.Empty : $" {listing.BathsFull} BA"
+				string.IsNullOrEmpty(record.Bedrooms) ? string.Empty : $" {record.Bedrooms} BD ",
+				string.IsNullOrEmpty(record?.Baths) ? string.Empty : $" {record.Baths} BA"
 				).Trim('/');
 
 			return title.Trim();

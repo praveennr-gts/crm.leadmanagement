@@ -77,7 +77,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 			bool orderAscending = false, 
 			bool excludeFields = false);
 
-		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields, ElasticSearchType elasticSearchType);
+		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetESRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields, ElasticSearchType elasticSearchType);
 
 		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsByIdMLSAndZipAsync(string accountHierarchy, string[] channels, string idMLS, string zip, string[] fields);
 
@@ -92,6 +92,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 		Task<IEnumerable<ListingDataMultimediaInfo>> GetListingMultimediaAsync(string accountHierarchy, string idListing);
 
 		Task<ListingESInfo> GetRandomListingAsync(string accountHierarchy);
+
+		Task<RecordDataInfo> GetRecordsByIdsAsync(string idRecord);
 
 	}
 }
