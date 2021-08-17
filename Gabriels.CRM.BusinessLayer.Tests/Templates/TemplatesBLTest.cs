@@ -713,54 +713,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			Assert.IsNotNull(result);
 		}
 
-		[Test]
-		public async Task Test_AddEventTemplateAssociationAsync()
-		{
-			//Arrange
-			var templatesDAL = new Mock<ITemplatesDAL>();
-			var applicationUserProvider = new Mock<IApplicationUserProvider>();
-
-			templatesDAL.Setup(dal => dal.AddEventTemplateAssociationAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>())).
-				Returns(Task.FromResult<int>(1));
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-			  .Returns(new ApplicationUser
-			  {
-				  CurrentContext = new Context { IdAppUserContext = 1 }
-			  });
-
-			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object);
-
-			//Act
-			var result = await templatesBL.AddEventTemplateAssociationAsync(It.IsAny<int>(), It.IsAny<int>());
-
-			//Assert
-			Assert.IsNotNull(result);
-		}
-
-		[Test]
-		public async Task Test_GetEventTemplateAssociationsAsync()
-		{
-			//Arrange
-			var templatesDAL = new Mock<ITemplatesDAL>();
-			var applicationUserProvider = new Mock<IApplicationUserProvider>();
-
-			templatesDAL.Setup(dal => dal.GetEventTemplateAssociationsAsync(It.IsAny<int>(), It.IsAny<int>()))
-			.Returns(Task.FromResult<IEnumerable<EventTemplateAssociationInfo>>(new List<EventTemplateAssociationInfo>()));
-
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-			  .Returns(new ApplicationUser
-			  {
-				  CurrentContext = new Context { IdAppUserContext = 1 }
-			  });
-
-			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object);
-
-			//Act
-			var result = await templatesBL.GetEventTemplateAssociationsAsync();
-
-			//Assert
-			Assert.IsNotNull(result);
-		}
 
 		[Test]
 		public async Task Test_DeleteEmailTemplateAsync()

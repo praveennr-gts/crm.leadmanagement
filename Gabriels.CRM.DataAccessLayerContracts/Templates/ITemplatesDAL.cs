@@ -82,10 +82,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 
 		Task<List<KeyValuePair<string, int>>> GetEmailTemplateGroupsAsync(int idAccountGroup, int idAccount, string idAgent);
 
-		Task<int> AddEventTemplateAssociationAsync(int idAccountGroup, int idAccount, int idEventType, int idEmailTemplate);
-
-		Task<IEnumerable<EventTemplateAssociationInfo>> GetEventTemplateAssociationsAsync(int idAccountGroup, int idAccount);
-
 		Task<int> DeleteEmailTemplateAsync(int idEmailTemplate);
 	}
 }

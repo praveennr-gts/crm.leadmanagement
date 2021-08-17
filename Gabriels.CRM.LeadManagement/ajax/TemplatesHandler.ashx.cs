@@ -40,9 +40,7 @@ namespace LeadManagement.ajax
 		private const string UpdateEmailTemplate = "UpdateTemplate2";
 		private const string DeleteEmailTemplate = "DeleteTemplate2";
 
-		internal const string Detail = "Detail";
-		private const string AddEventTemplateAssociation = "AddEventTemplateAssociation";
-		private const string GetEventTemplateAssociations = "GetEventTemplateAssociations";
+		internal const string Detail = "Detail";		
 		private const string GetEmailTemplateGroups = "GetEmailTemplateGroups";
 		private const string MoveEmailTemplateGroup = "MoveEmailTemplateGroup";
 		private const string GetEmailTemplateListingSection = "GetEmailTemplateListingSection";
@@ -512,40 +510,7 @@ namespace LeadManagement.ajax
 							Status = result > 0,
 							Message = result > 0 ? "Template has been deleted" : "Error deleting Template"
 						};
-					}
-
-				case AddEventTemplateAssociation:
-					{
-						var eventTypeAssociations = (List<EventTemplateAssociation>)ActionParameters.GetJSONParsed(
-							"associations", typeof(List<EventTemplateAssociation>));
-						var allStatus = true;
-
-						foreach (var eAss in eventTypeAssociations)
-						{
-							if (!await TemplatesBL.AddEventTemplateAssociationAsync(eAss.IdEventType, eAss.IdEmailTemplate))
-							{
-								allStatus = false;
-							}
-						}
-
-						status = allStatus;
-						return new ProcessActionResult
-						{
-							Status = status,
-							Message = status ? string.Empty : "Error adding event template association",
-							Data = null
-						};
-					}
-
-				case GetEventTemplateAssociations:
-					{
-						IEnumerable<EventTemplateAssociation> associations = await TemplatesBL.GetEventTemplateAssociationsAsync();
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = new { associations }
-						};
-					}
+					}				
 
 				case GetEmailTemplateGroups:
 					{

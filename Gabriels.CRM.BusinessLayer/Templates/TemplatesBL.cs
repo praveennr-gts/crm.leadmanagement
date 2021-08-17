@@ -333,19 +333,6 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			return result;
 		}
 
-		public async Task<bool> AddEventTemplateAssociationAsync(int idEventType, int idEmailTemplate)
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-			var result = await _templatesDAL.AddEventTemplateAssociationAsync(user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount, idEventType, idEmailTemplate);
-			return result > 0;
-		}
-
-		public async Task<IEnumerable<EventTemplateAssociation>> GetEventTemplateAssociationsAsync()
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-			return Mapper.Map<IEnumerable<EventTemplateAssociation>>(await _templatesDAL.GetEventTemplateAssociationsAsync(user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount));
-		}
-
 		public async Task<int> DeleteEmailTemplateAsync(int idEmailTemplate)
 		{
 			return await _templatesDAL.DeleteEmailTemplateAsync(idEmailTemplate);

@@ -274,17 +274,7 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 					.ToList();
 			return returnValue;
 		}
-
-		public async Task<int> AddEventTemplateAssociationAsync(int idAccountGroup, int idAccount, int idEventType, int idEmailTemplate)
-		{
-			return await ExecuteAsync("usp_CRM_CreateEventTemplateAssociation", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount, IdEventType = idEventType, IdEmailTemplate = idEmailTemplate });
-		}
-
-		public async Task<IEnumerable<EventTemplateAssociationInfo>> GetEventTemplateAssociationsAsync(int idAccountGroup, int idAccount)
-		{
-			return await QueryAsync<EventTemplateAssociationInfo>("usp_Listing_GetEmailTemplateListingSection", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount });
-		}
-
+		
 		public async Task<int> DeleteEmailTemplateAsync(int idEmailTemplate)
 		{
 			return await ExecuteAsync("usp_CRM_DeleteEmailTemplate", new { IdEmailTemplate = idEmailTemplate });

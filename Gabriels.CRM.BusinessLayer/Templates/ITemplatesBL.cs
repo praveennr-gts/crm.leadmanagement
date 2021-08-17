@@ -76,11 +76,7 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 
 		Task<IEnumerable<TemplateListingSection>> GetEmailTemplateListingSectionAsync();
 
-		Task<IEnumerable<KeyValuePair<string, int>>> GetEmailTemplateGroupsAsync();
-
-		Task<bool> AddEventTemplateAssociationAsync(int idEventType, int idEmailTemplate);
-
-		Task<IEnumerable<EventTemplateAssociation>> GetEventTemplateAssociationsAsync();
+		Task<IEnumerable<KeyValuePair<string, int>>> GetEmailTemplateGroupsAsync();		
 
 		Task<int> DeleteEmailTemplateAsync(int idEmailTemplate);
 
