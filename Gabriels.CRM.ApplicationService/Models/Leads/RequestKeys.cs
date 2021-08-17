@@ -5,34 +5,20 @@
 	/// </summary>
 	static class RequestKeys
 	{
-		/// <summary>
-		/// Id of the registered user (if the lead was sent from the registered User)
-		/// </summary>
 		public const string IdUser = "IdUser";
-		/// <summary>
-		/// website id
-		/// </summary>
+
 		public const string IdWebsite = "IdWebsite";
-		/// <summary>
-		/// User Email
-		/// </summary>
+
 		public const string Email = "UserEmail";
-		/// <summary>
-		/// User name
-		/// </summary>
+
 		public const string Name = "UserName";
-		/// <summary>
-		/// User phone
-		/// </summary>
+
 		public const string Phone = "UserPhone";
-		/// <summary>
-		/// User message
-		/// </summary>
 		public const string Message = "UserMessage";
-		/// <summary>
-		/// Record Id - listing or agent id 
-		/// </summary>
+
 		public const string IdRecord = "RecordId";
+		
+		public const string IdAccount = "IdAccount";
 
 		public const string DateTime1 = "DateTime1";
 
