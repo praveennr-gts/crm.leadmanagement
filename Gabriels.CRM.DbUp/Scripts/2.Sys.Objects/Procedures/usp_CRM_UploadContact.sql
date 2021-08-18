@@ -992,7 +992,7 @@ BEGIN
 		FROM #Contacts C
 		CROSS APPLY dbo.Split(IdContactType, '^') F
 		INNER JOIN Configuration_Website_ContactTypes CW WITH (NOLOCK) ON CW.IdContactType = F.[Value]
-			AND CW.IdWebsite = @IdWebsite_ContactType
+			AND CW.IdWebsite IN (@IdWebsite_ContactType,0)
 			AND CW.[Enabled] = 1
 		WHERE ISNUMERIC(F.[Value]) = 1
 
@@ -1011,7 +1011,7 @@ BEGIN
 			FROM Contact_ContactTypes CCT WITH (NOLOCK)
 			INNER JOIN #Contacts C ON CCT.[NAME] = 'undefined'
 			LEFT JOIN ContactTypes CT WITH (NOLOCK) ON C.IdContact = CT.IdContact
-			INNER JOIN Configuration_Website_ContactTypes CWC WITH (NOLOCK) ON CWC.IdWebsite = @IdWebsite_ContactType
+			INNER JOIN Configuration_Website_ContactTypes CWC WITH (NOLOCK) ON CWC.IdWebsite IN (@IdWebsite_ContactType,0)
 				AND CWC.[Enabled] = 1
 				AND CCT.IdContactType = CWC.IdContactType
 			WHERE ISNULL(C.IdContactType, '') = ''
