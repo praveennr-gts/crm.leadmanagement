@@ -384,8 +384,10 @@
     <Compile Include="Utilities\ApplicationUserProvider.cs" />
     <Compile Include="Utilities\AuthenticatedUser.cs" />
     <Compile Include="Utilities\AuthenticationManager.cs" />
+    <Compile Include="Utilities\DBHelperSQL.cs" />
     <Compile Include="Utilities\FeatureConfiguration.cs" />
     <Compile Include="Utilities\LeadManagementHelper.cs" />
+    <Compile Include="Utilities\MailUtility.cs" />
     <Compile Include="Utilities\NotificationsHub.cs" />
     <Compile Include="Utilities\TranslationsCollection.cs" />
     <Compile Include="Utilities\ViewName.cs" />
@@ -483,10 +485,6 @@
     <ProjectReference Include="..\Gabriels.CRM.ModuleContainer\Gabriels.CRM.ModuleContainer.csproj">
       <Project>{f2334e4c-7a4b-4412-ae17-8389c58ad275}</Project>
       <Name>Gabriels.CRM.ModuleContainer</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Gabriels.CRM.LeadCore\Gabriels.CRM.LeadCore.csproj">
-      <Project>{9a1b8d88-8745-4068-bd1d-bc2c486a6ed2}</Project>
-      <Name>Gabriels.CRM.LeadCore</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>

@@ -64,7 +64,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			CreateMap<ListingExtraDataInfo, ListingExtraData>();
 
-			CreateMap<ListingDataMultimediaInfo, ListingDataMultimedia>();
+			CreateMap<ListingDataMultimediaInfo, ListingEnhancedMedia>();
 
 			CreateMap<InstructionsInfo, Entities.Listings.Instructions>()
 				.ForMember(dst => dst.IfActive,
@@ -98,6 +98,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				.ForMember(dst => dst.Designer, map => map.MapFrom(src => src.PreferredDesigner));
 
 			CreateMap<TypeMultimedia, TypeMultimediaInfo>();
+
+			CreateMap<RecordDataInfo, RecordData>();
 
 		}
 	}

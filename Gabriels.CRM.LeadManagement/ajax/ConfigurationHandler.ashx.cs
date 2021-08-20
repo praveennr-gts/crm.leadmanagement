@@ -467,6 +467,7 @@ namespace LeadManagement.ajax
 						Data = await ConfigurationBL.GetListingEnhancementConfigurationAsync()
 					};
 				}
+
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");
 			}

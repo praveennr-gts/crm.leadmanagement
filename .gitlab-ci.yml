@@ -2,7 +2,7 @@ variables:
   GIT_STRATEGY: fetch
   GIT_SUBMODULE_STRATEGY: recursive
   GIT_SSL_NO_VERIFY: "true"
-  SystemBuildConfiguration: ContinuousIntegration
+  SystemBuildConfiguration: Debug
 
 # cache packages folder in between jobs
 cache:

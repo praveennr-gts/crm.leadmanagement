@@ -11,7 +11,6 @@ using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
@@ -1629,7 +1628,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 					searcher => searcher.GetAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<SellerESInfo>()))
 				.Returns(Task.FromResult<IEnumerable<Contact>>(new List<Contact>()));
 
-			listingsBL.Setup(listings => listings.GetRecordsByIdsAsync(null, new[] {"123-l-567-234598"},
+			listingsBL.Setup(listings => listings.GetESRecordsByIdsAsync(null, new[] {"123-l-567-234598"},
 					new[] {"address"}, ElasticSearchType.Listings))
 				.Returns(Task.FromResult(new Tuple<IEnumerable<ListingES>, int>(new List<ListingES>(), 0)));
 
@@ -1676,7 +1675,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 						It.IsAny<string>()))
 				.Returns(Task.FromResult<IEnumerable<int>>(new List<int>()));
 
-			listingsBL.Setup(listings => listings.GetRecordsByIdsAsync(null, new[] {"123-l-567-234598"},
+			listingsBL.Setup(listings => listings.GetESRecordsByIdsAsync(null, new[] {"123-l-567-234598"},
 					new[] {"address"}, ElasticSearchType.Listings))
 				.Returns(Task.FromResult(new Tuple<IEnumerable<ListingES>, int>(new List<ListingES>(), 0)));
 
@@ -1753,7 +1752,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, applicationUserProvider.Object);
 
-			contactsDAL.Setup(dal => dal.ReassignLeadAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<int?>()))
+			contactsDAL.Setup(dal => dal.ReassignLeadAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(),
+					It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<int?>(), It.IsAny<int?>()))
 				.Returns(Task.FromResult(1));
 			//Act
 			var result = await contactsBL.ReassignLeadAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<int?>());
