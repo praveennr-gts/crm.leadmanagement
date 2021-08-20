@@ -1,4 +1,5 @@
-﻿using Autofac.Extras.DynamicProxy;
+﻿using System;
+using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
@@ -112,13 +113,19 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		Task<PaymentLog> GetPaymentLogEntryAsync(string stripeSessionId);
 
+		Task<PaymentLog> GetSubscriptionByIdAsync(string subscriptionId);
+
 		Task<int> UpdatePaymentLogEntryAsync(string stripeSessionId, string invoiceId, string invoiceStatus,
-			string paymentIntentId, string paymentStatus, string paymentIntentStatus);
+			string subscriptionId, string paymentStatus, string paymentIntentStatus, DateTime? subscriptionEndDate);
+
+		Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate);
 
 		Task<CampaignEmailLimits> GetCampaignEmailLimitsAsync();
 		Task<IEnumerable<RegistrationCity>> GetRegisterUserCitiesAsync();
 
 		Task<IEnumerable<ConfigPaymentType>> GetPaymentTypesAsync();
 		Task<ListingEnhancementConfiguration> GetListingEnhancementConfigurationAsync();
+		
+		Task<IEnumerable<int>> GetActiveIdWebsitesAsync();
 	}
 }

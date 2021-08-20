@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.Common.Interceptors.Attributes;
+﻿using System;
+using Gabriels.CRM.Common.Interceptors.Attributes;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
@@ -276,17 +277,37 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			});
 		}
 
-		public async Task<int> UpdatePaymentLogEntryAsync(string stripeSessionId, string invoiceId, string invoiceStatus, 
-			string paymentIntentId, string paymentStatus, string paymentIntentStatus)
+		public async Task<PaymentLogInfo> GetSubscriptionByIdAsync(string subscriptionId)
+		{
+			return await QueryFirstOrDefaultAsync<PaymentLogInfo>("usp_CRM_GetPaymentLogBySubscriptionId ", new
+			{
+				SubscriptionId = subscriptionId
+			});
+		}
+
+		public async Task<int> UpdatePaymentLogEntryAsync(string stripeSessionId, string invoiceId,
+			string invoiceStatus, string subscriptionId, string paymentStatus, string paymentIntentStatus,
+			DateTime? subscriptionEndDate)
 		{
 			return await ExecuteAsync("usp_CRM_UpdatePaymentLog", new
 			{
 				StripeSessionId = stripeSessionId,
 				InvoiceId = invoiceId,
 				InvoiceStatus = invoiceStatus,
-				PaymentIntentId = paymentIntentId,
+				SubscriptionId = subscriptionId,
 				PaymentStatus = paymentStatus,
-				AdditionalInfo = paymentIntentStatus
+				AdditionalInfo = paymentIntentStatus,
+				SubscriptionEndDate = subscriptionEndDate
+			});
+		}
+
+		public async Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate)
+		{
+			return await ExecuteAsync("usp_CRM_CancelSubscription", new
+			{
+				SubscriptionId = subscriptionId,
+				PaymentStatus = "canceled",
+				SubscriptionEndDate = subscriptionEndDate
 			});
 		}
 
@@ -314,6 +335,11 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			{
 				IdWebsite = idWebsite
 			});
+		}
+		
+		public async Task<IEnumerable<int>> GetActiveIdWebsitesAsync()
+		{
+			return await QueryAsync<int>("usp_CRM_GetActiveIdWebsite");
 		}
 	}
 }

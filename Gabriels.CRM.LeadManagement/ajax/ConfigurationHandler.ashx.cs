@@ -446,17 +446,19 @@ namespace LeadManagement.ajax
 							}
 						};
 					}
+
 				case GetPaymentTypes:
+				{
+					return new ProcessActionResult
 					{
-						return new ProcessActionResult
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								paymentTypes = await ConfigurationBL.GetPaymentTypesAsync()
-							}
-						};
-					}
+							paymentTypes = await ConfigurationBL.GetPaymentTypesAsync()
+						}
+					};
+				}
+
 				case GetListingEnhancementConfiguration:
 				{
 					return new ProcessActionResult
@@ -465,6 +467,7 @@ namespace LeadManagement.ajax
 						Data = await ConfigurationBL.GetListingEnhancementConfigurationAsync()
 					};
 				}
+
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");
 			}

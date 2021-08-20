@@ -1178,7 +1178,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					if (viewedNotSavedListingIds.Any())
 					{
 						var fields = new[] { "addresses.street", "addresses.city", "addresses.stateAbbreviation", "addresses.zip", "price", "features.bedrooms", "features.baths", "account", "meta.idWeb" };
-						var listingESInfoList = await _listingsDAL.GetRecordsByIdsAsync(user.CurrentContext.AccountHierarchy, viewedNotSavedListingIds, fields, ElasticSearchType.Listings);
+						var listingESInfoList = await _listingsDAL.GetESRecordsByIdsAsync(user.CurrentContext.AccountHierarchy, viewedNotSavedListingIds, fields, ElasticSearchType.Listings);
 						var listingESList = new Tuple<IEnumerable<ListingES>, int>(Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1), listingESInfoList.Item2);
 
 						foreach (var listing in listingESList.Item1)
@@ -1799,13 +1799,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return status;
 		}
 
-		public async Task<bool> ReassignLeadAsync(int idLead, string idAgent, string comments, bool shouldNotifyAgentByEmail, int? idAppUserCityRealtyMember = null)
+		public async Task<bool> ReassignLeadAsync(int idLead, string idAgent, string comments,
+			bool shouldNotifyAgentByEmail, int? idAppUserCityRealtyMember = null,
+			int? idAppUserClearingCenterMember = null)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			bool status =
-						await
-							_contactsDAL.ReassignLeadAsync(user.CurrentContext.IdAppUserContext, idLead, idAgent, comments, shouldNotifyAgentByEmail, idAppUserCityRealtyMember) > 0;
-			return status;
+			return await _contactsDAL.ReassignLeadAsync(user.CurrentContext.IdAppUserContext, idLead, idAgent, comments,
+				shouldNotifyAgentByEmail, idAppUserCityRealtyMember, idAppUserClearingCenterMember) > 0;
 		}
 
 		public async Task ReassignLeadESAsync(Contact contact)

@@ -23,6 +23,10 @@
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="Configuration\IWebsiteConfigurationProvider.cs" />
+    <Compile Remove="Configuration\WebsiteConfigurationProvider.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <Reference Include="System.configuration" />
     <Reference Include="System.Security" />
     <Reference Include="System.Web" />
