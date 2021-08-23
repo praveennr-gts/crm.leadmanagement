@@ -353,6 +353,8 @@ BEGIN
 			SELECT DISTINCT a.idcontact
 				,a.PrimaryEmail
 				,a.IdAgent
+				,a.FirstName
+				,a.LastName
 			INTO #ContactExists_Update
 			FROM CTE2 a
 			LEFT JOIN CTE b ON LTRIM(RTRIM(ISNULL(a.FirstName, ''))) = LTRIM(RTRIM(ISNULL(b.FirstName, '')))
@@ -365,8 +367,10 @@ BEGIN
 			SET CT.IdContact = CEU.IdContact
 				,CT.ActionType = 'UPDATE'
 			FROM #Contacts CT
-			INNER JOIN #ContactExists_Update CEU ON CT.ContactEmails = CEU.PrimaryEmail
+			INNER JOIN #ContactExists_Update CEU ON ISNULL(CT.ContactEmails, '') = ISNULL(CEU.PrimaryEmail, '')
 				AND CT.Idagent = CEU.IdAgent
+				AND ISNULL(CT.FirstName, '') = ISNULL(CEU.FirstName, '')
+				AND ISNULL(CT.LastName, '') = ISNULL(CEU.LastName, '')
 		END
 		ELSE
 		BEGIN
@@ -432,7 +436,7 @@ BEGIN
 			,Notes
 			,IdContactStatus
 			,AccountHierarchy
-			,PrimaryEmail
+			,ISNULL(PrimaryEmail, '')
 		FROM #Contacts
 		WHERE IdContact IS NULL
 
@@ -971,10 +975,10 @@ BEGIN
 		SELECT Idcontact
 			,Address1
 			,Address2
-			,City
+			,ISNULL(City, '')
 			,STATE
 			,Zip
-			,Country
+			,ISNULL(Country, '')
 		FROM #Contacts
 		WHERE ISNULL(Address1, '') <> ''
 			OR ISNULL(Address2, '') <> ''
@@ -992,12 +996,14 @@ BEGIN
 		FROM #Contacts C
 		CROSS APPLY dbo.Split(IdContactType, '^') F
 		INNER JOIN Configuration_Website_ContactTypes CW WITH (NOLOCK) ON CW.IdContactType = F.[Value]
-			AND CW.IdWebsite IN (@IdWebsite_ContactType,0)
+			AND CW.IdWebsite IN (
+				@IdWebsite_ContactType
+				,0
+				)
 			AND CW.[Enabled] = 1
 		WHERE ISNUMERIC(F.[Value]) = 1
 
 		---Insert the contacttype as Undefined for empty ContactType
-		
 		IF EXISTS (
 				SELECT TOP 1 1
 				FROM #Contacts
@@ -1011,7 +1017,10 @@ BEGIN
 			FROM Contact_ContactTypes CCT WITH (NOLOCK)
 			INNER JOIN #Contacts C ON CCT.[NAME] = 'undefined'
 			LEFT JOIN ContactTypes CT WITH (NOLOCK) ON C.IdContact = CT.IdContact
-			INNER JOIN Configuration_Website_ContactTypes CWC WITH (NOLOCK) ON CWC.IdWebsite IN (@IdWebsite_ContactType,0)
+			INNER JOIN Configuration_Website_ContactTypes CWC WITH (NOLOCK) ON CWC.IdWebsite IN (
+					@IdWebsite_ContactType
+					,0
+					)
 				AND CWC.[Enabled] = 1
 				AND CCT.IdContactType = CWC.IdContactType
 			WHERE ISNULL(C.IdContactType, '') = ''
@@ -1033,9 +1042,7 @@ BEGIN
 			END
 		END
 
-
 		----- Undefined ContactType should assign to mismatched ContactType and create a new tag for the mismatch contacttype
-
 		DECLARE @IdnotificationType INT
 			,@MismatchedTags nvarchartvp
 			,@CombinedTags VARCHAR(MAX)
@@ -1155,7 +1162,6 @@ BEGIN
 		END
 
 		-----------------------------------------------------------------------------------------------------------------------------------
-
 		INSERT INTO dbo.[Lead] (
 			IdWebsite
 			,IdContact
@@ -1195,7 +1201,6 @@ BEGIN
 				C.AutoConvertToLead = 1
 				OR @ConvertToLead = 1
 				)
-		
 
 		UPDATE CP
 		SET CP.ResidentialBudget = ISNULL(C.ResidentialBudget, CP.ResidentialBudget)
@@ -1531,6 +1536,7 @@ BEGIN
 	END CATCH
 END
 GO
+
 GRANT EXEC
 	ON [usp_CRM_UploadContact]
 	TO CRM
