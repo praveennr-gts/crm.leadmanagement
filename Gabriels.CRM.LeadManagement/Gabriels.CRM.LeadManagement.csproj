@@ -265,8 +265,6 @@
     <Compile Include="InternalClasses\MassEmail.cs" />
     <Compile Include="InternalClasses\NotificationController.cs" />
     <Compile Include="InternalClasses\PropertyWebsite.cs" />
-    <Compile Include="InternalClasses\ReportController.cs" />
-    <Compile Include="InternalClasses\ReportData.cs" />
     <Compile Include="InternalClasses\Template.cs" />
     <Compile Include="InternalClasses\TemplateController.cs" />
     <Compile Include="InternalClasses\WidgetConfig.cs" />
