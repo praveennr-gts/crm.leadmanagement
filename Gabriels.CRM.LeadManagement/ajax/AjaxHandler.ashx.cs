@@ -50,7 +50,7 @@ namespace LeadManagement.ajax
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException("Casting ActionParams", ex));
+				ExceptionLogger.LogException(new CRMException($"Casting ActionParams - Action:{context.Request["action"]} - Params - {context.Request["params"]}", ex));
 			}
 
 			// get page action

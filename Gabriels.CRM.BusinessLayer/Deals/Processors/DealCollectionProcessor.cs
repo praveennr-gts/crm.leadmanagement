@@ -66,19 +66,6 @@ namespace Gabriels.CRM.BusinessLayer.Deals.Processors
 						? "#"
 						: $"/ListingDetail/{deal.IdListing}";
 
-				switch (deal.IdDealSide)
-				{
-					case 1:
-						deal.DealSide = "Buy";
-						break;
-					case 2:
-						deal.DealSide = "List";
-						break;
-					case 3:
-						deal.DealSide = "Both";
-						break;
-				}
-
 				if (deal.IdContact > 0 && contactInfoCollection.Any())
 				{
 					var leadContactData = Mapper.Map<Contact>(contactInfoCollection.ToList()

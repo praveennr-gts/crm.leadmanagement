@@ -701,7 +701,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			return await GetListingsAsync(queryContainer, fields, elasticSearchType, recordsFrom, size, orderBy, orderAscending, excludeFields);
 		}
 
-		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetRecordsByIdsAsync(string accountHierarchy,
+		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetESRecordsByIdsAsync(string accountHierarchy,
 			string[] ids, string[] fields, ElasticSearchType elasticSearchType)
 		{
 			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType) || ids == null || ids.Length == 0)
@@ -798,6 +798,12 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			var queryContainer = _listingSearchFilterProvider.GetRandomRecordFilter(accountHierarchy);
 			var results = await GetListingsAsync(queryContainer, new[] {"account"}, ElasticSearchType.Listings, 0, 1);
 			return results.Item2 > 0 ? results.Item1.FirstOrDefault() : new ListingESInfo();
+		}
+
+		public async Task<RecordDataInfo> GetRecordsByIdsAsync(string idRecord)
+		{
+			return await QueryFirstOrDefaultAsync<RecordDataInfo>("usp_CRM_GetRecordDataById",
+				new { IdRecord = idRecord });
 		}
 
 		private async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsAsync(
