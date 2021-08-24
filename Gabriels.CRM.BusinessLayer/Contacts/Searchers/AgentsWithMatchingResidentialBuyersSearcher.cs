@@ -127,7 +127,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				"addresses.zip", "price", "features.bedrooms", "features.baths"
 			};
 
-			var listingESList = await _listingsBL.GetRecordsByIdsAsync(null, new[] {idListing}, fields);
+			var listingESList = await _listingsBL.GetESRecordsByIdsAsync(null, new[] {idListing}, fields);
 			if (listingESList == null || !listingESList.Item1.ToList().Any())
 			{
 				return new List<AgentMatchingResidentialBuyers>();

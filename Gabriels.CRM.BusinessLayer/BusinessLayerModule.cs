@@ -3,7 +3,6 @@ using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Agents;
 using Gabriels.CRM.BusinessLayer.Authorization;
-using Gabriels.CRM.BusinessLayer.Billings;
 using Gabriels.CRM.BusinessLayer.Calendar;
 using Gabriels.CRM.BusinessLayer.Campaigns;
 using Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite;
@@ -126,7 +125,6 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ListingDocumentsBL>().As<IListingDocumentsBL>();
 			builder.RegisterType<ListingNotesBL>().As<IListingNotesBL>();
 			builder.RegisterType<CalendarBL>().As<ICalendarBL>();
-			builder.RegisterType<BillingBL>().As<IBillingBL>();
 			builder.RegisterType<MarketingMattersBL>().As<IMarketingMattersBL>();
 			builder.RegisterType<LeadRoutingBL>().As<ILeadRoutingBL>();
 			builder.RegisterType<LeadRoutingUpdateConfigBL>().As<ILeadRoutingUpdateConfigBL>();
