@@ -59,7 +59,7 @@ BEGIN
 		,ListingPrice = ISNULL(@ListingPrice, ListingPrice)
 		,MLSId = ISNULL(@MLSId, MLSId)
 		,ContractPrice = ISNULL(@ContractPrice, ContractPrice)
-		,ClosingDate = ISNULL(@ClosingDate, ClosingDate)
+		,ClosingDate = @ClosingDate
 		,IdDealSide = ISNULL(@IdDealSide, IdDealSide)
 		,IdAgentBuy = ISNULL(CASE 
 				WHEN @IdAgentBuy = ''

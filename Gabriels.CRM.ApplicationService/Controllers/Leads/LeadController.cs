@@ -205,8 +205,9 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				IsFromMobileApp = requestUserAgent?.Contains(RequestKeys.GtsMobileAppUserAgent) ?? false
 			};
 
-			lead.IdLeadType = string.IsNullOrEmpty(requestQueryString[RequestKeys.IdLeadType]) ? (int?)null : Convert.ToInt32(requestQueryString[RequestKeys.IdLeadType]);
+			lead.IdLeadType = !string.IsNullOrEmpty(requestQueryString[RequestKeys.IdLeadType]) ? Convert.ToInt32(requestQueryString[RequestKeys.IdLeadType]) : (int?)null;
 			lead.IdRecord = requestQueryString[RequestKeys.IdRecord];
+			lead.IdAccount = !string.IsNullOrEmpty(requestQueryString[RequestKeys.IdAccount]) ? Convert.ToInt32(requestQueryString[RequestKeys.IdAccount]) : 0;
 			lead.IdUser = (requestQueryString.AllKeys.Contains(RequestKeys.IdUser)) ? Convert.ToInt32(requestQueryString[RequestKeys.IdUser]) : 0;
 			lead.IdWebsite = Convert.ToInt32(requestQueryString[RequestKeys.IdWebsite]);
 
@@ -253,7 +254,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				lead.Title = record?.AdvertiserName ?? string.Empty;
 			}
 
-			lead.IdAccount = GetIdAccount(lead.IdRecord);
+			if(lead.IdAccount == 0) lead.IdAccount = GetIdAccount(lead.IdRecord);
 
 			// put all dates into dictionary
 			lead.RequestDateTime = SetContactDateTime(requestQueryString, "|", "^");
