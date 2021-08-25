@@ -259,7 +259,7 @@ BEGIN
 				AND a.IdAccount = @IdAccount
 				)
 			) --  ...Or just messages for this specific client    
-		AND DATEDIFF(SECOND, c.DateCreated, GETDATE()) <= @MaxComparisonSeconds --3) Message sent within max interval of rules    
+		AND DATEDIFF_BIG(SECOND, c.DateCreated, GETDATE()) <= @MaxComparisonSeconds --3) Message sent within max interval of rules    
 
 	-------------------------------------------------------------------------------------------------------    
 	-- Check Against Each Spam Rule    
