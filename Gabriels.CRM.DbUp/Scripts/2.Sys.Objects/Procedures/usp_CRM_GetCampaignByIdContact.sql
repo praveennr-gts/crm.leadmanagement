@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetCampaignByIdContact] @IdContact INT
+CREATE OR ALTER  PROCEDURE [dbo].[usp_CRM_GetCampaignByIdContact] @IdContact INT
 	,@IdCampaignType INT = 10
 	,@IdAppUserContext INT = NULL
 AS
@@ -40,6 +40,18 @@ BEGIN
 	-----------------------------------------------------------------------
 	-- Campaign Details
 	-----------------------------------------------------------------------
+		SELECT IdCampaign,
+				Name,
+				IdLead,
+				Active,
+				DateCreated,
+				CreatedBy,
+				IdCampaignType
+		INTO #Campaign
+		FROM Campaign WITH(NOLOCK)
+		WHERE IdLead = @IdLead
+			AND IdCampaignType = @IdCampaignType
+			AND Active = 'Y'
 	----------------------------------------
 	-- Campaign Email Stats
 	----------------------------------------
@@ -50,7 +62,7 @@ BEGIN
 			,LastDateValidated = MAX(a.DateValidated)
 		INTO #T
 		FROM dbo.CampaignEmail a
-		INNER JOIN dbo.Campaign b ON a.IdCampaign = b.IdCampaign
+		INNER JOIN #Campaign b ON a.IdCampaign = b.IdCampaign
 		LEFT JOIN dbo.Campaign_ListingSearch c ON a.IdCampaign = c.IdCampaign
 		WHERE a.DateCreated > ISNULL(c.DateReset, '1/1/1900')
 			AND b.IdLead = @IdLead
@@ -129,6 +141,26 @@ BEGIN
 	--Note: Only return campaigns that are live and have active tasks
 	IF @IdCampaignType = 50
 	BEGIN
+
+		SELECT IdCampaign,
+				Name,
+				IdLead,
+				Active,
+				DateCreated,
+				CreatedBy,
+				IdCampaignType
+		INTO #DripCampaign
+		FROM Campaign WITH(NOLOCK)
+		WHERE IdLead = @IdLead
+			AND IdCampaignType = @IdCampaignType
+			AND Active = 'Y'
+
+		SELECT IdCampaign,
+				IdEventStatus	
+		INTO #CalendarEvent
+		FROM CalendarEvent
+		WHERE IdEventStatus = 100
+
 		SELECT DISTINCT IdCampaign = a.IdCampaign
 			,CampaignName = a.Name
 			,IdLead = b.IdLead
@@ -145,12 +177,12 @@ BEGIN
 			,CreatedBy = a.CreatedBy
 			,Active = a.Active
 		INTO #TMP_Campaign
-		FROM dbo.Campaign a
+		FROM #DripCampaign a
 		INNER JOIN dbo.Lead b ON a.IdLead = b.IdLead
 		INNER JOIN dbo.Contact c ON b.IdContact = c.IdContact
 		INNER JOIN dbo.Campaign_DripMarketing g ON a.IdCampaign = g.IdCampaign
 		INNER JOIN dbo.DripMarketingWorkflow h ON g.IdDripMarketingWorkflow = h.IdDripMarketingWorkflow
-		LEFT JOIN dbo.CalendarEvent i ON a.IdCampaign = i.IdCampaign
+		LEFT JOIN #CalendarEvent i ON a.IdCampaign = i.IdCampaign
 		LEFT JOIN dbo.Queue_DripEmail j ON a.IdCampaign = j.IdCampaign
 		WHERE a.IdLead = @IdLead
 			AND a.IdCampaignType = @IdCampaignType
@@ -172,6 +204,11 @@ BEGIN
 				)
 		ORDER BY a.Name
 
+		SELECT IdCampaign,IdDripMarketingWorkflowTask
+		INTO #DripCalendarEvent
+		FROM CalendarEvent WITH(NOLOCK)
+		WHERE ISNULL(IdDripMarketingWorkflowTask,'') <> ''
+
 		SELECT a.IdCampaign
 			,b.IdDripMarketingWorkflow
 			,COUNT(*) AS 'MaxSequence'
@@ -179,7 +216,7 @@ BEGIN
 		FROM dbo.#TMP_Campaign a
 		INNER JOIN dbo.DripMarketingWorkflow b ON a.IdDripMarketingWorkflow = b.IdDripMarketingWorkflow
 		INNER JOIN dbo.DripMarketingWorkflowtask c ON c.IdDripMarketingWorkflow = b.IdDripMarketingWorkflow
-		LEFT JOIN dbo.CalendarEvent d ON a.IdCampaign = d.IdCampaign
+		LEFT JOIN #DripCalendarEvent d ON a.IdCampaign = d.IdCampaign
 			AND d.IdDripMarketingWorkflowTask = c.IdDripMarketingWorkflowTask
 		LEFT JOIN dbo.Queue_DripEmail e ON a.IdCampaign = e.IdCampaign
 			AND e.IdDripMarketingWorkflowTask = c.IdDripMarketingWorkflowTask

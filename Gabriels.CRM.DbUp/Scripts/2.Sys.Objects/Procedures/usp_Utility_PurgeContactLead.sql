@@ -485,33 +485,6 @@ BEGIN
 			--------------------------------------------
 			-- Archive IdLead Dependencies
 			--------------------------------------------
-			INSERT INTO Archive_Billing_ContractTerms (
-				IdPurgeContact
-				,DateArchived
-				,IdLead
-				,FieldName
-				,FieldLabel
-				,FieldValue
-				,FeeSetup
-				,FeeMonthly
-				,Note
-				)
-			SELECT @IdPurgeContact
-				,GETDATE()
-				,IdLead
-				,FieldName
-				,FieldLabel
-				,FieldValue
-				,FeeSetup
-				,FeeMonthly
-				,Note
-			FROM Billing_ContractTerms a
-			WHERE EXISTS (
-					SELECT *
-					FROM #LeadsToPurge
-					WHERE IdLead = a.IdLead
-					)
-
 			INSERT INTO Archive_Deal (
 				IdPurgeContact
 				,DateArchived
@@ -1021,14 +994,6 @@ BEGIN
 			--------------------------------------------
 			-- Delete IdLead Dependencies
 			--------------------------------------------
-			DELETE a
-			FROM Billing_ContractTerms a
-			WHERE EXISTS (
-					SELECT *
-					FROM #LeadsToPurge
-					WHERE IdLead = a.IdLead
-					)
-
 			DELETE a
 			FROM Deal a
 			WHERE EXISTS (

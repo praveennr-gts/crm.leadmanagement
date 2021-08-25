@@ -2,8 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using AutoMapper;
-using FluentValidation.Internal;
-using Gabriels.CRM.BusinessLayer.Entities.Billings;
 using Gabriels.CRM.BusinessLayer.Entities.Lead;
 using Gabriels.CRM.DataAccessLayer.Entities.Lead;
 
