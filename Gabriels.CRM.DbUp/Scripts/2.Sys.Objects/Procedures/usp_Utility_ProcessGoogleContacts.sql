@@ -4,8 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR
-ALTER PROCEDURE [dbo].[usp_Utility_ProcessGoogleContacts] @SyncContacts SyncGoogleContactDataTVP READONLY
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_ProcessGoogleContacts] @SyncContacts SyncGoogleContactDataTVP READONLY
 	,@IdAppUser INT
 AS
 BEGIN
@@ -14,6 +13,8 @@ BEGIN
 		,@IdAgent VARCHAR(50)
 		,@IdAccount INT
 		,@IdAccountGroup INT
+		,@IdWebsite INT
+		,@IdContactType INT
 
 	SET NOCOUNT ON;
 
@@ -26,6 +27,31 @@ BEGIN
 		FROM dbo.vw_AppUser_AppUserContexts
 		WHERE IdAppUser = @IdAppUser
 			AND DefaultContext = 1
+
+		SELECT @IdWebsite = IdWebsite
+		FROM Cache_ParentAccounts
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND IdAccount = @IdAccount
+
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM Configuration_Website_ContactTypes
+				WHERE IdWebsite = @IdWebsite
+					AND Name = 'Undefined'
+				)
+		BEGIN
+			SELECT @IdContactType = IdContactType
+			FROM Configuration_Website_ContactTypes
+			WHERE IdWebsite = @IdWebsite
+				AND Name = 'Undefined'
+		END
+		ELSE
+		BEGIN
+			SELECT @IdContactType = IdContactType
+			FROM Configuration_Website_ContactTypes
+			WHERE IdWebsite = 0
+				AND Name = 'Undefined'
+		END
 
 		DECLARE @SyncGoogleContacts AS TABLE (
 			Action VARCHAR(20)
@@ -163,6 +189,17 @@ BEGIN
 			AND a.IdAgent = @IdAgent
 			AND a.Active = 1
 
+		UPDATE CT
+		SET CT.IdContactType = @IdContactType
+		FROM ContactTypes CT 
+		INNER JOIN Contact a ON CT.IdContact = a.IdContact
+		INNER JOIN @SyncGoogleContacts b ON a.IdContact = b.MatchedIdContact
+		WHERE b.Action = 'AddUpdate'
+			AND @GoogleSyncContactsLastSyncTimeStamp > a.DateModified
+			AND a.IdAccountGroup = @IdAccountGroup
+			AND a.IdAgent = @IdAgent
+			AND a.Active = 1
+
 		INSERT INTO ContactChangeLogs (
 			IdContact
 			,Action
@@ -235,6 +272,14 @@ BEGIN
 		FROM @SyncGoogleContactsInserted a
 		INNER JOIN @SyncGoogleContacts b ON a.ExternalSyncId = b.ExternalSyncId
 
+		INSERT INTO ContactTypes (
+			IdContact
+			,IdContactType
+			)
+		SELECT IdContact
+			,@IdContactType
+		FROM @SyncGoogleContactsInserted
+
 		UPDATE a
 		SET a.ExtraInfo = ''
 		FROM Contact a
@@ -281,7 +326,6 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
-
 GO
 
 GRANT EXEC

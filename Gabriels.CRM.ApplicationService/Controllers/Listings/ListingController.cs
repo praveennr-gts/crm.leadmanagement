@@ -139,12 +139,12 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					var multimedia = (await _listingsBL.GetListingMultimediaAsync(pocketListing.Account, pocketListing.IdListing))?.ToList();
 					if (multimedia != null && multimedia.Any())
 					{
-						var photos = multimedia.Where(p => p.Type == 1).Select(p => p.Path).ToList();
+						var photos = multimedia.Where(p => p.Type == 1).ToList();
 						if (photos.Any())
 						{
-							listing.Photos = string.Join("^", photos);
-							listing.PhotosUrlEncoded = string.Join("^", photos.Select(HttpUtility.UrlEncode));
-							listing.PhotosEnhanced = multimedia;
+							listing.Photos = string.Join("^", photos.Select(p => p.Path));
+							listing.PhotosUrlEncoded = string.Join("^", photos.Select(p => p.Path).Select(HttpUtility.UrlEncode));
+							listing.PhotosEnhanced = photos;
 						}
 
 						var virtualTours = multimedia.Where(p => p.Type == 16).Select(p => p.Path).ToArray();
@@ -177,7 +177,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					listingIds = listingIds.Select(id => id.Replace("-offline", "")).ToArray();
 				}
 
-				var listingsES = await _listingsBL.GetRecordsByIdsAsync(
+				var listingsES = await _listingsBL.GetESRecordsByIdsAsync(
 					accountHierarchy, listingIds, fields, elasticSearchType);
 				if (listingsES == null || listingsES.Item2 <= 0)
 				{
@@ -443,12 +443,12 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 							partialIdListing))?.ToList();
 						if (multimedia != null && multimedia.Any())
 						{
-							var photos = multimedia.Where(p => p.Type == 1).Select(p => p.Path).ToList();
+							var photos = multimedia.Where(p => p.Type == 1).ToList();
 							if (photos.Any())
 							{
-								listing.Photos = string.Join("^", photos);
-								listing.PhotosUrlEncoded = string.Join("^", photos.Select(HttpUtility.UrlEncode));
-								listing.PhotosEnhanced = multimedia;
+								listing.Photos = string.Join("^", photos.Select(p => p.Path));
+								listing.PhotosUrlEncoded = string.Join("^", photos.Select(p => p.Path).Select(HttpUtility.UrlEncode));
+								listing.PhotosEnhanced = photos;
 							}
 
 							var virtualTours = multimedia.Where(p => p.Type == 16).Select(p => p.Path).ToArray();

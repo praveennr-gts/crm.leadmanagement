@@ -84,66 +84,9 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="ApplicationError.html" />
-    <Content Include="Billing\billingmanager.aspx" />
     <Content Include="google5944d22e1ea96ee6.html" />
     <Content Include="healthcheck.html" />
     <Content Include="OAuth\OAuth.aspx" />
-    <Content Include="Billing\css\custom.css" />
-    <Content Include="Billing\css\foundation-icons.css" />
-    <Content Include="Billing\css\foundation.css" />
-    <Content Include="Billing\css\foundation.min.css" />
-    <Content Include="Billing\css\images\ui-bg_diagonals-thick_18_b81900_40x40.png" />
-    <Content Include="Billing\css\images\ui-bg_diagonals-thick_20_666666_40x40.png" />
-    <Content Include="Billing\css\images\ui-bg_flat_10_000000_40x100.png" />
-    <Content Include="Billing\css\images\ui-bg_glass_100_f6f6f6_1x400.png" />
-    <Content Include="Billing\css\images\ui-bg_glass_100_fdf5ce_1x400.png" />
-    <Content Include="Billing\css\images\ui-bg_glass_65_ffffff_1x400.png" />
-    <Content Include="Billing\css\images\ui-bg_gloss-wave_35_f6a828_500x100.png" />
-    <Content Include="Billing\css\images\ui-bg_highlight-soft_100_eeeeee_1x100.png" />
-    <Content Include="Billing\css\images\ui-bg_highlight-soft_75_ffe45c_1x100.png" />
-    <Content Include="Billing\css\images\ui-icons_222222_256x240.png" />
-    <Content Include="Billing\css\images\ui-icons_228ef1_256x240.png" />
-    <Content Include="Billing\css\images\ui-icons_ef8c08_256x240.png" />
-    <Content Include="Billing\css\images\ui-icons_ffd27a_256x240.png" />
-    <Content Include="Billing\css\images\ui-icons_ffffff_256x240.png" />
-    <Content Include="Billing\css\jquery-ui.css" />
-    <Content Include="Billing\css\jquery-ui.min.css" />
-    <Content Include="Billing\css\jqueryui-editable.css" />
-    <Content Include="Billing\css\normalize.css" />
-    <Content Include="Billing\fonts\Avenir\AvenirLT-Heavy.svg" />
-    <Content Include="Billing\fonts\Avenir\AvenirLT-Light.svg" />
-    <Content Include="Billing\fonts\Avenir\AvenirLT-Medium.svg" />
-    <Content Include="Billing\fonts\Avenir\AvenirLT-Roman.svg" />
-    <Content Include="Billing\fonts\icons\foundation-icons.svg" />
-    <Content Include="Billing\images\gts-logo.png" />
-    <Content Include="Billing\images\nav-divider.gif" />
-    <Content Include="Billing\images\subnav-bg.gif" />
-    <Content Include="Billing\invoice.html" />
-    <Content Include="Billing\js\foundation.min.js" />
-    <Content Include="Billing\js\foundation\foundation.abide.js" />
-    <Content Include="Billing\js\foundation\foundation.accordion.js" />
-    <Content Include="Billing\js\foundation\foundation.alert.js" />
-    <Content Include="Billing\js\foundation\foundation.clearing.js" />
-    <Content Include="Billing\js\foundation\foundation.dropdown.js" />
-    <Content Include="Billing\js\foundation\foundation.equalizer.js" />
-    <Content Include="Billing\js\foundation\foundation.interchange.js" />
-    <Content Include="Billing\js\foundation\foundation.joyride.js" />
-    <Content Include="Billing\js\foundation\foundation.js" />
-    <Content Include="Billing\js\foundation\foundation.magellan.js" />
-    <Content Include="Billing\js\foundation\foundation.offcanvas.js" />
-    <Content Include="Billing\js\foundation\foundation.orbit.js" />
-    <Content Include="Billing\js\foundation\foundation.reveal.js" />
-    <Content Include="Billing\js\foundation\foundation.slider.js" />
-    <Content Include="Billing\js\foundation\foundation.tab.js" />
-    <Content Include="Billing\js\foundation\foundation.tooltip.js" />
-    <Content Include="Billing\js\foundation\foundation.topbar.js" />
-    <Content Include="Billing\js\vendor\fastclick.js" />
-    <Content Include="Billing\js\vendor\jquery-ui.min.js" />
-    <Content Include="Billing\js\vendor\jquery.cookie.js" />
-    <Content Include="Billing\js\vendor\jquery.js" />
-    <Content Include="Billing\js\vendor\jqueryui-editable.min.js" />
-    <Content Include="Billing\js\vendor\modernizr.js" />
-    <Content Include="Billing\js\vendor\placeholder.js" />
     <Content Include="Impersonate.aspx" />
     <Content Include="Global.asax" />
     <Content Include="Scripts\jquery.signalR-2.2.2.js" />
@@ -268,13 +211,6 @@
       <DependentUpon>WorkflowsHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="Base\AjaxHandlerAuthorization.cs" />
-    <Compile Include="Billing\ajax\BillingHandler.ashx.cs">
-      <DependentUpon>BillingHandler.ashx</DependentUpon>
-    </Compile>
-    <Compile Include="Billing\billingmanager.aspx.cs">
-      <DependentUpon>billingmanager.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
     <Compile Include="ImpersonateHandler.ashx.cs">
       <DependentUpon>ImpersonateHandler.ashx</DependentUpon>
     </Compile>
@@ -329,8 +265,6 @@
     <Compile Include="InternalClasses\MassEmail.cs" />
     <Compile Include="InternalClasses\NotificationController.cs" />
     <Compile Include="InternalClasses\PropertyWebsite.cs" />
-    <Compile Include="InternalClasses\ReportController.cs" />
-    <Compile Include="InternalClasses\ReportData.cs" />
     <Compile Include="InternalClasses\Template.cs" />
     <Compile Include="InternalClasses\TemplateController.cs" />
     <Compile Include="InternalClasses\WidgetConfig.cs" />
@@ -386,7 +320,6 @@
     <Compile Include="Utilities\ApplicationUserProvider.cs" />
     <Compile Include="Utilities\AuthenticatedUser.cs" />
     <Compile Include="Utilities\AuthenticationManager.cs" />
-    <Compile Include="Utilities\DBHelperSQL.cs" />
     <Compile Include="Utilities\FeatureConfiguration.cs" />
     <Compile Include="Utilities\LeadManagementHelper.cs" />
     <Compile Include="Utilities\MailUtility.cs" />
@@ -422,7 +355,6 @@
     <Content Include="ajax\LeadsHandler.ashx" />
     <Content Include="ajax\UtilityHandler.ashx" />
     <Content Include="ajax\ProjectsHandler.ashx" />
-    <Content Include="Billing\ajax\BillingHandler.ashx" />
     <Content Include="ajax\ReportsHandler.ashx" />
     <Content Include="ajax\ServiceProvidersHandler.ashx" />
     <Content Include="ajax\PrintOrdersHandler.ashx" />
@@ -437,21 +369,6 @@
     <Content Include="ajax\WorkflowsHandler.ashx" />
     <Content Include="ajax\StripePaymentsHandler.ashx" />
     <Content Include=".well-known\microsoft-identity-association.json" />
-    <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
-    <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
-    <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />
-    <None Include="Billing\fonts\Avenir\AvenirLT-Light.eot" />
-    <None Include="Billing\fonts\Avenir\AvenirLT-Light.ttf" />
-    <None Include="Billing\fonts\Avenir\AvenirLT-Light.woff" />
-    <None Include="Billing\fonts\Avenir\AvenirLT-Medium.eot" />
-    <None Include="Billing\fonts\Avenir\AvenirLT-Medium.ttf" />
-    <None Include="Billing\fonts\Avenir\AvenirLT-Medium.woff" />
-    <None Include="Billing\fonts\Avenir\AvenirLT-Roman.eot" />
-    <None Include="Billing\fonts\Avenir\AvenirLT-Roman.ttf" />
-    <None Include="Billing\fonts\Avenir\AvenirLT-Roman.woff" />
-    <None Include="Billing\fonts\icons\foundation-icons.eot" />
-    <None Include="Billing\fonts\icons\foundation-icons.ttf" />
-    <None Include="Billing\fonts\icons\foundation-icons.woff" />
     <Content Include="log4net.config" />
     <Content Include="ImpersonateHandler.ashx" />
     <None Include="Properties\PublishProfiles\Local Export.pubxml" />

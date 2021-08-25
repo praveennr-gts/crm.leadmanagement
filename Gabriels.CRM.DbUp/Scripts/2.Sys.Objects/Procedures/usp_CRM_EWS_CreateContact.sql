@@ -149,9 +149,25 @@ BEGIN
 					,1
 			END
 
-			SELECT @IdContactType = IdContactType
-			FROM Contact_ContactTypes WITH (NOLOCK)
-			WHERE NAME = 'Residential Buyer'
+			IF EXISTS (
+				SELECT TOP 1 1
+				FROM Configuration_Website_ContactTypes
+				WHERE IdWebsite = @IdWebsite
+					AND Name = 'Undefined'
+				)
+			BEGIN
+				SELECT @IdContactType = IdContactType
+				FROM Configuration_Website_ContactTypes
+				WHERE IdWebsite = @IdWebsite
+					AND Name = 'Undefined'
+			END
+			ELSE
+			BEGIN
+				SELECT @IdContactType = IdContactType
+				FROM Configuration_Website_ContactTypes
+				WHERE IdWebsite = 0
+					AND Name = 'Undefined'
+			END
 
 			INSERT INTO dbo.Lead (
 				IdWebsite

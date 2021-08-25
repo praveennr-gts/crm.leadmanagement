@@ -14,6 +14,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_ReassignLead] @IdLead INT
 	,@IdAppUserContext INT = NULL
 	,@IdContact INT = NULL
 	,@IdAppUserCityRealtyMember INT = NULL
+	,@IdAppUserClearingCenterMember INT = NULL
 AS
 BEGIN
 
