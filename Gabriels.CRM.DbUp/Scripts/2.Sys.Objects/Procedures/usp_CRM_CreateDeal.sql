@@ -25,7 +25,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateDeal] @IdAppUser INT = NULL
 	,@PaidDate DATETIME = NULL
 	,@StartDate DATETIME = NULL
 	,@ReferralAmount MONEY = NULL
-	,@ReferralRate DECIMAL(4, 2) = NULL
+	,@ReferralRate DECIMAL(5, 2) = NULL
 AS
 BEGIN
 	DECLARE @IdDeal INT
