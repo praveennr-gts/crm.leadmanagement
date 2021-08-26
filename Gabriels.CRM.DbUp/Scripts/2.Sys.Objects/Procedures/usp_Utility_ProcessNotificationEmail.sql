@@ -462,7 +462,14 @@ BEGIN
 						AND @IdNotificationType = 20
 						THEN bo.NotificationEmail + ','
 					ELSE ''
-					END, '') + COALESCE(dbo.udf_Customization_GetAgentNotificationEmail(c.IdContact, @IdNotificationType), CASE WHEN (c.IdAccountgroup = 10 AND c.IdAccount = 696) THEN NULLIF(g.NotificationEmail,'') ELSE NULLIF(d.AgentEmail, '') END, CASE 
+					END, '') + COALESCE(dbo.udf_Customization_GetAgentNotificationEmail(c.IdContact, @IdNotificationType), CASE 
+					WHEN (
+							c.IdAccountgroup = 10
+							AND c.IdAccount = 696
+							)
+						THEN NULLIF(g.NotificationEmail, '')
+					ELSE NULLIF(d.AgentEmail, '')
+					END, CASE 
 					WHEN c.IdAccountGroup = 514
 						AND ISNULL(b.LeadFlag, '') <> 'Company Lead'
 						THEN ''
@@ -921,7 +928,7 @@ BEGIN
 			)
 		SELECT b.FirstName
 			,b.LastName
-			,AgentName = LTRIM(RTRIM(ISNULL(b.FirstName+' '+b.LastName,'')))
+			,AgentName = LTRIM(RTRIM(ISNULL(b.FirstName + ' ' + b.LastName, '')))
 			,b.Email AS AgentEmail
 			,c.TemplateHeaderLogo
 			,TemplateHeaderLogoDark = REPLACE(c.TemplateHeaderLogo, '/bright/', '/dark/')
@@ -996,8 +1003,12 @@ BEGIN
 			)
 		SELECT b.FirstName
 			,b.LastName
-			,CASE WHEN ISNULL(b.ContactEmail,'')<>'' AND b.IsEmailSESVerfied = 1 THEN b.ContactEmail
-				ELSE b.Email END AS AgentEmail
+			,CASE 
+				WHEN ISNULL(b.ContactEmail, '') <> ''
+					AND b.IsEmailSESVerfied = 1
+					THEN b.ContactEmail
+				ELSE b.Email
+				END AS AgentEmail
 			,c.TemplateHeaderLogo
 			,a.IdNotificationType
 			,b.IdAccountGroup
@@ -1046,8 +1057,232 @@ BEGIN
 		FROM @NotificationType_13
 	END
 
+	IF @IdNotificationType = 51
+	BEGIN
+		DECLARE @NotificationType_51 TABLE (
+			AgentName VARCHAR(255)
+			,AgentEmail VARCHAR(150)
+			,TemplateHeaderLogo VARCHAR(500)
+			,TemplateHeaderLogoDark VARCHAR(500)
+			,IdNotificationType INT
+			,IdAccountGroup INT
+			,IdAccount INT
+			,NotificationData VARCHAR(MAX)
+			,Comments VARCHAR(MAX)
+			,IdNotificationEmail INT
+			,AgentWebsiteUrl VARCHAR(500)
+			,AgentProfileUrl VARCHAR(500)
+			)
+
+		INSERT INTO @NotificationType_51 (
+			AgentName
+			,AgentEmail
+			,TemplateHeaderLogo
+			,TemplateHeaderLogoDark
+			,IdNotificationType
+			,IdAccountGroup
+			,IdAccount
+			,NotificationData
+			,Comments
+			,IdNotificationEmail
+			,AgentWebsiteUrl
+			,AgentProfileUrl
+			)
+		SELECT AgentName = LTRIM(RTRIM(ISNULL(b.FirstName + ' ' + b.LastName, '')))
+			,b.Email AS AgentEmail
+			,c.TemplateHeaderLogo
+			,TemplateHeaderLogoDark = REPLACE(c.TemplateHeaderLogo, '/bright/', '/dark/')
+			,a.IdNotificationType
+			,b.IdAccountGroup
+			,dbo.udf_CRM_GetPrimaryAccount(b.idaccountgroup, b.idaccount) AS IdAccount
+			,a.NotificationData
+			,a.Comments
+			,a.IdNotificationEmail
+			,CASE 
+				WHEN CA.AgentUrl LIKE '%http%'
+					THEN CA.AgentUrl
+				ELSE 'https://' + CA.AgentUrl + '.' + CASE 
+						WHEN d.WebsiteUrl LIKE '%www%'
+							THEN REPLACE(d.WebsiteUrl, 'www', '')
+						ELSE d.WebsiteUrl
+						END
+				END
+			,'https://' + CASE 
+				WHEN d.WebsiteUrl LIKE '%www%'
+					THEN REPLACE(d.WebsiteUrl, 'www', '')
+				ELSE d.WebsiteUrl
+				END + '/agent/' + CAST(cp.ClientIdWebSite AS VARCHAR) + '-a-' + b.IdAgent
+		FROM Queue_EmailNotification a
+		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
+			AND b.DefaultContext = 1
+		INNER JOIN Cache_Agent CA ON CA.IdAgent = B.IdAgent
+			AND CA.IdAccountGroup = b.IdAccountGroup
+		INNER JOIN Configuration_Feature c ON b.IdAccountGroup = c.IdAccountGroup
+			AND (
+				dbo.udf_CRM_GetPrimaryAccount(b.idaccountgroup, b.idaccount) = c.IdAccount
+				OR c.IdAccount = 0
+				)
+		INNER JOIN Cache_ParentAccounts cp ON b.IdAccountGroup = cp.IdAccountGroup
+			AND b.IdAccount = cp.IdAccount
+		INNER JOIN vw_CMS_WebsiteURLsPerId d ON d.IdWebsite = cp.ClientIdWebSite
+			AND d.IsDefault = 1
+		LEFT JOIN dbo.Configuration_RedisClients cr WITH (NOLOCK) ON cr.IdWebsite = cp.ClientIdWebSite
+		WHERE a.IdNotificationType = @IdNotificationType
+			AND a.ProcessStatus = (
+				SELECT IdEmailProcessStatus
+				FROM Configuration_EmailProcessStatus
+				WHERE [NAME] = 'ReadyToProcess'
+				)
+			AND cr.IdWebsite IS NULL
+
+		UPDATE a
+		SET a.ProcessStatus = 2
+		FROM Queue_EmailNotification a
+		INNER JOIN @NotificationType_51 b ON a.IdNotificationEmail = b.IdNotificationEmail
+
+		SELECT *
+		FROM @NotificationType_51
+	END
+
+	IF @IdNotificationType = 52
+	BEGIN
+		DECLARE @NotificationType_52 TABLE (
+			AgentName VARCHAR(255)
+			,AgentEmail VARCHAR(150)
+			,TemplateHeaderLogo VARCHAR(500)
+			,TemplateHeaderLogoDark VARCHAR(500)
+			,IdNotificationType INT
+			,IdAccountGroup INT
+			,IdAccount INT
+			,NotificationData VARCHAR(MAX)
+			,Comments VARCHAR(MAX)
+			,IdNotificationEmail INT
+			,PackageName VARCHAR(150)
+			)
+
+		INSERT INTO @NotificationType_52 (
+			AgentName
+			,AgentEmail
+			,TemplateHeaderLogo
+			,TemplateHeaderLogoDark
+			,IdNotificationType
+			,IdAccountGroup
+			,IdAccount
+			,NotificationData
+			,Comments
+			,IdNotificationEmail
+			,PackageName
+			)
+		SELECT AgentName = LTRIM(RTRIM(ISNULL(b.FirstName + ' ' + b.LastName, '')))
+			,b.Email AS AgentEmail
+			,c.TemplateHeaderLogo
+			,TemplateHeaderLogoDark = REPLACE(c.TemplateHeaderLogo, '/bright/', '/dark/')
+			,a.IdNotificationType
+			,b.IdAccountGroup
+			,dbo.udf_CRM_GetPrimaryAccount(b.idaccountgroup, b.idaccount) AS IdAccount
+			,a.NotificationData
+			,a.Comments
+			,a.IdNotificationEmail
+			,a.NotificationData
+		FROM Queue_EmailNotification a
+		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
+			AND b.DefaultContext = 1
+		INNER JOIN Configuration_Feature c ON b.IdAccountGroup = c.IdAccountGroup
+			AND (
+				dbo.udf_CRM_GetPrimaryAccount(b.idaccountgroup, b.idaccount) = c.IdAccount
+				OR c.IdAccount = 0
+				)
+		INNER JOIN Cache_ParentAccounts cp ON b.IdAccountGroup = cp.IdAccountGroup
+			AND b.IdAccount = cp.IdAccount
+		LEFT JOIN dbo.Configuration_RedisClients cr WITH (NOLOCK) ON cr.IdWebsite = cp.ClientIdWebSite
+		WHERE a.IdNotificationType = @IdNotificationType
+			AND a.ProcessStatus = (
+				SELECT IdEmailProcessStatus
+				FROM Configuration_EmailProcessStatus
+				WHERE [NAME] = 'ReadyToProcess'
+				)
+			AND cr.IdWebsite IS NULL
+
+		UPDATE a
+		SET a.ProcessStatus = 2
+		FROM Queue_EmailNotification a
+		INNER JOIN @NotificationType_52 b ON a.IdNotificationEmail = b.IdNotificationEmail
+
+		SELECT *
+		FROM @NotificationType_52
+	END
+
+	IF @IdNotificationType = 53
+	BEGIN
+		DECLARE @NotificationType_53 TABLE (
+			AgentName VARCHAR(255)
+			,AgentEmail VARCHAR(150)
+			,TemplateHeaderLogo VARCHAR(500)
+			,TemplateHeaderLogoDark VARCHAR(500)
+			,IdNotificationType INT
+			,IdAccountGroup INT
+			,IdAccount INT
+			,NotificationData VARCHAR(MAX)
+			,Comments VARCHAR(MAX)
+			,IdNotificationEmail INT
+			,PropertyWebsiteLink VARCHAR(500)
+			)
+
+		INSERT INTO @NotificationType_53 (
+			AgentName
+			,AgentEmail
+			,TemplateHeaderLogo
+			,TemplateHeaderLogoDark
+			,IdNotificationType
+			,IdAccountGroup
+			,IdAccount
+			,NotificationData
+			,Comments
+			,IdNotificationEmail
+			,PropertyWebsiteLink
+			)
+		SELECT AgentName = LTRIM(RTRIM(ISNULL(b.FirstName + ' ' + b.LastName, '')))
+			,b.Email AS AgentEmail
+			,c.TemplateHeaderLogo
+			,TemplateHeaderLogoDark = REPLACE(c.TemplateHeaderLogo, '/bright/', '/dark/')
+			,a.IdNotificationType
+			,b.IdAccountGroup
+			,dbo.udf_CRM_GetPrimaryAccount(b.idaccountgroup, b.idaccount) AS IdAccount
+			,a.NotificationData
+			,a.Comments
+			,a.IdNotificationEmail
+			,'https://' + P.DedicatedDomain
+		FROM Queue_EmailNotification a
+		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
+			AND b.DefaultContext = 1
+		INNER JOIN Configuration_Feature c ON b.IdAccountGroup = c.IdAccountGroup
+			AND (
+				dbo.udf_CRM_GetPrimaryAccount(b.idaccountgroup, b.idaccount) = c.IdAccount
+				OR c.IdAccount = 0
+				)
+		INNER JOIN Cache_ParentAccounts cp ON b.IdAccountGroup = cp.IdAccountGroup
+			AND b.IdAccount = cp.IdAccount
+		LEFT JOIN Listing_PropertyWebsite P ON P.IdListing = a.NotificationData
+		LEFT JOIN dbo.Configuration_RedisClients cr WITH (NOLOCK) ON cr.IdWebsite = cp.ClientIdWebSite
+		WHERE a.IdNotificationType = @IdNotificationType
+			AND a.ProcessStatus = (
+				SELECT IdEmailProcessStatus
+				FROM Configuration_EmailProcessStatus
+				WHERE [NAME] = 'ReadyToProcess'
+				)
+			AND cr.IdWebsite IS NULL
+
+		UPDATE a
+		SET a.ProcessStatus = 2
+		FROM Queue_EmailNotification a
+		INNER JOIN @NotificationType_53 b ON a.IdNotificationEmail = b.IdNotificationEmail
+
+		SELECT *
+		FROM @NotificationType_53
+	END
 END
 GO
+
 GRANT EXEC
 	ON [usp_Utility_ProcessNotificationEmail]
 	TO CRM
