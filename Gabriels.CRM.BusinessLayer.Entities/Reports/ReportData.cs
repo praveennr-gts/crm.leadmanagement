@@ -3,44 +3,15 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 
-namespace Gabriels.CRM.LeadManagement
+namespace Gabriels.CRM.BusinessLayer.Entities.Reports
 {
-	public class ReportConfig
-	{
-		#region Fields and Properties
-
-		public string[] StoredProcedureParams { get; set; }
-		public string ReportName { get; set; }
-		public string StoredProcedureName { get; set; }
-		public string ReportGroupName { get; set; }
-		public int IdReport { get; set; }
-		public bool AutoPopulate { get; set; }
-
-		public ReportConfig(DataRow Record)
-		{
-			IdReport = (Record.Table.Columns.Contains("IdReport")) ? Convert.ToInt32(Record["IdReport"]) : 0;
-			ReportName = (Record.Table.Columns.Contains("ReportName")) ? Convert.ToString(Record["ReportName"]) : "";
-			ReportGroupName = (Record.Table.Columns.Contains("ReportGroupName")) ? Convert.ToString(Record["ReportGroupName"]) : "";
-			string fields = (Record.Table.Columns.Contains("StoredProcedureParams")) ? Convert.ToString(Record["StoredProcedureParams"]) : "";
-			StoredProcedureParams = fields == "" ? new string[] { } : fields.Split(',');
-			StoredProcedureName = (Record.Table.Columns.Contains("StoredProcedureName")) ? Convert.ToString(Record["StoredProcedureName"]) : "";
-			AutoPopulate = (!Record.Table.Columns.Contains("AutoPopulate") || Record["AutoPopulate"] is DBNull) ? false : Convert.ToBoolean(Record["AutoPopulate"]);
-		}
-		public ReportConfig()
-		{
-		}
-
-		#endregion
-	}
 	public class ReportData
 	{
-		#region Fields and Properties
-
 		public string[] Columns { get; set; }
 		public string SubtotalKey { get; set; }
 		public List<string> SubtotalColumns { get; set; }
 		public List<Dictionary<string, string>> DataRows { get; set; }
-		private string[] prefix = new string[] { "TOTAL", "AVERAGE", "SUBTOTAL", "SUBTOTALKEY" };
+		private string[] prefix = { "TOTAL", "AVERAGE", "SUBTOTAL", "SUBTOTALKEY" };
 
 		public ReportData()
 		{
@@ -165,8 +136,5 @@ namespace Gabriels.CRM.LeadManagement
 			summaryRow.Add("DataRowType", "SUMMARY");
 			return summaryRow;
 		}
-
-
-		#endregion
 	}
 }

@@ -2129,7 +2129,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 	-------------------------------------------------------------------------------------------------------------------------  
 	-- Get IdLead  
 	-------------------------------------------------------------------------------------------------------------------------  
-	SELECT @IdLead AS Result
+	SELECT ISNULL(@IdLead,0) AS Result
 
 	UPDATE SaveLead_Log
 	SET IdLead = @Idlead

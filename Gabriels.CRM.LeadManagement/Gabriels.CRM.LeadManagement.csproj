@@ -265,8 +265,6 @@
     <Compile Include="InternalClasses\MassEmail.cs" />
     <Compile Include="InternalClasses\NotificationController.cs" />
     <Compile Include="InternalClasses\PropertyWebsite.cs" />
-    <Compile Include="InternalClasses\ReportController.cs" />
-    <Compile Include="InternalClasses\ReportData.cs" />
     <Compile Include="InternalClasses\Template.cs" />
     <Compile Include="InternalClasses\TemplateController.cs" />
     <Compile Include="InternalClasses\WidgetConfig.cs" />
@@ -322,7 +320,6 @@
     <Compile Include="Utilities\ApplicationUserProvider.cs" />
     <Compile Include="Utilities\AuthenticatedUser.cs" />
     <Compile Include="Utilities\AuthenticationManager.cs" />
-    <Compile Include="Utilities\DBHelperSQL.cs" />
     <Compile Include="Utilities\FeatureConfiguration.cs" />
     <Compile Include="Utilities\LeadManagementHelper.cs" />
     <Compile Include="Utilities\MailUtility.cs" />
