@@ -1095,7 +1095,7 @@ BEGIN
 			,a.IdNotificationType
 			,b.IdAccountGroup
 			,dbo.udf_CRM_GetPrimaryAccount(b.idaccountgroup, b.idaccount) AS IdAccount
-			,a.NotificationData
+			,'{}'
 			,a.Comments
 			,a.IdNotificationEmail
 			,CASE 
@@ -1180,7 +1180,7 @@ BEGIN
 			,a.IdNotificationType
 			,b.IdAccountGroup
 			,dbo.udf_CRM_GetPrimaryAccount(b.idaccountgroup, b.idaccount) AS IdAccount
-			,a.NotificationData
+			,'{}'
 			,a.Comments
 			,a.IdNotificationEmail
 			,a.NotificationData
@@ -1248,7 +1248,7 @@ BEGIN
 			,a.IdNotificationType
 			,b.IdAccountGroup
 			,dbo.udf_CRM_GetPrimaryAccount(b.idaccountgroup, b.idaccount) AS IdAccount
-			,a.NotificationData
+			,'{}'
 			,a.Comments
 			,a.IdNotificationEmail
 			,'https://' + P.DedicatedDomain
