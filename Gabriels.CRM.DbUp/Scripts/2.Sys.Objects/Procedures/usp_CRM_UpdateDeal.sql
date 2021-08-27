@@ -76,7 +76,7 @@ BEGIN
 		,IdDealStatus = ISNULL(@IdDealStatus, IdDealStatus)
 		,IdDealType = ISNULL(@IdDealType, IdDealType)
 		,PaidDate = ISNULL(@PaidDate, PaidDate)
-		,StartDate = ISNULL(@StartDate, StartDate)
+		,StartDate = @StartDate
 		,ReferralAmount = ISNULL(@ReferralAmount, ReferralAmount)
 		,ReferralRate = ISNULL(@ReferralRate, ReferralRate)
 	WHERE IdDeal = @IdDeal
