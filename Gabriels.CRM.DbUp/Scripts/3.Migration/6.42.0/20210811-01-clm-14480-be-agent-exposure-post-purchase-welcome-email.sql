@@ -40,9 +40,9 @@ VALUES
    ,''
    ,''
    ,''
-   ,'Welcome to {{velocity}}!'
+   ,'Welcome to Velocity!'
    ,'<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;color:#707070;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;font-size:12px;">
-<p>Dear {{name}}:</p>
+<p>Dear {{AgentName}}:</p>
 
 <p>Let me be the first to welcome you as a partner of CityHomes and congratulations on the purchase of your Agent Website.</p>
 
