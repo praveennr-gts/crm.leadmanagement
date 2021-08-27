@@ -25,7 +25,7 @@ BEGIN
 
 	SELECT @IdNotificationType = IdNotificationType
 	FROM NotificationType
-	WHERE [Description] = 'Post Purchase Welcome Email - Free Account/Velocity CRM Notification'
+	WHERE [Description] = 'Post Purchase Welcome Email - Velocity CRM Notification'
 
 	IF NOT EXISTS (
 			SELECT TOP 1 1
@@ -184,7 +184,7 @@ BEGIN
 			,@IdRole
 
 		EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdNotificationType
-			,@Comments = 'Post Purchase Welcome Email - Free Account/Velocity CRM Notification'
+			,@Comments = 'Post Purchase Welcome Email - Velocity CRM Notification'
 			,@IdAppUserContext = @IdAppUserContext
 			,@NotificationData = 'the Free Account'
 
