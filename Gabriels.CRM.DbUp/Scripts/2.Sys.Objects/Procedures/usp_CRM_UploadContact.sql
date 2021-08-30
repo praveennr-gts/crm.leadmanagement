@@ -554,24 +554,6 @@ BEGIN
 		INNER JOIN #Contacts C ON C.IdContact = CN.IdContact
 		WHERE C.ActionType = 'UPDATE'
 
-		INSERT INTO [Archive_ContactTag_Upload] (
-			IdNo
-			,IdContact
-			,Tag
-			,Active
-			,IdTag
-			,DateAdded
-			)
-		SELECT IdNo
-			,CT.IdContact
-			,CT.Tag
-			,CT.Active
-			,CT.IdTag
-			,@DateAdded
-		FROM ContactTag CT WITH (NOLOCK)
-		INNER JOIN #Contacts C ON C.IdContact = CT.IdContact
-		WHERE C.ActionType = 'UPDATE'
-
 		INSERT INTO [Archive_ContactPhones_Upload] (
 			IdContactPhone
 			,IdContact
@@ -671,11 +653,6 @@ BEGIN
 		FROM RenterPreference RP WITH (NOLOCK)
 		INNER JOIN #Contacts C ON C.IdContact = RP.IdContact
 		WHERE C.ActionType = 'UPDATE'
-
-		DELETE CT
-		FROM ContactTag CT
-		INNER JOIN #Contacts C ON C.IdContact = CT.IdContact
-		WHERE ISNULL(C.Tag, '') <> ''
 
 		DELETE CP
 		FROM ContactPhones CP
@@ -798,6 +775,9 @@ BEGIN
 		FROM #Tag T
 		INNER JOIN CTE M ON TagName = M.NAME
 			AND M.Id = 1
+		LEFT JOIN ContactTag C ON C.IdContact = T.IdContact
+			AND M.IdTag = C.IdTag
+		WHERE C.IdTag IS NULL
 
 		INSERT INTO ContactTag (
 			IdContact
@@ -1300,24 +1280,9 @@ BEGIN
 
 		DELETE C
 		FROM ContactTag C
-		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
-		WHERE T.ActionType = 'INSERT'
-			OR ISNULL(T.Tag, '') <> ''
-
-		INSERT INTO ContactTag (
-			IdContact
-			,IdTag
-			)
-		SELECT C.IdContact
-			,C.IdTag
-		FROM Archive_ContactTag_Upload C
-		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
-		WHERE C.DateAdded = @DateAdded
-
-		DELETE AC
-		FROM Archive_ContactTag_Upload AC
-		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
-		WHERE AC.DateAdded = @DateAdded
+		INNER JOIN #Tag T ON C.IdContact = T.IdContact
+			AND C.IdTag = T.IdTag
+		WHERE ISNULL(T.IdTag, '') <> ''
 
 		DELETE C
 		FROM ContactEmails C
