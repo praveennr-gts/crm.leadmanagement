@@ -1,4 +1,6 @@
-﻿namespace Gabriels.CRM.Common.ContextDataProvider.CookieContext
+﻿using System.Collections.Generic;
+
+namespace Gabriels.CRM.Common.ContextDataProvider.CookieContext
 {
 	public class CookieContextRemover : IContextRemover
 	{
@@ -9,6 +11,11 @@
 			System.Web.HttpContext.Current.Response.Cookies.Remove(key);
 
 			return true;
+		}
+
+		public IEnumerable<string> GetAllKeys()
+		{
+			return System.Web.HttpContext.Current.Request.Cookies.AllKeys;
 		}
 	}
 }

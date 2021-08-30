@@ -73,7 +73,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Files
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-			filesDAL.Setup(dal => dal.CreateFileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult(new UploadedFileInfo()));
+			filesDAL.Setup(dal => dal.CreateFileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult(new UploadedFileInfo()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
 			  {
@@ -97,7 +97,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Files
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-			filesDAL.Setup(dal => dal.UpdateFileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult(1));
+			filesDAL.Setup(dal => dal.UpdateFileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult(1));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
 			  {

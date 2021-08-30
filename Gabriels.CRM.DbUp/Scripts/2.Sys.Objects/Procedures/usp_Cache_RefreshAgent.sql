@@ -28,6 +28,7 @@ BEGIN
 		,AgentNameFirst
 		,AgentNameLast
 		,AgentEmail
+		,AgentEmail2
 		,AgentPhoto
 		,AgentPhonePrimary
 		,AgentPhoneOffice
@@ -57,6 +58,7 @@ BEGIN
 		,LTRIM(RTRIM(AgentNameFirst))
 		,LTRIM(RTRIM(AgentNameLast))
 		,AgentEmail
+		,AgentEmail2
 		,AgentPhoto
 		,AgentPhonePrimary
 		,AgentPhoneOffice
@@ -91,6 +93,7 @@ BEGIN
 		,AgentNameFirst
 		,AgentNameLast
 		,AgentEmail
+		,''
 		,AgentPhoto
 		,AgentPhonePrimary
 		,AgentPhoneOffice
@@ -367,6 +370,7 @@ BEGIN
 				,AgentNameFirst
 				,AgentNameLast
 				,AgentEmail
+				,AgentEmail2
 				,AgentPhoto
 				,AgentPhonePrimary
 				,AgentPhoneOffice
@@ -395,6 +399,7 @@ BEGIN
 				,AgentNameFirst
 				,AgentNameLast
 				,LOWER(LTRIM(RTRIM(AgentEmail)))
+				,LOWER(LTRIM(RTRIM(AgentEmail2)))
 				,AgentPhoto
 				,AgentPhonePrimary
 				,AgentPhoneOffice
@@ -446,6 +451,7 @@ BEGIN
 		,AgentNameFirst
 		,AgentNameLast
 		,AgentEmail
+		,AgentEmail2
 		,AgentPhoto
 		,AgentPhonePrimary
 		,AgentPhoneOffice
@@ -477,6 +483,7 @@ BEGIN
 		,a.AgentNameFirst
 		,a.AgentNameLast
 		,LOWER(LTRIM(RTRIM(a.AgentEmail)))
+		,LOWER(LTRIM(RTRIM(a.AgentEmail2)))
 		,a.AgentPhoto
 		,a.AgentPhonePrimary
 		,a.AgentPhoneOffice
@@ -722,6 +729,7 @@ BEGIN
 				,AgentNameFirst
 				,AgentNameLast
 				,AgentEmail
+				,AgentEmail2
 				,AgentPhoto
 				,AgentPhonePrimary
 				,AgentPhoneOffice
@@ -743,15 +751,15 @@ BEGIN
 				,GTSAgentId
 				,AccountHierarchy
 				,FacebookUrl
-,TwitterUrl
-,InstagramUrl
-,LinkedInUrl
-,YoutubeUrl
-,TeamName
-,AgentLogo
-,AgentPhoneHome
-,VimeoUrl
-,PinterestUrl
+                ,TwitterUrl
+                ,InstagramUrl
+                ,LinkedInUrl
+                ,YoutubeUrl
+                ,TeamName
+                ,AgentLogo
+                ,AgentPhoneHome
+                ,VimeoUrl
+                ,PinterestUrl
 			)
 			SELECT
 				AdminGroup
@@ -762,6 +770,7 @@ BEGIN
 				,AgentNameFirst
 				,AgentNameLast
 				,AgentEmail
+				,AgentEmail2
 				,AgentPhoto
 				,AgentPhonePrimary
 				,AgentPhoneOffice
@@ -783,15 +792,15 @@ BEGIN
 				,GTSAgentId
 				,AccountHierarchy
 				,FacebookUrl
-,TwitterUrl
-,InstagramUrl
-,LinkedInUrl
-,YoutubeUrl
-,TeamName
-,AgentLogo
-,AgentPhoneHome
-,VimeoUrl
-,PinterestUrl
+                ,TwitterUrl
+                ,InstagramUrl
+                ,LinkedInUrl
+                ,YoutubeUrl
+                ,TeamName
+                ,AgentLogo
+                ,AgentPhoneHome
+                ,VimeoUrl
+                ,PinterestUrl
 			FROM InternalProcessing_Agent_ContactInfo;
 
 		COMMIT TRAN
@@ -1152,7 +1161,10 @@ BEGIN
 		AND b.IsTeamLeader = 'Y'
 		AND c.DefaultContext = 1
 
-	INSERT INTO AppUser_Features
+	INSERT INTO AppUser_Features (
+		IdAppUser
+		,Features
+		)
 	SELECT Distinct a.IdAppuser
 		,'{"enableTeamLeadToViewTeamContacts":true}'
 	FROM #DETeamLeaders a

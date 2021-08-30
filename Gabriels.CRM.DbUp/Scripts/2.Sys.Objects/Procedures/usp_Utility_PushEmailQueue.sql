@@ -34,6 +34,7 @@ BEGIN
 		,@PublicAccessToken VARCHAR(500) = NULL
 		,@MinIdContact INT
 		,@MaxIdContact INT
+		,@IsEmailSESVerfied BIT
 
 	Select	@MinIdContact = MIN(IdContact),
 			@MaxIdContact = MAX(IdContact)
@@ -67,6 +68,7 @@ BEGIN
 	,@AccountName = AccountName
 	,@IdWebsite = IdWebsite
 	,@PublicAccessToken = PublicAccessToken
+	,@IsEmailSESVerfied = ISNULL(IsEmailSESVerfied,0)
 	FROM @DripContactsTVP
 	WHERE IdContact = @MinIdContact
 
@@ -520,6 +522,7 @@ BEGIN
 			,CampaignPublicAccessUrl
 			,BodyText
 			,ValidationGuid
+			,IsEmailSESVerfied
 			)
 		VALUES (''' + @FromAddress + '''' + ',' 
 		+ ISNULL('''' + @ReplyToAddress + '''', '''''') + ',' 
@@ -533,7 +536,8 @@ BEGIN
 		+ Convert(VARCHAR, @IdCampaignEmail) + ',' 
 		+ ISNULL('''' + @CampaignPublicAccessUrl + '''', '''''') + ',' 
 		+ ISNULL('''' + @BodyText + '''', '''''') + ',' 
-		+ ISNULL('''' + @ValidationGuid + '''', '''''') + 
+		+ ISNULL('''' + @ValidationGuid + '''', '''''') + ',' 
+		+ Convert(VARCHAR, @IsEmailSESVerfied) +   
 		')'
 
 		EXEC sp_executesql @Query
@@ -560,6 +564,7 @@ BEGIN
 	,@AccountName = NULL
 	,@IdWebsite = NULL
 	,@PublicAccessToken = NULL
+	,@IsEmailSESVerfied = 0
 	
 	SELECT @MinIdContact = MIN(IdContact)
 	FROM @DripContactsTVP

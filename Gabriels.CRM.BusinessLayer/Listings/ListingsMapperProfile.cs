@@ -91,7 +91,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				.ForMember(dst => dst.Amount, map => map.NullSubstitute(0))
 				.ForMember(dst => dst.Date, map => map.MapFrom(src => src.DateCreated));
 
-			CreateMap<ShowingInfo, Showing>();
+			CreateMap<ShowingInfo, Showing>()
+				.ForMember(dst => dst.IdShowing, map => map.MapFrom(src => src.IdShowingEvent));
 
 			CreateMap<MarketingRequestInfo, Entities.Listings.MarketingRequest>()
 				.ForMember(dst => dst.Designer, map => map.MapFrom(src => src.PreferredDesigner));

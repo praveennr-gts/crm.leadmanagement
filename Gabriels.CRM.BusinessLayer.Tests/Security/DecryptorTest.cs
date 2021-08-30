@@ -19,7 +19,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Security
 			var decryptor = new Decryptor();
 
 			//Act
-			var result = decryptor.DecryptString("0nlNvhSIPGwAZIP/0nmbeA==");
+			var result = decryptor.DecryptString("0nlNvhSIPGwAZIP_0nmbeA2");
 
 			//Assert
 			Assert.AreEqual(result, "test");

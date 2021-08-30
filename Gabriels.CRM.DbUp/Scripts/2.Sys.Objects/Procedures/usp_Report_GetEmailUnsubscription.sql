@@ -18,6 +18,7 @@ BEGIN
 	DECLARE @IdWebsite INT
 		,@AccountHierarchy NVARCHAR(200)
 		,@AgentExists BIT = 0
+		,@ClientIdWebsite INT
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -28,7 +29,8 @@ BEGIN
 	--------------------------------------------------------
 	-- Get Website Info
 	--------------------------------------------------------
-	SELECT @IdWebsite = ClientIdWebSite
+	SELECT @ClientIdWebsite = ClientIdWebSite
+		,@IdWebsite = IdWebsite
 		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
@@ -46,10 +48,9 @@ BEGIN
 	FROM dbo.Configuration_UnsubscribedEmails a WITH (NOLOCK)
 	LEFT JOIN Cache_Agent B WITH (NOLOCK) ON a.IdAgent = b.IdAgent
 	LEFT JOIN @IdAgent C ON C.Value = B.IdAgent
-	LEFT JOIN Configuration_CorpRegionWebsiteMapping CW ON a.IdWebsite = CW.RegionIdWebsite
 	WHERE (
 			a.IdWebsite = @IdWebsite
-			OR CW.CorpIdWebsite = @IdWebsite
+			OR a.IdWebsite = @ClientIdWebsite
 			)
 		AND (
 			B.AccountHierarchy LIKE @AccountHierarchy + '%'
@@ -73,7 +74,7 @@ BEGIN
 	INNER JOIN ContactEmails CE WITH (NOLOCK) ON CT.IdContact = CE.IdContact
 		AND CE.Email = R.Email
 		AND CE.[Primary] = 1
-	ORDER BY [Email]		
+	ORDER BY [Email]
 END
 GO
 
