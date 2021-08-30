@@ -26,7 +26,10 @@ namespace Gabriels.CRM.DataAccessLayer.Testimonials
 
 		public async Task<int> ResendTestimonialAsync(int idTestimonial)
 		{
-			return await ExecuteAsync("usp_Utility_UpdateTestimonialProcessStatus", new { IdTestimonial = idTestimonial });
+			return await ExecuteAsync("usp_Utility_UpdateTestimonialProcessStatus", new { 
+				IdTestimonial = idTestimonial,
+				ProcessStatus = 0
+			});
 		}
 	}
 }
