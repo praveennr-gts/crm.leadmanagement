@@ -21,12 +21,7 @@ BEGIN
 		,@AgentCount INT
 		,@IdRole INT
 		,@RoleName VARCHAR(100)
-		,@IdNotificationType INT
-
-	SELECT @IdNotificationType = IdNotificationType
-	FROM NotificationType
-	WHERE [Description] = 'Post Purchase Welcome Email - Velocity CRM Notification'
-
+	
 	IF NOT EXISTS (
 			SELECT TOP 1 1
 			FROM AppUser
@@ -182,11 +177,6 @@ BEGIN
 			)
 		SELECT @IdAppUserContext
 			,@IdRole
-
-		EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdNotificationType
-			,@Comments = 'Post Purchase Welcome Email - Velocity CRM Notification'
-			,@IdAppUserContext = @IdAppUserContext
-			,@NotificationData = '{}'
 
 		SELECT IdAppUser
 			,Email

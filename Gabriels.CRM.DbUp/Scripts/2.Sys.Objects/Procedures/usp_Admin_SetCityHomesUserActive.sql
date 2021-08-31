@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_Admin_SetCityHomesUserActive] @IdAppUser INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Admin_SetCityHomesUserActive] @IdAppUser INT
 AS
 BEGIN
 	UPDATE AppUser
@@ -22,6 +19,23 @@ BEGIN
 	SELECT @IdAppuser
 		,'Y'
 		,GETDATE()
+
+	DECLARE @IdNotificationType INT
+		,@IdAppUserContext INT
+
+	SELECT @IdAppUserContext = IdAppUserContext
+	FROM vw_AppUser_AppUserContexts
+	WHERE IdAppUser = @IdAppUser
+		AND DefaultContext = 1
+
+	SELECT @IdNotificationType = IdNotificationType
+	FROM NotificationType
+	WHERE [Description] = 'Post Purchase Welcome Email - Velocity CRM Notification'
+
+	EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdNotificationType
+		,@Comments = 'Post Purchase Welcome Email - Velocity CRM Notification'
+		,@IdAppUserContext = @IdAppUserContext
+		,@NotificationData = '{}'
 END
 GO
 
