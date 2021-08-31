@@ -348,6 +348,7 @@ BEGIN
 			,IdAlertType = ISNULL(a.IdAlertType, 5)
 			,IdTemplate = a.IdTemplate
 			,TemplateName = el.Name
+			,Type = @IdCampaignType
 		FROM [ext].[vw_ListingAlerts] a WITH (NOLOCK)
 		INNER JOIN Campaign cam ON a.idcampaign = cam.IdCampaign
 			AND cam.IdAccountGroup = @IdAccountGroup
