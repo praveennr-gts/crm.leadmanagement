@@ -53,7 +53,7 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 
 		Task<IEnumerable<string>> GetEmailSubjectInvalidTermsAsync();
 
-		Task<bool> UpdateEmailTemplateAsync(int idEmailTemplate, string name, int? idEmailTemplateGroup,	string defaultCC, string defaultBCC, string defaultFrom, string subject, string body, string useTemplateStudio,	string additionalData = null, string socialMediaShareImageUrl = null);
+		Task<bool> UpdateEmailTemplateAsync(int idEmailTemplate, string name, int? idEmailTemplateGroup, string defaultCC, string defaultBCC, string defaultFrom, string subject, string body, string useTemplateStudio, string additionalData = null, string socialMediaShareImageUrl = null);
 
 		Task<string> GetTemplateFooterHtmlAsync();
 
@@ -71,6 +71,14 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			string additionalData,
 			string socialMediaShareImageUrl,
 			string sourceTemplateId);
+
+		Task<bool> MoveEmailTemplateGroupAsync(string idEmailTemplates, int idEmailTemplateGroup);
+
+		Task<IEnumerable<TemplateListingSection>> GetEmailTemplateListingSectionAsync();
+
+		Task<IEnumerable<KeyValuePair<string, int>>> GetEmailTemplateGroupsAsync();		
+
+		Task<int> DeleteEmailTemplateAsync(int idEmailTemplate);
 
 	}
 }
