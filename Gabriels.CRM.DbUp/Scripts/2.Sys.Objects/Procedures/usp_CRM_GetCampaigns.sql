@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE 	OR ALTER PROCEDURE [dbo].[usp_CRM_GetCampaigns] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetCampaigns] @IdAppUserContext INT
 	,@IdCampaignType INT = 10
 	,@RecordsFrom INT = 0
 	,@RecordsTo INT = NULL
@@ -26,6 +26,7 @@ BEGIN
 		,@AccountHierarchy NVARCHAR(255)
 		,@IsSecondaryOwners BIT = 0
 		,@PartialProcessStatus INT
+		,@InProgressStatus INT
 		,@MaxAllowedRecords INT = 100
 		,@TotalCount INT
 		,@RecordType INT
@@ -57,6 +58,10 @@ BEGIN
 	SELECT @PartialProcessStatus = IdEmailProcessStatus
 	FROM Configuration_EmailProcessStatus WITH (NOLOCK)
 	WHERE [Name] = 'PartiallySent'
+
+	SELECT @InProgressStatus = IdEmailProcessStatus
+	FROM Configuration_EmailProcessStatus WITH (NOLOCK)
+	WHERE [Name] = 'InProgress'
 
 	IF @IdAccountGroup = 526
 	BEGIN
@@ -117,6 +122,7 @@ BEGIN
 		,ValidationStatus INT
 		,CNT INT
 		,LastDateValidated DATETIME
+		,DateSent DATETIME
 		)
 
 	IF @IdCampaignType = 10
@@ -144,11 +150,13 @@ BEGIN
 			,ValidationStatus
 			,CNT
 			,LastDateValidated
+			,DateSent
 			)
 		SELECT IdCampaign = a.IdCampaign
 			,ValidationStatus = a.ValidationStatus
 			,CNT = COUNT(*)
 			,LastDateValidated = MAX(a.DateValidated)
+			,DateSent = a.DateSent
 		FROM dbo.CampaignEmail a WITH (NOLOCK)
 		INNER JOIN dbo.Campaign b WITH (NOLOCK) ON a.IdCampaign = b.IdCampaign
 		INNER JOIN #T1 bb ON b.IdCampaign = bb.IdCampaign
@@ -193,6 +201,7 @@ BEGIN
 				)
 		GROUP BY a.IdCampaign
 			,a.ValidationStatus
+			,a.DateSent
 	END
 
 	IF @IdCampaignType = 1000
@@ -265,13 +274,28 @@ BEGIN
 			,ValidationStatus
 			,CNT
 			,LastDateValidated
+			,DateSent
 			)
 		SELECT IdCampaign = c.IdCampaign
 			,ValidationStatus = 0
 			,CNT = COUNT(*)
 			,LastDateValidated = MAX(a.DateValidated)
+			,DateSent = ''
 		FROM #MassEmailFilteredCampaigns c WITH (NOLOCK)
 		INNER JOIN dbo.CampaignEmail a WITH (NOLOCK) ON a.IdCampaign = c.IdCampaign
+		WHERE ISNULL(a.DateSent,'') <> ''
+		GROUP BY c.IdCampaign
+
+		UNION
+
+		SELECT IdCampaign = c.IdCampaign
+			,ValidationStatus = 2
+			,CNT = COUNT(*)
+			,LastDateValidated = MAX(a.DateValidated)
+			,DateSent = ''
+		FROM #MassEmailFilteredCampaigns c WITH (NOLOCK)
+		INNER JOIN dbo.CampaignEmail a WITH (NOLOCK) ON a.IdCampaign = c.IdCampaign
+		WHERE ISNULL(a.DateSent,'') = ''
 		GROUP BY c.IdCampaign
 		
 		UNION
@@ -280,11 +304,13 @@ BEGIN
 			,ValidationStatus = a.ValidationStatus
 			,CNT = COUNT(*)
 			,LastDateValidated = MAX(a.DateValidated)
+			,DateSent = ''
 		FROM #MassEmailFilteredCampaigns c WITH (NOLOCK)
 		INNER JOIN dbo.CampaignEmail a WITH (NOLOCK) ON a.IdCampaign = c.IdCampaign
 		WHERE a.ValidationStatus = - 1
 		GROUP BY c.IdCampaign
 			,a.ValidationStatus
+			
 		
 		UNION
 		
@@ -292,10 +318,12 @@ BEGIN
 			,ValidationStatus = a.ValidationStatus
 			,CNT = COUNT(DISTINCT a.IdCampaignEmail)
 			,LastDateValidated = MAX(a.DateLogged)
+			,DateSent = ''
 		FROM #MassEmailFilteredCampaigns c WITH (NOLOCK)
 		INNER JOIN dbo.CampaignEmailImpressions a WITH (NOLOCK) ON a.IdCampaign = c.IdCampaign
 		GROUP BY c.IdCampaign
 			,a.ValidationStatus
+			
 	END
 
 	----------------------------------------------------------------------------------------------------------------------------    
@@ -332,15 +360,15 @@ BEGIN
 		LEFT JOIN dbo.Lead b WITH (NOLOCK) ON cl.IdLead = b.IdLead
 		LEFT JOIN dbo.Contact ct WITH (NOLOCK) ON b.IdContact = ct.IdContact
 		LEFT JOIN #T c ON a.IdCampaign = c.IdCampaign
-			AND c.ValidationStatus = 0
+			AND c.ValidationStatus = 0 AND ISNULL(c.DateSent,'') <> ''
 		LEFT JOIN #T d ON a.IdCampaign = d.IdCampaign
-			AND d.ValidationStatus = 1
+			AND d.ValidationStatus = 1 AND ISNULL(c.DateSent,'') <> ''
 		LEFT JOIN #T e ON a.IdCampaign = e.IdCampaign
-			AND e.ValidationStatus = - 1
+			AND e.ValidationStatus = - 1 AND ISNULL(c.DateSent,'') <> ''
 		LEFT JOIN #T f ON a.IdCampaign = f.IdCampaign
-			AND f.ValidationStatus = 10
+			AND f.ValidationStatus = 10 AND ISNULL(c.DateSent,'') <> ''
 		LEFT JOIN #T h ON a.IdCampaign = h.IdCampaign
-			AND h.ValidationStatus = - 100
+			AND h.ValidationStatus = - 100 AND ISNULL(c.DateSent,'') <> ''
 		LEFT JOIN dbo.vw_AppUser_AppUserContexts AUP WITH (NOLOCK) ON a.IdAppUser = AUP.IdAppuser
 		LEFT JOIN ContactSecondaryOwners CS WITH (NOLOCK) ON CS.IdContact = ct.IdContact
 			AND @IsSecondaryOwners = 1
@@ -405,12 +433,11 @@ BEGIN
 				,EmailClicked = ISNULL(e.CNT, 0)
 				,EmailUnsubscribed = ISNULL(f.CNT, 0)
 				,ProcessStatus = CASE 
-					WHEN qd.ProcessStatus IN (
-							- 1
-							,2
-							)
-						AND C.IdCampaign IS NOT NULL
-						THEN @PartialProcessStatus
+					WHEN (C.IdCampaign IS NOT NULL AND EXISTS (SELECT TOP 1 1 FROM Queue_Email with(nolock) WHERE Idcampaign = qd.Idcampaign AND RequiresReview = 1))
+					THEN @PartialProcessStatus 
+					WHEN (Qd.ProcessStatus = 1 AND C.IdCampaign IS NOT NULL AND 
+					EXISTS (SELECT TOP 1 1 FROM dbo.CampaignEmail with(nolock) WHERE Idcampaign = qd.Idcampaign AND ISNULL(DateSent,'') = '')) 
+					THEN @InProgressStatus
 					ELSE qd.ProcessStatus
 					END
 				,ScheduledDateTime = ISNULL(CONVERT(VARCHAR, qd.ScheduledDateTime, 20), '')
@@ -554,7 +581,6 @@ BEGIN
 	END
 END
 GO
-
 GRANT EXEC
-	ON [dbo].[usp_CRM_GetCampaigns]
-	TO [crm]
+	ON [usp_CRM_GetCampaigns]
+	TO CRM

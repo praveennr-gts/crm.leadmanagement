@@ -523,6 +523,7 @@ BEGIN
 			,BodyText
 			,ValidationGuid
 			,IsEmailSESVerfied
+			,IdCampaign
 			)
 		VALUES (''' + @FromAddress + '''' + ',' 
 		+ ISNULL('''' + @ReplyToAddress + '''', '''''') + ',' 
@@ -537,7 +538,8 @@ BEGIN
 		+ ISNULL('''' + @CampaignPublicAccessUrl + '''', '''''') + ',' 
 		+ ISNULL('''' + @BodyText + '''', '''''') + ',' 
 		+ ISNULL('''' + @ValidationGuid + '''', '''''') + ',' 
-		+ Convert(VARCHAR, @IsEmailSESVerfied) +   
+		+ Convert(VARCHAR, @IsEmailSESVerfied) + ',' 
+		+ Convert(VARCHAR, @IdCampaign) +
 		')'
 
 		EXEC sp_executesql @Query

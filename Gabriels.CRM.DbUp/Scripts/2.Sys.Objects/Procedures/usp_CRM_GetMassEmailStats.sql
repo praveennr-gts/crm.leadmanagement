@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetMassEmailStats') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetMassEmailStats
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetMassEmailStats] @IdCampaign INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetMassEmailStats] @IdCampaign INT
 AS
 BEGIN
 	SELECT NULL AS ValidationStatus
@@ -16,6 +12,7 @@ BEGIN
 		,Count(*) AS 'Count'
 	FROM dbo.CampaignEmail WITH (NOLOCK)
 	WHERE IdCampaign = @IdCampaign
+	AND ISNULL(DateSent,'') <> ''
 	
 	UNION
 	
@@ -25,6 +22,7 @@ BEGIN
 	FROM dbo.CampaignEmail WITH (NOLOCK)
 	WHERE IdCampaign = @IdCampaign
 		AND ValidationStatus <= 0
+		AND ISNULL(DateSent,'') <> ''
 	GROUP BY ValidationStatus
 	
 	UNION
@@ -42,9 +40,18 @@ BEGIN
 		GROUP BY ValidationStatus
 		) b ON a.IdValidationStatus = b.ValidationStatus
 	WHERE ISNULL(a.IdValidationStatus, 0) > 0
+
+	UNION
+
+	SELECT 2 AS ValidationStatus
+		,Count(*) AS 'ImpressionCount'
+		,Count(*) AS 'Count'
+	FROM dbo.CampaignEmail WITH (NOLOCK)
+	WHERE IdCampaign = @IdCampaign
+	AND ISNULL(DateSent,'') = ''
+
 END
 GO
-
 GRANT EXEC
-	ON [dbo].usp_CRM_GetMassEmailStats
-	TO [crm]
+	ON [usp_CRM_GetMassEmailStats]
+	TO CRM
