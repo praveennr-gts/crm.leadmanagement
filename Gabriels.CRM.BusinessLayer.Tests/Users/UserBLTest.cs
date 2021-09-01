@@ -76,7 +76,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Users
 		[Test]
 		public async Task Test_SetCityHomesUserActiveAsync()
 		{
-			_userDAL.Setup(dal => dal.SetCityHomesUserActiveAsync(It.IsAny<int>()))
+			_userDAL.Setup(dal => dal.SetCityHomesUserActiveAsync(It.IsAny<int>(), It.IsAny<string>()))
 				.Returns(Task.FromResult(1));
 
 			//Act
