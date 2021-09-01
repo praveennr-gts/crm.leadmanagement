@@ -80,7 +80,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Users
 				.Returns(Task.FromResult(1));
 
 			//Act
-			var result = await _userBL.SetCityHomesUserActiveAsync(It.IsAny<int>());
+			var result = await _userBL.SetCityHomesUserActiveAsync(It.IsAny<int>(), It.IsAny<string>());
 
 			//Assert
 			Assert.IsTrue(result);
