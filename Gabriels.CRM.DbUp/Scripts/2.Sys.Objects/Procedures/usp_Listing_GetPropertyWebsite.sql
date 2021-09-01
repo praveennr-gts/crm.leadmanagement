@@ -27,7 +27,7 @@ BEGIN
 		WHERE IdLIsting = @IdListing
 		ORDER BY IdRequest DESC
 		) b ON a.IdListing = b.IdListing
-	WHERE REPLACE(a.IdListing, '-offline', '') = @IdListing
+	WHERE REPLACE(a.IdListing, '-offline', '') = REPLACE(@IdListing, '-offline', '')
 		OR a.IdListing = @IdListing
 END
 

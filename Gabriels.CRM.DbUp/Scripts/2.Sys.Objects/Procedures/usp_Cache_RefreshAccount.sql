@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Cache_RefreshAccount]
+CREATE	OR ALTER PROCEDURE [dbo].[usp_Cache_RefreshAccount]
 AS
 BEGIN
 	INSERT INTO [ext].[vw_Refresh_Log] (Message)
@@ -12,15 +12,15 @@ BEGIN
 
 	SET NOCOUNT ON;
 
-	--01/05/15: CLM-676 - Removed table Cache_AccountWebsiteAssociation and added new fields to table Cache_ParentAccounts
-	--01/23/15: CLM-754 - Add agent count history
-	--04/24/15: CLM-1048 - Split portfolio refresh section into it's own SP (usp_Cache_RefreshPortfolio)	
-	--07/10/15: CLM-1252 - Added Cache_Internal_AccountWebsiteLink
-	--07/16/15: Added Cache_Listing_AreaDesc
-	--09/01/15: CLM-1405 - Add custom agent headshots for Decker Bullock agents
-	------------------------------------------------------------------------------------------------------------------------------
-	-- Account Group
-	------------------------------------------------------------------------------------------------------------------------------
+	--01/05/15: CLM-676 - Removed table Cache_AccountWebsiteAssociation and added new fields to table Cache_ParentAccounts    
+	--01/23/15: CLM-754 - Add agent count history    
+	--04/24/15: CLM-1048 - Split portfolio refresh section into it's own SP (usp_Cache_RefreshPortfolio)     
+	--07/10/15: CLM-1252 - Added Cache_Internal_AccountWebsiteLink    
+	--07/16/15: Added Cache_Listing_AreaDesc    
+	--09/01/15: CLM-1405 - Add custom agent headshots for Decker Bullock agents    
+	------------------------------------------------------------------------------------------------------------------------------    
+	-- Account Group    
+	------------------------------------------------------------------------------------------------------------------------------    
 	BEGIN TRY
 		BEGIN TRAN
 
@@ -50,7 +50,6 @@ BEGIN
 
 		UPDATE dbo.Cache_AccountGroup
 		WITH (ROWLOCK)
-
 		SET Description = 'Douglas Elliman'
 		WHERE IdAccountGroup = 520
 
@@ -66,9 +65,9 @@ BEGIN
 		RETURN
 	END CATCH
 
-	------------------------------------------------------------------------------------------------------------------------------
-	-- Website Links
-	------------------------------------------------------------------------------------------------------------------------------
+	------------------------------------------------------------------------------------------------------------------------------    
+	-- Website Links    
+	------------------------------------------------------------------------------------------------------------------------------    
 	BEGIN TRY
 		BEGIN TRAN
 
@@ -103,9 +102,9 @@ BEGIN
 		RETURN
 	END CATCH
 
-	------------------------------------------------------------------------------------------------------------------------------
-	-- Accounts LocationInfo
-	------------------------------------------------------------------------------------------------------------------------------
+	------------------------------------------------------------------------------------------------------------------------------    
+	-- Accounts LocationInfo    
+	------------------------------------------------------------------------------------------------------------------------------    
 	BEGIN TRY
 		BEGIN TRAN
 
@@ -207,12 +206,11 @@ BEGIN
 
 		RETURN
 	END CATCH
-	
-	------------------------------------------------------------------------------------------------------------------------------
-	-- Accounts Brokers_ManuallyEntered
-	------------------------------------------------------------------------------------------------------------------------------
+
+	------------------------------------------------------------------------------------------------------------------------------    
+	-- Accounts Brokers_ManuallyEntered    
+	------------------------------------------------------------------------------------------------------------------------------    
 	BEGIN TRY
-		
 		BEGIN TRAN
 
 		INSERT INTO [ext].[vw_Refresh_Log] (Message)
@@ -342,31 +340,30 @@ BEGIN
 		RETURN
 	END CATCH
 
-
-	------------------------------------------------------------------------------------------------------------------------------
-	-- Accounts
-	------------------------------------------------------------------------------------------------------------------------------
-	/*
-		Cache_ParentAccounts Field Definitions:
-			IdAccountGroup		|	Account Group ID
-			IdAccount			|	Account ID
-			AccountName			|	Account Name
-			IdParentAccount		|	Direct Parent Account
-			IdParentAccountTop	|	Account ID Associated to Primary Website
-			IdAccountPrimary	|	Primary Account ID (the account itself unless configured otherwise in Configuration_WebsitePrimaryAccount)
-			IdWebsite			|	ID of Primary Website (first website discovered traveling up the account tree, excluding specialty websites)
-			WebsiteURL			|	Primary URL of Primary Website
-		
-	*/
+	------------------------------------------------------------------------------------------------------------------------------    
+	-- Accounts    
+	------------------------------------------------------------------------------------------------------------------------------    
+	/*    
+  Cache_ParentAccounts Field Definitions:    
+   IdAccountGroup  | Account Group ID    
+   IdAccount   | Account ID    
+   AccountName   | Account Name    
+   IdParentAccount  | Direct Parent Account    
+   IdParentAccountTop | Account ID Associated to Primary Website    
+   IdAccountPrimary | Primary Account ID (the account itself unless configured otherwise in Configuration_WebsitePrimaryAccount)    
+   IdWebsite   | ID of Primary Website (first website discovered traveling up the account tree, excluding specialty websites)    
+   WebsiteURL   | Primary URL of Primary Website    
+      
+ */
 	INSERT INTO [ext].[vw_Refresh_Log] (Message)
 	VALUES ('usp_Cache_RefreshAccount - Accounts Refresh Started')
 
-	--Refreshes account hierarchy data
+	--Refreshes account hierarchy data    
 	EXEC [ext].[usp_Refresh_AccountsHierarchy];
 
 	TRUNCATE TABLE Cache_ParentAccounts_IN
 
-	--Insert accounts linked to websites (non specialty sites only)
+	--Insert accounts linked to websites (non specialty sites only)    
 	INSERT INTO Cache_ParentAccounts_IN (
 		IdAccountGroup
 		,IdAccount
@@ -403,7 +400,7 @@ BEGIN
 
 	WITH ParentAccounts
 	AS (
-		--Insert accounts not linked to websites and check if parent account is linked (non specialty sites only)
+		--Insert accounts not linked to websites and check if parent account is linked (non specialty sites only)    
 		SELECT IdAccountGroup = a.IdAccountGroup
 			,IdAccount = a.IdAccount
 			,AccountName = a.AccountName
@@ -440,10 +437,10 @@ BEGIN
 						FROM vw_CMS_SpecialtyWebsites WITH (NOLOCK)
 						)
 				)
-			
+		
 		UNION ALL
-			
-		--Keep iterating until final primary account linked to website is found (non specialty sites only)
+		
+		--Keep iterating until final primary account linked to website is found (non specialty sites only)    
 		SELECT IdAccountGroup = a.IdAccountGroup
 			,IdAccount = a.IdAccount
 			,AccountName = a.AccountName
@@ -508,7 +505,7 @@ BEGIN
 	INSERT INTO [ext].[vw_Refresh_Log] (Message)
 	VALUES ('usp_Cache_RefreshAccount - Custom Updates Started')
 
-	----TTRSIR  Account Update
+	----TTRSIR  Account Update    
 	DELETE
 	FROM Cache_ParentAccounts_IN
 	WHERE IdWebsite = 180
@@ -525,27 +522,27 @@ BEGIN
 			,82743
 			)
 
-	----CORE Account Update
+	----CORE Account Update    
 	DELETE
 	FROM Cache_ParentAccounts_IN
 	WHERE IdWebsite = 562
 		AND IdAccount = 563
 
-	--UPDATE dbo.Cache_ParentAccounts set IdAccountGroup=10 WHERE IdWebsite=279
-	--Primary account is the account itself or the config account
+	--UPDATE dbo.Cache_ParentAccounts set IdAccountGroup=10 WHERE IdWebsite=279    
+	--Primary account is the account itself or the config account    
 	UPDATE a
 	SET IdAccountPrimary = ISNULL(b.IdAccountPrimary, a.IdAccount)
 	FROM Cache_ParentAccounts_IN a WITH (ROWLOCK)
 	LEFT JOIN Configuration_WebsitePrimaryAccount b ON a.IdWebsite = b.IdWebsite
 
-	--Get Primary Website URL
+	--Get Primary Website URL    
 	UPDATE a
 	SET WebsiteURL = b.WebsiteUrl
 	FROM Cache_ParentAccounts_IN a WITH (ROWLOCK)
 	INNER JOIN vw_CMS_WebsiteURLsPerId b WITH (NOLOCK) ON a.IdWebsite = b.IdWebsite
 	WHERE b.IsDefault = 1
 
-	--Override Website URL for DE
+	--Override Website URL for DE    
 	UPDATE Cache_ParentAccounts_IN
 	WITH (ROWLOCK)
 	SET WebsiteURL = 'www.elliman.com'
@@ -574,13 +571,13 @@ BEGIN
 	INSERT INTO [ext].[vw_Refresh_Log] (Message)
 	VALUES ('usp_Cache_RefreshAccount - Contact Info Update Started')
 
-	----Get Contact Info
+	----Get Contact Info    
 	UPDATE a
 	SET AccountLogo = NULLIF(b.AccountLogo, '')
 		,PrimaryContactEmail = NULLIF(c.PrimaryContactEmail, '')
 		,PrimaryContactPhone1 = ISNULL(c.PrimaryContactPhone1, ISNULL(bm.BrokerPhonePrimary, ''))
 		,PrimaryContactPhone2 = NULLIF(c.PrimaryContactPhone2, '')
-		,LocalSiteURL = ISNULL(bm.LocalSiteURL,'')
+		,LocalSiteURL = ISNULL(bm.LocalSiteURL, '')
 	FROM dbo.Cache_ParentAccounts_IN a WITH (NOLOCK)
 	LEFT JOIN dbo.vw_Admin_Accounts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
@@ -589,7 +586,7 @@ BEGIN
 	LEFT JOIN Brokers_ManuallyEntered bm WITH (NOLOCK) ON a.IdAccount = bm.IdAccount
 		AND a.IdAccountGroup = bm.IdAccountGroup
 
-	--Apply Account Name Change for SIR Corp IdAccoungGroup = 10 / IdAccount = 11
+	--Apply Account Name Change for SIR Corp IdAccoungGroup = 10 / IdAccount = 11    
 	UPDATE Cache_ParentAccounts_IN
 	WITH (ROWLOCK)
 	SET AccountName = 'Sotheby''s International Realty'
@@ -602,7 +599,7 @@ BEGIN
 	INSERT INTO [ext].[vw_Refresh_Log] (Message)
 	VALUES ('usp_Cache_RefreshAccount - Virtual Account Setup Started')
 
-	--Apply Account Name for Virtual Account Setup
+	--Apply Account Name for Virtual Account Setup    
 	INSERT INTO Cache_ParentAccounts_IN (
 		IdAccountGroup
 		,IdAccount
@@ -621,7 +618,7 @@ BEGIN
 		)
 	SELECT TOP 9 IdAccountGroup
 		,0
-		,--override for virtual account
+		,--override for virtual account    
 		IdParentAccount
 		,IdParentAccountTop
 		,IdAccountPrimary
@@ -644,10 +641,14 @@ BEGIN
 			FROM dbo.Cache_VirtualAccount WITH (NOLOCK)
 			WHERE IdAccount = 0
 			)
-		AND IdAccount = IdParentAccountTop -- Use top level account for virutal account information
-		AND IdWebsite = CASE WHEN IdAccountGroup = 526 THEN 526 ELSE IdWebsite END
+		AND IdAccount = IdParentAccountTop -- Use top level account for virutal account information    
+		AND IdWebsite = CASE 
+			WHEN IdAccountGroup = 526
+				THEN 526
+			ELSE IdWebsite
+			END
 
-	-- Use BrokerName Defined in Cache_VirtualAccount table for Overwrite
+	-- Use BrokerName Defined in Cache_VirtualAccount table for Overwrite    
 	UPDATE Cache_ParentAccounts_IN
 	WITH (ROWLOCK)
 	SET AccountName = b.BrokerName
@@ -661,7 +662,7 @@ BEGIN
 
 	INSERT INTO [ext].[vw_Refresh_Log] (Message)
 	VALUES ('usp_Cache_RefreshAccount - Custom Updates Started')
-		
+
 	UPDATE Cache_ParentAccounts_IN
 	WITH (ROWLOCK)
 	SET PrimaryContactEmail = 'info@todaysir.com'
@@ -680,6 +681,7 @@ BEGIN
 
 	UPDATE Cache_ParentAccounts_IN
 	WITH (ROWLOCK)
+
 	SET AccountName = 'Water Pointe Realty Group'
 	WHERE IdWebsite = 483
 		AND IdAccount = 484
@@ -691,7 +693,7 @@ BEGIN
 		,PrimaryContactPhone1 = '925.359.9600'
 	WHERE IdWebSite = 470
 
-	--Override Website URL for Decker and Dreyfus
+	--Override Website URL for Decker and Dreyfus    
 	UPDATE Cache_ParentAccounts_IN
 	WITH (ROWLOCK)
 	SET WebsiteURL = 'www.goldengatesir.com'
@@ -705,7 +707,7 @@ BEGIN
 			,561
 			)
 
-	--Override Website URL for HertiageSIR
+	--Override Website URL for HertiageSIR    
 	UPDATE Cache_ParentAccounts_IN
 	WITH (ROWLOCK)
 	SET WebsiteURL = 'www.goldengatesir.com'
@@ -770,18 +772,18 @@ BEGIN
 	INNER JOIN Configuration_AccountContactEmail B ON A.IdAccountGroup = B.IdAccountGroup
 		AND A.IdAccount = B.IdAccount
 
-	UPDATE cp SET
-		cp.AccountHierarchy = h.Hierarchy
+	UPDATE cp
+	SET cp.AccountHierarchy = h.Hierarchy
 	FROM Cache_ParentAccounts_IN cp
-		INNER JOIN
-			(SELECT 
-				a.IdAccountGroup, 
-				a.IdAccount, 
-				CAST(a.IdAccountGroup AS NVARCHAR(200)) + N'/' + STRING_AGG(CAST(b.IdAccount AS NVARCHAR(200)), N'/') AS Hierarchy
-			FROM Cache_ParentAccounts_IN a
-				CROSS APPLY dbo.[udfAdminTool_GetParentAccounts](a.IdAccountGroup, a.IdAccount) b	
-			GROUP BY a.IdAccountGroup, a.IdAccount)h
-		ON cp.IdAccountGroup = h.IdAccountGroup
+	INNER JOIN (
+		SELECT a.IdAccountGroup
+			,a.IdAccount
+			,CAST(a.IdAccountGroup AS NVARCHAR(200)) + N'/' + STRING_AGG(CAST(b.IdAccount AS NVARCHAR(200)), N'/') AS Hierarchy
+		FROM Cache_ParentAccounts_IN a
+		CROSS APPLY dbo.[udfAdminTool_GetParentAccounts](a.IdAccountGroup, a.IdAccount) b
+		GROUP BY a.IdAccountGroup
+			,a.IdAccount
+		) h ON cp.IdAccountGroup = h.IdAccountGroup
 		AND cp.IdAccount = h.IdAccount
 
 	UPDATE Cache_ParentAccounts_IN
@@ -794,10 +796,19 @@ BEGIN
 			)
 
 	UPDATE Cache_ParentAccounts_IN
+	SET localsiteURL = ISNULL(REPLACE(REPLACE(REPLACE(localsiteURL, 'http://', ''), 'https://', ''), 'www.', ''), '')
+	WHERE IdWebsite = 170
+
+	UPDATE Cache_ParentAccounts_IN
 	SET IdWebsite = 526
 	WHERE IdAccountGroup = 526
-	
-	----------------------------CLM-14004------------------------------
+
+	UPDATE Cache_ParentAccounts_IN
+	SET AccountName = 'New York City'
+	WHERE IdAccountGroup = 526
+		AND IdAccount = 787
+
+	----------------------------CLM-14004------------------------------    
 	UPDATE dbo.Cache_ParentAccounts_IN
 	SET PrimaryContactPhone1 = LTRIM(RTRIM(REPLACE(PrimaryContactPhone1, '+1', '')))
 		,PrimaryContactPhone2 = LTRIM(RTRIM(REPLACE(PrimaryContactPhone2, '+1', '')))
@@ -806,55 +817,61 @@ BEGIN
 	VALUES ('usp_Cache_RefreshAccount - Custom Updates Completed')
 
 	INSERT INTO [ext].[vw_Refresh_Log] (Message)
-		VALUES ('usp_Cache_RefreshAccount - Switch Process Started')
+	VALUES ('usp_Cache_RefreshAccount - Switch Process Started')
 
-	--Clears the OUT table to preapre it to receive the old data
+	--Clears the OUT table to preapre it to receive the old data    
 	TRUNCATE TABLE Cache_ParentAccounts_OUT;
 
 	BEGIN TRY
-		BEGIN TRAN		
+		BEGIN TRAN
 
-		--Switch the old data to OUT table
+		--Switch the old data to OUT table    
 		ALTER TABLE Cache_ParentAccounts SWITCH TO Cache_ParentAccounts_OUT;
-		
-		--Switch the new data to main table
+
+		--Switch the new data to main table    
 		ALTER TABLE Cache_ParentAccounts_IN SWITCH TO Cache_ParentAccounts;
-		
+
 		INSERT INTO [ext].[vw_Refresh_Log] (Message)
 		VALUES ('usp_Cache_RefreshAccount - Switch Process Completed')
 
 		COMMIT TRAN
 	END TRY
+
 	BEGIN CATCH
 		ROLLBACK TRAN
-		
+
 		DECLARE @ErrMsg VARCHAR(2000);
-		SET @ErrMsg = ERROR_MESSAGE()	
+
+		SET @ErrMsg = ERROR_MESSAGE()
 		SET @ErrMsg = 'Error: ' + @ErrMsg
 
 		INSERT INTO [ext].[vw_Refresh_Log] (Message)
 		SELECT @ErrMsg
-		
-		RAISERROR(@ErrMsg, 16, 1)	
+
+		RAISERROR (
+				@ErrMsg
+				,16
+				,1
+				)
 
 		RETURN
 	END CATCH
 
-	------------------------------------------------------------------------------------------------------------------------------
-	-- Account Website Link
-	------------------------------------------------------------------------------------------------------------------------------
-	--Refreshes Account Website Link data
+	------------------------------------------------------------------------------------------------------------------------------    
+	-- Account Website Link    
+	------------------------------------------------------------------------------------------------------------------------------    
+	--Refreshes Account Website Link data    
 	EXEC [ext].[usp_Refresh_InternalAWL];
-	
+
 	TRUNCATE TABLE Admin_Internal_AccountWebsiteLink;
 
 	INSERT INTO Admin_Internal_AccountWebsiteLink
 	SELECT *
-	FROM [ext].[vw_Admin_Internal_AccountWebsiteLink]		
+	FROM [ext].[vw_Admin_Internal_AccountWebsiteLink]
 
-	------------------------------------------------------------------------------------------------------------------------------
-	-- Website Hierarchy
-	------------------------------------------------------------------------------------------------------------------------------
+	------------------------------------------------------------------------------------------------------------------------------    
+	-- Website Hierarchy    
+	------------------------------------------------------------------------------------------------------------------------------    
 	TRUNCATE TABLE Cache_Websites_AccountHierarchy
 
 	INSERT INTO Cache_Websites_AccountHierarchy (
@@ -867,14 +884,18 @@ BEGIN
 	INNER JOIN Cache_ParentAccounts b ON a.IdWebSite = b.ClientIdWebSite
 		AND a.IdAccount = b.IdAccount
 
-	UPDATE Cache_Websites_AccountHierarchy SET AccountHierarchy = '526/526/1/777'  WHERE IdWebsite IN(527,612)
+	UPDATE Cache_Websites_AccountHierarchy
+	SET AccountHierarchy = '526/526/1/777'
+	WHERE IdWebsite IN (
+			527
+			,612
+			)
 
 	UPDATE CP
 	SET CP.AccountHierarchy = CW.AccountHierarchy
 	FROM Cache_ParentAccounts CP
 	INNER JOIN Cache_Websites_AccountHierarchy CW ON CP.ClientIdWebSite = CW.IdWebsite
 	WHERE CP.AccountHierarchy IS NULL
-	
 
 	INSERT INTO [ext].[vw_Refresh_Log] (Message)
 	VALUES ('usp_Cache_RefreshAccount - SP Execution Completed')
@@ -883,9 +904,8 @@ BEGIN
 	FROM [ext].[vw_Refresh_Log]
 	WHERE DATEDIFF(dd, LogDateTime, GETDATE()) > 30
 END
-
 GO
 
 GRANT EXEC
-	ON [dbo].usp_Cache_RefreshAccount
+	ON [dbo].[usp_Cache_RefreshAccount]
 	TO [crm]

@@ -197,6 +197,20 @@ BEGIN
 			)
 		SET @IsShared = 1
 
+	SELECT Idcontact
+				,Address1
+				,Address2
+				,City
+				,STATE
+				,Zip
+				,Country
+				,ROW_NUMBER() OVER (
+					PARTITION BY IdContact ORDER BY IdContactAddress
+					) AS RowNo
+			INTO #ContactAddresses
+			FROM ContactAddresses WITH (NOLOCK)
+			WHERE IdContact = @Idcontact
+
 	------------------------------------------------------------------
 	-- User Details
 	------------------------------------------------------------------
@@ -230,19 +244,19 @@ BEGIN
 			,IdLead = COALESCE(d.IdLead, e.IdLead, - 1)
 			,IdContactStatus = a.IdContactStatus
 			,SubscribedToEmails = a.SubscribedToEmails
-			,(
-				SELECT STUFF(',' + (
+			,STUFF(
+				(SELECT ',' + (
 							CASE 
 								WHEN ISNULL(IdAgent, '') <> ''
 									THEN CAST(IdAgent AS VARCHAR)
 								ELSE 'from-company'
 								END
-							), 1, 1, '')
+							)
 				FROM Configuration_UnsubscribedEmails
 				WHERE IdWebsite = @IdWebsite
 					AND Email = cee.Email
 				FOR XML PATH('')
-				) AS UnsubscribedFrom
+				),1,1,'') AS UnsubscribedFrom
 			,a.Title
 			,a.Birthday
 			,a.Anniversary
@@ -305,19 +319,7 @@ BEGIN
 		LEFT JOIN ContactPhones cp WITH (NOLOCK) ON @IsAdminMode = 0
 			AND a.IdContact = cp.IdContact
 			AND cp.[Primary] = 1
-		LEFT JOIN (
-			SELECT Idcontact
-				,Address1
-				,Address2
-				,City
-				,STATE
-				,Zip
-				,Country
-				,ROW_NUMBER() OVER (
-					PARTITION BY IdContact ORDER BY IdContactAddress
-					) AS RowNo
-			FROM ContactAddresses WITH (NOLOCK)
-			) ca ON @IsAdminMode = 0
+		LEFT JOIN #ContactAddresses ca ON @IsAdminMode = 0
 			AND a.IdContact = ca.IdContact
 			AND RowNo = 1
 		LEFT JOIN dbo.Configuration_UnsubscribedEmails CU WITH (NOLOCK) ON cee.Email = CU.Email
@@ -367,7 +369,7 @@ BEGIN
 							SELECT IdAgent
 							FROM #Cache_AgentTeamIdAgents
 							)
-						OR @IsShared = 1
+						OR (@IsShared = 1 AND @IdAgent IS NULL)
 						OR a.IdAppUserConsultant = @IdAppUser
 						OR CSO.IdContact IS NOT NULL
 						OR cou.IdContact IS NOT NULL
@@ -576,7 +578,7 @@ BEGIN
 			,@IdAppUserContext	
 
 	IF (@IsAdminMode = 0)
-		EXEC usp_CRM_GetCampaignByIdContact @IdContact
+		EXEC [usp_CRM_GetCampaignByIdContact] @IdContact
 			,50
 			,@IdAppUserContext
 

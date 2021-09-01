@@ -19,6 +19,11 @@ namespace Gabriels.CRM.BusinessLayer.Teams
 			_applicationUserProvider = applicationUserProvider;
 		}
 
+		public TeamsBL(ITeamsDAL teamsDAL)
+		{
+			_teamsDAL = teamsDAL;
+		}
+
 		public async Task<Tuple<IEnumerable<Team>, int>> GetTeamsAsync(int recordsFrom = 0, int recordsTo = 50, string searchTerm = null, string orderBy = "Name", bool orderAscending = true)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -28,6 +33,12 @@ namespace Gabriels.CRM.BusinessLayer.Teams
 			var teams = Mapper.Map<IEnumerable<Team>>(result.Item1);
 
 			return new Tuple<IEnumerable<Team>, int>(teams, result.Item2);
+		}
+
+		public async Task<IEnumerable<Agent>> GetTeamAgentsByTeamIdAsync(string idTeam)
+		{
+			var result = await _teamsDAL.GetTeamAgentsByTeamIdAsync(idTeam);
+			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 	}
 }

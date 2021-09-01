@@ -21,6 +21,9 @@ using Gabriels.CRM.BusinessLayer.Templates;
 using Gabriels.CRM.BusinessLayer.Account;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 using Gabriels.CRM.BusinessLayer.Configuration;
+using Gabriels.CRM.BusinessLayer.Lead;
+using Gabriels.CRM.BusinessLayer.Workflows;
+using Gabriels.CRM.BusinessLayer.Campaigns;
 
 namespace LeadManagement.ajax
 {
@@ -37,8 +40,11 @@ namespace LeadManagement.ajax
 		private const string UpdateDripMarketingWorkflowTask = "UpdateDripMarketingWorkflowTask";
 		private const string UpdateQueueDripEmail = "UpdateQueueDripEmail";
 		public ITemplatesBL TemplatesBL { get; set; }
+		public IWorkflowBL WorkflowBL { get; set; }
 		public IAccountBL AccountBL { get; set; }
-		
+		public ILeadBL LeadBL { get; set; }
+		public ICampaignBL CampaignBL { get; set; }
+
 		/// <inheritdoc />
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -65,7 +71,7 @@ namespace LeadManagement.ajax
 					var authToken = currentUser.Token;
 					if (idAgents.Count == 1 && currentUser.RecordType != RecordType.Agent)
 					{
-						var agentSelected = (await AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(currentUser.IdAccount, idAgents[0].Value, null, 1)).Item1;
+						var agentSelected = (await AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(currentUser.CurrentContext.IdAccount, idAgents[0].Value, null, 1)).Item1;
 
 						if (agentSelected != null && agentSelected.Any())
 						{
@@ -73,7 +79,7 @@ namespace LeadManagement.ajax
 						}
 					}
 
-					var isQuickMessage = ActionParameters.GetBoolorNull("isQuickMessage") ?? false;
+					var isQuickMessage = ActionParameters.GetBoolOrNull("isQuickMessage") ?? false;
 					var sendForApproval = !isQuickMessage &&
 										(AuthorizationManager.IsUserAuthorized(PermissionKey.AqApprovalEmail) &&
 										FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue") ||
@@ -88,7 +94,7 @@ namespace LeadManagement.ajax
 						sendForApproval = false;
 					}
 
-					if (ActionParameters.GetBoolorNull("isCrossMarketing") == true)
+					if (ActionParameters.GetBoolOrNull("isCrossMarketing") == true)
 					{
 						sendForApproval = false;
 					}
@@ -164,7 +170,7 @@ namespace LeadManagement.ajax
 								"M/d/yyyy"));
 					}
 
-					var campaignId = CampaignController.AddMassEmailCampaign(
+					var campaignId = await CampaignBL.AddMassEmailCampaignAsync(
 						campaignName, idEmailTemplate, bodyNoContactRender, subject, postToYapmo);
 					var totalRecipientsCount = ActionParameters.GetIntOrNull("totalRecipientsCount");
 
@@ -239,7 +245,7 @@ namespace LeadManagement.ajax
 							idAgents,
 							childContactsOnly,
 							authToken,
-							ActionParameters.GetBoolorNull("excludeUnengagedContacts"));
+							ActionParameters.GetBoolOrNull("excludeUnengagedContacts"));
 						result.Status = true;
 					}
 
@@ -270,7 +276,7 @@ namespace LeadManagement.ajax
 						0,
 						new List<StringValue>(),
 						true);
-					status = LeadController.SaveCustomerAccountHealthSurvey(ActionParameters.GetInt("IdLead"),
+					status = await LeadBL.SaveCustomerAccountHealthSurveyAsync(ActionParameters.GetInt("IdLead"),
 						ActionParameters.GetInt("RatingOverall"),
 						ActionParameters.GetString("CommentsOverall"),
 						ActionParameters.GetInt("RatingAffinity"),
@@ -289,59 +295,10 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case CreateDripMarketingWorkflowTask:
-				{
-					var idDripMarketingWorkflowTask = CampaignController.CreateDripMarketingWorkflowTask(
-						ActionParameters.GetInt("IdDripMarketingWorkflow"),
-						ActionParameters.GetInt("TaskType"),
-						ActionParameters.Exists("DelayUnit") ? ActionParameters.GetInt("DelayUnit") : -1,
-						ActionParameters.Exists("DelayValue") ? ActionParameters.GetInt("DelayValue") : -1,
-						ActionParameters.GetString("ScheduledDate"),
-						ActionParameters.GetString("WorkflowTaskDescription"),
-						ActionParameters.GetString("Email_Subject"),
-						ActionParameters.GetString("Email_Body"),
-						ActionParameters.GetString("CalendarEvent_Title"),
-						ActionParameters.GetString("CalendarEvent_Description"));
-
-					return new ProcessActionResult
-					{
-						Status = idDripMarketingWorkflowTask > 0,
-						Data = new {id = idDripMarketingWorkflowTask},
-						Message =
-							idDripMarketingWorkflowTask > 0
-								? "Success Creating Drip Workflow Task"
-								: "Error Creating Drip Workflow Task"
-					};
-				}
-
-				case UpdateDripMarketingWorkflowTask:
-				{
-					var statusUpdateTask = CampaignController.UpdateDripMarketingWorkflowTask(
-						ActionParameters.GetInt("IdDripMarketingWorkflow"),
-						ActionParameters.GetInt("IdDripMarketingWorkflowTask"),
-						ActionParameters.GetInt("TaskType"),
-						ActionParameters.Exists("DelayUnit") ? ActionParameters.GetInt("DelayUnit") : -1,
-						ActionParameters.Exists("DelayValue") ? ActionParameters.GetInt("DelayValue") : -1,
-						ActionParameters.GetString("ScheduledDate"),
-						ActionParameters.GetString("WorkflowTaskDescription"),
-						ActionParameters.GetString("Email_Subject"),
-						ActionParameters.GetString("Email_Body"),
-						ActionParameters.GetString("CalendarEvent_Title"),
-						ActionParameters.GetString("CalendarEvent_Description"));
-
-					return new ProcessActionResult
-					{
-						Status = statusUpdateTask,
-						Data = null,
-						Message = statusUpdateTask
-							? "Success Updating Drip Workflow Task"
-							: "Error Updating Drip Workflow Task"
-					};
-				}
 
 				case UpdateQueueDripEmail:
 				{
-					status = CampaignController.UpdateQueueDripEmail(ActionParameters.GetInt("IdDripEmail"),
+					status = await CampaignBL.UpdateQueueDripEmailAsync(ActionParameters.GetInt("IdDripEmail"),
 						ActionParameters.GetString("Subject"), ActionParameters.GetString("Body"));
 
 					return new ProcessActionResult

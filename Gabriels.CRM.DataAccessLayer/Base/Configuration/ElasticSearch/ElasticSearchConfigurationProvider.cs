@@ -1,31 +1,30 @@
-using Gabriels.CRM.BusinessLayer.Entities.DataMiddleware;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
-using Gabriels.CRM.Common.Enums;
+using Gabriels.CRM.Common.Entities.DataMiddleware;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 
 namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	public class ElasticSearchConfigurationProvider : IElasticSearchConfigurationProvider
 	{
-		private readonly IApplicationUserProvider _applicationUserProvider;
+		private readonly IClientIdWebsiteProvider _clientIdWebsiteProvider;
 		private readonly IConfigurationDAL _configurationDAL;
 		private readonly IDynamicDataProviderFactory _dynamicDataProviderFactory;
 		private const string ElasticSearchConfigurationInfoCacheKeyFormat = "ElasticSearchConfigurationInfo_{0}";
 
-		public ElasticSearchConfigurationProvider(IApplicationUserProvider applicationUserProvider,
+		public ElasticSearchConfigurationProvider(IClientIdWebsiteProvider clientIdWebsiteProvider,
 			IDynamicDataProviderFactory dynamicDataProviderFactory, IConfigurationDAL configurationDAL)
 		{
-			_applicationUserProvider = applicationUserProvider;
+			_clientIdWebsiteProvider = clientIdWebsiteProvider;
 			_dynamicDataProviderFactory = dynamicDataProviderFactory;
 			_configurationDAL = configurationDAL;
 		}
 
-		public int IdWebsite => _applicationUserProvider.GetApplicationUser()?.Website.ClientIdWebsite ?? 0;
-
-		private string CacheKey => string.Format(ElasticSearchConfigurationInfoCacheKeyFormat, IdWebsite);
+		private string CacheKey => string.Format(ElasticSearchConfigurationInfoCacheKeyFormat, _clientIdWebsiteProvider.GetClientIdWebsite());
 
 		private ElasticSearchConfigurationInfo ElasticSearchConfigurationInformation
 		{
@@ -35,7 +34,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 
 				if (configInfo == null)
 				{
-					configInfo = _configurationDAL.GetElasticSearchConfigurationInfoByIdWebsite(IdWebsite);
+					configInfo = _configurationDAL.GetElasticSearchConfigurationInfoByIdWebsite(_clientIdWebsiteProvider.GetClientIdWebsite());
 					_dynamicDataProviderFactory.StaticDataProvider[CacheKey] = configInfo;
 				}
 
@@ -77,7 +76,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 		{
 			return new ConnectionDetails
 			{
-				IdWebsite = IdWebsite,
+				IdWebsite = _clientIdWebsiteProvider.GetClientIdWebsite(),
 				Index = GetAlias(type),
 				Host = GetUri(type)
 			};

@@ -1,6 +1,4 @@
-﻿using Gabriels.CRM.BusinessLayer.Entities.Enums;
-
-namespace Gabriels.CRM.DataAccessLayer.Entities.Lead
+﻿namespace Gabriels.CRM.DataAccessLayer.Entities.Lead
 {
 	public class LatestLeadMessageInfo
 	{
@@ -13,5 +11,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Lead
 		public string IdRecord { get; set; }
 		public string DateCreated { get; set; }
 		public string PropertyLink { get; set; }
+		public string LeadAggregationSource { get; set; }
 	}
 }

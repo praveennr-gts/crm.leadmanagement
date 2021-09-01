@@ -19,8 +19,10 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
 using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Lead;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
+using Gabriels.CRM.BusinessLayer.Tags.Getters;
 
 namespace LeadManagement.ajax
 {
@@ -39,18 +41,15 @@ namespace LeadManagement.ajax
 		internal const string RequestLeadUpdate = "RequestLeadUpdate";
 		internal const string ReplyToLeadUpdateRequest = "ReplyToLeadUpdateRequest";
 
-		private const string GetLeadEmailContext = "GetLeadEmailContext";		
+		private const string GetLeadEmailContext = "GetLeadEmailContext";
 
 		private const string GetChildContacts = "GetChildContacts";
 		private const string GetContacts = "GetContacts";
 		private const string GetWizardContext = "GetWizardContext";
-		private const string GetMpsEmailById = "GetMPSEmailById";
 		private const string ReassignLead = "ReassignLead";
 		private const string UpdateContactStatus = "UpdateContactStatus";
 		private const string DeleteLeads = "DeleteLeads";
 		private const string AddLeadReferralInfo = "AddLeadReferralInfo";
-		private const string GetSmsTemplates = "GetSmsTemplates";
-		private const string ConvertPortfolioUserToLead = "ConvertPortfolioUserToLead";
 		private const string GetAgentsOnDuty = "GetAgentsOnDuty";
 		private const string GetFloorDutySchedule = "GetFloorDutySchedule";
 		private const string GetContactStatusTypeAndFlag = "GetContactStatusTypeAndFlag";
@@ -77,6 +76,7 @@ namespace LeadManagement.ajax
 		public ILeadUpdateRequestBL LeadUpdateRequestBL { get; set; }
 		public ILeadStatsBL LeadStatsBL { get; set; }
 		public ILeadBL LeadBL { get; set; }
+		public IAppUserTagsSearcher AppUserTagsGetter { get; set; }
 
 		/// <inheritdoc />
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -103,7 +103,7 @@ namespace LeadManagement.ajax
 							return new ProcessActionResult
 							{
 								Status = true,
-								Data = new {leadcontext = leadContext, user = UserController.GetRenderContext()}
+								Data = new {leadcontext = leadContext, user = await AccountBL.GetRenderContextAsync()}
 							};
 						}
 					}
@@ -213,102 +213,67 @@ namespace LeadManagement.ajax
 
 						// if we will want more control over what tags are returned for senderType single or multiple
 						// we can pass OnBehalfOfMultipleAgents = true (false is default)
-						var onBehalfOfMultipleAgents = ActionParameters.GetBoolorNull("senderTypeMultiple") ?? false;
+						var onBehalfOfMultipleAgents = ActionParameters.GetBoolOrNull("senderTypeMultiple") ?? false;
 						if (idAgents == null)
 						{
 							onBehalfOfMultipleAgents = false;
 						}
 
-						var contactTags =
-							await ContactsBL.GetContactTagsForDripAsync(idAgents, onBehalfOfMultipleAgents);
-
-						contactTags = contactTags.OrderBy(c => c.Name);
+						var contactTags = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactTag>();
+						if (AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewSendEmailContactTag }))
+						{
+							contactTags = (await AppUserTagsGetter.GetTagsWithCountForDripAsync(idAgents, onBehalfOfMultipleAgents)).OrderBy(c => c.Name).ToList();
+						}						
 
 						// get lead status
-						var contactStatuses = (await ConfigurationBL.GetContactStatusesAsync(currentUser.CurrentContext.IdAppUserContext))
-							.Select(item => new
-							{
-								Name = item.Name,
-								IdStatusGroup = item.IdContactStatus
-							});
-
-						var idEmailTemplate = ActionParameters.GetInt("idEmailTemplate");
-						var emailTemplatesAsync = idEmailTemplate > 0
-							? new[] {await TemplatesBL.GetEmailTemplateByIdAsync(idEmailTemplate)}
-							: (await TemplatesBL.GetEmailTemplatesAsync(ActionParameters.GetInt("type"),
-								ActionParameters.GetString("searchTerm"))).Item1.ToArray();
-
-						var templates = emailTemplatesAsync.Select(template => new
+						var contactStatuses = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactStatus>();
+						if (AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewSendEmailContactStatus }))
 						{
-							id = template.IdEmailTemplate,
-							name = template.Name,
-							groupId = template.IdEmailTemplateGroup
-						});
+							contactStatuses = (await ConfigurationBL.GetContactStatusesAsync(currentUser.CurrentContext.IdAppUserContext)).ToList();
+						}
 
-						// get the template groups, and build them to reference the templates
-						var templateGroups = TemplateController.GetEmailTemplateGroups().Select(
-								templateGroup => new
-								{
-									groupname = templateGroup.Key,
-									templates = templates.Where(template => template.groupId == templateGroup.Value)
-								})
-							.Where(templateGroup => templateGroup.templates.Any());
-
+						var leadTypesFromConfig = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.LeadType>();
+						if (AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewSendEmailLeadSource }))
+						{
+							leadTypesFromConfig = (await ConfigurationBL.GetLeadTypesAsync(
+							currentUser.CurrentContext.IdAccountGroup, currentUser.CurrentContext.IdAccount)).ToList();
+						}
+						var leadTypesKvp = leadTypesFromConfig.Select(t => new KeyValuePair<string, int>(t.Name, t.IdLeadType)).ToList();
+							
 						// gets the values for lead type
-						var leadTypes = UserController.GetLeadType().Select(leadType => new
+						var leadTypes = leadTypesKvp.Select(leadType => new
 						{
 							IdLeadType = leadType.Value,
 							Name = leadType.Key
 						});
 
-							// get the values for contact types
-							var contactTypeGroups = (await ContactsBL.GetContactTypesAsync(currentUser.Website.IdWebsite))
-								.Select(contactType => new
-								{
-									Name = contactType.Name,
-									IdContactType = contactType.IdContactType
-								});
-
-
-
-						// if type greater than 20
-						if (ActionParameters.GetInt("type") > 20)
+						// get the values for contact types
+						var contactTypeGroups = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>();
+						if (AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewSendEmailContactType }))
 						{
-							// build a custom group name based on type
-							string groupName;
-							if (ActionParameters.GetInt("type") == 25)
-								groupName = "Listing Marketing";
-							else if (ActionParameters.GetInt("type") == 1000)
-								groupName = "Xcelerate Library";
-							else if (ActionParameters.GetInt("type") == 1010)
-								groupName = "SIR Branding";
-							else
-								groupName = string.Empty;
-
-							// build a new collection of template groups
-							templateGroups = new[]
-							{
-								new {groupname = groupName, templates = templates.AsEnumerable()}
-							};
+							contactTypeGroups = (await ContactsBL.GetContactTypesAsync(currentUser.Website.IdWebsite)).ToList();
 						}
 
-						var tags = contactTags.ToList();
+
 						return new ProcessActionResult
 						{
 							Status = true, Message = string.Empty,
 							Data = new
 							{
-								statusgroups = contactStatuses,
-								templates,
-								templateGroups,
-								tagGroups = tags.Where(c => !c.IsPredefined).ToArray(),
-								predefinedTagGroups = tags.Where(c => c.IsPredefined).ToArray(),
+								statusgroups = contactStatuses.Select(item => new
+								{
+									Name = item.Name,
+									IdStatusGroup = item.IdContactStatus,
+									NumberOfContacts = item.NumberOfContacts
+								}),
+								tagGroups = contactTags.Where(c => !c.IsPredefined).ToArray(),
+								predefinedTagGroups = contactTags.Where(c => c.IsPredefined).ToArray(),
 								leadtypegroups = leadTypes,
-								contactTypeGroups,
-								agents = currentUser.RecordType != RecordType.Agent
-									? (await AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(currentUser.IdAccount, currentUser.IdAgent, null, 50)).Item1
-									.Select(agentData => new { agentData.IdAgent, agentData.AgentName })
-									: null
+								contactTypeGroups = contactTypeGroups.Select(contactType => new
+								{
+									Name = contactType.Name,
+									IdContactType = contactType.IdContactType
+								})
 							}
 						};
 					}
@@ -349,16 +314,6 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case GetMpsEmailById:
-				{
-					var email = LeadController.GetMPSEmailById(ActionParameters.GetInt("idEmail"));
-
-					return new ProcessActionResult
-					{
-						Status = (email != null), Data = new {logMPSEmail = email}
-					};
-				}
-
 				case ReassignLead:
 				{
 					var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
@@ -385,8 +340,9 @@ namespace LeadManagement.ajax
 								ActionParameters.GetInt("idlead"),
 								ActionParameters.GetString("idagent"),
 								ActionParameters.GetString("comments"),
-								ActionParameters.GetBoolorNull("ShouldNotifyAgentByEmail") ?? true,
-								ActionParameters.GetIntOrNull("IdAppUserCityRealtyMember"));
+								ActionParameters.GetBoolOrNull("ShouldNotifyAgentByEmail") ?? true,
+								ActionParameters.GetIntOrNull("IdAppUserCityRealtyMember"),
+								ActionParameters.GetIntOrNull("IdAppUserClearingCenterMember"));
 							var contact = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
 							await ContactsBL.ReassignLeadESAsync(contact);
 							await ContactsBL.UpdateLastActiveDateAsync(contact.IdContact);
@@ -459,36 +415,6 @@ namespace LeadManagement.ajax
 					{
 						Status = status, Message = status ? string.Empty : "Error Adding Lead Referral Info"
 					};
-				}
-
-				case GetSmsTemplates:
-				{
-					// TODO: remove API calls to this
-					break;
-				}
-
-				case ConvertPortfolioUserToLead:
-				{
-					var result = new Tuple<int, int>(-1, -1);
-					if (ActionParameters.Exists("IdUser"))
-					{
-						result = LeadController.ConvertPortfolioUserToLead(ActionParameters.GetInt("IdUser"));
-					}
-
-					if (result.Item2 > 0)
-					{
-						await ContactsBL.UpdateLastActiveDateAsync(result.Item2);
-					}
-
-					return result.Item1 > 0
-						? new ProcessActionResult
-						{
-							Status = true, Message = string.Empty, Data = new {IdLead = result.Item1}
-						}
-						: new ProcessActionResult
-						{
-							Status = false, Message = "Error", Data = null
-						};
 				}
 
 				case GetLeadRoutingList:
@@ -712,7 +638,7 @@ namespace LeadManagement.ajax
 						recordsFrom: ActionParameters.GetInt("from"),
 						recordsTo: ActionParameters.GetIntOrNull("to"),
 						orderBy: ActionParameters.GetString("orderBy"),
-						orderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false,
+						orderAscending: ActionParameters.GetBoolOrNull("orderAscending") ?? false,
 						searchTerm: ActionParameters.GetString("searchTerm"));
 					return new ProcessActionResult
 					{

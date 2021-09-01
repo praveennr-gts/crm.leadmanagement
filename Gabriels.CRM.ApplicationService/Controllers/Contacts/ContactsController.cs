@@ -154,12 +154,12 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			try
 			{
 				var applicationUser = ApplicationUserProvider.GetApplicationUser();
-				if (applicationUser?.AccountHierarchy != null)
+				if (applicationUser?.CurrentContext.AccountHierarchy != null)
 				{
 					startDate = startDate.Date;
 					endDate = endDate.Date;
 
-					var result = await ContactsApiBL.GetContactsAsync(applicationUser.AccountHierarchy, agentEmail,
+					var result = await ContactsApiBL.GetContactsAsync(applicationUser.CurrentContext.AccountHierarchy, agentEmail,
 						startDate, endDate, from, size);
 
 					var contacts = (result?.Item1 != null && result.Item1.Any()

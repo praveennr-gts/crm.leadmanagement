@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_UpdateDeal') IS NOT NULL
-	DROP PROCEDURE usp_CRM_UpdateDeal
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_UpdateDeal] @IdDeal INT
+CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateDeal] @IdDeal INT
 	,@IdLead INT = NULL
 	,@IdListing VARCHAR(50) = NULL
 	,@AddressDisplay VARCHAR(500) = NULL
@@ -16,7 +12,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateDeal] @IdDeal INT
 	,@MLSId VARCHAR(50) = NULL
 	,@ContractPrice MONEY = NULL
 	,@ClosingDate DATETIME = NULL
-	,@IdDealSide INT = NULL -- 1 For Buy, 2 For List, 3 For Both
+	,@IdDealSide INT = NULL -- 1 For Buy, 2 For List, 3 For Both  
 	,@IdsAgentBuy NVARCHARTVP READONLY
 	,@IdsAgentList NVARCHARTVP READONLY
 	,@CommissionBuy FLOAT = NULL
@@ -26,7 +22,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateDeal] @IdDeal INT
 	,@PaidDate DATETIME = NULL
 	,@StartDate DATETIME = NULL
 	,@ReferralAmount MONEY = NULL
-	,@ReferralRate DECIMAL(4, 2) = NULL
+	,@ReferralRate DECIMAL(5, 2) = NULL
 AS
 BEGIN
 	DECLARE @IdAccountGroup INT
@@ -63,16 +59,24 @@ BEGIN
 		,ListingPrice = ISNULL(@ListingPrice, ListingPrice)
 		,MLSId = ISNULL(@MLSId, MLSId)
 		,ContractPrice = ISNULL(@ContractPrice, ContractPrice)
-		,ClosingDate = ISNULL(@ClosingDate, ClosingDate)
+		,ClosingDate = @ClosingDate
 		,IdDealSide = ISNULL(@IdDealSide, IdDealSide)
-		,IdAgentBuy = ISNULL(NULLIF(@IdAgentBuy, ''), IdAgentBuy)
-		,IdAgentList = ISNULL(NULLIF(@IdAgentList, ''), IdAgentList)
+		,IdAgentBuy = ISNULL(CASE 
+				WHEN @IdAgentBuy = ''
+					THEN ''
+				ELSE @IdAgentBuy
+				END, IdAgentBuy)
+		,IdAgentList = ISNULL(CASE 
+				WHEN @IdAgentList = ''
+					THEN ''
+				ELSE @IdAgentList
+				END, IdAgentList)
 		,CommissionBuy = ISNULL(@CommissionBuy, CommissionBuy)
 		,CommissionList = ISNULL(@CommissionList, CommissionList)
 		,IdDealStatus = ISNULL(@IdDealStatus, IdDealStatus)
 		,IdDealType = ISNULL(@IdDealType, IdDealType)
 		,PaidDate = ISNULL(@PaidDate, PaidDate)
-		,StartDate = ISNULL(@StartDate, StartDate)
+		,StartDate = @StartDate
 		,ReferralAmount = ISNULL(@ReferralAmount, ReferralAmount)
 		,ReferralRate = ISNULL(@ReferralRate, ReferralRate)
 	WHERE IdDeal = @IdDeal

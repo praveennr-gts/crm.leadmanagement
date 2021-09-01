@@ -12,7 +12,6 @@ namespace Gabriels.CRM.LeadManagement
 {
     public class ContactType
     {
-        [ScriptIgnore]
         public string Action { get; set; }
 
         public int IdContactType { get; set; }
@@ -42,7 +41,6 @@ namespace Gabriels.CRM.LeadManagement
     }
     public class ContactPhone
     {
-        [ScriptIgnore]
         public string Action { get; set; }
       
         public int IdContactPhone { get; set; }
@@ -71,7 +69,6 @@ namespace Gabriels.CRM.LeadManagement
     }
     public class ContactEmail
     {
-        [ScriptIgnore]
         public string Action { get; set; }
         public int IdContactEmail { get; set; }
         public int IdContact { get; set; }
@@ -96,7 +93,6 @@ namespace Gabriels.CRM.LeadManagement
     }
     public class ContactListingInfo
     {
-        [ScriptIgnore]
         public string Action { get; set; }
         public string IdListing { get; set; }
         public string ListingAddress { get; set; }
@@ -112,7 +108,6 @@ namespace Gabriels.CRM.LeadManagement
     }    
     public class ContactCompany
     {
-        [ScriptIgnore]
         public string Action { get; set; }
         public int IdCompany { get; set; }
         public String CompanyName { get; set; }
@@ -134,7 +129,6 @@ namespace Gabriels.CRM.LeadManagement
         }
     }
     public class ContactAddress {
-        [ScriptIgnore]
         public string Action { get; set; }
 
         public int IdContactAddress { get; set; }
@@ -159,7 +153,6 @@ namespace Gabriels.CRM.LeadManagement
         }
     }    
     public class ContactFamilyMember {
-        [ScriptIgnore]
         public string Action { get; set; }
         public int IdContactFamilyMember { get; set; }
         public int IdContact { get; set; }
@@ -187,7 +180,6 @@ namespace Gabriels.CRM.LeadManagement
     public class Contact {
 
         #region Fields And Properties
-        [ScriptIgnore]
         public string Action { get; set; }
         /// <summary>
         /// Id Contact

@@ -34,6 +34,7 @@ BEGIN
 		,@PublicAccessToken VARCHAR(500) = NULL
 		,@MinIdContact INT
 		,@MaxIdContact INT
+		,@IsEmailSESVerfied BIT
 
 	Select	@MinIdContact = MIN(IdContact),
 			@MaxIdContact = MAX(IdContact)
@@ -67,6 +68,7 @@ BEGIN
 	,@AccountName = AccountName
 	,@IdWebsite = IdWebsite
 	,@PublicAccessToken = PublicAccessToken
+	,@IsEmailSESVerfied = ISNULL(IsEmailSESVerfied,0)
 	FROM @DripContactsTVP
 	WHERE IdContact = @MinIdContact
 
@@ -82,13 +84,13 @@ BEGIN
 		,@Comments VARCHAR(MAX)
 		,@ActivityType INT = 10
 		,--Default "Email" Activity
-		@TrackBody VARCHAR(MAX)
-		,@TrackClick VARCHAR(MAX)
+		@TrackBody NVARCHAR(MAX)
+		,@TrackClick NVARCHAR(MAX)
 		,@IdCampaignEmail INT
-		,@TrackOpen VARCHAR(MAX)
-		,@TrackOpenText VARCHAR(MAX)
-		,@Unsubscribe VARCHAR(MAX) = ''
-		,@UnsubscribeText VARCHAR(MAX) = ''
+		,@TrackOpen NVARCHAR(MAX)
+		,@TrackOpenText NVARCHAR(MAX)
+		,@Unsubscribe NVARCHAR(MAX) = ''
+		,@UnsubscribeText NVARCHAR(MAX) = ''
 		,@IdSMTPConfig INT = 0
 		,@IdEmail INT
 		,@FooterCode NVARCHAR(4000)
@@ -96,10 +98,10 @@ BEGIN
 		,@FooterChange CHAR(1) = 'N'
 		,@IdParentContact INT
 		,@CampaignPublicAccessUrl VARCHAR(500) = 'http://stmservice.crm.gabriels.net/viewInBrowser?accesstoken='
-		,@PoweredBy VARCHAR(MAX)
-		,@PoweredByText VARCHAR(MAX)
-		,@RomanYear VARCHAR(100)
-		,@Year VARCHAR(4)
+		,@PoweredBy NVARCHAR(MAX)
+		,@PoweredByText NVARCHAR(MAX)
+		,@RomanYear NVARCHAR(100)
+		,@Year NVARCHAR(4)
 		,@AccountHierarchy NVARCHAR(400)
 		,@Query NVARCHAR(MAX)
 		,@TableName VARCHAR(100)
@@ -224,7 +226,7 @@ BEGIN
 			SET @BodyText = 'Having difficulty reading this e-mail? ' + @ServiceUrl + '/viewInBrowser?accesstoken=' + @PublicAccessToken + 'View it in your Web Browser' + @BodyText
 		END
 	END
-
+	
 	-----------------------------------------------------------------------------------------------------------------
 	IF (			
 		@IdAccountGroup IN (
@@ -253,6 +255,21 @@ BEGIN
 				ELSE 1020
 				END
 	END
+	
+	SELECT @FooterCode = Disclaimer
+			,@FooterCodeText = Disclaimer
+		FROM Configuration_Region_Feature
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND IdAccount = @IdAccount
+
+		IF ISNULL(@FooterCode, '') = ''
+			SELECT @FooterCode = Disclaimer
+				,@FooterCodeText = Disclaimer
+			FROM Configuration_Region_Feature
+			WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
+
+		IF ISNULL(@FooterCode, '') <> ''
+			SET @FooterChange = 'Y'
 
 	-----------------------------------------------------------------------------------------------------------------
 	-- Processing
@@ -436,9 +453,9 @@ BEGIN
 				END
 				ELSE IF (@IdWebsite = 618)
 				BEGIN
-					SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> on behalf of Homes.NYC' + ' located at ' + ISNULL(b.AccountAddress1, '') + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + ISNULL(b.AccountAddressCity, '') + ', ' + ISNULL(b.AccountAddressState, '') + ' ' + ISNULL(b.AccountAddressZip, '') + '.<br>' + ISNULL(@AccountName,'') + ' respect your privacy. To opt-out of this mailing, <br />please click here: ' + '<a target="_blank" href="' + @ServiceUrl + 
+					SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> on behalf of CityHomes' + ' located at ' + ISNULL(b.AccountAddress1, '') + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + ISNULL(b.AccountAddressCity, '') + ', ' + ISNULL(b.AccountAddressState, '') + ' ' + ISNULL(b.AccountAddressZip, '') + '.<br>' + ISNULL(@AccountName,'') + ' respect your privacy. To opt-out of this mailing, <br />please click here: ' + '<a target="_blank" href="' + @ServiceUrl + 
 						'/unsubscribe?verificationcode=' + @ValidationGuid + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
-						,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of Homes.NYC' + ' located at ' + ISNULL(b.AccountAddress1, '') + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + ISNULL(b.AccountAddressCity, '') + ', ' + ISNULL(b.AccountAddressState, '') + ' ' + ISNULL(b.AccountAddressZip, '') + '.' + ISNULL(@AccountName,'') + ' respect your privacy. To opt-out of this mailing, 
+						,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of CityHomes' + ' located at ' + ISNULL(b.AccountAddress1, '') + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + ISNULL(b.AccountAddressCity, '') + ', ' + ISNULL(b.AccountAddressState, '') + ' ' + ISNULL(b.AccountAddressZip, '') + '.' + ISNULL(@AccountName,'') + ' respect your privacy. To opt-out of this mailing, 
 														please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid
 					FROM vw_Admin_Accounts a WITH (NOLOCK)
 					LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
@@ -479,7 +496,7 @@ BEGIN
 			SET @Body = REPLACE(@Body, '(TrackClick)', '')
 			SET @BodyText = REPLACE(@BodyText, '(TrackClick)', '')
 		END
-
+		
 		-------------------------------------------
 		-- Create Main Email
 		-------------------------------------------
@@ -505,6 +522,8 @@ BEGIN
 			,CampaignPublicAccessUrl
 			,BodyText
 			,ValidationGuid
+			,IsEmailSESVerfied
+			,IdCampaign
 			)
 		VALUES (''' + @FromAddress + '''' + ',' 
 		+ ISNULL('''' + @ReplyToAddress + '''', '''''') + ',' 
@@ -518,7 +537,9 @@ BEGIN
 		+ Convert(VARCHAR, @IdCampaignEmail) + ',' 
 		+ ISNULL('''' + @CampaignPublicAccessUrl + '''', '''''') + ',' 
 		+ ISNULL('''' + @BodyText + '''', '''''') + ',' 
-		+ ISNULL('''' + @ValidationGuid + '''', '''''') + 
+		+ ISNULL('''' + @ValidationGuid + '''', '''''') + ',' 
+		+ Convert(VARCHAR, @IsEmailSESVerfied) + ',' 
+		+ Convert(VARCHAR, @IdCampaign) +
 		')'
 
 		EXEC sp_executesql @Query
@@ -545,6 +566,7 @@ BEGIN
 	,@AccountName = NULL
 	,@IdWebsite = NULL
 	,@PublicAccessToken = NULL
+	,@IsEmailSESVerfied = 0
 	
 	SELECT @MinIdContact = MIN(IdContact)
 	FROM @DripContactsTVP

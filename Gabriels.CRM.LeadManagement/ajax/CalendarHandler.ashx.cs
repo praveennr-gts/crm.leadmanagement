@@ -1,7 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.Calendar;
-using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.LeadManagement;
 using LeadManagement.Utilities;
 using System;
 using System.Collections.Generic;
@@ -10,6 +8,9 @@ using System.Net;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.Listings.Showings;
+using Gabriels.CRM.LeadManagement;
+using Showing = Gabriels.CRM.BusinessLayer.Entities.Listings.Showing;
 
 namespace LeadManagement.ajax
 {
@@ -41,7 +42,7 @@ namespace LeadManagement.ajax
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 		public ICalendarBL CalendarBL { get; set; }
-		public IListingsBL ListingsBL { get; set; }
+		public IListingShowingsBL ListingShowingsBL{ get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -334,12 +335,11 @@ namespace LeadManagement.ajax
 					var myAODAvailEvents = new List<AODAssistantAvailability>();
 					{
 						var myEvents = await CalendarBL.GetCalendarEventsAsync();
-						var listingShowings = new List<Gabriels.CRM.BusinessLayer.Entities.Listings.Showing>();
+						var listingShowings = new List<Showing>();
 
 						if (ActionParameters.GetBool("IncludeListingShowing"))
 						{
-							var _listingShowings = await ListingsBL.GetAllShowingsAsync();
-							listingShowings = _listingShowings.ToList();
+							listingShowings = (await ListingShowingsBL.GetAllShowingsAsync()).ToList();
 						}
 
 						if (ActionParameters.GetBool("IncludeAODAssistantEvents") &&

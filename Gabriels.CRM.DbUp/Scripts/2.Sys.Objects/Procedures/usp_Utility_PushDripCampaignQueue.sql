@@ -235,6 +235,26 @@ BEGIN
 		END
 	END
 	ELSE
+		
+		DECLARE @CheckForCireCorpIdWebsite INT
+
+			SET @CheckForCireCorpIdWebsite = (
+					SELECT TOP 1 ClientIdWebsite
+					FROM Cache_ParentAccounts
+					WHERE AccountHierarchy IN (
+							SELECT AccountHierarchy
+							FROM Campaign
+							WHERE IdCampaign = @IdCampaign
+								AND IdCampaignType = 100
+							)
+					)
+
+			IF (@CheckForCireCorpIdWebsite = 170)
+			BEGIN
+				SET @FromAddress= 'Christie''s International Real Estate Client Services <clientservices@christiesrealestate.com>'
+				SET @ReplyToAddress= 'clientservices@christiesrealestate.com'
+			END
+
 		INSERT INTO dbo.Queue_DripEmail (
 			IdContacts
 			,IdStatusGroups

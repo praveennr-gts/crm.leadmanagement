@@ -13,54 +13,51 @@ using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using System;
-using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BusinessLayer.Listings.Getters;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
-using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
+using Gabriels.CRM.BusinessLayer.Entities.Listings;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	[TestFixture]
 	public class ListingsBLTest
 	{
+
 		public ListingsBL listingsBL;
-		public Mock<IListingsDAL> listingDAL;
+		public Mock<IListingsDAL> listingsDAL;
+		public Mock<IListingEnhancementDAL> listingEnhancementDAL;
 		public Mock<IApplicationUserProvider> applicationUserProvider;
-		public Mock<ApplicationUser> appUser;
-		public Mock<Context> context;
 		public Mock<IListingESByListingESInfoGetter> listingESByListingESInfoGetter;
-		public Mock<ITimeZoneBL> timeZoneBL;
+		public Mock<ITimeZoneBL> timeZoneBL;		
 		public Mock<IConfigurationBL> configurationBL;
-		public Mock<IPocketListingByPocketListingInfoGetter> pocketListingByPocketListingInfoGetter;
-		public string IdListing;
 
 		[SetUp]
 		public void Setup()
 		{
-			IdListing = "123-l-123123";
-			listingDAL = new Mock<IListingsDAL>();
-			timeZoneBL = new Mock<ITimeZoneBL>();
-			context = new Mock<Context>();
-			appUser = new Mock<ApplicationUser>();
+			listingsDAL = new Mock<IListingsDAL>();
+			listingEnhancementDAL = new Mock<IListingEnhancementDAL>();
 			applicationUserProvider = new Mock<IApplicationUserProvider>();
-			configurationBL = new Mock<IConfigurationBL>();
+			timeZoneBL = new Mock<ITimeZoneBL>();
 			listingESByListingESInfoGetter = new Mock<IListingESByListingESInfoGetter>();
-			pocketListingByPocketListingInfoGetter = new Mock<IPocketListingByPocketListingInfoGetter>();
+			configurationBL = new Mock<IConfigurationBL>();
 
-			pocketListingByPocketListingInfoGetter.Setup(getter => getter.GetPocketListing(It.IsAny<PocketListingInfo>())).Returns(new PocketListing());
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
-			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
-			listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
 		}
 
 		[Test]
 		public void Test_DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync()
 		{
-			//Arrange			
-			listingDAL.Setup(dal => dal.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult(false));
+			//Arrange
+			listingsDAL.Setup(dal => dal.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult(false));
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate = async () => await listingsBL.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(It.IsAny<string>(), It.IsAny<int>());
@@ -72,11 +69,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 		[Test]
 		public async Task Test_GetListingsSummaryAsync()
 		{
-			//Arrange
-			listingDAL.Setup(dal => dal.GetListingsSummaryAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(new AccountSummaryInfo()));
+			//Arrange			
+			listingsDAL.Setup(dal => dal.GetListingsSummaryAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(new AccountSummaryInfo()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
-			listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
 
 			//Act
 			var result = await listingsBL.GetAccountSummaryAsync(It.IsAny<string>(), It.IsAny<int>());
@@ -89,7 +86,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 		public async Task Test_GetMarketPulseData_When_Data_Exists_Return_Not_Null()
 		{
 			//Arrange
-			listingDAL.Setup(dal => dal.GetMarketPulseDataAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(new MarketPulseDataInfo()));			
+			listingsDAL.Setup(dal => dal.GetMarketPulseDataAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(new MarketPulseDataInfo()));
+			
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser
 				{
@@ -97,7 +95,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 					Website = new Website()
 				});
 
-			listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
 
 			//Act
 			var result = await listingsBL.GetMarketPulseDataAsync(It.IsAny<string>());
@@ -110,7 +108,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 		public async Task Test_GetMarketPulseData_When_Data_Is_Missing_Return_Null()
 		{
 			//Arrange
-			listingDAL.Setup(dal => dal.GetMarketPulseDataAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult<MarketPulseDataInfo>(null));
+			listingsDAL.Setup(dal => dal.GetMarketPulseDataAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult<MarketPulseDataInfo>(null));
+
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser
 				{
@@ -118,7 +117,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 					Website = new Website()
 				});
 
-			listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
 
 			//Act
 			var result = await listingsBL.GetMarketPulseDataAsync(It.IsAny<string>());
@@ -131,10 +131,18 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 		public async Task Test_CreatePocketListingAsync()
 		{
 			//Arrange
-			listingDAL.Setup(dal => dal.CreatePocketListingAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult(1));
+			listingsDAL.Setup(dal => dal.CreatePocketListingAsync(It.IsAny<int>(), It.IsAny<PocketListingInfo>())).Returns(Task.FromResult(1));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context { IdAppUserContext = 1 },
+					Website = new Website { IdWebsite = 1 }
+				});
+
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
 
 			//Act
-			var result = await listingsBL.CreatePocketListingAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
+			var result = await listingsBL.CreatePocketListingAsync(It.IsAny<PocketListing>());
 
 			//Assert
 			Assert.IsTrue(result > 0);
@@ -144,10 +152,40 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 		public async Task Test_UpdatePocketListingAsync()
 		{
 			//Arrange
-			listingDAL.Setup(dal => dal.UpdatePocketListingAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult(1));
+			listingsDAL.Setup(dal => dal.UpdatePocketListingAsync(It.IsAny<int>(), It.IsAny<PocketListingInfo>())).Returns(Task.FromResult(1));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context { IdAppUserContext = 1 },
+					Website = new Website { IdWebsite = 1 }
+
+				});
+
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
 
 			//Act
-			var result = await listingsBL.UpdatePocketListingAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
+			var result = await listingsBL.UpdatePocketListingAsync(It.IsAny<PocketListing>());
+
+			//Assert
+			Assert.IsTrue(result);
+		}
+
+		[Test]
+		public async Task Test_DeletePocketListingAsync()
+		{
+			//Arrange
+			listingsDAL.Setup(dal => dal.DeletePocketListingAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(1));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context { IdAppUserContext = 1 }
+
+				});
+
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
+
+			//Act
+			var result = await listingsBL.DeletePocketListingAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsTrue(result);
@@ -157,7 +195,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 		public async Task Test_GetListingExpenseCategoriesByIdWebsiteAsync()
 		{
 			//Arrange
-			listingDAL.Setup(dal => dal.GetListingExpenseCategoriesByIdWebsiteAsync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Empty<ListingExpenseCategoryInfo>()));
+			listingsDAL.Setup(dal => dal.GetListingExpenseCategoriesByIdWebsiteAsync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Empty<ListingExpenseCategoryInfo>()));
+
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
 
 			//Act
 			var result = await listingsBL.GetListingExpenseCategoriesByIdWebsiteAsync(It.IsAny<int>());
@@ -170,7 +210,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 		public async Task Test_GetDailyQuickLookListingsAsync()
 		{
 			//Arrange
-			listingDAL.Setup(dal => dal.GetDailyQuickLookListingsByRegionAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(Enumerable.Empty<string>()));
+			var appUser = new Mock<ApplicationUser>();
+			var context = new Mock<Context>();
+
+			listingsDAL.Setup(dal => dal.GetDailyQuickLookListingsByRegionAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(Enumerable.Empty<string>()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
+
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
 
 			//Act
 			var result = await listingsBL.GetDailyQuickLookListingsByRegionAsync(It.IsAny<string>());
@@ -183,15 +230,15 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 		public async Task Test_GetListingsForDailyQuickLookAsync()
 		{
 			//Arrange
-			listingDAL.Setup(dal => dal.GetListingsDailyQuickLookConfigAsync(It.IsAny<int>(), It.IsAny<IEnumerable<StringValueInfo>>())).Returns(Task.FromResult<IEnumerable<ListingDailyQuickLookConfigInfo>>(new List<ListingDailyQuickLookConfigInfo>()));
+			listingsDAL.Setup(dal => dal.GetListingsDailyQuickLookConfigAsync(It.IsAny<int>(), It.IsAny<IEnumerable<StringValueInfo>>())).Returns(Task.FromResult<IEnumerable<ListingDailyQuickLookConfigInfo>>(new List<ListingDailyQuickLookConfigInfo>()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
 			  {
 				  CurrentContext = new Context { IdAppUserContext = 1 }
 			  });
 
-			listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
-			
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
+
 			//Act
 			var result = await listingsBL.GetListingsDailyQuickLookConfigAsync(It.IsAny<IEnumerable<string>>());
 
@@ -203,14 +250,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 		public async Task Test_AddRemoveListingForDailyQuickLookAsync()
 		{
 			//Arrange
-			listingDAL.Setup(dal => dal.AddRemoveListingForDailyQuickLookAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(1));
+			listingsDAL.Setup(dal => dal.AddRemoveListingForDailyQuickLookAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(1));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
 			  {
 				  CurrentContext = new Context { IdAppUserContext = 1 }
 			  });
 
-			listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
 
 			//Act
 			var result = await listingsBL.AddRemoveListingForDailyQuickLookAsync(It.IsAny<string>());
@@ -223,14 +270,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 		public async Task Test_AddRemoveListingForCrossMarketingAsync()
 		{
 			//Arrange
-			listingDAL.Setup(dal => dal.AddRemoveListingForCrossMarketingAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<IEnumerable<IntValueInfo>>(), It.IsAny<string>())).Returns(Task.FromResult(1));
+			listingsDAL.Setup(dal => dal.AddRemoveListingForCrossMarketingAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<IEnumerable<IntValueInfo>>(), It.IsAny<string>())).Returns(Task.FromResult(1));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
 			  {
 				  CurrentContext = new Context { IdAppUserContext = 1 }
 			  });
 
-			listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
 
 			//Act
 			var result = await listingsBL.AddRemoveListingForCrossMarketingAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<IEnumerable<IntValue>>(), It.IsAny<string>());
@@ -248,14 +295,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 				IsSharedGlobally = 0,
 				Users = new List<CrossMarketingListingShareUserInfo> { new CrossMarketingListingShareUserInfo { IdAppUser = 1, Name = "test name" } }
 			};
-			listingDAL.Setup(dal => dal.GetListingForCrossMarketingAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(Enumerable.Repeat(testValue, 5)));
+			listingsDAL.Setup(dal => dal.GetListingForCrossMarketingAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(Enumerable.Repeat(testValue, 5)));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
 			  {
 				  CurrentContext = new Context { IdAppUserContext = 1 }
 			  });
 
-			listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
 
 			//Act
 			var result = await listingsBL.GetListingForCrossMarketingAsync(It.IsAny<string>());
@@ -268,14 +315,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 		public async Task Test_CheckIfCrossMarketingIsAvailableForListingAsync()
 		{
 			//Arrange
-			listingDAL.Setup(dal => dal.CheckIfCrossMarketingIsAvailableForListingAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(true));
+			listingsDAL.Setup(dal => dal.CheckIfCrossMarketingIsAvailableForListingAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(true));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
 			  {
 				  CurrentContext = new Context { IdAppUserContext = 1 }
 			  });
 
-			listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
 
 			//Act
 			var result = await listingsBL.CheckIfCrossMarketingIsAvailableForListingAsync(It.IsAny<string>());
@@ -288,14 +335,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 		public async Task Test_CheckIfCrossMarketingListingIsSharedAsync()
 		{
 			//Arrange
-			listingDAL.Setup(dal => dal.CheckIfCrossMarketingListingIsSharedAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(true));
+			listingsDAL.Setup(dal => dal.CheckIfCrossMarketingListingIsSharedAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(true));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
 			  {
 				  CurrentContext = new Context { IdAppUserContext = 1 }
 			  });
 
-			listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
 
 			//Act
 			var result = await listingsBL.CheckIfCrossMarketingListingIsSharedAsync(It.IsAny<string>());
@@ -318,14 +365,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 						ContextAccounts = new List<ContextAccount> { new ContextAccount { AccountHierarchy = string.Empty} }
 					}
 				});
-			listingDAL.Setup(dal => dal.GetCrossMarketingListingsAsync(It.IsAny<int>())).Returns(Task.FromResult(new List<CrossMarketingListingInfo>().AsEnumerable()));
-			listingDAL.Setup(
+			listingsDAL.Setup(dal => dal.GetCrossMarketingListingsAsync(It.IsAny<int>())).Returns(Task.FromResult(new List<CrossMarketingListingInfo>().AsEnumerable()));
+			listingsDAL.Setup(
 				dal =>
 					dal.GetFilteredListingsAsync(It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<int>>(), It.IsAny<ListingsQueryType>(), It.IsAny<Dictionary<string, object>>(), null, ElasticSearchType.Listings, It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>()))
 				.Returns(
 					Task.FromResult(new Tuple<IEnumerable<ListingESInfo>, int>(new List<ListingESInfo>(), It.IsAny<int>())));
-			
-			listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
 
 			//Act
 			var result = await listingsBL.GetCrossMarketingListingsAsync();
@@ -338,14 +385,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 		public async Task Test_UpdateCrossMarketingEBlastDateAsync()
 		{
 			//Arrange
-			listingDAL.Setup(dal => dal.UpdateCrossMarketingEBlastDateAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<DateTime>())).Returns(Task.FromResult(1));
+			listingsDAL.Setup(dal => dal.UpdateCrossMarketingEBlastDateAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<DateTime>())).Returns(Task.FromResult(1));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			   .Returns(new ApplicationUser
 			   {
 				   CurrentContext = new Context { IdAppUserContext = 1 }
 			   });
 
-			listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
 
 			//Act
 			var result = await listingsBL.UpdateCrossMarketingEBlastDateAsync(It.IsAny<string>(), It.IsAny<DateTime>());
@@ -358,7 +405,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 		public async Task Test_GetlistingImpressionsReportDataAsync()
 		{
 			//Arrange
-			listingDAL.Setup(dal => dal.GetlistingImpressionsReportDataAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(Task.FromResult(new Tuple<IEnumerable<ListingImpressionsInfo>, IEnumerable<ListingLeadInfo>>(new List<ListingImpressionsInfo>(), new List<ListingLeadInfo>())));
+			listingsDAL.Setup(dal => dal.GetlistingImpressionsReportDataAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(Task.FromResult(new Tuple<IEnumerable<ListingImpressionsInfo>, IEnumerable<ListingLeadInfo>>(new List<ListingImpressionsInfo>(), new List<ListingLeadInfo>())));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser
 				{
@@ -366,10 +413,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 					CurrentContext = new Context { IdAppUserContext = 1 }
 				});
 
-			listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
 
 			//Act
-			var result = await listingsBL.GetListingImpressionsReportDataAsync(IdListing, It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>());
+			var result = await listingsBL.GetListingImpressionsReportDataAsync("123-l-123123", It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>());
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -379,7 +426,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 		public async Task Test_GetFilteredListingsAsync()
 		{
 			//Arrange
-			listingDAL.Setup(
+			listingsDAL.Setup(
 				dal =>
 					dal.GetFilteredListingsAsync(It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<int>>(), It.IsAny<ListingsQueryType>(), It.IsAny<Dictionary<string, object>>(), null, ElasticSearchType.Listings, It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>()))
 				.Returns(
@@ -391,7 +438,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 					CurrentContext = new Context { IdAppUserContext = 1 }
 				});
 
-			listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
 
 			//Act
 			var result = await listingsBL.GetFilteredListingsAsync(new Dictionary<string, object>(), ListingFilterType.All, ElasticSearchType.Listings);
@@ -410,7 +457,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 				{
 					Website = new Website { IdWebsite = 1 }
 				});
-			listingDAL.Setup(
+			listingsDAL.Setup(
 				dal =>
 					dal.GetListingByIdMLSAsync(It.IsAny<string>(), It.IsAny<IEnumerable<int>>(), It.IsAny<ListingsQueryType>(), It.IsAny<string>(), ElasticSearchType.Listings))
 				.Returns(
@@ -419,7 +466,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 				.Setup(dal => dal.GetListingES(It.IsAny<ListingESInfo>(), It.IsAny<bool>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(new ListingES()));
 
-			listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
 
 			//Act
 			var result = await listingsBL.GetListingByIdMLSAsync(It.IsAny<string>(), ElasticSearchType.Listings);
@@ -432,16 +479,18 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 		public async Task Test_GetPocketListingsAsync()
 		{
 			//Arrange
-			listingDAL.Setup(dal => dal.GetPocketListingsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(),
-					It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
-					It.IsAny<bool>()))
-				.Returns(Task.FromResult((Tuple<IEnumerable<PocketListingInfo>, IEnumerable<int>>) (new
-					Tuple<IEnumerable<PocketListingInfo>, IEnumerable<int>>(new List<PocketListingInfo>(),
-						new List<int>()))));
+			listingsDAL
+				.Setup(dal => dal.GetPocketListingsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()))
+				.Returns(Task.FromResult((Tuple<IEnumerable<PocketListingInfo>, int>) (new
+					Tuple<IEnumerable<PocketListingInfo>, int>(new List<PocketListingInfo>(), 0))));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser {Website = new Website()});
+			  .Returns(new ApplicationUser
+			  {
+				  CurrentContext = new Context { IdAppUserContext = 1 },
+				  Website = new Website { IdWebsite = 1 }
+			  });
 
-			listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
 
 			//Act
 			var result = await listingsBL.GetPocketListingsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(),
@@ -458,19 +507,44 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
             applicationUserProvider.Setup(provider => provider.GetApplicationUser())
               .Returns(new ApplicationUser
               {
-                  CurrentContext = new Context { IdAppUserContext = 1 }
-              });
+                  CurrentContext = new Context { IdAppUserContext = 1 },
+				  Website = new Website { IdWebsite = 1 }
+			  });
 
-            listingDAL.Setup(dal => dal.GetPocketListingByIdAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(new PocketListingInfo()));
-            
-            listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
 
-            //Act
-            var result = await listingsBL.GetPocketListingByIdAsync(It.IsAny<int>());
+            listingsDAL.Setup(dal => dal.GetPocketListingByIdAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(new PocketListingInfo()));
+
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
+
+			//Act
+			var result = await listingsBL.GetPocketListingByIdAsync(It.IsAny<int>(), It.IsAny<int>());
 
             //Assert
             Assert.IsNotNull(result);
         }
+
+		[Test]
+		public async Task Test_GetPocketListingByIdAsync_IfIdAppUserContextIsNotPassed()
+		{
+			//Arrange
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+			  .Returns(new ApplicationUser
+			  {
+				  CurrentContext = new Context { IdAppUserContext = 1 },
+				  Website = new Website { IdWebsite = 1 }
+			  });
+
+
+			listingsDAL.Setup(dal => dal.GetPocketListingByIdAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(new PocketListingInfo()));
+
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
+
+			//Act
+			var result = await listingsBL.GetPocketListingByIdAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
 
 		[Test]
 		public async Task Test_GetRegionalCorporateAddressAsync()
@@ -482,9 +556,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 				  CurrentContext = new Context { IdAppUserContext = 1 }
 			  });
 
-			listingDAL.Setup(dal => dal.GetRegionalCorporateAddressAsync(It.IsAny<int>())).Returns(Task.FromResult(string.Empty));
 
-			listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			listingsDAL.Setup(dal => dal.GetRegionalCorporateAddressAsync(It.IsAny<int>())).Returns(Task.FromResult(string.Empty));
+
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
 
 			//Act
 			var result = await listingsBL.GetRegionalCorporateAddressAsync();
@@ -497,202 +572,24 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 		public async Task Test_EnhanceListingAsync()
 		{
 			//Arrange
-			listingDAL.Setup(dal => dal.EnhanceListingAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<IEnumerable<TypeMultimediaInfo>>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult(1));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context { IdAppUserContext = 1 }
+				});
+			listingEnhancementDAL.Setup(dal => dal.EnhanceListingAsync(It.IsAny<string>(), It.IsAny<string>(),
+					It.IsAny<IEnumerable<TypeMultimediaInfo>>(), It.IsAny<string>(), It.IsAny<int>(),
+					It.IsAny<int>(), It.IsAny<int>()))
+				.Returns(Task.FromResult(1));
 
 			//Act
-			var result = await listingsBL.EnhanceListingAsync(IdListing, It.IsAny<string>(), It.IsAny<IEnumerable<TypeMultimedia>>(), It.IsAny<string>());
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
+			var result = await listingsBL.EnhanceListingAsync("123-l-123123", It.IsAny<string>(),
+				It.IsAny<IEnumerable<TypeMultimedia>>(), It.IsAny<string>());
 
 			//Assert
 			Assert.IsTrue(result);
 		}
 
-		[Test]
-		public async Task Test_UpdateShowingAsync()
-		{
-			//Arrange
-			listingDAL.Setup(dal => dal.UpdateShowingAsync(It.IsAny<int>(), It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult(1));
-
-			//Act
-			var result = await listingsBL.UpdateShowingAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>());
-
-			//Assert
-			Assert.IsTrue(result);
-		}
-
-		[Test]
-		public async Task Test_DeleteShowingAsync()
-		{
-			//Arrange
-			listingDAL.Setup(dal => dal.DeleteShowingAsync(It.IsAny<int>())).Returns(Task.FromResult(1));
-
-			//Act
-			var result = await listingsBL.DeleteShowingAsync(It.IsAny<int>());
-
-			//Assert
-			Assert.IsTrue(result);
-		}
-
-		[Test]
-		public async Task Test_AppendRecordLookupAsync()
-		{
-			//Arrange
-			listingDAL.Setup(dal => dal.AppendRecordLookupAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult(1));
-
-			//Act
-			var result = await listingsBL.AppendRecordLookupAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
-
-			//Assert
-			Assert.IsTrue(result);
-		}
-
-		[Test]
-		public async Task Test_AddShowingAsync()
-		{
-			//Arrange
-			listingDAL.Setup(dal => dal.AddShowingAsync(It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult(1));
-
-			//Act
-			var result = await listingsBL.AddShowingAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
-
-			//Assert
-			Assert.IsTrue(result);
-		}
-
-		[Test]
-		public async Task Test_GetAllShowingsAsync()
-		{
-			//Arrange
-			listingDAL.Setup(dal => dal.GetAllShowingsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>()))
-				.Returns(Task.FromResult<IEnumerable<ShowingInfo>>(new List<ShowingInfo>()));
-
-			//Act
-			var result = await listingsBL.GetAllShowingsAsync();
-
-			//Assert
-			Assert.IsNotNull(result);
-		}
-
-		[Test]
-		public async Task Test_GetShowingsAsync()
-		{
-			//Arrange
-			listingDAL.Setup(dal => dal.GetShowingsAsync(It.IsAny<string>()))
-				.Returns(Task.FromResult<IEnumerable<ShowingInfo>>(new List<ShowingInfo>()));
-
-			//Act
-			var result = await listingsBL.GetShowingsAsync(It.IsAny<string>());
-
-			//Assert
-			Assert.IsNotNull(result);
-		}
-
-		[Test]
-		public async Task Test_GetInstructionsAsync()
-		{
-			//Arrange
-			listingDAL.Setup(dal => dal.GetInstructionsAsync(It.IsAny<string>()))
-				.Returns(Task.FromResult<InstructionsInfo>(new InstructionsInfo()));
-
-			//Act
-			var result = await listingsBL.GetInstructionsAsync(It.IsAny<string>());
-
-			//Assert
-			Assert.IsNotNull(result);
-		}
-
-		[Test]
-		public async Task Test_UpdateInstructionsAsync()
-		{
-			//Arrange
-			listingDAL.Setup(dal => dal.UpdateInstructionsAsync(It.IsAny<string>(), It.IsAny<char>(), It.IsAny<char>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult(1));
-
-			//Act
-			var result = await listingsBL.UpdateInstructionsAsync(It.IsAny<string>(), It.IsAny<char>(), It.IsAny<char>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>());
-
-			//Assert
-			Assert.IsTrue(result);
-		}
-
-		[Test]
-		public async Task Test_DeleteListingExpenseAsync()
-		{
-			//Arrange
-			listingDAL.Setup(dal => dal.DeleteListingExpenseAsync(It.IsAny<int>())).Returns(Task.FromResult(1));
-
-			//Act
-			var result = await listingsBL.DeleteListingExpenseAsync(It.IsAny<int>());
-
-			//Assert
-			Assert.IsTrue(result);
-		}
-
-		[Test]
-		public async Task Test_AddListingExpenseAsync()
-		{
-			//Arrange
-			listingDAL.Setup(dal => dal.AddListingExpenseAsync(It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<string>(), It.IsAny<double>(), It.IsAny<string>(), It.IsAny<string>()))
-				.Returns(Task.FromResult<ListingExpenseInfo>(new ListingExpenseInfo()));
-
-			//Act
-			var result = await listingsBL.AddListingExpenseAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<double>(), It.IsAny<string>(), It.IsAny<string>());
-
-			//Assert
-			Assert.IsNotNull(result);
-		}
-
-		[Test]
-		public async Task Test_GetListingExpensesAsync()
-		{
-			//Arrange
-			listingDAL.Setup(dal => dal.GetListingExpensesAsync(It.IsAny<string>()))
-				.Returns(Task.FromResult<IEnumerable<ListingExpenseInfo>>(new List<ListingExpenseInfo>()));
-
-			//Act
-			var result = await listingsBL.GetListingExpensesAsync(It.IsAny<string>());
-
-			//Assert
-			Assert.IsNotNull(result);
-		}
-
-		[Test]
-		public async Task Test_GetListingRawDataByIdAsync()
-		{
-			//Arrange
-			listingDAL.Setup(dal => dal.GetListingRawDataByIdAsync(It.IsAny<string>()))
-				.Returns(Task.FromResult<ListingRawDataInfo>(new ListingRawDataInfo()));
-
-			//Act
-			var result = await listingsBL.GetListingRawDataByIdAsync(It.IsAny<string>());
-
-			//Assert
-			Assert.IsNotNull(result);
-		}
-
-		[Test]
-		public async Task Test_GetListingMarketingRequestAsync()
-		{
-			//Arrange
-			listingDAL.Setup(dal => dal.GetListingMarketingRequestAsync(It.IsAny<string>()))
-				.Returns(Task.FromResult<MarketingRequestInfo>(new MarketingRequestInfo()));
-
-			//Act
-			var result = await listingsBL.GetListingMarketingRequestAsync(It.IsAny<string>());
-
-			//Assert
-			Assert.IsNotNull(result);
-		}
-
-		[Test]
-		public async Task Test_CreateListingMarketingRequestAsync()
-		{
-			//Arrange
-			listingDAL.Setup(dal => dal.CreateListingMarketingRequestAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult(1));
-
-			//Act
-			var result = await listingsBL.CreateListingMarketingRequestAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>());
-
-			//Assert
-			Assert.IsTrue(result);
-		}
 	}
 }

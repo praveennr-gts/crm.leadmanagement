@@ -1,50 +1,21 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{A53D32B7-CE44-4684-A859-750D3044673D}</ProjectGuid>
     <OutputType>Library</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>Gabriels.CRM.BusinessLayer</RootNamespace>
-    <AssemblyName>Gabriels.CRM.BusinessLayer</AssemblyName>
-    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
-    <TargetFrameworkProfile />
     <SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\</SolutionDir>
-    <NuGetPackageImportStamp>dd96932d</NuGetPackageImportStamp>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
     <LangVersion>default</LangVersion>
     <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
     <SGenUseProxyTypes>false</SGenUseProxyTypes>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
     <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
     <SGenUseProxyTypes>false</SGenUseProxyTypes>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release.DE|AnyCPU'">
     <OutputPath>bin\Release.DE\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
     <Optimize>true</Optimize>
-    <DebugType>pdbonly</DebugType>
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <ErrorReport>prompt</ErrorReport>
     <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
     <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
     <SGenUseProxyTypes>false</SGenUseProxyTypes>
@@ -52,838 +23,490 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'ContinuousIntegration|AnyCPU'">
     <DebugSymbols>true</DebugSymbols>
     <OutputPath>bin\ContinuousIntegration\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <DebugType>full</DebugType>
-    <PlatformTarget>AnyCPU</PlatformTarget>
     <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
     <LangVersion>default</LangVersion>
-    <ErrorReport>prompt</ErrorReport>
     <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
   <PropertyGroup>
-    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <TargetFramework>net48</TargetFramework>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="System" />
-    <Reference Include="System.ComponentModel.Composition" />
-    <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Configuration" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Drawing" />
-    <Reference Include="System.IO.Compression.FileSystem" />
-    <Reference Include="System.Numerics" />
-    <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.ServiceModel" />
     <Reference Include="System.Transactions" />
     <Reference Include="System.Web" />
     <Reference Include="System.Web.Extensions" />
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Data.DataSetExtensions" />
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Account\AccountUrlBL.cs" />
-    <Compile Include="Account\IAccountUrlBL.cs" />
-    <Compile Include="Account\IWelcomeCardsBL.cs" />
-    <Compile Include="Account\WelcomeCardsBL.cs" />
-    <Compile Include="Account\AdminToolSSOBL.cs" />
-    <Compile Include="Account\IAdminToolSSOBL.cs" />
-    <Compile Include="Agents\AgentsBL.cs" />
-    <Compile Include="Agents\IAgentsBL.cs" />
-    <Compile Include="Agents\Mappers\AgentESInfoToAgentESMapperProfile.cs" />
-    <Compile Include="Billings\BillingBL.cs" />
-    <Compile Include="Billings\BillingMapperProfile.cs" />
-    <Compile Include="Billings\IBillingBL.cs" />
-    <Compile Include="Calendar\CalendarBL.cs" />
-    <Compile Include="Calendar\CalendarMapperProfile.cs" />
-    <Compile Include="Calendar\ICalendarBL.cs" />
-    <Compile Include="Campaign\CampaignBL.cs" />
-    <Compile Include="Campaign\CampaignMapperProfile.cs" />
-    <Compile Include="Account\AccountMapperProfile.cs" />
-    <Compile Include="Account\IAccountBL.cs" />
-    <Compile Include="Account\AccountBL.cs" />
-    <Compile Include="Authorization\AuthorizationBL.cs" />
-    <Compile Include="Authorization\AuthorizationMapperProfile.cs" />
-    <Compile Include="Authorization\IAuthorizationBL.cs" />
-    <Compile Include="Authorization\IViewPermissionsDictionaryProvider.cs" />
-    <Compile Include="Authorization\ViewsPermissionsDictionaryProvider.cs" />
-    <Compile Include="Base\BaseBL.cs" />
-    <Compile Include="BusinessLayerModule.cs" />
-    <Compile Include="Campaign\ICampaignBL.cs" />
-    <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteBL.cs" />
-    <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteMapperProfile.cs" />
-    <Compile Include="ComingSoonPropertyWebsite\IComingSoonPropertyWebsiteBL.cs" />
-    <Compile Include="Configuration\FeatureFlags.cs" />
-    <Compile Include="Contacts\Api\ContactsApiBL.cs" />
-    <Compile Include="Contacts\Api\ExternalAuthorizationBL.cs" />
-    <Compile Include="Contacts\Api\IContactsApiBL.cs" />
-    <Compile Include="Contacts\Api\IExternalAuthorizationBL.cs" />
-    <Compile Include="Contacts\ContactSharedAgentBulkHandlerBL.cs" />
-    <Compile Include="Contacts\ContactSyncBulkHandlerBL.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\Abstract\ILevelOfInterestMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\LevelOfInterestMetadataMapper.cs" />
-    <Compile Include="EWS\EWSContactsBL.cs" />
-    <Compile Include="EWS\Getters\CrmContactInfoByContactESInfoGetter.cs" />
-    <Compile Include="EWS\Getters\ICrmContactInfoByContactESInfoGetter.cs" />
-    <Compile Include="EWS\IEWSContactsBL.cs" />
-    <Compile Include="Contacts\FamilyMemberToContactConverter.cs" />
-    <Compile Include="Contacts\IContactSharedAgentBulkHandlerBL.cs" />
-    <Compile Include="Contacts\IContactSyncBulkHandlerBL.cs" />
-    <Compile Include="Contacts\IFamilyMemberToContactConverter.cs" />
-    <Compile Include="Contacts\ContactAgentBulkHandlerBL.cs" />
-    <Compile Include="Contacts\ContactStatusBulkHandlerBL.cs" />
-    <Compile Include="Contacts\ContactTypesBulkHandlerBL.cs" />
-    <Compile Include="Contacts\IContactAgentBulkHandlerBL.cs" />
-    <Compile Include="Contacts\IContactStatusBulkHandlerBL.cs" />
-    <Compile Include="Contacts\IContactTypesBulkHandlerBL.cs" />
-    <Compile Include="Contacts\Processsors\ContactCollectionCityRealtyClearingCenterConsultantProcessor.cs" />
-    <Compile Include="Contacts\Processsors\ContactPhoneProcessor.cs" />
-    <Compile Include="Contacts\Processsors\IContactCollectionCityRealtyClearingCenterConsultantProcessor.cs" />
-    <Compile Include="Contacts\Processsors\IContactPhoneProcessor.cs" />
-    <Compile Include="Contacts\Searchers\AssignedContactsSearcher.cs" />
-    <Compile Include="Contacts\Searchers\ContactsSearcher.cs" />
-    <Compile Include="Contacts\ContactValidatorBL.cs" />
-    <Compile Include="Contacts\Getters\ContactESInfoByContactInfoGetter.cs" />
-    <Compile Include="Contacts\Getters\ContactInfoByContactESInfoGetter.cs" />
-    <Compile Include="Contacts\Getters\IContactInfoByContactESInfoGetter.cs" />
-    <Compile Include="Contacts\Getters\IContactESInfoByContactInfoGetter.cs" />
-    <Compile Include="Contacts\Searchers\IAssignedContactsSearcher.cs" />
-    <Compile Include="Contacts\Searchers\IContactsSearcher.cs" />
-    <Compile Include="Contacts\IContactValidatorBL.cs" />
-    <Compile Include="Contacts\Searchers\AgentsWithMatchingResidentialBuyersSearcher.cs" />
-    <Compile Include="Contacts\Searchers\IAgentsWithMatchingResidentialBuyersSearcher.cs" />
-    <Compile Include="Contacts\Searchers\IMatchingRentersSearcher.cs" />
-    <Compile Include="Contacts\Searchers\IAgentsWithMatchingRentersSearcher.cs" />
-    <Compile Include="Contacts\Mappers\ContactESInfoToContactInfoMapperProfile.cs" />
-    <Compile Include="Contacts\Mappers\ContactInfoToContactESInfoMapperProfile.cs" />
-    <Compile Include="Contacts\Mappers\LeadSuggestMapperProfile.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\Abstract\ILeadTypeMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\Abstract\IMetadataMapperFactory.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\Abstract\BaseMetadataMapperBase.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\Abstract\IPropertyPurposeMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\MetadataMapperFactory.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\LeadTypeMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\PropertyPurposeMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\PropertyTypeMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\PropertyDescriptionTypeMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\LifestyleMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\ContactStatusMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\ContactTypeMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\ContactRelationshipTypeMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\ContactPurchaseTypeMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\ContactPhoneTypeMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\ClientCustomerTypeMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\ChannelMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\Abstract\IContactStatusMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\Abstract\IContactRelationshipTypeMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\Abstract\IChannelMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\Abstract\IPropertyDescriptionTypeMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\Abstract\IClientCustomerTypeMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\Abstract\IPropertyTypeMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\Abstract\IMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\Abstract\IContactTypeMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\Abstract\ILifestyleMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\Abstract\IContactPhoneTypeMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\Abstract\IContactPurchaseTypeMetadataMapper.cs" />
-    <Compile Include="Contacts\Searchers\IMatchingRentersByAgentSearcher.cs" />
-    <Compile Include="Contacts\Searchers\IMatchingResidentialBuyersSearcher.cs" />
-    <Compile Include="Contacts\Searchers\IMatchingResidentialBuyersByIdsSearcher.cs" />
-    <Compile Include="Contacts\Searchers\MatchingRentersSearcher.cs" />
-    <Compile Include="Contacts\Searchers\AgentsWithMatchingRentersSearcher.cs" />
-    <Compile Include="Contacts\Processsors\ContactCollectionConsultantProcessor.cs" />
-    <Compile Include="Contacts\Processsors\ContactCollectionCompanyInfoProcessor.cs" />
-    <Compile Include="Contacts\Processsors\ContactCollectionParentContactProcessor.cs" />
-    <Compile Include="Contacts\Processsors\IContactCollectionCompanyInfoProcessor.cs" />
-    <Compile Include="Contacts\Processsors\IContactCollectionConsultantProcessor.cs" />
-    <Compile Include="Contacts\Processsors\IContactCollectionParentContactProcessor.cs" />
-    <Compile Include="Contacts\Searchers\MatchingRentersByAgentSearcher.cs" />
-    <Compile Include="Contacts\Searchers\MatchingResidentialBuyersSearcher.cs" />
-    <Compile Include="Contacts\Searchers\MatchingResidentialBuyersByIdsSearcher.cs" />
-    <Compile Include="Contacts\SyncApi\ApiClient.cs" />
-    <Compile Include="Contacts\SyncApi\ApiException.cs" />
-    <Compile Include="Contacts\SyncApi\Configuration.cs" />
-    <Compile Include="Contacts\SyncApi\ContactSyncApi.cs" />
-    <Compile Include="Contacts\SyncApi\DevConfiguration.cs" />
-    <Compile Include="Contacts\SyncApi\IContactSyncApi.cs" />
-    <Compile Include="Contacts\SyncApi\ProdConfiguration.cs" />
-    <Compile Include="Deals\IDealsBL.cs" />
-    <Compile Include="Deals\DealsBL.cs" />
-    <Compile Include="Deals\DealsMapperProfile.cs" />
-    <Compile Include="Deals\Processors\DealCollectionProcessor.cs" />
-    <Compile Include="Deals\Processors\IDealCollectionProcessor.cs" />
-    <Compile Include="DXServiceProxy\DXServiceProviderBL.cs" />
-    <Compile Include="DXServiceProxy\DXServiceProxyBL.cs" />
-    <Compile Include="DXServiceProxy\IDXServiceProviderBL.cs" />
-    <Compile Include="DXServiceProxy\IDXServiceProxyBL.cs" />
-    <Compile Include="EnviromentVariables\EnviromentVariablesBL.cs" />
-    <Compile Include="EnviromentVariables\IEnviromentVariablesBL.cs" />
-    <Compile Include="EWS\Mappers\ContactESInfoToCrmContactInfoMapperProfile.cs" />
-    <Compile Include="EWS\Mappers\CrmContactMapperProfile.cs" />
-    <Compile Include="Files\FilesBL.cs" />
-    <Compile Include="Files\FilesMapperProfile.cs" />
-    <Compile Include="Files\IFilesBL.cs" />
-    <Compile Include="Help\ConfluenceHelpBL.cs" />
-    <Compile Include="Help\IConfluenceHelpBL.cs" />
-    <Compile Include="Help\ITooltipHtmlNodesProvider.cs" />
-    <Compile Include="Help\TooltipHtmlNodesProvider.cs" />
-    <Compile Include="Lead\CustomerStatusBL.cs" />
-    <Compile Include="Lead\ICustomerStatusBL.cs" />
-    <Compile Include="Lead\ILeadBL.cs" />
-    <Compile Include="Lead\ILeadReferralBL.cs" />
-    <Compile Include="Lead\ILeadRoutingBL.cs" />
-    <Compile Include="Lead\ILeadRoutingUpdateConfigBL.cs" />
-    <Compile Include="Lead\ILeadStatsBL.cs" />
-    <Compile Include="Lead\LeadBL.cs" />
-    <Compile Include="Lead\LeadMapper.cs" />
-    <Compile Include="Lead\LeadReferralBL.cs" />
-    <Compile Include="Lead\LeadReferralMapper.cs" />
-    <Compile Include="Lead\LeadRoutingBL.cs" />
-    <Compile Include="Lead\LeadRoutingMapper.cs" />
-    <Compile Include="Lead\LeadRoutingUpdateConfigBL.cs" />
-    <Compile Include="Lead\LeadStatsBL.cs" />
-    <Compile Include="Lead\LeadStatsMapper.cs" />
-    <Compile Include="Lead\ILeadUpdateRequestBL.cs" />
-    <Compile Include="Lead\LeadUpdateRequestBL.cs" />
-    <Compile Include="ListingDocuments\IListingDocumentsBL.cs" />
-    <Compile Include="ListingDocuments\ListingDocumentsBL.cs" />
-    <Compile Include="ListingDocuments\ListingDocumentsMapperProfile.cs" />
-    <Compile Include="ListingNotes\IListingNotesBL.cs" />
-    <Compile Include="ListingNotes\ListingNotesBL.cs" />
-    <Compile Include="ListingNotes\ListingNotesMapperProfile.cs" />
-    <Compile Include="ListingSearch\IListingSearchBL.cs" />
-    <Compile Include="ListingSearch\IContactsByIdCampaignSearcher.cs" />
-    <Compile Include="ListingSearch\ListingSearchBL.cs" />
-    <Compile Include="ListingSearch\ContactsByIdCampaignSearcher.cs" />
-    <Compile Include="ListingSearch\ListingSearchMapperProfile.cs" />
-    <Compile Include="ListingSearch\IListingSearchTemplatesBL.cs" />
-    <Compile Include="ListingSearch\ListingSearchTemplatesBL.cs" />
-    <Compile Include="Listings\Getters\IPocketListingByPocketListingInfoGetter.cs" />
-    <Compile Include="Listings\Getters\PocketListingByPocketListingInfoGetter.cs" />
-    <Compile Include="Listings\Mappers\PocketListingInfoToPocketListingMapperProfile.cs" />
-    <Compile Include="ListingSearch\IListingSearchFiltersBuilder.cs" />
-    <Compile Include="ListingSearch\ListingSearchFiltersBuilder.cs" />
-    <Compile Include="Listings\Getters\IListingESByListingESInfoGetter.cs" />
-    <Compile Include="Listings\Getters\ListingESByListingESInfoGetter.cs" />
-    <Compile Include="Listings\Mappers\ListingESInfoToListingESMapperProfile.cs" />
-    <Compile Include="MarketingAutomationSettings\IMarketingAutomationSettingsBL.cs" />
-    <Compile Include="MarketingAutomationSettings\MarketingAutomationSettingsBL.cs" />
-    <Compile Include="MarketingAutomationSettings\MarketingAutomationSettingsMapperProfile.cs" />
-    <Compile Include="MessageCenter\IMessageCenterBL.cs" />
-    <Compile Include="MessageCenter\MessageCenterBL.cs" />
-    <Compile Include="MessageCenter\MessageCenterMapperProfile.cs" />
-    <Compile Include="MyMarketingMatters\IMarketingMattersBL.cs" />
-    <Compile Include="MyMarketingMatters\MarketingMattersBL.cs" />
-    <Compile Include="PropertyWebsite\IPropertyWebsiteBL.cs" />
-    <Compile Include="PropertyWebsite\PropertyWebsiteBL.cs" />
-    <Compile Include="PropertyWebsite\PropertyWebsiteMapperProfile.cs" />
-    <Compile Include="Reports\ITemplateEventBL.cs" />
-    <Compile Include="Reports\TemplateEventBL.cs" />
-    <Compile Include="Saml\IdentityProviderBL.cs" />
-    <Compile Include="Saml\IdentityProviderLoggerBL.cs" />
-    <Compile Include="Saml\IIdentityProviderBL.cs" />
-    <Compile Include="Saml\IIdentityProviderLoggerBL.cs" />
-    <Compile Include="Security\Decryptor.cs" />
-    <Compile Include="Security\Encryptor.cs" />
-    <Compile Include="Security\IDecryptor.cs" />
-    <Compile Include="Security\IEncryptor.cs" />
-    <Compile Include="Security\MD5Hasher.cs" />
-    <Compile Include="Security\IMD5Hasher.cs" />
-    <Compile Include="MassEmail\IMassEmailBL.cs" />
-    <Compile Include="MassEmail\MassEmailBL.cs" />
-    <Compile Include="MassEmail\MassEmailMapperProfile.cs" />
-    <Compile Include="Service References\DXService\Reference.cs">
+    <Compile Update="Service References\DXService\Reference.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Compile>
-    <Compile Include="ServiceProviders\IServiceProvidersBL.cs" />
-    <Compile Include="ServiceProviders\ServiceProviderMapperProfile.cs" />
-    <Compile Include="ServiceProviders\ServiceProvidersBL.cs" />
-    <Compile Include="Tags\AppUserTagsSearcher.cs" />
-    <Compile Include="Tags\IAppUserTagsSearcher.cs" />
-    <Compile Include="WebsiteSettings\IWebsiteSettingsBL.cs" />
-    <Compile Include="WebsiteSettings\WebsiteSettingsBL.cs" />
-    <Compile Include="Teams\ITeamsBL.cs" />
-    <Compile Include="Teams\TeamsBL.cs" />
-    <Compile Include="Templates\TemplatesMapperProfile.cs" />
-    <Compile Include="Templates\TemplatesBL.cs" />
-    <Compile Include="Templates\ITemplatesBL.cs" />
-    <Compile Include="ListingSearch\ListingSearchFiltersBL.cs" />
-    <Compile Include="ListingSearch\IListingSearchFiltersBL.cs" />
-    <Compile Include="Configuration\ConfigurationMapperProfile.cs" />
-    <Compile Include="Configuration\ConfigurationBL.cs" />
-    <Compile Include="Configuration\IConfigurationBL.cs" />
-    <Compile Include="Contacts\IContactsBL.cs" />
-    <Compile Include="Contacts\ContactsBL.cs" />
-    <Compile Include="Contacts\Mappers\ContactsMapperProfile.cs" />
-    <Compile Include="Exceptions\ConfigurationException.cs" />
-    <Compile Include="CommonMapperProfile.cs" />
-    <Compile Include="Listings\IListingsBL.cs" />
-    <Compile Include="Listings\ListingsMapperProfile.cs" />
-    <Compile Include="Listings\ListingsBL.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Http\HttpRequestor.cs" />
-    <Compile Include="Http\IHttpRequestor.cs" />
-    <Compile Include="PrintProviders\XpressDocs\IXpressDocsPrintProviderBL.cs" />
-    <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderBL.cs" />
-    <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderMapperProfile.cs" />
-    <Compile Include="PropertyMarketingPackage\IPropertyMarketingPackageBL.cs" />
-    <Compile Include="PropertyMarketingPackage\PropertyMarketingPackageBL.cs" />
-    <Compile Include="QuickSearch\IQuickSearchBL.cs" />
-    <Compile Include="QuickSearch\IQuickSearchConfigurationBL.cs" />
-    <Compile Include="QuickSearch\IQuickSearchersProvider.cs" />
-    <Compile Include="QuickSearch\QuickSearchBL.cs" />
-    <Compile Include="QuickSearch\QuickSearchersProvider.cs" />
-    <Compile Include="QuickSearch\QuickSearchConfigurationBL.cs" />
-    <Compile Include="QuickSearch\QuickSearchMapperProfile.cs" />
-    <Compile Include="QuickSearch\QuickSearcherFactory.cs" />
-    <Compile Include="QuickSearch\IQuickSearcherFactory.cs" />
-    <Compile Include="QuickSearch\Searcher\AEProjectDetailsSearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\WorkflowDetailsSearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\ISearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\LeadsAdditionalDocsSearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\ExpiredListingsDetailsSearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\ContactDetailsSearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\BusinessDealsSearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\BusinessReportsSearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\BusinessDocumentsSearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\CutomerDetailsSearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\MLSListingsAdditionalDocsSearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\MLSListingsDetailsSearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\MLSListingsDocumentsSearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\AQProjectDetailsSearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\PMPProjectDetailsSearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\RSVPSearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\UsersSearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\TeamsSearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\ServiceProvidersSearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\TemplatesSearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\MassEmailsSearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\ListingAlertsSearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\PocketListingsDetailsSearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\MyListingsAdditionalDocsSearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\MyListingsDetailsSearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\MyListingsDocumentsSearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\LeadsDetailsSearcher.cs" />
-    <Compile Include="Saml\Dotloop\IDotloopServiceProviderBL.cs" />
-    <Compile Include="Saml\Dotloop\DotloopServiceProviderBL.cs" />
-    <Compile Include="Saml\Dotloop\DotloopServiceProviderMapperProfile.cs" />
-    <Compile Include="Saml\XpressDocs\IXpressDocsServiceProviderBL.cs" />
-    <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderBL.cs" />
-    <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderMapperProfile.cs" />
-    <Compile Include="Saml\IdentityProviderMapperProfile.cs" />
-    <Compile Include="Saml\IServiceProviderBL.cs" />
-    <Compile Include="Saml\ServiceProviderBL.cs" />
-    <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderUserMapperProfile.cs" />
-    <Compile Include="Serialization\IXMLSerializerBL.cs" />
-    <Compile Include="Serialization\XmlSerializerBL.cs" />
-    <Compile Include="ServiceSettings\BindingSettings.cs" />
-    <Compile Include="ServiceSettings\BindingType.cs" />
-    <Compile Include="ServiceSettings\EndpointSettings.cs" />
-    <Compile Include="ServiceSettings\ReaderQuotasSettings.cs" />
-    <Compile Include="ServiceSettings\ServiceModel.cs" />
-    <Compile Include="TimeZone\TimeZoneBL.cs" />
-    <Compile Include="TimeZone\ITimeZoneBL.cs" />
-    <Compile Include="Views\IViewFeatureFlagsDictionaryProvider.cs" />
-    <Compile Include="Views\Validators\IViewValidatorFactory.cs" />
-    <Compile Include="Views\Validators\ViewValidatorFactory.cs" />
-    <Compile Include="Views\Validators\IViewValidator.cs" />
-    <Compile Include="Views\Validators\ViewFeatureValidator.cs" />
-    <Compile Include="Views\Validators\ViewPermissionValidator.cs" />
-    <Compile Include="Views\ViewFeatureFlagsDictionaryProvider.cs" />
-    <Compile Include="Views\ViewsMapperProfile.cs" />
-    <Compile Include="Views\IViewsBL.cs" />
-    <Compile Include="Views\ViewsBL.cs" />
-    <Compile Include="WebsiteSettings\WebsiteSettingsMapperProfile.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">
-      <Project>{D7AE2942-8DB2-4966-8EC0-FCCDD971924C}</Project>
-      <Name>Gabriels.CRM.BusinessLayer.Entities</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj">
-      <Project>{0022d314-5981-46a1-930c-283aaf554ecb}</Project>
-      <Name>Gabriels.CRM.Common</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer.Entities\Gabriels.CRM.DataAccessLayer.Entities.csproj">
-      <Project>{a198bb27-d113-4813-937f-91d04e3ccb37}</Project>
-      <Name>Gabriels.CRM.DataAccessLayer.Entities</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayerContracts\Gabriels.CRM.DataAccessLayerContracts.csproj">
-      <Project>{D76E50A8-65AE-4E80-8869-357893D47399}</Project>
-      <Name>Gabriels.CRM.DataAccessLayerContracts</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer\Gabriels.CRM.DataAccessLayer.csproj">
-      <Project>{4FF7FCD2-E3DE-4461-B1ED-541E651443DD}</Project>
-      <Name>Gabriels.CRM.DataAccessLayer</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Gabriels.CRM.LeadCore\Gabriels.CRM.LeadCore.csproj">
-      <Project>{9a1b8d88-8745-4068-bd1d-bc2c486a6ed2}</Project>
-      <Name>Gabriels.CRM.LeadCore</Name>
-    </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj" />
+    <ProjectReference Include="..\Gabriels.CRM.Common.Entities\Gabriels.CRM.Common.Entities.csproj" />
+    <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj" />
+    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer.Entities\Gabriels.CRM.DataAccessLayer.Entities.csproj" />
+    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayerContracts\Gabriels.CRM.DataAccessLayerContracts.csproj" />
+    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer\Gabriels.CRM.DataAccessLayer.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="app.config" />
-    <None Include="Service References\DXService\DXService.xsd">
+    <None Update="Service References\DXService\DXService.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService1.xsd">
+    <None Update="Service References\DXService\DXService1.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService10.xsd">
+    <None Update="Service References\DXService\DXService10.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService100.xsd">
+    <None Update="Service References\DXService\DXService100.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService101.xsd">
+    <None Update="Service References\DXService\DXService101.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService102.xsd">
+    <None Update="Service References\DXService\DXService102.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService103.xsd">
+    <None Update="Service References\DXService\DXService103.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService104.xsd">
+    <None Update="Service References\DXService\DXService104.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService105.xsd">
+    <None Update="Service References\DXService\DXService105.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService11.xsd">
+    <None Update="Service References\DXService\DXService11.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService12.xsd">
+    <None Update="Service References\DXService\DXService12.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService13.xsd">
+    <None Update="Service References\DXService\DXService13.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService14.xsd">
+    <None Update="Service References\DXService\DXService14.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService15.xsd">
+    <None Update="Service References\DXService\DXService15.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService16.xsd">
+    <None Update="Service References\DXService\DXService16.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService17.xsd">
+    <None Update="Service References\DXService\DXService17.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService18.xsd">
+    <None Update="Service References\DXService\DXService18.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService19.xsd">
+    <None Update="Service References\DXService\DXService19.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService2.xsd">
+    <None Update="Service References\DXService\DXService2.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService20.xsd">
+    <None Update="Service References\DXService\DXService20.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService21.xsd">
+    <None Update="Service References\DXService\DXService21.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService22.xsd">
+    <None Update="Service References\DXService\DXService22.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService23.xsd">
+    <None Update="Service References\DXService\DXService23.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService24.xsd">
+    <None Update="Service References\DXService\DXService24.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService25.xsd">
+    <None Update="Service References\DXService\DXService25.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService26.xsd">
+    <None Update="Service References\DXService\DXService26.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService27.xsd">
+    <None Update="Service References\DXService\DXService27.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService28.xsd">
+    <None Update="Service References\DXService\DXService28.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService29.xsd">
+    <None Update="Service References\DXService\DXService29.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService3.xsd">
+    <None Update="Service References\DXService\DXService3.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService30.xsd">
+    <None Update="Service References\DXService\DXService30.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService31.xsd">
+    <None Update="Service References\DXService\DXService31.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService32.xsd">
+    <None Update="Service References\DXService\DXService32.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService33.xsd">
+    <None Update="Service References\DXService\DXService33.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService34.xsd">
+    <None Update="Service References\DXService\DXService34.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService35.xsd">
+    <None Update="Service References\DXService\DXService35.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService36.xsd">
+    <None Update="Service References\DXService\DXService36.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService37.xsd">
+    <None Update="Service References\DXService\DXService37.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService38.xsd">
+    <None Update="Service References\DXService\DXService38.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService39.xsd">
+    <None Update="Service References\DXService\DXService39.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService4.xsd">
+    <None Update="Service References\DXService\DXService4.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService40.xsd">
+    <None Update="Service References\DXService\DXService40.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService41.xsd">
+    <None Update="Service References\DXService\DXService41.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService42.xsd">
+    <None Update="Service References\DXService\DXService42.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService43.xsd">
+    <None Update="Service References\DXService\DXService43.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService44.xsd">
+    <None Update="Service References\DXService\DXService44.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService45.xsd">
+    <None Update="Service References\DXService\DXService45.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService46.xsd">
+    <None Update="Service References\DXService\DXService46.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService47.xsd">
+    <None Update="Service References\DXService\DXService47.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService48.xsd">
+    <None Update="Service References\DXService\DXService48.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService49.xsd">
+    <None Update="Service References\DXService\DXService49.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService5.xsd">
+    <None Update="Service References\DXService\DXService5.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService50.xsd">
+    <None Update="Service References\DXService\DXService50.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService51.xsd">
+    <None Update="Service References\DXService\DXService51.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService52.xsd">
+    <None Update="Service References\DXService\DXService52.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService53.xsd">
+    <None Update="Service References\DXService\DXService53.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService54.xsd">
+    <None Update="Service References\DXService\DXService54.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService55.xsd">
+    <None Update="Service References\DXService\DXService55.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService56.xsd">
+    <None Update="Service References\DXService\DXService56.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService57.xsd">
+    <None Update="Service References\DXService\DXService57.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService58.xsd">
+    <None Update="Service References\DXService\DXService58.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService59.xsd">
+    <None Update="Service References\DXService\DXService59.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService6.xsd">
+    <None Update="Service References\DXService\DXService6.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService60.xsd">
+    <None Update="Service References\DXService\DXService60.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService61.xsd">
+    <None Update="Service References\DXService\DXService61.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService62.xsd">
+    <None Update="Service References\DXService\DXService62.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService63.xsd">
+    <None Update="Service References\DXService\DXService63.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService64.xsd">
+    <None Update="Service References\DXService\DXService64.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService65.xsd">
+    <None Update="Service References\DXService\DXService65.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService66.xsd">
+    <None Update="Service References\DXService\DXService66.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService67.xsd">
+    <None Update="Service References\DXService\DXService67.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService68.xsd">
+    <None Update="Service References\DXService\DXService68.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService69.xsd">
+    <None Update="Service References\DXService\DXService69.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService7.xsd">
+    <None Update="Service References\DXService\DXService7.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService70.xsd">
+    <None Update="Service References\DXService\DXService70.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService71.xsd">
+    <None Update="Service References\DXService\DXService71.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService72.xsd">
+    <None Update="Service References\DXService\DXService72.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService73.xsd">
+    <None Update="Service References\DXService\DXService73.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService74.xsd">
+    <None Update="Service References\DXService\DXService74.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService75.xsd">
+    <None Update="Service References\DXService\DXService75.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService76.xsd">
+    <None Update="Service References\DXService\DXService76.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService77.xsd">
+    <None Update="Service References\DXService\DXService77.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService78.xsd">
+    <None Update="Service References\DXService\DXService78.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService79.xsd">
+    <None Update="Service References\DXService\DXService79.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService8.xsd">
+    <None Update="Service References\DXService\DXService8.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService80.xsd">
+    <None Update="Service References\DXService\DXService80.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService81.xsd">
+    <None Update="Service References\DXService\DXService81.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService82.xsd">
+    <None Update="Service References\DXService\DXService82.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService83.xsd">
+    <None Update="Service References\DXService\DXService83.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService84.xsd">
+    <None Update="Service References\DXService\DXService84.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService85.xsd">
+    <None Update="Service References\DXService\DXService85.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService86.xsd">
+    <None Update="Service References\DXService\DXService86.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService87.xsd">
+    <None Update="Service References\DXService\DXService87.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService88.xsd">
+    <None Update="Service References\DXService\DXService88.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService89.xsd">
+    <None Update="Service References\DXService\DXService89.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService9.xsd">
+    <None Update="Service References\DXService\DXService9.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService90.xsd">
+    <None Update="Service References\DXService\DXService90.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService91.xsd">
+    <None Update="Service References\DXService\DXService91.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService92.xsd">
+    <None Update="Service References\DXService\DXService92.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService93.xsd">
+    <None Update="Service References\DXService\DXService93.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService94.xsd">
+    <None Update="Service References\DXService\DXService94.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService95.xsd">
+    <None Update="Service References\DXService\DXService95.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService96.xsd">
+    <None Update="Service References\DXService\DXService96.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService97.xsd">
+    <None Update="Service References\DXService\DXService97.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService98.xsd">
+    <None Update="Service References\DXService\DXService98.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService99.xsd">
+    <None Update="Service References\DXService\DXService99.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.ClosestParentByParentRegionIdsResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.ClosestParentByParentRegionIdsResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.ClosestRegionToCenterResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.ClosestRegionToCenterResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.ClosestRegionToRectangleCenterResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.ClosestRegionToRectangleCenterResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.ClosestToCenterSchoolDistrictWithCountResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.ClosestToCenterSchoolDistrictWithCountResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.CountiesByCityIdsResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.CountiesByCityIdsResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.CountryRegionsByCountryAbbreviationsResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.CountryRegionsByCountryAbbreviationsResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.CustomRegionsByIdsResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.CustomRegionsByIdsResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.DimensionsByDimensionIdsResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.DimensionsByDimensionIdsResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.DimensionsByNamesAndParentNamesResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.DimensionsByNamesAndParentNamesResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.DimensionsByParentNameResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.DimensionsByParentNameResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.DimensionsBySeoPathsResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.DimensionsBySeoPathsResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.EndecaIdBySeoPathResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.EndecaIdBySeoPathResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.IsParentForRegionIdResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.IsParentForRegionIdResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionIdsWithHasChildrenWithCountFlagByRegionIdsResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionIdsWithHasChildrenWithCountFlagByRegionIdsResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsAtLocationWithCountResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsAtLocationWithCountResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsByEndecaIdsResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsByEndecaIdsResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsByLevelWithCountResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsByLevelWithCountResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsByNameResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsByNameResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsByNameWithCountResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsByNameWithCountResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsByParentIdAndSrLevelResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsByParentIdAndSrLevelResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsByParentIdAndSrLevelWithCountResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsByParentIdAndSrLevelWithCountResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsByRegionIdsResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsByRegionIdsResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsBySeoPathsResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsBySeoPathsResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsBySeoPathsWithCountResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsBySeoPathsWithCountResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInCircleResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInCircleResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInCircleWithCountResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInCircleWithCountResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInRectangleResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInRectangleResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInRectangleWithCountResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInRectangleWithCountResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsBySeoPathsResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsBySeoPathsResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCityIdResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCityIdResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCountyIdResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCountyIdResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByNameResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByNameResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountBySeoPathsResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountBySeoPathsResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictWithCountDirectChildRegionsByParentResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictWithCountDirectChildRegionsByParentResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.StateRegionsByStateAbbreviationsResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.StateRegionsByStateAbbreviationsResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.TranslatedDimensionSeoPathsResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.TranslatedDimensionSeoPathsResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.TranslatedDimensionsFromSeoPathsResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.TranslatedDimensionsFromSeoPathsResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.TranslatedRegionSeoPathsByRegionIdsResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.TranslatedRegionSeoPathsByRegionIdsResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.ZipsByNamesResponse.datasource">
+    <None Update="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.ZipsByNamesResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\RenoDxService.wsdl" />
   </ItemGroup>
   <ItemGroup>
     <WCFMetadata Include="Service References\" />
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
+    <PackageReference Include="System.ComponentModel.Annotations" Version="5.0.0" />
+    <PackageReference Include="System.ComponentModel.Composition" Version="5.0.0" />
+    <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0" />
+  </ItemGroup>
   <ItemGroup>
     <WCFMetadataStorage Include="Service References\DXService\" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Service References\DXService\configuration91.svcinfo" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Service References\DXService\configuration.svcinfo" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Service References\DXService\Reference.svcmap">
+    <None Update="Service References\DXService\Reference.svcmap">
       <Generator>WCF Proxy Generator</Generator>
       <LastGenOutput>Reference.cs</LastGenOutput>
     </None>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Service References\DXService\DXService.disco" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Autofac">
@@ -893,36 +516,32 @@
       <Version>6.0.0</Version>
     </PackageReference>
     <PackageReference Include="AutoMapper">
-      <Version>6.2.2</Version>
+      <Version>10.1.1</Version>
     </PackageReference>
     <PackageReference Include="Elasticsearch.Net">
-      <Version>7.3.1</Version>
+      <Version>7.12.0</Version>
     </PackageReference>
     <PackageReference Include="FluentValidation">
-      <Version>9.5.0</Version>
+      <Version>10.0.4</Version>
     </PackageReference>
     <PackageReference Include="HtmlAgilityPack">
-      <Version>1.11.30</Version>
+      <Version>1.11.32</Version>
     </PackageReference>
     <PackageReference Include="Microsoft.IdentityModel.Tokens.Saml">
-      <Version>5.2.1</Version>
+      <Version>6.10.2</Version>
     </PackageReference>
     <PackageReference Include="Newtonsoft.Json">
-      <Version>12.0.2</Version>
+      <Version>13.0.1</Version>
     </PackageReference>
     <PackageReference Include="RestSharp">
-      <Version>106.10.1</Version>
+      <Version>106.11.7</Version>
     </PackageReference>
     <PackageReference Include="System.Net.Http">
       <Version>4.3.4</Version>
     </PackageReference>
   </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <!-- To modify your build process, add your task inside one of the targets below and uncomment it.
-       Other similar extension points exist, see Microsoft.Common.targets.
-  <Target Name="BeforeBuild">
-  </Target>
-  <Target Name="AfterBuild">
-  </Target>
-  -->
+  <ItemGroup>
+    <Compile Remove="Listings\Getters\IPocketListingByPocketListingInfoGetter.cs" />
+    <Compile Remove="Listings\Getters\PocketListingByPocketListingInfoGetter.cs" />
+  </ItemGroup>
 </Project>

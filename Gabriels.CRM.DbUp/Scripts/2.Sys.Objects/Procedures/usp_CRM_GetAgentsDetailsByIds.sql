@@ -73,6 +73,7 @@ BEGIN
 		,InstagramUrl = b.InstagramUrl
 		,IdAppUser = ISNULL(b.IdAppUser, 0)
 		,AgentOfficeAccountWebsiteUrl = ISNULL(d.LocalSiteURL, '')
+		,AgentOfficeAccountWebsiteUrlDomain = ISNULL(d.LocalSiteURL, '')
 		,TeamName = ISNULL(a.TeamName, '')
 		,AgentPhoneBroker = ca.AgentPhoneBroker
 		,ProfileRoundelImageUrl = COALESCE(API.ProfileRoundelImageUrl, API.ProfileImageUrl, a.AgentPhoto)
@@ -81,6 +82,7 @@ BEGIN
 	INNER JOIN Cache_Agent ca WITH (NOLOCK) ON a.IdAgent = ca.IdAgent
 	INNER JOIN dbo.Cache_ParentAccounts d WITH (NOLOCK) ON a.IdAccount = d.IdAccount
 		AND a.IdAccountGroup = d.IdAccountGroup
+		AND d.ClientIdWebSite = a.IdWebsite
 	LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON a.AccountAddressState = Us.[state]
 	INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
 		AND a.IdAccount = b.IdAccount

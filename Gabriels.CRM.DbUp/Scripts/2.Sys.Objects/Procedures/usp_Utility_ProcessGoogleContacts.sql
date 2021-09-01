@@ -4,31 +4,17 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_ProcessGoogleContacts') IS NOT NULL
-	DROP PROCEDURE usp_Utility_ProcessGoogleContacts
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_ProcessGoogleContacts]
-	@SyncContacts SyncGoogleContactDataTVP READONLY
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_ProcessGoogleContacts] @SyncContacts SyncGoogleContactDataTVP READONLY
 	,@IdAppUser INT
 AS
 BEGIN
 	DECLARE @Message VARCHAR(MAX)
-		,@MinId INT
-		,@MaxId INT
-		,@TempAction VARCHAR(20)
-		,@TempExternalSyncId VARCHAR(200)
-		,@TempDateModified DATETIME
-		,@TempEmail VARCHAR(200)
-		,@TempPhone VARCHAR(100)
-		,@TempName VARCHAR(100)
-		,@TempIdContact INT
+		,@GoogleSyncContactsLastSyncTimeStamp DATETIME
 		,@IdAgent VARCHAR(50)
 		,@IdAccount INT
 		,@IdAccountGroup INT
-		,@IdContact INT = 0
-		,@DateModified DATETIME
-		
+		,@IdWebsite INT
+		,@IdContactType INT
 
 	SET NOCOUNT ON;
 
@@ -42,208 +28,286 @@ BEGIN
 		WHERE IdAppUser = @IdAppUser
 			AND DefaultContext = 1
 
-		
+		SELECT @IdWebsite = IdWebsite
+		FROM Cache_ParentAccounts
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND IdAccount = @IdAccount
 
-		CREATE TABLE #SyncGoogleContacts (
-			IdNo INT IDENTITY(1, 1)
-			,[Action] VARCHAR(20)
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM Configuration_Website_ContactTypes
+				WHERE IdWebsite = @IdWebsite
+					AND Name = 'Undefined'
+				)
+		BEGIN
+			SELECT @IdContactType = IdContactType
+			FROM Configuration_Website_ContactTypes
+			WHERE IdWebsite = @IdWebsite
+				AND Name = 'Undefined'
+		END
+		ELSE
+		BEGIN
+			SELECT @IdContactType = IdContactType
+			FROM Configuration_Website_ContactTypes
+			WHERE IdWebsite = 0
+				AND Name = 'Undefined'
+		END
+
+		DECLARE @SyncGoogleContacts AS TABLE (
+			Action VARCHAR(20)
 			,ExternalSyncId VARCHAR(200)
 			,DateModified DATETIME
 			,Email VARCHAR(200)
 			,Phone VARCHAR(100)
-			,NAME VARCHAR(100)
+			,Name VARCHAR(100)
 			,IdContact INT
+			,MatchedIdContact INT
+			,ContactDateModified DATETIME
+			)
+		DECLARE @SyncGoogleContactsInserted AS TABLE (
+			IdContact INT
+			,ExternalSyncId VARCHAR(200)
 			)
 
-		INSERT INTO #SyncGoogleContacts (
-			[Action]
+		SELECT @GoogleSyncContactsLastSyncTimeStamp = GoogleSyncContactsLastSyncTimeStamp
+		FROM AppUser_GoogleSync
+		WHERE IdAppUser = @IdAppUser
+
+		INSERT INTO @SyncGoogleContacts (
+			Action
 			,ExternalSyncId
 			,DateModified
 			,Email
 			,Phone
-			,NAME
+			,Name
 			,IdContact
+			,MatchedIdContact
+			,ContactDateModified
 			)
-		SELECT [Action]
+		SELECT c.Action
+			,c.ExternalSyncId
+			,c.DateModified
+			,c.Email
+			,c.Phone
+			,c.Name
+			,c.IdContact
+			,a.IdContact
+			,a.DateCreated
+		FROM dbo.Contact a
+		INNER JOIN Contact_ExternalSync b ON a.IdContact = b.IdContact
+		INNER JOIN @SyncContacts c ON b.ExternalSyncId = c.ExternalSyncId
+			OR b.IdContact = c.IdContact
+		WHERE a.IdAccountGroup = @IdAccountGroup
+			AND a.IdAgent = @IdAgent
+			AND a.Active = 1
+			AND b.SyncProviderType = 2
+
+		INSERT INTO @SyncGoogleContacts (
+			Action
 			,ExternalSyncId
 			,DateModified
 			,Email
 			,Phone
-			,NAME
+			,Name
 			,IdContact
-		FROM @SyncContacts
+			,MatchedIdContact
+			,ContactDateModified
+			)
+		SELECT c.Action
+			,c.ExternalSyncId
+			,c.DateModified
+			,c.Email
+			,c.Phone
+			,c.Name
+			,c.IdContact
+			,NULL
+			,NULL
+		FROM @SyncContacts c
+		LEFT JOIN @SyncGoogleContacts d ON c.ExternalSyncId = d.ExternalSyncId
+		WHERE d.ExternalSyncId IS NULL
 
-		SELECT @MinId = Min(IdNo)
-			,@MaxId = Max(IdNo)
-		FROM #SyncGoogleContacts
+		INSERT INTO ContactChangeLogs (
+			IdContact
+			,Action
+			,IsProcessed
+			,Source
+			,DateCreated
+			)
+		SELECT MatchedIdContact
+			,'delete'
+			,0
+			,'Google Sync Delete'
+			,Getdate()
+		FROM @SyncGoogleContacts
+		WHERE [Action] = 'Delete'
 
-		WHILE @MinId <= @MaxId
-		BEGIN
-			SELECT @TempAction = [Action]
-				,@TempExternalSyncId = ExternalSyncId
-				,@TempDateModified = DateModified
-				,@TempEmail = Email
-				,@TempPhone = Phone
-				,@TempName = NAME
-				,@TempIdContact = IdContact
-			FROM #SyncGoogleContacts
-			WHERE IdNo = @MinId
+		UPDATE a
+		SET a.FirstName = left(b.Name, len(b.Name) - CHARINDEX(' ', REVERSE(b.Name)))
+			,a.LastName = substring(b.Name, len(b.Name) - CHARINDEX(' ', REVERSE(b.Name)) + 2, len(b.Name))
+			,a.DateModified = ISNULL(@GoogleSyncContactsLastSyncTimeStamp, GetDate())
+		FROM Contact a
+		INNER JOIN @SyncGoogleContacts b ON a.IdContact = b.MatchedIdContact
+		WHERE b.Action = 'AddUpdate'
+			AND ISNULL(@GoogleSyncContactsLastSyncTimeStamp, Getdate()) > a.DateModified
+			AND a.IdAccountGroup = @IdAccountGroup
+			AND a.IdAgent = @IdAgent
+			AND a.Active = 1
 
-			IF @TempAction = 'Delete'
-			BEGIN
-				SET @TempDateModified = (
-						SELECT GoogleSyncContactsLastSyncTimeStamp
-						FROM AppUser_GoogleSync
-						WHERE IdAppUser = @IdAppUser
-						)
-				SET @IdContact = (
-						SELECT TOP 1 a.IdContact
-						FROM dbo.Contact a
-						INNER JOIN Contact_ExternalSync b ON a.IdContact = b.IdContact
-						INNER JOIN #SyncGoogleContacts c ON b.ExternalSyncId = c.ExternalSyncId
-							OR b.IdContact = c.IdContact
-						WHERE c.IdNo = @MinId
-							AND a.Active <> 0
-							AND b.SyncProviderType = 2
-						)
+		UPDATE ce
+		SET ce.Email = b.Email
+		FROM ContactEmails ce
+		INNER JOIN Contact a ON ce.IdContact = a.IdContact
+		INNER JOIN @SyncGoogleContacts b ON a.IdContact = b.MatchedIdContact
+		WHERE b.Action = 'AddUpdate'
+			AND ISNULL(@GoogleSyncContactsLastSyncTimeStamp, Getdate()) > a.DateModified
+			AND [Primary] = 1
+			AND a.IdAccountGroup = @IdAccountGroup
+			AND a.IdAgent = @IdAgent
+			AND a.Active = 1
 
-				INSERT INTO ContactChangeLogs (
-					IdContact
-					,Action
-					,IsProcessed
-					,Source
-					,DateCreated
-					)
-				SELECT @IdContact
-					,'delete'
-					,0
-					,'Google Sync Delete'
-					,Getdate()
-			END
-			ELSE IF @TempAction = 'AddUpdate'
-			BEGIN
-				SELECT @IdContact = a.IdContact
-					,@DateModified = a.DateModified
-				FROM dbo.Contact a
-				INNER JOIN Contact_ExternalSync b ON a.IdContact = b.IdContact
-				INNER JOIN #SyncGoogleContacts c ON b.ExternalSyncId = c.ExternalSyncId
-					OR b.IdContact = c.IdContact
-				WHERE c.IdNo = @MinId
-					AND b.SyncProviderType = 2
+		UPDATE cp
+		SET cp.Phone = b.Phone
+		FROM Contactphones cp
+		INNER JOIN Contact a ON cp.IdContact = a.IdContact
+		INNER JOIN @SyncGoogleContacts b ON a.IdContact = b.MatchedIdContact
+		WHERE b.Action = 'AddUpdate'
+			AND @GoogleSyncContactsLastSyncTimeStamp > a.DateModified
+			AND [Primary] = 1
+			AND a.IdAccountGroup = @IdAccountGroup
+			AND a.IdAgent = @IdAgent
+			AND a.Active = 1
 
-				IF @IdContact > 0
-					AND @TempDateModified >= @DateModified
-				BEGIN
-					UPDATE Contact
-					SET FirstName = left(@TempName, len(@TempName)-CHARINDEX(' ', REVERSE(@TempName))) 
-					,LastName = substring(@TempName, len(@TempName)-CHARINDEX(' ', REVERSE(@TempName))+2, len(@TempName))
-					,DateModified = ISNULL(@TempDateModified, GetDate())
-					WHERE IdContact = @IdContact
+		UPDATE ces
+		SET ces.ExternalSyncId = ISNULL(b.ExternalSyncId, ces.ExternalSyncId)
+		FROM Contact_ExternalSync ces
+		INNER JOIN Contact a ON ces.IdContact = a.IdContact
+		INNER JOIN @SyncGoogleContacts b ON a.IdContact = b.MatchedIdContact
+		WHERE b.Action = 'AddUpdate'
+			AND @GoogleSyncContactsLastSyncTimeStamp > a.DateModified
+			AND SyncProviderType = 2
+			AND a.IdAccountGroup = @IdAccountGroup
+			AND a.IdAgent = @IdAgent
+			AND a.Active = 1
 
-					UPDATE ContactEmails
-					SET Email = @TempEmail
-					WHERE IdContact = @IdContact
-						AND [Primary] = 1
+		UPDATE CT
+		SET CT.IdContactType = @IdContactType
+		FROM ContactTypes CT 
+		INNER JOIN Contact a ON CT.IdContact = a.IdContact
+		INNER JOIN @SyncGoogleContacts b ON a.IdContact = b.MatchedIdContact
+		WHERE b.Action = 'AddUpdate'
+			AND @GoogleSyncContactsLastSyncTimeStamp > a.DateModified
+			AND a.IdAccountGroup = @IdAccountGroup
+			AND a.IdAgent = @IdAgent
+			AND a.Active = 1
 
-					UPDATE contactphones
-					SET Phone = @TempPhone
-					WHERE IdContact = @IdContact
-						AND [Primary] = 1
+		INSERT INTO ContactChangeLogs (
+			IdContact
+			,Action
+			,IsProcessed
+			,Source
+			,DateCreated
+			)
+		SELECT a.IdContact
+			,'Update'
+			,0
+			,'Google Sync Update'
+			,Getdate()
+		FROM Contact a
+		INNER JOIN @SyncGoogleContacts b ON a.IdContact = b.MatchedIdContact
+		WHERE b.Action = 'AddUpdate'
+			AND @GoogleSyncContactsLastSyncTimeStamp > a.DateModified
 
-					UPDATE Contact_ExternalSync
-					SET ExternalSyncId = ISNULL(@TempExternalSyncId, ExternalSyncId)
-					WHERE IdContact = @IdContact
-					AND SyncProviderType=2
+		INSERT INTO dbo.Contact (
+			IdAgent
+			,IdAccount
+			,IdAccountGroup
+			,FirstName
+			,LastName
+			,DateCreated
+			,DateModified
+			,Active
+			,ExtraInfo
+			)
+		OUTPUT INSERTED.IdContact
+			,INSERTED.ExtraInfo
+		INTO @SyncGoogleContactsInserted
+		SELECT @IdAgent
+			,@IdAccount
+			,@IdAccountGroup
+			,left(Name, len(Name) - CHARINDEX(' ', REVERSE(Name)))
+			,substring(Name, len(Name) - CHARINDEX(' ', REVERSE(Name)) + 2, len(Name))
+			,ISNULL(@GoogleSyncContactsLastSyncTimeStamp, GetDate())
+			,ISNULL(@GoogleSyncContactsLastSyncTimeStamp, GetDate())
+			,1
+			,ExternalSyncId
+		FROM @SyncGoogleContacts
+		WHERE Action = 'AddUpdate'
+			AND ISNULL(MatchedIdContact, 0) = 0
 
-					INSERT INTO ContactChangeLogs (
-						IdContact
-						,Action
-						,IsProcessed
-						,Source
-						,DateCreated
-						)
-					SELECT @IdContact
-						,'Update'
-						,0
-						,'Google Sync Update'
-						,Getdate()
-				END
-				ELSE IF @IdContact = 0
-				BEGIN
-					INSERT INTO dbo.Contact (
-						IdAgent
-						,IdAccount
-						,IdAccountGroup
-						,FirstName
-						,LastName
-						,DateCreated
-						,DateModified
-						,Active
-						)
-					VALUES (
-						@IdAgent
-						,@IdAccount
-						,@IdAccountGroup
-						,left(@TempName, len(@TempName)-CHARINDEX(' ', REVERSE(@TempName))) 
-						,substring(@TempName, len(@TempName)-CHARINDEX(' ', REVERSE(@TempName))+2, len(@TempName))
-						,@TempDateModified
-						,@TempDateModified
-						,1
-						)
+		INSERT INTO ContactPhones (
+			Idcontact
+			,IdPhoneType
+			,Phone
+			,Verified
+			,[Primary]
+			)
+		SELECT a.IdContact
+			,0
+			,b.Phone
+			,0
+			,1
+		FROM @SyncGoogleContactsInserted a
+		INNER JOIN @SyncGoogleContacts b ON a.ExternalSyncId = b.ExternalSyncId
 
-					SET @IdContact = SCOPE_IDENTITY()
+		INSERT INTO ContactEmails (
+			Idcontact
+			,Email
+			,Verified
+			,[primary]
+			)
+		SELECT a.IdContact
+			,b.Email
+			,0
+			,1
+		FROM @SyncGoogleContactsInserted a
+		INNER JOIN @SyncGoogleContacts b ON a.ExternalSyncId = b.ExternalSyncId
 
-					INSERT INTO ContactPhones (
-						Idcontact
-						,IdPhoneType
-						,Phone
-						,Verified
-						,[Primary]
-						)
-					SELECT @IdContact
-						,0
-						,@TempPhone
-						,0
-						,1
+		INSERT INTO ContactTypes (
+			IdContact
+			,IdContactType
+			)
+		SELECT IdContact
+			,@IdContactType
+		FROM @SyncGoogleContactsInserted
 
-					INSERT INTO ContactEmails (
-						Idcontact
-						,Email
-						,Verified
-						,[primary]
-						)
-					SELECT @IdContact
-						,@TempEmail
-						,0
-						,1
+		UPDATE a
+		SET a.ExtraInfo = ''
+		FROM Contact a
+		INNER JOIN @SyncGoogleContactsInserted b ON a.IdContact = b.IdContact
 
-					INSERT INTO ContactChangeLogs (
-						IdContact
-						,Action
-						,IsProcessed
-						,Source
-						,DateCreated
-						)
-					SELECT @IdContact
-						,'insert'
-						,0
-						,'Google Sync Insert'
-						,Getdate()
+		INSERT INTO ContactChangeLogs (
+			IdContact
+			,Action
+			,IsProcessed
+			,Source
+			,DateCreated
+			)
+		SELECT IdContact
+			,'insert'
+			,0
+			,'Google Sync Insert'
+			,Getdate()
+		FROM @SyncGoogleContactsInserted
 
-					INSERT INTO Contact_ExternalSync (
-						Idcontact
-						,ExternalSyncId
-						,SyncProviderType
-						)
-					SELECT @IdContact
-						,ISNULL(@TempExternalSyncId, '')
-						,2
-				END
-			END
-
-			SET @MinId = @MinId + 1
-			SET @IdContact = 0
-		END
+		INSERT INTO Contact_ExternalSync (
+			Idcontact
+			,ExternalSyncId
+			,SyncProviderType
+			)
+		SELECT IdContact
+			,ISNULL(ExternalSyncId, '')
+			,2
+		FROM @SyncGoogleContactsInserted
 
 		COMMIT TRANSACTION ProcessGoogleContacts
 	END TRY
@@ -262,7 +326,6 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
-
 GO
 
 GRANT EXEC

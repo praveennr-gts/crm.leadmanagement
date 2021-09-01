@@ -90,24 +90,25 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			var newLeadsResult = await _agentsWithMatchingResidentialBuyersGetter.GetAsync(matchingBuyersIds,
 				DateTime.Now.AddHours(-24), sellerESInfo);
 			var ids = allLeadsResult.Keys.ToList();
-			var appUserLookup = (await _accountDAL.GetApplicationUsersByIdAgentsAsync(ids)).ToList();
+			var agentInfos = (await _accountDAL.GetApplicationUsersByIdAgentsAsync(ids)).ToList();
 
-			foreach (KeyValuePair<string, int> kvp in allLeadsResult)
+			foreach (var kvp in allLeadsResult)
 			{
 				var idAgent = kvp.Key.Split('/').Last();
+				var agent = agentInfos.FirstOrDefault(
+					rec => string.Equals(rec.IdAgent, idAgent, StringComparison.CurrentCultureIgnoreCase));
+				if (agent == null)
+				{
+					continue;
+				}
 
-				var agent = appUserLookup.FirstOrDefault(rec =>
-					string.Equals(rec.IdRecord, idAgent, StringComparison.CurrentCultureIgnoreCase));
-
-				if (agent == null) continue;
-
-				var numberOfNewLeads = newLeadsResult.FirstOrDefault(r =>
-					string.Equals(r.Key, idAgent, StringComparison.CurrentCultureIgnoreCase)).Value;
+				var numberOfNewLeads = newLeadsResult.FirstOrDefault(
+					r => string.Equals(r.Key, idAgent, StringComparison.CurrentCultureIgnoreCase)).Value;
 
 				agentMatchingResidentialBuyersResult.Add(new AgentMatchingResidentialBuyers
 				{
 					IdAppUser = agent.IdAppUser,
-					AgentName = $"{agent.FirstName} {agent.LastName}",
+					AgentName = agent.AgentName.Trim(),
 					NumberOfNewLeads = numberOfNewLeads,
 					NumberOfLeads = kvp.Value
 				});
@@ -126,7 +127,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				"addresses.zip", "price", "features.bedrooms", "features.baths"
 			};
 
-			var listingESList = await _listingsBL.GetRecordsByIdsAsync(null, new[] {idListing}, fields);
+			var listingESList = await _listingsBL.GetESRecordsByIdsAsync(null, new[] {idListing}, fields);
 			if (listingESList == null || !listingESList.Item1.ToList().Any())
 			{
 				return new List<AgentMatchingResidentialBuyers>();
@@ -187,26 +188,26 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			var newLeadsResult = await _agentsWithMatchingResidentialBuyersGetter.GetAsync(matchingBuyersIds,
 				DateTime.Now.AddHours(-24), sellerESInfo);
 			var ids = allLeadsResult.Keys.ToList();
-			var appUserLookup = (await _accountDAL.GetApplicationUsersByIdAgentsAsync(ids)).ToList();
+			var agentInfos = (await _accountDAL.GetApplicationUsersByIdAgentsAsync(ids)).ToList();
 
-			foreach (KeyValuePair<string, int> kvp in allLeadsResult)
+			foreach (var kvp in allLeadsResult)
 			{
 				// I wonder if we should use only kvp.Key (we used to aggregate by account that included idAgent as a last part, but not anymore..)
 				var idAgent = kvp.Key;
-				var agent = appUserLookup.FirstOrDefault(rec =>
-					string.Equals(rec.IdRecord, idAgent, StringComparison.CurrentCultureIgnoreCase));
+				var agent = agentInfos.FirstOrDefault(
+					rec => string.Equals(rec.IdAgent, idAgent, StringComparison.CurrentCultureIgnoreCase));
 				if (agent == null)
 				{
 					continue;
 				}
 
-				var numberOfNewLeads = newLeadsResult.FirstOrDefault(r =>
-					string.Equals(r.Key, idAgent, StringComparison.CurrentCultureIgnoreCase)).Value;
+				var numberOfNewLeads = newLeadsResult.FirstOrDefault(
+					r => string.Equals(r.Key, idAgent, StringComparison.CurrentCultureIgnoreCase)).Value;
 
 				agentMatchingResidentialBuyersResult.Add(new AgentMatchingResidentialBuyers
 				{
 					IdAppUser = agent.IdAppUser,
-					AgentName = $"{agent.FirstName} {agent.LastName}",
+					AgentName = agent.AgentName.Trim(),
 					NumberOfNewLeads = numberOfNewLeads,
 					NumberOfLeads = kvp.Value
 				});

@@ -23,7 +23,6 @@ namespace Gabriels.CRM.ApplicationService.Processors
 			var mapperConfiguration = new MapperConfiguration(cfg =>
 			{
 				cfg.AddProfile(contactProfile);
-				cfg.ValidateInlineMaps = false;
 			});
 			_mapper = mapperConfiguration.CreateMapper();
 		}
@@ -46,7 +45,7 @@ namespace Gabriels.CRM.ApplicationService.Processors
 				return new List<Contact>();
 			}
 
-			var idAgents = contactESInfos.Select(contact => contact.IdAgent);
+			var idAgents = contactESInfos.Select(contact => contact.IdAgent).ToList();
 			var appUserLookup = (await _externalAuthorizationBL.GetApplicationUsersByIdAgentsAsync(idAgents))?.ToList();
 
 			if (appUserLookup == null || !appUserLookup.Any())
@@ -62,7 +61,7 @@ namespace Gabriels.CRM.ApplicationService.Processors
 					StringComparison.CurrentCultureIgnoreCase));
 				if (item != null)
 				{
-					contact.AgentEmail = item.Email;
+					contact.AgentEmail = item.AgentEmail;
 				}
 
 				processedContacts.Add(contact);

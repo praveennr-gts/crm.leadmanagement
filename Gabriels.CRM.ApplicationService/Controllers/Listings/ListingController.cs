@@ -6,7 +6,6 @@ using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
-using Gabriels.CRM.Common.Enums;
 using log4net;
 using System;
 using System.Collections.Generic;
@@ -17,10 +16,13 @@ using System.Web.Http;
 using Gabriels.CRM.ApplicationService.Enums;
 using Gabriels.CRM.ApplicationService.Models.Listings;
 using Gabriels.CRM.ApplicationService.Responses;
+using Gabriels.CRM.Common.Entities.Configuration;
 using ListingsMapperProfile = Gabriels.CRM.ApplicationService.Mappers.ListingsMapperProfile;
 
 namespace Gabriels.CRM.ApplicationService.Controllers
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	public class ListingController : ApiController
 	{
 		private static readonly ILog Logger = LogManager.GetLogger("ApplicationServiceExceptionLogger");
@@ -38,7 +40,6 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			var mapperConfiguration = new MapperConfiguration(cfg =>
 			{
 				cfg.AddProfile(listingProfile);
-				cfg.ValidateInlineMaps = false;
 			});
 
 			_mapper = mapperConfiguration.CreateMapper();
@@ -80,11 +81,90 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					}
 
 					var pocketListing = await _listingsBL.GetPocketListingByIdAsync(id, idAppUserContext);
+					
+					var listing = _mapper.Map<Listing>(pocketListing);				
+
+					IEnumerable<ListingAgent> listingAgents = new List<ListingAgent>();
+					if (!string.IsNullOrEmpty(listing.IdAgents))
+					{
+						listingAgents = await _listingsBL.GetAgentContactInfoAsync(
+							listing.IdAgents.Split('^').Distinct());
+					}
+
+					if (listingAgents.Any())
+					{
+						listing.ContactListingAgentInfo = listingAgents.ToList();
+						var agentPhotos = listingAgents.Select(a => a.AgentPhoto).ToList();
+						if (agentPhotos.Any())
+						{
+							listing.ContactPhotos = string.Join("^", agentPhotos);
+							listing.PrimaryContactPhoto = agentPhotos.First();
+						}
+
+						var agentEmails = listingAgents.Select(a => a.AgentEmail).ToList();
+						if (agentEmails.Any())
+						{
+							listing.ContactEmails = string.Join("^", agentEmails);
+							listing.PrimaryContactEmail = agentEmails.First();
+						}
+
+						var agentProfile = listingAgents.Select(a => a.AgentProfile).ToList();
+						if (agentProfile.Any())
+						{
+							listing.AgentProfile = string.Join("^", agentProfile);
+							listing.PrimaryAgentProfile = agentProfile.First();
+						}
+
+						var agentTitle = listingAgents.Select(a => a.AgentTitle).ToList();
+						if (agentTitle.Any())
+						{
+							listing.AgentTitle = string.Join("^", agentTitle);
+							listing.ContactTitle = listing.AgentTitle;
+							listing.PrimaryContactTitle = agentTitle.First();
+						}
+
+						listing.AgentFax = string.Join("^", listingAgents.Select(a => a.AgentFax));
+						listing.AgentDesignation = string.Join("^", listingAgents.Select(a => a.AgentDesignation));
+
+						listing.FacebookUrl = string.Join("^", listingAgents.Select(a => a.FacebookUrl));
+						listing.TwitterUrl = string.Join("^", listingAgents.Select(a => a.TwitterUrl));
+						listing.LinkedInUrl = string.Join("^", listingAgents.Select(a => a.LinkedInUrl));
+						listing.InstagramUrl = string.Join("^", listingAgents.Select(a => a.InstagramUrl));
+					}
+					
+					// will adjust after discussion - seems the only place the photos are needed will be on the listing detail page
+					// also seems the poker detail page will no longer exist
+					// should we move existing photos to multimedia? 
+
+					var multimedia = (await _listingsBL.GetListingMultimediaAsync(pocketListing.Account, pocketListing.IdListing))?.ToList();
+					if (multimedia != null && multimedia.Any())
+					{
+						var photos = multimedia.Where(p => p.Type == 1).ToList();
+						if (photos.Any())
+						{
+							listing.Photos = string.Join("^", photos.Select(p => p.Path));
+							listing.PhotosUrlEncoded = string.Join("^", photos.Select(p => p.Path).Select(HttpUtility.UrlEncode));
+							listing.PhotosEnhanced = photos;
+						}
+
+						var virtualTours = multimedia.Where(p => p.Type == 16).Select(p => p.Path).ToArray();
+						if (virtualTours.Length == 1)
+						{
+							listing.VirtualTour = virtualTours[0];
+						}
+
+						var videos = multimedia.Where(p => p.Type == 32).Select(p => p.Path).ToArray();
+						if (videos.Length == 1)
+						{
+							listing.VideoTour = videos[0];
+						}
+					}
+
 					return new ProcessResult
 					{
-						Data = new[] {_mapper.Map<Listing>(pocketListing)},
-						Message = "Invalid parameter(s).",
-						Success = false
+						Data = new[] { listing },
+						Message = "1",
+						Success = true
 					};
 				}
 
@@ -97,7 +177,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					listingIds = listingIds.Select(id => id.Replace("-offline", "")).ToArray();
 				}
 
-				var listingsES = await _listingsBL.GetRecordsByIdsAsync(
+				var listingsES = await _listingsBL.GetESRecordsByIdsAsync(
 					accountHierarchy, listingIds, fields, elasticSearchType);
 				if (listingsES == null || listingsES.Item2 <= 0)
 				{
@@ -363,11 +443,12 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 							partialIdListing))?.ToList();
 						if (multimedia != null && multimedia.Any())
 						{
-							var photos = multimedia.Where(p => p.Type == 1).Select(p => p.Path).ToList();
+							var photos = multimedia.Where(p => p.Type == 1).ToList();
 							if (photos.Any())
 							{
-								listing.Photos = string.Join("^", photos);
-								listing.PhotosUrlEncoded = string.Join("^", photos.Select(HttpUtility.UrlEncode));
+								listing.Photos = string.Join("^", photos.Select(p => p.Path));
+								listing.PhotosUrlEncoded = string.Join("^", photos.Select(p => p.Path).Select(HttpUtility.UrlEncode));
+								listing.PhotosEnhanced = photos;
 							}
 
 							var virtualTours = multimedia.Where(p => p.Type == 16).Select(p => p.Path).ToArray();
@@ -455,7 +536,11 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				"media.photos",
 				"media.virtualTour",
 				"media.virtualTour3D",
-				"media.videoTour"
+				"media.videoTour",
+				"features.propertyType",
+				"features.baths.full",
+				"features.baths.partial",
+				"features.bedrooms"
 			};
 
 			return !string.IsNullOrEmpty(recordAttributes)

@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_UploadContact] @IdAgent VARCHAR(50)
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UploadContact] @IdAgent VARCHAR(50)
 	,@IdAccount INT
 	,@IdAccountGroup INT
 	,@IdAppUserContext INT = NULL
@@ -29,6 +26,7 @@ BEGIN
 			,@IdAppUser INT
 			,@IdLeadType INT
 			,@IdWebsite_ContactType INT = 0
+			,@LeadFlag VARCHAR(200) = NULL
 		DECLARE @Contacts_Changed TABLE (
 			IdContact INT
 			,IdAccountGroup INT
@@ -51,6 +49,26 @@ BEGIN
 		SELECT @IdAppUser = IdAppUser
 		FROM AppUser_Contexts
 		WHERE IdAppUserContext = @IdAppUserContext
+
+		IF EXISTS (
+				SELECT 1
+				FROM AppUser_Features
+				WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue(Features, 'allowBrokerAccessAgentContacts') = 'false'
+					AND IdAppuser = @IdAppUser
+				)
+			OR EXISTS (
+				SELECT 1
+				FROM Configuration_Feature
+				WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'allowBrokerAccessAgentContacts') = 'false'
+					AND IdAccountGroup = @IdAccountgroup
+					AND (
+						IdAccount = @IdAccount
+						OR IdAccount = 0
+						)
+				)
+		BEGIN
+			SET @LeadFlag = 'Company Lead'
+		END
 
 		SELECT @IdWebsite = IdWebsite
 		FROM Cache_ParentAccounts WITH (NOLOCK)
@@ -112,6 +130,7 @@ BEGIN
 			,MobilePhone VARCHAR(40)
 			,WorkPhone VARCHAR(40)
 			,IdContactType VARCHAR(30)
+			,UnMatchedContactTypes NVARCHAR(MAX)
 			,Company VARCHAR(128)
 			,Address1 VARCHAR(150)
 			,Address2 VARCHAR(150)
@@ -183,6 +202,7 @@ BEGIN
 			,MobilePhone
 			,WorkPhone
 			,IdContactType
+			,UnMatchedContactTypes
 			,Company
 			,Address1
 			,Address2
@@ -214,6 +234,7 @@ BEGIN
 			,UC.MobilePhone
 			,UC.WorkPhone
 			,UC.IdContactType
+			,UC.UnMatchedContactTypes
 			,UC.Company
 			,UC.Address1
 			,UC.Address2
@@ -226,7 +247,11 @@ BEGIN
 			,UC.CommercialBudget
 			,UC.ResidentialBudget
 			,UC.RenterBudget
-			,UC.IdContactStatus
+			,CASE 
+				WHEN (UC.IdContactStatus IS NULL)
+					THEN 10
+				ELSE UC.IdContactStatus
+				END
 			,UC.AgentEmail
 			,COALESCE(CA.IdAgent, @IdAgent, '')
 			,CASE 
@@ -287,23 +312,86 @@ BEGIN
 		INNER JOIN Cache_ParentAccounts CP ON C.IdAccount = CP.IdAccount
 			AND CP.IdAccountGroup = @IdAccountGroup
 
-		UPDATE CT
-		SET CT.IdContact = CC.IdContact
-			,CT.ActionType = 'UPDATE'
-		FROM #Contacts CT
-		INNER JOIN Contact CC WITH (NOLOCK) ON ISNULL(CT.FirstName, '') = ISNULL(CC.FirstName, '')
-			AND ISNULL(CT.LastName, '') = ISNULL(CC.LastName, '')
-			AND CT.IdAccount = CC.IdAccount
-			AND ISNULL(CT.IdAgent, '') = ISNULL(CC.IdAgent, '')
-		LEFT JOIN ContactEmails CE ON CC.IdContact = CE.IdContact
-			AND ISNULL(CT.PrimaryEmail, '') = ISNULL(CE.Email, '')
-			AND CE.[Primary] = 1
-		WHERE CC.IdAccountGroup = @IdAccountGroup
-			AND (
-				ISNULL(PrimaryEmail, '') = ''
-				OR CE.IdContact IS NOT NULL
+		IF ISNULL(@IdAgent, '') <> ''
+		BEGIN
+				;
+
+			WITH CTE
+			AS (
+				SELECT CC.FirstName
+					,CC.LastName
+					,cc.IdAccountgroup
+					,cc.IdAccount
+					,cc.IdAgent
+					,cc.IdContact
+					,ce.Email
+				FROM Contact cc
+				INNER JOIN ContactEmails CE ON cc.IdContact = ce.Idcontact
+				WHERE CC.IdAccountGroup = @IdAccountGroup
+					AND cc.IdAccount = @IdAgentAccount
+					AND cc.IdAgent = @IdAgent
+					AND cc.Active = 1
 				)
-			AND CC.Active = 1
+				,CTE2
+			AS (
+				SELECT a.FirstName
+					,a.LastName
+					,a.IdAccountgroup
+					,a.IdAccount
+					,a.IdAgent
+					,a.IdContact
+					,b.PrimaryEmail
+				FROM #Contacts b
+				LEFT JOIN Contact a ON ISNULL(a.FirstName, '') = ISNULL(b.FirstName, '')
+					AND ISNULL(a.LastName, '') = ISNULL(b.LastName, '')
+					AND ISNULL(b.PrimaryEmail, '') = ISNULL(a.Email, '')
+				WHERE a.IdAccountGroup = @IdAccountGroup
+					AND a.IdAccount = @IdAgentAccount
+					AND a.IdAgent = @IdAgent
+					AND a.Active = 1
+				)
+			SELECT DISTINCT a.idcontact
+				,a.PrimaryEmail
+				,a.IdAgent
+				,a.FirstName
+				,a.LastName
+			INTO #ContactExists_Update
+			FROM CTE2 a
+			LEFT JOIN CTE b ON LTRIM(RTRIM(ISNULL(a.FirstName, ''))) = LTRIM(RTRIM(ISNULL(b.FirstName, '')))
+				AND LTRIM(RTRIM(ISNULL(a.LastName, ''))) = LTRIM(RTRIM(ISNULL(b.LastName, '')))
+				AND LTRIM(RTRIM(ISNULL(a.PrimaryEmail, ''))) = LTRIM(RTRIM(ISNULL(b.Email, '')))
+				AND a.IdAccountGroup = b.IdAccountGroup
+				AND a.IdAccount = b.IdAccount
+
+			UPDATE CT
+			SET CT.IdContact = CEU.IdContact
+				,CT.ActionType = 'UPDATE'
+			FROM #Contacts CT
+			INNER JOIN #ContactExists_Update CEU ON ISNULL(CT.ContactEmails, '') = ISNULL(CEU.PrimaryEmail, '')
+				AND CT.Idagent = CEU.IdAgent
+				AND ISNULL(CT.FirstName, '') = ISNULL(CEU.FirstName, '')
+				AND ISNULL(CT.LastName, '') = ISNULL(CEU.LastName, '')
+		END
+		ELSE
+		BEGIN
+			UPDATE CT
+			SET CT.IdContact = CC.IdContact
+				,CT.ActionType = 'UPDATE'
+			FROM #Contacts CT
+			INNER JOIN Contact CC WITH (NOLOCK) ON ISNULL(CT.FirstName, '') = ISNULL(CC.FirstName, '')
+				AND ISNULL(CT.LastName, '') = ISNULL(CC.LastName, '')
+				AND CT.IdAccount = CC.IdAccount
+				AND ISNULL(CT.IdAgent, '') = ISNULL(CC.IdAgent, '')
+			LEFT JOIN ContactEmails CE ON CC.IdContact = CE.IdContact
+				AND ISNULL(CT.PrimaryEmail, '') = ISNULL(CE.Email, '')
+				AND CE.[Primary] = 1
+			WHERE CC.IdAccountGroup = @IdAccountGroup
+				AND (
+					ISNULL(PrimaryEmail, '') = ''
+					OR CE.IdContact IS NOT NULL
+					)
+				AND CC.Active = 1
+		END
 
 		INSERT INTO Contact (
 			IdParentContact
@@ -348,7 +436,7 @@ BEGIN
 			,Notes
 			,IdContactStatus
 			,AccountHierarchy
-			,PrimaryEmail
+			,ISNULL(PrimaryEmail, '')
 		FROM #Contacts
 		WHERE IdContact IS NULL
 
@@ -466,24 +554,6 @@ BEGIN
 		INNER JOIN #Contacts C ON C.IdContact = CN.IdContact
 		WHERE C.ActionType = 'UPDATE'
 
-		INSERT INTO [Archive_ContactTag_Upload] (
-			IdNo
-			,IdContact
-			,Tag
-			,Active
-			,IdTag
-			,DateAdded
-			)
-		SELECT IdNo
-			,CT.IdContact
-			,CT.Tag
-			,CT.Active
-			,CT.IdTag
-			,@DateAdded
-		FROM ContactTag CT WITH (NOLOCK)
-		INNER JOIN #Contacts C ON C.IdContact = CT.IdContact
-		WHERE C.ActionType = 'UPDATE'
-
 		INSERT INTO [Archive_ContactPhones_Upload] (
 			IdContactPhone
 			,IdContact
@@ -584,11 +654,6 @@ BEGIN
 		INNER JOIN #Contacts C ON C.IdContact = RP.IdContact
 		WHERE C.ActionType = 'UPDATE'
 
-		DELETE CT
-		FROM ContactTag CT
-		INNER JOIN #Contacts C ON C.IdContact = CT.IdContact
-		WHERE ISNULL(C.Tag, '') <> ''
-
 		DELETE CP
 		FROM ContactPhones CP
 		INNER JOIN #Contacts C ON C.IdContact = CP.IdContact
@@ -620,7 +685,6 @@ BEGIN
 		FROM ContactTypes CT
 		INNER JOIN #Contacts C ON C.IdContact = CT.IdContact
 		WHERE C.ActionType = 'UPDATE'
-			AND ISNULL(C.IdContactType, '') <> ''
 
 		INSERT INTO Contact_Note (
 			IdContact
@@ -711,6 +775,9 @@ BEGIN
 		FROM #Tag T
 		INNER JOIN CTE M ON TagName = M.NAME
 			AND M.Id = 1
+		LEFT JOIN ContactTag C ON C.IdContact = T.IdContact
+			AND M.IdTag = C.IdTag
+		WHERE C.IdTag IS NULL
 
 		INSERT INTO ContactTag (
 			IdContact
@@ -888,10 +955,10 @@ BEGIN
 		SELECT Idcontact
 			,Address1
 			,Address2
-			,City
+			,ISNULL(City, '')
 			,STATE
 			,Zip
-			,Country
+			,ISNULL(Country, '')
 		FROM #Contacts
 		WHERE ISNULL(Address1, '') <> ''
 			OR ISNULL(Address2, '') <> ''
@@ -909,15 +976,178 @@ BEGIN
 		FROM #Contacts C
 		CROSS APPLY dbo.Split(IdContactType, '^') F
 		INNER JOIN Configuration_Website_ContactTypes CW WITH (NOLOCK) ON CW.IdContactType = F.[Value]
-			AND CW.IdWebsite = @IdWebsite_ContactType
+			AND CW.IdWebsite IN (
+				@IdWebsite_ContactType
+				,0
+				)
 			AND CW.[Enabled] = 1
 		WHERE ISNUMERIC(F.[Value]) = 1
 
+		---Insert the contacttype as Undefined for empty ContactType
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM #Contacts
+				WHERE ISNULL(IdContactType, '') = ''
+					OR IdContactType IS NULL
+				)
+		BEGIN
+			SELECT DISTINCT C.IdContact
+				,CCT.IdContactType
+			INTO #EmptyContactType
+			FROM Contact_ContactTypes CCT WITH (NOLOCK)
+			INNER JOIN #Contacts C ON CCT.[NAME] = 'undefined'
+			LEFT JOIN ContactTypes CT WITH (NOLOCK) ON C.IdContact = CT.IdContact
+			INNER JOIN Configuration_Website_ContactTypes CWC WITH (NOLOCK) ON CWC.IdWebsite IN (
+					@IdWebsite_ContactType
+					,0
+					)
+				AND CWC.[Enabled] = 1
+				AND CCT.IdContactType = CWC.IdContactType
+			WHERE ISNULL(C.IdContactType, '') = ''
+
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM #EmptyContactType
+					)
+			BEGIN
+				INSERT INTO ContactTypes (
+					IdContact
+					,IdContactType
+					)
+				SELECT DISTINCT a.IdContact
+					,a.IdContactType
+				FROM #EmptyContactType a
+				LEFT JOIN contacttypes b ON a.idcontact = b.idcontact
+				WHERE b.Idcontact IS NULL
+			END
+		END
+
+		----- Undefined ContactType should assign to mismatched ContactType and create a new tag for the mismatch contacttype
+		DECLARE @IdnotificationType INT
+			,@MismatchedTags nvarchartvp
+			,@CombinedTags VARCHAR(MAX)
+
+		CREATE TABLE #MismatchedContactType (
+			Id INT Identity(1, 1)
+			,IdContact INT
+			,ContactType NVARCHAR(MAX)
+			,IdTag INT
+			)
+
+		CREATE TABLE #SplitContactType (
+			Id INT Identity(1, 1)
+			,IdContact INT
+			,ContactType NVARCHAR(MAX)
+			)
+
+		CREATE TABLE #DistinctContactType (
+			Id INT
+			,ContactType NVARCHAR(MAX)
+			)
+
+		SET @IdnotificationType = (
+				SELECT IdNotificationType
+				FROM NotificationType
+				WHERE [Description] = 'ContactType Tag Notification'
+				)
+
+		INSERT INTO #SplitContactType (
+			IdContact
+			,ContactType
+			)
+		SELECT DISTINCT C.IdContact
+			,CONVERT(VARCHAR, F.[Value])
+		FROM #Contacts C
+		CROSS APPLY dbo.Split(UnMatchedContactTypes, '^') F
+		WHERE ISNULL(C.UnMatchedContactTypes, '') <> ''
+
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM #SplitContactType
+				)
+		BEGIN
+			INSERT INTO @MismatchedTags ([Value])
+			SELECT DISTINCT ContactType
+			FROM #SplitContactType C
+			WHERE ISNULL(ContactType, '') <> ''
+
+			EXEC [usp_Utility_AddTagsIfMissing] @IdAppUser = @IdAppUser
+				,@Tags = @MismatchedTags
+
+			INSERT INTO #MismatchedContactType (
+				IdContact
+				,ContactType
+				)
+			SELECT DISTINCT C.IdContact
+				,ContactType
+			FROM #SplitContactType C
+
+			UPDATE #MismatchedContactType
+			SET IdTag = b.IdTag
+			FROM #MismatchedContactType a
+			INNER JOIN Configuration_Tags b ON LTRIM(RTRIM(a.ContactType)) = LTRIM(RTRIM(b.Name))
+			WHERE b.IdAppUser = @IdAppuser
+
+			INSERT INTO ContactTag (
+				IdContact
+				,Tag
+				,Active
+				,IdTag
+				)
+			SELECT DISTINCT a.IdContact
+				,NULL
+				,1
+				,a.IdTag
+			FROM #MismatchedContactType a
+			LEFT JOIN ContactTag b ON a.IdContact = b.IdContact
+				AND a.IdTag = b.IdTag
+			WHERE ISNULL(a.IdTag, '') <> ''
+				AND b.IdContact IS NULL
+
+			INSERT INTO #DistinctContactType (
+				Id
+				,ContactType
+				)
+			SELECT DISTINCT 1
+				,ContactType
+			FROM #MismatchedContactType
+
+			SELECT DISTINCT Id
+				,STUFF((
+						SELECT ', ' + CAST(ContactType AS VARCHAR(100)) [text()]
+						FROM #DistinctContactType
+						WHERE Id = t.Id
+						FOR XML PATH('')
+							,TYPE
+						).value('.', 'NVARCHAR(MAX)'), 1, 2, ' ') Tag
+			INTO #CombinedTags
+			FROM #DistinctContactType t
+
+			SET @CombinedTags = (
+					SELECT Tag
+					FROM #CombinedTags
+					)
+
+			EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdnotificationType
+				,@Comments = 'ContactType Tag Notification'
+				,@IdAppUserContext = @IdAppUserContext
+				,@NotificationData = @CombinedTags
+		END
+		ELSE
+		BEGIN
+			EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdnotificationType
+				,@Comments = 'ContactType Tag Notification'
+				,@IdAppUserContext = @IdAppUserContext
+				,@NotificationData = NULL
+		END
+
+		-----------------------------------------------------------------------------------------------------------------------------------
 		INSERT INTO dbo.[Lead] (
 			IdWebsite
 			,IdContact
 			,IdUser
 			,IdLeadType
+			,LeadFlag
 			)
 		OUTPUT INSERTED.IdLead
 		INTO @Lead
@@ -925,6 +1155,7 @@ BEGIN
 			,C.IdContact
 			,0
 			,@IdLeadType
+			,@LeadFlag
 		FROM #Contacts C
 		LEFT JOIN [Lead] L WITH (NOLOCK) ON C.IdContact = L.IdContact
 		WHERE (
@@ -1049,24 +1280,9 @@ BEGIN
 
 		DELETE C
 		FROM ContactTag C
-		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
-		WHERE T.ActionType = 'INSERT'
-			OR ISNULL(T.Tag, '') <> ''
-
-		INSERT INTO ContactTag (
-			IdContact
-			,IdTag
-			)
-		SELECT C.IdContact
-			,C.IdTag
-		FROM Archive_ContactTag_Upload C
-		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
-		WHERE C.DateAdded = @DateAdded
-
-		DELETE AC
-		FROM Archive_ContactTag_Upload AC
-		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
-		WHERE AC.DateAdded = @DateAdded
+		INNER JOIN #Tag T ON C.IdContact = T.IdContact
+			AND C.IdTag = T.IdTag
+		WHERE ISNULL(T.IdTag, '') <> ''
 
 		DELETE C
 		FROM ContactEmails C
@@ -1287,5 +1503,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_UploadContact
-	TO [crm]
+	ON [usp_CRM_UploadContact]
+	TO CRM

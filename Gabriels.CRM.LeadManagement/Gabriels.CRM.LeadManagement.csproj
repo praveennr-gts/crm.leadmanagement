@@ -1,6 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="..\packages\Microsoft.Net.Compilers.2.8.2\build\Microsoft.Net.Compilers.props" Condition="Exists('..\packages\Microsoft.Net.Compilers.2.8.2\build\Microsoft.Net.Compilers.props')" />
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -85,65 +84,9 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="ApplicationError.html" />
-    <Content Include="Billing\billingmanager.aspx" />
+    <Content Include="google5944d22e1ea96ee6.html" />
     <Content Include="healthcheck.html" />
     <Content Include="OAuth\OAuth.aspx" />
-    <Content Include="Billing\css\custom.css" />
-    <Content Include="Billing\css\foundation-icons.css" />
-    <Content Include="Billing\css\foundation.css" />
-    <Content Include="Billing\css\foundation.min.css" />
-    <Content Include="Billing\css\images\ui-bg_diagonals-thick_18_b81900_40x40.png" />
-    <Content Include="Billing\css\images\ui-bg_diagonals-thick_20_666666_40x40.png" />
-    <Content Include="Billing\css\images\ui-bg_flat_10_000000_40x100.png" />
-    <Content Include="Billing\css\images\ui-bg_glass_100_f6f6f6_1x400.png" />
-    <Content Include="Billing\css\images\ui-bg_glass_100_fdf5ce_1x400.png" />
-    <Content Include="Billing\css\images\ui-bg_glass_65_ffffff_1x400.png" />
-    <Content Include="Billing\css\images\ui-bg_gloss-wave_35_f6a828_500x100.png" />
-    <Content Include="Billing\css\images\ui-bg_highlight-soft_100_eeeeee_1x100.png" />
-    <Content Include="Billing\css\images\ui-bg_highlight-soft_75_ffe45c_1x100.png" />
-    <Content Include="Billing\css\images\ui-icons_222222_256x240.png" />
-    <Content Include="Billing\css\images\ui-icons_228ef1_256x240.png" />
-    <Content Include="Billing\css\images\ui-icons_ef8c08_256x240.png" />
-    <Content Include="Billing\css\images\ui-icons_ffd27a_256x240.png" />
-    <Content Include="Billing\css\images\ui-icons_ffffff_256x240.png" />
-    <Content Include="Billing\css\jquery-ui.css" />
-    <Content Include="Billing\css\jquery-ui.min.css" />
-    <Content Include="Billing\css\jqueryui-editable.css" />
-    <Content Include="Billing\css\normalize.css" />
-    <Content Include="Billing\fonts\Avenir\AvenirLT-Heavy.svg" />
-    <Content Include="Billing\fonts\Avenir\AvenirLT-Light.svg" />
-    <Content Include="Billing\fonts\Avenir\AvenirLT-Medium.svg" />
-    <Content Include="Billing\fonts\Avenir\AvenirLT-Roman.svg" />
-    <Content Include="Billing\fonts\icons\foundation-icons.svg" />
-    <Content Include="Billing\images\gts-logo.png" />
-    <Content Include="Billing\images\nav-divider.gif" />
-    <Content Include="Billing\images\subnav-bg.gif" />
-    <Content Include="Billing\invoice.html" />
-    <Content Include="Billing\js\foundation.min.js" />
-    <Content Include="Billing\js\foundation\foundation.abide.js" />
-    <Content Include="Billing\js\foundation\foundation.accordion.js" />
-    <Content Include="Billing\js\foundation\foundation.alert.js" />
-    <Content Include="Billing\js\foundation\foundation.clearing.js" />
-    <Content Include="Billing\js\foundation\foundation.dropdown.js" />
-    <Content Include="Billing\js\foundation\foundation.equalizer.js" />
-    <Content Include="Billing\js\foundation\foundation.interchange.js" />
-    <Content Include="Billing\js\foundation\foundation.joyride.js" />
-    <Content Include="Billing\js\foundation\foundation.js" />
-    <Content Include="Billing\js\foundation\foundation.magellan.js" />
-    <Content Include="Billing\js\foundation\foundation.offcanvas.js" />
-    <Content Include="Billing\js\foundation\foundation.orbit.js" />
-    <Content Include="Billing\js\foundation\foundation.reveal.js" />
-    <Content Include="Billing\js\foundation\foundation.slider.js" />
-    <Content Include="Billing\js\foundation\foundation.tab.js" />
-    <Content Include="Billing\js\foundation\foundation.tooltip.js" />
-    <Content Include="Billing\js\foundation\foundation.topbar.js" />
-    <Content Include="Billing\js\vendor\fastclick.js" />
-    <Content Include="Billing\js\vendor\jquery-ui.min.js" />
-    <Content Include="Billing\js\vendor\jquery.cookie.js" />
-    <Content Include="Billing\js\vendor\jquery.js" />
-    <Content Include="Billing\js\vendor\jqueryui-editable.min.js" />
-    <Content Include="Billing\js\vendor\modernizr.js" />
-    <Content Include="Billing\js\vendor\placeholder.js" />
     <Content Include="Impersonate.aspx" />
     <Content Include="Global.asax" />
     <Content Include="Scripts\jquery.signalR-2.2.2.js" />
@@ -165,8 +108,8 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="admin\ClearCacheHandler.ashx.cs">
-      <DependentUpon>ClearCacheHandler.ashx</DependentUpon>
+    <Compile Include="admin\clearcache\02ea5a29-cde3-4df9-b953-d8fa0858cd01.ashx.cs">
+      <DependentUpon>02ea5a29-cde3-4df9-b953-d8fa0858cd01.ashx</DependentUpon>
     </Compile>
     <Compile Include="ajax\AuthenticationHandler.ashx.cs">
       <DependentUpon>AuthenticationHandler.ashx</DependentUpon>
@@ -234,6 +177,9 @@
     <Compile Include="ajax\StatsHandler.ashx.cs">
       <DependentUpon>StatsHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\StripePaymentsHandler.ashx.cs">
+      <DependentUpon>StripePaymentsHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\SubscribeHandler.ashx.cs">
       <DependentUpon>SubscribeHandler.ashx</DependentUpon>
     </Compile>
@@ -261,13 +207,12 @@
     <Compile Include="ajax\WidgetHandler.ashx.cs">
       <DependentUpon>WidgetHandler.ashx</DependentUpon>
     </Compile>
-    <Compile Include="Base\AjaxHandlerAuthorization.cs" />
-    <Compile Include="Billing\ajax\BillingHandler.ashx.cs">
-      <DependentUpon>BillingHandler.ashx</DependentUpon>
+    <Compile Include="ajax\WorkflowsHandler.ashx.cs">
+      <DependentUpon>WorkflowsHandler.ashx</DependentUpon>
     </Compile>
-    <Compile Include="Billing\billingmanager.aspx.cs">
-      <DependentUpon>billingmanager.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
+    <Compile Include="Base\AjaxHandlerAuthorization.cs" />
+    <Compile Include="ImpersonateHandler.ashx.cs">
+      <DependentUpon>ImpersonateHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="InternalClasses\CampaignEmailListing.cs" />
     <Compile Include="InternalClasses\ListingImpressions.cs" />
@@ -306,36 +251,23 @@
     <Compile Include="InternalClasses\ProjectTaskController.cs" />
     <Compile Include="InternalClasses\SamlRequestHandler.cs" />
     <Compile Include="InternalClasses\SmsTemplate.cs" />
-    <Compile Include="InternalClasses\TestimonialController.cs" />
     <Compile Include="Impersonate.aspx.cs">
       <DependentUpon>Impersonate.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="InternalClasses\AgentBlog.cs" />
-    <Compile Include="InternalClasses\AgentInfo.cs" />
     <Compile Include="InternalClasses\AppUserInfo.cs" />
     <Compile Include="InternalClasses\CalendarEvent.cs" />
     <Compile Include="InternalClasses\ChargeCreditCard.cs" />
     <Compile Include="InternalClasses\CustomerInfo.cs" />
-    <Compile Include="InternalClasses\CustomWidgetContoller.cs" />
     <Compile Include="InternalClasses\OAuthSyncResponse.cs" />
     <Compile Include="InternalClasses\ListingDocumentController.cs" />
     <Compile Include="InternalClasses\MassEmail.cs" />
     <Compile Include="InternalClasses\NotificationController.cs" />
-    <Compile Include="InternalClasses\PrintController.cs" />
     <Compile Include="InternalClasses\PropertyWebsite.cs" />
-    <Compile Include="InternalClasses\ReportController.cs" />
-    <Compile Include="InternalClasses\ReportData.cs" />
-    <Compile Include="InternalClasses\SSOCredentials.cs" />
-    <Compile Include="InternalClasses\TeamController.cs" />
-    <Compile Include="InternalClasses\ShowingsInstructions.cs" />
     <Compile Include="InternalClasses\Template.cs" />
-    <Compile Include="InternalClasses\TemplateController.cs" />
-    <Compile Include="InternalClasses\UserController.cs" />
     <Compile Include="InternalClasses\WidgetConfig.cs" />
     <Compile Include="InternalClasses\Activity.cs" />
     <Compile Include="InternalClasses\Campaign.cs" />
-    <Compile Include="InternalClasses\CampaignController.cs" />
     <Compile Include="InternalClasses\ContactController.cs" />
     <Compile Include="InternalClasses\ContactListing.cs" />
     <Compile Include="InternalClasses\LatestLeadMessage.cs" />
@@ -346,12 +278,10 @@
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
-    <Compile Include="InternalClasses\LeadController.cs" />
-    <Compile Include="InternalClasses\ListingController.cs" />
     <Compile Include="InternalClasses\ListingSearch.cs" />
     <Compile Include="InternalClasses\ProcessActionResult.cs" />
     <Compile Include="InternalClasses\SavedEntry.cs" />
-    <Compile Include="InternalClasses\Workflow.cs" />
+    <Compile Include="InternalClasses\DripMarketingCampaign.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="RequestHandler.ashx.cs">
       <DependentUpon>RequestHandler.ashx</DependentUpon>
@@ -362,6 +292,15 @@
     <Compile Include="ServiceProxy.ashx.cs">
       <DependentUpon>ServiceProxy.ashx</DependentUpon>
     </Compile>
+    <Compile Include="SingleSignOn\AuthHandler.ashx.cs">
+      <DependentUpon>AuthHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="SingleSignOn\OAuth.ashx.cs">
+      <DependentUpon>OAuth.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="SingleSignOn\SamlAuthenticationHandler.ashx.cs">
+      <DependentUpon>SamlAuthenticationHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="sso\auth.aspx.cs">
       <DependentUpon>auth.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -370,7 +309,7 @@
       <DependentUpon>saml.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="sso\SamlHandler.ashx.cs">
+    <Compile Include="SingleSignOn\SamlHandler.ashx.cs">
       <DependentUpon>SamlHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="Startup.cs" />
@@ -380,6 +319,7 @@
     <Compile Include="Utilities\AuthenticationManager.cs" />
     <Compile Include="Utilities\FeatureConfiguration.cs" />
     <Compile Include="Utilities\LeadManagementHelper.cs" />
+    <Compile Include="Utilities\MailUtility.cs" />
     <Compile Include="Utilities\NotificationsHub.cs" />
     <Compile Include="Utilities\TranslationsCollection.cs" />
     <Compile Include="Utilities\ViewName.cs" />
@@ -393,7 +333,7 @@
   <ItemGroup>
     <Content Include="App_Data\gabriels.cert.pfx" />
     <Content Include="ajax\ConfigurationHandler.ashx" />
-    <Content Include="admin\ClearCacheHandler.ashx" />
+    <Content Include="admin\clearcache\02ea5a29-cde3-4df9-b953-d8fa0858cd01.ashx" />
     <Content Include="ajax\QuickSearchHandler.ashx" />
     <Content Include="ajax\AjaxHandler.ashx" />
     <Content Include="ajax\TemplatesHandler.ashx" />
@@ -412,7 +352,6 @@
     <Content Include="ajax\LeadsHandler.ashx" />
     <Content Include="ajax\UtilityHandler.ashx" />
     <Content Include="ajax\ProjectsHandler.ashx" />
-    <Content Include="Billing\ajax\BillingHandler.ashx" />
     <Content Include="ajax\ReportsHandler.ashx" />
     <Content Include="ajax\ServiceProvidersHandler.ashx" />
     <Content Include="ajax\PrintOrdersHandler.ashx" />
@@ -424,27 +363,19 @@
     <Content Include="ajax\MobileHandler.ashx" />
     <Content Include="ajax\NotificationsHandler.ashx" />
     <Content Include="ajax\MarketingAutomationHandler.ashx" />
-    <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
-    <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
-    <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />
-    <None Include="Billing\fonts\Avenir\AvenirLT-Light.eot" />
-    <None Include="Billing\fonts\Avenir\AvenirLT-Light.ttf" />
-    <None Include="Billing\fonts\Avenir\AvenirLT-Light.woff" />
-    <None Include="Billing\fonts\Avenir\AvenirLT-Medium.eot" />
-    <None Include="Billing\fonts\Avenir\AvenirLT-Medium.ttf" />
-    <None Include="Billing\fonts\Avenir\AvenirLT-Medium.woff" />
-    <None Include="Billing\fonts\Avenir\AvenirLT-Roman.eot" />
-    <None Include="Billing\fonts\Avenir\AvenirLT-Roman.ttf" />
-    <None Include="Billing\fonts\Avenir\AvenirLT-Roman.woff" />
-    <None Include="Billing\fonts\icons\foundation-icons.eot" />
-    <None Include="Billing\fonts\icons\foundation-icons.ttf" />
-    <None Include="Billing\fonts\icons\foundation-icons.woff" />
+    <Content Include="ajax\WorkflowsHandler.ashx" />
+    <Content Include="ajax\StripePaymentsHandler.ashx" />
+    <Content Include=".well-known\microsoft-identity-association.json" />
     <Content Include="log4net.config" />
+    <Content Include="ImpersonateHandler.ashx" />
     <None Include="Properties\PublishProfiles\Local Export.pubxml" />
     <None Include="Properties\PublishProfiles\Local File System.pubxml" />
     <Content Include="ServiceProxy.ashx" />
     <Content Include="ResourcesHandler.ashx" />
-    <Content Include="sso\SamlHandler.ashx" />
+    <Content Include="SingleSignOn\SamlHandler.ashx" />
+    <Content Include="SingleSignOn\SamlAuthenticationHandler.ashx" />
+    <Content Include="SingleSignOn\AuthHandler.ashx" />
+    <Content Include="SingleSignOn\OAuth.ashx" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">
@@ -454,6 +385,10 @@
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer\Gabriels.CRM.BusinessLayer.csproj">
       <Project>{a53d32b7-ce44-4684-a859-750d3044673d}</Project>
       <Name>Gabriels.CRM.BusinessLayer</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.Common.Entities\Gabriels.CRM.Common.Entities.csproj">
+      <Project>{99535502-A0A7-4C5B-A6F9-FF839DF70E7D}</Project>
+      <Name>Gabriels.CRM.Common.Entities</Name>
     </ProjectReference>
     <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj">
       <Project>{0022d314-5981-46a1-930c-283aaf554ecb}</Project>
@@ -467,14 +402,10 @@
       <Project>{f2334e4c-7a4b-4412-ae17-8389c58ad275}</Project>
       <Name>Gabriels.CRM.ModuleContainer</Name>
     </ProjectReference>
-    <ProjectReference Include="..\Gabriels.CRM.LeadCore\Gabriels.CRM.LeadCore.csproj">
-      <Project>{9a1b8d88-8745-4068-bd1d-bc2c486a6ed2}</Project>
-      <Name>Gabriels.CRM.LeadCore</Name>
-    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="AuthorizeNet">
-      <Version>2.0.1</Version>
+      <Version>2.0.2</Version>
     </PackageReference>
     <PackageReference Include="Autofac">
       <Version>6.1.0</Version>
@@ -486,28 +417,28 @@
       <Version>6.0.0</Version>
     </PackageReference>
     <PackageReference Include="CsvHelper">
-      <Version>22.1.2</Version>
+      <Version>26.1.0</Version>
     </PackageReference>
     <PackageReference Include="Gabriels.PerformanceTools.Release.3.1.8">
       <Version>3.1.8.2349</Version>
     </PackageReference>
     <PackageReference Include="JWT">
-      <Version>8.1.0-beta1</Version>
+      <Version>8.2.0</Version>
     </PackageReference>
     <PackageReference Include="log4net.ElasticSearch">
       <Version>2.5.0</Version>
     </PackageReference>
     <PackageReference Include="Magick.NET-Q16-x64">
-      <Version>7.23.1</Version>
+      <Version>7.23.3</Version>
     </PackageReference>
     <PackageReference Include="Microsoft.AspNet.SignalR">
       <Version>2.4.1</Version>
     </PackageReference>
     <PackageReference Include="Microsoft.IdentityModel.Tokens.Saml">
-      <Version>5.2.1</Version>
+      <Version>6.10.2</Version>
     </PackageReference>
     <PackageReference Include="Microsoft.Net.Compilers">
-      <Version>2.8.2</Version>
+      <Version>3.9.0</Version>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
@@ -521,13 +452,16 @@
       <Version>2.0.3</Version>
     </PackageReference>
     <PackageReference Include="Newtonsoft.Json">
-      <Version>12.0.2</Version>
+      <Version>13.0.1</Version>
     </PackageReference>
     <PackageReference Include="Nustache">
       <Version>1.16.0.10</Version>
     </PackageReference>
     <PackageReference Include="ReSharper.Annotations">
       <Version>7.1.3.130415</Version>
+    </PackageReference>
+    <PackageReference Include="Stripe.net">
+      <Version>39.49.0</Version>
     </PackageReference>
     <PackageReference Include="System.Security.Cryptography.X509Certificates">
       <Version>4.3.2</Version>

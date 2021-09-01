@@ -161,16 +161,20 @@ BEGIN
 	SELECT @IdAccount = AC.IdAccount
 		,@IdAccountGroup = AC.IdAccountGroup
 		,@IdUser = CASE 
-			WHEN R.IdRole IS NOT NULL
-				THEN IdAgent
-			ELSE NULL
-			END
+		WHEN R.IdRole IS NOT NULL
+			THEN IdAgent
+		ELSE NULL
+		END
 		,@AccountHierarchy = AccountHierarchy
 	FROM [vw_AppUser_AppUserContexts] AC
 	LEFT JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
 	LEFT JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
 		AND R.RoleName LIKE '%Agent%'
-	WHERE AC.IdAppuserContext = @IdAppUserContext
+		AND R.RoleName NOT IN (
+		'Agent Manager'
+		,'Agent - Admin'
+		)
+WHERE AC.IdAppuserContext = @IdAppUserContext
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
@@ -1470,9 +1474,11 @@ BEGIN
 			INSERT INTO Contact_Note (
 				IdContact
 				,Note
+				,IdUser
 				)
 			SELECT @IdContact
 				,Note
+				,@IdAppuser
 			FROM @ContactNotes
 			WHERE [Action] = 'add'
 

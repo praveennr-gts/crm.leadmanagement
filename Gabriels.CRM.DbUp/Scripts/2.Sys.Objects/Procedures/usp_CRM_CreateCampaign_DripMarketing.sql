@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_CreateCampaign_DripMarketing') IS NOT NULL
-	DROP PROCEDURE usp_CRM_CreateCampaign_DripMarketing
-GO
-
-CREATE  PROCEDURE [dbo].[usp_CRM_CreateCampaign_DripMarketing] @IdContact INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateCampaign_DripMarketing] @IdContact INT
 	,@IdDripMarketingWorkflow INT
 	,@CreatedBy VARCHAR(50)
 	,@DripIncludeChildrenContactsOnly CHAR(1) = 'N'
@@ -64,6 +60,7 @@ BEGIN
 		,@IdAccountGroup INT = NULL
 		,@IdAccount INT = NULL
 		,@IdAppUser INT
+		,@Comments NVARCHAR(MAX)
 
 	-------------------------------------------------------------------------------------------------------
 	-- Clean StartDate
@@ -220,19 +217,23 @@ BEGIN
 				SET @DefaultConfig = 0
 
 			SELECT @ActivityType = ActivityType
+				,@Comments = Description
 			FROM Configuration_LeadActivity
 			WHERE IdWebsite = CASE 
 					WHEN @DefaultConfig = 0
 						THEN @IdWebsite
 					ELSE 0
 					END
-				AND [Description] = 'Workflow Added'
+				AND Description IN (
+					'Drip Campaign Added'
+					,'Workflow Added'
+					)
 
 			IF @ActivityType IS NOT NULL
 			BEGIN
 				EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
 					,@ActivityType = @ActivityType
-					,@Comments = 'Workflow Added'
+					,@Comments = @Comments
 					,@IdAgent = @IdAgent
 					,@IdAppUser = @IdAppUser
 			END
@@ -298,7 +299,8 @@ BEGIN
 				FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 				WHERE IdAccountGroup = @IdAccountGroup
 					AND IdAccount = @IdAccount
-					AND IdAgent = @IdAgent AND DefaultContext = 1
+					AND IdAgent = @IdAgent
+					AND DefaultContext = 1
 			END
 
 			--Finally, try to get Authentication Key from main AppUser
@@ -308,7 +310,8 @@ BEGIN
 				FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 				WHERE IdAccountGroup = @IdAccountGroup
 					AND IdAccount = @IdAccount
-					AND Email LIKE '%-admin' AND DefaultContext = 1
+					AND Email LIKE '%-admin'
+					AND DefaultContext = 1
 			END
 
 			SELECT @DripActivityComments = 'Template: [' + a.Email_Subject + ']'

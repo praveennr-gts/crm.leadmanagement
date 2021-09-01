@@ -1,17 +1,20 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Sharing;
 using Gabriels.CRM.BusinessLayer.Entities.Templates;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Templates;
-using Gabriels.CRM.DataAccessLayerContracts.Templates;
+using Gabriels.CRM.DataAccessLayer.Entities.Sharing;
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.DataAccessLayerContracts.Templates;
 
 namespace Gabriels.CRM.BusinessLayer.Templates
 {
@@ -69,32 +72,32 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 		}
 
 		public async Task<int> SaveTemplateShareOptionAsync(int idTemplate, bool isShared,
-			IEnumerable<IntValue> sharedIdAppUsers, IEnumerable<TemplateSharingRule> sharingRules)
+			IEnumerable<IntValue> sharedIdAppUsers, IEnumerable<SharingRule> sharingRules)
 		{
 			return await _templatesDAL.SaveTemplateShareOptionAsync(
 				_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext,
 				idTemplate,
 				isShared,
 				Mapper.Map<IEnumerable<IntValueInfo>>(sharedIdAppUsers),
-				Mapper.Map<IEnumerable<TemplateSharingRuleInfo>>(sharingRules));
+				Mapper.Map<IEnumerable<SharingRuleInfo>>(sharingRules));
 		}
 
-		public async Task<TemplateShareOption> GetTemplateShareOptionAsync(int idAppUser, int idTemplate)
+		public async Task<ShareOption> GetTemplateShareOptionAsync(int idAppUser, int idTemplate)
 		{
 			var result = await _templatesDAL.GetTemplateShareOptionAsync(
 				_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext,
 				idTemplate);
 
-			return Mapper.Map<TemplateShareOption>(result);
+			return Mapper.Map<ShareOption>(result);
 		}
 
-		public async Task<IEnumerable<TemplateSharingRule>> GetTemplateSharingRulesAsync(int idTemplate)
+		public async Task<IEnumerable<SharingRule>> GetTemplateSharingRulesAsync(int idTemplate)
 		{
 			var result = await _templatesDAL.GetTemplateSharingRulesAsync(
 				_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext,
 				idTemplate);
 
-			return Mapper.Map<IEnumerable<TemplateSharingRule>>(result);
+			return Mapper.Map<IEnumerable<SharingRule>>(result);
 		}
 
 		public async Task<Template> GetTemplateByIdAsync(int idTemplate)
@@ -231,7 +234,7 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 				}
 
 			}
-			
+
 			var emailTemplate = Mapper.Map<EmailTemplate>(await _templatesDAL.GetEmailTemplateByIdAsync(idEmailTemplate, user.CurrentContext.IdAppUserContext, idAgents));
 
 			if (emailTemplate != null)
@@ -293,10 +296,10 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			string sourceTemplateId)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _templatesDAL.AddEmailTemplateAsync(user.IdAccountGroup, 
-				user.IdAccount, 
-				user.IdAppUser, 
-				user.IdAgent, 
+			return await _templatesDAL.AddEmailTemplateAsync(user.CurrentContext.IdAccountGroup,
+				user.CurrentContext.IdAccount,
+				user.IdAppUser,
+				user.CurrentContext.IdAgent,
 				name,
 				idEmailTemplateGroup,
 				defaultCC,
@@ -310,6 +313,29 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 				additionalData,
 				socialMediaShareImageUrl,
 				sourceTemplateId);
+		}
+
+		public async Task<bool> MoveEmailTemplateGroupAsync(string idEmailTemplates, int idEmailTemplateGroup)
+		{
+			var result = await _templatesDAL.MoveEmailTemplateGroupAsync(idEmailTemplates, idEmailTemplateGroup);
+			return result > 0;
+		}
+
+		public async Task<IEnumerable<TemplateListingSection>> GetEmailTemplateListingSectionAsync()
+		{
+			return Mapper.Map<IEnumerable<TemplateListingSection>>(await _templatesDAL.GetEmailTemplateListingSectionAsync());
+		}
+
+		public async Task<IEnumerable<KeyValuePair<string, int>>> GetEmailTemplateGroupsAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var result = await _templatesDAL.GetEmailTemplateGroupsAsync(user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount, user.CurrentContext.IdAgent);
+			return result;
+		}
+
+		public async Task<int> DeleteEmailTemplateAsync(int idEmailTemplate)
+		{
+			return await _templatesDAL.DeleteEmailTemplateAsync(idEmailTemplate);
 		}
 	}
 }

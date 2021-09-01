@@ -14,7 +14,8 @@ using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.Enums;
+using Gabriels.CRM.Common.Entities.Configuration;
+using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
@@ -24,20 +25,20 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 	public class ListingsBL : BaseBL, IListingsBL
 	{
 		private readonly IListingsDAL _listingsDAL;
+		private readonly IListingEnhancementDAL _listingEnhancementDAL;
 		private readonly ITimeZoneBL _timeZoneBL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
-		private readonly IPocketListingByPocketListingInfoGetter _pocketListingByPocketListingInfoGetter;
 		private readonly IConfigurationBL _configurationBL;
 		private readonly IListingESByListingESInfoGetter _listingESByListingESInfoGetter;
 
-		public ListingsBL(IListingsDAL listingsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider, IPocketListingByPocketListingInfoGetter pocketListingByPocketListingInfoGetter, IConfigurationBL configurationBL, IListingESByListingESInfoGetter listingESByListingESInfoGetter)
+		public ListingsBL(IListingsDAL listingsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL, IListingESByListingESInfoGetter listingESByListingESInfoGetter, IListingEnhancementDAL listingEnhancementDAL)
 		{
 			_listingsDAL = listingsDAL;
 			_timeZoneBL = timeZoneBL;
-			_applicationUserProvider = applicationUserProvider;
-			_pocketListingByPocketListingInfoGetter = pocketListingByPocketListingInfoGetter;
+			_applicationUserProvider = applicationUserProvider;			
 			_configurationBL = configurationBL;
 			_listingESByListingESInfoGetter = listingESByListingESInfoGetter;
+			_listingEnhancementDAL = listingEnhancementDAL;
 		}
 
 		public async Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate)
@@ -70,18 +71,63 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return marketPulseData;
 		}
 
-		public async Task<int> CreatePocketListingAsync(string listingInfo, string zipCode, string address, string addrDisplay, string city, string state, string country, string channel)
+		public async Task<int> CreatePocketListingAsync(PocketListing pocketListing)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return await _listingsDAL.CreatePocketListingAsync(user.IdAccountGroup, user.IdAccount, user.IdAgent, listingInfo, zipCode, address, addrDisplay, city, state, country, channel);
+			var pocketListingInfo = Mapper.Map<PocketListingInfo>(pocketListing);
+			
+			var result = await _listingsDAL.CreatePocketListingAsync(user.CurrentContext.IdAppUserContext, pocketListingInfo);
+			return result;
 		}
 
-		public async Task<bool> UpdatePocketListingAsync(int idListing, string listingInfo, bool? active, string zipCode, string address, string addrDisplay, string city, string state, string country, string channel)
+		public async Task<bool> UpdatePocketListingAsync(PocketListing pocketListing)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return await _listingsDAL.UpdatePocketListingAsync(idListing, listingInfo, active, zipCode, address, addrDisplay, city, state, country, channel, user.CurrentContext.IdAppUserContext) > 0;
+			var pocketListingInfo = Mapper.Map<PocketListingInfo>(pocketListing);
+			var result = await _listingsDAL.UpdatePocketListingAsync(user.CurrentContext.IdAppUserContext, pocketListingInfo) > 0;
+
+			return result;
+		}
+
+		public async Task<bool> DeletePocketListingAsync(int idPocketListing)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			return await _listingsDAL.DeletePocketListingAsync(user.CurrentContext.IdAppUserContext, idPocketListing) > 0;
+		}
+
+		public async Task<Tuple<List<PocketListing>, int>> GetPocketListingsAsync(int recordsFrom, int recordsTo,
+			string showActive, string searchTerm, string orderBy, bool orderAscending)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var result = await _listingsDAL.GetPocketListingsAsync(user.CurrentContext.IdAppUserContext,
+				recordsFrom, recordsTo, showActive, searchTerm, orderBy, orderAscending);
+
+			// we should map it and we should not call multimedia to set photos
+			var pocketListings = new List<PocketListing>();
+			if (result != null && result.Item1.Any())
+			{
+				pocketListings = (List<PocketListing>)Mapper.Map<IEnumerable<PocketListing>>(result.Item1);
+			}
+
+			return new Tuple<List<PocketListing>, int>(pocketListings, result.Item2);
+		}
+
+		public async Task<PocketListing> GetPocketListingByIdAsync(int idListing, int idAppUserContext = -1)
+		{
+			if (idAppUserContext < 0)
+				idAppUserContext = _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext;
+
+			var result = await _listingsDAL.GetPocketListingByIdAsync(idAppUserContext, idListing);
+
+			var listing = new PocketListing();
+			if (result != null)
+			{
+				listing = Mapper.Map<PocketListing>(result);
+			}
+			return listing;
 		}
 
 		public async Task<IEnumerable<ListingExpenseCategory>> GetListingExpenseCategoriesByIdWebsiteAsync(int idWebsite)
@@ -142,7 +188,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				{"idlistings", string.Join(",", listingIds)},
 				{
 					"channel", MetaTypeValue.Sales + "," +
-					           ((user.IdAccountGroup == 526 || user.IdAccountGroup == 10)
+					           ((user.CurrentContext.IdAccountGroup == 526 || user.CurrentContext.IdAccountGroup == 10)
 						           ? MetaTypeValue.VacationRentals
 						           : MetaTypeValue.Rentals)
 				}
@@ -216,7 +262,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			var listingImpressionsReportDataItems = await _listingsDAL.GetlistingImpressionsReportDataAsync(
 				user.CurrentContext.IdAppUserContext,
-				user.IdAccountGroup, idAccountListing, shortIdListing, mode, startDate, endDate);
+				user.CurrentContext.IdAccountGroup, idAccountListing, shortIdListing, mode, startDate, endDate);
 
 			var listingImpressions = listingImpressionsReportDataItems.Item1.OrderBy(
 				rec => Convert.ToDateTime(rec.ReportDate));
@@ -335,40 +381,6 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return listingImpressionsReportData;
 		}
 
-		public async Task<Tuple<List<PocketListing>, int>> GetPocketListingsAsync(int recordsFrom, int recordsTo,
-			string showActive, string searchTerm, string orderBy, bool orderAscending)
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-			var result = await _listingsDAL.GetPocketListingsAsync(user.IdAccount, user.IdAccountGroup, user.IdAgent,
-				recordsFrom, recordsTo, showActive, searchTerm, orderBy, orderAscending);
-
-			var pocketListings = new List<PocketListing>();
-
-			if (result != null && result.Item1.Any())
-			{
-				pocketListings = result.Item1.ToList().ConvertAll(pocketListingInfo =>
-					_pocketListingByPocketListingInfoGetter.GetPocketListing(pocketListingInfo));
-			}
-
-			return new Tuple<List<PocketListing>, int>(pocketListings, result?.Item2.FirstOrDefault() ?? 0);
-		}
-
-		public async Task<PocketListing> GetPocketListingByIdAsync(int idListing, int idAppUserContext = -1)
-		{
-			if (idAppUserContext < 0)
-				idAppUserContext = _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext;
-
-			var result = await _listingsDAL.GetPocketListingByIdAsync(idAppUserContext, idListing);
-
-			var pocketListing = new PocketListing();
-			if (result != null)
-			{
-				pocketListing = _pocketListingByPocketListingInfoGetter.GetPocketListing(result);
-			}
-
-			return pocketListing;
-		}
-
 		public async Task<string> GetRegionalCorporateAddressAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -413,7 +425,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				{
 					idAgents = filters.ContainsKey("idagentsfromteam") && !string.IsNullOrEmpty(filters["idagentsfromteam"].ToString())
 						? filters["idagentsfromteam"].ToString()
-						: $"{currentUser.Website.ClientIdWebsite}-a-{currentUser.IdAgent}";
+						: $"{currentUser.Website.ClientIdWebsite}-a-{currentUser.CurrentContext.IdAgent}";
 				}
 			}
 
@@ -431,7 +443,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				else
 				{
 					filters.Add("channel",
-						MetaTypeValue.Sales + "," + ((currentUser.IdAccountGroup == 526 || currentUser.IdAccountGroup == 10) && elasticSearchType == ElasticSearchType.Listings
+						MetaTypeValue.Sales + "," + ((currentUser.CurrentContext.IdAccountGroup == 526 || currentUser.CurrentContext.IdAccountGroup == 10) && elasticSearchType == ElasticSearchType.Listings
 							? MetaTypeValue.VacationRentals
 							: MetaTypeValue.Rentals));
 				}
@@ -507,9 +519,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return new Tuple<IEnumerable<ListingES>, int>(listingESArr, listingESInfoList.Item2);
 		}
 
-		public async Task<Tuple<IEnumerable<ListingES>, int>> GetRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
+		public async Task<Tuple<IEnumerable<ListingES>, int>> GetESRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
 		{
-			var listingESInfoList = await _listingsDAL.GetRecordsByIdsAsync(accountHierarchy, ids, fields, elasticSearchType);
+			var listingESInfoList = await _listingsDAL.GetESRecordsByIdsAsync(accountHierarchy, ids, fields, elasticSearchType);
 
 			if (listingESInfoList == null || !listingESInfoList.Item1.Any())
 				return new Tuple<IEnumerable<ListingES>, int>(new List<ListingES>(), 0);
@@ -570,11 +582,11 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return Mapper.Map<ListingData>(result);
 		}
 
-		public async Task<IEnumerable<ListingDataMultimedia>> GetListingMultimediaAsync(string accountHierarchy, string idListing)
+		public async Task<IEnumerable<ListingEnhancedMedia>> GetListingMultimediaAsync(string accountHierarchy, string idListing)
 		{
 			var result = await _listingsDAL.GetListingMultimediaAsync(accountHierarchy, idListing);
 
-			return Mapper.Map<IEnumerable<ListingDataMultimedia>>(result);
+			return Mapper.Map<IEnumerable<ListingEnhancedMedia>>(result);
 		}
 
 		public async Task<ListingES> GetRandomListingAsync(string accountHierarchy)
@@ -590,7 +602,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			var idAgentsShared = new List<String>();
 
-			var listingESList = await GetRecordsByIdsAsync(null, new string[] { idListing }, fields, Common.Enums.ElasticSearchType.Listings);
+			var listingESList = await GetESRecordsByIdsAsync(null, new string[] { idListing }, fields, ElasticSearchType.Listings);
 
 			if (listingESList != null && listingESList.Item1.ToList().Any())
 			{
@@ -609,12 +621,17 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		public async Task<bool> EnhanceListingAsync(string idListing, string ipAddress, IEnumerable<TypeMultimedia> multimedia, string commentsLong)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			if (idListing == null || idListing.IndexOf("-l-") == -1)
-			{
-				return false;
-			}
-			idListing = idListing.Split(new[] { "-l-" }, StringSplitOptions.None)[1];
-			var idAccount = idListing.Split(new[] { "-" }, StringSplitOptions.None)[0];
+
+			var idListingPart = idListing.Split(new[] { "-l-" }, StringSplitOptions.None);
+			idListing = idListingPart.Length > 1
+				? idListingPart[1]
+				: idListing;
+
+			var idAccountPart = idListing.Split(new[] {"-"}, StringSplitOptions.None);
+			var idAccount = idAccountPart.Length > 1 && int.TryParse(idAccountPart[0], out int idAcc)
+				? idAcc
+				: user.CurrentContext.IdAccount;
+
 			var multimediaInfo = Mapper.Map<IEnumerable<TypeMultimediaInfo>>(multimedia);
 
 			var rowsAffected = await _listingsDAL.EnhanceListingAsync(idListing, ipAddress, multimediaInfo, commentsLong, idAccount, user.IdAccountGroup);
@@ -803,6 +820,12 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			var rowsAffected = await _listingsDAL.CreateListingMarketingRequestAsync(idListing, marketingRequestData, preferredDesigner, comments, user.CurrentContext.IdAppUser);
 
 			return (rowsAffected > 0);
+		}
+		
+		public async Task<RecordData> GetRecordsByIdsAsync(string idRecord)
+		{
+			var result = await _listingsDAL.GetRecordsByIdsAsync(idRecord);
+			return Mapper.Map<RecordData>(result);
 		}
 	}
 }

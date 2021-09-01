@@ -32,14 +32,16 @@ namespace Gabriels.CRM.LeadManagement
 		public const string DefaultLoginPage = "/Login";
 		public const string DefaultLandingPage = "/Dashboard";
 		public const string DefaultResetPasswordPage = "/ResetPassword";
+		public const string DefaultEmailConfirmationPage = "/RequestHandler.ashx?view=Dashboard&status=EmailConfirmed&packageType=";
+		public const string DefaultEmailAlreadyConfirmedPage = "/RequestHandler.ashx?view=Dashboard&status=EmailAlreadyConfirmed";
 
 		private static readonly ConcurrentDictionary<string, AuthenticatedUser> AuthenticatedUsers =
 			new ConcurrentDictionary<string, AuthenticatedUser>();
 
 		public static ApplicationUser CurrentUser => HttpContext.Current?.User?.Identity != null &&
-		                                             HttpContext.Current.User.Identity.IsAuthenticated &&
-		                                             HttpContext.Current.User.Identity is ClaimsIdentity
-			? GetLoginUser(((ClaimsIdentity) HttpContext.Current.User.Identity).FindFirst(ClaimTypes.Sid).Value)
+													 HttpContext.Current.User.Identity.IsAuthenticated &&
+													 HttpContext.Current.User.Identity is ClaimsIdentity
+			? GetLoginUser(((ClaimsIdentity)HttpContext.Current.User.Identity).FindFirst(ClaimTypes.Sid).Value)
 			: null;
 
 		public static ApplicationUser GetLoginUser(string securityIdentifier)
@@ -54,7 +56,8 @@ namespace Gabriels.CRM.LeadManagement
 				out DateTime updateDateTime);
 
 			if (!existsUser || !authenticatedUser.IsValidForSession(currentSessionId) ||
-			    authenticatedUser.AuthenticationDateTime < updateDateTime)
+				authenticatedUser.AuthenticationDateTime < updateDateTime ||
+				((bool?)dynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload ?? false))
 			{
 				// get user details
 				var user = AsyncPump.Run(() => Container.Resolve<IAccountBL>()
@@ -123,16 +126,19 @@ namespace Gabriels.CRM.LeadManagement
 		private static void AddUserConfiguration(ApplicationUser user)
 		{
 			var configurationBL = Container.Resolve<IConfigurationBL>();
+			var leadBL = Container.Resolve<ILeadBL>();
 
 			var leadType = AsyncPump.Run(() => configurationBL.GetLeadTypeByContextAsync(user));
 			var leadTypeKvp = leadType.Select(t => new KeyValuePair<string, int>(t.Name, t.IdLeadType));
 
+			var leadFlag = AsyncPump.Run(() => leadBL.GetLeadFlagAsync(user.CurrentContext.IdAccount, user.CurrentContext.IdAccountGroup));
+			var leadFlagKvp = leadFlag.Select(t => new KeyValuePair<string, string>(t.LabelClass, t.LeadFlag));
 			var statuses = AsyncPump.Run(() => configurationBL.GetContactStatusesAsync(user.CurrentContext.IdAppUserContext));
 
 			// add configuration
 			user.Configuration = configurationBL.GetConfiguration(user.UnparsedConfiguration,
 				JToken.FromObject(leadTypeKvp),
-				JToken.FromObject(LeadController.GetLeadFlag(user.IdAccount, user.IdAccountGroup)),
+				JToken.FromObject(leadFlagKvp),
 				JToken.FromObject(
 					statuses.Select(item => new KeyValuePair<string, int>(item.Name, item.IdContactStatus))),
 				LeadManagementHelper.CustomTemplateCollection.ContainsKey(user.Website.IdWebsite)
@@ -141,7 +147,7 @@ namespace Gabriels.CRM.LeadManagement
 				LeadManagementHelper.CustomViewsCollection.ContainsKey(user.Website.IdWebsite)
 					? JToken.FromObject(LeadManagementHelper.CustomViewsCollection[user.Website.IdWebsite])
 					: null,
-				user.IdAccountGroup, user.IdAccount
+				user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount
 			);
 		}
 
@@ -160,8 +166,8 @@ namespace Gabriels.CRM.LeadManagement
 			{
 				new Claim(ClaimTypes.Name, user.AppUserName),
 				new Claim(ClaimTypes.Sid, user.IdAppUser.ToString()),
-				new Claim(ClaimTypes.UserData, $"IdAccountGroup:{user.IdAccountGroup}"),
-				new Claim(ClaimTypes.UserData, $"IdAccount:{user.IdAccount}")
+				new Claim(ClaimTypes.UserData, $"IdAccountGroup:{user.CurrentContext.IdAccountGroup}"),
+				new Claim(ClaimTypes.UserData, $"IdAccount:{user.CurrentContext.IdAccount}")
 			});
 
 			// generate identity
@@ -198,45 +204,6 @@ namespace Gabriels.CRM.LeadManagement
 			FederatedAuthentication.SessionAuthenticationModule.SignOut();
 		}
 
-		private static Dictionary<string, string> GetAgentByIdWebsite(int idWebsite, string agentName,
-			string agentEmail)
-		{
-			var agents = new List<Dictionary<string, string>>();
-			IDataParameter[] parameters = {new SqlParameter("@IdWebsite", idWebsite)};
-
-			try
-			{
-				var ds = DbHelperSQL.RunProcedure("usp_CRM_GetAgentsByIdWebsite", parameters, "agents");
-				if (ds != null && ds.Tables.Count > 0)
-				{
-					foreach (DataRow row in ds.Tables[0].Rows)
-					{
-						var temp = new Dictionary<string, string>
-						{
-							{"IdAccount", Convert.ToString(row["IdAccount"])},
-							{"IdAccountGroup", Convert.ToString(row["IdAccountGroup"])},
-							{"IdAgent", Convert.ToString(row["IdAgent"])},
-							{"AgentEmail", Convert.ToString(row["AgentEmail"])},
-							{
-								"AgentName",
-								$"{Convert.ToString(row["AgentNameFirst"])} {Convert.ToString(row["AgentNameLast"])}"
-							}
-						};
-						agents.Add(temp);
-					}
-
-					var record = agents.FirstOrDefault(agent =>
-						agent["AgentName"] == agentName && agent["AgentEmail"] == agentEmail);
-					return record;
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException("DB GetAgentByIdWebsite", ex));
-			}
-
-			return null;
-		}
 
 		// returns the success and the reason (if sign up fails)
 		public static KeyValuePair<int, string> RegisterAppUser(ActionParams actionParameters)
@@ -246,14 +213,20 @@ namespace Gabriels.CRM.LeadManagement
 			var email = actionParameters.GetString("email").Trim().ToLower();
 			var websiteUrl = actionParameters.GetString("hostname");
 			var idWebsite = actionParameters.GetInt("idwebsite");
+			var idAgent = actionParameters.GetString("idRecord");
 
-			return CreateAppUser(firstName, lastName, email, idWebsite, websiteUrl);
+			return CreateAppUser(idAgent, firstName, lastName, email, idWebsite, websiteUrl);
+		}
+
+		public static string GetHttpExtension(bool isSecureConnection)
+		{
+			return isSecureConnection ? "https://" : "http://";
 		}
 
 		#region Helper Methods
 
 		// returns the success and the reason (if sign up fails)
-		private static KeyValuePair<int, string> CreateAppUser(string firstName, string lastName, string email,
+		private static KeyValuePair<int, string> CreateAppUser(string idAgent, string firstName, string lastName, string email,
 			int idWebsite, string websiteUrl)
 		{
 			var username = $"{firstName} {lastName}";
@@ -267,7 +240,7 @@ namespace Gabriels.CRM.LeadManagement
 			var tempPwd = Guid.NewGuid().ToString("d").Substring(1, 7);
 			var tempPwdEncrypted = Container.Resolve<IMD5Hasher>().GetHash(tempPwd);
 
-			var eneAgent = GetAgentByIdWebsite(idWebsite, username, email);
+			var eneAgent = GetAgentByIdAgent(idAgent);
 			if (eneAgent == null)
 			{
 				return new KeyValuePair<int, string>(-1, "User not found");
@@ -291,7 +264,40 @@ namespace Gabriels.CRM.LeadManagement
 					true, appUserCreateStatus["TemplateHeaderLogo"].ToString(), websiteUrl);
 			}
 
-			return new KeyValuePair<int, string>((int) appUserCreateStatus["IdAppUser"], "Sign Up/Register Succeeded.");
+			return new KeyValuePair<int, string>((int)appUserCreateStatus["IdAppUser"], "Sign Up/Register Succeeded.");
+		}
+
+		private static Dictionary<string, string> GetAgentByIdAgent(string idAgent)
+		{
+			IDataParameter[] parameters = { new SqlParameter("@IdAgent", idAgent) };
+
+			try
+			{
+				var ds = DbHelperSQL.RunProcedure("usp_CRM_GetAgents", parameters, "agents");
+				if (ds != null && ds.Tables.Count > 0)
+				{
+					foreach (DataRow row in ds.Tables[0].Rows)
+					{
+						return new Dictionary<string, string>
+						{
+							{"IdAccount", Convert.ToString(row["IdAccount"])},
+							{"IdAccountGroup", Convert.ToString(row["IdAccountGroup"])},
+							{"IdAgent", Convert.ToString(row["IdAgent"])},
+							{"AgentEmail", Convert.ToString(row["AgentEmail"])},
+							{
+								"AgentName",
+								$"{Convert.ToString(row["AgentNameFirst"])} {Convert.ToString(row["AgentNameLast"])}"
+							}
+						};
+					}
+				}
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException("DB GetAgentByIdWebsite", ex));
+			}
+
+			return null;
 		}
 
 		private static Dictionary<string, object> SaveAppUser(string email,
@@ -302,9 +308,9 @@ namespace Gabriels.CRM.LeadManagement
 			int idAccount,
 			int idAccountGroup,
 			int? idWebsite = null,
-			string contactEmail = null,
-			string contactMobile = null,
-			string contactWebsite = null,
+			string primaryEmail = null,
+			string primaryPhone = null,
+			string websiteName = null,
 			string instagramUrl = null,
 			string realtorProfileUrl = null)
 		{
@@ -320,9 +326,9 @@ namespace Gabriels.CRM.LeadManagement
 				new SqlParameter("@IdAccount", idAccount),
 				new SqlParameter("@IdAccountGroup", idAccountGroup),
 				new SqlParameter("@IdWebsite", idWebsite),
-				new SqlParameter("@ContactEmail", contactEmail),
-				new SqlParameter("@ContactMobile", contactMobile),
-				new SqlParameter("@ContactWebsite", contactWebsite),
+				new SqlParameter("@PrimaryEmail", primaryEmail),
+				new SqlParameter("@PrimaryPhone", primaryPhone),
+				new SqlParameter("@WebsiteName", websiteName),
 				new SqlParameter("@InstagramUrl", instagramUrl),
 				new SqlParameter("@RealtorProfileUrl", realtorProfileUrl)
 			};
@@ -331,6 +337,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			try
 			{
+				result["IdAppUser"] = int.Parse(ds.Tables[0].Rows[0]["IdAppUser"].ToString());
 				result["IdAppUserContext"] = int.Parse(ds.Tables[0].Rows[0]["IdAppUserContext"].ToString());
 				result["TemplateHeaderLogo"] = ds.Tables[1].Rows[0]["TemplateHeaderLogo"].ToString();
 			}

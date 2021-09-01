@@ -6,6 +6,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.DataAccessLayer.Entities.SSOUrlProvider;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Account
 {
@@ -40,11 +41,16 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 			string googleSyncRefreshToken, bool? exchangeSyncEnabled, string exchangeSyncAccessToken,
 			string exchangeSyncExpirationDate, string exchangeSyncRefreshToken, bool? exchangeServerSyncEnabled,
 			string exchangeServerEmail, string exchangeServerLogin, string exchangeServerPassword,
-			string exchangeServer, string leadRoutingEnabled, string instagramUrl, string contactEmail,
-			string contactMobile, string contactWebsite, string profileImageUrl, string profileRoundelImageUrl, decimal? salesGoal,
-			decimal? rentalsGoal, double? salesCommissionGoal, double? rentalsCommissionGoal, bool followUpSMS,
-			bool followUpEmail, bool followUpCalendar, bool includeMyListingInDailyQuickLook,
-			bool authorizeLogInAs = false, string googleSyncEnabledStartDate = null, bool? exchangeFolderEnabled = null);
+			string exchangeServer, string leadRoutingEnabled, string instagramUrl, 
+			string primaryEmail, string primaryPhone, string mobilePhone, string websiteName,
+			string profileImageUrl, string profileRoundelImageUrl, decimal? salesGoal, decimal? rentalsGoal,
+			double? salesCommissionGoal, double? rentalsCommissionGoal, bool followUpSMS, bool followUpEmail,
+			bool followUpCalendar, bool includeMyListingInDailyQuickLook, bool authorizeLogInAs,
+			string googleSyncEnabledStartDate, bool? exchangeFolderEnabled,
+			string agentTitle, string agentLogo, string bio, string address1, string address2, string country,
+			string state, string city, string neighborhood, string zip, string officePhone, string homePhone,
+			string fax, string secondaryEmail, IList<ProfileVideoInfo> videosInfo, string youtubeUrl, string vimeoUrl,
+			string pinterestUrl, int? utcOffsetMinutes);
 
 		Task SetHelpVisibility(int idAppUser, bool confluenceHelpEnabled);
 
@@ -54,7 +60,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<IEnumerable<ApplicationUserInfo>> GetApplicationUsersByIdsAsync(IEnumerable<IntValueInfo> idAppUsers);
 
-		Task<IEnumerable<ApplicationUserInfo>> GetApplicationUsersByIdAgentsAsync(IEnumerable<string> idAgents);
+		Task<IEnumerable<AgentInfo>> GetApplicationUsersByIdAgentsAsync(IList<string> idAgents);
 
 		Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByTeamAsync(string idTeam, string searchTerm, int? maxNoOfAgents);
 
@@ -102,12 +108,16 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 																string searchTerm,
 																int? idRole,
 																int? idUserStatus,
+																int? idCompany,
+																int? idOffice,
 																string orderBy,
 																bool? orderAscending);
 
 		Task<IEnumerable<OfficeInfo>> GetOfficesForReassignAsync(int idAppUserContext, int? idRegion);
 		
 		Task<AppUserInfo> UpdateAppUserSync(int loggedIdAppUserContext, int idAppUserPassed, bool active, string password);
+
+		Task<int> UpdateBulkUserStatusAsync(int loggedIdAppUserContext, IEnumerable<IntValueInfo> idAppUsers, bool activate);
 
 		Task<int> AddEmailNotification(int idAppUserContext, int idNotificationType, string notificationData, string comments);
 
@@ -117,8 +127,13 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<IEnumerable<RoleInfo>> GetRolesBySearchTermAsync(int idWebsite, string searchTerm, int resultCount);
 
-		Task<string> GetEmailFromResetLinkAsync(string resetPasswordToken);
+		Task<string> GetEmailFromLinkAsync(string token);
 
-		Task SaveResetPasswordRequestAsync(string email, string resetPasswordToken);
+		Task AddTokenRequestAsync(string email, string token, string requestType);
+		Task<string> GetTempAuthenticationTokenAsync(int idAppUserPassed, string authenticationToken);
+		Task<IDictionary<string, object>> GetRenderContextAsync(int idAppUserContext);
+		Task<SSOCredentialsInfo> GetSSOLoginCredentialsAsync(int ssoProvider, string authenticationToken);
+		
+		Task<AgentInfo> GetAgentByIdMLSOrEmailAsync(string idMLS, string email);
 	}
 }

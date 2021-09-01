@@ -1,28 +1,19 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Configuration;
-using Gabriels.CRM.BusinessLayer.Contacts;
-using Gabriels.CRM.BusinessLayer.DXServiceProxy;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
-using Gabriels.CRM.BusinessLayer.ListingSearch;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.PropertyWebsite;
-using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.PropertyWebsite;
-using Gabriels.CRM.DataAccessLayerContracts.Listings;
+using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.PropertyWebsite;
 using Moq;
 using NUnit.Framework;
-using Gabriels.CRM.Common.Enums;
-using Gabriels.CRM.BusinessLayer.Entities.Authorization;
-using Gabriels.CRM.DataAccessLayerContracts.Account;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.PropertyWebsite
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	[TestFixture]
 	public class PropertyWebsiteBLTest
 	{
@@ -68,6 +59,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.PropertyWebsite
 			//Assert
 			Assert.IsNotNull(result);
 		}
+
 		[Test]
 		public async Task Test_CreatePropertyWebsiteRequestAsync()
 		{
@@ -75,16 +67,20 @@ namespace Gabriels.CRM.BusinessLayer.Tests.PropertyWebsite
 			var propertyWebsiteDAL = new Mock<IPropertyWebsiteDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-			propertyWebsiteDAL.Setup(dal => dal.CreatePropertyWebsiteRequestAsync(It.IsAny<PropertyWebsiteRequestType>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()))
+			propertyWebsiteDAL.Setup(dal => dal.CreatePropertyWebsiteRequestAsync(
+					It.IsAny<PropertyWebsiteRequestType>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(),
+					It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>()))
 				.Returns(Task.FromResult(new PropertyWebsiteDataInfo()));
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website() });
+				.Returns(new ApplicationUser {Website = new Website()});
 
 			var propertyWebsiteBL = new PropertyWebsiteBL(propertyWebsiteDAL.Object, applicationUserProvider.Object);
 
 			//Act
-			var result = await propertyWebsiteBL.CreatePropertyWebsiteRequestAsync(It.IsAny<PropertyWebsiteRequestType>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>());
+			var result = await propertyWebsiteBL.CreatePropertyWebsiteRequestAsync(
+				It.IsAny<PropertyWebsiteRequestType>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
+				It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);

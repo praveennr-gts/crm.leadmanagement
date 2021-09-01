@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using Gabriels.CRM.BusinessLayer.Entities.Authorization;
-using Gabriels.CRM.BusinessLayer.Entities.Base;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Base;
 
 namespace Gabriels.CRM.BusinessLayer.Entities.ListinDocuments
 {
@@ -15,6 +11,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.ListinDocuments
 		public int IdDocumentType { get; set; }
 		public string DocumentName { get; set; }
 		public string DocumentContent { get; set; }
+		public string PreviewImageUrl { get; set; }
 		public string DateCreated { get; set; }
 		public string CreatedBy { get; set; }
 		public string DateModified { get; set; }
@@ -23,6 +20,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.ListinDocuments
 		public int IdTask { get; set; }
 		public int IdMkAutomationPackage { get; set; }
 		public string MkAutomationPackageName { get; set; }
-	
+		public int TotalResults { get; set; }
 	}
 }

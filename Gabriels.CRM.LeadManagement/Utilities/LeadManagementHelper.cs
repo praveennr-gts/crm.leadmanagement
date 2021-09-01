@@ -29,8 +29,6 @@ namespace Gabriels.CRM.LeadManagement
 		public static string XcelerateConnectUrl { get; set; }
 		public static string AdminV4SSOUrl { get; set; }
 		public static bool IsDebugEnabled { get; set; }
-		public static OAuthSyncConfiguration GoogleSyncConfiguration { get; set; }
-		public static OAuthSyncConfiguration Office365SyncConfiguration { get; set; }
 		public static OAuthSyncConfiguration BuySideSSOConfiguration { get; set; }
 		public static Dictionary<int, Dictionary<string, string>> CustomTemplateCollection { get; set; }
 		public static Dictionary<int, Dictionary<string, string>> CustomViewsCollection { get; set; }
@@ -184,8 +182,8 @@ namespace Gabriels.CRM.LeadManagement
 
 			IDataParameter[] sqlParameters =
 			{
-				new SqlParameter("@IdAccountGroup", user.IdAccountGroup),
-				new SqlParameter("@IdAccount", user.IdAccount),
+				new SqlParameter("@IdAccountGroup", user.CurrentContext.IdAccountGroup),
+				new SqlParameter("@IdAccount", user.CurrentContext.IdAccount),
 				new SqlParameter("@IdUser", user.IdUser),
 				new SqlParameter("@Platform", actionParameters.GetString("platform")),
 				new SqlParameter("@IdRegistration", actionParameters.GetString("idregistration"))

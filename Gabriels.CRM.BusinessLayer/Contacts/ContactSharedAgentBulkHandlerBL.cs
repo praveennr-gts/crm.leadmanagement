@@ -53,12 +53,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				foreach (var idContact in contacts.Where(idContact => idContact.Value > 0)
 					.Select(idContact => idContact))
 				{
-					var contactESInfo = new ContactESInfo
+					await _contactsDAL.UpdatePartialAsync(idContact.Value, new
 					{
-						Id = idContact.Value,
-						SharedIdAppUsers = sharedIdAppUsersESList
-					};
-					await _contactsDAL.UpdatePartialAsync(contactESInfo.Id, contactESInfo);
+						sharedIdAppUsers = sharedIdAppUsersESList
+					});
 				}
 			}
 			catch (Exception ex)

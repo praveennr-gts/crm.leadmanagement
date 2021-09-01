@@ -2,8 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using AutoMapper;
-using FluentValidation.Internal;
-using Gabriels.CRM.BusinessLayer.Entities.Billings;
 using Gabriels.CRM.BusinessLayer.Entities.Lead;
 using Gabriels.CRM.DataAccessLayer.Entities.Lead;
 
@@ -15,18 +13,18 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 		{
 			CreateMap<LeadRoutingInfo, LeadRouting>()
 				.ForMember(dst => dst.RoutingAgentList,
-					map => map.ResolveUsing(src =>
+					map => map.MapFrom((src, dest, result) =>
 					{
-						var result = new List<string>();
+						var output = new List<string>();
 						if (!string.IsNullOrEmpty(src.RoutingAgentList))
 						{
-							result = src.RoutingAgentList.Split(',').ToList();
+							output = src.RoutingAgentList.Split(',').ToList();
 						}
 
-						return result;
+						return output;
 					}))
 				.ForMember(dst => dst.Active,
-					map => map.ResolveUsing(src =>
+					map => map.MapFrom(src =>
 						string.Equals(src.Active, "Y", StringComparison.InvariantCultureIgnoreCase)));
 
 			CreateMap<LeadRoutingTypeInfo, LeadRoutingType>();

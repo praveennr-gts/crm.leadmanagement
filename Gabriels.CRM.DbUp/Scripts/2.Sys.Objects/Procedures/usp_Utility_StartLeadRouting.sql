@@ -4,8 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR
-ALTER PROCEDURE [dbo].[usp_Utility_StartLeadRouting] @IdLead INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_StartLeadRouting] @IdLead INT
 	,@Title VARCHAR(4000) = NULL
 	,@ListingPrice MONEY = NULL
 AS
@@ -514,7 +513,12 @@ BEGIN
 					THEN 'N'
 				ELSE 'Y'
 				END
-		SET @Interval = 120
+		
+		IF ISNULL(@IdAgentOld, '') <> ''
+			SET @Interval = 120
+		ELSE
+			SET @Interval = 15
+	
 	END
 
 	IF @IdAccountGroup = 526
@@ -528,7 +532,7 @@ BEGIN
 
 		IF @RoutingType = 'Manager'
 		BEGIN
-			SET @Interval = 15
+			SET @Interval = 4320
 
 			SELECT @IdAgentTeamList = STUFF((
 						SELECT ',' + Convert(VARCHAR, a.IdAppUser)
@@ -536,7 +540,7 @@ BEGIN
 						INNER JOIN AppUser_Contexts b ON a.IdAppUser = b.IdAppUser
 						INNER JOIN AppUser_Context_Roles c ON b.IdAppUserContext = c.IdAppUserContext
 						INNER JOIN Roles d ON c.IdRole = d.IdRole
-						WHERE d.RoleName = 'Clearing Center Manager'
+						WHERE d.RoleName IN( 'Clearing Center Manager','City Realty Manager')
 							AND a.Active = 'Y'
 						FOR XML PATH('')
 						), 1, 1, '')

@@ -3,6 +3,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Interceptors.Attributes;
 using Gabriels.CRM.Common.Serialization;
 using Gabriels.CRM.DataAccessLayerContracts.Configuration;
@@ -109,6 +110,29 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			}
 
 			return configuration != null && configuration.Current.ContainsKey(key);
+		}
+
+		[BypassCacheAttribute]
+		public int? GetIntValueByKey(string key, Entities.Configuration.Configuration configuration = null)
+		{
+			if (configuration == null)
+			{
+				configuration = _applicationUserProvider.GetApplicationUser().Configuration;
+			}
+
+			if (!ExistsKeyInConfiguration(key, configuration))
+			{
+				return null;
+			}
+
+			try
+			{
+				return Convert.ToInt32(configuration.Current[key]);
+			}
+			// ReSharper disable once EmptyGeneralCatchClause
+			catch { }
+
+			return null;
 		}
 
 		[BypassCacheAttribute]
@@ -317,11 +341,11 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return Mapper.Map<ValidatorConfiguration>(result);
 		}
 
-		public async Task<DocusignConfiguration> GetDocuSignConfigurationAsync(int idWebsite)
+		public async Task<DocuSignConfiguration> GetDocuSignConfigurationAsync(int idWebsite)
 		{
 			var result = await _configurationDAL.GetDocuSignConfigurationAsync(idWebsite);
 
-			return Mapper.Map<DocusignConfiguration>(result);
+			return Mapper.Map<DocuSignConfiguration>(result);
 		}
 
 		public async Task<IEnumerable<string>> GetContactTitlesAsync()
@@ -398,27 +422,126 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		{
 			var websiteName = user.Website.WebsiteUrl?.Replace("www.", string.Empty).Split('?')[0];
 
-			var idAccountGroup = user.IdAccountGroup;
-
+			var idAccountGroup = user.CurrentContext.IdAccountGroup;
 			var result = await _configurationDAL.GetLeadTypeByContextAsync(user.CurrentContext.IdAppUserContext);
 
-			var leadTypes = Mapper.Map<IEnumerable<LeadType>>(result);
-
-			if (leadTypes.Any())
+			var leadTypes = Mapper.Map<IEnumerable<LeadType>>(result).ToList();
+			if (!leadTypes.Any())
 			{
-				var useWebsiteNameForWebLeadType = !string.IsNullOrEmpty(websiteName) &&
-															idAccountGroup != 10 &&
-															idAccountGroup != 170;
-				foreach (LeadType lt in leadTypes)
-				{
-					lt.Name = useWebsiteNameForWebLeadType && lt.IdLeadType == 10
-						? websiteName
-						: lt.Name;					
-				}
+				return leadTypes;
+			}
+
+			var useWebsiteNameForWebLeadType = !string.IsNullOrEmpty(websiteName) &&
+			                                   idAccountGroup != 10 &&
+			                                   idAccountGroup != 170;
+			foreach (var lt in leadTypes)
+			{
+				lt.Name = useWebsiteNameForWebLeadType && lt.IdLeadType == 10
+					? websiteName
+					: lt.Name;					
 			}
 
 			return leadTypes;
 		}
 
+		public async Task<string> GetMenuLinksAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _configurationDAL.GetMenuLinksAsync(user.CurrentContext.AccountHierarchy);
+		}
+
+		public async Task<string> GetOffice365SyncConfigurationAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _configurationDAL.GetOffice365SyncConfigurationAsync(user.Website.IdWebsite);
+		}
+
+		public async Task<string> GetGoogleSyncConfigurationAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _configurationDAL.GetGoogleSyncConfigurationAsync(user.Website.IdWebsite);
+		}
+
+		public async Task<StripePayment> GetConfigurationPaymentTypeAsync(PaymentType paymentType)
+		{
+			var paymentTypeName = Enum.GetName(typeof(PaymentType), paymentType);
+			var result = await _configurationDAL.GetConfigurationPaymentTypeAsync(paymentTypeName);
+
+			return Mapper.Map<StripePayment>(result);
+		}
+
+		public async Task<StripePayment> GetConfigurationPaymentTypeByProductIdAsync(string productId)
+		{
+			var result = await _configurationDAL.GetConfigurationPaymentTypeByProductIdAsync(productId);
+
+			return Mapper.Map<StripePayment>(result);
+		}
+		
+		public async Task<int> AddPaymentLogEntryAsync(int idAppUser, int idPaymentType, string idListing, string stripeSessionId)
+		{
+			return await _configurationDAL.AddPaymentLogEntryAsync(idAppUser, idPaymentType, idListing, stripeSessionId);
+		}
+
+		public async Task<PaymentLog> GetPaymentLogEntryAsync(string stripeSessionId)
+		{
+			var result = await _configurationDAL.GetPaymentLogEntryAsync(stripeSessionId);
+			return Mapper.Map<PaymentLog>(result);
+		}
+
+		public async Task<PaymentLog> GetSubscriptionByIdAsync(string subscriptionId)
+		{
+			var result = await _configurationDAL.GetSubscriptionByIdAsync(subscriptionId);
+			return Mapper.Map<PaymentLog>(result);
+		}
+
+		public async Task<int> UpdatePaymentLogEntryAsync(string stripeSessionId, string invoiceId,
+			string invoiceStatus, string subscriptionId, string paymentStatus, string paymentIntentStatus,
+			DateTime? subscriptionEndDate)
+		{
+			return await _configurationDAL.UpdatePaymentLogEntryAsync(stripeSessionId, invoiceId, invoiceStatus,
+				subscriptionId, paymentStatus, paymentIntentStatus, subscriptionEndDate);
+		}
+
+		public async Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate)
+		{
+			return await _configurationDAL.CancelSubscriptionAsync(subscriptionId, subscriptionEndDate);
+		}
+
+		public async Task<CampaignEmailLimits> GetCampaignEmailLimitsAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var result = await _configurationDAL.GetCampaignEmailLimitsAsync(user.CurrentContext.IdAppUserContext);
+			return Mapper.Map<CampaignEmailLimits>(result);
+		}
+		
+		public async Task<IEnumerable<RegistrationCity>> GetRegisterUserCitiesAsync()
+		{
+
+			var result = await _configurationDAL.GetRegisterUserCitiesAsync();
+
+			return Mapper.Map<IEnumerable<RegistrationCity>>(result);
+		}
+
+		public async Task<IEnumerable<ConfigPaymentType>> GetPaymentTypesAsync()
+		{
+
+			var result = await _configurationDAL.GetPaymentTypesAsync();
+
+			return Mapper.Map<IEnumerable<ConfigPaymentType>>(result);
+		}
+
+		public async Task<ListingEnhancementConfiguration> GetListingEnhancementConfigurationAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var result = await _configurationDAL.GetListingEnhancementConfigurationAsync(user.Website.IdWebsite);
+
+			return Mapper.Map<ListingEnhancementConfiguration>(result);
+		}
+		
+		public async Task<IEnumerable<int>> GetActiveIdWebsitesAsync()
+		{
+
+			return await _configurationDAL.GetActiveIdWebsitesAsync();
+		}
 	}
 }

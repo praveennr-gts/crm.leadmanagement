@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('ext.vw_IndBrokersG3_Agents') IS NOT NULL
-	DROP VIEW [ext].[vw_IndBrokersG3_Agents]
-GO
-
-CREATE VIEW [ext].[vw_IndBrokersG3_Agents]
+CREATE OR ALTER VIEW [ext].[vw_IndBrokersG3_Agents]
 AS
 	SELECT
 		IdAccountGroup,
@@ -34,7 +30,13 @@ AS
 		AgentPhoneBroker,
 		AgentAddressCity, 
 		AgentAddressState, 
-		AgentCountry
+		AgentCountry,
+		AgentLogo,
+		AgentAddress1,
+		AgentAddress2,
+		AgentAddressZip,
+		AgentAddressNeighborhood,
+		AgentPhoneHome
 	FROM [CRM_AffinityData].[facade].[vw_IndBrokersG3_Agents];
 
 

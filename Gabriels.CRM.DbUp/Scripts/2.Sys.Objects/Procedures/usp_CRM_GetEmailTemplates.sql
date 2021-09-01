@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetEmailTemplates] @IdAppUserContext INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_GetEmailTemplates] @IdAppUserContext INT
 	,@IdEmailTemplateType INT = 20
 	,@SearchTerm VARCHAR(128) = NULL
 	,@IsShared BIT = NULL
@@ -151,7 +154,9 @@ BEGIN
 
 	IF @IdEmailTemplateType = 10
 	BEGIN
-		INSERT INTO @Templates
+		;WITH CTE
+		AS
+		(
 		SELECT a.IdEmailTemplate
 			,IdEmailTemplateType
 			,IdEmailTemplateGroup
@@ -162,7 +167,9 @@ BEGIN
 			,Subject
 			,Body = ''
 			,DateModified = DateModified
-			,IsShared
+			,CASE WHEN (IsShared = 0 AND b.IdEmailTemplate IS NOT NULL) THEN 1 
+					WHEN (IsShared = 0 AND ETS.IdTemplate IS NOT NULL) THEN 1
+						ELSE IsShared END AS IsShared
 			,PreviewImageUrl
 			,ShouldGeneratePreviewImage
 			,ListingSectionList
@@ -287,7 +294,6 @@ BEGIN
 				)
 			AND Active = 'Y'
 			AND IdEmailTemplateGroup = ISNULL(@IdEmailTemplateGroup, IdEmailTemplateGroup)
-			AND IsShared = ISNULL(@IsShared, IsShared)
 			AND (
 				@SearchTerm IS NULL
 				OR Name LIKE '%' + @SearchTerm + '%'
@@ -300,10 +306,17 @@ BEGIN
 					AND a.IdAccountGroup = 0
 					)
 				)
+			)
+			INSERT INTO @Templates
+			SELECT * FROM CTE
+			WHERE IsShared = ISNULL(@IsShared, IsShared)
+
 	END
 	ELSE IF @IdEmailTemplateType = 20
 	BEGIN
-		INSERT INTO @Templates
+		; WITH CTE
+		AS
+		(
 		SELECT a.IdEmailTemplate
 			,IdEmailTemplateType
 			,IdEmailTemplateGroup
@@ -314,7 +327,9 @@ BEGIN
 			,Subject
 			,Body = ''
 			,DateModified = DateModified
-			,IsShared
+			,CASE WHEN (IsShared = 0 AND b.IdEmailTemplate IS NOT NULL) THEN 1 
+					WHEN (IsShared = 0 AND ETS.IdTemplate IS NOT NULL) THEN 1
+						ELSE IsShared END AS IsShared
 			,PreviewImageUrl
 			,ShouldGeneratePreviewImage
 			,ListingSectionList
@@ -464,7 +479,6 @@ BEGIN
 				)
 			AND Active = 'Y'
 			AND IdEmailTemplateGroup = ISNULL(@IdEmailTemplateGroup, IdEmailTemplateGroup)
-			AND IsShared = ISNULL(@IsShared, IsShared)
 			AND (
 				@SearchTerm IS NULL
 				OR Name LIKE '%' + @SearchTerm + '%'
@@ -477,10 +491,16 @@ BEGIN
 					AND a.IdAccountGroup = 0
 					)
 				)
+				)
+				INSERT INTO @Templates
+				SELECT * FROM CTE
+				WHERE IsShared = ISNULL(@IsShared, IsShared)
 	END
 	ELSE
 	BEGIN
-		INSERT INTO @Templates
+		; WITH CTE
+		AS
+		(
 		SELECT a.IdEmailTemplate
 			,IdEmailTemplateType
 			,IdEmailTemplateGroup
@@ -491,13 +511,18 @@ BEGIN
 			,Subject
 			,Body = ''
 			,DateModified = DateModified
-			,IsShared
+			,CASE WHEN (IsShared = 0 AND b.IdEmailTemplate IS NOT NULL) THEN 1 
+					WHEN (IsShared = 0 AND ETS.IdTemplate IS NOT NULL) THEN 1
+						ELSE IsShared END AS IsShared
 			,PreviewImageUrl
 			,ShouldGeneratePreviewImage
 			,ListingSectionList
 			,AllowUpdate = CASE 
 				WHEN CreatedBy = ISNULL(@IdAgent, '')
 					AND a.IdAccount = @IdAccount
+					AND CEA.IdEmailTemplate IS NULL
+					THEN 'Y'
+				WHEN CEA.IdRole = @IdRole
 					THEN 'Y'
 				ELSE 'N'
 				END
@@ -534,6 +559,7 @@ BEGIN
 		LEFT JOIN RegionAccountsLink RAL WITH (NOLOCK) ON RAL.IdRegion = ETS.IdRegion
 		LEFT JOIN Cache_ParentAccounts CPA WITH (NOLOCK) ON RAL.IdAccountGroup = CPA.IdAccountGroup
 			AND RAL.IdAccount = CPA.IdAccount
+		LEFT JOIN Configuration_EmailTemplate_AllowUpdate CEA WITH (NOLOCK) ON a.IdEmailTemplate = CEA.IdEmailTemplate
 		WHERE (
 				(
 					(
@@ -620,7 +646,6 @@ BEGIN
 			AND IdEmailTemplateType = @IdEmailTemplateType
 			AND Active = 'Y'
 			AND IdEmailTemplateGroup = ISNULL(@IdEmailTemplateGroup, IdEmailTemplateGroup)
-			AND IsShared = ISNULL(@IsShared, IsShared)
 			AND (
 				@SearchTerm IS NULL
 				OR Name LIKE '%' + @SearchTerm + '%'
@@ -640,6 +665,10 @@ BEGIN
 						)
 					)
 				)
+				)
+				INSERT INTO @Templates
+				SELECT * FROM CTE
+				WHERE IsShared = ISNULL(@IsShared, IsShared)
 	END;
 
 	WITH CTE
@@ -777,6 +806,7 @@ BEGIN
 	SELECT ISNULL(MAX(RowNumber), 0) AS TotalResults
 	FROM @DistinctTemplates
 END
+
 GO
 
 GRANT EXEC

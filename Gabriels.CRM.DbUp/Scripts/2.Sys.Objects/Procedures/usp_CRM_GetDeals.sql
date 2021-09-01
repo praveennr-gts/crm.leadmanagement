@@ -290,6 +290,11 @@ BEGIN
 		,ContractPrice
 		,ClosingDate
 		,IdDealSide
+		,(CASE 
+			WHEN EXISTS(SELECT 1 FROM Configuration_DealSides WHERE IdWebsite = @IdWebsite) 
+				THEN (SELECT TOP 1 Name from Configuration_DealSides WHERE IdDealSide = M.IdDealSide AND IdWebsite = @IdWebsite)
+			ELSE(SELECT TOP 1 Name from Configuration_DealSides WHERE IdDealSide = M.IdDealSide AND IdWebsite = 0)
+		END) AS DealSide
 		,IdsAgentBuy
 		,NamesAgentBuy
 		,IdsAgentList

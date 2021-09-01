@@ -167,7 +167,7 @@ BEGIN
 	SELECT @PocketListings = COUNT(*)
 	FROM Listing_PocketListing
 	WHERE Active = 1
-		AND ZipCode = @Zipcode
+		AND AddrZip = @Zipcode
 		AND IdAgent = ISNULL(@PocketIdAgent, IdAgent)
 		AND IdAccountGroup = @IdAccountGroup
 		AND (

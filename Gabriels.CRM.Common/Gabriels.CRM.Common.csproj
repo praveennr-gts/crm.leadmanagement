@@ -1,162 +1,36 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{0022D314-5981-46A1-930C-283AAF554ECB}</ProjectGuid>
     <OutputType>Library</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>Gabriels.CRM.Common</RootNamespace>
-    <AssemblyName>Gabriels.CRM.Common</AssemblyName>
-    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
-    <TargetFrameworkProfile />
     <SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\</SolutionDir>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
     <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-  </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release.DE|AnyCPU'">
     <OutputPath>bin\Release.DE\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
     <Optimize>true</Optimize>
-    <DebugType>pdbonly</DebugType>
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <ErrorReport>prompt</ErrorReport>
     <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'ContinuousIntegration|AnyCPU'">
     <DebugSymbols>true</DebugSymbols>
     <OutputPath>bin\ContinuousIntegration\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <DebugType>full</DebugType>
-    <PlatformTarget>AnyCPU</PlatformTarget>
     <GenerateSerializationAssemblies>On</GenerateSerializationAssemblies>
-    <ErrorReport>prompt</ErrorReport>
     <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
   <PropertyGroup>
-    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <TargetFramework>net48</TargetFramework>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="System" />
+    <Compile Remove="Configuration\IWebsiteConfigurationProvider.cs" />
+    <Compile Remove="Configuration\WebsiteConfigurationProvider.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <Reference Include="System.configuration" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Drawing" />
-    <Reference Include="System.IO.Compression.FileSystem" />
-    <Reference Include="System.Numerics" />
-    <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Security" />
     <Reference Include="System.Web" />
     <Reference Include="System.Web.Extensions" />
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Data.DataSetExtensions" />
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Xml" />
-  </ItemGroup>
-  <ItemGroup>
-    <Compile Include="Attributes\AuthorizeAttribute.cs" />
-    <Compile Include="Authorization\Validators\AuthenticationAttributeValidator.cs" />
-    <Compile Include="Authorization\Validators\AuthorizationAttributeValidatorFactory.cs" />
-    <Compile Include="Authorization\Validators\IAuthorizationAttributeValidatorFactory.cs" />
-    <Compile Include="Authorization\Validators\IAuthorizationAttributeValidator.cs" />
-    <Compile Include="Authorization\Validators\AuthorizationAttributeValidator.cs" />
-    <Compile Include="Authorization\AuthorizeAttribute.cs" />
-    <Compile Include="Authorization\IAuthorizationManager.cs" />
-    <Compile Include="CommonModule.cs" />
-    <Compile Include="Configuration\ApplicationConfigurationProvider.cs" />
-    <Compile Include="Configuration\IApplicationConfigurationProvider.cs" />
-    <Compile Include="Configuration\IWebsiteConfigurationProvider.cs" />
-    <Compile Include="Configuration\WebsiteConfigurationProvider.cs" />
-    <Compile Include="Constants\DateTimeFormats.cs" />
-    <Compile Include="Constants\SecondaryOwnerAssignmentType.cs" />
-    <Compile Include="ContextDataProvider\CacheContext\BaseCacheContext.cs" />
-    <Compile Include="ContextDataProvider\CacheContext\CacheContextGetter.cs" />
-    <Compile Include="ContextDataProvider\CacheContext\CacheContextRemover.cs" />
-    <Compile Include="ContextDataProvider\CacheContext\CacheContextSetter.cs" />
-    <Compile Include="ContextDataProvider\ContextRemoverFactory.cs" />
-    <Compile Include="ContextDataProvider\DynamicDataProvider.cs" />
-    <Compile Include="ContextDataProvider\DynamicDataProviderFactory.cs" />
-    <Compile Include="ContextDataProvider\HttpContext\HttpContextGetter.cs" />
-    <Compile Include="ContextDataProvider\HttpContext\HttpContextRemover.cs" />
-    <Compile Include="ContextDataProvider\HttpContext\HttpContextSetter.cs" />
-    <Compile Include="ContextDataProvider\IContextGetter.cs" />
-    <Compile Include="ContextDataProvider\IContextProvider.cs" />
-    <Compile Include="ContextDataProvider\IContextRemover.cs" />
-    <Compile Include="ContextDataProvider\IContextRemoverFactory.cs" />
-    <Compile Include="ContextDataProvider\IContextSetter.cs" />
-    <Compile Include="ContextDataProvider\IDynamicDataProvider.cs" />
-    <Compile Include="ContextDataProvider\IDynamicDataProviderFactory.cs" />
-    <Compile Include="ContextDataProvider\CookieContext\CookieContextGetter.cs" />
-    <Compile Include="ContextDataProvider\CookieContext\CookieContextRemover.cs" />
-    <Compile Include="ContextDataProvider\CookieContext\CookieContextSetter.cs" />
-    <Compile Include="ContextDataProvider\SessionContext\SessionContextGetter.cs" />
-    <Compile Include="ContextDataProvider\SessionContext\SessionContextRemover.cs" />
-    <Compile Include="ContextDataProvider\SessionContext\SessionContextSetter.cs" />
-    <Compile Include="ContextDataProvider\StaticContext\BaseStaticContext.cs" />
-    <Compile Include="ContextDataProvider\StaticContext\StaticContextGetter.cs" />
-    <Compile Include="ContextDataProvider\StaticContext\StaticContextRemover.cs" />
-    <Compile Include="ContextDataProvider\StaticContext\StaticContextSetter.cs" />
-    <Compile Include="Enums\CampaignType.cs" />
-    <Compile Include="Enums\ElasticSearchType.cs" />
-    <Compile Include="Enums\EventStatus.cs" />
-    <Compile Include="Enums\MessageType.cs" />
-    <Compile Include="Enums\PropertyWebsiteRequestType.cs" />
-    <Compile Include="Interceptors\IAsyncLoggingInterceptor.cs" />
-    <Compile Include="Interceptors\IAsyncSecurityInterceptor.cs" />
-    <Compile Include="Interceptors\IAsyncCachingInterceptor.cs" />
-    <Compile Include="Interceptors\Attributes\BypassCacheAttribute.cs" />
-    <Compile Include="Interceptors\AsyncCachingInterceptor.cs" />
-    <Compile Include="Interceptors\CachingInterceptor.cs" />
-    <Compile Include="Interceptors\AsyncLoggingInterceptor.cs" />
-    <Compile Include="Interceptors\AsyncSecurityInterceptor.cs" />
-    <Compile Include="Interceptors\Setup\InterceptorService.cs" />
-    <Compile Include="Interceptors\LoggingInterceptor.cs" />
-    <Compile Include="Interceptors\SecurityInterceptor.cs" />
-    <Compile Include="Interceptors\Setup\InterceptorSelector.cs" />
-    <Compile Include="Interceptors\Setup\ProxyGenerationHook.cs" />
-    <Compile Include="Logging\SamlException.cs" />
-    <Compile Include="Logging\AuthorizationException.cs" />
-    <Compile Include="Logging\CRMException.cs" />
-    <Compile Include="Logging\ExceptionLogger.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Authorization\AuthorizationManager.cs" />
-    <Compile Include="Authorization\IApplicationUserProvider.cs" />
-    <Compile Include="Authorization\PermissionKey.cs" />
-    <Compile Include="Reflection\BaseReflector.cs" />
-    <Compile Include="Reflection\CachedReflector.cs" />
-    <Compile Include="Reflection\IntPointerPair.cs" />
-    <Compile Include="Reflection\IReflector.cs" />
-    <Compile Include="SAML\CertificateUtility.cs" />
-    <Compile Include="SAML\SAML20Assertion.cs" />
-    <Compile Include="SAML\SAMLSchema.cs" />
-    <Compile Include="Serialization\IJSSerializer.cs" />
-    <Compile Include="Serialization\JSSerializer.cs" />
-    <Compile Include="Utilities\AsyncPump.cs" />
-    <Compile Include="Utilities\RegionLevels.cs" />
-    <Compile Include="Utilities\HelperMethods.cs" />
-    <Compile Include="Utilities\SignedXmlValidator.cs" />
-    <Compile Include="Utilities\StringFormatters.cs" />
-    <Compile Include="Web\IWebRequestor.cs" />
-    <Compile Include="Web\WebRequestor.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Autofac">
@@ -171,29 +45,14 @@
     <PackageReference Include="log4net">
       <Version>2.0.12</Version>
     </PackageReference>
+    <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
     <PackageReference Include="Newtonsoft.Json">
-      <Version>12.0.2</Version>
+      <Version>13.0.1</Version>
     </PackageReference>
+    <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="app.config" />
+    <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj" />
+    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer.Entities\Gabriels.CRM.DataAccessLayer.Entities.csproj" />
   </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">
-      <Project>{d7ae2942-8db2-4966-8ec0-fccdd971924c}</Project>
-      <Name>Gabriels.CRM.BusinessLayer.Entities</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer.Entities\Gabriels.CRM.DataAccessLayer.Entities.csproj">
-      <Project>{A198BB27-D113-4813-937F-91D04E3CCB37}</Project>
-      <Name>Gabriels.CRM.DataAccessLayer.Entities</Name>
-    </ProjectReference>
-  </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
-       Other similar extension points exist, see Microsoft.Common.targets.
-  <Target Name="BeforeBuild">
-  </Target>
-  <Target Name="AfterBuild">
-  </Target>
-  -->
 </Project>

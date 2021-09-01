@@ -26,6 +26,12 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 		{
 			_leadDAL = leadDAL;
 		}
+		
+		public LeadBL(ILeadDAL leadDAL, IApplicationUserProvider applicationUserProvider)
+		{
+			_leadDAL = leadDAL;
+			_applicationUserProvider = applicationUserProvider;
+		}
 
 		public async Task<IEnumerable<Customer>> GetCustomerInfoAsync(int idLead)
 		{
@@ -48,6 +54,59 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 				implementationType, monthlyAdvanceAgentWebsite, poweringAffinity, poweringXcelerate,
 				implementationAffinity, implementationXcelerate,
 				customerTier, betaSiteUrl, productionLaunchUrl, estimatedLaunchDate) > 0;
+		}
+
+		public async Task<IEnumerable<LeadsFlag>> GetLeadFlagAsync(int idAccount, int idAccountGroup)
+		{
+			var result = await _leadDAL.GetLeadFlagAsync(idAccount, idAccountGroup);
+			return Mapper.Map<IEnumerable<LeadsFlag>>(result);
+		}
+
+		public async Task<bool> SaveCustomerAccountHealthSurveyAsync(int idLead, int ratingOverall,
+			string commentsOverall, int ratingAffinity, string commentsAffinity,
+			int ratingXcelerate, string commentsXcelerate, int ratingCustomerService, string commentsCustomerService)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _leadDAL.SaveCustomerAccountHealthSurveyAsync(idLead, user.IdUser, ratingOverall, commentsOverall, ratingAffinity,
+				commentsAffinity, ratingXcelerate, commentsXcelerate, ratingCustomerService, commentsCustomerService) > 0;
+		}
+
+		public async Task<int> SaveLeadAsync(int idWebsite,
+			int idAccount,
+			string name,
+			string email,
+			string phone,
+			string message,
+			string contactIdAgent,
+			string idRecord,
+			int idUser,
+			string seoUrl,
+			string title,
+			string address,
+			string propertyThumbnail,
+			string channel,
+			string propertyType,
+			string bathroom,
+			string bedroom,
+			decimal? listingPrice,
+			int recordType,
+			string requestDateTime,
+			string propertyLink,
+			int? idLeadType = null,
+			string contactDateTime = null,
+			string appointmentType = null,
+			bool isFromMobileApp = false)
+		{
+			return await _leadDAL.SaveLeadAsync(idWebsite, idAccount, name, email, phone, message, contactIdAgent, idRecord, idUser,
+				seoUrl, title, address, propertyThumbnail, channel, propertyType, bathroom, bedroom, listingPrice, recordType,
+				requestDateTime, propertyLink, idLeadType, contactDateTime, appointmentType, isFromMobileApp);
+
+		}
+
+		public async Task<int> LogFailedRequestAsync(int idWebsite, string responseCode)
+		{
+
+			return await _leadDAL.LogFailedRequestAsync(idWebsite, responseCode);
 		}
 	}
 }

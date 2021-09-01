@@ -9,7 +9,8 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetAppUsersByIdAgents]
 AS
 BEGIN
 	SELECT *,
-		IdAgent IdRecord,
+		Email AS AgentEmail,
+		IdAgent AS IdRecord,
 		FirstName + ' ' + LastName AS  AgentName,
 		DATEPART(YYYY, GETDATE()) AS [Year]
 	FROM dbo.vw_AppUser_AppUserContexts

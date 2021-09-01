@@ -16,7 +16,6 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
 using Gabriels.CRM.BusinessLayer.Account;
-using Gabriels.CRM.Common.Configuration;
 using Gabriels.CRM.Common.Logging;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
@@ -34,8 +33,6 @@ namespace LeadManagement
 		public IIdentityProviderBL IdentityProviderBL { get; set; }
 
 		public IAccountUrlBL AccountUrlBL { get; set; }
-
-		public IWebsiteConfigurationProvider WebsiteConfigurationProvider { get; set; }
 
 		private const string HeaderXVelocityLoginPingURL = "X-Velocity-Login-Ping-URL";
 		private const string HeaderXVelocityLoginAuthenticateURL = "X-Velocity-Login-Authenticate-URL";
@@ -78,7 +75,8 @@ namespace LeadManagement
 
 				if (curLoginUser == null)
 				{
-					if (ConfigurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableIdentityProviderRedirect, GetCurrentConfiguration(currentSiteSettings.Configuration)))
+					if (ConfigurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableIdentityProviderRedirect, GetCurrentConfiguration(currentSiteSettings.Configuration))
+					&& config["view"].ToString() != "homeview" && config["view"].ToString() != "privacypolicyview")
 					{
 						var identityProvider = await IdentityProviderBL.GetIdentityProviderInfoByIdWebsiteAsync(currentSiteSettings.IdWebsite);
 						if (identityProvider != null && !string.IsNullOrEmpty(identityProvider.SSOHttpRedirectBinding))
@@ -91,7 +89,8 @@ namespace LeadManagement
 						&& config["view"].ToString() != "loginview"
 						&& config["view"].ToString() != "signupview"
 						&& config["view"].ToString() != "resetpasswordview"
-						&& config["view"].ToString() != "privacypolicyview")
+						&& config["view"].ToString() != "privacypolicyview"
+						&& config["view"].ToString() != "registercityhomesuserview")
 					{
 						var redirectUrl = view + (!string.IsNullOrEmpty(context.Request["id"]) ? "/" + context.Request["id"] : "");
 
@@ -115,6 +114,10 @@ namespace LeadManagement
 						else if (redirectUrl.Equals("contactmanager-buyers", StringComparison.CurrentCultureIgnoreCase))
 						{
 							redirectUrl = "contactmanager/buyers";
+						}
+						else if (redirectUrl.Equals("contactmanager-landlords", StringComparison.CurrentCultureIgnoreCase))
+						{
+							redirectUrl = "contactmanager/landlords";
 						}
 						else if (redirectUrl.Equals("contactManager-newly-added-leads", StringComparison.CurrentCultureIgnoreCase))
 						{
@@ -224,8 +227,8 @@ namespace LeadManagement
 						{
 							// ReSharper disable RedundantAnonymousTypePropertyName
 							// disabling redundant type property name to protect from issues when refactoring, as this dynamic is used directly by the resources code
-							IdAccount = curLoginUser.IdAccount,
-							IdAccountGroup = curLoginUser.IdAccountGroup,
+							IdAccount = curLoginUser.CurrentContext.IdAccount,
+							IdAccountGroup = curLoginUser.CurrentContext.IdAccountGroup,
 							IdUser = curLoginUser.IdUser,
 							IdAppUser = curLoginUser.IdAppUser,
 							AppUserName = curLoginUser.AppUserName,
@@ -242,9 +245,10 @@ namespace LeadManagement
 							LinkedInUrl = curLoginUser.LinkedInUrl,
 							IdWebsite = curLoginUser.Website.IdWebsite,
 							InstagramUrl = curLoginUser.InstagramUrl,
-							ContactEmail = curLoginUser.ContactEmail,
-							ContactMobile = curLoginUser.ContactMobile,
-							ContactWebsite = curLoginUser.ContactWebsite,
+							ContactEmail = curLoginUser.PrimaryEmail,
+							PrimaryPhone = curLoginUser.PrimaryPhone,
+							ContactMobile = curLoginUser.MobilePhone,
+							ContactWebsite = curLoginUser.WebsiteName,
 							TemplateHeaderLogo = curLoginUser.TemplateHeaderLogo,
 							TemplateHeaderLogoDark = curLoginUser.TemplateHeaderLogoDark,
 							IdNotificationPreference = curLoginUser.IdNotificationPreference,
@@ -320,7 +324,7 @@ namespace LeadManagement
 				}
 
 				config.Current.Add("AdminMode", curLoginUser != null && curLoginUser.RecordType == RecordType.Broker);
-				config.Current.Add("isMobile", WebsiteConfigurationProvider.IsMobile);
+				config.Current.Add("isMobile", IsMobile(context));
 
 				configuration = ConfigurationBL.GetJsonConfiguration(config);
 
@@ -375,14 +379,20 @@ namespace LeadManagement
 			var user = AuthenticationManager.CurrentUser;
 
 			ExceptionLogger.LogInfo(new CRMException($"Mobile response info{Environment.NewLine}" +
-			                                         $"IsMobile:{WebsiteConfigurationProvider.IsMobile}{Environment.NewLine}" +
+			                                         $"IsMobile:{IsMobile(HttpContext.Current)}{Environment.NewLine}" +
 			                                         $"Header:{HttpContext.Current.Request.UserAgent}"));
 
-			if (user == null || !WebsiteConfigurationProvider.IsMobile) return;
+			if (user == null || !IsMobile(HttpContext.Current)) return;
 
 			HttpContext.Current.Response.Headers.Add(HeaderXVelocityLoginPingURL, AccountUrlBL.GetLoginPingUrl());
 			HttpContext.Current.Response.Headers.Add(HeaderXVelocityLoginAuthenticateURL, AccountUrlBL.GetLoginAuthenticateUrl());
 			HttpContext.Current.Response.Headers.Add(HeaderXVelocityLogoutURL, AccountUrlBL.GetLogoutUrl());
+		}
+
+		private bool IsMobile(HttpContext context)
+		{
+			if (context == null || context.Request == null) return false;
+			return context.Request.Browser.IsMobileDevice || (context.Request.UserAgent?.ToLowerInvariant().Contains("mobile") ?? false);
 		}
 	}
 }

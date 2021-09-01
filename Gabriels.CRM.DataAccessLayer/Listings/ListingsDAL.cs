@@ -1,10 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.Common.Enums;
+﻿using Gabriels.CRM.Common.Entities.Configuration;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
@@ -17,6 +13,10 @@ using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Nest;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings
 {
@@ -61,32 +61,106 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				new {Zipcode = zipcode, IdWebsite = idWebsite, IdAppUserContext = idAppUserContext});
 		}
 
-		public async Task<int> CreatePocketListingAsync(int idAccountGroup, int idAccount, string idAgent,
-			string listingInfo, string zipCode, string address, string addrDisplay, string city, string state,
-			string country, string channel)
+		public async Task<int> CreatePocketListingAsync(int idAppUserContext, PocketListingInfo pocketListingInfo)
 		{
 			return await QueryFirstOrDefaultAsync<int>("usp_Listing_CreatePocketListing",
 				new
 				{
-					IdAccountGroup = idAccountGroup, IdAccount = idAccount, IdAgent = idAgent,
-					ListingInfo = listingInfo, ZipCode = zipCode, Address = address, AddrDisplay = addrDisplay,
-					City = city, State = state, Country = country, Channel = channel
+					IdAppUserContext = idAppUserContext,
+					AddrCity = pocketListingInfo.AddrCity,
+					AddrCountry = pocketListingInfo.AddrCountry,
+					AddrCounty = pocketListingInfo.AddrCounty,
+					AddrDisplay = pocketListingInfo.AddrDisplay,
+					Title = pocketListingInfo.Title,
+					AddrState = pocketListingInfo.AddrState,
+					AddrStateAbbr = pocketListingInfo.AddrStateAbbr,
+					AddrZip = pocketListingInfo.AddrZip,
+					Address = pocketListingInfo.Address,
+					AddrNeighborhood = pocketListingInfo.AddrNeighborhood,
+					AddrNeighborhoodPrimary = pocketListingInfo.AddrNeighborhoodPrimary,
+					BathsFull = pocketListingInfo.BathsFull,
+					BathsPartial = pocketListingInfo.BathsPartial,
+					Bedroom = pocketListingInfo.Bedroom,
+					Category = pocketListingInfo.Category,
+					Channel = pocketListingInfo.Channel,
+					CommentsLong = pocketListingInfo.CommentsLong,
+					ContactEmail = pocketListingInfo.ContactEmail,
+					ContactName = pocketListingInfo.ContactName,
+					ContactPhone = pocketListingInfo.ContactPhone,
+					LifeStyle = pocketListingInfo.LifeStyle,
+					DataSourceType = pocketListingInfo.DataSourceType,
+					PropertyType = pocketListingInfo.PropertyType,
+					ExpirationDate = pocketListingInfo.ExpirationDate,
+					IdWeb = pocketListingInfo.IdWeb,
+					Price = pocketListingInfo.Price,
+					PricePer = pocketListingInfo.PricePer,
+					PropertyThumbnail = pocketListingInfo.PropertyThumbnail,
+					SqFeetInterior = pocketListingInfo.SqFeetInterior,
+					CommentsAlternative = pocketListingInfo.CommentsAlternative,
+					AdvertiserName = pocketListingInfo.AdvertiserName,
+					LotSize = pocketListingInfo.LotSize,
+					OpenHouseDate = pocketListingInfo.OpenHouseDate,
+					OpenHouseDate2 = pocketListingInfo.OpenHouseDate2,
+					UnitAptId = pocketListingInfo.UnitAptId,
+					BuiltYear = pocketListingInfo.BuiltYear
 				});
 		}
 
-		public async Task<int> UpdatePocketListingAsync(int idListing, string listingInfo, bool? active,
-			string zipCode, string address, string addrDisplay, string city, string state, string country,
-			string channel, int idAppUserContext)
+		public async Task<int> UpdatePocketListingAsync(int idAppUserContext, PocketListingInfo pocketListingInfo)
 		{
 			return await ExecuteAsync("usp_Listing_UpdatePocketListing",
 				new
 				{
-					IdListing = idListing, ListingInfo = listingInfo, Active = active, ZipCode = zipCode,
-					Address = address, AddrDisplay = addrDisplay, City = city, State = state, Country = country,
-					Channel = channel, IdAppUserContext = idAppUserContext
+					IdAppUserContext = idAppUserContext,
+					IdListing = pocketListingInfo.IdPocketListing,
+					AddrCity = pocketListingInfo.AddrCity,
+					AddrCountry = pocketListingInfo.AddrCountry,
+					AddrCounty = pocketListingInfo.AddrCounty,
+					AddrDisplay = pocketListingInfo.AddrDisplay,
+					Title = pocketListingInfo.Title,
+					AddrState = pocketListingInfo.AddrState,
+					AddrStateAbbr = pocketListingInfo.AddrStateAbbr,
+					AddrZip = pocketListingInfo.AddrZip,
+					Address = pocketListingInfo.Address,
+					AddrNeighborhood = pocketListingInfo.AddrNeighborhood,
+					AddrNeighborhoodPrimary = pocketListingInfo.AddrNeighborhoodPrimary,
+					BathsFull = pocketListingInfo.BathsFull,
+					BathsPartial = pocketListingInfo.BathsPartial,
+					Bedroom = pocketListingInfo.Bedroom,
+					Category = pocketListingInfo.Category,
+					Channel = pocketListingInfo.Channel,
+					CommentsLong = pocketListingInfo.CommentsLong,
+					ContactEmail = pocketListingInfo.ContactEmail,
+					ContactName = pocketListingInfo.ContactName,
+					ContactPhone = pocketListingInfo.ContactPhone,
+					LifeStyle = pocketListingInfo.LifeStyle,
+					DataSourceType = pocketListingInfo.DataSourceType,
+					PropertyType = pocketListingInfo.PropertyType,
+					ExpirationDate = pocketListingInfo.ExpirationDate,
+					IdWeb = pocketListingInfo.IdWeb,
+					Price = pocketListingInfo.Price,
+					PricePer = pocketListingInfo.PricePer,
+					PropertyThumbnail = pocketListingInfo.PropertyThumbnail,
+					SqFeetInterior = pocketListingInfo.SqFeetInterior,
+					CommentsAlternative = pocketListingInfo.CommentsAlternative,
+					AdvertiserName = pocketListingInfo.AdvertiserName,
+					LotSize = pocketListingInfo.LotSize,
+					OpenHouseDate = pocketListingInfo.OpenHouseDate,
+					OpenHouseDate2 = pocketListingInfo.OpenHouseDate2,
+					UnitAptId = pocketListingInfo.UnitAptId,
+					BuiltYear = pocketListingInfo.BuiltYear
 				});
 		}
 
+		public async Task<int> DeletePocketListingAsync(int idAppUserContext, int idPocketListing)
+		{
+			return await ExecuteAsync("usp_Listing_DeletePocketListing",
+				new
+				{
+					IdAppUserContext = idAppUserContext,
+					IdListing = idPocketListing
+				});
+		}
 		public async Task<IEnumerable<ListingExpenseCategoryInfo>> GetListingExpenseCategoriesByIdWebsiteAsync(
 			int idWebsite)
 		{
@@ -133,22 +207,25 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				new {IdAppUserContext = idAppUserContext});
 		}
 
-		public async Task<Tuple<IEnumerable<PocketListingInfo>, IEnumerable<int>>> GetPocketListingsAsync(
-			int idAccount, int idAccountGroup, string idAgent, int recordsFrom, int recordsTo, string showActive,
-			string searchTerm, string orderBy, bool orderAscending)
-			=> await QueryMultipleAsync<PocketListingInfo, int>("usp_Listing_GetPocketListings",
-				new
-				{
-					IdAccount = idAccount,
-					IdAccountGroup = idAccountGroup,
-					IdAgent = idAgent,
-					RecordsFrom = recordsFrom,
-					RecordsTo = recordsTo,
-					ShowActive = showActive,
-					SearchTerm = searchTerm,
-					OrderBy = orderBy,
-					OrderAscending = orderAscending
-				});
+		public async Task<Tuple<IEnumerable<PocketListingInfo>, int>> GetPocketListingsAsync(
+			int idAppUserContext, int recordsFrom, int recordsTo, string showActive, string searchTerm, string orderBy, bool orderAscending)
+		{
+			var result = await QueryMultipleAsync<PocketListingInfo, int>("usp_Listing_GetPocketListings", new
+			{
+				IdAppUserContext = idAppUserContext,
+				   RecordsFrom = recordsFrom,
+				   RecordsTo = recordsTo,
+				   ShowActive = showActive,
+				   SearchTerm = searchTerm,
+				   OrderBy = orderBy,
+				   OrderAscending = orderAscending
+			});
+
+			// var listings = Slapper.AutoMapper.Map<PocketListingInfo>(result.Item1);
+
+			return new Tuple<IEnumerable<PocketListingInfo>, int>(result.Item1, result.Item2.FirstOrDefault());		
+
+		}
 
 		public async Task<PocketListingInfo> GetPocketListingByIdAsync(int idAppUserContext, int idListing)
 		{
@@ -209,6 +286,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 					StartDate = startDate,
 					EndDate = endDate
 				});
+
 		}
 
 		public async Task<string> GetRegionalCorporateAddressAsync(int idAppUserContext)
@@ -622,7 +700,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			return await GetListingsAsync(queryContainer, fields, elasticSearchType, recordsFrom, size, orderBy, orderAscending, excludeFields);
 		}
 
-		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetRecordsByIdsAsync(string accountHierarchy,
+		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetESRecordsByIdsAsync(string accountHierarchy,
 			string[] ids, string[] fields, ElasticSearchType elasticSearchType)
 		{
 			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType) || ids == null || ids.Length == 0)
@@ -683,21 +761,30 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 		public async Task<ListingExtraDataInfo> GetListingExtraInfoAsync(string accountHierarchy, string idListing)
 		{
-			return await QueryFirstOrDefaultAsync<ListingExtraDataInfo>("usp_Listing_GetExtraInfo",
-				new {AccountHierarchy = accountHierarchy, IdListing = idListing});
+			return await QueryFirstOrDefaultAsync<ListingExtraDataInfo>("usp_Listing_GetExtraInfo", new
+			{
+				AccountHierarchy = accountHierarchy, 
+				IdListing = idListing
+			});
 		}
 
 		public async Task<ListingDataInfo> GetListingInfoAsync(string accountHierarchy, string idListing)
 		{
-			return await QueryFirstOrDefaultAsync<ListingDataInfo>("usp_EnhanceListing_GetListingInfo",
-				new {AccountHierarchy = accountHierarchy, IdListing = idListing});
+			return await QueryFirstOrDefaultAsync<ListingDataInfo>("usp_EnhanceListing_GetListingInfo", new
+			{
+				AccountHierarchy = accountHierarchy, 
+				IdListing = idListing
+			});
 		}
 
 		public async Task<IEnumerable<ListingDataMultimediaInfo>> GetListingMultimediaAsync(string accountHierarchy,
 			string idListing)
 		{
-			return await QueryAsync<ListingDataMultimediaInfo>("usp_EnhanceListing_GetMultimedia",
-				new {AccountHierarchy = accountHierarchy, IdListing = idListing});
+			return await QueryAsync<ListingDataMultimediaInfo>("usp_EnhanceListing_GetMultimedia", new
+			{
+				AccountHierarchy = accountHierarchy, 
+				IdListing = idListing
+			});
 		}
 
 		public async Task<ListingESInfo> GetRandomListingAsync(string accountHierarchy)
@@ -708,10 +795,14 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			}
 
 			var queryContainer = _listingSearchFilterProvider.GetRandomRecordFilter(accountHierarchy);
-
 			var results = await GetListingsAsync(queryContainer, new[] {"account"}, ElasticSearchType.Listings, 0, 1);
-
 			return results.Item2 > 0 ? results.Item1.FirstOrDefault() : new ListingESInfo();
+		}
+
+		public async Task<RecordDataInfo> GetRecordsByIdsAsync(string idRecord)
+		{
+			return await QueryFirstOrDefaultAsync<RecordDataInfo>("usp_CRM_GetRecordDataById",
+				new { IdRecord = idRecord });
 		}
 
 		private async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsAsync(

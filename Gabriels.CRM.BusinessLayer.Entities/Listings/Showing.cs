@@ -1,7 +1,7 @@
 ﻿namespace Gabriels.CRM.BusinessLayer.Entities.Listings
 {
-    public class Showing
-    {
+	public class Showing
+	{
 		public string IdListingAgent { get; set; }
 		public int IdShowingType { get; set; }
 		public int IdShowing { get; set; }

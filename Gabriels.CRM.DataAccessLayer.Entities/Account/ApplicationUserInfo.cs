@@ -9,14 +9,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 	{
 		public int IdAppUser { get; set; }
 
-		public string IdRecord { get; set; }
-
-		public int IdAccount { get; set; }
-
-		public int IdAccountGroup { get; set; }
-
-		public string AccountHierarchy { get; set; }
-
 		public string WebsiteAccountHierarchy { get; set; }
 
 		public string FacebookUrl { get; set; }
@@ -29,11 +21,13 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 
 		public string RealtorProfileUrl { get; set; }
 
-		public string ContactEmail { get; set; }
+		public string PrimaryEmail { get; set; }
 
-		public string ContactMobile { get; set; }
+		public string PrimaryPhone { get; set; }
 
-		public string ContactWebsite { get; set; }
+		public string MobilePhone { get; set; }
+
+		public string WebsiteName { get; set; }
 
 		public string FeatureConfiguration { get; set; }
 
@@ -104,8 +98,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		public string ProfileImageUrl { get; set; }
 		public string ProfileRoundelImageUrl { get; set; }
 
-		public IEnumerable<ContextInfo> Contexts { get; set; }
-
 		public int ListingsQueryAccountFilterType { get; set; }
 
 		public int PrivateListingsQueryAccountFilterType { get; set; }
@@ -115,5 +107,45 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		public int Year { get; set; }
 
 		public int PAWIdAgent { get; set; }
+
+		public string AgentTitle { get; set; }
+
+		public string AgentLogo { get; set; }
+
+		public string Bio { get; set; }
+
+		public string SecondaryEmail { get; set; }
+
+		public List<ProfileVideoInfo> ProfileVideos { get; set; }
+
+		public string YoutubeUrl { get; set; }
+
+		public string VimeoUrl { get; set; }
+
+		public string PinterestUrl { get; set; }
+
+		public string Address1 { get; set; }
+
+		public string Address2 { get; set; }
+
+		public string Country { get; set; }
+
+		public string State { get; set; }
+
+		public string City { get; set; }
+
+		public string Neighborhood { get; set; }
+
+		public string Zip { get; set; }
+
+		public string OfficePhone { get; set; }
+
+		public string HomePhone { get; set; }
+
+		public string Fax { get; set; }
+
+		public bool IsEmailSESVerfied { get; set; }
+		
+		public bool IsAffinityAgent { get; set; }
 	}
 }

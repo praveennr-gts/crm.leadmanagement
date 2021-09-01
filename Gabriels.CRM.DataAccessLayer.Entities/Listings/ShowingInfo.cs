@@ -1,10 +1,10 @@
 ﻿namespace Gabriels.CRM.DataAccessLayer.Entities.Listings
 {
-    public class ShowingInfo
-    {
+	public class ShowingInfo
+	{
 		public string IdListingAgent { get; set; }
 		public int IdShowingType { get; set; }
-		public int IdShowing { get; set; }
+		public int IdShowingEvent { get; set; }
 		public string IdListing { get; set; }
 		public string StartDate { get; set; }
 		public string EndDate { get; set; }

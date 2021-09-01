@@ -28,6 +28,7 @@ BEGIN
 		,AgentNameFirst
 		,AgentNameLast
 		,AgentEmail
+		,AgentEmail2
 		,AgentPhoto
 		,AgentPhonePrimary
 		,AgentPhoneOffice
@@ -47,6 +48,7 @@ BEGIN
 		,AgentAddressCity 
 		,AgentAddressState
 		,AgentCountry
+		,AgentLogo,AgentAddress1,AgentAddress2,AgentAddressZip,AgentAddressNeighborhood,AgentPhoneHome
 		) (
 		SELECT AdminGroup
 		,IdAccount
@@ -56,6 +58,7 @@ BEGIN
 		,LTRIM(RTRIM(AgentNameFirst))
 		,LTRIM(RTRIM(AgentNameLast))
 		,AgentEmail
+		,AgentEmail2
 		,AgentPhoto
 		,AgentPhonePrimary
 		,AgentPhoneOffice
@@ -74,7 +77,7 @@ BEGIN
 		,AgentPhoneBroker 
 		,AgentAddressCity 
 		,AgentAddressState
-		,AgentCountry FROM vw_Afterloading_Agents a WITH (NOLOCK) WHERE EXISTS (
+		,AgentCountry,AgentLogo,AgentAddress1,AgentAddress2,AgentAddressZip,AgentAddressNeighborhood,AgentPhoneHome FROM vw_Afterloading_Agents a WITH (NOLOCK) WHERE EXISTS (
 			SELECT 1
 			FROM Cache_AccountGroup WITH (NOLOCK)
 			WHERE IdAccountGroup = a.IdAccountGroup
@@ -90,6 +93,7 @@ BEGIN
 		,AgentNameFirst
 		,AgentNameLast
 		,AgentEmail
+		,''
 		,AgentPhoto
 		,AgentPhonePrimary
 		,AgentPhoneOffice
@@ -108,7 +112,7 @@ BEGIN
 		,NULL 
 		,''
 		,''
-		,'' FROM Auxiliary_Agent WITH (NOLOCK) WHERE Active = 'Y'
+		,'',NULL,NULL,NULL,NULL,NULL,NULL FROM Auxiliary_Agent WITH (NOLOCK) WHERE Active = 'Y'
 		)
 		
 	----------------------------CLM-14004------------------------------
@@ -116,6 +120,7 @@ BEGIN
 	SET AgentPhonePrimary = LTRIM(RTRIM(REPLACE(ISNULL(AgentPhonePrimary, ''), '+1', '')))
 		,AgentPhoneOffice = LTRIM(RTRIM(REPLACE(ISNULL(AgentPhoneOffice, ''), '+1', '')))
 		,AgentPhoneMobile = LTRIM(RTRIM(REPLACE(ISNULL(AgentPhoneMobile, ''), '+1', '')))
+		,AgentPhoneHome = LTRIM(RTRIM(REPLACE(ISNULL(AgentPhoneHome, ''), '+1', '')))
 
 	UPDATE dbo.InternalProcessing_Cache_Agent
 	SET AgentPhonePrimary = AgentPhoneMobile
@@ -264,6 +269,7 @@ BEGIN
 	SET AgentPhonePrimary = REPLACE(AgentPhonePrimary, '.', ' ')
 		,AgentPhoneMobile = REPLACE(AgentPhoneMobile, '.', ' ')
 		,AgentPhoneOffice = REPLACE(AgentPhoneOffice, '.', ' ')
+		,AgentPhoneHome = REPLACE(AgentPhoneHome, '.', ' ')
 	WHERE IdWebsite = 346
 
 	-- Update Email to Proper case -- CLM-6516
@@ -364,6 +370,7 @@ BEGIN
 				,AgentNameFirst
 				,AgentNameLast
 				,AgentEmail
+				,AgentEmail2
 				,AgentPhoto
 				,AgentPhonePrimary
 				,AgentPhoneOffice
@@ -382,6 +389,7 @@ BEGIN
 				,AgentAddressState
 				,AgentCountry
 				,AccountHierarchy
+				,AgentLogo,AgentAddress1,AgentAddress2,AgentAddressZip,AgentAddressNeighborhood,AgentPhoneHome
 				)
 			SELECT AdminGroup
 				,IdAccount
@@ -391,6 +399,7 @@ BEGIN
 				,AgentNameFirst
 				,AgentNameLast
 				,LOWER(LTRIM(RTRIM(AgentEmail)))
+				,LOWER(LTRIM(RTRIM(AgentEmail2)))
 				,AgentPhoto
 				,AgentPhonePrimary
 				,AgentPhoneOffice
@@ -409,6 +418,7 @@ BEGIN
 				,AgentAddressState
 				,AgentCountry
 				,AccountHierarchy
+				,AgentLogo,AgentAddress1,AgentAddress2,AgentAddressZip,AgentAddressNeighborhood,AgentPhoneHome
 			FROM InternalProcessing_Cache_Agent a WITH (NOLOCK)
 			WHERE EXISTS (
 					SELECT *
@@ -441,6 +451,7 @@ BEGIN
 		,AgentNameFirst
 		,AgentNameLast
 		,AgentEmail
+		,AgentEmail2
 		,AgentPhoto
 		,AgentPhonePrimary
 		,AgentPhoneOffice
@@ -461,6 +472,8 @@ BEGIN
 		,AgentDecodeSpokenLanguages
 		,GTSAgentId
 		,AccountHierarchy
+		,AgentLogo
+		,AgentPhoneHome
 		)
 	SELECT DISTINCT a.AdminGroup
 		,a.IdAccount
@@ -470,6 +483,7 @@ BEGIN
 		,a.AgentNameFirst
 		,a.AgentNameLast
 		,LOWER(LTRIM(RTRIM(a.AgentEmail)))
+		,LOWER(LTRIM(RTRIM(a.AgentEmail2)))
 		,a.AgentPhoto
 		,a.AgentPhonePrimary
 		,a.AgentPhoneOffice
@@ -490,6 +504,8 @@ BEGIN
 		,a.AgentDecodeSpokenLanguages
 		,GTSAgentId
 		,AccountHierarchy
+		,a.AgentLogo
+		,a.AgentPhoneHome
 	FROM InternalProcessing_Cache_Agent a WITH (NOLOCK)
 	LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] b WITH (NOLOCK) ON b.IdAccount = a.IdAccount
 		AND b.IdAccountGroup = a.IdAccountGroup
@@ -671,6 +687,26 @@ BEGIN
 	INNER JOIN #Temp_Agents_SocialMediaLinks C ON C.IdAccountGroup = AC.IdAccountGroup
 		AND C.GTSAgentId = AC.GTSAgentId
 		AND C.Id = A.Id + 1;
+		
+	UPDATE AC
+	SET AC.VimeoUrl = C.value
+	FROM InternalProcessing_Agent_ContactInfo AC WITH (NOLOCK)
+	INNER JOIN #Temp_Agents_SocialMediaLinks A ON A.IdAccountGroup = AC.IdAccountGroup
+		AND A.GTSAgentId = AC.GTSAgentId
+		AND A.value = 'vimeo'
+	INNER JOIN #Temp_Agents_SocialMediaLinks C ON C.IdAccountGroup = AC.IdAccountGroup
+		AND C.GTSAgentId = AC.GTSAgentId
+		AND C.Id = A.Id + 1;
+		
+	UPDATE AC
+	SET AC.PinterestUrl = C.value
+	FROM InternalProcessing_Agent_ContactInfo AC WITH (NOLOCK)
+	INNER JOIN #Temp_Agents_SocialMediaLinks A ON A.IdAccountGroup = AC.IdAccountGroup
+		AND A.GTSAgentId = AC.GTSAgentId
+		AND A.value = 'pinterest'
+	INNER JOIN #Temp_Agents_SocialMediaLinks C ON C.IdAccountGroup = AC.IdAccountGroup
+		AND C.GTSAgentId = AC.GTSAgentId
+		AND C.Id = A.Id + 1;
 
 	BEGIN TRY
 		BEGIN TRAN
@@ -693,6 +729,7 @@ BEGIN
 				,AgentNameFirst
 				,AgentNameLast
 				,AgentEmail
+				,AgentEmail2
 				,AgentPhoto
 				,AgentPhonePrimary
 				,AgentPhoneOffice
@@ -714,11 +751,15 @@ BEGIN
 				,GTSAgentId
 				,AccountHierarchy
 				,FacebookUrl
-,TwitterUrl
-,InstagramUrl
-,LinkedInUrl
-,YoutubeUrl
-,TeamName
+                ,TwitterUrl
+                ,InstagramUrl
+                ,LinkedInUrl
+                ,YoutubeUrl
+                ,TeamName
+                ,AgentLogo
+                ,AgentPhoneHome
+                ,VimeoUrl
+                ,PinterestUrl
 			)
 			SELECT
 				AdminGroup
@@ -729,6 +770,7 @@ BEGIN
 				,AgentNameFirst
 				,AgentNameLast
 				,AgentEmail
+				,AgentEmail2
 				,AgentPhoto
 				,AgentPhonePrimary
 				,AgentPhoneOffice
@@ -750,11 +792,15 @@ BEGIN
 				,GTSAgentId
 				,AccountHierarchy
 				,FacebookUrl
-,TwitterUrl
-,InstagramUrl
-,LinkedInUrl
-,YoutubeUrl
-,TeamName
+                ,TwitterUrl
+                ,InstagramUrl
+                ,LinkedInUrl
+                ,YoutubeUrl
+                ,TeamName
+                ,AgentLogo
+                ,AgentPhoneHome
+                ,VimeoUrl
+                ,PinterestUrl
 			FROM InternalProcessing_Agent_ContactInfo;
 
 		COMMIT TRAN
@@ -1115,7 +1161,10 @@ BEGIN
 		AND b.IsTeamLeader = 'Y'
 		AND c.DefaultContext = 1
 
-	INSERT INTO AppUser_Features
+	INSERT INTO AppUser_Features (
+		IdAppUser
+		,Features
+		)
 	SELECT Distinct a.IdAppuser
 		,'{"enableTeamLeadToViewTeamContacts":true}'
 	FROM #DETeamLeaders a

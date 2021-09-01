@@ -4,12 +4,16 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_CreatePropertyWebsiteRequest] @IdListing VARCHAR(50)
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_Listing_CreatePropertyWebsiteRequest] @IdListing VARCHAR(50)
 	,@IdAppUser INT
 	,@DomainName VARCHAR(500)
 	,@IdTemplate INT
 	,@ListingAddress VARCHAR(500)
 	,@RequestType INT = 1
+	,@StripeSessionId VARCHAR(100) = ''
 AS
 BEGIN
 	DECLARE @IdPropertyWebsite INT
@@ -41,8 +45,11 @@ BEGIN
 	IF EXISTS (
 			SELECT 1
 			FROM PropertyWebsiteRequest WITH (NOLOCK)
-			WHERE IdListing = @IdListing
-				AND ProcessStatus <> 1
+			WHERE REPLACE(IdListing, '-offline', '') = REPLACE(@IdListing, '-offline', '')
+				AND ProcessStatus NOT IN (
+					1
+					,- 2
+					)
 			)
 	BEGIN
 		INSERT INTO dbo.Queue_Email (
@@ -68,9 +75,9 @@ BEGIN
 			IF NOT EXISTS (
 					SELECT 1
 					FROM dbo.Listing_PropertyWebsite WITH (NOLOCK)
-					WHERE REPLACE(IdListing, '-offline', '') = @IdListing
-						OR IdListing = @IdListing
+					WHERE REPLACE(IdListing, '-offline', '') = REPLACE(@IdListing, '-offline', '')
 					)
+				--OR IdListing = @IdListing
 			BEGIN
 				INSERT INTO dbo.Listing_PropertyWebsite (
 					IdListing
@@ -84,7 +91,11 @@ BEGIN
 				VALUES (
 					@IdListing
 					,-- IdListing - varchar(50)
-					0
+					CASE 
+						WHEN ISNULL(@StripeSessionId, '') <> ''
+							THEN - 2
+						ELSE 0
+						END
 					,DATEADD(MONTH, @MonthExpiration, getdate())
 					,1
 					,@IdTemplate
@@ -100,14 +111,22 @@ BEGIN
 			END
 			ELSE
 			BEGIN
-				SELECT @IdPropertyWebsite = IdPropertyWebsite
-					,@ExistingDomain = DedicatedDomain
+				SELECT @ExistingDomain = DedicatedDomain
 				FROM Listing_PropertyWebsite WITH (NOLOCK)
 				WHERE (
-						REPLACE(IdListing, '-offline', '') = @IdListing
-						OR IdListing = @IdListing
+						REPLACE(IdListing, '-offline', '') = REPLACE(@IdListing, '-offline', '')
+						--OR IdListing = @IdListing
 						)
 					AND ProcessStatus = 1
+
+				SELECT @IdPropertyWebsite = IdPropertyWebsite
+				FROM Listing_PropertyWebsite WITH (NOLOCK)
+				WHERE (REPLACE(IdListing, '-offline', '') = REPLACE(@IdListing, '-offline', ''))
+					AND ProcessStatus IN (
+						0
+						,1
+						,- 2
+						)
 
 				IF (
 						ISNULL(@ExistingDomain, '') = ''
@@ -151,11 +170,16 @@ BEGIN
 				,DomainName
 				,IdTemplate
 				,ListingAddress
+				,StripeSessionId
 				)
 			SELECT @IdPropertyWebsite
 				,@IdListing
 				,@IdAppUser
-				,0
+				,CASE 
+					WHEN ISNULL(@StripeSessionId, '') <> ''
+						THEN - 2
+					ELSE 0
+					END
 				,CASE 
 					WHEN ISNULL(@DomainName, '') <> ''
 						THEN 1
@@ -175,6 +199,7 @@ BEGIN
 					END
 				,@IdTemplate
 				,@ListingAddress
+				,ISNULL(@StripeSessionId, '')
 
 			COMMIT TRAN
 		END TRY

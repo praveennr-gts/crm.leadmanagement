@@ -74,7 +74,7 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 
 			foreach (var leadMessage in results)
 			{
-				if (leadMessage.LeadAggregationSource == null)
+				if (string.IsNullOrEmpty(leadMessage.LeadAggregationSource) || leadMessage.LeadAggregationSource.ToLower() == "web")
 				{
 					leadMessage.LeadAggregationSource = user.Website.WebsiteName.ToUpper();
 					leadMessage.SEOUrl = $"http://{user.Website.WebsiteUrl}/id/{leadMessage.IdRecord}";

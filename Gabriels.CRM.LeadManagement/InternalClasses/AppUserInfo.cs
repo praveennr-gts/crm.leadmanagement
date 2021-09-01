@@ -1,10 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Data;
-using System.Linq;
-using Gabriels.CRM.LeadCore;
-using Gabriels.CRM.LeadCore.Utilities;
-
 
 
 namespace Gabriels.CRM.LeadManagement
@@ -17,26 +12,28 @@ namespace Gabriels.CRM.LeadManagement
 
 		public string Email { get; set; }
 		public string IdRecord { get; set; }
-		public string ContactMobile { get; set; }
-		public string ContactEmail { get; set; }
-		public string ContactWebsite { get; set; }
+		public string MobilePhone { get; set; }
+		public string PrimaryEmail { get; set; }
+		public string PrimaryPhone { get; set; }
+		public string WebsiteName { get; set; }
 		public string AgentPhoto { get; set; }
 		public int? IdWebsite { get; set; }
 		public AppUserBase()
 		{
 		}
-		public AppUserBase(DataRow Record)
+		public AppUserBase(DataRow record)
 		{
-			FirstName = (Record.Table.Columns.Contains("FirstName")) ? Convert.ToString(Record["FirstName"]).Trim() : "";
-			LastName = (Record.Table.Columns.Contains("LastName")) ? " " + Convert.ToString(Record["LastName"]).Trim() : "";
-			IdAppUser = (Record.Table.Columns.Contains("IdAppUser")) ? Convert.ToInt32(Record["IdAppUser"]) : -1;
-			Email = (Record.Table.Columns.Contains("Email")) ? Convert.ToString(Record["Email"]) : "";
-			IdRecord = (Record.Table.Columns.Contains("IdRecord")) ? Convert.ToString(Record["IdRecord"]) : "";
-			ContactEmail = (Record.Table.Columns.Contains("ContactEmail")) ? Convert.ToString(Record["ContactEmail"]) : "";
-			ContactWebsite = (Record.Table.Columns.Contains("ContactWebsite")) ? Convert.ToString(Record["ContactWebsite"]) : "";
-			ContactMobile = (Record.Table.Columns.Contains("ContactMobile")) ? Convert.ToString(Record["ContactMobile"]) : "";
-			AgentPhoto = (Record.Table.Columns.Contains("AgentPhoto")) ? Convert.ToString(Record["AgentPhoto"]) : "";
-			IdWebsite = Record.Table.Columns.Contains("IdWebsite") ? Record.Field<int?>("IdWebsite") : null;
+			FirstName = (record.Table.Columns.Contains("FirstName")) ? Convert.ToString(record["FirstName"]).Trim() : "";
+			LastName = (record.Table.Columns.Contains("LastName")) ? " " + Convert.ToString(record["LastName"]).Trim() : "";
+			IdAppUser = (record.Table.Columns.Contains("IdAppUser")) ? Convert.ToInt32(record["IdAppUser"]) : -1;
+			Email = (record.Table.Columns.Contains("Email")) ? Convert.ToString(record["Email"]) : "";
+			IdRecord = (record.Table.Columns.Contains("IdRecord")) ? Convert.ToString(record["IdRecord"]) : "";
+			PrimaryEmail = (record.Table.Columns.Contains("PrimaryEmail")) ? Convert.ToString(record["PrimaryEmail"]) : "";
+			PrimaryPhone = (record.Table.Columns.Contains("PrimaryPhone")) ? Convert.ToString(record["PrimaryPhone"]) : "";
+			WebsiteName = (record.Table.Columns.Contains("Website")) ? Convert.ToString(record["Website"]) : "";
+			MobilePhone = (record.Table.Columns.Contains("MobilePhone")) ? Convert.ToString(record["MobilePhone"]) : "";
+			AgentPhoto = (record.Table.Columns.Contains("AgentPhoto")) ? Convert.ToString(record["AgentPhoto"]) : "";
+			IdWebsite = record.Table.Columns.Contains("IdWebsite") ? record.Field<int?>("IdWebsite") : null;
 		}
 	}
 
@@ -49,17 +46,16 @@ namespace Gabriels.CRM.LeadManagement
 		public bool LeadRoutingEnabled { get; set; }
 		public bool AllowLoginUserFullControl { get; set; }
 		public AppUserInfo()
-			: base()
 		{
 		}
-		public AppUserInfo(DataRow Record)
-			: base(Record)
+		public AppUserInfo(DataRow record)
+			: base(record)
 		{
-			IdAppUser = (Record.Table.Columns.Contains("IdAppUser")) ? Convert.ToInt32(Record["IdAppUser"]) : 0;
-			ContextName = (Record.Table.Columns.Contains("ContextName")) ? Convert.ToString(Record["ContextName"]) : string.Empty;
-			RecordType = (Record.Table.Columns.Contains("RecordType")) ? Convert.ToInt32(Record["RecordType"]) : 0;
-			Active = Record.Table.Columns.Contains("Active") ? (Convert.ToString(Record["Active"]) == "Y") : true;
-			LeadRoutingEnabled = (Record.Table.Columns.Contains("LeadRoutingEnabled")) && Convert.ToString(Record["LeadRoutingEnabled"]) == "Y";
+			IdAppUser = record.Table.Columns.Contains("IdAppUser") ? Convert.ToInt32(record["IdAppUser"]) : 0;
+			ContextName = record.Table.Columns.Contains("ContextName") ? Convert.ToString(record["ContextName"]) : string.Empty;
+			RecordType = record.Table.Columns.Contains("RecordType") ? Convert.ToInt32(record["RecordType"]) : 0;
+			Active = !record.Table.Columns.Contains("Active") || (Convert.ToString(record["Active"]) == "Y");
+			LeadRoutingEnabled = record.Table.Columns.Contains("LeadRoutingEnabled") && Convert.ToString(record["LeadRoutingEnabled"]) == "Y";
 			AllowLoginUserFullControl = false;
 		}
 	}

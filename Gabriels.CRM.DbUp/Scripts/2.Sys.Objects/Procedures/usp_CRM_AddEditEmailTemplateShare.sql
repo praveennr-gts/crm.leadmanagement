@@ -10,7 +10,7 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_AddEditEmailTemplateShare] @IdAppUserContext INT
 	,@IdTemplate INT
-	,@EmailTemplateShare EmailTemplateShareTVP READONLY
+	,@EmailTemplateShare ShareTVP READONLY
 AS
 BEGIN
 	DELETE

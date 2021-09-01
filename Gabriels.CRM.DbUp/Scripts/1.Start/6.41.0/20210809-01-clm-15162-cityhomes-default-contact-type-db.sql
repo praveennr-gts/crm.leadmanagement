@@ -1,0 +1,42 @@
+IF EXISTS (SELECT * FROM sys.objects WHERE type = 'P' AND name = 'usp_CRM_UploadContact')
+DROP PROCEDURE usp_CRM_UploadContact
+GO
+
+IF EXISTS (SELECT * FROM sys.objects WHERE type = 'P' AND name = 'usp_CRM_UploadContactBatch')
+DROP PROCEDURE usp_CRM_UploadContactBatch
+GO
+
+
+IF type_id('[dbo].[UploadContactTVP]') IS NOT NULL
+	DROP TYPE [dbo].[UploadContactTVP];
+
+CREATE TYPE [dbo].[UploadContactTVP] AS TABLE(
+	[FirstName] [nvarchar](100) NULL,
+	[LastName] [nvarchar](100) NULL,
+	[ContactEmails] [varchar](max) NULL,
+	[ExtraInfo] [varchar](max) NULL,
+	[Tag] [varchar](max) NULL,
+	[IdParentContact] [int] NULL,
+	[Consultant] [varchar](200) NULL,
+	[Title] [varchar](32) NULL,
+	[AutoConvertToLead] [bit] NULL,
+	[PrimaryPhone] [varchar](40) NULL,
+	[MobilePhone] [varchar](40) NULL,
+	[WorkPhone] [varchar](40) NULL,
+	[IdContactType] [varchar](30) NULL,
+	[UnMatchedContactTypes] [nvarchar](max) NULL,
+	[Company] [varchar](128) NULL,
+	[Address1] [varchar](150) NULL,
+	[Address2] [varchar](150) NULL,
+	[City] [varchar](50) NULL,
+	[State] [varchar](50) NULL,
+	[Zip] [varchar](20) NULL,
+	[Country] [varchar](30) NULL,
+	[Notes] [varchar](max) NULL,
+	[SubscribedToEmails] [bit] NULL,
+	[CommercialBudget] [decimal](14, 2) NULL,
+	[ResidentialBudget] [decimal](14, 2) NULL,
+	[RenterBudget] [decimal](14, 2) NULL,
+	[IdContactStatus] [int] NULL,
+	[AgentEmail] [nvarchar](150) NULL
+	)

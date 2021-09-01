@@ -33,22 +33,22 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 		public async Task<LeadRouting> GetLeadRoutingAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return Mapper.Map<LeadRouting>(await _leadRoutingDAL.GetLeadRoutingAsync(user.IdAccount, user.IdAccountGroup));
+			return Mapper.Map<LeadRouting>(await _leadRoutingDAL.GetLeadRoutingAsync(user.CurrentContext.IdAccount, user.CurrentContext.IdAccountGroup));
 		}
 
 		public async Task<IEnumerable<LeadRoutingType>> GetLeadRoutingTypeAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			return Mapper.Map<IEnumerable<LeadRoutingType>>(
-				await _leadRoutingDAL.GetLeadRoutingTypeAsync(user.IdAccount, user.IdAccountGroup));
+				await _leadRoutingDAL.GetLeadRoutingTypeAsync(user.CurrentContext.IdAccount, user.CurrentContext.IdAccountGroup));
 		}
 
 		public async Task<IEnumerable<AgentRank>> GetAgentsRankedAsync(string zip = null, string neighborhood = null,
 			string city = null, string stateAbbr = null, string countryAbbr = null)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var idAccountGroup = user?.IdAccountGroup ?? 0;
-			var idAccount = user?.IdAccount ?? 0;
+			var idAccountGroup = user?.CurrentContext.IdAccountGroup ?? 0;
+			var idAccount = user?.CurrentContext.IdAccount ?? 0;
 
 			var result = await _leadRoutingDAL.GetAgentsRankedAsync(idAccount, idAccountGroup, zip,
 				neighborhood, city, stateAbbr, countryAbbr);

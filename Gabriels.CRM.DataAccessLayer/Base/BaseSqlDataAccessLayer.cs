@@ -2,8 +2,10 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Media.Media3D;
 using Dapper;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Base.Contracts;
@@ -377,6 +379,63 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				return result;
 			}
+		}
+
+		public async Task<IDictionary<string, object>> QueryDictionaryAsync(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
+		{
+			IDictionary<string, object> result;
+
+			using (var connection = new SqlConnection(SqlConfigurationProvider.ConnectionString))
+			{
+				connection.StatisticsEnabled = true;
+
+				await connection.OpenAsync();
+
+				try
+				{
+					result = await connection.QueryFirstAsync(sql, parameters, null, SqlConfigurationProvider.SqlTimeout, commandType);
+				}
+				catch (Exception ex)
+				{
+					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
+				}
+
+				ExceptionLogger.LogInfo(new CRMException(
+					QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
+			}
+
+			return result;
+		}
+
+		public async Task<IEnumerable<T>> QueryAsyncUsingDynamicParameter<T>(string sql, Dictionary<string, string> dictionary = null, CommandType commandType = CommandType.StoredProcedure, CancellationToken cancellationToken = default(CancellationToken))
+		{
+			IEnumerable<T> result;
+
+			using (var connection = new SqlConnection(SqlConfigurationProvider.ConnectionString))
+			{
+				connection.StatisticsEnabled = true;
+
+				await connection.OpenAsync();
+
+				var dynamicParameters = new DynamicParameters();
+
+				foreach (var item in dictionary)
+				{
+					dynamicParameters.Add("@" + item.Key, item.Value);
+				}
+
+				try
+				{
+					result = await connection.QueryAsync<T>(new CommandDefinition(sql, dynamicParameters, null, SqlConfigurationProvider.SqlTimeout, commandType, cancellationToken: cancellationToken));
+				}
+				catch (Exception ex)
+				{
+					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, dynamicParameters), ex);
+				}
+
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, dynamicParameters, connection.RetrieveStatistics())));
+			}
+			return result;
 		}
 	}
 }

@@ -1,7 +1,7 @@
 ﻿namespace Gabriels.CRM.BusinessLayer.Entities.Listings
 {
-    public class ListingExpense
-    {
+	public class ListingExpense
+	{
 		public string Category { get; set; }
 		public double Amount { get; set; }
 		public string Date { get; set; }

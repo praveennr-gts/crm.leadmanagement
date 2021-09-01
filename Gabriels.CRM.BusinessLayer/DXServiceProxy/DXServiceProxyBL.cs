@@ -7,10 +7,10 @@ using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.DXService;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
-using Gabriels.CRM.BusinessLayer.Entities.DataMiddleware;
 using Gabriels.CRM.BusinessLayer.Entities.DX;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.Enums;
+using Gabriels.CRM.Common.Entities.DataMiddleware;
+using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
@@ -22,10 +22,6 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 	{
 		private static readonly Regex UsZipRegex =
 			new Regex(@"^[0-9]{5}$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-
-		private static readonly Regex CanRegex =
-			new Regex(@"^[ABCEGHJKLMNPRSTVXY]\d[ABCEGHJKLMNPRSTVWXYZ] ?\d[ABCEGHJKLMNPRSTVWXYZ]\d$",
-				RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly IDXServiceProviderBL _dxServiceProvider;
@@ -61,7 +57,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				MaxResultsNumber = maxResults,
 				Offset = 0,
 				WithCountRequestData = await GetWithCountRequestData(idWebsite, connectionInfo, currentUser),
-				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite)
+				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)
 			};
 
 			try
@@ -112,7 +108,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				MaxResultsNumber = maxResults,
 				Offset = 0,
 				WithCountRequestData = await GetWithCountRequestData(idWebsite, connectionInfo, currentUser),
-				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite)
+				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)
 			};
 
 			try
@@ -148,7 +144,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				SearchTerm = term,
 				SrLevels = levels,
 				MaxResultsNumber = maxResults,
-				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite)
+				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)
 			};
 
 			try
@@ -183,7 +179,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var request = new RegionsByRegionIdsRequest
 			{
 				RegionIds = regionIds.ToArray(),
-				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite)
+				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)
 			};
 
 			try
@@ -219,7 +215,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var request = new RegionsBySeoPathsRequest
 			{
 				SeoPaths = regionSeoPaths.ToArray(),
-				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite)
+				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)
 			};
 
 			try
@@ -251,7 +247,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var zipsByNameRequest = new ZipsByNamesRequest
 			{
 				ZipNames = new[] { zip },
-				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite)
+				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)
 			};
 
 			try
@@ -312,7 +308,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			}
 
 			return regionLevels.Contains((int)RegionLevels.Zip) &&
-						  (UsZipRegex.IsMatch(keyword) || CanRegex.IsMatch(keyword))
+						  UsZipRegex.IsMatch(keyword)
 				? await GetRegionsByZipAsync(keyword, useClientIdWebsite)
 				: suggestWithCount
 					? await GetRegionsByNameWithCountAsync(keyword, regionLevels, useClientIdWebsite)
@@ -375,7 +371,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				Client = new WithCountRequestClient
 				{
 
-					AccountGroupId = currentUser.IdAccountGroup,
+					AccountGroupId = currentUser.CurrentContext.IdAccountGroup,
 					ServiceClientId = int.TryParse(customSiteVariables.ServiceClientId, out serviceClientId)
 						? serviceClientId
 						: idWebsite,

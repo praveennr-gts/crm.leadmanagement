@@ -1000,7 +1000,7 @@ BEGIN
 				,[IdAgent]
 				,[IdAccount]
 				,[IdAccountGroup]
-				,[Active]
+				,[Status]
 				,[IdCampaignType]
 				,[FixedDate]
 				,[AccountHierarchy]
@@ -1009,7 +1009,6 @@ BEGIN
 			WHERE IdAgent = @IdAgent
 				AND IdAccountGroup = @IdAccountGroup
 				AND IdAccount = @IdAccount
-				AND Active = 'Y'
 
 			IF EXISTS (
 					SELECT 1
@@ -1108,7 +1107,7 @@ BEGIN
 						,[IdAgent]
 						,[IdAccount]
 						,[IdAccountGroup]
-						,[Active]
+						,[Status]
 						,[IdCampaignType]
 						,[FixedDate]
 						,[AccountHierarchy]
@@ -1119,7 +1118,7 @@ BEGIN
 						,[IdAgent]
 						,[IdAccount]
 						,[IdAccountGroup]
-						,[Active]
+						,[Status]
 						,[IdCampaignType]
 						,[FixedDate]
 						,[AccountHierarchy]

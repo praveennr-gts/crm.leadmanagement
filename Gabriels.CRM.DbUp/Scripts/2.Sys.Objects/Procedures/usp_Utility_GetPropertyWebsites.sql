@@ -49,32 +49,45 @@ BEGIN
 		,DateAddedInitialDedicatedDomain
 		,@LogDate
 	FROM Listing_PropertyWebsite a
-	INNER JOIN Cache_ParentAccounts b
-	on LEFT(IdListing, charindex('-', idlisting) - 1)  = b.ClientIdWebSite
+	INNER JOIN Cache_ParentAccounts b ON LEFT(IdListing, charindex('-', idlisting) - 1) = b.ClientIdWebSite
 	WHERE b.IdWebsite = @IdWebsite
 		AND ProcessStatus = 1
 		AND CONVERT(VARCHAR(10), DateExpired, 121) = DATEADD(day, - 1, CAST(GETDATE() AS DATE))
 		AND IdListing LIKE '%-%'
-		AND NOT EXISTS (SELECT * FROM Expired_Listing_PropertyWebsite WHERE IdPropertyWebsite = a.IdPropertyWebsite)
-		
+		AND NOT EXISTS (
+			SELECT *
+			FROM Expired_Listing_PropertyWebsite
+			WHERE IdPropertyWebsite = a.IdPropertyWebsite
+			)
 
 	SELECT DISTINCT a.WebsiteUrl
 		,IdListing
 		,ISNULL(DedicatedDomain, '') AS DedicatedDomain
-		,DateCreated
+		,a.DateCreated
 		,NULLIF(RedirectURL, '') AS RedirectURL
 		,ISNULL(IdTemplate, '') AS IdTemplate
 		,0 AS IsDeleted
+		,AC.IdAppUserContext
 	FROM Listing_PropertyWebsite a
-	INNER JOIN Cache_ParentAccounts b
-	on LEFT(IdListing, charindex('-', idlisting) - 1)  = b.ClientIdWebSite
+	INNER JOIN Cache_ParentAccounts b ON LEFT(IdListing, charindex('-', idlisting) - 1) = b.ClientIdWebSite
+	INNER JOIN (
+		SELECT IdPropertyWebsite
+			,IdAppUser
+			,ROW_NUMBER() OVER (
+				PARTITION BY IdPropertyWebsite ORDER BY IdRequest DESC
+				) AS RowNo
+		FROM PropertyWebsiteRequest WITH (NOLOCK)
+		) C ON A.IdPropertyWebsite = C.IdPropertyWebsite
+		AND RowNo = 1
+	INNER JOIN vw_AppUser_AppUserContexts AC ON AC.IdAppUser = C.IdAppUser
+		AND AC.DefaultContext = 1
 	WHERE b.IdWebsite = @IdWebsite
 		AND ProcessStatus = 1
 		AND DateExpired > Getdate()
 		AND (
 			@LastRunTime IS NULL
 			OR RenewedDate > cast(@LastRunTime AS DATETIME)
-			OR DateCreated > cast(@LastRunTime AS DATETIME)
+			OR a.DateCreated > cast(@LastRunTime AS DATETIME)
 			)
 		AND IdListing LIKE '%-%'
 	
@@ -83,11 +96,23 @@ BEGIN
 	SELECT DISTINCT a.WebsiteUrl
 		,IdListing
 		,ISNULL(DedicatedDomain, '') AS DedicatedDomain
-		,DateCreated
+		,a.DateCreated
 		,NULLIF(RedirectURL, '') AS RedirectURL
 		,ISNULL(IdTemplate, '') AS IdTemplate
 		,1 AS IsDeleted
+		,AC.IdAppUserContext
 	FROM Expired_Listing_PropertyWebsite a
+	INNER JOIN (
+		SELECT IdPropertyWebsite
+			,IdAppUser
+			,ROW_NUMBER() OVER (
+				PARTITION BY IdPropertyWebsite ORDER BY IdRequest DESC
+				) AS RowNo
+		FROM PropertyWebsiteRequest WITH (NOLOCK)
+		) B ON A.IdPropertyWebsite = B.IdPropertyWebsite
+		AND RowNo = 1
+	INNER JOIN vw_AppUser_AppUserContexts AC ON AC.IdAppUser = B.IdAppUser
+		AND AC.DefaultContext = 1
 	WHERE LogDate = @LogDate
 END
 GO

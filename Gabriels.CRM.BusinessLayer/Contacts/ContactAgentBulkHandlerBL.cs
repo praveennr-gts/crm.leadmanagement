@@ -1,7 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
@@ -27,23 +26,23 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		public async Task BulkUpdateContactAgentAsync(IEnumerable<IntValue> idContacts, string idAgent)
 		{
+			var contacts = idContacts.ToList();
 			var user = _applicationUserProvider.GetApplicationUser();
 			
-			var appUserAgent = await _accountDAL.GetApplicationUsersByIdAgentsAsync(new List<string> { idAgent });
-			
-			if (!(appUserAgent.Any() && idContacts.Any()))
+			var agent = (await _accountDAL.GetApplicationUsersByIdAgentsAsync(new List<string> {idAgent})).ToList();
+			if (!(agent.Any() && contacts.Any()))
+			{
 				return;
-
-			ApplicationUserInfo appUserAgentInfo = appUserAgent.First();
-
-			string agentName = $"{ appUserAgentInfo.FirstName ?? "" } { appUserAgentInfo.LastName ?? "" }";
+			}
+			var appUserAgentInfo = agent.First();
 			
-			var idContactsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idContacts);
+			var idContactsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(contacts);
 
 			await _contactsDAL.BulkUpdateContactAgentAsync(idContactsInfo, user.IdAppUser, idAgent);
 
-			await _contactsDAL.BulkUpdateContactESAgentAsync(idContacts.ToList().ConvertAll(p => p.Value), appUserAgentInfo.IdAccountGroup, appUserAgentInfo.IdAccount, appUserAgentInfo.AccountHierarchy, appUserAgentInfo.IdRecord, agentName.Trim());
-
+			await _contactsDAL.BulkUpdateContactESAgentAsync(contacts.ConvertAll(p => p.Value),
+				appUserAgentInfo.IdAccountGroup, appUserAgentInfo.IdAccount, appUserAgentInfo.AccountHierarchy,
+				appUserAgentInfo.IdAgent, appUserAgentInfo.AgentName.Trim());
 		}
 	}
 }

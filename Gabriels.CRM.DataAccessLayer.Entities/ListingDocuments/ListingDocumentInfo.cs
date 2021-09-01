@@ -12,6 +12,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingDocuments
 		public int IdDocumentType { get; set; }
 		public string DocumentName { get; set; }
 		public string DocumentContent { get; set; }
+		public string PreviewImageUrl { get; set; }
 		public DateTime? DateCreated { get; set; }
 		public string CreatedBy { get; set; }
 		public DateTime? DateModified { get; set; }
@@ -20,5 +21,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingDocuments
 		public int IdTask { get; set; }
 		public int IdMkAutomationPackage { get; set; }
 		public string MkAutomationPackageName { get; set; }
+		public int TotalResults { get; set; }
 	}
 }

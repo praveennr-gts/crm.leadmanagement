@@ -115,7 +115,7 @@ BEGIN
 	SELECT @TotalLandlordsWithListings = Count(DISTINCT IdContact)
 	FROM dbo.#LandLordContacts WITH (NOLOCK)
 
-	SELECT @TotalAmountOfLandlordsPocketListingPrices = SUM(Convert(DECIMAL, ISNULL(dbo.[udf_CRM_GetExtraInfoKeyValue_Price](ListingInfo, 'Price'), 0)))
+	SELECT @TotalAmountOfLandlordsPocketListingPrices = SUM(Convert(DECIMAL, ISNULL(Price, 0)))
 	FROM dbo.Listing_PocketListing WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND (
@@ -124,7 +124,7 @@ BEGIN
 			OR AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
 		AND Active = 1
-		AND dbo.[udf_CRM_GetExtraInfoKeyValue_Channel](ListingInfo, 'Channel') = '119604|Rentals'
+		AND Channel = 'Rentals'
 		AND IdAgent = ISNULL(@IdAgent, IdAgent)
 
 	SELECT @TotalRepresentedLandlordsPocketListings = Count(*)
@@ -137,7 +137,7 @@ BEGIN
 			)
 		AND Active = 1
 		AND IdAgent = ISNULL(@IdAgent, IdAgent)
-		AND dbo.[udf_CRM_GetExtraInfoKeyValue_Channel](ListingInfo, 'Channel') = '119604|Rentals'
+		AND Channel = 'Rentals'
 
 	SELECT d.IdLead
 		,d.ContractPrice

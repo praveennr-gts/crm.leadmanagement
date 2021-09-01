@@ -1,14 +1,12 @@
-﻿using System;
+﻿using Autofac.Extras.DynamicProxy;
+using Gabriels.CRM.Common.Entities.Enums;
+using Gabriels.CRM.Common.Interceptors.Setup;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using Gabriels.CRM.DataAccessLayer.Entities.Listings;
+using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Autofac.Extras.DynamicProxy;
-using Gabriels.CRM.Common.Interceptors.Setup;
-using Gabriels.CRM.DataAccessLayer.Entities.Listings;
-using Gabriels.CRM.DataAccessLayer.Entities.Common;
-using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
-using Gabriels.CRM.Common.Enums;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.DataAccessLayer.Entities.Account;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 {
@@ -21,9 +19,11 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 
 		Task<MarketPulseDataInfo> GetMarketPulseDataAsync(string zipcode, int idWebsite, int idAppUserContext);
 
-		Task<int> CreatePocketListingAsync(int idAccountGroup, int idAccount, string idAgent, string listingInfo, string zipCode, string address, string addrDisplay, string city, string state, string country, string channel);
+		Task<int> CreatePocketListingAsync(int idAppUserContext, PocketListingInfo pocketListingInfo);
 
-		Task<int> UpdatePocketListingAsync(int idListing, string listingInfo, bool? active, string zipCode, string address, string addrDisplay, string city, string state, string country, string channel, int idAppUserContext);
+		Task<int> UpdatePocketListingAsync(int idAppUserContext, PocketListingInfo pocketListingInfo);
+
+		Task<int> DeletePocketListingAsync(int idAppUserContext, int idPocketListing);
 
 		Task<IEnumerable<ListingExpenseCategoryInfo>> GetListingExpenseCategoriesByIdWebsiteAsync(int idWebsite);
 
@@ -49,9 +49,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 			GetlistingImpressionsReportDataAsync(int idAppUserContext, int idAccountGroup, int idAccount,
 				string idListing, int mode, DateTime? startDate, DateTime? endDate);
 
-		Task<Tuple<IEnumerable<PocketListingInfo>, IEnumerable<int>>> GetPocketListingsAsync(int idAccount,
-			int idAccountGroup, string idAgent, int recordsFrom, int recordsTo, string showActive, string searchTerm,
-			string orderBy, bool orderAscending);
+		Task<Tuple<IEnumerable<PocketListingInfo>, int>> GetPocketListingsAsync(
+		int idAppUserContext, int recordsFrom, int recordsTo, string showActive, string searchTerm, string orderBy, bool orderAscending);
 
 		Task<PocketListingInfo> GetPocketListingByIdAsync(int idAppUserContext, int idListing);
 		
@@ -77,7 +76,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 			bool orderAscending = false, 
 			bool excludeFields = false);
 
-		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields, ElasticSearchType elasticSearchType);
+		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetESRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields, ElasticSearchType elasticSearchType);
 
 		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsByIdMLSAndZipAsync(string accountHierarchy, string[] channels, string idMLS, string zip, string[] fields);
 
@@ -122,5 +121,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 		Task<MarketingRequestInfo> GetListingMarketingRequestAsync(string idListing);
 
 		Task<int> CreateListingMarketingRequestAsync(string idListing, string marketingRequestData, int preferredDesigner, string comments, int idAppUser);
+		
+		Task<RecordDataInfo> GetRecordsByIdsAsync(string idRecord);
 	}
 }

@@ -2,6 +2,9 @@
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
+using Gabriels.CRM.BusinessLayer.Entities.SSOUrlProvider;
+using Gabriels.CRM.BusinessLayer.Entities.Users;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using System;
 using System.Collections.Generic;
@@ -43,11 +46,16 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string exchangeSyncRefreshToken = null, bool? exchangeServerSyncEnabled = null,
 			string exchangeServerEmail = null, string exchangeServerLogin = null, string exchangeServerPassword = null,
 			string exchangeServer = null, string leadRoutingEnabled = null, string instagramUrl = null,
-			string contactEmail = null, string contactMobile = null, string contactWebsite = null,
-			string profileImageUrl = null, string profileRoundelImageUrl = null, decimal? salesGoal = null, decimal? rentalsGoal = null,
-			double? salesCommissionGoal = null, double? rentalsCommissionGoal = null, bool followUpSMS = false,
-			bool followUpEmail = false, bool followUpCalendar = false, bool includeMyListingInDailyQuickLook = false,
-			bool authorizeLogInAs = false, string googleSyncEnabledStartDate = null, bool? exchangeAutoSyncEnabled = null);
+			string primaryEmail = null, string primaryPhone = null, string mobilePhone = null, string websiteName = null,
+			string profileImageUrl = null, string profileRoundelImageUrl = null, decimal? salesGoal = null,
+			decimal? rentalsGoal = null, double? salesCommissionGoal = null, double? rentalsCommissionGoal = null,
+			bool followUpSMS = false, bool followUpEmail = false, bool followUpCalendar = false,
+			bool includeMyListingInDailyQuickLook = false, bool authorizeLogInAs = false,
+			string googleSyncEnabledStartDate = null, bool? exchangeAutoSyncEnabled = null,
+			string agentTitle = "", string agentLogo = "", string bio = "", string address1 = "", string address2 = "",
+			string country = "", string state = "", string city = "", string neighborhood = "", string zip = "",
+			string officePhone = "", string homePhone = "", string fax = "", string secondaryEmail = "",
+			IList<ProfileVideo> videos = null, string youtubeUrl = "", string vimeoUrl = "", string pinterestUrl = "", int? utcOffsetMinutes = null);
 
 		Task<bool> SetHelpVisibility(bool confluenceHelpEnabled);
 
@@ -79,6 +87,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<IEnumerable<Agent>> GetAgentsDetailsByIdsAsync(IEnumerable<StringValue> idAgents);
 
+		Task<Dictionary<string, string>> GetBulkAgentEmailByIdAgentAsync(List<string> idAgents);
+
 		Task<string> GetAgentEmailByIdAgentAsync(string idAgent);
 
 		Task<IEnumerable<Agent>> GetAgentsForReportFilterAsync(string searchTerm, int count);
@@ -103,6 +113,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string searchTerm,
 			int? idRole,
 			int? idUserStatus,
+			int? idCompany,
+			int? idOffice,
 			string orderBy,
 			bool? orderAscending);
 
@@ -110,9 +122,13 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<AppUser> UpdateAppUserSync(int idAppUserPassed, bool active, string password, bool sendNotification);
 
+		Task<bool> UpdateBulkUserStatusAsync(IEnumerable<IntValue> idAppUsers, bool activate);
+
 		string GetLoginFromEmailUrl(ApplicationUser appUser);
 
-		string GetAuthenticationTokenFromLoginFromEmailToken(string token);
+		string GetAuthenticationTokenFromEncryptedToken(string token);
+
+		int? GetIdAppUserFromEncryptedToken(string token);
 
 		bool IsValidLoginFromEmailToken(string token);
 
@@ -124,8 +140,15 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<string> GetEmailFromResetLinkAsync(string resetPasswordToken);
 
-		Task<bool> IsValidResetLinkFromEmailAsync(string resetPasswordToken);
+		Task<bool> IsValidLinkFromEmailAsync(string token);
 
 		Task<KeyValuePair<bool, string>> SendForgotPasswordNotificationAsync(string requestHostUrl, string email);
+		Task<string> GetTempAuthenticationTokenAsync(int idAppUserPassed);
+		Task<Dictionary<string, object>> GetRenderContextAsync();
+		Task<SSOCredentials> GetSSOLoginCredentialsAsync(SSOProvider ssoProvider);
+		
+		Task<Agent> GetAgentByIdMLSOrEmailAsync(string idMLS, string email);
+
+		Task<bool> SendEmailConfirmationNotification(ApplicationUser appUser, ConfigPaymentType idPaymentType);
 	}
 }

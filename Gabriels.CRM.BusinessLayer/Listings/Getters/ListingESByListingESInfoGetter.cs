@@ -110,8 +110,12 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Getters
 
 				if (noOfPhotos == int.MaxValue && listingES.Floorplans != null && listingES.Floorplans.Count > 0)
 				{
-					listingES.Photos.AddRange(listingES.Floorplans);
-					listingES.PhotosUrlEncoded.AddRange(listingES.Floorplans.Select((t, j) => new KeyValuePair<int, string>(j + 1, HttpUtility.UrlEncode(t.Value))));
+					var FloorplanImages = listingES.Floorplans.Where(fp => !fp.Value.ToLower().Contains(".pdf")).ToList();
+					if (FloorplanImages.Any())
+					{
+						listingES.Photos.AddRange(FloorplanImages);
+						listingES.PhotosUrlEncoded.AddRange(FloorplanImages.Select((t, j) => new KeyValuePair<int, string>(j + 1, HttpUtility.UrlEncode(t.Value))));
+					}
 				}
 
 				return listingES;

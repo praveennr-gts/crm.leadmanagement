@@ -1,12 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.Common;
-using Gabriels.CRM.BusinessLayer.Files;
+﻿using Gabriels.CRM.BusinessLayer.Files;
 using Gabriels.CRM.LeadManagement;
-using FizzWare.NBuilder;
-using Gabriels.CRM.BusinessLayer.Entities.Files;
+using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace LeadManagement.ajax
 {
@@ -30,160 +27,160 @@ namespace LeadManagement.ajax
 			switch (action)
 			{
 				case GetFiles:
+				{
+					//null - all tags
+					//"" - "default" no-tag tag for "unmarked" file
+					var tag = ActionParameters.GetString("Tag");
+					var fileTag = tag == null || tag == "all" ? null : tag;
+					var fileTypes = new List<int>();
+					// handle single int value
+					if (ActionParameters.GetInt("IdFileType") > 0)
 					{
-						//null - all tags
-						//"" - "default" no-tag tag for "unmarked" file
-						var tag = ActionParameters.GetString("Tag");
-						var fileTag = tag == null || tag == "all" ? null : tag;
-						var fileTypes = new List<int>();
-						// handle single int value
-						if (ActionParameters.GetInt("IdFileType") > 0)
-						{
-							fileTypes.Add(ActionParameters.GetInt("IdFileType"));
-						}
-						else
-						{
-							fileTypes = (List<int>)LeadManagementHelper.Deserialize(
-							ActionParameters.GetString("IdFileType", "[]"), typeof(List<int>));
-						}					
-
-						var idParentFile = ActionParameters.GetIntOrNull("IdParentFile");
-						var checkForSubfolders = ActionParameters.GetBoolorNull("CheckForSubfolders") ?? false;
-
-
-						var idListing = ActionParameters.GetString("idlisting");
-
-						var files = await FilesBL.GetFilesAsync(fileTypes, fileTag, idParentFile, idListing, checkForSubfolders);
-											
-
-						if (ShouldMockData && checkForSubfolders)
-						{
-							var tempfolders = files.Where(f => f.Type == Gabriels.CRM.BusinessLayer.Entities.Enums.FileType.Folder);	
-
-							foreach (var folder in tempfolders)
-							{
-								
-								var temp = files.Where(f => f.IdParentFile == folder.IdFile && f.Type == Gabriels.CRM.BusinessLayer.Entities.Enums.FileType.Folder);
-								if(temp.Any())
-								{
-									folder.HasSubfolders = true;
-									
-								}
-							   
-							}
-						}
-
-						var tags = await FilesBL.GetFileTagsAsync(fileTypes);
-
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = new
-							{
-								files,
-								tags,
-								root = currentUser.Website.WebsiteDisplayName + " Documents"
-							}
-						};
-
-
+						fileTypes.Add(ActionParameters.GetInt("IdFileType"));
 					}
+					else
+					{
+						fileTypes = (List<int>) LeadManagementHelper.Deserialize(
+							ActionParameters.GetString("IdFileType", "[]"), typeof(List<int>));
+					}
+
+					var idParentFile = ActionParameters.GetIntOrNull("IdParentFile");
+					var checkForSubfolders = ActionParameters.GetBoolOrNull("CheckForSubfolders") ?? false;
+
+					var idListing = ActionParameters.GetString("IdListing");
+
+					var files = (await FilesBL.GetFilesAsync(fileTypes, fileTag, idParentFile, idListing,
+						checkForSubfolders)).ToList();
+
+					if (ShouldMockData && checkForSubfolders)
+					{
+						var tempFolders = files.Where(f =>
+							f.Type == Gabriels.CRM.BusinessLayer.Entities.Enums.FileType.Folder);
+						foreach (var folder in tempFolders)
+						{
+							var temp = files.Where(f => f.IdParentFile == folder.IdFile && f.Type == Gabriels.CRM
+								.BusinessLayer.Entities.Enums.FileType.Folder);
+							if (temp.Any())
+							{
+								folder.HasSubfolders = true;
+							}
+						}
+					}
+
+					var tags = await FilesBL.GetFileTagsAsync(fileTypes);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							files, tags,
+							root = currentUser.Website.WebsiteDisplayName + " Documents"
+						}
+					};
+				}
 				case GetFileTags:
+				{
+					var fileTypes = new List<int>();
+					// handle single int value
+					if (ActionParameters.GetInt("IdFileType") > 0)
 					{
-						var fileTypes = new List<int>();
-						// handle single int value
-						if (ActionParameters.GetInt("IdFileType") > 0)
-						{
-							fileTypes.Add(ActionParameters.GetInt("IdFileType"));
-						}
-						else
-						{
-							fileTypes = (List<int>)LeadManagementHelper.Deserialize(
+						fileTypes.Add(ActionParameters.GetInt("IdFileType"));
+					}
+					else
+					{
+						fileTypes = (List<int>) LeadManagementHelper.Deserialize(
 							ActionParameters.GetString("IdFileType", "[]"), typeof(List<int>));
+					}
+
+					var tags = await FilesBL.GetFileTagsAsync(fileTypes);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							tags
 						}
-						var tags = await FilesBL.GetFileTagsAsync(fileTypes);
-
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = new
-							{
-								tags
-							}
-						};
-					}
+					};
+				}
 				case CreateFile:
-					{
-						var createdFile = await FilesBL.CreateFileAsync(
-							ActionParameters.GetInt("IdFileType"),
-							ActionParameters.GetInt("IdParentFile"),
-							ActionParameters.GetString("FileName"),
-							ActionParameters.Exists("Url") ? ActionParameters.GetString("Url") : string.Empty,
-							ActionParameters.GetString("Tag", string.Empty));
+				{
+					var createdFile = await FilesBL.CreateFileAsync(
+						ActionParameters.GetInt("IdFileType"),
+						ActionParameters.GetInt("IdParentFile"),
+						ActionParameters.GetString("FileName"),
+						ActionParameters.Exists("Url") ? ActionParameters.GetString("Url") : string.Empty,
+						ActionParameters.GetString("Tag", string.Empty),
+						ActionParameters.GetString("IdListing"));
 
-						return new ProcessActionResult
-						{
-							Status = createdFile.IdFile > -1,
-							Message = createdFile.IdFile > -1 ? "Document has been created" : "Error creating document",
-							Data = new { createdFile.IdFile }
-						};
-					}
+					return new ProcessActionResult
+					{
+						Status = createdFile.IdFile > -1,
+						Message = createdFile.IdFile > -1 ? "Document has been created" : "Error creating document",
+						Data = new {createdFile.IdFile}
+					};
+				}
 				case UpdateFile:
+				{
+					var status = await FilesBL.UpdateFileAsync(
+						ActionParameters.GetInt("IdFile"),
+						ActionParameters.GetInt("IdParentFile"),
+						ActionParameters.GetString("IdAgent"),
+						ActionParameters.GetString("FileName"),
+						ActionParameters.GetString("Tag"),
+						ActionParameters.GetString("IdListing"));
+
+					return new ProcessActionResult
 					{
-						var status = await FilesBL.UpdateFileAsync(
-							ActionParameters.GetInt("IdFile"),
-							ActionParameters.GetInt("IdParentFile"),
-							ActionParameters.GetString("IdAgent"),
-							ActionParameters.GetString("FileName"),
-							ActionParameters.GetString("Tag"));
-						return new ProcessActionResult
-						{
-							Status = status,
-							Message = status ? string.Empty : "Error Updating document"
-						};
-					}
+						Status = status,
+						Message = status ? string.Empty : "Error Updating document"
+					};
+				}
 				case DeleteFile:
+				{
+					var status = await FilesBL.DeleteFileAsync(ActionParameters.GetInt("IdFile"));
+					return new ProcessActionResult
 					{
-						var status = await FilesBL.DeleteFileAsync(ActionParameters.GetInt("IdFile"));
-						return new ProcessActionResult
-						{
-							Status = status,
-							Message = status ? "Document has been deleted" : "Error deleting document"
-						};
-					}
+						Status = status,
+						Message = status ? "Document has been deleted" : "Error deleting document"
+					};
+				}
 				case GetProtectedFiles:
+				{
+					var result = await FilesBL.GetProtectedFilesAsync(
+						ActionParameters.GetInt("IdFileType"),
+						ActionParameters.GetString("IdSource"));
+					return new ProcessActionResult
 					{
-						var result = await FilesBL.GetProtectedFilesAsync(
-							ActionParameters.GetInt("IdFileType"),
-							ActionParameters.GetString("IdSource"));
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = new { files = result }
-						};
-					}
+						Status = true,
+						Data = new {files = result}
+					};
+				}
 				case UpdateProtectedFile:
+				{
+					var status = await FilesBL.UpdateProtectedFileAsync(
+						ActionParameters.GetInt("IdFile"),
+						ActionParameters.GetInt("IdDocumentType"));
+					return new ProcessActionResult
 					{
-						var status = await FilesBL.UpdateProtectedFileAsync(
-							ActionParameters.GetInt("IdFile"),
-							ActionParameters.GetInt("IdDocumentType"));
-						return new ProcessActionResult
-						{
-							Status = status,
-							Message = status ? string.Empty : "Error Updating document"
-						};
-					}
+						Status = status,
+						Message = status ? string.Empty : "Error Updating document"
+					};
+				}
 				case DeleteProtectedFile:
+				{
+					var status = await FilesBL.DeleteProtectedFileAsync(ActionParameters.GetInt("IdFile"));
+					return new ProcessActionResult
 					{
-						var status = await FilesBL.DeleteProtectedFileAsync(ActionParameters.GetInt("IdFile"));
-						return new ProcessActionResult
-						{
-							Status = status,
-							Message = status ? string.Empty : "Error Deleting document"
-						};
-					}
+						Status = status,
+						Message = status ? string.Empty : "Error Deleting document"
+					};
+				}
 				default:
+				{
 					throw new Exception($"Action implementation is missing for {action}.");
+				}
 			}
 		}
 	}

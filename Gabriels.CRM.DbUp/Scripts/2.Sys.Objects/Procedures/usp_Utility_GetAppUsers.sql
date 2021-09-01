@@ -11,9 +11,9 @@ BEGIN
 	ISNULL(c.WebsiteUrl,dbo.udf_CRM_GetEnvironmentVariable('DefaultCRMUrl')) AS WebsiteUrl, 
 	ISNULL((SELECT DISTINCT auc.[Name]+', ' FROM AppUser_Contexts auc WHERE auc.IdAppUser = a.IdAppUser FOR XML PATH('')),'') as Context,
 	AuthenticationToken, IdNotificationPreference,
-	ISNULL(ContactEmail,'') as ContactEmail, 
-	ISNULL(ContactMobile,'') as ContactMobile, 
-	ISNULL(ContactWebsite ,'') as ContactWebsite, 
+	ISNULL(a.ContactEmail,'') as 'PrimaryEmail',
+	ISNULL(a.ContactWebsite,'') as 'WebsiteName',
+	ISNULL(a.ContactMobile,'') as 'PrimaryPhone', 
 	ISNULL(RealtorProfileUrl,'') as RealtorProfileUrl
 	FROM dbo.vw_AppUser_AppUserContexts a
 	LEFT JOIN (SELECT Email, MAX(LoginDate) AS LastLoginDate 

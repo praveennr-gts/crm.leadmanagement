@@ -59,7 +59,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Configuration
 			{"enableRSVP", false},
 			{"enableProjectManager", false},
 			{"enableOpenHouse", false},
-			{"enableSendSMSToLead", false},
+			{"enableTwilioSMSMessage", false},
 			{"enableShowLeadDeals", false},
 			{"enableAssistanceOnDemandManager", false},
 			{"enablePropertyMarketingImageUpload", false},

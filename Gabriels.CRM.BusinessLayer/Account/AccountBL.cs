@@ -4,7 +4,10 @@ using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.SSOUrlProvider;
+using Gabriels.CRM.BusinessLayer.Entities.Users;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
@@ -20,6 +23,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Web;
 
 namespace Gabriels.CRM.BusinessLayer.Account
 {
@@ -33,7 +37,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private readonly IEncryptor _encryptor;
 		private readonly IDecryptor _decryptor;
 		private readonly IEWSDAL _ewsDAL;
-
+		private readonly IAuthorizationManager _authorizationManager;
+		
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
 			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher)
 		{
@@ -46,7 +51,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
 			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher,
-			IEncryptor encryptor, IDecryptor decryptor, IEWSDAL ewsDAL)
+			IEncryptor encryptor, IDecryptor decryptor, IEWSDAL ewsDAL, IAuthorizationManager authorizationManager)
 		{
 			_accountDAL = accountDAL;
 			_authorizationBL = authorizationBL;
@@ -56,6 +61,14 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_encryptor = encryptor;
 			_decryptor = decryptor;
 			_ewsDAL = ewsDAL;
+			_authorizationManager = authorizationManager;
+
+		}
+	
+		public AccountBL(IAccountDAL accountDAL, IApplicationUserProvider applicationUserProvider)
+		{
+			_accountDAL = accountDAL;
+			_applicationUserProvider = applicationUserProvider;
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByTokenAsync(string token)
@@ -65,16 +78,16 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByEmailAsync(string email)
 		{
-			var appUser = Mapper.Map<ApplicationUser>(await _accountDAL.GetApplicationUserInfoByEmailAsync(email));
+			var appUserInfo = await _accountDAL.GetApplicationUserInfoByEmailAsync(email);
 
-			if (appUser != null)
+			if (appUserInfo != null)
 			{
-				appUser.Website = await GetAccountWebsiteInfoAsync(appUser.IdAccountGroup, appUser.IdAccount);
+				return await GetApplicationUserFromApplicationUserInfoAsync(appUserInfo);
 			}
 
-			return appUser;
+			return null;
 		}
-		
+
 		public async Task<ApplicationUser> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password)
 		{
 			return await GetApplicationUserFromApplicationUserInfoAsync(await _accountDAL.GetApplicationUserInfoByUsernameAndPasswordAsync(email, password));
@@ -94,17 +107,18 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			}
 
 			applicationUser.UnparsedConfiguration = GetFeatureConfiguration(applicationUser.IdAppUser, applicationUserInfo.FeatureConfiguration, applicationUserInfo.UserFeatures);
-			applicationUser.Website = await GetAccountWebsiteInfoAsync(applicationUser.IdAccountGroup, applicationUser.IdAccount);
-			if (applicationUser.Website == null)
-			{
-				return null;
-			}
 
 			var contextsTask = _authorizationBL.GetApplicationUserContextsAsync(applicationUser.IdAppUser);
 			applicationUser.Contexts = await contextsTask;
 
 			var activeContext = applicationUser.Contexts.FirstOrDefault(ctx => ctx.IsActive);
 			await SetCurrentContextData(applicationUser, activeContext?.IdAppUserContext ?? 0);
+
+			applicationUser.Website = await GetAccountWebsiteInfoAsync(applicationUser.CurrentContext.IdAccountGroup, applicationUser.CurrentContext.IdAccount);
+			if (applicationUser.Website == null)
+			{
+				return null;
+			}
 
 			var agentInfo = await _accountDAL.GetAgentByIdAppUserContextAsync(applicationUser.CurrentContext.IdAppUserContext);
 			if (agentInfo != null)
@@ -117,6 +131,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					: agentInfo.AgentPhoto;
 				applicationUser.AgentDecodeSpokenLanguages = agentInfo.AgentDecodeSpokenLanguages ?? string.Empty;
 				applicationUser.ProfileImageUrl = agentInfo.ProfileImageUrl;
+				applicationUser.ProfileRoundelImageUrl = agentInfo.ProfileRoundelImageUrl;
+				applicationUser.IdUser = applicationUser.RecordType == RecordType.Agent || applicationUser.RecordType == RecordType.Broker ? applicationUser.CurrentContext.IdAgent : string.Empty;
+				applicationUser.CurrentContext.IdAgent = applicationUser.RecordType == RecordType.Agent
+								? applicationUser.CurrentContext.IdAgent : null;
 			}
 
 			if (!string.IsNullOrEmpty(applicationUser.ExchangeServerPassword))
@@ -193,25 +211,31 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string exchangeSyncRefreshToken = null, bool? exchangeServerSyncEnabled = null,
 			string exchangeServerEmail = null, string exchangeServerLogin = null, string exchangeServerPassword = null,
 			string exchangeServer = null, string leadRoutingEnabled = null, string instagramUrl = null,
-			string contactEmail = null, string contactMobile = null, string contactWebsite = null,
-			string profileImageUrl = null, string profileRoundelImageUrl = null,
-			decimal? salesGoal = null, decimal? rentalsGoal = null,
-			double? salesCommissionGoal = null, double? rentalsCommissionGoal = null, bool followUpSms = false,
-			bool followUpEmail = false, bool followUpCalendar = false, bool includeMyListingInDailyQuickLook = false,
-			bool authorizeLogInAs = false, string googleSyncEnabledStartDate = null, bool? exchangeAutoSyncEnabled = null)
+			string primaryEmail = null, string primaryPhone = null, string mobilePhone = null, string websiteName = null,
+			string profileImageUrl = null, string profileRoundelImageUrl = null, decimal? salesGoal = null,
+			decimal? rentalsGoal = null, double? salesCommissionGoal = null, double? rentalsCommissionGoal = null,
+			bool followUpSms = false, bool followUpEmail = false, bool followUpCalendar = false,
+			bool includeMyListingInDailyQuickLook = false, bool authorizeLogInAs = false,
+			string googleSyncEnabledStartDate = null, bool? exchangeAutoSyncEnabled = null,
+			string agentTitle = "", string agentLogo = "", string bio = "", string address1 = "", string address2 = "",
+			string country = "", string state = "", string city = "", string neighborhood = "", string zip = "",
+			string officePhone = "", string homePhone = "", string fax = "", string secondaryEmail = "",
+			IList<ProfileVideo> videos = null, string youtubeUrl = "", string vimeoUrl = "", string pinterestUrl = "", int? utcOffsetMinutes = null)
 		{
+			var videosInfo = Mapper.Map<List<ProfileVideoInfo>>(videos);
 			return await _accountDAL.UpdateApplicationUserAsync(email,
-						string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password), facebookUrl, twitterUrl,
-						idNotificationPreference, linkedInUrl, realtorProfileUrl, authenticationToken,
-						googleSyncEnabled, googleSyncAccessToken, googleSyncExpirationDate, googleSyncRefreshToken,
-						exchangeSyncEnabled, exchangeSyncAccessToken, exchangeSyncExpirationDate,
-						exchangeSyncRefreshToken, exchangeServerSyncEnabled, exchangeServerEmail, exchangeServerLogin,
-						string.IsNullOrEmpty(exchangeServerPassword) ? null : _encryptor.EncryptString(exchangeServerPassword),
-						exchangeServer, leadRoutingEnabled, instagramUrl, contactEmail, contactMobile, contactWebsite,
-						profileImageUrl, profileRoundelImageUrl,
-						salesGoal, rentalsGoal, salesCommissionGoal, rentalsCommissionGoal,
-						followUpSms, followUpEmail, followUpCalendar, includeMyListingInDailyQuickLook,
-						authorizeLogInAs, googleSyncEnabledStartDate, exchangeAutoSyncEnabled) > 0;
+				string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password), facebookUrl, twitterUrl,
+				idNotificationPreference, linkedInUrl, realtorProfileUrl, authenticationToken, googleSyncEnabled,
+				googleSyncAccessToken, googleSyncExpirationDate, googleSyncRefreshToken, exchangeSyncEnabled,
+				exchangeSyncAccessToken, exchangeSyncExpirationDate, exchangeSyncRefreshToken,
+				exchangeServerSyncEnabled, exchangeServerEmail, exchangeServerLogin,
+				string.IsNullOrEmpty(exchangeServerPassword) ? null : _encryptor.EncryptString(exchangeServerPassword),
+				exchangeServer, leadRoutingEnabled, instagramUrl, primaryEmail, primaryPhone, mobilePhone, websiteName,
+				profileImageUrl, profileRoundelImageUrl, salesGoal, rentalsGoal, salesCommissionGoal,
+				rentalsCommissionGoal, followUpSms, followUpEmail, followUpCalendar, includeMyListingInDailyQuickLook,
+				authorizeLogInAs, googleSyncEnabledStartDate, exchangeAutoSyncEnabled,
+				agentTitle, agentLogo, bio, address1, address2, country, state, city, neighborhood, zip, officePhone,
+				homePhone, fax, secondaryEmail, videosInfo, youtubeUrl, vimeoUrl, pinterestUrl, utcOffsetMinutes) > 0;
 		}
 
 		public async Task<bool> SetHelpVisibility(bool confluenceHelpEnabled)
@@ -277,7 +301,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _accountDAL.GetAgentsByAccountDataAsync(idAccount, user.IdAccountGroup, user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
+			var result = await _accountDAL.GetAgentsByAccountDataAsync(idAccount, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
 
 			var agents = Mapper.Map<IEnumerable<Agent>>(result.Item1).OrderBy(a => a.AgentName);
 
@@ -288,7 +312,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _accountDAL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(idAccount, idAgent, user.IdAccountGroup, user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
+			var result = await _accountDAL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(idAccount, idAgent, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
 
 			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
@@ -297,7 +321,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _accountDAL.GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(idAccount, user.IdAccountGroup, user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
+			var result = await _accountDAL.GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(idAccount, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
 
 			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
@@ -376,6 +400,18 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return agents;
 		}
 
+		public async Task<Dictionary<string, string>> GetBulkAgentEmailByIdAgentAsync(List<string> idAgents)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var idAgentsInfo = idAgents.Select(
+				idAgent => new StringValueInfo {Value = !string.IsNullOrWhiteSpace(idAgent) ? idAgent : user.CurrentContext.IdAgent}
+			).ToList().Distinct().ToList();
+
+			var result = await _accountDAL.GetAgentsDetailsByIdsAsync(user.Website.IdWebsite, idAgentsInfo);
+
+			return (Mapper.Map<IEnumerable<Agent>>(result)).ToDictionary(item => item.IdAgent, item => item.AgentEmail??user.Email);
+		}
+
 		public async Task<string> GetAgentEmailByIdAgentAsync(string idAgent)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -385,7 +421,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				{
 					new StringValueInfo
 					{
-						Value = !string.IsNullOrWhiteSpace(idAgent) ? idAgent : user.IdAgent
+						Value = !string.IsNullOrWhiteSpace(idAgent) ? idAgent : user.CurrentContext.IdAgent
 					}
 				});
 
@@ -449,12 +485,14 @@ namespace Gabriels.CRM.BusinessLayer.Account
 																		string searchTerm,
 																		int? idRole,
 																		int? idUserStatus,
+																		int? idCompany, 
+																		int? idOffice,
 																		string orderBy,
 																		bool? orderAscending)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _accountDAL.GetUsersAsync(user.CurrentContext.IdAppUserContext, recordsFrom, recordsTo, searchTerm, idRole, idUserStatus, orderBy, orderAscending);
+			var result = await _accountDAL.GetUsersAsync(user.CurrentContext.IdAppUserContext, recordsFrom, recordsTo, searchTerm, idRole, idUserStatus, idCompany, idOffice, orderBy, orderAscending);
 
 			return new Tuple<IEnumerable<User>, int>(Mapper.Map<IEnumerable<User>>(result.Item1), result.Item2);
 		}
@@ -554,6 +592,12 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return null;
 		}
 
+		public async Task<bool> UpdateBulkUserStatusAsync(IEnumerable<IntValue> idAppUsers, bool activate)
+		{
+			var currentUser = _applicationUserProvider.GetApplicationUser();
+			return await _accountDAL.UpdateBulkUserStatusAsync(currentUser.CurrentContext.IdAppUserContext, Mapper.Map<IEnumerable<IntValueInfo>>(idAppUsers?.ToList() ?? new List<IntValue>()), activate) > 0;
+		}
+
 		internal async Task<bool> SendUserConfirmationEmail(int idAppUserContext, string username, string userEmail,
 			string userPassword, bool isSignUp = true, string templateHeaderLogo = "", string hostName = "")
 		{
@@ -600,10 +644,19 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return $"https://{appUser.Website.VelocityWebsiteUrl}/login_with_email/{token}";
 		}
 
-		public string GetAuthenticationTokenFromLoginFromEmailToken(string token)
+		public string GetAuthenticationTokenFromEncryptedToken(string token)
 		{
 			var decryptedParts = _decryptor.DecryptString(token).Split('|');
 			return decryptedParts[0];
+		}
+
+		public int? GetIdAppUserFromEncryptedToken(string token)
+		{
+			var decryptedParts = _decryptor.DecryptString(token).Split('|');
+			int idAppUser;
+			return decryptedParts.Length > 1 && int.TryParse(decryptedParts[1], out idAppUser)
+				? idAppUser
+				: (int?) null;
 		}
 
 		public bool IsValidLoginFromEmailToken(string token)
@@ -644,16 +697,16 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		public async Task<string> GetEmailFromResetLinkAsync(string resetPasswordToken)
 			=> string.IsNullOrWhiteSpace(resetPasswordToken)
 				? string.Empty
-				: await _accountDAL.GetEmailFromResetLinkAsync(resetPasswordToken);
+				: await _accountDAL.GetEmailFromLinkAsync(resetPasswordToken);
 
-		public async Task<bool> IsValidResetLinkFromEmailAsync(string resetPasswordToken)
+		public async Task<bool> IsValidLinkFromEmailAsync(string token)
 		{
-			if (string.IsNullOrWhiteSpace(resetPasswordToken))
+			if (string.IsNullOrWhiteSpace(token))
 			{
 				return false;
 			}
 
-			var email = await _accountDAL.GetEmailFromResetLinkAsync(resetPasswordToken);
+			var email = await _accountDAL.GetEmailFromLinkAsync(token);
 			return !string.IsNullOrWhiteSpace(email) && email.Contains("@");
 		}
 
@@ -707,10 +760,13 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		}
 
 		private async Task SaveResetPasswordRequestAsync(string email, string resetPasswordToken)
-			=> await _accountDAL.SaveResetPasswordRequestAsync(email, resetPasswordToken);
+			=> await _accountDAL.AddTokenRequestAsync(email, resetPasswordToken, "Reset Password");
 
-		private string GetResetPasswordToken(ApplicationUser appUser) 
-			=> _encryptor.EncryptString($"{appUser.Token}|{DateTime.UtcNow}");
+		private string GetResetPasswordToken(ApplicationUser appUser)
+		=> _encryptor.EncryptString($"{appUser.Token}|{DateTime.UtcNow}");
+
+		private string CreateUserToken(ApplicationUser appUser) 
+			=> _encryptor.EncryptString($"{appUser.Token}|{appUser.IdAppUser}|{DateTime.UtcNow}");
 
 		private string GetResetPasswordUrl(string websiteUrl, string resetPasswordToken) 
 			=> $"https://{websiteUrl}/reset_password_from_email/{resetPasswordToken}";
@@ -736,5 +792,146 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		}
 
 		#endregion Forgot Password Logic
+
+		public async Task<string> GetTempAuthenticationTokenAsync(int idAppUserPassed)
+		{
+			if (!_authorizationManager.IsUserAuthorized(PermissionKey.ManageUsers))
+				return null;
+
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _accountDAL.GetTempAuthenticationTokenAsync(idAppUserPassed, user.Token);
+		}
+
+		public async Task<Dictionary<string, object>> GetRenderContextAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var result = await _accountDAL.GetRenderContextAsync(user.CurrentContext.IdAppUserContext);
+			return new Dictionary<string, object>(result);
+		}
+
+		public async Task<SSOCredentials> GetSSOLoginCredentialsAsync(SSOProvider ssoProvider)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			if (ssoProvider == SSOProvider.CloudCMA)
+				return new SSOCredentials
+				{
+					IsValid = true,
+					EmailAddress = user.Email
+				};
+
+			var result = await _accountDAL.GetSSOLoginCredentialsAsync((int)ssoProvider, user.Token);
+			var ssoCredentials = Mapper.Map<SSOCredentials>(result);
+
+			List<string> loginData = new List<string>();
+			switch (ssoProvider)
+			{
+				case SSOProvider.XpressDocs:
+					{
+						loginData.AddRange(new List<string>
+											   {
+												   ssoCredentials.CompanyID,
+												   ssoCredentials.OfficeID,
+												   ssoCredentials.UId,
+												   ssoCredentials.LastName,
+												   ssoCredentials.EmailAddress,
+												   ssoCredentials.OfficeName,
+												   ssoCredentials.OfficeAddress1,
+												   ssoCredentials.OfficeCity,
+												   ssoCredentials.OfficeState,
+												   ssoCredentials.OfficeZip,
+												   ssoCredentials.OfficeCountry
+											   });
+						break;
+					}
+				case SSOProvider.ToolkitCMA:
+					{
+
+						loginData.AddRange(new List<string>
+						{
+							ssoCredentials.CompanyID,
+							ssoCredentials.Login,
+							ssoCredentials.UserID,
+							ssoCredentials.FirstName,
+							ssoCredentials.LastName,
+							ssoCredentials.EmailAddress
+						});
+						break;
+					}
+				case SSOProvider.ListHub:
+					{
+						loginData.AddRange(new List<string> { ssoCredentials.UserID });
+						break;
+					}
+				case SSOProvider.DotLoop:
+					{
+						loginData.AddRange(new List<string> {
+							ssoCredentials.UserID,
+							ssoCredentials.EmailAddress,
+							ssoCredentials.FirstName,
+							ssoCredentials.LastName });
+						break;
+					}
+				case SSOProvider.CloudCMA:
+					{
+						loginData.AddRange(new List<string> { ssoCredentials.EmailAddress });
+						break;
+					}
+				case SSOProvider.OLR:
+					{
+						//if null the credentials are invalid
+						loginData.AddRange(new List<string> { ssoCredentials.OLRAgentId });
+						break;
+					}
+
+			}
+
+			if (loginData.Count == 0 || loginData.Where(String.IsNullOrEmpty).ToList().Any())
+			{
+				ssoCredentials.IsValid = false;
+			}
+
+			return ssoCredentials;
+		}
+		
+		public async Task<Agent> GetAgentByIdMLSOrEmailAsync(string idMLS, string email)
+		{
+			var result = await _accountDAL.GetAgentByIdMLSOrEmailAsync(idMLS, email);
+
+			return Mapper.Map<Agent>(result);
+		}
+
+		public async Task<bool> SendEmailConfirmationNotification(ApplicationUser appUser, ConfigPaymentType paymentType)
+		{
+			var userToken = CreateUserToken(appUser);
+
+			await _accountDAL.AddTokenRequestAsync(appUser.Email, userToken, "Email Confirmation");
+
+			appUser.Contexts = await _authorizationBL.GetApplicationUserContextsAsync(appUser.IdAppUser);
+			appUser.CurrentContext = appUser.Contexts.FirstOrDefault(ctx => ctx.IsDefault);
+			appUser.Website = await GetAccountWebsiteInfoAsync(appUser.CurrentContext?.IdAccountGroup ?? -1,
+				appUser.CurrentContext?.IdAccount ?? -1);
+
+			var renderData = new Dictionary<string, object>
+			{
+				{"Message", new { appUser.Email }},
+				{"name", $"{appUser.FirstName} {appUser.LastName}"},
+				{"packageName", $"{paymentType.DisplayName}"},
+				{"emailConfirmationUrl", $"https://{appUser.Website.VelocityWebsiteUrl}/email_confirmation/{paymentType.PackageType}/{userToken}"}
+			};
+
+			var notificationData = new JSSerializer().Serialize(renderData);
+
+			var emailSent = await AddEmailNotificationAsync(
+				appUser.CurrentContext?.IdAppUserContext ?? -1,
+				(int) NotificationType.SignUpNotification,
+				notificationData);
+
+			if (!emailSent)
+			{
+				ExceptionLogger.LogException(new CRMException("The email confirmation was not sent."));
+			}
+
+			return emailSent;
+		}
 	}
 }

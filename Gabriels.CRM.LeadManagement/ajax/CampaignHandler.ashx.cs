@@ -7,7 +7,6 @@ using Gabriels.CRM.BusinessLayer.Entities.ListingSearch;
 using Gabriels.CRM.BusinessLayer.ListingSearch;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.ModuleContainer;
@@ -16,19 +15,17 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.Campaigns;
 
 namespace LeadManagement.ajax
 {
+	using Gabriels.CRM.Common.Entities.Enums;
+
 	public class CampaignHandler : AjaxHandler
 	{
 		private const string UpdateCampaignScheduledDateTime = "UpdateCampaignScheduledDateTime";
 		private const string UpdateDripEmailStatus = "UpdateDripEmailStatus";
 		private const string GetQueueDripEmailPending = "GetQueueDripEmailPending";
 		internal const string ViewAll = "ViewAll";
-		private const string GetWorkflows = "GetWorkflows";
-		private const string GetWorkflowById = "GetWorkflowById";
-		private const string GetWorkflowTasks = "GetWorkflowTasks";
 		private const string Detail = "Detail";
 		private const string GetMassEmailRecipientGroups = "GetMassEmailReciepientGroups";
 		private const string GetCampaignEmails = "GetCampaignEmails";
@@ -49,6 +46,7 @@ namespace LeadManagement.ajax
 		private const string UpdateListingSearchFilters = "UpdateListingSearchFilters";
 		private const string ResetListingSearch = "ResetListingSearch";
 		private const string GetListingSearchCampaignsByIdContact = "GetListingSearchCampaignsByIdContact";
+		private const string GetCampaignEmailCountSentTodayByUser = "GetCampaignEmailCountSentTodayByUser";
 
 
 		public ICampaignBL CampaignBL { get; set; }
@@ -56,7 +54,7 @@ namespace LeadManagement.ajax
 		public IListingSearchFilters ListingSearchFiltersBL { get; set; }
 		public IListingSearchTemplatesBL ListingSearchTemplatesBL { get; set; }
 		public IContactsByIdCampaignSearcher ListingSearchContactsBL { get; set; }
-		public IListingSearchBL ListingSearchBL { get; set; }		
+		public IListingSearchBL ListingSearchBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -66,7 +64,7 @@ namespace LeadManagement.ajax
 			var type = CampaignType.ListingSearch;
 			try
 			{
-				type = (CampaignType) ActionParameters.GetInt("campaigntype");
+				type = (CampaignType)ActionParameters.GetInt("campaigntype");
 			}
 			catch (Exception)
 			{
@@ -76,244 +74,207 @@ namespace LeadManagement.ajax
 			switch (action)
 			{
 				case UpdateCampaignScheduledDateTime:
-				{
-					if (AuthorizationManager.IsUserAuthorized(PermissionKey.UpdateCampaignScheduledDateTime))
 					{
-						var scheduledDateTime = ActionParameters.GetDateTimeOrNull("scheduledDateTime");
-						if (scheduledDateTime != null)
+						if (AuthorizationManager.IsUserAuthorized(PermissionKey.UpdateCampaignScheduledDateTime))
 						{
-							status = await CampaignBL.UpdateCampaignScheduledDateTimeAsync(
-								ActionParameters.GetInt("idCampaign"), scheduledDateTime.Value);
+							var scheduledDateTime = ActionParameters.GetDateTimeOrNull("scheduledDateTime");
+							if (scheduledDateTime != null)
+							{
+								status = await CampaignBL.UpdateCampaignScheduledDateTimeAsync(
+									ActionParameters.GetInt("idCampaign"), scheduledDateTime.Value);
+							}
 						}
-					}
 
-					return new ProcessActionResult
-					{
-						Status = status
-					};
-				}
+						return new ProcessActionResult
+						{
+							Status = status
+						};
+					}
 
 				case UpdateDripEmailStatus:
-				{
-					var processStatus = Convert.ToInt32(ActionParameters.GetInt("ProcessStatus"));
-					var statusApproved = CampaignController.UpdateDripEmailStatus(
-						ActionParameters.GetInt("IdDripEmail"),
-						processStatus);
-					return new ProcessActionResult
 					{
-						Status = statusApproved
-					};
-				}
+						var processStatus = Convert.ToInt32(ActionParameters.GetInt("ProcessStatus"));
+						var statusApproved = await CampaignBL.UpdateDripEmailStatusAsync(
+							ActionParameters.GetInt("IdDripEmail"),
+							processStatus);
+						return new ProcessActionResult
+						{
+							Status = statusApproved
+						};
+					}
 
 				case GetQueueDripEmailPending:
-				{
-					var id = ActionParameters.GetInt("idcampaign");
-					var queueDripEmailPending = CampaignController.GetQueueDripEmailPending(id);
-					return new ProcessActionResult
 					{
-						Status = queueDripEmailPending != null,
-						Data = new {queueDripEmail = queueDripEmailPending}
-					};
-				}
+						var id = ActionParameters.GetInt("idcampaign");
+						var queueDripEmailPending = await CampaignBL.GetQueueDripEmailPendingAsync(id);
+						return new ProcessActionResult
+						{
+							Status = queueDripEmailPending != null,
+							Data = new { queueDripEmail = queueDripEmailPending }
+						};
+					}
 
 				case ViewAll:
-				{
-					switch (type)
 					{
-						case CampaignType.ListingSearch:
+						switch (type)
 						{
-							var searches = CampaignController.GetListingSearches();
-							searches.ForEach(search =>
-							{
-								search.SerializedFilters = ListingSearchFiltersBL.ToJson(
-									search.SerializedFilters);
-							});
-							return new ProcessActionResult
-							{
-								Status = true,
-								Data = new {campaigns = searches}
-							};
-						}
-						case CampaignType.MassEmail:
-						{
-							var recordsFrom = ActionParameters.GetIntOrNull("from") ?? 0;
-							var recordsTo = ActionParameters.GetIntOrNull("to") ?? 10;
-							var showActive = ActionParameters.GetString("showActive"); //default value is null
-							var searchTeam = ActionParameters.GetString("searchTerm"); //default value is null
-							var orderBy = ActionParameters.GetString("orderBy") ?? "DateCreated";
-							var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
-
-							var massEmails = CampaignController.GetMassEmailCampaign(
-								recordsFrom, recordsTo, showActive, searchTeam, orderBy, orderAscending);
-
-							return new ProcessActionResult
-							{
-								Status = true,
-								Data = new
+							case CampaignType.ListingSearch:
 								{
-									campaigns = massEmails.Item1, 
-									TotalResults = massEmails.Item2
+									var searches = (await CampaignBL.GetListingSearchesAsync()).ToList();
+									searches.ForEach(search =>
+									{
+										search.SerializedFilters = ListingSearchFiltersBL.ToJson(
+											search.SerializedFilters);
+									});
+									return new ProcessActionResult
+									{
+										Status = true,
+										Data = new { campaigns = searches.ToArray() }
+									};
 								}
-							};
-						}
+							case CampaignType.MassEmail:
+								{
+									var recordsFrom = ActionParameters.GetIntOrNull("from") ?? 0;
+									var recordsTo = ActionParameters.GetIntOrNull("to") ?? 10;
+									var showActive = ActionParameters.GetString("showActive"); //default value is null
+									var searchTeam = ActionParameters.GetString("searchTerm"); //default value is null
+									var orderBy = ActionParameters.GetString("orderBy") ?? "DateCreated";
+									var orderAscending = ActionParameters.GetBoolOrNull("orderAscending") ?? false;
 
-						case CampaignType.DripMarketing:
-						{
-							var dripMarkCampaigns = CampaignController.GetDripMarketingCampaigns();
-							return new ProcessActionResult
-							{
-								Status = true,
-								Data = new {campaigns = dripMarkCampaigns}
-							};
-						}
+									var massEmails = await CampaignBL.GetMassEmailCampaignAsync(
+										recordsFrom, recordsTo, showActive, searchTeam, orderBy, orderAscending);
 
-						default:
-						{
-							throw new Exception($"Action implementation is missing for {action} and type {type}.");
+									return new ProcessActionResult
+									{
+										Status = true,
+										Data = new
+										{
+											campaigns = massEmails.Item1,
+											TotalResults = massEmails.Item2
+										}
+									};
+								}
+
+							case CampaignType.DripMarketing:
+								{
+									var dripMarkCampaigns = await CampaignBL.GetDripMarketingCampaignsAsync();
+									return new ProcessActionResult
+									{
+										Status = true,
+										Data = new { campaigns = dripMarkCampaigns }
+									};
+								}
+
+							default:
+								{
+									throw new Exception($"Action implementation is missing for {action} and type {type}.");
+								}
 						}
 					}
-				}
 
-				case GetWorkflows:
-				{
-					var idCampaignType = ActionParameters.GetInt("type") > 0
-						? ActionParameters.GetInt("type")
-						: (int) CampaignType.DripMarketing;
-					var workflowList = CampaignController.GetDripMarketingWorkflows(idCampaignType);
-					return new ProcessActionResult
-					{
-						Status = true,
-						Data = new {workflows = workflowList}
-					};
-				}
-
-				case GetWorkflowById:
-				{
-					var idDripMarketingWorkflow = ActionParameters.GetInt("id");
-					var workflow = CampaignController.GetDripMarketingWorkflowById(idDripMarketingWorkflow);
-					return new ProcessActionResult
-					{
-						Status = workflow != null,
-						Data = new {workflow}
-					};
-				}
-
-				case GetWorkflowTasks:
-				{
-					var idDripMarketingWorkflow = ActionParameters.GetInt("id");
-					var workflowTaskList = CampaignController.GetDripMarketingWorkflowTasks(
-						idDripMarketingWorkflow);
-					return new ProcessActionResult
-					{
-						Status = true,
-						Data = new {workflowTasks = workflowTaskList}
-					};
-				}
 
 				case Detail:
-				{
-					var listingSearch = CampaignController.GetListingSearchById(
-						ActionParameters.GetInt("idcampaign"));
-					if (listingSearch != null)
 					{
-						listingSearch.SerializedFilters = ListingSearchFiltersBL.ToJson(
-							listingSearch.SerializedFilters);
-						return new ProcessActionResult
+						var listingSearch = await CampaignBL.GetListingSearchByIdAsync(
+							ActionParameters.GetInt("idcampaign"));
+						if (listingSearch != null)
 						{
-							Status = true,
-							Data = new {campaign = listingSearch}
-						};
-					}
-					else
-					{
-						return new ProcessActionResult
+							listingSearch.SerializedFilters = ListingSearchFiltersBL.ToJson(
+								listingSearch.SerializedFilters);
+							return new ProcessActionResult
+							{
+								Status = true,
+								Data = new { campaign = listingSearch }
+							};
+						}
+						else
 						{
-							Status = false,
-							Data = null
-						};
+							return new ProcessActionResult
+							{
+								Status = false,
+								Data = null
+							};
+						}
 					}
-				}
 
 				case GetMassEmailRecipientGroups:
-				{
-					var campaign = CampaignController.GetMassEmailRecipientGroups(
-						ActionParameters.GetInt("idcampaign"));
-					if (campaign != null)
 					{
-						if (!string.IsNullOrEmpty(campaign.IdContacts))
+						var campaign = await CampaignBL.GetMassEmailRecipientGroupsAsync(
+							ActionParameters.GetInt("idcampaign"));
+						if (campaign != null)
 						{
-							var contactsResult = await ContactSearcher.SearchContactsAsync(
-								idContacts: campaign.IdContacts);
-							var contacts = contactsResult.ToList();
-							var contactsInfo = contacts.Where(
-									contact => campaign.IdContacts.Split(',').Contains(
-										Convert.ToString(contact.IdContact))).Select(
-									selectedContact => !string.IsNullOrEmpty(selectedContact.FirstName) ||
-														!string.IsNullOrEmpty(selectedContact.LastName)
-										? new KeyValuePair<int, string>(
-											selectedContact.IdContact,
-											StringFormatters.JoinStrings(new[]
-												{selectedContact.FirstName, selectedContact.LastName}))
-										: new KeyValuePair<int, string>(selectedContact.IdContact, "Email"))
-								.ToList();
-							campaign.ContactsInfo = contactsInfo;
-						}
+							if (!string.IsNullOrEmpty(campaign.IdContacts))
+							{
+								var contactsResult = await ContactSearcher.SearchContactsAsync(
+									idContacts: campaign.IdContacts);
+								var contacts = contactsResult.ToList();
+								var contactsInfo = contacts.Where(
+										contact => campaign.IdContacts.Split(',').Contains(
+											Convert.ToString(contact.IdContact))).Select(
+										selectedContact => !string.IsNullOrEmpty(selectedContact.FirstName) ||
+															!string.IsNullOrEmpty(selectedContact.LastName)
+											? new KeyValuePair<int, string>(
+												selectedContact.IdContact,
+												StringFormatters.JoinStrings(new[]
+													{selectedContact.FirstName, selectedContact.LastName}))
+											: new KeyValuePair<int, string>(selectedContact.IdContact, "Email"))
+									.ToList();
+								campaign.ContactsInfo = contactsInfo;
+							}
 
-						return new ProcessActionResult
+							return new ProcessActionResult
+							{
+								Status = true,
+								Data = new { groups = campaign }
+							};
+						}
+						else
 						{
-							Status = true,
-							Data = new {groups = campaign}
-						};
+							return new ProcessActionResult
+							{
+								Status = false,
+								Data = null
+							};
+						}
 					}
-					else
-					{
-						return new ProcessActionResult
-						{
-							Status = false,
-							Data = null
-						};
-					}
-				}
 
 				case GetCampaignEmails:
-				{
-					var id = ActionParameters.GetInt("idcampaign");
-					var idContact = ActionParameters.GetInt("idContact");
-					var campaign = CampaignController.GetListingSearchById(ActionParameters.GetInt("idcampaign"));
-					if (campaign != null)
 					{
-						campaign.SerializedFilters = ListingSearchFiltersBL.ToJson(campaign.SerializedFilters);
-						var data = CampaignController.GetCampaignEmails(id, idContact);
-						var impressions = CampaignController.GetCampaignEmailImpressions(id, idContact);
+						var id = ActionParameters.GetInt("idcampaign");
+						var idContact = ActionParameters.GetInt("idContact");
+						var campaign = await CampaignBL.GetListingSearchByIdAsync(ActionParameters.GetInt("idcampaign"));
+						if (campaign != null)
+						{
+							campaign.SerializedFilters = ListingSearchFiltersBL.ToJson(campaign.SerializedFilters);
+							var data = await CampaignBL.GetCampaignEmailsAsync(id, idContact);
+							var impressions = await CampaignBL.GetCampaignEmailImpressionsAsync(id, idContact);
 
-						var impressionsData = impressions.OfType<DataRow>().ToList();
-						var campaignEmails = new List<object>();
-						var lstRows = data.OfType<DataRow>().ToList();
-						var ids = lstRows.Select(row => Convert.ToInt32(row["IdCampaignEmail"])).Distinct()
+							var campaignEmails = new List<object>();
+							var ids = data.Select(row => row.IdCampaignEmail).Distinct()
 							.ToList();
 
-						foreach (var i in ids)
-						{
-							try
+							foreach (var i in ids)
 							{
-								var campaignListingImpressions = new List<ListingImpressions>();
-								var rows = lstRows.Where(r => Convert.ToInt32(r["IdCampaignEmail"]) == i).ToList();
-								var timezoneBL = Container.Resolve<ITimeZoneBL>();
-
 								try
 								{
-									campaignListingImpressions = impressionsData.Where(
-										r => Convert.ToInt32(r["IdCampaignEmail"]) == i &&
-											Convert.ToInt32(r["ValidationStatus"]) == 10 &&
-											Convert.ToString(r["ClickThroughURL"])
+									var campaignListingImpressions = new List<ListingImpressions>();
+									var rows = data.Where(r => r.IdCampaignEmail == i).ToList();
+									var timezoneBL = Container.Resolve<ITimeZoneBL>();
+
+									try
+									{
+										campaignListingImpressions = impressions.Where(
+										r => r.IdCampaignEmail == i &&
+											Convert.ToInt32(r.ValidationStatus) == 10 &&
+											Convert.ToString(r.ClickThroughURL)
 												//take only records for corresponding IdCampaignEmail
 												.IndexOf("/id/", StringComparison.Ordinal) > -1).Select(
 										m => new ListingImpressions
 										{
-											IdRecord = Convert.ToString(m["ClickThroughURL"])
-												.Split(new[] {"/id/"}, StringSplitOptions.None)[1],
+											IdRecord = Convert.ToString(m.ClickThroughURL)
+												.Split(new[] { "/id/" }, StringSplitOptions.None)[1],
 											DateLogged = timezoneBL.ConvertDateTimeToString(
-												timezoneBL.ConvertToLocalDateTime(m["DateLogged"],
+												timezoneBL.ConvertToLocalDateTime(m.DateLogged,
 													AuthenticationManager.CurrentUser.UTCOffsetMinutes))
 										}).GroupBy(
 										//create listingImpressions object
@@ -326,133 +287,124 @@ namespace LeadManagement.ajax
 												g.Select(d => d.DateLogged).ToArray())
 											//join the dates each listing was clicked by ,
 										}).ToList();
+									}
+									catch (Exception)
+									{
+										//
+									}
+
+									var campaignEmail = new
+									{
+										IdCampaignEmail = i,
+										DateCreated = rows.FirstOrDefault() == null ? "" : timezoneBL.ConvertDateTimeToString(
+														timezoneBL.ConvertToLocalDateTime(rows.FirstOrDefault().DateCreated,
+															AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ??
+													string.Empty,
+										IdRecords = rows.FirstOrDefault() == null ? "" : rows.FirstOrDefault().IdRecord,
+										Status = rows.FirstOrDefault() == null ? "" : Enum.GetName(typeof(ValidationStatus), Convert.ToInt32(rows.FirstOrDefault().ValidationStatus)),
+										DateValidated = rows.FirstOrDefault() == null ? "" : timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(rows.FirstOrDefault().DateValidated,
+																AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
+										ValidationGuid = rows.FirstOrDefault() == null ? "" : Convert.ToString(rows.FirstOrDefault().ValidationGuid),
+										Listings = new List<object>()
+									};
+
+									var listing = rows.Select(row => new CampaignEmailListing
+									{
+										IdRecord = Convert.ToString(row.IdRecord),
+										Title = string.IsNullOrEmpty(row.Title) ? "" : Convert.ToString(row.Title),
+										SeoUrl =
+											$"http://{currentUser.Website.WebsiteUrl}/id/{Convert.ToString(row.IdRecord)}",
+										Thumbnail = string.IsNullOrEmpty(row.PropertyThumbnail) ? "" : Convert.ToString(row.PropertyThumbnail),
+										DateLogged = campaignListingImpressions.Where(listingImpressions =>
+												listingImpressions.IdRecord == Convert.ToString(row.IdRecord))
+											.Select(selectedListingImpressions =>
+												string.IsNullOrEmpty(selectedListingImpressions.DateLogged)
+													? new[] { string.Empty }
+													: selectedListingImpressions.DateLogged.Split(','))
+											.FirstOrDefault()
+									});
+
+									campaignEmail.Listings.AddRange(listing);
+									campaignEmails.Add(campaignEmail);
 								}
 								catch (Exception)
 								{
 									//
 								}
-
-								var campaignEmail = new
-								{
-									IdCampaignEmail = i,
-									DateCreated = timezoneBL.ConvertDateTimeToString(
-													timezoneBL.ConvertToLocalDateTime(rows[0]["DateCreated"],
-														AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ??
-												string.Empty,
-									IdRecords = rows[0].Table.Columns.Contains("IdRecords")
-										? Convert.ToString(rows[0]["IdRecords"])
-										: string.Empty,
-									Status = rows[0].Table.Columns.Contains("ValidationStatus")
-										? Enum.GetName(typeof(ValidationStatus),
-											Convert.ToInt32(rows[0]["ValidationStatus"]))
-										: string.Empty,
-									DateValidated = timezoneBL.ConvertDateTimeToString(
-														timezoneBL.ConvertToLocalDateTime(rows[0]["DateValidated"],
-															AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ??
-													string.Empty,
-									ValidationGuid = rows[0].Table.Columns.Contains("ValidationGuid")
-										? Convert.ToString(rows[0]["ValidationGuid"])
-										: string.Empty,
-									Listings = new List<object>()
-								};
-
-								var listing = rows.Select(row => new CampaignEmailListing
-								{
-									IdRecord = Convert.ToString(row["IdRecord"]),
-									Title = Convert.ToString(row["Title"]),
-									SeoUrl =
-										$"http://{currentUser.Website.WebsiteUrl}/id/{Convert.ToString(row["IdRecord"])}",
-									Thumbnail = Convert.ToString(row["PropertyThumbnail"]),
-									DateLogged = campaignListingImpressions.Where(listingImpressions =>
-											listingImpressions.IdRecord == Convert.ToString(row["IdRecord"]))
-										.Select(selectedListingImpressions =>
-											string.IsNullOrEmpty(selectedListingImpressions.DateLogged)
-												? new[] {string.Empty}
-												: selectedListingImpressions.DateLogged.Split(','))
-										.FirstOrDefault()
-								});
-
-								campaignEmail.Listings.AddRange(listing);
-								campaignEmails.Add(campaignEmail);
 							}
-							catch (Exception)
+
+							return new ProcessActionResult
 							{
-								//
-							}
+								Status = true,
+								Data = new { campaignEmails = campaignEmails.ToArray() }
+							};
 						}
+						else
+						{
+							return new ProcessActionResult
+							{
+								Status = false,
+								Data = null
+							};
+						}
+					}
+
+				case AddLeadCampaign:
+					{
+						var idCampaign = -1;
+						var serializedFilters = string.IsNullOrEmpty(ActionParameters.GetString("filters"))
+							? "{}"
+							: ActionParameters.GetString("filters");
+
+						var idContacts = (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("IdContact", "[]"),
+														typeof(List<IntValue>)) ?? new List<IntValue>();
+
+						var xmlFilters = ListingSearchFiltersBL.ToXml(serializedFilters);
+
+						if (!string.IsNullOrEmpty(xmlFilters)) //no errors
+						{
+							idCampaign = await ListingSearchBL.AddLeadCampaignAsync(
+								currentUser.CurrentContext.IdAppUserContext,
+								currentUser.CurrentContext.IdAccountGroup,
+								currentUser.IdUser,
+								ActionParameters.GetString("Name"),
+								idContacts,
+								ActionParameters.GetInt("Frequency"),
+								ActionParameters.GetInt("IdTemplate"),
+								ActionParameters.GetInt("IdAlertType"),
+								xmlFilters,
+								ActionParameters.GetBoolOrNull("active"));
+						}
+
+						var stat = idCampaign > 0;
+						return new ProcessActionResult
+						{
+							Status = stat,
+							Message = stat
+								? string.Empty
+								: "Error Adding Campaign",
+							Data = new { IdCampaign = idCampaign }
+						};
+					}
+
+				case GetContactsByIdCampaign:
+					{
+						var idCampaign = ActionParameters.GetInt("IdCampaign");
+
+						var contacts = ShouldMockData
+							? new List<LeadSuggestResult>(Builder<LeadSuggestResult>.CreateListOfSize(10).Build())
+							: await ListingSearchContactsBL.GetAsync(idCampaign);
 
 						return new ProcessActionResult
 						{
 							Status = true,
-							Data = new {campaignEmails = campaignEmails.ToArray()}
+							Data = new { contacts }
 						};
+
 					}
-					else
-					{
-						return new ProcessActionResult
-						{
-							Status = false,
-							Data = null
-						};
-					}
-				}
-
-				case AddLeadCampaign:
-				{
-					var idCampaign = -1;
-					var serializedFilters = string.IsNullOrEmpty(ActionParameters.GetString("filters"))
-						? "{}"
-						: ActionParameters.GetString("filters");
-
-					var idContacts = (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("IdContact", "[]"),
-													typeof(List<IntValue>)) ?? new List<IntValue>();
-
-					var xmlFilters = ListingSearchFiltersBL.ToXml(serializedFilters);
-
-					if (!string.IsNullOrEmpty(xmlFilters)) //no errors
-					{
-						idCampaign = CampaignController.AddLeadCampaign(
-							currentUser.CurrentContext.IdAppUserContext,
-							currentUser.IdAccountGroup,
-							currentUser.IdUser,
-							ActionParameters.GetString("Name"),
-							idContacts,
-							ActionParameters.GetInt("Frequency"),
-							ActionParameters.GetInt("IdTemplate"),
-							ActionParameters.GetInt("IdAlertType"),
-							xmlFilters,
-							ActionParameters.GetBoolorNull("active"));
-					}
-
-					var stat = idCampaign > 0;
-					return new ProcessActionResult
-					{
-						Status = stat,
-						Message = stat
-							? string.Empty
-							: "Error Adding Campaign",
-						Data = new {IdCampaign = idCampaign}
-					};
-				}
-
-				case GetContactsByIdCampaign:
-				{
-					var idCampaign = ActionParameters.GetInt("IdCampaign");
-
-						var contacts = ShouldMockData
-							? new List<LeadSuggestResult>(Builder<LeadSuggestResult>.CreateListOfSize(10).Build())
-							: await ListingSearchContactsBL.GetAsync(idCampaign);												
-
-					return new ProcessActionResult
-					{
-						Status = true,
-						Data = new { contacts }
-					};
-
-				}
 
 				case UpdateListingSearchStatus:
-				{
+					{
 						var idCampaign = ActionParameters.GetInt("IdCampaign");
 						var active = ActionParameters.GetBool("Active");
 
@@ -464,33 +416,33 @@ namespace LeadManagement.ajax
 						};
 
 					}
-					
+
 				case UpdateListingSearchFilters:
-				{
-					var idCampaign = ActionParameters.GetInt("IdCampaign");
-					var filters = ActionParameters.GetString("filters");
-					var updateStatus = false;
-
-					if (!string.IsNullOrEmpty(filters))
 					{
-						var xmlFilters = ListingSearchFiltersBL.ToXml(
-							ActionParameters.GetString("filters"));
-						if (!string.IsNullOrEmpty(xmlFilters)) //no error
+						var idCampaign = ActionParameters.GetInt("IdCampaign");
+						var filters = ActionParameters.GetString("filters");
+						var updateStatus = false;
+
+						if (!string.IsNullOrEmpty(filters))
 						{
-							updateStatus = await ListingSearchBL.UpdateListingSearchFiltersAsync(idCampaign, xmlFilters);
+							var xmlFilters = ListingSearchFiltersBL.ToXml(
+								ActionParameters.GetString("filters"));
+							if (!string.IsNullOrEmpty(xmlFilters)) //no error
+							{
+								updateStatus = await ListingSearchBL.UpdateListingSearchFiltersAsync(idCampaign, xmlFilters);
+							}
+
 						}
-						
-					}						
 
-					return new ProcessActionResult
-					{
-						Status = updateStatus
-					};
+						return new ProcessActionResult
+						{
+							Status = updateStatus
+						};
 
-				}
+					}
 
 				case ResetListingSearch:
-				{
+					{
 						var idCampaign = ActionParameters.GetInt("IdCampaign");
 						var reset = ActionParameters.GetBool("reset");
 
@@ -501,10 +453,10 @@ namespace LeadManagement.ajax
 							Status = resetresult
 						};
 
-				}
+					}
 
 				case GetListingSearchTemplates:
-				{
+					{
 						var idAlertType = ActionParameters.GetIntOrNull("idAlertType");
 
 						var templates = ShouldMockData
@@ -520,46 +472,47 @@ namespace LeadManagement.ajax
 					}
 
 				case AddDripMarketingCampaign:
-				{
-					var dripType = ActionParameters.Exists("type")
-						? ActionParameters.GetInt("type")
-						: (int) CampaignType.DripMarketing;
-
-					int idContact = ActionParameters.GetInt("idcontact");
-
-					status = CampaignController.AddDripMarketingCampaign(idContact,
-						ActionParameters.GetInt("dripmarketingworkflow"),
-						ActionParameters.GetString("StartDate"),
-						ActionParameters.GetString("IdListing"),
-						dripType);
-
-					List<Gabriels.CRM.BusinessLayer.Entities.Campaigns.DripMarketingCampaign> dripMarketing = null;
-					if (status)
 					{
-						if (dripType == (int) CampaignType.DripMarketing)
+						var dripType = ActionParameters.Exists("type")
+							? ActionParameters.GetInt("type")
+							: (int)CampaignType.DripMarketing;
+
+						int idContact = ActionParameters.GetInt("idcontact");
+
+						status = await CampaignBL.AddDripMarketingCampaignAsync(
+							idContact,
+							ActionParameters.GetInt("dripmarketingworkflow"),
+							ActionParameters.GetString("StartDate"),
+							ActionParameters.GetString("IdListing"),
+							dripType);
+
+						List<Gabriels.CRM.BusinessLayer.Entities.Campaigns.DripMarketingCampaign> dripMarketing = null;
+						if (status)
 						{
-							dripMarketing = (await CampaignBL.GetDripMarketingCampaignsByIdContactAsync(
-								idContact)).ToList();
-						}
-						else if (dripType == (int) CampaignType.ListingDripWorkflow)
-						{
-							dripMarketing = (await CampaignBL.GetDripMarketingCampaignsByIdListingAsync(
-								ActionParameters.GetString("IdListing"))).ToList();
+							if (dripType == (int)CampaignType.DripMarketing)
+							{
+								dripMarketing = (await CampaignBL.GetDripMarketingCampaignsByIdContactAsync(
+									idContact)).ToList();
 							}
+							else if (dripType == (int)CampaignType.ListingDripWorkflow)
+							{
+								dripMarketing = (await CampaignBL.GetDripMarketingCampaignsByIdListingAsync(
+									ActionParameters.GetString("IdListing"))).ToList();
+							}
+						}
+
+						return new ProcessActionResult
+						{
+							Status = status,
+							Message = status
+								? string.Empty
+								: "Error Adding Campaign",
+							Data = new { DripCampaigns = status ? dripMarketing : null }
+						};
 					}
 
-					return new ProcessActionResult
-					{
-						Status = status,
-						Message = status
-							? string.Empty
-							: "Error Adding Campaign",
-						Data = new {DripCampaigns = status ? dripMarketing : null}
-					};
-				}
-							
 				case GetListingSearchCampaignsByIdContact:
-				{
+					{
 						var idContact = ActionParameters.GetInt("IdContact");
 						var result = await CampaignBL.GetListingSearchCampaignsByIdContactAsync(idContact);
 						return new ProcessActionResult
@@ -569,183 +522,138 @@ namespace LeadManagement.ajax
 						};
 
 
-				}
+					}
 				case AddDripMarketingCampaignRecipients:
-				{
-					var idCampaignType = ActionParameters.Exists("type")
-						? ActionParameters.GetInt("type")
-						: (int) CampaignType.DripMarketing;
-					var idContacts = ActionParameters.GetString("idcontacts");
-
-					if (!string.IsNullOrEmpty(idContacts))
 					{
-						var contacts = idContacts.Split(new[] {','}, StringSplitOptions.RemoveEmptyEntries);
-						foreach (var idContact in contacts)
+						var idCampaignType = ActionParameters.Exists("type")
+							? ActionParameters.GetInt("type")
+							: (int)CampaignType.DripMarketing;
+						var idContacts = ActionParameters.GetString("idcontacts");
+
+						if (!string.IsNullOrEmpty(idContacts))
 						{
-							status = CampaignController.AddDripMarketingCampaign(Convert.ToInt32(idContact),
-								ActionParameters.GetInt("dripmarketingworkflow"),
-								ActionParameters.GetString("StartDate"),
-								ActionParameters.GetString("IdListing"),
-								idCampaignType);
+							var contacts = idContacts.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+							foreach (var idContact in contacts)
+							{
+								status = await CampaignBL.AddDripMarketingCampaignAsync(
+									Convert.ToInt32(idContact),
+									ActionParameters.GetInt("dripmarketingworkflow"),
+									ActionParameters.GetString("StartDate"),
+									ActionParameters.GetString("IdListing"),
+									idCampaignType);
+							}
+
+							return new ProcessActionResult
+							{
+								Status = status,
+								Message = status
+									? string.Empty
+									: "Error Adding Some of the selected recipients"
+							};
 						}
+						else
+						{
+							return new ProcessActionResult
+							{
+								Status = false,
+								Message = "Error Adding Recipients"
+							};
+						}
+					}
+
+				case UpdateDripMarketingCampaign:
+					{
+						status = await CampaignBL.UpdateDripMarketingCampaignAsync(
+							ActionParameters.GetInt("IdDripEmail"),
+							ActionParameters.GetString("Subject"),
+							ActionParameters.GetString("Body"),
+							ActionParameters.GetString("ProcessStatus"));
+
+						return new ProcessActionResult
+						{
+							Status = status,
+							Message = status ? string.Empty : "Error Updating Campaign"
+						};
+					}
+
+
+
+				case UpdateCampaignStatus:
+					{
+						var campaignTypeId = ActionParameters.GetInt("campaigntype");
+						var campaignType = Enum.IsDefined(typeof(CampaignType), campaignTypeId)
+							? (CampaignType)campaignTypeId
+							: CampaignType.ListingSearch;
+
+						status = await CampaignBL.UpdateCampaignStatusAsync(
+							ActionParameters.GetInt("idcampaign"),
+							ActionParameters.GetBool("status"));
+						return new ProcessActionResult
+						{
+							Status = status,
+							Message = status
+								? "Campaign status has been updated successfully"
+								: "Error Updating Campaign Status"
+						};
+					}
+
+				case DeleteListingSearchCampaign:
+					{
+						status = await ListingSearchBL.DeleteListingSearchCampaignAsync(
+							currentUser.CurrentContext.IdAppUserContext,
+							ActionParameters.GetInt("idcampaign"),
+							currentUser.IdUser //question what is the meaning of IdAgent and CreatedBy???
+						);
+						return new ProcessActionResult
+						{
+							Status = status,
+							Message = status
+								? "Campaign  have been deleted successfully"
+								: "Error Deleting Campaign"
+						};
+					}
+
+				case UpdateListingSearchCampaign:
+					{
+
+						var idContacts = (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("IdContact", "[]"),
+															typeof(List<IntValue>)) ?? new List<IntValue>();
+
+
+						status = await ListingSearchBL.UpdateListingSearchCampaignAsync(
+							currentUser.IdAppUser,
+							currentUser.CurrentContext.IdAccountGroup,
+							ActionParameters.GetInt("idcampaign"),
+							currentUser.IdUser, //question what is the meaning of IdAgent and CreatedBy???
+							ActionParameters.GetString("Name"),
+							idContacts,
+							ActionParameters.GetIntOrNull("Frequency"),
+							ActionParameters.GetIntOrNull("IdAlertType"),
+							ActionParameters.GetIntOrNull("IdTemplate"));
 
 						return new ProcessActionResult
 						{
 							Status = status,
 							Message = status
-								? string.Empty
-								: "Error Adding Some of the selected recipients"
+								? "Campaign  have been updated successfully"
+								: "Error Updating Campaign"
 						};
 					}
-					else
+				case GetCampaignEmailCountSentTodayByUser:
 					{
 						return new ProcessActionResult
 						{
-							Status = false,
-							Message = "Error Adding Recipients"
+							Status = true,
+							Data = new
+							{
+								totalEmailSentToday = await CampaignBL.GetCampaignEmailCountSentTodayByUserAsync()
+							}
 						};
 					}
-				}
-
-				case UpdateDripMarketingCampaign:
-				{
-					status = CampaignController.UpdateDripMarketingCampaign(
-						ActionParameters.GetInt("IdDripEmail"),
-						ActionParameters.GetString("Subject"),
-						ActionParameters.GetString("Body"),
-						ActionParameters.GetString("ProcessStatus"));
-
-					return new ProcessActionResult
-					{
-						Status = status,
-						Message = status ? string.Empty : "Error Updating Campaign"
-					};
-				}
-
-				case CreateDripMarketingWorkflow:
-				{
-					var idDripMarketingWorkflow = CampaignController.CreateDripMarketingWorkflow(
-						ActionParameters.GetString("Name"),
-						ActionParameters.GetString("Description"),
-						ActionParameters.GetIntOrNull("IdDripMarketingWorkflow"),
-						fixedDate: ActionParameters.Exists("FixedDate")
-							? ActionParameters.GetString("FixedDate")
-							: "N");
-					var success = idDripMarketingWorkflow > 0;
-
-					return new ProcessActionResult
-					{
-						Status = success,
-						Data = new {id = idDripMarketingWorkflow},
-						Message = success ? "Success Creating Drip Workflow" : "Error Creating Drip Workflow"
-					};
-				}
-
-				case UpdateDripMarketingWorkflow:
-				{
-					var updateDripWorkflowStatus = CampaignController.UpdateDripMarketingWorkflow(
-						ActionParameters.GetInt("IdDripMarketingWorkflow"),
-						ActionParameters.GetString("Name"),
-						ActionParameters.GetString("Description"),
-						ActionParameters.Exists("FixedDate")
-							? (ActionParameters.GetString("FixedDate") == "Y" ? 'Y' : 'N')
-							: 'N');
-
-					return new ProcessActionResult
-					{
-						Status = updateDripWorkflowStatus,
-						Message = updateDripWorkflowStatus
-							? "Success Updating Drip Workflow"
-							: "Error Updating Drip Workflow"
-					};
-				}
-
-				case UpdateCampaignStatus:
-				{
-					var campaignTypeId = ActionParameters.GetInt("campaigntype");
-					var campaignType = Enum.IsDefined(typeof(CampaignType), campaignTypeId)
-						? (CampaignType) campaignTypeId
-						: CampaignType.ListingSearch;
-
-					status = CampaignController.UpdateCampaignStatus(
-						ActionParameters.GetInt("idcampaign"),
-						campaignType,
-						ActionParameters.GetBool("status"));
-					return new ProcessActionResult
-					{
-						Status = status,
-						Message = status
-							? "Campaign status has been updated successfully"
-							: "Error Updating Campaign Status"
-					};
-				}
-
-				case RemoveWorkflowTask:
-				{
-					status = CampaignController.RemoveWorkflowTask(ActionParameters.GetInt("idTask"),
-						ActionParameters.GetInt("idWorkflow"));
-					return new ProcessActionResult
-					{
-						Status = status, Message = status ? string.Empty : "Error removing task", Data = null
-					};
-				}
-
-				case RemoveWorkflow:
-				{
-					status = CampaignController.RemoveWorkflow(ActionParameters.GetInt("idWorkflow"));
-					return new ProcessActionResult
-					{
-						Status = status, Message = status ? string.Empty : "Error removing workflow", Data = null
-					};
-				}
-
-				case DeleteListingSearchCampaign:
-				{
-					status = CampaignController.DeleteListingSearchCampaign(
-						currentUser.CurrentContext.IdAppUserContext,
-						ActionParameters.GetInt("idcampaign"),
-						currentUser.IdUser //question what is the meaning of IdAgent and CreatedBy???
-					);
-					return new ProcessActionResult
-					{
-						Status = status,
-						Message = status
-							? "Campaign  have been deleted successfully"
-							: "Error Deleting Campaign"
-					};
-				}
-
-				case UpdateListingSearchCampaign:
-				{
-					
-					var idContacts = (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("IdContact", "[]"),
-														typeof(List<IntValue>)) ?? new List<IntValue>();
-					
-
-					status = CampaignController.UpdateListingSearchCampaign(
-						currentUser.IdAppUser,
-						currentUser.IdAccountGroup,
-						ActionParameters.GetInt("idcampaign"),
-						currentUser.IdUser, //question what is the meaning of IdAgent and CreatedBy???
-						ActionParameters.GetString("Name"),
-						idContacts,
-						ActionParameters.GetIntOrNull("Frequency"),
-						ActionParameters.GetIntOrNull("IdAlertType"),
-						ActionParameters.GetIntOrNull("IdTemplate"));
-
-					return new ProcessActionResult
-					{
-						Status = status,
-						Message = status
-							? "Campaign  have been updated successfully"
-							: "Error Updating Campaign"
-					};
-				}
-
 				default:
-				{
-					throw new Exception($"Action implementation is missing for {action}.");
-				}
+					{
+						throw new Exception($"Action implementation is missing for {action}.");
+					}
 			}
 		}
 	}

@@ -1,5 +1,5 @@
 ﻿using System;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Entities.Enums;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.DataMiddleware
 {

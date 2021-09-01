@@ -891,8 +891,8 @@ namespace Gabriels.CRM.LeadManagement
         {
             var currentUser = AuthenticationManager.CurrentUser;
 
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
+            int IdAccount = currentUser.CurrentContext.IdAccount;
+            int IdAccountGroup = currentUser.CurrentContext.IdAccountGroup;
             List<AppUserInfo> users = new List<AppUserInfo>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -1261,7 +1261,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("usp_AOD_AutomaticReassign   Error [{1}]", strSqlProcedureLog), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("usp_AOD_AutomaticReassign   Error [{0}]", strSqlProcedureLog), ex));
 
             }
             return false;

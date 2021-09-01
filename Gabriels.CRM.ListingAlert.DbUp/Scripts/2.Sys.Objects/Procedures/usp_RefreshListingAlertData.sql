@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_RefreshListingAlertData') IS NOT NULL
-	DROP PROCEDURE usp_RefreshListingAlertData
-GO
-
-CREATE PROCEDURE [dbo].[usp_RefreshListingAlertData]
+CREATE OR ALTER PROCEDURE [dbo].[usp_RefreshListingAlertData]
 AS
 BEGIN
 	SELECT *
@@ -621,6 +617,20 @@ BEGIN
 		AND ISNULL(RegionIdWebsite, '') <> ''
 	WHERE B.Idwebsite IS NULL
 
+	TRUNCATE TABLE ListingAlert_Data_ListingCount_ByListingAlertType
+
+	INSERT INTO ListingAlert_Data_ListingCount_ByListingAlertType (
+		IdCampaign
+		,ListingAlertType
+		,ListingCount
+		)
+	SELECT IdCampaign
+		,ListingAlertType
+		,Count(*)
+	FROM ListingAlert_Data
+	GROUP BY IdCampaign
+		,ListingAlertType
+
 	EXEC usp_LogMessage 'Daily Refresh'
 		,'CRM Alerts'
 		,'Alerts Data Refresh Completed';
@@ -628,6 +638,5 @@ END
 GO
 
 GRANT EXEC
-	ON usp_RefreshListingAlertData
-	TO crm
-GO
+	ON [dbo].usp_RefreshListingAlertData
+	TO [crm]

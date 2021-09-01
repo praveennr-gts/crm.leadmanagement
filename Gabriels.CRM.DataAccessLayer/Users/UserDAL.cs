@@ -1,0 +1,57 @@
+﻿using Gabriels.CRM.DataAccessLayer.Base;
+using Gabriels.CRM.DataAccessLayer.Entities.Account;
+using Gabriels.CRM.DataAccessLayer.Entities.Users;
+using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
+using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
+using Gabriels.CRM.DataAccessLayerContracts.Users;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace Gabriels.CRM.DataAccessLayer.Users
+{
+	class UserDAL : BaseDataAccessLayer, IUserDAL
+	{
+		public UserDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider)
+		{
+		}
+
+		public async Task<IEnumerable<PaymentInfo>> GetAppUserRecurringPaymentsAsync(int idAppUser)
+		{
+			return await QueryAsync<PaymentInfo>("usp_CRM_GetAppUserRecurringPayments", new
+			{
+				IdAppUser = idAppUser
+			});
+		}
+
+		public async Task<IEnumerable<PaymentInfo>> GetMyActiveSubscriptionsAsync(int idAppUser)
+		{
+			return await QueryAsync<PaymentInfo>("usp_CRM_GetActiveSubscriptionsByIdAppUser", new
+			{
+				IdAppUser = idAppUser
+			});
+		}
+
+		public async Task<ApplicationUserInfo> RegisterCityHomesUserAsync(int? idAgent, string name, string email, string password, string phone)
+		{
+			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_RegisterCityHomesUser", new 
+			{
+				IdAgent = idAgent,
+				Name = name,
+				Email = email,
+				Password = password,
+				Phone = phone
+			});
+		}
+
+		public async Task<int> SetCityHomesUserActiveAsync(int idAppUser)
+		{
+			return await ExecuteAsync("usp_Admin_SetCityHomesUserActive", new { IdAppUser = idAppUser });
+		}
+
+		public async Task<int> CheckAppUserIsActive(int idAppUser)
+		{
+			return await QueryFirstOrDefaultAsync<int>("usp_CRM_CheckAppUserIsActive", new { IdAppUser = idAppUser });
+		}
+	}
+}

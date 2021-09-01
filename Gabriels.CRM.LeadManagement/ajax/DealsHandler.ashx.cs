@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Testimonials;
+using Gabriels.CRM.BusinessLayer.Entities.Testimonials;
 
 namespace LeadManagement.ajax
 {
@@ -25,6 +27,7 @@ namespace LeadManagement.ajax
 		private const string ResendTestimonial = "ResendTestimonial";
 
 		public IDealsBL DealsBL { get; set; }
+		public ITestimonialBL TestimonialBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -61,7 +64,7 @@ namespace LeadManagement.ajax
 					var recordsTo = ActionParameters.GetIntOrNull("to");
 					var searchTerm = ActionParameters.GetString("SearchTerm");
 					var orderBy = ActionParameters.GetString("OrderBy");
-					var orderAscending = ActionParameters.GetBoolorNull("OrderAscending");
+					var orderAscending = ActionParameters.GetBoolOrNull("OrderAscending");
 					var idDealStatus = ActionParameters.GetIntOrNull("IdDealStatus");
 					var idDealType = ActionParameters.GetIntOrNull("IdDealType");
 					var startDate = ActionParameters.GetDateTimeOrNull("startDate");
@@ -96,11 +99,11 @@ namespace LeadManagement.ajax
 				{
 					var idDeal = ActionParameters.GetInt("IdDeal");
 					var idTestimonial = ActionParameters.GetInt("IdTestimonial");
-					status = TestimonialController.ResendTestimonial(idTestimonial);
+					status = await TestimonialBL.ResendTestimonialAsync(idTestimonial);
 					var testimonial = new Testimonial();
 					if (status)
 					{
-						var testimonials = TestimonialController.GetTestimonials(idDeal);
+						var testimonials = (await TestimonialBL.GetTestimonialsAsync(idDeal)).ToList();
 						if (testimonials.Count > 0)
 						{
 							testimonial = testimonials.FirstOrDefault(test => test.IdTestimonial == idTestimonial);
@@ -121,11 +124,11 @@ namespace LeadManagement.ajax
 				case RequestTestimonial:
 				{
 					var idDeal = ActionParameters.GetInt("IdDeal");
-					var idTestimonial = TestimonialController.RequestTestimonial(idDeal);
+					var idTestimonial = await TestimonialBL.RequestTestimonialAsync(idDeal);
 					var testimonial = new Testimonial();
 					if (idTestimonial > 0)
 					{
-						var testimonials = TestimonialController.GetTestimonials(idDeal);
+						var testimonials = (await TestimonialBL.GetTestimonialsAsync(idDeal)).ToList();
 						if (testimonials.Count > 0)
 						{
 							testimonial = testimonials.FirstOrDefault(test => test.IdTestimonial == idTestimonial);
@@ -145,7 +148,7 @@ namespace LeadManagement.ajax
 
 				case GetTestimonial:
 				{
-					var testimonials = TestimonialController.GetTestimonials(ActionParameters.GetInt("IdDeal"));
+					var testimonials = (await TestimonialBL.GetTestimonialsAsync(ActionParameters.GetInt("IdDeal"))).ToList(); 
 					var testimonial = new Testimonial();
 					if (testimonials.Count > 0)
 					{

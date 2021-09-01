@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Constants;
+using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
 using Gabriels.CRM.DataAccessLayer.Listings.Search;
 using Nest;
@@ -398,49 +398,53 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 				switch (filter)
 				{
 					case CustomFilter.OpenHousesPlus2Days:
-						{
-							query = query || new QueryContainerDescriptor<ListingESInfo>().DateRange(
-										term =>
-											term.Field(field => field.OpenHouses.First().From)
-												.GreaterThanOrEquals(today.ToString(DateTimeFormats.ESDateFormatString)))
-									&& new QueryContainerDescriptor<ListingESInfo>().DateRange(
-										term =>
-											term.Field(field => field.OpenHouses.First().To)
-														.LessThanOrEquals(today.AddDays(2)
-															.ToString(DateTimeFormats.ESDateFormatString)));
-							break;
-						}
+					{
+						query = query 
+								|| new QueryContainerDescriptor<ListingESInfo>().Nested(nested => nested.Path(path => path.OpenHouses)
+									.Query(q => q.Bool(b => b
+										.Must(must => must
+												.DateRange(term => term
+													.Field(field => field.OpenHouses.First().From)
+													.GreaterThanOrEquals(today.ToString(DateTimeFormats.ESDateFormatString))),
+											must => must
+												.DateRange(term => term
+													.Field(field => field.OpenHouses.First().To)
+													.LessThanOrEquals(today.AddDays(3).ToString(DateTimeFormats.ESDateFormatString)))))));
+						break;
+					}
 					case CustomFilter.NewListingsLast7Days:
-						{
-							query = query || new QueryContainerDescriptor<ListingESInfo>().DateRange(
-										term =>
-											term.Field(field => field.Meta.Date.Added)
-												.LessThanOrEquals(today.ToString(DateTimeFormats.ESDateFormatString))
-												.GreaterThanOrEquals(today.AddDays(-7).ToString(DateTimeFormats.ESDateFormatString)));
-							break;
-						}
+					{
+						query = query 
+								|| new QueryContainerDescriptor<ListingESInfo>()
+							        .DateRange(range => range
+								        .Field(field => field.Meta.Date.Added)
+								        .LessThanOrEquals(today.ToString(DateTimeFormats.ESDateFormatString))
+										.GreaterThanOrEquals(today.AddDays(-7).ToString(DateTimeFormats.ESDateFormatString)));
+						break;
+					}
 					case CustomFilter.PriceChangesLast60Days:
-						{
-							query = query || new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Flags.PriceChanged, true);
-							break;
-						}
+					{
+						query = query || new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Flags.PriceChanged, true);
+						break;
+					}
 					case CustomFilter.OpenHousesWeekend:
-						{
-							var daysUntilSaturday = ((int)DayOfWeek.Saturday - (int)today.DayOfWeek + 7) % 7;
-							var nextSaturday = today.AddDays(daysUntilSaturday);
+					{
+						var daysUntilSaturday = ((int) DayOfWeek.Saturday - (int) today.DayOfWeek) % 7;
+						var nextSaturday = today.AddDays(daysUntilSaturday);
 
-							query = query || new QueryContainerDescriptor<ListingESInfo>().DateRange(
-										term =>
-											term.Field(field => field.OpenHouses.First().From)
-												.GreaterThanOrEquals(
-													nextSaturday.ToString(DateTimeFormats.ESDateFormatString)))
-									&& new QueryContainerDescriptor<ListingESInfo>().DateRange(
-										term =>
-											term.Field(field => field.OpenHouses.First().To)
-												.LessThanOrEquals(today.AddDays(2)
-													.ToString(DateTimeFormats.ESDateFormatString)));
-							break;
-						}
+						query = query 
+						        || new QueryContainerDescriptor<ListingESInfo>().Nested(nested => nested.Path(path => path.OpenHouses)
+									.Query(q => q.Bool(b => b
+										.Must(must => must
+												.DateRange(term => term
+													.Field(field => field.OpenHouses.First().From)
+													.GreaterThanOrEquals(nextSaturday.ToString(DateTimeFormats.ESDateFormatString))),
+											must => must
+												.DateRange(term => term
+													.Field(field => field.OpenHouses.First().To)
+													.LessThanOrEquals(nextSaturday.AddDays(2).ToString(DateTimeFormats.ESDateFormatString)))))));
+						break;
+					}
 				}
 			}
 
