@@ -1,6 +1,6 @@
-﻿using Gabriels.CRM.BusinessLayer.Entities.Common;
-using Gabriels.CRM.DataAccessLayer.Base;
+﻿using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
@@ -30,7 +30,7 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 			return ExecuteAsync("usp_CRM_UpdateListingSearch_Status", new { IdAppUserContext = idAppUserContext, IdCampaign = idCampaign, Active = status });
 		}
 
-		public async Task<int> UpdateListingSearchCampaignAsync(int idAppUser, int idAccountGroup, int idCampaign, string idAgent, string name, List<IntValue> idContacts, int? frequency, int? idAlertType, int? idTemplate)
+		public async Task<int> UpdateListingSearchCampaignAsync(int idAppUser, int idAccountGroup, int idCampaign, string idAgent, string name, IEnumerable<IntValueInfo> idContacts, int? frequency, int? idAlertType, int? idTemplate)
 		{
 			return await ExecuteAsync("usp_CRM_UpdateCampaign_ListingSearch", new
 			{
@@ -55,7 +55,7 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 			});
 		}
 
-		public async Task<int> AddLeadCampaignAsync(int idAppUserContext, int idAccountGroup, string createdBy, string name, List<IntValue> idContacts, int frequency, int idTemplate, int idAlertType, string serializedSearchParameters, bool? active)
+		public async Task<int> AddLeadCampaignAsync(int idAppUserContext, int idAccountGroup, string createdBy, string name, IEnumerable<IntValueInfo> idContacts, int frequency, int idTemplate, int idAlertType, string serializedSearchParameters, bool? active)
 		{
 			var campaign = await QueryFirstOrDefaultAsync<CampaignInfo>("usp_CRM_CreateCampaign_ListingSearch", new
 			{
