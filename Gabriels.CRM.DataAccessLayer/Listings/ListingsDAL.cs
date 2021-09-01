@@ -876,7 +876,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			return queryContainer;
 		}
 
-		public async Task<int> EnhanceListingAsync(string idListing, string ipAddress, IEnumerable<TypeMultimediaInfo> multimedia, string commentsLong, string idAccount, int idAccountGroup)
+		public async Task<int> EnhanceListingAsync(string idListing, string ipAddress, IEnumerable<TypeMultimediaInfo> multimedia, string commentsLong, int idAccount, int idAccountGroup)
 		{
 			return await ExecuteAsync("usp_EnhanceListing_Multimedia", new
 			{

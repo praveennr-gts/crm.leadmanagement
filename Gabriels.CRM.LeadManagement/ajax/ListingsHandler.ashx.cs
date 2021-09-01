@@ -26,7 +26,7 @@ using System.Web;
 using System.Web.SessionState;
 using Gabriels.CRM.BusinessLayer.Listings.Expense;
 using Gabriels.CRM.BusinessLayer.Listings.Instructions;
-using Gabriels.CRM.BusinessLayer.Listings.MarketingRequest;
+using Gabriels.CRM.BusinessLayer.Listings.MarketingRequests;
 using Gabriels.CRM.BusinessLayer.Listings.Showings;
 using Gabriels.CRM.BusinessLayer.SSOUrlProvider;
 using Gabriels.CRM.Common.Entities.Configuration;

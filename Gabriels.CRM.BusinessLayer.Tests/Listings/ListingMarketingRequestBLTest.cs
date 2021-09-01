@@ -1,4 +1,4 @@
-﻿using Gabriels.CRM.BusinessLayer.Listings.MarketingRequest;
+﻿using Gabriels.CRM.BusinessLayer.Listings.MarketingRequests;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;

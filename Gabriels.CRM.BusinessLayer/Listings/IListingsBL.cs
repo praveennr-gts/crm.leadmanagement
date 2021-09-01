@@ -95,7 +95,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<IEnumerable<Showing>> GetShowingsAsync(string idListing);
 
-		Task<Instructions> GetInstructionsAsync(string idListing);
+		Task<Instruction> GetInstructionsAsync(string idListing);
 
 		Task<bool> UpdateInstructionsAsync(string idListing, char ifActive, char ifVacant, int idShowingInstructionOption, int idEntryInstructionOption, string instructionDetail, string note);
 

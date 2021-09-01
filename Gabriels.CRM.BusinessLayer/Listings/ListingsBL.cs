@@ -634,7 +634,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			var multimediaInfo = Mapper.Map<IEnumerable<TypeMultimediaInfo>>(multimedia);
 
-			var rowsAffected = await _listingsDAL.EnhanceListingAsync(idListing, ipAddress, multimediaInfo, commentsLong, idAccount, user.IdAccountGroup);
+			var rowsAffected = await _listingsDAL.EnhanceListingAsync(idListing, ipAddress, multimediaInfo, commentsLong, idAccount, user.CurrentContext.IdAccountGroup);
 
 			return (rowsAffected > -1);
 		}
@@ -692,7 +692,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		public async Task<IEnumerable<Showing>> GetAllShowingsAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var result = await _listingsDAL.GetAllShowingsAsync(user.IdAccount, user.IdAccountGroup, user.CurrentContext.IdAgent);
+			var result = await _listingsDAL.GetAllShowingsAsync(user.CurrentContext.IdAccount, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAgent);
 			var showings = Mapper.Map<IEnumerable<Showing>>(result);
 
 			foreach (Showing showing in showings)
@@ -729,10 +729,10 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return showings;
 		}
 
-		public async Task<Instructions> GetInstructionsAsync(string idListing)
+		public async Task<Instruction> GetInstructionsAsync(string idListing)
 		{
 			var result = await _listingsDAL.GetInstructionsAsync(idListing);
-			return Mapper.Map<Instructions>(result);
+			return Mapper.Map<Instruction>(result);
 		}
 
 		public async Task<bool> UpdateInstructionsAsync(string idListing, char ifActive, char ifVacant, int idShowingInstructionOption, int idEntryInstructionOption, string instructionDetail, string note)
