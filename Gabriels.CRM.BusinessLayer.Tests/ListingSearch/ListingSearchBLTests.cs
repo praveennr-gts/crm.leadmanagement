@@ -3,6 +3,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.ListingSearch;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.ListingSearch;
 using Moq;
 using NUnit.Framework;
@@ -96,7 +97,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ListingSearch
 			var listingSearchDAL = new Mock<IListingSearchDAL>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			listingSearchDAL.Setup(dal => dal.UpdateListingSearchCampaignAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<List<IntValue>>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()))
+			listingSearchDAL.Setup(dal => dal.UpdateListingSearchCampaignAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<IEnumerable<IntValueInfo>>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(1));
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
@@ -104,7 +105,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ListingSearch
 			var listingSearchBL = new ListingSearchBL(appUserProvider.Object, listingSearchDAL.Object);
 
 			//Act
-			var result = await listingSearchBL.UpdateListingSearchCampaignAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<List<IntValue>>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>());
+			var result = await listingSearchBL.UpdateListingSearchCampaignAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<IEnumerable<IntValue>>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>());
 
 			//Assert
 			Assert.IsTrue(result);
@@ -139,7 +140,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ListingSearch
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
 
-			listingSearchDAL.Setup(dal => dal.AddLeadCampaignAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<List<IntValue>>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
+			listingSearchDAL.Setup(dal => dal.AddLeadCampaignAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<IEnumerable<IntValueInfo>>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
 				.Returns(Task.FromResult(1));
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
@@ -147,7 +148,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ListingSearch
 			var listingSearchBL = new ListingSearchBL(appUserProvider.Object, listingSearchDAL.Object);
 
 			//Act
-			var result = await listingSearchBL.AddLeadCampaignAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<List<IntValue>>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>());
+			var result = await listingSearchBL.AddLeadCampaignAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<IEnumerable<IntValue>>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>());
 
 			//Assert
 			Assert.IsNotNull(result);

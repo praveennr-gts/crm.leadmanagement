@@ -1,18 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Gabriels.CRM.DataAccessLayer.Base;
+﻿using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Campaigns;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Campaign
 {
-	using Gabriels.CRM.BusinessLayer.Entities.Common;
 	using Gabriels.CRM.Common.Entities.Enums;
-	using Gabriels.CRM.DataAccessLayer.Utilities;
-	using System.Data;
 	using System.Linq;
 
 	class CampaignDAL : BaseDataAccessLayer, ICampaignDAL
