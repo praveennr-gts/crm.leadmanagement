@@ -43,9 +43,9 @@ namespace Gabriels.CRM.BusinessLayer.Users
 			return Mapper.Map<ApplicationUser>(result);
 		}
 
-		public async Task<bool> SetCityHomesUserActiveAsync(int idAppUser)
+		public async Task<bool> SetCityHomesUserActiveAsync(int idAppUser, string packageType)
 		{
-			return await _userDAL.SetCityHomesUserActiveAsync(idAppUser) > 0;
+			return await _userDAL.SetCityHomesUserActiveAsync(idAppUser, packageType) > 0;
 		}
 
 		public async Task<bool> CheckAppUserIsActive(int idAppUser)
