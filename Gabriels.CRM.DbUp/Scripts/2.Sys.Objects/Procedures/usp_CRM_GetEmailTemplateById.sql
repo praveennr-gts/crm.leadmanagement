@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_GetEmailTemplateById] @IdEmailTemplate INT
+CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_GetEmailTemplateById] @IdEmailTemplate INT
 	,@IdAppUserContext INT = NULL
 	,@IdAgents NVarCharTVP READONLY
 AS
@@ -101,10 +98,18 @@ BEGIN
 						(
 							CreatedBy = ISNULL(@IdAgent, '')
 							AND CEA.IdEmailTemplate IS NULL
+							AND (
+								a.IdAccount = @IdAccount
+								OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
+								)
 							)
 						OR (
 							CreatedBy = ISNULL(@IdAgent, CreatedBy)
 							AND a.IdEmailTemplateType = 26
+							AND (
+								a.IdAccount = @IdAccount
+								OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
+								)
 							)
 						OR (
 							(
@@ -139,16 +144,6 @@ BEGIN
 								OR CML.IsSharedGlobally = 1
 								)
 							)
-						OR (CEA.IdRole = @IdRole)
-						)
-					AND a.IdAccountGroup = @IdAccountGroup
-					AND (
-						a.IdAccount = @IdAccount
-						OR a.IdAccount = 0
-						OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
-						OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
-						OR @ListingDocumentSharing = 1
-						OR @CheckEnableCrossMarketing = 1
 						)
 					THEN 'Y'
 				WHEN @AuthenticationToken = '0E6350F5-A2BD-4746-8D56-B3D30A74FC78'
