@@ -5,37 +5,46 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_Admin_SetCityHomesUserActive] @IdAppUser INT
+	,@PackageType VARCHAR(30) = NULL
+
 AS
 BEGIN
+
 	UPDATE AppUser
-	SET Active = 'Y'
-	WHERE IdAppUser = @IdAppUser
+		SET Active = 'Y'
+		WHERE IdAppUser = @IdAppUser
 
 	INSERT INTO UserActivateDeactivateLogs (
 		IdAppuser
 		,Active
 		,LoggedDate
 		)
-	SELECT @IdAppuser
-		,'Y'
-		,GETDATE()
+		SELECT @IdAppuser
+			,'Y'
+			,GETDATE()
 
-	DECLARE @IdNotificationType INT
-		,@IdAppUserContext INT
+	IF @PackageType = 'Free'
+	BEGIN
 
-	SELECT @IdAppUserContext = IdAppUserContext
-	FROM vw_AppUser_AppUserContexts
-	WHERE IdAppUser = @IdAppUser
-		AND DefaultContext = 1
+		DECLARE @IdNotificationType INT
+			,@IdAppUserContext INT
 
-	SELECT @IdNotificationType = IdNotificationType
-	FROM NotificationType
-	WHERE [Description] = 'Post Purchase Welcome Email - Velocity CRM Notification'
+		SELECT @IdAppUserContext = IdAppUserContext
+			FROM vw_AppUser_AppUserContexts
+			WHERE IdAppUser = @IdAppUser
+				AND DefaultContext = 1
 
-	EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdNotificationType
-		,@Comments = 'Post Purchase Welcome Email - Velocity CRM Notification'
-		,@IdAppUserContext = @IdAppUserContext
-		,@NotificationData = '{}'
+		SELECT @IdNotificationType = IdNotificationType
+			FROM NotificationType
+			WHERE [Description] = 'Post Purchase Welcome Email - Velocity CRM Notification'
+
+		EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdNotificationType
+			,@Comments = 'Post Purchase Welcome Email - Velocity CRM Notification'
+			,@IdAppUserContext = @IdAppUserContext
+			,@NotificationData = '{}'
+
+	END
+
 END
 GO
 
