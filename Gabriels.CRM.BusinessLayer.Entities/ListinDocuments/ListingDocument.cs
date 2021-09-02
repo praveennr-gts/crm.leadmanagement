@@ -12,6 +12,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.ListinDocuments
 		public string DocumentName { get; set; }
 		public string DocumentContent { get; set; }
 		public string PreviewImageUrl { get; set; }
+		public string PublicAccessToken { get; set; }
 		public string DateCreated { get; set; }
 		public string CreatedBy { get; set; }
 		public string DateModified { get; set; }
