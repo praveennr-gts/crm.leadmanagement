@@ -1,15 +1,10 @@
-GO
-
 SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_RegisterCityHomesUser] @IdAgent VARCHAR(30) = NULL
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_RegisterCityHomesUser] @IdAgent VARCHAR(30) = NULL
 	,@Name VARCHAR(100)
 	,@Email VARCHAR(100)
 	,@Password VARCHAR(500)
@@ -26,7 +21,7 @@ BEGIN
 		,@AgentCount INT
 		,@IdRole INT
 		,@RoleName VARCHAR(100)
-
+	
 	IF NOT EXISTS (
 			SELECT TOP 1 1
 			FROM AppUser

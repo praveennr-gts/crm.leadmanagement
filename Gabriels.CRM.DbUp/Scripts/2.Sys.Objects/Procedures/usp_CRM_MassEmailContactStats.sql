@@ -4,12 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_MassEmailContactStats') IS NOT NULL
-	DROP PROCEDURE usp_CRM_MassEmailContactStats
-GO
+CREATE
+	OR
 
-CREATE PROCEDURE [dbo].[usp_CRM_MassEmailContactStats]
-	@IdCampaign INT
+ALTER PROCEDURE [dbo].[usp_CRM_MassEmailContactStats] @IdCampaign INT
 	,@IdAppUserContext INT
 	,@ClickThroughUrl VARCHAR(200) = NULL
 	,@ValidationStatus INT = NULL
@@ -29,14 +27,13 @@ BEGIN
 		,@ChildRole VARCHAR(100) = NULL
 		,@HasAccess BIT = 0
 		,@IsSecondaryOwners BIT = 0
-
 	DECLARE @ChildRoles TABLE (IdAgent NVARCHAR(50))
 
 	SELECT @IdAccount = A.IdAccount
 		,@IdAccountGroup = A.IdAccountGroup
 		,@AuthenticationToken = A.AuthenticationToken
 		,@IdAgent = CA.IdAgent
-		,@AccountHierarchy = A.AccountHierarchy		
+		,@AccountHierarchy = A.AccountHierarchy
 	FROM dbo.vw_AppUser_AppUserContexts A WITH (NOLOCK)
 	LEFT JOIN Cache_Agent CA WITH (NOLOCK) ON CA.IdAgent = A.IdAgent
 		AND CA.IdAccountGroup = A.IdAccountGroup
@@ -102,7 +99,7 @@ BEGIN
 	BEGIN
 		SET @HasAccess = 1
 	END
-	
+
 	SET @RecordsTo = ISNULL(@RecordsTo, @RecordsFrom + @MaxAllowedRecords - 1);
 
 	SELECT DISTINCT IdContact
@@ -156,12 +153,24 @@ BEGIN
 						,- 100
 						)
 					AND b.ValidationStatus = @ValidationStatus
+					AND ISNULL(b.DateSent, '') <> ''
+					)
+				THEN 1
+			WHEN (
+					@ValidationStatus = 2
+					AND b.IdCampaignEmail IN (
+						SELECT IdCampaignEmail
+						FROM dbo.CampaignEmail WITH (NOLOCK)
+						WHERE b.IdCampaign = @IdCampaign
+							AND ISNULL(b.DateSent, '') = ''
+						)
 					)
 				THEN 1
 			WHEN (
 					ISNULL(cast(@ValidationStatus AS VARCHAR), '') <> ''
 					AND @ValidationStatus <> 0
 					AND ci.ValidationStatus = @ValidationStatus
+					AND ISNULL(b.DateSent, '') <> ''
 					)
 				THEN 1
 			ELSE 0
@@ -175,7 +184,7 @@ BEGIN
 			ELSE 0
 			END
 
-	SELECT IdContact
+	SELECT DISTINCT IdContact
 		,Name
 		,Email
 		,Phone
@@ -195,5 +204,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_MassEmailContactStats
-	TO [crm]
+	ON [usp_CRM_MassEmailContactStats]
+	TO CRM
