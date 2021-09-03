@@ -1251,7 +1251,7 @@ BEGIN
 			,'{}'
 			,a.Comments
 			,a.IdNotificationEmail
-			,'https://' + P.DedicatedDomain
+			,'https://' + ISNULL(P.DedicatedDomain, P.InitialDedicatedDomain)
 		FROM Queue_EmailNotification a
 		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
 			AND b.DefaultContext = 1
