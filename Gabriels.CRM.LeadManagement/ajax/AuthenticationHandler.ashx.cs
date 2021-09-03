@@ -253,10 +253,12 @@ namespace LeadManagement.ajax
 							return null;
 						}
 
+						var packageType = (HttpContext.Current.Request.Params["packageType"] ?? "Free").Trim();
+
 						var appUserIsActive = await UserBL.CheckAppUserIsActive((int)idAppUser);
 						if (!appUserIsActive)
 						{
-							var userActivated = await UserBL.SetCityHomesUserActiveAsync((int)idAppUser);
+							var userActivated = await UserBL.SetCityHomesUserActiveAsync((int)idAppUser, packageType);
 							if (!userActivated)
 							{
 								await RenderPageAsync(HttpContext.Current,
@@ -281,7 +283,6 @@ namespace LeadManagement.ajax
 							return null;
 						}
 
-						var packageType = (HttpContext.Current.Request.Params["packageType"] ?? "Free").Trim();
 						HttpContext.Current.Response.Redirect(
 							$"{AuthenticationManager.DefaultEmailConfirmationPage}{packageType}", true);
 
