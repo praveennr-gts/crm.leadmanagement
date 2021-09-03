@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE  [dbo].[usp_CRM_CreateContact] @IdAgent VARCHAR(50)
+CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_CreateContact] @IdAgent VARCHAR(50)
 	,@IdAccount INT
 	,@IdAccountGroup INT
 	,@FirstName NVARCHAR(100)
@@ -108,7 +108,11 @@ BEGIN
 			,@FeatureConfiguration VARCHAR(MAX)
 			,@IdAppuser INT
 
-		SET @IdAppuser = (SELECT TOP 1 IdAppuser FROM vw_AppUser_AppUserContexts WHERE IdAppUserContext = @IdAppUserContext)
+		SET @IdAppuser = (
+				SELECT TOP 1 IdAppuser
+				FROM vw_AppUser_AppUserContexts
+				WHERE IdAppUserContext = @IdAppUserContext
+				)
 
 		SELECT @FeatureConfiguration = ISNULL(Configuration, '')
 		FROM dbo.Configuration_Feature WITH (NOLOCK)
@@ -894,11 +898,10 @@ BEGIN
 								,@Comments = 'Lead Assigned'
 								,@AddedInUI = 1
 					END
-				
+
 					EXEC usp_CRM_ContactListingAddressUpdate @IdContact
 						,@IdAccountGroup
 						,@IdWebsite
-				
 				END
 
 				DECLARE @BirthDate DATE
@@ -1130,6 +1133,31 @@ BEGIN
 						,@IdLead = @IdLead
 						,@Return = 0
 						,@IdContact = @IdContact
+
+					IF @IdAccountGroup = 618
+						AND @IdPurchaseType IN (
+							1
+							,2
+							)
+						DECLARE @IdDripMarketingWorkflow INT
+
+					SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
+					FROM DripMarketingWorkflow
+					WHERE NAME = 'Home Purchase or Rent/Lease'
+						AND IdAccountGroup = 618
+						AND [Status] = 10
+
+					SET @IdAgent = ISNULL(@IdAgent, '')
+
+					EXEC [usp_CRM_CreateCampaign_DripMarketing] @IdContact = @IdContact
+						,@IdDripMarketingWorkflow = @IdDripMarketingWorkflow
+						,@CreatedBy = @IdAgent
+						,@StartDate = @StartDate
+						,@IdListing = ''
+						,@IdCampaignType = 50
+						,@BCCAddress = NULL
+						,@IdAppUserContext = @IdAppUserContext
+						,@IdAgent = ''
 				END
 			END
 					--------------------------------------------------- 
@@ -1188,7 +1216,6 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
-
 GO
 
 GRANT EXEC
