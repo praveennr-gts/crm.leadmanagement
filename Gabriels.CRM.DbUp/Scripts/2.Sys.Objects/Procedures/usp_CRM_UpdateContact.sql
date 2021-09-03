@@ -512,7 +512,8 @@ BEGIN
 					INSERT INTO @DripMarketingWorkflowTask (IdDripMarketingWorkflowTask)
 					SELECT IdDripMarketingWorkflowTask
 					FROM CalendarEvent WITH (NOLOCK)
-					WHERE (IdContact = @IdContact)
+					WHERE (IdContact = @IdContact
+					       OR Idlead = @Idlead)
 						AND IdDripMarketingWorkflowTask IS NOT NULL
 						AND IdEventStatus = 10
 
@@ -541,7 +542,9 @@ BEGIN
 					SELECT IdCampaign
 					FROM Campaign A WITH (NOLOCK)
 					INNER JOIN @DripMarketingWorkflowName B ON B.Idlead = A.IdLead
-						AND IdAccountgroup = 618
+						AND A.IdAccountgroup = 618
+						AND A.[NAME] LIKE '%Home Purchase or Rent/Lease%'
+						AND A.Active ='Y'
 
 					UPDATE CalendarEvent
 					SET IdEventStatus = - 10
