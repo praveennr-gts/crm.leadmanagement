@@ -407,12 +407,37 @@ s have earned us a reputation as skilled property consultants with an effective 
 						THEN a.AgentPhoneMobile
 					ELSE b.ContactMobile
 					END
-				,AgentAddress = REPLACE(@AgentAddressHTML, '<br/>', '')
-				,AgentAddressStreet = @AgentAddressStreet
-				,AgentAddressCity = @AgentAddressCity
-				,AgentAddressState = @AgentAddressState
-				,AgentAddressZip = @AgentAddressZip
-				,AgentAddressCountry = @AgentAddressCountry
+				,AgentAddress = REPLACE(CASE 
+						WHEN ISNULL(@AgentAddressHTML, '') = ''
+							THEN REPLACE(REPLACE(ISNULL(ISNULL(ca.AccountAddress1, AA.Address1) + ' <br/>', '') + ISNULL(' ' + ISNULL(ca.AccountAddress2, AA.Address2) + ' <br/>', '') + dbo.udf_InitCap(ISNULL(ISNULL(ca.AccountAddressCity, AA.City) + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(ISNULL(ca.AccountAddressState, AA.STATE) + ' ', ' ')) + ISNULL(ISNULL(ca.AccountAddressZip, AA.zip), ''), ', ,', ','), ',.', '.')
+						ELSE @AgentAddressHTML
+						END, '<br/>', '')
+				,AgentAddressStreet = ISNULL(CASE 
+						WHEN ISNULL(@AgentAddressStreet, '') = ''
+							THEN REPLACE(ISNULL(ISNULL(ca.AccountAddress1, AA.Address1), '') + ISNULL(', ' + ISNULL(ca.AccountAddress2, AA.Address2) + ' ', ''), ',  ', '')
+						ELSE @AgentAddressStreet
+						END, '')
+				,AgentAddressCity = ISNULL(CASE 
+						WHEN ISNULL(@AgentAddressCity, '') = ''
+							THEN AA.City
+						ELSE @AgentAddressCity
+						END, '')
+				,AgentAddressState = ISNULL(CASE 
+						WHEN ISNULL(@AgentAddressState, '') = ''
+							THEN AA.STATE
+						ELSE @AgentAddressState
+						END, '')
+				,AgentAddressZip = ISNULL(CASE 
+						WHEN ISNULL(@AgentAddressZip, '') = ''
+							THEN AA.Zip
+						ELSE @AgentAddressZip
+						END, '')
+				,AgentAddressCountry = ISNULL(CASE 
+						WHEN ISNULL(@AgentAddressCountry, '') = ''
+							THEN AA.Country
+						ELSE @AgentAddressCountry
+						END, '')
+				
 				,AgentUrl = CASE 
 					WHEN dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount) IN (
 							887
@@ -607,6 +632,8 @@ s have earned us a reputation as skilled property consultants with an effective 
 			INNER JOIN dbo.Cache_ParentAccounts d WITH (NOLOCK) ON a.IdAccount = d.IdAccount
 				AND a.IdAccountGroup = d.IdAccountGroup
 			LEFT JOIN Cache_Websites_AccountHierarchy CWAH WITH (NOLOCK) ON a.IdWebsite = CWAH.IdWebsite
+			LEFT JOIN AppUser_Addresses AA ON AA.IdAppUser=b.IdAppUser
+            LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON ca.AccountAddressState = Us.[state]
 			WHERE a.IdAgent = @IdRecord
 				AND a.IdWebsite = @IdWebsite
 				AND a.IdWebsite <> 180
