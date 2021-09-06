@@ -1,17 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.DataAccessLayer.Base;
+﻿using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
-using Gabriels.CRM.DataAccessLayer.Entities.Templates;
 using Gabriels.CRM.DataAccessLayer.Entities.Sharing;
+using Gabriels.CRM.DataAccessLayer.Entities.Templates;
 using Gabriels.CRM.DataAccessLayer.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Sharing;
 using Gabriels.CRM.DataAccessLayerContracts.Templates;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Templates
 {
@@ -261,23 +260,25 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 		}
 
 		public async Task<IEnumerable<TemplateListingSectionInfo>> GetEmailTemplateListingSectionAsync()
-		{
-			return await QueryAsync<TemplateListingSectionInfo>("usp_Listing_GetEmailTemplateListingSection");
-		}
+			=> await QueryAsync<TemplateListingSectionInfo>("usp_Listing_GetEmailTemplateListingSection");
 
-		public async Task<List<KeyValuePair<string, int>>> GetEmailTemplateGroupsAsync(int idAccountGroup, int idAccount, string idAgent)
+		public async Task<List<KeyValuePair<string, int>>> GetEmailTemplateGroupsAsync(int idAccountGroup,
+			int idAccount, string idAgent)
 		{
-			List<KeyValuePair<string, int>> templateGroups = new List<KeyValuePair<string, int>>();
-			var result = await QueryAsync<EmailTemplateGroupInfo>("usp_CRM_GetEmailTemplateGroup", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount, IdAgent = idAgent });
-			var returnValue = result
-					.Select(item => new KeyValuePair<string, int>(item.Name, item.IdEmailTemplateGroup))
-					.ToList();
+			var result = await QueryAsync<EmailTemplateGroupInfo>("usp_CRM_GetEmailTemplateGroup", new
+			{
+				IdAccountGroup = idAccountGroup,
+				IdAccount = idAccount,
+				IdAgent = idAgent
+			});
+			var returnValue = result.Select(item => new KeyValuePair<string, int>(item.Name, item.IdEmailTemplateGroup))
+				.ToList();
 			return returnValue;
 		}
-		
+
 		public async Task<int> DeleteEmailTemplateAsync(int idEmailTemplate)
 		{
-			return await ExecuteAsync("usp_CRM_DeleteEmailTemplate", new { IdEmailTemplate = idEmailTemplate });
+			return await ExecuteAsync("usp_CRM_DeleteEmailTemplate", new {IdEmailTemplate = idEmailTemplate});
 		}
 	}
 }
