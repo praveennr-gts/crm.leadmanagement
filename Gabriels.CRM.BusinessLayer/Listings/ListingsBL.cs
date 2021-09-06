@@ -634,7 +634,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			var multimediaInfo = Mapper.Map<IEnumerable<TypeMultimediaInfo>>(multimedia);
 
-			var rowsAffected = await _listingsDAL.EnhanceListingAsync(idListing, ipAddress, multimediaInfo, commentsLong, idAccount, user.CurrentContext.IdAccountGroup);
+			var rowsAffected = await _listingEnhancementDAL.EnhanceListingAsync(idListing, ipAddress, multimediaInfo, commentsLong, idAccount, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAppUser);
 
 			return (rowsAffected > -1);
 		}
