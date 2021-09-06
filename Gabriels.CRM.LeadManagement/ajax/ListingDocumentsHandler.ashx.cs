@@ -54,7 +54,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var orderBy = ActionParameters.GetString("orderBy");
 					var orderAscending = ActionParameters.GetBoolOrNull("orderAscending") ?? false;
 					var searchTerm = ActionParameters.GetString("searchTerm");
-					var listingDocuments = await ListingDocumentsBL.GetListingDocumentsAsync(idListing, idDocumentType, recordsFrom, recordsTo, orderBy, orderAscending, searchTerm);
+					var returnListingMarketingTemplates = ActionParameters.GetBoolOrNull("isListingMarketing") ?? false;
+					var listingDocuments = await ListingDocumentsBL.GetListingDocumentsAsync(idListing, idDocumentType, recordsFrom, recordsTo, orderBy, orderAscending, searchTerm, returnListingMarketingTemplates);
 
 					return new ProcessActionResult
 					{
