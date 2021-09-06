@@ -4,8 +4,10 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Templates
 {
 	public class TemplateListingSectionInfo : IEntity
 	{
-		public string Key { get; set; }
-		public int Type { get; set; }
-		public string Value { get; set; }
+		public string Name { get; set; }
+
+		public int IdListingType { get; set; }
+
+		public string Token { get; set; }
 	}
 }
