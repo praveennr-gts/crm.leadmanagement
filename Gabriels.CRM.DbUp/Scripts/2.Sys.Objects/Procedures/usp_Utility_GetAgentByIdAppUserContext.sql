@@ -182,7 +182,7 @@ DECLARE @CreatorIdAppUser INT
 					THEN REPLACE(REPLACE(REPLACE(ISNULL(ISNULL(AccountAddress1, @Address1) + ',<br/>', '') + ISNULL(' ' + ISNULL(AccountAddress2, @Address2) + '<br/>', '') + dbo.udf_InitCap(ISNULL(ISNULL(AccountAddressCity, @City) + ', ', '')) + dbo.udf_InitCap(ISNULL(ISNULL(c.AccountAddressState,@State), '')) + ISNULL(ISNULL(AccountAddressZip,@Zip) + ',', ',') + '<br/>' + dbo.udf_InitCap(ISNULL(ISNULL(AccountAddressCountry,@Country), '')), ', ,', ','), ',.', '.'), ' <br/>', '')    
                 ELSE REPLACE(REPLACE(REPLACE(ISNULL(ISNULL(AccountAddress1, @Address1) + ',<br/>', '') + ISNULL(' ' + ISNULL(AccountAddress2, @Address2) + '<br/>', '') + dbo.udf_InitCap(ISNULL(ISNULL(AccountAddressCity, @City) + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(ISNULL(c.AccountAddressState, @State) + ' ', '')) + ISNULL(ISNULL(AccountAddressZip, @Zip), ''), ', ,', ','), ',.', '.'), ' <br/>', '')
 				END
-			,@AgentAddressStreet = REPLACE(ISNULL(AccountAddress1, @Address1) + ISNULL(', ' + AccountAddress2 + ' ', @Address2), ',  ', '')
+			,@AgentAddressStreet = REPLACE(ISNULL(AccountAddress1, @Address1) + ISNULL(', ' + ISNULL(AccountAddress2,@Address2) + ' ', ''), ',  ', '')
 			,@AgentAddressCity = ISNULL(AccountAddressCity, @City)
 			,@AgentAddressState = ISNULL(AccountAddressState, @State)
 			,@AgentAddressZip = ISNULL(AccountAddressZip, @Zip)
@@ -201,7 +201,7 @@ DECLARE @CreatorIdAppUser INT
 		IF @AgentAddressHTML = ''
 		BEGIN
 			SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(ISNULL(BrokerAddress1, @Address1) + ',<br/>', '') + ISNULL(' ' + ISNULL(BrokerAddress2, @Address2) + '<br/>', '') + dbo.udf_InitCap(ISNULL(ISNULL(BrokerAddressCity, @City) + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(ISNULL(c.BrokerAddressState, @State) + ' ', '')) + ISNULL(BrokerAddressZip, @Zip), ', ,', ','), ',.', '.'), ' <br/>', '')
-				,@AgentAddressStreet = REPLACE(ISNULL(BrokerAddress1, @Address1) + ISNULL(', ' + BrokerAddress2 + ' ', @Address2), ',  ', '')
+				,@AgentAddressStreet = REPLACE(ISNULL(BrokerAddress1, @Address1) + ISNULL(', ' + ISNULL(BrokerAddress2,@Address2) + ' ', ''), ',  ', '')
 				,@AgentAddressCity = ISNULL(BrokerAddressCity, @City)
 				,@AgentAddressState = ISNULL(BrokerAddressState, @State)
 				,@AgentAddressZip = ISNULL(BrokerAddressZip, @Zip)
