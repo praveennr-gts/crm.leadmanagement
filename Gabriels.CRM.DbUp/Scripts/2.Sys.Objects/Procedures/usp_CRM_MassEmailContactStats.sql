@@ -144,7 +144,7 @@ BEGIN
 	WHERE @HasAccess = 1
 		AND b.IdCampaign = @IdCampaign
 		AND 1 = CASE 
-			WHEN ISNULL(cast(@ValidationStatus AS VARCHAR), '') = ''
+			WHEN (ISNULL(cast(@ValidationStatus AS VARCHAR), '') = '' AND ISNULL(b.DateSent, '') <> '')
 				THEN 1
 			WHEN (
 					@ValidationStatus IN (

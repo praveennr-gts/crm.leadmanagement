@@ -40,6 +40,7 @@ BEGIN
 		GROUP BY ValidationStatus
 		) b ON a.IdValidationStatus = b.ValidationStatus
 	WHERE ISNULL(a.IdValidationStatus, 0) > 0
+	AND ISNULL(a.IdValidationStatus, 0) <> 2
 
 	UNION
 

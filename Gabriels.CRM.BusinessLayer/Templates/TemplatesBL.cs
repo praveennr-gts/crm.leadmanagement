@@ -403,9 +403,8 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 		}
 
 		public async Task<IEnumerable<TemplateListingSection>> GetEmailTemplateListingSectionAsync()
-		{
-			return Mapper.Map<IEnumerable<TemplateListingSection>>(await _templatesDAL.GetEmailTemplateListingSectionAsync());
-		}
+			=> Mapper.Map<IEnumerable<TemplateListingSection>>(
+				await _templatesDAL.GetEmailTemplateListingSectionAsync());
 
 		public async Task<IEnumerable<KeyValuePair<string, int>>> GetEmailTemplateGroupsAsync()
 		{
