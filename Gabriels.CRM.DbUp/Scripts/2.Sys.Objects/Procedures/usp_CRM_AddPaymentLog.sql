@@ -24,7 +24,7 @@ BEGIN
 		AND NOT EXISTS(
 				SELECT TOP 1 1
 				FROM Payments_Logs
-				WHERE IdAppuser = @IdAppUser AND  @IdPaymentType <> 3 AND PaymentStatus = 'paid')
+				WHERE IdAppuser = @IdAppUser AND  @IdPaymentType <> 3 AND ISNULL(PaymentStatus,'') = 'paid')
 	BEGIN
 		INSERT INTO Payments_Logs (
 			IdAppUser
