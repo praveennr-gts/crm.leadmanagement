@@ -21,11 +21,7 @@ namespace Gabriels.CRM.DataAccessLayer.Testimonials
 
 		public async Task<int> RequestTestimonialAsync(int idDeal)
 		{
-			var testimonial = await QueryFirstOrDefaultAsync<TestimonialInfo>("usp_CRM_RequestTestimonial", new
-			{
-				IdDeal = idDeal
-			});
-			return testimonial.IdTestimonial;
+			return await QueryFirstOrDefaultAsync<int>("usp_CRM_RequestTestimonial", new { IdDeal = idDeal });
 		}
 
 		public async Task<int> ResendTestimonialAsync(int idTestimonial)
