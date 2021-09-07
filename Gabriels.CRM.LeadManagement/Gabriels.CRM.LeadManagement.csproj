@@ -251,7 +251,6 @@
     <Compile Include="InternalClasses\ProjectTaskController.cs" />
     <Compile Include="InternalClasses\SamlRequestHandler.cs" />
     <Compile Include="InternalClasses\SmsTemplate.cs" />
-    <Compile Include="InternalClasses\TestimonialController.cs" />
     <Compile Include="Impersonate.aspx.cs">
       <DependentUpon>Impersonate.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -266,11 +265,9 @@
     <Compile Include="InternalClasses\NotificationController.cs" />
     <Compile Include="InternalClasses\PropertyWebsite.cs" />
     <Compile Include="InternalClasses\Template.cs" />
-    <Compile Include="InternalClasses\TemplateController.cs" />
     <Compile Include="InternalClasses\WidgetConfig.cs" />
     <Compile Include="InternalClasses\Activity.cs" />
     <Compile Include="InternalClasses\Campaign.cs" />
-    <Compile Include="InternalClasses\CampaignController.cs" />
     <Compile Include="InternalClasses\ContactController.cs" />
     <Compile Include="InternalClasses\ContactListing.cs" />
     <Compile Include="InternalClasses\LatestLeadMessage.cs" />

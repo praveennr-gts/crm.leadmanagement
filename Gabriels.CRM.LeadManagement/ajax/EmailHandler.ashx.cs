@@ -23,6 +23,7 @@ using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Lead;
 using Gabriels.CRM.BusinessLayer.Workflows;
+using Gabriels.CRM.BusinessLayer.Campaigns;
 
 namespace LeadManagement.ajax
 {
@@ -42,6 +43,7 @@ namespace LeadManagement.ajax
 		public IWorkflowBL WorkflowBL { get; set; }
 		public IAccountBL AccountBL { get; set; }
 		public ILeadBL LeadBL { get; set; }
+		public ICampaignBL CampaignBL { get; set; }
 
 		/// <inheritdoc />
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -168,7 +170,7 @@ namespace LeadManagement.ajax
 								"M/d/yyyy"));
 					}
 
-					var campaignId = CampaignController.AddMassEmailCampaign(
+					var campaignId = await CampaignBL.AddMassEmailCampaignAsync(
 						campaignName, idEmailTemplate, bodyNoContactRender, subject, postToYapmo);
 					var totalRecipientsCount = ActionParameters.GetIntOrNull("totalRecipientsCount");
 
@@ -296,7 +298,7 @@ namespace LeadManagement.ajax
 
 				case UpdateQueueDripEmail:
 				{
-					status = CampaignController.UpdateQueueDripEmail(ActionParameters.GetInt("IdDripEmail"),
+					status = await CampaignBL.UpdateQueueDripEmailAsync(ActionParameters.GetInt("IdDripEmail"),
 						ActionParameters.GetString("Subject"), ActionParameters.GetString("Body"));
 
 					return new ProcessActionResult

@@ -7,14 +7,12 @@ using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
-using Gabriels.CRM.DataAccessLayer.Entities.Templates;
 using Gabriels.CRM.DataAccessLayer.Entities.Sharing;
-
+using Gabriels.CRM.DataAccessLayerContracts.Templates;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.DataAccessLayerContracts.Templates;
 
 namespace Gabriels.CRM.BusinessLayer.Templates
 {
@@ -234,7 +232,7 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 				}
 
 			}
-			
+
 			var emailTemplate = Mapper.Map<EmailTemplate>(await _templatesDAL.GetEmailTemplateByIdAsync(idEmailTemplate, user.CurrentContext.IdAppUserContext, idAgents));
 
 			if (emailTemplate != null)
@@ -296,10 +294,10 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			string sourceTemplateId)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _templatesDAL.AddEmailTemplateAsync(user.CurrentContext.IdAccountGroup, 
-				user.CurrentContext.IdAccount, 
-				user.IdAppUser, 
-				user.CurrentContext.IdAgent, 
+			return await _templatesDAL.AddEmailTemplateAsync(user.CurrentContext.IdAccountGroup,
+				user.CurrentContext.IdAccount,
+				user.IdAppUser,
+				user.CurrentContext.IdAgent,
 				name,
 				idEmailTemplateGroup,
 				defaultCC,
@@ -313,6 +311,28 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 				additionalData,
 				socialMediaShareImageUrl,
 				sourceTemplateId);
+		}
+
+		public async Task<bool> MoveEmailTemplateGroupAsync(string idEmailTemplates, int idEmailTemplateGroup)
+		{
+			var result = await _templatesDAL.MoveEmailTemplateGroupAsync(idEmailTemplates, idEmailTemplateGroup);
+			return result > 0;
+		}
+
+		public async Task<IEnumerable<TemplateListingSection>> GetEmailTemplateListingSectionAsync()
+			=> Mapper.Map<IEnumerable<TemplateListingSection>>(
+				await _templatesDAL.GetEmailTemplateListingSectionAsync());
+
+		public async Task<IEnumerable<KeyValuePair<string, int>>> GetEmailTemplateGroupsAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var result = await _templatesDAL.GetEmailTemplateGroupsAsync(user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount, user.CurrentContext.IdAgent);
+			return result;
+		}
+
+		public async Task<int> DeleteEmailTemplateAsync(int idEmailTemplate)
+		{
+			return await _templatesDAL.DeleteEmailTemplateAsync(idEmailTemplate);
 		}
 	}
 }

@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROCEDURE [dbo].[usp_Listing_GetListingDocument] @IdListing VARCHAR(50) = NULL
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_Listing_GetListingDocument] @IdListing VARCHAR(50) = NULL
 	,@IdAppUser INT
 	,@IdAgents NVarCharTVP READONLY
 	,@IdDocumentType INT = NULL
@@ -90,6 +93,7 @@ BEGIN
 		,IdMkAutomationPackage INT
 		,MkAutomationPackageName VARCHAR(500)
 		,CreatedBy VARCHAR(200)
+		,PreviewImageUrl VARCHAR(500)
 		)
 
 	IF ISNULL(@IdListing, '') <> ''
@@ -111,6 +115,7 @@ BEGIN
 				,0 AS IdMkAutomationPackage
 				,'' AS MkAutomationPackageName
 				,AP.FirstName + ' ' + AP.LastName AS CreatedBy
+				,ISNULL(P.PreviewImageUrl, '') PreviewImageUrl
 			INTO #PrintDocument
 			FROM [dbo].PrintDocuments P WITH (NOLOCK)
 			INNER JOIN Listing_PrintDocuments LP WITH (NOLOCK) ON LP.IdPrintDocument = P.IdDocument
@@ -170,6 +175,7 @@ BEGIN
 				,0 AS IdMkAutomationPackage
 				,'' AS MkAutomationPackageName
 				,AP.FirstName + ' ' + AP.LastName AS CreatedBy
+				,ISNULL(P.PreviewImageUrl, '') PreviewImageUrl
 			FROM [dbo].PrintDocuments P WITH (NOLOCK)
 			INNER JOIN Listing_PrintDocuments LP WITH (NOLOCK) ON LP.IdPrintDocument = P.IdDocument
 			INNER JOIN CrossMarketing_Listings CML WITH (NOLOCK) ON CML.IdListing = LP.IdListing
@@ -243,6 +249,7 @@ BEGIN
 				,IdMkAutomationPackage
 				,MkAutomationPackageName
 				,CreatedBy
+				,PreviewImageUrl
 				)
 			SELECT IdDocument
 				,IdDocumentTemplate
@@ -258,6 +265,7 @@ BEGIN
 				,IdMkAutomationPackage
 				,MkAutomationPackageName
 				,CreatedBy
+				,PreviewImageUrl
 			FROM #PrintDocument
 			ORDER BY CASE 
 					WHEN @OrderAscending = 1
@@ -294,6 +302,7 @@ BEGIN
 				,0 AS IdMkAutomationPackage
 				,'' AS MkAutomationPackageName
 				,AP.FirstName + ' ' + AP.LastName AS CreatedBy
+				,ISNULL(a.PreviewImageUrl, '') AS PreviewImageUrl
 			INTO #EmailDocuments
 			FROM [dbo].[EmailTemplate] a WITH (NOLOCK)
 			INNER JOIN EmailTemplate_Listings b WITH (NOLOCK) ON a.IdEmailTemplate = b.IdEmailTemplate
@@ -353,6 +362,7 @@ BEGIN
 				,0 AS IdMkAutomationPackage
 				,'' AS MkAutomationPackageName
 				,AP.FirstName + ' ' + AP.LastName AS CreatedBy
+				,ISNULL(a.PreviewImageUrl, '') AS PreviewImageUrl
 			FROM [dbo].[EmailTemplate] a WITH (NOLOCK)
 			INNER JOIN EmailTemplate_Listings b WITH (NOLOCK) ON a.IdEmailTemplate = b.IdEmailTemplate
 			INNER JOIN CrossMarketing_Listings c ON b.IdListing = c.IdListing
@@ -426,6 +436,7 @@ BEGIN
 				,IdMkAutomationPackage
 				,MkAutomationPackageName
 				,CreatedBy
+				,PreviewImageUrl
 				)
 			SELECT IdDocument
 				,IdListing
@@ -442,6 +453,7 @@ BEGIN
 				,IdMkAutomationPackage
 				,MkAutomationPackageName
 				,CreatedBy
+				,PreviewImageUrl
 			FROM #EmailDocuments
 			ORDER BY CASE 
 					WHEN @OrderAscending = 1
@@ -556,6 +568,7 @@ BEGIN
 				,d.IdMkListingAutomation AS IdMkAutomationPackage
 				,DATENAME(Month, d.DateCreated) + ' ' + DATENAME(day, d.DateCreated) + ', ' + DATENAME(year, d.DateCreated) + ' - ' + cma.AutomationType AS MkAutomationPackageName
 				,AP.FirstName + ' ' + AP.LastName AS CreatedBy
+				,ISNULL(P.PreviewImageUrl, '') PreviewImageUrl
 			INTO #ListingMarketingAutomation
 			FROM [dbo].PrintDocuments P WITH (NOLOCK)
 			INNER JOIN Listing_PrintDocuments LP WITH (NOLOCK) ON LP.IdPrintDocument = P.IdDocument
@@ -617,6 +630,7 @@ BEGIN
 				,d.IdMkListingAutomation AS IdMkAutomationPackage
 				,DATENAME(Month, d.DateCreated) + ' ' + DATENAME(day, d.DateCreated) + ', ' + DATENAME(year, d.DateCreated) + ' - ' + cma.AutomationType AS MkAutomationPackageName
 				,''
+				,ISNULL(a.PreviewImageUrl, '') AS PreviewImageUrl
 			FROM [dbo].[EmailTemplate] a WITH (NOLOCK)
 			INNER JOIN EmailTemplate_Listings b WITH (NOLOCK) ON a.IdEmailTemplate = b.IdEmailTemplate
 			INNER JOIN MkListingAutomation_Templates c ON a.IdEmailTemplate = c.IdTemplate
@@ -653,6 +667,7 @@ BEGIN
 				,IdMkAutomationPackage
 				,MkAutomationPackageName
 				,CreatedBy
+				,PreviewImageUrl
 				)
 			SELECT IdDocument
 				,IdDocumentTemplate
@@ -668,6 +683,7 @@ BEGIN
 				,IdMkAutomationPackage
 				,MkAutomationPackageName
 				,CreatedBy
+				,PreviewImageUrl
 			FROM #ListingMarketingAutomation
 			ORDER BY CASE 
 					WHEN @OrderAscending = 1
@@ -708,6 +724,7 @@ BEGIN
 				,IdMkAutomationPackage
 				,MkAutomationPackageName
 				,CreatedBy
+				,PreviewImageUrl
 				)
 			SELECT P.IdDocument
 				,'' AS IdListing
@@ -724,6 +741,7 @@ BEGIN
 				,0 AS IdMkAutomationPackage
 				,'' AS MkAutomationPackageName
 				,AP.FirstName + ' ' + AP.LastName AS CreatedBy
+				,ISNULL(P.PreviewImageUrl, '') PreviewImageUrl
 			FROM [dbo].PrintDocuments P WITH (NOLOCK)
 			LEFT JOIN [dbo].Listing_PrintDocuments LP WITH (NOLOCK) ON LP.IdPrintDocument = P.IdDocument
 			LEFT JOIN Appuser AP WITH (NOLOCK) ON P.IdAppuser = AP.IdAppUser
@@ -784,6 +802,7 @@ BEGIN
 				,IdMkAutomationPackage
 				,MkAutomationPackageName
 				,CreatedBy
+				,PreviewImageUrl
 				)
 			SELECT a.IdEmailTemplate AS IdDocument
 				,'' AS IdListing
@@ -800,6 +819,7 @@ BEGIN
 				,0 AS IdMkAutomationPackage
 				,'' AS MkAutomationPackageName
 				,AP.FirstName + ' ' + AP.LastName AS CreatedBy
+				,ISNULL(a.PreviewImageUrl, '') PreviewImageUrl
 			FROM [dbo].[EmailTemplate] a
 			LEFT JOIN Appuser AP ON a.IdAppUser = AP.IdAppUser
 			WHERE (
@@ -866,6 +886,7 @@ BEGIN
 			,IdMkAutomationPackage
 			,MkAutomationPackageName
 			,CreatedBy = ISNULL(CreatedBy, '')
+			,PreviewImageUrl
 			,(
 				SELECT COUNT(*)
 				FROM @ListingDocumentsResults
@@ -890,6 +911,7 @@ BEGIN
 			,PrintApprovalStatus
 			,IdMkAutomationPackage
 			,MkAutomationPackageName
+			,PreviewImageUrl
 			,CreatedBy = ISNULL(CreatedBy, '')
 			,(
 				SELECT COUNT(*)
@@ -903,5 +925,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_Listing_GetListingDocument]
-	TO [CRM]
+	ON [dbo].usp_Listing_GetListingDocument
+	TO [crm]

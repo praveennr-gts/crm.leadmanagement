@@ -175,7 +175,10 @@ BEGIN
 			,ListingSectionList
 			,AllowUpdate = CASE 
 				WHEN CreatedBy = ISNULL(@IdAgent, '')
-					AND a.IdAccount = @IdAccount
+					AND (
+							a.IdAccount = @IdAccount
+							OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
+							)
 					THEN 'Y'
 				ELSE 'N'
 				END
@@ -335,7 +338,10 @@ BEGIN
 			,ListingSectionList
 			,AllowUpdate = CASE 
 				WHEN CreatedBy = ISNULL(@IdAgent, '')
-					AND a.IdAccount = @IdAccount
+					AND (
+							a.IdAccount = @IdAccount
+							OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
+							)
 					THEN 'Y'
 				ELSE 'N'
 				END
@@ -519,7 +525,10 @@ BEGIN
 			,ListingSectionList
 			,AllowUpdate = CASE 
 				WHEN CreatedBy = ISNULL(@IdAgent, '')
-					AND a.IdAccount = @IdAccount
+					AND (
+							a.IdAccount = @IdAccount
+							OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
+							)
 					AND CEA.IdEmailTemplate IS NULL
 					THEN 'Y'
 				WHEN CEA.IdRole = @IdRole
