@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_ContactChangeLogs_Check') IS NOT NULL
-	DROP PROCEDURE usp_CRM_ContactChangeLogs_Check
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_ContactChangeLogs_Check]
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_ContactChangeLogs_Check]
 AS
 BEGIN
 	DECLARE @LastIdContactChangeLog INT
@@ -32,7 +28,7 @@ BEGIN
 	IF @LastIdContactChangeLog = @FirstIdContactChangeLog
 	BEGIN
 		EXEC msdb.dbo.sp_send_dbmail @profile_name = 'crm_alert'
-			,@recipients = 'CRM_DB_Team@GABRIELS.NET;robertg@GABRIELS.NET;irinak@gabriels.net;mrotar@GABRIELS.NET;amtiti@GABRIELS.NET'
+			,@recipients = 'CRM_DB_Team@GABRIELS.NET;mrotar@GABRIELS.NET;jeyamurugank@gabriels.net'
 			,@subject = 'CRM DB - Contact Monitoring Service is not Running'
 			,@body = @Body
 			,@file_attachments = ''

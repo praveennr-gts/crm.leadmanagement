@@ -4,18 +4,14 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_Report_GetPropertyWebsiteExpiration') IS NOT NULL
-	DROP PROCEDURE usp_CRM_Report_GetPropertyWebsiteExpiration
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_Report_GetPropertyWebsiteExpiration]
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_Report_GetPropertyWebsiteExpiration]
 
 AS
 
 BEGIN
 
 	DECLARE @FromAddress VARCHAR(4000) = 'Xcelerate CRM <gts.xcelerate@gmail.com>',
-			@ToAddress VARCHAR(4000) = ISNULL(dbo.udf_CRM_GetEnvironmentVariable('InternalEmailAlertRecipients'),'praveen@gabriels.net,ragul@gabriels.net,ramkumar@gabriels.net,vinoth@gabriels.net'),
+			@ToAddress VARCHAR(4000) = ISNULL(dbo.udf_CRM_GetEnvironmentVariable('InternalEmailAlertRecipients'),'crm_db_team@gabriels.net'),
 			@CCAddress VARCHAR(4000) = 'gts.xcelerate@gmail.com',
 			@Subject VARCHAR(200) = '[' + DB_NAME() + '] Weekly Report - Property Website Expiration',
 			@Body NVARCHAR(MAX) = '',
@@ -236,7 +232,7 @@ BEGIN
 		)
 		VALUES
 		(
-		@FromAddress, '', @ToAddress, @CCAddress, 'praveen@gabriels.net,ragul@gabriels.net,ramkumar@gabriels.net,vinoth@gabriels.net', @Subject, @Body, '', '', GETDATE(), 100
+		@FromAddress, '', @ToAddress, @CCAddress, 'crm_db_team@gabriels.net', @Subject, @Body, '', '', GETDATE(), 100
 		)
 		
 		

@@ -3,11 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_ProcessLeadRouting_Notification') IS NOT NULL
-    DROP PROCEDURE usp_ProcessLeadRouting_Notification
-GO
-
-CREATE PROCEDURE [dbo].[usp_ProcessLeadRouting_Notification]
+CREATE OR ALTER PROCEDURE [dbo].[usp_ProcessLeadRouting_Notification]
 	@IdLead INT,
 	@Type VARCHAR(100),
 	@IdAgent VARCHAR(30)
@@ -119,7 +115,7 @@ BEGIN
 		,ReplyToAddress = ''
 		,ToAddress = Email
 		,CCAddress = @CCAddress
-		,BCCAddress = 'senthil@gabriels,praveen@gabriels.net,senthilmserd@gmail.com,praveennrjobs@gmail.com,mailforvinoth.s@gmail.com'
+		,BCCAddress = 'senthil@gabriels,praveen@gabriels.net,senthilmserd@gmail.com,praveennrjobs@gmail.com'
 		,[Subject] = @Subject
 		,Body = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(@Message, '{{UserName}}', FirstName+' '+LastName),  '{{AgentName}}', @AgentName), '{{ListingAddress}}', ISNULL(@ListingAddress, '')),'{{ContactName}}', ISNULL(@ContactName, '')), '{{Title}}', ISNULL(@ListingAddress, '')),'{{ContactEmail}}', ISNULL(@ContactEmail, '')),'{{ContactPhone}}', ISNULL(@ContactPhone, ''))
 		,Headers = ''
