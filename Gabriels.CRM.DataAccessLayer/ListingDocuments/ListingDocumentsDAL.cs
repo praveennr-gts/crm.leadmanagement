@@ -88,12 +88,9 @@ namespace Gabriels.CRM.DataAccessLayer.ListingDocuments
 			return await ExecuteAsync("usp_Listing_DeleteListingDocument", new { IdDocument = idDocument, AuthenticationToken = authenticationToken });
 		}
 
-		public async Task<List<KeyValuePair<int, string>>> GetListingDocumentTypesAsync()
+		public async Task<IEnumerable<ListingDocumentTypesInfo>> GetListingDocumentTypesAsync()
 		{
-			var result = await QueryAsync<ListingDocumentTypesInfo>("usp_GetListingDocumentTypes");
-			var returnValue = result.Select(item => new KeyValuePair<int, string>(item.IdDocumentType, item.DocumentType))
-				.ToList();
-			return returnValue;
+			return await QueryAsync<ListingDocumentTypesInfo>("usp_GetListingDocumentTypes");			
 		}
 	}
 }

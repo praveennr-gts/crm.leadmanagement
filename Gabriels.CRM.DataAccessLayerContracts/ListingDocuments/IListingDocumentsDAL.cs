@@ -29,6 +29,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.ListingDocuments
 							string authenticationToken
 							);
 		Task<int> DeleteListingDocumentAsync(int idDocument, string authenticationToken);
-		Task<List<KeyValuePair<int, string>>> GetListingDocumentTypesAsync();
+		Task<IEnumerable<ListingDocumentTypesInfo>> GetListingDocumentTypesAsync();
 	}
 }

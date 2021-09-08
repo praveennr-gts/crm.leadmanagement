@@ -119,10 +119,18 @@ namespace Gabriels.CRM.BusinessLayer.ListingDocuments
 			return await _listingDocumentsDAL.DeleteListingDocumentAsync(idDocument, user.Token) > 0;
 		}
 
-		public async Task<IEnumerable<KeyValuePair<int, string>>> GetListingDocumentTypesAsync()
+		public async Task<IEnumerable<ListingDocumentTypes>> GetListingDocumentTypesAsync()
 		{
 			var result = await _listingDocumentsDAL.GetListingDocumentTypesAsync();
-			return result;
+
+			var listingDocumentTypes = Mapper.Map<IEnumerable<ListingDocumentTypes>>(result);
+
+			if (listingDocumentTypes == null || !listingDocumentTypes.Any())
+			{
+				return new List<ListingDocumentTypes>();
+			}
+
+			return listingDocumentTypes;
 		}
 	}
 }

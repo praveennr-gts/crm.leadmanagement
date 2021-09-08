@@ -24,6 +24,6 @@ namespace Gabriels.CRM.BusinessLayer.ListingDocuments
 							string documentMetaData
 							);
 		Task<bool> DeleteListingDocumentAsync(int idDocument);
-		Task<IEnumerable<KeyValuePair<int, string>>> GetListingDocumentTypesAsync();
+		Task<IEnumerable<ListingDocumentTypes>> GetListingDocumentTypesAsync();
 	}
 }

@@ -149,7 +149,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ListingDocuments
 			var listingDocumentsDAL = new Mock<IListingDocumentsDAL>();
 
 			listingDocumentsDAL.Setup(dal => dal.GetListingDocumentTypesAsync())
-			.Returns(Task.FromResult<List<KeyValuePair<int, string>>>(new List<KeyValuePair<int, string>>()));			
+			.Returns(Task.FromResult<IEnumerable<ListingDocumentTypesInfo>>(new List<ListingDocumentTypesInfo>()));
 
 			var listingDocumentsBL = new ListingDocumentsBL(listingDocumentsDAL.Object);
 
