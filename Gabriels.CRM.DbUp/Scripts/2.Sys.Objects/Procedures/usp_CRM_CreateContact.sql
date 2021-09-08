@@ -1139,6 +1139,7 @@ BEGIN
 							1
 							,2
 							)
+                    BEGIN
 						DECLARE @IdDripMarketingWorkflow INT
 
 					SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
@@ -1158,6 +1159,7 @@ BEGIN
 						,@BCCAddress = NULL
 						,@IdAppUserContext = @IdAppUserContext
 						,@IdAgent = ''
+				END
 				END
 			END
 					--------------------------------------------------- 
