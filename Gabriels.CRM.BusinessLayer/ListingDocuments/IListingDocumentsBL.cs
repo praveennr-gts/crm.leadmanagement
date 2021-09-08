@@ -9,5 +9,21 @@ namespace Gabriels.CRM.BusinessLayer.ListingDocuments
 		Task<bool> DeleteMkAutomationListingDocumentsAsync(int idMkAutomationPackage);
 
 		Task<IEnumerable<ListingDocument>> GetListingDocumentsAsync(string idListing, int idDocumentType, int recordsFrom, int? recordsTo, string orderBy, bool orderAscending, string searchTerm, bool returnListingMarketingTemplates);
+		Task<int> AddListingDocumentAsync(string idListing,
+							string idDocumentTemplate,
+							int? idDocumentType,
+							string documentName,
+							string documentContent,
+							string documentMetaData
+							);
+		Task<bool> UpdateListingDocumentAsync(int idDocument,
+							string idDocumentTemplate,
+							int? idDocumentType,
+							string documentName,
+							string documentContent,
+							string documentMetaData
+							);
+		Task<bool> DeleteListingDocumentAsync(int idDocument);
+		Task<IEnumerable<KeyValuePair<int, string>>> GetListingDocumentTypesAsync();
 	}
 }

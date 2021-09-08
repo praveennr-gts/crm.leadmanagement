@@ -32,7 +32,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingDocuments
 			_applicationUserProvider = applicationUserProvider;
 			_timeZoneBL = timeZoneBL;
 			_configurationBL = configurationBL;
-			_listingsBL = listingsBL; 
+			_listingsBL = listingsBL;
 
 		}
 		public async Task<bool> DeleteMkAutomationListingDocumentsAsync(int idMkAutomationPackage)
@@ -46,22 +46,22 @@ namespace Gabriels.CRM.BusinessLayer.ListingDocuments
 
 			if (_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableListingDocumentsSharing))
 			{
-				
+
 				var idAgentsShared = await _listingsBL.GetListingIdAgentsSharedAsync(idListing);
-				idAgents = (idAgentsShared != null && idAgentsShared.Any() ? idAgentsShared : new List<String>()).Select(id => new StringValueInfo { Value = id }).ToList();			
+				idAgents = (idAgentsShared != null && idAgentsShared.Any() ? idAgentsShared : new List<String>()).Select(id => new StringValueInfo { Value = id }).ToList();
 
 			}
 
 			var result = await _listingDocumentsDAL.GetListingDocumentsAsync(idListing, idDocumentType, recordsFrom, recordsTo, orderBy, orderAscending, searchTerm, returnListingMarketingTemplates, user.IdAppUser, idAgents);
 
-			var documents =  Mapper.Map<IEnumerable<ListingDocument>>(result);
+			var documents = Mapper.Map<IEnumerable<ListingDocument>>(result);
 
 			if (documents == null || !documents.Any())
 			{
 				return new List<ListingDocument>();
-			}				
+			}
 
-			foreach(ListingDocument d in documents)
+			foreach (ListingDocument d in documents)
 			{
 				d.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
 						d.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
@@ -70,7 +70,59 @@ namespace Gabriels.CRM.BusinessLayer.ListingDocuments
 			}
 
 			return documents;
-			
+
+		}
+
+		public async Task<int> AddListingDocumentAsync(string idListing,
+							string idDocumentTemplate,
+							int? idDocumentType,
+							string documentName,
+							string documentContent,
+							string documentMetaData
+							)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			return await _listingDocumentsDAL.AddListingDocumentAsync(user.CurrentContext.IdAppUserContext,
+							idListing,
+							idDocumentTemplate,
+							idDocumentType,
+							documentName,
+							documentContent,
+							documentMetaData);
+		}
+
+		public async Task<bool> UpdateListingDocumentAsync(int idDocument,
+							string idDocumentTemplate,
+							int? idDocumentType,
+							string documentName,
+							string documentContent,
+							string documentMetaData
+							)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			return await _listingDocumentsDAL.UpdateListingDocumentAsync(idDocument,
+							idDocumentTemplate,
+							idDocumentType,
+							documentName,
+							documentContent,
+							documentMetaData,
+							user.Token
+							) > 0;
+		}
+
+		public async Task<bool> DeleteListingDocumentAsync(int idDocument)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			return await _listingDocumentsDAL.DeleteListingDocumentAsync(idDocument, user.Token) > 0;
+		}
+
+		public async Task<IEnumerable<KeyValuePair<int, string>>> GetListingDocumentTypesAsync()
+		{
+			var result = await _listingDocumentsDAL.GetListingDocumentTypesAsync();
+			return result;
 		}
 	}
 }
