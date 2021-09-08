@@ -160,13 +160,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 					IdAppUserContext = idAppUserContext,
 					IdListing = idPocketListing
 				});
-		}
-		public async Task<IEnumerable<ListingExpenseCategoryInfo>> GetListingExpenseCategoriesByIdWebsiteAsync(
-			int idWebsite)
-		{
-			return await QueryAsync<ListingExpenseCategoryInfo>("usp_CRM_GetListingExpenseCategories",
-				new {idWebsite = idWebsite});
-		}
+		}		
 
 		public async Task<int> AddRemoveListingForCrossMarketingAsync(int idAppUserContext, string idListing,
 			bool isSharedGlobally, IEnumerable<IntValueInfo> idAppUsers, string notificationData)
@@ -876,44 +870,6 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			return queryContainer;
 		}
 
-		public async Task<int> EnhanceListingAsync(string idListing, string ipAddress, IEnumerable<TypeMultimediaInfo> multimedia, string commentsLong, int idAccount, int idAccountGroup)
-		{
-			return await ExecuteAsync("usp_EnhanceListing_Multimedia", new
-			{
-				IdAppUser = 10,
-				IpAddress = ipAddress,
-				IdAccountgroup = idAccountGroup,
-				IdAccount = idAccount,
-				IdListing = idListing,
-				CommentsLong = commentsLong,
-				LM =
-						(multimedia ?? new List<TypeMultimediaInfo>()).AsTableValuedParameter(TVPType.String,
-							TVPColumnDefinition.StringType)
-			});
-		}
-
-		public async Task<int> UpdateShowingAsync(int idShowing, DateTime? startDate, DateTime? endDate, int idContactShowingAgent, int idShowingStatusOption, string note, string buyer)
-		{
-			return await ExecuteAsync("usp_Listing_UpdateShowingEvent", new
-			{
-				IdShowingEvent = idShowing,
-				StartDate = startDate,
-				EndDate = endDate,
-				IdContactShowingAgent = idContactShowingAgent,
-				IdShowingStatusOption = idShowingStatusOption,
-				Note = note,
-				Buyer = buyer
-			});
-		}
-
-		public async Task<int> DeleteShowingAsync(int idShowing)
-		{
-			return await ExecuteAsync("usp_Listing_DeleteShowingEvent", new
-			{
-				IdShowingEvent = idShowing
-			});
-		}
-
 		public async Task<int> AppendRecordLookupAsync(string idListing, string thumbnail, string channel, string title)
 		{
 			return await ExecuteAsync("usp_Utility_AppendRecordLookup", new
@@ -923,90 +879,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				PropertyThumbnail = thumbnail,
 				Title = title
 			});
-		}
-
-		public async Task<int> AddShowingAsync(string idListing, DateTime? startDate, DateTime? endDate, int idContactShowingAgent, int idShowingStatusOption, string note, string idListingAgent, string buyer)
-		{
-			return await ExecuteAsync("usp_Listing_CreateShowingEvent", new
-			{
-				IdListing = idListing,
-				StartDate = startDate,
-				EndDate = endDate,
-				IdContactShowingAgent = idContactShowingAgent,
-				IdShowingStatusOption = idShowingStatusOption,
-				Note = note,
-				IdListingAgent = idListingAgent,
-				Buyer = buyer
-			});
-		}
-
-		public async Task<IEnumerable<ShowingInfo>> GetAllShowingsAsync(int idAccount, int idAccountGroup, string idAgent)
-		{
-			return await QueryAsync<ShowingInfo>("usp_Listing_GetShowingEvent", new {
-				IdAccount = idAccount,
-				IdAccountGroup = idAccountGroup,
-				IdAgent = idAgent
-			});
-		}
-
-		public async Task<IEnumerable<ShowingInfo>> GetShowingsAsync(string idListing)
-		{
-			return await QueryAsync<ShowingInfo>("usp_Listing_GetShowingEventById", new
-			{
-				IdListing = idListing
-			});
-		}
-
-		public async Task<InstructionsInfo> GetInstructionsAsync(string idListing)
-		{
-			return await QueryFirstOrDefaultAsync<InstructionsInfo>("usp_Listing_GetShowingInstruction", new
-			{
-				IdListing = idListing
-			});
-		}
-
-		public async Task<int> UpdateInstructionsAsync(string idListing, char ifActive, char ifVacant, int idShowingInstructionOption, int idEntryInstructionOption, string instructionDetail, string note)
-		{
-			return await ExecuteAsync("usp_Listing_UpdateShowingInstruction", new
-			{
-				IdListing = idListing,
-				ActivelyShown = ifActive,
-				Vacant = ifVacant,
-				IdShowingInstructionOption = idShowingInstructionOption,
-				IdEntryInstructionOption = idEntryInstructionOption,
-				InstructionDetail = instructionDetail,
-				SpecialNotes = note
-			});
-		}
-
-		public async Task<int> DeleteListingExpenseAsync(int idListingExpense)
-		{
-			return await ExecuteAsync("usp_Listing_DeleteExpense", new
-			{
-				IdListingExpense = idListingExpense
-			});
-		}
-
-		public async Task<ListingExpenseInfo> AddListingExpenseAsync(string idListing, DateTime? date, string category, double amount, string comments, string attachments)
-		{
-			return await QueryFirstOrDefaultAsync<ListingExpenseInfo>("usp_Listing_CreateExpense", new
-			{
-				IdListing = idListing,
-				DateCreated = date,
-				Comments = comments,
-				Attachments = attachments,
-				Category = category,
-				Amount = amount
-			});
-		}
-
-		public async Task<IEnumerable<ListingExpenseInfo>> GetListingExpensesAsync(string idListing)
-		{
-			return await QueryAsync<ListingExpenseInfo>("usp_Listing_GetExpense", new
-			{
-				IdListing = idListing
-			});
-		}
+		}		
 
 		public async Task<ListingRawDataInfo> GetListingRawDataByIdAsync(string idListing)
 		{
@@ -1014,26 +887,6 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			{
 				IdListing = idListing
 			});
-		}
-
-		public async Task<MarketingRequestInfo> GetListingMarketingRequestAsync(string idListing)
-		{
-			return await QueryFirstOrDefaultAsync<MarketingRequestInfo>("usp_Listing_GetListingMarketingRequest", new
-			{
-				IdListing = idListing
-			});
-		}
-
-		public async Task<int> CreateListingMarketingRequestAsync(string idListing, string marketingRequestData, int preferredDesigner, string comments, int idAppUser)
-		{
-			return await ExecuteAsync("usp_Listing_CreateListingMarketingRequest", new
-			{
-				IdListing = idListing,
-				MarketingRequestData = marketingRequestData,
-				CreatedBy = idAppUser,
-				PreferredDesigner = preferredDesigner,
-				Comments = comments
-			});
-		}
+		}		
 	}
 }

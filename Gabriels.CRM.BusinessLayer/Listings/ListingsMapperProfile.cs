@@ -66,7 +66,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			CreateMap<ListingDataMultimediaInfo, ListingEnhancedMedia>();
 
-			CreateMap<InstructionsInfo, Instruction>()
+			CreateMap<ListingInstructionsInfo, ListingInstruction>()
 				.ForMember(dst => dst.IfActive,
 					map => map.MapFrom(
 						src => src.ActivelyShown == 'N' ? "No" : "Yes"))
@@ -91,10 +91,10 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				.ForMember(dst => dst.Amount, map => map.NullSubstitute(0))
 				.ForMember(dst => dst.Date, map => map.MapFrom(src => src.DateCreated));
 
-			CreateMap<ShowingInfo, Showing>()
+			CreateMap<ListingShowingInfo, ListingShowing>()
 				.ForMember(dst => dst.IdShowing, map => map.MapFrom(src => src.IdShowingEvent));
 
-			CreateMap<MarketingRequestInfo, Entities.Listings.MarketingRequest>()
+			CreateMap<ListingMarketingRequestInfo, Entities.Listings.ListingMarketingRequest>()
 				.ForMember(dst => dst.Designer, map => map.MapFrom(src => src.PreferredDesigner));
 
 			CreateMap<TypeMultimedia, TypeMultimediaInfo>();

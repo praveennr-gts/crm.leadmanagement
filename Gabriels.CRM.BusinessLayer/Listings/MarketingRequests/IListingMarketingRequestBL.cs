@@ -5,7 +5,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.MarketingRequests
 {
 	public interface IListingMarketingRequestBL
 	{
-		Task<MarketingRequest> GetListingMarketingRequestAsync(string idListing);
+		Task<ListingMarketingRequest> GetListingMarketingRequestAsync(string idListing);
 		Task<bool> CreateListingMarketingRequestAsync(string idListing, string marketingRequestData, int preferredDesigner, string comments);
 	}
 }

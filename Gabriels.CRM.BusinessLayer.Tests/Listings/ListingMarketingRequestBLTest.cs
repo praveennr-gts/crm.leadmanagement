@@ -50,7 +50,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 			listingMarketingRequestDAL.Setup(dal => dal.GetListingMarketingRequestAsync(It.IsAny<string>()))
-				.Returns(Task.FromResult<MarketingRequestInfo>(new MarketingRequestInfo()));
+				.Returns(Task.FromResult<ListingMarketingRequestInfo>(new ListingMarketingRequestInfo()));
 
 			var listingMarketingRequestBL = new ListingMarketingRequestBL(listingMarketingRequestDAL.Object,
 				timeZone.Object, applicationUserProvider.Object);

@@ -15,10 +15,10 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Instructions
 			_listingsInstructionsDAL = listingsInstructionsDAL;
 		}
 
-		public async Task<Instruction> GetInstructionsAsync(string idListing)
+		public async Task<ListingInstruction> GetInstructionsAsync(string idListing)
 		{
 			var result = await _listingsInstructionsDAL.GetInstructionsAsync(idListing);
-			return result == null ? new Instruction() : Mapper.Map<InstructionsInfo, Instruction>(result);
+			return result == null ? new ListingInstruction() : Mapper.Map<ListingInstructionsInfo, ListingInstruction>(result);
 		}
 
 		public async Task<bool> UpdateInstructionsAsync(string idListing, char ifActive, char ifVacant, int idShowingInstructionOption, int idEntryInstructionOption, string instructionDetail, string note)

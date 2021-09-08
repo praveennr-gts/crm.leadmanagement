@@ -30,9 +30,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		Task<Tuple<List<PocketListing>, int>> GetPocketListingsAsync(int recordsFrom, int recordsTo,
 			string showActive, string searchTerm, string orderBy, bool orderAscending);
 
-		Task<PocketListing> GetPocketListingByIdAsync(int idListing, int idAppUserContext = -1);
-
-		Task<IEnumerable<ListingExpenseCategory>> GetListingExpenseCategoriesByIdWebsiteAsync(int idWebsite);
+		Task<PocketListing> GetPocketListingByIdAsync(int idListing, int idAppUserContext = -1);		
 
 		Task<int> AddRemoveListingForCrossMarketingAsync(string idListing, bool isSharedGlobally, IEnumerable<IntValue> idAppUsers, string notificationData);
 
@@ -81,35 +79,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<IEnumerable<String>> GetListingIdAgentsSharedAsync(string idListing);
 
-		Task<bool> EnhanceListingAsync(string idListing, string ipAddress, IEnumerable<TypeMultimedia> multimedia, string commentsLong);
+		Task<bool> EnhanceListingAsync(string idListing, string ipAddress, IEnumerable<TypeMultimedia> multimedia, string commentsLong);		
 
-		Task<bool> UpdateShowingAsync(int idShowing, string startDate, string endDate, int idContactShowingAgent, int idShowingStatusOption, string note, string buyer);
-
-		Task<bool> DeleteShowingAsync(int idShowing);
-
-		Task<bool> AppendRecordLookupAsync(string idListing, string thumbnail, string channel, string title);
-
-		Task<bool> AddShowingAsync(string idListing, string startDate, string endDate, int idContactShowingAgent, int idShowingStatusOption, string note, string idListingAgent, string buyer);
-
-		Task<IEnumerable<Showing>> GetAllShowingsAsync();
-
-		Task<IEnumerable<Showing>> GetShowingsAsync(string idListing);
-
-		Task<Instruction> GetInstructionsAsync(string idListing);
-
-		Task<bool> UpdateInstructionsAsync(string idListing, char ifActive, char ifVacant, int idShowingInstructionOption, int idEntryInstructionOption, string instructionDetail, string note);
-
-		Task<bool> DeleteListingExpenseAsync(int idListingExpense);
-
-		Task<ListingExpense> AddListingExpenseAsync(string idListing, string date, string category, double amount, string comments, string attachments);
-
-		Task<IEnumerable<ListingExpense>> GetListingExpensesAsync(string idListing);
-
-		Task<string> GetListingRawDataByIdAsync(string idListing);
-
-		Task<MarketingRequest> GetListingMarketingRequestAsync(string idListing);
-
-		Task<bool> CreateListingMarketingRequestAsync(string idListing, string marketingRequestData, int preferredDesigner, string comments);
+		Task<string> GetListingRawDataByIdAsync(string idListing);		
 		
 		Task<RecordData> GetRecordsByIdsAsync(string idRecord);
 	}

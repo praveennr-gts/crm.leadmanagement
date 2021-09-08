@@ -1,6 +1,6 @@
 ﻿namespace Gabriels.CRM.DataAccessLayer.Entities.Listings
 {
-	public class MarketingRequestInfo
+	public class ListingMarketingRequestInfo
 	{
 		public int IdListingMarketingRequest { get; set; }
 		public string IdListing { get; set; }

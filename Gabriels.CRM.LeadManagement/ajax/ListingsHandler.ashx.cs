@@ -125,7 +125,7 @@ namespace LeadManagement.ajax
 				case GetListingExpenseCategories:
 				{
 					var idWebsite = ApplicationUserProvider.GetApplicationUser().Website.IdWebsite;
-					var listingExpenseCategories = await ListingsBL.GetListingExpenseCategoriesByIdWebsiteAsync(
+					var listingExpenseCategories = await ListingExpenseBL.GetListingExpenseCategoriesByIdWebsiteAsync(
 						idWebsite);
 					return new ProcessActionResult
 					{

@@ -10,7 +10,7 @@ using System.Web;
 using System.Web.SessionState;
 using Gabriels.CRM.BusinessLayer.Listings.Showings;
 using Gabriels.CRM.LeadManagement;
-using Showing = Gabriels.CRM.BusinessLayer.Entities.Listings.Showing;
+using ListingShowing = Gabriels.CRM.BusinessLayer.Entities.Listings.ListingShowing;
 
 namespace LeadManagement.ajax
 {
@@ -335,7 +335,7 @@ namespace LeadManagement.ajax
 					var myAODAvailEvents = new List<AODAssistantAvailability>();
 					{
 						var myEvents = await CalendarBL.GetCalendarEventsAsync();
-						var listingShowings = new List<Showing>();
+						var listingShowings = new List<ListingShowing>();
 
 						if (ActionParameters.GetBool("IncludeListingShowing"))
 						{
