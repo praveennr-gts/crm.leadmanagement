@@ -15,14 +15,6 @@ AS
 BEGIN
 	SET NOCOUNT ON;
 
-	DECLARE @PaymentTypeName VARCHAR(300)
-
-	SET @PaymentTypeName = (
-			SELECT TOP 1 PaymentType
-			FROM Configuration_PaymentTypes
-			WHERE IdPaymentType = @IdPaymentType
-			)
-
 	DECLARE @IdPayment INT
 
 	IF NOT EXISTS (
@@ -60,17 +52,20 @@ BEGIN
 	END
 	ELSE
 	BEGIN
-		DECLARE @ErrorMessage NVARCHAR(MAX);
+		DECLARE @ErrorMessage NVARCHAR(MAX); 
+		DECLARE @PaymentTypeName VARCHAR(300)
 
-		SELECT @ErrorMessage = 'Payment already exists for ' + @PaymentTypeName + ' Subscription'
+			SELECT @PaymentTypeName = PaymentType
+			FROM Configuration_PaymentTypes
+			WHERE IdPaymentType = @IdPaymentType
+
+		SET @ErrorMessage = 'Payment already exists for ' + @PaymentTypeName + ' Subscription'
 
 		RAISERROR (
 				@ErrorMessage
 				,16
 				,1
 				);
-
-		SELECT @ErrorMessage AS Result;
 	END
 END
 GO
