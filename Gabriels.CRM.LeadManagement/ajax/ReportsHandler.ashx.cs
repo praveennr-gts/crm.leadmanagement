@@ -1,7 +1,9 @@
 ﻿using CsvHelper;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Reports;
 using Gabriels.CRM.BusinessLayer.Reports;
 using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.ModuleContainer;
@@ -16,8 +18,6 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
-using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.BusinessLayer.Entities.Reports;
 
 namespace LeadManagement.ajax
 {
@@ -27,7 +27,6 @@ namespace LeadManagement.ajax
 	public class ReportsHandler : AjaxHandler, IReadOnlySessionState
 	{
 		internal const string ViewAll = "ViewAll";
-
 		private const string Detail = "Detail";
 		private const string RunReport = "RunReport";
 		private const string RunReportAction = "RunReportAction";
@@ -35,13 +34,15 @@ namespace LeadManagement.ajax
 		private const string GetWidgetData = "GetWidgetData";
 		private const string ToCsv = "ToCSV";
 		private const string LogTemplateEvent = "LogTemplateEvent";
+
 		private static readonly Dictionary<string, Type> MultiSelectParameters = new Dictionary<string, Type>
 		{
-			{ "IdAgent", typeof(StringValue)},
-			{ "IdContactStatus",  typeof(IntValue)},
-			{ "IdContactType",  typeof(IntValue)},
-			{ "IdLeadType", typeof(IntValue)}
+			{"IdAgent", typeof(StringValue)},
+			{"IdContactStatus", typeof(IntValue)},
+			{"IdContactType", typeof(IntValue)},
+			{"IdLeadType", typeof(IntValue)}
 		};
+
 		public ITemplateEventBL TemplateEventBL { get; set; }
 		public IReportsBL ReportsBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -70,13 +71,14 @@ namespace LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new {reports = reports.ToList() }
+						Data = new {reports = reports.ToList()}
 					};
 				}
 
 				case Detail:
 				{
-					var reportData = await ReportsBL.GetWidgetsConfigurationsAsync(ActionParameters.GetString("IdReport"));
+					var reportData = await ReportsBL.GetWidgetsConfigurationsAsync(
+						ActionParameters.GetString("IdReport"));
 					return new ProcessActionResult
 					{
 						Status = true,
@@ -86,70 +88,68 @@ namespace LeadManagement.ajax
 
 				case RunReport:
 				{
-						try
+					try
+					{
+						var idReport = ActionParameters.GetInt("IdReport");
+						ExceptionLogger.LogInfo(new CRMException($"RunReport {idReport}"));
+
+						// add permission support to view reports for all agents
+						if (ActionParameters.Exists("IdAgent"))
 						{
-							var idReport = ActionParameters.GetInt("IdReport");
-							ExceptionLogger.LogInfo(new CRMException($"RunReport {idReport}"));
-
-							// add permission support to view reports for all agents
-							if (ActionParameters.Exists("IdAgent"))
-							{
-								List<StringValue> idagents = (List<StringValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("IdAgent", "[]"),
-									typeof(List<StringValue>)) ?? null;
-								if ((idagents == null || idagents.Count == 0 || idagents.FirstOrDefault(s => String.IsNullOrEmpty(s.Value)) != null) &&
-									!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewReportsAllAgents }))
-								{
-									throw new AuthorizationException();
-								}
-
-							}
-
-							//null option is passed to view reports for all designers
-							if (ActionParameters.Exists("IdDesigner") &&
-								ActionParameters.GetObject("IdDesigner") == null &&
-								!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewReportsAllDesigners }))
+							var idAgents = (List<StringValue>) LeadManagementHelper.Deserialize(
+								ActionParameters.GetString("IdAgent", "[]"), typeof(List<StringValue>));
+							if ((idAgents == null || idAgents.Count == 0 ||
+							     idAgents.FirstOrDefault(s => string.IsNullOrEmpty(s.Value)) != null) &&
+							    !AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewReportsAllAgents}))
 							{
 								throw new AuthorizationException();
 							}
-
-
-							//null option is passed to view reports for all designers
-							if (ActionParameters.Exists("IdDesigner") &&
-								ActionParameters.GetObject("IdDesigner") == null &&
-								!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewReportsAllDesigners }))
-							{
-								throw new AuthorizationException();
-							}
-
-
-							var config = await ReportsBL.GetReportConfigByIdAsync(idReport);
-							if (config.IdReport <= 0) return null;
-
-							var sqlParameterList = GetRunReportParamList(config);
-
-							var rd = ReportsBL.RunReportAsync(config.StoredProcedureName, sqlParameterList);
-
-							return new ProcessActionResult
-							{
-								Data = new { reportData = rd },
-								Message = rd.DataRows.Count > 0 ? string.Empty : "No Report Data",
-								Status = true
-							};
 						}
-						catch (Exception ex)
+
+						//null option is passed to view reports for all designers
+						if (ActionParameters.Exists("IdDesigner") && ActionParameters.GetObject("IdDesigner") == null &&
+						    !AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewReportsAllDesigners}))
 						{
-							ExceptionLogger.LogException(new CRMException(
-								$"RunReport {LeadManagementHelper.Serialize(ActionParameters.GetParameters())}", ex));
-
-							var message = ex is AuthorizationException
-								? "User has no permissions to view report."
-								: "Server error. Please contact techsupport.";
-							return new ProcessActionResult
-							{
-								Status = false,
-								Message = message
-							};
+							throw new AuthorizationException();
 						}
+
+						//null option is passed to view reports for all designers
+						if (ActionParameters.Exists("IdDesigner") && ActionParameters.GetObject("IdDesigner") == null &&
+						    !AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewReportsAllDesigners}))
+						{
+							throw new AuthorizationException();
+						}
+
+						var config = await ReportsBL.GetReportConfigByIdAsync(idReport);
+						if (config.IdReport <= 0)
+						{
+							return null;
+						}
+
+						var sqlParameterList = GetRunReportParamList(config);
+						var rd = ReportsBL.RunReport(config.StoredProcedureName, sqlParameterList);
+
+						return new ProcessActionResult
+						{
+							Data = new {reportData = rd},
+							Message = rd.DataRows.Count > 0 ? string.Empty : "No Report Data",
+							Status = true
+						};
+					}
+					catch (Exception ex)
+					{
+						ExceptionLogger.LogException(new CRMException(
+							$"RunReport {LeadManagementHelper.Serialize(ActionParameters.GetParameters())}", ex));
+
+						var message = ex is AuthorizationException
+							? "User has no permissions to view report."
+							: "Server error. Please contact tech support.";
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = message
+						};
+					}
 				}
 
 				case RunReportAction:
@@ -205,57 +205,57 @@ namespace LeadManagement.ajax
 						new KeyValuePair<string, int>(t.DisplayName + " " + t.DisplayValue, t.DisplayValue));
 					return new ProcessActionResult
 					{
-						Status = data != null,
-						Data = data == null ? null : new {widgetData = dataKvp.ToArray()}
+						Status = true,
+						Data = new {widgetData = dataKvp.ToArray()}
 					};
 				}
 
 				case ToCsv:
-					{
-						var idReport = ActionParameters.GetInt("IdReport");
-						var config = await ReportsBL.GetReportConfigByIdAsync(idReport);
-						var sqlParametersList = GetRunReportParamList(config);
+				{
+					var idReport = ActionParameters.GetInt("IdReport");
+					var config = await ReportsBL.GetReportConfigByIdAsync(idReport);
+					var sqlParametersList = GetRunReportParamList(config);
 
-						try
+					try
+					{
+						var rd = ReportsBL.RunReport(config.StoredProcedureName, sqlParametersList);
+						var columns = rd.Columns;
+						var rows = rd.DataRows;
+						var writer = new StringWriter();
+						var csv = new CsvWriter(writer, CultureInfo.CurrentCulture);
+						foreach (var col in columns)
 						{
-							var rd = ReportsBL.RunReportAsync(config.StoredProcedureName, sqlParametersList);
-							var columns = rd.Columns;
-							var rows = rd.DataRows;
-							var writer = new StringWriter();
-							var csv = new CsvWriter(writer, CultureInfo.CurrentCulture);
+							csv.WriteField(col);
+						}
+
+						await csv.NextRecordAsync();
+
+						const string emptyTagsAndSpaceEntity = @"<[^>]+>|&nbsp;";
+						var regexClean = new Regex(emptyTagsAndSpaceEntity, RegexOptions.Compiled);
+
+						foreach (var row in rows)
+						{
 							foreach (var col in columns)
 							{
-								csv.WriteField(col);
+								csv.WriteField(row.ContainsKey(col)
+									? regexClean.Replace(row[col], string.Empty).Trim()
+									: string.Empty);
 							}
 
-							csv.NextRecord();
-
-							string emptyTagsAndSpaceEntity = @"<[^>]+>|&nbsp;";
-							Regex regexClean = new Regex(emptyTagsAndSpaceEntity, RegexOptions.Compiled);
-
-							foreach (var row in rows)
-							{
-								foreach (var col in columns)
-								{
-									csv.WriteField(row.ContainsKey(col)
-										? regexClean.Replace(row[col], string.Empty).Trim()
-										: string.Empty);
-								}
-
-								csv.NextRecord();
-							}
-
-							returnValue = writer.ToString();
-						}
-						catch (Exception ex)
-						{
-							ExceptionLogger.LogException(new CRMException(
-								$"ToCSV {LeadManagementHelper.Serialize(ActionParameters.GetParameters())}", ex));
-							returnValue = string.Empty;
+							await csv.NextRecordAsync();
 						}
 
-						break;
+						returnValue = writer.ToString();
 					}
+					catch (Exception ex)
+					{
+						ExceptionLogger.LogException(new CRMException(
+							$"ToCSV {LeadManagementHelper.Serialize(ActionParameters.GetParameters())}", ex));
+						returnValue = string.Empty;
+					}
+
+					break;
+				}
 
 				default:
 				{
@@ -269,9 +269,8 @@ namespace LeadManagement.ajax
 			{
 				var timezoneBL = Container.Resolve<ITimeZoneBL>();
 				var attachment = string.Format("attachment; filename=report-{0}.csv",
-					timezoneBL.ConvertDateTimeToString(
-						timezoneBL.ConvertToLocalDateTime(DateTime.Now,
-							AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy"));
+					timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(DateTime.Now,
+						AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy"));
 				HttpContext.Current.Response.Clear();
 				HttpContext.Current.Response.ClearHeaders();
 				HttpContext.Current.Response.ClearContent();
@@ -302,48 +301,61 @@ namespace LeadManagement.ajax
 
 		private List<SqlParameter> GetRunReportParamList(ReportConfig config)
 		{
-			var parameterList =	config.StoredProcedureParams.Where(
-									s => s != "" || s != "IdAccount" || s != "IdAccountGroup" || s != "IdUser").
-									ToArray();
-
-			var sqlParameter = new SqlParameter();
-			var sqlParameterList = new List<SqlParameter>();
-
-			if (parameterList.Length > 0)
+			var parameterList = config.StoredProcedureParams
+				.Where(s => !string.IsNullOrEmpty(s) || s != "IdAccount" || s != "IdAccountGroup" || s != "IdUser")
+				.ToArray();
+			if (parameterList.Length < 1)
 			{
-				foreach (var parameter in parameterList.Where(p => !string.IsNullOrWhiteSpace(p)))
+				return new List<SqlParameter>();
+			}
+
+			var sqlParameterList = new List<SqlParameter>();
+			foreach (var parameter in parameterList.Where(p => !string.IsNullOrWhiteSpace(p)))
+			{
+				try
 				{
-					try
+					SqlParameter sqlParameter;
+					if (!MultiSelectParameters.ContainsKey(parameter))
 					{
-
-						if (!MultiSelectParameters.ContainsKey(parameter))
-						{
-							sqlParameter = new SqlParameter(parameter, ActionParameters.GetObject(parameter));
-							sqlParameterList.Add(sqlParameter);
-						}
-
+						sqlParameter = new SqlParameter(parameter, ActionParameters.GetObject(parameter));
+					}
+					else
+					{
+						DataTable dataTableParameters;
+						var serializedListParameters = ActionParameters.GetString(parameter, "[]");
 						if (MultiSelectParameters[parameter] == typeof(IntValue))
 						{
-							var intValueListParameters = (List<IntValue>)LeadManagementHelper.Deserialize(
-								ActionParameters.GetString(parameter, "[]"), typeof(List<IntValue>));
-							var intDataTableParameters = intValueListParameters != null ? LeadManagementHelper.ConvertToDataTable(intValueListParameters) : null;
-							sqlParameter = new SqlParameter(parameter, intDataTableParameters) { SqlDbType = SqlDbType.Structured };
-							sqlParameterList.Add(sqlParameter);
+							var intValueListParameters = (List<IntValue>) LeadManagementHelper.Deserialize(
+								serializedListParameters, typeof(List<IntValue>));
+							dataTableParameters = intValueListParameters != null
+								? LeadManagementHelper.ConvertToDataTable(intValueListParameters)
+								: null;
+						}
+						else
+						{
+							if (MultiSelectParameters[parameter] == typeof(StringValue))
+							{
+								var stringValueListParameters = (List<StringValue>) LeadManagementHelper.Deserialize(
+									serializedListParameters, typeof(List<StringValue>));
+								dataTableParameters = stringValueListParameters != null
+									? LeadManagementHelper.ConvertToDataTable(stringValueListParameters)
+									: null;
+							}
+							else
+							{
+								continue;
+							}
 						}
 
-						if (MultiSelectParameters[parameter] == typeof(StringValue))
-						{
-							var stringValueListParameters = (List<StringValue>)LeadManagementHelper.Deserialize(
-								ActionParameters.GetString(parameter, "[]"), typeof(List<StringValue>));
-							var stringDataTableParameters = stringValueListParameters != null ? LeadManagementHelper.ConvertToDataTable(stringValueListParameters) : null;
-							sqlParameter = new SqlParameter(parameter, stringDataTableParameters) { SqlDbType = SqlDbType.Structured };
-							sqlParameterList.Add(sqlParameter);
-						}
+						sqlParameter = new SqlParameter(parameter, dataTableParameters)
+							{SqlDbType = SqlDbType.Structured};
 					}
-					catch (Exception ex)
-					{
-						ExceptionLogger.LogException(new CRMException("GetProcedureParameter", ex));
-					}
+
+					sqlParameterList.Add(sqlParameter);
+				}
+				catch (Exception ex)
+				{
+					ExceptionLogger.LogException(new CRMException("GetProcedureParameter", ex));
 				}
 			}
 

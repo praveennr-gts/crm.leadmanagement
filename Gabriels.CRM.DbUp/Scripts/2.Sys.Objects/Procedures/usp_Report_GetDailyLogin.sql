@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetDailyLogin') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetDailyLogin
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetDailyLogin] @IdAccountGroup INT = NULL
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetDailyLogin] @IdAccountGroup INT = NULL
 	,@IdAccount INT = NULL
 	,@IdUser INT = NULL
 	,@StartDate DATE = NULL
@@ -17,7 +13,7 @@ AS
 BEGIN
 	DECLARE @FromAddress VARCHAR(4000) = 'Xcelerate CRM <gts.xcelerate@gmail.com>'
 		,@ToAddress VARCHAR(4000) = 'gts.xcelerate@gmail.com'
-		,@CCAddress VARCHAR(4000) = 'praveen@gabriels.net,ragul@gabriels.net,saranraj@gabriels.net,vinoth@gabriels.net,tmorgan@GABRIELS.NET'
+		,@CCAddress VARCHAR(4000) = 'crm_db_team@gabriels.net,tmorgan@GABRIELS.NET'
 		,@Subject VARCHAR(200) = 'Daily User Login Report'
 		,@Body NVARCHAR(MAX) = ''
 

@@ -7,14 +7,12 @@ using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
-using Gabriels.CRM.DataAccessLayer.Entities.Templates;
 using Gabriels.CRM.DataAccessLayer.Entities.Sharing;
-
+using Gabriels.CRM.DataAccessLayerContracts.Templates;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.DataAccessLayerContracts.Templates;
 
 namespace Gabriels.CRM.BusinessLayer.Templates
 {
@@ -322,9 +320,8 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 		}
 
 		public async Task<IEnumerable<TemplateListingSection>> GetEmailTemplateListingSectionAsync()
-		{
-			return Mapper.Map<IEnumerable<TemplateListingSection>>(await _templatesDAL.GetEmailTemplateListingSectionAsync());
-		}
+			=> Mapper.Map<IEnumerable<TemplateListingSection>>(
+				await _templatesDAL.GetEmailTemplateListingSectionAsync());
 
 		public async Task<IEnumerable<KeyValuePair<string, int>>> GetEmailTemplateGroupsAsync()
 		{
