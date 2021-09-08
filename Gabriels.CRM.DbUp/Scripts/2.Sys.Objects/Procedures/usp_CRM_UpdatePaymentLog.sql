@@ -32,7 +32,6 @@ BEGIN
 		,DateUpdated = GETDATE()
 		,SubscriptionEndDate = ISNULL(@SubscriptionEndDate, SubscriptionEndDate)
 	WHERE StripeSessionId = @StripeSessionId
-	AND ISNULL(PaymentStatus,'') <> 'paid'
 
 	SELECT @IdListing = ISNULL(IdListing, '')
 	FROM Payments_Logs
