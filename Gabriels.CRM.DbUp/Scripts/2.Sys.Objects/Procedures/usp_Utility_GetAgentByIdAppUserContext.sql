@@ -179,14 +179,14 @@ DECLARE @CreatorIdAppUser INT
 	------------------------------------------------------------------------------------------------  
 			SELECT @AgentAddressHTML = CASE 
 				WHEN dbo.[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount) = 82278
-					THEN REPLACE(REPLACE(REPLACE(ISNULL(ISNULL(AccountAddress1, @Address1) + ',<br/>', '') + ISNULL(' ' + ISNULL(@Address2, AccountAddress2) + '<br/>', '') + dbo.udf_InitCap(ISNULL(ISNULL(AccountAddressCity, @City) + ', ', '')) + dbo.udf_InitCap(ISNULL(ISNULL(c.AccountAddressState,@State), '')) + ISNULL(ISNULL(AccountAddressZip,@Zip) + ',', ',') + '<br/>' + dbo.udf_InitCap(ISNULL(ISNULL(AccountAddressCountry,@Country), '')), ', ,', ','), ',.', '.'), ' <br/>', '')    
-                    ELSE REPLACE(REPLACE(REPLACE(ISNULL(ISNULL(AccountAddress1, @Address1) + ',<br/>', '') + ISNULL(' ' + ISNULL(@Address2, AccountAddress2) + '<br/>', '') + dbo.udf_InitCap(ISNULL(ISNULL(AccountAddressCity, @City) + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(ISNULL(c.AccountAddressState, @State) + ' ', '')) + ISNULL(ISNULL(AccountAddressZip, @Zip), ''), ', ,', ','), ',.', '.'), ' <br/>', '')
+					THEN REPLACE(REPLACE(REPLACE(ISNULL(ISNULL(@Address1, AccountAddress1) + ',<br/>', '') + ISNULL(' ' + ISNULL(@Address2, AccountAddress2) + '<br/>', '') + dbo.udf_InitCap(ISNULL(ISNULL(@City, AccountAddressCity) + ', ', '')) + dbo.udf_InitCap(ISNULL(ISNULL(@State, c.AccountAddressState), '')) + ISNULL(ISNULL(@Zip, AccountAddressZip) + ',', ',') + '<br/>' + dbo.udf_InitCap(ISNULL(ISNULL(@Country, AccountAddressCountry), '')), ', ,', ','), ',.', '.'), ' <br/>', '')    
+                    ELSE REPLACE(REPLACE(REPLACE(ISNULL(ISNULL(@Address1, AccountAddress1) + ',<br/>', '') + ISNULL(' ' + ISNULL(@Address2, AccountAddress2) + '<br/>', '') + dbo.udf_InitCap(ISNULL(ISNULL(@City, AccountAddressCity) + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(ISNULL(@State, c.AccountAddressState) + ' ', '')) + ISNULL(ISNULL(@Zip, AccountAddressZip), ''), ', ,', ','), ',.', '.'), ' <br/>', '')
 				END
-			,@AgentAddressStreet = REPLACE(ISNULL(AccountAddress1, @Address1) + ISNULL(', ' + ISNULL(@Address2, AccountAddress2) + ' ', ''), ',  ', '')
-			,@AgentAddressCity = ISNULL(AccountAddressCity, @City)
-			,@AgentAddressState = ISNULL(AccountAddressState, @State)
-			,@AgentAddressZip = ISNULL(AccountAddressZip, @Zip)
-			,@AgentAddressCountry = ISNULL(AccountAddressCountry, @Country)
+			,@AgentAddressStreet = REPLACE(ISNULL(@Address1, AccountAddress1) + ISNULL(', ' + ISNULL(@Address2, AccountAddress2) + ' ', ''), ',  ', '')
+			,@AgentAddressCity = ISNULL(@City, AccountAddressCity)
+			,@AgentAddressState = ISNULL(@State, AccountAddressState)
+			,@AgentAddressZip = ISNULL(@Zip, AccountAddressZip)
+			,@AgentAddressCountry = ISNULL(@Country, AccountAddressCountry)
 		FROM [dbo].[Cache_Accounts_LocationInfo] c WITH (NOLOCK)
 		LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.AccountAddressState = Us.[state]
 		WHERE IdAccountGroup = @IdAccountGroup
@@ -200,12 +200,12 @@ DECLARE @CreatorIdAppUser INT
 
 		IF @AgentAddressHTML = ''
 		BEGIN
-			SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(ISNULL(BrokerAddress1, @Address1) + ',<br/>', '') + ISNULL(' ' + ISNULL(@Address2, BrokerAddress2) + '<br/>', '') + dbo.udf_InitCap(ISNULL(ISNULL(BrokerAddressCity, @City) + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(ISNULL(c.BrokerAddressState, @State) + ' ', '')) + ISNULL(BrokerAddressZip, @Zip), ', ,', ','), ',.', '.'), ' <br/>', '')
-				,@AgentAddressStreet = REPLACE(ISNULL(BrokerAddress1, @Address1) + ISNULL(', ' + ISNULL(@Address2, BrokerAddress2)+ ' ', ''), ',  ', '')
-				,@AgentAddressCity = ISNULL(BrokerAddressCity, @City)
-				,@AgentAddressState = ISNULL(BrokerAddressState, @State)
-				,@AgentAddressZip = ISNULL(BrokerAddressZip, @Zip)
-				,@AgentAddressCountry = ISNULL(BrokerAddressCountry, @Country)
+			SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(ISNULL(@Address1, BrokerAddress1) + ',<br/>', '') + ISNULL(' ' + ISNULL(@Address2, BrokerAddress2) + '<br/>', '') + dbo.udf_InitCap(ISNULL(ISNULL(@City, BrokerAddressCity) + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(ISNULL(@State, c.BrokerAddressState) + ' ', '')) + ISNULL(@Zip, BrokerAddressZip), ', ,', ','), ',.', '.'), ' <br/>', '')
+				,@AgentAddressStreet = REPLACE(ISNULL(@Address1, BrokerAddress1) + ISNULL(', ' + ISNULL(@Address2, BrokerAddress2)+ ' ', ''), ',  ', '')
+				,@AgentAddressCity = ISNULL(@City, BrokerAddressCity)
+				,@AgentAddressState = ISNULL(@State, BrokerAddressState)
+				,@AgentAddressZip = ISNULL(@Zip, BrokerAddressZip)
+				,@AgentAddressCountry = ISNULL(@Country, BrokerAddressCountry)
 			FROM Brokers_ManuallyEntered c WITH (NOLOCK)
 			LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.BrokerAddressState = Us.[state]
 			WHERE IdAccountGroup = @IdAccountGroup
