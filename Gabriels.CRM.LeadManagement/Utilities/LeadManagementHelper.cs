@@ -1,21 +1,22 @@
-﻿using System;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.EnviromentVariables;
+using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.LeadCore.Utilities;
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Data;
+using System.Data.SqlClient;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
-using System.Xml.Serialization;
-using Gabriels.CRM.LeadCore.Utilities;
-using System.Data;
-using System.Data.SqlClient;
-using System.Web.Script.Serialization;
-using System.Collections;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
-using Gabriels.CRM.BusinessLayer.EnviromentVariables;
-using Gabriels.CRM.Common.Logging;
+using System.Web.Script.Serialization;
+using System.Xml.Serialization;
+using Gabriels.CRM.Common.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -26,7 +27,6 @@ namespace Gabriels.CRM.LeadManagement
 		public static string AdminAPIUrl { get; set; }
 		public static string FileServiceUrl { get; set; }
 		public static string ChartingServiceUrl { get; set; }
-		public static string XcelerateConnectUrl { get; set; }
 		public static string AdminV4SSOUrl { get; set; }
 		public static bool IsDebugEnabled { get; set; }
 		public static OAuthSyncConfiguration BuySideSSOConfiguration { get; set; }
@@ -286,7 +286,7 @@ namespace Gabriels.CRM.LeadManagement
 			{
 				var t = typeof(T);
 				var prop = t.GetProperties().ToList();
-				return objectList.Select(obj => prop.Select(P => P.GetValue(obj, null))).ToArray();
+				return objectList.Select(obj => prop.Select(p => p.GetValue(obj, null))).ToArray();
 
 			}
 			catch (Exception ex)
@@ -367,8 +367,7 @@ namespace Gabriels.CRM.LeadManagement
 
 		public static object Deserialize(string jsonString, Type objectType)
 		{
-			return new JavaScriptSerializer { MaxJsonLength = int.MaxValue }
-									.Deserialize(jsonString, objectType);
+			return new JavaScriptSerializer {MaxJsonLength = int.MaxValue}.Deserialize(jsonString, objectType);
 		}
 
 		public static string ToCsv<T>(string separator, IEnumerable<T> objectList, List<string> propNames)
@@ -423,8 +422,8 @@ namespace Gabriels.CRM.LeadManagement
 			// Get headers.
 			var headers = SplitWhilePreservingQuotedValues(lines.First(), delimiter).ToArray();
 
-			//BRIAN - question how to split quoted lines? what if we have there
-			//something like Name - "Catherine The Greatest, Tzarica of Russia"
+			// BRIAN - question how to split quoted lines? what if we have there
+			// something like Name - "Catherine The Greatest, Tzarica of Russia"
 			// Build JSON array.
 
 			var sb = new StringBuilder();

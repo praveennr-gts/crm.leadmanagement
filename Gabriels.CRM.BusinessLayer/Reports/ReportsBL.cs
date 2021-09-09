@@ -14,6 +14,8 @@ namespace Gabriels.CRM.BusinessLayer.Reports
 	{
 		private readonly IReportsDAL _reportsDAL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
+
+		// TODO: This should be moved here from ReportsHandler.ashx.cs
 		private static readonly Dictionary<string, Type> MultiSelectParameters = new Dictionary<string, Type>
 		{
 			{ "IdAgent", typeof(StringValue)},
@@ -49,7 +51,7 @@ namespace Gabriels.CRM.BusinessLayer.Reports
 			var user = _applicationUserProvider.GetApplicationUser();
 			var widgetConfig = await _reportsDAL.GetChartWidgetStoredProcedureByIdAsync(idChartWidget);
 			var sp = widgetConfig.StoredProcedureName;
-			dictionary.Add("@IdAppUserContext", user.CurrentContext.IdAppUserContext.ToString());
+			dictionary?.Add("@IdAppUserContext", user.CurrentContext.IdAppUserContext.ToString());
 
 			var result = await _reportsDAL.GetWidgetDataAsync(sp, dictionary);
 			return Mapper.Map<IEnumerable<WidgetData>>(result);
@@ -61,12 +63,12 @@ namespace Gabriels.CRM.BusinessLayer.Reports
 			return Mapper.Map<ReportConfig>(result);
 		}
 
-		public ReportData RunReportAsync(string procedureName, List<SqlParameter> sqlParameterList)
+		public ReportData RunReport(string procedureName, List<SqlParameter> sqlParameterList)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var reportData = _reportsDAL.RunReportAsync(procedureName, sqlParameterList, user.CurrentContext.IdAccount, user.CurrentContext.IdAccountGroup,
+			var reportData = _reportsDAL.RunReport(procedureName, sqlParameterList, user.CurrentContext.IdAccount, user.CurrentContext.IdAccountGroup,
 				user.CurrentContext.IdAppUserContext);
-			ReportData report = new ReportData();
+			var report = new ReportData();
 			if (reportData != null)
 			{
 				return reportData.Tables.Count > 0 ? new ReportData(reportData.Tables[0]) : new ReportData();

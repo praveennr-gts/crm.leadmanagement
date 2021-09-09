@@ -4,13 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetListingDocumentsCreation') IS NOT NULL
-BEGIN
-	DROP PROCEDURE [dbo].[usp_Report_GetListingDocumentsCreation]
-END
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetListingDocumentsCreation]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetListingDocumentsCreation]
 AS
 BEGIN
 	CREATE TABLE #ListingDocuments (
@@ -142,7 +136,7 @@ BEGIN
 		,''
 		,@ToAddress
 		,''
-		,'praveen@gabriels.net,ragul@gabriels.net,ramkumar@gabriels.net,vinoth@gabriels.net'
+		,'crm_db_team@gabriels.net'
 		,@Subject
 		,ISNULL(@Body, '')
 		,''
