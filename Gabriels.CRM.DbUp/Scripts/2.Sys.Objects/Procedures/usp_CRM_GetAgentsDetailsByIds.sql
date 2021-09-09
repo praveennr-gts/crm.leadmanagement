@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_GetAgentsDetailsByIds] @IdWebsite INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_GetAgentsDetailsByIds] @IdWebsite INT
 	,@IdAgents NVarCharTVP READONLY
 AS
 BEGIN
@@ -55,12 +58,22 @@ BEGIN
 				THEN API.ProfileImageUrl
 			ELSE a.AgentPhoto
 			END
-		,AgentPhonePrimary = a.AgentPhonePrimary
-		,AgentPhoneOffice = a.AgentPhoneOffice
+		,AgentPhonePrimary = CASE 
+			WHEN ISNULL(b.ContactMobile, '') <> ''
+				THEN b.ContactMobile
+			ELSE a.AgentPhonePrimary
+			END
+		,AgentPhoneOffice = CASE 
+			WHEN ISNULL(AUP.OfficePhone, '') <> ''
+				THEN AUP.OfficePhone
+			ELSE a.AgentPhoneOffice
+			END
 		,AgentPhoneMobile = CASE 
-			WHEN ISNULL(b.ContactMobile, '') = ''
-				THEN a.AgentPhoneMobile
-			ELSE b.ContactMobile
+			WHEN ISNULL(AUP.MobilePhone, '') <> ''
+				THEN AUP.MobilePhone
+			WHEN ISNULL(b.ContactMobile, '') <> ''
+				THEN b.ContactMobile
+			ELSE a.AgentPhoneMobile
 			END
 		,AgentUrl = CASE 
 			WHEN adc.AgentUrlTable = 'AppUser'
@@ -87,14 +100,14 @@ BEGIN
 		,AgentProfile = a.AgentProfile
 		,AgentTitle = a.AgentTitle
 		,AgentDesignation = a.AgentDesignation
-		,AgentAddressHTML = REPLACE(REPLACE(ISNULL(ISNULL(a.AccountAddress1, AA.Address1) + ' <br/>', '') + ISNULL(' ' + ISNULL(a.AccountAddress2, AA.Address2) + ' <br/>', '') + dbo.udf_InitCap(ISNULL(Isnull(a.AccountAddressCity, aa.City) + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(isnull(a.AccountAddressState, aa.STATE) + ' ', ' ')) + ISNULL(isnull(a.AccountAddressZip, aa.zip), ''), ', ,', ','), ',.', '.')
-		,AgentAddress = REPLACE(REPLACE(ISNULL(ISNULL(a.AccountAddress1, AA.Address1) + ' <br/>', '') + ISNULL(' ' + ISNULL(a.AccountAddress2, AA.Address2) + ' <br/>', '') + dbo.udf_InitCap(ISNULL(Isnull(a.AccountAddressCity, aa.City) + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(isnull(a.AccountAddressState, aa.STATE) + ' ', ' ')) + ISNULL(isnull(a.AccountAddressZip, aa.zip), ''), ', ,', ','), ',.', '.')
-		,AgentAddress1 = ISNULL(a.AccountAddress1, AA.Address1)
-		,AgentAddress2 = ISNULL(a.AccountAddress2, aa.Address2)
-		,AgentAddressCity = ISNULL(a.AccountAddressCity, aa.City)
-		,AgentAddressState = ISNULL(a.AccountAddressState, AA.STATE)
-		,AgentAddressZip = ISNULL(a.AccountAddressZip, AA.Zip)
-		,AgentAddressCountry = ISNULL(a.AccountAddressCountry, AA.Country)
+		,AgentAddressHTML = REPLACE(REPLACE(ISNULL(a.AccountAddress1 + ' <br/>', '') + ISNULL(' ' + a.AccountAddress2 + ' <br/>', '') + dbo.udf_InitCap(ISNULL(a.AccountAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(a.AccountAddressState + ' ', ' ')) + ISNULL(a.AccountAddressZip, ''), ', ,', ','), ',.', '.')
+		,AgentAddress = REPLACE(REPLACE(REPLACE(ISNULL(a.AccountAddress1 + ' ', '') + ISNULL(a.AccountAddress2 + ' ', '') + dbo.udf_InitCap(ISNULL(a.AccountAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(a.AccountAddressState + ' ', ' ')) + ISNULL(a.AccountAddressZip, ''), ', ,', ','), ',.', '.'), '  ', ' ')
+		,AgentAddress1 = a.AccountAddress1
+		,AgentAddress2 = a.AccountAddress2
+		,AgentAddressCity = a.AccountAddressCity
+		,AgentAddressState = a.AccountAddressState
+		,AgentAddressZip = a.AccountAddressZip
+		,AgentAddressCountry = a.AccountAddressCountry
 		,BrokerName = d.AccountName
 		,BrokerOfficeName = d.WebsiteURL
 		,BrokerPhone = CASE 
@@ -133,12 +146,12 @@ BEGIN
 		AND a.IdAccount = b.IdAccount
 		AND a.IdAccountGroup = b.IdAccountGroup
 		AND b.Active = 'Y'
-	--AND b.DefaultContext = 1  
+	--AND b.DefaultContext = 1
 	LEFT JOIN dbo.AppUser_ProfileInfo API WITH (NOLOCK) ON b.IdAppUser = API.IdAppUser
 	LEFT JOIN [dbo].AgentDesignation AD WITH (NOLOCK) ON a.IdAgent = AD.IdAgent
 	LEFT JOIN dbo.Configuration_AgentData adc WITH (NOLOCK) ON a.IdWebsite = adc.IdWebsite
-	LEFT JOIN AppUser_Addresses AA  WITH (NOLOCK) ON AA.IdAppuser = b.IdAppuser
 	LEFT JOIN #GetAgents GA ON a.IdAgent = GA.IdAgent
+	LEFT JOIN AppUser_Phones AUP WITH (NOLOCK) ON b.IdAppuser = AUP.IdAppuser
 	WHERE (
 			d.IdWebsite = @IdWebsite
 			OR d.ClientIdWebSite = @IdWebsite
@@ -152,5 +165,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_GetAgentsDetailsByIds
+	ON [dbo].[usp_CRM_GetAgentsDetailsByIds]
 	TO [crm]
