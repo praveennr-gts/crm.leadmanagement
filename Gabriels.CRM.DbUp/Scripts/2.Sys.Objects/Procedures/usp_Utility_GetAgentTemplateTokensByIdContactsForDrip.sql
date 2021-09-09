@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_Utility_GetAgentTemplateTokensByIdContactsForDrip] @IdDripEmail INT
+CREATE	OR ALTER PROCEDURE [dbo].[usp_Utility_GetAgentTemplateTokensByIdContactsForDrip] @IdDripEmail INT
 	,@IdContacts IntTVP READONLY
 AS
 BEGIN
@@ -37,6 +34,13 @@ BEGIN
 		,@AccountHierarchy NVARCHAR(200)
 		,@ProfileRoundelImageUrl VARCHAR(MAX)
 		,@Disclaimer NVARCHAR(MAX)
+		,@Address1 NVARCHAR(200)
+		,@Address2 NVARCHAR(200)
+		,@Country NVARCHAR(200)
+		,@State NVARCHAR(200)
+		,@City NVARCHAR(200)
+		,@Zip NVARCHAR(200)
+		,@IdAppUser INT
 
 	SELECT @IdAccountGroup = b.IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(b.IdAccountGroup, b.IdAccount)
@@ -50,11 +54,12 @@ BEGIN
 		,@AgentPhoto = c.ProfileImageUrl
 		,@AccountHierarchy = b.AccountHierarchy
 		,@ProfileRoundelImageUrl = c.ProfileRoundelImageUrl
+		,@IdAppUser = b.IdAppUser
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
 	INNER JOIN Campaign ca WITH (NOLOCK) ON a.IdCampaign = ca.IdCampaign
 	INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.AuthenticationToken = B.AuthenticationToken
 		AND DefaultContext = 1
-	---AND ca.IdAppUserContext = b.IdAppUserContext  
+	---AND ca.IdAppUserContext = b.IdAppUserContext    
 	LEFT JOIN AppUser_ProfileInfo c WITH (NOLOCK) ON b.IdAppUser = c.IdAppUser
 	WHERE a.IdDripEmail = @IdDripEmail
 
@@ -69,6 +74,15 @@ BEGIN
 	FROM Configuration_Region_Feature
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
+
+	SELECT @Address1 = Address1
+		,@Address2 = Address2
+		,@Country = Country
+		,@State = [State]
+		,@City = City
+		,@Zip = Zip
+	FROM AppUser_Addresses
+	WHERE IdAppUser = @IdAppUser
 
 	IF @TemplateHeaderLogo IS NULL
 		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
@@ -206,21 +220,33 @@ BEGIN
 
 	SELECT @AgentAddressHTML = CASE 
 			WHEN @PrimaryIdAccount = 82278
-				THEN REPLACE(REPLACE(REPLACE(ISNULL(AccountAddress1 + ',<br/>', '') + ISNULL(' ' + AccountAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(AccountAddressCity + ', ', '')) + dbo.udf_InitCap(ISNULL(c.AccountAddressState, '')) + ISNULL(AccountAddressZip + ',', ',') + '<br/>' + dbo.udf_InitCap(ISNULL(AccountAddressCountry, '')), ', ,', ','), ',.', '.'), ' <br/>', '')
-			ELSE REPLACE(REPLACE(REPLACE(ISNULL(AccountAddress1 + ',<br/>', '') + ISNULL(' ' + AccountAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(AccountAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.AccountAddressState + ' ', '')) + ISNULL(AccountAddressZip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')
+				THEN REPLACE(REPLACE(REPLACE(ISNULL(ISNULL(@Address1, AccountAddress1) + ',<br/>', '') + ISNULL(' ' + ISNULL(@Address2, AccountAddress2) + '<br/>', '') + dbo.udf_InitCap(ISNULL(ISNULL(@City, AccountAddressCity) + ', ', '')) + dbo.udf_InitCap(ISNULL(ISNULL(@State, c.AccountAddressState), '')) + ISNULL(ISNULL(@Zip, AccountAddressZip) + ',', ',') + '<br/>' + dbo.udf_InitCap(ISNULL(ISNULL(@Country, AccountAddressCountry), '')), ', ,', ','), ',.', '.'), ' <br/>', '')
+			ELSE REPLACE(REPLACE(REPLACE(ISNULL(ISNULL(@Address1, AccountAddress1) + ',<br/>', '') + ISNULL(' ' + ISNULL(@Address2, AccountAddress2) + '<br/>', '') + dbo.udf_InitCap(ISNULL(ISNULL(@City, AccountAddressCity) + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(ISNULL(@State, c.AccountAddressState) + ' ', '')) + ISNULL(ISNULL(@Zip, AccountAddressZip), ''), ', ,', ','), ',.', '.'), ' <br/>', '')
 			END
 	FROM [dbo].[Cache_Accounts_LocationInfo] c WITH (NOLOCK)
 	LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.AccountAddressState = Us.[state]
 	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @IdAccount
+		AND 1 = (
+			CASE 
+				WHEN IdAccount = @IdAccount
+					THEN 1
+				ELSE 1
+				END
+			)
 
 	IF @AgentAddressHTML = ''
 	BEGIN
-		SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(BrokerAddress1 + ',<br/>', '') + ISNULL(' ' + BrokerAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(BrokerAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.BrokerAddressState + ' ', '')) + ISNULL(BrokerAddressZip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')
+		SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(ISNULL(@Address1, BrokerAddress1) + ',<br/>', '') + ISNULL(' ' + ISNULL(@Address2, BrokerAddress2) + '<br/>', '') + dbo.udf_InitCap(ISNULL(ISNULL(@City, BrokerAddressCity) + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(ISNULL(@State, c.BrokerAddressState) + ' ', '')) + ISNULL(ISNULL(@Zip, BrokerAddressZip), ''), ', ,', ','), ',.', '.'), ' <br/>', '')
 		FROM [ext].[vw_Brokers_ManuallyEntered] c WITH (NOLOCK)
 		LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.BrokerAddressState = Us.[state]
 		WHERE IdAccountGroup = @IdAccountGroup
-			AND IdAccount = @IdAccount
+			AND 1 = (
+				CASE 
+					WHEN IdAccount = @IdAccount
+						THEN 1
+					ELSE 1
+					END
+				)
 	END
 
 	IF @IdAccount = 601
@@ -231,10 +257,10 @@ BEGIN
 
 	SELECT DISTINCT IdContact = a.IdContact
 		,IdAgent = ISNULL(@IdAgent, a.IdAgent)
-		----,ContactEmail = ce.Email  
+		----,ContactEmail = ce.Email    
 		,ExtraInfo = a.ExtraInfo
 		,
-		-- For token purpose    
+		-- For token purpose      
 		ContactName = ISNULL(a.Firstname, '') + ' ' + ISNULL(a.LastName, '')
 		,ContactFirstName = ISNULL(a.Firstname, '')
 		,AgentEmail = CASE 
@@ -278,17 +304,19 @@ BEGIN
 							THEN ''
 						ELSE @AccountPrimaryContactPhone
 						END
-			ELSE ISNULL(b.AgentPhonePrimary, b.AgentPhoneMobile)
+			ELSE ISNULL(ap.ContactMobile, b.AgentPhonePrimary)
 			END
 		,AgentPhoneOffice = CASE 
 			WHEN b.IdAgent IS NULL
 				THEN @AccountPrimaryContactPhone
-			ELSE b.AgentPhoneOffice
+			ELSE ISNULL(app.OfficePhone, b.AgentPhoneOffice)
 			END
 		,AgentPhoneMobile = CASE 
-			WHEN ISNULL(ap.ContactMobile, '') = ''
-				THEN CAT.AgentPhoneMobile
-			ELSE ap.ContactMobile
+			WHEN ISNULL(app.MobilePhone, '') <> ''
+				THEN app.MobilePhone
+			WHEN ISNULL(ap.ContactMobile, '') <> ''
+				THEN ap.ContactMobile
+			ELSE b.AgentPhoneMobile
 			END
 		,AgentPhoto = CASE 
 			WHEN b.IdAgent IS NULL
@@ -339,7 +367,7 @@ BEGIN
 		,AgentDesignation = CASE 
 			WHEN a.IdAccount = 724
 				AND a.IdAccountGroup = 10
-				-- Special Logic for Soleil SIR (https://workflow.gabriels.net/browse/SIRSOLEIL-122)    
+				-- Special Logic for Soleil SIR (https://workflow.gabriels.net/browse/SIRSOLEIL-122)      
 				THEN (
 						CASE 
 							WHEN a.IdAgent = '724-4007652'
@@ -351,7 +379,7 @@ BEGIN
 			END
 		,OfficeName = ISNULL(cp.AccountName, @AccountName)
 		,AccountName = ISNULL(cp.AccountName, @AccountName)
-		--,ContactFlag = ISNULL(a.ContactFlag, '')  
+		--,ContactFlag = ISNULL(a.ContactFlag, '')    
 		,BrokerPhone = ISNULL(CAT.PrimaryContactPhone1, @AccountPrimaryContactPhone)
 		,BrokerEmail = ISNULL(CAT.PrimaryContactEmail, @AccountPrimaryContactEmail)
 		,BrokerOfficeName = CASE 
@@ -401,8 +429,8 @@ BEGIN
 		,IsEmailSESVerfied = ap.IsEmailSESVerfied
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN @IdContacts X ON a.IdContact = x.value
-	LEFT JOIN @Cache_Agent_Drip b ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL    
-		--AND b.IdWebsite = @ClientIdWebsite --Agent is distinct by IdWebsite level    
+	LEFT JOIN @Cache_Agent_Drip b ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL      
+		--AND b.IdWebsite = @ClientIdWebsite --Agent is distinct by IdWebsite level      
 	LEFT JOIN dbo.Cache_ParentAccounts cp WITH (NOLOCK) ON b.IdAccountGroup = cp.IdAccountGroup
 		AND b.IdAccount = cp.IdAccount
 		AND cp.IdWebsite = @IdWebsite
@@ -413,17 +441,19 @@ BEGIN
 		AND ap.DefaultContext = 1
 	LEFT JOIN dbo.AppUser_ProfileInfo aup WITH (NOLOCK) ON ap.IdAppUser = aup.IdAppUser
 	LEFT JOIN @Cache_Agent_ContactInfo_Drip CAT ON ISNULL(@IdAgent, a.IdAgent) = CAT.IdAgent
-	---AND CAT.IdWebsite = @ClientIdWebsite  
+	---AND CAT.IdWebsite = @ClientIdWebsite    
 	LEFT JOIN [dbo].AgentDesignation AD WITH (NOLOCK) ON b.IdAgent = AD.IdAgent
 		AND AD.IdWebsite = @IdWebsite
-	--LEFT JOIN dbo.ContactEmails ce WITH (NOLOCK) ON a.IdContact = ce.IdContact  
-	---AND ce.[Primary] = 1  
+	--LEFT JOIN dbo.ContactEmails ce WITH (NOLOCK) ON a.IdContact = ce.IdContact    
+	---AND ce.[Primary] = 1    
 	LEFT JOIN dbo.Configuration_Website_Settings CWSS WITH (NOLOCK) ON CWSS.IdWebsite = @IdWebsite
 		AND ISNULL(ISNULL(@IdAgent, a.IdAgent), '') = ''
+	LEFT JOIN AppUser_Phones app WITH (NOLOCK) ON ap.IdAppuser = app.IdAppuser
 	ORDER BY ContactName ASC
 END
+
 GO
 
 GRANT EXEC
-	ON [dbo].usp_Utility_GetAgentTemplateTokensByIdContactsForDrip
+	ON [dbo].[usp_Utility_GetAgentTemplateTokensByIdContactsForDrip]
 	TO [crm]
