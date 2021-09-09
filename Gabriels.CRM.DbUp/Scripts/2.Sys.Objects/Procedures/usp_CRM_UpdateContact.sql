@@ -491,7 +491,16 @@ BEGIN
 				END
 			END
 
-			IF @PurchaseDate IS NOT NULL
+			IF (@PurchaseDate IS NOT NULL)				
+				AND NOT EXISTS (
+					SELECT TOP 1 1
+					FROM Contact
+					WHERE (
+							IdContact = @IdContact
+							AND IdPurchaseType = @IdPurchaseType
+							AND CONVERT(DATE, PurchaseDate) = CONVERT(DATE, @PurchaseDate)
+							)
+					)
 			BEGIN
 				UPDATE CalendarEvent
 				SET IdEventStatus = - 10
@@ -512,8 +521,10 @@ BEGIN
 					INSERT INTO @DripMarketingWorkflowTask (IdDripMarketingWorkflowTask)
 					SELECT IdDripMarketingWorkflowTask
 					FROM CalendarEvent WITH (NOLOCK)
-					WHERE (IdContact = @IdContact
-					       OR Idlead = @Idlead)
+					WHERE (
+					     IdContact = @IdContact
+					    OR idlead = @Idlead
+						)
 						AND IdDripMarketingWorkflowTask IS NOT NULL
 						AND IdEventStatus = 10
 
@@ -544,7 +555,7 @@ BEGIN
 					INNER JOIN @DripMarketingWorkflowName B ON B.Idlead = A.IdLead
 						AND A.IdAccountgroup = 618
 						AND A.[NAME] LIKE '%Home Purchase or Rent/Lease%'
-						AND A.Active ='Y'
+						AND A.Active = 'Y'
 
 					UPDATE CalendarEvent
 					SET IdEventStatus = - 10
@@ -783,7 +794,12 @@ BEGIN
 				,a.Anniversary = ISNULL(@Anniversary, a.Anniversary)
 				,a.IdCompany = ISNULL(@IdCompany, 0)
 				,a.IdPurchaseType = ISNULL(@IdPurchaseType, a.IdPurchaseType)
-				,a.PurchaseDate = ISNULL(@PurchaseDate, a.PurchaseDate)
+				,a.PurchaseDate = CASE 
+					WHEN @IdPurchaseType IS NOT NULL
+						AND @PurchaseDate >= '1900-01-01'
+						THEN @PurchaseDate
+					ELSE a.PurchaseDate
+					END				
 				,a.AdditionalInfo = ISNULL(@AdditionalInfo, a.AdditionalInfo)
 				,a.Website = ISNULL(@Website, a.Website)
 				,a.OfficeLocation = ISNULL(@OfficeLocation, a.OfficeLocation)
