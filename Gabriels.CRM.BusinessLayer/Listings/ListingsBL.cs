@@ -430,7 +430,14 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				}
 			}
 
-			if (!filters.ContainsKey("channel") || filters["channel"] != null && string.IsNullOrEmpty(filters["channel"].ToString()))
+			if (filters.ContainsKey("channel") && filters["channel"] != null && !string.IsNullOrEmpty(filters["channel"].ToString()))
+			{
+				if (filters["channel"].ToString().Equals("all", StringComparison.OrdinalIgnoreCase))
+				{
+					filters.Remove("channel");
+				}
+			}
+			else
 			{
 				if (filters.ContainsKey("channel"))
 				{
