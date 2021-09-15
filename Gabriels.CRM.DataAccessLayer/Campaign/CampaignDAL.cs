@@ -91,13 +91,13 @@ namespace Gabriels.CRM.DataAccessLayer.Campaign
 			});
 		}
 
-		public async Task<int> UpdateCampaignStatusAsync(int idCampaign, int idAppUserContext, bool status)
+		public async Task<int> UpdateCampaignStatusAsync(int idCampaign, int idAppUserContext, string active)
 		{
 			return await ExecuteAsync("usp_CRM_UpdateCampaign", new
 			{
 				IdAppUserContext = idAppUserContext,
 				IdCampaign = idCampaign,
-				Active = status,
+				Active = active,
 			});
 		}
 

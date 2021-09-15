@@ -142,7 +142,7 @@ BEGIN
 		  )  
 		  VALUES  
 		  (  
-		   @FromAddress, '', @ToAddress, '', 'praveen@gabriels.net,ragul@gabriels.net,vinoth@gabriels.net,ramkumar@gabriels.net', @Subject, @Body, '', '', GETDATE(), 100  
+		   @FromAddress, '', @ToAddress, '', 'crm_db_team@gabriels.net', @Subject, @Body, '', '', GETDATE(), 100  
 		  )  
 END
 GO
@@ -150,4 +150,3 @@ GO
 GRANT EXEC
 	ON [dbo].usp_Report_GetTotalLeadCountbyLeadType
 	TO [crm]
-

@@ -434,9 +434,16 @@ BEGIN
 				,EmailClicked = ISNULL(e.CNT, 0)
 				,EmailUnsubscribed = ISNULL(f.CNT, 0)
 				,ProcessStatus = CASE 
-					WHEN (C.IdCampaign IS NOT NULL AND EXISTS (SELECT TOP 1 1 FROM Queue_Email with(nolock) WHERE Idcampaign = qd.Idcampaign AND RequiresReview = 1))
+					WHEN (a.IdCampaign IS NOT NULL AND EXISTS (
+					SELECT TOP 1 1
+						FROM Queue_Email a WITH (NOLOCK)
+						INNER JOIN CampaignEmail b WITH (NOLOCK)
+						ON a.IdCampaignEmail = b.IdCampaignEmail
+						WHERE b.Idcampaign = C.Idcampaign
+							AND RequiresReview = 1
+					))
 					THEN @PartialProcessStatus 
-					WHEN (Qd.ProcessStatus = 1 AND C.IdCampaign IS NOT NULL AND 
+					WHEN (Qd.ProcessStatus = 1 AND a.IdCampaign IS NOT NULL AND 
 					EXISTS (SELECT TOP 1 1 FROM dbo.CampaignEmail with(nolock) WHERE Idcampaign = qd.Idcampaign AND ISNULL(DateSent,'') = '')) 
 					THEN @InProgressStatus
 					ELSE qd.ProcessStatus

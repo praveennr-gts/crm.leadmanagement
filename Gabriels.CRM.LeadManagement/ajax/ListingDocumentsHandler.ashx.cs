@@ -93,7 +93,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case UpdateListingDocument:
 				{
-					status = ListingDocumentController.UpdateListingDocument(
+					status = await ListingDocumentsBL.UpdateListingDocumentAsync(
 						ActionParameters.GetInt("IdDocument"),
 						ActionParameters.GetString("IdDocumentTemplate"),
 						ActionParameters.GetInt("IdDocumentType"),
@@ -111,7 +111,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case DeleteListingDocument:
 				{
-					status = ListingDocumentController.DeleteListingDocument(ActionParameters.GetInt("IdDocument"));
+					status = await ListingDocumentsBL.DeleteListingDocumentAsync(ActionParameters.GetInt("IdDocument"));
 					return new ProcessActionResult
 					{
 						Status = status,
@@ -151,7 +151,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case GetListingDocumentTypes:
 				{
-					var listingDocumentTypes = ListingDocumentController.GetListingDocumentTypes();
+					var listingDocumentTypes = await ListingDocumentsBL.GetListingDocumentTypesAsync();
 					return new ProcessActionResult
 					{
 						Status = true,
@@ -181,7 +181,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case AddListingDocument:
 				{
-					var idListingDocument = ListingDocumentController.AddListingDocument(
+					var idListingDocument = await ListingDocumentsBL.AddListingDocumentAsync(
 						ActionParameters.GetString("IdListing"),
 						ActionParameters.GetString("IdDocumentTemplate"),
 						ActionParameters.GetInt("IdDocumentType"),

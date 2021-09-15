@@ -10,6 +10,7 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_Report_GetAgentActivity] @IdAccountGroup INT
 	,@IdAccount INT
+	,@IdAppUserContext INT
 	,@StartDate DATETIME
 	,@EndDate DATETIME
 	,@IdAgent NVARCHARTVP READONLY

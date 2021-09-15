@@ -227,7 +227,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Campaign
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 			var timezoneBL = new Mock<ITimeZoneBL>();
 
-			campaignDAL.Setup(dal => dal.UpdateCampaignStatusAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>()))
+			campaignDAL.Setup(dal => dal.UpdateCampaignStatusAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>()))
 				.Returns(Task.FromResult(1));
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
