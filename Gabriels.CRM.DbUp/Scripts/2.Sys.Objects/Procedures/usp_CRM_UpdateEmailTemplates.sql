@@ -130,7 +130,12 @@ BEGIN
 						)
 					AND IdAccountGroup = @IdAccountGroup
 					AND (
-						CreatedBy = ISNULL(@IdAgent, '')
+					    CreatedBy = CASE 
+									WHEN CreatedBy IS NOT NULL
+										AND CreatedBy <> ''
+										THEN @IdAgent
+									ELSE ''
+									END					
 						OR (
 							(
 								@ListingDocumentSharing = 1
