@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_Listing_GetListingDocument] @IdListing VARCHAR(50) = NULL
+CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_GetListingDocument] @IdListing VARCHAR(50) = NULL
 	,@IdAppUser INT
 	,@IdAgents NVarCharTVP READONLY
 	,@IdDocumentType INT = NULL
@@ -16,6 +13,7 @@ ALTER PROCEDURE [dbo].[usp_Listing_GetListingDocument] @IdListing VARCHAR(50) = 
 	,@SearchTerm VARCHAR(128) = NULL
 	,@OrderBy NVARCHAR(64) = NULL
 	,@OrderAscending BIT = 0
+	,@ReturnListingMarketingTemplates BIT = 0
 AS
 BEGIN
 	DECLARE @Recordtype INT
@@ -96,7 +94,7 @@ BEGIN
 		,PreviewImageUrl VARCHAR(500)
 		)
 
-	IF ISNULL(@IdListing, '') <> ''
+	IF ISNULL(@IdListing, '') <> '' OR @ReturnListingMarketingTemplates = 1
 	BEGIN
 		IF @IdDocumentType = 10
 			OR @IdDocumentType = 4
@@ -122,7 +120,9 @@ BEGIN
 			LEFT JOIN MkListingAutomation_Templates c ON P.IdDocument = c.IdTemplate
 				AND c.TemplateType = 10
 			LEFT JOIN Appuser AP WITH (NOLOCK) ON P.IdAppuser = AP.IdAppUser
-			WHERE LP.IdListing = @IdListing
+			LEFT JOIN [dbo].vw_AppUser_AppUserContexts AA ON AP.IdAppuser = AA.IdAppUser
+				AND AA.DefaultContext = 1
+			WHERE (LP.IdListing = @IdListing OR @ReturnListingMarketingTemplates =1 )
 				AND (
 					P.IdAppuser = @IdAppUser
 					OR @Adminuser = 1
@@ -158,6 +158,10 @@ BEGIN
 						THEN 1
 					ELSE 0
 					END
+				 AND ((AA.IdAccountGroup = @IdAccountGroup AND ((
+					AA.IdAccount = @IdAccount
+					OR AA.AccountHierarchy LIKE @AccountHierarchy + '%'
+					))) OR @ReturnListingMarketingTemplates = 0)
 			
 			UNION
 			
@@ -309,7 +313,7 @@ BEGIN
 			LEFT JOIN MkListingAutomation_Templates c ON a.IdEmailTemplate = c.IdTemplate
 				AND c.TemplateType = 20
 			LEFT JOIN Appuser AP ON a.IdAppUser = AP.IdAppUser
-			WHERE (',' + a.IdListing + ',') LIKE '%,' + @IdListing + ',%'
+			WHERE ((',' + a.IdListing + ',') LIKE '%,' + @IdListing + ',%' OR @ReturnListingMarketingTemplates = 1)
 				AND (
 					a.IdAppUser = @IdAppuser
 					OR @Adminuser = 1
@@ -344,6 +348,10 @@ BEGIN
 						THEN 1
 					ELSE 0
 					END
+				 AND ((a.IdAccountGroup = @IdAccountGroup AND ((
+					a.IdAccount = @IdAccount
+					OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
+					))) OR @ReturnListingMarketingTemplates = 0)
 			
 			UNION ALL
 			
@@ -922,8 +930,10 @@ BEGIN
 				AND @RecordsTo
 	END
 END
+
 GO
 
 GRANT EXEC
 	ON [dbo].usp_Listing_GetListingDocument
 	TO [crm]
+
