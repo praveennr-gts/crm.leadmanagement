@@ -77,7 +77,7 @@ BEGIN
 	DECLARE @ListingDocumentsResults AS TABLE (
 		RowNo INT Identity(1, 1)
 		,IdDocument INT
-		,IdListing VARCHAR(100)
+		,IdListing VARCHAR(1000)
 		,IdDocumentTemplate VARCHAR(20)
 		,IdDocumentType INT
 		,DocumentName VARCHAR(500)
