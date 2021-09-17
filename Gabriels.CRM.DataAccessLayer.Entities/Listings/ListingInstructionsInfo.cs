@@ -1,6 +1,6 @@
 ﻿namespace Gabriels.CRM.DataAccessLayer.Entities.Listings
 {
-	public class InstructionsInfo
+	public class ListingInstructionsInfo
 	{
 		public string IdListing { get; set; }
 		public string IfActive { get; set; }
@@ -15,6 +15,5 @@
 		public string IdEntryInstructionOption { get; set; }
 		public string InstructionDetail { get; set; }
 		public string SpecialNotes { get; set; }
-
 	}
 }

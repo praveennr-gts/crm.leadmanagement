@@ -35,7 +35,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 
 			//Arrange
 			listingsInstructionsDAL.Setup(dal => dal.GetInstructionsAsync(It.IsAny<string>()))
-				.Returns(Task.FromResult(new InstructionsInfo()));
+				.Returns(Task.FromResult(new ListingInstructionsInfo()));
 
 			//Act
 			var listingInstructionsBL = new ListingInstructionsBL(listingsInstructionsDAL.Object);

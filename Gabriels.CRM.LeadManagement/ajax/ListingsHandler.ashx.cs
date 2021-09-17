@@ -26,17 +26,16 @@ using System.Web;
 using System.Web.SessionState;
 using Gabriels.CRM.BusinessLayer.Listings.Expense;
 using Gabriels.CRM.BusinessLayer.Listings.Instructions;
-using Gabriels.CRM.BusinessLayer.Listings.MarketingRequest;
+using Gabriels.CRM.BusinessLayer.Listings.MarketingRequests;
 using Gabriels.CRM.BusinessLayer.Listings.Showings;
 using Gabriels.CRM.BusinessLayer.SSOUrlProvider;
 using Gabriels.CRM.Common.Entities.Configuration;
+using Gabriels.CRM.Common.Entities.Enums;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 using ContactType = Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType;
 
 namespace LeadManagement.ajax
 {
-	using Gabriels.CRM.Common.Entities.Enums;
-
 	public class ListingsHandler : AjaxHandler, IReadOnlySessionState
 	{
 		internal const string ViewMyListings = "ViewMyListings";
@@ -126,7 +125,7 @@ namespace LeadManagement.ajax
 				case GetListingExpenseCategories:
 				{
 					var idWebsite = ApplicationUserProvider.GetApplicationUser().Website.IdWebsite;
-					var listingExpenseCategories = await ListingsBL.GetListingExpenseCategoriesByIdWebsiteAsync(
+					var listingExpenseCategories = await ListingExpenseBL.GetListingExpenseCategoriesByIdWebsiteAsync(
 						idWebsite);
 					return new ProcessActionResult
 					{
@@ -1244,6 +1243,8 @@ namespace LeadManagement.ajax
 						ActionParameters.GetInt("status"),
 						ActionParameters.GetString("note"),
 						ActionParameters.GetString("Buyer"));
+
+						status = idContact > 0 && updateStatus;
 
 						status = idContact > 0 && updateStatus;
 						

@@ -46,6 +46,11 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				IdListing = idListing
 			});
 		}
-
+		public async Task<IEnumerable<ListingExpenseCategoryInfo>> GetListingExpenseCategoriesByIdWebsiteAsync(
+			int idWebsite)
+		{
+			return await QueryAsync<ListingExpenseCategoryInfo>("usp_CRM_GetListingExpenseCategories",
+				new { idWebsite = idWebsite });
+		}
 	}
 }
