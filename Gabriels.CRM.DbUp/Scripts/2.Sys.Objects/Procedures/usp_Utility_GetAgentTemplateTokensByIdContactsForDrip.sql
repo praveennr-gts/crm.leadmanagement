@@ -41,6 +41,7 @@ BEGIN
 		,@City NVARCHAR(200)
 		,@Zip NVARCHAR(200)
 		,@IdAppUser INT
+		,@IsExistAppUserAddress BIT = 0
 
 	SELECT @IdAccountGroup = b.IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(b.IdAccountGroup, b.IdAccount)
@@ -83,6 +84,16 @@ BEGIN
 		,@Zip = Zip
 	FROM AppUser_Addresses
 	WHERE IdAppUser = @IdAppUser
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM AppUser_Addresses
+			WHERE IdAppUser = @IdAppuser
+			)
+		AND ISNULL(@Address1, '') <> ''
+	BEGIN
+		SET @IsExistAppUserAddress = 1
+	END
 
 	IF @TemplateHeaderLogo IS NULL
 		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
@@ -230,7 +241,7 @@ BEGIN
 			CASE 
 				WHEN IdAccount = @IdAccount
 					THEN 1
-				ELSE 1
+				ELSE @IsExistAppUserAddress
 				END
 			)
 
@@ -244,7 +255,7 @@ BEGIN
 				CASE 
 					WHEN IdAccount = @IdAccount
 						THEN 1
-					ELSE 1
+					ELSE @IsExistAppUserAddress
 					END
 				)
 	END

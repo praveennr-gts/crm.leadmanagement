@@ -117,6 +117,7 @@ DECLARE @CreatorIdAppUser INT
 		,@OfficePhone [nvarchar](200)
 		,@HomePhone [nvarchar](200)
 		,@Fax [nvarchar](200)
+		,@IsExistAppUserAddress BIT =0
 
 	------------------------------------------------------------------------------------------------  
 	-- Get User  
@@ -166,6 +167,16 @@ DECLARE @CreatorIdAppUser INT
 	LEFT JOIN dbo.AppUser_Phones AUP WITH (NOLOCK) ON a.IdAppuser = AUP.IdAppuser
 	WHERE AuthenticationToken = @AuthenticationToken	
 
+		IF EXISTS (
+			SELECT TOP 1 1
+			FROM AppUser_Addresses
+			WHERE IdAppUser = @IdAppuser
+			)
+		AND ISNULL(@Address1, '') <> ''
+	BEGIN
+		SET @IsExistAppUserAddress = 1
+	END
+
 	---To get the Agent or Admin office name.   
 	---The below code should be place before assigning Primary account to @IdAccount variable  
 	SELECT @OfficeName = AccountName
@@ -194,7 +205,7 @@ DECLARE @CreatorIdAppUser INT
 				CASE 
 					WHEN IdAccount = @IdAccount
 						THEN 1
-					ELSE 1
+					ELSE @IsExistAppUserAddress
 					END
 				)
 
@@ -213,7 +224,7 @@ DECLARE @CreatorIdAppUser INT
 					CASE 
 						WHEN IdAccount = @IdAccount
 							THEN 1
-						ELSE 1
+						ELSE @IsExistAppUserAddress
 						END
 					)
 		END
