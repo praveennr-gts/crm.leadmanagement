@@ -41,7 +41,7 @@ BEGIN
 		EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdNotificationType
 			,@Comments = 'Post Purchase Welcome Email - Velocity CRM Notification'
 			,@IdAppUserContext = @IdAppUserContext
-			,@NotificationData = '{}'
+			,@NotificationData = 'the Free Account'
 
 	END
 

@@ -7,6 +7,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayer.Entities.ListingDocuments;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Utilities;
+using System.Linq;
 
 namespace Gabriels.CRM.DataAccessLayer.ListingDocuments
 {
@@ -40,5 +41,56 @@ namespace Gabriels.CRM.DataAccessLayer.ListingDocuments
 			});
 		}
 
+		public async Task<int> AddListingDocumentAsync(int idAppUserContext,
+							string idListing,
+							string idDocumentTemplate,
+							int? idDocumentType,
+							string documentName,
+							string documentContent,
+							string documentMetaData
+							)
+		{
+			return await QueryFirstOrDefaultAsync<int>("usp_Listing_CreateListingDocument", new
+			{
+				IdListing = idListing,
+				IdAppUserContext = idAppUserContext,
+				IdDocumentTemplate = idDocumentTemplate,
+				IdDocumentType = idDocumentType,
+				DocumentName = documentName,
+				DocumentContent = documentContent,
+				DocumentMetaData = documentMetaData,				
+			});
+		}
+
+		public async Task<int> UpdateListingDocumentAsync(int idDocument,
+							string idDocumentTemplate,
+							int? idDocumentType,
+							string documentName,
+							string documentContent,
+							string documentMetaData,
+							string authenticationToken
+							)
+		{
+			return await ExecuteAsync("usp_Listing_UpdateListingDocument", new
+			{
+				IdDocument = idDocument,
+				AuthenticationToken = authenticationToken,
+				IdDocumentTemplate = idDocumentTemplate,
+				IdDocumentType = idDocumentType,
+				DocumentName = documentName,
+				DocumentContent = documentContent,
+				DocumentMetaData = documentMetaData				
+			});
+		}
+
+		public async Task<int> DeleteListingDocumentAsync(int idDocument, string authenticationToken)
+		{
+			return await ExecuteAsync("usp_Listing_DeleteListingDocument", new { IdDocument = idDocument, AuthenticationToken = authenticationToken });
+		}
+
+		public async Task<IEnumerable<ListingDocumentTypesInfo>> GetListingDocumentTypesAsync()
+		{
+			return await QueryAsync<ListingDocumentTypesInfo>("usp_GetListingDocumentTypes");			
+		}
 	}
 }

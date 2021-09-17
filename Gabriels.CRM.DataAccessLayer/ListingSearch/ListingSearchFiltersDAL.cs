@@ -147,7 +147,7 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 					if (addressesJson != null)
 					{
 						var rawRecord = addressesJson.ToObject<Entities.RecordES.Base.Record.RawRecord>();
-						var address = rawRecord?.Addresses?.FirstOrDefault(a => a.Regions.County == county.Key);
+						var address = rawRecord?.Addresses?.FirstOrDefault(a => a.Regions?.County == county.Key);
 						var stateAbr = rawRecord?.Addresses?.FirstOrDefault(
 							a => !string.IsNullOrEmpty(a.StateAbbreviation));
 						if (address != null)

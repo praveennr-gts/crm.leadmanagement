@@ -26,7 +26,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Campaigns
 
 		Task<int> UpdateDripEmailStatusAsync(int idDripEmail, int processStatus);
 
-		Task<int> UpdateCampaignStatusAsync(int idCampaign, int idAppUserContext, bool status);
+		Task<int> UpdateCampaignStatusAsync(int idCampaign, int idAppUserContext, string active);
 
 		Task<IEnumerable<ListingSearchCampaignInfo>> GetListingSearchesAsync(int idAppUserContext, int idCampaignType);
 

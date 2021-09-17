@@ -1,14 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.SqlClient;
-using System.Threading.Tasks;
-using Gabriels.CRM.DataAccessLayer.Base;
+﻿using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Reports;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Reports;
 using Gabriels.CRM.LeadCore.Utilities;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Reports
 {
@@ -39,7 +38,10 @@ namespace Gabriels.CRM.DataAccessLayer.Reports
 
 		public async Task<WidgetConfigInfo> GetChartWidgetStoredProcedureByIdAsync(int idChartWidget)
 		{
-			return await QueryFirstOrDefaultAsync<WidgetConfigInfo>("usp_CRM_GetChartWidgetConfigurationById", new { IdChartWidget = idChartWidget });
+			return await QueryFirstOrDefaultAsync<WidgetConfigInfo>("usp_CRM_GetChartWidgetConfigurationById", new
+			{
+				IdChartWidget = idChartWidget
+			});
 		}
 
 		public async Task<IEnumerable<WidgetDataInfo>> GetWidgetDataAsync(string storedProcedure,
@@ -56,9 +58,9 @@ namespace Gabriels.CRM.DataAccessLayer.Reports
 			});
 		}
 
-		public DataSet RunReportAsync(string procedureName, List<SqlParameter> sqlParameterList, int idAccount, int idAccountGroup, int idAppUserContext)
+		public DataSet RunReport(string procedureName, List<SqlParameter> sqlParameterList, int idAccount,
+			int idAccountGroup, int idAppUserContext)
 		{
-
 			// make sure to remove null TVPs
 			sqlParameterList.RemoveAll(p => p.SqlDbType == SqlDbType.Structured && p.Value == null);
 
@@ -66,9 +68,7 @@ namespace Gabriels.CRM.DataAccessLayer.Reports
 			sqlParameterList.Add(new SqlParameter("IdAccountGroup", idAccountGroup));
 			sqlParameterList.Add(new SqlParameter("IdAppUserContext", idAppUserContext));
 
-			DataSet reportData = DbHelperSQL.RunProcedure(procedureName, sqlParameterList.ToArray(), "ReportData");
-			
-			return reportData;
+			return DbHelperSQL.RunProcedure(procedureName, sqlParameterList.ToArray(), "ReportData");
 		}
 
 		public async Task<int> RunReportActionAsync(string idObject, string action)

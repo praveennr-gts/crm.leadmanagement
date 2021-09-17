@@ -20,7 +20,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Reports
 
 		Task<ReportConfigInfo> GetReportConfigByIdAsync(int idReport);
 
-		DataSet RunReportAsync(string procedureName, List<SqlParameter> sqlParameterList, int idAccount, int idAccountGroup,
+		DataSet RunReport(string procedureName, List<SqlParameter> sqlParameterList, int idAccount, int idAccountGroup,
 			int idAppUserContext);
 
 		Task<int> RunReportActionAsync(string idObject, string action);

@@ -122,7 +122,8 @@ namespace Gabriels.CRM.BusinessLayer.Campaigns
 		public async Task<bool> UpdateCampaignStatusAsync(int idCampaign, bool status)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var result = await _campaignDAL.UpdateCampaignStatusAsync(idCampaign, user.CurrentContext.IdAppUserContext, status);
+			string active = status ? "Y" : "N";
+			var result = await _campaignDAL.UpdateCampaignStatusAsync(idCampaign, user.CurrentContext.IdAppUserContext, active);
 			return result > 0;
 		}
 
