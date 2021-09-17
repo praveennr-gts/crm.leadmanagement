@@ -80,8 +80,6 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		Task<IEnumerable<String>> GetListingIdAgentsSharedAsync(string idListing);
 
 		Task<bool> EnhanceListingAsync(string idListing, string ipAddress, IEnumerable<TypeMultimedia> multimedia, string commentsLong);		
-
-		Task<string> GetListingRawDataByIdAsync(string idListing);		
 		
 		Task<RecordData> GetRecordsByIdsAsync(string idRecord);
 	}
