@@ -155,8 +155,8 @@ namespace LeadManagement.ajax
 				case RunReportAction:
 				{
 					var statusActionReport = await ReportsBL.RunReportActionAsync(
-						ActionParameters.GetString("action"),
-						ActionParameters.GetString("id"));
+						ActionParameters.GetString("id"),
+						ActionParameters.GetString("action"));
 					return new ProcessActionResult
 					{
 						Data = null,
