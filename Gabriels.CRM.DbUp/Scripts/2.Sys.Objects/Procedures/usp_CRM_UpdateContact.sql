@@ -748,12 +748,7 @@ BEGIN
 				,a.Anniversary = ISNULL(@Anniversary, a.Anniversary)
 				,a.IdCompany = ISNULL(@IdCompany, 0)
 				,a.IdPurchaseType = ISNULL(@IdPurchaseType, a.IdPurchaseType)
-				,a.PurchaseDate = CASE 
-					WHEN @IdPurchaseType IS NOT NULL
-						AND @PurchaseDate >= '1900-01-01'
-						THEN @PurchaseDate
-					ELSE a.PurchaseDate
-					END
+				,a.PurchaseDate = ISNULL(@PurchaseDate, a.PurchaseDate)
 				,a.AdditionalInfo = ISNULL(@AdditionalInfo, a.AdditionalInfo)
 				,a.Website = ISNULL(@Website, a.Website)
 				,a.OfficeLocation = ISNULL(@OfficeLocation, a.OfficeLocation)
