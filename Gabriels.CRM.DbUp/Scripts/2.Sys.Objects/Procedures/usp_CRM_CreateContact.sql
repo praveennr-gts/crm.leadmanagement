@@ -1119,47 +1119,48 @@ BEGIN
 							ELSE ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + 'Purchase Date'
 							END
 
-					EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
-						,@IdAccount = @IdAccount
-						,@IdAgent = @IdAgent
-						,@IdAppUserContext = @IdAppUserContext
-						,@IdEventType = 10
-						,@Title = @EventName
-						,@Description = @EventName
-						,@IsAllDay = 'N'
-						,@StartDate = @StartDate
-						,@EndDate = @EndDate
-						,@IsPrivate = 'Y'
-						,@IdLead = @IdLead
-						,@Return = 0
-						,@IdContact = @IdContact
+					IF @IdAccountGroup <> 618
+						EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
+							,@IdAccount = @IdAccount
+							,@IdAgent = @IdAgent
+							,@IdAppUserContext = @IdAppUserContext
+							,@IdEventType = 10
+							,@Title = @EventName
+							,@Description = @EventName
+							,@IsAllDay = 'N'
+							,@StartDate = @StartDate
+							,@EndDate = @EndDate
+							,@IsPrivate = 'Y'
+							,@IdLead = @IdLead
+							,@Return = 0
+							,@IdContact = @IdContact
 
 					IF @IdAccountGroup = 618
 						AND @IdPurchaseType IN (
 							1
 							,2
 							)
-                    BEGIN
+					BEGIN
 						DECLARE @IdDripMarketingWorkflow INT
 
-					SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
-					FROM DripMarketingWorkflow
-					WHERE NAME = 'Home Purchase or Rent/Lease'
-						AND IdAccountGroup = 618
-						AND [Status] = 10
+						SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
+						FROM DripMarketingWorkflow
+						WHERE NAME = 'Home Purchase or Rent/Lease'
+							AND IdAccountGroup = 618
+							AND [Status] = 10
 
-					SET @IdAgent = ISNULL(@IdAgent, '')
+						SET @IdAgent = ISNULL(@IdAgent, '')
 
-					EXEC [usp_CRM_CreateCampaign_DripMarketing] @IdContact = @IdContact
-						,@IdDripMarketingWorkflow = @IdDripMarketingWorkflow
-						,@CreatedBy = @IdAgent
-						,@StartDate = @StartDate
-						,@IdListing = ''
-						,@IdCampaignType = 50
-						,@BCCAddress = NULL
-						,@IdAppUserContext = @IdAppUserContext
-						,@IdAgent = ''
-				END
+						EXEC [usp_CRM_CreateCampaign_DripMarketing] @IdContact = @IdContact
+							,@IdDripMarketingWorkflow = @IdDripMarketingWorkflow
+							,@CreatedBy = @IdAgent
+							,@StartDate = @StartDate
+							,@IdListing = ''
+							,@IdCampaignType = 50
+							,@BCCAddress = NULL
+							,@IdAppUserContext = @IdAppUserContext
+							,@IdAgent = ''
+					END
 				END
 			END
 					--------------------------------------------------- 
@@ -1218,8 +1219,9 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
+
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_CreateContact
+	ON [dbo].[usp_CRM_CreateContact]
 	TO [crm]

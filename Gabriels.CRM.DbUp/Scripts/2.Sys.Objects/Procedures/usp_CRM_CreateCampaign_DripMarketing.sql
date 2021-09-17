@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateCampaign_DripMarketing] @IdContact INT
+CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_CreateCampaign_DripMarketing] @IdContact INT
 	,@IdDripMarketingWorkflow INT
 	,@CreatedBy VARCHAR(50)
 	,@DripIncludeChildrenContactsOnly CHAR(1) = 'N'
@@ -434,6 +434,7 @@ BEGIN
 				,@IdCampaign = @DripIdCampaign
 				,@IdDripMarketingWorkflowTask = @CalIdDripMarketingWorkflowTask
 				,@IdListing = @IdListing
+				,@Return = 0
 
 			SELECT @CalSequenceNo = MIN(Sequence)
 			FROM #CalendarEvents
@@ -447,5 +448,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_CreateCampaign_DripMarketing
+	ON [dbo].[usp_CRM_CreateCampaign_DripMarketing]
 	TO [crm]
