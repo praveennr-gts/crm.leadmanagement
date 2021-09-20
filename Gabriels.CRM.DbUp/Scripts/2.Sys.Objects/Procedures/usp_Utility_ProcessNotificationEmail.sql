@@ -1289,22 +1289,26 @@ BEGIN
 			,ListingAddress NVARCHAR(500)
 			,TemplateHeaderLogo VARCHAR(500)
 			,TemplateHeaderLogoDark VARCHAR(500)
-			,PropertyWebsitLink NVARCHAR(500)
+			,PropertyWebsiteLink NVARCHAR(500)
 			,IdNotificationType INT
 			,NotificationData VARCHAR(MAX)
 			,Comments VARCHAR(MAX)
 			,IdNotificationEmail INT
+			,IdAccountGroup INT
+			,IdAccount INT
 			)
 			SELECT AgentFirstName = dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'AgentName')
 			,AgentEmail = dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'AgentEmail')
-			,ListingAddress = ISNULL(ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingAddress'),'') +',' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingCity'),'') +',' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingState'),'') +',' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingZip'),'') +',' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingCountry'),''),'')
+			,ListingAddress = REPLACE(ISNULL(ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingAddress'),'') +',' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingCity'),'') +',' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingState'),'') +',' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingZip'),'') +',' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingCountry'),''),''),',,',',')
 			,TemplateHeaderLogo = 'https:'+dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'TemplateHeaderLogo')
 			,TemplateHeaderLogoDark = 'https:'+REPLACE(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'TemplateHeaderLogo'), '/bright/', '/dark/')
-			,PropertyWebsitLink = 'https:'+dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ClientURL')+dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'IdListing')+'?referer=mylistingmanager&action=showpropertywebsite'
+			,PropertyWebsiteLink = 'https:'+dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ClientURL')+dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'IdListing')+'?referer=mylistingmanager&action=showpropertywebsite'
 			,a.IdNotificationType
 			,a.NotificationData
 			,a.Comments
 			,a.IdNotificationEmail
+			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'IdAccountgroup') AS IdAccountGroup
+			,dbo.udf_CRM_GetPrimaryAccount(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'IdAccountgroup'), dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'IdAccount')) AS IdAccount
 		FROM Queue_EmailNotification a
 		WHERE a.IdNotificationType = @IdNotificationType
 			AND a.ProcessStatus = (

@@ -29,6 +29,8 @@ BEGIN
 		,ListingState
 		,ListingZip
 		,ListingCountry
+		,IdAccountGroup
+		,IdAccount
 		)
 	SELECT AgentName
 		,AgentEmailAddress
@@ -45,6 +47,8 @@ BEGIN
 		,ListingState
 		,ListingZip
 		,ListingCountry
+		,IdAccountGroup
+		,IdAccount
 	FROM Cache_AgentsNewListings
 
 	TRUNCATE TABLE Cache_AgentsNewListings
@@ -62,6 +66,8 @@ BEGIN
 		,IdListing NVARCHAR(100)
 		,ClientURL NVARCHAR(500)
 		,IdWebsite INT
+		,IdAccountGroup INT
+		,IdAccount INT
 		)
 
 	INSERT INTO #NewListingDetails (
@@ -219,6 +225,8 @@ BEGIN
 				,IdListing
 				,ClientURL
 				,IdWebsite
+				,IdAccountGroup
+				,IdAccount
 				)
 			SELECT b.FirstName
 				,b.Email
@@ -235,10 +243,14 @@ BEGIN
 				,a.IdListing
 				,a.ClientURL
 				,a.IdWebsite
+				,b.IdAccountGroup
+				,b.IdAccount
 			FROM #SplitAgents a
 			INNER JOIN vw_AppUser_AppUserContexts b ON a.IdAgent = b.IdAgent
+			INNER JOIN Cache_ParentAccounts d ON d.IdAccount = b.IdAccount
+				AND d.IdAccountGroup = b.IdAccountGroup
+			INNER JOIN Configuration_AgentNewListings e ON d.IdWebsite = e.IdWebsite
 			WHERE a.UserAccount = 1
-				AND b.IdAccountGroup = 618
 				AND b.Active = 'Y'
 
 			INSERT INTO Cache_AgentsNewListings (
@@ -257,6 +269,8 @@ BEGIN
 				,IdListing
 				,ClientURL
 				,IdWebsite
+				,IdAccountGroup
+				,IdAccount
 				)
 			SELECT b.AgentNameFirst
 				,b.AgentEmail
@@ -273,6 +287,8 @@ BEGIN
 				,a.IdListing
 				,a.ClientURL
 				,a.IdWebsite
+				,b.IdAccountGroup
+				,b.IdAccount
 			FROM #SplitAgents a
 			INNER JOIN Cache_Agent b ON a.IdAgent = b.IdAgent
 			INNER JOIN Cache_ParentAccounts d ON d.IdAccount = b.IdAccount
@@ -280,7 +296,6 @@ BEGIN
 			INNER JOIN Configuration_AgentNewListings e ON d.IdWebsite = e.IdWebsite
 			LEFT JOIN Cache_AgentsNewListings c ON b.AgentEmail = c.AgentEmailAddress
 			WHERE a.UserAccount = 0
-				AND b.IdAccountGroup = 618
 				AND c.AgentEmailAddress IS NULL
 
 			SET @MinId = @MinId + 1
@@ -307,6 +322,8 @@ BEGIN
 			,@UserAccount INT
 			,@IdListing1 NVARCHAR(100)
 			,@ClientURL1 NVARCHAR(500)
+			,@IdAccountGroup INT
+			,@IdAccount INT
 			,@CombinedInfo NVARCHAR(MAX)
 
 		SET @Min = 1
@@ -372,7 +389,17 @@ BEGIN
 					FROM Cache_AgentsNewListings
 					WHERE Id = @Min
 					)
-			SET @CombinedInfo = 'AgentName:' + ISNULL(@AgentName1,'') + ',' + 'AgentEmail:' + ISNULL(@AgentEmailAddress1,'') + ',' + 'ListingAddress:' + ISNULL(@ListingAddress1,'') + ',' + 'ListingCity:' + ISNULL(@ListingCity1,'') + ',' + 'ListingState:' + ISNULL(@ListingState1,'') + ',' + 'ListingZip:' + ISNULL(@ListingZip1,'') + ',' + 'ListingCountry:' + ISNULL(@ListingCountry1,'') + ',' + 'TemplateHeaderLogo:' + ISNULL(@TemplateHeaderLogo1,'') + ',' + 'UserAccount:' + CAST(@UserAccount AS VARCHAR) + ',' + 'IdListing:' + ISNULL(@IdListing1,'') + ',' + 'ClientURL:' + ISNULL(@ClientURL1,'')
+			SET @IdAccount = (
+					SELECT IdAccount
+					FROM Cache_AgentsNewListings
+					WHERE Id = @Min
+					)
+			SET @IdAccountGroup = (
+					SELECT IdAccountgroup
+					FROM Cache_AgentsNewListings
+					WHERE Id = @Min
+					)
+			SET @CombinedInfo = 'AgentName:' + ISNULL(@AgentName1,'') + ',' + 'AgentEmail:' + ISNULL(@AgentEmailAddress1,'') + ',' + 'ListingAddress:' + ISNULL(@ListingAddress1,'') + ',' + 'ListingCity:' + ISNULL(@ListingCity1,'') + ',' + 'ListingState:' + ISNULL(@ListingState1,'') + ',' + 'ListingZip:' + ISNULL(@ListingZip1,'') + ',' + 'ListingCountry:' + ISNULL(@ListingCountry1,'') + ',' + 'TemplateHeaderLogo:' + ISNULL(@TemplateHeaderLogo1,'') + ',' + 'UserAccount:' + CAST(@UserAccount AS VARCHAR) + ',' + 'IdListing:' + ISNULL(@IdListing1,'') + ',' + 'ClientURL:' + ISNULL(@ClientURL1,'') + ',' + 'IdAccountgroup:' + ISNULL(CAST(@IdAccountgroup AS VARCHAR),'') + ',' + 'IdAccount:' + ISNULL(CAST(@IdAccount AS VARCHAR),'')
 			
 			IF (ISNULL(@AgentEmailAddress1, '') <> '')
 			BEGIN

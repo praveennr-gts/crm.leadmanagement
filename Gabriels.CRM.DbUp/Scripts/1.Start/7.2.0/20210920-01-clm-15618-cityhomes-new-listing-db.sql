@@ -21,6 +21,8 @@ BEGIN
 		,ListingState NVARCHAR(500)
 		,ListingZip NVARCHAR(500)
 		,ListingCountry NVARCHAR(500)
+		,IdAccountgroup INT
+		,IdAccount INT
 		)
 END
 GO
@@ -48,6 +50,8 @@ BEGIN
 		,ListingState NVARCHAR(500)
 		,ListingZip NVARCHAR(500)
 		,ListingCountry NVARCHAR(500)
+		,IdAccountgroup INT
+		,IdAccount INT
 		)
 END
 GO
