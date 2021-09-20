@@ -1,0 +1,392 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE OR ALTER PROCEDURE [dbo].[Usp_Refresh_AgentsNewListings]
+AS
+BEGIN
+	DECLARE @IdNotificationType INT
+
+	SELECT @IdNotificationType = IdNotificationType
+	FROM NotificationType
+	WHERE [Description] = 'Agent NewListings Notification'
+
+	INSERT INTO Archieve_Cache_AgentsNewListings (
+		AgentName
+		,AgentEmailAddress
+		,IdAgent
+		,ListingAddress
+		,ListingDate
+		,ProcessedDate
+		,UserAccount
+		,TemplateHeaderLogo
+		,IdListing
+		,ClientURL
+		,IdWebsite
+		,ListingCity
+		,ListingState
+		,ListingZip
+		,ListingCountry
+		)
+	SELECT AgentName
+		,AgentEmailAddress
+		,IdAgent
+		,ListingAddress
+		,ListingDate
+		,GETDATE()
+		,UserAccount
+		,TemplateHeaderLogo
+		,IdListing
+		,ClientURL
+		,IdWebsite
+		,ListingCity
+		,ListingState
+		,ListingZip
+		,ListingCountry
+	FROM Cache_AgentsNewListings
+
+	TRUNCATE TABLE Cache_AgentsNewListings
+
+	CREATE TABLE #NewListingDetails (
+		Id INT Identity(1, 1)
+		,ListingAddress NVARCHAR(500)
+		,ListingCity NVARCHAR(500)
+		,ListingState NVARCHAR(500)
+		,ListingZip NVARCHAR(500)
+		,ListingCountry NVARCHAR(500)
+		,IdAgent NVARCHAR(500)
+		,ListingDate NVARCHAR(500)
+		,TemplateHeaderLogo NVARCHAR(500)
+		,IdListing NVARCHAR(100)
+		,ClientURL NVARCHAR(500)
+		,IdWebsite INT
+		)
+
+	INSERT INTO #NewListingDetails (
+		ListingAddress
+		,ListingCity
+		,ListingState
+		,ListingZip
+		,ListingCountry
+		,IdAgent
+		,ListingDate
+		,TemplateHeaderLogo
+		,IdListing
+		,ClientURL
+		,IdWebsite
+		)
+	SELECT Address
+		,CASE WHEN AddrCity Like '%:%' THEN SUBSTRING(AddrCity,1,CHARINDEX(':',AddrCity)-1) ELSE AddrCity END
+		,CASE WHEN AddrState Like '%:%' THEN SUBSTRING(AddrState,1,CHARINDEX(':',AddrState)-1) ELSE AddrState END
+		,CASE WHEN AddrZip Like '%:%' THEN SUBSTRING(AddrZip,1,CHARINDEX(':',AddrZip)-1) ELSE AddrZip END
+		,CASE WHEN AddrCountry Like '%:%' THEN SUBSTRING(AddrCountry,1,CHARINDEX(':',AddrCountry)-1) ELSE AddrCountry END
+		,REPLACE(SUBSTRING(c.Value, CHARINDEX('a', c.value), LEN(c.value)), 'a-', '') AS IdAgent
+		,DateNewGTS AS ListingDate
+		,d.TemplateHeaderLogo
+		,a.IdListing
+		,d.ClientURL
+		,d.IdWebsite
+	FROM CRM_AffinityData.crm.NYPortal_Endeca_Listings a WITH (NOLOCK)
+	INNER JOIN CRM_AffinityData.crm.NYPortal_Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.IdListing = b.IdListing
+	INNER JOIN Configuration_AgentNewListings d WITH (NOLOCK) ON b.IdWebsite = d.IdWebsite
+	INNER JOIN CRM_AffinityData.crm.NYPortal_Endeca_ListingsAgents c WITH (NOLOCK) ON b.IdListing_Web = c.IdListing_Web
+	WHERE CONVERT(VARCHAR(10), DateNewGTS, 121) = CONVERT(VARCHAR(10), GETDATE() - 1, 101)  
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM #NewListingDetails
+			)
+	BEGIN
+		DECLARE @MinId INT
+			,@MaxId INT
+			,@AgentName VARCHAR(500)
+			,@ListingAddress NVARCHAR(500)
+			,@ListingCity NVARCHAR(500)
+			,@ListingState NVARCHAR(500)
+			,@ListingZip NVARCHAR(500)
+			,@ListingCountry NVARCHAR(500)
+			,@IdAgent NVARCHAR(500)
+			,@ListingDate DATETIME
+			,@TemplateHeaderLogo NVARCHAR(500)
+			,@IdListing NVARCHAR(100)
+			,@ClientURL NVARCHAR(500)
+			,@IdWebsite INT
+
+		SET @MinId = 1
+		SET @MaxId = (
+				SELECT MAX(Id)
+				FROM #NewListingDetails
+				)
+
+		WHILE (@MinId <= @MaxId)
+		BEGIN
+			SET @IdAgent = (
+					SELECT IdAgent
+					FROM #NewListingDetails
+					WHERE Id = @MinId
+					)
+			SET @ListingAddress = (
+					SELECT ListingAddress
+					FROM #NewListingDetails
+					WHERE Id = @MinId
+					)
+			SET @ListingCity = (
+					SELECT ListingCity
+					FROM #NewListingDetails
+					WHERE Id = @MinId
+					)
+			SET @ListingState = (
+					SELECT ListingState
+					FROM #NewListingDetails
+					WHERE Id = @MinId
+					)
+			SET @ListingZip = (
+					SELECT ListingZip
+					FROM #NewListingDetails
+					WHERE Id = @MinId
+					)
+			SET @ListingCountry = (
+					SELECT ListingCountry
+					FROM #NewListingDetails
+					WHERE Id = @MinId
+					)
+			SET @ListingDate = (
+					SELECT ListingDate
+					FROM #NewListingDetails
+					WHERE Id = @MinId
+					)
+			SET @TemplateHeaderLogo = (
+					SELECT TemplateHeaderLogo
+					FROM #NewListingDetails
+					WHERE Id = @MinId
+					)
+			SET @IdListing = (
+					SELECT IdListing
+					FROM #NewListingDetails
+					WHERE Id = @MinId
+					)
+			SET @ClientURL = (
+					SELECT ClientURL
+					FROM #NewListingDetails
+					WHERE Id = @MinId
+					)
+			SET @IdWebsite = (
+					SELECT IdWebsite
+					FROM #NewListingDetails
+					WHERE Id = @MinId
+					)
+
+			SELECT [Value] AS IdAgent
+				,@ListingAddress AS ListingAddress
+				,@ListingCity AS ListingCity
+				,@ListingState AS ListingState
+				,@ListingZip AS ListingZip
+				,@ListingCountry AS ListingCountry
+				,@ListingDate AS ListingDate
+				,@TemplateHeaderLogo AS TemplateHeaderLogo
+				,@IdListing AS IdListing
+				,@ClientURL AS ClientURL
+				,@IdWebsite AS IdWebsite
+				,CASE 
+					WHEN EXISTS (
+							SELECT TOP 1 1
+							FROM vw_AppUser_AppUserContexts
+							WHERE IdAccountGroup = 618
+								AND IdAgent = [Value]
+							)
+						THEN 1
+					ELSE 0
+					END AS UserAccount
+			INTO #SplitAgents
+			FROM dbo.Split(@IdAgent, '^') a
+			WHERE ISNULL(a.Value, '') <> ''
+
+			INSERT INTO Cache_AgentsNewListings (
+				AgentName
+				,AgentEmailAddress
+				,IdAgent
+				,ListingAddress
+				,ListingCity
+				,ListingState
+				,ListingZip
+				,ListingCountry
+				,ListingDate
+				,ProcessedDate
+				,UserAccount
+				,TemplateHeaderLogo
+				,IdListing
+				,ClientURL
+				,IdWebsite
+				)
+			SELECT b.FirstName
+				,b.Email
+				,a.IdAgent
+				,a.ListingAddress
+				,a.ListingCity
+				,a.ListingState
+				,a.ListingZip
+				,a.ListingCountry
+				,a.ListingDate
+				,GETDATE()
+				,a.UserAccount
+				,a.TemplateHeaderLogo
+				,a.IdListing
+				,a.ClientURL
+				,a.IdWebsite
+			FROM #SplitAgents a
+			INNER JOIN vw_AppUser_AppUserContexts b ON a.IdAgent = b.IdAgent
+			WHERE a.UserAccount = 1
+				AND b.IdAccountGroup = 618
+				AND b.Active = 'Y'
+
+			INSERT INTO Cache_AgentsNewListings (
+				AgentName
+				,AgentEmailAddress
+				,IdAgent
+				,ListingAddress
+				,ListingCity
+				,ListingState
+				,ListingZip
+				,ListingCountry
+				,ListingDate
+				,ProcessedDate
+				,UserAccount
+				,TemplateHeaderLogo
+				,IdListing
+				,ClientURL
+				,IdWebsite
+				)
+			SELECT b.AgentNameFirst
+				,b.AgentEmail
+				,a.IdAgent
+				,a.ListingAddress
+				,a.ListingCity
+				,a.ListingState
+				,a.ListingZip
+				,a.ListingCountry
+				,a.ListingDate
+				,GETDATE()
+				,a.UserAccount
+				,a.TemplateHeaderLogo
+				,a.IdListing
+				,a.ClientURL
+				,a.IdWebsite
+			FROM #SplitAgents a
+			INNER JOIN Cache_Agent b ON a.IdAgent = b.IdAgent
+			INNER JOIN Cache_ParentAccounts d ON d.IdAccount = b.IdAccount
+				AND d.IdAccountGroup = b.IdAccountGroup
+			INNER JOIN Configuration_AgentNewListings e ON d.IdWebsite = e.IdWebsite
+			LEFT JOIN Cache_AgentsNewListings c ON b.AgentEmail = c.AgentEmailAddress
+			WHERE a.UserAccount = 0
+				AND b.IdAccountGroup = 618
+				AND c.AgentEmailAddress IS NULL
+
+			SET @MinId = @MinId + 1
+
+			DROP TABLE #SplitAgents
+		END
+	END
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Cache_AgentsNewListings
+			)
+	BEGIN
+		DECLARE @Min INT
+			,@Max INT
+			,@AgentName1 NVARCHAR(500)
+			,@AgentEmailAddress1 NVARCHAR(500)
+			,@ListingAddress1 NVARCHAR(500)
+			,@ListingCity1 NVARCHAR(500)
+			,@ListingState1 NVARCHAR(500)
+			,@ListingZip1 NVARCHAR(500)
+			,@ListingCountry1 NVARCHAR(500)
+			,@TemplateHeaderLogo1 NVARCHAR(500)
+			,@UserAccount INT
+			,@IdListing1 NVARCHAR(100)
+			,@ClientURL1 NVARCHAR(500)
+			,@CombinedInfo NVARCHAR(MAX)
+
+		SET @Min = 1
+		SET @Max = (
+				SELECT MAX(Id)
+				FROM Cache_AgentsNewListings
+				)
+
+		WHILE (@Min <= @Max)
+		BEGIN
+			SET @AgentName1 = (
+					SELECT AgentName
+					FROM Cache_AgentsNewListings
+					WHERE Id = @Min
+					)
+			SET @AgentEmailAddress1 = (
+					SELECT AgentEmailAddress
+					FROM Cache_AgentsNewListings
+					WHERE Id = @Min
+					)
+			SET @ListingAddress1 = (
+					SELECT ListingAddress
+					FROM Cache_AgentsNewListings
+					WHERE Id = @Min
+					)
+			SET @ListingCity1 = (
+					SELECT SUBSTRING(ListingCity,1,CHARINDEX(':',ListingCity))
+					FROM Cache_AgentsNewListings
+					WHERE Id = @Min
+					)
+			SET @ListingState1 = (
+					SELECT ListingState
+					FROM Cache_AgentsNewListings
+					WHERE Id = @Min
+					)
+			SET @ListingZip1 = (
+					SELECT ListingZip
+					FROM Cache_AgentsNewListings
+					WHERE Id = @Min
+					)
+			SET @ListingCountry1 = (
+					SELECT ListingCountry
+					FROM Cache_AgentsNewListings
+					WHERE Id = @Min
+					)
+			SET @TemplateHeaderLogo1 = (
+					SELECT TemplateHeaderLogo
+					FROM Cache_AgentsNewListings
+					WHERE Id = @Min
+					)
+			SET @UserAccount = (
+					SELECT UserAccount
+					FROM Cache_AgentsNewListings
+					WHERE Id = @Min
+					)
+			SET @IdListing1 = (
+					SELECT Idlisting
+					FROM Cache_AgentsNewListings
+					WHERE Id = @Min
+					)
+			SET @ClientURL1 = (
+					SELECT ClientURL
+					FROM Cache_AgentsNewListings
+					WHERE Id = @Min
+					)
+			SET @CombinedInfo = 'AgentName:' + ISNULL(@AgentName1,'') + ',' + 'AgentEmail:' + ISNULL(@AgentEmailAddress1,'') + ',' + 'ListingAddress:' + ISNULL(@ListingAddress1,'') + ',' + 'ListingCity:' + ISNULL(@ListingCity1,'') + ',' + 'ListingState:' + ISNULL(@ListingState1,'') + ',' + 'ListingZip:' + ISNULL(@ListingZip1,'') + ',' + 'ListingCountry:' + ISNULL(@ListingCountry1,'') + ',' + 'TemplateHeaderLogo:' + ISNULL(@TemplateHeaderLogo1,'') + ',' + 'UserAccount:' + CAST(@UserAccount AS VARCHAR) + ',' + 'IdListing:' + ISNULL(@IdListing1,'') + ',' + 'ClientURL:' + ISNULL(@ClientURL1,'')
+			
+			IF (ISNULL(@AgentEmailAddress1, '') <> '')
+			BEGIN
+				EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdnotificationType
+					,@Comments = 'Agent NewListings Notification'
+					,@IdAppUserContext = NULL
+					,@NotificationData = @CombinedInfo
+			END
+
+			SET @Min = @Min + 1
+		END
+	END
+END
+GO
+GRANT EXEC
+	ON [Usp_Refresh_AgentsNewListings]
+	TO CRM

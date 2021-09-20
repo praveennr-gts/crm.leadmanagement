@@ -1280,9 +1280,49 @@ BEGIN
 		SELECT *
 		FROM @NotificationType_53
 	END
+
+	IF @IdNotificationType = 16
+	BEGIN
+		DECLARE @NotificationType_16 TABLE (
+			AgentName VARCHAR(255)
+			,AgentEmail VARCHAR(150)
+			,TemplateHeaderLogo VARCHAR(500)
+			,TemplateHeaderLogoDark VARCHAR(500)
+			,IdNotificationType INT
+			,NotificationData VARCHAR(MAX)
+			,Comments VARCHAR(MAX)
+			,IdNotificationEmail INT
+			)
+			SELECT AgentFirstName = dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'AgentName')
+			,AgentEmail = dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'AgentEmail')
+			,ListingAddress = ISNULL(ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingAddress'),'') +',' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingCity'),'') +',' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingState'),'') +',' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingZip'),'') +',' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingCountry'),''),'')
+			,TemplateHeaderLogo = 'https:'+dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'TemplateHeaderLogo')
+			,TemplateHeaderLogoDark = 'https:'+REPLACE(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'TemplateHeaderLogo'), '/bright/', '/dark/')
+			,PropertyWebsitLink = 'https:'+dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ClientURL')+dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'IdListing')+'?referer=mylistingmanager&action=showpropertywebsite'
+			,a.IdNotificationType
+			,a.NotificationData
+			,a.Comments
+			,a.IdNotificationEmail
+		FROM Queue_EmailNotification a
+		WHERE a.IdNotificationType = @IdNotificationType
+			AND a.ProcessStatus = (
+				SELECT IdEmailProcessStatus
+				FROM Configuration_EmailProcessStatus
+				WHERE [NAME] = 'ReadyToProcess'
+				)
+
+		UPDATE a
+		SET a.ProcessStatus = 2
+		FROM Queue_EmailNotification a
+		INNER JOIN @NotificationType_16 b ON a.IdNotificationEmail = b.IdNotificationEmail
+
+		SELECT *
+		FROM @NotificationType_16
+
+	END
+
 END
 GO
-
 GRANT EXEC
 	ON [usp_Utility_ProcessNotificationEmail]
 	TO CRM
