@@ -320,7 +320,9 @@ BEGIN
 		,AgentPhoneOffice = CASE 
 			WHEN b.IdAgent IS NULL
 				THEN @AccountPrimaryContactPhone
-			ELSE ISNULL(app.OfficePhone, b.AgentPhoneOffice)
+			WHEN ISNULL(app.OfficePhone, '') <> ''
+				THEN app.OfficePhone
+			ELSE b.AgentPhoneOffice
 			END
 		,AgentPhoneMobile = CASE 
 			WHEN ISNULL(app.MobilePhone, '') <> ''
@@ -462,7 +464,6 @@ BEGIN
 	LEFT JOIN AppUser_Phones app WITH (NOLOCK) ON ap.IdAppuser = app.IdAppuser
 	ORDER BY ContactName ASC
 END
-
 GO
 
 GRANT EXEC

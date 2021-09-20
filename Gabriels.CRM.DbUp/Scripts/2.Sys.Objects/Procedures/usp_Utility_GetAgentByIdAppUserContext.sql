@@ -4,33 +4,28 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetAgentByIdAppUserContext] @IdAppUserContext INT
+CREATE	OR ALTER PROCEDURE [dbo].[usp_Utility_GetAgentByIdAppUserContext] @IdAppUserContext INT
 	,@IdAgent VARCHAR(50) = NULL
 AS
 BEGIN
-
-DECLARE @CreatorIdAppUser INT
-			,@CreatorIdAccount INT
-			,@CreatorIdAccountGroup INT
-			,@IdAgentAuthenticationToken VARCHAR(500) = NULL
-			,@CreatorAppUserContext INT
-			,@AuthorizeLogInAs BIT
-			,@AuthenticationToken VARCHAR(500)
-			,@CreatorAccountHierarchy NVARCHAR(400)
-
+	DECLARE @CreatorIdAppUser INT
+		,@CreatorIdAccount INT
+		,@CreatorIdAccountGroup INT
+		,@IdAgentAuthenticationToken VARCHAR(500) = NULL
+		,@CreatorAppUserContext INT
+		,@AuthorizeLogInAs BIT
+		,@AuthenticationToken VARCHAR(500)
+		,@CreatorAccountHierarchy NVARCHAR(400)
 
 	IF ISNULL(@IdAgent, '') <> ''
 	BEGIN
-		
-
 		SELECT @CreatorIdAppUser = IdAppUser
 			,@CreatorIdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 			,@CreatorIdAccountGroup = IdAccountGroup
 			,@AuthenticationToken = AuthenticationToken
 			,@CreatorAccountHierarchy = AccountHierarchy
-		FROM vw_AppUser_AppUserContexts 
+		FROM vw_AppUser_AppUserContexts
 		WHERE IdAppUserContext = @IdAppUserContext
-
 
 		SET @CreatorAppUserContext = @IdAppUserContext
 
@@ -40,7 +35,10 @@ DECLARE @CreatorIdAppUser INT
 			SELECT @IdAgentAuthenticationToken = AuthenticationToken
 			FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 			WHERE IdAccountGroup = @CreatorIdAccountGroup
-				AND (dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @CreatorIdAccount OR AccountHierarchy+'/' LIKE @CreatorAccountHierarchy+'/%')
+				AND (
+					dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @CreatorIdAccount
+					OR AccountHierarchy + '/' LIKE @CreatorAccountHierarchy + '/%'
+					)
 				AND IdAgent = @IdAgent
 				AND DefaultContext = 1
 
@@ -48,10 +46,10 @@ DECLARE @CreatorIdAppUser INT
 				SET @AuthenticationToken = @IdAgentAuthenticationToken
 		END
 	END
-
 	ELSE
-	Select @AuthenticationToken = AuthenticationToken FROM vw_AppUser_AppUserContexts WHERE IdAppUserContext=@IdAppUserContext
-
+		SELECT @AuthenticationToken = AuthenticationToken
+		FROM vw_AppUser_AppUserContexts
+		WHERE IdAppUserContext = @IdAppUserContext
 
 	------------------------------------------------------------------------------------------------  
 	-- Temporary Variables  
@@ -99,13 +97,13 @@ DECLARE @CreatorIdAppUser INT
 		,@UserFeatureConfiguration VARCHAR(MAX)
 		,@ProfileRoundelImageUrl VARCHAR(MAX)
 		,@Disclaimer NVARCHAR(MAX)
-		,@AgentTitle [nvarchar] (300)
-		,@AgentLogo [nvarchar] (300)
-		,@Bio [nvarchar] (2000)
-		,@SecondaryEmail [nvarchar] (300)
-		,@YoutubeUrl [nvarchar] (300)
-		,@VimeoUrl [nvarchar] (300)
-		,@PinterestUrl [nvarchar] (300)
+		,@AgentTitle [nvarchar](300)
+		,@AgentLogo [nvarchar](300)
+		,@Bio [nvarchar](2000)
+		,@SecondaryEmail [nvarchar](300)
+		,@YoutubeUrl [nvarchar](300)
+		,@VimeoUrl [nvarchar](300)
+		,@PinterestUrl [nvarchar](300)
 		,@Address1 [nvarchar](200)
 		,@Address2 [nvarchar](200)
 		,@Country [nvarchar](200)
@@ -117,7 +115,7 @@ DECLARE @CreatorIdAppUser INT
 		,@OfficePhone [nvarchar](200)
 		,@HomePhone [nvarchar](200)
 		,@Fax [nvarchar](200)
-		,@IsExistAppUserAddress BIT =0
+		,@IsExistAppUserAddress BIT = 0
 
 	------------------------------------------------------------------------------------------------  
 	-- Get User  
@@ -160,14 +158,15 @@ DECLARE @CreatorIdAppUser INT
 		,@HomePhone = AUP.HomePhone
 		,@Fax = AUP.Fax
 	FROM dbo.AppUser a WITH (NOLOCK)
-	INNER JOIN AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser AND IsActive = 1
+	INNER JOIN AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser
+		AND IsActive = 1
 	LEFT JOIN dbo.AppUser_ProfileInfo b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	LEFT JOIN dbo.AppUser_Features c WITH (NOLOCK) ON a.IdAppUser = c.IdAppUser
 	LEFT JOIN dbo.AppUser_Addresses AUA WITH (NOLOCK) ON a.IdAppuser = AUA.IdAppuser
 	LEFT JOIN dbo.AppUser_Phones AUP WITH (NOLOCK) ON a.IdAppuser = AUP.IdAppuser
-	WHERE AuthenticationToken = @AuthenticationToken	
+	WHERE AuthenticationToken = @AuthenticationToken
 
-		IF EXISTS (
+	IF EXISTS (
 			SELECT TOP 1 1
 			FROM AppUser_Addresses
 			WHERE IdAppUser = @IdAppuser
@@ -188,18 +187,37 @@ DECLARE @CreatorIdAppUser INT
 	------------------------------------------------------------------------------------------------  
 	-- Agent Address  
 	------------------------------------------------------------------------------------------------  
-			SELECT @AgentAddressHTML = CASE 
-				WHEN dbo.[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount) = 82278
-					THEN REPLACE(REPLACE(REPLACE(ISNULL(ISNULL(@Address1, AccountAddress1) + ',<br/>', '') + ISNULL(' ' + ISNULL(@Address2, AccountAddress2) + '<br/>', '') + dbo.udf_InitCap(ISNULL(ISNULL(@City, AccountAddressCity) + ', ', '')) + dbo.udf_InitCap(ISNULL(ISNULL(@State, c.AccountAddressState), '')) + ISNULL(ISNULL(@Zip, AccountAddressZip) + ',', ',') + '<br/>' + dbo.udf_InitCap(ISNULL(ISNULL(@Country, AccountAddressCountry), '')), ', ,', ','), ',.', '.'), ' <br/>', '')    
-                    ELSE REPLACE(REPLACE(REPLACE(ISNULL(ISNULL(@Address1, AccountAddress1) + ',<br/>', '') + ISNULL(' ' + ISNULL(@Address2, AccountAddress2) + '<br/>', '') + dbo.udf_InitCap(ISNULL(ISNULL(@City, AccountAddressCity) + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(ISNULL(@State, c.AccountAddressState) + ' ', '')) + ISNULL(ISNULL(@Zip, AccountAddressZip), ''), ', ,', ','), ',.', '.'), ' <br/>', '')
+	SELECT @AgentAddressHTML = CASE 
+			WHEN dbo.[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount) = 82278
+				THEN REPLACE(REPLACE(REPLACE(ISNULL(ISNULL(@Address1, AccountAddress1) + ',<br/>', '') + ISNULL(' ' + ISNULL(@Address2, AccountAddress2) + '<br/>', '') + dbo.udf_InitCap(ISNULL(ISNULL(@City, AccountAddressCity) + ', ', '')) + dbo.udf_InitCap(ISNULL(ISNULL(@State, c.AccountAddressState), '')) + ISNULL(ISNULL(@Zip, AccountAddressZip) + ',', ',') + '<br/>' + dbo.udf_InitCap(ISNULL(ISNULL(@Country, AccountAddressCountry), '')), ', ,', ','), ',.', '.'), ' <br/>', '')
+			ELSE REPLACE(REPLACE(REPLACE(ISNULL(ISNULL(@Address1, AccountAddress1) + ',<br/>', '') + ISNULL(' ' + ISNULL(@Address2, AccountAddress2) + '<br/>', '') + dbo.udf_InitCap(ISNULL(ISNULL(@City, AccountAddressCity) + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(ISNULL(@State, c.AccountAddressState) + ' ', '')) + ISNULL(ISNULL(@Zip, AccountAddressZip), ''), ', ,', ','), ',.', '.'), ' <br/>', '')
+			END
+		,@AgentAddressStreet = REPLACE(ISNULL(@Address1, AccountAddress1) + ISNULL(', ' + ISNULL(@Address2, AccountAddress2) + ' ', ''), ',  ', '')
+		,@AgentAddressCity = ISNULL(@City, AccountAddressCity)
+		,@AgentAddressState = ISNULL(@State, AccountAddressState)
+		,@AgentAddressZip = ISNULL(@Zip, AccountAddressZip)
+		,@AgentAddressCountry = ISNULL(@Country, AccountAddressCountry)
+	FROM [dbo].[Cache_Accounts_LocationInfo] c WITH (NOLOCK)
+	LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.AccountAddressState = Us.[state]
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND 1 = (
+			CASE 
+				WHEN IdAccount = @IdAccount
+					THEN 1
+				ELSE @IsExistAppUserAddress
 				END
-			,@AgentAddressStreet = REPLACE(ISNULL(@Address1, AccountAddress1) + ISNULL(', ' + ISNULL(@Address2, AccountAddress2) + ' ', ''), ',  ', '')
-			,@AgentAddressCity = ISNULL(@City, AccountAddressCity)
-			,@AgentAddressState = ISNULL(@State, AccountAddressState)
-			,@AgentAddressZip = ISNULL(@Zip, AccountAddressZip)
-			,@AgentAddressCountry = ISNULL(@Country, AccountAddressCountry)
-		FROM [dbo].[Cache_Accounts_LocationInfo] c WITH (NOLOCK)
-		LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.AccountAddressState = Us.[state]
+			)
+
+	IF @AgentAddressHTML = ''
+	BEGIN
+		SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(ISNULL(@Address1, BrokerAddress1) + ',<br/>', '') + ISNULL(' ' + ISNULL(@Address2, BrokerAddress2) + '<br/>', '') + dbo.udf_InitCap(ISNULL(ISNULL(@City, BrokerAddressCity) + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(ISNULL(@State, c.BrokerAddressState) + ' ', '')) + ISNULL(@Zip, BrokerAddressZip), ', ,', ','), ',.', '.'), ' <br/>', '')
+			,@AgentAddressStreet = REPLACE(ISNULL(@Address1, BrokerAddress1) + ISNULL(', ' + ISNULL(@Address2, BrokerAddress2) + ' ', ''), ',  ', '')
+			,@AgentAddressCity = ISNULL(@City, BrokerAddressCity)
+			,@AgentAddressState = ISNULL(@State, BrokerAddressState)
+			,@AgentAddressZip = ISNULL(@Zip, BrokerAddressZip)
+			,@AgentAddressCountry = ISNULL(@Country, BrokerAddressCountry)
+		FROM Brokers_ManuallyEntered c WITH (NOLOCK)
+		LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.BrokerAddressState = Us.[state]
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND 1 = (
 				CASE 
@@ -208,26 +226,7 @@ DECLARE @CreatorIdAppUser INT
 					ELSE @IsExistAppUserAddress
 					END
 				)
-
-		IF @AgentAddressHTML = ''
-		BEGIN
-			SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(ISNULL(@Address1, BrokerAddress1) + ',<br/>', '') + ISNULL(' ' + ISNULL(@Address2, BrokerAddress2) + '<br/>', '') + dbo.udf_InitCap(ISNULL(ISNULL(@City, BrokerAddressCity) + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(ISNULL(@State, c.BrokerAddressState) + ' ', '')) + ISNULL(@Zip, BrokerAddressZip), ', ,', ','), ',.', '.'), ' <br/>', '')
-				,@AgentAddressStreet = REPLACE(ISNULL(@Address1, BrokerAddress1) + ISNULL(', ' + ISNULL(@Address2, BrokerAddress2)+ ' ', ''), ',  ', '')
-				,@AgentAddressCity = ISNULL(@City, BrokerAddressCity)
-				,@AgentAddressState = ISNULL(@State, BrokerAddressState)
-				,@AgentAddressZip = ISNULL(@Zip, BrokerAddressZip)
-				,@AgentAddressCountry = ISNULL(@Country, BrokerAddressCountry)
-			FROM Brokers_ManuallyEntered c WITH (NOLOCK)
-			LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.BrokerAddressState = Us.[state]
-			WHERE IdAccountGroup = @IdAccountGroup
-				AND 1 = (
-					CASE 
-						WHEN IdAccount = @IdAccount
-							THEN 1
-						ELSE @IsExistAppUserAddress
-						END
-					)
-		END
+	END
 
 	------------------------------------------------------------------------------------------------  
 	-- Get Additional Details  
@@ -252,7 +251,7 @@ DECLARE @CreatorIdAppUser INT
 		AND (
 			IdAccount = @IdAccount
 			OR IdAccount = 0
-			)	
+			)
 
 	SELECT @IdWebsite = a.ClientIdWebsite
 		,@WebsiteURL = ISNULL(a.WebsiteUrl, '')
@@ -399,405 +398,409 @@ s have earned us a reputation as skilled property consultants with an effective 
 	------------------------------------------------------------------------------------------------  
 	-- Return User  
 	------------------------------------------------------------------------------------------------  
-	
-		--Agent Level User  
-		IF @RecordType = 2
-		BEGIN
-			SELECT IdAccount = @IdAccount
-				,a.IdAccountGroup
-				,AccountHierarchy = @AccountHierarchy
-				,WebsiteAccountHierarchy = CWAH.AccountHierarchy
-				,a.IdAgent
-				,AgentName = LTRIM(RTRIM(ISNULL(a.AgentNameFirst, '') + ' ' + ISNULL(a.AgentNameLast, '')))
-				,AgentNameFirst = a.AgentNameFirst
-				,AgentNameLast = a.AgentNameLast
-				,FirstName = @FirstName
-				,LastName = @LastName
-				,AgentEmail = CASE 
-					WHEN ISNULL(b.ContactEmail, '') = ''
-						THEN a.AgentEmail
-					ELSE b.ContactEmail
-					END
-				,AgentPhoto = CASE 
-					WHEN ISNULL(@ProfileImageUrl, '') = ''
-						THEN a.AgentPhoto
-					ELSE @ProfileImageUrl
-					END
-				,a.AgentPhonePrimary
-				,a.AgentPhoneOffice
-				,AgentPhoneMobile = CASE 
-					WHEN ISNULL(b.ContactMobile, '') = ''
-						THEN a.AgentPhoneMobile
-					ELSE b.ContactMobile
-					END
-				,AgentAddress = REPLACE(@AgentAddressHTML, '<br/>', '') 
-	            ,AgentAddressStreet = ISNULL(@AgentAddressStreet,'')
-	            ,AgentAddressCity = ISNULL(@AgentAddressCity,'')
-	            ,AgentAddressState = ISNULL(@AgentAddressState,'')
-	            ,AgentAddressZip = ISNULL(@AgentAddressZip,'')
-	            ,AgentAddressCountry = ISNULL(@AgentAddressCountry,'')
-				,AgentUrl = CASE 
-					WHEN dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount) IN (
-							887
-							,517
-							,689
-							,3001
-							,83246
-							,4033
-							)
-						AND (
-							B.ContactWebsite LIKE 'http://%'
-							OR B.ContactWebsite LIKE 'www.%'
-							OR B.ContactWebsite LIKE 'https://%'
-							)
-						THEN B.ContactWebsite
-					WHEN a.Agenturl NOT LIKE 'http%'
-						AND ISNULL(a.Agenturl, '') <> ''
-						THEN 'http://' + a.Agenturl + '.' + SUBSTRING(ISNULL(CW.WebsiteURL, ''), 5, LEN(ISNULL(CW.WebsiteURL, '')))
-					WHEN a.Agenturl IS NULL
-						THEN 'http://' + ISNULL(CW.WebsiteURL, '') + '/' + 'eng' + '/' + 'associate' + '/' + Convert(VARCHAR(10), (
-									CASE 
-										WHEN a.IdWebsite IN (
-												288
-												,395
-												,398
-												,397
-												)
-											THEN 561
-										ELSE a.IdWebsite
-										END
-									)) + '-a-' + a.IdAgent + '/'
-					ELSE a.Agenturl
-					END
-				,a.AgentProfile
-				,AgentTitle = CASE 
-					WHEN ISNULL(b.AgentTitle, '') = ''
-						THEN a.AgentTitle
-					ELSE b.AgentTitle
-					END
-				,AgentDesignation = CASE 
-					WHEN a.IdAccount = 724
-						AND a.IdAccountGroup = 10 -- Special Logic for Soleil SIR (https://workflow.gabriels.net/browse/SIRSOLEIL-122)  
-						THEN (
+	--Agent Level User  
+	IF @RecordType = 2
+	BEGIN
+		SELECT IdAccount = @IdAccount
+			,a.IdAccountGroup
+			,AccountHierarchy = @AccountHierarchy
+			,WebsiteAccountHierarchy = CWAH.AccountHierarchy
+			,a.IdAgent
+			,AgentName = LTRIM(RTRIM(ISNULL(a.AgentNameFirst, '') + ' ' + ISNULL(a.AgentNameLast, '')))
+			,AgentNameFirst = a.AgentNameFirst
+			,AgentNameLast = a.AgentNameLast
+			,FirstName = @FirstName
+			,LastName = @LastName
+			,AgentEmail = CASE 
+				WHEN ISNULL(b.ContactEmail, '') = ''
+					THEN a.AgentEmail
+				ELSE b.ContactEmail
+				END
+			,AgentPhoto = CASE 
+				WHEN ISNULL(@ProfileImageUrl, '') = ''
+					THEN a.AgentPhoto
+				ELSE @ProfileImageUrl
+				END				
+			,AgentPhonePrimary = CASE 
+				WHEN ISNULL(b.ContactMobile, '') = ''
+					THEN a.AgentPhoneMobile
+				ELSE b.ContactMobile
+				END			
+			,AgentPhoneOffice = CASE 
+				WHEN ISNULL(@OfficePhone, '') = ''
+					THEN a.AgentPhoneOffice
+				ELSE @OfficePhone
+				END
+			,AgentPhoneMobile = CASE 
+				WHEN ISNULL(@MobilePhone, '') = ''
+					THEN a.AgentPhoneMobile
+				ELSE @MobilePhone
+				END
+			
+			,AgentAddress = REPLACE(@AgentAddressHTML, '<br/>', '')
+			,AgentAddressStreet = ISNULL(@AgentAddressStreet, '')
+			,AgentAddressCity = ISNULL(@AgentAddressCity, '')
+			,AgentAddressState = ISNULL(@AgentAddressState, '')
+			,AgentAddressZip = ISNULL(@AgentAddressZip, '')
+			,AgentAddressCountry = ISNULL(@AgentAddressCountry, '')
+			,AgentUrl = CASE 
+				WHEN dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount) IN (
+						887
+						,517
+						,689
+						,3001
+						,83246
+						,4033
+						)
+					AND (
+						B.ContactWebsite LIKE 'http://%'
+						OR B.ContactWebsite LIKE 'www.%'
+						OR B.ContactWebsite LIKE 'https://%'
+						)
+					THEN B.ContactWebsite
+				WHEN a.Agenturl NOT LIKE 'http%'
+					AND ISNULL(a.Agenturl, '') <> ''
+					THEN 'http://' + a.Agenturl + '.' + SUBSTRING(ISNULL(CW.WebsiteURL, ''), 5, LEN(ISNULL(CW.WebsiteURL, '')))
+				WHEN a.Agenturl IS NULL
+					THEN 'http://' + ISNULL(CW.WebsiteURL, '') + '/' + 'eng' + '/' + 'associate' + '/' + Convert(VARCHAR(10), (
 								CASE 
-									WHEN a.IdAgent = '724-4007652'
-										THEN 'Managing Broker/Owner'
-									ELSE 'REALTOR Associate'
+									WHEN a.IdWebsite IN (
+											288
+											,395
+											,398
+											,397
+											)
+										THEN 561
+									ELSE a.IdWebsite
 									END
-								)
-					ELSE a.AgentDesignation
-					END
-				,BrokerName = CASE 
-					WHEN a.IdAccountGroup = 514
-						THEN 'Berkshire Hathaway HomeServices New Jersey Properties'
-					ELSE @AccountName
-					END
-				,TemplateHeaderLogo = @TemplateHeaderLogo
-				,TemplateHeaderLogoDark = REPLACE(@TemplateHeaderLogo, 'bright', 'dark')
-				,IdWebsite = @IdWebsite
-				,WebsiteURL = CASE 
-					WHEN ISNULL(b.ContactWebsite, '') = ''
-						OR @IdWebsite = 279
-						THEN @WebsiteURL
-					ELSE d.WebsiteURL
-					END
-				,FacebookUrl = @FacebookUrl
-				,TwitterUrl = @TwitterUrl
-				,LinkedInUrl = @LinkedInUrl
-				,InstagramUrl = @InstagramUrl
-				,ReplyToEmail = ISNULL(@ReplyToEmail, '')
-				,IdDripProcessPreference = @IdDripProcessPreference
-				,AgentAddressHTML = CASE 
-					WHEN (@IdWebsite = 546)
-						THEN ISNULL(a.AgentDesignation + ' <br/>', '') + @AgentAddressHTML
-					ELSE @AgentAddressHTML
-					END
-				,ZillowProfileUrl = ISNULL(c.ProfileUrl, '')
-				,ZillowRecentSaleCount = ISNULL(c.RecentSaleCount, 0)
-				,ZillowReviewCount = ISNULL(c.ReviewCount, 0)
-				,ZillowAvgRating = ISNULL(c.AvgRating, 0)
-				,OfficeName = ISNULL(@OfficeName, '')
-				,DeduplicationPolicy = @DeduplicationPolicy
-				,RealtorProfileUrl = ISNULL(@RealtorProfileUrl, '')
-				,AgentTextCode = ISNULL(LS.AgentTextCode, '')
-				,AgentDownloadUrl = ISNULL(LS.AgentDownloadUrl, '')
-				,ProfileImageUrl = CASE 
-					WHEN ISNULL(@ProfileImageUrl, '') = ''
-						THEN a.AgentPhoto
-					ELSE @ProfileImageUrl
-					END
-				,AgentDecodeSpokenLanguages = ca.AgentDecodeSpokenLanguages
-				,MobileAppCode = ISNULL(AD.MobileAppCode, '')
-				,FeatureConfiguration = @FeatureConfiguration
-				/*      AgentFromEmail   = CASE WHEN a.IdWebsite=288 THEN  
+								)) + '-a-' + a.IdAgent + '/'
+				ELSE a.Agenturl
+				END
+			,a.AgentProfile
+			,AgentTitle = CASE 
+				WHEN ISNULL(b.AgentTitle, '') = ''
+					THEN a.AgentTitle
+				ELSE b.AgentTitle
+				END
+			,AgentDesignation = CASE 
+				WHEN a.IdAccount = 724
+					AND a.IdAccountGroup = 10 -- Special Logic for Soleil SIR (https://workflow.gabriels.net/browse/SIRSOLEIL-122)  
+					THEN (
+							CASE 
+								WHEN a.IdAgent = '724-4007652'
+									THEN 'Managing Broker/Owner'
+								ELSE 'REALTOR Associate'
+								END
+							)
+				ELSE a.AgentDesignation
+				END
+			,BrokerName = CASE 
+				WHEN a.IdAccountGroup = 514
+					THEN 'Berkshire Hathaway HomeServices New Jersey Properties'
+				ELSE @AccountName
+				END
+			,TemplateHeaderLogo = @TemplateHeaderLogo
+			,TemplateHeaderLogoDark = REPLACE(@TemplateHeaderLogo, 'bright', 'dark')
+			,IdWebsite = @IdWebsite
+			,WebsiteURL = CASE 
+				WHEN ISNULL(b.ContactWebsite, '') = ''
+					OR @IdWebsite = 279
+					THEN @WebsiteURL
+				ELSE d.WebsiteURL
+				END
+			,FacebookUrl = @FacebookUrl
+			,TwitterUrl = @TwitterUrl
+			,LinkedInUrl = @LinkedInUrl
+			,InstagramUrl = @InstagramUrl
+			,ReplyToEmail = ISNULL(@ReplyToEmail, '')
+			,IdDripProcessPreference = @IdDripProcessPreference
+			,AgentAddressHTML = CASE 
+				WHEN (@IdWebsite = 546)
+					THEN ISNULL(a.AgentDesignation + ' <br/>', '') + @AgentAddressHTML
+				ELSE @AgentAddressHTML
+				END
+			,ZillowProfileUrl = ISNULL(c.ProfileUrl, '')
+			,ZillowRecentSaleCount = ISNULL(c.RecentSaleCount, 0)
+			,ZillowReviewCount = ISNULL(c.ReviewCount, 0)
+			,ZillowAvgRating = ISNULL(c.AvgRating, 0)
+			,OfficeName = ISNULL(@OfficeName, '')
+			,DeduplicationPolicy = @DeduplicationPolicy
+			,RealtorProfileUrl = ISNULL(@RealtorProfileUrl, '')
+			,AgentTextCode = ISNULL(LS.AgentTextCode, '')
+			,AgentDownloadUrl = ISNULL(LS.AgentDownloadUrl, '')
+			,ProfileImageUrl = CASE 
+				WHEN ISNULL(@ProfileImageUrl, '') = ''
+					THEN a.AgentPhoto
+				ELSE @ProfileImageUrl
+				END
+			,AgentDecodeSpokenLanguages = ca.AgentDecodeSpokenLanguages
+			,MobileAppCode = ISNULL(AD.MobileAppCode, '')
+			,FeatureConfiguration = @FeatureConfiguration
+			/*      AgentFromEmail   = CASE WHEN a.IdWebsite=288 THEN  
              CASE WHEN b.ContactEmail LIKE '%@deckerbullocksir.com' THEN b.ContactEmail   
              ELSE 'marketing@deckerbullocksir.com' END  
             ELSE '' END*/
-				,BrokerPhone = CASE 
-					WHEN ISNULL(ca.PrimaryContactPhone1, '') <> ''
-						THEN ca.PrimaryContactPhone1
-					ELSE ca.AgentPhoneOffice
-					END
-				,BrokerEmail = ca.PrimaryContactEmail
-				,BrokerOfficeName = d.WebsiteURL
-				,IdAppUser = b.IdAppUser
-				,MarketReport = CASE 
-					WHEN @IdAccountGroup = 10
-						AND @IdAccount = 83246
-						AND a.AgentUrl LIKE 'http://%'
-						THEN a.AgentUrl + '/eng/market-report'
-					WHEN @IdAccountGroup = 10
-						AND @IdAccount = 83246
-						AND a.AgentUrl NOT LIKE 'http://%'
-						AND ISNULL(a.AgentUrl, '') <> ''
-						THEN 'http://' + a.AgentUrl + '.goldengatesir.com/eng/market-report'
-					ELSE ''
-					END
-				,CacheAgentMail = a.AgentEmail
-				,HasConsultantBehaviour = (
-					CASE 
-						WHEN (
-								dbo.udf_IsUserAuthorizedByContext(b.IdAppUserContext, 'has-consultant-behavior') = 1
-								OR dbo.udf_IsUserAuthorizedByContext(b.IdAppUserContext, 'has-city-realty-consultant-behavior') = 1
-								OR dbo.udf_IsUserAuthorizedByContext(b.IdAppUserContext, 'has-clearing-center-consultant-behavior') = 1
-								)
-							THEN 1
-						ELSE 0
-						END
-					)
-				,HasCityRealtyManagerBehaviour = (
-					CASE 
-						WHEN (dbo.udf_IsUserAuthorizedByContext(b.IdAppUserContext, 'has-city-realty-manager-behavior') = 1)
-							THEN 1
-						ELSE 0
-						END
-					)
-				,HasClearingCenterManagerBehaviour = (
-					CASE 
-						WHEN (dbo.udf_IsUserAuthorizedByContext(b.IdAppUserContext, 'has-clearing-center-manager-behavior') = 1)
-							THEN 1
-						ELSE 0
-						END
-					)
-				,ListingsQueryAccountFilterType = @ListingsQueryAccountFilterType
-				,PrivateListingsQueryAccountFilterType = @PrivateListingsQueryAccountFilterType
-				,AgentOfficeAccountWebsiteUrl = d.LocalSiteURL
-				,TeamName = ISNULL(a.TeamName, '')
-				,CanViewTeamContacts = @CanViewTeamContacts
-				,AuthorizeLogInAs = @AuthorizeLogInAs
-				,AgentPhoneBroker = a.AgentPhoneBroker
-				,ProfileRoundelImageUrl = CASE 
-					WHEN ISNULL(@ProfileRoundelImageUrl, '') <> ''
-						THEN @ProfileRoundelImageUrl
-					ELSE CASE 
-							WHEN ISNULL(@ProfileImageUrl, '') = ''
-								THEN a.AgentPhoto
-							ELSE @ProfileImageUrl
-							END
-					END
-				,IdAppUserContext = b.IdAppUserContext
-				,[Year] = DATEPART(YYYY, GETDATE())
-				,Disclaimer = @Disclaimer
-				,AgentLogo = @AgentLogo 
-				,Bio = @Bio
-				,SecondaryEmail = @SecondaryEmail
-				,YoutubeUrl = @YoutubeUrl 
-				,VimeoUrl = @VimeoUrl
-				,PinterestUrl = @PinterestUrl
-				,Address1 = @Address1
-				,Address2 = @Address2
-				,Country = @Country 
-				,[State] = @State 
-				,City = @City 
-				,Neighborhood = @Neighborhood 
-				,Zip = @Zip 
-				,MobilePhone = @MobilePhone
-				,OfficePhone = @OfficePhone 
-				,HomePhone = @HomePhone 
-				,Fax = @Fax 
-			FROM dbo.Cache_Agent a WITH (NOLOCK)
-			LEFT JOIN vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
-				AND a.IdAccountGroup = b.IdAccountGroup
-				AND a.IdAgent = b.IdAgent
-			LEFT JOIN dbo.Cache_ZillowReview c WITH (NOLOCK) ON b.IdAppUser = c.IdAppUser
-			LEFT JOIN dbo.vw_CMS_WebsiteURLsPerId CW WITH (NOLOCK) ON a.IdWebsite = CW.IdWebsite
-				AND CW.IsDefault = 1
-			LEFT JOIN dbo.AgentDesignation LS WITH (NOLOCK) ---------For List SIR https://workflow.gabriels.net/browse/SIRLIST-406  
-				ON a.IdAgent = LS.IdAgent
-			INNER JOIN dbo.Cache_Agent_ContactInfo ca WITH (NOLOCK) ON a.IdAgent = ca.IdAgent
-				AND a.IdWebsite = ca.IdWebsite
-			LEFT JOIN [dbo].AgentDesignation AD ON a.IdAgent = AD.IdAgent
-			INNER JOIN dbo.Cache_ParentAccounts d WITH (NOLOCK) ON a.IdAccount = d.IdAccount
-				AND a.IdAccountGroup = d.IdAccountGroup
-			LEFT JOIN Cache_Websites_AccountHierarchy CWAH WITH (NOLOCK) ON a.IdWebsite = CWAH.IdWebsite
-			WHERE a.IdAgent = @IdRecord
-				AND a.IdWebsite = @IdWebsite
-				AND a.IdWebsite <> 180
-
-			SELECT IdAppUser 
-					,[IdAppUserProfileVideo] 
-					,[IdLanguage] 
-					,[Title]
-					,[PreviewImage]
-					,[VideoUrl]
-			FROM AppUser_ProfileVideo
-			WHERE IdAppuser = @CreatorIdAppUser 
-
-		END
-				--Broker-Level & Virtual Users  
-		ELSE
-		BEGIN
-			SELECT IdAccount = @IdAccount
-				,IdAccountGroup = @IdAccountGroup
-				,AccountHierarchy = @AccountHierarchy
-				,WebsiteAccountHierarchy = (
-					SELECT AccountHierarchy
-					FROM Cache_Websites_AccountHierarchy WITH (NOLOCK)
-					WHERE IdWebsite = @IdWebsite
-					)
-				,IdAgent = NULL
-				,AgentName = @AccountName
-				,FirstName = @FirstName
-				,LastName = @LastName
-				,AgentEmail = @AccountPrimaryContactEmail
-				,AgentPhoto = @AccountLogo
-				,AgentPhonePrimary = CASE 
+			,BrokerPhone = CASE 
+				WHEN ISNULL(ca.PrimaryContactPhone1, '') <> ''
+					THEN ca.PrimaryContactPhone1
+				ELSE ca.AgentPhoneOffice
+				END
+			,BrokerEmail = ca.PrimaryContactEmail
+			,BrokerOfficeName = d.WebsiteURL
+			,IdAppUser = b.IdAppUser
+			,MarketReport = CASE 
+				WHEN @IdAccountGroup = 10
+					AND @IdAccount = 83246
+					AND a.AgentUrl LIKE 'http://%'
+					THEN a.AgentUrl + '/eng/market-report'
+				WHEN @IdAccountGroup = 10
+					AND @IdAccount = 83246
+					AND a.AgentUrl NOT LIKE 'http://%'
+					AND ISNULL(a.AgentUrl, '') <> ''
+					THEN 'http://' + a.AgentUrl + '.goldengatesir.com/eng/market-report'
+				ELSE ''
+				END
+			,CacheAgentMail = a.AgentEmail
+			,HasConsultantBehaviour = (
+				CASE 
 					WHEN (
-							@IdWebsite IN (
-								170
-								,600
-								,607
-								,617
-								)
+							dbo.udf_IsUserAuthorizedByContext(b.IdAppUserContext, 'has-consultant-behavior') = 1
+							OR dbo.udf_IsUserAuthorizedByContext(b.IdAppUserContext, 'has-city-realty-consultant-behavior') = 1
+							OR dbo.udf_IsUserAuthorizedByContext(b.IdAppUserContext, 'has-clearing-center-consultant-behavior') = 1
 							)
-						THEN ''
-					ELSE @AccountPrimaryContactPhone
+						THEN 1
+					ELSE 0
 					END
-				,AgentPhoneOffice = @AccountPrimaryContactPhone
-				,AgentPhoneMobile = CASE 
+				)
+			,HasCityRealtyManagerBehaviour = (
+				CASE 
+					WHEN (dbo.udf_IsUserAuthorizedByContext(b.IdAppUserContext, 'has-city-realty-manager-behavior') = 1)
+						THEN 1
+					ELSE 0
+					END
+				)
+			,HasClearingCenterManagerBehaviour = (
+				CASE 
+					WHEN (dbo.udf_IsUserAuthorizedByContext(b.IdAppUserContext, 'has-clearing-center-manager-behavior') = 1)
+						THEN 1
+					ELSE 0
+					END
+				)
+			,ListingsQueryAccountFilterType = @ListingsQueryAccountFilterType
+			,PrivateListingsQueryAccountFilterType = @PrivateListingsQueryAccountFilterType
+			,AgentOfficeAccountWebsiteUrl = d.LocalSiteURL
+			,TeamName = ISNULL(a.TeamName, '')
+			,CanViewTeamContacts = @CanViewTeamContacts
+			,AuthorizeLogInAs = @AuthorizeLogInAs
+			,AgentPhoneBroker = a.AgentPhoneBroker
+			,ProfileRoundelImageUrl = CASE 
+				WHEN ISNULL(@ProfileRoundelImageUrl, '') <> ''
+					THEN @ProfileRoundelImageUrl
+				ELSE CASE 
+						WHEN ISNULL(@ProfileImageUrl, '') = ''
+							THEN a.AgentPhoto
+						ELSE @ProfileImageUrl
+						END
+				END
+			,IdAppUserContext = b.IdAppUserContext
+			,[Year] = DATEPART(YYYY, GETDATE())
+			,Disclaimer = @Disclaimer
+			,AgentLogo = @AgentLogo
+			,Bio = @Bio
+			,SecondaryEmail = @SecondaryEmail
+			,YoutubeUrl = @YoutubeUrl
+			,VimeoUrl = @VimeoUrl
+			,PinterestUrl = @PinterestUrl
+			,Address1 = @Address1
+			,Address2 = @Address2
+			,Country = @Country
+			,[State] = @State
+			,City = @City
+			,Neighborhood = @Neighborhood
+			,Zip = @Zip
+			,MobilePhone = @MobilePhone
+			,OfficePhone = @OfficePhone
+			,HomePhone = @HomePhone
+			,Fax = @Fax
+		FROM dbo.Cache_Agent a WITH (NOLOCK)
+		LEFT JOIN vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
+			AND a.IdAccountGroup = b.IdAccountGroup
+			AND a.IdAgent = b.IdAgent
+		LEFT JOIN dbo.Cache_ZillowReview c WITH (NOLOCK) ON b.IdAppUser = c.IdAppUser
+		LEFT JOIN dbo.vw_CMS_WebsiteURLsPerId CW WITH (NOLOCK) ON a.IdWebsite = CW.IdWebsite
+			AND CW.IsDefault = 1
+		LEFT JOIN dbo.AgentDesignation LS WITH (NOLOCK) ---------For List SIR https://workflow.gabriels.net/browse/SIRLIST-406  
+			ON a.IdAgent = LS.IdAgent
+		INNER JOIN dbo.Cache_Agent_ContactInfo ca WITH (NOLOCK) ON a.IdAgent = ca.IdAgent
+			AND a.IdWebsite = ca.IdWebsite
+		LEFT JOIN [dbo].AgentDesignation AD ON a.IdAgent = AD.IdAgent
+		INNER JOIN dbo.Cache_ParentAccounts d WITH (NOLOCK) ON a.IdAccount = d.IdAccount
+			AND a.IdAccountGroup = d.IdAccountGroup
+		LEFT JOIN Cache_Websites_AccountHierarchy CWAH WITH (NOLOCK) ON a.IdWebsite = CWAH.IdWebsite
+		WHERE a.IdAgent = @IdRecord
+			AND a.IdWebsite = @IdWebsite
+			AND a.IdWebsite <> 180
+
+		SELECT IdAppUser
+			,[IdAppUserProfileVideo]
+			,[IdLanguage]
+			,[Title]
+			,[PreviewImage]
+			,[VideoUrl]
+		FROM AppUser_ProfileVideo
+		WHERE IdAppuser = @CreatorIdAppUser
+	END
+			--Broker-Level & Virtual Users  
+	ELSE
+	BEGIN
+		SELECT IdAccount = @IdAccount
+			,IdAccountGroup = @IdAccountGroup
+			,AccountHierarchy = @AccountHierarchy
+			,WebsiteAccountHierarchy = (
+				SELECT AccountHierarchy
+				FROM Cache_Websites_AccountHierarchy WITH (NOLOCK)
+				WHERE IdWebsite = @IdWebsite
+				)
+			,IdAgent = NULL
+			,AgentName = @AccountName
+			,FirstName = @FirstName
+			,LastName = @LastName
+			,AgentEmail = @AccountPrimaryContactEmail
+			,AgentPhoto = @AccountLogo
+			,AgentPhonePrimary = CASE 
+				WHEN (
+						@IdWebsite IN (
+							170
+							,600
+							,607
+							,617
+							)
+						)
+					THEN ''
+				ELSE @AccountPrimaryContactPhone
+				END
+			,AgentPhoneOffice = @AccountPrimaryContactPhone
+			,AgentPhoneMobile = CASE 
+				WHEN (
+						@IdWebsite IN (
+							170
+							,600
+							,607
+							,617
+							)
+						)
+					THEN ''
+				ELSE @AccountPrimaryContactPhone
+				END
+			,AgentAddress = REPLACE(@AgentAddressHTML, '<br/>', '')
+			,AgentAddressStreet = ISNULL(@AgentAddressStreet, '')
+			,AgentAddressCity = ISNULL(@AgentAddressCity, '')
+			,AgentAddressState = ISNULL(@AgentAddressState, '')
+			,AgentAddressZip = ISNULL(@AgentAddressZip, '')
+			,AgentAddressCountry = ISNULL(@AgentAddressCountry, '')
+			,AgentProfile = @AgentProfile
+			,BrokerName = CASE 
+				WHEN @IdAccountGroup = 514
+					THEN 'Berkshire Hathaway HomeServices New Jersey Properties'
+				ELSE @AccountName
+				END
+			,TemplateHeaderLogo = @TemplateHeaderLogo
+			,TemplateHeaderLogoDark = REPLACE(@TemplateHeaderLogo, 'bright', 'dark')
+			,AgentUrl = @WebsiteURL
+			,IdWebsite = @IdWebsite
+			,WebsiteURL = @WebsiteURL
+			,FacebookUrl = @FacebookUrl
+			,TwitterUrl = @TwitterUrl
+			,LinkedInUrl = @LinkedInUrl
+			,InstagramUrl = @InstagramUrl
+			,ReplyToEmail = ISNULL(@ReplyToEmail, '')
+			,IdDripProcessPreference = @IdDripProcessPreference
+			,AgentAddressHTML = @AgentAddressHTML
+			,OfficeName = ISNULL(@OfficeName, '')
+			,DeduplicationPolicy = @DeduplicationPolicy
+			,RealtorProfileUrl = ISNULL(@RealtorProfileUrl, '')
+			,ProfileImageUrl = CASE 
+				WHEN ISNULL(@ProfileImageUrl, '') = ''
+					THEN @AccountLogo
+				ELSE @ProfileImageUrl
+				END
+			,FeatureConfiguration = @FeatureConfiguration
+			,IdAppUser = @IdAppuser
+			,BrokerPhone = @AccountPrimaryContactPhone
+			,BrokerEmail = @AccountPrimaryContactEmail
+			,BrokerOfficeName = @WebsiteURL
+			,HasConsultantBehaviour = (
+				CASE 
 					WHEN (
-							@IdWebsite IN (
-								170
-								,600
-								,607
-								,617
-								)
+							dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-consultant-behavior') = 1
+							OR dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-city-realty-consultant-behavior') = 1
+							OR dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-clearing-center-consultant-behavior') = 1
 							)
-						THEN ''
-					ELSE @AccountPrimaryContactPhone
+						THEN 1
+					ELSE 0
 					END
-				,AgentAddress = REPLACE(@AgentAddressHTML, '<br/>', '')
-				,AgentAddressStreet = ISNULL(@AgentAddressStreet,'')
-				,AgentAddressCity = ISNULL(@AgentAddressCity,'')
-				,AgentAddressState =ISNULL(@AgentAddressState,'')
-				,AgentAddressZip = ISNULL(@AgentAddressZip,'')
-				,AgentAddressCountry = ISNULL(@AgentAddressCountry,'')
-				,AgentProfile = @AgentProfile
-				,BrokerName = CASE 
-					WHEN @IdAccountGroup = 514
-						THEN 'Berkshire Hathaway HomeServices New Jersey Properties'
-					ELSE @AccountName
+				)
+			,HasCityRealtyManagerBehaviour = (
+				CASE 
+					WHEN (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-city-realty-manager-behavior') = 1)
+						THEN 1
+					ELSE 0
 					END
-				,TemplateHeaderLogo = @TemplateHeaderLogo
-				,TemplateHeaderLogoDark = REPLACE(@TemplateHeaderLogo, 'bright', 'dark')
-				,AgentUrl = @WebsiteURL
-				,IdWebsite = @IdWebsite
-				,WebsiteURL = @WebsiteURL
-				,FacebookUrl = @FacebookUrl
-				,TwitterUrl = @TwitterUrl
-				,LinkedInUrl = @LinkedInUrl
-				,InstagramUrl = @InstagramUrl
-				,ReplyToEmail = ISNULL(@ReplyToEmail, '')
-				,IdDripProcessPreference = @IdDripProcessPreference
-				,AgentAddressHTML = @AgentAddressHTML
-				,OfficeName = ISNULL(@OfficeName, '')
-				,DeduplicationPolicy = @DeduplicationPolicy
-				,RealtorProfileUrl = ISNULL(@RealtorProfileUrl, '')
-				,ProfileImageUrl = CASE 
-					WHEN ISNULL(@ProfileImageUrl, '') = ''
-						THEN @AccountLogo
-					ELSE @ProfileImageUrl
+				)
+			,HasClearingCenterManagerBehaviour = (
+				CASE 
+					WHEN (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-clearing-center-manager-behavior') = 1)
+						THEN 1
+					ELSE 0
 					END
-				,FeatureConfiguration = @FeatureConfiguration
-				,IdAppUser = @IdAppuser
-				,BrokerPhone = @AccountPrimaryContactPhone
-				,BrokerEmail = @AccountPrimaryContactEmail
-				,BrokerOfficeName = @WebsiteURL
-				,HasConsultantBehaviour = (
-					CASE 
-						WHEN (
-								dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-consultant-behavior') = 1
-								OR dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-city-realty-consultant-behavior') = 1
-								OR dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-clearing-center-consultant-behavior') = 1
-								)
-							THEN 1
-						ELSE 0
+				)
+			,IdAppUserContext = @IdAppUserContext
+			,ListingsQueryAccountFilterType = @ListingsQueryAccountFilterType
+			,PrivateListingsQueryAccountFilterType = @PrivateListingsQueryAccountFilterType
+			,AgentOfficeAccountWebsiteUrl = @AgentOfficeAccountWebsiteUrl
+			,TeamName = ''
+			,CanViewTeamContacts = @CanViewTeamContacts
+			,AuthorizeLogInAs = @AuthorizeLogInAs
+			,ProfileRoundelImageUrl = CASE 
+				WHEN ISNULL(@ProfileRoundelImageUrl, '') <> ''
+					THEN @ProfileRoundelImageUrl
+				ELSE CASE 
+						WHEN ISNULL(@ProfileImageUrl, '') = ''
+							THEN @AccountLogo
+						ELSE @ProfileImageUrl
 						END
-					)
-				,HasCityRealtyManagerBehaviour = (
-					CASE 
-						WHEN (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-city-realty-manager-behavior') = 1)
-							THEN 1
-						ELSE 0
-						END
-					)
-				,HasClearingCenterManagerBehaviour = (
-					CASE 
-						WHEN (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-clearing-center-manager-behavior') = 1)
-							THEN 1
-						ELSE 0
-						END
-					)
-				,IdAppUserContext = @IdAppUserContext
-				,ListingsQueryAccountFilterType = @ListingsQueryAccountFilterType
-				,PrivateListingsQueryAccountFilterType = @PrivateListingsQueryAccountFilterType
-				,AgentOfficeAccountWebsiteUrl = @AgentOfficeAccountWebsiteUrl
-				,TeamName = ''
-				,CanViewTeamContacts = @CanViewTeamContacts
-				,AuthorizeLogInAs = @AuthorizeLogInAs
-				,ProfileRoundelImageUrl = CASE 
-					WHEN ISNULL(@ProfileRoundelImageUrl, '') <> ''
-						THEN @ProfileRoundelImageUrl
-					ELSE CASE 
-							WHEN ISNULL(@ProfileImageUrl, '') = ''
-								THEN @AccountLogo
-							ELSE @ProfileImageUrl
-							END
-					END
-				,[Year] = DATEPART(YYYY, GETDATE())
-				,Disclaimer = @Disclaimer
-				,AgentTitle = @AgentTitle
-				,AgentLogo = @AgentLogo 
-				,Bio = @Bio
-				,SecondaryEmail = @SecondaryEmail
-				,YoutubeUrl = @YoutubeUrl 
-				,VimeoUrl = @VimeoUrl
-				,PinterestUrl = @PinterestUrl
-				,Address1 = @Address1
-				,Address2 = @Address2
-				,Country = @Country 
-				,[State] = @State 
-				,City = @City 
-				,Neighborhood = @Neighborhood 
-				,Zip = @Zip 
-				,MobilePhone = @MobilePhone
-				,OfficePhone = @OfficePhone 
-				,HomePhone = @HomePhone 
-				,Fax = @Fax
+				END
+			,[Year] = DATEPART(YYYY, GETDATE())
+			,Disclaimer = @Disclaimer
+			,AgentTitle = @AgentTitle
+			,AgentLogo = @AgentLogo
+			,Bio = @Bio
+			,SecondaryEmail = @SecondaryEmail
+			,YoutubeUrl = @YoutubeUrl
+			,VimeoUrl = @VimeoUrl
+			,PinterestUrl = @PinterestUrl
+			,Address1 = @Address1
+			,Address2 = @Address2
+			,Country = @Country
+			,[State] = @State
+			,City = @City
+			,Neighborhood = @Neighborhood
+			,Zip = @Zip
+			,MobilePhone = @MobilePhone
+			,OfficePhone = @OfficePhone
+			,HomePhone = @HomePhone
+			,Fax = @Fax
 
-				SELECT IdAppUser 
-					,[IdAppUserProfileVideo] 
-					,[IdLanguage] 
-					,[Title]
-					,[PreviewImage]
-					,[VideoUrl]
-			FROM AppUser_ProfileVideo
-			WHERE IdAppuser = @CreatorIdAppUser 
-
-		END
-	
+		SELECT IdAppUser
+			,[IdAppUserProfileVideo]
+			,[IdLanguage]
+			,[Title]
+			,[PreviewImage]
+			,[VideoUrl]
+		FROM AppUser_ProfileVideo
+		WHERE IdAppuser = @CreatorIdAppUser
+	END
 END
-
 GO
 
 GRANT EXEC
