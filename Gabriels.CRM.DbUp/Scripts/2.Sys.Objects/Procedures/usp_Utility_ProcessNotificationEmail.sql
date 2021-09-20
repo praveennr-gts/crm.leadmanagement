@@ -1284,10 +1284,12 @@ BEGIN
 	IF @IdNotificationType = 16
 	BEGIN
 		DECLARE @NotificationType_16 TABLE (
-			AgentName VARCHAR(255)
+			AgentFirstName VARCHAR(255)
 			,AgentEmail VARCHAR(150)
+			,ListingAddress NVARCHAR(500)
 			,TemplateHeaderLogo VARCHAR(500)
 			,TemplateHeaderLogoDark VARCHAR(500)
+			,PropertyWebsitLink NVARCHAR(500)
 			,IdNotificationType INT
 			,NotificationData VARCHAR(MAX)
 			,Comments VARCHAR(MAX)
