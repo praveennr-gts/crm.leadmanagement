@@ -418,7 +418,6 @@ BEGIN
 						OR IdContact = @IdContact
 						)
 					AND Title LIKE '%Anniversary%'
-					
 
 				IF @Anniversary >= '1900-01-01'
 				BEGIN
@@ -520,8 +519,8 @@ BEGIN
 					WHERE NAME = 'Home Purchase or Rent/Lease'
 						AND IdAccountGroup = 618
 						AND [Status] = 10
- 
-					UPDATE Campaign
+
+                    UPDATE Campaign
 					SET Active = 'N'
 					WHERE IdAccountGroup = 618
 						AND Idlead = @IdLead						
@@ -559,8 +558,7 @@ BEGIN
 							SELECT IdDripMarketingWorkflowTask
 							FROM DripMarketingWorkflowTask
 							WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
-							) 
-                   
+							)
 				END
 
 				IF @PurchaseDate >= '1900-01-01'
@@ -625,7 +623,7 @@ BEGIN
 							ELSE @FirstName + ' ' + @LastName + ' Purchase Date'
 							END
 
-					    IF @IdAccountGroup<>618
+					IF @IdAccountGroup <> 618
 						EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
 							,@IdAccount = @IdAccount
 							,@IdAgent = @IdAgent
@@ -1910,7 +1908,6 @@ BEGIN
 END
 
 GO
-
 
 GRANT EXEC
 	ON [dbo].[usp_CRM_UpdateContact]
