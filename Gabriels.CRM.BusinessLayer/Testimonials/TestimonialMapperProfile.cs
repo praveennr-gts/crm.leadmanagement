@@ -8,7 +8,9 @@ namespace Gabriels.CRM.BusinessLayer.Testimonials
 	{
 		public TestimonialMapperProfile()
 		{
-			CreateMap<TestimonialInfo, Testimonial>().ReverseMap();
+			CreateMap<TestimonialInfo, Testimonial>()
+				.ForMember(dst => dst.Message, map => map.MapFrom(src =>
+					!string.IsNullOrEmpty(src.Message) ? src.Message.Trim() : null));
 		}
 	}
 }
