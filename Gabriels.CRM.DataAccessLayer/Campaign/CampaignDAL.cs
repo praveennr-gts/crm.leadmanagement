@@ -177,7 +177,7 @@ namespace Gabriels.CRM.DataAccessLayer.Campaign
 			});
 		}
 
-		public async Task<int> AddDripMarketingCampaignAsync(int idAppUserContext,int idContact, int idDripMarketingWorkflow,string createdby, string startDate, string idListing, int idCampaignType, string idAgent)
+		public async Task<int> AddDripMarketingCampaignAsync(int idAppUserContext,int idContact, int idDripMarketingWorkflow,string createdby, DateTime startDate, string idListing, int idCampaignType, string idAgent)
 		{
 			return await ExecuteAsync("usp_CRM_CreateCampaign_DripMarketing", new
 			{
@@ -192,7 +192,7 @@ namespace Gabriels.CRM.DataAccessLayer.Campaign
 			});
 		}
 
-		public async Task<int> AddMassEmailCampaignAsync(int idAppUserContext,string campaignName, string createdby,int idAccountGroup,int idEmailTemplate, string previewEmailHtml, string previewEmailSubject, bool postToYapmo)
+		public async Task<int> AddMassEmailCampaignAsync(int idAppUserContext,string campaignName, string createdby,int idAccountGroup,int idEmailTemplate, string previewEmailHtml, string previewEmailSubject, int postToYapmo)
 		{
 			var campaign = await QueryFirstOrDefaultAsync<CampaignInfo>("usp_CRM_CreateCampaign_MassEmail", new
 			{

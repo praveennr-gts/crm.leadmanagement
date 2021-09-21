@@ -418,7 +418,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Campaign
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 			var timezoneBL = new Mock<ITimeZoneBL>();
 
-			campaignDAL.Setup(dal => dal.AddDripMarketingCampaignAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>()))
+			campaignDAL.Setup(dal => dal.AddDripMarketingCampaignAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<DateTime>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>()))
 				.Returns(Task.FromResult(1));
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
@@ -441,7 +441,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Campaign
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 			var timezoneBL = new Mock<ITimeZoneBL>();
 
-			campaignDAL.Setup(dal => dal.AddMassEmailCampaignAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()))
+			campaignDAL.Setup(dal => dal.AddMassEmailCampaignAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(1));
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });

@@ -43,9 +43,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Campaigns
 		Task<int> UpdateDripMarketingCampaignAsync(int idDripEmail, string subject, string body,
 			string processStatus);
 
-		Task<int> AddDripMarketingCampaignAsync(int idAppUserContext, int idContact, int idDripMarketingWorkflow, string createdby, string startDate, string idListing, int idCampaignType, string idAgent);
+		Task<int> AddDripMarketingCampaignAsync(int idAppUserContext, int idContact, int idDripMarketingWorkflow, string createdby, DateTime startDate, string idListing, int idCampaignType, string idAgent);
 
-		Task<int> AddMassEmailCampaignAsync(int idAppUserContext, string campaignName, string createdby, int idAccountGroup, int idEmailTemplate, string previewEmailHtml, string previewEmailSubject, bool postToYapmo);
+		Task<int> AddMassEmailCampaignAsync(int idAppUserContext, string campaignName, string createdby, int idAccountGroup, int idEmailTemplate, string previewEmailHtml, string previewEmailSubject, int postToYapmo);
 
 		Task<CampaignReciepientGroupsInfo> GetMassEmailRecipientGroupsAsync(int idAppUserContext, int idCampaign);
 	}

@@ -261,13 +261,11 @@
     <Compile Include="InternalClasses\CustomerInfo.cs" />
     <Compile Include="InternalClasses\OAuthSyncResponse.cs" />
     <Compile Include="InternalClasses\ListingDocumentController.cs" />
-    <Compile Include="InternalClasses\MassEmail.cs" />
     <Compile Include="InternalClasses\NotificationController.cs" />
     <Compile Include="InternalClasses\PropertyWebsite.cs" />
     <Compile Include="InternalClasses\Template.cs" />
     <Compile Include="InternalClasses\WidgetConfig.cs" />
     <Compile Include="InternalClasses\Activity.cs" />
-    <Compile Include="InternalClasses\Campaign.cs" />
     <Compile Include="InternalClasses\ContactController.cs" />
     <Compile Include="InternalClasses\ContactListing.cs" />
     <Compile Include="InternalClasses\LatestLeadMessage.cs" />
@@ -278,10 +276,8 @@
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
-    <Compile Include="InternalClasses\ListingSearch.cs" />
     <Compile Include="InternalClasses\ProcessActionResult.cs" />
     <Compile Include="InternalClasses\SavedEntry.cs" />
-    <Compile Include="InternalClasses\DripMarketingCampaign.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="RequestHandler.ashx.cs">
       <DependentUpon>RequestHandler.ashx</DependentUpon>
