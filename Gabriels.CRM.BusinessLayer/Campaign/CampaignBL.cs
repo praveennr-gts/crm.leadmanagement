@@ -206,18 +206,16 @@ namespace Gabriels.CRM.BusinessLayer.Campaigns
 		public async Task<bool> AddDripMarketingCampaignAsync(int idContact, int idDripMarketingWorkflow, string startDate, string idListing, int idCampaignType)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();			
-			var _startDate = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(startDate), user.UTCOffsetMinutes);
-			var idAgent = user.CurrentContext.IdAgent;
-			string _idAgent = string.IsNullOrEmpty(idAgent) ? "" : idAgent;
-			var result = await _campaignDAL.AddDripMarketingCampaignAsync(idContact, idDripMarketingWorkflow, _startDate, idListing, idCampaignType, _idAgent, user.CurrentContext.IdAppUserContext, user.IdUser);
+			var _startDate = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(startDate), user.UTCOffsetMinutes);			
+			string idAgent = string.IsNullOrEmpty(user.CurrentContext.IdAgent) ? "" : user.CurrentContext.IdAgent;
+			var result = await _campaignDAL.AddDripMarketingCampaignAsync(idContact, idDripMarketingWorkflow, _startDate, idListing, idCampaignType, idAgent, user.CurrentContext.IdAppUserContext, user.IdUser);
 			return result > 0;
 		}
 
 		public async Task<int> AddMassEmailCampaignAsync(string campaignName, int idEmailTemplate, string previewEmailHtml, string previewEmailSubject, bool postToYapmo)
 		{
-			var user = _applicationUserProvider.GetApplicationUser();
-			string createdby = user.IdUser;			
-			return await _campaignDAL.AddMassEmailCampaignAsync(campaignName, idEmailTemplate, previewEmailHtml, previewEmailSubject, postToYapmo, user.CurrentContext.IdAppUserContext, createdby, user.CurrentContext.IdAccountGroup);
+			var user = _applicationUserProvider.GetApplicationUser();						
+			return await _campaignDAL.AddMassEmailCampaignAsync(campaignName, idEmailTemplate, previewEmailHtml, previewEmailSubject, postToYapmo, user.CurrentContext.IdAppUserContext, user.IdUser, user.CurrentContext.IdAccountGroup);
 		}
 
 		public async Task<CampaignReciepientGroups> GetMassEmailRecipientGroupsAsync(int idCampaign)
