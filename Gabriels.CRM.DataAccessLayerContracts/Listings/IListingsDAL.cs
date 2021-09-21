@@ -1,4 +1,5 @@
 ﻿using Autofac.Extras.DynamicProxy;
+using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
@@ -9,8 +10,6 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 {
-	using Gabriels.CRM.Common.Entities.Enums;
-
 	[Intercept(InterceptorService.Security)]
 	public interface IListingsDAL
 	{
@@ -24,9 +23,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 
 		Task<int> UpdatePocketListingAsync(int idAppUserContext, PocketListingInfo pocketListingInfo);
 
-		Task<int> DeletePocketListingAsync(int idAppUserContext, int idPocketListing);
-
-		Task<IEnumerable<ListingExpenseCategoryInfo>> GetListingExpenseCategoriesByIdWebsiteAsync(int idWebsite);
+		Task<int> DeletePocketListingAsync(int idAppUserContext, int idPocketListing);		
 
 		Task<int> AddRemoveListingForCrossMarketingAsync(int idAppUserContext, string idListing, bool isSharedGlobally, IEnumerable<IntValueInfo> idAppUsers, string notificationData);
 
@@ -93,7 +90,10 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 
 		Task<ListingESInfo> GetRandomListingAsync(string accountHierarchy);
 
-		Task<RecordDataInfo> GetRecordsByIdsAsync(string idRecord);
+		Task<int> AppendRecordLookupAsync(string idListing, string thumbnail, string channel, string title);
 
+		Task<ListingRawDataInfo> GetListingRawDataByIdAsync(string idListing);
+
+		Task<RecordDataInfo> GetRecordsByIdsAsync(string idRecord);
 	}
 }

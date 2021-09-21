@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.Common.Entities.Configuration;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
@@ -19,8 +20,6 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings
 {
-	using Gabriels.CRM.Common.Entities.Enums;
-
 	class ListingsDAL : BaseDataAccessLayer, IListingsDAL
 	{
 		private const double RangeFilterMaxValue = 999000000;
@@ -161,13 +160,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 					IdAppUserContext = idAppUserContext,
 					IdListing = idPocketListing
 				});
-		}
-		public async Task<IEnumerable<ListingExpenseCategoryInfo>> GetListingExpenseCategoriesByIdWebsiteAsync(
-			int idWebsite)
-		{
-			return await QueryAsync<ListingExpenseCategoryInfo>("usp_CRM_GetListingExpenseCategories",
-				new {idWebsite = idWebsite});
-		}
+		}		
 
 		public async Task<int> AddRemoveListingForCrossMarketingAsync(int idAppUserContext, string idListing,
 			bool isSharedGlobally, IEnumerable<IntValueInfo> idAppUsers, string notificationData)
@@ -876,5 +869,24 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			return queryContainer;
 		}
+
+		public async Task<int> AppendRecordLookupAsync(string idListing, string thumbnail, string channel, string title)
+		{
+			return await ExecuteAsync("usp_Utility_AppendRecordLookup", new
+			{
+				IdRecord = idListing,
+				Channel = channel,
+				PropertyThumbnail = thumbnail,
+				Title = title
+			});
+		}		
+
+		public async Task<ListingRawDataInfo> GetListingRawDataByIdAsync(string idListing)
+		{
+			return await QueryFirstOrDefaultAsync<ListingRawDataInfo>("usp_Listings_GetRawXMLDataById", new
+			{
+				IdListing = idListing
+			});
+		}		
 	}
 }

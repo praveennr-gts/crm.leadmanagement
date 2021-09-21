@@ -57,5 +57,11 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Expense
 			return listingExpenses;
 		}
 
+		public async Task<IEnumerable<ListingExpenseCategory>> GetListingExpenseCategoriesByIdWebsiteAsync(int idWebsite)
+		{
+			var result = await _listingExpenseDAL.GetListingExpenseCategoriesByIdWebsiteAsync(idWebsite);
+
+			return Mapper.Map<IEnumerable<ListingExpenseCategory>>(result);
+		}
 	}
 }

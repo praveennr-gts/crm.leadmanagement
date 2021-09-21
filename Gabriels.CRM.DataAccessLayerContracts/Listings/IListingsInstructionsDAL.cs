@@ -5,7 +5,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 {
 	public interface IListingsInstructionsDAL
 	{
-		Task<InstructionsInfo> GetInstructionsAsync(string idListing);
+		Task<ListingInstructionsInfo> GetInstructionsAsync(string idListing);
 
 		Task<int> UpdateInstructionsAsync(string idListing, char ifActive, char ifVacant,
 			int idShowingInstructionOption, int idEntryInstructionOption, string instructionDetail, string note);

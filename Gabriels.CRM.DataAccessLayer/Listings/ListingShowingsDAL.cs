@@ -64,9 +64,9 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			});
 		}
 
-		public async Task<IEnumerable<ShowingInfo>> GetAllShowingsAsync(int idAccount, int idAccountGroup, string idAgent)
+		public async Task<IEnumerable<ListingShowingInfo>> GetAllShowingsAsync(int idAccount, int idAccountGroup, string idAgent)
 		{
-			return await QueryAsync<ShowingInfo>("usp_Listing_GetShowingEvent", new
+			return await QueryAsync<ListingShowingInfo>("usp_Listing_GetShowingEvent", new
 			{
 				IdAccount = idAccount,
 				IdAccountGroup = idAccountGroup,
@@ -74,9 +74,9 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			});
 		}
 
-		public async Task<IEnumerable<ShowingInfo>> GetShowingsAsync(string idListing)
+		public async Task<IEnumerable<ListingShowingInfo>> GetShowingsAsync(string idListing)
 		{
-			return await QueryAsync<ShowingInfo>("usp_Listing_GetShowingEventById", new
+			return await QueryAsync<ListingShowingInfo>("usp_Listing_GetShowingEventById", new
 			{
 				IdListing = idListing
 			});

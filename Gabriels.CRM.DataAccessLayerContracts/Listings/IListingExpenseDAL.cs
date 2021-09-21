@@ -11,6 +11,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 			double amount, string comments, string attachments);
 		Task<int> DeleteListingExpenseAsync(int idListingExpense);
 		Task<IEnumerable<ListingExpenseInfo>> GetListingExpensesAsync(string idListing);
-
+		Task<IEnumerable<ListingExpenseCategoryInfo>> GetListingExpenseCategoriesByIdWebsiteAsync(int idWebsite);
 	}
 }

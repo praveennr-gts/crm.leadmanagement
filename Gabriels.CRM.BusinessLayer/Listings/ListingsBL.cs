@@ -131,13 +131,6 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return listing;
 		}
 
-		public async Task<IEnumerable<ListingExpenseCategory>> GetListingExpenseCategoriesByIdWebsiteAsync(int idWebsite)
-		{
-			var result = await _listingsDAL.GetListingExpenseCategoriesByIdWebsiteAsync(idWebsite);
-
-			return Mapper.Map<IEnumerable<ListingExpenseCategory>>(result);
-		}
-
 		public async Task<int> AddRemoveListingForCrossMarketingAsync(string idListing, bool isSharedGlobally, IEnumerable<IntValue> idAppUsers, string notificationData)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -430,7 +423,14 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				}
 			}
 
-			if (!filters.ContainsKey("channel") || filters["channel"] != null && string.IsNullOrEmpty(filters["channel"].ToString()))
+			if (filters.ContainsKey("channel") && filters["channel"] != null && !string.IsNullOrEmpty(filters["channel"].ToString()))
+			{
+				if (filters["channel"].ToString().Equals("all", StringComparison.OrdinalIgnoreCase))
+				{
+					filters.Remove("channel");
+				}
+			}
+			else
 			{
 				if (filters.ContainsKey("channel"))
 				{
@@ -648,3 +648,4 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		}
 	}
 }
+
