@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 
@@ -489,6 +490,7 @@ BEGIN
 		INNER JOIN dbo.DripMarketingWorkflowtask d ON c.IdDripMarketingWorkflow = d.IdDripMarketingWorkflow
 		WHERE a.Active = 'Y'
 			AND a.IdCampaignType = 50
+			AND d.Active = 'Y'
 		GROUP BY a.IdCampaign
 			,b.IdDripMarketingWorkflow
 
