@@ -213,7 +213,7 @@ namespace Gabriels.CRM.BusinessLayer.Campaigns
 			return result > 0;
 		}
 
-		public async Task<int> AddMassEmailCampaignAsync(string campaignName, int idEmailTemplate, string previewEmailHtml, string previewEmailSubject, bool postToYapmo = false)
+		public async Task<int> AddMassEmailCampaignAsync(string campaignName, int idEmailTemplate, string previewEmailHtml, string previewEmailSubject, bool postToYapmo)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			string createdby = user.IdUser;			
