@@ -122,8 +122,8 @@ namespace Gabriels.CRM.BusinessLayer.Campaigns
 		public async Task<bool> UpdateCampaignStatusAsync(int idCampaign, bool status)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			string active = status ? "Y" : "N";
-			var result = await _campaignDAL.UpdateCampaignStatusAsync(idCampaign, user.CurrentContext.IdAppUserContext, active);
+			string _status = status ? "Y" : "N";
+			var result = await _campaignDAL.UpdateCampaignStatusAsync(idCampaign, _status, user.CurrentContext.IdAppUserContext);
 			return result > 0;
 		}
 
@@ -147,7 +147,7 @@ namespace Gabriels.CRM.BusinessLayer.Campaigns
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			int idCampaignType = (int)CampaignType.MassEmail;
-			var result = await _campaignDAL.GetMassEmailCampaignAsync(user.CurrentContext.IdAppUserContext, idCampaignType, recordsFrom, recordsTo, showActive, searchTerm, orderBy, orderAscending);
+			var result = await _campaignDAL.GetMassEmailCampaignAsync(recordsFrom, recordsTo, showActive, searchTerm, orderBy, orderAscending, user.CurrentContext.IdAppUserContext, idCampaignType);
 			result.Item1.ToList()?.ForEach(massEmailCampaign =>
 			{
 				massEmailCampaign.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
@@ -174,7 +174,7 @@ namespace Gabriels.CRM.BusinessLayer.Campaigns
 		public async Task<ListingSearchCampaign> GetListingSearchByIdAsync(int id)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var result = Mapper.Map<ListingSearchCampaign>(await _campaignDAL.GetListingSearchByIdAsync(user.CurrentContext.IdAppUserContext, id));
+			var result = Mapper.Map<ListingSearchCampaign>(await _campaignDAL.GetListingSearchByIdAsync(id, user.CurrentContext.IdAppUserContext));
 			if (result != null)
 			{
 				result.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
@@ -206,25 +206,24 @@ namespace Gabriels.CRM.BusinessLayer.Campaigns
 		public async Task<bool> AddDripMarketingCampaignAsync(int idContact, int idDripMarketingWorkflow, string startDate, string idListing, int idCampaignType)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();			
-			var serverStartDate = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(startDate), user.UTCOffsetMinutes);
+			var _startDate = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(startDate), user.UTCOffsetMinutes);
 			var idAgent = user.CurrentContext.IdAgent;
-			string strIdAgent = string.IsNullOrEmpty(idAgent) ? "" : idAgent;
-			var result = await _campaignDAL.AddDripMarketingCampaignAsync(user.CurrentContext.IdAppUserContext, idContact, idDripMarketingWorkflow, user.IdUser, (DateTime)serverStartDate, idListing, idCampaignType, strIdAgent);
+			string _idAgent = string.IsNullOrEmpty(idAgent) ? "" : idAgent;
+			var result = await _campaignDAL.AddDripMarketingCampaignAsync(idContact, idDripMarketingWorkflow, _startDate, idListing, idCampaignType, _idAgent, user.CurrentContext.IdAppUserContext, user.IdUser);
 			return result > 0;
 		}
 
 		public async Task<int> AddMassEmailCampaignAsync(string campaignName, int idEmailTemplate, string previewEmailHtml, string previewEmailSubject, bool postToYapmo = false)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			string createdby = user.IdUser;
-			int intpostToYapmov = postToYapmo ? 1 : 0;
-			return await _campaignDAL.AddMassEmailCampaignAsync(user.CurrentContext.IdAppUserContext, campaignName, createdby, user.CurrentContext.IdAccountGroup, idEmailTemplate, previewEmailHtml, previewEmailSubject, intpostToYapmov);
+			string createdby = user.IdUser;			
+			return await _campaignDAL.AddMassEmailCampaignAsync(campaignName, idEmailTemplate, previewEmailHtml, previewEmailSubject, postToYapmo, user.CurrentContext.IdAppUserContext, createdby, user.CurrentContext.IdAccountGroup);
 		}
 
 		public async Task<CampaignReciepientGroups> GetMassEmailRecipientGroupsAsync(int idCampaign)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var result = Mapper.Map<CampaignReciepientGroups>(await _campaignDAL.GetMassEmailRecipientGroupsAsync(user.CurrentContext.IdAppUserContext, idCampaign));
+			var result = Mapper.Map<CampaignReciepientGroups>(await _campaignDAL.GetMassEmailRecipientGroupsAsync(idCampaign, user.CurrentContext.IdAppUserContext));
 			if (result != null)
 			{
 				result.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(result.DateCreated, user.UTCOffsetMinutes)) ?? String.Empty;
