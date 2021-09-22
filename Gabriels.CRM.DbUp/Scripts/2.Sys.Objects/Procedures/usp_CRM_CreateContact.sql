@@ -107,6 +107,7 @@ BEGIN
 			,@SecondaryOwnerExists BIT = 0
 			,@FeatureConfiguration VARCHAR(MAX)
 			,@IdAppuser INT
+			,@IdDripMarketingWorkflow INT
 
 		SET @IdAppuser = (
 				SELECT TOP 1 IdAppuser
@@ -1041,6 +1042,7 @@ BEGIN
 
 					SET @EventName = ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + ' Anniversary'
 
+					IF @IdAccountGroup <> 618
 					EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
 						,@IdAccount = @IdAccount
 						,@IdAgent = @IdAgent
@@ -1055,6 +1057,26 @@ BEGIN
 						,@IdLead = @IdLead
 						,@Return = 0
 						,@IdContact = @IdContact
+
+                   IF @IdAccountGroup = 618
+				   BEGIN
+						SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
+						FROM DripMarketingWorkflow
+						WHERE NAME = 'Happy Anniversary'
+							AND IdAccountGroup = 618
+							AND [Status] = 10
+
+						EXEC [usp_CRM_CreateCampaign_DripMarketing] @IdContact = @IdContact
+							,@IdDripMarketingWorkflow = @IdDripMarketingWorkflow
+							,@CreatedBy = @IdAgent
+							,@StartDate = @Anniversary
+							,@IdListing = ''
+							,@IdCampaignType = 50
+							,@BCCAddress = NULL
+							,@IdAppUserContext = @IdAppUserContext
+							,@IdAgent = ''
+				    END
+				  
 				END
 
 				IF @PurchaseDate IS NOT NULL
@@ -1141,7 +1163,7 @@ BEGIN
 							,2
 							)
 					BEGIN
-						DECLARE @IdDripMarketingWorkflow INT
+						
 
 						SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
 						FROM DripMarketingWorkflow
