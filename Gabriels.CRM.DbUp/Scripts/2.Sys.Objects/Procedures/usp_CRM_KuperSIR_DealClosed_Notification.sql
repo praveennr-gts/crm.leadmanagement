@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_KuperSIR_DealClosed_Notification') IS NOT NULL
-	DROP PROCEDURE usp_CRM_KuperSIR_DealClosed_Notification
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_KuperSIR_DealClosed_Notification]
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_KuperSIR_DealClosed_Notification]
 	@IdDeal INT
 AS
 BEGIN
@@ -87,7 +83,7 @@ BEGIN
 						<tr>
 							<td style="font-family: Arial, Helvetica, sans-serif;height: 48px;text-align: left;font-weight: bold;color: #ffffff;" valign="middle" >
 								<a href="#" style="display: inline-block;font-family: Arial, Helvetica, sans-serif;color: #ffffff;height: 48px;text-align: left;font-size: 18px;font-weight: bold;">
-									<img src="https://s3.amazonaws.com/xcelerate.xcelerate-us/logos/bright/kuper_horz.png" title="Kuper SIR" width="200" alt="Kuper SIR" style="width: 200px;;-ms-interpolation-mode: bicubic;display: block;vertical-align: top;">
+									<img src="https://s3.amazonaws.com/gabriels-velocity.xcelerate-us/logos/bright/kuper_horz.png" title="Kuper SIR" width="200" alt="Kuper SIR" style="width: 200px;;-ms-interpolation-mode: bicubic;display: block;vertical-align: top;">
 								</a>
 							</td>
 						</tr>
