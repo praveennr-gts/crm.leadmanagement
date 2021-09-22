@@ -41,7 +41,6 @@ BEGIN
 		,@City NVARCHAR(200)
 		,@Zip NVARCHAR(200)
 		,@IdAppUser INT
-		,@IsExistAppUserAddress BIT = 0
 
 	SELECT @IdAccountGroup = b.IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(b.IdAccountGroup, b.IdAccount)
@@ -84,16 +83,6 @@ BEGIN
 		,@Zip = Zip
 	FROM AppUser_Addresses
 	WHERE IdAppUser = @IdAppUser
-
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM AppUser_Addresses
-			WHERE IdAppUser = @IdAppuser
-			)
-		AND ISNULL(@Address1, '') <> ''
-	BEGIN
-		SET @IsExistAppUserAddress = 1
-	END
 
 	IF @TemplateHeaderLogo IS NULL
 		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
@@ -229,35 +218,30 @@ BEGIN
 		AND a.IdWebsite = b.ClientIdWebSite
 	WHERE b.IdWebsite = @IdWebsite
 
-	SELECT @AgentAddressHTML = CASE 
-			WHEN @PrimaryIdAccount = 82278
-				THEN REPLACE(REPLACE(REPLACE(ISNULL(ISNULL(@Address1, AccountAddress1) + ',<br/>', '') + ISNULL(' ' + ISNULL(@Address2, AccountAddress2) + '<br/>', '') + dbo.udf_InitCap(ISNULL(ISNULL(@City, AccountAddressCity) + ', ', '')) + dbo.udf_InitCap(ISNULL(ISNULL(@State, c.AccountAddressState), '')) + ISNULL(ISNULL(@Zip, AccountAddressZip) + ',', ',') + '<br/>' + dbo.udf_InitCap(ISNULL(ISNULL(@Country, AccountAddressCountry), '')), ', ,', ','), ',.', '.'), ' <br/>', '')
-			ELSE REPLACE(REPLACE(REPLACE(ISNULL(ISNULL(@Address1, AccountAddress1) + ',<br/>', '') + ISNULL(' ' + ISNULL(@Address2, AccountAddress2) + '<br/>', '') + dbo.udf_InitCap(ISNULL(ISNULL(@City, AccountAddressCity) + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(ISNULL(@State, c.AccountAddressState) + ' ', '')) + ISNULL(ISNULL(@Zip, AccountAddressZip), ''), ', ,', ','), ',.', '.'), ' <br/>', '')
-			END
-	FROM [dbo].[Cache_Accounts_LocationInfo] c WITH (NOLOCK)
-	LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.AccountAddressState = Us.[state]
-	WHERE IdAccountGroup = @IdAccountGroup
-		AND 1 = (
-			CASE 
-				WHEN IdAccount = @IdAccount
-					THEN 1
-				ELSE @IsExistAppUserAddress
-				END
-			)
+	SELECT @AgentAddressHTML =  REPLACE(REPLACE(REPLACE(ISNULL(Address1 + ',<br/>', '') + ISNULL(' ' + Address2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(City + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.[State] + ' ', '')) + ISNULL(Zip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')	  
+	FROM [dbo].AppUser_Addresses c WITH (NOLOCK)  
+	LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.[State] = Us.[state] 
+	WHERE IdAppUser = @IdAppUser
 
 	IF @AgentAddressHTML = ''
 	BEGIN
-		SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(ISNULL(@Address1, BrokerAddress1) + ',<br/>', '') + ISNULL(' ' + ISNULL(@Address2, BrokerAddress2) + '<br/>', '') + dbo.udf_InitCap(ISNULL(ISNULL(@City, BrokerAddressCity) + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(ISNULL(@State, c.BrokerAddressState) + ' ', '')) + ISNULL(ISNULL(@Zip, BrokerAddressZip), ''), ', ,', ','), ',.', '.'), ' <br/>', '')
+	SELECT @AgentAddressHTML = CASE 
+			WHEN @PrimaryIdAccount = 82278
+			THEN REPLACE(REPLACE(REPLACE(ISNULL(AccountAddress1 + ',<br/>', '') + ISNULL(' ' + AccountAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(AccountAddressCity + ', ', '')) + dbo.udf_InitCap(ISNULL(c.AccountAddressState, '')) + ISNULL(AccountAddressZip + ',', ',') + '<br/>' + dbo.udf_InitCap(ISNULL(AccountAddressCountry, '')), ', ,', ','), ',.', '.'), ' <br/>', '')  
+    ELSE REPLACE(REPLACE(REPLACE(ISNULL(AccountAddress1 + ',<br/>', '') + ISNULL(' ' + AccountAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(AccountAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.AccountAddressState + ' ', '')) + ISNULL(AccountAddressZip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')  
+    END
+	FROM [dbo].[Cache_Accounts_LocationInfo] c WITH (NOLOCK)
+	LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.AccountAddressState = Us.[state]
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND  IdAccount = @IdAccount
+	END
+	ELSE IF @AgentAddressHTML = ''
+	BEGIN
+		SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(BrokerAddress1 + ',<br/>', '') + ISNULL(' ' + BrokerAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(BrokerAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.BrokerAddressState +' ', '')) + ISNULL(BrokerAddressZip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')  
 		FROM [ext].[vw_Brokers_ManuallyEntered] c WITH (NOLOCK)
 		LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.BrokerAddressState = Us.[state]
 		WHERE IdAccountGroup = @IdAccountGroup
-			AND 1 = (
-				CASE 
-					WHEN IdAccount = @IdAccount
-						THEN 1
-					ELSE @IsExistAppUserAddress
-					END
-				)
+			AND  IdAccount = @IdAccount						
 	END
 
 	IF @IdAccount = 601
