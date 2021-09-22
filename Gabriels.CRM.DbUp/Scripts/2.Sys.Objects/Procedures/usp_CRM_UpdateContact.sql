@@ -1988,7 +1988,6 @@ BEGIN
 END
 
 GO
-
 GRANT EXEC
 	ON [dbo].[usp_CRM_UpdateContact]
 	TO [crm]
