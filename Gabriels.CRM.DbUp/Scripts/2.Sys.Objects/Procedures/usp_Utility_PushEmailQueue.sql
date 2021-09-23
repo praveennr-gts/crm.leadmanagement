@@ -35,6 +35,7 @@ BEGIN
 		,@MinIdContact INT
 		,@MaxIdContact INT
 		,@IsEmailSESVerfied BIT
+		,@AgentName VARCHAR(100)
 
 	Select	@MinIdContact = MIN(IdContact),
 			@MaxIdContact = MAX(IdContact)
@@ -72,6 +73,25 @@ BEGIN
 	FROM @DripContactsTVP
 	WHERE IdContact = @MinIdContact
 
+	IF @IdAccountGroup = 618
+	BEGIN
+			SELECT @AgentName = ISNULL(AgentNameFirst + ' ' + AgentNameLast, 'Admin')
+			FROM Cache_Agent
+			WHERE IdAgent = @IdAgent
+			AND IdAccountGroup = @IdAccountGroup
+
+		IF @AgentName IS NULL
+			SET @AgentName = 'Admin'
+
+		IF @Subject LIKE '%{{AgentName}}%'
+			SET @Subject = REPLACE(@Subject, '{{AgentName}}', @AgentName)
+			
+		SET @BodyText = REPLACE(@BodyText,'{{AgentName}}',@AgentName)
+		
+		SET @Body = REPLACE(@Body,'{{AgentName}}',@AgentName)
+		
+	END
+		
 
 	-----------------------------------------------------------------------------------------------------------------
 	-- Declare Variables
@@ -454,9 +474,9 @@ BEGIN
 				END
 				ELSE IF (@IdWebsite = 618)
 				BEGIN
-					SET @UnSubscribeLink = @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid
-					SET @Body=REPLACE(@Body,'{{@UnSubscribeLink}}',@UnSubscribeLink)
-					SET @BodyText=REPLACE(@BodyText,'{{@UnSubscribeLink}}',@UnSubscribeLink)
+						SET @UnSubscribeLink = @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid
+						SET @Body = REPLACE(@Body, '{{@UnSubscribeLink}}', @UnSubscribeLink)
+						SET @BodyText = REPLACE(@BodyText, '{{@UnSubscribeLink}}', @UnSubscribeLink)
 				END
 				ELSE --Allow unsubscribe if email is GTS hosted -- Remove GTS footer if not Unlimited SIR
 					SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> on behalf of ' + ISNULL(a.AccountName, '') + ' located at ' + ISNULL(b.AccountAddress1, '') + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + ISNULL(b.AccountAddressCity, '') + ', ' + ISNULL(b.AccountAddressState, '') + ' ' + ISNULL(b.AccountAddressZip, '') + '.<br>' + ISNULL(@AccountName,'') + ' respect your privacy. To opt-out of this mailing, <br />please click here: ' + '<a target="_blank" href="' + @ServiceUrl + 
@@ -479,15 +499,15 @@ BEGIN
 					ELSE @ServiceUrl + '/tracking?action=redirect&verificationcode=' + @ValidationGuid + '&redirect='
 					END
 			SET @TrackBody = CASE 
-					WHEN @IdWebsite = 618
+					WHEN @IdAccountGroup = 618
 						THEN REPLACE(@Body, '(TrackClick)', @TrackClick) + '<div>' + @TrackOpen + '</div>'
 					WHEN @FooterChange = 'Y'
 						THEN REPLACE(@Body, '(TrackClick)', @TrackClick) + '<div>' + @TrackOpen + @FooterCode + ISNULL(@Unsubscribe,'') + '</div><br/>' + @PoweredBy
 					ELSE REPLACE(@Body, '(TrackClick)', @TrackClick) + '<div>' + @TrackOpen + ISNULL(@Unsubscribe,'') + '</div><br/>' + @PoweredBy
 					END
-			SET @BodyText = CASE 
-					WHEN @IdWebsite = 618
-						THEN REPLACE(@BodyText, '(TrackClick)', @TrackClick) + @TrackOpenText
+			SET @BodyText = CASE
+					WHEN @IdAccountGroup = 618
+							THEN REPLACE(@BodyText, '(TrackClick)', @TrackClick) + @TrackOpenText 
 					WHEN @FooterChange = 'Y'
 						THEN REPLACE(@BodyText, '(TrackClick)', @TrackClick) + @TrackOpenText + @FooterCodeText + ISNULL(@UnsubscribeText,'') + @PoweredByText
 					ELSE REPLACE(@BodyText, '(TrackClick)', @TrackClick) + @TrackOpenText + ISNULL(@UnsubscribeText,'') + @PoweredByText
@@ -522,6 +542,7 @@ BEGIN
 			,BodyText
 			,ValidationGuid
 			,IsEmailSESVerfied
+			,IdCampaign
 			)
 		VALUES (''' + @FromAddress + '''' + ',' 
 		+ ISNULL('''' + @ReplyToAddress + '''', '''''') + ',' 
@@ -536,7 +557,8 @@ BEGIN
 		+ ISNULL('''' + @CampaignPublicAccessUrl + '''', '''''') + ',' 
 		+ ISNULL('''' + @BodyText + '''', '''''') + ',' 
 		+ ISNULL('''' + @ValidationGuid + '''', '''''') + ',' 
-		+ Convert(VARCHAR, @IsEmailSESVerfied) +   
+		+ Convert(VARCHAR, @IsEmailSESVerfied) + ',' 
+		+ Convert(VARCHAR, @IdCampaign) +
 		')'
 
 		EXEC sp_executesql @Query
@@ -564,6 +586,7 @@ BEGIN
 	,@IdWebsite = NULL
 	,@PublicAccessToken = NULL
 	,@IsEmailSESVerfied = 0
+	,@AgentName = NULL
 	,@UnSubscribeLink = NULL
 	
 	SELECT @MinIdContact = MIN(IdContact)
