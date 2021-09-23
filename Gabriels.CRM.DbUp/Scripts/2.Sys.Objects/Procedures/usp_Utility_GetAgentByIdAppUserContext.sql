@@ -166,7 +166,6 @@ DECLARE @CreatorIdAppUser INT
 	LEFT JOIN dbo.AppUser_Phones AUP WITH (NOLOCK) ON a.IdAppuser = AUP.IdAppuser
 	WHERE AuthenticationToken = @AuthenticationToken	
 
-
 	---To get the Agent or Admin office name.   
 	---The below code should be place before assigning Primary account to @IdAccount variable  
 	SELECT @OfficeName = AccountName
@@ -177,47 +176,50 @@ DECLARE @CreatorIdAppUser INT
 
 	------------------------------------------------------------------------------------------------  
 	-- Agent Address  
-------------------------------------------------------------------------------------------------  
-	SELECT @AgentAddressHTML =  REPLACE(REPLACE(REPLACE(ISNULL(Address1 + ',<br/>', '') + ISNULL(' ' + Address2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(City + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.[State] + ' ', '')) + ISNULL(Zip, ''), ', ,', ','), ',.', '.'), ' <br/>', '') 	
-		,@AgentAddressStreet = REPLACE(ISNULL(Address1, '') + ISNULL(', ' + Address2 + ' ', ''), ',  ', '')  
-		,@AgentAddressCity = ISNULL(City, '')  
-		,@AgentAddressState = ISNULL(c.State, '')  
-		,@AgentAddressZip = ISNULL(Zip, '')  
-		,@AgentAddressCountry = ISNULL(Country, '')  
-	FROM [dbo].AppUser_Addresses c WITH (NOLOCK)  
-	LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.[State] = Us.[state] 
+	------------------------------------------------------------------------------------------------  
+	
+	SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(Address1 + ',<br/>', '') + ISNULL(' ' + Address2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(City + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.[State] + ' ', '')) + ISNULL(Zip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')
+		,@AgentAddressStreet = REPLACE(ISNULL(Address1, '') + ISNULL(', ' + Address2 + ' ', ''), ',  ', '')
+		,@AgentAddressCity = ISNULL(City, '')
+		,@AgentAddressState = ISNULL(c.STATE, '')
+		,@AgentAddressZip = ISNULL(Zip, '')
+		,@AgentAddressCountry = ISNULL(Country, '')
+	FROM [dbo].AppUser_Addresses c WITH (NOLOCK)
+	LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.[State] = Us.[state]
 	WHERE IdAppUser = @IdAppUser
 
-	IF @AgentAddressHTML = '' 
+	IF ISNULL(@AgentAddressHTML,'') = ''
 	BEGIN
-	SELECT @AgentAddressHTML = CASE   
-		WHEN dbo.[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount) = 82278  
-			THEN REPLACE(REPLACE(REPLACE(ISNULL(AccountAddress1 + ',<br/>', '') + ISNULL(' ' + AccountAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(AccountAddressCity + ', ', '')) + dbo.udf_InitCap(ISNULL(c.AccountAddressState, '')) + ISNULL(AccountAddressZip + ',', ',') + '<br/>' + dbo.udf_InitCap(ISNULL(AccountAddressCountry, '')), ', ,', ','), ',.', '.'), ' <br/>', '')  
-		ELSE REPLACE(REPLACE(REPLACE(ISNULL(AccountAddress1 + ',<br/>', '') + ISNULL(' ' + AccountAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(AccountAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.AccountAddressState + ' ', '')) + ISNULL(AccountAddressZip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')  
-		END  
-		,@AgentAddressStreet = REPLACE(ISNULL(AccountAddress1, '') + ISNULL(', ' + AccountAddress2 + ' ', ''), ',  ', '')  
-		,@AgentAddressCity = ISNULL(AccountAddressCity, '')  
-		,@AgentAddressState = ISNULL(AccountAddressState, '')  
-		,@AgentAddressZip = ISNULL(AccountAddressZip, '')  
-		,@AgentAddressCountry = ISNULL(AccountAddressCountry, '')  
-	FROM [dbo].[Cache_Accounts_LocationInfo] c WITH (NOLOCK)  
-	LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.AccountAddressState = Us.[state]  
-	WHERE IdAccountGroup = @IdAccountGroup  
-	AND IdAccount = @IdAccount 
-    END
-	ELSE IF @AgentAddressHTML = ''  
-	BEGIN
-	SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(BrokerAddress1 + ',<br/>', '') + ISNULL(' ' + BrokerAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(BrokerAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.BrokerAddressState +' ', '')) + ISNULL(BrokerAddressZip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')  
-		,@AgentAddressStreet = REPLACE(ISNULL(BrokerAddress1, '') + ISNULL(', ' + BrokerAddress2 + ' ', ''), ',  ', '')  
-		,@AgentAddressCity = ISNULL(BrokerAddressCity, '')  
-		,@AgentAddressState = ISNULL(BrokerAddressState, '')  
-		,@AgentAddressZip = ISNULL(BrokerAddressZip, '')  
-		,@AgentAddressCountry = ISNULL(BrokerAddressCountry, '')  
-	FROM Brokers_ManuallyEntered c WITH (NOLOCK)  
-	LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.BrokerAddressState = Us.[state]  
-	WHERE IdAccountGroup = @IdAccountGroup  
-	AND IdAccount = @IdAccount  
+	SELECT @AgentAddressHTML = CASE 
+			WHEN dbo.[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount) = 82278
+				THEN REPLACE(REPLACE(REPLACE(ISNULL(AccountAddress1 + ',<br/>', '') + ISNULL(' ' + AccountAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(AccountAddressCity + ', ', '')) + dbo.udf_InitCap(ISNULL(c.AccountAddressState, '')) + ISNULL(AccountAddressZip + ',', ',') + '<br/>' + dbo.udf_InitCap(ISNULL(AccountAddressCountry, '')), ', ,', ','), ',.', '.'), ' <br/>', '')
+			ELSE REPLACE(REPLACE(REPLACE(ISNULL(AccountAddress1 + ',<br/>', '') + ISNULL(' ' + AccountAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(AccountAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.AccountAddressState + ' ', '')) + ISNULL(AccountAddressZip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')
+			END
+			,@AgentAddressStreet = REPLACE(ISNULL(AccountAddress1, '') + ISNULL(', ' + AccountAddress2 + ' ', ''), ',  ', '')
+			,@AgentAddressCity = ISNULL(AccountAddressCity, '')
+			,@AgentAddressState = ISNULL(AccountAddressState, '')
+			,@AgentAddressZip = ISNULL(AccountAddressZip, '')
+			,@AgentAddressCountry = ISNULL(AccountAddressCountry, '')
+		FROM [dbo].[Cache_Accounts_LocationInfo] c WITH (NOLOCK)
+		LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.AccountAddressState = Us.[state]
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND IdAccount = @IdAccount
 	END
+	
+	ELSE IF ISNULL(@AgentAddressHTML,'') = ''
+	BEGIN
+		SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(BrokerAddress1 + ',<br/>', '') + ISNULL(' ' + BrokerAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(BrokerAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.BrokerAddressState + ' ', '')) + ISNULL(BrokerAddressZip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')
+			,@AgentAddressStreet = REPLACE(ISNULL(BrokerAddress1, '') + ISNULL(', ' + BrokerAddress2 + ' ', ''), ',  ', '')
+			,@AgentAddressCity = ISNULL(BrokerAddressCity, '')
+			,@AgentAddressState = ISNULL(BrokerAddressState, '')
+			,@AgentAddressZip = ISNULL(BrokerAddressZip, '')
+			,@AgentAddressCountry = ISNULL(BrokerAddressCountry, '')
+		FROM Brokers_ManuallyEntered c WITH (NOLOCK)
+		LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.BrokerAddressState = Us.[state]
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND IdAccount = @IdAccount
+	END
+
 	------------------------------------------------------------------------------------------------  
 	-- Get Additional Details  
 	------------------------------------------------------------------------------------------------  
@@ -411,22 +413,26 @@ s have earned us a reputation as skilled property consultants with an effective 
 					WHEN ISNULL(@ProfileImageUrl, '') = ''
 						THEN a.AgentPhoto
 					ELSE @ProfileImageUrl
-					END				
-				,AgentPhonePrimary = CASE 
-					WHEN ISNULL(b.ContactMobile, '') = ''
-						THEN a.AgentPhoneMobile
-					ELSE b.ContactMobile
-					END			
-			    ,AgentPhoneOffice = CASE 
-					WHEN ISNULL(@OfficePhone, '') = ''
-						THEN a.AgentPhoneOffice
-					ELSE @OfficePhone
 					END
-			    ,AgentPhoneMobile = CASE 
-					WHEN ISNULL(@MobilePhone, '') = ''
-						THEN a.AgentPhoneMobile
-					ELSE @MobilePhone
-					END				
+				,AgentPhonePrimary = CASE 
+					WHEN a.IdAccountGroup = 618
+						THEN ISNULL(b.ContactMobile, a.AgentPhonePrimary)
+					ELSE a.AgentPhonePrimary
+					END
+				,AgentPhoneOffice = CASE 
+					WHEN a.IdAccountGroup = 618
+						THEN ISNULL(@OfficePhone, a.AgentPhoneOffice)
+					ELSE a.AgentPhoneOffice
+					END
+				,AgentPhoneMobile = CASE 
+					WHEN ISNULL(@MobilePhone, '') <> ''
+						AND a.IdAccountGroup = 618
+						THEN @MobilePhone
+					WHEN ISNULL(b.ContactMobile, '') <> ''
+						AND a.IdAccountGroup <> 618
+						THEN b.ContactMobile
+					ELSE a.AgentPhoneMobile
+					END
 				,AgentAddress = REPLACE(@AgentAddressHTML, '<br/>', '') 
 	            ,AgentAddressStreet = ISNULL(@AgentAddressStreet,'')
 	            ,AgentAddressCity = ISNULL(@AgentAddressCity,'')

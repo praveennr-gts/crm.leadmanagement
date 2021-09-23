@@ -217,31 +217,31 @@ BEGIN
 		AND a.IdAccount = b.IdAccount
 		AND a.IdWebsite = b.ClientIdWebSite
 	WHERE b.IdWebsite = @IdWebsite
-
-	SELECT @AgentAddressHTML =  REPLACE(REPLACE(REPLACE(ISNULL(Address1 + ',<br/>', '') + ISNULL(' ' + Address2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(City + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.[State] + ' ', '')) + ISNULL(Zip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')	  
-	FROM [dbo].AppUser_Addresses c WITH (NOLOCK)  
-	LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.[State] = Us.[state] 
+	
+	SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(Address1 + ',<br/>', '') + ISNULL(' ' + Address2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(City + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.[State] + ' ', '')) + ISNULL(Zip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')
+	FROM [dbo].AppUser_Addresses c WITH (NOLOCK)
+	LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.[State] = Us.[state]
 	WHERE IdAppUser = @IdAppUser
 
-	IF @AgentAddressHTML = ''
+	IF ISNULL(@AgentAddressHTML,'') = ''
 	BEGIN
-	SELECT @AgentAddressHTML = CASE 
-			WHEN @PrimaryIdAccount = 82278
-			THEN REPLACE(REPLACE(REPLACE(ISNULL(AccountAddress1 + ',<br/>', '') + ISNULL(' ' + AccountAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(AccountAddressCity + ', ', '')) + dbo.udf_InitCap(ISNULL(c.AccountAddressState, '')) + ISNULL(AccountAddressZip + ',', ',') + '<br/>' + dbo.udf_InitCap(ISNULL(AccountAddressCountry, '')), ', ,', ','), ',.', '.'), ' <br/>', '')  
-    ELSE REPLACE(REPLACE(REPLACE(ISNULL(AccountAddress1 + ',<br/>', '') + ISNULL(' ' + AccountAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(AccountAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.AccountAddressState + ' ', '')) + ISNULL(AccountAddressZip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')  
-    END
-	FROM [dbo].[Cache_Accounts_LocationInfo] c WITH (NOLOCK)
-	LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.AccountAddressState = Us.[state]
-	WHERE IdAccountGroup = @IdAccountGroup
-		AND  IdAccount = @IdAccount
+		SELECT @AgentAddressHTML = CASE 
+				WHEN @PrimaryIdAccount = 82278
+					THEN REPLACE(REPLACE(REPLACE(ISNULL(AccountAddress1 + ',<br/>', '') + ISNULL(' ' + AccountAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(AccountAddressCity + ', ', '')) + dbo.udf_InitCap(ISNULL(c.AccountAddressState, '')) + ISNULL(AccountAddressZip + ',', ',') + '<br/>' + dbo.udf_InitCap(ISNULL(AccountAddressCountry, '')), ', ,', ','), ',.', '.'), ' <br/>', '')
+				ELSE REPLACE(REPLACE(REPLACE(ISNULL(AccountAddress1 + ',<br/>', '') + ISNULL(' ' + AccountAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(AccountAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.AccountAddressState + ' ', '')) + ISNULL(AccountAddressZip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')
+				END
+		FROM [dbo].[Cache_Accounts_LocationInfo] c WITH (NOLOCK)
+		LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.AccountAddressState = Us.[state]
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND IdAccount = @IdAccount
 	END
-	ELSE IF @AgentAddressHTML = ''
+	ELSE IF ISNULL(@AgentAddressHTML,'') = ''
 	BEGIN
-		SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(BrokerAddress1 + ',<br/>', '') + ISNULL(' ' + BrokerAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(BrokerAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.BrokerAddressState +' ', '')) + ISNULL(BrokerAddressZip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')  
+		SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(BrokerAddress1 + ',<br/>', '') + ISNULL(' ' + BrokerAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(BrokerAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.BrokerAddressState + ' ', '')) + ISNULL(BrokerAddressZip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')
 		FROM [ext].[vw_Brokers_ManuallyEntered] c WITH (NOLOCK)
 		LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.BrokerAddressState = Us.[state]
 		WHERE IdAccountGroup = @IdAccountGroup
-			AND  IdAccount = @IdAccount						
+			AND IdAccount = @IdAccount
 	END
 
 	IF @IdAccount = 601
@@ -299,19 +299,23 @@ BEGIN
 							THEN ''
 						ELSE @AccountPrimaryContactPhone
 						END
-			ELSE ISNULL(ap.ContactMobile, b.AgentPhonePrimary)
+			WHEN @IdWebsite = 618
+				THEN ISNULL(ap.ContactMobile, b.AgentPhonePrimary)
+			ELSE b.AgentPhonePrimary
 			END
 		,AgentPhoneOffice = CASE 
 			WHEN b.IdAgent IS NULL
 				THEN @AccountPrimaryContactPhone
-			WHEN ISNULL(app.OfficePhone, '') <> ''
-				THEN app.OfficePhone
+			WHEN @IdWebsite = 618
+				THEN ISNULL(app.OfficePhone, b.AgentPhoneOffice)
 			ELSE b.AgentPhoneOffice
 			END
 		,AgentPhoneMobile = CASE 
 			WHEN ISNULL(app.MobilePhone, '') <> ''
+				AND @IdWebsite = 618
 				THEN app.MobilePhone
 			WHEN ISNULL(ap.ContactMobile, '') <> ''
+				AND @IdWebsite <> 618
 				THEN ap.ContactMobile
 			ELSE b.AgentPhoneMobile
 			END
@@ -448,6 +452,7 @@ BEGIN
 	LEFT JOIN AppUser_Phones app WITH (NOLOCK) ON ap.IdAppuser = app.IdAppuser
 	ORDER BY ContactName ASC
 END
+
 GO
 
 GRANT EXEC
