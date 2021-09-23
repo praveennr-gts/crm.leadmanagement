@@ -85,10 +85,6 @@ BEGIN
 
 		IF @Subject LIKE '%{{AgentName}}%'
 			SET @Subject = REPLACE(@Subject, '{{AgentName}}', @AgentName)
-			
-		SET @BodyText = REPLACE(@BodyText,'{{AgentName}}',@AgentName)
-		
-		SET @Body = REPLACE(@Body,'{{AgentName}}',@AgentName)
 		
 	END
 		
