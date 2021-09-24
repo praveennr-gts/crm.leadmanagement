@@ -1290,6 +1290,7 @@ BEGIN
 			,TemplateHeaderLogo VARCHAR(500)
 			,TemplateHeaderLogoDark VARCHAR(500)
 			,PropertyWebsiteLink NVARCHAR(500)
+			,Subject NVARCHAR(MAX)
 			,IdNotificationType INT
 			,NotificationData VARCHAR(MAX)
 			,Comments VARCHAR(MAX)
@@ -1303,6 +1304,7 @@ BEGIN
 			,TemplateHeaderLogo = 'https:'+dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'TemplateHeaderLogo')
 			,TemplateHeaderLogoDark = 'https:'+REPLACE(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'TemplateHeaderLogo'), '/bright/', '/dark/')
 			,PropertyWebsiteLink = 'https:'+dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ClientURL')+dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'IdListing')+'?referer=mylistingmanager&action=showpropertywebsite'
+			,Subject = 'New listing'+' - '+REPLACE(ISNULL(ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingAddress'),'') +',' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingCity'),'') +',' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingState'),'') +',' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingZip'),'') +',' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingCountry'),''),''),',,',',')
 			,a.IdNotificationType
 			,a.NotificationData
 			,a.Comments
