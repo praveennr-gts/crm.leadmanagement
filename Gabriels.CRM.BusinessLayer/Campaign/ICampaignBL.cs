@@ -46,7 +46,7 @@ namespace Gabriels.CRM.BusinessLayer.Campaigns
 		Task<bool> AddDripMarketingCampaignAsync(int idContact, int idDripMarketingWorkflow, string startDate, string idListing, int idCampaignType);
 
 		Task<int> AddMassEmailCampaignAsync(string campaignName, int idEmailTemplate, string previewEmailHtml,
-			string previewEmailSubject, bool postToYapmo = false);
+			string previewEmailSubject, bool postToYapmo);
 
 		Task<CampaignReciepientGroups> GetMassEmailRecipientGroupsAsync(int idCampaign);
 	}
