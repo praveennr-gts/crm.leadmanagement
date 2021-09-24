@@ -387,12 +387,6 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 						orderBy = "DateLastLoaded";
 				}
 			}
-			else
-			{
-				queryContainer = queryContainer &&
-								_listingSearchFilterProvider.GetChannelsFilter(new[]
-									{MetaTypeValue.Sales, MetaTypeValue.Rentals});
-			}
 
 			if (filters.ContainsKey("idlistings"))
 			{
