@@ -90,13 +90,15 @@ BEGIN
 		,CASE WHEN AddrCountry Like '%:%' THEN SUBSTRING(AddrCountry,1,CHARINDEX(':',AddrCountry)-1) ELSE AddrCountry END
 		,REPLACE(SUBSTRING(c.Value, CHARINDEX('a', c.value), LEN(c.value)), 'a-', '') AS IdAgent
 		,DateNewGTS AS ListingDate
-		,d.TemplateHeaderLogo
+		,REPLACE(SUBSTRING(CF.TemplateHeaderLogo, CHARINDEX(':',CF.TemplateHeaderLogo), LEN(CF.TemplateHeaderLogo)),':','')
 		,a.IdListing
-		,d.ClientURL
+		,'//'+CACA.WebsiteUrl+'/ListingDetail/'
 		,d.IdWebsite
 	FROM CRM_AffinityData.crm.NYPortal_Endeca_Listings a WITH (NOLOCK)
 	INNER JOIN CRM_AffinityData.crm.NYPortal_Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.IdListing = b.IdListing
 	INNER JOIN Configuration_AgentNewListings d WITH (NOLOCK) ON b.IdWebsite = d.IdWebsite
+	INNER JOIN Configuration_Feature CF WITH (NOLOCK) ON d.IdAccountgroup = CF.IdAccountGroup AND d.IdAccount = CF.IdAccount
+	INNER JOIN Configuration_AccountGroupCRMUrlAssociation CACA WITH (NOLOCK) ON d.IdAccountgroup = CACA.IdAccountGroup AND d.IdAccount = CACA.IdAccount
 	INNER JOIN CRM_AffinityData.crm.NYPortal_Endeca_ListingsAgents c WITH (NOLOCK) ON b.IdListing_Web = c.IdListing_Web
 	WHERE CONVERT(VARCHAR(10), DateNewGTS, 121) = CONVERT(VARCHAR(10), GETDATE() - 1, 101)  
 
