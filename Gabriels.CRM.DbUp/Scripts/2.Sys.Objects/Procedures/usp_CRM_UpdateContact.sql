@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
+CREATE	OR ALTER  PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@SubscribedToEmails BIT = NULL
 	,@FirstName NVARCHAR(100) = NULL
 	,@LastName NVARCHAR(100) = NULL
@@ -116,6 +116,7 @@ BEGIN
 		,@ClientIdWebsite INT
 		,@PrimaryEmail VARCHAR(100) = ''
 		,@IdAppuser INT = NULL
+		,@IdDripMarketingWorkflow INT
 
 	SELECT @IdAppuser = IdAppuser
 	FROM AppUser_Contexts
@@ -161,20 +162,20 @@ BEGIN
 	SELECT @IdAccount = AC.IdAccount
 		,@IdAccountGroup = AC.IdAccountGroup
 		,@IdUser = CASE 
-		WHEN R.IdRole IS NOT NULL
-			THEN IdAgent
-		ELSE NULL
-		END
+			WHEN R.IdRole IS NOT NULL
+				THEN IdAgent
+			ELSE NULL
+			END
 		,@AccountHierarchy = AccountHierarchy
 	FROM [vw_AppUser_AppUserContexts] AC
 	LEFT JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
 	LEFT JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
 		AND R.RoleName LIKE '%Agent%'
 		AND R.RoleName NOT IN (
-		'Agent Manager'
-		,'Agent - Admin'
-		)
-WHERE AC.IdAppuserContext = @IdAppUserContext
+			'Agent Manager'
+			,'Agent - Admin'
+			)
+	WHERE AC.IdAppuserContext = @IdAppUserContext
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
@@ -491,7 +492,16 @@ WHERE AC.IdAppuserContext = @IdAppUserContext
 				END
 			END
 
-			IF @PurchaseDate IS NOT NULL
+			IF (@PurchaseDate IS NOT NULL)
+				AND NOT EXISTS (
+					SELECT TOP 1 1
+					FROM Contact
+					WHERE (
+							IdContact = @IdContact
+							AND IdPurchaseType = @IdPurchaseType
+							AND CONVERT(DATE, PurchaseDate) = CONVERT(DATE, @PurchaseDate)
+							)
+					)
 			BEGIN
 				UPDATE CalendarEvent
 				SET IdEventStatus = - 10
@@ -500,6 +510,37 @@ WHERE AC.IdAppuserContext = @IdAppUserContext
 						OR IdContact = @IdContact
 						)
 					AND Title LIKE '%purchase%'
+					AND @IdAccountGroup <> 618
+
+				IF @IdAccountGroup = 618
+				BEGIN
+					SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
+					FROM DripMarketingWorkflow
+					WHERE NAME = 'Home Purchase or Rent/Lease'
+						AND IdAccountGroup = 618
+						AND [Status] = 10
+
+					UPDATE CalendarEvent
+					SET IdEventStatus = - 10
+					WHERE (
+							Idlead = @Idlead
+							OR IdContact = @IdContact
+							)
+						AND IdDripMarketingWorkflowTask IN (
+							SELECT IdDripMarketingWorkflowTask
+							FROM DripMarketingWorkflowTask
+							WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
+							)
+
+					UPDATE Queue_DripEmail
+					SET ProcessStatus = - 1
+					WHERE IdContacts = CAST(@IdContact AS VARCHAR)
+						AND IdDripMarketingWorkflowTask IN (
+							SELECT IdDripMarketingWorkflowTask
+							FROM DripMarketingWorkflowTask
+							WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
+							)
+				END
 
 				IF @PurchaseDate >= '1900-01-01'
 				BEGIN
@@ -563,20 +604,40 @@ WHERE AC.IdAppuserContext = @IdAppUserContext
 							ELSE @FirstName + ' ' + @LastName + ' Purchase Date'
 							END
 
-					EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
-						,@IdAccount = @IdAccount
-						,@IdAgent = @IdAgent
-						,@IdAppUserContext = @IdAppUserContext
-						,@IdEventType = 10
-						,@Title = @EventName
-						,@Description = @EventName
-						,@IsAllDay = 'N'
-						,@StartDate = @StartDate
-						,@EndDate = @EndDate
-						,@IsPrivate = 'Y'
-						,@IdLead = @IdLead
-						,@Return = 0
-						,@Idcontact = @IdContact
+					IF @IdAccountGroup <> 618
+						EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
+							,@IdAccount = @IdAccount
+							,@IdAgent = @IdAgent
+							,@IdAppUserContext = @IdAppUserContext
+							,@IdEventType = 10
+							,@Title = @EventName
+							,@Description = @EventName
+							,@IsAllDay = 'N'
+							,@StartDate = @StartDate
+							,@EndDate = @EndDate
+							,@IsPrivate = 'Y'
+							,@IdLead = @IdLead
+							,@Return = 0
+							,@Idcontact = @IdContact
+
+					IF @IdAccountGroup = 618
+					BEGIN
+						SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
+						FROM DripMarketingWorkflow
+						WHERE NAME = 'Home Purchase or Rent/Lease'
+							AND IdAccountGroup = 618
+							AND [Status] = 10
+
+						EXEC [usp_CRM_CreateCampaign_DripMarketing] @IdContact = @IdContact
+							,@IdDripMarketingWorkflow = @IdDripMarketingWorkflow
+							,@CreatedBy = @IdAgent
+							,@StartDate = @PurchaseDate
+							,@IdListing = ''
+							,@IdCampaignType = 50
+							,@BCCAddress = NULL
+							,@IdAppUserContext = @IdAppUserContext
+							,@IdAgent = ''
+					END
 				END
 			END
 
@@ -1826,8 +1887,9 @@ WHERE AC.IdAppuserContext = @IdAppUserContext
 		END CATCH
 	END
 END
+
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_UpdateContact
+	ON [dbo].[usp_CRM_UpdateContact]
 	TO [crm]

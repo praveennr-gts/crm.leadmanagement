@@ -74,12 +74,12 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Showings
 			return (rowsAffected > 0);
 		}
 
-		public async Task<IEnumerable<Showing>> GetAllShowingsAsync()
+		public async Task<IEnumerable<ListingShowing>> GetAllShowingsAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			var result = await _listingShowingsDAL.GetAllShowingsAsync(user.CurrentContext.IdAccount,
 				user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAgent);
-			var showings = Mapper.Map<IEnumerable<Showing>>(result).ToList();
+			var showings = Mapper.Map<IEnumerable<ListingShowing>>(result).ToList();
 
 			foreach (var showing in showings)
 			{
@@ -95,13 +95,13 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Showings
 			return showings;
 		}
 		
-		public async Task<IEnumerable<Showing>> GetShowingsAsync(string idListing)
+		public async Task<IEnumerable<ListingShowing>> GetShowingsAsync(string idListing)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			var result = await _listingShowingsDAL.GetShowingsAsync(idListing);
-			var showings = Mapper.Map<IEnumerable<Showing>>(result);
+			var showings = Mapper.Map<IEnumerable<ListingShowing>>(result);
 
-			foreach (Showing showing in showings)
+			foreach (ListingShowing showing in showings)
 			{
 				var startDate = _timeZoneBL.ConvertToLocalDateTime(showing.StartDate, user.UTCOffsetMinutes);
 				showing.StartDate = _timeZoneBL.ConvertDateTimeToString(startDate, "M/d/yyyy h:mm tt");

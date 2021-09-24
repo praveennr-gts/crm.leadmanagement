@@ -4,17 +4,13 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetDailyZillowTruliaLead_UnlimitedSIR') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetDailyZillowTruliaLead_UnlimitedSIR
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetDailyZillowTruliaLead_UnlimitedSIR]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetDailyZillowTruliaLead_UnlimitedSIR]
 AS
 BEGIN
 
 	DECLARE @FromAddress VARCHAR(4000) = 'Xcelerate CRM <gts.xcelerate@gmail.com>',
 			@ToAddress VARCHAR(4000) = 'marketing@unlimitedsir.com,marketingteam@unlimitedsir.com',
-			@CCAddress VARCHAR(4000) = 'gts.xcelerate@gmail.com,praveen@gabriels.net,ragul@gabriels.net,saranraj@gabriels.net,vinoth@gabriels.net,tmorgan@GABRIELS.NET',
+			@CCAddress VARCHAR(4000) = 'gts.xcelerate@gmail.com,praveen@gabriels.net,ragul@gabriels.net,tmorgan@GABRIELS.NET',
 			@Subject VARCHAR(200) = 'Daily Zillow/Trulia Leads Report '+CONVERT(VARCHAR,CONVERT(DATE,GETDATE()-1)),
 			@Body NVARCHAR(MAX) = '',
 			@Body1 NVARCHAR(MAX) = '',
@@ -61,7 +57,7 @@ BEGIN
 						<tr>
 							<td style="font-family: Arial, Helvetica, sans-serif;height: 48px;text-align: left;font-weight: bold;color: #ffffff;">
 								<a href="#" style="display: inline-block;font-family: Arial, Helvetica, sans-serif;color: #ffffff;height: 48px;text-align: left;font-size: 18px;font-weight: bold;">
-									<img src="https://s3.amazonaws.com/xcelerate.xcelerate-us/logos/bright/unlimitedsir.png" title="Unlimited SIR" width="200" alt="Unlimited SIR" style="width: 200px;;-ms-interpolation-mode: bicubic;display: block;vertical-align: top;">
+									<img src="https://s3.amazonaws.com/gabriels-velocity.xcelerate-us/logos/bright/unlimitedsir.png" title="Unlimited SIR" width="200" alt="Unlimited SIR" style="width: 200px;;-ms-interpolation-mode: bicubic;display: block;vertical-align: top;">
 								</a>
 							</td>
 						</tr>
@@ -122,7 +118,7 @@ BEGIN
 						<tr>
 							<td style="font-family: Arial, Helvetica, sans-serif;height: 48px;text-align: left;font-weight: bold;color: #ffffff;">
 								<a href="#" style="display: inline-block;font-family: Arial, Helvetica, sans-serif;color: #ffffff;height: 48px;text-align: left;font-size: 18px;font-weight: bold;">
-									<img src="https://s3.amazonaws.com/xcelerate.xcelerate-us/logos/bright/unlimitedsir.png" title="Xcelerate CRM" width="200" height="48" alt="Xcelerate CRM" style="height: 48px;width: 200px;;-ms-interpolation-mode: bicubic;display: block;vertical-align: top;">
+									<img src="https://s3.amazonaws.com/gabriels-velocity.xcelerate-us/logos/bright/unlimitedsir.png" title="Xcelerate CRM" width="200" height="48" alt="Xcelerate CRM" style="height: 48px;width: 200px;;-ms-interpolation-mode: bicubic;display: block;vertical-align: top;">
 								</a>
 							</td>
 						</tr>
@@ -177,4 +173,3 @@ GO
 GRANT EXEC
 	ON [dbo].usp_Report_GetDailyZillowTruliaLead_UnlimitedSIR
 	TO [crm]
-

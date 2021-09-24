@@ -16,8 +16,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Showings
 		Task<bool> AddShowingAsync(string idListing, string startDate, string endDate, int idContactShowingAgent,
 			int idShowingStatusOption, string note, string idListingAgent, string buyer);
 
-		Task<IEnumerable<Showing>> GetAllShowingsAsync();
+		Task<IEnumerable<ListingShowing>> GetAllShowingsAsync();
 
-		Task<IEnumerable<Showing>> GetShowingsAsync(string idListing);
+		Task<IEnumerable<ListingShowing>> GetShowingsAsync(string idListing);
 	}
 }

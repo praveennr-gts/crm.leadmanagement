@@ -189,22 +189,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 
 			//Assert
 			Assert.IsTrue(result);
-		}
-
-		[Test]
-		public async Task Test_GetListingExpenseCategoriesByIdWebsiteAsync()
-		{
-			//Arrange
-			listingsDAL.Setup(dal => dal.GetListingExpenseCategoriesByIdWebsiteAsync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Empty<ListingExpenseCategoryInfo>()));
-
-			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
-
-			//Act
-			var result = await listingsBL.GetListingExpenseCategoriesByIdWebsiteAsync(It.IsAny<int>());
-
-			//Assert
-			Assert.IsNotNull(result);
-		}
+		}		
 
 		[Test]
 		public async Task Test_GetDailyQuickLookListingsAsync()

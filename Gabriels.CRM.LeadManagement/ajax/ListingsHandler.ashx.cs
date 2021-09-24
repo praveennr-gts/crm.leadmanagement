@@ -10,14 +10,14 @@ using Gabriels.CRM.BusinessLayer.ListingNotes;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.Listings.Expense;
 using Gabriels.CRM.BusinessLayer.Listings.Instructions;
-using Gabriels.CRM.BusinessLayer.Listings.MarketingRequest;
+using Gabriels.CRM.BusinessLayer.Listings.MarketingRequests;
 using Gabriels.CRM.BusinessLayer.Listings.Showings;
 using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using Gabriels.CRM.BusinessLayer.PropertyWebsite;
-using Gabriels.CRM.BusinessLayer.SSOUrlProvider;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Entities.Configuration;
+using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Utilities;
@@ -30,12 +30,15 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
+using Contact = Gabriels.CRM.BusinessLayer.Entities.Contacts.Contact;
+using ContactCompany = Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactCompany;
+using ContactEmail = Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail;
+using ContactPhone = Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone;
 using ContactType = Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType;
+using ListingFilterType = Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType;
 
 namespace LeadManagement.ajax
 {
-	using Gabriels.CRM.Common.Entities.Enums;
-
 	public class ListingsHandler : AjaxHandler, IReadOnlySessionState
 	{
 		internal const string ViewMyListings = "ViewMyListings";
@@ -95,7 +98,7 @@ namespace LeadManagement.ajax
 		private const string ViewContractSignedListings = "ViewContractSignedListings";
 		private const string ViewTemporaryOffMarketListings = "ViewTemporaryOffMarketListings";
 		private const string ViewMlsListings = "ViewMlsListings";
-		private const string ViewSIRNetworkListings = "ViewSIRNetworkListings";
+		private const string ViewSirNetworkListings = "ViewSIRNetworkListings";
 		private const string ViewSharedListings = "ViewSharedListings";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -107,7 +110,6 @@ namespace LeadManagement.ajax
 		public IAccountBL AccountBL { get; set; }
 		public IListingNotesBL ListingNotesBL { get; set; }
 		public ICalendarBL CalendarBL { get; set; }
-		public ISSOUrlProviderBL SSOUrlProviderBL { get; set; }
 		public IListingInstructionsBL ListingInstructionsBL { get; set; }
 		public IListingShowingsBL ListingShowingsBL { get; set; }
 		public IListingExpenseBL ListingExpenseBL { get; set; }
@@ -125,7 +127,7 @@ namespace LeadManagement.ajax
 				case GetListingExpenseCategories:
 				{
 					var idWebsite = ApplicationUserProvider.GetApplicationUser().Website.IdWebsite;
-					var listingExpenseCategories = await ListingsBL.GetListingExpenseCategoriesByIdWebsiteAsync(
+					var listingExpenseCategories = await ListingExpenseBL.GetListingExpenseCategoriesByIdWebsiteAsync(
 						idWebsite);
 					return new ProcessActionResult
 					{
@@ -509,7 +511,7 @@ namespace LeadManagement.ajax
 
 							myListings = await ListingsBL.GetFilteredListingsAsync(
 								filters, 
-								Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentListings,
+								ListingFilterType.AgentListings,
 								fields: new[] { "description.details.full" }, excludeFields: true);
 						}
 						else if (type == 4)
@@ -530,7 +532,7 @@ namespace LeadManagement.ajax
 
 							myListings = await ListingsBL.GetFilteredListingsAsync(
 								filters, 
-								Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentListings, 
+								ListingFilterType.AgentListings, 
 								ElasticSearchType.OfflineListings);
 						}
 
@@ -582,7 +584,7 @@ namespace LeadManagement.ajax
 
 							var sharedListings = await ListingsBL.GetFilteredListingsAsync(
 								filters,
-								Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentListings,
+								ListingFilterType.AgentListings,
 								ActionParameters.GetInt("type") == 4 ? ElasticSearchType.OfflineListings : ElasticSearchType.Listings,
 								new [] { "description.details.full" }, true);
 
@@ -623,7 +625,7 @@ namespace LeadManagement.ajax
 
 							var filteredListings = await ListingsBL.GetFilteredListingsAsync(
 								ActionParameters.GetParameters(),
-								Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.CompanyListings,
+								ListingFilterType.CompanyListings,
 								fields: new[] {"description.details.full"}, excludeFields: true);
 
 							result.Status = true;
@@ -665,7 +667,7 @@ namespace LeadManagement.ajax
 
 								var filteredListings = await ListingsBL.GetFilteredListingsAsync(
 									ActionParameters.GetParameters(),
-									Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.MlsListings,
+									ListingFilterType.MlsListings,
 									fields: new[] {"description.details.full"}, excludeFields: true);
 
 								result.Status = true;
@@ -710,7 +712,7 @@ namespace LeadManagement.ajax
 						}
 
 						var filteredListings = await ListingsBL.GetFilteredListingsAsync(filters,
-							Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentSoldListings,
+							ListingFilterType.AgentSoldListings,
 							fields: new[] {"description.details.full"}, excludeFields: true);
 
 						return new ProcessActionResult
@@ -768,7 +770,7 @@ namespace LeadManagement.ajax
 						filters.Add("marketstatus", "Under Contract;Contract Pending");
 						filters.Add("agent", currentUser.CurrentContext.IdAgent);
 
-						var listings = await ListingsBL.GetFilteredListingsAsync(filters, Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentListings);
+						var listings = await ListingsBL.GetFilteredListingsAsync(filters, ListingFilterType.AgentListings);
 
 						return new ProcessActionResult
 						{
@@ -832,7 +834,7 @@ namespace LeadManagement.ajax
 						filters.Add("marketstatus", "Temporarily Off Market");
 						filters.Add("agent", currentUser.CurrentContext.IdAgent);
 
-						var listings = await ListingsBL.GetFilteredListingsAsync(filters, Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentListings, ElasticSearchType.OfflineListings);
+						var listings = await ListingsBL.GetFilteredListingsAsync(filters, ListingFilterType.AgentListings, ElasticSearchType.OfflineListings);
 
 						return new ProcessActionResult
 						{
@@ -861,7 +863,7 @@ namespace LeadManagement.ajax
 					}
 				}
 
-				case ViewSIRNetworkListings:
+				case ViewSirNetworkListings:
 				{
 					try
 					{
@@ -969,11 +971,8 @@ namespace LeadManagement.ajax
 							};
 
 						}
-						else
-						{
-							return new ProcessActionResult {Status = false};
 
-						}
+						return new ProcessActionResult {Status = false};
 					}
 					catch (Exception ex)
 					{
@@ -1208,25 +1207,25 @@ namespace LeadManagement.ajax
 					if (idContact == -1)
 					{
 						// showingAgent.IdContactGroup = 1;
-						var showingAgent = new Gabriels.CRM.BusinessLayer.Entities.Contacts.Contact
+						var showingAgent = new Contact
 						{
 							FirstName = ActionParameters.GetString("FirstName"),
 							LastName = ActionParameters.GetString("LastName"),
-							Emails = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail>
+							Emails = new List<ContactEmail>
 							{
-								new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail
+								new ContactEmail
 								{
 									Email = ActionParameters.GetString("Email"), Primary = true
 								}
 							},
-							Phones = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone>
+							Phones = new List<ContactPhone>
 							{
-								new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone
+								new ContactPhone
 								{
 									Phone = ActionParameters.GetString("Phone"), Primary = true
 								}
 							},
-							Company = new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactCompany
+							Company = new ContactCompany
 							{
 								Name = ActionParameters.GetString("Company")
 							}
@@ -1276,26 +1275,26 @@ namespace LeadManagement.ajax
 							{
 								IdContactType = (int) ContactTypeIds.ShowingAgent
 							};
-							var showingAgent = new Gabriels.CRM.BusinessLayer.Entities.Contacts.Contact
+							var showingAgent = new Contact
 							{
 								ContactTypes = new List<ContactType> {showingAgentContactType},
 								FirstName = ActionParameters.GetString("FirstName"),
 								LastName = ActionParameters.GetString("LastName"),
-								Emails = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail>
+								Emails = new List<ContactEmail>
 								{
-									new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail
+									new ContactEmail
 									{
 										Email = ActionParameters.GetString("Email"), Primary = true
 									}
 								},
-								Phones = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone>
+								Phones = new List<ContactPhone>
 								{
-									new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone
+									new ContactPhone
 									{
 										Phone = ActionParameters.GetString("Phone"), Primary = true
 									}
 								},
-								Company = new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactCompany
+								Company = new ContactCompany
 								{
 									Name = ActionParameters.GetString("Company")
 								}
@@ -1764,9 +1763,8 @@ namespace LeadManagement.ajax
 
 						var jsonMultimedia = ActionParameters.GetString("multimedia");
 						var commentsLong = ActionParameters.GetString("CommentsLong");
-						var listingMultimedia = (List<Gabriels.CRM.BusinessLayer.Entities.Listings.TypeMultimedia>)
-							LeadManagementHelper.Deserialize(jsonMultimedia,
-								typeof(List<Gabriels.CRM.BusinessLayer.Entities.Listings.TypeMultimedia>));
+						var listingMultimedia = (List<TypeMultimedia>) LeadManagementHelper.Deserialize(
+							jsonMultimedia, typeof(List<TypeMultimedia>));
 
 						status = await ListingsBL.EnhanceListingAsync(idListing,
 							HttpContext.Current.Request.UserHostAddress, listingMultimedia, commentsLong);

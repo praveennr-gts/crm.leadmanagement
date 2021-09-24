@@ -14,9 +14,9 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		{
 		}
 
-		public async Task<MarketingRequestInfo> GetListingMarketingRequestAsync(string idListing)
+		public async Task<ListingMarketingRequestInfo> GetListingMarketingRequestAsync(string idListing)
 		{
-			return await QueryFirstOrDefaultAsync<MarketingRequestInfo>("usp_Listing_GetListingMarketingRequest", new
+			return await QueryFirstOrDefaultAsync<ListingMarketingRequestInfo>("usp_Listing_GetListingMarketingRequest", new
 			{
 				IdListing = idListing
 			});
