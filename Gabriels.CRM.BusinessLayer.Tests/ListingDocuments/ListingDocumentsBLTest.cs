@@ -76,7 +76,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ListingDocuments
 				  CurrentContext = new Context { IdAppUserContext = 1 }
 			  });
 
-			listingDocumentsDAL.Setup(dal => dal.AddListingDocumentAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()));
+			listingDocumentsDAL.Setup(dal => dal.AddListingDocumentAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()));
 
 			var listingDocumentsBL = new ListingDocumentsBL(listingDocumentsDAL.Object, applicationUserProvider.Object, timeZoneBL.Object, configurationBL.Object, listingsBL.Object);
 

@@ -41,13 +41,13 @@ namespace Gabriels.CRM.DataAccessLayer.ListingDocuments
 			});
 		}
 
-		public async Task<int> AddListingDocumentAsync(int idAppUserContext,
-							string idListing,
+		public async Task<int> AddListingDocumentAsync(string idListing,
 							string idDocumentTemplate,
 							int? idDocumentType,
 							string documentName,
 							string documentContent,
-							string documentMetaData
+							string documentMetaData,
+							int idAppUserContext
 							)
 		{
 			return await QueryFirstOrDefaultAsync<int>("usp_Listing_CreateListingDocument", new
