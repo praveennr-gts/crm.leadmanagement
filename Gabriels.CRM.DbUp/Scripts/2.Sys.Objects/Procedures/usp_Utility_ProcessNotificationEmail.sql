@@ -1298,13 +1298,29 @@ BEGIN
 			,IdAccountGroup INT
 			,IdAccount INT
 			)
+			
+			INSERT INTO @NotificationType_16 (
+			AgentFirstName
+			,AgentEmail 
+			,ListingAddress
+			,TemplateHeaderLogo
+			,TemplateHeaderLogoDark
+			,PropertyWebsiteLink 
+			,Subject 
+			,IdNotificationType 
+			,NotificationData 
+			,Comments
+			,IdNotificationEmail 
+			,IdAccountGroup 
+			,IdAccount 
+			)
 			SELECT AgentFirstName = dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'AgentName')
 			,AgentEmail = dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'AgentEmail')
-			,ListingAddress = REPLACE(ISNULL(ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingAddress'),'') +',' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingCity'),'') +',' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingState'),'') +',' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingZip'),'') +',' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingCountry'),''),''),',,',',')
+			,ListingAddress = REPLACE(ISNULL(ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingAddress'),'') +', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingCity'),'') +', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingState'),'') +', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingZip'),'') +', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingCountry'),''),''),', ,',',')
 			,TemplateHeaderLogo = 'https:'+dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'TemplateHeaderLogo')
 			,TemplateHeaderLogoDark = 'https:'+REPLACE(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'TemplateHeaderLogo'), '/bright/', '/dark/')
 			,PropertyWebsiteLink = 'https:'+dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ClientURL')+dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'IdListing')+'?referer=mylistingmanager&action=showpropertywebsite'
-			,Subject = 'New listing'+' - '+REPLACE(ISNULL(ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingAddress'),'') +',' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingCity'),'') +',' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingState'),'') +',' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingZip'),'') +',' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingCountry'),''),''),',,',',')
+			,Subject = 'New listing'+' - '+REPLACE(ISNULL(ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingAddress'),'') +', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingCity'),'') +', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingState'),'') +', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingZip'),'') +', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingCountry'),''),''),', ,',',')
 			,a.IdNotificationType
 			,a.NotificationData
 			,a.Comments
