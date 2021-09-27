@@ -117,6 +117,7 @@ BEGIN
 		,@PrimaryEmail VARCHAR(100) = ''
 		,@IdAppuser INT = NULL
 		,@IdDripMarketingWorkflow INT
+		,@IdCampaign INT
 
 	SELECT @IdAppuser = IdAppuser
 	FROM AppUser_Contexts
@@ -408,17 +409,16 @@ BEGIN
 						,@IdContact = @IdContact
 				END
 			END
-
+						
 			IF @Anniversary IS NOT NULL
-			AND NOT EXISTS (
+				AND NOT EXISTS (
 					SELECT TOP 1 1
 					FROM Contact
 					WHERE (
-							IdContact = @IdContact							
+							IdContact = @IdContact
 							AND CONVERT(DATE, Anniversary) = CONVERT(DATE, @Anniversary)
 							)
 					)
-			
 			BEGIN
 				UPDATE CalendarEvent
 				SET IdEventStatus = - 10
@@ -428,54 +428,51 @@ BEGIN
 						)
 					AND Title LIKE '%Anniversary%'
 					AND @IdAccountGroup <> 618
-			IF @IdAccountGroup =618
-			BEGIN
-				SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
-				FROM DripMarketingWorkflow
-				WHERE NAME = 'Happy Anniversary'
-					AND IdAccountGroup = 618
-					AND [Status] = 10
 
-				UPDATE Campaign
-				SET Active = 'N'
-				WHERE IdAccountGroup = 618
-					AND Idlead = @IdLead
-					AND Active = 'Y'
-					AND IDCampaign IN (
-						SELECT IDCampaign
-						FROM CalendarEvent
-						WHERE IDLEAD = @Idlead
-							AND IdEventStatus = 10
-							AND IdDripMarketingWorkflowTask IN (
-								(
-									SELECT IdDripMarketingWorkflowTask
-									FROM DripMarketingWorkflowTask
-									WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
-									)
-								)
-						)
+				IF @IdAccountGroup = 618
+				BEGIN
+					UPDATE Log_WorkflowEventsCityHome
+					SET Active = 0
+						,LastUpdatedOn = GETDATE()
+					WHERE IdContact = @IdContact
+						AND Active = 1
+						AND Anniversary <> @Anniversary
 
-				UPDATE CalendarEvent
-				SET IdEventStatus = - 10
-				WHERE (
-						Idlead = @Idlead
-						OR IdContact = @IdContact
-						)
-					AND IdDripMarketingWorkflowTask IN (
-						SELECT IdDripMarketingWorkflowTask
-						FROM DripMarketingWorkflowTask
-						WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
-						)
+					SELECT IdContact
+						,Anniversary
+						,IdCampaign
+						,IdCalendarEvent
+					INTO #DeleteAnniversary
+					FROM Log_WorkflowEventsCityHome
+					WHERE Active = 0
+						AND ISNULL(Anniversary, '') <> ''
+						AND IdContact = @IdContact
 
-				UPDATE Queue_DripEmail
-				SET ProcessStatus = - 1
-				WHERE IdContacts = CAST(@IdContact AS VARCHAR)
-					AND IdDripMarketingWorkflowTask IN (
-						SELECT IdDripMarketingWorkflowTask
-						FROM DripMarketingWorkflowTask
-						WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
-						)			
-			END
+					IF EXISTS (
+							SELECT TOP 1 1
+							FROM #DeleteAnniversary
+							)
+					BEGIN
+						UPDATE C
+						SET C.ACTIVE = 'N'
+						FROM #DeleteAnniversary D
+						INNER JOIN Campaign C ON C.IdCampaign = D.IdCampaign
+						WHERE D.IdContact = @IdContact
+
+						UPDATE C
+						SET C.IdEventStatus = - 10
+						FROM #DeleteAnniversary D
+						INNER JOIN CalendarEvent C ON C.IdCalendarEvent = D.IdCalendarEvent
+						WHERE D.IdContact = @IdContact
+
+						UPDATE Q
+						SET Q.ProcessStatus = - 1
+						FROM #DeleteAnniversary D
+						INNER JOIN Queue_DripEmail Q ON Q.IdCampaign = D.IdCampaign
+						WHERE D.IdContact = @IdContact
+					END
+				END
+					
 
 				IF @Anniversary >= '1900-01-01'
 				BEGIN
@@ -548,27 +545,55 @@ BEGIN
 						,@IdLead = @IdLead
 						,@Return = 0
 						,@IdContact = @IdContact
+					
+					IF @IdAccountGroup = 618
+						AND CONVERT(DATE, @Anniversary) >= CONVERT(DATE, GETDATE())
+					BEGIN
+						SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
+						FROM DripMarketingWorkflow
+						WHERE NAME = 'Happy Anniversary'
+							AND IdAccountGroup = 618
+							AND [Status] = 10
 
-                     IF @IdAccountGroup = 618
-					 BEGIN
-					 
-							SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
-							FROM DripMarketingWorkflow
-							WHERE NAME = 'Happy Anniversary'
-								AND IdAccountGroup = 618
-								AND [Status] = 10
+						EXEC [usp_CRM_CreateCampaign_DripMarketing] @IdContact = @IdContact
+							,@IdDripMarketingWorkflow = @IdDripMarketingWorkflow
+							,@CreatedBy = @IdAgent
+							,@StartDate = @Anniversary
+							,@IdListing = ''
+							,@IdCampaignType = 50
+							,@BCCAddress = NULL
+							,@IdAppUserContext = @IdAppUserContext
+							,@IdAgent = ''
 
-							EXEC [usp_CRM_CreateCampaign_DripMarketing] @IdContact = @IdContact
-								,@IdDripMarketingWorkflow = @IdDripMarketingWorkflow
-								,@CreatedBy = @IdAgent
-								,@StartDate = @Anniversary
-								,@IdListing = ''
-								,@IdCampaignType = 50
-								,@BCCAddress = NULL
-								,@IdAppUserContext = @IdAppUserContext
-								,@IdAgent = ''
-					 END
+						DECLARE @IdCalendarEvent INT
 
+						SELECT TOP 1 @IdCalendarEvent = IdCalendarEvent
+							,@IdCampaign = IdCampaign
+						FROM CalendarEvent
+						WHERE (
+								IdContact = @Idcontact
+								OR Idlead = @Idlead
+								)
+							AND IdEventStatus = 10
+							AND Title LIKE '%Anniversary%'
+						ORDER BY IdCalendarEvent DESC
+
+						INSERT INTO Log_WorkflowEventsCityHome (
+							IdContact
+							,IdCalendarEvent
+							,IdCampaign
+							,Anniversary
+							,Active
+							,LastUpdatedOn
+							)
+						SELECT @Idcontact
+							,@IdCalendarEvent
+							,@IdCampaign
+							,@Anniversary
+							,1
+							,GETDATE()
+					END
+						
 				END
 			END
 
@@ -599,7 +624,7 @@ BEGIN
 					WHERE NAME = 'Home Purchase or Rent/Lease'
 						AND IdAccountGroup = 618
 						AND [Status] = 10
-
+ 
 					UPDATE Campaign
 					SET Active = 'N'
 					WHERE IdAccountGroup = 618
@@ -638,7 +663,8 @@ BEGIN
 							SELECT IdDripMarketingWorkflowTask
 							FROM DripMarketingWorkflowTask
 							WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
-							)
+							) 
+                   
 				END
 
 				IF @PurchaseDate >= '1900-01-01'
@@ -703,7 +729,7 @@ BEGIN
 							ELSE @FirstName + ' ' + @LastName + ' Purchase Date'
 							END
 
-					IF @IdAccountGroup <> 618
+					    IF @IdAccountGroup<>618
 						EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
 							,@IdAccount = @IdAccount
 							,@IdAgent = @IdAgent
@@ -1928,8 +1954,7 @@ BEGIN
 
 			IF @CurrentStatus <> @IdContactStatus
 			BEGIN
-				DECLARE @ContactStatusName NVARCHAR(100)
-					,@IdCampaign INT
+				DECLARE @ContactStatusName NVARCHAR(100)				
 
 				SELECT @ContactStatusName = [Name]
 				FROM dbo.Configuration_ContactStatus
@@ -1988,6 +2013,7 @@ BEGIN
 END
 
 GO
+
 GRANT EXEC
 	ON [dbo].[usp_CRM_UpdateContact]
 	TO [crm]

@@ -4,13 +4,12 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROCEDURE dbo.usp_AutoCreateAnniversary
+CREATE	OR ALTER PROCEDURE dbo.usp_AutoCreateAnniversaryEvent_CityHomes
 AS
 BEGIN
 	CREATE TABLE #Anniversary (
 		IdAnniversary INT Identity
 		,IdContact INT
-		,IdLead INT
 		,Anniversary DATETIME
 		,AnniversaryMonth NVARCHAR(5)
 		,AnniversaryDay NVARCHAR(5)
@@ -19,7 +18,6 @@ BEGIN
 	DECLARE @Year NVARCHAR(5)
 		,@MinId INT
 		,@MaxId INT
-		,@IdLead INT
 		,@IdContact INT
 		,@FirstName NVARCHAR(50)
 		,@LastName NVARCHAR(50)
@@ -31,52 +29,33 @@ BEGIN
 		,@StartDate DATETIME
 		,@EndDate DATETIME
 		,@Anniversary DATETIME
+		,@CheckAnniversaryDate DATETIME
 		,@IdAppusercontext INT
+		,@IdCampaign INT
 
 	SELECT @Year = DATEPART(YY, GETDATE())
 
 	INSERT INTO #Anniversary (
 		IdContact
-		,IdLead
 		,Anniversary
 		,AnniversaryMonth
 		,AnniversaryDay
 		)
-	SELECT C.IdContact
-		,L.IdLead
+	SELECT IdContact
 		,Anniversary
 		,DATEPART(MM, Anniversary) AS AnniversaryMonth
 		,DATEPART(DD, Anniversary) AS AnniversaryDay
-	FROM Contact C
-	INNER JOIN Lead L ON L.IdContact = C.Idcontact
-	WHERE IdAccountGroup = 618
+	FROM Log_WorkflowEventsCityHome
+	WHERE Active = 1
 		AND ISNULL(Anniversary, '') <> ''
-		AND Anniversary >= '1900-01-01'
-		AND C.Active = 1
+ 
 
-	SELECT C.IdContact
-		,L.IdLead
-		,Anniversary
-		,ROW_NUMBER() OVER (
-			ORDER BY C.idcontact
-			) RowId
-	INTO #DeleteAnniversary
-	FROM Contact C
-	INNER JOIN Lead L ON L.IdContact = C.Idcontact
-	WHERE IdAccountGroup = 618
-		AND ISNULL(Anniversary, '') <> ''
-		AND (
-			Anniversary = '1753-01-01 00:00:00.000'
-			OR C.Active = 0
-			);
-
-	WITH cte_MatchAnnDate
+	;WITH cte_MatchAnnDate
 	AS (
 		SELECT IdContact
-			,IdLead
 			,Anniversary
-			,CONVERT(DATE, @Year + '-' + AnniversaryMonth + '-' + AnniversaryDay) AS AnnDateFormate
-			,CONVERT(DATE, DATEADD(dd, 7, GETDATE())) CheckAnnDate
+			,CONVERT(DATE, @Year + '-' + AnniversaryMonth + '-' + AnniversaryDay) AS AnniversaryDate
+			,CONVERT(DATE, DATEADD(DD, 7, GETDATE())) CheckIsAnniversaryDate
 		FROM #Anniversary
 		)
 	SELECT *
@@ -85,7 +64,8 @@ BEGIN
 			) RowId
 	INTO #InsertAnniversary
 	FROM cte_MatchAnnDate
-	WHERE AnnDateFormate = CheckAnnDate
+	WHERE AnniversaryDate = CheckIsAnniversaryDate
+	
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -99,7 +79,7 @@ BEGIN
 		WHILE @MinId <= @MaxId
 		BEGIN
 			SELECT @IdContact = IdContact
-				,@IdLead = IdLead
+			      ,@CheckAnniversaryDate =AnniversaryDate
 			FROM #InsertAnniversary
 			WHERE RowId = @MinId
 
@@ -123,104 +103,74 @@ BEGIN
 			IF NOT EXISTS (
 					SELECT TOP 1 1
 					FROM CalendarEvent
-					WHERE (
-							IdContact = @Idcontact
-							OR Idlead = @Idlead
-							)
+					WHERE IdContact = @Idcontact
 						AND IdEventStatus = 10
-						AND CONVERT(DATE, StartDate) = @Anniversary
+						AND CONVERT(DATE,StartDate) = @CheckAnniversaryDate
 						AND Title LIKE '%Anniversary%'
 					)
 			BEGIN
 				SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
 				FROM DripMarketingWorkflow
-				WHERE NAME = 'Happy Anniversary'
+				WHERE [NAME] = 'Happy Anniversary'
 					AND IdAccountGroup = 618
 					AND [Status] = 10
 
-				EXEC [usp_CRM_CreateCampaign_DripMarketing] @IdContact = @IdContact
+				EXEC [usp_CRM_CreateCampaign_DripMarketing_g] @IdContact = @IdContact
 					,@IdDripMarketingWorkflow = @IdDripMarketingWorkflow
 					,@CreatedBy = @IdAgent
-					,@StartDate = @Anniversary
+					,@StartDate = @CheckAnniversaryDate
 					,@IdListing = ''
 					,@IdCampaignType = 50
 					,@BCCAddress = NULL
 					,@IdAppUserContext = @IdAppUserContext
 					,@IdAgent = ''
+
+					
+				DECLARE @IdCalendarEvent INT					
+
+				SELECT TOP 1 @IdCalendarEvent = IdCalendarEvent
+					,@IdCampaign = IdCampaign
+				FROM CalendarEvent
+				WHERE (
+						IdContact = @Idcontact						
+						)
+					AND IdEventStatus = 10
+					AND Title LIKE '%Anniversary%'
+				ORDER BY IdCalendarEvent DESC
+
+				IF NOT EXISTS (
+							SELECT TOP 1 1
+							FROM Log_WorkflowEventsCityHome
+							WHERE ACTIVE = 1
+								AND IDCONTACT = @Idcontact
+								AND Anniversary = @CheckAnniversaryDate
+							)
+				BEGIN 
+					INSERT INTO Log_WorkflowEventsCityHome (
+						IdContact
+						,IdCalendarEvent
+						,IdCampaign
+						,Anniversary
+						,Active
+						,LastUpdatedOn
+						)
+					SELECT @Idcontact
+						,@IdCalendarEvent
+						,@IdCampaign
+						,@CheckAnniversaryDate
+						,1
+						,GETDATE()
+               END		
+
 			END
 
 			SET @MinId = @MinId + 1
 		END
 	END
 
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM #DeleteAnniversary
-			)
-	BEGIN
-		SELECT @MinId = MIN(RowId)
-			,@MaxId = MAX(RowId)
-		FROM #DeleteAnniversary
-
-		WHILE @MinId <= @MaxId
-		BEGIN
-			SELECT @IdContact = IdContact
-				,@IdLead = IdLead
-			FROM #DeleteAnniversary
-			WHERE RowId = @MinId
-
-			SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
-			FROM DripMarketingWorkflow
-			WHERE NAME = 'Happy Anniversary'
-				AND IdAccountGroup = 618
-				AND [Status] = 10
-
-			UPDATE Campaign
-			SET Active = 'N'
-			WHERE IdAccountGroup = 618
-				AND Idlead = @IdLead
-				AND Active = 'Y'
-				AND IDCampaign IN (
-					SELECT IDCampaign
-					FROM CalendarEvent
-					WHERE IDLEAD = @Idlead
-						AND IdEventStatus = 10
-						AND IdDripMarketingWorkflowTask IN (
-							(
-								SELECT IdDripMarketingWorkflowTask
-								FROM DripMarketingWorkflowTask
-								WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
-								)
-							)
-					)
-
-			UPDATE CalendarEvent
-			SET IdEventStatus = - 10
-			WHERE (
-					Idlead = @Idlead
-					OR IdContact = @IdContact
-					)
-				AND IdDripMarketingWorkflowTask IN (
-					SELECT IdDripMarketingWorkflowTask
-					FROM DripMarketingWorkflowTask
-					WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
-					)
-
-			UPDATE Queue_DripEmail
-			SET ProcessStatus = - 1
-			WHERE IdContacts = CAST(@IdContact AS VARCHAR)
-				AND IdDripMarketingWorkflowTask IN (
-					SELECT IdDripMarketingWorkflowTask
-					FROM DripMarketingWorkflowTask
-					WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
-					)
-
-			SET @MinId = @MinId + 1
-		END
-	END
 END
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_AutoCreateAnniversary]
+	ON [dbo].[usp_AutoCreateAnniversaryEvent_CityHomes]
 	TO [crm]

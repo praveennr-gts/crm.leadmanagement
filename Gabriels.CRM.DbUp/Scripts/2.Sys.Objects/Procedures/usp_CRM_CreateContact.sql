@@ -1059,6 +1059,7 @@ BEGIN
 						,@IdContact = @IdContact
 
                    IF @IdAccountGroup = 618
+				           AND  CONVERT(DATE, @Anniversary) >= CONVERT(DATE, GETDATE())
 				   BEGIN
 						SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
 						FROM DripMarketingWorkflow
@@ -1074,10 +1075,44 @@ BEGIN
 							,@IdCampaignType = 50
 							,@BCCAddress = NULL
 							,@IdAppUserContext = @IdAppUserContext
-							,@IdAgent = ''
+							,@IdAgent = ''                       
+										    
 				    END
 				  
 				END
+
+				IF @IdAccountGroup = 618 
+				        AND @Anniversary >= '1900-01-01'
+					BEGIN
+						DECLARE @IdCalendarEvent INT
+							,@IdCampaign INT
+
+						SELECT TOP 1 @IdCalendarEvent = IdCalendarEvent
+							,@IdCampaign = IdCampaign
+						FROM CalendarEvent
+						WHERE (
+								IdContact = @Idcontact
+								OR Idlead = @Idlead
+								)
+							AND IdEventStatus = 10
+							AND Title LIKE '%Anniversary%'
+						ORDER BY IdCalendarEvent DESC
+										
+							INSERT INTO Log_WorkflowEventsCityHome (
+								IdContact
+								,IdCalendarEvent
+								,IdCampaign
+								,Anniversary
+								,Active
+								,LastUpdatedOn
+								)
+							SELECT @Idcontact
+								,@IdCalendarEvent
+								,@IdCampaign
+								,@Anniversary
+								,1
+								,GETDATE()
+                       END
 
 				IF @PurchaseDate IS NOT NULL
 				BEGIN
