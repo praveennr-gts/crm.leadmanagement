@@ -431,7 +431,7 @@ BEGIN
 
 				IF @IdAccountGroup = 618
 				BEGIN
-					UPDATE Log_WorkflowEventsCityHome
+					UPDATE Log_AnniversaryEventsCityHome
 					SET Active = 0
 						,LastUpdatedOn = GETDATE()
 					WHERE IdContact = @IdContact
@@ -443,7 +443,7 @@ BEGIN
 						,IdCampaign
 						,IdCalendarEvent
 					INTO #DeleteAnniversary
-					FROM Log_WorkflowEventsCityHome
+					FROM Log_AnniversaryEventsCityHome
 					WHERE Active = 0
 						AND ISNULL(Anniversary, '') <> ''
 						AND IdContact = @IdContact
@@ -578,7 +578,7 @@ BEGIN
 							AND Title LIKE '%Anniversary%'
 						ORDER BY IdCalendarEvent DESC
 
-						INSERT INTO Log_WorkflowEventsCityHome (
+						INSERT INTO Log_AnniversaryEventsCityHome (
 							IdContact
 							,IdCalendarEvent
 							,IdCampaign

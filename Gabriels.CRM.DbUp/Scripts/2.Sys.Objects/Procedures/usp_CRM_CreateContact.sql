@@ -1098,7 +1098,7 @@ BEGIN
 							AND Title LIKE '%Anniversary%'
 						ORDER BY IdCalendarEvent DESC
 										
-							INSERT INTO Log_WorkflowEventsCityHome (
+							INSERT INTO Log_AnniversaryEventsCityHome (
 								IdContact
 								,IdCalendarEvent
 								,IdCampaign

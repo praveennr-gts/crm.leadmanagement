@@ -45,7 +45,7 @@ BEGIN
 		,Anniversary
 		,DATEPART(MM, Anniversary) AS AnniversaryMonth
 		,DATEPART(DD, Anniversary) AS AnniversaryDay
-	FROM Log_WorkflowEventsCityHome
+	FROM Log_AnniversaryEventsCityHome
 	WHERE Active = 1
 		AND ISNULL(Anniversary, '') <> ''
  
@@ -140,13 +140,13 @@ BEGIN
 
 				IF NOT EXISTS (
 							SELECT TOP 1 1
-							FROM Log_WorkflowEventsCityHome
+							FROM Log_AnniversaryEventsCityHome
 							WHERE ACTIVE = 1
 								AND IDCONTACT = @Idcontact
 								AND Anniversary = @CheckAnniversaryDate
 							)
 				BEGIN 
-					INSERT INTO Log_WorkflowEventsCityHome (
+					INSERT INTO Log_AnniversaryEventsCityHome (
 						IdContact
 						,IdCalendarEvent
 						,IdCampaign
@@ -160,7 +160,9 @@ BEGIN
 						,@CheckAnniversaryDate
 						,1
 						,GETDATE()
-               END		
+               END
+				
+			
 
 			END
 
