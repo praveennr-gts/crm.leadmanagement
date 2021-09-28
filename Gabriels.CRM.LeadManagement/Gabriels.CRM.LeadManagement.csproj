@@ -260,7 +260,6 @@
     <Compile Include="InternalClasses\ChargeCreditCard.cs" />
     <Compile Include="InternalClasses\CustomerInfo.cs" />
     <Compile Include="InternalClasses\OAuthSyncResponse.cs" />
-    <Compile Include="InternalClasses\ListingDocumentController.cs" />
     <Compile Include="InternalClasses\NotificationController.cs" />
     <Compile Include="InternalClasses\PropertyWebsite.cs" />
     <Compile Include="InternalClasses\Template.cs" />
