@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER  PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
+CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@SubscribedToEmails BIT = NULL
 	,@FirstName NVARCHAR(100) = NULL
 	,@LastName NVARCHAR(100) = NULL
@@ -519,6 +519,25 @@ BEGIN
 					WHERE NAME = 'Home Purchase or Rent/Lease'
 						AND IdAccountGroup = 618
 						AND [Status] = 10
+
+					UPDATE Campaign
+					SET Active = 'N'
+					WHERE IdAccountGroup = 618
+						AND Idlead = @IdLead
+						AND Active = 'Y'
+						AND IDCampaign IN (
+							SELECT IDCampaign
+							FROM CalendarEvent
+							WHERE IDLEAD = @Idlead
+								AND IdEventStatus = 10
+								AND IdDripMarketingWorkflowTask IN (
+									(
+										SELECT IdDripMarketingWorkflowTask
+										FROM DripMarketingWorkflowTask
+										WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
+										)
+									)
+							)
 
 					UPDATE CalendarEvent
 					SET IdEventStatus = - 10
@@ -1887,7 +1906,6 @@ BEGIN
 		END CATCH
 	END
 END
-
 GO
 
 GRANT EXEC
