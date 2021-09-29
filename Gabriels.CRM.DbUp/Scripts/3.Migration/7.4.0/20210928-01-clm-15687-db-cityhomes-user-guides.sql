@@ -1,5 +1,4 @@
 
-
 IF NOT EXISTS (
 		SELECT *
 		FROM Permissions
@@ -32,8 +31,9 @@ LEFT JOIN RolePermissions rp ON rp.IdRole = R.IdRole
 WHERE IdWebsite = 618
 	AND rp.IdPermission IS NULL
 	AND R.RoleName IN (
-		'FullVelocitySubscriptionAgent'
-		,'Master Admin'
+		SELECT ROLENAME
+		FROM ROLES
+		WHERE IDWEBSITE = 618
 		)
 GO
 
