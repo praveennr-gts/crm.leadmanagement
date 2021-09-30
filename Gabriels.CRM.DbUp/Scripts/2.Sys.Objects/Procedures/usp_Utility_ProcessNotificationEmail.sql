@@ -1297,6 +1297,10 @@ BEGIN
 			,IdNotificationEmail INT
 			,IdAccountGroup INT
 			,IdAccount INT
+			,OfficeName NVARCHAR(500)
+			,Address1 NVARCHAR(500)
+			,Address2 NVARCHAR(500)
+			,AgentName NVARCHAR(500)
 			)
 			
 			INSERT INTO @NotificationType_16 (
@@ -1313,6 +1317,10 @@ BEGIN
 			,IdNotificationEmail 
 			,IdAccountGroup 
 			,IdAccount 
+			,OfficeName
+			,Address1
+			,Address2
+			,AgentName
 			)
 			SELECT AgentFirstName = dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'AgentName')
 			,AgentEmail = dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'AgentEmail')
@@ -1327,6 +1335,10 @@ BEGIN
 			,a.IdNotificationEmail
 			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'IdAccountgroup') AS IdAccountGroup
 			,dbo.udf_CRM_GetPrimaryAccount(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'IdAccountgroup'), dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'IdAccount')) AS IdAccount
+			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'OfficeName')
+			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'AgentAddress1')
+			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'AgentAddress2')
+			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'AgentFullName')
 		FROM Queue_EmailNotification a
 		WHERE a.IdNotificationType = @IdNotificationType
 			AND a.ProcessStatus = (
