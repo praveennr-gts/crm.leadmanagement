@@ -99,7 +99,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						ActionParameters.GetInt("IdDocumentType"),
 						ActionParameters.GetString("DocumentName"),
 						ActionParameters.GetString("DocumentContent"),
-						ActionParameters.GetString("DocumentMetaData"));
+						ActionParameters.GetString("DocumentMetaData"),
+						ActionParameters.GetString("SocialMediaShareImageUrl"));
 					return new ProcessActionResult
 					{
 						Status = status,
@@ -187,7 +188,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						ActionParameters.GetInt("IdDocumentType"),
 						ActionParameters.GetString("DocumentName"),
 						ActionParameters.GetString("DocumentContent"),
-						ActionParameters.GetString("DocumentMetaData"));
+						ActionParameters.GetString("DocumentMetaData"),
+						ActionParameters.GetString("SocialMediaShareImageUrl"));
 
 					if (idListingDocument > 0)
 					{
