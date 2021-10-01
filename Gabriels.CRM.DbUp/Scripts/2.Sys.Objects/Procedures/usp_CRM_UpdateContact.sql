@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER  PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
+CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@SubscribedToEmails BIT = NULL
 	,@FirstName NVARCHAR(100) = NULL
 	,@LastName NVARCHAR(100) = NULL
@@ -409,7 +409,7 @@ BEGIN
 						,@IdContact = @IdContact
 				END
 			END
-						
+
 			IF @Anniversary IS NOT NULL
 				AND NOT EXISTS (
 					SELECT TOP 1 1
@@ -472,7 +472,6 @@ BEGIN
 						WHERE D.IdContact = @IdContact
 					END
 				END
-					
 
 				IF @Anniversary >= '1900-01-01'
 				BEGIN
@@ -531,21 +530,21 @@ BEGIN
 					SET @EventName = ISNULL(@FirstName + ' ' + @LastName, '') + ' Anniversary'
 
 					IF @IdAccountGroup <> 618
-					EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
-						,@IdAccount = @IdAccount
-						,@IdAgent = @IdAgent
-						,@IdAppUserContext = @IdAppUserContext
-						,@IdEventType = 10
-						,@Title = @EventName
-						,@Description = @EventName
-						,@IsAllDay = 'N'
-						,@StartDate = @StartDate
-						,@EndDate = @EndDate
-						,@IsPrivate = 'Y'
-						,@IdLead = @IdLead
-						,@Return = 0
-						,@IdContact = @IdContact
-					
+						EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
+							,@IdAccount = @IdAccount
+							,@IdAgent = @IdAgent
+							,@IdAppUserContext = @IdAppUserContext
+							,@IdEventType = 10
+							,@Title = @EventName
+							,@Description = @EventName
+							,@IsAllDay = 'N'
+							,@StartDate = @StartDate
+							,@EndDate = @EndDate
+							,@IsPrivate = 'Y'
+							,@IdLead = @IdLead
+							,@Return = 0
+							,@IdContact = @IdContact
+
 					IF @IdAccountGroup = 618
 						AND CONVERT(DATE, @Anniversary) >= CONVERT(DATE, GETDATE())
 					BEGIN
@@ -564,37 +563,40 @@ BEGIN
 							,@BCCAddress = NULL
 							,@IdAppUserContext = @IdAppUserContext
 							,@IdAgent = ''
-
-						DECLARE @IdCalendarEvent INT
-
-						SELECT TOP 1 @IdCalendarEvent = IdCalendarEvent
-							,@IdCampaign = IdCampaign
-						FROM CalendarEvent
-						WHERE (
-								IdContact = @Idcontact
-								OR Idlead = @Idlead
-								)
-							AND IdEventStatus = 10
-							AND Title LIKE '%Anniversary%'
-						ORDER BY IdCalendarEvent DESC
-
-						INSERT INTO Log_AnniversaryEventsCityHome (
-							IdContact
-							,IdCalendarEvent
-							,IdCampaign
-							,Anniversary
-							,Active
-							,LastUpdatedOn
-							)
-						SELECT @Idcontact
-							,@IdCalendarEvent
-							,@IdCampaign
-							,@Anniversary
-							,1
-							,GETDATE()
 					END
-						
 				END
+			END
+
+			IF @IdAccountGroup = 618
+				AND @Anniversary >= '1900-01-01'
+			BEGIN
+				DECLARE @IdCalendarEvent INT
+
+				SELECT TOP 1 @IdCalendarEvent = IdCalendarEvent
+					,@IdCampaign = IdCampaign
+				FROM CalendarEvent
+				WHERE (
+						IdContact = @Idcontact
+						OR Idlead = @Idlead
+						)
+					AND IdEventStatus = 10
+					AND Title LIKE '%Anniversary%'
+				ORDER BY IdCalendarEvent DESC
+
+				INSERT INTO Log_AnniversaryEventsCityHome (
+					IdContact
+					,IdCalendarEvent
+					,IdCampaign
+					,Anniversary
+					,Active
+					,LastUpdatedOn
+					)
+				SELECT @Idcontact
+					,@IdCalendarEvent
+					,@IdCampaign
+					,@Anniversary
+					,1
+					,GETDATE()
 			END
 
 			IF (@PurchaseDate IS NOT NULL)
@@ -624,16 +626,16 @@ BEGIN
 					WHERE NAME = 'Home Purchase or Rent/Lease'
 						AND IdAccountGroup = 618
 						AND [Status] = 10
- 
+
 					UPDATE Campaign
 					SET Active = 'N'
 					WHERE IdAccountGroup = 618
-						AND Idlead = @IdLead						
+						AND Idlead = @IdLead
 						AND Active = 'Y'
 						AND IDCampaign IN (
 							SELECT IDCampaign
 							FROM CalendarEvent
-							WHERE IDLEAD = @Idlead								
+							WHERE IDLEAD = @Idlead
 								AND IdEventStatus = 10
 								AND IdDripMarketingWorkflowTask IN (
 									(
@@ -663,8 +665,7 @@ BEGIN
 							SELECT IdDripMarketingWorkflowTask
 							FROM DripMarketingWorkflowTask
 							WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
-							) 
-                   
+							)
 				END
 
 				IF @PurchaseDate >= '1900-01-01'
@@ -729,7 +730,7 @@ BEGIN
 							ELSE @FirstName + ' ' + @LastName + ' Purchase Date'
 							END
 
-					    IF @IdAccountGroup<>618
+					IF @IdAccountGroup <> 618
 						EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
 							,@IdAccount = @IdAccount
 							,@IdAgent = @IdAgent
@@ -1954,7 +1955,7 @@ BEGIN
 
 			IF @CurrentStatus <> @IdContactStatus
 			BEGIN
-				DECLARE @ContactStatusName NVARCHAR(100)				
+				DECLARE @ContactStatusName NVARCHAR(100)
 
 				SELECT @ContactStatusName = [Name]
 				FROM dbo.Configuration_ContactStatus
@@ -2011,7 +2012,6 @@ BEGIN
 		END CATCH
 	END
 END
-
 GO
 
 GRANT EXEC

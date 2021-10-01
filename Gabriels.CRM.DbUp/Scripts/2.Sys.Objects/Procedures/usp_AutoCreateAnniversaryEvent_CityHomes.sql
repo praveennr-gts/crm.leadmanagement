@@ -115,7 +115,7 @@ BEGIN
 					AND IdAccountGroup = 618
 					AND [Status] = 10
 
-				EXEC [usp_CRM_CreateCampaign_DripMarketing_g] @IdContact = @IdContact
+				EXEC [usp_CRM_CreateCampaign_DripMarketing] @IdContact = @IdContact
 					,@IdDripMarketingWorkflow = @IdDripMarketingWorkflow
 					,@CreatedBy = @IdAgent
 					,@StartDate = @CheckAnniversaryDate
