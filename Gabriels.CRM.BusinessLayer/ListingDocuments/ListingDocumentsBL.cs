@@ -83,13 +83,13 @@ namespace Gabriels.CRM.BusinessLayer.ListingDocuments
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return await _listingDocumentsDAL.AddListingDocumentAsync(user.CurrentContext.IdAppUserContext,
-							idListing,
+			return await _listingDocumentsDAL.AddListingDocumentAsync(idListing,
 							idDocumentTemplate,
 							idDocumentType,
 							documentName,
 							documentContent,
-							documentMetaData);
+							documentMetaData,
+							user.CurrentContext.IdAppUserContext);
 		}
 
 		public async Task<bool> UpdateListingDocumentAsync(int idDocument,

@@ -90,13 +90,15 @@ BEGIN
 		,CASE WHEN AddrCountry Like '%:%' THEN SUBSTRING(AddrCountry,1,CHARINDEX(':',AddrCountry)-1) ELSE AddrCountry END
 		,REPLACE(SUBSTRING(c.Value, CHARINDEX('a', c.value), LEN(c.value)), 'a-', '') AS IdAgent
 		,DateNewGTS AS ListingDate
-		,d.TemplateHeaderLogo
+		,REPLACE(SUBSTRING(CF.TemplateHeaderLogo, CHARINDEX(':',CF.TemplateHeaderLogo), LEN(CF.TemplateHeaderLogo)),':','')
 		,a.IdListing
-		,d.ClientURL
+		,'//'+CACA.WebsiteUrl+'/ListingDetail/'
 		,d.IdWebsite
 	FROM CRM_AffinityData.crm.NYPortal_Endeca_Listings a WITH (NOLOCK)
 	INNER JOIN CRM_AffinityData.crm.NYPortal_Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.IdListing = b.IdListing
 	INNER JOIN Configuration_AgentNewListings d WITH (NOLOCK) ON b.IdWebsite = d.IdWebsite
+	INNER JOIN Configuration_Feature CF WITH (NOLOCK) ON d.IdAccountgroup = CF.IdAccountGroup AND d.IdAccount = CF.IdAccount
+	INNER JOIN Configuration_AccountGroupCRMUrlAssociation CACA WITH (NOLOCK) ON d.IdAccountgroup = CACA.IdAccountGroup AND d.IdAccount = CACA.IdAccount
 	INNER JOIN CRM_AffinityData.crm.NYPortal_Endeca_ListingsAgents c WITH (NOLOCK) ON b.IdListing_Web = c.IdListing_Web
 	WHERE CONVERT(VARCHAR(10), DateNewGTS, 121) = CONVERT(VARCHAR(10), GETDATE() - 1, 101)  
 
@@ -227,6 +229,10 @@ BEGIN
 				,IdWebsite
 				,IdAccountGroup
 				,IdAccount
+				,AccountName
+				,AgentAddress1
+				,AgentAddress2
+				,AgentFullName
 				)
 			SELECT b.FirstName
 				,b.Email
@@ -245,11 +251,17 @@ BEGIN
 				,a.IdWebsite
 				,b.IdAccountGroup
 				,b.IdAccount
+				,d.AccountName
+				,c.AccountAddress1
+				,c.AccountAddress2
+				,b.FirstName+' '+b.LastName
 			FROM #SplitAgents a
 			INNER JOIN vw_AppUser_AppUserContexts b ON a.IdAgent = b.IdAgent
 			INNER JOIN Cache_ParentAccounts d ON d.IdAccount = b.IdAccount
 				AND d.IdAccountGroup = b.IdAccountGroup
 			INNER JOIN Configuration_AgentNewListings e ON d.IdWebsite = e.IdWebsite
+			LEFT JOIN Cache_Agent_ContactInfo c WITH (NOLOCK) ON b.IdAgent = c.IdAgent
+				AND b.IdAccountGroup = c.IdAccountGroup
 			WHERE a.UserAccount = 1
 				AND b.Active = 'Y'
 
@@ -271,6 +283,10 @@ BEGIN
 				,IdWebsite
 				,IdAccountGroup
 				,IdAccount
+				,AccountName
+				,AgentAddress1
+				,AgentAddress2
+				,AgentFullName
 				)
 			SELECT b.AgentNameFirst
 				,b.AgentEmail
@@ -289,12 +305,18 @@ BEGIN
 				,a.IdWebsite
 				,b.IdAccountGroup
 				,b.IdAccount
+				,d.AccountName
+				,ca.AccountAddress1
+				,ca.AccountAddress2
+				,b.AgentNameFirst+' '+b.AgentNameLast
 			FROM #SplitAgents a
 			INNER JOIN Cache_Agent b ON a.IdAgent = b.IdAgent
 			INNER JOIN Cache_ParentAccounts d ON d.IdAccount = b.IdAccount
 				AND d.IdAccountGroup = b.IdAccountGroup
 			INNER JOIN Configuration_AgentNewListings e ON d.IdWebsite = e.IdWebsite
 			LEFT JOIN Cache_AgentsNewListings c ON b.AgentEmail = c.AgentEmailAddress
+			LEFT JOIN Cache_Agent_ContactInfo ca WITH (NOLOCK) ON b.IdAgent = ca.IdAgent
+				AND b.IdAccountGroup = ca.IdAccountGroup AND b.IdWebsite = ca.IdWebsite
 			WHERE a.UserAccount = 0
 				AND c.AgentEmailAddress IS NULL
 
@@ -325,6 +347,10 @@ BEGIN
 			,@IdAccountGroup INT
 			,@IdAccount INT
 			,@CombinedInfo NVARCHAR(MAX)
+			,@AccountName NVARCHAR(500)
+			,@AgentAddress1 NVARCHAR(500)
+			,@AgentAddress2 NVARCHAR(500)
+			,@AgentFullName NVARCHAR(500)
 
 		SET @Min = 1
 		SET @Max = (
@@ -399,7 +425,27 @@ BEGIN
 					FROM Cache_AgentsNewListings
 					WHERE Id = @Min
 					)
-			SET @CombinedInfo = 'AgentName:' + ISNULL(@AgentName1,'') + ',' + 'AgentEmail:' + ISNULL(@AgentEmailAddress1,'') + ',' + 'ListingAddress:' + ISNULL(@ListingAddress1,'') + ',' + 'ListingCity:' + ISNULL(@ListingCity1,'') + ',' + 'ListingState:' + ISNULL(@ListingState1,'') + ',' + 'ListingZip:' + ISNULL(@ListingZip1,'') + ',' + 'ListingCountry:' + ISNULL(@ListingCountry1,'') + ',' + 'TemplateHeaderLogo:' + ISNULL(@TemplateHeaderLogo1,'') + ',' + 'UserAccount:' + CAST(@UserAccount AS VARCHAR) + ',' + 'IdListing:' + ISNULL(@IdListing1,'') + ',' + 'ClientURL:' + ISNULL(@ClientURL1,'') + ',' + 'IdAccountgroup:' + ISNULL(CAST(@IdAccountgroup AS VARCHAR),'') + ',' + 'IdAccount:' + ISNULL(CAST(@IdAccount AS VARCHAR),'')
+			SET @AccountName = (
+					SELECT AccountName
+					FROM Cache_AgentsNewListings
+					WHERE Id = @Min
+					)
+			SET @AgentAddress1 = (
+					SELECT AgentAddress1
+					FROM Cache_AgentsNewListings
+					WHERE Id = @Min
+					)
+			SET @AgentAddress2 = (
+					SELECT AgentAddress2
+					FROM Cache_AgentsNewListings
+					WHERE Id = @Min
+					)
+			SET @AgentFullName = (
+					SELECT AgentFullName
+					FROM Cache_AgentsNewListings
+					WHERE Id = @Min
+					)
+			SET @CombinedInfo = 'AgentName:' + ISNULL(@AgentName1,'') + ',' + 'AgentEmail:' + ISNULL(@AgentEmailAddress1,'') + ',' + 'ListingAddress:' + ISNULL(@ListingAddress1,'') + ',' + 'ListingCity:' + ISNULL(@ListingCity1,'') + ',' + 'ListingState:' + ISNULL(@ListingState1,'') + ',' + 'ListingZip:' + ISNULL(@ListingZip1,'') + ',' + 'ListingCountry:' + ISNULL(@ListingCountry1,'') + ',' + 'TemplateHeaderLogo:' + ISNULL(@TemplateHeaderLogo1,'') + ',' + 'UserAccount:' + CAST(@UserAccount AS VARCHAR) + ',' + 'IdListing:' + ISNULL(@IdListing1,'') + ',' + 'ClientURL:' + ISNULL(@ClientURL1,'') + ',' + 'IdAccountgroup:' + ISNULL(CAST(@IdAccountgroup AS VARCHAR),'') + ',' + 'IdAccount:' + ISNULL(CAST(@IdAccount AS VARCHAR),'') + ',' + 'OfficeName:' + ISNULL(@AccountName,'') + ',' + 'AgentAddress1:' + ISNULL(@AgentAddress1,'') + ',' + 'AgentAddress2:' + ISNULL(@AgentAddress2,'') + ',' + 'AgentFullName:' + ISNULL(@AgentFullName,'')
 			
 			IF (ISNULL(@AgentEmailAddress1, '') <> '')
 			BEGIN
