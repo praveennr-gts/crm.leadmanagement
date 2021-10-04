@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
+CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
 	,@FirstName VARCHAR(100)
 	,@LastName VARCHAR(100)
 	,@Password VARCHAR(500)
@@ -76,12 +76,11 @@ BEGIN
 				THEN LOWER(LTRIM(RTRIM(@FirstName)) + LTRIM(RTRIM(@LastName)) + '.goldengatesir.com/eng')
 			ELSE @WebsiteName
 			END
-	
-	IF (@IdWebsite = 561) 
+
+	IF (@IdWebsite = 561)
 	BEGIN
-		SET @Email = SUBSTRING(@Email,1,CHARINDEX('@',@Email)-1)+'@sothebysrealty.com'
+		SET @Email = SUBSTRING(@Email, 1, CHARINDEX('@', @Email) - 1) + '@sothebysrealty.com'
 	END
-	
 
 	SELECT @InstagramUrl = ISNULL(@InstagramUrl, InstagramUrl)
 		,@FacebookUrl = ISNULL(@FacebookUrl, FacebookUrl)
@@ -106,7 +105,7 @@ BEGIN
 			[Email]
 			,[FirstName]
 			,[LastName]
-			,[Password]			
+			,[Password]
 			,[DateCreated]
 			,[AuthenticationToken]
 			,[LeadRoutingEnabled]
@@ -118,13 +117,13 @@ BEGIN
 			,[FacebookUrl]
 			,[TwitterUrl]
 			,[LinkedInUrl]
-			,[RealtorProfileUrl]		
+			,[RealtorProfileUrl]
 			,[AuthorizeLoginAs]
 			)
 		SELECT [Email] = @Email
 			,[FirstName] = @FirstName
 			,[LastName] = ISNULL(@LastName, '')
-			,[Password] = @Password			
+			,[Password] = @Password
 			,[DateCreated] = GETDATE()
 			,[AuthenticationToken] = NEWID()
 			,[LeadRoutingEnabled] = @LeadRoutingEnabled
@@ -136,12 +135,12 @@ BEGIN
 			,[FacebookUrl] = @FacebookUrl
 			,[TwitterUrl] = @TwitterUrl
 			,[LinkedInUrl] = @LinkedInUrl
-			,[RealtorProfileUrl] = @RealtorProfileUrl			
+			,[RealtorProfileUrl] = @RealtorProfileUrl
 			,[AuthorizeLoginAs] = @AuthorizeLoginAs
 	END
 
 	SELECT @IdAppUser = IdAppUser
-		,@AuthenticationToken = AuthenticationToken		
+		,@AuthenticationToken = AuthenticationToken
 	FROM dbo.AppUser
 	WHERE Email = @Email
 
@@ -157,6 +156,34 @@ BEGIN
 		SELECT @IdRole = UserDefaultRole
 		FROM Configuration_Website_Settings
 		WHERE IdWebsite = 0
+	END
+
+	IF @IdAccountGroup = 170
+		AND @IdAccount IN (
+			83985
+			,83946
+			,83852
+			,83851
+			,83850
+			,83808
+			,82518
+			,82517
+			,82237
+			,82236
+			,82091
+			,82090
+			,78228
+			,78205
+			,78204
+			,78203
+			,78202
+			,78230
+			)
+	BEGIN
+		SELECT @IdRole =IdRole
+		FROM Roles
+		WHERE IdWebsite = 170
+			AND RoleName = 'Agent - Marketing'
 	END
 
 	SELECT @RoleName = RoleName
@@ -182,9 +209,13 @@ BEGIN
 		,2
 		,@AccountHierarchy
 
-	SELECT @IdAppUserContext = IdAppUserContext FROM AppUser_Contexts WHERE IdAppuser = @IdAppuser AND IsDefault = 1
+	SELECT @IdAppUserContext = IdAppUserContext
+	FROM AppUser_Contexts
+	WHERE IdAppuser = @IdAppuser
+		AND IsDefault = 1
 
-	SELECT @IdAppUser AS IdAppUser, @IdAppUserContext AS IdAppUserContext	
+	SELECT @IdAppUser AS IdAppUser
+		,@IdAppUserContext AS IdAppUserContext
 
 	INSERT INTO AppUser_Context_Roles (
 		IdAppUserContext
@@ -192,16 +223,15 @@ BEGIN
 		)
 	SELECT @IdAppUserContext
 		,@IdRole
-	
 
 	INSERT INTO UserActivateDeactivateLogs (
-			IdAppuser
-			,Active
-			,LoggedDate
-			)
-		SELECT @IdAppuser
-			,'Y'
-			,GETDATE()
+		IdAppuser
+		,Active
+		,LoggedDate
+		)
+	SELECT @IdAppuser
+		,'Y'
+		,GETDATE()
 
 	EXEC dbo.usp_Utility_GetAgentByIdAgentOrAuthenticationToken @AuthenticationToken = @AuthenticationToken -- varchar(500)
 
