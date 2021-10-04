@@ -37,7 +37,7 @@ BEGIN
 				,@IdWebsite = C.IdWebsite
 				,@PreviewEmailHTML = A.DocumentContent
 				,@PreviewEmailSubject = A.DocumentName
-				,@SocialMediaShareImageUrl = ISNULL(A.PreviewImageUrl, '')
+				,@SocialMediaShareImageUrl = ISNULL(A.SocialMediaShareImageUrl, A.PreviewImageUrl)
 			FROM PrintDocuments A
 			INNER JOIN vw_AppUser_AppUserContexts B ON A.IdAppuser = B.IdAppuser
 				AND B.DefaultContext = 1
