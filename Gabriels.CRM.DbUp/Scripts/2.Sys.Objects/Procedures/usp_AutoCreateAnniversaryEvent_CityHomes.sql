@@ -125,12 +125,20 @@ BEGIN
 				DECLARE @IdCalendarEvent INT
 
 				SELECT TOP 1 @IdCalendarEvent = IdCalendarEvent
-					,@IdCampaign = IdCampaign
-				FROM CalendarEvent
-				WHERE (IdContact = @Idcontact)
-					AND IdEventStatus = 10
-					AND Title LIKE '%Anniversary%'
-				ORDER BY IdCalendarEvent DESC
+							,@IdCampaign = IdCampaign
+						FROM CalendarEvent a
+						INNER JOIN DripMarketingWorkflowTask b
+						ON a.IdDripMarketingWorkflowTask =b.IdDripMarketingWorkflowTask
+						INNER JOIN DripMarketingWorkflow c
+						ON c.IdDripMarketingWorkflow = b.IdDripMarketingWorkflow
+						WHERE (
+								IdContact = @Idcontact
+								)
+							AND IdEventStatus = 10
+							AND c.IdAccountGroup=618
+							AND c.Status = 10
+							AND c.Name = 'Happy Anniversary'
+						ORDER BY IdCalendarEvent DESC
 
 				IF NOT EXISTS (
 						SELECT TOP 1 1
