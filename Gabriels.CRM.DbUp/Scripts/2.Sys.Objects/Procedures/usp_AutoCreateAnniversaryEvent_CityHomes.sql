@@ -47,15 +47,14 @@ BEGIN
 		,DATEPART(DD, Anniversary) AS AnniversaryDay
 	FROM Log_AnniversaryEventsCityHome
 	WHERE Active = 1
-		AND ISNULL(Anniversary, '') <> ''
- 
+		AND DATEPART(DD, GETDATE()) = DATEPART(DD, Anniversary)
+		AND DATEPART(MM, GETDATE()) = DATEPART(MM, Anniversary);
 
-	;WITH cte_MatchAnnDate
+	WITH cte_MatchAnnDate
 	AS (
 		SELECT IdContact
 			,Anniversary
 			,CONVERT(DATE, @Year + '-' + AnniversaryMonth + '-' + AnniversaryDay) AS AnniversaryDate
-			,CONVERT(DATE, DATEADD(DD, 7, GETDATE())) CheckIsAnniversaryDate
 		FROM #Anniversary
 		)
 	SELECT *
@@ -64,8 +63,6 @@ BEGIN
 			) RowId
 	INTO #InsertAnniversary
 	FROM cte_MatchAnnDate
-	WHERE AnniversaryDate = CheckIsAnniversaryDate
-	
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -79,7 +76,7 @@ BEGIN
 		WHILE @MinId <= @MaxId
 		BEGIN
 			SELECT @IdContact = IdContact
-			      ,@CheckAnniversaryDate =AnniversaryDate
+				,@CheckAnniversaryDate = AnniversaryDate
 			FROM #InsertAnniversary
 			WHERE RowId = @MinId
 
@@ -105,7 +102,7 @@ BEGIN
 					FROM CalendarEvent
 					WHERE IdContact = @Idcontact
 						AND IdEventStatus = 10
-						AND CONVERT(DATE,StartDate) = @CheckAnniversaryDate
+						AND CONVERT(DATE, StartDate) = @CheckAnniversaryDate
 						AND Title LIKE '%Anniversary%'
 					)
 			BEGIN
@@ -125,27 +122,24 @@ BEGIN
 					,@IdAppUserContext = @IdAppUserContext
 					,@IdAgent = ''
 
-					
-				DECLARE @IdCalendarEvent INT					
+				DECLARE @IdCalendarEvent INT
 
 				SELECT TOP 1 @IdCalendarEvent = IdCalendarEvent
 					,@IdCampaign = IdCampaign
 				FROM CalendarEvent
-				WHERE (
-						IdContact = @Idcontact						
-						)
+				WHERE (IdContact = @Idcontact)
 					AND IdEventStatus = 10
 					AND Title LIKE '%Anniversary%'
 				ORDER BY IdCalendarEvent DESC
 
 				IF NOT EXISTS (
-							SELECT TOP 1 1
-							FROM Log_AnniversaryEventsCityHome
-							WHERE ACTIVE = 1
-								AND IDCONTACT = @Idcontact
-								AND Anniversary = @CheckAnniversaryDate
-							)
-				BEGIN 
+						SELECT TOP 1 1
+						FROM Log_AnniversaryEventsCityHome
+						WHERE ACTIVE = 1
+							AND IDCONTACT = @Idcontact
+							AND Anniversary = @CheckAnniversaryDate
+						)
+				BEGIN
 					INSERT INTO Log_AnniversaryEventsCityHome (
 						IdContact
 						,IdCalendarEvent
@@ -160,16 +154,12 @@ BEGIN
 						,@CheckAnniversaryDate
 						,1
 						,GETDATE()
-               END
-				
-			
-
+				END
 			END
 
 			SET @MinId = @MinId + 1
 		END
 	END
-
 END
 GO
 
