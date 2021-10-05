@@ -61,6 +61,7 @@ BEGIN
 		,@IdAccount INT = NULL
 		,@IdAppUser INT
 		,@Comments NVARCHAR(MAX)
+		,@IsCityHomePurchaseEvent BIT = 0
 
 	-------------------------------------------------------------------------------------------------------
 	-- Clean StartDate
@@ -87,6 +88,21 @@ BEGIN
 		,@IdAppUser = IdAppUser
 	FROM dbo.vw_AppUser_AppUserContexts
 	WHERE IdAppUserContext = @IdAppUserContext
+
+	-------------------------------------------------------------------------------------------------------
+	-- Get CityHome Home Purchase or Rent/Lease workflow
+	-------------------------------------------------------------------------------------------------------
+	IF @Idaccountgroup = 618
+		AND EXISTS (
+			SELECT TOP 1 1
+			FROM DripMarketingWorkflow
+			WHERE NAME = 'Home Purchase or Rent/Lease'
+				AND IdAccountGroup = 618
+				AND [Status] = 10
+			)
+	BEGIN
+		SET @IsCityHomePurchaseEvent = 1
+	END
 
 	-------------------------------------------------------------------------------------------------------
 	-- Get Basic Details
@@ -253,6 +269,7 @@ BEGIN
 			,b.Email_Body
 			,b.Email_From
 			,b.Email_BCC
+			,CONVERT(VARCHAR, DATEPART(YY, DATEADD(D, DelayInDays, CONVERT(DATE, @StartDate))))+'-'+CONVERT(VARCHAR, DATEPART(MM, @StartDate)) + '-' + CONVERT(VARCHAR, DATEPART(DD, @StartDate))  AS HomePurchaseDateForCityHome
 		INTO #EmailEvents
 		FROM DripMarketingWorkflow a WITH (NOLOCK)
 		INNER JOIN DripMarketingWorkflowTask b WITH (NOLOCK) ON a.IdDripMarketingWorkflow = b.IdDripMarketingWorkflow
@@ -334,6 +351,9 @@ BEGIN
 				@DripScheduledDateTime = CASE 
 					WHEN A.FixedDate = 'Y'
 						THEN CONVERT(DATETIME, CONVERT(VARCHAR(10), A.ScheduledDate, 126) + ' 09:00:00')
+					WHEN @IdAccountGroup = 618
+						AND @IsCityHomePurchaseEvent = 1
+						THEN CONVERT(DATETIME, CONVERT(VARCHAR, HomePurchaseDateforCityHome) + ' 09:00:00')
 					ELSE DATEADD(D, a.DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, @StartDate) + ' 09:00:00'))
 					END
 				,@DripIdDripMarketingWorkflowTask = a.IdDripMarketingWorkflowTask
@@ -375,6 +395,7 @@ BEGIN
 			,b.ScheduledDate
 			,b.CalendarEvent_Title
 			,b.CalendarEvent_Description
+			,CONVERT(VARCHAR, DATEPART(YY, DATEADD(D, DelayInDays, CONVERT(DATE, @StartDate))))+'-'+CONVERT(VARCHAR, DATEPART(MM, @StartDate)) + '-' + CONVERT(VARCHAR, DATEPART(DD, @StartDate)) AS HomePurchaseDateForCityHome
 		INTO #CalendarEvents
 		FROM DripMarketingWorkflow a WITH (NOLOCK)
 		INNER JOIN DripMarketingWorkflowTask b WITH (NOLOCK) ON a.IdDripMarketingWorkflow = b.IdDripMarketingWorkflow
@@ -407,11 +428,17 @@ BEGIN
 				,@CalStartDate = CASE 
 					WHEN FixedDate = 'Y'
 						THEN CONVERT(DATETIME, CONVERT(VARCHAR(10), ScheduledDate, 126) + ' 09:00:00')
+					WHEN @IsCityHomePurchaseEvent = 1
+						AND @IdAccountGroup = 618
+						THEN CONVERT(DATETIME, CONVERT(VARCHAR, HomePurchaseDateForCityHome) + ' 09:00:00')
 					ELSE DATEADD(D, DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, @StartDate) + ' 09:00:00'))
 					END
 				,@CalEndDate = CASE 
 					WHEN FixedDate = 'Y'
 						THEN CONVERT(DATETIME, CONVERT(VARCHAR(10), ScheduledDate, 126) + ' 09:30:00')
+					WHEN @IsCityHomePurchaseEvent = 1
+						AND @IdAccountGroup = 618
+						THEN CONVERT(DATETIME, CONVERT(VARCHAR, HomePurchaseDateForCityHome) + ' 09:30:00')
 					ELSE DATEADD(D, DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, @StartDate) + ' 09:30:00'))
 					END
 				,@CalIsPrivate = 'N'
@@ -444,7 +471,6 @@ BEGIN
 
 	COMMIT TRAN
 END
-
 GO
 
 GRANT EXEC
