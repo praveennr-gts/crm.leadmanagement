@@ -107,6 +107,9 @@ BEGIN
 			,@SecondaryOwnerExists BIT = 0
 			,@FeatureConfiguration VARCHAR(MAX)
 			,@IdAppuser INT
+			,@IdDripMarketingWorkflow INT
+			, @IdCalendarEvent INT
+			,@IdCampaign INT
 
 		SET @IdAppuser = (
 				SELECT TOP 1 IdAppuser
@@ -969,6 +972,7 @@ BEGIN
 
 					SET @EventName = ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + ' Birthday'
 
+				    IF @IdAccountGroup <> 618
 					EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
 						,@IdAccount = @IdAccount
 						,@IdAgent = @IdAgent
@@ -983,6 +987,64 @@ BEGIN
 						,@IdLead = @IdLead
 						,@Return = 0
 						,@IdContact = @IdContact
+                    
+					IF @IdAccountGroup = 618
+						AND  DATEPART(DD,GETDATE())=DATEPART(DD,@Birthday)
+				        AND  DATEPART(MM,GETDATE())=DATEPART(MM,@Birthday)
+					BEGIN
+						SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
+						FROM DripMarketingWorkflow
+						WHERE NAME = 'Happy Birthday'
+							AND IdAccountGroup = 618
+							AND [Status] = 10
+
+						EXEC [usp_CRM_CreateCampaign_DripMarketing] @IdContact = @IdContact
+							,@IdDripMarketingWorkflow = @IdDripMarketingWorkflow
+							,@CreatedBy = @IdAgent
+							,@StartDate = @Birthday
+							,@IdListing = ''
+							,@IdCampaignType = 50
+							,@BCCAddress = NULL
+							,@IdAppUserContext = @IdAppUserContext
+							,@IdAgent = ''
+					END
+				END
+
+				IF @IdAccountGroup = 618
+					AND  @Birthday >= '1900-01-01'
+				BEGIN					
+
+					SELECT TOP 1 @IdCalendarEvent = IdCalendarEvent
+							,@IdCampaign = IdCampaign
+						FROM CalendarEvent a
+						INNER JOIN DripMarketingWorkflowTask b
+						ON a.IdDripMarketingWorkflowTask =b.IdDripMarketingWorkflowTask
+						INNER JOIN DripMarketingWorkflow c
+						ON c.IdDripMarketingWorkflow = b.IdDripMarketingWorkflow
+						WHERE (
+								IdContact = @Idcontact
+								OR Idlead = @Idlead
+								)
+							AND IdEventStatus = 10
+							AND c.IdAccountGroup=618
+							AND c.Status = 10
+							AND c.Name = 'Happy Birthday'
+						ORDER BY IdCalendarEvent DESC
+
+					INSERT INTO Log_BirthdayEventsCityHome (
+						IdContact
+						,IdCalendarEvent
+						,IdCampaign
+						,Birthday
+						,Active
+						,LastUpdatedOn
+						)
+					SELECT @Idcontact
+						,@IdCalendarEvent
+						,@IdCampaign
+						,@Birthday
+						,1
+						,GETDATE()
 				END
 
 				IF @Anniversary IS NOT NULL
@@ -1041,20 +1103,80 @@ BEGIN
 
 					SET @EventName = ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + ' Anniversary'
 
-					EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
-						,@IdAccount = @IdAccount
-						,@IdAgent = @IdAgent
-						,@IdAppUserContext = @IdAppUserContext
-						,@IdEventType = 10
-						,@Title = @EventName
-						,@Description = @EventName
-						,@IsAllDay = 'N'
-						,@StartDate = @StartDate
-						,@EndDate = @EndDate
-						,@IsPrivate = 'Y'
-						,@IdLead = @IdLead
-						,@Return = 0
-						,@IdContact = @IdContact
+					IF @IdAccountGroup <> 618
+						EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
+							,@IdAccount = @IdAccount
+							,@IdAgent = @IdAgent
+							,@IdAppUserContext = @IdAppUserContext
+							,@IdEventType = 10
+							,@Title = @EventName
+							,@Description = @EventName
+							,@IsAllDay = 'N'
+							,@StartDate = @StartDate
+							,@EndDate = @EndDate
+							,@IsPrivate = 'Y'
+							,@IdLead = @IdLead
+							,@Return = 0
+							,@IdContact = @IdContact
+
+					IF @IdAccountGroup = 618
+						AND  DATEPART(DD,GETDATE())=DATEPART(DD,@Anniversary)
+				        AND  DATEPART(MM,GETDATE())=DATEPART(MM,@Anniversary)
+					BEGIN
+						SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
+						FROM DripMarketingWorkflow
+						WHERE NAME = 'Happy Anniversary'
+							AND IdAccountGroup = 618
+							AND [Status] = 10
+
+						EXEC [usp_CRM_CreateCampaign_DripMarketing] @IdContact = @IdContact
+							,@IdDripMarketingWorkflow = @IdDripMarketingWorkflow
+							,@CreatedBy = @IdAgent
+							,@StartDate = @Anniversary
+							,@IdListing = ''
+							,@IdCampaignType = 50
+							,@BCCAddress = NULL
+							,@IdAppUserContext = @IdAppUserContext
+							,@IdAgent = ''
+					END
+				END
+
+				IF @IdAccountGroup = 618
+					AND @Anniversary >= '1900-01-01'
+				BEGIN
+					
+
+					SELECT TOP 1 @IdCalendarEvent = IdCalendarEvent
+							,@IdCampaign = IdCampaign
+						FROM CalendarEvent a
+						INNER JOIN DripMarketingWorkflowTask b
+						ON a.IdDripMarketingWorkflowTask =b.IdDripMarketingWorkflowTask
+						INNER JOIN DripMarketingWorkflow c
+						ON c.IdDripMarketingWorkflow = b.IdDripMarketingWorkflow
+						WHERE (
+								IdContact = @Idcontact
+								OR Idlead = @Idlead
+								)
+							AND IdEventStatus = 10
+							AND c.IdAccountGroup=618
+							AND c.Status = 10
+							AND c.Name = 'Happy Anniversary'
+						ORDER BY IdCalendarEvent DESC
+
+					INSERT INTO Log_AnniversaryEventsCityHome (
+						IdContact
+						,IdCalendarEvent
+						,IdCampaign
+						,Anniversary
+						,Active
+						,LastUpdatedOn
+						)
+					SELECT @Idcontact
+						,@IdCalendarEvent
+						,@IdCampaign
+						,@Anniversary
+						,1
+						,GETDATE()
 				END
 
 				IF @PurchaseDate IS NOT NULL
@@ -1141,8 +1263,6 @@ BEGIN
 							,2
 							)
 					BEGIN
-						DECLARE @IdDripMarketingWorkflow INT
-
 						SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
 						FROM DripMarketingWorkflow
 						WHERE NAME = 'Home Purchase or Rent/Lease'
@@ -1219,7 +1339,6 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
-
 GO
 
 GRANT EXEC
