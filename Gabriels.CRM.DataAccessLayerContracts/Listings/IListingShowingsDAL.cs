@@ -17,8 +17,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 		Task<int> AddShowingAsync(string idListing, DateTime? startDate, DateTime? endDate, int idContactShowingAgent,
 			int idShowingStatusOption, string note, string idListingAgent, string buyer);
 
-		Task<IEnumerable<ShowingInfo>> GetAllShowingsAsync(int idAccount, int idAccountGroup, string idAgent);
+		Task<IEnumerable<ListingShowingInfo>> GetAllShowingsAsync(int idAccount, int idAccountGroup, string idAgent);
 
-		Task<IEnumerable<ShowingInfo>> GetShowingsAsync(string idListing);
+		Task<IEnumerable<ListingShowingInfo>> GetShowingsAsync(string idListing);
 	}
 }

@@ -18,6 +18,8 @@ namespace Gabriels.CRM.BusinessLayer.ListingDocuments
 				.ForMember(dst => dst.DateModified, map => map.MapFrom(src => src.DateModified.HasValue ? src.DateModified.ToString() : null))
 				.ForMember(dst => dst.DocumentMetaData, map => map.MapFrom(src => src.DocumentMetaData != null ? src.DocumentMetaData : string.Empty))
 				.ForMember(dst => dst.MkAutomationPackageName, map => map.MapFrom(src => src.MkAutomationPackageName != null ? src.MkAutomationPackageName : string.Empty));
+
+			CreateMap<ListingDocumentTypesInfo, ListingDocumentTypes>();
 		}
 	}
 }

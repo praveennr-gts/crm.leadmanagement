@@ -32,7 +32,7 @@ using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.Listings.Expense;
 using Gabriels.CRM.BusinessLayer.Listings.Getters;
 using Gabriels.CRM.BusinessLayer.Listings.Instructions;
-using Gabriels.CRM.BusinessLayer.Listings.MarketingRequest;
+using Gabriels.CRM.BusinessLayer.Listings.MarketingRequests;
 using Gabriels.CRM.BusinessLayer.Listings.Showings;
 using Gabriels.CRM.BusinessLayer.ListingSearch;
 using Gabriels.CRM.BusinessLayer.ListingSearchFilters;

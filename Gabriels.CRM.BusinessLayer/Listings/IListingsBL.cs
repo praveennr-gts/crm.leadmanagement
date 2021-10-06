@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.Common.Interceptors.Setup;
+using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
@@ -12,8 +13,6 @@ using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
-	using Gabriels.CRM.Common.Entities.Enums;
-
 	[Intercept(InterceptorService.Security)]
 	public interface IListingsBL
 	{
@@ -31,9 +30,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		Task<Tuple<List<PocketListing>, int>> GetPocketListingsAsync(int recordsFrom, int recordsTo,
 			string showActive, string searchTerm, string orderBy, bool orderAscending);
 
-		Task<PocketListing> GetPocketListingByIdAsync(int idListing, int idAppUserContext = -1);
-
-		Task<IEnumerable<ListingExpenseCategory>> GetListingExpenseCategoriesByIdWebsiteAsync(int idWebsite);
+		Task<PocketListing> GetPocketListingByIdAsync(int idListing, int idAppUserContext = -1);		
 
 		Task<int> AddRemoveListingForCrossMarketingAsync(string idListing, bool isSharedGlobally, IEnumerable<IntValue> idAppUsers, string notificationData);
 
@@ -82,8 +79,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<IEnumerable<String>> GetListingIdAgentsSharedAsync(string idListing);
 
-		Task<bool> EnhanceListingAsync(string idListing, string ipAddress, IEnumerable<TypeMultimedia> multimedia, string commentsLong);
-
+		Task<bool> EnhanceListingAsync(string idListing, string ipAddress, IEnumerable<TypeMultimedia> multimedia, string commentsLong);		
+		
 		Task<RecordData> GetRecordsByIdsAsync(string idRecord);
 	}
 }

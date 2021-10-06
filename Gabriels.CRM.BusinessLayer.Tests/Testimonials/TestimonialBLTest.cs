@@ -1,5 +1,7 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Testimonials;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Testimonials;
 using Gabriels.CRM.DataAccessLayerContracts.Testimonials;
 using Moq;
@@ -15,13 +17,17 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Testimonials
 		public TestimonialBL testimonialBL;
 		public Mock<Context> context;
 		public Mock<ITestimonialDAL> testimonialDAL;
+		public Mock<IApplicationUserProvider> appUserProvider;
+		public Mock<ITimeZoneBL> timezoneBL;
 
 		[SetUp]
 		public void Setup()
 		{
 			testimonialDAL = new Mock<ITestimonialDAL>();
 			context = new Mock<Context>();
-			testimonialBL = new TestimonialBL(testimonialDAL.Object);
+			appUserProvider = new Mock<IApplicationUserProvider>();
+			timezoneBL = new Mock<ITimeZoneBL>();
+			testimonialBL = new TestimonialBL(testimonialDAL.Object, appUserProvider.Object, timezoneBL.Object);
 		}
 
 		[Test]

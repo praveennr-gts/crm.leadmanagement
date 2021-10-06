@@ -23,13 +23,19 @@ BEGIN
 			WHERE StripeSessionId = @StripeSessionId
 			)
 		AND NOT EXISTS (
-			SELECT TOP 1 1
-			FROM Payments_Logs
-			WHERE IdAppuser = @IdAppUser
-				AND @IdPaymentType <> 3
-				AND IdPaymentType = @IdPaymentType
-				AND ISNULL(PaymentStatus, '') = 'paid'
-			)
+				SELECT TOP 1 1
+				FROM Payments_Logs a
+					INNER JOIN Configuration_PaymentTypes b 
+						ON a.IdPaymentType = b.IdPaymentType
+				WHERE IdAppUser = @IdAppUser
+					AND a.IdPaymentType = @IdPaymentType
+					AND b.PaymentType IN (
+						'AgentWebsite'
+						,'FullVelocity')
+					AND (PaymentStatus = 'paid'
+						OR (PaymentStatus = 'canceled'
+							AND SubscriptionEndDate > GETDATE()))
+				)
 	BEGIN
 		INSERT INTO Payments_Logs (
 			IdAppUser

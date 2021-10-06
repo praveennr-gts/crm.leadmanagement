@@ -688,7 +688,7 @@ BEGIN
 		AND IdAccountGroup = 483
 
 	UPDATE Cache_ParentAccounts_IN
-	SET AccountLogo = 'https://s3.amazonaws.com/xcelerate.media/%5B7b4e8b76-67d4-49a1-9c21-f4874f849acb%5DVenture_Google.jpg'
+	SET AccountLogo = 'https://s3.amazonaws.com/gabriels-velocity.media/%5B7b4e8b76-67d4-49a1-9c21-f4874f849acb%5DVenture_Google.jpg'
 		,PrimaryContactEmail = 'info@venturesir.com'
 		,PrimaryContactPhone1 = '925.359.9600'
 	WHERE IdWebSite = 470
@@ -734,7 +734,7 @@ BEGIN
 	SET Primarycontactemail = 'info@christiesrealestate.com'
 		,PrimaryContactPhone1 = '212 468 7182'
 		,localsiteURL = 'www.christiesrealestate.com'
-		,AccountLogo = 'https://s3.amazonaws.com/xcelerate.xcelerate-us/logos/custom/Cire/CIRE-logo-black-background-300x300.jpg'
+		,AccountLogo = 'https://s3.amazonaws.com/gabriels-velocity.xcelerate-us/logos/custom/Cire/CIRE-logo-black-background-300x300.jpg'
 	WHERE ClientIdWebSite = 170
 		AND IdAccount = 170
 		AND IdAccountGroup = 170
@@ -743,7 +743,7 @@ BEGIN
 	SET Primarycontactemail = 'info@christiesrennj.com'
 		,PrimaryContactPhone1 = '201-962-9553'
 		,localsiteURL = 'christiesrennj.com'
-		,AccountLogo = 'https://s3.amazonaws.com/xcelerate.xcelerate-us/logos/custom/Cire/CIRE-NNJ-logo-black-background-300x300.jpg'
+		,AccountLogo = 'https://s3.amazonaws.com/gabriels-velocity.xcelerate-us/logos/custom/Cire/CIRE-NNJ-logo-black-background-300x300.jpg'
 	WHERE ClientIdWebSite = 607
 		AND IdAccount = 83822
 		AND IdAccountGroup = 170
@@ -752,7 +752,7 @@ BEGIN
 	SET Primarycontactemail = 'info@christiesrehudsonvalley.com'
 		,PrimaryContactPhone1 = '845 205 3521'
 		,localsiteURL = 'christiesrehudsonvalley.com'
-		,AccountLogo = 'https://s3.amazonaws.com/xcelerate.xcelerate-us/logos/custom/Cire/CIRE-Westchester-logo-black-background-300x300.jpg'
+		,AccountLogo = 'https://s3.amazonaws.com/gabriels-velocity.xcelerate-us/logos/custom/Cire/CIRE-Westchester-logo-black-background-300x300.jpg'
 	WHERE ClientIdWebSite = 600
 		AND IdAccount = 83772
 		AND IdAccountGroup = 170
@@ -761,7 +761,7 @@ BEGIN
 	SET Primarycontactemail = 'info@christiesrealestateseattle.com'
 		,PrimaryContactPhone1 = '845 205 3521'
 		,localsiteURL = 'christiesrealestateseattle.com'
-		,AccountLogo = 'https://s3.amazonaws.com/xcelerate.xcelerate-us/logos/custom/Cire/CIRE-Seattle-logo-black-background-300x300.jpg'
+		,AccountLogo = 'https://s3.amazonaws.com/gabriels-velocity.xcelerate-us/logos/custom/Cire/CIRE-Seattle-logo-black-background-300x300.jpg'
 	WHERE ClientIdWebSite = 617
 		AND IdAccount = 83872
 		AND IdAccountGroup = 170

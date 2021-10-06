@@ -156,7 +156,7 @@ BEGIN
 			,ValidationStatus = a.ValidationStatus
 			,CNT = COUNT(*)
 			,LastDateValidated = MAX(a.DateValidated)
-			,DateSent = a.DateSent
+			,''
 		FROM dbo.CampaignEmail a WITH (NOLOCK)
 		INNER JOIN dbo.Campaign b WITH (NOLOCK) ON a.IdCampaign = b.IdCampaign
 		INNER JOIN #T1 bb ON b.IdCampaign = bb.IdCampaign
@@ -201,7 +201,6 @@ BEGIN
 				)
 		GROUP BY a.IdCampaign
 			,a.ValidationStatus
-			,a.DateSent
 	END
 
 	IF @IdCampaignType = 1000
@@ -361,15 +360,15 @@ BEGIN
 		LEFT JOIN dbo.Lead b WITH (NOLOCK) ON cl.IdLead = b.IdLead
 		LEFT JOIN dbo.Contact ct WITH (NOLOCK) ON b.IdContact = ct.IdContact
 		LEFT JOIN #T c ON a.IdCampaign = c.IdCampaign
-			AND c.ValidationStatus = 0 AND ISNULL(c.DateSent,'') <> ''
+			AND c.ValidationStatus = 0
 		LEFT JOIN #T d ON a.IdCampaign = d.IdCampaign
-			AND d.ValidationStatus = 1 AND ISNULL(c.DateSent,'') <> ''
+			AND d.ValidationStatus = 1
 		LEFT JOIN #T e ON a.IdCampaign = e.IdCampaign
-			AND e.ValidationStatus = - 1 AND ISNULL(c.DateSent,'') <> ''
+			AND e.ValidationStatus = - 1
 		LEFT JOIN #T f ON a.IdCampaign = f.IdCampaign
-			AND f.ValidationStatus = 10 AND ISNULL(c.DateSent,'') <> ''
+			AND f.ValidationStatus = 10
 		LEFT JOIN #T h ON a.IdCampaign = h.IdCampaign
-			AND h.ValidationStatus = - 100 AND ISNULL(c.DateSent,'') <> ''
+			AND h.ValidationStatus = - 100
 		LEFT JOIN dbo.vw_AppUser_AppUserContexts AUP WITH (NOLOCK) ON a.IdAppUser = AUP.IdAppuser
 		LEFT JOIN ContactSecondaryOwners CS WITH (NOLOCK) ON CS.IdContact = ct.IdContact
 			AND @IsSecondaryOwners = 1
@@ -434,9 +433,16 @@ BEGIN
 				,EmailClicked = ISNULL(e.CNT, 0)
 				,EmailUnsubscribed = ISNULL(f.CNT, 0)
 				,ProcessStatus = CASE 
-					WHEN (C.IdCampaign IS NOT NULL AND EXISTS (SELECT TOP 1 1 FROM Queue_Email with(nolock) WHERE Idcampaign = qd.Idcampaign AND RequiresReview = 1))
+					WHEN (a.IdCampaign IS NOT NULL AND EXISTS (
+					SELECT TOP 1 1
+						FROM Queue_Email a WITH (NOLOCK)
+						INNER JOIN CampaignEmail b WITH (NOLOCK)
+						ON a.IdCampaignEmail = b.IdCampaignEmail
+						WHERE b.Idcampaign = C.Idcampaign
+							AND RequiresReview = 1
+					))
 					THEN @PartialProcessStatus 
-					WHEN (Qd.ProcessStatus = 1 AND C.IdCampaign IS NOT NULL AND 
+					WHEN (Qd.ProcessStatus = 1 AND a.IdCampaign IS NOT NULL AND 
 					EXISTS (SELECT TOP 1 1 FROM dbo.CampaignEmail with(nolock) WHERE Idcampaign = qd.Idcampaign AND ISNULL(DateSent,'') = '')) 
 					THEN @InProgressStatus
 					ELSE qd.ProcessStatus

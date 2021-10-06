@@ -91,7 +91,7 @@ namespace Gabriels.CRM.DataAccessLayer.Campaign
 			});
 		}
 
-		public async Task<int> UpdateCampaignStatusAsync(int idCampaign, int idAppUserContext, bool status)
+		public async Task<int> UpdateCampaignStatusAsync(int idCampaign, string status, int idAppUserContext)
 		{
 			return await ExecuteAsync("usp_CRM_UpdateCampaign", new
 			{
@@ -112,7 +112,7 @@ namespace Gabriels.CRM.DataAccessLayer.Campaign
 			return result;
 		}
 
-		public async Task<Tuple<IEnumerable<MassEmailCampaignInfo>, int>> GetMassEmailCampaignAsync(int idAppUserContext, int idCampaignType, int recordsFrom, int recordsTo, string showActive, string searchTerm, string orderBy, bool orderAscending)
+		public async Task<Tuple<IEnumerable<MassEmailCampaignInfo>, int>> GetMassEmailCampaignAsync(int recordsFrom, int recordsTo, string showActive, string searchTerm, string orderBy, bool orderAscending, int idAppUserContext, int idCampaignType)
 		{
 			var resultSets = await QueryMultipleAsync<MassEmailCampaignInfo, int>("usp_CRM_GetCampaigns", 
 				new {
@@ -139,7 +139,7 @@ namespace Gabriels.CRM.DataAccessLayer.Campaign
 				});
 		}
 
-		public async Task<ListingSearchCampaignInfo> GetListingSearchByIdAsync(int idAppUserContext, int idCampaign)
+		public async Task<ListingSearchCampaignInfo> GetListingSearchByIdAsync(int idCampaign, int idAppUserContext)
 		{
 			return await QueryFirstOrDefaultAsync<ListingSearchCampaignInfo>("usp_CRM_GetCampaignById", new
 			{
@@ -177,7 +177,7 @@ namespace Gabriels.CRM.DataAccessLayer.Campaign
 			});
 		}
 
-		public async Task<int> AddDripMarketingCampaignAsync(int idAppUserContext,int idContact, int idDripMarketingWorkflow,string createdby, string startDate, string idListing, int idCampaignType, string idAgent)
+		public async Task<int> AddDripMarketingCampaignAsync(int idContact, int idDripMarketingWorkflow, DateTime? startDate, string idListing, int idCampaignType, string idAgent, int idAppUserContext, string createdby)
 		{
 			return await ExecuteAsync("usp_CRM_CreateCampaign_DripMarketing", new
 			{
@@ -192,7 +192,7 @@ namespace Gabriels.CRM.DataAccessLayer.Campaign
 			});
 		}
 
-		public async Task<int> AddMassEmailCampaignAsync(int idAppUserContext,string campaignName, string createdby,int idAccountGroup,int idEmailTemplate, string previewEmailHtml, string previewEmailSubject, bool postToYapmo)
+		public async Task<int> AddMassEmailCampaignAsync(string campaignName,int idEmailTemplate, string previewEmailHtml, string previewEmailSubject, bool postToYapmo, int idAppUserContext, string createdby, int idAccountGroup)
 		{
 			var campaign = await QueryFirstOrDefaultAsync<CampaignInfo>("usp_CRM_CreateCampaign_MassEmail", new
 			{
@@ -208,7 +208,7 @@ namespace Gabriels.CRM.DataAccessLayer.Campaign
 			return campaign.IdCampaign;
 		}
 
-		public async Task<CampaignReciepientGroupsInfo> GetMassEmailRecipientGroupsAsync(int idAppUserContext, int idCampaign)
+		public async Task<CampaignReciepientGroupsInfo> GetMassEmailRecipientGroupsAsync(int idCampaign, int idAppUserContext)
 		{
 			return await QueryFirstOrDefaultAsync<CampaignReciepientGroupsInfo>("usp_CRM_GetCampaignMassEmailById", new
 			{

@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.BusinessLayer.Files;
+﻿using Gabriels.CRM.BusinessLayer.Configuration;
+using Gabriels.CRM.BusinessLayer.Files;
 using Gabriels.CRM.LeadManagement;
 using System;
 using System.Collections.Generic;
@@ -74,8 +75,9 @@ namespace LeadManagement.ajax
 						Status = true,
 						Data = new
 						{
-							files, tags,
-							root = currentUser.Website.WebsiteDisplayName + " Documents"
+							files,
+							tags,
+							root = ConfigurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableSignUp, currentUser.Configuration) ? "My Documents" : currentUser.Website.WebsiteDisplayName + " Documents"
 						}
 					};
 				}

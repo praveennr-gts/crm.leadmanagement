@@ -26,15 +26,15 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Campaigns
 
 		Task<int> UpdateDripEmailStatusAsync(int idDripEmail, int processStatus);
 
-		Task<int> UpdateCampaignStatusAsync(int idCampaign, int idAppUserContext, bool status);
+		Task<int> UpdateCampaignStatusAsync(int idCampaign, string status, int idAppUserContext);
 
 		Task<IEnumerable<ListingSearchCampaignInfo>> GetListingSearchesAsync(int idAppUserContext, int idCampaignType);
 
-		Task<Tuple<IEnumerable<MassEmailCampaignInfo>, int>> GetMassEmailCampaignAsync(int idAppUserContext, int idCampaignType, int recordsFrom, int recordsTo, string showActive, string searchTerm, string orderBy, bool orderAscending);
+		Task<Tuple<IEnumerable<MassEmailCampaignInfo>, int>> GetMassEmailCampaignAsync(int recordsFrom, int recordsTo, string showActive, string searchTerm, string orderBy, bool orderAscending, int idAppUserContext, int idCampaignType);
 
 		Task<IEnumerable<DripMarketingCampaignInfo>> GetDripMarketingCampaignsAsync(int idAppUserContext, int idCampaignType);
 
-		Task<ListingSearchCampaignInfo> GetListingSearchByIdAsync(int idAppUserContext, int idCampaign);
+		Task<ListingSearchCampaignInfo> GetListingSearchByIdAsync(int idCampaign, int idAppUserContext);
 
 		Task<IEnumerable<CampaignEmailInfo>> GetCampaignEmailsAsync(int idCampaign, int idContact);
 
@@ -43,10 +43,10 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Campaigns
 		Task<int> UpdateDripMarketingCampaignAsync(int idDripEmail, string subject, string body,
 			string processStatus);
 
-		Task<int> AddDripMarketingCampaignAsync(int idAppUserContext, int idContact, int idDripMarketingWorkflow, string createdby, string startDate, string idListing, int idCampaignType, string idAgent);
+		Task<int> AddDripMarketingCampaignAsync(int idContact, int idDripMarketingWorkflow, DateTime? startDate, string idListing, int idCampaignType, string idAgent, int idAppUserContext, string createdby);
 
-		Task<int> AddMassEmailCampaignAsync(int idAppUserContext, string campaignName, string createdby, int idAccountGroup, int idEmailTemplate, string previewEmailHtml, string previewEmailSubject, bool postToYapmo);
+		Task<int> AddMassEmailCampaignAsync(string campaignName, int idEmailTemplate, string previewEmailHtml, string previewEmailSubject, bool postToYapmo, int idAppUserContext, string createdby, int idAccountGroup);
 
-		Task<CampaignReciepientGroupsInfo> GetMassEmailRecipientGroupsAsync(int idAppUserContext, int idCampaign);
+		Task<CampaignReciepientGroupsInfo> GetMassEmailRecipientGroupsAsync(int idCampaign, int idAppUserContext);
 	}
 }

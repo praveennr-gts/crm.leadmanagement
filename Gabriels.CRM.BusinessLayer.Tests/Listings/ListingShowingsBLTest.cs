@@ -29,7 +29,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 			listingShowingsDAL.Setup(dal => dal.GetShowingsAsync(It.IsAny<string>()))
-				.Returns(Task.FromResult<IEnumerable<ShowingInfo>>(new List<ShowingInfo>()));
+				.Returns(Task.FromResult<IEnumerable<ListingShowingInfo>>(new List<ListingShowingInfo>()));
 
 			//Act
 			var listingShowingsBL = new ListingShowingsBL(listingShowingsDAL.Object, timeZone.Object,
@@ -53,7 +53,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 			listingShowingsDAL.Setup(dal => dal.GetAllShowingsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>()))
-				.Returns(Task.FromResult<IEnumerable<ShowingInfo>>(new List<ShowingInfo>()));
+				.Returns(Task.FromResult<IEnumerable<ListingShowingInfo>>(new List<ListingShowingInfo>()));
 
 			//Act
 			var listingShowingsBL = new ListingShowingsBL(listingShowingsDAL.Object, timeZone.Object,
