@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_GetAgentsDetailsByIds] @IdWebsite INT
+CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_GetAgentsDetailsByIds] @IdWebsite INT
 	,@IdAgents NVarCharTVP READONLY
 AS
 BEGIN
@@ -59,19 +56,21 @@ BEGIN
 			ELSE a.AgentPhoto
 			END
 		,AgentPhonePrimary = CASE 
-			WHEN ISNULL(b.ContactMobile, '') <> ''
-				THEN b.ContactMobile
+			WHEN a.IdAccountGroup = 618
+				THEN ISNULL(b.ContactMobile, a.AgentPhonePrimary)
 			ELSE a.AgentPhonePrimary
 			END
 		,AgentPhoneOffice = CASE 
-			WHEN ISNULL(AUP.OfficePhone, '') <> ''
-				THEN AUP.OfficePhone
+			WHEN a.IdAccountGroup = 618
+				THEN ISNULL(AUP.OfficePhone, a.AgentPhoneOffice)
 			ELSE a.AgentPhoneOffice
 			END
 		,AgentPhoneMobile = CASE 
 			WHEN ISNULL(AUP.MobilePhone, '') <> ''
+				AND a.IdAccountGroup = 618
 				THEN AUP.MobilePhone
 			WHEN ISNULL(b.ContactMobile, '') <> ''
+				AND a.IdAccountGroup <> 618
 				THEN b.ContactMobile
 			ELSE a.AgentPhoneMobile
 			END
@@ -146,7 +145,7 @@ BEGIN
 		AND a.IdAccount = b.IdAccount
 		AND a.IdAccountGroup = b.IdAccountGroup
 		AND b.Active = 'Y'
-	--AND b.DefaultContext = 1
+	--AND b.DefaultContext = 1  
 	LEFT JOIN dbo.AppUser_ProfileInfo API WITH (NOLOCK) ON b.IdAppUser = API.IdAppUser
 	LEFT JOIN [dbo].AgentDesignation AD WITH (NOLOCK) ON a.IdAgent = AD.IdAgent
 	LEFT JOIN dbo.Configuration_AgentData adc WITH (NOLOCK) ON a.IdWebsite = adc.IdWebsite
@@ -163,6 +162,7 @@ BEGIN
 			)
 	ORDER BY a.AgentNameFirst
 END
+
 GO
 
 GRANT EXEC
