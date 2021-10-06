@@ -75,15 +75,6 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	SELECT @Address1 = Address1
-		,@Address2 = Address2
-		,@Country = Country
-		,@State = [State]
-		,@City = City
-		,@Zip = Zip
-	FROM AppUser_Addresses
-	WHERE IdAppUser = @IdAppUser
-
 	IF @TemplateHeaderLogo IS NULL
 		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
 		FROM Configuration_Region_Feature
@@ -217,7 +208,7 @@ BEGIN
 		AND a.IdAccount = b.IdAccount
 		AND a.IdWebsite = b.ClientIdWebSite
 	WHERE b.IdWebsite = @IdWebsite
-	
+
 	SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(Address1 + ',<br/>', '') + ISNULL(' ' + Address2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(City + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.[State] + ' ', '')) + ISNULL(Zip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')
 		,@Address1 = Address1
 		,@Address2 = Address2
@@ -225,7 +216,7 @@ BEGIN
 	LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.[State] = Us.[state]
 	WHERE IdAppUser = @IdAppUser
 
-	IF ISNULL(@AgentAddressHTML,'') = ''
+	IF ISNULL(@AgentAddressHTML, '') = ''
 	BEGIN
 		SELECT @AgentAddressHTML = CASE 
 				WHEN @PrimaryIdAccount = 82278
@@ -239,7 +230,7 @@ BEGIN
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = @IdAccount
 	END
-	ELSE IF ISNULL(@AgentAddressHTML,'') = ''
+	ELSE IF ISNULL(@AgentAddressHTML, '') = ''
 	BEGIN
 		SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(BrokerAddress1 + ',<br/>', '') + ISNULL(' ' + BrokerAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(BrokerAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.BrokerAddressState + ' ', '')) + ISNULL(BrokerAddressZip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')
 			,@Address1 = BrokerAddress1
@@ -434,8 +425,8 @@ BEGIN
 		,[Year] = DATEPART(YYYY, GETDATE())
 		,Disclaimer = @Disclaimer
 		,IsEmailSESVerfied = ap.IsEmailSESVerfied
-		,Address1 = ISNULL(@Address1,'')
-		,Address2 = ISNULL(@Address2,'')
+		,Address1 = ISNULL(@Address1, '')
+		,Address2 = ISNULL(@Address2, '')
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN @IdContacts X ON a.IdContact = x.value
 	LEFT JOIN @Cache_Agent_Drip b ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL      
