@@ -1,0 +1,10 @@
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'PrintDocuments'
+			AND COLUMN_NAME = 'SocialMediaShareImageUrl'
+		)
+BEGIN
+	ALTER TABLE PrintDocuments ADD SocialMediaShareImageUrl VARCHAR(500)
+END
+GO
