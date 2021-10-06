@@ -159,6 +159,7 @@ BEGIN
 	END
 
 	IF @IdAccountGroup = 170
+	    AND @IdWebsite = 170
 		AND @IdAccount IN (
 			83985
 			,83946
@@ -178,6 +179,8 @@ BEGIN
 			,78203
 			,78202
 			,78230
+			,83987
+			,82163
 			)
 	BEGIN
 		SELECT @IdRole =IdRole
