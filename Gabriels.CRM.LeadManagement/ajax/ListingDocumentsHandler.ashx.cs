@@ -54,7 +54,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var orderBy = ActionParameters.GetString("orderBy");
 					var orderAscending = ActionParameters.GetBoolOrNull("orderAscending") ?? false;
 					var searchTerm = ActionParameters.GetString("searchTerm");
-					var listingDocuments = await ListingDocumentsBL.GetListingDocumentsAsync(idListing, idDocumentType, recordsFrom, recordsTo, orderBy, orderAscending, searchTerm);
+					var returnListingMarketingTemplates = ActionParameters.GetBoolOrNull("isListingMarketing") ?? false;
+					var listingDocuments = await ListingDocumentsBL.GetListingDocumentsAsync(idListing, idDocumentType, recordsFrom, recordsTo, orderBy, orderAscending, searchTerm, returnListingMarketingTemplates);
 
 					return new ProcessActionResult
 					{
@@ -92,13 +93,14 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case UpdateListingDocument:
 				{
-					status = ListingDocumentController.UpdateListingDocument(
+					status = await ListingDocumentsBL.UpdateListingDocumentAsync(
 						ActionParameters.GetInt("IdDocument"),
 						ActionParameters.GetString("IdDocumentTemplate"),
 						ActionParameters.GetInt("IdDocumentType"),
 						ActionParameters.GetString("DocumentName"),
 						ActionParameters.GetString("DocumentContent"),
-						ActionParameters.GetString("DocumentMetaData"));
+						ActionParameters.GetString("DocumentMetaData"),
+						ActionParameters.GetString("SocialMediaShareImageUrl"));
 					return new ProcessActionResult
 					{
 						Status = status,
@@ -110,7 +112,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case DeleteListingDocument:
 				{
-					status = ListingDocumentController.DeleteListingDocument(ActionParameters.GetInt("IdDocument"));
+					status = await ListingDocumentsBL.DeleteListingDocumentAsync(ActionParameters.GetInt("IdDocument"));
 					return new ProcessActionResult
 					{
 						Status = status,
@@ -150,7 +152,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case GetListingDocumentTypes:
 				{
-					var listingDocumentTypes = ListingDocumentController.GetListingDocumentTypes();
+					var listingDocumentTypes = await ListingDocumentsBL.GetListingDocumentTypesAsync();
 					return new ProcessActionResult
 					{
 						Status = true,
@@ -180,13 +182,14 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case AddListingDocument:
 				{
-					var idListingDocument = ListingDocumentController.AddListingDocument(
+					var idListingDocument = await ListingDocumentsBL.AddListingDocumentAsync(
 						ActionParameters.GetString("IdListing"),
 						ActionParameters.GetString("IdDocumentTemplate"),
 						ActionParameters.GetInt("IdDocumentType"),
 						ActionParameters.GetString("DocumentName"),
 						ActionParameters.GetString("DocumentContent"),
-						ActionParameters.GetString("DocumentMetaData"));
+						ActionParameters.GetString("DocumentMetaData"),
+						ActionParameters.GetString("SocialMediaShareImageUrl"));
 
 					if (idListingDocument > 0)
 					{

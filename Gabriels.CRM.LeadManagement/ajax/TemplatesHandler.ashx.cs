@@ -40,9 +40,7 @@ namespace LeadManagement.ajax
 		private const string UpdateEmailTemplate = "UpdateTemplate2";
 		private const string DeleteEmailTemplate = "DeleteTemplate2";
 
-		internal const string Detail = "Detail";
-		private const string AddEventTemplateAssociation = "AddEventTemplateAssociation";
-		private const string GetEventTemplateAssociations = "GetEventTemplateAssociations";
+		internal const string Detail = "Detail";		
 		private const string GetEmailTemplateGroups = "GetEmailTemplateGroups";
 		private const string MoveEmailTemplateGroup = "MoveEmailTemplateGroup";
 		private const string GetEmailTemplateListingSection = "GetEmailTemplateListingSection";
@@ -506,50 +504,17 @@ namespace LeadManagement.ajax
 
 				case DeleteEmailTemplate:
 					{
-						status = TemplateController.DeleteTemplate(ActionParameters.GetInt("IdEmailTemplate"));
+						var result = await TemplatesBL.DeleteEmailTemplateAsync(ActionParameters.GetInt("IdEmailTemplate"));
 						return new ProcessActionResult
 						{
-							Status = status,
-							Message = status ? "Template has been deleted" : "Error deleting Template"
+							Status = result > 0,
+							Message = result > 0 ? "Template has been deleted" : "Error deleting Template"
 						};
-					}
-
-				case AddEventTemplateAssociation:
-					{
-						var eventTypeAssociations = (List<EventTemplateAssociation>)ActionParameters.GetJSONParsed(
-							"associations", typeof(List<EventTemplateAssociation>));
-						var allStatus = true;
-
-						foreach (var eAss in eventTypeAssociations)
-						{
-							if (!TemplateController.AddEventTemplateAssociation(eAss.IdEventType, eAss.IdEmailTemplate))
-							{
-								allStatus = false;
-							}
-						}
-
-						status = allStatus;
-						return new ProcessActionResult
-						{
-							Status = status,
-							Message = status ? string.Empty : "Error adding event template association",
-							Data = null
-						};
-					}
-
-				case GetEventTemplateAssociations:
-					{
-						List<EventTemplateAssociation> associations = TemplateController.GetEventTemplateAssociations();
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = new { associations }
-						};
-					}
+					}				
 
 				case GetEmailTemplateGroups:
 					{
-						var templateGroups = TemplateController.GetEmailTemplateGroups();
+						var templateGroups = await TemplatesBL.GetEmailTemplateGroupsAsync();
 						return new ProcessActionResult
 						{
 							Status = true,
@@ -559,7 +524,7 @@ namespace LeadManagement.ajax
 
 				case MoveEmailTemplateGroup:
 					{
-						status = TemplateController.MoveEmailTemplateGroup(
+						status = await TemplatesBL.MoveEmailTemplateGroupAsync(
 							ActionParameters.GetString("IdEmailTemplates"),
 							ActionParameters.GetInt("IdEmailTemplateGroup"));
 						return new ProcessActionResult
@@ -574,7 +539,7 @@ namespace LeadManagement.ajax
 						return new ProcessActionResult
 						{
 							Status = true,
-							Data = TemplateController.GetEmailTemplateListingSection()
+							Data = await TemplatesBL.GetEmailTemplateListingSectionAsync()
 						};
 					}
 

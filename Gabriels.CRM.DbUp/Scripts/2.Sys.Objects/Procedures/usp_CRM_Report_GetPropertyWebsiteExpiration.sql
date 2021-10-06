@@ -4,18 +4,14 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_Report_GetPropertyWebsiteExpiration') IS NOT NULL
-	DROP PROCEDURE usp_CRM_Report_GetPropertyWebsiteExpiration
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_Report_GetPropertyWebsiteExpiration]
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_Report_GetPropertyWebsiteExpiration]
 
 AS
 
 BEGIN
 
 	DECLARE @FromAddress VARCHAR(4000) = 'Xcelerate CRM <gts.xcelerate@gmail.com>',
-			@ToAddress VARCHAR(4000) = ISNULL(dbo.udf_CRM_GetEnvironmentVariable('InternalEmailAlertRecipients'),'praveen@gabriels.net,ragul@gabriels.net,ramkumar@gabriels.net,vinoth@gabriels.net'),
+			@ToAddress VARCHAR(4000) = ISNULL(dbo.udf_CRM_GetEnvironmentVariable('InternalEmailAlertRecipients'),'crm_db_team@gabriels.net'),
 			@CCAddress VARCHAR(4000) = 'gts.xcelerate@gmail.com',
 			@Subject VARCHAR(200) = '[' + DB_NAME() + '] Weekly Report - Property Website Expiration',
 			@Body NVARCHAR(MAX) = '',
@@ -73,7 +69,7 @@ BEGIN
 <tr>
 <td style="padding-bottom: 16px;padding-left: 16px;padding-right: 16px;border-collapse: collapse;font-family: Arial, Helvetica, sans-serif;width: 512px;background-color: #235daa;"><table style="border-collapse: collapse;">
 <tr>
-<td style="font-family: Arial, Helvetica, sans-serif;height: 48px;text-align: left;font-weight: bold;color: #ffffff;"><a href="#" style="display: inline-block;font-family: Arial, Helvetica, sans-serif;color: #ffffff;height: 48px;text-align: left;font-size: 18px;font-weight: bold;"><img src="https://s3.amazonaws.com/xcelerate.xcelerate-us/logos/dark/Xcelerate.png" width="200" height="48" alt="Xcelerate CRM" style="height: 48px;width: 200px;;-ms-interpolation-mode: bicubic;display: block;vertical-align: top;"></a></td>
+<td style="font-family: Arial, Helvetica, sans-serif;height: 48px;text-align: left;font-weight: bold;color: #ffffff;"><a href="#" style="display: inline-block;font-family: Arial, Helvetica, sans-serif;color: #ffffff;height: 48px;text-align: left;font-size: 18px;font-weight: bold;"><img src="https://s3.amazonaws.com/gabriels-velocity.xcelerate-us/logos/dark/Xcelerate.png" width="200" height="48" alt="Xcelerate CRM" style="height: 48px;width: 200px;;-ms-interpolation-mode: bicubic;display: block;vertical-align: top;"></a></td>
 </tr>
 </table></td>
 </tr>
@@ -167,7 +163,7 @@ BEGIN
 <tr>
 <td style="padding-bottom: 16px;padding-left: 16px;padding-right: 16px;border-collapse: collapse;font-family: Arial, Helvetica, sans-serif;width: 512px;background-color: #235daa;"><table style="border-collapse: collapse;">
 <tr>
-<td style="font-family: Arial, Helvetica, sans-serif;height: 48px;text-align: left;font-weight: bold;color: #ffffff;"><a href="#" style="display: inline-block;font-family: Arial, Helvetica, sans-serif;color: #ffffff;height: 48px;text-align: left;font-size: 18px;font-weight: bold;"><img src="https://s3.amazonaws.com/xcelerate.xcelerate-us/logos/dark/Xcelerate.png" width="200" height="48" alt="Xcelerate CRM" style="height: 48px;width: 200px;;-ms-interpolation-mode: bicubic;display: block;vertical-align: top;"></a></td>
+<td style="font-family: Arial, Helvetica, sans-serif;height: 48px;text-align: left;font-weight: bold;color: #ffffff;"><a href="#" style="display: inline-block;font-family: Arial, Helvetica, sans-serif;color: #ffffff;height: 48px;text-align: left;font-size: 18px;font-weight: bold;"><img src="https://s3.amazonaws.com/gabriels-velocity.xcelerate-us/logos/dark/Xcelerate.png" width="200" height="48" alt="Xcelerate CRM" style="height: 48px;width: 200px;;-ms-interpolation-mode: bicubic;display: block;vertical-align: top;"></a></td>
 </tr>
 </table></td>
 </tr>
@@ -236,7 +232,7 @@ BEGIN
 		)
 		VALUES
 		(
-		@FromAddress, '', @ToAddress, @CCAddress, 'praveen@gabriels.net,ragul@gabriels.net,ramkumar@gabriels.net,vinoth@gabriels.net', @Subject, @Body, '', '', GETDATE(), 100
+		@FromAddress, '', @ToAddress, @CCAddress, 'crm_db_team@gabriels.net', @Subject, @Body, '', '', GETDATE(), 100
 		)
 		
 		
@@ -255,7 +251,7 @@ BEGIN
 <tr>
 <td style="padding-bottom: 16px;padding-left: 16px;padding-right: 16px;border-collapse: collapse;font-family: Arial, Helvetica, sans-serif;width: 512px;background-color: #235daa;"><table style="border-collapse: collapse;">
 <tr>
-<td style="font-family: Arial, Helvetica, sans-serif;height: 48px;text-align: left;font-weight: bold;color: #ffffff;"><a href="#" style="display: inline-block;font-family: Arial, Helvetica, sans-serif;color: #ffffff;height: 48px;text-align: left;font-size: 18px;font-weight: bold;"><img src="https://s3.amazonaws.com/xcelerate.xcelerate-us/logos/dark/Xcelerate.png" width="200" height="48" alt="Xcelerate CRM" style="height: 48px;width: 200px;;-ms-interpolation-mode: bicubic;display: block;vertical-align: top;"></a></td>
+<td style="font-family: Arial, Helvetica, sans-serif;height: 48px;text-align: left;font-weight: bold;color: #ffffff;"><a href="#" style="display: inline-block;font-family: Arial, Helvetica, sans-serif;color: #ffffff;height: 48px;text-align: left;font-size: 18px;font-weight: bold;"><img src="https://s3.amazonaws.com/gabriels-velocity.xcelerate-us/logos/dark/Xcelerate.png" width="200" height="48" alt="Xcelerate CRM" style="height: 48px;width: 200px;;-ms-interpolation-mode: bicubic;display: block;vertical-align: top;"></a></td>
 </tr>
 </table></td>
 </tr>

@@ -1794,12 +1794,15 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 				ELSE
 					SELECT @ContactMobile = CASE 
 							WHEN IdNotificationPreference & 2 = 2
-								THEN ISNULL(ContactMobile, '')
+								THEN ISNULL(ContactMobile, ca.AgentPhonePrimary)
 							ELSE ''
 							END
-					FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
-					WHERE IdAccountGroup = @IdAccountGroup
-						AND IdAgent = @IdAgent
+					FROM dbo.vw_AppUser_AppUserContexts vaa WITH (NOLOCK)
+					INNER JOIN Cache_Agent ca WITH (NOLOCK)
+					ON vaa.IdAccountGroup = ca.IdAccountGroup
+					AND vaa.IdAgent = ca.IdAgent
+					WHERE vaa.IdAccountGroup = @IdAccountGroup
+						AND vaa.IdAgent = @IdAgent
 						AND DefaultContext = 1
 
 				SELECT @IdNotificationPreference = ISNULL(IdNotificationPreference, 0)
@@ -2129,7 +2132,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 	-------------------------------------------------------------------------------------------------------------------------  
 	-- Get IdLead  
 	-------------------------------------------------------------------------------------------------------------------------  
-	SELECT @IdLead AS Result
+	SELECT ISNULL(@IdLead,0) AS Result
 
 	UPDATE SaveLead_Log
 	SET IdLead = @Idlead

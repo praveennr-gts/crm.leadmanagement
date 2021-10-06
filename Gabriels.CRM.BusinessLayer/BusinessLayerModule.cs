@@ -32,7 +32,7 @@ using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.Listings.Expense;
 using Gabriels.CRM.BusinessLayer.Listings.Getters;
 using Gabriels.CRM.BusinessLayer.Listings.Instructions;
-using Gabriels.CRM.BusinessLayer.Listings.MarketingRequest;
+using Gabriels.CRM.BusinessLayer.Listings.MarketingRequests;
 using Gabriels.CRM.BusinessLayer.Listings.Showings;
 using Gabriels.CRM.BusinessLayer.ListingSearch;
 using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
@@ -57,6 +57,7 @@ using Gabriels.CRM.BusinessLayer.SSOUrlProvider;
 using Gabriels.CRM.BusinessLayer.Tags.Getters;
 using Gabriels.CRM.BusinessLayer.Teams;
 using Gabriels.CRM.BusinessLayer.Templates;
+using Gabriels.CRM.BusinessLayer.Testimonials;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BusinessLayer.Users;
 using Gabriels.CRM.BusinessLayer.Views;
@@ -165,6 +166,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<MessageCenterBL>().As<IMessageCenterBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			builder.RegisterType<ServiceProvidersBL>().As<IServiceProvidersBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<TestimonialBL>().As<ITestimonialBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			builder.RegisterType<CustomWidgetBL>().As<ICustomWidgetBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 

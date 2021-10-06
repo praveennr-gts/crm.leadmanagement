@@ -75,5 +75,13 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 		   string additionalData,
 		   string socialMediaShareImageUrl,
 		   string sourceTemplateId);
+
+		Task<int> MoveEmailTemplateGroupAsync(string idEmailTemplates, int idEmailTemplateGroup);
+
+		Task<IEnumerable<TemplateListingSectionInfo>> GetEmailTemplateListingSectionAsync();
+
+		Task<List<KeyValuePair<string, int>>> GetEmailTemplateGroupsAsync(int idAccountGroup, int idAccount, string idAgent);
+
+		Task<int> DeleteEmailTemplateAsync(int idEmailTemplate);
 	}
 }

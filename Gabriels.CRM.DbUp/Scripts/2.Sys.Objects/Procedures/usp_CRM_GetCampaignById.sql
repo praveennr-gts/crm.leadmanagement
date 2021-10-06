@@ -81,6 +81,7 @@ BEGIN
 				,a.IdTemplate
 				,TemplateName = et.Name
 				,a.ScheduleType
+				,Type=@IdCampaignType
 			FROM [ext].[vw_ListingAlert_ListingAlerts] a WITH (NOLOCK)
 			LEFT JOIN [ext].[vw_Campaign_Leads] cl WITH (NOLOCK) ON a.IdCampaign = cl.IdCampaign
 			LEFT JOIN dbo.Lead b ON cl.IdLead = b.IdLead

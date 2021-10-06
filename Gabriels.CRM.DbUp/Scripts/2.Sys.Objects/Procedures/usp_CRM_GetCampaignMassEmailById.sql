@@ -4,18 +4,13 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetCampaignMassEmailById') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetCampaignMassEmailById
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetCampaignMassEmailById] @IdCampaign INT, @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetCampaignMassEmailById] @IdCampaign INT
+	,@IdAppUserContext INT
 AS
 BEGIN
-
-	 
-	
 	DECLARE @EmailSent BIT = 0
-		,@PartialProcessStatus INT 
+		,@PartialProcessStatus INT
+		,@InProgressStatus INT
 		,@IdAccount INT
 		,@IdAccountGroup INT
 		,@IdAgent NVARCHAR(50)
@@ -97,18 +92,26 @@ BEGIN
 			)
 		SET @HasAccess = 1
 
-	SELECT @PartialProcessStatus = IdEmailProcessStatus FROM Configuration_EmailProcessStatus WITH(NOLOCK) WHERE [Name] = 'PartiallySent'
+	SELECT @PartialProcessStatus = IdEmailProcessStatus
+	FROM Configuration_EmailProcessStatus WITH (NOLOCK)
+	WHERE [Name] = 'PartiallySent'
 
-	IF EXISTS(SELECT TOP 1 1 FROM CampaignEmail WITH(NOLOCK) WHERE IdCampaign = @IdCampaign)
-	SET @EmailSent = 1
+	SELECT @InProgressStatus = IdEmailProcessStatus
+	FROM Configuration_EmailProcessStatus WITH (NOLOCK)
+	WHERE [Name] = 'InProgress'
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM CampaignEmail WITH (NOLOCK)
+			WHERE IdCampaign = @IdCampaign
+			)
+		SET @EmailSent = 1
 
 	SELECT c.IdCampaign
-		,IdDripEmail
+		,x.IdDripEmail
 		,IdContacts
 		,IdStatusGroups
-		,
-		--IdTagGroups,
-		CASE 
+		,CASE 
 			WHEN (IdTagGroups LIKE '%[A-Z][a-z]%')
 				THEN IdTagGroups
 			ELSE STUFF((
@@ -120,21 +123,44 @@ BEGIN
 			END AS IdTagGroups
 		,IdLeadTypeGroups
 		,IdContactTypeGroups
-		,CASE WHEN ProcessStatus IN(-1,2) AND @EmailSent = 1 THEN @PartialProcessStatus ELSE ProcessStatus END ProcessStatus
+		,CASE 
+			WHEN (
+					@EmailSent = 1
+					AND C.IdCampaign IS NOT NULL
+					AND EXISTS (
+						SELECT TOP 1 1
+						FROM Queue_Email WITH (NOLOCK)
+						WHERE Idcampaign = C.Idcampaign
+							AND RequiresReview = 1
+						)
+					)
+				THEN @PartialProcessStatus
+			WHEN (
+					x.ProcessStatus = 1
+					AND C.IdCampaign IS NOT NULL
+					AND EXISTS (
+						SELECT TOP 1 1
+						FROM CampaignEmail WITH (NOLOCK)
+						WHERE Idcampaign = x.Idcampaign
+							AND ISNULL(DateSent, '') = ''
+						)
+					)
+				THEN @InProgressStatus
+			ELSE ProcessStatus
+			END ProcessStatus
 		,ISNULL(CONVERT(VARCHAR, ScheduledDateTime, 20), '') AS ScheduledDateTime
 		,c.DateCreated
 		,c.NAME AS CampaignName
 		,cm.PreviewEmailSubject AS CampaignEmailSubject
 		,cm.PublicAccessToken AS CampaignPublicAccessToken
-	FROM dbo.Queue_DripEmail x WITH(NOLOCK)
-	INNER JOIN dbo.Campaign c WITH(NOLOCK) ON x.IdCampaign = c.IdCampaign
-	INNER JOIN dbo.Campaign_MassEmail cm WITH(NOLOCK) ON c.IdCampaign = cm.IdCampaign
+	FROM dbo.Queue_DripEmail x WITH (NOLOCK)
+	INNER JOIN dbo.Campaign c WITH (NOLOCK) ON x.IdCampaign = c.IdCampaign
+	INNER JOIN dbo.Campaign_MassEmail cm WITH (NOLOCK) ON c.IdCampaign = cm.IdCampaign
 	WHERE c.IdCampaign = @IdCampaign
-		AND c.IdCampaignType = 1000 AND @HasAccess = 1 
+		AND c.IdCampaignType = 1000
+		AND @HasAccess = 1
 END
-
 GO
-
 GRANT EXEC
-	ON [dbo].usp_CRM_GetCampaignMassEmailById
-	TO [crm]
+	ON [usp_CRM_GetCampaignMassEmailById]
+	TO CRM

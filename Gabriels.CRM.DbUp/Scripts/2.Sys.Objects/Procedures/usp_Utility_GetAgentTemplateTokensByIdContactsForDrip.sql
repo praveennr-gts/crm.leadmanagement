@@ -75,6 +75,15 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
+	SELECT @Address1 = Address1
+		,@Address2 = Address2
+		,@Country = Country
+		,@State = [State]
+		,@City = City
+		,@Zip = Zip
+	FROM AppUser_Addresses
+	WHERE IdAppUser = @IdAppUser
+
 	IF @TemplateHeaderLogo IS NULL
 		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
 		FROM Configuration_Region_Feature
@@ -208,6 +217,11 @@ BEGIN
 		AND a.IdAccount = b.IdAccount
 		AND a.IdWebsite = b.ClientIdWebSite
 	WHERE b.IdWebsite = @IdWebsite
+	
+	SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(Address1 + ',<br/>', '') + ISNULL(' ' + Address2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(City + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.[State] + ' ', '')) + ISNULL(Zip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')
+	FROM [dbo].AppUser_Addresses c WITH (NOLOCK)
+	LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.[State] = Us.[state]
+	WHERE IdAppUser = @IdAppUser
 
 	SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(Address1 + ',<br/>', '') + ISNULL(' ' + Address2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(City + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.[State] + ' ', '')) + ISNULL(Zip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')
 		,@Address1 = Address1

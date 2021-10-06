@@ -1,17 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.DataAccessLayer.Base;
+﻿using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
-using Gabriels.CRM.DataAccessLayer.Entities.Templates;
 using Gabriels.CRM.DataAccessLayer.Entities.Sharing;
+using Gabriels.CRM.DataAccessLayer.Entities.Templates;
 using Gabriels.CRM.DataAccessLayer.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Sharing;
 using Gabriels.CRM.DataAccessLayerContracts.Templates;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Templates
 {
@@ -155,8 +154,8 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 
 		public async Task<EmailTemplateInfo> GetEmailTemplateByIdAsync(int idEmailTemplate, int idAppUserContext, IEnumerable<StringValueInfo> idAgentsShared)
 		{
-			return await QueryFirstOrDefaultAsync<EmailTemplateInfo>("usp_CRM_GetEmailTemplateById", new 
-			{ 
+			return await QueryFirstOrDefaultAsync<EmailTemplateInfo>("usp_CRM_GetEmailTemplateById", new
+			{
 				IdEmailTemplate = idEmailTemplate,
 				IdAppUserContext = idAppUserContext,
 				IdAgents = (idAgentsShared ?? new List<StringValueInfo>())
@@ -182,8 +181,8 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 
 		public async Task<int> UpdateEmailTemplateAsync(int idEmailTemplate, string name, int? idEmailTemplateGroup, string defaultCC, string defaultBCC, string defaultFrom, string subject, string body, string useTemplateStudio, string additionalData, string socialMediaShareImageUrl, int idAppUserContext, IEnumerable<StringValueInfo> idAgentsShared)
 		{
-			
-			return await ExecuteAsync("usp_CRM_UpdateEmailTemplates", new 
+
+			return await ExecuteAsync("usp_CRM_UpdateEmailTemplates", new
 			{
 				IdEmailTemplate = idEmailTemplate,
 				Name = name,
@@ -217,7 +216,7 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 
 		public async Task<int> AddEmailTemplateAsync(int idAccountGroup,
 			int idAccount,
-			int idAppUser, 
+			int idAppUser,
 			string idAgent,
 			string name,
 			int idEmailTemplateGroup,
@@ -233,7 +232,7 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 			string socialMediaShareImageUrl,
 			string sourceTemplateId)
 		{
-			return await QueryFirstOrDefaultAsync<int>("usp_CRM_CreateEmailTemplates", new 
+			return await QueryFirstOrDefaultAsync<int>("usp_CRM_CreateEmailTemplates", new
 			{
 				IdAccountGroup = idAccountGroup,
 				IdAccount = idAccount,
@@ -253,6 +252,33 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 				SocialMediaShareImageUrl = socialMediaShareImageUrl,
 				SourceTemplateId = sourceTemplateId
 			});
+		}
+
+		public async Task<int> MoveEmailTemplateGroupAsync(string idEmailTemplates, int idEmailTemplateGroup)
+		{
+			return await ExecuteAsync("usp_CRM_MoveEmailTemplateGroup", new { IdEmailTemplates = idEmailTemplates, IdEmailTemplateGroup = idEmailTemplateGroup });
+		}
+
+		public async Task<IEnumerable<TemplateListingSectionInfo>> GetEmailTemplateListingSectionAsync()
+			=> await QueryAsync<TemplateListingSectionInfo>("usp_Listing_GetEmailTemplateListingSection");
+
+		public async Task<List<KeyValuePair<string, int>>> GetEmailTemplateGroupsAsync(int idAccountGroup,
+			int idAccount, string idAgent)
+		{
+			var result = await QueryAsync<EmailTemplateGroupInfo>("usp_CRM_GetEmailTemplateGroup", new
+			{
+				IdAccountGroup = idAccountGroup,
+				IdAccount = idAccount,
+				IdAgent = idAgent
+			});
+			var returnValue = result.Select(item => new KeyValuePair<string, int>(item.Name, item.IdEmailTemplateGroup))
+				.ToList();
+			return returnValue;
+		}
+
+		public async Task<int> DeleteEmailTemplateAsync(int idEmailTemplate)
+		{
+			return await ExecuteAsync("usp_CRM_DeleteEmailTemplate", new {IdEmailTemplate = idEmailTemplate});
 		}
 	}
 }

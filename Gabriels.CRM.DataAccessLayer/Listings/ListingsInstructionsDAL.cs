@@ -14,9 +14,9 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		{
 		}
 
-		public async Task<InstructionsInfo> GetInstructionsAsync(string idListing)
+		public async Task<ListingInstructionsInfo> GetInstructionsAsync(string idListing)
 		{
-			return await QueryFirstOrDefaultAsync<InstructionsInfo>("usp_Listing_GetShowingInstruction", new
+			return await QueryFirstOrDefaultAsync<ListingInstructionsInfo>("usp_Listing_GetShowingInstruction", new
 			{
 				IdListing = idListing
 			});

@@ -63,6 +63,7 @@ BEGIN
 			a.IdAccount = @IdAccount
 			OR @IdAccount = 0
 			)
+		AND d.CodeListingType= 'S'
 
 	SELECT @ActiveListings = Count(*)
 	FROM ListingDetails_MarketPulse MP
@@ -79,6 +80,7 @@ BEGIN
 			4
 			,32
 			)
+		AND MP.CodeListingType= 'S'
 
 	SELECT @ClosedSales = Count(*)
 	FROM Deal a WITH (NOLOCK)
@@ -93,6 +95,7 @@ BEGIN
 			)
 		AND b.ZipCode = @Zipcode
 		AND a.IdDealStatus = 20
+		AND b.CodeListingType= 'S'
 
 	SELECT @PendingSales = Count(*)
 	FROM ListingDetails_MarketPulse MP
@@ -106,6 +109,7 @@ BEGIN
 			)
 		AND ZipCode = @Zipcode
 		AND CodeMarketStatus = 16
+		AND MP.CodeListingType= 'S'
 
 	SELECT @AverageTimeOnMarket = AVG(ISNULL(datediff(d, LoadDate, SoldDate), 0))
 		,@AverageSoldPrice = Avg(ISNULL(Price, 0))
@@ -123,6 +127,7 @@ BEGIN
 		AND SoldDate <> '1900-01-01 00:00:00.000'
 		AND LoadDate <> '1900-01-01 00:00:00.000'
 		AND LoadDate < SoldDate
+		AND MP.CodeListingType= 'S'
 
 	SELECT @AveragePricePerSquareFoot = avg(SquareFeet)
 		,@SquareFeetAvailableListings = count(Idlisting)
@@ -142,6 +147,7 @@ BEGIN
 			FROM Configuration_PropertyType
 			WHERE [Name] LIKE '%land%'
 			)
+		AND MP.CodeListingType= 'S'
 
 	SELECT @BrokerListings = Count(*)
 	FROM ListingDetails_MarketPulse MP
@@ -163,6 +169,7 @@ BEGIN
 			,32
 			)
 		AND DataSourceType = 640
+		AND MP.CodeListingType= 'S'
 
 	SELECT @PocketListings = COUNT(*)
 	FROM Listing_PocketListing
@@ -174,6 +181,7 @@ BEGIN
 			IdAccount = @IdAccount
 			OR @IdAccount = 0
 			)
+		AND Channel = 'Sales'
 
 	IF @SquareFeetAvailableListings < 20
 		AND @IdWebsite IN (

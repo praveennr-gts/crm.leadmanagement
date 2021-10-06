@@ -1,15 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Gabriels.CRM.DataAccessLayer.Base;
+﻿using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Campaigns;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Campaign
 {
 	using Gabriels.CRM.Common.Entities.Enums;
+	using System.Linq;
 
 	class CampaignDAL : BaseDataAccessLayer, ICampaignDAL
 	{
@@ -26,11 +27,12 @@ namespace Gabriels.CRM.DataAccessLayer.Campaign
 		public async Task<IEnumerable<ListingSearchCampaignInfo>> GetListingSearchCampaignsByIdContactAsync(int idContact, int idAppUserContext)
 		{
 			return await QueryAsync<ListingSearchCampaignInfo>("usp_CRM_GetCampaignByIdContact",
-				new { 
-				IdContact = idContact,
-				IdAppUserContext = idAppUserContext,
-				IdCampaignType = (int)CampaignType.ListingSearch 
-			});
+				new
+				{
+					IdContact = idContact,
+					IdAppUserContext = idAppUserContext,
+					IdCampaignType = (int)CampaignType.ListingSearch
+				});
 		}
 
 		public async Task<IEnumerable<DripMarketingCampaignInfo>> GetDripMarketingCampaignsByIdContactAsync(int idContact, int idAppUserContext)
@@ -58,6 +60,159 @@ namespace Gabriels.CRM.DataAccessLayer.Campaign
 		{
 			return await QueryFirstOrDefaultAsync<int>("usp_CRM_GetUserTodayEmailSentCount", new
 			{
+				IdAppUserContext = idAppUserContext
+			});
+		}
+
+		public async Task<QueueDripEmailPendingInfo> GetQueueDripEmailPendingAsync(int idCampaign)
+		{
+			return await QueryFirstOrDefaultAsync<QueueDripEmailPendingInfo>("usp_CRM_GetQueueDripEmailPending", new
+			{
+				IdCampaign = idCampaign
+			});
+		}
+
+		public async Task<int> UpdateQueueDripEmailAsync(int idDripEmail, string subject, string body)
+		{
+			return await ExecuteAsync("usp_CRM_UpdateQueueDripEmail", new
+			{
+				IdDripEmail = idDripEmail,
+				Body = body,
+				Subject = subject
+			});
+		}
+
+		public async Task<int> UpdateDripEmailStatusAsync(int idDripEmail, int processStatus)
+		{
+			return await ExecuteAsync("usp_Utility_UpdateDripEmailStatus", new
+			{
+				IdDripEmail = idDripEmail,
+				ProcessStatus = processStatus
+			});
+		}
+
+		public async Task<int> UpdateCampaignStatusAsync(int idCampaign, string status, int idAppUserContext)
+		{
+			return await ExecuteAsync("usp_CRM_UpdateCampaign", new
+			{
+				IdAppUserContext = idAppUserContext,
+				IdCampaign = idCampaign,
+				Active = status,
+			});
+		}
+
+		public async Task<IEnumerable<ListingSearchCampaignInfo>> GetListingSearchesAsync(int idAppUserContext,int idCampaignType)
+		{
+			var result = await QueryAsync<ListingSearchCampaignInfo>("usp_CRM_GetCampaigns",
+				new
+				{
+					IdCampaignType = idCampaignType,
+					IdAppUserContext = idAppUserContext
+				});
+			return result;
+		}
+
+		public async Task<Tuple<IEnumerable<MassEmailCampaignInfo>, int>> GetMassEmailCampaignAsync(int recordsFrom, int recordsTo, string showActive, string searchTerm, string orderBy, bool orderAscending, int idAppUserContext, int idCampaignType)
+		{
+			var resultSets = await QueryMultipleAsync<MassEmailCampaignInfo, int>("usp_CRM_GetCampaigns", 
+				new {
+					IdAppUserContext = idAppUserContext,
+					IdCampaignType = idCampaignType,
+					RecordsFrom = recordsFrom,
+					RecordsTo = recordsTo,
+					ShowActive = showActive,
+					SearchTerm = searchTerm,
+					OrderBy = orderBy,
+					OrderAscending = orderAscending
+				});
+
+			return new Tuple<IEnumerable<MassEmailCampaignInfo>, int>(resultSets.Item1, resultSets.Item2.FirstOrDefault());
+		}
+
+		public async Task<IEnumerable<DripMarketingCampaignInfo>> GetDripMarketingCampaignsAsync(int idAppUserContext, int idCampaignType)
+		{
+			return await QueryAsync<DripMarketingCampaignInfo>("usp_CRM_GetCampaigns",
+				new
+				{
+					IdCampaignType = idCampaignType,
+					IdAppUserContext = idAppUserContext
+				});
+		}
+
+		public async Task<ListingSearchCampaignInfo> GetListingSearchByIdAsync(int idCampaign, int idAppUserContext)
+		{
+			return await QueryFirstOrDefaultAsync<ListingSearchCampaignInfo>("usp_CRM_GetCampaignById", new
+			{
+				IdCampaign = idCampaign,
+				IdAppUserContext = idAppUserContext
+			});
+		}
+
+		public async Task<IEnumerable<CampaignEmailInfo>> GetCampaignEmailsAsync(int idCampaign, int idContact)
+		{
+			return await QueryAsync<CampaignEmailInfo>("usp_CRM_GetCampaignEmails", new
+			{
+				IdCampaign = idCampaign,
+				IdContact = idContact
+			});
+		}
+
+		public async Task<IEnumerable<CampaignEmailImpressionInfo>> GetCampaignEmailImpressionsAsync(int idCampaign, int idContact)
+		{
+			return await QueryAsync<CampaignEmailImpressionInfo>("usp_CRM_GetCampaignEmailImpressions", new
+			{
+				IdCampaign = idCampaign,
+				IdContact = idContact
+			});
+		}
+
+		public async Task<int> UpdateDripMarketingCampaignAsync(int idDripEmail, string subject, string body, string processStatus)
+		{
+			return await ExecuteAsync("usp_CRM_UpdateDripEmail", new
+			{
+				IdDripEmail = idDripEmail,
+				Subject = subject,
+				Body = body,
+				ProcessStatus = processStatus
+			});
+		}
+
+		public async Task<int> AddDripMarketingCampaignAsync(int idContact, int idDripMarketingWorkflow, DateTime? startDate, string idListing, int idCampaignType, string idAgent, int idAppUserContext, string createdby)
+		{
+			return await ExecuteAsync("usp_CRM_CreateCampaign_DripMarketing", new
+			{
+				IdAppUserContext = idAppUserContext,
+				IdContact = idContact,
+				IdDripMarketingWorkflow = idDripMarketingWorkflow,
+				CreatedBy = createdby,
+				StartDate = startDate,
+				IdListing = idListing,
+				IdAgent = idAgent,
+				IdCampaignType = idCampaignType
+			});
+		}
+
+		public async Task<int> AddMassEmailCampaignAsync(string campaignName,int idEmailTemplate, string previewEmailHtml, string previewEmailSubject, bool postToYapmo, int idAppUserContext, string createdby, int idAccountGroup)
+		{
+			var campaign = await QueryFirstOrDefaultAsync<CampaignInfo>("usp_CRM_CreateCampaign_MassEmail", new
+			{
+				Name = campaignName,
+				CreatedBy = createdby,
+				PreviewEmailHTML = previewEmailHtml,
+				IdAccountGroup = idAccountGroup,
+				PreviewEmailSubject = previewEmailSubject,
+				IdAppUserContext = idAppUserContext,
+				PostToYapmo = postToYapmo,
+				IdEmailTemplate = idEmailTemplate
+			});
+			return campaign.IdCampaign;
+		}
+
+		public async Task<CampaignReciepientGroupsInfo> GetMassEmailRecipientGroupsAsync(int idCampaign, int idAppUserContext)
+		{
+			return await QueryFirstOrDefaultAsync<CampaignReciepientGroupsInfo>("usp_CRM_GetCampaignMassEmailById", new
+			{
+				IdCampaign = idCampaign,
 				IdAppUserContext = idAppUserContext
 			});
 		}

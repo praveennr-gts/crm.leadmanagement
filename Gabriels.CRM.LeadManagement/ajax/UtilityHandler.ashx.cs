@@ -15,6 +15,7 @@ using System.Web;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Listings;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
+using Gabriels.CRM.BusinessLayer.Templates;
 
 namespace LeadManagement.ajax
 {
@@ -43,6 +44,7 @@ namespace LeadManagement.ajax
 		private const string SubmitMarketingRequest = "SubmitMarketingRequest";
 		public IContactsBL ContactsBL { get; set; }
 		public IListingsBL ListingsBL { get; set; }
+		public ITemplatesBL TemplatesBL { get; set; }
 
 		/// <inheritdoc />
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -237,7 +239,7 @@ namespace LeadManagement.ajax
 						}
 					}
 
-					var sections = TemplateController.GetEmailTemplateListingSection();
+					var sections = await TemplatesBL.GetEmailTemplateListingSectionAsync();
 					var sectionData = sections.Select(
 							section => section.Value + "=" + ActionParameters.GetString(section.Value))
 						.ToArray();
@@ -253,7 +255,7 @@ namespace LeadManagement.ajax
 
 				case GenerateTemplate:
 				{
-					var sections = TemplateController.GetEmailTemplateListingSection();
+					var sections = await TemplatesBL.GetEmailTemplateListingSectionAsync();
 					var sectionData = sections.Select(
 							section => section.Value + "=" + ActionParameters.GetString(section.Value))
 						.ToArray();
