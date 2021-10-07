@@ -56,7 +56,7 @@ BEGIN
 	VALUES
 	(
 		'StripeSubscriptionAgentWebsitePriceId', 
-		'price_1JgmzRBUmBAZBIgtv44FEB6s'
+		'price_1JhsJVBUmBAZBIgtcWyDqCle'
 	)
 END
 GO
