@@ -479,6 +479,12 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 					n.RegionName, $"{n.RegionName}:{n.IdRegion}|{n.RegionName}"
 				)));
 
+			var amenities = await _listingSearchFiltersDAL.GetAmenitiesAsync(idWebsite);
+			filters.Add("amenities", amenities.Select(
+				a => new KeyValuePair<string, string>(
+					a, $"{a}|{a}"
+				)));
+
 			return filters;
 		}
 	}
