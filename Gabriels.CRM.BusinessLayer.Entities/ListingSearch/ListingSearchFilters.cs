@@ -26,6 +26,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.ListingSearch
         private nameValueField bathroomsField;
         private nameValueField openhouseField;
         private List<propertyType> propertyTypesField;
+        private List<popularFeature> popularFeaturesField;
         private List<lifeStyle> lifeStylesField;
         private List<petPolicy> petPoliciesField;
         private List<parking> parkingsField;
@@ -251,6 +252,20 @@ namespace Gabriels.CRM.BusinessLayer.Entities.ListingSearch
             set
             {
                 this.propertyTypesField = value;
+            }
+        }
+
+        /// <remarks/>
+        [DataMember(Name = "popularFeatures", IsRequired = false, EmitDefaultValue = false)]
+        public List<popularFeature> popularFeatures
+        {
+            get
+            {
+                return this.popularFeaturesField;
+            }
+            set
+            {
+                this.popularFeaturesField = value;
             }
         }
 

@@ -108,6 +108,14 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 										.ToList();
 									break;
 								}
+							case "amenities":
+								{
+									result.popularFeatures = tempValue
+										.Where(s => s.Contains("|"))
+										.Select(s => new popularFeature { name = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[1].Trim(), id = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[0].Trim() })
+										.ToList();
+									break;
+								}
 							case "lifestyle":
 								{
 
@@ -316,6 +324,11 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 					if (searchFilters.propertyTypes != null && searchFilters.propertyTypes.Count > 0)
 					{
 						tempJson.Add("propertytype", searchFilters.propertyTypes.Select(s => $"{s.id}|{s.name}").ToArray());
+					}
+
+					if (searchFilters.popularFeatures != null && searchFilters.popularFeatures.Count > 0)
+					{
+						tempJson.Add("amenities", searchFilters.popularFeatures.Select(s => $"{s.id}|{s.name}").ToArray());
 					}
 
 					if (searchFilters.petPolicies != null && searchFilters.petPolicies.Count > 0)
