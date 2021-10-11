@@ -49,36 +49,43 @@ namespace LeadManagement
 
 		public IAsyncResult BeginProcessRequest(HttpContext context, AsyncCallback cb, object extraData)
 		{
-			ApplicationUser curLoginUser;
+			ApplicationUser curLoginUser = AuthenticationManager.CurrentUser;
 			var httpRequest = context.Request;
+			var httpMethod = httpRequest.HttpMethod;
+			var pService = context.Request["service"];
+			var pMethod = context.Request["method"];
 
-			try
+			// ByPass User authetication for new agent registration intergration with Affinity
+			if (!(pService.Equals("adminapi", StringComparison.OrdinalIgnoreCase) &&
+				pMethod.Equals("api/agent", StringComparison.OrdinalIgnoreCase) &&
+				httpMethod.Equals("POST", StringComparison.OrdinalIgnoreCase)))
 			{
-				curLoginUser = AuthenticationManager.CurrentUser;
-
-				if (curLoginUser == null)
-					throw new CRMException("User not authenticated");
-			}
-			catch (Exception ex)
-			{
-				var exception = ex is CRMException ? ex : new CRMException("Service Proxy Handler: getting user session error.", ex);
-				return new Action(() => { }).BeginInvoke(cb, new BeginProcessExecutionData(false, exception, 403, context, null));
+				try
+				{
+					if (curLoginUser == null)
+						throw new CRMException("User not authenticated");
+				}
+				catch (Exception ex)
+				{
+					var exception = ex is CRMException ? ex : new CRMException("Service Proxy Handler: getting user session error.", ex);
+					return new Action(() => { }).BeginInvoke(cb, new BeginProcessExecutionData(false, exception, 403, context, null));
+				}
 			}
 
 			string uriString;
 			var siteSettings = WebsiteSettingsBL.GetWebsiteSettingsAsync().Result;
 			try
 			{
-				switch (context.Request["service"].ToLower())
+				switch (pService.ToLower())
 				{
 					case "awsservice":
-						uriString = $"{LeadManagementHelper.FileServiceUrl}/{context.Request["method"]}?IdAppUser={curLoginUser.IdAppUser}&Token={curLoginUser.Token}&IdAppUserContext={curLoginUser.CurrentContext.IdAppUserContext}&";
+						uriString = $"{LeadManagementHelper.FileServiceUrl}/{pMethod}?IdAppUser={curLoginUser.IdAppUser}&Token={curLoginUser.Token}&IdAppUserContext={curLoginUser.CurrentContext.IdAppUserContext}&";
 						break;
 					case "mailer":
-						uriString = $"{siteSettings.EmailServiceUrl}/{context.Request["method"]}?IdAppUser={curLoginUser.IdAppUser}&Token={curLoginUser.Token}&IdAppUserContext={curLoginUser.CurrentContext.IdAppUserContext}&";
+						uriString = $"{siteSettings.EmailServiceUrl}/{pMethod}?IdAppUser={curLoginUser.IdAppUser}&Token={curLoginUser.Token}&IdAppUserContext={curLoginUser.CurrentContext.IdAppUserContext}&";
 						break;
 					case "adminapi":
-						uriString = $"{LeadManagementHelper.AdminAPIUrl}/{context.Request["method"]}?";
+						uriString = $"{LeadManagementHelper.AdminAPIUrl}/{pMethod}?";
 						break;
 					default:
 						throw new Exception("Wrong Service Parameter");
@@ -86,7 +93,7 @@ namespace LeadManagement
 			}
 			catch (Exception ex)
 			{
-				var exception = new CRMException($"Service Proxy Handler BeginProcessRequest: {context.Request["service"]}", ex);
+				var exception = new CRMException($"Service Proxy Handler BeginProcessRequest: {pService}", ex);
 				return new Action(() => { }).BeginInvoke(cb, new BeginProcessExecutionData(false, exception, 400, context, null));
 			}
 
@@ -98,14 +105,14 @@ namespace LeadManagement
 				!key.Equals("service", StringComparison.CurrentCultureIgnoreCase));
 
 			if (queryStringKeys.Any())
-					{
+			{
 				uriString += $"{string.Join("&", queryStringKeys.Select(key => $"{key}={httpRequest.QueryString[key]}"))}";
 			}
 
 			// create an HttpWebRequest to send the URL on the utility and process results.
 			var utilityProxyRequest = (HttpWebRequest)WebRequest.Create(uriString);
 			// use the same method
-			utilityProxyRequest.Method = httpRequest.HttpMethod;
+			utilityProxyRequest.Method = httpMethod;
 			// apply the same headers
 			utilityProxyRequest.SetProxyHeadersFromCollection(httpRequest.Headers);
 
