@@ -263,11 +263,15 @@ namespace Gabriels.CRM.LeadManagement.ajax
 									? (isSubscription ? "Close" : "View Website")
 									: "Retry",
 								link = websiteUrl,
-								subscription = isSubscription
+								subscription = isSubscription,
+								idPaymentType = paymentLog.IdPaymentType
 							},
 							Message = action == OrderSuccess
 								? (isSubscription
-									? "<html><body><h1>Thank you for purchasing our Velocity product!</h1></body></html>"
+									? (paymentLog.IdPaymentType == 4
+										? "<html><body><h1>Thank you for purchasing Velocity CRM!</h1></body></html>"
+										: "<html><body><h1>Thank you for purchasing Agent Website!</h1></body></html>"
+									)
 									: $"<html><body><h1>Congratulations on purchasing your Property Website. Here is the link to your website: {websiteUrl}</h1></body></html>"
 								)
 								: "<html><body><h1>Payment was unsuccessful. You were not charged.</h1></body></html>"
