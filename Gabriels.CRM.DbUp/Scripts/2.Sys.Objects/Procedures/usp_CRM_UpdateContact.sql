@@ -679,7 +679,7 @@ BEGIN
 			END
 
 			IF @IdAccountGroup = 618
-				AND @Anniversary > = '1900-01-01'
+				AND @Anniversary >= '1900-01-01'
 			BEGIN
 				SELECT TOP 1 @IdCalendarEvent = IdCalendarEvent
 					,@IdCampaign = IdCampaign
