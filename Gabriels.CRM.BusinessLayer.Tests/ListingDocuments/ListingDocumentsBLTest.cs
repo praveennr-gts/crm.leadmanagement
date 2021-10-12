@@ -76,12 +76,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ListingDocuments
 				  CurrentContext = new Context { IdAppUserContext = 1 }
 			  });
 
-			listingDocumentsDAL.Setup(dal => dal.AddListingDocumentAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()));
+			listingDocumentsDAL.Setup(dal => dal.AddListingDocumentAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()));
 
 			var listingDocumentsBL = new ListingDocumentsBL(listingDocumentsDAL.Object, applicationUserProvider.Object, timeZoneBL.Object, configurationBL.Object, listingsBL.Object);
 
 			//Act
-			var result = await listingDocumentsBL.AddListingDocumentAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
+			var result = await listingDocumentsBL.AddListingDocumentAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
 
 			//Assert
 			Assert.IsTrue(result > 0);
@@ -103,12 +103,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ListingDocuments
 				  CurrentContext = new Context { IdAppUserContext = 1 }
 			  });
 
-			listingDocumentsDAL.Setup(dal => dal.UpdateListingDocumentAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()));
+			listingDocumentsDAL.Setup(dal => dal.UpdateListingDocumentAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()));
 
 			var listingDocumentsBL = new ListingDocumentsBL(listingDocumentsDAL.Object, applicationUserProvider.Object, timeZoneBL.Object, configurationBL.Object, listingsBL.Object);
 
 			//Act
-			var result = await listingDocumentsBL.UpdateListingDocumentAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
+			var result = await listingDocumentsBL.UpdateListingDocumentAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
 
 			//Assert
 			Assert.IsTrue(result);

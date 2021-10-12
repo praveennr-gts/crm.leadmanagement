@@ -97,7 +97,8 @@
 	BEGIN
 		DECLARE @IdAppUser INT,
 		@ContactEmail VARCHAR(200),
-		@IsEmailSESVerfied BIT = NULL
+		@IsEmailSESVerfied BIT = NULL,
+		@EnableGoogleEmailSync BIT = 0
 
 		SELECT @IdAppUser = IdAppUser
 			,@AuthenticationToken = AuthenticationToken
@@ -105,6 +106,15 @@
 		FROM dbo.AppUser(NOLOCK)
 		WHERE Email = @Email
 			OR AuthenticationToken = @AuthenticationToken
+
+		SELECT @EnableGoogleEmailSync = ISNULL(a.EnableGoogleEmailSync,0)
+		FROM Configuration_Website_Settings a
+		INNER JOIN Cache_ParentAccounts b
+		ON a.IdWebsite = b.IdWebsite
+		INNER JOIN AppUser_Contexts c
+		ON b.IdAccountGroup = c.IdAccountGroup AND b.IdAccount = c.IdAccount
+		WHERE c.IsActive = 1 AND c.IdAppUser = @IdAppUser
+		
 			
 		IF ISNULL(@ContactEmail,'')<>ISNULL(@PrimaryEmail,'')
 		SET @IsEmailSESVerfied = 0
@@ -369,6 +379,7 @@
 					,DateCreated
 					,GmailLastModifiedToken
 					,GmailLastSyncTimeStamp
+					,EnableEmailSync
 					)
 				VALUES (
 					@IdAppUser
@@ -394,6 +405,7 @@
 					,@GoogleSyncEnabledStartDate
 					,@GmailLastModifiedToken
 					,@GmailLastSyncTimeStamp
+					,@EnableGoogleEmailSync
 					)
 		END
 

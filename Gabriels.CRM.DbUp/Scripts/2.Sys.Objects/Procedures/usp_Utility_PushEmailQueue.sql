@@ -74,15 +74,20 @@ BEGIN
 	WHERE IdContact = @MinIdContact
 
 	IF @IdAccountGroup = 618
+	BEGIN
 			SELECT @AgentName = ISNULL(AgentNameFirst + ' ' + AgentNameLast, 'Admin')
 			FROM Cache_Agent
 			WHERE IdAgent = @IdAgent
+			AND IdAccountGroup = @IdAccountGroup
 
 		IF @AgentName IS NULL
 			SET @AgentName = 'Admin'
 
 		IF @Subject LIKE '%{{AgentName}}%'
 			SET @Subject = REPLACE(@Subject, '{{AgentName}}', @AgentName)
+		
+	END
+		
 
 	-----------------------------------------------------------------------------------------------------------------
 	-- Declare Variables
@@ -116,6 +121,7 @@ BEGIN
 		,@AccountHierarchy NVARCHAR(400)
 		,@Query NVARCHAR(MAX)
 		,@TableName VARCHAR(100)
+		,@UnSubscribeLink NVARCHAR(1000)
 
 	SET @RomanYear = (
 			SELECT dbo.fnConvertIntToRoman(YEAR(GETDATE()))
@@ -464,46 +470,9 @@ BEGIN
 				END
 				ELSE IF (@IdWebsite = 618)
 				BEGIN
-						SELECT @Unsubscribe = '<table cellpadding="0" cellspacing="0" border="0" width="100%">
-    <tr>
-        <td valign="top">
-            <table cellpadding="0" cellspacing="0" width="650" align="center" bgcolor="#f8f8f8" style="background: #f8f8f8;" class="email-footer">
-                <tr>
-                    <td valign="top" style="padding:20px 40px;">
-                        <table cellpadding="0" cellspacing="0" width="570" align="center">
-                            <tr>
-                                <td valign="top" style="color:#6E7073; font-family:''Montserrat'',Helvetica,sans-serif; font-size:14px;line-height: 22px;">
-                                    This Email was send by: <br/>' + @AgentName + ' of ' + ISNULL(@AccountName, '') + ' <br/>' + ISNULL(b.AccountAddress1, '') + ' ' + ISNULL(b.AccountAddress2, '') + 
-							'
-                                </td>
-                                <td align="right" valign="top" style="color:#6E7073; font-family:''Montserrat'',Helvetica,sans-serif; font-size:14px;line-height: 22px;">
-                                    CityHomes.com respects your privacy.<br/> To opt out of this mailing.
-                                    <br/> Please click to: 
-                                    <span>
-                                        <a href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + 
-							'" style="color: #282828; text-decoration:none;" target="_blank">Unsubscribe</a>
-                                    </span>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td colspan="2" style="padding-top:30px; text-align:center; color:#6E7073;">
-                                    <span style="font-size:14px; font-family:''Montserrat'',Helvetica,sans-serif; color:#6E7073">Powered By <a href="https://www.gabriels.net/velocity#email" style="color:#282828; text-decoration:none;">Velocity</a></span>
-                                </td>
-                            </tr>
-                        </table>
-                    </td>
-                </tr>
-            </table>
-        </td>
-    </tr>
-</table>'
-						,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of CityHomes' + ' located at ' + ISNULL(b.AccountAddress1, '') + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + ISNULL(b.AccountAddressCity, '') + ', ' + ISNULL(b.AccountAddressState, '') + ' ' + ISNULL(b.AccountAddressZip, '') + '.' + ISNULL(@AccountName,'') + ' respect your privacy. To opt-out of this mailing, 
-														please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid
-					FROM vw_Admin_Accounts a WITH (NOLOCK)
-					LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
-						AND a.IdAccountGroup = b.IdAccountGroup
-					WHERE a.IdAccount = @IdAccount
-						AND a.IdAccountGroup = @IdAccountGroup
+						SET @UnSubscribeLink = @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid
+						SET @Body = REPLACE(@Body, '{{@UnSubscribeLink}}', @UnSubscribeLink)
+						SET @BodyText = REPLACE(@BodyText, '{{@UnSubscribeLink}}', @UnSubscribeLink)
 				END
 				ELSE --Allow unsubscribe if email is GTS hosted -- Remove GTS footer if not Unlimited SIR
 					SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> on behalf of ' + ISNULL(a.AccountName, '') + ' located at ' + ISNULL(b.AccountAddress1, '') + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + ISNULL(b.AccountAddressCity, '') + ', ' + ISNULL(b.AccountAddressState, '') + ' ' + ISNULL(b.AccountAddressZip, '') + '.<br>' + ISNULL(@AccountName,'') + ' respect your privacy. To opt-out of this mailing, <br />please click here: ' + '<a target="_blank" href="' + @ServiceUrl + 
@@ -527,12 +496,14 @@ BEGIN
 					END
 			SET @TrackBody = CASE 
 					WHEN @IdAccountGroup = 618
-						THEN REPLACE(@Body, '(TrackClick)', @TrackClick) + '<div>' + @TrackOpen + ISNULL(@Unsubscribe, '') + '</div><br/>'
+						THEN REPLACE(@Body, '(TrackClick)', @TrackClick) + '<div>' + @TrackOpen + '</div>'
 					WHEN @FooterChange = 'Y'
 						THEN REPLACE(@Body, '(TrackClick)', @TrackClick) + '<div>' + @TrackOpen + @FooterCode + ISNULL(@Unsubscribe,'') + '</div><br/>' + @PoweredBy
 					ELSE REPLACE(@Body, '(TrackClick)', @TrackClick) + '<div>' + @TrackOpen + ISNULL(@Unsubscribe,'') + '</div><br/>' + @PoweredBy
 					END
-			SET @BodyText = CASE 
+			SET @BodyText = CASE
+					WHEN @IdAccountGroup = 618
+							THEN REPLACE(@BodyText, '(TrackClick)', @TrackClick) + @TrackOpenText 
 					WHEN @FooterChange = 'Y'
 						THEN REPLACE(@BodyText, '(TrackClick)', @TrackClick) + @TrackOpenText + @FooterCodeText + ISNULL(@UnsubscribeText,'') + @PoweredByText
 					ELSE REPLACE(@BodyText, '(TrackClick)', @TrackClick) + @TrackOpenText + ISNULL(@UnsubscribeText,'') + @PoweredByText
@@ -612,6 +583,7 @@ BEGIN
 	,@PublicAccessToken = NULL
 	,@IsEmailSESVerfied = 0
 	,@AgentName = NULL
+	,@UnSubscribeLink = NULL
 	
 	SELECT @MinIdContact = MIN(IdContact)
 	FROM @DripContactsTVP

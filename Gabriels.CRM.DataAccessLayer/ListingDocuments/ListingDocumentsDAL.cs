@@ -47,6 +47,7 @@ namespace Gabriels.CRM.DataAccessLayer.ListingDocuments
 							string documentName,
 							string documentContent,
 							string documentMetaData,
+							string socialMediaShareImageUrl,
 							int idAppUserContext
 							)
 		{
@@ -58,7 +59,8 @@ namespace Gabriels.CRM.DataAccessLayer.ListingDocuments
 				IdDocumentType = idDocumentType,
 				DocumentName = documentName,
 				DocumentContent = documentContent,
-				DocumentMetaData = documentMetaData,				
+				DocumentMetaData = documentMetaData,
+				SocialMediaShareImageUrl = socialMediaShareImageUrl
 			});
 		}
 
@@ -68,6 +70,7 @@ namespace Gabriels.CRM.DataAccessLayer.ListingDocuments
 							string documentName,
 							string documentContent,
 							string documentMetaData,
+							string socialMediaShareImageUrl,
 							string authenticationToken
 							)
 		{
@@ -79,7 +82,8 @@ namespace Gabriels.CRM.DataAccessLayer.ListingDocuments
 				IdDocumentType = idDocumentType,
 				DocumentName = documentName,
 				DocumentContent = documentContent,
-				DocumentMetaData = documentMetaData				
+				DocumentMetaData = documentMetaData,
+				SocialMediaShareImageUrl = socialMediaShareImageUrl
 			});
 		}
 
