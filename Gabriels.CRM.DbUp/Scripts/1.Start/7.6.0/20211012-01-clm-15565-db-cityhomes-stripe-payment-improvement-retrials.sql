@@ -1,0 +1,11 @@
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'SubscriptionRenewal_Log'
+		)
+BEGIN
+
+CREATE TABLE SubscriptionRenewal_Log(IdPayment INT,NoOfAttempt INT)
+
+END
