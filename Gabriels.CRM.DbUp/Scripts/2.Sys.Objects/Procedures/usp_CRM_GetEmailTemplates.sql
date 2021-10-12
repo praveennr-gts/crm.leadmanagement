@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_GetEmailTemplates] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetEmailTemplates] @IdAppUserContext INT
 	,@IdEmailTemplateType INT = 20
 	,@SearchTerm VARCHAR(128) = NULL
 	,@IsShared BIT = NULL
@@ -52,6 +49,7 @@ BEGIN
 		,ShareType TINYINT
 		,SocialMediaShareImageUrl VARCHAR(500)
 		,SourceTemplateId INT
+		,PublicAccessToken VARCHAR(500)
 		)
 	DECLARE @DistinctTemplates TABLE (
 		IdEmailTemplate INT
@@ -73,6 +71,7 @@ BEGIN
 		,ShareType TINYINT
 		,SocialMediaShareImageUrl VARCHAR(500)
 		,SourceTemplateId INT
+		,PublicAccessToken VARCHAR(500)
 		,RowNumber INT
 		)
 
@@ -193,6 +192,7 @@ BEGIN
 				END AS 'ShareType'
 			,SocialMediaShareImageUrl
 			,SourceTemplateId
+			,'Email-' + a.PublicAccessToken AS PublicAccessToken
 		FROM dbo.EmailTemplate a WITH (NOLOCK)
 		LEFT JOIN (
 			SELECT IdEmailTemplate
@@ -356,6 +356,7 @@ BEGIN
 				END AS 'ShareType'
 			,SocialMediaShareImageUrl
 			,SourceTemplateId
+			,'Email-' + a.PublicAccessToken AS PublicAccessToken
 		FROM dbo.EmailTemplate a WITH (NOLOCK)
 		LEFT JOIN (
 			SELECT IdEmailTemplate
@@ -546,6 +547,7 @@ BEGIN
 				END AS 'ShareType'
 			,SocialMediaShareImageUrl
 			,SourceTemplateId
+			,'Email-' + a.PublicAccessToken AS PublicAccessToken
 		FROM dbo.EmailTemplate a WITH (NOLOCK)
 		LEFT JOIN (
 			SELECT IdEmailTemplate
@@ -714,6 +716,7 @@ BEGIN
 			,ShareType
 			,SocialMediaShareImageUrl
 			,SourceTemplateId
+			,PublicAccessToken
 			,ROW_NUMBER() OVER (
 				ORDER BY NAME ASC
 				) AS RowNumber
@@ -741,6 +744,7 @@ BEGIN
 			,ShareType
 			,SocialMediaShareImageUrl
 			,SourceTemplateId
+			,PublicAccessToken
 			,ROW_NUMBER() OVER (
 				ORDER BY DateModified DESC
 				) RowNumber
@@ -768,6 +772,7 @@ BEGIN
 			,ShareType
 			,SocialMediaShareImageUrl
 			,SourceTemplateId
+			,PublicAccessToken
 			,ROW_NUMBER() OVER (
 				ORDER BY CASE 
 						WHEN @SortByColumnChange = 0
@@ -805,6 +810,7 @@ BEGIN
 			END IsFavorite
 		,SocialMediaShareImageUrl
 		,SourceTemplateId
+		,PublicAccessToken
 		,RowNumber
 	FROM @DistinctTemplates T
 	LEFT JOIN FavoriteEmailTemplates F WITH (NOLOCK) ON T.IdEmailTemplate = F.IdEmailTemplate

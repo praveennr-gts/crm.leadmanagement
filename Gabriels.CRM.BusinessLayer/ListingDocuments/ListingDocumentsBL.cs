@@ -78,7 +78,8 @@ namespace Gabriels.CRM.BusinessLayer.ListingDocuments
 							int? idDocumentType,
 							string documentName,
 							string documentContent,
-							string documentMetaData
+							string documentMetaData,
+							string socialMediaShareImageUrl
 							)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -89,6 +90,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingDocuments
 							documentName,
 							documentContent,
 							documentMetaData,
+							socialMediaShareImageUrl,
 							user.CurrentContext.IdAppUserContext);
 		}
 
@@ -97,7 +99,8 @@ namespace Gabriels.CRM.BusinessLayer.ListingDocuments
 							int? idDocumentType,
 							string documentName,
 							string documentContent,
-							string documentMetaData
+							string documentMetaData,
+							string socialMediaShareImageUrl
 							)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -108,6 +111,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingDocuments
 							documentName,
 							documentContent,
 							documentMetaData,
+							socialMediaShareImageUrl,
 							user.Token
 							) > 0;
 		}

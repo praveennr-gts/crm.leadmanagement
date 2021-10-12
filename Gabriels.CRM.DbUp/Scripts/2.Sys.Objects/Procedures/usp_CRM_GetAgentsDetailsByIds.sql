@@ -55,12 +55,24 @@ BEGIN
 				THEN API.ProfileImageUrl
 			ELSE a.AgentPhoto
 			END
-		,AgentPhonePrimary = a.AgentPhonePrimary
-		,AgentPhoneOffice = a.AgentPhoneOffice
+		,AgentPhonePrimary = CASE 
+			WHEN a.IdAccountGroup = 618
+				THEN ISNULL(b.ContactMobile, a.AgentPhonePrimary)
+			ELSE a.AgentPhonePrimary
+			END
+		,AgentPhoneOffice = CASE 
+			WHEN a.IdAccountGroup = 618
+				THEN ISNULL(AUP.OfficePhone, a.AgentPhoneOffice)
+			ELSE a.AgentPhoneOffice
+			END
 		,AgentPhoneMobile = CASE 
-			WHEN ISNULL(b.ContactMobile, '') = ''
-				THEN a.AgentPhoneMobile
-			ELSE b.ContactMobile
+			WHEN ISNULL(AUP.MobilePhone, '') <> ''
+				AND a.IdAccountGroup = 618
+				THEN AUP.MobilePhone
+			WHEN ISNULL(b.ContactMobile, '') <> ''
+				AND a.IdAccountGroup <> 618
+				THEN b.ContactMobile
+			ELSE a.AgentPhoneMobile
 			END
 		,AgentUrl = CASE 
 			WHEN adc.AgentUrlTable = 'AppUser'
@@ -137,8 +149,9 @@ BEGIN
 	LEFT JOIN dbo.AppUser_ProfileInfo API WITH (NOLOCK) ON b.IdAppUser = API.IdAppUser
 	LEFT JOIN [dbo].AgentDesignation AD WITH (NOLOCK) ON a.IdAgent = AD.IdAgent
 	LEFT JOIN dbo.Configuration_AgentData adc WITH (NOLOCK) ON a.IdWebsite = adc.IdWebsite
-	LEFT JOIN AppUser_Addresses AA  WITH (NOLOCK) ON AA.IdAppuser = b.IdAppuser
+	LEFT JOIN AppUser_Addresses AA WITH (NOLOCK) ON AA.IdAppuser = b.IdAppuser
 	LEFT JOIN #GetAgents GA ON a.IdAgent = GA.IdAgent
+	LEFT JOIN AppUser_Phones AUP WITH (NOLOCK) ON b.IdAppuser = AUP.IdAppuser
 	WHERE (
 			d.IdWebsite = @IdWebsite
 			OR d.ClientIdWebSite = @IdWebsite
@@ -149,8 +162,9 @@ BEGIN
 			)
 	ORDER BY a.AgentNameFirst
 END
+
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_GetAgentsDetailsByIds
+	ON [dbo].[usp_CRM_GetAgentsDetailsByIds]
 	TO [crm]

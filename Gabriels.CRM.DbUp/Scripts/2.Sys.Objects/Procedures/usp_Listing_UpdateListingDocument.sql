@@ -12,6 +12,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_UpdateListingDocument] @IdDocument 
 	,@DocumentMetaData VARCHAR(MAX) = NULL
 	,@IdAppuser INT = NULL
 	,@AuthenticationToken VARCHAR(MAX) = NULL
+	,@SocialMediaShareImageUrl VARCHAR(500) = NULL
 AS
 BEGIN
 	DECLARE @RecordType INT
@@ -48,6 +49,7 @@ BEGIN
 		,DocumentContent = ISNULL(@DocumentContent, DocumentContent)
 		,DocumentMetaData = ISNULL(@DocumentMetaData, DocumentMetaData)
 		,DateModified = GETDATE()
+		,SocialMediaShareImageUrl = ISNULL(@SocialMediaShareImageUrl, SocialMediaShareImageUrl)
 	WHERE IdDocument = @IdDocument
 		AND (
 			IdAppuser = @IdAppuser

@@ -18,6 +18,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.ListingDocuments
 							string documentName,
 							string documentContent,
 							string documentMetaData,
+							string socialMediaShareImageUrl,
 							int idAppUserContext
 							);
 		Task<int> UpdateListingDocumentAsync(int idDocument,
@@ -26,6 +27,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.ListingDocuments
 							string documentName,
 							string documentContent,
 							string documentMetaData,
+							string socialMediaShareImageUrl,
 							string authenticationToken
 							);
 		Task<int> DeleteListingDocumentAsync(int idDocument, string authenticationToken);

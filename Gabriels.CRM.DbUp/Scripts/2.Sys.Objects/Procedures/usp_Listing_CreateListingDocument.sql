@@ -14,6 +14,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_CreateListingDocument] @IdListing V
 	,@IdAppUserContext INT = NULL
 	,@NoOfPages INT = NULL
 	,@ReturnResult BIT = 1
+	,@SocialMediaShareImageUrl VARCHAR(500) = NULL
 AS
 BEGIN
 	DECLARE @IdPrintTDocument INT
@@ -49,6 +50,7 @@ BEGIN
 		,Active
 		,NoOfPages
 		,IdApprovalStatus
+		,SocialMediaShareImageUrl
 		)
 	VALUES (
 		@IdDocumentTemplate
@@ -62,6 +64,7 @@ BEGIN
 		,'Y'
 		,@NoOfPages
 		,@IdApprovalStatus
+		,@SocialMediaShareImageUrl
 		)
 
 	SET @IdPrintTDocument = SCOPE_IDENTITY()
