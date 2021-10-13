@@ -119,6 +119,21 @@ BEGIN
 		,@IdDripMarketingWorkflow INT
 		,@IdCampaign INT
 		,@IdCalendarEvent INT
+		
+	IF @Birthday = '1753-01-01'
+	BEGIN
+		SET @Birthday = NULL
+	END
+
+	IF @Anniversary = '1753-01-01'
+	BEGIN
+		SET @Anniversary = NULL
+	END
+
+	IF @PurchaseDate = '1753-01-01'
+	BEGIN
+		SET @PurchaseDate = NULL
+	END
 
 	SELECT @IdAppuser = IdAppuser
 	FROM AppUser_Contexts
