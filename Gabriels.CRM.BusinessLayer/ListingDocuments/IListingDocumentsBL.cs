@@ -14,14 +14,16 @@ namespace Gabriels.CRM.BusinessLayer.ListingDocuments
 							int? idDocumentType,
 							string documentName,
 							string documentContent,
-							string documentMetaData
+							string documentMetaData,
+							string socialMediaShareImageUrl
 							);
 		Task<bool> UpdateListingDocumentAsync(int idDocument,
 							string idDocumentTemplate,
 							int? idDocumentType,
 							string documentName,
 							string documentContent,
-							string documentMetaData
+							string documentMetaData,
+							string socialMediaShareImageUrl
 							);
 		Task<bool> DeleteListingDocumentAsync(int idDocument);
 		Task<IEnumerable<ListingDocumentTypes>> GetListingDocumentTypesAsync();

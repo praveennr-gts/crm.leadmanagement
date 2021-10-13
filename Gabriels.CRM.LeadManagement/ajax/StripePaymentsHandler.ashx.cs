@@ -41,7 +41,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			var settings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
 			StripeConfiguration.ApiKey = settings.StripeSecretApiKey;
 			var stripePublishableApiKey = settings.StripePublishableApiKey;
-			var fullVelocityPriceId = settings.FullVelocityStripeSubscriptionPriceId;
 
 			var currentUser = AuthenticationManager.CurrentUser;
 			var hostUrl = string.IsNullOrWhiteSpace(HttpContext.Current.Request.Url.Host)
@@ -109,7 +108,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case CreateAgentWebsiteCheckoutSession:
 				{
 					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
-						PaymentType.PropertyWebsite);
+						PaymentType.AgentWebsite);
 
 					var options = new SessionCreateOptions
 					{
@@ -121,24 +120,12 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						{
 							new SessionLineItemOptions
 							{
-								PriceData = new SessionLineItemPriceDataOptions
-								{
-									// the amount sent to Stripe is in cents, we set it in dollars
-									// can we set it up in cents as well?
-									UnitAmount = stripePayment.Cost * 100,
-									Currency = USDCurrency,
-									ProductData = new SessionLineItemPriceDataProductDataOptions
-									{
-										Name = !string.IsNullOrWhiteSpace(stripePayment.DisplayName)
-											? stripePayment.DisplayName
-											: "Agent Website",
-									},
-
-								},
+								Price = settings.StripeSubscriptionAgentWebsitePriceId,
+								// For metered billing, do not pass quantity
 								Quantity = 1,
 							},
 						},
-						Mode = StripeSessionModePayment,
+						Mode = StripeSessionModeSubscription,
 						SuccessUrl =
 							$"https://{hostUrl}/DashboardPage?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
 						CancelUrl =
@@ -177,7 +164,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						{
 							new SessionLineItemOptions
 							{
-								Price = fullVelocityPriceId,
+								Price = settings.StripeSubscriptionFullVelocityPriceId,
 								// For metered billing, do not pass quantity
 								Quantity = 1,
 							},
@@ -276,11 +263,15 @@ namespace Gabriels.CRM.LeadManagement.ajax
 									? (isSubscription ? "Close" : "View Website")
 									: "Retry",
 								link = websiteUrl,
-								subscription = isSubscription
+								subscription = isSubscription,
+								idPaymentType = paymentLog.IdPaymentType
 							},
 							Message = action == OrderSuccess
 								? (isSubscription
-									? "<html><body><h1>Thank you for purchasing Velocity CRM!</h1></body></html>"
+									? (paymentLog.IdPaymentType == 4
+										? "<html><body><h1>Thank you for purchasing Velocity CRM!</h1></body></html>"
+										: "<html><body><h1>Thank you for purchasing Agent Website!</h1></body></html>"
+									)
 									: $"<html><body><h1>Congratulations on purchasing your Property Website. Here is the link to your website: {websiteUrl}</h1></body></html>"
 								)
 								: "<html><body><h1>Payment was unsuccessful. You were not charged.</h1></body></html>"

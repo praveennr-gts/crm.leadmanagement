@@ -223,21 +223,32 @@ BEGIN
 	LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.[State] = Us.[state]
 	WHERE IdAppUser = @IdAppUser
 
-	IF ISNULL(@AgentAddressHTML,'') = ''
+	SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(Address1 + ',<br/>', '') + ISNULL(' ' + Address2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(City + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.[State] + ' ', '')) + ISNULL(Zip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')
+		,@Address1 = Address1
+		,@Address2 = Address2
+	FROM [dbo].AppUser_Addresses c WITH (NOLOCK)
+	LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.[State] = Us.[state]
+	WHERE IdAppUser = @IdAppUser
+
+	IF ISNULL(@AgentAddressHTML, '') = ''
 	BEGIN
 		SELECT @AgentAddressHTML = CASE 
 				WHEN @PrimaryIdAccount = 82278
 					THEN REPLACE(REPLACE(REPLACE(ISNULL(AccountAddress1 + ',<br/>', '') + ISNULL(' ' + AccountAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(AccountAddressCity + ', ', '')) + dbo.udf_InitCap(ISNULL(c.AccountAddressState, '')) + ISNULL(AccountAddressZip + ',', ',') + '<br/>' + dbo.udf_InitCap(ISNULL(AccountAddressCountry, '')), ', ,', ','), ',.', '.'), ' <br/>', '')
 				ELSE REPLACE(REPLACE(REPLACE(ISNULL(AccountAddress1 + ',<br/>', '') + ISNULL(' ' + AccountAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(AccountAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.AccountAddressState + ' ', '')) + ISNULL(AccountAddressZip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')
 				END
+			,@Address1 = AccountAddress1
+			,@Address2 = AccountAddress2
 		FROM [dbo].[Cache_Accounts_LocationInfo] c WITH (NOLOCK)
 		LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.AccountAddressState = Us.[state]
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = @IdAccount
 	END
-	ELSE IF ISNULL(@AgentAddressHTML,'') = ''
+	ELSE IF ISNULL(@AgentAddressHTML, '') = ''
 	BEGIN
 		SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(BrokerAddress1 + ',<br/>', '') + ISNULL(' ' + BrokerAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(BrokerAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.BrokerAddressState + ' ', '')) + ISNULL(BrokerAddressZip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')
+			,@Address1 = BrokerAddress1
+			,@Address2 = BrokerAddress2
 		FROM [ext].[vw_Brokers_ManuallyEntered] c WITH (NOLOCK)
 		LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.BrokerAddressState = Us.[state]
 		WHERE IdAccountGroup = @IdAccountGroup
@@ -428,6 +439,8 @@ BEGIN
 		,[Year] = DATEPART(YYYY, GETDATE())
 		,Disclaimer = @Disclaimer
 		,IsEmailSESVerfied = ap.IsEmailSESVerfied
+		,Address1 = ISNULL(@Address1, '')
+		,Address2 = ISNULL(@Address2, '')
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN @IdContacts X ON a.IdContact = x.value
 	LEFT JOIN @Cache_Agent_Drip b ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL      

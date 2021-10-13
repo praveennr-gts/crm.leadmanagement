@@ -20,9 +20,11 @@
 		public string AdminV4SSOUrl { get; set; }
 		public int UTCOffSetMinutes { get; set; }
 		public string WebsiteURL { get; set; }
+
 		public string StripeUrl { get; set; }
 		public string StripePublishableApiKey { get; set; }
 		public string StripeSecretApiKey { get; set; }
-		public string FullVelocityStripeSubscriptionPriceId { get; set; }
+		public string StripeSubscriptionFullVelocityPriceId { get; set; }
+		public string StripeSubscriptionAgentWebsitePriceId { get; set; }
 	}
 }
