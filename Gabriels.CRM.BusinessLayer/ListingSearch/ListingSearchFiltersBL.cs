@@ -108,6 +108,14 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 										.ToList();
 									break;
 								}
+							case "amenities":
+								{
+									result.popularFeatures = tempValue
+										.Where(s => s.Contains("|"))
+										.Select(s => new popularFeature { name = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[1].Trim(), id = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[0].Trim() })
+										.ToList();
+									break;
+								}
 							case "lifestyle":
 								{
 
@@ -318,6 +326,11 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 						tempJson.Add("propertytype", searchFilters.propertyTypes.Select(s => $"{s.id}|{s.name}").ToArray());
 					}
 
+					if (searchFilters.popularFeatures != null && searchFilters.popularFeatures.Count > 0)
+					{
+						tempJson.Add("amenities", searchFilters.popularFeatures.Select(s => $"{s.id}|{s.name}").ToArray());
+					}
+
 					if (searchFilters.petPolicies != null && searchFilters.petPolicies.Count > 0)
 					{
 						tempJson.Add("petpolicy", searchFilters.petPolicies.Select(s => $"{s.id}|{s.name}").ToArray());
@@ -477,6 +490,12 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 			filters.Add("neighborhood", customNeighborhoods.Select(
 				n => new KeyValuePair<string, string>(
 					n.RegionName, $"{n.RegionName}:{n.IdRegion}|{n.RegionName}"
+				)));
+
+			var amenities = await _listingSearchFiltersDAL.GetAmenitiesAsync(idWebsite);
+			filters.Add("amenities", amenities.Select(
+				a => new KeyValuePair<string, string>(
+					a, $"{a}|{a}"
 				)));
 
 			return filters;

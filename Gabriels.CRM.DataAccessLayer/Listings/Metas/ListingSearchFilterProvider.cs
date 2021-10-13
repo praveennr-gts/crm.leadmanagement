@@ -187,6 +187,16 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Features.PropertyType).Terms(propertyTypes));
 		}
 
+		public QueryContainer GetAmenitiesFilter(string[] amenities)
+		{
+			if (amenities == null || amenities.Length == 0)
+			{
+				return null;
+			}
+
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Features.PopularFeatures).Terms(amenities));
+		}
+
 		public QueryContainer GetLifeStyleTypesFilter(string[] lifeStyleTypes)
 		{
 			if (lifeStyleTypes == null || lifeStyleTypes.Length == 0)
