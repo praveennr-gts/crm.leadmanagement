@@ -31,6 +31,7 @@ BEGIN
 			INNER JOIN vw_AppUser_AppUserContexts c WITH (NOLOCK) ON a.IdAgent = c.IdAgent
 			INNER JOIN AppUser_Context_Roles d WITH (NOLOCK) ON c.IdAppUserContext = d.IdAppUserContext
 			WHERE b.IdLead = @IdLead
+			AND c.ActiveContext = 1
 			)
 
 	IF (@AgentMarketingRole = @LeadIdRole)
