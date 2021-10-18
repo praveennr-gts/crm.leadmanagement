@@ -108,6 +108,8 @@ BEGIN
 			,@FeatureConfiguration VARCHAR(MAX)
 			,@IdAppuser INT
 			,@IdDripMarketingWorkflow INT
+			,@IdCalendarEvent INT
+			,@IdCampaign INT
 
 		SET @IdAppuser = (
 				SELECT TOP 1 IdAppuser
@@ -1139,9 +1141,6 @@ BEGIN
 				IF @IdAccountGroup = 618
 					AND @Anniversary >= '1900-01-01'
 				BEGIN
-					DECLARE @IdCalendarEvent INT
-						,@IdCampaign INT
-
 					SELECT TOP 1 @IdCalendarEvent = IdCalendarEvent
 						,@IdCampaign = IdCampaign
 					FROM CalendarEvent a
@@ -1268,7 +1267,7 @@ BEGIN
 						EXEC [usp_CRM_CreateCampaign_DripMarketing] @IdContact = @IdContact
 							,@IdDripMarketingWorkflow = @IdDripMarketingWorkflow
 							,@CreatedBy = @IdAgent
-							,@StartDate = @StartDate
+							,@StartDate = @PurchaseDate
 							,@IdListing = ''
 							,@IdCampaignType = 50
 							,@BCCAddress = NULL
