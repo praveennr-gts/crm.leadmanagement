@@ -42,6 +42,11 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 			return await QueryAsync<RegionInfo>("usp_CRM_GetCustomNeighborhoods", new { IdWebsite = idWebsite });
 		}
 
+		public async Task<IEnumerable<string>> GetAmenitiesAsync(int idWebsite)
+		{
+			return await QueryAsync<string>("usp_CRM_GetListingAmenities", new { IdWebsite = idWebsite });
+		}
+
 		public async Task<IEnumerable<CustomFilterInfo>> GetCustomFiltersAsync(int idAccountGroup, int idAccount)
 		{
 			return await QueryAsync<CustomFilterInfo>("usp_Listing_GetCustomFilter", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount });

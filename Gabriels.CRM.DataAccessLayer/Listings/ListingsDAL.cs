@@ -509,6 +509,17 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				}
 			}
 
+			if (filters.ContainsKey("amenities"))
+			{
+				var amenities = filters["amenities"] != null ? filters["amenities"].ToString() : null;
+				if (!string.IsNullOrEmpty(amenities))
+				{
+					queryContainer = queryContainer &&
+									_listingSearchFilterProvider.GetAmenitiesFilter(amenities.Split(';')
+										.Select(l => l.Trim()).ToArray());
+				}
+			}
+
 			if (filters.ContainsKey("lifestyle"))
 			{
 				var lifestyle = filters["lifestyle"] != null ? filters["lifestyle"].ToString() : null;

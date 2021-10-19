@@ -119,7 +119,7 @@ BEGIN
 			ELSE 1
 			END AS 'AllowUnsubscribeFromCompany'
 	FROM dbo.Cache_ParentAccounts a
-	LEFT JOIN dbo.Cache_Agent b ON a.IdAccount = dbo.udf_CRM_GetPrimaryAccount(b.IdAccountGroup, b.IdAccount)
+	LEFT JOIN dbo.Cache_Agent b ON b.IdAccount = @AgentIdAccount
 		AND a.IdAccountGroup = b.IdAccountGroup
 		AND a.ClientIdWebSite = b.IdWebsite
 		AND b.IdAgent = @IdAgent

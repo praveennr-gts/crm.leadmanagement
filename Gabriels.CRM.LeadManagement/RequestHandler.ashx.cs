@@ -211,7 +211,8 @@ namespace LeadManagement
 				else
 				{
 					if (string.Equals(view, "login", StringComparison.InvariantCultureIgnoreCase) || 
-					    string.Equals(view, "signup", StringComparison.InvariantCultureIgnoreCase))
+					    string.Equals(view, "signup", StringComparison.InvariantCultureIgnoreCase) ||
+						string.Equals(view, "registercityhomesuser", StringComparison.InvariantCultureIgnoreCase))
 					{
 						context.Response.Redirect(AuthenticationManager.DefaultLandingPage, true);
 						return;
