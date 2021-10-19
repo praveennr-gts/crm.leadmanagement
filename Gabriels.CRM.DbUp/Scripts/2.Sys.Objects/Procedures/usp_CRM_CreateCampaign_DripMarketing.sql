@@ -62,15 +62,7 @@ BEGIN
 		,@IdAppUser INT
 		,@Comments NVARCHAR(MAX)
 		,@IsCityHomePurchaseEvent BIT = 0
-
-	-------------------------------------------------------------------------------------------------------
-	-- Clean StartDate
-	-------------------------------------------------------------------------------------------------------
-	IF @StartDate IS NULL
-		OR DATEDIFF(D, @StartDate, GETDATE()) > 0
-	BEGIN
-		SET @StartDate = CONVERT(DATE, GETDATE())
-	END
+		,@IsCityhomeBdayOrAnniveraryEvent BIT = 0
 
 	-------------------------------------------------------------------------------------------------------
 	-- Environment Specific Variables
@@ -90,8 +82,24 @@ BEGIN
 	WHERE IdAppUserContext = @IdAppUserContext
 
 	-------------------------------------------------------------------------------------------------------
-	-- Get CityHome Home Purchase or Rent/Lease workflow
+	-- Clean Start Date of CityHome Home Purchase or Rent/Lease workflow ,Anniversary AND Birthday
 	-------------------------------------------------------------------------------------------------------
+	IF @Idaccountgroup = 618
+		AND EXISTS (
+			SELECT TOP 1 1
+			FROM DripMarketingWorkflow
+			WHERE NAME IN (
+					'Happy Anniversary'
+					,'Happy Birthday'
+					)
+				AND IdAccountGroup = 618
+				AND [Status] = 10
+				AND IdDripMarketingWorkflow = @IdDripMarketingWorkflow
+			)
+	BEGIN
+		SET @IsCityhomeBdayOrAnniveraryEvent = 1
+	END
+
 	IF @Idaccountgroup = 618
 		AND EXISTS (
 			SELECT TOP 1 1
@@ -99,9 +107,26 @@ BEGIN
 			WHERE NAME = 'Home Purchase or Rent/Lease'
 				AND IdAccountGroup = 618
 				AND [Status] = 10
+				AND IdDripMarketingWorkflow = @IdDripMarketingWorkflow
 			)
 	BEGIN
 		SET @IsCityHomePurchaseEvent = 1
+		SET @StartDate = @StartDate
+	END
+
+	-------------------------------------------------------------------------------------------------------
+	-- Clean StartDate
+	-------------------------------------------------------------------------------------------------------
+	IF (
+			@IsCityhomeBdayOrAnniveraryEvent = 1
+			OR @IsCityHomePurchaseEvent = 0
+			)
+	BEGIN
+		IF @StartDate IS NULL
+			OR DATEDIFF(D, @StartDate, GETDATE()) > 0
+		BEGIN
+			SET @StartDate = CONVERT(DATE, GETDATE())
+		END
 	END
 
 	-------------------------------------------------------------------------------------------------------
@@ -269,7 +294,7 @@ BEGIN
 			,b.Email_Body
 			,b.Email_From
 			,b.Email_BCC
-			,CONVERT(VARCHAR, DATEPART(YY, DATEADD(D, DelayInDays, CONVERT(DATE, @StartDate))))+'-'+CONVERT(VARCHAR, DATEPART(MM, @StartDate)) + '-' + CONVERT(VARCHAR, DATEPART(DD, @StartDate))  AS HomePurchaseDateForCityHome
+			,CONVERT(VARCHAR, DATEPART(YY, DATEADD(D, DelayInDays, CONVERT(DATE, @StartDate)))) + '-' + CONVERT(VARCHAR, DATEPART(MM, @StartDate)) + '-' + CONVERT(VARCHAR, DATEPART(DD, @StartDate)) AS HomePurchaseDateForCityHome
 		INTO #EmailEvents
 		FROM DripMarketingWorkflow a WITH (NOLOCK)
 		INNER JOIN DripMarketingWorkflowTask b WITH (NOLOCK) ON a.IdDripMarketingWorkflow = b.IdDripMarketingWorkflow
@@ -286,6 +311,7 @@ BEGIN
 
 		SELECT @DripSequenceNo = MIN(Sequence)
 		FROM #EmailEvents
+		WHERE HomePurchaseDateForCityHome >= CONVERT(DATE, GETDATE())
 
 		WHILE ISNULL(@DripSequenceNo, 0) > 0
 		BEGIN
@@ -381,6 +407,7 @@ BEGIN
 			SELECT @DripSequenceNo = MIN(Sequence)
 			FROM #EmailEvents
 			WHERE Sequence > @DripSequenceNo
+				AND HomePurchaseDateForCityHome >= CONVERT(DATE, GETDATE())
 		END
 
 		-------------------------------------------------------------------------------------------------------
@@ -395,7 +422,7 @@ BEGIN
 			,b.ScheduledDate
 			,b.CalendarEvent_Title
 			,b.CalendarEvent_Description
-			,CONVERT(VARCHAR, DATEPART(YY, DATEADD(D, DelayInDays, CONVERT(DATE, @StartDate))))+'-'+CONVERT(VARCHAR, DATEPART(MM, @StartDate)) + '-' + CONVERT(VARCHAR, DATEPART(DD, @StartDate)) AS HomePurchaseDateForCityHome
+			,CONVERT(VARCHAR, DATEPART(YY, DATEADD(D, DelayInDays, CONVERT(DATE, @StartDate)))) + '-' + CONVERT(VARCHAR, DATEPART(MM, @StartDate)) + '-' + CONVERT(VARCHAR, DATEPART(DD, @StartDate)) AS HomePurchaseDateForCityHome
 		INTO #CalendarEvents
 		FROM DripMarketingWorkflow a WITH (NOLOCK)
 		INNER JOIN DripMarketingWorkflowTask b WITH (NOLOCK) ON a.IdDripMarketingWorkflow = b.IdDripMarketingWorkflow
@@ -412,6 +439,7 @@ BEGIN
 
 		SELECT @CalSequenceNo = MIN(Sequence)
 		FROM #CalendarEvents
+		WHERE HomePurchaseDateForCityHome >= CONVERT(DATE, GETDATE())
 
 		WHILE ISNULL(@CalSequenceNo, 0) > 0
 		BEGIN
@@ -466,6 +494,7 @@ BEGIN
 			SELECT @CalSequenceNo = MIN(Sequence)
 			FROM #CalendarEvents
 			WHERE Sequence > @CalSequenceNo
+				AND HomePurchaseDateForCityHome >= CONVERT(DATE, GETDATE())
 		END
 	END
 
