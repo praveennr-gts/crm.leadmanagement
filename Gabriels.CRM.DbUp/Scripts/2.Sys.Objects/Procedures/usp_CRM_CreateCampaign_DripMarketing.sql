@@ -62,6 +62,7 @@ BEGIN
 		,@IdAppUser INT
 		,@Comments NVARCHAR(MAX)
 		,@IsCityHomePurchaseEvent BIT = 0
+		,@CityHomePurchaseDateIsLeafYear BIT = 0
 
 	-------------------------------------------------------------------------------------------------------
 	-- Environment Specific Variables
@@ -81,9 +82,9 @@ BEGIN
 	WHERE IdAppUserContext = @IdAppUserContext
 
 	-------------------------------------------------------------------------------------------------------
-	-- Clean Start Date of CityHome Home Purchase or Rent/Lease workflow 
+	-- Get CityHome Home Purchase or Rent/Lease workflow 
 	-------------------------------------------------------------------------------------------------------
-	IF @Idaccountgroup = 618
+	IF @IdAccountGroup = 618
 		AND EXISTS (
 			SELECT TOP 1 1
 			FROM DripMarketingWorkflow
@@ -96,22 +97,40 @@ BEGIN
 		SET @IsCityHomePurchaseEvent = 1
 	END
 
-	IF @IsCityHomePurchaseEvent = 1
-		AND @Idaccountgroup = 618
-		AND CONVERT(DATE, GETDATE()) > @StartDate
+	-------------------------------------------------------------------------------------------------------
+	-- Getting Leaf Year Info and Home Purchase or Rent/Lease workflow  Date
+	-------------------------------------------------------------------------------------------------------
+	IF @IdAccountGroup = 618
+		AND @IsCityHomePurchaseEvent = 1
+		AND DATEPART(MM, @StartDate) = 2
+		AND DATEPART(DD, @StartDate) = 29
+	BEGIN
+		SET @CityHomePurchaseDateIsLeafYear = 1
+	END
+
+	IF @IdAccountGroup = 618
+		AND @IsCityHomePurchaseEvent = 1
+		AND @CityHomePurchaseDateIsLeafYear = 0
+		AND CONVERT(DATE, GETDATE()) > CONVERT(DATE, @StartDate)
 	BEGIN
 		SET @StartDate = CONVERT(VARCHAR, DATEPART(YY, GETDATE())) + '-' + CONVERT(VARCHAR, DATEPART(MM, @StartDate)) + '-' + CONVERT(VARCHAR, DATEPART(DD, @StartDate))
 	END
 
 	-------------------------------------------------------------------------------------------------------
-	-- Handle Leaf Year Date
+	-- Handle Leaf Year Date, take 28/02 instead of 29/02
 	-------------------------------------------------------------------------------------------------------
-	IF @IsCityHomePurchaseEvent = 1
-		AND @Idaccountgroup = 618
-		AND DATEPART(MM, @StartDate) = 2
-		AND DATEPART(DD, @StartDate) = 29
+	IF @IdAccountGroup = 618
+		AND @CityHomePurchaseDateIsLeafYear = 1
+		AND @IsCityHomePurchaseEvent = 1
 	BEGIN
-		SET @StartDate = DATEADD(DD, - 1, @StartDate)
+		IF CONVERT(DATE, @StartDate) >= CONVERT(DATE, GETDATE())
+		BEGIN
+			SET @StartDate = DATEADD(DD, - 1, @StartDate)
+		END
+		ELSE IF CONVERT(DATE, @StartDate) < CONVERT(DATE, GETDATE())
+		BEGIN
+			SET @StartDate = CONVERT(VARCHAR, DATEPART(YY, GETDATE())) + '-' + CONVERT(VARCHAR, DATEPART(MM, @StartDate)) + '-' + CONVERT(VARCHAR, DATEPART(DD, DATEADD(DD, - 1, @StartDate)))
+		END
 	END
 
 	-------------------------------------------------------------------------------------------------------
