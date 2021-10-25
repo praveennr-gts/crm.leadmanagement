@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_MassEmailContactStats] @IdCampaign INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_MassEmailContactStats] @IdCampaign INT
 	,@IdAppUserContext INT
 	,@ClickThroughUrl VARCHAR(200) = NULL
 	,@ValidationStatus INT = NULL
@@ -27,6 +24,8 @@ BEGIN
 		,@ChildRole VARCHAR(100) = NULL
 		,@HasAccess BIT = 0
 		,@IsSecondaryOwners BIT = 0
+		,@IsAgent BIT = 0
+		,@Recordtype INT
 	DECLARE @ChildRoles TABLE (IdAgent NVARCHAR(50))
 
 	SELECT @IdAccount = A.IdAccount
@@ -34,6 +33,7 @@ BEGIN
 		,@AuthenticationToken = A.AuthenticationToken
 		,@IdAgent = CA.IdAgent
 		,@AccountHierarchy = A.AccountHierarchy
+		,@Recordtype = A.RecordType
 	FROM dbo.vw_AppUser_AppUserContexts A WITH (NOLOCK)
 	LEFT JOIN Cache_Agent CA WITH (NOLOCK) ON CA.IdAgent = A.IdAgent
 		AND CA.IdAccountGroup = A.IdAccountGroup
@@ -109,6 +109,11 @@ BEGIN
 	WHERE a.IdCampaign = @IdCampaign
 		AND a.ValidationStatus = 10
 
+	IF(@Recordtype = 2 AND @IsSecondaryOwners = 0)
+	BEGIN
+		SET @IsAgent = 1
+	END
+
 	SELECT b.IdContact
 		,ISNULL(c.Firstname, '') + ' ' + ISNULL(c.LastName, '') AS Name
 		,ce.Email
@@ -132,8 +137,12 @@ BEGIN
 						THEN b.IdCampaignEmail
 					END DESC
 			) AS RowNumber
+		,IdAppUserContext
+		,C.IdAgent
 	INTO #Results
 	FROM dbo.CampaignEmail b
+	INNER JOIN dbo.Campaign a
+	ON b.IdCampaign = a.IdCampaign
 	LEFT JOIN CampaignEmailImpressions ci ON b.IdCampaignEmail = ci.IdCampaignEmail
 	LEFT JOIN dbo.Contact c ON b.IdContact = c.IdContact
 	LEFT JOIN ContactEmails ce ON c.IdContact = ce.IdContact
@@ -184,6 +193,25 @@ BEGIN
 			ELSE 0
 			END
 
+	IF(@IsAgent = 1)
+	BEGIN
+		SELECT DISTINCT IdContact
+		,Name
+		,Email
+		,Phone
+		,ValidationStatus
+		,IdCampaignEmail
+		,IdCampaign
+		,ClickThroughUrl AS 'ClickThroughUrl_$'
+		,RowNumber
+	FROM #Results WITH (NOLOCK)
+	WHERE IdAgent = @IdAgent AND RowNumber BETWEEN @RecordsFrom
+			AND @RecordsTo
+	ORDER BY RowNumber;
+	END
+	
+	ELSE
+	BEGIN
 	SELECT DISTINCT IdContact
 		,Name
 		,Email
@@ -197,6 +225,7 @@ BEGIN
 	WHERE RowNumber BETWEEN @RecordsFrom
 			AND @RecordsTo
 	ORDER BY RowNumber;
+	END
 
 	SELECT ISNULL(MAX(RowNumber), 0) AS TotalResults
 	FROM #Results
