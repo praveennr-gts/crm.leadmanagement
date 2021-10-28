@@ -10,6 +10,7 @@ BEGIN
 	SET NOCOUNT ON;
 
 	DECLARE @WebsiteAccountHierarchy NVARCHAR(200)
+		,@ManagerContextExists INT
 
 	SELECT c.IdAppUserContext
 		,c.IdAppUser
@@ -47,6 +48,14 @@ BEGIN
 	WHERE AC.IsDefault = 1
 		AND AC.IdAppUser = @IdAppUser;
 
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM AppUser_Contexts
+			WHERE IdAppUser = @IdAppUser
+				AND RecordType = 3
+			)
+		SET @ManagerContextExists = 1;
+
 	WITH CteContexts
 	AS (
 		SELECT AC.IdAppUserContext
@@ -61,7 +70,11 @@ BEGIN
 		SELECT AC.IdAppUserContext
 			,AC.IdAccountGroup
 			,AC.IdAccount
-			,@WebsiteAccountHierarchy
+			,CASE 
+				WHEN @ManagerContextExists = 1
+					THEN AccountHierarchy
+				ELSE @WebsiteAccountHierarchy
+				END
 		FROM AppUser_Contexts AC WITH (NOLOCK)
 		WHERE AC.IdAppUser = @IdAppUser
 			AND AC.RecordType = 2
