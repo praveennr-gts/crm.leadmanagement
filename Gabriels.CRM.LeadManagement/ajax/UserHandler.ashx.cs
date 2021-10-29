@@ -1016,7 +1016,7 @@ namespace LeadManagement.ajax
 						var newAppUser = await UserBL.RegisterCityHomesUserAsync(
 							ActionParameters.GetInt("IdAccountGroup"),
 							ActionParameters.GetInt("IdAccount"),
-							ActionParameters.GetIntOrNull("IdAgent"),
+							ActionParameters.GetString("IdAgent"),
 							ActionParameters.GetString("Name"),
 							ActionParameters.GetString("Email"),
 							ActionParameters.GetString("Password")?.Trim(),

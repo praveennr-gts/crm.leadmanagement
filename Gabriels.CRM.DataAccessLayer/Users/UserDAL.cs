@@ -32,7 +32,7 @@ namespace Gabriels.CRM.DataAccessLayer.Users
 			});
 		}
 
-		public async Task<ApplicationUserInfo> RegisterCityHomesUserAsync(int idAccountGroup, int idAccount, int? idAgent, string name, string email, string password, string phone)
+		public async Task<ApplicationUserInfo> RegisterCityHomesUserAsync(int idAccountGroup, int idAccount, string idAgent, string name, string email, string password, string phone)
 		{
 			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_RegisterCityHomesUser", new 
 			{
