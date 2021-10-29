@@ -178,6 +178,9 @@ namespace LeadManagement
 					httpResponse.StatusDescription = utilityProxyCallResponse.StatusDescription;
 					httpResponse.ContentType = utilityProxyCallResponse.ContentType;
 
+					// remove "Transfer-Encoding" from response headers
+					utilityProxyCallResponse.Headers.Remove(HttpResponseHeader.TransferEncoding);
+
 					// get all other headers
 					httpResponse.Headers.Add(utilityProxyCallResponse.Headers);
 
