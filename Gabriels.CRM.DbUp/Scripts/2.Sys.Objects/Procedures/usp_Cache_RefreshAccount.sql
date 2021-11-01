@@ -22,7 +22,7 @@ BEGIN
 	-- Account Group    
 	------------------------------------------------------------------------------------------------------------------------------    
 	BEGIN TRY
-		BEGIN TRANSACTION
+		BEGIN TRAN
 
 		INSERT INTO [ext].[vw_Refresh_Log] (Message)
 		VALUES ('usp_Cache_RefreshAccount - Account Group Refresh Started')
@@ -58,11 +58,11 @@ BEGIN
 		INSERT INTO [ext].[vw_Refresh_Log] (Message)
 		VALUES ('usp_Cache_RefreshAccount - Account Group Refresh Completed')
 
-		COMMIT TRANSACTION
+		COMMIT TRAN
 	END TRY
 
 	BEGIN CATCH
-		ROLLBACK TRANSACTION
+		ROLLBACK TRAN
 
 		RETURN
 	END CATCH
@@ -71,7 +71,7 @@ BEGIN
 	-- Website Links    
 	------------------------------------------------------------------------------------------------------------------------------    
 	BEGIN TRY
-		BEGIN TRANSACTION
+		BEGIN TRAN
 
 		INSERT INTO [ext].[vw_Refresh_Log] (Message)
 		VALUES ('usp_Cache_RefreshAccount - Website Links Refresh Started')
@@ -95,11 +95,11 @@ BEGIN
 		INSERT INTO [ext].[vw_Refresh_Log] (Message)
 		VALUES ('usp_Cache_RefreshAccount - Website Links Refresh Completed')
 
-		COMMIT TRANSACTION
+		COMMIT TRAN
 	END TRY
 
 	BEGIN CATCH
-		ROLLBACK TRANSACTION
+		ROLLBACK TRAN
 
 		RETURN
 	END CATCH
@@ -108,7 +108,7 @@ BEGIN
 	-- Accounts LocationInfo    
 	------------------------------------------------------------------------------------------------------------------------------    
 	BEGIN TRY
-		BEGIN TRANSACTION
+		BEGIN TRAN
 
 		INSERT INTO [ext].[vw_Refresh_Log] (Message)
 		VALUES ('usp_Cache_RefreshAccount - Accounts LocationInfo Refresh Started')
@@ -200,11 +200,11 @@ BEGIN
 		INSERT INTO [ext].[vw_Refresh_Log] (Message)
 		VALUES ('usp_Cache_RefreshAccount - Accounts LocationInfo Refresh Completed')
 
-		COMMIT TRANSACTION
+		COMMIT TRAN
 	END TRY
 
 	BEGIN CATCH
-		ROLLBACK TRANSACTION
+		ROLLBACK TRAN
 
 		RETURN
 	END CATCH
@@ -213,7 +213,7 @@ BEGIN
 	-- Accounts Brokers_ManuallyEntered    
 	------------------------------------------------------------------------------------------------------------------------------    
 	BEGIN TRY
-		BEGIN TRANSACTION
+		BEGIN TRAN
 
 		INSERT INTO [ext].[vw_Refresh_Log] (Message)
 		VALUES ('usp_Cache_RefreshAccount - Accounts Brokers_ManuallyEntered')
@@ -333,11 +333,11 @@ BEGIN
 		INSERT INTO [ext].[vw_Refresh_Log] (Message)
 		VALUES ('usp_Cache_RefreshAccount - Accounts Brokers_ManuallyEntered Completed')
 
-		COMMIT TRANSACTION
+		COMMIT TRAN
 	END TRY
 
 	BEGIN CATCH
-		ROLLBACK TRANSACTION
+		ROLLBACK TRAN
 
 		RETURN
 	END CATCH
@@ -839,7 +839,7 @@ BEGIN
 	TRUNCATE TABLE Cache_ParentAccounts_OUT;
 
 	BEGIN TRY
-		BEGIN TRANSACTION
+		BEGIN TRAN
 
 		--Switch the old data to OUT table    
 		ALTER TABLE Cache_ParentAccounts SWITCH TO Cache_ParentAccounts_OUT;
@@ -850,11 +850,11 @@ BEGIN
 		INSERT INTO [ext].[vw_Refresh_Log] (Message)
 		VALUES ('usp_Cache_RefreshAccount - Switch Process Completed')
 
-		COMMIT TRANSACTION
+		COMMIT TRAN
 	END TRY
 
 	BEGIN CATCH
-		ROLLBACK TRANSACTION
+		ROLLBACK TRAN
 
 		DECLARE @ErrMsg VARCHAR(2000);
 
