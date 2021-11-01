@@ -4,17 +4,26 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_GetContactListingsByIdContact] @IdContact INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_GetContactListingsByIdContact] @IdContact INT
 AS
 BEGIN
 	DECLARE @Idlead INT
+		,@IsBuyerContactType BIT = 0
 
 	SELECT @Idlead = Idlead
 	FROM dbo.Lead WITH (NOLOCK)
 	WHERE IdContact = @IdContact
+
+	IF EXISTS (
+			SELECT 1
+			FROM Contact_ContactTypes a
+			INNER JOIN ContactTypes b ON a.IdContactType = b.IdContactType
+			WHERE b.IdContact = @IdContact
+				AND a.Name LIKE '%Buyer%'
+			)
+	BEGIN
+		SET @IsBuyerContactType = 1
+	END
 
 	SELECT LR.IdRecord AS 'IdListing'
 		,'' AS 'ListingAddress'
@@ -32,10 +41,11 @@ BEGIN
 		AND LR.IdRecord NOT LIKE 'FormSubmission-l-%'
 		AND LR.IdRecord NOT LIKE 'contactform-l-%'
 		AND LRA.IdleadrecordAssociation IS NULL
+		AND @IsBuyerContactType = 1
 	ORDER BY LR.IdRecord
 END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_GetContactListingsByIdContact
-	TO [crm]
+	ON [usp_GetContactListingsByIdContact]
+	TO CRM
