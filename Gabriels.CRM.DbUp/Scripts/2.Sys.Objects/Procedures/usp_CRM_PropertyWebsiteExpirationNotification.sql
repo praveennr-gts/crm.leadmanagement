@@ -153,10 +153,10 @@ BEGIN
 		,e.AgentEmail
 		,F.Address
 	FROM Listing_PropertyWebsite a WITH (NOLOCK)
-	INNER JOIN [ext].[vw_NYPortal_Endeca_ListingsByIdWebsite] c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
+	INNER JOIN [ext].[vw_CityHomes_Endeca_ListingsByIdWebsite] c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
 		AND c.idwebsite = left(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
-	INNER JOIN [ext].[vw_NYPortal_Endeca_Listings] f WITH (NOLOCK) ON c.IdListing = f.IdListing
-	INNER JOIN [ext].[vw_NYPortal_Endeca_ListingsAgents] d WITH (NOLOCK) ON c.IdListing_Web = d.IdListing_Web
+	INNER JOIN [ext].[vw_CityHomes_Endeca_Listings] f WITH (NOLOCK) ON c.IdListing = f.IdListing
+	INNER JOIN [ext].[vw_CityHomes_Endeca_ListingsAgents] d WITH (NOLOCK) ON c.IdListing_Web = d.IdListing_Web
 		AND d.FieldName = 'IdAgents'
 	INNER JOIN Cache_Agent e ON convert(VARCHAR, e.IdWebsite) + '-a-' + e.IdAgent = SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^'))
 		AND e.IdWebsite = c.Idwebsite

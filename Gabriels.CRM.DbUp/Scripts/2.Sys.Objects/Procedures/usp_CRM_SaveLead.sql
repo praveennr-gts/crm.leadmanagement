@@ -264,10 +264,10 @@ BEGIN
 			WHERE AgentEmail1 = @BrokerEmail
 				AND IdAccountGroup = @IdAccountGroup
 		END
-		ELSE IF @IdAccountGroup = 618
+		ELSE IF @IdAccountGroup = 680
 		BEGIN
 			SELECT @ContactIdAgent = IdAgent
-			FROM ext.vw_NYPortal_Agents
+			FROM ext.vw_CityHomes_Agents
 			WHERE AgentEmail1 = @BrokerEmail
 				AND IdAccountGroup = @IdAccountGroup
 		END
@@ -923,11 +923,11 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 						INNER JOIN CRM_AffinityData.crm.CIRE_Endeca_ListingsByIdWebsite b ON a.IdListing = b.IdListing
 						WHERE IdMLS = @IdMLS
 					END
-					ELSE IF @IdAccountGroup = 618
+					ELSE IF @IdAccountGroup = 680
 					BEGIN
 						SELECT @IdListing_ThirdParty = b.IdListing_Web
-						FROM CRM_AffinityData.crm.NYPortal_Endeca_Listings a
-						INNER JOIN CRM_AffinityData.crm.NYPortal_Endeca_ListingsByIdWebsite b ON a.IdListing = b.IdListing
+						FROM CRM_AffinityData.crm.CityHomes_Endeca_Listings a
+						INNER JOIN CRM_AffinityData.crm.CityHomes_Endeca_ListingsByIdWebsite b ON a.IdListing = b.IdListing
 						WHERE IdMLS = @IdMLS
 					END
 					ELSE IF @IdAccountGroup IN (
@@ -1673,11 +1673,11 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					INNER JOIN CRM_AffinityData.crm.CIRE_Endeca_ListingsByIdWebsite b ON a.IdListing = b.IdListing
 					WHERE IdMLS = @IdMLS
 				END
-				ELSE IF @IdAccountGroup = 618
+				ELSE IF @IdAccountGroup = 680
 				BEGIN
 					SELECT @IdListing_ThirdParty = b.IdListing_Web
-					FROM CRM_AffinityData.crm.NYPortal_Endeca_Listings a
-					INNER JOIN CRM_AffinityData.crm.NYPortal_Endeca_ListingsByIdWebsite b ON a.IdListing = b.IdListing
+					FROM CRM_AffinityData.crm.CityHomes_Endeca_Listings a
+					INNER JOIN CRM_AffinityData.crm.CityHomes_Endeca_ListingsByIdWebsite b ON a.IdListing = b.IdListing
 					WHERE IdMLS = @IdMLS
 				END
 				ELSE IF @IdAccountGroup IN (
@@ -1853,7 +1853,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					DECLARE @IdNotificationType INT
 
 					-- 20 for new lead aggregated  
-					IF @IdAccountGroup = 618
+					IF @IdAccountGroup = 680
 						AND @RecordType = 2
 						SET @IdNotificationType = 26
 					ELSE

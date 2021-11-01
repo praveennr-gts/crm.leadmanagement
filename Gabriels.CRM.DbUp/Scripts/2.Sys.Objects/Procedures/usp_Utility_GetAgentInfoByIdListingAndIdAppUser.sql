@@ -104,10 +104,10 @@ BEGIN
 			AND b.IdWebsite = @IdWebsite
 		LEFT JOIN AppUser_Contexts c ON b.IdAgent = c.IdAgent
 	END
-	ELSE IF @IdAccountGroup = 618
+	ELSE IF @IdAccountGroup = 680
 	BEGIN
 		SELECT @Agents = value
-		FROM [ext].[vw_NYPortal_Endeca_ListingsAgents] WITH (NOLOCK)
+		FROM [ext].[vw_CityHomes_Endeca_ListingsAgents] WITH (NOLOCK)
 		WHERE IdListing_Web = @IdListing
 			AND fieldname = 'idagents'
 
@@ -240,4 +240,3 @@ GO
 GRANT EXEC
 	ON [dbo].usp_Utility_GetAgentInfoByIdListingAndIdAppUser
 	TO [crm]
-GO

@@ -90,7 +90,7 @@ BEGIN
 			AND a.IdWebsite = @IdWebsite
 		LEFT JOIN [ext].[vw_IndBrokersG2_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 		WHERE b.DataSourceType = 640
-	ELSE IF @IdAccountGroup = 618
+	ELSE IF @IdAccountGroup = 680
 		SELECT TOP (@ResultCount) (
 				CASE 
 					WHEN ISNULL(b.Address, '') = ''
@@ -101,9 +101,9 @@ BEGIN
 			,'Additional Doc:' + sr.FileName AS Subtitle
 			,sr.IdSource AS Id
 		FROM #SearchResults sr WITH (NOLOCK)
-		LEFT JOIN [ext].[vw_NYPortal_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) ON sr.idsource = a.IdListing_Web
+		LEFT JOIN [ext].[vw_CityHomes_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) ON sr.idsource = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
-		LEFT JOIN [ext].[vw_NYPortal_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [ext].[vw_CityHomes_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 		WHERE b.DataSourceType = 640
 	ELSE IF @IdAccountGroup = 279
 		SELECT TOP (@ResultCount) (
@@ -160,5 +160,4 @@ GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetMyListingsAdditionalDocsQuickSearchResults
-	TO [crm]
-GO
+	TO [crm

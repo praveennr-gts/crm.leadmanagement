@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROCEDURE [dbo].[usp_Cache_RefreshAccount]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Cache_RefreshAccount]
 AS
 BEGIN
 	INSERT INTO [ext].[vw_Refresh_Log] (Message)
@@ -22,7 +22,7 @@ BEGIN
 	-- Account Group    
 	------------------------------------------------------------------------------------------------------------------------------    
 	BEGIN TRY
-		BEGIN TRAN
+		BEGIN TRANSACTION
 
 		INSERT INTO [ext].[vw_Refresh_Log] (Message)
 		VALUES ('usp_Cache_RefreshAccount - Account Group Refresh Started')
@@ -46,21 +46,23 @@ BEGIN
 				,8
 				,9
 				,10
+				,11
 				)
 
 		UPDATE dbo.Cache_AccountGroup
 		WITH (ROWLOCK)
+
 		SET Description = 'Douglas Elliman'
 		WHERE IdAccountGroup = 520
 
 		INSERT INTO [ext].[vw_Refresh_Log] (Message)
 		VALUES ('usp_Cache_RefreshAccount - Account Group Refresh Completed')
 
-		COMMIT TRAN
+		COMMIT TRANSACTION
 	END TRY
 
 	BEGIN CATCH
-		ROLLBACK TRAN
+		ROLLBACK TRANSACTION
 
 		RETURN
 	END CATCH
@@ -69,7 +71,7 @@ BEGIN
 	-- Website Links    
 	------------------------------------------------------------------------------------------------------------------------------    
 	BEGIN TRY
-		BEGIN TRAN
+		BEGIN TRANSACTION
 
 		INSERT INTO [ext].[vw_Refresh_Log] (Message)
 		VALUES ('usp_Cache_RefreshAccount - Website Links Refresh Started')
@@ -93,11 +95,11 @@ BEGIN
 		INSERT INTO [ext].[vw_Refresh_Log] (Message)
 		VALUES ('usp_Cache_RefreshAccount - Website Links Refresh Completed')
 
-		COMMIT TRAN
+		COMMIT TRANSACTION
 	END TRY
 
 	BEGIN CATCH
-		ROLLBACK TRAN
+		ROLLBACK TRANSACTION
 
 		RETURN
 	END CATCH
@@ -106,7 +108,7 @@ BEGIN
 	-- Accounts LocationInfo    
 	------------------------------------------------------------------------------------------------------------------------------    
 	BEGIN TRY
-		BEGIN TRAN
+		BEGIN TRANSACTION
 
 		INSERT INTO [ext].[vw_Refresh_Log] (Message)
 		VALUES ('usp_Cache_RefreshAccount - Accounts LocationInfo Refresh Started')
@@ -198,11 +200,11 @@ BEGIN
 		INSERT INTO [ext].[vw_Refresh_Log] (Message)
 		VALUES ('usp_Cache_RefreshAccount - Accounts LocationInfo Refresh Completed')
 
-		COMMIT TRAN
+		COMMIT TRANSACTION
 	END TRY
 
 	BEGIN CATCH
-		ROLLBACK TRAN
+		ROLLBACK TRANSACTION
 
 		RETURN
 	END CATCH
@@ -211,7 +213,7 @@ BEGIN
 	-- Accounts Brokers_ManuallyEntered    
 	------------------------------------------------------------------------------------------------------------------------------    
 	BEGIN TRY
-		BEGIN TRAN
+		BEGIN TRANSACTION
 
 		INSERT INTO [ext].[vw_Refresh_Log] (Message)
 		VALUES ('usp_Cache_RefreshAccount - Accounts Brokers_ManuallyEntered')
@@ -331,11 +333,11 @@ BEGIN
 		INSERT INTO [ext].[vw_Refresh_Log] (Message)
 		VALUES ('usp_Cache_RefreshAccount - Accounts Brokers_ManuallyEntered Completed')
 
-		COMMIT TRAN
+		COMMIT TRANSACTION
 	END TRY
 
 	BEGIN CATCH
-		ROLLBACK TRAN
+		ROLLBACK TRANSACTION
 
 		RETURN
 	END CATCH
@@ -545,11 +547,13 @@ BEGIN
 	--Override Website URL for DE    
 	UPDATE Cache_ParentAccounts_IN
 	WITH (ROWLOCK)
+
 	SET WebsiteURL = 'www.elliman.com'
 	WHERE IdAccountGroup = 526
 
 	UPDATE Cache_ParentAccounts_IN
 	WITH (ROWLOCK)
+
 	SET IdAccountPrimary = 601
 		,IdWebsite = 479
 		,WebsiteName = 'List Sotheby''s International Realty'
@@ -558,6 +562,7 @@ BEGIN
 
 	UPDATE Cache_ParentAccounts_IN
 	WITH (ROWLOCK)
+
 	SET WebsiteURL = 'www.listsothebysrealty.com'
 	WHERE IdWebsite = 479
 
@@ -589,6 +594,7 @@ BEGIN
 	--Apply Account Name Change for SIR Corp IdAccoungGroup = 10 / IdAccount = 11    
 	UPDATE Cache_ParentAccounts_IN
 	WITH (ROWLOCK)
+
 	SET AccountName = 'Sotheby''s International Realty'
 	WHERE IdAccount = 11
 		AND IdAccountGroup = 10
@@ -651,6 +657,7 @@ BEGIN
 	-- Use BrokerName Defined in Cache_VirtualAccount table for Overwrite    
 	UPDATE Cache_ParentAccounts_IN
 	WITH (ROWLOCK)
+
 	SET AccountName = b.BrokerName
 	FROM Cache_ParentAccounts_IN a
 		,dbo.Cache_VirtualAccount b
@@ -665,17 +672,20 @@ BEGIN
 
 	UPDATE Cache_ParentAccounts_IN
 	WITH (ROWLOCK)
+
 	SET PrimaryContactEmail = 'info@todaysir.com'
 	WHERE IdWebsite = 397
 
 	UPDATE Cache_ParentAccounts_IN
 	WITH (ROWLOCK)
+
 	SET AccountName = REPLACE(AccountName, 'Willoughby Realty', 'Water Pointe')
 		,WebsiteName = 'Water Pointe'
 	WHERE IdWebsite = 483
 
 	UPDATE Cache_ParentAccounts_IN
 	WITH (ROWLOCK)
+
 	SET AccountName = REPLACE(AccountName, 'Willoughby', 'Water Pointe')
 	WHERE IdWebsite = 483
 
@@ -696,6 +706,7 @@ BEGIN
 	--Override Website URL for Decker and Dreyfus    
 	UPDATE Cache_ParentAccounts_IN
 	WITH (ROWLOCK)
+
 	SET WebsiteURL = 'www.goldengatesir.com'
 		,IdAccountPrimary = 83246
 		,IdWebsite = 561
@@ -710,6 +721,7 @@ BEGIN
 	--Override Website URL for HertiageSIR    
 	UPDATE Cache_ParentAccounts_IN
 	WITH (ROWLOCK)
+
 	SET WebsiteURL = 'www.goldengatesir.com'
 		,IdAccountPrimary = 83246
 		,IdWebsite = 561
@@ -772,19 +784,23 @@ BEGIN
 	INNER JOIN Configuration_AccountContactEmail B ON A.IdAccountGroup = B.IdAccountGroup
 		AND A.IdAccount = B.IdAccount
 
-	UPDATE cp
-	SET cp.AccountHierarchy = h.Hierarchy
-	FROM Cache_ParentAccounts_IN cp
-	INNER JOIN (
-		SELECT a.IdAccountGroup
-			,a.IdAccount
-			,CAST(a.IdAccountGroup AS NVARCHAR(200)) + N'/' + STRING_AGG(CAST(b.IdAccount AS NVARCHAR(200)), N'/') AS Hierarchy
-		FROM Cache_ParentAccounts_IN a
-		CROSS APPLY dbo.[udfAdminTool_GetParentAccounts](a.IdAccountGroup, a.IdAccount) b
-		GROUP BY a.IdAccountGroup
-			,a.IdAccount
-		) h ON cp.IdAccountGroup = h.IdAccountGroup
-		AND cp.IdAccount = h.IdAccount
+	TRUNCATE TABLE Cache_ParentAccounts_IN_Accounts
+
+	INSERT INTO Cache_ParentAccounts_IN_Accounts (
+		IdAccountGroup
+		,IdAccount
+		)
+	SELECT IdAccountGroup
+		,IdAccount
+	FROM Cache_ParentAccounts_IN
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Cache_ParentAccounts_IN_Accounts
+			)
+	BEGIN
+		EXEC usp_Refresh_UpdateAccountHierarchy
+	END
 
 	UPDATE Cache_ParentAccounts_IN
 	SET IdWebsite = 170
@@ -823,7 +839,7 @@ BEGIN
 	TRUNCATE TABLE Cache_ParentAccounts_OUT;
 
 	BEGIN TRY
-		BEGIN TRAN
+		BEGIN TRANSACTION
 
 		--Switch the old data to OUT table    
 		ALTER TABLE Cache_ParentAccounts SWITCH TO Cache_ParentAccounts_OUT;
@@ -834,11 +850,11 @@ BEGIN
 		INSERT INTO [ext].[vw_Refresh_Log] (Message)
 		VALUES ('usp_Cache_RefreshAccount - Switch Process Completed')
 
-		COMMIT TRAN
+		COMMIT TRANSACTION
 	END TRY
 
 	BEGIN CATCH
-		ROLLBACK TRAN
+		ROLLBACK TRANSACTION
 
 		DECLARE @ErrMsg VARCHAR(2000);
 

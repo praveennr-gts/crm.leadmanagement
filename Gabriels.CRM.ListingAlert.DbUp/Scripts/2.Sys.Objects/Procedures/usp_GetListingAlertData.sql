@@ -29,7 +29,7 @@ BEGIN
    FROM #Top50Campaign  
    );  
   
- SELECT top 5 a.IdCampaign  
+ SELECT a.IdCampaign  
   ,a.IdWebsite  
   ,a.WebsiteUrl  
   ,a.IdAccountGroup  
@@ -62,7 +62,7 @@ BEGIN
   ,CASE   
    WHEN la.IdAccountGroup = 605  
     THEN ISNULL(b.AddrNeighborhood, b.AddrCity)  
-   WHEN la.IdAccountGroup = 618  
+   WHEN la.IdAccountGroup = 680  
     AND b.AddrCity = 'New York'  
     THEN 'Manhattan'  
    ELSE b.AddrCity  
@@ -91,7 +91,7 @@ BEGIN
   ,CASE   
    WHEN a.IdWebsite = 605  
     THEN 'Hamptons Daily'  
-   WHEN a.IdWebsite = 618  
+   WHEN a.IdWebsite = 680  
     THEN 'Homes.NYC Daily'  
    WHEN ISNULL(a.ContactAgentName, '') <> ''  
     THEN a.ContactAgentName  
@@ -109,7 +109,7 @@ BEGIN
   ,CASE   
    WHEN a.IdWebsite = 605  
     THEN 'hamptonsdaily@hamptonsre.com'  
-   WHEN a.IdWebsite = 618  
+   WHEN a.IdWebsite = 680  
     THEN 'homesnycdaily@homes.nyc'  
    WHEN ISNULL(a.ContactAgentEmail, '') <> ''  
     THEN a.ContactAgentEmail  
@@ -153,7 +153,7 @@ BEGIN
    WHEN la.IdAccountGroup = 605  
     AND (lc1.IdCampaign IS NOT NULL OR lc5.IdCampaign IS NOT NULL)  
     THEN 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/price-high-sort/today-posted'  
-   WHEN la.IdAccountGroup = 618  
+   WHEN la.IdAccountGroup = 680  
     AND (lc1.IdCampaign IS NOT NULL OR lc5.IdCampaign IS NOT NULL)  
     THEN 'https://www.homes.nyc/sales/new-york-city-ny-area/today-posted/price-high-sort'  
    ELSE ''  
@@ -162,7 +162,7 @@ BEGIN
    WHEN la.IdAccountGroup = 605  
     AND (lc2.IdCampaign IS NOT NULL OR lc5.IdCampaign IS NOT NULL OR lc6.IdCampaign IS NOT NULL)  
     THEN 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/price-high-sort/reduction-alt/pricereduced-today'  
-   WHEN la.IdAccountGroup = 618   
+   WHEN la.IdAccountGroup = 680   
     AND (lc2.IdCampaign IS NOT NULL OR lc5.IdCampaign IS NOT NULL OR lc6.IdCampaign IS NOT NULL)  
     THEN 'https://www.homes.nyc/sales/new-york-city-ny-area/reduction-alt/pricereduced-today/price-high-sort'  
    ELSE ''  
@@ -171,7 +171,7 @@ BEGIN
    WHEN la.IdAccountGroup = 605  
     AND (lc3.IdCampaign IS NOT NULL OR lc6.IdCampaign IS NOT NULL)  
     THEN 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/price-high-sort/in-contract-alt/today-contracted'  
-   WHEN la.IdAccountGroup = 618  
+   WHEN la.IdAccountGroup = 680  
     AND (lc3.IdCampaign IS NOT NULL OR lc6.IdCampaign IS NOT NULL)  
     THEN 'https://www.homes.nyc/sales/new-york-city-ny-area/today-contracted/in-contract-alt/not-available-mstatus/price-high-sort'  
    ELSE ''  
@@ -180,7 +180,7 @@ BEGIN
    WHEN la.IdAccountGroup = 605  
     AND (lc4.IdCampaign IS NOT NULL)  
     THEN 'https://www.hamptonsre.com/sales/the-hamptons-ny-area/not-in-contract-alt/today-sold/sold-mstatus/not-available-mstatus/price-high-sort'  
-   WHEN la.IdAccountGroup = 618  
+   WHEN la.IdAccountGroup = 680  
     AND (lc4.IdCampaign IS NOT NULL)  
     THEN 'https://www.homes.nyc/sales/new-york-city-ny-area/today-sold/sold-mstatus/not-available-mstatus/price-high-sort'  
    ELSE ''  
@@ -194,7 +194,7 @@ BEGIN
       AND IdCampaign = a.IdCampaign  
      )  
     THEN 'https://www.hamptonsre.com/rentals/the-hamptons-and-north-fork-ny-area/price-high-sort/41.176801--72.066878-40.775038--72.720222-map/not-in-contract-alt/today-open-house'  
-   WHEN la.IdAccountGroup = 618  
+   WHEN la.IdAccountGroup = 680  
     AND EXISTS (  
      SELECT 1  
      FROM ListingAlert_Data  
@@ -213,7 +213,7 @@ BEGIN
       AND IdCampaign = a.IdCampaign  
      )  
     THEN 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/price-high-sort/41.176801--72.066878-40.775038--72.720222-map/not-in-contract-alt/today-open-house'  
-   WHEN la.IdAccountGroup = 618  
+   WHEN la.IdAccountGroup = 680  
     AND EXISTS (  
      SELECT 1  
      FROM ListingAlert_Data  
@@ -241,7 +241,7 @@ BEGIN
   ,b.Agent4PhoneMobile  
   ,b.Agent4PhoneOffice  
   ,b.IdMLS  
-  ,b.Region  
+  ,b.Region 
   ,CASE WHEN dbo.udf_CRM_GetConfigurationInfoKeyValue([configuration], 'enableListingAlertsEnhancement') = 'true' THEN 1 ELSE 0 END AS EnableListingAlertsEnhancement
  FROM Process_ListingAlert a  
  INNER JOIN ListingAlerts la ON a.IdCampaign = la.IdCampaign  
@@ -253,11 +253,11 @@ BEGIN
   GROUP BY IdCampaign  
   ) cc ON a.IdCampaign = cc.IdCampaign  
  INNER JOIN [ext].[vw_Cache_ParentAccounts] c ON a.IdAccountGroup = c.IdAccountGroup  
-  AND a.IdAccount = c.IdAccount  
+  AND a.IdAccount = c.IdAccount
  INNER JOIN [ext].[vw_Configuration_Feature] vcf ON a.IdAccountgroup = vcf.IdAccountGroup  AND(
 			a.IdAccount = vcf.IdAccount
 			OR vcf.IdAccount = 0
-			)
+			) 
  LEFT JOIN ListingAlert_Data_ListingCount_ByListingAlertType lc1 ON a.IdCampaign = lc1.IdCampaign  
   AND lc1.ListingAlertType = 1  
  LEFT JOIN ListingAlert_Data_ListingCount_ByListingAlertType lc2 ON a.IdCampaign = lc2.IdCampaign  
@@ -288,14 +288,14 @@ BEGIN
     THEN b.Price  
    END DESC  
   ,CASE   
-   WHEN la.IdAccountGroup = 618  
+   WHEN la.IdAccountGroup = 680  
     THEN b.Price  
    END DESC  
   ,CASE   
    WHEN la.IdAccountGroup <> 605  
     THEN a.IdCampaign  
    END ASC  
-END  
+END
 GO
 
 GRANT EXEC

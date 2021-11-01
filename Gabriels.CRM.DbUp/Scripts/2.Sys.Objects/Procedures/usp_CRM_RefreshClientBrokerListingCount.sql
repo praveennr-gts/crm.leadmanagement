@@ -376,7 +376,7 @@ BEGIN
 			WHERE IdWebsite = @IdWebsite
 				AND IdAgent = ''
 		END
-		ELSE IF @IdAccountGroup = 618
+		ELSE IF @IdAccountGroup = 680
 		BEGIN
 			INSERT INTO Process_ClientBrokerListingCount (
 				IdWebsite
@@ -389,7 +389,7 @@ BEGIN
 				,AgentSalesListingsCount_Web
 				,AgentRentalsListingsCount_Web
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
-			INNER JOIN [ext].[vw_NYPortal_Endeca_AgentsByIdWebsite] b WITH (NOLOCK) ON Convert(VARCHAR, @IdWebsite) + '-a-' + a.IdAgent = b.IdAgent_Web
+			INNER JOIN [ext].[vw_CityHomes_Endeca_AgentsByIdWebsite] b WITH (NOLOCK) ON Convert(VARCHAR, @IdWebsite) + '-a-' + a.IdAgent = b.IdAgent_Web
 			WHERE a.IdWebsite = @IdWebsite
 				AND b.IdWebsite = @IdWebsite
 
@@ -407,8 +407,8 @@ BEGIN
 			UPDATE Process_ClientBrokerListingCount
 			SET SalesListingCount = (
 					SELECT Count(a.IdListing)
-					FROM [ext].[vw_NYPortal_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
-					INNER JOIN [ext].[vw_NYPortal_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
+					FROM [ext].[vw_CityHomes_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
+					INNER JOIN [ext].[vw_CityHomes_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 					WHERE IdWebSite = @IdWebsite
 						AND DataSourceType = 640
 						AND b.CodeListingType = 'S'
@@ -423,8 +423,8 @@ BEGIN
 			UPDATE Process_ClientBrokerListingCount
 			SET RentalListingCount = (
 					SELECT Count(a.IdListing)
-					FROM [ext].[vw_NYPortal_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
-					INNER JOIN [ext].[vw_NYPortal_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
+					FROM [ext].[vw_CityHomes_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
+					INNER JOIN [ext].[vw_CityHomes_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 					WHERE IdWebSite = @IdWebsite
 						AND DataSourceType = 640
 						AND b.CodeListingType IN (

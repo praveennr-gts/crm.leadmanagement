@@ -373,14 +373,14 @@ UNION
 		AgentAddressNeighborhood = a.AgentAddressNeighborhood,
 		AgentPhoneHome	 		= a.AgentPhoneHome
 
-	FROM [ext].[vw_NYPortal_Agents] a
-		INNER JOIN [ext].[vw_NYPortal_Endeca_AgentsByIdWebsite] b 
+	FROM [ext].[vw_CityHomes_Agents] a
+		INNER JOIN [ext].[vw_CityHomes_Endeca_AgentsByIdWebsite] b 
 			ON CAST(a.IdAccountGroup AS VARCHAR) + '-a-' + a.IdAgent = b.IdAgent 
-		LEFT JOIN [ext].[vw_NYPortal_Endeca_AgentsCategoryValues_ByIdWebsite] c
+		LEFT JOIN [ext].[vw_CityHomes_Endeca_AgentsCategoryValues_ByIdWebsite] c
 			ON a.IdAccountGroup = c.IdAccountGroup
 				AND b.IdAgent_Web = c.IdAgent_Web
 				AND c.FieldName = 'DecodeAgentDesignations'
-		LEFT JOIN [ext].[vw_NYPortal_Endeca_AgentsCategoryValues_ByIdWebsite] d
+		LEFT JOIN [ext].[vw_CityHomes_Endeca_AgentsCategoryValues_ByIdWebsite] d
 			ON a.IdAccountGroup = d.IdAccountGroup
 				AND b.IdAgent_Web = d.IdAgent_Web
 				AND d.FieldName = 'DecodeSpokenLanguages'

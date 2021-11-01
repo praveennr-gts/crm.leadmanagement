@@ -85,7 +85,7 @@ BEGIN
 			OR b.IdMLS LIKE '%' + @SearchTerm + '%'
 			AND b.DataSourceType <> 640
 	END
-	ELSE IF @IdAccountGroup = 618
+	ELSE IF @IdAccountGroup = 680
 	BEGIN
 		SELECT TOP (@ResultCount) (
 				CASE 
@@ -96,8 +96,8 @@ BEGIN
 				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
 			,'' AS Subtitle
 			,a.IdListing_Web AS Id
-		FROM [ext].[vw_NYPortal_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
-		LEFT JOIN [ext].[vw_NYPortal_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		FROM [ext].[vw_CityHomes_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
+		LEFT JOIN [ext].[vw_CityHomes_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 			AND a.IdWebsite = @IdWebsite
 		WHERE b.addrdisplay LIKE '%' + @SearchTerm + '%'
 			OR b.IdMLS LIKE '%' + @SearchTerm + '%'
