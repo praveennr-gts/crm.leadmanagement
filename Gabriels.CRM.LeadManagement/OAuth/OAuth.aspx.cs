@@ -39,21 +39,26 @@ namespace LeadManagement
 
 				var currentUser = AuthenticationManager.CurrentUser;
 				var userState = Request["state"];
+				string currentUserState = null;
+				if (currentUser != null)
+				{
+					currentUserState = MD5Hasher.GetHash(currentUser.Token);
+				}
 
 				var oAuthSyncConfiguration = await GetOAuthSyncConfiguration(Action);
 
 				if (!string.IsNullOrEmpty(userState))
 				{
-					if (userState != (string) Session["antiforgerystate"])
+					if (userState != currentUserState)
 					{
 						// if state exists, but it's different, someone tries to hack us
 						ExceptionLogger.LogInfo(new CRMException(
-							$"OAuth Response from {Request.Url.Host} - user's state - {userState} - is different from antiforgerystate - {Session["antiforgerystate"]}"));
+							$"OAuth Response from {Request.Url.Host} - user's state - {userState} - is different from current user's state - {currentUserState}"));
 					}
 					else
 					{
 						// if state exists, compare it with local one and if it's the same, ask for the token
-						var httpWReq = (HttpWebRequest) WebRequest.Create(oAuthSyncConfiguration.token_uri);
+						var httpWReq = (HttpWebRequest)WebRequest.Create(oAuthSyncConfiguration.token_uri);
 						httpWReq.Method = "POST";
 						httpWReq.ContentType = "application/x-www-form-urlencoded";
 
@@ -67,43 +72,42 @@ namespace LeadManagement
 								stream.Write(encodedPostData, 0, encodedPostData.Length);
 							}
 
-							var response = (HttpWebResponse) httpWReq.GetResponse();
+							var response = (HttpWebResponse)httpWReq.GetResponse();
 							var streamTxt = response.GetResponseStream();
 							if (streamTxt != null)
 							{
 								var responseString = new StreamReader(streamTxt).ReadToEnd();
 								ExceptionLogger.LogInfo(new CRMException($"OAuth Response: {response}"));
 
-								var obj = (OAuthSyncResponse) LeadManagementHelper.Deserialize(responseString, typeof(OAuthSyncResponse));
+								var obj = (OAuthSyncResponse)LeadManagementHelper.Deserialize(responseString, typeof(OAuthSyncResponse));
 								if (!obj.Equals(default(OAuthSyncResponse)))
 								{
 									var success = false;
 									switch (Action)
 									{
 										case PageAction.BuysideOAuth:
-										{
-											Session.Remove(userState);
-											Response.Redirect(GenerateBuySideOAuthLoginUrl(oAuthSyncConfiguration, obj, currentUser));
-											
-											return;
-										}
+											{
+												Response.Redirect(GenerateBuySideOAuthLoginUrl(oAuthSyncConfiguration, obj, currentUser));
+
+												return;
+											}
 										case PageAction.GoogleOAuth:
-										{
-											success = await UpdateApplicationUserAsync(currentUser, obj);
-											currentUser.GoogleSyncEnabled = currentUser.GoogleSyncEnabled || success;
-											
-											break;
-										}
+											{
+												success = await UpdateApplicationUserAsync(currentUser, obj);
+												currentUser.GoogleSyncEnabled = currentUser.GoogleSyncEnabled || success;
+
+												break;
+											}
 										case PageAction.Office365OAuth:
-										{
-											var exchangeAutoSyncEnabled = (bool) Session["exchangeAutoSyncEnabled"];
-											success = await UpdateApplicationUserAsync(currentUser, obj, exchangeAutoSyncEnabled);
-											currentUser.ExchangeSyncEnabled = currentUser.ExchangeSyncEnabled || success;
-											currentUser.ExchangeAutoSyncEnabled = success ? exchangeAutoSyncEnabled : currentUser.ExchangeAutoSyncEnabled;
-											Session.Remove("exchangeAutoSyncEnabled");
-											
-											break;
-										}
+											{
+												var exchangeAutoSyncEnabled = (bool)Session["exchangeAutoSyncEnabled"];
+												success = await UpdateApplicationUserAsync(currentUser, obj, exchangeAutoSyncEnabled);
+												currentUser.ExchangeSyncEnabled = currentUser.ExchangeSyncEnabled || success;
+												currentUser.ExchangeAutoSyncEnabled = success ? exchangeAutoSyncEnabled : currentUser.ExchangeAutoSyncEnabled;
+												Session.Remove("exchangeAutoSyncEnabled");
+
+												break;
+											}
 									}
 
 									Success = Success || success;
@@ -115,8 +119,6 @@ namespace LeadManagement
 							ExceptionLogger.LogException(new CRMException(
 								$"Getting OAuth Response from {Request.Url.Host} - {currentUser.Token}", ex));
 						}
-
-						Session.Remove(userState);
 					}
 				}
 				else
@@ -124,8 +126,6 @@ namespace LeadManagement
 					// if state is missing, them do new authentication request
 					if (currentUser != null)
 					{
-						var state = MD5Hasher.GetHash(currentUser.Token);
-						Session.Add("antiforgerystate", state);
 
 						if (Action == PageAction.Office365OAuth)
 						{
@@ -136,7 +136,7 @@ namespace LeadManagement
 									: currentUser.ExchangeAutoSyncEnabled);
 						}
 
-						var authCodeUrl = GenerateAuthCodeUrl(oAuthSyncConfiguration, state, this.Context, Action);
+						var authCodeUrl = GenerateAuthCodeUrl(oAuthSyncConfiguration, currentUserState, this.Context, Action);
 
 						Response.Redirect(authCodeUrl);
 						return;
