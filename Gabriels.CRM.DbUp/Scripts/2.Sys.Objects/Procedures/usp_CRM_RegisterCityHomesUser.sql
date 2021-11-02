@@ -9,19 +9,19 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_RegisterCityHomesUser] @IdAgent VARCHAR
 	,@Email VARCHAR(100)
 	,@Password VARCHAR(500)
 	,@Phone VARCHAR(30) = NULL
+	,@IdAccountGroup INT = NULL
+	,@IdAccount INT = NULL
 AS
 BEGIN
 	DECLARE @FirstName VARCHAR(100)
 		,@LastName VARCHAR(100)
-		,@IdAccount INT
-		,@IdAccountGroup INT
 		,@IdAppUser INT
 		,@IdAppUserContext INT
 		,@AccountHierarchy NVARCHAR(200)
 		,@AgentCount INT
 		,@IdRole INT
 		,@RoleName VARCHAR(100)
-	
+
 	IF NOT EXISTS (
 			SELECT TOP 1 1
 			FROM AppUser
@@ -53,8 +53,8 @@ BEGIN
 				,Active
 				)
 			SELECT 'Brokers'
-				,1
-				,618
+				,@IdAccount
+				,@IdAccountGroup
 				,618
 				,@IdAgent
 				,@FirstName
@@ -62,6 +62,30 @@ BEGIN
 				,@Email
 				,ISNULL(@Phone, '')
 				,'Y'
+		END
+
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM Cache_Agent
+				WHERE IdAgent = @IdAgent
+					AND IdWebsite = 618
+				)
+		BEGIN
+			SELECT @IdAccount = IdAccount
+				,@IdAccountGroup = IdAccountGroup
+				,@AccountHierarchy = AccountHierarchy
+			FROM Cache_Agent
+			WHERE IdWebsite = 618
+				AND IdAgent = @IdAgent
+		END
+		ELSE
+		BEGIN
+			SET @AccountHierarchy = (
+					SELECT TOP 1 AccountHierarchy
+					FROM Cache_ParentAccounts
+					WHERE IdAccountGroup = @IdAccountGroup
+						AND IdAccount = @IdAccount
+					)
 
 			INSERT INTO Cache_Agent (
 				AdminGroup
@@ -76,15 +100,15 @@ BEGIN
 				,AccountHierarchy
 				)
 			SELECT 'Brokers'
-				,1
-				,618
+				,@IdAccount
+				,@IdAccountGroup
 				,618
 				,@IdAgent
 				,@FirstName
 				,@LastName
 				,@Email
 				,ISNULL(@Phone, '')
-				,'618/618/1'
+				,@AccountHierarchy
 
 			INSERT INTO Cache_Agent_ContactInfo (
 				AdminGroup
@@ -99,23 +123,16 @@ BEGIN
 				,AccountHierarchy
 				)
 			SELECT 'Brokers'
-				,1
-				,618
+				,@IdAccount
+				,@IdAccountGroup
 				,618
 				,@IdAgent
 				,@FirstName
 				,@LastName
 				,@Email
 				,ISNULL(@Phone, '')
-				,'618/618/1'
+				,@AccountHierarchy
 		END
-
-		SELECT @IdAccount = IdAccount
-			,@IdAccountGroup = IdAccountGroup
-			,@AccountHierarchy = AccountHierarchy
-		FROM Cache_Agent
-		WHERE IdWebsite = 618
-			AND IdAgent = @IdAgent
 
 		SELECT @IdRole = IdRole
 			,@RoleName = RoleName

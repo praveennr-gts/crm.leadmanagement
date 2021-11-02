@@ -1,0 +1,21 @@
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'RegistrationCities'
+			AND COLUMN_NAME = 'IdAccountGroup'
+		)
+BEGIN
+	ALTER TABLE RegistrationCities ADD IdAccountGroup INT
+END
+GO
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'RegistrationCities'
+			AND COLUMN_NAME = 'IdAccount'
+		)
+BEGIN
+	ALTER TABLE RegistrationCities ADD IdAccount INT
+END
+GO
