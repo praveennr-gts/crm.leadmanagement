@@ -63,8 +63,8 @@ BEGIN
 						THEN ''
 					ELSE b.Address + ', '
 					END
-				) + SUBSTRING(b.AddrCity, 0, CHARINDEX('', b.AddrCity)) + ', ' + b.AddrStateAbbr + ', ' + b.AddrZip AS Title
-			,'Document ' + sr.DocumentName AS Subtitle
+				) + SUBSTRING(b.AddrCity, 0, CHARINDEX(':', b.AddrCity)) + ', ' + b.AddrStateAbbr + ', ' + b.AddrZip AS Title
+			,'Document: ' + sr.DocumentName AS Subtitle
 			,sr.IdListing AS Id
 		FROM #SearchResults sr WITH (NOLOCK)
 		LEFT JOIN [ext].[vw_SIR_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
@@ -80,8 +80,8 @@ BEGIN
 						THEN ''
 					ELSE b.Address + ', '
 					END
-				) + SUBSTRING(b.AddrCity, 0, CHARINDEX('', b.AddrCity)) + ', ' + b.AddrStateAbbr + ', ' + b.AddrZip AS Title
-			,'Document ' + sr.DocumentName AS Subtitle
+				) + SUBSTRING(b.AddrCity, 0, CHARINDEX(':', b.AddrCity)) + ', ' + b.AddrStateAbbr + ', ' + b.AddrZip AS Title
+			,'Document: ' + sr.DocumentName AS Subtitle
 			,sr.IdListing AS Id
 		FROM #SearchResults sr WITH (NOLOCK)
 		LEFT JOIN [ext].[vw_CIRE_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
@@ -97,8 +97,8 @@ BEGIN
 						THEN ''
 					ELSE b.Address + ', '
 					END
-				) + SUBSTRING(b.AddrCity, 0, CHARINDEX('', b.AddrCity)) + ', ' + b.AddrStateAbbr + ', ' + b.AddrZip AS Title
-			,'Document ' + sr.DocumentName AS Subtitle
+				) + SUBSTRING(b.AddrCity, 0, CHARINDEX(':', b.AddrCity)) + ', ' + b.AddrStateAbbr + ', ' + b.AddrZip AS Title
+			,'Document: ' + sr.DocumentName AS Subtitle
 			,sr.IdListing AS Id
 		FROM #SearchResults sr WITH (NOLOCK)
 		LEFT JOIN [ext].[vw_IndBrokersG2_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
@@ -114,8 +114,8 @@ BEGIN
 						THEN ''
 					ELSE b.Address + ', '
 					END
-				) + SUBSTRING(b.AddrCity, 0, CHARINDEX('', b.AddrCity)) + ', ' + b.AddrStateAbbr + ', ' + b.AddrZip AS Title
-			,'Document ' + sr.DocumentName AS Subtitle
+				) + SUBSTRING(b.AddrCity, 0, CHARINDEX(':', b.AddrCity)) + ', ' + b.AddrStateAbbr + ', ' + b.AddrZip AS Title
+			,'Document: ' + sr.DocumentName AS Subtitle
 			,sr.IdListing AS Id
 		FROM #SearchResults sr WITH (NOLOCK)
 		LEFT JOIN [ext].[vw_CityHomes_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
@@ -131,8 +131,8 @@ BEGIN
 						THEN ''
 					ELSE b.Address + ', '
 					END
-				) + SUBSTRING(b.AddrCity, 0, CHARINDEX('', b.AddrCity)) + ', ' + b.AddrStateAbbr + ', ' + b.AddrZip AS Title
-			,'Document ' + sr.DocumentName AS Subtitle
+				) + SUBSTRING(b.AddrCity, 0, CHARINDEX(':', b.AddrCity)) + ', ' + b.AddrStateAbbr + ', ' + b.AddrZip AS Title
+			,'Document: ' + sr.DocumentName AS Subtitle
 			,sr.IdListing AS Id
 		FROM #SearchResults sr WITH (NOLOCK)
 		LEFT JOIN [ext].[vw_SIRAffG1_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
@@ -153,8 +153,8 @@ BEGIN
 						THEN ''
 					ELSE b.Address + ', '
 					END
-				) + SUBSTRING(b.AddrCity, 0, CHARINDEX('', b.AddrCity)) + ', ' + b.AddrStateAbbr + ', ' + b.AddrZip AS Title
-			,'Document ' + sr.DocumentName AS Subtitle
+				) + SUBSTRING(b.AddrCity, 0, CHARINDEX(':', b.AddrCity)) + ', ' + b.AddrStateAbbr + ', ' + b.AddrZip AS Title
+			,'Document: ' + sr.DocumentName AS Subtitle
 			,sr.IdListing AS Id
 		FROM #SearchResults sr WITH (NOLOCK)
 		LEFT JOIN [ext].[vw_IndBrokersG3_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
@@ -170,8 +170,8 @@ BEGIN
 						THEN ''
 					ELSE b.Address + ', '
 					END
-				) + SUBSTRING(b.AddrCity, 0, CHARINDEX('', b.AddrCity)) + ', ' + b.AddrStateAbbr + ', ' + b.AddrZip AS Title
-			,'Document ' + sr.DocumentName AS Subtitle
+				) + SUBSTRING(b.AddrCity, 0, CHARINDEX(':', b.AddrCity)) + ', ' + b.AddrStateAbbr + ', ' + b.AddrZip AS Title
+			,'Document: ' + sr.DocumentName AS Subtitle
 			,sr.IdListing AS Id
 		FROM #SearchResults sr WITH (NOLOCK)
 		LEFT JOIN [ext].[vw_IndBrokers_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
