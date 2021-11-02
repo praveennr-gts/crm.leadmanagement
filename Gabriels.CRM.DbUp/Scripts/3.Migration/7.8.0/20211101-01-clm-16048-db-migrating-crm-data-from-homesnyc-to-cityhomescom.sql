@@ -49,19 +49,6 @@ GO
 
 IF EXISTS (
 		SELECT TOP 1 1
-		FROM Configuration_Website_Settings
-		WHERE IdAccountGroup = 618
-		)
-BEGIN
-	UPDATE Configuration_Website_Settings
-	SET IdAccountGroup = 680
-		,IdWebsite = 680
-	WHERE IdAccountGroup = 618
-END
-GO
-
-IF EXISTS (
-		SELECT TOP 1 1
 		FROM CustomWidget_Configuration
 		WHERE IdAccountGroup = 618
 		)
@@ -128,6 +115,7 @@ IF EXISTS (
 BEGIN
 	UPDATE Configuration_ElasticSearch
 	SET IdWebsite = 680
+		,Alias_Listings='listings-website-680-*'
 	WHERE IdWebsite = 618
 END
 GO
@@ -272,18 +260,6 @@ IF EXISTS (
 		)
 BEGIN
 	UPDATE Configuration_Website_ContactTypes
-	SET IdWebsite = 680
-	WHERE IdWebsite = 618
-END
-GO
-
-IF EXISTS (
-		SELECT TOP 1 1
-		FROM Configuration_Website_Domains
-		WHERE IdWebsite = 618
-		)
-BEGIN
-	UPDATE Configuration_Website_Domains
 	SET IdWebsite = 680
 	WHERE IdWebsite = 618
 END
@@ -565,6 +541,104 @@ BEGIN
 	WHERE IdWebsite = 618
 END
 GO
+
+IF EXISTS (
+		SELECT TOP 1 1
+		FROM RegistrationCities
+		WHERE IdAccountGroup = 618
+		)
+BEGIN
+	UPDATE RegistrationCities
+	SET IdAccountGroup = 680
+	WHERE IdAccountGroup = 618
+END
+GO
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM Configuration_Website_Settings
+		WHERE IdAccountGroup = 680
+		)
+BEGIN
+	INSERT INTO Configuration_Website_Settings (
+		IdWebsite
+		,Name
+		,IdAccountGroup
+		,IdAccount
+		,Title
+		,ThemeName
+		,LogoUrl
+		,LoginBackgroundImageUrl
+		,LoginPageLayout
+		,FavIconURL
+		,InstagramUrl
+		,FacebookUrl
+		,TwitterUrl
+		,LinkedInUrl
+		,DefaultNotificationPreference
+		,PropertyWebsiteServiceURL
+		,UserDefaultRole
+		,UserSignupNotification
+		,PropertyWebsiteComingSoonServiceURL
+		,RemovePortFolioUsers
+		,ListingMarketingAutomation
+		,AccountHierarchy
+		,AgentHelpIconInfo
+		,ListingsQueryAccountFilterType
+		,LeadNotificationForNonRegisteredAgents
+		,PrivateListingsQueryAccountFilterType
+		,IsActive
+		,BrandingHeight
+		,StripeURL
+		,EnableGoogleEmailSync
+		)
+	SELECT 680
+		,'City Homes'
+		,680
+		,IdAccount
+		,Title
+		,ThemeName
+		,LogoUrl
+		,LoginBackgroundImageUrl
+		,LoginPageLayout
+		,FavIconURL
+		,InstagramUrl
+		,FacebookUrl
+		,TwitterUrl
+		,LinkedInUrl
+		,DefaultNotificationPreference
+		,PropertyWebsiteServiceURL
+		,UserDefaultRole
+		,UserSignupNotification
+		,PropertyWebsiteComingSoonServiceURL
+		,RemovePortFolioUsers
+		,ListingMarketingAutomation
+		,AccountHierarchy
+		,AgentHelpIconInfo
+		,ListingsQueryAccountFilterType
+		,LeadNotificationForNonRegisteredAgents
+		,PrivateListingsQueryAccountFilterType
+		,IsActive
+		,BrandingHeight
+		,StripeURL
+		,EnableGoogleEmailSync
+	FROM Configuration_Website_Settings
+	WHERE IdAccountGroup = 618
+END
+GO
+
+IF EXISTS (
+		SELECT TOP 1 1
+		FROM Configuration_Website_Domains
+		WHERE IdWebsite = 618
+		)
+BEGIN
+	UPDATE Configuration_Website_Domains
+	SET IdWebsite = 680
+	WHERE IdWebsite = 618
+END
+GO
+
 
 
 

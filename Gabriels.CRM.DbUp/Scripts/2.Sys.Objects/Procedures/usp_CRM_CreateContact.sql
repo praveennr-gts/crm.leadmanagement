@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_CreateContact] @IdAgent VARCHAR(50)
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateContact] @IdAgent VARCHAR(50)
 	,@IdAccount INT
 	,@IdAccountGroup INT
 	,@FirstName NVARCHAR(100)
@@ -108,6 +108,8 @@ BEGIN
 			,@FeatureConfiguration VARCHAR(MAX)
 			,@IdAppuser INT
 			,@IdDripMarketingWorkflow INT
+			,@IdCalendarEvent INT
+			,@IdCampaign INT
 
 		SET @IdAppuser = (
 				SELECT TOP 1 IdAppuser
@@ -1139,9 +1141,6 @@ BEGIN
 				IF @IdAccountGroup = 680
 					AND @Anniversary >= '1900-01-01'
 				BEGIN
-					DECLARE @IdCalendarEvent INT
-						,@IdCampaign INT
-
 					SELECT TOP 1 @IdCalendarEvent = IdCalendarEvent
 						,@IdCampaign = IdCampaign
 					FROM CalendarEvent a
@@ -1338,3 +1337,4 @@ GO
 GRANT EXEC
 	ON [dbo].[usp_CRM_CreateContact]
 	TO [crm]
+

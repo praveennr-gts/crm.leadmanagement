@@ -70,7 +70,7 @@ BEGIN
 		LEFT JOIN [ext].[vw_SIR_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
 		LEFT JOIN [ext].[vw_SIR_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		WHERE b.DataSourceType  640
+		WHERE b.DataSourceType <> 640
 	END
 	ELSE IF @IdAccountGroup = 170
 	BEGIN
@@ -87,7 +87,7 @@ BEGIN
 		LEFT JOIN [ext].[vw_CIRE_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
 		LEFT JOIN [ext].[vw_CIRE_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		WHERE b.DataSourceType  640
+		WHERE b.DataSourceType <> 640
 	END
 	ELSE IF @IdAccountGroup = 526
 	BEGIN
@@ -104,7 +104,7 @@ BEGIN
 		LEFT JOIN [ext].[vw_IndBrokersG2_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
 		LEFT JOIN [ext].[vw_IndBrokersG2_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		WHERE b.DataSourceType  640
+		WHERE b.DataSourceType <> 640
 	END
 	ELSE IF @IdAccountGroup = 680
 	BEGIN
@@ -121,7 +121,7 @@ BEGIN
 		LEFT JOIN [ext].[vw_CityHomes_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
 		LEFT JOIN [ext].[vw_CityHomes_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		WHERE b.DataSourceType  640
+		WHERE b.DataSourceType <> 640
 	END
 	ELSE IF @IdAccountGroup = 279
 	BEGIN
@@ -138,7 +138,7 @@ BEGIN
 		LEFT JOIN [ext].[vw_SIRAffG1_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
 		LEFT JOIN [ext].[vw_SIRAffG1_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		WHERE b.DataSourceType  640
+		WHERE b.DataSourceType <> 640
 	END
 	ELSE IF @IdAccountGroup IN (
 			524
@@ -160,7 +160,7 @@ BEGIN
 		LEFT JOIN [ext].[vw_IndBrokersG3_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
 		LEFT JOIN [ext].[vw_IndBrokersG3_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		WHERE b.DataSourceType  640
+		WHERE b.DataSourceType <> 640
 	END
 	ELSE
 	BEGIN
@@ -177,7 +177,7 @@ BEGIN
 		LEFT JOIN [ext].[vw_IndBrokers_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
 		LEFT JOIN [ext].[vw_IndBrokers_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		WHERE b.DataSourceType  640
+		WHERE b.DataSourceType <> 640
 	END
 END
 GO

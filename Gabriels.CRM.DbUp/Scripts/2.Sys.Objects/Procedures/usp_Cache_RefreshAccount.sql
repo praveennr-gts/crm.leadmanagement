@@ -777,6 +777,42 @@ BEGIN
 	WHERE ClientIdWebSite = 617
 		AND IdAccount = 83872
 		AND IdAccountGroup = 170
+		
+	UPDATE Cache_ParentAccounts_IN
+	SET Primarycontactemail = 'fairhaven@christiesrennj.com'
+	WHERE ClientIdWebSite = 607
+		AND IdAccount = 83950
+		AND IdAccountGroup = 170
+		
+	UPDATE Cache_ParentAccounts_IN
+	SET Primarycontactemail = 'allendale@christiesrennj.com'
+	WHERE ClientIdWebSite = 607
+		AND IdAccount = 83961
+		AND IdAccountGroup = 170
+		
+	UPDATE Cache_ParentAccounts_IN
+	SET Primarycontactemail = 'ringwood@christiesrennj.com'
+	WHERE ClientIdWebSite = 607
+		AND IdAccount = 83964
+		AND IdAccountGroup = 170
+		
+	UPDATE Cache_ParentAccounts_IN
+	SET Primarycontactemail = 'tenafly@christiesrennj.com'
+	WHERE ClientIdWebSite = 607
+		AND IdAccount = 83986
+		AND IdAccountGroup = 170
+		
+	UPDATE Cache_ParentAccounts_IN
+	SET Primarycontactemail = 'chappaqua@christiesrehudsonvalley.com'
+	WHERE ClientIdWebSite = 600
+		AND IdAccount = 83965
+		AND IdAccountGroup = 170
+		
+	UPDATE Cache_ParentAccounts_IN
+	SET Primarycontactemail = 'nyack@christiesrehudsonvalley.com'
+	WHERE ClientIdWebSite = 600
+		AND IdAccount = 83983
+		AND IdAccountGroup = 170
 
 	UPDATE A
 	SET A.PrimaryContactEmail = B.EmailAddress
@@ -818,6 +854,10 @@ BEGIN
 	UPDATE Cache_ParentAccounts_IN
 	SET IdWebsite = 526
 	WHERE IdAccountGroup = 526
+	
+	UPDATE Cache_ParentAccounts_IN
+	SET IdWebsite = 680
+	WHERE IdAccountGroup = 680
 
 	UPDATE Cache_ParentAccounts_IN
 	SET AccountName = 'New York City'

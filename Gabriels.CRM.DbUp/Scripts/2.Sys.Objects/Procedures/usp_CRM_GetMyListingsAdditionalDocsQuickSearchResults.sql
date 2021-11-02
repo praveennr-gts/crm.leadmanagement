@@ -160,4 +160,4 @@ GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetMyListingsAdditionalDocsQuickSearchResults
-	TO [crm
+	TO [crm]
