@@ -120,6 +120,8 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate);
 
+		Task<int> MarkUncollectibleSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate);
+
 		Task<CampaignEmailLimits> GetCampaignEmailLimitsAsync();
 		Task<IEnumerable<RegistrationCity>> GetRegisterUserCitiesAsync();
 

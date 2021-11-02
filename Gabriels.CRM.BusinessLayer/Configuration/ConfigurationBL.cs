@@ -507,6 +507,11 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return await _configurationDAL.CancelSubscriptionAsync(subscriptionId, subscriptionEndDate);
 		}
 
+		public async Task<int> MarkUncollectibleSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate)
+		{
+			return await _configurationDAL.MarkUncollectibleSubscriptionAsync(subscriptionId, subscriptionEndDate);
+		}
+
 		public async Task<CampaignEmailLimits> GetCampaignEmailLimitsAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();

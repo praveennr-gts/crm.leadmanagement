@@ -180,9 +180,6 @@
     <Compile Include="ajax\StripePaymentsHandler.ashx.cs">
       <DependentUpon>StripePaymentsHandler.ashx</DependentUpon>
     </Compile>
-    <Compile Include="ajax\StripeWebHookHandler.ashx.cs">
-      <DependentUpon>StripeWebHookHandler.ashx</DependentUpon>
-    </Compile>
     <Compile Include="ajax\SubscribeHandler.ashx.cs">
       <DependentUpon>SubscribeHandler.ashx</DependentUpon>
     </Compile>
@@ -366,7 +363,6 @@
     <Content Include=".well-known\microsoft-identity-association.json" />
     <Content Include="log4net.config" />
     <Content Include="ImpersonateHandler.ashx" />
-    <Content Include="ajax\StripeWebHookHandler.ashx" />
     <None Include="Properties\PublishProfiles\Local Export.pubxml" />
     <None Include="Properties\PublishProfiles\Local File System.pubxml" />
     <Content Include="ServiceProxy.ashx" />
