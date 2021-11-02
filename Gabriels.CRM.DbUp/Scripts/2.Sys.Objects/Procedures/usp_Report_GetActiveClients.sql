@@ -4,14 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetActiveClients') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetActiveClients
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetActiveClients]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetActiveClients]
 	@IdAccountGroup INT,
 	@IdAccount INT,
-	@IdUser INT
+	@IdAppUserContext INT
 AS
 BEGIN
 
