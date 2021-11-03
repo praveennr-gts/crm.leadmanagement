@@ -62,7 +62,7 @@ BEGIN
   ,CASE   
    WHEN la.IdAccountGroup = 605  
     THEN ISNULL(b.AddrNeighborhood, b.AddrCity)  
-   WHEN la.IdAccountGroup = 618  
+   WHEN la.IdAccountGroup = 680  
     AND b.AddrCity = 'New York'  
     THEN 'Manhattan'  
    ELSE b.AddrCity  
@@ -91,7 +91,7 @@ BEGIN
   ,CASE   
    WHEN a.IdWebsite = 605  
     THEN 'Hamptons Daily'  
-   WHEN a.IdWebsite = 618  
+   WHEN a.IdWebsite = 680  
     THEN 'Homes.NYC Daily'  
    WHEN ISNULL(a.ContactAgentName, '') <> ''  
     THEN a.ContactAgentName  
@@ -109,7 +109,7 @@ BEGIN
   ,CASE   
    WHEN a.IdWebsite = 605  
     THEN 'hamptonsdaily@hamptonsre.com'  
-   WHEN a.IdWebsite = 618  
+   WHEN a.IdWebsite = 680  
     THEN 'homesnycdaily@homes.nyc'  
    WHEN ISNULL(a.ContactAgentEmail, '') <> ''  
     THEN a.ContactAgentEmail  
@@ -153,7 +153,7 @@ BEGIN
    WHEN la.IdAccountGroup = 605  
     AND (lc1.IdCampaign IS NOT NULL OR lc5.IdCampaign IS NOT NULL)  
     THEN 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/price-high-sort/today-posted'  
-   WHEN la.IdAccountGroup = 618  
+   WHEN la.IdAccountGroup = 680  
     AND (lc1.IdCampaign IS NOT NULL OR lc5.IdCampaign IS NOT NULL)  
     THEN 'https://www.homes.nyc/sales/new-york-city-ny-area/today-posted/price-high-sort'  
    ELSE ''  
@@ -162,7 +162,7 @@ BEGIN
    WHEN la.IdAccountGroup = 605  
     AND (lc2.IdCampaign IS NOT NULL OR lc5.IdCampaign IS NOT NULL OR lc6.IdCampaign IS NOT NULL)  
     THEN 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/price-high-sort/reduction-alt/pricereduced-today'  
-   WHEN la.IdAccountGroup = 618   
+   WHEN la.IdAccountGroup = 680   
     AND (lc2.IdCampaign IS NOT NULL OR lc5.IdCampaign IS NOT NULL OR lc6.IdCampaign IS NOT NULL)  
     THEN 'https://www.homes.nyc/sales/new-york-city-ny-area/reduction-alt/pricereduced-today/price-high-sort'  
    ELSE ''  
@@ -171,7 +171,7 @@ BEGIN
    WHEN la.IdAccountGroup = 605  
     AND (lc3.IdCampaign IS NOT NULL OR lc6.IdCampaign IS NOT NULL)  
     THEN 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/price-high-sort/in-contract-alt/today-contracted'  
-   WHEN la.IdAccountGroup = 618  
+   WHEN la.IdAccountGroup = 680  
     AND (lc3.IdCampaign IS NOT NULL OR lc6.IdCampaign IS NOT NULL)  
     THEN 'https://www.homes.nyc/sales/new-york-city-ny-area/today-contracted/in-contract-alt/not-available-mstatus/price-high-sort'  
    ELSE ''  
@@ -180,7 +180,7 @@ BEGIN
    WHEN la.IdAccountGroup = 605  
     AND (lc4.IdCampaign IS NOT NULL)  
     THEN 'https://www.hamptonsre.com/sales/the-hamptons-ny-area/not-in-contract-alt/today-sold/sold-mstatus/not-available-mstatus/price-high-sort'  
-   WHEN la.IdAccountGroup = 618  
+   WHEN la.IdAccountGroup = 680  
     AND (lc4.IdCampaign IS NOT NULL)  
     THEN 'https://www.homes.nyc/sales/new-york-city-ny-area/today-sold/sold-mstatus/not-available-mstatus/price-high-sort'  
    ELSE ''  
@@ -194,7 +194,7 @@ BEGIN
       AND IdCampaign = a.IdCampaign  
      )  
     THEN 'https://www.hamptonsre.com/rentals/the-hamptons-and-north-fork-ny-area/price-high-sort/41.176801--72.066878-40.775038--72.720222-map/not-in-contract-alt/today-open-house'  
-   WHEN la.IdAccountGroup = 618  
+   WHEN la.IdAccountGroup = 680  
     AND EXISTS (  
      SELECT 1  
      FROM ListingAlert_Data  
@@ -213,7 +213,7 @@ BEGIN
       AND IdCampaign = a.IdCampaign  
      )  
     THEN 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/price-high-sort/41.176801--72.066878-40.775038--72.720222-map/not-in-contract-alt/today-open-house'  
-   WHEN la.IdAccountGroup = 618  
+   WHEN la.IdAccountGroup = 680  
     AND EXISTS (  
      SELECT 1  
      FROM ListingAlert_Data  
@@ -289,7 +289,7 @@ BEGIN
     THEN b.Price  
    END DESC  
   ,CASE   
-   WHEN la.IdAccountGroup = 618  
+   WHEN la.IdAccountGroup = 680  
     THEN b.Price  
    END DESC  
   ,CASE   
