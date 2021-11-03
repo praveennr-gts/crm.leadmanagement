@@ -73,7 +73,7 @@ BEGIN
 	FROM @DripContactsTVP
 	WHERE IdContact = @MinIdContact
 
-	IF @IdAccountGroup = 618
+	IF @IdAccountGroup = 680
 	BEGIN
 			SELECT @AgentName = ISNULL(AgentNameFirst + ' ' + AgentNameLast, 'Admin')
 			FROM Cache_Agent
@@ -468,7 +468,7 @@ BEGIN
 						,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of Hamptons Real Estate Association.Hamptons Real Estate Association respect your privacy. To opt-out of this mailing, 
 														please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode={ValidationGuid}'
 				END
-				ELSE IF (@IdWebsite = 618)
+				ELSE IF (@IdWebsite = 680)
 				BEGIN
 						SET @UnSubscribeLink = @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid
 						SET @Body = REPLACE(@Body, '{{@UnSubscribeLink}}', @UnSubscribeLink)
@@ -495,14 +495,14 @@ BEGIN
 					ELSE @ServiceUrl + '/tracking?action=redirect&verificationcode=' + @ValidationGuid + '&redirect='
 					END
 			SET @TrackBody = CASE 
-					WHEN @IdAccountGroup = 618
+					WHEN @IdAccountGroup = 680
 						THEN REPLACE(@Body, '(TrackClick)', @TrackClick) + '<div>' + @TrackOpen + '</div>'
 					WHEN @FooterChange = 'Y'
 						THEN REPLACE(@Body, '(TrackClick)', @TrackClick) + '<div>' + @TrackOpen + @FooterCode + ISNULL(@Unsubscribe,'') + '</div><br/>' + @PoweredBy
 					ELSE REPLACE(@Body, '(TrackClick)', @TrackClick) + '<div>' + @TrackOpen + ISNULL(@Unsubscribe,'') + '</div><br/>' + @PoweredBy
 					END
 			SET @BodyText = CASE
-					WHEN @IdAccountGroup = 618
+					WHEN @IdAccountGroup = 680
 							THEN REPLACE(@BodyText, '(TrackClick)', @TrackClick) + @TrackOpenText 
 					WHEN @FooterChange = 'Y'
 						THEN REPLACE(@BodyText, '(TrackClick)', @TrackClick) + @TrackOpenText + @FooterCodeText + ISNULL(@UnsubscribeText,'') + @PoweredByText

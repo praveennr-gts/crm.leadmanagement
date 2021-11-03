@@ -421,11 +421,11 @@ BEGIN
 				SET @PetsAllowed = 1
 		END
 	END
-	ELSE IF @IdAccountGroup = 618
+	ELSE IF @IdAccountGroup = 680
 	BEGIN
 		SET @Id = (
 				SELECT TOP 1 1
-				FROM [ext].[vw_NYPortal_Endeca_ListingsByIdWebsite] WITH (NOLOCK)
+				FROM [ext].[vw_CityHomes_Endeca_ListingsByIdWebsite] WITH (NOLOCK)
 				WHERE IdWebsite = @IdWebsite
 					AND IdListing_web = @IdListing
 				)
@@ -481,8 +481,8 @@ BEGIN
 						THEN c.ISO3
 					ELSE ''
 					END
-			FROM [ext].[vw_NYPortal_Endeca_ListingsByIdWebsite] a
-			INNER JOIN [ext].[vw_NYPortal_Endeca_Listings] b ON a.IdListing = b.IdListing
+			FROM [ext].[vw_CityHomes_Endeca_ListingsByIdWebsite] a
+			INNER JOIN [ext].[vw_CityHomes_Endeca_Listings] b ON a.IdListing = b.IdListing
 			LEFT JOIN [ext].[vw_SearchRegionsCountrycodes] c ON CASE 
 					WHEN ISNULL(b.AddrCountry, '') <> ''
 						THEN LEFT(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1)
@@ -494,7 +494,7 @@ BEGIN
 			INSERT INTO @TempListingsAmenities
 			SELECT Idlisting_Web
 				,Value
-			FROM [ext].[vw_NYPortal_Endeca_ListingsAmenities_ByIdWebsite] WITH (NOLOCK)
+			FROM [ext].[vw_CityHomes_Endeca_ListingsAmenities_ByIdWebsite] WITH (NOLOCK)
 			WHERE (
 					IdListing_web = @IdListing
 					OR IdListing_web = @IdRecord
@@ -1020,8 +1020,8 @@ BEGIN
 				,@PriceMaxRange = MAX(ISNULL(b.Price, 0))
 				,@InteriorSizeMin = MIN(ISNULL(b.SqFeetInterior, 0))
 				,@InteriorSizeMax = MAX(ISNULL(b.SqFeetInterior, 0))
-			FROM [ext].[vw_NYPortal_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
-			LEFT JOIN [ext].[vw_NYPortal_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
+			FROM [ext].[vw_CityHomes_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
+			LEFT JOIN [ext].[vw_CityHomes_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 			WHERE a.Idwebsite = @IdWebsite
 				AND (
 					IdListing_web = @IdListing

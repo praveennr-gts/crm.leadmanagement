@@ -24,7 +24,7 @@ BEGIN
 		,@EventName NVARCHAR(100)
 		,@IdDripMarketingWorkflow INT
 		,@IdAccount INT
-		,@IdAccountGroup INT = 618
+		,@IdAccountGroup INT = 680
 		,@IdAgent VARCHAR(50)
 		,@StartDate DATETIME
 		,@EndDate DATETIME
@@ -89,13 +89,13 @@ BEGIN
 					END
 			FROM CONTACT
 			WHERE IdContact = @IdContact
-				AND IdAccountGroup = 618
+				AND IdAccountGroup = 680
 				AND Active = 1
 
 			SELECT TOP 1 @IdAppUserContext = IdAppUserContext
 			FROM Appuser_contexts
 			WHERE IdAgent = @IdAgent
-				AND IdAccountGroup = 618
+				AND IdAccountGroup = 680
 
 			IF NOT EXISTS (
 					SELECT TOP 1 1
@@ -109,7 +109,7 @@ BEGIN
 				SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
 				FROM DripMarketingWorkflow
 				WHERE [NAME] = 'Happy Anniversary'
-					AND IdAccountGroup = 618
+					AND IdAccountGroup = 680
 					AND [Status] = 10
 
 				EXEC [usp_CRM_CreateCampaign_DripMarketing] @IdContact = @IdContact
@@ -135,7 +135,7 @@ BEGIN
 								IdContact = @Idcontact
 								)
 							AND IdEventStatus = 10
-							AND c.IdAccountGroup=618
+							AND c.IdAccountGroup=680
 							AND c.Status = 10
 							AND c.Name = 'Happy Anniversary'
 						ORDER BY IdCalendarEvent DESC
