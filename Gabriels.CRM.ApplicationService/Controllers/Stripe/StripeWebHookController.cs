@@ -1,15 +1,17 @@
-﻿using System;
-using System.IO;
-using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Configuration;
+﻿using Gabriels.CRM.BusinessLayer.Configuration;
 using log4net;
-using Microsoft.AspNetCore.Mvc;
 using Stripe;
+using System;
+using System.IO;
+using System.Net;
+using System.Net.Http;
+using System.Threading.Tasks;
+using System.Web;
+using System.Web.Http;
 
-namespace Gabriels.CRM.ApplicationService.Controllers.Stripe
+namespace Gabriels.CRM.ApplicationService.Controllers
 {
-	[System.Web.Mvc.Route("api/[controller]")]
-	public class StripeWebHookController : Controller
+	public class StripeWebHookController : ApiController
 	{
 		// This is your Stripe CLI web-hook secret for testing your endpoint locally.
 		const string EndpointSecret = "whsec_T7Eeszje3dCcAAhYcmT0kDLqiXubtclZ";
@@ -18,15 +20,17 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Stripe
 
 		public IConfigurationBL ConfigurationBL { get; set; }
 
-		[System.Web.Mvc.HttpPost]
-		public async Task<IActionResult> Index()
+		[HttpPost]
+		public async Task<HttpResponseMessage> Index()
 		{
-			var json = await new StreamReader(HttpContext.Request.Body).ReadToEndAsync();
+			var json = await new StreamReader(HttpContext.Current.Request.InputStream).ReadToEndAsync();
 
 			try
 			{
-				//var stripeEvent = EventUtility.ParseEvent(json);
-				var stripeEvent = EventUtility.ConstructEvent(json, Request.Headers["Stripe-Signature"], EndpointSecret);
+				var stripeEvent = EventUtility.ParseEvent(json, false);
+				//var stripeEvent = EventUtility.ConstructEvent(json, Request.Headers["Stripe-Signature"], EndpointSecret);
+
+				Console.WriteLine("Event type: {0}", stripeEvent.Type);
 
 				// Handle the event
 				switch (stripeEvent.Type)
@@ -78,7 +82,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Stripe
 					}
 				}
 
-				return Ok();
+				return Request.CreateResponse(HttpStatusCode.OK, "everything ok");
 			}
 			catch (StripeException exception)
 			{
@@ -87,7 +91,16 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Stripe
 					$"Exception :: HttpStatusCode :: {exception.HttpStatusCode} :: {Environment.NewLine}" +
 					$"StripeResponse :: {exception.StripeResponse} :: {Environment.NewLine}" +
 					$"StripeError :: {exception.StripeError} :: ");
-				return BadRequest();
+				return Request.CreateResponse(HttpStatusCode.BadRequest, "bad request");
+			}
+			catch (Exception exception)
+			{
+				Logger.Error(
+					$"Stripe WebHook Error :: {Environment.NewLine}" +
+					$"Message :: HttpStatusCode :: {exception.Message} :: {Environment.NewLine}" +
+					$"Source :: {exception.Source} :: {Environment.NewLine}" +
+					$"StackTrace :: {exception.StackTrace} :: ");
+				return Request.CreateResponse(HttpStatusCode.BadRequest, "bad request");
 			}
 		}
 
