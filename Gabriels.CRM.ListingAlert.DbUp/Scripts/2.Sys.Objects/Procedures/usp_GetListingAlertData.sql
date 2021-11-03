@@ -243,6 +243,7 @@ BEGIN
   ,b.IdMLS  
   ,b.Region 
   ,CASE WHEN dbo.udf_CRM_GetConfigurationInfoKeyValue([configuration], 'enableListingAlertsEnhancement') = 'true' THEN 1 ELSE 0 END AS EnableListingAlertsEnhancement
+  INTO #TEMP
  FROM Process_ListingAlert a  
  INNER JOIN ListingAlerts la ON a.IdCampaign = la.IdCampaign  
  LEFT JOIN ListingAlert_Data b ON a.IdCampaign = b.IdCampaign  
@@ -295,9 +296,12 @@ BEGIN
    WHEN la.IdAccountGroup <> 605  
     THEN a.IdCampaign  
    END ASC  
-END
+
+   SELECT DISTINCT * FROM #TEMP
+
+END  
 GO
 
 GRANT EXEC
-	ON [dbo].usp_GetListingAlertData
+	ON [dbo].[usp_GetListingAlertData]
 	TO [crm]

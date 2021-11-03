@@ -61,12 +61,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Users
 		[Test]
 		public async Task Test_RegisterCityHomesUserAsync()
 		{
-			_userDAL.Setup(dal => dal.RegisterCityHomesUserAsync(It.IsAny<int?>(), It.IsAny<string>(),
+			_userDAL.Setup(dal => dal.RegisterCityHomesUserAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(),
 					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
 
 			//Act
-			var result = await _userBL.RegisterCityHomesUserAsync(It.IsAny<int?>(), It.IsAny<string>(),
+			var result = await _userBL.RegisterCityHomesUserAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(),
 				It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
 
 			//Assert
