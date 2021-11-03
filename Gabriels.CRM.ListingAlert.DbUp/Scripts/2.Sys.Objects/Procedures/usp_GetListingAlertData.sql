@@ -29,7 +29,7 @@ BEGIN
    FROM #Top50Campaign  
    );  
   
- SELECT top 5 a.IdCampaign  
+ SELECT a.IdCampaign  
   ,a.IdWebsite  
   ,a.WebsiteUrl  
   ,a.IdAccountGroup  
@@ -241,8 +241,9 @@ BEGIN
   ,b.Agent4PhoneMobile  
   ,b.Agent4PhoneOffice  
   ,b.IdMLS  
-  ,b.Region  
+  ,b.Region 
   ,CASE WHEN dbo.udf_CRM_GetConfigurationInfoKeyValue([configuration], 'enableListingAlertsEnhancement') = 'true' THEN 1 ELSE 0 END AS EnableListingAlertsEnhancement
+  INTO #TEMP
  FROM Process_ListingAlert a  
  INNER JOIN ListingAlerts la ON a.IdCampaign = la.IdCampaign  
  LEFT JOIN ListingAlert_Data b ON a.IdCampaign = b.IdCampaign  
@@ -253,11 +254,11 @@ BEGIN
   GROUP BY IdCampaign  
   ) cc ON a.IdCampaign = cc.IdCampaign  
  INNER JOIN [ext].[vw_Cache_ParentAccounts] c ON a.IdAccountGroup = c.IdAccountGroup  
-  AND a.IdAccount = c.IdAccount  
+  AND a.IdAccount = c.IdAccount
  INNER JOIN [ext].[vw_Configuration_Feature] vcf ON a.IdAccountgroup = vcf.IdAccountGroup  AND(
 			a.IdAccount = vcf.IdAccount
 			OR vcf.IdAccount = 0
-			)
+			) 
  LEFT JOIN ListingAlert_Data_ListingCount_ByListingAlertType lc1 ON a.IdCampaign = lc1.IdCampaign  
   AND lc1.ListingAlertType = 1  
  LEFT JOIN ListingAlert_Data_ListingCount_ByListingAlertType lc2 ON a.IdCampaign = lc2.IdCampaign  
@@ -295,9 +296,12 @@ BEGIN
    WHEN la.IdAccountGroup <> 605  
     THEN a.IdCampaign  
    END ASC  
+
+   SELECT DISTINCT * FROM #TEMP
+
 END  
 GO
 
 GRANT EXEC
-	ON [dbo].usp_GetListingAlertData
+	ON [dbo].[usp_GetListingAlertData]
 	TO [crm]
