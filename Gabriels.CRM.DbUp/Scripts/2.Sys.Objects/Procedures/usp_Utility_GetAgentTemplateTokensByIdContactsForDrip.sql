@@ -310,23 +310,23 @@ BEGIN
 							THEN ''
 						ELSE @AccountPrimaryContactPhone
 						END
-			WHEN @IdWebsite = 618
+			WHEN @IdWebsite = 680
 				THEN ISNULL(ap.ContactMobile, b.AgentPhonePrimary)
 			ELSE b.AgentPhonePrimary
 			END
 		,AgentPhoneOffice = CASE 
 			WHEN b.IdAgent IS NULL
 				THEN @AccountPrimaryContactPhone
-			WHEN @IdWebsite = 618
+			WHEN @IdWebsite = 680
 				THEN ISNULL(app.OfficePhone, b.AgentPhoneOffice)
 			ELSE b.AgentPhoneOffice
 			END
 		,AgentPhoneMobile = CASE 
 			WHEN ISNULL(app.MobilePhone, '') <> ''
-				AND @IdWebsite = 618
+				AND @IdWebsite = 680
 				THEN app.MobilePhone
 			WHEN ISNULL(ap.ContactMobile, '') <> ''
-				AND @IdWebsite <> 618
+				AND @IdWebsite <> 680
 				THEN ap.ContactMobile
 			ELSE b.AgentPhoneMobile
 			END

@@ -28,7 +28,7 @@ BEGIN
 	@IdAppUser=IdAppUser
 	FROM dbo.AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext
 
-	IF(@IdParentFile = 0 AND @IdAccountGroup = 618)
+	IF(@IdParentFile = 0 AND @IdAccountGroup = 680)
 	BEGIN
 		SET @MyDocumentAccess = 1
 	END

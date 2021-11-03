@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER VIEW [ext].[vw_DP_Endeca_ListingsByIdWebsite_NYPortal]
+CREATE OR ALTER VIEW [ext].[vw_DP_Endeca_ListingsByIdWebsite_CityHomes]
 AS
 	SELECT  b.Address as Address,
 			b.NameCountryISO3 as NameCountryISO3,
@@ -13,7 +13,7 @@ AS
 			b.AddrZip as AddrZip,
 			a.IdListing_web as   IdListing_web,
 			a.IdWebsite as IdWebsite
-		FROM [ext].[vw_NYPortal_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) 
-		INNER JOIN [ext].[vw_NYPortal_Endeca_Listings] b WITH (NOLOCK)  
+		FROM [ext].[vw_CityHomes_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) 
+		INNER JOIN [ext].[vw_CityHomes_Endeca_Listings] b WITH (NOLOCK)  
 		ON a.IdListing = b.IdListing
 GO

@@ -22,12 +22,12 @@ BEGIN
 	INNER JOIN Roles r ON acr.IdRole = r.IdRole
 	WHERE p.PaymentStatus = 'canceled'
 		AND p.SubscriptionEndDate < GETDATE()
-		AND r.IdWebsite = 618
+		AND r.IdWebsite = 680
 		AND r.RoleName = 'FullVelocitySubscriptionAgent'
 
 	SELECT @IdRole = IdRole
 	FROM Roles
-	WHERE IdWebsite = 618
+	WHERE IdWebsite = 680
 		AND RoleName = 'FreeSubscriptionAgent'
 
 	UPDATE ac

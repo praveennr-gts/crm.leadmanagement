@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_CreateContact] @IdAgent VARCHAR(50)
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateContact] @IdAgent VARCHAR(50)
 	,@IdAccount INT
 	,@IdAccountGroup INT
 	,@FirstName NVARCHAR(100)
@@ -108,6 +108,8 @@ BEGIN
 			,@FeatureConfiguration VARCHAR(MAX)
 			,@IdAppuser INT
 			,@IdDripMarketingWorkflow INT
+			,@IdCalendarEvent INT
+			,@IdCampaign INT
 
 		SET @IdAppuser = (
 				SELECT TOP 1 IdAppuser
@@ -970,7 +972,7 @@ BEGIN
 
 					SET @EventName = ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + ' Birthday'
 
-					IF @IdAccountGroup <> 618
+					IF @IdAccountGroup <> 680
 						EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
 							,@IdAccount = @IdAccount
 							,@IdAgent = @IdAgent
@@ -986,14 +988,14 @@ BEGIN
 							,@Return = 0
 							,@IdContact = @IdContact
 
-					IF @IdAccountGroup = 618
+					IF @IdAccountGroup = 680
 						AND DATEPART(DD, GETDATE()) = DATEPART(DD, @Birthday)
 						AND DATEPART(MM, GETDATE()) = DATEPART(MM, @Birthday)
 					BEGIN
 						SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
 						FROM DripMarketingWorkflow
 						WHERE NAME = 'Happy Birthday'
-							AND IdAccountGroup = 618
+							AND IdAccountGroup = 680
 							AND [Status] = 10
 
 						EXEC [usp_CRM_CreateCampaign_DripMarketing] @IdContact = @IdContact
@@ -1008,7 +1010,7 @@ BEGIN
 					END
 				END
 
-				IF @IdAccountGroup = 618
+				IF @IdAccountGroup = 680
 					AND @Birthday >= '1900-01-01'
 				BEGIN
 					SELECT TOP 1 @IdCalendarEvent = IdCalendarEvent
@@ -1021,7 +1023,7 @@ BEGIN
 							OR Idlead = @Idlead
 							)
 						AND IdEventStatus = 10
-						AND c.IdAccountGroup = 618
+						AND c.IdAccountGroup = 680
 						AND c.STATUS = 10
 						AND c.Name = 'Happy Birthday'
 					ORDER BY IdCalendarEvent DESC
@@ -1098,7 +1100,7 @@ BEGIN
 
 					SET @EventName = ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + ' Anniversary'
 
-					IF @IdAccountGroup <> 618
+					IF @IdAccountGroup <> 680
 						EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
 							,@IdAccount = @IdAccount
 							,@IdAgent = @IdAgent
@@ -1114,14 +1116,14 @@ BEGIN
 							,@Return = 0
 							,@IdContact = @IdContact
 
-					IF @IdAccountGroup = 618
+					IF @IdAccountGroup = 680
 						AND DATEPART(DD, GETDATE()) = DATEPART(DD, @Anniversary)
 						AND DATEPART(MM, GETDATE()) = DATEPART(MM, @Anniversary)
 					BEGIN
 						SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
 						FROM DripMarketingWorkflow
 						WHERE NAME = 'Happy Anniversary'
-							AND IdAccountGroup = 618
+							AND IdAccountGroup = 680
 							AND [Status] = 10
 
 						EXEC [usp_CRM_CreateCampaign_DripMarketing] @IdContact = @IdContact
@@ -1136,12 +1138,9 @@ BEGIN
 					END
 				END
 
-				IF @IdAccountGroup = 618
+				IF @IdAccountGroup = 680
 					AND @Anniversary >= '1900-01-01'
 				BEGIN
-					DECLARE @IdCalendarEvent INT
-						,@IdCampaign INT
-
 					SELECT TOP 1 @IdCalendarEvent = IdCalendarEvent
 						,@IdCampaign = IdCampaign
 					FROM CalendarEvent a
@@ -1152,7 +1151,7 @@ BEGIN
 							OR Idlead = @Idlead
 							)
 						AND IdEventStatus = 10
-						AND c.IdAccountGroup = 618
+						AND c.IdAccountGroup = 680
 						AND c.STATUS = 10
 						AND c.Name = 'Happy Anniversary'
 					ORDER BY IdCalendarEvent DESC
@@ -1235,7 +1234,7 @@ BEGIN
 							ELSE ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + 'Purchase Date'
 							END
 
-					IF @IdAccountGroup <> 618
+					IF @IdAccountGroup <> 680
 						EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
 							,@IdAccount = @IdAccount
 							,@IdAgent = @IdAgent
@@ -1251,7 +1250,7 @@ BEGIN
 							,@Return = 0
 							,@IdContact = @IdContact
 
-					IF @IdAccountGroup = 618
+					IF @IdAccountGroup = 680
 						AND @IdPurchaseType IN (
 							1
 							,2
@@ -1260,7 +1259,7 @@ BEGIN
 						SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
 						FROM DripMarketingWorkflow
 						WHERE NAME = 'Home Purchase or Rent/Lease'
-							AND IdAccountGroup = 618
+							AND IdAccountGroup = 680
 							AND [Status] = 10
 
 						SET @IdAgent = ISNULL(@IdAgent, '')
@@ -1338,3 +1337,4 @@ GO
 GRANT EXEC
 	ON [dbo].[usp_CRM_CreateContact]
 	TO [crm]
+

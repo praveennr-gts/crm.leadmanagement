@@ -224,7 +224,7 @@ BEGIN
 				)
 			AND d.IdLead = @Idlead
 	END
-	ELSE IF @IdAccountGroup = 618
+	ELSE IF @IdAccountGroup = 680
 	BEGIN
 		UPDATE c
 		SET c.Address1 = b.Address
@@ -232,7 +232,7 @@ BEGIN
 			,c.STATE = b.AddrStateAbbr
 			,c.city = b.city
 			,c.Zip = AddrZip
-		FROM [ext].[vw_DP_Endeca_ListingsByIdWebsite_NYPortal] b WITH (NOLOCK)
+		FROM [ext].[vw_DP_Endeca_ListingsByIdWebsite_CityHomes] b WITH (NOLOCK)
 		INNER JOIN LeadRecordAssociation c WITH (NOLOCK) ON b.IdListing_web = c.IdRecord
 		LEFT JOIN dbo.Configuration_CorpRegionWebsiteMapping CW WITH (NOLOCK) ON CW.CorpIdWebsite = @IdWebsite
 		WHERE c.IdLead = convert(VARCHAR, @Idlead)
@@ -279,8 +279,8 @@ BEGIN
 						THEN 'Sales'
 					ELSE 'Rental'
 					END
-		FROM [ext].[vw_NYPortal_Endeca_ListingsByIdWebsite] a
-		INNER JOIN [ext].[vw_NYPortal_Endeca_Listings] b ON a.IdListing = b.IdListing
+		FROM [ext].[vw_CityHomes_Endeca_ListingsByIdWebsite] a
+		INNER JOIN [ext].[vw_CityHomes_Endeca_Listings] b ON a.IdListing = b.IdListing
 		INNER JOIN LeadRecordAssociation d WITH (NOLOCK) ON a.IdListing_web = d.IdRecord
 		LEFT JOIN [ext].[vw_SearchRegionsCountrycodes] c ON CASE 
 				WHEN ISNULL(b.AddrCountry, '') <> ''

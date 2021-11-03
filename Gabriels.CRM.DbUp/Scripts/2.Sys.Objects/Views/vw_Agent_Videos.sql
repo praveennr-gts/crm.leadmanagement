@@ -14,8 +14,8 @@ SELECT c.LanguageLocalName AS LANGUAGE
 	,a.IdAccountgroup
 	,a.IdAgent
 	,b.IdLanguage
-FROM [ext].[vw_NYPortal_Agents_Videos] a
-LEFT JOIN [ext].[vw_NYPortal_Agents_Videos_LangTran] b ON a.Id = b.IdVideo
+FROM [ext].[vw_CityHomes_Agents_Videos] a
+LEFT JOIN [ext].[vw_CityHomes_Agents_Videos_LangTran] b ON a.Id = b.IdVideo
 LEFT JOIN [ext].[vw_Languages] C ON b.IdLanguage = c.IdLanguage
 
 UNION

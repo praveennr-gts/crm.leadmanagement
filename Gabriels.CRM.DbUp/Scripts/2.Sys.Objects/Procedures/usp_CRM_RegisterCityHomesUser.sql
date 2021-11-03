@@ -36,9 +36,9 @@ BEGIN
 		BEGIN
 			SELECT @AgentCount = Count(*)
 			FROM Auxiliary_Agent
-			WHERE IdWebsite = 618
+			WHERE IdWebsite = 680
 
-			SET @IdAgent = '618-aux-' + CONVERT(VARCHAR, @AgentCount)
+			SET @IdAgent = '680-aux-' + CONVERT(VARCHAR, @AgentCount)
 
 			INSERT INTO Auxiliary_Agent (
 				AdminGroup
@@ -55,7 +55,7 @@ BEGIN
 			SELECT 'Brokers'
 				,@IdAccount
 				,@IdAccountGroup
-				,618
+				,680
 				,@IdAgent
 				,@FirstName
 				,@LastName
@@ -68,14 +68,14 @@ BEGIN
 				SELECT TOP 1 1
 				FROM Cache_Agent
 				WHERE IdAgent = @IdAgent
-					AND IdWebsite = 618
+					AND IdAccountGroup = 680
 				)
 		BEGIN
 			SELECT @IdAccount = IdAccount
 				,@IdAccountGroup = IdAccountGroup
 				,@AccountHierarchy = AccountHierarchy
 			FROM Cache_Agent
-			WHERE IdWebsite = 618
+			WHERE IdAccountGroup = 680
 				AND IdAgent = @IdAgent
 		END
 		ELSE
@@ -102,7 +102,7 @@ BEGIN
 			SELECT 'Brokers'
 				,@IdAccount
 				,@IdAccountGroup
-				,618
+				,680
 				,@IdAgent
 				,@FirstName
 				,@LastName
@@ -125,7 +125,7 @@ BEGIN
 			SELECT 'Brokers'
 				,@IdAccount
 				,@IdAccountGroup
-				,618
+				,680
 				,@IdAgent
 				,@FirstName
 				,@LastName
@@ -137,7 +137,7 @@ BEGIN
 		SELECT @IdRole = IdRole
 			,@RoleName = RoleName
 		FROM Roles
-		WHERE IdWebsite = 618
+		WHERE IdWebsite = 680
 			AND RoleName = 'FreeSubscriptionAgent'
 
 		INSERT INTO [dbo].[AppUser] (
