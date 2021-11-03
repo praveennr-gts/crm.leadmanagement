@@ -204,11 +204,42 @@ BEGIN
 		WHERE IdAppUser = @IdAppUser
 	END
 	ELSE
+	BEGIN
+		SELECT @IdAppUser = IdAppUser
+		FROM AppUser
+		WHERE Email = @Email
+
+		SET @AccountHierarchy = (
+				SELECT TOP 1 AccountHierarchy
+				FROM Cache_ParentAccounts
+				WHERE IdAccountGroup = @IdAccountGroup
+					AND IdAccount = @IdAccount
+				)
+				
+		UPDATE Cache_Agent
+		SET IdAccount = @IdAccount
+			,AccountHierarchy = @AccountHierarchy
+			,IdAgent = @IdAgent
+		WHERE AgentEmail = @Email AND IdAccountGroup = @IdAccountGroup
+		
+		UPDATE Cache_Agent_ContactInfo
+		SET IdAccount = @IdAccount
+			,AccountHierarchy = @AccountHierarchy
+			,IdAgent = @IdAgent
+		WHERE AgentEmail = @Email AND IdAccountGroup = @IdAccountGroup
+
+		UPDATE AppUser_Contexts
+		SET IdAccount = @IdAccount
+			,AccountHierarchy = @AccountHierarchy
+			,IdAgent = @IdAgent
+		WHERE IdAppUser = @IdAppUser
+
 		SELECT NULL AS IdAppUser
 			,NULL AS Email
 			,NULL AS FirstName
 			,NULL AS LastName
 			,NULL AS AuthenticationToken
+	END
 END
 GO
 
