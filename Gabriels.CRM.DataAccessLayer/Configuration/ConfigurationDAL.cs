@@ -311,6 +311,16 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			});
 		}
 
+		public async Task<int> MarkUncollectibleSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate)
+		{
+			return await ExecuteAsync("usp_CRM_CancelSubscription", new
+			{
+				SubscriptionId = subscriptionId,
+				PaymentStatus = "uncollectible",
+				SubscriptionEndDate = subscriptionEndDate
+			});
+		}
+
 		public async Task<CampaignEmailLimitsInfo> GetCampaignEmailLimitsAsync(int idAppUserContext)
 		{
 			return await QueryFirstOrDefaultAsync<CampaignEmailLimitsInfo>("usp_Configuration_GetEmailSendingCountLimit", new
