@@ -65,6 +65,6 @@ SELECT
 		IdAccountGroup			= IdAccountGroup,
 		IdAgent					= IdAgent,
 		AgentTeamId				=  AgentTeamId 
-	FROM [ext].[vw_NYPortal_Agents_TeamMembers]
+	FROM [ext].[vw_CityHomes_Agents_TeamMembers]
 GO
 

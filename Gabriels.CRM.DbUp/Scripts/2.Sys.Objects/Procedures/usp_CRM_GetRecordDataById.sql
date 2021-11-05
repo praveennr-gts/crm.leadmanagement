@@ -183,7 +183,7 @@ BEGIN
 					END
 			WHERE A.IdListing_Web = @IdRecord
 		END
-		ELSE IF @IdAccountGroup = 618
+		ELSE IF @IdAccountGroup = 680
 		BEGIN
 			SELECT CASE 
 					WHEN B.CodeListingType = 'V'
@@ -220,12 +220,12 @@ BEGIN
 				,B.BathsFull AS [Baths]
 				,B.AdvertiserName
 				,F.AgentNameFirst + ' ' + F.AgentNameLast AS AgentName
-			FROM [ext].[vw_NYPortal_Endeca_ListingsByIdWebsite] A
-			INNER JOIN [ext].[vw_NYPortal_Endeca_Listings] B ON A.IdListing = B.IdListing
-			LEFT JOIN [ext].[vw_NYPortal_Endeca_ListingsAgents] C ON A.IdListing_Web = C.IdListing_Web
+			FROM [ext].[vw_CityHomes_Endeca_ListingsByIdWebsite] A
+			INNER JOIN [ext].[vw_CityHomes_Endeca_Listings] B ON A.IdListing = B.IdListing
+			LEFT JOIN [ext].[vw_CityHomes_Endeca_ListingsAgents] C ON A.IdListing_Web = C.IdListing_Web
 			LEFT JOIN Configuration_PropertyType D ON B.CodePropertyType = d.IdPropertyType
-			LEFT JOIN [ext].[vw_NYPortal_Endeca_ListingsMultimedia] E ON B.IdListing = E.IdListing
-			LEFT JOIN [ext].[vw_NYPortal_Agents] F ON CONVERT(VARCHAR, @IdWebsite) + '-a-' + F.IdAgent = CASE 
+			LEFT JOIN [ext].[vw_CityHomes_Endeca_ListingsMultimedia] E ON B.IdListing = E.IdListing
+			LEFT JOIN [ext].[vw_CityHomes_Agents] F ON CONVERT(VARCHAR, @IdWebsite) + '-a-' + F.IdAgent = CASE 
 					WHEN ISNULL(C.[Value], '') <> ''
 						THEN CASE 
 								WHEN C.[Value] LIKE '%^%'
@@ -507,7 +507,7 @@ BEGIN
 					END
 			WHERE A.IdCommunity_Web = @IdRecord
 		END
-		ELSE IF @IdAccountGroup = 618
+		ELSE IF @IdAccountGroup = 680
 		BEGIN
 			SELECT CASE 
 					WHEN B.CodeListingType = 'C'
@@ -544,11 +544,11 @@ BEGIN
 				,A.BathsMax AS [Baths]
 				,B.AdvertiserName
 				,F.AgentNameFirst + ' ' + F.AgentNameLast AS AgentName
-			FROM [ext].[vw_NYPortal_Endeca_CommunityByIdWebsite] A
-			INNER JOIN [ext].[vw_NYPortal_Endeca_Community] B ON A.IdCommunity = B.IdCommunity
-			LEFT JOIN [ext].[vw_NYPortal_Endeca_CommunityAgents] C ON A.IdCommunity_Web = C.IdCommunity_Web
-			LEFT JOIN [ext].[vw_NYPortal_Endeca_CommunityMultimedia] E ON B.IdCommunity = E.IdCommunity
-			LEFT JOIN [ext].[vw_NYPortal_Agents] F ON CONVERT(VARCHAR, @IdWebsite) + '-a-' + F.IdAgent = CASE 
+			FROM [ext].[vw_CityHomes_Endeca_CommunityByIdWebsite] A
+			INNER JOIN [ext].[vw_CityHomes_Endeca_Community] B ON A.IdCommunity = B.IdCommunity
+			LEFT JOIN [ext].[vw_CityHomes_Endeca_CommunityAgents] C ON A.IdCommunity_Web = C.IdCommunity_Web
+			LEFT JOIN [ext].[vw_CityHomes_Endeca_CommunityMultimedia] E ON B.IdCommunity = E.IdCommunity
+			LEFT JOIN [ext].[vw_CityHomes_Agents] F ON CONVERT(VARCHAR, @IdWebsite) + '-a-' + F.IdAgent = CASE 
 					WHEN ISNULL(C.[Value], '') <> ''
 						THEN CASE 
 								WHEN C.[Value] LIKE '%^%'

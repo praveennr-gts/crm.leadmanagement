@@ -123,7 +123,7 @@ BEGIN
 			ON LEFT(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
 		WHERE a.IdWebsite = @IdWebsite
 			AND a.Idlisting_Web = @IdListing
-	ELSE IF @IdAccountGroup = 618
+	ELSE IF @IdAccountGroup = 680
 		SELECT
 			@Bedrooms	= b.BedRoom,
 			@Bathrooms	= b.BathsFull,
@@ -146,8 +146,8 @@ BEGIN
 								WHEN CHARINDEX(':', b.AddrCountry) > 0
 									THEN SUBSTRING(b.AddrCountry, CHARINDEX(':', b.AddrCountry) + 1, LEN(b.AddrCountry))
 							END
-		FROM [ext].[vw_NYPortal_Endeca_ListingsByIdWebsite] a
-		LEFT JOIN [ext].[vw_NYPortal_Endeca_Listings] b 
+		FROM [ext].[vw_CityHomes_Endeca_ListingsByIdWebsite] a
+		LEFT JOIN [ext].[vw_CityHomes_Endeca_Listings] b 
 			ON a.IdListing = b.IdListing
 		LEFT JOIN [ext].[vw_SearchRegionsCountryCodes] c
 			ON LEFT(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country

@@ -414,21 +414,21 @@ s have earned us a reputation as skilled property consultants with an effective 
 				ELSE @ProfileImageUrl
 				END
 			,AgentPhonePrimary = CASE 
-				WHEN a.IdAccountGroup = 618
+				WHEN a.IdAccountGroup = 680
 					THEN ISNULL(b.ContactMobile, a.AgentPhonePrimary)
 				ELSE a.AgentPhonePrimary
 				END
 			,AgentPhoneOffice = CASE 
-				WHEN a.IdAccountGroup = 618
+				WHEN a.IdAccountGroup = 680
 					THEN ISNULL(@OfficePhone, a.AgentPhoneOffice)
 				ELSE a.AgentPhoneOffice
 				END
 			,AgentPhoneMobile = CASE 
 				WHEN ISNULL(@MobilePhone, '') <> ''
-					AND a.IdAccountGroup = 618
+					AND a.IdAccountGroup = 680
 					THEN @MobilePhone
 				WHEN ISNULL(b.ContactMobile, '') <> ''
-					AND a.IdAccountGroup <> 618
+					AND a.IdAccountGroup <> 680
 					THEN b.ContactMobile
 				ELSE a.AgentPhoneMobile
 				END

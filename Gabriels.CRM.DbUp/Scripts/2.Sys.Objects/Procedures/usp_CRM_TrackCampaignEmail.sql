@@ -89,10 +89,10 @@ SET NOCOUNT ON;
 			LEFT JOIN [ext].[vw_IndBrokersG2_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 			WHERE a.IdWebsite = @IdWebsite
 				AND a.Idlisting_Web = @ListingId
-		ELSE IF @IdAccountGroup = 618
+		ELSE IF @IdAccountGroup = 680
 			SELECT @Region = Left(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
-			FROM [ext].[vw_NYPortal_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
-			LEFT JOIN [ext].[vw_NYPortal_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
+			FROM [ext].[vw_CityHomes_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
+			LEFT JOIN [ext].[vw_CityHomes_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 			WHERE a.IdWebsite = @IdWebsite
 				AND a.Idlisting_Web = @ListingId
 		ELSE IF @IdAccountGroup = 279
@@ -237,4 +237,3 @@ GO
 GRANT EXEC
 	ON [usp_CRM_TrackCampaignEmail]
 	TO CRM
-GO

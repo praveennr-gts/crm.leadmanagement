@@ -131,7 +131,7 @@ BEGIN
 		GROUP BY EntryType
 			,channel
 	END
-	ELSE IF @IdAccountGroup = 618
+	ELSE IF @IdAccountGroup = 680
 	BEGIN
 		INSERT INTO #tempcount (
 			EntryType
@@ -147,9 +147,9 @@ BEGIN
 			,---((sum(ISNULL(c.price,0.00))*20)/100) as 'twenty',
 			count(*) AS counts
 		FROM vw_Personalization_Saved_Searches_Listings a
-		LEFT JOIN [ext].[vw_NYPortal_Endeca_ListingsByIdWebsite] b WITH (NOLOCK) ON a.CallString = b.IdListing_Web
+		LEFT JOIN [ext].[vw_CityHomes_Endeca_ListingsByIdWebsite] b WITH (NOLOCK) ON a.CallString = b.IdListing_Web
 			AND b.IdwebSite = @IdWebsite
-		LEFT JOIN [ext].[vw_NYPortal_Endeca_Listings] c WITH (NOLOCK) ON b.IdListing = c.IdListing
+		LEFT JOIN [ext].[vw_CityHomes_Endeca_Listings] c WITH (NOLOCK) ON b.IdListing = c.IdListing
 		WHERE iduser = @IdUser
 		GROUP BY EntryType
 			,channel
@@ -289,5 +289,3 @@ GO
 GRANT EXEC
 	ON [dbo].usp_CRM_GetListingsSummary
 	TO [crm]
-GO
-
