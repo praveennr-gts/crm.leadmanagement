@@ -25,6 +25,11 @@ BEGIN
 		,@IdAccount INT
 		,@AccountHierarchy NVARCHAR(500)
 
+	IF ISNULL(@OrderBy,'') = ''
+	BEGIN
+		SET @OrderBy = 'DateCreated'
+	END
+
 	SELECT @IdAccountgroup = IdAccountGroup
 		,@IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount)
 		,@Recordtype = RecordType
