@@ -602,46 +602,6 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					OR Title IS NULL
 					)
 
-			--------------------------------------------  
-			IF @IdAccountGroup = 581
-			BEGIN
-				DECLARE @Neighborhood VARCHAR(500)
-
-				SET @Neighborhood = (
-						SELECT AddrNeighborhood_Custom
-						FROM [ext].[vw_IndBrokers_Endeca_ListingsByIdWebsite_Custom] WITH (NOLOCK)
-						WHERE IdWebsite = @IdWebsite
-							AND IdListing_web = @IdRecord
-						)
-
-				IF ISNULL(@Neighborhood, '') <> ''
-					AND ISNULL(@ContactIdAgent, '') = ''
-				BEGIN
-					SELECT @ContactIdAgent = ISNULL(ProcessingIdAgent, @ContactIdAgent)
-						,@PrimaryAccount = ISNULL(IdAccountPrimary, @PrimaryAccount)
-						,@QueueNotification = ISNULL(QueueNotification, @QueueNotification)
-					FROM Configuration_LeadConversion
-					WHERE IdAccountGroup = @IdAccountGroup
-						AND (
-							IdAccount = @PrimaryAccount
-							OR IdAccount IS NULL
-							)
-						AND (
-							IdLeadType = @IdLeadType
-							OR IdLeadType IS NULL
-							)
-						AND (
-							LeadIdAgent LIKE '%' + @ContactIdAgent + '%'
-							OR LeadIdAgent IS NULL
-							)
-						AND (
-							IdChannel = @IdChannel
-							OR IdChannel IS NULL
-							)
-						AND @Neighborhood LIKE '%' + [Location] + '%'
-				END
-			END
-
 			------------------------------------------------------------  
 			--Assigning Contact Group as Agent Private Group For GGSIR AND TTRSIR  
 			------------------------------------------------------------  
@@ -2043,14 +2003,6 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 						)
 					SELECT @IdContact
 						,@IdContactType
-			END
-
-			IF @IdAccountGroup = 581
-				AND @QueueNotification = 0
-			BEGIN
-				EXEC usp_CRM_DavisChant_LeadNotification @IdLead
-					,@ContactIdAgent
-					,@Neighborhood
 			END
 
 			COMMIT TRANSACTION
