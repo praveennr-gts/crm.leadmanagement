@@ -22,6 +22,8 @@ BEGIN
 		,@IdRole INT
 		,@RoleName VARCHAR(100)
 
+    SET @IdAgent = LOWER(@IdAgent)
+
 	IF NOT EXISTS (
 			SELECT TOP 1 1
 			FROM AppUser
