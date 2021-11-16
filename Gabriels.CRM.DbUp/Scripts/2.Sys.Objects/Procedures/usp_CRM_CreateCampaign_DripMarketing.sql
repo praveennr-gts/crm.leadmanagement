@@ -4,7 +4,6 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-
 CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_CreateCampaign_DripMarketing] @IdContact INT
 	,@IdDripMarketingWorkflow INT
 	,@CreatedBy VARCHAR(50)
@@ -85,12 +84,12 @@ BEGIN
 	-------------------------------------------------------------------------------------------------------
 	-- Get CityHome Home Purchase or Rent/Lease workflow 
 	-------------------------------------------------------------------------------------------------------
-	IF @IdAccountGroup = 618
+	IF @IdAccountGroup = 680
 		AND EXISTS (
 			SELECT TOP 1 1
 			FROM DripMarketingWorkflow
 			WHERE NAME = 'Home Purchase or Rent/Lease'
-				AND IdAccountGroup = 618
+				AND IdAccountGroup = 680
 				AND [Status] = 10
 				AND IdDripMarketingWorkflow = @IdDripMarketingWorkflow
 			)
@@ -101,7 +100,7 @@ BEGIN
 	-------------------------------------------------------------------------------------------------------
 	-- Getting Leaf Year Info and Home Purchase or Rent/Lease workflow  Date
 	-------------------------------------------------------------------------------------------------------
-	IF @IdAccountGroup = 618
+	IF @IdAccountGroup = 680
 		AND @IsCityHomePurchaseEvent = 1
 		AND DATEPART(MM, @StartDate) = 2
 		AND DATEPART(DD, @StartDate) = 29
@@ -109,7 +108,7 @@ BEGIN
 		SET @CityHomePurchaseDateIsLeafYear = 1
 	END
 
-	IF @IdAccountGroup = 618
+	IF @IdAccountGroup = 680
 		AND @IsCityHomePurchaseEvent = 1
 		AND @CityHomePurchaseDateIsLeafYear = 0
 		AND CONVERT(DATE, GETDATE()) > CONVERT(DATE, @StartDate)
@@ -120,7 +119,7 @@ BEGIN
 	-------------------------------------------------------------------------------------------------------
 	-- Handle Leaf Year Date, take 28/02 instead of 29/02
 	-------------------------------------------------------------------------------------------------------
-	IF @IdAccountGroup = 618
+	IF @IdAccountGroup = 680
 		AND @CityHomePurchaseDateIsLeafYear = 1
 		AND @IsCityHomePurchaseEvent = 1
 	BEGIN
@@ -393,7 +392,7 @@ BEGIN
 				@DripScheduledDateTime = CASE 
 					WHEN A.FixedDate = 'Y'
 						THEN CONVERT(DATETIME, CONVERT(VARCHAR(10), A.ScheduledDate, 126) + ' 09:00:00')
-					WHEN @IdAccountGroup = 618
+					WHEN @IdAccountGroup = 680
 						AND @IsCityHomePurchaseEvent = 1
 						THEN CONVERT(DATETIME, CONVERT(VARCHAR, CityHomePurchaseDate) + ' 09:00:00')
 					ELSE DATEADD(D, a.DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, @StartDate) + ' 09:00:00'))
@@ -471,7 +470,7 @@ BEGIN
 					WHEN FixedDate = 'Y'
 						THEN CONVERT(DATETIME, CONVERT(VARCHAR(10), ScheduledDate, 126) + ' 09:00:00')
 					WHEN @IsCityHomePurchaseEvent = 1
-						AND @IdAccountGroup = 618
+						AND @IdAccountGroup = 680
 						THEN CONVERT(DATETIME, CONVERT(VARCHAR, CityHomePurchaseDate) + ' 09:00:00')
 					ELSE DATEADD(D, DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, @StartDate) + ' 09:00:00'))
 					END
@@ -479,7 +478,7 @@ BEGIN
 					WHEN FixedDate = 'Y'
 						THEN CONVERT(DATETIME, CONVERT(VARCHAR(10), ScheduledDate, 126) + ' 09:30:00')
 					WHEN @IsCityHomePurchaseEvent = 1
-						AND @IdAccountGroup = 618
+						AND @IdAccountGroup = 680
 						THEN CONVERT(DATETIME, CONVERT(VARCHAR, CityHomePurchaseDate) + ' 09:30:00')
 					ELSE DATEADD(D, DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, @StartDate) + ' 09:30:00'))
 					END
