@@ -12,6 +12,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_MassEmailContactStats] @IdCampaign INT
 	,@RecordsTo INT = NULL
 	,@OrderBy NVARCHAR(64) = NULL
 	,@OrderAscending BIT = 0
+	,@IsDownload BIT = 0
 AS
 BEGIN
 	DECLARE @MaxAllowedRecords INT = 100
@@ -24,7 +25,6 @@ BEGIN
 		,@ChildRole VARCHAR(100) = NULL
 		,@HasAccess BIT = 0
 		,@IsSecondaryOwners BIT = 0
-		,@IsAgent BIT = 0
 		,@Recordtype INT
 	DECLARE @ChildRoles TABLE (IdAgent NVARCHAR(50))
 
@@ -109,11 +109,6 @@ BEGIN
 	WHERE a.IdCampaign = @IdCampaign
 		AND a.ValidationStatus = 10
 
-	IF(@Recordtype = 2 AND @IsSecondaryOwners = 0)
-	BEGIN
-		SET @IsAgent = 1
-	END
-
 	SELECT b.IdContact
 		,ISNULL(c.Firstname, '') + ' ' + ISNULL(c.LastName, '') AS Name
 		,ce.Email
@@ -192,8 +187,8 @@ BEGIN
 				THEN 1
 			ELSE 0
 			END
-
-	IF(@IsAgent = 1)
+	
+	IF(@IsDownload = 1)
 	BEGIN
 		SELECT DISTINCT IdContact
 		,Name
@@ -226,6 +221,7 @@ BEGIN
 			AND @RecordsTo
 	ORDER BY RowNumber;
 	END
+	
 
 	SELECT ISNULL(MAX(RowNumber), 0) AS TotalResults
 	FROM #Results
