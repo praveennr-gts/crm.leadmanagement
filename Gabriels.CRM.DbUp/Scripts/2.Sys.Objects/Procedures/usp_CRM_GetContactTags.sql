@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetContactTags') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetContactTags
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetContactTags] @IdAppUserContext INT
+CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_GetContactTags] @IdAppUserContext INT
 	,@IncludePredefined BIT = 1
 	,@IncludeCompany BIT = 1
 	,@IncludeCreatedByInfo BIT = 0
@@ -27,6 +23,8 @@ BEGIN
 		,@IdWebsite INT
 		,@PrimaryAccountClient BIT = 0
 		,@IdAppUser INT
+		,@DisplayBothCompanySendOnlyTagsforAgents BIT = 0
+		,@RecordType INT
 
 	SELECT @IdAccount = dbo.[udf_CRM_GetPrimaryAccount](IdAccountgroup, IdAccount)
 		,@IdAccountgroup = IdAccountgroup
@@ -36,6 +34,7 @@ BEGIN
 			ELSE NULL
 			END
 		,@AccountHierarchy = AccountHierarchy
+		,@RecordType = RecordType
 		,@IdAppUser = IdAppUser
 	FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 	WHERE IdAppUserContext = @IdAppUserContext
@@ -60,6 +59,23 @@ BEGIN
 	INNER JOIN AppUser_Contexts ac ON c.IdAppUserContext = ac.IdAppUserContext
 		AND ac.IsDefault = 1
 	WHERE ac.IdAppUser = @IdAppUser
+
+	IF @IdWebsite = 170
+	BEGIN
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM Cache_ParentAccounts
+				WHERE IdAccount = @IdAccount
+					AND IdAccountGroup = @IdAccountgroup
+					AND ClientIdWebSite IN (
+						600
+						,607
+						)
+				)
+		BEGIN
+			SET @DisplayBothCompanySendOnlyTagsforAgents = 1
+		END
+	END
 
 	IF (dbo.udf_IsUserAuthorized(@IdAppUser, 'associate-company-send-only-tag') = 1)
 		AND (dbo.udf_IsUserAuthorized(@IdAppUser, 'manage-company-send-only-tag') = 1)
@@ -103,6 +119,18 @@ BEGIN
 			OR (
 				@DisplayCompanySendOnly = 1
 				AND co.IsCompanySendOnly = 1
+				AND 1 = CASE 
+					WHEN @DisplayBothCompanySendOnlyTagsforAgents = 1
+						THEN 1
+					WHEN @DisplayBothCompanySendOnlyTagsforAgents = 0
+						AND @IdAccount = 170
+						AND @RecordType = 3
+						THEN 1
+					WHEN @IdWebsite <> 170
+						AND co.IsCompanySendOnly = 1
+						AND @DisplayCompanySendOnly = 1
+						THEN 1
+					END
 				)
 			)
 		AND (
