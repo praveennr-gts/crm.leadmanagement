@@ -25,6 +25,7 @@ BEGIN
 		,@ChildRole VARCHAR(100) = NULL
 		,@HasAccess BIT = 0
 		,@IsSecondaryOwners BIT = 0
+		,@IsAgent BIT = 0
 		,@Recordtype INT
 	DECLARE @ChildRoles TABLE (IdAgent NVARCHAR(50))
 
@@ -109,6 +110,11 @@ BEGIN
 	WHERE a.IdCampaign = @IdCampaign
 		AND a.ValidationStatus = 10
 
+	IF(@Recordtype = 2 AND @IsSecondaryOwners = 0)
+	BEGIN
+		SET @IsAgent = 1
+	END
+
 	SELECT b.IdContact
 		,ISNULL(c.Firstname, '') + ' ' + ISNULL(c.LastName, '') AS Name
 		,ce.Email
@@ -190,6 +196,8 @@ BEGIN
 	
 	IF(@IsDownload = 1)
 	BEGIN
+		IF(@IsAgent = 1)
+		BEGIN
 		SELECT DISTINCT IdContact
 		,Name
 		,Email
@@ -199,13 +207,30 @@ BEGIN
 		,IdCampaign
 		,ClickThroughUrl AS 'ClickThroughUrl_$'
 		,RowNumber
-	FROM #Results WITH (NOLOCK)
-	WHERE IdAgent = @IdAgent AND RowNumber BETWEEN @RecordsFrom
-			AND @RecordsTo
-	ORDER BY RowNumber;
+		FROM #Results WITH (NOLOCK)
+		WHERE IdAgent = @IdAgent AND RowNumber BETWEEN @RecordsFrom
+				AND @RecordsTo
+		ORDER BY RowNumber;
+		END
+		ELSE
+		BEGIN
+			SELECT DISTINCT IdContact
+			,Name
+			,Email
+			,Phone
+			,ValidationStatus
+			,IdCampaignEmail
+			,IdCampaign
+			,ClickThroughUrl AS 'ClickThroughUrl_$'
+			,RowNumber
+		FROM #Results WITH (NOLOCK)
+		WHERE RowNumber BETWEEN @RecordsFrom
+				AND @RecordsTo
+		ORDER BY RowNumber;
+		END
 	END
 	
-	ELSE
+	IF(@IsDownload = 0)
 	BEGIN
 	SELECT DISTINCT IdContact
 		,Name
@@ -221,8 +246,7 @@ BEGIN
 			AND @RecordsTo
 	ORDER BY RowNumber;
 	END
-	
-
+  
 	SELECT ISNULL(MAX(RowNumber), 0) AS TotalResults
 	FROM #Results
 END
