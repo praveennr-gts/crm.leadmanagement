@@ -1,0 +1,113 @@
+﻿using Gabriels.CRM.BusinessLayer.Configuration;
+using log4net;
+using Stripe;
+using System;
+using System.IO;
+using System.Net;
+using System.Net.Http;
+using System.Threading.Tasks;
+using System.Web;
+using System.Web.Http;
+
+namespace Gabriels.CRM.ApplicationService.Controllers
+{
+	public class StripeWebHookController : ApiController
+	{
+		// This is your Stripe CLI web-hook secret for testing your endpoint locally.
+		const string EndpointSecret = "whsec_T7Eeszje3dCcAAhYcmT0kDLqiXubtclZ";
+
+		private static readonly ILog Logger = LogManager.GetLogger("ApplicationServiceExceptionLogger");
+
+		public IConfigurationBL ConfigurationBL { get; set; }
+
+		[HttpPost]
+		public async Task<HttpResponseMessage> Index()
+		{
+			var json = await new StreamReader(HttpContext.Current.Request.InputStream).ReadToEndAsync();
+
+			try
+			{
+				var stripeEvent = EventUtility.ParseEvent(json, false);
+				//var stripeEvent = EventUtility.ConstructEvent(json, Request.Headers["Stripe-Signature"], EndpointSecret);
+
+				Console.WriteLine("Event type: {0}", stripeEvent.Type);
+
+				// Handle the event
+				switch (stripeEvent.Type)
+				{
+					case Events.CustomerSubscriptionUpdated:
+					{
+						var stripeSubscription = (Subscription) stripeEvent.Data.Object;
+						// Then define and call a method to handle the subscription update status.
+						if (stripeSubscription != null && (stripeSubscription.Status == "canceled" ||
+						                                   stripeSubscription.Status == "unpaid"))
+						{
+							await HandleStripeSubscriptionCanceled(stripeSubscription);
+						}
+
+						break;
+					}
+					case Events.PaymentIntentPaymentFailed:
+					{
+						break;
+					}
+					case Events.InvoicePaymentFailed:
+					{
+						break;
+					}
+					case Events.ChargeFailed:
+					{
+						break;
+					}
+					case Events.PaymentIntentSucceeded:
+					{
+						// var paymentIntent = stripeEvent.Data.Object as PaymentIntent;
+						// Then define and call a method to handle the successful payment intent.
+						// handlePaymentIntentSucceeded(paymentIntent);
+						break;
+					}
+					case Events.PaymentMethodAttached:
+					{
+						// var paymentMethod = stripeEvent.Data.Object as PaymentMethod;
+						// Then define and call a method to handle the successful attachment of a PaymentMethod.
+						// handlePaymentMethodAttached(paymentMethod);
+						break;
+					}
+					// ... handle other event types
+					default:
+					{
+						// Unexpected event type
+						Logger.Error($"Stripe WebHook Error :: Unhandled event type: {stripeEvent.Type}");
+						break;
+					}
+				}
+
+				return Request.CreateResponse(HttpStatusCode.OK, "everything ok");
+			}
+			catch (StripeException exception)
+			{
+				Logger.Error(
+					$"Stripe WebHook Error :: Event Parsing Error: {EventUtility.ParseEvent(json).Type} :: {Environment.NewLine}" +
+					$"Exception :: HttpStatusCode :: {exception.HttpStatusCode} :: {Environment.NewLine}" +
+					$"StripeResponse :: {exception.StripeResponse} :: {Environment.NewLine}" +
+					$"StripeError :: {exception.StripeError} :: ");
+				return Request.CreateResponse(HttpStatusCode.BadRequest, "bad request");
+			}
+			catch (Exception exception)
+			{
+				Logger.Error(
+					$"Stripe WebHook Error :: {Environment.NewLine}" +
+					$"Message :: HttpStatusCode :: {exception.Message} :: {Environment.NewLine}" +
+					$"Source :: {exception.Source} :: {Environment.NewLine}" +
+					$"StackTrace :: {exception.StackTrace} :: ");
+				return Request.CreateResponse(HttpStatusCode.BadRequest, "bad request");
+			}
+		}
+
+		private async Task HandleStripeSubscriptionCanceled(Subscription stripeSubscription)
+		{
+			await ConfigurationBL.MarkUncollectibleSubscriptionAsync(stripeSubscription.Id,
+				stripeSubscription.CurrentPeriodEnd);
+		}
+	}
+}

@@ -45,6 +45,7 @@ BEGIN
 		AND au.DefaultContext = 1
 	INNER JOIN dbo.AppUser_GoogleSync ag WITH (NOLOCK) ON au.IdAppUser = ag.IdAppUser
 	WHERE ag.GoogleSyncEnabled = 1
+	    AND a.Active = 1
 		AND ag.GoogleSyncIdContactFolder <> ''
 		AND au.AuthenticationToken = ISNULL(@AuthenticationToken, au.AuthenticationToken)
 		AND ag.EnableContactSync = 1

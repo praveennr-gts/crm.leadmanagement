@@ -20,7 +20,6 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 	/// </summary>
 	public class OAuth : BaseHttpTaskAsyncHandler, IRequiresSessionState
 	{
-		private const string AntiForgeryState = "antiforgerystate";
 		private const string ProtocolHeader = "X-Forwarded-Proto";
 
 		public IAccountBL AccountBL { get; set; }
@@ -64,16 +63,21 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 
 			var currentUser = AuthenticationManager.CurrentUser;
 			var userState = context.Request["state"];
+			string currentUserState = null;
+			if (currentUser != null)
+			{
+				currentUserState = MD5Hasher.GetHash(currentUser.Token);
+			}
 
 			var oAuthSyncConfiguration = await GetOAuthSyncConfiguration(pageAction);
 
 			if (!string.IsNullOrEmpty(userState))
 			{
-				if (userState != (string)context.Session[AntiForgeryState])
+				if (userState != currentUserState)
 				{
 					// if state exists, but it's different, someone tries to hack us
 					ExceptionLogger.LogInfo(new CRMException(
-						$"OAuth Response from {context.Request.Url.Host} - user's state - {userState} - is different from {AntiForgeryState} - {context.Session[AntiForgeryState]}"));
+						$"OAuth Response from {context.Request.Url.Host} - user's state - {userState} - is different from current user's state - {currentUserState}"));
 				}
 				else
 				{
@@ -107,7 +111,6 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 								{
 									case PageAction.BuysideOAuth:
 										{
-											context.Session.Remove(userState);
 											context.Response.Redirect(GenerateBuySideOAuthLoginUrl(oAuthSyncConfiguration, obj, currentUser));
 
 											return;
@@ -140,8 +143,6 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 						ExceptionLogger.LogException(new CRMException(
 							$"Getting OAuth Response from {context.Request.Url.Host} - {currentUser.Token}", ex));
 					}
-
-					context.Session.Remove(userState);
 				}
 			}
 			else
@@ -149,8 +150,6 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 				// if state is missing, them do new authentication request
 				if (currentUser != null)
 				{
-					var state = MD5Hasher.GetHash(currentUser.Token);
-					context.Session.Add(AntiForgeryState, state);
 
 					if (pageAction == PageAction.Office365OAuth)
 					{
@@ -161,7 +160,7 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 								: currentUser.ExchangeAutoSyncEnabled);
 					}
 
-					var authCodeUrl = GenerateAuthCodeUrl(oAuthSyncConfiguration, state, context, pageAction);
+					var authCodeUrl = GenerateAuthCodeUrl(oAuthSyncConfiguration, currentUserState, context, pageAction);
 
 					context.Response.Redirect(authCodeUrl);
 					return;

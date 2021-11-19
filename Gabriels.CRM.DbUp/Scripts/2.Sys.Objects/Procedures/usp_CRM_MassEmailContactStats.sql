@@ -12,6 +12,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_MassEmailContactStats] @IdCampaign INT
 	,@RecordsTo INT = NULL
 	,@OrderBy NVARCHAR(64) = NULL
 	,@OrderAscending BIT = 0
+	,@IsDownload BIT = 0
 AS
 BEGIN
 	DECLARE @MaxAllowedRecords INT = 100
@@ -192,9 +193,11 @@ BEGIN
 				THEN 1
 			ELSE 0
 			END
-
-	IF(@IsAgent = 1)
+	
+	IF(@IsDownload = 1)
 	BEGIN
+		IF(@IsAgent = 1)
+		BEGIN
 		SELECT DISTINCT IdContact
 		,Name
 		,Email
@@ -204,13 +207,30 @@ BEGIN
 		,IdCampaign
 		,ClickThroughUrl AS 'ClickThroughUrl_$'
 		,RowNumber
-	FROM #Results WITH (NOLOCK)
-	WHERE IdAgent = @IdAgent AND RowNumber BETWEEN @RecordsFrom
-			AND @RecordsTo
-	ORDER BY RowNumber;
+		FROM #Results WITH (NOLOCK)
+		WHERE IdAgent = @IdAgent AND RowNumber BETWEEN @RecordsFrom
+				AND @RecordsTo
+		ORDER BY RowNumber;
+		END
+		ELSE
+		BEGIN
+			SELECT DISTINCT IdContact
+			,Name
+			,Email
+			,Phone
+			,ValidationStatus
+			,IdCampaignEmail
+			,IdCampaign
+			,ClickThroughUrl AS 'ClickThroughUrl_$'
+			,RowNumber
+		FROM #Results WITH (NOLOCK)
+		WHERE RowNumber BETWEEN @RecordsFrom
+				AND @RecordsTo
+		ORDER BY RowNumber;
+		END
 	END
 	
-	ELSE
+	IF(@IsDownload = 0)
 	BEGIN
 	SELECT DISTINCT IdContact
 		,Name
@@ -226,7 +246,7 @@ BEGIN
 			AND @RecordsTo
 	ORDER BY RowNumber;
 	END
-
+  
 	SELECT ISNULL(MAX(RowNumber), 0) AS TotalResults
 	FROM #Results
 END

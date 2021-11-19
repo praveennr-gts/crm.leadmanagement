@@ -94,12 +94,12 @@ BEGIN
 		,a.IdListing
 		,'//'+CACA.WebsiteUrl+'/ListingDetail/'
 		,d.IdWebsite
-	FROM CRM_AffinityData.crm.NYPortal_Endeca_Listings a WITH (NOLOCK)
-	INNER JOIN CRM_AffinityData.crm.NYPortal_Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.IdListing = b.IdListing
+	FROM CRM_AffinityData.crm.CityHomes_Endeca_Listings a WITH (NOLOCK)
+	INNER JOIN CRM_AffinityData.crm.CityHomes_Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.IdListing = b.IdListing
 	INNER JOIN Configuration_AgentNewListings d WITH (NOLOCK) ON b.IdWebsite = d.IdWebsite
 	INNER JOIN Configuration_Feature CF WITH (NOLOCK) ON d.IdAccountgroup = CF.IdAccountGroup AND d.IdAccount = CF.IdAccount
 	INNER JOIN Configuration_AccountGroupCRMUrlAssociation CACA WITH (NOLOCK) ON d.IdAccountgroup = CACA.IdAccountGroup AND d.IdAccount = CACA.IdAccount
-	INNER JOIN CRM_AffinityData.crm.NYPortal_Endeca_ListingsAgents c WITH (NOLOCK) ON b.IdListing_Web = c.IdListing_Web
+	INNER JOIN CRM_AffinityData.crm.CityHomes_Endeca_ListingsAgents c WITH (NOLOCK) ON b.IdListing_Web = c.IdListing_Web
 	WHERE CONVERT(VARCHAR(10), DateNewGTS, 121) = CONVERT(VARCHAR(10), GETDATE() - 1, 101)  
 
 	IF EXISTS (
@@ -201,7 +201,7 @@ BEGIN
 					WHEN EXISTS (
 							SELECT TOP 1 1
 							FROM vw_AppUser_AppUserContexts
-							WHERE IdAccountGroup = 618
+							WHERE IdAccountGroup = 680
 								AND IdAgent = [Value]
 							)
 						THEN 1

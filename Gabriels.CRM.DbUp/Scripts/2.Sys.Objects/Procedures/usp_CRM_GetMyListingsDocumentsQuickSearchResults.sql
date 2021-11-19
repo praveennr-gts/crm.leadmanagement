@@ -105,7 +105,7 @@ BEGIN
 		LEFT JOIN [ext].[vw_IndBrokersG2_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 		WHERE b.DataSourceType = 640
 	END
-	ELSE IF @IdAccountGroup = 618
+	ELSE IF @IdAccountGroup = 680
 	BEGIN
 		SELECT TOP (@ResultCount) (
 				CASE 
@@ -117,9 +117,9 @@ BEGIN
 			,'Document: ' + sr.DocumentName AS Subtitle
 			,sr.IdListing AS Id
 		FROM #SearchResults sr WITH (NOLOCK)
-		LEFT JOIN [ext].[vw_NYPortal_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
+		LEFT JOIN [ext].[vw_CityHomes_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
-		LEFT JOIN [ext].[vw_NYPortal_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [ext].[vw_CityHomes_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 		WHERE b.DataSourceType = 640
 	END
 	ELSE IF @IdAccountGroup = 279

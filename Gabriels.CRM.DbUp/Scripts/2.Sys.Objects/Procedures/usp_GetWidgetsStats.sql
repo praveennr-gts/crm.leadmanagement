@@ -119,12 +119,12 @@ BEGIN
 			AND c.FieldName = 'IdAgents'
 		WHERE a.DataSourceType = 640
 			AND c.Value LIKE '%' + @IdAgent + '%'
-	ELSE IF @IdAccountGroup = 618
+	ELSE IF @IdAccountGroup = 680
 		SELECT @NewExclusiveListingsCount = Count(*)
-		FROM ext.vw_NYPortal_Endeca_Listings a
-		INNER JOIN ext.vw_NYPortal_Endeca_ListingsByIdWebsite b ON a.IdListing = b.IdListing
+		FROM ext.vw_CityHomes_Endeca_Listings a
+		INNER JOIN ext.vw_CityHomes_Endeca_ListingsByIdWebsite b ON a.IdListing = b.IdListing
 			AND b.idwebsite = @IdWesite
-		INNER JOIN ext.vw_NYPortal_Endeca_ListingsAgents c ON b.IdListing_Web = c.IdListing_Web
+		INNER JOIN ext.vw_CityHomes_Endeca_ListingsAgents c ON b.IdListing_Web = c.IdListing_Web
 			AND c.FieldName = 'IdAgents'
 		WHERE a.DataSourceType = 640
 			AND c.Value LIKE '%' + @IdAgent + '%'

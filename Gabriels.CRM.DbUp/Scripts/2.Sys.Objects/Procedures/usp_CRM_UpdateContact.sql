@@ -360,9 +360,9 @@ BEGIN
 						OR IdContact = @IdContact
 						)
 					AND Title LIKE '%Birthday%'
-					AND @IdAccountGroup <> 618
+					AND @IdAccountGroup <> 680
 
-				IF @IdAccountGroup = 618
+				IF @IdAccountGroup = 680
 				BEGIN
 					UPDATE Log_BirthdayEventsCityHome
 					SET Active = 0
@@ -462,7 +462,7 @@ BEGIN
 
 					SET @EventName = ISNULL(@FirstName + ' ' + @LastName, '') + ' Birthday'
 
-					IF @IdAccountGroup <> 618
+					IF @IdAccountGroup <> 680
 						EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
 							,@IdAccount = @IdAccount
 							,@IdAgent = @IdAgent
@@ -478,14 +478,14 @@ BEGIN
 							,@Return = 0
 							,@IdContact = @IdContact
 
-					IF @IdAccountGroup = 618
+					IF @IdAccountGroup = 680
 						AND DATEPART(DD, GETDATE()) = DATEPART(DD, @Birthday)
 						AND DATEPART(MM, GETDATE()) = DATEPART(MM, @Birthday)
 					BEGIN
 						SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
 						FROM DripMarketingWorkflow
 						WHERE NAME = 'Happy Birthday'
-							AND IdAccountGroup = 618
+							AND IdAccountGroup = 680
 							AND [Status] = 10
 
 						EXEC [usp_CRM_CreateCampaign_DripMarketing] @IdContact = @IdContact
@@ -501,7 +501,7 @@ BEGIN
 				END
 			END
 
-			IF @IdAccountGroup = 618
+			IF @IdAccountGroup = 680
 				AND @Birthday >= '1900-01-01'
 			BEGIN
 				SELECT TOP 1 @IdCalendarEvent = IdCalendarEvent
@@ -514,7 +514,7 @@ BEGIN
 						OR Idlead = @Idlead
 						)
 					AND IdEventStatus = 10
-					AND c.IdAccountGroup = 618
+					AND c.IdAccountGroup = 680
 					AND c.STATUS = 10
 					AND c.Name = 'Happy Birthday'
 				ORDER BY IdCalendarEvent DESC
@@ -552,9 +552,9 @@ BEGIN
 						OR IdContact = @IdContact
 						)
 					AND Title LIKE '%Anniversary%'
-					AND @IdAccountGroup <> 618
+					AND @IdAccountGroup <> 680
 
-				IF @IdAccountGroup = 618
+				IF @IdAccountGroup = 680
 				BEGIN
 					UPDATE Log_AnniversaryEventsCityHome
 					SET Active = 0
@@ -654,7 +654,7 @@ BEGIN
 
 					SET @EventName = ISNULL(@FirstName + ' ' + @LastName, '') + ' Anniversary'
 
-					IF @IdAccountGroup <> 618
+					IF @IdAccountGroup <> 680
 						EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
 							,@IdAccount = @IdAccount
 							,@IdAgent = @IdAgent
@@ -670,14 +670,14 @@ BEGIN
 							,@Return = 0
 							,@IdContact = @IdContact
 
-					IF @IdAccountGroup = 618
+					IF @IdAccountGroup = 680
 						AND DATEPART(DD, GETDATE()) = DATEPART(DD, @Anniversary)
 						AND DATEPART(MM, GETDATE()) = DATEPART(MM, @Anniversary)
 					BEGIN
 						SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
 						FROM DripMarketingWorkflow
 						WHERE NAME = 'Happy Anniversary'
-							AND IdAccountGroup = 618
+							AND IdAccountGroup = 680
 							AND [Status] = 10
 
 						EXEC [usp_CRM_CreateCampaign_DripMarketing] @IdContact = @IdContact
@@ -693,7 +693,7 @@ BEGIN
 				END
 			END
 
-			IF @IdAccountGroup = 618
+			IF @IdAccountGroup = 680
 				AND @Anniversary >= '1900-01-01'
 			BEGIN
 				SELECT TOP 1 @IdCalendarEvent = IdCalendarEvent
@@ -706,7 +706,7 @@ BEGIN
 						OR Idlead = @Idlead
 						)
 					AND IdEventStatus = 10
-					AND c.IdAccountGroup = 618
+					AND c.IdAccountGroup = 680
 					AND c.STATUS = 10
 					AND c.Name = 'Happy Anniversary'
 				ORDER BY IdCalendarEvent DESC
@@ -745,19 +745,19 @@ BEGIN
 						OR IdContact = @IdContact
 						)
 					AND Title LIKE '%purchase%'
-					AND @IdAccountGroup <> 618
+					AND @IdAccountGroup <> 680
 
-				IF @IdAccountGroup = 618
+				IF @IdAccountGroup = 680
 				BEGIN
 					SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
 					FROM DripMarketingWorkflow
 					WHERE NAME = 'Home Purchase or Rent/Lease'
-						AND IdAccountGroup = 618
+						AND IdAccountGroup = 680
 						AND [Status] = 10
 
 					UPDATE Campaign
 					SET Active = 'N'
-					WHERE IdAccountGroup = 618
+					WHERE IdAccountGroup = 680
 						AND Idlead = @IdLead
 						AND Active = 'Y'
 						AND IDCampaign IN (
@@ -858,7 +858,7 @@ BEGIN
 							ELSE @FirstName + ' ' + @LastName + ' Purchase Date'
 							END
 
-					IF @IdAccountGroup <> 618
+					IF @IdAccountGroup <> 680
 						EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
 							,@IdAccount = @IdAccount
 							,@IdAgent = @IdAgent
@@ -874,12 +874,12 @@ BEGIN
 							,@Return = 0
 							,@Idcontact = @IdContact
 
-					IF @IdAccountGroup = 618
+					IF @IdAccountGroup = 680
 					BEGIN
 						SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
 						FROM DripMarketingWorkflow
 						WHERE NAME = 'Home Purchase or Rent/Lease'
-							AND IdAccountGroup = 618
+							AND IdAccountGroup = 680
 							AND [Status] = 10
 
 						EXEC [usp_CRM_CreateCampaign_DripMarketing] @IdContact = @IdContact

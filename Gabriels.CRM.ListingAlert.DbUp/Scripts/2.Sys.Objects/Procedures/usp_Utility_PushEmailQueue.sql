@@ -67,6 +67,9 @@ BEGIN
 		,@Name VARCHAR(800)
 		,@Borough VARCHAR(500)
 
+	INSERT INTO Bodytrace([IdCampaign],[Body])
+	SELECT @IdCampaign, @Body
+
 	IF (@IsAgentAlert = 0)
 	BEGIN
 		DECLARE @IdContact INT
@@ -123,18 +126,7 @@ BEGIN
 			SET @CurrDate = (
 					SELECT DATENAME(month, GETDATE()) + ' ' + CAST(DAY(GETDATE()) AS VARCHAR) + ',' + ' ' + CAST(YEAR(GETDATE()) AS VARCHAR)
 					)
-			SET @Borough = CASE 
-					WHEN (@IdCampaign = 182014)
-						THEN 'Manhattan'
-					WHEN (@IdCampaign = 182015)
-						THEN 'Brooklyn'
-					WHEN (@IdCampaign = 182017)
-						THEN 'Bronx'
-					WHEN (@IdCampaign = 182019)
-						THEN 'Queens'
-					WHEN (@IdCampaign = 182021)
-						THEN 'Staten Island'
-					END
+			
 
 			IF @IdWebsite IN (
 					170
@@ -143,16 +135,32 @@ BEGIN
 					,605
 					)
 			BEGIN
-				SET @Subject = REPLACE(@Subject, '[CurrentDate]', @CurrDate)
-				SET @Body = REPLACE(@Body, '[CurrentDate]', @CurrDate)
-				SET @BodyText = REPLACE(@BodyText, '[CurrentDate]', @CurrDate)
+				SET @Subject = CASE WHEN (@Subject LIKE '%CurrentDate%') THEN REPLACE(@Subject, '[CurrentDate]', @CurrDate) ELSE @Subject END
+				SET @Body = CASE WHEN (@Body LIKE '%CurrentDate%') THEN  REPLACE(@Body, '[CurrentDate]', @CurrDate) ELSE @Body END
+				SET @BodyText = CASE WHEN (@BodyText LIKE '%CurrentDate%') THEN REPLACE(@BodyText, '[CurrentDate]', @CurrDate) ELSE @BodyText END
 			END
 
-			IF @IdAccountGroup = 618
+			IF @IdAccountGroup = 680
 			BEGIN
-				SET @Subject = REPLACE(@Subject, '[Borough]', @Borough)
-				SET @Body = REPLACE(@Body, '[CurrentDate]', @CurrDate)
-				SET @BodyText = REPLACE(@BodyText, '[CurrentDate]', @CurrDate)
+				SET @Borough = 'Manhattan'
+				
+				--CASE 
+				--		WHEN (@IdCampaign in (182014,185113))
+				--			THEN 'Manhattan'
+				--		WHEN (@IdCampaign = 182015)
+				--			THEN 'Brooklyn'
+				--		WHEN (@IdCampaign = 182017)
+				--			THEN 'Bronx'
+				--		WHEN (@IdCampaign = 182019)
+				--			THEN 'Queens'
+				--		WHEN (@IdCampaign = 182021)
+				--			THEN 'Staten Island'
+				--		END
+				SET @Subject = CASE WHEN (@Subject LIKE '%Borough%') THEN REPLACE(@Subject, '[Borough]', @Borough) ELSE @Subject END
+				SET @Body = CASE WHEN (@Body LIKE '%CurrentDate%') THEN  REPLACE(@Body, '[CurrentDate]', @CurrDate) ELSE @Body END
+				SET @Body =  CASE WHEN (@Body LIKE '%AddrCity%') THEN REPLACE(@Body, '[AddrCity]', @Borough) ELSE @Body END
+				SET @BodyText = CASE WHEN (@BodyText LIKE '%CurrentDate%') THEN REPLACE(@BodyText, '[CurrentDate]', @CurrDate) ELSE @BodyText END
+				SET @BodyText = CASE WHEN (@BodyText LIKE '%AddrCity%') THEN REPLACE(@BodyText, '[AddrCity]', @Borough) ELSE @BodyText END
 			END
 
 			IF @IdAccountGroup = 526
@@ -322,10 +330,10 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 					IF @IdWebsite = 258
 					BEGIN
 						SET @FooterCode = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important; "><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr>  
-							<td style="color:#737373; font-size: 6pt; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;">&copy;' + @RomanYear + ' Sothebyâ€™s International Realty and the Sothebyâ€™s International Realty logo are registered (or unr
+							<td style="color:#737373; font-size: 6pt; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;">&copy;' + @RomanYear + ' Sotheby’s International Realty and the Sotheby’s International Realty logo are registered (or unr
 							egistered) service marks used with permission. Each Office Is Independently Owned And Operated. Equal Housing Opportunity.  
 							</tr></tbody></table></div>'
-						SET @FooterCodeText = 'Â©' + @RomanYear + ' Sothebyâ€™s International Realty and the Sothebyâ€™s International Realty logo are registered (or unregistered) service marks used with permission. Each Office Is Independently Owned And Operated. Equal Housing Opportunity.'
+						SET @FooterCodeText = '©' + @RomanYear + ' Sotheby’s International Realty and the Sotheby’s International Realty logo are registered (or unregistered) service marks used with permission. Each Office Is Independently Owned And Operated. Equal Housing Opportunity.'
 						SET @FooterChange = 'Y'
 					END
 
@@ -338,14 +346,14 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 							AND @IdAccount = 83246 -------------For Decker Bullock	
 							SELECT @Unsubscribe = '<div style="margin:0;padding-bottom:20px;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:600px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> on behalf of GoldenGate SIR 
                                                 <br> located at 100 Tiburon Blvd., Suite 200, Mill Valley, CA 94941.<br>Golden Gate Sothebys International Realty respects your privacy. To opt-out of this mailing, please click here: ' --------------Line Break remove
-								+ '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
+								+ '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '&emailaddress=' + @ToAddress + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
 								,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of GoldenGate SIR 
                                                 <br> located at 100 Tiburon Blvd., Suite 200, Mill Valley, CA 94941.<br>Golden Gate Sothebys International Realty respects your privacy. To opt-out of this mailing, please click here: ' --------------Line Break remove
-								+ @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid
+								+ @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '&emailaddress=' + @ToAddress
 						ELSE IF @IdAccount = 0 -- For Independent Broker Company Shared Contacts
-							SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> on behalf of ' + ISNULL(a.AccountName, '') + '.<br>' + @AccountName + ' respect your privacy. To opt-out of this mailing, <br />please click here: ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
+							SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> on behalf of ' + ISNULL(a.AccountName, '') + '.<br>' + @AccountName + ' respect your privacy. To opt-out of this mailing, <br />please click here: ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '&emailaddress=' + @ToAddress + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
 								,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of ' + ISNULL(a.AccountName, '') + '.' + @AccountName + ' respect your privacy. To opt-out of this mailing, 
-									please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid
+									please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '&emailaddress=' + @ToAddress
 							FROM vw_Admin_Accounts a WITH (NOLOCK)
 							WHERE a.IdAccount = 1
 								AND a.IdAccountGroup = @IdAccountGroup
@@ -354,12 +362,12 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 									WHEN ISNULL(b.AccountAddress2, '') = ''
 										THEN ''
 									ELSE ' '
-									END + LTRIM(RTRIM(ISNULL(b.AccountAddress2, ''))) + '<br>' + LTRIM(RTRIM(ISNULL(b.AccountAddressCity, ''))) + ', ' + LTRIM(RTRIM(ISNULL(b.AccountAddressState, ''))) + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddressZip, ''))) + '. ' + 'Office: 404.237.5000' + '<br>' + @AccountName + ' respects your privacy' + '.<br>' + 'To opt-out of this mailing, please click here: ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
+									END + LTRIM(RTRIM(ISNULL(b.AccountAddress2, ''))) + '<br>' + LTRIM(RTRIM(ISNULL(b.AccountAddressCity, ''))) + ', ' + LTRIM(RTRIM(ISNULL(b.AccountAddressState, ''))) + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddressZip, ''))) + '. ' + 'Office: 404.237.5000' + '<br>' + @AccountName + ' respects your privacy' + '.<br>' + 'To opt-out of this mailing, please click here: ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '&emailaddress=' + @ToAddress + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
 								,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of ' + ISNULL(a.AccountName, '') + ' located at ' + LTRIM(RTRIM(ISNULL(b.AccountAddress1, ''))) + CASE 
 									WHEN ISNULL(b.AccountAddress2, '') = ''
 										THEN ''
 									ELSE ' '
-									END + LTRIM(RTRIM(ISNULL(b.AccountAddress2, ''))) + LTRIM(RTRIM(ISNULL(b.AccountAddressCity, ''))) + ', ' + LTRIM(RTRIM(ISNULL(b.AccountAddressState, ''))) + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddressZip, ''))) + '. ' + 'Office: 404.237.5000' + @AccountName + ' respects your privacy' + '.' + 'To opt-out of this mailing, please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid
+									END + LTRIM(RTRIM(ISNULL(b.AccountAddress2, ''))) + LTRIM(RTRIM(ISNULL(b.AccountAddressCity, ''))) + ', ' + LTRIM(RTRIM(ISNULL(b.AccountAddressState, ''))) + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddressZip, ''))) + '. ' + 'Office: 404.237.5000' + @AccountName + ' respects your privacy' + '.' + 'To opt-out of this mailing, please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '&emailaddress=' + @ToAddress
 							FROM vw_Admin_Accounts a WITH (NOLOCK)
 							LEFT JOIN [ext].[vw_Accounts_LocationInfo] b ON a.IdAccount = b.IdAccount
 								AND a.IdAccountGroup = b.IdAccountGroup
@@ -367,17 +375,17 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 								AND a.IdAccountGroup = @IdAccountGroup
 						ELSE IF @IdWebsite = 493
 							SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> on behalf of ' + ISNULL(a.AccountName, '') + ' located at ' + LTRIM(RTRIM(ISNULL(b.AccountAddress1, ''))) + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddress2, ''))) + '<br/>' + LTRIM(RTRIM(ISNULL(b.AccountAddressCity, ''))) + ', ' + LTRIM(RTRIM(ISNULL(b.AccountAddressState, ''))) + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddressZip, ''))) + '. ' + ' Office: 404.237.5000' + ' ' + @AccountName + ' respect your privacy' + '.<br/>' + 
-								'To opt-out of this mailing, please click here: ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
-								,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of ' + ISNULL(a.AccountName, '') + ' located at ' + LTRIM(RTRIM(ISNULL(b.AccountAddress1, ''))) + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddress2, ''))) + LTRIM(RTRIM(ISNULL(b.AccountAddressCity, ''))) + ', ' + LTRIM(RTRIM(ISNULL(b.AccountAddressState, ''))) + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddressZip, ''))) + '. ' + ' Office: 404.237.5000' + ' ' + @AccountName + ' respect your privacy' + '.' + 'To opt-out of this mailing, please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid
+								'To opt-out of this mailing, please click here: ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '&emailaddress=' + @ToAddress + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
+								,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of ' + ISNULL(a.AccountName, '') + ' located at ' + LTRIM(RTRIM(ISNULL(b.AccountAddress1, ''))) + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddress2, ''))) + LTRIM(RTRIM(ISNULL(b.AccountAddressCity, ''))) + ', ' + LTRIM(RTRIM(ISNULL(b.AccountAddressState, ''))) + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddressZip, ''))) + '. ' + ' Office: 404.237.5000' + ' ' + @AccountName + ' respect your privacy' + '.' + 'To opt-out of this mailing, please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '&emailaddress=' + @ToAddress
 							FROM vw_Admin_Accounts a WITH (NOLOCK)
 							LEFT JOIN [ext].[vw_Accounts_LocationInfo] b ON a.IdAccount = b.IdAccount
 								AND a.IdAccountGroup = b.IdAccountGroup
 							WHERE a.IdAccount = @IdAccount
 								AND a.IdAccountGroup = @IdAccountGroup
 						ELSE IF @IdWebsite = 452
-							SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by ' + ISNULL(a.AccountName, '') + '<br>located at ' + ISNULL(b.AccountAddress1, '') + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + ISNULL(b.AccountAddressCity, '') + ', ' + ISNULL(b.AccountAddressState, '') + ' ' + ISNULL(b.AccountAddressZip, '') + '.<br>' + @AccountName + ' respect your privacy. To opt-out of this mailing, <br />please click here: ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
+							SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by ' + ISNULL(a.AccountName, '') + '<br>located at ' + ISNULL(b.AccountAddress1, '') + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + ISNULL(b.AccountAddressCity, '') + ', ' + ISNULL(b.AccountAddressState, '') + ' ' + ISNULL(b.AccountAddressZip, '') + '.<br>' + @AccountName + ' respect your privacy. To opt-out of this mailing, <br />please click here: ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '&emailaddress=' + @ToAddress + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
 								,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of ' + ISNULL(a.AccountName, '') + ' located at ' + ISNULL(b.AccountAddress1, '') + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + ISNULL(b.AccountAddressCity, '') + ', ' + ISNULL(b.AccountAddressState, '') + ' ' + ISNULL(b.AccountAddressZip, '') + '.' + @AccountName + ' respect your privacy. To opt-out of this mailing, 
-														please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid
+														please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '&emailaddress=' + @ToAddress
 							FROM vw_Admin_Accounts a WITH (NOLOCK)
 							LEFT JOIN [ext].[vw_Accounts_LocationInfo] b ON a.IdAccount = b.IdAccount
 								AND a.IdAccountGroup = b.IdAccountGroup
@@ -385,8 +393,8 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 								AND a.IdAccountGroup = @IdAccountGroup
 						ELSE IF @IdWebsite = 434
 							OR @IdAccountGroup = 434
-							SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> ' + 'located at ' + b.AccountAddress1 + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + b.AccountAddressCity + ', ' + b.AccountAddressState + ' ' + b.AccountAddressZip + '.<br>To unsubscribe, please ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '">follow this link</a>.</span></p></td></tr></tbody></table></div>'
-								,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of ' + a.AccountName + ' located at ' + b.AccountAddress1 + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + b.AccountAddressCity + ', ' + b.AccountAddressState + ' ' + b.AccountAddressZip + '.To unsubscribe, please ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + 'follow this link'
+							SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> ' + 'located at ' + b.AccountAddress1 + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + b.AccountAddressCity + ', ' + b.AccountAddressState + ' ' + b.AccountAddressZip + '.<br>To unsubscribe, please ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '&emailaddress=' + @ToAddress + '">follow this link</a>.</span></p></td></tr></tbody></table></div>'
+								,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of ' + a.AccountName + ' located at ' + b.AccountAddress1 + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + b.AccountAddressCity + ', ' + b.AccountAddressState + ' ' + b.AccountAddressZip + '.To unsubscribe, please ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '&emailaddress=' + @ToAddress + 'follow this link'
 							FROM vw_Admin_Accounts a
 							INNER JOIN [ext].[vw_Accounts_LocationInfo] b ON a.IdAccount = b.IdAccount
 								AND a.IdAccountGroup = b.IdAccountGroup
@@ -406,8 +414,8 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 							<div style="text-align:center;text-decoration:none;"><span style="font-size:11pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#AAAAAA"> 
 							This email was sent by:<br> <a href="https://www.christiesrealestate.com/" target="_blank" style="text-decoration:none;">
 							<span style="color:#AAAAAA">Christie''s International Real Estate</span></a> <br>' + LTRIM(RTRIM(ISNULL(b.AccountAddress1, ''))) + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddress2, ''))) + ' ' + '| ' + dbo.INITCAP(LTRIM(RTRIM(ISNULL(b.AccountAddressCity, '')))) + ', ' + LTRIM(RTRIM(ISNULL(b.AccountAddressState, ''))) + ' ' + '| ' + LTRIM(RTRIM(ISNULL(b.AccountAddressZip, ''))) + '<br/>' + '+1 212 974 4529' + '</div><br/>' 
-									+ '<div style="text-align:center;">' + @AccountName + ' Group respects your privacy' + '.</div>' + '<div style="text-align:center;">' + 'To opt out of this mailing, please click to: ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '" style="text-decoration-color:#AAAAAA;"><span style="color:#AAAAAA;">Unsubscribe</span></a></span></div></td></tr></tbody></table></div>'
-									,@UnsubscribeText = 'This e-mail was sent by Christie''s International Real Estate ' + LTRIM(RTRIM(ISNULL(b.AccountAddress1, ''))) + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddress2, ''))) + ' ' + '| ' + dbo.INITCAP(LTRIM(RTRIM(ISNULL(b.AccountAddressCity, '')))) + ', ' + LTRIM(RTRIM(ISNULL(b.AccountAddressState, ''))) + ' ' + '| ' + LTRIM(RTRIM(ISNULL(b.AccountAddressZip, ''))) + '<br/>' + ' +1 212 974 4529' + '<br><br>' + @AccountName + ' Group respect your privacy' + '.' + 'To opt-out of this mailing, please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid
+									+ '<div style="text-align:center;">' + @AccountName + ' Group respects your privacy' + '.</div>' + '<div style="text-align:center;">' + 'To opt out of this mailing, please click to: ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '&emailaddress=' + @ToAddress + '" style="text-decoration-color:#AAAAAA;"><span style="color:#AAAAAA;">Unsubscribe</span></a></span></div></td></tr></tbody></table></div>'
+									,@UnsubscribeText = 'This e-mail was sent by Christie''s International Real Estate ' + LTRIM(RTRIM(ISNULL(b.AccountAddress1, ''))) + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddress2, ''))) + ' ' + '| ' + dbo.INITCAP(LTRIM(RTRIM(ISNULL(b.AccountAddressCity, '')))) + ', ' + LTRIM(RTRIM(ISNULL(b.AccountAddressState, ''))) + ' ' + '| ' + LTRIM(RTRIM(ISNULL(b.AccountAddressZip, ''))) + '<br/>' + ' +1 212 974 4529' + '<br><br>' + @AccountName + ' Group respect your privacy' + '.' + 'To opt-out of this mailing, please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '&emailaddress=' + @ToAddress
 								FROM vw_Admin_Accounts a WITH (NOLOCK)
 								LEFT JOIN [Configuration_AccountAddress] b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 									AND a.IdAccountGroup = b.IdAccountGroup
@@ -422,8 +430,8 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 							<p style="text-align:center;text-decoration:none;"><span style="font-size:11pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#AAAAAA"> 
 							This email was sent by:<br> <a href="https://www.christiesrealestate.com/" target="_blank" style="text-decoration:none;">
 							<span style="color:#AAAAAA">' + COALESCE(@AccountName, A.AccountName, '') + '</span></a> <br>' + LTRIM(RTRIM(ISNULL(b.AccountAddress1, ''))) + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddress2, ''))) + ' ' + '| ' + dbo.INITCAP(LTRIM(RTRIM(ISNULL(b.AccountAddressCity, '')))) + ', ' + LTRIM(RTRIM(COALESCE(U.Abbreviation, b.AccountAddressState, ''))) + ' ' + '| ' + LTRIM(RTRIM(ISNULL(b.AccountAddressZip, ''))) + '<br/>' + COALESCE(
-										NULLIF(c.BrokerPhonePrimary, ''), c.BrokerPhoneOffice, '') + '</p>' + '<div style="text-align:center;">' + COALESCE(@AccountName, A.AccountName, '') + ' Group respects your privacy' + '.</div>' + '<div style="text-align:center;">' + 'To opt out of this mailing, please click to: ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '" style="text-decoration-color:#AAAAAA;"><span style="color:#AAAAAA;">Unsubscribe</span></a></span></div></td></tr></tbody></table></div>'
-									,@UnsubscribeText = 'This e-mail was sent by  ' + COALESCE(@AccountName, A.AccountName, '') + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddress1, ''))) + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddress2, ''))) + ' ' + '| ' + dbo.INITCAP(LTRIM(RTRIM(ISNULL(b.AccountAddressCity, '')))) + ', ' + LTRIM(RTRIM(COALESCE(U.Abbreviation, b.AccountAddressState, ''))) + ' ' + '| ' + LTRIM(RTRIM(ISNULL(b.AccountAddressZip, ''))) + '<br/>' + ' ' + COALESCE(NULLIF(c.BrokerPhonePrimary, ''), c.BrokerPhoneOffice, '') + '<br><br>' + @AccountName + ' Group respect your privacy' + '.' + 'To opt-out of this mailing, please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid
+										NULLIF(c.BrokerPhonePrimary, ''), c.BrokerPhoneOffice, '') + '</p>' + '<div style="text-align:center;">' + COALESCE(@AccountName, A.AccountName, '') + ' Group respects your privacy' + '.</div>' + '<div style="text-align:center;">' + 'To opt out of this mailing, please click to: ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '&emailaddress=' + @ToAddress + '" style="text-decoration-color:#AAAAAA;"><span style="color:#AAAAAA;">Unsubscribe</span></a></span></div></td></tr></tbody></table></div>'
+									,@UnsubscribeText = 'This e-mail was sent by  ' + COALESCE(@AccountName, A.AccountName, '') + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddress1, ''))) + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddress2, ''))) + ' ' + '| ' + dbo.INITCAP(LTRIM(RTRIM(ISNULL(b.AccountAddressCity, '')))) + ', ' + LTRIM(RTRIM(COALESCE(U.Abbreviation, b.AccountAddressState, ''))) + ' ' + '| ' + LTRIM(RTRIM(ISNULL(b.AccountAddressZip, ''))) + '<br/>' + ' ' + COALESCE(NULLIF(c.BrokerPhonePrimary, ''), c.BrokerPhoneOffice, '') + '<br><br>' + @AccountName + ' Group respect your privacy' + '.' + 'To opt-out of this mailing, please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '&emailaddress=' + @ToAddress
 								FROM vw_Admin_Accounts a WITH (NOLOCK)
 								LEFT JOIN [ext].[vw_Accounts_LocationInfo] b ON a.IdAccount = b.IdAccount
 									AND a.IdAccountGroup = b.IdAccountGroup
@@ -445,8 +453,8 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 							<p style="text-align:center;text-decoration:none;"><span style="font-size:11pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#AAAAAA"> 
 							This email was sent by:<br> <a href="https://www.christiesrealestate.com/" target="_blank" style="text-decoration:none;">
 							<span style="color:#AAAAAA">' + @AccountName + '</span></a> <br>' + LTRIM(RTRIM(ISNULL(b.AccountAddress1, ''))) + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddress2, ''))) + ' ' + '| ' + dbo.INITCAP(LTRIM(RTRIM(ISNULL(b.AccountAddressCity, '')))) + ', ' + LTRIM(RTRIM(COALESCE(U.Abbreviation, b.AccountAddressState, ''))) + ' ' + '| ' + LTRIM(RTRIM(ISNULL(b.AccountAddressZip, ''))) + '<br/>' + COALESCE(NULLIF(c.BrokerPhonePrimary, ''), 
-									c.BrokerPhoneOffice, '') + '</p>' + '<div style="text-align:center;">' + @AccountName + ' Group respects your privacy' + '.</div>' + '<div style="text-align:center;">' + 'To opt out of this mailing, please click to: ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '" style="text-decoration-color:#AAAAAA;"><span style="color:#AAAAAA;">Unsubscribe</span></a></span></div></td></tr></tbody></table></div>'
-								,@UnsubscribeText = 'This e-mail was sent by ' + COALESCE(@AccountName, A.AccountName, '') + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddress1, ''))) + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddress2, ''))) + ' ' + '| ' + dbo.INITCAP(LTRIM(RTRIM(ISNULL(b.AccountAddressCity, '')))) + ', ' + LTRIM(RTRIM(COALESCE(U.Abbreviation, b.AccountAddressState, ''))) + ' ' + '| ' + LTRIM(RTRIM(ISNULL(b.AccountAddressZip, ''))) + '<br/>' + ' ' + COALESCE(NULLIF(c.BrokerPhonePrimary, ''), c.BrokerPhoneOffice, '') + '<br><br>' + @AccountName + ' Group respect your privacy' + '.' + 'To opt-out of this mailing, please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid
+									c.BrokerPhoneOffice, '') + '</p>' + '<div style="text-align:center;">' + @AccountName + ' Group respects your privacy' + '.</div>' + '<div style="text-align:center;">' + 'To opt out of this mailing, please click to: ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '&emailaddress=' + @ToAddress + '" style="text-decoration-color:#AAAAAA;"><span style="color:#AAAAAA;">Unsubscribe</span></a></span></div></td></tr></tbody></table></div>'
+								,@UnsubscribeText = 'This e-mail was sent by ' + COALESCE(@AccountName, A.AccountName, '') + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddress1, ''))) + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddress2, ''))) + ' ' + '| ' + dbo.INITCAP(LTRIM(RTRIM(ISNULL(b.AccountAddressCity, '')))) + ', ' + LTRIM(RTRIM(COALESCE(U.Abbreviation, b.AccountAddressState, ''))) + ' ' + '| ' + LTRIM(RTRIM(ISNULL(b.AccountAddressZip, ''))) + '<br/>' + ' ' + COALESCE(NULLIF(c.BrokerPhonePrimary, ''), c.BrokerPhoneOffice, '') + '<br><br>' + @AccountName + ' Group respect your privacy' + '.' + 'To opt-out of this mailing, please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '&emailaddress=' + @ToAddress
 							FROM vw_Admin_Accounts a WITH (NOLOCK)
 							LEFT JOIN [ext].[vw_Accounts_LocationInfo] b ON a.IdAccount = b.IdAccount
 								AND a.IdAccountGroup = b.IdAccountGroup
@@ -459,20 +467,20 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 						ELSE IF (@IdWebsite = 605)
 						BEGIN
 							SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666;line-height: 15px;"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="color: #2d5676;text-decoration:none;">Gabriels Technology Solutions</a> on behalf of <a href="https://www.hamptonsre.com/" target="_blank" style="color: #2d5676;text-decoration:none;">Hamptons Real Estate Association</a>.<br>Hamptons Real Estate Association respect your privacy. To opt-out of this mailing, <br />please click here: ' + '<a target="_blank" style="color: #2d5676;text-decoration:none;" href="' + @ServiceUrl + 
-								'/unsubscribe?verificationcode={ValidationGuid}' + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
+								'/unsubscribe?verificationcode='+ @ValidationGuid + '&emailaddress=' + @ToAddress + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
 								,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of Hamptons Real Estate Association.Hamptons Real Estate Association respect your privacy. To opt-out of this mailing,
-												 please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode={ValidationGuid}'
+												 please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '&emailaddress=' + @ToAddress
 						END
-						ELSE IF (@IdWebsite = 618)
+						ELSE IF (@IdWebsite = 680)
 						BEGIN
-							SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666;line-height: 15px;"> This was sent by <a href="https://www.nyportal.beta.gabriels.net/" target="_blank" style="color: #2d5676;text-decoration:none;">Homes.NYC</a>. <br/> To opt out please click ' + '<a target="_blank" style="color: #2d5676;text-decoration:none;" href="' + @ServiceUrl + '/unsubscribe?verificationcode={ValidationGuid}' + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
-								,@UnsubscribeText = 'This was sent by Homes.NYC. To opt out please click unsubscribe: ' + @ServiceUrl + '/unsubscribe?verificationcode={ValidationGuid}'
+							SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666;line-height: 15px;"> This was sent by <a href="https://www.nyportal.beta.gabriels.net/" target="_blank" style="color: #2d5676;text-decoration:none;">CityHomes</a>. <br/> To opt out please click ' + '<a target="_blank" style="color: #2d5676;text-decoration:none;" href="' + @ServiceUrl + '/unsubscribe?verificationcode='+ @ValidationGuid + '&emailaddress=' + @ToAddress + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
+								,@UnsubscribeText = 'This was sent by CityHomes. To opt out please click unsubscribe: ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '&emailaddress=' + @ToAddress
 						END
 						ELSE --Allow unsubscribe if email is GTS hosted -- Remove GTS footer if not Unlimited SIR
 							SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> on behalf of ' + ISNULL(a.AccountName, '') + ' located at ' + ISNULL(b.AccountAddress1, '') + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + ISNULL(b.AccountAddressCity, '') + ', ' + ISNULL(b.AccountAddressState, '') + ' ' + ISNULL(b.AccountAddressZip, '') + '.<br>' + @AccountName + ' respect your privacy. To opt-out of this mailing, <br />please click here: ' + '<a target="_blank" href="' + @ServiceUrl + 
-								'/unsubscribe?verificationcode=' + @ValidationGuid + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
+								'/unsubscribe?verificationcode=' + @ValidationGuid + '&emailaddress=' + @ToAddress + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
 								,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of ' + ISNULL(a.AccountName, '') + ' located at ' + ISNULL(b.AccountAddress1, '') + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + ISNULL(b.AccountAddressCity, '') + ', ' + ISNULL(b.AccountAddressState, '') + ' ' + ISNULL(b.AccountAddressZip, '') + '.' + @AccountName + ' respect your privacy. To opt-out of this mailing, 
-														please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid
+														please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '&emailaddress=' + @ToAddress
 							FROM vw_Admin_Accounts a
 							LEFT JOIN [ext].[vw_Accounts_LocationInfo] b ON a.IdAccount = b.IdAccount
 								AND a.IdAccountGroup = b.IdAccountGroup
@@ -536,6 +544,7 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 								,605
 								)
 							THEN 'CRM_DB_Team@GABRIELS.NET'
+						WHEN @ToAddress = 'michael@gabriels.net' THEN 'ragul@gabriels.net'
 						ELSE ''
 						END
 					,@Subject
@@ -589,6 +598,27 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 			SET @BodyText = REPLACE(@BodyText, '[CurrentDay]', @CurrDay)
 		END
 
+		IF @IdAccountGroup = 680
+			BEGIN
+				SET @Borough = CASE 
+						WHEN (@IdCampaign in (182014,185113))
+							THEN 'Manhattan'
+						WHEN (@IdCampaign = 182015)
+							THEN 'Brooklyn'
+						WHEN (@IdCampaign = 182017)
+							THEN 'Bronx'
+						WHEN (@IdCampaign = 182019)
+							THEN 'Queens'
+						WHEN (@IdCampaign = 182021)
+							THEN 'Staten Island'
+						END
+				SET @Subject = CASE WHEN (@Subject LIKE '%Borough%') THEN REPLACE(@Subject, '[Borough]', @Borough) ELSE @Subject END
+				SET @Body = CASE WHEN (@Body LIKE '%CurrentDate%') THEN  REPLACE(@Body, '[CurrentDate]', @CurrDate) ELSE @Body END
+				SET @Body =  CASE WHEN (@Body LIKE '%AddrCity%') THEN REPLACE(@Body, '[AddrCity]', @Borough) ELSE @Body END
+				SET @BodyText = CASE WHEN (@BodyText LIKE '%CurrentDate%') THEN REPLACE(@BodyText, '[CurrentDate]', @CurrDate) ELSE @BodyText END
+				SET @BodyText = CASE WHEN (@BodyText LIKE '%AddrCity%') THEN REPLACE(@BodyText, '[AddrCity]', @Borough) ELSE @BodyText END
+			END
+
 		SELECT @Name = [Name]
 		FROM ListingAlerts
 		WHERE IdCampaign = @IdCampaign
@@ -632,6 +662,22 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 				FROM ext.VW_Cache_Agent
 				WHERE IdWebsite = @IdWebsite
 					AND CHARINDEX('@', AgentEmail) > 0
+					AND AgentEmail NOT IN('eileenbrod@danielgale.com','Karla.dennehy@elliman.com')
+				INSERT INTO #AgentDetails (AgentEmail)
+				Select 'praveen@gabriels.net'
+		END
+		ELSE IF @IdAccountGroup = 680
+		BEGIN
+			INSERT INTO #AgentDetails (AgentEmail)
+			SELECT Email
+			FROM Configuration_InternalRecipients
+			WHERE IdWebsite = 680
+
+			--IF @Name NOT LIKE '%test%'
+			--	INSERT INTO #AgentDetails (AgentEmail)
+			--	SELECT DISTINCT Email
+			--	FROM Campaign_Leads_185113
+			
 		END
 		ELSE
 		BEGIN
@@ -709,6 +755,5 @@ END
 GO
 
 GRANT EXEC
-	ON usp_Utility_PushEmailQueue
-	TO CRM
-GO
+	ON [dbo].usp_Utility_PushEmailQueue
+	TO [crm]
