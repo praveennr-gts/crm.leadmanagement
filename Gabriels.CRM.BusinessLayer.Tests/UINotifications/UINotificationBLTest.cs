@@ -38,11 +38,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.UINotifications
 		{
 
 			//Arrange
-			uiNotificationDAL.Setup(dal => dal.GetUINotificationsAsync(It.IsAny<int>()))
+			uiNotificationDAL.Setup(dal => dal.GetUINotificationsAsync(It.IsAny<int>(), It.IsAny<bool>()))
 				.Returns(Task.FromResult(Enumerable.Empty<UINotificationInfo>()));
 
 			//Act
-			var result = await uiNotificationBL.GetUINotificationsAsync();
+			var result = await uiNotificationBL.GetUINotificationsAsync(It.IsAny<bool>());
 
 			//Assert
 			Assert.IsNotNull(result);

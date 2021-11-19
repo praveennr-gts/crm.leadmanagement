@@ -17,10 +17,10 @@ namespace Gabriels.CRM.BusinessLayer.UINotifications
 			_uiNotificationDAL = uiNotificationDAL;
 			_applicationUserProvider = applicationUserProvider;
 		}
-		public async Task<IEnumerable<UINotification>> GetUINotificationsAsync()
+		public async Task<IEnumerable<UINotification>> GetUINotificationsAsync(bool updateNewToUnread)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return Mapper.Map<IEnumerable<UINotification>>(await _uiNotificationDAL.GetUINotificationsAsync(user.CurrentContext.IdAppUserContext));
+			return Mapper.Map<IEnumerable<UINotification>>(await _uiNotificationDAL.GetUINotificationsAsync(user.CurrentContext.IdAppUserContext, updateNewToUnread));
 		}
 
 		public async Task<bool> UpdateUINotificationStatusAsync(int idUINotificationType, int status)

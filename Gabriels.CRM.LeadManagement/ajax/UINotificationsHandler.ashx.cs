@@ -22,7 +22,8 @@ namespace LeadManagement.ajax
 			{
 				case ViewAll:
 					{
-						var notifications = await UINotificationBL.GetUINotificationsAsync();
+						var updateNewToUnread = ActionParameters.GetBoolOrNull("clickedIcon") ?? false;
+						var notifications = await UINotificationBL.GetUINotificationsAsync(updateNewToUnread);
 
 						return new ProcessActionResult
 						{

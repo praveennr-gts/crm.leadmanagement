@@ -14,9 +14,12 @@ namespace Gabriels.CRM.DataAccessLayer.UINotifications
 			base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
 		}
-		public async Task<IEnumerable<UINotificationInfo>> GetUINotificationsAsync(int IdAppUserContext)
+		public async Task<IEnumerable<UINotificationInfo>> GetUINotificationsAsync(int IdAppUserContext, bool updateNewToUnread)
 		{
-			return await QueryAsync<UINotificationInfo>("usp_CRM_GetAppUser_UINotification ", new { IdAppUserContext = IdAppUserContext });
+			return await QueryAsync<UINotificationInfo>("usp_CRM_GetAppUser_UINotification ", new { 
+				IdAppUserContext = IdAppUserContext,
+				UpdateNewToUnread = updateNewToUnread
+			});
 		}
 
 		public async Task<int> UpdateUINotificationStatusAsync(int idAppUserContext, int idUINotificationType, int status)
