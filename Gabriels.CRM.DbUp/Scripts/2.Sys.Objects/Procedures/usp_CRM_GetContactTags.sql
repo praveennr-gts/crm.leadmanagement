@@ -25,6 +25,7 @@ BEGIN
 		,@IdAppUser INT
 		,@DisplayBothCompanySendOnlyTagsforAgents BIT = 0
 		,@RecordType INT
+		,@IsAgentsOfNNJandWHV BIT = 0
 
 	SELECT @IdAccount = dbo.[udf_CRM_GetPrimaryAccount](IdAccountgroup, IdAccount)
 		,@IdAccountgroup = IdAccountgroup
@@ -77,6 +78,9 @@ BEGIN
 		END
 	END
 
+	IF @DisplayBothCompanySendOnlyTagsforAgents = 1
+		SET @IsAgentsOfNNJandWHV = 1
+
 	IF (dbo.udf_IsUserAuthorized(@IdAppUser, 'associate-company-send-only-tag') = 1)
 		AND (dbo.udf_IsUserAuthorized(@IdAppUser, 'manage-company-send-only-tag') = 1)
 		AND @IncludeCompanySendOnly = 1
@@ -117,26 +121,31 @@ BEGIN
 				AND co.IsCompany = 1
 				)
 			OR (
-				@DisplayCompanySendOnly = 1
-				AND co.IsCompanySendOnly = 1
-				AND 1 = CASE 
-					WHEN @DisplayBothCompanySendOnlyTagsforAgents = 1
-						THEN 1
-					WHEN @DisplayBothCompanySendOnlyTagsforAgents = 0
-						AND @IdAccount = 170
-						AND @RecordType = 3
-						THEN 1
-					WHEN @IdWebsite <> 170
-						AND co.IsCompanySendOnly = 1
-						AND @DisplayCompanySendOnly = 1
-						THEN 1
-					END
+				co.IsCompanySendOnly = 1
+				AND (
+					@DisplayCompanySendOnly = 1
+					OR @DisplayBothCompanySendOnlyTagsforAgents = 1
+					)
 				)
 			)
 		AND (
 			ISNULL(Co.IsRoleTag, 0) = 0
 			OR cr.IdTag IS NOT NULL
 			)
+		AND 1 = CASE 
+			WHEN @RecordType = 3
+				AND @IdAccount = 170
+				AND @IdWebsite = 170
+				AND @IsAgentsOfNNJandWHV = 0
+				THEN 1
+			WHEN @IsAgentsOfNNJandWHV = 0
+				AND Co.Name IN (
+					'Company Send Only List - Westchester'
+					,'Company Send Only List - Northern New Jersey'
+					)
+				THEN 0
+			ELSE 1
+			END
 	ORDER BY NAME
 END
 GO
