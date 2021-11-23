@@ -651,6 +651,8 @@ BEGIN
 		AND IdWebsite = CASE 
 			WHEN IdAccountGroup = 526
 				THEN 526
+			WHEN IdAccountGroup = 680
+				THEN 680
 			ELSE IdWebsite
 			END
 
