@@ -9,7 +9,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.UINotifications
 	[Intercept(InterceptorService.Security)]
 	public interface IUINotificationDAL
 	{
-		Task<IEnumerable<UINotificationInfo>> GetUINotificationsAsync(int IdAppUserContext, bool updateNewToUnread);
+		Task<IEnumerable<UINotificationInfo>> GetUINotificationsAsync(int idAppUserContext, bool updateNewToUnread);
 		Task<int> UpdateUINotificationStatusAsync(int idAppUserContext, int idUINotificationType, int status);
 	}
 }
