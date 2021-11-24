@@ -242,7 +242,13 @@ BEGIN
   ,b.Agent4PhoneOffice  
   ,b.IdMLS  
   ,b.Region 
-  ,CASE WHEN dbo.udf_CRM_GetConfigurationInfoKeyValue([configuration], 'enableListingAlertsEnhancement') = 'true' THEN 1 ELSE 0 END AS EnableListingAlertsEnhancement
+  ,CASE 
+		WHEN dbo.udf_CRM_GetConfigurationInfoKeyValue([configuration], 'enableListingAlertsEnhancement') = 'true'
+			THEN 1
+		WHEN dbo.udf_CRM_GetConfigurationInfoKeyValue(Features, 'enableListingAlertsEnhancement') = 'true'
+			THEN 1
+		ELSE 0
+		END AS EnableListingAlertsEnhancement
   INTO #TEMP
  FROM Process_ListingAlert a  
  INNER JOIN ListingAlerts la ON a.IdCampaign = la.IdCampaign  
@@ -259,6 +265,7 @@ BEGIN
 			a.IdAccount = vcf.IdAccount
 			OR vcf.IdAccount = 0
 			) 
+ LEFT JOIN CRM.dbo.AppUser_Features af ON af.IdAppUser=la.IdAppUser
  LEFT JOIN ListingAlert_Data_ListingCount_ByListingAlertType lc1 ON a.IdCampaign = lc1.IdCampaign  
   AND lc1.ListingAlertType = 1  
  LEFT JOIN ListingAlert_Data_ListingCount_ByListingAlertType lc2 ON a.IdCampaign = lc2.IdCampaign  
