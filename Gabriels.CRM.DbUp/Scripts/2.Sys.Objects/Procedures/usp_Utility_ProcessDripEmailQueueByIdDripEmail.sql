@@ -208,7 +208,7 @@ BEGIN
 				WHERE AccountHierarchy = '0'
 			END
 
-			SET @LinkToViewMailInBrowserText = 'Having difficulty reading this e-mail? ' + @ServiceUrl + '/viewInBrowser?accesstoken=' + @PublicAccessToken + 'View it in your Web Browser'
+			SET @LinkToViewMailInBrowserText = 'Having difficulty reading this e-mail? ' + @ServiceUrl + '/viewInBrowser?accesstoken=' + @PublicAccessToken + ' View it in your Web Browser'
 		END
 
 		IF @EmailEnableUnsubscription = 'Y'
