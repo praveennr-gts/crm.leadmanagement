@@ -1,13 +1,13 @@
-﻿using System;
+﻿using Gabriels.CRM.BusinessLayer.WebsiteSettings;
+using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.LeadManagement;
+using System;
 using System.Collections.Specialized;
+using System.IO;
 using System.Linq;
 using System.Net;
 using System.Web;
 using System.Web.SessionState;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
-using Gabriels.CRM.BusinessLayer.WebsiteSettings;
-using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.LeadManagement;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement
@@ -34,6 +34,8 @@ namespace LeadManagement
 		}
 	}
 
+
+
 	public class ServiceProxy : IHttpAsyncHandler, IReadOnlySessionState
 	{
 		public IWebsiteSettingsBL WebsiteSettingsBL { get; set; }
@@ -49,7 +51,7 @@ namespace LeadManagement
 
 		public IAsyncResult BeginProcessRequest(HttpContext context, AsyncCallback cb, object extraData)
 		{
-			ApplicationUser curLoginUser = AuthenticationManager.CurrentUser;
+			var curLoginUser = AuthenticationManager.CurrentUser;
 			var httpRequest = context.Request;
 			var httpMethod = httpRequest.HttpMethod;
 			var pService = context.Request["service"];
@@ -57,18 +59,23 @@ namespace LeadManagement
 
 			// ByPass User authetication for new agent registration intergration with Affinity
 			if (!(pService.Equals("adminapi", StringComparison.OrdinalIgnoreCase) &&
-				pMethod.Equals("api/agent", StringComparison.OrdinalIgnoreCase) &&
-				httpMethod.Equals("POST", StringComparison.OrdinalIgnoreCase)))
+			      pMethod.Equals("api/agent", StringComparison.OrdinalIgnoreCase) &&
+			      httpMethod.Equals("POST", StringComparison.OrdinalIgnoreCase)))
 			{
 				try
 				{
 					if (curLoginUser == null)
+					{
 						throw new CRMException("User not authenticated");
+					}
 				}
 				catch (Exception ex)
 				{
-					var exception = ex is CRMException ? ex : new CRMException("Service Proxy Handler: getting user session error.", ex);
-					return new Action(() => { }).BeginInvoke(cb, new BeginProcessExecutionData(false, exception, 403, context, null));
+					var exception = ex is CRMException
+						? ex
+						: new CRMException("Service Proxy Handler: getting user session error.", ex);
+					return new Action(() => { }).BeginInvoke(cb,
+						new BeginProcessExecutionData(false, exception, 403, context, null));
 				}
 			}
 
@@ -94,7 +101,8 @@ namespace LeadManagement
 			catch (Exception ex)
 			{
 				var exception = new CRMException($"Service Proxy Handler BeginProcessRequest: {pService}", ex);
-				return new Action(() => { }).BeginInvoke(cb, new BeginProcessExecutionData(false, exception, 400, context, null));
+				return new Action(() => { }).BeginInvoke(cb,
+					new BeginProcessExecutionData(false, exception, 400, context, null));
 			}
 
 			// if the request contains query string parameters, we need to add them to the utility proxy URL call
@@ -102,7 +110,7 @@ namespace LeadManagement
 				!key.Equals("idappuser", StringComparison.CurrentCultureIgnoreCase) &&
 				!key.Equals("token", StringComparison.CurrentCultureIgnoreCase) &&
 				!key.Equals("method", StringComparison.CurrentCultureIgnoreCase) &&
-				!key.Equals("service", StringComparison.CurrentCultureIgnoreCase));
+				!key.Equals("service", StringComparison.CurrentCultureIgnoreCase)).ToList();
 
 			if (queryStringKeys.Any())
 			{
@@ -110,7 +118,7 @@ namespace LeadManagement
 			}
 
 			// create an HttpWebRequest to send the URL on the utility and process results.
-			var utilityProxyRequest = (HttpWebRequest)WebRequest.Create(uriString);
+			var utilityProxyRequest = (HttpWebRequest) WebRequest.Create(uriString);
 			// use the same method
 			utilityProxyRequest.Method = httpMethod;
 			// apply the same headers
@@ -138,11 +146,13 @@ namespace LeadManagement
 			catch (Exception ex)
 			{
 				var exception = new CRMException("Error generating proxy request.", ex);
-				return new Action(() => { }).BeginInvoke(cb, new BeginProcessExecutionData(false, exception, 500, context, utilityProxyRequest));
+				return new Action(() => { }).BeginInvoke(cb,
+					new BeginProcessExecutionData(false, exception, 500, context, utilityProxyRequest));
 			}
 
 			// begin get response from the request to NodeJs
-			return utilityProxyRequest.BeginGetResponse(cb, new BeginProcessExecutionData(true, null, null, context, utilityProxyRequest));
+			return utilityProxyRequest.BeginGetResponse(cb,
+				new BeginProcessExecutionData(true, null, null, context, utilityProxyRequest));
 		}
 
 
@@ -152,17 +162,22 @@ namespace LeadManagement
 			var httpResponse = beginProcessExecutionData.RequestContext.Response;
 			var utilityProxyRequest = beginProcessExecutionData.UtilityProxyRequest;
 
-
 			// if any errors encountered
 			if (!beginProcessExecutionData.Success)
 			{
 				// if any exception reported, log it
 				if (beginProcessExecutionData.Exception != null)
-					ExceptionLogger.LogInfo(new CRMException(utilityProxyRequest != null ? $"Service Proxy Handler Uri: {utilityProxyRequest.RequestUri.AbsoluteUri}" : null, beginProcessExecutionData.Exception));
+				{
+					ExceptionLogger.LogInfo(new CRMException(utilityProxyRequest != null
+						? $"Service Proxy Handler Uri: {utilityProxyRequest.RequestUri.AbsoluteUri}"
+						: null, beginProcessExecutionData.Exception));
+				}
 
 				// send the response back to the client
 				httpResponse.StatusCode = beginProcessExecutionData.StatusCode ?? 500;
-				httpResponse.Write(beginProcessExecutionData.Exception == null ? "There was an error with the request" : beginProcessExecutionData.Exception.Message);
+				httpResponse.Write(beginProcessExecutionData.Exception == null
+					? "There was an error with the request"
+					: beginProcessExecutionData.Exception.Message);
 				httpResponse.End();
 
 				return;
@@ -171,10 +186,10 @@ namespace LeadManagement
 			try
 			{
 				// get the response from the NodeJS call
-				using (var utilityProxyCallResponse = (HttpWebResponse)utilityProxyRequest.EndGetResponse(result))
+				using (var utilityProxyCallResponse = (HttpWebResponse) utilityProxyRequest.EndGetResponse(result))
 				{
 					// set the response values based on received values
-					httpResponse.StatusCode = (int)utilityProxyCallResponse.StatusCode;
+					httpResponse.StatusCode = (int) utilityProxyCallResponse.StatusCode;
 					httpResponse.StatusDescription = utilityProxyCallResponse.StatusDescription;
 					httpResponse.ContentType = utilityProxyCallResponse.ContentType;
 
@@ -199,9 +214,27 @@ namespace LeadManagement
 				// close the response
 				httpResponse.End();
 			}
+			catch (WebException webException)
+			{
+				var exceptionText = $"Service Proxy Handler Uri: {utilityProxyRequest.RequestUri.AbsoluteUri}";
+
+				var responseStream = webException.Response.GetResponseStream();
+				if (responseStream != null)
+				{
+					string pageContent = new StreamReader(responseStream).ReadToEnd();
+					exceptionText += " :: " + Environment.NewLine + pageContent;
+				}
+
+				ExceptionLogger.LogException(new CRMException(exceptionText, webException));
+
+				httpResponse.StatusCode = 500;
+				httpResponse.Write(webException.Message);
+				httpResponse.End();
+			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException($"Service Proxy Handler Uri: {utilityProxyRequest.RequestUri.AbsoluteUri}", ex));
+				ExceptionLogger.LogException(
+					new CRMException($"Service Proxy Handler Uri: {utilityProxyRequest.RequestUri.AbsoluteUri}", ex));
 
 				httpResponse.StatusCode = 500;
 				httpResponse.Write(ex.Message);
