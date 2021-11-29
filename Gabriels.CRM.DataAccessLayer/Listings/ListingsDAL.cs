@@ -336,11 +336,11 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 					: string.Empty;
 
 				queryContainer =
-					_listingSearchFilterProvider.GetAccountsHierarchyFilter(new[]
+					_listingSearchFilterProvider.GetIdClientsFilter(new[]
 					{
-						!string.IsNullOrEmpty(idAccountGroup)
+						Convert.ToInt32(!string.IsNullOrEmpty(idAccountGroup)
 							? idAccountGroup
-							: accountHierarchyList.First().Split('/')[0]
+							: accountHierarchyList.First().Split('/')[0])
 					}) &&
 					_listingSearchFilterProvider.GetBackfillWLevel30Filter(idClients.Select(c => c.ToString()).ToArray(), false);
 
