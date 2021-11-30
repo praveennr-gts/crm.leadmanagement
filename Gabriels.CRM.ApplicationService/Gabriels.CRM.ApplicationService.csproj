@@ -87,6 +87,7 @@
   <ItemGroup>
     <Compile Include="App_Start\WebApiConfig.cs" />
     <Compile Include="Controllers\Stripe\StripeWebHookController.cs" />
+    <Compile Include="Filters\FlagThrottleAttribute.cs" />
     <Compile Include="Models\Leads\RequestKeys.cs" />
     <Compile Include="Controllers\Contacts\ContactsController.cs" />
     <Compile Include="Controllers\Contacts\DeletedContactsController.cs" />
@@ -115,6 +116,7 @@
     <Compile Include="Responses\GenericResultsResponseMessage.cs" />
     <Compile Include="Enums\SearchType.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Utilities\ClientIPUtility.cs" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="favicon.ico" />

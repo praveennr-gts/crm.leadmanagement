@@ -42,7 +42,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Lead
 			int? idLeadType = null,
 			string contactDateTime = null,
 			string appointmentType = null,
-			bool isFromMobileApp = false);
+			bool isFromMobileApp = false,
+			string userIpAddress = null);
 
 		Task<int> LogFailedRequestAsync(int idWebsite, string responseCode);
 	}

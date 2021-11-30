@@ -932,5 +932,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			return emailSent;
 		}
+
+		public async Task<bool> CheckConfigurationFeatureByIdWebsiteAsync(int idWebsite, string key)		
+		{			
+			return await _accountDAL.CheckConfigurationFeatureByIdWebsiteAsync(idWebsite, key);			
+		}
 	}
 }
