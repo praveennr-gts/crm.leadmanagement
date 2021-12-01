@@ -23,7 +23,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using System.Web;
 
 namespace Gabriels.CRM.BusinessLayer.Account
 {
@@ -806,7 +805,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			var result = await _accountDAL.GetRenderContextAsync(user.CurrentContext.IdAppUserContext);
-			return new Dictionary<string, object>(result);
+			return result == null ? new Dictionary<string, object>() : new Dictionary<string, object>(result);
 		}
 
 		public async Task<SSOCredentials> GetSSOLoginCredentialsAsync(SSOProvider ssoProvider)
