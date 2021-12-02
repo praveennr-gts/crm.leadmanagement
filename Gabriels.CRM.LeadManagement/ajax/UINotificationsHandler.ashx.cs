@@ -37,10 +37,11 @@ namespace LeadManagement.ajax
 						var status = Enum.GetName(typeof(UINotificationStatus), ActionParameters.GetInt("status"));
 						if (status != null)
 						{
+							var updated = await UINotificationBL.UpdateUINotificationStatusAsync(ActionParameters.GetInt("idUINotificationType"), ActionParameters.GetInt("status"));
 							return new ProcessActionResult
 							{
-								Status = await UINotificationBL.UpdateUINotificationStatusAsync(ActionParameters.GetInt("idUINotificationType"),
-								ActionParameters.GetInt("status")),
+								Status = updated,
+								Message = updated ? "Notification status updated" : "Error updating notification status",
 								Data = null
 							};
 						}
