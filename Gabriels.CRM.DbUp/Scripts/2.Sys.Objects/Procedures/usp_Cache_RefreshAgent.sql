@@ -114,7 +114,43 @@ BEGIN
 		,''
 		,'',NULL,NULL,NULL,NULL,NULL,NULL FROM Auxiliary_Agent WITH (NOLOCK) WHERE Active = 'Y'
 		)
-		
+		UNION ALL
+		SELECT 
+		 b.AdminGroup
+		,b.IdAccount
+		,b.IdAccountGroup
+		,b.IdAgent
+		,b.IdWebsite
+		,b.AgentNameFirst
+		,b.AgentNameLast
+		,b.AgentEmail
+		,''
+		,NULL
+		,b.AgentPhonePrimary
+		,NULL
+		,NULL
+		,NULL
+		,NULL
+		,NULL
+		,NULL
+		,''
+		,''
+		,''
+		,''
+		,NULL
+		,NULL
+		,NULL
+		,NULL 
+		,''
+		,''
+		,'',NULL,NULL,NULL,NULL,NULL,NULL
+	    FROM Cache_Agent_RegisteredUsers b WITH (NOLOCK)
+		LEFT JOIN Cache_Agent a WITH (NOLOCK) ON a.IdAgent = b.IdAgent 
+		AND a.IdAccount = b.IdAccount 
+		AND a.IdAccountGroup = b.IdAccountGroup
+		AND a.IdWebSite = b.IdWebsite 
+		where a.IdAgent IS NULL
+
 	----------------------------CLM-14004------------------------------
 	UPDATE dbo.InternalProcessing_Cache_Agent
 	SET AgentPhonePrimary = LTRIM(RTRIM(REPLACE(ISNULL(AgentPhonePrimary, ''), '+1', '')))
@@ -801,7 +837,56 @@ BEGIN
                 ,AgentPhoneHome
                 ,VimeoUrl
                 ,PinterestUrl
-			FROM InternalProcessing_Agent_ContactInfo;
+			FROM InternalProcessing_Agent_ContactInfo
+
+			UNION ALL
+
+			SELECT b.AdminGroup
+				,b.IdAccount
+				,b.IdAccountGroup
+				,b.IdAgent
+				,b.IdWebsite
+				,b.AgentNameFirst
+				,b.AgentNameLast
+				,b.AgentEmail
+				,NULL
+				,NULL
+				,b.AgentPhonePrimary
+				,NULL
+				,NULL
+				,NULL
+				,NULL
+				,NULL
+				,NULL
+				,NULL
+				,NULL
+				,NULL
+				,NULL
+				,NULL
+				,NULL
+				,NULL
+				,NULL
+				,NULL
+				,NULL
+				,NULL
+				,b.AccountHierarchy
+				,NULL
+                ,NULL
+                ,NULL
+                ,NULL
+                ,NULL
+                ,NULL
+                ,NULL
+                ,NULL
+                ,NULL
+                ,NULL
+			
+		    FROM Cache_Agent_ContactInfo_RegisteredUsers b WITH (NOLOCK)
+			LEFT JOIN Cache_Agent_ContactInfo a WITH (NOLOCK) ON b.IdAgent =a.IdAgent
+			AND b.IdAccountGroup = a.IdAccountGroup 
+			AND b.IdAccount = a.IdAccount 
+			AND b.IdWebsite =a.IdWebsite
+			WHERE a.IdAgent IS NULL
 
 		COMMIT TRAN
 	END TRY

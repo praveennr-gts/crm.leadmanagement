@@ -41,7 +41,7 @@ BEGIN
 			WHERE IdWebsite = 680
 
 			SET @IdAgent = '680-aux-' + CONVERT(VARCHAR, @AgentCount)
-        END
+
 			INSERT INTO Auxiliary_Agent (
 				AdminGroup
 				,IdAccount
@@ -64,7 +64,7 @@ BEGIN
 				,@Email
 				,ISNULL(@Phone, '')
 				,'Y'
-		
+		END
 
 		IF EXISTS (
 				SELECT TOP 1 1
@@ -112,7 +112,53 @@ BEGIN
 				,ISNULL(@Phone, '')
 				,@AccountHierarchy
 
+			INSERT INTO Cache_Agent_RegisteredUsers (
+				AdminGroup
+				,IdAccount
+				,IdAccountGroup
+				,IdWebsite
+				,IdAgent
+				,AgentNameFirst
+				,AgentNameLast
+				,AgentEmail
+				,AgentPhonePrimary
+				,AccountHierarchy
+				)
+			SELECT 'Brokers'
+				,@IdAccount
+				,@IdAccountGroup
+				,680
+				,@IdAgent
+				,@FirstName
+				,@LastName
+				,@Email
+				,ISNULL(@Phone, '')
+				,@AccountHierarchy
+
 			INSERT INTO Cache_Agent_ContactInfo (
+				AdminGroup
+				,IdAccount
+				,IdAccountGroup
+				,IdWebsite
+				,IdAgent
+				,AgentNameFirst
+				,AgentNameLast
+				,AgentEmail
+				,AgentPhonePrimary
+				,AccountHierarchy
+				)
+			SELECT 'Brokers'
+				,@IdAccount
+				,@IdAccountGroup
+				,680
+				,@IdAgent
+				,@FirstName
+				,@LastName
+				,@Email
+				,ISNULL(@Phone, '')
+				,@AccountHierarchy
+
+			INSERT INTO Cache_Agent_ContactInfo_RegisteredUsers (
 				AdminGroup
 				,IdAccount
 				,IdAccountGroup
