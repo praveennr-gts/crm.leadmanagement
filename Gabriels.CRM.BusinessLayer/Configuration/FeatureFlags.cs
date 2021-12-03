@@ -30,6 +30,6 @@
 
 		public const string EnableSignUp = "enableSignUp";
 
-		public const string EnableThrottleFiltering = "enableThrottleFiltering";
+		public const string EnableThrottleAndIPFiltering = "enableThrottleAndIPFiltering";
 	}
 }

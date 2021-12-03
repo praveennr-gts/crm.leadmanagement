@@ -13,11 +13,11 @@ namespace Gabriels.CRM.ApplicationService.Filters
 
 		public override void OnActionExecuting(HttpActionContext actionContext)
 		{
-			var enableThrottleFiltering = false;
+			var enableThrottleAndIPFiltering = false;
 			var requestQueryString = HttpContext.Current.Request.QueryString;
 			var idWebsite = Convert.ToInt32(requestQueryString[RequestKeys.IdWebsite]);
-			enableThrottleFiltering = AsyncPump.Run(() => _accountBL.CheckConfigurationFeatureByIdWebsiteAsync(idWebsite, FeatureFlags.EnableThrottleFiltering));
-			if (!enableThrottleFiltering)
+			enableThrottleAndIPFiltering = AsyncPump.Run(() => _accountBL.CheckConfigurationFeatureByIdWebsiteAsync(idWebsite, FeatureFlags.EnableThrottleAndIPFiltering));
+			if (!enableThrottleAndIPFiltering)
 			{
 				return;
 			}
