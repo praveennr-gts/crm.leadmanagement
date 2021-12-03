@@ -156,6 +156,9 @@
     <Compile Include="ajax\MobileHandler.ashx.cs">
       <DependentUpon>MobileHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\UINotificationsHandler.ashx.cs">
+      <DependentUpon>UINotificationsHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\NotificationsHandler.ashx.cs">
       <DependentUpon>NotificationsHandler.ashx</DependentUpon>
     </Compile>
@@ -363,6 +366,7 @@
     <Content Include=".well-known\microsoft-identity-association.json" />
     <Content Include="log4net.config" />
     <Content Include="ImpersonateHandler.ashx" />
+    <Content Include="ajax\UINotificationsHandler.ashx" />
     <None Include="Properties\PublishProfiles\Local Export.pubxml" />
     <None Include="Properties\PublishProfiles\Local File System.pubxml" />
     <Content Include="ServiceProxy.ashx" />
