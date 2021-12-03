@@ -519,9 +519,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 			}
 
 			if (!isEqual)
-				return new QueryContainerDescriptor<ListingESInfo>().Exists(q =>
-					       q.Field(field => field.Backfill.WLevel30)) &&
-				       new QueryContainerDescriptor<ListingESInfo>().Bool(b =>
+				return new QueryContainerDescriptor<ListingESInfo>().Bool(b =>
 					       b.MustNot(query =>
 						       query.Terms(term => term.Field(field => field.Backfill.WLevel30).Terms(values))));
 
