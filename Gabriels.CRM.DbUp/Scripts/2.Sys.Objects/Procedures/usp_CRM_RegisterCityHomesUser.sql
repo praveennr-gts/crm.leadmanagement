@@ -41,7 +41,7 @@ BEGIN
 			WHERE IdWebsite = 680
 
 			SET @IdAgent = '680-aux-' + CONVERT(VARCHAR, @AgentCount)
-
+        END
 			INSERT INTO Auxiliary_Agent (
 				AdminGroup
 				,IdAccount
@@ -64,7 +64,7 @@ BEGIN
 				,@Email
 				,ISNULL(@Phone, '')
 				,'Y'
-		END
+		
 
 		IF EXISTS (
 				SELECT TOP 1 1
