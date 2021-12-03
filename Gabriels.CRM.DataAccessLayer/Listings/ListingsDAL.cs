@@ -654,6 +654,17 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				}
 			}
 
+			if (filters.ContainsKey("searchbyaddressormlsid"))
+			{
+				var term = filters["searchbyaddressormlsid"] != null ? filters["searchbyaddressormlsid"].ToString() : null;
+				if (!string.IsNullOrEmpty(term))
+				{
+					queryContainer = queryContainer && (
+									_listingSearchFilterProvider.GetKeywordFilter(term, "address") ||
+									_listingSearchFilterProvider.GetKeywordFilter(term, "idmls"));
+				}
+			}
+
 			if (filters.ContainsKey("searchbyaddressterm"))
 			{
 				var searchByAddressTerm = filters["searchbyaddressterm"] != null ? filters["searchbyaddressterm"].ToString() : null;
