@@ -81,6 +81,11 @@ BEGIN
 		WHERE [Description] = 'Memorial Day Greetings'
 			AND IdDripMarketingWorkflow = @IdDripMarketingWorkflow
 
+		UPDATE DripMarketingWorkflowTask
+		SET ScheduledDate = DATEADD(DAY, (DATEDIFF(DAY, 3, DATEADD(MONTH, DATEDIFF(MONTH, 0, DATEADD(YEAR, 1, ScheduledDate)), 0)) / 7) * 7 + 28, 3)
+		WHERE [Description] = 'Happy Thanksgiving'
+			AND IdDripMarketingWorkflow = @IdDripMarketingWorkflow
+
 		INSERT INTO Archive_RepeatedDripCamapigns (
 			Id
 			,IdDripMarketingWorkflow
