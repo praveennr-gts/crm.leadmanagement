@@ -325,7 +325,7 @@ BEGIN
 				)
 		OR @IdAgent = '495-me301638'
 
-	SELECT IdDripMarketingWorkflow
+	SELECT DISTINCT IdDripMarketingWorkflow
 		,Name
 		,[Description]
 		,CASE 

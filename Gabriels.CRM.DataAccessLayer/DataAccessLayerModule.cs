@@ -104,6 +104,8 @@ using Gabriels.CRM.DataAccessLayer.CustomWidgets;
 using Gabriels.CRM.DataAccessLayerContracts.CustomWidget;
 using Gabriels.CRM.DataAccessLayerContracts.Testimonials;
 using Gabriels.CRM.DataAccessLayer.Testimonials;
+using Gabriels.CRM.DataAccessLayer.UINotifications;
+using Gabriels.CRM.DataAccessLayerContracts.UINotifications;
 
 namespace Gabriels.CRM.DataAccessLayer
 {
@@ -222,6 +224,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<UserDAL>().As<IUserDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CustomWidgetDAL>().As<ICustomWidgetDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<TestimonialDAL>().As<ITestimonialDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<UINotificationDAL>().As<IUINotificationDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 		}
 	}
 }
