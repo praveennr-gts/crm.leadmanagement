@@ -18,7 +18,7 @@ BEGIN
 	WHERE IdWebsite = @IdWebsite
 
 
-	SELECT CASE WHEN [dbo].[udf_CRM_GetConfigurationInfoKeyValue]([Configuration], 'enableThrottleAndIPFiltering')='true' THEN 1 ELSE 0 END As [Value]
+	SELECT CASE WHEN [dbo].[udf_CRM_GetConfigurationInfoKeyValue]([Configuration], @key)='true' THEN 1 ELSE 0 END As [Value]
 	FROM Configuration_Feature WITH(NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 	AND(IdAccount = @IdAccount OR IdAccount = 0)

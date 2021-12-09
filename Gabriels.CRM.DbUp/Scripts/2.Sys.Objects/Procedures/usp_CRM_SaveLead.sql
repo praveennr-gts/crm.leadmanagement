@@ -413,10 +413,8 @@ BEGIN
 				@IdRecord LIKE '%FormSubmission-l-%'
 				OR @IdRecord LIKE '%PropertySubmission-l-%'
 				)
-			AND (
-				ISNULL(@UserIpAddress, '') <> ''
-				OR @UserIpAddress IS NOT NULL
-				)
+			AND ISNULL(@UserIpAddress, '') <> ''
+				
 			)
 	BEGIN
 		IF EXISTS (
@@ -434,8 +432,8 @@ BEGIN
 			IF EXISTS (
 					SELECT 1
 					FROM SaveLead_Log WITH (NOLOCK)
-					WHERE DATEDIFF(second, DateCreated, @DATECREATED) <= @RestrictDupLeadsBySeconds
-						AND UserIpAddress = @UserIpAddress
+					WHERE UserIpAddress = @UserIpAddress
+							AND DateCreated BETWEEN DATEADD(second,-@RestrictDupLeadsBySeconds,@DateCreated) AND @DateCreated
 					)
 			BEGIN
 				SELECT 0 AS IdLead;
@@ -450,10 +448,7 @@ BEGIN
 	END
 	
 	---Automated Block IpAddress
-	IF (
-			ISNULL(@UserIpAddress, '') <> ''
-			OR @UserIpAddress IS NOT NULL
-			)
+	IF (ISNULL(@UserIpAddress, '') <> '')
 	BEGIN
 		IF EXISTS (
 				SELECT 1
@@ -475,7 +470,7 @@ BEGIN
 					SELECT COUNT(*)
 					FROM SaveLead_Log WITH (NOLOCK)
 					WHERE UserIpAddress = @UserIpAddress
-						AND DATEDIFF(MINUTE, DateCreated, @DATECREATED) <= @DurationOfIpCountByMin
+						AND LeadCreateddate BETWEEN DATEAdd(MINUTE,-@DurationOfIpCountByMin,@DateCreated) AND @DateCreated
 					)
 					
 			IF (@CountOfLeadInquiry > @LimitLeadsCount)
