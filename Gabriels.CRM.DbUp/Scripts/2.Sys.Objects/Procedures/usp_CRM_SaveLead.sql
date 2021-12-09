@@ -41,6 +41,7 @@ CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@PropertyType VARCHAR(50) = NULL
 	,@Bathroom VARCHAR(50) = NULL
 	,@Bedroom VARCHAR(50) = NULL
+	,@UserIpAddress NVARCHAR(100) = NULL
 AS
 BEGIN
 	-------------------------------------------------------------------------------------------------------------------------  
@@ -107,6 +108,11 @@ BEGIN
 		,@IdListing_ThirdParty NVARCHAR(50)
 		,@IdAppuser INT
 		,@IdAppuserContext INT
+		,@RestrictDupLeadsBySeconds INT
+		,@CountOfLeadInquiry INT
+		,@DurationOfIpCountByMin INT
+		,@LimitLeadsCount INT
+		,@CorpIdWebsite INT
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -151,6 +157,7 @@ BEGIN
 		,[AppointmentType]
 		,[IsFromMobileApp]
 		,[IdMLS]
+		,[UserIpAddress]
 		)
 	SELECT @IdWebsite
 		,@IdAccount
@@ -183,6 +190,7 @@ BEGIN
 		,@AppointmentType
 		,@IsFromMobileApp
 		,@IdMLS
+		,@UserIpAddress
 
 	SET @SaveLeadIdLog = SCOPE_IDENTITY()
 
@@ -228,7 +236,7 @@ BEGIN
 		WHERE Id = @SaveLeadIdLog
 
 		RETURN
-	END CATCH
+	END CATCH		
 
 	--CLM-13223 - Inquiries made on office/broker pages -> Lookup user/agent record by broker email  
 	IF CHARINDEX('-b-', @IdRecord) > 0
@@ -392,6 +400,103 @@ BEGIN
 			AND IdAccountGroup = @IdAccountGroup
 			AND RecordType = 2
 
+		SET @CorpIdWebsite = (
+			SELECT TOP 1 IdWebsite
+			FROM Cache_ParentAccounts WITH (NOLOCK)
+			WHERE ClientIdWebsite = @IdWebsite
+			)
+
+	----Throttling process
+
+		IF (
+			(
+				@IdRecord LIKE '%FormSubmission-l-%'
+				OR @IdRecord LIKE '%PropertySubmission-l-%'
+				)
+			AND (
+				ISNULL(@UserIpAddress, '') <> ''
+				OR @UserIpAddress IS NOT NULL
+				)
+			)
+	BEGIN
+		IF EXISTS (
+				SELECT 1
+				FROM Configuration_ThrottlingLeadInquiry WITH (NOLOCK)
+				WHERE IdWebsite = @IdWebsite
+				)
+		BEGIN
+			SET @RestrictDupLeadsBySeconds = (
+					SELECT RestrictDupLeadsBySeconds
+					FROM Configuration_ThrottlingLeadInquiry
+					WHERE IdWebsite = @IdWebsite
+					)
+
+			IF EXISTS (
+					SELECT 1
+					FROM SaveLead_Log WITH (NOLOCK)
+					WHERE DATEDIFF(second, DateCreated, @DATECREATED) <= @RestrictDupLeadsBySeconds
+						AND UserIpAddress = @UserIpAddress
+					)
+			BEGIN
+				SELECT 0 AS IdLead;
+
+				UPDATE SaveLead_Log
+				SET IsDuplicate = 1
+				WHERE Id = @SaveLeadIdLog
+
+				RETURN
+			END
+		END
+	END
+	
+	---Automated Block IpAddress
+	IF (
+			ISNULL(@UserIpAddress, '') <> ''
+			OR @UserIpAddress IS NOT NULL
+			)
+	BEGIN
+		IF EXISTS (
+				SELECT 1
+				FROM Configuration_ThrottlingLeadInquiry WITH (NOLOCK)
+				WHERE IdWebsite = @IdWebsite
+				)
+		BEGIN
+			SET @DurationOfIpCountByMin = (
+					SELECT DurationOfIpCountByMin
+					FROM Configuration_ThrottlingLeadInquiry WITH (NOLOCK)
+					WHERE IdWebsite = @IdWebsite
+					)
+			SET @LimitLeadsCount = (
+					SELECT LimitLeadsCount
+					FROM Configuration_ThrottlingLeadInquiry WITH (NOLOCK)
+					WHERE IdWebsite = @IdWebsite
+					)
+			SET @CountOfLeadInquiry = (
+					SELECT COUNT(*)
+					FROM SaveLead_Log WITH (NOLOCK)
+					WHERE UserIpAddress = @UserIpAddress
+						AND DATEDIFF(MINUTE, DateCreated, @DATECREATED) <= @DurationOfIpCountByMin
+					)
+					
+			IF (@CountOfLeadInquiry > @LimitLeadsCount)
+			BEGIN
+				INSERT INTO Configuration_SpamLeadInquiryIpAddress (
+					IdAccountGroup
+					,IdAccount
+					,RegionIdWebsite
+					,IdWebsite
+					,BlockIpAddress
+					,Comments
+					)
+				SELECT @IdAccountGroup
+					,@PrimaryAccount
+					,''
+					,@CorpIdWebsite
+					,@UserIpAddress
+					,'SaveLead'
+			END
+		END
+	END
 	-------------------------------------------------------------------------------------------------------------------------  
 	-- Block Spammers  
 	-------------------------------------------------------------------------------------------------------------------------  
@@ -425,6 +530,32 @@ BEGIN
 				AND @Message LIKE '%' + BlockMessageContent + '%'
 			)
 		SET @IsSpam = 1
+	
+	---Block IpAddress As SPAM
+	IF EXISTS (
+		SELECT TOP 1 1
+		FROM Configuration_SpamLeadInquiryIpAddress
+		WHERE (
+				(
+					IdAccountGroup = @IdAccountGroup
+					AND (
+						IdAccount = @PrimaryAccount
+						OR IdAccount = 0
+						)
+					AND BlockIpAddress = @UserIpAddress
+					)
+				OR (
+					@PrimaryAccountSetup = 'N'
+					AND IdAccountGroup = @IdAccountGroup
+					AND (
+						RegionIdWebsite = @IdWebsite
+						OR IdWebsite = @IdWebsite
+						)
+					AND BlockIpAddress = @UserIpAddress
+					)
+				)
+		)
+	SET @IsSpam = 1
 
 	IF @IdRecord LIKE 'PropertySubmission-l%'
 		AND (
