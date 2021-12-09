@@ -63,7 +63,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 
 				var requestUserAgentHeader = HttpContext.Current.Request.UserAgent;
 				var lead = await SetLead(requestQueryString, HttpContext.Current.Request.UserAgent);
-				var UserIpAddress = ClientIPUtility.GetClientIp();
+				var UserIpAddress = ClientIP.Get();
 
 				var idLead = await _leadBL.SaveLeadAsync(lead.IdWebsite, lead.IdAccount, lead.Name, lead.Email, lead.Phone, lead.Message,
 					lead.ContactIdAgent, lead.IdRecord, lead.IdUser, lead.SEOUrl, lead.Title, lead.Address, lead.PropertyThumbnail,
@@ -110,7 +110,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					&& !string.IsNullOrEmpty(ztcLead.Email)
 					&& !string.IsNullOrEmpty(ztcLead.IdRecord))
 				{
-					var UserIpAddress = ClientIPUtility.GetClientIp();
+					var UserIpAddress = ClientIP.Get();
 
 					var idLead = await _leadBL.SaveLeadAsync(ztcLead.IdWebsite, ztcLead.IdAccount, ztcLead.Name, ztcLead.Email, ztcLead.Phone, ztcLead.Message,
 						ztcLead.ContactIdAgent, ztcLead.IdRecord, 0, ztcLead.SEOUrl, ztcLead.Title, ztcLead.Address, ztcLead.PropertyThumbnail,

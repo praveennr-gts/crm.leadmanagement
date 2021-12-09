@@ -507,16 +507,6 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 		public async Task<AgentInfo> GetAgentByIdMLSOrEmailAsync(string idMLS, string email)
 		{
 			return await QueryFirstOrDefaultAsync<AgentInfo>("usp_CRM_GetAgentByIdMLSOrEmail", new { IdMLS = idMLS, Email = email });
-		}
-
-		public async Task<bool> CheckConfigurationFeatureByIdWebsiteAsync(int idWebsite, string Key)
-		{
-			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CheckConfigurationFeatureByIdWebsite",
-				new
-				{
-					IdWebsite = idWebsite,
-					Key = Key
-				});
-		}
+		}		
 	}
 }

@@ -548,5 +548,10 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 			return await _configurationDAL.GetActiveIdWebsitesAsync();
 		}
+
+		public async Task<bool> CheckConfigurationFeatureByIdWebsiteAsync(int idWebsite, string key)
+		{
+			return await _configurationDAL.CheckConfigurationFeatureByIdWebsiteAsync(idWebsite, key);
+		}
 	}
 }

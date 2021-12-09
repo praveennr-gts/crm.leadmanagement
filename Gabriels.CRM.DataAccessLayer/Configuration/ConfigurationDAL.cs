@@ -351,5 +351,15 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		{
 			return await QueryAsync<int>("usp_CRM_GetActiveIdWebsite");
 		}
+
+		public async Task<bool> CheckConfigurationFeatureByIdWebsiteAsync(int idWebsite, string Key)
+		{
+			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CheckConfigurationFeatureByIdWebsite",
+				new
+				{
+					IdWebsite = idWebsite,
+					Key = Key
+				});
+		}
 	}
 }

@@ -33,7 +33,7 @@ namespace Gabriels.CRM.ApplicationService.Filters
 
 		public override void OnActionExecuting(HttpActionContext actionContext)
 		{
-			var key = string.Concat(Name, " - ", ClientIPUtility.GetClientIp(actionContext.Request));
+			var key = string.Concat(Name, " - ", ClientIP.Get(actionContext.Request));
 			var allowExecute = false;
 
 			if (HttpRuntime.Cache[key] == null)

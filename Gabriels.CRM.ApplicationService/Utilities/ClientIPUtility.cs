@@ -4,9 +4,9 @@ using System.Web;
 
 namespace Gabriels.CRM.ApplicationService.Utilities
 {
-	public static class ClientIPUtility
+	public static class ClientIP
 	{
-		public static string GetClientIp(HttpRequestMessage request = null)
+		public static string Get(HttpRequestMessage request = null)
 		{
 			if (request == null)
 			{
