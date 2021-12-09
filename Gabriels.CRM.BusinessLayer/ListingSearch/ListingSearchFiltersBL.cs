@@ -13,16 +13,19 @@ using System.Runtime.Serialization;
 using System.Threading.Tasks;
 using System.Xml;
 using Gabriels.CRM.Common.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Configuration;
 
 namespace Gabriels.CRM.BusinessLayer.ListingSearch
 {
 	public class ListingSearchFiltersBL : BaseBL, IListingSearchFilters
 	{
 		private readonly IListingSearchFiltersDAL _listingSearchFiltersDAL;
+		private readonly IConfigurationBL _configurationBL;
 
-		public ListingSearchFiltersBL(IListingSearchFiltersDAL listingSearchFiltersDAL)
+		public ListingSearchFiltersBL(IListingSearchFiltersDAL listingSearchFiltersDAL, IConfigurationBL configurationBL)
 		{
 			_listingSearchFiltersDAL = listingSearchFiltersDAL;
+			_configurationBL = configurationBL;
 		}
 
 		public string ToXml(string jsonFilters)
@@ -425,7 +428,40 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 
 		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetESSearchFiltersAsync(string accountHierarchy, int idWebsite, ListingsQueryType listingsQueryType)
 		{
-			return await _listingSearchFiltersDAL.GetSearchFiltersAsync(accountHierarchy, idWebsite, listingsQueryType);
+			var esFilters = await _listingSearchFiltersDAL.GetSearchFiltersAsync(accountHierarchy, idWebsite, listingsQueryType);
+
+			if (_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableSignUp))
+			{
+				var datasourceTypes = new List<KeyValuePair<string, string>>();
+				foreach (var filter in esFilters)
+				{
+					if (filter.Key == "DataSourceType")
+					{
+						var bl = filter.Value.Select(d => d.Key.ToLower() == "broker listings");
+
+						if (bl != null && bl.Count() > 0)
+						{
+							foreach (var dst in filter.Value)
+							{
+								if (dst.Key.ToLower() == "broker listings")
+								{
+									datasourceTypes.Add(new KeyValuePair<string, string>("My Listings", "My Listings|My Listings"));
+								}
+								else
+								{
+									datasourceTypes.Add(dst);
+								}
+							}
+						}
+					}
+				}
+				if (datasourceTypes != null && datasourceTypes.Count() > 0)
+				{
+					esFilters.Remove("DataSourceType");
+					esFilters.Add("DataSourceType", datasourceTypes);
+				}
+			}
+			return esFilters;
 		}
 
 		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetCountiesFiltersAsync(string accountHierarchy, int idAccountGroup, int idWebsite, ListingsQueryType listingsQueryType)
