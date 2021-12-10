@@ -974,7 +974,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 							)
 						AND @ListingPrice <= 5000
 						SET @RoutingType = 'Rental'
-					ELSE
+					ELSE IF @RoutingActive = 'Y'
 						SET @RoutingType = 'Manager'
 
 					IF ISNULL(@ContactIdAgent, '') = ''
@@ -1459,6 +1459,31 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					AND @ListingPrice < 1000000
 					AND ISNULL(@AgentWebsiteInquiry, '') <> 'Y'
 					SET @EnableRouting = 'Y'
+					
+				IF @IdAccountgroup = 526
+					AND @RoutingType = 'Manager'
+					AND ISNULL(@ContactIdAgent, '') = ''
+				BEGIN
+					SET @EnableRouting = 'N'
+					INSERT INTO ContactSecondaryOwners (
+						IdContact
+						,IdAppUser
+						,IdAccountGroup
+						,IdAccount
+						,IdAgent
+						,AssignmentType
+						,AccountHierarchy
+						,DateAssigned
+						)
+					SELECT @IdContact
+						,8825
+						,@IdAccountGroup
+						,1
+						,NULL
+						,'city-realty'
+						,'526/526/1'
+						,GETDATE()
+				END
 
 				IF @EnableRouting = 'Y'
 				BEGIN
@@ -1880,9 +1905,16 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 						AND IdNotificationPreference & 2 = 2
 						AND DefaultContext = 1
 				ELSE
-					SELECT @ContactMobile = CASE 
+					SELECT @ContactMobile = CASE
 							WHEN IdNotificationPreference & 2 = 2
-								THEN ISNULL(ContactMobile, ca.AgentPhonePrimary)
+								AND ISNULL(ContactMobile, '') <> ''
+								THEN ContactMobile
+							WHEN IdNotificationPreference & 2 = 2
+								AND ISNULL(ca.AgentPhoneMobile, '') <> ''
+								THEN ca.AgentPhoneMobile
+							WHEN IdNotificationPreference & 2 = 2
+								AND ISNULL(ca.AgentPhonePrimary, '') <> ''
+								THEN ca.AgentPhonePrimary
 							ELSE ''
 							END
 					FROM dbo.vw_AppUser_AppUserContexts vaa WITH (NOLOCK)
