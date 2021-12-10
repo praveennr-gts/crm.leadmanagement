@@ -433,19 +433,23 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 			if (_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableSignUp))
 			{
 				var datasourceTypes = new List<KeyValuePair<string, string>>();
+				var datasourceKey = "DataSourceType";
+				var sourceItem = "Broker Listings";
+				var replaceItem = "My Listings";
+
 				foreach (var filter in esFilters)
 				{
-					if (filter.Key == "DataSourceType")
+					if (filter.Key.Equals(datasourceKey, StringComparison.OrdinalIgnoreCase))
 					{
-						var bl = filter.Value.Select(d => d.Key.ToLower() == "broker listings");
+						var bl = filter.Value.Select(d => d.Key.Equals(sourceItem, StringComparison.OrdinalIgnoreCase));
 
 						if (bl != null && bl.Count() > 0)
 						{
 							foreach (var dst in filter.Value)
 							{
-								if (dst.Key.ToLower() == "broker listings")
+								if (dst.Key.Equals(sourceItem, StringComparison.OrdinalIgnoreCase))
 								{
-									datasourceTypes.Add(new KeyValuePair<string, string>("My Listings", "My Listings|My Listings"));
+									datasourceTypes.Add(new KeyValuePair<string, string>(replaceItem, replaceItem + "|" + replaceItem));
 								}
 								else
 								{
@@ -457,8 +461,8 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 				}
 				if (datasourceTypes != null && datasourceTypes.Count() > 0)
 				{
-					esFilters.Remove("DataSourceType");
-					esFilters.Add("DataSourceType", datasourceTypes);
+					esFilters.Remove(datasourceKey);
+					esFilters.Add(datasourceKey, datasourceTypes);
 				}
 			}
 			return esFilters;
