@@ -29,5 +29,7 @@
 		public const string SpamEmailsLimit = "spamEmailsLimit";
 
 		public const string EnableSignUp = "enableSignUp";
+
+		public const string EnableThrottleAndIPFiltering = "enableThrottleAndIPFiltering";
 	}
 }

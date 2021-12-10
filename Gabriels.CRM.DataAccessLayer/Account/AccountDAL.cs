@@ -503,10 +503,10 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				IdSSOProvider = ssoProvider
 			});
 		}
-		
+
 		public async Task<AgentInfo> GetAgentByIdMLSOrEmailAsync(string idMLS, string email)
 		{
 			return await QueryFirstOrDefaultAsync<AgentInfo>("usp_CRM_GetAgentByIdMLSOrEmail", new { IdMLS = idMLS, Email = email });
-		}
+		}		
 	}
 }

@@ -129,5 +129,6 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		Task<ListingEnhancementConfiguration> GetListingEnhancementConfigurationAsync();
 		
 		Task<IEnumerable<int>> GetActiveIdWebsitesAsync();
+		Task<bool> CheckConfigurationFeatureByIdWebsiteAsync(int idWebsite, string key);
 	}
 }
