@@ -434,6 +434,7 @@ BEGIN
 					FROM SaveLead_Log WITH (NOLOCK)
 					WHERE UserIpAddress = @UserIpAddress
 							AND DateCreated BETWEEN DATEADD(second,-@RestrictDupLeadsBySeconds,@DateCreated) AND @DateCreated
+							AND Id <> @SaveLeadIdLog
 					)
 			BEGIN
 				SELECT 0 AS IdLead;
@@ -471,6 +472,7 @@ BEGIN
 					FROM SaveLead_Log WITH (NOLOCK)
 					WHERE UserIpAddress = @UserIpAddress
 						AND LeadCreateddate BETWEEN DATEAdd(MINUTE,-@DurationOfIpCountByMin,@DateCreated) AND @DateCreated
+						AND Id <> @SaveLeadIdLog
 					)
 					
 			IF (@CountOfLeadInquiry > @LimitLeadsCount)
