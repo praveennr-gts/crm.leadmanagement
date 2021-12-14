@@ -113,5 +113,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		Task<ListingEnhancementConfigurationInfo> GetListingEnhancementConfigurationAsync(int idWebsite);
 
 		Task<IEnumerable<int>> GetActiveIdWebsitesAsync();
+		Task<bool> CheckConfigurationFeatureByIdWebsiteAsync(int idWebsite, string key);
 	}
 }

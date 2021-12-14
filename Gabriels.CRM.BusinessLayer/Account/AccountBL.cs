@@ -931,6 +931,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			}
 
 			return emailSent;
-		}
+		}		
 	}
 }

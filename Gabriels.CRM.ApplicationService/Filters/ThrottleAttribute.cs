@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Gabriels.CRM.ApplicationService.Utilities;
+using System;
 using System.Net;
 using System.Net.Http;
 using System.ServiceModel.Channels;
@@ -22,7 +23,7 @@ namespace Gabriels.CRM.ApplicationService.Filters
 		/// <summary>
 		/// The number of seconds clients must wait before executing this decorated route again.
 		/// </summary>
-		public int Seconds { get; set; }
+		public double Seconds { get; set; }
 
 		/// <summary>
 		/// A text message that will be sent to the client upon throttling.  You can include the token {n} to
@@ -32,7 +33,7 @@ namespace Gabriels.CRM.ApplicationService.Filters
 
 		public override void OnActionExecuting(HttpActionContext actionContext)
 		{
-			var key = string.Concat(Name, " - ", GetClientIp(actionContext.Request));
+			var key = string.Concat(Name, " - ", ClientIP.Get(actionContext.Request));
 			var allowExecute = false;
 
 			if (HttpRuntime.Cache[key] == null)
@@ -59,23 +60,6 @@ namespace Gabriels.CRM.ApplicationService.Filters
 					HttpStatusCode.Conflict, Message.Replace("{n}", Seconds.ToString())
 				);
 			}
-		}
-
-		private string GetClientIp(HttpRequestMessage request)
-		{
-			if (request.Properties.ContainsKey("MS_HttpContext"))
-			{
-				var property = ((HttpContextWrapper) request.Properties["MS_HttpContext"]).Request;
-				return property.UserHostAddress;
-			}
-
-			if (request.Properties.ContainsKey(RemoteEndpointMessageProperty.Name))
-			{
-				var property = (RemoteEndpointMessageProperty) request.Properties[RemoteEndpointMessageProperty.Name];
-				return property.Address;
-			}
-
-			return null;
-		}
+		}		
 	}
 }

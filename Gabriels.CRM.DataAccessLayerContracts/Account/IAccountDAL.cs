@@ -134,6 +134,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 		Task<IDictionary<string, object>> GetRenderContextAsync(int idAppUserContext);
 		Task<SSOCredentialsInfo> GetSSOLoginCredentialsAsync(int ssoProvider, string authenticationToken);
 		
-		Task<AgentInfo> GetAgentByIdMLSOrEmailAsync(string idMLS, string email);
+		Task<AgentInfo> GetAgentByIdMLSOrEmailAsync(string idMLS, string email);		
 	}
 }

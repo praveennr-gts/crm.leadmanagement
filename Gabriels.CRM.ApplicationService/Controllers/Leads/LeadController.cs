@@ -16,9 +16,12 @@ using Gabriels.CRM.BusinessLayer.Lead;
 using Gabriels.CRM.Common.Logging;
 using Newtonsoft.Json;
 using Gabriels.CRM.BusinessLayer.Listings;
+using Gabriels.CRM.ApplicationService.Filters;
+using Gabriels.CRM.ApplicationService.Utilities;
 
 namespace Gabriels.CRM.ApplicationService.Controllers
 {
+	[FlagThrottle(Name = "LeadAPI-Lead", Seconds = 0.1)]
 	public class LeadController : ApiController
 	{
 		private readonly IContactsBL _contactsBL;
@@ -60,11 +63,12 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 
 				var requestUserAgentHeader = HttpContext.Current.Request.UserAgent;
 				var lead = await SetLead(requestQueryString, HttpContext.Current.Request.UserAgent);
+				var UserIpAddress = ClientIP.Get();
 
 				var idLead = await _leadBL.SaveLeadAsync(lead.IdWebsite, lead.IdAccount, lead.Name, lead.Email, lead.Phone, lead.Message,
 					lead.ContactIdAgent, lead.IdRecord, lead.IdUser, lead.SEOUrl, lead.Title, lead.Address, lead.PropertyThumbnail,
 					lead.Channel, lead.PropertyType, lead.Bathroom, lead.Bedroom, lead.ListingPrice, (int)lead.RecordType, lead.RequestDateTime,
-					lead.PropertyLink, appointmentType: lead.AppointmentType, isFromMobileApp: lead.IsFromMobileApp);
+					lead.PropertyLink, appointmentType: lead.AppointmentType, isFromMobileApp: lead.IsFromMobileApp, userIpAddress: UserIpAddress);
 
 				if (idLead > 0)
 				{
@@ -106,9 +110,11 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					&& !string.IsNullOrEmpty(ztcLead.Email)
 					&& !string.IsNullOrEmpty(ztcLead.IdRecord))
 				{
+					var UserIpAddress = ClientIP.Get();
+
 					var idLead = await _leadBL.SaveLeadAsync(ztcLead.IdWebsite, ztcLead.IdAccount, ztcLead.Name, ztcLead.Email, ztcLead.Phone, ztcLead.Message,
 						ztcLead.ContactIdAgent, ztcLead.IdRecord, 0, ztcLead.SEOUrl, ztcLead.Title, ztcLead.Address, ztcLead.PropertyThumbnail,
-						ztcLead.Channel, ztcLead.PropertyType, ztcLead.Bathroom, ztcLead.Bedroom, ztcLead.ListingPrice, 1, null, ztcLead.SEOUrl, 36, ztcLead.ContactDateTime);
+						ztcLead.Channel, ztcLead.PropertyType, ztcLead.Bathroom, ztcLead.Bedroom, ztcLead.ListingPrice, 1, null, ztcLead.SEOUrl, 36, ztcLead.ContactDateTime, userIpAddress: UserIpAddress);
 
 					if (idLead > 0)
 					{

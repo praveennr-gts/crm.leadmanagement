@@ -99,7 +99,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Lead
 				It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>(), 
 				It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
 				It.IsAny<string>(), It.IsAny<decimal?>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>(),
-				It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()))
+				It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>()))
 				.Returns(Task.FromResult(1));
 
 			var leadBL = new LeadBL(leadDAL.Object, applicationUser.Object);

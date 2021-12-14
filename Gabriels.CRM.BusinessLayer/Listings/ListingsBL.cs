@@ -399,6 +399,12 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			var listingsQueryAccountFilterType = currentUser.ListingsQueryAccountFilterType;
 
+			if (filters.ContainsKey("datasourcetype") && filters["datasourcetype"] != null && filters["datasourcetype"].ToString().ToLower() == "my listings")
+			{
+				filterType = ListingFilterType.AgentListings;
+				filters["datasourcetype"] = null;
+			}
+
 			var showCompanyListingsOnly = filterType == ListingFilterType.CompanyListings;
 
 			var idAgents = filters.ContainsKey("agent") && filters["agent"] != null
