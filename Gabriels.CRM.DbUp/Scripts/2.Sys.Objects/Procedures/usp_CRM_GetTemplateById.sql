@@ -147,6 +147,7 @@ BEGIN
 				a.IdAccount = 0
 				AND a.IdAccountGroup = 0
 				)
+			OR a.CreatedBy = @IdAppUser
 			)
 END
 GO
