@@ -4,9 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
---EXEC [usp_CRM_UpdatePaymentLog] @StripeSessionId='Stripetest',@SubscriptionId='subscriptionidtest',
---@PaymentStatus='paid',@SubscriptionEndDate='2021-07-27 08:16:08.283'
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdatePaymentLog] @StripeSessionId VARCHAR(100)
+CREATE OR ALTER PROCEDURE [usp_CRM_UpdatePaymentLog] @StripeSessionId VARCHAR(100)
 	,@InvoiceId VARCHAR(100) = NULL
 	,@InvoiceStatus VARCHAR(100) = NULL
 	,@SubscriptionId VARCHAR(100) = NULL
@@ -22,6 +20,15 @@ BEGIN
 		,@IdNotificationType INT
 		,@IdPaymentType INT
 		,@IdAppUserContext INT
+		,@HasFullVelocitySubscription BIT = 0
+
+	SELECT @IdAppUser = IdAppUser
+	FROM Payments_Logs
+	WHERE StripeSessionId = @StripeSessionId
+
+
+	IF EXISTS(SELECT TOP 1 1 FROM Payments_Logs WHERE IdAppUser = @IdAppUser AND IdPaymentType = 4 AND SubscriptionEndDate > GETDATE())
+	SET @HasFullVelocitySubscription = 1
 
 	UPDATE Payments_Logs
 	SET InvoiceId = ISNULL(@InvoiceId, InvoiceId)
@@ -56,7 +63,9 @@ BEGIN
 		WHERE IdListing = @IdListing
 			AND ProcessStatus = - 2
 
-		IF ISNULL(@IdRole, 0) <> 0
+			select @HasFullVelocitySubscription
+
+		IF ISNULL(@IdRole, 0) <> 0 AND @HasFullVelocitySubscription <> 1
 		BEGIN
 			SELECT @RoleName = RoleName
 			FROM Roles
@@ -107,6 +116,25 @@ BEGIN
 
 		IF @IdPaymentType = 4
 		BEGIN
+
+			IF EXISTS (
+				SELECT TOP 1 1
+				FROM Configuration_UINotification
+				WHERE IdWebsite = 680
+				)
+		BEGIN
+			DECLARE @IdUINotificationType IntTVP
+
+			INSERT INTO @IdUINotificationType
+			SELECT IdUINotificationType
+			FROM Configuration_UINotification
+			WHERE IdWebsite = 680
+				AND IsDefaultNotification = 1
+
+			EXEC usp_CRM_AddAppUser_UINotification @IdAppUserContext = @IdAppUserContext
+				,@IdUINotificationType = @IdUINotificationType
+		END
+
 			SELECT @IdNotificationType = IdNotificationType
 			FROM NotificationType
 			WHERE [Description] = 'Post Purchase Welcome Email - Velocity CRM Notification'
