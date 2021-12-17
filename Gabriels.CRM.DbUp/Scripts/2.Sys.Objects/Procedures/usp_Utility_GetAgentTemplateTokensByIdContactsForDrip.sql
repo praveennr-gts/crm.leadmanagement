@@ -3,6 +3,7 @@ GO
 
 SET QUOTED_IDENTIFIER ON
 GO
+
 CREATE	OR ALTER PROCEDURE [dbo].[usp_Utility_GetAgentTemplateTokensByIdContactsForDrip] @IdDripEmail INT
 	,@IdContacts IntTVP READONLY
 AS
