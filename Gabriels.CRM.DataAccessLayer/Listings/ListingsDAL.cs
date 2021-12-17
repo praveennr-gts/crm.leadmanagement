@@ -336,11 +336,11 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 					: string.Empty;
 
 				queryContainer =
-					_listingSearchFilterProvider.GetAccountsHierarchyFilter(new[]
+					_listingSearchFilterProvider.GetIdClientsFilter(new[]
 					{
-						!string.IsNullOrEmpty(idAccountGroup)
+						Convert.ToInt32(!string.IsNullOrEmpty(idAccountGroup)
 							? idAccountGroup
-							: accountHierarchyList.First().Split('/')[0]
+							: accountHierarchyList.First().Split('/')[0])
 					}) &&
 					_listingSearchFilterProvider.GetBackfillWLevel30Filter(idClients.Select(c => c.ToString()).ToArray(), false);
 
@@ -651,6 +651,17 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 					queryContainer = queryContainer &&
 									_listingSearchFilterProvider.GetKeywordFilter(keyword, searchInterface);
+				}
+			}
+
+			if (filters.ContainsKey("searchbyaddressormlsid"))
+			{
+				var term = filters["searchbyaddressormlsid"] != null ? filters["searchbyaddressormlsid"].ToString() : null;
+				if (!string.IsNullOrEmpty(term))
+				{
+					queryContainer = queryContainer && (
+									_listingSearchFilterProvider.GetKeywordFilter(term, "address") ||
+									_listingSearchFilterProvider.GetKeywordFilter(term, "idmls"));
 				}
 			}
 

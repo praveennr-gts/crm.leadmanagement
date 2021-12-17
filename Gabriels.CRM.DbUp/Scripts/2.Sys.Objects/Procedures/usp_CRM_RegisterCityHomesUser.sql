@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_RegisterCityHomesUser] @IdAgent VARCHAR(30) = NULL
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_RegisterCityHomesUser] @IdAgent VARCHAR(30) = NULL
 	,@Name VARCHAR(100)
 	,@Email VARCHAR(100)
 	,@Password VARCHAR(500)
@@ -22,7 +25,7 @@ BEGIN
 		,@IdRole INT
 		,@RoleName VARCHAR(100)
 
-    SET @IdAgent = LOWER(@IdAgent)
+	SET @IdAgent = LOWER(@IdAgent)
 
 	IF NOT EXISTS (
 			SELECT TOP 1 1
@@ -197,6 +200,24 @@ BEGIN
 		SELECT @IdAppUserContext
 			,@IdRole
 
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM Configuration_UINotification
+				WHERE IdWebsite = 680
+				)
+		BEGIN
+			DECLARE @IdUINotificationType IntTVP
+
+			INSERT INTO @IdUINotificationType
+			SELECT IdUINotificationType
+			FROM Configuration_UINotification
+			WHERE IdWebsite = 680
+				AND IsDefaultNotification = 1
+
+			EXEC usp_CRM_AddAppUser_UINotification @IdAppUserContext = @IdAppUserContext
+				,@IdUINotificationType = @IdUINotificationType
+		END
+
 		SELECT IdAppUser
 			,Email
 			,FirstName
@@ -217,18 +238,20 @@ BEGIN
 				WHERE IdAccountGroup = @IdAccountGroup
 					AND IdAccount = @IdAccount
 				)
-				
+
 		UPDATE Cache_Agent
 		SET IdAccount = @IdAccount
 			,AccountHierarchy = @AccountHierarchy
 			,IdAgent = @IdAgent
-		WHERE AgentEmail = @Email AND IdAccountGroup = @IdAccountGroup
-		
+		WHERE AgentEmail = @Email
+			AND IdAccountGroup = @IdAccountGroup
+
 		UPDATE Cache_Agent_ContactInfo
 		SET IdAccount = @IdAccount
 			,AccountHierarchy = @AccountHierarchy
 			,IdAgent = @IdAgent
-		WHERE AgentEmail = @Email AND IdAccountGroup = @IdAccountGroup
+		WHERE AgentEmail = @Email
+			AND IdAccountGroup = @IdAccountGroup
 
 		UPDATE AppUser_Contexts
 		SET IdAccount = @IdAccount

@@ -149,6 +149,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		
 		Task<Agent> GetAgentByIdMLSOrEmailAsync(string idMLS, string email);
 
-		Task<bool> SendEmailConfirmationNotification(ApplicationUser appUser, ConfigPaymentType idPaymentType);
+		Task<bool> SendEmailConfirmationNotification(ApplicationUser appUser, ConfigPaymentType idPaymentType);		
 	}
 }

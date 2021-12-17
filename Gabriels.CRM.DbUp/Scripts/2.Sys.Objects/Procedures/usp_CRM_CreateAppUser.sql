@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
 	,@FirstName VARCHAR(100)
 	,@LastName VARCHAR(100)
 	,@Password VARCHAR(500)
@@ -23,6 +26,7 @@ CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
 	,@LinkedInUrl VARCHAR(500) = NULL
 	,@RealtorProfileUrl VARCHAR(500) = NULL
 	,@IdWebsite INT = NULL
+	,@CorpIdWebsite INT
 AS
 BEGIN
 	DECLARE @AuthenticationToken VARCHAR(500)
@@ -36,6 +40,7 @@ BEGIN
 		,@AuthorizeLoginAs BIT = 1
 
 	SELECT @IdWebsite = ClientIdWebSite
+		,@CorpIdWebsite = IdWebsite
 		,@AccountHierarchy = AccountHierarchy
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
@@ -205,6 +210,24 @@ BEGIN
 	SELECT @IdAppUserContext
 		,@IdRole
 
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_UINotification
+			WHERE IdWebsite = @CorpIdWebsite
+			)
+	BEGIN
+		DECLARE @IdUINotificationType IntTVP
+
+		INSERT INTO @IdUINotificationType
+		SELECT IdUINotificationType
+		FROM Configuration_UINotification
+		WHERE IdWebsite = @CorpIdWebsite
+			AND IsDefaultNotification = 1
+
+		EXEC usp_CRM_AddAppUser_UINotification @IdAppUserContext = @IdAppUserContext
+			,@IdUINotificationType = @IdUINotificationType
+	END
+
 	INSERT INTO UserActivateDeactivateLogs (
 		IdAppuser
 		,Active
@@ -257,8 +280,9 @@ BEGIN
 		END
 	END
 END
+
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_CRM_CreateAppUser]
+	ON [dbo].usp_CRM_CreateAppUser
 	TO [crm]

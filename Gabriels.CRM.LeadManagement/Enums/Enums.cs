@@ -455,4 +455,14 @@
 		Listing,
 		Recent_Sales
 	}
+
+	public enum UINotificationStatus
+	{
+		New = 0,
+		UnRead = 1,
+		Read = 2,
+		Removed = 3,
+		ActionRequired = 4,
+		ActionDone = 5
+	}
 }

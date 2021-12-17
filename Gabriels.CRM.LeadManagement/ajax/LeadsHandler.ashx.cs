@@ -1,8 +1,10 @@
-﻿using Gabriels.CRM.BusinessLayer.Contacts;
+﻿using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Lead;
+using Gabriels.CRM.BusinessLayer.Tags.Getters;
 using Gabriels.CRM.BusinessLayer.Teams;
 using Gabriels.CRM.BusinessLayer.Templates;
 using Gabriels.CRM.Common.Authorization;
@@ -18,11 +20,7 @@ using System.Net;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
-using Gabriels.CRM.BusinessLayer.Account;
-using Gabriels.CRM.BusinessLayer.Configuration;
-using Gabriels.CRM.BusinessLayer.Lead;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
-using Gabriels.CRM.BusinessLayer.Tags.Getters;
 
 namespace LeadManagement.ajax
 {
@@ -48,7 +46,6 @@ namespace LeadManagement.ajax
 		private const string GetWizardContext = "GetWizardContext";
 		private const string ReassignLead = "ReassignLead";
 		private const string UpdateContactStatus = "UpdateContactStatus";
-		private const string DeleteLeads = "DeleteLeads";
 		private const string AddLeadReferralInfo = "AddLeadReferralInfo";
 		private const string GetAgentsOnDuty = "GetAgentsOnDuty";
 		private const string GetFloorDutySchedule = "GetFloorDutySchedule";
@@ -82,7 +79,7 @@ namespace LeadManagement.ajax
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			var status = false;
+			bool status;
 
 			switch (action)
 			{
@@ -262,17 +259,16 @@ namespace LeadManagement.ajax
 							{
 								statusgroups = contactStatuses.Select(item => new
 								{
-									Name = item.Name,
+									item.Name,
 									IdStatusGroup = item.IdContactStatus,
-									NumberOfContacts = item.NumberOfContacts
+									item.NumberOfContacts
 								}),
 								tagGroups = contactTags.Where(c => !c.IsPredefined).ToArray(),
 								predefinedTagGroups = contactTags.Where(c => c.IsPredefined).ToArray(),
 								leadtypegroups = leadTypes,
 								contactTypeGroups = contactTypeGroups.Select(contactType => new
 								{
-									Name = contactType.Name,
-									IdContactType = contactType.IdContactType
+									contactType.Name, contactType.IdContactType
 								})
 							}
 						};
@@ -566,8 +562,9 @@ namespace LeadManagement.ajax
 
 					var idAppUserContext = currentUser.CurrentContext.IdAppUserContext;
 
-						var forwardLead = await LeadRoutingBL.ForwardLeadAsync(ActionParameters.GetInt("idlead"),
+					var forwardLead = await LeadRoutingBL.ForwardLeadAsync(ActionParameters.GetInt("idlead"),
 						ActionParameters.GetString("email"), idAppUserContext);
+					
 					//TODO: should I email the lead info - any particular format, or we will do it on scheduled mailer process?
 					return new ProcessActionResult
 					{

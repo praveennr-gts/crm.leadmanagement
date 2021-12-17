@@ -19,10 +19,10 @@ BEGIN
 		,a.LeadFlag
 		,a.idlead
 	INTO #AllClient
-	FROM lead a
-	INNER JOIN contact b ON a.idcontact = b.idcontact
-	LEFT JOIN GTS_CustomerInfo c ON a.idlead = c.idlead
-	LEFT JOIN vw_Admin_Website d ON c.idwebsite = d.idwebsite
+	FROM lead a WITH(NOLOCK)
+	INNER JOIN Contact b WITH(NOLOCK) ON a.idcontact = b.idcontact
+	LEFT JOIN GTS_CustomerInfo c WITH(NOLOCK) ON a.idlead = c.idlead
+	LEFT JOIN vw_Admin_Website d WITH(NOLOCK) ON c.idwebsite = d.idwebsite
 	WHERE IdContactStatus IN (
 			1000
 			,1200
@@ -46,7 +46,9 @@ BEGIN
 		AND c.IdLaunchStatus = 1200
 
 	SELECT CASE 
-			WHEN B.CorpIdWebsite IS NOT NULL
+			WHEN B.CorpIdWebsite IS NOT NULL AND B.CorpIdWebsite = 170 
+				THEN B.RegionIdWebsite
+			WHEN B.CorpIdWebsite IS NOT NULL AND B.CorpIdWebsite <> 170
 				THEN B.CorpIdWebsite
 			ELSE A.Idwebsite
 			END IdWebsite
@@ -56,13 +58,17 @@ BEGIN
 	LEFT JOIN CRM.dbo.Configuration_CorpRegionWebsiteMapping B ON A.Idwebsite = B.RegionIdWebsite
 	WHERE convert(DATE, dateadd(mm, 1, dateadd(dd, - DAY(@StartDate) + 1, @StartDate)), 101) = convert(DATE, DateTimeProcessed)
 	GROUP BY CASE 
-			WHEN B.CorpIdWebsite IS NOT NULL
+			WHEN B.CorpIdWebsite IS NOT NULL AND B.CorpIdWebsite = 170 
+				THEN B.RegionIdWebsite
+			WHEN B.CorpIdWebsite IS NOT NULL AND B.CorpIdWebsite <> 170
 				THEN B.CorpIdWebsite
 			ELSE A.Idwebsite
 			END
 
 	SELECT CASE 
-			WHEN B.CorpIdWebsite IS NOT NULL
+			WHEN B.CorpIdWebsite IS NOT NULL AND B.CorpIdWebsite = 170 
+				THEN B.RegionIdWebsite
+			WHEN B.CorpIdWebsite IS NOT NULL AND B.CorpIdWebsite <> 170
 				THEN B.CorpIdWebsite
 			ELSE A.Idwebsite
 			END IdWebsite
@@ -72,7 +78,9 @@ BEGIN
 	LEFT JOIN CRM.dbo.Configuration_CorpRegionWebsiteMapping B ON A.Idwebsite = B.RegionIdWebsite
 	WHERE convert(DATE, SnapShotDate) = CAST(LEFT(DATEADD(m, 1, @StartDate - DAY(@StartDate) + 1), 11) AS DATE)
 	GROUP BY CASE 
-			WHEN B.CorpIdWebsite IS NOT NULL
+			WHEN B.CorpIdWebsite IS NOT NULL AND B.CorpIdWebsite = 170 
+				THEN B.RegionIdWebsite
+			WHEN B.CorpIdWebsite IS NOT NULL AND B.CorpIdWebsite <> 170
 				THEN B.CorpIdWebsite
 			ELSE A.Idwebsite
 			END
@@ -80,7 +88,7 @@ BEGIN
 	SELECT Idwebsite
 		,TotalUser
 	INTO #ActiveCRMUsers
-	FROM [XcelerateClient_UserAccount_SnapShot]
+	FROM [XcelerateClient_UserAccount_SnapShot_ReportSummary]
 	WHERE convert(DATE, dateofmonth) = convert(DATE, @StartDate)
 
 	------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -338,6 +346,7 @@ BEGIN
 		,g.NewDedicatedDomain AS 'New Dedicated Domains'
 		,g.RenewedDedicatedDomain AS 'Renewed Dedicated Domains'
 		,g.DedicatedDomain AS 'Total Dedicated Domains'
+	INTO #FinalData
 	FROM #AllClient a
 	LEFT JOIN #AllClientLaunchStatus b ON a.idlead = b.idlead
 	LEFT JOIN #AgentCount c ON a.idwebsite = c.IdWebsite
@@ -349,7 +358,53 @@ BEGIN
 	LEFT JOIN Cache_AAWCount i ON a.IdWebsite = i.IdWebSite
 	LEFT JOIN #ReverseFeedCount j ON a.IdWebsite = j.IdWebsite
 	WHERE a.IdWebsite <> 0
-	ORDER BY a.name
+
+	SELECT 
+		*
+	INTO #SPlit_CIRE_Region FROM(
+	SELECT IdWebsite,Agents,PAW,MLS,[Reverse Feed],[Xcelerate Active Users],
+	[New Property Websites], [Renewed Property Websites], [Total Property Websites],[New Dedicated Domains],[Renewed Dedicated Domains],
+	[Total Dedicated Domains] FROM #FinalData
+	WHERE IdWebsite = 170
+
+	UNION ALL
+
+	SELECT 170,Agents,PAW,MLS,[Reverse Feed],[Xcelerate Active Users],
+	[New Property Websites], [Renewed Property Websites], [Total Property Websites],[New Dedicated Domains],[Renewed Dedicated Domains],
+	[Total Dedicated Domains] FROM #FinalData
+	WHERE IdWebsite = 617)dd
+	
+	;WITH CTE AS
+	(
+	SELECT IdWebsite,SUM(Agents) AS Agents,SUM(PAW) AS PAW,SUM(MLS) AS MLS,SUM([Reverse Feed]) AS [Reverse Feed],SUM([Xcelerate Active Users]) AS [Xcelerate Active Users],
+	SUM([New Property Websites]) AS [New Property Websites], SUM([Renewed Property Websites]) AS [Renewed Property Websites], SUM([Total Property Websites]) AS [Total Property Websites],
+	SUM([New Dedicated Domains]) AS [New Dedicated Domains],SUM([Renewed Dedicated Domains]) AS [Renewed Dedicated Domains],
+	SUM([Total Dedicated Domains]) AS [Total Dedicated Domains]  FROM  #SPlit_CIRE_Region
+	GROUP BY IdWebsite
+	)
+	, CTE1 AS
+	(
+	SELECT a.IdWebsite,b.CustomerName,b.[Affinity Launch Date],a.Agents,b.[SSL Monthly Fee],b.AAW,a.PAW,a.MLS,a.[Reverse Feed],b.[Xcelerate Launch Date],a.[Xcelerate Active Users],
+	a.[New Property Websites], a.[Renewed Property Websites], a.[Total Property Websites],a.[New Dedicated Domains],a.[Renewed Dedicated Domains],
+	a.[Total Dedicated Domains] 
+	FROM CTE A
+	LEFT JOIN #FinalData B
+	ON a.IdWebsite  = b.IdWebsite
+	WHERE B.IdWebsite = 170
+	)
+	SELECT IdWebsite,CustomerName,[Affinity Launch Date],Agents,[SSL Monthly Fee],AAW,PAW,MLS,[Reverse Feed],[Xcelerate Launch Date],[Xcelerate Active Users],
+	[New Property Websites], [Renewed Property Websites], [Total Property Websites],[New Dedicated Domains],[Renewed Dedicated Domains],
+	[Total Dedicated Domains] FROM CTE1
+	
+	UNION ALL
+
+	SELECT IdWebsite,CustomerName,[Affinity Launch Date],Agents,[SSL Monthly Fee],AAW,PAW,MLS,[Reverse Feed],[Xcelerate Launch Date],[Xcelerate Active Users],
+	[New Property Websites], [Renewed Property Websites], [Total Property Websites],[New Dedicated Domains],[Renewed Dedicated Domains],
+	[Total Dedicated Domains] FROM #FinalData
+	WHERE IdWebsite NOT IN(170,617,539)
+	ORDER BY CustomerName
+
+
 END
 GO
 

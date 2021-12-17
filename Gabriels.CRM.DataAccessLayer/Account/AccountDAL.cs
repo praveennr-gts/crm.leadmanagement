@@ -396,7 +396,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			var result = await QueryMultipleAsync<UserInfo, int>("usp_Admin_GetUsers", new
 			{
 				IdAppUserContext = idAppUserContext,
-				RecordsFrom = (recordsFrom ?? 0) + 1,
+				RecordsFrom = recordsFrom ?? 1,
 				RecordsTo = recordsTo ?? 10,
 				SearchTerm = searchTerm,
 				IdRole = idRole,
@@ -503,10 +503,10 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				IdSSOProvider = ssoProvider
 			});
 		}
-		
+
 		public async Task<AgentInfo> GetAgentByIdMLSOrEmailAsync(string idMLS, string email)
 		{
 			return await QueryFirstOrDefaultAsync<AgentInfo>("usp_CRM_GetAgentByIdMLSOrEmail", new { IdMLS = idMLS, Email = email });
-		}
+		}		
 	}
 }

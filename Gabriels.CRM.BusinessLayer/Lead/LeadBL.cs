@@ -95,11 +95,12 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 			int? idLeadType = null,
 			string contactDateTime = null,
 			string appointmentType = null,
-			bool isFromMobileApp = false)
+			bool isFromMobileApp = false,
+			string userIpAddress = null)
 		{
 			return await _leadDAL.SaveLeadAsync(idWebsite, idAccount, name, email, phone, message, contactIdAgent, idRecord, idUser,
 				seoUrl, title, address, propertyThumbnail, channel, propertyType, bathroom, bedroom, listingPrice, recordType,
-				requestDateTime, propertyLink, idLeadType, contactDateTime, appointmentType, isFromMobileApp);
+				requestDateTime, propertyLink, idLeadType, contactDateTime, appointmentType, isFromMobileApp, userIpAddress);
 
 		}
 

@@ -41,6 +41,7 @@ CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@PropertyType VARCHAR(50) = NULL
 	,@Bathroom VARCHAR(50) = NULL
 	,@Bedroom VARCHAR(50) = NULL
+	,@UserIpAddress NVARCHAR(100) = NULL
 AS
 BEGIN
 	-------------------------------------------------------------------------------------------------------------------------  
@@ -107,6 +108,11 @@ BEGIN
 		,@IdListing_ThirdParty NVARCHAR(50)
 		,@IdAppuser INT
 		,@IdAppuserContext INT
+		,@RestrictDupLeadsBySeconds INT
+		,@CountOfLeadInquiry INT
+		,@DurationOfIpCountByMin INT
+		,@LimitLeadsCount INT
+		,@CorpIdWebsite INT
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -151,6 +157,7 @@ BEGIN
 		,[AppointmentType]
 		,[IsFromMobileApp]
 		,[IdMLS]
+		,[UserIpAddress]
 		)
 	SELECT @IdWebsite
 		,@IdAccount
@@ -183,6 +190,7 @@ BEGIN
 		,@AppointmentType
 		,@IsFromMobileApp
 		,@IdMLS
+		,@UserIpAddress
 
 	SET @SaveLeadIdLog = SCOPE_IDENTITY()
 
@@ -228,7 +236,7 @@ BEGIN
 		WHERE Id = @SaveLeadIdLog
 
 		RETURN
-	END CATCH
+	END CATCH		
 
 	--CLM-13223 - Inquiries made on office/broker pages -> Lookup user/agent record by broker email  
 	IF CHARINDEX('-b-', @IdRecord) > 0
@@ -392,6 +400,100 @@ BEGIN
 			AND IdAccountGroup = @IdAccountGroup
 			AND RecordType = 2
 
+		SET @CorpIdWebsite = (
+			SELECT TOP 1 IdWebsite
+			FROM Cache_ParentAccounts WITH (NOLOCK)
+			WHERE ClientIdWebsite = @IdWebsite
+			)
+
+	----Throttling process
+
+		IF (
+			(
+				@IdRecord LIKE '%FormSubmission-l-%'
+				OR @IdRecord LIKE '%PropertySubmission-l-%'
+				)
+			AND ISNULL(@UserIpAddress, '') <> ''
+				
+			)
+	BEGIN
+		IF EXISTS (
+				SELECT 1
+				FROM Configuration_ThrottlingLeadInquiry WITH (NOLOCK)
+				WHERE IdWebsite = @IdWebsite
+				)
+		BEGIN
+			SET @RestrictDupLeadsBySeconds = (
+					SELECT RestrictDupLeadsBySeconds
+					FROM Configuration_ThrottlingLeadInquiry
+					WHERE IdWebsite = @IdWebsite
+					)
+
+			IF EXISTS (
+					SELECT 1
+					FROM SaveLead_Log WITH (NOLOCK)
+					WHERE UserIpAddress = @UserIpAddress
+							AND DateCreated BETWEEN DATEADD(second,-@RestrictDupLeadsBySeconds,@DateCreated) AND GETDATE()
+							AND Id <> @SaveLeadIdLog
+					)
+			BEGIN
+				SELECT 0 AS IdLead;
+
+				UPDATE SaveLead_Log
+				SET IsDuplicate = 1
+				WHERE Id = @SaveLeadIdLog
+
+				RETURN
+			END
+		END
+	END
+	
+	---Automated Block IpAddress
+	IF (ISNULL(@UserIpAddress, '') <> '')
+	BEGIN
+		IF EXISTS (
+				SELECT 1
+				FROM Configuration_ThrottlingLeadInquiry WITH (NOLOCK)
+				WHERE IdWebsite = @IdWebsite
+				)
+		BEGIN
+			SET @DurationOfIpCountByMin = (
+					SELECT DurationOfIpCountByMin
+					FROM Configuration_ThrottlingLeadInquiry WITH (NOLOCK)
+					WHERE IdWebsite = @IdWebsite
+					)
+			SET @LimitLeadsCount = (
+					SELECT LimitLeadsCount
+					FROM Configuration_ThrottlingLeadInquiry WITH (NOLOCK)
+					WHERE IdWebsite = @IdWebsite
+					)
+			SET @CountOfLeadInquiry = (
+					SELECT COUNT(*)
+					FROM SaveLead_Log WITH (NOLOCK)
+					WHERE UserIpAddress = @UserIpAddress
+						AND LeadCreateddate BETWEEN DATEAdd(MINUTE,-@DurationOfIpCountByMin,@DateCreated) AND GETDATE()
+						AND Id <> @SaveLeadIdLog
+					)
+					
+			IF (@CountOfLeadInquiry > @LimitLeadsCount)
+			BEGIN
+				INSERT INTO Configuration_SpamLeadInquiryIpAddress (
+					IdAccountGroup
+					,IdAccount
+					,RegionIdWebsite
+					,IdWebsite
+					,BlockIpAddress
+					,Comments
+					)
+				SELECT @IdAccountGroup
+					,@PrimaryAccount
+					,''
+					,@CorpIdWebsite
+					,@UserIpAddress
+					,'SaveLead'
+			END
+		END
+	END
 	-------------------------------------------------------------------------------------------------------------------------  
 	-- Block Spammers  
 	-------------------------------------------------------------------------------------------------------------------------  
@@ -425,6 +527,32 @@ BEGIN
 				AND @Message LIKE '%' + BlockMessageContent + '%'
 			)
 		SET @IsSpam = 1
+	
+	---Block IpAddress As SPAM
+	IF EXISTS (
+		SELECT TOP 1 1
+		FROM Configuration_SpamLeadInquiryIpAddress
+		WHERE (
+				(
+					IdAccountGroup = @IdAccountGroup
+					AND (
+						IdAccount = @PrimaryAccount
+						OR IdAccount = 0
+						)
+					AND BlockIpAddress = @UserIpAddress
+					)
+				OR (
+					@PrimaryAccountSetup = 'N'
+					AND IdAccountGroup = @IdAccountGroup
+					AND (
+						RegionIdWebsite = @IdWebsite
+						OR IdWebsite = @IdWebsite
+						)
+					AND BlockIpAddress = @UserIpAddress
+					)
+				)
+		)
+	SET @IsSpam = 1
 
 	IF @IdRecord LIKE 'PropertySubmission-l%'
 		AND (
@@ -846,7 +974,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 							)
 						AND @ListingPrice <= 5000
 						SET @RoutingType = 'Rental'
-					ELSE
+					ELSE IF @RoutingActive = 'Y'
 						SET @RoutingType = 'Manager'
 
 					IF ISNULL(@ContactIdAgent, '') = ''
@@ -1331,6 +1459,31 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					AND @ListingPrice < 1000000
 					AND ISNULL(@AgentWebsiteInquiry, '') <> 'Y'
 					SET @EnableRouting = 'Y'
+					
+				IF @IdAccountgroup = 526
+					AND @RoutingType = 'Manager'
+					AND ISNULL(@ContactIdAgent, '') = ''
+				BEGIN
+					SET @EnableRouting = 'N'
+					INSERT INTO ContactSecondaryOwners (
+						IdContact
+						,IdAppUser
+						,IdAccountGroup
+						,IdAccount
+						,IdAgent
+						,AssignmentType
+						,AccountHierarchy
+						,DateAssigned
+						)
+					SELECT @IdContact
+						,8825
+						,@IdAccountGroup
+						,1
+						,NULL
+						,'city-realty'
+						,'526/526/1'
+						,GETDATE()
+				END
 
 				IF @EnableRouting = 'Y'
 				BEGIN
@@ -1752,9 +1905,16 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 						AND IdNotificationPreference & 2 = 2
 						AND DefaultContext = 1
 				ELSE
-					SELECT @ContactMobile = CASE 
+					SELECT @ContactMobile = CASE
 							WHEN IdNotificationPreference & 2 = 2
-								THEN ISNULL(ContactMobile, ca.AgentPhonePrimary)
+								AND ISNULL(ContactMobile, '') <> ''
+								THEN ContactMobile
+							WHEN IdNotificationPreference & 2 = 2
+								AND ISNULL(ca.AgentPhoneMobile, '') <> ''
+								THEN ca.AgentPhoneMobile
+							WHEN IdNotificationPreference & 2 = 2
+								AND ISNULL(ca.AgentPhonePrimary, '') <> ''
+								THEN ca.AgentPhonePrimary
 							ELSE ''
 							END
 					FROM dbo.vw_AppUser_AppUserContexts vaa WITH (NOLOCK)

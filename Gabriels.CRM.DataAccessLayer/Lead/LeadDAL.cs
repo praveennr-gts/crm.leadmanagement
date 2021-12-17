@@ -104,7 +104,8 @@ namespace Gabriels.CRM.DataAccessLayer.Lead
 			int? idLeadType = null,
 			string contactDateTime = null,
 			string appointmentType = null,
-			bool isFromMobileApp = false)
+			bool isFromMobileApp = false,
+			string userIpAddress = null)
 		{
 			return await QueryFirstOrDefaultAsync<int>("usp_CRM_SaveLead", new
 			{
@@ -132,7 +133,8 @@ namespace Gabriels.CRM.DataAccessLayer.Lead
 				DateCreated = contactDateTime,
 				AppointmentType = appointmentType,
 				IsFromMobileApp = isFromMobileApp,
-				IdLeadType = idLeadType ?? 10
+				IdLeadType = idLeadType ?? 10,
+				UserIpAddress = userIpAddress
 			});
 		}
 
