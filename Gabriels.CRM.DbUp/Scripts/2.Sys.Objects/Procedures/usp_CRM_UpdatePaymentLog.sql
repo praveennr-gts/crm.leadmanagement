@@ -18,7 +18,7 @@ BEGIN
 	DECLARE @IdRole INT
 		,@IdAppUser INT
 		,@RoleName VARCHAR(200)
-		,@IdListing VARCHAR(30)
+		,@IdListing VARCHAR(300)
 		,@IdNotificationType INT
 		,@IdPaymentType INT
 		,@IdAppUserContext INT
