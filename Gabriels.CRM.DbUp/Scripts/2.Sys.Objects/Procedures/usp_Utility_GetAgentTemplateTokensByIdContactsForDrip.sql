@@ -468,7 +468,6 @@ BEGIN
 END
 
 GO
-
 GRANT EXEC
 	ON [dbo].[usp_Utility_GetAgentTemplateTokensByIdContactsForDrip]
 	TO [crm]
