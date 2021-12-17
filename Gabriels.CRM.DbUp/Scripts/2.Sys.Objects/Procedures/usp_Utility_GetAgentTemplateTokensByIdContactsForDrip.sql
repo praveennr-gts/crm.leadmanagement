@@ -3,7 +3,6 @@ GO
 
 SET QUOTED_IDENTIFIER ON
 GO
-
 CREATE	OR ALTER PROCEDURE [dbo].[usp_Utility_GetAgentTemplateTokensByIdContactsForDrip] @IdDripEmail INT
 	,@IdContacts IntTVP READONLY
 AS
@@ -441,6 +440,8 @@ BEGIN
 		,IsEmailSESVerfied = ap.IsEmailSESVerfied
 		,Address1 = ISNULL(@Address1, '')
 		,Address2 = ISNULL(@Address2, '')
+		,City = ISNULL(@City, '')
+		,[State] = ISNULL(@State, '')
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN @IdContacts X ON a.IdContact = x.value
 	LEFT JOIN @Cache_Agent_Drip b ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL      
@@ -467,7 +468,6 @@ BEGIN
 END
 
 GO
-
 GRANT EXEC
 	ON [dbo].[usp_Utility_GetAgentTemplateTokensByIdContactsForDrip]
 	TO [crm]
