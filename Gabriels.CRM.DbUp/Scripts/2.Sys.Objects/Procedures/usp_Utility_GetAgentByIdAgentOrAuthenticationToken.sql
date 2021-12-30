@@ -745,7 +745,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 					,[PreviewImage] 
 					,[VideoUrl] 
 		FROM AppUser_ProfileVideo
-		WHERE IdAppuser = @CreatorIdAppUser
+		WHERE IdAppuser = @IdAppUser
 
 		END
 	END
