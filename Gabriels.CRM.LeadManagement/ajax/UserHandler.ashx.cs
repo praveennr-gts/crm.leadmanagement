@@ -6,7 +6,6 @@ using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Users;
 using Gabriels.CRM.BusinessLayer.Lead;
-using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.MessageCenter;
 using Gabriels.CRM.BusinessLayer.SSOUrlProvider;
 using Gabriels.CRM.BusinessLayer.Teams;
@@ -108,7 +107,6 @@ namespace LeadManagement.ajax
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 		public ITeamsBL TeamsBL { get; set; }
-		public IListingsBL ListingsBL { get; set; }
 		public ILeadStatsBL LeadStatsBL { get; set; }
 		public IMessageCenterBL MessageCenterBL { get; set; }
 		public ISSOUrlProviderBL SSOUrlProviderBL { get; set; }
@@ -117,7 +115,7 @@ namespace LeadManagement.ajax
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			var status = false;
+			bool status;
 			var siteSettings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
 
 			switch (action)
@@ -1082,11 +1080,7 @@ namespace LeadManagement.ajax
 
 				case ResendVerificationEmail:
 				{
-					const int idPaymentTypeFreeAccount = 1;
-					var paymentType = (await ConfigurationBL.GetPaymentTypesAsync()).FirstOrDefault(
-						p => p.IdPaymentType.Equals(idPaymentTypeFreeAccount));
-
-					var notificationSent = await AccountBL.SendEmailConfirmationNotification(currentUser, paymentType);
+					var notificationSent = await SendEmailConfirmationNotification(currentUser);
 					return new ProcessActionResult
 					{
 						Status = notificationSent,
@@ -1098,11 +1092,21 @@ namespace LeadManagement.ajax
 
 				case CloseDataLinkModal:
 				{
-					var wasSetSuccessful = await AccountBL.CloseDataLinkModal(currentUser);
+					var doNotResendVerificationEmail = await AccountBL.CloseDataLinkModal(currentUser);
+					if (doNotResendVerificationEmail)
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Message has not been sent! This is not the first time when you're closing this modal."
+						};
+					}
+
+					var notificationSent = await SendEmailConfirmationNotification(currentUser);
 					return new ProcessActionResult
 					{
-						Status = wasSetSuccessful,
-						Message = wasSetSuccessful
+						Status = notificationSent,
+						Message = notificationSent
 							? "Message has been sent!"
 							: "Message cannot be sent at this time. Please contact tech support!"
 					};
@@ -1300,6 +1304,16 @@ namespace LeadManagement.ajax
 					throw new Exception($"Action implementation is missing for {action}.");
 				}
 			}
+		}
+
+		private async Task<bool> SendEmailConfirmationNotification(ApplicationUser currentUser)
+		{
+			const int idPaymentTypeFreeAccount = 1;
+			var paymentType = (await ConfigurationBL.GetPaymentTypesAsync()).FirstOrDefault(
+				p => p.IdPaymentType.Equals(idPaymentTypeFreeAccount));
+
+			var notificationSent = await AccountBL.SendEmailConfirmationNotification(currentUser, paymentType);
+			return notificationSent;
 		}
 
 		[SuppressMessage("Style", "IDE0037:Use inferred member name",
