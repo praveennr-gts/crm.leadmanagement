@@ -931,6 +931,21 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			}
 
 			return emailSent;
-		}		
+		}
+
+		public async Task<bool> CloseDataLinkModal(ApplicationUser appUser)
+		{
+			return await _accountDAL.CloseDataLinkModal(appUser.IdAppUser);
+		}
+
+		public async Task<string> GetAppUserPrimaryServiceArea(ApplicationUser appUser)
+		{
+			return await _accountDAL.GetAppUserPrimaryServiceArea(appUser.IdAppUser);
+		}
+
+		public async Task<bool> UpdateAppUserPrimaryServiceArea(ApplicationUser appUser, string primaryServiceArea)
+		{
+			return await _accountDAL.UpdateAppUserPrimaryServiceArea(appUser.IdAppUser, primaryServiceArea);
+		}
 	}
 }

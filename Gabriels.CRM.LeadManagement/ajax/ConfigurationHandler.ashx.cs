@@ -25,7 +25,10 @@ namespace LeadManagement.ajax
 		private const string GetLeadSummaryConfiguration = "GetLeadSummaryConfiguration";
 		private const string GetWidgetsStatsConfiguration = "GetWidgetsStatsConfiguration";
 		private const string GetDuplicatedContactsWidgetConfiguration = "GetDuplicatedContactsWidgetConfiguration";
-		private const string GetDuplicatedContactsNotificationWidgetConfiguration = "GetDuplicatedContactsNotificationWidgetConfiguration";
+
+		private const string GetDuplicatedContactsNotificationWidgetConfiguration =
+			"GetDuplicatedContactsNotificationWidgetConfiguration";
+
 		private const string GetRecentInquiriesWidgetConfiguration = "GetRecentInquiriesWidgetConfiguration";
 		private const string GetSalesPipelineWidgetConfiguration = "GetSalesPipelineWidgetConfiguration";
 		private const string GetCalendarEventsWidgetConfiguration = "GetCalendarEventsWidgetConfiguration";
@@ -57,288 +60,329 @@ namespace LeadManagement.ajax
 			switch (action)
 			{
 				case GetPropertyTypesAction:
+				{
+					return new ProcessActionResult
 					{
-						return new ProcessActionResult
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								propertyTypes = await ConfigurationBL.GetPropertyTypesAsync()
-							}
-						};
-					}
-				case GetLifeStylesAction:
-					{
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = new
-							{
-								lifeStyles = await ConfigurationBL.GetLifeStylesAsync()
-							}
-						};
-					}
-				case GetChannelsAction:
-					{
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = new
-							{
-								channels = await ConfigurationBL.GetChannelsAsync()
-							}
-						};
-					}
-				case GetClientCustomerTypesAction:
-					{
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = new
-							{
-								clientCustomerTypes = await ConfigurationBL.GetClientCustomerTypesAsync(user.Website.IdWebsite)
-							}
-						};
-					}
-				case GetPropertyDescriptionTypesAction:
-					{
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = new
-							{
-								propertyDescriptionTypes = await ConfigurationBL.GetPropertyDescriptionTypesAsync()
-							}
-						};
-					}
-				case GetContactStatusesAction:
-					{
-						var result = ShouldMockData ? Builder<ContactStatus>.CreateListOfSize(2).Build()
-															: await ConfigurationBL.GetContactStatusesAsync(user.CurrentContext.IdAppUserContext);
+							propertyTypes = await ConfigurationBL.GetPropertyTypesAsync()
+						}
+					};
+				}
 
-						return new ProcessActionResult
+				case GetLifeStylesAction:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								contactStatuses = result
-							}
-						};
-					}
+							lifeStyles = await ConfigurationBL.GetLifeStylesAsync()
+						}
+					};
+				}
+
+				case GetChannelsAction:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							channels = await ConfigurationBL.GetChannelsAsync()
+						}
+					};
+				}
+
+				case GetClientCustomerTypesAction:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							clientCustomerTypes =
+								await ConfigurationBL.GetClientCustomerTypesAsync(user.Website.IdWebsite)
+						}
+					};
+				}
+
+				case GetPropertyDescriptionTypesAction:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							propertyDescriptionTypes = await ConfigurationBL.GetPropertyDescriptionTypesAsync()
+						}
+					};
+				}
+
+				case GetContactStatusesAction:
+				{
+					var result = ShouldMockData
+						? Builder<ContactStatus>.CreateListOfSize(2).Build()
+						: await ConfigurationBL.GetContactStatusesAsync(user.CurrentContext.IdAppUserContext);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							contactStatuses = result
+						}
+					};
+				}
+
 				case GetContactSecondaryOwnerConfigurationAction:
+				{
+					var result = ShouldMockData
+						? Builder<ContactSecondaryOwnerConfiguration>.CreateListOfSize(2).Build()
+						: await ConfigurationBL.GetContactSecondaryOwnerConfigurationInfoAsync();
+					return new ProcessActionResult
 					{
-						var result = ShouldMockData ? Builder<ContactSecondaryOwnerConfiguration>.CreateListOfSize(2).Build()
-													: await ConfigurationBL.GetContactSecondaryOwnerConfigurationInfoAsync();
-						return new ProcessActionResult
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								contactSecondaryOwnerConfiguration = result
-							}
-						};
-					}
+							contactSecondaryOwnerConfiguration = result
+						}
+					};
+				}
+
 				case GetFollowUpLeadConfigurationAction:
+				{
+					var result = ShouldMockData
+						? Builder<FollowUpLeadConfiguration>.CreateNew().Build()
+						: await ConfigurationBL.GetFollowUpLeadConfigurationInfoAsync();
+					return new ProcessActionResult
 					{
-						var result = ShouldMockData ? Builder<FollowUpLeadConfiguration>.CreateNew().Build()
-													: await ConfigurationBL.GetFollowUpLeadConfigurationInfoAsync();
-						return new ProcessActionResult
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								followUpLeadConfiguration = result
-							}
-						};
-					}
+							followUpLeadConfiguration = result
+						}
+					};
+				}
+
 				case GetPropertyPurposes:
+				{
+					return new ProcessActionResult
 					{
-						return new ProcessActionResult
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								propertyPurposes = await ConfigurationBL.GetPropertyPurposesAsync()
-							}
-						};
-					}
+							propertyPurposes = await ConfigurationBL.GetPropertyPurposesAsync()
+						}
+					};
+				}
+
 				case GetDashboardWidgetsConfiguration:
+				{
+					var result = ShouldMockData
+						? Builder<DashboardWidgetsConfiguration>.CreateNew().Build()
+						: await ConfigurationBL.GetDashboardWidgetsConfigurationAsync(user.CurrentContext
+							.IdAppUserContext);
+					return new ProcessActionResult
 					{
-						var result = ShouldMockData ? Builder<DashboardWidgetsConfiguration>.CreateNew().Build()
-															: await ConfigurationBL.GetDashboardWidgetsConfigurationAsync(user.CurrentContext.IdAppUserContext);
-						return new ProcessActionResult
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								configuration = result
-							}
-						};
-					}
+							configuration = result
+						}
+					};
+				}
+
 				case GetLeadSummaryConfiguration:
+				{
+					var result = ShouldMockData
+						? Builder<WidgetConfiguration>.CreateNew().Build()
+						: await ConfigurationBL.GetLeadSummaryWidgetConfigurationAsync(user.Website.IdWebsite);
+					return new ProcessActionResult
 					{
-						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
-															: await ConfigurationBL.GetLeadSummaryWidgetConfigurationAsync(user.Website.IdWebsite);
-						return new ProcessActionResult
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								configuration = result
-							}
-						};
-					}
+							configuration = result
+						}
+					};
+				}
+
 				case GetWidgetsStatsConfiguration:
+				{
+					var result = ShouldMockData
+						? Builder<WidgetConfiguration>.CreateNew().Build()
+						: await ConfigurationBL.GetWidgetsStatsConfigurationAsync(user.Website.IdWebsite);
+					return new ProcessActionResult
 					{
-						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
-													: await ConfigurationBL.GetWidgetsStatsConfigurationAsync(user.Website.IdWebsite);
-						return new ProcessActionResult
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								configuration = result
-							}
-						};
-					}
+							configuration = result
+						}
+					};
+				}
+
 				case GetDuplicatedContactsWidgetConfiguration:
+				{
+					var result = ShouldMockData
+						? Builder<WidgetConfiguration>.CreateNew().Build()
+						: await ConfigurationBL.GetDuplicatedContactsWidgetConfigurationAsync(user.Website.IdWebsite);
+					return new ProcessActionResult
 					{
-						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
-													: await ConfigurationBL.GetDuplicatedContactsWidgetConfigurationAsync(user.Website.IdWebsite);
-						return new ProcessActionResult
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								configuration = result
-							}
-						};
-					}
+							configuration = result
+						}
+					};
+				}
+
 				case GetDuplicatedContactsNotificationWidgetConfiguration:
+				{
+					var result = ShouldMockData
+						? Builder<WidgetConfiguration>.CreateNew().Build()
+						: await ConfigurationBL.GetDuplicatedContactsNotificationWidgetConfigurationAsync(user.Website
+							.IdWebsite);
+					return new ProcessActionResult
 					{
-						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
-															: await ConfigurationBL.GetDuplicatedContactsNotificationWidgetConfigurationAsync(user.Website.IdWebsite);
-						return new ProcessActionResult
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								configuration = result
-							}
-						};
-					}
+							configuration = result
+						}
+					};
+				}
+
 				case GetRecentInquiriesWidgetConfiguration:
+				{
+					var result = ShouldMockData
+						? Builder<WidgetConfiguration>.CreateNew().Build()
+						: await ConfigurationBL.GetRecentInquiriesWidgetConfigurationAsync(user.Website.IdWebsite);
+					return new ProcessActionResult
 					{
-						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
-															: await ConfigurationBL.GetRecentInquiriesWidgetConfigurationAsync(user.Website.IdWebsite);
-						return new ProcessActionResult
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								configuration = result
-							}
-						};
-					}
+							configuration = result
+						}
+					};
+				}
+
 				case GetSalesPipelineWidgetConfiguration:
+				{
+					var result = ShouldMockData
+						? Builder<WidgetConfiguration>.CreateNew().Build()
+						: await ConfigurationBL.GetSalesPipelineWidgetConfigurationAsync(user.Website.IdWebsite);
+					return new ProcessActionResult
 					{
-						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
-															: await ConfigurationBL.GetSalesPipelineWidgetConfigurationAsync(user.Website.IdWebsite);
-						return new ProcessActionResult
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								configuration = result
-							}
-						};
-					}
+							configuration = result
+						}
+					};
+				}
+
 				case GetCalendarEventsWidgetConfiguration:
+				{
+					var result = ShouldMockData
+						? Builder<WidgetConfiguration>.CreateNew().Build()
+						: await ConfigurationBL.GetCalendarEventsWidgetConfigurationAsync(user.Website.IdWebsite);
+					return new ProcessActionResult
 					{
-						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
-															: await ConfigurationBL.GetCalendarEventsWidgetConfigurationAsync(user.Website.IdWebsite);
-						return new ProcessActionResult
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								configuration = result
-							}
-						};
-					}
+							configuration = result
+						}
+					};
+				}
+
 				case GetNewListingsWidgetConfiguration:
+				{
+					var result = ShouldMockData
+						? Builder<WidgetConfiguration>.CreateNew().Build()
+						: await ConfigurationBL.GetNewListingsWidgetConfigurationAsync(user.Website.IdWebsite);
+					return new ProcessActionResult
 					{
-						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
-															: await ConfigurationBL.GetNewListingsWidgetConfigurationAsync(user.Website.IdWebsite);
-						return new ProcessActionResult
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								configuration = result
-							}
-						};
-					}
+							configuration = result
+						}
+					};
+				}
+
 				case GetMarketPulseWidgetConfiguration:
+				{
+					var result = ShouldMockData
+						? Builder<WidgetConfiguration>.CreateNew().Build()
+						: await ConfigurationBL.GetMarketPulseWidgetConfigurationAsync(user.Website.IdWebsite);
+					return new ProcessActionResult
 					{
-						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
-															: await ConfigurationBL.GetMarketPulseWidgetConfigurationAsync(user.Website.IdWebsite);
-						return new ProcessActionResult
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								configuration = result
-							}
-						};
-					}
+							configuration = result
+						}
+					};
+				}
+
 				case GetNewsWidgetConfiguration:
+				{
+					var result = ShouldMockData
+						? Builder<WidgetConfiguration>.CreateNew().Build()
+						: await ConfigurationBL.GetNewsWidgetConfigurationAsync(user.Website.IdWebsite);
+					return new ProcessActionResult
 					{
-						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
-															: await ConfigurationBL.GetNewsWidgetConfigurationAsync(user.Website.IdWebsite);
-						return new ProcessActionResult
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								configuration = result
-							}
-						};
-					}
+							configuration = result
+						}
+					};
+				}
+
 				case GetValidatorConfiguration:
+				{
+					var result = await ConfigurationBL.GetValidatorConfigurationAsync(user.Website.ClientIdWebsite);
+					return new ProcessActionResult
 					{
-						var result = await ConfigurationBL.GetValidatorConfigurationAsync(user.Website.ClientIdWebsite);
-						return new ProcessActionResult
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								configuration = result
-							}
-						};
-					}
+							configuration = result
+						}
+					};
+				}
+
 				case GetDocumentsSignConfiguration:
+				{
+					var result = ShouldMockData
+						? Builder<DocuSignConfiguration>.CreateNew().Build()
+						: await ConfigurationBL.GetDocuSignConfigurationAsync(user.Website.IdWebsite);
+					return new ProcessActionResult
 					{
-						var result = ShouldMockData ? Builder<DocuSignConfiguration>.CreateNew().Build()
-															: await ConfigurationBL.GetDocuSignConfigurationAsync(user.Website.IdWebsite);
-						return new ProcessActionResult
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								configuration = result
-							}
-						};
-					}
+							configuration = result
+						}
+					};
+				}
+
 				case GetContactTitles:
+				{
+					var results = await ConfigurationBL.GetContactTitlesAsync();
+					return new ProcessActionResult
 					{
-						var results = await ConfigurationBL.GetContactTitlesAsync();
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = new { titles = results }
-						};
-					}
+						Status = true,
+						Data = new {titles = results}
+					};
+				}
+
 				case GetUserStatusesAction:
 				{
 					return new ProcessActionResult
@@ -350,15 +394,17 @@ namespace LeadManagement.ajax
 						}
 					};
 				}
+
 				case GetBuyerTypes:
 				{
 					var results = await ConfigurationBL.GetBuyerTypesAsync();
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new { buyers = results }
+						Data = new {buyers = results}
 					};
 				}
+
 				case GetContactManagerColumnsConfiguration:
 				{
 					return new ProcessActionResult
@@ -370,6 +416,7 @@ namespace LeadManagement.ajax
 						}
 					};
 				}
+
 				case GetListingEntryTypes:
 				{
 					return new ProcessActionResult
@@ -381,15 +428,17 @@ namespace LeadManagement.ajax
 						}
 					};
 				}
+
 				case GetAlertTypes:
 				{
 					var results = await ConfigurationBL.GetAlertTypesAsync();
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new { alertTypes = results }
+						Data = new {alertTypes = results}
 					};
 				}
+
 				case GetLevelOfInterest:
 				{
 					return new ProcessActionResult
@@ -401,51 +450,55 @@ namespace LeadManagement.ajax
 						}
 					};
 				}
+
 				case GetLeadTypeByContext:
 				{
 					var leadTypes = await ConfigurationBL.GetLeadTypeByContextAsync(user);
-						return new ProcessActionResult
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								leadType = leadTypes.Select(lt => new KeyValuePair<string, int>(lt.Name, lt.IdLeadType))
-							}
-						};
+							leadType = leadTypes.Select(lt => new KeyValuePair<string, int>(lt.Name, lt.IdLeadType))
+						}
+					};
 				}
+
 				case GetMenuLinks:
 				{
-						return new ProcessActionResult
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								links = await ConfigurationBL.GetMenuLinksAsync()
-							}
-						};
+							links = await ConfigurationBL.GetMenuLinksAsync()
+						}
+					};
 				}
+
 				case GetCampaignEmailLimits:
+				{
+					return new ProcessActionResult
 					{
-						return new ProcessActionResult
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								configuration = await ConfigurationBL.GetCampaignEmailLimitsAsync()
-							}
-						};
-					}
+							configuration = await ConfigurationBL.GetCampaignEmailLimitsAsync()
+						}
+					};
+				}
+
 				case GetRegisterUserCities:
+				{
+					return new ProcessActionResult
 					{
-						return new ProcessActionResult
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								cities = await ConfigurationBL.GetRegisterUserCitiesAsync()
-							}
-						};
-					}
+							cities = await ConfigurationBL.GetRegisterUserCitiesAsync()
+						}
+					};
+				}
 
 				case GetPaymentTypes:
 				{
@@ -469,7 +522,9 @@ namespace LeadManagement.ajax
 				}
 
 				default:
+				{
 					throw new Exception($"Action implementation is missing for {action}.");
+				}
 			}
 		}
 	}
