@@ -92,7 +92,7 @@ BEGIN
 				)
 			SET @IdWebsite_ContactType = @IdWebsite
 
-		SELECT @IdAgentAccount = IdAccount
+		SELECT @IdAgentAccount = [dbo].[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount)
 			,@IdAgentAppUser = IdAppUser
 		FROM [vw_AppUser_AppUserContexts] WITH (NOLOCK)
 		WHERE IdAgent = @IdAgent
