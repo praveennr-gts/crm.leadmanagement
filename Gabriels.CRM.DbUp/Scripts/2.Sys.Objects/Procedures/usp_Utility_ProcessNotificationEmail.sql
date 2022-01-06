@@ -530,6 +530,7 @@ BEGIN
 			AND (
 				d.IdWebsite = h.IdWebsite
 				OR d.IdWebsite = h.ClientIdWebSite
+				OR d.IdAccountGroup = 680
 				)
 		LEFT JOIN dbo.Configuration_AccountGroupCRMUrlAssociation u WITH (NOLOCK) ON (
 				u.IdAccount = c.IdAccount
