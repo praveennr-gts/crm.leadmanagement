@@ -24,8 +24,11 @@ BEGIN
 		,b.ExchangeServer
 		,b.ExchangeServerPassword
 		,b.ExchangeAutoSyncEnabled
+		,c.IdWebsite
+		,c.ClientIdWebSite
 	FROM dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK)
 	INNER JOIN dbo.AppUser_ExchangeSync b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
+	INNER JOIN Cache_ParentAccounts c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup AND a.IdAccount = c.IdAccount
 	WHERE (
 			(
 				ISNULL(b.ExchangeSyncIdCalendar, '') = ''
