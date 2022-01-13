@@ -3,17 +3,15 @@ GO
 
 SET QUOTED_IDENTIFIER ON
 GO
-
+---EXEC [usp_CRM_RegisterCityHomesUser_flow] @Name='city DB',@Email='citydb@gmail.com',@Password='test',@Phone='1234567890',@PrimaryServiceArea='county'
 CREATE
 	OR
 
-ALTER PROCEDURE [dbo].[usp_CRM_RegisterCityHomesUser] @IdAgent VARCHAR(30) = NULL
-	,@Name VARCHAR(100)
+ALTER PROCEDURE [dbo].[usp_CRM_RegisterCityHomesUser_flow] @Name VARCHAR(100)
 	,@Email VARCHAR(100)
 	,@Password VARCHAR(500)
 	,@Phone VARCHAR(30) = NULL
-	,@IdAccountGroup INT = NULL
-	,@IdAccount INT = NULL
+	,@PrimaryServiceArea VARCHAR(100) = NULL
 AS
 BEGIN
 	DECLARE @FirstName VARCHAR(100)
@@ -24,8 +22,9 @@ BEGIN
 		,@AgentCount INT
 		,@IdRole INT
 		,@RoleName VARCHAR(100)
-
-	SET @IdAgent = LOWER(@IdAgent)
+		,@IdAgent VARCHAR(30)
+		,@IdAccountGroup INT = 680
+		,@IdAccount INT = 1
 
 	IF NOT EXISTS (
 			SELECT TOP 1 1
@@ -37,107 +36,87 @@ BEGIN
 		SET @FirstName = LEFT(@Name, LEN(@Name) - CHARINDEX(' ', REVERSE(@Name)))
 		SET @LastName = SUBSTRING(@Name, LEN(@Name) - CHARINDEX(' ', REVERSE(@Name)) + 2, LEN(@Name))
 
-		IF ISNULL(@IdAgent, '') = ''
-		BEGIN
-			SELECT @AgentCount = Count(*)
-			FROM Auxiliary_Agent
-			WHERE IdWebsite = 680
+		SELECT @AgentCount = Count(*)
+		FROM Auxiliary_Agent
+		WHERE IdWebsite = 680
 
-			SET @IdAgent = '680-aux-' + CONVERT(VARCHAR, @AgentCount)
+		SET @IdAgent = '680-aux-' + CONVERT(VARCHAR, @AgentCount)
 
-			INSERT INTO Auxiliary_Agent (
-				AdminGroup
-				,IdAccount
-				,IdAccountGroup
-				,IdWebsite
-				,IdAgent
-				,AgentNameFirst
-				,AgentNameLast
-				,AgentEmail
-				,AgentPhonePrimary
-				,Active
+		INSERT INTO Auxiliary_Agent (
+			AdminGroup
+			,IdAccount
+			,IdAccountGroup
+			,IdWebsite
+			,IdAgent
+			,AgentNameFirst
+			,AgentNameLast
+			,AgentEmail
+			,AgentPhonePrimary
+			,Active
+			)
+		SELECT 'Brokers'
+			,@IdAccount
+			,@IdAccountGroup
+			,680
+			,@IdAgent
+			,@FirstName
+			,@LastName
+			,@Email
+			,ISNULL(@Phone, '')
+			,'Y'
+
+		SET @AccountHierarchy = (
+				SELECT TOP 1 AccountHierarchy
+				FROM Cache_ParentAccounts
+				WHERE IdAccountGroup = @IdAccountGroup
+					AND IdAccount = @IdAccount
 				)
-			SELECT 'Brokers'
-				,@IdAccount
-				,@IdAccountGroup
-				,680
-				,@IdAgent
-				,@FirstName
-				,@LastName
-				,@Email
-				,ISNULL(@Phone, '')
-				,'Y'
-		END
 
-		IF EXISTS (
-				SELECT TOP 1 1
-				FROM Cache_Agent
-				WHERE IdAgent = @IdAgent
-					AND IdAccountGroup = 680
-				)
-		BEGIN
-			SELECT @IdAccount = IdAccount
-				,@IdAccountGroup = IdAccountGroup
-				,@AccountHierarchy = AccountHierarchy
-			FROM Cache_Agent
-			WHERE IdAccountGroup = 680
-				AND IdAgent = @IdAgent
-		END
-		ELSE
-		BEGIN
-			SET @AccountHierarchy = (
-					SELECT TOP 1 AccountHierarchy
-					FROM Cache_ParentAccounts
-					WHERE IdAccountGroup = @IdAccountGroup
-						AND IdAccount = @IdAccount
-					)
+		INSERT INTO Cache_Agent (
+			AdminGroup
+			,IdAccount
+			,IdAccountGroup
+			,IdWebsite
+			,IdAgent
+			,AgentNameFirst
+			,AgentNameLast
+			,AgentEmail
+			,AgentPhonePrimary
+			,AccountHierarchy
+			)
+		SELECT 'Brokers'
+			,@IdAccount
+			,@IdAccountGroup
+			,680
+			,@IdAgent
+			,@FirstName
+			,@LastName
+			,@Email
+			,ISNULL(@Phone, '')
+			,@AccountHierarchy
 
-			INSERT INTO Cache_Agent (
-				AdminGroup
-				,IdAccount
-				,IdAccountGroup
-				,IdWebsite
-				,IdAgent
-				,AgentNameFirst
-				,AgentNameLast
-				,AgentEmail
-				,AgentPhonePrimary
-				,AccountHierarchy
-				)
-			SELECT 'Brokers'
-				,@IdAccount
-				,@IdAccountGroup
-				,680
-				,@IdAgent
-				,@FirstName
-				,@LastName
-				,@Email
-				,ISNULL(@Phone, '')
-				,@AccountHierarchy
-
-			INSERT INTO Cache_Agent_ContactInfo (
-				AdminGroup
-				,IdAccount
-				,IdAccountGroup
-				,IdWebsite
-				,IdAgent
-				,AgentNameFirst
-				,AgentNameLast
-				,AgentEmail
-				,AgentPhonePrimary
-				,AccountHierarchy
-				)
-			SELECT 'Brokers'
-				,@IdAccount
-				,@IdAccountGroup
-				,680
-				,@IdAgent
-				,@FirstName
-				,@LastName
-				,@Email
-				,ISNULL(@Phone, '')
-				,@AccountHierarchy
-		END
+		INSERT INTO Cache_Agent_ContactInfo (
+			AdminGroup
+			,IdAccount
+			,IdAccountGroup
+			,IdWebsite
+			,IdAgent
+			,AgentNameFirst
+			,AgentNameLast
+			,AgentEmail
+			,AgentPhonePrimary
+			,AccountHierarchy
+			)
+		SELECT 'Brokers'
+			,@IdAccount
+			,@IdAccountGroup
+			,680
+			,@IdAgent
+			,@FirstName
+			,@LastName
+			,@Email
+			,ISNULL(@Phone, '')
+			,@AccountHierarchy
 
 		SELECT @IdRole = IdRole
 			,@RoleName = RoleName
@@ -168,7 +147,7 @@ BEGIN
 			,[ContactEmail] = @Email
 			,[ContactMobile] = ISNULL(@Phone, '')
 			,[AuthorizeLoginAs] = 1
-			,[Active] = 'N'
+			,[Active] = 'Y'
 
 		SET @IdAppUser = SCOPE_IDENTITY()
 
@@ -200,23 +179,23 @@ BEGIN
 		SELECT @IdAppUserContext
 			,@IdRole
 
-		IF EXISTS (
-				SELECT TOP 1 1
-				FROM Configuration_UINotification
-				WHERE IdWebsite = 680
-				)
-		BEGIN
-			DECLARE @IdUINotificationType IntTVP
+		INSERT INTO AppUser_PrimaryServiceArea (
+			IdAppUser
+			,PrimaryServiceArea
+			)
+		SELECT @IdAppUser
+			,@PrimaryServiceArea
 
-			INSERT INTO @IdUINotificationType
-			SELECT IdUINotificationType
-			FROM Configuration_UINotification
-			WHERE IdWebsite = 680
-				AND IsDefaultNotification = 1
+		DECLARE @IdUINotificationType IntTVP
 
-			EXEC usp_CRM_AddAppUser_UINotification @IdAppUserContext = @IdAppUserContext
-				,@IdUINotificationType = @IdUINotificationType
-		END
+		INSERT INTO @IdUINotificationType
+		SELECT IdUINotificationType
+		FROM Configuration_UINotification
+		WHERE IdWebsite = 680
+			AND IsRegistrationNotification = 1
+
+		EXEC usp_CRM_AddAppUser_UINotification @IdAppUserContext = @IdAppUserContext
+			,@IdUINotificationType = @IdUINotificationType
 
 		SELECT IdAppUser
 			,Email
@@ -227,47 +206,15 @@ BEGIN
 		WHERE IdAppUser = @IdAppUser
 	END
 	ELSE
-	BEGIN
-		SELECT @IdAppUser = IdAppUser
-		FROM AppUser
-		WHERE Email = @Email
-
-		SET @AccountHierarchy = (
-				SELECT TOP 1 AccountHierarchy
-				FROM Cache_ParentAccounts
-				WHERE IdAccountGroup = @IdAccountGroup
-					AND IdAccount = @IdAccount
-				)
-
-		UPDATE Cache_Agent
-		SET IdAccount = @IdAccount
-			,AccountHierarchy = @AccountHierarchy
-			,IdAgent = @IdAgent
-		WHERE AgentEmail = @Email
-			AND IdAccountGroup = @IdAccountGroup
-
-		UPDATE Cache_Agent_ContactInfo
-		SET IdAccount = @IdAccount
-			,AccountHierarchy = @AccountHierarchy
-			,IdAgent = @IdAgent
-		WHERE AgentEmail = @Email
-			AND IdAccountGroup = @IdAccountGroup
-
-		UPDATE AppUser_Contexts
-		SET IdAccount = @IdAccount
-			,AccountHierarchy = @AccountHierarchy
-			,IdAgent = @IdAgent
-		WHERE IdAppUser = @IdAppUser
-
 		SELECT NULL AS IdAppUser
 			,NULL AS Email
 			,NULL AS FirstName
 			,NULL AS LastName
 			,NULL AS AuthenticationToken
-	END
 END
+
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_RegisterCityHomesUser
+	ON [dbo].[usp_CRM_RegisterCityHomesUser_flow]
 	TO [crm]

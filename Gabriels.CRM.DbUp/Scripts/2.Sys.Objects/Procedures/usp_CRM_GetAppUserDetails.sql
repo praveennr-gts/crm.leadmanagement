@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_GetAppUserDetails] --@IdAppUser=8822  
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_GetAppUserDetails] --@IdAppUser=9280  
 	@IdAppUser INT
 AS
 BEGIN
@@ -24,11 +27,18 @@ BEGIN
 		,@Disclaimer NVARCHAR(MAX)
 		,@AccountHierarchy VARCHAR(500)
 		,@AgentEmail VARCHAR(100)
+		,@IsDataLinkCompleted BIT
+		,@DoNotResendVerificationEmail BIT
 
 	SELECT @IdAppUserContext = IdAppUserContext
 	FROM AppUser_Contexts
 	WHERE IdAppUser = @IdAppUser
 		AND IsActive = 1
+
+	SELECT @IsDataLinkCompleted = ISNULL(IsDataLinkCompleted, 0)
+		,@DoNotResendVerificationEmail = ISNULL(DoNotResendVerificationEmail, 0)
+	FROM AppUser
+	WHERE IdAppUser = @IdAppUser
 
 	IF @IdAppUserContext IS NULL
 		SELECT @IdAppUserContext = IdAppUserContext
@@ -210,6 +220,8 @@ BEGIN
 				THEN 1
 			ELSE 0
 			END
+		,IsDataLinkCompleted = @IsDataLinkCompleted
+		,DoNotResendVerificationEmail = @DoNotResendVerificationEmail
 	FROM UserIdentification
 	INNER JOIN dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
 		AND ActiveContext = 1
