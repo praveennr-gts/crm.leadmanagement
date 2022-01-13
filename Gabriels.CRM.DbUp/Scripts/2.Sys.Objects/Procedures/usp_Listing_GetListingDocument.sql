@@ -121,6 +121,7 @@ BEGIN
 				,AP.FirstName + ' ' + AP.LastName AS CreatedBy
 				,ISNULL(P.PreviewImageUrl, '') PreviewImageUrl
 				,'Print-' + P.PublicAccessToken AS PublicAccessToken
+				,LP.IdListing
 			INTO #PrintDocument
 			FROM [dbo].PrintDocuments P WITH (NOLOCK)
 			INNER JOIN Listing_PrintDocuments LP WITH (NOLOCK) ON LP.IdPrintDocument = P.IdDocument
@@ -188,6 +189,7 @@ BEGIN
 				,AP.FirstName + ' ' + AP.LastName AS CreatedBy
 				,ISNULL(P.PreviewImageUrl, '') PreviewImageUrl
 				,'Print-' + P.PublicAccessToken AS PublicAccessToken
+				,LP.IdListing
 			FROM [dbo].PrintDocuments P WITH (NOLOCK)
 			INNER JOIN Listing_PrintDocuments LP WITH (NOLOCK) ON LP.IdPrintDocument = P.IdDocument
 			INNER JOIN CrossMarketing_Listings CML WITH (NOLOCK) ON CML.IdListing = LP.IdListing
@@ -263,6 +265,7 @@ BEGIN
 				,CreatedBy
 				,PreviewImageUrl
 				,PublicAccessToken
+				,IdListing 
 				)
 			SELECT IdDocument
 				,IdDocumentTemplate
@@ -280,6 +283,7 @@ BEGIN
 				,CreatedBy
 				,PreviewImageUrl
 				,PublicAccessToken
+				,IdListing 
 			FROM #PrintDocument
 			ORDER BY CASE 
 					WHEN @OrderAscending = 1
