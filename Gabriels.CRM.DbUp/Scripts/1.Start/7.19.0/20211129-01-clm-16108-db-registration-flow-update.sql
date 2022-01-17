@@ -37,6 +37,17 @@ GO
 IF NOT EXISTS (
 		SELECT TOP 1 1
 		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'AppUser'
+			AND COLUMN_NAME = 'DoNotShowPrimaryServiceAreaModel'
+		)
+BEGIN
+	ALTER TABLE AppUser ADD DoNotShowPrimaryServiceAreaModel BIT DEFAULT(0)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
 		WHERE TABLE_NAME = 'Configuration_UINotification'
 			AND COLUMN_NAME = 'IsRegistrationNotification'
 		)

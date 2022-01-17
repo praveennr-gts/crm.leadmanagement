@@ -29,6 +29,7 @@ BEGIN
 		,@AgentEmail VARCHAR(100)
 		,@IsDataLinkCompleted BIT
 		,@DoNotResendVerificationEmail BIT
+		,@DoNotShowPrimaryServiceAreaModel BIT
 
 	SELECT @IdAppUserContext = IdAppUserContext
 	FROM AppUser_Contexts
@@ -37,6 +38,7 @@ BEGIN
 
 	SELECT @IsDataLinkCompleted = ISNULL(IsDataLinkCompleted, 0)
 		,@DoNotResendVerificationEmail = ISNULL(DoNotResendVerificationEmail, 0)
+		,@DoNotShowPrimaryServiceAreaModel = ISNULL(DoNotShowPrimaryServiceAreaModel, 0)
 	FROM AppUser
 	WHERE IdAppUser = @IdAppUser
 
@@ -222,6 +224,7 @@ BEGIN
 			END
 		,IsDataLinkCompleted = @IsDataLinkCompleted
 		,DoNotResendVerificationEmail = @DoNotResendVerificationEmail
+		,DoNotShowPrimaryServiceAreaModel = @DoNotShowPrimaryServiceAreaModel
 	FROM UserIdentification
 	INNER JOIN dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
 		AND ActiveContext = 1

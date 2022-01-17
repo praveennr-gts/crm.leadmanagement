@@ -14,6 +14,10 @@ BEGIN
 	SELECT PrimaryServiceArea
 	FROM AppUser_PrimaryServiceArea
 	WHERE IdAppUser = @IdAppUser
+	
+	UPDATE AppUser 
+	SET DoNotShowPrimaryServiceAreaModel = 1
+	WHERE IdAppUser = @IdAppUser
 END
 GO
 

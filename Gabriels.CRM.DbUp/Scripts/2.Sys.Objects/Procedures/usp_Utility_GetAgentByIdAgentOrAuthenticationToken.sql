@@ -22,8 +22,6 @@ BEGIN
 			,@CreatorAppUserContext INT
 			,@AuthorizeLogInAs BIT
 			,@CreatorAccountHierarchy VARCHAR(400)
-			,@IsDataLinkCompleted BIT
-			,@DoNotResendVerificationEmail BIT
 
 		SELECT @CreatorIdAppUser = IdAppUser
 			,@CreatorIdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -121,6 +119,9 @@ BEGIN
 		,@Fax [nvarchar](200)
 		,@UTCOffsetMinutes INT = NULL
 		,@UTCOffsetMinutes_Client INT = NULL
+		,@IsDataLinkCompleted BIT
+		,@DoNotResendVerificationEmail BIT
+		,@DoNotShowPrimaryServiceAreaModel BIT
 
 	------------------------------------------------------------------------------------------------  
 	-- Get User  
@@ -164,6 +165,7 @@ BEGIN
 		,@UTCOffsetMinutes = c.UTCOffsetMinutes
 		,@IsDataLinkCompleted = ISNULL(a.IsDataLinkCompleted, 0)
 		,@DoNotResendVerificationEmail = ISNULL(a.DoNotResendVerificationEmail, 0)
+		,@DoNotShowPrimaryServiceAreaModel = ISNULL(a.DoNotShowPrimaryServiceAreaModel, 0)
 	FROM dbo.AppUser a WITH (NOLOCK)
 	INNER JOIN AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser
 		AND 1 = CASE 
@@ -604,6 +606,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,UTCOffsetMinutes = COALESCE(@UTCOffsetMinutes, @UTCOffsetMinutes_Client)
 				,IsDataLinkCompleted = @IsDataLinkCompleted
 				,DoNotResendVerificationEmail = @DoNotResendVerificationEmail
+				,DoNotShowPrimaryServiceAreaModel = @DoNotShowPrimaryServiceAreaModel
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
@@ -782,6 +785,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,UTCOffsetMinutes = COALESCE(@UTCOffsetMinutes, @UTCOffsetMinutes_Client)
 				,IsDataLinkCompleted = @IsDataLinkCompleted
 				,DoNotResendVerificationEmail = @DoNotResendVerificationEmail
+				,DoNotShowPrimaryServiceAreaModel = @DoNotShowPrimaryServiceAreaModel
 
 			SELECT IdAppUser
 				,[IdAppUserProfileVideo]
