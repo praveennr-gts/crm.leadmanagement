@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_UpdateContactExternalSyncId') IS NOT NULL
-	DROP PROCEDURE usp_CRM_UpdateContactExternalSyncId
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_UpdateContactExternalSyncId] @IdContact INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateContactExternalSyncId] @IdContact INT
 	,@ExternalSyncId VARCHAR(500) = NULL
 	,@AuthenticationToken VARCHAR(500) = NULL
 	,@SyncProviderType INT = 1
@@ -31,8 +27,16 @@ BEGIN
 		SELECT @IdContact
 			,ISNULL(@ExternalSyncId, '')
 			,@SyncProviderType
-END
 
+	INSERT INTO ContactChangeLogs (
+		IdContact
+		,Action
+		,Source
+		)
+	SELECT @IdContact
+		,'update'
+		,'usp_CRM_UpdateContactExternalSyncId'
+END
 GO
 
 GRANT EXEC
