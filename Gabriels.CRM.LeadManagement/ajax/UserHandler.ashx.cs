@@ -22,6 +22,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 
 namespace LeadManagement.ajax
 {
@@ -111,6 +112,7 @@ namespace LeadManagement.ajax
 		public IMessageCenterBL MessageCenterBL { get; set; }
 		public ISSOUrlProviderBL SSOUrlProviderBL { get; set; }
 		public IUserBL UserBL { get; set; }
+		public IDXServiceProxyBL DxServiceProxyBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -1060,12 +1062,15 @@ namespace LeadManagement.ajax
 					try
 					{
 						var searchTerm = ActionParameters.GetString("searchTerm") ?? string.Empty;
-						var resultCount = ActionParameters.GetIntOrNull("resultCount") ?? 20;
+						var suggestWithCount = ActionParameters.GetBoolOrNull("suggestWithCount") ?? false;
+						var useClientIdWebsite = ActionParameters.GetBoolOrNull("useClientIdWebsite") ?? false;
 
-						var regions = await AccountBL.GetRegionsBySearchTermAsync(searchTerm, resultCount);
-						return new ProcessActionResult()
+						var regions = await DxServiceProxyBL.GetPrimaryServiceArea(searchTerm, suggestWithCount, useClientIdWebsite);
+
+						return new ProcessActionResult
 						{
-							Data = regions, Status = true
+							Status = true,
+							Data = regions
 						};
 					}
 					catch (Exception ex)

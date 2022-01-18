@@ -256,16 +256,16 @@ namespace LeadManagement.ajax
 						var packageType = (HttpContext.Current.Request.Params["packageType"] ?? "Free").Trim();
 
 						var appUserIsActive = await UserBL.CheckAppUserIsActive((int)idAppUser);
-						if (!appUserIsActive)
-						{
-							var userActivated = await UserBL.SetCityHomesUserActiveAsync((int)idAppUser, packageType);
-							if (!userActivated)
-							{
-								await RenderPageAsync(HttpContext.Current,
-									new Dictionary<string, object> { { "error", "User couldn't be set as active." } }, ViewName.Error);
-								return null;
-							}
-						}
+						//if (!appUserIsActive)
+						//{
+						//	var userActivated = await UserBL.SetCityHomesUserActiveAsync((int)idAppUser, packageType);
+						//	if (!userActivated)
+						//	{
+						//		await RenderPageAsync(HttpContext.Current,
+						//			new Dictionary<string, object> { { "error", "User couldn't be set as active." } }, ViewName.Error);
+						//		return null;
+						//	}
+						//}
 
 						var authToken = AccountBL.GetAuthenticationTokenFromEncryptedToken(token);
 						var user = await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
