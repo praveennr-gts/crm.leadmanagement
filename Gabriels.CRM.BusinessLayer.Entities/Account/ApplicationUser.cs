@@ -175,8 +175,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 
 		public bool IsDataLinkCompleted { get; set; }
 
-		public bool DoNotShowDataLinkModel { get; set; }
-
 		public bool DoNotResendVerificationEmail { get; set; }
+
+		public bool DoNotShowPrimaryServiceAreaModel { get; set; }
 	}
 }

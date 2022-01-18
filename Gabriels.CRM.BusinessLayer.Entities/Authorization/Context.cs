@@ -34,8 +34,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Authorization
 
 		public bool IsDataLinkCompleted { get; set; }
 
-		public bool DoNotShowDataLinkModel { get; set; }
-
 		public bool DoNotResendVerificationEmail { get; set; }
+
+		public bool DoNotShowPrimaryServiceAreaModel { get; set; }
 	}
 }

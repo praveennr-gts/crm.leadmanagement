@@ -1404,7 +1404,8 @@ namespace LeadManagement.ajax
 				user.IsEmailSESVerfied,
 				user.IsAffinityAgent,
 				user.IsDataLinkCompleted,
-				user.DoNotShowDataLinkModel
+				user.DoNotResendVerificationEmail,
+				user.DoNotShowPrimaryServiceAreaModel
 			};
 		}
 	}
