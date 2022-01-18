@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_CreateCalendarEvent') IS NOT NULL
-	DROP PROCEDURE usp_CRM_CreateCalendarEvent
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_CreateCalendarEvent] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateCalendarEvent] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAgent VARCHAR(200)
 	,@IdAppUserContext INT
@@ -48,6 +44,11 @@ BEGIN
 	SELECT @AccountHierarchy = AccountHierarchy
 	FROM AppUser_Contexts
 	WHERE IdAppUserContext  = @IdAppUserContext
+	
+	IF ISNULL(@ExternalSyncId, '') <> ''
+	BEGIN
+		SET @IsPrivate = 'Y'
+	END
 
 	-------------------------------------------------------------------------------------------		
 	IF @IdContact IS NULL
@@ -193,4 +194,3 @@ UNION
 END
 GO
 GRANT EXECUTE ON [dbo].[usp_CRM_CreateCalendarEvent] TO [crm]
-GO
