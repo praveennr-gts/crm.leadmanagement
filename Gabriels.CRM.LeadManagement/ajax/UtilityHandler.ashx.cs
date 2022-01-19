@@ -43,9 +43,6 @@ namespace LeadManagement.ajax
 		private const string GetCampaignSocialCounts = "GetCampaignSocialCounts";
 		private const string SubmitMarketingRequest = "SubmitMarketingRequest";
 
-		//TODO Mihai - finish this context
-		private const string AffinityApiRequest = "AffinityApiRequest";
-
 		public IContactsBL ContactsBL { get; set; }
 		public IListingsBL ListingsBL { get; set; }
 		public ITemplatesBL TemplatesBL { get; set; }
@@ -347,16 +344,6 @@ namespace LeadManagement.ajax
 					postData = "campaignPublicAccessToken=" + campaignPublicAccessToken;
 					return GetUtilityActionResult(currentUser, url, postData);
 				}
-
-				//TODO Mihai - finish this context
-				//case AffinityApiRequestGetAgentEmail:
-				//{
-				//	var agentEmail = ActionParameters.GetString("agentEmail");
-				//	url = $"{LeadManagementHelper.AdminAPIUrl}/api/agent?";
-				//	postData = "agentEmail=" + agentEmail;
-				//	return GetUtilityActionResult(currentUser, url, postData);
-				//}
-
 
 				default:
 				{

@@ -142,7 +142,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<bool> UpdateAppUserPrimaryServiceArea(int idAppUser, string primaryServiceArea);
 
-		Task<bool> UpdateDataLinkForRegisteredUser(int idAppUser, int idAgent, int idAccountGroup,
-			int idAccount);
+		Task<bool> UpdateDataLinkForRegisteredUser(int idAppUser, string idAgent, 
+			int idAccountGroup, int idAccount);
 	}
 }

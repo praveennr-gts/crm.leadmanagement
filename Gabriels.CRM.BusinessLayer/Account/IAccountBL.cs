@@ -9,6 +9,7 @@ using Gabriels.CRM.Common.Interceptors.Setup;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool;
 
 namespace Gabriels.CRM.BusinessLayer.Account
 {
@@ -159,11 +160,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<bool> UpdateAppUserPrimaryServiceArea(ApplicationUser appUser, string primaryServiceArea);
 
-		Task<object> TryGetUserFromAffinityApi(string email);
+		Task<bool> UpdateDataLinkForRegisteredUser(int idAppUser, string idAgent, 
+			int idAccountGroup, int idAccount);
 
-		Task<bool> CreateUserWithAffinityApi(ApplicationUser appUser);
-
-		Task<bool> UpdateDataLinkForRegisteredUser(int idAppUser, int idAgent, int idAccountGroup,
-			int idAccount);
+		AdminToolAgent PopulateAdminToolAgent(ApplicationUser appUser);
 	}
 }

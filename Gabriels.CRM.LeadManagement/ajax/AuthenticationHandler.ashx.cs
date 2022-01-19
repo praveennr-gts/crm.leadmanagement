@@ -1,11 +1,18 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Users;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Utilities;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Net;
+using System.Net.Http;
+using System.Text;
 using System.Threading.Tasks;
 using System.Web;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
@@ -26,8 +33,8 @@ namespace LeadManagement.ajax
 		private const string SendForgotPasswordNotification = "SendForgotPasswordNotification";
 		private const string ViewResetPasswordPage = "ViewResetPasswordPage";
 		private const string UpdatePasswordFromResetPage = "UpdatePasswordFromResetPage";
-		private const string EmailConfirmed = "EmailConfirmed";
 		private const string DataLinkNotCompleted = "DataLinkNotCompleted";
+		private const string EmailConfirmed = "EmailConfirmed";
 
 		public IAccountBL AccountBL { get; set; }
 		public IUserBL UserBL { get; set; }
@@ -236,15 +243,9 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case EmailConfirmed:
+				case DataLinkNotCompleted:
 				{
 					var token = (HttpContext.Current.Request.Params["token"] ?? string.Empty).Trim();
-					if (!await AccountBL.IsValidLinkFromEmailAsync(token))
-					{
-						await RenderPageAsync(HttpContext.Current,
-							new Dictionary<string, object> {{"error", "Invalid token received."}}, ViewName.Error);
-						return null;
-					}
 
 					var idAppUser = AccountBL.GetIdAppUserFromEncryptedToken(token);
 					if (idAppUser == null)
@@ -254,20 +255,6 @@ namespace LeadManagement.ajax
 							ViewName.Error);
 						return null;
 					}
-
-					var packageType = (HttpContext.Current.Request.Params["packageType"] ?? "Free").Trim();
-
-					var appUserIsActive = await UserBL.CheckAppUserIsActive((int) idAppUser);
-					//if (!appUserIsActive)
-					//{
-					//	var userActivated = await UserBL.SetCityHomesUserActiveAsync((int)idAppUser, packageType);
-					//	if (!userActivated)
-					//	{
-					//		await RenderPageAsync(HttpContext.Current,
-					//			new Dictionary<string, object> { { "error", "User couldn't be set as active." } }, ViewName.Error);
-					//		return null;
-					//	}
-					//}
 
 					var authToken = AccountBL.GetAuthenticationTokenFromEncryptedToken(token);
 					var user = await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
@@ -279,20 +266,13 @@ namespace LeadManagement.ajax
 						return null;
 					}
 
-					if (appUserIsActive)
-					{
-						HttpContext.Current.Response.Redirect(
-							$"{AuthenticationManager.DefaultEmailAlreadyConfirmedPage}", true);
-						return null;
-					}
-
 					HttpContext.Current.Response.Redirect(
-						$"{AuthenticationManager.DefaultEmailConfirmationPage}{packageType}", true);
+						$"{AuthenticationManager.DefaultEmailConfirmationPage}", true);
 
 					return null;
 				}
 
-				case DataLinkNotCompleted:
+				case EmailConfirmed:
 				{
 					var token = (HttpContext.Current.Request.Params["token"] ?? string.Empty).Trim();
 
@@ -317,13 +297,26 @@ namespace LeadManagement.ajax
 
 					if (!user.IsDataLinkCompleted)
 					{
-						HttpContext.Current.Response.Redirect(
-							$"{AuthenticationManager.DefaultDataLinkNotCompletedPage}", true);
+						var actionResult = await CompleteDataLinkActionResult(user);
+						if (!actionResult.Status)
+						{
+							await RenderPageAsync(HttpContext.Current,
+								new Dictionary<string, object> {{"error", actionResult.Message}},
+								ViewName.Dashboard);
+						}
 					}
 
 					HttpContext.Current.Response.Redirect(
-						$"{AuthenticationManager.DefaultDataLinkNotCompletedPage}", true);
+						$"{AuthenticationManager.DefaultEmailConfirmationPage}", true);
 
+					return null;
+				}
+
+				case "TestAffinityAPI":
+				{
+					var currentUser = AuthenticationManager.CurrentUser;
+					//var adminToolAgent = await TryGetUserFromAffinityApi("ana@gabriels.net");
+					var adminToolAgentId = await CreateUserWithAffinityApi(currentUser);
 					return null;
 				}
 
@@ -333,5 +326,131 @@ namespace LeadManagement.ajax
 				}
 			}
 		}
+
+		#region Affinity API - Admin Tool
+
+		private async Task<ProcessActionResult> CompleteDataLinkActionResult(ApplicationUser currentUser)
+		{
+			try
+			{
+				var user = await TryGetUserFromAffinityApi(currentUser.Email);
+				if (user == null)
+				{
+					var idAgent = await CreateUserWithAffinityApi(currentUser);
+
+					// check if now it's working correctly
+					user = await TryGetUserFromAffinityApi(currentUser.Email);
+					if (user == null)
+					{
+						throw new Exception("User was not created successfully in Affinity.");
+					}
+				}
+
+				// update current user with Affinity data
+				await AccountBL.UpdateDataLinkForRegisteredUser(currentUser.IdAppUser, user.IdAgent,
+					user.IdAccountGroup, user.IdAccount);
+
+				return new ProcessActionResult
+				{
+					Status = true,
+					Message = "Data Link was completed successfully!"
+				};
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException(
+					$"Could not complete data link for {currentUser.Email}.", ex));
+				return new ProcessActionResult
+				{
+					Status = false,
+					Message = "Data Link was not completed successfully. " +
+					          "Please try again and if the problem persists contact tech support!"
+				};
+			}
+		}
+
+		private async Task<string> CreateUserWithAffinityApi(ApplicationUser appUser)
+		{
+			if (appUser == null)
+			{
+				return null;
+			}
+
+			var url = $"{LeadManagementHelper.AdminAPIUrl}/api/agent?";
+			var queryString = "idAccountGroup=680&idAccount=1";
+
+			var adminToolAgent = AccountBL.PopulateAdminToolAgent(appUser);
+			var postData = JsonConvert.SerializeObject(adminToolAgent);
+
+			var result = await PostAsync(url, queryString, postData);
+			return result;
+		}
+
+		private static async Task<AdminToolAgent> TryGetUserFromAffinityApi(string email)
+		{
+			if (string.IsNullOrWhiteSpace(email))
+			{
+				return null;
+			}
+
+			var url = $"{LeadManagementHelper.AdminAPIUrl}/api/agent?";
+			// TODO: Mihai - remove this hard-codding when the API is working correctly
+			//var queryString = "emailAgent=" + email;
+			var queryString = "idAccountGroup=680&idAgent=2742485-3262782";
+
+			var result = await GetAsync(url, queryString);
+			return !string.IsNullOrWhiteSpace(result)
+				? JsonConvert.DeserializeObject<AdminToolAgent>(result)
+				: null;
+		}
+
+		private static async Task<string> PostAsync(string uri, string queryString, string data)
+		{
+			if (string.IsNullOrWhiteSpace(data))
+			{
+				return string.Empty;
+			}
+
+			var url = $"{uri}{queryString}";
+			var content = new StringContent(data, Encoding.UTF8, "application/json");
+
+			using (var client = new HttpClient())
+			{
+				var response = await client.PostAsync(url, content);
+				var result = response.Content.ReadAsStringAsync().Result;
+				return result;
+			}
+		}
+
+		private static async Task<string> GetAsync(string uri, string queryString)
+		{
+			var url = $"{uri}{queryString}";
+			var request = (HttpWebRequest)WebRequest.Create(url);
+			request.Method = "GET";
+			return await ReadResponseToEndAsync(request);
+		}
+
+		private static async Task<string> ReadResponseToEndAsync(HttpWebRequest request)
+		{
+			using (var responseAsync = await request.GetResponseAsync())
+			{
+				using (var responseStream = responseAsync.GetResponseStream())
+				{
+					if (responseStream != null)
+					{
+						using (var reader = new StreamReader(responseStream))
+						{
+							return await reader.ReadToEndAsync();
+						}
+					}
+					else
+					{
+						return string.Empty;
+					}
+				}
+			}
+		}
+
+		#endregion Affinity API - Admin Tool
 	}
 }

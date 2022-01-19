@@ -534,8 +534,8 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			});
 		}
 
-		public async Task<bool> UpdateDataLinkForRegisteredUser(int idAppUser, int idAgent, int idAccountGroup,
-			int idAccount)
+		public async Task<bool> UpdateDataLinkForRegisteredUser(int idAppUser, string idAgent, 
+			int idAccountGroup, int idAccount)
 		{
 			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_DataLinkForRegisteredUser", new
 			{

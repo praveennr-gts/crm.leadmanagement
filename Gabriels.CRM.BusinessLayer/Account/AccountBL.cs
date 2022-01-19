@@ -2,6 +2,7 @@
 using Gabriels.CRM.BusinessLayer.Authorization;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
@@ -933,7 +934,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return emailSent;
 		}
 
-
 		public async Task<bool> SendDataLinkNotCompletedNotification(ApplicationUser appUser)
 		{
 			appUser.Contexts = await _authorizationBL.GetApplicationUserContextsAsync(appUser.IdAppUser);
@@ -981,22 +981,81 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return await _accountDAL.UpdateAppUserPrimaryServiceArea(appUser.IdAppUser, primaryServiceArea);
 		}
 
-		public async Task<object> TryGetUserFromAffinityApi(string email)
-		{
-			//TODO Mihai - finish this context
-			return await _accountDAL.UpdateDataLinkForRegisteredUser(0,0,0,0);
-		}
-
-		public async Task<bool> CreateUserWithAffinityApi(ApplicationUser appUser)
-		{
-			//TODO Mihai - finish this context
-			return await _accountDAL.UpdateDataLinkForRegisteredUser(0, 0, 0, 0);
-		}
-
-		public async Task<bool> UpdateDataLinkForRegisteredUser(int idAppUser, int idAgent, int idAccountGroup,
-			int idAccount)
+		public async Task<bool> UpdateDataLinkForRegisteredUser(int idAppUser, string idAgent, 
+			int idAccountGroup, int idAccount)
 		{
 			return await _accountDAL.UpdateDataLinkForRegisteredUser(idAppUser, idAgent, idAccountGroup, idAccount);
+		}
+
+		public AdminToolAgent PopulateAdminToolAgent(ApplicationUser appUser)
+		{
+			var atAgent = new AdminToolAgent
+			{
+				IdAppUser = appUser.IdAppUser,
+				IdAgent = appUser.CurrentContext.IdAgent,
+				IdAccountGroup = appUser.CurrentContext.IdAccountGroup,
+				IdAccount = appUser.CurrentContext.IdAccount,
+				FirstName = appUser.FirstName,
+				LastName = appUser.LastName,
+				AgentTitle = appUser.AgentTitle,
+				AgentProfile = appUser.AgentLogo,
+				ProfilePhoto = appUser.ProfileImageUrl,
+				AgentLogo = appUser.AgentLogo,
+				ContactInfo = new AdminToolContactInfo
+				{
+					PrimaryEmail = appUser.PrimaryEmail,
+					SecondaryEmail = appUser.SecondaryEmail,
+					PrimaryPhone = appUser.PrimaryPhone,
+					Fax = appUser.Fax,
+					HomePhone = appUser.HomePhone,
+					MobilePhone = appUser.MobilePhone,
+					OfficePhone = appUser.OfficePhone
+				},
+				SocialMedia = new AdminToolSocialMedia
+				{
+					Website = appUser.WebsiteName,
+					Facebook = appUser.FacebookUrl,
+					Twitter = appUser.TwitterUrl,
+					LinkedIn = appUser.LinkedInUrl,
+					Instagram = appUser.InstagramUrl,
+					Youtube = appUser.YoutubeUrl,
+					Vimeo = appUser.VimeoUrl,
+					Pinterest = appUser.PinterestUrl,
+					Realtor = appUser.RealtorProfileUrl
+				},
+				Address = new AdminToolAddress
+				{
+					Address1 = appUser.Address1,
+					Address2=appUser.Address2,
+					City = appUser.City,
+					Country = appUser.Country,
+					Neighborhood = appUser.Neighborhood,
+					PostalCode = appUser.Zip,
+					State = appUser.State
+				},
+				SupercedeFlags = new AdminToolSupercedeFlags
+				{
+					SupercedeAgentContact = false,
+					SupercedeAgentInfo = false,
+					SupercedeAgentProfile = false,
+					SupercedeAgentVideos = false
+				},
+				Videos = new AdminToolVideo[appUser.ProfileVideos.Count]
+			};
+
+			var index = 0;
+			foreach (var profileVideo in appUser.ProfileVideos)
+			{
+				atAgent.Videos[index++] = new AdminToolVideo
+				{
+					Language = profileVideo.IdLanguage == 1 ? "EN" : string.Empty,
+					PreviewImage = profileVideo.PreviewImage,
+					Title = profileVideo.Title,
+					VideoUrl = profileVideo.VideoUrl
+				};
+			}
+
+			return atAgent;
 		}
 	}
 }

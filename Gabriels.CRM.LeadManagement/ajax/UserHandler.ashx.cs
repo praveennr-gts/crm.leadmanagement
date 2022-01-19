@@ -101,8 +101,7 @@ namespace LeadManagement.ajax
 		private const string ResendVerificationEmail = "ResendVerificationEmail";
 		private const string GetAppUserPrimaryServiceArea = "GetAppUserPrimaryServiceArea";
 		private const string UpdateAppUserPrimaryServiceArea = "UpdateAppUserPrimaryServiceArea";
-		private const string CompleteDataLink = "CompleteDataLink";
-		
+
 		public IAccountBL AccountBL { get; set; }
 		public IAdminToolSSOBL AdminToolSingleSignOnBl { get; set; }
 		public IWelcomeCardsBL WelcomeCardsBL { get; set; }
@@ -1155,44 +1154,6 @@ namespace LeadManagement.ajax
 							? "Primary Service Area was updated successful!"
 							: "Primary Service Area was not updated successful. Please contact tech support!"
 					};
-				}
-
-				case CompleteDataLink:
-				{
-					//TODO Mihai - finish this context
-						try
-						{
-						var dataLinkCompleted = false;
-						var user = await AccountBL.TryGetUserFromAffinityApi(currentUser.Email);
-						if (user == null)
-						{
-							// create user with Affinity Api
-							await AccountBL.CreateUserWithAffinityApi(currentUser); //680 - 1
-						}
-
-						user = await AccountBL.TryGetUserFromAffinityApi(currentUser.Email);
-
-						// update current user
-						await AccountBL.UpdateDataLinkForRegisteredUser(currentUser.IdAppUser, 0, 0, 0);
-						dataLinkCompleted = true;
-
-						return new ProcessActionResult
-						{
-							Status = dataLinkCompleted,
-							Message = dataLinkCompleted
-								? "Data Link was completed successfully!"
-								: "Data Link was not completed successfully. Please try again and if the problem persists contact tech support!"
-						};
-					}
-					catch (Exception)
-					{
-						return new ProcessActionResult
-						{
-							Status = false,
-							Message =
-								"Data Link was not completed successfully. Please try again and if the problem persists contact tech support!"
-						};
-					}
 				}
 
 				#endregion
