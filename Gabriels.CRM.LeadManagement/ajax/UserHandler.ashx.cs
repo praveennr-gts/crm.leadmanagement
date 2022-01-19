@@ -1,6 +1,7 @@
 ﻿using FizzWare.NBuilder;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
@@ -22,7 +23,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Web.SessionState;
-using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 
 namespace LeadManagement.ajax
 {
@@ -96,10 +96,12 @@ namespace LeadManagement.ajax
 		private const string RegisterCityHomesUser = "RegisterCityHomesUser";
 
 		private const string GetPrimaryServiceArea = "GetPrimaryServiceArea";
-		private const string ResendVerificationEmail = "ResendVerificationEmail";
+		private const string SendDataLinkNotCompletedEmail = "SendDataLinkNotCompletedEmail";
 		private const string CloseDataLinkModal = "CloseDataLinkModal";
+		private const string ResendVerificationEmail = "ResendVerificationEmail";
 		private const string GetAppUserPrimaryServiceArea = "GetAppUserPrimaryServiceArea";
 		private const string UpdateAppUserPrimaryServiceArea = "UpdateAppUserPrimaryServiceArea";
+		private const string CompleteDataLink = "CompleteDataLink";
 		
 		public IAccountBL AccountBL { get; set; }
 		public IAdminToolSSOBL AdminToolSingleSignOnBl { get; set; }
@@ -971,6 +973,10 @@ namespace LeadManagement.ajax
 					return actionResult;
 				}
 
+				#endregion
+
+				#region City Homes User Registration
+
 				case GetAgentByIdMLSOrEmail:
 				{
 					return new ProcessActionResult
@@ -1083,9 +1089,9 @@ namespace LeadManagement.ajax
 					}
 				}
 
-				case ResendVerificationEmail:
+				case SendDataLinkNotCompletedEmail:
 				{
-					var notificationSent = await SendEmailConfirmationNotification(currentUser);
+					var notificationSent = await AccountBL.SendDataLinkNotCompletedNotification(currentUser);
 					return new ProcessActionResult
 					{
 						Status = notificationSent,
@@ -1107,6 +1113,18 @@ namespace LeadManagement.ajax
 						};
 					}
 
+					var notificationSent = await AccountBL.SendDataLinkNotCompletedNotification(currentUser);
+					return new ProcessActionResult
+					{
+						Status = notificationSent,
+						Message = notificationSent
+							? "Message has been sent!"
+							: "Message cannot be sent at this time. Please contact tech support!"
+					};
+				}
+
+				case ResendVerificationEmail:
+				{
 					var notificationSent = await SendEmailConfirmationNotification(currentUser);
 					return new ProcessActionResult
 					{
@@ -1137,6 +1155,44 @@ namespace LeadManagement.ajax
 							? "Primary Service Area was updated successful!"
 							: "Primary Service Area was not updated successful. Please contact tech support!"
 					};
+				}
+
+				case CompleteDataLink:
+				{
+					//TODO Mihai - finish this context
+						try
+						{
+						var dataLinkCompleted = false;
+						var user = await AccountBL.TryGetUserFromAffinityApi(currentUser.Email);
+						if (user == null)
+						{
+							// create user with Affinity Api
+							await AccountBL.CreateUserWithAffinityApi(currentUser); //680 - 1
+						}
+
+						user = await AccountBL.TryGetUserFromAffinityApi(currentUser.Email);
+
+						// update current user
+						await AccountBL.UpdateDataLinkForRegisteredUser(currentUser.IdAppUser, 0, 0, 0);
+						dataLinkCompleted = true;
+
+						return new ProcessActionResult
+						{
+							Status = dataLinkCompleted,
+							Message = dataLinkCompleted
+								? "Data Link was completed successfully!"
+								: "Data Link was not completed successfully. Please try again and if the problem persists contact tech support!"
+						};
+					}
+					catch (Exception)
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message =
+								"Data Link was not completed successfully. Please try again and if the problem persists contact tech support!"
+						};
+					}
 				}
 
 				#endregion

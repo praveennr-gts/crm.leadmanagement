@@ -150,11 +150,20 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		Task<Agent> GetAgentByIdMLSOrEmailAsync(string idMLS, string email);
 
 		Task<bool> SendEmailConfirmationNotification(ApplicationUser appUser, ConfigPaymentType idPaymentType);
-		
+
+		Task<bool> SendDataLinkNotCompletedNotification(ApplicationUser appUser);
+
 		Task<bool> CloseDataLinkModal(ApplicationUser appUser);
 
 		Task<string> GetAppUserPrimaryServiceArea(ApplicationUser appUser);
 
 		Task<bool> UpdateAppUserPrimaryServiceArea(ApplicationUser appUser, string primaryServiceArea);
+
+		Task<object> TryGetUserFromAffinityApi(string email);
+
+		Task<bool> CreateUserWithAffinityApi(ApplicationUser appUser);
+
+		Task<bool> UpdateDataLinkForRegisteredUser(int idAppUser, int idAgent, int idAccountGroup,
+			int idAccount);
 	}
 }

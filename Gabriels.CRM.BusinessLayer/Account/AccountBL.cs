@@ -933,6 +933,39 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return emailSent;
 		}
 
+
+		public async Task<bool> SendDataLinkNotCompletedNotification(ApplicationUser appUser)
+		{
+			appUser.Contexts = await _authorizationBL.GetApplicationUserContextsAsync(appUser.IdAppUser);
+			appUser.CurrentContext = appUser.Contexts.FirstOrDefault(ctx => ctx.IsDefault);
+			appUser.Website = await GetAccountWebsiteInfoAsync(appUser.CurrentContext?.IdAccountGroup ?? -1,
+				appUser.CurrentContext?.IdAccount ?? -1);
+
+			var userToken = CreateUserToken(appUser);
+			var renderData = new Dictionary<string, object>
+			{
+				{"Message", new {appUser.Email}},
+				{"name", $"{appUser.FirstName} {appUser.LastName}"},
+				{
+					"dataLinkNotCompletedUrl",
+					$"https://{appUser.Website.VelocityWebsiteUrl}/data_link_not_completed/{userToken}"
+				}
+			};
+
+			var notificationData = new JSSerializer().Serialize(renderData);
+
+			var emailSent = await AddEmailNotificationAsync(appUser.CurrentContext?.IdAppUserContext ?? -1,
+				(int) NotificationType.DataLinkNotCompletedNotification, notificationData);
+
+			if (!emailSent)
+			{
+				ExceptionLogger.LogException(new CRMException(
+					"The email with the data link not completed url was not sent."));
+			}
+
+			return emailSent;
+		}
+
 		public async Task<bool> CloseDataLinkModal(ApplicationUser appUser)
 		{
 			return await _accountDAL.CloseDataLinkModal(appUser.IdAppUser);
@@ -946,6 +979,24 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		public async Task<bool> UpdateAppUserPrimaryServiceArea(ApplicationUser appUser, string primaryServiceArea)
 		{
 			return await _accountDAL.UpdateAppUserPrimaryServiceArea(appUser.IdAppUser, primaryServiceArea);
+		}
+
+		public async Task<object> TryGetUserFromAffinityApi(string email)
+		{
+			//TODO Mihai - finish this context
+			return await _accountDAL.UpdateDataLinkForRegisteredUser(0,0,0,0);
+		}
+
+		public async Task<bool> CreateUserWithAffinityApi(ApplicationUser appUser)
+		{
+			//TODO Mihai - finish this context
+			return await _accountDAL.UpdateDataLinkForRegisteredUser(0, 0, 0, 0);
+		}
+
+		public async Task<bool> UpdateDataLinkForRegisteredUser(int idAppUser, int idAgent, int idAccountGroup,
+			int idAccount)
+		{
+			return await _accountDAL.UpdateDataLinkForRegisteredUser(idAppUser, idAgent, idAccountGroup, idAccount);
 		}
 	}
 }

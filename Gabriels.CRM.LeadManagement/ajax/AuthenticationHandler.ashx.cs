@@ -27,6 +27,7 @@ namespace LeadManagement.ajax
 		private const string ViewResetPasswordPage = "ViewResetPasswordPage";
 		private const string UpdatePasswordFromResetPage = "UpdatePasswordFromResetPage";
 		private const string EmailConfirmed = "EmailConfirmed";
+		private const string DataLinkNotCompleted = "DataLinkNotCompleted";
 
 		public IAccountBL AccountBL { get; set; }
 		public IUserBL UserBL { get; set; }
@@ -236,58 +237,95 @@ namespace LeadManagement.ajax
 				}
 
 				case EmailConfirmed:
+				{
+					var token = (HttpContext.Current.Request.Params["token"] ?? string.Empty).Trim();
+					if (!await AccountBL.IsValidLinkFromEmailAsync(token))
 					{
-						var token = (HttpContext.Current.Request.Params["token"] ?? string.Empty).Trim();
-						if (!await AccountBL.IsValidLinkFromEmailAsync(token))
-						{
-							await RenderPageAsync(HttpContext.Current,
-								new Dictionary<string, object> { { "error", "Invalid token received." } }, ViewName.Error);
-							return null;
-						}
-						
-						var idAppUser = AccountBL.GetIdAppUserFromEncryptedToken(token);
-						if (idAppUser == null)
-						{
-							await RenderPageAsync(HttpContext.Current,
-								new Dictionary<string, object> { { "error", "Couldn't get IdAppUser based on token." } }, ViewName.Error);
-							return null;
-						}
-
-						var packageType = (HttpContext.Current.Request.Params["packageType"] ?? "Free").Trim();
-
-						var appUserIsActive = await UserBL.CheckAppUserIsActive((int)idAppUser);
-						//if (!appUserIsActive)
-						//{
-						//	var userActivated = await UserBL.SetCityHomesUserActiveAsync((int)idAppUser, packageType);
-						//	if (!userActivated)
-						//	{
-						//		await RenderPageAsync(HttpContext.Current,
-						//			new Dictionary<string, object> { { "error", "User couldn't be set as active." } }, ViewName.Error);
-						//		return null;
-						//	}
-						//}
-
-						var authToken = AccountBL.GetAuthenticationTokenFromEncryptedToken(token);
-						var user = await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
-						if (user == null)
-						{
-							await RenderPageAsync(HttpContext.Current,
-								new Dictionary<string, object> { { "error", "Couldn't login user based on token." } }, ViewName.Error);
-							return null;
-						}
-
-						if (appUserIsActive)
-						{
-							HttpContext.Current.Response.Redirect(
-								$"{AuthenticationManager.DefaultEmailAlreadyConfirmedPage}", true);
-							return null;
-						}
-
-						HttpContext.Current.Response.Redirect(
-							$"{AuthenticationManager.DefaultEmailConfirmationPage}{packageType}", true);
-
+						await RenderPageAsync(HttpContext.Current,
+							new Dictionary<string, object> {{"error", "Invalid token received."}}, ViewName.Error);
 						return null;
 					}
+
+					var idAppUser = AccountBL.GetIdAppUserFromEncryptedToken(token);
+					if (idAppUser == null)
+					{
+						await RenderPageAsync(HttpContext.Current,
+							new Dictionary<string, object> {{"error", "Couldn't get IdAppUser based on token."}},
+							ViewName.Error);
+						return null;
+					}
+
+					var packageType = (HttpContext.Current.Request.Params["packageType"] ?? "Free").Trim();
+
+					var appUserIsActive = await UserBL.CheckAppUserIsActive((int) idAppUser);
+					//if (!appUserIsActive)
+					//{
+					//	var userActivated = await UserBL.SetCityHomesUserActiveAsync((int)idAppUser, packageType);
+					//	if (!userActivated)
+					//	{
+					//		await RenderPageAsync(HttpContext.Current,
+					//			new Dictionary<string, object> { { "error", "User couldn't be set as active." } }, ViewName.Error);
+					//		return null;
+					//	}
+					//}
+
+					var authToken = AccountBL.GetAuthenticationTokenFromEncryptedToken(token);
+					var user = await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
+					if (user == null)
+					{
+						await RenderPageAsync(HttpContext.Current,
+							new Dictionary<string, object> {{"error", "Couldn't login user based on token."}},
+							ViewName.Error);
+						return null;
+					}
+
+					if (appUserIsActive)
+					{
+						HttpContext.Current.Response.Redirect(
+							$"{AuthenticationManager.DefaultEmailAlreadyConfirmedPage}", true);
+						return null;
+					}
+
+					HttpContext.Current.Response.Redirect(
+						$"{AuthenticationManager.DefaultEmailConfirmationPage}{packageType}", true);
+
+					return null;
+				}
+
+				case DataLinkNotCompleted:
+				{
+					var token = (HttpContext.Current.Request.Params["token"] ?? string.Empty).Trim();
+
+					var idAppUser = AccountBL.GetIdAppUserFromEncryptedToken(token);
+					if (idAppUser == null)
+					{
+						await RenderPageAsync(HttpContext.Current,
+							new Dictionary<string, object> {{"error", "Couldn't get IdAppUser based on token."}},
+							ViewName.Error);
+						return null;
+					}
+
+					var authToken = AccountBL.GetAuthenticationTokenFromEncryptedToken(token);
+					var user = await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
+					if (user == null)
+					{
+						await RenderPageAsync(HttpContext.Current,
+							new Dictionary<string, object> {{"error", "Couldn't login user based on token."}},
+							ViewName.Error);
+						return null;
+					}
+
+					if (!user.IsDataLinkCompleted)
+					{
+						HttpContext.Current.Response.Redirect(
+							$"{AuthenticationManager.DefaultDataLinkNotCompletedPage}", true);
+					}
+
+					HttpContext.Current.Response.Redirect(
+						$"{AuthenticationManager.DefaultDataLinkNotCompletedPage}", true);
+
+					return null;
+				}
 
 				default:
 				{

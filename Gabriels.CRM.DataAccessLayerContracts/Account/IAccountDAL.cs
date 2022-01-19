@@ -141,5 +141,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 		Task<string> GetAppUserPrimaryServiceArea(int idAppUser);
 
 		Task<bool> UpdateAppUserPrimaryServiceArea(int idAppUser, string primaryServiceArea);
+
+		Task<bool> UpdateDataLinkForRegisteredUser(int idAppUser, int idAgent, int idAccountGroup,
+			int idAccount);
 	}
 }

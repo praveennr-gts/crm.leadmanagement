@@ -533,5 +533,17 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				PrimaryServiceArea = primaryServiceArea
 			});
 		}
+
+		public async Task<bool> UpdateDataLinkForRegisteredUser(int idAppUser, int idAgent, int idAccountGroup,
+			int idAccount)
+		{
+			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_DataLinkForRegisteredUser", new
+			{
+				IdAppUser = idAppUser,
+				IdAgent = idAgent,
+				IdAccountGroup = idAccountGroup,
+				IdAccount = idAccount
+			});
+		}
 	}
 }
