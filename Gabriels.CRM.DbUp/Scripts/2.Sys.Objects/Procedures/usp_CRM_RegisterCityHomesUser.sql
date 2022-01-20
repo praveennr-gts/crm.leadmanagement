@@ -216,5 +216,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_CRM_RegisterCityHomesUser_flow]
+	ON [dbo].[usp_CRM_RegisterCityHomesUser]
 	TO [crm]
