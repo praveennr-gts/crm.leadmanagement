@@ -1,18 +1,15 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
-using Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Users;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.Common.Web;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Utilities;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Net;
-using System.Net.Http;
-using System.Text;
 using System.Threading.Tasks;
 using System.Web;
 using Agent = Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool.Agent;
@@ -39,6 +36,7 @@ namespace LeadManagement.ajax
 
 		public IAccountBL AccountBL { get; set; }
 		public IUserBL UserBL { get; set; }
+		public IWebRequester WebRequester { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -387,11 +385,11 @@ namespace LeadManagement.ajax
 			var adminToolAgent = AccountBL.PopulateAdminToolAgent(appUser);
 			var postData = JsonConvert.SerializeObject(adminToolAgent);
 
-			var result = await PostAsync(url, queryString, postData);
+			var result = await WebRequester.PostAsync(url, queryString, postData);
 			return result;
 		}
 
-		private static async Task<Agent> TryGetUserFromAffinityApi(string email)
+		private async Task<Agent> TryGetUserFromAffinityApi(string email)
 		{
 			if (string.IsNullOrWhiteSpace(email))
 			{
@@ -403,57 +401,10 @@ namespace LeadManagement.ajax
 			//var queryString = "emailAgent=" + email;
 			var queryString = "idAccountGroup=680&idAgent=2742485-3262782";
 
-			var result = await GetAsync(url, queryString);
+			var result = await WebRequester.GetAsync(url, queryString);
 			return !string.IsNullOrWhiteSpace(result)
 				? JsonConvert.DeserializeObject<Agent>(result)
 				: null;
-		}
-
-		private static async Task<string> PostAsync(string uri, string queryString, string data)
-		{
-			if (string.IsNullOrWhiteSpace(data))
-			{
-				return string.Empty;
-			}
-
-			var url = $"{uri}{queryString}";
-			var content = new StringContent(data, Encoding.UTF8, "application/json");
-
-			using (var client = new HttpClient())
-			{
-				var response = await client.PostAsync(url, content);
-				var result = response.Content.ReadAsStringAsync().Result;
-				return result;
-			}
-		}
-
-		private static async Task<string> GetAsync(string uri, string queryString)
-		{
-			var url = $"{uri}{queryString}";
-			var request = (HttpWebRequest)WebRequest.Create(url);
-			request.Method = "GET";
-			return await ReadResponseToEndAsync(request);
-		}
-
-		private static async Task<string> ReadResponseToEndAsync(HttpWebRequest request)
-		{
-			using (var responseAsync = await request.GetResponseAsync())
-			{
-				using (var responseStream = responseAsync.GetResponseStream())
-				{
-					if (responseStream != null)
-					{
-						using (var reader = new StreamReader(responseStream))
-						{
-							return await reader.ReadToEndAsync();
-						}
-					}
-					else
-					{
-						return string.Empty;
-					}
-				}
-			}
 		}
 
 		#endregion Affinity API - Admin Tool
