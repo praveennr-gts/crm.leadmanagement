@@ -901,7 +901,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return Mapper.Map<Entities.Account.Agent>(result);
 		}
 
-		public async Task<bool> SendEmailConfirmationNotification(ApplicationUser appUser, ConfigPaymentType paymentType)
+		public async Task<bool> SendEmailConfirmationNotification(ApplicationUser appUser,
+			ConfigPaymentType paymentType = null)
 		{
 			var userToken = CreateUserToken(appUser);
 
@@ -909,15 +910,19 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			appUser.Contexts = await _authorizationBL.GetApplicationUserContextsAsync(appUser.IdAppUser);
 			appUser.CurrentContext = appUser.Contexts.FirstOrDefault(ctx => ctx.IsDefault);
-			appUser.Website = await GetAccountWebsiteInfoAsync(appUser.CurrentContext?.IdAccountGroup ?? -1,
+			appUser.Website = await GetAccountWebsiteInfoAsync(
+				appUser.CurrentContext?.IdAccountGroup ?? -1,
 				appUser.CurrentContext?.IdAccount ?? -1);
 
 			var renderData = new Dictionary<string, object>
 			{
-				{"Message", new { appUser.Email }},
+				{"Message", new {appUser.Email}},
 				{"name", $"{appUser.FirstName} {appUser.LastName}"},
-				{"packageName", $"{paymentType.DisplayName}"},
-				{"emailConfirmationUrl", $"https://{appUser.Website.VelocityWebsiteUrl}/email_confirmation/{paymentType.PackageType}/{userToken}"}
+				{"packageName", $"{paymentType?.DisplayName ?? "Agent Profile"}"},
+				{
+					"emailConfirmationUrl",
+					$"https://{appUser.Website.VelocityWebsiteUrl}/email_confirmation/{paymentType?.PackageType ?? "Free"}/{userToken}"
+				}
 			};
 
 			var notificationData = new JSSerializer().Serialize(renderData);

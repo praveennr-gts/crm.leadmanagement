@@ -1036,19 +1036,7 @@ namespace LeadManagement.ajax
 
 					if (newAppUser != null && newAppUser.IdAppUser > 0)
 					{
-						var idPaymentType = ActionParameters.GetIntOrNull("IdPaymentType") ?? 1;
-						var paymentType = (await ConfigurationBL.GetPaymentTypesAsync()).FirstOrDefault(
-							p => p.IdPaymentType.Equals(idPaymentType));
-						if (paymentType == null)
-						{
-							return new ProcessActionResult
-							{
-								Status = false,
-								Message = "Error getting payment types."
-							};
-						}
-
-						notificationSent = await AccountBL.SendEmailConfirmationNotification(newAppUser, paymentType);
+						notificationSent = await AccountBL.SendEmailConfirmationNotification(newAppUser);
 					}
 
 					return new ProcessActionResult
@@ -1122,9 +1110,10 @@ namespace LeadManagement.ajax
 					};
 				}
 
+				/* Obsolete? */
 				case ResendVerificationEmail:
 				{
-					var notificationSent = await SendEmailConfirmationNotification(currentUser);
+					var notificationSent = await AccountBL.SendEmailConfirmationNotification(currentUser);
 					return new ProcessActionResult
 					{
 						Status = notificationSent,
@@ -1326,16 +1315,6 @@ namespace LeadManagement.ajax
 					throw new Exception($"Action implementation is missing for {action}.");
 				}
 			}
-		}
-
-		private async Task<bool> SendEmailConfirmationNotification(ApplicationUser currentUser)
-		{
-			const int idPaymentTypeFreeAccount = 1;
-			var paymentType = (await ConfigurationBL.GetPaymentTypesAsync()).FirstOrDefault(
-				p => p.IdPaymentType.Equals(idPaymentTypeFreeAccount));
-
-			var notificationSent = await AccountBL.SendEmailConfirmationNotification(currentUser, paymentType);
-			return notificationSent;
 		}
 
 		[SuppressMessage("Style", "IDE0037:Use inferred member name",

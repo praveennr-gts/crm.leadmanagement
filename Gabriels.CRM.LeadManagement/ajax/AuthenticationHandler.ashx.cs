@@ -9,6 +9,7 @@ using LeadManagement.Utilities;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 using System.Web;
@@ -265,8 +266,14 @@ namespace LeadManagement.ajax
 						return null;
 					}
 
+					var notificationSent = false;
+					if (user.IdAppUser > 0)
+					{
+						notificationSent = await AccountBL.SendEmailConfirmationNotification(user);
+					}
+
 					HttpContext.Current.Response.Redirect(
-						$"{AuthenticationManager.DefaultEmailConfirmationPage}", true);
+						$"{AuthenticationManager.DefaultLandingPage}", true);
 
 					return null;
 				}
@@ -314,7 +321,7 @@ namespace LeadManagement.ajax
 				case "TestAffinityAPI":
 				{
 					var currentUser = AuthenticationManager.CurrentUser;
-					//var adminToolAgent = await TryGetUserFromAffinityApi("ana@gabriels.net");
+					var adminToolAgent = await TryGetUserFromAffinityApi("ana@gabriels.net");
 					var adminToolAgentId = await CreateUserWithAffinityApi(currentUser);
 					return null;
 				}
@@ -397,14 +404,35 @@ namespace LeadManagement.ajax
 			}
 
 			var url = $"{LeadManagementHelper.AdminAPIUrl}/api/agent?";
-			// TODO: Mihai - remove this hard-codding when the API is working correctly
-			//var queryString = "emailAgent=" + email;
-			var queryString = "idAccountGroup=680&idAgent=2742485-3262782";
+			var queryString = $"emailAgent={email}";
+			
+			// TODO: Mihai - remove this hard-codding when the Affinity API is working correctly
+			queryString = "idAccountGroup=680&idAgent=2742485-3262782";
 
 			var result = await WebRequester.GetAsync(url, queryString);
-			return !string.IsNullOrWhiteSpace(result)
+			var agentAffinity = !string.IsNullOrWhiteSpace(result)
 				? JsonConvert.DeserializeObject<Agent>(result)
 				: null;
+
+			// TODO: Mihai - remove this hard-codding if when the Affinity API is working correctly
+			if (agentAffinity != null)
+			{
+				if (string.IsNullOrWhiteSpace(agentAffinity.IdAgent) ||
+				    string.Equals(agentAffinity.IdAgent, "0", StringComparison.InvariantCultureIgnoreCase))
+				{
+					agentAffinity.IdAgent = "2742485-3262782";
+				}
+				if (agentAffinity.IdAccountGroup == 0)
+				{ 
+					agentAffinity.IdAccountGroup = 680;
+				}
+				if (agentAffinity.IdAccount == 0)
+				{
+					agentAffinity.IdAccount = 1;
+				}
+			}
+
+			return agentAffinity;
 		}
 
 		#endregion Affinity API - Admin Tool
