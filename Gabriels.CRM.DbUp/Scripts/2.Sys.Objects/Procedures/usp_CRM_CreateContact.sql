@@ -111,6 +111,8 @@ BEGIN
 			,@IdCalendarEvent INT
 			,@IdCampaign INT
 
+		SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
+
 		SET @IdAppuser = (
 				SELECT TOP 1 IdAppuser
 				FROM vw_AppUser_AppUserContexts
@@ -1337,4 +1339,3 @@ GO
 GRANT EXEC
 	ON [dbo].[usp_CRM_CreateContact]
 	TO [crm]
-

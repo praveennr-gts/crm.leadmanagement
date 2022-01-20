@@ -29,6 +29,8 @@ BEGIN
 
 	DECLARE @IdEmailTemplate INT
 		,@AccountHierarchy NVARCHAR(200)
+		
+	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
 	SELECT @AccountHierarchy = AccountHierarchy
 	FROM Cache_ParentAccounts

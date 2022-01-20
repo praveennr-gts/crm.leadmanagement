@@ -52,6 +52,7 @@ BEGIN
 				ELSE 'N'
 				END AS ShouldSyncXcelerateToGoogle
 			,gb.GoogleSyncCalendarLastModifiedToken AS GoogleSyncLastModifiedToken
+			,k.IdAppUserContext
 		FROM [vw_AppUser_AppUserContexts] k WITH (NOLOCK)
 		INNER JOIN dbo.AppUser_GoogleSync gb WITH (NOLOCK) ON k.IdAppUser = gb.IdAppUser
 		WHERE gb.GoogleSyncEnabled = 1
@@ -91,6 +92,7 @@ BEGIN
 				ELSE 'N'
 				END AS ShouldSyncXcelerateToGoogle
 			,gb.GoogleSyncContactFolderLastModifiedToken AS 'GoogleSyncLastModifiedToken'
+			,k.IdAppUserContext
 		FROM [vw_AppUser_AppUserContexts] k WITH (NOLOCK)
 		INNER JOIN dbo.AppUser_GoogleSync gb WITH (NOLOCK) ON k.IdAppUser = gb.IdAppUser
 		WHERE gb.GoogleSyncEnabled = 1
@@ -117,6 +119,7 @@ BEGIN
 				ELSE gb.GmailLastSyncTimeStamp 
 				END AS 'GmailLastSyncTimeStamp'
 			,gb.GmailLastModifiedToken AS 'GoogleSyncLastModifiedToken'
+			,k.IdAppUserContext
 		FROM [vw_AppUser_AppUserContexts] k WITH (NOLOCK)
 		INNER JOIN dbo.AppUser_GoogleSync gb WITH (NOLOCK) ON k.IdAppUser = gb.IdAppUser
 		WHERE gb.GoogleSyncEnabled = 1

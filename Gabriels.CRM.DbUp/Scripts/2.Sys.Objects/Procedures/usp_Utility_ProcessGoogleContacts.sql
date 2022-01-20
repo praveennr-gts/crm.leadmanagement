@@ -191,7 +191,7 @@ BEGIN
 
 		UPDATE CT
 		SET CT.IdContactType = @IdContactType
-		FROM ContactTypes CT 
+		FROM ContactTypes CT
 		INNER JOIN Contact a ON CT.IdContact = a.IdContact
 		INNER JOIN @SyncGoogleContacts b ON a.IdContact = b.MatchedIdContact
 		WHERE b.Action = 'AddUpdate'
@@ -278,6 +278,18 @@ BEGIN
 			)
 		SELECT IdContact
 			,@IdContactType
+		FROM @SyncGoogleContactsInserted
+
+		INSERT INTO dbo.Lead (
+			IdWebsite
+			,IdContact
+			,IdUser
+			,IdLeadType
+			)
+		SELECT @IdWebsite
+			,IdContact
+			,0
+			,0
 		FROM @SyncGoogleContactsInserted
 
 		UPDATE a

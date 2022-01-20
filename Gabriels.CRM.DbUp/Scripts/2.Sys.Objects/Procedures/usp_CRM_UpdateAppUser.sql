@@ -191,32 +191,30 @@
 
 
 
-		IF EXISTS(SELECT 1 FROM AppUser_ProfileVideo WHERE IdAppUser = @IdAppUser)
+		IF EXISTS (
+				SELECT 1
+				FROM AppUser_ProfileVideo
+				WHERE IdAppUser = @IdAppUser
+		)
 		BEGIN
-
-			UPDATE AppUser_ProfileVideo
-				SET [IdLanguage] = b.[IdLanguage]
-					,[Title] = b.[Title]
-					,[PreviewImage] = b.[PreviewImage]
-					,[VideoUrl] = b.[VideoUrl]
-			FROM AppUser_ProfileVideo a
-				INNER JOIN @ProfileVideos b ON a.[IdAppUserProfileVideo] = b.[IdAppUserProfileVideo]
+			DELETE
+			FROM AppUser_ProfileVideo
 			WHERE IdAppUser = @IdAppUser
-
-			INSERT INTO AppUser_ProfileVideo(IdAppUser,[IdLanguage],[Title],[PreviewImage],[VideoUrl])
-				SELECT @IdAppUser,[IdLanguage],[Title],[PreviewImage],[VideoUrl]
-			FROM @ProfileVideos 
-			WHERE [IdAppUserProfileVideo] IS NULL OR [IdAppUserProfileVideo] < 1
-
 		END
-		ELSE
-		BEGIN
-		
-			INSERT INTO AppUser_ProfileVideo(IdAppUser,[IdLanguage],[Title],[PreviewImage],[VideoUrl])
-				SELECT @IdAppUser,[IdLanguage],[Title],[PreviewImage],[VideoUrl]
-			FROM @ProfileVideos
 
-		END
+		INSERT INTO AppUser_ProfileVideo (
+			IdAppUser
+			,[IdLanguage]
+			,[Title]
+			,[PreviewImage]
+			,[VideoUrl]
+			)
+		SELECT @IdAppUser
+			,[IdLanguage]
+			,[Title]
+			,[PreviewImage]
+			,[VideoUrl]
+		FROM @ProfileVideos
 		
 		
 
@@ -304,62 +302,62 @@
 				SET GoogleSyncEnabled = ISNULL(@GoogleSyncEnabled, GoogleSyncEnabled)
 					,GoogleSyncRefreshToken = CASE 
 						WHEN @GoogleSyncEnabled = 0
-							THEN NULL
+							THEN GoogleSyncRefreshToken
 						ELSE ISNULL(@GoogleSyncRefreshToken, GoogleSyncRefreshToken)
 						END
 					,GoogleSyncAccessToken = CASE 
 						WHEN @GoogleSyncEnabled = 0
-							THEN NULL
+							THEN GoogleSyncAccessToken
 						ELSE ISNULL(@GoogleSyncAccessToken, GoogleSyncAccessToken)
 						END
 					,GoogleSyncExpirationDate = CASE 
 						WHEN @GoogleSyncEnabled = 0
-							THEN NULL
+							THEN GoogleSyncExpirationDate
 						ELSE ISNULL(@GoogleSyncExpirationDate, GoogleSyncExpirationDate)
 						END
 					,GoogleSyncIdCalendar = CASE 
 						WHEN @GoogleSyncEnabled = 0
-							THEN NULL
+							THEN GoogleSyncIdCalendar
 						ELSE ISNULL(@GoogleSyncIdCalendar, GoogleSyncIdCalendar)
 						END
 					,GoogleSyncCalendarLastModifiedToken = CASE 
 						WHEN @GoogleSyncEnabled = 0
-							THEN NULL
+							THEN GoogleSyncCalendarLastModifiedToken
 						ELSE ISNULL(@GoogleSyncCalendarLastModifiedToken, GoogleSyncCalendarLastModifiedToken)
 						END
 					,GoogleSyncCalendarLastSyncTimeStamp = CASE 
 						WHEN @GoogleSyncEnabled = 0
-							THEN NULL
+							THEN GoogleSyncCalendarLastSyncTimeStamp
 						ELSE ISNULL(CASE WHEN ISNULL(@GoogleSyncCalendarLastSyncTimeStamp,'')<>'' THEN GETDATE() END, GoogleSyncCalendarLastSyncTimeStamp)
 						END
 					,GoogleSyncContactFolderLastModifiedToken = CASE 
 						WHEN @GoogleSyncEnabled = 0
-							THEN NULL
+							THEN GoogleSyncContactFolderLastModifiedToken
 						ELSE ISNULL(@GoogleSyncContactsLastModifiedToken, GoogleSyncContactFolderLastModifiedToken)
 						END
 					,GoogleSyncContactsLastSyncTimeStamp = CASE 
 						WHEN @GoogleSyncEnabled = 0
-							THEN NULL
+							THEN GoogleSyncContactsLastSyncTimeStamp
 						ELSE ISNULL(CASE WHEN ISNULL(@GoogleSyncContactsLastSyncTimeStamp,'')<>'' THEN GETDATE() END, GoogleSyncContactsLastSyncTimeStamp)
 						END
 					,GoogleSyncIdContactFolder = CASE 
 						WHEN @GoogleSyncEnabled = 0
-							THEN NULL
+							THEN GoogleSyncIdContactFolder
 						ELSE ISNULL(@GoogleSyncIdContactFolder, GoogleSyncIdContactFolder)
 						END
 					,DateCreated = CASE 
 						WHEN @GoogleSyncEnabled = 0
-							THEN NULL
+							THEN DateCreated
 						ELSE ISNULL(@GoogleSyncEnabledStartDate, DateCreated)
 						END
 					,GmailLastModifiedToken = CASE 
 						WHEN @GoogleSyncEnabled = 0
-							THEN NULL
+							THEN GmailLastModifiedToken
 						ELSE ISNULL(@GmailLastModifiedToken, GmailLastModifiedToken)
 						END
 					,GmailLastSyncTimeStamp = CASE 
 						WHEN @GoogleSyncEnabled = 0
-							THEN NULL
+							THEN GmailLastSyncTimeStamp
 						ELSE ISNULL(CASE WHEN ISNULL(@GmailLastSyncTimeStamp,'')<>'' THEN GETDATE() END, GmailLastSyncTimeStamp)
 						END
 				WHERE IdAppUser = @IdAppUser
