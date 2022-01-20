@@ -338,17 +338,21 @@ namespace LeadManagement.ajax
 				{
 					var idAgent = await CreateUserWithAffinityApi(currentUser);
 
-					// check if now it's working correctly
-					user = await TryGetUserFromAffinityApi(currentUser.Email);
-					if (user == null)
+					// check if the idAgent was returned correctly
+					if (string.IsNullOrWhiteSpace(idAgent))
 					{
 						throw new Exception("User was not created successfully in Affinity.");
 					}
-				}
 
-				// update current user with Affinity data
-				await AccountBL.UpdateDataLinkForRegisteredUser(currentUser.IdAppUser, user.IdAgent,
-					user.IdAccountGroup, user.IdAccount);
+					// update current user with Affinity data
+					await AccountBL.UpdateDataLinkForRegisteredUser(currentUser.IdAppUser, idAgent, 680, 1);
+				}
+				else
+				{
+					// update current user with Affinity data
+					await AccountBL.UpdateDataLinkForRegisteredUser(currentUser.IdAppUser, user.IdAgent,
+						user.IdAccountGroup, user.IdAccount);
+				}
 
 				return new ProcessActionResult
 				{
