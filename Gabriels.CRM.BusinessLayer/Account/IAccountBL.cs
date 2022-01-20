@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool;
+using Agent = Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool.Agent;
 
 namespace Gabriels.CRM.BusinessLayer.Account
 {
@@ -28,9 +29,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<Website> GetAccountWebsiteInfoAsync(int idAccountGroup, int idAccount);
 
-		Task<Agent> GetAgentByIdAppUserContextAsync(int idAppUserContext);
+		Task<Entities.Account.Agent> GetAgentByIdAppUserContextAsync(int idAppUserContext);
 
-		Task<Agent> GetAgentInfoByIdListingAndIdAppUserAsync(string idListing);
+		Task<Entities.Account.Agent> GetAgentInfoByIdListingAndIdAppUserAsync(string idListing);
 
 		bool IsAccountDataMatchedByCurrentContext(int idAccountGroup, int idAccount, string idAgents);
 
@@ -66,42 +67,42 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<IEnumerable<ApplicationUser>> GetApplicationUsersByIdsAsync(IEnumerable<int> idAppUsers);
 
-		Task<Tuple<IEnumerable<Agent>, int>> GetAgentsByTeamAsync(string idTeam, string searchTerm, int? maxNoOfAgents);
-		Task<IEnumerable<Agent>> GetAgentsByTeamLeaderAsync(string searchTerm, int maxNoOfAgents);
+		Task<Tuple<IEnumerable<Entities.Account.Agent>, int>> GetAgentsByTeamAsync(string idTeam, string searchTerm, int? maxNoOfAgents);
+		Task<IEnumerable<Entities.Account.Agent>> GetAgentsByTeamLeaderAsync(string searchTerm, int maxNoOfAgents);
 
-		Task<Tuple<IEnumerable<Agent>, int>> GetAgentsByAccountDataAsync(int idAccount, string searchTerm,
+		Task<Tuple<IEnumerable<Entities.Account.Agent>, int>> GetAgentsByAccountDataAsync(int idAccount, string searchTerm,
 			int? maxNoOfAgents);
 
-		Task<Tuple<IEnumerable<Agent>, int>> GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(int idAccount,
+		Task<Tuple<IEnumerable<Entities.Account.Agent>, int>> GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(int idAccount,
 			string idAgent, string searchTerm, int maxNoOfAgents);
 
-		Task<Tuple<IEnumerable<Agent>, int>> GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(int idAccount,
+		Task<Tuple<IEnumerable<Entities.Account.Agent>, int>> GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(int idAccount,
 			string searchTerm, int maxNoOfAgents);
 
-		Task<IEnumerable<Agent>> GetAgentsBySearchTermAsync(string searchTerm, int count, bool includeAgentsWithoutUserAccounts);
+		Task<IEnumerable<Entities.Account.Agent>> GetAgentsBySearchTermAsync(string searchTerm, int count, bool includeAgentsWithoutUserAccounts);
 
-		Task<IEnumerable<Agent>> GetCompanyAgentsBySearchTermAsync(string searchTerm, int count, bool includeAgentsWithoutUserAccounts);
+		Task<IEnumerable<Entities.Account.Agent>> GetCompanyAgentsBySearchTermAsync(string searchTerm, int count, bool includeAgentsWithoutUserAccounts);
 
-		Task<IEnumerable<Agent>> GetAgentsByIdRegionAsync(int idRegion, string searchTerm, int count);
+		Task<IEnumerable<Entities.Account.Agent>> GetAgentsByIdRegionAsync(int idRegion, string searchTerm, int count);
 
-		Task<IEnumerable<Agent>> GetAgentsByIdRoleAsync(int idRole, string searchTerm, int count);
+		Task<IEnumerable<Entities.Account.Agent>> GetAgentsByIdRoleAsync(int idRole, string searchTerm, int count);
 
-		Task<IEnumerable<Agent>> GetAgentsDetailsByIdsAsync(IEnumerable<StringValue> idAgents);
+		Task<IEnumerable<Entities.Account.Agent>> GetAgentsDetailsByIdsAsync(IEnumerable<StringValue> idAgents);
 
 		Task<Dictionary<string, string>> GetBulkAgentEmailByIdAgentAsync(List<string> idAgents);
 
 		Task<string> GetAgentEmailByIdAgentAsync(string idAgent);
 
-		Task<IEnumerable<Agent>> GetAgentsForReportFilterAsync(string searchTerm, int count);
+		Task<IEnumerable<Entities.Account.Agent>> GetAgentsForReportFilterAsync(string searchTerm, int count);
 
-		Task<Tuple<IEnumerable<Agent>, int>> GetDEClearingCenterUsersAsync(string searchTerm, int? maxNoOfAgents);
+		Task<Tuple<IEnumerable<Entities.Account.Agent>, int>> GetDEClearingCenterUsersAsync(string searchTerm, int? maxNoOfAgents);
 
-		Task<Tuple<IEnumerable<Agent>, int>> GetDECityRealtyUsersAsync(string searchTerm, int? maxNoOfAgents);
+		Task<Tuple<IEnumerable<Entities.Account.Agent>, int>> GetDECityRealtyUsersAsync(string searchTerm, int? maxNoOfAgents);
 
-		Task<Tuple<IEnumerable<Agent>, int>> GetDECityRealtyAndClearingCenterUsersAsync(string searchTerm,
+		Task<Tuple<IEnumerable<Entities.Account.Agent>, int>> GetDECityRealtyAndClearingCenterUsersAsync(string searchTerm,
 			int? maxNoOfAgents);
 
-		Task<IEnumerable<Agent>> GetTeamMembersByIdAppUserForListingsAsync();
+		Task<IEnumerable<Entities.Account.Agent>> GetTeamMembersByIdAppUserForListingsAsync();
 
 		bool IsValidExchangeServerAccount(string server, string login, string password, string ewsDefaultUrl);
 
@@ -148,7 +149,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		Task<Dictionary<string, object>> GetRenderContextAsync();
 		Task<SSOCredentials> GetSSOLoginCredentialsAsync(SSOProvider ssoProvider);
 		
-		Task<Agent> GetAgentByIdMLSOrEmailAsync(string idMLS, string email);
+		Task<Entities.Account.Agent> GetAgentByIdMLSOrEmailAsync(string idMLS, string email);
 
 		Task<bool> SendEmailConfirmationNotification(ApplicationUser appUser, ConfigPaymentType idPaymentType);
 
@@ -163,6 +164,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		Task<bool> UpdateDataLinkForRegisteredUser(int idAppUser, string idAgent, 
 			int idAccountGroup, int idAccount);
 
-		AdminToolAgent PopulateAdminToolAgent(ApplicationUser appUser);
+		Agent PopulateAdminToolAgent(ApplicationUser appUser);
 	}
 }

@@ -1,6 +1,6 @@
 ﻿namespace Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool
 {
-	public class AdminToolContactInfo
+	public class ContactInfo
 	{
 		public string PrimaryEmail { get; set; }
 

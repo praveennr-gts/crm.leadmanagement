@@ -1,6 +1,6 @@
 ﻿namespace Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool
 {
-	public class AdminToolVideo
+	public class Video
 	{
 		public string Language { get; set; }
 		

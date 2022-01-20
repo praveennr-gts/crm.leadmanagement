@@ -1,6 +1,6 @@
 ﻿namespace Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool
 {
-	public class AdminToolSupercedeFlags
+	public class SupercedeFlags
 	{
 		public bool SupercedeAgentInfo { get; set; }
 		

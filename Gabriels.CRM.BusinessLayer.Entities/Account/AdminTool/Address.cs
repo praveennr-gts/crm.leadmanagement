@@ -1,6 +1,6 @@
 ﻿namespace Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool
 {
-	public class AdminToolAddress
+	public class Address
 	{
 		public string Address1 { get; set; }
 		

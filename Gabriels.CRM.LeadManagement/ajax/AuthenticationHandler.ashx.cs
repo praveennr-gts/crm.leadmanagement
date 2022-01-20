@@ -15,6 +15,7 @@ using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 using System.Web;
+using Agent = Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool.Agent;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.ajax
@@ -390,7 +391,7 @@ namespace LeadManagement.ajax
 			return result;
 		}
 
-		private static async Task<AdminToolAgent> TryGetUserFromAffinityApi(string email)
+		private static async Task<Agent> TryGetUserFromAffinityApi(string email)
 		{
 			if (string.IsNullOrWhiteSpace(email))
 			{
@@ -404,7 +405,7 @@ namespace LeadManagement.ajax
 
 			var result = await GetAsync(url, queryString);
 			return !string.IsNullOrWhiteSpace(result)
-				? JsonConvert.DeserializeObject<AdminToolAgent>(result)
+				? JsonConvert.DeserializeObject<Agent>(result)
 				: null;
 		}
 

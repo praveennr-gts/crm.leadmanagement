@@ -1,6 +1,6 @@
 ﻿namespace Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool
 {
-	public class AdminToolSocialMedia
+	public class SocialMedia
 	{
 		public string Website { get; set; }
 		
