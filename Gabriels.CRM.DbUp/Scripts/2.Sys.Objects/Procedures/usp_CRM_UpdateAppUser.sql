@@ -302,62 +302,62 @@
 				SET GoogleSyncEnabled = ISNULL(@GoogleSyncEnabled, GoogleSyncEnabled)
 					,GoogleSyncRefreshToken = CASE 
 						WHEN @GoogleSyncEnabled = 0
-							THEN NULL
+							THEN GoogleSyncRefreshToken
 						ELSE ISNULL(@GoogleSyncRefreshToken, GoogleSyncRefreshToken)
 						END
 					,GoogleSyncAccessToken = CASE 
 						WHEN @GoogleSyncEnabled = 0
-							THEN NULL
+							THEN GoogleSyncAccessToken
 						ELSE ISNULL(@GoogleSyncAccessToken, GoogleSyncAccessToken)
 						END
 					,GoogleSyncExpirationDate = CASE 
 						WHEN @GoogleSyncEnabled = 0
-							THEN NULL
+							THEN GoogleSyncExpirationDate
 						ELSE ISNULL(@GoogleSyncExpirationDate, GoogleSyncExpirationDate)
 						END
 					,GoogleSyncIdCalendar = CASE 
 						WHEN @GoogleSyncEnabled = 0
-							THEN NULL
+							THEN GoogleSyncIdCalendar
 						ELSE ISNULL(@GoogleSyncIdCalendar, GoogleSyncIdCalendar)
 						END
 					,GoogleSyncCalendarLastModifiedToken = CASE 
 						WHEN @GoogleSyncEnabled = 0
-							THEN NULL
+							THEN GoogleSyncCalendarLastModifiedToken
 						ELSE ISNULL(@GoogleSyncCalendarLastModifiedToken, GoogleSyncCalendarLastModifiedToken)
 						END
 					,GoogleSyncCalendarLastSyncTimeStamp = CASE 
 						WHEN @GoogleSyncEnabled = 0
-							THEN NULL
+							THEN GoogleSyncCalendarLastSyncTimeStamp
 						ELSE ISNULL(CASE WHEN ISNULL(@GoogleSyncCalendarLastSyncTimeStamp,'')<>'' THEN GETDATE() END, GoogleSyncCalendarLastSyncTimeStamp)
 						END
 					,GoogleSyncContactFolderLastModifiedToken = CASE 
 						WHEN @GoogleSyncEnabled = 0
-							THEN NULL
+							THEN GoogleSyncContactFolderLastModifiedToken
 						ELSE ISNULL(@GoogleSyncContactsLastModifiedToken, GoogleSyncContactFolderLastModifiedToken)
 						END
 					,GoogleSyncContactsLastSyncTimeStamp = CASE 
 						WHEN @GoogleSyncEnabled = 0
-							THEN NULL
+							THEN GoogleSyncContactsLastSyncTimeStamp
 						ELSE ISNULL(CASE WHEN ISNULL(@GoogleSyncContactsLastSyncTimeStamp,'')<>'' THEN GETDATE() END, GoogleSyncContactsLastSyncTimeStamp)
 						END
 					,GoogleSyncIdContactFolder = CASE 
 						WHEN @GoogleSyncEnabled = 0
-							THEN NULL
+							THEN GoogleSyncIdContactFolder
 						ELSE ISNULL(@GoogleSyncIdContactFolder, GoogleSyncIdContactFolder)
 						END
 					,DateCreated = CASE 
 						WHEN @GoogleSyncEnabled = 0
-							THEN NULL
+							THEN DateCreated
 						ELSE ISNULL(@GoogleSyncEnabledStartDate, DateCreated)
 						END
 					,GmailLastModifiedToken = CASE 
 						WHEN @GoogleSyncEnabled = 0
-							THEN NULL
+							THEN GmailLastModifiedToken
 						ELSE ISNULL(@GmailLastModifiedToken, GmailLastModifiedToken)
 						END
 					,GmailLastSyncTimeStamp = CASE 
 						WHEN @GoogleSyncEnabled = 0
-							THEN NULL
+							THEN GmailLastSyncTimeStamp
 						ELSE ISNULL(CASE WHEN ISNULL(@GmailLastSyncTimeStamp,'')<>'' THEN GETDATE() END, GmailLastSyncTimeStamp)
 						END
 				WHERE IdAppUser = @IdAppUser
