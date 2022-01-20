@@ -8,7 +8,7 @@ GO
 CREATE
 	OR
 
-ALTER PROCEDURE usp_usp_CRM_UpdateAppUser_CloseDataLinkModal @IdAppUser INT
+ALTER PROCEDURE usp_CRM_UpdateAppUser_CloseDataLinkModal @IdAppUser INT
 	
 AS
 BEGIN
@@ -32,5 +32,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_usp_CRM_UpdateAppUser_CloseDataLinkModal
+	ON [dbo].usp_CRM_UpdateAppUser_CloseDataLinkModal
 	TO [crm]

@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_ProcessNotificationEmail] @IdNotificationType INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_Utility_ProcessNotificationEmail] @IdNotificationType INT
 AS
 BEGIN
 	DECLARE @LastExecutedTime DATETIME
@@ -530,6 +533,7 @@ BEGIN
 			AND (
 				d.IdWebsite = h.IdWebsite
 				OR d.IdWebsite = h.ClientIdWebSite
+				OR d.IdAccountGroup = 680
 				)
 		LEFT JOIN dbo.Configuration_AccountGroupCRMUrlAssociation u WITH (NOLOCK) ON (
 				u.IdAccount = c.IdAccount
@@ -893,6 +897,7 @@ BEGIN
 			,9
 			,14
 			,15
+			,30
 			)
 	BEGIN
 		DECLARE @NotificationType_Users TABLE (
@@ -1302,43 +1307,43 @@ BEGIN
 			,Address2 NVARCHAR(500)
 			,AgentName NVARCHAR(500)
 			)
-			
-			INSERT INTO @NotificationType_16 (
+
+		INSERT INTO @NotificationType_16 (
 			AgentFirstName
-			,AgentEmail 
+			,AgentEmail
 			,ListingAddress
 			,TemplateHeaderLogo
 			,TemplateHeaderLogoDark
-			,PropertyWebsiteLink 
-			,Subject 
-			,IdNotificationType 
-			,NotificationData 
+			,PropertyWebsiteLink
+			,Subject
+			,IdNotificationType
+			,NotificationData
 			,Comments
-			,IdNotificationEmail 
-			,IdAccountGroup 
-			,IdAccount 
+			,IdNotificationEmail
+			,IdAccountGroup
+			,IdAccount
 			,OfficeName
 			,Address1
 			,Address2
 			,AgentName
 			)
-			SELECT AgentFirstName = dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'AgentName')
-			,AgentEmail = dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'AgentEmail')
-			,ListingAddress = REPLACE(ISNULL(ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingAddress'),'') +', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingCity'),'') +', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingState'),'') +', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingZip'),'') +', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingCountry'),''),''),', ,',',')
-			,TemplateHeaderLogo = 'https:'+dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'TemplateHeaderLogo')
-			,TemplateHeaderLogoDark = 'https:'+REPLACE(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'TemplateHeaderLogo'), '/bright/', '/dark/')
-			,PropertyWebsiteLink = 'https:'+dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ClientURL')+dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'IdListing')+'?referer=mylistingmanager&action=showpropertywebsite'
-			,Subject = 'New listing'+' - '+REPLACE(ISNULL(ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingAddress'),'') +', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingCity'),'') +', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingState'),'') +', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingZip'),'') +', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'ListingCountry'),''),''),', ,',',')
+		SELECT AgentFirstName = dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentName')
+			,AgentEmail = dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentEmail')
+			,ListingAddress = REPLACE(ISNULL(ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingAddress'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingCity'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingState'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingZip'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingCountry'), ''), ''), ', ,', ',')
+			,TemplateHeaderLogo = 'https:' + dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'TemplateHeaderLogo')
+			,TemplateHeaderLogoDark = 'https:' + REPLACE(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'TemplateHeaderLogo'), '/bright/', '/dark/')
+			,PropertyWebsiteLink = 'https:' + dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ClientURL') + dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'IdListing') + '?referer=mylistingmanager&action=showpropertywebsite'
+			,Subject = 'New listing' + ' - ' + REPLACE(ISNULL(ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingAddress'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingCity'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingState'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingZip'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingCountry'), ''), ''), ', ,', ',')
 			,a.IdNotificationType
 			,a.NotificationData
 			,a.Comments
 			,a.IdNotificationEmail
-			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'IdAccountgroup') AS IdAccountGroup
-			,dbo.udf_CRM_GetPrimaryAccount(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'IdAccountgroup'), dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'IdAccount')) AS IdAccount
-			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'OfficeName')
-			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'AgentAddress1')
-			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'AgentAddress2')
-			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData,'AgentFullName')
+			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'IdAccountgroup') AS IdAccountGroup
+			,dbo.udf_CRM_GetPrimaryAccount(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'IdAccountgroup'), dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'IdAccount')) AS IdAccount
+			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'OfficeName')
+			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentAddress1')
+			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentAddress2')
+			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentFullName')
 		FROM Queue_EmailNotification a
 		WHERE a.IdNotificationType = @IdNotificationType
 			AND a.ProcessStatus = (
@@ -1354,11 +1359,10 @@ BEGIN
 
 		SELECT *
 		FROM @NotificationType_16
-
 	END
-
 END
 GO
+
 GRANT EXEC
 	ON [usp_Utility_ProcessNotificationEmail]
 	TO CRM
