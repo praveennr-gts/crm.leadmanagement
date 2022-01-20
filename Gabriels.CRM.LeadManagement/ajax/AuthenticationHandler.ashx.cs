@@ -9,7 +9,6 @@ using LeadManagement.Utilities;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 using System.Web;
@@ -339,7 +338,13 @@ namespace LeadManagement.ajax
 		{
 			try
 			{
-				var user = await TryGetUserFromAffinityApi(currentUser.Email);
+				// TODO: Mihai - remove this hard-codding when the Affinity API is working correctly; uncomment the code below
+				var user = !string.IsNullOrWhiteSpace(currentUser.Email)
+					? await AccountBL.GetAgentByIdMLSOrEmailAsync(null, currentUser.Email)
+					: null;
+
+				//var user = await TryGetUserFromAffinityApi(currentUser.Email);
+
 				if (user == null)
 				{
 					var idAgent = await CreateUserWithAffinityApi(currentUser);
@@ -405,32 +410,11 @@ namespace LeadManagement.ajax
 
 			var url = $"{LeadManagementHelper.AdminAPIUrl}/api/agent?";
 			var queryString = $"emailAgent={email}";
-			
-			// TODO: Mihai - remove this hard-codding when the Affinity API is working correctly
-			queryString = "idAccountGroup=680&idAgent=2742485-3262782";
 
 			var result = await WebRequester.GetAsync(url, queryString);
 			var agentAffinity = !string.IsNullOrWhiteSpace(result)
 				? JsonConvert.DeserializeObject<Agent>(result)
 				: null;
-
-			// TODO: Mihai - remove this hard-codding if when the Affinity API is working correctly
-			if (agentAffinity != null)
-			{
-				if (string.IsNullOrWhiteSpace(agentAffinity.IdAgent) ||
-				    string.Equals(agentAffinity.IdAgent, "0", StringComparison.InvariantCultureIgnoreCase))
-				{
-					agentAffinity.IdAgent = "2742485-3262782";
-				}
-				if (agentAffinity.IdAccountGroup == 0)
-				{ 
-					agentAffinity.IdAccountGroup = 680;
-				}
-				if (agentAffinity.IdAccount == 0)
-				{
-					agentAffinity.IdAccount = 1;
-				}
-			}
 
 			return agentAffinity;
 		}
