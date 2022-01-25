@@ -25,7 +25,7 @@ BEGIN
 		AND RoleName = 'Agent - Marketing'
 
 	SET @LeadIdRole = (
-			SELECT DISTINCT d.IdRole
+			SELECT DISTINCT TOP 1 d.IdRole
 			FROM Contact a WITH (NOLOCK)
 			INNER JOIN Lead b WITH (NOLOCK) ON a.Idcontact = b.Idcontact
 			INNER JOIN vw_AppUser_AppUserContexts c WITH (NOLOCK) ON a.IdAgent = c.IdAgent
