@@ -263,7 +263,7 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 						typeof(OAuthSyncConfiguration));
 				default:
 					return (OAuthSyncConfiguration)LeadManagementHelper.Deserialize(
-						await ConfigurationBL.GetOffice365SyncConfigurationAsync(),
+						await ConfigurationBL.GetOffice365SyncConfigurationAsync(null),
 						typeof(OAuthSyncConfiguration));
 			}
 		}
