@@ -6,7 +6,7 @@ IF NOT EXISTS (
 	INSERT INTO UINotificationType (
 		UINotificationName
 		)
-	SELECT 'Data Link Notification'
+	SELECT 'Data Link Not Completed Notification'
 
 IF NOT EXISTS (
 		SELECT TOP 1 1
@@ -24,7 +24,7 @@ IF NOT EXISTS (
 		,IsRegistrationNotification
 		)
 	SELECT 4
-		,'Data Link Notification'
+		,'Data Link Not Completed Notification'
 		,'{"Message":"Complete Data Link to load listing","isLink":false,"className":"false","urlData":false}'
 		,680
 		,0
