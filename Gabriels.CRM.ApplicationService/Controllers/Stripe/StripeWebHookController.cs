@@ -47,7 +47,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 
 						break;
 					}
-					case Events.PaymentIntentPaymentFailed:
+					case Events.ChargeFailed:
 					{
 						break;
 					}
@@ -55,7 +55,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					{
 						break;
 					}
-					case Events.ChargeFailed:
+					case Events.PaymentIntentPaymentFailed:
 					{
 						break;
 					}
@@ -77,9 +77,33 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					default:
 					{
 						// Unexpected event type
-						Logger.Error($"Stripe WebHook Error :: Unhandled event type: {stripeEvent.Type}");
+						Logger.Info($"Stripe WebHook Error :: Unhandled event type: {stripeEvent.Type}");
 						break;
-					}
+						/* Logged so far:
+						balance.available
+						charge.succeeded
+						checkout.session.completed
+						checkout.session.expired
+						customer.created
+						customer.subscription.created
+						customer.subscription.deleted
+						customer.updated
+						invoice.created
+						invoice.finalized
+						invoice.paid
+						invoice.payment_succeeded
+						invoice.upcoming
+						invoice.updated
+						payment_intent.canceled
+						payment_intent.created
+						payout.created
+						payout.paid
+						plan.created
+						price.created
+						product.updated
+						reporting.report_type.updated
+						*/
+						}
 				}
 
 				return Request.CreateResponse(HttpStatusCode.OK, "everything ok");

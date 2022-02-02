@@ -92,7 +92,10 @@ namespace LeadManagement
 						uriString = $"{siteSettings.EmailServiceUrl}/{pMethod}?IdAppUser={curLoginUser.IdAppUser}&Token={curLoginUser.Token}&IdAppUserContext={curLoginUser.CurrentContext.IdAppUserContext}&";
 						break;
 					case "adminapi":
-						uriString = $"{LeadManagementHelper.AdminAPIUrl}/{pMethod}?";
+						uriString = string.Empty;
+						// TODO: Mihai - this shouldn't be called from FE anymore - after they clean up
+						// Clean-up after confirmation.
+						// uriString = $"{LeadManagementHelper.AdminAPIUrl}/{pMethod}?";
 						break;
 					default:
 						throw new Exception("Wrong Service Parameter");
