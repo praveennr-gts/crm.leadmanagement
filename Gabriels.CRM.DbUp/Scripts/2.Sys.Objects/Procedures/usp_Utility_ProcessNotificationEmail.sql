@@ -894,6 +894,7 @@ BEGIN
 			,9
 			,14
 			,15
+			,31
 			)
 	BEGIN
 		DECLARE @NotificationType_Users TABLE (
