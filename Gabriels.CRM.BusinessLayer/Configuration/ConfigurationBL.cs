@@ -450,10 +450,14 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return await _configurationDAL.GetMenuLinksAsync(user.CurrentContext.AccountHierarchy);
 		}
 
-		public async Task<string> GetOffice365SyncConfigurationAsync()
+		public async Task<string> GetOffice365SyncConfigurationAsync(int? idWebsite)
 		{
-			var user = _applicationUserProvider.GetApplicationUser();
-			return await _configurationDAL.GetOffice365SyncConfigurationAsync(user.Website.IdWebsite);
+			if (idWebsite == null)
+			{
+				var user = _applicationUserProvider.GetApplicationUser();
+				idWebsite = user.Website.IdWebsite;
+			}
+			return await _configurationDAL.GetOffice365SyncConfigurationAsync((int) idWebsite);
 		}
 
 		public async Task<string> GetGoogleSyncConfigurationAsync()

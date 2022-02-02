@@ -609,6 +609,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				{ "emails.email", contact.Email},
 				{ "firstName", contact.FirstName},
 				{ "lastName", contact.LastName},
+				{ "account", accountHierarchy}
 			};
 
 			var idAgent = contact.IdAgent;

@@ -101,7 +101,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		Task<string> GetMenuLinksAsync();
 
-		Task<string> GetOffice365SyncConfigurationAsync();
+		Task<string> GetOffice365SyncConfigurationAsync(int? idWebsite);
 
 		Task<string> GetGoogleSyncConfigurationAsync();
 
