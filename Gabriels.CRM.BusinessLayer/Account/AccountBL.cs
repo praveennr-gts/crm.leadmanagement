@@ -231,11 +231,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			    Convert.ToBoolean(user.Configuration.Current["enableSesVerification"]))
 			{
 				var myActiveSubscriptions = await _userDAL.GetMyActiveSubscriptionsAsync(user.IdAppUser);
-				var hasNonFreeNonFullVelocitySubscription = myActiveSubscriptions.Select(
-						activeSubscription => activeSubscription.IdPaymentType != (int) PaymentType.Free &&
-						                      activeSubscription.IdPaymentType != (int) PaymentType.FullVelocity)
+				var nonFullVelocitySubscription = myActiveSubscriptions.Select(
+						activeSubscription => activeSubscription.IdPaymentType != (int) PaymentType.FullVelocity)
 					.ToList().Any();
-				if (hasNonFreeNonFullVelocitySubscription)
+				if (nonFullVelocitySubscription)
 				{
 					await SendNewEmailConfirmationNotification(user, primaryEmail);
 				}

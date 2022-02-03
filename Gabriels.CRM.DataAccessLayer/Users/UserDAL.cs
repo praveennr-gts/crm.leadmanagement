@@ -64,9 +64,7 @@ namespace Gabriels.CRM.DataAccessLayer.Users
 		{
 			return await QueryFirstOrDefaultAsync<int>("usp_CRM_MarkPrimaryEmailAsVerified", new
 			{
-				IdAppUserContext = idAppUserContext, 
-				PrimaryEmail = string.Empty,
-				IsEmailVerified = true
+				IdAppUserContext = idAppUserContext
 			});
 		}
 	}
