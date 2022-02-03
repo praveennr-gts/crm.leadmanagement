@@ -1,5 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account;
-using Gabriels.CRM.BusinessLayer.EnviromentVariables;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.ModuleContainer;
 using System;
 using System.Globalization;
@@ -23,8 +23,8 @@ namespace Gabriels.CRM.ExchangeWebServicesSync.OAuth
 
 		public static async Task<string> GetAccessToken(string refreshToken, AppUser appUser)
 		{
-			var _enviromentVariablesBL = Container.Resolve<IEnviromentVariablesBL>();
-			var oauthSyncConfiguration = JavascriptDeserialize<OAuthSyncConfiguration>(await _enviromentVariablesBL.GetEnvironmentVariableAsync(Office365SyncConfigurationVariableName));
+			var _configurationBL = Container.Resolve<IConfigurationBL>();
+			var oauthSyncConfiguration = JavascriptDeserialize<OAuthSyncConfiguration>(await _configurationBL.GetOffice365SyncConfigurationAsync(appUser.IdWebsite));
 			var _accountBL = Container.Resolve<IAccountBL>();
 
 			HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create(oauthSyncConfiguration.token_uri);
