@@ -1,0 +1,24 @@
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'AppUser'
+			AND COLUMN_NAME = 'ExistingSESVerifiedEmail'
+		)
+BEGIN
+	ALTER TABLE AppUser ADD ExistingSESVerifiedEmail VARCHAR(500)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'AppUser_PrimaryEmail_Update_Log'
+		)
+BEGIN
+	CREATE TABLE AppUser_PrimaryEmail_Update_Log (
+		IdAppUser INT
+		,ExistingPrimaryEmail VARCHAR(500)
+		,NewPrimaryEmail VARCHAR(500)
+		,DateUpdated DATETIME DEFAULT(GETDATE())
+		)
+END
