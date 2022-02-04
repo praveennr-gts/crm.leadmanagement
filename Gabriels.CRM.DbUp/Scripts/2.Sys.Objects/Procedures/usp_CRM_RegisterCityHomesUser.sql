@@ -3,11 +3,11 @@ GO
 
 SET QUOTED_IDENTIFIER ON
 GO
----EXEC [usp_CRM_RegisterCityHomesUser_flow] @Name='city DB',@Email='citydb@gmail.com',@Password='test',@Phone='1234567890',@PrimaryServiceArea='county'
+---EXEC [usp_CRM_RegisterCityHomesUser] @Name='city DB',@Email='citydb@gmail.com',@Password='test',@Phone='1234567890',@PrimaryServiceArea='county'
 CREATE
 	OR
 
-ALTER PROCEDURE [dbo].[usp_CRM_RegisterCityHomesUser_flow] @Name VARCHAR(100)
+ALTER PROCEDURE [dbo].[usp_CRM_RegisterCityHomesUser] @Name VARCHAR(100)
 	,@Email VARCHAR(100)
 	,@Password VARCHAR(500)
 	,@Phone VARCHAR(30) = NULL
