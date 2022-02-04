@@ -3,7 +3,11 @@ GO
 
 SET QUOTED_IDENTIFIER ON
 GO
-CREATE	OR ALTER PROCEDURE [dbo].[usp_Utility_GetAgentTemplateTokensByIdContactsForDrip] @IdDripEmail INT
+
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_Utility_GetAgentTemplateTokensByIdContactsForDrip] @IdDripEmail INT
 	,@IdContacts IntTVP READONLY
 AS
 BEGIN
@@ -216,7 +220,7 @@ BEGIN
 		AND a.IdAccount = b.IdAccount
 		AND a.IdWebsite = b.ClientIdWebSite
 	WHERE b.IdWebsite = @IdWebsite
-	
+
 	SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(Address1 + ',<br/>', '') + ISNULL(' ' + Address2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(City + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.[State] + ' ', '')) + ISNULL(Zip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')
 	FROM [dbo].AppUser_Addresses c WITH (NOLOCK)
 	LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.[State] = Us.[state]
@@ -269,6 +273,10 @@ BEGIN
 		ContactName = ISNULL(a.Firstname, '') + ' ' + ISNULL(a.LastName, '')
 		,ContactFirstName = ISNULL(a.Firstname, '')
 		,AgentEmail = CASE 
+			WHEN @IdWebsite = 680
+				AND ISNULL(ap.ExistingSESVerifiedEmail, '') LIKE '%_@_%._%'
+				AND ISNULL(ap.IsEmailSESVerfied, 0) = 0
+				THEN ap.ExistingSESVerifiedEmail
 			WHEN ISNULL(ap.ContactEmail, '') LIKE '%_@_%._%'
 				THEN ap.ContactEmail
 			WHEN b.IdAgent IS NULL
@@ -437,7 +445,13 @@ BEGIN
 			END
 		,[Year] = DATEPART(YYYY, GETDATE())
 		,Disclaimer = @Disclaimer
-		,IsEmailSESVerfied = ap.IsEmailSESVerfied
+		,IsEmailSESVerfied = CASE 
+			WHEN @IdWebsite = 680
+				AND ISNULL(ap.ExistingSESVerifiedEmail, '') LIKE '%_@_%._%'
+				AND ISNULL(ap.IsEmailSESVerfied, 0) = 0
+				THEN 1
+			ELSE ap.IsEmailSESVerfied
+			END
 		,Address1 = ISNULL(@Address1, '')
 		,Address2 = ISNULL(@Address2, '')
 		,City = ISNULL(@City, '')
@@ -468,6 +482,7 @@ BEGIN
 END
 
 GO
+
 GRANT EXEC
-	ON [dbo].[usp_Utility_GetAgentTemplateTokensByIdContactsForDrip]
+	ON [dbo].usp_Utility_GetAgentTemplateTokensByIdContactsForDrip
 	TO [crm]
