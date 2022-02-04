@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] --@Email='1234@gmail.com',@UTCOffsetMinutes=-360
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] --@Email='1234@gmail.com',@UTCOffsetMinutes=-360
 	@Email VARCHAR(500) = NULL
 	,@Password VARCHAR(500) = NULL
 	,@AuthenticationToken VARCHAR(500) = NULL
@@ -76,27 +73,30 @@ ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] --@Email='1234@gmail.com',@UTCOffs
 	,@ExchangeSyncInboxLastSyncTimeStamp DATETIME = NULL
 	,@ExchangeServerSyncInboxLastModifiedToken VARCHAR(MAX) = NULL
 	,@ExchangeServerSyncInboxLastSyncTimeStamp DATETIME = NULL
-	,@AgentTitle [nvarchar](100) = NULL
-	,@AgentLogo [nvarchar](300) = NULL
-	,@Bio [nvarchar](2000) = NULL
-	,@SecondaryEmail [nvarchar](300) = NULL
-	,@YoutubeUrl [nvarchar](300) = NULL
-	,@VimeoUrl [nvarchar](300) = NULL
-	,@PinterestUrl [nvarchar](300) = NULL
-	,@Address1 [nvarchar](200) = NULL
-	,@Address2 [nvarchar](200) = NULL
-	,@Country [nvarchar](200) = NULL
-	,@State [nvarchar](200) = NULL
-	,@City [nvarchar](200) = NULL
-	,@Neighborhood [nvarchar](200) = NULL
-	,@Zip [nvarchar](200) = NULL
-	,@MobilePhone [nvarchar](200) = NULL
-	,@OfficePhone [nvarchar](200) = NULL
-	,@HomePhone [nvarchar](200) = NULL
-	,@Fax [nvarchar](200) = NULL
+	,@AgentTitle [nvarchar] (100) = NULL
+	,@AgentLogo [nvarchar] (300) = NULL
+	,@Bio [nvarchar] (2000) = NULL
+	,@SecondaryEmail [nvarchar] (300) = NULL
+	,@YoutubeUrl [nvarchar] (300) = NULL
+	,@VimeoUrl [nvarchar] (300) = NULL
+	,@PinterestUrl [nvarchar] (300) = NULL
+	,@Address1 [nvarchar] (200) = NULL
+	,@Address2 [nvarchar] (200) = NULL
+	,@Country [nvarchar] (200) = NULL
+	,@State [nvarchar] (200) = NULL
+	,@City [nvarchar] (200) = NULL
+	,@Neighborhood [nvarchar] (200) = NULL
+	,@Zip [nvarchar] (200) = NULL
 	,@ProfileVideos ProfileVideoTVP READONLY
-	,@UTCOffsetMinutes INT = NULL AS
+	,@UTCOffsetMinutes INT = NULL
+	,@SecondaryPhone VARCHAR(500) = NULL
+	,@PrimaryPhoneType INT = NULL
+	,@SecondaryPhoneType INT = NULL
+	,@Testimonials TestimonialTVP READONLY
+	,@Press PressTVP READONLY
+	,@ServiceAreas ServiceAreaTVP READONLY
 
+AS
 BEGIN
 	DECLARE @IdAppUser INT
 		,@ContactEmail VARCHAR(200)
@@ -191,7 +191,7 @@ BEGIN
 		,IdNotificationPreference = ISNULL(@IdNotificationPreference, IdNotificationPreference)
 		,InstagramUrl = ISNULL(@InstagramUrl, InstagramUrl)
 		,ContactEmail = ISNULL(@PrimaryEmail, ContactEmail)
-		,ContactMobile = ISNULL(@PrimaryPhone, ContactMobile)
+		,PrimaryPhone = ISNULL(@PrimaryPhone, PrimaryPhone)
 		,ContactWebsite = ISNULL(@WebsiteName, ContactWebsite)
 		,DateUpdated = GETDATE()
 		,SalesGoal = @SalesGoal
@@ -212,6 +212,9 @@ BEGIN
 		,PinterestUrl = ISNULL(@PinterestUrl, PinterestUrl)
 		,IsEmailSESVerfied = ISNULL(@IsEmailSESVerfied, IsEmailSESVerfied)
 		,ExistingSESVerifiedEmail = ISNULL(@ExistingSESVerifiedEmail, ExistingSESVerifiedEmail)
+		,SecondaryPhone = ISNULL(@SecondaryPhone, SecondaryPhone)
+		,PrimaryPhoneType = ISNULL(@PrimaryPhoneType, PrimaryPhoneType)
+		,SecondaryPhoneType = ISNULL(@SecondaryPhoneType, SecondaryPhoneType)
 	WHERE AuthenticationToken = @AuthenticationToken
 
 	IF EXISTS (
@@ -254,35 +257,6 @@ BEGIN
 
 	IF EXISTS (
 			SELECT 1
-			FROM AppUser_Phones
-			WHERE IdAppuser = @IdAppuser
-			)
-	BEGIN
-		UPDATE AppUser_Phones
-		SET MobilePhone = ISNULL(@MobilePhone, MobilePhone)
-			,OfficePhone = ISNULL(@OfficePhone, OfficePhone)
-			,HomePhone = ISNULL(@HomePhone, HomePhone)
-			,Fax = ISNULL(@Fax, Fax)
-		WHERE IdAppuser = @IdAppuser
-	END
-	ELSE
-	BEGIN
-		INSERT INTO AppUser_Phones (
-			IdAppuser
-			,MobilePhone
-			,OfficePhone
-			,HomePhone
-			,Fax
-			)
-		SELECT @IdAppUser
-			,@MobilePhone
-			,@OfficePhone
-			,@HomePhone
-			,@Fax
-	END
-
-	IF EXISTS (
-			SELECT 1
 			FROM AppUser_ProfileVideo
 			WHERE IdAppUser = @IdAppUser
 			)
@@ -305,6 +279,83 @@ BEGIN
 		,[PreviewImage]
 		,[VideoUrl]
 	FROM @ProfileVideos
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM AppUser_Testimonials
+			WHERE IdAppUser = @IdAppUser
+			)
+	BEGIN
+		DELETE
+		FROM AppUser_Testimonials
+		WHERE IdAppUser = @IdAppUser
+	END
+
+	INSERT INTO AppUser_Testimonials (
+		IdAppuser
+		,[Name]
+		,DateCreated
+		,[Comment]
+		)
+	SELECT @IdAppUser
+		,[Name]
+		,DateCreated
+		,[Comment]
+	FROM @Testimonials
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM AppUser_Press
+			WHERE IdAppUser = @IdAppUser
+			)
+	BEGIN
+		DELETE
+		FROM AppUser_Press
+		WHERE IdAppUser = @IdAppUser
+	END
+
+	INSERT INTO AppUser_Press (
+		IdAppuser
+		,Title
+		,[Image]
+		,[Description]
+		,[Source]
+		,[Url]
+		,[DateCreated]
+		)
+	SELECT @IdAppuser
+		,Title
+		,[Image]
+		,[Description]
+		,[Source]
+		,[Url]
+		,[DateCreated]
+	FROM @Press
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM AppUser_ServiceAreas
+			WHERE IdAppUser = @IdAppUser
+			)
+	BEGIN
+		DELETE
+		FROM AppUser_ServiceAreas
+		WHERE IdAppUser = @IdAppUser
+	END
+
+	INSERT INTO AppUser_ServiceAreas (
+		IdAppuser
+		,[Priority]
+		,[IdRegion]
+		,[IdRegionsFull]
+		,[Location]
+		)
+	SELECT @IdAppuser
+		,[Priority]
+		,[IdRegion]
+		,[IdRegionsFull]
+		,[Location]
+	FROM @ServiceAreas
 
 	IF ISNULL(@ProfileImageUrl, '') <> ''
 	BEGIN
@@ -699,7 +750,6 @@ BEGIN
 
 	EXEC dbo.usp_Utility_GetAgentByIdAgentOrAuthenticationToken @AuthenticationToken = @AuthenticationToken -- varchar(500)
 END
-
 GO
 
 GRANT EXEC

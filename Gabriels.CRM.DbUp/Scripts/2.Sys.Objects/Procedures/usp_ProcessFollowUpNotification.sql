@@ -41,7 +41,7 @@ BEGIN
 		,@FollowUpEmail = FollowUpEmail
 		,@FollowUpCalendar = FollowUpCalendar
 		,@AgentEmail = a.Email
-		,@AgentPhone = ISNULL(NULLIF(a.ContactMobile,''), b.AgentPhoneMobile)
+		,@AgentPhone = ISNULL(NULLIF(a.PrimaryPhone,''), b.AgentPhoneMobile)
 		,@IdAppUser = IdAppUser
 	FROM vw_AppUser_AppUserContexts a
 	INNER JOIN Cache_Agent b ON a.IdAccountGroup = b.IdAccountGroup

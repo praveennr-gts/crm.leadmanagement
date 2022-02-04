@@ -44,7 +44,7 @@ BEGIN
 	CREATE TABLE #AgentEmailList (
 		IdAgent VARCHAR(50)
 		,AgentEmail VARCHAR(150)
-		,ContactMobile VARCHAR(50)
+		,PrimaryPhone VARCHAR(50)
 		,AgentPhoto VARCHAR(300)
 		,AgentTitle VARCHAR(100)
 		,AgentPhonePrimary VARCHAR(100)
@@ -383,7 +383,7 @@ BEGIN
 						INSERT INTO #AgentEmailList (
 							IdAgent
 							,AgentEmail
-							,ContactMobile
+							,PrimaryPhone
 							,AgentPhonePrimary
 							,AgentPhoneOffice
 							,AgentTitle
@@ -392,12 +392,12 @@ BEGIN
 							)
 						SELECT DISTINCT IdAgent = a.IdAgent
 							,AgentEmail = a.AgentEmail
-							,ContactMobile = CASE 
+							,PrimaryPhone = CASE 
 								WHEN b.IdNotificationPreference & 2 = 2
 									THEN (
 											CASE 
-												WHEN ISNULL(b.ContactMobile, '') <> ''
-													THEN b.ContactMobile
+												WHEN ISNULL(b.PrimaryPhone, '') <> ''
+													THEN b.PrimaryPhone
 												ELSE a.AgentPhoneMobile
 												END
 											)
@@ -522,7 +522,7 @@ BEGIN
 					SELECT 22
 						,@IdAccountGroup
 						,@IdAccount
-						,ContactMobile
+						,PrimaryPhone
 						,CASE 
 							WHEN (@IdWebsite = 280)
 								THEN @ContactName + ' has requested information on a property at ' + @ListingAddress + '. To claim this lead,' + ' Click the below link.'
@@ -531,7 +531,7 @@ BEGIN
 						,@EmailServiceUrl + '/acknowledgeleadrouting?verificationcode=' + @VerificationCode + '~' + IdAgent
 						,0
 					FROM #AgentEmailList
-					WHERE ISNULL(ContactMobile, '') <> ''
+					WHERE ISNULL(PrimaryPhone, '') <> ''
 
 					IF @IdAccountGroup = 562
 						AND ISNULL(@LatestNotifiedAgent, '') <> ''

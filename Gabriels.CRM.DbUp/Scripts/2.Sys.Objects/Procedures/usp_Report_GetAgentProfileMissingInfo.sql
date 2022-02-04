@@ -4,23 +4,19 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetAgentProfileMissingInfo') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetAgentProfileMissingInfo
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetAgentProfileMissingInfo]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetAgentProfileMissingInfo]
 AS
 BEGIN
 	CREATE TABLE #TEMP (
 		Name VARCHAR(300)
-		,ContactPhone VARCHAR(300)
+		,PrimaryPhone VARCHAR(300)
 		,ContactEmail VARCHAR(300)
 		,LeadNotificationPreference VARCHAR(300)
 		)
 
 	INSERT INTO #TEMP
 	SELECT FirstName + ' ' + LastName
-		,ContactMobile
+		,PrimaryPhone
 		,ContactEmail
 		,IdNotificationPreference
 	FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
@@ -31,7 +27,7 @@ BEGIN
 			)
 
 	SELECT Name
-		,ContactPhone
+		,PrimaryPhone
 		,ContactEmail
 		,CASE 
 			WHEN (LeadNotificationPreference = 1)
@@ -43,9 +39,9 @@ BEGIN
 			ELSE ''
 			END AS LeadNotificationPreference
 	FROM #TEMP
-	WHERE ContactPhone = ''
+	WHERE PrimaryPhone = ''
 		OR ContactEmail = ''
-		OR ContactPhone IS NULL
+		OR PrimaryPhone IS NULL
 		OR ContactEmail IS NULL
 END
 GO

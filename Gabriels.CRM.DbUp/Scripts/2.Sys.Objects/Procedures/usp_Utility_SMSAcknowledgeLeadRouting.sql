@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_SMSAcknowledgeLeadRouting') IS NOT NULL
-	DROP PROCEDURE usp_Utility_SMSAcknowledgeLeadRouting
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_SMSAcknowledgeLeadRouting]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_SMSAcknowledgeLeadRouting]
 	@MessageSid VARCHAR(50),
 	@AccountSid VARCHAR(50),
 	@MessageServiceSid VARCHAR(50),
@@ -31,7 +27,7 @@ BEGIN
 	WHERE RecordType = 2
 	AND IdAccountGroup = @IdAccountGroup 
 	AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
-	AND dbo.udf_FormatPhoneNumber(ContactMobile) = @From
+	AND dbo.udf_FormatPhoneNumber(PrimaryPhone) = @From
 	
 	IF @FromIdAgent IS NULL
 		SELECT @FromIdAgent = IdAgent FROM dbo.Cache_Agent
@@ -67,4 +63,3 @@ BEGIN
 END
 GO
 GRANT EXEC ON dbo.usp_Utility_SMSAcknowledgeLeadRouting TO crm
-GO

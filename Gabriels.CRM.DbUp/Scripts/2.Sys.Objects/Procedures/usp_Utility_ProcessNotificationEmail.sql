@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_Utility_ProcessNotificationEmail] @IdNotificationType INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_ProcessNotificationEmail] @IdNotificationType INT
 AS
 BEGIN
 	DECLARE @LastExecutedTime DATETIME
@@ -484,8 +481,8 @@ BEGIN
 				ELSE LTRIM(RTRIM(ISNULL(d.AgentNameFirst, '') + ' ' + ISNULL(d.AgentNameLast, '')))
 				END
 			,AgentPhoneMobile = CASE 
-				WHEN ISNULL(j.ContactMobile, '') <> ''
-					THEN j.ContactMobile
+				WHEN ISNULL(j.PrimaryPhone, '') <> ''
+					THEN j.PrimaryPhone
 				ELSE d.AgentPhoneMobile
 				END
 			,
@@ -672,8 +669,8 @@ BEGIN
 				ELSE LTRIM(RTRIM(ISNULL(d.AgentNameFirst, '') + ' ' + ISNULL(d.AgentNameLast, '')))
 				END
 			,AgentPhoneMobile = CASE 
-				WHEN ISNULL(j.ContactMobile, '') <> ''
-					THEN j.ContactMobile
+				WHEN ISNULL(j.PrimaryPhone, '') <> ''
+					THEN j.PrimaryPhone
 				ELSE d.AgentPhoneMobile
 				END
 			,

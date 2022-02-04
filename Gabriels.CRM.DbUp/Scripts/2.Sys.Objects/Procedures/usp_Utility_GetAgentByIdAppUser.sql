@@ -302,9 +302,9 @@ BEGIN
 				,a.AgentPhonePrimary
 				,a.AgentPhoneOffice
 				,AgentPhoneMobile = CASE 
-					WHEN ISNULL(b.ContactMobile, '') = ''
+					WHEN ISNULL(b.PrimaryPhone, '') = ''
 						THEN a.AgentPhoneMobile
-					ELSE b.ContactMobile
+					ELSE b.PrimaryPhone
 					END
 				,AgentAddress = REPLACE(@AgentAddressHTML, '<br/>', '')
 				,AgentAddressStreet = @AgentAddressStreet

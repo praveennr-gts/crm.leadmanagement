@@ -38,7 +38,8 @@ BEGIN
 		,@WebsiteAccountHierarchy NVARCHAR(200)
 		,@RecordType INT
 		,@AuthorizeLoginAs BIT = 1
-
+		,@PrimaryPhoneType INT = NULL
+		
 	SELECT @IdWebsite = ClientIdWebSite
 		,@CorpIdWebsite = IdWebsite
 		,@AccountHierarchy = AccountHierarchy
@@ -75,6 +76,13 @@ BEGIN
 	FROM Cache_Agent
 	WHERE IdWebsite = 561
 		AND IdAgent = @IdRecord
+		
+	IF ISNULL(@PrimaryPhone, '') <> ''
+	BEGIN
+		SELECT @PrimaryPhoneType = IdPhoneType
+		FROM Configuration_PhoneTypes
+		WHERE [Name] = 'Mobile'
+	END
 
 	SELECT @WebsiteName = CASE 
 			WHEN @IdWebsite = 561
@@ -117,13 +125,14 @@ BEGIN
 			,[IdNotificationPreference]
 			,[InstagramUrl]
 			,[ContactEmail]
-			,[ContactMobile]
+			,[PrimaryPhone]
 			,[ContactWebsite]
 			,[FacebookUrl]
 			,[TwitterUrl]
 			,[LinkedInUrl]
 			,[RealtorProfileUrl]
 			,[AuthorizeLoginAs]
+			,[PrimaryPhoneType]
 			)
 		SELECT [Email] = @Email
 			,[FirstName] = @FirstName
@@ -135,13 +144,14 @@ BEGIN
 			,[IdNotificationPreference] = @IdNotificationPreference
 			,[InstagramUrl] = @InstagramUrl
 			,[ContactEmail] = @PrimaryEmail
-			,[ContactMobile] = @PrimaryPhone
+			,[PrimaryPhone] = @PrimaryPhone
 			,[ContactWebsite] = @WebsiteName
 			,[FacebookUrl] = @FacebookUrl
 			,[TwitterUrl] = @TwitterUrl
 			,[LinkedInUrl] = @LinkedInUrl
 			,[RealtorProfileUrl] = @RealtorProfileUrl
 			,[AuthorizeLoginAs] = @AuthorizeLoginAs
+			,[PrimaryPhoneType] = @PrimaryPhoneType
 	END
 
 	SELECT @IdAppUser = IdAppUser

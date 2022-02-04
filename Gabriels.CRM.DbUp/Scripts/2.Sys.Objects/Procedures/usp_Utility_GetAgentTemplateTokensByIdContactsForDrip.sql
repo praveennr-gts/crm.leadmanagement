@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_Utility_GetAgentTemplateTokensByIdContactsForDrip] @IdDripEmail INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetAgentTemplateTokensByIdContactsForDrip] @IdDripEmail INT
 	,@IdContacts IntTVP READONLY
 AS
 BEGIN
@@ -318,23 +315,30 @@ BEGIN
 						ELSE @AccountPrimaryContactPhone
 						END
 			WHEN @IdWebsite = 680
-				THEN ISNULL(ap.ContactMobile, b.AgentPhonePrimary)
+				THEN ISNULL(ap.PrimaryPhone, b.AgentPhonePrimary)
 			ELSE b.AgentPhonePrimary
 			END
 		,AgentPhoneOffice = CASE 
 			WHEN b.IdAgent IS NULL
 				THEN @AccountPrimaryContactPhone
 			WHEN @IdWebsite = 680
-				THEN ISNULL(app.OfficePhone, b.AgentPhoneOffice)
+				AND PT.[Name] = 'Work'
+				THEN ISNULL(ap.PrimaryPhone, b.AgentPhoneOffice)
+			WHEN @IdWebsite = 680
+				AND SPT.[Name] = 'Work'
+				THEN ISNULL(ap.SecondaryPhone, b.AgentPhoneOffice)
 			ELSE b.AgentPhoneOffice
 			END
 		,AgentPhoneMobile = CASE 
-			WHEN ISNULL(app.MobilePhone, '') <> ''
+			WHEN PT.[Name] = 'Mobile'
 				AND @IdWebsite = 680
-				THEN app.MobilePhone
-			WHEN ISNULL(ap.ContactMobile, '') <> ''
+				THEN ap.PrimaryPhone
+			WHEN SPT.[Name] = 'Mobile'
+				AND @IdWebsite = 680
+				THEN ap.SecondaryPhone
+			WHEN ISNULL(ap.PrimaryPhone, '') <> ''
 				AND @IdWebsite <> 680
-				THEN ap.ContactMobile
+				THEN ap.PrimaryPhone
 			ELSE b.AgentPhoneMobile
 			END
 		,AgentPhoto = CASE 
@@ -477,7 +481,8 @@ BEGIN
 	---AND ce.[Primary] = 1    
 	LEFT JOIN dbo.Configuration_Website_Settings CWSS WITH (NOLOCK) ON CWSS.IdWebsite = @IdWebsite
 		AND ISNULL(ISNULL(@IdAgent, a.IdAgent), '') = ''
-	LEFT JOIN AppUser_Phones app WITH (NOLOCK) ON ap.IdAppuser = app.IdAppuser
+	LEFT JOIN Configuration_PhoneTypes PT WITH (NOLOCK) ON ap.PrimaryPhoneType = PT.IdPhoneType
+	LEFT JOIN Configuration_PhoneTypes SPT WITH (NOLOCK) ON ap.SecondaryPhoneType = SPT.IdPhoneType
 	ORDER BY ContactName ASC
 END
 

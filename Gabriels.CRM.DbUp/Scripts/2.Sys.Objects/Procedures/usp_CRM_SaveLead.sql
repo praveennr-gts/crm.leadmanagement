@@ -1883,7 +1883,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					)
 				AND @QueueNotification = 1
 			BEGIN
-				DECLARE @ContactMobile VARCHAR(500)
+				DECLARE @PrimaryPhone VARCHAR(500)
 
 				SELECT @IdAgent = b.IdAgent
 				FROM dbo.Lead a WITH (NOLOCK)
@@ -1898,17 +1898,17 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					AND DefaultContext = 1
 
 				IF @IdAgent = ''
-					SELECT @ContactMobile = ISNULL(ContactMobile, '')
+					SELECT @PrimaryPhone = ISNULL(PrimaryPhone, '')
 					FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 					WHERE IdAccountGroup = @IdAccountGroup
 						AND IdAgent = @IdAdminUser
 						AND IdNotificationPreference & 2 = 2
 						AND DefaultContext = 1
 				ELSE
-					SELECT @ContactMobile = CASE
+					SELECT @PrimaryPhone = CASE
 							WHEN IdNotificationPreference & 2 = 2
-								AND ISNULL(ContactMobile, '') <> ''
-								THEN ContactMobile
+								AND ISNULL(PrimaryPhone, '') <> ''
+								THEN PrimaryPhone
 							WHEN IdNotificationPreference & 2 = 2
 								AND ISNULL(ca.AgentPhoneMobile, '') <> ''
 								THEN ca.AgentPhoneMobile
@@ -2032,7 +2032,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 						EXEC usp_CRM_Redis_AddNotification @IdNotificationEmail
 					END
 
-					IF @ContactMobile <> ''
+					IF @PrimaryPhone <> ''
 					BEGIN
 						DECLARE @ActionUrl AS VARCHAR(2000)
 							,@SMSBody VARCHAR(max)
@@ -2073,7 +2073,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 							,-- IdAccountGroup - int  
 							@IdAccount
 							,-- IdAccount - int  
-							@ContactMobile
+							@PrimaryPhone
 							,-- ToPhoneNumbers - varchar(max)  
 							@SMSBody
 							,@ActionUrl
