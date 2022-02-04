@@ -226,15 +226,16 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			IList<ProfileVideo> videos = null, string youtubeUrl = "", string vimeoUrl = "", string pinterestUrl = "", int? utcOffsetMinutes = null)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
+
 			if (!string.IsNullOrWhiteSpace(primaryEmail) && user.AppUserName != primaryEmail &&
 			    user.Configuration.Current.ContainsKey("enableSesVerification") &&
 			    Convert.ToBoolean(user.Configuration.Current["enableSesVerification"]))
 			{
 				var myActiveSubscriptions = await _userDAL.GetMyActiveSubscriptionsAsync(user.IdAppUser);
-				var nonFullVelocitySubscription = myActiveSubscriptions.Select(
-						activeSubscription => activeSubscription.IdPaymentType != (int) PaymentType.FullVelocity)
-					.ToList().Any();
-				if (nonFullVelocitySubscription)
+				var fullVelocitySubscription = myActiveSubscriptions.Select(
+						activeSubscription => activeSubscription.IdPaymentType == (int) PaymentType.FullVelocity)
+					.ToList().Any(); 
+				if (!fullVelocitySubscription)
 				{
 					await SendNewEmailConfirmationNotification(user, primaryEmail);
 				}

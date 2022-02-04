@@ -311,15 +311,13 @@ namespace LeadManagement.ajax
 							{{"error", "Couldn't login user based on token."}}, ViewName.Error);
 						return null;
 					}
-
-					if (!user.IsEmailSESVerfied)
+					
+					var verified = await UserBL.MarkPrimaryEmailAsVerified(user.CurrentContext.IdAppUserContext);
+					if (!verified)
 					{
-						var verified = await UserBL.MarkPrimaryEmailAsVerified(user.CurrentContext.IdAppUserContext);
-						if (!verified)
-						{
-							await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
-								{{"error","Email was not verified!"}}, ViewName.Dashboard);
-						}
+						await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+							{{"error","Email was not verified!"}}, ViewName.Dashboard);
+						return null;
 					}
 
 					HttpContext.Current.Response.Redirect($"{AuthenticationManager.DefaultEmailConfirmationPage}",
