@@ -33,6 +33,7 @@ namespace LeadManagement.ajax
 		private const string UpdatePasswordFromResetPage = "UpdatePasswordFromResetPage";
 		private const string DataLinkNotCompleted = "DataLinkNotCompleted";
 		private const string EmailConfirmed = "EmailConfirmed";
+		private const string NewEmailConfirmed = "NewEmailConfirmed";
 
 		public IAccountBL AccountBL { get; set; }
 		public IUserBL UserBL { get; set; }
@@ -322,6 +323,42 @@ namespace LeadManagement.ajax
 					var currentUser = AuthenticationManager.CurrentUser;
 					var adminToolAgent = await TryGetUserFromAffinityApi("ana@gabriels.net");
 					var adminToolAgentId = await CreateUserWithAffinityApi(currentUser);
+					return null;
+				}
+
+
+				case NewEmailConfirmed:
+				{
+					var token = (HttpContext.Current.Request.Params["token"] ?? string.Empty).Trim();
+
+					var idAppUser = AccountBL.GetIdAppUserFromEncryptedToken(token);
+					if (idAppUser == null)
+					{
+						await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+							{{"error", "Couldn't get IdAppUser based on token."}}, ViewName.Error);
+						return null;
+					}
+
+					var authToken = AccountBL.GetAuthenticationTokenFromEncryptedToken(token);
+					var user = await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
+					if (user == null)
+					{
+						await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+							{{"error", "Couldn't login user based on token."}}, ViewName.Error);
+						return null;
+					}
+					
+					var verified = await UserBL.MarkPrimaryEmailAsVerified(user.CurrentContext.IdAppUserContext);
+					if (!verified)
+					{
+						await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+							{{"error","Email was not verified!"}}, ViewName.Dashboard);
+						return null;
+					}
+
+					HttpContext.Current.Response.Redirect($"{AuthenticationManager.DefaultEmailConfirmationPage}",
+						true);
+
 					return null;
 				}
 
