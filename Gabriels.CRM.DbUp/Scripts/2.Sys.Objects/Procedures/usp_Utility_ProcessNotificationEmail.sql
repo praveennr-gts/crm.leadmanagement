@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_Utility_ProcessNotificationEmail] @IdNotificationType INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_ProcessNotificationEmail] @IdNotificationType INT
 AS
 BEGIN
 	DECLARE @LastExecutedTime DATETIME
@@ -898,6 +895,7 @@ BEGIN
 			,14
 			,15
 			,30
+			,31
 			)
 	BEGIN
 		DECLARE @NotificationType_Users TABLE (

@@ -19,6 +19,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Users;
 using Gabriels.CRM.DataAccessLayer.Entities.SSOUrlProvider;
+using Gabriels.CRM.DataAccessLayerContracts.Users;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Account
 {
@@ -1325,12 +1326,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		{
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 			var accountDAL = new Mock<IAccountDAL>();
+			var userDAL = new Mock<IUserDAL>();
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
 			accountDAL.Setup(dal => dal.GetRenderContextAsync(It.IsAny<int>()))
 				.Returns(Task.FromResult<IDictionary<string, object>>(new Dictionary<string, object>()));
 
-			var accountBL = new AccountBL(accountDAL.Object, appUserProvider.Object);
+			var accountBL = new AccountBL(accountDAL.Object, appUserProvider.Object, userDAL.Object);
 			var result = await accountBL.GetRenderContextAsync();
 
 			Assert.IsNotNull(result);
@@ -1341,12 +1343,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		{
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 			var accountDAL = new Mock<IAccountDAL>();
+			var userDAL = new Mock<IUserDAL>();
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
 			accountDAL.Setup(dal => dal.GetSSOLoginCredentialsAsync(It.IsAny<int>(), It.IsAny<string>()))
 				.Returns(Task.FromResult(new SSOCredentialsInfo()));
 
-			var accountBL = new AccountBL(accountDAL.Object, appUserProvider.Object);
+			var accountBL = new AccountBL(accountDAL.Object, appUserProvider.Object, userDAL.Object);
 			var result = await accountBL.GetSSOLoginCredentialsAsync(It.IsAny<SSOProvider>());
 
 			Assert.IsNotNull(result);

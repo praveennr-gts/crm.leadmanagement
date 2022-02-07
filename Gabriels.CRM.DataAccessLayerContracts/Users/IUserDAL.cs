@@ -19,5 +19,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Users
 		Task<int> SetCityHomesUserActiveAsync(int idAppUser, string packageType);
 
 		Task<int> CheckAppUserIsActive(int idAppUser);
+
+		Task<int> MarkPrimaryEmailAsVerified(int idAppUserContext);
 	}
 }
