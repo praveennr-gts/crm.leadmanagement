@@ -12,6 +12,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Users;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Serialization;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
@@ -25,7 +26,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.Common.Entities.Enums;
 using Agent = Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool.Agent;
 
 namespace Gabriels.CRM.BusinessLayer.Account
@@ -997,6 +997,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			return emailSent;
 		}
+
 		public async Task<bool> SendDataLinkNotCompletedNotification(ApplicationUser appUser)
 		{
 			appUser.Contexts = await _authorizationBL.GetApplicationUserContextsAsync(appUser.IdAppUser);
