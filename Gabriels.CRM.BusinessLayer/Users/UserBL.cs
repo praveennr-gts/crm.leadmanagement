@@ -53,5 +53,10 @@ namespace Gabriels.CRM.BusinessLayer.Users
 		{
 			return await _userDAL.CheckAppUserIsActive(idAppUser) > 0;
 		}
+
+		public async Task<bool> MarkPrimaryEmailAsVerified(int idAppUserContext)
+		{
+			return await _userDAL.MarkPrimaryEmailAsVerified(idAppUserContext) > 0;
+		}
 	}
 }
