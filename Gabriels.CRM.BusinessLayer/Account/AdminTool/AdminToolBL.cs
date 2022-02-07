@@ -1,0 +1,121 @@
+﻿using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.WebsiteSettings;
+using Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool;
+using Gabriels.CRM.Common.Web;
+using Newtonsoft.Json;
+using System.Threading.Tasks;
+using ApplicationUser = Gabriels.CRM.BusinessLayer.Entities.Account.ApplicationUser;
+
+namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
+{
+	public class AdminToolBL : BaseBL, IAdminToolBL
+	{
+		public IWebRequester WebRequester { get; set; }
+		public IWebsiteSettingsBL websiteSettingsBL { get; set; }
+
+		private Agent PopulateAdminToolAgent(ApplicationUser appUser)
+		{
+			var atAgent = new Agent
+			{
+				IdAppUser = appUser.IdAppUser,
+				IdAgent = appUser.CurrentContext.IdAgent,
+				IdAccountGroup = appUser.CurrentContext.IdAccountGroup,
+				IdAccount = appUser.CurrentContext.IdAccount,
+				FirstName = appUser.FirstName,
+				LastName = appUser.LastName,
+				AgentTitle = appUser.AgentTitle,
+				AgentProfile = appUser.AgentLogo,
+				ProfilePhoto = appUser.ProfileImageUrl,
+				AgentLogo = appUser.AgentLogo,
+				ContactInfo = new ContactInfo
+				{
+					PrimaryEmail = appUser.PrimaryEmail,
+					SecondaryEmail = appUser.SecondaryEmail,
+					PrimaryPhone = appUser.PrimaryPhone,
+					MobilePhone = appUser.MobilePhone,
+					OfficePhone = appUser.OfficePhone
+				},
+				SocialMedia = new SocialMedia
+				{
+					Website = appUser.WebsiteName,
+					Facebook = appUser.FacebookUrl,
+					Twitter = appUser.TwitterUrl,
+					LinkedIn = appUser.LinkedInUrl,
+					Instagram = appUser.InstagramUrl,
+					Youtube = appUser.YoutubeUrl,
+					Vimeo = appUser.VimeoUrl,
+					Pinterest = appUser.PinterestUrl,
+					Realtor = appUser.RealtorProfileUrl
+				},
+				Address = new Address
+				{
+					Address1 = appUser.Address1,
+					Address2 = appUser.Address2,
+					City = appUser.City,
+					Country = appUser.Country,
+					Neighborhood = appUser.Neighborhood,
+					PostalCode = appUser.Zip,
+					State = appUser.State
+				},
+				SupercedeFlags = new SupercedeFlags
+				{
+					SupercedeAgentContact = false,
+					SupercedeAgentInfo = false,
+					SupercedeAgentProfile = false,
+					SupercedeAgentVideos = false
+				},
+				Videos = new Video[appUser.ProfileVideos.Count]
+			};
+
+			var index = 0;
+			foreach (var profileVideo in appUser.ProfileVideos)
+			{
+				atAgent.Videos[index++] = new Video
+				{
+					Language = profileVideo.IdLanguage == 1 ? "EN" : string.Empty,
+					PreviewImage = profileVideo.PreviewImage,
+					Title = profileVideo.Title,
+					VideoUrl = profileVideo.VideoUrl
+				};
+			}
+
+			return atAgent;
+		}
+
+		public async Task<string> CreateUserWithAffinityApi(string adminAPIUrl, ApplicationUser appUser)
+		{
+			if (appUser == null)
+			{
+				return null;
+			}
+
+			var url = $"{adminAPIUrl}/api/agent?";
+			var queryString = $"idAccountGroup={appUser.CurrentContext.IdAccountGroup}&idAccount={appUser.CurrentContext.IdAccount}";
+
+			var adminToolAgent = PopulateAdminToolAgent(appUser);
+			var postData = JsonConvert.SerializeObject(adminToolAgent);
+
+			return await WebRequester.PostAsync(url, queryString, postData);
+		}
+
+		public async Task<Agent> TryGetUserFromAffinityApi(string adminAPIUrl, string email)
+		{
+			if (string.IsNullOrWhiteSpace(email))
+			{
+				return null;
+			}
+
+			var websiteInfo = await websiteSettingsBL.GetWebsiteSettingsAsync();
+
+			var url = $"{adminAPIUrl}/api/agent/agentbyemail?";
+			var queryString = $"idAccountGroup={websiteInfo.IdAccountGroup}&agentEmail={email}";
+
+			var result = await WebRequester.GetAsync(url, queryString);
+			var agentAffinity = !string.IsNullOrWhiteSpace(result)
+				? JsonConvert.DeserializeObject<Agent>(result)
+				: null;
+
+			return agentAffinity;
+		}
+	}
+}

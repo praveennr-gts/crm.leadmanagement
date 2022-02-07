@@ -50,6 +50,7 @@ namespace LeadManagement.ajax
 		private const string GetRegisterUserCities = "GetRegisterUserCities";
 		private const string GetPaymentTypes = "GetPaymentTypes";
 		private const string GetListingEnhancementConfiguration = "GetListingEnhancementConfiguration";
+		private const string GetPhoneTypes = "GetPhoneTypes";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -520,6 +521,18 @@ namespace LeadManagement.ajax
 						Data = await ConfigurationBL.GetListingEnhancementConfigurationAsync()
 					};
 				}
+
+				case GetPhoneTypes:
+					{
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								phoneTypes = await ConfigurationBL.GetPhoneTypesAsync()
+							}
+						};
+					}
 
 				default:
 				{

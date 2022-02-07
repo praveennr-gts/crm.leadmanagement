@@ -2,6 +2,7 @@
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Account;
+using Gabriels.CRM.DataAccessLayer.Account.AdminTool;
 using Gabriels.CRM.DataAccessLayer.Agents;
 using Gabriels.CRM.DataAccessLayer.Authorization;
 using Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch;
@@ -52,6 +53,7 @@ using Gabriels.CRM.DataAccessLayer.Views;
 using Gabriels.CRM.DataAccessLayer.WebsiteSettings;
 using Gabriels.CRM.DataAccessLayer.Workflows;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
+using Gabriels.CRM.DataAccessLayerContracts.Account.AdminTool;
 using Gabriels.CRM.DataAccessLayerContracts.Agents;
 using Gabriels.CRM.DataAccessLayerContracts.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;

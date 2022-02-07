@@ -124,15 +124,15 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			string exchangeSyncAccessToken, string exchangeSyncExpirationDate, string exchangeSyncRefreshToken,
 			bool? exchangeServerSyncEnabled, string exchangeServerEmail, string exchangeServerLogin,
 			string exchangeServerPassword, string exchangeServer, string leadRoutingEnabled, string instagramUrl,
-			string primaryEmail, string primaryPhone, string mobilePhone, string websiteName,
+			string primaryEmail, string primaryPhone, string secondaryPhone, int? primaryPhoneType, int? secondaryPhoneType, string websiteName,
 			string profileImageUrl, string profileRoundelImageUrl, decimal? salesGoal, decimal? rentalsGoal,
 			double? salesCommissionGoal, double? rentalsCommissionGoal, bool followUpSMS, bool followUpEmail,
 			bool followUpCalendar, bool includeMyListingInDailyQuickLook, bool authorizeLogInAs,
 			string googleSyncEnabledStartDate, bool? exchangeAutoSyncEnabled,
 			string agentTitle, string agentLogo, string bio, string address1, string address2, string country,
-			string state, string city, string neighborhood, string zip, string officePhone, string homePhone,
-			string fax, string secondaryEmail, IList<ProfileVideoInfo> videosInfo, string youtubeUrl, string vimeoUrl,
-			string pinterestUrl, int? utcOffsetMinutes)
+			string state, string city, string neighborhood, string zip, string secondaryEmail, IList<ProfileVideoInfo> videosInfo,
+			IList<ServiceAreaInfo> serviceAreasInfo, IList<TestimonialInfo> testimonialsInfo, IList<PressInfo> pressInfo,
+			string youtubeUrl, string vimeoUrl, string pinterestUrl, int? utcOffsetMinutes)
 		{
 			try
 			{
@@ -169,7 +169,9 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 
 					PrimaryEmail = primaryEmail,
 					PrimaryPhone = primaryPhone,
-					MobilePhone = mobilePhone,
+					SecondaryPhone = secondaryPhone,
+					PrimaryPhoneType = secondaryPhoneType,
+					SecondaryPhoneType = secondaryPhoneType,
 					WebsiteName = websiteName,
 
 					RealtorProfileUrl = realtorProfileUrl,
@@ -196,13 +198,16 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 					Neighborhood = neighborhood,
 					Zip = zip,
 
-					OfficePhone = officePhone,
-					HomePhone = homePhone,
-					Fax = fax,
 					SecondaryEmail = secondaryEmail,
 
 					ProfileVideos = (videosInfo ?? new List<ProfileVideoInfo>()).AsTableValuedParameter(
 						TVPType.ProfileVideo, TVPColumnDefinition.ProfileVideoType),
+					ServiceAreas = (serviceAreasInfo ?? new List<ServiceAreaInfo>()).AsTableValuedParameter(
+						TVPType.ProfileVideo, TVPColumnDefinition.ServiceAreaType),
+					Testimonials = (testimonialsInfo ?? new List<TestimonialInfo>()).AsTableValuedParameter(
+						TVPType.ProfileVideo, TVPColumnDefinition.TestimonialType),
+					Press = (pressInfo ?? new List<PressInfo>()).AsTableValuedParameter(
+						TVPType.ProfileVideo, TVPColumnDefinition.PressType),
 					YoutubeUrl = youtubeUrl,
 					VimeoUrl = vimeoUrl,
 					PinterestUrl = pinterestUrl,
@@ -514,23 +519,6 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_UpdateAppUser_CloseDataLinkModal", new
 			{
 				IdAppUser = idAppUser
-			});
-		}
-
-		public async Task<string> GetAppUserPrimaryServiceArea(int idAppUser)
-		{
-			return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetAppUser_PrimaryServiceArea", new
-			{
-				IdAppUser = idAppUser
-			});
-		}
-
-		public async Task<bool> UpdateAppUserPrimaryServiceArea(int idAppUser, string primaryServiceArea)
-		{
-			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_UpdateAppUser_PrimaryServiceArea", new
-			{
-				IdAppUser = idAppUser,
-				PrimaryServiceArea = primaryServiceArea
 			});
 		}
 

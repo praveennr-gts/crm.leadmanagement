@@ -1,9 +1,10 @@
 ﻿using Gabriels.CRM.Common.Web;
-using Gabriels.CRM.DataAccessLayer.Entities.Account;
+using Gabriels.CRM.DataAccessLayer.Entities.Account.AdminTool;
+using Gabriels.CRM.DataAccessLayerContracts.Account.AdminTool;
 using System.Net;
 using System.Threading.Tasks;
 
-namespace Gabriels.CRM.DataAccessLayer.Account
+namespace Gabriels.CRM.DataAccessLayer.Account.AdminTool
 {
 	class AdminToolSSODAL : IAdminToolSSODAL
 	{

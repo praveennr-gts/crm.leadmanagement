@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Account.AdminTool;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Users;
@@ -36,6 +37,7 @@ namespace LeadManagement.ajax
 		private const string NewEmailConfirmed = "NewEmailConfirmed";
 
 		public IAccountBL AccountBL { get; set; }
+		public IAdminToolBL AdminToolBL { get; set; }
 		public IUserBL UserBL { get; set; }
 		public IWebRequester WebRequester { get; set; }
 
@@ -318,15 +320,6 @@ namespace LeadManagement.ajax
 					return null;
 				}
 
-				case "TestAffinityAPI":
-				{
-					var currentUser = AuthenticationManager.CurrentUser;
-					var adminToolAgent = await TryGetUserFromAffinityApi("ana@gabriels.net");
-					var adminToolAgentId = await CreateUserWithAffinityApi(currentUser);
-					return null;
-				}
-
-
 				case NewEmailConfirmed:
 				{
 					var token = (HttpContext.Current.Request.Params["token"] ?? string.Empty).Trim();
@@ -369,22 +362,17 @@ namespace LeadManagement.ajax
 			}
 		}
 
-		#region Affinity API - Admin Tool
+		#region Agent - Data Link
 
 		private async Task<ProcessActionResult> CompleteDataLinkActionResult(ApplicationUser currentUser)
 		{
 			try
 			{
-				// TODO: Mihai - remove this hard-codding when the Affinity API is working correctly; uncomment the code below
-				var user = !string.IsNullOrWhiteSpace(currentUser.Email)
-					? await AccountBL.GetAgentByIdMLSOrEmailAsync(null, currentUser.Email)
-					: null;
-
-				//var user = await TryGetUserFromAffinityApi(currentUser.Email);
+				var user = await AdminToolBL.TryGetUserFromAffinityApi(LeadManagementHelper.AdminAPIUrl, currentUser.Email);
 
 				if (user == null)
 				{
-					var idAgent = await CreateUserWithAffinityApi(currentUser);
+					var idAgent = await AdminToolBL.CreateUserWithAffinityApi(LeadManagementHelper.AdminAPIUrl, currentUser);
 
 					// check if the idAgent was returned correctly
 					if (string.IsNullOrWhiteSpace(idAgent))
@@ -421,41 +409,6 @@ namespace LeadManagement.ajax
 			}
 		}
 
-		private async Task<string> CreateUserWithAffinityApi(ApplicationUser appUser)
-		{
-			if (appUser == null)
-			{
-				return null;
-			}
-
-			var url = $"{LeadManagementHelper.AdminAPIUrl}/api/agent?";
-			var queryString = "idAccountGroup=680&idAccount=1";
-
-			var adminToolAgent = AccountBL.PopulateAdminToolAgent(appUser);
-			var postData = JsonConvert.SerializeObject(adminToolAgent);
-
-			var result = await WebRequester.PostAsync(url, queryString, postData);
-			return result;
-		}
-
-		private async Task<Agent> TryGetUserFromAffinityApi(string email)
-		{
-			if (string.IsNullOrWhiteSpace(email))
-			{
-				return null;
-			}
-
-			var url = $"{LeadManagementHelper.AdminAPIUrl}/api/agent?";
-			var queryString = $"emailAgent={email}";
-
-			var result = await WebRequester.GetAsync(url, queryString);
-			var agentAffinity = !string.IsNullOrWhiteSpace(result)
-				? JsonConvert.DeserializeObject<Agent>(result)
-				: null;
-
-			return agentAffinity;
-		}
-
-		#endregion Affinity API - Admin Tool
+		#endregion Agent - Data Link
 	}
 }

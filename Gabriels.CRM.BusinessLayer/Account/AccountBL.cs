@@ -2,7 +2,6 @@
 using Gabriels.CRM.BusinessLayer.Authorization;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
-using Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
@@ -26,7 +25,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Agent = Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool.Agent;
 
 namespace Gabriels.CRM.BusinessLayer.Account
 {
@@ -170,17 +168,17 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return Mapper.Map<Website>(accountWebsiteInfo);
 		}
 
-		public async Task<Entities.Account.Agent> GetAgentByIdAppUserContextAsync(int idAppUserContext)
+		public async Task<Agent> GetAgentByIdAppUserContextAsync(int idAppUserContext)
 		{
 			var agentInfo = await _accountDAL.GetAgentByIdAppUserContextAsync(idAppUserContext);
-			return Mapper.Map<Entities.Account.Agent>(agentInfo);
+			return Mapper.Map<Agent>(agentInfo);
 		}
 
-		public async Task<Entities.Account.Agent> GetAgentInfoByIdListingAndIdAppUserAsync(string idListing)
+		public async Task<Agent> GetAgentInfoByIdListingAndIdAppUserAsync(string idListing)
 		{
 			var agentInfo = await _accountDAL.GetAgentInfoByIdListingAndIdAppUserAsync(
 				idListing, _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext);
-			return Mapper.Map<Entities.Account.Agent>(agentInfo);
+			return Mapper.Map<Agent>(agentInfo);
 		}
 
 		public bool IsAccountDataMatchedByCurrentContext(int idAccountGroup, int idAccount, string idAgents)
@@ -216,7 +214,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string exchangeSyncRefreshToken = null, bool? exchangeServerSyncEnabled = null,
 			string exchangeServerEmail = null, string exchangeServerLogin = null, string exchangeServerPassword = null,
 			string exchangeServer = null, string leadRoutingEnabled = null, string instagramUrl = null,
-			string primaryEmail = null, string primaryPhone = null, string mobilePhone = null, string websiteName = null,
+			string primaryEmail = null, string primaryPhone = null, string secondaryPhone = null,
+			int? primaryPhoneType = null, int? secondaryPhoneType = null, string websiteName = null,
 			string profileImageUrl = null, string profileRoundelImageUrl = null, decimal? salesGoal = null,
 			decimal? rentalsGoal = null, double? salesCommissionGoal = null, double? rentalsCommissionGoal = null,
 			bool followUpSms = false, bool followUpEmail = false, bool followUpCalendar = false,
@@ -224,8 +223,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string googleSyncEnabledStartDate = null, bool? exchangeAutoSyncEnabled = null,
 			string agentTitle = "", string agentLogo = "", string bio = "", string address1 = "", string address2 = "",
 			string country = "", string state = "", string city = "", string neighborhood = "", string zip = "",
-			string officePhone = "", string homePhone = "", string fax = "", string secondaryEmail = "",
-			IList<ProfileVideo> videos = null, string youtubeUrl = "", string vimeoUrl = "", string pinterestUrl = "", int? utcOffsetMinutes = null)
+			string secondaryEmail = "", IList<ProfileVideo> videos = null, IList<ServiceArea> serviceAreas = null, IList<Testimonial> testimonials = null, 
+			IList<Press> press = null, string youtubeUrl = "", string vimeoUrl = "", string pinterestUrl = "", int? utcOffsetMinutes = null)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
@@ -244,6 +243,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			}
 
 			var videosInfo = Mapper.Map<List<ProfileVideoInfo>>(videos);
+			var serviceAreasInfo = Mapper.Map<List<ServiceAreaInfo>>(serviceAreas);
+			var testimonialsInfo = Mapper.Map<List<TestimonialInfo>>(testimonials);
+			var pressInfo = Mapper.Map<List<PressInfo>>(press);
 			return await _accountDAL.UpdateApplicationUserAsync(email,
 				string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password), facebookUrl, twitterUrl,
 				idNotificationPreference, linkedInUrl, realtorProfileUrl, authenticationToken, googleSyncEnabled,
@@ -251,12 +253,12 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				exchangeSyncAccessToken, exchangeSyncExpirationDate, exchangeSyncRefreshToken,
 				exchangeServerSyncEnabled, exchangeServerEmail, exchangeServerLogin,
 				string.IsNullOrEmpty(exchangeServerPassword) ? null : _encryptor.EncryptString(exchangeServerPassword),
-				exchangeServer, leadRoutingEnabled, instagramUrl, primaryEmail, primaryPhone, mobilePhone, websiteName,
+				exchangeServer, leadRoutingEnabled, instagramUrl, primaryEmail, primaryPhone, secondaryPhone, primaryPhoneType, secondaryPhoneType, websiteName,
 				profileImageUrl, profileRoundelImageUrl, salesGoal, rentalsGoal, salesCommissionGoal,
 				rentalsCommissionGoal, followUpSms, followUpEmail, followUpCalendar, includeMyListingInDailyQuickLook,
 				authorizeLogInAs, googleSyncEnabledStartDate, exchangeAutoSyncEnabled,
-				agentTitle, agentLogo, bio, address1, address2, country, state, city, neighborhood, zip, officePhone,
-				homePhone, fax, secondaryEmail, videosInfo, youtubeUrl, vimeoUrl, pinterestUrl, utcOffsetMinutes) > 0;
+				agentTitle, agentLogo, bio, address1, address2, country, state, city, neighborhood, zip, secondaryEmail, 
+				videosInfo, serviceAreasInfo, testimonialsInfo, pressInfo, youtubeUrl, vimeoUrl, pinterestUrl, utcOffsetMinutes) > 0;
 		}
 
 		public async Task<bool> SetHelpVisibility(bool confluenceHelpEnabled)
@@ -302,121 +304,121 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return Mapper.Map<IEnumerable<ApplicationUser>>(result);
 		}
 
-		public async Task<Tuple<IEnumerable<Entities.Account.Agent>, int>> GetAgentsByTeamAsync(string idTeam, string searchTerm, int? maxNoOfAgents)
+		public async Task<Tuple<IEnumerable<Agent>, int>> GetAgentsByTeamAsync(string idTeam, string searchTerm, int? maxNoOfAgents)
 		{
 			var result = await _accountDAL.GetAgentsByTeamAsync(idTeam, searchTerm, maxNoOfAgents);
 
-			return new Tuple<IEnumerable<Entities.Account.Agent>, int>(Mapper.Map<IEnumerable<Entities.Account.Agent>>(result.Item1), result.Item2);
+			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
 
-		public async Task<IEnumerable<Entities.Account.Agent>> GetAgentsByTeamLeaderAsync(string searchTerm, int maxNoOfAgents = 50)
+		public async Task<IEnumerable<Agent>> GetAgentsByTeamLeaderAsync(string searchTerm, int maxNoOfAgents = 50)
 		{
 			var idAppUserContext = _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext;
 
 			var result = await _accountDAL.GetAgentsByTeamLeaderAsync(idAppUserContext, searchTerm, maxNoOfAgents);
 
-			return Mapper.Map<IEnumerable<Entities.Account.Agent>>(result);
+			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
-		public async Task<Tuple<IEnumerable<Entities.Account.Agent>, int>> GetAgentsByAccountDataAsync(int idAccount, string searchTerm, int? maxNoOfAgents)
+		public async Task<Tuple<IEnumerable<Agent>, int>> GetAgentsByAccountDataAsync(int idAccount, string searchTerm, int? maxNoOfAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result = await _accountDAL.GetAgentsByAccountDataAsync(idAccount, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
 
-			var agents = Mapper.Map<IEnumerable<Entities.Account.Agent>>(result.Item1).OrderBy(a => a.AgentName);
+			var agents = Mapper.Map<IEnumerable<Agent>>(result.Item1).OrderBy(a => a.AgentName);
 
-			return new Tuple<IEnumerable<Entities.Account.Agent>, int>(agents, result.Item2);
+			return new Tuple<IEnumerable<Agent>, int>(agents, result.Item2);
 		}
 
-		public async Task<Tuple<IEnumerable<Entities.Account.Agent>, int>> GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(int idAccount, string idAgent, string searchTerm, int maxNoOfAgents)
+		public async Task<Tuple<IEnumerable<Agent>, int>> GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(int idAccount, string idAgent, string searchTerm, int maxNoOfAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result = await _accountDAL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(idAccount, idAgent, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
 
-			return new Tuple<IEnumerable<Entities.Account.Agent>, int>(Mapper.Map<IEnumerable<Entities.Account.Agent>>(result.Item1), result.Item2);
+			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
 
-		public async Task<Tuple<IEnumerable<Entities.Account.Agent>, int>> GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(int idAccount, string searchTerm, int maxNoOfAgents)
+		public async Task<Tuple<IEnumerable<Agent>, int>> GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(int idAccount, string searchTerm, int maxNoOfAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result = await _accountDAL.GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(idAccount, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
 
-			return new Tuple<IEnumerable<Entities.Account.Agent>, int>(Mapper.Map<IEnumerable<Entities.Account.Agent>>(result.Item1), result.Item2);
+			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
 
-		public async Task<Tuple<IEnumerable<Entities.Account.Agent>, int>> GetDEClearingCenterUsersAsync(string searchTerm, int? maxNoOfAgents)
+		public async Task<Tuple<IEnumerable<Agent>, int>> GetDEClearingCenterUsersAsync(string searchTerm, int? maxNoOfAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result = await _accountDAL.GetDEClearingCenterUsersAsync(user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
 
-			return new Tuple<IEnumerable<Entities.Account.Agent>, int>(Mapper.Map<IEnumerable<Entities.Account.Agent>>(result.Item1), result.Item2);
+			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
 
-		public async Task<Tuple<IEnumerable<Entities.Account.Agent>, int>> GetDECityRealtyUsersAsync(string searchTerm, int? maxNoOfAgents)
+		public async Task<Tuple<IEnumerable<Agent>, int>> GetDECityRealtyUsersAsync(string searchTerm, int? maxNoOfAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result = await _accountDAL.GetDECityRealtyUsersAsync(user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
 
-			return new Tuple<IEnumerable<Entities.Account.Agent>, int>(Mapper.Map<IEnumerable<Entities.Account.Agent>>(result.Item1), result.Item2);
+			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
 
-		public async Task<Tuple<IEnumerable<Entities.Account.Agent>, int>> GetDECityRealtyAndClearingCenterUsersAsync(string searchTerm, int? maxNoOfAgents)
+		public async Task<Tuple<IEnumerable<Agent>, int>> GetDECityRealtyAndClearingCenterUsersAsync(string searchTerm, int? maxNoOfAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result = await _accountDAL.GetDECityRealtyAndClearingCenterUsersAsync(user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
 
-			return new Tuple<IEnumerable<Entities.Account.Agent>, int>(Mapper.Map<IEnumerable<Entities.Account.Agent>>(result.Item1), result.Item2);
+			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
 
-		public async Task<IEnumerable<Entities.Account.Agent>> GetAgentsBySearchTermAsync(string searchTerm, int count, bool includeAgentsWithoutUserAccounts)
+		public async Task<IEnumerable<Agent>> GetAgentsBySearchTermAsync(string searchTerm, int count, bool includeAgentsWithoutUserAccounts)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result = await _accountDAL.GetAgentsBySearchTermAsync(user.CurrentContext.IdAppUserContext, searchTerm, count, includeAgentsWithoutUserAccounts);
 
-			return Mapper.Map<IEnumerable<Entities.Account.Agent>>(result);
+			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
-		public async Task<IEnumerable<Entities.Account.Agent>> GetCompanyAgentsBySearchTermAsync(string searchTerm, int count, bool includeAgentsWithoutUserAccounts)
+		public async Task<IEnumerable<Agent>> GetCompanyAgentsBySearchTermAsync(string searchTerm, int count, bool includeAgentsWithoutUserAccounts)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result = await _accountDAL.GetCompanyAgentsBySearchTermAsync(user.CurrentContext.IdAppUserContext, searchTerm, count, includeAgentsWithoutUserAccounts);
 
-			return Mapper.Map<IEnumerable<Entities.Account.Agent>>(result);
+			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
-		public async Task<IEnumerable<Entities.Account.Agent>> GetAgentsByIdRegionAsync(int idRegion, string searchTerm, int count)
+		public async Task<IEnumerable<Agent>> GetAgentsByIdRegionAsync(int idRegion, string searchTerm, int count)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result = await _accountDAL.GetAgentsByIdRegionAsync(user.CurrentContext.IdAppUserContext, idRegion, searchTerm, count);
 
-			return Mapper.Map<IEnumerable<Entities.Account.Agent>>(result);
+			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
-		public async Task<IEnumerable<Entities.Account.Agent>> GetAgentsByIdRoleAsync(int idRole, string searchTerm, int count)
+		public async Task<IEnumerable<Agent>> GetAgentsByIdRoleAsync(int idRole, string searchTerm, int count)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result = await _accountDAL.GetAgentsByIdRoleAsync(user.CurrentContext.IdAppUserContext, idRole, searchTerm, count);
 
-			return Mapper.Map<IEnumerable<Entities.Account.Agent>>(result);
+			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
-		public async Task<IEnumerable<Entities.Account.Agent>> GetAgentsDetailsByIdsAsync(IEnumerable<StringValue> idAgents)
+		public async Task<IEnumerable<Agent>> GetAgentsDetailsByIdsAsync(IEnumerable<StringValue> idAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result = await _accountDAL.GetAgentsDetailsByIdsAsync(user.Website.IdWebsite, Mapper.Map<IEnumerable<StringValueInfo>>(idAgents));
 
-			var agents = Mapper.Map<IEnumerable<Entities.Account.Agent>>(result);
+			var agents = Mapper.Map<IEnumerable<Agent>>(result);
 
 			return agents;
 		}
@@ -430,7 +432,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			var result = await _accountDAL.GetAgentsDetailsByIdsAsync(user.Website.IdWebsite, idAgentsInfo);
 
-			return (Mapper.Map<IEnumerable<Entities.Account.Agent>>(result)).ToDictionary(item => item.IdAgent, item => item.AgentEmail??user.Email);
+			return (Mapper.Map<IEnumerable<Agent>>(result)).ToDictionary(item => item.IdAgent, item => item.AgentEmail??user.Email);
 		}
 
 		public async Task<string> GetAgentEmailByIdAgentAsync(string idAgent)
@@ -446,25 +448,25 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					}
 				});
 
-			return Mapper.Map<IEnumerable<Entities.Account.Agent>>(result).FirstOrDefault()?.AgentEmail ?? user.Email;
+			return Mapper.Map<IEnumerable<Agent>>(result).FirstOrDefault()?.AgentEmail ?? user.Email;
 		}
 
-		public async Task<IEnumerable<Entities.Account.Agent>> GetAgentsForReportFilterAsync(string searchTerm, int count)
+		public async Task<IEnumerable<Agent>> GetAgentsForReportFilterAsync(string searchTerm, int count)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result = await _accountDAL.GetAgentsForReportFilterAsync(user.CurrentContext.IdAppUserContext, searchTerm, count);
 
-			return Mapper.Map<IEnumerable<Entities.Account.Agent>>(result);
+			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
-		public async Task<IEnumerable<Entities.Account.Agent>> GetTeamMembersByIdAppUserForListingsAsync()
+		public async Task<IEnumerable<Agent>> GetTeamMembersByIdAppUserForListingsAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result = await _accountDAL.GetTeamMembersByIdAppUserForListingsAsync(user.CurrentContext.IdAppUserContext);
 
-			return Mapper.Map<IEnumerable<Entities.Account.Agent>>(result);
+			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
 		public bool IsValidExchangeServerAccount(string server, string login, string password, string ewsDefaultUrl)
@@ -914,11 +916,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return ssoCredentials;
 		}
 		
-		public async Task<Entities.Account.Agent> GetAgentByIdMLSOrEmailAsync(string idMLS, string email)
+		public async Task<Agent> GetAgentByIdMLSOrEmailAsync(string idMLS, string email)
 		{
 			var result = await _accountDAL.GetAgentByIdMLSOrEmailAsync(idMLS, email);
 
-			return Mapper.Map<Entities.Account.Agent>(result);
+			return Mapper.Map<Agent>(result);
 		}
 
 		public async Task<bool> SendEmailConfirmationNotification(ApplicationUser appUser,
@@ -1035,91 +1037,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return await _accountDAL.CloseDataLinkModal(appUser.IdAppUser);
 		}
 
-		public async Task<string> GetAppUserPrimaryServiceArea(ApplicationUser appUser)
-		{
-			return await _accountDAL.GetAppUserPrimaryServiceArea(appUser.IdAppUser);
-		}
-
-		public async Task<bool> UpdateAppUserPrimaryServiceArea(ApplicationUser appUser, string primaryServiceArea)
-		{
-			return await _accountDAL.UpdateAppUserPrimaryServiceArea(appUser.IdAppUser, primaryServiceArea);
-		}
-
 		public async Task<bool> UpdateDataLinkForRegisteredUser(int idAppUser, string idAgent, 
 			int idAccountGroup, int idAccount)
 		{
 			return await _accountDAL.UpdateDataLinkForRegisteredUser(idAppUser, idAgent, idAccountGroup, idAccount);
-		}
-
-		public Agent PopulateAdminToolAgent(ApplicationUser appUser)
-		{
-			var atAgent = new Agent
-			{
-				IdAppUser = appUser.IdAppUser,
-				IdAgent = appUser.CurrentContext.IdAgent,
-				IdAccountGroup = appUser.CurrentContext.IdAccountGroup,
-				IdAccount = appUser.CurrentContext.IdAccount,
-				FirstName = appUser.FirstName,
-				LastName = appUser.LastName,
-				AgentTitle = appUser.AgentTitle,
-				AgentProfile = appUser.AgentLogo,
-				ProfilePhoto = appUser.ProfileImageUrl,
-				AgentLogo = appUser.AgentLogo,
-				ContactInfo = new ContactInfo
-				{
-					PrimaryEmail = appUser.PrimaryEmail,
-					SecondaryEmail = appUser.SecondaryEmail,
-					PrimaryPhone = appUser.PrimaryPhone,
-					Fax = appUser.Fax,
-					HomePhone = appUser.HomePhone,
-					MobilePhone = appUser.MobilePhone,
-					OfficePhone = appUser.OfficePhone
-				},
-				SocialMedia = new SocialMedia
-				{
-					Website = appUser.WebsiteName,
-					Facebook = appUser.FacebookUrl,
-					Twitter = appUser.TwitterUrl,
-					LinkedIn = appUser.LinkedInUrl,
-					Instagram = appUser.InstagramUrl,
-					Youtube = appUser.YoutubeUrl,
-					Vimeo = appUser.VimeoUrl,
-					Pinterest = appUser.PinterestUrl,
-					Realtor = appUser.RealtorProfileUrl
-				},
-				Address = new Address
-				{
-					Address1 = appUser.Address1,
-					Address2=appUser.Address2,
-					City = appUser.City,
-					Country = appUser.Country,
-					Neighborhood = appUser.Neighborhood,
-					PostalCode = appUser.Zip,
-					State = appUser.State
-				},
-				SupercedeFlags = new SupercedeFlags
-				{
-					SupercedeAgentContact = false,
-					SupercedeAgentInfo = false,
-					SupercedeAgentProfile = false,
-					SupercedeAgentVideos = false
-				},
-				Videos = new Video[appUser.ProfileVideos.Count]
-			};
-
-			var index = 0;
-			foreach (var profileVideo in appUser.ProfileVideos)
-			{
-				atAgent.Videos[index++] = new Video
-				{
-					Language = profileVideo.IdLanguage == 1 ? "EN" : string.Empty,
-					PreviewImage = profileVideo.PreviewImage,
-					Title = profileVideo.Title,
-					VideoUrl = profileVideo.VideoUrl
-				};
-			}
-
-			return atAgent;
 		}
 	}
 }

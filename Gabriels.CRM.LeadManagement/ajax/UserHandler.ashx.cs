@@ -1,5 +1,6 @@
 ﻿using FizzWare.NBuilder;
 using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Account.AdminTool;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
@@ -95,12 +96,9 @@ namespace LeadManagement.ajax
 		private const string GetMyActiveSubscriptions = "GetMyActiveSubscriptions";
 		private const string RegisterCityHomesUser = "RegisterCityHomesUser";
 
-		private const string GetPrimaryServiceArea = "GetPrimaryServiceArea";
 		private const string SendDataLinkNotCompletedEmail = "SendDataLinkNotCompletedEmail";
 		private const string CloseDataLinkModal = "CloseDataLinkModal";
 		private const string ResendVerificationEmail = "ResendVerificationEmail";
-		private const string GetAppUserPrimaryServiceArea = "GetAppUserPrimaryServiceArea";
-		private const string UpdateAppUserPrimaryServiceArea = "UpdateAppUserPrimaryServiceArea";
 
 		public IAccountBL AccountBL { get; set; }
 		public IAdminToolSSOBL AdminToolSingleSignOnBl { get; set; }
@@ -888,7 +886,9 @@ namespace LeadManagement.ajax
 						leadRoutingEnabled: ActionParameters.GetString("LeadRoutingEnabled"),
 						primaryEmail: ActionParameters.GetString("PrimaryEmail"),
 						primaryPhone: ActionParameters.GetString("PrimaryPhone"),
-						mobilePhone: ActionParameters.GetString("MobilePhone"),
+						secondaryPhone: ActionParameters.GetString("SecondaryPhone"),
+						primaryPhoneType: ActionParameters.GetIntOrNull("PrimaryPhoneType"),
+						secondaryPhoneType: ActionParameters.GetIntOrNull("SecondaryPhoneType"),
 						websiteName: ActionParameters.GetString("Website"),
 						instagramUrl: ActionParameters.GetString("InstagramUrl"),
 						profileImageUrl: ActionParameters.GetString("ProfileImageUrl"),
@@ -914,12 +914,15 @@ namespace LeadManagement.ajax
 						city: ActionParameters.GetString("City"),
 						neighborhood: ActionParameters.GetString("Neighborhood"),
 						zip: ActionParameters.GetString("Zip"),
-						officePhone: ActionParameters.GetString("OfficePhone"),
-						homePhone: ActionParameters.GetString("HomePhone"),
-						fax: ActionParameters.GetString("Fax"),
 						secondaryEmail: ActionParameters.GetString("SecondaryEmail"),
 						videos: (List<ProfileVideo>) LeadManagementHelper.Deserialize(
 							ActionParameters.GetString("Video", "[]"), typeof(List<ProfileVideo>)),
+						serviceAreas: (List<ServiceArea>)LeadManagementHelper.Deserialize(
+							ActionParameters.GetString("ServiceArea", "[]"), typeof(List<ServiceArea>)),
+						testimonials: (List<Testimonial>)LeadManagementHelper.Deserialize(
+							ActionParameters.GetString("Testimonial", "[]"), typeof(List<Testimonial>)),
+						press: (List<Press>)LeadManagementHelper.Deserialize(
+							ActionParameters.GetString("Press", "[]"), typeof(List<Press>)),
 						youtubeUrl: ActionParameters.GetString("YoutubeUrl"),
 						vimeoUrl: ActionParameters.GetString("VimeoUrl"),
 						pinterestUrl: ActionParameters.GetString("PinterestUrl"),
@@ -1030,7 +1033,8 @@ namespace LeadManagement.ajax
 						ActionParameters.GetString("Email"),
 						ActionParameters.GetString("Password")?.Trim(),
 						ActionParameters.GetString("Phone"),
-						ActionParameters.GetString("PrimaryServiceArea"));
+						serviceAreas: (List<ServiceArea>)LeadManagementHelper.Deserialize(
+							ActionParameters.GetString("ServiceArea", "[]"), typeof(List<ServiceArea>)));
 
 					var notificationSent = false;
 
@@ -1048,32 +1052,6 @@ namespace LeadManagement.ajax
 								? "Message has been sent!"
 								: "Message cannot be sent at this time. Please contact tech support!"
 					};
-				}
-
-				case GetPrimaryServiceArea:
-				{
-					try
-					{
-						var searchTerm = ActionParameters.GetString("searchTerm") ?? string.Empty;
-						var suggestWithCount = ActionParameters.GetBoolOrNull("suggestWithCount") ?? false;
-						var useClientIdWebsite = ActionParameters.GetBoolOrNull("useClientIdWebsite") ?? false;
-
-						var regions = await DxServiceProxyBL.GetPrimaryServiceArea(searchTerm, suggestWithCount, useClientIdWebsite);
-
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = regions
-						};
-					}
-					catch (Exception ex)
-					{
-						return new ProcessActionResult()
-						{
-							Message = ex.Message,
-							Status = false
-						};
-					}
 				}
 
 				case SendDataLinkNotCompletedEmail:
@@ -1120,28 +1098,6 @@ namespace LeadManagement.ajax
 						Message = notificationSent
 							? "Message has been sent!"
 							: "Message cannot be sent at this time. Please contact tech support!"
-					};
-				}
-
-				case GetAppUserPrimaryServiceArea:
-				{
-					var result = await AccountBL.GetAppUserPrimaryServiceArea(currentUser);
-					return new ProcessActionResult
-					{
-						Status = result != null,
-						Data = result
-					};
-				}
-
-				case UpdateAppUserPrimaryServiceArea:
-				{
-					var wasSetSuccessful = await AccountBL.UpdateAppUserPrimaryServiceArea(currentUser, ActionParameters.GetString("PrimaryServiceArea")?.Trim());
-					return new ProcessActionResult
-					{
-						Status = wasSetSuccessful,
-						Message = wasSetSuccessful
-							? "Primary Service Area was updated successful!"
-							: "Primary Service Area was not updated successful. Please contact tech support!"
 					};
 				}
 
@@ -1355,6 +1311,9 @@ namespace LeadManagement.ajax
 				user.InstagramUrl,
 				user.PrimaryEmail,
 				user.PrimaryPhone,
+				user.SecondaryPhone,
+				user.PrimaryPhoneType,
+				user.SecondaryPhoneType,
 				user.MobilePhone,
 				Website = user.WebsiteName,
 				user.LeadRoutingEnabled,
@@ -1384,6 +1343,9 @@ namespace LeadManagement.ajax
 				user.Bio,
 				user.SecondaryEmail,
 				Video = user.ProfileVideos,
+				user.ServiceAreas,
+				user.Testimonials,
+				user.Press,
 				user.YoutubeUrl,
 				user.VimeoUrl,
 				user.PinterestUrl,
@@ -1394,8 +1356,6 @@ namespace LeadManagement.ajax
 				user.City,
 				user.Neighborhood,
 				user.Zip,
-				user.HomePhone,
-				user.Fax,
 				user.UTCOffsetMinutes,
 				user.IsEmailSESVerfied,
 				user.IsAffinityAgent,
