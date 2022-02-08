@@ -11,6 +11,7 @@ using Gabriels.CRM.BusinessLayer.Entities.SSOUrlProvider;
 using Gabriels.CRM.BusinessLayer.Entities.Users;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.BusinessLayer.Users;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
@@ -41,21 +42,22 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private readonly IDecryptor _decryptor;
 		private readonly IEWSDAL _ewsDAL;
 		private readonly IAuthorizationManager _authorizationManager;
-		private readonly IUserDAL _userDAL;
+		private readonly IUserBL _userBL;
 
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
-			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher)
+			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher, IUserBL userBL)
 		{
 			_accountDAL = accountDAL;
 			_authorizationBL = authorizationBL;
 			_applicationUserProvider = applicationUserProvider;
 			_timeZoneBL = timeZoneBL;
 			_md5Hasher = md5Hasher;
+			_userBL = userBL;
 		}
 
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
 			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher,
-			IEncryptor encryptor, IDecryptor decryptor, IEWSDAL ewsDAL, IAuthorizationManager authorizationManager)
+			IEncryptor encryptor, IDecryptor decryptor, IEWSDAL ewsDAL, IAuthorizationManager authorizationManager, IUserBL userBL)
 		{
 			_accountDAL = accountDAL;
 			_authorizationBL = authorizationBL;
@@ -66,14 +68,15 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_decryptor = decryptor;
 			_ewsDAL = ewsDAL;
 			_authorizationManager = authorizationManager;
+			_userBL = userBL;
 
 		}
 	
-		public AccountBL(IAccountDAL accountDAL, IApplicationUserProvider applicationUserProvider, IUserDAL userDAL)
+		public AccountBL(IAccountDAL accountDAL, IApplicationUserProvider applicationUserProvider, IUserBL userBL)
 		{
 			_accountDAL = accountDAL;
 			_applicationUserProvider = applicationUserProvider;
-			_userDAL = userDAL;
+			_userBL = userBL;
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByTokenAsync(string token)
@@ -233,7 +236,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			    user.Configuration.Current.ContainsKey("enableSesVerification") &&
 			    Convert.ToBoolean(user.Configuration.Current["enableSesVerification"]))
 			{
-				var myActiveSubscriptions = await _userDAL.GetMyActiveSubscriptionsAsync(user.IdAppUser);
+				var myActiveSubscriptions = await _userBL.GetMyActiveSubscriptionsAsync();
 				var fullVelocitySubscription = myActiveSubscriptions.Select(
 						activeSubscription => activeSubscription.IdPaymentType == (int) PaymentType.FullVelocity)
 					.ToList().Any(); 
