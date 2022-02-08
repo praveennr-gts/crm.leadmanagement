@@ -172,5 +172,11 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public bool IsEmailSESVerfied { get; set; }
 		
 		public bool IsAffinityAgent { get; set; }
+
+		public bool IsDataLinkCompleted { get; set; }
+
+		public bool DoNotResendVerificationEmail { get; set; }
+
+		public bool DoNotShowPrimaryServiceAreaModel { get; set; }
 	}
 }

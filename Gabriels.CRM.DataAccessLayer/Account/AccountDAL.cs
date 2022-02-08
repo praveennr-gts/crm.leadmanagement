@@ -507,6 +507,43 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 		public async Task<AgentInfo> GetAgentByIdMLSOrEmailAsync(string idMLS, string email)
 		{
 			return await QueryFirstOrDefaultAsync<AgentInfo>("usp_CRM_GetAgentByIdMLSOrEmail", new { IdMLS = idMLS, Email = email });
-		}		
+		}
+
+		public async Task<bool> CloseDataLinkModal(int idAppUser)
+		{
+			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_UpdateAppUser_CloseDataLinkModal", new
+			{
+				IdAppUser = idAppUser
+			});
+		}
+
+		public async Task<string> GetAppUserPrimaryServiceArea(int idAppUser)
+		{
+			return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetAppUser_PrimaryServiceArea", new
+			{
+				IdAppUser = idAppUser
+			});
+		}
+
+		public async Task<bool> UpdateAppUserPrimaryServiceArea(int idAppUser, string primaryServiceArea)
+		{
+			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_UpdateAppUser_PrimaryServiceArea", new
+			{
+				IdAppUser = idAppUser,
+				PrimaryServiceArea = primaryServiceArea
+			});
+		}
+
+		public async Task<bool> UpdateDataLinkForRegisteredUser(int idAppUser, string idAgent, 
+			int idAccountGroup, int idAccount)
+		{
+			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_DataLinkForRegisteredUser", new
+			{
+				IdAppUser = idAppUser,
+				IdAgent = idAgent,
+				IdAccountGroup = idAccountGroup,
+				IdAccount = idAccount
+			});
+		}
 	}
 }

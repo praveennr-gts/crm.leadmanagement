@@ -525,17 +525,13 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		
 		public async Task<IEnumerable<RegistrationCity>> GetRegisterUserCitiesAsync()
 		{
-
 			var result = await _configurationDAL.GetRegisterUserCitiesAsync();
-
 			return Mapper.Map<IEnumerable<RegistrationCity>>(result);
 		}
 
 		public async Task<IEnumerable<ConfigPaymentType>> GetPaymentTypesAsync()
 		{
-
 			var result = await _configurationDAL.GetPaymentTypesAsync();
-
 			return Mapper.Map<IEnumerable<ConfigPaymentType>>(result);
 		}
 

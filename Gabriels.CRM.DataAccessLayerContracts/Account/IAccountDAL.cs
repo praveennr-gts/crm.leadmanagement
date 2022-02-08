@@ -134,6 +134,15 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 		Task<IDictionary<string, object>> GetRenderContextAsync(int idAppUserContext);
 		Task<SSOCredentialsInfo> GetSSOLoginCredentialsAsync(int ssoProvider, string authenticationToken);
 		
-		Task<AgentInfo> GetAgentByIdMLSOrEmailAsync(string idMLS, string email);		
+		Task<AgentInfo> GetAgentByIdMLSOrEmailAsync(string idMLS, string email);
+
+		Task<bool> CloseDataLinkModal(int idAppUser);
+
+		Task<string> GetAppUserPrimaryServiceArea(int idAppUser);
+
+		Task<bool> UpdateAppUserPrimaryServiceArea(int idAppUser, string primaryServiceArea);
+
+		Task<bool> UpdateDataLinkForRegisteredUser(int idAppUser, string idAgent, 
+			int idAccountGroup, int idAccount);
 	}
 }
