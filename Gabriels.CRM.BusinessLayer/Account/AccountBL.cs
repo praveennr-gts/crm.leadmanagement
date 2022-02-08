@@ -17,12 +17,15 @@ using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.EWS;
+using Gabriels.CRM.DataAccessLayerContracts.Users;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Users;
+using Gabriels.CRM.Common.Entities.Enums;
 
 namespace Gabriels.CRM.BusinessLayer.Account
 {
@@ -37,20 +40,22 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private readonly IDecryptor _decryptor;
 		private readonly IEWSDAL _ewsDAL;
 		private readonly IAuthorizationManager _authorizationManager;
-		
+		private readonly IUserBL _userBL;
+
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
-			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher)
+			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher, IUserBL userBL)
 		{
 			_accountDAL = accountDAL;
 			_authorizationBL = authorizationBL;
 			_applicationUserProvider = applicationUserProvider;
 			_timeZoneBL = timeZoneBL;
 			_md5Hasher = md5Hasher;
+			_userBL = userBL;
 		}
 
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
 			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher,
-			IEncryptor encryptor, IDecryptor decryptor, IEWSDAL ewsDAL, IAuthorizationManager authorizationManager)
+			IEncryptor encryptor, IDecryptor decryptor, IEWSDAL ewsDAL, IAuthorizationManager authorizationManager, IUserBL userBL)
 		{
 			_accountDAL = accountDAL;
 			_authorizationBL = authorizationBL;
@@ -61,13 +66,15 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_decryptor = decryptor;
 			_ewsDAL = ewsDAL;
 			_authorizationManager = authorizationManager;
+			_userBL = userBL;
 
 		}
 	
-		public AccountBL(IAccountDAL accountDAL, IApplicationUserProvider applicationUserProvider)
+		public AccountBL(IAccountDAL accountDAL, IApplicationUserProvider applicationUserProvider, IUserBL userBL)
 		{
 			_accountDAL = accountDAL;
 			_applicationUserProvider = applicationUserProvider;
+			_userBL = userBL;
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByTokenAsync(string token)
@@ -221,6 +228,22 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string officePhone = "", string homePhone = "", string fax = "", string secondaryEmail = "",
 			IList<ProfileVideo> videos = null, string youtubeUrl = "", string vimeoUrl = "", string pinterestUrl = "", int? utcOffsetMinutes = null)
 		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			if (!string.IsNullOrWhiteSpace(primaryEmail) && user.AppUserName != primaryEmail &&
+			    user.Configuration.Current.ContainsKey("enableSesVerification") &&
+			    Convert.ToBoolean(user.Configuration.Current["enableSesVerification"]))
+			{
+				var myActiveSubscriptions = await _userBL.GetMyActiveSubscriptionsAsync();
+				var fullVelocitySubscription = myActiveSubscriptions.Select(
+						activeSubscription => activeSubscription.IdPaymentType == (int) PaymentType.FullVelocity)
+					.ToList().Any(); 
+				if (!fullVelocitySubscription)
+				{
+					await SendNewEmailConfirmationNotification(user, primaryEmail);
+				}
+			}
+
 			var videosInfo = Mapper.Map<List<ProfileVideoInfo>>(videos);
 			return await _accountDAL.UpdateApplicationUserAsync(email,
 				string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password), facebookUrl, twitterUrl,
@@ -931,6 +954,44 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			}
 
 			return emailSent;
-		}		
+		}
+
+		private async Task<bool> SendNewEmailConfirmationNotification(ApplicationUser appUser, string primaryEmail)
+		{
+			if (string.IsNullOrWhiteSpace(primaryEmail))
+			{
+				ExceptionLogger.LogException(new CRMException("The new primaryEmail was empty!"));
+				return false;
+			}
+
+			appUser.Contexts = await _authorizationBL.GetApplicationUserContextsAsync(appUser.IdAppUser);
+			appUser.CurrentContext = appUser.Contexts.FirstOrDefault(ctx => ctx.IsDefault);
+			appUser.Website = await GetAccountWebsiteInfoAsync(appUser.CurrentContext?.IdAccountGroup ?? -1,
+				appUser.CurrentContext?.IdAccount ?? -1);
+
+			var userToken = CreateUserToken(appUser);
+			var renderData = new Dictionary<string, object>
+			{
+				{"Message", new {appUser.Email}},
+				{"name", $"{appUser.FirstName} {appUser.LastName}"},
+				{"primaryEmail", $"{primaryEmail}"},
+				{
+					"emailConfirmationUrl",
+					$"https://{appUser.Website.VelocityWebsiteUrl}/new_email_confirmation/{userToken}"
+				}
+			};
+
+			var notificationData = new JSSerializer().Serialize(renderData);
+
+			var emailSent = await AddEmailNotificationAsync(appUser.CurrentContext?.IdAppUserContext ?? -1,
+				(int) NotificationType.NewEmailConfirmationNotification, notificationData);
+
+			if (!emailSent)
+			{
+				ExceptionLogger.LogException(new CRMException("The new email confirmation was not sent."));
+			}
+
+			return emailSent;
+		}
 	}
 }
