@@ -41,6 +41,7 @@ namespace LeadManagement.ajax
 		internal const string PreviewListingAlertResults = "PreviewListingAlertResults";
 		private const string GetCampaignSocialCounts = "GetCampaignSocialCounts";
 		private const string SubmitMarketingRequest = "SubmitMarketingRequest";
+
 		public IContactsBL ContactsBL { get; set; }
 		public IListingsBL ListingsBL { get; set; }
 		public ITemplatesBL TemplatesBL { get; set; }
@@ -342,7 +343,6 @@ namespace LeadManagement.ajax
 					postData = "campaignPublicAccessToken=" + campaignPublicAccessToken;
 					return GetUtilityActionResult(currentUser, url, postData);
 				}
-
 
 				default:
 				{

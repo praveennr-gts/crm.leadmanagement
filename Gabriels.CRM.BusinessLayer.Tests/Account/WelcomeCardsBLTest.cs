@@ -25,7 +25,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			//Arrange
 			var adminToolSSODAL = new Mock<IAdminToolSSODAL>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
-			var webRequestor = new Mock<IWebRequestor>();
+			var webRequestor = new Mock<IWebRequester>();
 
 			adminToolSSODAL.Setup(dal => dal.GetTokenInfo(It.IsAny<string>())).Returns(Task.FromResult(new AdminToolTokenInfo()));
 
