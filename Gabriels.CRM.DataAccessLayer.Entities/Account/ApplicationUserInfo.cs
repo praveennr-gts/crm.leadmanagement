@@ -1,7 +1,6 @@
-﻿using System.Collections.Generic;
-using Gabriels.CRM.DataAccessLayer.Entities.Authorization;
-using Gabriels.CRM.DataAccessLayer.Entities.Base;
+﻿using Gabriels.CRM.DataAccessLayer.Entities.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using System.Collections.Generic;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 {
@@ -147,5 +146,11 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		public bool IsEmailSESVerfied { get; set; }
 		
 		public bool IsAffinityAgent { get; set; }
+
+		public bool IsDataLinkCompleted { get; set; }
+
+		public bool DoNotResendVerificationEmail { get; set; }
+
+		public bool DoNotShowPrimaryServiceAreaModel { get; set; }
 	}
 }

@@ -14,7 +14,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Users
 
 		Task<IEnumerable<PaymentInfo>> GetMyActiveSubscriptionsAsync(int idAppUser);
 
-		Task<ApplicationUserInfo> RegisterCityHomesUserAsync(int idAccountGroup, int idAccount, string idAgent, string name, string email, string password, string phone);
+		Task<ApplicationUserInfo> RegisterCityHomesUserAsync(string name, string email, string password, string phone,
+			string primaryServiceArea);
 
 		Task<int> SetCityHomesUserActiveAsync(int idAppUser, string packageType);
 

@@ -1,8 +1,8 @@
-﻿using System;
+﻿using Gabriels.CRM.BusinessLayer.DXService;
+using Gabriels.CRM.BusinessLayer.Entities.DX;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.DXService;
-using Gabriels.CRM.BusinessLayer.Entities.DX;
 
 namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 {
@@ -24,5 +24,8 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 		Task<IEnumerable<LocationSuggestResult>> GetLocationSuggestResultAsync(string keyword, bool suggestWithCount,
 			string levels, bool useClientIdWebsite = false);
+
+		Task<IEnumerable<LocationSuggestResult>> GetPrimaryServiceArea(string keyword, bool suggestWithCount = false,
+			bool useClientIdWebsite = false);
 	}
 }
