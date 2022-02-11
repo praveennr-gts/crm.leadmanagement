@@ -7,7 +7,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [TestDashBoardGetSalesPipelineInfo].[test GetSalesPipelineInfo Agent Account]
+CREATE OR ALTER PROCEDURE [TestDashBoardGetSalesPipelineInfo].[test GetSalesPipelineInfo Admin Account]
 AS
 BEGIN
 	--ARRANGE
@@ -149,7 +149,7 @@ BEGIN
 		AND IdAgent = ''
 
 	INSERT INTO [Actual]
-	EXEC usp_CRM_RefreshSalesPipelineInfo @IdAppUserContext = 36
+	EXEC usp_CRM_GetSalesPipelineInfo @IdAppUserContext = 36
 		,@StartDate = @StartDate
 		,@EndDate = @EndDate;
 
