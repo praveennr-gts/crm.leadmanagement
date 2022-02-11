@@ -266,10 +266,9 @@ namespace LeadManagement.ajax
 						return null;
 					}
 
-					var notificationSent = false;
-					if (user.IdAppUser > 0)
+					if (user.IdAppUser > 0 && !user.IsDataLinkCompleted)
 					{
-						notificationSent = await AccountBL.SendEmailConfirmationNotification(user);
+						var notificationSent = await AccountBL.SendEmailConfirmationNotification(user);
 					}
 
 					HttpContext.Current.Response.Redirect(
