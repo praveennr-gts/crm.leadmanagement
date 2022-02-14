@@ -448,6 +448,43 @@ namespace LeadManagement.ajax
 								break;
 							}
 
+							// local listings - based on agent's Primary County area
+							case 5:
+							{
+								if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewLocalListings}))
+								{
+									throw new AuthorizationException();
+								}
+
+								var filters = ActionParameters.GetParameters();
+
+								var primaryServiceArea = await AccountBL.GetAppUserPrimaryServiceArea(currentUser);
+								if (!string.IsNullOrWhiteSpace(primaryServiceArea))
+								{
+									if (filters.ContainsKey("areas"))
+									{
+										var areas = Convert.ToString(filters["areas"]);
+										filters.Remove("areas");
+										filters.Add("areas", string.IsNullOrWhiteSpace(areas)
+											? primaryServiceArea
+											: $"{primaryServiceArea};{areas}");
+									}
+									else
+									{
+										filters.Add("areas", primaryServiceArea);
+									}
+								}
+
+								var (listings, totalListingCount) = await ListingsBL.GetFilteredListingsAsync(
+									filters, fields: new[] {"description.details.full"}, excludeFields: true);
+
+								result.Data = new
+								{
+									listings, totalListingCount
+								};
+								break;
+							}
+
 							default:
 							{
 								result.Data = new
