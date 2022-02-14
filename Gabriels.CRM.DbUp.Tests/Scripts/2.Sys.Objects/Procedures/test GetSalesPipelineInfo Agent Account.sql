@@ -149,7 +149,7 @@ BEGIN
 		AND IdAgent = '537-aux0000001'
 
 	INSERT INTO [Actual]
-	EXEC usp_CRM_GetSalesPipelineInfo @IdAppUserContext = 2828
+	EXEC usp_CRM_GetSalesPipelineInfo @IdAppUserContext = 930
 		,@StartDate = @StartDate
 		,@EndDate = @EndDate;
 
