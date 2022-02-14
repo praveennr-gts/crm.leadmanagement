@@ -12,16 +12,12 @@ BEGIN
 	DROP TABLE IF EXISTS Actual;
     DROP TABLE IF EXISTS Expected;
     
-    EXEC tSQLt.FakeTable @TableName = 'Listing_PropertyWebsite', @Identity = 0, @Defaults = 2;
+    EXEC tSQLt.FakeTable @TableName = 'Listing_PropertyWebsite', @Identity = 1, @Defaults = 2;
 	
 	Declare @IdListing VARCHAR(50) = '527-l-704-17_21314618';
-	
-	INSERT INTO Listing_PropertyWebsite(IdListing,ProcessStatus,IncludeBilling)
-	Select @IdListing,0,1
-    
+
     SELECT
-		IdPropertyWebsite
-		,IdListing
+		IdListing
 		,ProcessStatus
 		,WebsiteUrl
 		,DedicatedDomain
@@ -37,9 +33,11 @@ BEGIN
 	INTO Actual
 	FROM Listing_PropertyWebsite;
 	
+	INSERT INTO Listing_PropertyWebsite(IdListing,ProcessStatus,IncludeBilling)
+	Select @IdListing,0,1
+	
 	SELECT
-		IdPropertyWebsite
-		,IdListing
+		IdListing
 		,ProcessStatus
 		,WebsiteUrl
 		,DedicatedDomain
@@ -58,8 +56,8 @@ BEGIN
 	--ACT
     EXEC [usp_Listing_CreatePropertyWebsite] @IdListing = @IdListing
 		
-	INSERT INTO Actual(IdPropertyWebsite
-		,IdListing
+	INSERT INTO Actual(
+		IdListing
 		,ProcessStatus
 		,WebsiteUrl
 		,DedicatedDomain
@@ -72,8 +70,8 @@ BEGIN
 		,RenewedDate
 		,RedirectURL
 		,DateAddedInitialDedicatedDomain)
-	SELECT IdPropertyWebsite
-		,IdListing
+	SELECT
+		 IdListing
 		,ProcessStatus
 		,WebsiteUrl
 		,DedicatedDomain
