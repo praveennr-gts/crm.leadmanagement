@@ -36,10 +36,11 @@ namespace Gabriels.CRM.BusinessLayer.Users
 			return Mapper.Map<IEnumerable<Payment>>(result);
 		}
 
-		public async Task<ApplicationUser> RegisterCityHomesUserAsync(int idAccountGroup, int idAccount, string idAgent, string name, string email, string password, string phone)
+		public async Task<ApplicationUser> RegisterCityHomesUserAsync(string name, string email, string password,
+			string phone, string primaryServiceArea)
 		{
-			var result = await _userDAL.RegisterCityHomesUserAsync(idAccountGroup, idAccount, idAgent, name, email, _md5Hasher.GetHash(password), phone);
-
+			var result = await _userDAL.RegisterCityHomesUserAsync(name, email, _md5Hasher.GetHash(password), phone,
+				primaryServiceArea);
 			return Mapper.Map<ApplicationUser>(result);
 		}
 

@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_Utility_GetAgentTemplateTokensByIdContactsForDrip] @IdDripEmail INT
+CREATE	OR ALTER PROCEDURE [dbo].[usp_Utility_GetAgentTemplateTokensByIdContactsForDrip] @IdDripEmail INT
 	,@IdContacts IntTVP READONLY
 AS
 BEGIN
@@ -46,24 +43,25 @@ BEGIN
 		,@IdAppUser INT
 
 	SELECT @IdAccountGroup = b.IdAccountGroup
-		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(b.IdAccountGroup, b.IdAccount)
-		,@PrimaryIdAccount = dbo.udf_CRM_GetPrimaryAccount(b.IdAccountGroup, b.IdAccount)
-		,@IdAgent = b.IdAgent
-		,@RecordType = RecordType
+		,@IdAccount = ISNULL(dbo.udf_CRM_GetPrimaryAccount(ac.IdAccountGroup, ac.IdAccount), dbo.udf_CRM_GetPrimaryAccount(b.IdAccountGroup, b.IdAccount))
+		,@PrimaryIdAccount = ISNULL(dbo.udf_CRM_GetPrimaryAccount(ac.IdAccountGroup, ac.IdAccount), dbo.udf_CRM_GetPrimaryAccount(b.IdAccountGroup, b.IdAccount))
+		,@IdAgent = ISNULL(ac.IdAgent, b.IdAgent)
+		,@RecordType = ISNULL(ac.RecordType, b.RecordType)
 		,@IncludeChildrenContactsOnly = IncludeChildrenContactsOnly
 		,@AppuserName = ISNULL(FirstName, '') + ' ' + ISNULL(LastName, '')
 		,@AppuserContactEmail = ISNULL(ContactEmail, '')
-		,@AgentIdAccount = b.IdAccount
+		,@AgentIdAccount = ISNULL(ac.IdAccount, b.IdAccount)
 		,@AgentPhoto = c.ProfileImageUrl
-		,@AccountHierarchy = b.AccountHierarchy
+		,@AccountHierarchy = ISNULL(ac.AccountHierarchy, b.AccountHierarchy)
 		,@ProfileRoundelImageUrl = c.ProfileRoundelImageUrl
 		,@IdAppUser = b.IdAppUser
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
 	INNER JOIN Campaign ca WITH (NOLOCK) ON a.IdCampaign = ca.IdCampaign
 	INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.AuthenticationToken = B.AuthenticationToken
 		AND DefaultContext = 1
-	---AND ca.IdAppUserContext = b.IdAppUserContext    
+	---AND ca.IdAppUserContext = b.IdAppUserContext      
 	LEFT JOIN AppUser_ProfileInfo c WITH (NOLOCK) ON b.IdAppUser = c.IdAppUser
+	LEFT JOIN AppUser_Contexts ac WITH (NOLOCK) ON ac.IdAppUserContext = ca.IdAppUserContext
 	WHERE a.IdDripEmail = @IdDripEmail
 
 	SET @IdAgent = CASE 
@@ -266,10 +264,10 @@ BEGIN
 
 	SELECT DISTINCT IdContact = a.IdContact
 		,IdAgent = ISNULL(@IdAgent, a.IdAgent)
-		----,ContactEmail = ce.Email    
+		----,ContactEmail = ce.Email      
 		,ExtraInfo = a.ExtraInfo
 		,
-		-- For token purpose      
+		-- For token purpose        
 		ContactName = ISNULL(a.Firstname, '') + ' ' + ISNULL(a.LastName, '')
 		,ContactFirstName = ISNULL(a.Firstname, '')
 		,AgentEmail = CASE 
@@ -386,7 +384,7 @@ BEGIN
 		,AgentDesignation = CASE 
 			WHEN a.IdAccount = 724
 				AND a.IdAccountGroup = 10
-				-- Special Logic for Soleil SIR (https://workflow.gabriels.net/browse/SIRSOLEIL-122)      
+				-- Special Logic for Soleil SIR (https://workflow.gabriels.net/browse/SIRSOLEIL-122)        
 				THEN (
 						CASE 
 							WHEN a.IdAgent = '724-4007652'
@@ -398,7 +396,7 @@ BEGIN
 			END
 		,OfficeName = ISNULL(cp.AccountName, @AccountName)
 		,AccountName = ISNULL(cp.AccountName, @AccountName)
-		--,ContactFlag = ISNULL(a.ContactFlag, '')    
+		--,ContactFlag = ISNULL(a.ContactFlag, '')      
 		,BrokerPhone = ISNULL(CAT.PrimaryContactPhone1, @AccountPrimaryContactPhone)
 		,BrokerEmail = ISNULL(CAT.PrimaryContactEmail, @AccountPrimaryContactEmail)
 		,BrokerOfficeName = CASE 
@@ -458,8 +456,8 @@ BEGIN
 		,[State] = ISNULL(@State, '')
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN @IdContacts X ON a.IdContact = x.value
-	LEFT JOIN @Cache_Agent_Drip b ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL      
-		--AND b.IdWebsite = @ClientIdWebsite --Agent is distinct by IdWebsite level      
+	LEFT JOIN @Cache_Agent_Drip b ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL        
+		--AND b.IdWebsite = @ClientIdWebsite --Agent is distinct by IdWebsite level        
 	LEFT JOIN dbo.Cache_ParentAccounts cp WITH (NOLOCK) ON b.IdAccountGroup = cp.IdAccountGroup
 		AND b.IdAccount = cp.IdAccount
 		AND cp.IdWebsite = @IdWebsite
@@ -470,17 +468,16 @@ BEGIN
 		AND ap.DefaultContext = 1
 	LEFT JOIN dbo.AppUser_ProfileInfo aup WITH (NOLOCK) ON ap.IdAppUser = aup.IdAppUser
 	LEFT JOIN @Cache_Agent_ContactInfo_Drip CAT ON ISNULL(@IdAgent, a.IdAgent) = CAT.IdAgent
-	---AND CAT.IdWebsite = @ClientIdWebsite    
+	---AND CAT.IdWebsite = @ClientIdWebsite      
 	LEFT JOIN [dbo].AgentDesignation AD WITH (NOLOCK) ON b.IdAgent = AD.IdAgent
 		AND AD.IdWebsite = @IdWebsite
-	--LEFT JOIN dbo.ContactEmails ce WITH (NOLOCK) ON a.IdContact = ce.IdContact    
-	---AND ce.[Primary] = 1    
+	--LEFT JOIN dbo.ContactEmails ce WITH (NOLOCK) ON a.IdContact = ce.IdContact      
+	---AND ce.[Primary] = 1      
 	LEFT JOIN dbo.Configuration_Website_Settings CWSS WITH (NOLOCK) ON CWSS.IdWebsite = @IdWebsite
 		AND ISNULL(ISNULL(@IdAgent, a.IdAgent), '') = ''
 	LEFT JOIN AppUser_Phones app WITH (NOLOCK) ON ap.IdAppuser = app.IdAppuser
 	ORDER BY ContactName ASC
 END
-
 GO
 
 GRANT EXEC

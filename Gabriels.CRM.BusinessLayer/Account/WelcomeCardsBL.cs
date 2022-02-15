@@ -12,17 +12,17 @@ namespace Gabriels.CRM.BusinessLayer.Account
 	{
 		private readonly IAdminToolSSODAL _adminToolSSODAL;
 
-		private readonly IWebRequestor _webRequestor;
+		private readonly IWebRequester _webRequester;
 
 		private readonly IApplicationUserProvider _applicationUserProvider;
 
 		private const string VelocityUserAgent = "Velocity";
 
-		public WelcomeCardsBL(IAdminToolSSODAL adminToolSSODAL, IApplicationUserProvider applicationUserProvider, IWebRequestor webRequestor)
+		public WelcomeCardsBL(IAdminToolSSODAL adminToolSSODAL, IApplicationUserProvider applicationUserProvider, IWebRequester webRequester)
 		{
 			_adminToolSSODAL = adminToolSSODAL;
 			_applicationUserProvider = applicationUserProvider;
-			_webRequestor = webRequestor;
+			_webRequester = webRequester;
 		}
 
 		public async Task SendWelcomeCardAsync(string adminV4SSOUrl, string imageUrl)
@@ -41,7 +41,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			var tokenInfo = await _adminToolSSODAL.GetTokenInfo(url);
 
-			await _webRequestor.GetWithNoResultAsync($"{new Uri(url).Scheme}:{tokenInfo.BaseUrl}/imageuploader.ashx?" +
+			await _webRequester.GetWithNoResultAsync($"{new Uri(url).Scheme}:{tokenInfo.BaseUrl}/imageuploader.ashx?" +
 																			$"SSOToken={tokenInfo.Token}&" +
 																			$"imageUrl={HttpUtility.UrlEncode(imageUrl)}&" +
 																			$"path=gold site cards", VelocityUserAgent);
