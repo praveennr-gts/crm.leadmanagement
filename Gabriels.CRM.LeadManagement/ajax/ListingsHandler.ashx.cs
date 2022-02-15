@@ -449,7 +449,7 @@ namespace LeadManagement.ajax
 							}
 
 							// local listings - based on agent's Primary County area
-							case 5:
+							case 6:
 							{
 								if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewLocalListings}))
 								{
@@ -485,6 +485,7 @@ namespace LeadManagement.ajax
 								break;
 							}
 
+							// case 5: sold listings?! - there's a lot of code on crm.resources that would need some attention/cleaning!
 							default:
 							{
 								result.Data = new
