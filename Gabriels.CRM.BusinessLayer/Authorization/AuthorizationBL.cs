@@ -35,7 +35,9 @@ namespace Gabriels.CRM.BusinessLayer.Authorization
 		{
 			var views = await GetViewsAsync();
 
-			return views != null ? views.ToDictionary(item => item.Name, item => item) : (IReadOnlyDictionary<string, View>)new ReadOnlyDictionary<string, View>(new Dictionary<string, View>());
+			return views?.ToDictionary(item => item.Name, item => item) ??
+			       (IReadOnlyDictionary<string, View>) new ReadOnlyDictionary<string, View>(
+				       new Dictionary<string, View>());
 		}
 
 		public HashSet<string> GetPermissionsFromContexts(IEnumerable<Context> contexts)
@@ -46,12 +48,9 @@ namespace Gabriels.CRM.BusinessLayer.Authorization
 
 			foreach (var context in contexts)
 			{
-				foreach (var permission in context.Permissions)
+				foreach (var permission in context.Permissions.Where(permission => !result.Contains(permission)))
 				{
-					if (!result.Contains(permission))
-					{
-						result.Add(permission);
-					}
+					result.Add(permission);
 				}
 			}
 
