@@ -1,5 +1,3 @@
-USE [CRM_Dev_UnitTests]
-GO
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -127,6 +125,43 @@ BEGIN
       ,[TotalClosedListingsForLandlords]
       ,[Commission]
 		)
+	SELECT 159943.00
+		,263
+		,16493.00
+		,1232
+		,123343.00
+		,141
+		,121877.00
+		,101
+		,94321.00
+		,81
+		,128662.00
+		,32
+		,17963.00
+		,106
+		,NULL
+
+		EXEC usp_CRM_GetRentalsPipelineInfo @IdAppUserContext = 36
+		,@StartDate = @StartDate
+		,@EndDate = @EndDate;
+
+	INSERT INTO [Actual] (
+		[TotalAmountOfRentersBudgets]
+      ,[TotalRepresentedRenters]
+      ,[TotalAmountOfLandlordsHomePrices]
+      ,[TotalRepresentedLandlordsListings]
+      ,[TotalAmountOfLandlordsPocketListingPrices]
+      ,[TotalRepresentedLandlordsPocketListings]
+      ,[TotalAmountOfPendingHomeSalesForRenters]
+      ,[TotalPendingSalesForRenters]
+      ,[TotalAmountOfPendingHomeSalesForLandlords]
+      ,[TotalPendingSalesForLandlords]
+      ,[TotalAmountOfClosedHomeSalesForRenters]
+      ,[TotalClosedListingsForRenters]
+      ,[TotalAmountOfClosedHomeSalesForLandlords]
+      ,[TotalClosedListingsForLandlords]
+      ,[Commission]
+		)
 	SELECT [TotalAmountOfRentersBudgets]
       ,[TotalRepresentedRenters]
       ,[TotalAmountOfLandlordsHomePrices]
@@ -146,12 +181,7 @@ BEGIN
 	WHERE StartDate = @StartDate
 		AND EndDate = @EndDate
 		AND IdAgent = '537-aux0000001'
-
-	INSERT INTO [Actual]
-	EXEC usp_CRM_GetRentalsPipelineInfo @IdAppUserContext = 36
-		,@StartDate = @StartDate
-		,@EndDate = @EndDate;
-
+	
 
 	  --ASSERT
     EXECUTE tSQLt.AssertEqualsTable 
