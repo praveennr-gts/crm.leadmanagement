@@ -72,6 +72,9 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 						if (!resultSets.IsConsumed && result != null)
 						{
 							result.ProfileVideos = (await resultSets.ReadAsync<ProfileVideoInfo>()).ToList();
+							result.Testimonials = (await resultSets.ReadAsync<TestimonialInfo>()).ToList();
+							result.Press = (await resultSets.ReadAsync<PressInfo>()).ToList();
+							result.ServiceAreas = (await resultSets.ReadAsync<ServiceAreaInfo>()).ToList();
 						}
 					}
 				}
@@ -203,11 +206,11 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 					ProfileVideos = (videosInfo ?? new List<ProfileVideoInfo>()).AsTableValuedParameter(
 						TVPType.ProfileVideo, TVPColumnDefinition.ProfileVideoType),
 					ServiceAreas = (serviceAreasInfo ?? new List<ServiceAreaInfo>()).AsTableValuedParameter(
-						TVPType.ProfileVideo, TVPColumnDefinition.ServiceAreaType),
+						TVPType.ServiceArea, TVPColumnDefinition.ServiceAreaType),
 					Testimonials = (testimonialsInfo ?? new List<TestimonialInfo>()).AsTableValuedParameter(
-						TVPType.ProfileVideo, TVPColumnDefinition.TestimonialType),
+						TVPType.Testimonial, TVPColumnDefinition.TestimonialType),
 					Press = (pressInfo ?? new List<PressInfo>()).AsTableValuedParameter(
-						TVPType.ProfileVideo, TVPColumnDefinition.PressType),
+						TVPType.Press, TVPColumnDefinition.PressType),
 					YoutubeUrl = youtubeUrl,
 					VimeoUrl = vimeoUrl,
 					PinterestUrl = pinterestUrl,

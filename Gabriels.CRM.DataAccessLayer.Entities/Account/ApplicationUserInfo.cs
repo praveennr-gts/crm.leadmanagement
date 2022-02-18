@@ -121,6 +121,12 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 
 		public List<ProfileVideoInfo> ProfileVideos { get; set; }
 
+		public List<ServiceAreaInfo> ServiceAreas { get; set; }
+
+		public List<TestimonialInfo> Testimonials { get; set; }
+
+		public List<PressInfo> Press { get; set; }
+
 		public string YoutubeUrl { get; set; }
 
 		public string VimeoUrl { get; set; }

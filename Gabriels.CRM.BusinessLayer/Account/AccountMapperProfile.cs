@@ -97,6 +97,18 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			CreateMap<ProfileVideoInfo, ProfileVideo>()
 				.ForMember(dst => dst.VideoId, map => map.MapFrom(src => src.IdAppUserProfileVideo));
 
+			CreateMap<ServiceAreaInfo, ServiceArea>().ReverseMap();
+
+			CreateMap<ServiceAreaInfo, ServiceArea>();
+
+			CreateMap<TestimonialInfo, Testimonial>().ReverseMap();
+
+			CreateMap<TestimonialInfo, Testimonial>();
+
+			CreateMap<PressInfo, Press>().ReverseMap();
+
+			CreateMap<PressInfo, Press>();
+
 			CreateMap<OfficeInfo, Office>();
 
 			CreateMap<RegionInfo, Region>();
