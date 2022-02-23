@@ -237,7 +237,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			    Convert.ToBoolean(user.Configuration.Current["enableSesVerification"]))
 			{
 				var myActiveSubscriptions = await _userBL.GetMyActiveSubscriptionsAsync();
-				var fullVelocitySubscription = myActiveSubscriptions.Select(
+				var fullVelocitySubscription = myActiveSubscriptions.Where(
 						activeSubscription => activeSubscription.IdPaymentType == (int) PaymentType.FullVelocity)
 					.ToList().Any(); 
 				if (!fullVelocitySubscription)
