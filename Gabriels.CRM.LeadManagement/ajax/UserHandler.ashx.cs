@@ -918,9 +918,9 @@ namespace LeadManagement.ajax
 						videos: (List<ProfileVideo>) LeadManagementHelper.Deserialize(
 							ActionParameters.GetString("Video", "[]"), typeof(List<ProfileVideo>)),
 						serviceAreas: (List<ServiceArea>)LeadManagementHelper.Deserialize(
-							ActionParameters.GetString("ServiceArea", "[]"), typeof(List<ServiceArea>)),
+							ActionParameters.GetString("ServiceAreas", "[]"), typeof(List<ServiceArea>)),
 						testimonials: (List<Testimonial>)LeadManagementHelper.Deserialize(
-							ActionParameters.GetString("Testimonial", "[]"), typeof(List<Testimonial>)),
+							ActionParameters.GetString("Testimonials", "[]"), typeof(List<Testimonial>)),
 						press: (List<Press>)LeadManagementHelper.Deserialize(
 							ActionParameters.GetString("Press", "[]"), typeof(List<Press>)),
 						youtubeUrl: ActionParameters.GetString("YoutubeUrl"),
