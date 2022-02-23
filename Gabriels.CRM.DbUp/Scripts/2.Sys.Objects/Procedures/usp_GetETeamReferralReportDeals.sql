@@ -4,7 +4,8 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_GetETeamReferralReportDeals] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_GetETeamReferralReportDeals]
+@IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAppUserContext INT = 0
 	,@IdLeadType IntTVP ReadOnly
@@ -143,6 +144,10 @@ BEGIN
 		,CAST('' AS VARCHAR(400)) ConsultantName
 		,a.DateCreated AS 'Referral Date'
 		,DS.Name AS 'Representation'
+		,de.ContractPrice AS [Contract Price]
+		,de.CommissionList AS [Commission]
+		,de.ReferralAmount AS [Referral Amount]
+		,de.ReferralRate AS [Referral Rate]
 	INTO #Report
 	FROM #contactreport a WITH (NOLOCK)
 	LEFT JOIN dbo.BuyerPreference cp WITH (NOLOCK) ON a.IdContact = cp.idcontact
@@ -309,6 +314,10 @@ BEGIN
 			,[DE Region]
 			,[ConsultantName] [Consultant]
 			,[Referral Date]
+			,[Contract Price]
+			,Commission
+			,[Referral Amount]
+			,[Referral Rate]
 		FROM #Report a
 		LEFT JOIN (
 			SELECT IdLead
@@ -345,6 +354,10 @@ BEGIN
 			,[DE Office]
 			,[DE Region]
 			,[Referral Date]
+			,[Contract Price]
+			,Commission
+			,[Referral Amount]
+			,[Referral Rate]
 		FROM #Report a
 		LEFT JOIN (
 			SELECT IdLead
@@ -372,9 +385,5 @@ BEGIN
 				)
 	END
 END
-
 GO
-
-GRANT EXEC
-	ON [dbo].usp_GetETeamReferralReportDeals
-	TO [crm]
+GRANT EXEC ON [dbo].usp_GetETeamReferralReportDeals TO [crm]

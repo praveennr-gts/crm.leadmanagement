@@ -1290,22 +1290,29 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				var locationsList = locations.ToList();
 				if (locationsList.Any())
 				{
-					var locationRegions = new List<string>();
+					var idRegions = new List<decimal>();
 					foreach (var location in locationsList.Where(l => !string.IsNullOrEmpty(l.IdRegion)))
 					{
-						var regions = (await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(
-							new[] { decimal.Parse(location.IdRegion) })).ToArray();
-						if (regions.Any())
+						decimal idRegion = 0;
+						if (decimal.TryParse(location.IdRegion, out idRegion) && idRegion != 0)
 						{
-							var locRegion = _dxServiceProxyBL.GetLocationsSuggestResultFromRenoRegionAsync(regions).ToArray();
-							if (locRegion.Any())
-							{
-								locationRegions.Add(locRegion.First().IdRegionsFull);
-							}
+							idRegions.Add(idRegion);
 						}
 					}
+					if (idRegions.Any())
+					{
+						var regions = (await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(idRegions)).ToArray();
+						if (regions.Any())
+						{
+							var locRegions = _dxServiceProxyBL.GetLocationsSuggestResultFromRenoRegionAsync(regions).ToArray();
+							if (locRegions.Any())
+							{
+								var locationRegions = locRegions.Select(r => r.IdRegionsFull).ToArray();
+								filters.Add("location", locationRegions.Any() ? string.Join(";", locationRegions) : "-1");
+							}
+						}
 
-					filters.Add("location", locationRegions.Any() ? string.Join(";", locationRegions) : "-1");
+					}
 				}
 			}
 
