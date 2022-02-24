@@ -53,16 +53,6 @@ BEGIN
 		,@IdContactStatus INT
 		,@IdAppUser INT
 		,@IsManager BIT = 0
-		,@CityRealtyMemberEmail NVARCHAR(300)
-		,@ClearingCenterMemberEmail NVARCHAR(300)
-
-		SELECT @CityRealtyMemberEmail = Email
-		FROM Appuser
-		WHERE IdAppuser = @IdAppUserCityRealtyMember
-
-		SELECT @ClearingCenterMemberEmail = Email
-		FROM Appuser
-		WHERE IdAppuser = @IdAppUserClearingCenterMember
 
 	SELECT @IdAppUser = IdAppUser
 	FROM AppUser_Contexts
@@ -386,7 +376,6 @@ BEGIN
 				,IdListingAgent
 				,Comments
 				,ProcessStatus
-				,NotificationData
 				)
 			SELECT IdNotificationType = @IdNotificationType
 				,IdLead = @IdLead
@@ -398,9 +387,6 @@ BEGIN
 					FROM Configuration_EmailProcessStatus
 					WHERE [NAME] = 'ReadyToProcess'
 					)
-				,CASE WHEN ISNULL(@IdAppUserCityRealtyMember,'') <> '' THEN 'AgentEmail:'+@CityRealtyMemberEmail
-						WHEN ISNULL(@IdAppUserClearingCenterMember,'') <> '' THEN 'AgentEmail:'+@ClearingCenterMemberEmail
-						ELSE '' END
 
 			DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
 
