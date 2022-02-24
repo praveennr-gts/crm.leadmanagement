@@ -468,7 +468,7 @@ BEGIN
 							AND c.IdAccount = 696
 							)
 						THEN NULLIF(g.NotificationEmail, '')
-					ELSE COALESCE(NULLIF(d.AgentEmail, ''),dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentEmail'),'')
+					ELSE NULLIF(d.AgentEmail, '')
 					END, CASE 
 					WHEN c.IdAccountGroup = 514
 						AND ISNULL(b.LeadFlag, '') <> 'Company Lead'
