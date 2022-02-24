@@ -18,9 +18,6 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_ReassignLead] @IdLead INT
 AS
 BEGIN
 
-insert into routingtestre
-select @idlead,getdate()
-
 	IF(ISNULL(@IdAppUserCityRealtyMember,0)<>0)
 	IF EXISTS(SELECT TOP 1 1 FROM dbo.ContactSecondaryOwners WHERE IdContact = @IdContact AND IdAppUser = @IdAppUserCityRealtyMember)
 	RETURN
@@ -56,6 +53,16 @@ select @idlead,getdate()
 		,@IdContactStatus INT
 		,@IdAppUser INT
 		,@IsManager BIT = 0
+		,@CityRealtyMemberEmail NVARCHAR(300)
+		,@ClearingCenterMemberEmail NVARCHAR(300)
+
+		SELECT @CityRealtyMemberEmail = Email
+		FROM Appuser
+		WHERE IdAppuser = @IdAppUserCityRealtyMember
+
+		SELECT @ClearingCenterMemberEmail = Email
+		FROM Appuser
+		WHERE IdAppuser = @IdAppUserClearingCenterMember
 
 	SELECT @IdAppUser = IdAppUser
 	FROM AppUser_Contexts
@@ -379,6 +386,7 @@ select @idlead,getdate()
 				,IdListingAgent
 				,Comments
 				,ProcessStatus
+				,NotificationData
 				)
 			SELECT IdNotificationType = @IdNotificationType
 				,IdLead = @IdLead
@@ -390,6 +398,9 @@ select @idlead,getdate()
 					FROM Configuration_EmailProcessStatus
 					WHERE [NAME] = 'ReadyToProcess'
 					)
+				,CASE WHEN ISNULL(@IdAppUserCityRealtyMember,'') <> '' THEN 'AgentEmail:'+@CityRealtyMemberEmail
+						WHEN ISNULL(@IdAppUserClearingCenterMember,'') <> '' THEN 'AgentEmail:'+@ClearingCenterMemberEmail
+						ELSE '' END
 
 			DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
 
