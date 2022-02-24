@@ -315,19 +315,11 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		public async Task<IEnumerable<LocationSuggestResult>> GetPrimaryServiceArea(string keyword,
 			bool suggestWithCount = false, bool useClientIdWebsite = false)
 		{
-			var regionLevels = new List<int>
-			{
-				//(int) RegionLevels.Country,
-				//(int) RegionLevels.State,
-				//(int) RegionLevels.CountryGroup,
-				(int) RegionLevels.County,
-				//(int) RegionLevels.City,
-				//(int) RegionLevels.Neighborhood
-			};
+			var regionLevels = new List<int> {(int) RegionLevels.County};
 
 			return suggestWithCount
-					? await GetRegionsByNameWithCountAsync(keyword, regionLevels, useClientIdWebsite)
-					: await GetRegionsByNameAsync(keyword, regionLevels, useClientIdWebsite, suggestFullName: false);
+				? await GetRegionsByNameWithCountAsync(keyword, regionLevels, useClientIdWebsite)
+				: await GetRegionsByNameAsync(keyword, regionLevels, useClientIdWebsite, suggestFullName: false);
 		}
 
 		private static Tuple<string, string> GetLocationFromRegion(RenoRegion region, bool suggestFullName = true)
