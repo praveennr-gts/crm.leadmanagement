@@ -214,7 +214,9 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 				return null;
 			}
 
-			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Addresses.Select(a => a.Regions.County)).Terms(counties));
+			return counties[0].Contains("/")
+				? new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Addresses.Select(a => a.Regions.County)).Terms(counties))
+				: new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Addresses.Select(a => a.County.Value)).Terms(counties));
 		}
 
 		public QueryContainer GetNeighborhoodsFilter(string[] neighborhoods)
