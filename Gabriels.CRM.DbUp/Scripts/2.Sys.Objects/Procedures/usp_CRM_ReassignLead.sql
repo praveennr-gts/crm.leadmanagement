@@ -18,9 +18,6 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_ReassignLead] @IdLead INT
 AS
 BEGIN
 
-insert into routingtestre
-select @idlead,getdate()
-
 	IF(ISNULL(@IdAppUserCityRealtyMember,0)<>0)
 	IF EXISTS(SELECT TOP 1 1 FROM dbo.ContactSecondaryOwners WHERE IdContact = @IdContact AND IdAppUser = @IdAppUserCityRealtyMember)
 	RETURN

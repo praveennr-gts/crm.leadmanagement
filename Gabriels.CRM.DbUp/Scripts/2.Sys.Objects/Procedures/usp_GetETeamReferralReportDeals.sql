@@ -144,10 +144,10 @@ BEGIN
 		,CAST('' AS VARCHAR(400)) ConsultantName
 		,a.DateCreated AS 'Referral Date'
 		,DS.Name AS 'Representation'
-		,de.ContractPrice
-		,de.CommissionList
-		,de.ReferralAmount
-		,de.ReferralRate
+		,de.ContractPrice AS [Contract Price]
+		,de.CommissionList AS [Commission]
+		,de.ReferralAmount AS [Referral Amount]
+		,de.ReferralRate AS [Referral Rate]
 	INTO #Report
 	FROM #contactreport a WITH (NOLOCK)
 	LEFT JOIN dbo.BuyerPreference cp WITH (NOLOCK) ON a.IdContact = cp.idcontact
@@ -314,10 +314,10 @@ BEGIN
 			,[DE Region]
 			,[ConsultantName] [Consultant]
 			,[Referral Date]
-			,ContractPrice
-			,CommissionList
-			,ReferralAmount
-			,ReferralRate
+			,[Contract Price]
+			,Commission
+			,[Referral Amount]
+			,[Referral Rate]
 		FROM #Report a
 		LEFT JOIN (
 			SELECT IdLead
@@ -354,10 +354,10 @@ BEGIN
 			,[DE Office]
 			,[DE Region]
 			,[Referral Date]
-			,ContractPrice
-			,CommissionList
-			,ReferralAmount
-			,ReferralRate
+			,[Contract Price]
+			,Commission
+			,[Referral Amount]
+			,[Referral Rate]
 		FROM #Report a
 		LEFT JOIN (
 			SELECT IdLead

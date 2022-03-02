@@ -254,7 +254,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			var idAccountListing = Convert.ToInt32(
 				shortIdListing.Split(new string[] { "-" }, StringSplitOptions.None)[0]);
 
-			var listingImpressionsReportDataItems = await _listingsDAL.GetlistingImpressionsReportDataAsync(
+			var listingImpressionsReportDataItems = await _listingsDAL.GetListingImpressionsReportDataAsync(
 				user.CurrentContext.IdAppUserContext,
 				user.CurrentContext.IdAccountGroup, idAccountListing, shortIdListing, mode, startDate, endDate);
 
@@ -391,15 +391,20 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return listingESInfo == null ? null : await _listingESByListingESInfoGetter.GetListingES(listingESInfo);
 		}
 
-		public async Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(Dictionary<string, object> filters, ListingFilterType filterType = ListingFilterType.All, ElasticSearchType elasticSearchType = ElasticSearchType.Listings, string[] fields = null, bool excludeFields = false)
+		public async Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(
+			Dictionary<string, object> filters, 
+			ListingFilterType filterType = ListingFilterType.All,
+			ElasticSearchType elasticSearchType = ElasticSearchType.Listings, 
+			string[] fields = null,
+			bool excludeFields = false)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-
-			var accountHierarchyList = new List<string> { currentUser.WebsiteAccountHierarchy };
+			var accountHierarchyList = new List<string> {currentUser.WebsiteAccountHierarchy};
 
 			var listingsQueryAccountFilterType = currentUser.ListingsQueryAccountFilterType;
 
-			if (filters.ContainsKey("datasourcetype") && filters["datasourcetype"] != null && filters["datasourcetype"].ToString().ToLower() == "my listings")
+			if (filters.ContainsKey("datasourcetype") && filters["datasourcetype"] != null &&
+			    filters["datasourcetype"].ToString().ToLower() == "my listings")
 			{
 				filterType = ListingFilterType.AgentListings;
 				filters["datasourcetype"] = null;
@@ -413,23 +418,27 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			if (filterType == ListingFilterType.AgentListings || filterType == ListingFilterType.AgentSoldListings)
 			{
-				accountHierarchyList = currentUser.CurrentContext.ContextAccounts.Select(c => c.AccountHierarchy).ToList();
+				accountHierarchyList = currentUser.CurrentContext.ContextAccounts.Select(
+					contextAccount => contextAccount.AccountHierarchy).ToList();
 				showCompanyListingsOnly = !currentUser.IsAgent;
 				if (_configurationBL.IsConfigurationFeatureEnabled("enableOnlyBrokerListings"))
 				{
 					filters.Remove("onlybrokerlistings");
 					filters.Add("onlybrokerlistings", true);
 				}
+
 				listingsQueryAccountFilterType = currentUser.PrivateListingsQueryAccountFilterType;
 				if (currentUser.IsAgent && string.IsNullOrEmpty(idAgents))
 				{
-					idAgents = filters.ContainsKey("idagentsfromteam") && !string.IsNullOrEmpty(filters["idagentsfromteam"].ToString())
+					idAgents = filters.ContainsKey("idagentsfromteam") &&
+					           !string.IsNullOrEmpty(filters["idagentsfromteam"].ToString())
 						? filters["idagentsfromteam"].ToString()
 						: $"{currentUser.Website.ClientIdWebsite}-a-{currentUser.CurrentContext.IdAgent}";
 				}
 			}
 
-			if (filters.ContainsKey("channel") && filters["channel"] != null && !string.IsNullOrEmpty(filters["channel"].ToString()))
+			if (filters.ContainsKey("channel") && filters["channel"] != null &&
+			    !string.IsNullOrEmpty(filters["channel"].ToString()))
 			{
 				if (filters["channel"].ToString().Equals("all", StringComparison.OrdinalIgnoreCase))
 				{
@@ -449,10 +458,12 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				}
 				else
 				{
-					filters.Add("channel",
-						MetaTypeValue.Sales + "," + ((currentUser.CurrentContext.IdAccountGroup == 526 || currentUser.CurrentContext.IdAccountGroup == 10) && elasticSearchType == ElasticSearchType.Listings
-							? MetaTypeValue.VacationRentals
-							: MetaTypeValue.Rentals));
+					var elasticSearchMetaType = (currentUser.CurrentContext.IdAccountGroup == 526 ||
+					                             currentUser.CurrentContext.IdAccountGroup == 10) &&
+					                            elasticSearchType == ElasticSearchType.Listings
+						? MetaTypeValue.VacationRentals
+						: MetaTypeValue.Rentals;
+					filters.Add("channel", MetaTypeValue.Sales + "," + elasticSearchMetaType);
 				}
 			}
 
@@ -465,7 +476,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			if (filterType == ListingFilterType.CompanyListings &&
 			    _configurationBL.IsConfigurationFeatureEnabled("enableRegionalClientsForCompanyListings"))
 			{
-				accountHierarchyList = new List<string> { currentUser.Website.CorpWebsiteAccountHierarchy };
+				accountHierarchyList = new List<string> {currentUser.Website.CorpWebsiteAccountHierarchy};
 				listingsQueryAccountFilterType = ListingsQueryType.UseAccountHierarchyAndIdClient;
 			}
 
@@ -487,12 +498,13 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				maxRecords = Convert.ToInt32(filters["maxrecords"]);
 			}
 
-
 			if (filters.ContainsKey("to"))
 			{
 				var count = Convert.ToInt32(filters["to"]);
 				if (count > 0)
+				{
 					maxRecords = count;
+				}
 			}
 
 			var from = 0;
@@ -513,7 +525,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				orderAscending = Convert.ToBoolean(filters["orderascending"]);
 			}
 
-			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(accountHierarchyList, _configurationBL.GetIdClientsForListings(), listingsQueryAccountFilterType, filters, fields, elasticSearchType, from, maxRecords - from, orderBy, orderAscending, excludeFields);
+			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(accountHierarchyList,
+				_configurationBL.GetIdClientsForListings(), listingsQueryAccountFilterType, filters, fields,
+				elasticSearchType, from, maxRecords - from, orderBy, orderAscending, excludeFields);
 
 			var listingESArr = new ListingES[] { };
 			if (listingESInfoList != null && listingESInfoList.Item2 > 0)

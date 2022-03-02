@@ -223,6 +223,8 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string ViewListings = "view-listings";
 		[JsonProperty]
+		public const string ViewLocalListings = "view-local-listings";
+		[JsonProperty]
 		public const string DownloadLead = "download-lead";
 		[JsonProperty]
 		public const string AddEditProject = "add-edit-project";
