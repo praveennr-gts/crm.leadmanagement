@@ -43,6 +43,7 @@ BEGIN
 		,@DateCreated DATE
 		,@IsValidateDrip BIT = 0
 
+	
 	CREATE TABLE #EmailEvents (
 		Id INT Identity
 		,IdDripMarketingWorkflow INT
@@ -67,7 +68,7 @@ BEGIN
 		)
 		/*
 	==============================================================================
-	  Checking Drip_task Email OrininalCount of DripMarketing Workflow 
+	  Checking Email Drip_task OrininalCount for Drip Workflow 
 	--============================================================================ 
 	*/
 		;
@@ -118,7 +119,7 @@ BEGIN
 		,ROW_NUMBER() OVER (
 			ORDER BY Idcontacts
 			) RN
-	INTO #diffDripMarketingWorkflowTaskEmail /* Get Difference of Existing Recipients Email sent task */
+	INTO #diffDripMarketingWorkflowTaskEmail /* Get Difference of Existing Recipients Email sent Count */
 	FROM cte_diffDripMarketingWorkflowTaskEmail
 
 	IF EXISTS (
@@ -275,7 +276,7 @@ BEGIN
 
 			/*
   ========================================================
-      Add Email Queue newly added Email Task
+      Adding Email Queue newly added Email Task
   ========================================================
   */
 			SELECT @MinNum = MIN(RN)
@@ -297,11 +298,14 @@ BEGIN
 					,@DripCCAddress = ''
 					,@DripBCCAddress = COALESCE(@BCCAddress, a.Email_BCC, '')
 					,@DripReplyToAddress = ''
-					,-- Special Logic for BHHSNJ eTeam Company Drip  
-					@DripScheduledDateTime = CASE 
+					,@DripScheduledDateTime = CASE 
 						WHEN A.FixedDate = 'Y'
 							THEN CONVERT(DATETIME, CONVERT(VARCHAR(10), A.ScheduledDate, 126) + ' 09:00:00')
-						ELSE DATEADD(D, a.DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, a.DateCreated) + ' 09:00:00'))
+						ELSE CASE 
+								WHEN CONVERT(DATE, GETDATE()) > DATEADD(D, a.DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, a.DateCreated)))
+									THEN CONVERT(DATETIME, CONVERT(VARCHAR, CONVERT(DATE, GETDATE())) + ' 09:00:00')
+								ELSE DATEADD(D, a.DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, a.DateCreated) + ' 09:00:00'))
+								END
 						END
 					,@DripIdDripMarketingWorkflowTask = a.IdDripMarketingWorkflowTask
 					,@DripIdCampaign = IdCampaign
@@ -334,7 +338,7 @@ BEGIN
 
 	/*
 =========================================================================================================================
-           Finding recipients,if not exists recipients in Queue_dripEmail table for new added Drip Email.
+           If not exists recipients in Queue_dripEmail table then Finding recipients for newly added Drip Email
 =========================================================================================================================
 */
 	CREATE TABLE #GetActiveCampgain (
@@ -428,7 +432,7 @@ BEGIN
 		,ROW_NUMBER() OVER (
 			ORDER BY Idcontact
 			) RN
-	INTO #diffDripMarketingWorkEmail/* Get Difference of Existing Recipients Email sent task */
+	INTO #diffDripMarketingWorkEmail /* Get Difference of Existing Recipients Email sent task */
 	FROM cte_diffDripMarketingWorkflowTaskEmail
 
 	SELECT @MinNum = MIN(RN)
@@ -620,7 +624,11 @@ BEGIN
 				,@DripScheduledDateTime = CASE 
 					WHEN A.FixedDate = 'Y'
 						THEN CONVERT(DATETIME, CONVERT(VARCHAR(10), A.ScheduledDate, 126) + ' 09:00:00')
-					ELSE DATEADD(D, a.DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, a.DateCreated) + ' 09:00:00'))
+					ELSE CASE 
+							WHEN CONVERT(DATE, GETDATE()) > DATEADD(D, a.DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, a.DateCreated)))
+								THEN CONVERT(DATETIME, CONVERT(VARCHAR, CONVERT(DATE, GETDATE())) + ' 09:00:00')
+							ELSE DATEADD(D, a.DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, a.DateCreated) + ' 09:00:00'))
+							END
 					END
 				,@DripIdDripMarketingWorkflowTask = a.IdDripMarketingWorkflowTask
 				,@DripIdCampaign = IdCampaign
@@ -648,6 +656,7 @@ BEGIN
 			SET @MinNum = @MinNum + 1
 		END
 	END
+
 	EXEC usp_AutoCreateCalendarEventsForExistingRecipients
 END
 GO

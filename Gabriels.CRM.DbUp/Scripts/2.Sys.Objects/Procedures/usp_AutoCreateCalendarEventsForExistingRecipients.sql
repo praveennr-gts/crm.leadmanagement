@@ -291,7 +291,7 @@ BEGIN
 
 			/*
 		  =========================================================================
-		           Create Calendar Events
+		           Create Calendar Events for existing Recipients
 		  =========================================================================		  
 		  */
 			SELECT @MinNum = MIN(Rn)
@@ -329,12 +329,20 @@ BEGIN
 					,@CalStartDate = CASE 
 						WHEN FixedDate = 'Y'
 							THEN CONVERT(DATETIME, CONVERT(VARCHAR(10), ScheduledDate, 126) + ' 09:00:00')
-						ELSE DATEADD(D, DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, DateCreated) + ' 09:00:00'))
+						ELSE CASE 
+								WHEN CONVERT(DATE, GETDATE()) > DATEADD(D, DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, DateCreated)))
+									THEN CONVERT(DATETIME, CONVERT(VARCHAR, CONVERT(DATE, GETDATE())) + ' 09:00:00')
+								ELSE DATEADD(D, DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, DateCreated) + ' 09:00:00'))
+								END
 						END
 					,@CalEndDate = CASE 
 						WHEN FixedDate = 'Y'
 							THEN CONVERT(DATETIME, CONVERT(VARCHAR(10), ScheduledDate, 126) + ' 09:30:00')
-						ELSE DATEADD(D, DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, DateCreated) + ' 09:00:00'))
+						ELSE CASE 
+								WHEN CONVERT(DATE, GETDATE()) > DATEADD(D, DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, DateCreated)))
+									THEN CONVERT(DATETIME, CONVERT(VARCHAR, CONVERT(DATE, GETDATE())) + ' 09:30:00')
+								ELSE DATEADD(D, DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, DateCreated) + ' 09:30:00'))
+								END
 						END
 					,@CalIsPrivate = 'N'
 					,@CalIdDripMarketingWorkflowTask = IdDripMarketingWorkflowTask
@@ -649,12 +657,20 @@ BEGIN
 				,@CalStartDate = CASE 
 					WHEN FixedDate = 'Y'
 						THEN CONVERT(DATETIME, CONVERT(VARCHAR(10), ScheduledDate, 126) + ' 09:00:00')
-					ELSE DATEADD(D, DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, DateCreated) + ' 09:00:00'))
+					ELSE CASE 
+							WHEN CONVERT(DATE, GETDATE()) > DATEADD(D, DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, DateCreated)))
+								THEN CONVERT(DATETIME, CONVERT(VARCHAR, CONVERT(DATE, GETDATE())) + ' 09:00:00')
+							ELSE DATEADD(D, DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, DateCreated) + ' 09:00:00'))
+							END
 					END
 				,@CalEndDate = CASE 
 					WHEN FixedDate = 'Y'
 						THEN CONVERT(DATETIME, CONVERT(VARCHAR(10), ScheduledDate, 126) + ' 09:30:00')
-					ELSE DATEADD(D, DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, DateCreated) + ' 09:00:00'))
+					ELSE CASE 
+							WHEN CONVERT(DATE, GETDATE()) > DATEADD(D, DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, DateCreated)))
+								THEN CONVERT(DATETIME, CONVERT(VARCHAR, CONVERT(DATE, GETDATE())) + ' 09:30:00')
+							ELSE DATEADD(D, DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, DateCreated) + ' 09:30:00'))
+							END
 					END
 				,@CalIsPrivate = 'N'
 				,@CalIdDripMarketingWorkflowTask = IdDripMarketingWorkflowTask
@@ -683,7 +699,6 @@ BEGIN
 		END
 	END
 END
-
 GO
 
 GRANT EXEC
