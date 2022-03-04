@@ -1,0 +1,706 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE	OR ALTER PROC usp_AutoCreateCalendarEventsForExistingRecipients
+AS
+BEGIN
+	DECLARE @IdLead INT
+		,@ContactName VARCHAR(500)
+		,@CalIdCampaign INT
+		,@CalIdAccountGroup INT
+		,@CalIdAccount INT
+		,@CalIdAgent VARCHAR(200)
+		,@CalIdEventType INT
+		,@CalTitle VARCHAR(500)
+		,@CalDescription VARCHAR(MAX)
+		,@CalIsAllDay CHAR(1)
+		,@CalStartDate DATETIME
+		,@CalEndDate DATETIME
+		,@CalIsPrivate CHAR(1)
+		,@CalIdLead INT = NULL
+		,@CalIdContact INT = NULL
+		,@CalIdDripMarketingWorkflowTask INT = NULL
+		,@ContactPhone VARCHAR(100)
+		,@ContactEmail VARCHAR(100)
+		,@ValidDripCampaignCheck INT = 1
+		,@IdAccountGroup INT = NULL
+		,@IdAccount INT = NULL
+		,@IdAppUser INT
+		,@Comments NVARCHAR(MAX)
+		,@IdContact INT
+		,@IdAgent VARCHAR(50)
+		,@CreatedBy VARCHAR(50)
+		,@IdDripMarketingWorkflow INT
+		,@IdDripMarketingWorkflowTask INT
+		,@MinNum INT
+		,@MaxNum INT
+		,@IdCampaign INT
+		,@StartDate DATE
+		,@AuthenticationToken VARCHAR(100)
+		,@DateCreated DATE
+		,@IsValidateDrip BIT = 0
+
+	CREATE TABLE #CalendarEvents (
+		Id INT identity
+		,IdDripMarketingWorkflow INT
+		,IdDripMarketingWorkflOWtask INT
+		,IdCampaign INT
+		,IdContact INT
+		,IdLead INT
+		,IdAppuser INT
+		,IdAppuserContext INT
+		,DelayInDays INT
+		,ScheduledDate DATE
+		,DateCreated DATE
+		)
+
+	CREATE TABLE #ValidCalEvent (
+		Id INT identity
+		,IdDripMarketingWorkflowTask INT
+		,IdDripMarketingWorkflow INT
+		,IdCampaign INT
+		,IdContact INT
+		,IdLead INT
+		,IdAppusercontext INT
+		,DateCreated DATE
+		)
+		/*
+	--===========================================================
+	  Checking Calendar Event OrininalCount of Drip 
+	--=========================================================== 
+	*/
+		;
+
+	WITH cte_ActualDripMarketingWorkflowTaskCalendarEventCount
+	AS (
+		SELECT Count(t.IdDripMarketingWorkflow) DripMarketingWorkflowTaskOriginalCount
+			,t.IdDripMarketingWorkflow
+		FROM DripMarketingWorkflowTask t
+		INNER JOIN DripMarketingWorkflow f ON f.IdDripMarketingWorkflow = t.IdDripMarketingWorkflow
+		WHERE f.IdAccountGroup = 680
+			AND f.STATUS = 10
+			AND t.TaskType = 20
+			AND t.Active = 'Y'
+			AND ISNULL(t.CalendarEvent_Title, '') <> ''
+			AND 1 = CASE 
+				WHEN f.FixedDate = 'Y'
+					AND t.ScheduledDate > GETDATE()
+					THEN 1
+				WHEN ISNULL(f.FixedDate, 'N') = 'N'
+					THEN 1
+				END
+		GROUP BY t.IdDripMarketingWorkflow
+		)
+		,cte_diffDripMarketingWorkflowTaskCalEvent
+	AS (
+		SELECT dc.IdDripMarketingWorkflow
+			,dc.DripMarketingWorkflowTaskOriginalCount
+			,d.IdContact
+			,Count(d.IdContact) CalendarEventSentCount
+			,cc.IdCampaign
+			,IdAppuser = Isnull(cc.IdAppuser, d.IdAppUser)
+			,cc.IdLead
+			,IdAppUserContext
+			,CONVERT(DATE, d.DateCreated) DateCreated
+		FROM DripMarketingWorkflowTask a
+		JOIN cte_ActualDripMarketingWorkflowTaskCalendarEventCount dc ON dc.IdDripMarketingWorkflow = a.IdDripMarketingWorkflow
+		JOIN CalendarEvent d ON d.IdDripMarketingWorkflowTask = a.IdDripMarketingWorkflowTask
+		JOIN Campaign cc ON cc.IdCampaign = d.IdCampaign
+		WHERE cc.Active = 'Y'
+			AND a.Active = 'Y'
+			AND TaskType = 20
+			AND ISNULL(CalendarEvent_Title, '') <> ''
+			AND IdCampaignType = 50
+		GROUP BY dc.DripMarketingWorkflowTaskOriginalCount
+			,dc.IdDripMarketingWorkflow
+			,d.IdContact
+			,cc.IdCampaign
+			,cc.IdAppuser
+			,cc.IdLead
+			,d.IdAppUser
+			,IdAppUserContext
+			,CONVERT(DATE, d.DateCreated)
+		HAVING count(d.IdContact) < DripMarketingWorkflowTaskOriginalCount
+		)
+	SELECT *
+		,ROW_NUMBER() OVER (
+			ORDER BY Idcontact
+			) RN
+	INTO #diffDripMarketingWorkflowTaskCalendarEvent /* Get Diff of Existing Recipients Calendar Events */
+	FROM cte_diffDripMarketingWorkflowTaskCalEvent
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM #diffDripMarketingWorkflowTaskCalendarEvent
+			)
+	BEGIN
+		SELECT @MinNum = MIN(RN)
+			,@MaxNum = MAX(RN)
+		FROM #diffDripMarketingWorkflowTaskCalendarEvent
+
+		WHILE @MinNum <= @MaxNum
+		BEGIN
+			SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
+				,@IdContact = IdContact
+				,@IdCampaign = IdCampaign
+				,@IdLead = IdLead
+			FROM #diffDripMarketingWorkflowTaskCalendarEvent
+			WHERE Rn = @MinNum
+
+			INSERT INTO #CalendarEvents (
+				IdDripMarketingWorkflow
+				,IdDripMarketingWorkflOWtask
+				,IdCampaign
+				,IdContact
+				,Idlead
+				,IdAppuser
+				,IdAppuserContext
+				,DelayInDays
+				,ScheduledDate
+				,DateCreated
+				)
+			SELECT DISTINCT @IdDripMarketingWorkflow AS IdDripMarketingWorkflow
+				,a.IdDripMarketingWorkflOWtask
+				,@IdCampaign AS IdCampaign
+				,@IdContact AS IdContact
+				,@IdLead
+				,B.IdAppuser
+				,B.IdAppUserContext
+				,a.DelayInDays
+				,a.ScheduledDate
+				,b.DateCreated
+			FROM DripMarketingWorkflowTask a
+			INNER JOIN #diffDripMarketingWorkflowTaskCalendarEvent b ON b.IdDripMarketingWorkflow = a.IdDripMarketingWorkflow
+			WHERE a.IdDripMarketingWorkflowTask NOT IN (
+					SELECT IdDripMarketingWorkflowTask
+					FROM CalendarEvent
+					WHERE (
+							IdContact = @IdContact
+							OR IdLead = @IdLead
+							)
+						AND IdCampaign = @IdCampaign
+					)
+				AND TaskType = 20
+				AND a.Active = 'Y'
+				AND b.RN = @MinNum
+
+			SET @MinNum = @MinNum + 1
+		END
+
+		/*
+	===================================================================
+	    Get Valid Cal Event Drip
+	==================================================================
+	*/
+		SELECT @MinNum = MIN(Id)
+			,@maxNum = MAX(Id)
+		FROM #CalendarEvents
+
+		WHILE @MinNum <= @maxnum
+		BEGIN
+			SELECT @IdCampaign = IdCampaign
+				,@IdContact = IdContact
+				,@IdDripMarketingWorkflow = IdDripMarketingWorkflow
+				,@IdDripMarketingWorkflowTask = IdDripMarketingWorkflowTask
+			FROM #CalendarEvents
+			WHERE Id = @minNum
+
+			SET @IsValidateDrip = (
+					SELECT TOP 1 CASE 
+							WHEN c.processstatus = 10
+								THEN 1
+							ELSE 0
+							END AS PStatus
+					FROM DripMarketingWorkflowTask a
+					INNER JOIN #CalendarEvents b ON b.IdDripMarketingWorkflow = a.IdDripMarketingWorkflow
+					JOIN Queue_DripEmail c ON c.IdDripMarketingWorkflowTask = a.IdDripMarketingWorkflowTask
+						AND b.IdCampaign = c.IdCampaign
+					WHERE a.IdDripMarketingWorkflow = @IdDripMarketingWorkflow
+						AND c.IdCampaign = @IdCampaign
+						AND c.IdContacts = @IdContact
+						AND b.IdDripMarketingWorkflowTask = @IdDripMarketingWorkflowTask
+						AND (
+							b.DelayInDays < a.DelayInDays
+							OR b.ScheduledDate < a.scheduleddate
+							)
+					ORDER BY a.DelayInDays
+						,a.scheduleddate
+					)
+
+			IF 1 = ISNULL(@IsValidateDrip, 1)
+			BEGIN
+				INSERT INTO #ValidCalEvent (
+					IdDripMarketingWorkflow
+					,IdDripMarketingWorkflOWtask
+					,IdCampaign
+					,IdContact
+					,IdLead
+					,IdAppusercontext
+					,DateCreated
+					)
+				SELECT IdDripMarketingWorkflow
+					,IdDripMarketingWorkflOWtask
+					,IdCampaign
+					,IdContact
+					,IdLead
+					,IdAppuserContext
+					,DateCreated
+				FROM #CalendarEvents
+				WHERE Id = @MinNum
+			END
+
+			SET @MinNum = @MinNum + 1
+		END
+
+		/*
+	==============================================================
+	          Get Newly added Calendar Events 
+	==============================================================
+	
+	*/
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM #ValidCalEvent
+				)
+		BEGIN
+			SELECT a.FixedDate
+				,b.IdDripMarketingWorkflowTask
+				,b.Sequence
+				,b.DelayInDays
+				,b.DelayUnit
+				,b.DelayValue
+				,b.ScheduledDate
+				,b.CalendarEvent_Title
+				,b.CalendarEvent_Description
+				,IdAppuserContext
+				,IdContact
+				,IdLead
+				,IdCampaign
+				,c.DateCreated
+				,ROW_NUMBER() OVER (
+					ORDER BY Idcontact
+					) Rn
+			INTO #CalendarEventsFinal
+			FROM DripMarketingWorkflow a WITH (NOLOCK)
+			INNER JOIN DripMarketingWorkflowTask b WITH (NOLOCK) ON a.IdDripMarketingWorkflow = b.IdDripMarketingWorkflow
+			INNER JOIN #ValidCalEvent c ON c.IdDripMarketingWorkflOWtask = b.IdDripMarketingWorkflowTask
+				AND c.IdDripMarketingWorkflow = b.IdDripMarketingWorkflow
+
+			/*
+		  =========================================================================
+		           Create Calendar Events for existing Recipients
+		  =========================================================================		  
+		  */
+			SELECT @MinNum = MIN(Rn)
+				,@MaxNum = MAX(Rn)
+			FROM #CalendarEventsFinal
+
+			WHILE @MinNum <= @MaxNum
+			BEGIN
+				DECLARE @IdAppuserContext INT
+
+				SELECT @IdAppuserContext = IdAppuserContext
+					,@IdContact = IdContact
+				FROM #CalendarEventsFinal
+				WHERE Rn = @MinNum
+
+				SELECT @CalIdAccountGroup = b.IdAccountGroup
+					,@CalIdAccount = b.IdAccount
+					,@CalIdAgent = ISNULL(b.IdAgent, '')
+					,@ContactName = ISNULL(b.FirstName, '') + ' ' + ISNULL(b.LastName, '')
+					,@ContactPhone = ISNULL(cp.Phone, '')
+					,@ContactEmail = ISNULL(ce.email, '')
+				FROM Contact b
+				LEFT JOIN ContactEmails ce WITH (NOLOCK) ON b.IdContact = ce.IdContact
+					AND ce.[Primary] = 1
+				LEFT JOIN ContactPhones cp WITH (NOLOCK) ON b.IdContact = cp.IdContact
+					AND cp.[Primary] = 1
+				WHERE b.IdContact = @IdContact
+
+				SELECT @CalTitle = CalendarEvent_Title
+					,@CalDescription = CalendarEvent_Description + ' ' + '[' + @ContactName + ' ' + @ContactPhone + ' ' + @ContactEmail + ']'
+					,@CalIdEventType = 10
+					,@CalIdLead = IdLead
+					,@CalIdContact = IdContact
+					,@CalIsAllDay = 'N'
+					,@CalStartDate = CASE 
+						WHEN FixedDate = 'Y'
+							THEN CONVERT(DATETIME, CONVERT(VARCHAR(10), ScheduledDate, 126) + ' 09:00:00')
+						ELSE CASE 
+								WHEN CONVERT(DATE, GETDATE()) > DATEADD(D, DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, DateCreated)))
+									THEN CONVERT(DATETIME, CONVERT(VARCHAR, CONVERT(DATE, GETDATE())) + ' 09:00:00')
+								ELSE DATEADD(D, DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, DateCreated) + ' 09:00:00'))
+								END
+						END
+					,@CalEndDate = CASE 
+						WHEN FixedDate = 'Y'
+							THEN CONVERT(DATETIME, CONVERT(VARCHAR(10), ScheduledDate, 126) + ' 09:30:00')
+						ELSE CASE 
+								WHEN CONVERT(DATE, GETDATE()) > DATEADD(D, DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, DateCreated)))
+									THEN CONVERT(DATETIME, CONVERT(VARCHAR, CONVERT(DATE, GETDATE())) + ' 09:30:00')
+								ELSE DATEADD(D, DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, DateCreated) + ' 09:30:00'))
+								END
+						END
+					,@CalIsPrivate = 'N'
+					,@CalIdDripMarketingWorkflowTask = IdDripMarketingWorkflowTask
+					,@CalIdCampaign = IdCampaign
+				FROM #CalendarEventsFinal
+				WHERE Rn = @MinNum
+
+				EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @CalIdAccountGroup
+					,@IdAccount = @CalIdAccount
+					,@IdAgent = @CalIdAgent
+					,@IdAppUserContext = @IdAppUserContext
+					,@IdEventType = @CalIdEventType
+					,@Title = @CalTitle
+					,@Description = @CalDescription
+					,@IsAllDay = @CalIsAllDay
+					,@StartDate = @CalStartDate
+					,@EndDate = @CalEndDate
+					,@IsPrivate = @CalIsPrivate
+					,@IdLead = @CalIdLead
+					,@IdCampaign = @CalIdCampaign
+					,@IdDripMarketingWorkflowTask = @CalIdDripMarketingWorkflowTask
+					,@IdListing = ''
+					,@Return = 0
+
+				SET @MinNum = @MinNum + 1
+			END
+		END
+	END
+
+	/*
+=========================================================================================================================
+           Finding recipients,if not exists recipients in calendar event table for new added calendar event.
+=========================================================================================================================
+*/
+	CREATE TABLE #GetActiveCampgain (
+		Id INT identity(1, 1)
+		,IdCampaign INT
+		,IdLead INT
+		,IdAppUserContext INT
+		,IdAppuser INT
+		,DateCreated DATE
+		)
+
+	CREATE TABLE #ValidCalEventOne (
+		Id INT identity
+		,IdDripMarketingWorkflowTask INT
+		,IdDripMarketingWorkflow INT
+		,IdCampaign INT
+		,IdContact INT
+		,IdAppusercontext INT
+		,DateCreated DATE
+		)
+
+	CREATE TABLE #NotExistingRecipientsInCalEvent (
+		Id INT identity
+		,IdDripMarketingWorkflowTask INT
+		,IdContact INT
+		,Idcampaign INT
+		,DateCreate DATE
+		,IdDripMarketingWorkflow INT
+		,AuthenticationToken VARCHAR(100)
+		,IdAppUserContext INT
+		,DelayInDays INT
+		,ScheduledDate DATE
+		)
+
+	INSERT INTO #GetActiveCampgain (
+		IdCampaign
+		,IdLead
+		,IdAppUserContext
+		,IdAppuser
+		,DateCreated
+		)
+	SELECT IdCampaign
+		,IdLead
+		,IdAppUserContext
+		,IdAppuser
+		,CONVERT(DATE, DateCreated) DateCreated
+	FROM Campaign
+	WHERE IdAccountGroup = 680
+		AND Active = 'Y'
+		AND IdCampaignType = 50;
+
+	WITH cte_ActualDripMarketingWorkflowEmailTaskCount
+	AS (
+		SELECT t.IdDripMarketingWorkflow
+			,COUNT(t.IdDripMarketingWorkflow) AS DripMarketingWorkflowTaskOriginalCount
+		FROM DripMarketingWorkflowTask t
+		INNER JOIN DripMarketingWorkflow f ON f.IdDripMarketingWorkflow = t.IdDripMarketingWorkflow
+		WHERE f.IdAccountGroup = 680
+			AND f.STATUS = 10
+			AND t.TaskType = 10
+			AND t.Active = 'Y'
+			AND 1 = CASE 
+				WHEN f.FixedDate = 'Y'
+					AND t.ScheduledDate > GETDATE()
+					THEN 1
+				WHEN ISNULL(f.FixedDate, 'N') = 'N'
+					THEN 1
+				END
+		GROUP BY t.IdDripMarketingWorkflow
+		)
+		,cte_diffDripMarketingWorkflowTaskEmail
+	AS (
+		SELECT c.IdDripMarketingWorkflow
+			,d.IdContacts
+			,COUNT(d.IdContacts) EmailSentCount
+			,d.IdCampaign
+			,d.AuthenticationToken
+			,cc.DateCreated
+			,IdAppUserContext
+		FROM Queue_DripEmail d WITH (NOLOCK)
+		JOIN Campaign_DripMarketing c WITH (NOLOCK) ON d.IdCampaign = c.IdCampaign
+		JOIN #GetActiveCampgain cc WITH (NOLOCK) ON cc.IdCampaign = d.IdCampaign
+		JOIN cte_ActualDripMarketingWorkflowEmailTaskCount dc ON dc.IdDripMarketingWorkflow = c.IdDripMarketingWorkflow
+		GROUP BY dc.DripMarketingWorkflowTaskOriginalCount
+			,c.IdDripMarketingWorkflow
+			,d.IdContacts
+			,d.IdCampaign
+			,d.AuthenticationToken
+			,cc.DateCreated
+			,IdAppUserContext
+		)
+	SELECT *
+		,ROW_NUMBER() OVER (
+			ORDER BY Idcontacts
+			) RN
+	INTO #diffDripMarketingWorkflowTaskEmail /* Get Difference of Existing Recipients Email sent task */
+	FROM cte_diffDripMarketingWorkflowTaskEmail
+
+	SELECT @MinNum = MIN(RN)
+		,@MaxNum = MAX(RN)
+	FROM #diffDripMarketingWorkflowTaskEmail
+
+	WHILE @MinNum <= @MaxNum
+	BEGIN
+		SELECT @IdDripMarketingWorkflow = IdDripMarketingWorkflow
+			,@CalIdCampaign = IdCampaign
+		FROM #diffDripMarketingWorkflowTaskEmail
+		WHERE RN = @MinNum
+
+		IF NOT EXISTS (
+				SELECT TOP 1 1
+				FROM CalendarEvent c
+				WHERE c.IdDripMarketingWorkflowTask IN (
+						SELECT IdDripMarketingWorkflowTask
+						FROM DripMarketingWorkflowTask
+						WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
+							AND TaskType = 20
+							AND Active = 'Y'
+							AND ISNULL(CalendarEvent_Title, '') <> ''
+						)
+					AND IdCampaign = @CalIdCampaign
+				)
+		BEGIN
+			INSERT INTO #NotExistingRecipientsInCalEvent (
+				IdDripMarketingWorkflow
+				,IdDripMarketingWorkflowTask
+				,Idcontact
+				,Idcampaign
+				,IdAppUserContext
+				,AuthenticationToken
+				,DateCreate
+				,DelayInDays
+				,ScheduledDate
+				)
+			SELECT e.IdDripMarketingWorkflow
+				,IdDripMarketingWorkflowTask
+				,Idcontacts
+				,Idcampaign
+				,IdAppUserContext
+				,AuthenticationToken
+				,DateCreated
+				,d.DelayInDays
+				,d.ScheduledDate
+			FROM #diffDripMarketingWorkflowTaskEmail e
+			JOIN DripMarketingWorkflowTask d ON d.IdDripMarketingWorkflow = e.IdDripMarketingWorkflow
+			WHERE RN = @MinNum
+				AND d.TaskType = 20
+				AND d.Active = 'Y'
+		END
+
+		SET @MinNum = @MinNum + 1
+	END
+
+	/*
+==========================================================
+         Validating Cal Events
+=========================================================
+*/
+	SELECT @MinNum = MIN(Id)
+		,@MaxNum = Max(Id)
+	FROM #NotExistingRecipientsInCalEvent
+
+	WHILE @MinNum <= @MaxNum
+	BEGIN
+		SELECT @IdCampaign = IdCampaign
+			,@IdContact = IdContact
+			,@IdDripMarketingWorkflow = IdDripMarketingWorkflow
+			,@IdDripMarketingWorkflowTask = IdDripMarketingWorkflowTask
+		FROM #NotExistingRecipientsInCalEvent
+		WHERE Id = @MinNum
+
+		SET @IsValidateDrip = (
+				SELECT TOP 1 CASE 
+						WHEN c.processstatus = 10
+							THEN 1
+						ELSE 0
+						END AS PStatus
+				FROM DripMarketingWorkflowTask a
+				INNER JOIN #NotExistingRecipientsInCalEvent b ON b.IdDripMarketingWorkflow = a.IdDripMarketingWorkflow
+				JOIN Queue_DripEmail c ON c.IdDripMarketingWorkflowTask = a.IdDripMarketingWorkflowTask
+					AND b.IdCampaign = c.IdCampaign
+				WHERE a.IdDripMarketingWorkflow = @IdDripMarketingWorkflow
+					AND c.IdCampaign = @IdCampaign
+					AND c.IdContacts = @IdContact
+					AND b.IdDripMarketingWorkflowTask = @IdDripMarketingWorkflowTask
+					AND (
+						b.DelayInDays < a.DelayInDays
+						OR b.ScheduledDate < a.scheduleddate
+						)
+				ORDER BY a.DelayInDays
+					,a.scheduleddate
+				)
+
+		IF 1 = ISNULL(@IsValidateDrip, 1)
+		BEGIN
+			INSERT INTO #ValidCalEventOne (
+				IdDripMarketingWorkflow
+				,IdDripMarketingWorkflOWtask
+				,IdCampaign
+				,IdContact
+				,IdAppusercontext
+				,DateCreated
+				)
+			SELECT IdDripMarketingWorkflow
+				,IdDripMarketingWorkflOWtask
+				,IdCampaign
+				,IdContact
+				,IdAppuserContext
+				,DateCreate
+			FROM #NotExistingRecipientsInCalEvent
+			WHERE Id = @MinNum
+		END
+
+		SET @MinNum = @MinNum + 1
+	END
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM #ValidCalEventOne
+			)
+	BEGIN
+		SELECT a.FixedDate
+			,b.IdDripMarketingWorkflowTask
+			,b.Sequence
+			,b.DelayInDays
+			,b.DelayUnit
+			,b.DelayValue
+			,b.ScheduledDate
+			,b.CalendarEvent_Title
+			,b.CalendarEvent_Description
+			,IdAppuserContext
+			,IdContact
+			,IdCampaign
+			,c.DateCreated
+			,ROW_NUMBER() OVER (
+				ORDER BY Idcontact
+				) Rn
+		INTO #CalendarEventsFinalOne
+		FROM DripMarketingWorkflow a WITH (NOLOCK)
+		INNER JOIN DripMarketingWorkflowTask b WITH (NOLOCK) ON a.IdDripMarketingWorkflow = b.IdDripMarketingWorkflow
+		INNER JOIN #ValidCalEventOne c ON c.IdDripMarketingWorkflOWtask = b.IdDripMarketingWorkflowTask
+			AND c.IdDripMarketingWorkflow = b.IdDripMarketingWorkflow
+
+		/*
+		  =========================================================================
+		           Create Calendar Events
+		  =========================================================================		  
+		  */
+		SELECT @MinNum = MIN(Rn)
+			,@MaxNum = MAX(Rn)
+		FROM #CalendarEventsFinalOne
+
+		WHILE @MinNum <= @MaxNum
+		BEGIN
+			SELECT @IdAppuserContext = IdAppuserContext
+				,@IdContact = IdContact
+			FROM #CalendarEventsFinalOne
+			WHERE Rn = @MinNum
+
+			SELECT @CalIdAccountGroup = b.IdAccountGroup
+				,@CalIdAccount = b.IdAccount
+				,@CalIdAgent = ISNULL(b.IdAgent, '')
+				,@ContactName = ISNULL(b.FirstName, '') + ' ' + ISNULL(b.LastName, '')
+				,@ContactPhone = ISNULL(cp.Phone, '')
+				,@ContactEmail = ISNULL(ce.email, '')
+				,@CalIdLead = l.IdLead
+			FROM Contact b
+			INNER JOIN dbo.Lead l WITH (NOLOCK) ON l.IdContact = b.IdContact
+			LEFT JOIN ContactEmails ce WITH (NOLOCK) ON b.IdContact = ce.IdContact
+				AND ce.[Primary] = 1
+			LEFT JOIN ContactPhones cp WITH (NOLOCK) ON b.IdContact = cp.IdContact
+				AND cp.[Primary] = 1
+			WHERE b.IdContact = @IdContact
+
+			SELECT @CalTitle = CalendarEvent_Title
+				,@CalDescription = CalendarEvent_Description + ' ' + '[' + @ContactName + ' ' + @ContactPhone + ' ' + @ContactEmail + ']'
+				,@CalIdEventType = 10
+				,@CalIdContact = IdContact
+				,@CalIsAllDay = 'N'
+				,@CalStartDate = CASE 
+					WHEN FixedDate = 'Y'
+						THEN CONVERT(DATETIME, CONVERT(VARCHAR(10), ScheduledDate, 126) + ' 09:00:00')
+					ELSE CASE 
+							WHEN CONVERT(DATE, GETDATE()) > DATEADD(D, DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, DateCreated)))
+								THEN CONVERT(DATETIME, CONVERT(VARCHAR, CONVERT(DATE, GETDATE())) + ' 09:00:00')
+							ELSE DATEADD(D, DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, DateCreated) + ' 09:00:00'))
+							END
+					END
+				,@CalEndDate = CASE 
+					WHEN FixedDate = 'Y'
+						THEN CONVERT(DATETIME, CONVERT(VARCHAR(10), ScheduledDate, 126) + ' 09:30:00')
+					ELSE CASE 
+							WHEN CONVERT(DATE, GETDATE()) > DATEADD(D, DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, DateCreated)))
+								THEN CONVERT(DATETIME, CONVERT(VARCHAR, CONVERT(DATE, GETDATE())) + ' 09:30:00')
+							ELSE DATEADD(D, DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, DateCreated) + ' 09:30:00'))
+							END
+					END
+				,@CalIsPrivate = 'N'
+				,@CalIdDripMarketingWorkflowTask = IdDripMarketingWorkflowTask
+				,@CalIdCampaign = IdCampaign
+			FROM #CalendarEventsFinalOne
+			WHERE Rn = @MinNum
+
+			EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @CalIdAccountGroup
+				,@IdAccount = @CalIdAccount
+				,@IdAgent = @CalIdAgent
+				,@IdAppUserContext = @IdAppUserContext
+				,@IdEventType = @CalIdEventType
+				,@Title = @CalTitle
+				,@Description = @CalDescription
+				,@IsAllDay = @CalIsAllDay
+				,@StartDate = @CalStartDate
+				,@EndDate = @CalEndDate
+				,@IsPrivate = @CalIsPrivate
+				,@IdLead = @CalIdLead
+				,@IdCampaign = @CalIdCampaign
+				,@IdDripMarketingWorkflowTask = @CalIdDripMarketingWorkflowTask
+				,@IdListing = ''
+				,@Return = 0
+
+			SET @MinNum = @MinNum + 1
+		END
+	END
+END
+GO
+
+GRANT EXEC
+	ON [dbo].[usp_AutoCreateCalendarEventsForExistingRecipients]
+	TO [crm]
