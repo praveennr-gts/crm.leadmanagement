@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROC usp_AutoCreateCalendarEventsForExistingRecipients
+CREATE
+	OR
+
+ALTER PROC usp_AutoCreateCalendarEventsForExistingRecipients
 AS
 BEGIN
 	DECLARE @IdLead INT

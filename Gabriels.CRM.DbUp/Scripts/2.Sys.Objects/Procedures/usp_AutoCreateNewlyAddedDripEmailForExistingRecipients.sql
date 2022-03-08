@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROC usp_AutoCreateNewlyAddedDripEmailForExistingRecipients
+CREATE
+	OR
+
+ALTER PROC usp_AutoCreateNewlyAddedDripEmailForExistingRecipients
 AS
 BEGIN
 	DECLARE @IdLead INT
