@@ -40,8 +40,8 @@ BEGIN
 		,@IdCampaign INT
 		,@StartDate DATE
 		,@AuthenticationToken VARCHAR(100)
-		,@DateCreated DATE
 		,@IsValidateDrip BIT = 0
+		,@CalIdAppuserContext INT
 
 	CREATE TABLE #CalendarEvents (
 		Id INT identity
@@ -54,7 +54,6 @@ BEGIN
 		,IdAppuserContext INT
 		,DelayInDays INT
 		,ScheduledDate DATE
-		,DateCreated DATE
 		)
 
 	CREATE TABLE #ValidCalEvent (
@@ -104,7 +103,6 @@ BEGIN
 			,IdAppuser = Isnull(cc.IdAppuser, d.IdAppUser)
 			,cc.IdLead
 			,IdAppUserContext
-			,CONVERT(DATE, d.DateCreated) DateCreated
 		FROM DripMarketingWorkflowTask a
 		JOIN cte_ActualDripMarketingWorkflowTaskCalendarEventCount dc ON dc.IdDripMarketingWorkflow = a.IdDripMarketingWorkflow
 		JOIN CalendarEvent d ON d.IdDripMarketingWorkflowTask = a.IdDripMarketingWorkflowTask
@@ -122,7 +120,6 @@ BEGIN
 			,cc.IdLead
 			,d.IdAppUser
 			,IdAppUserContext
-			,CONVERT(DATE, d.DateCreated)
 		HAVING count(d.IdContact) < DripMarketingWorkflowTaskOriginalCount
 		)
 	SELECT *
@@ -160,7 +157,6 @@ BEGIN
 				,IdAppuserContext
 				,DelayInDays
 				,ScheduledDate
-				,DateCreated
 				)
 			SELECT DISTINCT @IdDripMarketingWorkflow AS IdDripMarketingWorkflow
 				,a.IdDripMarketingWorkflOWtask
@@ -171,7 +167,6 @@ BEGIN
 				,B.IdAppUserContext
 				,a.DelayInDays
 				,a.ScheduledDate
-				,b.DateCreated
 			FROM DripMarketingWorkflowTask a
 			INNER JOIN #diffDripMarketingWorkflowTaskCalendarEvent b ON b.IdDripMarketingWorkflow = a.IdDripMarketingWorkflow
 			WHERE a.IdDripMarketingWorkflowTask NOT IN (
@@ -208,6 +203,37 @@ BEGIN
 			FROM #CalendarEvents
 			WHERE Id = @minNum
 
+			DECLARE @DateIdDripMarketingWorkflowTask INT
+
+			SELECT TOP 1 @DateIdDripMarketingWorkflowTask = IdDripMarketingWorkflowTask
+			FROM DripMarketingWorkflowTask
+			WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
+				AND ACTIVE = 'Y'
+			ORDER BY Delayindays
+
+			SET @StartDate = (
+					SELECT CONVERT(DATE, DATEADD(DAY, - DAY(t.delayindays) + 1, ScheduledDateTime)) StartDate
+					FROM Queue_DripEmail a
+					JOIN DripMarketingWorkflowTask t ON t.IdDripMarketingWorkflowtask = a.IdDripMarketingWorkflowtask
+					WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
+						AND a.IdContacts = @IdContact
+						AND IdCampaign = @IdCampaign
+						AND t.IdDripMarketingWorkflowtask = @DateIdDripMarketingWorkflowTask
+					)
+
+			IF ISNULL(@StartDate, '') = ''
+			BEGIN
+				SET @StartDate = (
+						SELECT CONVERT(DATE, DATEADD(DAY, - DAY(t.delayindays) + 1, a.StartDate)) StartDate
+						FROM calendarEvent a
+						JOIN DripMarketingWorkflowTask t ON t.IdDripMarketingWorkflowTask = a.IdDripMarketingWorkflowTask
+						WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
+							AND a.IdContact = @IdContact
+							AND IdCampaign = @IdCampaign
+							AND t.IdDripMarketingWorkflowTask = @DateIdDripMarketingWorkflowTask
+						)
+			END
+
 			SET @IsValidateDrip = (
 					SELECT TOP 1 CASE 
 							WHEN c.processstatus = 10
@@ -219,6 +245,7 @@ BEGIN
 					JOIN Queue_DripEmail c ON c.IdDripMarketingWorkflowTask = a.IdDripMarketingWorkflowTask
 						AND b.IdCampaign = c.IdCampaign
 					WHERE a.IdDripMarketingWorkflow = @IdDripMarketingWorkflow
+						AND a.Active = 'Y'
 						AND c.IdCampaign = @IdCampaign
 						AND c.IdContacts = @IdContact
 						AND b.IdDripMarketingWorkflowTask = @IdDripMarketingWorkflowTask
@@ -247,7 +274,7 @@ BEGIN
 					,IdContact
 					,IdLead
 					,IdAppuserContext
-					,DateCreated
+					,@StartDate
 				FROM #CalendarEvents
 				WHERE Id = @MinNum
 			END
@@ -300,9 +327,7 @@ BEGIN
 
 			WHILE @MinNum <= @MaxNum
 			BEGIN
-				DECLARE @IdAppuserContext INT
-
-				SELECT @IdAppuserContext = IdAppuserContext
+				SELECT @CalIdAppuserContext = IdAppuserContext
 					,@IdContact = IdContact
 				FROM #CalendarEventsFinal
 				WHERE Rn = @MinNum
@@ -353,7 +378,7 @@ BEGIN
 				EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @CalIdAccountGroup
 					,@IdAccount = @CalIdAccount
 					,@IdAgent = @CalIdAgent
-					,@IdAppUserContext = @IdAppUserContext
+					,@IdAppUserContext = @CalIdAppuserContext
 					,@IdEventType = @CalIdEventType
 					,@Title = @CalTitle
 					,@Description = @CalDescription
@@ -378,31 +403,29 @@ BEGIN
 =========================================================================================================================
 */
 	CREATE TABLE #GetActiveCampgain (
-		Id INT identity(1, 1)
+		Id INT IDENTITY(1, 1)
 		,IdCampaign INT
 		,IdLead INT
 		,IdAppUserContext INT
 		,IdAppuser INT
-		,DateCreated DATE
 		)
 
 	CREATE TABLE #ValidCalEventOne (
-		Id INT identity
+		Id INT IDENTITY
 		,IdDripMarketingWorkflowTask INT
 		,IdDripMarketingWorkflow INT
 		,IdCampaign INT
 		,IdContact INT
-		,IdAppusercontext INT
+		,IdAppUserContext INT
 		,DateCreated DATE
 		)
 
 	CREATE TABLE #NotExistingRecipientsInCalEvent (
-		Id INT identity
+		Id INT IDENTITY
+		,IdDripMarketingWorkflow INT
 		,IdDripMarketingWorkflowTask INT
 		,IdContact INT
 		,Idcampaign INT
-		,DateCreate DATE
-		,IdDripMarketingWorkflow INT
 		,AuthenticationToken VARCHAR(100)
 		,IdAppUserContext INT
 		,DelayInDays INT
@@ -413,14 +436,12 @@ BEGIN
 		IdCampaign
 		,IdLead
 		,IdAppUserContext
-		,IdAppuser
-		,DateCreated
+		
 		)
 	SELECT IdCampaign
 		,IdLead
 		,IdAppUserContext
-		,IdAppuser
-		,CONVERT(DATE, DateCreated) DateCreated
+		
 	FROM Campaign
 	WHERE IdAccountGroup = 680
 		AND Active = 'Y'
@@ -452,19 +473,17 @@ BEGIN
 			,COUNT(d.IdContacts) EmailSentCount
 			,d.IdCampaign
 			,d.AuthenticationToken
-			,cc.DateCreated
-			,IdAppUserContext
+			,g.IdAppUserContext
 		FROM Queue_DripEmail d WITH (NOLOCK)
 		JOIN Campaign_DripMarketing c WITH (NOLOCK) ON d.IdCampaign = c.IdCampaign
-		JOIN #GetActiveCampgain cc WITH (NOLOCK) ON cc.IdCampaign = d.IdCampaign
+		JOIN #GetActiveCampgain g WITH (NOLOCK) ON g.IdCampaign = d.IdCampaign
 		JOIN cte_ActualDripMarketingWorkflowEmailTaskCount dc ON dc.IdDripMarketingWorkflow = c.IdDripMarketingWorkflow
 		GROUP BY dc.DripMarketingWorkflowTaskOriginalCount
 			,c.IdDripMarketingWorkflow
 			,d.IdContacts
 			,d.IdCampaign
 			,d.AuthenticationToken
-			,cc.DateCreated
-			,IdAppUserContext
+			,g.IdAppUserContext
 		)
 	SELECT *
 		,ROW_NUMBER() OVER (
@@ -505,21 +524,19 @@ BEGIN
 				,Idcampaign
 				,IdAppUserContext
 				,AuthenticationToken
-				,DateCreate
 				,DelayInDays
 				,ScheduledDate
 				)
-			SELECT e.IdDripMarketingWorkflow
-				,IdDripMarketingWorkflowTask
-				,Idcontacts
-				,Idcampaign
-				,IdAppUserContext
-				,AuthenticationToken
-				,DateCreated
+			SELECT a.IdDripMarketingWorkflow
+				,d.IdDripMarketingWorkflowTask
+				,a.Idcontacts
+				,a.Idcampaign
+				,a.IdAppUserContext
+				,a.AuthenticationToken
 				,d.DelayInDays
 				,d.ScheduledDate
-			FROM #diffDripMarketingWorkflowTaskEmail e
-			JOIN DripMarketingWorkflowTask d ON d.IdDripMarketingWorkflow = e.IdDripMarketingWorkflow
+			FROM #diffDripMarketingWorkflowTaskEmail a
+			JOIN DripMarketingWorkflowTask d ON d.IdDripMarketingWorkflow = a.IdDripMarketingWorkflow
 			WHERE RN = @MinNum
 				AND d.TaskType = 20
 				AND d.Active = 'Y'
@@ -546,6 +563,16 @@ BEGIN
 		FROM #NotExistingRecipientsInCalEvent
 		WHERE Id = @MinNum
 
+		SET @StartDate = (
+				SELECT TOP 1 CONVERT(DATE, DATEADD(DAY, - DAY(t.delayindays) + 1, a.ScheduledDateTime)) StartDate
+				FROM Queue_DripEmail a
+				JOIN DripMarketingWorkflowTask t ON t.IdDripMarketingWorkflowTASK = a.IdDripMarketingWorkflowTASK
+				WHERE t.IdDripMarketingWorkflow = @IdDripMarketingWorkflow
+					AND a.IdContacts = @IdContact
+					AND IdCampaign = @IdCampaign
+					AND t.Active = 'Y'
+				ORDER BY t.delayindays
+				)
 		SET @IsValidateDrip = (
 				SELECT TOP 1 CASE 
 						WHEN c.processstatus = 10
@@ -557,6 +584,7 @@ BEGIN
 				JOIN Queue_DripEmail c ON c.IdDripMarketingWorkflowTask = a.IdDripMarketingWorkflowTask
 					AND b.IdCampaign = c.IdCampaign
 				WHERE a.IdDripMarketingWorkflow = @IdDripMarketingWorkflow
+					AND a.Active = 'Y'
 					AND c.IdCampaign = @IdCampaign
 					AND c.IdContacts = @IdContact
 					AND b.IdDripMarketingWorkflowTask = @IdDripMarketingWorkflowTask
@@ -575,15 +603,15 @@ BEGIN
 				,IdDripMarketingWorkflOWtask
 				,IdCampaign
 				,IdContact
-				,IdAppusercontext
+				,IdAppUserContext
 				,DateCreated
 				)
 			SELECT IdDripMarketingWorkflow
 				,IdDripMarketingWorkflOWtask
 				,IdCampaign
 				,IdContact
-				,IdAppuserContext
-				,DateCreate
+				,IdAppUserContext
+				,@StartDate
 			FROM #NotExistingRecipientsInCalEvent
 			WHERE Id = @MinNum
 		END
@@ -605,9 +633,9 @@ BEGIN
 			,b.ScheduledDate
 			,b.CalendarEvent_Title
 			,b.CalendarEvent_Description
-			,IdAppuserContext
-			,IdContact
-			,IdCampaign
+			,c.IdAppuserContext
+			,c.IdContact
+			,c.IdCampaign
 			,c.DateCreated
 			,ROW_NUMBER() OVER (
 				ORDER BY Idcontact
@@ -629,7 +657,7 @@ BEGIN
 
 		WHILE @MinNum <= @MaxNum
 		BEGIN
-			SELECT @IdAppuserContext = IdAppuserContext
+			SELECT @CalIdAppuserContext = IdAppuserContext
 				,@IdContact = IdContact
 			FROM #CalendarEventsFinalOne
 			WHERE Rn = @MinNum
@@ -681,7 +709,7 @@ BEGIN
 			EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @CalIdAccountGroup
 				,@IdAccount = @CalIdAccount
 				,@IdAgent = @CalIdAgent
-				,@IdAppUserContext = @IdAppUserContext
+				,@IdAppUserContext = @CalIdAppuserContext
 				,@IdEventType = @CalIdEventType
 				,@Title = @CalTitle
 				,@Description = @CalDescription
