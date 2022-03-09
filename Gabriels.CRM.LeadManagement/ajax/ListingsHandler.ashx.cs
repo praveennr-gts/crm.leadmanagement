@@ -294,11 +294,12 @@ namespace LeadManagement.ajax
 
 					return new ProcessActionResult
 					{
-						Status = true, Data = new {regionalCorporateAddress}
+						Status = true, 
+						Data = new {regionalCorporateAddress}
 					};
 				}
 
-				//ajax/listings.aspx?action=ToCSV&filters=location=&pricemin=0&pricemax=500000&keyword=&beds=2&baths=3&channel=119604&openhouse=&datasourcetype=119212
+				//ajax/listings.aspx?action=ToCSV&filters=location=&priceMin=0&priceMax=500000&keyword=&beds=2&baths=3&channel=119604&openHouse=&dataSourceType=119212
 				//The list of agents for filtered listings - if listings are to be downloaded as CSV then we will need more spec. page action definitions
 
 				#region FilteredAgents and FilteredAgentsToCSV
@@ -306,7 +307,7 @@ namespace LeadManagement.ajax
 				//case "FilteredAgentsToCSV":
 				//case "FilteredAgents":
 				//	{
-				//		List<CSVAgentInfo> agents = currentUser.GetFitleredAgents(ActionParameters.GetString("agentfilter"));
+				//		List<CSVAgentInfo> agents = currentUser.GetFilteredAgents(ActionParameters.GetString("agentFilter"));
 				//		if (Action == PageAction.FilteredAgents)
 				//		{
 				//			result = new ProcessActionResult { Status = true, Data = new { filteredAgents = agents } };
@@ -331,12 +332,12 @@ namespace LeadManagement.ajax
 				case ViewAll:
 				{
 					var type = ActionParameters.GetInt("type");
-					result = new ProcessActionResult();
+					result = new ProcessActionResult {Status = true};
 					try
 					{
 						switch (type)
 						{
-							//active listing
+							// active listing
 							case 1:
 							{
 								if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewListings}))
@@ -348,35 +349,30 @@ namespace LeadManagement.ajax
 									ActionParameters.GetParameters(),
 									fields: new[] {"description.details.full"}, excludeFields: true);
 
-								result.Status = true;
 								result.Data = new
 								{
-									totalListingCount = filteredListings.Item2,
-									listings = filteredListings.Item1
-
+									listings = filteredListings.Item1,
+									totalListingCount = filteredListings.Item2
 								};
 								break;
 							}
 
-							//expired listings
+							// expired listings
 							case 2:
 							{
-								if (!AuthorizationManager.UserHasPermissions(new[]
-									{PermissionKey.ViewExpiredListing}))
+								if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewExpiredListing}))
 								{
 									throw new AuthorizationException();
 								}
 
 								var searchByAddressTerm = ActionParameters.GetString("searchByAddressTerm");
 								if (string.IsNullOrEmpty(searchByAddressTerm) &&
-									!FeatureConfiguration.IsFeatureEnabled("enableExpiredListingsOnLoad"))
+								    !FeatureConfiguration.IsFeatureEnabled("enableExpiredListingsOnLoad"))
 								{
-									result.Status = true;
 									result.Data = new
 									{
-										totalListingCount = 0,
-										listings = new string[] { }
-
+										listings = new string[] { },
+										totalListingCount = 0
 									};
 								}
 								else
@@ -397,23 +393,20 @@ namespace LeadManagement.ajax
 
 									var expiredListings = await ListingsBL.GetFilteredListingsAsync(filters);
 
-									result.Status = true;
 									result.Data = new
 									{
-										totalListingCount = expiredListings.Item2,
-										listings = expiredListings.Item1
-
+										listings = expiredListings.Item1,
+										totalListingCount = expiredListings.Item2
 									};
 								}
 
 								break;
 							}
 
-							//pocket listings
+							// pocket listings
 							case 3:
 							{
-								if (!AuthorizationManager.UserHasPermissions(
-									new[] { PermissionKey.ViewPocketListing }))
+								if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewPocketListing}))
 								{
 									throw new AuthorizationException();
 								}
@@ -439,10 +432,10 @@ namespace LeadManagement.ajax
 								};
 							}
 
+							// offline listings
 							case 4:
 							{
-								if (!AuthorizationManager.UserHasPermissions(new[]
-									{PermissionKey.ViewOfflineListing}))
+								if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewOfflineListing}))
 								{
 									throw new AuthorizationException();
 								}
@@ -451,22 +444,58 @@ namespace LeadManagement.ajax
 									ActionParameters.GetParameters(),
 									elasticSearchType: ElasticSearchType.OfflineListings);
 
-								result.Status = true;
 								result.Data = new
 								{
-									totalListingCount = offlineFilteredListings.Item2,
-									listings = offlineFilteredListings.Item1
+									listings = offlineFilteredListings.Item1,
+									totalListingCount = offlineFilteredListings.Item2
 								};
 								break;
 							}
 
-							default:
+							// local listings - based on agent's Primary County area
+							case 6:
 							{
-								result.Status = true;
+								if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewLocalListings}))
+								{
+									throw new AuthorizationException();
+								}
+
+								var filters = ActionParameters.GetParameters();
+
+								var primaryServiceArea = await AccountBL.GetAppUserPrimaryServiceArea(currentUser);
+								if (!string.IsNullOrWhiteSpace(primaryServiceArea))
+								{
+									if (filters.ContainsKey("areas"))
+									{
+										var areas = Convert.ToString(filters["areas"]);
+										filters.Remove("areas");
+										filters.Add("areas", string.IsNullOrWhiteSpace(areas)
+											? primaryServiceArea
+											: $"{primaryServiceArea};{areas}");
+									}
+									else
+									{
+										filters.Add("areas", primaryServiceArea);
+									}
+								}
+
+								var (listings, totalListingCount) = await ListingsBL.GetFilteredListingsAsync(
+									filters, fields: new[] {"description.details.full"}, excludeFields: true);
+
 								result.Data = new
 								{
-									totalListingCount = 0,
-									listings = new string[] { }
+									listings, totalListingCount
+								};
+								break;
+							}
+
+							// case 5: sold listings?! - there's a lot of code on crm.resources that would need some attention/cleaning!
+							default:
+							{
+								result.Data = new
+								{
+									listings = new string[] { },
+									totalListingCount = 0
 								};
 								break;
 							}
@@ -477,8 +506,8 @@ namespace LeadManagement.ajax
 						result.Status = false;
 						result.Data = new
 						{
-							totalListingCount = 0,
-							listings = new List<string>()
+							listings = new List<string>(),
+							totalListingCount = 0
 						};
 						ExceptionLogger.LogException(new CRMException(
 							$"Listing:ViewAll {LeadManagementHelper.Serialize(ActionParameters.GetParameters())}", ex));
@@ -1243,9 +1272,9 @@ namespace LeadManagement.ajax
 						ActionParameters.GetString("note"),
 						ActionParameters.GetString("Buyer"));
 
-						status = idContact > 0 && updateStatus;
-						
-						return new ProcessActionResult
+					status = idContact > 0 && updateStatus;
+
+					return new ProcessActionResult
 					{
 						Status = status,
 						Message = status ? "Success updating showing " : "Error updating showing"

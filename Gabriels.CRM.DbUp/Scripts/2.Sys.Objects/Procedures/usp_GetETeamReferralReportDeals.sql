@@ -4,8 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_GetETeamReferralReportDeals]
-@IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_GetETeamReferralReportDeals] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAppUserContext INT = 0
 	,@IdLeadType IntTVP ReadOnly
@@ -114,8 +113,8 @@ BEGIN
 		AND a.IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
 		AND a.IdAccount = ISNULL(@IdAccount1, a.IdAccount)
 		AND B.LeadFlag = 'Company Lead'
-		AND CONVERT(varchar,a.DateCreated,101) >= @StartDate
-		AND CONVERT(varchar,a.DateCreated,101) <= @EndDate
+		AND CONVERT(VARCHAR, a.DateCreated, 101) >= @StartDate
+		AND CONVERT(VARCHAR, a.DateCreated, 101) <= @EndDate
 
 	SELECT DISTINCT ISNULL(a.Firstname, '') + ' ' + ISNULL(a.LastName, '') AS 'Contact Name'
 		,a.IdContact
@@ -144,10 +143,10 @@ BEGIN
 		,CAST('' AS VARCHAR(400)) ConsultantName
 		,a.DateCreated AS 'Referral Date'
 		,DS.Name AS 'Representation'
-		,de.ContractPrice AS [Contract Price]
-		,de.CommissionList AS [Commission]
-		,de.ReferralAmount AS [Referral Amount]
-		,de.ReferralRate AS [Referral Rate]
+		,FORMAT(de.ContractPrice, 'c', 'en-US') AS [Contract Price]
+		,FORMAT(de.CommissionList, 'c', 'en-US') AS [Commission]
+		,FORMAT(de.ReferralAmount, 'c', 'en-US') AS [Referral Amount]
+		,FORMAT(de.ReferralRate, 'c', 'en-US') AS [Referral Rate]
 	INTO #Report
 	FROM #contactreport a WITH (NOLOCK)
 	LEFT JOIN dbo.BuyerPreference cp WITH (NOLOCK) ON a.IdContact = cp.idcontact
@@ -284,7 +283,8 @@ BEGIN
 			END
 		,T.ConsultantName = A.FirstName + ISNULL(' ' + A.LastName, '')
 	FROM #Report T
-	INNER JOIN dbo.vw_AppUser_AppUserContexts A WITH (NOLOCK) ON A.IdAppUser = T.Consultant	AND A.DefaultContext = 1
+	INNER JOIN dbo.vw_AppUser_AppUserContexts A WITH (NOLOCK) ON A.IdAppUser = T.Consultant
+		AND A.DefaultContext = 1
 	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON A.IdAppUserContext = ACR.IdAppUserContext
 	INNER JOIN Roles R WITH (NOLOCK) ON R.IdRole = ACR.IdRole;
 
@@ -386,4 +386,7 @@ BEGIN
 	END
 END
 GO
-GRANT EXEC ON [dbo].usp_GetETeamReferralReportDeals TO [crm]
+
+GRANT EXEC
+	ON [dbo].usp_GetETeamReferralReportDeals
+	TO [crm]
