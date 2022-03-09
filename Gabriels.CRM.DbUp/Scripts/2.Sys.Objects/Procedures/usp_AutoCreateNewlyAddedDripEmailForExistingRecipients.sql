@@ -25,6 +25,7 @@ BEGIN
 		,@DripIdRecords VARCHAR(MAX)
 		,@DripScheduledDateTime DATETIME = NULL
 		,@DripIdDripMarketingWorkflowTask INT
+		,@DateIdDripMarketingWorkflowTask INT
 		,@IdAccountGroup INT = NULL
 		,@IdAccount INT = NULL
 		,@IdAppUser INT
@@ -185,8 +186,6 @@ BEGIN
 				,@IdDripMarketingWorkflowTask = IdDripMarketingWorkflowTask
 			FROM #EmailEvents
 			WHERE Id = @minNum
-
-			DECLARE @DateIdDripMarketingWorkflowTask INT
 
 			SELECT TOP 1 @DateIdDripMarketingWorkflowTask = IdDripMarketingWorkflowTask
 			FROM DripMarketingWorkflowTask
@@ -377,7 +376,6 @@ BEGIN
 		,IdDripMarketingWorkflowTask INT
 		,idContact INT
 		,Idcampaign INT
-		,DateCreate DATE
 		,IdDripMarketingWorkflow INT
 		,AuthenticationToken VARCHAR(100)
 		,IdAppUserContext INT
@@ -518,15 +516,20 @@ BEGIN
 		FROM #NotexistingRecipientsInDripEmail
 		WHERE Id = @MinNum
 
+		SELECT TOP 1 @DateIdDripMarketingWorkflowTask = IdDripMarketingWorkflowTask
+		FROM DripMarketingWorkflowTask
+		WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
+			AND ACTIVE = 'Y'
+		ORDER BY Delayindays
+
 		SET @StartDate = (
-				SELECT TOP 1 CONVERT(DATE, DATEADD(DAY, - DAY(t.delayindays) + 1, a.StartDate)) StartDate
+				SELECT CONVERT(DATE, DATEADD(DAY, - DAY(t.delayindays) + 1, a.StartDate)) StartDate
 				FROM calendarEvent a
 				JOIN DripMarketingWorkflowTask t ON t.IdDripMarketingWorkflowTASK = a.IdDripMarketingWorkflowTASK
 				WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
 					AND a.IdContact = @IdContact
 					AND IdCampaign = @IdCampaign
-					AND t.Active = 'Y'
-				ORDER BY t.delayindays
+					AND t.IdDripMarketingWorkflowtask = @DateIdDripMarketingWorkflowTask
 				)
 		SET @IsValidateDrip = (
 				SELECT TOP 1 CASE 
@@ -547,21 +550,11 @@ BEGIN
 						b.DelayInDays < a.DelayInDays
 						OR b.ScheduledDate < a.scheduleddate
 						)
-					AND a.DelayInDays > DATEDIFF(D, b.DateCreate, GETDATE())
 				ORDER BY a.DelayInDays
 					,a.scheduleddate
 				)
-
+				
 		IF 1 = ISNULL(@IsValidateDrip, 1)
-			AND EXISTS (
-				SELECT TOP 1 1
-				FROM #NotexistingRecipientsInDripEmail
-				WHERE Id = @MinNum
-					AND (
-						DelayInDays > DATEDIFF(D, DateCreate, GETDATE())
-						OR ScheduledDate >= CONVERT(DATE, GETDATE())
-						)
-				)
 		BEGIN
 			INSERT INTO #ValidDripEmailOne (
 				IdDripMarketingWorkflow
@@ -682,10 +675,7 @@ BEGIN
 
 			SET @MinNum = @MinNum + 1
 		END
-		
-	END
-
-	EXEC usp_AutoCreateCalendarEventsForExistingRecipients
+	END	
 END
 GO
 
