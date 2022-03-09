@@ -14,10 +14,10 @@ using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BusinessLayer.Lead;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.Common.Utilities;
 using Newtonsoft.Json;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.ApplicationService.Filters;
-using Gabriels.CRM.ApplicationService.Utilities;
 
 namespace Gabriels.CRM.ApplicationService.Controllers
 {

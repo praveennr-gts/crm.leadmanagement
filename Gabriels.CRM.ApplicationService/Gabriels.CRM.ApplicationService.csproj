@@ -116,7 +116,6 @@
     <Compile Include="Responses\GenericResultsResponseMessage.cs" />
     <Compile Include="Enums\SearchType.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Utilities\ClientIP.cs" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="favicon.ico" />
