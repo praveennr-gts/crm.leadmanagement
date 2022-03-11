@@ -41,6 +41,7 @@ BEGIN
 		,@StartDate DATE
 		,@AuthenticationToken VARCHAR(100)
 		,@IsValidateDrip BIT = 0
+		,@IsValidateCalEvent BIT = 0
 
 	CREATE TABLE #EmailEvents (
 		Id INT Identity
@@ -48,6 +49,7 @@ BEGIN
 		,IdDripMarketingWorkflOWtask INT
 		,IdCampaign INT
 		,IdContact INT
+		,IdLead INT
 		,AuthenticationToken VARCHAR(100)
 		,SequenceNum INT
 		,DealyInDays INT
@@ -63,10 +65,49 @@ BEGIN
 		,AuthenticationToken VARCHAR(100)
 		,DateCreated DATE
 		)
+
+	/*===========================================================
+		               Get Temp Data
+		=============================================================*/
+	SELECT IdEventStatus
+		,IdCampaign
+		,IdContact
+		,IdLead
+		,IdDripMarketingWorkflowTask
+		,StartDate
+		,IdAppUser
+	INTO #CalendarEvent
+	FROM CalendarEvent
+	WHERE Isnull(IdCampaign, '') <> ''
+		AND IdEventStatus <> - 10
+
+	SELECT IdDripMarketingWorkflow
+		,IdDripMarketingWorkflowTask
+		,TaskType
+		,DelayInDays
+		,Sequence
+		,ScheduledDate
+		,Email_Subject
+		,CalendarEvent_Title
+	INTO #DripMarketingWorkflowTask
+	FROM DripMarketingWorkflowTask
+	WHERE Active = 'Y'
+
+	SELECT IdContacts
+		,AuthenticationToken
+		,ProcessStatus
+		,IdDripMarketingWorkflowTask
+		,IdCampaign
+		,ScheduledDateTime
+	INTO #Queue_DripEmail
+	FROM Queue_DripEmail
+	WHERE ProcessStatus <> - 10
+		AND ISNULL(IdCampaign, '') <> ''
+		AND ISNULL(IdDripMarketingWorkflowTask, '') <> ''
 		/*
 	==============================================================================
 	  Checking Email Drip_task OrininalCount for Drip Workflow 
-	--============================================================================ 
+	============================================================================ 
 	*/
 		;
 
@@ -74,12 +115,10 @@ BEGIN
 	AS (
 		SELECT t.IdDripMarketingWorkflow
 			,COUNT(t.IdDripMarketingWorkflow) AS DripMarketingWorkflowTaskOriginalCount
-		FROM DripMarketingWorkflowTask t
+		FROM #DripMarketingWorkflowTask t
 		INNER JOIN DripMarketingWorkflow f ON f.IdDripMarketingWorkflow = t.IdDripMarketingWorkflow
-		WHERE f.IdAccountGroup = 680
-			AND f.STATUS = 10
+		WHERE f.STATUS = 10
 			AND t.TaskType = 10
-			AND t.Active = 'Y'
 			AND 1 = CASE 
 				WHEN f.FixedDate = 'Y'
 					AND t.ScheduledDate > GETDATE()
@@ -94,13 +133,14 @@ BEGIN
 		SELECT c.IdDripMarketingWorkflow
 			,dc.DripMarketingWorkflowTaskOriginalCount
 			,d.IdContacts
+			,cc.IdLead
 			,COUNT(d.IdContacts) EmailSentCount
 			,d.IdCampaign
 			,d.AuthenticationToken
-		FROM Queue_DripEmail d WITH (NOLOCK)
-		JOIN Campaign_DripMarketing c WITH (NOLOCK) ON d.IdCampaign = c.IdCampaign
-		JOIN Campaign cc WITH (NOLOCK) ON cc.IdCampaign = d.IdCampaign
-		JOIN cte_ActualDripMarketingWorkflowEmailTaskCount dc ON dc.IdDripMarketingWorkflow = c.IdDripMarketingWorkflow
+		FROM #Queue_DripEmail d
+		INNER JOIN Campaign_DripMarketing c WITH (NOLOCK) ON d.IdCampaign = c.IdCampaign
+		INNER JOIN Campaign cc WITH (NOLOCK) ON cc.IdCampaign = d.IdCampaign
+		INNER JOIN cte_ActualDripMarketingWorkflowEmailTaskCount dc ON dc.IdDripMarketingWorkflow = c.IdDripMarketingWorkflow
 		WHERE cc.Active = 'Y'
 			AND ProcessStatus <> - 10
 		GROUP BY dc.DripMarketingWorkflowTaskOriginalCount
@@ -108,6 +148,7 @@ BEGIN
 			,d.IdContacts
 			,d.IdCampaign
 			,d.AuthenticationToken
+			,cc.IdLead
 		HAVING COUNT(d.IdContacts) < DripMarketingWorkflowTaskOriginalCount
 		)
 	SELECT *
@@ -140,6 +181,7 @@ BEGIN
 				,IdDripMarketingWorkflowtask
 				,IdCampaign
 				,IdContact
+				,IdLead
 				,AuthenticationToken
 				,SequenceNum
 				,DealyInDays
@@ -149,11 +191,12 @@ BEGIN
 				,IdDripMarketingWorkflOWtask
 				,@IdCampaign AS IdCampaign
 				,@IdContact AS IdContact
+				,IdLead
 				,@AuthenticationToken
 				,a.Sequence
 				,a.DelayInDays
 				,a.ScheduledDate
-			FROM DripMarketingWorkflowTask a
+			FROM #DripMarketingWorkflowTask a
 			INNER JOIN #diffDripMarketingWorkflowTaskEmail b ON b.IdDripMarketingWorkflow = a.IdDripMarketingWorkflow
 			WHERE a.IdDripMarketingWorkflow = @IdDripMarketingWorkflow
 				AND IdDripMarketingWorkflOWtask NOT IN (
@@ -163,7 +206,6 @@ BEGIN
 						AND IdCampaign = @IdCampaign
 					)
 				AND TaskType = 10
-				AND Active = 'Y'
 				AND b.RN = @MinNum
 
 			SET @MinNum = @MinNum + 1
@@ -182,21 +224,22 @@ BEGIN
 		BEGIN
 			SELECT @IdCampaign = IdCampaign
 				,@IdContact = IdContact
+				,@IdLead = IdLead
 				,@IdDripMarketingWorkflow = IdDripMarketingWorkflow
 				,@IdDripMarketingWorkflowTask = IdDripMarketingWorkflowTask
 			FROM #EmailEvents
 			WHERE Id = @minNum
 
 			SELECT TOP 1 @DateIdDripMarketingWorkflowTask = IdDripMarketingWorkflowTask
-			FROM DripMarketingWorkflowTask
+			FROM #DripMarketingWorkflowTask
 			WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
-				AND ACTIVE = 'Y'
+				AND TaskType = 10
 			ORDER BY Delayindays
 
 			SET @StartDate = (
 					SELECT CONVERT(DATE, DATEADD(DAY, - DAY(t.delayindays) + 1, ScheduledDateTime)) StartDate
-					FROM Queue_DripEmail a
-					JOIN DripMarketingWorkflowTask t ON t.IdDripMarketingWorkflowtask = a.IdDripMarketingWorkflowtask
+					FROM #Queue_DripEmail a
+					INNER JOIN #DripMarketingWorkflowTask t ON t.IdDripMarketingWorkflowtask = a.IdDripMarketingWorkflowtask
 					WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
 						AND a.IdContacts = @IdContact
 						AND IdCampaign = @IdCampaign
@@ -206,13 +249,16 @@ BEGIN
 			IF ISNULL(@StartDate, '') = ''
 			BEGIN
 				SET @StartDate = (
-						SELECT CONVERT(DATE, DATEADD(DAY, - DAY(t.delayindays) + 1, a.StartDate)) StartDate
-						FROM calendarEvent a
-						JOIN DripMarketingWorkflowTask t ON t.IdDripMarketingWorkflowTASK = a.IdDripMarketingWorkflowTASK
+						SELECT TOP 1 CONVERT(DATE, DATEADD(DAY, - DAY(t.delayindays) + 1, a.StartDate)) StartDate
+						FROM #CalendarEvent a
+						INNER JOIN DripMarketingWorkflowTask t ON t.IdDripMarketingWorkflowTASK = a.IdDripMarketingWorkflowTASK
 						WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
-							AND a.IdContact = @IdContact
+							AND (
+								a.IdContact = @IdContact
+								OR a.IdLead = @IdLead
+								)
 							AND IdCampaign = @IdCampaign
-							AND t.IdDripMarketingWorkflowtask = @DateIdDripMarketingWorkflowTask
+						ORDER BY DelayInDays
 						)
 			END
 
@@ -222,12 +268,11 @@ BEGIN
 								THEN 1
 							ELSE 0
 							END AS PStatus
-					FROM DripMarketingWorkflowTask a WITH (NOLOCK)
+					FROM #DripMarketingWorkflowTask a
 					INNER JOIN #EmailEvents b ON b.IdDripMarketingWorkflow = a.IdDripMarketingWorkflow
-					JOIN Queue_DripEmail c WITH (NOLOCK) ON c.IdDripMarketingWorkflowTask = a.IdDripMarketingWorkflowTask
+					INNER JOIN #Queue_DripEmail c ON c.IdDripMarketingWorkflowTask = a.IdDripMarketingWorkflowTask
 						AND b.IdCampaign = c.IdCampaign
 					WHERE a.IdDripMarketingWorkflow = @IdDripMarketingWorkflow
-						AND a.Active = 'Y'
 						AND c.IdCampaign = @IdCampaign
 						AND c.IdContacts = @IdContact
 						AND b.IdDripMarketingWorkflowTask = @IdDripMarketingWorkflowTask
@@ -238,8 +283,30 @@ BEGIN
 					ORDER BY a.DelayInDays
 						,a.scheduleddate
 					)
+			SET @IsValidateCalEvent = (
+					SELECT TOP 1 CASE 
+							WHEN c.IdEventStatus = 10
+								THEN 1
+							ELSE 0
+							END AS PStatus
+					FROM #DripMarketingWorkflowTask a
+					INNER JOIN #EmailEvents b ON b.IdDripMarketingWorkflow = a.IdDripMarketingWorkflow
+					INNER JOIN #CalendarEvent c ON c.IdDripMarketingWorkflowTask = a.IdDripMarketingWorkflowTask
+						AND b.IdCampaign = c.IdCampaign
+					WHERE a.IdDripMarketingWorkflow = @IdDripMarketingWorkflow
+						AND c.IdCampaign = @IdCampaign
+						AND c.IdContact = @IdContact
+						AND b.IdDripMarketingWorkflowTask = @IdDripMarketingWorkflowTask
+						AND (
+							b.DealyInDays < a.DelayInDays
+							OR b.ScheduleDate < a.scheduleddate
+							)
+					ORDER BY a.DelayInDays
+						,a.scheduleddate
+					)
 
 			IF 1 = ISNULL(@IsValidateDrip, 1)
+				AND 1 = ISNULL(@IsValidateCalEvent, 1)
 			BEGIN
 				INSERT INTO #ValidDrip (
 					IdDripMarketingWorkflow
@@ -263,9 +330,9 @@ BEGIN
 		END
 
 		/*
-	-------------------------------------------------------------------------------------------------------  
-	-- Get Final Email Events  
-	------------------------------------------------------------------------------------------------------- 
+	-----------------------------------------------------------------------------------------------------  
+	 Get Final Email Events  
+	----------------------------------------------------------------------------------------------------- 
 	*/
 		IF EXISTS (
 				SELECT TOP 1 1
@@ -295,6 +362,8 @@ BEGIN
 			INNER JOIN DripMarketingWorkflowTask b WITH (NOLOCK) ON a.IdDripMarketingWorkflow = b.IdDripMarketingWorkflow
 			INNER JOIN #ValidDrip e ON e.IdDripMarketingWorkflow = a.IdDripMarketingWorkflow
 				AND e.IdDripMarketingWorkflowTask = b.IdDripMarketingWorkflowTask
+			WHERE isnull(e.DateCreated, '') <> ''
+				AND DATEPART(YY, e.DateCreated) > 2020
 
 			/*
   ========================================================
@@ -374,11 +443,13 @@ BEGIN
 	CREATE TABLE #NotexistingRecipientsInDripEmail (
 		Id INT IDENTITY
 		,IdDripMarketingWorkflowTask INT
-		,idContact INT
+		,IdContact INT
+		,IdLead INT
 		,Idcampaign INT
 		,IdDripMarketingWorkflow INT
 		,AuthenticationToken VARCHAR(100)
 		,IdAppUserContext INT
+		,IdAppuser INT
 		,DelayInDays INT
 		,ScheduledDate DATE
 		)
@@ -389,7 +460,9 @@ BEGIN
 		,IdDripMarketingWorkflow INT
 		,IdCampaign INT
 		,IdContact INT
+		,IdLead INT
 		,IdAppusercontext INT
+		,IdAppuser INT
 		,DateCreated DATE
 		)
 
@@ -404,20 +477,17 @@ BEGIN
 		,IdAppUserContext
 		,IdAppuser
 	FROM Campaign
-	WHERE IdAccountGroup = 680
-		AND Active = 'Y'
+	WHERE Active = 'Y'
 		AND IdCampaignType = 50;
 
 	WITH cte_ActualDripMarketingWorkflowEmailTaskCount
 	AS (
 		SELECT t.IdDripMarketingWorkflow
 			,COUNT(t.IdDripMarketingWorkflow) AS DripMarketingWorkflowTaskOriginalCount
-		FROM DripMarketingWorkflowTask t
+		FROM #DripMarketingWorkflowTask t
 		INNER JOIN DripMarketingWorkflow f ON f.IdDripMarketingWorkflow = t.IdDripMarketingWorkflow
-		WHERE f.IdAccountGroup = 680
-			AND f.STATUS = 10
+		WHERE f.STATUS = 10
 			AND t.TaskType = 10
-			AND t.Active = 'Y'
 			AND 1 = CASE 
 				WHEN f.FixedDate = 'Y'
 					AND t.ScheduledDate > GETDATE()
@@ -434,15 +504,19 @@ BEGIN
 			,COUNT(d.IdContact) EmailSentCount
 			,d.IdCampaign
 			,IdAppUserContext
-		FROM CalendarEvent d WITH (NOLOCK)
-		INNER JOIN Campaign_DripMarketing c WITH (NOLOCK) ON d.IdCampaign = c.IdCampaign
-		INNER JOIN #GetActiveCampgain cc WITH (NOLOCK) ON cc.IdCampaign = d.IdCampaign
+			,d.IdLead
+			,cc.IdAppuser
+		FROM #CalendarEvent d
+		INNER JOIN Campaign_DripMarketing c ON d.IdCampaign = c.IdCampaign
+		INNER JOIN #GetActiveCampgain cc ON cc.IdCampaign = d.IdCampaign
 		INNER JOIN cte_ActualDripMarketingWorkflowEmailTaskCount dc ON dc.IdDripMarketingWorkflow = c.IdDripMarketingWorkflow
 		GROUP BY dc.DripMarketingWorkflowTaskOriginalCount
 			,c.IdDripMarketingWorkflow
 			,d.IdContact
 			,d.IdCampaign
 			,IdAppUserContext
+			,d.IdLead
+			,cc.IdAppuser
 		)
 	SELECT *
 		,ROW_NUMBER() OVER (
@@ -450,6 +524,11 @@ BEGIN
 			) RN
 	INTO #diffDripMarketingWorkEmail /* Get Difference of Existing Recipients Email sent task */
 	FROM cte_diffDripMarketingWorkflowTaskEmail
+	WHERE IdCampaign NOT IN (
+			SELECT IdCampaign
+			FROM Queue_DripEmail
+			WHERE ISNULL(IdCampaign, '') <> ''
+			)
 
 	SELECT @MinNum = MIN(RN)
 		,@MaxNum = MAX(RN)
@@ -465,13 +544,12 @@ BEGIN
 
 		IF NOT EXISTS (
 				SELECT TOP 1 1
-				FROM Queue_DripEmail c
+				FROM #Queue_DripEmail c
 				WHERE c.IdDripMarketingWorkflowTask IN (
 						SELECT IdDripMarketingWorkflowTask
-						FROM DripMarketingWorkflowTask
+						FROM #DripMarketingWorkflowTask
 						WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
 							AND TaskType = 10
-							AND Active = 'Y'
 						)
 					AND IdCampaign = @IdCampaign
 					AND IdContacts = @IdContact
@@ -481,23 +559,26 @@ BEGIN
 				IdDripMarketingWorkflow
 				,IdDripMarketingWorkflowTask
 				,Idcontact
+				,IdLead
 				,Idcampaign
 				,IdAppUserContext
+				,IdAppuser
 				,DelayInDays
 				,ScheduledDate
 				)
 			SELECT e.IdDripMarketingWorkflow
 				,d.IdDripMarketingWorkflowTask
 				,Idcontact
+				,IdLead
 				,Idcampaign
 				,e.IdAppUserContext
+				,e.IdAppuser
 				,d.DelayInDays
 				,d.ScheduledDate
 			FROM #diffDripMarketingWorkEmail e
-			JOIN DripMarketingWorkflowTask d ON d.IdDripMarketingWorkflow = e.IdDripMarketingWorkflow
+			JOIN #DripMarketingWorkflowTask d ON d.IdDripMarketingWorkflow = e.IdDripMarketingWorkflow
 			WHERE e.RN = @MinNum
 				AND d.TaskType = 10
-				AND d.Active = 'y'
 		END
 
 		SET @MinNum = @MinNum + 1
@@ -511,23 +592,27 @@ BEGIN
 	BEGIN
 		SELECT @IdCampaign = IdCampaign
 			,@IdContact = IdContact
+			,@IdLead = IdLead
 			,@IdDripMarketingWorkflow = IdDripMarketingWorkflow
 			,@IdDripMarketingWorkflowTask = IdDripMarketingWorkflowTask
 		FROM #NotexistingRecipientsInDripEmail
 		WHERE Id = @MinNum
 
 		SELECT TOP 1 @DateIdDripMarketingWorkflowTask = IdDripMarketingWorkflowTask
-		FROM DripMarketingWorkflowTask
+		FROM #DripMarketingWorkflowTask
 		WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
-			AND ACTIVE = 'Y'
+			AND TaskType = 20
 		ORDER BY Delayindays
 
 		SET @StartDate = (
 				SELECT CONVERT(DATE, DATEADD(DAY, - DAY(t.delayindays) + 1, a.StartDate)) StartDate
-				FROM calendarEvent a
-				JOIN DripMarketingWorkflowTask t ON t.IdDripMarketingWorkflowTASK = a.IdDripMarketingWorkflowTASK
+				FROM #CalendarEvent a
+				INNER JOIN #DripMarketingWorkflowTask t ON t.IdDripMarketingWorkflowTASK = a.IdDripMarketingWorkflowTASK
 				WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
-					AND a.IdContact = @IdContact
+					AND (
+						a.IdContact = @IdContact
+						OR a.IdLead = @IdLead
+						)
 					AND IdCampaign = @IdCampaign
 					AND t.IdDripMarketingWorkflowtask = @DateIdDripMarketingWorkflowTask
 				)
@@ -537,12 +622,11 @@ BEGIN
 							THEN 1
 						ELSE 0
 						END AS PStatus
-				FROM DripMarketingWorkflowTask a
+				FROM #DripMarketingWorkflowTask a
 				INNER JOIN #NotexistingRecipientsInDripEmail b ON b.IdDripMarketingWorkflow = a.IdDripMarketingWorkflow
-				JOIN Queue_DripEmail c ON c.IdDripMarketingWorkflowTask = a.IdDripMarketingWorkflowTask
+				INNER JOIN #Queue_DripEmail c ON c.IdDripMarketingWorkflowTask = a.IdDripMarketingWorkflowTask
 					AND b.IdCampaign = c.IdCampaign
 				WHERE a.IdDripMarketingWorkflow = @IdDripMarketingWorkflow
-					AND a.Active = 'Y'
 					AND c.IdCampaign = @IdCampaign
 					AND c.IdContacts = @IdContact
 					AND b.IdDripMarketingWorkflowTask = @IdDripMarketingWorkflowTask
@@ -553,7 +637,7 @@ BEGIN
 				ORDER BY a.DelayInDays
 					,a.scheduleddate
 				)
-				
+
 		IF 1 = ISNULL(@IsValidateDrip, 1)
 		BEGIN
 			INSERT INTO #ValidDripEmailOne (
@@ -562,6 +646,7 @@ BEGIN
 				,IdCampaign
 				,IdContact
 				,IdAppusercontext
+				,IdAppuser
 				,DateCreated
 				)
 			SELECT IdDripMarketingWorkflow
@@ -569,6 +654,7 @@ BEGIN
 				,IdCampaign
 				,IdContact
 				,IdAppuserContext
+				,IdAppuser
 				,@StartDate
 			FROM #NotexistingRecipientsInDripEmail
 			WHERE Id = @MinNum
@@ -597,6 +683,7 @@ BEGIN
 			,e.IdContact
 			,e.DateCreated
 			,e.IdAppusercontext
+			,e.IdAppUser
 			,ROW_NUMBER() OVER (
 				ORDER BY E.IdContact
 				) RN
@@ -605,6 +692,8 @@ BEGIN
 		INNER JOIN DripMarketingWorkflowTask b WITH (NOLOCK) ON a.IdDripMarketingWorkflow = b.IdDripMarketingWorkflow
 		INNER JOIN #ValidDripEmailOne e ON e.IdDripMarketingWorkflow = a.IdDripMarketingWorkflow
 			AND e.IdDripMarketingWorkflowTask = b.IdDripMarketingWorkflowTask
+		WHERE isnull(e.DateCreated, '') <> ''
+			AND DATEPART(YY, e.DateCreated) > 2020
 
 		/*
   ========================================================
@@ -625,12 +714,16 @@ BEGIN
 			SET @DripIdRecords = ''
 
 			SELECT @IdAppUserContext = IdAppusercontext
+				,@IdAppUser = IdAppUser
 			FROM #EmailEventsFinalOne
 			WHERE RN = @MinNum
 
 			SELECT @DripAuthenticationToken = AuthenticationToken
 			FROM vw_AppUser_AppUserContexts
-			WHERE IdAppUserContext = @IdAppUserContext
+			WHERE (
+					IdAppUserContext = @IdAppUserContext
+					OR IdAppUser = @IdAppUser
+					)
 				AND DefaultContext = 1
 
 			SELECT @DripActivityComments = 'Template: [' + a.Email_Subject + ']'
@@ -675,7 +768,7 @@ BEGIN
 
 			SET @MinNum = @MinNum + 1
 		END
-	END	
+	END
 END
 GO
 
