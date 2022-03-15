@@ -1,5 +1,7 @@
-﻿using System;
+﻿using Gabriels.CRM.Common.Utilities;
+using System;
 using System.Text;
+using System.Web;
 
 namespace Gabriels.CRM.Common.Logging
 {
@@ -85,6 +87,12 @@ namespace Gabriels.CRM.Common.Logging
             String tab = String.Empty;
             while (Exception != null)
             {
+                // add session id and client ip address
+                if (HttpContext.Current != null)
+                {
+                    sb.AppendLine(tab + "SessionID        :: " + HttpContext.Current.Session?.SessionID);
+                    sb.AppendLine(tab + "ClientIP         :: " + ClientIP.Get());
+                }
                 // add exception type and message
                 sb.AppendLine(tab + "Exception        :: " + Exception.GetType());
                 sb.AppendLine(tab + "Message          :: " + Exception.Message);

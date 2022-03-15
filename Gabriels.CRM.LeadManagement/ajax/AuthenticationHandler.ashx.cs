@@ -351,7 +351,7 @@ namespace LeadManagement.ajax
 					if (!verified)
 					{
 						await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
-							{{"error","Email was not verified!"}}, ViewName.Dashboard);
+							{{"error","Email was not verified!"}}, ViewName.Error);
 						return null;
 					}
 
