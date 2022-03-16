@@ -564,7 +564,6 @@ BEGIN
 
 		UPDATE [DripContactsImport] WITH(rowlock)
 		SET ProcessStatus = 1
-		FROM [DripContactsImport] 
 		WHERE Idcontact = @IdContact
 		AND IdCampaign = @IdCampaign
 
@@ -581,7 +580,6 @@ BEGIN
 
 		UPDATE [DripContactsImport] WITH(rowlock)
 		SET ProcessStatus = -1
-		FROM [DripContactsImport] 
 		WHERE Idcontact = @IdContact
 		AND IdCampaign = @IdCampaign
 
