@@ -347,14 +347,8 @@ namespace LeadManagement.ajax
 						return null;
 					}
 					
-					var verified = await UserBL.MarkPrimaryEmailAsVerified(user.CurrentContext.IdAppUserContext);
-					if (!verified)
-					{
-						await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
-							{{"error","Email was not verified!"}}, ViewName.Error);
-						return null;
-					}
-
+					await UserBL.MarkPrimaryEmailAsVerified(user.CurrentContext.IdAppUserContext);
+					
 					HttpContext.Current.Response.Redirect($"{AuthenticationManager.DefaultEmailConfirmationPage}",
 						true);
 
