@@ -113,6 +113,7 @@ BEGIN
 		,@DurationOfIpCountByMin INT
 		,@LimitLeadsCount INT
 		,@CorpIdWebsite INT
+		,@SqFootAvgCost MONEY
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -1014,6 +1015,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					ELSE IF @IdAccountGroup = 680
 					BEGIN
 						SELECT @IdListing_ThirdParty = b.IdListing_Web
+						,@SqFootAvgCost = a.SqFootAveragePrice
 						FROM CRM_AffinityData.crm.CityHomes_Endeca_Listings a
 						INNER JOIN CRM_AffinityData.crm.CityHomes_Endeca_ListingsByIdWebsite b ON a.IdListing = b.IdListing
 						WHERE IdMLS = @IdMLS
@@ -1413,6 +1415,8 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					,Bedroom
 					,Bathroom
 					,ListingPrice
+					,SqFeetInterior
+					,SqFootAvgCost
 					)
 				VALUES (
 					@IdLead
@@ -1429,6 +1433,8 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					,@Bedroom
 					,@Bathroom
 					,@ListingPrice
+					,@SqFeetInterior
+					,@SqFootAvgCost
 					)
 
 				SET @LeadRecordAssociation = 1
@@ -1789,6 +1795,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 				ELSE IF @IdAccountGroup = 680
 				BEGIN
 					SELECT @IdListing_ThirdParty = b.IdListing_Web
+					,@SqFootAvgCost = a.SqFootAveragePrice
 					FROM CRM_AffinityData.crm.CityHomes_Endeca_Listings a
 					INNER JOIN CRM_AffinityData.crm.CityHomes_Endeca_ListingsByIdWebsite b ON a.IdListing = b.IdListing
 					WHERE IdMLS = @IdMLS
@@ -1849,6 +1856,8 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					,Bedroom
 					,Bathroom
 					,ListingPrice
+					,SqFeetInterior
+					,SqFootAvgCost
 					)
 				VALUES (
 					@IdLead
@@ -1865,6 +1874,8 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					,@Bedroom
 					,@Bathroom
 					,@ListingPrice
+					,@SqFeetInterior
+					,@SqFootAvgCost
 					)
 			END
 
