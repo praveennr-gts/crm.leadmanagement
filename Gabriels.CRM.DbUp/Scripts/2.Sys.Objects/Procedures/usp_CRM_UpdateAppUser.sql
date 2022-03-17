@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] --@Email='1234@gmail.com',@UTCOffsetMinutes=-360
+CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] --@Email='1234@gmail.com',@UTCOffsetMinutes=-360
 	@Email VARCHAR(500) = NULL
 	,@Password VARCHAR(500) = NULL
 	,@AuthenticationToken VARCHAR(500) = NULL
@@ -179,6 +176,21 @@ BEGIN
 				AND @ExistingIsEmailSESVerfied = 1
 				SET @ExistingSESVerifiedEmail = @ContactEmail
 		END
+	END
+	
+		IF @IdAccountGroup = 680
+		AND @RecordType = 2
+	BEGIN
+		DECLARE @UpdateAgentProfileIdNotificationType INT
+
+		SELECT @UpdateAgentProfileIdNotificationType = IdNotificationType
+		FROM NotificationType
+		WHERE [Description] = 'AgentProfileUpdated'
+
+		EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @UpdateAgentProfileIdNotificationType
+			,@Comments = 'Update Agent Profile'
+			,@IdAppUserContext = @IdAppUserContext
+			,@NotificationData = 'The Free Account'
 	END
 
 	UPDATE dbo.AppUser
