@@ -72,7 +72,7 @@ BEGIN
 	,@IdWebsite = IdWebsite
 	,@PublicAccessToken = PublicAccessToken
 	,@IsEmailSESVerfied = ISNULL(IsEmailSESVerfied,0)
-	,@IdClient = ISNULL(@IdClient,0)
+	,@IdClient = ISNULL(IdClient,0)
 	FROM @DripContactsTVP
 	WHERE IdContact = @MinIdContact
 

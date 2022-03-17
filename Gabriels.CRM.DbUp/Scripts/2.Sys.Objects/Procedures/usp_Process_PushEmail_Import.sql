@@ -38,7 +38,7 @@ BEGIN
 		,[IsEmailSESVerfied]
 		,[IdClient]
 		)
-		SELECT TOP 500
+		SELECT TOP 50
 		[IdContact]
 		,[IdCampaign]
 		,[ActivityComments]
@@ -67,6 +67,8 @@ BEGIN
 		ORDER BY Datecreated
 
 		EXEC [usp_Utility_PushEmailQueue] @DripContactsTVP = @DripContactsTVP
+		
+		DELETE @DripContactsTVP
 
 
 	END	
