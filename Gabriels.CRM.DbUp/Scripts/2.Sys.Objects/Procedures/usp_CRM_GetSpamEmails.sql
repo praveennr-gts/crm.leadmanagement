@@ -112,42 +112,58 @@ BEGIN
 				)
 			AND a.IdWebsite = 526
 			AND d.Active = 'Y'
-	END;
+	END
+
+	SELECT DISTINCT Email
+	INTO #NotSpam
+	FROM SpamEmails
+	WHERE IdAppUserContext = @IdAppUserContext
+		AND IsSpam = 0;
 
 	WITH CTE_SpamEmails
 	AS (
 		SELECT DISTINCT Email
 		FROM SpamEmails
 		WHERE IdAppUserContext = @IdAppUserContext
-			AND IsSpam = 1
+			AND ISNULL(IsSpam, 1) = 1
 		
 		UNION
 		
 		SELECT DISTINCT b.Email
 		FROM AppUser_Contexts a
 		INNER JOIN SpamEmails b ON a.IdAppUserContext = b.IdAppUserContext
-			AND b.IsSpam = 1
-		LEFT JOIN SpamEmails c ON b.Email = c.Email
-			AND c.IdAppUserContext = @IdAppUserContext
-			AND c.IsSpam = 0
+			AND ISNULL(b.IsSpam, 1) = 1
+		LEFT JOIN #NotSpam c ON b.Email = c.Email
 		WHERE @AccountHierarchy LIKE a.AccountHierarchy + '%'
 			AND RecordType > 2
 			AND c.Email IS NULL
+		
+		UNION
+		
+		SELECT DISTINCT b.Email
+		FROM SpamEmails b
+		INNER JOIN Cache_ParentAccounts cp ON b.IdAccountGroup = cp.IdAccountGroup
+			AND b.IdAccount = cp.IdAccount
+			AND ISNULL(IsSpam, 1) = 1
+		LEFT JOIN #NotSpam c ON b.Email = c.Email
+		WHERE @AccountHierarchy LIKE cp.AccountHierarchy + '%'
+			AND ISNULL(b.IdAppUserContext, 0) = 0
+			AND c.Email IS NULL
 		)
 	SELECT DISTINCT b.Email
-	FROM Contact a
-	INNER JOIN ContactEmails b ON a.IdContact = b.IdContact
+	FROM Contact a WITH (NOLOCK)
+	INNER JOIN ContactEmails b WITH (NOLOCK) ON a.IdContact = b.IdContact
 		AND b.[Primary] = 1
-	INNER JOIN CTE_SpamEmails c ON b.Email = c.Email
+	INNER JOIN CTE_SpamEmails c WITH (NOLOCK) ON b.Email = c.Email
 	LEFT JOIN @TeamAgents d ON a.IdAgent = d.IdAgent
 		AND a.IdAccountGroup = @IdAccountGroup
-	LEFT JOIN Lead e ON a.IdContact = b.IdContact
+	LEFT JOIN Lead e WITH (NOLOCK) ON a.IdContact = b.IdContact
 		AND e.LeadFlag = 'Company Lead'
 		AND (
 			@IsCCManager = 1
 			OR @IsCRManager = 1
 			)
-	LEFT JOIN ContactSecondaryOwners f ON a.IdContact = f.IdContact
+	LEFT JOIN ContactSecondaryOwners f WITH (NOLOCK) ON a.IdContact = f.IdContact
 		AND (
 			@IsCCManager = 1
 			OR @IsCRManager = 1
@@ -170,8 +186,8 @@ BEGIN
 			)
 		AND a.Active = 1
 END
-
 GO
+
 GRANT EXEC
 	ON [dbo].[usp_CRM_GetSpamEmails]
 	TO [crm]
