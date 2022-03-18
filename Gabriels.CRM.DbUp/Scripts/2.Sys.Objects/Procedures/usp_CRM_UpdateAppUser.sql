@@ -180,6 +180,7 @@ BEGIN
 	
 		IF @IdAccountGroup = 680
 		AND @RecordType = 2
+		AND ISNULL(@ProfileImageUrl,'')<>''
 	BEGIN
 		DECLARE @UpdateAgentProfileIdNotificationType INT
 
@@ -188,7 +189,7 @@ BEGIN
 		WHERE [Description] = 'AgentProfileUpdated'
 
 		EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @UpdateAgentProfileIdNotificationType
-			,@Comments = 'Update Agent Profile'
+			,@Comments = 'Updated Agent Profile'
 			,@IdAppUserContext = @IdAppUserContext
 			,@NotificationData = 'The Free Account'
 	END
