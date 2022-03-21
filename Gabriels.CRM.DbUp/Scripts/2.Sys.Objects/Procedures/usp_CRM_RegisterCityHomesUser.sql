@@ -195,25 +195,15 @@ BEGIN
 			,@IdUINotificationType = @IdUINotificationType
 			
 		DECLARE @IdNotificationType INT
-		,@UpdateAgentProfileIdNotificationType INT
 			
 		SELECT @IdNotificationType = IdNotificationType
 			FROM NotificationType
-			WHERE [Description] = 'Post Purchase Welcome Email - Velocity CRM Notification'
-
-        SELECT  @UpdateAgentProfileIdNotificationType = IdNotificationType
-		    FROM NotificationType  
-			WHERE [Description] = 'AgentProfileUpdated'
+			WHERE [Description] = 'Post Purchase Welcome Email - Velocity CRM Notification'       
 
 		EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdNotificationType
 			,@Comments = 'Post Purchase Welcome Email - Velocity CRM Notification'
 			,@IdAppUserContext = @IdAppUserContext
-			,@NotificationData = 'the Free Account'	
-
-		EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @UpdateAgentProfileIdNotificationType
-			,@Comments = 'Update Agent Profile'
-			,@IdAppUserContext = @IdAppUserContext
-			,@NotificationData = 'The Free Account'	       
+			,@NotificationData = 'the Free Account'	    
 
 		SELECT IdAppUser
 			,Email
