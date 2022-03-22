@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CityHomes_Agent_Fallback_Notification]
+CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_CityHomes_Agent_Fallback_Notification]
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -41,8 +41,9 @@ BEGIN
 
 	TRUNCATE TABLE CityHomes_Agent_Fallback_Notification
 
-	DROP TABLE IF EXISTS #CityHomesAgentFallbackNotification
-	
+	DROP TABLE
+
+	IF EXISTS #CityHomesAgentFallbackNotification
 		SELECT IdAppUser
 			,IdPaymentType
 			,PaymentStatus
@@ -92,25 +93,6 @@ BEGIN
 			,4
 			)
 
-	INSERT INTO #Queue_Email (
-		ToAddress
-		,Subject
-		,Body
-		,FromAddress
-		)
-	SELECT DISTINCT ISNULL(NULLIF(AU.ContactEmail, ''), AU.Email)
-		,ET.Subject
-		,REPLACE(REPLACE(REPLACE(ET.Body, '{{AgentName}}', ISNULL(AU.FirstName, '') + ' ' + ISNULL(AU.LastName, '')), '{{Link}}', 'https://' + CU.WebsiteUrl + '/ListingDetail/' + A.IdListing), '{{Address}}', PW.ListingAddress)
-		,ET.DefaultFrom
-	FROM CityHomes_Agent_Fallback_Notification A WITH (NOLOCK)
-	INNER JOIN vw_AppUser_AppUserContexts AU WITH (NOLOCK) ON A.IdAppUser = AU.IdAppUser
-	INNER JOIN PropertyWebsiteRequest PW WITH (NOLOCK) ON PW.IdAppUser = A.IdAppUser
-		AND PW.IdListing = A.IdListing
-	LEFT JOIN dbo.Configuration_AccountGroupCRMUrlAssociation CU WITH (NOLOCK) ON CU.IdAccountGroup = AU.IdAccountGroup
-	LEFT JOIN EmailTemplate ET WITH (NOLOCK) ON ET.Name = 'CityHomesAgentFallbackNotification - PropertyWebsite'
-		AND ET.Active = 'Y'
-	WHERE A.IdPaymentType = 3
-	
 	IF EXISTS (
 			SELECT TOP 1 1
 			FROM #Queue_Email
@@ -143,6 +125,29 @@ BEGIN
 		FROM #Queue_Email
 	END
 
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM CityHomes_Agent_Fallback_Notification
+			WHERE IdPaymentType = 3
+			)
+	BEGIN
+		INSERT INTO Queue_EmailNotification (
+			IdNotificationType
+			,ProcessStatus
+			,Comments
+			,IdAppUser
+			)
+		SELECT DISTINCT IdNotificationType = 56
+			,ProcessStatus = (
+				SELECT IdEmailProcessStatus
+				FROM Configuration_EmailProcessStatus
+				WHERE [NAME] = 'ReadyToProcess'
+				)
+			,Comments = IdListing
+			,IdAppUser = IdAppUser
+		FROM CityHomes_Agent_Fallback_Notification
+		WHERE IdPaymentType = 3
+	END
 END
 GO
 

@@ -198,12 +198,12 @@ BEGIN
 			
 		SELECT @IdNotificationType = IdNotificationType
 			FROM NotificationType
-			WHERE [Description] = 'Post Purchase Welcome Email - Velocity CRM Notification'
+			WHERE [Description] = 'Post Purchase Welcome Email - Velocity CRM Notification'       
 
 		EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdNotificationType
 			,@Comments = 'Post Purchase Welcome Email - Velocity CRM Notification'
 			,@IdAppUserContext = @IdAppUserContext
-			,@NotificationData = 'the Free Account'		
+			,@NotificationData = 'the Free Account'	    
 
 		SELECT IdAppUser
 			,Email

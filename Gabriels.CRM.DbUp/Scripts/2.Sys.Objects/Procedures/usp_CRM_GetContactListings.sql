@@ -9,6 +9,7 @@ AS
 BEGIN
 	--08/21/15: Adjust DateCreated with UTC offset for display
 	--11/03/15: CLM-1557 - User ReferrerUrl for PropertyLink for AFH SIR leads
+	
 	SELECT IdLeadRecordAssociation = b.IdLeadRecordAssociation
 		,IdRecord = c.IdRecord
 		,PropertyThumbnail = c.PropertyThumbnail
@@ -62,6 +63,8 @@ BEGIN
 		,ListingPrice = ISNULL(b.ListingPrice, '')
 		,Address = ISNULL(c.Address, '')
 		,Address1 = ISNULL(B.Address1, '')
+		,SqFeetInterior = ISNULL(b.SqFeetInterior,'')
+		,SqFootAvgCost = ISNULL(b.SqFootAvgCost,'')
 	FROM dbo.[Lead] a
 	INNER JOIN dbo.LeadRecordAssociation b ON a.IdLead = b.IdLead
 	INNER JOIN dbo.RecordLookup c ON b.IdRecord = c.IdRecord
