@@ -347,14 +347,8 @@ namespace LeadManagement.ajax
 						return null;
 					}
 					
-					var verified = await UserBL.MarkPrimaryEmailAsVerified(user.CurrentContext.IdAppUserContext);
-					if (!verified)
-					{
-						await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
-							{{"error","Email was not verified!"}}, ViewName.Error);
-						return null;
-					}
-
+					await UserBL.MarkPrimaryEmailAsVerified(user.CurrentContext.IdAppUserContext);
+					
 					HttpContext.Current.Response.Redirect($"{AuthenticationManager.DefaultEmailConfirmationPage}",
 						true);
 
@@ -374,25 +368,20 @@ namespace LeadManagement.ajax
 		{
 			try
 			{
-				// TODO: Mihai - remove this hard-codding when the Affinity API is working correctly; uncomment the code below
-				var user = !string.IsNullOrWhiteSpace(currentUser.Email)
-					? await AccountBL.GetAgentByIdMLSOrEmailAsync(null, currentUser.Email)
-					: null;
-
-				//var user = await TryGetUserFromAffinityApi(currentUser.Email);
+				var user = await TryGetUserFromAffinityApi(currentUser.Email);
 
 				if (user == null)
 				{
-					var idAgent = await CreateUserWithAffinityApi(currentUser);
+					var newUser = await CreateUserWithAffinityApi(currentUser);
 
 					// check if the idAgent was returned correctly
-					if (string.IsNullOrWhiteSpace(idAgent))
+					if (newUser == null)
 					{
 						throw new Exception("User was not created successfully in Affinity.");
 					}
 
 					// update current user with Affinity data
-					await AccountBL.UpdateDataLinkForRegisteredUser(currentUser.IdAppUser, idAgent, 680, 1);
+					await AccountBL.UpdateDataLinkForRegisteredUser(currentUser.IdAppUser, newUser.IdAgent, newUser.IdAccountGroup, newUser.IdAccount);
 				}
 				else
 				{
@@ -420,7 +409,7 @@ namespace LeadManagement.ajax
 			}
 		}
 
-		private async Task<string> CreateUserWithAffinityApi(ApplicationUser appUser)
+		private async Task<Agent> CreateUserWithAffinityApi(ApplicationUser appUser)
 		{
 			if (appUser == null)
 			{
@@ -428,13 +417,15 @@ namespace LeadManagement.ajax
 			}
 
 			var url = $"{LeadManagementHelper.AdminAPIUrl}/api/agent?";
-			var queryString = "idAccountGroup=680&idAccount=1";
+			var queryString = "idAccountGroup=680&idAccount=1&createAgentAccount=true";
 
 			var adminToolAgent = AccountBL.PopulateAdminToolAgent(appUser);
 			var postData = JsonConvert.SerializeObject(adminToolAgent);
 
 			var result = await WebRequester.PostAsync(url, queryString, postData);
-			return result;
+			return !string.IsNullOrWhiteSpace(result)
+				? JsonConvert.DeserializeObject<Agent>(result)
+				: null;
 		}
 
 		private async Task<Agent> TryGetUserFromAffinityApi(string email)
@@ -444,8 +435,8 @@ namespace LeadManagement.ajax
 				return null;
 			}
 
-			var url = $"{LeadManagementHelper.AdminAPIUrl}/api/agent?";
-			var queryString = $"emailAgent={email}";
+			var url = $"{LeadManagementHelper.AdminAPIUrl}/api/agent/agentbyemail?";
+			var queryString = $"idAccountGroup=680&agentEmail={email}";
 
 			var result = await WebRequester.GetAsync(url, queryString);
 			var agentAffinity = !string.IsNullOrWhiteSpace(result)
