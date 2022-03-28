@@ -180,7 +180,6 @@ BEGIN
 	
 		IF @IdAccountGroup = 680
 		AND @RecordType = 2
-		AND ISNULL(@ProfileImageUrl,'')<>''
 	BEGIN
 		DECLARE @UpdateAgentProfileIdNotificationType INT
 
@@ -714,6 +713,7 @@ BEGIN
 END
 
 GO
+
 
 GRANT EXEC
 	ON [dbo].usp_CRM_UpdateAppUser
