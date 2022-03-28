@@ -180,7 +180,6 @@ BEGIN
 	
 		IF @IdAccountGroup = 680
 		AND @RecordType = 2
-		AND ISNULL(@ProfileImageUrl,'')<>''
 	BEGIN
 		DECLARE @UpdateAgentProfileIdNotificationType INT
 
