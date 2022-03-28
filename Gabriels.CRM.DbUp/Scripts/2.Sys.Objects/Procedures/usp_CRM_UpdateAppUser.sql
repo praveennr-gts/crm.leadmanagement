@@ -156,7 +156,7 @@ BEGIN
 				END
 			END
 			ELSE
-			BEGIN
+			BEGIN 
 				IF EXISTS (
 						SELECT TOP 1 1
 						FROM Configuration_UINotification
@@ -180,7 +180,6 @@ BEGIN
 	
 		IF @IdAccountGroup = 680
 		AND @RecordType = 2
-		AND ISNULL(@ProfileImageUrl,'')<>''
 	BEGIN
 		DECLARE @UpdateAgentProfileIdNotificationType INT
 
