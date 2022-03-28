@@ -50,26 +50,48 @@ namespace Gabriels.CRM.Common.Web
 
 		public async Task<string> ReadResponseToEndAsync(HttpWebRequest request)
 		{
-			using (var responseAsync = await request.GetResponseAsync())
+			try
 			{
-				using (var responseStream = responseAsync.GetResponseStream())
+				using (var responseAsync = await request.GetResponseAsync())
 				{
-					if (responseStream != null)
+					using (var responseStream = responseAsync.GetResponseStream())
 					{
-						using (var reader = new StreamReader(responseStream))
+						if (responseStream != null)
 						{
-							return await reader.ReadToEndAsync();
+							using (var reader = new StreamReader(responseStream))
+							{
+								return await reader.ReadToEndAsync();
+							}
+						}
+						else
+						{
+							return string.Empty;
 						}
 					}
-					else
+				}
+			}
+			catch (WebException ex)
+			{
+				if (ex.Status == WebExceptionStatus.ProtocolError && ex.Response != null)
+				{
+					var resp = (HttpWebResponse)ex.Response;
+					if (resp.StatusCode == HttpStatusCode.NotFound)
 					{
 						return string.Empty;
 					}
+					else
+					{
+						throw ex;
+					}
+				}
+				else
+				{
+					throw ex;
 				}
 			}
 		}
 
-		public async Task<string> PostAsync(string uri, string queryString, string data)
+			public async Task<string> PostAsync(string uri, string queryString, string data)
 		{
 			if (string.IsNullOrWhiteSpace(data))
 			{
