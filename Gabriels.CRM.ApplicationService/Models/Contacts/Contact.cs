@@ -1,6 +1,9 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Runtime.Serialization;
+using Nest;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.ApplicationService.Models.Contacts
@@ -135,9 +138,9 @@ namespace Gabriels.CRM.ApplicationService.Models.Contacts
         /// Notes about this contact
         /// </summary>
         /// <value>Notes about this contact</value>
-        [DataMember(Name = "Notes", EmitDefaultValue = false)]
-        [JsonProperty(PropertyName = "notes")]
-        public string Notes { get; set; }
+        [DataMember(Name = "ContactNotes", EmitDefaultValue = false)]
+        [JsonProperty(PropertyName = "contact-notes")]
+        public string ContactNotes { get; set; }
 
         /// <summary>
         /// Contact's birthday
@@ -164,6 +167,139 @@ namespace Gabriels.CRM.ApplicationService.Models.Contacts
         public DateTime DateModified { get; set; }
 
         /// <summary>
+        /// Contact's info created date
+        /// </summary>
+        /// <value>Contact's created date</value>
+        [DataMember(Name = "DateCreated", EmitDefaultValue = false)]
+        [JsonProperty(PropertyName = "dateCreated")]
+        public DateTime DateCreated { get; set; }
+
+        /// <summary>
+        /// Contact's info assigned  date
+        /// </summary>
+        /// <value>Contact's assigned date</value>
+        [DataMember(Name = "DateAssigned", EmitDefaultValue = false)]
+        [JsonProperty(PropertyName = "dateAssigned")]
+        public DateTime DateAssigned { get; set; }
+
+        /// <summary>
+        /// Contact's info last active date
+        /// </summary>
+        /// <value>Contact's last active date</value>
+        [DataMember(Name = "LastActive", EmitDefaultValue = false)]
+        [JsonProperty(PropertyName = "lastActive")]
+        public DateTime LastActive { get; set; }
+
+        /// <summary>
+        /// Contact's info purchase date
+        /// </summary>
+        /// <value>Contact's purchase date</value>
+        [DataMember(Name = "PurchaseDate", EmitDefaultValue = false)]
+        [JsonProperty(PropertyName = "purchaseDate")]
+        public DateTime PurchaseDate { get; set; }
+
+
+        
+        [DataMember(Name = "FullName", EmitDefaultValue = false)]
+        [JsonProperty("fullName")]
+        public string FullName { get; set; }
+
+        [DataMember(Name = "AgentName", EmitDefaultValue = false)]
+        [JsonProperty("agentName")]
+        public string AgentName { get; set; }
+
+        [DataMember(Name = "IdCompany", EmitDefaultValue = false)]
+        [JsonProperty("idCompany")]
+        public int? IdCompany { get; set; }
+
+        [DataMember(Name = "CompanyName", EmitDefaultValue = false)]
+        [JsonProperty("companyName")]
+        public string CompanyName { get; set; }
+
+        [DataMember(Name = "Consultant", EmitDefaultValue = false)]
+        [JsonProperty("consultant")]
+        public string Consultant { get; set; }
+
+        [DataMember(Name = "ContactStatus", EmitDefaultValue = false)]
+        [JsonProperty("contactStatus")]
+        public string ContactStatus { get; set; }
+
+        [DataMember(Name = "LeadType", EmitDefaultValue = false)]
+        [JsonProperty("leadType")]
+        public string LeadType { get; set; }
+
+        [DataMember(Name = "LeadFlag", EmitDefaultValue = false)]
+        [JsonProperty("leadFlag")]
+        public string LeadFlag { get; set; }
+
+        [DataMember(Name = "OfficeLocation", EmitDefaultValue = false)]
+        [JsonProperty("officeLocation")]
+        public string OfficeLocation { get; set; }
+
+        [DataMember(Name = "ContactTypes", EmitDefaultValue = false)]
+        [JsonProperty("types")]
+        public string ContactTypes { get; set; }
+
+        [DataMember(Name = "IsSubscribedToEmails", EmitDefaultValue = false)]
+        [JsonProperty("isSubscribedToEmails")]
+        [DefaultValue(true)]
+        public bool? IsSubscribedToEmails { get; set; }
+
+        [DataMember(Name = "UnsubscribedToEmails", EmitDefaultValue = false)]
+        [JsonProperty("unsubscribedFrom")]
+        public string UnsubscribedToEmails { get; set; }
+
+
+        
+        [DataMember(Name = "Addresses", EmitDefaultValue = false)]
+        [JsonProperty("addresses")]
+        public IEnumerable<Address> Addresses { get; set; }
+
+        [DataMember(Name = "Emails", EmitDefaultValue = false)]
+        [JsonProperty("emails")]
+        public IEnumerable<ContactEmail> Emails { get; set; }
+
+        [DataMember(Name = "FamilyMembers", EmitDefaultValue = false)]
+        [JsonProperty("familyMembers")]
+        public IEnumerable<FamilyMember> FamilyMembers { get; set; }
+
+        [DataMember(Name = "Phones", EmitDefaultValue = false)]
+        [JsonProperty("phones")]
+        public IEnumerable<PhoneContainer> Phones { get; set; }
+
+        [DataMember(Name = "Notes", EmitDefaultValue = false)]
+        [JsonProperty("notes")]
+        public IEnumerable<ContactNote> Notes { get; set; }
+
+        [DataMember(Name = "Tags", EmitDefaultValue = false)]
+        [JsonProperty("tags")]
+        public IEnumerable<string> Tags { get; set; }
+
+
+
+        [DataMember(Name = "ResidentialBuyer", EmitDefaultValue = false)]
+        [JsonProperty("residentialBuyer")]
+        public ResidentialBuyer ResidentialBuyer { get; set; }
+
+        [DataMember(Name = "CommercialBuyer", EmitDefaultValue = false)]
+        [JsonProperty("commercialBuyer")]
+        public CommercialBuyer CommercialBuyer { get; set; }
+
+        [DataMember(Name = "Seller", EmitDefaultValue = false)]
+        [JsonProperty("seller")]
+        public Seller Seller { get; set; }
+
+        [DataMember(Name = "Renter", EmitDefaultValue = false)]
+        [JsonProperty("renter")]
+        public Renter Renter { get; set; }
+
+        [DataMember(Name = "Landlord", EmitDefaultValue = false)]
+        [JsonProperty("landlord")]
+        public Landlord Landlord { get; set; }
+
+
+
+        /// <summary>
         /// Constructor with no parameters used for Mapper
         /// </summary>
         public Contact()
@@ -187,12 +323,12 @@ namespace Gabriels.CRM.ApplicationService.Models.Contacts
         /// <param name="city">city.</param>
         /// <param name="state">state.</param>
         /// <param name="zip">zip.</param>
-        /// <param name="notes">notes.</param>
+        /// <param name="contactNotes">notes.</param>
         /// <param name="birthday"></param>
         /// <param name="anniversary"></param>
         public Contact(int contactId, string firstName, string lastName, string title, string phone,
             string mobilePhone, string workPhone, string email, string agentEmail, string agentId, string address1,
-            string address2, string city, string state, string zip, string notes, string birthday, string anniversary)
+            string address2, string city, string state, string zip, string contactNotes, string birthday, string anniversary)
         {
             // to ensure "id" is required
             if (contactId > 0)
@@ -237,7 +373,7 @@ namespace Gabriels.CRM.ApplicationService.Models.Contacts
             City = city;
             State = state;
             Zip = zip;
-            Notes = notes;
+            ContactNotes = contactNotes;
             Birthday = birthday;
             Anniversary = anniversary;
         }
