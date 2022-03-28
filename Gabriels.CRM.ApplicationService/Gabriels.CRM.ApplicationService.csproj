@@ -109,8 +109,10 @@
     <Compile Include="Controllers\Sync\ElasticSearchContactSyncController.cs" />
     <Compile Include="Filters\ApplicationServiceExceptionFilter.cs" />
     <Compile Include="Models\Leads\Lead.cs" />
+    <Compile Include="Processors\DatabaseContactsProcessor.cs" />
     <Compile Include="Processors\ElasticSeachContactsProcessor.cs" />
     <Compile Include="Filters\ThrottleAttribute.cs" />
+    <Compile Include="Processors\IDatabaseContactsProcessor.cs" />
     <Compile Include="Processors\IElasticSearchContactsProcessor.cs" />
     <Compile Include="Controllers\Listings\ListingController.cs" />
     <Compile Include="Responses\Contacts\ProcessResultDeletedContacts.cs" />

@@ -88,6 +88,8 @@ namespace Gabriels.CRM.ApplicationService.Mappers
 				.ForMember(dst => dst.LeadFlag, map => map.MapFrom((src, dest, result) => src.Lead?.Flag))
 				.ForMember(dst => dst.LeadType, map => map.MapFrom((src, dest, result) => src.Lead?.Type));
 
+
+
 			CreateMap<AddressESInfo, Address>().ReverseMap();
 
 			CreateMap<EmailESInfo, ContactEmail>()
@@ -96,11 +98,20 @@ namespace Gabriels.CRM.ApplicationService.Mappers
 				.ForMember(dst => dst.IsVerified, map => map.MapFrom(src => src.IsVerified));
 
 			CreateMap<FamilyMemberESInfo, FamilyMember>()
-				.ForMember(dst => dst.IdConvertedContact, map => map.MapFrom(src => src.IdConvertedContact));
+				.ForMember(dst => dst.IdConvertedContact, map => map.MapFrom(src => src.IdConvertedContact))
+				.ForMember(dst => dst.Birthday, map => map.MapFrom(src => src.Birthday))
+				.ForMember(dst => dst.Email, map => map.MapFrom(src => src.Email))
+				.ForMember(dst => dst.FirstName, map => map.MapFrom(src => src.FirstName))
+				.ForMember(dst => dst.LastName, map => map.MapFrom(src => src.LastName))
+				.ForMember(dst => dst.Notes, map => map.MapFrom(src => src.Notes))
+				.ForMember(dst => dst.RelationshipType, map => map.MapFrom(src => src.RelationshipType));
 
 			CreateMap<PhoneESInfo, PhoneContainer>()
 				.ForMember(dst => dst.IsPrimary, map => map.MapFrom(src => src.IsPrimary))
 				.ForMember(dst => dst.IsVerified, map => map.MapFrom(src => src.IsVerified));
+
+			CreateMap<ContactNoteESInfo, ContactNote>();
+
 
 
 			//CreateMap<ListingPreferenceESInfo, ListingPreference>()
@@ -136,8 +147,6 @@ namespace Gabriels.CRM.ApplicationService.Mappers
 			//	.ForMember(dst => dst.MinPercentageOfOffice, map => map.MapFrom((src, dest, result) => src.PercentageOfOffice?.Min))
 			//	.ForMember(dst => dst.MaxPercentageOfOffice, map => map.MapFrom((src, dest, result) => src.PercentageOfOffice?.Max))
 			//	.ForMember(dst => dst.CommercialBudget, map => map.MapFrom(src => src.Budget));
-
-			CreateMap<ContactNoteESInfo, ContactNote>();
 		}
 	}
 }

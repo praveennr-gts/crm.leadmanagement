@@ -12,7 +12,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.Sql
 			LazyThreadSafetyMode.ExecutionAndPublication);
 
 		private readonly Lazy<int> _sqlTimeoutProvider = new Lazy<int>(()
-				=> int.Parse(ConfigurationManager.AppSettings["SqlTimeout"]),
+				=> int.Parse(ConfigurationManager.AppSettings["SqlApiTimeout"]),
 			LazyThreadSafetyMode.ExecutionAndPublication);
 
 		public string ConnectionString => _connectionStringProvider.Value;
