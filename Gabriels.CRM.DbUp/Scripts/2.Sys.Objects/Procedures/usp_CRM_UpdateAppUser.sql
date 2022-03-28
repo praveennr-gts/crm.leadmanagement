@@ -714,6 +714,7 @@ END
 
 GO
 
+
 GRANT EXEC
 	ON [dbo].usp_CRM_UpdateAppUser
 	TO [crm]

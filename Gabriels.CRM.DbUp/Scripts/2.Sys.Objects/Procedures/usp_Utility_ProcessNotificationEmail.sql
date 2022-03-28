@@ -1550,6 +1550,7 @@ BEGIN
 END
 GO
 
+
 GRANT EXEC
 	ON [usp_Utility_ProcessNotificationEmail]
 	TO CRM
