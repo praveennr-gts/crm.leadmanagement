@@ -1172,6 +1172,7 @@ BEGIN
 			,PackageName VARCHAR(150)
 			,ClickHere VARCHAR(500)
 			,PropertyWebsiteCreation VARCHAR(500)
+			,AgentProfileUpdate VARCHAR(500)
 			)
 
 		INSERT INTO @NotificationType_52 (
@@ -1188,6 +1189,7 @@ BEGIN
 			,PackageName
 			,ClickHere
 			,PropertyWebsiteCreation
+			,AgentProfileUpdate
 			)
 		SELECT AgentName = LTRIM(RTRIM(ISNULL(b.FirstName + ' ' + b.LastName, '')))
 			,b.Email AS AgentEmail
@@ -1201,7 +1203,8 @@ BEGIN
 			,a.IdNotificationEmail
 			,a.NotificationData
 			,'https://cityhomes.com/agent-products'			
-			,'https://cityhomes.crm.gabriels.net/dashboard&action=createPropertyWebsite'
+			,'https://cityhomes.crm.gabriels.net/dashboard?action=createPropertyWebsite'
+			,'https://cityhomes.crm.gabriels.net/dashboard?action=updateProfile'
 		FROM Queue_EmailNotification a
 		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
 			AND b.DefaultContext = 1
@@ -1429,9 +1432,9 @@ BEGIN
 			,a.Email
 			,a.IdAgent
 			,CASE 
-				WHEN ISNULL(ca.AgentPhoto, '') = ''
-					THEN ISNULL(p.ProfileImageUrl, '')
-				ELSE ca.AgentPhoto
+				WHEN ISNULL(p.ProfileRoundelImageUrl,'')<>''
+					THEN ISNULL(p.ProfileRoundelImageUrl, '')
+				ELSE p.ProfileImageUrl
 				END AgentProfilePicture
 			,c.TemplateHeaderLogo
 			,TemplateHeaderLogoDark = REPLACE(c.TemplateHeaderLogo, '/bright/', '/dark/')
@@ -1441,13 +1444,10 @@ BEGIN
 			,'{}'
 			,b.Comments
 			,IdNotificationEmail
-			,'https://cityhomes.crm.gabriels.net/dashboard&action=updateProfile'
+			,'https://cityhomes.crm.gabriels.net/dashboard?action=updateProfile'			
 			,'https://cityhomes.com/agent-products'
 		FROM vw_AppUser_AppUserContexts a WITH (NOLOCK)
-		INNER JOIN Queue_EmailNotification b WITH (NOLOCK) ON b.IdAppuser = a.IdAppUser
-		INNER JOIN Cache_Agent ca WITH (NOLOCK) ON ca.IdAgent = a.IdAgent
-			AND a.IdAccountGroup = ca.IdAccountGroup
-			AND a.IdAccount = ca.IdAccount
+		INNER JOIN Queue_EmailNotification b WITH (NOLOCK) ON b.IdAppuser = a.IdAppUser		
 		INNER JOIN Configuration_Feature c ON a.IdAccountGroup = c.IdAccountGroup
 			AND (
 				dbo.udf_CRM_GetPrimaryAccount(a.idaccountgroup, a.idaccount) = c.IdAccount
@@ -1549,6 +1549,7 @@ BEGIN
 	END
 END
 GO
+
 
 GRANT EXEC
 	ON [usp_Utility_ProcessNotificationEmail]
