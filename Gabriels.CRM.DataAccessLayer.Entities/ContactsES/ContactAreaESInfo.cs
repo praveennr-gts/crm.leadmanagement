@@ -1,7 +1,12 @@
-﻿using Newtonsoft.Json;
+﻿using System;
+using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 {
+	/// <summary>
+	/// Check if this class is used anymore.
+	/// </summary>
+	[Obsolete]
 	public class ContactAreaESInfo
 	{
 		[JsonProperty("name")]

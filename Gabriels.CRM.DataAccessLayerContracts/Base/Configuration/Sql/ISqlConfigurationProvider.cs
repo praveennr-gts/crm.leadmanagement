@@ -7,4 +7,3 @@
 		int SqlTimeout { get; }
 	}
 }
-	
