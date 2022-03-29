@@ -2,6 +2,7 @@
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Users;
+using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Web;
 using Gabriels.CRM.LeadManagement;
@@ -38,6 +39,7 @@ namespace LeadManagement.ajax
 		public IAccountBL AccountBL { get; set; }
 		public IUserBL UserBL { get; set; }
 		public IWebRequester WebRequester { get; set; }
+		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -389,6 +391,9 @@ namespace LeadManagement.ajax
 					await AccountBL.UpdateDataLinkForRegisteredUser(currentUser.IdAppUser, user.IdAgent,
 						user.IdAccountGroup, user.IdAccount);
 				}
+
+				DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
+				DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
 
 				return new ProcessActionResult
 				{
