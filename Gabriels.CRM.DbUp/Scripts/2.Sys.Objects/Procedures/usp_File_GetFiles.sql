@@ -59,10 +59,32 @@ BEGIN
 	SELECT A.AccountHierarchy
 		,A.IdAccountGroup
 	FROM Cache_ParentAccounts A WITH (NOLOCK)
-	INNER JOIN RegionAccountsLink B ON A.IdAccountGroup = B.IdAccountGroup
+	INNER JOIN RegionAccountsLink B WITH (NOLOCK) ON A.IdAccountGroup = B.IdAccountGroup
 		AND A.IdAccount = B.IdAccount
 	WHERE A.IdAccountGroup = @IdAccountGroup
 		AND B.IdRegion = @IdRegion
+
+	SELECT a.IdAppusercontext
+	INTO #EteamMemberList
+	FROM AppUser_Contexts a WITH (NOLOCK)
+	INNER JOIN AppUser_Context_Roles b WITH (NOLOCK) ON a.IdAppUserContext = b.IdAppUserContext
+	INNER JOIN Roles R WITH (NOLOCK) ON b.IdRole = R.IdRole
+	WHERE R.RoleName IN (
+			'City Realty Consultant'
+			,'City Realty Manager'
+			,'Clearing Center Manager'
+			,'Clearing Center Consultant'
+			)
+			
+	SELECT a.IdAppusercontext
+	INTO #EteamManagerList
+	FROM AppUser_Contexts a WITH (NOLOCK)
+	INNER JOIN AppUser_Context_Roles b WITH (NOLOCK) ON a.IdAppUserContext = b.IdAppUserContext
+	INNER JOIN Roles R WITH (NOLOCK) ON b.IdRole = R.IdRole
+	WHERE R.RoleName IN (
+			'City Realty Manager'
+			,'Clearing Center Manager'
+			)
 
 	IF (
 			(dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-city-realty-manager-behavior') = 1)
@@ -262,11 +284,11 @@ BEGIN
 			LEFT JOIN File_Public_Permissions FPP WITH (NOLOCK) ON FP.IdFile = FPP.IdFile
 			LEFT JOIN File_Public_Permissions FPPP WITH (NOLOCK) ON FP.IdParentFile = FPPP.IdFile
 			LEFT JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = FPP.IdPermission
-			LEFT JOIN Configuration_FileAccess CFA ON FP.IdParentFile = CFA.IdParentFile
-			LEFT JOIN vw_AppUser_AppUserContexts APP ON APP.IdAppUserContext = FP.IdAppUserContext
+			LEFT JOIN Configuration_FileAccess CFA WITH (NOLOCK) ON FP.IdParentFile = CFA.IdParentFile
+			LEFT JOIN vw_AppUser_AppUserContexts APP WITH (NOLOCK) ON APP.IdAppUserContext = FP.IdAppUserContext
 			LEFT JOIN dbo.Cache_ParentAccounts CP WITH (NOLOCK) ON FP.IdAccount = CP.IdAccount
 				AND FP.IdAccountGroup = CP.IdAccountGroup
-			LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.CorpIdWebsite = CP.IdWebSite
+			LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM WITH (NOLOCK) ON CCRM.CorpIdWebsite = CP.IdWebSite
 				AND CCRM.RegionIdWebsite = @IdWebsite
 			LEFT JOIN @RegionAccountHierarchy AH ON AH.IdAccountGroup = CP.IdAccountGroup
 			LEFT JOIN RegionAccountsLink RAL WITH (NOLOCK) ON RAL.IdRegion = FS.IdRegion
@@ -406,7 +428,7 @@ BEGIN
 				,ROW_NUMBER() OVER (
 					PARTITION BY IdParentFile ORDER BY (IdFile)
 					) AS RowNum
-			FROM File_Public
+			FROM File_Public WITH (NOLOCK)
 			WHERE Active = 'Y'
 				AND IdFileType = 20
 			) b ON a.IdFile = b.IdParentFile
@@ -415,18 +437,8 @@ BEGIN
 		WHERE (
 				ISNULL(a.IdAppuserContext, '') = ''
 				OR a.IdAppuserContext NOT IN (
-					SELECT a.IdAppusercontext
-					FROM AppUser_Contexts a WITH (NOLOCK)
-					INNER JOIN AppUser_Context_Roles b WITH (NOLOCK) ON a.IdAppUserContext = b.IdAppUserContext
-					INNER JOIN Roles R WITH (NOLOCK) ON b.IdRole = R.IdRole
-					INNER JOIN RolePermissions c WITH (NOLOCK) ON R.IdRole = c.IdRole
-					INNER JOIN [Permissions] d WITH (NOLOCK) ON c.IdPermission = d.IdPermission
-					WHERE R.RoleName IN (
-							'City Realty Consultant'
-							,'City Realty Manager'
-							,'Clearing Center Manager'
-							,'Clearing Center Consultant'
-							)
+					SELECT IdAppUserContext
+					FROM #EteamMemberList
 					)
 				)
 		ORDER BY a.FileOrderNo DESC
@@ -488,26 +500,16 @@ BEGIN
 			LEFT JOIN File_Public_Permissions FPP WITH (NOLOCK) ON FP.IdFile = FPP.IdFile
 			LEFT JOIN File_Public_Permissions FPPP WITH (NOLOCK) ON FP.IdParentFile = FPPP.IdFile
 			LEFT JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = FPP.IdPermission
-			LEFT JOIN Configuration_FileAccess CFA ON FP.IdParentFile = CFA.IdParentFile
-			LEFT JOIN vw_AppUser_AppUserContexts APP ON FP.IdAppuserContext = APP.IdAppUserContext
-			LEFT JOIN AppUser_Context_Roles ACR ON FP.IdAppuserContext = ACR.IdAppUserContext
-			LEFT JOIN ClearingCenterUsers_Files Cuf ON FP.IdFileType = cuf.IdFileType
+			LEFT JOIN Configuration_FileAccess CFA WITH (NOLOCK) ON FP.IdParentFile = CFA.IdParentFile
+			LEFT JOIN vw_AppUser_AppUserContexts APP WITH (NOLOCK) ON FP.IdAppuserContext = APP.IdAppUserContext
+			LEFT JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON FP.IdAppuserContext = ACR.IdAppUserContext
+			LEFT JOIN ClearingCenterUsers_Files Cuf WITH (NOLOCK) ON FP.IdFileType = cuf.IdFileType
 				AND cuf.AccessRoles = @AccessRole
 				AND ACR.IdRole = cuf.CreatedBy
 			WHERE FP.Active = 'Y'
-				AND FP.IdAppusercontext IN (
-					SELECT a.IdAppusercontext
-					FROM AppUser_Contexts a WITH (NOLOCK)
-					INNER JOIN AppUser_Context_Roles b WITH (NOLOCK) ON a.IdAppUserContext = b.IdAppUserContext
-					INNER JOIN Roles R WITH (NOLOCK) ON b.IdRole = R.IdRole
-					INNER JOIN RolePermissions c WITH (NOLOCK) ON R.IdRole = c.IdRole
-					INNER JOIN [Permissions] d WITH (NOLOCK) ON c.IdPermission = d.IdPermission
-					WHERE R.RoleName IN (
-							'City Realty Consultant'
-							,'City Realty Manager'
-							,'Clearing Center Manager'
-							,'Clearing Center Consultant'
-							)
+				OR FP.IdAppuserContext IN (
+					SELECT IdAppUserContext
+					FROM #EteamMemberList
 					)
 				AND FP.IdFileType IN (
 					SELECT [Value]
@@ -550,7 +552,7 @@ BEGIN
 				,ROW_NUMBER() OVER (
 					PARTITION BY IdParentFile ORDER BY (IdFile)
 					) AS RowNum
-			FROM File_Public
+			FROM File_Public WITH (NOLOCK)
 			WHERE Active = 'Y'
 				AND IdFileType = 20
 			) b ON a.IdFile = b.IdParentFile
@@ -589,26 +591,18 @@ BEGIN
 			LEFT JOIN File_Public_Permissions FPP WITH (NOLOCK) ON FP.IdFile = FPP.IdFile
 			LEFT JOIN File_Public_Permissions FPPP WITH (NOLOCK) ON FP.IdParentFile = FPPP.IdFile
 			LEFT JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = FPP.IdPermission
-			LEFT JOIN Configuration_FileAccess CFA ON FP.IdParentFile = CFA.IdParentFile
-			LEFT JOIN vw_AppUser_AppUserContexts APP ON FP.IdAppuserContext = APP.IdAppUserContext
-			LEFT JOIN AppUser_Context_Roles ACR ON FP.IdAppuserContext = ACR.IdAppUserContext
-			LEFT JOIN ClearingCenterUsers_Files Cuf ON FP.IdFileType = cuf.IdFileType
+			LEFT JOIN Configuration_FileAccess CFA WITH (NOLOCK) ON FP.IdParentFile = CFA.IdParentFile
+			LEFT JOIN vw_AppUser_AppUserContexts APP WITH (NOLOCK) ON FP.IdAppuserContext = APP.IdAppUserContext
+			LEFT JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON FP.IdAppuserContext = ACR.IdAppUserContext
+			LEFT JOIN ClearingCenterUsers_Files Cuf WITH (NOLOCK) ON FP.IdFileType = cuf.IdFileType
 				AND cuf.AccessRoles = @AccessRole
 				AND ACR.IdRole = cuf.CreatedBy
 			WHERE FP.Active = 'Y'
 				AND (
 					FP.IdAppuserContext = @IdAppUserContext
-					OR FP.IdAppusercontext IN (
-						SELECT a.IdAppusercontext
-						FROM AppUser_Contexts a WITH (NOLOCK)
-						INNER JOIN AppUser_Context_Roles b WITH (NOLOCK) ON a.IdAppUserContext = b.IdAppUserContext
-						INNER JOIN Roles R WITH (NOLOCK) ON b.IdRole = R.IdRole
-						INNER JOIN RolePermissions c WITH (NOLOCK) ON R.IdRole = c.IdRole
-						INNER JOIN [Permissions] d WITH (NOLOCK) ON c.IdPermission = d.IdPermission
-						WHERE R.RoleName IN (
-								'City Realty Manager'
-								,'Clearing Center Manager'
-								)
+					OR FP.IdAppuserContext IN (
+						SELECT IdAppUserContext
+						FROM #EteamManagerList
 						)
 					)
 				AND FP.IdFileType IN (
@@ -652,7 +646,7 @@ BEGIN
 				,ROW_NUMBER() OVER (
 					PARTITION BY IdParentFile ORDER BY (IdFile)
 					) AS RowNum
-			FROM File_Public
+			FROM File_Public WITH (NOLOCK)
 			WHERE Active = 'Y'
 				AND IdFileType = 20
 			) b ON a.IdFile = b.IdParentFile
