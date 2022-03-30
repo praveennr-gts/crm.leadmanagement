@@ -1,4 +1,6 @@
-﻿using Gabriels.CRM.BusinessLayer.Entities.Files;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Files;
+using Gabriels.CRM.BusinessLayer.Entities.Sharing;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -24,5 +26,11 @@ namespace Gabriels.CRM.BusinessLayer.Files
 		Task<bool> UpdateProtectedFileAsync(int idFile, int idDocumentType);
 
 		Task<bool> DeleteProtectedFileAsync(int idFile);
+
+		Task<ShareOption> GetFileShareOptionAsync(int idAppUser, int idFile);
+
+		Task<IEnumerable<SharingRule>> GetFileSharingRulesAsync(int idFile);
+
+		Task<int> SaveFileShareOptionAsync(int idFile, bool isShared, IEnumerable<IntValue> sharedIdAppUsers, IEnumerable<SharingRule> sharingRules);
 	}
 }

@@ -2,6 +2,7 @@
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Files;
+using Gabriels.CRM.DataAccessLayer.Entities.Sharing;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -29,5 +30,11 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Files
 		Task<int> UpdateProtectedFileAsync(int idFile, int idDocumentType);
 
 		Task<int> DeleteProtectedFileAsync(int idFile);
+
+		Task<ShareOptionInfo> GetFileShareOptionAsync(int idAppUserContext, int idFile);
+
+		Task<IEnumerable<SharingRuleInfo>> GetFileSharingRulesAsync(int idAppUserContext, int idFile);
+
+		Task<int> SaveFileShareOptionAsync(int idAppUserContext, int idFile, bool isShared, IEnumerable<IntValueInfo> sharedIdAppUsers, IEnumerable<SharingRuleInfo> sharingRules);
 	}
 }

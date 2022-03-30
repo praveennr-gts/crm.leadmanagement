@@ -1,10 +1,12 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Files;
+using Gabriels.CRM.DataAccessLayer.Entities.Sharing;
 using Gabriels.CRM.DataAccessLayer.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Files;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
+using Gabriels.CRM.DataAccessLayerContracts.Sharing;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -12,10 +14,18 @@ namespace Gabriels.CRM.DataAccessLayer.Files
 {
 	class FilesDAL : BaseDataAccessLayer, IFilesDAL
 	{
+		private readonly ISharingDAL _sharingDAL;
+
 		public FilesDAL(ISqlConfigurationProvider sqlConfigurationProvider,
 			IQueryStatsMessageProvider queryStatsMessageProvider)
 			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
+		}
+
+		public FilesDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, ISharingDAL sharingDAL)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider)
+		{
+			_sharingDAL = sharingDAL;
 		}
 
 		public async Task<IEnumerable<UploadedFileInfo>> GetFilesAsync(int idAppUserContext,
@@ -110,6 +120,30 @@ namespace Gabriels.CRM.DataAccessLayer.Files
 			return await ExecuteAsync("usp_File_DeleteProtectedFile", new
 			{
 				IdFile = idFile
+			});
+		}
+
+		public async Task<ShareOptionInfo> GetFileShareOptionAsync(int idAppUserContext, int idFile)
+		{
+			return await _sharingDAL.GetShareOptionResultAsync("usp_CRM_GetFileShareOption", new { IdAppUserContext = idAppUserContext, IdFile = idFile });
+		}
+
+		public async Task<IEnumerable<SharingRuleInfo>> GetFileSharingRulesAsync(int idAppUserContext, int idFile)
+		{
+			return await QueryAsync<SharingRuleInfo>("usp_CRM_GetFileShare",
+				new { IdAppUserContext = idAppUserContext, IdFile = idFile });
+		}
+
+		public async Task<int> SaveFileShareOptionAsync(int idAppUserContext, int idFile, bool isShared,
+			IEnumerable<IntValueInfo> sharedIdAppUsers, IEnumerable<SharingRuleInfo> sharingRules)
+		{
+			return await ExecuteAsync("usp_CRM_SaveFileShareOption", new
+			{
+				IdAppUserContext = idAppUserContext,
+				IdFile = idFile,
+				IsShared = isShared ? 1 : 0,
+				IdAppUsers = sharedIdAppUsers.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+				FileShare = sharingRules.AsTableValuedParameter(TVPType.SharingRules, TVPColumnDefinition.SharingRules)
 			});
 		}
 	}
