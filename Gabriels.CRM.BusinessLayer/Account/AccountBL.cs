@@ -1033,9 +1033,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return emailSent;
 		}
 
-		public async Task<bool> CloseDataLinkModal(ApplicationUser appUser)
+		public async Task<bool> CloseDataLinkModal(ApplicationUser appUser, bool closeDataLinkModal = true)
 		{
-			return await _accountDAL.CloseDataLinkModal(appUser.IdAppUser);
+			return await _accountDAL.CloseDataLinkModal(appUser.IdAppUser, closeDataLinkModal);
 		}
 
 		public async Task<string> GetAppUserPrimaryServiceArea(ApplicationUser appUser)
