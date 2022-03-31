@@ -180,6 +180,19 @@ BEGIN
 				SET @ExistingSESVerifiedEmail = @ContactEmail
 		END
 	END
+			
+	IF @IdAccountGroup = 680	
+		AND @RecordType = 2	
+	BEGIN	
+		DECLARE @UpdateAgentProfileIdNotificationType INT	
+		SELECT @UpdateAgentProfileIdNotificationType = IdNotificationType	
+		FROM NotificationType	
+		WHERE [Description] = 'AgentProfileUpdated'	
+		EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @UpdateAgentProfileIdNotificationType	
+			,@Comments = 'Updated Agent Profile'	
+			,@IdAppUserContext = @IdAppUserContext	
+			,@NotificationData = 'The Free Account'	
+	END
 
 	UPDATE dbo.AppUser
 	SET [Password] = ISNULL(@Password, [Password])

@@ -43,24 +43,25 @@ BEGIN
 		,@IdAppUser INT
 
 	SELECT @IdAccountGroup = b.IdAccountGroup
-		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(b.IdAccountGroup, b.IdAccount)
-		,@PrimaryIdAccount = dbo.udf_CRM_GetPrimaryAccount(b.IdAccountGroup, b.IdAccount)
-		,@IdAgent = b.IdAgent
-		,@RecordType = RecordType
+		,@IdAccount = ISNULL(dbo.udf_CRM_GetPrimaryAccount(ac.IdAccountGroup, ac.IdAccount), dbo.udf_CRM_GetPrimaryAccount(b.IdAccountGroup, b.IdAccount))
+		,@PrimaryIdAccount = ISNULL(dbo.udf_CRM_GetPrimaryAccount(ac.IdAccountGroup, ac.IdAccount), dbo.udf_CRM_GetPrimaryAccount(b.IdAccountGroup, b.IdAccount))
+		,@IdAgent = ISNULL(ac.IdAgent, b.IdAgent)
+		,@RecordType = ISNULL(ac.RecordType, b.RecordType)
 		,@IncludeChildrenContactsOnly = IncludeChildrenContactsOnly
 		,@AppuserName = ISNULL(FirstName, '') + ' ' + ISNULL(LastName, '')
 		,@AppuserContactEmail = ISNULL(ContactEmail, '')
-		,@AgentIdAccount = b.IdAccount
+		,@AgentIdAccount = ISNULL(ac.IdAccount, b.IdAccount)
 		,@AgentPhoto = c.ProfileImageUrl
-		,@AccountHierarchy = b.AccountHierarchy
+		,@AccountHierarchy = ISNULL(ac.AccountHierarchy, b.AccountHierarchy)
 		,@ProfileRoundelImageUrl = c.ProfileRoundelImageUrl
 		,@IdAppUser = b.IdAppUser
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
 	INNER JOIN Campaign ca WITH (NOLOCK) ON a.IdCampaign = ca.IdCampaign
 	INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.AuthenticationToken = B.AuthenticationToken
 		AND DefaultContext = 1
-	---AND ca.IdAppUserContext = b.IdAppUserContext    
+	---AND ca.IdAppUserContext = b.IdAppUserContext      
 	LEFT JOIN AppUser_ProfileInfo c WITH (NOLOCK) ON b.IdAppUser = c.IdAppUser
+	LEFT JOIN AppUser_Contexts ac WITH (NOLOCK) ON ac.IdAppUserContext = ca.IdAppUserContext
 	WHERE a.IdDripEmail = @IdDripEmail
 
 	SET @IdAgent = CASE 

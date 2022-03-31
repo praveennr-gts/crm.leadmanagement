@@ -22,6 +22,10 @@ BEGIN
 	IF EXISTS(SELECT TOP 1 1 FROM dbo.ContactSecondaryOwners WHERE IdContact = @IdContact AND IdAppUser = @IdAppUserCityRealtyMember)
 	RETURN
 
+	IF(ISNULL(@IdAppUserClearingCenterMember,0)<>0)
+	IF EXISTS(SELECT TOP 1 1 FROM dbo.ContactSecondaryOwners WHERE IdContact = @IdContact AND IdAppUser = @IdAppUserClearingCenterMember)
+	RETURN
+
 	IF @IdLead IS NULL
 		SELECT @IdLead = IdLead
 		FROM dbo.Lead WITH (NOLOCK)
@@ -96,14 +100,21 @@ BEGIN
 			AND IdNotificationPreference & 2 = 2
 	ELSE
 		SELECT @PrimaryPhone = CASE 
-				WHEN IdNotificationPreference & 2 = 2
-					THEN ISNULL(PrimaryPhone, '')
-				ELSE ''
-				END
-		FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
-		WHERE IdAccountGroup = @IdAccountGroup
-			AND IdAgent = @IdAgent
-			AND DefaultContext = 1
+							WHEN IdNotificationPreference & 2 = 2 AND ISNULL(PrimaryPhone,'')<>''
+								THEN PrimaryPhone
+							WHEN IdNotificationPreference & 2 = 2 AND ISNULL(ca.AgentPhoneMobile,'')<>''
+								THEN ca.AgentPhoneMobile
+							WHEN IdNotificationPreference & 2 = 2 AND ISNULL(ca.AgentPhonePrimary,'')<>''
+								THEN ca.AgentPhonePrimary
+							ELSE ''
+							END
+					FROM dbo.vw_AppUser_AppUserContexts vaa WITH (NOLOCK)
+					INNER JOIN Cache_Agent ca WITH (NOLOCK)
+					ON vaa.IdAccountGroup = ca.IdAccountGroup
+					AND vaa.IdAgent = ca.IdAgent
+					WHERE vaa.IdAccountGroup = @IdAccountGroup
+						AND vaa.IdAgent = @IdAgent
+						AND DefaultContext = 1
 
 	IF(ISNULL(@IdAppUserCityRealtyMember,0) <> 0)
 	BEGIN
@@ -125,6 +136,30 @@ BEGIN
 		FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAppUser = @IdAppUserCityRealtyMember
+			AND DefaultContext = 1
+
+	END
+
+	IF(ISNULL(@IdAppUserClearingCenterMember,0) <> 0)
+	BEGIN
+
+	SET @IdAgent = ''
+
+	SELECT @IdAgent = A.IdAgent FROM dbo.vw_AppUser_AppUserContexts A INNER JOIN dbo.Cache_Agent B
+		ON A.IdAgent = B.IdAgent
+		WHERE A.IdAppUser = @IdAppUserClearingCenterMember AND A.DefaultContext = 1
+
+	IF @IdAgent = ''
+		SET @IsManager = 1
+
+	SELECT @PrimaryPhone = CASE 
+				WHEN IdNotificationPreference & 2 = 2
+					THEN ISNULL(PrimaryPhone, '')
+				ELSE ''
+				END
+		FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND IdAppUser = @IdAppUserClearingCenterMember
 			AND DefaultContext = 1
 
 	END
@@ -157,7 +192,7 @@ BEGIN
 			AND @AssigneeRoleName = 'Clearing Center Manager'
 			SET @AssignmentType = 'clearing-center'
 
-		IF(ISNULL(@IdAppUserCityRealtyMember,0) <> 0)
+		IF(ISNULL(@IdAppUserCityRealtyMember,0) <> 0 OR ISNULL(@IdAppUserClearingCenterMember,0) <> 0)
 			SET @AssignmentType = 'city-realty-team'
 
 	END
@@ -208,8 +243,18 @@ BEGIN
 			,@IdAppUser
 
 		IF @IsManager = 1
-			EXEC [usp_Utility_StartLeadRouting] @IdLead = @IdLead
-				,@Title = @IdAppUserCityRealtyMember
+		BEGIN
+			IF (ISNULL(@IdAppUserCityRealtyMember,0) <> 0)
+			BEGIN
+					EXEC [usp_Utility_StartLeadRouting] @IdLead = @IdLead
+						,@Title = @IdAppUserCityRealtyMember
+			END
+			ELSE IF (ISNULL(@IdAppUserClearingCenterMember,0) <> 0)
+			BEGIN
+					EXEC [usp_Utility_StartLeadRouting] @IdLead = @IdLead
+						,@Title = @IdAppUserClearingCenterMember
+			END
+		END
 		ELSE
 			EXEC [usp_Utility_StartLeadRouting] @IdLead = @IdLead
 				,@Title = @IdAgent
@@ -442,5 +487,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_ReassignLead
+	ON [dbo].[usp_CRM_ReassignLead]
 	TO [crm]
