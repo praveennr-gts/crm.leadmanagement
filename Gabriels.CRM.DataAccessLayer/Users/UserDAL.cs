@@ -32,17 +32,16 @@ namespace Gabriels.CRM.DataAccessLayer.Users
 			});
 		}
 
-		public async Task<ApplicationUserInfo> RegisterCityHomesUserAsync(int idAccountGroup, int idAccount, string idAgent, string name, string email, string password, string phone)
+		public async Task<ApplicationUserInfo> RegisterCityHomesUserAsync(string name, string email, string password,
+			string phone, string primaryServiceArea)
 		{
-			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_RegisterCityHomesUser", new 
+			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_RegisterCityHomesUser", new
 			{
-				IdAccountGroup = idAccountGroup,
-				IdAccount = idAccount,
-				IdAgent = idAgent,
 				Name = name,
 				Email = email,
 				Password = password,
-				Phone = phone
+				Phone = phone,
+				PrimaryServiceArea = primaryServiceArea
 			});
 		}
 
@@ -58,6 +57,14 @@ namespace Gabriels.CRM.DataAccessLayer.Users
 		public async Task<int> CheckAppUserIsActive(int idAppUser)
 		{
 			return await QueryFirstOrDefaultAsync<int>("usp_CRM_CheckAppUserIsActive", new { IdAppUser = idAppUser });
+		}
+
+		public async Task<int> MarkPrimaryEmailAsVerified(int idAppUserContext)
+		{
+			return await QueryFirstOrDefaultAsync<int>("usp_CRM_MarkPrimaryEmailAsVerified", new
+			{
+				IdAppUserContext = idAppUserContext
+			});
 		}
 	}
 }

@@ -246,10 +246,12 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						}
 
 						// if it is a successful subscription payment, the user role will be updated in DB (to FullVelocity or AgentWebsite)
-						// so we need to update the user's profile data
+						// so we need to force update the user's profile data
 						if (isSubscription && action == OrderSuccess)
 						{
 							DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
+							// TODO: Add Force User Profile Reload and Test It
+							//DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
 						}
 
 						return new ProcessActionResult
@@ -356,8 +358,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							subscription.CurrentPeriodEnd);
 
 						// if it is a successful subscription cancellation, the user role will be updated in DB (to FreeAgent or AgentWebsite)
-						// so we need to update the user's profile data
+						// so we need to force update the user's profile data
 						DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
+						// TODO: Add Force User Profile Reload and Test It
+						//DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
 
 						return new ProcessActionResult
 						{

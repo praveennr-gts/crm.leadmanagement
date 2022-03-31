@@ -7,17 +7,17 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 {
 	class AdminToolSSODAL : IAdminToolSSODAL
 	{
-		private IWebRequestor _webRequestor;
+		private IWebRequester _webRequester;
 		private const string VelocityUserAgent = "Velocity";
-		public AdminToolSSODAL(IWebRequestor webRequestor)
+		public AdminToolSSODAL(IWebRequester webRequester)
 		{
-			_webRequestor = webRequestor;
+			_webRequester = webRequester;
 		}
 		public async Task<AdminToolTokenInfo> GetTokenInfo(string url)
 		{
 			var request = (HttpWebRequest)WebRequest.Create(url);
 
-			var response = await _webRequestor.GetAsync(url, VelocityUserAgent, 300000);
+			var response = await _webRequester.GetVelocityUserAgentAsync(url, VelocityUserAgent, 300000);
 			var token = response.GetResponseHeader("Token");
 			var baseUrl = response.GetResponseHeader("BaseUrl");
 

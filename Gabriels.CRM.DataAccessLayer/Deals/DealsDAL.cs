@@ -66,7 +66,7 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 				OrderBy = orderBy,
 				SearchTerm = searchTerm,
 				ContactType = contactTypes.AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
-				RecordsFrom = recordsFrom + 1,
+				RecordsFrom = recordsFrom,
 				RecordsTo = recordsTo
 			})).ToList();
 			

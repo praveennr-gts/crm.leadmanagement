@@ -14,10 +14,13 @@ namespace Gabriels.CRM.BusinessLayer.Users
 
 		Task<IEnumerable<Payment>> GetMyActiveSubscriptionsAsync();
 
-		Task<ApplicationUser> RegisterCityHomesUserAsync(int idAccountGroup, int idAccount, string idAgent, string name, string email, string password, string phone);
+		Task<ApplicationUser> RegisterCityHomesUserAsync(string name, string email, string password, string phone,
+			string primaryServiceArea);
 
 		Task<bool> SetCityHomesUserActiveAsync(int idAppUser, string packageType);
 
 		Task<bool> CheckAppUserIsActive(int idAppUser);
+
+		Task<bool> MarkPrimaryEmailAsVerified(int idAppUserContext);
 	}
 }

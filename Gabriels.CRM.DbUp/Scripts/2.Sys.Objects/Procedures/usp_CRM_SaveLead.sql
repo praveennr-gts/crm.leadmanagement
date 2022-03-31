@@ -113,6 +113,8 @@ BEGIN
 		,@DurationOfIpCountByMin INT
 		,@LimitLeadsCount INT
 		,@CorpIdWebsite INT
+		,@SqFootAvgCost MONEY
+		,@NewSqFeetInterior INT
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -1042,8 +1044,16 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					BEGIN
 						SET @IdRecord = @IdListing_ThirdParty
 					END
+					
 				END
 
+				IF @IdAccountGroup = 680
+				BEGIN
+					SELECT @SqFootAvgCost = a.SqFootAveragePrice
+					       ,@NewSqFeetInterior = a.SqFeetInterior
+						FROM CRM_AffinityData.crm.CityHomes_Endeca_Listings a
+						WHERE a.IdListing = @IdRecord
+				END
 				--------------------------------------------  
 				-- Add Contact  
 				--------------------------------------------  
@@ -1413,6 +1423,8 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					,Bedroom
 					,Bathroom
 					,ListingPrice
+					,SqFeetInterior
+					,SqFootAvgCost
 					)
 				VALUES (
 					@IdLead
@@ -1429,6 +1441,8 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					,@Bedroom
 					,@Bathroom
 					,@ListingPrice
+					,@NewSqFeetInterior
+					,@SqFootAvgCost
 					)
 
 				SET @LeadRecordAssociation = 1
@@ -1849,6 +1863,8 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					,Bedroom
 					,Bathroom
 					,ListingPrice
+					,SqFeetInterior
+					,SqFootAvgCost
 					)
 				VALUES (
 					@IdLead
@@ -1865,6 +1881,8 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					,@Bedroom
 					,@Bathroom
 					,@ListingPrice
+					,@NewSqFeetInterior
+					,@SqFootAvgCost
 					)
 			END
 

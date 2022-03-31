@@ -1,4 +1,7 @@
-﻿using Gabriels.CRM.ApplicationService.Models;
+﻿using Gabriels.CRM.ApplicationService.Filters;
+using Gabriels.CRM.ApplicationService.Models.Contacts;
+using Gabriels.CRM.ApplicationService.Processors;
+using Gabriels.CRM.ApplicationService.Responses.Contacts;
 using Gabriels.CRM.BusinessLayer.Contacts.Api;
 using Gabriels.CRM.Common.Authorization;
 using log4net;
@@ -7,11 +10,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Web.Http;
-using Gabriels.CRM.ApplicationService.Filters;
-using Gabriels.CRM.ApplicationService.Models.Contacts;
-using Gabriels.CRM.ApplicationService.Processors;
-using Gabriels.CRM.ApplicationService.Responses;
-using Gabriels.CRM.ApplicationService.Responses.Contacts;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 
 namespace Gabriels.CRM.ApplicationService.Controllers
 {
@@ -26,7 +25,11 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 
 		public IContactsApiBL ContactsApiBL { get; set; }
 
+		public IContactsApiDAL ContactsApiDAL { get; set; }
+
 		public IElasticSearchContactsProcessor ElasticSearchContactsProcessor { get; set; }
+
+		public IDatabaseContactsProcessor DatabaseContactsProcessor { get; set; }
 
 		public IExternalAuthorizationBL ExternalAuthorizationBL { get; set; }
 
@@ -38,12 +41,15 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// <param name="applicationUserProvider"></param>
 		/// <param name="externalAuthorizationBL"></param>
 		public ContactsController(IContactsApiBL contactsApiBL, IApplicationUserProvider applicationUserProvider,
-			IExternalAuthorizationBL externalAuthorizationBL)
+			IExternalAuthorizationBL externalAuthorizationBL, IContactsApiDAL contactsApiDAL)
 		{
-			ContactsApiBL = contactsApiBL;
 			ApplicationUserProvider = applicationUserProvider;
-			ExternalAuthorizationBL = externalAuthorizationBL;
+			ContactsApiBL = contactsApiBL;
 
+			ContactsApiDAL = contactsApiDAL;
+			DatabaseContactsProcessor = new DatabaseContactsProcessor(contactsApiDAL);
+
+			ExternalAuthorizationBL = externalAuthorizationBL;
 			ElasticSearchContactsProcessor = new ElasticSearchContactsProcessor(ExternalAuthorizationBL);
 		}
 
@@ -165,6 +171,12 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					var contacts = (result?.Item1 != null && result.Item1.Any()
 						? await ElasticSearchContactsProcessor.ProcessContactsESInfo(result.Item1.ToList())
 						: new List<Contact>()).ToList();
+
+					if (contacts.Count > 0)
+					{
+						contacts = (await DatabaseContactsProcessor.MergeDatabaseInfoInExistingContacts(contacts)).ToList();
+					}
+
 					var total = contacts.Count;
 					var scrollId = !string.IsNullOrWhiteSpace(result?.Item2) ? result.Item2 : string.Empty;
 
@@ -214,18 +226,23 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				var applicationUser = ApplicationUserProvider.GetApplicationUser();
 				if (applicationUser != null)
 				{
-					var result = await ContactsApiBL.GetContactsWithScrollAsync(scrollId);
+					var (contactESInfoList, nextScrollId, totalContacts) = await ContactsApiBL.GetContactsWithScrollAsync(scrollId);
 
-					var contacts = (result.Item1.Any()
-						? await ElasticSearchContactsProcessor.ProcessContactsESInfo(result.Item1.ToList())
+					var contacts = (contactESInfoList.Any()
+						? await ElasticSearchContactsProcessor.ProcessContactsESInfo(contactESInfoList.ToList())
 						: new List<Contact>()).ToList();
+
+					if (contacts.Count > 0)
+					{
+						contacts = (await DatabaseContactsProcessor.MergeDatabaseInfoInExistingContacts(contacts)).ToList();
+					}
 
 					return new ProcessResultContacts
 					{
 						Data = contacts,
 						RetrievedContacts = contacts.ToList().Count,
-						TotalContacts = result.Item3,
-						ScrollId = !string.IsNullOrWhiteSpace(result.Item2) ? result.Item2 : string.Empty,
+						TotalContacts = totalContacts,
+						ScrollId = !string.IsNullOrWhiteSpace(nextScrollId) ? nextScrollId : string.Empty,
 						SuccessStatus = true
 					};
 				}

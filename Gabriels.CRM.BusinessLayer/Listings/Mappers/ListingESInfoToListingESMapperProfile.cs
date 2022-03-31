@@ -535,12 +535,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					(src, dest, result) =>
 					{
 						double price = 0;
-						if (src.Price != null && !string.IsNullOrEmpty(src.Price.Local) && double.TryParse(src.Price.Local, out price))
-						{
-							return price;
-						}
-
-						return 0;
+						return src.Price == null ? 0 : double.TryParse(src.Price.Local, out price) ? price :
+							(string.IsNullOrEmpty(src.Price.LocalCurrency) || src.Price.LocalCurrency.ToUpper() == "USD") && double.TryParse(src.Price.Value, out price) ? price : 0;
 					}))
 				.ForMember(dst => dst.PriceLocalCurrency, map => map.MapFrom(
 					(src, dest, result) =>

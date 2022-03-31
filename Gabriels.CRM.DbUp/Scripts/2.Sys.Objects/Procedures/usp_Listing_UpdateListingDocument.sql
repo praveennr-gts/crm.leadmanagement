@@ -50,6 +50,7 @@ BEGIN
 		,DocumentMetaData = ISNULL(@DocumentMetaData, DocumentMetaData)
 		,DateModified = GETDATE()
 		,SocialMediaShareImageUrl = ISNULL(@SocialMediaShareImageUrl, SocialMediaShareImageUrl)
+		,ShouldGeneratePreviewImage = 'Y'
 	WHERE IdDocument = @IdDocument
 		AND (
 			IdAppuser = @IdAppuser

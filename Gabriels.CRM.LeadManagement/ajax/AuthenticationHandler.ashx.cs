@@ -1,13 +1,19 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Users;
+using Gabriels.CRM.Common.ContextDataProvider;
+using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.Common.Web;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Utilities;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
 using System.Web;
+using Agent = Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool.Agent;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.ajax
@@ -26,10 +32,14 @@ namespace LeadManagement.ajax
 		private const string SendForgotPasswordNotification = "SendForgotPasswordNotification";
 		private const string ViewResetPasswordPage = "ViewResetPasswordPage";
 		private const string UpdatePasswordFromResetPage = "UpdatePasswordFromResetPage";
+		private const string DataLinkNotCompleted = "DataLinkNotCompleted";
 		private const string EmailConfirmed = "EmailConfirmed";
+		private const string NewEmailConfirmed = "NewEmailConfirmed";
 
 		public IAccountBL AccountBL { get; set; }
 		public IUserBL UserBL { get; set; }
+		public IWebRequester WebRequester { get; set; }
+		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -235,59 +245,118 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case EmailConfirmed:
+				case DataLinkNotCompleted:
+				{
+					var token = (HttpContext.Current.Request.Params["token"] ?? string.Empty).Trim();
+
+					var idAppUser = AccountBL.GetIdAppUserFromEncryptedToken(token);
+					if (idAppUser == null)
 					{
-						var token = (HttpContext.Current.Request.Params["token"] ?? string.Empty).Trim();
-						if (!await AccountBL.IsValidLinkFromEmailAsync(token))
-						{
-							await RenderPageAsync(HttpContext.Current,
-								new Dictionary<string, object> { { "error", "Invalid token received." } }, ViewName.Error);
-							return null;
-						}
-						
-						var idAppUser = AccountBL.GetIdAppUserFromEncryptedToken(token);
-						if (idAppUser == null)
-						{
-							await RenderPageAsync(HttpContext.Current,
-								new Dictionary<string, object> { { "error", "Couldn't get IdAppUser based on token." } }, ViewName.Error);
-							return null;
-						}
-
-						var packageType = (HttpContext.Current.Request.Params["packageType"] ?? "Free").Trim();
-
-						var appUserIsActive = await UserBL.CheckAppUserIsActive((int)idAppUser);
-						if (!appUserIsActive)
-						{
-							var userActivated = await UserBL.SetCityHomesUserActiveAsync((int)idAppUser, packageType);
-							if (!userActivated)
-							{
-								await RenderPageAsync(HttpContext.Current,
-									new Dictionary<string, object> { { "error", "User couldn't be set as active." } }, ViewName.Error);
-								return null;
-							}
-						}
-
-						var authToken = AccountBL.GetAuthenticationTokenFromEncryptedToken(token);
-						var user = await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
-						if (user == null)
-						{
-							await RenderPageAsync(HttpContext.Current,
-								new Dictionary<string, object> { { "error", "Couldn't login user based on token." } }, ViewName.Error);
-							return null;
-						}
-
-						if (appUserIsActive)
-						{
-							HttpContext.Current.Response.Redirect(
-								$"{AuthenticationManager.DefaultEmailAlreadyConfirmedPage}", true);
-							return null;
-						}
-
-						HttpContext.Current.Response.Redirect(
-							$"{AuthenticationManager.DefaultEmailConfirmationPage}{packageType}", true);
-
+						await RenderPageAsync(HttpContext.Current,
+							new Dictionary<string, object> {{"error", "Couldn't get IdAppUser based on token."}},
+							ViewName.Error);
 						return null;
 					}
+
+					var authToken = AccountBL.GetAuthenticationTokenFromEncryptedToken(token);
+					var user = await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
+					if (user == null)
+					{
+						await RenderPageAsync(HttpContext.Current,
+							new Dictionary<string, object> {{"error", "Couldn't login user based on token."}},
+							ViewName.Error);
+						return null;
+					}
+
+					if (user.IdAppUser > 0 && !user.IsDataLinkCompleted)
+					{
+						await AccountBL.CloseDataLinkModal(user, false);
+						var notificationSent = await AccountBL.SendEmailConfirmationNotification(user);
+					}
+
+					HttpContext.Current.Response.Redirect(
+						$"{AuthenticationManager.DefaultLandingPage}", true);
+
+					return null;
+				}
+
+				case EmailConfirmed:
+				{
+					var token = (HttpContext.Current.Request.Params["token"] ?? string.Empty).Trim();
+
+					var idAppUser = AccountBL.GetIdAppUserFromEncryptedToken(token);
+					if (idAppUser == null)
+					{
+						await RenderPageAsync(HttpContext.Current,
+							new Dictionary<string, object> {{"error", "Couldn't get IdAppUser based on token."}},
+							ViewName.Error);
+						return null;
+					}
+
+					var authToken = AccountBL.GetAuthenticationTokenFromEncryptedToken(token);
+					var user = await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
+					if (user == null)
+					{
+						await RenderPageAsync(HttpContext.Current,
+							new Dictionary<string, object> {{"error", "Couldn't login user based on token."}},
+							ViewName.Error);
+						return null;
+					}
+
+					if (!user.IsDataLinkCompleted)
+					{
+						var actionResult = await CompleteDataLinkActionResult(user);
+						if (!actionResult.Status)
+						{
+							await RenderPageAsync(HttpContext.Current,
+								new Dictionary<string, object> {{"error", actionResult.Message}},
+								ViewName.Dashboard);
+						}
+					}
+
+					HttpContext.Current.Response.Redirect(
+						$"{AuthenticationManager.DefaultEmailConfirmationPage}", true);
+
+					return null;
+				}
+
+				case "TestAffinityAPI":
+				{
+					var currentUser = AuthenticationManager.CurrentUser;
+					var adminToolAgent = await TryGetUserFromAffinityApi("ana@gabriels.net");
+					var adminToolAgentId = await CreateUserWithAffinityApi(currentUser);
+					return null;
+				}
+
+
+				case NewEmailConfirmed:
+				{
+					var token = (HttpContext.Current.Request.Params["token"] ?? string.Empty).Trim();
+
+					var idAppUser = AccountBL.GetIdAppUserFromEncryptedToken(token);
+					if (idAppUser == null)
+					{
+						await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+							{{"error", "Couldn't get IdAppUser based on token."}}, ViewName.Error);
+						return null;
+					}
+
+					var authToken = AccountBL.GetAuthenticationTokenFromEncryptedToken(token);
+					var user = await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
+					if (user == null)
+					{
+						await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+							{{"error", "Couldn't login user based on token."}}, ViewName.Error);
+						return null;
+					}
+					
+					await UserBL.MarkPrimaryEmailAsVerified(user.CurrentContext.IdAppUserContext);
+					
+					HttpContext.Current.Response.Redirect($"{AuthenticationManager.DefaultEmailConfirmationPage}",
+						true);
+
+					return null;
+				}
 
 				default:
 				{
@@ -295,5 +364,94 @@ namespace LeadManagement.ajax
 				}
 			}
 		}
+
+		#region Affinity API - Admin Tool
+
+		private async Task<ProcessActionResult> CompleteDataLinkActionResult(ApplicationUser currentUser)
+		{
+			try
+			{
+				var user = await TryGetUserFromAffinityApi(currentUser.Email);
+
+				if (user == null)
+				{
+					var newUser = await CreateUserWithAffinityApi(currentUser);
+
+					// check if the idAgent was returned correctly
+					if (newUser == null)
+					{
+						throw new Exception("User was not created successfully in Affinity.");
+					}
+
+					// update current user with Affinity data
+					await AccountBL.UpdateDataLinkForRegisteredUser(currentUser.IdAppUser, newUser.IdAgent, newUser.IdAccountGroup, newUser.IdAccount);
+				}
+				else
+				{
+					// update current user with Affinity data
+					await AccountBL.UpdateDataLinkForRegisteredUser(currentUser.IdAppUser, user.IdAgent,
+						user.IdAccountGroup, user.IdAccount);
+				}
+
+				DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
+				DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
+
+				return new ProcessActionResult
+				{
+					Status = true,
+					Message = "Data Link was completed successfully!"
+				};
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException(
+					$"Could not complete data link for {currentUser.Email}.", ex));
+				return new ProcessActionResult
+				{
+					Status = false,
+					Message = "Data Link was not completed successfully. " +
+					          "Please try again and if the problem persists contact tech support!"
+				};
+			}
+		}
+
+		private async Task<Agent> CreateUserWithAffinityApi(ApplicationUser appUser)
+		{
+			if (appUser == null)
+			{
+				return null;
+			}
+
+			var url = $"{LeadManagementHelper.AdminAPIUrl}/api/agent?";
+			var queryString = "idAccountGroup=680&idAccount=1&createAgentAccount=true";
+
+			var adminToolAgent = AccountBL.PopulateAdminToolAgent(appUser);
+			var postData = JsonConvert.SerializeObject(adminToolAgent);
+
+			var result = await WebRequester.PostAsync(url, queryString, postData);
+			return !string.IsNullOrWhiteSpace(result)
+				? JsonConvert.DeserializeObject<Agent>(result)
+				: null;
+		}
+
+		private async Task<Agent> TryGetUserFromAffinityApi(string email)
+		{
+			if (string.IsNullOrWhiteSpace(email))
+			{
+				return null;
+			}
+
+			var url = $"{LeadManagementHelper.AdminAPIUrl}/api/agent/agentbyemail?";
+			var queryString = $"idAccountGroup=680&agentEmail={email}";
+
+			var result = await WebRequester.GetAsync(url, queryString);
+			var agentAffinity = !string.IsNullOrWhiteSpace(result)
+				? JsonConvert.DeserializeObject<Agent>(result)
+				: null;
+
+			return agentAffinity;
+		}
+
+		#endregion Affinity API - Admin Tool
 	}
 }

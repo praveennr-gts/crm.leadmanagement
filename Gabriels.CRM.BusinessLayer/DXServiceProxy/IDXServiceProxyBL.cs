@@ -1,18 +1,21 @@
-﻿using System;
+﻿using Gabriels.CRM.BusinessLayer.DXService;
+using Gabriels.CRM.BusinessLayer.Entities.DX;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.DXService;
-using Gabriels.CRM.BusinessLayer.Entities.DX;
 
 namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 {
 	public interface IDXServiceProxyBL
 	{
-		Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameWithCountAsync(string term, List<int> regionLevels, bool useClientIdWebsite, int maxResults = 50);
+		Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameWithCountAsync(string term, List<int> regionLevels,
+			bool useClientIdWebsite, int maxResults = 50);
 
-		Task<IEnumerable<LocationSuggestResult>> GetRegionsByLevelWithCountAsync(int idAccountGroup, int regionLevel, bool useClientIdWebsite, int maxResults = 50);
+		Task<IEnumerable<LocationSuggestResult>> GetRegionsByLevelWithCountAsync(int idAccountGroup, int regionLevel,
+			bool useClientIdWebsite, int maxResults = 50);
 
-		Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameAsync(String term, List<Int32> regionLevels, bool useClientIdWebsite, int maxResults = 50);
+		Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameAsync(String term, List<Int32> regionLevels,
+			bool useClientIdWebsite, int maxResults = 50, bool suggestFullName = true);
 
 		Task<IEnumerable<RenoRegion>> GetRegionsByRegionIdsAsync(IEnumerable<decimal> regionIds);
 
@@ -20,9 +23,13 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 		Task<IEnumerable<LocationSuggestResult>> GetRegionsByZipAsync(string zip, bool useClientIdWebsite);
 
-		IEnumerable<LocationSuggestResult> GetLocationsSuggestResultFromRenoRegionAsync(IEnumerable<RenoRegion> regions);
+		IEnumerable<LocationSuggestResult> GetLocationsSuggestResultFromRenoRegionAsync(IEnumerable<RenoRegion> regions,
+			bool useClientIdWebsite = false);
 
 		Task<IEnumerable<LocationSuggestResult>> GetLocationSuggestResultAsync(string keyword, bool suggestWithCount,
 			string levels, bool useClientIdWebsite = false);
+
+		Task<IEnumerable<LocationSuggestResult>> GetPrimaryServiceArea(string keyword, bool suggestWithCount = false,
+			bool useClientIdWebsite = false);
 	}
 }
