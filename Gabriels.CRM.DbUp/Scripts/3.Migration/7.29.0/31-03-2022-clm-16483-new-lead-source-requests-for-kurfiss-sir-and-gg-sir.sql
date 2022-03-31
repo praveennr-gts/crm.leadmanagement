@@ -27,7 +27,7 @@ BEGIN
 		,[key]
 		)
 	SELECT @IdLeadType
-		,'SIR Website'
+		,'sir-website'
 
 	INSERT INTO Configuration_Website_LeadTypes (
 		IdWebsite
