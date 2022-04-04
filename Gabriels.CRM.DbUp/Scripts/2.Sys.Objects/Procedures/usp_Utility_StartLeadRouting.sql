@@ -208,7 +208,7 @@ BEGIN
 						FOR XML PATH('')
 						), 1, 1, '')
 		END
-		ELSE IF (@ListingPrice <= 1000000)
+		ELSE IF (ISNULL(@ListingPrice, 0) <= 1000000)
 			AND DATENAME(DW, GETDATE()) <> 'Sunday'
 		BEGIN
 			SET @IdAgentTeamList = STUFF((
