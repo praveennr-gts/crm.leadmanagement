@@ -1203,8 +1203,8 @@ BEGIN
 			,a.IdNotificationEmail
 			,a.NotificationData
 			,'https://cityhomes.com/agent-products'			
-			,'https://cityhomes.crm.gabriels.net/dashboard?action=createPropertyWebsite'
-			,'https://cityhomes.crm.gabriels.net/dashboard?action=updateProfile'
+			,'https://cityhomes.crm.gabriels.net/dashboardpage?action=createPropertyWebsite'
+			,'https://cityhomes.crm.gabriels.net/dashboardpage?action=updateProfile'
 		FROM Queue_EmailNotification a
 		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
 			AND b.DefaultContext = 1
@@ -1333,7 +1333,7 @@ BEGIN
 			,Address2 NVARCHAR(500)
 			,AgentName NVARCHAR(500)
 			,ClickHere  NVARCHAR(500)
-			,PropertyWebsiteMontlyCharge NVARCHAR(10)
+			,PropertyWebsiteMontlyCharge INT
 			)
 
 		INSERT INTO @NotificationType_16 (
@@ -1375,7 +1375,7 @@ BEGIN
 			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentAddress2')
 			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentFullName')
 			,'https://cityhomes.com/agent-products'
-			,FORMAT (5, 'c', 'en-US') 
+			,5
 		FROM Queue_EmailNotification a
 		WHERE a.IdNotificationType = @IdNotificationType
 			AND a.ProcessStatus = (
@@ -1444,7 +1444,7 @@ BEGIN
 			,'{}'
 			,b.Comments
 			,IdNotificationEmail
-			,'https://cityhomes.crm.gabriels.net/dashboard?action=updateProfile'			
+			,'https://cityhomes.crm.gabriels.net/dashboardpage?action=updateProfile'			
 			,'https://cityhomes.com/agent-products'
 		FROM vw_AppUser_AppUserContexts a WITH (NOLOCK)
 		INNER JOIN Queue_EmailNotification b WITH (NOLOCK) ON b.IdAppuser = a.IdAppUser		
@@ -1549,7 +1549,6 @@ BEGIN
 	END
 END
 GO
-
 
 GRANT EXEC
 	ON [usp_Utility_ProcessNotificationEmail]

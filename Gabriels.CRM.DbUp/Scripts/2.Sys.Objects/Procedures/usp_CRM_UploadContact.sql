@@ -50,22 +50,25 @@ BEGIN
 		FROM AppUser_Contexts
 		WHERE IdAppUserContext = @IdAppUserContext
 
-		IF EXISTS (
-				SELECT 1
-				FROM AppUser_Features
-				WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue(Features, 'allowBrokerAccessAgentContacts') = 'false'
-					AND IdAppuser = @IdAppUser
+		IF (
+				EXISTS (
+					SELECT 1
+					FROM AppUser_Features
+					WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue(Features, 'allowBrokerAccessAgentContacts') = 'false'
+						AND IdAppuser = @IdAppUser
+					)
+				OR EXISTS (
+					SELECT 1
+					FROM Configuration_Feature
+					WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'allowBrokerAccessAgentContacts') = 'false'
+						AND IdAccountGroup = @IdAccountgroup
+						AND (
+							IdAccount = @IdAccount
+							OR IdAccount = 0
+							)
+					)
 				)
-			OR EXISTS (
-				SELECT 1
-				FROM Configuration_Feature
-				WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'allowBrokerAccessAgentContacts') = 'false'
-					AND IdAccountGroup = @IdAccountgroup
-					AND (
-						IdAccount = @IdAccount
-						OR IdAccount = 0
-						)
-				)
+			AND @IdAgent = ''
 		BEGIN
 			SET @LeadFlag = 'Company Lead'
 		END
