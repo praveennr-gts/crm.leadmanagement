@@ -1029,7 +1029,7 @@ namespace LeadManagement.ajax
 						ActionParameters.GetString("Name"),
 						ActionParameters.GetString("Email"),
 						ActionParameters.GetString("Password")?.Trim(),
-						ActionParameters.GetString("Phone"),
+						ActionParameters.GetString("PhoneNumber"),
 						ActionParameters.GetString("PrimaryServiceArea"));
 
 					var notificationSent = false;
