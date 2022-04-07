@@ -483,8 +483,8 @@ BEGIN
 				ELSE LTRIM(RTRIM(ISNULL(d.AgentNameFirst, '') + ' ' + ISNULL(d.AgentNameLast, '')))
 				END
 			,AgentPhoneMobile = CASE 
-				WHEN ISNULL(j.ContactMobile, '') <> ''
-					THEN j.ContactMobile
+				WHEN ISNULL(j.PrimaryPhone, '') <> ''
+					THEN j.PrimaryPhone
 				ELSE d.AgentPhoneMobile
 				END
 			,
@@ -672,8 +672,8 @@ BEGIN
 				ELSE LTRIM(RTRIM(ISNULL(d.AgentNameFirst, '') + ' ' + ISNULL(d.AgentNameLast, '')))
 				END
 			,AgentPhoneMobile = CASE 
-				WHEN ISNULL(j.ContactMobile, '') <> ''
-					THEN j.ContactMobile
+				WHEN ISNULL(j.PrimaryPhone, '') <> ''
+					THEN j.PrimaryPhone
 				ELSE d.AgentPhoneMobile
 				END
 			,

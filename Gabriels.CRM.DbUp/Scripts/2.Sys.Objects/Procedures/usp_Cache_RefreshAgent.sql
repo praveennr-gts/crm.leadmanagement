@@ -820,7 +820,7 @@ BEGIN
 
 	----------------------------CLM-14004------------------------------
 	UPDATE dbo.AppUser
-	SET ContactMobile = LTRIM(RTRIM(REPLACE(ContactMobile, '+1', '')))
+	SET PrimaryPhone = LTRIM(RTRIM(REPLACE(PrimaryPhone, '+1', '')))
 	
 	---------------------------------------------------------------------------------------------------
 	----CLM-12173 ---- New tab under link section

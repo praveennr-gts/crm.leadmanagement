@@ -5,11 +5,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 ----EXEC [usp_Utility_GetAgentByIdAgentOrAuthenticationToken]@AuthenticationToken='229E4063-547C-40C7-BC77-8CB884011D19'
-
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_Utility_GetAgentByIdAgentOrAuthenticationToken] @AuthenticationToken VARCHAR(500)
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetAgentByIdAgentOrAuthenticationToken] @AuthenticationToken VARCHAR(500)
 	,@IdAgent VARCHAR(50) = NULL
 AS
 BEGIN
@@ -113,15 +109,14 @@ BEGIN
 		,@City [nvarchar](200)
 		,@Neighborhood [nvarchar](200)
 		,@Zip [nvarchar](200)
-		,@MobilePhone [nvarchar](200)
-		,@OfficePhone [nvarchar](200)
-		,@HomePhone [nvarchar](200)
-		,@Fax [nvarchar](200)
 		,@UTCOffsetMinutes INT = NULL
 		,@UTCOffsetMinutes_Client INT = NULL
 		,@IsDataLinkCompleted BIT
 		,@DoNotResendVerificationEmail BIT
 		,@DoNotShowPrimaryServiceAreaModel BIT
+		,@SecondaryPhone VARCHAR(500) = NULL
+		,@PrimaryPhoneType INT = NULL
+		,@SecondaryPhoneType INT = NULL
 
 	------------------------------------------------------------------------------------------------  
 	-- Get User  
@@ -158,14 +153,13 @@ BEGIN
 		,@City = AUA.City
 		,@Neighborhood = AUA.Neighborhood
 		,@Zip = AUA.Zip
-		,@MobilePhone = AUP.MobilePhone
-		,@OfficePhone = AUP.OfficePhone
-		,@HomePhone = AUP.HomePhone
-		,@Fax = AUP.Fax
 		,@UTCOffsetMinutes = c.UTCOffsetMinutes
 		,@IsDataLinkCompleted = ISNULL(a.IsDataLinkCompleted, 0)
 		,@DoNotResendVerificationEmail = ISNULL(a.DoNotResendVerificationEmail, 0)
 		,@DoNotShowPrimaryServiceAreaModel = ISNULL(a.DoNotShowPrimaryServiceAreaModel, 0)
+		,@SecondaryPhone = a.SecondaryPhone
+		,@PrimaryPhoneType = a.PrimaryPhoneType
+		,@SecondaryPhoneType = a.SecondaryPhoneType
 	FROM dbo.AppUser a WITH (NOLOCK)
 	INNER JOIN AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser
 		AND 1 = CASE 
@@ -176,7 +170,6 @@ BEGIN
 	LEFT JOIN dbo.AppUser_ProfileInfo b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	LEFT JOIN dbo.AppUser_Features c WITH (NOLOCK) ON a.IdAppUser = c.IdAppUser
 	LEFT JOIN dbo.AppUser_Addresses AUA WITH (NOLOCK) ON a.IdAppuser = AUA.IdAppuser
-	LEFT JOIN dbo.AppUser_Phones AUP WITH (NOLOCK) ON a.IdAppuser = AUP.IdAppuser
 	WHERE AuthenticationToken = @AuthenticationToken
 
 	---To get the Agent or Admin office name.   
@@ -418,9 +411,9 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,a.AgentPhonePrimary
 				,a.AgentPhoneOffice
 				,AgentPhoneMobile = CASE 
-					WHEN ISNULL(b.ContactMobile, '') = ''
+					WHEN ISNULL(b.PrimaryPhone, '') = ''
 						THEN a.AgentPhoneMobile
-					ELSE b.ContactMobile
+					ELSE b.PrimaryPhone
 					END
 				,AgentAddress = REPLACE(@AgentAddressHTML, '<br/>', '')
 				,AgentAddressStreet = @AgentAddressStreet
@@ -599,14 +592,13 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,City = ISNULL(@City, '')
 				,Neighborhood = ISNULL(@Neighborhood, '')
 				,Zip = ISNULL(@Zip, '')
-				,MobilePhone = ISNULL(@MobilePhone, '')
-				,OfficePhone = ISNULL(@OfficePhone, '')
-				,HomePhone = ISNULL(@HomePhone, '')
-				,Fax = ISNULL(@Fax, '')
 				,UTCOffsetMinutes = COALESCE(@UTCOffsetMinutes, @UTCOffsetMinutes_Client)
 				,IsDataLinkCompleted = @IsDataLinkCompleted
 				,DoNotResendVerificationEmail = @DoNotResendVerificationEmail
 				,DoNotShowPrimaryServiceAreaModel = @DoNotShowPrimaryServiceAreaModel
+				,SecondaryPhone = ISNULL(@SecondaryPhone, '')
+				,PrimaryPhoneType = ISNULL(@PrimaryPhoneType, '')
+				,SecondaryPhoneType = ISNULL(@SecondaryPhoneType, '')
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
@@ -627,6 +619,17 @@ s have earned us a reputation as skilled property consultants with an effective 
 				AND a.IdWebsite = @IdWebsite
 				AND a.IdWebsite <> 180
 
+			DECLARE @IdAppuserNew INT
+
+			IF ISNULL(@IdAgent, '') <> ''
+			BEGIN
+				SET @IdAppuserNew = @CreatorIdAppUser
+			END
+			ELSE
+			BEGIN
+				SET @IdAppuserNew = @IdAppUser
+			END
+
 			SELECT IdAppUser
 				,[IdAppUserProfileVideo]
 				,[IdLanguage]
@@ -634,7 +637,32 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,[PreviewImage]
 				,[VideoUrl]
 			FROM AppUser_ProfileVideo
-			WHERE IdAppuser = @CreatorIdAppUser
+			WHERE IdAppuser = @IdAppuserNew
+
+			SELECT IdAppUser
+				,[Name]
+				,DateCreated
+				,[Comment]
+			FROM AppUser_Testimonials
+			WHERE IdAppuser = @IdAppuserNew
+
+			SELECT IdAppuser
+				,Title
+				,[Image]
+				,[Description]
+				,[Source]
+				,[Url]
+				,[DateCreated]
+			FROM AppUser_Press
+			WHERE IdAppuser = @IdAppuserNew
+
+			SELECT IdAppuser
+				,[Priority]
+				,[IdRegion]
+				,[IdRegionsFull]
+				,[Location]
+			FROM AppUser_ServiceAreas
+			WHERE IdAppuser = @IdAppuserNew
 		END
 				--Broker-Level & Virtual Users  
 		ELSE
@@ -778,14 +806,13 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,City = @City
 				,Neighborhood = @Neighborhood
 				,Zip = @Zip
-				,MobilePhone = @MobilePhone
-				,OfficePhone = @OfficePhone
-				,HomePhone = @HomePhone
-				,Fax = @Fax
 				,UTCOffsetMinutes = COALESCE(@UTCOffsetMinutes, @UTCOffsetMinutes_Client)
 				,IsDataLinkCompleted = @IsDataLinkCompleted
 				,DoNotResendVerificationEmail = @DoNotResendVerificationEmail
 				,DoNotShowPrimaryServiceAreaModel = @DoNotShowPrimaryServiceAreaModel
+				,SecondaryPhone = ISNULL(@SecondaryPhone, '')
+				,PrimaryPhoneType = ISNULL(@PrimaryPhoneType, '')
+				,SecondaryPhoneType = ISNULL(@SecondaryPhoneType, '')
 
 			SELECT IdAppUser
 				,[IdAppUserProfileVideo]
@@ -794,6 +821,31 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,[PreviewImage]
 				,[VideoUrl]
 			FROM AppUser_ProfileVideo
+			WHERE IdAppuser = @IdAppUser
+
+			SELECT IdAppUser
+				,[Name]
+				,DateCreated
+				,[Comment]
+			FROM AppUser_Testimonials
+			WHERE IdAppuser = @IdAppUser
+
+			SELECT IdAppuser
+				,Title
+				,[Image]
+				,[Description]
+				,[Source]
+				,[Url]
+				,[DateCreated]
+			FROM AppUser_Press
+			WHERE IdAppuser = @IdAppUser
+
+			SELECT IdAppuser
+				,[Priority]
+				,[IdRegion]
+				,[IdRegionsFull]
+				,[Location]
+			FROM AppUser_ServiceAreas
 			WHERE IdAppuser = @IdAppUser
 		END
 	END

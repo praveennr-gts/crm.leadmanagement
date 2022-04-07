@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('vw_AppUser_AppUserContexts') IS NOT NULL
-	DROP VIEW [vw_AppUser_AppUserContexts]
-GO
-
-CREATE  VIEW [dbo].[vw_AppUser_AppUserContexts] WITH SCHEMABINDING  
+CREATE OR ALTER VIEW [dbo].[vw_AppUser_AppUserContexts] WITH SCHEMABINDING  
 AS
 	SELECT 
 		a.IdAppUser,
@@ -31,7 +27,7 @@ AS
 		a.IdNotificationPreference,
 		a.InstagramUrl,
 		a.ContactEmail,
-		a.ContactMobile,
+		a.PrimaryPhone,
 		a.ContactWebsite,
 		a.RealtorProfileUrl,
 		a.DateUpdated,
@@ -59,10 +55,12 @@ AS
 		a.YoutubeUrl,
 		a.VimeoUrl,
 		a.PinterestUrl,
-		a.IsEmailSESVerfied 
+		a.IsEmailSESVerfied,
+		a.SecondaryPhone,
+		a.PrimaryPhoneType,
+		a.SecondaryPhoneType,
+		a.ExistingSESVerifiedEmail
 	FROM [dbo].[AppUser] a
 	INNER JOIN [dbo].[AppUser_Contexts] b
 	ON a.IdAppUser = b.IdAppUser
 GO
-
-
