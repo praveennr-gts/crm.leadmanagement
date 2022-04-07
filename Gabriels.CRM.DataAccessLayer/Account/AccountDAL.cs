@@ -173,7 +173,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 					PrimaryEmail = primaryEmail,
 					PrimaryPhone = primaryPhone,
 					SecondaryPhone = secondaryPhone,
-					PrimaryPhoneType = secondaryPhoneType,
+					PrimaryPhoneType = primaryPhoneType,
 					SecondaryPhoneType = secondaryPhoneType,
 					WebsiteName = websiteName,
 
