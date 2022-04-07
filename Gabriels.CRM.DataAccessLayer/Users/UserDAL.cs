@@ -32,8 +32,7 @@ namespace Gabriels.CRM.DataAccessLayer.Users
 			});
 		}
 
-		public async Task<ApplicationUserInfo> RegisterCityHomesUserAsync(string name, string email, string password,
-			string phone, string primaryServiceArea)
+		public async Task<ApplicationUserInfo> RegisterCityHomesUserAsync(string name, string email, string password, string phone, IList<ServiceAreaInfo> serviceAreas)
 		{
 			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_RegisterCityHomesUser", new
 			{
@@ -41,7 +40,7 @@ namespace Gabriels.CRM.DataAccessLayer.Users
 				Email = email,
 				Password = password,
 				Phone = phone,
-				PrimaryServiceArea = primaryServiceArea
+				ServiceAreas = serviceAreas
 			});
 		}
 

@@ -24,7 +24,11 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 
 		public string PrimaryPhone { get; set; }
 
-		public string MobilePhone { get; set; }
+		public string SecondaryPhone { get; set; }
+
+		public int PrimaryPhoneType { get; set; }
+
+		public int SecondaryPhoneType { get; set; }
 
 		public string WebsiteName { get; set; }
 
@@ -117,6 +121,12 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 
 		public List<ProfileVideoInfo> ProfileVideos { get; set; }
 
+		public List<ServiceAreaInfo> ServiceAreas { get; set; }
+
+		public List<TestimonialInfo> Testimonials { get; set; }
+
+		public List<PressInfo> Press { get; set; }
+
 		public string YoutubeUrl { get; set; }
 
 		public string VimeoUrl { get; set; }
@@ -136,12 +146,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		public string Neighborhood { get; set; }
 
 		public string Zip { get; set; }
-
-		public string OfficePhone { get; set; }
-
-		public string HomePhone { get; set; }
-
-		public string Fax { get; set; }
 
 		public bool IsEmailSESVerfied { get; set; }
 		

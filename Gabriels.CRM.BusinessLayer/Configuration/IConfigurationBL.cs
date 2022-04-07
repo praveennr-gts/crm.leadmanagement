@@ -123,12 +123,17 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		Task<int> MarkUncollectibleSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate);
 
 		Task<CampaignEmailLimits> GetCampaignEmailLimitsAsync();
+
 		Task<IEnumerable<RegistrationCity>> GetRegisterUserCitiesAsync();
 
 		Task<IEnumerable<ConfigPaymentType>> GetPaymentTypesAsync();
+
 		Task<ListingEnhancementConfiguration> GetListingEnhancementConfigurationAsync();
 		
 		Task<IEnumerable<int>> GetActiveIdWebsitesAsync();
+
 		Task<bool> CheckConfigurationFeatureByIdWebsiteAsync(int idWebsite, string key);
+
+		Task<IEnumerable<PhoneType>> GetPhoneTypesAsync();
 	}
 }

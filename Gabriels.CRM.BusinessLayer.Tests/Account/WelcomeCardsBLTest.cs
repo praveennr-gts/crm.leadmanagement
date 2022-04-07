@@ -4,8 +4,8 @@ using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Web;
-using Gabriels.CRM.DataAccessLayer.Account;
-using Gabriels.CRM.DataAccessLayer.Entities.Account;
+using Gabriels.CRM.DataAccessLayerContracts.Account.AdminTool;
+using Gabriels.CRM.DataAccessLayer.Entities.Account.AdminTool;
 using Moq;
 using NUnit.Framework;
 

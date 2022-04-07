@@ -1,4 +1,4 @@
-﻿namespace Gabriels.CRM.DataAccessLayer.Entities.Account
+﻿namespace Gabriels.CRM.DataAccessLayer.Entities.Account.AdminTool
 {
 	public class AdminToolTokenInfo
 	{

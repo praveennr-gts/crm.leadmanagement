@@ -297,6 +297,31 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(ProfileVideoInfo.VideoUrl)
 		};
 
+		public static List<string> ServiceAreaType { get; } = new List<string>
+		{
+			nameof(ServiceAreaInfo.Priority),
+			nameof(ServiceAreaInfo.IdRegion),
+			nameof(ServiceAreaInfo.IdRegionsFull),
+			nameof(ServiceAreaInfo.Location)
+		};
+
+		public static List<string> TestimonialType { get; } = new List<string>
+		{
+			nameof(TestimonialInfo.Name),
+			nameof(TestimonialInfo.DateCreated),
+			nameof(TestimonialInfo.Comment)
+		};
+
+		public static List<string> PressType { get; } = new List<string>
+		{
+			nameof(PressInfo.Title),
+			nameof(PressInfo.Image),
+			nameof(PressInfo.Description),
+			nameof(PressInfo.Source),
+			nameof(PressInfo.Url),
+			nameof(PressInfo.DateCreated)
+		};
+
 		public static List<string> TypeMultimedia { get; } = new List<string>
 		{
 			nameof(TypeMultimediaInfo.Path),
