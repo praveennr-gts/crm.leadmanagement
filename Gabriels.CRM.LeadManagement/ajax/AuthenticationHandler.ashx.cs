@@ -372,16 +372,15 @@ namespace LeadManagement.ajax
 
 				if (user == null)
 				{
-					var idAgent = await AdminToolBL.CreateUserWithAffinityApi(LeadManagementHelper.AdminAPIUrl, currentUser);
+					var newUser = await AdminToolBL.CreateUserWithAffinityApi(LeadManagementHelper.AdminAPIUrl, currentUser);
 
-					// check if the idAgent was returned correctly
-					if (string.IsNullOrWhiteSpace(idAgent))
+					if (newUser == null)
 					{
 						throw new Exception("User was not created successfully in Affinity.");
 					}
 
 					// update current user with Affinity data
-					await AccountBL.UpdateDataLinkForRegisteredUser(currentUser.IdAppUser, idAgent, 680, 1);
+					await AccountBL.UpdateDataLinkForRegisteredUser(currentUser.IdAppUser, newUser.IdAgent, newUser.IdAccountGroup, newUser.IdAccount);
 				}
 				else
 				{

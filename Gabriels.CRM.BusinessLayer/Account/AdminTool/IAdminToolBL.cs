@@ -9,7 +9,7 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 	[Intercept(InterceptorService.Security)]
 	public interface IAdminToolBL
 	{
-		Task<string> CreateUserWithAffinityApi(string adminAPIUrl, ApplicationUser appUser);
+		Task<Agent> CreateUserWithAffinityApi(string adminAPIUrl, ApplicationUser appUser);
 		Task<Agent> TryGetUserFromAffinityApi(string adminAPIUrl, string email);
 	}
 }

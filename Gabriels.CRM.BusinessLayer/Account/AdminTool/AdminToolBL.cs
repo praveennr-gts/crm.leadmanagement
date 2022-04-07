@@ -82,7 +82,7 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 			return atAgent;
 		}
 
-		public async Task<string> CreateUserWithAffinityApi(string adminAPIUrl, ApplicationUser appUser)
+		public async Task<Agent> CreateUserWithAffinityApi(string adminAPIUrl, ApplicationUser appUser)
 		{
 			if (appUser == null)
 			{
@@ -90,12 +90,17 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 			}
 
 			var url = $"{adminAPIUrl}/api/agent?";
-			var queryString = $"idAccountGroup={appUser.CurrentContext.IdAccountGroup}&idAccount={appUser.CurrentContext.IdAccount}";
+			var queryString = $"idAccountGroup={appUser.CurrentContext.IdAccountGroup}&idAccount={appUser.CurrentContext.IdAccount}&createAgentAccount=true";
 
 			var adminToolAgent = PopulateAdminToolAgent(appUser);
 			var postData = JsonConvert.SerializeObject(adminToolAgent);
 
-			return await WebRequester.PostAsync(url, queryString, postData);
+			var result = await WebRequester.PostAsync(url, queryString, postData);
+
+			return !string.IsNullOrWhiteSpace(result)
+				? JsonConvert.DeserializeObject<Agent>(result)
+				: null;
+
 		}
 
 		public async Task<Agent> TryGetUserFromAffinityApi(string adminAPIUrl, string email)
