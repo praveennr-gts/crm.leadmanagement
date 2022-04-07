@@ -1,13 +1,10 @@
-﻿SET ANSI_NULLS ON
+SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_SaveTemplateDraft') IS NOT NULL
-    DROP PROCEDURE usp_CRM_SaveTemplateDraft
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_SaveTemplateDraft] @IdAppUser INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_SaveTemplateDraft] @IdAppUser INT
 	,@IdTemplate INT = NULL
 	,@TemplateType INT
 	,@TemplateContent VARCHAR(max)
@@ -36,7 +33,7 @@ BEGIN
 		AND @TemplateType IN (0, 1, 3)
 		SET @TemplateName = 'New Print Template Draft'
 
-	--EXEC [usp_CRM_DeleteTemplateDrafts] @IdAppUser,@IdTemplate,@TemplateType
+	EXEC [usp_CRM_DeleteTemplateDrafts] @IdAppUser,@IdTemplate,@TemplateType
 
 	INSERT INTO TemplateDrafts (
 		IdAppuser

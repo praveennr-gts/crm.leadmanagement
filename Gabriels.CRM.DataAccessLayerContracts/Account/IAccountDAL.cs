@@ -136,7 +136,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 		
 		Task<AgentInfo> GetAgentByIdMLSOrEmailAsync(string idMLS, string email);
 
-		Task<bool> CloseDataLinkModal(int idAppUser);
+		Task<bool> CloseDataLinkModal(int idAppUser, bool closeDataLinkModal);
 
 		Task<bool> UpdateDataLinkForRegisteredUser(int idAppUser, string idAgent, 
 			int idAccountGroup, int idAccount);

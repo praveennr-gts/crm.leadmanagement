@@ -5,7 +5,6 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_PushEmailQueue]
-@IdClient INT = 0,
 @DripContactsTVP DripContactsTVP READONLY
 AS
 BEGIN
@@ -35,6 +34,7 @@ BEGIN
 		,@MaxIdContact INT
 		,@IsEmailSESVerfied BIT
 		,@AgentName VARCHAR(100)
+		,@IdClient INT = 0
 
 	Select	@MinIdContact = MIN(IdContact),
 			@MaxIdContact = MAX(IdContact)
@@ -46,6 +46,9 @@ BEGIN
 
 	WHILE @MinIdContact <= @MaxIdContact
 	Begin
+
+		BEGIN TRY
+			BEGIN TRANSACTION
 
 	SELECT @IdContact = IdContact
 	,@IdCampaign = IdCampaign
@@ -69,6 +72,7 @@ BEGIN
 	,@IdWebsite = IdWebsite
 	,@PublicAccessToken = PublicAccessToken
 	,@IsEmailSESVerfied = ISNULL(IsEmailSESVerfied,0)
+	,@IdClient = ISNULL(IdClient,0)
 	FROM @DripContactsTVP
 	WHERE IdContact = @MinIdContact
 
@@ -557,7 +561,33 @@ BEGIN
 		')'
 
 		EXEC sp_executesql @Query
+
+		UPDATE [DripContactsImport] WITH(rowlock)
+		SET ProcessStatus = 1
+		WHERE Idcontact = @IdContact
+		AND IdCampaign = @IdCampaign
+
+		COMMIT TRANSACTION
 	END
+
+	END TRY
+
+	BEGIN CATCH
+
+		ROLLBACK TRANSACTION
+
+		DECLARE @ErrorMsg NVARCHAR(MAX) = Error_Message()
+
+		UPDATE [DripContactsImport] WITH(rowlock)
+		SET ProcessStatus = -1
+		WHERE Idcontact = @IdContact
+		AND IdCampaign = @IdCampaign
+
+		INSERT INTO [DripEmail_FailedLog]([IdContact],[IdCampaign],[ErrorMessage],[DateCreated])
+		SELECT @IdContact,@IdCampaign,@ErrorMsg,GETDATE()
+
+	END CATCH
+
 
 	SELECT @IdContact = NULL
 	,@IdCampaign = 0
@@ -588,7 +618,8 @@ BEGIN
 	FROM @DripContactsTVP
 	WHERE IdContact > @MinIdContact
 
-	END
+	END		
+
 END
 
 GO

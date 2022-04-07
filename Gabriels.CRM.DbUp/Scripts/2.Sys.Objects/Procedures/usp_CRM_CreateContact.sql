@@ -1269,7 +1269,7 @@ BEGIN
 						EXEC [usp_CRM_CreateCampaign_DripMarketing] @IdContact = @IdContact
 							,@IdDripMarketingWorkflow = @IdDripMarketingWorkflow
 							,@CreatedBy = @IdAgent
-							,@StartDate = @StartDate
+							,@StartDate = @PurchaseDate
 							,@IdListing = ''
 							,@IdCampaignType = 50
 							,@BCCAddress = NULL

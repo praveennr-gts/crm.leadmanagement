@@ -413,6 +413,7 @@ BEGIN
 			,IdNotificationPreference INT
 			,TemplateHeaderLogoDark VARCHAR(500)
 			,ReplyTo VARCHAR(500)
+			,ClickHere VARCHAR(500)
 			)
 
 		INSERT INTO @NotificationType_Leads (
@@ -441,6 +442,7 @@ BEGIN
 			,IdNotificationPreference
 			,TemplateHeaderLogoDark
 			,ReplyTo
+			,ClickHere
 			)
 		SELECT DISTINCT IdNotificationEmail = a.IdNotificationEmail
 			,IdAccount = c.IdAccount
@@ -503,6 +505,7 @@ BEGIN
 					THEN '&subject=Thank you for your inquiry on ' + ISNULL(lra.Address1, rl.Title)
 				ELSE '&subject=Thank you for your message.'
 				END
+			,ClickHere = CASE WHEN c.IdAccountGroup=680 THEN 'https://cityhomes.com/agent-products' ELSE '' END
 		FROM dbo.Queue_EmailNotification a WITH (NOLOCK)
 		INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
 		INNER JOIN dbo.Contact c WITH (NOLOCK) ON b.IdContact = c.IdContact
@@ -912,6 +915,7 @@ BEGIN
 			,NotificationData VARCHAR(MAX)
 			,Comments VARCHAR(MAX)
 			,IdNotificationEmail INT
+			,ClickHere VARCHAR(500)
 			)
 
 		INSERT INTO @NotificationType_Users (
@@ -928,6 +932,7 @@ BEGIN
 			,NotificationData
 			,Comments
 			,IdNotificationEmail
+			,ClickHere
 			)
 		SELECT b.FirstName
 			,b.LastName
@@ -942,6 +947,7 @@ BEGIN
 			,a.NotificationData
 			,a.Comments
 			,a.IdNotificationEmail
+			,CASE WHEN b.IdAccountGroup = 680 THEN 'https://cityhomes.com/agent-products' ELSE '' END
 		FROM Queue_EmailNotification a
 		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
 			AND b.DefaultContext = 1
@@ -1075,6 +1081,7 @@ BEGIN
 			,IdNotificationEmail INT
 			,AgentWebsiteUrl VARCHAR(500)
 			,AgentProfileUrl VARCHAR(500)
+			,ClickHere VARCHAR(500)
 			)
 
 		INSERT INTO @NotificationType_51 (
@@ -1090,6 +1097,7 @@ BEGIN
 			,IdNotificationEmail
 			,AgentWebsiteUrl
 			,AgentProfileUrl
+			,ClickHere
 			)
 		SELECT AgentName = LTRIM(RTRIM(ISNULL(b.FirstName + ' ' + b.LastName, '')))
 			,b.Email AS AgentEmail
@@ -1115,6 +1123,7 @@ BEGIN
 					THEN REPLACE(d.WebsiteUrl, 'www', '')
 				ELSE d.WebsiteUrl
 				END + '/agent/' + CAST(cp.ClientIdWebSite AS VARCHAR) + '-a-' + b.IdAgent
+			,'https://cityhomes.com/agent-products'
 		FROM Queue_EmailNotification a
 		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
 			AND b.DefaultContext = 1
@@ -1161,6 +1170,9 @@ BEGIN
 			,Comments VARCHAR(MAX)
 			,IdNotificationEmail INT
 			,PackageName VARCHAR(150)
+			,ClickHere VARCHAR(500)
+			,PropertyWebsiteCreation VARCHAR(500)
+			,AgentProfileUpdate VARCHAR(500)
 			)
 
 		INSERT INTO @NotificationType_52 (
@@ -1175,6 +1187,9 @@ BEGIN
 			,Comments
 			,IdNotificationEmail
 			,PackageName
+			,ClickHere
+			,PropertyWebsiteCreation
+			,AgentProfileUpdate
 			)
 		SELECT AgentName = LTRIM(RTRIM(ISNULL(b.FirstName + ' ' + b.LastName, '')))
 			,b.Email AS AgentEmail
@@ -1187,6 +1202,9 @@ BEGIN
 			,a.Comments
 			,a.IdNotificationEmail
 			,a.NotificationData
+			,'https://cityhomes.com/agent-products'			
+			,'https://cityhomes.crm.gabriels.net/dashboardpage?action=createPropertyWebsite'
+			,'https://cityhomes.crm.gabriels.net/dashboardpage?action=updateProfile'
 		FROM Queue_EmailNotification a
 		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
 			AND b.DefaultContext = 1
@@ -1198,7 +1216,8 @@ BEGIN
 		INNER JOIN Cache_ParentAccounts cp ON b.IdAccountGroup = cp.IdAccountGroup
 			AND b.IdAccount = cp.IdAccount
 		LEFT JOIN dbo.Configuration_RedisClients cr WITH (NOLOCK) ON cr.IdWebsite = cp.ClientIdWebSite
-		WHERE a.IdNotificationType = @IdNotificationType
+				WHERE a.IdNotificationType = @IdNotificationType
+
 			AND a.ProcessStatus = (
 				SELECT IdEmailProcessStatus
 				FROM Configuration_EmailProcessStatus
@@ -1229,6 +1248,9 @@ BEGIN
 			,Comments VARCHAR(MAX)
 			,IdNotificationEmail INT
 			,PropertyWebsiteLink VARCHAR(500)
+			,ListingAddress VARCHAR(200)
+			,ClickHere VARCHAR(500)
+			,UpdatePropertyWebsite  NVARCHAR(500)
 			)
 
 		INSERT INTO @NotificationType_53 (
@@ -1243,6 +1265,9 @@ BEGIN
 			,Comments
 			,IdNotificationEmail
 			,PropertyWebsiteLink
+			,ListingAddress
+			,ClickHere
+			,UpdatePropertyWebsite
 			)
 		SELECT AgentName = LTRIM(RTRIM(ISNULL(b.FirstName + ' ' + b.LastName, '')))
 			,b.Email AS AgentEmail
@@ -1255,6 +1280,9 @@ BEGIN
 			,a.Comments
 			,a.IdNotificationEmail
 			,'https://' + ISNULL(P.DedicatedDomain, P.InitialDedicatedDomain)
+			,ListingAddress = ( SELECT TOP 1  ListingAddress FROM PropertyWebsiteRequest pr WHERE pr.IdListing = P.IdListing  ORDER BY DateCreated DESC)
+			,'https://cityhomes.com/agent-products'
+			,'https://cityhomes.crm.gabriels.net/ListingDetail/'+ p.IdListing +'?action=updatePropertyWebsite'
 		FROM Queue_EmailNotification a
 		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
 			AND b.DefaultContext = 1
@@ -1304,6 +1332,8 @@ BEGIN
 			,Address1 NVARCHAR(500)
 			,Address2 NVARCHAR(500)
 			,AgentName NVARCHAR(500)
+			,ClickHere  NVARCHAR(500)
+			,PropertyWebsiteMontlyCharge INT
 			)
 
 		INSERT INTO @NotificationType_16 (
@@ -1324,6 +1354,8 @@ BEGIN
 			,Address1
 			,Address2
 			,AgentName
+			,ClickHere
+			,PropertyWebsiteMontlyCharge
 			)
 		SELECT AgentFirstName = dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentName')
 			,AgentEmail = dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentEmail')
@@ -1342,6 +1374,8 @@ BEGIN
 			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentAddress1')
 			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentAddress2')
 			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentFullName')
+			,'https://cityhomes.com/agent-products'
+			,5
 		FROM Queue_EmailNotification a
 		WHERE a.IdNotificationType = @IdNotificationType
 			AND a.ProcessStatus = (
@@ -1357,6 +1391,161 @@ BEGIN
 
 		SELECT *
 		FROM @NotificationType_16
+	END
+	
+	IF @IdNotificationType = 55
+	BEGIN
+		DECLARE @NotificationType_55 TABLE (
+			AgentName VARCHAR(500)
+			,AgentEmail VARCHAR(100)
+			,IdAgent VARCHAR(100)
+			,AgentProfilePicture VARCHAR(500)
+			,TemplateHeaderLogo VARCHAR(500)
+			,TemplateHeaderLogoDark VARCHAR(500)
+			,IdNotificationType INT
+			,IdAccountGroup INT
+			,IdAccount INT
+			,NotificationData VARCHAR(MAX)
+			,Comments VARCHAR(MAX)
+			,IdNotificationEmail INT
+			,AgentProfileUpdate VARCHAR(500)
+			,ClickHere NVARCHAR(500)
+			)
+
+		INSERT INTO @NotificationType_55 (
+			AgentName
+			,AgentEmail
+			,IdAgent
+			,AgentProfilePicture
+			,TemplateHeaderLogo
+			,TemplateHeaderLogoDark
+			,IdNotificationType
+			,IdAccountGroup
+			,IdAccount
+			,NotificationData
+			,Comments
+			,IdNotificationEmail
+			,AgentProfileUpdate
+			,ClickHere
+			)
+		SELECT ISNULL(a.FirstName, '') + ' ' + ISNULL(a.LastName, '') AS AgentName
+			,a.Email
+			,a.IdAgent
+			,CASE 
+				WHEN ISNULL(p.ProfileRoundelImageUrl,'')<>''
+					THEN ISNULL(p.ProfileRoundelImageUrl, '')
+				ELSE p.ProfileImageUrl
+				END AgentProfilePicture
+			,c.TemplateHeaderLogo
+			,TemplateHeaderLogoDark = REPLACE(c.TemplateHeaderLogo, '/bright/', '/dark/')
+			,IdNotificationType
+			,a.IdAccountGroup
+			,dbo.udf_CRM_GetPrimaryAccount(a.idaccountgroup, a.idaccount) AS IdAccount
+			,'{}'
+			,b.Comments
+			,IdNotificationEmail
+			,'https://cityhomes.crm.gabriels.net/dashboardpage?action=updateProfile'			
+			,'https://cityhomes.com/agent-products'
+		FROM vw_AppUser_AppUserContexts a WITH (NOLOCK)
+		INNER JOIN Queue_EmailNotification b WITH (NOLOCK) ON b.IdAppuser = a.IdAppUser		
+		INNER JOIN Configuration_Feature c ON a.IdAccountGroup = c.IdAccountGroup
+			AND (
+				dbo.udf_CRM_GetPrimaryAccount(a.idaccountgroup, a.idaccount) = c.IdAccount
+				OR c.IdAccount = 0
+				)
+		LEFT JOIN AppUser_ProfileInfo p WITH (NOLOCK) ON p.IdAppUser = a.IdAppUser
+		WHERE a.ActiveContext = 1			
+			AND Active = 'Y'
+			AND IdNotificationType = @IdNotificationType
+			AND b.ProcessStatus = (
+				SELECT IdEmailProcessStatus
+				FROM Configuration_EmailProcessStatus
+				WHERE [NAME] = 'ReadyToProcess'
+				)
+
+		UPDATE a
+		SET a.ProcessStatus = 2
+		FROM Queue_EmailNotification a
+		INNER JOIN @NotificationType_55 b ON a.IdNotificationEmail = b.IdNotificationEmail
+
+		SELECT *
+		FROM @NotificationType_55
+
+	END
+	
+	IF @IdNotificationType = 56
+	BEGIN
+		DECLARE @NotificationType_56 TABLE (
+			AgentName VARCHAR(500)
+			,AgentEmail VARCHAR(100)
+			,IdAgent VARCHAR(100)			
+			,TemplateHeaderLogo VARCHAR(500)
+			,TemplateHeaderLogoDark VARCHAR(500)
+			,IdNotificationType INT
+			,IdAccountGroup INT
+			,IdAccount INT
+			,NotificationData VARCHAR(MAX)
+			,IdNotificationEmail INT
+			,IdListing VARCHAR(200)
+			,ListingAddress VARCHAR(200)
+			,ClickHere NVARCHAR(500)
+			)
+
+		INSERT INTO @NotificationType_56 (
+			AgentName
+			,AgentEmail
+			,IdAgent
+			,TemplateHeaderLogo
+			,TemplateHeaderLogoDark
+			,IdNotificationType
+			,IdAccountGroup
+			,IdAccount
+			,NotificationData
+			,IdNotificationEmail
+			,IdListing
+			,ListingAddress
+			,ClickHere
+			)
+		SELECT DISTINCT ISNULL(TRIM(a.FirstName), '') + ' ' + ISNULL(TRIM(a.LastName), '') AS AgentName
+			,a.Email
+			,a.IdAgent			
+			,c.TemplateHeaderLogo
+			,TemplateHeaderLogoDark = REPLACE(c.TemplateHeaderLogo, '/bright/', '/dark/')
+			,b.IdNotificationType
+			,a.IdAccountGroup
+			,dbo.udf_CRM_GetPrimaryAccount(a.idaccountgroup, a.idaccount) AS IdAccount
+			,'{}'			
+			,b.IdNotificationEmail
+			,pw.IdListing
+			,(SELECT TOP 1  ListingAddress FROM PropertyWebsiteRequest pr WHERE pr.IdListing = Pw.IdListing  ORDER BY DateCreated DESC)
+			,'https://cityhomes.com/agent-products'
+		FROM vw_AppUser_AppUserContexts a WITH (NOLOCK)
+		INNER JOIN Queue_EmailNotification b WITH (NOLOCK) ON b.IdAppuser = a.IdAppUser
+	    INNER JOIN Payments_Logs P ON P.IdAppuser= a.IdAppUser
+		INNER JOIN PropertyWebsiteRequest pw WITH (NOLOCK) ON pw.IdAppUser = a.IdAppUser  
+           AND pw.IdListing = p.IdListing  AND b.Comments=p.IdListing
+		INNER JOIN Configuration_Feature c ON a.IdAccountGroup = c.IdAccountGroup
+			AND (
+				dbo.udf_CRM_GetPrimaryAccount(a.idaccountgroup, a.idaccount) = c.IdAccount
+				OR c.IdAccount = 0
+				)		
+		WHERE a.ActiveContext = 1			
+			AND Active = 'Y'			
+			AND b.IdNotificationType = @IdNotificationType
+			AND b.ProcessStatus = (
+				SELECT IdEmailProcessStatus
+				FROM Configuration_EmailProcessStatus
+				WHERE [NAME] = 'ReadyToProcess'
+				)
+
+		UPDATE a
+		SET a.ProcessStatus = 2
+		FROM Queue_EmailNotification a
+		INNER JOIN @NotificationType_56 b ON a.IdNotificationEmail = b.IdNotificationEmail
+
+		SELECT *
+		FROM @NotificationType_56
+
 	END
 END
 GO

@@ -1032,7 +1032,7 @@ namespace LeadManagement.ajax
 						ActionParameters.GetString("Name"),
 						ActionParameters.GetString("Email"),
 						ActionParameters.GetString("Password")?.Trim(),
-						ActionParameters.GetString("Phone"),
+						ActionParameters.GetString("PhoneNumber"),
 						serviceAreas: (List<ServiceArea>)LeadManagementHelper.Deserialize(
 							ActionParameters.GetString("ServiceArea", "[]"), typeof(List<ServiceArea>)));
 
@@ -1074,9 +1074,15 @@ namespace LeadManagement.ajax
 						return new ProcessActionResult
 						{
 							Status = false,
-							Message = "Message has not been sent! This is not the first time when you're closing this modal."
+							Message =
+								"Message has not been sent! This is not the first time when you're closing this modal."
 						};
 					}
+
+					// if the DoNotResendVerificationEmail field was set as true in the DB
+					// we need to force update the user's profile data
+					DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
+					DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
 
 					var notificationSent = await AccountBL.SendDataLinkNotCompletedNotification(currentUser);
 					return new ProcessActionResult

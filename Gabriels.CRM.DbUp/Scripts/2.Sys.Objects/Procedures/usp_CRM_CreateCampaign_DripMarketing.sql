@@ -61,15 +61,8 @@ BEGIN
 		,@IdAccount INT = NULL
 		,@IdAppUser INT
 		,@Comments NVARCHAR(MAX)
-
-	-------------------------------------------------------------------------------------------------------
-	-- Clean StartDate
-	-------------------------------------------------------------------------------------------------------
-	IF @StartDate IS NULL
-		OR DATEDIFF(D, @StartDate, GETDATE()) > 0
-	BEGIN
-		SET @StartDate = CONVERT(DATE, GETDATE())
-	END
+		,@IsCityHomePurchaseEvent BIT = 0
+		,@CityHomePurchaseDateIsLeafYear BIT = 0
 
 	-------------------------------------------------------------------------------------------------------
 	-- Environment Specific Variables
@@ -87,6 +80,70 @@ BEGIN
 		,@IdAppUser = IdAppUser
 	FROM dbo.vw_AppUser_AppUserContexts
 	WHERE IdAppUserContext = @IdAppUserContext
+
+	-------------------------------------------------------------------------------------------------------
+	-- Get CityHome Home Purchase or Rent/Lease workflow 
+	-------------------------------------------------------------------------------------------------------
+	IF @IdAccountGroup = 680
+		AND EXISTS (
+			SELECT TOP 1 1
+			FROM DripMarketingWorkflow
+			WHERE NAME = 'Home Purchase or Rent/Lease'
+				AND IdAccountGroup = 680
+				AND [Status] = 10
+				AND IdDripMarketingWorkflow = @IdDripMarketingWorkflow
+			)
+	BEGIN
+		SET @IsCityHomePurchaseEvent = 1
+	END
+
+	-------------------------------------------------------------------------------------------------------
+	-- Getting Leaf Year Info and Home Purchase or Rent/Lease workflow  Date
+	-------------------------------------------------------------------------------------------------------
+	IF @IdAccountGroup = 680
+		AND @IsCityHomePurchaseEvent = 1
+		AND DATEPART(MM, @StartDate) = 2
+		AND DATEPART(DD, @StartDate) = 29
+	BEGIN
+		SET @CityHomePurchaseDateIsLeafYear = 1
+	END
+
+	IF @IdAccountGroup = 680
+		AND @IsCityHomePurchaseEvent = 1
+		AND @CityHomePurchaseDateIsLeafYear = 0
+		AND CONVERT(DATE, GETDATE()) > CONVERT(DATE, @StartDate)
+	BEGIN
+		SET @StartDate = CONVERT(VARCHAR, DATEPART(YY, GETDATE())) + '-' + CONVERT(VARCHAR, DATEPART(MM, @StartDate)) + '-' + CONVERT(VARCHAR, DATEPART(DD, @StartDate))
+	END
+
+	-------------------------------------------------------------------------------------------------------
+	-- Handle Leaf Year Date, take 28/02 instead of 29/02
+	-------------------------------------------------------------------------------------------------------
+	IF @IdAccountGroup = 680
+		AND @CityHomePurchaseDateIsLeafYear = 1
+		AND @IsCityHomePurchaseEvent = 1
+	BEGIN
+		IF CONVERT(DATE, @StartDate) >= CONVERT(DATE, GETDATE())
+		BEGIN
+			SET @StartDate = DATEADD(DD, - 1, @StartDate)
+		END
+		ELSE IF CONVERT(DATE, @StartDate) < CONVERT(DATE, GETDATE())
+		BEGIN
+			SET @StartDate = CONVERT(VARCHAR, DATEPART(YY, GETDATE())) + '-' + CONVERT(VARCHAR, DATEPART(MM, @StartDate)) + '-' + CONVERT(VARCHAR, DATEPART(DD, DATEADD(DD, - 1, @StartDate)))
+		END
+	END
+
+	-------------------------------------------------------------------------------------------------------
+	-- Clean StartDate
+	-------------------------------------------------------------------------------------------------------
+	IF @IsCityHomePurchaseEvent = 0
+	BEGIN
+		IF @StartDate IS NULL
+			OR DATEDIFF(D, @StartDate, GETDATE()) > 0
+		BEGIN
+			SET @StartDate = CONVERT(DATE, GETDATE())
+		END
+	END
 
 	-------------------------------------------------------------------------------------------------------
 	-- Get Basic Details
@@ -253,6 +310,7 @@ BEGIN
 			,b.Email_Body
 			,b.Email_From
 			,b.Email_BCC
+			,CONVERT(VARCHAR, DATEPART(YY, DATEADD(D, DelayInDays, CONVERT(DATE, @StartDate)))) + '-' + CONVERT(VARCHAR, DATEPART(MM, @StartDate)) + '-' + CONVERT(VARCHAR, DATEPART(DD, @StartDate)) AS CityHomePurchaseDate
 		INTO #EmailEvents
 		FROM DripMarketingWorkflow a WITH (NOLOCK)
 		INNER JOIN DripMarketingWorkflowTask b WITH (NOLOCK) ON a.IdDripMarketingWorkflow = b.IdDripMarketingWorkflow
@@ -334,6 +392,9 @@ BEGIN
 				@DripScheduledDateTime = CASE 
 					WHEN A.FixedDate = 'Y'
 						THEN CONVERT(DATETIME, CONVERT(VARCHAR(10), A.ScheduledDate, 126) + ' 09:00:00')
+					WHEN @IdAccountGroup = 680
+						AND @IsCityHomePurchaseEvent = 1
+						THEN CONVERT(DATETIME, CONVERT(VARCHAR, CityHomePurchaseDate) + ' 09:00:00')
 					ELSE DATEADD(D, a.DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, @StartDate) + ' 09:00:00'))
 					END
 				,@DripIdDripMarketingWorkflowTask = a.IdDripMarketingWorkflowTask
@@ -375,6 +436,7 @@ BEGIN
 			,b.ScheduledDate
 			,b.CalendarEvent_Title
 			,b.CalendarEvent_Description
+			,CONVERT(VARCHAR, DATEPART(YY, DATEADD(D, DelayInDays, CONVERT(DATE, @StartDate)))) + '-' + CONVERT(VARCHAR, DATEPART(MM, @StartDate)) + '-' + CONVERT(VARCHAR, DATEPART(DD, @StartDate)) AS CityHomePurchaseDate
 		INTO #CalendarEvents
 		FROM DripMarketingWorkflow a WITH (NOLOCK)
 		INNER JOIN DripMarketingWorkflowTask b WITH (NOLOCK) ON a.IdDripMarketingWorkflow = b.IdDripMarketingWorkflow
@@ -407,11 +469,17 @@ BEGIN
 				,@CalStartDate = CASE 
 					WHEN FixedDate = 'Y'
 						THEN CONVERT(DATETIME, CONVERT(VARCHAR(10), ScheduledDate, 126) + ' 09:00:00')
+					WHEN @IsCityHomePurchaseEvent = 1
+						AND @IdAccountGroup = 680
+						THEN CONVERT(DATETIME, CONVERT(VARCHAR, CityHomePurchaseDate) + ' 09:00:00')
 					ELSE DATEADD(D, DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, @StartDate) + ' 09:00:00'))
 					END
 				,@CalEndDate = CASE 
 					WHEN FixedDate = 'Y'
 						THEN CONVERT(DATETIME, CONVERT(VARCHAR(10), ScheduledDate, 126) + ' 09:30:00')
+					WHEN @IsCityHomePurchaseEvent = 1
+						AND @IdAccountGroup = 680
+						THEN CONVERT(DATETIME, CONVERT(VARCHAR, CityHomePurchaseDate) + ' 09:30:00')
 					ELSE DATEADD(D, DelayInDays, CONVERT(DATETIME, CONVERT(VARCHAR, @StartDate) + ' 09:30:00'))
 					END
 				,@CalIsPrivate = 'N'
@@ -444,7 +512,6 @@ BEGIN
 
 	COMMIT TRAN
 END
-
 GO
 
 GRANT EXEC

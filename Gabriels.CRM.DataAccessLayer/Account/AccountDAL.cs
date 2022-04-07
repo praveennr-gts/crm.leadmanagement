@@ -517,11 +517,12 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			return await QueryFirstOrDefaultAsync<AgentInfo>("usp_CRM_GetAgentByIdMLSOrEmail", new { IdMLS = idMLS, Email = email });
 		}
 
-		public async Task<bool> CloseDataLinkModal(int idAppUser)
+		public async Task<bool> CloseDataLinkModal(int idAppUser, bool closeDataLinkModal)
 		{
 			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_UpdateAppUser_CloseDataLinkModal", new
 			{
-				IdAppUser = idAppUser
+				IdAppUser = idAppUser,
+				CloseDataLinkModal = closeDataLinkModal
 			});
 		}
 

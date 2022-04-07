@@ -236,7 +236,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			    Convert.ToBoolean(user.Configuration.Current["enableSesVerification"]))
 			{
 				var myActiveSubscriptions = await _userBL.GetMyActiveSubscriptionsAsync();
-				var fullVelocitySubscription = myActiveSubscriptions.Select(
+				var fullVelocitySubscription = myActiveSubscriptions.Where(
 						activeSubscription => activeSubscription.IdPaymentType == (int) PaymentType.FullVelocity)
 					.ToList().Any(); 
 				if (!fullVelocitySubscription)
@@ -1035,9 +1035,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return emailSent;
 		}
 
-		public async Task<bool> CloseDataLinkModal(ApplicationUser appUser)
+		public async Task<bool> CloseDataLinkModal(ApplicationUser appUser, bool closeDataLinkModal = true)
 		{
-			return await _accountDAL.CloseDataLinkModal(appUser.IdAppUser);
+			return await _accountDAL.CloseDataLinkModal(appUser.IdAppUser, closeDataLinkModal);
 		}
 
 		public async Task<bool> UpdateDataLinkForRegisteredUser(int idAppUser, string idAgent, 

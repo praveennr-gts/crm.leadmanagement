@@ -155,7 +155,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<bool> SendDataLinkNotCompletedNotification(ApplicationUser appUser);
 
-		Task<bool> CloseDataLinkModal(ApplicationUser appUser);
+		Task<bool> CloseDataLinkModal(ApplicationUser appUser, bool closeDataLinkModal = true);
 
 		Task<bool> UpdateDataLinkForRegisteredUser(int idAppUser, string idAgent, 
 			int idAccountGroup, int idAccount);

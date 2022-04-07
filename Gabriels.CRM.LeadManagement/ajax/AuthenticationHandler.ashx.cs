@@ -3,6 +3,7 @@ using Gabriels.CRM.BusinessLayer.Account.AdminTool;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Users;
+using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Web;
 using Gabriels.CRM.LeadManagement;
@@ -40,6 +41,7 @@ namespace LeadManagement.ajax
 		public IAdminToolBL AdminToolBL { get; set; }
 		public IUserBL UserBL { get; set; }
 		public IWebRequester WebRequester { get; set; }
+		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -268,10 +270,10 @@ namespace LeadManagement.ajax
 						return null;
 					}
 
-					var notificationSent = false;
-					if (user.IdAppUser > 0)
+					if (user.IdAppUser > 0 && !user.IsDataLinkCompleted)
 					{
-						notificationSent = await AccountBL.SendEmailConfirmationNotification(user);
+						await AccountBL.CloseDataLinkModal(user, false);
+						var notificationSent = await AccountBL.SendEmailConfirmationNotification(user);
 					}
 
 					HttpContext.Current.Response.Redirect(
@@ -341,14 +343,8 @@ namespace LeadManagement.ajax
 						return null;
 					}
 					
-					var verified = await UserBL.MarkPrimaryEmailAsVerified(user.CurrentContext.IdAppUserContext);
-					if (!verified)
-					{
-						await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
-							{{"error","Email was not verified!"}}, ViewName.Dashboard);
-						return null;
-					}
-
+					await UserBL.MarkPrimaryEmailAsVerified(user.CurrentContext.IdAppUserContext);
+					
 					HttpContext.Current.Response.Redirect($"{AuthenticationManager.DefaultEmailConfirmationPage}",
 						true);
 
@@ -388,6 +384,9 @@ namespace LeadManagement.ajax
 					await AccountBL.UpdateDataLinkForRegisteredUser(currentUser.IdAppUser, user.IdAgent,
 						user.IdAccountGroup, user.IdAccount);
 				}
+
+				DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
+				DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
 
 				return new ProcessActionResult
 				{

@@ -1,4 +1,4 @@
-﻿using Gabriels.CRM.ApplicationService.Utilities;
+﻿using Gabriels.CRM.Common.Utilities;
 using System;
 using System.Net;
 using System.Net.Http;

@@ -57,22 +57,22 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		public async Task<IEnumerable<DeletedContactInfo>> GetBulkContactsByIdContactAsync(
 			IEnumerable<IntValueInfo> idContacts)
 		{
-			return await QueryAsync<DeletedContactInfo>("usp_CRM_GetBulkContactsByIdContact",
-				new
-				{
-					IdContact = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
-						TVPColumnDefinition.IntType)
-				});
+			return await QueryAsync<DeletedContactInfo>("usp_CRM_GetBulkContactsByIdContact", new
+			{
+				IdContact = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(
+					TVPType.Int, TVPColumnDefinition.IntType)
+			});
 		}
 
 		public async Task<ContactInfo> GetContactByIdLeadAsync(int idLead, int idAppUserContext = 0,
 			bool isAdminMode = false)
 		{
 			return await GetContactAsync("usp_CRM_GetContactByIdLead", new
-				{
-					idLead = idLead, IdAppUserContext = idAppUserContext, IsAdminMode = isAdminMode
-				},
-				isAdminMode: isAdminMode);
+			{
+				idLead = idLead,
+				IdAppUserContext = idAppUserContext,
+				IsAdminMode = isAdminMode
+			}, isAdminMode: isAdminMode);
 		}
 
 		public async Task<int> UpdateContactExternalSyncId(int idContact, string externalSyncId, int syncProviderType)
@@ -85,14 +85,15 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		public async Task<int> DeleteContactExternalSyncId(int idContact, int syncProviderType, string externalSyncId = null)
+		public async Task<int> DeleteContactExternalSyncId(int idContact, int syncProviderType,
+			string externalSyncId = null)
 		{
-			return await ExecuteAsync("usp_CRM_DeleteContactExternalSyncId",new
-				{
-					IdContact = idContact,
-					ExternalSyncId = externalSyncId,
-					SyncProviderType = syncProviderType
-				});
+			return await ExecuteAsync("usp_CRM_DeleteContactExternalSyncId", new
+			{
+				IdContact = idContact,
+				ExternalSyncId = externalSyncId,
+				SyncProviderType = syncProviderType
+			});
 		}
 
 		public async Task<int> BulkDeleteContactsExternalSyncId(IEnumerable<IntValueInfo> idContacts,

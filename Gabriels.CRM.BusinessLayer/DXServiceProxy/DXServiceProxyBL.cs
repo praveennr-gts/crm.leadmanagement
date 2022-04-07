@@ -132,7 +132,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		}
 
 		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameAsync(string term, List<int> regionLevels,
-			bool useClientIdWebsite, int maxResults = 50)
+			bool useClientIdWebsite, int maxResults = 50, bool suggestFullName = true)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
 			var idWebsite = (useClientIdWebsite
@@ -158,7 +158,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 					return new List<LocationSuggestResult>();
 				}
 
-				return GetLocationsSuggestResultFromRenoRegionAsync(response.Result);
+				return GetLocationsSuggestResultFromRenoRegionAsync(response.Result, suggestFullName);
 			}
 			catch (Exception ex)
 			{
@@ -266,10 +266,10 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			}
 		}
 
-		public IEnumerable<LocationSuggestResult> GetLocationsSuggestResultFromRenoRegionAsync(IEnumerable<RenoRegion> regions)
+		public IEnumerable<LocationSuggestResult> GetLocationsSuggestResultFromRenoRegionAsync(IEnumerable<RenoRegion> regions, bool suggestFullName = true)
 		{
 			return (from region in regions.Where(r => r != null)
-					let location = GetLocationFromRegion(region)
+					let location = GetLocationFromRegion(region, suggestFullName)
 					select new LocationSuggestResult
 					{
 						SuggestFull = location.Item2,
@@ -285,7 +285,8 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 					}).ToList();
 		}
 
-		public async Task<IEnumerable<LocationSuggestResult>> GetLocationSuggestResultAsync(string keyword, bool suggestWithCount, string levels, bool useClientIdWebsite = false)
+		public async Task<IEnumerable<LocationSuggestResult>> GetLocationSuggestResultAsync(string keyword,
+			bool suggestWithCount, string levels, bool useClientIdWebsite = false)
 		{
 			var regionLevels = new List<int>();
 			if (!string.IsNullOrEmpty(levels))
@@ -303,15 +304,25 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				});
 			}
 
-			return regionLevels.Contains((int)RegionLevels.Zip) &&
-						  UsZipRegex.IsMatch(keyword)
+			return regionLevels.Contains((int) RegionLevels.Zip) &&
+			       UsZipRegex.IsMatch(keyword)
 				? await GetRegionsByZipAsync(keyword, useClientIdWebsite)
 				: suggestWithCount
 					? await GetRegionsByNameWithCountAsync(keyword, regionLevels, useClientIdWebsite)
 					: await GetRegionsByNameAsync(keyword, regionLevels, useClientIdWebsite);
 		}
 
-		private static Tuple<string, string> GetLocationFromRegion(RenoRegion region)
+		public async Task<IEnumerable<LocationSuggestResult>> GetPrimaryServiceArea(string keyword,
+			bool suggestWithCount = false, bool useClientIdWebsite = false)
+		{
+			var regionLevels = new List<int> {(int) RegionLevels.County};
+
+			return suggestWithCount
+				? await GetRegionsByNameWithCountAsync(keyword, regionLevels, useClientIdWebsite)
+				: await GetRegionsByNameAsync(keyword, regionLevels, useClientIdWebsite, suggestFullName: false);
+		}
+
+		private static Tuple<string, string> GetLocationFromRegion(RenoRegion region, bool suggestFullName = true)
 		{
 			var locationIdRegionsFull = region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Zip))
 				? region.Name
@@ -319,22 +330,22 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var locationName = region.Name;
 
 			if (region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Neighborhood)) ||
-				region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Zip)))
+			    region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Zip)))
 			{
-				locationIdRegionsFull = region.CityRegionId + "/" + locationIdRegionsFull;
-				locationName = locationName + ", " + region.City;
+				locationIdRegionsFull = $"{region.CityRegionId}/{locationIdRegionsFull}";
+				locationName = suggestFullName ? $"{locationName}, {region.City}" : locationName;
 			}
 
 			if (region.SRLevel > Convert.ToDouble(RegionLevels.State))
 			{
-				locationIdRegionsFull = region.StateRegionId + "/" + locationIdRegionsFull;
-				locationName = locationName + ", " + region.StateAbbreviation;
+				locationIdRegionsFull = $"{region.StateRegionId}/{locationIdRegionsFull}";
+				locationName = suggestFullName ? $"{locationName}, {region.StateAbbreviation}" : locationName;
 			}
 
 			if (region.SRLevel > Convert.ToDouble(RegionLevels.Country))
 			{
-				locationIdRegionsFull = region.CountryRegionId + "/" + locationIdRegionsFull;
-				locationName = locationName + ", " + region.CountryAbbreviation;
+				locationIdRegionsFull = $"{region.CountryRegionId}/{locationIdRegionsFull}";
+				locationName = suggestFullName ? $"{locationName}, {region.CountryAbbreviation}" : locationName;
 			}
 
 			return new Tuple<string, string>(locationIdRegionsFull, locationName);
