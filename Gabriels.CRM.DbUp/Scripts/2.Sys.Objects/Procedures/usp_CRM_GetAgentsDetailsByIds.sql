@@ -158,6 +158,8 @@ BEGIN
 	LEFT JOIN dbo.Configuration_AgentData adc WITH (NOLOCK) ON a.IdWebsite = adc.IdWebsite
 	LEFT JOIN AppUser_Addresses AA WITH (NOLOCK) ON AA.IdAppuser = b.IdAppuser
 	LEFT JOIN #GetAgents GA ON a.IdAgent = GA.IdAgent
+	LEFT JOIN Configuration_PhoneTypes PT ON PT.IdPhoneType=b.PrimaryPhoneType
+	LEFT JOIN Configuration_PhoneTypes SPT ON SPT.IdPhoneType =b.SecondaryPhoneType
 	WHERE (
 			d.IdWebsite = @IdWebsite
 			OR d.ClientIdWebSite = @IdWebsite
