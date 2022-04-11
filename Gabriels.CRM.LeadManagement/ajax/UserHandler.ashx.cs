@@ -96,6 +96,7 @@ namespace LeadManagement.ajax
 		private const string GetMyActiveSubscriptions = "GetMyActiveSubscriptions";
 		private const string RegisterCityHomesUser = "RegisterCityHomesUser";
 
+		private const string GetPrimaryServiceArea = "GetPrimaryServiceArea";
 		private const string SendDataLinkNotCompletedEmail = "SendDataLinkNotCompletedEmail";
 		private const string CloseDataLinkModal = "CloseDataLinkModal";
 		private const string ResendVerificationEmail = "ResendVerificationEmail";
@@ -1052,6 +1053,32 @@ namespace LeadManagement.ajax
 								? "Message has been sent!"
 								: "Message cannot be sent at this time. Please contact tech support!"
 					};
+				}
+
+				case GetPrimaryServiceArea:
+				{
+					try
+					{
+						var searchTerm = ActionParameters.GetString("searchTerm") ?? string.Empty;
+						var suggestWithCount = ActionParameters.GetBoolOrNull("suggestWithCount") ?? false;
+						var useClientIdWebsite = ActionParameters.GetBoolOrNull("useClientIdWebsite") ?? false;
+
+						var regions = await DxServiceProxyBL.GetPrimaryServiceArea(searchTerm, suggestWithCount, useClientIdWebsite);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = regions
+						};
+					}
+					catch (Exception ex)
+					{
+						return new ProcessActionResult()
+						{
+							Message = ex.Message,
+							Status = false
+						};
+					}
 				}
 
 				case SendDataLinkNotCompletedEmail:
