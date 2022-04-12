@@ -107,12 +107,17 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		Task<int> MarkUncollectibleSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate);
 
 		Task<CampaignEmailLimitsInfo> GetCampaignEmailLimitsAsync(int idAppUserContext);
+
 		Task<IEnumerable<RegistrationCityInfo>> GetRegisterUserCitiesAsync();
 
 		Task<IEnumerable<ConfigPaymentTypeInfo>> GetPaymentTypesAsync();
+
 		Task<ListingEnhancementConfigurationInfo> GetListingEnhancementConfigurationAsync(int idWebsite);
 
 		Task<IEnumerable<int>> GetActiveIdWebsitesAsync();
+
 		Task<bool> CheckConfigurationFeatureByIdWebsiteAsync(int idWebsite, string key);
+
+		Task<IEnumerable<PhoneTypeInfo>> GetPhoneTypesAsync();
 	}
 }

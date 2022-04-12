@@ -290,9 +290,9 @@ BEGIN
 			ELSE b.AgentPhoneOffice
 			END
 		,AgentPhoneMobile = CASE 
-			WHEN ISNULL(ap.ContactMobile, '') = ''
+			WHEN ISNULL(ap.PrimaryPhone, '') = ''
 				THEN CAT.AgentPhoneMobile
-			ELSE ap.ContactMobile
+			ELSE ap.PrimaryPhone
 			END
 		,AgentPhoto = CASE 
 			WHEN b.IdAgent IS NULL

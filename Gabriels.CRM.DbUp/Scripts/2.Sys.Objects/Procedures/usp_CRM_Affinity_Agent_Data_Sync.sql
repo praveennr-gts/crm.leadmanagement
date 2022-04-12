@@ -20,7 +20,7 @@ BEGIN
 		,A.LinkedInUrl = ISNULL(A.LinkedInUrl, D.LinkedInUrl)
 		,A.InstagramUrl = ISNULL(A.InstagramUrl, D.InstagramUrl)
 		,A.ContactEmail = ISNULL(A.ContactEmail, D.PrimaryContactEmail)
-		,A.ContactMobile = ISNULL(A.ContactMobile, C.AgentPhonePrimary)
+		,A.PrimaryPhone = ISNULL(A.PrimaryPhone, C.AgentPhonePrimary)
 		,A.AgentTitle = ISNULL(A.AgentTitle, C.AgentTitle)
 		,A.AgentLogo = ISNULL(A.AgentLogo, D.AgentLogo)
 		,A.Bio = ISNULL(A.Bio, D.AgentProfile)
@@ -84,42 +84,6 @@ BEGIN
 			OR ISNULL(B.AgentAddressCity, '') <> ''
 			OR ISNULL(B.AgentAddressNeighborhood, '') <> ''
 			OR ISNULL(B.AgentAddressZip, '') <> ''
-			)
-		AND A.IdAgent = ISNULL(@IdAgent, A.IdAgent)
-
-	UPDATE A
-	SET A.OfficePhone = ISNULL(A.OfficePhone, D.AgentPhoneOffice)
-		,A.HomePhone = ISNULL(A.HomePhone, D.AgentPhoneHome)
-		,A.Fax = ISNULL(A.Fax, D.AgentFax)
-	FROM AppUser_Phones A
-	INNER JOIN vw_AppUser_AppUserContexts B ON A.IdAppUser = B.IdAppUser
-	INNER JOIN Cache_Agent C ON B.IdAgent = C.IdAgent
-		AND B.IdAccountGroup = C.IdAccountGroup
-	LEFT JOIN Cache_Agent_ContactInfo D ON C.IdAgent = D.IdAgent
-		AND C.IdAccountGroup = D.IdAccountGroup
-	WHERE B.IdAccountGroup = @IdAccountGroup
-		AND B.IdAgent = ISNULL(@IdAgent, B.IdAgent)
-
-	INSERT INTO AppUser_Phones (
-		IdAppuser
-		,OfficePhone
-		,HomePhone
-		,Fax
-		)
-	SELECT A.IdAppUser
-		,B.AgentPhoneOffice
-		,B.AgentPhoneHome
-		,B.AgentFax
-	FROM vw_AppUser_AppUserContexts A
-	INNER JOIN Cache_Agent_ContactInfo B ON A.IdAgent = B.IdAgent
-		AND B.IdAccountGroup = A.IdAccountGroup
-	LEFT JOIN AppUser_Phones C ON A.IdAppUser = C.IdAppUser
-	WHERE A.IdAccountGroup = @IdAccountGroup
-		AND C.IdAppUser IS NULL
-		AND (
-			ISNULL(B.AgentPhoneOffice, '') <> ''
-			OR ISNULL(B.AgentPhoneHome, '') <> ''
-			OR ISNULL(B.AgentFax, '') <> ''
 			)
 		AND A.IdAgent = ISNULL(@IdAgent, A.IdAgent)
 

@@ -90,18 +90,18 @@ BEGIN
 	-----------------------------------------------------------------
 	-- Get SMS Notification Phone Number
 	-----------------------------------------------------------------
-	DECLARE @ContactMobile VARCHAR(500)
+	DECLARE @PrimaryPhone VARCHAR(500)
 
 	IF @IdAgent = ''
-		SELECT @ContactMobile = ISNULL(ContactMobile, '')
+		SELECT @PrimaryPhone = ISNULL(PrimaryPhone, '')
 		FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAgent = @IdAdminUser
 			AND IdNotificationPreference & 2 = 2
 	ELSE
-		SELECT @ContactMobile = CASE 
-							WHEN IdNotificationPreference & 2 = 2 AND ISNULL(ContactMobile,'')<>''
-								THEN ContactMobile
+		SELECT @PrimaryPhone = CASE 
+							WHEN IdNotificationPreference & 2 = 2 AND ISNULL(PrimaryPhone,'')<>''
+								THEN PrimaryPhone
 							WHEN IdNotificationPreference & 2 = 2 AND ISNULL(ca.AgentPhoneMobile,'')<>''
 								THEN ca.AgentPhoneMobile
 							WHEN IdNotificationPreference & 2 = 2 AND ISNULL(ca.AgentPhonePrimary,'')<>''
@@ -128,9 +128,9 @@ BEGIN
 	IF @IdAgent = ''
 		SET @IsManager = 1
 
-	SELECT @ContactMobile = CASE 
+	SELECT @PrimaryPhone = CASE 
 				WHEN IdNotificationPreference & 2 = 2
-					THEN ISNULL(ContactMobile, '')
+					THEN ISNULL(PrimaryPhone, '')
 				ELSE ''
 				END
 		FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
@@ -152,9 +152,9 @@ BEGIN
 	IF @IdAgent = ''
 		SET @IsManager = 1
 
-	SELECT @ContactMobile = CASE 
+	SELECT @PrimaryPhone = CASE 
 				WHEN IdNotificationPreference & 2 = 2
-					THEN ISNULL(ContactMobile, '')
+					THEN ISNULL(PrimaryPhone, '')
 				ELSE ''
 				END
 		FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
@@ -393,7 +393,7 @@ BEGIN
 			EXEC usp_CRM_Redis_AddNotification @IdNotificationEmail
 
 			-- Send SMS Notification
-			IF @ContactMobile <> ''
+			IF @PrimaryPhone <> ''
 			BEGIN
 				DECLARE @ActionUrl AS VARCHAR(2000)
 
@@ -421,7 +421,7 @@ BEGIN
 					,-- IdAccountGroup - int
 					@IdAccount
 					,-- IdAccount - int
-					@ContactMobile
+					@PrimaryPhone
 					,-- ToPhoneNumbers - varchar(max)
 					'[New Lead] ' + ISNULL(b.Firstname, '') + ' ' + ISNULL(b.LastName, '') + ' / ' + ISNULL(c.Email, '') + ' / ' + ISNULL(d.Phone, '')
 					,-- Body - varchar(max)

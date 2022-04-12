@@ -2,7 +2,7 @@
 using Gabriels.CRM.Common.Interceptors.Setup;
 using System.Threading.Tasks;
 
-namespace Gabriels.CRM.BusinessLayer.Account
+namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 {
 	[Intercept(InterceptorService.Security)]
 	[Intercept(InterceptorService.Logging)]

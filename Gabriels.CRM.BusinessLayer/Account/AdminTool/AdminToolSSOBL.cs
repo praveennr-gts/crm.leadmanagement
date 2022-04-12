@@ -1,9 +1,9 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.DataAccessLayer.Account;
+using Gabriels.CRM.DataAccessLayerContracts.Account.AdminTool;
 using System.Threading.Tasks;
 
-namespace Gabriels.CRM.BusinessLayer.Account
+namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 {
 	public class AdminToolSSOBL : BaseBL, IAdminToolSSOBL
 	{

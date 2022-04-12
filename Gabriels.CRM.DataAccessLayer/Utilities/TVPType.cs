@@ -27,6 +27,9 @@
 		public const string ContactListingPreference = "dbo.ContactListingPreferenceTVP";
 		public const string ContactPreference = "dbo.ContactPreferenceTVP";
 		public const string ProfileVideo = "dbo.ProfileVideoTVP";
+		public const string ServiceArea = "dbo.ServiceAreaTVP";
+		public const string Testimonial = "dbo.TestimonialTVP";
+		public const string Press = "dbo.PressTVP";
 		public const string TypeMultimedia = "dbo.typ_Multimedia";
 	}
 }

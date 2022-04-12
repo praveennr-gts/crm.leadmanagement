@@ -3,6 +3,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Users;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Users;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -36,11 +37,10 @@ namespace Gabriels.CRM.BusinessLayer.Users
 			return Mapper.Map<IEnumerable<Payment>>(result);
 		}
 
-		public async Task<ApplicationUser> RegisterCityHomesUserAsync(string name, string email, string password,
-			string phone, string primaryServiceArea)
+		public async Task<ApplicationUser> RegisterCityHomesUserAsync(string name, string email, string password, string phone, IList<ServiceArea> serviceAreas)
 		{
-			var result = await _userDAL.RegisterCityHomesUserAsync(name, email, _md5Hasher.GetHash(password), phone,
-				primaryServiceArea);
+			var serviceAreasInfo = Mapper.Map<List<ServiceAreaInfo>>(serviceAreas);
+			var result = await _userDAL.RegisterCityHomesUserAsync(name, email, _md5Hasher.GetHash(password), phone, serviceAreasInfo);
 			return Mapper.Map<ApplicationUser>(result);
 		}
 

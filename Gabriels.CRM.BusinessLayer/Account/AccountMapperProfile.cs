@@ -20,11 +20,35 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				.ForMember(dst => dst.WebsiteDisplayName, map => map.MapFrom(src => src.WebsiteName));
 
 			CreateMap<ApplicationUserInfo, ApplicationUser>()
-				.ForMember(dst => dst.RecordType, map => map.MapFrom(src => (RecordType) src.RecordType))
+				.ForMember(dst => dst.RecordType, map => map.MapFrom(src => (RecordType)src.RecordType))
 				.ForMember(dst => dst.AppUserName, map => map.MapFrom(src => src.FirstName + " " + src.LastName))
 				.ForMember(dst => dst.Token, map => map.MapFrom(src => src.AuthenticationToken))
 				.ForMember(dst => dst.RegionalIdClientsForListings, map => map.MapFrom(
-					(src, dest, result) => { return src.RegionalIdClientsForListings?.Select(c => c.Value); }));
+					(src, dest, result) => { return src.RegionalIdClientsForListings?.Select(c => c.Value); }))
+				.ForMember(dst => dst.MobilePhone, map => map.MapFrom((src, dest, result) =>
+				{
+					if (!(string.IsNullOrEmpty(src.SecondaryPhone)) && src.SecondaryPhoneType == (int)PhoneTypes.Mobile)
+					{
+						return src.SecondaryPhone;
+					}
+					if (!(string.IsNullOrEmpty(src.PrimaryPhone)) && src.PrimaryPhoneType == (int)PhoneTypes.Mobile)
+					{
+						return src.PrimaryPhone;
+					}
+					return string.Empty;
+				}))
+				.ForMember(dst => dst.OfficePhone, map => map.MapFrom((src, dest, result) =>
+				{
+					if (!(string.IsNullOrEmpty(src.SecondaryPhone)) && src.SecondaryPhoneType == (int)PhoneTypes.Work)
+					{
+						return src.SecondaryPhone;
+					}
+					if (!(string.IsNullOrEmpty(src.PrimaryPhone)) && src.PrimaryPhoneType == (int)PhoneTypes.Work)
+					{
+						return src.PrimaryPhone;
+					}
+					return string.Empty;
+				}));
 
 			CreateMap<AppUserInfo, AppUser>()
 				.ForMember(dst => dst.FirstName, map => map.MapFrom(src =>
@@ -73,11 +97,21 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			CreateMap<ProfileVideoInfo, ProfileVideo>()
 				.ForMember(dst => dst.VideoId, map => map.MapFrom(src => src.IdAppUserProfileVideo));
 
+			CreateMap<ServiceAreaInfo, ServiceArea>().ReverseMap();
+
+			CreateMap<ServiceAreaInfo, ServiceArea>();
+
+			CreateMap<TestimonialInfo, Testimonial>().ReverseMap();
+
+			CreateMap<TestimonialInfo, Testimonial>();
+
+			CreateMap<PressInfo, Press>().ReverseMap();
+
+			CreateMap<PressInfo, Press>();
+
 			CreateMap<OfficeInfo, Office>();
 
 			CreateMap<RegionInfo, Region>();
-
-			CreateMap<AdminToolTokenInfo, AdminToolToken>();
 
 			CreateMap<SalesPipelineInfo, SalesPipeline>();
 

@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_ProcessNotificationEmailByIdNotificationEmail') IS NOT NULL
-	DROP PROCEDURE usp_Utility_ProcessNotificationEmailByIdNotificationEmail
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_ProcessNotificationEmailByIdNotificationEmail]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_ProcessNotificationEmailByIdNotificationEmail]
 	@IdNotificationEmail INT
 AS
 BEGIN
@@ -364,8 +360,8 @@ BEGIN
 				ELSE LTRIM(RTRIM(ISNULL(d.AgentNameFirst, '') + ' ' + ISNULL(d.AgentNameLast, '')))
 				END
 			,AgentPhoneMobile = CASE 
-				WHEN ISNULL(j.ContactMobile, '') <> ''
-					THEN j.ContactMobile
+				WHEN ISNULL(j.PrimaryPhone, '') <> ''
+					THEN j.PrimaryPhone
 				ELSE d.AgentPhoneMobile
 				END
 			,WebsiteUrl = ISNULL(h.WebsiteURL, '#')

@@ -42,15 +42,15 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 			string exchangeSyncExpirationDate, string exchangeSyncRefreshToken, bool? exchangeServerSyncEnabled,
 			string exchangeServerEmail, string exchangeServerLogin, string exchangeServerPassword,
 			string exchangeServer, string leadRoutingEnabled, string instagramUrl, 
-			string primaryEmail, string primaryPhone, string mobilePhone, string websiteName,
+			string primaryEmail, string primaryPhone, string secondaryPhone, int? primaryPhoneType, int? secondaryPhoneType, string websiteName,
 			string profileImageUrl, string profileRoundelImageUrl, decimal? salesGoal, decimal? rentalsGoal,
 			double? salesCommissionGoal, double? rentalsCommissionGoal, bool followUpSMS, bool followUpEmail,
 			bool followUpCalendar, bool includeMyListingInDailyQuickLook, bool authorizeLogInAs,
 			string googleSyncEnabledStartDate, bool? exchangeFolderEnabled,
 			string agentTitle, string agentLogo, string bio, string address1, string address2, string country,
-			string state, string city, string neighborhood, string zip, string officePhone, string homePhone,
-			string fax, string secondaryEmail, IList<ProfileVideoInfo> videosInfo, string youtubeUrl, string vimeoUrl,
-			string pinterestUrl, int? utcOffsetMinutes);
+			string state, string city, string neighborhood, string zip, string secondaryEmail, IList<ProfileVideoInfo> videosInfo,
+			IList<ServiceAreaInfo> serviceAreasInfo, IList<TestimonialInfo> testimonialsInfo, IList<PressInfo> pressInfo,
+			string youtubeUrl, string vimeoUrl, string pinterestUrl, int? utcOffsetMinutes);
 
 		Task SetHelpVisibility(int idAppUser, bool confluenceHelpEnabled);
 
@@ -137,10 +137,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 		Task<AgentInfo> GetAgentByIdMLSOrEmailAsync(string idMLS, string email);
 
 		Task<bool> CloseDataLinkModal(int idAppUser, bool closeDataLinkModal);
-
-		Task<string> GetAppUserPrimaryServiceArea(int idAppUser);
-
-		Task<bool> UpdateAppUserPrimaryServiceArea(int idAppUser, string primaryServiceArea);
 
 		Task<bool> UpdateDataLinkForRegisteredUser(int idAppUser, string idAgent, 
 			int idAccountGroup, int idAccount);

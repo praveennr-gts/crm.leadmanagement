@@ -2,7 +2,7 @@
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Web;
-using Gabriels.CRM.DataAccessLayer.Account;
+using Gabriels.CRM.DataAccessLayerContracts.Account.AdminTool;
 using System.Threading.Tasks;
 using System.Web;
 

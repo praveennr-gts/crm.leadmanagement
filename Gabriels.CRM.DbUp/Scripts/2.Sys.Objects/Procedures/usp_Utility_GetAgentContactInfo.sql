@@ -36,9 +36,9 @@ BEGIN
 		,AgentPhonePrimary = a.AgentPhonePrimary
 		,AgentPhoneOffice = a.AgentPhoneOffice
 		,AgentPhoneMobile = CASE 
-			WHEN ISNULL(b.ContactMobile, '') = ''
+			WHEN ISNULL(b.PrimaryPhone, '') = ''
 				THEN a.AgentPhoneMobile
-			ELSE b.ContactMobile
+			ELSE b.PrimaryPhone
 			END
 		,AgentFax = ISNULL(c.AgentFax, '')
 		,AgentUrl = CASE 
