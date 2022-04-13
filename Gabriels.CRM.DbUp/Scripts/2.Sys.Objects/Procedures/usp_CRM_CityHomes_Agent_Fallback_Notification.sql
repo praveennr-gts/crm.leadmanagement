@@ -143,10 +143,11 @@ BEGIN
 				FROM Configuration_EmailProcessStatus
 				WHERE [NAME] = 'ReadyToProcess'
 				)
-			,Comments = IdListing
-			,IdAppUser = IdAppUser
-		FROM CityHomes_Agent_Fallback_Notification
-		WHERE IdPaymentType = 3
+			,Comments = a.IdListing
+			,IdAppUser = a.IdAppUser
+		FROM CityHomes_Agent_Fallback_Notification a
+		WHERE a.IdPaymentType = 3
+			AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = a.IdAppuser AND NotificationType = 56)
 	END
 END
 GO
