@@ -183,6 +183,9 @@ BEGIN
 			
 	IF @IdAccountGroup = 680	
 		AND @RecordType = 2	
+		AND EXISTS (SELECT TOP 1 1 	
+					FROM NotificationType	
+					WHERE [Description] = 'AgentProfileUpdated')
 	BEGIN	
 		DECLARE @UpdateAgentProfileIdNotificationType INT	
 		SELECT @UpdateAgentProfileIdNotificationType = IdNotificationType	
