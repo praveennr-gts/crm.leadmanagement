@@ -2,7 +2,6 @@
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Account.AdminTool;
 using Gabriels.CRM.BusinessLayer.Contacts;
-using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
@@ -96,7 +95,6 @@ namespace LeadManagement.ajax
 		private const string GetMyActiveSubscriptions = "GetMyActiveSubscriptions";
 		private const string RegisterCityHomesUser = "RegisterCityHomesUser";
 
-		private const string GetPrimaryServiceArea = "GetPrimaryServiceArea";
 		private const string SendDataLinkNotCompletedEmail = "SendDataLinkNotCompletedEmail";
 		private const string CloseDataLinkModal = "CloseDataLinkModal";
 		private const string ResendVerificationEmail = "ResendVerificationEmail";
@@ -112,7 +110,6 @@ namespace LeadManagement.ajax
 		public IMessageCenterBL MessageCenterBL { get; set; }
 		public ISSOUrlProviderBL SSOUrlProviderBL { get; set; }
 		public IUserBL UserBL { get; set; }
-		public IDXServiceProxyBL DxServiceProxyBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -1053,32 +1050,6 @@ namespace LeadManagement.ajax
 								? "Message has been sent!"
 								: "Message cannot be sent at this time. Please contact tech support!"
 					};
-				}
-
-				case GetPrimaryServiceArea:
-				{
-					try
-					{
-						var searchTerm = ActionParameters.GetString("searchTerm") ?? string.Empty;
-						var suggestWithCount = ActionParameters.GetBoolOrNull("suggestWithCount") ?? false;
-						var useClientIdWebsite = ActionParameters.GetBoolOrNull("useClientIdWebsite") ?? false;
-
-						var regions = await DxServiceProxyBL.GetPrimaryServiceArea(searchTerm, suggestWithCount, useClientIdWebsite);
-
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = regions
-						};
-					}
-					catch (Exception ex)
-					{
-						return new ProcessActionResult()
-						{
-							Message = ex.Message,
-							Status = false
-						};
-					}
 				}
 
 				case SendDataLinkNotCompletedEmail:
