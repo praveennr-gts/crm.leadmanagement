@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
+CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
 	,@FirstName VARCHAR(100)
 	,@LastName VARCHAR(100)
 	,@Password VARCHAR(500)
@@ -25,8 +22,7 @@ ALTER PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
 	,@TwitterUrl VARCHAR(500) = NULL
 	,@LinkedInUrl VARCHAR(500) = NULL
 	,@RealtorProfileUrl VARCHAR(500) = NULL
-	,@IdWebsite INT = NULL
-	,@CorpIdWebsite INT
+	,@IdWebsite INT = NULL	
 AS
 BEGIN
 	DECLARE @AuthenticationToken VARCHAR(500)
@@ -39,6 +35,7 @@ BEGIN
 		,@RecordType INT
 		,@AuthorizeLoginAs BIT = 1
 		,@PrimaryPhoneType INT = NULL
+		,@CorpIdWebsite INT
 		
 	SELECT @IdWebsite = ClientIdWebSite
 		,@CorpIdWebsite = IdWebsite
