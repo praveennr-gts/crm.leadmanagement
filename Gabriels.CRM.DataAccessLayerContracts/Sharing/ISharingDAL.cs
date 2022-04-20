@@ -9,5 +9,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Sharing
 	public interface ISharingDAL
 	{
 		Task<ShareOptionInfo> GetShareOptionResultAsync(string storedProcedure, object parameters);
+		Task<ShareOptionInfo> GetTemplateShareOptionResultAsync(string storedProcedure, object parameters);
 	}
 }

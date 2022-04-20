@@ -12,5 +12,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Sharing
 
 		public List<ShareUser> Users { get; set; }
 
+		public int IsUserAll { get; set; }
+
 	}
 }

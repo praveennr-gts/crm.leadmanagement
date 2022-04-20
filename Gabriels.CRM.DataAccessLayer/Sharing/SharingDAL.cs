@@ -47,5 +47,35 @@ namespace Gabriels.CRM.DataAccessLayer.Sharing
 
 			return result;
 		}
+
+		public async Task<ShareOptionInfo> GetTemplateShareOptionResultAsync(string storedProcedure, object parameters)
+		{
+			var result = new ShareOptionInfo();
+			try
+			{
+				var resultSets = await QueryMultipleAsync<int, dynamic, int>(storedProcedure, parameters);
+
+				var shareType = resultSets.Item1.FirstOrDefault();
+				if (Enum.IsDefined(typeof(ShareType), shareType))
+				{
+					result.Type = (ShareType)shareType;
+				}
+				else
+				{
+					throw new CRMException("Invalid ShareType value.");
+				}
+
+				result.Users = Slapper.AutoMapper.MapDynamic<ShareUserInfo>(resultSets.Item2).ToList();
+				result.IsUserAll = resultSets.Item3.FirstOrDefault();
+			}
+			catch (Exception ex)
+			{
+				throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(storedProcedure, parameters), ex);
+			}
+
+			ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(storedProcedure, parameters)));
+
+			return result;
+		}
 	}
 }

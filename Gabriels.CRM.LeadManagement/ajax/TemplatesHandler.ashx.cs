@@ -133,6 +133,7 @@ namespace LeadManagement.ajax
 
 				case SetTemplateShareOption:
 					{
+						var isUserAll = ActionParameters.GetIntOrNull("isUserAll");
 						var idTemplate = ActionParameters.GetIntOrNull("idTemplate");
 						if (idTemplate == null)
 						{
@@ -203,7 +204,7 @@ namespace LeadManagement.ajax
 						}
 
 						var result = await TemplatesBL.SaveTemplateShareOptionAsync(idTemplate.Value,
-							isShared.Equals(0), idAppUsers, sharingRules);
+							isShared.Equals(0), idAppUsers, sharingRules, isUserAll ?? 0);
 
 						return new ProcessActionResult
 						{

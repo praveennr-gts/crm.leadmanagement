@@ -154,14 +154,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			var context = new Mock<Context>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 
-			shareTemplatesDAL.Setup(dal => dal.SaveTemplateShareOptionAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<IEnumerable<IntValueInfo>>(), It.IsAny<IEnumerable<SharingRuleInfo>>())).Returns(Task.FromResult(1));
+			shareTemplatesDAL.Setup(dal => dal.SaveTemplateShareOptionAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<IEnumerable<IntValueInfo>>(), It.IsAny<IEnumerable<SharingRuleInfo>>(), It.IsAny<int>())).Returns(Task.FromResult(1));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 
 			var templatesBL = new TemplatesBL(shareTemplatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
 
 			//Act
-			var result = await templatesBL.SaveTemplateShareOptionAsync(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<IEnumerable<IntValue>>(), It.IsAny<IEnumerable<SharingRule>>());
+			var result = await templatesBL.SaveTemplateShareOptionAsync(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<IEnumerable<IntValue>>(), It.IsAny<IEnumerable<SharingRule>>(), It.IsAny<int>());
 
 			//Assert
 			Assert.IsTrue(result > 0);

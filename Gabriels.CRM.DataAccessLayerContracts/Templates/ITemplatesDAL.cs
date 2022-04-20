@@ -19,7 +19,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 		Task<int> DeleteTemplateDraftsAsync(int idAppUser, int? idTemplate, int templateType);
 
 		Task<int> SaveTemplateShareOptionAsync(int idAppUserContext, int idTemplate, bool isShared,
-			IEnumerable<IntValueInfo> sharedIdAppUsers, IEnumerable<SharingRuleInfo> sharingRules);
+			IEnumerable<IntValueInfo> sharedIdAppUsers, IEnumerable<SharingRuleInfo> sharingRules, int isUserAll);
 
 		Task<ShareOptionInfo> GetTemplateShareOptionAsync(int idAppUserContext, int idTemplate);
 

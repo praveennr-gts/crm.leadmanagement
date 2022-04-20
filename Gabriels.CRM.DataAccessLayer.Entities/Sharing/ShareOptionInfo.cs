@@ -11,5 +11,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Sharing
 
 		public List<ShareUserInfo> Users { get; set; }
 
+		public int IsUserAll { get; set; }
+
 	}
 }

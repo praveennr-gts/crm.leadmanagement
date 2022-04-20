@@ -70,14 +70,15 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 		}
 
 		public async Task<int> SaveTemplateShareOptionAsync(int idTemplate, bool isShared,
-			IEnumerable<IntValue> sharedIdAppUsers, IEnumerable<SharingRule> sharingRules)
+			IEnumerable<IntValue> sharedIdAppUsers, IEnumerable<SharingRule> sharingRules, int isUserAll)
 		{
 			return await _templatesDAL.SaveTemplateShareOptionAsync(
 				_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext,
 				idTemplate,
 				isShared,
 				Mapper.Map<IEnumerable<IntValueInfo>>(sharedIdAppUsers),
-				Mapper.Map<IEnumerable<SharingRuleInfo>>(sharingRules));
+				Mapper.Map<IEnumerable<SharingRuleInfo>>(sharingRules),
+				isUserAll);
 		}
 
 		public async Task<ShareOption> GetTemplateShareOptionAsync(int idAppUser, int idTemplate)
