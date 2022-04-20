@@ -11,9 +11,16 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 	public class AdminToolBL : BaseBL, IAdminToolBL
 	{
 		public IWebRequester WebRequester { get; set; }
-		public IWebsiteSettingsBL websiteSettingsBL { get; set; }
 
-		private Agent PopulateAdminToolAgent(ApplicationUser appUser)
+		public IWebsiteSettingsBL WebsiteSettingsBL { get; set; }
+
+		public AdminToolBL(IWebRequester webRequester, IWebsiteSettingsBL websiteSettingsBL)
+		{
+			WebRequester = webRequester;
+			WebsiteSettingsBL = websiteSettingsBL;
+		}
+
+		private static Agent PopulateAdminToolAgent(ApplicationUser appUser)
 		{
 			var atAgent = new Agent
 			{
@@ -82,14 +89,14 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 			return atAgent;
 		}
 
-		public async Task<Agent> CreateUserWithAffinityApi(string adminAPIUrl, ApplicationUser appUser)
+		public async Task<Agent> CreateUserWithAffinityApi(string adminApiUrl, ApplicationUser appUser)
 		{
 			if (appUser == null)
 			{
 				return null;
 			}
 
-			var url = $"{adminAPIUrl}/api/agent?";
+			var url = $"{adminApiUrl}/api/agent?";
 			var queryString = $"idAccountGroup={appUser.CurrentContext.IdAccountGroup}&idAccount={appUser.CurrentContext.IdAccount}&createAgentAccount=true";
 
 			var adminToolAgent = PopulateAdminToolAgent(appUser);
@@ -100,19 +107,18 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 			return !string.IsNullOrWhiteSpace(result)
 				? JsonConvert.DeserializeObject<Agent>(result)
 				: null;
-
 		}
 
-		public async Task<Agent> TryGetUserFromAffinityApi(string adminAPIUrl, string email)
+		public async Task<Agent> TryGetUserFromAffinityApi(string adminApiUrl, string email)
 		{
 			if (string.IsNullOrWhiteSpace(email))
 			{
 				return null;
 			}
 
-			var websiteInfo = await websiteSettingsBL.GetWebsiteSettingsAsync();
+			var websiteInfo = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
 
-			var url = $"{adminAPIUrl}/api/agent/agentbyemail?";
+			var url = $"{adminApiUrl}/api/agent/agentbyemail?";
 			var queryString = $"idAccountGroup={websiteInfo.IdAccountGroup}&agentEmail={email}";
 
 			var result = await WebRequester.GetAsync(url, queryString);

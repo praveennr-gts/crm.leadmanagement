@@ -312,16 +312,6 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 					: await GetRegionsByNameAsync(keyword, regionLevels, useClientIdWebsite);
 		}
 
-		public async Task<IEnumerable<LocationSuggestResult>> GetPrimaryServiceArea(string keyword,
-			bool suggestWithCount = false, bool useClientIdWebsite = false)
-		{
-			var regionLevels = new List<int> {(int) RegionLevels.County};
-
-			return suggestWithCount
-				? await GetRegionsByNameWithCountAsync(keyword, regionLevels, useClientIdWebsite)
-				: await GetRegionsByNameAsync(keyword, regionLevels, useClientIdWebsite, suggestFullName: false);
-		}
-
 		private static Tuple<string, string> GetLocationFromRegion(RenoRegion region, bool suggestFullName = true)
 		{
 			var locationIdRegionsFull = region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Zip))
