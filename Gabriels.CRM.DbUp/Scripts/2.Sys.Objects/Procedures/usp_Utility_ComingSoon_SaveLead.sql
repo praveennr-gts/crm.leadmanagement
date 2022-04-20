@@ -27,6 +27,7 @@ BEGIN
 		,@Title VARCHAR(200)
 		,@Address VARCHAR(200)
 		,@IdContactType INT
+		,@IdAppuser INT
 
 	SELECT @IdWebsite = b.IdWebsite
 		,@IdAccount = a.IdAccount
@@ -44,6 +45,8 @@ BEGIN
 	INNER JOIN Listing_PropertyWebsite_ComingSoon c ON a.IdPocketListing = c.IdPocketListing
 
 	SELECT @Name = Left(@Email, charindex('@', @Email) - 1)
+
+	SET @IdAppuser = (SELECT IdAppuser FROM AppUser_Contexts WHERE IdAgent = @IdAgent)
 
 	IF ISNULL(@Email, '') <> ''
 	BEGIN
@@ -179,20 +182,30 @@ BEGIN
 			,1
 	END
 
-	INSERT INTO dbo.Queue_EmailNotification (
-		IdNotificationType
-		,IdLead
-		,Comments
-		,ProcessStatus
-		)
-	SELECT IdNotificationType = 20
-		,IdLead = @IdLead
-		,Comments = 'Pocket Listing lead aggregation.'
-		,ProcessStatus = (
-			SELECT IdEmailProcessStatus
-			FROM Configuration_EmailProcessStatus
-			WHERE [NAME] = 'ReadyToProcess'
+	IF NOT EXISTS (
+			SELECT TOP 1 1
+			FROM [Configuration_UnsubscribedNotifications]
+			WHERE IdAppuser = @IdAppUser
+				AND IdNotificationType = 20
 			)
+	BEGIN
+		INSERT INTO dbo.Queue_EmailNotification (
+			IdNotificationType
+			,IdLead
+			,Comments
+			,ProcessStatus
+			,IdAppuser
+			)
+		SELECT IdNotificationType = 20
+			,IdLead = @IdLead
+			,Comments = 'Pocket Listing lead aggregation.'
+			,ProcessStatus = (
+				SELECT IdEmailProcessStatus
+				FROM Configuration_EmailProcessStatus
+				WHERE [NAME] = 'ReadyToProcess'
+				)
+			,@IdAppuser
+	END
 
 	EXEC usp_CRM_CreateComingSoonAutoResponderEvent @IdPocketListing = @IdPocketListing
 		,@IdLead = @IdLead

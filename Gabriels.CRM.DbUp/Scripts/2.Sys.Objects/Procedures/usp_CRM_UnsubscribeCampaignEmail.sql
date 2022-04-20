@@ -29,7 +29,7 @@ BEGIN
 
 	IF (@ValidationGuid LIKE '%notification%')
 	BEGIN
-		SET @NotificationPublicToken = REPLACE('26E35843-766D-4882-B9B5-EFB132E1AD56-notification', '-notification', '')
+		SET @NotificationPublicToken = REPLACE(@ValidationGuid, '-notification', '')
 
 		SELECT @Notification_IdAppuser = IdAppuser
 			,@Notification_IdLead = IdLead
@@ -65,7 +65,9 @@ BEGIN
 					FROM vw_AppUser_AppUserContexts
 					WHERE IdAgent = @Notification_IdAgent
 					)
-
+			
+			IF (ISNULL(@Notification_IdAppuser, '') <> '')
+			BEGIN
 			INSERT INTO [Configuration_UnsubscribedNotifications] (
 				IdAppuser
 				,IdNotificationType
@@ -78,6 +80,7 @@ BEGIN
 				,@NotificationPublicToken
 				,GETDATE()
 				,'NotificationLink'
+			END	
 		END
 	END
 	ELSE

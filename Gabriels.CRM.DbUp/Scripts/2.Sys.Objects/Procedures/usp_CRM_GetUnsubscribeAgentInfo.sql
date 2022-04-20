@@ -35,7 +35,7 @@ BEGIN
 
 	IF (@ValidationGuid LIKE '%notification%')
 	BEGIN
-		SET @NotificationPublicToken = REPLACE('26E35843-766D-4882-B9B5-EFB132E1AD56-notification', '-notification', '')
+		SET @NotificationPublicToken = REPLACE(@ValidationGuid, '-notification', '')
 
 		SELECT @Notification_IdAppuser = IdAppuser
 			,@Notification_IdLead = IdLead
