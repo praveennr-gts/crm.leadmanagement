@@ -312,11 +312,13 @@ BEGIN
 		,[Name]
 		,DateCreated
 		,[Comment]
+		,[Id]
 		)
 	SELECT @IdAppUser
 		,[Name]
 		,DateCreated
 		,[Comment]
+		,[Id]
 	FROM @Testimonials
 
 	IF EXISTS (
@@ -338,6 +340,7 @@ BEGIN
 		,[Source]
 		,[Url]
 		,[DateCreated]
+		,[Id]
 		)
 	SELECT @IdAppuser
 		,Title
@@ -346,6 +349,7 @@ BEGIN
 		,[Source]
 		,[Url]
 		,[DateCreated]
+		,[Id]
 	FROM @Press
 
 	IF EXISTS (
