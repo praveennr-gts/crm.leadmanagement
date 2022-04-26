@@ -11,5 +11,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		public string Source { get; set; }
 		public string Url { get; set; }
 		public DateTime DateCreated { get; set; }
+		public int? Id { get; set; }
 	}
 }
