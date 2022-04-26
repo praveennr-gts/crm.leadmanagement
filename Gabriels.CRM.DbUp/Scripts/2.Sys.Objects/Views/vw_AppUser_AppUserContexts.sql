@@ -27,6 +27,7 @@ AS
 		a.IdNotificationPreference,
 		a.InstagramUrl,
 		a.ContactEmail,
+		a.PrimaryPhone AS 'ContactMobile',
 		a.PrimaryPhone,
 		a.ContactWebsite,
 		a.RealtorProfileUrl,

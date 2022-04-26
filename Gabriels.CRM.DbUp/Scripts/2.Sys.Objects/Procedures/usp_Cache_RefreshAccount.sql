@@ -506,6 +506,10 @@ BEGIN
 
 	INSERT INTO [ext].[vw_Refresh_Log] (Message)
 	VALUES ('usp_Cache_RefreshAccount - Custom Updates Started')
+	
+	DELETE
+	FROM Cache_ParentAccounts_IN
+	WHERE WebsiteName LIKE 'SIR Localization%'
 
 	----TTRSIR  Account Update    
 	DELETE
