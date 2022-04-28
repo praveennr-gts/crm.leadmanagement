@@ -920,6 +920,7 @@ BEGIN
 			,Comments VARCHAR(MAX)
 			,IdNotificationEmail INT
 			,ClickHere VARCHAR(500)
+			,UpdatePropertyWebsite VARCHAR(500)
 			,Unsubscribe NVARCHAR(500)
 			)
 
@@ -938,6 +939,7 @@ BEGIN
 			,Comments
 			,IdNotificationEmail
 			,ClickHere
+			,UpdatePropertyWebsite
 			,Unsubscribe
 			)
 		SELECT b.FirstName
@@ -954,6 +956,7 @@ BEGIN
 			,a.Comments
 			,a.IdNotificationEmail
 			,CASE WHEN b.IdAccountGroup = 680 THEN 'https://cityhomes.com/agent-products' ELSE '' END
+			,'https://cityhomes.crm.gabriels.net/ListingDetail/'+ pw.IdListing +'?action=updatePropertyWebsite'
 			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + a.PublicAccessToken
 		FROM Queue_EmailNotification a
 		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
@@ -971,6 +974,7 @@ BEGIN
 		INNER JOIN Cache_ParentAccounts cp ON b.IdAccountGroup = cp.IdAccountGroup
 			AND b.IdAccount = cp.IdAccount
 		LEFT JOIN dbo.Configuration_RedisClients cr WITH (NOLOCK) ON cr.IdWebsite = cp.ClientIdWebSite
+		LEFT JOIN PropertyWebsiteRequest pw on pw.idappuser=a.IdAppUser and pw.IdRequest= CASE WHEN a.NotificationData like '%Idrequest%'  THEN  TRIM(REPLACE( SUBSTRING(NotificationData, CHARINDEX('Idrequest',NotificationData)+11,LEN(NotificationData)-2),'}','')) ELSE 0 END		
 		WHERE a.IdNotificationType = @IdNotificationType
 			AND a.ProcessStatus = (
 				SELECT IdEmailProcessStatus
@@ -1267,10 +1271,8 @@ BEGIN
 			,NotificationData VARCHAR(MAX)
 			,Comments VARCHAR(MAX)
 			,IdNotificationEmail INT
-			,PropertyWebsiteLink VARCHAR(500)
-			,ListingAddress VARCHAR(200)
+			,PropertyWebsiteLink VARCHAR(500)			
 			,ClickHere VARCHAR(500)
-			,UpdatePropertyWebsite  NVARCHAR(500)
 			,Unsubscribe NVARCHAR(500)
 			)
 
@@ -1285,10 +1287,8 @@ BEGIN
 			,NotificationData
 			,Comments
 			,IdNotificationEmail
-			,PropertyWebsiteLink
-			,ListingAddress
-			,ClickHere
-			,UpdatePropertyWebsite
+			,PropertyWebsiteLink			
+			,ClickHere	
 			,Unsubscribe
 			)
 		SELECT AgentName = LTRIM(RTRIM(ISNULL(b.FirstName + ' ' + b.LastName, '')))
@@ -1301,10 +1301,8 @@ BEGIN
 			,'{}'
 			,a.Comments
 			,a.IdNotificationEmail
-			,'https://' + ISNULL(P.DedicatedDomain, P.InitialDedicatedDomain)
-			,ListingAddress = ( SELECT TOP 1  ListingAddress FROM PropertyWebsiteRequest pr WHERE pr.IdListing = P.IdListing  ORDER BY DateCreated DESC)
-			,'https://cityhomes.com/agent-products'
-			,'https://cityhomes.crm.gabriels.net/ListingDetail/'+ p.IdListing +'?action=updatePropertyWebsite'
+			,'https://' + ISNULL(P.DedicatedDomain, P.InitialDedicatedDomain)			
+			,'https://cityhomes.com/agent-products'		
 			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + a.PublicAccessToken 
 		FROM Queue_EmailNotification a
 		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
@@ -1517,6 +1515,7 @@ BEGIN
 			,IdListing VARCHAR(200)
 			,ListingAddress VARCHAR(200)
 			,ClickHere NVARCHAR(500)
+			,Link NVARCHAR(500)
 			,Unsubscribe NVARCHAR(500)
 			)
 
@@ -1534,6 +1533,7 @@ BEGIN
 			,IdListing
 			,ListingAddress
 			,ClickHere
+			,Link
 			,Unsubscribe
 			)
 		SELECT DISTINCT ISNULL(TRIM(a.FirstName), '') + ' ' + ISNULL(TRIM(a.LastName), '') AS AgentName
@@ -1549,6 +1549,7 @@ BEGIN
 			,pw.IdListing
 			,(SELECT TOP 1  ListingAddress FROM PropertyWebsiteRequest pr WHERE pr.IdListing = Pw.IdListing  ORDER BY DateCreated DESC)
 			,'https://cityhomes.com/agent-products'
+			,'https://cityhomes.crm.gabriels.net/ListingDetail/'+ p.IdListing +'?referer=mylistingmanager'
 			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + b.PublicAccessToken 
 		FROM vw_AppUser_AppUserContexts a WITH (NOLOCK)
 		INNER JOIN Queue_EmailNotification b WITH (NOLOCK) ON b.IdAppuser = a.IdAppUser
@@ -1559,7 +1560,11 @@ BEGIN
 			AND (
 				dbo.udf_CRM_GetPrimaryAccount(a.idaccountgroup, a.idaccount) = c.IdAccount
 				OR c.IdAccount = 0
-				)		
+				)
+		LEFT JOIN Configuration_AccountGroupCRMUrlAssociation UR ON  UR.IdAccountGroup = c.IdAccountGroup	
+			AND ( UR.IdAccount = c.IdAccount
+					OR UR.IdAccount = 0
+					)
 		WHERE a.ActiveContext = 1			
 			AND Active = 'Y'			
 			AND b.IdNotificationType = @IdNotificationType
