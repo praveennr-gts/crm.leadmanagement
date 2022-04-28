@@ -37,7 +37,7 @@ BEGIN
 
 		IF (ISNULL(@Notification_IdAppuser, '') <> '')
 		BEGIN
-			IF NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = @Notification_IdAppuser AND IdNotificationType = @Notification_IdnotificationType AND PublicAccessToken = @ValidationGuid)
+			IF NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = @Notification_IdAppuser AND IdNotificationType = @Notification_IdnotificationType)
 			BEGIN
 				INSERT INTO [Configuration_UnsubscribedNotifications] (
 					IdAppuser
@@ -70,7 +70,7 @@ BEGIN
 			
 			IF (ISNULL(@Notification_IdAppuser, '') <> '')
 			BEGIN
-			IF NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = @Notification_IdAppuser AND IdNotificationType = @Notification_IdnotificationType AND PublicAccessToken = @ValidationGuid)
+			IF NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = @Notification_IdAppuser AND IdNotificationType = @Notification_IdnotificationType)
 			BEGIN
 			INSERT INTO [Configuration_UnsubscribedNotifications] (
 				IdAppuser
