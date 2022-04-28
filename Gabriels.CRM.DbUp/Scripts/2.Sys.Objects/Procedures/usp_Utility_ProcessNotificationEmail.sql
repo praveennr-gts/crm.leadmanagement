@@ -414,6 +414,7 @@ BEGIN
 			,TemplateHeaderLogoDark VARCHAR(500)
 			,ReplyTo VARCHAR(500)
 			,ClickHere VARCHAR(500)
+			,Unsubscribe NVARCHAR(500)
 			)
 
 		INSERT INTO @NotificationType_Leads (
@@ -443,6 +444,7 @@ BEGIN
 			,TemplateHeaderLogoDark
 			,ReplyTo
 			,ClickHere
+			,Unsubscribe
 			)
 		SELECT DISTINCT IdNotificationEmail = a.IdNotificationEmail
 			,IdAccount = c.IdAccount
@@ -506,6 +508,7 @@ BEGIN
 				ELSE '&subject=Thank you for your message.'
 				END
 			,ClickHere = CASE WHEN c.IdAccountGroup=680 THEN 'https://cityhomes.com/agent-products' ELSE '' END
+			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + a.PublicAccessToken
 		FROM dbo.Queue_EmailNotification a WITH (NOLOCK)
 		INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
 		INNER JOIN dbo.Contact c WITH (NOLOCK) ON b.IdContact = c.IdContact
@@ -576,6 +579,7 @@ BEGIN
 				OR cwp.IdWebsite IS NULL
 				)
 			AND cr.IdWebsite IS NULL
+			AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = a.IdAppuser AND IdNotificationType = a.IdNotificationType)
 
 		UPDATE a
 		SET a.ProcessStatus = 2
@@ -917,6 +921,7 @@ BEGIN
 			,IdNotificationEmail INT
 			,ClickHere VARCHAR(500)
 			,UpdatePropertyWebsite VARCHAR(500)
+			,Unsubscribe NVARCHAR(500)
 			)
 
 		INSERT INTO @NotificationType_Users (
@@ -935,6 +940,7 @@ BEGIN
 			,IdNotificationEmail
 			,ClickHere
 			,UpdatePropertyWebsite
+			,Unsubscribe
 			)
 		SELECT b.FirstName
 			,b.LastName
@@ -951,6 +957,7 @@ BEGIN
 			,a.IdNotificationEmail
 			,CASE WHEN b.IdAccountGroup = 680 THEN 'https://cityhomes.com/agent-products' ELSE '' END
 			,'https://cityhomes.crm.gabriels.net/ListingDetail/'+ pw.IdListing +'?action=updatePropertyWebsite'
+			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + a.PublicAccessToken
 		FROM Queue_EmailNotification a
 		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
 			AND b.DefaultContext = 1
@@ -975,6 +982,7 @@ BEGIN
 				WHERE [NAME] = 'ReadyToProcess'
 				)
 			AND cr.IdWebsite IS NULL
+			AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = a.IdAppuser AND IdNotificationType = a.IdNotificationType)
 
 		UPDATE a
 		SET a.ProcessStatus = 2
@@ -999,6 +1007,7 @@ BEGIN
 			,IdNotificationEmail INT
 			,ActionUrl VARCHAR(500)
 			,CampainName VARCHAR(500)
+			,Unsubscribe NVARCHAR(500)
 			)
 
 		INSERT INTO @NotificationType_13 (
@@ -1013,6 +1022,7 @@ BEGIN
 			,IdNotificationEmail
 			,ActionUrl
 			,CampainName
+			,Unsubscribe
 			)
 		SELECT b.FirstName
 			,b.LastName
@@ -1034,6 +1044,7 @@ BEGIN
 				ELSE 'https://' + cp.WebsiteUrl + '/CampaignDetail/' + a.NotificationData
 				END
 			,ca.Name
+			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + a.PublicAccessToken
 		FROM Queue_EmailNotification a
 		INNER JOIN Campaign ca ON Convert(INT, a.NotificationData) = ca.IdCampaign
 		INNER JOIN Queue_DripEmail qd ON ca.IdCampaign = qd.IdCampaign
@@ -1060,6 +1071,7 @@ BEGIN
 				WHERE [NAME] = 'ReadyToProcess'
 				)
 			AND cr.IdWebsite IS NULL
+			AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = a.IdAppuser AND IdNotificationType = a.IdNotificationType)
 
 		UPDATE a
 		SET a.ProcessStatus = 2
@@ -1086,6 +1098,7 @@ BEGIN
 			,AgentWebsiteUrl VARCHAR(500)
 			,AgentProfileUrl VARCHAR(500)
 			,ClickHere VARCHAR(500)
+			,Unsubscribe NVARCHAR(500)
 			)
 
 		INSERT INTO @NotificationType_51 (
@@ -1102,6 +1115,7 @@ BEGIN
 			,AgentWebsiteUrl
 			,AgentProfileUrl
 			,ClickHere
+			,Unsubscribe
 			)
 		SELECT AgentName = LTRIM(RTRIM(ISNULL(b.FirstName + ' ' + b.LastName, '')))
 			,b.Email AS AgentEmail
@@ -1128,6 +1142,7 @@ BEGIN
 				ELSE d.WebsiteUrl
 				END + '/agent/' + CAST(cp.ClientIdWebSite AS VARCHAR) + '-a-' + b.IdAgent
 			,'https://cityhomes.com/agent-products'
+			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + a.PublicAccessToken 
 		FROM Queue_EmailNotification a
 		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
 			AND b.DefaultContext = 1
@@ -1150,6 +1165,7 @@ BEGIN
 				WHERE [NAME] = 'ReadyToProcess'
 				)
 			AND cr.IdWebsite IS NULL
+			AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = a.IdAppuser AND IdNotificationType = a.IdNotificationType)
 
 		UPDATE a
 		SET a.ProcessStatus = 2
@@ -1177,6 +1193,7 @@ BEGIN
 			,ClickHere VARCHAR(500)
 			,PropertyWebsiteCreation VARCHAR(500)
 			,AgentProfileUpdate VARCHAR(500)
+			,Unsubscribe NVARCHAR(500)
 			)
 
 		INSERT INTO @NotificationType_52 (
@@ -1194,6 +1211,7 @@ BEGIN
 			,ClickHere
 			,PropertyWebsiteCreation
 			,AgentProfileUpdate
+			,Unsubscribe
 			)
 		SELECT AgentName = LTRIM(RTRIM(ISNULL(b.FirstName + ' ' + b.LastName, '')))
 			,b.Email AS AgentEmail
@@ -1209,6 +1227,7 @@ BEGIN
 			,'https://cityhomes.com/agent-products'			
 			,'https://cityhomes.crm.gabriels.net/dashboardpage?action=createPropertyWebsite'
 			,'https://cityhomes.crm.gabriels.net/dashboardpage?action=updateProfile'
+			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + a.PublicAccessToken 
 		FROM Queue_EmailNotification a
 		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
 			AND b.DefaultContext = 1
@@ -1228,6 +1247,7 @@ BEGIN
 				WHERE [NAME] = 'ReadyToProcess'
 				)
 			AND cr.IdWebsite IS NULL
+			AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = a.IdAppuser AND IdNotificationType = a.IdNotificationType)
 
 		UPDATE a
 		SET a.ProcessStatus = 2
@@ -1253,6 +1273,7 @@ BEGIN
 			,IdNotificationEmail INT
 			,PropertyWebsiteLink VARCHAR(500)			
 			,ClickHere VARCHAR(500)
+			,Unsubscribe NVARCHAR(500)
 			)
 
 		INSERT INTO @NotificationType_53 (
@@ -1267,7 +1288,8 @@ BEGIN
 			,Comments
 			,IdNotificationEmail
 			,PropertyWebsiteLink			
-			,ClickHere			
+			,ClickHere	
+			,Unsubscribe
 			)
 		SELECT AgentName = LTRIM(RTRIM(ISNULL(b.FirstName + ' ' + b.LastName, '')))
 			,b.Email AS AgentEmail
@@ -1280,7 +1302,8 @@ BEGIN
 			,a.Comments
 			,a.IdNotificationEmail
 			,'https://' + ISNULL(P.DedicatedDomain, P.InitialDedicatedDomain)			
-			,'https://cityhomes.com/agent-products'			
+			,'https://cityhomes.com/agent-products'		
+			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + a.PublicAccessToken 
 		FROM Queue_EmailNotification a
 		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
 			AND b.DefaultContext = 1
@@ -1300,6 +1323,7 @@ BEGIN
 				WHERE [NAME] = 'ReadyToProcess'
 				)
 			AND cr.IdWebsite IS NULL
+			AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = a.IdAppuser AND IdNotificationType = a.IdNotificationType)
 
 		UPDATE a
 		SET a.ProcessStatus = 2
@@ -1332,6 +1356,7 @@ BEGIN
 			,AgentName NVARCHAR(500)
 			,ClickHere  NVARCHAR(500)
 			,PropertyWebsiteMontlyCharge INT
+			,Unsubscribe NVARCHAR(500)
 			)
 
 		INSERT INTO @NotificationType_16 (
@@ -1354,6 +1379,7 @@ BEGIN
 			,AgentName
 			,ClickHere
 			,PropertyWebsiteMontlyCharge
+			,Unsubscribe
 			)
 		SELECT AgentFirstName = dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentName')
 			,AgentEmail = dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentEmail')
@@ -1374,6 +1400,7 @@ BEGIN
 			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentFullName')
 			,'https://cityhomes.com/agent-products'
 			,5
+			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + a.PublicAccessToken 
 		FROM Queue_EmailNotification a
 		WHERE a.IdNotificationType = @IdNotificationType
 			AND a.ProcessStatus = (
@@ -1381,6 +1408,7 @@ BEGIN
 				FROM Configuration_EmailProcessStatus
 				WHERE [NAME] = 'ReadyToProcess'
 				)
+				AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = a.IdAppuser AND IdNotificationType = a.IdNotificationType)
 
 		UPDATE a
 		SET a.ProcessStatus = 2
@@ -1488,6 +1516,7 @@ BEGIN
 			,ListingAddress VARCHAR(200)
 			,ClickHere NVARCHAR(500)
 			,Link NVARCHAR(500)
+			,Unsubscribe NVARCHAR(500)
 			)
 
 		INSERT INTO @NotificationType_56 (
@@ -1505,6 +1534,7 @@ BEGIN
 			,ListingAddress
 			,ClickHere
 			,Link
+			,Unsubscribe
 			)
 		SELECT DISTINCT ISNULL(TRIM(a.FirstName), '') + ' ' + ISNULL(TRIM(a.LastName), '') AS AgentName
 			,a.Email
@@ -1520,6 +1550,7 @@ BEGIN
 			,(SELECT TOP 1  ListingAddress FROM PropertyWebsiteRequest pr WHERE pr.IdListing = Pw.IdListing  ORDER BY DateCreated DESC)
 			,'https://cityhomes.com/agent-products'
 			,'https://cityhomes.crm.gabriels.net/ListingDetail/'+ p.IdListing +'?referer=mylistingmanager'
+			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + b.PublicAccessToken 
 		FROM vw_AppUser_AppUserContexts a WITH (NOLOCK)
 		INNER JOIN Queue_EmailNotification b WITH (NOLOCK) ON b.IdAppuser = a.IdAppUser
 	    INNER JOIN Payments_Logs P ON P.IdAppuser= a.IdAppUser
@@ -1542,6 +1573,7 @@ BEGIN
 				FROM Configuration_EmailProcessStatus
 				WHERE [NAME] = 'ReadyToProcess'
 				)
+			AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = b.IdAppuser AND IdNotificationType = b.IdNotificationType)
 
 		UPDATE a
 		SET a.ProcessStatus = 2

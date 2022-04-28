@@ -2025,29 +2025,39 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 							)
 						AND @EnableLeadNotification = 1
 					BEGIN
-						--Send Email Notification  
-						INSERT INTO dbo.Queue_EmailNotification (
-							IdNotificationType
-							,IdLead
-							,IdShowingEvent
-							,IdListingAgent
-							,Comments
-							,ProcessStatus
-							)
-						SELECT IdNotificationType = @IdNotificationType
-							,IdLead = @IdLead
-							,IdShowingEvent = NULL
-							,IdListingAgent = NULL
-							,Comments = 'Automated lead aggregation.'
-							,ProcessStatus = (
-								SELECT IdEmailProcessStatus
-								FROM Configuration_EmailProcessStatus
-								WHERE [NAME] = 'ReadyToProcess'
+						IF NOT EXISTS (
+								SELECT TOP 1 1
+								FROM [Configuration_UnsubscribedNotifications]
+								WHERE IdAppuser = @IdAppUser
+									AND IdNotificationType = @IdNotificationType
 								)
+						BEGIN
+							--Send Email Notification  
+							INSERT INTO dbo.Queue_EmailNotification (
+								IdNotificationType
+								,IdLead
+								,IdShowingEvent
+								,IdListingAgent
+								,Comments
+								,ProcessStatus
+								,IdAppuser
+								)
+							SELECT IdNotificationType = @IdNotificationType
+								,IdLead = @IdLead
+								,IdShowingEvent = NULL
+								,IdListingAgent = NULL
+								,Comments = 'Automated lead aggregation.'
+								,ProcessStatus = (
+									SELECT IdEmailProcessStatus
+									FROM Configuration_EmailProcessStatus
+									WHERE [NAME] = 'ReadyToProcess'
+									)
+								,@IdAppuser
 
-						DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
+							DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
 
-						EXEC usp_CRM_Redis_AddNotification @IdNotificationEmail
+							EXEC usp_CRM_Redis_AddNotification @IdNotificationEmail
+						END
 					END
 
 					IF @PrimaryPhone <> ''
