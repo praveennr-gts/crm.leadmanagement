@@ -37,18 +37,22 @@ BEGIN
 
 		IF (ISNULL(@Notification_IdAppuser, '') <> '')
 		BEGIN
-			INSERT INTO [Configuration_UnsubscribedNotifications] (
-				IdAppuser
-				,IdNotificationType
-				,PublicAccessToken
-				,[DateCreated]
-				,[Source]
-				)
-			SELECT @Notification_IdAppuser
-				,@Notification_IdnotificationType
-				,@ValidationGuid
-				,GETDATE()
-				,'Notification Link'
+			IF NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = @Notification_IdAppuser AND IdNotificationType = @Notification_IdnotificationType AND PublicAccessToken = @ValidationGuid)
+			BEGIN
+				INSERT INTO [Configuration_UnsubscribedNotifications] (
+					IdAppuser
+					,IdNotificationType
+					,PublicAccessToken
+					,[DateCreated]
+					,[Source]
+					)
+				SELECT @Notification_IdAppuser
+					,@Notification_IdnotificationType
+					,@ValidationGuid
+					,GETDATE()
+					,'Notification Link'
+				END
+			
 		END
 		ELSE
 		BEGIN
@@ -66,6 +70,8 @@ BEGIN
 			
 			IF (ISNULL(@Notification_IdAppuser, '') <> '')
 			BEGIN
+			IF NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = @Notification_IdAppuser AND IdNotificationType = @Notification_IdnotificationType AND PublicAccessToken = @ValidationGuid)
+			BEGIN
 			INSERT INTO [Configuration_UnsubscribedNotifications] (
 				IdAppuser
 				,IdNotificationType
@@ -78,6 +84,7 @@ BEGIN
 				,@ValidationGuid
 				,GETDATE()
 				,'Notification Link'
+			END
 			END	
 		END
 	END
