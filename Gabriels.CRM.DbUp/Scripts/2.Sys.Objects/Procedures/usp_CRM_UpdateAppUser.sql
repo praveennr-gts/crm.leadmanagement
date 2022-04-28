@@ -183,6 +183,9 @@ BEGIN
 			
 	IF @IdAccountGroup = 680	
 		AND @RecordType = 2	
+		AND EXISTS (SELECT TOP 1 1 	
+					FROM NotificationType	
+					WHERE [Description] = 'AgentProfileUpdated')
 	BEGIN	
 		DECLARE @UpdateAgentProfileIdNotificationType INT	
 		SELECT @UpdateAgentProfileIdNotificationType = IdNotificationType	
@@ -309,11 +312,13 @@ BEGIN
 		,[Name]
 		,DateCreated
 		,[Comment]
+		,[Id]
 		)
 	SELECT @IdAppUser
 		,[Name]
 		,DateCreated
 		,[Comment]
+		,[Id]
 	FROM @Testimonials
 
 	IF EXISTS (
@@ -335,6 +340,7 @@ BEGIN
 		,[Source]
 		,[Url]
 		,[DateCreated]
+		,[Id]
 		)
 	SELECT @IdAppuser
 		,Title
@@ -343,6 +349,7 @@ BEGIN
 		,[Source]
 		,[Url]
 		,[DateCreated]
+		,[Id]
 	FROM @Press
 
 	IF EXISTS (

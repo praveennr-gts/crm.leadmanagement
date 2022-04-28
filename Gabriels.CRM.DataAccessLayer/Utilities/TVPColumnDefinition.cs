@@ -309,7 +309,8 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 		{
 			nameof(TestimonialInfo.Name),
 			nameof(TestimonialInfo.DateCreated),
-			nameof(TestimonialInfo.Comment)
+			nameof(TestimonialInfo.Comment),
+			nameof(TestimonialInfo.Id)
 		};
 
 		public static List<string> PressType { get; } = new List<string>
@@ -319,7 +320,8 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(PressInfo.Description),
 			nameof(PressInfo.Source),
 			nameof(PressInfo.Url),
-			nameof(PressInfo.DateCreated)
+			nameof(PressInfo.DateCreated),
+			nameof(PressInfo.Id)
 		};
 
 		public static List<string> TypeMultimedia { get; } = new List<string>
