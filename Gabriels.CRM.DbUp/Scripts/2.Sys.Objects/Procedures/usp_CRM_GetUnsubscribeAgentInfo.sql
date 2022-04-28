@@ -26,7 +26,6 @@ BEGIN
 		,@IdDripEmail INT
 		,@IdWebsite INT = 0
 		,@AgentIdAccount INT
-		,@NotificationPublicToken NVARCHAR(200)
 		,@Notification_IdAppuser INT
 		,@Notification_IdLead INT
 		,@Notification_IdAgent NVARCHAR(50)
@@ -35,13 +34,12 @@ BEGIN
 
 	IF (@ValidationGuid LIKE '%notification%')
 	BEGIN
-		SET @NotificationPublicToken = REPLACE(@ValidationGuid, '-notification', '')
 
 		SELECT @Notification_IdAppuser = IdAppuser
 			,@Notification_IdLead = IdLead
 			,@Notification_IdnotificationType = IdNotificationType
 		FROM Queue_EmailNotification WITH (NOLOCK)
-		WHERE PublicAccessToken = @NotificationPublicToken
+		WHERE PublicAccessToken = @ValidationGuid
 
 		IF (ISNULL(@Notification_IdAppuser, '') <> '')
 		BEGIN

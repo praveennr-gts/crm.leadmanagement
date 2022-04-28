@@ -5,7 +5,7 @@ IF NOT EXISTS (
 			AND COLUMN_NAME = 'PublicAccessToken'
 		)
 BEGIN
-	ALTER TABLE Queue_EmailNotification ADD [PublicAccessToken] [varchar] (500) NOT NULL DEFAULT(newid())
+	ALTER TABLE Queue_EmailNotification ADD [PublicAccessToken] [varchar] (500) NOT NULL DEFAULT(CAST(newid() AS VARCHAR(500))+'-Notification')
 END
 GO
 
