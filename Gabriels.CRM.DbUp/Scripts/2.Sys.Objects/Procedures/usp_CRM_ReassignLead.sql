@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_ReassignLead] @IdLead INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_ReassignLead] @IdLead INT
 	,@IdAgent NVARCHAR(50)
 	,@Comments NVARCHAR(MAX) = NULL
 	,@ActivityType INT = 1
@@ -17,14 +20,23 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_ReassignLead] @IdLead INT
 	,@IdAppUserClearingCenterMember INT = NULL
 AS
 BEGIN
+	IF (ISNULL(@IdAppUserCityRealtyMember, 0) <> 0)
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM dbo.ContactSecondaryOwners
+				WHERE IdContact = @IdContact
+					AND IdAppUser = @IdAppUserCityRealtyMember
+				)
+			RETURN
 
-	IF(ISNULL(@IdAppUserCityRealtyMember,0)<>0)
-	IF EXISTS(SELECT TOP 1 1 FROM dbo.ContactSecondaryOwners WHERE IdContact = @IdContact AND IdAppUser = @IdAppUserCityRealtyMember)
-	RETURN
-
-	IF(ISNULL(@IdAppUserClearingCenterMember,0)<>0)
-	IF EXISTS(SELECT TOP 1 1 FROM dbo.ContactSecondaryOwners WHERE IdContact = @IdContact AND IdAppUser = @IdAppUserClearingCenterMember)
-	RETURN
+	IF (ISNULL(@IdAppUserClearingCenterMember, 0) <> 0)
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM dbo.ContactSecondaryOwners
+				WHERE IdContact = @IdContact
+					AND IdAppUser = @IdAppUserClearingCenterMember
+				)
+			RETURN
 
 	IF @IdLead IS NULL
 		SELECT @IdLead = IdLead
@@ -56,8 +68,7 @@ BEGIN
 
 	SELECT @IdAppUser = IdAppUser
 	FROM AppUser_Contexts
-	WHERE IdAppUserContext = @IdAppUserContext	
-	
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	-----------------------------------------------------------------
 	-- Get Old IdAgent
@@ -100,35 +111,38 @@ BEGIN
 			AND IdNotificationPreference & 2 = 2
 	ELSE
 		SELECT @PrimaryPhone = CASE 
-							WHEN IdNotificationPreference & 2 = 2 AND ISNULL(PrimaryPhone,'')<>''
-								THEN PrimaryPhone
-							WHEN IdNotificationPreference & 2 = 2 AND ISNULL(ca.AgentPhoneMobile,'')<>''
-								THEN ca.AgentPhoneMobile
-							WHEN IdNotificationPreference & 2 = 2 AND ISNULL(ca.AgentPhonePrimary,'')<>''
-								THEN ca.AgentPhonePrimary
-							ELSE ''
-							END
-					FROM dbo.vw_AppUser_AppUserContexts vaa WITH (NOLOCK)
-					INNER JOIN Cache_Agent ca WITH (NOLOCK)
-					ON vaa.IdAccountGroup = ca.IdAccountGroup
-					AND vaa.IdAgent = ca.IdAgent
-					WHERE vaa.IdAccountGroup = @IdAccountGroup
-						AND vaa.IdAgent = @IdAgent
-						AND DefaultContext = 1
+				WHEN IdNotificationPreference & 2 = 2
+					AND ISNULL(PrimaryPhone, '') <> ''
+					THEN PrimaryPhone
+				WHEN IdNotificationPreference & 2 = 2
+					AND ISNULL(ca.AgentPhoneMobile, '') <> ''
+					THEN ca.AgentPhoneMobile
+				WHEN IdNotificationPreference & 2 = 2
+					AND ISNULL(ca.AgentPhonePrimary, '') <> ''
+					THEN ca.AgentPhonePrimary
+				ELSE ''
+				END
+		FROM dbo.vw_AppUser_AppUserContexts vaa WITH (NOLOCK)
+		INNER JOIN Cache_Agent ca WITH (NOLOCK) ON vaa.IdAccountGroup = ca.IdAccountGroup
+			AND vaa.IdAgent = ca.IdAgent
+		WHERE vaa.IdAccountGroup = @IdAccountGroup
+			AND vaa.IdAgent = @IdAgent
+			AND DefaultContext = 1
 
-	IF(ISNULL(@IdAppUserCityRealtyMember,0) <> 0)
+	IF (ISNULL(@IdAppUserCityRealtyMember, 0) <> 0)
 	BEGIN
+		SET @IdAgent = ''
 
-	SET @IdAgent = ''
+		SELECT @IdAgent = A.IdAgent
+		FROM dbo.vw_AppUser_AppUserContexts A
+		INNER JOIN dbo.Cache_Agent B ON A.IdAgent = B.IdAgent
+		WHERE A.IdAppUser = @IdAppUserCityRealtyMember
+			AND A.DefaultContext = 1
 
-	SELECT @IdAgent = A.IdAgent FROM dbo.vw_AppUser_AppUserContexts A INNER JOIN dbo.Cache_Agent B
-		ON A.IdAgent = B.IdAgent
-		WHERE A.IdAppUser = @IdAppUserCityRealtyMember AND A.DefaultContext = 1
+		IF @IdAgent = ''
+			SET @IsManager = 1
 
-	IF @IdAgent = ''
-		SET @IsManager = 1
-
-	SELECT @PrimaryPhone = CASE 
+		SELECT @PrimaryPhone = CASE 
 				WHEN IdNotificationPreference & 2 = 2
 					THEN ISNULL(PrimaryPhone, '')
 				ELSE ''
@@ -137,22 +151,22 @@ BEGIN
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAppUser = @IdAppUserCityRealtyMember
 			AND DefaultContext = 1
-
 	END
 
-	IF(ISNULL(@IdAppUserClearingCenterMember,0) <> 0)
+	IF (ISNULL(@IdAppUserClearingCenterMember, 0) <> 0)
 	BEGIN
+		SET @IdAgent = ''
 
-	SET @IdAgent = ''
+		SELECT @IdAgent = A.IdAgent
+		FROM dbo.vw_AppUser_AppUserContexts A
+		INNER JOIN dbo.Cache_Agent B ON A.IdAgent = B.IdAgent
+		WHERE A.IdAppUser = @IdAppUserClearingCenterMember
+			AND A.DefaultContext = 1
 
-	SELECT @IdAgent = A.IdAgent FROM dbo.vw_AppUser_AppUserContexts A INNER JOIN dbo.Cache_Agent B
-		ON A.IdAgent = B.IdAgent
-		WHERE A.IdAppUser = @IdAppUserClearingCenterMember AND A.DefaultContext = 1
+		IF @IdAgent = ''
+			SET @IsManager = 1
 
-	IF @IdAgent = ''
-		SET @IsManager = 1
-
-	SELECT @PrimaryPhone = CASE 
+		SELECT @PrimaryPhone = CASE 
 				WHEN IdNotificationPreference & 2 = 2
 					THEN ISNULL(PrimaryPhone, '')
 				ELSE ''
@@ -161,21 +175,17 @@ BEGIN
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAppUser = @IdAppUserClearingCenterMember
 			AND DefaultContext = 1
-
 	END
 
 	IF @IdAccountGroup = 526
 	BEGIN
-
-		
-
 		SELECT @RoleName = RoleName
 		FROM Roles a
 		INNER JOIN AppUser_Context_Roles b ON a.IdRole = b.IdRole
 		INNER JOIN AppUser_Contexts c ON b.IdAppUserContext = c.IdAppUserContext
 		WHERE c.IdAgent = @IdAgent
 			AND c.IdAccountGroup = @IdAccountGroup
-			AND c.IsDefault = 1		
+			AND c.IsDefault = 1
 
 		SELECT @AssigneeRoleName = RoleName
 		FROM Roles a
@@ -192,9 +202,11 @@ BEGIN
 			AND @AssigneeRoleName = 'Clearing Center Manager'
 			SET @AssignmentType = 'clearing-center'
 
-		IF(ISNULL(@IdAppUserCityRealtyMember,0) <> 0 OR ISNULL(@IdAppUserClearingCenterMember,0) <> 0)
+		IF (
+				ISNULL(@IdAppUserCityRealtyMember, 0) <> 0
+				OR ISNULL(@IdAppUserClearingCenterMember, 0) <> 0
+				)
 			SET @AssignmentType = 'city-realty-team'
-
 	END
 
 	-----------------------------------------------------------------
@@ -244,15 +256,15 @@ BEGIN
 
 		IF @IsManager = 1
 		BEGIN
-			IF (ISNULL(@IdAppUserCityRealtyMember,0) <> 0)
+			IF (ISNULL(@IdAppUserCityRealtyMember, 0) <> 0)
 			BEGIN
-					EXEC [usp_Utility_StartLeadRouting] @IdLead = @IdLead
-						,@Title = @IdAppUserCityRealtyMember
+				EXEC [usp_Utility_StartLeadRouting] @IdLead = @IdLead
+					,@Title = @IdAppUserCityRealtyMember
 			END
-			ELSE IF (ISNULL(@IdAppUserClearingCenterMember,0) <> 0)
+			ELSE IF (ISNULL(@IdAppUserClearingCenterMember, 0) <> 0)
 			BEGIN
-					EXEC [usp_Utility_StartLeadRouting] @IdLead = @IdLead
-						,@Title = @IdAppUserClearingCenterMember
+				EXEC [usp_Utility_StartLeadRouting] @IdLead = @IdLead
+					,@Title = @IdAppUserClearingCenterMember
 			END
 		END
 		ELSE
@@ -368,106 +380,116 @@ BEGIN
 		IF @IdNotificationPreference & 1 > 0
 			AND @ShouldNotifyAgentByEmail = 1
 		BEGIN
-			--Send Email Notification
-			INSERT INTO dbo.Queue_EmailNotification (
-				IdNotificationType
-				,IdLead
-				,IdShowingEvent
-				,IdListingAgent
-				,Comments
-				,ProcessStatus
-				)
-			SELECT IdNotificationType = @IdNotificationType
-				,IdLead = @IdLead
-				,IdShowingEvent = NULL
-				,IdListingAgent = NULL
-				,Comments = @Comments
-				,ProcessStatus = (
-					SELECT IdEmailProcessStatus
-					FROM Configuration_EmailProcessStatus
-					WHERE [NAME] = 'ReadyToProcess'
+			IF NOT EXISTS (
+					SELECT TOP 1 1
+					FROM [Configuration_UnsubscribedNotifications]
+					WHERE IdAppuser = @IdAppUser
+						AND IdNotificationType = @IdNotificationType
 					)
-
-			DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
-
-			EXEC usp_CRM_Redis_AddNotification @IdNotificationEmail
-
-			-- Send SMS Notification
-			IF @PrimaryPhone <> ''
 			BEGIN
-				DECLARE @ActionUrl AS VARCHAR(2000)
-
-				SELECT @ActionUrl = CASE 
-						WHEN WebsiteUrl IS NULL
-							THEN ''
-						ELSE 'http://' + WebsiteUrl + '/LeadDetail/' + CONVERT(VARCHAR, @IdLead)
-						END
-				FROM dbo.Configuration_AccountGroupCRMUrlAssociation WITH (NOLOCK)
-				WHERE IdAccountGroup = @IdAccountGroup
-					AND IdAccount = @PrimaryAccount
-
-				INSERT INTO dbo.Queue_SMSNotification (
+				--Send Email Notification
+				INSERT INTO dbo.Queue_EmailNotification (
 					IdNotificationType
-					,IdAccountGroup
-					,IdAccount
-					,ToPhoneNumbers
-					,Body
-					,Attachments
+					,IdLead
+					,IdShowingEvent
+					,IdListingAgent
+					,Comments
 					,ProcessStatus
+					,IdAppuser
 					)
-				SELECT @IdNotificationType
-					,-- IdNotificationType - int
-					@IdAccountGroup
-					,-- IdAccountGroup - int
-					@IdAccount
-					,-- IdAccount - int
-					@PrimaryPhone
-					,-- ToPhoneNumbers - varchar(max)
-					'[New Lead] ' + ISNULL(b.Firstname, '') + ' ' + ISNULL(b.LastName, '') + ' / ' + ISNULL(c.Email, '') + ' / ' + ISNULL(d.Phone, '')
-					,-- Body - varchar(max)
-					@ActionUrl
-					,-- Attachments - varchar(max)
-					0 -- ProcessStatus - int
-				FROM dbo.Lead a WITH (NOLOCK)
-				INNER JOIN dbo.Contact b WITH (NOLOCK) ON b.IdContact = a.IdContact
-				LEFT JOIN ContactEmails c ON b.IdContact = c.IdContact
-					AND c.[PRIMARY] = 1
-				LEFT JOIN ContactPhones d ON b.IdContact = d.IdContact
-					AND d.[PRIMARY] = 1
-				WHERE a.IdLead = @IdLead
-			END
+				SELECT IdNotificationType = @IdNotificationType
+					,IdLead = @IdLead
+					,IdShowingEvent = NULL
+					,IdListingAgent = NULL
+					,Comments = @Comments
+					,ProcessStatus = (
+						SELECT IdEmailProcessStatus
+						FROM Configuration_EmailProcessStatus
+						WHERE [NAME] = 'ReadyToProcess'
+						)
+					,@IdAppUser
 
-			--Send Mobile Notification to Agent
-			INSERT INTO dbo.Queue_MobileNotification (
-				IdLead
-				,IdUser
-				,IdMobileNotificationType
-				,ProcessStatus
-				,DateCreated
-				)
-			SELECT IdLead = @IdLead
-				,IdUser = ISNULL(NULLIF(@IdAgent, ''), @IdAdminUser)
-				,IdMobileNotificationType = CASE 
-					WHEN ISNULL(@IdAgent, '') <> ''
-						THEN 1 --Lead Assigned to Agent
-					ELSE 3
-					END
-				,--Lead Need Manual Assignment
-				ProcessStatus = 0
-				,DateCreated = GETDATE()
-			WHERE EXISTS (
-					SELECT *
-					FROM dbo.Mobile_PushNotificationRegistration WITH (NOLOCK)
+				DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
+
+				EXEC usp_CRM_Redis_AddNotification @IdNotificationEmail
+
+				-- Send SMS Notification
+				IF @PrimaryPhone <> ''
+				BEGIN
+					DECLARE @ActionUrl AS VARCHAR(2000)
+
+					SELECT @ActionUrl = CASE 
+							WHEN WebsiteUrl IS NULL
+								THEN ''
+							ELSE 'http://' + WebsiteUrl + '/LeadDetail/' + CONVERT(VARCHAR, @IdLead)
+							END
+					FROM dbo.Configuration_AccountGroupCRMUrlAssociation WITH (NOLOCK)
 					WHERE IdAccountGroup = @IdAccountGroup
-						AND IdAccount = (
-							CASE 
-								WHEN ISNULL(@IdAgent, '') <> ''
-									THEN @IdAccount
-								ELSE @PrimaryAccount
-								END
-							)
-						AND IdUser = ISNULL(NULLIF(@IdAgent, ''), @IdAdminUser)
+						AND IdAccount = @PrimaryAccount
+
+					INSERT INTO dbo.Queue_SMSNotification (
+						IdNotificationType
+						,IdAccountGroup
+						,IdAccount
+						,ToPhoneNumbers
+						,Body
+						,Attachments
+						,ProcessStatus
+						)
+					SELECT @IdNotificationType
+						,-- IdNotificationType - int
+						@IdAccountGroup
+						,-- IdAccountGroup - int
+						@IdAccount
+						,-- IdAccount - int
+						@PrimaryPhone
+						,-- ToPhoneNumbers - varchar(max)
+						'[New Lead] ' + ISNULL(b.Firstname, '') + ' ' + ISNULL(b.LastName, '') + ' / ' + ISNULL(c.Email, '') + ' / ' + ISNULL(d.Phone, '')
+						,-- Body - varchar(max)
+						@ActionUrl
+						,-- Attachments - varchar(max)
+						0 -- ProcessStatus - int
+					FROM dbo.Lead a WITH (NOLOCK)
+					INNER JOIN dbo.Contact b WITH (NOLOCK) ON b.IdContact = a.IdContact
+					LEFT JOIN ContactEmails c ON b.IdContact = c.IdContact
+						AND c.[PRIMARY] = 1
+					LEFT JOIN ContactPhones d ON b.IdContact = d.IdContact
+						AND d.[PRIMARY] = 1
+					WHERE a.IdLead = @IdLead
+				END
+
+				--Send Mobile Notification to Agent
+				INSERT INTO dbo.Queue_MobileNotification (
+					IdLead
+					,IdUser
+					,IdMobileNotificationType
+					,ProcessStatus
+					,DateCreated
 					)
+				SELECT IdLead = @IdLead
+					,IdUser = ISNULL(NULLIF(@IdAgent, ''), @IdAdminUser)
+					,IdMobileNotificationType = CASE 
+						WHEN ISNULL(@IdAgent, '') <> ''
+							THEN 1 --Lead Assigned to Agent
+						ELSE 3
+						END
+					,--Lead Need Manual Assignment
+					ProcessStatus = 0
+					,DateCreated = GETDATE()
+				WHERE EXISTS (
+						SELECT *
+						FROM dbo.Mobile_PushNotificationRegistration WITH (NOLOCK)
+						WHERE IdAccountGroup = @IdAccountGroup
+							AND IdAccount = (
+								CASE 
+									WHEN ISNULL(@IdAgent, '') <> ''
+										THEN @IdAccount
+									ELSE @PrimaryAccount
+									END
+								)
+							AND IdUser = ISNULL(NULLIF(@IdAgent, ''), @IdAdminUser)
+						)
+			END
 		END
 	END
 

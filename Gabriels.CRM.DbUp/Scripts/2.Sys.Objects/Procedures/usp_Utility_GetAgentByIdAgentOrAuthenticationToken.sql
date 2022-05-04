@@ -643,6 +643,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,[Name]
 				,DateCreated
 				,[Comment]
+				,[Id]
 			FROM AppUser_Testimonials
 			WHERE IdAppuser = @IdAppuserNew
 
@@ -653,6 +654,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,[Source]
 				,[Url]
 				,[DateCreated]
+				,[Id]
 			FROM AppUser_Press
 			WHERE IdAppuser = @IdAppuserNew
 
@@ -827,6 +829,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,[Name]
 				,DateCreated
 				,[Comment]
+				,[Id]
 			FROM AppUser_Testimonials
 			WHERE IdAppuser = @IdAppUser
 
@@ -837,6 +840,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,[Source]
 				,[Url]
 				,[DateCreated]
+				,[Id]
 			FROM AppUser_Press
 			WHERE IdAppuser = @IdAppUser
 

@@ -281,6 +281,7 @@ BEGIN
 		,[Name]
 		,DateCreated
 		,[Comment]
+		,[Id]
 	FROM AppUser_Testimonials
 	WHERE IdAppuser = @IdAppUser
 
@@ -291,6 +292,7 @@ BEGIN
 		,[Source]
 		,[Url]
 		,[DateCreated]
+		,[Id]
 	FROM AppUser_Press
 	WHERE IdAppuser = @IdAppUser
 

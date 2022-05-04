@@ -46,6 +46,7 @@ BEGIN
 		,@LeadFlag VARCHAR(200)
 		,@IdLeadType INT
 		,@IdContactType INT
+		,@IdAppuser INT
 
 	--------------------------------------------------------------------------------------------------
 	-- Get Portfolio Details
@@ -63,6 +64,7 @@ BEGIN
 
 	SET @FirstName = left(@Name, len(@Name) - CHARINDEX(' ', REVERSE(@Name)))
 	SET @LastName = substring(@Name, len(@Name) - CHARINDEX(' ', REVERSE(@Name)) + 1, len(@Name))
+	SET @IdAppuser = (SELECT IdAppuser FROM AppUser_Contexts WHERE IdAgent = @IdAgent)
 
 	--------------------------------------------------------------------------------------------------
 	-- Get IdAccount for Without Primary Account
@@ -351,30 +353,40 @@ BEGIN
 				,536
 				)
 		BEGIN
-			INSERT INTO dbo.Queue_EmailNotification (
-				IdNotificationType
-				,IdLead
-				,IdShowingEvent
-				,IdListingAgent
-				,Comments
-				,ProcessStatus
-				)
-			VALUES (
-				20
-				,@IdLead
-				,NULL
-				,NULL
-				,'Automated My Portfolio User Conversion.'
-				,(
-					SELECT IdEmailProcessStatus
-					FROM Configuration_EmailProcessStatus
-					WHERE [NAME] = 'ReadyToProcess'
+			IF NOT EXISTS (
+			SELECT TOP 1 1
+			FROM [Configuration_UnsubscribedNotifications]
+			WHERE IdAppuser = @IdAppUser
+				AND IdNotificationType = 20
+			)
+			BEGIN
+				INSERT INTO dbo.Queue_EmailNotification (
+					IdNotificationType
+					,IdLead
+					,IdShowingEvent
+					,IdListingAgent
+					,Comments
+					,ProcessStatus
+					,IdAppuser
 					)
-				)
+				VALUES (
+					20
+					,@IdLead
+					,NULL
+					,NULL
+					,'Automated My Portfolio User Conversion.'
+					,(
+						SELECT IdEmailProcessStatus
+						FROM Configuration_EmailProcessStatus
+						WHERE [NAME] = 'ReadyToProcess'
+						)
+					,@IdAppuser
+					)
 
-			DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
+				DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
 
-			EXEC usp_CRM_Redis_AddNotification @IdNotificationEmail
+				EXEC usp_CRM_Redis_AddNotification @IdNotificationEmail
+			END
 		END
 
 		-- Special Logic for Barker Realty --
