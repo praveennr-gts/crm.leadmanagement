@@ -1436,6 +1436,7 @@ BEGIN
 			,IdNotificationEmail INT
 			,AgentProfileUpdate VARCHAR(500)
 			,ClickHere NVARCHAR(500)
+			,Unsubscribe NVARCHAR(500)
 			)
 
 		INSERT INTO @NotificationType_55 (
@@ -1453,6 +1454,7 @@ BEGIN
 			,IdNotificationEmail
 			,AgentProfileUpdate
 			,ClickHere
+			,Unsubscribe
 			)
 		SELECT ISNULL(a.FirstName, '') + ' ' + ISNULL(a.LastName, '') AS AgentName
 			,a.Email
@@ -1472,6 +1474,7 @@ BEGIN
 			,IdNotificationEmail
 			,'https://cityhomes.crm.gabriels.net/dashboardpage?action=updateProfile'			
 			,'https://cityhomes.com/agent-products'
+			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + b.PublicAccessToken 
 		FROM vw_AppUser_AppUserContexts a WITH (NOLOCK)
 		INNER JOIN Queue_EmailNotification b WITH (NOLOCK) ON b.IdAppuser = a.IdAppUser		
 		INNER JOIN Configuration_Feature c ON a.IdAccountGroup = c.IdAccountGroup
