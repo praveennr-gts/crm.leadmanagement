@@ -21,7 +21,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_GetETeamReferralReportDeals] @IdAccountGrou
 	,@IdRegion INT = NULL
 	,@City NVARCHAR(200) = NULL
 	,@State NVARCHAR(200) = NULL
-	,@IdDealType INT = NULL
+	,@IdDealType IntTVP ReadOnly
 AS
 BEGIN
 	SET NOCOUNT ON
@@ -40,6 +40,7 @@ BEGIN
 		,@IdAccount1 INT = NULL
 		,@IdWebsite_Status INT = 0
 		,@IdAgentUserCityRealtyMember VARCHAR(30) = NULL
+
 	DECLARE @AccountHierarchy TABLE (
 		AccountHierarchy NVARCHAR(300)
 		,IdAccountGroup INT
@@ -70,6 +71,34 @@ BEGIN
 	FROM dbo.vw_AppUser_AppUserContexts
 	WHERE IdAppUser = @IdAppUserCityRealtyMember
 		AND DefaultContext = 1
+    
+    DECLARE @IdDealTypeTable TABLE (
+	IdDealType INT
+	,Id INT
+	)
+
+	INSERT INTO @IdDealTypeTable (
+		IdDealType
+		,Id
+		)
+	SELECT IdDealType
+		,0
+	FROM Configuration_DealTypes
+	WHERE IdWebsite = @IdWebsite_Status
+
+	DECLARE @IdContactStatusTable TABLE (
+		Id INT
+		,IdContactStatus INT
+		)
+
+	INSERT INTO @IdContactStatusTable (
+		ID
+		,IdContactStatus
+		)
+	SELECT 0
+		,IdContactStatus
+	FROM Configuration_ContactStatus
+	WHERE IDWEBSITE = @IdWebsite_Status
 
 	IF NOT EXISTS (
 			SELECT TOP 1 1
@@ -181,16 +210,22 @@ BEGIN
 				FROM @IdAgent
 				)
 			)
-		AND (
-			lt.IdLeadType IN (
-				SELECT Value
+			AND (
+				lt.IdLeadType IN (
+				SELECT CASE 
+						WHEN Value <> 0
+							THEN Value
+						ELSE
+							 lt.IdLeadType
+						END
 				FROM @IdLeadType
 				)
-			OR NOT EXISTS (
-				SELECT 1
-				FROM @IdLeadType
+		
+				OR NOT EXISTS (
+					SELECT 1
+					FROM @IdLeadType
+					)
 				)
-			)
 		AND (
 			ISNULL(@IdAppUserETeamMember, '') = ''
 			OR (
@@ -200,7 +235,12 @@ BEGIN
 			)
 		AND (
 			cte.IdContactType IN (
-				SELECT Value
+				SELECT CASE 
+				      WHEN Value = 0 
+					        THEN cte.IdContactType
+                      ELSE
+					      Value
+                      END
 				FROM @IdContactType
 				)
 			OR NOT EXISTS (
@@ -210,8 +250,14 @@ BEGIN
 			)
 		AND (
 			ls.IdContactStatus IN (
-				SELECT Value
-				FROM @IdContactStatus
+				SELECT CASE 
+					WHEN Value = 0
+						THEN cst.IdContactStatus
+					ELSE
+					    Value
+					END
+			FROM @IdContactStatus cs
+			LEFT JOIN @IdContactStatusTable cst ON cst.Id = cs.Value
 				)
 			OR NOT EXISTS (
 				SELECT 1
@@ -240,11 +286,19 @@ BEGIN
 				)
 			)
 		AND (
-			ISNULL(@IdDealType, '') = ''
-			OR (
-				ISNULL(@IdDealType, '') <> ''
-				AND de.IdDealType = @IdDealType
-				)
+			de.IdDealType IN (
+			SELECT CASE 
+					WHEN Value <> 0
+						THEN Value
+					ELSE B.IdDealType
+					END
+			FROM @IdDealType A
+			LEFT JOIN @IdDealTypeTable B ON A.Value = B.Id
+			)
+		OR NOT EXISTS (
+			SELECT 1
+			FROM @IdDealType
+			) 
 			)
 		AND (
 			ISNULL(@IdRegion, '') = ''
