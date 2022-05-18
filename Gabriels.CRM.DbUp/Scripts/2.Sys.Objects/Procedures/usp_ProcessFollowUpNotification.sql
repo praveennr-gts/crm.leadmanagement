@@ -32,6 +32,7 @@ BEGIN
 		,@ClientContactDetailsUrl VARCHAR(500)
 		,@TemplateHeaderLogo VARCHAR(500)
 		,@IdAppUser INT
+		,@Unsubscribe varchar(500)
 
 	SELECT @IdAccountPrimary = dbo.udf_CRM_GetPrimaryAccount(a.IdAccountGroup, a.IdAccount)
 		,@IdAccountGroup = a.IdAccountGroup
@@ -45,7 +46,7 @@ BEGIN
 		,@IdAppUser = IdAppUser
 	FROM vw_AppUser_AppUserContexts a
 	INNER JOIN Cache_Agent b ON a.IdAccountGroup = b.IdAccountGroup
-		AND a.IdAccount = b.IdAccount
+		AND a.IdAccount = b.IdAccount AND a.IdAgent=b.IdAgent
 	INNER JOIN Cache_ParentAccounts c ON b.IdAccountGroup = c.IdAccountGroup
 		AND b.IdAccount = c.IdAccount
 	WHERE c.IdWebsite = @IdWebsite
@@ -80,7 +81,7 @@ BEGIN
 				,@EmailBody = Body
 				,@Date = CONVERT(DATE, GETDATE())
 			FROM EmailTemplate
-			WHERE IdAccountGroup = 0
+			WHERE (IdAccountGroup = @IdAccountGroup OR IdAccountGroup = 0)
 				AND IdAccount = 0
 				AND Name = 'Your Follow Up List Daily'
 		ELSE IF @Type = 'Weekly'
@@ -88,7 +89,7 @@ BEGIN
 				,@EmailBody = Body
 				,@Date = CONVERT(DATE, DATEADD(wk, DATEDIFF(wk, 6, GETDATE()), 0))
 			FROM EmailTemplate
-			WHERE IdAccountGroup = 0
+			WHERE (IdAccountGroup = @IdAccountGroup OR IdAccountGroup = 0)
 				AND IdAccount = 0
 				AND Name = 'Your Follow Up List Weekly'
 		ELSE
@@ -96,7 +97,7 @@ BEGIN
 				,@EmailBody = Body
 				,@Date = CONVERT(DATE, DATEADD(MONTH, DATEDIFF(MONTH, 0, GETDATE()) - 1, 0))
 			FROM EmailTemplate
-			WHERE IdAccountGroup = 0
+			WHERE (IdAccountGroup = @IdAccountGroup OR IdAccountGroup = 0)
 				AND IdAccount = 0
 				AND Name = 'Your Follow Up List Monthly'
 
@@ -120,9 +121,12 @@ BEGIN
 		SET @EmailBody = REPLACE(REPLACE(REPLACE(REPLACE(@EmailBody, '{{AgentName}}', @AgentName), '{{Number}}', CONVERT(VARCHAR, @LeadCount)), '{{LeadDetails}}', @LeadDetails), '{{TemplateHeaderLogo}}', @TemplateHeaderLogo)
 	END
 
-	--Disabling Followup  Email and SMS for all clients
+	--Disabling Followup  Email and SMS for all clients except cityhome
+	IF @IdAccountGroup<>680
+	BEGIN
 	SET @FollowUpEmail=0
 	SET @FollowUpSMS=0
+	END
 
 	IF @FollowUpEmail = 1 AND ISNULL(@AgentEmail,'') <>''
 		INSERT INTO Queue_Email (
