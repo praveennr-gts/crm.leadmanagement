@@ -231,25 +231,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			if (!string.IsNullOrWhiteSpace(primaryEmail) && user.AppUserName != primaryEmail &&
-			    user.Configuration.Current.ContainsKey("enableSesVerification") &&
-			    Convert.ToBoolean(user.Configuration.Current["enableSesVerification"]))
-			{
-				var myActiveSubscriptions = await _userBL.GetMyActiveSubscriptionsAsync();
-				var fullVelocitySubscription = myActiveSubscriptions.Where(
-						activeSubscription => activeSubscription.IdPaymentType == (int) PaymentType.FullVelocity)
-					.ToList().Any(); 
-				if (!fullVelocitySubscription)
-				{
-					await SendNewEmailConfirmationNotification(user, primaryEmail);
-				}
-			}
-
 			var videosInfo = Mapper.Map<List<ProfileVideoInfo>>(videos);
 			var serviceAreasInfo = Mapper.Map<List<ServiceAreaInfo>>(serviceAreas);
 			var testimonialsInfo = Mapper.Map<List<TestimonialInfo>>(testimonials);
 			var pressInfo = Mapper.Map<List<PressInfo>>(press);
-			return await _accountDAL.UpdateApplicationUserAsync(email,
+			var updatedUserInfo = await _accountDAL.UpdateApplicationUserAsync(email,
 				string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password), facebookUrl, twitterUrl,
 				idNotificationPreference, linkedInUrl, realtorProfileUrl, authenticationToken, googleSyncEnabled,
 				googleSyncAccessToken, googleSyncExpirationDate, googleSyncRefreshToken, exchangeSyncEnabled,
@@ -262,6 +248,22 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				authorizeLogInAs, googleSyncEnabledStartDate, exchangeAutoSyncEnabled,
 				agentTitle, agentLogo, bio, address1, address2, country, state, city, neighborhood, zip, secondaryEmail, 
 				videosInfo, serviceAreasInfo, testimonialsInfo, pressInfo, youtubeUrl, vimeoUrl, pinterestUrl, utcOffsetMinutes) > 0;
+
+			if (!string.IsNullOrWhiteSpace(primaryEmail) && user.AppUserName != primaryEmail &&
+				user.Configuration.Current.ContainsKey("enableSesVerification") &&
+				Convert.ToBoolean(user.Configuration.Current["enableSesVerification"]))
+			{
+				var myActiveSubscriptions = await _userBL.GetMyActiveSubscriptionsAsync();
+				var fullVelocitySubscription = myActiveSubscriptions.Where(
+						activeSubscription => activeSubscription.IdPaymentType == (int)PaymentType.FullVelocity)
+					.ToList().Any();
+				if (!fullVelocitySubscription)
+				{
+					await SendNewEmailConfirmationNotification(user, primaryEmail);
+				}
+			}
+
+			return updatedUserInfo;
 		}
 
 		public async Task<bool> SetHelpVisibility(bool confluenceHelpEnabled)
