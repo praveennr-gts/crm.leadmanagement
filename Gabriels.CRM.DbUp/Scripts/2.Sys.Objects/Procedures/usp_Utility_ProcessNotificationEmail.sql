@@ -1274,6 +1274,7 @@ BEGIN
 			,PropertyWebsiteLink VARCHAR(500)			
 			,ClickHere VARCHAR(500)
 			,Unsubscribe NVARCHAR(500)
+			,PackageName NVARCHAR(100)
 			)
 
 		INSERT INTO @NotificationType_53 (
@@ -1290,6 +1291,7 @@ BEGIN
 			,PropertyWebsiteLink			
 			,ClickHere	
 			,Unsubscribe
+			,PackageName
 			)
 		SELECT AgentName = LTRIM(RTRIM(ISNULL(b.FirstName + ' ' + b.LastName, '')))
 			,b.Email AS AgentEmail
@@ -1316,6 +1318,8 @@ BEGIN
 			AND b.IdAccount = cp.IdAccount
 		LEFT JOIN Listing_PropertyWebsite P ON P.IdListing = a.NotificationData
 		LEFT JOIN dbo.Configuration_RedisClients cr WITH (NOLOCK) ON cr.IdWebsite = cp.ClientIdWebSite
+		LEFT JOIN Payments_Logs PL ON PL.IdAppUser =b.IdAppUser AND CONVERT(DATE,PL.DateCreated)=CONVERT(date,GETDATE()) AND PL.IdPaymentType=3 AND PL.PaymentStatus='paid'
+		INNER JOIN Configuration_PaymentTypes PT ON PT.IdPaymentType=PL.IdPaymentType
 		WHERE a.IdNotificationType = @IdNotificationType
 			AND a.ProcessStatus = (
 				SELECT IdEmailProcessStatus
