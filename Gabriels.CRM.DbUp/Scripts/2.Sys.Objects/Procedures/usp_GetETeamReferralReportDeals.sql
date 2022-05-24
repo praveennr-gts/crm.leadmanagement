@@ -175,7 +175,7 @@ BEGIN
 		,FORMAT(de.ContractPrice, 'c', 'en-US') AS [Contract Price]
 		,FORMAT(de.CommissionList, 'c', 'en-US') AS [Commission]
 		,FORMAT(de.ReferralAmount, 'c', 'en-US') AS [Referral Amount]
-		,FORMAT(de.ReferralRate, 'c', 'en-US') AS [Referral Rate]
+		,CAST(de.ReferralRate AS VARCHAR)+' %' AS [Referral Rate]
 	INTO #Report
 	FROM #contactreport a WITH (NOLOCK)
 	LEFT JOIN dbo.BuyerPreference cp WITH (NOLOCK) ON a.IdContact = cp.idcontact
