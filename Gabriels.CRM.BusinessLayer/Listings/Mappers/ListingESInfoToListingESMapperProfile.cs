@@ -160,15 +160,16 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.AreaDescription, map => map.MapFrom((src, dest, result) => src.Description?.Area?.Description.Value != null ? src.Description.Area.Description.Value : string.Empty))
 				.ForMember(dst => dst.BathsFull, map => map.MapFrom((src, dest, result) => src.Features?.Baths != null && src.Features.Baths.Full > -1 ? src.Features.Baths.Full.ToString() : string.Empty))
 				.ForMember(dst => dst.BathsPartial, map => map.MapFrom((src, dest, result) => src.Features?.Baths != null && src.Features.Baths.Partial > -1 ? src.Features.Baths.Partial.ToString() : string.Empty))
+				.ForMember(dst => dst.BathsHalf, map => map.MapFrom((src, dest, result) => src.Features?.Baths != null && src.Features.Baths.Half > -1 ? src.Features.Baths.Half.ToString() : string.Empty))
 				.ForMember(dst => dst.BathsCombined, map => map.MapFrom(
 					(src, dest, result) =>
 					{
-						if (src.Features?.Baths == null || src.Features.Baths.Full < 0 && src.Features.Baths.Partial < 0)
+						if (src.Features?.Baths == null || src.Features.Baths.Full < 0 && src.Features.Baths.Half < 0)
 						{
 							return string.Empty;
 						}
 						return (src.Features.Baths.Full > -1 ? src.Features.Baths.Full.ToString() : "0") +
-								(src.Features.Baths.Partial > 0 ? ".5" : ".0");
+								(src.Features.Baths.Half > 0 ? ".5" : ".0");
 					}))
 				.ForMember(dst => dst.Bedroom, map => map.MapFrom((src, dest, result) => src.Features?.Bedrooms != null && src.Features.Bedrooms > -1 ? src.Features.Bedrooms.ToString() : string.Empty))
 				.ForMember(dst => dst.BrokerEmails, map => map.MapFrom(src => src.Broker != null && src.Broker.Contact != null && !string.IsNullOrEmpty(src.Broker.Contact.Email) ? src.Broker.Contact.Email : string.Empty))

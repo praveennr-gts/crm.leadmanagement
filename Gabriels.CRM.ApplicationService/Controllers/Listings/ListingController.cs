@@ -540,6 +540,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				"features.propertyType",
 				"features.baths.full",
 				"features.baths.partial",
+				"features.baths.half",
 				"features.bedrooms"
 			};
 
