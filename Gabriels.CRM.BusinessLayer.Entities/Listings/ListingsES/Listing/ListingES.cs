@@ -70,6 +70,8 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public string BathsPartial { get; set; }
 
+		public string BathsHalf { get; set; }
+
 		public string Bedroom { get; set; }
 
 		public string BrokerEmails { get; set; }
