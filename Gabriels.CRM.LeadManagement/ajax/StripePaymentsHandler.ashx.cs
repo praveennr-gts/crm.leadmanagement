@@ -3,6 +3,7 @@ using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 using LeadManagement.ajax;
+using LeadManagement.Utilities;
 using Stripe;
 using Stripe.Checkout;
 using System;
@@ -52,8 +53,12 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case CreatePropertyWebsiteCheckoutSession:
 				{
 					var idListing = ActionParameters.GetString("idListing") ?? string.Empty;
+					var callbackPage = ActionParameters.GetString("callbackPage") ?? string.Empty;
 					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
 						PaymentType.PropertyWebsite);
+					var redirectURL = !string.IsNullOrEmpty(callbackPage) && callbackPage == ViewName.Dashboard
+						? $"https://{hostUrl}/DashboardPage"
+						: $"https://{hostUrl}/ListingDetailPage/{idListing}";
 
 					var options = new SessionCreateOptions
 					{
@@ -83,9 +88,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						},
 						Mode = StripeSessionModePayment,
 						SuccessUrl =
-							$"https://{hostUrl}/ListingDetailPage/{idListing}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
+							$"{redirectURL}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
 						CancelUrl =
-							$"https://{hostUrl}/ListingDetailPage/{idListing}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}",
+							$"{redirectURL}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}",
 					};
 
 					var service = new SessionService();
