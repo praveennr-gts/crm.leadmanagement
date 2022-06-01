@@ -11,7 +11,9 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetAgentProfileInquiries] --680,2766
 	,@StartDate DATETIME = NULL
 	,@EndDate DATETIME = NULL
 	,@IdRegion INT = NULL
-	,@SearchTerm VARCHAR(30) = NULL
+	,@SearchTerm VARCHAR(100) = NULL
+	
+AS
 AS
 BEGIN
 	IF (
@@ -111,9 +113,6 @@ BEGIN
 				[Name] LIKE '%' + @SearchTerm + '%'
 				OR [Email] LIKE '%' + @SearchTerm + '%'
 				OR [Phone] LIKE '%' + @SearchTerm + '%'
-				OR [Message] LIKE '%' + @SearchTerm + '%'
-				OR [Agent Name] LIKE '%' + @SearchTerm + '%'
-				OR [City Site] LIKE '%' + @SearchTerm + '%'
 				)
 			)
 END
