@@ -37,13 +37,31 @@ BEGIN
 		,@CheckCorpIdWebsite BIT = 0
 		,@DefaultAdminAuthenticationToken VARCHAR(500) = NULL
 		,@DefaultAdminAppuserContext INT = NULL
+		,@AgentName NVARCHAR(100) = NULL
 
 	SELECT @LeadSource = b.NAME
 	FROM Configuration_LeadTypes a
-	INNER JOIN Configuration_Website_LeadTypes b
-	ON a.IdLeadType = b.IdLeadType
+	INNER JOIN Configuration_Website_LeadTypes b ON a.IdLeadType = b.IdLeadType
 	WHERE a.IdLeadType = @IdLeadType
-	AND b.IdWebsite = 0
+		AND b.IdWebsite = 0
+
+	IF @IdAccountGroup = 680
+		AND @RecordType = 2
+	BEGIN
+		SET @IdEventType = 120
+		
+		SELECT @AgentName = ISNULL(AgentNameFirst, '') + ' ' + ISNULL(AgentNameLast, '')
+		FROM Cache_Agent
+		WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAgent = @IdAgent
+	END
+
+	IF @IdAccountGroup = 680
+		AND @RecordType = 1
+	BEGIN
+		SET @IdEventType = 130
+	END	
+		
 
 	IF @IdAccountGroup = 526
 		AND @RecordType = 2
@@ -105,20 +123,27 @@ BEGIN
 			)
 		SET @IdEventType = 80
 	SET @AccountHierarchy = [dbo].[udf_CRM_GetAccountHierarchy](@IdAccountGroup, @PrimaryAccount)
-
 	SET @IdWebsite = (
-		SELECT TOP 1 ClientIdWebSite
-		FROM Cache_ParentAccounts
-		WHERE IdAccountgroup = @IdAccountGroup
-			AND IdAccount = @PrimaryAccount
-		)
+			SELECT TOP 1 ClientIdWebSite
+			FROM Cache_ParentAccounts
+			WHERE IdAccountgroup = @IdAccountGroup
+				AND IdAccount = @PrimaryAccount
+			)
 
-	IF (@IdWebsite = 170 AND @IdLeadType = 10 AND @RecordType = 1)
+	IF (
+			@IdWebsite = 170
+			AND @IdLeadType = 10
+			AND @RecordType = 1
+			)
 	BEGIN
 		SET @ClientIdAccount = 170
 		SET @CheckCorpIdWebsite = 1
-		SET @DefaultAdminAuthenticationToken = '1D280F9D-2099-4F03-AB73-5D23D0BD0681'		
-		SET @DefaultAdminAppuserContext = (SELECT TOP 1 IdAppuserContext FROM vw_AppUser_AppUserContexts WHERE AuthenticationToken = @DefaultAdminAuthenticationToken)
+		SET @DefaultAdminAuthenticationToken = '1D280F9D-2099-4F03-AB73-5D23D0BD0681'
+		SET @DefaultAdminAppuserContext = (
+				SELECT TOP 1 IdAppuserContext
+				FROM vw_AppUser_AppUserContexts
+				WHERE AuthenticationToken = @DefaultAdminAuthenticationToken
+				)
 	END
 
 	--------------------------------------------
@@ -131,7 +156,11 @@ BEGIN
 	INNER JOIN dbo.EmailTemplate c WITH (NOLOCK) ON a.IdEmailTemplate = c.IdEmailTemplate
 	WHERE a.IdEventType = @IdEventType -- New Web Lead
 		AND (
-			a.IdAccount = CASE WHEN (@CheckCorpIdWebsite = 1) THEN @ClientIdAccount ELSE @PrimaryAccount END
+			a.IdAccount = CASE 
+				WHEN (@CheckCorpIdWebsite = 1)
+					THEN @ClientIdAccount
+				ELSE @PrimaryAccount
+				END
 			OR a.IdAccount = 0
 			)
 		AND a.IdAccountGroup = @IdAccountGroup
@@ -143,6 +172,7 @@ BEGIN
 			OR @IdAccountGroup IN (
 				562
 				,567
+				,680
 				)
 			OR (
 				@IdAccountGroup = 10
@@ -165,7 +195,7 @@ BEGIN
 		FROM dbo.EmailTemplate WITH (NOLOCK)
 		WHERE IdEmailTemplate = @IdEmailTemplate
 
-		SET @Body = REPLACE(REPLACE(REPLACE(REPLACE(@Body, '{{LeadSource}}', ISNULL(@LeadSource, '')), '{{PropertyAddress}}', ISNULL(@Address, '')), '{{ListingDetails}}', ISNULL(@Title, '')), '{{SeoURL}}', ISNULL(@SEOUrl, ''))
+		SET @Body = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(@Body, '{{LeadSource}}', ISNULL(@LeadSource, '')), '{{PropertyAddress}}', ISNULL(@Address, '')), '{{ListingDetails}}', ISNULL(@Title, '')), '{{SeoURL}}', ISNULL(@SEOUrl, '')), '{{AgentName}}', ISNULL(@AgentName, ''))
 		SET @ActivityComments = 'Autoresponder - ' + @EventName
 
 		SELECT @IdAppUserContext = IdAppUserContext
@@ -197,8 +227,13 @@ BEGIN
 					)
 				AND IsDefault = 1
 
-		IF ISNULL(@IdAppuserContext, '') = '' AND @IdWebsite=170
-		SET @IdAppuserContext = @DefaultAdminAppuserContext
+		IF ISNULL(@IdAppuserContext, '') = ''
+			AND @IdWebsite = 170
+			SET @IdAppuserContext = @DefaultAdminAppuserContext
+			
+		IF @IdAccountGroup = 680
+			AND ISNULL(@IdAppUserContext, '') = ''
+			SET @IdAppUserContext = 16718
 
 		--------------------------------------------
 		-- Create Campaign
@@ -258,10 +293,15 @@ BEGIN
 						AND RecordType = 4
 						)
 					)
-					AND DefaultContext = 1
+				AND DefaultContext = 1
 
-		IF ISNULL(@AuthenticationToken, '') = '' AND @IdWebsite=170
-		SET @AuthenticationToken = @DefaultAdminAuthenticationToken
+		IF ISNULL(@AuthenticationToken, '') = ''
+			AND @IdWebsite = 170
+			SET @AuthenticationToken = @DefaultAdminAuthenticationToken
+			
+		IF @IdAccountGroup = 680
+			AND ISNULL(@AuthenticationToken, '') = ''
+			SET @AuthenticationToken = '9E936772-E993-40B0-BDF3-AE8FF58F9F5C'
 
 		EXEC dbo.usp_Utility_PushDripCampaignQueue @IdContacts = @IdContact
 			,-- varchar(max)
@@ -285,9 +325,11 @@ BEGIN
 			,-- varchar(max)
 			@CCAddress = @DefaultCC
 			,-- varchar(4000)
-			@BCCAddress = '' 
+			@BCCAddress = ''
 	END
 END
 GO
-GRANT EXECUTE ON [dbo].[usp_CRM_CreateCampaignAutoResponderEvent] TO [crm]
-GO
+
+GRANT EXECUTE
+	ON [dbo].[usp_CRM_CreateCampaignAutoResponderEvent]
+	TO [crm]
