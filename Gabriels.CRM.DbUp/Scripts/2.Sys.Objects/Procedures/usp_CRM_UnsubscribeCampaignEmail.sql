@@ -1,13 +1,8 @@
 SET ANSI_NULLS ON
 GO
-
 SET QUOTED_IDENTIFIER ON
 GO
-
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_UnsubscribeCampaignEmail] @ValidationGuid VARCHAR(200)
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UnsubscribeCampaignEmail] @ValidationGuid VARCHAR(200)
 	,@UnsubscribeIdAgent VARCHAR(50) = NULL
 AS
 BEGIN
@@ -45,12 +40,14 @@ BEGIN
 					,PublicAccessToken
 					,[DateCreated]
 					,[Source]
+					,[IdAgent]
 					)
 				SELECT @Notification_IdAppuser
 					,@Notification_IdnotificationType
 					,@ValidationGuid
 					,GETDATE()
 					,'Notification Link'
+					,''
 				END
 			
 		END
@@ -70,22 +67,44 @@ BEGIN
 			
 			IF (ISNULL(@Notification_IdAppuser, '') <> '')
 			BEGIN
-			IF NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = @Notification_IdAppuser AND IdNotificationType = @Notification_IdnotificationType)
-			BEGIN
-			INSERT INTO [Configuration_UnsubscribedNotifications] (
-				IdAppuser
-				,IdNotificationType
-				,PublicAccessToken
-				,[DateCreated]
-				,[Source]
-				)
-			SELECT @Notification_IdAppuser
-				,@Notification_IdnotificationType
-				,@ValidationGuid
-				,GETDATE()
-				,'Notification Link'
+				IF NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = @Notification_IdAppuser AND IdNotificationType = @Notification_IdnotificationType)
+				BEGIN
+				INSERT INTO [Configuration_UnsubscribedNotifications] (
+					IdAppuser
+					,IdNotificationType
+					,PublicAccessToken
+					,[DateCreated]
+					,[Source]
+					,[IdAgent]
+					)
+				SELECT @Notification_IdAppuser
+					,@Notification_IdnotificationType
+					,@ValidationGuid
+					,GETDATE()
+					,'Notification Link'
+					,''
+				END
 			END
-			END	
+			ELSE
+			BEGIN
+				IF NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAgent = @Notification_IdAgent AND IdNotificationType = @Notification_IdnotificationType)
+				BEGIN
+				INSERT INTO [Configuration_UnsubscribedNotifications] (
+					IdAppuser
+					,IdNotificationType
+					,PublicAccessToken
+					,[DateCreated]
+					,[Source]
+					,[IdAgent]
+					)
+				SELECT ''
+					,@Notification_IdnotificationType
+					,@ValidationGuid
+					,GETDATE()
+					,'Notification Link'
+					,@Notification_IdAgent
+				END
+			END
 		END
 	END
 	ELSE
