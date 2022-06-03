@@ -356,7 +356,7 @@ BEGIN
 			IF NOT EXISTS (
 			SELECT TOP 1 1
 			FROM [Configuration_UnsubscribedNotifications]
-			WHERE IdAppuser = @IdAppUser
+			WHERE (IdAppuser = @IdAppUser OR IdAgent = @IdAgent)
 				AND IdNotificationType = 20
 			)
 			BEGIN

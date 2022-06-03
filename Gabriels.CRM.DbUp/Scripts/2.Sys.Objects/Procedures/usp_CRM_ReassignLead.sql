@@ -383,7 +383,7 @@ BEGIN
 			IF NOT EXISTS (
 					SELECT TOP 1 1
 					FROM [Configuration_UnsubscribedNotifications]
-					WHERE IdAppuser = @IdAppUser
+					WHERE (IdAppuser = @IdAppUser OR IdAgent = @IdAgent)
 						AND IdNotificationType = @IdNotificationType
 					)
 			BEGIN
@@ -499,7 +499,7 @@ BEGIN
 	--Only Cancel when it's a valid Lead assignment that's not a Lead Confirmation event
 	IF @IdNotificationType <> 22
 		AND @ActivityType = 1
-		AND ISNULL(@IdAgent, '') <> ''
+		AND ISNULL(@IdAgent, '') <> ''0
 		AND ISNULL(@AssignmentType, '') = ''
 	BEGIN
 		EXEC usp_Utility_CancelLeadRouting @IdLead = @IdLead

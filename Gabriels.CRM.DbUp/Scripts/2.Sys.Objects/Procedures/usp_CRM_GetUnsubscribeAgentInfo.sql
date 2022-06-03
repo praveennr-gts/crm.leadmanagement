@@ -1,14 +1,8 @@
 SET ANSI_NULLS ON
 GO
-
 SET QUOTED_IDENTIFIER ON
 GO
-
-IF OBJECT_ID('usp_CRM_GetUnsubscribeAgentInfo') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetUnsubscribeAgentInfo
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetUnsubscribeAgentInfo] @ValidationGuid VARCHAR(200)
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetUnsubscribeAgentInfo] @ValidationGuid VARCHAR(200)
 AS
 BEGIN
 	--------------------------------------
@@ -72,12 +66,21 @@ BEGIN
 					FROM vw_AppUser_AppUserContexts
 					WHERE IdAgent = @Notification_IdAgent
 					)
-
-			SELECT Email AS AgentEmail
-				,@Notification_NotificationTypeName AS NotificationTypeName
-			FROM Appuser
-			WHERE Idappuser = @Notification_IdAppuser
-		END
+			IF (ISNULL(@Notification_IdAppuser, '') <> '')
+			BEGIN
+				SELECT Email AS AgentEmail
+					,@Notification_NotificationTypeName AS NotificationTypeName
+				FROM Appuser
+				WHERE Idappuser = @Notification_IdAppuser
+			END
+			ELSE
+			BEGIN
+				SELECT AgentEmail
+					,@Notification_NotificationTypeName AS NotificationTypeName
+				FROM Cache_agent
+				WHERE IdAgent = @Notification_IdAgent
+			END	
+		END	
 	END
 	ELSE
 	BEGIN
