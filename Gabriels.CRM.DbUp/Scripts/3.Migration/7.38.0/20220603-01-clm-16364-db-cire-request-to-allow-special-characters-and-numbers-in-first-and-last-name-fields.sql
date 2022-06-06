@@ -1,5 +1,5 @@
 UPDATE Configuration_ModelValidators
-SET ContactValidator = '{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true}},{"FieldName":"LastName","Validator":{"IsRequired":false}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
+SET ContactValidator = '{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true,"RegExp":"","RegExpMessage":""}},{"FieldName":"LastName","Validator":{"IsRequired":false,"RegExp":"","RegExpMessage":""}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
 WHERE IdWebsite IN (
 		170
 		,600
@@ -33,66 +33,66 @@ BEGIN
 		,ContactValidator
 		)
 	SELECT 681
-		,'{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true}},{"FieldName":"LastName","Validator":{"IsRequired":false}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
+		,'{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true,"RegExp":"","RegExpMessage":""}},{"FieldName":"LastName","Validator":{"IsRequired":false,"RegExp":"","RegExpMessage":""}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
 	
 	UNION
 	
 	SELECT 682
-		,'{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true}},{"FieldName":"LastName","Validator":{"IsRequired":false}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
+		,'{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true,"RegExp":"","RegExpMessage":""}},{"FieldName":"LastName","Validator":{"IsRequired":false,"RegExp":"","RegExpMessage":""}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
 	
 	UNION
 	
 	SELECT 683
-		,'{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true}},{"FieldName":"LastName","Validator":{"IsRequired":false}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
+		,'{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true,"RegExp":"","RegExpMessage":""}},{"FieldName":"LastName","Validator":{"IsRequired":false,"RegExp":"","RegExpMessage":""}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
 	
 	UNION
 	
 	SELECT 684
-		,'{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true}},{"FieldName":"LastName","Validator":{"IsRequired":false}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
+		,'{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true,"RegExp":"","RegExpMessage":""}},{"FieldName":"LastName","Validator":{"IsRequired":false,"RegExp":"","RegExpMessage":""}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
 	
 	UNION
 	
 	SELECT 685
-		,'{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true}},{"FieldName":"LastName","Validator":{"IsRequired":false}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
+		,'{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true,"RegExp":"","RegExpMessage":""}},{"FieldName":"LastName","Validator":{"IsRequired":false,"RegExp":"","RegExpMessage":""}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
 	
 	UNION
 	
 	SELECT 686
-		,'{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true}},{"FieldName":"LastName","Validator":{"IsRequired":false}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
+		,'{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true,"RegExp":"","RegExpMessage":""}},{"FieldName":"LastName","Validator":{"IsRequired":false,"RegExp":"","RegExpMessage":""}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
 	
 	UNION
 	
 	SELECT 687
-		,'{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true}},{"FieldName":"LastName","Validator":{"IsRequired":false}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
+		,'{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true,"RegExp":"","RegExpMessage":""}},{"FieldName":"LastName","Validator":{"IsRequired":false,"RegExp":"","RegExpMessage":""}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
 	
 	UNION
 	
 	SELECT 688
-		,'{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true}},{"FieldName":"LastName","Validator":{"IsRequired":false}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
+		,'{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true,"RegExp":"","RegExpMessage":""}},{"FieldName":"LastName","Validator":{"IsRequired":false,"RegExp":"","RegExpMessage":""}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
 	
 	UNION
 	
 	SELECT 689
-		,'{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true}},{"FieldName":"LastName","Validator":{"IsRequired":false}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
+		,'{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true,"RegExp":"","RegExpMessage":""}},{"FieldName":"LastName","Validator":{"IsRequired":false,"RegExp":"","RegExpMessage":""}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
 	
 	UNION
 	
 	SELECT 690
-		,'{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true}},{"FieldName":"LastName","Validator":{"IsRequired":false}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
+		,'{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true,"RegExp":"","RegExpMessage":""}},{"FieldName":"LastName","Validator":{"IsRequired":false,"RegExp":"","RegExpMessage":""}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
 	
 	UNION
 	
 	SELECT 691
-		,'{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true}},{"FieldName":"LastName","Validator":{"IsRequired":false}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
+		,'{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true,"RegExp":"","RegExpMessage":""}},{"FieldName":"LastName","Validator":{"IsRequired":false,"RegExp":"","RegExpMessage":""}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
 	
 	UNION
 	
 	SELECT 692
-		,'{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true}},{"FieldName":"LastName","Validator":{"IsRequired":false}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
+		,'{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true,"RegExp":"","RegExpMessage":""}},{"FieldName":"LastName","Validator":{"IsRequired":false,"RegExp":"","RegExpMessage":""}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
 	
 	UNION
 	
 	SELECT 693
-		,'{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true}},{"FieldName":"LastName","Validator":{"IsRequired":false}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'
+		,'{"FieldValidators":[{"FieldName":"FirstName","Validator":{"IsRequired":true,"RegExp":"","RegExpMessage":""}},{"FieldName":"LastName","Validator":{"IsRequired":false,"RegExp":"","RegExpMessage":""}},{"FieldName":"Email","Validator":{"IsRequired":false,"RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$","RegExpMessage":"Invalid characters were detected"}}]}'	
 END
 GO
