@@ -31,6 +31,7 @@ BEGIN
 		,@TotalCount INT
 		,@RecordType INT
 		,@ParentRole INT = 0
+		,@SentStatus INT
 	DECLARE @ChildRoles TABLE (IdAgent NVARCHAR(50))
 	DECLARE @IdCampaigns_OUT TABLE (IdCampaign INT)
 
@@ -62,7 +63,11 @@ BEGIN
 	SELECT @InProgressStatus = IdEmailProcessStatus
 	FROM Configuration_EmailProcessStatus WITH (NOLOCK)
 	WHERE [Name] = 'InProgress'
-
+	
+	SELECT @SentStatus = IdEmailProcessStatus
+	FROM Configuration_EmailProcessStatus WITH (NOLOCK)
+	WHERE [Name] = 'Sent'
+	
 	IF @IdAccountGroup = 526
 	BEGIN
 		IF EXISTS (
@@ -432,21 +437,67 @@ BEGIN
 				,EmailOpened = ISNULL(d.CNT, 0)
 				,EmailClicked = ISNULL(e.CNT, 0)
 				,EmailUnsubscribed = ISNULL(f.CNT, 0)
-				,ProcessStatus = CASE 
+				,ProcessStatus = CASE WHEN @IdWebsite = 561 THEN CASE 
+			WHEN (a.IdCampaign IS NOT NULL AND EXISTS (
+					SELECT TOP 1 1
+						FROM Queue_Email_GGSIR z WITH (NOLOCK)
+						INNER JOIN CampaignEmail y WITH (NOLOCK)
+						ON z.IdCampaignEmail = y.IdCampaignEmail
+						WHERE y.Idcampaign = c.Idcampaign
+							AND ISNULL(DateSent, '') = ''
+							AND RequiresReview = 0
+					))
+					THEN @InProgressStatus
 					WHEN (a.IdCampaign IS NOT NULL AND EXISTS (
 					SELECT TOP 1 1
-						FROM Queue_Email a WITH (NOLOCK)
-						INNER JOIN CampaignEmail b WITH (NOLOCK)
-						ON a.IdCampaignEmail = b.IdCampaignEmail
-						WHERE b.Idcampaign = C.Idcampaign
-							AND RequiresReview = 1
+						FROM Queue_Email_GGSIR z WITH (NOLOCK)
+						INNER JOIN CampaignEmail y WITH (NOLOCK)
+						ON z.IdCampaignEmail = y.IdCampaignEmail
+						WHERE y.Idcampaign = c.Idcampaign
+							AND ISNULL(DateSent, '') <> ''
 					))
 					THEN @PartialProcessStatus 
-					WHEN (Qd.ProcessStatus = 1 AND a.IdCampaign IS NOT NULL AND 
-					EXISTS (SELECT TOP 1 1 FROM dbo.CampaignEmail with(nolock) WHERE Idcampaign = qd.Idcampaign AND ISNULL(DateSent,'') = '')) 
+					WHEN (a.IdCampaign IS NOT NULL AND EXISTS (
+					SELECT TOP 1 1
+						FROM Queue_Email_GGSIR z WITH (NOLOCK)
+						INNER JOIN CampaignEmail y WITH (NOLOCK)
+						ON z.IdCampaignEmail = y.IdCampaignEmail
+						WHERE y.Idcampaign = c.Idcampaign
+							AND ISNULL(DateSent, '') = ''
+							AND RequiresReview = 1
+					))
+					THEN @SentStatus
+			ELSE ProcessStatus
+			END ELSE CASE WHEN (a.IdCampaign IS NOT NULL AND EXISTS (
+					SELECT TOP 1 1
+						FROM Queue_Email z WITH (NOLOCK)
+						INNER JOIN CampaignEmail y WITH (NOLOCK)
+						ON z.IdCampaignEmail = y.IdCampaignEmail
+						WHERE y.Idcampaign = c.Idcampaign
+							AND ISNULL(DateSent, '') = ''
+							AND RequiresReview = 0
+					))
 					THEN @InProgressStatus
-					ELSE qd.ProcessStatus
-					END
+					WHEN (a.IdCampaign IS NOT NULL AND EXISTS (
+					SELECT TOP 1 1
+						FROM Queue_Email z WITH (NOLOCK)
+						INNER JOIN CampaignEmail y WITH (NOLOCK)
+						ON z.IdCampaignEmail = y.IdCampaignEmail
+						WHERE y.Idcampaign = c.Idcampaign
+							AND ISNULL(DateSent, '') <> ''
+					))
+					THEN @PartialProcessStatus 
+					WHEN (a.IdCampaign IS NOT NULL AND EXISTS (
+					SELECT TOP 1 1
+						FROM Queue_Email z WITH (NOLOCK)
+						INNER JOIN CampaignEmail y WITH (NOLOCK)
+						ON z.IdCampaignEmail = y.IdCampaignEmail
+						WHERE y.Idcampaign = c.Idcampaign
+							AND ISNULL(DateSent, '') = ''
+							AND RequiresReview = 1
+					))
+					THEN @SentStatus
+			ELSE ProcessStatus END END
 				,ScheduledDateTime = ISNULL(CONVERT(VARCHAR, qd.ScheduledDateTime, 20), '')
 				,Active = a.Active
 				,RowNumber = me.RowNumber
