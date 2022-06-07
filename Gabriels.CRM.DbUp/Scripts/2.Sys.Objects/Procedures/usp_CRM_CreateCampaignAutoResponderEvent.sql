@@ -38,6 +38,7 @@ BEGIN
 		,@DefaultAdminAuthenticationToken VARCHAR(500) = NULL
 		,@DefaultAdminAppuserContext INT = NULL
 		,@AgentName NVARCHAR(100) = NULL
+		,@FromAddress VARCHAR(100) = ''
 
 	SELECT @LeadSource = b.NAME
 	FROM Configuration_LeadTypes a
@@ -50,6 +51,8 @@ BEGIN
 	BEGIN
 		SET @IdEventType = 120
 		
+		SET @FromAddress = 'CityHomes Velocity'
+		
 		SELECT @AgentName = ISNULL(AgentNameFirst, '') + ' ' + ISNULL(AgentNameLast, '')
 		FROM Cache_Agent
 		WHERE IdAccountGroup = @IdAccountGroup
@@ -60,6 +63,8 @@ BEGIN
 		AND @RecordType = 1
 	BEGIN
 		SET @IdEventType = 130
+		
+		SET @FromAddress = 'CityHomes Velocity'
 	END	
 		
 
@@ -326,6 +331,7 @@ BEGIN
 			@CCAddress = @DefaultCC
 			,-- varchar(4000)
 			@BCCAddress = ''
+			,@FromAddress = @FromAddress
 	END
 END
 GO
