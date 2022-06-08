@@ -579,7 +579,7 @@ BEGIN
 				OR cwp.IdWebsite IS NULL
 				)
 			AND cr.IdWebsite IS NULL
-			AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = a.IdAppuser AND IdNotificationType = a.IdNotificationType)
+			AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE (IdAppuser = a.IdAppuser OR IdAgent = c.IdAgent) AND IdNotificationType = a.IdNotificationType)
 
 		UPDATE a
 		SET a.ProcessStatus = 2
@@ -1408,7 +1408,7 @@ BEGIN
 				FROM Configuration_EmailProcessStatus
 				WHERE [NAME] = 'ReadyToProcess'
 				)
-				AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = a.IdAppuser AND IdNotificationType = a.IdNotificationType)
+				AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE (IdAppuser = a.IdAppuser OR IdAgent = dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'IdAgent')) AND IdNotificationType = a.IdNotificationType)
 
 		UPDATE a
 		SET a.ProcessStatus = 2
@@ -1491,6 +1491,7 @@ BEGIN
 				FROM Configuration_EmailProcessStatus
 				WHERE [NAME] = 'ReadyToProcess'
 				)
+			AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = b.IdAppuser AND IdNotificationType = b.IdNotificationType)
 
 		UPDATE a
 		SET a.ProcessStatus = 2

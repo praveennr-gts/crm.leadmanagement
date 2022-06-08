@@ -369,6 +369,7 @@ BEGIN
 			,@AgentAddress2 NVARCHAR(500)
 			,@AgentFullName NVARCHAR(500)
 			,@IdAppuserContext1 INT
+			,@IdAgent1 NVARCHAR(100)
 
 		SET @Min = 1
 		SET @Max = (
@@ -468,7 +469,12 @@ BEGIN
 					FROM Cache_AgentsNewListings
 					WHERE Id = @Min
 					)
-			SET @CombinedInfo = 'AgentName:' + ISNULL(@AgentName1,'') + ',' + 'AgentEmail:' + ISNULL(@AgentEmailAddress1,'') + ',' + 'ListingAddress:' + ISNULL(@ListingAddress1,'') + ',' + 'ListingCity:' + ISNULL(@ListingCity1,'') + ',' + 'ListingState:' + ISNULL(@ListingState1,'') + ',' + 'ListingZip:' + ISNULL(@ListingZip1,'') + ',' + 'ListingCountry:' + ISNULL(@ListingCountry1,'') + ',' + 'TemplateHeaderLogo:' + ISNULL(@TemplateHeaderLogo1,'') + ',' + 'UserAccount:' + CAST(@UserAccount AS VARCHAR) + ',' + 'IdListing:' + ISNULL(@IdListing1,'') + ',' + 'ClientURL:' + ISNULL(@ClientURL1,'') + ',' + 'IdAccountgroup:' + ISNULL(CAST(@IdAccountgroup AS VARCHAR),'') + ',' + 'IdAccount:' + ISNULL(CAST(@IdAccount AS VARCHAR),'') + ',' + 'OfficeName:' + ISNULL(@AccountName,'') + ',' + 'AgentAddress1:' + ISNULL(@AgentAddress1,'') + ',' + 'AgentAddress2:' + ISNULL(@AgentAddress2,'') + ',' + 'AgentFullName:' + ISNULL(@AgentFullName,'') + ',' + 'IdAppuserContext:' + ISNULL(@IdAppuserContext1,'')
+			SET @IdAgent1 = (
+					SELECT IdAgent
+					FROM Cache_AgentsNewListings
+					WHERE Id = @Min
+					) 
+			SET @CombinedInfo = 'AgentName:' + ISNULL(@AgentName1,'') + ',' + 'AgentEmail:' + ISNULL(@AgentEmailAddress1,'') + ',' + 'ListingAddress:' + ISNULL(@ListingAddress1,'') + ',' + 'ListingCity:' + ISNULL(@ListingCity1,'') + ',' + 'ListingState:' + ISNULL(@ListingState1,'') + ',' + 'ListingZip:' + ISNULL(@ListingZip1,'') + ',' + 'ListingCountry:' + ISNULL(@ListingCountry1,'') + ',' + 'TemplateHeaderLogo:' + ISNULL(@TemplateHeaderLogo1,'') + ',' + 'UserAccount:' + CAST(@UserAccount AS VARCHAR) + ',' + 'IdListing:' + ISNULL(@IdListing1,'') + ',' + 'ClientURL:' + ISNULL(@ClientURL1,'') + ',' + 'IdAccountgroup:' + ISNULL(CAST(@IdAccountgroup AS VARCHAR),'') + ',' + 'IdAccount:' + ISNULL(CAST(@IdAccount AS VARCHAR),'') + ',' + 'OfficeName:' + ISNULL(@AccountName,'') + ',' + 'AgentAddress1:' + ISNULL(@AgentAddress1,'') + ',' + 'AgentAddress2:' + ISNULL(@AgentAddress2,'') + ',' + 'AgentFullName:' + ISNULL(@AgentFullName,'') + ',' + 'IdAppuserContext:' + ISNULL(@IdAppuserContext1,'') + ',' + 'IdAgent:' + ISNULL(@IdAgent1,'')
 			
 			IF (ISNULL(@AgentEmailAddress1, '') <> '')
 			BEGIN

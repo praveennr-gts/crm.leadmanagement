@@ -2012,7 +2012,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 						IF NOT EXISTS (
 								SELECT TOP 1 1
 								FROM [Configuration_UnsubscribedNotifications]
-								WHERE IdAppuser = @IdAppUser
+								WHERE (IdAppuser = @IdAppUser OR IdAgent = @ContactIdAgent)
 									AND IdNotificationType = @IdNotificationType
 								)
 						BEGIN

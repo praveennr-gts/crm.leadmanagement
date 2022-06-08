@@ -41,6 +41,7 @@ BEGIN
 		,@City NVARCHAR(200)
 		,@Zip NVARCHAR(200)
 		,@IdAppUser INT
+		,@ActivityComments VARCHAR(MAX)
 
 	SELECT @IdAccountGroup = b.IdAccountGroup
 		,@IdAccount = ISNULL(dbo.udf_CRM_GetPrimaryAccount(ac.IdAccountGroup, ac.IdAccount), dbo.udf_CRM_GetPrimaryAccount(b.IdAccountGroup, b.IdAccount))
@@ -55,6 +56,7 @@ BEGIN
 		,@AccountHierarchy = ISNULL(ac.AccountHierarchy, b.AccountHierarchy)
 		,@ProfileRoundelImageUrl = c.ProfileRoundelImageUrl
 		,@IdAppUser = b.IdAppUser
+		,@ActivityComments = a.ActivityComments
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
 	INNER JOIN Campaign ca WITH (NOLOCK) ON a.IdCampaign = ca.IdCampaign
 	INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.AuthenticationToken = B.AuthenticationToken
@@ -272,14 +274,19 @@ BEGIN
 		,ContactFirstName = ISNULL(a.Firstname, '')
 		,AgentEmail = CASE 
 			WHEN @IdWebsite = 680
-				AND ISNULL(ap.ExistingSESVerifiedEmail, '') LIKE '%_@_%._%'
-				AND ISNULL(ap.IsEmailSESVerfied, 0) = 0
-				THEN ap.ExistingSESVerifiedEmail
-			WHEN ISNULL(ap.ContactEmail, '') LIKE '%_@_%._%'
-				THEN ap.ContactEmail
-			WHEN b.IdAgent IS NULL
-				THEN @AccountPrimaryContactEmail
-			ELSE b.AgentEmail
+				AND @ActivityComments LIKE 'Autoresponder%'
+				THEN 'noreply@cityhomes.com'
+			ELSE CASE 
+					WHEN @IdWebsite = 680
+						AND ISNULL(ap.ExistingSESVerifiedEmail, '') LIKE '%_@_%._%'
+						AND ISNULL(ap.IsEmailSESVerfied, 0) = 0
+						THEN ap.ExistingSESVerifiedEmail
+					WHEN ISNULL(ap.ContactEmail, '') LIKE '%_@_%._%'
+						THEN ap.ContactEmail
+					WHEN b.IdAgent IS NULL
+						THEN @AccountPrimaryContactEmail
+					ELSE b.AgentEmail
+					END
 			END
 		,AgentName = CASE 
 			WHEN b.IdAgent IS NULL
@@ -488,6 +495,6 @@ BEGIN
 END
 GO
 
-GRANT EXEC
-	ON [dbo].usp_Utility_GetAgentTemplateTokensByIdContactsForDrip
+GRANT EXECUTE
+	ON [dbo].[usp_Utility_GetAgentTemplateTokensByIdContactsForDrip]
 	TO [crm]
