@@ -14,7 +14,6 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetAgentProfileInquiries] --680,2766
 	,@SearchTerm VARCHAR(100) = NULL
 	
 AS
-AS
 BEGIN
 	IF (
 			@StartDate IS NULL
