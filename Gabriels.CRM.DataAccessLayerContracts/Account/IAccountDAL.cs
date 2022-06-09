@@ -13,13 +13,13 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 	[Intercept(InterceptorService.Security)]
 	public interface IAccountDAL
 	{
-		Task<ApplicationUserInfo> GetApplicationUserInfoByTokenAsync(string token);
+		Task<ApplicationUserInfo> GetApplicationUserInfoByTokenAsync(string token, int idWebsite);
 
 		Task<ApplicationUserInfo> GetApplicationUserInfoByExternalTokenAsync(string externalToken);
 		
-		Task<ApplicationUserInfo> GetApplicationUserInfoByEmailAsync(string email);
+		Task<ApplicationUserInfo> GetApplicationUserInfoByEmailAsync(string email, int idWebsite);
 
-		Task<ApplicationUserInfo> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password);
+		Task<ApplicationUserInfo> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password, int idWebsite);
 
 		Task<ApplicationUserInfo> GetApplicationUserInfoByIdAppUserAsync(int idAppUser);
 
@@ -50,7 +50,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 			string agentTitle, string agentLogo, string bio, string address1, string address2, string country,
 			string state, string city, string neighborhood, string zip, string secondaryEmail, IList<ProfileVideoInfo> videosInfo,
 			IList<ServiceAreaInfo> serviceAreasInfo, IList<TestimonialInfo> testimonialsInfo, IList<PressInfo> pressInfo,
-			string youtubeUrl, string vimeoUrl, string pinterestUrl, int? utcOffsetMinutes);
+			string youtubeUrl, string vimeoUrl, string pinterestUrl, int? utcOffsetMinutes, int idWebsite);
 
 		Task SetHelpVisibility(int idAppUser, bool confluenceHelpEnabled);
 

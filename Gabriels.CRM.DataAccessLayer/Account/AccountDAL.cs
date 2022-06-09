@@ -25,10 +25,10 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 		{
 		}
 
-		public async Task<ApplicationUserInfo> GetApplicationUserInfoByTokenAsync(string token)
+		public async Task<ApplicationUserInfo> GetApplicationUserInfoByTokenAsync(string token, int idWebsite)
 		{
 			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUser",
-				new {AuthenticationToken = token});
+				new {AuthenticationToken = token, IdWebsite = idWebsite});
 		}
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByExternalTokenAsync(string externalToken)
@@ -37,14 +37,14 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				new {AuthenticationToken = externalToken});
 		}
 
-		public async Task<ApplicationUserInfo> GetApplicationUserInfoByEmailAsync(string email)
+		public async Task<ApplicationUserInfo> GetApplicationUserInfoByEmailAsync(string email, int idWebsite)
 		{
-			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUserByEmail", new {email});
+			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUserByEmail", new {email, idWebsite});
 		}
 
-		public async Task<ApplicationUserInfo> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password)
+		public async Task<ApplicationUserInfo> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password, int idWebsite)
 		{
-			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUser", new { email, password });
+			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUser", new { email, password, idWebsite});
 		}
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByIdAppUserAsync(int idAppUser)
@@ -135,7 +135,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			string agentTitle, string agentLogo, string bio, string address1, string address2, string country,
 			string state, string city, string neighborhood, string zip, string secondaryEmail, IList<ProfileVideoInfo> videosInfo,
 			IList<ServiceAreaInfo> serviceAreasInfo, IList<TestimonialInfo> testimonialsInfo, IList<PressInfo> pressInfo,
-			string youtubeUrl, string vimeoUrl, string pinterestUrl, int? utcOffsetMinutes)
+			string youtubeUrl, string vimeoUrl, string pinterestUrl, int? utcOffsetMinutes, int idWebsite)
 		{
 			try
 			{
@@ -215,7 +215,8 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 					VimeoUrl = vimeoUrl,
 					PinterestUrl = pinterestUrl,
 
-					UTCOffsetMinutes = utcOffsetMinutes
+					UTCOffsetMinutes = utcOffsetMinutes,
+					IdWebsite = idWebsite
 				});
 			}
 			catch (Exception ex)
