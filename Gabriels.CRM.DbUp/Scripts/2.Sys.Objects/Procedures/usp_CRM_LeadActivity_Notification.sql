@@ -49,6 +49,8 @@ BEGIN
 			,@ActivityType INT
 			,@ToAddress NVARCHAR(500)
 			,@NoteEntered NVARCHAR(MAX)
+			,@ContextName VARCHAR(50)
+
 
 		SELECT @ActivityIdAppUser = IdAppUser
 			,@ActivityIdAgent = IdAgent
@@ -56,6 +58,10 @@ BEGIN
 			,@NoteEntered = Comments
 		FROM LeadActivity
 		WHERE IdLeadActivity = @IdActivity
+
+		SELECT @ContextName=ContextName
+		FROM vw_AppUser_AppUserContexts
+		WHERE IdAppUser=@ActivityIdAppUser
 
 		SELECT @Activity = Description
 		FROM ActivityType
@@ -193,24 +199,21 @@ BEGIN
 			IdNo INT Identity(1, 1)
 			,Email VARCHAR(50)
 			)
-
+        IF @ContextName LIKE '%City Realty%'
 		INSERT INTO #Recipients
 		SELECT Email
 		FROM dbo.vw_AppUser_AppUserContexts
-		WHERE IdAccountGroup = @IdAccountGroup
-			AND IdAgent = @IdAgent
-			AND IdAppUser <> @ActivityIdAppUser
-			AND DefaultContext = 1
+		WHERE IdAccountGroup = @IdAccountGroup			
+            AND Active='Y'
+            AND ContextName ='City Realty Manager'
 		
-		UNION
-		
+		IF @ContextName LIKE '%Clearing Center%'
+		INSERT INTO #Recipients
 		SELECT Email
-		FROM dbo.vw_AppUser_AppUserContexts A
-		INNER JOIN ContactSecondaryOwners CS ON A.IdAppUser = CS.IdAppUser
-		WHERE A.IdAccountGroup = @IdAccountGroup
-			AND CS.IdContact = @IdContact
-			AND A.IdAppUser <> @ActivityIdAppUser
-			AND A.DefaultContext = 1
+		FROM dbo.vw_AppUser_AppUserContexts
+		WHERE IdAccountGroup = @IdAccountGroup			
+            AND Active='Y'
+            AND ContextName ='Clearing Center Manager'
 
 		SET @ToAddress = STUFF((
 					SELECT ',' + Email
