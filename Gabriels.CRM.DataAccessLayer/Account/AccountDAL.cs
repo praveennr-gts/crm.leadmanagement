@@ -15,20 +15,24 @@ using System.Data.SqlClient;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Entities.SSOUrlProvider;
+using Gabriels.CRM.DataAccessLayerContracts.WebsiteSettings;
 
 namespace Gabriels.CRM.DataAccessLayer.Account
 {
 	class AccountDAL : BaseDataAccessLayer, IAccountDAL
 	{
-		public AccountDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
+		private readonly IWebsiteSettingsDAL _websiteSettingsDAL;
+
+		public AccountDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IWebsiteSettingsDAL websiteSettingsDAL)
 			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
+			_websiteSettingsDAL = websiteSettingsDAL;
 		}
 
-		public async Task<ApplicationUserInfo> GetApplicationUserInfoByTokenAsync(string token, int idWebsite)
+		public async Task<ApplicationUserInfo> GetApplicationUserInfoByTokenAsync(string token)
 		{
 			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUser",
-				new {AuthenticationToken = token, IdWebsite = idWebsite});
+				new {AuthenticationToken = token, IdWebsite = await _websiteSettingsDAL.GetIdWebsiteByDomainAsync()});
 		}
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByExternalTokenAsync(string externalToken)
@@ -37,14 +41,14 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				new {AuthenticationToken = externalToken});
 		}
 
-		public async Task<ApplicationUserInfo> GetApplicationUserInfoByEmailAsync(string email, int idWebsite)
+		public async Task<ApplicationUserInfo> GetApplicationUserInfoByEmailAsync(string email)
 		{
-			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUserByEmail", new {email, idWebsite});
+			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUserByEmail", new {email, IdWebsite = await _websiteSettingsDAL.GetIdWebsiteByDomainAsync()});
 		}
 
-		public async Task<ApplicationUserInfo> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password, int idWebsite)
+		public async Task<ApplicationUserInfo> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password)
 		{
-			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUser", new { email, password, idWebsite});
+			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUser", new { email, password, IdWebsite = await _websiteSettingsDAL.GetIdWebsiteByDomainAsync()});
 		}
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByIdAppUserAsync(int idAppUser)
@@ -135,7 +139,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			string agentTitle, string agentLogo, string bio, string address1, string address2, string country,
 			string state, string city, string neighborhood, string zip, string secondaryEmail, IList<ProfileVideoInfo> videosInfo,
 			IList<ServiceAreaInfo> serviceAreasInfo, IList<TestimonialInfo> testimonialsInfo, IList<PressInfo> pressInfo,
-			string youtubeUrl, string vimeoUrl, string pinterestUrl, int? utcOffsetMinutes, int idWebsite)
+			string youtubeUrl, string vimeoUrl, string pinterestUrl, int? utcOffsetMinutes)
 		{
 			try
 			{
@@ -216,7 +220,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 					PinterestUrl = pinterestUrl,
 
 					UTCOffsetMinutes = utcOffsetMinutes,
-					IdWebsite = idWebsite
+					IdWebsite = await _websiteSettingsDAL.GetIdWebsiteByDomainAsync()
 				});
 			}
 			catch (Exception ex)

@@ -19,14 +19,12 @@ using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.EWS;
-using Gabriels.CRM.DataAccessLayerContracts.Users;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.WebsiteSettings;
 
 namespace Gabriels.CRM.BusinessLayer.Account
 {
@@ -42,7 +40,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private readonly IEWSDAL _ewsDAL;
 		private readonly IAuthorizationManager _authorizationManager;
 		private readonly IUserBL _userBL;
-		private IWebsiteSettingsBL WebsiteSettingsBL { get; set; }
+		
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
 			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher, IUserBL userBL)
 		{
@@ -51,7 +49,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_applicationUserProvider = applicationUserProvider;
 			_timeZoneBL = timeZoneBL;
 			_md5Hasher = md5Hasher;
-			_userBL = userBL;
+			_userBL = userBL;			
 		}
 
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
@@ -80,14 +78,12 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByTokenAsync(string token)
 		{
-			var siteSettings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
-			return await GetApplicationUserFromApplicationUserInfoAsync(await _accountDAL.GetApplicationUserInfoByTokenAsync(token, siteSettings.IdWebsite));
+			return await GetApplicationUserFromApplicationUserInfoAsync(await _accountDAL.GetApplicationUserInfoByTokenAsync(token));
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByEmailAsync(string email)
-		{
-			var siteSettings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
-			var appUserInfo = await _accountDAL.GetApplicationUserInfoByEmailAsync(email, siteSettings.IdWebsite);
+		{			
+			var appUserInfo = await _accountDAL.GetApplicationUserInfoByEmailAsync(email);
 
 			if (appUserInfo != null)
 			{
@@ -98,9 +94,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password)
-		{
-			var siteSettings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
-			return await GetApplicationUserFromApplicationUserInfoAsync(await _accountDAL.GetApplicationUserInfoByUsernameAndPasswordAsync(email, password, siteSettings.IdWebsite));
+		{			
+			return await GetApplicationUserFromApplicationUserInfoAsync(await _accountDAL.GetApplicationUserInfoByUsernameAndPasswordAsync(email, password));
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByIdAppUserAsync(int idAppUser)
@@ -233,8 +228,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string secondaryEmail = "", IList<ProfileVideo> videos = null, IList<ServiceArea> serviceAreas = null, IList<Testimonial> testimonials = null, 
 			IList<Press> press = null, string youtubeUrl = "", string vimeoUrl = "", string pinterestUrl = "", int? utcOffsetMinutes = null)
 		{
-			var user = _applicationUserProvider.GetApplicationUser();
-			var siteSettings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
+			var user = _applicationUserProvider.GetApplicationUser();			
 
 			var videosInfo = Mapper.Map<List<ProfileVideoInfo>>(videos);
 			var serviceAreasInfo = Mapper.Map<List<ServiceAreaInfo>>(serviceAreas);
@@ -252,7 +246,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				rentalsCommissionGoal, followUpSms, followUpEmail, followUpCalendar, includeMyListingInDailyQuickLook,
 				authorizeLogInAs, googleSyncEnabledStartDate, exchangeAutoSyncEnabled,
 				agentTitle, agentLogo, bio, address1, address2, country, state, city, neighborhood, zip, secondaryEmail, 
-				videosInfo, serviceAreasInfo, testimonialsInfo, pressInfo, youtubeUrl, vimeoUrl, pinterestUrl, utcOffsetMinutes, siteSettings.IdWebsite) > 0;
+				videosInfo, serviceAreasInfo, testimonialsInfo, pressInfo, youtubeUrl, vimeoUrl, pinterestUrl, utcOffsetMinutes) > 0;
 
 			if (!string.IsNullOrWhiteSpace(primaryEmail) && user.AppUserName != primaryEmail &&
 				user.Configuration.Current.ContainsKey("enableSesVerification") &&
