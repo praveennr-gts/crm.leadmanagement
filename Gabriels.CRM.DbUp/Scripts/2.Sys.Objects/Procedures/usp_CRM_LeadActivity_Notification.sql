@@ -199,21 +199,31 @@ BEGIN
 			IdNo INT Identity(1, 1)
 			,Email VARCHAR(50)
 			)
+
         IF @ContextName LIKE '%City Realty%'
 		INSERT INTO #Recipients
 		SELECT Email
-		FROM dbo.vw_AppUser_AppUserContexts
+		FROM dbo.vw_AppUser_AppUserContexts A
+		INNER JOIN AppUser_Context_Roles B ON B.IdAppUserContext =A.IdAppUserContext
+		INNER JOIN Roles R ON R.IdRole = B.IdRole
 		WHERE IdAccountGroup = @IdAccountGroup			
-            AND Active='Y'
-            AND ContextName ='City Realty Manager'
-		
+            AND A.Active='Y'
+			AND A.RecordType= 3
+			AND R.IdWebsite = 526
+            AND R.RoleName ='City Realty Manager'
+
+				
 		IF @ContextName LIKE '%Clearing Center%'
 		INSERT INTO #Recipients
 		SELECT Email
-		FROM dbo.vw_AppUser_AppUserContexts
+		FROM dbo.vw_AppUser_AppUserContexts A
+		INNER JOIN AppUser_Context_Roles B ON B.IdAppUserContext =A.IdAppUserContext
+		INNER JOIN Roles R ON R.IdRole = B.IdRole
 		WHERE IdAccountGroup = @IdAccountGroup			
-            AND Active='Y'
-            AND ContextName ='Clearing Center Manager'
+            AND A.Active='Y'
+			AND A.RecordType= 3
+			AND R.IdWebsite = 526
+            AND R.RoleName ='Clearing Center Manager'
 
 		SET @ToAddress = STUFF((
 					SELECT ',' + Email
