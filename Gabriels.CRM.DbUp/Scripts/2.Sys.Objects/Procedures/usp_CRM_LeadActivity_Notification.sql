@@ -49,8 +49,7 @@ BEGIN
 			,@ActivityType INT
 			,@ToAddress NVARCHAR(500)
 			,@NoteEntered NVARCHAR(MAX)
-			,@ContextName VARCHAR(50)
-
+			,@RoleName VARCHAR(50)
 
 		SELECT @ActivityIdAppUser = IdAppUser
 			,@ActivityIdAgent = IdAgent
@@ -59,9 +58,13 @@ BEGIN
 		FROM LeadActivity
 		WHERE IdLeadActivity = @IdActivity
 
-		SELECT @ContextName=ContextName
-		FROM vw_AppUser_AppUserContexts
-		WHERE IdAppUser=@ActivityIdAppUser
+		SELECT @RoleName= RoleName
+		FROM vw_AppUser_AppUserContexts a
+		INNER JOIN AppUser_Context_Roles ar ON ar.IdAppUserContext=a.IdAppUserContext
+		INNER JOIN Roles r ON r.IdRole = ar.IdRole
+		WHERE IdAppUser= @ActivityIdAppUser
+		AND a.IdAccountGroup= @IdAccountGroup
+		
 
 		SELECT @Activity = Description
 		FROM ActivityType
@@ -200,7 +203,7 @@ BEGIN
 			,Email VARCHAR(50)
 			)
 
-        IF @ContextName LIKE '%City Realty%'
+	    IF @RoleName ='City Realty Consultant'
 		INSERT INTO #Recipients
 		SELECT Email
 		FROM dbo.vw_AppUser_AppUserContexts A
@@ -211,9 +214,8 @@ BEGIN
 			AND A.RecordType= 3
 			AND R.IdWebsite = 526
             AND R.RoleName ='City Realty Manager'
-
-				
-		IF @ContextName LIKE '%Clearing Center%'
+		
+		IF @RoleName = 'Clearing Center Consultant'
 		INSERT INTO #Recipients
 		SELECT Email
 		FROM dbo.vw_AppUser_AppUserContexts A
