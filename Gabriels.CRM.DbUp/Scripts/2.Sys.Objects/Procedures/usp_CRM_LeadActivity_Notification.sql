@@ -49,6 +49,7 @@ BEGIN
 			,@ActivityType INT
 			,@ToAddress NVARCHAR(500)
 			,@NoteEntered NVARCHAR(MAX)
+			,@RoleName VARCHAR(50)
 
 		SELECT @ActivityIdAppUser = IdAppUser
 			,@ActivityIdAgent = IdAgent
@@ -56,6 +57,14 @@ BEGIN
 			,@NoteEntered = Comments
 		FROM LeadActivity
 		WHERE IdLeadActivity = @IdActivity
+
+		SELECT @RoleName= RoleName
+		FROM vw_AppUser_AppUserContexts a
+		INNER JOIN AppUser_Context_Roles ar ON ar.IdAppUserContext=a.IdAppUserContext
+		INNER JOIN Roles r ON r.IdRole = ar.IdRole
+		WHERE IdAppUser= @ActivityIdAppUser
+		AND a.IdAccountGroup= @IdAccountGroup
+		
 
 		SELECT @Activity = Description
 		FROM ActivityType
@@ -194,23 +203,29 @@ BEGIN
 			,Email VARCHAR(50)
 			)
 
+	    IF @RoleName ='City Realty Consultant'
 		INSERT INTO #Recipients
 		SELECT Email
-		FROM dbo.vw_AppUser_AppUserContexts
-		WHERE IdAccountGroup = @IdAccountGroup
-			AND IdAgent = @IdAgent
-			AND IdAppUser <> @ActivityIdAppUser
-			AND DefaultContext = 1
+		FROM dbo.vw_AppUser_AppUserContexts A
+		INNER JOIN AppUser_Context_Roles B ON B.IdAppUserContext =A.IdAppUserContext
+		INNER JOIN Roles R ON R.IdRole = B.IdRole
+		WHERE IdAccountGroup = @IdAccountGroup			
+            AND A.Active='Y'
+			AND A.RecordType= 3
+			AND R.IdWebsite = 526
+            AND R.RoleName ='City Realty Manager'
 		
-		UNION
-		
+		IF @RoleName = 'Clearing Center Consultant'
+		INSERT INTO #Recipients
 		SELECT Email
 		FROM dbo.vw_AppUser_AppUserContexts A
-		INNER JOIN ContactSecondaryOwners CS ON A.IdAppUser = CS.IdAppUser
-		WHERE A.IdAccountGroup = @IdAccountGroup
-			AND CS.IdContact = @IdContact
-			AND A.IdAppUser <> @ActivityIdAppUser
-			AND A.DefaultContext = 1
+		INNER JOIN AppUser_Context_Roles B ON B.IdAppUserContext =A.IdAppUserContext
+		INNER JOIN Roles R ON R.IdRole = B.IdRole
+		WHERE IdAccountGroup = @IdAccountGroup			
+            AND A.Active='Y'
+			AND A.RecordType= 3
+			AND R.IdWebsite = 526
+            AND R.RoleName ='Clearing Center Manager'
 
 		SET @ToAddress = STUFF((
 					SELECT ',' + Email

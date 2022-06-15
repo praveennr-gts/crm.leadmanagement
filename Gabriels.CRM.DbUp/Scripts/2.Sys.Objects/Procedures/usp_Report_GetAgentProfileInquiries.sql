@@ -12,8 +12,8 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetAgentProfileInquiries] --680,2766
 	,@EndDate DATETIME = NULL
 	,@IdRegion INT = NULL
 	,@SearchTerm VARCHAR(100) = NULL
-	
-AS
+	,@IdAgent NVARCHARTVP READONLY
+	,@Message VARCHAR(100) = NULL
 AS
 BEGIN
 	IF (
@@ -26,12 +26,20 @@ BEGIN
 		RETURN
 	END
 
-	DECLARE @IdAgent VARCHAR(50)
+	DECLARE @AgentFlag BIT = 0
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM @IdAgent
+			)
+		SET @AgentFlag = 1
+
+	DECLARE @LoginIdAgent VARCHAR(50)
 		,@UserAccountHierarchy NVARCHAR(300)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = IdAccount
-		,@IdAgent = CASE 
+		,@LoginIdAgent = CASE 
 			WHEN Recordtype = 2
 				THEN IdAgent
 			ELSE NULL
@@ -79,6 +87,7 @@ BEGIN
 	LEFT JOIN Regions H WITH (NOLOCK) ON G.IdWebsite = H.IdWebsite
 		AND G.ClientIdWebSite = H.RegionIdWebsite
 	LEFT JOIN @AccountHierarchy I ON I.IdAccountGroup = A.IdAccountGroup
+	LEFT JOIN @IdAgent T ON A.IdAgent = T.Value
 	WHERE A.Active = 1
 		AND A.IdAccountGroup = @IdAccountGroup
 		AND (
@@ -86,7 +95,7 @@ BEGIN
 			OR @IdAccount = 0
 			OR A.AccountHierarchy LIKE @UserAccountHierarchy + '%'
 			)
-		AND A.IdAgent = ISNULL(@IdAgent, A.IdAgent)
+		AND A.IdAgent = ISNULL(@LoginIdAgent, A.IdAgent)
 		AND C.RecordType = 2
 		AND (
 			ISNULL(@IdRegion, '') = ''
@@ -94,6 +103,10 @@ BEGIN
 				ISNULL(@IdRegion, '') <> ''
 				AND A.AccountHierarchy LIKE I.AccountHierarchy + '%'
 				)
+			)
+		AND (
+			@AgentFlag = 0
+			OR T.Value IS NOT NULL
 			)
 		AND CONVERT(VARCHAR, A.DateCreated, 101) >= @StartDate
 		AND CONVERT(VARCHAR, A.DateCreated, 101) <= @EndDate
@@ -106,14 +119,26 @@ BEGIN
 		,[Agent Name]
 		,[City Site]
 	FROM #AgentProfileInquiryReport
-	WHERE ISNULL(@SearchTerm, '') = ''
-		OR (
-			(ISNULL(@SearchTerm, '') <> '')
+	WHERE (
+			ISNULL(@SearchTerm, '') <> ''
 			AND (
 				[Name] LIKE '%' + @SearchTerm + '%'
 				OR [Email] LIKE '%' + @SearchTerm + '%'
 				OR [Phone] LIKE '%' + @SearchTerm + '%'
 				)
+			)
+		OR (
+			ISNULL(@Message, '') <> ''
+			AND [Message] LIKE '%' + @Message + '%'
+			)
+		OR (
+			1 = CASE 
+				WHEN (
+						ISNULL(@SearchTerm, '') = ''
+						AND ISNULL(@Message, '') = ''
+						)
+					THEN 1
+				END
 			)
 END
 GO
