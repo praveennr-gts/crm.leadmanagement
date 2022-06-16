@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetAppUserByExternalToken]
+CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_GetAppUserByExternalToken]
 	@AuthenticationToken VARCHAR(500)
 AS
 BEGIN
@@ -12,7 +12,7 @@ BEGIN
 	----------------------------------------------------
 	-- Temp Variables
 	----------------------------------------------------
-	DECLARE @IdAppUser INT
+	DECLARE @IdAppUser INT, @IdAccountGroup INT, @IdAccount INT, @IdWebsite INT
 			
 	----------------------------------------------------
 	-- Get App User & Account Info
@@ -23,6 +23,17 @@ BEGIN
 	INNER JOIN dbo.AppUser_ExternalApi ae ON a.IdAppUser = ae.IdAppUser
 	WHERE ae.AuthenticationToken = @AuthenticationToken 
 		AND ae.Active = 'Y'
+
+	SELECT @IdAccountGroup = IdAccountGroup,
+			@IdAccount = IdAccount
+	FROM vw_AppUser_AppUserContexts 
+	WHERE IdAppUser = @IdAppUser
+	AND DefaultContext = 1
+
+	SELECT @IdWebsite = IdWebsite
+	FROM Cache_ParentAccounts
+	WHERE IdAccountGroup = @IdAccountGroup
+	AND IdAccount = @IdAccount
 	
 	IF @IdAppUser IS NOT NULL
 		BEGIN
@@ -37,17 +48,19 @@ BEGIN
 		BEGIN
 			INSERT INTO dbo.Log_LoginRequest
 			(
-				Email, LoginDate
+				Email, LoginDate, IdAppuser, IdWebsite
 			)
 			VALUES
 			(
-				@IdAppUser, GETDATE()
+				@IdAppUser, GETDATE(), @IdAppUser, @IdWebsite
 			)		
 		END
 
 END
-
-
 GO
 
-GRANT EXEC ON [dbo].[usp_CRM_GetAppUserByExternalToken] TO [crm]
+GRANT EXEC
+	ON [dbo].usp_CRM_GetAppUserByExternalToken
+	TO [crm]
+
+

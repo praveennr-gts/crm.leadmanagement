@@ -4,23 +4,20 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF EXISTS (SELECT 1 FROM sysobjects WHERE id = object_id(N'[dbo].[usp_CRM_GetAppUser]') AND OBJECTPROPERTY(id, N'IsProcedure') = 1 )
-BEGIN
-    DROP PROCEDURE [dbo].[usp_CRM_GetAppUser]
-END
-GO 
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetAppUser]
+CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_GetAppUser]
 	@Email VARCHAR(500) = NULL,
 	@Password VARCHAR(500) = NULL,
-	@AuthenticationToken VARCHAR(500) = NULL
+	@AuthenticationToken VARCHAR(500) = NULL,
+	@IdWebsite INT
 AS
 BEGIN
 
 	----------------------------------------------------
 	-- Temp Variables
 	----------------------------------------------------
-	DECLARE @IdAppUser INT
+	DECLARE @IdAppUser INT, @IdAccountGroup INT
+
+	SET @IdAccountGroup = (SELECT TOP 1 IdAccountGroup FROM Cache_ParentAccounts WHERE ClientIdWebSite = @IdWebsite)
 			
 	----------------------------------------------------
 	-- Get App User & Account Info
@@ -50,11 +47,15 @@ BEGIN
 		END
 	ELSE
 		BEGIN
-			SELECT @IdAppUser = IdAppUser
-			FROM dbo.AppUser a
+			SET @IdAppUser = (SELECT TOP 1 IdAppUser
+			FROM vw_AppUser_AppUserContexts a
+			INNER JOIN Cache_ParentAccounts cp
+			ON a.IdAccountGroup = cp.IdAccountGroup AND a.IdAccount = cp.IdAccount
 			WHERE Email = @Email 
+				AND DefaultContext = 1
+				AND cp.IdWebsite = @IdWebsite
 				AND Password = @Password 
-				AND Active = 'Y'
+				AND Active = 'Y')
 		END
 
 	
@@ -71,17 +72,19 @@ BEGIN
 		BEGIN
 			INSERT INTO dbo.Log_LoginRequest
 			(
-				Email, LoginDate
+				Email, LoginDate, IdAppuser, IdWebsite
 			)
 			VALUES
 			(
-				@Email, GETDATE()
+				@Email, GETDATE(), @IdAppuser, @IdWebsite
 			)		
 		END
 
 END
-
-
 GO
 
-GRANT EXEC ON [dbo].[usp_CRM_GetAppUser] TO [crm]
+GRANT EXEC
+	ON [dbo].usp_CRM_GetAppUser
+	TO [crm]
+
+
