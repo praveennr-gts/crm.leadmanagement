@@ -436,7 +436,7 @@ BEGIN
 				,EmailClicked = ISNULL(e.CNT, 0)
 				,EmailUnsubscribed = ISNULL(f.CNT, 0)
 				,ProcessStatus =
-				,CASE 
+				CASE 
 					WHEN @IdWebsite = 561
 						THEN CASE 
 								WHEN (
