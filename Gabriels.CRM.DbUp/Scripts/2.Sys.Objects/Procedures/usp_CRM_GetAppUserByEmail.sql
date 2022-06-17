@@ -24,7 +24,7 @@ BEGIN
 		ON a.IdAppUser = b.IdAppUser AND b.IsDefault = 1
 		INNER JOIN Cache_ParentAccounts cp
 		ON b.IdAccountGroup = cp.IdAccountGroup AND b.IdAccount = cp.IdAccount
-	WHERE Email = @Email AND Active = 'Y' AND b.IsDefault = 1 AND cp.IdWebsite = @IdWebsite
+	WHERE Email = @Email AND Active = 'Y' AND b.IsDefault = 1 AND (cp.IdWebsite = @IdWebsite OR ISNULL(@IdWebsite,0) = 0)
 
 END
 GO

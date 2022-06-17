@@ -117,7 +117,7 @@ BEGIN
 	FROM vw_AppUser_AppUserContexts a
 	INNER JOIN Cache_ParentAccounts cp
 	ON a.IdAccountGroup = cp.IdAccountGroup AND a.IdAccount = cp.IdAccount
-	WHERE cp.IdWebsite = @IdWebsite
+	WHERE (cp.IdWebsite = @IdWebsite OR ISNULL(@IdWebsite,0) = 0)
 		AND DefaultContext = 1
 		AND (Email = @Email
 		OR AuthenticationToken = @AuthenticationToken)

@@ -53,7 +53,7 @@ BEGIN
 			ON a.IdAccountGroup = cp.IdAccountGroup AND a.IdAccount = cp.IdAccount
 			WHERE Email = @Email 
 				AND DefaultContext = 1
-				AND cp.IdWebsite = @IdWebsite
+				AND (cp.IdWebsite = @IdWebsite OR ISNULL(@IdWebsite,0) = 0)
 				AND Password = @Password 
 				AND Active = 'Y')
 		END

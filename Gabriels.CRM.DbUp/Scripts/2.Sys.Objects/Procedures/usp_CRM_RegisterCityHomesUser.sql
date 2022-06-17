@@ -33,6 +33,7 @@ BEGIN
 		FROM vw_AppUser_AppUserContexts
 		WHERE Email = @Email
 		AND DefaultContext = 1
+		AND IdAccountGroup = 680
 
 		SELECT @OtherClientCheck_IdWebsite = IdWebsite
 		FROM Cache_ParentAccounts
