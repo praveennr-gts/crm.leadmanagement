@@ -16,7 +16,7 @@ namespace Gabriels.CRM.DataAccessLayer.WebsiteSettings
 		{
 		}
 
-		public async Task<int> GetIdWebsiteByDomainAsync(string domain = null)
+		public async Task<int> GetIdWebsiteByDomainAsync(string domain)
 		{
 			domain = domain == null ? HttpContext.Current.Request.Headers[HttpRequestHeader.Host.ToString()] : domain;
 			var result = await QueryFirstOrDefaultAsync<int>("usp_Configuration_GetIdWebsiteByDomain", new
