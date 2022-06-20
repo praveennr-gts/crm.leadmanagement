@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] --@Email='1234@gmail.com',@UTCOffsetMinutes=-360
+CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] --@Email='1234@gmail.com',@UTCOffsetMinutes=-360
 	@Email VARCHAR(500) = NULL
 	,@Password VARCHAR(500) = NULL
 	,@AuthenticationToken VARCHAR(500) = NULL
@@ -95,6 +95,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] --@Email='1234@gmail.com
 	,@Testimonials TestimonialTVP READONLY
 	,@Press PressTVP READONLY
 	,@ServiceAreas ServiceAreaTVP READONLY
+	,@IdWebsite INT
 
 AS
 BEGIN
@@ -113,9 +114,13 @@ BEGIN
 		,@AuthenticationToken = AuthenticationToken
 		,@ContactEmail = ContactEmail
 		,@ExistingIsEmailSESVerfied = IsEmailSESVerfied
-	FROM dbo.AppUser(NOLOCK)
-	WHERE Email = @Email
-		OR AuthenticationToken = @AuthenticationToken
+	FROM vw_AppUser_AppUserContexts a
+	INNER JOIN Cache_ParentAccounts cp
+	ON a.IdAccountGroup = cp.IdAccountGroup AND a.IdAccount = cp.IdAccount
+	WHERE (cp.IdWebsite = @IdWebsite OR ISNULL(@IdWebsite,0) = 0)
+		AND DefaultContext = 1
+		AND (Email = @Email
+		OR AuthenticationToken = @AuthenticationToken)
 
 	SELECT @EnableGoogleEmailSync = ISNULL(a.EnableGoogleEmailSync, 0)
 		,@IdAccountGroup = c.IdAccountGroup
@@ -771,7 +776,6 @@ BEGIN
 	EXEC dbo.usp_Utility_GetAgentByIdAgentOrAuthenticationToken @AuthenticationToken = @AuthenticationToken -- varchar(500)
 END
 GO
-
 
 GRANT EXEC
 	ON [dbo].usp_CRM_UpdateAppUser

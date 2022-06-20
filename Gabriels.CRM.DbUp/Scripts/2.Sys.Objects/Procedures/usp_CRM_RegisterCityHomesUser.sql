@@ -24,6 +24,21 @@ BEGIN
 		,@IdAccountGroup INT = 680
 		,@IdAccount INT = 1
 		,@PrimaryPhoneType INT = NULL
+		,@OtherClientCheck_IdWebsite INT = NULL
+		,@OtherClientCheck_IdAccountGroup INT = NULL
+		,@OtherClientCheck_IdAccount INT = NULL
+
+		SELECT @OtherClientCheck_IdAccountGroup = IdAccountgroup,
+				@OtherClientCheck_IdAccount = IdAccount
+		FROM vw_AppUser_AppUserContexts
+		WHERE Email = @Email
+		AND DefaultContext = 1
+		AND IdAccountGroup = 680
+
+		SELECT @OtherClientCheck_IdWebsite = IdWebsite
+		FROM Cache_ParentAccounts
+		WHERE IdAccountGroup = @OtherClientCheck_IdAccountGroup
+		AND IdAccount = @OtherClientCheck_IdAccount
 
 	IF ISNULL(@Phone, '') <> ''
 	BEGIN
@@ -36,6 +51,7 @@ BEGIN
 			SELECT TOP 1 1
 			FROM AppUser
 			WHERE Email = @Email
+			AND @OtherClientCheck_IdWebsite = 680
 			)
 	BEGIN
 		SET @Name = LTRIM(RTRIM(@Name))

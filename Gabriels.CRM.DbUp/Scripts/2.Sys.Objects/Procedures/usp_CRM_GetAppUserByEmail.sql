@@ -2,11 +2,15 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetAppUserByEmail]
-	@Email VARCHAR(500)
+CREATE OR ALTER  PROCEDURE [dbo].[usp_CRM_GetAppUserByEmail]
+	@Email VARCHAR(500),
+	@IdWebsite INT
 AS
 BEGIN
+
+	DECLARE @IdAccountGroup INT
+
+	SET @IdAccountGroup = (SELECT TOP 1 IdAccountGroup FROM Cache_ParentAccounts WHERE ClientIdWebSite = @IdWebsite)
 
 	SELECT *
 		, AuthenticationToken AS Token
@@ -18,10 +22,14 @@ BEGIN
 		, b.AccountHierarchy
 	FROM AppUser a INNER JOIN AppUser_Contexts b
 		ON a.IdAppUser = b.IdAppUser AND b.IsDefault = 1
-	WHERE Email = @Email AND Active = 'Y'
+		INNER JOIN Cache_ParentAccounts cp
+		ON b.IdAccountGroup = cp.IdAccountGroup AND b.IdAccount = cp.IdAccount
+	WHERE Email = @Email AND Active = 'Y' AND b.IsDefault = 1 AND (cp.IdWebsite = @IdWebsite OR ISNULL(@IdWebsite,0) = 0)
 
 END
-
 GO
 
-GRANT EXEC ON [dbo].usp_CRM_GetAppUserByEmail TO [crm]
+GRANT EXEC
+	ON [dbo].usp_CRM_GetAppUserByEmail
+	TO [crm]
+
