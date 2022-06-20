@@ -19,7 +19,6 @@ using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.EWS;
-using Gabriels.CRM.DataAccessLayerContracts.Users;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
@@ -41,7 +40,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private readonly IEWSDAL _ewsDAL;
 		private readonly IAuthorizationManager _authorizationManager;
 		private readonly IUserBL _userBL;
-
+		
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
 			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher, IUserBL userBL)
 		{
@@ -50,7 +49,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_applicationUserProvider = applicationUserProvider;
 			_timeZoneBL = timeZoneBL;
 			_md5Hasher = md5Hasher;
-			_userBL = userBL;
+			_userBL = userBL;			
 		}
 
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
@@ -83,7 +82,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByEmailAsync(string email)
-		{
+		{			
 			var appUserInfo = await _accountDAL.GetApplicationUserInfoByEmailAsync(email);
 
 			if (appUserInfo != null)
@@ -95,7 +94,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password)
-		{
+		{			
 			return await GetApplicationUserFromApplicationUserInfoAsync(await _accountDAL.GetApplicationUserInfoByUsernameAndPasswordAsync(email, password));
 		}
 
@@ -229,7 +228,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string secondaryEmail = "", IList<ProfileVideo> videos = null, IList<ServiceArea> serviceAreas = null, IList<Testimonial> testimonials = null, 
 			IList<Press> press = null, string youtubeUrl = "", string vimeoUrl = "", string pinterestUrl = "", int? utcOffsetMinutes = null)
 		{
-			var user = _applicationUserProvider.GetApplicationUser();
+			var user = _applicationUserProvider.GetApplicationUser();			
 
 			var videosInfo = Mapper.Map<List<ProfileVideoInfo>>(videos);
 			var serviceAreasInfo = Mapper.Map<List<ServiceAreaInfo>>(serviceAreas);
