@@ -5,10 +5,10 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.WebsiteSettings
 {
-	[Intercept(InterceptorService.Security)]
+	[Intercept(InterceptorService.Security)]	
 	public interface IWebsiteSettingsDAL
 	{
-		Task<int> GetIdWebsiteByDomainAsync(string domain);
+		Task<int> GetIdWebsiteByDomainAsync(string domain = null);
 
 		Task<SiteSettingsInfo> GetWebsiteSettingsByIdWebsiteAsync(int idWebsite);
 	}

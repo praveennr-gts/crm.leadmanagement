@@ -8,9 +8,9 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetCampaignMassEmailById] @IdCampaign I
 	,@IdAppUserContext INT
 AS
 BEGIN
-	DECLARE @EmailSent BIT = 0
-		,@PartialProcessStatus INT
+	DECLARE @PartialProcessStatus INT
 		,@InProgressStatus INT
+		,@SentStatus INT
 		,@IdAccount INT
 		,@IdAccountGroup INT
 		,@IdAgent NVARCHAR(50)
@@ -100,12 +100,9 @@ BEGIN
 	FROM Configuration_EmailProcessStatus WITH (NOLOCK)
 	WHERE [Name] = 'InProgress'
 
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM CampaignEmail WITH (NOLOCK)
-			WHERE IdCampaign = @IdCampaign
-			)
-		SET @EmailSent = 1
+	SELECT @SentStatus = IdEmailProcessStatus
+	FROM Configuration_EmailProcessStatus WITH (NOLOCK)
+	WHERE [Name] = 'Sent'
 
 	SELECT c.IdCampaign
 		,x.IdDripEmail
@@ -124,30 +121,144 @@ BEGIN
 		,IdLeadTypeGroups
 		,IdContactTypeGroups
 		,CASE 
-			WHEN (
-					@EmailSent = 1
-					AND C.IdCampaign IS NOT NULL
-					AND EXISTS (
-						SELECT TOP 1 1
-						FROM Queue_Email WITH (NOLOCK)
-						WHERE Idcampaign = C.Idcampaign
-							AND RequiresReview = 1
-						)
-					)
-				THEN @PartialProcessStatus
-			WHEN (
-					x.ProcessStatus = 1
-					AND C.IdCampaign IS NOT NULL
-					AND EXISTS (
-						SELECT TOP 1 1
-						FROM CampaignEmail WITH (NOLOCK)
-						WHERE Idcampaign = x.Idcampaign
-							AND ISNULL(DateSent, '') = ''
-						)
-					)
-				THEN @InProgressStatus
-			ELSE ProcessStatus
-			END ProcessStatus
+			WHEN @IdWebsite = 561
+				THEN CASE 
+						WHEN (
+								c.IdCampaign IS NOT NULL
+								AND EXISTS (
+									SELECT TOP 1 1
+									FROM Queue_Email_GGSIR z WITH (NOLOCK)
+									INNER JOIN CampaignEmail y WITH (NOLOCK) ON z.IdCampaignEmail = y.IdCampaignEmail
+									WHERE y.Idcampaign = c.Idcampaign
+										AND ISNULL(DateSent, '') = ''
+										AND RequiresReview = 0
+									)
+								AND NOT EXISTS (
+									SELECT TOP 1 1
+									FROM Queue_Email_GGSIR z WITH (NOLOCK)
+									INNER JOIN CampaignEmail y WITH (NOLOCK) ON z.IdCampaignEmail = y.IdCampaignEmail
+									WHERE y.Idcampaign = c.Idcampaign
+										AND (
+											ISNULL(DateSent, '') <> ''
+											OR RequiresReview = 1
+											)
+									)
+								)
+							THEN @InProgressStatus
+						WHEN (
+								c.IdCampaign IS NOT NULL
+								AND EXISTS (
+									SELECT TOP 1 1
+									FROM Queue_Email_GGSIR z WITH (NOLOCK)
+									INNER JOIN CampaignEmail y WITH (NOLOCK) ON z.IdCampaignEmail = y.IdCampaignEmail
+									WHERE y.Idcampaign = c.Idcampaign
+										AND ISNULL(DateSent, '') = ''
+										AND RequiresReview = 0
+									)
+								AND EXISTS (
+									SELECT TOP 1 1
+									FROM Queue_Email_GGSIR z WITH (NOLOCK)
+									INNER JOIN CampaignEmail y WITH (NOLOCK) ON z.IdCampaignEmail = y.IdCampaignEmail
+									WHERE y.Idcampaign = c.Idcampaign
+										AND ISNULL(DateSent, '') <> ''
+									)
+								)
+							THEN @PartialProcessStatus
+						WHEN (
+								c.IdCampaign IS NOT NULL
+								AND NOT EXISTS (
+									SELECT TOP 1 1
+									FROM Queue_Email_GGSIR z WITH (NOLOCK)
+									INNER JOIN CampaignEmail y WITH (NOLOCK) ON z.IdCampaignEmail = y.IdCampaignEmail
+									WHERE y.Idcampaign = c.Idcampaign
+										AND (
+											ISNULL(DateSent, '') = ''
+											AND RequiresReview = 0
+											)
+									)
+								AND EXISTS (
+									SELECT TOP 1 1
+									FROM Queue_Email_GGSIR z WITH (NOLOCK)
+									INNER JOIN CampaignEmail y WITH (NOLOCK) ON z.IdCampaignEmail = y.IdCampaignEmail
+									WHERE y.Idcampaign = c.Idcampaign
+										AND (
+											ISNULL(DateSent, '') <> ''
+											OR RequiresReview = 1
+											)
+									)
+								)
+							THEN @SentStatus
+						ELSE ProcessStatus
+						END
+			ELSE CASE 
+					WHEN (
+							c.IdCampaign IS NOT NULL
+							AND EXISTS (
+								SELECT TOP 1 1
+								FROM Queue_Email z WITH (NOLOCK)
+								INNER JOIN CampaignEmail y WITH (NOLOCK) ON z.IdCampaignEmail = y.IdCampaignEmail
+								WHERE y.Idcampaign = c.Idcampaign
+									AND ISNULL(DateSent, '') = ''
+									AND RequiresReview = 0
+								)
+							AND NOT EXISTS (
+								SELECT TOP 1 1
+								FROM Queue_Email z WITH (NOLOCK)
+								INNER JOIN CampaignEmail y WITH (NOLOCK) ON z.IdCampaignEmail = y.IdCampaignEmail
+								WHERE y.Idcampaign = c.Idcampaign
+									AND (
+										ISNULL(DateSent, '') <> ''
+										OR RequiresReview = 1
+										)
+								)
+							)
+						THEN @InProgressStatus
+					WHEN (
+							c.IdCampaign IS NOT NULL
+							AND EXISTS (
+								SELECT TOP 1 1
+								FROM Queue_Email z WITH (NOLOCK)
+								INNER JOIN CampaignEmail y WITH (NOLOCK) ON z.IdCampaignEmail = y.IdCampaignEmail
+								WHERE y.Idcampaign = c.Idcampaign
+									AND ISNULL(DateSent, '') = ''
+									AND RequiresReview = 0
+								)
+							AND EXISTS (
+								SELECT TOP 1 1
+								FROM Queue_Email z WITH (NOLOCK)
+								INNER JOIN CampaignEmail y WITH (NOLOCK) ON z.IdCampaignEmail = y.IdCampaignEmail
+								WHERE y.Idcampaign = c.Idcampaign
+									AND ISNULL(DateSent, '') <> ''
+								)
+							)
+						THEN @PartialProcessStatus
+					WHEN (
+							c.IdCampaign IS NOT NULL
+							AND NOT EXISTS (
+								SELECT TOP 1 1
+								FROM Queue_Email z WITH (NOLOCK)
+								INNER JOIN CampaignEmail y WITH (NOLOCK) ON z.IdCampaignEmail = y.IdCampaignEmail
+								WHERE y.Idcampaign = c.Idcampaign
+									AND (
+										ISNULL(DateSent, '') = ''
+										AND RequiresReview = 0
+										)
+								)
+							AND EXISTS (
+								SELECT TOP 1 1
+								FROM Queue_Email z WITH (NOLOCK)
+								INNER JOIN CampaignEmail y WITH (NOLOCK) ON z.IdCampaignEmail = y.IdCampaignEmail
+								WHERE y.Idcampaign = c.Idcampaign
+									AND (
+										ISNULL(DateSent, '') <> ''
+										OR RequiresReview = 1
+										)
+								)
+							)
+						THEN @SentStatus
+					ELSE ProcessStatus
+					END
+			END AS ProcessStatus
 		,ISNULL(CONVERT(VARCHAR, ScheduledDateTime, 20), '') AS ScheduledDateTime
 		,c.DateCreated
 		,c.NAME AS CampaignName
@@ -161,6 +272,7 @@ BEGIN
 		AND @HasAccess = 1
 END
 GO
+
 GRANT EXEC
 	ON [usp_CRM_GetCampaignMassEmailById]
 	TO CRM

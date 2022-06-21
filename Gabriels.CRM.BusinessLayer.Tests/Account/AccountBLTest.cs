@@ -39,7 +39,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var authBL = new Mock<IAuthorizationBL>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 			var timezoneBL = new Mock<ITimeZoneBL>();
-			var md5Hasher = new Mock<IMD5Hasher>(); var userBL = new Mock<IUserBL>();
+			var md5Hasher = new Mock<IMD5Hasher>(); var userBL = new Mock<IUserBL>();			
 
 			accountDAL.Setup(dal => dal.GetApplicationUserInfoByIdAppUserAsync(It.IsAny<int>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
@@ -58,7 +58,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 				.Returns(new ApplicationUser
 				{
 					CurrentContext = new Context()
-				});
+				});			
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, userBL.Object);
 
@@ -77,7 +77,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var authBL = new Mock<IAuthorizationBL>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 			var timezoneBL = new Mock<ITimeZoneBL>();
-			var md5Hasher = new Mock<IMD5Hasher>(); var userBL = new Mock<IUserBL>();
+			var md5Hasher = new Mock<IMD5Hasher>(); var userBL = new Mock<IUserBL>();			
 
 			accountDAL.Setup(dal => dal.GetApplicationUserInfoByEmailAsync(It.IsAny<string>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));

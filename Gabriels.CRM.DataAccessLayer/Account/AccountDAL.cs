@@ -15,20 +15,24 @@ using System.Data.SqlClient;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Entities.SSOUrlProvider;
+using Gabriels.CRM.DataAccessLayerContracts.WebsiteSettings;
 
 namespace Gabriels.CRM.DataAccessLayer.Account
 {
 	class AccountDAL : BaseDataAccessLayer, IAccountDAL
 	{
-		public AccountDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
+		private readonly IWebsiteSettingsDAL _websiteSettingsDAL;
+
+		public AccountDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IWebsiteSettingsDAL websiteSettingsDAL)
 			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
+			_websiteSettingsDAL = websiteSettingsDAL;
 		}
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByTokenAsync(string token)
 		{
 			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUser",
-				new {AuthenticationToken = token});
+				new {AuthenticationToken = token, IdWebsite = await _websiteSettingsDAL.GetIdWebsiteByDomainAsync()});
 		}
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByExternalTokenAsync(string externalToken)
@@ -39,12 +43,12 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByEmailAsync(string email)
 		{
-			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUserByEmail", new {email});
+			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUserByEmail", new {email, IdWebsite = await _websiteSettingsDAL.GetIdWebsiteByDomainAsync()});
 		}
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password)
 		{
-			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUser", new { email, password });
+			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUser", new { email, password, IdWebsite = await _websiteSettingsDAL.GetIdWebsiteByDomainAsync()});
 		}
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByIdAppUserAsync(int idAppUser)
@@ -215,7 +219,8 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 					VimeoUrl = vimeoUrl,
 					PinterestUrl = pinterestUrl,
 
-					UTCOffsetMinutes = utcOffsetMinutes
+					UTCOffsetMinutes = utcOffsetMinutes,
+					IdWebsite = await _websiteSettingsDAL.GetIdWebsiteByDomainAsync()
 				});
 			}
 			catch (Exception ex)

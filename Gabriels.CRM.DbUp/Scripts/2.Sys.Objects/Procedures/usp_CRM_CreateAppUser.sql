@@ -102,12 +102,13 @@ BEGIN
 
 	IF (
 			NOT EXISTS (
-				SELECT 1
-				FROM dbo.vw_AppUser_AppUserContexts
-				WHERE IdAgent = @IdRecord
-					AND IdAccountGroup = @IdAccountGroup
-					AND IdAccount = @IdAccount
+				SELECT TOP 1 1
+				FROM dbo.vw_AppUser_AppUserContexts a
+				INNER JOIN Cache_ParentAccounts cp
+				ON a.IdAccountGroup = cp.IdAccountGroup AND a.IdAccount = cp.IdAccount
+				WHERE cp.IdWebsite = @CorpIdWebsite
 					AND DefaultContext = 1
+					AND (IdAgent = @IdRecord OR Email = @Email)
 				)
 			)
 	BEGIN
@@ -149,12 +150,13 @@ BEGIN
 			,[RealtorProfileUrl] = @RealtorProfileUrl
 			,[AuthorizeLoginAs] = @AuthorizeLoginAs
 			,[PrimaryPhoneType] = @PrimaryPhoneType
+			
+			SET @IdAppUser = SCOPE_IDENTITY()
 	END
 
-	SELECT @IdAppUser = IdAppUser
-		,@AuthenticationToken = AuthenticationToken
-	FROM dbo.AppUser
-	WHERE Email = @Email
+	SELECT @AuthenticationToken = AuthenticationToken
+	FROM Appuser 
+	WHERE IdAppuser = @IdAppUser
 
 	DECLARE @IdRole INT = NULL
 		,@RoleName VARCHAR(100) = NULL
@@ -287,7 +289,6 @@ BEGIN
 		END
 	END
 END
-
 GO
 
 GRANT EXEC

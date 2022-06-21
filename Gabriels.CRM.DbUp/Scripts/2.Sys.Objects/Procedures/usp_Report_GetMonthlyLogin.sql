@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetMonthlyLogin') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetMonthlyLogin
-GO
-
-CREATE  PROCEDURE [dbo].[usp_Report_GetMonthlyLogin] --@StartDate='2018-10-01',@EndDate='2018-11-01'
+CREATE	OR ALTER PROCEDURE [dbo].[usp_Report_GetMonthlyLogin] --@StartDate='2018-10-01',@EndDate='2018-11-01'
 	@IdAccountGroup INT = NULL,
 	@IdAccount INT = NULL,
 	@IdUser INT = NULL,
@@ -72,10 +68,10 @@ BEGIN
 		IdWebsite			= ISNULL(c.IdWebsite,''),
 		WebsiteName			= ISNULL(c.WebsiteName,'')
 	FROM [vw_AppUser_AppUserContexts] a WITH (NOLOCK)
-		INNER JOIN [CRM].[dbo].[Log_LoginRequest] b WITH (NOLOCK)
-			ON a.Email = b.Email
-		LEFT JOIN [CRM].[dbo].[Cache_ParentAccounts] c WITH (NOLOCK)
+	LEFT JOIN [dbo].[Cache_ParentAccounts] c WITH (NOLOCK)
 			ON a.IdAccountGroup = c.IdAccountGroup AND a.IdAccount = c.IdAccount
+		INNER JOIN [dbo].[Log_LoginRequest] b WITH (NOLOCK)
+			ON a.Email = b.Email AND b.IdWebsite = c.IdWebsite
 	WHERE a.IdAccountGroup = a.IdAccountGroup
 		AND a.IdAccount = a.IdAccount
 		AND b.LoginDate >= @StartDate
@@ -225,7 +221,7 @@ BEGIN
 	SET @BODY	= @Body +'</table></body></html>'
 	
 	
-	INSERT INTO crm.dbo.Queue_Email
+	INSERT INTO dbo.Queue_Email
 	(
 		FromAddress, ReplyToAddress, ToAddress, CCAddress, BCCAddress, [Subject], Body, Headers, Attachments, DateCreated, IdSMTPConfig
 	)
@@ -239,5 +235,7 @@ BEGIN
 
 END
 GO
-GRANT EXEC ON dbo.usp_Report_GetMonthlyLogin TO crm
-GO
+
+GRANT EXEC
+	ON [dbo].usp_Report_GetMonthlyLogin
+	TO [crm]
