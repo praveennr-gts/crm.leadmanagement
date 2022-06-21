@@ -10,6 +10,12 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_LeadActivity_Notification] @IdAccountGr
 	,@IdContact INT
 AS
 BEGIN
+     DECLARE @IdLeadActivityType INT  
+  
+	 SELECT @IdLeadActivityType = ActivityType  
+	 FROM LeadActivity  
+	 WHERE IdLeadActivity = @IdActivity 
+
 	IF EXISTS (
 			SELECT TOP 1 1
 			FROM Configuration_LeadActivity_Notification
@@ -19,7 +25,7 @@ BEGIN
 					OR IdAccount = 0
 					)
 				AND (
-					IdActivity = @IdActivity
+					IdActivity = @IdLeadActivityType
 					OR IdActivity = 0
 					)
 			)
@@ -51,6 +57,7 @@ BEGIN
 			,@NoteEntered NVARCHAR(MAX)
 			,@RoleName VARCHAR(50)
 
+
 		SELECT @ActivityIdAppUser = IdAppUser
 			,@ActivityIdAgent = IdAgent
 			,@ActivityType = ActivityType
@@ -58,13 +65,13 @@ BEGIN
 		FROM LeadActivity
 		WHERE IdLeadActivity = @IdActivity
 
-		SELECT @RoleName= RoleName
+		SELECT @RoleName=RoleName
 		FROM vw_AppUser_AppUserContexts a
 		INNER JOIN AppUser_Context_Roles ar ON ar.IdAppUserContext=a.IdAppUserContext
 		INNER JOIN Roles r ON r.IdRole = ar.IdRole
 		WHERE IdAppUser= @ActivityIdAppUser
 		AND a.IdAccountGroup= @IdAccountGroup
-		
+
 
 		SELECT @Activity = Description
 		FROM ActivityType
@@ -202,8 +209,7 @@ BEGIN
 			IdNo INT Identity(1, 1)
 			,Email VARCHAR(50)
 			)
-
-	    IF @RoleName ='City Realty Consultant'
+        IF @RoleName ='City Realty Consultant'
 		INSERT INTO #Recipients
 		SELECT Email
 		FROM dbo.vw_AppUser_AppUserContexts A
