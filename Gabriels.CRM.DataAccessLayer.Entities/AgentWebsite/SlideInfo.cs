@@ -1,0 +1,23 @@
+﻿namespace Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite
+{
+	public class SlideInfo
+	{
+		public int IdSlide { get; set; }
+
+		public string IdListing { get; set; }
+
+		public string Title { get; set; }
+
+		public string ImageUrl { get; set; }
+
+		public string ClickThroughLink { get; set; }
+
+		public string VideoUrl { get; set; }
+
+		public bool Active { get; set; }
+
+		public string Type { get; set; }
+
+		public int Key { get; set; }
+	}
+}

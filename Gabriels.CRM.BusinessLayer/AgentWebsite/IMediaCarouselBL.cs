@@ -1,0 +1,30 @@
+﻿using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace Gabriels.CRM.BusinessLayer.AgentWebsite
+{
+	public interface IMediaCarouselBL
+	{
+		Task<IEnumerable<Slide>> GetSlidesAsync(int idAppUser, string type = null);
+
+		Task<bool> SlidesActivationSync(int idAppUser, int? id, bool? all, bool listings, bool neighborhoods,
+			bool custom, bool activate);
+
+		Task<bool> ReorderSlidesSync(int idAppUser, int id, int index);
+
+		Task<object> DisplaySlidesSync(int idAppUser, string activeMedia, string listing, string neighborhood,
+			string custom);
+
+		Task<bool> DeleteSlideSync(int idAppUser, int id);
+
+		Task<IEnumerable<Slide>> GetSlideSettingsSync(int idAppUser, string idListing);
+
+		Task<bool> SetSlideSettingsSync(int idAppUser, string idListing, string title, int key);
+
+		Task<bool> SetImageSettingsSync(int idAppUser, int? id, string title, string clickThroughLink);
+
+		Task<bool> SetVideoSettingsSync(int idAppUser, int? id, string title, string clickThroughLink, string imageUrl,
+			string videoUrl);
+	}
+}

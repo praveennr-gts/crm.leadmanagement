@@ -31,5 +31,6 @@
 		public const string Testimonial = "dbo.TestimonialTVP";
 		public const string Press = "dbo.PressTVP";
 		public const string TypeMultimedia = "dbo.typ_Multimedia";
+		public const string AgentWebsiteMediaCarousel = "dbo.AgentWebsiteMediaCarouselTVP";
 	}
 }

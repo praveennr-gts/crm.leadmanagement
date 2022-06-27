@@ -1,10 +1,11 @@
-﻿using Gabriels.CRM.DataAccessLayer.Entities.Common;
+﻿using Gabriels.CRM.DataAccessLayer.Entities.Account;
+using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.Sharing;
 using System.Collections.Generic;
-using Gabriels.CRM.DataAccessLayer.Entities.Account;
-using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 
 namespace Gabriels.CRM.DataAccessLayer.Utilities
 {
@@ -333,6 +334,17 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(TypeMultimediaInfo.UploaderAppUserId),
 			nameof(TypeMultimediaInfo.Title),
 			nameof(TypeMultimediaInfo.UploadedDate)
+		};
+		public static List<string> AgentWebsiteMediaCarousel { get; } = new List<string>
+		{
+			nameof(SlideInfo.IdSlide),
+			nameof(SlideInfo.IdListing),
+			nameof(SlideInfo.Title),
+			nameof(SlideInfo.ImageUrl),
+			nameof(SlideInfo.ClickThroughLink),
+			nameof(SlideInfo.VideoUrl),
+			nameof(SlideInfo.Active),
+			nameof(SlideInfo.Type)
 		};
 	}
 }
