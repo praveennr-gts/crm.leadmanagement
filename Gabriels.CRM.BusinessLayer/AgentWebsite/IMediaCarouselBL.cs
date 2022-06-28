@@ -13,18 +13,18 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		Task<bool> ReorderSlidesSync(int idAppUser, int id, int index);
 
-		Task<object> DisplaySlidesSync(int idAppUser, string activeMedia, string listing, string neighborhood,
+		Task<bool> SetDisplayOptionSync(int idAppUser, string activeMedia, string listing, string neighborhood,
 			string custom);
 
 		Task<bool> DeleteSlideSync(int idAppUser, int id);
 
-		Task<IEnumerable<Slide>> GetSlideSettingsSync(int idAppUser, string idListing);
+		Task<IEnumerable<Slide>> GetListingSlideSettingsSync(int idAppUser, string idListing);
 
-		Task<bool> SetSlideSettingsSync(int idAppUser, string idListing, string title, int key);
+		Task<bool> SetListingSlideSettingsSync(int idAppUser, string idListing, string title, int key);
 
-		Task<bool> SetImageSettingsSync(int idAppUser, int? id, string title, string clickThroughLink);
+		Task<bool> SetImageSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink);
 
-		Task<bool> SetVideoSettingsSync(int idAppUser, int? id, string title, string clickThroughLink, string imageUrl,
-			string videoUrl);
+		Task<bool> SetVideoSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink,
+			string imageUrl, string videoUrl);
 	}
 }

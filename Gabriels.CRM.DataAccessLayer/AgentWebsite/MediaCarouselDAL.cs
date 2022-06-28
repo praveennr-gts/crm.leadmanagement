@@ -42,7 +42,8 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SlidesActivation", new
 			{
 				IdAppUser = idAppUser,
-				Activate = activate
+				Activate = activate,
+				All = true
 			});
 		}
 
@@ -69,11 +70,10 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<object> DisplaySlidesSync(int idAppUser, string activeMedia, string listing,
-			string neighborhood,
-			string custom)
+		public async Task<int> SetDisplayOptionSync(int idAppUser, string activeMedia, 
+			string listing, string neighborhood, string custom)
 		{
-			return await QueryAsync<object>("usp_CRM_AgentWebsiteMediaCarousel_DisplaySlides", new
+			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SetDisplayOption", new
 			{
 				IdAppUser = idAppUser,
 				ActiveMedia = activeMedia,
@@ -85,55 +85,58 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 
 		public async Task<int> DeleteSlideSync(int idAppUser, int idSlide)
 		{
-			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_DeleteSlides", new
+			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_DeleteSlide", new
 			{
 				IdAppUser = idAppUser,
 				IdSlide = idSlide
 			});
 		}
 
-		public async Task<object> GetSlideSettingsSync(int idAppUser, string idListing)
+		public async Task<object> GetListingSlideSettingsSync(int idAppUser, string idListing)
 		{
-			return await QueryAsync<SlideInfo>("usp_CRM_AgentWebsiteMediaCarousel_GetSlideSettings", new
+			return await QueryAsync<SlideInfo>("usp_CRM_AgentWebsiteMediaCarousel_GetListingSlideSettings", new
 			{
 				IdAppUser = idAppUser,
 				IdListing = idListing
 			});
 		}
 
-		public async Task<int> SetSlideSettingsSync(int idAppUser, string idListing, string title, int key)
+		public async Task<int> SetListingSlideSettingsSync(int idAppUser, string idListing, string title, int key)
 		{
-			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SetSlideSettings", new
+			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SetListingSlideSettings", new
 			{
 				IdAppUser = idAppUser,
 				IdListing = idListing,
 				Title = title,
-				Key = key
+				Key = key,
+				// Type = "listing"
 			});
 		}
 
-		public async Task<int> SetImageSettingsSync(int idAppUser, int? id, string title, string clickThroughLink)
+		public async Task<int> SetImageSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink)
 		{
-			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SetImageSettings", new
+			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SetImageSlideSettings", new
 			{
 				IdAppUser = idAppUser,
 				IdSlide = id.HasValue ? (IConvertible)id.Value : DBNull.Value,
 				Title = title,
-				ClickThroughLink = clickThroughLink
+				ClickThroughLink = clickThroughLink,
+				// Type = "custom"
 			});
 		}
 
-		public async Task<int> SetVideoSettingsSync(int idAppUser, int? id, string title, string clickThroughLink,
+		public async Task<int> SetVideoSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink,
 			string imageUrl, string videoUrl)
 		{
-			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SetVideoSettings", new
+			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SetVideoSlideSettings", new
 			{
 				IdAppUser = idAppUser,
 				IdSlide = id.HasValue ? (IConvertible)id.Value : DBNull.Value,
 				Title = title,
 				ClickThroughLink = clickThroughLink,
 				ImageUrl = imageUrl,
-				VideoUrl = videoUrl
+				VideoUrl = videoUrl,
+				// Type = "custom"
 			});
 		}
 

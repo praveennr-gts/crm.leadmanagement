@@ -1,0 +1,42 @@
+﻿namespace Gabriels.CRM.BusinessLayer.Entities.AgentWebsite
+{
+	/// <summary>
+	/// Controls the way the Media Carousel is being displayed
+	/// </summary>
+	public class DisplayOption
+	{
+		private const string AllOptionString = "all";
+
+		/// <summary>
+		/// Can have the following values:
+		/// "all" || "neighborhood" || "listing" || "custom"
+		/// </summary>
+		public string ActiveMedia { get; set; }
+
+		/// <summary>
+		/// Can have the following values:
+		/// "all" || "active" || "inactive"
+		/// </summary>
+		public string Listing { get; set; }
+
+		/// <summary>
+		/// Can have the following values:
+		/// "all" || "active" || "inactive"
+		/// </summary>
+		public string Neighborhood { get; set; }
+
+		/// <summary>
+		/// Can have the following values:
+		/// "all" || "active" || "inactive"
+		/// </summary>
+		public string Custom { get; set; }
+
+		public DisplayOption()
+		{
+			ActiveMedia = AllOptionString;
+			Listing = AllOptionString;
+			Neighborhood = AllOptionString;
+			Custom = AllOptionString;
+		}
+	}
+}

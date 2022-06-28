@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.AgentWebsite;
+using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.Common.Authorization;
 using LeadManagement.ajax;
 using System;
@@ -88,14 +89,12 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var type = ActionParameters.Exists("type") ? ActionParameters.GetString("type") : null;
 
 					var slides = (await MediaCarouselBL.GetSlidesAsync(user.IdAppUser, type)).ToList();
+					var carousel = new MediaCarousel(slides);
 
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new
-						{
-							slides
-						}
+						Data = new { carousel }
 					};
 				}
 
@@ -197,12 +196,13 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var neighborhood = ActionParameters.GetString("neighborhood");
 					var custom = ActionParameters.GetString("custom");
 
-					var result = await MediaCarouselBL.DisplaySlidesSync(user.IdAppUser, activeMedia, listing, neighborhood, custom);
+					var response = await MediaCarouselBL.SetDisplayOptionSync(user.IdAppUser, activeMedia, listing, neighborhood, custom);
 					return new ProcessActionResult
 					{
-						Status = false,
-						Data = null,
-						Message = null
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Slides' display option was unsuccessful! Please try again or contact support."
 					};
 				}
 
@@ -251,7 +251,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var idListing = ActionParameters.GetString("idListing");
 
-					var result = await MediaCarouselBL.GetSlideSettingsSync(user.IdAppUser, idListing);
+					var response = await MediaCarouselBL.GetListingSlideSettingsSync(user.IdAppUser, idListing);
 					return new ProcessActionResult
 					{
 						Status = false,
@@ -265,17 +265,17 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 * action: "setSlideSettings"
 				 * params: {
 				 *		"idListing": "680-l-2772330-lh-3yd-mreisme-1522321",
-				 *		"key": 1,
-				 *		"title": "New listing"
+				 *		"title": "New listing",
+				 *		"key": 1
 				 * }
 				 */
 				case SetSlideSettings:
 				{
 					var idListing = ActionParameters.GetString("idListing");
-					var key = ActionParameters.GetInt("key");
 					var title = ActionParameters.GetString("title");
+					var key = ActionParameters.GetInt("key");
 
-					var response = await MediaCarouselBL.SetSlideSettingsSync(user.IdAppUser, idListing, title, key);
+					var response = await MediaCarouselBL.SetListingSlideSettingsSync(user.IdAppUser, idListing, title, key);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -289,9 +289,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 * 3.9
 				 * action: "setVideoSettings"
 				 * params: {
-				 *		"id": 4324, // null if new video will be added
-				 *		"clickThroughLink": "",
+				 *		"id": 4324, // null if new video will be added,
 				 *		"title": "New video",
+				 *		"clickThroughLink": "",
 				 *		"imageUrl": "url",
 				 *		"videoUrl": "url"
 				 * }
@@ -304,7 +304,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var imageUrl = ActionParameters.GetString("imageUrl");
 					var videoUrl = ActionParameters.GetString("videoUrl");
 
-					var response = await MediaCarouselBL.SetVideoSettingsSync(user.IdAppUser, id, title,
+					var response = await MediaCarouselBL.SetVideoSlideSettingsSync(user.IdAppUser, id, title,
 						clickThroughLink, imageUrl, videoUrl);
 					return new ProcessActionResult
 					{
@@ -319,9 +319,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 * 3.11
 				 * action: "setImageSettings"
 				 * params: {
-				 *		"id": 4343,
-				 *		"clickThroughLink": "",
-				 *		"title": ""
+				 *		"id": 4343, // null if new video will be added
+				 *		"title": "",
+				 *		"clickThroughLink": ""
 				 * }
 				 */
 				case SetImageSettings:
@@ -330,8 +330,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var title = ActionParameters.GetString("title");
 					var clickThroughLink = ActionParameters.GetString("clickThroughLink");
 
-					var response =
-						await MediaCarouselBL.SetImageSettingsSync(user.IdAppUser, id, title, clickThroughLink);
+					var response = await MediaCarouselBL.SetImageSlideSettingsSync(user.IdAppUser, id, title, 
+						clickThroughLink);
 					return new ProcessActionResult
 					{
 						Status = response,
