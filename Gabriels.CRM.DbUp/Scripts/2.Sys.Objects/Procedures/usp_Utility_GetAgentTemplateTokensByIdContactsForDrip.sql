@@ -425,13 +425,16 @@ BEGIN
 		,MarketReport = CASE 
 			WHEN @IdAccountGroup = 10
 				AND @IdAccount = 83246
-				AND b.AgentUrl LIKE 'http://%'
-				THEN b.AgentUrl + '/eng/market-report'
-			WHEN @IdAccountGroup = 10
-				AND @IdAccount = 83246
-				AND b.AgentUrl NOT LIKE 'http://%'
-				AND ISNULL(b.AgentUrl, '') <> ''
-				THEN 'http://' + b.AgentUrl + '.goldengatesir.com/eng/market-report'
+				THEN CASE 
+						WHEN ISNULL(@IdAgent, '') <> ''
+							AND ISNULL(b.AgentUrl, '') <> ''
+							THEN CASE 
+									WHEN b.AgentUrl LIKE 'http%'
+										THEN REPLACE(b.AgentUrl, 'http://', 'https://') + '/eng/market-report'
+									ELSE 'https://' + b.AgentUrl + '.goldengatesir.com/eng/market-report'
+									END
+						ELSE 'https://www.goldengatesir.com/eng/market-report'
+						END
 			ELSE ''
 			END
 		,BrokerName = @AccountName
