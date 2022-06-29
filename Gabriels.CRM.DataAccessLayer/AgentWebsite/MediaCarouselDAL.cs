@@ -57,13 +57,11 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<int> SlidesActivationByTabSync(int idAppUser, bool activate,
-			bool listings, bool neighborhoods, bool custom)
+		public async Task<int> SlidesActivationByTabSync(int idAppUser, bool listings, bool neighborhoods, bool custom)
 		{
 			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SlidesActivation", new
 			{
 				IdAppUser = idAppUser,
-				Activate = activate,
 				Listings = listings,
 				Neighborhoods = neighborhoods,
 				Custom = custom
@@ -80,6 +78,14 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				Listing = listing,
 				Neighborhood = neighborhood,
 				Custom = custom
+			});
+		}
+
+		public async Task<DisplayOptionInfo> GetDisplayOptionSync(int idAppUser)
+		{
+			return await QueryFirstOrDefaultAsync<DisplayOptionInfo>("usp_CRM_AgentWebsiteMediaCarousel_GetDisplayOption", new
+			{
+				IdAppUser = idAppUser
 			});
 		}
 
@@ -139,15 +145,14 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				// Type = "custom"
 			});
 		}
-
-
+		
 		public async Task<int> SaveSlidesAsync(int idAppUser, IEnumerable<SlideInfo> slidesInfo)
 		{
 			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SaveSlides", new
 			{
 				IdAppUser = idAppUser,
 				AgentWebsiteMediaCarousel = (slidesInfo ?? new List<SlideInfo>()).AsTableValuedParameter(
-					TVPType.Press, TVPColumnDefinition.PressType),
+					TVPType.Slide, TVPColumnDefinition.Slide),
 			});
 		}
 	}

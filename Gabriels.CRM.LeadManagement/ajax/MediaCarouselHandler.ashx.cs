@@ -21,6 +21,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 		private const string DeleteSlide = "deleteSlide";
 		private const string DisplaySlides = "displaySlides";
+		private const string SetDisplaySlides = "setDisplaySlides";
 		private const string ReorderSlides = "reorderSlides";
 
 		private const string GetSlideSettings = "getSlideSettings";
@@ -203,6 +204,19 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Message = response
 							? string.Empty
 							: "Slides' display option was unsuccessful! Please try again or contact support."
+					};
+				}
+
+				case SetDisplaySlides:
+				{
+					var result = await MediaCarouselBL.GetDisplayOptionSync(user.IdAppUser);
+					return new ProcessActionResult
+					{
+						Status = result != null,
+						Data = result,
+						Message = result != null
+							? string.Empty
+							: "Slides' display option retrieval was unsuccessful! Please try again or contact support."
 					};
 				}
 

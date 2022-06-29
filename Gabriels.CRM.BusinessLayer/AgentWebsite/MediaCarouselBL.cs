@@ -35,8 +35,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				return await _mediaCarouselDAL.SlidesActivationAllSync(idAppUser, activate) > 0;
 			}
 
-			return await _mediaCarouselDAL.SlidesActivationByTabSync(idAppUser, activate, 
-				listings, neighborhoods, custom) > 0;
+			return await _mediaCarouselDAL.SlidesActivationByTabSync(idAppUser, listings, neighborhoods, custom) > 0;
 		}
 
 		public async Task<bool> ReorderSlidesSync(int idAppUser, int id, int index)
@@ -48,52 +47,48 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				return false;
 			}
 
-			var reorderedSlide = slides.FirstOrDefault(s => s.Id == id);
+			var reorderedSlide = slides.FirstOrDefault(slide => slide.IdSlide == id);
 			if (reorderedSlide == null)
 			{
 				return false;
 			}
 
-			if (reorderedSlide.Key == index)
+			if (reorderedSlide.OrderNo == index)
 			{
 				return true;
 			}
 
-			var orderedSlides = slides.Where(s => s.Type == reorderedSlide.Type).OrderBy(s => s.Key).ToArray();
-			if (index < reorderedSlide.Key)
+			var orderedSlides = slides.Where(s => s.Type == reorderedSlide.Type).OrderBy(s => s.OrderNo).ToArray();
+			if (index < reorderedSlide.OrderNo)
 			{
-				for (var i = index; i < reorderedSlide.Key; i++)
+				for (var i = index; i < reorderedSlide.OrderNo; i++)
 				{
-					orderedSlides[i].Key++;
+					orderedSlides[i].OrderNo++;
 				}
 			}
 			else
 			{
-				for (var i = reorderedSlide.Key + 1; i <= index; i++)
+				for (var i = reorderedSlide.OrderNo + 1; i <= index; i++)
 				{
-					orderedSlides[i].Key--;
+					orderedSlides[i].OrderNo--;
 				}
 			}
 
-			reorderedSlide.Key = index;
+			reorderedSlide.OrderNo = index;
 			return await SaveSlidesAsync(idAppUser, orderedSlides.ToList());
 		}
 
-		/*
-		 * 3.5
-		 * action: "displaySlides"
-		 * params: {
-		 *		"activeMedia": string    // "all" || "neighborhood" || "listing" || "custom"
-		 *		"listing": string        // "all" || "active" || "inactive"
-		 *		"neighborhood": string   // "all" || "active" || "inactive"
-		 *		"custom": string         // "all" || "active" || "inactive"
-		 * }
-		 */
 		public async Task<bool> SetDisplayOptionSync(int idAppUser, string activeMedia, 
 			string listing, string neighborhood, string custom)
 		{
 			return await _mediaCarouselDAL.SetDisplayOptionSync(idAppUser, activeMedia, 
 				       listing, neighborhood, custom) > 0;
+		}
+
+		public async Task<DisplayOption> GetDisplayOptionSync(int idAppUser)
+		{
+			var result = await _mediaCarouselDAL.GetDisplayOptionSync(idAppUser);
+			return Mapper.Map<DisplayOption>(result);
 		}
 
 		public async Task<bool> DeleteSlideSync(int idAppUser, int id)

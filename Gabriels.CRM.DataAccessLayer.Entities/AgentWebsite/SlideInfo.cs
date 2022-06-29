@@ -8,16 +8,16 @@
 
 		public string Title { get; set; }
 
-		public string ImageUrl { get; set; }
+		public bool Active { get; set; }
 
 		public string ClickThroughLink { get; set; }
 
-		public string VideoUrl { get; set; }
+		public string ImageUrl { get; set; }
 
-		public bool Active { get; set; }
+		public string VideoUrl { get; set; }
 
 		public string Type { get; set; }
 
-		public int Key { get; set; }
+		public int OrderNo { get; set; }
 	}
 }

@@ -335,16 +335,18 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(TypeMultimediaInfo.Title),
 			nameof(TypeMultimediaInfo.UploadedDate)
 		};
-		public static List<string> AgentWebsiteMediaCarousel { get; } = new List<string>
+
+		public static List<string> Slide { get; } = new List<string>
 		{
 			nameof(SlideInfo.IdSlide),
 			nameof(SlideInfo.IdListing),
 			nameof(SlideInfo.Title),
-			nameof(SlideInfo.ImageUrl),
 			nameof(SlideInfo.ClickThroughLink),
+			nameof(SlideInfo.ImageUrl),
 			nameof(SlideInfo.VideoUrl),
 			nameof(SlideInfo.Active),
-			nameof(SlideInfo.Type)
+			nameof(SlideInfo.Type),
+			nameof(SlideInfo.OrderNo)
 		};
 	}
 }

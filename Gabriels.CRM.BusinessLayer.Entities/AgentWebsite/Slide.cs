@@ -2,7 +2,7 @@
 {
 	public class Slide
 	{
-		public int Id { get; set; }
+		public int IdSlide { get; set; }
 
 		public string IdListing { get; set; }
 
@@ -18,6 +18,6 @@
 
 		public string Type { get; set; }
 
-		public int Key { get; set; }
+		public int OrderNo { get; set; }
 	}
 }
