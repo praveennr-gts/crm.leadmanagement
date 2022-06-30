@@ -542,5 +542,13 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				IdAccount = idAccount
 			});
 		}
+
+		public async Task<bool> IsDataLinkCompletedAsync(int idAppUser)
+		{
+			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_Check_DataLinkCompleted", new
+			{
+				IdAppUser = idAppUser
+			});
+		}
 	}
 }

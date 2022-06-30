@@ -140,5 +140,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<bool> UpdateDataLinkForRegisteredUser(int idAppUser, string idAgent, 
 			int idAccountGroup, int idAccount);
+
+		Task<bool> IsDataLinkCompletedAsync(int idAppUser);
 	}
 }

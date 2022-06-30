@@ -98,6 +98,7 @@ namespace LeadManagement.ajax
 		private const string SendDataLinkNotCompletedEmail = "SendDataLinkNotCompletedEmail";
 		private const string CloseDataLinkModal = "CloseDataLinkModal";
 		private const string ResendVerificationEmail = "ResendVerificationEmail";
+		private const string IsDataLinkCompleted = "IsDataLinkCompleted";
 
 		public IAccountBL AccountBL { get; set; }
 		public IAdminToolSSOBL AdminToolSingleSignOnBl { get; set; }
@@ -1102,6 +1103,14 @@ namespace LeadManagement.ajax
 						Message = notificationSent
 							? "Message has been sent!"
 							: "Message cannot be sent at this time. Please contact tech support!"
+					};
+				}
+
+				case IsDataLinkCompleted:
+				{
+					return new ProcessActionResult
+					{
+						Status = await AccountBL.IsDataLinkCompletedAsync()
 					};
 				}
 
