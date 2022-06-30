@@ -9,7 +9,7 @@ CREATE OR ALTER PROCEDURE usp_CRM_Check_DataLinkCompleted @IdAppUser INT
 AS
 BEGIN
 
-	SELECT ISNULL(DoNotResendVerificationEmail, 0) AS DoNotResendVerificationEmail
+	SELECT ISNULL(DoNotResendVerificationEmail, 0) AS IsDataLinkCompleted
 	FROM AppUser
 	WHERE IdAppUser = @IdAppUser
 
