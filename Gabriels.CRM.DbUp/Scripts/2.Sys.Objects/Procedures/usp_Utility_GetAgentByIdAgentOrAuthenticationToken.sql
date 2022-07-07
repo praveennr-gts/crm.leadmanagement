@@ -237,6 +237,7 @@ BEGIN
 		BEGIN
 			SELECT @TemplateHeaderLogo = ISNULL(@TemplateHeaderLogo, TemplateHeaderLogo)
 				,@FeatureConfiguration = ISNULL(Configuration, '')
+				,@UTCOffsetMinutes_Client = UTCOffsetMinutes
 			FROM dbo.Configuration_Feature WITH (NOLOCK)
 			WHERE IdAccountGroup = @IdAccountGroup
 				AND IdAccount = @IdAccount
@@ -245,6 +246,7 @@ BEGIN
 		BEGIN
 			SELECT @TemplateHeaderLogo = ISNULL(@TemplateHeaderLogo, TemplateHeaderLogo)
 				,@FeatureConfiguration = ISNULL(Configuration, '')
+				,@UTCOffsetMinutes_Client = UTCOffsetMinutes
 			FROM dbo.Configuration_Feature WITH (NOLOCK)
 			WHERE IdAccountGroup = @IdAccountGroup
 				AND IdAccount = 0
