@@ -228,15 +228,27 @@ BEGIN
 		FROM Configuration_Region_Feature
 		WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
 
-	SELECT @TemplateHeaderLogo = ISNULL(@TemplateHeaderLogo, TemplateHeaderLogo)
-		,@FeatureConfiguration = ISNULL(Configuration, '')
-		,@UTCOffsetMinutes_Client = UTCOffsetMinutes
-	FROM dbo.Configuration_Feature WITH (NOLOCK)
-	WHERE IdAccountGroup = @IdAccountGroup
-		AND (
-			IdAccount = @IdAccount
-			OR IdAccount = 0
-			)
+	IF EXISTS (
+		SELECT TOP 1 1
+		FROM dbo.Configuration_Feature WITH (NOLOCK)
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND IdAccount = @IdAccount
+		)
+		BEGIN
+			SELECT @TemplateHeaderLogo = ISNULL(@TemplateHeaderLogo, TemplateHeaderLogo)
+				,@FeatureConfiguration = ISNULL(Configuration, '')
+			FROM dbo.Configuration_Feature WITH (NOLOCK)
+			WHERE IdAccountGroup = @IdAccountGroup
+				AND IdAccount = @IdAccount
+		END
+		ELSE
+		BEGIN
+			SELECT @TemplateHeaderLogo = ISNULL(@TemplateHeaderLogo, TemplateHeaderLogo)
+				,@FeatureConfiguration = ISNULL(Configuration, '')
+			FROM dbo.Configuration_Feature WITH (NOLOCK)
+			WHERE IdAccountGroup = @IdAccountGroup
+				AND IdAccount = 0
+		END
 
 	SELECT @IdWebsite = a.ClientIdWebsite
 		,@WebsiteURL = ISNULL(a.WebsiteUrl, '')
