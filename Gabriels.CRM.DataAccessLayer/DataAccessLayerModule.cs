@@ -4,6 +4,7 @@ using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Account;
 using Gabriels.CRM.DataAccessLayer.Account.AdminTool;
 using Gabriels.CRM.DataAccessLayer.Agents;
+using Gabriels.CRM.DataAccessLayer.AgentWebsite;
 using Gabriels.CRM.DataAccessLayer.Authorization;
 using Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayer.Base.Configuration.Sql;
@@ -17,6 +18,7 @@ using Gabriels.CRM.DataAccessLayer.Contacts.Getters;
 using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
 using Gabriels.CRM.DataAccessLayer.Contacts.Search;
 using Gabriels.CRM.DataAccessLayer.Contacts.Utilities;
+using Gabriels.CRM.DataAccessLayer.CustomWidgets;
 using Gabriels.CRM.DataAccessLayer.Deals;
 using Gabriels.CRM.DataAccessLayer.EnviromentVariables;
 using Gabriels.CRM.DataAccessLayer.EWS;
@@ -49,12 +51,16 @@ using Gabriels.CRM.DataAccessLayer.Sharing;
 using Gabriels.CRM.DataAccessLayer.SSOUrlProvider;
 using Gabriels.CRM.DataAccessLayer.Teams;
 using Gabriels.CRM.DataAccessLayer.Templates;
+using Gabriels.CRM.DataAccessLayer.Testimonials;
+using Gabriels.CRM.DataAccessLayer.UINotifications;
+using Gabriels.CRM.DataAccessLayer.Users;
 using Gabriels.CRM.DataAccessLayer.Views;
 using Gabriels.CRM.DataAccessLayer.WebsiteSettings;
 using Gabriels.CRM.DataAccessLayer.Workflows;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Account.AdminTool;
 using Gabriels.CRM.DataAccessLayerContracts.Agents;
+using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
@@ -66,6 +72,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Api.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Utilities;
+using Gabriels.CRM.DataAccessLayerContracts.CustomWidget;
 using Gabriels.CRM.DataAccessLayerContracts.Deals;
 using Gabriels.CRM.DataAccessLayerContracts.EnviromentVariables;
 using Gabriels.CRM.DataAccessLayerContracts.EWS;
@@ -93,21 +100,16 @@ using Gabriels.CRM.DataAccessLayerContracts.Saml.Dotloop;
 using Gabriels.CRM.DataAccessLayerContracts.Saml.XpressDocs;
 using Gabriels.CRM.DataAccessLayerContracts.ServiceProviders;
 using Gabriels.CRM.DataAccessLayerContracts.Sharing;
+using Gabriels.CRM.DataAccessLayerContracts.SSOUrlProvider;
 using Gabriels.CRM.DataAccessLayerContracts.Teams;
 using Gabriels.CRM.DataAccessLayerContracts.Templates;
+using Gabriels.CRM.DataAccessLayerContracts.Testimonials;
+using Gabriels.CRM.DataAccessLayerContracts.UINotifications;
+using Gabriels.CRM.DataAccessLayerContracts.Users;
 using Gabriels.CRM.DataAccessLayerContracts.Views;
 using Gabriels.CRM.DataAccessLayerContracts.WebsiteSettings;
-using Gabriels.CRM.DataAccessLayerContracts.SSOUrlProvider;
 using Gabriels.CRM.DataAccessLayerContracts.Workflows;
 using Module = Autofac.Module;
-using Gabriels.CRM.DataAccessLayer.Users;
-using Gabriels.CRM.DataAccessLayerContracts.Users;
-using Gabriels.CRM.DataAccessLayer.CustomWidgets;
-using Gabriels.CRM.DataAccessLayerContracts.CustomWidget;
-using Gabriels.CRM.DataAccessLayerContracts.Testimonials;
-using Gabriels.CRM.DataAccessLayer.Testimonials;
-using Gabriels.CRM.DataAccessLayer.UINotifications;
-using Gabriels.CRM.DataAccessLayerContracts.UINotifications;
 
 namespace Gabriels.CRM.DataAccessLayer
 {
@@ -228,6 +230,9 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<CustomWidgetDAL>().As<ICustomWidgetDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<TestimonialDAL>().As<ITestimonialDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<UINotificationDAL>().As<IUINotificationDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+
+			// Agent Website - Media Carousel
+			builder.RegisterType<MediaCarouselDAL>().As<IMediaCarouselDAL>();
 		}
 	}
 }

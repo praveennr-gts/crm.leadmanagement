@@ -150,6 +150,9 @@
     <Compile Include="ajax\ListingsHandler.ashx.cs">
       <DependentUpon>ListingsHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\MediaCarouselHandler.ashx.cs">
+      <DependentUpon>MediaCarouselHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\MiscHandler.ashx.cs">
       <DependentUpon>MiscHandler.ashx</DependentUpon>
     </Compile>
@@ -367,6 +370,7 @@
     <Content Include="log4net.config" />
     <Content Include="ImpersonateHandler.ashx" />
     <Content Include="ajax\UINotificationsHandler.ashx" />
+    <Content Include="ajax\MediaCarouselHandler.ashx" />
     <None Include="Properties\PublishProfiles\Local Export.pubxml" />
     <None Include="Properties\PublishProfiles\Local File System.pubxml" />
     <Content Include="ServiceProxy.ashx" />
