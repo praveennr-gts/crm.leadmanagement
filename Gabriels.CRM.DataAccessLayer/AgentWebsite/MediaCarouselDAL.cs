@@ -30,10 +30,18 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 
 		public async Task<IEnumerable<SlideInfo>> GetSlidesAsync(int idAppUser, string type)
 		{
+			if (!string.IsNullOrWhiteSpace(type))
+			{
+				return await QueryAsync<SlideInfo>("usp_CRM_AgentWebsiteMediaCarousel_GetSlides", new
+				{
+					IdAppUser = idAppUser,
+					Type = type
+				});
+			}
+
 			return await QueryAsync<SlideInfo>("usp_CRM_AgentWebsiteMediaCarousel_GetSlides", new
 			{
 				IdAppUser = idAppUser,
-				Type = (IConvertible)type ?? DBNull.Value
 			});
 		}
 

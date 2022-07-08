@@ -90,7 +90,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var type = ActionParameters.Exists("type") ? ActionParameters.GetString("type") : null;
 
 					var slides = (await MediaCarouselBL.GetSlidesAsync(user.IdAppUser, type)).ToList();
-					var carousel = new MediaCarousel(slides);
+					var displayOption = await MediaCarouselBL.GetDisplayOptionSync(user.IdAppUser);
+					var carousel = new MediaCarousel(slides, displayOption);
 
 					return new ProcessActionResult
 					{
