@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 ---EXEC [usp_CRM_DataLinkForRegisteredUser] @IdAgent='agent-26',@IdAccountGroup=680,@IdAccount=2,@IdAppUser=9276
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_DataLinkForRegisteredUser] @IdAgent VARCHAR(300)
+CREATE 	OR ALTER PROCEDURE [dbo].[usp_CRM_DataLinkForRegisteredUser] @IdAgent VARCHAR(300)
 	,@IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAppUser INT
@@ -15,10 +12,14 @@ AS
 BEGIN
 	DECLARE @AccountHierarchy NVARCHAR(200)
 		,@OldIdAgent VARCHAR(300)
+		,@IsDataLinkCompleted BIT
+		,@IdNotificationType INT
+        ,@IdAppUserContext INT
 
 	SET @IdAgent = LOWER(@IdAgent)
 
 	SELECT @OldIdAgent = IdAgent
+	,@IdAppUserContext = IdAppUserContext
 	FROM AppUser_Contexts
 	WHERE IdAppUser = @IdAppUser
 
@@ -59,6 +60,23 @@ BEGIN
 		SET IsDataLinkCompleted = 1
 			,DoNotShowDataLinkModel = 1
 		WHERE IdAppUser = @IdAppUser
+
+		SELECT @IsDataLinkCompleted = IsDataLinkCompleted
+		FROM AppUser 
+		WHERE IdAppUser = @IdAppUser
+
+		IF @IsDataLinkCompleted = 1
+		BEGIN
+			SELECT @IdNotificationType = IdNotificationType
+			FROM NotificationType
+			WHERE [Description] = 'Post Purchase Welcome Email - Velocity CRM Notification'
+
+			EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdNotificationType
+				,@Comments = 'Post Purchase Welcome Email - Velocity CRM Notification'
+				,@IdAppUserContext = @IdAppUserContext
+				,@NotificationData = 'The Free Account'
+		END
+
 	END
 	ELSE
 	BEGIN
@@ -158,6 +176,22 @@ BEGIN
 		SET IsDataLinkCompleted = 1
 			,DoNotShowDataLinkModel = 1
 		WHERE IdAppUser = @IdAppUser
+
+		SELECT @IsDataLinkCompleted = IsDataLinkCompleted
+		FROM AppUser 
+		WHERE IdAppUser = @IdAppUser
+
+		IF @IsDataLinkCompleted = 1
+		BEGIN
+			SELECT @IdNotificationType = IdNotificationType
+			FROM NotificationType
+			WHERE [Description] = 'Post Purchase Welcome Email - Velocity CRM Notification'
+
+			EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdNotificationType
+				,@Comments = 'Post Purchase Welcome Email - Velocity CRM Notification'
+				,@IdAppUserContext = @IdAppUserContext
+				,@NotificationData = 'The Free Account'
+		END
 	END
 END
 

@@ -1382,5 +1382,21 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			//Assert
 			Assert.IsNotNull(result);
 		}
+
+		[Test]
+		public async Task Test_IsDataLinkCompletedAsync()
+		{
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var accountDAL = new Mock<IAccountDAL>();
+			var userBL = new Mock<IUserBL>();
+
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
+			accountDAL.Setup(dal => dal.IsDataLinkCompletedAsync(It.IsAny<int>())).Returns(Task.FromResult(true));
+
+			var accountBL = new AccountBL(accountDAL.Object, appUserProvider.Object, userBL.Object);
+			var result = await accountBL.IsDataLinkCompletedAsync();
+
+			Assert.IsNotNull(result);
+		}
 	}
 }

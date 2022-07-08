@@ -1046,5 +1046,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			return await _accountDAL.UpdateDataLinkForRegisteredUser(idAppUser, idAgent, idAccountGroup, idAccount);
 		}
+
+		public async Task<bool> IsDataLinkCompletedAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _accountDAL.IsDataLinkCompletedAsync(user.IdAppUser);
+		}
 	}
 }
