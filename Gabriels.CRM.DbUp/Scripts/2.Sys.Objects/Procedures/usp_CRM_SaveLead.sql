@@ -1,9 +1,7 @@
 SET ANSI_NULLS ON
 GO
-
 SET QUOTED_IDENTIFIER ON
 GO
-
 CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@IdAccount INT
 	,@Name NVARCHAR(100)
@@ -42,6 +40,8 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@Bathroom VARCHAR(50) = NULL
 	,@Bedroom VARCHAR(50) = NULL
 	,@UserIpAddress NVARCHAR(100) = NULL
+	,@RatetheSite NVARCHAR(500) = NULL
+	,@VisitorType NVARCHAR(500)= NULL
 AS
 BEGIN
 	-------------------------------------------------------------------------------------------------------------------------  
@@ -1094,6 +1094,20 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 
 				SET @IdContact = SCOPE_IDENTITY()
 
+				IF (ISNULL(@Idleadtype, '') = 4605)
+				BEGIN
+					INSERT INTO Contact_FeedbackInquiries (
+						[IdContact]
+						,[Rate the Site]
+						,[Visitor Type]
+						,[DateCreated]
+						)
+					SELECT @IdContact
+						,ISNULL(@RatetheSite, '')
+						,ISNULL(@VisitorType, '')
+						,GETDATE()
+				END
+
 				IF (ISNULL(@Tag, '') <> '')
 				BEGIN
 					SELECT [Value] AS TagName
@@ -1622,6 +1636,20 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 			FROM dbo.Lead
 			WHERE IdLead = @IdLead
 
+			IF (ISNULL(@Idleadtype, '') = 4605)
+				BEGIN
+					INSERT INTO Contact_FeedbackInquiries (
+						[IdContact]
+						,[Rate the Site]
+						,[Visitor Type]
+						,[DateCreated]
+						)
+					SELECT @IdContact
+						,ISNULL(@RatetheSite, '')
+						,ISNULL(@VisitorType, '')
+						,GETDATE()
+				END
+
 			DECLARE @RegionIdWebsite INT
 				,@RegionTagName VARCHAR(50)
 				,@ZipCode VARCHAR(10)
@@ -1978,6 +2006,10 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					IF @IdAccountGroup = 680
 						AND @RecordType = 2
 						SET @IdNotificationType = 26
+					ELSE IF @IdAccountGroup = 526
+					AND ISNULL(@ContactIdAgent, '') <> ''
+					AND @IdLeadType IN(25,27,35)
+					SET @IdNotificationType = 26
 					ELSE
 						SET @IdNotificationType = 20
 
@@ -2265,5 +2297,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_CRM_SaveLead]
+	ON [dbo].usp_CRM_SaveLead
 	TO [crm]

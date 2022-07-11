@@ -1,16 +1,13 @@
 IF NOT EXISTS (
 		SELECT *
 		FROM INFORMATION_SCHEMA.COLUMNS
-		WHERE TABLE_NAME = 'Feedback_Inquiries'
+		WHERE TABLE_NAME = 'Contact_FeedbackInquiries'
 		)
 BEGIN
-	CREATE TABLE Feedback_Inquiries (
+	CREATE TABLE Contact_FeedbackInquiries (
 		[IdFeedbackInquiry] INT IDENTITY(1, 1)
-		,[Name] NVARCHAR(500)
-		,[Email] NVARCHAR(500)
-		,[Phone] NVARCHAR(500)
+		,[IdContact] INT
 		,[Rate the Site] NVARCHAR(500)
-		,[Message] NVARCHAR(MAX)
 		,[Visitor Type] NVARCHAR(500)
 		,[DateCreated] DATETIME
 		)
