@@ -10,8 +10,8 @@ BEGIN
 		,[Title] NVARCHAR(500)
 		,[Type] NVARCHAR(500)
 		,[ImageURL] NVARCHAR(500)
-		,[clickThroughLink] NVARCHAR(500)
-		,[videoUrl] NVARCHAR(500)
+		,[ClickThroughLink] NVARCHAR(500)
+		,[VideoUrl] NVARCHAR(500)
 		,[IdAppuser] INT 
 		,[Active] CHAR(1)
 		,[OrderNo] INT
@@ -26,9 +26,9 @@ CREATE TYPE [dbo].[SlideTVP] AS TABLE(
 	[IdSlide] INT NULL,
 	[IdListing] NVARCHAR(500) NULL,
 	[Title] NVARCHAR(500) NULL,
-	[clickThroughLink] NVARCHAR(500) NULL,
+	[ClickThroughLink] NVARCHAR(500) NULL,
 	[ImageURL] NVARCHAR(500) NULL,
-	[videoUrl] NVARCHAR(500) NULL,
+	[VideoUrl] NVARCHAR(500) NULL,
 	[Active] CHAR(1) NULL,
 	[Type] NVARCHAR(50),
 	[OrderNo] INT NULL
