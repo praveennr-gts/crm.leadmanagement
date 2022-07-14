@@ -161,5 +161,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			int idAccountGroup, int idAccount);
 
 		Task<bool> IsDataLinkCompletedAsync();
+
+		Task<bool> CheckIfUserEmailIsAvailableAsync(string email);
 	}
 }

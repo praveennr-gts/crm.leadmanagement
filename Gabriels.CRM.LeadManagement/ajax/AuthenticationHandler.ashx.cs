@@ -36,6 +36,7 @@ namespace LeadManagement.ajax
 		private const string DataLinkNotCompleted = "DataLinkNotCompleted";
 		private const string EmailConfirmed = "EmailConfirmed";
 		private const string NewEmailConfirmed = "NewEmailConfirmed";
+		private const string CheckIfUserEmailIsAvailable = "CheckIfUserEmailIsAvailable";
 
 		public IAccountBL AccountBL { get; set; }
 		public IAdminToolBL AdminToolBL { get; set; }
@@ -59,17 +60,25 @@ namespace LeadManagement.ajax
 
 				case Login:
 				{
-					var emailUser = ActionParameters.GetString("email")?.ToLower().Trim();
-					var password = ActionParameters.GetString("password")?.Trim();
+					var emailUser = ActionParameters.GetString("email")?.ToLower().Trim();	
+					if (!await AccountBL.CheckIfUserEmailIsAvailableAsync(emailUser))
+					{
+						return new ProcessActionResult
+						{
+							Status = false,							
+							Message = "User email doesn't exist"
+						};
+					}
 					var user = await AuthenticationManager.SetLoginUserByUsernameAndPasswordAsync(
-						emailUser, password);
+						emailUser, ActionParameters.GetString("password")?.Trim());
 
 					return new ProcessActionResult
 					{
 						Status = user != null,
 						Data = user != null
 							? new {token = user.Token, velocityWebsiteUrl = user.Website.VelocityWebsiteUrl}
-							: null
+							: null,
+						Message = user != null ? string.Empty : "Wrong Password"
 					};
 				}
 
@@ -349,6 +358,14 @@ namespace LeadManagement.ajax
 						true);
 
 					return null;
+				}
+
+				case CheckIfUserEmailIsAvailable:
+				{
+					return new ProcessActionResult
+					{
+						Status = await AccountBL.CheckIfUserEmailIsAvailableAsync(ActionParameters.GetString("email")?.ToLower().Trim())														
+					};
 				}
 
 				default:
