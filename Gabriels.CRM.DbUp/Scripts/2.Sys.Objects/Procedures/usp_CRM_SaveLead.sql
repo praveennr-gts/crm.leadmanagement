@@ -1094,11 +1094,15 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 
 				SET @IdContact = SCOPE_IDENTITY()
 
-				IF (ISNULL(@Idleadtype, '') = 4605)
+				DECLARE @Feedback_Idleadtype INT
+
+				SET @Feedback_Idleadtype = (SELECT IdLeadType FROM Configuration_LeadTypes WHERE [Key] = 'feedback-inquiries')
+
+				IF (ISNULL(@Idleadtype, '') = @Feedback_Idleadtype)
 				BEGIN
 					INSERT INTO Contact_FeedbackInquiries (
 						[IdContact]
-						,[Rate the Site]
+						,[Rate The Site]
 						,[Visitor Type]
 						,[DateCreated]
 						)
@@ -1636,11 +1640,15 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 			FROM dbo.Lead
 			WHERE IdLead = @IdLead
 
-			IF (ISNULL(@Idleadtype, '') = 4605)
+			DECLARE @Feedback_Idleadtype1 INT
+
+			SET @Feedback_Idleadtype1 = (SELECT IdLeadType FROM Configuration_LeadTypes WHERE [Key] = 'feedback-inquiries')
+
+				IF (ISNULL(@Idleadtype, '') = @Feedback_Idleadtype1)
 				BEGIN
 					INSERT INTO Contact_FeedbackInquiries (
 						[IdContact]
-						,[Rate the Site]
+						,[Rate The Site]
 						,[Visitor Type]
 						,[DateCreated]
 						)
