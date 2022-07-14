@@ -39,3 +39,32 @@ BEGIN
 
 	ALTER COLUMN EmployeeCount NVARCHAR(300)
 END
+GO
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM Report_Configuration
+		WHERE ReportName = 'Broker Products Inquiries'
+		)
+BEGIN
+	INSERT INTO Report_Configuration (
+		ReportName
+		,IdAccountGroup
+		,IdAccount
+		,StoredProcedureName
+		,StoredProcedureParams
+		,AllowAgentAccess
+		,ReportGroupName
+		,Active
+		,AutoPopulate
+		)
+	SELECT 'Broker Products Inquiries'
+		,680
+		,0
+		,'usp_Report_GetBrokerProductsInquiries'
+		,'StartDate,EndDate,SearchTerm,Message,CompanyName,Position,AgentCount'
+		,'N'
+		,'Listing & Buildings'
+		,'Y'
+		,NULL
+END
