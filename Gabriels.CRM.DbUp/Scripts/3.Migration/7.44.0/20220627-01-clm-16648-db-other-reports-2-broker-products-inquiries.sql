@@ -1,0 +1,41 @@
+DECLARE @MaxIdLeadtype INT, @IdLeadType INT
+
+SET @MaxIdLeadtype = (
+		SELECT MAX(IdLeadType)
+		FROM [Configuration_LeadTypes]
+		)
+
+SET @IdLeadType = @MaxIdLeadtype + 1
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM [Configuration_LeadTypes]
+		WHERE [Key] = 'broker-products'
+		)
+BEGIN
+	INSERT INTO [Configuration_LeadTypes] (
+		IdLeadType
+		,[Key]
+		)
+	SELECT @IdLeadType
+		,'broker-products'
+
+	INSERT INTO Configuration_Website_LeadTypes(IdWebsite,IdLeadType,[Name],[Enabled],AccountHierarchy)
+	SELECT 0,@IdLeadType,'Broker Products',1,NULL
+	UNION ALL
+	SELECT 680,@IdLeadType,'Broker Products',1,'680/680/1'
+
+END
+GO
+
+IF EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'ContactCompanies'
+			AND COLUMN_NAME = 'EmployeeCount'
+		)
+BEGIN
+	ALTER TABLE ContactCompanies
+
+	ALTER COLUMN EmployeeCount NVARCHAR(300)
+END
