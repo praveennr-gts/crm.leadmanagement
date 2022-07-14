@@ -4,10 +4,6 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_AgentWebsiteMediaCarousel_GetSlides') IS NOT NULL
-	DROP PROCEDURE usp_CRM_AgentWebsiteMediaCarousel_GetSlides
-GO
-
 CREATE
 	OR
 
@@ -42,7 +38,7 @@ BEGIN
 			,[Active]
 		FROM [AgentWebsiteMediaCarousel_Slides]
 		WHERE IdAppuser = @IdAppUser
-			AND [Type] = @Type
+			AND [Type] = ISNULL(@Type,[Type])
 	END
 END
 GO
