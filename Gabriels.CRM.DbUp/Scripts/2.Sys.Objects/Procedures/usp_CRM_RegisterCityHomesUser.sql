@@ -175,6 +175,13 @@ BEGIN
 
 		SET @IdAppUser = SCOPE_IDENTITY()
 
+		INSERT INTO PostEmails_CityHomeAppUsers (
+		IdAppUser
+		,DateCreated
+		)
+		SELECT @IdAppUser
+		       ,GETDATE()
+
 		INSERT INTO AppUser_Contexts (
 			IdappUser
 			,IdAccountGroup
