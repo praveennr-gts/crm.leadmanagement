@@ -41,7 +41,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 
 			return await QueryAsync<SlideInfo>("usp_CRM_AgentWebsiteMediaCarousel_GetSlides", new
 			{
-				IdAppUser = idAppUser,
+				IdAppUser = idAppUser
 			});
 		}
 
@@ -157,7 +157,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			{
 				IdAppUser = idAppUser,
 				AgentWebsiteMediaCarousel = (slidesInfo ?? new List<SlideInfo>()).AsTableValuedParameter(
-					TVPType.Slide, TVPColumnDefinition.Slide),
+					TVPType.Slide, TVPColumnDefinition.Slide)
 			});
 		}
 	}
