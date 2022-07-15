@@ -115,15 +115,14 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<int> SetListingSlideSettingsSync(int idAppUser, string idListing, string title, int key)
+		public async Task<int> SetListingSlideSettingsSync(int idAppUser, string idListing, string title, int orderNo)
 		{
 			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SetListingSlideSettings", new
 			{
 				IdAppUser = idAppUser,
 				IdListing = idListing,
 				Title = title,
-				Key = key,
-				// Type = "listing"
+				OrderNo = orderNo
 			});
 		}
 
@@ -134,8 +133,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				IdAppUser = idAppUser,
 				IdSlide = id.HasValue ? (IConvertible)id.Value : DBNull.Value,
 				Title = title,
-				ClickThroughLink = clickThroughLink,
-				// Type = "custom"
+				ClickThroughLink = clickThroughLink
 			});
 		}
 
@@ -149,8 +147,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				Title = title,
 				ClickThroughLink = clickThroughLink,
 				ImageUrl = imageUrl,
-				VideoUrl = videoUrl,
-				// Type = "custom"
+				VideoUrl = videoUrl
 			});
 		}
 		

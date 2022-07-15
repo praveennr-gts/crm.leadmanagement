@@ -126,9 +126,9 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return Mapper.Map<List<Slide>>(result);
 		}
 
-		public async Task<bool> SetListingSlideSettingsSync(int idAppUser, string idListing, string title, int key)
+		public async Task<bool> SetListingSlideSettingsSync(int idAppUser, string idListing, string title, int orderNo)
 		{
-			return await _mediaCarouselDAL.SetListingSlideSettingsSync(idAppUser, idListing, title, key) > 0;
+			return await _mediaCarouselDAL.SetListingSlideSettingsSync(idAppUser, idListing, title, orderNo) > 0;
 		}
 
 		public async Task<bool> SetImageSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink)

@@ -23,7 +23,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 
 		Task<object> GetListingSlideSettingsSync(int idAppUser, string idListing);
 
-		Task<int> SetListingSlideSettingsSync(int idAppUser, string idListing, string title, int key);
+		Task<int> SetListingSlideSettingsSync(int idAppUser, string idListing, string title, int orderNo);
 
 		Task<int> SetImageSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink);
 
