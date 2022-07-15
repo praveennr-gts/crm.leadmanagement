@@ -26,11 +26,15 @@ namespace Gabriels.CRM.BusinessLayer.Entities.AgentWebsite
 
 		public MediaCarousel(IList<Slide> slides) : this()
 		{
-			Slides = new List<Slide>();
 			if (slides.Any())
 			{
 				Slides.AddRange(slides);
 			}
+		}
+
+		public MediaCarousel(IList<Slide> slides, DisplayOption displayOption) : this(slides)
+		{
+			DisplayOption = displayOption;
 		}
 	}
 }

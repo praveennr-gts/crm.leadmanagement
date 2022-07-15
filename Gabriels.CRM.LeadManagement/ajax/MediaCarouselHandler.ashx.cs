@@ -90,7 +90,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var type = ActionParameters.Exists("type") ? ActionParameters.GetString("type") : null;
 
 					var slides = (await MediaCarouselBL.GetSlidesAsync(user.IdAppUser, type)).ToList();
-					var carousel = new MediaCarousel(slides);
+					var displayOption = await MediaCarouselBL.GetDisplayOptionSync(user.IdAppUser);
+					var carousel = new MediaCarousel(slides, displayOption);
 
 					return new ProcessActionResult
 					{
@@ -250,11 +251,11 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 *
 				 * response:{
 				 *		"photos": [{
-				 *			"key": 1,
+				 *			"orderNo": 1,
 				 *			"value": "http://lh.rdcpix.com/36c58d2a18ea8bcd76f1ee9f2351f9bbl-f2333918056r.jpg",
 				 *			"active": true
 				 *		}, {
-				 *			"key": 2,
+				 *			"orderNo": 2,
 				 *			"value": "http://lh.rdcpix.com/36c58d2a18ea8bcd76f1ee9f2351f9bbl-f2333918056r.jpg",
 				 *			"isVideo": true
 				 *		}...],
@@ -280,16 +281,16 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 * params: {
 				 *		"idListing": "680-l-2772330-lh-3yd-mreisme-1522321",
 				 *		"title": "New listing",
-				 *		"key": 1
+				 *		"orderNo": 1
 				 * }
 				 */
 				case SetSlideSettings:
 				{
 					var idListing = ActionParameters.GetString("idListing");
 					var title = ActionParameters.GetString("title");
-					var key = ActionParameters.GetInt("key");
+					var orderNo = ActionParameters.GetInt("orderNo");
 
-					var response = await MediaCarouselBL.SetListingSlideSettingsSync(user.IdAppUser, idListing, title, key);
+					var response = await MediaCarouselBL.SetListingSlideSettingsSync(user.IdAppUser, idListing, title, orderNo);
 					return new ProcessActionResult
 					{
 						Status = response,

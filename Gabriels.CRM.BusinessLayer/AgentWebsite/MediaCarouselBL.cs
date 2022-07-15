@@ -88,7 +88,28 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		public async Task<DisplayOption> GetDisplayOptionSync(int idAppUser)
 		{
 			var result = await _mediaCarouselDAL.GetDisplayOptionSync(idAppUser);
-			return Mapper.Map<DisplayOption>(result);
+			var savedDisplayOption = Mapper.Map<DisplayOption>(result);
+
+			var currentDisplayOption = new DisplayOption();
+
+			if (!string.IsNullOrWhiteSpace(savedDisplayOption?.ActiveMedia))
+			{
+				currentDisplayOption.ActiveMedia = savedDisplayOption.ActiveMedia;
+			}
+			if (!string.IsNullOrWhiteSpace(savedDisplayOption?.Listing))
+			{
+				currentDisplayOption.Listing = savedDisplayOption.Listing;
+			}
+			if (!string.IsNullOrWhiteSpace(savedDisplayOption?.Neighborhood))
+			{
+				currentDisplayOption.Neighborhood = savedDisplayOption.Neighborhood;
+			}
+			if (!string.IsNullOrWhiteSpace(savedDisplayOption?.Custom))
+			{
+				currentDisplayOption.Custom = savedDisplayOption.Custom;
+			}
+
+			return currentDisplayOption;
 		}
 
 		public async Task<bool> DeleteSlideSync(int idAppUser, int id)
@@ -105,9 +126,9 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return Mapper.Map<List<Slide>>(result);
 		}
 
-		public async Task<bool> SetListingSlideSettingsSync(int idAppUser, string idListing, string title, int key)
+		public async Task<bool> SetListingSlideSettingsSync(int idAppUser, string idListing, string title, int orderNo)
 		{
-			return await _mediaCarouselDAL.SetListingSlideSettingsSync(idAppUser, idListing, title, key) > 0;
+			return await _mediaCarouselDAL.SetListingSlideSettingsSync(idAppUser, idListing, title, orderNo) > 0;
 		}
 
 		public async Task<bool> SetImageSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink)
