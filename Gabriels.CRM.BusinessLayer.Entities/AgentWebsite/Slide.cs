@@ -8,7 +8,7 @@
 
 		public string Title { get; set; }
 
-		public bool Active { get; set; }
+		public string Active { get; set; }
 
 		public string ClickThroughLink { get; set; }
 
