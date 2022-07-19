@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@SubscribedToEmails BIT = NULL
 	,@FirstName NVARCHAR(100) = NULL
 	,@LastName NVARCHAR(100) = NULL
@@ -31,7 +34,7 @@ CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@OfficeLocation VARCHAR(255) = NULL
 	,@IdWebsite INT = NULL
 	,@CompanyName VARCHAR(128) = NULL
-	,@CompanyEmployeeCount INT = NULL
+	,@CompanyEmployeeCount NVARCHAR(300) = NULL
 	,@ContactAddresses ContactAddressTVP READONLY
 	,@ContactListings ContactListingTVP READONLY
 	,@ContactFamilyMembers ContactFamilyMemberTVP READONLY
@@ -292,12 +295,12 @@ BEGIN
 			AND a.IdAccount = CASE 
 				WHEN ISNULL(@IdAgentAccount, '') <> ''
 					THEN @IdAgentAccount
-				ELSE CASE 
-						WHEN l.LeadFlag = 'Company Lead'
-							THEN a.IdAccount
+				--ELSE CASE 
+				--		WHEN l.LeadFlag = 'Company Lead'
+				--			THEN a.IdAccount
 						ELSE @IdAccount
 						END
-				END
+				---END
 			AND a.IdAccountGroup = @IdAccountGroup
 			AND ISNULL(a.IdAgent, '') = ISNULL(@IdAgent, '')
 			AND a.Active = 1
@@ -2143,5 +2146,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_CRM_UpdateContact]
+	ON [dbo].usp_CRM_UpdateContact
 	TO [crm]

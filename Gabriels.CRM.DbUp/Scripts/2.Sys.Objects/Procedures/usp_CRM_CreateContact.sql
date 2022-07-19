@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateContact] @IdAgent VARCHAR(50)
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_CreateContact] @IdAgent VARCHAR(50)
 	,@IdAccount INT
 	,@IdAccountGroup INT
 	,@FirstName NVARCHAR(100)
@@ -33,7 +36,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateContact] @IdAgent VARCHAR(50)
 	,@IdWebsite INT = NULL
 	,@IdCompany INT = NULL
 	,@CompanyName VARCHAR(128) = NULL
-	,@CompanyEmployeeCount INT = NULL
+	,@CompanyEmployeeCount NVARCHAR(300) = NULL
 	,@ContactAddresses ContactAddressTVP readonly
 	,@ContactListings ContactListingTVP readonly
 	,@ContactFamilyMembers ContactFamilyMemberTVP readonly
@@ -1337,5 +1340,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_CRM_CreateContact]
+	ON [dbo].usp_CRM_CreateContact
 	TO [crm]

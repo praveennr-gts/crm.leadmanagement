@@ -16,7 +16,7 @@ ALTER PROCEDURE dbo.[usp_Report_GetBrokerProductsInquiries] @IdAccountgroup INT
 	,@Message NVARCHAR(100) = NULL
 	,@CompanyName NVARCHAR(100) = NULL
 	,@Position NVARCHAR(100) = NULL
-	,@AgentCount NVARCHAR(100) = NULL
+	,@AgentCount NVARCHAR(300) = NULL
 AS
 BEGIN
 	DECLARE @IdLeadType INT
