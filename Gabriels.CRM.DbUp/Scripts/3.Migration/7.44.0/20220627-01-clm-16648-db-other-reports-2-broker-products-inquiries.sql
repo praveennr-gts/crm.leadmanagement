@@ -81,13 +81,29 @@ SELECT 'Technology', 'Technology', 'technology'
 GO
 
 INSERT INTO Configuration_Website_ContactTypes(IdWebsite,IdContactType,Name,Enabled)
-SELECT 0,IdContacType,Name,1 FROM Contact_ContactTypes
-WHERE Name IN('Broker/Owner', 'Marketing', 'Sales', 'Technology', 'Agent')	
+SELECT 0,IdContactType,Name,1 FROM Contact_ContactTypes
+WHERE Name IN('Broker/Owner', 'Marketing', 'Sales', 'Technology')	
 GO
 
 INSERT INTO Configuration_Website_ContactTypes(IdWebsite,IdContactType,Name,Enabled)
-SELECT 680,IdContacType,Name,1 FROM Contact_ContactTypes
-WHERE Name IN('Broker/Owner', 'Marketing', 'Sales', 'Technology', 'Agent')	
+SELECT 680,IdContactType,Name,1 FROM Contact_ContactTypes
+WHERE Name IN('Broker/Owner', 'Marketing', 'Sales', 'Technology')	
+GO
+
+IF EXISTS (
+		SELECT TOP 1 1
+		FROM Configuration_Website_ContactTypes
+		WHERE Name = 'Agent'
+			AND Enabled = 0
+			AND Idwebsite = 680
+		)
+BEGIN
+	UPDATE Configuration_Website_ContactTypes
+	SET Enabled = 1
+	WHERE Name = 'Agent'
+		AND Enabled = 0
+		AND Idwebsite = 680
+END
 
 	
 	
