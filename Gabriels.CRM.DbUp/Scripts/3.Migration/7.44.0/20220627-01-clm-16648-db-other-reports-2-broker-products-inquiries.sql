@@ -68,3 +68,32 @@ BEGIN
 		,'Y'
 		,NULL
 END
+GO
+
+INSERT INTO Contact_ContactTypes(Name, LeadType, [Key])
+SELECT 'Broker/Owner', 'Broker/Owner', 'broker-owner'
+UNION ALL
+SELECT 'Marketing', 'Marketing', 'marketing'
+UNION ALL
+SELECT 'Sales', 'Sales', 'sales'
+UNION ALL
+SELECT 'Technology', 'Technology', 'technology'
+GO
+
+INSERT INTO Configuration_Website_ContactTypes(IdWebsite,IdContactType,Name,Enabled)
+SELECT 0,IdContacType,Name,1 FROM Contact_ContactTypes
+WHERE Name IN('Broker/Owner', 'Marketing', 'Sales', 'Technology', 'Agent')	
+GO
+
+INSERT INTO Configuration_Website_ContactTypes(IdWebsite,IdContactType,Name,Enabled)
+SELECT 680,IdContacType,Name,1 FROM Contact_ContactTypes
+WHERE Name IN('Broker/Owner', 'Marketing', 'Sales', 'Technology', 'Agent')	
+
+	
+	
+	
+	
+	
+	
+	
+	

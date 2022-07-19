@@ -17,7 +17,7 @@ BEGIN
 	BEGIN TRY
 		UPDATE ContactCompanies
 		SET Name = ISNULL(@Name, Name)
-			,EmployeeCount = ISNULL(@EmployeeCount, Name)
+			,EmployeeCount = ISNULL(@EmployeeCount, EmployeeCount)
 		WHERE IdCompany = @IdCompany
 
 		SELECT 0 AS Result;
