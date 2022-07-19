@@ -22,7 +22,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		Task<IEnumerable<Slide>> GetListingSlideSettingsSync(int idAppUser, string idListing);
 
-		Task<bool> SetListingSlideSettingsSync(int idAppUser, string idListing, string title, int key);
+		Task<bool> SetListingSlideSettingsSync(int idAppUser, string idListing, string title, int orderNo);
 
 		Task<bool> SetImageSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink);
 
