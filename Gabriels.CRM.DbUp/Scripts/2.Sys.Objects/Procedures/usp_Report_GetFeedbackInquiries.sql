@@ -18,6 +18,9 @@ ALTER PROCEDURE dbo.[usp_Report_GetFeedbackInquiries] @IdAccountgroup INT
 	,@VisitorType NVARCHAR(500) = NULL
 AS
 BEGIN
+	DECLARE @Feedback_Idleadtype INT
+	SET @Feedback_Idleadtype = (SELECT IdLeadType FROM Configuration_LeadTypes WHERE [Key] = 'feedback-inquiries')
+
 		;
 
 	WITH CTE
@@ -35,7 +38,7 @@ BEGIN
 		INNER JOIN ContactEmails d WITH (NOLOCK) ON a.IdContact = d.Idcontact
 		LEFT JOIN ContactPhones e WITH (NOLOCK) ON a.IdContact = e.Idcontact
 		INNER JOIN LeadRecordAssociation f WITH (NOLOCK) ON b.IdLead = f.IdLead
-		WHERE b.IdLeadType = 4605
+		WHERE b.IdLeadType = @Feedback_Idleadtype
 		)
 	SELECT *
 	FROM CTE
