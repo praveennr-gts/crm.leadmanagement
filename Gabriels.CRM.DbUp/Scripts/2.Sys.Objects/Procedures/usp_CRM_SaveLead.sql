@@ -115,6 +115,7 @@ BEGIN
 		,@CorpIdWebsite INT
 		,@SqFootAvgCost MONEY
 		,@NewSqFeetInterior INT
+		,@FeedbackInquiries INT = 0
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -1110,6 +1111,8 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 						,ISNULL(@RatetheSite, '')
 						,ISNULL(@VisitorType, '')
 						,GETDATE()
+
+						SET @FeedbackInquiries = 1
 				END
 
 				IF (ISNULL(@Tag, '') <> '')
@@ -1644,7 +1647,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 
 			SET @Feedback_Idleadtype1 = (SELECT IdLeadType FROM Configuration_LeadTypes WHERE [Key] = 'feedback-inquiries')
 
-				IF (ISNULL(@Idleadtype, '') = @Feedback_Idleadtype1)
+				IF ((ISNULL(@Idleadtype, '') = @Feedback_Idleadtype1) AND @FeedbackInquiries = 0)
 				BEGIN
 					INSERT INTO Contact_FeedbackInquiries (
 						[IdContact]

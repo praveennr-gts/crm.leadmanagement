@@ -9,6 +9,7 @@ CREATE
 
 ALTER PROCEDURE dbo.[usp_Report_GetFeedbackInquiries] @IdAccountgroup INT
 	,@IdAccount INT
+	,@IdAppUserContext INT
 	,@StartDate DATETIME = NULL
 	,@EndDate DATETIME = NULL
 	,@SearchTerm NVARCHAR(100) = NULL
@@ -21,10 +22,10 @@ BEGIN
 
 	WITH CTE
 	AS (
-		SELECT LTRIM(RTRIM(a.FirstName)) + ' ' + LTRIM(RTRIM(a.LastName)) AS [Name]
+		SELECT DISTINCT LTRIM(RTRIM(a.FirstName)) + ' ' + LTRIM(RTRIM(a.LastName)) AS [Name]
 			,d.[Email]
-			,e.[Phone]
-			,c.[Rate the Site]
+			,ISNULL(e.[Phone],'') AS [Phone]
+			,c.[Rate The Site]
 			,f.[Message]
 			,c.[Visitor Type]
 			,a.[DateCreated]
@@ -32,7 +33,7 @@ BEGIN
 		INNER JOIN Lead b WITH (NOLOCK) ON a.IdContact = b.IdContact
 		INNER JOIN Contact_FeedbackInquiries c WITH (NOLOCK) ON a.IdContact = c.Idcontact
 		INNER JOIN ContactEmails d WITH (NOLOCK) ON a.IdContact = d.Idcontact
-		INNER JOIN ContactPhones e WITH (NOLOCK) ON a.IdContact = e.Idcontact
+		LEFT JOIN ContactPhones e WITH (NOLOCK) ON a.IdContact = e.Idcontact
 		INNER JOIN LeadRecordAssociation f WITH (NOLOCK) ON b.IdLead = f.IdLead
 		WHERE b.IdLeadType = 4605
 		)
@@ -55,7 +56,7 @@ BEGIN
 				)
 			OR (
 				ISNULL(@RatetheSite, '') <> ''
-				AND [Rate the Site] LIKE '%' + @RatetheSite + '%'
+				AND [Rate The Site] LIKE '%' + @RatetheSite + '%'
 				)
 			OR (
 				ISNULL(@VisitorType, '') <> ''
