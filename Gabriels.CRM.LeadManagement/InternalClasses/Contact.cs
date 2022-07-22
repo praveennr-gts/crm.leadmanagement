@@ -111,7 +111,7 @@ namespace Gabriels.CRM.LeadManagement
         public string Action { get; set; }
         public int IdCompany { get; set; }
         public String CompanyName { get; set; }
-        public int? EmployeeCount { get; set; }
+        public string EmployeeCount { get; set; }
 
         public ContactCompany() { }
 
@@ -119,9 +119,9 @@ namespace Gabriels.CRM.LeadManagement
         {
             IdCompany = Convert.ToInt32(Record["IdCompany"]);           
             CompanyName = Convert.ToString(Record["Name"]);
-            EmployeeCount = Record.Field<int?>("EmployeeCount");
+            EmployeeCount = Record.Field<string>("EmployeeCount");
         }
-        public ContactCompany(string name, int idCompany=0, int? employeeCount = null)
+        public ContactCompany(string name, int idCompany=0, string employeeCount = null)
         {
             IdCompany = idCompany;
             CompanyName = name;
@@ -455,7 +455,7 @@ namespace Gabriels.CRM.LeadManagement
                 // for results sets not all will return company details...
                 int? idCompany = Record.Table.Columns.Contains("IdCompany") ? Record.Field<int?>("IdCompany"):null;
                 string companyName = Record.Table.Columns.Contains("CompanyName") ? Convert.ToString(Record["CompanyName"]) : null;
-                int? employeeCount = Record.Table.Columns.Contains("EmployeeCount") ? Record.Field<int?>("EmployeeCount") : null;
+                string employeeCount = Record.Table.Columns.Contains("EmployeeCount") ? Record.Field<string>("EmployeeCount") : null;
 
                 if (idCompany.HasValue && idCompany.Value > 0)
                 {
