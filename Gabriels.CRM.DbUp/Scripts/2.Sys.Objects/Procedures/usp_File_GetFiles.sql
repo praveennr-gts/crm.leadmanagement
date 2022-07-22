@@ -10,6 +10,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_File_GetFiles] @IdFileType IntTVP readonly
 	,@IdListing VARCHAR(100) = NULL
 	,@IdParentFile INT = NULL
 	,@CheckForSubfolders BIT = 0
+	,@SearchTerm VARCHAR(100) = NULL
 AS
 BEGIN
 	DECLARE @IdAccountGroup INT
@@ -24,11 +25,11 @@ BEGIN
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
-		,  @IdAgent = CASE 
+		,@IdAgent = CASE 
 			WHEN RecordType = 2
 				THEN IdAgent
 			END
-		,  @AccessRole = b.IdRole
+		,@AccessRole = b.IdRole
 	FROM dbo.AppUser_Contexts a WITH (NOLOCK)
 	INNER JOIN AppUser_Context_Roles b WITH (NOLOCK) ON a.IdAppUserContext = b.IdAppUserContext
 	WHERE a.IdAppUserContext = @IdAppUserContext
@@ -190,7 +191,10 @@ BEGIN
 							AND FP.IdFileType = 10
 							)
 						THEN 1
-					WHEN (FP.IdAgent = @IdAgent AND FP.IdFileType = 10)
+					WHEN (
+							FP.IdAgent = @IdAgent
+							AND FP.IdFileType = 10
+							)
 						THEN 1
 					ELSE 0
 					END
@@ -272,7 +276,7 @@ BEGIN
 			LEFT JOIN #TEMP TP ON TP.IdFileType = FP.IdFileType
 			LEFT JOIN vw_AppUser_AppUserContexts APP ON APP.IdAppUserContext = FP.IdAppUserContext
 			WHERE (
-					   FP.IdAccount = @IdAccount
+					FP.IdAccount = @IdAccount
 					OR FP.IdAccount = 0
 					OR FP.AccountHierarchy LIKE @AccountHierarchy + '%'
 					OR (
@@ -341,6 +345,13 @@ BEGIN
 					)
 				AND ISNULL(IdListing, '') = ISNULL(@IdListing, ISNULL(IdListing, ''))
 				AND FP.IdParentFile = ISNULL(@IdParentFile, FP.IdParentFile)
+				AND (
+					ISNULL(@SearchTerm, '') = ''
+					OR (
+						ISNULL(@SearchTerm, '') <> ''
+						AND FP.FileName LIKE '%' + @SearchTerm + '%'
+						)
+					)
 			)
 		SELECT a.IdFile
 			,IdFileType
@@ -364,36 +375,39 @@ BEGIN
 			,AllowCopy
 			,Uploader
 			,CASE 
-			WHEN b.IdFile IS NOT NULL
-				THEN 1
-			ELSE 0
-			END AS 'HasSubfolders'
+				WHEN b.IdFile IS NOT NULL
+					THEN 1
+				ELSE 0
+				END AS 'HasSubfolders'
 		FROM cte a
 		LEFT JOIN (
-		SELECT IdFile
-			,IdParentFile
-			,ROW_NUMBER() OVER (
-				PARTITION BY IdParentFile ORDER BY (IdFile)
-				) AS RowNum
-		FROM File_Public
-		WHERE Active = 'Y'
-		AND IdFileType = 20
-		) b ON a.IdFile = b.IdParentFile
-		AND RowNum = 1
-		AND @CheckForSubfolders = 1
-		WHERE (ISNULL(a.IdAppuserContext,'') = ''  OR a.IdAppuserContext NOT IN (
-				SELECT a.IdAppusercontext
-				FROM AppUser_Contexts a
-				INNER JOIN AppUser_Context_Roles b ON a.IdAppUserContext = b.IdAppUserContext
-				INNER JOIN Roles R ON b.IdRole = R.IdRole
-				INNER JOIN RolePermissions c ON R.IdRole = c.IdRole
-				INNER JOIN [Permissions] d ON c.IdPermission = d.IdPermission
-				WHERE R.RoleName IN (
-						'City Realty Consultant'
-						,'City Realty Manager'
-						,'Clearing Center Manager'
-						,'Clearing Center Consultant'
-						))
+			SELECT IdFile
+				,IdParentFile
+				,ROW_NUMBER() OVER (
+					PARTITION BY IdParentFile ORDER BY (IdFile)
+					) AS RowNum
+			FROM File_Public
+			WHERE Active = 'Y'
+				AND IdFileType = 20
+			) b ON a.IdFile = b.IdParentFile
+			AND RowNum = 1
+			AND @CheckForSubfolders = 1
+		WHERE (
+				ISNULL(a.IdAppuserContext, '') = ''
+				OR a.IdAppuserContext NOT IN (
+					SELECT a.IdAppusercontext
+					FROM AppUser_Contexts a
+					INNER JOIN AppUser_Context_Roles b ON a.IdAppUserContext = b.IdAppUserContext
+					INNER JOIN Roles R ON b.IdRole = R.IdRole
+					INNER JOIN RolePermissions c ON R.IdRole = c.IdRole
+					INNER JOIN [Permissions] d ON c.IdPermission = d.IdPermission
+					WHERE R.RoleName IN (
+							'City Realty Consultant'
+							,'City Realty Manager'
+							,'Clearing Center Manager'
+							,'Clearing Center Consultant'
+							)
+					)
 				)
 		ORDER BY a.FileOrderNo DESC
 			,CASE 
@@ -425,56 +439,57 @@ BEGIN
 	END
 	ELSE IF (@IsManager = 1)
 	BEGIN
-		; WITH CTE
-		AS
-		(
-		SELECT FP.IdFile
-			,FP.IdFileType
-			,FP.IdParentFile
-			,FP.IdAgent
-			,FP.IdAccount
-			,FP.IdAccountGroup
-			,FP.[FileName]
-			,FP.[Url]
-			,DateCreated = FP.DateCreated
-			,FP.Tag
-			,Permissions_IdPermission = P.IdPermission
-			,Permissions_Key = P.[Key]
-			,Permissions_PermissionName = P.PermissionName
-			,Permissions_Category = P.Category
-			,AllowDelete = ISNULL(cuf.AllowDelete, 0)
-			,AllowEdit = ISNULL(Cuf.AllowEdit, 0)
-			,AllowRename = ISNULL(Cuf.AllowRename, 0)
-			,AllowCut = ISNULL(Cuf.AllowCut, 0)
-			,AllowPaste = ISNULL(Cuf.AllowPaste, 0)
-			,AllowCopy = ISNULL(Cuf.AllowCopy, 0)
-			,ISNULL(APP.FirstName + ' ' + APP.LastName, 'Added by Admin') AS Uploader
-		FROM dbo.file_public FP WITH (NOLOCK)
-		LEFT JOIN File_Public_Permissions FPP WITH (NOLOCK) ON FP.IdFile = FPP.IdFile
-		LEFT JOIN File_Public_Permissions FPPP WITH (NOLOCK) ON FP.IdParentFile = FPPP.IdFile
-		LEFT JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = FPP.IdPermission
-		LEFT JOIN Configuration_FileAccess CFA ON FP.IdParentFile = CFA.IdParentFile
-		LEFT JOIN #TEMP TP ON TP.IdFileType = FP.IdFileType
-		LEFT JOIN vw_AppUser_AppUserContexts APP ON FP.IdAppuserContext = APP.IdAppUserContext
-		LEFT JOIN AppUser_Context_Roles ACR ON FP.IdAppuserContext = ACR.IdAppUserContext
-		LEFT JOIN ClearingCenterUsers_Files Cuf ON FP.IdFileType = cuf.IdFileType
-			AND cuf.AccessRoles = @AccessRole
-			AND ACR.IdRole = cuf.CreatedBy
-		WHERE FP.Active = 'Y'
-			AND FP.IdAppusercontext IN (
-				SELECT a.IdAppusercontext
-				FROM AppUser_Contexts a
-				INNER JOIN AppUser_Context_Roles b ON a.IdAppUserContext = b.IdAppUserContext
-				INNER JOIN Roles R ON b.IdRole = R.IdRole
-				INNER JOIN RolePermissions c ON R.IdRole = c.IdRole
-				INNER JOIN [Permissions] d ON c.IdPermission = d.IdPermission
-				WHERE R.RoleName IN (
-						'City Realty Consultant'
-						,'City Realty Manager'
-						,'Clearing Center Manager'
-						,'Clearing Center Consultant'
-						)
-				)
+			;
+
+		WITH CTE
+		AS (
+			SELECT FP.IdFile
+				,FP.IdFileType
+				,FP.IdParentFile
+				,FP.IdAgent
+				,FP.IdAccount
+				,FP.IdAccountGroup
+				,FP.[FileName]
+				,FP.[Url]
+				,DateCreated = FP.DateCreated
+				,FP.Tag
+				,Permissions_IdPermission = P.IdPermission
+				,Permissions_Key = P.[Key]
+				,Permissions_PermissionName = P.PermissionName
+				,Permissions_Category = P.Category
+				,AllowDelete = ISNULL(cuf.AllowDelete, 0)
+				,AllowEdit = ISNULL(Cuf.AllowEdit, 0)
+				,AllowRename = ISNULL(Cuf.AllowRename, 0)
+				,AllowCut = ISNULL(Cuf.AllowCut, 0)
+				,AllowPaste = ISNULL(Cuf.AllowPaste, 0)
+				,AllowCopy = ISNULL(Cuf.AllowCopy, 0)
+				,ISNULL(APP.FirstName + ' ' + APP.LastName, 'Added by Admin') AS Uploader
+			FROM dbo.file_public FP WITH (NOLOCK)
+			LEFT JOIN File_Public_Permissions FPP WITH (NOLOCK) ON FP.IdFile = FPP.IdFile
+			LEFT JOIN File_Public_Permissions FPPP WITH (NOLOCK) ON FP.IdParentFile = FPPP.IdFile
+			LEFT JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = FPP.IdPermission
+			LEFT JOIN Configuration_FileAccess CFA ON FP.IdParentFile = CFA.IdParentFile
+			LEFT JOIN #TEMP TP ON TP.IdFileType = FP.IdFileType
+			LEFT JOIN vw_AppUser_AppUserContexts APP ON FP.IdAppuserContext = APP.IdAppUserContext
+			LEFT JOIN AppUser_Context_Roles ACR ON FP.IdAppuserContext = ACR.IdAppUserContext
+			LEFT JOIN ClearingCenterUsers_Files Cuf ON FP.IdFileType = cuf.IdFileType
+				AND cuf.AccessRoles = @AccessRole
+				AND ACR.IdRole = cuf.CreatedBy
+			WHERE FP.Active = 'Y'
+				AND FP.IdAppusercontext IN (
+					SELECT a.IdAppusercontext
+					FROM AppUser_Contexts a
+					INNER JOIN AppUser_Context_Roles b ON a.IdAppUserContext = b.IdAppUserContext
+					INNER JOIN Roles R ON b.IdRole = R.IdRole
+					INNER JOIN RolePermissions c ON R.IdRole = c.IdRole
+					INNER JOIN [Permissions] d ON c.IdPermission = d.IdPermission
+					WHERE R.RoleName IN (
+							'City Realty Consultant'
+							,'City Realty Manager'
+							,'Clearing Center Manager'
+							,'Clearing Center Consultant'
+							)
+					)
 				AND FP.IdFileType IN (
 					SELECT [Value]
 					FROM @IdFileType
@@ -482,108 +497,14 @@ BEGIN
 				AND FP.Tag = ISNULL(@Tag, FP.Tag)
 				AND ISNULL(IdListing, '') = ISNULL(@IdListing, ISNULL(IdListing, ''))
 				AND FP.IdParentFile = ISNULL(@IdParentFile, FP.IdParentFile)
-			)
-			SELECT a.IdFile
-			,IdFileType
-			,a.IdParentFile
-			,IdAgent
-			,IdAccount
-			,IdAccountGroup
-			,[FileName]
-			,[Url]
-			,DateCreated
-			,Tag
-			,Permissions_IdPermission
-			,Permissions_Key
-			,Permissions_PermissionName
-			,Permissions_Category
-			,AllowDelete
-			,AllowEdit
-			,AllowRename
-			,AllowCut
-			,AllowPaste
-			,AllowCopy
-			,Uploader
-			,CASE 
-			WHEN b.IdFile IS NOT NULL
-				THEN 1
-			ELSE 0
-			END AS 'HasSubfolders'
-		FROM cte a
-		LEFT JOIN (
-		SELECT IdFile
-			,IdParentFile
-			,ROW_NUMBER() OVER (
-				PARTITION BY IdParentFile ORDER BY (IdFile)
-				) AS RowNum
-		FROM File_Public
-		WHERE Active = 'Y'
-		AND IdFileType = 20
-		) b ON a.IdFile = b.IdParentFile
-		AND RowNum = 1
-		AND @CheckForSubfolders = 1
-
-	END
-	ELSE IF (@IsConsultant = 1)
-	BEGIN
-	; WITH CTE
-	AS
-	(
-		SELECT FP.IdFile
-			,FP.IdFileType
-			,FP.IdParentFile
-			,FP.IdAgent
-			,FP.IdAccount
-			,FP.IdAccountGroup
-			,FP.[FileName]
-			,FP.[Url]
-			,DateCreated = FP.DateCreated
-			,FP.Tag
-			,Permissions_IdPermission = P.IdPermission
-			,Permissions_Key = P.[Key]
-			,Permissions_PermissionName = P.PermissionName
-			,Permissions_Category = P.Category
-			,AllowDelete = ISNULL(cuf.AllowDelete, 0)
-			,AllowEdit = ISNULL(Cuf.AllowEdit, 0)
-			,AllowRename = ISNULL(Cuf.AllowRename, 0)
-			,AllowCut = ISNULL(Cuf.AllowCut, 0)
-			,AllowPaste = ISNULL(Cuf.AllowPaste, 0)
-			,AllowCopy = ISNULL(Cuf.AllowCopy, 0)
-			,ISNULL(APP.FirstName + ' ' + APP.LastName, 'Added by Admin') AS Uploader
-			,'' AS 'HasSubfolders'
-		FROM dbo.file_public FP WITH (NOLOCK)
-		LEFT JOIN File_Public_Permissions FPP WITH (NOLOCK) ON FP.IdFile = FPP.IdFile
-		LEFT JOIN File_Public_Permissions FPPP WITH (NOLOCK) ON FP.IdParentFile = FPPP.IdFile
-		LEFT JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = FPP.IdPermission
-		LEFT JOIN Configuration_FileAccess CFA ON FP.IdParentFile = CFA.IdParentFile
-		LEFT JOIN #TEMP TP ON TP.IdFileType = FP.IdFileType
-		LEFT JOIN vw_AppUser_AppUserContexts APP ON FP.IdAppuserContext = APP.IdAppUserContext
-		LEFT JOIN AppUser_Context_Roles ACR ON FP.IdAppuserContext = ACR.IdAppUserContext
-		LEFT JOIN ClearingCenterUsers_Files Cuf ON FP.IdFileType = cuf.IdFileType
-			AND cuf.AccessRoles = @AccessRole
-			AND ACR.IdRole = cuf.CreatedBy
-		WHERE FP.Active = 'Y' AND ( FP.IdAppuserContext = @IdAppUserContext
-			OR FP.IdAppusercontext IN (
-				SELECT a.IdAppusercontext
-				FROM AppUser_Contexts a
-				INNER JOIN AppUser_Context_Roles b ON a.IdAppUserContext = b.IdAppUserContext
-				INNER JOIN Roles R ON b.IdRole = R.IdRole
-				INNER JOIN RolePermissions c ON R.IdRole = c.IdRole
-				INNER JOIN [Permissions] d ON c.IdPermission = d.IdPermission
-				WHERE R.RoleName IN (
-						'City Realty Manager'
-						,'Clearing Center Manager'
+				AND (
+					ISNULL(@SearchTerm, '') = ''
+					OR (
+						ISNULL(@SearchTerm, '') <> ''
+						AND FP.FileName LIKE '%' + @SearchTerm + '%'
 						)
-				)
-			)
-			AND FP.IdFileType IN (
-					SELECT [Value]
-					FROM @IdFileType
 					)
-				AND FP.Tag = ISNULL(@Tag, FP.Tag)
-				AND ISNULL(IdListing, '') = ISNULL(@IdListing, ISNULL(IdListing, ''))
-				AND FP.IdParentFile = ISNULL(@IdParentFile, FP.IdParentFile)
-		)
+			)
 		SELECT a.IdFile
 			,IdFileType
 			,a.IdParentFile
@@ -606,23 +527,133 @@ BEGIN
 			,AllowCopy
 			,Uploader
 			,CASE 
-			WHEN b.IdFile IS NOT NULL
-				THEN 1
-			ELSE 0
-			END AS 'HasSubfolders'
+				WHEN b.IdFile IS NOT NULL
+					THEN 1
+				ELSE 0
+				END AS 'HasSubfolders'
 		FROM cte a
 		LEFT JOIN (
-		SELECT IdFile
-			,IdParentFile
-			,ROW_NUMBER() OVER (
-				PARTITION BY IdParentFile ORDER BY (IdFile)
-				) AS RowNum
-		FROM File_Public
-		WHERE Active = 'Y'
-		AND IdFileType = 20
-		) b ON a.IdFile = b.IdParentFile
-		AND RowNum = 1
-		AND @CheckForSubfolders = 1
+			SELECT IdFile
+				,IdParentFile
+				,ROW_NUMBER() OVER (
+					PARTITION BY IdParentFile ORDER BY (IdFile)
+					) AS RowNum
+			FROM File_Public
+			WHERE Active = 'Y'
+				AND IdFileType = 20
+			) b ON a.IdFile = b.IdParentFile
+			AND RowNum = 1
+			AND @CheckForSubfolders = 1
+	END
+	ELSE IF (@IsConsultant = 1)
+	BEGIN
+			;
+
+		WITH CTE
+		AS (
+			SELECT FP.IdFile
+				,FP.IdFileType
+				,FP.IdParentFile
+				,FP.IdAgent
+				,FP.IdAccount
+				,FP.IdAccountGroup
+				,FP.[FileName]
+				,FP.[Url]
+				,DateCreated = FP.DateCreated
+				,FP.Tag
+				,Permissions_IdPermission = P.IdPermission
+				,Permissions_Key = P.[Key]
+				,Permissions_PermissionName = P.PermissionName
+				,Permissions_Category = P.Category
+				,AllowDelete = ISNULL(cuf.AllowDelete, 0)
+				,AllowEdit = ISNULL(Cuf.AllowEdit, 0)
+				,AllowRename = ISNULL(Cuf.AllowRename, 0)
+				,AllowCut = ISNULL(Cuf.AllowCut, 0)
+				,AllowPaste = ISNULL(Cuf.AllowPaste, 0)
+				,AllowCopy = ISNULL(Cuf.AllowCopy, 0)
+				,ISNULL(APP.FirstName + ' ' + APP.LastName, 'Added by Admin') AS Uploader
+				,'' AS 'HasSubfolders'
+			FROM dbo.file_public FP WITH (NOLOCK)
+			LEFT JOIN File_Public_Permissions FPP WITH (NOLOCK) ON FP.IdFile = FPP.IdFile
+			LEFT JOIN File_Public_Permissions FPPP WITH (NOLOCK) ON FP.IdParentFile = FPPP.IdFile
+			LEFT JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = FPP.IdPermission
+			LEFT JOIN Configuration_FileAccess CFA ON FP.IdParentFile = CFA.IdParentFile
+			LEFT JOIN #TEMP TP ON TP.IdFileType = FP.IdFileType
+			LEFT JOIN vw_AppUser_AppUserContexts APP ON FP.IdAppuserContext = APP.IdAppUserContext
+			LEFT JOIN AppUser_Context_Roles ACR ON FP.IdAppuserContext = ACR.IdAppUserContext
+			LEFT JOIN ClearingCenterUsers_Files Cuf ON FP.IdFileType = cuf.IdFileType
+				AND cuf.AccessRoles = @AccessRole
+				AND ACR.IdRole = cuf.CreatedBy
+			WHERE FP.Active = 'Y'
+				AND (
+					FP.IdAppuserContext = @IdAppUserContext
+					OR FP.IdAppusercontext IN (
+						SELECT a.IdAppusercontext
+						FROM AppUser_Contexts a
+						INNER JOIN AppUser_Context_Roles b ON a.IdAppUserContext = b.IdAppUserContext
+						INNER JOIN Roles R ON b.IdRole = R.IdRole
+						INNER JOIN RolePermissions c ON R.IdRole = c.IdRole
+						INNER JOIN [Permissions] d ON c.IdPermission = d.IdPermission
+						WHERE R.RoleName IN (
+								'City Realty Manager'
+								,'Clearing Center Manager'
+								)
+						)
+					)
+				AND FP.IdFileType IN (
+					SELECT [Value]
+					FROM @IdFileType
+					)
+				AND FP.Tag = ISNULL(@Tag, FP.Tag)
+				AND ISNULL(IdListing, '') = ISNULL(@IdListing, ISNULL(IdListing, ''))
+				AND FP.IdParentFile = ISNULL(@IdParentFile, FP.IdParentFile)
+				AND (
+					ISNULL(@SearchTerm, '') = ''
+					OR (
+						ISNULL(@SearchTerm, '') <> ''
+						AND FP.FileName LIKE '%' + @SearchTerm + '%'
+						)
+					)
+			)
+		SELECT a.IdFile
+			,IdFileType
+			,a.IdParentFile
+			,IdAgent
+			,IdAccount
+			,IdAccountGroup
+			,[FileName]
+			,[Url]
+			,DateCreated
+			,Tag
+			,Permissions_IdPermission
+			,Permissions_Key
+			,Permissions_PermissionName
+			,Permissions_Category
+			,AllowDelete
+			,AllowEdit
+			,AllowRename
+			,AllowCut
+			,AllowPaste
+			,AllowCopy
+			,Uploader
+			,CASE 
+				WHEN b.IdFile IS NOT NULL
+					THEN 1
+				ELSE 0
+				END AS 'HasSubfolders'
+		FROM cte a
+		LEFT JOIN (
+			SELECT IdFile
+				,IdParentFile
+				,ROW_NUMBER() OVER (
+					PARTITION BY IdParentFile ORDER BY (IdFile)
+					) AS RowNum
+			FROM File_Public
+			WHERE Active = 'Y'
+				AND IdFileType = 20
+			) b ON a.IdFile = b.IdParentFile
+			AND RowNum = 1
+			AND @CheckForSubfolders = 1
 	END
 END
 GO
