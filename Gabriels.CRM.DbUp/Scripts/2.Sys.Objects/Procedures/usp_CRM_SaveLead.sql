@@ -1,9 +1,7 @@
 SET ANSI_NULLS ON
 GO
-
 SET QUOTED_IDENTIFIER ON
 GO
-
 CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@IdAccount INT
 	,@Name NVARCHAR(100)
@@ -42,6 +40,8 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@Bathroom VARCHAR(50) = NULL
 	,@Bedroom VARCHAR(50) = NULL
 	,@UserIpAddress NVARCHAR(100) = NULL
+	,@RatetheSite NVARCHAR(500) = NULL
+	,@VisitorType NVARCHAR(500)= NULL
 AS
 BEGIN
 	-------------------------------------------------------------------------------------------------------------------------  
@@ -115,6 +115,7 @@ BEGIN
 		,@CorpIdWebsite INT
 		,@SqFootAvgCost MONEY
 		,@NewSqFeetInterior INT
+		,@FeedbackInquiries INT = 0
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -1094,6 +1095,26 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 
 				SET @IdContact = SCOPE_IDENTITY()
 
+				DECLARE @Feedback_Idleadtype INT
+
+				SET @Feedback_Idleadtype = (SELECT IdLeadType FROM Configuration_LeadTypes WHERE [Key] = 'feedback-inquiries')
+
+				IF (ISNULL(@Idleadtype, '') = @Feedback_Idleadtype)
+				BEGIN
+					INSERT INTO Contact_FeedbackInquiries (
+						[IdContact]
+						,[Rate The Site]
+						,[Visitor Type]
+						,[DateCreated]
+						)
+					SELECT @IdContact
+						,ISNULL(@RatetheSite, '')
+						,ISNULL(@VisitorType, '')
+						,GETDATE()
+
+						SET @FeedbackInquiries = 1
+				END
+
 				IF (ISNULL(@Tag, '') <> '')
 				BEGIN
 					SELECT [Value] AS TagName
@@ -1622,6 +1643,24 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 			FROM dbo.Lead
 			WHERE IdLead = @IdLead
 
+			DECLARE @Feedback_Idleadtype1 INT
+
+			SET @Feedback_Idleadtype1 = (SELECT IdLeadType FROM Configuration_LeadTypes WHERE [Key] = 'feedback-inquiries')
+
+				IF ((ISNULL(@Idleadtype, '') = @Feedback_Idleadtype1) AND @FeedbackInquiries = 0)
+				BEGIN
+					INSERT INTO Contact_FeedbackInquiries (
+						[IdContact]
+						,[Rate The Site]
+						,[Visitor Type]
+						,[DateCreated]
+						)
+					SELECT @IdContact
+						,ISNULL(@RatetheSite, '')
+						,ISNULL(@VisitorType, '')
+						,GETDATE()
+				END
+
 			DECLARE @RegionIdWebsite INT
 				,@RegionTagName VARCHAR(50)
 				,@ZipCode VARCHAR(10)
@@ -1978,6 +2017,10 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					IF @IdAccountGroup = 680
 						AND @RecordType = 2
 						SET @IdNotificationType = 26
+					ELSE IF @IdAccountGroup = 526
+					AND ISNULL(@ContactIdAgent, '') <> ''
+					AND @IdLeadType IN(25,27,35)
+					SET @IdNotificationType = 26
 					ELSE
 						SET @IdNotificationType = 20
 
@@ -2265,5 +2308,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_CRM_SaveLead]
+	ON [dbo].usp_CRM_SaveLead
 	TO [crm]
