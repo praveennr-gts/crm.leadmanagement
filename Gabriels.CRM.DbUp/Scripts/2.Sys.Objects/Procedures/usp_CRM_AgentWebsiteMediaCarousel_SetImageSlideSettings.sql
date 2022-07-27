@@ -13,6 +13,15 @@ ALTER PROCEDURE [dbo].[usp_CRM_AgentWebsiteMediaCarousel_SetImageSlideSettings] 
 	,@clickThroughLink NVARCHAR(500) = NULL
 AS
 BEGIN
+
+	DECLARE @MaxOrderNo INT
+
+	SET @MaxOrderNo = (
+		SELECT MAX(OrderNo)
+		FROM AgentWebsiteMediaCarousel_Slides
+		WHERE IdAppuser = @IdAppUser
+			AND [Type] = 'custom'
+		)
 	
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -50,7 +59,7 @@ BEGIN
 			,''
 			,@IdAppUser
 			,'Y'
-			,''
+			,@MaxOrderNo + 1
 	END
 END
 GO

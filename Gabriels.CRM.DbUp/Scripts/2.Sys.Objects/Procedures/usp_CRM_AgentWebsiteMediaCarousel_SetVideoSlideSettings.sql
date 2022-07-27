@@ -12,9 +12,18 @@ ALTER PROCEDURE [dbo].[usp_CRM_AgentWebsiteMediaCarousel_SetVideoSlideSettings] 
 	,@Title NVARCHAR(500) = NULL
 	,@clickThroughLink NVARCHAR(500) = NULL
 	,@ImageURL NVARCHAR(500) = NULL
-	,@videoUrl NVARCHAR(500) NULL
+	,@videoUrl NVARCHAR(500) = NULL
 AS
 BEGIN
+	
+	DECLARE @MaxOrderNo INT
+
+	SET @MaxOrderNo = (
+		SELECT MAX(OrderNo)
+		FROM AgentWebsiteMediaCarousel_Slides
+		WHERE IdAppuser = @IdAppUser
+			AND [Type] = 'custom'
+		)
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -54,7 +63,7 @@ BEGIN
 			,ISNULL(@videoUrl, '')
 			,@IdAppUser
 			,'Y'
-			,''
+			,@MaxOrderNo + 1
 	END
 END
 GO
