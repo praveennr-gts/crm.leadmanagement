@@ -65,11 +65,13 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<int> SlidesActivationByTabSync(int idAppUser, bool listings, bool neighborhoods, bool custom)
+		public async Task<int> SlidesActivationByTabSync(int idAppUser, bool activate, 
+			bool listings, bool neighborhoods, bool custom)
 		{
 			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SlidesActivation", new
 			{
 				IdAppUser = idAppUser,
+				Activate = activate,
 				Listings = listings,
 				Neighborhoods = neighborhoods,
 				Custom = custom
@@ -126,37 +128,66 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<int> SetImageSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink)
+		public async Task<int> SetImageSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink,
+			string imageUrl, int orderNo)
 		{
+			if (id.HasValue)
+			{
+				return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SetImageSlideSettings", new
+				{
+					IdAppUser = idAppUser,
+					IdSlide = id.Value,
+					Title = title,
+					ClickThroughLink = clickThroughLink,
+					ImageUrl = imageUrl,
+					OrderNo = orderNo
+				});
+			}
+
 			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SetImageSlideSettings", new
 			{
 				IdAppUser = idAppUser,
-				IdSlide = id.HasValue ? (IConvertible)id.Value : DBNull.Value,
 				Title = title,
-				ClickThroughLink = clickThroughLink
+				ClickThroughLink = clickThroughLink,
+				ImageUrl = imageUrl,
+				OrderNo = orderNo
 			});
 		}
 
 		public async Task<int> SetVideoSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink,
-			string imageUrl, string videoUrl)
+			string imageUrl, string videoUrl, int orderNo)
 		{
+			if (id.HasValue)
+			{
+				return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SetVideoSlideSettings", new
+				{
+					IdAppUser = idAppUser,
+					IdSlide = id.Value,
+					Title = title,
+					ClickThroughLink = clickThroughLink,
+					ImageUrl = imageUrl,
+					VideoUrl = videoUrl,
+					OrderNo = orderNo
+				});
+			}
+
 			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SetVideoSlideSettings", new
 			{
 				IdAppUser = idAppUser,
-				IdSlide = id.HasValue ? (IConvertible)id.Value : DBNull.Value,
 				Title = title,
 				ClickThroughLink = clickThroughLink,
 				ImageUrl = imageUrl,
-				VideoUrl = videoUrl
+				VideoUrl = videoUrl,
+				OrderNo = orderNo
 			});
 		}
-		
+
 		public async Task<int> SaveSlidesAsync(int idAppUser, IEnumerable<SlideInfo> slidesInfo)
 		{
 			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SaveSlides", new
 			{
 				IdAppUser = idAppUser,
-				AgentWebsiteMediaCarousel = (slidesInfo ?? new List<SlideInfo>()).AsTableValuedParameter(
+				Slides = (slidesInfo ?? new List<SlideInfo>()).AsTableValuedParameter(
 					TVPType.Slide, TVPColumnDefinition.Slide)
 			});
 		}
