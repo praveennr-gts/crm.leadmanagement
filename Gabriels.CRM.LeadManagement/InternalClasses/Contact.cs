@@ -410,6 +410,7 @@ namespace Gabriels.CRM.LeadManagement
 
         /// <summary>
         /// used to instantiate Lead and Contact
+        /// TODO Dinesh is this constructor deprecated? 
         /// </summary>
         /// <param name="Record"></param>
         public Contact(DataRow Record)
