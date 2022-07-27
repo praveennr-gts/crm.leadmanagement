@@ -4,10 +4,6 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_AgentWebsiteMediaCarousel_SetVideoSlideSettings') IS NOT NULL
-	DROP PROCEDURE usp_CRM_AgentWebsiteMediaCarousel_SetVideoSlideSettings
-GO
-
 CREATE
 	OR
 
@@ -35,7 +31,7 @@ BEGIN
 		WHERE IdAppuser = @IdAppUser
 			AND IdSlide = @IdSlide
 			AND [Type] = 'custom'
-			AND Active = 1
+			AND Active = 'Y'
 	END
 	ELSE
 	BEGIN
@@ -57,7 +53,7 @@ BEGIN
 			,ISNULL(@clickThroughLink, '')
 			,ISNULL(@videoUrl, '')
 			,@IdAppUser
-			,1
+			,'Y'
 			,''
 	END
 END

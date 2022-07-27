@@ -4,10 +4,6 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_AgentWebsiteMediaCarousel_SetListingSlideSettings') IS NOT NULL
-	DROP PROCEDURE usp_CRM_AgentWebsiteMediaCarousel_SetListingSlideSettings
-GO
-
 CREATE
 	OR
 
@@ -31,7 +27,7 @@ BEGIN
 		WHERE IdAppuser = @IdAppUser
 			AND IdListing = @IdListing
 			AND [Type] = 'listing'
-			AND Active = 1
+			AND Active = 'Y'
 	END
 	ELSE
 	BEGIN
@@ -53,7 +49,7 @@ BEGIN
 			,''
 			,''
 			,@IdAppUser
-			,1
+			,'Y'
 			,ISNULL(@OrderNo, '')
 	END
 END
