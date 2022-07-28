@@ -5,6 +5,7 @@ IF NOT EXISTS (
 		SELECT TOP 1 1 
 		FROM Report_Configuration
 		WHERE StoredProcedureName = 'usp_Report_GetAgentStatus'
+		AND IdAccountGroup = 680
 		)
 BEGIN
 	INSERT INTO Report_Configuration (
@@ -22,9 +23,10 @@ BEGIN
 		,IdAccountGroup = 680
 		,IdAccount = 0
 		,StoredProcedureName = 'usp_Report_GetAgentStatus'
-		,StoredProcedureParams = 'StartDate,EndDate,SearchTerm,NoOfPropertyWebsites,NoOFEdits'
+		,StoredProcedureParams = 'StartDate,EndDate,SearchTerm,NoOfPropertyWebsites,NoOfEdits,RegistrationDate,CRMDate'
 		,AllowAgentAccess = 'N'
 		,ReportGroupName = ''
 		,Active = 'Y'
 		,AutoPopulate = NULL
 END
+

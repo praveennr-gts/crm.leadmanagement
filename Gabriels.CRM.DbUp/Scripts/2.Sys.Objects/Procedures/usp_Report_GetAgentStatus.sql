@@ -12,6 +12,8 @@ CREATE	OR ALTER PROC dbo.usp_Report_GetAgentStatus @IdAccountgroup INT
 	,@SearchTerm NVARCHAR(100) = NULL
 	,@NoOfPropertyWebsites NVARCHAR(10) = NULL
 	,@NoOfEdits NVARCHAR(10) = NULL
+	,@RegistrationDate DATETIME = NULL
+	,@CRMDate DATETIME = NULL
 AS
 BEGIN
 	DECLARE @AccountHierarchy NVARCHAR(100)
@@ -125,11 +127,21 @@ BEGIN
 					AND [No Of Edits] LIKE '%' + @NoOFEdits + '%'
 					)
 				OR (
+				ISNULL(@RegistrationDate,'')<> ''
+				AND [Registration Date] >= @RegistrationDate
+				)
+				OR ( 
+				ISNULL(@CRMDate,'')<>''
+				AND CRM > = @CRMDate
+				)
+				OR (
 					1 = CASE 
 						WHEN (
 								ISNULL(@SearchTerm, '') = ''
 								AND ISNULL(@NoOfPropertyWebsites, '') = ''
-								AND ISNULL(@NoOFEdits, '') = ''
+								AND ISNULL(@NoOFEdits, '') = ''								
+								AND ISNULL(@RegistrationDate,'') = ''
+								AND ISNULL(@CRMDate,'') = ''
 								)
 							THEN 1
 						END
