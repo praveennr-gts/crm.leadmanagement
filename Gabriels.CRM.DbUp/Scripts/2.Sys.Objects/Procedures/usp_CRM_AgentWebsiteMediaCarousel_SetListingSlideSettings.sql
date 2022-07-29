@@ -13,12 +13,28 @@ ALTER PROCEDURE [dbo].[usp_CRM_AgentWebsiteMediaCarousel_SetListingSlideSettings
 	,@OrderNo INT = NULL
 AS
 BEGIN
+	
+	DECLARE @MaxOrderNo INT
+
+	SET @MaxOrderNo = (
+		SELECT MAX(OrderNo)
+		FROM AgentWebsiteMediaCarousel_Slides
+		WHERE IdAppuser = @IdAppUser
+			AND [Type] = 'listing'
+		)
+
+	IF ISNULL(@MaxOrderNo,'') = ''  
+	BEGIN
+		SET @MaxOrderNo = 0
+	END
 
 	IF EXISTS (
 			SELECT TOP 1 1
 			FROM AgentWebsiteMediaCarousel_Slides
 			WHERE IdAppuser = @IdAppUser
 				AND IdListing = @IdListing
+				AND [Type] = 'listing'
+				AND Active = 'Y'
 			)
 	BEGIN
 		UPDATE AgentWebsiteMediaCarousel_Slides
@@ -50,7 +66,7 @@ BEGIN
 			,''
 			,@IdAppUser
 			,'Y'
-			,ISNULL(@OrderNo, '')
+			,@MaxOrderNo + 1
 	END
 END
 GO

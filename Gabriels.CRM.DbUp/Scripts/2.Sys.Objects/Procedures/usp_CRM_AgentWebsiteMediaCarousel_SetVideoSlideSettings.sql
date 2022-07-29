@@ -13,6 +13,7 @@ ALTER PROCEDURE [dbo].[usp_CRM_AgentWebsiteMediaCarousel_SetVideoSlideSettings] 
 	,@clickThroughLink NVARCHAR(500) = NULL
 	,@ImageURL NVARCHAR(500) = NULL
 	,@videoUrl NVARCHAR(500) = NULL
+	,@OrderNo INT = NULL
 AS
 BEGIN
 	
@@ -25,11 +26,18 @@ BEGIN
 			AND [Type] = 'custom'
 		)
 
+	IF ISNULL(@MaxOrderNo,'') = ''  
+	BEGIN
+		SET @MaxOrderNo = 0
+	END
+
 	IF EXISTS (
 			SELECT TOP 1 1
 			FROM AgentWebsiteMediaCarousel_Slides
 			WHERE IdAppuser = @IdAppUser
 				AND IdSlide = @IdSlide
+				AND [Type] = 'custom'
+				AND Active = 'Y'
 			)
 	BEGIN
 		UPDATE AgentWebsiteMediaCarousel_Slides
@@ -37,6 +45,7 @@ BEGIN
 			,[clickThroughLink] = ISNULL(@clickThroughLink, clickThroughLink)
 			,[ImageURL] = ISNULL(@ImageURL, ImageURL)
 			,[videoUrl] = ISNULL(@videoUrl, videoUrl)
+			,[OrderNo] = ISNULL(@OrderNo, OrderNo)
 		WHERE IdAppuser = @IdAppUser
 			AND IdSlide = @IdSlide
 			AND [Type] = 'custom'
