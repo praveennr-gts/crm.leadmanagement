@@ -48,7 +48,7 @@ namespace LeadManagement.ajax
 					var idParentFile = ActionParameters.GetIntOrNull("IdParentFile");
 					var checkForSubfolders = ActionParameters.GetBoolOrNull("CheckForSubfolders") ?? false;					
 					var idListing = ActionParameters.GetString("IdListing");
-					var searchTerm = ActionParameters.GetString("SearchTerm ");
+					var searchTerm = ActionParameters.GetString("SearchTerm");
 
 					var files = (await FilesBL.GetFilesAsync(fileTypes, fileTag, idParentFile, idListing,
 						checkForSubfolders, searchTerm)).ToList();
