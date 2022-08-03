@@ -23,7 +23,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return Mapper.Map<IEnumerable<Slide>>(result);
 		}
 
-		public async Task<bool> SlidesActivationSync(int idAppUser, int? id, 
+		public async Task<bool> SlidesActivationSync(int idAppUser, int? id,
 			bool? all, bool listings, bool neighborhoods, bool custom, bool activate)
 		{
 			if (id.HasValue)
@@ -35,7 +35,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				return await _mediaCarouselDAL.SlidesActivationAllSync(idAppUser, activate) > 0;
 			}
 
-			return await _mediaCarouselDAL.SlidesActivationByTabSync(idAppUser, listings, neighborhoods, custom) > 0;
+			return await _mediaCarouselDAL.SlidesActivationByTabSync(idAppUser, activate,
+				listings, neighborhoods, custom) > 0;
 		}
 
 		public async Task<bool> ReorderSlidesSync(int idAppUser, int id, int index)
@@ -131,16 +132,18 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return await _mediaCarouselDAL.SetListingSlideSettingsSync(idAppUser, idListing, title, orderNo) > 0;
 		}
 
-		public async Task<bool> SetImageSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink)
+		public async Task<bool> SetImageSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink,
+			string imageUrl, int orderNo)
 		{
-			return await _mediaCarouselDAL.SetImageSlideSettingsSync(idAppUser, id, title, clickThroughLink) > 0;
+			return await _mediaCarouselDAL.SetImageSlideSettingsSync(idAppUser, id, title, clickThroughLink,
+				imageUrl, orderNo) > 0;
 		}
 
 		public async Task<bool> SetVideoSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink,
-			string imageUrl, string videoUrl)
+			string imageUrl, string videoUrl, int orderNo)
 		{
 			return await _mediaCarouselDAL.SetVideoSlideSettingsSync(idAppUser, id, title, clickThroughLink, 
-				imageUrl, videoUrl) > 0;
+				imageUrl, videoUrl, orderNo) > 0;
 		}
 
 		public async Task<bool> SaveSlidesAsync(int idAppUser, IEnumerable<Slide> slides)

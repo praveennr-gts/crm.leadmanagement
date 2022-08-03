@@ -24,9 +24,10 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		Task<bool> SetListingSlideSettingsSync(int idAppUser, string idListing, string title, int orderNo);
 
-		Task<bool> SetImageSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink);
+		Task<bool> SetImageSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink,
+			string imageUrl, int orderNo);
 
 		Task<bool> SetVideoSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink,
-			string imageUrl, string videoUrl);
+			string imageUrl, string videoUrl, int orderNo);
 	}
 }
