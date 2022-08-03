@@ -16,19 +16,29 @@ ALTER PROCEDURE [dbo].[usp_CRM_AgentWebsiteMediaCarousel_SetVideoSlideSettings] 
 	,@OrderNo INT = NULL
 AS
 BEGIN
-	
-	DECLARE @MaxOrderNo INT
 
-	SET @MaxOrderNo = (
-		SELECT MAX(OrderNo)
-		FROM AgentWebsiteMediaCarousel_Slides
-		WHERE IdAppuser = @IdAppUser
-			AND [Type] = 'custom'
-		)
+	DECLARE @NewOrderNo INT
+		,@CheckExistsOrderNo BIT = 0
 
-	IF ISNULL(@MaxOrderNo,'') = ''  
+	SET @NewOrderNo = (
+			SELECT MAX(OrderNo) + 1
+			FROM AgentWebsiteMediaCarousel_Slides
+			WHERE IdAppuser = @IdAppUser
+				AND [Type] = 'custom'
+			)
+
+	IF (ISNULL(@OrderNo, '') <> '')
 	BEGIN
-		SET @MaxOrderNo = 0
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM AgentWebsiteMediaCarousel_Slides
+				WHERE IdAppuser = @IdAppUser
+					AND [Type] = 'custom'
+					AND OrderNo = @OrderNo
+				)
+		BEGIN
+			SET @CheckExistsOrderNo = 1
+		END
 	END
 
 	IF EXISTS (
@@ -45,7 +55,16 @@ BEGIN
 			,[clickThroughLink] = ISNULL(@clickThroughLink, clickThroughLink)
 			,[ImageURL] = ISNULL(@ImageURL, ImageURL)
 			,[videoUrl] = ISNULL(@videoUrl, videoUrl)
-			,[OrderNo] = ISNULL(@OrderNo, OrderNo)
+			,[OrderNo] = CASE 
+				WHEN ISNULL(@OrderNo, '') = ''
+					THEN @NewOrderNo
+				WHEN ISNULL(@OrderNo, '') <> ''
+					AND @CheckExistsOrderNo = 1
+					THEN @NewOrderNo
+				WHEN ISNULL(@OrderNo, '') <> ''
+					AND @CheckExistsOrderNo = 0
+					THEN @OrderNo
+				END
 		WHERE IdAppuser = @IdAppUser
 			AND IdSlide = @IdSlide
 			AND [Type] = 'custom'
@@ -72,7 +91,16 @@ BEGIN
 			,ISNULL(@videoUrl, '')
 			,@IdAppUser
 			,'Y'
-			,@MaxOrderNo + 1
+			,CASE 
+				WHEN ISNULL(@OrderNo, '') = ''
+					THEN @NewOrderNo
+				WHEN ISNULL(@OrderNo, '') <> ''
+					AND @CheckExistsOrderNo = 1
+					THEN @NewOrderNo
+				WHEN ISNULL(@OrderNo, '') <> ''
+					AND @CheckExistsOrderNo = 0
+					THEN @OrderNo
+				END
 	END
 END
 GO
