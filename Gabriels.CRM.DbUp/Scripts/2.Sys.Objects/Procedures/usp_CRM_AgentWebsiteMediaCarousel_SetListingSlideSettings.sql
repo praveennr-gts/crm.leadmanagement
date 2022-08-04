@@ -13,23 +13,37 @@ ALTER PROCEDURE [dbo].[usp_CRM_AgentWebsiteMediaCarousel_SetListingSlideSettings
 	,@OrderNo INT = NULL
 AS
 BEGIN
-	
-	DECLARE @NewOrderNo INT
+	DECLARE @MaxOrderNo INT
+		,@NewOrderNo INT
 
-	IF ((ISNULL(@OrderNo, '') = '') OR EXISTS (
+	SET @MaxOrderNo = (
+			SELECT MAX(OrderNo)
+			FROM AgentWebsiteMediaCarousel_Slides
+			WHERE IdAppuser = @IdAppUser
+				AND [Type] = 'listing'
+			)
+
+	IF ISNULL(@MaxOrderNo, '') = ''
+	BEGIN
+		SET @MaxOrderNo = 0
+	END
+
+	IF (
+			(ISNULL(@OrderNo, '') = '')
+			OR EXISTS (
 				SELECT TOP 1 1
 				FROM AgentWebsiteMediaCarousel_Slides
 				WHERE IdAppuser = @IdAppUser
 					AND [Type] = 'listing'
 					AND OrderNo = @OrderNo
-				))
-	BEGIN
-	SET @NewOrderNo = (
-			SELECT MAX(OrderNo) + 1
-			FROM AgentWebsiteMediaCarousel_Slides
-			WHERE IdAppuser = @IdAppUser
-				AND [Type] = 'listing'
+				)
 			)
+	BEGIN
+		SET @NewOrderNo = @MaxOrderNo + 1
+	END
+	ELSE
+	BEGIN
+		SET @NewOrderNo = @OrderNo
 	END
 
 	IF EXISTS (
@@ -43,7 +57,7 @@ BEGIN
 	BEGIN
 		UPDATE AgentWebsiteMediaCarousel_Slides
 		SET [Title] = ISNULL(@Title, Title)
-			,[OrderNo] = ISNULL(@NewOrderNo,@OrderNo)
+			,[OrderNo] =  ISNULL(@NewOrderNo, OrderNo)
 		WHERE IdAppuser = @IdAppUser
 			AND IdListing = @IdListing
 			AND [Type] = 'listing'
@@ -70,12 +84,11 @@ BEGIN
 			,''
 			,@IdAppUser
 			,'Y'
-			,ISNULL(@NewOrderNo,@OrderNo)
+			,@NewOrderNo
 	END
 
 	EXEC [usp_CRM_Sorting_SlidesOrderNo] @IdAppUser = @IdAppUser
 		,@Type = 'listing'
-
 END
 GO
 
