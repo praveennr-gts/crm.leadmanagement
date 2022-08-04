@@ -18,27 +18,21 @@ AS
 BEGIN
 
 	DECLARE @NewOrderNo INT
-		,@CheckExistsOrderNo BIT = 0
 
+	IF ((ISNULL(@OrderNo, '') = '') OR EXISTS (
+				SELECT TOP 1 1
+				FROM AgentWebsiteMediaCarousel_Slides
+				WHERE IdAppuser = @IdAppUser
+					AND [Type] = 'custom'
+					AND OrderNo = @OrderNo
+				))
+	BEGIN
 	SET @NewOrderNo = (
 			SELECT MAX(OrderNo) + 1
 			FROM AgentWebsiteMediaCarousel_Slides
 			WHERE IdAppuser = @IdAppUser
 				AND [Type] = 'custom'
 			)
-
-	IF (ISNULL(@OrderNo, '') <> '')
-	BEGIN
-		IF EXISTS (
-				SELECT TOP 1 1
-				FROM AgentWebsiteMediaCarousel_Slides
-				WHERE IdAppuser = @IdAppUser
-					AND [Type] = 'custom'
-					AND OrderNo = @OrderNo
-				)
-		BEGIN
-			SET @CheckExistsOrderNo = 1
-		END
 	END
 
 	IF EXISTS (
@@ -55,16 +49,7 @@ BEGIN
 			,[clickThroughLink] = ISNULL(@clickThroughLink, clickThroughLink)
 			,[ImageURL] = ISNULL(@ImageURL, ImageURL)
 			,[videoUrl] = ISNULL(@videoUrl, videoUrl)
-			,[OrderNo] = CASE 
-				WHEN ISNULL(@OrderNo, '') = ''
-					THEN @NewOrderNo
-				WHEN ISNULL(@OrderNo, '') <> ''
-					AND @CheckExistsOrderNo = 1
-					THEN @NewOrderNo
-				WHEN ISNULL(@OrderNo, '') <> ''
-					AND @CheckExistsOrderNo = 0
-					THEN @OrderNo
-				END
+			,[OrderNo] = ISNULL(@NewOrderNo,@OrderNo)
 		WHERE IdAppuser = @IdAppUser
 			AND IdSlide = @IdSlide
 			AND [Type] = 'custom'
@@ -91,17 +76,11 @@ BEGIN
 			,ISNULL(@videoUrl, '')
 			,@IdAppUser
 			,'Y'
-			,CASE 
-				WHEN ISNULL(@OrderNo, '') = ''
-					THEN @NewOrderNo
-				WHEN ISNULL(@OrderNo, '') <> ''
-					AND @CheckExistsOrderNo = 1
-					THEN @NewOrderNo
-				WHEN ISNULL(@OrderNo, '') <> ''
-					AND @CheckExistsOrderNo = 0
-					THEN @OrderNo
-				END
+			,ISNULL(@NewOrderNo,@OrderNo)
 	END
+
+	EXEC [usp_CRM_Sorting_SlidesOrderNo] @IdAppUser = @IdAppUser
+		,@Type = 'custom'
 END
 GO
 
