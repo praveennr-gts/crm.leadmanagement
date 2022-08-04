@@ -25,9 +25,19 @@ BEGIN
 			SELECT IdLeadType
 			FROM Configuration_LeadTypes
 			WHERE [Key] = 'broker-products'
-			);
+			)
+			
+	IF (
+		@StartDate IS NULL
+		OR @EndDate IS NULL
+		)
+	BEGIN
+		SELECT '<span style=''display: block;text-align:center''>Date interval must be added in order to see results</span>' Message
 
-	WITH CTE
+		RETURN
+	END		
+
+	;WITH CTE
 	AS (
 		SELECT DISTINCT a.FirstName + ' ' + a.LastName AS [Name]
 			,c.[Email]
