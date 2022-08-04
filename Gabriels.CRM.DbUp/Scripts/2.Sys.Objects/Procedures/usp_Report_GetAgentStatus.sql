@@ -9,7 +9,7 @@ CREATE	OR ALTER PROC dbo.usp_Report_GetAgentStatus @IdAccountgroup INT
 	,@IdAppUserContext INT
 	,@StartDate DATETIME = NULL
 	,@EndDate DATETIME = NULL
-	,@SearchTerm NVARCHAR(100) = NULL
+	,@SearchText NVARCHAR(100) = NULL
 	,@NoOfPropertyWebsites NVARCHAR(10) = NULL
 	,@NoOfEdits NVARCHAR(10) = NULL
 	,@RegistrationDate DATETIME = NULL
@@ -111,11 +111,11 @@ BEGIN
 		FROM cte_AgentStatus A
 		WHERE (
 				(
-					ISNULL(@SearchTerm, '') <> ''
+					ISNULL(@SearchText, '') <> ''
 					AND (
-						[Agent Name] LIKE '%' + @SearchTerm + '%'
-						OR [Primary Service Area] LIKE '%' + @SearchTerm + '%'
-						OR [Property Website] LIKE '%' + @SearchTerm + '%'
+						[Agent Name] LIKE '%' + @SearchText + '%'
+						OR [Primary Service Area] LIKE '%' + @SearchText + '%'
+						OR [Property Website] LIKE '%' + @SearchText + '%'
 						)
 					)
 				OR (
@@ -137,7 +137,7 @@ BEGIN
 				OR (
 					1 = CASE 
 						WHEN (
-								ISNULL(@SearchTerm, '') = ''
+								ISNULL(@SearchText, '') = ''
 								AND ISNULL(@NoOfPropertyWebsites, '') = ''
 								AND ISNULL(@NoOFEdits, '') = ''								
 								AND ISNULL(@RegistrationDate,'') = ''
