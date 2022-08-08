@@ -42,11 +42,11 @@ BEGIN
 		SELECT DISTINCT a.FirstName + ' ' + a.LastName AS [Name]
 			,c.[Email]
 			,d.[Phone]
-			,e.Name AS [CompanyName]
+			,e.Name AS [Company Name]
 			,h.Name AS [Position]
-			,e.EmployeeCount AS [AgentCount]
+			,e.EmployeeCount AS [Agent Count]
 			,f.Note AS [Message]
-			,a.[DateCreated]
+			,a.[Datecreated]
 		FROM Contact a WITH (NOLOCK)
 		INNER JOIN Lead b WITH (NOLOCK) ON a.IdContact = b.IdContact
 		LEFT JOIN ContactEmails c WITH (NOLOCK) ON a.IdContact = c.IdContact
@@ -77,7 +77,7 @@ BEGIN
 				)
 			OR (
 				ISNULL(@CompanyName, '') <> ''
-				AND [CompanyName] LIKE '%' + @CompanyName + '%'
+				AND [Company Name] LIKE '%' + @CompanyName + '%'
 				)
 			OR (
 				ISNULL(@Position, '') <> ''
@@ -85,7 +85,7 @@ BEGIN
 				)
 			OR (
 				ISNULL(@AgentCount, '') <> ''
-				AND [AgentCount] LIKE '%' + @AgentCount + '%'
+				AND [Agent Count] LIKE '%' + @AgentCount + '%'
 				)
 			OR (
 				1 = CASE 
