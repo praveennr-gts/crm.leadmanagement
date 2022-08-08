@@ -4,10 +4,6 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_AgentWebsiteMediaCarousel_SetVideoSlideSettings') IS NOT NULL
-	DROP PROCEDURE usp_CRM_AgentWebsiteMediaCarousel_SetVideoSlideSettings
-GO
-
 CREATE
 	OR
 
@@ -16,15 +12,51 @@ ALTER PROCEDURE [dbo].[usp_CRM_AgentWebsiteMediaCarousel_SetVideoSlideSettings] 
 	,@Title NVARCHAR(500) = NULL
 	,@clickThroughLink NVARCHAR(500) = NULL
 	,@ImageURL NVARCHAR(500) = NULL
-	,@videoUrl NVARCHAR(500) NULL
+	,@videoUrl NVARCHAR(500) = NULL
+	,@OrderNo INT = NULL
 AS
 BEGIN
+
+	DECLARE @MaxOrderNo INT
+		,@NewOrderNo INT
+
+	SET @MaxOrderNo = (
+			SELECT MAX(OrderNo)
+			FROM AgentWebsiteMediaCarousel_Slides
+			WHERE IdAppuser = @IdAppUser
+				AND [Type] = 'custom'
+			)
+
+	IF ISNULL(@MaxOrderNo, '') = ''
+	BEGIN
+		SET @MaxOrderNo = 0
+	END
+
+	IF (
+			(ISNULL(@OrderNo, '') = '')
+			OR EXISTS (
+				SELECT TOP 1 1
+				FROM AgentWebsiteMediaCarousel_Slides
+				WHERE IdAppuser = @IdAppUser
+					AND [Type] = 'custom'
+					AND OrderNo = @OrderNo
+				)
+			)
+	BEGIN
+		SET @NewOrderNo = @MaxOrderNo + 1
+	END
+	ELSE
+	BEGIN
+		SET @NewOrderNo = @OrderNo
+	END
 
 	IF EXISTS (
 			SELECT TOP 1 1
 			FROM AgentWebsiteMediaCarousel_Slides
 			WHERE IdAppuser = @IdAppUser
 				AND IdSlide = @IdSlide
+				AND [Type] = 'custom'
+				AND Active = 'Y'
 			)
 	BEGIN
 		UPDATE AgentWebsiteMediaCarousel_Slides
@@ -32,10 +64,11 @@ BEGIN
 			,[clickThroughLink] = ISNULL(@clickThroughLink, clickThroughLink)
 			,[ImageURL] = ISNULL(@ImageURL, ImageURL)
 			,[videoUrl] = ISNULL(@videoUrl, videoUrl)
+			,[OrderNo] = ISNULL(@NewOrderNo, OrderNo)
 		WHERE IdAppuser = @IdAppUser
 			AND IdSlide = @IdSlide
 			AND [Type] = 'custom'
-			AND Active = 1
+			AND Active = 'Y'
 	END
 	ELSE
 	BEGIN
@@ -57,9 +90,12 @@ BEGIN
 			,ISNULL(@clickThroughLink, '')
 			,ISNULL(@videoUrl, '')
 			,@IdAppUser
-			,1
-			,''
+			,'Y'
+			,@NewOrderNo
 	END
+
+	EXEC [usp_CRM_Sorting_SlidesOrderNo] @IdAppUser = @IdAppUser
+		,@Type = 'custom'
 END
 GO
 
