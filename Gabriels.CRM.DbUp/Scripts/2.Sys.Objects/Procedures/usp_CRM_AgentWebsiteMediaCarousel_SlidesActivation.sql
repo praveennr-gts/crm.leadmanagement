@@ -4,15 +4,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_AgentWebsiteMediaCarousel_SlidesActivation') IS NOT NULL
-	DROP PROCEDURE usp_CRM_AgentWebsiteMediaCarousel_SlidesActivation
-GO
-
 CREATE
 	OR
 
 ALTER PROCEDURE [dbo].[usp_CRM_AgentWebsiteMediaCarousel_SlidesActivation] @IdAppUser INT
-	,@Activate BIT = NULL
+	,@Activate BIT
 	,@IdSlide INT = NULL
 	,@All BIT = NULL
 	,@Listings BIT = NULL
@@ -45,33 +41,33 @@ BEGIN
 	BEGIN
 		UPDATE AgentWebsiteMediaCarousel_Slides
 		SET Active = CASE 
-				WHEN (@Listings = 1)
+				WHEN (@Activate = 1)
 					THEN 'Y'
 				ELSE 'N'
 				END
 		WHERE IdAppUser = @IdAppUser
 			AND [Type] = 'listing'
-			AND @Listings = 1
+			AND ISNULL(@Listings,0) = 1
 
 		UPDATE AgentWebsiteMediaCarousel_Slides
 		SET Active = CASE 
-				WHEN (@Neighborhoods = 1)
+				WHEN (@Activate = 1)
 					THEN 'Y'
 				ELSE 'N'
 				END
 		WHERE IdAppUser = @IdAppUser
 			AND [Type] = 'neighborhood'
-			AND @Neighborhoods = 1
+			AND ISNULL(@Neighborhoods,0) = 1
 
 		UPDATE AgentWebsiteMediaCarousel_Slides
 		SET Active = CASE 
-				WHEN (@Custom = 1)
+				WHEN (@Activate = 1)
 					THEN 'Y'
 				ELSE 'N'
 				END
 		WHERE IdAppUser = @IdAppUser
 			AND [Type] = 'custom'
-			AND @Custom = 1
+			AND ISNULL(@Custom,0) = 1
 	END
 END
 GO
