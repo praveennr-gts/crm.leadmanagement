@@ -46,7 +46,7 @@ BEGIN
 			,h.Name AS [Position]
 			,e.EmployeeCount AS [Agent Count]
 			,f.Note AS [Message]
-			,a.[Datecreated]
+			,a.[Datecreated] AS [Date Created]
 		FROM Contact a WITH (NOLOCK)
 		INNER JOIN Lead b WITH (NOLOCK) ON a.IdContact = b.IdContact
 		LEFT JOIN ContactEmails c WITH (NOLOCK) ON a.IdContact = c.IdContact
