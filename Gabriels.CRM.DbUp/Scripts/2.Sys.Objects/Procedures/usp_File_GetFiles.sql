@@ -381,7 +381,11 @@ BEGIN
 			INSERT INTO #FilteredFiles (IdFile)
 			SELECT IdFile
 			FROM #SearchFiles
-			WHERE IdParentFile = 0
+			WHERE IdParentFile = @IdParentFile
+			
+			DELETE
+			FROM #SearchFiles
+			WHERE IdParentFile = @IdParentFile
 
 			DELETE
 			FROM #SearchFiles
@@ -432,7 +436,7 @@ BEGIN
 
 				WHILE @ParentfileNew >= 0
 				BEGIN
-					IF @ParentfileNew = 0
+					IF @ParentfileNew = @IdParentFile
 					BEGIN
 						INSERT INTO #FilteredFiles (IdFile)
 						SELECT @File
@@ -640,7 +644,11 @@ BEGIN
 			INSERT INTO #FilteredFiles (IdFile)
 			SELECT IdFile
 			FROM #SearchFiles
-			WHERE IdParentFile = 0
+			WHERE IdParentFile = @IdParentFile
+			
+			DELETE
+			FROM #SearchFiles
+			WHERE IdParentFile = @IdParentFile
 
 			DELETE
 			FROM #SearchFiles
@@ -691,7 +699,7 @@ BEGIN
 
 				WHILE @ParentfileNew >= 0
 				BEGIN
-					IF @ParentfileNew = 0
+					IF @ParentfileNew = @IdParentFile
 					BEGIN
 						INSERT INTO #FilteredFiles (IdFile)
 						SELECT @File
@@ -858,8 +866,12 @@ BEGIN
 			INSERT INTO #FilteredFiles (IdFile)
 			SELECT IdFile
 			FROM #SearchFiles
-			WHERE IdParentFile = 0
-
+			WHERE IdParentFile = @IdParentFile
+			
+			DELETE
+			FROM #SearchFiles
+			WHERE IdParentFile = @IdParentFile
+			
 			DELETE
 			FROM #SearchFiles
 			WHERE IdParentFile = - 1
@@ -909,7 +921,7 @@ BEGIN
 
 				WHILE @ParentfileNew >= 0
 				BEGIN
-					IF @ParentfileNew = 0
+					IF @ParentfileNew = @IdParentFile
 					BEGIN
 						INSERT INTO #FilteredFiles (IdFile)
 						SELECT @File
