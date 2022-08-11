@@ -23,7 +23,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return Mapper.Map<IEnumerable<Slide>>(result);
 		}
 
-		public async Task<bool> SlidesActivationSync(int idAppUser, int? id, 
+		public async Task<bool> SlidesActivationSync(int idAppUser, int? id,
 			bool? all, bool listings, bool neighborhoods, bool custom, bool activate)
 		{
 			if (id.HasValue)
@@ -35,46 +35,70 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				return await _mediaCarouselDAL.SlidesActivationAllSync(idAppUser, activate) > 0;
 			}
 
-			return await _mediaCarouselDAL.SlidesActivationByTabSync(idAppUser, listings, neighborhoods, custom) > 0;
+			return await _mediaCarouselDAL.SlidesActivationByTabSync(idAppUser, activate,
+				listings, neighborhoods, custom) > 0;
 		}
 
-		public async Task<bool> ReorderSlidesSync(int idAppUser, int id, int index)
+		public async Task<bool> ReorderSlidesSync(int idAppUser, int id, int newOrderNo)
 		{
-			var slides = (await GetSlidesAsync(idAppUser)).ToList();
+			var allUsersSlides = (await GetSlidesAsync(idAppUser)).ToList();
 
-			if (id <= 0 || index < 0 || !slides.Any())
+			// check for index out of bounds and for no slides
+			if (id <= 0 || newOrderNo <= 0 || !allUsersSlides.Any())
 			{
 				return false;
 			}
 
-			var reorderedSlide = slides.FirstOrDefault(slide => slide.IdSlide == id);
+			// get slide for requested id
+			var reorderedSlide = allUsersSlides.FirstOrDefault(slide => slide.IdSlide == id);
 			if (reorderedSlide == null)
 			{
 				return false;
 			}
 
-			if (reorderedSlide.OrderNo == index)
+			// if slide already on order no position, return true
+			if (reorderedSlide.OrderNo == newOrderNo)
 			{
 				return true;
 			}
 
-			var orderedSlides = slides.Where(s => s.Type == reorderedSlide.Type).OrderBy(s => s.OrderNo).ToArray();
-			if (index < reorderedSlide.OrderNo)
+			// filter only slides for that specific type and order them in an array
+			var orderedSlides = allUsersSlides.Where(s => s.Type == reorderedSlide.Type).OrderBy(s => s.OrderNo).ToArray();
+			if (newOrderNo > orderedSlides.Length)
 			{
-				for (var i = index; i < reorderedSlide.OrderNo; i++)
+				return false;
+			}
+
+			// make sure you have consecutive values for order numbers
+			for (var slideIndex = 0; slideIndex < orderedSlides.Length; slideIndex++)
+			{
+				orderedSlides[slideIndex].OrderNo = slideIndex + 1;
+			}
+
+			// if slide already on order no position, return true
+			if (reorderedSlide.OrderNo == newOrderNo)
+			{
+				return true;
+			}
+
+			// make room for new order
+			if (newOrderNo < reorderedSlide.OrderNo)
+			{
+				for (var i = newOrderNo-1; i < reorderedSlide.OrderNo-1; i++)
 				{
 					orderedSlides[i].OrderNo++;
 				}
 			}
 			else
 			{
-				for (var i = reorderedSlide.OrderNo + 1; i <= index; i++)
+				for (var i = reorderedSlide.OrderNo; i < newOrderNo; i++)
 				{
 					orderedSlides[i].OrderNo--;
 				}
 			}
 
-			reorderedSlide.OrderNo = index;
+			// place element on newOrderNo position and save list
+			reorderedSlide.OrderNo = newOrderNo;
 			return await SaveSlidesAsync(idAppUser, orderedSlides.ToList());
 		}
 
@@ -131,16 +155,18 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return await _mediaCarouselDAL.SetListingSlideSettingsSync(idAppUser, idListing, title, orderNo) > 0;
 		}
 
-		public async Task<bool> SetImageSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink)
+		public async Task<bool> SetImageSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink,
+			string imageUrl, int orderNo)
 		{
-			return await _mediaCarouselDAL.SetImageSlideSettingsSync(idAppUser, id, title, clickThroughLink) > 0;
+			return await _mediaCarouselDAL.SetImageSlideSettingsSync(idAppUser, id, title, clickThroughLink,
+				imageUrl, orderNo) > 0;
 		}
 
 		public async Task<bool> SetVideoSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink,
-			string imageUrl, string videoUrl)
+			string imageUrl, string videoUrl, int orderNo)
 		{
 			return await _mediaCarouselDAL.SetVideoSlideSettingsSync(idAppUser, id, title, clickThroughLink, 
-				imageUrl, videoUrl) > 0;
+				imageUrl, videoUrl, orderNo) > 0;
 		}
 
 		public async Task<bool> SaveSlidesAsync(int idAppUser, IEnumerable<Slide> slides)

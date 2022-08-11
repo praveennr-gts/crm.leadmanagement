@@ -12,7 +12,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 
 		Task<int> SlidesActivationByIdSync(int idAppUser, bool activate, int id);
 
-		Task<int> SlidesActivationByTabSync(int idAppUser, bool listings, bool neighborhoods, bool custom);
+		Task<int> SlidesActivationByTabSync(int idAppUser, bool activate, 
+			bool listings, bool neighborhoods, bool custom);
 
 		Task<int> SetDisplayOptionSync(int idAppUser, string activeMedia,
 			string listing, string neighborhood, string custom);
@@ -25,10 +26,11 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 
 		Task<int> SetListingSlideSettingsSync(int idAppUser, string idListing, string title, int orderNo);
 
-		Task<int> SetImageSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink);
+		Task<int> SetImageSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink,
+			string imageUrl, int orderNo);
 
 		Task<int> SetVideoSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink,
-			string imageUrl, string videoUrl);
+			string imageUrl, string videoUrl, int orderNo);
 
 		Task<int> SaveSlidesAsync(int idAppUser, IEnumerable<SlideInfo> slidesInfo);
 	}

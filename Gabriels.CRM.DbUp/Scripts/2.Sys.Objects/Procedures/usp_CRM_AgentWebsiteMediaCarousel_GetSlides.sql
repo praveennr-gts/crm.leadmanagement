@@ -22,6 +22,7 @@ BEGIN
 			,[videoUrl]
 			,[IdAppuser]
 			,[Active]
+			,[OrderNo]
 		FROM [AgentWebsiteMediaCarousel_Slides]
 		WHERE IdAppuser = @IdAppUser
 	END
@@ -36,6 +37,7 @@ BEGIN
 			,[videoUrl]
 			,[IdAppuser]
 			,[Active]
+			,[OrderNo]
 		FROM [AgentWebsiteMediaCarousel_Slides]
 		WHERE IdAppuser = @IdAppUser
 			AND [Type] = ISNULL(@Type,[Type])
