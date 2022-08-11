@@ -11,7 +11,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Files
 	public interface IFilesDAL
 	{
 		Task<IEnumerable<UploadedFileInfo>> GetFilesAsync(int idAppUserContext, IEnumerable<IntValueInfo> idFileTypes,
-			string tag, int? idParentFile, string idListing, bool checkForSubfolders);
+			string tag, int? idParentFile, string idListing, bool checkForSubfolders, string searchTerm);
 
 		Task<IEnumerable<string>> GetFileTagsAsync(int idAppUserContext, IEnumerable<IntValueInfo> idFileTypes);
 
