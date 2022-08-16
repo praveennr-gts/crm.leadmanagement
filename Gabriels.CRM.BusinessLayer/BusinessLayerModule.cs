@@ -1,7 +1,9 @@
 ﻿using Autofac;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Account.AdminTool;
 using Gabriels.CRM.BusinessLayer.Agents;
+using Gabriels.CRM.BusinessLayer.AgentWebsite;
 using Gabriels.CRM.BusinessLayer.Authorization;
 using Gabriels.CRM.BusinessLayer.Calendar;
 using Gabriels.CRM.BusinessLayer.Campaigns;
@@ -81,6 +83,7 @@ namespace Gabriels.CRM.BusinessLayer
 			//General
 			builder.RegisterType<TimeZoneBL>().As<ITimeZoneBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AccountBL>().As<IAccountBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<AdminToolBL>().As<IAdminToolBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AccountUrlBL>().As<IAccountUrlBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AdminToolSSOBL>().As<IAdminToolSSOBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<WelcomeCardsBL>().As<IWelcomeCardsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
@@ -253,8 +256,9 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ContactsApiGetter>().As<IContactsApiGetter>();
 			builder.RegisterType<ContactsApiBL>().As<IContactsApiBL>();
 			builder.RegisterType<ExternalAuthorizationBL>().As<IExternalAuthorizationBL>();
-			
 
+			// Agent Website - Media Carousel
+			builder.RegisterType<MediaCarouselBL>().As<IMediaCarouselBL>();
 		}
 	}
 }

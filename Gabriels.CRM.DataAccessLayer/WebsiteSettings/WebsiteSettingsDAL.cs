@@ -3,7 +3,9 @@ using Gabriels.CRM.DataAccessLayer.Entities.WebsiteSettings;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.WebsiteSettings;
+using System.Net;
 using System.Threading.Tasks;
+using System.Web;
 
 namespace Gabriels.CRM.DataAccessLayer.WebsiteSettings
 {
@@ -16,6 +18,7 @@ namespace Gabriels.CRM.DataAccessLayer.WebsiteSettings
 
 		public async Task<int> GetIdWebsiteByDomainAsync(string domain)
 		{
+			domain = domain == null ? HttpContext.Current.Request.Headers[HttpRequestHeader.Host.ToString()] : domain;
 			var result = await QueryFirstOrDefaultAsync<int>("usp_Configuration_GetIdWebsiteByDomain", new
 			{
 				Domain = domain

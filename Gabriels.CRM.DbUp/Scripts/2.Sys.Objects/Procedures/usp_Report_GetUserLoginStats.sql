@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetUserLoginStats]  
+CREATE	OR ALTER PROCEDURE [dbo].[usp_Report_GetUserLoginStats]  
 	@IdAccountGroup INT,
 	@IdAccount INT,
 	@IdAppUserContext INT,
@@ -86,7 +86,7 @@ BEGIN
 			[Login Count]	= COUNT(*)
 		FROM #Users a
 			INNER JOIN dbo.Log_LoginRequest b
-				ON a.[Email / User] = b.Email
+				ON a.[Email / User] = b.Email and b.IdWebsite = @IdWebsite
 		WHERE LoginDate  >= @StartDate AND LoginDate < @EndDate 
 		GROUP BY a.[Email / User]
 	)
@@ -112,7 +112,6 @@ BEGIN
 	ORDER BY [Login Count] DESC, [Last Login] DESC
 	
 END
-
 GO
 
 GRANT EXEC

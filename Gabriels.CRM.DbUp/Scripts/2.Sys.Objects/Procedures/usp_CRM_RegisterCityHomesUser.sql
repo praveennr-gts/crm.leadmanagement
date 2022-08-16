@@ -3,12 +3,13 @@ GO
 
 SET QUOTED_IDENTIFIER ON
 GO
+
 ---EXEC [usp_CRM_RegisterCityHomesUser] @Name='city DB',@Email='citydb@gmail.com',@Password='test',@Phone='1234567890',@PrimaryServiceArea='county'
 CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_RegisterCityHomesUser] @Name VARCHAR(100)
 	,@Email VARCHAR(100)
 	,@Password VARCHAR(500)
 	,@Phone VARCHAR(30) = NULL
-	,@PrimaryServiceArea VARCHAR(100) = NULL
+	,@ServiceAreas ServiceAreaTVP READONLY
 AS
 BEGIN
 	DECLARE @FirstName VARCHAR(100)
@@ -22,11 +23,35 @@ BEGIN
 		,@IdAgent VARCHAR(30)
 		,@IdAccountGroup INT = 680
 		,@IdAccount INT = 1
+		,@PrimaryPhoneType INT = NULL
+		,@OtherClientCheck_IdWebsite INT = NULL
+		,@OtherClientCheck_IdAccountGroup INT = NULL
+		,@OtherClientCheck_IdAccount INT = NULL
+
+		SELECT @OtherClientCheck_IdAccountGroup = IdAccountgroup,
+				@OtherClientCheck_IdAccount = IdAccount
+		FROM vw_AppUser_AppUserContexts
+		WHERE Email = @Email
+		AND DefaultContext = 1
+		AND IdAccountGroup = 680
+
+		SELECT @OtherClientCheck_IdWebsite = IdWebsite
+		FROM Cache_ParentAccounts
+		WHERE IdAccountGroup = @OtherClientCheck_IdAccountGroup
+		AND IdAccount = @OtherClientCheck_IdAccount
+
+	IF ISNULL(@Phone, '') <> ''
+	BEGIN
+		SELECT @PrimaryPhoneType = IdPhoneType
+		FROM Configuration_PhoneTypes
+		WHERE [Name] = 'Mobile'
+	END
 
 	IF NOT EXISTS (
 			SELECT TOP 1 1
 			FROM AppUser
 			WHERE Email = @Email
+			AND @OtherClientCheck_IdWebsite = 680
 			)
 	BEGIN
 		SET @Name = LTRIM(RTRIM(@Name))
@@ -130,9 +155,10 @@ BEGIN
 			,[AuthenticationToken]
 			,[IdNotificationPreference]
 			,[ContactEmail]
-			,[ContactMobile]
+			,[PrimaryPhone]
 			,[AuthorizeLoginAs]
 			,[Active]
+			,[PrimaryPhoneType]
 			)
 		SELECT [Email] = @Email
 			,[FirstName] = @FirstName
@@ -142,11 +168,19 @@ BEGIN
 			,[AuthenticationToken] = NEWID()
 			,[IdNotificationPreference] = 3
 			,[ContactEmail] = @Email
-			,[ContactMobile] = ISNULL(@Phone, '')
+			,[PrimaryPhone] = ISNULL(@Phone, '')
 			,[AuthorizeLoginAs] = 1
 			,[Active] = 'Y'
+			,[PrimaryPhoneType] = @PrimaryPhoneType
 
 		SET @IdAppUser = SCOPE_IDENTITY()
+
+		INSERT INTO PostEmails_CityHomeAppUsers (
+		IdAppUser
+		,DateCreated
+		)
+		SELECT @IdAppUser
+		       ,GETDATE()
 
 		INSERT INTO AppUser_Contexts (
 			IdappUser
@@ -157,6 +191,7 @@ BEGIN
 			,IsDefault
 			,[RecordType]
 			,[AccountHierarchy]
+			,IsActive
 			)
 		SELECT @IdAppUser
 			,@IdAccountGroup
@@ -166,6 +201,7 @@ BEGIN
 			,1
 			,2
 			,@AccountHierarchy
+			,1
 
 		SET @IdAppUserContext = SCOPE_IDENTITY()
 
@@ -176,12 +212,19 @@ BEGIN
 		SELECT @IdAppUserContext
 			,@IdRole
 
-		INSERT INTO AppUser_PrimaryServiceArea (
-			IdAppUser
-			,PrimaryServiceArea
+		INSERT INTO AppUser_ServiceAreas (
+			IdAppuser
+			,[Priority]
+			,[IdRegion]
+			,[IdRegionsFull]
+			,[Location]
 			)
-		SELECT @IdAppUser
-			,@PrimaryServiceArea
+		SELECT @IdAppuser
+			,1
+			,[IdRegion]
+			,[IdRegionsFull]
+			,[Location]
+		FROM @ServiceAreas
 
 		DECLARE @IdUINotificationType IntTVP
 
@@ -194,17 +237,7 @@ BEGIN
 		EXEC usp_CRM_AddAppUser_UINotification @IdAppUserContext = @IdAppUserContext
 			,@IdUINotificationType = @IdUINotificationType
 			
-		DECLARE @IdNotificationType INT
-			
-		SELECT @IdNotificationType = IdNotificationType
-			FROM NotificationType
-			WHERE [Description] = 'Post Purchase Welcome Email - Velocity CRM Notification'       
-
-		EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdNotificationType
-			,@Comments = 'Post Purchase Welcome Email - Velocity CRM Notification'
-			,@IdAppUserContext = @IdAppUserContext
-			,@NotificationData = 'the Free Account'	    
-
+		
 		SELECT IdAppUser
 			,Email
 			,FirstName
@@ -220,7 +253,6 @@ BEGIN
 			,NULL AS LastName
 			,NULL AS AuthenticationToken
 END
-
 GO
 
 GRANT EXEC

@@ -94,116 +94,125 @@ namespace LeadManagement
 					{
 						var redirectUrl = view + (!string.IsNullOrEmpty(context.Request["id"]) ? "/" + context.Request["id"] : "");
 
-						if (redirectUrl.Equals("CalendarManager/AvailabilityAdminView", StringComparison.CurrentCultureIgnoreCase))
+						if (context.Request.RawUrl?.ToLower().StartsWith("/requesthandler.ashx") == true)
 						{
-							redirectUrl = "AdminAvailabilityCalendar";
+							redirectUrl = context.Request.RawUrl;
+						}
+						else
+						{
+
+							if (redirectUrl.Equals("CalendarManager/AvailabilityAdminView", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "AdminAvailabilityCalendar";
+							}
+
+							else if (redirectUrl.Equals("contactmanager-contacts", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "contactmanager/contacts";
+							}
+							else if (redirectUrl.Equals("contactmanager-sellers", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "contactmanager/sellers";
+							}
+							else if (redirectUrl.Equals("contactmanager-renters", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "contactmanager/renters";
+							}
+							else if (redirectUrl.Equals("contactmanager-buyers", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "contactmanager/buyers";
+							}
+							else if (redirectUrl.Equals("contactmanager-landlords", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "contactmanager/landlords";
+							}
+							else if (redirectUrl.Equals("contactManager-newly-added-leads", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "contactmanager/newly-added-leads";
+							}
+							else if (redirectUrl.Equals("contactmanager-customers", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "contactmanager/customers";
+							}
+							else if (redirectUrl.Equals("contactmanager-vendors", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "contactmanager/vendors";
+							}
+							else if (redirectUrl.Equals("contactmanager-myelliman", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "contactmanager/myelliman";
+							}
+
+							else if (redirectUrl.Equals("ProjectManager-AQ", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "AQProjectManager";
+							}
+							else if (redirectUrl.Equals("ProjectManager-PMP", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "PMPTaskManager";
+							}
+							else if (redirectUrl.Equals("ProjectManager-AOD", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "AODTaskManager";
+							}
+							else if (redirectUrl.Equals("ProjectManager-AE", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "AEProjectManager";
+							}
+
+							else if (redirectUrl.Equals("ListingManager/AgentListings", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "MyListingManager";
+							}
+							else if (redirectUrl.Equals("CalendarManager/AODCalendar", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "AODCalendarManager";
+							}
+							else if (redirectUrl.Equals("ListingManager/SoldListings", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "SoldListingManager";
+							}
+							else if (redirectUrl.Equals("ListingManager/CompanyListings", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "CompanyListingManager";
+							}
+							else if (redirectUrl.Equals("ListingManager/MlsListings", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "MlsListingManager";
+							}
+							else if (redirectUrl.Equals("OfflineListingManager/MyPrivate", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "MyOfflineListingManager";
+							}
+							else if (redirectUrl.Equals("ListingManager/NotOnMLSCompanyListings", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "NotOnMLSCompanyListings";
+							}
+							else if (redirectUrl.Equals("ListingManager/CrossMarketingListings", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "CrossMarketingListings";
+							}
+
+							else if (redirectUrl.Equals("OfflineListingManager/DBPrivate", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "DBOfflineListingManager";
+							}
+							else if (redirectUrl.Equals("LeadManager/Transaction", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "TransactionManager";
+							}
+							else if (redirectUrl.Equals("ProjectManager-PMP/PmpApprovals", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "PMPTaskManager";
+							}
+							else if (Regex.IsMatch(redirectUrl, @"CustomerDetail/([0-9]+)-vendor", RegexOptions.IgnoreCase))
+							{
+								redirectUrl = redirectUrl.Split('-')[0].Replace("CustomerDetail", "VendorDetail");
+							}
+
+							redirectUrl += string.IsNullOrEmpty(qs) ? "" : "?" + qs;
 						}
 
-						else if (redirectUrl.Equals("contactmanager-contacts", StringComparison.CurrentCultureIgnoreCase))
-						{
-							redirectUrl = "contactmanager/contacts";
-						}
-						else if (redirectUrl.Equals("contactmanager-sellers", StringComparison.CurrentCultureIgnoreCase))
-						{
-							redirectUrl = "contactmanager/sellers";
-						}
-						else if (redirectUrl.Equals("contactmanager-renters", StringComparison.CurrentCultureIgnoreCase))
-						{
-							redirectUrl = "contactmanager/renters";
-						}
-						else if (redirectUrl.Equals("contactmanager-buyers", StringComparison.CurrentCultureIgnoreCase))
-						{
-							redirectUrl = "contactmanager/buyers";
-						}
-						else if (redirectUrl.Equals("contactmanager-landlords", StringComparison.CurrentCultureIgnoreCase))
-						{
-							redirectUrl = "contactmanager/landlords";
-						}
-						else if (redirectUrl.Equals("contactManager-newly-added-leads", StringComparison.CurrentCultureIgnoreCase))
-						{
-							redirectUrl = "contactmanager/newly-added-leads";
-						}
-						else if (redirectUrl.Equals("contactmanager-customers", StringComparison.CurrentCultureIgnoreCase))
-						{
-							redirectUrl = "contactmanager/customers";
-						}
-						else if (redirectUrl.Equals("contactmanager-vendors", StringComparison.CurrentCultureIgnoreCase))
-						{
-							redirectUrl = "contactmanager/vendors";
-						}
-						else if (redirectUrl.Equals("contactmanager-myelliman", StringComparison.CurrentCultureIgnoreCase))
-						{
-							redirectUrl = "contactmanager/myelliman";
-						}
-
-						else if (redirectUrl.Equals("ProjectManager-AQ", StringComparison.CurrentCultureIgnoreCase))
-						{
-							redirectUrl = "AQProjectManager";
-						}
-						else if (redirectUrl.Equals("ProjectManager-PMP", StringComparison.CurrentCultureIgnoreCase))
-						{
-							redirectUrl = "PMPTaskManager";
-						}
-						else if (redirectUrl.Equals("ProjectManager-AOD", StringComparison.CurrentCultureIgnoreCase))
-						{
-							redirectUrl = "AODTaskManager";
-						}
-						else if (redirectUrl.Equals("ProjectManager-AE", StringComparison.CurrentCultureIgnoreCase))
-						{
-							redirectUrl = "AEProjectManager";
-						}
-
-						else if (redirectUrl.Equals("ListingManager/AgentListings", StringComparison.CurrentCultureIgnoreCase))
-						{
-							redirectUrl = "MyListingManager";
-						}
-						else if (redirectUrl.Equals("CalendarManager/AODCalendar", StringComparison.CurrentCultureIgnoreCase))
-						{
-							redirectUrl = "AODCalendarManager";
-						}
-						else if (redirectUrl.Equals("ListingManager/SoldListings", StringComparison.CurrentCultureIgnoreCase))
-						{
-							redirectUrl = "SoldListingManager";
-						}
-						else if (redirectUrl.Equals("ListingManager/CompanyListings", StringComparison.CurrentCultureIgnoreCase))
-						{
-							redirectUrl = "CompanyListingManager";
-						}
-						else if (redirectUrl.Equals("ListingManager/MlsListings", StringComparison.CurrentCultureIgnoreCase))
-						{
-							redirectUrl = "MlsListingManager";
-						}
-						else if (redirectUrl.Equals("OfflineListingManager/MyPrivate", StringComparison.CurrentCultureIgnoreCase))
-						{
-							redirectUrl = "MyOfflineListingManager";
-						}
-						else if (redirectUrl.Equals("ListingManager/NotOnMLSCompanyListings", StringComparison.CurrentCultureIgnoreCase))
-						{
-							redirectUrl = "NotOnMLSCompanyListings";
-						}
-						else if (redirectUrl.Equals("ListingManager/CrossMarketingListings", StringComparison.CurrentCultureIgnoreCase))
-						{
-							redirectUrl = "CrossMarketingListings";
-						}
-
-						else if (redirectUrl.Equals("OfflineListingManager/DBPrivate", StringComparison.CurrentCultureIgnoreCase))
-						{
-							redirectUrl = "DBOfflineListingManager";
-						}
-						else if (redirectUrl.Equals("LeadManager/Transaction", StringComparison.CurrentCultureIgnoreCase))
-						{
-							redirectUrl = "TransactionManager";
-						}
-						else if (redirectUrl.Equals("ProjectManager-PMP/PmpApprovals", StringComparison.CurrentCultureIgnoreCase))
-						{
-							redirectUrl = "PMPTaskManager";
-						}
-						else if (Regex.IsMatch(redirectUrl, @"CustomerDetail/([0-9]+)-vendor", RegexOptions.IgnoreCase))
-						{
-							redirectUrl = redirectUrl.Split('-')[0].Replace("CustomerDetail", "VendorDetail");
-						}
-
-						redirectUrl += string.IsNullOrEmpty(qs) ? "" : "?" + qs;
 						context.Response.Redirect(AuthenticationManager.DefaultLoginPage + "?redirectUrl=" + redirectUrl, true);
 						return;
 					}

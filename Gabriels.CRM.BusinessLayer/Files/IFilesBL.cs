@@ -9,7 +9,7 @@ namespace Gabriels.CRM.BusinessLayer.Files
 	public interface IFilesBL
 	{
 		Task<IEnumerable<UploadedFile>> GetFilesAsync(IEnumerable<int> idFileTypes, string tag, int? idParentFile,
-			string idListing = "", bool checkForSubfolders = false);
+			string idListing = "", bool checkForSubfolders = false, string searchTerm = null);
 
 		Task<IEnumerable<string>> GetFileTagsAsync(IEnumerable<int> idFileTypes);
 

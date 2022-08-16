@@ -9,5 +9,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing.Elements
 
 		[JsonProperty("partial")]
 		public int Partial { get; set; }
+
+		[JsonProperty("half")]
+		public int Half { get; set; }
 	}
 }

@@ -25,7 +25,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Files
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-			filesDAL.Setup(dal => dal.GetFilesAsync(It.IsAny<int>(), It.IsAny<IEnumerable<IntValueInfo>>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<bool>())).Returns(Task.FromResult(Enumerable.Empty<UploadedFileInfo>()));
+			filesDAL.Setup(dal => dal.GetFilesAsync(It.IsAny<int>(), It.IsAny<IEnumerable<IntValueInfo>>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>())).Returns(Task.FromResult(Enumerable.Empty<UploadedFileInfo>()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
 			  {
@@ -35,7 +35,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Files
 			var filesBL = new FilesBL(filesDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
 
 			//Act
-			var result = await filesBL.GetFilesAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<bool>());
+			var result = await filesBL.GetFilesAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>());
 
 			//Assert
 			Assert.IsNotNull(result);

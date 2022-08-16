@@ -1,10 +1,8 @@
 SET ANSI_NULLS ON
 GO
-
 SET QUOTED_IDENTIFIER ON
 GO
-
-CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@IdAccount INT
 	,@Name NVARCHAR(100)
 	,@Email NVARCHAR(150)
@@ -42,6 +40,8 @@ CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@Bathroom VARCHAR(50) = NULL
 	,@Bedroom VARCHAR(50) = NULL
 	,@UserIpAddress NVARCHAR(100) = NULL
+	,@RatetheSite NVARCHAR(500) = NULL
+	,@VisitorType NVARCHAR(500)= NULL
 AS
 BEGIN
 	-------------------------------------------------------------------------------------------------------------------------  
@@ -115,6 +115,7 @@ BEGIN
 		,@CorpIdWebsite INT
 		,@SqFootAvgCost MONEY
 		,@NewSqFeetInterior INT
+		,@FeedbackInquiries INT = 0
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -238,7 +239,7 @@ BEGIN
 		WHERE Id = @SaveLeadIdLog
 
 		RETURN
-	END CATCH		
+	END CATCH
 
 	--CLM-13223 - Inquiries made on office/broker pages -> Lookup user/agent record by broker email  
 	IF CHARINDEX('-b-', @IdRecord) > 0
@@ -402,21 +403,19 @@ BEGIN
 			AND IdAccountGroup = @IdAccountGroup
 			AND RecordType = 2
 
-		SET @CorpIdWebsite = (
+	SET @CorpIdWebsite = (
 			SELECT TOP 1 IdWebsite
 			FROM Cache_ParentAccounts WITH (NOLOCK)
 			WHERE ClientIdWebsite = @IdWebsite
 			)
 
-	----Throttling process
-
-		IF (
+	------Throttling process
+	IF (
 			(
 				@IdRecord LIKE '%FormSubmission-l-%'
 				OR @IdRecord LIKE '%PropertySubmission-l-%'
 				)
 			AND ISNULL(@UserIpAddress, '') <> ''
-				
 			)
 	BEGIN
 		IF EXISTS (
@@ -430,35 +429,6 @@ BEGIN
 					FROM Configuration_ThrottlingLeadInquiry
 					WHERE IdWebsite = @IdWebsite
 					)
-
-			IF EXISTS (
-					SELECT 1
-					FROM SaveLead_Log WITH (NOLOCK)
-					WHERE UserIpAddress = @UserIpAddress
-							AND DateCreated BETWEEN DATEADD(second,-@RestrictDupLeadsBySeconds,@DateCreated) AND GETDATE()
-							AND Id <> @SaveLeadIdLog
-					)
-			BEGIN
-				SELECT 0 AS IdLead;
-
-				UPDATE SaveLead_Log
-				SET IsDuplicate = 1
-				WHERE Id = @SaveLeadIdLog
-
-				RETURN
-			END
-		END
-	END
-	
-	---Automated Block IpAddress
-	IF (ISNULL(@UserIpAddress, '') <> '')
-	BEGIN
-		IF EXISTS (
-				SELECT 1
-				FROM Configuration_ThrottlingLeadInquiry WITH (NOLOCK)
-				WHERE IdWebsite = @IdWebsite
-				)
-		BEGIN
 			SET @DurationOfIpCountByMin = (
 					SELECT DurationOfIpCountByMin
 					FROM Configuration_ThrottlingLeadInquiry WITH (NOLOCK)
@@ -473,10 +443,11 @@ BEGIN
 					SELECT COUNT(*)
 					FROM SaveLead_Log WITH (NOLOCK)
 					WHERE UserIpAddress = @UserIpAddress
-						AND LeadCreateddate BETWEEN DATEAdd(MINUTE,-@DurationOfIpCountByMin,@DateCreated) AND GETDATE()
+						AND LeadCreateddate BETWEEN DATEAdd(MINUTE, - @DurationOfIpCountByMin, @DateCreated)
+							AND GETDATE()
 						AND Id <> @SaveLeadIdLog
 					)
-					
+
 			IF (@CountOfLeadInquiry > @LimitLeadsCount)
 			BEGIN
 				INSERT INTO Configuration_SpamLeadInquiryIpAddress (
@@ -494,8 +465,27 @@ BEGIN
 					,@UserIpAddress
 					,'SaveLead'
 			END
+
+			IF EXISTS (
+					SELECT 1
+					FROM SaveLead_Log WITH (NOLOCK)
+					WHERE UserIpAddress = @UserIpAddress
+						AND LeadCreateddate BETWEEN DATEADD(second, - @RestrictDupLeadsBySeconds, @DateCreated)
+							AND GETDATE()
+						AND Id <> @SaveLeadIdLog
+					)
+			BEGIN
+				SELECT 0 AS IdLead;
+
+				UPDATE SaveLead_Log
+				SET ISSPAM = 1
+				WHERE Id = @SaveLeadIdLog
+
+				RETURN
+			END
 		END
 	END
+
 	-------------------------------------------------------------------------------------------------------------------------  
 	-- Block Spammers  
 	-------------------------------------------------------------------------------------------------------------------------  
@@ -529,32 +519,32 @@ BEGIN
 				AND @Message LIKE '%' + BlockMessageContent + '%'
 			)
 		SET @IsSpam = 1
-	
+
 	---Block IpAddress As SPAM
 	IF EXISTS (
-		SELECT TOP 1 1
-		FROM Configuration_SpamLeadInquiryIpAddress
-		WHERE (
-				(
-					IdAccountGroup = @IdAccountGroup
-					AND (
-						IdAccount = @PrimaryAccount
-						OR IdAccount = 0
+			SELECT TOP 1 1
+			FROM Configuration_SpamLeadInquiryIpAddress
+			WHERE (
+					(
+						IdAccountGroup = @IdAccountGroup
+						AND (
+							IdAccount = @PrimaryAccount
+							OR IdAccount = 0
+							)
+						AND BlockIpAddress = @UserIpAddress
 						)
-					AND BlockIpAddress = @UserIpAddress
-					)
-				OR (
-					@PrimaryAccountSetup = 'N'
-					AND IdAccountGroup = @IdAccountGroup
-					AND (
-						RegionIdWebsite = @IdWebsite
-						OR IdWebsite = @IdWebsite
+					OR (
+						@PrimaryAccountSetup = 'N'
+						AND IdAccountGroup = @IdAccountGroup
+						AND (
+							RegionIdWebsite = @IdWebsite
+							OR IdWebsite = @IdWebsite
+							)
+						AND BlockIpAddress = @UserIpAddress
 						)
-					AND BlockIpAddress = @UserIpAddress
 					)
-				)
-		)
-	SET @IsSpam = 1
+			)
+		SET @IsSpam = 1
 
 	IF @IdRecord LIKE 'PropertySubmission-l%'
 		AND (
@@ -973,6 +963,9 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 								ISNULL(@Channel, '') = ''
 								AND @Title <> 'Think Of Selling'
 								)
+							OR (
+								@IdRecord LIKE '%-c-%'
+								)
 							)
 						AND @ListingPrice <= 5000
 						SET @RoutingType = 'Rental'
@@ -1044,16 +1037,16 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					BEGIN
 						SET @IdRecord = @IdListing_ThirdParty
 					END
-					
 				END
 
 				IF @IdAccountGroup = 680
 				BEGIN
 					SELECT @SqFootAvgCost = a.SqFootAveragePrice
-					       ,@NewSqFeetInterior = a.SqFeetInterior
-						FROM CRM_AffinityData.crm.CityHomes_Endeca_Listings a
-						WHERE a.IdListing = @IdRecord
+						,@NewSqFeetInterior = a.SqFeetInterior
+					FROM CRM_AffinityData.crm.CityHomes_Endeca_Listings a
+					WHERE a.IdListing = @IdRecord
 				END
+
 				--------------------------------------------  
 				-- Add Contact  
 				--------------------------------------------  
@@ -1101,6 +1094,26 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					)
 
 				SET @IdContact = SCOPE_IDENTITY()
+
+				DECLARE @Feedback_Idleadtype INT
+
+				SET @Feedback_Idleadtype = (SELECT IdLeadType FROM Configuration_LeadTypes WHERE [Key] = 'feedback-inquiries')
+
+				IF (ISNULL(@Idleadtype, '') = @Feedback_Idleadtype)
+				BEGIN
+					INSERT INTO Contact_FeedbackInquiries (
+						[IdContact]
+						,[Rate The Site]
+						,[Visitor Type]
+						,[DateCreated]
+						)
+					SELECT @IdContact
+						,ISNULL(@RatetheSite, '')
+						,ISNULL(@VisitorType, '')
+						,GETDATE()
+
+						SET @FeedbackInquiries = 1
+				END
 
 				IF (ISNULL(@Tag, '') <> '')
 				BEGIN
@@ -1423,8 +1436,6 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					,Bedroom
 					,Bathroom
 					,ListingPrice
-					,SqFeetInterior
-					,SqFootAvgCost
 					)
 				VALUES (
 					@IdLead
@@ -1441,8 +1452,6 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					,@Bedroom
 					,@Bathroom
 					,@ListingPrice
-					,@NewSqFeetInterior
-					,@SqFootAvgCost
 					)
 
 				SET @LeadRecordAssociation = 1
@@ -1473,12 +1482,13 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					AND @ListingPrice < 1000000
 					AND ISNULL(@AgentWebsiteInquiry, '') <> 'Y'
 					SET @EnableRouting = 'Y'
-					
+
 				IF @IdAccountgroup = 526
 					AND @RoutingType = 'Manager'
 					AND ISNULL(@ContactIdAgent, '') = ''
 				BEGIN
 					SET @EnableRouting = 'N'
+
 					INSERT INTO ContactSecondaryOwners (
 						IdContact
 						,IdAppUser
@@ -1632,6 +1642,24 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 			SELECT @IdContact = IdContact
 			FROM dbo.Lead
 			WHERE IdLead = @IdLead
+
+			DECLARE @Feedback_Idleadtype1 INT
+
+			SET @Feedback_Idleadtype1 = (SELECT IdLeadType FROM Configuration_LeadTypes WHERE [Key] = 'feedback-inquiries')
+
+				IF ((ISNULL(@Idleadtype, '') = @Feedback_Idleadtype1) AND @FeedbackInquiries = 0)
+				BEGIN
+					INSERT INTO Contact_FeedbackInquiries (
+						[IdContact]
+						,[Rate The Site]
+						,[Visitor Type]
+						,[DateCreated]
+						)
+					SELECT @IdContact
+						,ISNULL(@RatetheSite, '')
+						,ISNULL(@VisitorType, '')
+						,GETDATE()
+				END
 
 			DECLARE @RegionIdWebsite INT
 				,@RegionTagName VARCHAR(50)
@@ -1863,8 +1891,6 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					,Bedroom
 					,Bathroom
 					,ListingPrice
-					,SqFeetInterior
-					,SqFootAvgCost
 					)
 				VALUES (
 					@IdLead
@@ -1881,8 +1907,6 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					,@Bedroom
 					,@Bathroom
 					,@ListingPrice
-					,@NewSqFeetInterior
-					,@SqFootAvgCost
 					)
 			END
 
@@ -1901,7 +1925,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					)
 				AND @QueueNotification = 1
 			BEGIN
-				DECLARE @ContactMobile VARCHAR(500)
+				DECLARE @PrimaryPhone VARCHAR(500)
 
 				SELECT @IdAgent = b.IdAgent
 				FROM dbo.Lead a WITH (NOLOCK)
@@ -1916,17 +1940,17 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					AND DefaultContext = 1
 
 				IF @IdAgent = ''
-					SELECT @ContactMobile = ISNULL(ContactMobile, '')
+					SELECT @PrimaryPhone = ISNULL(PrimaryPhone, '')
 					FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 					WHERE IdAccountGroup = @IdAccountGroup
 						AND IdAgent = @IdAdminUser
 						AND IdNotificationPreference & 2 = 2
 						AND DefaultContext = 1
 				ELSE
-					SELECT @ContactMobile = CASE
+					SELECT @PrimaryPhone = CASE 
 							WHEN IdNotificationPreference & 2 = 2
-								AND ISNULL(ContactMobile, '') <> ''
-								THEN ContactMobile
+								AND ISNULL(PrimaryPhone, '') <> ''
+								THEN PrimaryPhone
 							WHEN IdNotificationPreference & 2 = 2
 								AND ISNULL(ca.AgentPhoneMobile, '') <> ''
 								THEN ca.AgentPhoneMobile
@@ -1936,9 +1960,8 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 							ELSE ''
 							END
 					FROM dbo.vw_AppUser_AppUserContexts vaa WITH (NOLOCK)
-					INNER JOIN Cache_Agent ca WITH (NOLOCK)
-					ON vaa.IdAccountGroup = ca.IdAccountGroup
-					AND vaa.IdAgent = ca.IdAgent
+					INNER JOIN Cache_Agent ca WITH (NOLOCK) ON vaa.IdAccountGroup = ca.IdAccountGroup
+						AND vaa.IdAgent = ca.IdAgent
 					WHERE vaa.IdAccountGroup = @IdAccountGroup
 						AND vaa.IdAgent = @IdAgent
 						AND DefaultContext = 1
@@ -1994,6 +2017,10 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					IF @IdAccountGroup = 680
 						AND @RecordType = 2
 						SET @IdNotificationType = 26
+					ELSE IF @IdAccountGroup = 526
+					AND ISNULL(@ContactIdAgent, '') <> ''
+					AND @IdLeadType IN(25,27,35)
+					SET @IdNotificationType = 26
 					ELSE
 						SET @IdNotificationType = 20
 
@@ -2025,32 +2052,42 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 							)
 						AND @EnableLeadNotification = 1
 					BEGIN
-						--Send Email Notification  
-						INSERT INTO dbo.Queue_EmailNotification (
-							IdNotificationType
-							,IdLead
-							,IdShowingEvent
-							,IdListingAgent
-							,Comments
-							,ProcessStatus
-							)
-						SELECT IdNotificationType = @IdNotificationType
-							,IdLead = @IdLead
-							,IdShowingEvent = NULL
-							,IdListingAgent = NULL
-							,Comments = 'Automated lead aggregation.'
-							,ProcessStatus = (
-								SELECT IdEmailProcessStatus
-								FROM Configuration_EmailProcessStatus
-								WHERE [NAME] = 'ReadyToProcess'
+						IF NOT EXISTS (
+								SELECT TOP 1 1
+								FROM [Configuration_UnsubscribedNotifications]
+								WHERE (IdAppuser = @IdAppUser OR IdAgent = @ContactIdAgent)
+									AND IdNotificationType = @IdNotificationType
 								)
+						BEGIN
+							--Send Email Notification  
+							INSERT INTO dbo.Queue_EmailNotification (
+								IdNotificationType
+								,IdLead
+								,IdShowingEvent
+								,IdListingAgent
+								,Comments
+								,ProcessStatus
+								,IdAppuser
+								)
+							SELECT IdNotificationType = @IdNotificationType
+								,IdLead = @IdLead
+								,IdShowingEvent = NULL
+								,IdListingAgent = NULL
+								,Comments = 'Automated lead aggregation.'
+								,ProcessStatus = (
+									SELECT IdEmailProcessStatus
+									FROM Configuration_EmailProcessStatus
+									WHERE [NAME] = 'ReadyToProcess'
+									)
+								,@IdAppuser
 
-						DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
+							DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
 
-						EXEC usp_CRM_Redis_AddNotification @IdNotificationEmail
+							EXEC usp_CRM_Redis_AddNotification @IdNotificationEmail
+						END
 					END
 
-					IF @ContactMobile <> ''
+					IF @PrimaryPhone <> ''
 					BEGIN
 						DECLARE @ActionUrl AS VARCHAR(2000)
 							,@SMSBody VARCHAR(max)
@@ -2091,7 +2128,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 							,-- IdAccountGroup - int  
 							@IdAccount
 							,-- IdAccount - int  
-							@ContactMobile
+							@PrimaryPhone
 							,-- ToPhoneNumbers - varchar(max)  
 							@SMSBody
 							,@ActionUrl
@@ -2262,7 +2299,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 	-------------------------------------------------------------------------------------------------------------------------  
 	-- Get IdLead  
 	-------------------------------------------------------------------------------------------------------------------------  
-	SELECT ISNULL(@IdLead,0) AS Result
+	SELECT ISNULL(@IdLead, 0) AS Result
 
 	UPDATE SaveLead_Log
 	SET IdLead = @Idlead
@@ -2271,5 +2308,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_CRM_SaveLead]
+	ON [dbo].usp_CRM_SaveLead
 	TO [crm]

@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Project_ProcessNotificationSMS') IS NOT NULL
-	DROP PROCEDURE usp_Project_ProcessNotificationSMS
-GO
-
-CREATE PROCEDURE [dbo].[usp_Project_ProcessNotificationSMS]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Project_ProcessNotificationSMS]
 	@IdTask INT,
 	@TransitionId INT,
 	@Type BIT
@@ -93,7 +89,7 @@ BEGIN
 			INNER JOIN dbo.AppUser ap
 				ON us.IdAppUser=ap.IdAppUser
 		WHERE ap.IdNotificationPreference < 2 
-			OR ISNULL(ap.ContactMobile, '') = ''
+			OR ISNULL(ap.PrimaryPhone, '') = ''
 
 		--Processing notification if any user has a phone number added and SMS notification enabled
 		IF EXISTS(SELECT 1 FROM #UsersToNotify)
@@ -129,7 +125,7 @@ BEGIN
 				35,
 				@IdAccountGroup,
 				@IdAccount,
-				aur.ContactMobile,
+				aur.PrimaryPhone,
 				REPLACE(
 				REPLACE(
 				REPLACE(@Body,'{{Name}}',ISNULL(aur.Firstname,'')),

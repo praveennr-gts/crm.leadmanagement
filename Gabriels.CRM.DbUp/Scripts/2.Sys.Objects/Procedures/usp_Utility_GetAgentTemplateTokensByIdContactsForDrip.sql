@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROCEDURE [dbo].[usp_Utility_GetAgentTemplateTokensByIdContactsForDrip] @IdDripEmail INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetAgentTemplateTokensByIdContactsForDrip] @IdDripEmail INT
 	,@IdContacts IntTVP READONLY
 AS
 BEGIN
@@ -41,6 +41,7 @@ BEGIN
 		,@City NVARCHAR(200)
 		,@Zip NVARCHAR(200)
 		,@IdAppUser INT
+		,@ActivityComments VARCHAR(MAX)
 
 	SELECT @IdAccountGroup = b.IdAccountGroup
 		,@IdAccount = ISNULL(dbo.udf_CRM_GetPrimaryAccount(ac.IdAccountGroup, ac.IdAccount), dbo.udf_CRM_GetPrimaryAccount(b.IdAccountGroup, b.IdAccount))
@@ -55,6 +56,7 @@ BEGIN
 		,@AccountHierarchy = ISNULL(ac.AccountHierarchy, b.AccountHierarchy)
 		,@ProfileRoundelImageUrl = c.ProfileRoundelImageUrl
 		,@IdAppUser = b.IdAppUser
+		,@ActivityComments = a.ActivityComments
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
 	INNER JOIN Campaign ca WITH (NOLOCK) ON a.IdCampaign = ca.IdCampaign
 	INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.AuthenticationToken = B.AuthenticationToken
@@ -272,14 +274,19 @@ BEGIN
 		,ContactFirstName = ISNULL(a.Firstname, '')
 		,AgentEmail = CASE 
 			WHEN @IdWebsite = 680
-				AND ISNULL(ap.ExistingSESVerifiedEmail, '') LIKE '%_@_%._%'
-				AND ISNULL(ap.IsEmailSESVerfied, 0) = 0
-				THEN ap.ExistingSESVerifiedEmail
-			WHEN ISNULL(ap.ContactEmail, '') LIKE '%_@_%._%'
-				THEN ap.ContactEmail
-			WHEN b.IdAgent IS NULL
-				THEN @AccountPrimaryContactEmail
-			ELSE b.AgentEmail
+				AND @ActivityComments LIKE 'Autoresponder%'
+				THEN 'noreply@cityhomes.com'
+			ELSE CASE 
+					WHEN @IdWebsite = 680
+						AND ISNULL(ap.ExistingSESVerifiedEmail, '') LIKE '%_@_%._%'
+						AND ISNULL(ap.IsEmailSESVerfied, 0) = 0
+						THEN ap.ExistingSESVerifiedEmail
+					WHEN ISNULL(ap.ContactEmail, '') LIKE '%_@_%._%'
+						THEN ap.ContactEmail
+					WHEN b.IdAgent IS NULL
+						THEN @AccountPrimaryContactEmail
+					ELSE b.AgentEmail
+					END
 			END
 		,AgentName = CASE 
 			WHEN b.IdAgent IS NULL
@@ -316,23 +323,30 @@ BEGIN
 						ELSE @AccountPrimaryContactPhone
 						END
 			WHEN @IdWebsite = 680
-				THEN ISNULL(ap.ContactMobile, b.AgentPhonePrimary)
+				THEN ISNULL(ap.PrimaryPhone, b.AgentPhonePrimary)
 			ELSE b.AgentPhonePrimary
 			END
 		,AgentPhoneOffice = CASE 
 			WHEN b.IdAgent IS NULL
 				THEN @AccountPrimaryContactPhone
 			WHEN @IdWebsite = 680
-				THEN ISNULL(app.OfficePhone, b.AgentPhoneOffice)
+				AND PT.[Name] = 'Work'
+				THEN ISNULL(ap.PrimaryPhone, b.AgentPhoneOffice)
+			WHEN @IdWebsite = 680
+				AND SPT.[Name] = 'Work'
+				THEN ISNULL(ap.SecondaryPhone, b.AgentPhoneOffice)
 			ELSE b.AgentPhoneOffice
 			END
 		,AgentPhoneMobile = CASE 
-			WHEN ISNULL(app.MobilePhone, '') <> ''
+			WHEN PT.[Name] = 'Mobile'
 				AND @IdWebsite = 680
-				THEN app.MobilePhone
-			WHEN ISNULL(ap.ContactMobile, '') <> ''
+				THEN ap.PrimaryPhone
+			WHEN SPT.[Name] = 'Mobile'
+				AND @IdWebsite = 680
+				THEN ap.SecondaryPhone
+			WHEN ISNULL(ap.PrimaryPhone, '') <> ''
 				AND @IdWebsite <> 680
-				THEN ap.ContactMobile
+				THEN ap.PrimaryPhone
 			ELSE b.AgentPhoneMobile
 			END
 		,AgentPhoto = CASE 
@@ -411,13 +425,16 @@ BEGIN
 		,MarketReport = CASE 
 			WHEN @IdAccountGroup = 10
 				AND @IdAccount = 83246
-				AND b.AgentUrl LIKE 'http://%'
-				THEN b.AgentUrl + '/eng/market-report'
-			WHEN @IdAccountGroup = 10
-				AND @IdAccount = 83246
-				AND b.AgentUrl NOT LIKE 'http://%'
-				AND ISNULL(b.AgentUrl, '') <> ''
-				THEN 'http://' + b.AgentUrl + '.goldengatesir.com/eng/market-report'
+				THEN CASE 
+						WHEN ISNULL(@IdAgent, '') <> ''
+							AND ISNULL(b.AgentUrl, '') <> ''
+							THEN CASE 
+									WHEN b.AgentUrl LIKE 'http%'
+										THEN REPLACE(b.AgentUrl, 'http://', 'https://') + '/eng/market-report'
+									ELSE 'https://' + b.AgentUrl + '.goldengatesir.com/eng/market-report'
+									END
+						ELSE 'https://www.goldengatesir.com/eng/market-report'
+						END
 			ELSE ''
 			END
 		,BrokerName = @AccountName
@@ -475,11 +492,12 @@ BEGIN
 	---AND ce.[Primary] = 1      
 	LEFT JOIN dbo.Configuration_Website_Settings CWSS WITH (NOLOCK) ON CWSS.IdWebsite = @IdWebsite
 		AND ISNULL(ISNULL(@IdAgent, a.IdAgent), '') = ''
-	LEFT JOIN AppUser_Phones app WITH (NOLOCK) ON ap.IdAppuser = app.IdAppuser
+	LEFT JOIN Configuration_PhoneTypes PT WITH (NOLOCK) ON ap.PrimaryPhoneType = PT.IdPhoneType
+	LEFT JOIN Configuration_PhoneTypes SPT WITH (NOLOCK) ON ap.SecondaryPhoneType = SPT.IdPhoneType
 	ORDER BY ContactName ASC
 END
 GO
 
-GRANT EXEC
-	ON [dbo].usp_Utility_GetAgentTemplateTokensByIdContactsForDrip
+GRANT EXECUTE
+	ON [dbo].[usp_Utility_GetAgentTemplateTokensByIdContactsForDrip]
 	TO [crm]

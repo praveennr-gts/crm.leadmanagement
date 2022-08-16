@@ -290,6 +290,8 @@ BEGIN
 						THEN CASE 
 								WHEN @OrderBy = 'DateCreated'
 									THEN CONVERT(CHAR(20), DateCreated, 120)
+                                WHEN @OrderBy = 'DateModified'
+									THEN CONVERT(CHAR(20), DateModified, 120)
 								ELSE CAST(IdDocument AS VARCHAR)
 								END
 					END ASC
@@ -298,6 +300,8 @@ BEGIN
 						THEN CASE 
 								WHEN @OrderBy = 'DateCreated'
 									THEN CONVERT(CHAR(20), DateCreated, 120)
+								WHEN @OrderBy = 'DateModified'
+									THEN CONVERT(CHAR(20), DateModified, 120)	 
 								ELSE CAST(IdDocument AS VARCHAR)
 								END
 					END DESC

@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_AppendSMSReplyToMessageCenterLog') IS NOT NULL
-	DROP PROCEDURE usp_Utility_AppendSMSReplyToMessageCenterLog
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_AppendSMSReplyToMessageCenterLog]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_AppendSMSReplyToMessageCenterLog]
 	@MessageSid VARCHAR(50),
 	@AccountSid VARCHAR(50),
 	@MessageServiceSid VARCHAR(50),
@@ -33,7 +29,7 @@ BEGIN
 	IF @FromIdAgent IS NULL
 		SELECT @FromIdAgent = IdAgent
 		FROM dbo.vw_AppUser_AppUserContexts
-		WHERE IdAccountGroup = @IdAccountGroup AND dbo.udf_FormatPhoneNumber(ContactMobile) = @From
+		WHERE IdAccountGroup = @IdAccountGroup AND dbo.udf_FormatPhoneNumber(PrimaryPhone) = @From
 	
 	Print @IdAccountGroup
 	Print @IdAccount

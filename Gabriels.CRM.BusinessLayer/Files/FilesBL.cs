@@ -28,7 +28,7 @@ namespace Gabriels.CRM.BusinessLayer.Files
 			_applicationUserProvider = applicationUserProvider;
 		}
 
-		public async Task<IEnumerable<UploadedFile>> GetFilesAsync(IEnumerable<int> idFileTypes, string tag, int? idParentFile, string idListing = "", bool checkForSubfolders = false)
+		public async Task<IEnumerable<UploadedFile>> GetFilesAsync(IEnumerable<int> idFileTypes, string tag, int? idParentFile, string idListing = "", bool checkForSubfolders = false, string searchTerm = null)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			var uploadedFilesInfo = await _filesDAL.GetFilesAsync(user.CurrentContext.IdAppUserContext,
@@ -38,7 +38,8 @@ namespace Gabriels.CRM.BusinessLayer.Files
 				tag,
 				idParentFile,
 				idListing,
-				checkForSubfolders);
+				checkForSubfolders,
+				searchTerm);
 
 			var uploadedFiles = Mapper.Map<IEnumerable<UploadedFile>>(uploadedFilesInfo).ToList();
 
@@ -77,23 +78,18 @@ namespace Gabriels.CRM.BusinessLayer.Files
 			{
 				return uploadedFiles;
 			}
-
-			var logo = new UploadedFile
+			
+			var companyLogoBright = GetCompanyLogo("Company Logo - Bright", user.TemplateHeaderLogo);
+			if (string.IsNullOrEmpty(searchTerm) || companyLogoBright.FileName.ToLower().Contains(searchTerm.ToLower()))
+            {
+				uploadedFiles.Add(companyLogoBright);
+			}
+			
+			var companyLogoDark = GetCompanyLogo("Company Logo - Dark", user.TemplateHeaderLogoDark);
+			if (string.IsNullOrEmpty(searchTerm) || companyLogoDark.FileName.ToLower().Contains(searchTerm.ToLower()))
 			{
-				IdFile = 0,
-				IdAgent = "",
-				FileName = "Company Logo - Bright",
-				Url = user.TemplateHeaderLogo,
-				Type = FileType.Image,
-				IdFileType = (int) FileType.Image,
-				AllowDelete = false,
-				Tag = "template_studio"
-			};
-			uploadedFiles.Add(logo);
-
-			logo.FileName = "Company Logo - Dark";
-			logo.Url = logo.Url.Replace("/bright/", "/dark/");
-			uploadedFiles.Add(logo);
+				uploadedFiles.Add(companyLogoDark);
+			}
 
 			return uploadedFiles;
 		}
@@ -155,6 +151,21 @@ namespace Gabriels.CRM.BusinessLayer.Files
 		{
 			var result = await _filesDAL.DeleteProtectedFileAsync(idFile);
 			return result > 0;
+		}
+
+		public UploadedFile GetCompanyLogo(string fileName, string url)
+		{
+			return new UploadedFile
+			{
+				IdFile = 0,
+				IdAgent = "",
+				FileName = fileName,
+				Url = url,
+				Type = FileType.Image,
+				IdFileType = (int)FileType.Image,
+				AllowDelete = false,
+				Tag = "template_studio"
+			};
 		}
 
 		public async Task<ShareOption> GetFileShareOptionAsync(int idAppUser, int idFile)

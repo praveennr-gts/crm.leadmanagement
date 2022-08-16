@@ -39,7 +39,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var authBL = new Mock<IAuthorizationBL>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 			var timezoneBL = new Mock<ITimeZoneBL>();
-			var md5Hasher = new Mock<IMD5Hasher>(); var userBL = new Mock<IUserBL>();
+			var md5Hasher = new Mock<IMD5Hasher>(); var userBL = new Mock<IUserBL>();			
 
 			accountDAL.Setup(dal => dal.GetApplicationUserInfoByIdAppUserAsync(It.IsAny<int>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
@@ -58,7 +58,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 				.Returns(new ApplicationUser
 				{
 					CurrentContext = new Context()
-				});
+				});			
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, userBL.Object);
 
@@ -77,7 +77,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var authBL = new Mock<IAuthorizationBL>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 			var timezoneBL = new Mock<ITimeZoneBL>();
-			var md5Hasher = new Mock<IMD5Hasher>(); var userBL = new Mock<IUserBL>();
+			var md5Hasher = new Mock<IMD5Hasher>(); var userBL = new Mock<IUserBL>();			
 
 			accountDAL.Setup(dal => dal.GetApplicationUserInfoByEmailAsync(It.IsAny<string>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
@@ -537,14 +537,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 					It.IsAny<string>(), It.IsAny<bool?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
 					It.IsAny<bool?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool?>(),
 					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
-					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), 
-					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<decimal?>(), It.IsAny<decimal?>(), It.IsAny<double?>(),
+					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(),
+					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<decimal?>(), It.IsAny<decimal?>(), It.IsAny<double?>(),
 					It.IsAny<double?>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(),
 					It.IsAny<bool>(), It.IsAny<string>(), It.IsAny<bool?>(),
 					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
 					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
-					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
-					It.IsAny<List<ProfileVideoInfo>>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>()))
+					It.IsAny<string>(), It.IsAny<List<ProfileVideoInfo>>(), It.IsAny<List<ServiceAreaInfo>>(), It.IsAny<List<TestimonialInfo>>(),
+					It.IsAny<List<PressInfo>>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>()))
 				.Returns(Task.FromResult(1));
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, userBL.Object);
@@ -1380,6 +1380,38 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var result = await accountBL.GetAgentByIdMLSOrEmailAsync(It.IsAny<string>(), It.IsAny<string>());
 
 			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_IsDataLinkCompletedAsync()
+		{
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var accountDAL = new Mock<IAccountDAL>();
+			var userBL = new Mock<IUserBL>();
+
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
+			accountDAL.Setup(dal => dal.IsDataLinkCompletedAsync(It.IsAny<int>())).Returns(Task.FromResult(true));
+
+			var accountBL = new AccountBL(accountDAL.Object, appUserProvider.Object, userBL.Object);
+			var result = await accountBL.IsDataLinkCompletedAsync();
+
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_CheckIfUserEmailIsAvailableAsync()
+		{
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var accountDAL = new Mock<IAccountDAL>();
+			var userBL = new Mock<IUserBL>();
+
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
+			accountDAL.Setup(dal => dal.CheckIfUserEmailIsAvailableAsync(It.IsAny<string>())).Returns(Task.FromResult(true));
+
+			var accountBL = new AccountBL(accountDAL.Object, appUserProvider.Object, userBL.Object);
+			var result = await accountBL.CheckIfUserEmailIsAvailableAsync(It.IsAny<string>());
+
 			Assert.IsNotNull(result);
 		}
 	}

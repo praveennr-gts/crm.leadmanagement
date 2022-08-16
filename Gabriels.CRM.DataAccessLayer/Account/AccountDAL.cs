@@ -15,20 +15,24 @@ using System.Data.SqlClient;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Entities.SSOUrlProvider;
+using Gabriels.CRM.DataAccessLayerContracts.WebsiteSettings;
 
 namespace Gabriels.CRM.DataAccessLayer.Account
 {
 	class AccountDAL : BaseDataAccessLayer, IAccountDAL
 	{
-		public AccountDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
+		private readonly IWebsiteSettingsDAL _websiteSettingsDAL;
+
+		public AccountDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IWebsiteSettingsDAL websiteSettingsDAL)
 			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
+			_websiteSettingsDAL = websiteSettingsDAL;
 		}
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByTokenAsync(string token)
 		{
 			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUser",
-				new {AuthenticationToken = token});
+				new {AuthenticationToken = token, IdWebsite = await _websiteSettingsDAL.GetIdWebsiteByDomainAsync()});
 		}
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByExternalTokenAsync(string externalToken)
@@ -39,12 +43,12 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByEmailAsync(string email)
 		{
-			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUserByEmail", new {email});
+			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUserByEmail", new {email, IdWebsite = await _websiteSettingsDAL.GetIdWebsiteByDomainAsync()});
 		}
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password)
 		{
-			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUser", new { email, password });
+			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUser", new { email, password, IdWebsite = await _websiteSettingsDAL.GetIdWebsiteByDomainAsync()});
 		}
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByIdAppUserAsync(int idAppUser)
@@ -72,6 +76,9 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 						if (!resultSets.IsConsumed && result != null)
 						{
 							result.ProfileVideos = (await resultSets.ReadAsync<ProfileVideoInfo>()).ToList();
+							result.Testimonials = (await resultSets.ReadAsync<TestimonialInfo>()).ToList();
+							result.Press = (await resultSets.ReadAsync<PressInfo>()).ToList();
+							result.ServiceAreas = (await resultSets.ReadAsync<ServiceAreaInfo>()).ToList();
 						}
 					}
 				}
@@ -124,15 +131,15 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			string exchangeSyncAccessToken, string exchangeSyncExpirationDate, string exchangeSyncRefreshToken,
 			bool? exchangeServerSyncEnabled, string exchangeServerEmail, string exchangeServerLogin,
 			string exchangeServerPassword, string exchangeServer, string leadRoutingEnabled, string instagramUrl,
-			string primaryEmail, string primaryPhone, string mobilePhone, string websiteName,
+			string primaryEmail, string primaryPhone, string secondaryPhone, int? primaryPhoneType, int? secondaryPhoneType, string websiteName,
 			string profileImageUrl, string profileRoundelImageUrl, decimal? salesGoal, decimal? rentalsGoal,
 			double? salesCommissionGoal, double? rentalsCommissionGoal, bool followUpSMS, bool followUpEmail,
 			bool followUpCalendar, bool includeMyListingInDailyQuickLook, bool authorizeLogInAs,
 			string googleSyncEnabledStartDate, bool? exchangeAutoSyncEnabled,
 			string agentTitle, string agentLogo, string bio, string address1, string address2, string country,
-			string state, string city, string neighborhood, string zip, string officePhone, string homePhone,
-			string fax, string secondaryEmail, IList<ProfileVideoInfo> videosInfo, string youtubeUrl, string vimeoUrl,
-			string pinterestUrl, int? utcOffsetMinutes)
+			string state, string city, string neighborhood, string zip, string secondaryEmail, IList<ProfileVideoInfo> videosInfo,
+			IList<ServiceAreaInfo> serviceAreasInfo, IList<TestimonialInfo> testimonialsInfo, IList<PressInfo> pressInfo,
+			string youtubeUrl, string vimeoUrl, string pinterestUrl, int? utcOffsetMinutes)
 		{
 			try
 			{
@@ -169,7 +176,9 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 
 					PrimaryEmail = primaryEmail,
 					PrimaryPhone = primaryPhone,
-					MobilePhone = mobilePhone,
+					SecondaryPhone = secondaryPhone,
+					PrimaryPhoneType = primaryPhoneType,
+					SecondaryPhoneType = secondaryPhoneType,
 					WebsiteName = websiteName,
 
 					RealtorProfileUrl = realtorProfileUrl,
@@ -196,18 +205,22 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 					Neighborhood = neighborhood,
 					Zip = zip,
 
-					OfficePhone = officePhone,
-					HomePhone = homePhone,
-					Fax = fax,
 					SecondaryEmail = secondaryEmail,
 
 					ProfileVideos = (videosInfo ?? new List<ProfileVideoInfo>()).AsTableValuedParameter(
 						TVPType.ProfileVideo, TVPColumnDefinition.ProfileVideoType),
+					ServiceAreas = (serviceAreasInfo ?? new List<ServiceAreaInfo>()).AsTableValuedParameter(
+						TVPType.ServiceArea, TVPColumnDefinition.ServiceAreaType),
+					Testimonials = (testimonialsInfo ?? new List<TestimonialInfo>()).AsTableValuedParameter(
+						TVPType.Testimonial, TVPColumnDefinition.TestimonialType),
+					Press = (pressInfo ?? new List<PressInfo>()).AsTableValuedParameter(
+						TVPType.Press, TVPColumnDefinition.PressType),
 					YoutubeUrl = youtubeUrl,
 					VimeoUrl = vimeoUrl,
 					PinterestUrl = pinterestUrl,
 
-					UTCOffsetMinutes = utcOffsetMinutes
+					UTCOffsetMinutes = utcOffsetMinutes,
+					IdWebsite = await _websiteSettingsDAL.GetIdWebsiteByDomainAsync()
 				});
 			}
 			catch (Exception ex)
@@ -509,28 +522,12 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			return await QueryFirstOrDefaultAsync<AgentInfo>("usp_CRM_GetAgentByIdMLSOrEmail", new { IdMLS = idMLS, Email = email });
 		}
 
-		public async Task<bool> CloseDataLinkModal(int idAppUser)
+		public async Task<bool> CloseDataLinkModal(int idAppUser, bool closeDataLinkModal)
 		{
 			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_UpdateAppUser_CloseDataLinkModal", new
 			{
-				IdAppUser = idAppUser
-			});
-		}
-
-		public async Task<string> GetAppUserPrimaryServiceArea(int idAppUser)
-		{
-			return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetAppUser_PrimaryServiceArea", new
-			{
-				IdAppUser = idAppUser
-			});
-		}
-
-		public async Task<bool> UpdateAppUserPrimaryServiceArea(int idAppUser, string primaryServiceArea)
-		{
-			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_UpdateAppUser_PrimaryServiceArea", new
-			{
 				IdAppUser = idAppUser,
-				PrimaryServiceArea = primaryServiceArea
+				CloseDataLinkModal = closeDataLinkModal
 			});
 		}
 
@@ -544,6 +541,19 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				IdAccountGroup = idAccountGroup,
 				IdAccount = idAccount
 			});
+		}
+
+		public async Task<bool> IsDataLinkCompletedAsync(int idAppUser)
+		{
+			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_Check_DataLinkCompleted", new
+			{
+				IdAppUser = idAppUser
+			});
+		}
+
+		public async Task<bool> CheckIfUserEmailIsAvailableAsync(string email)
+		{
+			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CheckIfEmailIsAvailable", new { email, IdWebsite = await _websiteSettingsDAL.GetIdWebsiteByDomainAsync() });
 		}
 	}
 }

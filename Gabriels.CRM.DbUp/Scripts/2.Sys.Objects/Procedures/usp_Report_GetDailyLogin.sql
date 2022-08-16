@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetDailyLogin] @IdAccountGroup INT = NULL
+CREATE	OR ALTER PROCEDURE [dbo].[usp_Report_GetDailyLogin] @IdAccountGroup INT = NULL
 	,@IdAccount INT = NULL
 	,@IdUser INT = NULL
 	,@StartDate DATE = NULL
@@ -62,10 +62,10 @@ BEGIN
 		,Email = ISNULL(a.Email, '')
 		,IdWebsite = ISNULL(c.IdWebsite, '')
 		,WebsiteName = ISNULL(c.WebsiteName, '')
-	FROM [CRM].[dbo].[vw_AppUser_AppUserContexts] a WITH (NOLOCK)
-	INNER JOIN [CRM].[dbo].[Log_LoginRequest] b WITH (NOLOCK) ON a.Email = b.Email
-	LEFT JOIN [CRM].[dbo].[Cache_ParentAccounts] c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
+	FROM [vw_AppUser_AppUserContexts] a WITH (NOLOCK)
+	LEFT JOIN[dbo].[Cache_ParentAccounts] c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
 		AND a.IdAccount = c.IdAccount
+	INNER JOIN [dbo].[Log_LoginRequest] b WITH (NOLOCK) ON a.Email = b.Email AND b.IdWebsite = c.IdWebsite
 	WHERE a.IdAccountGroup = a.IdAccountGroup
 		AND a.IdAccount = a.IdAccount
 		AND b.LoginDate >= @StartDate
@@ -274,7 +274,7 @@ BEGIN
 
 	SET @BODY = @Body + '</table></body></html>'
 
-	INSERT INTO crm.dbo.Queue_Email (
+	INSERT INTO dbo.Queue_Email (
 		FromAddress
 		,ReplyToAddress
 		,ToAddress
@@ -304,5 +304,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_Report_GetDailyLogin]
+	ON [dbo].usp_Report_GetDailyLogin
 	TO [crm]

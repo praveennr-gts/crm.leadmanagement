@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
+CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
 	,@FirstName VARCHAR(100)
 	,@LastName VARCHAR(100)
 	,@Password VARCHAR(500)
@@ -25,8 +22,7 @@ ALTER PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
 	,@TwitterUrl VARCHAR(500) = NULL
 	,@LinkedInUrl VARCHAR(500) = NULL
 	,@RealtorProfileUrl VARCHAR(500) = NULL
-	,@IdWebsite INT = NULL
-	,@CorpIdWebsite INT
+	,@IdWebsite INT = NULL	
 AS
 BEGIN
 	DECLARE @AuthenticationToken VARCHAR(500)
@@ -38,7 +34,9 @@ BEGIN
 		,@WebsiteAccountHierarchy NVARCHAR(200)
 		,@RecordType INT
 		,@AuthorizeLoginAs BIT = 1
-
+		,@PrimaryPhoneType INT = NULL
+		,@CorpIdWebsite INT
+		
 	SELECT @IdWebsite = ClientIdWebSite
 		,@CorpIdWebsite = IdWebsite
 		,@AccountHierarchy = AccountHierarchy
@@ -75,6 +73,13 @@ BEGIN
 	FROM Cache_Agent
 	WHERE IdWebsite = 561
 		AND IdAgent = @IdRecord
+		
+	IF ISNULL(@PrimaryPhone, '') <> ''
+	BEGIN
+		SELECT @PrimaryPhoneType = IdPhoneType
+		FROM Configuration_PhoneTypes
+		WHERE [Name] = 'Mobile'
+	END
 
 	SELECT @WebsiteName = CASE 
 			WHEN @IdWebsite = 561
@@ -97,12 +102,13 @@ BEGIN
 
 	IF (
 			NOT EXISTS (
-				SELECT 1
-				FROM dbo.vw_AppUser_AppUserContexts
-				WHERE IdAgent = @IdRecord
-					AND IdAccountGroup = @IdAccountGroup
-					AND IdAccount = @IdAccount
+				SELECT TOP 1 1
+				FROM dbo.vw_AppUser_AppUserContexts a
+				INNER JOIN Cache_ParentAccounts cp
+				ON a.IdAccountGroup = cp.IdAccountGroup AND a.IdAccount = cp.IdAccount
+				WHERE cp.IdWebsite = @CorpIdWebsite
 					AND DefaultContext = 1
+					AND (IdAgent = @IdRecord OR Email = @Email)
 				)
 			)
 	BEGIN
@@ -117,13 +123,14 @@ BEGIN
 			,[IdNotificationPreference]
 			,[InstagramUrl]
 			,[ContactEmail]
-			,[ContactMobile]
+			,[PrimaryPhone]
 			,[ContactWebsite]
 			,[FacebookUrl]
 			,[TwitterUrl]
 			,[LinkedInUrl]
 			,[RealtorProfileUrl]
 			,[AuthorizeLoginAs]
+			,[PrimaryPhoneType]
 			)
 		SELECT [Email] = @Email
 			,[FirstName] = @FirstName
@@ -135,19 +142,21 @@ BEGIN
 			,[IdNotificationPreference] = @IdNotificationPreference
 			,[InstagramUrl] = @InstagramUrl
 			,[ContactEmail] = @PrimaryEmail
-			,[ContactMobile] = @PrimaryPhone
+			,[PrimaryPhone] = @PrimaryPhone
 			,[ContactWebsite] = @WebsiteName
 			,[FacebookUrl] = @FacebookUrl
 			,[TwitterUrl] = @TwitterUrl
 			,[LinkedInUrl] = @LinkedInUrl
 			,[RealtorProfileUrl] = @RealtorProfileUrl
 			,[AuthorizeLoginAs] = @AuthorizeLoginAs
+			,[PrimaryPhoneType] = @PrimaryPhoneType
+			
+			SET @IdAppUser = SCOPE_IDENTITY()
 	END
 
-	SELECT @IdAppUser = IdAppUser
-		,@AuthenticationToken = AuthenticationToken
-	FROM dbo.AppUser
-	WHERE Email = @Email
+	SELECT @AuthenticationToken = AuthenticationToken
+	FROM Appuser 
+	WHERE IdAppuser = @IdAppUser
 
 	DECLARE @IdRole INT = NULL
 		,@RoleName VARCHAR(100) = NULL
@@ -280,7 +289,6 @@ BEGIN
 		END
 	END
 END
-
 GO
 
 GRANT EXEC

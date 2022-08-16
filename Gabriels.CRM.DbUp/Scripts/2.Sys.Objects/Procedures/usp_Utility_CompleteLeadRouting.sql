@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_CompleteLeadRouting') IS NOT NULL
-	DROP PROCEDURE usp_Utility_CompleteLeadRouting
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_CompleteLeadRouting]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_CompleteLeadRouting]
 	@IdLead INT,
 	@Comments VARCHAR(MAX) = NULL
 AS
@@ -22,8 +18,7 @@ BEGIN
 			@IdAccountGroup INT,
 			@IdAccount INT,
 			@IdAdminUser VARCHAR(50),
-			@IdAgent VARCHAR(50),
-			@ContactMobile VARCHAR(500)       
+			@IdAgent VARCHAR(50)    
 	----------------------------------------------------------------------------------------
 	-- Get/Clean Variables
 	----------------------------------------------------------------------------------------

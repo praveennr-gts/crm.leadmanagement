@@ -458,9 +458,9 @@ namespace LeadManagement.ajax
 
 								var filters = ActionParameters.GetParameters();
 
-								var primaryServiceArea = await AccountBL.GetAppUserPrimaryServiceArea(currentUser);
-								if (!string.IsNullOrWhiteSpace(primaryServiceArea))
+								if (currentUser.ServiceAreas != null && currentUser.ServiceAreas.Count > 0)
 								{
+									var primaryServiceArea = currentUser.ServiceAreas[0].IdRegion;
 									if (filters.ContainsKey("areas"))
 									{
 										var areas = Convert.ToString(filters["areas"]);

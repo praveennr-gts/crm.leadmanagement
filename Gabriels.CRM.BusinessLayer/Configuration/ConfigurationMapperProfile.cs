@@ -54,6 +54,8 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			CreateMap<PaymentLogInfo, PaymentLog>().ReverseMap();
 
 			CreateMap<ListingEnhancementConfigurationInfo, ListingEnhancementConfiguration>();
+
+			CreateMap<PhoneTypeInfo, PhoneType>().ReverseMap();
 		}
 	}
 }

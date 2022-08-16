@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_GetAppUserDetails] --@IdAppUser=9280  
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetAppUserDetails] --@IdAppUser=9280  
 	@IdAppUser INT
 AS
 BEGIN
@@ -167,7 +164,7 @@ BEGIN
 				THEN a.ContactEmail
 			ELSE @AgentEmail
 			END
-		,PrimaryPhone = ISNULL(a.ContactMobile, '')
+		,PrimaryPhone = ISNULL(a.PrimaryPhone, '')
 		,WebsiteName = ISNULL(a.ContactWebsite, '')
 		,RealtorProfileUrl = ISNULL(a.RealtorProfileUrl, '')
 		,SalesGoal = a.SalesGoal
@@ -212,10 +209,6 @@ BEGIN
 		,City = ISNULL(aua.City, '')
 		,Neighborhood = ISNULL(aua.Neighborhood, '')
 		,Zip = ISNULL(aua.Zip, '')
-		,MobilePhone = ISNULL(aup.MobilePhone, '')
-		,OfficePhone = ISNULL(aup.OfficePhone, '')
-		,HomePhone = ISNULL(aup.HomePhone, '')
-		,Fax = ISNULL(aup.Fax, '')
 		,IsEmailSESVerfied = a.IsEmailSESVerfied
 		,IsAffinityAgent = CASE 
 			WHEN ISNULL(aa.IdAgent, '') = ''
@@ -225,6 +218,9 @@ BEGIN
 		,IsDataLinkCompleted = @IsDataLinkCompleted
 		,DoNotResendVerificationEmail = @DoNotResendVerificationEmail
 		,DoNotShowPrimaryServiceAreaModel = @DoNotShowPrimaryServiceAreaModel
+		,SecondaryPhone = a.SecondaryPhone
+		,PrimaryPhoneType = a.PrimaryPhoneType
+		,SecondaryPhoneType = a.SecondaryPhoneType
 	FROM UserIdentification
 	INNER JOIN dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
 		AND ActiveContext = 1
@@ -244,7 +240,6 @@ BEGIN
 	LEFT JOIN dbo.Configuration_Website_Settings cws WITH (NOLOCK) ON cws.IdWebsite = c.ClientIdWebSite
 	LEFT JOIN [CRM_AffinityData].dbo.CMS_PremiumAgentWebsites paw ON a.IdAgent = paw.IdDataAgent
 	LEFT JOIN dbo.AppUser_Addresses aua WITH (NOLOCK) ON a.IdAppuser = aua.IdAppuser
-	LEFT JOIN dbo.AppUser_Phones aup WITH (NOLOCK) ON a.IdAppuser = aup.IdAppuser
 	LEFT JOIN dbo.Auxiliary_Agent aa WITH (NOLOCK) ON aa.IdAgent = a.IdAgent
 	WHERE (
 			(
@@ -280,6 +275,33 @@ BEGIN
 		,[PreviewImage]
 		,[VideoUrl]
 	FROM AppUser_ProfileVideo
+	WHERE IdAppuser = @IdAppUser
+
+	SELECT IdAppUser
+		,[Name]
+		,DateCreated
+		,[Comment]
+		,[Id]
+	FROM AppUser_Testimonials
+	WHERE IdAppuser = @IdAppUser
+
+	SELECT IdAppuser
+		,Title
+		,[Image]
+		,[Description]
+		,[Source]
+		,[Url]
+		,[DateCreated]
+		,[Id]
+	FROM AppUser_Press
+	WHERE IdAppuser = @IdAppUser
+
+	SELECT IdAppuser
+		,[Priority]
+		,[IdRegion]
+		,[IdRegionsFull]
+		,[Location]
+	FROM AppUser_ServiceAreas
 	WHERE IdAppuser = @IdAppUser
 END
 GO

@@ -31,6 +31,7 @@ BEGIN
 		,ListingCountry
 		,IdAccountGroup
 		,IdAccount
+		,IdAppuserContext
 		)
 	SELECT AgentName
 		,AgentEmailAddress
@@ -49,6 +50,7 @@ BEGIN
 		,ListingCountry
 		,IdAccountGroup
 		,IdAccount
+		,IdAppuserContext
 	FROM Cache_AgentsNewListings
 
 	TRUNCATE TABLE Cache_AgentsNewListings
@@ -68,6 +70,7 @@ BEGIN
 		,IdWebsite INT
 		,IdAccountGroup INT
 		,IdAccount INT
+		,IdAppuserContext INT
 		)
 
 	INSERT INTO #NewListingDetails (
@@ -82,6 +85,7 @@ BEGIN
 		,IdListing
 		,ClientURL
 		,IdWebsite
+		,IdAppuserContext
 		)
 	SELECT Address
 		,CASE WHEN AddrCity Like '%:%' THEN SUBSTRING(AddrCity,1,CHARINDEX(':',AddrCity)-1) ELSE AddrCity END
@@ -94,12 +98,14 @@ BEGIN
 		,a.IdListing
 		,'//'+CACA.WebsiteUrl+'/ListingDetail/'
 		,d.IdWebsite
+		,VAAC.IdAppuserContext
 	FROM CRM_AffinityData.crm.CityHomes_Endeca_Listings a WITH (NOLOCK)
 	INNER JOIN CRM_AffinityData.crm.CityHomes_Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.IdListing = b.IdListing
 	INNER JOIN Configuration_AgentNewListings d WITH (NOLOCK) ON b.IdWebsite = d.IdWebsite
 	INNER JOIN Configuration_Feature CF WITH (NOLOCK) ON d.IdAccountgroup = CF.IdAccountGroup AND d.IdAccount = CF.IdAccount
 	INNER JOIN Configuration_AccountGroupCRMUrlAssociation CACA WITH (NOLOCK) ON d.IdAccountgroup = CACA.IdAccountGroup AND d.IdAccount = CACA.IdAccount
 	INNER JOIN CRM_AffinityData.crm.CityHomes_Endeca_ListingsAgents c WITH (NOLOCK) ON b.IdListing_Web = c.IdListing_Web
+	LEFT JOIN vw_AppUser_AppUserContexts VAAC WITH (NOLOCK) ON REPLACE(SUBSTRING(c.Value, CHARINDEX('a', c.value), LEN(c.value)), 'a-', '') = VAAC.IdAgent AND DefaultContext = 1
 	WHERE CONVERT(VARCHAR(10), DateNewGTS, 121) = CONVERT(VARCHAR(10), GETDATE() - 1, 101)  
 
 	IF EXISTS (
@@ -121,6 +127,7 @@ BEGIN
 			,@IdListing NVARCHAR(100)
 			,@ClientURL NVARCHAR(500)
 			,@IdWebsite INT
+			,@IdAppuserContext INT
 
 		SET @MinId = 1
 		SET @MaxId = (
@@ -185,6 +192,11 @@ BEGIN
 					FROM #NewListingDetails
 					WHERE Id = @MinId
 					)
+			SET @IdAppuserContext = (
+					SELECT IdAppuserContext
+					FROM #NewListingDetails
+					WHERE Id = @MinId
+					)
 
 			SELECT [Value] AS IdAgent
 				,@ListingAddress AS ListingAddress
@@ -197,6 +209,7 @@ BEGIN
 				,@IdListing AS IdListing
 				,@ClientURL AS ClientURL
 				,@IdWebsite AS IdWebsite
+				,@IdAppuserContext AS IdAppuserContext
 				,CASE 
 					WHEN EXISTS (
 							SELECT TOP 1 1
@@ -233,6 +246,7 @@ BEGIN
 				,AgentAddress1
 				,AgentAddress2
 				,AgentFullName
+				,IdAppuserContext
 				)
 			SELECT b.FirstName
 				,b.Email
@@ -255,6 +269,7 @@ BEGIN
 				,c.AccountAddress1
 				,c.AccountAddress2
 				,b.FirstName+' '+b.LastName
+				,b.IdAppuserContext
 			FROM #SplitAgents a
 			INNER JOIN vw_AppUser_AppUserContexts b ON a.IdAgent = b.IdAgent
 			INNER JOIN Cache_ParentAccounts d ON d.IdAccount = b.IdAccount
@@ -287,6 +302,7 @@ BEGIN
 				,AgentAddress1
 				,AgentAddress2
 				,AgentFullName
+				,IdAppuserContext
 				)
 			SELECT b.AgentNameFirst
 				,b.AgentEmail
@@ -309,6 +325,7 @@ BEGIN
 				,ca.AccountAddress1
 				,ca.AccountAddress2
 				,b.AgentNameFirst+' '+b.AgentNameLast
+				,NULL
 			FROM #SplitAgents a
 			INNER JOIN Cache_Agent b ON a.IdAgent = b.IdAgent
 			INNER JOIN Cache_ParentAccounts d ON d.IdAccount = b.IdAccount
@@ -351,6 +368,8 @@ BEGIN
 			,@AgentAddress1 NVARCHAR(500)
 			,@AgentAddress2 NVARCHAR(500)
 			,@AgentFullName NVARCHAR(500)
+			,@IdAppuserContext1 INT
+			,@IdAgent1 NVARCHAR(100)
 
 		SET @Min = 1
 		SET @Max = (
@@ -445,13 +464,23 @@ BEGIN
 					FROM Cache_AgentsNewListings
 					WHERE Id = @Min
 					)
-			SET @CombinedInfo = 'AgentName:' + ISNULL(@AgentName1,'') + ',' + 'AgentEmail:' + ISNULL(@AgentEmailAddress1,'') + ',' + 'ListingAddress:' + ISNULL(@ListingAddress1,'') + ',' + 'ListingCity:' + ISNULL(@ListingCity1,'') + ',' + 'ListingState:' + ISNULL(@ListingState1,'') + ',' + 'ListingZip:' + ISNULL(@ListingZip1,'') + ',' + 'ListingCountry:' + ISNULL(@ListingCountry1,'') + ',' + 'TemplateHeaderLogo:' + ISNULL(@TemplateHeaderLogo1,'') + ',' + 'UserAccount:' + CAST(@UserAccount AS VARCHAR) + ',' + 'IdListing:' + ISNULL(@IdListing1,'') + ',' + 'ClientURL:' + ISNULL(@ClientURL1,'') + ',' + 'IdAccountgroup:' + ISNULL(CAST(@IdAccountgroup AS VARCHAR),'') + ',' + 'IdAccount:' + ISNULL(CAST(@IdAccount AS VARCHAR),'') + ',' + 'OfficeName:' + ISNULL(@AccountName,'') + ',' + 'AgentAddress1:' + ISNULL(@AgentAddress1,'') + ',' + 'AgentAddress2:' + ISNULL(@AgentAddress2,'') + ',' + 'AgentFullName:' + ISNULL(@AgentFullName,'')
+			SET @IdAppuserContext1 = (
+					SELECT IdAppuserContext
+					FROM Cache_AgentsNewListings
+					WHERE Id = @Min
+					)
+			SET @IdAgent1 = (
+					SELECT IdAgent
+					FROM Cache_AgentsNewListings
+					WHERE Id = @Min
+					) 
+			SET @CombinedInfo = 'AgentName:' + ISNULL(@AgentName1,'') + ',' + 'AgentEmail:' + ISNULL(@AgentEmailAddress1,'') + ',' + 'ListingAddress:' + ISNULL(@ListingAddress1,'') + ',' + 'ListingCity:' + ISNULL(@ListingCity1,'') + ',' + 'ListingState:' + ISNULL(@ListingState1,'') + ',' + 'ListingZip:' + ISNULL(@ListingZip1,'') + ',' + 'ListingCountry:' + ISNULL(@ListingCountry1,'') + ',' + 'TemplateHeaderLogo:' + ISNULL(@TemplateHeaderLogo1,'') + ',' + 'UserAccount:' + CAST(@UserAccount AS VARCHAR) + ',' + 'IdListing:' + ISNULL(@IdListing1,'') + ',' + 'ClientURL:' + ISNULL(@ClientURL1,'') + ',' + 'IdAccountgroup:' + ISNULL(CAST(@IdAccountgroup AS VARCHAR),'') + ',' + 'IdAccount:' + ISNULL(CAST(@IdAccount AS VARCHAR),'') + ',' + 'OfficeName:' + ISNULL(@AccountName,'') + ',' + 'AgentAddress1:' + ISNULL(@AgentAddress1,'') + ',' + 'AgentAddress2:' + ISNULL(@AgentAddress2,'') + ',' + 'AgentFullName:' + ISNULL(@AgentFullName,'') + ',' + 'IdAppuserContext:' + ISNULL(@IdAppuserContext1,'') + ',' + 'IdAgent:' + ISNULL(@IdAgent1,'')
 			
 			IF (ISNULL(@AgentEmailAddress1, '') <> '')
 			BEGIN
 				EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdnotificationType
 					,@Comments = 'Agent NewListings Notification'
-					,@IdAppUserContext = NULL
+					,@IdAppUserContext = @IdAppuserContext1
 					,@NotificationData = @CombinedInfo
 			END
 

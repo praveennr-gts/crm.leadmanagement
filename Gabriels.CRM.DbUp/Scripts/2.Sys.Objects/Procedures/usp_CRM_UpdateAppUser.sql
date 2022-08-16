@@ -73,27 +73,31 @@ CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] --@Email='1234@gmail.com
 	,@ExchangeSyncInboxLastSyncTimeStamp DATETIME = NULL
 	,@ExchangeServerSyncInboxLastModifiedToken VARCHAR(MAX) = NULL
 	,@ExchangeServerSyncInboxLastSyncTimeStamp DATETIME = NULL
-	,@AgentTitle [nvarchar](100) = NULL
-	,@AgentLogo [nvarchar](300) = NULL
-	,@Bio [nvarchar](2000) = NULL
-	,@SecondaryEmail [nvarchar](300) = NULL
-	,@YoutubeUrl [nvarchar](300) = NULL
-	,@VimeoUrl [nvarchar](300) = NULL
-	,@PinterestUrl [nvarchar](300) = NULL
-	,@Address1 [nvarchar](200) = NULL
-	,@Address2 [nvarchar](200) = NULL
-	,@Country [nvarchar](200) = NULL
-	,@State [nvarchar](200) = NULL
-	,@City [nvarchar](200) = NULL
-	,@Neighborhood [nvarchar](200) = NULL
-	,@Zip [nvarchar](200) = NULL
-	,@MobilePhone [nvarchar](200) = NULL
-	,@OfficePhone [nvarchar](200) = NULL
-	,@HomePhone [nvarchar](200) = NULL
-	,@Fax [nvarchar](200) = NULL
+	,@AgentTitle [nvarchar] (100) = NULL
+	,@AgentLogo [nvarchar] (300) = NULL
+	,@Bio [nvarchar] (2000) = NULL
+	,@SecondaryEmail [nvarchar] (300) = NULL
+	,@YoutubeUrl [nvarchar] (300) = NULL
+	,@VimeoUrl [nvarchar] (300) = NULL
+	,@PinterestUrl [nvarchar] (300) = NULL
+	,@Address1 [nvarchar] (200) = NULL
+	,@Address2 [nvarchar] (200) = NULL
+	,@Country [nvarchar] (200) = NULL
+	,@State [nvarchar] (200) = NULL
+	,@City [nvarchar] (200) = NULL
+	,@Neighborhood [nvarchar] (200) = NULL
+	,@Zip [nvarchar] (200) = NULL
 	,@ProfileVideos ProfileVideoTVP READONLY
-	,@UTCOffsetMinutes INT = NULL AS
+	,@UTCOffsetMinutes INT = NULL
+	,@SecondaryPhone VARCHAR(500) = NULL
+	,@PrimaryPhoneType INT = NULL
+	,@SecondaryPhoneType INT = NULL
+	,@Testimonials TestimonialTVP READONLY
+	,@Press PressTVP READONLY
+	,@ServiceAreas ServiceAreaTVP READONLY
+	,@IdWebsite INT
 
+AS
 BEGIN
 	DECLARE @IdAppUser INT
 		,@ContactEmail VARCHAR(200)
@@ -110,9 +114,13 @@ BEGIN
 		,@AuthenticationToken = AuthenticationToken
 		,@ContactEmail = ContactEmail
 		,@ExistingIsEmailSESVerfied = IsEmailSESVerfied
-	FROM dbo.AppUser(NOLOCK)
-	WHERE Email = @Email
-		OR AuthenticationToken = @AuthenticationToken
+	FROM vw_AppUser_AppUserContexts a
+	INNER JOIN Cache_ParentAccounts cp
+	ON a.IdAccountGroup = cp.IdAccountGroup AND a.IdAccount = cp.IdAccount
+	WHERE (cp.IdWebsite = @IdWebsite OR ISNULL(@IdWebsite,0) = 0)
+		AND DefaultContext = 1
+		AND (Email = @Email
+		OR AuthenticationToken = @AuthenticationToken)
 
 	SELECT @EnableGoogleEmailSync = ISNULL(a.EnableGoogleEmailSync, 0)
 		,@IdAccountGroup = c.IdAccountGroup
@@ -177,20 +185,21 @@ BEGIN
 				SET @ExistingSESVerifiedEmail = @ContactEmail
 		END
 	END
-	
-		IF @IdAccountGroup = 680
-		AND @RecordType = 2
-	BEGIN
-		DECLARE @UpdateAgentProfileIdNotificationType INT
-
-		SELECT @UpdateAgentProfileIdNotificationType = IdNotificationType
-		FROM NotificationType
-		WHERE [Description] = 'AgentProfileUpdated'
-
-		EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @UpdateAgentProfileIdNotificationType
-			,@Comments = 'Updated Agent Profile'
-			,@IdAppUserContext = @IdAppUserContext
-			,@NotificationData = 'The Free Account'
+			
+	IF @IdAccountGroup = 680	
+		AND @RecordType = 2	
+		AND EXISTS (SELECT TOP 1 1 	
+					FROM NotificationType	
+					WHERE [Description] = 'AgentProfileUpdated')
+	BEGIN	
+		DECLARE @UpdateAgentProfileIdNotificationType INT	
+		SELECT @UpdateAgentProfileIdNotificationType = IdNotificationType	
+		FROM NotificationType	
+		WHERE [Description] = 'AgentProfileUpdated'	
+		EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @UpdateAgentProfileIdNotificationType	
+			,@Comments = 'Updated Agent Profile'	
+			,@IdAppUserContext = @IdAppUserContext	
+			,@NotificationData = 'The Free Account'	
 	END
 
 	UPDATE dbo.AppUser
@@ -203,7 +212,7 @@ BEGIN
 		,IdNotificationPreference = ISNULL(@IdNotificationPreference, IdNotificationPreference)
 		,InstagramUrl = ISNULL(@InstagramUrl, InstagramUrl)
 		,ContactEmail = ISNULL(@PrimaryEmail, ContactEmail)
-		,ContactMobile = ISNULL(@PrimaryPhone, ContactMobile)
+		,PrimaryPhone = ISNULL(@PrimaryPhone, PrimaryPhone)
 		,ContactWebsite = ISNULL(@WebsiteName, ContactWebsite)
 		,DateUpdated = GETDATE()
 		,SalesGoal = @SalesGoal
@@ -224,6 +233,9 @@ BEGIN
 		,PinterestUrl = ISNULL(@PinterestUrl, PinterestUrl)
 		,IsEmailSESVerfied = ISNULL(@IsEmailSESVerfied, IsEmailSESVerfied)
 		,ExistingSESVerifiedEmail = ISNULL(@ExistingSESVerifiedEmail, ExistingSESVerifiedEmail)
+		,SecondaryPhone = ISNULL(@SecondaryPhone, SecondaryPhone)
+		,PrimaryPhoneType = ISNULL(@PrimaryPhoneType, PrimaryPhoneType)
+		,SecondaryPhoneType = ISNULL(@SecondaryPhoneType, SecondaryPhoneType)
 	WHERE AuthenticationToken = @AuthenticationToken
 
 	IF EXISTS (
@@ -266,35 +278,6 @@ BEGIN
 
 	IF EXISTS (
 			SELECT 1
-			FROM AppUser_Phones
-			WHERE IdAppuser = @IdAppuser
-			)
-	BEGIN
-		UPDATE AppUser_Phones
-		SET MobilePhone = ISNULL(@MobilePhone, MobilePhone)
-			,OfficePhone = ISNULL(@OfficePhone, OfficePhone)
-			,HomePhone = ISNULL(@HomePhone, HomePhone)
-			,Fax = ISNULL(@Fax, Fax)
-		WHERE IdAppuser = @IdAppuser
-	END
-	ELSE
-	BEGIN
-		INSERT INTO AppUser_Phones (
-			IdAppuser
-			,MobilePhone
-			,OfficePhone
-			,HomePhone
-			,Fax
-			)
-		SELECT @IdAppUser
-			,@MobilePhone
-			,@OfficePhone
-			,@HomePhone
-			,@Fax
-	END
-
-	IF EXISTS (
-			SELECT 1
 			FROM AppUser_ProfileVideo
 			WHERE IdAppUser = @IdAppUser
 			)
@@ -317,6 +300,87 @@ BEGIN
 		,[PreviewImage]
 		,[VideoUrl]
 	FROM @ProfileVideos
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM AppUser_Testimonials
+			WHERE IdAppUser = @IdAppUser
+			)
+	BEGIN
+		DELETE
+		FROM AppUser_Testimonials
+		WHERE IdAppUser = @IdAppUser
+	END
+
+	INSERT INTO AppUser_Testimonials (
+		IdAppuser
+		,[Name]
+		,DateCreated
+		,[Comment]
+		,[Id]
+		)
+	SELECT @IdAppUser
+		,[Name]
+		,DateCreated
+		,[Comment]
+		,[Id]
+	FROM @Testimonials
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM AppUser_Press
+			WHERE IdAppUser = @IdAppUser
+			)
+	BEGIN
+		DELETE
+		FROM AppUser_Press
+		WHERE IdAppUser = @IdAppUser
+	END
+
+	INSERT INTO AppUser_Press (
+		IdAppuser
+		,Title
+		,[Image]
+		,[Description]
+		,[Source]
+		,[Url]
+		,[DateCreated]
+		,[Id]
+		)
+	SELECT @IdAppuser
+		,Title
+		,[Image]
+		,[Description]
+		,[Source]
+		,[Url]
+		,[DateCreated]
+		,[Id]
+	FROM @Press
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM AppUser_ServiceAreas
+			WHERE IdAppUser = @IdAppUser
+			)
+	BEGIN
+		DELETE
+		FROM AppUser_ServiceAreas
+		WHERE IdAppUser = @IdAppUser
+	END
+
+	INSERT INTO AppUser_ServiceAreas (
+		IdAppuser
+		,[Priority]
+		,[IdRegion]
+		,[IdRegionsFull]
+		,[Location]
+		)
+	SELECT @IdAppuser
+		,[Priority]
+		,[IdRegion]
+		,[IdRegionsFull]
+		,[Location]
+	FROM @ServiceAreas
 
 	IF ISNULL(@ProfileImageUrl, '') <> ''
 	BEGIN
@@ -711,9 +775,7 @@ BEGIN
 
 	EXEC dbo.usp_Utility_GetAgentByIdAgentOrAuthenticationToken @AuthenticationToken = @AuthenticationToken -- varchar(500)
 END
-
 GO
-
 
 GRANT EXEC
 	ON [dbo].usp_CRM_UpdateAppUser

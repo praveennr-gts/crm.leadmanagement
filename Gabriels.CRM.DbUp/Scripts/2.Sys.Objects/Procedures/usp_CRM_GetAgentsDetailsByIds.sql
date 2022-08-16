@@ -57,23 +57,30 @@ BEGIN
 			END
 		,AgentPhonePrimary = CASE 
 			WHEN a.IdAccountGroup = 680
-				THEN ISNULL(b.ContactMobile, a.AgentPhonePrimary)
+				THEN ISNULL(b.PrimaryPhone, a.AgentPhonePrimary)
 			ELSE a.AgentPhonePrimary
 			END
 		,AgentPhoneOffice = CASE 
-			WHEN a.IdAccountGroup = 680
-				THEN ISNULL(AUP.OfficePhone, a.AgentPhoneOffice)
-			ELSE a.AgentPhoneOffice
-			END
+				WHEN a.IdAccountGroup = 680
+					AND PT.[Name] = 'Work'
+					THEN ISNULL(b.PrimaryPhone, a.AgentPhoneOffice)
+				WHEN a.IdAccountGroup = 680
+					AND SPT.[Name] = 'Work'
+					THEN ISNULL(b.SecondaryPhone, a.AgentPhoneOffice)
+				ELSE a.AgentPhoneOffice
+				END
 		,AgentPhoneMobile = CASE 
-			WHEN ISNULL(AUP.MobilePhone, '') <> ''
-				AND a.IdAccountGroup = 680
-				THEN AUP.MobilePhone
-			WHEN ISNULL(b.ContactMobile, '') <> ''
-				AND a.IdAccountGroup <> 680
-				THEN b.ContactMobile
-			ELSE a.AgentPhoneMobile
-			END
+				WHEN PT.[Name] = 'Mobile'
+					AND a.IdAccountGroup = 680
+					THEN b.PrimaryPhone
+				WHEN SPT.[Name] = 'Mobile'
+					AND a.IdAccountGroup = 680
+					THEN b.SecondaryPhone
+				WHEN ISNULL(b.PrimaryPhone, '') <> ''
+					AND a.IdAccountGroup <> 680
+					THEN b.PrimaryPhone
+				ELSE a.AgentPhoneMobile
+				END
 		,AgentUrl = CASE 
 			WHEN adc.AgentUrlTable = 'AppUser'
 				AND (
@@ -151,7 +158,8 @@ BEGIN
 	LEFT JOIN dbo.Configuration_AgentData adc WITH (NOLOCK) ON a.IdWebsite = adc.IdWebsite
 	LEFT JOIN AppUser_Addresses AA WITH (NOLOCK) ON AA.IdAppuser = b.IdAppuser
 	LEFT JOIN #GetAgents GA ON a.IdAgent = GA.IdAgent
-	LEFT JOIN AppUser_Phones AUP WITH (NOLOCK) ON b.IdAppuser = AUP.IdAppuser
+	LEFT JOIN Configuration_PhoneTypes PT ON PT.IdPhoneType=b.PrimaryPhoneType
+	LEFT JOIN Configuration_PhoneTypes SPT ON SPT.IdPhoneType =b.SecondaryPhoneType
 	WHERE (
 			d.IdWebsite = @IdWebsite
 			OR d.ClientIdWebSite = @IdWebsite

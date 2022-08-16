@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Project_GetUsers') IS NOT NULL
-	DROP PROCEDURE usp_Project_GetUsers
-GO
-
-CREATE  PROCEDURE [dbo].[usp_Project_GetUsers]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Project_GetUsers]
 	@IdAppUser INT
 AS
 BEGIN
@@ -36,7 +32,7 @@ BEGIN
 			a.RecordType,
 			ISNULL(a.ContactEmail,'') as 'PrimaryEmail',
 			ISNULL(a.ContactWebsite,'') as 'WebsiteName',
-			ISNULL(a.ContactMobile,'') as 'PrimaryPhone',
+			ISNULL(a.PrimaryPhone,'') as 'PrimaryPhone',
 			AgentPhoto = ISNULL(c.ProfileImageUrl ,ISNULL(b.AgentPhoto, ''))
 	FROM dbo.vw_AppUser_AppUserContexts a
 	LEFT JOIN dbo.Cache_Agent b

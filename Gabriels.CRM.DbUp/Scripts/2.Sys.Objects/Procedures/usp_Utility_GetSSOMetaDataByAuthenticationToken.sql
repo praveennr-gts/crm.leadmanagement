@@ -82,7 +82,7 @@ BEGIN
 				,b.OfficeZip
 				,OfficePhone = COALESCE(b.OfficePhone, c.AgentPhoneOffice, 'N/A')
 				,b.OfficeFax
-				,CellPhoneMobile = COALESCE(a.ContactMobile, c.AgentPhoneMobile, 'N/A')
+				,CellPhoneMobile = COALESCE(a.PrimaryPhone, c.AgentPhoneMobile, 'N/A')
 				,Office_Group = b.OfficeName
 				,Agent_Photo = ISNULL(c.AgentPhoto, '')
 			FROM dbo.vw_AppUser_AppUserContexts a

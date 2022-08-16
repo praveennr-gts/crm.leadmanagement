@@ -1,6 +1,7 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Users;
+using Gabriels.CRM.DataAccessLayer.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Users;
@@ -32,8 +33,7 @@ namespace Gabriels.CRM.DataAccessLayer.Users
 			});
 		}
 
-		public async Task<ApplicationUserInfo> RegisterCityHomesUserAsync(string name, string email, string password,
-			string phone, string primaryServiceArea)
+		public async Task<ApplicationUserInfo> RegisterCityHomesUserAsync(string name, string email, string password, string phone, IList<ServiceAreaInfo> serviceAreas)
 		{
 			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_RegisterCityHomesUser", new
 			{
@@ -41,7 +41,8 @@ namespace Gabriels.CRM.DataAccessLayer.Users
 				Email = email,
 				Password = password,
 				Phone = phone,
-				PrimaryServiceArea = primaryServiceArea
+				ServiceAreas = (serviceAreas ?? new List<ServiceAreaInfo>()).AsTableValuedParameter(
+						TVPType.ServiceArea, TVPColumnDefinition.ServiceAreaType)
 			});
 		}
 

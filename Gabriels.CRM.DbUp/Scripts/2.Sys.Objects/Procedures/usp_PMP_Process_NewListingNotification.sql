@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_PMP_Process_NewListingNotification') IS NOT NULL
-	DROP PROCEDURE usp_PMP_Process_NewListingNotification
-GO
-
-CREATE PROCEDURE [dbo].[usp_PMP_Process_NewListingNotification]
+CREATE OR ALTER PROCEDURE [dbo].[usp_PMP_Process_NewListingNotification]
 
 AS
 BEGIN
@@ -111,13 +107,13 @@ SELECT FromAddress='"Xcelerate CRM <crm@gabriels.net>"',
 		REPLACE(@SMSBody,
 		'{{AgentName}}',ISNULL(ap.FirstName,'')),
 		'{{ListingURL}}',ISNULL('http://'+ca.WebsiteUrl+'/ListingDetail/'+lp.IdListing,'')),
-		'{{Address}}',ISNULL(LTRIM(RTRIM(lp.Address1)),'')),0,ap.ContactMobile
+		'{{Address}}',ISNULL(LTRIM(RTRIM(lp.Address1)),'')),0,ap.PrimaryPhone
 		FROM [vw_AppUser_AppUserContexts] ap
 		INNER JOIN Log_PMP_NewListingNotification lp
 		ON ap.IdAgent=lp.IdAgentList
 		INNER JOIN Configuration_AccountGroupCRMUrlAssociation ca
 		ON lp.IdAccountGroup=ca.IdAccountGroup AND (dbo.udf_CRM_GetPrimaryAccount(lp.IdAccountGroup,lp.IdAccount)=ca.IdAccount OR ca.IdAccount=0)
-	WHERE lp.Notification1 IS NULL AND ISNULL(ap.ContactMobile,'')<>'' AND ap.IdNotificationPreference>1
+	WHERE lp.Notification1 IS NULL AND ISNULL(ap.PrimaryPhone,'')<>'' AND ap.IdNotificationPreference>1
 
 	UNION ALL
 
@@ -127,13 +123,13 @@ SELECT FromAddress='"Xcelerate CRM <crm@gabriels.net>"',
 		REPLACE(@SMSBody,
 		'{{AgentName}}',ISNULL(ap.FirstName,'')),
 		'{{ListingURL}}',ISNULL('http://'+ca.WebsiteUrl+'/ListingDetail/'+lp.IdListing,'')),
-		'{{Address}}',ISNULL(LTRIM(RTRIM(lp.Address1)),'')),0,ap.ContactMobile
+		'{{Address}}',ISNULL(LTRIM(RTRIM(lp.Address1)),'')),0,ap.PrimaryPhone
 		FROM [vw_AppUser_AppUserContexts] ap
 		INNER JOIN Log_PMP_NewListingNotification lp
 		ON ap.IdAgent=lp.CoIdAgentList
 		INNER JOIN Configuration_AccountGroupCRMUrlAssociation ca
 		ON lp.IdAccountGroup=ca.IdAccountGroup AND (dbo.udf_CRM_GetPrimaryAccount(lp.IdAccountGroup,lp.IdAccount)=ca.IdAccount OR ca.IdAccount=0)
-	WHERE lp.Notification1 IS NULL AND ISNULL(ap.ContactMobile,'')<>'' AND ap.IdNotificationPreference>1
+	WHERE lp.Notification1 IS NULL AND ISNULL(ap.PrimaryPhone,'')<>'' AND ap.IdNotificationPreference>1
 
 
 
@@ -215,7 +211,7 @@ SELECT FromAddress='"Xcelerate CRM <crm@gabriels.net>"',
 		REPLACE(@SMSBody,
 		'{{AgentName}}',ISNULL(ap.FirstName,'')),
 		'{{ListingURL}}',ISNULL('http://'+ca.WebsiteUrl+'/ListingDetail/'+lp.IdListing,'')),
-		'{{Address}}',ISNULL(LTRIM(RTRIM(lp.Address1)),'')),0,ap.ContactMobile
+		'{{Address}}',ISNULL(LTRIM(RTRIM(lp.Address1)),'')),0,ap.PrimaryPhone
 		FROM [vw_AppUser_AppUserContexts] ap
 		INNER JOIN Log_PMP_NewListingNotification lp
 		ON ap.IdAgent=lp.IdAgentList
@@ -223,7 +219,7 @@ SELECT FromAddress='"Xcelerate CRM <crm@gabriels.net>"',
 		ON lp.IdAccountGroup=ca.IdAccountGroup AND (dbo.udf_CRM_GetPrimaryAccount(lp.IdAccountGroup,lp.IdAccount)=ca.IdAccount OR ca.IdAccount=0)
 	WHERE Convert(Date,Getdate())=convert(date,dbo.udf_CRM_DateAddWeekdays(lp.notification1,1)) AND lp.notification2 IS NULL
 	AND lp.IdListing NOT IN(SELECT IdListing FROM Project_Tasks WHERE IdTaskType IN(3,9)) 
-	AND ISNULL(ap.ContactMobile,'')<>'' AND ap.IdNotificationPreference>1
+	AND ISNULL(ap.PrimaryPhone,'')<>'' AND ap.IdNotificationPreference>1
 	AND CONVERT(VARCHAR(10), GETDATE(), 108)>'08:59:00'
 
 	UNION ALL
@@ -234,7 +230,7 @@ SELECT FromAddress='"Xcelerate CRM <crm@gabriels.net>"',
 		REPLACE(@SMSBody,
 		'{{AgentName}}',ISNULL(ap.FirstName,'')),
 		'{{ListingURL}}',ISNULL('http://'+ca.WebsiteUrl+'/ListingDetail/'+lp.IdListing,'')),
-		'{{Address}}',ISNULL(LTRIM(RTRIM(lp.Address1)),'')),0,ap.ContactMobile
+		'{{Address}}',ISNULL(LTRIM(RTRIM(lp.Address1)),'')),0,ap.PrimaryPhone
 		FROM [vw_AppUser_AppUserContexts] ap
 		INNER JOIN Log_PMP_NewListingNotification lp
 		ON ap.IdAgent=lp.CoIdAgentList
@@ -242,7 +238,7 @@ SELECT FromAddress='"Xcelerate CRM <crm@gabriels.net>"',
 		ON lp.IdAccountGroup=ca.IdAccountGroup AND (dbo.udf_CRM_GetPrimaryAccount(lp.IdAccountGroup,lp.IdAccount)=ca.IdAccount OR ca.IdAccount=0)
 	WHERE Convert(Date,Getdate())=convert(date,dbo.udf_CRM_DateAddWeekdays(lp.notification1,1)) AND lp.notification2 IS NULL
 	AND lp.IdListing NOT IN(SELECT IdListing FROM Project_Tasks WHERE IdTaskType IN(3,9)) 
-	AND ISNULL(ap.ContactMobile,'')<>'' AND ap.IdNotificationPreference>1
+	AND ISNULL(ap.PrimaryPhone,'')<>'' AND ap.IdNotificationPreference>1
 	AND CONVERT(VARCHAR(10), GETDATE(), 108)>'08:59:00'
 
 
@@ -324,7 +320,7 @@ SELECT FromAddress='"Xcelerate CRM <crm@gabriels.net>"',
 		REPLACE(@SMSBody,
 		'{{AgentName}}',ISNULL(ap.FirstName,'')),
 		'{{ListingURL}}',ISNULL('http://'+ca.WebsiteUrl+'/ListingDetail/'+lp.IdListing,'')),
-		'{{Address}}',ISNULL(LTRIM(RTRIM(lp.Address1)),'')),0,ap.ContactMobile
+		'{{Address}}',ISNULL(LTRIM(RTRIM(lp.Address1)),'')),0,ap.PrimaryPhone
 		FROM dbo.[vw_AppUser_AppUserContexts] ap
 		INNER JOIN Log_PMP_NewListingNotification lp
 		ON ap.IdAgent=lp.IdAgentList
@@ -332,7 +328,7 @@ SELECT FromAddress='"Xcelerate CRM <crm@gabriels.net>"',
 		ON lp.IdAccountGroup=ca.IdAccountGroup AND (dbo.udf_CRM_GetPrimaryAccount(lp.IdAccountGroup,lp.IdAccount)=ca.IdAccount OR ca.IdAccount=0)
 	WHERE Convert(Date,Getdate())=convert(date,dbo.udf_CRM_DateAddWeekdays(lp.notification2,1)) AND lp.notification3 IS NULL
 	AND lp.IdListing NOT IN(SELECT IdListing FROM Project_Tasks WHERE IdTaskType IN(3,9)) 
-	AND ISNULL(ap.ContactMobile,'')<>'' AND ap.IdNotificationPreference>1
+	AND ISNULL(ap.PrimaryPhone,'')<>'' AND ap.IdNotificationPreference>1
 	AND CONVERT(VARCHAR(10), GETDATE(), 108)>'08:59:00'
 
 	UNION ALL
@@ -343,7 +339,7 @@ SELECT FromAddress='"Xcelerate CRM <crm@gabriels.net>"',
 		REPLACE(@SMSBody,
 		'{{AgentName}}',ISNULL(ap.FirstName,'')),
 		'{{ListingURL}}',ISNULL('http://'+ca.WebsiteUrl+'/ListingDetail/'+lp.IdListing,'')),
-		'{{Address}}',ISNULL(LTRIM(RTRIM(lp.Address1)),'')),0,ap.ContactMobile
+		'{{Address}}',ISNULL(LTRIM(RTRIM(lp.Address1)),'')),0,ap.PrimaryPhone
 		FROM [vw_AppUser_AppUserContexts] ap
 		INNER JOIN Log_PMP_NewListingNotification lp
 		ON ap.IdAgent=lp.CoIdAgentList
@@ -351,7 +347,7 @@ SELECT FromAddress='"Xcelerate CRM <crm@gabriels.net>"',
 		ON lp.IdAccountGroup=ca.IdAccountGroup AND (dbo.udf_CRM_GetPrimaryAccount(lp.IdAccountGroup,lp.IdAccount)=ca.IdAccount OR ca.IdAccount=0)
 	WHERE Convert(Date,Getdate())=convert(date,dbo.udf_CRM_DateAddWeekdays(lp.notification2,1)) AND lp.notification3 IS NULL
 	AND lp.IdListing NOT IN(SELECT IdListing FROM Project_Tasks WHERE IdTaskType IN(3,9)) 
-	AND ISNULL(ap.ContactMobile,'')<>'' AND ap.IdNotificationPreference>1
+	AND ISNULL(ap.PrimaryPhone,'')<>'' AND ap.IdNotificationPreference>1
 	AND CONVERT(VARCHAR(10), GETDATE(), 108)>'08:59:00'
 
 
@@ -409,7 +405,7 @@ SELECT FromAddress='"Xcelerate CRM <crm@gabriels.net>"',
 		ON lp.IdAccountGroup=ca.IdAccountGroup AND (dbo.udf_CRM_GetPrimaryAccount(lp.IdAccountGroup,lp.IdAccount)=ca.IdAccount OR ca.IdAccount=0)
 	WHERE Convert(Date,Getdate())=convert(date,dbo.udf_CRM_DateAddWeekdays(lp.notification3,1)) AND lp.notification4 IS NULL
 	AND lp.IdListing NOT IN(SELECT IdListing FROM Project_Tasks WHERE IdTaskType IN(3,9)) 
-	AND ISNULL(ap.ContactMobile,'')<>'' AND ap.IdNotificationPreference>1
+	AND ISNULL(ap.PrimaryPhone,'')<>'' AND ap.IdNotificationPreference>1
 	AND CONVERT(VARCHAR(10), GETDATE(), 108)>'08:59:00'
 
 

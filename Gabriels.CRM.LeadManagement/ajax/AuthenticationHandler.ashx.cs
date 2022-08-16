@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Account.AdminTool;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Users;
@@ -35,8 +36,10 @@ namespace LeadManagement.ajax
 		private const string DataLinkNotCompleted = "DataLinkNotCompleted";
 		private const string EmailConfirmed = "EmailConfirmed";
 		private const string NewEmailConfirmed = "NewEmailConfirmed";
+		private const string CheckIfUserEmailIsAvailable = "CheckIfUserEmailIsAvailable";
 
 		public IAccountBL AccountBL { get; set; }
+		public IAdminToolBL AdminToolBL { get; set; }
 		public IUserBL UserBL { get; set; }
 		public IWebRequester WebRequester { get; set; }
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
@@ -57,17 +60,25 @@ namespace LeadManagement.ajax
 
 				case Login:
 				{
-					var emailUser = ActionParameters.GetString("email")?.ToLower().Trim();
-					var password = ActionParameters.GetString("password")?.Trim();
+					var emailUser = ActionParameters.GetString("email")?.ToLower().Trim();	
+					if (!await AccountBL.CheckIfUserEmailIsAvailableAsync(emailUser))
+					{
+						return new ProcessActionResult
+						{
+							Status = false,							
+							Message = "User email doesn't exist"
+						};
+					}
 					var user = await AuthenticationManager.SetLoginUserByUsernameAndPasswordAsync(
-						emailUser, password);
+						emailUser, ActionParameters.GetString("password")?.Trim());
 
 					return new ProcessActionResult
 					{
 						Status = user != null,
 						Data = user != null
 							? new {token = user.Token, velocityWebsiteUrl = user.Website.VelocityWebsiteUrl}
-							: null
+							: null,
+						Message = user != null ? string.Empty : "Wrong Password"
 					};
 				}
 
@@ -270,6 +281,7 @@ namespace LeadManagement.ajax
 
 					if (user.IdAppUser > 0 && !user.IsDataLinkCompleted)
 					{
+						await AccountBL.CloseDataLinkModal(user, false);
 						var notificationSent = await AccountBL.SendEmailConfirmationNotification(user);
 					}
 
@@ -319,15 +331,6 @@ namespace LeadManagement.ajax
 					return null;
 				}
 
-				case "TestAffinityAPI":
-				{
-					var currentUser = AuthenticationManager.CurrentUser;
-					var adminToolAgent = await TryGetUserFromAffinityApi("ana@gabriels.net");
-					var adminToolAgentId = await CreateUserWithAffinityApi(currentUser);
-					return null;
-				}
-
-
 				case NewEmailConfirmed:
 				{
 					var token = (HttpContext.Current.Request.Params["token"] ?? string.Empty).Trim();
@@ -357,6 +360,14 @@ namespace LeadManagement.ajax
 					return null;
 				}
 
+				case CheckIfUserEmailIsAvailable:
+				{
+					return new ProcessActionResult
+					{
+						Status = await AccountBL.CheckIfUserEmailIsAvailableAsync(ActionParameters.GetString("email")?.ToLower().Trim())														
+					};
+				}
+
 				default:
 				{
 					throw new Exception($"Action implementation is missing for {action}.");
@@ -364,19 +375,18 @@ namespace LeadManagement.ajax
 			}
 		}
 
-		#region Affinity API - Admin Tool
+		#region Agent - Data Link
 
 		private async Task<ProcessActionResult> CompleteDataLinkActionResult(ApplicationUser currentUser)
 		{
 			try
 			{
-				var user = await TryGetUserFromAffinityApi(currentUser.Email);
+				var user = await AdminToolBL.TryGetUserFromAffinityApi(LeadManagementHelper.AdminAPIUrl, currentUser.Email);
 
 				if (user == null)
 				{
-					var newUser = await CreateUserWithAffinityApi(currentUser);
+					var newUser = await AdminToolBL.CreateUserWithAffinityApi(LeadManagementHelper.AdminAPIUrl, currentUser);
 
-					// check if the idAgent was returned correctly
 					if (newUser == null)
 					{
 						throw new Exception("User was not created successfully in Affinity.");
@@ -414,43 +424,6 @@ namespace LeadManagement.ajax
 			}
 		}
 
-		private async Task<Agent> CreateUserWithAffinityApi(ApplicationUser appUser)
-		{
-			if (appUser == null)
-			{
-				return null;
-			}
-
-			var url = $"{LeadManagementHelper.AdminAPIUrl}/api/agent?";
-			var queryString = "idAccountGroup=680&idAccount=1&createAgentAccount=true";
-
-			var adminToolAgent = AccountBL.PopulateAdminToolAgent(appUser);
-			var postData = JsonConvert.SerializeObject(adminToolAgent);
-
-			var result = await WebRequester.PostAsync(url, queryString, postData);
-			return !string.IsNullOrWhiteSpace(result)
-				? JsonConvert.DeserializeObject<Agent>(result)
-				: null;
-		}
-
-		private async Task<Agent> TryGetUserFromAffinityApi(string email)
-		{
-			if (string.IsNullOrWhiteSpace(email))
-			{
-				return null;
-			}
-
-			var url = $"{LeadManagementHelper.AdminAPIUrl}/api/agent/agentbyemail?";
-			var queryString = $"idAccountGroup=680&agentEmail={email}";
-
-			var result = await WebRequester.GetAsync(url, queryString);
-			var agentAffinity = !string.IsNullOrWhiteSpace(result)
-				? JsonConvert.DeserializeObject<Agent>(result)
-				: null;
-
-			return agentAffinity;
-		}
-
-		#endregion Affinity API - Admin Tool
+		#endregion Agent - Data Link
 	}
 }

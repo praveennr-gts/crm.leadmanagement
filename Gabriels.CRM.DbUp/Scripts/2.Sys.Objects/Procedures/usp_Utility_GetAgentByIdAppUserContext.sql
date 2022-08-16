@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_Utility_GetAgentByIdAppUserContext] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetAgentByIdAppUserContext] @IdAppUserContext INT
 	,@IdAgent VARCHAR(50) = NULL
 AS
 BEGIN
@@ -114,10 +111,9 @@ BEGIN
 		,@City [nvarchar](200)
 		,@Neighborhood [nvarchar](200)
 		,@Zip [nvarchar](200)
-		,@MobilePhone [nvarchar](200)
-		,@OfficePhone [nvarchar](200)
-		,@HomePhone [nvarchar](200)
-		,@Fax [nvarchar](200)
+		,@SecondaryPhone VARCHAR(500) = NULL
+		,@PrimaryPhoneType INT = NULL
+		,@SecondaryPhoneType INT = NULL
 
 	------------------------------------------------------------------------------------------------  
 	-- Get User  
@@ -155,18 +151,27 @@ BEGIN
 		,@City = AUA.City
 		,@Neighborhood = AUA.Neighborhood
 		,@Zip = AUA.Zip
-		,@MobilePhone = AUP.MobilePhone
-		,@OfficePhone = AUP.OfficePhone
-		,@HomePhone = AUP.HomePhone
-		,@Fax = AUP.Fax
+		,@SecondaryPhone = a.SecondaryPhone
+		,@PrimaryPhoneType = a.PrimaryPhoneType
+		,@SecondaryPhoneType = a.SecondaryPhoneType
 	FROM dbo.AppUser a WITH (NOLOCK)
 	INNER JOIN AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser
 		AND IsActive = 1
 	LEFT JOIN dbo.AppUser_ProfileInfo b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	LEFT JOIN dbo.AppUser_Features c WITH (NOLOCK) ON a.IdAppUser = c.IdAppUser
 	LEFT JOIN dbo.AppUser_Addresses AUA WITH (NOLOCK) ON a.IdAppuser = AUA.IdAppuser
-	LEFT JOIN dbo.AppUser_Phones AUP WITH (NOLOCK) ON a.IdAppuser = AUP.IdAppuser
 	WHERE AuthenticationToken = @AuthenticationToken
+
+	DECLARE @IdAppuserNew INT
+
+	IF ISNULL(@IdAgent, '') <> ''
+	BEGIN
+		SET @IdAppuserNew = @CreatorIdAppUser
+	END
+	ELSE
+	BEGIN
+		SET @IdAppuserNew = @IdAppUser
+	END
 
 	---To get the Agent or Admin office name.   
 	---The below code should be place before assigning Primary account to @IdAccount variable  
@@ -236,14 +241,27 @@ BEGIN
 		FROM Configuration_Region_Feature
 		WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
 
-	SELECT @TemplateHeaderLogo = ISNULL(@TemplateHeaderLogo, TemplateHeaderLogo)
-		,@FeatureConfiguration = ISNULL(Configuration, '')
-	FROM dbo.Configuration_Feature WITH (NOLOCK)
-	WHERE IdAccountGroup = @IdAccountGroup
-		AND (
-			IdAccount = @IdAccount
-			OR IdAccount = 0
-			)
+	IF EXISTS (
+		SELECT TOP 1 1
+		FROM dbo.Configuration_Feature WITH (NOLOCK)
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND IdAccount = @IdAccount
+		)
+		BEGIN
+			SELECT @TemplateHeaderLogo = ISNULL(@TemplateHeaderLogo, TemplateHeaderLogo)
+				,@FeatureConfiguration = ISNULL(Configuration, '')
+			FROM dbo.Configuration_Feature WITH (NOLOCK)
+			WHERE IdAccountGroup = @IdAccountGroup
+				AND IdAccount = @IdAccount
+		END
+		ELSE
+		BEGIN
+			SELECT @TemplateHeaderLogo = ISNULL(@TemplateHeaderLogo, TemplateHeaderLogo)
+				,@FeatureConfiguration = ISNULL(Configuration, '')
+			FROM dbo.Configuration_Feature WITH (NOLOCK)
+			WHERE IdAccountGroup = @IdAccountGroup
+				AND IdAccount = 0
+		END
 
 	SELECT @IdWebsite = a.ClientIdWebsite
 		,@WebsiteURL = ISNULL(a.WebsiteUrl, '')
@@ -415,21 +433,28 @@ s have earned us a reputation as skilled property consultants with an effective 
 				END
 			,AgentPhonePrimary = CASE 
 				WHEN a.IdAccountGroup = 680
-					THEN ISNULL(b.ContactMobile, a.AgentPhonePrimary)
+					THEN ISNULL(b.PrimaryPhone, a.AgentPhonePrimary)
 				ELSE a.AgentPhonePrimary
 				END
 			,AgentPhoneOffice = CASE 
 				WHEN a.IdAccountGroup = 680
-					THEN ISNULL(@OfficePhone, a.AgentPhoneOffice)
+					AND PT.[Name] = 'Work'
+					THEN ISNULL(b.PrimaryPhone, a.AgentPhoneOffice)
+				WHEN a.IdAccountGroup = 680
+					AND SPT.[Name] = 'Work'
+					THEN ISNULL(b.SecondaryPhone, a.AgentPhoneOffice)
 				ELSE a.AgentPhoneOffice
 				END
 			,AgentPhoneMobile = CASE 
-				WHEN ISNULL(@MobilePhone, '') <> ''
+				WHEN PT.[Name] = 'Mobile'
 					AND a.IdAccountGroup = 680
-					THEN @MobilePhone
-				WHEN ISNULL(b.ContactMobile, '') <> ''
+					THEN b.PrimaryPhone
+				WHEN SPT.[Name] = 'Mobile'
+					AND a.IdAccountGroup = 680
+					THEN b.SecondaryPhone
+				WHEN ISNULL(b.PrimaryPhone, '') <> ''
 					AND a.IdAccountGroup <> 680
-					THEN b.ContactMobile
+					THEN b.PrimaryPhone
 				ELSE a.AgentPhoneMobile
 				END
 			,AgentAddress = REPLACE(@AgentAddressHTML, '<br/>', '')
@@ -613,10 +638,9 @@ s have earned us a reputation as skilled property consultants with an effective 
 			,City = @City
 			,Neighborhood = @Neighborhood
 			,Zip = @Zip
-			,MobilePhone = @MobilePhone
-			,OfficePhone = @OfficePhone
-			,HomePhone = @HomePhone
-			,Fax = @Fax
+			,SecondaryPhone = ISNULL(@SecondaryPhone, '')
+			,PrimaryPhoneType = ISNULL(@PrimaryPhoneType, '')
+			,SecondaryPhoneType = ISNULL(@SecondaryPhoneType, '')
 		FROM dbo.Cache_Agent a WITH (NOLOCK)
 		LEFT JOIN vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 			AND a.IdAccountGroup = b.IdAccountGroup
@@ -632,6 +656,8 @@ s have earned us a reputation as skilled property consultants with an effective 
 		INNER JOIN dbo.Cache_ParentAccounts d WITH (NOLOCK) ON a.IdAccount = d.IdAccount
 			AND a.IdAccountGroup = d.IdAccountGroup
 		LEFT JOIN Cache_Websites_AccountHierarchy CWAH WITH (NOLOCK) ON a.IdWebsite = CWAH.IdWebsite
+		LEFT JOIN Configuration_PhoneTypes PT WITH (NOLOCK) ON b.PrimaryPhoneType = PT.IdPhoneType
+		LEFT JOIN Configuration_PhoneTypes SPT WITH (NOLOCK) ON b.SecondaryPhoneType = SPT.IdPhoneType
 		WHERE a.IdAgent = @IdRecord
 			AND a.IdWebsite = @IdWebsite
 			AND a.IdWebsite <> 180
@@ -643,7 +669,34 @@ s have earned us a reputation as skilled property consultants with an effective 
 			,[PreviewImage]
 			,[VideoUrl]
 		FROM AppUser_ProfileVideo
-		WHERE IdAppuser = @CreatorIdAppUser
+		WHERE IdAppuser = @IdAppuserNew
+
+		SELECT IdAppUser
+			,[Name]
+			,DateCreated
+			,[Comment]
+			,[Id]
+		FROM AppUser_Testimonials
+		WHERE IdAppuser = @IdAppuserNew
+
+		SELECT IdAppuser
+			,Title
+			,[Image]
+			,[Description]
+			,[Source]
+			,[Url]
+			,[DateCreated]
+			,[Id]
+		FROM AppUser_Press
+		WHERE IdAppuser = @IdAppuserNew
+
+		SELECT IdAppuser
+			,[Priority]
+			,[IdRegion]
+			,[IdRegionsFull]
+			,[Location]
+		FROM AppUser_ServiceAreas
+		WHERE IdAppuser = @IdAppuserNew
 	END
 			--Broker-Level & Virtual Users  
 	ELSE
@@ -781,10 +834,9 @@ s have earned us a reputation as skilled property consultants with an effective 
 			,City = @City
 			,Neighborhood = @Neighborhood
 			,Zip = @Zip
-			,MobilePhone = @MobilePhone
-			,OfficePhone = @OfficePhone
-			,HomePhone = @HomePhone
-			,Fax = @Fax
+			,SecondaryPhone = ISNULL(@SecondaryPhone, '')
+			,PrimaryPhoneType = ISNULL(@PrimaryPhoneType, '')
+			,SecondaryPhoneType = ISNULL(@SecondaryPhoneType, '')
 
 		SELECT IdAppUser
 			,[IdAppUserProfileVideo]
@@ -793,7 +845,34 @@ s have earned us a reputation as skilled property consultants with an effective 
 			,[PreviewImage]
 			,[VideoUrl]
 		FROM AppUser_ProfileVideo
-		WHERE IdAppuser = @CreatorIdAppUser
+		WHERE IdAppuser = @IdAppuserNew
+
+		SELECT IdAppUser
+			,[Name]
+			,DateCreated
+			,[Comment]
+			,[Id]
+		FROM AppUser_Testimonials
+		WHERE IdAppuser = @IdAppuserNew
+
+		SELECT IdAppuser
+			,Title
+			,[Image]
+			,[Description]
+			,[Source]
+			,[Url]
+			,[DateCreated]
+			,[Id]
+		FROM AppUser_Press
+		WHERE IdAppuser = @IdAppuserNew
+
+		SELECT IdAppuser
+			,[Priority]
+			,[IdRegion]
+			,[IdRegionsFull]
+			,[Location]
+		FROM AppUser_ServiceAreas
+		WHERE IdAppuser = @IdAppuserNew
 	END
 END
 GO
