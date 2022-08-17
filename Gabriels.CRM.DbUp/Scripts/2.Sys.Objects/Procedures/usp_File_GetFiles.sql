@@ -22,6 +22,13 @@ BEGIN
 		,@AccessRole INT
 		,@IsManager BIT = 0
 		,@IsConsultant BIT = 0
+		,@IdRegion INT
+		,@IdAppUser INT
+		,@DefaultContext BIT = 1
+	DECLARE @RegionAccountHierarchy TABLE (
+		AccountHierarchy NVARCHAR(300)
+		,IdAccountGroup INT
+		)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -30,6 +37,8 @@ BEGIN
 				THEN IdAgent
 			END
 		,@AccessRole = b.IdRole
+		,@IdAppUser = a.IdAppUser
+		,@DefaultContext = a.IsDefault
 	FROM dbo.AppUser_Contexts a WITH (NOLOCK)
 	INNER JOIN AppUser_Context_Roles b WITH (NOLOCK) ON a.IdAppUserContext = b.IdAppUserContext
 	WHERE a.IdAppUserContext = @IdAppUserContext
@@ -39,6 +48,44 @@ BEGIN
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
+
+	SELECT @IdRegion = IdRegion
+	FROM Regions
+	WHERE RegionIdWebsite = @IdWebsite
+
+	INSERT INTO @RegionAccountHierarchy (
+		AccountHierarchy
+		,IdAccountGroup
+		)
+	SELECT A.AccountHierarchy
+		,A.IdAccountGroup
+	FROM Cache_ParentAccounts A WITH (NOLOCK)
+	INNER JOIN RegionAccountsLink B WITH (NOLOCK) ON A.IdAccountGroup = B.IdAccountGroup
+		AND A.IdAccount = B.IdAccount
+	WHERE A.IdAccountGroup = @IdAccountGroup
+		AND B.IdRegion = @IdRegion
+
+	SELECT a.IdAppusercontext
+	INTO #EteamMemberList
+	FROM AppUser_Contexts a WITH (NOLOCK)
+	INNER JOIN AppUser_Context_Roles b WITH (NOLOCK) ON a.IdAppUserContext = b.IdAppUserContext
+	INNER JOIN Roles R WITH (NOLOCK) ON b.IdRole = R.IdRole
+	WHERE R.RoleName IN (
+			'City Realty Consultant'
+			,'City Realty Manager'
+			,'Clearing Center Manager'
+			,'Clearing Center Consultant'
+			)
+
+	SELECT a.IdAppusercontext
+	INTO #EteamManagerList
+	FROM AppUser_Contexts a WITH (NOLOCK)
+	INNER JOIN AppUser_Context_Roles b WITH (NOLOCK) ON a.IdAppUserContext = b.IdAppUserContext
+	INNER JOIN Roles R WITH (NOLOCK) ON b.IdRole = R.IdRole
+	WHERE R.RoleName IN (
+			'City Realty Manager'
+			,'Clearing Center Manager'
+			)
 
 	IF (
 			(dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-city-realty-manager-behavior') = 1)
@@ -56,67 +103,13 @@ BEGIN
 		SET @IsConsultant = 1
 	END
 
-	CREATE TABLE #TEMP (
-		Id INT Identity(1, 1)
-		,IdFileType INT
-		,ShareAdminFiles BIT
-		,ShareAdminTemplateStudioFiles BIT
-		,ShareAdminChartFiles BIT
-		,ShareAgentHeadShots BIT
-		,ShareCompanyTagFiles BIT
-		)
-
-	INSERT INTO #TEMP (
-		IdFileType
-		,ShareAdminFiles
-		,ShareAdminTemplateStudioFiles
-		,ShareAdminChartFiles
-		,ShareAgentHeadShots
-		,ShareCompanyTagFiles
-		)
-	SELECT [Value]
-		,ISNULL(ShareAdminFiles, 1)
-		,ISNULL(ShareAdminTemplateStudioFiles, 0)
-		,ISNULL(ShareAdminChartFiles, 0)
-		,ISNULL(ShareAgentHeadShots, 0)
-		,ISNULL(ShareCompanyTagFiles, 0)
-	FROM @IdFileType a
-	INNER JOIN dbo.Configuration_Files b ON a.[Value] = b.IdFileType
-	WHERE IdWebsite = @IdWebsite;
-
-	WITH CTE
-	AS (
-		SELECT [Value] AS IdFileType
-		FROM @IdFileType a
-		LEFT JOIN dbo.Configuration_Files b ON a.[Value] = b.IdFileType
-		WHERE IdWebsite = @IdWebsite
-			AND b.IdFileType IS NULL
-		)
-	INSERT INTO #TEMP (
-		IdFileType
-		,ShareAdminFiles
-		,ShareAdminTemplateStudioFiles
-		,ShareAdminChartFiles
-		,ShareAgentHeadShots
-		,ShareCompanyTagFiles
-		)
-	SELECT a.IdFileType
-		,ShareAdminFiles
-		,ShareAdminTemplateStudioFiles
-		,ShareAdminChartFiles
-		,ShareAgentHeadShots
-		,ShareCompanyTagFiles
-	FROM CTE a
-	INNER JOIN dbo.Configuration_Files b ON a.IdFileType = b.IdFileType
-	WHERE IdWebsite = 0
-
 	SELECT @FilePermission = P.IdPermission
 	FROM AppUser_Contexts AC WITH (NOLOCK)
 	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
 	INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
 	INNER JOIN RolePermissions RP WITH (NOLOCK) ON R.IdRole = RP.IdRole
 	INNER JOIN [Permissions] P WITH (NOLOCK) ON RP.IdPermission = p.IdPermission
-	WHERE ACR.IdAppUserContext = @IdAppUserContext
+	WHERE AC.IdAppUserContext = @IdAppUserContext
 		AND R.RoleName IN (
 			'City Realty Manager'
 			,'City Realty Consultant'
@@ -132,18 +125,27 @@ BEGIN
 			,'view-cire-nyc-folder'
 			)
 
-	DROP TABLE IF EXISTS #SearchFiles
-	DROP TABLE IF EXISTS #FilteredFiles
-	DROP TABLE IF EXISTS #AllFiles
-	DROP TABLE IF EXISTS #AllFilesManager
-	DROP TABLE IF EXISTS #AllFilesConsultant
-	
-	DECLARE @MinId INT = 1
+	DROP TABLE
+
+	IF EXISTS #SearchFiles
+		DROP TABLE
+
+	IF EXISTS #FilteredFiles
+		DROP TABLE
+
+	IF EXISTS #AllFiles
+		DROP TABLE
+
+	IF EXISTS #AllFilesManager
+		DROP TABLE
+
+	IF EXISTS #AllFilesConsultant
+		DECLARE @MinId INT = 1
 			,@MaxId INT
 			,@File INT
 			,@Parentfile INT
 			,@ParentfileNew INT
-	
+
 	CREATE TABLE #SearchFiles (
 		IdFile INT
 		,IdParentFile INT
@@ -284,63 +286,112 @@ BEGIN
 			,FP.IdAppuserContext
 		INTO #AllFiles
 		FROM dbo.file_public FP WITH (NOLOCK)
+		LEFT JOIN (
+			SELECT IdFile
+				,IdAppUser
+				,ROW_NUMBER() OVER (
+					PARTITION BY IdFile ORDER BY CASE 
+							WHEN IdAppUser = @IdAppUser
+								THEN 1
+							ELSE 2
+							END
+					) AS RowNo
+			FROM File_Public_Users
+			) b ON (
+				FP.IdFile = b.IdFile
+				OR FP.IdParentFile = b.IdFile
+				)
+			AND b.RowNo = 1
+		LEFT JOIN FileShare FS WITH (NOLOCK) ON (
+				FP.IdFile = FS.IdFile
+				OR FP.IdParentFile = FS.IdFile
+				)
 		LEFT JOIN File_Public_Permissions FPP WITH (NOLOCK) ON FP.IdFile = FPP.IdFile
 		LEFT JOIN File_Public_Permissions FPPP WITH (NOLOCK) ON FP.IdParentFile = FPPP.IdFile
 		LEFT JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = FPP.IdPermission
 		LEFT JOIN Configuration_FileAccess CFA ON FP.IdParentFile = CFA.IdParentFile
-		LEFT JOIN #TEMP TP ON TP.IdFileType = FP.IdFileType
 		LEFT JOIN vw_AppUser_AppUserContexts APP ON APP.IdAppUserContext = FP.IdAppUserContext
+		LEFT JOIN dbo.Cache_ParentAccounts CP WITH (NOLOCK) ON FP.IdAccount = CP.IdAccount
+			AND FP.IdAccountGroup = CP.IdAccountGroup
+		LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM WITH (NOLOCK) ON CCRM.CorpIdWebsite = CP.IdWebSite
+			AND CCRM.RegionIdWebsite = @IdWebsite
+		LEFT JOIN @RegionAccountHierarchy AH ON AH.IdAccountGroup = CP.IdAccountGroup
+		LEFT JOIN RegionAccountsLink RAL WITH (NOLOCK) ON RAL.IdRegion = FS.IdRegion
+		LEFT JOIN Cache_ParentAccounts CPA WITH (NOLOCK) ON RAL.IdAccountGroup = CPA.IdAccountGroup
+			AND RAL.IdAccount = CPA.IdAccount
 		WHERE (
-				FP.IdAccount = @IdAccount
-				OR FP.IdAccount = 0
-				OR FP.AccountHierarchy LIKE @AccountHierarchy + '%'
-				OR (
-					FP.IdAgent = ''
-					AND TP.ShareAdminFiles = 1
-					AND @AccountHierarchy LIKE FP.AccountHierarchy + '%'
-					)
-				OR (
-					ISNULL(@Idagent, '') = ''
-					AND ISNULL(FP.IdAgent, '') <> ''
-					AND (
-						@AccountHierarchy LIKE FP.AccountHierarchy + '%'
-						OR FP.AccountHierarchy LIKE @AccountHierarchy + '%'
+				(
+					FP.IdAgent = ISNULL(@IdAgent, '')
+					OR IsShared = 1
+					OR (
+						b.IdAppUser = @IdAppUser
+						AND @DefaultContext = 1
 						)
-					AND FP.Active = 'Y'
+					OR (
+						FP.IdFile = FS.IdFile
+						OR FP.IdParentFile = FS.IdFile
+						)
 					)
-				OR (
-					ISNULL(FP.IsSharedWithAgents, 0) = 1
-					AND FP.IdAccountGroup = @IdAccountGroup
-					AND ISNULL(@IdAgent, '') <> ''
-					)
-				)
-			AND FP.IdAccountGroup = @IdAccountGroup
-			AND (
-				FP.IdAgent = ''
-				AND TP.ShareAdminFiles = 1
+				AND FP.IdAccountGroup = @IdAccountGroup
 				AND (
-					ISNULL(@tag, '') <> 'template_studio'
-					OR TP.ShareAdminTemplateStudioFiles = 1
-					)
-				AND (
-					ISNULL(@tag, '') <> 'Charts'
-					OR TP.ShareAdminChartFiles = 1
-					)
-				AND (
-					ISNULL(@tag, '') <> 'agent_headshot'
-					OR TP.ShareAgentHeadShots = 1
-					)
-				OR (
-					FP.IdAgent = ISNULL(@IdAgent, FP.IdAgent)
-					AND ISNULL(FP.IsSharedWithAgents, 0) <> 1
-					)
-				OR (
-					ISNULL(@tag, '') = 'Company'
-					AND TP.ShareCompanyTagFiles = 1
-					)
-				OR (
-					ISNULL(FP.IsSharedWithAgents, 0) = 1
-					AND ISNULL(@IdAgent, '') <> ''
+					FP.IdAccount = @IdAccount
+					OR FP.IdAccount = 0
+					OR FP.AccountHierarchy LIKE @AccountHierarchy + '%'
+					OR (
+						@AccountHierarchy LIKE FP.AccountHierarchy + '%'
+						AND IsShared = 1
+						)
+					OR (
+						1 = CASE 
+							WHEN ISNULL(FS.IdAccount, '') <> ''
+								AND ISNULL(FS.IdRole, '') <> ''
+								AND ISNULL(FS.IdRegion, '') <> ''
+								AND FS.IdAccount = @IdAccount
+								AND FS.IdRole = @AccessRole
+								THEN 1
+							WHEN ISNULL(FS.IdAccount, '') <> ''
+								AND ISNULL(FS.IdRole, '') <> ''
+								AND ISNULL(FS.IdRegion, '') = ''
+								AND FS.IdAccount = @IdAccount
+								AND FS.IdRole = @AccessRole
+								THEN 1
+							WHEN ISNULL(FS.IdAccount, '') <> ''
+								AND ISNULL(FS.IdRole, '') = ''
+								AND ISNULL(FS.IdRegion, '') <> ''
+								AND FS.IdAccount = @IdAccount
+								THEN 1
+							WHEN ISNULL(FS.IdAccount, '') = ''
+								AND ISNULL(FS.IdRole, '') <> ''
+								AND ISNULL(FS.IdRegion, '') <> ''
+								AND FS.IdRole = @AccessRole
+								AND @AccountHierarchy LIKE CPA.AccountHierarchy + '%'
+								THEN 1
+							WHEN ISNULL(FS.IdAccount, '') = ''
+								AND ISNULL(FS.IdRole, '') <> ''
+								AND ISNULL(FS.IdRegion, '') = ''
+								AND FS.IdRole = @AccessRole
+								THEN 1
+							WHEN ISNULL(FS.IdAccount, '') <> ''
+								AND ISNULL(FS.IdRole, '') = ''
+								AND ISNULL(FS.IdRegion, '') = ''
+								AND FS.IdAccount = @IdAccount
+								THEN 1
+							WHEN ISNULL(FS.IdAccount, '') = ''
+								AND ISNULL(FS.IdRole, '') = ''
+								AND ISNULL(FS.IdRegion, '') <> ''
+								AND @AccountHierarchy LIKE CPA.AccountHierarchy + '%'
+								THEN 1
+							ELSE 0
+							END
+						)
+					OR (
+						FP.IdAccount = 0
+						AND IsShared = 1
+						OR (
+							b.IdAppUser = @IdAppUser
+							AND @DefaultContext = 1
+							)
+						)
 					)
 				)
 			AND FP.IdFileType IN (
@@ -359,6 +410,14 @@ BEGIN
 					)
 				)
 			AND ISNULL(IdListing, '') = ISNULL(@IdListing, ISNULL(IdListing, ''))
+			AND (
+				CP.ClientIdWebSite = @IdWebsite
+				OR CCRM.RegionIdWebsite IS NOT NULL
+				OR (
+					CP.ClientIdWebSite IS NULL
+					AND FP.IdAccountGroup = 0
+					)
+				)
 			AND (
 				ISNULL(@SearchTerm, '') = ''
 				AND FP.IdParentFile = ISNULL(@IdParentFile, FP.IdParentFile)
@@ -382,7 +441,7 @@ BEGIN
 			SELECT IdFile
 			FROM #SearchFiles
 			WHERE IdParentFile = @IdParentFile
-			
+
 			DELETE
 			FROM #SearchFiles
 			WHERE IdParentFile = @IdParentFile
@@ -417,7 +476,6 @@ BEGIN
 
 			WHILE (@MinId <= @MaxId)
 			BEGIN
-				
 				SET @Parentfile = (
 						SELECT TOP 1 IdParentfile
 						FROM #SearchFiles
@@ -516,18 +574,8 @@ BEGIN
 		WHERE (
 				ISNULL(a.IdAppuserContext, '') = ''
 				OR a.IdAppuserContext NOT IN (
-					SELECT a.IdAppusercontext
-					FROM AppUser_Contexts a
-					INNER JOIN AppUser_Context_Roles b ON a.IdAppUserContext = b.IdAppUserContext
-					INNER JOIN Roles R ON b.IdRole = R.IdRole
-					INNER JOIN RolePermissions c ON R.IdRole = c.IdRole
-					INNER JOIN [Permissions] d ON c.IdPermission = d.IdPermission
-					WHERE R.RoleName IN (
-							'City Realty Consultant'
-							,'City Realty Manager'
-							,'Clearing Center Manager'
-							,'Clearing Center Consultant'
-							)
+					SELECT IdAppUserContext
+					FROM #EteamMemberList
 					)
 				)
 			AND (ISNULL(@SearchTerm, '') = '')
@@ -602,19 +650,12 @@ BEGIN
 			AND cuf.AccessRoles = @AccessRole
 			AND ACR.IdRole = cuf.CreatedBy
 		WHERE FP.Active = 'Y'
-			AND FP.IdAppusercontext IN (
-				SELECT a.IdAppusercontext
-				FROM AppUser_Contexts a
-				INNER JOIN AppUser_Context_Roles b ON a.IdAppUserContext = b.IdAppUserContext
-				INNER JOIN Roles R ON b.IdRole = R.IdRole
-				INNER JOIN RolePermissions c ON R.IdRole = c.IdRole
-				INNER JOIN [Permissions] d ON c.IdPermission = d.IdPermission
-				WHERE R.RoleName IN (
-						'City Realty Consultant'
-						,'City Realty Manager'
-						,'Clearing Center Manager'
-						,'Clearing Center Consultant'
-						)
+			AND (
+				FP.IdAppuserContext = @IdAppUserContext
+				OR FP.IdAppuserContext IN (
+					SELECT IdAppUserContext
+					FROM #EteamMemberList
+					)
 				)
 			AND FP.IdFileType IN (
 				SELECT [Value]
@@ -645,7 +686,7 @@ BEGIN
 			SELECT IdFile
 			FROM #SearchFiles
 			WHERE IdParentFile = @IdParentFile
-			
+
 			DELETE
 			FROM #SearchFiles
 			WHERE IdParentFile = @IdParentFile
@@ -680,7 +721,6 @@ BEGIN
 
 			WHILE (@MinId <= @MaxId)
 			BEGIN
-				
 				SET @Parentfile = (
 						SELECT TOP 1 IdParentfile
 						FROM #SearchFiles
@@ -824,17 +864,9 @@ BEGIN
 		WHERE FP.Active = 'Y'
 			AND (
 				FP.IdAppuserContext = @IdAppUserContext
-				OR FP.IdAppusercontext IN (
-					SELECT a.IdAppusercontext
-					FROM AppUser_Contexts a
-					INNER JOIN AppUser_Context_Roles b ON a.IdAppUserContext = b.IdAppUserContext
-					INNER JOIN Roles R ON b.IdRole = R.IdRole
-					INNER JOIN RolePermissions c ON R.IdRole = c.IdRole
-					INNER JOIN [Permissions] d ON c.IdPermission = d.IdPermission
-					WHERE R.RoleName IN (
-							'City Realty Manager'
-							,'Clearing Center Manager'
-							)
+				OR FP.IdAppuserContext IN (
+					SELECT IdAppUserContext
+					FROM #EteamManagerList
 					)
 				)
 			AND FP.IdFileType IN (
@@ -867,11 +899,11 @@ BEGIN
 			SELECT IdFile
 			FROM #SearchFiles
 			WHERE IdParentFile = @IdParentFile
-			
+
 			DELETE
 			FROM #SearchFiles
 			WHERE IdParentFile = @IdParentFile
-			
+
 			DELETE
 			FROM #SearchFiles
 			WHERE IdParentFile = - 1
@@ -902,7 +934,6 @@ BEGIN
 
 			WHILE (@MinId <= @MaxId)
 			BEGIN
-				
 				SET @Parentfile = (
 						SELECT TOP 1 IdParentfile
 						FROM #SearchFiles
