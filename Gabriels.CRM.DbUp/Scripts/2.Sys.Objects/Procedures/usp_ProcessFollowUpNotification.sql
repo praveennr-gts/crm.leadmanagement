@@ -85,7 +85,7 @@ BEGIN
 				AND Name = 'Your Follow Up List Daily'
 			ORDER BY IdAccountGroup DESC
 		ELSE IF @Type = 'Weekly'
-			SELECT @EmailSubject = Subject
+			SELECT TOP 1 @EmailSubject = Subject
 				,@EmailBody = Body
 				,@Date = CONVERT(DATE, DATEADD(wk, DATEDIFF(wk, 6, GETDATE()), 0))
 			FROM EmailTemplate
@@ -94,7 +94,7 @@ BEGIN
 				AND Name = 'Your Follow Up List Weekly'
 			ORDER BY IdAccountGroup DESC
 		ELSE
-			SELECT @EmailSubject = Subject
+			SELECT TOP 1 @EmailSubject = Subject
 				,@EmailBody = Body
 				,@Date = CONVERT(DATE, DATEADD(MONTH, DATEDIFF(MONTH, 0, GETDATE()) - 1, 0))
 			FROM EmailTemplate
