@@ -16,10 +16,24 @@ ALTER PROCEDURE [dbo].[usp_CRM_AgentWebsiteMediaCarousel_DeleteSlide]
 	@IdSlide INT
 AS
 BEGIN
+	DECLARE @DeletedType NVARCHAR(300)
+
+	SET @DeletedType = (
+			SELECT TOP 1 [Type]
+			FROM AgentWebsiteMediaCarousel_Slides
+			WHERE IdAppuser = @IdAppUser
+				AND IdSlide = @IdSlide
+			)
+
 	DELETE
 	FROM AgentWebsiteMediaCarousel_Slides
 	WHERE IdAppuser = @IdAppUser
 		AND IdSlide = @IdSlide
+
+	IF NOT ISNULL(@DeletedType, '') = ''
+	BEGIN
+		EXEC [usp_CRM_Sorting_SlidesOrderNo] @IdAppUser = @IdAppUser, @Type = @DeletedType
+	END	
 END
 GO
 

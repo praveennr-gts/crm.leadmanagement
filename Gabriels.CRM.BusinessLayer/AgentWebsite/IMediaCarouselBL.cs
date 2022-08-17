@@ -11,7 +11,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		Task<bool> SlidesActivationSync(int idAppUser, int? id, bool? all,
 			bool listings, bool neighborhoods, bool custom, bool activate);
 
-		Task<bool> ReorderSlidesSync(int idAppUser, int id, int index);
+		Task<bool> ReorderSlidesSync(int idAppUser, int id, int newOrderNo);
 
 		Task<bool> SetDisplayOptionSync(int idAppUser, string activeMedia,
 			string listing, string neighborhood, string custom);
