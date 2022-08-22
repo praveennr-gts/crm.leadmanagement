@@ -114,7 +114,7 @@ BEGIN
 				OR IdAccount = 0
 				)
 
-		SET @LeadDetails = '<font face="arial" size="2"><br><br>' + '<table border="1" cellspacing = "0">' + '<tr><td><b>Name</b></td><td><b>Status</b></td><td><b>Email</b></td><td><b>Phone</b></td></tr>'
+		SET @LeadDetails = '<font face="arial" size="2">' + '<table border="1" cellspacing = "0" cellpadding = "4" width = "100%">' + '<tr><td><b>Name</b></td><td><b>Status</b></td><td><b>Email</b></td><td><b>Phone</b></td></tr>'
 
 		SELECT @LeadDetails = @LeadDetails + '<tr>' + '<td>' + '<a target="_blank" href="' + @ClientContactDetailsUrl + CONVERT(VARCHAR(20), ISNULL(CONVERT(VARCHAR, IdContact), '')) + '">' + Name + + '</a></td>' + '<td>' + ISNULL(StatusName, '') + '</td>' + '<td>' + ISNULL(Email, 'N/A') + '</td>' + '<td>' + ISNULL(Phone, '') + '</td>' + '</tr>'
 		FROM @FollowUpLeadTVP
