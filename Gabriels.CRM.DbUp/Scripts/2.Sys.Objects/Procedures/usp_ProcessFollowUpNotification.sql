@@ -119,7 +119,7 @@ BEGIN
 		SELECT @LeadDetails = @LeadDetails + '<tr>' + '<td>' + '<a target="_blank" href="' + @ClientContactDetailsUrl + CONVERT(VARCHAR(20), ISNULL(CONVERT(VARCHAR, IdContact), '')) + '">' + Name + + '</a></td>' + '<td>' + ISNULL(StatusName, '') + '</td>' + '<td>' + ISNULL(Email, 'N/A') + '</td>' + '<td>' + ISNULL(Phone, '') + '</td>' + '</tr>'
 		FROM @FollowUpLeadTVP
 
-		SET @EmailSubject = CASE WHEN @IdAccountGroup = 680 THEN @EmailSubject+' ' +CONVERT(VARCHAR,@Date) ELSE REPLACE(@EmailSubject, '{{Date}}', @Date) END
+		SET @EmailSubject = REPLACE(@EmailSubject, '{{Date}}', @Date)
 		SET @EmailBody = REPLACE(REPLACE(REPLACE(REPLACE(@EmailBody, '{{AgentName}}', @AgentName), '{{Number}}', CONVERT(VARCHAR, @LeadCount)), '{{LeadDetails}}', @LeadDetails), '{{TemplateHeaderLogo}}', @TemplateHeaderLogo)
 	END
 
