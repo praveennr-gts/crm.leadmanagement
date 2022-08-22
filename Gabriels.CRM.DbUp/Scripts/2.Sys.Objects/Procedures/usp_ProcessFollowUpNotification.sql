@@ -83,6 +83,7 @@ BEGIN
 			WHERE ((IdAccountGroup = @IdAccountGroup
 				AND (IdAccount = @IdAccountPrimary OR IdAccount =0)) OR (IdAccountGroup = 0 AND IdAccount =0))
 				AND Name = 'Your Follow Up List Daily'
+				AND Active = 'Y'
 			ORDER BY IdAccountGroup DESC
 		ELSE IF @Type = 'Weekly'
 			SELECT TOP 1 @EmailSubject = Subject
@@ -92,6 +93,7 @@ BEGIN
 			WHERE ((IdAccountGroup = @IdAccountGroup
 				AND (IdAccount = @IdAccountPrimary OR IdAccount =0)) OR (IdAccountGroup = 0 AND IdAccount =0))
 				AND Name = 'Your Follow Up List Weekly'
+				AND Active = 'Y'
 			ORDER BY IdAccountGroup DESC
 		ELSE
 			SELECT TOP 1 @EmailSubject = Subject
@@ -101,6 +103,7 @@ BEGIN
 			WHERE ((IdAccountGroup = @IdAccountGroup
 				AND (IdAccount = @IdAccountPrimary OR IdAccount =0)) OR (IdAccountGroup = 0 AND IdAccount =0))
 				AND Name = 'Your Follow Up List Monthly'
+				AND Active = 'Y'
 			ORDER BY IdAccountGroup DESC
 
 		SELECT @LeadCount = COUNT(*)
@@ -119,24 +122,32 @@ BEGIN
 		SELECT @LeadDetails = @LeadDetails + '<tr>' + '<td>' + '<a target="_blank" href="' + @ClientContactDetailsUrl + CONVERT(VARCHAR(20), ISNULL(CONVERT(VARCHAR, IdContact), '')) + '">' + Name + + '</a></td>' + '<td>' + ISNULL(StatusName, '') + '</td>' + '<td>' + ISNULL(Email, 'N/A') + '</td>' + '<td>' + ISNULL(Phone, '') + '</td>' + '</tr>'
 		FROM @FollowUpLeadTVP
 
-		SET @EmailSubject = REPLACE(@EmailSubject, '{{Date}}', @Date)
+		SET @EmailSubject = CASE WHEN @IdAccountGroup = 680 THEN @EmailSubject+' '+CONVERT(VARCHAR, @Date)  ELSE REPLACE(@EmailSubject, '{{Date}}', @Date) END
 		SET @EmailBody = REPLACE(REPLACE(REPLACE(REPLACE(@EmailBody, '{{AgentName}}', @AgentName), '{{Number}}', CONVERT(VARCHAR, @LeadCount)), '{{LeadDetails}}', @LeadDetails), '{{TemplateHeaderLogo}}', @TemplateHeaderLogo)
 	END
 
-
+	
 	--Disabling Followup  Email and SMS for all clients except cityhome
 	IF @IdAccountGroup = 680
 	BEGIN
-	SET @FollowUpEmail= 1
-	SET @FollowUpSMS= 1
+		SET @FollowUpEmail = CASE 
+				WHEN @FollowUpEmail = 1
+					THEN 1
+				ELSE 0
+				END
+		SET @FollowUpSMS = CASE 
+				WHEN @FollowUpSMS = 1
+					THEN 1
+				ELSE 0
+				END
 	END
-	ELSE 
+	ELSE
 	BEGIN
-	SET @FollowUpEmail= 0
-	SET @FollowUpSMS= 0
+		SET @FollowUpEmail = 0
+		SET @FollowUpSMS = 0
 	END
-
-	IF @IdAccountGroup = 680
+	
+IF @IdAccountGroup = 680 AND @FollowUpEmail = 1
 BEGIN
 	
 	DROP TABLE 
