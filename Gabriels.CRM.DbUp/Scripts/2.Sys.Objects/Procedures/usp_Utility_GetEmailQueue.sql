@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_Utility_GetEmailQueue] @NoOfRecords INT = 400
+CREATE	OR ALTER PROCEDURE [dbo].[usp_Utility_GetEmailQueue] @NoOfRecords INT = 400
 	,@IdClient INT = 0
 AS
 BEGIN
@@ -38,6 +35,7 @@ BEGIN
 		,IsEmailSESVerfied
 	FROM ' + @TableName + ' WHERE RequiresReview = 0
 		AND body IS NOT NULL
+		AND ToAddress LIKE ''%@%''
 	ORDER BY CASE WHEN IsPriority = 1 THEN 1 WHEN BCCAddress = ''gtsautoresponder@gmail.com'' THEN 2 ELSE 3 END
 		,IdEmail'
 
