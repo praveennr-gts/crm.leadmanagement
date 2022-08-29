@@ -61,9 +61,7 @@ BEGIN
 		UPDATE Listing_PropertyWebsite
 		SET ProcessStatus = 0
 		WHERE IdListing = @IdListing
-			AND ProcessStatus = - 2
-
-			select @HasFullVelocitySubscription
+			AND ProcessStatus = - 2		
 
 		IF ISNULL(@IdRole, 0) <> 0 AND @HasFullVelocitySubscription <> 1
 		BEGIN
@@ -87,7 +85,7 @@ BEGIN
 		SELECT @IdAppUserContext = IdAppUserContext
 		FROM AppUser_Contexts
 		WHERE IdAppUser = @IdAppUser
-			AND IsDefault = 1
+			AND IsDefault = 1		
 
 		IF @IdPaymentType = 2
 		BEGIN
@@ -111,7 +109,7 @@ BEGIN
 			EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdNotificationType
 				,@Comments = 'Post Purchase Welcome Email - Velocity CRM Notification'
 				,@IdAppUserContext = @IdAppUserContext
-				,@NotificationData = 'the Free Account'
+				,@NotificationData = 'The Free Account'
 		END
 
 		IF @IdPaymentType = 4
@@ -134,15 +132,17 @@ BEGIN
 			EXEC usp_CRM_AddAppUser_UINotification @IdAppUserContext = @IdAppUserContext
 				,@IdUINotificationType = @IdUINotificationType
 		END
-
+					
 			SELECT @IdNotificationType = IdNotificationType
 			FROM NotificationType
-			WHERE [Description] = 'Post Purchase Welcome Email - Velocity CRM Notification'
+			WHERE [Description] = 'Velocity CRM Welcome'
+
 
 			EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdNotificationType
-				,@Comments = 'Post Purchase Welcome Email - Velocity CRM Notification'
+				,@Comments = @StripeSessionId
 				,@IdAppUserContext = @IdAppUserContext
-				,@NotificationData = 'Velocity CRM'
+				,@NotificationData = 'Velocity CRM WelCome'
+			
 		END
 
 		IF @IdPaymentType = 3

@@ -235,14 +235,6 @@ namespace LeadManagement.ajax
 							leadTypesFromConfig = (await ConfigurationBL.GetLeadTypesAsync(
 							currentUser.CurrentContext.IdAccountGroup, currentUser.CurrentContext.IdAccount)).ToList();
 						}
-						var leadTypesKvp = leadTypesFromConfig.Select(t => new KeyValuePair<string, int>(t.Name, t.IdLeadType)).ToList();
-							
-						// gets the values for lead type
-						var leadTypes = leadTypesKvp.Select(leadType => new
-						{
-							IdLeadType = leadType.Value,
-							Name = leadType.Key
-						});
 
 						// get the values for contact types
 						var contactTypeGroups = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>();
@@ -250,7 +242,6 @@ namespace LeadManagement.ajax
 						{
 							contactTypeGroups = (await ContactsBL.GetContactTypesAsync(currentUser.Website.IdWebsite)).ToList();
 						}
-
 
 						return new ProcessActionResult
 						{
@@ -261,14 +252,20 @@ namespace LeadManagement.ajax
 								{
 									item.Name,
 									IdStatusGroup = item.IdContactStatus,
+									item.Key,
 									item.NumberOfContacts
 								}),
 								tagGroups = contactTags.Where(c => !c.IsPredefined).ToArray(),
 								predefinedTagGroups = contactTags.Where(c => c.IsPredefined).ToArray(),
-								leadtypegroups = leadTypes,
+								leadtypegroups = leadTypesFromConfig.Select(item => new
+								{
+									item.Name,
+									item.IdLeadType,
+									item.Key
+								}),
 								contactTypeGroups = contactTypeGroups.Select(contactType => new
 								{
-									contactType.Name, contactType.IdContactType
+									contactType.Name, contactType.IdContactType, contactType.Key
 								})
 							}
 						};
