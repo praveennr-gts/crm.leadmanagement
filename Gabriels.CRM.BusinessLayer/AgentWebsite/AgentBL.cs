@@ -1,0 +1,31 @@
+﻿using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
+using System.Threading.Tasks;
+
+namespace Gabriels.CRM.BusinessLayer.AgentWebsite
+{
+	public class AgentBL : BaseBL, IAgentBL
+	{
+		private readonly IAgentDAL _agentDAL;
+		private readonly IApplicationUserProvider _applicationUserProvider;
+
+		public AgentBL(IAgentDAL agentDAL, IApplicationUserProvider applicationUserProvider)
+		{
+			_agentDAL = agentDAL;
+			_applicationUserProvider = applicationUserProvider;
+		}
+
+		public async Task<string> GetDomainNameAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _agentDAL.GetDomainNameAsync(user.IdAppUser);
+		}
+
+		public async Task<bool> SetDomainNameAsync(string domainName)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _agentDAL.SetDomainNameAsync(user.IdAppUser, domainName);
+		}
+	}
+}
