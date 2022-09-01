@@ -233,6 +233,7 @@ namespace Gabriels.CRM.DataAccessLayer
 
 			// Agent Website - Media Carousel
 			builder.RegisterType<MediaCarouselDAL>().As<IMediaCarouselDAL>();
+			builder.RegisterType<ContentManagementDAL>().As<IContentManagementDAL>();
 		}
 	}
 }

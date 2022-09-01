@@ -259,6 +259,7 @@ namespace Gabriels.CRM.BusinessLayer
 
 			// Agent Website - Media Carousel
 			builder.RegisterType<MediaCarouselBL>().As<IMediaCarouselBL>();
+			builder.RegisterType<ContentManagementBL>().As<IContentManagementBL>();
 		}
 	}
 }

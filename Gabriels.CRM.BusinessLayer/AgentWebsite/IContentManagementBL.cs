@@ -1,12 +1,21 @@
-﻿using System;
+﻿using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
-	interface IContentManagementBL
+	public interface IContentManagementBL
 	{
+		Task<IEnumerable<Section>> GetContentSectionsAsync(int idAppUser);
+
+		Task<bool> SetContentSectionStatusAsync(int idAppUser, int id, bool active);
+
+		Task<IEnumerable<Tile>> GetContentCustomTilesAsync(int idAppUser);
+
+		Task<bool> SetContentCustomTilesAsync(int idAppUser, List<Tile> tiles);
+		
+		Task<IEnumerable<Widget>> GetContentPropertyWidgetsAsync(int idAppUser);
+
+		Task<bool> SetContentPropertyWidgets(int idAppUser, List<Widget> widgets);
 	}
 }
