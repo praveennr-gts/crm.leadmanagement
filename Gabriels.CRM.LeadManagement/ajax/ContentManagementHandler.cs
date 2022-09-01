@@ -11,7 +11,7 @@ using System.Web.SessionState;
 namespace Gabriels.CRM.LeadManagement.ajax
 {
 	/// <summary>
-	/// Summary description for MediaCarouselHandler
+	/// Summary description for ContentManagementHandler
 	/// </summary>
 	public class ContentManagementHandler : AjaxHandler, IReadOnlySessionState
 	{
