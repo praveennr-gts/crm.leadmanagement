@@ -1,0 +1,20 @@
+﻿using System;
+using System.Threading.Tasks;
+
+namespace Gabriels.CRM.BusinessLayer.AgentWebsite
+{
+	public interface IStyleManagementBL
+	{
+		string[] GetFontOptions();
+
+		string[] GetPresets();
+
+		Task<string> GetColorSet(int idAppUser);
+
+		Task<bool> SetColorSet(int idAppUser, string colorSet);
+
+		Task<Tuple<string, string>> GetFonts(int idAppUser);
+
+		Task<bool> SetFonts(int idAppUser, string primaryFont, string secondaryFont);
+	}
+}
