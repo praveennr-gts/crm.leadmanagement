@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] --@Email='1234@gmail.com',@UTCOffsetMinutes=-360
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] --@Email='1234@gmail.com',@UTCOffsetMinutes=-360
 	@Email VARCHAR(500) = NULL
 	,@Password VARCHAR(500) = NULL
 	,@AuthenticationToken VARCHAR(500) = NULL
@@ -95,8 +95,8 @@ CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] --@Email='1234@gmail.com
 	,@Testimonials TestimonialTVP READONLY
 	,@Press PressTVP READONLY
 	,@ServiceAreas ServiceAreaTVP READONLY
-	,@IdWebsite INT
-
+	,@IdWebsite INT = NULL
+	,@IsUpdateProfile BIT = 0
 AS
 BEGIN
 	DECLARE @IdAppUser INT
@@ -110,17 +110,32 @@ BEGIN
 		,@IdAppUserContext INT
 		,@IdUINotificationType IntTVP
 
-	SELECT @IdAppUser = IdAppUser
-		,@AuthenticationToken = AuthenticationToken
-		,@ContactEmail = ContactEmail
-		,@ExistingIsEmailSESVerfied = IsEmailSESVerfied
-	FROM vw_AppUser_AppUserContexts a
-	INNER JOIN Cache_ParentAccounts cp
-	ON a.IdAccountGroup = cp.IdAccountGroup AND a.IdAccount = cp.IdAccount
-	WHERE (cp.IdWebsite = @IdWebsite OR ISNULL(@IdWebsite,0) = 0)
-		AND DefaultContext = 1
-		AND (Email = @Email
-		OR AuthenticationToken = @AuthenticationToken)
+	IF ISNULL(@AuthenticationToken, '') <> ''
+	BEGIN
+		SELECT @IdAppUser = IdAppUser
+			,@AuthenticationToken = AuthenticationToken
+			,@ContactEmail = ContactEmail
+			,@ExistingIsEmailSESVerfied = IsEmailSESVerfied
+		FROM vw_AppUser_AppUserContexts
+		WHERE DefaultContext = 1
+			AND AuthenticationToken = @AuthenticationToken
+	END
+	ELSE
+	BEGIN
+		SELECT @IdAppUser = IdAppUser
+			,@AuthenticationToken = AuthenticationToken
+			,@ContactEmail = ContactEmail
+			,@ExistingIsEmailSESVerfied = IsEmailSESVerfied
+		FROM vw_AppUser_AppUserContexts a
+		INNER JOIN Cache_ParentAccounts cp ON a.IdAccountGroup = cp.IdAccountGroup
+			AND a.IdAccount = cp.IdAccount
+		WHERE (
+				cp.IdWebsite = @IdWebsite
+				OR ISNULL(@IdWebsite, 0) = 0
+				)
+			AND DefaultContext = 1
+			AND Email = @Email
+	END
 
 	SELECT @EnableGoogleEmailSync = ISNULL(a.EnableGoogleEmailSync, 0)
 		,@IdAccountGroup = c.IdAccountGroup
@@ -185,21 +200,25 @@ BEGIN
 				SET @ExistingSESVerifiedEmail = @ContactEmail
 		END
 	END
-			
-	IF @IdAccountGroup = 680	
-		AND @RecordType = 2	
-		AND EXISTS (SELECT TOP 1 1 	
-					FROM NotificationType	
-					WHERE [Description] = 'AgentProfileUpdated')
-	BEGIN	
-		DECLARE @UpdateAgentProfileIdNotificationType INT	
-		SELECT @UpdateAgentProfileIdNotificationType = IdNotificationType	
-		FROM NotificationType	
-		WHERE [Description] = 'AgentProfileUpdated'	
-		EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @UpdateAgentProfileIdNotificationType	
-			,@Comments = 'Updated Agent Profile'	
-			,@IdAppUserContext = @IdAppUserContext	
-			,@NotificationData = 'The Free Account'	
+
+	IF @IdAccountGroup = 680
+		AND @RecordType = 2
+		AND EXISTS (
+			SELECT TOP 1 1
+			FROM NotificationType
+			WHERE [Description] = 'AgentProfileUpdated'
+			)
+	BEGIN
+		DECLARE @UpdateAgentProfileIdNotificationType INT
+
+		SELECT @UpdateAgentProfileIdNotificationType = IdNotificationType
+		FROM NotificationType
+		WHERE [Description] = 'AgentProfileUpdated'
+
+		EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @UpdateAgentProfileIdNotificationType
+			,@Comments = 'Updated Agent Profile'
+			,@IdAppUserContext = @IdAppUserContext
+			,@NotificationData = 'The Free Account'
 	END
 
 	UPDATE dbo.AppUser
@@ -276,111 +295,114 @@ BEGIN
 			,@Zip
 	END
 
-	IF EXISTS (
-			SELECT 1
+	IF @IsUpdateProfile = 1
+	BEGIN
+		IF EXISTS (
+				SELECT 1
+				FROM AppUser_ProfileVideo
+				WHERE IdAppUser = @IdAppUser
+				)
+		BEGIN
+			DELETE
 			FROM AppUser_ProfileVideo
 			WHERE IdAppUser = @IdAppUser
+		END
+
+		INSERT INTO AppUser_ProfileVideo (
+			IdAppUser
+			,[IdLanguage]
+			,[Title]
+			,[PreviewImage]
+			,[VideoUrl]
 			)
-	BEGIN
-		DELETE
-		FROM AppUser_ProfileVideo
-		WHERE IdAppUser = @IdAppUser
-	END
+		SELECT @IdAppUser
+			,[IdLanguage]
+			,[Title]
+			,[PreviewImage]
+			,[VideoUrl]
+		FROM @ProfileVideos
 
-	INSERT INTO AppUser_ProfileVideo (
-		IdAppUser
-		,[IdLanguage]
-		,[Title]
-		,[PreviewImage]
-		,[VideoUrl]
-		)
-	SELECT @IdAppUser
-		,[IdLanguage]
-		,[Title]
-		,[PreviewImage]
-		,[VideoUrl]
-	FROM @ProfileVideos
-
-	IF EXISTS (
-			SELECT TOP 1 1
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM AppUser_Testimonials
+				WHERE IdAppUser = @IdAppUser
+				)
+		BEGIN
+			DELETE
 			FROM AppUser_Testimonials
 			WHERE IdAppUser = @IdAppUser
+		END
+
+		INSERT INTO AppUser_Testimonials (
+			IdAppuser
+			,[Name]
+			,DateCreated
+			,[Comment]
+			,[Id]
 			)
-	BEGIN
-		DELETE
-		FROM AppUser_Testimonials
-		WHERE IdAppUser = @IdAppUser
-	END
+		SELECT @IdAppUser
+			,[Name]
+			,DateCreated
+			,[Comment]
+			,[Id]
+		FROM @Testimonials
 
-	INSERT INTO AppUser_Testimonials (
-		IdAppuser
-		,[Name]
-		,DateCreated
-		,[Comment]
-		,[Id]
-		)
-	SELECT @IdAppUser
-		,[Name]
-		,DateCreated
-		,[Comment]
-		,[Id]
-	FROM @Testimonials
-
-	IF EXISTS (
-			SELECT TOP 1 1
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM AppUser_Press
+				WHERE IdAppUser = @IdAppUser
+				)
+		BEGIN
+			DELETE
 			FROM AppUser_Press
 			WHERE IdAppUser = @IdAppUser
+		END
+
+		INSERT INTO AppUser_Press (
+			IdAppuser
+			,Title
+			,[Image]
+			,[Description]
+			,[Source]
+			,[Url]
+			,[DateCreated]
+			,[Id]
 			)
-	BEGIN
-		DELETE
-		FROM AppUser_Press
-		WHERE IdAppUser = @IdAppUser
-	END
+		SELECT @IdAppuser
+			,Title
+			,[Image]
+			,[Description]
+			,[Source]
+			,[Url]
+			,[DateCreated]
+			,[Id]
+		FROM @Press
 
-	INSERT INTO AppUser_Press (
-		IdAppuser
-		,Title
-		,[Image]
-		,[Description]
-		,[Source]
-		,[Url]
-		,[DateCreated]
-		,[Id]
-		)
-	SELECT @IdAppuser
-		,Title
-		,[Image]
-		,[Description]
-		,[Source]
-		,[Url]
-		,[DateCreated]
-		,[Id]
-	FROM @Press
-
-	IF EXISTS (
-			SELECT TOP 1 1
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM AppUser_ServiceAreas
+				WHERE IdAppUser = @IdAppUser
+				)
+		BEGIN
+			DELETE
 			FROM AppUser_ServiceAreas
 			WHERE IdAppUser = @IdAppUser
-			)
-	BEGIN
-		DELETE
-		FROM AppUser_ServiceAreas
-		WHERE IdAppUser = @IdAppUser
-	END
+		END
 
-	INSERT INTO AppUser_ServiceAreas (
-		IdAppuser
-		,[Priority]
-		,[IdRegion]
-		,[IdRegionsFull]
-		,[Location]
-		)
-	SELECT @IdAppuser
-		,[Priority]
-		,[IdRegion]
-		,[IdRegionsFull]
-		,[Location]
-	FROM @ServiceAreas
+		INSERT INTO AppUser_ServiceAreas (
+			IdAppuser
+			,[Priority]
+			,[IdRegion]
+			,[IdRegionsFull]
+			,[Location]
+			)
+		SELECT @IdAppuser
+			,[Priority]
+			,[IdRegion]
+			,[IdRegionsFull]
+			,[Location]
+		FROM @ServiceAreas
+	END
 
 	IF ISNULL(@ProfileImageUrl, '') <> ''
 	BEGIN
