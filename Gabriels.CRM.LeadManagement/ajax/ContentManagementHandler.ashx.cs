@@ -20,7 +20,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 		private const string GetContentCustomTiles = "getContentCustomTiles";
 		private const string SetContentCustomTiles = "setContentCustomTiles";
-		
+
 		private const string GetContentPropertyWidgets = "getContentPropertyWidgets";
 		private const string SetContentPropertyWidgets = "setContentPropertyWidgets";
 
@@ -77,7 +77,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var id = ActionParameters.GetInt("Id");
 					var active = ActionParameters.GetBool("active");
-						
+
 					var response = await ContentManagementBL.SetContentSectionStatusAsync(user.IdAppUser, id, active);
 					return new ProcessActionResult
 					{
@@ -132,7 +132,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var tiles = (List<Tile>)LeadManagementHelper.Deserialize(
 						ActionParameters.GetString("Tiles", "[]"), typeof(List<Tile>)) ?? new List<Tile>();
-						
+
 					var response = await ContentManagementBL.SetContentCustomTilesAsync(user.IdAppUser, tiles);
 					return new ProcessActionResult
 					{
@@ -170,7 +170,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							? string.Empty
 							: "Content property widgets retrieval was not successful. Please try again or contact support."
 					};
-					}
+				}
 
 				/*
 				 *	request:
@@ -204,12 +204,13 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							? string.Empty
 							: "Content property widgets couldn't be set correctly. Please try again or contact support."
 					};
-					}
+				}
 
 				case UpdateProfile:
 				/*
 				 * This shouldn't be implemented and we should use the same one we have for My Profile - if possible!
 				 */
+
 				default:
 				{
 					throw new Exception($"Action implementation is missing for {action}.");
