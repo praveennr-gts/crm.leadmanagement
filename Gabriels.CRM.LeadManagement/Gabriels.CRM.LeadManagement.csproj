@@ -123,6 +123,7 @@
     <Compile Include="ajax\CampaignHandler.ashx.cs">
       <DependentUpon>CampaignHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\ContentManagementHandler.cs" />
     <Compile Include="ajax\CustomerServiceHandler.ashx.cs">
       <DependentUpon>CustomerServiceHandler.ashx</DependentUpon>
     </Compile>
