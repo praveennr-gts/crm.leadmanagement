@@ -162,6 +162,9 @@
     <Compile Include="ajax\MobileHandler.ashx.cs">
       <DependentUpon>MobileHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\NavigationManagementHandler.ashx.cs">
+      <DependentUpon>NavigationManagementHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\StyleManagementHandler.ashx.cs">
       <DependentUpon>StyleManagementHandler.ashx</DependentUpon>
     </Compile>
@@ -379,6 +382,7 @@
     <Content Include="ajax\MediaCarouselHandler.ashx" />
     <Content Include="ajax\StyleManagementHandler.ashx" />
     <Content Include="ajax\ContentManagementHandler.ashx" />
+    <Content Include="ajax\NavigationManagementHandler.ashx" />
     <None Include="Properties\PublishProfiles\Local Export.pubxml" />
     <None Include="Properties\PublishProfiles\Local File System.pubxml" />
     <Content Include="ServiceProxy.ashx" />
