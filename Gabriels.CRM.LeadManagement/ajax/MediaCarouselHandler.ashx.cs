@@ -198,7 +198,22 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var neighborhood = ActionParameters.GetString("neighborhood");
 					var custom = ActionParameters.GetString("custom");
 
-					var response = await MediaCarouselBL.SetDisplayOptionAsync(user.IdAppUser, activeMedia, listing, neighborhood, custom);
+					var autoActivate = ActionParameters.GetBoolOrNull("AutoActivate") ?? true;
+					var autoUpdateListings = ActionParameters.GetBoolOrNull("AutoUpdateListings") ?? true;
+					var useMediaInRandomOrder = ActionParameters.GetBoolOrNull("useMediaInRandomOrder") ?? false;
+
+					var displayOption = new DisplayOption
+					{
+						ActiveMedia = activeMedia,
+						Listing = listing,
+						Neighborhood = neighborhood,
+						Custom = custom,
+						AutoActivate = autoActivate,
+						AutoUpdateListings = autoUpdateListings,
+						UseMediaInRandomOrder = useMediaInRandomOrder
+					};
+
+					var response = await MediaCarouselBL.SetDisplayOptionAsync(user.IdAppUser, displayOption);
 					return new ProcessActionResult
 					{
 						Status = response,

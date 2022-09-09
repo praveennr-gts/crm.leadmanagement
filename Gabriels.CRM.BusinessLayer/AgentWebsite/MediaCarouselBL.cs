@@ -102,11 +102,10 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return await SaveSlidesAsync(idAppUser, orderedSlides.ToList());
 		}
 
-		public async Task<bool> SetDisplayOptionAsync(int idAppUser, string activeMedia, 
-			string listing, string neighborhood, string custom)
+		public async Task<bool> SetDisplayOptionAsync(int idAppUser, DisplayOption displayOption)
 		{
-			return await _mediaCarouselDAL.SetDisplayOptionAsync(idAppUser, activeMedia, 
-				       listing, neighborhood, custom) > 0;
+			var displayOptionInfo = Mapper.Map<DisplayOptionInfo>(displayOption);
+			return await _mediaCarouselDAL.SetDisplayOptionAsync(idAppUser, displayOptionInfo) > 0;
 		}
 
 		public async Task<DisplayOption> GetDisplayOptionAsync(int idAppUser)

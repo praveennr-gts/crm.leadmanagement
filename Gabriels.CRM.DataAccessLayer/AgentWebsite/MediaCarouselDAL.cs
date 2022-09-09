@@ -77,16 +77,18 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<int> SetDisplayOptionAsync(int idAppUser, string activeMedia, 
-			string listing, string neighborhood, string custom)
+		public async Task<int> SetDisplayOptionAsync(int idAppUser, DisplayOptionInfo displayOptionInfo)
 		{
 			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SetDisplayOption", new
 			{
 				IdAppUser = idAppUser,
-				ActiveMedia = activeMedia,
-				Listing = listing,
-				Neighborhood = neighborhood,
-				Custom = custom
+				displayOptionInfo.ActiveMedia,
+				displayOptionInfo.Listing,
+				displayOptionInfo.Neighborhood,
+				displayOptionInfo.Custom,
+				displayOptionInfo.AutoActivate,
+				displayOptionInfo.AutoUpdateListings,
+				displayOptionInfo.UseMediaInRandomOrder,
 			});
 		}
 
