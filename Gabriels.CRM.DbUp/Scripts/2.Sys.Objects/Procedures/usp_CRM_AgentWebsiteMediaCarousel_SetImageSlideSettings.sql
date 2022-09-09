@@ -23,7 +23,6 @@ BEGIN
 			SELECT MAX(OrderNo)
 			FROM AgentWebsiteMediaCarousel_Slides
 			WHERE IdAppuser = @IdAppUser
-				AND [Type] = 'custom'
 			)
 
 	IF ISNULL(@MaxOrderNo, '') = ''
@@ -37,7 +36,6 @@ BEGIN
 				SELECT TOP 1 1
 				FROM AgentWebsiteMediaCarousel_Slides
 				WHERE IdAppuser = @IdAppUser
-					AND [Type] = 'custom'
 					AND OrderNo = @OrderNo
 				)
 			)
@@ -54,7 +52,6 @@ BEGIN
 			FROM AgentWebsiteMediaCarousel_Slides
 			WHERE IdAppuser = @IdAppUser
 				AND IdSlide = @IdSlide
-				AND [Type] = 'custom'
 				AND Active = 'Y'
 			)
 	BEGIN
@@ -65,7 +62,6 @@ BEGIN
 			,[OrderNo] = ISNULL(@NewOrderNo, OrderNo)
 		WHERE IdAppuser = @IdAppUser
 			AND IdSlide = @IdSlide
-			AND [Type] = 'custom'
 			AND Active = 'Y'
 	END
 	ELSE
@@ -93,7 +89,6 @@ BEGIN
 	END
 
 	EXEC [usp_CRM_Sorting_SlidesOrderNo] @IdAppUser = @IdAppUser
-		,@Type = 'custom'
 END
 GO
 
