@@ -28,9 +28,9 @@ BEGIN
 			,Listing = ISNULL(@Listing, '')
 			,Neighborhood = ISNULL(@Neighborhood, '')
 			,[Custom] = ISNULL(@Custom, '')
-			,AutoActivate = ISNULL(@AutoActivate, '')
-			,AutoUpdateListings = ISNULL(@AutoUpdateListings, '')
-			,UseMediaInRandomOrder = ISNULL(@UseMediaInRandomOrder, '')
+			,AutoActivate = @AutoActivate
+			,AutoUpdateListings = @AutoUpdateListings
+			,UseMediaInRandomOrder = @UseMediaInRandomOrder
 		WHERE IdAppuser = @IdAppUser
 	END
 	ELSE
@@ -50,9 +50,9 @@ BEGIN
 			,ISNULL(@Listing, '')
 			,ISNULL(@Neighborhood, '')
 			,ISNULL(@Custom, '')
-			,ISNULL(@AutoActivate, '')
-			,ISNULL(@AutoUpdateListings, '')
-			,ISNULL(@UseMediaInRandomOrder, '')
+			,@AutoActivate
+			,@AutoUpdateListings
+			,@UseMediaInRandomOrder
 	END
 END
 GO
