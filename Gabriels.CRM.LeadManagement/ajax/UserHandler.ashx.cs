@@ -875,9 +875,10 @@ namespace LeadManagement.ajax
 						idNotificationPreference: ActionParameters.GetString("IdNotificationPreference"),
 						linkedInUrl: ActionParameters.GetString("linkedinurl"),
 						realtorProfileUrl: ActionParameters.GetString("RealtorProfileUrl"),
-						googleSyncEnabled: ActionParameters.GetBoolOrNull("googleSyncEnabled") ?? false,
-						exchangeSyncEnabled: ActionParameters.GetBoolOrNull("exchangeSyncEnabled") ?? false,
-						exchangeServerSyncEnabled: ActionParameters.GetBoolOrNull("exchangeServerSyncEnabled") ?? false,
+						authenticationToken: ApplicationUserProvider.GetApplicationUser().Token,
+						googleSyncEnabled: ActionParameters.GetBoolOrNull("googleSyncEnabled"),
+						exchangeSyncEnabled: ActionParameters.GetBoolOrNull("exchangeSyncEnabled"),
+						exchangeServerSyncEnabled: ActionParameters.GetBoolOrNull("exchangeServerSyncEnabled"),
 						exchangeServerEmail: ActionParameters.GetString("exchangeServerEmail"),
 						exchangeServerLogin: ActionParameters.GetString("exchangeServerLogin"),
 						exchangeServerPassword: ActionParameters.GetString("exchangeServerPassword"),
@@ -925,7 +926,8 @@ namespace LeadManagement.ajax
 						youtubeUrl: ActionParameters.GetString("YoutubeUrl"),
 						vimeoUrl: ActionParameters.GetString("VimeoUrl"),
 						pinterestUrl: ActionParameters.GetString("PinterestUrl"),
-						utcOffsetMinutes: ActionParameters.GetIntOrNull("UTCOffsetMinutes"));
+						utcOffsetMinutes: ActionParameters.GetIntOrNull("UTCOffsetMinutes"),
+						isUpdateProfile: true);
 
 					var message = "Error Updating Profile";
 					if (status)

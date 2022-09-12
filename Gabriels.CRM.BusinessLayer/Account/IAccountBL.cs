@@ -53,11 +53,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			bool followUpSMS = false, bool followUpEmail = false, bool followUpCalendar = false,
 			bool includeMyListingInDailyQuickLook = false, bool authorizeLogInAs = false,
 			string googleSyncEnabledStartDate = null, bool? exchangeAutoSyncEnabled = null,
-			string agentTitle = "", string agentLogo = "", string bio = "", string address1 = "", string address2 = "",
-			string country = "", string state = "", string city = "", string neighborhood = "", string zip = "",
-			string secondaryEmail = "", IList<ProfileVideo> videos = null, IList<ServiceArea> serviceAreas = null, 
-			IList<Testimonial> testimonials = null, IList<Press> press = null, string youtubeUrl = "",
-			string vimeoUrl = "", string pinterestUrl = "", int? utcOffsetMinutes = null);
+			string agentTitle = null, string agentLogo = null, string bio = null, string address1 = null, string address2 = null,
+			string country = null, string state = null, string city = null, string neighborhood = null, string zip = null,
+			string secondaryEmail = null, IList<ProfileVideo> videos = null, IList<ServiceArea> serviceAreas = null, 
+			IList<Testimonial> testimonials = null, IList<Press> press = null, string youtubeUrl = null,
+			string vimeoUrl = null, string pinterestUrl = null, int? utcOffsetMinutes = null, int? idWebsite = null, bool isUpdateProfile = false);
 
 		Task<bool> SetHelpVisibility(bool confluenceHelpEnabled);
 

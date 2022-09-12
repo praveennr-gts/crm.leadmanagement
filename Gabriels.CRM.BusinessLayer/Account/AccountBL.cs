@@ -223,10 +223,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			bool followUpSms = false, bool followUpEmail = false, bool followUpCalendar = false,
 			bool includeMyListingInDailyQuickLook = false, bool authorizeLogInAs = false,
 			string googleSyncEnabledStartDate = null, bool? exchangeAutoSyncEnabled = null,
-			string agentTitle = "", string agentLogo = "", string bio = "", string address1 = "", string address2 = "",
-			string country = "", string state = "", string city = "", string neighborhood = "", string zip = "",
-			string secondaryEmail = "", IList<ProfileVideo> videos = null, IList<ServiceArea> serviceAreas = null, IList<Testimonial> testimonials = null, 
-			IList<Press> press = null, string youtubeUrl = "", string vimeoUrl = "", string pinterestUrl = "", int? utcOffsetMinutes = null)
+			string agentTitle = null, string agentLogo = null, string bio = null, string address1 = null, string address2 = null,
+			string country = null, string state = null, string city = null, string neighborhood = null, string zip = null,
+			string secondaryEmail = null, IList<ProfileVideo> videos = null, IList<ServiceArea> serviceAreas = null, IList<Testimonial> testimonials = null, 
+			IList<Press> press = null, string youtubeUrl = null, string vimeoUrl = null, string pinterestUrl = null, int? utcOffsetMinutes = null, int? idWebsite = null, bool isUpdateProfile = false)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();			
 
@@ -246,7 +246,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				rentalsCommissionGoal, followUpSms, followUpEmail, followUpCalendar, includeMyListingInDailyQuickLook,
 				authorizeLogInAs, googleSyncEnabledStartDate, exchangeAutoSyncEnabled,
 				agentTitle, agentLogo, bio, address1, address2, country, state, city, neighborhood, zip, secondaryEmail, 
-				videosInfo, serviceAreasInfo, testimonialsInfo, pressInfo, youtubeUrl, vimeoUrl, pinterestUrl, utcOffsetMinutes) > 0;
+				videosInfo, serviceAreasInfo, testimonialsInfo, pressInfo, youtubeUrl, vimeoUrl, pinterestUrl, utcOffsetMinutes, idWebsite, isUpdateProfile) > 0;
 
 			if (!string.IsNullOrWhiteSpace(primaryEmail) && user.AppUserName != primaryEmail &&
 				user.Configuration.Current.ContainsKey("enableSesVerification") &&

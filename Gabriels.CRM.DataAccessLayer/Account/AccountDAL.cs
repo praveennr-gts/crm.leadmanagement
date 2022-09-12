@@ -139,7 +139,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			string agentTitle, string agentLogo, string bio, string address1, string address2, string country,
 			string state, string city, string neighborhood, string zip, string secondaryEmail, IList<ProfileVideoInfo> videosInfo,
 			IList<ServiceAreaInfo> serviceAreasInfo, IList<TestimonialInfo> testimonialsInfo, IList<PressInfo> pressInfo,
-			string youtubeUrl, string vimeoUrl, string pinterestUrl, int? utcOffsetMinutes)
+			string youtubeUrl, string vimeoUrl, string pinterestUrl, int? utcOffsetMinutes, int? idWebsite, bool isUpdateProfile)
 		{
 			try
 			{
@@ -220,7 +220,8 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 					PinterestUrl = pinterestUrl,
 
 					UTCOffsetMinutes = utcOffsetMinutes,
-					IdWebsite = await _websiteSettingsDAL.GetIdWebsiteByDomainAsync()
+					IdWebsite = idWebsite,
+					IsUpdateProfile = isUpdateProfile
 				});
 			}
 			catch (Exception ex)
