@@ -234,10 +234,10 @@ BEGIN
 		,PrimaryPhone = ISNULL(@PrimaryPhone, PrimaryPhone)
 		,ContactWebsite = ISNULL(@WebsiteName, ContactWebsite)
 		,DateUpdated = GETDATE()
-		,SalesGoal = @SalesGoal
-		,RentalsGoal = @RentalsGoal
-		,SalesCommissionGoal = @SalesCommissionGoal
-		,RentalsCommissionGoal = @RentalsCommissionGoal
+		,SalesGoal = ISNULL(@SalesGoal, SalesGoal)
+		,RentalsGoal = ISNULL(@RentalsGoal, RentalsGoal)
+		,SalesCommissionGoal = ISNULL(@SalesCommissionGoal, SalesCommissionGoal)
+		,RentalsCommissionGoal = ISNULL(@RentalsCommissionGoal, RentalsCommissionGoal)
 		,FollowUpSMS = ISNULL(@FollowUpSMS, FollowUpSMS)
 		,FollowUpEmail = ISNULL(@FollowUpEmail, FollowUpEmail)
 		,FollowUpCalendar = ISNULL(@FollowUpCalendar, FollowUpCalendar)
@@ -402,33 +402,33 @@ BEGIN
 			,[IdRegionsFull]
 			,[Location]
 		FROM @ServiceAreas
-	END
 
-	IF ISNULL(@ProfileImageUrl, '') <> ''
-	BEGIN
-		IF EXISTS (
-				SELECT 1
-				FROM dbo.AppUser_ProfileInfo(NOLOCK)
+		IF ISNULL(@ProfileImageUrl, '') <> ''
+		BEGIN
+			IF EXISTS (
+					SELECT 1
+					FROM dbo.AppUser_ProfileInfo(NOLOCK)
+					WHERE IdAppUser = @IdAppUser
+					)
+				UPDATE dbo.AppUser_ProfileInfo
+				SET ProfileImageUrl = @ProfileImageUrl
 				WHERE IdAppUser = @IdAppUser
-				)
-			UPDATE dbo.AppUser_ProfileInfo
-			SET ProfileImageUrl = @ProfileImageUrl
-			WHERE IdAppUser = @IdAppUser
+			ELSE
+				INSERT INTO dbo.AppUser_ProfileInfo (
+					IdAppUser
+					,ProfileImageUrl
+					)
+				VALUES (
+					@IdAppUser
+					,@ProfileImageUrl
+					)
+		END
 		ELSE
-			INSERT INTO dbo.AppUser_ProfileInfo (
-				IdAppUser
-				,ProfileImageUrl
-				)
-			VALUES (
-				@IdAppUser
-				,@ProfileImageUrl
-				)
-	END
-	ELSE
-	BEGIN
-		DELETE
-		FROM AppUser_ProfileInfo
-		WHERE IdAppUser = @IdAppUser
+		BEGIN
+			DELETE
+			FROM AppUser_ProfileInfo
+			WHERE IdAppUser = @IdAppUser
+		END
 	END
 
 	IF ISNULL(@ProfileRoundelImageUrl, '') <> ''
