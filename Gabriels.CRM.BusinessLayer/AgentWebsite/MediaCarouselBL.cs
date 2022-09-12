@@ -41,16 +41,16 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		public async Task<bool> ReorderSlidesAsync(int idAppUser, int id, int newOrderNo)
 		{
-			var allUsersSlides = (await GetSlidesAsync(idAppUser)).ToList();
+			var allSlides = (await GetSlidesAsync(idAppUser)).ToList();
 
 			// check for index out of bounds and for no slides
-			if (id <= 0 || newOrderNo <= 0 || !allUsersSlides.Any())
+			if (id <= 0 || newOrderNo <= 0 || !allSlides.Any())
 			{
 				return false;
 			}
 
 			// get slide for requested id
-			var reorderedSlide = allUsersSlides.FirstOrDefault(slide => slide.IdSlide == id);
+			var reorderedSlide = allSlides.FirstOrDefault(slide => slide.IdSlide == id);
 			if (reorderedSlide == null)
 			{
 				return false;
@@ -62,8 +62,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				return true;
 			}
 
-			// filter only slides for that specific type and order them in an array
-			var orderedSlides = allUsersSlides.Where(s => s.Type == reorderedSlide.Type).OrderBy(s => s.OrderNo).ToArray();
+			// order slides in an array
+			var orderedSlides = allSlides.OrderBy(s => s.OrderNo).ToArray();
 			if (newOrderNo > orderedSlides.Length)
 			{
 				return false;
@@ -84,7 +84,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			// make room for new order
 			if (newOrderNo < reorderedSlide.OrderNo)
 			{
-				for (var i = newOrderNo-1; i < reorderedSlide.OrderNo-1; i++)
+				for (var i = newOrderNo - 1; i < reorderedSlide.OrderNo - 1; i++)
 				{
 					orderedSlides[i].OrderNo++;
 				}
