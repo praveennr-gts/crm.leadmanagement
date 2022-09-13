@@ -4,10 +4,6 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_AgentWebsiteMediaCarousel_GetDisplayOption') IS NOT NULL
-	DROP PROCEDURE usp_CRM_AgentWebsiteMediaCarousel_GetDisplayOption
-GO
-
 CREATE
 	OR
 
@@ -18,6 +14,9 @@ BEGIN
 		,Listing
 		,Neighborhood
 		,[Custom]
+		,AutoActivate
+		,AutoUpdateListings
+		,UseMediaInRandomOrder
 	FROM [AgentWebsiteMediaCarousel_DisplayOption]
 	WHERE IdAppuser = @IdAppUser
 END
