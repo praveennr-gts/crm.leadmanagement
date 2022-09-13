@@ -90,7 +90,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var type = ActionParameters.Exists("type") ? ActionParameters.GetString("type") : null;
 
 					var slides = (await MediaCarouselBL.GetSlidesAsync(user.IdAppUser, type)).ToList();
-					var displayOption = await MediaCarouselBL.GetDisplayOptionSync(user.IdAppUser);
+					var displayOption = await MediaCarouselBL.GetDisplayOptionAsync(user.IdAppUser);
 					var carousel = new MediaCarousel(slides, displayOption);
 
 					return new ProcessActionResult
@@ -119,7 +119,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var neighborhoods = ActionParameters.GetBool("neighborhoods");
 					var custom = ActionParameters.GetBool("custom");
 
-					var response = await MediaCarouselBL.SlidesActivationSync(user.IdAppUser, id, all, listings,
+					var response = await MediaCarouselBL.SlidesActivationAsync(user.IdAppUser, id, all, listings,
 						neighborhoods, custom, false);
 					return new ProcessActionResult
 					{
@@ -147,7 +147,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var neighborhoods = ActionParameters.GetBool("neighborhoods");
 					var custom = ActionParameters.GetBool("custom");
 
-					var response = await MediaCarouselBL.SlidesActivationSync(user.IdAppUser, id, null, listings,
+					var response = await MediaCarouselBL.SlidesActivationAsync(user.IdAppUser, id, null, listings,
 						neighborhoods, custom, true);
 					return new ProcessActionResult
 					{
@@ -171,7 +171,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var id = ActionParameters.GetInt("id");
 					var index = ActionParameters.GetInt("index");
 
-					var response = await MediaCarouselBL.ReorderSlidesSync(user.IdAppUser, id, index);
+					var response = await MediaCarouselBL.ReorderSlidesAsync(user.IdAppUser, id, index);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -198,7 +198,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var neighborhood = ActionParameters.GetString("neighborhood");
 					var custom = ActionParameters.GetString("custom");
 
-					var response = await MediaCarouselBL.SetDisplayOptionSync(user.IdAppUser, activeMedia, listing, neighborhood, custom);
+					var response = await MediaCarouselBL.SetDisplayOptionAsync(user.IdAppUser, activeMedia, listing, neighborhood, custom);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -210,7 +210,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case GetDisplaySlides:
 				{
-					var result = await MediaCarouselBL.GetDisplayOptionSync(user.IdAppUser);
+					var result = await MediaCarouselBL.GetDisplayOptionAsync(user.IdAppUser);
 					return new ProcessActionResult
 					{
 						Status = result != null,
@@ -232,7 +232,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var id = ActionParameters.GetInt("id");
 
-					var response = await MediaCarouselBL.DeleteSlideSync(user.IdAppUser, id);
+					var response = await MediaCarouselBL.DeleteSlideAsync(user.IdAppUser, id);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -266,14 +266,14 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var idListing = ActionParameters.GetString("idListing");
 
-					var response = await MediaCarouselBL.GetListingSlideSettingsSync(user.IdAppUser, idListing);
+					var response = await MediaCarouselBL.GetListingSlideSettingsAsync(user.IdAppUser, idListing);
 					return new ProcessActionResult
 					{
 						Status = true,
 						Data = response,
 						Message = response.Any()
 							? string.Empty
-							: "Listing slide setting couldn't be retreived correctly. Please try again or contact support."
+							: "Listing slide setting couldn't be retrieved correctly. Please try again or contact support."
 					};
 				}
 
@@ -292,7 +292,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var title = ActionParameters.GetString("title");
 					var orderNo = ActionParameters.GetInt("orderNo");
 
-					var response = await MediaCarouselBL.SetListingSlideSettingsSync(user.IdAppUser, idListing, title, orderNo);
+					var response = await MediaCarouselBL.SetListingSlideSettingsAsync(user.IdAppUser, idListing, title, orderNo);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -322,7 +322,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var videoUrl = ActionParameters.GetString("videoUrl");
 					var orderNo = ActionParameters.GetInt("orderNo");
 
-					var response = await MediaCarouselBL.SetVideoSlideSettingsSync(user.IdAppUser, id, title,
+					var response = await MediaCarouselBL.SetVideoSlideSettingsAsync(user.IdAppUser, id, title,
 						clickThroughLink, imageUrl, videoUrl, orderNo);
 					return new ProcessActionResult
 					{
@@ -350,7 +350,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var imageUrl = ActionParameters.GetString("imageUrl");
 					var orderNo = ActionParameters.GetInt("orderNo");
 
-					var response = await MediaCarouselBL.SetImageSlideSettingsSync(user.IdAppUser, id, title, 
+					var response = await MediaCarouselBL.SetImageSlideSettingsAsync(user.IdAppUser, id, title, 
 						clickThroughLink, imageUrl, orderNo);
 					return new ProcessActionResult
 					{
