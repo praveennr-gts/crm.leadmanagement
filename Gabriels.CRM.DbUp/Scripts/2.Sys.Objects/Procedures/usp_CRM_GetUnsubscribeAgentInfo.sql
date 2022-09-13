@@ -25,6 +25,7 @@ BEGIN
 		,@Notification_IdAgent NVARCHAR(50)
 		,@Notification_IdnotificationType INT
 		,@Notification_NotificationTypeName VARCHAR(500)
+		,@IdAppUser INT
 
 	IF (@ValidationGuid LIKE '%notification%')
 	BEGIN
@@ -107,7 +108,7 @@ BEGIN
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = @IdAccount
 
-		IF @IdDripEmail = 0 --Listing Alert
+		IF @IdDripEmail = 0 AND ISNULL(@IdAgent,'')<>'' --Listing Alert
 		BEGIN
 			SET @IdRecord = @IdAgent
 			SET @RecordType = 2
@@ -136,6 +137,12 @@ BEGIN
 				AND IdAgent = @IdAgent
 		END
 
+		IF ISNULL(@IdAgent,'')=''
+		BEGIN
+		SELECT @IdAppUser = IdAppuser
+		FROM Campaign 
+		WHERE IdCampaign= @IdCampaign
+		END
 		--------------------------------------
 		-- Return Email and Disclaimer
 		--------------------------------------
@@ -156,7 +163,7 @@ BEGIN
 		SELECT DISTINCT @Email AS Email
 			,@Disclaimer AS Disclaimer
 			,ISNULL(b.IdAgent, '') AS IdAgent
-			,ISNULL(AgentNameFirst + ' ' + AgentNameLast, '') AS AgentName
+			,ISNULL(AgentNameFirst + ' ' + AgentNameLast, ISNULL(C.FirstName+' '+C.LastName ,'')) AS AgentName
 			,CASE 
 				WHEN @IdWebsite IN (
 						288
@@ -177,6 +184,7 @@ BEGIN
 			AND a.IdAccountGroup = b.IdAccountGroup
 			AND a.ClientIdWebSite = b.IdWebsite
 			AND b.IdAgent = @IdAgent
+       LEFT JOIN vw_AppUser_AppUserContexts C ON C.IdAppUser = @IdAppUser
 		WHERE a.IdAccountGroup = @IdAccountGroup
 			AND a.ClientIdWebSite = @IdWebsite
 			AND a.IdAccount = CASE 
