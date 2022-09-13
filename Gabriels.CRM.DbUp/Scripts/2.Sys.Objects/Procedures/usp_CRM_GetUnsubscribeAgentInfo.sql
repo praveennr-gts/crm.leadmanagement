@@ -25,6 +25,7 @@ BEGIN
 		,@Notification_IdAgent NVARCHAR(50)
 		,@Notification_IdnotificationType INT
 		,@Notification_NotificationTypeName VARCHAR(500)
+		,@IdAppUser INT
 
 	IF (@ValidationGuid LIKE '%notification%')
 	BEGIN
@@ -107,7 +108,7 @@ BEGIN
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = @IdAccount
 
-		IF @IdDripEmail = 0 --Listing Alert
+		IF @IdDripEmail = 0 AND ISNULL(@IdAgent,'')<>'' --Listing Alert
 		BEGIN
 			SET @IdRecord = @IdAgent
 			SET @RecordType = 2
@@ -136,6 +137,12 @@ BEGIN
 				AND IdAgent = @IdAgent
 		END
 
+		IF ISNULL(@IdAgent,'')=''
+		BEGIN
+		SELECT @IdAppUser = IdAppuser
+		FROM Campaign 
+		WHERE IdCampaign= @IdCampaign
+		END
 		--------------------------------------
 		-- Return Email and Disclaimer
 		--------------------------------------
@@ -153,10 +160,41 @@ BEGIN
 				)
 			SET @Disclaimer = 'Golden Gate Sotheby''s International Realty'
 
+        IF ISNULL(@IdAgent,'')=''
+		BEGIN 
+		SELECT DISTINCT @Email AS Email
+			,@Disclaimer AS Disclaimer
+			,CASE WHEN C.RecordType= 3 THEN  '' ELSE C.IdAgent END  AS IdAgent
+			,ISNULL(C.FirstName + ' ' + C.LastName,'') AS AgentName
+			,CASE 
+				WHEN @IdWebsite IN (
+						288
+						,398
+						,561
+						)
+					THEN 'Golden Gate Sotheby''s International Realty'
+				ELSE a.WebsiteName
+				END AS CompanyName
+			,CASE 
+				WHEN @IdWebsite = 452
+					AND @RecordType = 2
+					THEN 0
+				ELSE 1
+				END AS 'AllowUnsubscribeFromCompany'
+		FROM dbo.Cache_ParentAccounts a
+		LEFT JOIN vw_AppUser_AppUserContexts C ON C.IdAppUser = @IdAppUser
+		AND C.IdAccount=a.IdAccount
+		AND C.IdAccountGroup = a.IdAccountGroup
+		WHERE a.IdAccountGroup = @IdAccountGroup
+			AND a.ClientIdWebSite = @IdWebsite
+			AND a.IdAccount =  @IdAccount
+        END 
+		ELSE
+		BEGIN
 		SELECT DISTINCT @Email AS Email
 			,@Disclaimer AS Disclaimer
 			,ISNULL(b.IdAgent, '') AS IdAgent
-			,ISNULL(AgentNameFirst + ' ' + AgentNameLast, '') AS AgentName
+			,ISNULL(AgentNameFirst + ' ' + AgentNameLast,'') AS AgentName
 			,CASE 
 				WHEN @IdWebsite IN (
 						288
@@ -176,7 +214,7 @@ BEGIN
 		LEFT JOIN dbo.Cache_Agent b ON b.IdAccount = @AgentIdAccount
 			AND a.IdAccountGroup = b.IdAccountGroup
 			AND a.ClientIdWebSite = b.IdWebsite
-			AND b.IdAgent = @IdAgent
+			AND b.IdAgent = @IdAgent      
 		WHERE a.IdAccountGroup = @IdAccountGroup
 			AND a.ClientIdWebSite = @IdWebsite
 			AND a.IdAccount = CASE 
@@ -185,7 +223,9 @@ BEGIN
 				ELSE @IdAccount
 				END
 	END
+	END
 END
+
 GO
 
 GRANT EXEC
