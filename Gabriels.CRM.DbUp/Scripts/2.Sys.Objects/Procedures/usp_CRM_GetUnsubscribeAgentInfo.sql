@@ -160,10 +160,41 @@ BEGIN
 				)
 			SET @Disclaimer = 'Golden Gate Sotheby''s International Realty'
 
+        IF ISNULL(@IdAgent,'')=''
+		BEGIN 
+		SELECT DISTINCT @Email AS Email
+			,@Disclaimer AS Disclaimer
+			,CASE WHEN C.RecordType= 3 THEN  '' ELSE C.IdAgent END  AS IdAgent
+			,ISNULL(C.FirstName + ' ' + C.LastName,'') AS AgentName
+			,CASE 
+				WHEN @IdWebsite IN (
+						288
+						,398
+						,561
+						)
+					THEN 'Golden Gate Sotheby''s International Realty'
+				ELSE a.WebsiteName
+				END AS CompanyName
+			,CASE 
+				WHEN @IdWebsite = 452
+					AND @RecordType = 2
+					THEN 0
+				ELSE 1
+				END AS 'AllowUnsubscribeFromCompany'
+		FROM dbo.Cache_ParentAccounts a
+		LEFT JOIN vw_AppUser_AppUserContexts C ON C.IdAppUser = @IdAppUser
+		AND C.IdAccount=a.IdAccount
+		AND C.IdAccountGroup = a.IdAccountGroup
+		WHERE a.IdAccountGroup = @IdAccountGroup
+			AND a.ClientIdWebSite = @IdWebsite
+			AND a.IdAccount =  @IdAccount
+        END 
+		ELSE
+		BEGIN
 		SELECT DISTINCT @Email AS Email
 			,@Disclaimer AS Disclaimer
 			,ISNULL(b.IdAgent, '') AS IdAgent
-			,ISNULL(AgentNameFirst + ' ' + AgentNameLast, ISNULL(C.FirstName+' '+C.LastName ,'')) AS AgentName
+			,ISNULL(AgentNameFirst + ' ' + AgentNameLast,'') AS AgentName
 			,CASE 
 				WHEN @IdWebsite IN (
 						288
@@ -183,8 +214,7 @@ BEGIN
 		LEFT JOIN dbo.Cache_Agent b ON b.IdAccount = @AgentIdAccount
 			AND a.IdAccountGroup = b.IdAccountGroup
 			AND a.ClientIdWebSite = b.IdWebsite
-			AND b.IdAgent = @IdAgent
-       LEFT JOIN vw_AppUser_AppUserContexts C ON C.IdAppUser = @IdAppUser
+			AND b.IdAgent = @IdAgent      
 		WHERE a.IdAccountGroup = @IdAccountGroup
 			AND a.ClientIdWebSite = @IdWebsite
 			AND a.IdAccount = CASE 
@@ -193,7 +223,9 @@ BEGIN
 				ELSE @IdAccount
 				END
 	END
+	END
 END
+
 GO
 
 GRANT EXEC
