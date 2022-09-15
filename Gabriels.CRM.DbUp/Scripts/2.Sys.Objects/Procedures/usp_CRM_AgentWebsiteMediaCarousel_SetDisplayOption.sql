@@ -4,10 +4,6 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_AgentWebsiteMediaCarousel_SetDisplayOption') IS NOT NULL
-	DROP PROCEDURE usp_CRM_AgentWebsiteMediaCarousel_SetDisplayOption
-GO
-
 CREATE
 	OR
 
@@ -15,8 +11,11 @@ ALTER PROCEDURE [dbo].[usp_CRM_AgentWebsiteMediaCarousel_SetDisplayOption] @IdAp
 	,@ActiveMedia NVARCHAR(50) = NULL
 	,@Listing NVARCHAR(50) = NULL
 	,@Neighborhood NVARCHAR(50) = NULL
-	,@Custom NVARCHAR(50) = NULL AS
-
+	,@Custom NVARCHAR(50) = NULL 
+	,@AutoActivate BIT = 1
+	,@AutoUpdateListings BIT = 1
+	,@UseMediaInRandomOrder BIT = 0
+AS
 BEGIN
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -29,6 +28,9 @@ BEGIN
 			,Listing = ISNULL(@Listing, '')
 			,Neighborhood = ISNULL(@Neighborhood, '')
 			,[Custom] = ISNULL(@Custom, '')
+			,AutoActivate = @AutoActivate
+			,AutoUpdateListings = @AutoUpdateListings
+			,UseMediaInRandomOrder = @UseMediaInRandomOrder
 		WHERE IdAppuser = @IdAppUser
 	END
 	ELSE
@@ -39,12 +41,18 @@ BEGIN
 			,Listing
 			,Neighborhood
 			,[Custom]
+			,AutoActivate
+			,AutoUpdateListings
+			,UseMediaInRandomOrder
 			)
 		SELECT @IdAppUser
 			,ISNULL(@ActiveMedia, '')
 			,ISNULL(@Listing, '')
 			,ISNULL(@Neighborhood, '')
 			,ISNULL(@Custom, '')
+			,@AutoActivate
+			,@AutoUpdateListings
+			,@UseMediaInRandomOrder
 	END
 END
 GO
