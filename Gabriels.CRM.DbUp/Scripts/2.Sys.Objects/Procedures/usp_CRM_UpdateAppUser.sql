@@ -96,7 +96,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] --@Email='1234@gmail.com
 	,@Press PressTVP READONLY
 	,@ServiceAreas ServiceAreaTVP READONLY
 	,@IdWebsite INT = NULL
-	,@IsUpdateProfile BIT = 0
+	,@IsMainUpdate BIT = 0
 AS
 BEGIN
 	DECLARE @IdAppUser INT
@@ -295,7 +295,7 @@ BEGIN
 			,@Zip
 	END
 
-	IF @IsUpdateProfile = 1
+	IF @IsMainUpdate = 1
 	BEGIN
 		IF EXISTS (
 				SELECT 1
