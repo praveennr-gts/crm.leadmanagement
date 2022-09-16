@@ -147,6 +147,16 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				applicationUser.ExchangeServerPassword = _decryptor.DecryptString(applicationUser.ExchangeServerPassword);
 			}
 
+			foreach (Testimonial t in applicationUser.Testimonials)
+			{
+				t.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(t.DateCreated, applicationUser.UTCOffsetMinutes), "yyyy-MM-dd") ?? String.Empty;
+			}
+
+			foreach (Press p in applicationUser.Press)
+			{
+				p.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(p.DateCreated, applicationUser.UTCOffsetMinutes), "yyyy-MM-dd") ?? String.Empty;
+			}
+
 			return applicationUser;
 		}
 

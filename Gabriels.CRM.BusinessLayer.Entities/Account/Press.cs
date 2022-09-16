@@ -10,7 +10,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public string Description { get; set; }
 		public string Source { get; set; }
 		public string Url { get; set; }
-		public DateTime DateCreated { get; set; }
+		public string DateCreated { get; set; }
 		public int? Id { get; set; }
 	}
 }
