@@ -8,26 +8,25 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 	{
 		Task<IEnumerable<Slide>> GetSlidesAsync(int idAppUser, string type = null);
 
-		Task<bool> SlidesActivationSync(int idAppUser, int? id, bool? all,
+		Task<bool> SlidesActivationAsync(int idAppUser, int? id, bool? all,
 			bool listings, bool neighborhoods, bool custom, bool activate);
 
-		Task<bool> ReorderSlidesSync(int idAppUser, int id, int newOrderNo);
+		Task<bool> ReorderSlidesAsync(int idAppUser, int id, int newOrderNo);
 
-		Task<bool> SetDisplayOptionSync(int idAppUser, string activeMedia,
-			string listing, string neighborhood, string custom);
+		Task<bool> SetDisplayOptionAsync(int idAppUser, DisplayOption displayOption);
 
-		Task<DisplayOption> GetDisplayOptionSync(int idAppUser);
+		Task<DisplayOption> GetDisplayOptionAsync(int idAppUser);
 
-		Task<bool> DeleteSlideSync(int idAppUser, int id);
+		Task<bool> DeleteSlideAsync(int idAppUser, int id);
 
-		Task<IEnumerable<Slide>> GetListingSlideSettingsSync(int idAppUser, string idListing);
+		Task<IEnumerable<Slide>> GetListingSlideSettingsAsync(int idAppUser, string idListing);
 
-		Task<bool> SetListingSlideSettingsSync(int idAppUser, string idListing, string title, int orderNo);
+		Task<bool> SetListingSlideSettingsAsync(int idAppUser, string idListing, string title, int orderNo);
 
-		Task<bool> SetImageSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink,
+		Task<bool> SetImageSlideSettingsAsync(int idAppUser, int? id, string title, string clickThroughLink,
 			string imageUrl, int orderNo);
 
-		Task<bool> SetVideoSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink,
+		Task<bool> SetVideoSlideSettingsAsync(int idAppUser, int? id, string title, string clickThroughLink,
 			string imageUrl, string videoUrl, int orderNo);
 	}
 }

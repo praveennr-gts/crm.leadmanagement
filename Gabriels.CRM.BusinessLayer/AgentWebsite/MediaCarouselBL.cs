@@ -23,34 +23,34 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return Mapper.Map<IEnumerable<Slide>>(result);
 		}
 
-		public async Task<bool> SlidesActivationSync(int idAppUser, int? id,
+		public async Task<bool> SlidesActivationAsync(int idAppUser, int? id,
 			bool? all, bool listings, bool neighborhoods, bool custom, bool activate)
 		{
 			if (id.HasValue)
 			{
-				return await _mediaCarouselDAL.SlidesActivationByIdSync(idAppUser, activate, id.Value) > 0;
+				return await _mediaCarouselDAL.SlidesActivationByIdAsync(idAppUser, activate, id.Value) > 0;
 			}
 			else if (all.HasValue)
 			{
-				return await _mediaCarouselDAL.SlidesActivationAllSync(idAppUser, activate) > 0;
+				return await _mediaCarouselDAL.SlidesActivationAllAsync(idAppUser, activate) > 0;
 			}
 
-			return await _mediaCarouselDAL.SlidesActivationByTabSync(idAppUser, activate,
+			return await _mediaCarouselDAL.SlidesActivationByTabAsync(idAppUser, activate,
 				listings, neighborhoods, custom) > 0;
 		}
 
-		public async Task<bool> ReorderSlidesSync(int idAppUser, int id, int newOrderNo)
+		public async Task<bool> ReorderSlidesAsync(int idAppUser, int id, int newOrderNo)
 		{
-			var allUsersSlides = (await GetSlidesAsync(idAppUser)).ToList();
+			var allSlides = (await GetSlidesAsync(idAppUser)).ToList();
 
 			// check for index out of bounds and for no slides
-			if (id <= 0 || newOrderNo <= 0 || !allUsersSlides.Any())
+			if (id <= 0 || newOrderNo <= 0 || !allSlides.Any())
 			{
 				return false;
 			}
 
 			// get slide for requested id
-			var reorderedSlide = allUsersSlides.FirstOrDefault(slide => slide.IdSlide == id);
+			var reorderedSlide = allSlides.FirstOrDefault(slide => slide.IdSlide == id);
 			if (reorderedSlide == null)
 			{
 				return false;
@@ -62,8 +62,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				return true;
 			}
 
-			// filter only slides for that specific type and order them in an array
-			var orderedSlides = allUsersSlides.Where(s => s.Type == reorderedSlide.Type).OrderBy(s => s.OrderNo).ToArray();
+			// order slides in an array
+			var orderedSlides = allSlides.OrderBy(s => s.OrderNo).ToArray();
 			if (newOrderNo > orderedSlides.Length)
 			{
 				return false;
@@ -84,7 +84,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			// make room for new order
 			if (newOrderNo < reorderedSlide.OrderNo)
 			{
-				for (var i = newOrderNo-1; i < reorderedSlide.OrderNo-1; i++)
+				for (var i = newOrderNo - 1; i < reorderedSlide.OrderNo - 1; i++)
 				{
 					orderedSlides[i].OrderNo++;
 				}
@@ -102,16 +102,15 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return await SaveSlidesAsync(idAppUser, orderedSlides.ToList());
 		}
 
-		public async Task<bool> SetDisplayOptionSync(int idAppUser, string activeMedia, 
-			string listing, string neighborhood, string custom)
+		public async Task<bool> SetDisplayOptionAsync(int idAppUser, DisplayOption displayOption)
 		{
-			return await _mediaCarouselDAL.SetDisplayOptionSync(idAppUser, activeMedia, 
-				       listing, neighborhood, custom) > 0;
+			var displayOptionInfo = Mapper.Map<DisplayOptionInfo>(displayOption);
+			return await _mediaCarouselDAL.SetDisplayOptionAsync(idAppUser, displayOptionInfo) > 0;
 		}
 
-		public async Task<DisplayOption> GetDisplayOptionSync(int idAppUser)
+		public async Task<DisplayOption> GetDisplayOptionAsync(int idAppUser)
 		{
-			var result = await _mediaCarouselDAL.GetDisplayOptionSync(idAppUser);
+			var result = await _mediaCarouselDAL.GetDisplayOptionAsync(idAppUser);
 			var savedDisplayOption = Mapper.Map<DisplayOption>(result);
 
 			var currentDisplayOption = new DisplayOption();
@@ -136,36 +135,36 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return currentDisplayOption;
 		}
 
-		public async Task<bool> DeleteSlideSync(int idAppUser, int id)
+		public async Task<bool> DeleteSlideAsync(int idAppUser, int id)
 		{
 			// TODO: CLM-16486
 			// on deleteSlide action you should make sure you delete image when type === "custom".
 			// the image was generated on the FE using "/serviceProxy/awsService/uploadpublicmulti" and send the "imageUrl".
-			return await _mediaCarouselDAL.DeleteSlideSync(idAppUser, id) > 0;
+			return await _mediaCarouselDAL.DeleteSlideAsync(idAppUser, id) > 0;
 		}
 
-		public async Task<IEnumerable<Slide>> GetListingSlideSettingsSync(int idAppUser, string idListing)
+		public async Task<IEnumerable<Slide>> GetListingSlideSettingsAsync(int idAppUser, string idListing)
 		{
-			var result = await _mediaCarouselDAL.GetListingSlideSettingsSync(idAppUser, idListing);
+			var result = await _mediaCarouselDAL.GetListingSlideSettingsAsync(idAppUser, idListing);
 			return Mapper.Map<List<Slide>>(result);
 		}
 
-		public async Task<bool> SetListingSlideSettingsSync(int idAppUser, string idListing, string title, int orderNo)
+		public async Task<bool> SetListingSlideSettingsAsync(int idAppUser, string idListing, string title, int orderNo)
 		{
-			return await _mediaCarouselDAL.SetListingSlideSettingsSync(idAppUser, idListing, title, orderNo) > 0;
+			return await _mediaCarouselDAL.SetListingSlideSettingsAsync(idAppUser, idListing, title, orderNo) > 0;
 		}
 
-		public async Task<bool> SetImageSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink,
+		public async Task<bool> SetImageSlideSettingsAsync(int idAppUser, int? id, string title, string clickThroughLink,
 			string imageUrl, int orderNo)
 		{
-			return await _mediaCarouselDAL.SetImageSlideSettingsSync(idAppUser, id, title, clickThroughLink,
+			return await _mediaCarouselDAL.SetImageSlideSettingsAsync(idAppUser, id, title, clickThroughLink,
 				imageUrl, orderNo) > 0;
 		}
 
-		public async Task<bool> SetVideoSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink,
+		public async Task<bool> SetVideoSlideSettingsAsync(int idAppUser, int? id, string title, string clickThroughLink,
 			string imageUrl, string videoUrl, int orderNo)
 		{
-			return await _mediaCarouselDAL.SetVideoSlideSettingsSync(idAppUser, id, title, clickThroughLink, 
+			return await _mediaCarouselDAL.SetVideoSlideSettingsAsync(idAppUser, id, title, clickThroughLink, 
 				imageUrl, videoUrl, orderNo) > 0;
 		}
 

@@ -5,7 +5,6 @@ using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
-using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -45,7 +44,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<int> SlidesActivationAllSync(int idAppUser, bool activate)
+		public async Task<int> SlidesActivationAllAsync(int idAppUser, bool activate)
 		{
 			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SlidesActivation", new
 			{
@@ -55,7 +54,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<int> SlidesActivationByIdSync(int idAppUser, bool activate, int id)
+		public async Task<int> SlidesActivationByIdAsync(int idAppUser, bool activate, int id)
 		{
 			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SlidesActivation", new
 			{
@@ -65,7 +64,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<int> SlidesActivationByTabSync(int idAppUser, bool activate, 
+		public async Task<int> SlidesActivationByTabAsync(int idAppUser, bool activate, 
 			bool listings, bool neighborhoods, bool custom)
 		{
 			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SlidesActivation", new
@@ -78,20 +77,22 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<int> SetDisplayOptionSync(int idAppUser, string activeMedia, 
-			string listing, string neighborhood, string custom)
+		public async Task<int> SetDisplayOptionAsync(int idAppUser, DisplayOptionInfo displayOptionInfo)
 		{
 			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SetDisplayOption", new
 			{
 				IdAppUser = idAppUser,
-				ActiveMedia = activeMedia,
-				Listing = listing,
-				Neighborhood = neighborhood,
-				Custom = custom
+				displayOptionInfo.ActiveMedia,
+				displayOptionInfo.Listing,
+				displayOptionInfo.Neighborhood,
+				displayOptionInfo.Custom,
+				displayOptionInfo.AutoActivate,
+				displayOptionInfo.AutoUpdateListings,
+				displayOptionInfo.UseMediaInRandomOrder,
 			});
 		}
 
-		public async Task<DisplayOptionInfo> GetDisplayOptionSync(int idAppUser)
+		public async Task<DisplayOptionInfo> GetDisplayOptionAsync(int idAppUser)
 		{
 			return await QueryFirstOrDefaultAsync<DisplayOptionInfo>("usp_CRM_AgentWebsiteMediaCarousel_GetDisplayOption", new
 			{
@@ -99,7 +100,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<int> DeleteSlideSync(int idAppUser, int idSlide)
+		public async Task<int> DeleteSlideAsync(int idAppUser, int idSlide)
 		{
 			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_DeleteSlide", new
 			{
@@ -108,7 +109,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<object> GetListingSlideSettingsSync(int idAppUser, string idListing)
+		public async Task<object> GetListingSlideSettingsAsync(int idAppUser, string idListing)
 		{
 			return await QueryAsync<SlideInfo>("usp_CRM_AgentWebsiteMediaCarousel_GetListingSlideSettings", new
 			{
@@ -117,7 +118,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<int> SetListingSlideSettingsSync(int idAppUser, string idListing, string title, int orderNo)
+		public async Task<int> SetListingSlideSettingsAsync(int idAppUser, string idListing, string title, int orderNo)
 		{
 			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SetListingSlideSettings", new
 			{
@@ -128,7 +129,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<int> SetImageSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink,
+		public async Task<int> SetImageSlideSettingsAsync(int idAppUser, int? id, string title, string clickThroughLink,
 			string imageUrl, int orderNo)
 		{
 			if (id.HasValue)
@@ -154,7 +155,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<int> SetVideoSlideSettingsSync(int idAppUser, int? id, string title, string clickThroughLink,
+		public async Task<int> SetVideoSlideSettingsAsync(int idAppUser, int? id, string title, string clickThroughLink,
 			string imageUrl, string videoUrl, int orderNo)
 		{
 			if (id.HasValue)

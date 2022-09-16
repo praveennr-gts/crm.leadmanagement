@@ -123,6 +123,7 @@
     <Compile Include="ajax\CampaignHandler.ashx.cs">
       <DependentUpon>CampaignHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\ContentManagementHandler.cs" />
     <Compile Include="ajax\CustomerServiceHandler.ashx.cs">
       <DependentUpon>CustomerServiceHandler.ashx</DependentUpon>
     </Compile>
@@ -158,6 +159,9 @@
     </Compile>
     <Compile Include="ajax\MobileHandler.ashx.cs">
       <DependentUpon>MobileHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="ajax\StyleManagement.ashx.cs">
+      <DependentUpon>StyleManagement.ashx</DependentUpon>
     </Compile>
     <Compile Include="ajax\UINotificationsHandler.ashx.cs">
       <DependentUpon>UINotificationsHandler.ashx</DependentUpon>
@@ -371,6 +375,7 @@
     <Content Include="ImpersonateHandler.ashx" />
     <Content Include="ajax\UINotificationsHandler.ashx" />
     <Content Include="ajax\MediaCarouselHandler.ashx" />
+    <Content Include="ajax\StyleManagement.ashx" />
     <None Include="Properties\PublishProfiles\Local Export.pubxml" />
     <None Include="Properties\PublishProfiles\Local File System.pubxml" />
     <Content Include="ServiceProxy.ashx" />

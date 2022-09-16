@@ -31,12 +31,22 @@
 		/// </summary>
 		public string Custom { get; set; }
 
+		public bool UseMediaInRandomOrder { get; set; }
+
+		public bool AutoUpdateListings { get; set; }
+
+		public bool AutoActivate { get; set; }
+
 		public DisplayOptionInfo()
 		{
 			ActiveMedia = AllOptionString;
 			Listing = AllOptionString;
 			Neighborhood = AllOptionString;
 			Custom = AllOptionString;
+
+			UseMediaInRandomOrder = false;
+			AutoUpdateListings = true;
+			AutoActivate = true;
 		}
 	}
 }
