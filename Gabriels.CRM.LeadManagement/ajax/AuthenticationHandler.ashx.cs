@@ -207,7 +207,7 @@ namespace LeadManagement.ajax
 					var email = ActionParameters.GetString("email").Trim().ToLower();
 					var password = ActionParameters.GetString("password");
 					var resetPasswordToken = ActionParameters.GetString("resetPasswordToken").Trim();
-					var settings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
+					
 					if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password) ||
 					    string.IsNullOrWhiteSpace(resetPasswordToken))
 					{
@@ -229,7 +229,7 @@ namespace LeadManagement.ajax
 						};
 					}
 
-					var wasNewPasswordUpdated = await AccountBL.UpdateApplicationUserAsync(email, password, idWebsite: settings.IdWebsite);
+					var wasNewPasswordUpdated = await AccountBL.UpdateApplicationUserAsync(email, password);
 						if (!wasNewPasswordUpdated)
 					{
 						return new ProcessActionResult

@@ -19,6 +19,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.EWS;
+using Gabriels.CRM.DataAccessLayerContracts.WebsiteSettings;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
@@ -40,7 +41,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private readonly IEWSDAL _ewsDAL;
 		private readonly IAuthorizationManager _authorizationManager;
 		private readonly IUserBL _userBL;
-		
+		private readonly IWebsiteSettingsDAL _websiteSettingsDAL;
+
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
 			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher, IUserBL userBL)
 		{
@@ -74,6 +76,23 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_accountDAL = accountDAL;
 			_applicationUserProvider = applicationUserProvider;
 			_userBL = userBL;
+		}
+
+		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
+			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher,
+			IEncryptor encryptor, IDecryptor decryptor, IEWSDAL ewsDAL, IAuthorizationManager authorizationManager, IUserBL userBL, IWebsiteSettingsDAL websiteSettingsDAL)
+		{
+			_accountDAL = accountDAL;
+			_authorizationBL = authorizationBL;
+			_applicationUserProvider = applicationUserProvider;
+			_timeZoneBL = timeZoneBL;
+			_md5Hasher = md5Hasher;
+			_encryptor = encryptor;
+			_decryptor = decryptor;
+			_ewsDAL = ewsDAL;
+			_authorizationManager = authorizationManager;
+			_userBL = userBL;
+			_websiteSettingsDAL = websiteSettingsDAL;
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByTokenAsync(string token)
@@ -145,7 +164,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			if (!string.IsNullOrEmpty(applicationUser.ExchangeServerPassword))
 			{
 				applicationUser.ExchangeServerPassword = _decryptor.DecryptString(applicationUser.ExchangeServerPassword);
-			}
+			}            
 
 			return applicationUser;
 		}
@@ -210,10 +229,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		public async Task<bool> UpdateApplicationUserAsync(string email, string password = null,
 			string facebookUrl = null, string twitterUrl = null, string idNotificationPreference = null,
 			string linkedInUrl = null, string realtorProfileUrl = null, string authenticationToken = null,
-			bool? googleSyncEnabled = null, string googleSyncAccessToken = null, string googleSyncExpirationDate = null,
-			string googleSyncRefreshToken = null, bool? exchangeSyncEnabled = null,
-			string exchangeSyncAccessToken = null, string exchangeSyncExpirationDate = null,
-			string exchangeSyncRefreshToken = null, bool? exchangeServerSyncEnabled = null,
+			bool? googleSyncEnabled = null, bool? exchangeSyncEnabled = null, bool? exchangeServerSyncEnabled = null,
 			string exchangeServerEmail = null, string exchangeServerLogin = null, string exchangeServerPassword = null,
 			string exchangeServer = null, string leadRoutingEnabled = null, string instagramUrl = null,
 			string primaryEmail = null, string primaryPhone = null, string secondaryPhone = null,
@@ -221,12 +237,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string profileImageUrl = null, string profileRoundelImageUrl = null, decimal? salesGoal = null,
 			decimal? rentalsGoal = null, double? salesCommissionGoal = null, double? rentalsCommissionGoal = null,
 			bool followUpSms = false, bool followUpEmail = false, bool followUpCalendar = false,
-			bool includeMyListingInDailyQuickLook = false, bool authorizeLogInAs = false,
-			string googleSyncEnabledStartDate = null, bool? exchangeAutoSyncEnabled = null,
+			bool includeMyListingInDailyQuickLook = false, bool authorizeLogInAs = false, bool? exchangeAutoSyncEnabled = null,
 			string agentTitle = null, string agentLogo = null, string bio = null, string address1 = null, string address2 = null,
 			string country = null, string state = null, string city = null, string neighborhood = null, string zip = null,
 			string secondaryEmail = null, IList<ProfileVideo> videos = null, IList<ServiceArea> serviceAreas = null, IList<Testimonial> testimonials = null, 
-			IList<Press> press = null, string youtubeUrl = null, string vimeoUrl = null, string pinterestUrl = null, int? utcOffsetMinutes = null, int? idWebsite = null, bool isUpdateProfile = false)
+			IList<Press> press = null, string youtubeUrl = null, string vimeoUrl = null, string pinterestUrl = null, int? utcOffsetMinutes = null, bool isMainUpdate = false)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();			
 
@@ -237,16 +252,23 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var updatedUserInfo = await _accountDAL.UpdateApplicationUserAsync(email,
 				string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password), facebookUrl, twitterUrl,
 				idNotificationPreference, linkedInUrl, realtorProfileUrl, authenticationToken, googleSyncEnabled,
-				googleSyncAccessToken, googleSyncExpirationDate, googleSyncRefreshToken, exchangeSyncEnabled,
-				exchangeSyncAccessToken, exchangeSyncExpirationDate, exchangeSyncRefreshToken,
-				exchangeServerSyncEnabled, exchangeServerEmail, exchangeServerLogin,
-				string.IsNullOrEmpty(exchangeServerPassword) ? null : _encryptor.EncryptString(exchangeServerPassword),
-				exchangeServer, leadRoutingEnabled, instagramUrl, primaryEmail, primaryPhone, secondaryPhone, primaryPhoneType, secondaryPhoneType, websiteName,
-				profileImageUrl, profileRoundelImageUrl, salesGoal, rentalsGoal, salesCommissionGoal,
-				rentalsCommissionGoal, followUpSms, followUpEmail, followUpCalendar, includeMyListingInDailyQuickLook,
-				authorizeLogInAs, googleSyncEnabledStartDate, exchangeAutoSyncEnabled,
-				agentTitle, agentLogo, bio, address1, address2, country, state, city, neighborhood, zip, secondaryEmail, 
-				videosInfo, serviceAreasInfo, testimonialsInfo, pressInfo, youtubeUrl, vimeoUrl, pinterestUrl, utcOffsetMinutes, idWebsite, isUpdateProfile) > 0;
+				exchangeSyncEnabled:exchangeSyncEnabled, exchangeServerSyncEnabled: exchangeServerSyncEnabled,
+				exchangeServerEmail: exchangeServerEmail, exchangeServerLogin: exchangeServerLogin,
+				exchangeServerPassword: string.IsNullOrEmpty(exchangeServerPassword) ? null : _encryptor.EncryptString(exchangeServerPassword), 
+				exchangeServer: exchangeServer, leadRoutingEnabled: leadRoutingEnabled, instagramUrl: instagramUrl, primaryEmail: primaryEmail,
+				primaryPhone: primaryPhone,	secondaryPhone: secondaryPhone, primaryPhoneType: primaryPhoneType,
+				secondaryPhoneType: secondaryPhoneType, websiteName: websiteName,
+				profileImageUrl: profileImageUrl, profileRoundelImageUrl:profileRoundelImageUrl,
+				salesGoal: salesGoal, rentalsGoal: rentalsGoal, salesCommissionGoal:salesCommissionGoal,
+				rentalsCommissionGoal: rentalsCommissionGoal, followUpSMS: followUpSms, followUpEmail: followUpEmail,
+				followUpCalendar: followUpCalendar, includeMyListingInDailyQuickLook: includeMyListingInDailyQuickLook,
+                authorizeLogInAs: authorizeLogInAs, exchangeAutoSyncEnabled: exchangeAutoSyncEnabled, 
+				agentTitle: agentTitle, agentLogo: agentLogo, bio: bio, 
+				address1: address1, address2: address2, country: country, state: state, city: city,
+				neighborhood: neighborhood, zip: zip, secondaryEmail: secondaryEmail, videosInfo: videosInfo,
+				serviceAreasInfo: serviceAreasInfo, testimonialsInfo: testimonialsInfo, pressInfo: pressInfo, 
+				youtubeUrl: youtubeUrl,	vimeoUrl: vimeoUrl, pinterestUrl: pinterestUrl, utcOffsetMinutes: utcOffsetMinutes,
+				idWebsite: await _websiteSettingsDAL.GetIdWebsiteByDomainAsync(), isMainUpdate: isMainUpdate) > 0;
 
 			if (!string.IsNullOrWhiteSpace(primaryEmail) && user.AppUserName != primaryEmail &&
 				user.Configuration.Current.ContainsKey("enableSesVerification") &&
@@ -261,6 +283,33 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					await SendNewEmailConfirmationNotification(user, primaryEmail);
 				}
 			}
+
+			return updatedUserInfo;
+		}
+
+		public async Task<bool> UpdateExchangeSyncInfoAsync(string authenticationToken, bool? exchangeSyncEnabled = null,
+			string exchangeSyncAccessToken = null, string exchangeSyncExpirationDate = null,
+			string exchangeSyncRefreshToken = null, bool? exchangeServerSyncEnabled = null,
+			bool? exchangeAutoSyncEnabled = null)
+		{						
+			var updatedUserInfo = await _accountDAL.UpdateApplicationUserAsync(authenticationToken: authenticationToken, exchangeSyncEnabled: exchangeSyncEnabled,
+				exchangeSyncAccessToken: exchangeSyncAccessToken, exchangeSyncExpirationDate: exchangeSyncExpirationDate,
+				exchangeSyncRefreshToken: exchangeSyncRefreshToken, exchangeServerSyncEnabled : exchangeServerSyncEnabled,
+				exchangeAutoSyncEnabled: exchangeAutoSyncEnabled) > 0;			
+
+			return updatedUserInfo;
+		}
+
+		public async Task<bool> UpdateGoogleSyncInfoAsync(string authenticationToken, bool? googleSyncEnabled = null, 
+			string googleSyncAccessToken = null, string googleSyncExpirationDate = null, string googleSyncRefreshToken = null,
+			string googleSyncEnabledStartDate = null)
+		{
+			var updatedUserInfo = await _accountDAL.UpdateApplicationUserAsync(authenticationToken: authenticationToken,
+				googleSyncEnabled: googleSyncEnabled,
+				googleSyncAccessToken: googleSyncAccessToken,
+				googleSyncExpirationDate: googleSyncExpirationDate,
+				googleSyncRefreshToken: googleSyncRefreshToken,
+				googleSyncEnabledStartDate: googleSyncEnabledStartDate) > 0;
 
 			return updatedUserInfo;
 		}

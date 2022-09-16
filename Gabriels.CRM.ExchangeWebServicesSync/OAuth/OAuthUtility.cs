@@ -57,7 +57,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync.OAuth
 					if (!obj.Equals(default(OAuthSyncResponse)))
 					{
 						// save the new refresh token to DB for continious offline access 
-						await _accountBL.UpdateApplicationUserAsync(
+						await _accountBL.UpdateExchangeSyncInfoAsync(
 								authenticationToken: appUser.AuthenticationToken,
 								exchangeSyncAccessToken: obj.access_token,
 								exchangeSyncExpirationDate: DateTime.Now.AddSeconds(obj.expires_in)
@@ -84,7 +84,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync.OAuth
 					{
 						// we will check for objErr.error == "invalid_grant" and unlink user
 						// we need a procedure that will not only unlink but also add error details
-						await _accountBL.UpdateApplicationUserAsync(authenticationToken: appUser.AuthenticationToken, exchangeAutoSyncEnabled: false, exchangeSyncEnabled: false);
+						await _accountBL.UpdateExchangeSyncInfoAsync(authenticationToken: appUser.AuthenticationToken, exchangeAutoSyncEnabled: false, exchangeSyncEnabled: false);
 					}
 				}				
 				

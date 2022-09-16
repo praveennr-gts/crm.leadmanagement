@@ -93,7 +93,13 @@ namespace LeadManagement
 											}
 										case PageAction.GoogleOAuth:
 											{
-												success = await UpdateApplicationUserAsync(currentUser, obj);
+												success = await AccountBL.UpdateGoogleSyncInfoAsync(
+																authenticationToken: currentUser.Token,
+																googleSyncEnabled: true,
+																googleSyncAccessToken: obj.access_token,
+																googleSyncExpirationDate: DateTime.Now.AddSeconds(obj.expires_in).ToString(CultureInfo.InvariantCulture),
+																googleSyncRefreshToken: string.IsNullOrEmpty(obj.refresh_token) ? null : obj.refresh_token,
+																googleSyncEnabledStartDate: DateTime.Now.ToString(CultureInfo.InvariantCulture));
 												currentUser.GoogleSyncEnabled = currentUser.GoogleSyncEnabled || success;
 
 												break;
@@ -101,7 +107,13 @@ namespace LeadManagement
 										case PageAction.Office365OAuth:
 											{
 												var exchangeAutoSyncEnabled = (bool)Session["exchangeAutoSyncEnabled"];
-												success = await UpdateApplicationUserAsync(currentUser, obj, exchangeAutoSyncEnabled);
+												success = await AccountBL.UpdateExchangeSyncInfoAsync(
+																authenticationToken: currentUser.Token,
+																exchangeSyncEnabled: true,
+																exchangeSyncAccessToken: obj.access_token,
+																exchangeSyncExpirationDate: DateTime.Now.AddSeconds(obj.expires_in).ToString(CultureInfo.InvariantCulture),
+																exchangeSyncRefreshToken: string.IsNullOrEmpty(obj.refresh_token) ? null : obj.refresh_token,
+																exchangeAutoSyncEnabled: exchangeAutoSyncEnabled);
 												currentUser.ExchangeSyncEnabled = currentUser.ExchangeSyncEnabled || success;
 												currentUser.ExchangeAutoSyncEnabled = success ? exchangeAutoSyncEnabled : currentUser.ExchangeAutoSyncEnabled;
 												Session.Remove("exchangeAutoSyncEnabled");
@@ -196,29 +208,6 @@ namespace LeadManagement
 			return Encoding.UTF8.GetBytes(postData);
 		}
 
-		//TODO: This should be moved to AccountBL eventually...
-		private async Task<bool> UpdateApplicationUserAsync(ApplicationUser currentUser, OAuthSyncResponse obj, bool exchangeAutoSyncEnabled)
-		{
-			return await AccountBL.UpdateApplicationUserAsync(
-				authenticationToken: currentUser.Token,
-				exchangeSyncEnabled: true,
-				exchangeSyncAccessToken: obj.access_token,
-				exchangeSyncExpirationDate: DateTime.Now.AddSeconds(obj.expires_in).ToString(CultureInfo.InvariantCulture),
-				exchangeSyncRefreshToken: string.IsNullOrEmpty(obj.refresh_token) ? null : obj.refresh_token,
-				exchangeAutoSyncEnabled: exchangeAutoSyncEnabled);
-		}
-
-		//TODO: This should be moved to AccountBL eventually...
-		private async Task<bool> UpdateApplicationUserAsync(ApplicationUser currentUser, OAuthSyncResponse obj)
-		{
-			return await AccountBL.UpdateApplicationUserAsync(
-				authenticationToken: currentUser.Token,
-				googleSyncEnabled: true,
-				googleSyncAccessToken: obj.access_token,
-				googleSyncExpirationDate: DateTime.Now.AddSeconds(obj.expires_in).ToString(CultureInfo.InvariantCulture),
-				googleSyncRefreshToken: string.IsNullOrEmpty(obj.refresh_token) ? null : obj.refresh_token,
-				googleSyncEnabledStartDate: DateTime.Now.ToString(CultureInfo.InvariantCulture));
-		}
 
 		private bool IsSecureConnection(HttpContext context, PageAction pageAction)
 		{

@@ -927,7 +927,7 @@ namespace LeadManagement.ajax
 						vimeoUrl: ActionParameters.GetString("VimeoUrl"),
 						pinterestUrl: ActionParameters.GetString("PinterestUrl"),
 						utcOffsetMinutes: ActionParameters.GetIntOrNull("UTCOffsetMinutes"),
-						isUpdateProfile: true);
+						isMainUpdate: true);
 
 					var message = "Error Updating Profile";
 					if (status)
