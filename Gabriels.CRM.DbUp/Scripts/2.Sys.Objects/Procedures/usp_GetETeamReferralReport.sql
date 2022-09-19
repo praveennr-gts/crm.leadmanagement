@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_GetETeamReferralReport] @IdAccountGroup INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_GetETeamReferralReport] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAppUserContext INT = 0
 	,@IdLeadType IntTVP ReadOnly
@@ -113,15 +116,76 @@ BEGIN
 		AND a.IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
 		AND a.IdAccount = ISNULL(@IdAccount1, a.IdAccount)
 		AND B.LeadFlag = 'Company Lead'
-		AND CONVERT(varchar,a.DateCreated,101) >= @StartDate
-		AND CONVERT(varchar,a.DateCreated,101) <= @EndDate
+		AND CONVERT(VARCHAR, a.DateCreated, 101) >= @StartDate
+		AND CONVERT(VARCHAR, a.DateCreated, 101) <= @EndDate
+
+
+	SELECT cso.Idcontact
+		,cso.IdAppuser
+		,cso.IdAgent
+		,CASE 
+			WHEN R.RoleName = 'City Realty Consultant'
+				THEN 1
+			WHEN R.RoleName = 'Clearing Center Consultant'
+				THEN 2
+			WHEN R.RoleName = 'City Realty Manager'
+				THEN 3
+			WHEN R.RoleName = 'Clearing Center Manager'
+				THEN 4
+			ELSE 0
+			END RoleOrder
+		,A.FirstName + ISNULL(' ' + A.LastName, '') ConsultantName
+	INTO #ContactSecondaryOwners
+	FROM #contactreport cr
+	INNER JOIN ContactSecondaryOwners cso WITH (NOLOCK) ON cr.IdContact = cso.IdContact
+	INNER JOIN dbo.vw_AppUser_AppUserContexts A WITH (NOLOCK) ON A.IdAppUser = cso.IdAppUser
+		AND A.DefaultContext = 1
+	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON A.IdAppUserContext = ACR.IdAppUserContext
+	INNER JOIN Roles R WITH (NOLOCK) ON R.IdRole = ACR.IdRole
+	WHERE ((1 = CASE WHEN ISNULL(@IdAppUserETeamMember, '') <> '' THEN 1 END AND cso.IdAppUser = @IdAppUserETeamMember) 
+			OR 1=CASE WHEN ISNULL(@IdAppUserETeamMember, '') = '' THEN 1  ELSE 0 END)
+		;
+
+	WITH CTE
+	AS (
+		SELECT *
+			,ROW_NUMBER() OVER (
+				PARTITION BY IdContact ORDER BY RoleOrder
+				) RN
+		FROM #ContactSecondaryOwners
+		)
+	DELETE
+	FROM CTE
+	WHERE RN > 1
+
+	SELECT AgentNameFirst
+		,AgentNameLast
+		,IdAgent
+	INTO #Cache_agent
+	FROM cache_agent
+	WHERE idaccountgroup = 526
+
+	;with cte
+	as
+	(
+	SELECT Distinct IdAccountgroup, IdAccount
+	FROM #contactreport
+	)
+	SELECT DISTINCT a.IdAccountGroup, a.IdAccount, b.IdParentAccount, ISNULL(c.AccountAddress1 + ', ' + c.AccountAddressCity, '') AS 'DE Office' 
+	INTO #AccountDetails
+	from cte a
+	INNER JOIN Cache_ParentAccounts b
+	ON a.IdAccountGroup = b.IdAccountGroup AND a.IdAccount = b.IdAccount
+	LEFT JOIN Cache_Accounts_LocationInfo c
+	ON b.IdAccountGroup = c.IdAccountGroup
+	AND b.IdAccount = c.IdAccount
 
 	SELECT DISTINCT ISNULL(a.Firstname, '') + ' ' + ISNULL(a.LastName, '') AS 'Contact Name'
 		,a.IdContact
 		,a.IdLead
 		,STUFF((
 				SELECT ',' + CTT.NAME
-				FROM dbo.ContactTypes CT WITH (NOLOCK)
+				FROM ContactTypes CT WITH (NOLOCK)
 				INNER JOIN dbo.Contact_ContactTypes CTT WITH (NOLOCK) ON CT.IdContactType = CTT.IdContactType
 				WHERE CT.IdContact = a.IdContact
 				FOR XML PATH('')
@@ -136,23 +200,25 @@ BEGIN
 			ELSE lt.NAME
 			END AS 'Source'
 		,caa.AgentNameFirst + ' ' + caa.AgentNameLast AS 'Assigned Broker'
-		,ISNULL(CAL.AccountAddress1 + ', ' + CAL.AccountAddressCity, '') AS 'DE Office'
+		,CPA.[DE Office] --,ISNULL(CAL.AccountAddress1 + ', ' + CAL.AccountAddressCity, '') AS 'DE Office'
+		--,'' AS 'DE Office'
 		,R.RegionName AS 'DE Region'
 		,cso.IdAppUser AS 'Consultant'
-		,0 AS RoleOrder
-		,CAST('' AS VARCHAR(400)) ConsultantName
+		,cso.RoleOrder
+		,cso.ConsultantName
 		,a.DateCreated AS 'Referral Date'
+		, CASE WHEN cpa.IdAccount = RA.IdAccount THEN 1
+			WHEN cpa.IdParentAccount = RA.IdAccount THEN 2
+			ELSE 3 END RegionAccount
 	INTO #Report
 	FROM #contactreport a WITH (NOLOCK)
 	LEFT JOIN dbo.BuyerPreference cp WITH (NOLOCK) ON a.IdContact = cp.idcontact
 	INNER JOIN dbo.Configuration_ContactStatus ls WITH (NOLOCK) ON a.IdContactStatus = ls.IdContactStatus
 		AND ls.IdWebsite = @IdWebsite_Status
 	INNER JOIN dbo.LeadType lt WITH (NOLOCK) ON a.IdLeadType = lt.IdLeadType
-	LEFT JOIN dbo.Cache_Agent caa WITH (NOLOCK) ON a.IdAgent = caa.IdAgent
-	LEFT JOIN dbo.Cache_ParentAccounts cpa WITH (NOLOCK) ON a.IdAccountGroup = cpa.IdAccountGroup
+	LEFT JOIN #Cache_agent caa WITH (NOLOCK) ON a.IdAgent = caa.IdAgent
+	LEFT JOIN #AccountDetails cpa ON a.IdAccountGroup = cpa.IdAccountGroup
 		AND a.IdAccount = cpa.IdAccount
-	LEFT JOIN dbo.Cache_Accounts_LocationInfo CAL WITH (NOLOCK) ON CPA.IdAccountGroup = CAL.IdAccountGroup
-		AND CPA.IdAccount = CAL.IdAccount
 	LEFT JOIN RegionAccountsLink RA ON (
 			cpa.IdAccount = RA.IdAccount
 			OR cpa.IdParentAccount = RA.IdAccount
@@ -160,55 +226,53 @@ BEGIN
 		AND CPA.IdAccountGroup = RA.IdAccountGroup
 	LEFT JOIN Regions R ON R.IdRegion = RA.IdRegion
 	LEFT JOIN dbo.ContactTypes cte WITH (NOLOCK) ON a.IdContact = cte.IdContact
-	LEFT JOIN dbo.Deal de WITH (NOLOCK) ON a.IdLead = de.IdLead
+	LEFT JOIN dbo.Deal de WITH (NOLOCK) ON de.IdAccountGroup = 526
+		AND a.IdLead = de.IdLead
 	LEFT JOIN dbo.ContactPropertyType cpt WITH (NOLOCK) ON a.IdContact = cpt.IdContact
 	LEFT JOIN dbo.Configuration_PropertyType PT WITH (NOLOCK) ON cpt.IdPropertyType = PT.IdPropertyType
-	LEFT JOIN ContactSecondaryOwners cso WITH (NOLOCK) ON a.IdContact = cso.IdContact
+	LEFT JOIN #ContactSecondaryOwners cso WITH (NOLOCK) ON a.IdContact = cso.IdContact
 	LEFT JOIN @AccountHierarchy AH ON AH.IdAccountGroup = a.IdAccountGroup
 	WHERE (
-			a.IdAgent IN (
-				SELECT Value
+			NOT EXISTS (
+				SELECT TOP 1 1
 				FROM @IdAgent
 				)
-			OR NOT EXISTS (
-				SELECT 1
+			OR a.IdAgent IN (
+				SELECT Value
 				FROM @IdAgent
 				)
 			)
 		AND (
-			lt.IdLeadType IN (
-				SELECT Value
+			NOT EXISTS (
+				SELECT TOP 1 1
 				FROM @IdLeadType
 				)
-			OR NOT EXISTS (
-				SELECT 1
+			OR lt.IdLeadType IN (
+				SELECT Value
 				FROM @IdLeadType
 				)
 			)
 		AND (
 			ISNULL(@IdAppUserETeamMember, '') = ''
-			OR (
-				ISNULL(@IdAppUserETeamMember, '') <> ''
-				AND cso.IdAppUser = @IdAppUserETeamMember
-				)
+			OR cso.IdAppUser = @IdAppUserETeamMember
 			)
 		AND (
-			cte.IdContactType IN (
-				SELECT Value
+			NOT EXISTS (
+				SELECT TOP 1 1
 				FROM @IdContactType
 				)
-			OR NOT EXISTS (
-				SELECT 1
+			OR cte.IdContactType IN (
+				SELECT Value
 				FROM @IdContactType
 				)
 			)
 		AND (
-			ls.IdContactStatus IN (
-				SELECT Value
+			NOT EXISTS (
+				SELECT TOP 1 1
 				FROM @IdContactStatus
 				)
-			OR NOT EXISTS (
-				SELECT 1
+			OR ls.IdContactStatus IN (
+				SELECT Value
 				FROM @IdContactStatus
 				)
 			)
@@ -232,10 +296,7 @@ BEGIN
 			)
 		AND (
 			ISNULL(@IdAgentUserCityRealtyMember, '') = ''
-			OR (
-				ISNULL(@IdAgentUserCityRealtyMember, '') <> ''
-				AND cso.IdAgent = @IdAgentUserCityRealtyMember
-				)
+			OR cso.IdAgent = @IdAgentUserCityRealtyMember
 			)
 		AND (
 			ISNULL(@IdDealStatus, '') = ''
@@ -267,29 +328,12 @@ BEGIN
 				)
 			)
 
-	UPDATE T
-	SET T.RoleOrder = CASE 
-			WHEN R.RoleName = 'City Realty Consultant'
-				THEN 1
-			WHEN R.RoleName = 'Clearing Center Consultant'
-				THEN 2
-			WHEN R.RoleName = 'City Realty Manager'
-				THEN 3
-			WHEN R.RoleName = 'Clearing Center Manager'
-				THEN 4
-			ELSE 0
-			END
-		,T.ConsultantName = A.FirstName + ISNULL(' ' + A.LastName, '')
-	FROM #Report T
-	INNER JOIN dbo.vw_AppUser_AppUserContexts A WITH (NOLOCK) ON A.IdAppUser = T.Consultant	AND A.DefaultContext = 1
-	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON A.IdAppUserContext = ACR.IdAppUserContext
-	INNER JOIN Roles R WITH (NOLOCK) ON R.IdRole = ACR.IdRole;
 
-	WITH CTE
+	;WITH CTE
 	AS (
-		SELECT IdContact
+		SELECT *
 			,ROW_NUMBER() OVER (
-				PARTITION BY IdContact ORDER BY RoleOrder
+				PARTITION BY IdContact ORDER BY RegionAccount
 				) RN
 		FROM #Report
 		)
@@ -297,11 +341,24 @@ BEGIN
 	FROM CTE
 	WHERE RN > 1
 
+
 	IF (
 			ISNULL(@IdAppUserCityRealtyMember, '') = ''
 			AND ISNULL(@IdAppUserETeamMember, '') = ''
 			)
 	BEGIN
+			;
+
+		WITH LRA
+		AS (
+			SELECT IdLead
+				,City
+				,STATE
+				,ROW_NUMBER() OVER (
+					PARTITION BY IdLead ORDER BY IdLeadRecordAssociation
+					) AS RowNo
+			FROM dbo.LeadRecordAssociation WITH (NOLOCK)
+			)
 		SELECT '<a href="https://studio.elliman.com/ContactDetail/' + convert(VARCHAR, IdContact) + '" target="_blank">' + [Contact Name] + '</a>' AS [Contact Name]
 			,[Client Type]
 			,[Property Type]
@@ -317,15 +374,7 @@ BEGIN
 			,[ConsultantName] [Consultant]
 			,[Referral Date]
 		FROM #Report a
-		LEFT JOIN (
-			SELECT IdLead
-				,City
-				,STATE
-				,ROW_NUMBER() OVER (
-					PARTITION BY IdLead ORDER BY IdLeadRecordAssociation
-					) AS RowNo
-			FROM dbo.LeadRecordAssociation WITH (NOLOCK)
-			) LRA ON a.IdLead = LRA.IdLead
+		LEFT JOIN LRA ON a.IdLead = LRA.IdLead
 			AND RowNo = 1
 		WHERE (
 				ISNULL(@City, '') = ''
@@ -341,9 +390,23 @@ BEGIN
 					AND LRA.STATE = @State
 					)
 				)
+
 	END
 	ELSE
 	BEGIN
+		;
+
+		WITH LRA
+		AS (
+			SELECT IdLead
+				,City
+				,STATE
+				,ROW_NUMBER() OVER (
+					PARTITION BY IdLead ORDER BY IdLeadRecordAssociation
+					) AS RowNo
+			FROM dbo.LeadRecordAssociation WITH (NOLOCK)
+			)
+
 		SELECT '<a href="https://studio.elliman.com/ContactDetail/' + convert(VARCHAR, IdContact) + '" target="_blank">' + [Contact Name] + '</a>' AS [Contact Name]
 			,[Client Type]
 			,[Property Type]
@@ -358,15 +421,7 @@ BEGIN
 			,[DE Region]
 			,[Referral Date]
 		FROM #Report a
-		LEFT JOIN (
-			SELECT IdLead
-				,City
-				,STATE
-				,ROW_NUMBER() OVER (
-					PARTITION BY IdLead ORDER BY IdLeadRecordAssociation
-					) AS RowNo
-			FROM dbo.LeadRecordAssociation WITH (NOLOCK)
-			) LRA ON a.IdLead = LRA.IdLead
+		LEFT JOIN LRA ON a.IdLead = LRA.IdLead
 			AND RowNo = 1
 		WHERE (
 				ISNULL(@City, '') = ''
@@ -382,11 +437,11 @@ BEGIN
 					AND LRA.STATE = @State
 					)
 				)
+
 	END
 END
-
 GO
 
-GRANT EXEC
-	ON [dbo].usp_GetETeamReferralReport
+GRANT EXECUTE
+	ON [dbo].[usp_GetETeamReferralReport]
 	TO [crm]
