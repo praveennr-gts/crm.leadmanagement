@@ -146,7 +146,7 @@ BEGIN
 		FROM vw_Admin_Accounts a
 		INNER JOIN [dbo].[Cache_Accounts_LocationInfo] b ON a.IdAccount = b.IdAccount
 			AND a.IdAccountGroup = b.IdAccountGroup
-		WHERE a.IdAccount = @IdAccount
+		WHERE a.IdAccount =  @IdAccount 
 			AND a.IdAccountGroup = @IdAccountGroup
 
 		IF @IdWebsite IN (
@@ -157,7 +157,15 @@ BEGIN
 			SET @Disclaimer = 'Golden Gate Sotheby''s International Realty'
 
 		SELECT DISTINCT @Email AS Email
-			,@Disclaimer AS Disclaimer
+			,CASE 
+			    WHEN @IdAccountGroup = 605
+			    AND @IdAccount IN (
+				82661
+				,82708
+				)
+			   THEN 'Hamptons Portal'
+		    ELSE @Disclaimer
+		    END AS Disclaimer
 			,ISNULL(b.IdAgent, '') AS IdAgent
 			,ISNULL(AgentNameFirst + ' ' + AgentNameLast, '') AS AgentName
 			,CASE 
