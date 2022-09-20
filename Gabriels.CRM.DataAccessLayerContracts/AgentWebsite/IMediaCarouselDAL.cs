@@ -15,8 +15,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 		Task<int> SlidesActivationByTabAsync(int idAppUser, bool activate, 
 			bool listings, bool neighborhoods, bool custom);
 
-		Task<int> SetDisplayOptionAsync(int idAppUser, string activeMedia,
-			string listing, string neighborhood, string custom);
+		Task<int> SetDisplayOptionAsync(int idAppUser, DisplayOptionInfo displayOptionInfo);
 
 		Task<DisplayOptionInfo> GetDisplayOptionAsync(int idAppUser);
 

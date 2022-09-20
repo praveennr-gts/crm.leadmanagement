@@ -13,8 +13,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		Task<bool> ReorderSlidesAsync(int idAppUser, int id, int newOrderNo);
 
-		Task<bool> SetDisplayOptionAsync(int idAppUser, string activeMedia,
-			string listing, string neighborhood, string custom);
+		Task<bool> SetDisplayOptionAsync(int idAppUser, DisplayOption displayOption);
 
 		Task<DisplayOption> GetDisplayOptionAsync(int idAppUser);
 
