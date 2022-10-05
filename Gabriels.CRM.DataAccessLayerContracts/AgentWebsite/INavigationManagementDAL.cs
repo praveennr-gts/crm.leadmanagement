@@ -1,11 +1,33 @@
-﻿using System.Threading.Tasks;
+﻿using Gabriels.CRM.DataAccessLayer.Entities.Account;
+using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 {
 	public interface INavigationManagementDAL
 	{
-		Task<string> GetNavigation(int idAppUser);
+		Task<string> GetNavigationAsync(int idAppUser);
 
-		Task<int> SaveNavigation(int idAppUser, string currentPages);
+		Task<int> SaveNavigationAsync(int idAppUser, string currentPages);
+
+		
+		Task<IEnumerable<TestimonialInfo>> GetTestimonialsAsync(int idAppUser, int? testimonialId);
+
+		Task<int> SaveTestimonialAsync(int idAppUser, TestimonialInfo testimonialInfo);
+		
+		Task<int> RemoveTestimonialAsync(int idAppUser, int testimonialId);
+
+		
+		Task<IEnumerable<PressInfo>> GetPressAsync(int idAppUser, int? pressId);
+		
+		Task<int> SavePressAsync(int idAppUser, PressInfo pressInfo);
+		
+		Task<int> RemovePressAsync(int idAppUser, int pressId);
+		
+
+		Task<IEnumerable<CustomPageInfo>> GetCustomPageAsync(int idAppUser, int? pageId);
+
+		Task<int> SaveCustomPageAsync(int idAppUser, CustomPageInfo customPageInfo);
 	}
 }
