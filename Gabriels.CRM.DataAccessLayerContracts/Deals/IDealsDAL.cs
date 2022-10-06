@@ -12,7 +12,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Deals
 	[Intercept(InterceptorService.Security)]
 	public interface IDealsDAL
 	{
-		Task<IEnumerable<DealTypeInfo>> GetDealTypesStatusesAsync(int idWebsite);
+		Task<IEnumerable<DealTypeInfo>> GetDealTypesStatusesAsync(int idWebsite, bool isAdminUser);
 
 		Task<IEnumerable<DealSideInfo>> GetDealSidesAsync(int idWebsite);
 

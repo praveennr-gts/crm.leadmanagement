@@ -32,10 +32,13 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 			_contactsByContactIdsAllFieldsResultGetter = contactsByContactIdsAllFieldsResultGetter;
 		}
 
-		public async Task<IEnumerable<DealTypeInfo>> GetDealTypesStatusesAsync(int idWebsite)
+		public async Task<IEnumerable<DealTypeInfo>> GetDealTypesStatusesAsync(int idWebsite, bool isAdminUser)
 		{
 			var result = await QueryAsync<dynamic>("usp_Configuration_GetDealTypesStatuses",
-				new {IdWebsite = idWebsite});
+				new {
+					IdWebsite = idWebsite,
+					IsAdminUser = isAdminUser
+				});
 			return Slapper.AutoMapper.MapDynamic<DealTypeInfo>(result);
 		}
 
