@@ -25,7 +25,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		public async Task<bool> SetDomainNameAsync(string domainName)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _agentDAL.SetDomainNameAsync(user.IdAppUser, domainName);
+			var rowsAffected = await _agentDAL.SetDomainNameAsync(user.IdAppUser, domainName);
+			return rowsAffected > 0;
 		}
 	}
 }

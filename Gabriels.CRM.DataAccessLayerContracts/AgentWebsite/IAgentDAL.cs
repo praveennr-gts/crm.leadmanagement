@@ -6,6 +6,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 	{
 		Task<string> GetDomainNameAsync(int idAppUser);
 
-		Task<bool> SetDomainNameAsync(int idAppUser, string domainName);
+		Task<int> SetDomainNameAsync(int idAppUser, string domainName);
 	}
 }

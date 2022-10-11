@@ -32,9 +32,9 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<bool> SetDomainNameAsync(int idAppUser, string domainName)
+		public async Task<int> SetDomainNameAsync(int idAppUser, string domainName)
 		{
-			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_AgentWebsite_SaveDomain", new
+			return await ExecuteAsync("usp_CRM_AgentWebsite_SaveDomain", new
 			{
 				IdAppUser = idAppUser,
 				DomainName = domainName
