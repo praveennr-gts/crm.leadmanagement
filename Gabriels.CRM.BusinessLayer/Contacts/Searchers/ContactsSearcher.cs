@@ -132,11 +132,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			}
 
 			var idContactsCollection = !string.IsNullOrEmpty(idContacts)
-				? idContacts.Split(new[] { "," }, StringSplitOptions.None).ToList().ConvertAll(int.Parse)
+				? idContacts.Split(new[] { "," }, StringSplitOptions.RemoveEmptyEntries).ToList().ConvertAll(int.Parse)
 				: Enumerable.Empty<int>();
 
 			var idTagCollection = !string.IsNullOrEmpty(tag)
-				? tag.Split(new[] { "," }, StringSplitOptions.None).ToList().ConvertAll(
+				? tag.Split(new[] { "," }, StringSplitOptions.RemoveEmptyEntries).ToList().ConvertAll(
 					item => new IntValueInfo { Value = int.Parse(item) })
 				: Enumerable.Empty<IntValueInfo>();
 
