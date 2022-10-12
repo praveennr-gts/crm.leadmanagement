@@ -84,7 +84,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			return await ExecuteAsync("usp_CRM_AgentWebsiteContent_RemoveTestimonial", new
 			{
 				IdAppUser = idAppUser,
-				IdTestimonial = testimonialId
+				TestimonialId = testimonialId
 			});
 		}
 
