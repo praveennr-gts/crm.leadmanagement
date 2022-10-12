@@ -27,7 +27,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Deals
 			var dealsDAL = new Mock<IDealsDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-			dealsDAL.Setup(dal => dal.GetDealTypesStatusesAsync(It.IsAny<int>()))
+			dealsDAL.Setup(dal => dal.GetDealTypesStatusesAsync(It.IsAny<int>(), It.IsAny<bool>()))
 				.Returns(Task.FromResult(Enumerable.Empty<DealTypeInfo>()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser

@@ -25,6 +25,7 @@ BEGIN
 			,[OrderNo]
 		FROM [AgentWebsiteMediaCarousel_Slides]
 		WHERE IdAppuser = @IdAppUser
+		Order by [OrderNo]
 	END
 	ELSE
 	BEGIN
@@ -41,6 +42,7 @@ BEGIN
 		FROM [AgentWebsiteMediaCarousel_Slides]
 		WHERE IdAppuser = @IdAppUser
 			AND [Type] = ISNULL(@Type,[Type])
+			Order by [OrderNo]
 	END
 END
 GO
