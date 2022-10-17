@@ -37,6 +37,7 @@ namespace LeadManagement
 		private const string HeaderXVelocityLoginPingURL = "X-Velocity-Login-Ping-URL";
 		private const string HeaderXVelocityLoginAuthenticateURL = "X-Velocity-Login-Authenticate-URL";
 		private const string HeaderXVelocityLogoutURL = "X-Velocity-Logout-URL";
+        
 		/// <summary>
 		/// When overridden in a derived class, provides code that handles an asynchronous task.
 		/// </summary>
@@ -71,7 +72,6 @@ namespace LeadManagement
 					temp.Add("referer=" + context.Request["referer"]);
 				}
 				var qs = string.Join("&", temp.ToArray());
-
 
 				if (curLoginUser == null)
 				{
