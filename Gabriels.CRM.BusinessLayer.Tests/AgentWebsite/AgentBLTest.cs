@@ -1,0 +1,67 @@
+﻿using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
+using Gabriels.CRM.BusinessLayer.AgentWebsite;
+using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
+using Moq;
+using NUnit.Framework;
+
+namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
+{
+	[TestFixture]
+	public class AgentBLTest
+	{
+
+		public AgentBL agentBL;
+		public Mock<IAgentDAL> agentDAL;
+		public Mock<IApplicationUserProvider> applicationUserProvider;
+		public Mock<ApplicationUser> appUser;
+		public Mock<Context> context;
+
+		[SetUp]
+		public void Setup()
+		{
+			agentDAL = new Mock<IAgentDAL>();
+			applicationUserProvider = new Mock<IApplicationUserProvider>();
+			appUser = new Mock<ApplicationUser>();
+			context = new Mock<Context>();
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
+			agentBL = new AgentBL(agentDAL.Object, applicationUserProvider.Object);
+		}
+
+		[Test]
+		public async Task Test_GetDomainNameAsync()
+		{
+			//Arrange
+			agentDAL.Setup(dal => dal.GetDomainNameAsync(It.IsAny<int>()))
+				.Returns(Task.FromResult<string>("sampledomain.com"));
+
+			var agentBL = new AgentBL(agentDAL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await agentBL.GetDomainNameAsync();
+
+			//Assert
+			Assert.AreEqual("sampledomain.com", result);
+		}
+
+		[Test]
+		public async Task Test_SetDomainNameAsync()
+		{
+			//Arrange
+			agentDAL.Setup(dal => dal.SetDomainNameAsync(It.IsAny<int>(), It.IsAny<string>()))
+				.Returns(Task.FromResult<int>(1));
+
+			var agentBL = new AgentBL(agentDAL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await agentBL.SetDomainNameAsync(It.IsAny<string>());
+
+			//Assert
+			Assert.IsTrue(result);
+		}
+	}
+}
