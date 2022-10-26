@@ -153,8 +153,11 @@ BEGIN
 				288
 				,398
 				,561
+				,605
 				)
-			SET @Disclaimer = 'Golden Gate Sotheby''s International Realty'
+			SELECT @Disclaimer =  Disclaimer
+			FROM Configuration_Disclaimer_IdWebSite
+			WHERE IdWebSite = @IdWebsite
 
 		SELECT DISTINCT @Email AS Email
 			,@Disclaimer AS Disclaimer
