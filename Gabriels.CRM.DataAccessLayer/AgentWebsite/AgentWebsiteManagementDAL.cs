@@ -1,0 +1,51 @@
+﻿using System.Threading.Tasks;
+using Gabriels.CRM.DataAccessLayer.Base;
+using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
+using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
+using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
+using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
+
+namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
+{
+	public class AgentWebsiteManagementDAL : BaseDataAccessLayer, IAgentWebsiteManagementDAL
+	{
+		public AgentWebsiteManagementDAL(ISqlConfigurationProvider sqlConfigurationProvider,
+			IQueryStatsMessageProvider queryStatsMessageProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider)
+		{
+		}
+
+		public AgentWebsiteManagementDAL(ISqlConfigurationProvider sqlConfigurationProvider,
+			IQueryStatsMessageProvider queryStatsMessageProvider,
+			IElasticSearchClientProvider elasticSearchClientProvider,
+			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchClientProvider,
+				elasticSearchConfigurationProvider)
+		{
+		}
+
+		public async Task<bool> HasWebsiteChangedSincePublish(int idAppUser)
+		{
+			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_AgentWebsite_HasWebsiteChangedSincePublish", new
+			{
+				IdAppUser = idAppUser
+			});
+		}
+
+		public async Task<bool> IsPaymentCompleted(int idAppUser)
+		{
+			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_AgentWebsite_IsPaymentCompleted", new
+			{
+				IdAppUser = idAppUser
+			});
+		}
+
+		public async Task<int> MarkWebsiteToBeSyncedToAffinity(int idAppUser)
+		{
+			return await ExecuteAsync("usp_CRM_AgentWebsite_MarkWebsiteToBeSyncedToAffinity", new
+			{
+				IdAppUser = idAppUser
+			});
+		}
+	}
+}
