@@ -15,13 +15,15 @@ BEGIN
 	WHERE IdAppUser = @IdAppUser
 		AND Id = @IdSection
 
-	IF @@ROWCOUNT < 1
+	IF @@ROWCOUNT < 1 AND @IdSection IS NOT NULL
 		INSERT INTO AgentWebsite_ContentSections (
 			IdAppUser
 			,Active
+			,Id
 			)
 		SELECT @IdAppUser
 			,@Activate
+			,@IdSection
 END
 GO
 
