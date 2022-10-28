@@ -6,7 +6,7 @@ IF NOT EXISTS (
 BEGIN
 	CREATE TABLE AgentWebsite_PageManager (
 		IdAppUser INT
-		,CurrentPages NVARCHAR(4000)
+		,CurrentPages NVARCHAR(MAX)
 		)
 END
 GO

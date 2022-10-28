@@ -12,7 +12,7 @@ CREATE
 	OR
 
 ALTER PROCEDURE [dbo].[usp_CRM_AgentWebsiteNavigation_GetCustomPages] @IdAppUser INT
-	,@PageId INT NULL
+	,@PageId INT = NULL
 AS
 BEGIN
 	SELECT *

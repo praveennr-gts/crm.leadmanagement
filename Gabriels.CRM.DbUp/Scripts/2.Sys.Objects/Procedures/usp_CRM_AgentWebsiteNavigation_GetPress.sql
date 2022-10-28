@@ -12,7 +12,7 @@ CREATE
 	OR
 
 ALTER PROCEDURE [dbo].[usp_CRM_AgentWebsiteNavigation_GetPress] @IdAppUser INT
-	,@PressId INT NULL
+	,@PressId INT = NULL
 AS
 BEGIN
 	SELECT *
