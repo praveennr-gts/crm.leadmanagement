@@ -232,8 +232,10 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<TestimonialDAL>().As<ITestimonialDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<UINotificationDAL>().As<IUINotificationDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
-			// Agent Website - Media Carousel
+			// Agent Website Management
 			builder.RegisterType<MediaCarouselDAL>().As<IMediaCarouselDAL>();
+			builder.RegisterType<NavigationManagementDAL>().As<INavigationManagementDAL>();
+			builder.RegisterType<StyleManagementDAL>().As<IStyleManagementDAL>();
 			builder.RegisterType<ContentManagementDAL>().As<IContentManagementDAL>();
 		}
 	}
