@@ -1,1 +1,1 @@
-﻿<%@ WebHandler Language="C#" CodeBehind="StyleManagementHandler.ashx.cs" Class="Gabriels.CRM.LeadManagement.ajax.StyleManagement" %>
+﻿<%@ WebHandler Language="C#" CodeBehind="StyleManagementHandler.ashx.cs" Class="Gabriels.CRM.LeadManagement.ajax.StyleManagementHandler" %>
