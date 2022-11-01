@@ -1,8 +1,17 @@
 ﻿using Gabriels.CRM.BusinessLayer.AgentWebsite;
+using Gabriels.CRM.BusinessLayer.PropertyWebsite;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.ContextDataProvider;
+using Gabriels.CRM.Common.Entities.Enums;
+using Gabriels.CRM.Common.Logging;
 using LeadManagement.ajax;
+using Stripe;
+using Stripe.Checkout;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
+using System.Web;
 using System.Web.SessionState;
 
 namespace Gabriels.CRM.LeadManagement.ajax
@@ -14,16 +23,22 @@ namespace Gabriels.CRM.LeadManagement.ajax
 	{
 		private const string IsPublishButtonEnabled = "isPublishButtonEnabled";
 		private const string IsPurchaseButtonEnabled = "isPurchaseButtonEnabled";
+		private const string CreateAgentWebsiteCheckoutSession = "CreateAgentWebsiteCheckoutSession";
 		private const string PaymentSuccessful = "paymentSuccessful";
 		private const string PaymentFailed = "paymentFailed";
-
+		
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
 		public IAgentWebsiteManagementBL AgentWebsiteManagementBL { get; set; }
+		
+		public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
+		
+		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
-			var user = ApplicationUserProvider.GetApplicationUser();
+			var currentUser = ApplicationUserProvider.GetApplicationUser();
+			var sessionService = new SessionService();
 
 			switch (action)
 			{
@@ -34,7 +49,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 */
 				case IsPublishButtonEnabled:
 				{
-					var response = await AgentWebsiteManagementBL.HasWebsiteChangedSincePublish(user.IdAppUser);
+					var response = await AgentWebsiteManagementBL.HasWebsiteChangedSincePublish(currentUser.IdAppUser);
 					return new ProcessActionResult
 					{
 						Status = true,
@@ -50,12 +65,48 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 */
 				case IsPurchaseButtonEnabled:
 				{
-					var response = await AgentWebsiteManagementBL.IsPaymentCompleted(user.IdAppUser);
+					var response = await AgentWebsiteManagementBL.IsPaymentCompleted(currentUser.IdAppUser);
 					return new ProcessActionResult
 					{
 						Status = true,
 						Data = response,
 						Message = string.Empty
+					};
+				}
+
+				case CreateAgentWebsiteCheckoutSession:
+				{
+					var settings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
+					StripeConfiguration.ApiKey = settings.StripeSecretApiKey;
+					var stripePublishableApiKey = settings.StripePublishableApiKey;
+
+					var hostUrl = string.IsNullOrWhiteSpace(HttpContext.Current.Request.Url.Host)
+						? currentUser.Website.VelocityWebsiteUrl
+						: HttpContext.Current.Request.Url.Host;
+
+					var options = new SessionCreateOptions
+					{
+						PaymentMethodTypes = new List<string> { "card", },
+						LineItems = new List<SessionLineItemOptions>
+						{
+							new SessionLineItemOptions { Price = settings.StripeSubscriptionAgentWebsitePriceId, Quantity = 1, },
+						}, Mode = "subscription",
+						SuccessUrl = $"https://{hostUrl}/DashboardPage?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
+						CancelUrl = $"https://{hostUrl}/DashboardPage?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}",
+					};
+
+					var stripeSession = await sessionService.CreateAsync(options);
+					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(PaymentType.AgentWebsite);
+					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, stripePayment.IdPaymentType, null, stripeSession.Id);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							sessionId = stripeSession.Id,
+							stripeKey = stripePublishableApiKey
+						}
 					};
 				}
 
@@ -65,20 +116,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 * - show a success modal to inform the agent the website is ready (url with success parameter for the callback in the initial Stripe call);
 				 * - mark website (the Active Media slides?!) to be send to Affinity (send mark request to the DB);
 				 * - send the user the welcome email (send notification from BE? mark notification as Welcome email).
-				 */
-				case PaymentSuccessful:
-				{
-					var response = await AgentWebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity(user.IdAppUser);
-					return new ProcessActionResult
-					{
-						Status = response,
-						Message = response
-							? string.Empty
-							: "The website couldn't be marked for synchronization in Affinity. Please try again or contact the support team."
-					};
-				}
-
-				/*
+				 * -----
 				 * if payment fails:
 				 * - redirect to Design Studio (url for the callback in the initial Stripe call);
 				 * - show an error modal (url with error parameter for the callback in the initial Stripe call);
@@ -87,16 +125,112 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 */
 				case PaymentFailed:
 				{
-					break;
-				}
+					var sessionId = ActionParameters.GetString("session_id");
+					
+					try
+					{
+						var stripeSession = await sessionService.GetAsync(sessionId);
+						var paymentLog = await ConfigurationBL.GetPaymentLogEntryAsync(sessionId);
 
+						if (paymentLog == null)
+						{
+							ExceptionLogger.LogException(new CRMException($"The Stripe session id {sessionId} is not valid."));
+							return new ProcessActionResult()
+							{
+								Status = false,
+								Data = new { id = sessionId, modalTitle = "Payment error", buttonText = "Retry", link = string.Empty },
+								Message = $"The Stripe session id {sessionId} is not valid."
+							};
+						}
+
+						var isSubscription = !string.IsNullOrWhiteSpace(stripeSession.Mode) && stripeSession.Mode == "subscription";
+						var subscriptionEndDate = await GetSubscriptionEndDate(isSubscription, stripeSession);
+
+						// session.PaymentIntent.Status - is null for subscription
+						await ConfigurationBL.UpdatePaymentLogEntryAsync(sessionId,
+							stripeSession.PaymentIntent?.Invoice?.Id, // is null for subscription
+							stripeSession.PaymentIntent?.Invoice?.Status, //is null for subscription
+							stripeSession.SubscriptionId,
+							stripeSession.PaymentStatus,
+							stripeSession.PaymentMethodTypes?.FirstOrDefault(),
+							subscriptionEndDate);
+
+						var websiteUrl = string.Empty; //"https://www.google.com/";
+						if (!isSubscription && !string.IsNullOrWhiteSpace(paymentLog.IdListing))
+						{
+							var websiteData = await PropertyWebsiteBL.GetPropertyWebsiteAsync(paymentLog.IdListing);
+							websiteUrl = websiteData?.WebsiteUrl ?? string.Empty;
+						}
+						
+						// if it is a successful subscription payment
+						// 1. we need to mark website to be synced to Affinity
+						// 2. the user role will be updated in DB (to AgentWebsite), so we need to force update the user's profile data
+						if (isSubscription && action == PaymentSuccessful)
+						{
+							var response = await AgentWebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity(currentUser.IdAppUser);
+							
+							DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
+							// TODO: Add Force User Profile Reload and Test It
+							//DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
+						}
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								id = sessionId,
+								modalTitle = action == PaymentSuccessful ? "Payment successful" : "Payment error",
+								buttonText = action == PaymentSuccessful ? "Close" : "Retry",
+								link = websiteUrl,
+								subscription = isSubscription,
+								idPaymentType = paymentLog.IdPaymentType
+							},
+							Message = action == PaymentSuccessful
+								? "<html><body><h1>Thank you for purchasing Agent Website! Your website was marked for synchronization in Affinity.</h1></body></html>"
+								: "<html><body><h1>Payment was unsuccessful. You were not charged. The website couldn't be marked for synchronization in Affinity.</h1></body></html>"
+						};
+					}
+					catch (ArgumentException argumentException)
+					{
+						ExceptionLogger.LogException(new CRMException($"Stripe session id cannot be null or whitespace: {sessionId}.", argumentException));
+						return new ProcessActionResult()
+						{
+							Status = false,
+							Data = new { id = sessionId, modalTitle = "Payment error", buttonText = "Retry", link = string.Empty },
+							Message = $"Session id - {sessionId} - cannot be null or whitespace."
+						};
+					}
+					catch (StripeException stripeException)
+					{
+						ExceptionLogger.LogException(new CRMException($"Stripe session id is not valid: {sessionId}.", stripeException));
+						return new ProcessActionResult()
+						{
+							Status = false, 
+							Data = new { id = sessionId, modalTitle = "Payment error", buttonText = "Retry", link = string.Empty },
+							Message = $"Session id - {sessionId} - is not valid."
+						};
+					}
+				}
+				
 				default:
 				{
 					throw new Exception($"Action implementation is missing for {action}.");
 				}
 			}
+		}
 
-			return null;
+		private static async Task<DateTime?> GetSubscriptionEndDate(bool isSubscription, Session stripeSession)
+		{
+			if (!isSubscription || string.IsNullOrWhiteSpace(stripeSession.SubscriptionId))
+			{
+				return null;
+			}
+
+			var service = new SubscriptionService();
+			var subscription = await service.GetAsync(stripeSession.SubscriptionId);
+
+			return subscription?.CurrentPeriodEnd;
 		}
 	}
 }
