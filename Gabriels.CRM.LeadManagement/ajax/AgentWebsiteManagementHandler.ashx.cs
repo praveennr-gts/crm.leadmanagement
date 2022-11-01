@@ -74,6 +74,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					};
 				}
 
+				// this action creates and retrieves to UI the Stripe object needed to make the payment request
 				case CreateAgentWebsiteCheckoutSession:
 				{
 					var settings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
@@ -123,6 +124,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 * - at the scheduled time, if the agent did not retry, we send the user the email to ask if he wants to retry the payment - CLM-15685
 				 * (send notification from BE? mark notification as Retry payment).
 				 */
+				case PaymentSuccessful:
 				case PaymentFailed:
 				{
 					var sessionId = ActionParameters.GetString("session_id");
@@ -161,17 +163,17 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							var websiteData = await PropertyWebsiteBL.GetPropertyWebsiteAsync(paymentLog.IdListing);
 							websiteUrl = websiteData?.WebsiteUrl ?? string.Empty;
 						}
-						
+
+						var websiteWasMarkedToBeSyncedToAffinity = false;
 						// if it is a successful subscription payment
 						// 1. we need to mark website to be synced to Affinity
 						// 2. the user role will be updated in DB (to AgentWebsite), so we need to force update the user's profile data
 						if (isSubscription && action == PaymentSuccessful)
 						{
-							var response = await AgentWebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity(currentUser.IdAppUser);
+							websiteWasMarkedToBeSyncedToAffinity = await AgentWebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity(currentUser.IdAppUser);
 							
 							DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
-							// TODO: Add Force User Profile Reload and Test It
-							//DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
+							DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
 						}
 
 						return new ProcessActionResult
@@ -182,9 +184,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								id = sessionId,
 								modalTitle = action == PaymentSuccessful ? "Payment successful" : "Payment error",
 								buttonText = action == PaymentSuccessful ? "Close" : "Retry",
-								link = websiteUrl,
-								subscription = isSubscription,
-								idPaymentType = paymentLog.IdPaymentType
+								websiteUrl,
+								isSubscription,
+								idPaymentType = paymentLog.IdPaymentType,
+								websiteWasMarkedToBeSyncedToAffinity
 							},
 							Message = action == PaymentSuccessful
 								? "<html><body><h1>Thank you for purchasing Agent Website! Your website was marked for synchronization in Affinity.</h1></body></html>"
