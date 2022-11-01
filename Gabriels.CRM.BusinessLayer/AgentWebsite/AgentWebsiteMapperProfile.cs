@@ -49,6 +49,17 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				.ForMember(dst => dst.Source, map => map.MapFrom(src => src.Source))
 				.ForMember(dst => dst.Url, map => map.MapFrom(src => src.Url))
 				.ForMember(dst => dst.Image, map => map.MapFrom(src => src.Image));
+
+			CreateMap<CustomPage, CustomPageInfo>()
+				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.Id))
+				.ForMember(dst => dst.Title, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Title) ? src.Title.Trim() : string.Empty))
+				.ForMember(dst => dst.Text, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Text) ? src.Text.Trim() : string.Empty))
+				.ForMember(dst => dst.Enabled, map => map.MapFrom(src => src.Enabled));
+			CreateMap<CustomPageInfo, CustomPage>()
+				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.Id))
+				.ForMember(dst => dst.Title, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Title) ? src.Title.Trim() : string.Empty))
+				.ForMember(dst => dst.Text, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Text) ? src.Text.Trim() : string.Empty))
+				.ForMember(dst => dst.Enabled, map => map.MapFrom(src => src.Enabled));
 		}
 	}
 }

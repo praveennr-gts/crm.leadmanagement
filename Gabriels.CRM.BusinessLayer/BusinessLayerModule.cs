@@ -258,8 +258,10 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ContactsApiBL>().As<IContactsApiBL>();
 			builder.RegisterType<ExternalAuthorizationBL>().As<IExternalAuthorizationBL>();
 
-			// Agent Website - Media Carousel
+			// Agent Website Management
 			builder.RegisterType<MediaCarouselBL>().As<IMediaCarouselBL>();
+			builder.RegisterType<NavigationManagementBL>().As<INavigationManagementBL>();
+			builder.RegisterType<StyleManagementBL>().As<IStyleManagementBL>();
 			builder.RegisterType<ContentManagementBL>().As<IContentManagementBL>();
 		}
 	}
