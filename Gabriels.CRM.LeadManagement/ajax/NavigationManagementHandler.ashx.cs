@@ -248,7 +248,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					{
 						Status = true,
 						Data = testimonials,
-						Message = !testimonials.Any()
+						Message = testimonials.Any()
 							? string.Empty
 							: "The testimonial retrieval was empty. If this was not expected, please try again or contact support."
 					};

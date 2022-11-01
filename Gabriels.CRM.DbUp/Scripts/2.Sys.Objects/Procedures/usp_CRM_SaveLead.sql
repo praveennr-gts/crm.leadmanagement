@@ -1,8 +1,13 @@
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
+
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@IdAccount INT
 	,@Name NVARCHAR(100)
 	,@Email NVARCHAR(150)
@@ -41,7 +46,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@Bedroom VARCHAR(50) = NULL
 	,@UserIpAddress NVARCHAR(100) = NULL
 	,@RatetheSite NVARCHAR(500) = NULL
-	,@VisitorType NVARCHAR(500)= NULL
+	,@VisitorType NVARCHAR(500) = NULL
 AS
 BEGIN
 	-------------------------------------------------------------------------------------------------------------------------  
@@ -782,6 +787,19 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 						)
 					SET @AgentWebsiteInquiry = 'Y'
 
+			IF @IdAccountGroup = 585
+			BEGIN
+				DECLARE @AddressState VARCHAR(20)
+
+				SELECT @AddressState = AddrStateAbbr
+				FROM [ext].[vw_IndBrokers_Endeca_ListingsByIdWebsite] A
+				INNER JOIN [ext].[vw_IndBrokers_Endeca_Listings] B ON A.IdListing = B.IdListing
+				WHERE a.idlisting = @IdRecord
+
+				IF @AddressState = 'GB'
+					SET @ContactIdAgent = 'ina-agent'
+			END
+
 			--------------------------------------------  
 			-- Check Lead Exists  
 			--------------------------------------------  
@@ -963,9 +981,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 								ISNULL(@Channel, '') = ''
 								AND @Title <> 'Think Of Selling'
 								)
-							OR (
-								@IdRecord LIKE '%-c-%'
-								)
+							OR (@IdRecord LIKE '%-c-%')
 							)
 						AND @ListingPrice <= 5000
 						SET @RoutingType = 'Rental'
@@ -1097,7 +1113,11 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 
 				DECLARE @Feedback_Idleadtype INT
 
-				SET @Feedback_Idleadtype = (SELECT IdLeadType FROM Configuration_LeadTypes WHERE [Key] = 'feedback-inquiries')
+				SET @Feedback_Idleadtype = (
+						SELECT IdLeadType
+						FROM Configuration_LeadTypes
+						WHERE [Key] = 'feedback-inquiries'
+						)
 
 				IF (ISNULL(@Idleadtype, '') = @Feedback_Idleadtype)
 				BEGIN
@@ -1112,7 +1132,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 						,ISNULL(@VisitorType, '')
 						,GETDATE()
 
-						SET @FeedbackInquiries = 1
+					SET @FeedbackInquiries = 1
 				END
 
 				IF (ISNULL(@Tag, '') <> '')
@@ -1509,6 +1529,31 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 						,GETDATE()
 				END
 
+				IF @IdAccountgroup = 585
+					AND @AddressState = 'GB'
+				BEGIN
+					SET @EnableRouting = 'N'
+
+					INSERT INTO ContactSecondaryOwners (
+						IdContact
+						,IdAppUser
+						,IdAccountGroup
+						,IdAccount
+						,IdAgent
+						,AssignmentType
+						,AccountHierarchy
+						,DateAssigned
+						)
+					SELECT @IdContact
+						,22157
+						,@IdAccountGroup
+						,586
+						,NULL
+						,'city-realty'
+						,'585/585/1/586'
+						,GETDATE()
+				END
+
 				IF @EnableRouting = 'Y'
 				BEGIN
 					IF @Email NOT LIKE '%gtstest%'
@@ -1645,21 +1690,28 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 
 			DECLARE @Feedback_Idleadtype1 INT
 
-			SET @Feedback_Idleadtype1 = (SELECT IdLeadType FROM Configuration_LeadTypes WHERE [Key] = 'feedback-inquiries')
+			SET @Feedback_Idleadtype1 = (
+					SELECT IdLeadType
+					FROM Configuration_LeadTypes
+					WHERE [Key] = 'feedback-inquiries'
+					)
 
-				IF ((ISNULL(@Idleadtype, '') = @Feedback_Idleadtype1) AND @FeedbackInquiries = 0)
-				BEGIN
-					INSERT INTO Contact_FeedbackInquiries (
-						[IdContact]
-						,[Rate The Site]
-						,[Visitor Type]
-						,[DateCreated]
-						)
-					SELECT @IdContact
-						,ISNULL(@RatetheSite, '')
-						,ISNULL(@VisitorType, '')
-						,GETDATE()
-				END
+			IF (
+					(ISNULL(@Idleadtype, '') = @Feedback_Idleadtype1)
+					AND @FeedbackInquiries = 0
+					)
+			BEGIN
+				INSERT INTO Contact_FeedbackInquiries (
+					[IdContact]
+					,[Rate The Site]
+					,[Visitor Type]
+					,[DateCreated]
+					)
+				SELECT @IdContact
+					,ISNULL(@RatetheSite, '')
+					,ISNULL(@VisitorType, '')
+					,GETDATE()
+			END
 
 			DECLARE @RegionIdWebsite INT
 				,@RegionTagName VARCHAR(50)
@@ -1977,6 +2029,11 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 						)
 					AND a.IdAccountGroup = @IdAccountGroup
 
+				IF @IdAccountGroup = 526
+					AND @RecordType = 1
+					AND ISNULL(@ContactIdAgent, '') <> ''
+					SET @IdNotificationPreference = 0
+
 				-- Special logic to trigger Xcelerate lead notifiaction for leads generated on Warren Lewis / SIR Corp site  
 				IF @PrimaryAccount = 2188
 					AND @IdAccountGroup = 10
@@ -2018,9 +2075,13 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 						AND @RecordType = 2
 						SET @IdNotificationType = 26
 					ELSE IF @IdAccountGroup = 526
-					AND ISNULL(@ContactIdAgent, '') <> ''
-					AND @IdLeadType IN(25,27,35)
-					SET @IdNotificationType = 26
+						AND ISNULL(@ContactIdAgent, '') <> ''
+						AND @IdLeadType IN (
+							25
+							,27
+							,35
+							)
+						SET @IdNotificationType = 26
 					ELSE
 						SET @IdNotificationType = 20
 
@@ -2055,7 +2116,10 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 						IF NOT EXISTS (
 								SELECT TOP 1 1
 								FROM [Configuration_UnsubscribedNotifications]
-								WHERE (IdAppuser = @IdAppUser OR IdAgent = @ContactIdAgent)
+								WHERE (
+										IdAppuser = @IdAppUser
+										OR IdAgent = @ContactIdAgent
+										)
 									AND IdNotificationType = @IdNotificationType
 								)
 						BEGIN
@@ -2305,8 +2369,9 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 	SET IdLead = @Idlead
 	WHERE Id = @SaveLeadIdLog
 END
+
 GO
 
-GRANT EXEC
-	ON [dbo].usp_CRM_SaveLead
+GRANT EXECUTE
+	ON [dbo].[usp_CRM_SaveLead]
 	TO [crm]
