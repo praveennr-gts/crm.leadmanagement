@@ -111,6 +111,9 @@
     <Compile Include="admin\clearcache\02ea5a29-cde3-4df9-b953-d8fa0858cd01.ashx.cs">
       <DependentUpon>02ea5a29-cde3-4df9-b953-d8fa0858cd01.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\AgentWebsiteManagementHandler.ashx.cs">
+      <DependentUpon>AgentWebsiteManagementHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\AuthenticationHandler.ashx.cs">
       <DependentUpon>AuthenticationHandler.ashx</DependentUpon>
     </Compile>
@@ -123,7 +126,9 @@
     <Compile Include="ajax\CampaignHandler.ashx.cs">
       <DependentUpon>CampaignHandler.ashx</DependentUpon>
     </Compile>
-    <Compile Include="ajax\ContentManagementHandler.cs" />
+    <Compile Include="ajax\ContentManagementHandler.ashx.cs">
+      <DependentUpon>ContentManagementHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\CustomerServiceHandler.ashx.cs">
       <DependentUpon>CustomerServiceHandler.ashx</DependentUpon>
     </Compile>
@@ -163,8 +168,11 @@
     <Compile Include="ajax\MobileHandler.ashx.cs">
       <DependentUpon>MobileHandler.ashx</DependentUpon>
     </Compile>
-    <Compile Include="ajax\StyleManagement.ashx.cs">
-      <DependentUpon>StyleManagement.ashx</DependentUpon>
+    <Compile Include="ajax\NavigationManagementHandler.ashx.cs">
+      <DependentUpon>NavigationManagementHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="ajax\StyleManagementHandler.ashx.cs">
+      <DependentUpon>StyleManagementHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="ajax\UINotificationsHandler.ashx.cs">
       <DependentUpon>UINotificationsHandler.ashx</DependentUpon>
@@ -378,8 +386,15 @@
     <Content Include="ImpersonateHandler.ashx" />
     <Content Include="ajax\UINotificationsHandler.ashx" />
     <Content Include="ajax\MediaCarouselHandler.ashx" />
+<<<<<<< HEAD
     <Content Include="ajax\StyleManagement.ashx" />
     <Content Include="ajax\EnterListingsHandler.ashx" />
+=======
+    <Content Include="ajax\StyleManagementHandler.ashx" />
+    <Content Include="ajax\ContentManagementHandler.ashx" />
+    <Content Include="ajax\NavigationManagementHandler.ashx" />
+    <Content Include="ajax\AgentWebsiteManagementHandler.ashx" />
+>>>>>>> develop
     <None Include="Properties\PublishProfiles\Local Export.pubxml" />
     <None Include="Properties\PublishProfiles\Local File System.pubxml" />
     <Content Include="ServiceProxy.ashx" />

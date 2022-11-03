@@ -16,36 +16,36 @@ ALTER PROCEDURE [dbo].[usp_CRM_AgentWebsiteMediaCarousel_SetImageSlideSettings] 
 AS
 BEGIN
 
-	DECLARE @MaxOrderNo INT
-		,@NewOrderNo INT
+	--DECLARE @MaxOrderNo INT
+	--	,@NewOrderNo INT
 
-	SET @MaxOrderNo = (
-			SELECT MAX(OrderNo)
-			FROM AgentWebsiteMediaCarousel_Slides
-			WHERE IdAppuser = @IdAppUser
-			)
+	--SET @MaxOrderNo = (
+	--		SELECT MAX(OrderNo)
+	--		FROM AgentWebsiteMediaCarousel_Slides
+	--		WHERE IdAppuser = @IdAppUser
+	--		)
 
-	IF ISNULL(@MaxOrderNo, '') = ''
-	BEGIN
-		SET @MaxOrderNo = 0
-	END
+	--IF ISNULL(@MaxOrderNo, '') = ''
+	--BEGIN
+	--	SET @MaxOrderNo = 0
+	--END
 
-	IF (
-			(ISNULL(@OrderNo, '') = '')
-			OR EXISTS (
-				SELECT TOP 1 1
-				FROM AgentWebsiteMediaCarousel_Slides
-				WHERE IdAppuser = @IdAppUser
-					AND OrderNo = @OrderNo
-				)
-			)
-	BEGIN
-		SET @NewOrderNo = @MaxOrderNo + 1
-	END
-	ELSE
-	BEGIN
-		SET @NewOrderNo = @OrderNo
-	END
+	--IF (
+	--		(ISNULL(@OrderNo, '') = '')
+	--		OR EXISTS (
+	--			SELECT TOP 1 1
+	--			FROM AgentWebsiteMediaCarousel_Slides
+	--			WHERE IdAppuser = @IdAppUser
+	--				AND OrderNo = @OrderNo
+	--			)
+	--		)
+	--BEGIN
+	--	SET @NewOrderNo = @MaxOrderNo + 1
+	--END
+	--ELSE
+	--BEGIN
+	--	SET @NewOrderNo = @OrderNo
+	--END
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -59,7 +59,7 @@ BEGIN
 		SET [Title] = ISNULL(@Title, Title)
 			,[clickThroughLink] = ISNULL(@clickThroughLink, clickThroughLink)
 			,[ImageURL] = ISNULL(@ImageURL, ImageURL)
-			,[OrderNo] = ISNULL(@NewOrderNo, OrderNo)
+			--,[OrderNo] = ISNULL(@NewOrderNo, OrderNo)
 		WHERE IdAppuser = @IdAppUser
 			AND IdSlide = @IdSlide
 			AND Active = 'Y'
@@ -75,7 +75,7 @@ BEGIN
 			,[videoUrl]
 			,[IdAppuser]
 			,[Active]
-			,[OrderNo]
+			--,[OrderNo]
 			)
 		SELECT ''
 			,ISNULL(@Title, '')
@@ -85,7 +85,7 @@ BEGIN
 			,''
 			,@IdAppUser
 			,'Y'
-			,@NewOrderNo
+			--,@NewOrderNo
 	END
 
 	EXEC [usp_CRM_Sorting_SlidesOrderNo] @IdAppUser = @IdAppUser

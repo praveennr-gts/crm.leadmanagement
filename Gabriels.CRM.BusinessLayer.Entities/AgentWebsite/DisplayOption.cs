@@ -31,11 +31,11 @@
 		/// </summary>
 		public string Custom { get; set; }
 
-		public bool UseMediaInRandomOrder { get; set; }
+		public bool? UseMediaInRandomOrder { get; set; }
 
-		public bool AutoUpdateListings { get; set; }
+		public bool? AutoUpdateListings { get; set; }
 
-		public bool AutoActivate { get; set; }
+		public bool? AutoActivate { get; set; }
 
 		public DisplayOption()
 		{
@@ -44,9 +44,9 @@
 			Neighborhood = AllOptionString;
 			Custom = AllOptionString;
 
-			UseMediaInRandomOrder = false;
-			AutoUpdateListings = true;
 			AutoActivate = true;
+			AutoUpdateListings = true;
+			UseMediaInRandomOrder = false;
 		}
 	}
 }

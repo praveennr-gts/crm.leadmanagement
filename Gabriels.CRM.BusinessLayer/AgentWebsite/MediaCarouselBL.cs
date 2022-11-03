@@ -115,21 +115,36 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 			var currentDisplayOption = new DisplayOption();
 
-			if (!string.IsNullOrWhiteSpace(savedDisplayOption?.ActiveMedia))
+			if (!string.IsNullOrWhiteSpace(savedDisplayOption.ActiveMedia))
 			{
 				currentDisplayOption.ActiveMedia = savedDisplayOption.ActiveMedia;
 			}
-			if (!string.IsNullOrWhiteSpace(savedDisplayOption?.Listing))
+			if (!string.IsNullOrWhiteSpace(savedDisplayOption.Listing))
 			{
 				currentDisplayOption.Listing = savedDisplayOption.Listing;
 			}
-			if (!string.IsNullOrWhiteSpace(savedDisplayOption?.Neighborhood))
+			if (!string.IsNullOrWhiteSpace(savedDisplayOption.Neighborhood))
 			{
 				currentDisplayOption.Neighborhood = savedDisplayOption.Neighborhood;
 			}
-			if (!string.IsNullOrWhiteSpace(savedDisplayOption?.Custom))
+			if (!string.IsNullOrWhiteSpace(savedDisplayOption.Custom))
 			{
 				currentDisplayOption.Custom = savedDisplayOption.Custom;
+			}
+
+			if (savedDisplayOption.AutoActivate.HasValue)
+			{
+				currentDisplayOption.AutoActivate = savedDisplayOption.AutoActivate;
+			}
+
+			if (savedDisplayOption.AutoUpdateListings.HasValue)
+			{
+				currentDisplayOption.AutoUpdateListings = savedDisplayOption.AutoUpdateListings;
+			}
+
+			if (savedDisplayOption.UseMediaInRandomOrder.HasValue)
+			{
+				currentDisplayOption.UseMediaInRandomOrder = savedDisplayOption.UseMediaInRandomOrder;
 			}
 
 			return currentDisplayOption;

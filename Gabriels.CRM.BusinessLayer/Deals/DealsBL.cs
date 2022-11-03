@@ -3,6 +3,7 @@ using Gabriels.CRM.BusinessLayer.Deals.Processors;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Deals;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
@@ -40,7 +41,7 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 		public async Task<IEnumerable<DealType>> GetDealTypesStatusesAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return Mapper.Map<IEnumerable<DealType>>(await _dealsDAL.GetDealTypesStatusesAsync(user.Website.IdWebsite));
+			return Mapper.Map<IEnumerable<DealType>>(await _dealsDAL.GetDealTypesStatusesAsync(user.Website.IdWebsite, user.RecordType == RecordType.Broker));
 		}
 
 		public async Task<IEnumerable<DealSide>> GetDealSidesAsync()

@@ -40,7 +40,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			return await ExecuteAsync("usp_CRM_AgentWebsiteContent_SetContentSectionStatus", new
 			{
 				IdAppUser = idAppUser,
-				IdSlide = idSection,
+				IdSection = idSection,
 				Activate = active
 			});
 		}

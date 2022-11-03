@@ -1,0 +1,15 @@
+﻿using System;
+
+namespace Gabriels.CRM.BusinessLayer.Entities.AgentWebsite
+{
+	public class CustomPage
+	{
+		public int? Id { get; set; }
+
+		public string Title { get; set; }
+
+		public string Text { get; set; }
+
+		public bool Enabled { get; set; }
+	}
+}

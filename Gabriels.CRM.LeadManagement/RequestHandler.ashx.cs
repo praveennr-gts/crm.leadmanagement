@@ -37,6 +37,7 @@ namespace LeadManagement
 		private const string HeaderXVelocityLoginPingURL = "X-Velocity-Login-Ping-URL";
 		private const string HeaderXVelocityLoginAuthenticateURL = "X-Velocity-Login-Authenticate-URL";
 		private const string HeaderXVelocityLogoutURL = "X-Velocity-Logout-URL";
+        
 		/// <summary>
 		/// When overridden in a derived class, provides code that handles an asynchronous task.
 		/// </summary>
@@ -71,7 +72,6 @@ namespace LeadManagement
 					temp.Add("referer=" + context.Request["referer"]);
 				}
 				var qs = string.Join("&", temp.ToArray());
-
 
 				if (curLoginUser == null)
 				{
@@ -141,6 +141,18 @@ namespace LeadManagement
 							else if (redirectUrl.Equals("contactmanager-myelliman", StringComparison.CurrentCultureIgnoreCase))
 							{
 								redirectUrl = "contactmanager/myelliman";
+							}
+							else if (redirectUrl.Equals("contactmanager-lessors", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "contactmanager/lessors";
+							}
+							else if (redirectUrl.Equals("contactmanager-lessees", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "contactmanager/lessees";
+							}
+							else if (redirectUrl.Equals("contactmanager-agents", StringComparison.CurrentCultureIgnoreCase))
+							{
+								redirectUrl = "contactmanager/agents";
 							}
 
 							else if (redirectUrl.Equals("ProjectManager-AQ", StringComparison.CurrentCultureIgnoreCase))

@@ -366,6 +366,7 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(WidgetInfo.Rows)
 		};
 
+<<<<<<< HEAD
 		public static List<string> EnterListingsAgents { get; } = new List<string>
 		{
 			nameof(EnterListingsAgentInfo.IdAgentsNo),
@@ -384,6 +385,14 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(EnterListingsOpenHouseInfo.OpenHouseDate),
 			nameof(EnterListingsOpenHouseInfo.IdOpenHouseTime),
 			nameof(EnterListingsOpenHouseInfo.IdOpenHouseType)			
+=======
+		public static List<string> CustomPageType { get; } = new List<string>
+		{
+			nameof(CustomPageInfo.Title),
+			nameof(CustomPageInfo.Text),
+			nameof(CustomPageInfo.Enabled),
+			nameof(CustomPageInfo.Id)
+>>>>>>> develop
 		};
 	}
 }
