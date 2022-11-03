@@ -386,15 +386,11 @@
     <Content Include="ImpersonateHandler.ashx" />
     <Content Include="ajax\UINotificationsHandler.ashx" />
     <Content Include="ajax\MediaCarouselHandler.ashx" />
-<<<<<<< HEAD
-    <Content Include="ajax\StyleManagement.ashx" />
     <Content Include="ajax\EnterListingsHandler.ashx" />
-=======
     <Content Include="ajax\StyleManagementHandler.ashx" />
     <Content Include="ajax\ContentManagementHandler.ashx" />
     <Content Include="ajax\NavigationManagementHandler.ashx" />
     <Content Include="ajax\AgentWebsiteManagementHandler.ashx" />
->>>>>>> develop
     <None Include="Properties\PublishProfiles\Local Export.pubxml" />
     <None Include="Properties\PublishProfiles\Local File System.pubxml" />
     <Content Include="ServiceProxy.ashx" />
