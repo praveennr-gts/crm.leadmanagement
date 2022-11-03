@@ -1,0 +1,168 @@
+﻿using Gabriels.CRM.BusinessLayer.EnterListings;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
+using Gabriels.CRM.BusinessLayer.Entities.EnterListings;
+using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.DataAccessLayer.Entities.EnterListings;
+using Gabriels.CRM.DataAccessLayerContracts.EnterListings;
+using Moq;
+using NUnit.Framework;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace Gabriels.CRM.BusinessLayer.Tests.EnterListings
+{
+    [TestFixture]
+    public class EnterListingsBLTest
+    {
+        public EnterListingsBL enterListingsBL;
+        public Mock<IEnterListingsDAL> enterListingsDAL;
+        public Mock<IApplicationUserProvider> appUserProvider;
+        public Mock<ApplicationUser> appUser;
+        public Mock<Context> context;
+
+
+        [SetUp]
+        public void Setup()
+        {
+            enterListingsDAL = new Mock<IEnterListingsDAL>();
+            appUser = new Mock<ApplicationUser>();
+            appUserProvider = new Mock<IApplicationUserProvider>();
+            context = new Mock<Context>();
+            appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
+            enterListingsBL = new EnterListingsBL(enterListingsDAL.Object, appUserProvider.Object);
+        }
+
+        [Test]
+        public async Task Test_GetListingTypesAsync()
+        {
+            //Arrange
+            enterListingsDAL.Setup(dal => dal.GetListingTypesAsync()).Returns(Task.FromResult(new List<ListingTypeInfo>().AsEnumerable()));
+
+            //Act
+            var result = await enterListingsBL.GetListingTypesAsync();
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
+
+        [Test]
+        public async Task Test_GetListingStatusAsync()
+        {
+            //Arrange
+            enterListingsDAL.Setup(dal => dal.GetListingStatusAsync()).Returns(Task.FromResult(new List<ListingStatusInfo>().AsEnumerable()));
+
+            //Act
+            var result = await enterListingsBL.GetListingStatusAsync();
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
+
+        [Test]
+        public async Task Test_GetPropertyTypesAsync()
+        {
+            //Arrange
+            enterListingsDAL.Setup(dal => dal.GetPropertyTypesAsync()).Returns(Task.FromResult(new List<ListingPropertyTypeInfo>().AsEnumerable()));
+
+            //Act
+            var result = await enterListingsBL.GetPropertyTypesAsync();
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
+
+        [Test]
+        public async Task Test_GetFinancialTimePeriodsAsync()
+        {
+            //Arrange
+            enterListingsDAL.Setup(dal => dal.GetFinancialTimePeriodsAsync()).Returns(Task.FromResult(new List<FinancialTimePeriodInfo>().AsEnumerable()));
+
+            //Act
+            var result = await enterListingsBL.GetFinancialTimePeriodsAsync();
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
+
+        [Test]
+        public async Task Test_GetOpenhouseTimesAsync()
+        {
+            //Arrange
+            enterListingsDAL.Setup(dal => dal.GetOpenhouseTimesAsync()).Returns(Task.FromResult(new List<OpenhouseTimeInfo>().AsEnumerable()));
+
+            //Act
+            var result = await enterListingsBL.GetOpenhouseTimesAsync();
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
+
+        [Test]
+        public async Task Test_GetOpenhouseTypesAsync()
+        {
+            //Arrange
+            enterListingsDAL.Setup(dal => dal.GetOpenhouseTypesAsync()).Returns(Task.FromResult(new List<OpenhouseTypeInfo>().AsEnumerable()));
+
+            //Act
+            var result = await enterListingsBL.GetOpenhouseTypesAsync();
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
+
+        [Test]
+        public async Task Test_GetPhoneTypesAsync()
+        {
+            //Arrange
+            enterListingsDAL.Setup(dal => dal.GetPhoneTypesAsync()).Returns(Task.FromResult(new List<PhoneTypeInfo>().AsEnumerable()));
+
+            //Act
+            var result = await enterListingsBL.GetPhoneTypesAsync();
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
+
+        [Test]
+        public async Task Test_GetLanguagesAsync()
+        {
+            //Arrange
+            enterListingsDAL.Setup(dal => dal.GetLanguagesAsync()).Returns(Task.FromResult(new List<LanguageInfo>().AsEnumerable()));
+
+            //Act
+            var result = await enterListingsBL.GetLanguagesAsync();
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
+
+        [Test]
+        public async Task Test_SaveEnterListingAsync()
+        {
+            //Arrange
+            enterListingsDAL.Setup(dal => dal.SaveEnterListingAsync(It.IsAny<EnterListingInfo>())).Returns(Task.FromResult(1));
+
+            //Act
+            var result = await enterListingsBL.SaveEnterListingAsync(It.IsAny<EnterListing>());
+
+            //Assert
+            Assert.IsTrue(result);
+        }
+
+        [Test]
+        public async Task Test_GetEnterListingByIdListingAsync()
+        {
+            //Arrange
+            enterListingsDAL.Setup(dal => dal.GetEnterListingByIdListingAsync(It.IsAny<string>()))
+                .Returns(Task.FromResult(new EnterListingInfo()));
+
+            //Act
+            var result = await enterListingsBL.GetEnterListingByIdListingAsync(It.IsAny<string>());
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
+    }
+}

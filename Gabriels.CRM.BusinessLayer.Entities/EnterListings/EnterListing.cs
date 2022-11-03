@@ -1,0 +1,30 @@
+﻿using Gabriels.CRM.BusinessLayer.Entities.Base;
+using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
+using System;
+using System.Collections.Generic;
+
+namespace Gabriels.CRM.BusinessLayer.Entities.EnterListings
+{
+    public class EnterListing : ListingES, IBusinessEntity
+    {
+        public int IdAccountGroup { get; set; }
+        public int IdAccount { get; set; }
+        public int IdListingType { get; set; }
+        public int IdListingStatus { get; set; }
+        public int IdPropertyType { get; set; }
+        public string BuildingName { get; set; }
+        public string ListedPrice { get; set; }
+        public string SoldPrice { get; set; }
+        public DateTime? SoldDate { get; set; }
+        public int LotSize { get; set; }
+        public decimal RoomsTotal { get; set; }
+        public string SchoolDistrictId { get; set; }
+        public string SchoolElementary { get; set; }
+        public string SchoolHigh { get; set; }
+        public string SchoolMiddle { get; set; }
+        public int IdFinancialTimePeriod { get; set; }
+        public int ProcessStatus { get; set; }
+        public List<EnterListingsAgent> EnterListingsAgents { get; set; }
+        public List<EnterListingsOpenHouse> EnterListingsOpenHouses { get; set; }
+    }
+}

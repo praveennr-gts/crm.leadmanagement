@@ -133,6 +133,9 @@
     <Compile Include="ajax\EmailHandler.ashx.cs">
       <DependentUpon>EmailHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\EnterListingsHandler.ashx.cs">
+      <DependentUpon>EnterListingsHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\FilesHandler.ashx.cs">
       <DependentUpon>FilesHandler.ashx</DependentUpon>
     </Compile>
@@ -376,6 +379,7 @@
     <Content Include="ajax\UINotificationsHandler.ashx" />
     <Content Include="ajax\MediaCarouselHandler.ashx" />
     <Content Include="ajax\StyleManagement.ashx" />
+    <Content Include="ajax\EnterListingsHandler.ashx" />
     <None Include="Properties\PublishProfiles\Local Export.pubxml" />
     <None Include="Properties\PublishProfiles\Local File System.pubxml" />
     <Content Include="ServiceProxy.ashx" />

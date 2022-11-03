@@ -1,0 +1,23 @@
+﻿using Autofac.Extras.DynamicProxy;
+using Gabriels.CRM.Common.Interceptors.Setup;
+using Gabriels.CRM.DataAccessLayer.Entities.EnterListings;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace Gabriels.CRM.DataAccessLayerContracts.EnterListings
+{
+    [Intercept(InterceptorService.Security)]
+    public interface IEnterListingsDAL
+    {
+        Task<IEnumerable<ListingTypeInfo>> GetListingTypesAsync();
+        Task<IEnumerable<ListingStatusInfo>> GetListingStatusAsync();
+        Task<IEnumerable<ListingPropertyTypeInfo>> GetPropertyTypesAsync();
+        Task<IEnumerable<FinancialTimePeriodInfo>> GetFinancialTimePeriodsAsync();
+        Task<IEnumerable<OpenhouseTimeInfo>> GetOpenhouseTimesAsync();
+        Task<IEnumerable<OpenhouseTypeInfo>> GetOpenhouseTypesAsync();
+        Task<IEnumerable<PhoneTypeInfo>> GetPhoneTypesAsync();
+        Task<IEnumerable<LanguageInfo>> GetLanguagesAsync();
+        Task<int> SaveEnterListingAsync(EnterListingInfo enterListingInfo);
+        Task<EnterListingInfo> GetEnterListingByIdListingAsync(string idListing);
+    }
+}

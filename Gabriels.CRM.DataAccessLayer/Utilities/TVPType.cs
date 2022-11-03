@@ -34,5 +34,7 @@
 		public const string Slide = "dbo.SlideTVP";
 		public const string Tile = "dbo.TileTVP";
 		public const string Widget = "dbo.WidgetTVP";
+		public const string EnterListingsAgents = "dbo.EnterListingsAgentsTVP";
+		public const string EnterListingsOpenHouses = "dbo.EnterListingsOpenHousesTVP";
 	}
 }

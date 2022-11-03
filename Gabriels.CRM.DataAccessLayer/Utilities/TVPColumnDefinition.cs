@@ -3,6 +3,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+using Gabriels.CRM.DataAccessLayer.Entities.EnterListings;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.Sharing;
 using System.Collections.Generic;
@@ -363,6 +364,26 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(WidgetInfo.WidgetTitle),
 			nameof(WidgetInfo.Title),
 			nameof(WidgetInfo.Rows)
+		};
+
+		public static List<string> EnterListingsAgents { get; } = new List<string>
+		{
+			nameof(EnterListingsAgentInfo.IdAgentsNo),
+			nameof(EnterListingsAgentInfo.IdAgent),
+			nameof(EnterListingsAgentInfo.AgentName),
+			nameof(EnterListingsAgentInfo.Phone1),
+			nameof(EnterListingsAgentInfo.Phone2),
+			nameof(EnterListingsAgentInfo.IdPhone1Type),
+			nameof(EnterListingsAgentInfo.IdPhone2Type),
+			nameof(EnterListingsAgentInfo.Email)			
+		};
+
+		public static List<string> EnterListingsOpenHouses { get; } = new List<string>
+		{
+			nameof(EnterListingsOpenHouseInfo.IdOpenhousesNo),
+			nameof(EnterListingsOpenHouseInfo.OpenHouseDate),
+			nameof(EnterListingsOpenHouseInfo.IdOpenHouseTime),
+			nameof(EnterListingsOpenHouseInfo.IdOpenHouseType)			
 		};
 	}
 }

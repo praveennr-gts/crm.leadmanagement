@@ -5,6 +5,7 @@ using Gabriels.CRM.Common.Web;
 using Newtonsoft.Json;
 using System.Threading.Tasks;
 using ApplicationUser = Gabriels.CRM.BusinessLayer.Entities.Account.ApplicationUser;
+using System.Collections.Generic;
 
 namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 {
@@ -127,6 +128,20 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 				: null;
 
 			return agentAffinity;
+		}
+		public async Task<List<Country>> GetCountriesFromAffinityApi(string adminApiUrl)
+		{
+			var websiteInfo = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
+
+			var url = $"{adminApiUrl}/api/location?";
+			var queryString = $"idAccountGroup={websiteInfo.IdAccountGroup}";
+
+			var result = await WebRequester.GetAsync(url, queryString);
+			var CountriesAffinity = !string.IsNullOrWhiteSpace(result)
+				? JsonConvert.DeserializeObject<List<Country>>(result)
+				: null;
+
+			return CountriesAffinity;
 		}
 	}
 }

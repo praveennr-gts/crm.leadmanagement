@@ -22,6 +22,7 @@ using Gabriels.CRM.BusinessLayer.CustomWidgets;
 using Gabriels.CRM.BusinessLayer.Deals;
 using Gabriels.CRM.BusinessLayer.Deals.Processors;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
+using Gabriels.CRM.BusinessLayer.EnterListings;
 using Gabriels.CRM.BusinessLayer.EnviromentVariables;
 using Gabriels.CRM.BusinessLayer.EWS.Getters;
 using Gabriels.CRM.BusinessLayer.Files;
@@ -260,6 +261,8 @@ namespace Gabriels.CRM.BusinessLayer
 			// Agent Website - Media Carousel
 			builder.RegisterType<MediaCarouselBL>().As<IMediaCarouselBL>();
 			builder.RegisterType<ContentManagementBL>().As<IContentManagementBL>();
+
+			builder.RegisterType<EnterListingsBL>().As<IEnterListingsBL>();
 		}
 	}
 }
