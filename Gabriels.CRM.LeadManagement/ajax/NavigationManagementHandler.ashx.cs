@@ -352,7 +352,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					{
 						Status = true,
 						Data = press,
-						Message = !press.Any()
+						Message = press.Any()
 							? string.Empty
 							: "The press retrieval was empty. If this was not expected, please try again or contact support."
 					};
@@ -454,7 +454,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					{
 						Status = true,
 						Data = customPages,
-						Message = !customPages.Any()
+						Message = customPages.Any()
 							? string.Empty
 							: "The custom pages retrieval was empty. If this was not expected, please try again or contact support."
 					};
