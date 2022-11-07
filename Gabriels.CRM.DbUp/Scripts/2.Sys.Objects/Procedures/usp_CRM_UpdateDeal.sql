@@ -23,6 +23,7 @@ CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateDeal] @IdDeal INT
 	,@StartDate DATETIME = NULL
 	,@ReferralAmount MONEY = NULL
 	,@ReferralRate DECIMAL(5, 2) = NULL
+	,@ReferralAgent VARCHAR(60) = NULL
 AS
 BEGIN
 	DECLARE @IdAccountGroup INT
@@ -79,6 +80,7 @@ BEGIN
 		,StartDate = @StartDate
 		,ReferralAmount = ISNULL(@ReferralAmount, ReferralAmount)
 		,ReferralRate = ISNULL(@ReferralRate, ReferralRate)
+		,ReferralAgent = ISNULL(@ReferralAgent,ReferralAgent)
 	WHERE IdDeal = @IdDeal
 
 	SELECT @IdAccountGroup = IdAccountGroup
