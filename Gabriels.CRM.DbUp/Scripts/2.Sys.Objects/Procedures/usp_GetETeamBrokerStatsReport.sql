@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_GetETeamBrokerStatsReport] @IdAccountGroup INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_GetETeamBrokerStatsReport] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAppUserContext INT
 	,@StartDate DATETIME = NULL
@@ -13,9 +16,12 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_GetETeamBrokerStatsReport] @IdAccountGroup 
 	,@IdAppUserCityRealtyMember INT = NULL
 	,@IdAppUserETeamMember INT = NULL
 	,@IdRegion INT = NULL
+	,@IsDownload BIT = 0
 AS
 BEGIN
 	SET NOCOUNT ON
+
+	DECLARE @TotalCounts INT, @IsRecord INT = 2
 
 	IF (
 			@StartDate IS NULL
@@ -180,6 +186,7 @@ BEGIN
 			,NULLIF(CAST(AVG(L.Referral) AS DECIMAL(4, 2)), 0.00) [Avg Referral Fee]
 			,NULLIF(CAST(CAST(COUNT(D.IdDeal) AS FLOAT) / CAST(COUNT(L.IdLead) AS FLOAT) AS DECIMAL(4, 2)) * 100, 0.00) [Conversion Rate]
 			,NULLIF(COUNT(L.IdLead), 0) [Number of Referrals Received]
+			INTO #BrokerStats
 		FROM @Leads L
 		INNER JOIN Cache_Agent BA WITH (NOLOCK) ON BA.IdAgent = L.IdAgent
 			AND BA.IdAccountGroup = @IdAccountGroup
@@ -203,6 +210,7 @@ BEGIN
 			,NULLIF(CAST(AVG(L.Referral) AS DECIMAL(4, 2)), 0.00) [Avg Referral Fee]
 			,NULLIF(CAST(CAST(COUNT(D.IdDeal) AS FLOAT) / CAST(COUNT(L.IdLead) AS FLOAT) AS DECIMAL(4, 2)) * 100, 0.00) [Conversion Rate]
 			,NULLIF(COUNT(L.IdLead), 0) [Number of Referrals Received]
+			INTO #BrokerStats1
 		FROM @Leads L
 		INNER JOIN Cache_Agent BA WITH (NOLOCK) ON BA.IdAgent = L.IdAgent
 			AND BA.IdAccountGroup = @IdAccountGroup
@@ -220,10 +228,60 @@ BEGIN
 		ORDER BY COUNT(L.IdLead) DESC
 	END
 
+	IF OBJECT_ID('tempdb..#BrokerStats') IS NOT NULL  
+	BEGIN
+			SET @TotalCounts = (
+					SELECT COUNT(*)
+					FROM #BrokerStats
+					)
+			SET @IsRecord = 1
+	END
+	ELSE
+	BEGIN
+		SET @TotalCounts = (
+				SELECT COUNT(*)
+				FROM #BrokerStats1
+				)
+		SET @IsRecord = 2
+	END
+
+	IF (@IsDownload = 0)
+	BEGIN
+		IF (@IsRecord = 1)
+		BEGIN
+			SELECT TOP 500 *
+			FROM #BrokerStats
+			ORDER BY [Number of Referrals Received] DESC
+		END
+		ELSE
+		BEGIN
+			SELECT TOP 500 *
+			FROM #BrokerStats1
+			ORDER BY [Number of Referrals Received] DESC
+		END
+	END
+	ELSE
+	BEGIN
+		IF (@IsRecord = 1)
+		BEGIN
+			SELECT *
+			FROM #BrokerStats
+			ORDER BY [Number of Referrals Received] DESC
+		END
+		ELSE
+		BEGIN
+			SELECT *
+			FROM #BrokerStats1
+			ORDER BY [Number of Referrals Received] DESC
+		END
+	END
+
+	SELECT @TotalCounts AS TotalCounts
+
 	SET NOCOUNT OFF
 END
 GO
 
-GRANT EXEC
-	ON [dbo].usp_GetETeamBrokerStatsReport
+GRANT EXECUTE
+	ON [dbo].[usp_GetETeamBrokerStatsReport]
 	TO [crm]

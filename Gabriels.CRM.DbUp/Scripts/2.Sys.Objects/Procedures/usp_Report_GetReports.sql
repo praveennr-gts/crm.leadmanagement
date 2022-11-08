@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetReports] @IdAccountGroup INT = NULL
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_Report_GetReports] @IdAccountGroup INT = NULL
 	,@IdAccount INT = NULL
 	,@IdAgent VARCHAR(50) = NULL
 	,@IdAppUserContext VARCHAR(200) = NULL
@@ -51,6 +54,9 @@ BEGIN
 			,R.StoredProcedureName
 			,R.StoredProcedureParams
 			,R.AutoPopulate
+			,R.IsDisplay
+			,R.IsPrint
+			,R.IsSendNotification
 		FROM dbo.Report_Configuration R WITH (NOLOCK)
 		INNER JOIN Configuration_Report_Role C WITH (NOLOCK) ON C.IdReport = R.IdReport
 		WHERE C.IdRole = @IdRole
@@ -67,6 +73,9 @@ BEGIN
 			,R.StoredProcedureName
 			,R.StoredProcedureParams
 			,R.AutoPopulate
+			,R.IsDisplay
+			,R.IsPrint
+			,R.IsSendNotification
 		FROM dbo.Report_Configuration R WITH (NOLOCK)
 		LEFT JOIN Configuration_DefaultReports C WITH (NOLOCK) ON C.IdWebsite = @IdWebsite
 			AND C.IdReport = R.IdReport
@@ -102,6 +111,6 @@ BEGIN
 END
 GO
 
-GRANT EXEC
-	ON [dbo].usp_Report_GetReports
+GRANT EXECUTE
+	ON [dbo].[usp_Report_GetReports]
 	TO [crm]
