@@ -19,10 +19,9 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			_styleManagementDAL = styleManagementDAL;
 			ColorPresets = new string[]
 			{
-				"[\"#cccccc\", \"#cc3333\", \"#994583\", \"#123456\", \"#654321\", \"#223344\"]",
-				"[\"#cccccc\", \"#cc3333\", \"#994583\", \"#123456\", \"#654321\", \"#223344\"]",
-				"[\"#cccccc\", \"#cc3333\", \"#994583\", \"#123456\", \"#654321\", \"#223344\"]",
-				"[\"#cccccc\", \"#cc3333\", \"#994583\", \"#123456\", \"#654321\", \"#223344\"]"
+				"[\"#001058\", \"#f0f0f8\", \"#444444\", \"#f7f7f7\", \"#000f58\", \"#f0f0f8\"]",
+				"[\"#d2071b\", \"#ff8b95\", \"#010101\", \"#ffffff\", \"#444444\", \"#ff8b95\"]",
+				"[\"#007216\", \"#b5ffd5\", \"#6f6f6f\", \"#ffffff\", \"#007216\", \"#b5ffd5\"]"
 			};
 			FontOptions = new string[]
 				{ "Arial", "Montserrat", "Open Sans", "Roboto", "Tahoma", "Times New Roman", "Verdana" };
