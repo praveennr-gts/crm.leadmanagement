@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@SubscribedToEmails BIT = NULL
 	,@FirstName NVARCHAR(100) = NULL
 	,@LastName NVARCHAR(100) = NULL
@@ -1548,6 +1545,7 @@ BEGIN
 						AND a.NAME IN (
 							'Commercial Buyer'
 							,'Residential Buyer'
+							,'Buyer'
 							)
 					)
 				DELETE
@@ -1589,7 +1587,10 @@ BEGIN
 					SELECT TOP 1 1
 					FROM @ContactTypes
 					WHERE Action = 'delete'
-						AND NAME = 'Residential Buyer'
+						AND NAME IN (
+							'Residential Buyer'
+							,'Buyer'
+							)
 					)
 			BEGIN
 				DELETE
@@ -1622,7 +1623,10 @@ BEGIN
 					SELECT TOP 1 1
 					FROM @ContactTypes
 					WHERE Action = 'delete'
-						AND NAME = 'Residential Buyer'
+						AND NAME IN (
+							'Residential Buyer'
+							,'Buyer'
+							)
 					)
 			BEGIN
 				DELETE
@@ -1653,7 +1657,10 @@ BEGIN
 					SELECT TOP 1 1
 					FROM @ContactTypes
 					WHERE Action = 'delete'
-						AND NAME = 'Residential Buyer'
+						AND NAME IN (
+							'Residential Buyer'
+							,'Buyer'
+							)
 					)
 			BEGIN
 				DELETE
@@ -1684,7 +1691,10 @@ BEGIN
 					SELECT TOP 1 1
 					FROM @ContactTypes
 					WHERE Action = 'delete'
-						AND NAME = 'Residential Buyer'
+						AND NAME IN (
+							'Residential Buyer'
+							,'Buyer'
+							)
 					)
 			BEGIN
 				DELETE
@@ -1814,6 +1824,7 @@ BEGIN
 						AND CT.LeadType IN (
 							'Residential'
 							,'Commercial'
+							,'Buyer'
 							)
 					)
 			BEGIN
@@ -2146,5 +2157,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_UpdateContact
+	ON [dbo].[usp_CRM_UpdateContact]
 	TO [crm]
