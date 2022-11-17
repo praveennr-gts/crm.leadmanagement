@@ -186,6 +186,7 @@ namespace LeadManagement.ajax
 					status = await DealsBL.AddDeal(
 						currentUser.IdAppUser,
 						ActionParameters.GetInt("IdLead"),
+						ActionParameters.GetIntOrNull("IdReferralAgent"),
 						ActionParameters.GetString("IdListing"),
 						ActionParameters.GetIntOrNull("IdDealStatus"),
 						string.IsNullOrEmpty(displayAddress) ? "" : displayAddress,
@@ -220,6 +221,7 @@ namespace LeadManagement.ajax
 					status = await DealsBL.UpdateDeal(
 						ActionParameters.GetInt("IdDeal"),
 						ActionParameters.GetIntOrNull("IdLead"),
+						ActionParameters.GetIntOrNull("IdReferralAgent"),
 						ActionParameters.GetIntOrNull("IdDealStatus"),
 						ActionParameters.GetDoubleOrNull("ListingPrice"),
 						ActionParameters.GetDoubleOrNull("ContractPrice"),

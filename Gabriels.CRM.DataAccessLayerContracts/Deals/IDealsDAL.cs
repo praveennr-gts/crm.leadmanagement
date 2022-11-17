@@ -24,13 +24,13 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Deals
 
 		Task<IEnumerable<DealInfo>> GetDealsByIdLeadAsync(int idLead);
 
-		Task<int> AddDeal(int idAccount, int idAccountGroup, string idUser, int idAppUser, int idLead, string idListing,
+		Task<int> AddDeal(int idAccount, int idAccountGroup, string idUser, int idAppUser, int idLead, int? idReferralAgent, string idListing,
 			int? idDealStatus, string displayAddress, double listingPrice, string mlsId, double contractPrice,
 			DateTime? startDate, DateTime? closingDate, int idDealSide, IEnumerable<StringValueInfo> idsAgentBuy,
 			IEnumerable<StringValueInfo> idsAgentList, int? idDealType, double? referralAmount, decimal? referralRate,
 			double? commissionBuy, double? commissionList, DateTime? paidDate);
 
-		Task<int> UpdateDeal(int idDeal, int? idLead, int? idDealStatus, double? listingPrice, double? contractPrice,
+		Task<int> UpdateDeal(int idDeal, int? idLead, int? idReferralAgent, int? idDealStatus, double? listingPrice, double? contractPrice,
 			DateTime? startDate, DateTime? closingDate, int? idDealSide, IEnumerable<StringValueInfo> idsAgentBuy,
 			IEnumerable<StringValueInfo> idsAgentList, double? commissionBuy, double? commissionList, int? idDealType,
 			DateTime? paidDate, double? referralAmount, decimal? referralRate);

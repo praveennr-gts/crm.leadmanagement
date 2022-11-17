@@ -100,7 +100,7 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 			}
 		}
 
-		public async Task<bool> AddDeal(int idAppUser, int idLead, string idListing, int? idDealStatus,
+		public async Task<bool> AddDeal(int idAppUser, int idLead, int? idReferralAgent, string idListing, int? idDealStatus,
 			string displayAddress, double listingPrice, string mlsId, double contractPrice, DateTime? startDate,
 			DateTime? closingDate, int idDealSide, List<StringValue> idsAgentBuy, List<StringValue> idsAgentList,
 			int? idDealType, double? referralAmount, decimal? referralRate, double? commissionBuy,
@@ -115,7 +115,7 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 			try
 			{
 				var rowsAffected = await _dealsDAL.AddDeal(idAccount, idAccountGroup, idUser, idAppUser, idLead,
-					idListing, idDealStatus, displayAddress, listingPrice, mlsId, contractPrice,
+					idReferralAgent, idListing, idDealStatus, displayAddress, listingPrice, mlsId, contractPrice,
 					_timeZoneBL.ConvertToServerTimeZone(startDate, currentUser.UTCOffsetMinutes),
 					_timeZoneBL.ConvertToServerTimeZone(closingDate, currentUser.UTCOffsetMinutes),
 					idDealSide, Mapper.Map<IEnumerable<StringValueInfo>>(idsAgentBuy),
@@ -136,7 +136,7 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 			return false;
 		}
 
-		public async Task<bool> UpdateDeal(int idDeal, int? idLead, int? idDealStatus, double? listingPrice,
+		public async Task<bool> UpdateDeal(int idDeal, int? idLead, int? idReferralAgent, int? idDealStatus, double? listingPrice,
 			double? contractPrice, DateTime? startDate, DateTime? closingDate, int? idDealSide,
 			IEnumerable<StringValue> idsAgentBuy, IEnumerable<StringValue> idsAgentList, double? commissionBuy,
 			double? commissionList, int? idDealType, string paidDate, double? referralAmount, decimal? referralRate)
@@ -151,7 +151,7 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 				//		.ToArray());
 				//ExceptionLogger.LogException(new CRMException($"usp_CRM_UpdateDeal {joinedParameters}"));
 
-				var rowsAffected = await _dealsDAL.UpdateDeal(idDeal, idLead, idDealStatus, listingPrice, contractPrice,
+				var rowsAffected = await _dealsDAL.UpdateDeal(idDeal, idLead, idReferralAgent, idDealStatus, listingPrice, contractPrice,
 					_timeZoneBL.ConvertToServerTimeZone(startDate, currentUser.UTCOffsetMinutes),
 					_timeZoneBL.ConvertToServerTimeZone(closingDate, currentUser.UTCOffsetMinutes), idDealSide,
 					Mapper.Map<IEnumerable<StringValueInfo>>(idsAgentBuy),
