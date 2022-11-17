@@ -26,7 +26,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateDeal] @IdAppUser INT = NULL
 	,@StartDate DATETIME = NULL
 	,@ReferralAmount MONEY = NULL
 	,@ReferralRate DECIMAL(5, 2) = NULL
-	,@ReferralAgent VARCHAR(60) = NULL
+	,@IdReferralAgent  INT NULL
 AS
 BEGIN
 	DECLARE @IdDeal INT
@@ -94,7 +94,7 @@ BEGIN
 		,AccountHierarchy
 		,ReferralAmount
 		,ReferralRate
-		,ReferralAgent
+		,IdReferralAgent
 		)
 	VALUES (
 		@IdAccountGroup
@@ -121,7 +121,7 @@ BEGIN
 		,@AccountHierarchy
 		,@ReferralAmount
 		,@ReferralRate
-		,@ReferralAgent
+		,@IdReferralAgent
 		)
 END
 GO
