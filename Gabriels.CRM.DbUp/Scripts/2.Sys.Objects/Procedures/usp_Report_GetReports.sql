@@ -54,9 +54,6 @@ BEGIN
 			,R.StoredProcedureName
 			,R.StoredProcedureParams
 			,R.AutoPopulate
-			,R.IsDisplay
-			,R.IsPrint
-			,R.IsSendNotification
 		FROM dbo.Report_Configuration R WITH (NOLOCK)
 		INNER JOIN Configuration_Report_Role C WITH (NOLOCK) ON C.IdReport = R.IdReport
 		WHERE C.IdRole = @IdRole
@@ -73,9 +70,6 @@ BEGIN
 			,R.StoredProcedureName
 			,R.StoredProcedureParams
 			,R.AutoPopulate
-			,R.IsDisplay
-			,R.IsPrint
-			,R.IsSendNotification
 		FROM dbo.Report_Configuration R WITH (NOLOCK)
 		LEFT JOIN Configuration_DefaultReports C WITH (NOLOCK) ON C.IdWebsite = @IdWebsite
 			AND C.IdReport = R.IdReport

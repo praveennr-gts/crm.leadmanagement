@@ -15,10 +15,7 @@ BEGIN
 	        ReportName ,
 	        StoredProcedureName ,
 	        StoredProcedureParams,
-			AutoPopulate,
-			IsDisplay,
-			IsPrint,
-			IsSendNotification
+			AutoPopulate
 	FROM dbo.Report_Configuration
 	WHERE IdReport = @IdReport
 END
