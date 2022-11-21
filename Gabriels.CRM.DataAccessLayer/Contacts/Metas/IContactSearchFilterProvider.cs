@@ -15,6 +15,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		QueryContainer GetRequiredAgentFilter(string idAgent);
 
+		QueryContainer GetContactsByLeadExistsFilter(bool leadOnly);
+
 		QueryContainer GetOptionalAgentFilter(string idAgent);
 
 		QueryContainer GetUnassignedAgentFilter();
