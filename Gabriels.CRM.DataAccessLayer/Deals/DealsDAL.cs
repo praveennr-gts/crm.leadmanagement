@@ -83,7 +83,7 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 			return await QueryAsync<DealInfo>("usp_CRM_GetDealsByIdLead", new {IdLead = idLead});
 		}
 
-		public async Task<int> AddDeal(int idAccount, int idAccountGroup, string idUser, int idAppUser, int idLead,
+		public async Task<int> AddDealAsync(int idAccount, int idAccountGroup, string idUser, int idAppUser, int idLead,
 			int? idReferralAgent, string idListing, int? idDealStatus, string displayAddress, double listingPrice, string mlsId,
 			double contractPrice, DateTime? startDate, DateTime? closingDate, int idDealSide,
 			IEnumerable<StringValueInfo> idsAgentBuy, IEnumerable<StringValueInfo> idsAgentList, int? idDealType,
@@ -120,7 +120,7 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 			});
 		}
 
-		public async Task<int> UpdateDeal(int idDeal, int? idLead, int? idReferralAgent, int? idDealStatus, double? listingPrice,
+		public async Task<int> UpdateDealAsync(int idDeal, int? idLead, int? idReferralAgent, int? idDealStatus, double? listingPrice,
 			double? contractPrice, DateTime? startDate, DateTime? closingDate, int? idDealSide,
 			IEnumerable<StringValueInfo> idsAgentBuy, IEnumerable<StringValueInfo> idsAgentList, double? commissionBuy,
 			double? commissionList, int? idDealType, DateTime? paidDate, double? referralAmount, decimal? referralRate)

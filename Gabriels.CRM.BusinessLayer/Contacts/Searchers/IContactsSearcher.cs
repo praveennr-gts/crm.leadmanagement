@@ -24,6 +24,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			int? idAppUserConsultant = null,
 			bool? syncWithResource = null,
 			bool? excludeUnengagedContacts = null,
-			IEnumerable<string> excludedSpamEmails = null);
+			IEnumerable<string> excludedSpamEmails = null,
+			bool leadOnly = false);
 	}
 }
