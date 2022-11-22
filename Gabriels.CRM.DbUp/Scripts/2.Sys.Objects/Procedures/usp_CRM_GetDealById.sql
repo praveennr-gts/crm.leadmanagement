@@ -78,6 +78,8 @@ BEGIN
 				,StartDate = a.StartDate
 				,ReferralAmount = a.ReferralAmount
 				,ReferralRate = ISNULL(a.ReferralRate, c.Referral)
+				,IdReferralAgent = a.IdReferralAgent
+				,ReferralAgentName = ISNULL(con.FirstName+' '+con.LastName,'')
 			FROM dbo.Deal a WITH (NOLOCK)
 			OUTER APPLY dbo.fn_split(a.IdAgentBuy, ',') DB
 			OUTER APPLY dbo.fn_split(a.IdAgentList, ',') DL
@@ -88,6 +90,7 @@ BEGIN
 				AND d.IdAccountGroup = @IdAccountGroup
 			LEFT JOIN Cache_Agent e WITH (NOLOCK) ON DL.[Value] = e.IdAgent
 				AND e.IdAccountGroup = @IdAccountGroup
+		    LEFT JOIN dbo.Contact con WITH (NOLOCK) ON con.IdContact = a.IdReferralAgent
 			WHERE a.IdDeal = @IdDeal
 				AND a.Active = 'Y'
 				AND (
@@ -142,6 +145,8 @@ BEGIN
 			,StartDate
 			,ReferralAmount
 			,ReferralRate
+			,IdReferralAgent
+            ,ReferralAgentName
 		FROM #Deals M
 	END
 END
