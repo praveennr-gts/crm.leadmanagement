@@ -12,6 +12,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Reports
 		public List<string> SubtotalColumns { get; set; }
 		public List<Dictionary<string, string>> DataRows { get; set; }
 		private string[] prefix = { "TOTAL", "AVERAGE", "SUBTOTAL", "SUBTOTALKEY" };
+		public int TotalRecords { get; set; }
 
 		public ReportData()
 		{
@@ -19,6 +20,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Reports
 			DataRows = new List<Dictionary<string, string>>();
 			SubtotalKey = "";
 			SubtotalColumns = new List<string>();
+			TotalRecords = 0;
 		}
 		public ReportData(DataTable DataTable)
 		{
