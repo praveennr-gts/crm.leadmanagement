@@ -39,6 +39,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Deals
 		public int TotalResults { get; set; }
 		public double? ReferralAmount { get; set; }
 		public decimal? ReferralRate { get; set; }
+		public int? IdReferralAgent { get; set; }
+		public string ReferralAgentName { get; set; }
 
 	}
 }
