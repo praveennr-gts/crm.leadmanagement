@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_PropertyWebsiteExpirationNotification]
+CREATE
+	OR
+
+ALTER  PROCEDURE [dbo].[usp_CRM_PropertyWebsiteExpirationNotification]
 AS
 BEGIN
 	DECLARE @FromAddress VARCHAR(200)
@@ -361,6 +364,7 @@ BEGIN
 					ELSE CP.IdAccount
 					END
 			WHERE CP.ClientIdWebSite = @IdWebsite
+			AND cc.Active = 'Y'
 
 			SELECT TOP 1 @Logo = CF.TemplateHeaderLogo
 				,@WebsiteURL = CASE 
