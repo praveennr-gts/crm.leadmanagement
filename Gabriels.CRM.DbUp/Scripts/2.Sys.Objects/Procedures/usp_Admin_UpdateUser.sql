@@ -62,10 +62,12 @@ BEGIN
 			IdAppuser
 			,Active
 			,LoggedDate
+			,LoggedInIdAppUserContext
 			)
 		SELECT @IdAppuser
 			,'N'
 			,GETDATE()
+			,@LoggedIdAppUserContext
 
 		EXEC [usp_CRM_RemoveInactiveUserData] @IdAppUser = @IdAppUser
 			,@IdAccountGroup = @IdAccountGroup
@@ -86,10 +88,12 @@ BEGIN
 			IdAppuser
 			,Active
 			,LoggedDate
+			,LoggedInIdAppUserContext
 			)
 		SELECT @IdAppuser
 			,'Y'
 			,GETDATE()
+			,@LoggedIdAppUserContext
 	END
 
 	SELECT IdAppUser

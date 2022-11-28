@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
+using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 
 namespace Gabriels.CRM.BusinessLayer.AgentWebsite
@@ -8,13 +9,57 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 	{
 		public AgentWebsiteMapperProfile()
 		{
+			CreateMap<SlideInfo, Slide>().ReverseMap();
 			CreateMap<SlideInfo, Slide>();
 
-			CreateMap<Slide, SlideInfo>();
+			CreateMap<TileInfo, Tile>().ReverseMap();
+			CreateMap<TileInfo, Tile>();
+			CreateMap<WidgetInfo, Widget>().ReverseMap();
+			CreateMap<WidgetInfo, Widget>();
 
+			CreateMap<DisplayOptionInfo, DisplayOption>().ReverseMap();
 			CreateMap<DisplayOptionInfo, DisplayOption>();
+			CreateMap<SectionInfo, Section>().ReverseMap();
+			CreateMap<SectionInfo, Section>();
 
-			CreateMap<DisplayOption, DisplayOptionInfo>();
+			CreateMap<Testimonial, TestimonialInfo>()
+				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.Id))
+				.ForMember(dst => dst.Name, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Title) ? src.Title.Trim() : string.Empty))
+				.ForMember(dst => dst.DateCreated, map => map.MapFrom(src => src.DatePosted))
+				.ForMember(dst => dst.Comment, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Text) ? src.Text.Trim() : string.Empty));
+			CreateMap<TestimonialInfo, Testimonial>()
+				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.Id))
+				.ForMember(dst => dst.Title, map => map.MapFrom(src => src.Name))
+				.ForMember(dst => dst.DatePosted, map => map.MapFrom(src => src.DateCreated))
+				.ForMember(dst => dst.Text, map => map.MapFrom(src => src.Comment));
+
+			CreateMap<Press, PressInfo>()
+				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.Id))
+				.ForMember(dst => dst.Title, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Title) ? src.Title.Trim() : string.Empty))
+				.ForMember(dst => dst.DateCreated, map => map.MapFrom(src => src.DatePosted))
+				.ForMember(dst => dst.Description, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Text) ? src.Text.Trim() : string.Empty))
+				.ForMember(dst => dst.Source, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Source) ? src.Source.Trim() : string.Empty))
+				.ForMember(dst => dst.Url, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Url) ? src.Url.Trim() : string.Empty))
+				.ForMember(dst => dst.Image, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Image) ? src.Image.Trim() : string.Empty));
+			CreateMap<PressInfo, Press>()
+				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.Id))
+				.ForMember(dst => dst.Title, map => map.MapFrom(src => src.Title))
+				.ForMember(dst => dst.DatePosted, map => map.MapFrom(src => src.DateCreated))
+				.ForMember(dst => dst.Text, map => map.MapFrom(src => src.Description))
+				.ForMember(dst => dst.Source, map => map.MapFrom(src => src.Source))
+				.ForMember(dst => dst.Url, map => map.MapFrom(src => src.Url))
+				.ForMember(dst => dst.Image, map => map.MapFrom(src => src.Image));
+
+			CreateMap<CustomPage, CustomPageInfo>()
+				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.Id))
+				.ForMember(dst => dst.Title, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Title) ? src.Title.Trim() : string.Empty))
+				.ForMember(dst => dst.Text, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Text) ? src.Text.Trim() : string.Empty))
+				.ForMember(dst => dst.Enabled, map => map.MapFrom(src => src.Enabled));
+			CreateMap<CustomPageInfo, CustomPage>()
+				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.Id))
+				.ForMember(dst => dst.Title, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Title) ? src.Title.Trim() : string.Empty))
+				.ForMember(dst => dst.Text, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Text) ? src.Text.Trim() : string.Empty))
+				.ForMember(dst => dst.Enabled, map => map.MapFrom(src => src.Enabled));
 		}
 	}
 }

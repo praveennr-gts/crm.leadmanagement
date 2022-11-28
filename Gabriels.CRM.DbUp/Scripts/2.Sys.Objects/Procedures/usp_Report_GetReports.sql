@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetReports] @IdAccountGroup INT = NULL
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_Report_GetReports] @IdAccountGroup INT = NULL
 	,@IdAccount INT = NULL
 	,@IdAgent VARCHAR(50) = NULL
 	,@IdAppUserContext VARCHAR(200) = NULL
@@ -102,6 +105,6 @@ BEGIN
 END
 GO
 
-GRANT EXEC
-	ON [dbo].usp_Report_GetReports
+GRANT EXECUTE
+	ON [dbo].[usp_Report_GetReports]
 	TO [crm]

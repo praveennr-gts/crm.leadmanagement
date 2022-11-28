@@ -32,10 +32,13 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 			_contactsByContactIdsAllFieldsResultGetter = contactsByContactIdsAllFieldsResultGetter;
 		}
 
-		public async Task<IEnumerable<DealTypeInfo>> GetDealTypesStatusesAsync(int idWebsite)
+		public async Task<IEnumerable<DealTypeInfo>> GetDealTypesStatusesAsync(int idWebsite, bool isAdminUser)
 		{
 			var result = await QueryAsync<dynamic>("usp_Configuration_GetDealTypesStatuses",
-				new {IdWebsite = idWebsite});
+				new {
+					IdWebsite = idWebsite,
+					IsAdminUser = isAdminUser
+				});
 			return Slapper.AutoMapper.MapDynamic<DealTypeInfo>(result);
 		}
 
@@ -80,8 +83,8 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 			return await QueryAsync<DealInfo>("usp_CRM_GetDealsByIdLead", new {IdLead = idLead});
 		}
 
-		public async Task<int> AddDeal(int idAccount, int idAccountGroup, string idUser, int idAppUser, int idLead,
-			string idListing, int? idDealStatus, string displayAddress, double listingPrice, string mlsId,
+		public async Task<int> AddDealAsync(int idAccount, int idAccountGroup, string idUser, int idAppUser, int idLead,
+			int? idReferralAgent, string idListing, int? idDealStatus, string displayAddress, double listingPrice, string mlsId,
 			double contractPrice, DateTime? startDate, DateTime? closingDate, int idDealSide,
 			IEnumerable<StringValueInfo> idsAgentBuy, IEnumerable<StringValueInfo> idsAgentList, int? idDealType,
 			double? referralAmount, decimal? referralRate, double? commissionBuy, double? commissionList,
@@ -91,6 +94,7 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 			{
 				IdAppUser = idAppUser,
 				IdLead = idLead,
+				IdReferralAgent = idReferralAgent,
 				IdAccount = idAccount,
 				IdAccountGroup = idAccountGroup,
 				AddressDisplay = displayAddress,
@@ -116,7 +120,7 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 			});
 		}
 
-		public async Task<int> UpdateDeal(int idDeal, int? idLead, int? idDealStatus, double? listingPrice,
+		public async Task<int> UpdateDealAsync(int idDeal, int? idLead, int? idReferralAgent, int? idDealStatus, double? listingPrice,
 			double? contractPrice, DateTime? startDate, DateTime? closingDate, int? idDealSide,
 			IEnumerable<StringValueInfo> idsAgentBuy, IEnumerable<StringValueInfo> idsAgentList, double? commissionBuy,
 			double? commissionList, int? idDealType, DateTime? paidDate, double? referralAmount, decimal? referralRate)
@@ -127,6 +131,7 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 				IdDealStatus = idDealStatus,
 				IdDealType = idDealType,
 				IdLead = idLead,
+				IdReferralAgent = idReferralAgent,
 				ListingPrice = listingPrice,
 				ContractPrice = contractPrice,
 				StartDate = startDate,

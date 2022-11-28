@@ -42,6 +42,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 									: new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent));
 		}
 
+		public QueryContainer GetContactsByLeadExistsFilter(bool leadOnly)
+		{
+			return leadOnly 
+				? new QueryContainerDescriptor<ContactESInfo>().Range(c => c.Field(field => field.IdLead).GreaterThan(0))
+				: null;
+		}
+
 		public QueryContainer GetOptionalAgentFilter(string idAgent)
 		{
 			return !string.IsNullOrEmpty(idAgent)

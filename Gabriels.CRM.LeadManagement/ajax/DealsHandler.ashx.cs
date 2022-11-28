@@ -183,9 +183,10 @@ namespace LeadManagement.ajax
 					var startDate = ActionParameters.GetDateTimeOrNull("StartDate");
 					var closingDate = ActionParameters.GetDateTimeOrNull("EndDate");
 					var displayAddress = ActionParameters.GetString("DisplayAddress");
-					status = await DealsBL.AddDeal(
+					status = await DealsBL.AddDealAsync(
 						currentUser.IdAppUser,
 						ActionParameters.GetInt("IdLead"),
+						ActionParameters.GetIntOrNull("IdReferralAgent"),
 						ActionParameters.GetString("IdListing"),
 						ActionParameters.GetIntOrNull("IdDealStatus"),
 						string.IsNullOrEmpty(displayAddress) ? "" : displayAddress,
@@ -217,9 +218,10 @@ namespace LeadManagement.ajax
 				{
 					var startDate = ActionParameters.GetDateTimeOrNull("StartDate");
 					var closingDate = ActionParameters.GetDateTimeOrNull("EndDate");
-					status = await DealsBL.UpdateDeal(
+					status = await DealsBL.UpdateDealAsync(
 						ActionParameters.GetInt("IdDeal"),
 						ActionParameters.GetIntOrNull("IdLead"),
+						ActionParameters.GetIntOrNull("IdReferralAgent"),
 						ActionParameters.GetIntOrNull("IdDealStatus"),
 						ActionParameters.GetDoubleOrNull("ListingPrice"),
 						ActionParameters.GetDoubleOrNull("ContractPrice"),
