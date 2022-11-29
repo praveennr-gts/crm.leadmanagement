@@ -1,6 +1,7 @@
 ﻿using FizzWare.NBuilder;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Account.AdminTool;
+using Gabriels.CRM.BusinessLayer.AgentWebsite;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
@@ -99,6 +100,8 @@ namespace LeadManagement.ajax
 		private const string CloseDataLinkModal = "CloseDataLinkModal";
 		private const string ResendVerificationEmail = "ResendVerificationEmail";
 		private const string IsDataLinkCompleted = "IsDataLinkCompleted";
+		private const string GetAgentWebsiteDomainName = "GetAgentWebsiteDomainName";
+		private const string SetAgentWebsiteDomainName = "SetAgentWebsiteDomainName";
 
 		public IAccountBL AccountBL { get; set; }
 		public IAdminToolSSOBL AdminToolSingleSignOnBl { get; set; }
@@ -111,6 +114,7 @@ namespace LeadManagement.ajax
 		public IMessageCenterBL MessageCenterBL { get; set; }
 		public ISSOUrlProviderBL SSOUrlProviderBL { get; set; }
 		public IUserBL UserBL { get; set; }
+		public IAgentBL AgentBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -1277,6 +1281,30 @@ namespace LeadManagement.ajax
 					}
 
 					return res;
+				}
+
+				#endregion
+
+				#region Agent Website Management Studio
+
+				case GetAgentWebsiteDomainName:
+				{
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = await AgentBL.GetDomainNameAsync()
+						};
+				}
+
+				case SetAgentWebsiteDomainName:
+				{
+					string domainName = ActionParameters.GetString("DomainName");
+
+					return new ProcessActionResult
+					{
+						Status = await AgentBL.SetDomainNameAsync(domainName)
+					};
+
 				}
 
 				#endregion

@@ -127,6 +127,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<MatchingResidentialBuyersByIdsSearcher>().As<IMatchingResidentialBuyersByIdsSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<TeamsBL>().As<ITeamsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AgentsBL>().As<IAgentsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<AgentBL>().As<IAgentBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ListingDocumentsBL>().As<IListingDocumentsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ListingNotesBL>().As<IListingNotesBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CalendarBL>().As<ICalendarBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
@@ -151,9 +152,9 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ListingShowingsBL>().As<IListingShowingsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ListingMarketingRequestBL>().As<IListingMarketingRequestBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ListingExpenseBL>().As<IListingExpenseBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<UserBL>().As<IUserBL>();
 			builder.RegisterType<UINotificationBL>().As<IUINotificationBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-
+			
+			builder.RegisterType<UserBL>().As<IUserBL>();
 			builder.RegisterType<ContactStatusBulkHandlerBL>().As<IContactStatusBulkHandlerBL>();
 			builder.RegisterType<ContactAgentBulkHandlerBL>().As<IContactAgentBulkHandlerBL>();
 			builder.RegisterType<ContactTypesBulkHandlerBL>().As<IContactTypesBulkHandlerBL>();
@@ -257,8 +258,10 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ContactsApiBL>().As<IContactsApiBL>();
 			builder.RegisterType<ExternalAuthorizationBL>().As<IExternalAuthorizationBL>();
 
-			// Agent Website - Media Carousel
+			// Agent Website Management
 			builder.RegisterType<MediaCarouselBL>().As<IMediaCarouselBL>();
+			builder.RegisterType<NavigationManagementBL>().As<INavigationManagementBL>();
+			builder.RegisterType<StyleManagementBL>().As<IStyleManagementBL>();
 			builder.RegisterType<ContentManagementBL>().As<IContentManagementBL>();
 		}
 	}

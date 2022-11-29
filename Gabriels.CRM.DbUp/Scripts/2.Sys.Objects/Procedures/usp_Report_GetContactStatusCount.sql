@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetContactStatusCount] @IdAppUserContext INT
+CREATE
+	OR
+
+ALTER  PROCEDURE [dbo].[usp_Report_GetContactStatusCount] @IdAppUserContext INT
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -67,7 +70,7 @@ BEGIN
 		)
 
 	INSERT INTO #TEMP
-	EXEC usp_Configuration_GetContactStatus @IdAppUser
+	EXEC usp_Configuration_GetContactStatus @IdAppUserContext
 
 	CREATE TABLE #TEMP1 (
 		IdContactStatus INT
@@ -163,5 +166,3 @@ GO
 GRANT EXECUTE
 	ON [dbo].[usp_Report_GetContactStatusCount]
 	TO [crm]
-GO
-

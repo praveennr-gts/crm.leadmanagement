@@ -1,0 +1,32 @@
+﻿using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace Gabriels.CRM.BusinessLayer.AgentWebsite
+{
+	public interface INavigationManagementBL
+	{
+		Task<string> GetNavigationAsync(int idAppUser);
+
+		Task<bool> SaveNavigationAsync(int idAppUser, string currentPages);
+
+
+		Task<IEnumerable<Testimonial>> GetTestimonialsAsync(int idAppUser, int? testimonialId);
+
+		Task<bool> SaveTestimonialAsync(int idAppUser, Testimonial testimonial);
+
+		Task<bool> RemoveTestimonialAsync(int idAppUser, int testimonialId);
+
+
+		Task<IEnumerable<Press>> GetPressAsync(int idAppUser, int? pressId);
+
+		Task<bool> SavePressAsync(int idAppUser, Press press);
+
+		Task<bool> RemovePressAsync(int idAppUser, int pressId);
+
+
+		Task<IEnumerable<CustomPage>> GetCustomPageAsync(int idAppUser, int? pageId);
+		
+		Task<bool> SaveCustomPageAsync(int idAppUser, CustomPage customPage);
+	}
+}

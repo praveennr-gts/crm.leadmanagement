@@ -110,7 +110,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			int? idAppUserConsultant = null,
 			bool? syncWithResource = null,
 			bool? excludeUnengagedContacts = null,
-			IEnumerable<string> excludedSpamEmails = null)
+			IEnumerable<string> excludedSpamEmails = null,
+			bool leadOnly = false)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
@@ -132,11 +133,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			}
 
 			var idContactsCollection = !string.IsNullOrEmpty(idContacts)
-				? idContacts.Split(new[] { "," }, StringSplitOptions.None).ToList().ConvertAll(int.Parse)
+				? idContacts.Split(new[] { "," }, StringSplitOptions.RemoveEmptyEntries).ToList().ConvertAll(int.Parse)
 				: Enumerable.Empty<int>();
 
 			var idTagCollection = !string.IsNullOrEmpty(tag)
-				? tag.Split(new[] { "," }, StringSplitOptions.None).ToList().ConvertAll(
+				? tag.Split(new[] { "," }, StringSplitOptions.RemoveEmptyEntries).ToList().ConvertAll(
 					item => new IntValueInfo { Value = int.Parse(item) })
 				: Enumerable.Empty<IntValueInfo>();
 
@@ -183,7 +184,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 					idAgent?.ToLower(), idContactsCollection, tags, sharedTags, recordsFrom, recordsTo - recordsFrom,
 					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
 					contactStatusesKeys, leadTypeKeys, new List<int> { user.IdAppUser }, consultants,
-					_configurationBL.AllowBrokerAccessAgentContacts(), syncWithResource, excludeUnengagedContacts, excludedSpamEmails);
+					_configurationBL.AllowBrokerAccessAgentContacts(), syncWithResource, excludeUnengagedContacts, excludedSpamEmails, leadOnly);
 			}
 			else if (_authorizationManager.UserHasClearingCenterConsultantBehaviour ||
 					 _authorizationManager.UserHasCityRealtyManagerBehaviour ||
@@ -198,7 +199,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 					idAgent?.ToLower(), idContactsCollection, tags, sharedTags, recordsFrom, recordsTo - recordsFrom,
 					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
 					contactStatusesKeys, leadTypeKeys, leadFlag, consultants, _configurationBL.AllowBrokerAccessAgentContacts(),
-					syncWithResource, excludeUnengagedContacts, excludedSpamEmails);
+					syncWithResource, excludeUnengagedContacts, excludedSpamEmails, leadOnly);
 			}
 			else if (!user.IsAgent) /*check for admin*/
 			{
@@ -211,7 +212,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 					idAgent?.ToLower(), idContactsCollection, tags, sharedTags, recordsFrom, recordsTo - recordsFrom,
 					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
 					contactStatusesKeys, leadTypeKeys, leadFlag, consultants, _configurationBL.AllowBrokerAccessAgentContacts(),
-					syncWithResource, excludeUnengagedContacts, excludedSpamEmails);
+					syncWithResource, excludeUnengagedContacts, excludedSpamEmails, leadOnly);
 			}
 			else
 			{
@@ -244,7 +245,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
 					contactStatusesKeys, leadTypeKeys, leadFlag, consultants, secondaryOwnerAssignment,
 					true, teamMembers.Select(item => item.IdAgent),
-					syncWithResource, excludeUnengagedContacts, excludedSpamEmails);
+					syncWithResource, excludeUnengagedContacts, excludedSpamEmails, leadOnly);
 			}
 
 			var contactInfoCollection = contacts?.Item1?.ToList() != null
