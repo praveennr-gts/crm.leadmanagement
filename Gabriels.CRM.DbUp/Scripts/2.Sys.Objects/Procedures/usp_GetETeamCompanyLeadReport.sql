@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_GetETeamCompanyLeadReport] @IdAccountGroup INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_GetETeamCompanyLeadReport] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAppUserContext INT = 0
 	,@IdOffice VARCHAR(20) = NULL
@@ -14,8 +17,10 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_GetETeamCompanyLeadReport] @IdAccountGroup 
 	,@EndDate DATETIME = NULL
 	,@IdAppUserCityRealtyMember INT = NULL
 	,@IdRegion INT = NULL
+	,@IsDownload BIT = 0
 AS
 BEGIN
+	DECLARE @TotalCounts INT
 	DECLARE @AccountHierarchy NVARCHAR(200)
 		,@IdAccountGroup1 INT = NULL
 		,@IdAccount1 INT = NULL
@@ -229,81 +234,164 @@ BEGIN
 	INNER JOIN #ReportData b ON a.IdContact = b.IdContact
 		AND b.ActivityName = 'Attempted Contact'
 
-	IF (
-			ISNULL(@IdAppUserCityRealtyMember, '') = ''
-			AND ISNULL(@IdAppUserETeamMember, '') = ''
-			)
+		SET @TotalCounts = (
+					SELECT COUNT(*)
+					FROM #FinalData
+					)
+	IF(@IsDownload = 0)
 	BEGIN
-		UPDATE a
-		SET a.Consultant = AU.FirstName + ISNULL(' ' + AU.LastName, '')
-		FROM #FinalData a
-		INNER JOIN ContactSecondaryOwners C WITH (NOLOCK) ON a.IdContact = c.IdContact
-		INNER JOIN AppUser AU WITH (NOLOCK) ON AU.IdAppUser = C.IdAppUser
-		WHERE C.AssignmentType = 'city-realty'
-			AND C.IdAgent <> ''
 
-		UPDATE a
-		SET a.Consultant = AU.FirstName + ISNULL(' ' + AU.LastName, '')
-		FROM #FinalData a
-		INNER JOIN ContactSecondaryOwners C WITH (NOLOCK) ON a.IdContact = c.IdContact
-		INNER JOIN AppUser AU WITH (NOLOCK) ON AU.IdAppUser = C.IdAppUser
-		WHERE C.AssignmentType = 'clearing-center'
-			AND C.IdAgent <> ''
-			AND ISNULL(a.Consultant, '') = ''
+		IF (
+				ISNULL(@IdAppUserCityRealtyMember, '') = ''
+				AND ISNULL(@IdAppUserETeamMember, '') = ''
+				)
+		BEGIN
+			UPDATE a
+			SET a.Consultant = AU.FirstName + ISNULL(' ' + AU.LastName, '')
+			FROM #FinalData a
+			INNER JOIN ContactSecondaryOwners C WITH (NOLOCK) ON a.IdContact = c.IdContact
+			INNER JOIN AppUser AU WITH (NOLOCK) ON AU.IdAppUser = C.IdAppUser
+			WHERE C.AssignmentType = 'city-realty'
+				AND C.IdAgent <> ''
 
-		UPDATE a
-		SET a.Consultant = AU.FirstName + ISNULL(' ' + AU.LastName, '')
-		FROM #FinalData a
-		INNER JOIN ContactSecondaryOwners C WITH (NOLOCK) ON a.IdContact = c.IdContact
-		INNER JOIN AppUser AU WITH (NOLOCK) ON AU.IdAppUser = C.IdAppUser
-		WHERE C.AssignmentType = 'city-realty'
-			AND C.IdAgent = ''
-			AND ISNULL(a.Consultant, '') = ''
+			UPDATE a
+			SET a.Consultant = AU.FirstName + ISNULL(' ' + AU.LastName, '')
+			FROM #FinalData a
+			INNER JOIN ContactSecondaryOwners C WITH (NOLOCK) ON a.IdContact = c.IdContact
+			INNER JOIN AppUser AU WITH (NOLOCK) ON AU.IdAppUser = C.IdAppUser
+			WHERE C.AssignmentType = 'clearing-center'
+				AND C.IdAgent <> ''
+				AND ISNULL(a.Consultant, '') = ''
 
-		UPDATE a
-		SET a.Consultant = AU.FirstName + ISNULL(' ' + AU.LastName, '')
-		FROM #FinalData a
-		INNER JOIN ContactSecondaryOwners C WITH (NOLOCK) ON a.IdContact = c.IdContact
-		INNER JOIN AppUser AU WITH (NOLOCK) ON AU.IdAppUser = C.IdAppUser
-		WHERE C.AssignmentType = 'clearing-center'
-			AND C.IdAgent = ''
-			AND ISNULL(a.Consultant, '') = ''
+			UPDATE a
+			SET a.Consultant = AU.FirstName + ISNULL(' ' + AU.LastName, '')
+			FROM #FinalData a
+			INNER JOIN ContactSecondaryOwners C WITH (NOLOCK) ON a.IdContact = c.IdContact
+			INNER JOIN AppUser AU WITH (NOLOCK) ON AU.IdAppUser = C.IdAppUser
+			WHERE C.AssignmentType = 'city-realty'
+				AND C.IdAgent = ''
+				AND ISNULL(a.Consultant, '') = ''
 
-		SELECT '<a href="https://studio.elliman.com/ContactDetail/' + convert(VARCHAR, IdContact) + '" target="_blank">' + [ContactName] + '</a>' AS [Contact Name]
-			,Consultant
-			,convert(VARCHAR, AttemptedToContact) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, AttemptedToContactTotal) + '<b></td></tr></table>' AS 'Attempted To Contact'
-			,convert(VARCHAR, InCommunication) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, InCommunicationTotal) + '<b></td></tr></table>' AS 'In Communication'
-			,convert(VARCHAR, AppointmentSet) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, AppointmentSetTotal) + '<b></td></tr></table>' AS 'Appointment Set'
-			,convert(VARCHAR, MetWithLead) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, MetWithLeadTotal) + '<b></td></tr></table>' AS 'Met With Lead'
-			,convert(VARCHAR, ActivelySearching) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, ActivelySearchingTotal) + '<b></td></tr></table>' AS 'Actively Searching'
-			,convert(VARCHAR, SubmittingOffers) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, SubmittingOffersTotal) + '<b></td></tr></table>' AS 'Submitting Offers'
-			,convert(VARCHAR, OfferAccepted) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, OfferAcceptedTotal) + '<b></td></tr></table>' AS 'Offer Accepted'
-			,convert(VARCHAR, ExclusiveAgreementSigned) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, ExclusiveAgreementSignedTotal) + '<b></td></tr></table>' AS 'Exclusive Agreement Signed'
-			,convert(VARCHAR, UnderContract) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, UnderContractTotal) + '<b></td></tr></table>' AS 'Under Contract'
-			,convert(VARCHAR, Closed) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, ClosedTotal) + '<b></td></tr></table>' AS 'Closed'
-			,convert(VARCHAR, Unresponsive) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, UnresponsiveTotal) + '<b></td></tr></table>' AS 'Unresponsive'
-		FROM #FinalData
+			UPDATE a
+			SET a.Consultant = AU.FirstName + ISNULL(' ' + AU.LastName, '')
+			FROM #FinalData a
+			INNER JOIN ContactSecondaryOwners C WITH (NOLOCK) ON a.IdContact = c.IdContact
+			INNER JOIN AppUser AU WITH (NOLOCK) ON AU.IdAppUser = C.IdAppUser
+			WHERE C.AssignmentType = 'clearing-center'
+				AND C.IdAgent = ''
+				AND ISNULL(a.Consultant, '') = ''
+
+			SELECT TOP 500 '<a href="https://studio.elliman.com/ContactDetail/' + convert(VARCHAR, IdContact) + '" target="_blank">' + [ContactName] + '</a>' AS [Contact Name]
+				,Consultant
+				,convert(VARCHAR, AttemptedToContact) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, AttemptedToContactTotal) + '<b></td></tr></table>' AS 'Attempted To Contact'
+				,convert(VARCHAR, InCommunication) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, InCommunicationTotal) + '<b></td></tr></table>' AS 'In Communication'
+				,convert(VARCHAR, AppointmentSet) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, AppointmentSetTotal) + '<b></td></tr></table>' AS 'Appointment Set'
+				,convert(VARCHAR, MetWithLead) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, MetWithLeadTotal) + '<b></td></tr></table>' AS 'Met With Lead'
+				,convert(VARCHAR, ActivelySearching) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, ActivelySearchingTotal) + '<b></td></tr></table>' AS 'Actively Searching'
+				,convert(VARCHAR, SubmittingOffers) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, SubmittingOffersTotal) + '<b></td></tr></table>' AS 'Submitting Offers'
+				,convert(VARCHAR, OfferAccepted) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, OfferAcceptedTotal) + '<b></td></tr></table>' AS 'Offer Accepted'
+				,convert(VARCHAR, ExclusiveAgreementSigned) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, ExclusiveAgreementSignedTotal) + '<b></td></tr></table>' AS 'Exclusive Agreement Signed'
+				,convert(VARCHAR, UnderContract) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, UnderContractTotal) + '<b></td></tr></table>' AS 'Under Contract'
+				,convert(VARCHAR, Closed) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, ClosedTotal) + '<b></td></tr></table>' AS 'Closed'
+				,convert(VARCHAR, Unresponsive) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, UnresponsiveTotal) + '<b></td></tr></table>' AS 'Unresponsive'
+			FROM #FinalData
+		END
+		ELSE
+		BEGIN
+			SELECT TOP 500 '<a href="https://studio.elliman.com/ContactDetail/' + convert(VARCHAR, IdContact) + '" target="_blank">' + [ContactName] + '</a>' AS [Contact Name]
+				,convert(VARCHAR, AttemptedToContact) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, AttemptedToContactTotal) + '<b></td></tr></table>' AS 'Attempted To Contact'
+				,convert(VARCHAR, InCommunication) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, InCommunicationTotal) + '<b></td></tr></table>' AS 'In Communication'
+				,convert(VARCHAR, AppointmentSet) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, AppointmentSetTotal) + '<b></td></tr></table>' AS 'Appointment Set'
+				,convert(VARCHAR, MetWithLead) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, MetWithLeadTotal) + '<b></td></tr></table>' AS 'Met With Lead'
+				,convert(VARCHAR, ActivelySearching) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, ActivelySearchingTotal) + '<b></td></tr></table>' AS 'Actively Searching'
+				,convert(VARCHAR, SubmittingOffers) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, SubmittingOffersTotal) + '<b></td></tr></table>' AS 'Submitting Offers'
+				,convert(VARCHAR, OfferAccepted) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, OfferAcceptedTotal) + '<b></td></tr></table>' AS 'Offer Accepted'
+				,convert(VARCHAR, ExclusiveAgreementSigned) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, ExclusiveAgreementSignedTotal) + '<b></td></tr></table>' AS 'Exclusive Agreement Signed'
+				,convert(VARCHAR, UnderContract) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, UnderContractTotal) + '<b></td></tr></table>' AS 'Under Contract'
+				,convert(VARCHAR, Closed) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, ClosedTotal) + '<b></td></tr></table>' AS 'Closed'
+				,convert(VARCHAR, Unresponsive) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, UnresponsiveTotal) + '<b></td></tr></table>' AS 'Unresponsive'
+			FROM #FinalData
+		END
 	END
 	ELSE
 	BEGIN
-		SELECT '<a href="https://studio.elliman.com/ContactDetail/' + convert(VARCHAR, IdContact) + '" target="_blank">' + [ContactName] + '</a>' AS [Contact Name]
-			,convert(VARCHAR, AttemptedToContact) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, AttemptedToContactTotal) + '<b></td></tr></table>' AS 'Attempted To Contact'
-			,convert(VARCHAR, InCommunication) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, InCommunicationTotal) + '<b></td></tr></table>' AS 'In Communication'
-			,convert(VARCHAR, AppointmentSet) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, AppointmentSetTotal) + '<b></td></tr></table>' AS 'Appointment Set'
-			,convert(VARCHAR, MetWithLead) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, MetWithLeadTotal) + '<b></td></tr></table>' AS 'Met With Lead'
-			,convert(VARCHAR, ActivelySearching) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, ActivelySearchingTotal) + '<b></td></tr></table>' AS 'Actively Searching'
-			,convert(VARCHAR, SubmittingOffers) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, SubmittingOffersTotal) + '<b></td></tr></table>' AS 'Submitting Offers'
-			,convert(VARCHAR, OfferAccepted) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, OfferAcceptedTotal) + '<b></td></tr></table>' AS 'Offer Accepted'
-			,convert(VARCHAR, ExclusiveAgreementSigned) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, ExclusiveAgreementSignedTotal) + '<b></td></tr></table>' AS 'Exclusive Agreement Signed'
-			,convert(VARCHAR, UnderContract) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, UnderContractTotal) + '<b></td></tr></table>' AS 'Under Contract'
-			,convert(VARCHAR, Closed) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, ClosedTotal) + '<b></td></tr></table>' AS 'Closed'
-			,convert(VARCHAR, Unresponsive) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, UnresponsiveTotal) + '<b></td></tr></table>' AS 'Unresponsive'
-		FROM #FinalData
-	END
-END
+		IF (
+				ISNULL(@IdAppUserCityRealtyMember, '') = ''
+				AND ISNULL(@IdAppUserETeamMember, '') = ''
+				)
+		BEGIN
+			UPDATE a
+			SET a.Consultant = AU.FirstName + ISNULL(' ' + AU.LastName, '')
+			FROM #FinalData a
+			INNER JOIN ContactSecondaryOwners C WITH (NOLOCK) ON a.IdContact = c.IdContact
+			INNER JOIN AppUser AU WITH (NOLOCK) ON AU.IdAppUser = C.IdAppUser
+			WHERE C.AssignmentType = 'city-realty'
+				AND C.IdAgent <> ''
 
+			UPDATE a
+			SET a.Consultant = AU.FirstName + ISNULL(' ' + AU.LastName, '')
+			FROM #FinalData a
+			INNER JOIN ContactSecondaryOwners C WITH (NOLOCK) ON a.IdContact = c.IdContact
+			INNER JOIN AppUser AU WITH (NOLOCK) ON AU.IdAppUser = C.IdAppUser
+			WHERE C.AssignmentType = 'clearing-center'
+				AND C.IdAgent <> ''
+				AND ISNULL(a.Consultant, '') = ''
+
+			UPDATE a
+			SET a.Consultant = AU.FirstName + ISNULL(' ' + AU.LastName, '')
+			FROM #FinalData a
+			INNER JOIN ContactSecondaryOwners C WITH (NOLOCK) ON a.IdContact = c.IdContact
+			INNER JOIN AppUser AU WITH (NOLOCK) ON AU.IdAppUser = C.IdAppUser
+			WHERE C.AssignmentType = 'city-realty'
+				AND C.IdAgent = ''
+				AND ISNULL(a.Consultant, '') = ''
+
+			UPDATE a
+			SET a.Consultant = AU.FirstName + ISNULL(' ' + AU.LastName, '')
+			FROM #FinalData a
+			INNER JOIN ContactSecondaryOwners C WITH (NOLOCK) ON a.IdContact = c.IdContact
+			INNER JOIN AppUser AU WITH (NOLOCK) ON AU.IdAppUser = C.IdAppUser
+			WHERE C.AssignmentType = 'clearing-center'
+				AND C.IdAgent = ''
+				AND ISNULL(a.Consultant, '') = ''
+
+			SELECT '<a href="https://studio.elliman.com/ContactDetail/' + convert(VARCHAR, IdContact) + '" target="_blank">' + [ContactName] + '</a>' AS [Contact Name]
+				,Consultant
+				,convert(VARCHAR, AttemptedToContact) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, AttemptedToContactTotal) + '<b></td></tr></table>' AS 'Attempted To Contact'
+				,convert(VARCHAR, InCommunication) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, InCommunicationTotal) + '<b></td></tr></table>' AS 'In Communication'
+				,convert(VARCHAR, AppointmentSet) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, AppointmentSetTotal) + '<b></td></tr></table>' AS 'Appointment Set'
+				,convert(VARCHAR, MetWithLead) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, MetWithLeadTotal) + '<b></td></tr></table>' AS 'Met With Lead'
+				,convert(VARCHAR, ActivelySearching) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, ActivelySearchingTotal) + '<b></td></tr></table>' AS 'Actively Searching'
+				,convert(VARCHAR, SubmittingOffers) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, SubmittingOffersTotal) + '<b></td></tr></table>' AS 'Submitting Offers'
+				,convert(VARCHAR, OfferAccepted) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, OfferAcceptedTotal) + '<b></td></tr></table>' AS 'Offer Accepted'
+				,convert(VARCHAR, ExclusiveAgreementSigned) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, ExclusiveAgreementSignedTotal) + '<b></td></tr></table>' AS 'Exclusive Agreement Signed'
+				,convert(VARCHAR, UnderContract) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, UnderContractTotal) + '<b></td></tr></table>' AS 'Under Contract'
+				,convert(VARCHAR, Closed) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, ClosedTotal) + '<b></td></tr></table>' AS 'Closed'
+				,convert(VARCHAR, Unresponsive) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, UnresponsiveTotal) + '<b></td></tr></table>' AS 'Unresponsive'
+			FROM #FinalData
+		END
+		ELSE
+		BEGIN
+			SELECT '<a href="https://studio.elliman.com/ContactDetail/' + convert(VARCHAR, IdContact) + '" target="_blank">' + [ContactName] + '</a>' AS [Contact Name]
+				,convert(VARCHAR, AttemptedToContact) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, AttemptedToContactTotal) + '<b></td></tr></table>' AS 'Attempted To Contact'
+				,convert(VARCHAR, InCommunication) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, InCommunicationTotal) + '<b></td></tr></table>' AS 'In Communication'
+				,convert(VARCHAR, AppointmentSet) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, AppointmentSetTotal) + '<b></td></tr></table>' AS 'Appointment Set'
+				,convert(VARCHAR, MetWithLead) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, MetWithLeadTotal) + '<b></td></tr></table>' AS 'Met With Lead'
+				,convert(VARCHAR, ActivelySearching) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, ActivelySearchingTotal) + '<b></td></tr></table>' AS 'Actively Searching'
+				,convert(VARCHAR, SubmittingOffers) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, SubmittingOffersTotal) + '<b></td></tr></table>' AS 'Submitting Offers'
+				,convert(VARCHAR, OfferAccepted) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, OfferAcceptedTotal) + '<b></td></tr></table>' AS 'Offer Accepted'
+				,convert(VARCHAR, ExclusiveAgreementSigned) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, ExclusiveAgreementSignedTotal) + '<b></td></tr></table>' AS 'Exclusive Agreement Signed'
+				,convert(VARCHAR, UnderContract) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, UnderContractTotal) + '<b></td></tr></table>' AS 'Under Contract'
+				,convert(VARCHAR, Closed) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, ClosedTotal) + '<b></td></tr></table>' AS 'Closed'
+				,convert(VARCHAR, Unresponsive) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, UnresponsiveTotal) + '<b></td></tr></table>' AS 'Unresponsive'
+			FROM #FinalData
+		END
+	END
+	
+	SELECT @TotalCounts AS TotalCounts
+END
 GO
 
-GRANT EXEC
-	ON [dbo].usp_GetETeamCompanyLeadReport
+GRANT EXECUTE
+	ON [dbo].[usp_GetETeamCompanyLeadReport]
 	TO [crm]

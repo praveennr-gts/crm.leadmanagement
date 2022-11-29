@@ -71,7 +71,8 @@ namespace Gabriels.CRM.BusinessLayer.Reports
 			var report = new ReportData();
 			if (reportData != null)
 			{
-				return reportData.Tables.Count > 0 ? new ReportData(reportData.Tables[0]) : new ReportData();
+				report = reportData.Tables.Count > 0 ? new ReportData(reportData.Tables[0]) : new ReportData();
+				report.TotalRecords = reportData.Tables.Count > 1 ? reportData.Tables[1].Rows.Count > 0 ? Convert.ToInt32(reportData.Tables[1].Rows[0][0]) : 0 : 0;				
 			}
 
 			return report;
