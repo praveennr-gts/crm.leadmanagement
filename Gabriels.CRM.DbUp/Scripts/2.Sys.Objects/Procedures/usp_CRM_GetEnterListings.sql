@@ -22,9 +22,9 @@ BEGIN
 			,a.[IdListingStatus]
 			,a.[IdPropertyType]
 			,a.[IdListing]
-			,a.[MLSId]
+			,a.[IdMLS]
 			,a.[BuiltYear]
-			,a.[Building_Name]
+			,a.[BuildingName]
 			,a.[Address]
 			,a.[UnitAptId]
 			,a.[AddrDisplay]
@@ -62,6 +62,7 @@ BEGIN
 			,b.[Email]
 			,c.[OpenHouseDate]
 			,f.[Name] AS OpenhouseType
+			,1 AS IsManual
 		FROM [EnterListings_ManuallyEntered] a WITH (NOLOCK)
 		LEFT JOIN EnterListings_ManuallyEntered_Agents b WITH (NOLOCK)
 		ON a.IdListing = b.IdListing
@@ -83,9 +84,9 @@ BEGIN
 			,a.[IdListingStatus]
 			,a.[IdPropertyType]
 			,a.[IdListing]
-			,a.[MLSId]
+			,a.[IdMLS]
 			,a.[BuiltYear]
-			,a.[Building_Name]
+			,a.[BuildingName]
 			,a.[Address]
 			,a.[UnitAptId]
 			,a.[AddrDisplay]
@@ -123,6 +124,7 @@ BEGIN
 			,b.[Email]
 			,c.[OpenHouseDate]
 			,f.[Name] AS OpenhouseType
+			,0 AS IsManual
 		FROM [EnterListings_Edited] a
 		LEFT JOIN EnterListings_Edited_Agents b WITH (NOLOCK)
 		ON a.IdListing = b.IdListing

@@ -141,8 +141,8 @@ IF NOT EXISTS (
 BEGIN
 CREATE TABLE EnterListings_ManuallyEntered_Agents 
 	(
-	[IdAgentsNo] INT IDENTITY(1, 1)
-	,[IdMLS] [nvarchar](100) 
+	[IdNo] INT IDENTITY(1, 1)
+	,[IdListing] [nvarchar](100) 
 	,[IdAgent] [nvarchar](100) 
 	,[AgentName] NVARCHAR(300)
 	,[Phone1] NVARCHAR(200)
@@ -162,8 +162,8 @@ IF NOT EXISTS (
 BEGIN
 CREATE TABLE EnterListings_ManuallyEntered_OpenHouses
 	(
-	[IdOpenhousesNo] INT IDENTITY(1, 1)
-	,[IdMLS] [nvarchar](100) 
+	[IdNo] INT IDENTITY(1, 1)
+	,[IdListing] [nvarchar](100) 
 	,[OpenHouseDate] [datetime] NULL
 	,[IdOpenHouseTime] INT NULL
 	,[IdOpenHouseType] INT NULL
@@ -185,7 +185,7 @@ BEGIN
 		,[IdListingStatus] [int] NOT NULL
 		,[IdPropertyType] [int] NOT NULL
 		,[IdListing] [nvarchar](100) NULL
-		,[IdMLS] [nvarchar](100)  NULL
+		,[IdMLS] [nvarchar](100) NOT NULL
 		,[IdLanguage] INT NULL
 		,[BuiltYear] [nvarchar](16) NULL
 		,[BuildingName] [nvarchar](50) NULL
@@ -231,7 +231,7 @@ IF NOT EXISTS (
 BEGIN
 CREATE TABLE EnterListings_Edited_Agents 
 	(
-	[IdAgentsNo] INT IDENTITY(1, 1)
+	[IdNo] INT IDENTITY(1, 1)
 	,[IdListing] [nvarchar](100)
 	,[IdAgent] [nvarchar](100) 
 	,[AgentName] NVARCHAR(300)
@@ -252,7 +252,7 @@ IF NOT EXISTS (
 BEGIN
 CREATE TABLE EnterListings_Edited_OpenHouses
 	(
-	[IdOpenhousesNo] INT IDENTITY(1, 1)
+	[IdNo] INT IDENTITY(1, 1)
 	,[IdListing] [nvarchar](100)
 	,[OpenHouseDate] [datetime] NULL
 	,[IdOpenHouseTime] INT NULL
@@ -265,9 +265,9 @@ IF type_id('[dbo].[EnterListingsAgentsTVP]') IS NOT NULL
 	DROP TYPE [dbo].[EnterListingsAgentsTVP];
 
 CREATE TYPE [dbo].[EnterListingsAgentsTVP] AS TABLE (
-	[IdAgentsNo] INT NULL
-	,[AgentName] NVARCHAR(300) NULL
+	[IdNo] INT NULL
 	,[IdAgent] [nvarchar](100) 
+	,[AgentName] NVARCHAR(300) NULL
 	,[Phone1] NVARCHAR(200) NULL
 	,[Phone2] NVARCHAR(200) NULL
 	,[IdPhone1Type] INT NULL
@@ -280,7 +280,7 @@ IF type_id('[dbo].[EnterListingsOpenHousesTVP]') IS NOT NULL
 	DROP TYPE [dbo].[EnterListingsOpenHousesTVP];
 
 CREATE TYPE [dbo].[EnterListingsOpenHousesTVP] AS TABLE (
-	[IdOpenhousesNo] INT NULL
+	[IdNo] INT NULL
 	,[OpenHouseDate] [datetime] NULL
 	,[IdOpenHouseTime] INT NULL
 	,[IdOpenHouseType] INT NULL
