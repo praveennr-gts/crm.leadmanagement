@@ -17,8 +17,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 		Task<int> SaveTestimonialAsync(int idAppUser, TestimonialInfo testimonialInfo);
 		
 		Task<int> RemoveTestimonialAsync(int idAppUser, int testimonialId);
-
 		
+
 		Task<IEnumerable<PressInfo>> GetPressAsync(int idAppUser, int? pressId);
 		
 		Task<int> SavePressAsync(int idAppUser, PressInfo pressInfo);

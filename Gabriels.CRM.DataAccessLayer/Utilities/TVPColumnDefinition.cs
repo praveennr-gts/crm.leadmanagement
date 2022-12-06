@@ -372,5 +372,13 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(CustomPageInfo.Enabled),
 			nameof(CustomPageInfo.Id)
 		};
+
+		public static List<string> CustomContentType { get; } = new List<string>
+		{
+			nameof(CustomContentInfo.Title),
+			nameof(CustomContentInfo.Text),
+			nameof(CustomContentInfo.Active),
+			nameof(CustomContentInfo.Id)
+		};
 	}
 }
