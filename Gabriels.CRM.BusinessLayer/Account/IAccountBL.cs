@@ -55,14 +55,15 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			IList<Testimonial> testimonials = null, IList<Press> press = null, string youtubeUrl = null,
 			string vimeoUrl = null, string pinterestUrl = null, int? utcOffsetMinutes = null, bool isMainUpdate = false);
 
-		public Task<bool> UpdateExchangeSyncInfoAsync(string authenticationToken, bool? exchangeSyncEnabled = null,
-			string exchangeSyncAccessToken = null, string exchangeSyncExpirationDate = null,
-			string exchangeSyncRefreshToken = null, bool? exchangeServerSyncEnabled = null,
-			bool? exchangeAutoSyncEnabled = null);
+		Task<bool> UpdateExchangeSyncInfoAsync(ApplicationUser currentUser, OAuthSyncResponse obj, bool exchangeAutoSyncEnabled);
 
-		public Task<bool> UpdateGoogleSyncInfoAsync(string authenticationToken, bool? googleSyncEnabled = null,
-			string googleSyncAccessToken = null, string googleSyncExpirationDate = null, string googleSyncRefreshToken = null,
-			string googleSyncEnabledStartDate = null);
+		Task<bool> UpdateExchangeSyncInfoAsync(string authenticationToken, string exchangeSyncAccessToken,
+			int expiresIn, string exchangeSyncRefreshToken = null);
+
+		Task<bool> UpdateExchangeSyncInfoAsync(string authenticationToken, bool exchangeAutoSyncEnabled,
+			bool exchangeSyncEnabled);
+
+		Task<bool> UpdateGoogleSyncInfoAsync(ApplicationUser currentUser, OAuthSyncResponse obj);		
 
 		Task<bool> SetHelpVisibility(bool confluenceHelpEnabled);
 

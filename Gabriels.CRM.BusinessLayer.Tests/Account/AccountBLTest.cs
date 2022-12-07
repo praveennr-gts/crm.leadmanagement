@@ -563,77 +563,84 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			Assert.IsTrue(result);
 		}
 
-		[Test]
-		public async Task Test_UpdateExchangeSyncInfoAsync()
-		{
-			//Arrange
-			var accountDAL = new Mock<IAccountDAL>();
-			var authBL = new Mock<IAuthorizationBL>();
-			var appUserProvider = new Mock<IApplicationUserProvider>();
-			var timezoneBL = new Mock<ITimeZoneBL>();
-			var md5Hasher = new Mock<IMD5Hasher>(); var userBL = new Mock<IUserBL>();
+        [Test]
+        public async Task Test_UpdateExchangeSyncInfoAsync()
+        {
+            //Arrange
+            var accountDAL = new Mock<IAccountDAL>();
+            var authBL = new Mock<IAuthorizationBL>();
+            var appUserProvider = new Mock<IApplicationUserProvider>();
+            var timezoneBL = new Mock<ITimeZoneBL>();
+            var md5Hasher = new Mock<IMD5Hasher>(); 
+			var userBL = new Mock<IUserBL>();
+			var appUser = new Mock<ApplicationUser>();
+			var oAuthSyncResponse = new Mock<OAuthSyncResponse>();
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser());
-			accountDAL.Setup(dal => dal.UpdateApplicationUserAsync(It.IsAny<string>(), It.IsAny<string>(),
-					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
-					It.IsAny<string>(), It.IsAny<bool?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
-					It.IsAny<bool?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool?>(),
-					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
-					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(),
-					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<decimal?>(), It.IsAny<decimal?>(), It.IsAny<double?>(),
-					It.IsAny<double?>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(),
-					It.IsAny<bool>(), It.IsAny<string>(), It.IsAny<bool?>(),
-					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
-					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
-					It.IsAny<string>(), It.IsAny<List<ProfileVideoInfo>>(), It.IsAny<List<ServiceAreaInfo>>(), It.IsAny<List<TestimonialInfo>>(),
-					It.IsAny<List<PressInfo>>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<bool>()))
-				.Returns(Task.FromResult(1));
+            accountDAL.Setup(dal => dal.UpdateApplicationUserAsync(It.IsAny<string>(), It.IsAny<string>(),
+                    It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
+                    It.IsAny<string>(), It.IsAny<bool?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
+                    It.IsAny<bool?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool?>(),
+                    It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
+                    It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(),
+                    It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<decimal?>(), It.IsAny<decimal?>(), It.IsAny<double?>(),
+                    It.IsAny<double?>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(),
+                    It.IsAny<bool>(), It.IsAny<string>(), It.IsAny<bool?>(),
+                    It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
+                    It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
+                    It.IsAny<string>(), It.IsAny<List<ProfileVideoInfo>>(), It.IsAny<List<ServiceAreaInfo>>(), It.IsAny<List<TestimonialInfo>>(),
+                    It.IsAny<List<PressInfo>>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<bool>()))
+                .Returns(Task.FromResult(1));
 
-			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, userBL.Object);
+            var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, userBL.Object);
 
-			//Act
-			var result = await accountBL.UpdateExchangeSyncInfoAsync(It.IsAny<string>());
+            //Act
+            var result = await accountBL.UpdateExchangeSyncInfoAsync(appUser.Object, oAuthSyncResponse.Object, It.IsAny<bool>());
 
-			//Assert
-			Assert.IsTrue(result);
-		}
+            //Assert
+            Assert.IsTrue(result);
+        }
 
-		[Test]
-		public async Task Test_UpdateGoogleSyncInfoAsync()
-		{
-			//Arrange
-			var accountDAL = new Mock<IAccountDAL>();
-			var authBL = new Mock<IAuthorizationBL>();
-			var appUserProvider = new Mock<IApplicationUserProvider>();
-			var timezoneBL = new Mock<ITimeZoneBL>();
-			var md5Hasher = new Mock<IMD5Hasher>(); var userBL = new Mock<IUserBL>();
+        [Test]
+        public async Task Test_UpdateGoogleSyncInfoAsync()
+        {
+            //Arrange
+            var accountDAL = new Mock<IAccountDAL>();
+            var authBL = new Mock<IAuthorizationBL>();
+            var appUserProvider = new Mock<IApplicationUserProvider>();
+            var timezoneBL = new Mock<ITimeZoneBL>();
+            var md5Hasher = new Mock<IMD5Hasher>(); 
+			var userBL = new Mock<IUserBL>();
+			var appUser = new Mock<ApplicationUser>();
+			var oAuthSyncResponse = new Mock<OAuthSyncResponse>();
+
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser());
-			accountDAL.Setup(dal => dal.UpdateApplicationUserAsync(It.IsAny<string>(), It.IsAny<string>(),
-					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
-					It.IsAny<string>(), It.IsAny<bool?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
-					It.IsAny<bool?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool?>(),
-					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
-					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(),
-					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<decimal?>(), It.IsAny<decimal?>(), It.IsAny<double?>(),
-					It.IsAny<double?>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(),
-					It.IsAny<bool>(), It.IsAny<string>(), It.IsAny<bool?>(),
-					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
-					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
-					It.IsAny<string>(), It.IsAny<List<ProfileVideoInfo>>(), It.IsAny<List<ServiceAreaInfo>>(), It.IsAny<List<TestimonialInfo>>(),
-					It.IsAny<List<PressInfo>>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<bool>()))
-				.Returns(Task.FromResult(1));
+            accountDAL.Setup(dal => dal.UpdateApplicationUserAsync(It.IsAny<string>(), It.IsAny<string>(),
+                    It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
+                    It.IsAny<string>(), It.IsAny<bool?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
+                    It.IsAny<bool?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool?>(),
+                    It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
+                    It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(),
+                    It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<decimal?>(), It.IsAny<decimal?>(), It.IsAny<double?>(),
+                    It.IsAny<double?>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(),
+                    It.IsAny<bool>(), It.IsAny<string>(), It.IsAny<bool?>(),
+                    It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
+                    It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
+                    It.IsAny<string>(), It.IsAny<List<ProfileVideoInfo>>(), It.IsAny<List<ServiceAreaInfo>>(), It.IsAny<List<TestimonialInfo>>(),
+                    It.IsAny<List<PressInfo>>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<bool>()))
+                .Returns(Task.FromResult(1));
 
-			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, userBL.Object);
+            var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, userBL.Object);
 
-			//Act
-			var result = await accountBL.UpdateGoogleSyncInfoAsync(It.IsAny<string>());
+            //Act
+            var result = await accountBL.UpdateGoogleSyncInfoAsync(appUser.Object, oAuthSyncResponse.Object);
 
-			//Assert
-			Assert.IsTrue(result);
-		}
+            //Assert
+            Assert.IsTrue(result);
+        }
 
-		[Test]
+        [Test]
 		public async Task Test_SetHelpVisibility()
 		{
 			//Arrange

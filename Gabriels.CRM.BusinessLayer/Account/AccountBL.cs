@@ -24,6 +24,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -287,32 +288,54 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return updatedUserInfo;
 		}
 
-		public async Task<bool> UpdateExchangeSyncInfoAsync(string authenticationToken, bool? exchangeSyncEnabled = null,
-			string exchangeSyncAccessToken = null, string exchangeSyncExpirationDate = null,
-			string exchangeSyncRefreshToken = null, bool? exchangeServerSyncEnabled = null,
-			bool? exchangeAutoSyncEnabled = null)
-		{						
-			var updatedUserInfo = await _accountDAL.UpdateApplicationUserAsync(authenticationToken: authenticationToken, exchangeSyncEnabled: exchangeSyncEnabled,
-				exchangeSyncAccessToken: exchangeSyncAccessToken, exchangeSyncExpirationDate: exchangeSyncExpirationDate,
-				exchangeSyncRefreshToken: exchangeSyncRefreshToken, exchangeServerSyncEnabled : exchangeServerSyncEnabled,
-				exchangeAutoSyncEnabled: exchangeAutoSyncEnabled) > 0;			
-
-			return updatedUserInfo;
-		}
-
-		public async Task<bool> UpdateGoogleSyncInfoAsync(string authenticationToken, bool? googleSyncEnabled = null, 
-			string googleSyncAccessToken = null, string googleSyncExpirationDate = null, string googleSyncRefreshToken = null,
-			string googleSyncEnabledStartDate = null)
+		public async Task<bool> UpdateExchangeSyncInfoAsync(ApplicationUser currentUser, OAuthSyncResponse obj, bool exchangeAutoSyncEnabled)
 		{
-			var updatedUserInfo = await _accountDAL.UpdateApplicationUserAsync(authenticationToken: authenticationToken,
-				googleSyncEnabled: googleSyncEnabled,
-				googleSyncAccessToken: googleSyncAccessToken,
-				googleSyncExpirationDate: googleSyncExpirationDate,
-				googleSyncRefreshToken: googleSyncRefreshToken,
-				googleSyncEnabledStartDate: googleSyncEnabledStartDate) > 0;
+			var updatedUserInfo = await _accountDAL.UpdateApplicationUserAsync(
+				authenticationToken: currentUser.Token,
+				exchangeSyncEnabled: true,
+				exchangeSyncAccessToken: obj.access_token,
+				exchangeSyncExpirationDate: DateTime.Now.AddSeconds(obj.expires_in).ToString(CultureInfo.InvariantCulture),
+				exchangeSyncRefreshToken: string.IsNullOrEmpty(obj.refresh_token) ? null : obj.refresh_token,
+				exchangeAutoSyncEnabled: exchangeAutoSyncEnabled) > 0;
 
 			return updatedUserInfo;
 		}
+
+		public async Task<bool> UpdateExchangeSyncInfoAsync(string authenticationToken, string exchangeSyncAccessToken,
+			int expiresIn, string exchangeSyncRefreshToken = null)
+		{
+			var updatedUserInfo = await _accountDAL.UpdateApplicationUserAsync(
+				authenticationToken: authenticationToken,
+				exchangeSyncAccessToken: exchangeSyncAccessToken,
+				exchangeSyncExpirationDate: DateTime.Now.AddSeconds(expiresIn).ToString(CultureInfo.InvariantCulture),
+				exchangeSyncRefreshToken: string.IsNullOrEmpty(exchangeSyncRefreshToken) ? null : exchangeSyncRefreshToken) > 0;
+
+			return updatedUserInfo;
+		}
+
+		public async Task<bool> UpdateExchangeSyncInfoAsync(string authenticationToken,  bool exchangeAutoSyncEnabled, 
+			bool exchangeSyncEnabled)
+		{
+			var updatedUserInfo = await _accountDAL.UpdateApplicationUserAsync(
+				authenticationToken: authenticationToken,
+				exchangeAutoSyncEnabled: exchangeAutoSyncEnabled,
+				exchangeSyncEnabled: exchangeSyncEnabled) > 0;
+
+			return updatedUserInfo;
+		}
+
+		public async Task<bool> UpdateGoogleSyncInfoAsync(ApplicationUser currentUser, OAuthSyncResponse obj)
+		{
+			var updatedUserInfo = await _accountDAL.UpdateApplicationUserAsync(
+				authenticationToken: currentUser.Token,
+				googleSyncEnabled: true,
+				googleSyncAccessToken: obj.access_token,
+				googleSyncExpirationDate: DateTime.Now.AddSeconds(obj.expires_in).ToString(CultureInfo.InvariantCulture),
+				googleSyncRefreshToken: string.IsNullOrEmpty(obj.refresh_token) ? null : obj.refresh_token,
+				googleSyncEnabledStartDate: DateTime.Now.ToString(CultureInfo.InvariantCulture)) > 0;
+
+			return updatedUserInfo;			
+		}		
 
 		public async Task<bool> SetHelpVisibility(bool confluenceHelpEnabled)
 		{

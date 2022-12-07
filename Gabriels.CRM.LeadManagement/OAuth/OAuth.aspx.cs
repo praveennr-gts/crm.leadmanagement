@@ -12,6 +12,7 @@ using System.Web;
 using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 
 namespace LeadManagement
 {
@@ -93,13 +94,7 @@ namespace LeadManagement
 											}
 										case PageAction.GoogleOAuth:
 											{
-												success = await AccountBL.UpdateGoogleSyncInfoAsync(
-																authenticationToken: currentUser.Token,
-																googleSyncEnabled: true,
-																googleSyncAccessToken: obj.access_token,
-																googleSyncExpirationDate: DateTime.Now.AddSeconds(obj.expires_in).ToString(CultureInfo.InvariantCulture),
-																googleSyncRefreshToken: string.IsNullOrEmpty(obj.refresh_token) ? null : obj.refresh_token,
-																googleSyncEnabledStartDate: DateTime.Now.ToString(CultureInfo.InvariantCulture));
+												success = await AccountBL.UpdateGoogleSyncInfoAsync(currentUser, obj);
 												currentUser.GoogleSyncEnabled = currentUser.GoogleSyncEnabled || success;
 
 												break;
@@ -107,13 +102,8 @@ namespace LeadManagement
 										case PageAction.Office365OAuth:
 											{
 												var exchangeAutoSyncEnabled = (bool)Session["exchangeAutoSyncEnabled"];
-												success = await AccountBL.UpdateExchangeSyncInfoAsync(
-																authenticationToken: currentUser.Token,
-																exchangeSyncEnabled: true,
-																exchangeSyncAccessToken: obj.access_token,
-																exchangeSyncExpirationDate: DateTime.Now.AddSeconds(obj.expires_in).ToString(CultureInfo.InvariantCulture),
-																exchangeSyncRefreshToken: string.IsNullOrEmpty(obj.refresh_token) ? null : obj.refresh_token,
-																exchangeAutoSyncEnabled: exchangeAutoSyncEnabled);
+												success = await AccountBL.UpdateExchangeSyncInfoAsync(currentUser, obj,
+												exchangeAutoSyncEnabled);
 												currentUser.ExchangeSyncEnabled = currentUser.ExchangeSyncEnabled || success;
 												currentUser.ExchangeAutoSyncEnabled = success ? exchangeAutoSyncEnabled : currentUser.ExchangeAutoSyncEnabled;
 												Session.Remove("exchangeAutoSyncEnabled");
