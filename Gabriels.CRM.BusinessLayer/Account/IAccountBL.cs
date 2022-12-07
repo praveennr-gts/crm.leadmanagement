@@ -39,11 +39,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<bool> UpdateApplicationUserAsync(string email = null, string password = null, string facebookUrl = null,
 			string twitterUrl = null, string idNotificationPreference = null, string linkedInUrl = null,
-			string realtorProfileUrl = null, string authenticationToken = null, bool? googleSyncEnabled = null,
-			string googleSyncAccessToken = null, string googleSyncExpirationDate = null,
-			string googleSyncRefreshToken = null, bool? exchangeSyncEnabled = null,
-			string exchangeSyncAccessToken = null, string exchangeSyncExpirationDate = null,
-			string exchangeSyncRefreshToken = null, bool? exchangeServerSyncEnabled = null,
+			string realtorProfileUrl = null, string authenticationToken = null,
+			bool? googleSyncEnabled = null, bool? exchangeSyncEnabled = null, bool? exchangeServerSyncEnabled = null,
 			string exchangeServerEmail = null, string exchangeServerLogin = null, string exchangeServerPassword = null,
 			string exchangeServer = null, string leadRoutingEnabled = null, string instagramUrl = null,
 			string primaryEmail = null, string primaryPhone = null, string secondaryPhone = null, 
@@ -51,13 +48,22 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string profileImageUrl = null, string profileRoundelImageUrl = null, decimal? salesGoal = null,
 			decimal? rentalsGoal = null, double? salesCommissionGoal = null, double? rentalsCommissionGoal = null,
 			bool followUpSMS = false, bool followUpEmail = false, bool followUpCalendar = false,
-			bool includeMyListingInDailyQuickLook = false, bool authorizeLogInAs = false,
-			string googleSyncEnabledStartDate = null, bool? exchangeAutoSyncEnabled = null,
-			string agentTitle = "", string agentLogo = "", string bio = "", string address1 = "", string address2 = "",
-			string country = "", string state = "", string city = "", string neighborhood = "", string zip = "",
-			string secondaryEmail = "", IList<ProfileVideo> videos = null, IList<ServiceArea> serviceAreas = null, 
-			IList<Testimonial> testimonials = null, IList<Press> press = null, string youtubeUrl = "",
-			string vimeoUrl = "", string pinterestUrl = "", int? utcOffsetMinutes = null);
+			bool includeMyListingInDailyQuickLook = false, bool authorizeLogInAs = false, bool? exchangeAutoSyncEnabled = null,
+			string agentTitle = null, string agentLogo = null, string bio = null, string address1 = null, string address2 = null,
+			string country = null, string state = null, string city = null, string neighborhood = null, string zip = null,
+			string secondaryEmail = null, IList<ProfileVideo> videos = null, IList<ServiceArea> serviceAreas = null, 
+			IList<Testimonial> testimonials = null, IList<Press> press = null, string youtubeUrl = null,
+			string vimeoUrl = null, string pinterestUrl = null, int? utcOffsetMinutes = null, bool isMainUpdate = false);
+
+		Task<bool> UpdateExchangeSyncInfoAsync(ApplicationUser currentUser, OAuthSyncResponse obj, bool exchangeAutoSyncEnabled);
+
+		Task<bool> UpdateExchangeSyncInfoAsync(string authenticationToken, string exchangeSyncAccessToken,
+			int expiresIn, string exchangeSyncRefreshToken = null);
+
+		Task<bool> UpdateExchangeSyncInfoAsync(string authenticationToken, bool exchangeAutoSyncEnabled,
+			bool exchangeSyncEnabled);
+
+		Task<bool> UpdateGoogleSyncInfoAsync(ApplicationUser currentUser, OAuthSyncResponse obj);		
 
 		Task<bool> SetHelpVisibility(bool confluenceHelpEnabled);
 
