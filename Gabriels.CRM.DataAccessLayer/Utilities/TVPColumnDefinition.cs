@@ -354,7 +354,8 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(TileInfo.Id),
 			nameof(TileInfo.Title),
 			nameof(TileInfo.Url),
-			nameof(TileInfo.Image)
+			nameof(TileInfo.Image),
+			nameof(TileInfo.OrderNo)
 		};
 
 		public static List<string> Widget { get; } = new List<string>
