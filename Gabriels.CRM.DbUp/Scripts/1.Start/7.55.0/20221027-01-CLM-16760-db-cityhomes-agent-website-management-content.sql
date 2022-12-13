@@ -27,6 +27,7 @@ BEGIN
 		,Title NVARCHAR(300)
 		,Url NVARCHAR(500)
 		,IMAGE NVARCHAR(500)
+		,OrderNo INT
 		)
 END
 GO
@@ -39,6 +40,7 @@ CREATE TYPE [dbo].[TileTVP] AS TABLE (
 	,[Title] NVARCHAR(300) NULL
 	,[Url] NVARCHAR(500) NULL
 	,[Image] NVARCHAR(500) NULL
+	,[OrderNo] INT NULL
 	)
 GO
 
@@ -69,3 +71,29 @@ CREATE TYPE [dbo].[WidgetTVP] AS TABLE (
 	)
 GO
 
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'AgentWebsite_CustomContent'
+		)
+BEGIN
+	CREATE TABLE AgentWebsite_CustomContent (
+		IdAppUser INT
+		,Title NVARCHAR(300)
+		,Text  NVARCHAR(MAX)
+		,Active BIT
+		,Id INT IDENTITY(1,1)
+		)
+END
+GO
+
+IF type_id('[dbo].[CustomContentTVP]') IS NOT NULL
+	DROP TYPE [dbo].[CustomContentTVP];
+
+CREATE TYPE [dbo].[CustomContentTVP] AS TABLE (
+	[Title] NVARCHAR(300) NULL
+	,[Text] NVARCHAR(MAX) NULL
+	,[Active] BIT NULL
+	,[Id] INT NULL
+	)
+GO

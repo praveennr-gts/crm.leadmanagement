@@ -19,6 +19,7 @@ BEGIN
 	SET A.Title = B.Title
 		,A.IMAGE = B.IMAGE
 		,A.Url = B.Url
+		,A.OrderNo = B.OrderNo
 	FROM AgentWebsite_ContentCustomTiles A
 	INNER JOIN @Tiles B ON A.Id = B.Id
 	WHERE A.IdAppUser = @IdAppUser
@@ -28,11 +29,13 @@ BEGIN
 		,Title
 		,IMAGE
 		,Url
+		,OrderNo
 		)
 	SELECT @IdAppuser
 		,Title
 		,IMAGE
 		,Url
+		,OrderNo
 	FROM @Tiles
 	WHERE Id IS NULL
 END
