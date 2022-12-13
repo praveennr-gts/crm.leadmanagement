@@ -1,6 +1,7 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.Common.Logging;
 using LeadManagement.Base;
@@ -117,7 +118,7 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 										}
 									case PageAction.GoogleOAuth:
 										{
-											success = await UpdateApplicationUserAsync(currentUser, obj);
+											success = await AccountBL.UpdateGoogleSyncInfoAsync(currentUser, obj);
 											currentUser.GoogleSyncEnabled = currentUser.GoogleSyncEnabled || success;
 
 											break;
@@ -125,9 +126,12 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 									case PageAction.Office365OAuth:
 										{
 											var exchangeAutoSyncEnabled = (bool)context.Session["exchangeAutoSyncEnabled"];
-											success = await UpdateApplicationUserAsync(currentUser, obj, exchangeAutoSyncEnabled);
+											success = await AccountBL.UpdateExchangeSyncInfoAsync(currentUser, obj,
+												exchangeAutoSyncEnabled);
 											currentUser.ExchangeSyncEnabled = currentUser.ExchangeSyncEnabled || success;
-											currentUser.ExchangeAutoSyncEnabled = success ? exchangeAutoSyncEnabled : currentUser.ExchangeAutoSyncEnabled;
+											currentUser.ExchangeAutoSyncEnabled = success
+												? exchangeAutoSyncEnabled
+												: currentUser.ExchangeAutoSyncEnabled;
 											context.Session.Remove("exchangeAutoSyncEnabled");
 
 											break;
@@ -218,31 +222,7 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 				HttpUtility.UrlEncode(oAuthSyncConfiguration.client_secret),
 				$"{AuthenticationManager.GetHttpExtension(IsSecureConnection(context, pageAction))}{context.Request.Url.Host}/{oAuthSyncConfiguration.crm_oauth_path}");
 			return Encoding.UTF8.GetBytes(postData);
-		}
-
-		//TODO: This should be moved to AccountBL eventually...
-		private async Task<bool> UpdateApplicationUserAsync(ApplicationUser currentUser, OAuthSyncResponse obj, bool exchangeAutoSyncEnabled)
-		{
-			return await AccountBL.UpdateApplicationUserAsync(
-				authenticationToken: currentUser.Token,
-				exchangeSyncEnabled: true,
-				exchangeSyncAccessToken: obj.access_token,
-				exchangeSyncExpirationDate: DateTime.Now.AddSeconds(obj.expires_in).ToString(CultureInfo.InvariantCulture),
-				exchangeSyncRefreshToken: string.IsNullOrEmpty(obj.refresh_token) ? null : obj.refresh_token,
-				exchangeAutoSyncEnabled: exchangeAutoSyncEnabled);
-		}
-
-		//TODO: This should be moved to AccountBL eventually...
-		private async Task<bool> UpdateApplicationUserAsync(ApplicationUser currentUser, OAuthSyncResponse obj)
-		{
-			return await AccountBL.UpdateApplicationUserAsync(
-				authenticationToken: currentUser.Token,
-				googleSyncEnabled: true,
-				googleSyncAccessToken: obj.access_token,
-				googleSyncExpirationDate: DateTime.Now.AddSeconds(obj.expires_in).ToString(CultureInfo.InvariantCulture),
-				googleSyncRefreshToken: string.IsNullOrEmpty(obj.refresh_token) ? null : obj.refresh_token,
-				googleSyncEnabledStartDate: DateTime.Now.ToString(CultureInfo.InvariantCulture));
-		}
+		}		
 
 		private bool IsSecureConnection(HttpContext context, PageAction pageAction)
 		{
@@ -267,7 +247,7 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 						typeof(OAuthSyncConfiguration));
 			}
 		}
-
+				
 		private static PageAction GetPageAction(HttpContext context)
 		{
 			if(!context.Request.QueryString.HasKeys() || string.IsNullOrEmpty(context.Request.QueryString["action"]))
