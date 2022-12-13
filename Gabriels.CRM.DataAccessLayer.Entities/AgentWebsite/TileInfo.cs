@@ -9,5 +9,7 @@
 		public string Url { get; set; }
 
 		public string Image { get; set; }
+
+		public int OrderNo { get; set; }
 	}
 }

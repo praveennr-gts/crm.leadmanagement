@@ -60,6 +60,17 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				.ForMember(dst => dst.Title, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Title) ? src.Title.Trim() : string.Empty))
 				.ForMember(dst => dst.Text, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Text) ? src.Text.Trim() : string.Empty))
 				.ForMember(dst => dst.Enabled, map => map.MapFrom(src => src.Enabled));
+
+			CreateMap<CustomContent, CustomContentInfo>()
+				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.Id))
+				.ForMember(dst => dst.Title, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Title) ? src.Title.Trim() : string.Empty))
+				.ForMember(dst => dst.Text, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Text) ? src.Text.Trim() : string.Empty))
+				.ForMember(dst => dst.Active, map => map.MapFrom(src => src.Active));
+			CreateMap<CustomContentInfo, CustomContent>()
+				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.Id))
+				.ForMember(dst => dst.Title, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Title) ? src.Title.Trim() : string.Empty))
+				.ForMember(dst => dst.Text, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Text) ? src.Text.Trim() : string.Empty))
+				.ForMember(dst => dst.Active, map => map.MapFrom(src => src.Active));
 		}
 	}
 }
