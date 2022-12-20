@@ -35,5 +35,6 @@
 		public const string Tile = "dbo.TileTVP";
 		public const string Widget = "dbo.WidgetTVP";
 		public const string CustomPage = "dbo.CustomPageTVP";
+		public const string CustomContent = "dbo.CustomContentTVP";
 	}
 }

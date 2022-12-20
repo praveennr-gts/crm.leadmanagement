@@ -10,12 +10,21 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		Task<bool> SetContentSectionStatusAsync(int idAppUser, int id, bool active);
 
+
 		Task<IEnumerable<Tile>> GetContentCustomTilesAsync(int idAppUser);
 
 		Task<bool> SetContentCustomTilesAsync(int idAppUser, List<Tile> tiles);
-		
+
+		Task<bool> ReorderTilesAsync(int idAppUser, int id, int newOrderNo);
+
+
 		Task<IEnumerable<Widget>> GetContentPropertyWidgetsAsync(int idAppUser);
 
 		Task<bool> SetContentPropertyWidgets(int idAppUser, List<Widget> widgets);
+
+
+		Task<IEnumerable<CustomContent>> GetCustomContentAsync(int idAppUser, int? contentId);
+
+		Task<bool> SaveCustomContentAsync(int idAppUser, CustomContent customContent);
 	}
 }

@@ -20,10 +20,14 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 		private const string GetContentCustomTiles = "getContentCustomTiles";
 		private const string SetContentCustomTiles = "setContentCustomTiles";
+		private const string ReorderTiles = "reorderTiles";
 
 		private const string GetContentPropertyWidgets = "getContentPropertyWidgets";
 		private const string SetContentPropertyWidgets = "setContentPropertyWidgets";
 
+		private const string GetCustomContent = "getCustomContent";
+		private const string SetCustomContent = "setCustomContent";
+		
 		private const string UpdateProfile = "UpdateProfile";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -144,6 +148,28 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				}
 
 				/*
+				 * action: "reorderTiles"
+				 * params: {
+				 *		"id": 433,
+				 *		"index": 4 // new position
+				 * }
+				 */
+				case ReorderTiles:
+				{
+					var id = ActionParameters.GetInt("id");
+					var index = ActionParameters.GetInt("index");
+
+					var response = await ContentManagementBL.ReorderTilesAsync(user.IdAppUser, id, index);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Tiles reordering was unsuccessful! Please try again or contact support."
+					};
+				}
+
+				/*
 				 * {
 				 *		Status: true,
 				 *		Widgets: [{
@@ -203,6 +229,37 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Message = response
 							? string.Empty
 							: "Content property widgets couldn't be set correctly. Please try again or contact support."
+					};
+				}
+
+				case GetCustomContent:
+				{
+					var contentId = ActionParameters.GetIntOrNull("contentId");
+					var customContent = (await ContentManagementBL.GetCustomContentAsync(user.IdAppUser, contentId)).ToList();
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = customContent,
+						Message = customContent.Any()
+							? string.Empty
+							: "The custom pages retrieval was empty. If this was not expected, please try again or contact support."
+					};
+				}
+
+				case SetCustomContent:
+				{
+					var customContent = (CustomContent)LeadManagementHelper.Deserialize(
+						ActionParameters.GetString("CustomContent", "null"),
+						typeof(CustomContent)) ?? new CustomContent();
+
+					var response = await ContentManagementBL.SaveCustomContentAsync(user.IdAppUser, customContent);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Testimonial saving was unsuccessful! Please try again or contact support."
 					};
 				}
 

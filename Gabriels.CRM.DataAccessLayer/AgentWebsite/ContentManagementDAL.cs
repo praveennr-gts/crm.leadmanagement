@@ -45,6 +45,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
+
 		public async Task<IEnumerable<TileInfo>> GetContentCustomTilesAsync(int idAppUser)
 		{
 			return await QueryAsync<TileInfo>("usp_CRM_AgentWebsiteContent_GetContentCustomTiles", new
@@ -63,6 +64,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
+
 		public async Task<IEnumerable<WidgetInfo>> GetContentPropertyWidgetsAsync(int idAppUser)
 		{
 			return await QueryAsync<WidgetInfo>("usp_CRM_AgentWebsiteContent_GetContentPropertyWidgets", new
@@ -78,6 +80,39 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				IdAppUser = idAppUser,
 				Widgets = (widgetsInfo ?? new List<WidgetInfo>()).AsTableValuedParameter(
 					TVPType.Widget, TVPColumnDefinition.Widget)
+			});
+		}
+
+
+		public async Task<object> GetCustomContentAsync(int idAppUser, int? contentId)
+		{
+			if (contentId.HasValue)
+			{
+				return await QueryAsync<CustomPageInfo>("usp_CRM_AgentWebsiteNavigation_GetCustomContent", new
+				{
+					IdAppUser = idAppUser,
+					ContentId = contentId
+				});
+			}
+
+			return await QueryAsync<CustomPageInfo>("usp_CRM_AgentWebsiteNavigation_GetCustomContent", new
+			{
+				IdAppUser = idAppUser
+			});
+		}
+
+		public async Task<int> SaveCustomContentAsync(int idAppUser, CustomContentInfo customContentInfo)
+		{
+			var list = new List<CustomContentInfo>();
+			if (customContentInfo != null)
+			{
+				list.Add(customContentInfo);
+			}
+
+			return await ExecuteAsync("usp_CRM_AgentWebsiteContent_SaveCustomContent", new
+			{
+				IdAppUser = idAppUser,
+				CustomContent = (list).AsTableValuedParameter(TVPType.CustomContent, TVPColumnDefinition.CustomContentType)
 			});
 		}
 	}
