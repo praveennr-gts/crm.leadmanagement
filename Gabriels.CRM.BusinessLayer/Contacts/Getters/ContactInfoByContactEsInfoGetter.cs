@@ -233,7 +233,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 			{
 				contactInfo.FamilyMembers.ToList().ForEach(async item =>
 				{
-					var record = await _metadataMapperFactory.ContactRelationshipTypeMetadataMapper.GetRecordByMetadataKeyAsync(item.Type);
+					var record = await _metadataMapperFactory.ContactRelationshipTypeMetadataMapper.GetRecordByMetadataKeyAsync(item.RelationshipType);
 					if (record != null)
 					{
 						item.IdContactRelationshipType = record.IdContactRelationshipType;

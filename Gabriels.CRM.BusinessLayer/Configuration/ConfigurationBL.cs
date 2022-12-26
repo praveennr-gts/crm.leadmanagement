@@ -146,11 +146,11 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return IsConfigurationFeatureEnabled(FeatureFlags.AllowBrokerAccessAgentContacts, configuration);
 		}
 
-		public async Task<IEnumerable<PropertyType>> GetPropertyTypesAsync()
+		public async Task<IEnumerable<PropertyType>> GetPropertyTypesAsync(string name = null)
 		{
 			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
 
-			var result = await _configurationDAL.GetPropertyTypesAsync(idWebsite);
+			var result = await _configurationDAL.GetPropertyTypesAsync(idWebsite, name);
 
 			return Mapper.Map<IEnumerable<PropertyType>>(result);
 		}

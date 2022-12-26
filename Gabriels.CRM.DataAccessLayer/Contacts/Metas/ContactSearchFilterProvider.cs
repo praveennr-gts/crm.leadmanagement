@@ -705,5 +705,55 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 								.Field(field => field.Emails.First().IsPrimary)
 								.Value(false))))));
 		}
+
+		public QueryContainer GetFilterByTypes(string[] listingTypes, string[] propertyTypes)
+		{
+			if (listingTypes == null && propertyTypes == null)
+			{
+				return null;
+			}
+
+			QueryContainer _listingTypes = null;
+			QueryContainer _propertyTypes = null;
+
+			if (listingTypes != null && listingTypes.Any())
+			{
+				_listingTypes = new QueryContainerDescriptor<ContactESInfo>().Bool(boolDescriptor => boolDescriptor.Should(
+
+						((listingTypes.Contains("strict")) ? null : new QueryContainerDescriptor<ContactESInfo>().Bool(b => b
+							.MustNot(mustNot => mustNot
+								.Exists(exists => exists
+									.Field(field => field.Preference.ResidentialBuyer.Channel))))),
+
+						new QueryContainerDescriptor<ContactESInfo>().Bool(b => b.Must(must => must
+							.Terms(term => term
+								.Field(field => field.Preference.ResidentialBuyer.Channel)
+								.Terms(listingTypes))))));
+			}
+
+			if (propertyTypes != null && propertyTypes.Any())
+			{
+				_propertyTypes = new QueryContainerDescriptor<ContactESInfo>().Bool(boolDescriptor => boolDescriptor.Should(
+
+						((propertyTypes.Contains("strict")) ? null : new QueryContainerDescriptor<ContactESInfo>().Bool(b => b
+							.MustNot(mustNot => mustNot
+								.Exists(exists => exists
+									.Field(field => field.Preference.ResidentialBuyer.PropertyTypes))))),
+
+						new QueryContainerDescriptor<ContactESInfo>().Bool(b => b.Must(must => must
+							.Terms(term => term
+								.Field(field => field.Preference.ResidentialBuyer.PropertyTypes)
+								.Terms(propertyTypes))))));
+			}
+
+			if (_listingTypes == null && _propertyTypes == null)
+			{
+				return null;
+			}
+
+			return new QueryContainerDescriptor<ContactESInfo>().Nested(nested => nested
+					.Path(path => path.Preference.ResidentialBuyer)
+					.Query(query => query.Bool(b => b.Must(_listingTypes, _propertyTypes))));
+		}
 	}
 }

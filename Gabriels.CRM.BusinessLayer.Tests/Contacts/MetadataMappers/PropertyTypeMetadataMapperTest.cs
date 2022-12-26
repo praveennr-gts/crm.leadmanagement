@@ -20,7 +20,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.MetadataMappers
 			//Arrange
 			var configurationBL = new Mock<IConfigurationBL>();
 
-			configurationBL.Setup(bl => bl.GetPropertyTypesAsync())
+			configurationBL.Setup(bl => bl.GetPropertyTypesAsync(null))
 				.Returns(Task.FromResult(_collection));
 
 			var mapper = new PropertyTypeMetadataMapper(configurationBL.Object);
@@ -38,7 +38,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.MetadataMappers
 			//Arrange
 			var configurationBL = new Mock<IConfigurationBL>();
 
-			configurationBL.Setup(bl => bl.GetPropertyTypesAsync())
+			configurationBL.Setup(bl => bl.GetPropertyTypesAsync(null))
 				.Returns(Task.FromResult(_collection));
 
 			var mapper = new PropertyTypeMetadataMapper(configurationBL.Object);
@@ -56,7 +56,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.MetadataMappers
 			//Arrange
 			var configurationBL = new Mock<IConfigurationBL>();
 
-			configurationBL.Setup(bl => bl.GetPropertyTypesAsync())
+			configurationBL.Setup(bl => bl.GetPropertyTypesAsync(null))
 				.Returns(Task.FromResult(_collection));
 
 			var mapper = new PropertyTypeMetadataMapper(configurationBL.Object);
@@ -74,7 +74,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.MetadataMappers
 			//Arrange
 			var configurationBL = new Mock<IConfigurationBL>();
 
-			configurationBL.Setup(bl => bl.GetPropertyTypesAsync())
+			configurationBL.Setup(bl => bl.GetPropertyTypesAsync(null))
 				.Returns(Task.FromResult(_collection));
 
 			var mapper = new PropertyTypeMetadataMapper(configurationBL.Object);

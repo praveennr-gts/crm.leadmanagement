@@ -30,7 +30,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 
 			var matchingRenterPreference = _contactSearchFilterProvider
 				.GetMatchedRenterPreferenceFilter(landlordESInfo);
-			var queryContainer = accountFilter && matchingRenterPreference;
+
+			var sellerESInfo = new SellerESInfo();
+			sellerESInfo.ListingPreferences = landlordESInfo.ListingPreferences;
+			var matchingResidentialBuyerPreference = _contactSearchFilterProvider.GetMatchedResidentialBuyerPreferenceFilter(sellerESInfo);
+			var filterByTypes = _contactSearchFilterProvider.GetFilterByTypes(new[] { "strict", "all", "rentals" }, null);
+
+			var queryContainer = accountFilter && (matchingRenterPreference || (matchingResidentialBuyerPreference && filterByTypes));
 
 			var searchDescriptor = new SearchDescriptor<ContactESInfo>().Query(query => queryContainer);
 

@@ -18,10 +18,13 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		{
 		}
 
-		public async Task<IEnumerable<PropertyTypeInfo>> GetPropertyTypesAsync(int idWebsite)
+		public async Task<IEnumerable<PropertyTypeInfo>> GetPropertyTypesAsync(int idWebsite, string name)
 		{
 			return await QueryAsync<PropertyTypeInfo>("usp_Configuration_GetPropertyTypes",
-				new { IdWebsite = idWebsite });
+				new { 
+					IdWebsite = idWebsite,
+					Name = name
+				});
 		}
 
 		public async Task<IEnumerable<LifeStyleInfo>> GetLifeStylesAsync(int idWebsite)

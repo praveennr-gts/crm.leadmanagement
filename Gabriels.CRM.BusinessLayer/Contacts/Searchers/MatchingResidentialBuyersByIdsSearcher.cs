@@ -22,9 +22,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			_matchingResidentialBuyersResultsGetter = matchingResidentialBuyersResultsGetter;
 		}
 
-		public async Task<IEnumerable<Contact>> GetAsync(IEnumerable<int> idContacts, SellerESInfo sellerESInfo)
+		public async Task<IEnumerable<Contact>> GetAsync(IEnumerable<int> idContacts, SellerESInfo sellerESInfo, string[] propertyTypes = null)
 		{
-			var contacts = await _matchingResidentialBuyersResultsGetter.GetAsync(idContacts, sellerESInfo);
+			var contacts = await _matchingResidentialBuyersResultsGetter.GetAsync(idContacts, sellerESInfo, propertyTypes);
 
 			var contactInfoCollection = await Task.WhenAll(contacts.ToList()
 				.ConvertAll(async item => await _contactInfoByContactESInfoGetter.GetRecordAsync(item)));

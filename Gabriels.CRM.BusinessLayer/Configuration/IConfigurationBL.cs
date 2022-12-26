@@ -33,7 +33,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		bool AllowBrokerAccessAgentContacts(Entities.Configuration.Configuration configuration = null);
 
-		Task<IEnumerable<PropertyType>> GetPropertyTypesAsync();
+		Task<IEnumerable<PropertyType>> GetPropertyTypesAsync(string name = null);
 
 		Task<IEnumerable<LifeStyle>> GetLifeStylesAsync();
 

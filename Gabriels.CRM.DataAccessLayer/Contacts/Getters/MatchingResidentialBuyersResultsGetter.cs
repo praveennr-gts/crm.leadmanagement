@@ -20,13 +20,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 			_contactSearchFilterProvider = contactSearchFilterProvider;
 
 		}
-		public async Task<IEnumerable<ContactESInfo>> GetAsync(IEnumerable<int> idContacts, SellerESInfo sellerESInfo)
+		public async Task<IEnumerable<ContactESInfo>> GetAsync(IEnumerable<int> idContacts, SellerESInfo sellerESInfo, string[] propertyTypes = null)
 		{
 			var idContactsFilter = _contactSearchFilterProvider.GetIdContactsFilter(idContacts);
 
-			var matchingResidentialBuyerPreference = _contactSearchFilterProvider.GetMatchedResidentialBuyerPreferenceFilter(sellerESInfo);			
+			var matchingResidentialBuyerPreference = _contactSearchFilterProvider.GetMatchedResidentialBuyerPreferenceFilter(sellerESInfo);
+			var filterByTypes = _contactSearchFilterProvider.GetFilterByTypes(new[] { "all", "sales" }, propertyTypes);
 
-			var queryContainer = idContactsFilter && matchingResidentialBuyerPreference;
+			var queryContainer = idContactsFilter && matchingResidentialBuyerPreference && filterByTypes;
 
 			var searchDescriptor = new SearchDescriptor<ContactESInfo>()
 									.Query(query => queryContainer);

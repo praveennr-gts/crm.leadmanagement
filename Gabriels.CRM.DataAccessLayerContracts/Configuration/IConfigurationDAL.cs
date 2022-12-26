@@ -12,7 +12,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 	[Intercept(InterceptorService.Caching)]
 	public interface IConfigurationDAL
 	{
-		Task<IEnumerable<PropertyTypeInfo>> GetPropertyTypesAsync(int idWebsite);
+		Task<IEnumerable<PropertyTypeInfo>> GetPropertyTypesAsync(int idWebsite, string name);
 
 		Task<IEnumerable<LifeStyleInfo>> GetLifeStylesAsync(int idWebsite);
 

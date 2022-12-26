@@ -1,6 +1,7 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Listings;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
@@ -20,6 +21,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		private readonly IMatchingResidentialBuyerIdsGetter _matchingResidentialBuyerIdsGetter;
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly IListingsBL _listingsBL;
+		private readonly IConfigurationBL _configurationBL;
 		private readonly IRankByContactIdsGetter _rankByContactIdsGetter;
 
 		public MatchingResidentialBuyersSearcher(IContactsByContactIdsResultGetter contactsByContactIdsResultGetter,
@@ -34,13 +36,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		public MatchingResidentialBuyersSearcher(IMatchingResidentialBuyerIdsGetter matchingResidentialBuyerIdsGetter,
 			IMatchingResidentialBuyersByIdsSearcher matchingResidentialBuyersByIdsSearcher,
 			IApplicationUserProvider applicationUserProvider,
-			IListingsBL listingsBL,
+			IListingsBL listingsBL, IConfigurationBL configurationBL,
 			IRankByContactIdsGetter rankByContactIdsGetter)
 		{
 			_matchingResidentialBuyerIdsGetter = matchingResidentialBuyerIdsGetter;
 			_matchingResidentialBuyersByIdsSearcher = matchingResidentialBuyersByIdsSearcher;
 			_applicationUserProvider = applicationUserProvider;
 			_listingsBL = listingsBL;
+			_configurationBL = configurationBL;
 			_rankByContactIdsGetter = rankByContactIdsGetter;
 		}
 
@@ -48,7 +51,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			IMatchingResidentialBuyerIdsGetter matchingResidentialBuyerIdsGetter,
 			IMatchingResidentialBuyersByIdsSearcher matchingResidentialBuyersByIdsSearcher,
 			IApplicationUserProvider applicationUserProvider,
-			IListingsBL listingsBL,
+			IListingsBL listingsBL, IConfigurationBL configurationBL,
 			IRankByContactIdsGetter rankByContactIdsGetter)
 		{
 			_contactsByContactIdsResultGetter = contactsByContactIdsResultGetter;
@@ -56,6 +59,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			_matchingResidentialBuyersByIdsSearcher = matchingResidentialBuyersByIdsSearcher;
 			_applicationUserProvider = applicationUserProvider;
 			_listingsBL = listingsBL;
+			_configurationBL = configurationBL;
 			_rankByContactIdsGetter = rankByContactIdsGetter;
 		}
 
@@ -142,7 +146,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			var fields = new[]
 			{
 				"addresses.countryISO3", "addresses.city", "addresses.stateAbbreviation", "addresses.zip",
-				"addresses.street", "price", "features.bedrooms", "features.baths"
+				"addresses.street", "price", "features.bedrooms", "features.baths", "features.propertyType"
 			};
 
 			var listingESList = await _listingsBL.GetESRecordsByIdsAsync(null, new[] {idListing}, fields);
@@ -184,6 +188,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				bathrooms = baths;
 			}
 
+			string[] propertyTypes = null;
+			if (!string.IsNullOrEmpty(listing.DecodePropertyType))
+			{
+				var pt = await _configurationBL.GetPropertyTypesAsync(listing.DecodePropertyType);
+				if (pt.Any())
+				{
+					propertyTypes = pt.Select(i => i.Key).ToArray();
+				}
+			}
+
 			var sellerESInfo = new SellerESInfo(idListing, listing.Address, listing.AddrCity, listing.AddrStateAbbr,
 				listing.AddrCountry, listing.AddrZip, bedrooms, bathrooms, priceInterval);
 
@@ -191,7 +205,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			var matchingBuyersIds = matchingBuyers.Select(contact => contact.IdContact).ToList();
 
-			var result = (await _matchingResidentialBuyersByIdsSearcher.GetAsync(matchingBuyersIds, sellerESInfo))
+			var result = (await _matchingResidentialBuyersByIdsSearcher.GetAsync(matchingBuyersIds, sellerESInfo, propertyTypes))
 				.ToList();
 
 			if (!result.Any())

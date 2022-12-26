@@ -94,7 +94,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			foreach (var kvp in allLeadsResult)
 			{
-				var idAgent = kvp.Key.Split('/').Last();
+				var idAgent = kvp.Key;
 				var agent = agentInfos.FirstOrDefault(
 					rec => string.Equals(rec.IdAgent, idAgent, StringComparison.CurrentCultureIgnoreCase));
 				if (agent == null)

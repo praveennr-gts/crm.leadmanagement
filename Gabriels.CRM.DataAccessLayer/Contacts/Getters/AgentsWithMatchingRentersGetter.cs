@@ -10,7 +10,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 {
 	class AgentsWithMatchingRentersGetter : IAgentsWithMatchingRentersGetter
@@ -26,10 +25,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 			_elasticSearchClientProvider = elasticSearchClientProvider;
 			_contactSearchFilterProvider = contactSearchFilterProvider;
 			_contactsFieldSuffixProvider = contactsFieldSuffixProvider;
-
 		}
 
-		public async Task<IDictionary<string, long?>> GetAsync(string accountHierarchy, string idAgent,
+		public async Task<IDictionary<string, int>> GetAsync(string accountHierarchy, string idAgent,
 			DateTime? startDate, LandlordESInfo landlordESInfo)
 		{
 			var accountHierarchyFilter = _contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy);
@@ -37,7 +35,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 
 			var matchingRenterPreference =
 				_contactSearchFilterProvider.GetMatchedRenterPreferenceFilter(landlordESInfo);
-			var queryContainer = accountHierarchyFilter && requiredOtherAgentFilter && matchingRenterPreference;
+
+			var sellerESInfo = new SellerESInfo();
+			sellerESInfo.ListingPreferences = landlordESInfo.ListingPreferences;
+			var matchingResidentialBuyerPreference = _contactSearchFilterProvider.GetMatchedResidentialBuyerPreferenceFilter(sellerESInfo);
+			var filterByTypes = _contactSearchFilterProvider.GetFilterByTypes(new[] { "strict", "all", "rentals" }, null);
+
+			var queryContainer = accountHierarchyFilter && requiredOtherAgentFilter && (matchingRenterPreference || (matchingResidentialBuyerPreference && filterByTypes));
 
 			if (startDate.HasValue)
 			{
@@ -48,11 +52,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 			var searchDescriptor = new SearchDescriptor<ContactESInfo>()
 				.Source(s => s.Includes(i => i.Fields(f => f.IdAgent)))
 				.Query(query => queryContainer)
-				.Aggregations(aggregation => aggregation.Terms(nameof(queryContainer),
-					selector => selector.Field(field => field.Account.Suffix(_contactsFieldSuffixProvider.Keyword))
-						.Size(int.MaxValue)));
+				.Size(10000);
 
 			var elasticClient = _elasticSearchClientProvider.GetClient();
+
 			var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
 
 			if (!result.IsValid)
@@ -63,8 +66,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 
 			ExceptionLogger.LogInfo(new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}"));
 
-			var dictionary = result.Aggregations.Terms(nameof(queryContainer)).Buckets
-				.ToDictionary(z => z.Key, ss => ss.DocCount);
+			var dictionary = result.Documents.GroupBy(item => item.IdAgent).ToDictionary(group => group.Key, group => group.Count());
 
 			return dictionary;
 		}

@@ -1490,7 +1490,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			matchingResidentialBuyersByIdsSearcher
 				.Setup(
-					searcher => searcher.GetAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<SellerESInfo>()))
+					searcher => searcher.GetAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<SellerESInfo>(), null))
 				.Returns(Task.FromResult<IEnumerable<Contact>>(new List<Contact>()));
 
 			var matchingResidentialBuyersSearcher = new MatchingResidentialBuyersSearcher(contactsByContactIdsResultGetter.Object, matchingResidentialBuyerIdsGetter.Object, matchingResidentialBuyersByIdsSearcher.Object);
@@ -1525,7 +1525,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			matchingResidentialBuyersByIdsSearcher
 				.Setup(
-					searcher => searcher.GetAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<SellerESInfo>()))
+					searcher => searcher.GetAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<SellerESInfo>(), null))
 				.Returns(Task.FromResult<IEnumerable<Contact>>(new List<Contact>()));
 
 			var matchingResidentialBuyersSearcher = new MatchingResidentialBuyersSearcher(contactsByContactIdsResultGetter.Object, matchingResidentialBuyerIdsGetter.Object, matchingResidentialBuyersByIdsSearcher.Object);
@@ -1546,7 +1546,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			matchingResidentialBuyersResultsGetter
 				.Setup(
-					getter => getter.GetAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<SellerESInfo>()))
+					getter => getter.GetAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<SellerESInfo>(), null))
 				.Returns(Task.FromResult<IEnumerable<ContactESInfo>>(new List<ContactESInfo>()));
 
 
@@ -1606,6 +1606,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		{
 			//Arrange
 			var listingsBL = new Mock<IListingsBL>();
+			var configurationBL = new Mock<IConfigurationBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var matchingResidentialBuyersByIdsSearcher = new Mock<IMatchingResidentialBuyersByIdsSearcher>();
 			var matchingResidentialBuyerIdsGetter = new Mock<IMatchingResidentialBuyerIdsGetter>();
@@ -1625,7 +1626,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			matchingResidentialBuyersByIdsSearcher
 				.Setup(
-					searcher => searcher.GetAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<SellerESInfo>()))
+					searcher => searcher.GetAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<SellerESInfo>(), null))
 				.Returns(Task.FromResult<IEnumerable<Contact>>(new List<Contact>()));
 
 			listingsBL.Setup(listings => listings.GetESRecordsByIdsAsync(null, new[] {"123-l-567-234598"},
@@ -1636,7 +1637,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				.Setup(getter => getter.GetAsync(It.IsAny<IEnumerable<IntValueInfo>>()))
 				.Returns(Task.FromResult<IEnumerable<ContactRankInfo>>(new List<ContactRankInfo>()));
 
-			var matchingResidentialBuyersSearcher = new MatchingResidentialBuyersSearcher(matchingResidentialBuyerIdsGetter.Object, matchingResidentialBuyersByIdsSearcher.Object, applicationUserProvider.Object, listingsBL.Object, rankByContactIdsGetter.Object);
+			var matchingResidentialBuyersSearcher = new MatchingResidentialBuyersSearcher(matchingResidentialBuyerIdsGetter.Object, matchingResidentialBuyersByIdsSearcher.Object, applicationUserProvider.Object, listingsBL.Object, configurationBL.Object, rankByContactIdsGetter.Object);
 
 			//Act
 			var result = await matchingResidentialBuyersSearcher.GetAsync(It.IsAny<string>());

@@ -11,6 +11,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 	[Intercept(InterceptorService.Security)]
 	public interface IMatchingResidentialBuyersByIdsSearcher
 	{
-		Task<IEnumerable<Contact>> GetAsync(IEnumerable<int> idContacts, SellerESInfo sellerESInfo);
+		Task<IEnumerable<Contact>> GetAsync(IEnumerable<int> idContacts, SellerESInfo sellerESInfo, string[] propertyTypes = null);
 	}
 }

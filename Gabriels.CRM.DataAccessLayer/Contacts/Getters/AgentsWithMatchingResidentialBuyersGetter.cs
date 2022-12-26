@@ -31,7 +31,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 		{
 			var idContactsFilter = _contactSearchFilterProvider.GetIdContactsFilter(idContacts);
 			var matchingResidentialBuyerPreference = _contactSearchFilterProvider.GetMatchedResidentialBuyerPreferenceFilter(sellerESInfo);
-			var queryContainer = idContactsFilter && matchingResidentialBuyerPreference;
+			var filterByTypes = _contactSearchFilterProvider.GetFilterByTypes(new[] {"all", "sales" }, null);
+
+			var queryContainer = idContactsFilter && matchingResidentialBuyerPreference && filterByTypes;
 
 			if (startDate.HasValue)
 			{
@@ -44,6 +46,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 				.Size(idContacts.Count());
 
 			var elasticClient = _elasticSearchClientProvider.GetClient();
+
 			var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
 
 			if (!result.IsValid)

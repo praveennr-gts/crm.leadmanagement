@@ -11,7 +11,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public string FirstName { get; set; }
 		public string LastName { get; set; }
 		public int IdContactRelationshipType { get; set; }
-		public string Type { get; set; }
+		public string RelationshipType { get; set; }
 		public string ContactsTypes { get; set; }
 		public DateTime? Birthday { get; set; }
 		public string Notes { get; set; }
