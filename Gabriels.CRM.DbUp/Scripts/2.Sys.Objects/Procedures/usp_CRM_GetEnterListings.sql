@@ -7,7 +7,9 @@ GO
 CREATE
 	OR
 
-ALTER PROCEDURE [dbo].[usp_CRM_GetEnterListings] @IdListing [nvarchar] (100)
+ALTER
+
+ PROCEDURE [dbo].[usp_CRM_GetEnterListings] @IdListing [nvarchar] (100)
 AS
 BEGIN
 	IF EXISTS (
@@ -55,26 +57,28 @@ BEGIN
 			,a.[IdFinancialTimePeriod]
 			,a.[ProcessStatus]
 			,a.[DateCreated]
+			,1 AS IsManual 
+		FROM dbo.[EnterListings_ManuallyEntered] a WITH (NOLOCK)
+		WHERE a.[IdListing] = @IdListing
+
+		SELECT b.IdNo 
+		    ,b.IdAgent 
 			,b.[AgentName]
+		    ,b.[Email]
 			,b.[Phone1]
 			,b.[Phone2]
-			,d.[Name] AS PhoneType
-			,b.[Email]
-			,c.[OpenHouseDate]
-			,f.[Name] AS OpenhouseType
-			,1 AS IsManual
-		FROM [EnterListings_ManuallyEntered] a WITH (NOLOCK)
-		LEFT JOIN EnterListings_ManuallyEntered_Agents b WITH (NOLOCK)
-		ON a.IdListing = b.IdListing
-		LEFT JOIN EnterListings_ManuallyEntered_OpenHouses c WITH (NOLOCK)
-		ON b.IdListing = c.IdListing
-		LEFT JOIN EL_Specifications_PhoneType d  WITH (NOLOCK)
-		ON b.IdPhone1Type = d.IdPhoneType
-		LEFT JOIN EL_Specifications_PhoneType e  WITH (NOLOCK)
-		ON b.IdPhone2Type = e.IdPhoneType
-		LEFT JOIN EL_Specifications_OpenhouseType f  WITH (NOLOCK)
-		ON c.IdOpenHouseType = f.IdOpenhouseType
-		WHERE a.[IdListing] = @IdListing
+			,b.IdPhone1Type
+			,b.IdPhone2Type
+		FROM dbo.EnterListings_ManuallyEntered_Agents b WITH (NOLOCK)
+		WHERE b.[IdListing] = @IdListing ORDER BY b.IdNo ASC
+
+		SELECT c.IdNo 
+		,c.[OpenHouseDate]
+		,C.[IdOpenHouseTime] 
+		,C.IdOpenHouseType
+		FROM dbo.EnterListings_ManuallyEntered_OpenHouses c WITH (NOLOCK)		
+		WHERE c.[IdListing] = @IdListing ORDER BY c.IdNo ASC
+
 	END
 	ELSE
 	BEGIN
@@ -117,26 +121,27 @@ BEGIN
 			,a.[IdFinancialTimePeriod]
 			,a.[ProcessStatus]
 			,a.[DateCreated]
+		FROM dbo.[EnterListings_Edited] a WITH (NOLOCK)
+		WHERE a.[IdListing] = @IdListing
+
+		SELECT b.IdNo 
+		    ,b.IdAgent 
 			,b.[AgentName]
+		    ,b.[Email]
 			,b.[Phone1]
 			,b.[Phone2]
-			,d.[Name] AS PhoneType
-			,b.[Email]
-			,c.[OpenHouseDate]
-			,f.[Name] AS OpenhouseType
-			,0 AS IsManual
-		FROM [EnterListings_Edited] a
-		LEFT JOIN EnterListings_Edited_Agents b WITH (NOLOCK)
-		ON a.IdListing = b.IdListing
-		LEFT JOIN EnterListings_Edited_OpenHouses c WITH (NOLOCK)
-		ON b.IdListing = c.IdListing
-		LEFT JOIN EL_Specifications_PhoneType d  WITH (NOLOCK)
-		ON b.IdPhone1Type = d.IdPhoneType
-		LEFT JOIN EL_Specifications_PhoneType e  WITH (NOLOCK)
-		ON b.IdPhone2Type = e.IdPhoneType
-		LEFT JOIN EL_Specifications_OpenhouseType f  WITH (NOLOCK)
-		ON c.IdOpenHouseType = f.IdOpenhouseType
-		WHERE a.[IdListing] = @IdListing
+			,b.IdPhone1Type
+			,b.IdPhone2Type
+		FROM dbo.EnterListings_Edited_Agents b WITH (NOLOCK)
+		WHERE b.[IdListing] = @IdListing ORDER BY b.IdNo ASC
+
+		SELECT c.IdNo 
+		,c.[OpenHouseDate]
+		,C.[IdOpenHouseTime] 
+		,C.IdOpenHouseType
+		FROM dbo.EnterListings_Edited_OpenHouses c WITH (NOLOCK)		
+		WHERE c.[IdListing] = @IdListing ORDER BY C.IdNo ASC
+		
 	END
 END
 GO
