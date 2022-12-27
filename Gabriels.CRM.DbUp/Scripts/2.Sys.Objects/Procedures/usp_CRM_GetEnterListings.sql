@@ -159,7 +159,7 @@ BEGIN
 			, CASE WHEN ISNULL([UploaderAppUserId],'') <> '' THEN 'Agent Added' ELSE 'Data' END AS [UploaderAppUserName] 
 			,g.[Title] 
 			,g.[UploadedDate]
-		FROM dbo.EnterListings_Edited_ManuallyEntered g WITH (NOLOCK)
+		FROM dbo.EnterListings_Multimedia_Edited g WITH (NOLOCK)
 		WHERE g.IdListing = @IdListing
 		
 	END
