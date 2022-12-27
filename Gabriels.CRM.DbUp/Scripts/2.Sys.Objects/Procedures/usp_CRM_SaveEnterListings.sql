@@ -46,7 +46,6 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_SaveEnterListings] @IdAccountGroup [int
 	,@DateCreated DATETIME = NULL
 	,@EnterListingsAgents EnterListingsAgentsTVP READONLY
 	,@EnterListingsOpenHouses EnterListingsOpenHousesTVP READONLY
-	,@EnterListingsImages EnterListingsImagesTVP READONLY
 	,@IdAmenities VARCHAR(MAX) = NULL
 AS
 BEGIN
@@ -93,7 +92,6 @@ BEGIN
 	,@DateCreated = @DateCreated
 	,@EnterListingsAgents = @EnterListingsAgents
 	,@EnterListingsOpenHouses = @EnterListingsOpenHouses
-	,@EnterListingsImages = @EnterListingsImages
 	,@IdAmenities = @IdAmenities
 END
 GO
