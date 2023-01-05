@@ -20,7 +20,13 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		public async Task<string> GetNavigationAsync(int idAppUser)
 		{
-			return await _navigationManagementDAL.GetNavigationAsync(idAppUser);
+			var result = await _navigationManagementDAL.GetNavigationAsync(idAppUser);
+			if (string.IsNullOrWhiteSpace(result))
+			{
+				//call admi 
+			}
+
+			return result;
 		}
 
 		public async Task<bool> SaveNavigationAsync(int idAppUser, string currentPages)
