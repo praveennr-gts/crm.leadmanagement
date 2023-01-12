@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER  PROCEDURE [dbo].[usp_CRM_PropertyWebsiteExpirationNotification]
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_PropertyWebsiteExpirationNotification]
 AS
 BEGIN
 	DECLARE @FromAddress VARCHAR(200)
@@ -49,6 +46,28 @@ BEGIN
 		,Address VARCHAR(300)
 		)
 
+	CREATE TABLE #PropertyWebsite_GGSIR (
+		IdNo INT IDENTITY(1, 1)
+		,IdWebsite INT
+		,DateCreated DATETIME
+		,IdListing VARCHAR(200)
+		,PropertyWebsiteURL VARCHAR(500)
+		,DateExpired DATETIME
+		,FirstAgent VARCHAR(200)
+		,AgentNameFirst VARCHAR(200)
+		,AgentEmail VARCHAR(200)
+		,Address VARCHAR(300)
+		)
+
+	CREATE TABLE #All_GGSIR (
+		IdNo INT IDENTITY(1, 1)
+		,IdWebsite INT
+		,DateCreated DATETIME
+		,IdListing VARCHAR(200)
+		,PropertyWebsiteURL VARCHAR(500)
+		,DateExpired DATETIME
+		)
+
 	CREATE TABLE #PropertyWebsiteExpiration (
 		IdNo INT IDENTITY(1, 1)
 		,IdWebsite INT
@@ -69,13 +88,97 @@ BEGIN
 		,IdEmailTemplate INT
 		)
 
+	-------------------------GGSIR-----------------------------------------------------------------------------
+
+	INSERT INTO #All_GGSIR(IdWebsite,  DateCreated, IdListing, PropertyWebsiteURL, DateExpired)
+	SELECT DISTINCT LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1) AS IdWebsite
+		,a.DateCreated
+		,a.IdListing
+		,CASE 
+			WHEN ISNULL(DedicatedDomain, '') <> ''
+				THEN 'http://'+DedicatedDomain
+			ELSE WebsiteUrl
+			END AS PropertyWebsiteURL
+		,DateExpired
+	FROM Listing_PropertyWebsite a WITH (NOLOCK)
+	WHERE a.IdListing LIKE '%-%'
+		AND LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1) = '561'
+		
+	--Active Listings
+	INSERT INTO #PropertyWebsite_GGSIR
+	SELECT DISTINCT a.IdWebsite
+		,a.DateCreated
+		,a.IdListing
+		,a.PropertyWebsiteURL
+		,a.DateExpired
+		,SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^')) AS [FirstAgent]
+		,e.AgentNameFirst
+		,e.AgentEmail
+		,F.Address
+	FROM #All_GGSIR a WITH (NOLOCK)
+	INNER JOIN [ext].[vw_SIR_Endeca_ListingsByIdWebsite] c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
+		AND c.idwebsite = left(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
+	INNER JOIN [ext].[vw_SIR_Endeca_Listings] f WITH (NOLOCK) ON c.IdListing = f.IdListing
+	INNER JOIN [ext].[vw_SIR_Endeca_ListingsAgents] d WITH (NOLOCK) ON c.IdListing_Web = d.IdListing_Web
+		AND d.FieldName = 'IdAgents'
+	INNER JOIN Cache_Agent e ON convert(VARCHAR, e.IdWebsite) + '-a-' + e.IdAgent = SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^'))
+		AND e.IdWebsite = c.Idwebsite
+
+	DELETE A FROM #All_GGSIR a
+	INNER JOIN #PropertyWebsite_GGSIR b
+	ON LTRIM(RTRIM(a.IdListing)) = LTRIM(RTRIM(b.IdListing))
+
+	--Offline Listings
+	INSERT INTO #PropertyWebsite_GGSIR
+	SELECT DISTINCT a.IdWebsite
+		,a.DateCreated
+		,a.IdListing
+		,a.PropertyWebsiteURL
+		,a.DateExpired
+		,SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^')) AS [FirstAgent]
+		,e.AgentNameFirst
+		,e.AgentEmail
+		,F.Address
+	FROM #All_GGSIR a WITH (NOLOCK)
+	INNER JOIN [ext].[vw_SIR_Endeca_ListingsByIdWebsite] c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
+		AND c.idwebsite = left(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
+	INNER JOIN [ext].[vw_SIR_Endeca_Listings] f WITH (NOLOCK) ON c.IdListing = f.IdListing
+	INNER JOIN [ext].[vw_SIR_Endeca_ListingsAgents] d WITH (NOLOCK) ON c.IdListing_Web = d.IdListing_Web
+		AND d.FieldName = 'IdAgents'
+	INNER JOIN Cache_Agent e ON convert(VARCHAR, e.IdWebsite) + '-a-' + e.IdAgent = SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^'))
+		AND e.IdWebsite = c.Idwebsite
+
+	DELETE A FROM #All_GGSIR a
+	INNER JOIN #PropertyWebsite_GGSIR b
+	ON LTRIM(RTRIM(a.IdListing)) = LTRIM(RTRIM(b.IdListing))
+
+	--Expired Listings
+	INSERT INTO #PropertyWebsite_GGSIR
+	SELECT DISTINCT a.IdWebsite
+		,a.DateCreated
+		,a.IdListing
+		,a.PropertyWebsiteURL
+		,a.DateExpired
+		,''
+		,'Admin'
+		,''
+		,''
+	FROM #All_GGSIR a WITH (NOLOCK)
+
+	INSERT INTO #PropertyWebsite (IdWebsite, DateCreated, IdListing, PropertyWebsiteURL, DateExpired, FirstAgent,
+			AgentNameFirst, AgentEmail, [Address])
+	SELECT DISTINCT IdWebsite, DateCreated, IdListing, PropertyWebsiteURL, DateExpired, FirstAgent,
+			AgentNameFirst, AgentEmail, [Address] FROM #PropertyWebsite_GGSIR
+
+  --------------------Other Clients-----------------------------------------------------------
+
 	INSERT INTO #PropertyWebsite
 	SELECT LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1) AS IdWebsite
 		,a.DateCreated
 		,a.IdListing
 		,CASE 
 			WHEN ISNULL(DedicatedDomain, '') <> ''
-				THEN DedicatedDomain
+				THEN 'http://'+DedicatedDomain
 			ELSE WebsiteUrl
 			END AS PropertyWebsiteURL
 		,DateExpired
@@ -92,6 +195,7 @@ BEGIN
 	INNER JOIN Cache_Agent e ON convert(VARCHAR, e.IdWebsite) + '-a-' + e.IdAgent = SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^'))
 		AND e.IdWebsite = c.Idwebsite
 	WHERE a.IdListing LIKE '%-%'
+		AND LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1) <> '561'
 
 	INSERT INTO #PropertyWebsite
 	SELECT LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1) AS IdWebsite
@@ -99,7 +203,7 @@ BEGIN
 		,a.IdListing
 		,CASE 
 			WHEN ISNULL(DedicatedDomain, '') <> ''
-				THEN DedicatedDomain
+				THEN 'http://'+DedicatedDomain
 			ELSE WebsiteUrl
 			END AS PropertyWebsiteURL
 		,DateExpired
@@ -123,7 +227,7 @@ BEGIN
 		,a.IdListing
 		,CASE 
 			WHEN ISNULL(DedicatedDomain, '') <> ''
-				THEN DedicatedDomain
+				THEN 'http://'+DedicatedDomain
 			ELSE WebsiteUrl
 			END AS PropertyWebsiteURL
 		,DateExpired
@@ -147,7 +251,7 @@ BEGIN
 		,a.IdListing
 		,CASE 
 			WHEN ISNULL(DedicatedDomain, '') <> ''
-				THEN DedicatedDomain
+				THEN 'http://'+DedicatedDomain
 			ELSE WebsiteUrl
 			END AS PropertyWebsiteURL
 		,DateExpired
@@ -171,7 +275,7 @@ BEGIN
 		,a.IdListing
 		,CASE 
 			WHEN ISNULL(DedicatedDomain, '') <> ''
-				THEN DedicatedDomain
+				THEN 'http://'+DedicatedDomain
 			ELSE WebsiteUrl
 			END AS PropertyWebsiteURL
 		,DateExpired
@@ -195,7 +299,7 @@ BEGIN
 		,a.IdListing
 		,CASE 
 			WHEN ISNULL(DedicatedDomain, '') <> ''
-				THEN DedicatedDomain
+				THEN 'http://'+DedicatedDomain
 			ELSE WebsiteUrl
 			END AS PropertyWebsiteURL
 		,DateExpired
@@ -219,7 +323,7 @@ BEGIN
 		,a.IdListing
 		,CASE 
 			WHEN ISNULL(DedicatedDomain, '') <> ''
-				THEN DedicatedDomain
+				THEN 'http://'+DedicatedDomain
 			ELSE WebsiteUrl
 			END AS PropertyWebsiteURL
 		,DateExpired
@@ -449,5 +553,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_PropertyWebsiteExpirationNotification
+	ON [dbo].[usp_CRM_PropertyWebsiteExpirationNotification]
 	TO [crm]
