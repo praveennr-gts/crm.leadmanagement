@@ -1,10 +1,17 @@
-﻿using Gabriels.CRM.DataAccessLayer.Base;
+﻿using Dapper;
+using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.EnterListings;
+using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayer.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.EnterListings;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
+using System;
 using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.EnterListings
@@ -97,13 +104,67 @@ namespace Gabriels.CRM.DataAccessLayer.EnterListings
                         TVPType.EnterListingsAgents, TVPColumnDefinition.EnterListingsAgents),
                 EnterListingsOpenHouses = (enterListingInfo.EnterListingsOpenHouses ?? new List<EnterListingsOpenHouseInfo>()).AsTableValuedParameter(
                         TVPType.EnterListingsOpenHouses, TVPColumnDefinition.EnterListingsOpenHouses),
+                IdLanguage = enterListingInfo.IdLanguage,
+                IdAmenities = enterListingInfo.IdAmenities,
+                EnterListingsMultimedia = (enterListingInfo.EnterListingsMultimedia ?? new List<TypeMultimediaInfo>()).AsTableValuedParameter(TVPType.EnterListingsMultimedia,
+                    TVPColumnDefinition.TypeMultimedia)
             });
         }
 
         public async Task<EnterListingInfo> GetEnterListingByIdListingAsync(string idListing)
         {
-            return await QueryFirstOrDefaultAsync<EnterListingInfo>("usp_CRM_GetEnterListingsTest",
+            return await GetEnterListingAsync("usp_CRM_GetEnterListings",
                 new { IdListing = idListing });
+        }
+
+        private async Task<EnterListingInfo> GetEnterListingAsync(string sql, object parameters)
+        {
+            EnterListingInfo result;
+
+            using (var connection = new SqlConnection(SqlConfigurationProvider.ConnectionString))
+            {
+                connection.StatisticsEnabled = true;
+
+                await connection.OpenAsync();
+
+                try
+                {
+                    using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, SqlConfigurationProvider.SqlTimeout, CommandType.StoredProcedure))
+                    {
+                        result = (await resultSets.ReadAsync<EnterListingInfo>()).FirstOrDefault();
+                        if (result != null)
+                        {
+                            result.EnterListingsAgents = (await resultSets.ReadAsync<EnterListingsAgentInfo>()).ToList();
+                            result.EnterListingsOpenHouses = (await resultSets.ReadAsync<EnterListingsOpenHouseInfo>()).ToList();
+                            result.EnterListingsMultimedia = (await resultSets.ReadAsync<TypeMultimediaInfo>()).ToList();
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
+                }
+
+                ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
+            }
+
+            return result;
+        }
+
+        public async Task<IEnumerable<AmenitiesCategoryInfo>> GetAmenitiesCategoryAsync()
+        {
+            return await QueryAsync<AmenitiesCategoryInfo>("usp_Configuration_GetEL_Amenities_Category");
+        }
+
+        public async Task<IEnumerable<AmenitiesInfo>> GetAmenitiesAsync(string idListing)
+        {
+            return await QueryAsync<AmenitiesInfo>("usp_CRM_GetEnterListings_Amenities",
+                new { IdListing = idListing });
+        }
+
+        public async Task<bool> CheckEnterListingIsAvailableInCRMAsync(string idListing)
+        {
+            return await QueryFirstOrDefaultAsync<bool>("usp_CRM_EnterListings_IsAvailable", new { idListing });
         }
     }
 }

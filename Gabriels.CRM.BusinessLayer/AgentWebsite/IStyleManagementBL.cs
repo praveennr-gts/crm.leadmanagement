@@ -7,7 +7,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 	{
 		string[] GetFontOptions();
 
-		string[] GetPresets();
+		Task<string> GetPresets(int idAppUser);
 
 		Task<string> GetColorSet(int idAppUser);
 

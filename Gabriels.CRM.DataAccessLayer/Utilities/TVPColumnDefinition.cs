@@ -355,7 +355,8 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(TileInfo.Id),
 			nameof(TileInfo.Title),
 			nameof(TileInfo.Url),
-			nameof(TileInfo.Image)
+			nameof(TileInfo.Image),
+			nameof(TileInfo.OrderNo)
 		};
 
 		public static List<string> Widget { get; } = new List<string>
@@ -376,7 +377,7 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 
 		public static List<string> EnterListingsAgents { get; } = new List<string>
 		{
-			nameof(EnterListingsAgentInfo.IdAgentsNo),
+			nameof(EnterListingsAgentInfo.IdNo),
 			nameof(EnterListingsAgentInfo.IdAgent),
 			nameof(EnterListingsAgentInfo.AgentName),
 			nameof(EnterListingsAgentInfo.Phone1),
@@ -388,11 +389,19 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 
 		public static List<string> EnterListingsOpenHouses { get; } = new List<string>
 		{
-			nameof(EnterListingsOpenHouseInfo.IdOpenhousesNo),
+			nameof(EnterListingsOpenHouseInfo.IdNo),
 			nameof(EnterListingsOpenHouseInfo.OpenHouseDate),
 			nameof(EnterListingsOpenHouseInfo.IdOpenHouseTime),
 			nameof(EnterListingsOpenHouseInfo.IdOpenHouseType)
 
 		};		
+
+		public static List<string> CustomContentType { get; } = new List<string>
+		{
+			nameof(CustomContentInfo.Title),
+			nameof(CustomContentInfo.Text),
+			nameof(CustomContentInfo.Active),
+			nameof(CustomContentInfo.Id)
+		};
 	}
 }

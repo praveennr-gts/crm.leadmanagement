@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Gabriels.CRM.BusinessLayer.Entities.AgentWebsite
+﻿namespace Gabriels.CRM.BusinessLayer.Entities.AgentWebsite
 {
 	public class CustomPage
 	{

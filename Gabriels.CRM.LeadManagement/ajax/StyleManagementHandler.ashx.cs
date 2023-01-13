@@ -53,16 +53,16 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case GetCustomColor:
 				{
 					var colorSet = await StyleManagementBL.GetColorSet(user.IdAppUser);
-					var presets = StyleManagementBL.GetPresets();
+					var presets = await StyleManagementBL.GetPresets(user.IdAppUser);
 					return new ProcessActionResult
 					{
-						Status = colorSet != null && presets.Any(),
+						Status = colorSet != null && presets != null,
 						Data = new
 						{
 							colorset = colorSet, 
 							presets
 						},
-						Message = colorSet != null && presets.Any()
+						Message = colorSet != null && presets != null
 							? string.Empty
 							: "The custom color set and presets retrieval were not successful. Please try again or contact support."
 					};

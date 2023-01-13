@@ -8,8 +8,10 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
 	public class StyleManagementBL : BaseBL, IStyleManagementBL
 	{
-		private string[] ColorPresets { get; }
+		private const string DefaultColorSet = "[\"#001058\",\"#F0F0F8\",\"#444444\",\"#F7F7F7\",\"#000F58\",\"#F0F0F8\"]";
 
+		private const string DefaultPresets = "{ [\"#001058\", \"#f0f0f8\", \"#444444\", \"#f7f7f7\", \"#000f58\", \"#f0f0f8\"], [\"#d2071b\", \"#ff8b95\", \"#010101\", \"#ffffff\", \"#444444\", \"#ff8b95\"], [\"#007216\", \"#b5ffd5\", \"#6f6f6f\", \"#ffffff\", \"#007216\", \"#b5ffd5\"] }";
+		
 		private string[] FontOptions { get; }
 
 		private readonly IStyleManagementDAL _styleManagementDAL;
@@ -17,12 +19,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		public StyleManagementBL(IStyleManagementDAL styleManagementDAL)
 		{
 			_styleManagementDAL = styleManagementDAL;
-			ColorPresets = new string[]
-			{
-				"[\"#001058\", \"#f0f0f8\", \"#444444\", \"#f7f7f7\", \"#000f58\", \"#f0f0f8\"]",
-				"[\"#d2071b\", \"#ff8b95\", \"#010101\", \"#ffffff\", \"#444444\", \"#ff8b95\"]",
-				"[\"#007216\", \"#b5ffd5\", \"#6f6f6f\", \"#ffffff\", \"#007216\", \"#b5ffd5\"]"
-			};
 			FontOptions = new string[]
 				{ "Arial", "Montserrat", "Open Sans", "Roboto", "Tahoma", "Times New Roman", "Verdana" };
 		}
@@ -32,14 +28,20 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return FontOptions;
 		}
 
-		public string[] GetPresets()
+		public async Task<string> GetPresets(int idAppUser)
 		{
-			return ColorPresets;
+			var colorPresets = await _styleManagementDAL.GetPresets(idAppUser);
+			return !string.IsNullOrWhiteSpace(colorPresets)
+				? colorPresets
+				: DefaultPresets;
 		}
 
 		public async Task<string> GetColorSet(int idAppUser)
 		{
-			return await _styleManagementDAL.GetColorSet(idAppUser);
+			var colorSet = await _styleManagementDAL.GetColorSet(idAppUser);
+			return !string.IsNullOrWhiteSpace(colorSet)
+				? colorSet
+				: DefaultColorSet;
 		}
 
 		public async Task<bool> SetColorSet(int idAppUser, string colorSet)

@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_GetETeamReferralReportDeals] @IdAccountGroup INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_GetETeamReferralReportDeals] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAppUserContext INT = 0
 	,@IdLeadType IntTVP ReadOnly
@@ -22,9 +25,12 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_GetETeamReferralReportDeals] @IdAccountGrou
 	,@City NVARCHAR(200) = NULL
 	,@State NVARCHAR(200) = NULL
 	,@IdDealType IntTVP ReadOnly
+	,@IsDownload BIT = 0
 AS
 BEGIN
 	SET NOCOUNT ON
+
+	DECLARE @TotalCounts INT, @IsRecord INT = 2
 
 	IF (
 			@StartDate IS NULL
@@ -413,6 +419,7 @@ BEGIN
 			,Commission
 			,[Referral Amount]
 			,[Referral Rate]
+			INTO #ReportTemp
 		FROM #Report a
 		LEFT JOIN LRA ON a.IdLead = LRA.IdLead
 			AND RowNo = 1
@@ -457,6 +464,7 @@ BEGIN
 			,Commission
 			,[Referral Amount]
 			,[Referral Rate]
+			INTO #ReportTemp1
 		FROM #Report a
 		LEFT JOIN LRA ON a.IdLead = LRA.IdLead
 			AND RowNo = 1
@@ -476,10 +484,57 @@ BEGIN
 				)
 				ORDER BY [Contact Name]
 	END
-END
 
+		IF OBJECT_ID('tempdb..#ReportTemp') IS NOT NULL  
+		BEGIN
+			SET @TotalCounts = (
+					SELECT COUNT(*)
+					FROM #ReportTemp
+					)
+			SET @IsRecord = 1
+		END
+		ELSE
+		BEGIN
+			SET @TotalCounts = (
+					SELECT COUNT(*)
+					FROM #ReportTemp1
+					)
+			SET @IsRecord = 2
+		END
+
+
+		IF (@IsDownload = 0)
+		BEGIN
+			IF (@IsRecord = 1)
+			BEGIN
+				SELECT TOP 500 *
+				FROM #ReportTemp
+			END
+			ELSE
+			BEGIN
+				SELECT TOP 500 *
+				FROM #ReportTemp1
+			END
+		END
+		ELSE
+		BEGIN
+			IF (@IsRecord = 1)
+			BEGIN
+				SELECT *
+				FROM #ReportTemp
+			END
+			ELSE
+			BEGIN
+				SELECT *
+				FROM #ReportTemp1
+			END
+		END
+
+		SELECT @TotalCounts AS TotalCounts
+
+END
 GO
 
-GRANT EXEC
-	ON [dbo].usp_GetETeamReferralReportDeals
+GRANT EXECUTE
+	ON [dbo].[usp_GetETeamReferralReportDeals]
 	TO [crm]

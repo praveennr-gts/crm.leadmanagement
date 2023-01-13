@@ -23,6 +23,14 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				elasticSearchConfigurationProvider)
 		{
 		}
+		
+		public async Task<string> GetPresets(int idAppUser)
+		{
+			return await QueryFirstOrDefaultAsync<string>("usp_CRM_AgentWebsiteStyle_GetPresetsByIdAppUser", new
+			{
+				IdAppUser = idAppUser
+			});
+		}
 
 		public async Task<string> GetColorSet(int idAppUser)
 		{

@@ -37,5 +37,7 @@
 		public const string CustomPage = "dbo.CustomPageTVP";
 		public const string EnterListingsAgents = "dbo.EnterListingsAgentsTVP";
 		public const string EnterListingsOpenHouses = "dbo.EnterListingsOpenHousesTVP";
+		public const string CustomContent = "dbo.CustomContentTVP";
+		public const string EnterListingsMultimedia = "dbo.EnterListingsMultimediaTVP";
 	}
 }

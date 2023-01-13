@@ -19,5 +19,8 @@ namespace Gabriels.CRM.BusinessLayer.EnterListings
         Task<IEnumerable<Language>> GetLanguagesAsync();
         Task<bool> SaveEnterListingAsync(EnterListing enterListing);
         Task<EnterListing> GetEnterListingByIdListingAsync(string idListing);
+        Task<IEnumerable<AmenitiesCategory>> GetAmenitiesCategoryAsync();
+        Task<IEnumerable<Amenities>> GetAmenitiesAsync(string idListing);
+        Task<bool> CheckEnterListingIsAvailableInCRMAsync(string idListing);
     }
 }

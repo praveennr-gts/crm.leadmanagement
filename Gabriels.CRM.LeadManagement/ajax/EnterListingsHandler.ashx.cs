@@ -16,6 +16,7 @@ namespace LeadManagement.ajax
         private const string GetEnterListingOptions = "GetEnterListingOptions";
         private const string SaveEnterListing = "SaveEnterListing";
         private const string GetEnterListingById = "GetEnterListingById";
+        private const string GetAmenities = "GetAmenities";
 
         public IEnterListingsBL EnterListingsBL { get; set; }
         public IAdminToolBL AdminToolBL { get; set; }
@@ -36,6 +37,7 @@ namespace LeadManagement.ajax
                         var phoneTypes = await EnterListingsBL.GetPhoneTypesAsync();
                         var languages = await EnterListingsBL.GetLanguagesAsync();
                         var countries = await AdminToolBL.GetCountriesFromAffinityApi(LeadManagementHelper.AdminAPIUrl);
+                        var amenitiesCategories = await EnterListingsBL.GetAmenitiesCategoryAsync();
 
                         var enterListingOptions = new EnterListingOptions
                         {
@@ -47,7 +49,8 @@ namespace LeadManagement.ajax
                             OpenhouseTypes = openhouseTypes,
                             PhoneTypes = phoneTypes,
                             Languages = languages,
-                            Countries = countries
+                            Countries = countries,
+                            AmenitiesCategories = amenitiesCategories
                         };
 
                         return new ProcessActionResult
@@ -101,7 +104,11 @@ namespace LeadManagement.ajax
                             EnterListingsAgents = (List<EnterListingsAgent>)LeadManagementHelper.Deserialize(
                             ActionParameters.GetString("EnterListingsAgents", "[]"), typeof(List<EnterListingsAgent>)),
                             EnterListingsOpenHouses = (List<EnterListingsOpenHouse>)LeadManagementHelper.Deserialize(
-                            ActionParameters.GetString("EnterListingsOpenHouses", "[]"), typeof(List<EnterListingsOpenHouse>))
+                            ActionParameters.GetString("EnterListingsOpenHouses", "[]"), typeof(List<EnterListingsOpenHouse>)),
+                            IdLanguage = ActionParameters.GetInt("IdLanguage"),
+                            IdAmenities = ActionParameters.GetString("IdAmenities"),
+                            EnterListingsMultimedia = (List<EnterListingsMultimedia>)LeadManagementHelper.Deserialize(ActionParameters.GetString("EnterListingsMultimedia", "[]"),
+                                                        typeof(List<EnterListingsMultimedia>)) ?? new List<EnterListingsMultimedia>()
                         };
 
                         var status = await EnterListingsBL.SaveEnterListingAsync(enterListing);
@@ -114,13 +121,38 @@ namespace LeadManagement.ajax
 
                 case GetEnterListingById:
                     {
-                        var listing = await EnterListingsBL.GetEnterListingByIdListingAsync(ActionParameters.GetString("IdListing"));
+                        var idListing = ActionParameters.GetString("IdListing");
+                        var ListingIsAvailabeInCRM = await EnterListingsBL.CheckEnterListingIsAvailableInCRMAsync(idListing);
+                        if (ListingIsAvailabeInCRM)
+                        {
+                            var listing = await EnterListingsBL.GetEnterListingByIdListingAsync(idListing);
 
+                            return new ProcessActionResult
+                            {
+                                Status = true,
+                                Data = new { listing }
+                            };
+
+                        }
+                        else
+                        {
+                            return new ProcessActionResult
+                            {
+                                Status = false,
+                                Message = "No listing found.",
+                            };
+                        }
+                    }
+
+                case GetAmenities:
+                    {
+                        var amenities = await EnterListingsBL.GetAmenitiesAsync(ActionParameters.GetString("IdListing"));
                         return new ProcessActionResult
                         {
                             Status = true,
-                            Data = new { listing }
+                            Data = new { amenities }
                         };
+
                     }
 
                 default:

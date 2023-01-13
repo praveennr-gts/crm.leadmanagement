@@ -124,22 +124,22 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CanLoginAs", new { CurrentIdAppUser = currentIdAppUser, IdAppUser = idAppUser });
 		}
 
-		public async Task<int> UpdateApplicationUserAsync(string email, string password, string facebookUrl,
-			string twitterUrl, string idNotificationPreference, string linkedInUrl, string realtorProfileUrl,
-			string authenticationToken, bool? googleSyncEnabled, string googleSyncAccessToken,
-			string googleSyncExpirationDate, string googleSyncRefreshToken, bool? exchangeSyncEnabled,
-			string exchangeSyncAccessToken, string exchangeSyncExpirationDate, string exchangeSyncRefreshToken,
-			bool? exchangeServerSyncEnabled, string exchangeServerEmail, string exchangeServerLogin,
-			string exchangeServerPassword, string exchangeServer, string leadRoutingEnabled, string instagramUrl,
-			string primaryEmail, string primaryPhone, string secondaryPhone, int? primaryPhoneType, int? secondaryPhoneType, string websiteName,
-			string profileImageUrl, string profileRoundelImageUrl, decimal? salesGoal, decimal? rentalsGoal,
-			double? salesCommissionGoal, double? rentalsCommissionGoal, bool followUpSMS, bool followUpEmail,
-			bool followUpCalendar, bool includeMyListingInDailyQuickLook, bool authorizeLogInAs,
-			string googleSyncEnabledStartDate, bool? exchangeAutoSyncEnabled,
-			string agentTitle, string agentLogo, string bio, string address1, string address2, string country,
-			string state, string city, string neighborhood, string zip, string secondaryEmail, IList<ProfileVideoInfo> videosInfo,
-			IList<ServiceAreaInfo> serviceAreasInfo, IList<TestimonialInfo> testimonialsInfo, IList<PressInfo> pressInfo,
-			string youtubeUrl, string vimeoUrl, string pinterestUrl, int? utcOffsetMinutes)
+		public async Task<int> UpdateApplicationUserAsync(string email = null, string password = null, string facebookUrl = null,
+			string twitterUrl = null, string idNotificationPreference = null, string linkedInUrl = null, string realtorProfileUrl = null,
+			string authenticationToken = null, bool? googleSyncEnabled = null, string googleSyncAccessToken = null,
+			string googleSyncExpirationDate = null, string googleSyncRefreshToken = null, bool? exchangeSyncEnabled = null,
+			string exchangeSyncAccessToken = null, string exchangeSyncExpirationDate = null, string exchangeSyncRefreshToken = null,
+			bool? exchangeServerSyncEnabled = null, string exchangeServerEmail = null, string exchangeServerLogin = null,
+			string exchangeServerPassword = null, string exchangeServer = null, string leadRoutingEnabled = null, string instagramUrl = null,
+			string primaryEmail = null, string primaryPhone = null, string secondaryPhone = null, int? primaryPhoneType = null, int? secondaryPhoneType = null, string websiteName = null,
+			string profileImageUrl = null, string profileRoundelImageUrl = null, decimal? salesGoal = null, decimal? rentalsGoal = null,
+			double? salesCommissionGoal = null, double? rentalsCommissionGoal = null, bool followUpSMS = false, bool followUpEmail = false,
+			bool followUpCalendar = false, bool includeMyListingInDailyQuickLook = false, bool authorizeLogInAs = false,
+			string googleSyncEnabledStartDate = null, bool? exchangeAutoSyncEnabled = null,
+			string agentTitle = null, string agentLogo = null, string bio = null, string address1 = null, string address2 = null, string country = null,
+			string state = null, string city = null, string neighborhood = null, string zip = null, string secondaryEmail = null, IList<ProfileVideoInfo> videosInfo = null,
+			IList<ServiceAreaInfo> serviceAreasInfo = null, IList<TestimonialInfo> testimonialsInfo = null, IList<PressInfo> pressInfo = null,
+			string youtubeUrl = null, string vimeoUrl = null, string pinterestUrl = null, int? utcOffsetMinutes = null, int? idWebsite = null, bool isMainUpdate = false)
 		{
 			try
 			{
@@ -220,7 +220,8 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 					PinterestUrl = pinterestUrl,
 
 					UTCOffsetMinutes = utcOffsetMinutes,
-					IdWebsite = await _websiteSettingsDAL.GetIdWebsiteByDomainAsync()
+					IdWebsite = idWebsite,
+					IsMainUpdate = isMainUpdate
 				});
 			}
 			catch (Exception ex)

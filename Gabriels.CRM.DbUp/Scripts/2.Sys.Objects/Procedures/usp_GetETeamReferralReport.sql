@@ -25,9 +25,12 @@ ALTER PROCEDURE [dbo].[usp_GetETeamReferralReport] @IdAccountGroup INT
 	,@IdRegion INT = NULL
 	,@City NVARCHAR(200) = NULL
 	,@State NVARCHAR(200) = NULL
+	,@IsDownload BIT = 0
 AS
 BEGIN
 	SET NOCOUNT ON
+
+	DECLARE @TotalCounts INT, @IsRecord INT = 2
 
 	IF (
 			@StartDate IS NULL
@@ -373,6 +376,7 @@ BEGIN
 			,[DE Region]
 			,[ConsultantName] [Consultant]
 			,[Referral Date]
+			INTO #ReportTemp
 		FROM #Report a
 		LEFT JOIN LRA ON a.IdLead = LRA.IdLead
 			AND RowNo = 1
@@ -420,6 +424,7 @@ BEGIN
 			,[DE Office]
 			,[DE Region]
 			,[Referral Date]
+			INTO #ReportTemp1
 		FROM #Report a
 		LEFT JOIN LRA ON a.IdLead = LRA.IdLead
 			AND RowNo = 1
@@ -439,6 +444,54 @@ BEGIN
 				)
 
 	END
+
+		IF OBJECT_ID('tempdb..#ReportTemp') IS NOT NULL  
+		BEGIN
+			SET @TotalCounts = (
+					SELECT COUNT(*)
+					FROM #ReportTemp
+					)
+			SET @IsRecord = 1
+		END
+		ELSE
+		BEGIN
+			SET @TotalCounts = (
+					SELECT COUNT(*)
+					FROM #ReportTemp1
+					)
+			SET @IsRecord = 2
+		END
+
+		IF (@IsDownload = 0)
+		BEGIN
+			IF (@IsRecord = 1)
+			BEGIN
+				SELECT TOP 500 *
+				FROM #ReportTemp
+			END
+			ELSE
+			BEGIN
+				SELECT TOP 500 *
+				FROM #ReportTemp1
+			END
+		END
+		ELSE
+		BEGIN
+			IF (@IsRecord = 1)
+			BEGIN
+				SELECT *
+				FROM #ReportTemp
+			END
+			ELSE
+			BEGIN
+				SELECT *
+				FROM #ReportTemp1
+			END
+		END
+
+		SELECT @TotalCounts AS TotalCounts
+
+
 END
 GO
 

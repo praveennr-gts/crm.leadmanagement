@@ -2,6 +2,7 @@
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.EnterListings;
+using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.EnterListings;
 using Gabriels.CRM.DataAccessLayerContracts.EnterListings;
@@ -21,6 +22,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.EnterListings
         public Mock<IApplicationUserProvider> appUserProvider;
         public Mock<ApplicationUser> appUser;
         public Mock<Context> context;
+        public Mock<ITimeZoneBL> timeZoneBL;       
 
 
         [SetUp]
@@ -30,8 +32,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.EnterListings
             appUser = new Mock<ApplicationUser>();
             appUserProvider = new Mock<IApplicationUserProvider>();
             context = new Mock<Context>();
+            timeZoneBL = new Mock<ITimeZoneBL>();
             appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
-            enterListingsBL = new EnterListingsBL(enterListingsDAL.Object, appUserProvider.Object);
+            enterListingsBL = new EnterListingsBL(enterListingsDAL.Object, appUserProvider.Object, timeZoneBL.Object);
         }
 
         [Test]
@@ -163,6 +166,45 @@ namespace Gabriels.CRM.BusinessLayer.Tests.EnterListings
 
             //Assert
             Assert.IsNotNull(result);
+        }
+
+        [Test]
+        public async Task Test_GetAmenitiesCategoryAsync()
+        {
+            //Arrange
+            enterListingsDAL.Setup(dal => dal.GetAmenitiesCategoryAsync()).Returns(Task.FromResult(new List<AmenitiesCategoryInfo>().AsEnumerable()));
+
+            //Act
+            var result = await enterListingsBL.GetAmenitiesCategoryAsync();
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
+
+        [Test]
+        public async Task Test_GetAmenitiesAsync()
+        {
+            //Arrange
+            enterListingsDAL.Setup(dal => dal.GetAmenitiesAsync(It.IsAny<string>())).Returns(Task.FromResult(new List<AmenitiesInfo>().AsEnumerable()));
+
+            //Act
+            var result = await enterListingsBL.GetAmenitiesAsync(It.IsAny<string>());
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
+
+        [Test]
+        public async Task Test_CheckEnterListingIsAvailableInCRMAsync()
+        {
+            //Arrange
+            enterListingsDAL.Setup(dal => dal.CheckEnterListingIsAvailableInCRMAsync(It.IsAny<string>())).Returns(Task.FromResult(true));
+
+            //Act
+            var result = await enterListingsBL.CheckEnterListingIsAvailableInCRMAsync(It.IsAny<string>());
+
+            //Assert
+            Assert.IsTrue(result);
         }
     }
 }

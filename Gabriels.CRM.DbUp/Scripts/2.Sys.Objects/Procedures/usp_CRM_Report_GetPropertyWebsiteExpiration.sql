@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_Report_GetPropertyWebsiteExpiration]
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_Report_GetPropertyWebsiteExpiration]
 
 AS
 
@@ -52,7 +55,7 @@ BEGIN
 				Websiteurl		= ISNULL(DedicatedDomain,Websiteurl),
 				ExpirationDate	= DateExpired,
 				ExpiresIn		= CAST(DATEDIFF(dd,getdate(),DateExpired) AS Varchar(50))+' Days',
-				[Status]		= CASE WHEN (a.IdListing = b.IdListing_Web) THEN 'Active' ELSE 'Inactive' END
+				[Status]		= CASE WHEN (REPLACE(a.IdListing, '-offline', '') = b.IdListing_Web) THEN 'Active' ELSE 'Inactive' END
    			FROM dbo.Listing_PropertyWebsite a WITH (NOLOCK)
    			LEFT JOIN [ext].[vw_SIR_Endeca_ListingsByIdWebsite] b WITH (NOLOCK)
   				on a.IdListing = b.idlisting_web
@@ -109,7 +112,7 @@ BEGIN
         </tr>
 
         <tr>
-          <td style="padding-top: 14px;border-collapse: collapse;font-family: Arial, Helvetica, sans-serif;text-align: center;font-size: 12px;line-height: 21px;width: 544px;color: #b2b2b2;">© 2016 Xcelerate CRM. All Rights Reserved. <br>
+          <td style="padding-top: 14px;border-collapse: collapse;font-family: Arial, Helvetica, sans-serif;text-align: center;font-size: 12px;line-height: 21px;width: 544px;color: #b2b2b2;">Â© 2016 Xcelerate CRM. All Rights Reserved. <br>
             <a href="#" style="display: inline-block;font-family: Arial, Helvetica, sans-serif;color: #b2b2b2;cursor: pointer;"><span style="color: #b2b2b2;cursor: pointer;">9 East 40th St, New York, NY 10017</span></a></td>
         </tr>
       </table>
@@ -205,7 +208,7 @@ BEGIN
         </tr>
 
         <tr>
-          <td style="padding-top: 14px;border-collapse: collapse;font-family: Arial, Helvetica, sans-serif;text-align: center;font-size: 12px;line-height: 21px;width: 544px;color: #b2b2b2;">© 2016 Xcelerate CRM. All Rights Reserved. <br>
+          <td style="padding-top: 14px;border-collapse: collapse;font-family: Arial, Helvetica, sans-serif;text-align: center;font-size: 12px;line-height: 21px;width: 544px;color: #b2b2b2;">Â© 2016 Xcelerate CRM. All Rights Reserved. <br>
             <a href="#" style="display: inline-block;font-family: Arial, Helvetica, sans-serif;color: #b2b2b2;cursor: pointer;"><span style="color: #b2b2b2;cursor: pointer;">9 East 40th St, New York, NY 10017</span></a></td>
         </tr>
       </table>
@@ -265,7 +268,7 @@ SET @Body = @Body + '
         </tr>
 
         <tr>
-          <td style="padding-top: 14px;border-collapse: collapse;font-family: Arial, Helvetica, sans-serif;text-align: center;font-size: 12px;line-height: 21px;width: 544px;color: #b2b2b2;">© 2016 Xcelerate CRM. All Rights Reserved. <br>
+          <td style="padding-top: 14px;border-collapse: collapse;font-family: Arial, Helvetica, sans-serif;text-align: center;font-size: 12px;line-height: 21px;width: 544px;color: #b2b2b2;">Â© 2016 Xcelerate CRM. All Rights Reserved. <br>
             <a href="#" style="display: inline-block;font-family: Arial, Helvetica, sans-serif;color: #b2b2b2;cursor: pointer;"><span style="color: #b2b2b2;cursor: pointer;">9 East 40th St, New York, NY 10017</span></a></td>
         </tr>
       </table>
@@ -291,7 +294,7 @@ SET @Body = @Body + '
 
 END
 GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_Report_GetPropertyWebsiteExpiration
 	TO [crm]
-

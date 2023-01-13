@@ -4,7 +4,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.EnterListings
 {
     public class EnterListingsAgentInfo : IEntity
     {
-        public int? IdAgentsNo { get; set; }
+        public int? IdNo { get; set; }        
         public string IdAgent { get; set; }
         public string AgentName { get; set; }
         public string Phone1 { get; set; }

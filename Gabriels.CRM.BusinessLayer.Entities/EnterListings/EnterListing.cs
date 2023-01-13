@@ -8,7 +8,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.EnterListings
     public class EnterListing : ListingES, IBusinessEntity
     {
         public int IdAccountGroup { get; set; }
-        public int IdAccount { get; set; }
+        public int IdAccount { get; set; }        
         public int IdListingType { get; set; }
         public int IdListingStatus { get; set; }
         public int IdPropertyType { get; set; }
@@ -26,5 +26,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.EnterListings
         public int ProcessStatus { get; set; }
         public List<EnterListingsAgent> EnterListingsAgents { get; set; }
         public List<EnterListingsOpenHouse> EnterListingsOpenHouses { get; set; }
+        public string IdAmenities { get; set; }
+        public List<EnterListingsMultimedia> EnterListingsMultimedia { get; set; }        
+        public int IdLanguage { get; set; }
     }
 }
