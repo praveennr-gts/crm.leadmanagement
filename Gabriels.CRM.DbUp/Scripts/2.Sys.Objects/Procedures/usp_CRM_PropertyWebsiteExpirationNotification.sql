@@ -32,6 +32,12 @@ BEGIN
 		,@IdSMTPConfig INT = NULL
 		,@IdEmailTemplate INT
 		,@VelocityUrl VARCHAR(500)
+	
+	DROP TABLE IF EXISTS #PropertyWebsite;
+	DROP TABLE IF EXISTS #PropertyWebsite_GGSIR;
+	DROP TABLE IF EXISTS #All_GGSIR
+	DROP TABLE IF EXISTS #PropertyWebsiteExpiration
+	DROP TABLE IF EXISTS #TMP_IdWebsites
 
 	CREATE TABLE #PropertyWebsite (
 		IdNo INT IDENTITY(1, 1)
@@ -96,7 +102,7 @@ BEGIN
 		,a.IdListing
 		,CASE 
 			WHEN ISNULL(DedicatedDomain, '') <> ''
-				THEN 'http://'+DedicatedDomain
+				THEN DedicatedDomain
 			ELSE WebsiteUrl
 			END AS PropertyWebsiteURL
 		,DateExpired
@@ -114,7 +120,7 @@ BEGIN
 		,SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^')) AS [FirstAgent]
 		,e.AgentNameFirst
 		,e.AgentEmail
-		,F.Address
+		,F.[Address]
 	FROM #All_GGSIR a WITH (NOLOCK)
 	INNER JOIN [ext].[vw_SIR_Endeca_ListingsByIdWebsite] c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
 		AND c.idwebsite = left(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
@@ -138,12 +144,12 @@ BEGIN
 		,SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^')) AS [FirstAgent]
 		,e.AgentNameFirst
 		,e.AgentEmail
-		,F.Address
+		,F.[Address]
 	FROM #All_GGSIR a WITH (NOLOCK)
-	INNER JOIN [ext].[vw_SIR_Endeca_ListingsByIdWebsite] c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
+	INNER JOIN [ext].[vw_SIROffline_Endeca_ListingsByIdWebsite] c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
 		AND c.idwebsite = left(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
-	INNER JOIN [ext].[vw_SIR_Endeca_Listings] f WITH (NOLOCK) ON c.IdListing = f.IdListing
-	INNER JOIN [ext].[vw_SIR_Endeca_ListingsAgents] d WITH (NOLOCK) ON c.IdListing_Web = d.IdListing_Web
+	INNER JOIN [ext].[vw_SIROffline_Endeca_Listings] f WITH (NOLOCK) ON c.IdListing = f.IdListing
+	INNER JOIN [ext].[vw_SIROffline_Endeca_ListingsAgents] d WITH (NOLOCK) ON c.IdListing_Web = d.IdListing_Web
 		AND d.FieldName = 'IdAgents'
 	INNER JOIN Cache_Agent e ON convert(VARCHAR, e.IdWebsite) + '-a-' + e.IdAgent = SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^'))
 		AND e.IdWebsite = c.Idwebsite
@@ -161,7 +167,7 @@ BEGIN
 		,a.DateExpired
 		,''
 		,'Admin'
-		,''
+		,'expirationnotice@ggsir.com'
 		,''
 	FROM #All_GGSIR a WITH (NOLOCK)
 
@@ -178,7 +184,7 @@ BEGIN
 		,a.IdListing
 		,CASE 
 			WHEN ISNULL(DedicatedDomain, '') <> ''
-				THEN 'http://'+DedicatedDomain
+				THEN DedicatedDomain
 			ELSE WebsiteUrl
 			END AS PropertyWebsiteURL
 		,DateExpired
