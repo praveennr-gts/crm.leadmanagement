@@ -8,6 +8,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 	{
 		Task<IEnumerable<Section>> GetContentSectionsAsync(int idAppUser);
 
+		Task<bool> SetContentSectionsAsync(int idAppUser, List<Section> sections);
+
 		Task<bool> SetContentSectionStatusAsync(int idAppUser, int id, bool active);
 
 
@@ -25,6 +27,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		Task<IEnumerable<CustomContent>> GetCustomContentAsync(int idAppUser, int? contentId);
 
-		Task<bool> SaveCustomContentAsync(int idAppUser, CustomContent customContent);
+		Task<bool> SaveCustomContentAsync(int idAppUser, List<CustomContent> customContents);
+		
+		Task<bool> SaveCustomContentStatusAsync(int idAppUser, CustomContent customContent);
 	}
 }

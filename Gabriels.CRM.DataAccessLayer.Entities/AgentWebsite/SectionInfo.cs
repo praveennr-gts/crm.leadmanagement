@@ -6,10 +6,18 @@
 
 		public string Title { get; set; }
 
-		public bool Active { get; set; }
+		public string Key { get; set; }
 
-		public int OrderNo { get; set; }
+		public string PreviewImage { get; set; }
 
-		public string OtherRelevantInformation { get; set; }
+		public bool IsPlaceholder { get; set; }
+
+		public bool FixedSection { get; set; }
+
+		public int Order { get; set; }
+
+		public int OriginalOrder { get; set; }
+
+		public bool Enabled { get; set; }
 	}
 }

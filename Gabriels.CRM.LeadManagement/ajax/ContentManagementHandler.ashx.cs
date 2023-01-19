@@ -16,19 +16,19 @@ namespace Gabriels.CRM.LeadManagement.ajax
 	public class ContentManagementHandler : AjaxHandler, IReadOnlySessionState
 	{
 		private const string GetContentSections = "getContentSections";
-		private const string SetContentSectionStatus = "setContentSectionStatus";
+		private const string SetContentSections = "setContentSections"; // new
+		private const string SetContentSectionStatus = "setContentSectionStatus"; // obsolete
 
 		private const string GetContentCustomTiles = "getContentCustomTiles";
 		private const string SetContentCustomTiles = "setContentCustomTiles";
-		private const string ReorderTiles = "reorderTiles";
+		private const string ReorderTiles = "reorderTiles"; // new - implemented
 
 		private const string GetContentPropertyWidgets = "getContentPropertyWidgets";
 		private const string SetContentPropertyWidgets = "setContentPropertyWidgets";
 
-		private const string GetCustomContent = "getCustomContent";
-		private const string SetCustomContent = "setCustomContent";
-		
-		private const string UpdateProfile = "UpdateProfile";
+		private const string GetCustomContent = "getContentCustomContent";
+		private const string SetCustomContent = "setContentCustomContent";
+		private const string SetContentCustomContentStatus = "setContentCustomContentStatus"; // new
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -40,18 +40,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 			switch (action)
 			{
-				/*
-				 * {
-				 *		Status: true,
-				 *		Sections: [{
-				 *			Id: "123456",
-				 *			// Any other relevant information - Edit missing from design
-				 *		}, {
-				 *			Id: "123456",
-				 *			// Any other relevant information - Edit missing from design
-				 *		}]
-				 *	}
-				 */
 				case GetContentSections:
 				{
 					var response = (await ContentManagementBL.GetContentSectionsAsync(user.IdAppUser)).ToList();
@@ -65,21 +53,25 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					};
 				}
 
-				/*
-				 *	request:
-				 *	{
-				 *		Id: "123456",
-				 *		active: true
-				 *	}
-				 *
-				 *	response:
-				 *	{
-				 *		Status: true
-				 *	}
-				 */
+				case SetContentSections:
+				{
+					var sections = (List<Section>)LeadManagementHelper.Deserialize(
+						ActionParameters.GetString("Sections", "[]"), typeof(List<Section>)) ?? new List<Section>();
+
+					var response = await ContentManagementBL.SetContentSectionsAsync(user.IdAppUser, sections);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Data = null,
+						Message = response
+							? string.Empty
+							: "Content custom tiles couldn't be set correctly. Please try again or contact support."
+					};
+				}
+
 				case SetContentSectionStatus:
 				{
-					var id = ActionParameters.GetInt("Id");
+					var id = ActionParameters.GetInt("id");
 					var active = ActionParameters.GetBool("active");
 
 					var response = await ContentManagementBL.SetContentSectionStatusAsync(user.IdAppUser, id, active);
@@ -235,23 +227,22 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case GetCustomContent:
 				{
 					var contentId = ActionParameters.GetIntOrNull("contentId");
-					var customContent = (await ContentManagementBL.GetCustomContentAsync(user.IdAppUser, contentId)).ToList();
+					var response = (await ContentManagementBL.GetCustomContentAsync(user.IdAppUser, contentId)).ToList();
 
 					return new ProcessActionResult
 					{
-						Status = true,
-						Data = customContent,
-						Message = customContent.Any()
+						Status = response.Any(),
+						Data = response,
+						Message = response.Any()
 							? string.Empty
-							: "The custom pages retrieval was empty. If this was not expected, please try again or contact support."
+							: "The custom content retrieval was empty. If this was not expected, please try again or contact support."
 					};
 				}
 
 				case SetCustomContent:
 				{
-					var customContent = (CustomContent)LeadManagementHelper.Deserialize(
-						ActionParameters.GetString("CustomContent", "null"),
-						typeof(CustomContent)) ?? new CustomContent();
+					var customContent = (List<CustomContent>)LeadManagementHelper.Deserialize(
+						ActionParameters.GetString("CustomContent", "[]"), typeof(List<CustomContent>)) ?? new List<CustomContent>();
 
 					var response = await ContentManagementBL.SaveCustomContentAsync(user.IdAppUser, customContent);
 					return new ProcessActionResult
@@ -263,10 +254,21 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					};
 				}
 
-				case UpdateProfile:
-				/*
-				 * This shouldn't be implemented and we should use the same one we have for My Profile - if possible!
-				 */
+				case SetContentCustomContentStatus:
+				{
+					var customContent = (CustomContent)LeadManagementHelper.Deserialize(
+						ActionParameters.GetString("CustomContent", "null"),
+						typeof(CustomContent)) ?? new CustomContent();
+
+					var response = await ContentManagementBL.SaveCustomContentStatusAsync(user.IdAppUser, customContent);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Testimonial saving was unsuccessful! Please try again or contact support."
+					};
+				}
 
 				default:
 				{
