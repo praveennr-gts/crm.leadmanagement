@@ -6,13 +6,33 @@ IF NOT EXISTS (
 BEGIN
 	CREATE TABLE AgentWebsite_ContentSections (
 		IdAppUser INT
-		,Id INT
-		,OrderNo INT
-		,Active BIT
+		,Id INT IDENTITY(1, 1)
+		,[Order] INT
 		,Title NVARCHAR(300)
-		,OtherRelevantInformation NVARCHAR(500)
+		,[Key] NVARCHAR(500)
+		,PreviewImage NVARCHAR(500)
+		,IsPlaceholder BIT
+		,FixedSection BIT
+		,OriginalOrder INT
+		,[Enabled] BIT
 		)
 END
+GO
+
+IF type_id('[dbo].[SectionTVP ]') IS NOT NULL
+	DROP TYPE [dbo].[SectionTVP ];
+
+CREATE TYPE [dbo].[SectionTVP ] AS TABLE (
+	Id INT NULL
+	,[Order] INT NULL
+	,[Title] NVARCHAR(300) NULL
+	,[Key] NVARCHAR(500) NULL
+	,[PreviewImage] NVARCHAR(500) NULL
+	,[IsPlaceholder] BIT NULL
+	,[FixedSection] BIT NULL
+	,[OriginalOrder] INT NULL
+	,[Enabled] BIT NULL
+	)
 GO
 
 IF NOT EXISTS (
@@ -80,9 +100,12 @@ BEGIN
 	CREATE TABLE AgentWebsite_CustomContent (
 		IdAppUser INT
 		,Title NVARCHAR(300)
-		,Text  NVARCHAR(MAX)
-		,Active BIT
-		,Id INT IDENTITY(1,1)
+		,TEXT NVARCHAR(MAX)
+		,Enabled BIT NULL
+		,Id INT IDENTITY(1, 1)
+		,PreviewText NVARCHAR(MAX)
+		,[Index] INT
+		,[_Index] INT
 		)
 END
 GO
@@ -93,7 +116,11 @@ IF type_id('[dbo].[CustomContentTVP]') IS NOT NULL
 CREATE TYPE [dbo].[CustomContentTVP] AS TABLE (
 	[Title] NVARCHAR(300) NULL
 	,[Text] NVARCHAR(MAX) NULL
-	,[Active] BIT NULL
+	,[Enabled] BIT NULL
 	,[Id] INT NULL
+	,[PreviewText] NVARCHAR(MAX) NULL
+	,[Index] INT NULL
+	,[_Index] INT NULL
 	)
 GO
+

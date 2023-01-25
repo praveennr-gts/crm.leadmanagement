@@ -18,7 +18,10 @@ BEGIN
 	UPDATE A
 	SET A.Title = B.Title
 		,A.Text = B.Text
-		,A.Active = B.Active 
+		,A.Enabled = B.Enabled
+		,A.PreviewText = B.PreviewText
+		,A.Index = B.Index
+		,A.[_Index] = B.[_Index] 
 	FROM AgentWebsite_CustomContent A
 	INNER JOIN @CustomContent B ON A.Id = B.Id
 	WHERE A.IdAppUser = @IdAppUser
@@ -27,12 +30,20 @@ BEGIN
 		IdAppuser
 		,Title
 		,Text
-		,Active
+		,Enabled
+		,PreviewText
+		,[Index]
+		,[_Index]
+		,Id
 		)
 	SELECT @IdAppuser
 		,Title
 		,Text
-		,Active
+		,Enabled
+		,PreviewText
+		,[Index]
+		,[_Index]
+		,Id
 	FROM @CustomContent
 	WHERE Id IS NULL
 END
