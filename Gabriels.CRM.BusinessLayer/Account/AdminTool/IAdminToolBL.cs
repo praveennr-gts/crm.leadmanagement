@@ -13,7 +13,7 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 
 		Task<Agent> TryGetUserFromAffinityAsync(string adminApiUrl, string email);
 
-		Task<PremiumWebsiteAgent> GetPremiumAgentWebsiteFromAffinityAsync(string adminApiUrl,
+		Task<PremiumAgentWebsite> GetPremiumAgentWebsiteFromAffinityAsync(string adminApiUrl,
 			int idAccountGroup, string idAgent);
 	}
 }

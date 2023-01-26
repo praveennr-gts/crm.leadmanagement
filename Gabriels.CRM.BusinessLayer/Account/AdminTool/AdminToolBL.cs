@@ -129,8 +129,13 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 			return agentAffinity;
 		}
 
-		public async Task<PremiumWebsiteAgent> GetPremiumAgentWebsiteFromAffinityAsync(string adminApiUrl, int idAccountGroup, string idAgent)
+		public async Task<PremiumAgentWebsite> GetPremiumAgentWebsiteFromAffinityAsync(
+			string adminApiUrl, int idAccountGroup, string idAgent)
 		{
+			//TODO Mihai: comment these initialization after testing custom data
+			idAccountGroup = 680;
+			idAgent = "VL323088";
+
 			if (idAccountGroup <= 0 || string.IsNullOrWhiteSpace(idAgent))
 			{
 				return null;
@@ -141,9 +146,11 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 			var url = $"{adminApiUrl}/api/PremiumAgentWebsite?";
 			var queryString = $"idAccountGroup={websiteInfo.IdAccountGroup}&idDataAgent={idAgent}";
 
+			System.Net.ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
+
 			var result = await WebRequester.GetAsync(url, queryString);
 			var premiumWebsiteAgent = !string.IsNullOrWhiteSpace(result)
-				? JsonConvert.DeserializeObject<PremiumWebsiteAgent>(result)
+				? JsonConvert.DeserializeObject<PremiumAgentWebsite>(result)
 				: null;
 
 			return premiumWebsiteAgent;
