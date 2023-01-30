@@ -172,8 +172,8 @@ BEGIN
 
 	IF @IdEmailTemplate IS NOT NULL
 		AND (
-			@IdAccountGroup = 526
-			OR @LeadFlag = 'Company Lead'
+			(@IdAccountGroup = 526 AND @Title = 'Elliman.com - Thinking of Selling Lead')
+			OR (@LeadFlag = 'Company Lead' AND @IdAccountGroup <> 526)
 			OR @IdAccountGroup IN (
 				562
 				,567
@@ -336,6 +336,6 @@ BEGIN
 END
 GO
 
-GRANT EXECUTE
-	ON [dbo].[usp_CRM_CreateCampaignAutoResponderEvent]
+GRANT EXEC
+	ON [dbo].usp_CRM_CreateCampaignAutoResponderEvent
 	TO [crm]
