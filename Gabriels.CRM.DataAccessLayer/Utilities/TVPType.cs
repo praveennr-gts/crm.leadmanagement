@@ -32,6 +32,7 @@
 		public const string Press = "dbo.PressTVP";
 		public const string TypeMultimedia = "dbo.typ_Multimedia";
 		public const string Slide = "dbo.SlideTVP";
+		public const string Section = "dbo.SectionTVP";
 		public const string Tile = "dbo.TileTVP";
 		public const string Widget = "dbo.WidgetTVP";
 		public const string CustomPage = "dbo.CustomPageTVP";

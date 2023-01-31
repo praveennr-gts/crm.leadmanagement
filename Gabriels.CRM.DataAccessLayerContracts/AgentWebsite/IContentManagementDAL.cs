@@ -8,6 +8,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 	{
 		Task<IEnumerable<SectionInfo>> GetContentSectionsAsync(int idAppUser);
 
+		Task<int> SetContentSectionsAsync(int idAppUser, List<SectionInfo> sectionInfos);
+
 		Task<int> SetContentSectionStatusAsync(int idAppUser, int idSection, bool active);
 		
 
@@ -23,6 +25,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 
 		Task<object> GetCustomContentAsync(int idAppUser, int? contentId);
 
-		Task<int> SaveCustomContentAsync(int idAppUser, CustomContentInfo customContentInfo);
+		Task<int> SaveCustomContentAsync(int idAppUser, List<CustomContentInfo> customContentInfos);
+
+		Task<int> SaveCustomContentStatusAsync(int idAppUser, CustomContentInfo customContentInfo);
 	}
 }

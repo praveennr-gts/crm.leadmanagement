@@ -8,6 +8,12 @@
 
 		public string Text { get; set; }
 
-		public bool Active { get; set; }
+		public bool Enabled { get; set; }
+
+		public string PreviewText { get; set; }
+
+		public int Index { get; set; }
+
+		public int _Index { get; set; }
 	}
 }
