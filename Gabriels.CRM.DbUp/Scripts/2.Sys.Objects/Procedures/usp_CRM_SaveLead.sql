@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@IdAccount INT
 	,@Name NVARCHAR(100)
 	,@Email NVARCHAR(150)
@@ -245,6 +242,57 @@ BEGIN
 
 		RETURN
 	END CATCH
+
+	IF @IdLeadType=10 AND @SEOUrl LIKE 'https://%.elliman.com/%' AND @SEOUrl NOT LIKE 'https://www.elliman.com%' AND @IdRecord LIKE '%-l-%'
+				BEGIN
+
+				CREATE TABLE #Agents_DE (
+		IdNo INT Identity(1, 1)
+		,IdAgent VARCHAR(MAX))
+
+		DECLARE @Agents_de VARCHAR(200)
+
+		SELECT @Agents_de = value
+		FROM [ext].[vw_DE_Endeca_ListingsAgents] WITH (NOLOCK)
+		WHERE IdListing_Web = @IdRecord
+			AND fieldname = 'idagents'
+
+		INSERT INTO #Agents_DE (IdAgent)
+		SELECT a.Value
+		FROM dbo.Split(@Agents_de, '^') a
+
+		
+			UPDATE #Agents_DE
+		SET IdAgent = replace(IdAgent, '-a-', '#')
+
+		UPDATE #Agents_DE
+		SET IdAgent = RIGHT(IdAgent, CHARINDEX('#', REVERSE(IdAgent)) - 1)
+
+		IF NOT  EXISTS(SELECT TOP 1 1 FROM #Agents_DE WHERE IdAgent=@ContactIdAgent)
+
+		BEGIN
+
+		Declare @NewIdAgent VARCHAR(200)=NULL
+
+		SELECT @NewIdAgent=IdAgent FROM #Agents_DE WHERE IdNo=1
+
+		IF ISNULL(@NewIdAgent,'')<>''
+		BEGIN
+
+		SELECT @IdAccount=IdAccount FROM Cache_Agent WHERE IdAccountGroup=526 AND IdAgent=@NewIdAgent
+
+		SET @ContactIdAgent=@NewIdAgent
+
+		END
+
+		ELSE
+		BEGIN
+		SET @ContactIdAgent=''
+		END
+		END
+		
+
+		END
 
 	--CLM-13223 - Inquiries made on office/broker pages -> Lookup user/agent record by broker email  
 	IF CHARINDEX('-b-', @IdRecord) > 0
@@ -788,17 +836,20 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					SET @AgentWebsiteInquiry = 'Y'
 
 			IF @IdAccountGroup = 585
-			BEGIN
-				DECLARE @AddressState VARCHAR(20)
+			BEGIN 
 
-				SELECT @AddressState = AddrStateAbbr
-				FROM [ext].[vw_IndBrokers_Endeca_ListingsByIdWebsite] A
-				INNER JOIN [ext].[vw_IndBrokers_Endeca_Listings] B ON A.IdListing = B.IdListing
-				WHERE a.idlisting = @IdRecord
+			DECLARE @AddressState VARCHAR(20)
 
-				IF @AddressState = 'GB'
-					SET @ContactIdAgent = 'ina-agent'
+			SELECT @AddressState = AddrStateAbbr
+			FROM [ext].[vw_IndBrokers_Endeca_ListingsByIdWebsite] A
+			INNER JOIN [ext].[vw_IndBrokers_Endeca_Listings] B ON A.IdListing = B.IdListing
+			WHERE a.idlisting=@IdRecord
+
+			IF @AddressState='GB'
+			SET @ContactIdAgent='ina-agent'
+
 			END
+
 
 			--------------------------------------------  
 			-- Check Lead Exists  
@@ -904,6 +955,39 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 				END
 			END
 
+			IF (
+				@IdAccountGroup = 526
+				AND ISNULL(@IdLead, '') <> ''
+				AND ISNULL(@ContactIdAgent, '') = ''
+				AND @IdLeadType NOT IN (
+					10
+					,4100
+					,4102
+					,4107
+					,4534
+					,1020
+					)
+				AND @Title <> 'Elliman.com - Thinking of Selling Lead'
+				)
+				BEGIN
+					DECLARE @ETeam_IdContact INT
+
+					SET @ETeam_IdContact = (
+							SELECT IdContact
+							FROM Lead WITH (NOLOCK)
+							WHERE IdLead = @IdLead
+							)
+
+					IF EXISTS (
+							SELECT TOP 1 1
+							FROM ContactSecondaryOwners WITH (NOLOCK)
+							WHERE IdContact = @ETeam_IdContact
+							)
+					BEGIN
+						SET @IdLead = NULL
+					END
+				END
+
 			--------------------------------------------  
 			-- Create Lead If Not Exists  
 			--------------------------------------------  
@@ -922,12 +1006,158 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					AND IdAccountGroup = @IdAccountGroup
 					AND @IdAccountGroup <> 526
 
+	
+
 				IF @IdAccountgroup = 10
 					AND @PrimaryAccount = 916
 				BEGIN
 					SET @EnableRouting = 'N'
 					SET @ProcessingTitle = @ContactIdAgent ----For routing the lead to the assigned agent  
 					SET @ContactIdAgent = '' ----Unassigning the lead before routing  
+				END
+
+				/*
+
+				IF @IdAccountGroup = 526 AND @IdLeadType=10 AND @SEOUrl LIKE 'https://%.elliman.com/%' AND @SEOUrl NOT LIKE 'https://www.elliman.com%' AND @IdRecord LIKE '%-l-%'
+				BEGIN
+
+				CREATE TABLE #Agents_DE (
+		IdNo INT Identity(1, 1)
+		,IdAgent VARCHAR(MAX))
+
+		DECLARE @Agents_de VARCHAR(200)
+
+		SELECT @Agents_de = value
+		FROM [ext].[vw_DE_Endeca_ListingsAgents] WITH (NOLOCK)
+		WHERE IdListing_Web = @IdRecord
+			AND fieldname = 'idagents'
+
+		INSERT INTO #Agents_DE (IdAgent)
+		SELECT a.Value
+		FROM dbo.Split(@Agents_de, '^') a
+
+		
+			UPDATE #Agents_DE
+		SET IdAgent = replace(IdAgent, '-a-', '#')
+
+		UPDATE #Agents_DE
+		SET IdAgent = RIGHT(IdAgent, CHARINDEX('#', REVERSE(IdAgent)) - 1)
+
+		IF NOT  EXISTS(SELECT TOP 1 1 FROM #Agents_DE WHERE IdAgent=@ContactIdAgent)
+
+		BEGIN
+
+		Declare @NewIdAgent VARCHAR(200)=NULL
+
+		SELECT @NewIdAgent=IdAgent FROM #Agents_DE WHERE IdNo=1
+
+		IF ISNULL(@NewIdAgent,'')<>''
+		BEGIN
+
+		SELECT @IdAccount=IdAccount FROM Cache_Agent WHERE IdAccountGroup=526 AND IdAgent=@NewIdAgent
+
+		SET @ContactIdAgent=@NewIdAgent
+
+		END
+		END
+		ELSE
+		BEGIN
+		SET @ContactIdAgent=''
+		END
+
+		END
+
+		*/
+
+
+
+				IF @IdWebsite = 747
+				BEGIN
+
+				CREATE TABLE #Zipcode_Agent_Routing_CS (
+			IdNo INT IDENTITY(1, 1)
+			,Zipcode VARCHAR(50)
+			)
+
+		-----Inserting the zipcode in the #Zipcode_Agent_Routing which has active users and routing enabled agents
+		INSERT INTO #Zipcode_Agent_Routing_CS
+		SELECT DISTINCT Zipcode
+		FROM dbo.Configuration_LeadRouting_ChristianShane_ZipCode a
+		WHERE IdLeadType = @IdLeadType
+
+		DECLARE @MinId INT,@MaxId INT,@RoutingZipcode VARCHAR(100)=NULL
+		----Identifying the lead zipcode                                                                                                
+		SELECT @MinId = MIN(Idno)
+			,@MaxId = MAX(Idno)
+		FROM #Zipcode_Agent_Routing_CS
+
+		WHILE @RoutingZipcode IS NULL
+			AND @MinId <= @MaxId
+		BEGIN
+			SELECT @RoutingZipcode = Zipcode
+			FROM #Zipcode_Agent_Routing_CS
+			WHERE IdNo = @MinId
+				AND @Address LIKE '%' + zipcode + '%' -----Will get the matching Zipcode here
+
+			SET @MinId = @MinId + 1
+		END
+				IF ISNULL(@RoutingZipcode,'')<>''
+				BEGIN
+				SET @ProcessingTitle = @Address
+				SET @RoutingActive ='Y'
+				SET @ContactIdAgent =''
+				END
+				ELSE
+				BEGIN
+
+				DECLARE @Agents_cs VARCHAR(200),@AgentsCount_cs INT,@csroutingagent VARCHAR(500)
+CREATE TABLE #Agents (
+		IdNo INT Identity(1, 1)
+		,IdAgent VARCHAR(MAX)
+		)
+SELECT @Agents_cs = value
+		FROM [ext].[vw_IndBrokers_Endeca_ListingsAgents] WITH (NOLOCK)
+		WHERE IdListing_Web = @IdRecord
+			AND fieldname = 'idagents'
+			
+	INSERT INTO #Agents (IdAgent)
+		SELECT a.Value
+		FROM dbo.Split(@Agents_cs, '^') a
+
+
+		SET @AgentsCount_cs=(SELECT COUNT(1) from #Agents)
+
+		IF @AgentsCount_cs>1
+		BEGIN
+
+			UPDATE #Agents
+		SET IdAgent = replace(IdAgent, '-a-', '#')
+
+		UPDATE #Agents
+		SET IdAgent = RIGHT(IdAgent, CHARINDEX('#', REVERSE(IdAgent)) - 1)
+
+		IF EXISTS(SELECT TOP 1 1 FROM #Agents WHERE IdAgent='df22101709247477515')
+		BEGIN
+
+		delete from #Agents  WHERE IdAgent='df22101709247477515'
+
+		SET @csroutingagent = STUFF((
+					SELECT ',' + IdAgent
+					FROM #Agents
+					FOR XML PATH('')
+					), 1, 1, '')
+
+		SET @RoutingActive ='Y'
+				SET @ContactIdAgent =''
+
+	   END
+
+	   END
+
+
+	   END
+
+
 				END
 
 				--------------------------------------------  
@@ -967,7 +1197,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 								,4534
 								,1020
 								)
-							OR @Title = 'Think Of Selling'
+							OR @Title = 'Elliman.com - Thinking of Selling Lead'
 							)
 						SET @RoutingActive = 'Y'
 
@@ -979,7 +1209,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 								)
 							OR (
 								ISNULL(@Channel, '') = ''
-								AND @Title <> 'Think Of Selling'
+								AND @Title <> 'Elliman.com - Thinking of Selling Lead'
 								)
 							OR (@IdRecord LIKE '%-c-%')
 							)
@@ -1283,7 +1513,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 
 				IF @IdContactType_RowCount > 0
 				BEGIN
-					IF @Title = 'Think Of Selling'
+					IF @Title = 'Elliman.com - Thinking of Selling Lead'
 					BEGIN
 						SET @IdLeadType = 10
 					END
@@ -1503,6 +1733,13 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 					AND ISNULL(@AgentWebsiteInquiry, '') <> 'Y'
 					SET @EnableRouting = 'Y'
 
+				IF @IdAccountgroup=747 AND ISNULL(@csroutingagent,'')<>''
+				BEGIN
+
+				INSERT INTO ChristianShane_LeadRouting_Log(IdLead,RoutingAgents,AssignAgent)
+				Select @IdLead,@csroutingagent,'df22101709247477515'
+				END
+
 				IF @IdAccountgroup = 526
 					AND @RoutingType = 'Manager'
 					AND ISNULL(@ContactIdAgent, '') = ''
@@ -1527,6 +1764,19 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 						,'city-realty'
 						,'526/526/1'
 						,GETDATE()
+
+						IF NOT EXISTS (
+								SELECT TOP 1 1
+								FROM dbo.ContactTypes WITH (NOLOCK)
+								WHERE IdContact = @IdContact
+									AND IdContactType = 31
+								)
+							INSERT INTO ContactTypes (
+								Idcontact
+								,IdContactType
+								)
+							SELECT @IdContact
+								,31
 				END
 
 				IF @IdAccountgroup = 585
@@ -1552,6 +1802,15 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 						,'city-realty'
 						,'585/585/1/586'
 						,GETDATE()
+
+					INSERT INTO dbo.ContactTag (
+							IdContact
+							,IdTag
+							,Active
+							)
+						SELECT @IdContact
+							,87367
+							,1
 				END
 
 				IF @EnableRouting = 'Y'
@@ -1648,11 +1907,45 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 				IF @IdWebsite IN (
 						529
 						,170
+						,526
 						)
 				BEGIN
 					SELECT @IdContact = IdContact
 					FROM Lead WITH (NOLOCK)
 					WHERE IdLead = @IdLead
+					
+					IF @Title = 'Elliman.com - Thinking of Selling Lead'
+					BEGIN
+						IF NOT EXISTS (
+								SELECT TOP 1 1
+								FROM dbo.ContactTypes WITH (NOLOCK)
+								WHERE IdContact = @IdContact
+									AND IdContactType = 9
+								)
+							INSERT INTO ContactTypes (
+								Idcontact
+								,IdContactType
+								)
+							SELECT @IdContact
+								,9
+								
+						INSERT INTO SellerListingPreference (
+						IdContact
+						,Address1
+						,Country
+						,City
+						,Zip
+						,Bedrooms
+						,Bathrooms
+						)
+						SELECT @IdContact
+							,ISNULL(@Address, '')
+							,''
+							,''
+							,''
+							,0
+							,0
+					END
 
 					EXEC usp_CRM_CreateCampaignAutoResponderEvent @PrimaryAccount = @PrimaryAccount
 						,@IdAccountGroup = @IdAccountGroup
@@ -1966,6 +2259,25 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 			SET DateLastActive = Getdate()
 			WHERE IdLead = @IdLead
 
+			IF @IdAccountGroup = 526 AND EXISTS(SELECT TOP 1 1 FROM Lead WHERE IdLead=@IdLead AND LeadFlag ='Company Lead')
+			AND EXISTS(SELECT TOP 1 1 FROM Contact WHERE IdContact=@IdContact AND ISNULL(IdAgent,'')='')
+			BEGIN
+
+			IF NOT EXISTS (
+								SELECT TOP 1 1
+								FROM dbo.ContactTypes WITH (NOLOCK)
+								WHERE IdContact = @IdContact
+									AND IdContactType = 31
+								)
+							INSERT INTO ContactTypes (
+								Idcontact
+								,IdContactType
+								)
+							SELECT @IdContact
+								,31
+
+			END
+
 			--------------------------------------------  
 			-- Send Notification  
 			--------------------------------------------  
@@ -2029,10 +2341,8 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 						)
 					AND a.IdAccountGroup = @IdAccountGroup
 
-				IF @IdAccountGroup = 526
-					AND @RecordType = 1
-					AND ISNULL(@ContactIdAgent, '') <> ''
-					SET @IdNotificationPreference = 0
+				IF @IdAccountGroup=526 AND @RecordType=1 AND ISNULL(@ContactIdAgent,'')<>''
+				SET @IdNotificationPreference=0
 
 				-- Special logic to trigger Xcelerate lead notifiaction for leads generated on Warren Lewis / SIR Corp site  
 				IF @PrimaryAccount = 2188
@@ -2241,6 +2551,7 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 						OR ISNULL(@Channel, '') = ''
 						)
 					AND @IdContactType IS NULL
+					AND @Title <> 'Elliman.com - Thinking of Selling Lead'
 					)
 			BEGIN
 				SELECT @IdContactType = IdContactType
@@ -2369,9 +2680,8 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 	SET IdLead = @Idlead
 	WHERE Id = @SaveLeadIdLog
 END
-
 GO
 
-GRANT EXECUTE
-	ON [dbo].[usp_CRM_SaveLead]
+GRANT EXEC
+	ON [dbo].usp_CRM_SaveLead
 	TO [crm]
