@@ -6,7 +6,8 @@ IF NOT EXISTS (
 BEGIN
 	CREATE TABLE PropertyWebsiteEdits (
 		[IdPropertyWebsite] [int] NOT NULL,
-		[PropertyDetails] [nvarchar](max) NULL
+		[PropertyDetails] [nvarchar](max) NULL,
+		[HomeScreenVideo] BIT NOT NULL
 		)
 END
 GO

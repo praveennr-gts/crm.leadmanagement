@@ -127,6 +127,7 @@ BEGIN
 	
 	SELECT a.*
 		,b.PropertyDetails
+		,b.HomeScreenVideo
 	FROM #Active_Inactive_PropertyWebsites a
 	LEFT JOIN PropertyWebsiteEdits b ON a.IdPropertyWebsite = b.IdPropertyWebsite
 END
