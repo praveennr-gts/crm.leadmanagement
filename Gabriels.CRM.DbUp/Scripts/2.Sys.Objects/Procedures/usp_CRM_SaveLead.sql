@@ -118,7 +118,6 @@ BEGIN
 		,@SqFootAvgCost MONEY
 		,@NewSqFeetInterior INT
 		,@FeedbackInquiries INT = 0
-		,@NoCompanyLeadFlag BIT = 0
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -986,7 +985,6 @@ ULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 
 							)
 					BEGIN
 						SET @IdLead = NULL
-						SET @NoCompanyLeadFlag = 1
 					END
 				END
 
@@ -1220,7 +1218,7 @@ SELECT @Agents_cs = value
 					ELSE IF @RoutingActive = 'Y'
 						SET @RoutingType = 'Manager'
 
-					IF ISNULL(@ContactIdAgent, '') = '' AND @NoCompanyLeadFlag <> 1
+					IF ISNULL(@ContactIdAgent, '') = ''
 						SET @LeadFlag = 'Company Lead'
 				END
 
