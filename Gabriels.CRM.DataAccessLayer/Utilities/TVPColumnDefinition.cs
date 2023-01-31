@@ -11,7 +11,7 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 {
 	static class TVPColumnDefinition
 	{
-		private static readonly List<string> contactPhone = new List<string>
+		public static List<string> ContactPhone { get; } = new List<string>
 		{
 			nameof(ContactPhoneInfo.IdContactPhone),
 			nameof(ContactPhoneInfo.IdPhoneType),
@@ -21,7 +21,7 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(ContactPhoneInfo.Action)
 		};
 
-		private static readonly List<string> contactEmail = new List<string>
+		public static List<string> ContactEmail { get; } = new List<string>
 		{
 			nameof(ContactEmailInfo.IdContactEmail),
 			nameof(ContactEmailInfo.Email),
@@ -30,7 +30,7 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(ContactEmailInfo.Action)
 		};
 
-		private static readonly List<string> contactAddress = new List<string>
+		public static List<string> ContactAddress { get; } = new List<string>
 		{
 			nameof(ContactAddressInfo.IdContactAddress),
 			nameof(ContactAddressInfo.Address1),
@@ -42,13 +42,13 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(ContactAddressInfo.Action)
 		};
 
-		private static readonly List<string> contactListing = new List<string>
+		public static List<string> ContactListing { get; } = new List<string>
 		{
 			nameof(ContactListingInfo.IdListing),
 			nameof(ContactListingInfo.Action)
 		};
 
-		private static readonly List<string> contactFamilyMember = new List<string>
+		public static List<string> ContactFamilyMember { get; } = new List<string>
 		{
 			nameof(ContactFamilyMemberInfo.IdContactFamilyMember),
 			nameof(ContactFamilyMemberInfo.FirstName),
@@ -60,14 +60,14 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(ContactFamilyMemberInfo.Email)
 		};
 
-		private static readonly List<string> contactType = new List<string>
+		public static List<string> ContactType { get; } = new List<string>
 		{
 			nameof(ContactTypeInfo.IdContactType),
 			nameof(ContactTypeInfo.Name),
 			nameof(ContactTypeInfo.Action)
 		};
 
-		private static readonly List<string> contactLocation = new List<string>
+		public static List<string> ContactLocation { get; } = new List<string>
 		{
 			nameof(ContactLocationInfo.IdContactLocation),
 			nameof(ContactLocationInfo.Name),
@@ -75,44 +75,44 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(ContactLocationInfo.Action)
 		};
 
-		private static readonly List<string> contactPropertyType = new List<string>
+		public static List<string> ContactPropertyType { get; } = new List<string>
 		{
 			nameof(PropertyTypeInfo.IdPropertyType),
 			nameof(PropertyTypeInfo.Action)
 		};
 
-		private static readonly List<string> contactLifeStyle = new List<string>
+		public static List<string> ContactLifeStyle { get; } = new List<string>
 		{
 			nameof(LifeStyleInfo.IdLifeStyle),
 			nameof(LifeStyleInfo.Action)
 		};
 
-		private static readonly List<string> contactChannel = new List<string>
+		public static List<string> ContactChannel { get; } = new List<string>
 		{
 			nameof(ChannelInfo.IdChannel),
 			nameof(ChannelInfo.Action)
 		};
 
-		private static readonly List<string> contactClientCustomerType = new List<string>
+		public static List<string> ContactClientCustomerType { get; } = new List<string>
 		{
 			nameof(ClientCustomerTypeInfo.IdClientCustomerType),
 			nameof(ClientCustomerTypeInfo.Action)
 		};
 
-		private static readonly List<string> contactPropertyDescriptionType = new List<string>
+		public static List<string> ContactPropertyDescriptionType { get; } = new List<string>
 		{
 			nameof(PropertyDescriptionTypeInfo.IdPropertyDescriptionType),
 			nameof(PropertyDescriptionTypeInfo.Action)
 		};
 
-		private static readonly List<string> contactNoteType = new List<string> 
+		public static List<string> ContactNoteType { get; } = new List<string> 
 		{
 			nameof(ContactNoteInfo.IdContactNote),
 			nameof(ContactNoteInfo.Note),
 			nameof(ContactNoteInfo.Action),
 		};
 
-		private static readonly List<string> contactTagType = new List<string> 
+		public static List<string> ContactTagType { get; } = new List<string> 
 		{
 			nameof(ContactTagInfo.IdTag),
 			nameof(ContactTagInfo.Name),
@@ -120,7 +120,7 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(ContactTagInfo.Action),
 		};
 
-		private static readonly List<string> secondaryOwner = new List<string>
+		public static List<string> SecondaryOwner { get; } = new List<string>
 		{
 			nameof(SecondaryOwnerInfo.IdAppUser),
 			nameof(SecondaryOwnerInfo.IdAgent),
@@ -131,138 +131,38 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(SecondaryOwnerInfo.DateAssigned)
 		};
 
-		private static readonly List<string> contactBulkSync = new List<string>
+		public static List<string> ContactBulkSync { get; } = new List<string>
 		{
 			nameof(ContactBulkSyncInfo.IdContact),
 			nameof(ContactBulkSyncInfo.ExternalSyncId),
 			nameof(ContactBulkSyncInfo.SyncProviderType)
 		};
 
-		private static readonly List<string> valueType = new List<string> 
+		public static List<string> IntType { get; } = new List<string> 
 		{ 
 			nameof(TypeValueInfo<string>.Value)
 		};
 
-		private static readonly List<string> activityTypeQuestionAnswerType = new List<string>
+		public static List<string> StringType => IntType;
+
+		public static List<string> ActivityTypeQuestionAnswerType { get; } = new List<string>
 		{
 			nameof(ActivityTypeQuestionAnswersInfo.IdActivityTypeQuestion),
 			nameof(ActivityTypeQuestionAnswersInfo.Answer)
 		};
 
-		private static readonly List<string> idValueType = new List<string>
+		public static List<string> IdValueType { get; } = new List<string>
 		{
 			nameof(TypeIdValueInfo<string>.Id),
 			nameof(TypeIdValueInfo<string>.Value)
 		};
 
-		private static readonly List<string> sharingRules = new List<string>
+		public static List<string> SharingRules { get; } = new List<string>
 		{
 			nameof(SharingRuleInfo.IdRegion),
 			nameof(SharingRuleInfo.IdAccount),
 			nameof(SharingRuleInfo.IdRole)
 		};
-
-		public static List<string> ContactPhone
-		{
-			get { return contactPhone; }
-		}
-
-		public static List<string> ContactEmail
-		{
-			get { return contactEmail; }
-		}
-
-		public static List<string> ContactAddress
-		{
-			get { return contactAddress; }
-		}
-
-		public static List<string> ContactListing
-		{
-			get { return contactListing; }
-		}
-
-		public static List<string> ContactFamilyMember
-		{
-			get { return contactFamilyMember; }
-		}
-
-		public static List<string> ContactType
-		{
-			get { return contactType; }
-		}
-
-		public static List<string> ContactLocation
-		{
-			get { return contactLocation; }
-		}
-
-		public static List<string> ContactPropertyType
-		{
-			get { return contactPropertyType; }
-		}
-
-		public static List<string> ContactLifeStyle
-		{
-			get { return contactLifeStyle; }
-		}
-
-		public static List<string> ContactChannel
-		{
-			get { return contactChannel; }
-		}
-
-		public static List<string> ContactClientCustomerType
-		{
-			get { return contactClientCustomerType; }
-		}
-
-		public static List<string> ContactPropertyDescriptionType
-		{
-			get { return contactPropertyDescriptionType; }
-		}
-
-		public static List<string> ContactNoteType
-		{
-			get { return contactNoteType; }
-		}
-
-		public static List<string> ContactTagType
-		{
-			get { return contactTagType; }
-		}
-
-		public static List<string> SecondaryOwner
-		{
-			get { return secondaryOwner; }
-		}
-
-		public static List<string> ContactBulkSync => contactBulkSync;
-
-		public static List<string> IntType
-		{
-			get { return valueType; }
-		}
-
-		public static List<string> StringType
-		{
-			get { return valueType; }
-		}
-
-		public static List<string> ActivityTypeQuestionAnswerType
-		{
-			get { return activityTypeQuestionAnswerType; }
-		}
-
-		public static List<string> IdValueType
-		{
-			get { return idValueType; }
-		}
-
-		public static List<string> SharingRules
-		{
-			get { return sharingRules; }
-		}
 
 		public static List<string> ContactListingPreference { get; } = new List<string>
 		{
@@ -349,6 +249,19 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(SlideInfo.OrderNo)
 		};
 
+		public static List<string> Section { get; } = new List<string>
+		{
+			nameof(SectionInfo.Id),
+			nameof(SectionInfo.Title),
+			nameof(SectionInfo.Key),
+			nameof(SectionInfo.PreviewImage),
+			nameof(SectionInfo.IsPlaceholder),
+			nameof(SectionInfo.FixedSection),
+			nameof(SectionInfo.Order),
+			nameof(SectionInfo.OriginalOrder),
+			nameof(SectionInfo.Enabled)
+		};
+
 		public static List<string> Tile { get; } = new List<string>
 		{
 			nameof(TileInfo.Id),
@@ -378,8 +291,11 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 		{
 			nameof(CustomContentInfo.Title),
 			nameof(CustomContentInfo.Text),
-			nameof(CustomContentInfo.Active),
-			nameof(CustomContentInfo.Id)
+			nameof(CustomContentInfo.Enabled),
+			nameof(CustomContentInfo.Id),
+			nameof(CustomContentInfo.PreviewText),
+			nameof(CustomContentInfo.Index),
+			nameof(CustomContentInfo._Index)
 		};
 	}
 }

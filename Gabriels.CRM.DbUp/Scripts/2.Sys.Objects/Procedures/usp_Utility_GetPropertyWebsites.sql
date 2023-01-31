@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetPropertyWebsites] @IdWebsite INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_Utility_GetPropertyWebsites] @IdWebsite INT
 	,@LastRunTime DATETIME = NULL
 AS
 BEGIN
@@ -60,63 +63,76 @@ BEGIN
 			WHERE IdPropertyWebsite = a.IdPropertyWebsite
 			)
 
-	SELECT DISTINCT a.WebsiteUrl
-		,IdListing
-		,ISNULL(DedicatedDomain, '') AS DedicatedDomain
-		,a.DateCreated
-		,NULLIF(RedirectURL, '') AS RedirectURL
-		,ISNULL(IdTemplate, '') AS IdTemplate
-		,0 AS IsDeleted
-		,AC.IdAppUserContext
-	FROM Listing_PropertyWebsite a
-	INNER JOIN Cache_ParentAccounts b ON LEFT(IdListing, charindex('-', idlisting) - 1) = b.ClientIdWebSite
-	INNER JOIN (
-		SELECT IdPropertyWebsite
-			,IdAppUser
-			,ROW_NUMBER() OVER (
-				PARTITION BY IdPropertyWebsite ORDER BY IdRequest DESC
-				) AS RowNo
-		FROM PropertyWebsiteRequest WITH (NOLOCK)
-		) C ON A.IdPropertyWebsite = C.IdPropertyWebsite
-		AND RowNo = 1
-	INNER JOIN vw_AppUser_AppUserContexts AC ON AC.IdAppUser = C.IdAppUser
-		AND AC.DefaultContext = 1
-	WHERE b.IdWebsite = @IdWebsite
-		AND ProcessStatus = 1
-		AND DateExpired > Getdate()
-		AND (
-			@LastRunTime IS NULL
-			OR RenewedDate > cast(@LastRunTime AS DATETIME)
-			OR a.DateCreated > cast(@LastRunTime AS DATETIME)
-			)
-		AND IdListing LIKE '%-%'
+	SELECT *
+	INTO #Active_Inactive_PropertyWebsites
+	FROM (
+		SELECT DISTINCT a.WebsiteUrl
+			,IdListing
+			,ISNULL(DedicatedDomain, '') AS DedicatedDomain
+			,a.DateCreated
+			,NULLIF(RedirectURL, '') AS RedirectURL
+			,ISNULL(IdTemplate, '') AS IdTemplate
+			,0 AS IsDeleted
+			,AC.IdAppUserContext
+			,a.IdPropertyWebsite
+		FROM Listing_PropertyWebsite a
+		INNER JOIN Cache_ParentAccounts b ON LEFT(IdListing, charindex('-', idlisting) - 1) = b.ClientIdWebSite
+		INNER JOIN (
+			SELECT IdPropertyWebsite
+				,IdAppUser
+				,ROW_NUMBER() OVER (
+					PARTITION BY IdPropertyWebsite ORDER BY IdRequest DESC
+					) AS RowNo
+			FROM PropertyWebsiteRequest WITH (NOLOCK)
+			) C ON A.IdPropertyWebsite = C.IdPropertyWebsite
+			AND RowNo = 1
+		INNER JOIN vw_AppUser_AppUserContexts AC ON AC.IdAppUser = C.IdAppUser
+			AND AC.DefaultContext = 1
+		WHERE b.IdWebsite = @IdWebsite
+			AND ProcessStatus = 1
+			AND DateExpired > Getdate()
+			AND (
+				@LastRunTime IS NULL
+				OR RenewedDate > cast(@LastRunTime AS DATETIME)
+				OR a.DateCreated > cast(@LastRunTime AS DATETIME)
+				)
+			AND IdListing LIKE '%-%'
+		
+		UNION
+		
+		SELECT DISTINCT a.WebsiteUrl
+			,IdListing
+			,ISNULL(DedicatedDomain, '') AS DedicatedDomain
+			,a.DateCreated
+			,NULLIF(RedirectURL, '') AS RedirectURL
+			,ISNULL(IdTemplate, '') AS IdTemplate
+			,1 AS IsDeleted
+			,AC.IdAppUserContext
+			,a.IdPropertyWebsite
+		FROM Expired_Listing_PropertyWebsite a
+		INNER JOIN (
+			SELECT IdPropertyWebsite
+				,IdAppUser
+				,ROW_NUMBER() OVER (
+					PARTITION BY IdPropertyWebsite ORDER BY IdRequest DESC
+					) AS RowNo
+			FROM PropertyWebsiteRequest WITH (NOLOCK)
+			) B ON A.IdPropertyWebsite = B.IdPropertyWebsite
+			AND RowNo = 1
+		INNER JOIN vw_AppUser_AppUserContexts AC ON AC.IdAppUser = B.IdAppUser
+			AND AC.DefaultContext = 1
+		WHERE CONVERT(VARCHAR(10), LogDate, 121) = CONVERT(VARCHAR(10), @LogDate, 121)
+		) dd
+
 	
-	UNION
-	
-	SELECT DISTINCT a.WebsiteUrl
-		,IdListing
-		,ISNULL(DedicatedDomain, '') AS DedicatedDomain
-		,a.DateCreated
-		,NULLIF(RedirectURL, '') AS RedirectURL
-		,ISNULL(IdTemplate, '') AS IdTemplate
-		,1 AS IsDeleted
-		,AC.IdAppUserContext
-	FROM Expired_Listing_PropertyWebsite a
-	INNER JOIN (
-		SELECT IdPropertyWebsite
-			,IdAppUser
-			,ROW_NUMBER() OVER (
-				PARTITION BY IdPropertyWebsite ORDER BY IdRequest DESC
-				) AS RowNo
-		FROM PropertyWebsiteRequest WITH (NOLOCK)
-		) B ON A.IdPropertyWebsite = B.IdPropertyWebsite
-		AND RowNo = 1
-	INNER JOIN vw_AppUser_AppUserContexts AC ON AC.IdAppUser = B.IdAppUser
-		AND AC.DefaultContext = 1
-	WHERE LogDate = @LogDate
+	SELECT a.*
+		,b.PropertyDetails
+		,b.HomeScreenVideo
+	FROM #Active_Inactive_PropertyWebsites a
+	LEFT JOIN PropertyWebsiteEdits b ON a.IdPropertyWebsite = b.IdPropertyWebsite
 END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_Utility_GetPropertyWebsites
+	ON [dbo].[usp_Utility_GetPropertyWebsites]
 	TO [crm]

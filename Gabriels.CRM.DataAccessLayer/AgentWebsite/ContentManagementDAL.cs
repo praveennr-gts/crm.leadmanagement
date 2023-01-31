@@ -35,6 +35,16 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
+		public async Task<int> SetContentSectionsAsync(int idAppUser, List<SectionInfo> sectionInfos)
+		{
+			return await ExecuteAsync("usp_CRM_AgentWebsiteContent_SetContentSections", new
+			{
+				IdAppUser = idAppUser,
+				Sections = (sectionInfos ?? new List<SectionInfo>()).AsTableValuedParameter(
+					TVPType.Section, TVPColumnDefinition.Section)
+			});
+		}
+
 		public async Task<int> SetContentSectionStatusAsync(int idAppUser, int idSection, bool active)
 		{
 			return await ExecuteAsync("usp_CRM_AgentWebsiteContent_SetContentSectionStatus", new
@@ -101,18 +111,29 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<int> SaveCustomContentAsync(int idAppUser, CustomContentInfo customContentInfo)
+		public async Task<int> SaveCustomContentAsync(int idAppUser, List<CustomContentInfo> customContentInfos)
 		{
-			var list = new List<CustomContentInfo>();
-			if (customContentInfo != null)
-			{
-				list.Add(customContentInfo);
-			}
-
 			return await ExecuteAsync("usp_CRM_AgentWebsiteContent_SaveCustomContent", new
 			{
 				IdAppUser = idAppUser,
-				CustomContent = (list).AsTableValuedParameter(TVPType.CustomContent, TVPColumnDefinition.CustomContentType)
+				CustomContent = (customContentInfos ?? new List<CustomContentInfo>()).AsTableValuedParameter(
+					TVPType.CustomContent, TVPColumnDefinition.CustomContentType)
+			});
+		}
+
+		public async Task<int> SaveCustomContentStatusAsync(int idAppUser, CustomContentInfo customContentInfo)
+		{
+			var list = new List<CustomContentInfo>();
+			if (customContentInfo == null)
+			{
+				return -1;
+			}
+
+			list.Add(customContentInfo);
+			return await ExecuteAsync("usp_CRM_AgentWebsiteContent_SaveCustomContent", new
+			{
+				IdAppUser = idAppUser,
+				CustomContent = list.AsTableValuedParameter(TVPType.CustomContent, TVPColumnDefinition.CustomContentType)
 			});
 		}
 	}

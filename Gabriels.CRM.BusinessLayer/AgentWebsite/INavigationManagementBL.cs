@@ -1,12 +1,15 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Press = Gabriels.CRM.BusinessLayer.Entities.AgentWebsite.Press;
+using Testimonial = Gabriels.CRM.BusinessLayer.Entities.AgentWebsite.Testimonial;
 
 namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
 	public interface INavigationManagementBL
 	{
-		Task<string> GetNavigationAsync(int idAppUser);
+		Task<string> GetNavigationAsync(string adminApiUrl, ApplicationUser idAppUser);
 
 		Task<bool> SaveNavigationAsync(int idAppUser, string currentPages);
 
