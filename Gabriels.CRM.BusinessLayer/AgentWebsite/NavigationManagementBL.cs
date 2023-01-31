@@ -1,26 +1,47 @@
-﻿using Gabriels.CRM.BusinessLayer.Base;
+﻿using Gabriels.CRM.BusinessLayer.Account.AdminTool;
+using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
+using Gabriels.CRM.Common.Serialization;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Press = Gabriels.CRM.BusinessLayer.Entities.AgentWebsite.Press;
+using Testimonial = Gabriels.CRM.BusinessLayer.Entities.AgentWebsite.Testimonial;
 
 namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
 	public class NavigationManagementBL : BaseBL, INavigationManagementBL
 	{
+		private readonly IAdminToolBL _adminToolBL;
+
 		private readonly INavigationManagementDAL _navigationManagementDAL;
 
-		public NavigationManagementBL(INavigationManagementDAL navigationManagementDAL)
+		public NavigationManagementBL(IAdminToolBL adminToolBL, INavigationManagementDAL navigationManagementDAL)
 		{
+			_adminToolBL = adminToolBL;
 			_navigationManagementDAL = navigationManagementDAL;
 		}
 
-
-		public async Task<string> GetNavigationAsync(int idAppUser)
+		public async Task<string> GetNavigationAsync(string adminApiUrl, ApplicationUser appUser)
 		{
-			return await _navigationManagementDAL.GetNavigationAsync(idAppUser);
+			var result = await _navigationManagementDAL.GetNavigationAsync(appUser.IdAppUser);
+			//TODO Mihai: uncomment this after testing custom data
+			//if (!string.IsNullOrWhiteSpace(result))
+			//{
+			//	return result;
+			//}
+
+			var navigationLinksArray = (await _adminToolBL.GetPremiumAgentWebsiteFromAffinityAsync(
+				adminApiUrl, appUser.CurrentContext.IdAccountGroup, appUser.CurrentContext.IdAgent)).links;
+			if (navigationLinksArray != null)
+			{
+				result = new JSSerializer().Serialize(navigationLinksArray);
+			}
+
+			return result;
 		}
 
 		public async Task<bool> SaveNavigationAsync(int idAppUser, string currentPages)

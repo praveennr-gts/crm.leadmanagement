@@ -381,11 +381,11 @@ namespace LeadManagement.ajax
 		{
 			try
 			{
-				var user = await AdminToolBL.TryGetUserFromAffinityApi(LeadManagementHelper.AdminAPIUrl, currentUser.Email);
+				var user = await AdminToolBL.TryGetUserFromAffinityAsync(LeadManagementHelper.AdminAPIUrl, currentUser.Email);
 
 				if (user == null)
 				{
-					var newUser = await AdminToolBL.CreateUserWithAffinityApi(LeadManagementHelper.AdminAPIUrl, currentUser);
+					var newUser = await AdminToolBL.CreateUserInAffinityAsync(LeadManagementHelper.AdminAPIUrl, currentUser);
 
 					if (newUser == null)
 					{

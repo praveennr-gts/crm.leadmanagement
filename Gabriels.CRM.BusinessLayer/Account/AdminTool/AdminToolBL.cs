@@ -1,6 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
-using Gabriels.CRM.BusinessLayer.WebsiteSettings;
 using Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool;
+using Gabriels.CRM.BusinessLayer.WebsiteSettings;
 using Gabriels.CRM.Common.Web;
 using Newtonsoft.Json;
 using System.Threading.Tasks;
@@ -89,7 +89,7 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 			return atAgent;
 		}
 
-		public async Task<Agent> CreateUserWithAffinityApi(string adminApiUrl, ApplicationUser appUser)
+		public async Task<Agent> CreateUserInAffinityAsync(string adminApiUrl, ApplicationUser appUser)
 		{
 			if (appUser == null)
 			{
@@ -109,7 +109,7 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 				: null;
 		}
 
-		public async Task<Agent> TryGetUserFromAffinityApi(string adminApiUrl, string email)
+		public async Task<Agent> TryGetUserFromAffinityAsync(string adminApiUrl, string email)
 		{
 			if (string.IsNullOrWhiteSpace(email))
 			{
@@ -127,6 +127,33 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 				: null;
 
 			return agentAffinity;
+		}
+
+		public async Task<PremiumAgentWebsite> GetPremiumAgentWebsiteFromAffinityAsync(
+			string adminApiUrl, int idAccountGroup, string idAgent)
+		{
+			//TODO Mihai: comment these initialization after testing custom data
+			idAccountGroup = 680;
+			idAgent = "VL323088";
+
+			if (idAccountGroup <= 0 || string.IsNullOrWhiteSpace(idAgent))
+			{
+				return null;
+			}
+
+			var websiteInfo = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
+
+			var url = $"{adminApiUrl}/api/PremiumAgentWebsite?";
+			var queryString = $"idAccountGroup={websiteInfo.IdAccountGroup}&idDataAgent={idAgent}";
+
+			System.Net.ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
+
+			var result = await WebRequester.GetAsync(url, queryString);
+			var premiumWebsiteAgent = !string.IsNullOrWhiteSpace(result)
+				? JsonConvert.DeserializeObject<PremiumAgentWebsite>(result)
+				: null;
+
+			return premiumWebsiteAgent;
 		}
 	}
 }
