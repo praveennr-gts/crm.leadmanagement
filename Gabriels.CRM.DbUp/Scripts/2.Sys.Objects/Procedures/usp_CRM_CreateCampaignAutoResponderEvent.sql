@@ -97,8 +97,10 @@ BEGIN
 		SET @IdEventType = 50
 
 	IF @IdAccountGroup = 526
-	SET @FromAddress = 'Elliman studio'
-	SET @ReplyToAddress = 'Elliman studio <info@elliman.com>'
+	BEGIN
+		SET @FromAddress = 'Elliman studio'
+		SET @ReplyToAddress = 'Elliman studio <info@elliman.com>'
+	END
 
 	IF @IdAccountGroup = 567
 		AND (
