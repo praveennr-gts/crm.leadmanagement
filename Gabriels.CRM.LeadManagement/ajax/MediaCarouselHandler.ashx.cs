@@ -287,11 +287,12 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						OrderNo = ActionParameters.GetInt("OrderNo")
 					};
 
-					var response = await MediaCarouselBL.SetSlideSettingsAsync(user.IdAppUser, slide);
+					var idSlide = await MediaCarouselBL.SetSlideSettingsAsync(user.IdAppUser, slide);
 					return new ProcessActionResult
 					{
-						Status = response,
-						Message = response
+						Status = idSlide > 0,
+						Data = new { idSlide },
+						Message = idSlide > 0
 							? string.Empty
 							: "Slide setting couldn't be set correctly. Please try again or contact support."
 					};
