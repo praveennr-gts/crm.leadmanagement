@@ -118,9 +118,9 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<int> SetSlideSettingsAsync(int idAppUser, SlideInfo slideInfo)
+		public async Task<IEnumerable<int>> SetSlideSettingsAsync(int idAppUser, SlideInfo slideInfo)
 		{
-			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SetSlideSettings", new
+			return await QueryAsync<int>("usp_CRM_AgentWebsiteMediaCarousel_SetSlideSettings", new
 			{
 				IdAppUser = idAppUser,
 				slideInfo.IdSlide,
