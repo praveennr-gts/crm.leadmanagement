@@ -23,6 +23,12 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return Mapper.Map<IEnumerable<Section>>(result);
 		}
 
+		public async Task<bool> SetContentSectionsAsync(int idAppUser, List<Section> sections)
+		{
+			var sectionInfos = Mapper.Map<List<SectionInfo>>(sections);
+			return await _contentManagementDAL.SetContentSectionsAsync(idAppUser, sectionInfos) > 0;
+		}
+
 		public async Task<bool> SetContentSectionStatusAsync(int idAppUser, int idSection, bool active)
 		{
 			return await _contentManagementDAL.SetContentSectionStatusAsync(idAppUser, idSection, active) > 0;
@@ -122,10 +128,16 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return Mapper.Map<IEnumerable<CustomContent>>(result);
 		}
 
-		public async Task<bool> SaveCustomContentAsync(int idAppUser, CustomContent customContent)
+		public async Task<bool> SaveCustomContentAsync(int idAppUser, List<CustomContent> customContents)
+		{
+			var customContentInfos = Mapper.Map<List<CustomContentInfo>>(customContents);
+			return await _contentManagementDAL.SaveCustomContentAsync(idAppUser, customContentInfos) > 0;
+		}
+
+		public async Task<bool> SaveCustomContentStatusAsync(int idAppUser, CustomContent customContent)
 		{
 			var customContentInfo = Mapper.Map<CustomContentInfo>(customContent);
-			return await _contentManagementDAL.SaveCustomContentAsync(idAppUser, customContentInfo) > 0;
+			return await _contentManagementDAL.SaveCustomContentStatusAsync(idAppUser, customContentInfo) > 0;
 		}
 	}
 }

@@ -36,7 +36,7 @@ namespace LeadManagement.ajax
                         var openhouseTypes = await EnterListingsBL.GetOpenhouseTypesAsync();
                         var phoneTypes = await EnterListingsBL.GetPhoneTypesAsync();
                         var languages = await EnterListingsBL.GetLanguagesAsync();
-                        var countries = await AdminToolBL.GetCountriesFromAffinityApi(LeadManagementHelper.AdminAPIUrl);
+                        var countries = await AdminToolBL.GetCountriesFromAffinityAsync(LeadManagementHelper.AdminAPIUrl);
                         var amenitiesCategories = await EnterListingsBL.GetAmenitiesCategoryAsync();
 
                         var enterListingOptions = new EnterListingOptions
