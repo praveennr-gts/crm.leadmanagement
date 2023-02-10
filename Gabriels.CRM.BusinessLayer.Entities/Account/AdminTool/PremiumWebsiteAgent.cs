@@ -1,4 +1,5 @@
 ﻿using System;
+using Newtonsoft.Json;
 
 namespace Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool
 {
@@ -117,38 +118,66 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool
 
     public class NavigationLinks
     {
-        public int Id { get; set; }
+        //public int Id { get; set; }
 
-        public int IdParent { get; set; }
+        //public int IdParent { get; set; }
         
-        public Guid IdUniqueParent { get; set; }
+        //public Guid IdUniqueParent { get; set; }
         
-        public Guid UniqueId { get; set; }
-        
-        public string MenuTitle { get; set; }
-        
-        public string URL { get; set; }
-        
-        public int Order { get; set; }
-        
-        public bool OpenInNewWindow { get; set; }
+        //public Guid UniqueId { get; set; }
 
-        public bool IsEditable { get; set; }
+        public string name { get; set; }
+
+        public string url { get; set; }
+
+        public string seopath { get; set; }
+
+        public string type { get; set; }
+
+        public Guid uuid { get; set; }
+
+        //public int Order { get; set; }
         
-        public bool IsCustomPage { get; set; }
+        //public bool OpenInNewWindow { get; set; }
+
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public bool editable { get; set; }
+
+        //public bool IsCustomPage { get; set; }
         
-        public bool IsParent { get; set; }
-        
-        public SubMenuLinks[] links { get; set; }
+        //public bool IsParent { get; set; }
+
+        public SubMenuLinks[] childs { get; set; } = Array.Empty<SubMenuLinks>();
+
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public string locationName { get; set; }
+
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public decimal IdRegion { get; set; }
     }
 
     public class SubMenuLinks
     {
-        public string MenuTitle { get; set; }
+	    public string name { get; set; }
 
-        public string URL { get; set; }
+	    public string url { get; set; }
 
-        public bool IsEditable { get; set; }
+	    public string seopath { get; set; }
+
+        public string type { get; set; }
+
+	    public Guid uuid { get; set; }
+
+	    [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public bool editable { get; set; }
+
+        public SubMenuLinks[] childs { get; set; } = Array.Empty<SubMenuLinks>();
+
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public string locationName { get; set; }
+
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public decimal IdRegion { get; set; }
     }
 
     public class PropertyWidgets
