@@ -132,7 +132,7 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 		public async Task<PremiumAgentWebsite> GetPremiumAgentWebsiteFromAffinityAsync(
 			string adminApiUrl, int idAccountGroup, string idAgent)
 		{
-			//TODO Mihai: comment these initialization after testing custom data
+			//TODO Mihai: uncomment these initializations for testing custom data
 			idAccountGroup = 680;
 			idAgent = "VL323088";
 
