@@ -86,5 +86,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		QueryContainer GetUnengagedContactsFilter();
 
 		QueryContainer GetExcludedSpamEmailsFilter(IEnumerable<string> excludedSpamEmails);
+
+		QueryContainer GetContactsByParentExistsFilter(bool parentContactOnly);
 	}
 }
