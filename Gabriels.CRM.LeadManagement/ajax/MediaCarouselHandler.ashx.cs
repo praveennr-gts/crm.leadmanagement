@@ -87,7 +87,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 */
 				case GetSlides:
 				{
-					var type = ActionParameters.Exists("type") ? ActionParameters.GetString("type") : null;
+					var type = ActionParameters.Exists("Type") ? ActionParameters.GetString("Type") : null;
 
 					var slides = (await MediaCarouselBL.GetSlidesAsync(user.IdAppUser, type)).ToList();
 					var displayOption = await MediaCarouselBL.GetDisplayOptionAsync(user.IdAppUser);
@@ -113,11 +113,11 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 */
 				case DeactivateSlides:
 				{
-					var id = ActionParameters.GetIntOrNull("id");
-					var all = ActionParameters.GetBoolOrNull("all");
-					var listings = ActionParameters.GetBool("listings");
-					var neighborhoods = ActionParameters.GetBool("neighborhoods");
-					var custom = ActionParameters.GetBool("custom");
+					var id = ActionParameters.GetIntOrNull("Id");
+					var all = ActionParameters.GetBoolOrNull("All");
+					var listings = ActionParameters.GetBool("Listings");
+					var neighborhoods = ActionParameters.GetBool("Neighborhoods");
+					var custom = ActionParameters.GetBool("Custom");
 
 					var response = await MediaCarouselBL.SlidesActivationAsync(user.IdAppUser, id, all, listings,
 						neighborhoods, custom, false);
@@ -142,10 +142,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 */
 				case ActivateSlides:
 				{
-					var id = ActionParameters.GetIntOrNull("id");
-					var listings = ActionParameters.GetBool("listings");
-					var neighborhoods = ActionParameters.GetBool("neighborhoods");
-					var custom = ActionParameters.GetBool("custom");
+					var id = ActionParameters.GetIntOrNull("Id");
+					var listings = ActionParameters.GetBool("Listings");
+					var neighborhoods = ActionParameters.GetBool("Neighborhoods");
+					var custom = ActionParameters.GetBool("Custom");
 
 					var response = await MediaCarouselBL.SlidesActivationAsync(user.IdAppUser, id, null, listings,
 						neighborhoods, custom, true);
@@ -168,8 +168,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 */
 				case ReorderSlides:
 				{
-					var id = ActionParameters.GetInt("id");
-					var index = ActionParameters.GetInt("index");
+					var id = ActionParameters.GetInt("Id");
+					var index = ActionParameters.GetInt("Index");
 
 					var response = await MediaCarouselBL.ReorderSlidesAsync(user.IdAppUser, id, index);
 					return new ProcessActionResult
@@ -193,14 +193,14 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 */
 				case SetDisplaySlides:
 				{
-					var activeMedia = ActionParameters.GetString("activeMedia");
-					var listing = ActionParameters.GetString("listing");
-					var neighborhood = ActionParameters.GetString("neighborhood");
-					var custom = ActionParameters.GetString("custom");
+					var activeMedia = ActionParameters.GetString("ActiveMedia");
+					var listing = ActionParameters.GetString("Listing");
+					var neighborhood = ActionParameters.GetString("Neighborhood");
+					var custom = ActionParameters.GetString("Custom");
 
 					var autoActivate = ActionParameters.GetBoolOrNull("AutoActivate") ?? true;
 					var autoUpdateListings = ActionParameters.GetBoolOrNull("AutoUpdateListings") ?? true;
-					var useMediaInRandomOrder = ActionParameters.GetBoolOrNull("useMediaInRandomOrder") ?? false;
+					var useMediaInRandomOrder = ActionParameters.GetBoolOrNull("UseMediaInRandomOrder") ?? false;
 
 					var displayOption = new DisplayOption
 					{
@@ -245,7 +245,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 */
 				case DeleteSlide:
 				{
-					var id = ActionParameters.GetInt("id");
+					var id = ActionParameters.GetInt("Id");
 
 					var response = await MediaCarouselBL.DeleteSlideAsync(user.IdAppUser, id);
 					return new ProcessActionResult
@@ -257,29 +257,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					};
 				}
 
-				/*
-				 * 3.7
-				 * action: "getSlideSettings"
-				 * params: {
-				 *		"idListing": "680-l-2772330-lh-3yd-mreisme-1522321"
-				 * }
-				 *
-				 * response:{
-				 *		"photos": [{
-				 *			"orderNo": 1,
-				 *			"value": "http://lh.rdcpix.com/36c58d2a18ea8bcd76f1ee9f2351f9bbl-f2333918056r.jpg",
-				 *			"active": true
-				 *		}, {
-				 *			"orderNo": 2,
-				 *			"value": "http://lh.rdcpix.com/36c58d2a18ea8bcd76f1ee9f2351f9bbl-f2333918056r.jpg",
-				 *			"isVideo": true
-				 *		}...],
-				 *		"title": "113 Tideland Drive,,Elizabeth City:3/$ 319,900"
-				 * }
-				 */
 				case GetSlideSettings:
 				{
-					var idListing = ActionParameters.GetString("idListing");
+					var idListing = ActionParameters.GetString("IdListing");
 
 					var response = await MediaCarouselBL.GetListingSlideSettingsAsync(user.IdAppUser, idListing);
 					return new ProcessActionResult
@@ -292,50 +272,43 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					};
 				}
 
-				/*
-				 * 3.8
-				 * action: "setSlideSettings"
-				 * params: {
-				 *		"idListing": "680-l-2772330-lh-3yd-mreisme-1522321",
-				 *		"title": "New listing",
-				 *		"orderNo": 1
-				 * }
-				 */
 				case SetSlideSettings:
 				{
-					var idListing = ActionParameters.GetString("idListing");
-					var title = ActionParameters.GetString("title");
-					var orderNo = ActionParameters.GetInt("orderNo");
+					var slide = new Slide
+					{
+						IdSlide = ActionParameters.GetInt("IdSlide"),
+						IdListing = ActionParameters.GetString("IdListing"),
+						Title = ActionParameters.GetString("Title"),
+						Active = ActionParameters.GetString("Active"),
+						ClickThroughLink = ActionParameters.GetString("ClickThroughLink"),
+						ImageUrl = ActionParameters.GetString("ImageUrl"),
+						VideoUrl = ActionParameters.GetString("VideoUrl"),
+						Type = ActionParameters.GetString("Type"),
+						OrderNo = ActionParameters.GetInt("OrderNo")
+					};
 
-					var response = await MediaCarouselBL.SetListingSlideSettingsAsync(user.IdAppUser, idListing, title, orderNo);
+					var idSlide = await MediaCarouselBL.SetSlideSettingsAsync(user.IdAppUser, slide);
 					return new ProcessActionResult
 					{
-						Status = response,
-						Message = response
+						Status = idSlide > 0,
+						Data = new { idSlide },
+						Message = idSlide > 0
 							? string.Empty
 							: "Slide setting couldn't be set correctly. Please try again or contact support."
 					};
 				}
 
 				/*
-				 * 3.9
-				 * action: "setVideoSettings"
-				 * params: {
-				 *		"id": 4324, // null if new video will be added,
-				 *		"title": "New video",
-				 *		"clickThroughLink": "",
-				 *		"imageUrl": "url",
-				 *		"videoUrl": "url"
-				 * }
+				 * Obsolete
 				 */
 				case SetVideoSettings:
 				{
-					var id = ActionParameters.GetIntOrNull("id");
-					var title = ActionParameters.GetString("title");
-					var clickThroughLink = ActionParameters.GetString("clickThroughLink");
-					var imageUrl = ActionParameters.GetString("imageUrl");
-					var videoUrl = ActionParameters.GetString("videoUrl");
-					var orderNo = ActionParameters.GetInt("orderNo");
+					var id = ActionParameters.GetIntOrNull("Id");
+					var title = ActionParameters.GetString("Title");
+					var clickThroughLink = ActionParameters.GetString("ClickThroughLink");
+					var imageUrl = ActionParameters.GetString("ImageUrl");
+					var videoUrl = ActionParameters.GetString("VideoUrl");
+					var orderNo = ActionParameters.GetInt("OrderNo");
 
 					var response = await MediaCarouselBL.SetVideoSlideSettingsAsync(user.IdAppUser, id, title,
 						clickThroughLink, imageUrl, videoUrl, orderNo);
@@ -346,24 +319,18 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							? string.Empty
 							: "Slide video setting couldn't be set correctly. Please try again or contact support."
 					};
-				}
+					}
 
 				/*
-				 * 3.11
-				 * action: "setImageSettings"
-				 * params: {
-				 *		"id": 4343, // null if new video will be added
-				 *		"title": "",
-				 *		"clickThroughLink": ""
-				 * }
+				 * Obsolete
 				 */
 				case SetImageSettings:
 				{
-					var id = ActionParameters.GetIntOrNull("id");
-					var title = ActionParameters.GetString("title");
-					var clickThroughLink = ActionParameters.GetString("clickThroughLink");
-					var imageUrl = ActionParameters.GetString("imageUrl");
-					var orderNo = ActionParameters.GetInt("orderNo");
+					var id = ActionParameters.GetIntOrNull("Id");
+					var title = ActionParameters.GetString("Title");
+					var clickThroughLink = ActionParameters.GetString("ClickThroughLink");
+					var imageUrl = ActionParameters.GetString("ImageUrl");
+					var orderNo = ActionParameters.GetInt("OrderNo");
 
 					var response = await MediaCarouselBL.SetImageSlideSettingsAsync(user.IdAppUser, id, title, 
 						clickThroughLink, imageUrl, orderNo);

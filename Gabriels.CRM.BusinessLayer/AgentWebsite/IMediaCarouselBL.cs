@@ -21,7 +21,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		Task<IEnumerable<Slide>> GetListingSlideSettingsAsync(int idAppUser, string idListing);
 
-		Task<bool> SetListingSlideSettingsAsync(int idAppUser, string idListing, string title, int orderNo);
+		Task<int> SetSlideSettingsAsync(int idAppUser, Slide slide);
 
 		Task<bool> SetImageSlideSettingsAsync(int idAppUser, int? id, string title, string clickThroughLink,
 			string imageUrl, int orderNo);

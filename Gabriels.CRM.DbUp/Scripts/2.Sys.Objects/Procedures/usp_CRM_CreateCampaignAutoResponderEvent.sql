@@ -39,6 +39,7 @@ BEGIN
 		,@DefaultAdminAppuserContext INT = NULL
 		,@AgentName NVARCHAR(100) = NULL
 		,@FromAddress VARCHAR(100) = ''
+		,@ReplyToAddress VARCHAR(100) = ''
 
 	SELECT @LeadSource = b.NAME
 	FROM Configuration_LeadTypes a
@@ -94,6 +95,12 @@ BEGIN
 			,27
 			)
 		SET @IdEventType = 50
+
+	IF @IdAccountGroup = 526
+	BEGIN
+		SET @FromAddress = 'Elliman studio'
+		SET @ReplyToAddress = 'Elliman studio <info@elliman.com>'
+	END
 
 	IF @IdAccountGroup = 567
 		AND (
@@ -332,10 +339,11 @@ BEGIN
 			,-- varchar(4000)
 			@BCCAddress = ''
 			,@FromAddress = @FromAddress
+			,@ReplyToAddress = @ReplyToAddress
 	END
 END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_CreateCampaignAutoResponderEvent
+	ON [dbo].[usp_CRM_CreateCampaignAutoResponderEvent]
 	TO [crm]
