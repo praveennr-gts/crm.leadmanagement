@@ -705,5 +705,16 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 								.Field(field => field.Emails.First().IsPrimary)
 								.Value(false))))));
 		}
+
+		public QueryContainer GetContactsByParentExistsFilter(bool parentContactOnly)
+		{
+			return parentContactOnly
+				? new QueryContainerDescriptor<ContactESInfo>().Bool(b => b
+							.MustNot(mustNot => mustNot
+								.Exists(exists => exists
+									.Field(field => field.IdParentContact))))
+				|| new QueryContainerDescriptor<ContactESInfo>().Range(c => c.Field(field => field.IdParentContact).LessThanOrEquals(0))
+				: null;
+		}
 	}
 }
