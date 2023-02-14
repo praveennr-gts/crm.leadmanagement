@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_GetETeamReferralReport] @IdAccountGroup INT
+CREATE	OR ALTER PROCEDURE [dbo].[usp_GetETeamReferralReport] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAppUserContext INT = 0
 	,@IdLeadType IntTVP ReadOnly
@@ -203,9 +200,8 @@ BEGIN
 			ELSE lt.NAME
 			END AS 'Source'
 		,caa.AgentNameFirst + ' ' + caa.AgentNameLast AS 'Assigned Broker'
-		,CPA.[DE Office] --,ISNULL(CAL.AccountAddress1 + ', ' + CAL.AccountAddressCity, '') AS 'DE Office'
-		--,'' AS 'DE Office'
-		,R.RegionName AS 'DE Region'
+		,CPA.[DE Office] --,ISNULL(CAL.AccountAddress1 + ', ' + CAL.AccountAddressCity, '') AS 'DE Office'		
+		,CASE WHEN R.RegionName = 'New York City' THEN 'DE Office, '+R.RegionName ELSE R.RegionName END  AS 'DE Region' 
 		,cso.IdAppUser AS 'Consultant'
 		,cso.RoleOrder
 		,cso.ConsultantName
