@@ -33,11 +33,10 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		public async Task<string> GetNavigationAsync(string adminApiUrl, ApplicationUser appUser)
 		{
 			var result = await _navigationManagementDAL.GetNavigationAsync(appUser.IdAppUser);
-			//TODO Mihai: comment this for testing custom data
-			//if (!string.IsNullOrWhiteSpace(result))
-			//{
-			//	return result;
-			//}
+			if (!string.IsNullOrWhiteSpace(result))
+			{
+				return result;
+			}
 
 			var navigationLinksArray = (await _adminToolBL.GetPremiumAgentWebsiteFromAffinityAsync(
 				adminApiUrl, appUser.CurrentContext.IdAccountGroup, appUser.CurrentContext.IdAgent)).links;
