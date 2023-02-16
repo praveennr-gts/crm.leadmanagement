@@ -52,7 +52,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 			bool? syncWithResource,
 			bool? excludeUnengagedContacts,
 			IEnumerable<string> excludedSpamEmails,
-			bool leadOnly)
+			bool leadOnly,
+			bool parentContactOnly)
 		{
 			try
 			{
@@ -66,7 +67,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 				                 _contactSearchFilterProvider.GetLeadFlagFilter(leadFlag) &&
 				                 _contactSearchFilterProvider.GetConsultantsFilter(idAppUserConsultants, true) &&
 								 _contactSearchFilterProvider.GetExcludedSpamEmailsFilter(excludedSpamEmails) &&
-								 _contactSearchFilterProvider.GetContactsByLeadExistsFilter(leadOnly);
+								 _contactSearchFilterProvider.GetContactsByLeadExistsFilter(leadOnly) &&
+								 _contactSearchFilterProvider.GetContactsByParentExistsFilter(parentContactOnly);
 
 				var agentFilter = _contactSearchFilterProvider.GetAgentFilter(idAgent, allowBrokerAccessAgentContacts,
 					sharedTags);

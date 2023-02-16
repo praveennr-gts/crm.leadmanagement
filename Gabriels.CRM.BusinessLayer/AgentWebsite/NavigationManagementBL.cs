@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account.AdminTool;
 using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.Common.Serialization;
@@ -7,6 +8,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Press = Gabriels.CRM.BusinessLayer.Entities.AgentWebsite.Press;
 using Testimonial = Gabriels.CRM.BusinessLayer.Entities.AgentWebsite.Testimonial;
@@ -19,29 +21,59 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		private readonly INavigationManagementDAL _navigationManagementDAL;
 
-		public NavigationManagementBL(IAdminToolBL adminToolBL, INavigationManagementDAL navigationManagementDAL)
+		private readonly IDXServiceProxyBL _dxServiceProxyBL;
+
+		public NavigationManagementBL(IAdminToolBL adminToolBL, INavigationManagementDAL navigationManagementDAL, IDXServiceProxyBL dxServiceProxyBL)
 		{
 			_adminToolBL = adminToolBL;
 			_navigationManagementDAL = navigationManagementDAL;
+			_dxServiceProxyBL = dxServiceProxyBL;
 		}
 
 		public async Task<string> GetNavigationAsync(string adminApiUrl, ApplicationUser appUser)
 		{
 			var result = await _navigationManagementDAL.GetNavigationAsync(appUser.IdAppUser);
-			//TODO Mihai: uncomment this after testing custom data
-			//if (!string.IsNullOrWhiteSpace(result))
-			//{
-			//	return result;
-			//}
+			if (!string.IsNullOrWhiteSpace(result))
+			{
+				return result;
+			}
 
 			var navigationLinksArray = (await _adminToolBL.GetPremiumAgentWebsiteFromAffinityAsync(
 				adminApiUrl, appUser.CurrentContext.IdAccountGroup, appUser.CurrentContext.IdAgent)).links;
-			if (navigationLinksArray != null)
+			if (navigationLinksArray == null)
 			{
-				result = new JSSerializer().Serialize(navigationLinksArray);
+				return null;
 			}
 
-			return result;
+
+			foreach (var navLink in navigationLinksArray)
+			{
+				if (string.CompareOrdinal(navLink.type, "location") == 0 && !string.IsNullOrWhiteSpace(navLink.seopath))
+				{
+					var region = (await _dxServiceProxyBL.GetRegionsBySeoPathsAsync(new[] { navLink.seopath })).FirstOrDefault();
+					if (region != null)
+					{
+						navLink.locationName = region.SuggestFull;
+						navLink.IdRegion = region.IdRegion;
+					}
+				}
+
+				foreach (var navLinkChild in navLink.childs)
+				{
+					if (string.CompareOrdinal(navLinkChild.type, "location") == 0 && !string.IsNullOrWhiteSpace(navLinkChild.seopath))
+					{
+						var childRegion = (await _dxServiceProxyBL.GetRegionsBySeoPathsAsync(
+							new[] { navLinkChild.seopath })).FirstOrDefault();
+						if (childRegion != null)
+						{
+							navLinkChild.locationName = childRegion.SuggestFull;
+							navLinkChild.IdRegion = childRegion.IdRegion;
+						}
+					}
+				}
+			}
+
+			return new JSSerializer().Serialize(navigationLinksArray);
 		}
 
 		public async Task<bool> SaveNavigationAsync(int idAppUser, string currentPages)

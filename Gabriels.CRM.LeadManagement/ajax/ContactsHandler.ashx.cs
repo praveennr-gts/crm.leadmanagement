@@ -457,6 +457,7 @@ namespace LeadManagement.ajax
 						? (await ContactsBL.GetSpamEmailsAsync()).ToList().ConvertAll(e => e.ToLower())
 						: null;
 					var leadOnly = ActionParameters.GetBoolOrNull("leadOnly") ?? false;
+					var parentContactOnly = ActionParameters.GetBoolOrNull("parentContactOnly") ?? false;						
 
 					var contacts = await ContactSearcher.SearchContactsAsync(
 						idAgent: idAgent,
@@ -475,7 +476,8 @@ namespace LeadManagement.ajax
 						syncWithResource: syncWithResource,
 						excludeUnengagedContacts: excludeUnengagedContacts,
 						excludedSpamEmails: excludedSpamEmails,
-						leadOnly: leadOnly);
+						leadOnly: leadOnly,
+						parentContactOnly: parentContactOnly);
 
 					// remove extra info from results page
 					var contactsArray = contacts as Contact[]
