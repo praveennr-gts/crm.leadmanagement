@@ -4,12 +4,14 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_GetContactListings] @IdLead INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_GetContactListings] @IdLead INT
 AS
 BEGIN
 	--08/21/15: Adjust DateCreated with UTC offset for display
 	--11/03/15: CLM-1557 - User ReferrerUrl for PropertyLink for AFH SIR leads
-	
 	SELECT IdLeadRecordAssociation = b.IdLeadRecordAssociation
 		,IdRecord = c.IdRecord
 		,PropertyThumbnail = c.PropertyThumbnail
@@ -24,7 +26,7 @@ BEGIN
 					AND b.RecordType = 3
 					)
 				THEN ISNULL(f.WebsiteName, 'Broker Inquiry - General')
-			ELSE ISNULL(c.Title, '')
+			ELSE ISNULL(NULLIF(c.Title,''),c.IdRecord)
 			END
 		,Channel = ISNULL(c.Channel, '')
 		,PropertyLink = CASE 
@@ -63,8 +65,6 @@ BEGIN
 		,ListingPrice = ISNULL(b.ListingPrice, '')
 		,Address = ISNULL(c.Address, '')
 		,Address1 = ISNULL(B.Address1, '')
-		,SqFeetInterior = ISNULL(b.SqFeetInterior,'')
-		,SqFootAvgCost = ISNULL(b.SqFootAvgCost,'')
 	FROM dbo.[Lead] a
 	INNER JOIN dbo.LeadRecordAssociation b ON a.IdLead = b.IdLead
 	INNER JOIN dbo.RecordLookup c ON b.IdRecord = c.IdRecord
@@ -84,5 +84,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_GetContactListings
+	ON [dbo].[usp_CRM_GetContactListings]
 	TO [crm]
