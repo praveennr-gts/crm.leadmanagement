@@ -4,14 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_GetPropertyWebsiteRequests') IS NOT NULL
-	DROP PROCEDURE usp_Utility_GetPropertyWebsiteRequests
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_GetPropertyWebsiteRequests]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetPropertyWebsiteRequests]
 AS
 BEGIN
-	SELECT Distinct LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1) AS IdWebsite
+	SELECT Distinct CASE WHEN b.IdAccountGroup=680 THEN 680 ELSE LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1) END AS IdWebsite
 		,a.*
 		,b.IdAppUserContext
 		,c.WebsiteUrl
