@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_Listing_CreatePropertyWebsiteRequest] @IdListing VARCHAR(50)
+CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_CreatePropertyWebsiteRequest] @IdListing VARCHAR(50)
 	,@IdAppUser INT
 	,@DomainName VARCHAR(500)
 	,@IdTemplate INT
@@ -20,6 +17,16 @@ BEGIN
 		,@ExistingDomain VARCHAR(500) = NULL
 		,@IdWebsite INT
 		,@MonthExpiration INT
+		,@IdAccountGroup INT
+		
+	SELECT @IdAccountGroup = IdAccountGroup
+	FROM vw_AppUser_AppUserContexts
+	WHERE IdAppUser = @IdAppUser
+
+	IF @IdAccountGroup = 680
+	BEGIN
+		SET @DomainName = ''
+	END
 
 	SET @IdWebsite = (
 			SELECT LEFT(@IdListing, CHARINDEX('-', @IdListing) - 1)
