@@ -23,6 +23,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string CreatePropertyWebsiteCheckoutSession = "CreatePropertyWebsiteCheckoutSession";
 		private const string CreateAgentWebsiteCheckoutSession = "CreateAgentWebsiteCheckoutSession";
 		private const string CreateFullVelocityCheckoutSession = "CreateFullVelocityCheckoutSession";
+		private const string CreateMonthlyPropertyWebsiteCheckoutSession = "CreateMonthlyPropertyWebsiteCheckoutSession";
+		private const string CreateAnnuallyPropertyWebsiteCheckoutSession = "CreateAnnuallyPropertyWebsiteCheckoutSession";
 
 		//[HttpGet("/order/success")]
 		private const string OrderSuccess = "OrderSuccess";
@@ -198,6 +200,104 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					};
 				}
 
+				case CreateMonthlyPropertyWebsiteCheckoutSession:
+				{
+					var idListing = ActionParameters.GetString("idListing") ?? string.Empty;
+					var callbackPage = ActionParameters.GetString("callbackPage") ?? string.Empty;
+					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
+						PaymentType.MonthlyPropertyWebsite);
+					var redirectURL = !string.IsNullOrEmpty(callbackPage) && callbackPage == ViewName.Dashboard
+						? $"https://{hostUrl}/DashboardPage"
+						: $"https://{hostUrl}/ListingDetailPage/{idListing}";					
+
+					var options = new SessionCreateOptions
+					{
+						PaymentMethodTypes = new List<string>
+						{
+							CardPaymentMethodType,
+						},
+						LineItems = new List<SessionLineItemOptions>
+						{
+							new SessionLineItemOptions
+							{
+								Price = settings.StripeSubscriptionMonthlyPropertyWebsitePriceId,
+								// For metered billing, do not pass quantity
+								Quantity = 1,
+							},
+						},
+						Mode = StripeSessionModeSubscription,
+						SuccessUrl =
+							$"{redirectURL}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
+						CancelUrl =
+							$"{redirectURL}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}",
+					};
+
+					var service = new SessionService();
+					var session = await service.CreateAsync(options);
+
+					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, stripePayment.IdPaymentType,
+							idListing, session.Id);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							sessionId = session.Id,
+							stripeKey = stripePublishableApiKey
+						}
+					};
+				}
+
+				case CreateAnnuallyPropertyWebsiteCheckoutSession:
+				{
+					var idListing = ActionParameters.GetString("idListing") ?? string.Empty;
+					var callbackPage = ActionParameters.GetString("callbackPage") ?? string.Empty;
+					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
+						PaymentType.AnnuallyPropertyWebsite);
+					var redirectURL = !string.IsNullOrEmpty(callbackPage) && callbackPage == ViewName.Dashboard
+						? $"https://{hostUrl}/DashboardPage"
+						: $"https://{hostUrl}/ListingDetailPage/{idListing}";					
+
+					var options = new SessionCreateOptions
+					{
+						PaymentMethodTypes = new List<string>
+						{
+							CardPaymentMethodType,
+						},
+						LineItems = new List<SessionLineItemOptions>
+						{
+							new SessionLineItemOptions
+							{
+								Price = settings.StripeSubscriptionAnnuallyPropertyWebsitePriceId,
+								// For metered billing, do not pass quantity
+								Quantity = 1,
+							},
+						},
+						Mode = StripeSessionModeSubscription,
+						SuccessUrl =
+							$"{redirectURL}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
+						CancelUrl =
+							$"{redirectURL}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}",
+					};
+
+					var service = new SessionService();
+					var session = await service.CreateAsync(options);
+
+					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, stripePayment.IdPaymentType,
+								idListing, session.Id);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							sessionId = session.Id,
+							stripeKey = stripePublishableApiKey
+						}
+					};
+				}
+
 				case OrderSuccess:
 				case OrderCancel:
 				{
@@ -244,7 +344,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							subscriptionEndDate);
 
 						var websiteUrl = string.Empty; //"https://www.google.com/";
-						if (!isSubscription && !string.IsNullOrWhiteSpace(paymentLog.IdListing))
+						var isPropertyWebsite = !string.IsNullOrWhiteSpace(paymentLog.IdListing);
+						if (isPropertyWebsite)
 						{
 							var websiteData = await PropertyWebsiteBL.GetPropertyWebsiteAsync(paymentLog.IdListing);
 							websiteUrl = websiteData?.WebsiteUrl ?? string.Empty;
@@ -267,14 +368,14 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								id = sessionId,
 								modalTitle = action == OrderSuccess ? "Payment successful" : "Payment error",
 								buttonText = action == OrderSuccess
-									? (isSubscription ? "Close" : "View Website")
+									? (!isPropertyWebsite ? "Close" : "View Website")
 									: "Retry",
 								link = websiteUrl,
 								subscription = isSubscription,
 								idPaymentType = paymentLog.IdPaymentType
 							},
 							Message = action == OrderSuccess
-								? (isSubscription
+								? (!isPropertyWebsite
 									? (paymentLog.IdPaymentType == 4
 										? "<html><body><h1>Thank you for purchasing Velocity CRM!</h1></body></html>"
 										: "<html><body><h1>Thank you for purchasing Agent Website!</h1></body></html>"
