@@ -150,9 +150,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool
         public SubMenuLinks[] childs { get; set; } = Array.Empty<SubMenuLinks>();
 
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
-        public bool isSortable { get; set; }
-
-        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
         public string locationName { get; set; }
 
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
@@ -175,9 +172,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool
         public bool editable { get; set; }
 
         public SubMenuLinks[] childs { get; set; } = Array.Empty<SubMenuLinks>();
-
-        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
-        public bool isSortable { get; set; }
 
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
         public string locationName { get; set; }
