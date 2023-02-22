@@ -39,7 +39,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			}
 
 			var navigationLinksArray = (await _adminToolBL.GetPremiumAgentWebsiteFromAffinityAsync(
-				adminApiUrl, appUser.CurrentContext.IdAccountGroup, appUser.CurrentContext.IdAgent)).links;
+				adminApiUrl, appUser.CurrentContext.IdAccountGroup, appUser.CurrentContext.IdAgent))?.links;
 			if (navigationLinksArray == null)
 			{
 				return null;
