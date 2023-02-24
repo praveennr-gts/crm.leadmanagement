@@ -89,6 +89,7 @@
     <Content Include="OAuth\OAuth.aspx" />
     <Content Include="Impersonate.aspx" />
     <Content Include="Global.asax" />
+    <Content Include="robots.txt" />
     <Content Include="Scripts\jquery.signalR-2.2.2.js" />
     <Content Include="Scripts\jquery.signalR-2.2.2.min.js" />
     <Content Include="_app_offline.htm" />
