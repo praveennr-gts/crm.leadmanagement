@@ -149,7 +149,9 @@ BEGIN
 	-- Get Basic Details
 	-------------------------------------------------------------------------------------------------------
 	--Assuming that if @IdContact is provided, we'll override parameters with Lead's info
-	IF ISNULL(@IdContact, 0) > 0
+	IF ISNULL(@IdContact, 0) > 0 
+	BEGIN
+    IF @IdAccountGroup <> 434
 	BEGIN
 		SELECT @IdAccountGroup = b.IdAccountGroup
 			,@IdAccount = b.IdAccount
@@ -165,6 +167,22 @@ BEGIN
 		LEFT JOIN ContactPhones cp WITH (NOLOCK) ON b.IdContact = cp.IdContact
 			AND cp.[Primary] = 1
 		WHERE b.IdContact = @IdContact
+	END
+	ELSE IF @IdAccountGroup = 434
+	BEGIN
+		SELECT @IdAccountGroup = b.IdAccountGroup
+			,@IdAccount = b.IdAccount
+			,@IdAgent = ISNULL(b.IdAgent, '')			
+			,@ContactName = ISNULL(b.FirstName, '') + ' ' + ISNULL(b.LastName, '')
+			,@ContactPhone = ISNULL(cp.Phone, '')
+			,@ContactEmail = ISNULL(ce.email, '')
+		FROM  Contact b WITH (NOLOCK) 
+		LEFT JOIN ContactEmails ce WITH (NOLOCK) ON b.IdContact = ce.IdContact
+			AND ce.[Primary] = 1
+		LEFT JOIN ContactPhones cp WITH (NOLOCK) ON b.IdContact = cp.IdContact
+			AND cp.[Primary] = 1
+		WHERE b.IdContact = @IdContact
+	END
 	END
 
 	-----------------------------------------------------------------------------------------
@@ -205,6 +223,10 @@ BEGIN
 				@IdCampaignType = 60
 				AND ISNULL(@IdListing, '') <> ''
 				)
+			OR (
+				@IdCampaignType = 50
+				AND ISNULL(@IdContact, 0) > 0 AND @IdAccountGroup = 434
+				)
 			)
 		AND @ValidDripCampaignCheck = 1
 	BEGIN
@@ -218,6 +240,7 @@ BEGIN
 			,IdAccountGroup
 			,AccountHierarchy
 			,IdAppUserContext
+			,IdContact
 			)
 		SELECT IdCampaignType = @IdCampaignType
 			,NAME = ISNULL('[' + CASE @IdCampaignType
@@ -232,6 +255,7 @@ BEGIN
 			,IdAccountGroup = @IdAccountGroup
 			,dbo.udf_CRM_GetAccountHierarchy(@IdAccountGroup, @IdAccount)
 			,@IdAppUserContext
+			,@IdContact
 		FROM dbo.DripMarketingWorkflow WITH (NOLOCK)
 		WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
 
