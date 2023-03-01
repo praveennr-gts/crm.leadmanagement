@@ -2,7 +2,7 @@
 {
 	public class Section
 	{
-		public int Id { get; set; }
+		public int? Id { get; set; }
 
 		public string Title { get; set; }
 
