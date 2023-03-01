@@ -117,7 +117,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(),
 					It.IsAny<IEnumerable<ContactType>>(), It.IsAny<IEnumerable<ContactType>>(),
 					It.IsAny<IEnumerable<IntValue>>(), It.IsAny<IEnumerable<IntValue>>(),
-					It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<bool?>(), It.IsAny<bool?>(), It.IsAny<IEnumerable<string>>(), It.IsAny<bool>()))
+					It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<bool?>(), It.IsAny<bool?>(), It.IsAny<IEnumerable<string>>(), It.IsAny<bool>(), It.IsAny<bool>()))
 				.Returns(Task.FromResult(Enumerable.Empty<Contact>()));
 
 			var searcher = new ContactDetailsSearcher(applicationUserProvider.Object, contactsBL.Object, contactsSearcher.Object);	
@@ -179,7 +179,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(),
 					It.IsAny<IEnumerable<ContactType>>(), It.IsAny<IEnumerable<ContactType>>(),
 					It.IsAny<IEnumerable<IntValue>>(), It.IsAny<IEnumerable<IntValue>>(),
-					It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<bool?>(), It.IsAny<bool?>(), It.IsAny<IEnumerable<string>>(), It.IsAny<bool>()))
+					It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<bool?>(), It.IsAny<bool?>(), It.IsAny<IEnumerable<string>>(), It.IsAny<bool>(), It.IsAny<bool>()))
 				.Returns(Task.FromResult(Enumerable.Empty<Contact>()));
 
 			var searcher = new LeadsDetailsSearcher(applicationUserProvider.Object, contactsBL.Object, contactsSearcher.Object);
@@ -433,7 +433,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(),
 					It.IsAny<IEnumerable<ContactType>>(), It.IsAny<IEnumerable<ContactType>>(),
 					It.IsAny<IEnumerable<IntValue>>(), It.IsAny<IEnumerable<IntValue>>(),
-					It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<bool?>(), It.IsAny<bool?>(), It.IsAny<IEnumerable<string>>(), It.IsAny<bool>()))
+					It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<bool?>(), It.IsAny<bool?>(), It.IsAny<IEnumerable<string>>(), It.IsAny<bool>(), It.IsAny<bool>()))
 				.Returns(Task.FromResult(Enumerable.Empty<Contact>()));
 
 			var searcher = new CustomerDetailsSearcher(applicationUserProvider.Object, contactsBL.Object, contactsSearcher.Object);

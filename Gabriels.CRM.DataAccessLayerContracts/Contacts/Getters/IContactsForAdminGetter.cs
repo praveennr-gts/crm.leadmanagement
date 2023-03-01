@@ -31,6 +31,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters
 			bool? syncWithResource,
 			bool? excludeUnengagedContacts,
 			IEnumerable<string> excludedSpamEmails,
-			bool leadOnly);
+			bool leadOnly,
+			bool parentContactOnly);
 	}
 }

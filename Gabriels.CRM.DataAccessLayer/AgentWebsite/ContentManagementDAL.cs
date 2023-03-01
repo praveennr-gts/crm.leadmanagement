@@ -94,18 +94,18 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 		}
 
 
-		public async Task<object> GetCustomContentAsync(int idAppUser, int? contentId)
+		public async Task<IEnumerable<CustomContentInfo>> GetCustomContentAsync(int idAppUser, int? contentId)
 		{
 			if (contentId.HasValue)
 			{
-				return await QueryAsync<CustomPageInfo>("usp_CRM_AgentWebsiteNavigation_GetCustomContent", new
+				return await QueryAsync<CustomContentInfo>("usp_CRM_AgentWebsiteNavigation_GetCustomContent", new
 				{
 					IdAppUser = idAppUser,
 					ContentId = contentId
 				});
 			}
 
-			return await QueryAsync<CustomPageInfo>("usp_CRM_AgentWebsiteNavigation_GetCustomContent", new
+			return await QueryAsync<CustomContentInfo>("usp_CRM_AgentWebsiteNavigation_GetCustomContent", new
 			{
 				IdAppUser = idAppUser
 			});

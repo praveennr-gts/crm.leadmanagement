@@ -118,14 +118,20 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<int> SetListingSlideSettingsAsync(int idAppUser, string idListing, string title, int orderNo)
+		public async Task<IEnumerable<int>> SetSlideSettingsAsync(int idAppUser, SlideInfo slideInfo)
 		{
-			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SetListingSlideSettings", new
+			return await QueryAsync<int>("usp_CRM_AgentWebsiteMediaCarousel_SetSlideSettings", new
 			{
 				IdAppUser = idAppUser,
-				IdListing = idListing,
-				Title = title,
-				OrderNo = orderNo
+				slideInfo.IdSlide,
+				slideInfo.IdListing,
+				slideInfo.Title,
+				slideInfo.Active,
+				slideInfo.ClickThroughLink,
+				slideInfo.ImageUrl,
+				slideInfo.VideoUrl,
+				slideInfo.Type,
+				slideInfo.OrderNo
 			});
 		}
 

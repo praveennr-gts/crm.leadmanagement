@@ -23,7 +23,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 		Task<int> SetContentPropertyWidgets(int idAppUser, List<WidgetInfo> widgetsInfo);
 
 
-		Task<object> GetCustomContentAsync(int idAppUser, int? contentId);
+		Task<IEnumerable<CustomContentInfo>> GetCustomContentAsync(int idAppUser, int? contentId);
 
 		Task<int> SaveCustomContentAsync(int idAppUser, List<CustomContentInfo> customContentInfos);
 

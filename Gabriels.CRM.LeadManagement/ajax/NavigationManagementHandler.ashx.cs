@@ -175,7 +175,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 */
 				case GetNavigation:
 				{
-					var currentPages = await NavigationManagementBL.GetNavigationAsync(LeadManagementHelper.AdminAPIUrl, user);
+					var currentPages = await NavigationManagementBL.GetNavigationAsync(
+						LeadManagementHelper.AdminAPIUrl, user);
 
 					return new ProcessActionResult
 					{

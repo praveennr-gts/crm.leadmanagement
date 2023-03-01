@@ -1,7 +1,7 @@
-﻿using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Press = Gabriels.CRM.BusinessLayer.Entities.AgentWebsite.Press;
 using Testimonial = Gabriels.CRM.BusinessLayer.Entities.AgentWebsite.Testimonial;
 
