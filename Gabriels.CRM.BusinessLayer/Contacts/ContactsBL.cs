@@ -1037,6 +1037,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 						{
 							contact.LastActivity = lastActivityData[contact.IdContact].ActivityDescription;
 							contact.Comments = lastActivityData[contact.IdContact].Comments;
+							contact.DaysNoAction = lastActivityData[contact.IdContact].DaysNoAction;
 						}
 					}
 				}
