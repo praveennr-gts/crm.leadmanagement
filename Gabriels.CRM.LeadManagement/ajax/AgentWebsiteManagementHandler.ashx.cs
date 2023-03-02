@@ -61,8 +61,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				/*
 				 * check if payment was already completed:
-				 * - if true, show Publish button;
-				 * - if false, show Purchase button.
+				 * - if true, show Purchase button;
+				 * - if false, show Publish button.
 				 */
 				case IsPurchaseButtonEnabled:
 				{
@@ -70,7 +70,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = response,
+						Data = !response,
 						Message = string.Empty
 					};
 				}
