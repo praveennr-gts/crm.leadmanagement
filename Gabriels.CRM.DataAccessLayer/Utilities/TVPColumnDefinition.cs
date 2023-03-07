@@ -252,12 +252,12 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 		public static List<string> Section { get; } = new List<string>
 		{
 			nameof(SectionInfo.Id),
+			nameof(SectionInfo.Order),
 			nameof(SectionInfo.Title),
 			nameof(SectionInfo.Key),
 			nameof(SectionInfo.PreviewImage),
 			nameof(SectionInfo.IsPlaceholder),
 			nameof(SectionInfo.FixedSection),
-			nameof(SectionInfo.Order),
 			nameof(SectionInfo.OriginalOrder),
 			nameof(SectionInfo.Enabled)
 		};
@@ -274,8 +274,8 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 		public static List<string> Widget { get; } = new List<string>
 		{
 			nameof(WidgetInfo.Id),
-			nameof(WidgetInfo.WidgetTitle),
 			nameof(WidgetInfo.Title),
+			nameof(WidgetInfo.WidgetTitle),
 			nameof(WidgetInfo.Rows)
 		};
 
