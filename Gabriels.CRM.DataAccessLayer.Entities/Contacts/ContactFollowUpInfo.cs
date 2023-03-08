@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 {
@@ -19,5 +20,11 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public string Email { get; set; }
 
 		public string Phone { get; set; }
+
+		public int DaysNoAction { get; set; }
+
+		public string ContactStatus { get; set; }
+
+		public IEnumerable<string> Types { get; set; }
 	}
 }

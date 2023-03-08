@@ -31,5 +31,7 @@
 		public bool? HasEmailPreviewData { get; set; }
 
 		public bool? AllowsReply { get; set; }
+
+		public int DaysNoAction { get; set; }
 	}
 }

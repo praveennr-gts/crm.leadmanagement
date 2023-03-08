@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetCampaigns] @IdAppUserContext INT
+CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_GetCampaigns] @IdAppUserContext INT
 	,@IdCampaignType INT = 10
 	,@RecordsFrom INT = 0
 	,@RecordsTo INT = NULL
@@ -142,11 +142,13 @@ BEGIN
 					AND a.Idaccountgroup = @IdAccountGroup
 					AND a.Active = 1
 					AND b.IdAccount = @IdAccount
+					AND  ISNULL(a.IsDeleted,0)=0
 					)
 				OR (
 					@IdAccountGroup <> 10
 					AND a.Idaccountgroup = @IdAccountGroup
 					AND a.Active = 1
+					AND  ISNULL(a.IsDeleted,0)=0
 					)
 				)
 
@@ -401,6 +403,7 @@ BEGIN
 			AND ct.IdAccountGroup = @IdAccountGroup
 			---AND ct.IdContactStatus > 0  
 			AND a.IdCampaignType = @IdCampaignType
+			AND ISNULL(a.IsDeleted,0)=0
 		ORDER BY a.DateCreated DESC
 	END
 
@@ -667,6 +670,36 @@ BEGIN
 			,IdDripMarketingWorkflow
 			,MaxSequence
 		FROM #CampaignReciptientemail
+		
+		CREATE TABLE #CampaignLead (
+			IdCampaign INT
+			,IdLead INT
+			,IdContact INT
+			)
+
+		INSERT INTO #CampaignLead (
+			IdCampaign
+			,IdLead
+			,IdContact
+			)
+		SELECT a.IdCampaign
+			,b.IdLead
+			,b.IdContact
+		FROM Campaign a
+		INNER JOIN Lead b ON a.IdLead = b.IdLead
+		WHERE a.Active = 'Y'
+			AND a.IdCampaignType = 50
+
+		UNION
+
+		SELECT a.IdCampaign
+			,ISNULL(b.IdLead, 0)
+			,a.IdContact
+		FROM Campaign a
+		LEFT JOIN lead b ON a.IdContact = b.IdContact
+		LEFT JOIN contact c ON a.IdContact = c.IdContact
+		WHERE a.Active = 'Y'
+			AND a.IdCampaignType = 50
 
 		SELECT IdCampaign = a.IdCampaign
 			,CampaignName = a.Name
@@ -685,7 +718,7 @@ BEGIN
 			,Active = a.Active
 			,CreatorName = ISNULL(AUP.FirstName + ' ' + AUP.LastName, '')
 		FROM dbo.Campaign a
-		INNER JOIN dbo.Lead b ON a.IdLead = b.IdLead
+		INNER JOIN #CampaignLead b ON a.IdCampaign = b.IdCampaign
 		INNER JOIN dbo.Contact c ON b.IdContact = c.IdContact
 		INNER JOIN dbo.Campaign_DripMarketing g ON a.IdCampaign = g.IdCampaign
 		INNER JOIN dbo.DripMarketingWorkflow h ON g.IdDripMarketingWorkflow = h.IdDripMarketingWorkflow
@@ -718,5 +751,5 @@ END
 GO
 
 GRANT EXEC
-	ON [usp_CRM_GetCampaigns]
-	TO CRM
+	ON [dbo].[usp_CRM_GetCampaigns]
+	TO [crm]

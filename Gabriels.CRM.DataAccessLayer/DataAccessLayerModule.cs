@@ -237,6 +237,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<NavigationManagementDAL>().As<INavigationManagementDAL>();
 			builder.RegisterType<StyleManagementDAL>().As<IStyleManagementDAL>();
 			builder.RegisterType<ContentManagementDAL>().As<IContentManagementDAL>();
+			builder.RegisterType<AgentWebsiteManagementDAL>().As<IAgentWebsiteManagementDAL>();
 		}
 	}
 }

@@ -2,7 +2,7 @@
 {
 	public class Widget
 	{
-		public int Id { get; set; }
+		public int? Id { get; set; }
 
 		public string WidgetTitle { get; set; }
 

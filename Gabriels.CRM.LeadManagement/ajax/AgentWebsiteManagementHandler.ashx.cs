@@ -23,7 +23,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 	{
 		private const string IsPublishButtonEnabled = "isPublishButtonEnabled";
 		private const string IsPurchaseButtonEnabled = "isPurchaseButtonEnabled";
-		private const string PurchaseButtonWasPushed = "purchaseButtonWasPushed";
+		private const string PublishButtonWasPushed = "publishButtonWasPushed";
 		private const string CreateAgentWebsiteCheckoutSession = "CreateAgentWebsiteCheckoutSession";
 		private const string PaymentSuccessful = "paymentSuccessful";
 		private const string PaymentFailed = "paymentFailed";
@@ -61,8 +61,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				/*
 				 * check if payment was already completed:
-				 * - if true, show Publish button;
-				 * - if false, show Purchase button.
+				 * - if true, show Purchase button;
+				 * - if false, show Publish button.
 				 */
 				case IsPurchaseButtonEnabled:
 				{
@@ -70,12 +70,12 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = response,
+						Data = !response,
 						Message = string.Empty
 					};
 				}
 
-				case PurchaseButtonWasPushed:
+				case PublishButtonWasPushed:
 				{
 					var response = await AgentWebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity(currentUser.IdAppUser);
 					return new ProcessActionResult
