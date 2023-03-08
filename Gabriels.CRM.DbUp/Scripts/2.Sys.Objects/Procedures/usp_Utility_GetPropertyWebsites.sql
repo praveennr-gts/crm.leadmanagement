@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetPropertyWebsites] @IdWebsite INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_Utility_GetPropertyWebsites] @IdWebsite INT
 	,@LastRunTime DATETIME = NULL
 AS
 BEGIN
@@ -128,11 +131,12 @@ BEGIN
 	SELECT a.*
 		,b.PropertyDetails
 		,b.HomeScreenVideo AS HomeScreenVideo
+		,b.PropertyDetails_Override AS PropertyDetails_Override
 	FROM #Active_Inactive_PropertyWebsites a
 	LEFT JOIN PropertyWebsiteEdits b ON a.IdPropertyWebsite = b.IdPropertyWebsite
 END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_Utility_GetPropertyWebsites
+	ON [dbo].[usp_Utility_GetPropertyWebsites]
 	TO [crm]
