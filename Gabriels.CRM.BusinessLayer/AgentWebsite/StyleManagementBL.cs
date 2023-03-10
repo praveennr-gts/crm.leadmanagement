@@ -20,8 +20,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		public StyleManagementBL(IStyleManagementDAL styleManagementDAL)
 		{
 			_styleManagementDAL = styleManagementDAL;
-			FontOptions = new[]
-				{ "Arial", "Montserrat", "Open Sans", "Roboto", "Tahoma", "Times New Roman", "Verdana" };
+			FontOptions = new[] { "Arial", "Montserrat", "Open Sans", "Roboto", "Tahoma", "Times New Roman", "Verdana" };
 		}
 
 		public string[] GetFontOptions()
