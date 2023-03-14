@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 {
@@ -8,7 +9,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 
 		Task<string> GetColorSet(int idAppUser);
 
-		Task<int> SetColorSet(int idAppUser, string colorSet);
+		Task<int> SetColorSet(int idAppUser, string colorSet, ColorSetInfo colorSetLabels);
 
 		Task<string> GetFonts(int idAppUser);
 
