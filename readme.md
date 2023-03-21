@@ -17,6 +17,6 @@ https://www.screencast.com/t/GnSIo1812Jg
 127.0.0.1     local.xcelerate.crm.gabriels.net
 
 ### Running
-- In order to run the application in debug mode, you need to open visual studio in "administrator" mode and hit F5
-    
+- In order to run the application in debug mode, you need to open visual studio in "Administrator" mode and hit F5.
+- 
     
