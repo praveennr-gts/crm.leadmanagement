@@ -5,6 +5,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_PushEmailQueue]
+@IdClient INT = 0,
 @DripContactsTVP DripContactsTVP READONLY
 AS
 BEGIN
@@ -34,7 +35,16 @@ BEGIN
 		,@MaxIdContact INT
 		,@IsEmailSESVerfied BIT
 		,@AgentName VARCHAR(100)
-		,@IdClient INT = 0
+
+		--Insert into pushtrace(idcampaign,body)
+		--select idcampaign,body
+		--FROM @DripContactsTVP
+
+--	INSERT INTO TraceEmailQueue([IdContact],[IdCampaign],[ActivityComments],[ReplyToAddress],[ToAddress],[CCAddress],[BCCAddress],[IdRecords],[FromAddress],[Subject],[Body],
+--[BodyText],[MassEmail],[IdAgent],[IdDripEmail],[IdAccountGroup],[IdAccount],[AccountName],[IdWebsite],[PublicAccessToken],[ValidationGuid],[IsEmailSESVerfied])
+--SELECT [IdContact],[IdCampaign],[ActivityComments],[ReplyToAddress],[ToAddress],[CCAddress],[BCCAddress],[IdRecords],[FromAddress],[Subject],[Body],
+--[BodyText],[MassEmail],[IdAgent],[IdDripEmail],[IdAccountGroup],[IdAccount],[AccountName],[IdWebsite],[PublicAccessToken],[ValidationGuid],[IsEmailSESVerfied]
+--FROM @DripContactsTVP
 
 	Select	@MinIdContact = MIN(IdContact),
 			@MaxIdContact = MAX(IdContact)
@@ -46,9 +56,6 @@ BEGIN
 
 	WHILE @MinIdContact <= @MaxIdContact
 	Begin
-
-		BEGIN TRY
-			BEGIN TRANSACTION
 
 	SELECT @IdContact = IdContact
 	,@IdCampaign = IdCampaign
@@ -72,7 +79,6 @@ BEGIN
 	,@IdWebsite = IdWebsite
 	,@PublicAccessToken = PublicAccessToken
 	,@IsEmailSESVerfied = ISNULL(IsEmailSESVerfied,0)
-	,@IdClient = ISNULL(IdClient,0)
 	FROM @DripContactsTVP
 	WHERE IdContact = @MinIdContact
 
@@ -474,8 +480,20 @@ BEGIN
 				ELSE IF (@IdWebsite = 680)
 				BEGIN
 						SET @UnSubscribeLink = @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '&emailaddress=' + @ToAddress
-						SET @Body = REPLACE(@Body, '{{@UnSubscribeLink}}', @UnSubscribeLink)
-						SET @BodyText = REPLACE(@BodyText, '{{@UnSubscribeLink}}', @UnSubscribeLink)
+						SET @Body = REPLACE(@Body, '{UnSubscribeLink}', @UnSubscribeLink)
+						SET @BodyText = REPLACE(@BodyText, '{UnSubscribeLink}', @UnSubscribeLink)
+				END
+				ELSE IF (@IdWebsite = 704)
+				BEGIN
+						SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666">' + ISNULL(@AccountName,'') + ' respect your privacy. To opt-out of this mailing, <br />please click here: ' + '<a target="_blank" href="' + @ServiceUrl + 
+						'/unsubscribe?verificationcode=' + @ValidationGuid + '&emailaddress=' + @ToAddress + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
+						,@UnsubscribeText = ISNULL(@AccountName,'') + ' respect your privacy. To opt-out of this mailing, 
+														please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '&emailaddress=' + @ToAddress
+					FROM vw_Admin_Accounts a WITH (NOLOCK)
+					LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
+						AND a.IdAccountGroup = b.IdAccountGroup
+					WHERE a.IdAccount = @IdAccount
+						AND a.IdAccountGroup = @IdAccountGroup
 				END
 				ELSE --Allow unsubscribe if email is GTS hosted -- Remove GTS footer if not Unlimited SIR
 					SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> on behalf of ' + ISNULL(a.AccountName, '') + ' located at ' + ISNULL(b.AccountAddress1, '') + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + ISNULL(b.AccountAddressCity, '') + ', ' + ISNULL(b.AccountAddressState, '') + ' ' + ISNULL(b.AccountAddressZip, '') + '.<br>' + ISNULL(@AccountName,'') + ' respect your privacy. To opt-out of this mailing, <br />please click here: ' + '<a target="_blank" href="' + @ServiceUrl + 
@@ -489,7 +507,7 @@ BEGIN
 						AND a.IdAccountGroup = @IdAccountGroup
 			END
 
-			SET @TrackOpen = '<img alt="tracking pixel" onerror="this.onerror = null; this.src = ''data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7''" src="' + @ServiceUrl + '/tracking?action=open&verificationcode=' + @ValidationGuid + '" style="width: 1px; height: 1px;" />'
+			SET @TrackOpen = '<img alt="" onerror="this.onerror = null; this.src = ''data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7''" src="' + @ServiceUrl + '/tracking?action=open&verificationcode=' + @ValidationGuid + '" style="width: 1px; height: 1px;" />'
 			SET @TrackOpenText = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' + @ServiceUrl + '/tracking?action=open&verificationcode=' + @ValidationGuid
 			SET @TrackClick = CASE 
 					WHEN @IdAccountGroup = 10
@@ -561,33 +579,7 @@ BEGIN
 		')'
 
 		EXEC sp_executesql @Query
-
-		UPDATE [DripContactsImport] WITH(rowlock)
-		SET ProcessStatus = 1
-		WHERE Idcontact = @IdContact
-		AND IdCampaign = @IdCampaign
-
-		COMMIT TRANSACTION
 	END
-
-	END TRY
-
-	BEGIN CATCH
-
-		ROLLBACK TRANSACTION
-
-		DECLARE @ErrorMsg NVARCHAR(MAX) = Error_Message()
-
-		UPDATE [DripContactsImport] WITH(rowlock)
-		SET ProcessStatus = -1
-		WHERE Idcontact = @IdContact
-		AND IdCampaign = @IdCampaign
-
-		INSERT INTO [DripEmail_FailedLog]([IdContact],[IdCampaign],[ErrorMessage],[DateCreated])
-		SELECT @IdContact,@IdCampaign,@ErrorMsg,GETDATE()
-
-	END CATCH
-
 
 	SELECT @IdContact = NULL
 	,@IdCampaign = 0
@@ -618,10 +610,8 @@ BEGIN
 	FROM @DripContactsTVP
 	WHERE IdContact > @MinIdContact
 
-	END		
-
+	END
 END
-
 GO
 
 GRANT EXEC
