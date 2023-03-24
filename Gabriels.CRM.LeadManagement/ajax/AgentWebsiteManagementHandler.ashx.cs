@@ -144,9 +144,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					try
 					{
 						var stripeSession = await sessionService.GetAsync(sessionId);
-						var paymentLog = await ConfigurationBL.GetPaymentLogEntryAsync(sessionId);
+						var paymentLogs = await ConfigurationBL.GetPaymentLogEntryAsync(sessionId);
 
-						if (paymentLog == null)
+						if (paymentLogs == null)
 						{
 							ExceptionLogger.LogException(new CRMException($"The Stripe session id {sessionId} is not valid."));
 							return new ProcessActionResult()
@@ -169,10 +169,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							stripeSession.PaymentMethodTypes?.FirstOrDefault(),
 							subscriptionEndDate);
 
-						var websiteUrl = string.Empty; //"https://www.google.com/";
-						if (!isSubscription && !string.IsNullOrWhiteSpace(paymentLog.IdListing))
+						var websiteUrl = string.Empty; 
+						if (!isSubscription && !string.IsNullOrWhiteSpace(paymentLogs.FirstOrDefault().IdListing))
 						{
-							var websiteData = await PropertyWebsiteBL.GetPropertyWebsiteAsync(paymentLog.IdListing);
+							var websiteData = await PropertyWebsiteBL.GetPropertyWebsiteAsync(paymentLogs.FirstOrDefault().IdListing);
 							websiteUrl = websiteData?.WebsiteUrl ?? string.Empty;
 						}
 
@@ -198,7 +198,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								buttonText = action == PaymentSuccessful ? "Close" : "Retry",
 								websiteUrl,
 								isSubscription,
-								idPaymentType = paymentLog.IdPaymentType,
+								idPaymentType = paymentLogs.FirstOrDefault().IdPaymentType,
 								websiteWasMarkedToBeSyncedToAffinity
 							},
 							Message = action == PaymentSuccessful

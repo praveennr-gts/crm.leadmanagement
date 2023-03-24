@@ -486,10 +486,10 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return await _configurationDAL.AddPaymentLogEntryAsync(idAppUser, idPaymentType, idListing, stripeSessionId);
 		}
 
-		public async Task<PaymentLog> GetPaymentLogEntryAsync(string stripeSessionId)
+		public async Task<IEnumerable<PaymentLog>> GetPaymentLogEntryAsync(string stripeSessionId)
 		{
 			var result = await _configurationDAL.GetPaymentLogEntryAsync(stripeSessionId);
-			return Mapper.Map<PaymentLog>(result);
+			return Mapper.Map<IEnumerable<PaymentLog>>(result);
 		}
 
 		public async Task<PaymentLog> GetSubscriptionByIdAsync(string subscriptionId)

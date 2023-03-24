@@ -269,9 +269,9 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			});
 		}
 
-		public async Task<PaymentLogInfo> GetPaymentLogEntryAsync(string stripeSessionId)
+		public async Task<IEnumerable<PaymentLogInfo>> GetPaymentLogEntryAsync(string stripeSessionId)
 		{
-			return await QueryFirstOrDefaultAsync<PaymentLogInfo>("usp_CRM_GetPaymentLogByStripeSessionId ", new
+			return await QueryAsync<PaymentLogInfo>("usp_CRM_GetPaymentLogByStripeSessionId ", new
 			{
 				StripeSessionId = stripeSessionId
 			});

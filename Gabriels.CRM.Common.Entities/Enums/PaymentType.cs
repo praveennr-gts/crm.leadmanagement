@@ -7,6 +7,8 @@
 		PropertyWebsite = 3,
 		FullVelocity = 4,
 		MonthlyPropertyWebsite = 5,
-		AnnuallyPropertyWebsite = 6
+		AnnualPropertyWebsite = 6,
+		CustomDomain = 7,
+		SSLCertificate = 8,
 	}
 }
