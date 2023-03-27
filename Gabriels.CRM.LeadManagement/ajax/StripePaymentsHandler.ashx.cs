@@ -673,17 +673,18 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			if (!isSubscription || string.IsNullOrWhiteSpace(stripeSession.SubscriptionId))
 			{
 				return null;
-			}			
+			}
+
+			var service = new SubscriptionService();
+			var subscription = await service.GetAsync(stripeSession.SubscriptionId);
 
 			var options = new SubscriptionUpdateOptions
-			{				
-				CancelAt = stripeSession.Subscription?.CurrentPeriodEnd.AddYears(1),
+			{
+				CancelAt = subscription?.CurrentPeriodEnd.AddYears(1),
 			};
-			var service = new SubscriptionService();
-			var subscription = await service.UpdateAsync(
-			  stripeSession.SubscriptionId,
-			  options);
-			return subscription?.CurrentPeriodEnd; 
-		}		
+
+			subscription = await service.UpdateAsync(stripeSession.SubscriptionId, options);
+			return subscription?.CurrentPeriodEnd;
+		}
 	}
 }
