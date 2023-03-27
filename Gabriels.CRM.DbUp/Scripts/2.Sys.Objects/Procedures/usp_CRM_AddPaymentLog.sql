@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 
@@ -21,6 +22,7 @@ BEGIN
 			SELECT TOP 1 1
 			FROM Payments_Logs
 			WHERE StripeSessionId = @StripeSessionId
+			AND IdPaymentType = @IdPaymentType
 			)
 		AND NOT EXISTS (
 				SELECT TOP 1 1
@@ -31,7 +33,8 @@ BEGIN
 					AND a.IdPaymentType = @IdPaymentType
 					AND b.PaymentType IN (
 						'AgentWebsite'
-						,'FullVelocity')
+						,'FullVelocity'
+						)
 					AND (PaymentStatus = 'paid'
 						OR (PaymentStatus = 'canceled'
 							AND SubscriptionEndDate > GETDATE()))
