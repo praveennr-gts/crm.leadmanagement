@@ -160,19 +160,45 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						var isSubscription = !string.IsNullOrWhiteSpace(stripeSession.Mode) && stripeSession.Mode == "subscription";
 						var subscriptionEndDate = await GetSubscriptionEndDate(isSubscription, stripeSession);
 
+						int paymentType = 0;
+						if (paymentLogs.Any(x => x.IdPaymentType == (int)PaymentType.FullVelocity))
+						{
+							paymentType = (int)PaymentType.FullVelocity;
+						}
+						else if (paymentLogs.Any(x => x.IdPaymentType == (int)PaymentType.AgentWebsite))
+						{
+							paymentType = (int)PaymentType.AgentWebsite;
+						}
+						else if (paymentLogs.Any(x => x.IdPaymentType == (int)PaymentType.PropertyWebsite))
+						{
+							paymentType = (int)PaymentType.PropertyWebsite;
+						}
+						else if (paymentLogs.Any(x => x.IdPaymentType == (int)PaymentType.MonthlyPropertyWebsite))
+						{
+							paymentType = (int)PaymentType.MonthlyPropertyWebsite;
+						}
+						else if (paymentLogs.Any(x => x.IdPaymentType == (int)PaymentType.AnnualPropertyWebsite))
+						{
+							paymentType = (int)PaymentType.AnnualPropertyWebsite;							
+						}
+
 						// session.PaymentIntent.Status - is null for subscription
 						await ConfigurationBL.UpdatePaymentLogEntryAsync(sessionId,
-							stripeSession.PaymentIntent?.Invoice?.Id, // is null for subscription
-							stripeSession.PaymentIntent?.Invoice?.Status, //is null for subscription
-							stripeSession.SubscriptionId,
-							stripeSession.PaymentStatus,
-							stripeSession.PaymentMethodTypes?.FirstOrDefault(),
-							subscriptionEndDate);
+						stripeSession.PaymentIntent?.Invoice?.Id, // is null for subscription
+						stripeSession.PaymentIntent?.Invoice?.Status, //is null for subscription
+						stripeSession.SubscriptionId,
+						stripeSession.PaymentStatus,
+						stripeSession.PaymentMethodTypes?.FirstOrDefault(),
+						subscriptionEndDate);
 
-						var websiteUrl = string.Empty; 
-						if (!isSubscription && !string.IsNullOrWhiteSpace(paymentLogs.FirstOrDefault().IdListing))
+						var websiteUrl = string.Empty;
+						var idListing = paymentLogs.Where(x => x.IdPaymentType == (int)PaymentType.PropertyWebsite
+														|| x.IdPaymentType == (int)PaymentType.MonthlyPropertyWebsite
+														|| x.IdPaymentType == (int)PaymentType.AnnualPropertyWebsite).FirstOrDefault()?.IdListing;
+						var isPropertyWebsite = !string.IsNullOrWhiteSpace(idListing);
+						if (isPropertyWebsite)
 						{
-							var websiteData = await PropertyWebsiteBL.GetPropertyWebsiteAsync(paymentLogs.FirstOrDefault().IdListing);
+							var websiteData = await PropertyWebsiteBL.GetPropertyWebsiteAsync(idListing);
 							websiteUrl = websiteData?.WebsiteUrl ?? string.Empty;
 						}
 
@@ -198,7 +224,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								buttonText = action == PaymentSuccessful ? "Close" : "Retry",
 								websiteUrl,
 								isSubscription,
-								idPaymentType = paymentLogs.FirstOrDefault().IdPaymentType,
+								idPaymentType = paymentType,
 								websiteWasMarkedToBeSyncedToAffinity
 							},
 							Message = action == PaymentSuccessful
