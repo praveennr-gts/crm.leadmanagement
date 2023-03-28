@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_PushEmailQueue] @ContactsTVP ContactsTVP READONLY
+CREATE
+	OR
+
+ALTER  PROCEDURE [dbo].[usp_Utility_PushEmailQueue] @ContactsTVP ContactsTVP READONLY
 	,@IdCampaign INT = 0
 	,@IdRecords VARCHAR(MAX) = ''
 	,@IdAgent VARCHAR(50) = ''
@@ -330,10 +333,10 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 					IF @IdWebsite = 258
 					BEGIN
 						SET @FooterCode = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important; "><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr>  
-							<td style="color:#737373; font-size: 6pt; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;">&copy;' + @RomanYear + ' Sotheby’s International Realty and the Sotheby’s International Realty logo are registered (or unr
+							<td style="color:#737373; font-size: 6pt; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;">&copy;' + @RomanYear + ' Sothebyâ€™s International Realty and the Sothebyâ€™s International Realty logo are registered (or unr
 							egistered) service marks used with permission. Each Office Is Independently Owned And Operated. Equal Housing Opportunity.  
 							</tr></tbody></table></div>'
-						SET @FooterCodeText = '©' + @RomanYear + ' Sotheby’s International Realty and the Sotheby’s International Realty logo are registered (or unregistered) service marks used with permission. Each Office Is Independently Owned And Operated. Equal Housing Opportunity.'
+						SET @FooterCodeText = 'Â©' + @RomanYear + ' Sothebyâ€™s International Realty and the Sothebyâ€™s International Realty logo are registered (or unregistered) service marks used with permission. Each Office Is Independently Owned And Operated. Equal Housing Opportunity.'
 						SET @FooterChange = 'Y'
 					END
 
@@ -679,6 +682,13 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 			--	FROM Campaign_Leads_185113
 			
 		END
+		ELSE IF @IdAccountGroup = 756
+		BEGIN
+			INSERT INTO #AgentDetails (AgentEmail)
+			SELECT Email
+			FROM Configuration_InternalRecipients
+			WHERE IdWebsite = 756
+		END
 		ELSE
 		BEGIN
 			IF @Name NOT LIKE '%test%'
@@ -755,5 +765,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_Utility_PushEmailQueue
+	ON [dbo].[usp_Utility_PushEmailQueue]
 	TO [crm]

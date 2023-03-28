@@ -4,11 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_GetEmailTemplate_ListingSearch') IS NOT NULL
-	DROP PROCEDURE usp_Utility_GetEmailTemplate_ListingSearch
-GO
+CREATE
+	OR
 
-CREATE PROCEDURE [dbo].[usp_Utility_GetEmailTemplate_ListingSearch]
+ALTER PROCEDURE [dbo].[usp_Utility_GetEmailTemplate_ListingSearch]
 AS
 BEGIN
 	--08/31/15: Adjust dates with UTC offset for display 
@@ -64,6 +63,19 @@ BEGIN
 			,57029
 			,60411
 			,60412
+			,62240
+			,62354
+			,65785
+			,66010
+			,66183
+			,66247
+			,52433
+			,62240
+			,71874
+			,78648
+			,78676
+			,78677
+			,80265
 			) -- For Default,Soleil,Unlimited,Lenihan SIR,HG Christie,Lenihan SIR,Artisan SIR,Peace SIR,TTR SIR, GGSIR,DE 
 
 	INSERT INTO #TMP_ListingAlertTemplates
@@ -133,5 +145,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_Utility_GetEmailTemplate_ListingSearch
+	ON [dbo].[usp_Utility_GetEmailTemplate_ListingSearch]
 	TO [crm]
