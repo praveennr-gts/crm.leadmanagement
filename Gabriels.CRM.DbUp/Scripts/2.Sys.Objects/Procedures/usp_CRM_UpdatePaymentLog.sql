@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 
@@ -24,31 +25,48 @@ BEGIN
 
 	SELECT @IdAppUser = IdAppUser
 	FROM Payments_Logs
-	WHERE StripeSessionId = @StripeSessionId
-
+	WHERE StripeSessionId = @StripeSessionId	
 
 	IF EXISTS(SELECT TOP 1 1 FROM Payments_Logs WHERE IdAppUser = @IdAppUser AND IdPaymentType = 4 AND SubscriptionEndDate > GETDATE())
 	SET @HasFullVelocitySubscription = 1
 
-	UPDATE Payments_Logs
-	SET InvoiceId = ISNULL(@InvoiceId, InvoiceId)
-		,InvoiceStatus = ISNULL(@InvoiceStatus, InvoiceStatus)
-		,SubscriptionId = ISNULL(@SubscriptionId, SubscriptionId)
-		,PaymentStatus = ISNULL(@PaymentStatus, PaymentStatus)
-		,AdditionalInfo = ISNULL(@AdditionalInfo, AdditionalInfo)
-		,DateUpdated = GETDATE()
-		,SubscriptionEndDate = ISNULL(@SubscriptionEndDate, SubscriptionEndDate)
-	WHERE StripeSessionId = @StripeSessionId
-
-	SELECT @IdListing = ISNULL(IdListing, '')
-	FROM Payments_Logs
-	WHERE StripeSessionId = @StripeSessionId
+	UPDATE p
+	SET p.InvoiceId = ISNULL(@InvoiceId, p.InvoiceId)
+		,p.InvoiceStatus = ISNULL(@InvoiceStatus, p.InvoiceStatus)
+		,p.SubscriptionId = CASE 
+			WHEN PaymentType IN (
+					'AgentWebsite'
+					,'FullVelocity'
+					,'MonthlyPropertyWebsite'
+					,'AnnualPropertyWebsite'
+					)
+				THEN ISNULL(@SubscriptionId, p.SubscriptionId)
+			ELSE NULL
+			END
+		,p.PaymentStatus = ISNULL(@PaymentStatus, p.PaymentStatus)
+		,p.AdditionalInfo = ISNULL(@AdditionalInfo, p.AdditionalInfo)
+		,p.DateUpdated = GETDATE()
+		,p.SubscriptionEndDate = CASE 
+			WHEN PaymentType IN (
+					'AgentWebsite'
+					,'FullVelocity'
+					,'MonthlyPropertyWebsite'
+					,'AnnualPropertyWebsite'
+					)
+				THEN ISNULL(@SubscriptionEndDate, p.SubscriptionEndDate)
+			ELSE NULL
+			END
+	FROM Payments_Logs p
+	INNER JOIN Configuration_PaymentTypes c ON c.IdPaymentType = p.IdPaymentType
+	WHERE p.StripeSessionId = @StripeSessionId
+	
 
 	IF @PaymentStatus = 'paid'
 	BEGIN
 		SELECT @IdAppUser = IdAppUser
 			,@IdRole = b.IdRole
 			,@IdPaymentType = b.IdPaymentType
+			,@IdListing = ISNULL(IdListing, '')
 		FROM Payments_Logs a
 		INNER JOIN Configuration_PaymentTypes b ON a.IdPaymentType = b.IdPaymentType
 		WHERE StripeSessionId = @StripeSessionId
@@ -167,6 +185,40 @@ BEGIN
 					,@NotificationData = @IdListing
 			END
 		END
+
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM Payments_Logs p
+				INNER JOIN Configuration_PaymentTypes c ON c.IdPaymentType = p.IdPaymentType
+				WHERE p.StripeSessionId = @StripeSessionId
+					AND ISNULL(p.IdListing,'')  <> ''
+					AND c.PaymentType IN (
+						'MonthlyPropertyWebsite'
+						,'AnnualPropertyWebsite'
+						)
+				)
+	   
+		BEGIN
+			DECLARE @PropertyWebsiteCnt INT = 0
+
+			SELECT @PropertyWebsiteCnt = COUNT(*)
+			FROM Payments_Logs
+			WHERE IdAppUser = @IdAppUser
+				AND ISNULL(IdListing, '') <> ''
+				
+			IF @PropertyWebsiteCnt <= 3
+			BEGIN
+				SELECT @IdNotificationType = IdNotificationType
+				FROM NotificationType
+				WHERE [Description] = 'Post Purchase Welcome Email - Property Website Notification'
+
+				EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdNotificationType
+					,@Comments = 'Post Purchase Welcome Email - Property Website Notification'
+					,@IdAppUserContext = @IdAppUserContext
+					,@NotificationData = @IdListing
+			END
+		END
+		
 	END
 END
 GO
