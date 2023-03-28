@@ -7,7 +7,9 @@ GO
 CREATE
 	OR
 
-ALTER PROCEDURE [dbo].[usp_Utility_GetPropertyWebsites] @IdWebsite INT
+ALTER
+
+ PROCEDURE [dbo].[usp_Utility_GetPropertyWebsites] @IdWebsite INT
 	,@LastRunTime DATETIME = NULL
 AS
 BEGIN
@@ -52,11 +54,11 @@ BEGIN
 		,DateAddedInitialDedicatedDomain
 		,@LogDate
 	FROM Listing_PropertyWebsite a
-	INNER JOIN Cache_ParentAccounts b ON CASE WHEN @IdWebsite=680 THEN @IdWebsite ELSE LEFT(IdListing, charindex('-', idlisting) - 1) END = b.ClientIdWebSite
+	INNER JOIN Cache_ParentAccounts b  
+	ON a.IdWebsite= b.ClientIdWebSite
 	WHERE b.IdWebsite = @IdWebsite
 		AND ProcessStatus = 1
 		AND CONVERT(VARCHAR(10), DateExpired, 121) = DATEADD(day, - 1, CAST(GETDATE() AS DATE))
-		AND 1 = CASE WHEN ((@IdWebsite=680 AND IdListing NOT LIKE '%-%') OR (@IdWebsite <> 680 AND IdListing LIKE '%-%')) THEN 1 ELSE 0 END
 		AND NOT EXISTS (
 			SELECT *
 			FROM Expired_Listing_PropertyWebsite
@@ -76,7 +78,8 @@ BEGIN
 			,AC.IdAppUserContext
 			,a.IdPropertyWebsite
 		FROM Listing_PropertyWebsite a
-		INNER JOIN Cache_ParentAccounts b ON CASE WHEN @IdWebsite=680 THEN @IdWebsite ELSE LEFT(IdListing, charindex('-', idlisting) - 1) END = b.ClientIdWebSite
+		INNER JOIN Cache_ParentAccounts b
+		ON a.IdWebsite = b.ClientIdWebSite
 		INNER JOIN (
 			SELECT IdPropertyWebsite
 				,IdAppUser
@@ -99,7 +102,6 @@ BEGIN
 				OR PWE.DateCreated > cast(@LastRunTime AS DATETIME)
 				OR PWE.DateModified > cast(@LastRunTime AS DATETIME)
 				)
-			AND 1 = CASE WHEN ((@IdWebsite=680 AND IdListing NOT LIKE '%-%') OR (@IdWebsite <> 680 AND IdListing LIKE '%-%')) THEN 1 ELSE 0 END
 		
 		UNION
 		

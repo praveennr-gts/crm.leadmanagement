@@ -1,0 +1,22 @@
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'Listing_PropertyWebsite'
+			AND COLUMN_NAME = 'IdWebsite'
+		)
+BEGIN
+	ALTER TABLE Listing_PropertyWebsite ADD IdWebsite INT
+END
+GO
+
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'PropertyWebsiteRequest'
+			AND COLUMN_NAME = 'IdWebsite'
+		)
+BEGIN
+	ALTER TABLE PropertyWebsiteRequest ADD IdWebsite INT
+END
+
+
