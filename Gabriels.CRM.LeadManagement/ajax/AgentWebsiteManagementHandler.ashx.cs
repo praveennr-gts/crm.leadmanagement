@@ -184,12 +184,12 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 						// session.PaymentIntent.Status - is null for subscription
 						await ConfigurationBL.UpdatePaymentLogEntryAsync(sessionId,
-						stripeSession.PaymentIntent?.Invoice?.Id, // is null for subscription
-						stripeSession.PaymentIntent?.Invoice?.Status, //is null for subscription
-						stripeSession.SubscriptionId,
-						stripeSession.PaymentStatus,
-						stripeSession.PaymentMethodTypes?.FirstOrDefault(),
-						subscriptionEndDate);
+								stripeSession.PaymentIntent?.Invoice?.Id, // is null for subscription
+								stripeSession.PaymentIntent?.Invoice?.Status, //is null for subscription
+								stripeSession.SubscriptionId,
+								stripeSession.PaymentStatus,
+								stripeSession.PaymentMethodTypes?.FirstOrDefault(),
+								subscriptionEndDate);
 
 						var websiteUrl = string.Empty;
 						var idListing = paymentLogs.Where(x => x.IdPaymentType == (int)PaymentType.PropertyWebsite
