@@ -7,8 +7,29 @@ GO
 CREATE
 	OR
 
-ALTER PROCEDURE usp_CRM_GetPaymentLogByStripeSessionId @StripeSessionId VARCHAR(100)
+ALTER PROCEDURE [usp_CRM_GetPaymentLogByStripeSessionId] @StripeSessionId VARCHAR(100)
 AS
+IF EXISTS (
+		SELECT TOP 1 1
+		FROM Payments_Logs p
+		JOIN Configuration_PaymentTypes c ON c.IdPaymentType = p.IdPaymentType
+		WHERE p.StripeSessionId = @StripeSessionId
+			AND c.PaymentType IN (
+				'MonthlyPropertyWebsite'
+				,'AnnualPropertyWebsite'
+				)
+		)
+BEGIN
+	SELECT *
+	FROM Payments_Logs p
+	JOIN Configuration_PaymentTypes c ON c.IdPaymentType = p.IdPaymentType
+	WHERE p.StripeSessionId = @StripeSessionId
+		AND c.PaymentType IN (
+			'MonthlyPropertyWebsite'
+			,'AnnualPropertyWebsite'
+			)
+END
+ELSE
 BEGIN
 	SELECT *
 	FROM Payments_Logs
