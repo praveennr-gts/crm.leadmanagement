@@ -422,9 +422,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					try
 					{
 						var stripeSession = await sessionService.GetAsync(sessionId);
-						var paymentLogs = await ConfigurationBL.GetPaymentLogEntryAsync(sessionId);
+						var paymentLog = await ConfigurationBL.GetPaymentLogEntryAsync(sessionId);
 
-						if (paymentLogs == null)
+						if (paymentLog == null)
 						{
 							ExceptionLogger.LogException(new CRMException(
 								$"The Stripe session id {sessionId} is not valid."));
@@ -446,26 +446,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						                     stripeSession.Mode == StripeSessionModeSubscription;
 						var subscriptionEndDate = await GetSubscriptionEndDate(isSubscription, stripeSession);
 
-						int paymentType = 0;
-						if (paymentLogs.Any(x => x.IdPaymentType == (int)PaymentType.FullVelocity))
-						{
-							paymentType = (int)PaymentType.FullVelocity;
-						}
-						else if (paymentLogs.Any(x => x.IdPaymentType == (int)PaymentType.AgentWebsite))
-						{
-							paymentType = (int)PaymentType.AgentWebsite;
-						}
-						else if (paymentLogs.Any(x => x.IdPaymentType == (int)PaymentType.PropertyWebsite))
-						{
-							paymentType = (int)PaymentType.PropertyWebsite;
-						}
-						else if (paymentLogs.Any(x => x.IdPaymentType == (int)PaymentType.MonthlyPropertyWebsite))
-						{
-							paymentType = (int)PaymentType.MonthlyPropertyWebsite;
-						}
-						else if (paymentLogs.Any(x => x.IdPaymentType == (int)PaymentType.AnnualPropertyWebsite))
-						{
-							paymentType = (int)PaymentType.AnnualPropertyWebsite;
+						
+						if (paymentLog.IdPaymentType == (int)PaymentType.AnnualPropertyWebsite)
+						{							
 							await EndSubscriptionAfterOneYear(isSubscription, stripeSession);
 						}
 
@@ -478,9 +461,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								subscriptionEndDate);
 
 						var websiteUrl = string.Empty;
-						var idListing = paymentLogs.Where(x => x.IdPaymentType == (int)PaymentType.PropertyWebsite
-													|| x.IdPaymentType == (int)PaymentType.MonthlyPropertyWebsite
-													|| x.IdPaymentType == (int)PaymentType.AnnualPropertyWebsite).FirstOrDefault()?.IdListing;
+						var idListing = paymentLog.IdListing;
 						var isPropertyWebsite = !string.IsNullOrWhiteSpace(idListing);
 						if (isPropertyWebsite)
 						{
@@ -509,11 +490,11 @@ namespace Gabriels.CRM.LeadManagement.ajax
 									: "Retry",
 								link = websiteUrl,
 								subscription = isSubscription,
-								idPaymentType = paymentType
+								idPaymentType = paymentLog.IdPaymentType
 							},
 							Message = action == OrderSuccess
 								? (!isPropertyWebsite
-									? (paymentLogs.Any(x=>x.IdPaymentType == (int)PaymentType.FullVelocity)
+									? (paymentLog.IdPaymentType == (int)PaymentType.FullVelocity
 										? "<html><body><h1>Thank you for purchasing Velocity CRM!</h1></body></html>"
 										: "<html><body><h1>Thank you for purchasing Agent Website!</h1></body></html>"
 									)

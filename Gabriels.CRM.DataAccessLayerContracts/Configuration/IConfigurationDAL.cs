@@ -95,7 +95,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 
 		Task<int> AddPaymentLogEntryAsync(int idAppUser, int idPaymentType, string idListing, string stripeSessionId);
 
-		Task<IEnumerable<PaymentLogInfo>> GetPaymentLogEntryAsync(string stripeSessionId);
+		Task<PaymentLogInfo> GetPaymentLogEntryAsync(string stripeSessionId);
 
 		Task<PaymentLogInfo> GetSubscriptionByIdAsync(string subscriptionId);
 
