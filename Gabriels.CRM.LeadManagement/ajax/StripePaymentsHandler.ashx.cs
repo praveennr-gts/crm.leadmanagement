@@ -460,12 +460,11 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								stripeSession.PaymentMethodTypes?.FirstOrDefault(),
 								subscriptionEndDate);
 
-						var websiteUrl = string.Empty;
-						var idListing = paymentLog.IdListing;
-						var isPropertyWebsite = !string.IsNullOrWhiteSpace(idListing);
+						var websiteUrl = string.Empty;						
+						var isPropertyWebsite = !string.IsNullOrWhiteSpace(paymentLog.IdListing);
 						if (isPropertyWebsite)
 						{
-							var websiteData = await PropertyWebsiteBL.GetPropertyWebsiteAsync(idListing);
+							var websiteData = await PropertyWebsiteBL.GetPropertyWebsiteAsync(paymentLog.IdListing);
 							websiteUrl = websiteData?.WebsiteUrl ?? string.Empty;
 						}
 
