@@ -218,7 +218,7 @@ namespace LeadManagement
 			{
 				var exceptionText = $"Service Proxy Handler Uri: {utilityProxyRequest.RequestUri.AbsoluteUri}";
 
-				var responseStream = webException.Response.GetResponseStream();
+				var responseStream = webException.Response?.GetResponseStream();
 				if (responseStream != null)
 				{
 					string pageContent = new StreamReader(responseStream).ReadToEnd();
