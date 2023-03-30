@@ -158,19 +158,19 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						}
 
 						var isSubscription = !string.IsNullOrWhiteSpace(stripeSession.Mode) && stripeSession.Mode == "subscription";
-						var subscriptionEndDate = await GetSubscriptionEndDate(isSubscription, stripeSession);
+						var subscriptionEndDate = await GetSubscriptionEndDate(isSubscription, stripeSession);						
 
 						// session.PaymentIntent.Status - is null for subscription
 						await ConfigurationBL.UpdatePaymentLogEntryAsync(sessionId,
-							stripeSession.PaymentIntent?.Invoice?.Id, // is null for subscription
-							stripeSession.PaymentIntent?.Invoice?.Status, //is null for subscription
-							stripeSession.SubscriptionId,
-							stripeSession.PaymentStatus,
-							stripeSession.PaymentMethodTypes?.FirstOrDefault(),
-							subscriptionEndDate);
+								stripeSession.PaymentIntent?.Invoice?.Id, // is null for subscription
+								stripeSession.PaymentIntent?.Invoice?.Status, //is null for subscription
+								stripeSession.SubscriptionId,
+								stripeSession.PaymentStatus,
+								stripeSession.PaymentMethodTypes?.FirstOrDefault(),
+								subscriptionEndDate);
 
-						var websiteUrl = string.Empty; //"https://www.google.com/";
-						if (!isSubscription && !string.IsNullOrWhiteSpace(paymentLog.IdListing))
+						var websiteUrl = string.Empty;
+						if (!string.IsNullOrWhiteSpace(paymentLog.IdListing))
 						{
 							var websiteData = await PropertyWebsiteBL.GetPropertyWebsiteAsync(paymentLog.IdListing);
 							websiteUrl = websiteData?.WebsiteUrl ?? string.Empty;
