@@ -1,6 +1,7 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Lead;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Logging;
@@ -22,7 +23,6 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
-using Gabriels.CRM.BusinessLayer.Lead;
 
 // ReSharper disable once CheckNamespace
 namespace Gabriels.CRM.LeadManagement
@@ -33,7 +33,6 @@ namespace Gabriels.CRM.LeadManagement
 		public const string DefaultLandingPage = "/Dashboard";
 		public const string DefaultResetPasswordPage = "/ResetPassword";
 		public const string DefaultEmailConfirmationPage = "/RequestHandler.ashx?view=Dashboard&status=EmailConfirmed";
-		public const string DefaultEmailAlreadyConfirmedPage = "/RequestHandler.ashx?view=Dashboard&status=EmailAlreadyConfirmed";
 
 		private static readonly ConcurrentDictionary<string, AuthenticatedUser> AuthenticatedUsers =
 			new ConcurrentDictionary<string, AuthenticatedUser>();

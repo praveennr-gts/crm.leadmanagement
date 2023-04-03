@@ -23,8 +23,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string CreatePropertyWebsiteCheckoutSession = "CreatePropertyWebsiteCheckoutSession";
 		private const string CreateAgentWebsiteCheckoutSession = "CreateAgentWebsiteCheckoutSession";
 		private const string CreateFullVelocityCheckoutSession = "CreateFullVelocityCheckoutSession";
-		private const string CreateMonthlyPropertyWebsiteCheckoutSession = "CreateMonthlyPropertyWebsiteCheckoutSession";
-		private const string CreateAnnualPropertyWebsiteCheckoutSession = "CreateAnnualPropertyWebsiteCheckoutSession";
+		private const string CreateMonthlyPropertyWebsiteCheckoutSession =
+			"CreateMonthlyPropertyWebsiteCheckoutSession";
+		private const string CreateAnnualPropertyWebsiteCheckoutSession =
+			"CreateAnnualPropertyWebsiteCheckoutSession";
 
 		//[HttpGet("/order/success")]
 		private const string OrderSuccess = "OrderSuccess";
@@ -37,6 +39,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string StripeSessionModeSubscription = "subscription";
 
 		public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
+
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -44,6 +47,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			var settings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
 			StripeConfiguration.ApiKey = settings.StripeSecretApiKey;
 			var stripePublishableApiKey = settings.StripePublishableApiKey;
+			var sessionService = new SessionService();
 
 			var currentUser = AuthenticationManager.CurrentUser;
 			var hostUrl = string.IsNullOrWhiteSpace(HttpContext.Current.Request.Url.Host)
@@ -56,18 +60,17 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var idListing = ActionParameters.GetString("idListing") ?? string.Empty;
 					var callbackPage = ActionParameters.GetString("callbackPage") ?? string.Empty;
-					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
-						PaymentType.PropertyWebsite);
+
 					var redirectURL = !string.IsNullOrEmpty(callbackPage) && callbackPage == ViewName.Dashboard
 						? $"https://{hostUrl}/DashboardPage"
 						: $"https://{hostUrl}/ListingDetailPage/{idListing}";
 
+					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
+						PaymentType.PropertyWebsite);
+
 					var options = new SessionCreateOptions
 					{
-						PaymentMethodTypes = new List<string>
-						{
-							CardPaymentMethodType,
-						},
+						PaymentMethodTypes = new List<string> { CardPaymentMethodType },
 						LineItems = new List<SessionLineItemOptions>
 						{
 							new SessionLineItemOptions
@@ -82,31 +85,27 @@ namespace Gabriels.CRM.LeadManagement.ajax
 									{
 										Name = !string.IsNullOrWhiteSpace(stripePayment.DisplayName)
 											? stripePayment.DisplayName
-											: "Property Website",
+											: "Property Website"
 									}
 								},
-								Quantity = 1,
-							},
+								Quantity = 1
+							}
 						},
 						Mode = StripeSessionModePayment,
-						SuccessUrl =
-							$"{redirectURL}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
-						CancelUrl =
-							$"{redirectURL}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}",
+						SuccessUrl = $"{redirectURL}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
+						CancelUrl = $"{redirectURL}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}"
 					};
 
-					var service = new SessionService();
-					var session = await service.CreateAsync(options);
-
+					var stripeSession = await sessionService.CreateAsync(options);
 					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, stripePayment.IdPaymentType,
-						idListing, session.Id);
+						idListing, stripeSession.Id);
 
 					return new ProcessActionResult
 					{
 						Status = true,
 						Data = new
 						{
-							sessionId = session.Id,
+							sessionId = stripeSession.Id,
 							stripeKey = stripePublishableApiKey
 						}
 					};
@@ -114,43 +113,35 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case CreateAgentWebsiteCheckoutSession:
 				{
-					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
-						PaymentType.AgentWebsite);
-
 					var options = new SessionCreateOptions
 					{
-						PaymentMethodTypes = new List<string>
-						{
-							CardPaymentMethodType,
-						},
+						PaymentMethodTypes = new List<string> { CardPaymentMethodType },
 						LineItems = new List<SessionLineItemOptions>
 						{
 							new SessionLineItemOptions
 							{
-								Price = settings.StripeSubscriptionAgentWebsitePriceId,
-								// For metered billing, do not pass quantity
-								Quantity = 1,
-							},
+								Price = settings.StripeSubscriptionAgentWebsitePriceId, Quantity = 1
+							}
 						},
 						Mode = StripeSessionModeSubscription,
 						SuccessUrl =
 							$"https://{hostUrl}/DashboardPage?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
 						CancelUrl =
-							$"https://{hostUrl}/DashboardPage?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}",
+							$"https://{hostUrl}/DashboardPage?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}"
 					};
 
-					var service = new SessionService();
-					var session = await service.CreateAsync(options);
-
+					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
+						PaymentType.AgentWebsite);
+					var stripeSession = await sessionService.CreateAsync(options);
 					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, stripePayment.IdPaymentType,
-						null, session.Id);
+						null, stripeSession.Id);
 
 					return new ProcessActionResult
 					{
 						Status = true,
 						Data = new
 						{
-							sessionId = session.Id,
+							sessionId = stripeSession.Id,
 							stripeKey = stripePublishableApiKey
 						}
 					};
@@ -158,43 +149,36 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case CreateFullVelocityCheckoutSession:
 				{
-					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
-						PaymentType.FullVelocity);
-
 					var options = new SessionCreateOptions
 					{
-						PaymentMethodTypes = new List<string>
-						{
-							CardPaymentMethodType,
-						},
+						PaymentMethodTypes = new List<string> { CardPaymentMethodType },
 						LineItems = new List<SessionLineItemOptions>
 						{
 							new SessionLineItemOptions
 							{
 								Price = settings.StripeSubscriptionFullVelocityPriceId,
-								// For metered billing, do not pass quantity
-								Quantity = 1,
-							},
+								Quantity = 1
+							}
 						},
 						Mode = StripeSessionModeSubscription,
 						SuccessUrl =
 							$"https://{hostUrl}/DashboardPage?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
 						CancelUrl =
-							$"https://{hostUrl}/DashboardPage?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}",
+							$"https://{hostUrl}/DashboardPage?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}"
 					};
 
-					var service = new SessionService();
-					var session = await service.CreateAsync(options);
-
+					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
+						PaymentType.FullVelocity);
+					var stripeSession = await sessionService.CreateAsync(options);
 					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, stripePayment.IdPaymentType,
-						null, session.Id);
+						null, stripeSession.Id);
 
 					return new ProcessActionResult
 					{
 						Status = true,
 						Data = new
 						{
-							sessionId = session.Id,
+							sessionId = stripeSession.Id,
 							stripeKey = stripePublishableApiKey
 						}
 					};
@@ -202,20 +186,22 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case CreateMonthlyPropertyWebsiteCheckoutSession:
 				{
-					var idListing = ActionParameters.GetString("idListing") ?? string.Empty;
 					var domainType = ActionParameters.GetIntOrNull("domainType");
 					var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false;
+					var idListing = ActionParameters.GetString("idListing") ?? string.Empty;
 					var callbackPage = ActionParameters.GetString("callbackPage") ?? string.Empty;
-					var propertyWebsitePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
-						PaymentType.MonthlyPropertyWebsite);
+
 					var redirectURL = !string.IsNullOrEmpty(callbackPage) && callbackPage == ViewName.Dashboard
 						? $"https://{hostUrl}/DashboardPage"
-						: $"https://{hostUrl}/ListingDetailPage/{idListing}";					
+						: $"https://{hostUrl}/ListingDetailPage/{idListing}";
+
+					var propertyWebsitePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
+						PaymentType.MonthlyPropertyWebsite);
 
 					var lineItems = new List<SessionLineItemOptions> //Monthly Property Website
 					{
 						new SessionLineItemOptions
-						{							
+						{
 							PriceData = new SessionLineItemPriceDataOptions
 							{
 								UnitAmount = propertyWebsitePayment.Cost * 100,
@@ -228,72 +214,60 @@ namespace Gabriels.CRM.LeadManagement.ajax
 									Images = new List<string> { settings.StripeImageUrl }
 								},
 								Recurring = new SessionLineItemPriceDataRecurringOptions
-								{ 
-									Interval = "month",
-									IntervalCount = 1
-								},
+								{
+									Interval = "month", IntervalCount = 1
+								}
 							},
-							Quantity = 1,
-						},
+							Quantity = 1
+						}
 					};
-					
-					var domain = (DomainType)domainType;
-					if (domain == DomainType.CustomDomain)
-                    {
+
+					if (domainType == (int)DomainType.CustomDomain)
+					{
 						lineItems.Add(new SessionLineItemOptions //Custom Domain
 						{
-							Price = settings.StripeCustomDomainPriceId,
-							Quantity = 1,
+							Price = settings.StripeCustomDomainPriceId, Quantity = 1
 						});
-
 					}
 
 					if (addSSLCertificate)
 					{
 						lineItems.Add(new SessionLineItemOptions //SSL Certificate
 						{
-							Price = settings.StripeSSLCertificatePriceId,
-							Quantity = 1,
+							Price = settings.StripeSSLCertificatePriceId, Quantity = 1
 						});
 					}
 
 					var options = new SessionCreateOptions
 					{
-						PaymentMethodTypes = new List<string>
-						{
-							CardPaymentMethodType,
-						},
+						PaymentMethodTypes = new List<string> { CardPaymentMethodType },
 						LineItems = lineItems,
 						Mode = StripeSessionModeSubscription,
-						SubscriptionData = new SessionSubscriptionDataOptions
-						{
-							TrialPeriodDays = 7,
-						},
+						SubscriptionData = new SessionSubscriptionDataOptions { TrialPeriodDays = 7 },
 						SuccessUrl =
 							$"{redirectURL}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
 						CancelUrl =
-							$"{redirectURL}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}",
+							$"{redirectURL}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}"
 					};
 
-					var service = new SessionService();
-					var session = await service.CreateAsync(options);
+					var stripeSession = await sessionService.CreateAsync(options);
+					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
+						propertyWebsitePayment.IdPaymentType, idListing, stripeSession.Id);
 
-					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, propertyWebsitePayment.IdPaymentType,
-								idListing, session.Id);
-					if (domain == DomainType.CustomDomain)
+					if (domainType == (int)DomainType.CustomDomain)
 					{
 						var customDomainPayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
 							PaymentType.CustomDomain);
-						await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, customDomainPayment.IdPaymentType,
-						idListing, session.Id);
+						await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
+							customDomainPayment.IdPaymentType, idListing, stripeSession.Id);
 					}
 
 					if (addSSLCertificate)
 					{
-						var sSLCertificatePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
+						var sslCertificatePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
 							PaymentType.SSLCertificate);
-						await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, sSLCertificatePayment.IdPaymentType,
-						idListing, session.Id);
+						await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
+							sslCertificatePayment.IdPaymentType, idListing, stripeSession.Id);
 					}
 
 					return new ProcessActionResult
@@ -301,7 +275,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Status = true,
 						Data = new
 						{
-							sessionId = session.Id,
+							sessionId = stripeSession.Id,
 							stripeKey = stripePublishableApiKey
 						}
 					};
@@ -309,20 +283,22 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case CreateAnnualPropertyWebsiteCheckoutSession:
 				{
-					var idListing = ActionParameters.GetString("idListing") ?? string.Empty;
 					var domainType = ActionParameters.GetIntOrNull("domainType");
 					var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false;
+					var idListing = ActionParameters.GetString("idListing") ?? string.Empty;
 					var callbackPage = ActionParameters.GetString("callbackPage") ?? string.Empty;
-					var propertyWebsitePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
-						PaymentType.AnnualPropertyWebsite);
+
 					var redirectURL = !string.IsNullOrEmpty(callbackPage) && callbackPage == ViewName.Dashboard
 						? $"https://{hostUrl}/DashboardPage"
-						: $"https://{hostUrl}/ListingDetailPage/{idListing}";					
+						: $"https://{hostUrl}/ListingDetailPage/{idListing}";
+
+					var propertyWebsitePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
+						PaymentType.AnnualPropertyWebsite);
 
 					var lineItems = new List<SessionLineItemOptions> //Annual Property Website
 					{
 						new SessionLineItemOptions
-						{							
+						{
 							PriceData = new SessionLineItemPriceDataOptions
 							{
 								UnitAmount = propertyWebsitePayment.Cost * 100,
@@ -335,22 +311,19 @@ namespace Gabriels.CRM.LeadManagement.ajax
 									Images = new List<string> { settings.StripeImageUrl }
 								},
 								Recurring = new SessionLineItemPriceDataRecurringOptions
-								{ 
-									Interval = "year",
-									IntervalCount = 1
-								},
+								{
+									Interval = "year", IntervalCount = 1
+								}
 							},
-							Quantity = 1,
-						},
+							Quantity = 1
+						}
 					};
 
-					var domain = (DomainType)domainType;
-					if (domain == DomainType.CustomDomain)
+					if (domainType == (int)DomainType.CustomDomain)
 					{
 						lineItems.Add(new SessionLineItemOptions //Custom Domain
 						{
-							Price = settings.StripeCustomDomainPriceId,
-							Quantity = 1,
+							Price = settings.StripeCustomDomainPriceId, Quantity = 1
 						});
 					}
 
@@ -358,48 +331,40 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					{
 						lineItems.Add(new SessionLineItemOptions //SSL Certificate
 						{
-							Price = settings.StripeSSLCertificatePriceId,
-							Quantity = 1,
+							Price = settings.StripeSSLCertificatePriceId, Quantity = 1
 						});
 					}
 
 					var options = new SessionCreateOptions
-					{						
-						PaymentMethodTypes = new List<string>
-						{
-							CardPaymentMethodType,
-						},
+					{
+						PaymentMethodTypes = new List<string> { CardPaymentMethodType },
 						LineItems = lineItems,
 						Mode = StripeSessionModeSubscription,
-						SubscriptionData = new SessionSubscriptionDataOptions
-						{
-							TrialPeriodDays = 7,
-						},
+						SubscriptionData = new SessionSubscriptionDataOptions { TrialPeriodDays = 7 },
 						SuccessUrl =
 							$"{redirectURL}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
 						CancelUrl =
-							$"{redirectURL}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}",
+							$"{redirectURL}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}"
 					};
 
-					var service = new SessionService();
-					var session = await service.CreateAsync(options);
+					var stripeSession = await sessionService.CreateAsync(options);
+					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
+						propertyWebsitePayment.IdPaymentType, idListing, stripeSession.Id);
 
-					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, propertyWebsitePayment.IdPaymentType,
-								idListing, session.Id);
-					if (domain == DomainType.CustomDomain)
+					if (domainType == (int)DomainType.CustomDomain)
 					{
 						var customDomainPayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
 							PaymentType.CustomDomain);
-							await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, customDomainPayment.IdPaymentType,
-							idListing, session.Id);
+						await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
+							customDomainPayment.IdPaymentType, idListing, stripeSession.Id);
 					}
 
 					if (addSSLCertificate)
 					{
-						var sSLCertificatePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
+						var sslCertificatePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
 							PaymentType.SSLCertificate);
-						await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, sSLCertificatePayment.IdPaymentType,
-						idListing, session.Id);
+						await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
+							sslCertificatePayment.IdPaymentType, idListing, stripeSession.Id);
 					}
 
 					return new ProcessActionResult
@@ -407,7 +372,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Status = true,
 						Data = new
 						{
-							sessionId = session.Id,
+							sessionId = stripeSession.Id,
 							stripeKey = stripePublishableApiKey
 						}
 					};
@@ -418,7 +383,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var sessionId = ActionParameters.GetString("session_id");
 
-					var sessionService = new SessionService();
 					try
 					{
 						var stripeSession = await sessionService.GetAsync(sessionId);
@@ -446,21 +410,20 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						                     stripeSession.Mode == StripeSessionModeSubscription;
 						var subscriptionEndDate = await GetSubscriptionEndDate(isSubscription, stripeSession);
 
-						
 						if (paymentLog.IdPaymentType == (int)PaymentType.AnnualPropertyWebsite)
-						{							
-							await EndSubscriptionAfterOneYear(isSubscription, stripeSession);
+						{
+							subscriptionEndDate = await EndSubscriptionAfterOneYear(isSubscription, stripeSession);
 						}
 
 						await ConfigurationBL.UpdatePaymentLogEntryAsync(sessionId,
-								stripeSession.PaymentIntent?.Invoice?.Id,
-								stripeSession.PaymentIntent?.Invoice?.Status,
-								stripeSession.SubscriptionId,
-								stripeSession.PaymentStatus,
-								stripeSession.PaymentMethodTypes?.FirstOrDefault(),
-								subscriptionEndDate);
+							stripeSession.PaymentIntent?.Invoice?.Id,
+							stripeSession.PaymentIntent?.Invoice?.Status,
+							stripeSession.SubscriptionId,
+							stripeSession.PaymentStatus,
+							stripeSession.PaymentMethodTypes?.FirstOrDefault(),
+							subscriptionEndDate);
 
-						var websiteUrl = string.Empty;						
+						var websiteUrl = string.Empty;
 						var isPropertyWebsite = !string.IsNullOrWhiteSpace(paymentLog.IdListing);
 						if (isPropertyWebsite)
 						{
@@ -468,14 +431,14 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							websiteUrl = websiteData?.WebsiteUrl ?? string.Empty;
 						}
 
-						// if it is a successful subscription payment, the user role will be updated in DB (to FullVelocity or AgentWebsite)
+						// if it is a successful subscription payment,
+						// the user role will be updated in DB (to FullVelocity or AgentWebsite)
 						// so we need to force update the user's profile data
 						if (isSubscription && action == OrderSuccess)
 						{
 							DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
-							// TODO: Add Force User Profile Reload and Test It
-							//DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
-						}		
+							DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
+						}
 
 						return new ProcessActionResult
 						{
@@ -561,30 +524,28 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							Data = new
 							{
 								id = subscriptionId,
-								message = "Subscription cancel error",
+								message = "Subscription cancel error"
 							},
 							Message = $"Stripe subscription with id - {subscriptionId} - is not valid."
 						};
 					}
 
-					var service = new SubscriptionService();
-					var options = new SubscriptionUpdateOptions
-					{
-						CancelAtPeriodEnd = true
-					};
+					var subscriptionService = new SubscriptionService();
+					var subscriptionCancelOption = new SubscriptionUpdateOptions { CancelAtPeriodEnd = true };
 
 					try
 					{
-						var subscription = await service.UpdateAsync(subscriptionId, options);
+						var subscription =
+							await subscriptionService.UpdateAsync(subscriptionId, subscriptionCancelOption);
 
 						var records = await ConfigurationBL.CancelSubscriptionAsync(subscriptionId,
 							subscription.CurrentPeriodEnd);
 
-						// if it is a successful subscription cancellation, the user role will be updated in DB (to FreeAgent or AgentWebsite)
+						// if it is a successful subscription cancellation,
+						// the user role will be updated in DB (to FreeAgent or AgentWebsite)
 						// so we need to force update the user's profile data
 						DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
-						// TODO: Add Force User Profile Reload and Test It
-						//DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
+						DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
 
 						return new ProcessActionResult
 						{
@@ -605,7 +566,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							Data = new
 							{
 								id = subscriptionId,
-								message = "Subscription cancel error",
+								message = "Subscription cancel error"
 							},
 							Message = $"Stripe subscription with id - {subscriptionId} - couldn't be canceled."
 						};
@@ -621,7 +582,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							Data = new
 							{
 								id = subscriptionId,
-								message = "Subscription cancel error",
+								message = "Subscription cancel error"
 							},
 							Message = $"Exception thrown while canceling subscription - {subscriptionId}."
 						};
@@ -642,8 +603,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				return null;
 			}
 
-			var service = new SubscriptionService();
-			var subscription = await service.GetAsync(stripeSession.SubscriptionId);
+			var subscriptionService = new SubscriptionService();
+			var subscription = await subscriptionService.GetAsync(stripeSession.SubscriptionId);
 
 			return subscription?.CurrentPeriodEnd;
 		}
@@ -655,15 +616,16 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				return null;
 			}
 
-			var service = new SubscriptionService();
-			var subscription = await service.GetAsync(stripeSession.SubscriptionId);
+			var subscriptionService = new SubscriptionService();
+			var subscription = await subscriptionService.GetAsync(stripeSession.SubscriptionId);
 
-			var options = new SubscriptionUpdateOptions
+			var subscriptionCancelOption = new SubscriptionUpdateOptions
 			{
-				CancelAt = subscription?.CurrentPeriodEnd.AddYears(1),
+				CancelAt = subscription?.CurrentPeriodEnd.AddYears(1)
 			};
 
-			subscription = await service.UpdateAsync(stripeSession.SubscriptionId, options);
+			subscription = await subscriptionService.UpdateAsync(stripeSession.SubscriptionId,
+				subscriptionCancelOption);
 			return subscription?.CurrentPeriodEnd;
 		}
 	}
