@@ -4,17 +4,14 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetLastActivityInfoByIdContacts') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetLastActivityInfoByIdContacts
-GO
-
-CREATE PROCEDURE usp_CRM_GetLastActivityInfoByIdContacts @IdContacts [IntTVP] READONLY
+CREATE OR ALTER PROCEDURE usp_CRM_GetLastActivityInfoByIdContacts @IdContacts [IntTVP] READONLY
 AS
 BEGIN
 	SELECT IdContact = b.IdContact
 		,ActivityDescription = c.[Description]
 		,Comments = a.Comments
 		,a.DateCreated
+		,DATEDIFF(day,a.DateCreated, GETDATE()) AS [DaysNoAction]
 	FROM dbo.LeadActivity a
 	INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
 	INNER JOIN dbo.ActivityType c WITH (NOLOCK) ON a.ActivityType = c.ActivityType

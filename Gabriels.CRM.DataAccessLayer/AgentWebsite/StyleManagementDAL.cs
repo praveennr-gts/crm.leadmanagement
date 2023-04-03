@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Base;
+using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
@@ -40,12 +41,18 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<int> SetColorSet(int idAppUser, string colorSet)
+		public async Task<int> SetColorSet(int idAppUser, string colorSet, ColorSetInfo colorSetLabels)
 		{
 			return await ExecuteAsync("usp_CRM_AgentWebsiteStyle_SetColorSetByIdAppUser", new
 			{
 				IdAppUser = idAppUser,
-				ColorSet = colorSet
+				ColorSet = colorSet,
+				colorSetLabels.PrimaryColor,
+				colorSetLabels.SecondaryColor,
+				colorSetLabels.BackgroundAccent,
+				colorSetLabels.SectionTitle,
+				colorSetLabels.HeaderText,
+				colorSetLabels.HeaderBackground
 			});
 		}
 

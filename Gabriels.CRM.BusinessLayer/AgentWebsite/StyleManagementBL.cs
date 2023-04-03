@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
 using System;
 using System.Linq;
@@ -19,8 +20,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		public StyleManagementBL(IStyleManagementDAL styleManagementDAL)
 		{
 			_styleManagementDAL = styleManagementDAL;
-			FontOptions = new string[]
-				{ "Arial", "Montserrat", "Open Sans", "Roboto", "Tahoma", "Times New Roman", "Verdana" };
+			FontOptions = new[] { "Arial", "Montserrat", "Open Sans", "Roboto", "Tahoma", "Times New Roman", "Verdana" };
 		}
 
 		public string[] GetFontOptions()
@@ -46,7 +46,34 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		public async Task<bool> SetColorSet(int idAppUser, string colorSet)
 		{
-			return await _styleManagementDAL.SetColorSet(idAppUser, colorSet) > 0;
+			var colorSetLabels = new ColorSetInfo();
+			var trimmedColorSet = colorSet.Trim('[', ']');
+			if (string.IsNullOrWhiteSpace(trimmedColorSet))
+			{
+				return await _styleManagementDAL.SetColorSet(idAppUser, colorSet, colorSetLabels) > 0;
+			}
+
+			var replacedColorSet = trimmedColorSet.Replace("\"", "");
+			if (string.IsNullOrWhiteSpace(replacedColorSet))
+			{
+				return await _styleManagementDAL.SetColorSet(idAppUser, colorSet, colorSetLabels) > 0;
+			}
+
+			var colorSetList = replacedColorSet.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+			if (colorSetList.Length == 6)
+			{
+				colorSetLabels = new ColorSetInfo
+				{
+					PrimaryColor = colorSetList[0],
+					SecondaryColor = colorSetList[1],
+					BackgroundAccent = colorSetList[2],
+					SectionTitle = colorSetList[3],
+					HeaderText = colorSetList[4],
+					HeaderBackground = colorSetList[5]
+				};
+			}
+
+			return await _styleManagementDAL.SetColorSet(idAppUser, colorSet, colorSetLabels) > 0;
 		}
 
 		public async Task<Tuple<string, string>> GetFonts(int idAppUser)

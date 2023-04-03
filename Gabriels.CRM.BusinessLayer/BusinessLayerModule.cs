@@ -264,6 +264,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<NavigationManagementBL>().As<INavigationManagementBL>();
 			builder.RegisterType<StyleManagementBL>().As<IStyleManagementBL>();
 			builder.RegisterType<ContentManagementBL>().As<IContentManagementBL>();
+			builder.RegisterType<AgentWebsiteManagementBL>().As<IAgentWebsiteManagementBL>();
 
 			builder.RegisterType<EnterListingsBL>().As<IEnterListingsBL>();
 		}

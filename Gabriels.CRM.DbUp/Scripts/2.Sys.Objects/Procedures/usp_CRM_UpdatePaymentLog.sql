@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 
@@ -20,38 +21,50 @@ BEGIN
 		,@IdNotificationType INT
 		,@IdPaymentType INT
 		,@IdAppUserContext INT
-		,@HasFullVelocitySubscription BIT = 0
+		,@HasFullVelocitySubscription BIT = 0	
 
-	SELECT @IdAppUser = IdAppUser
-	FROM Payments_Logs
-	WHERE StripeSessionId = @StripeSessionId
-
-
-	IF EXISTS(SELECT TOP 1 1 FROM Payments_Logs WHERE IdAppUser = @IdAppUser AND IdPaymentType = 4 AND SubscriptionEndDate > GETDATE())
-	SET @HasFullVelocitySubscription = 1
-
-	UPDATE Payments_Logs
-	SET InvoiceId = ISNULL(@InvoiceId, InvoiceId)
-		,InvoiceStatus = ISNULL(@InvoiceStatus, InvoiceStatus)
-		,SubscriptionId = ISNULL(@SubscriptionId, SubscriptionId)
-		,PaymentStatus = ISNULL(@PaymentStatus, PaymentStatus)
-		,AdditionalInfo = ISNULL(@AdditionalInfo, AdditionalInfo)
-		,DateUpdated = GETDATE()
-		,SubscriptionEndDate = ISNULL(@SubscriptionEndDate, SubscriptionEndDate)
-	WHERE StripeSessionId = @StripeSessionId
-
-	SELECT @IdListing = ISNULL(IdListing, '')
-	FROM Payments_Logs
-	WHERE StripeSessionId = @StripeSessionId
+	UPDATE p
+	SET p.InvoiceId = ISNULL(@InvoiceId, p.InvoiceId)
+		,p.InvoiceStatus = ISNULL(@InvoiceStatus, p.InvoiceStatus)
+		,p.SubscriptionId = CASE 
+			WHEN PaymentType IN (
+					'AgentWebsite'
+					,'FullVelocity'
+					,'MonthlyPropertyWebsite'
+					,'AnnualPropertyWebsite'
+					)
+				THEN ISNULL(@SubscriptionId, p.SubscriptionId)
+			ELSE NULL
+			END
+		,p.PaymentStatus = ISNULL(@PaymentStatus, p.PaymentStatus)
+		,p.AdditionalInfo = ISNULL(@AdditionalInfo, p.AdditionalInfo)
+		,p.DateUpdated = GETDATE()
+		,p.SubscriptionEndDate = CASE 
+			WHEN PaymentType IN (
+					'AgentWebsite'
+					,'FullVelocity'
+					,'MonthlyPropertyWebsite'
+					,'AnnualPropertyWebsite'
+					)
+				THEN ISNULL(@SubscriptionEndDate, p.SubscriptionEndDate)
+			ELSE NULL
+			END
+	FROM Payments_Logs p
+	INNER JOIN Configuration_PaymentTypes c ON c.IdPaymentType = p.IdPaymentType
+	WHERE p.StripeSessionId = @StripeSessionId
+	
 
 	IF @PaymentStatus = 'paid'
 	BEGIN
+
 		SELECT @IdAppUser = IdAppUser
 			,@IdRole = b.IdRole
 			,@IdPaymentType = b.IdPaymentType
+			,@IdListing = ISNULL(IdListing, '')
 		FROM Payments_Logs a
 		INNER JOIN Configuration_PaymentTypes b ON a.IdPaymentType = b.IdPaymentType
 		WHERE StripeSessionId = @StripeSessionId
+		AND b.PaymentType NOT IN ('CustomDomain','SSLCertificate')				
 
 		UPDATE PropertyWebsiteRequest
 		SET ProcessStatus = 0
@@ -62,6 +75,17 @@ BEGIN
 		SET ProcessStatus = 0
 		WHERE IdListing = @IdListing
 			AND ProcessStatus = - 2		
+
+       IF EXISTS (
+				SELECT TOP 1 1
+				FROM Payments_Logs
+				WHERE IdAppUser = @IdAppUser
+					AND IdPaymentType = 4
+					AND SubscriptionEndDate > GETDATE()
+			)
+		BEGIN
+			SET @HasFullVelocitySubscription = 1
+		END
 
 		IF ISNULL(@IdRole, 0) <> 0 AND @HasFullVelocitySubscription <> 1
 		BEGIN
@@ -145,7 +169,7 @@ BEGIN
 			
 		END
 
-		IF @IdPaymentType = 3
+		IF @IdPaymentType IN( 3,5,6)
 			AND ISNULL(@IdListing, '') <> ''
 		BEGIN
 			DECLARE @PropertyWebsiteCount INT = 0
@@ -166,7 +190,8 @@ BEGIN
 					,@IdAppUserContext = @IdAppUserContext
 					,@NotificationData = @IdListing
 			END
-		END
+		END		
+		
 	END
 END
 GO

@@ -111,7 +111,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			bool? syncWithResource = null,
 			bool? excludeUnengagedContacts = null,
 			IEnumerable<string> excludedSpamEmails = null,
-			bool leadOnly = false)
+			bool leadOnly = false,
+			bool parentContactOnly = false)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
@@ -212,7 +213,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 					idAgent?.ToLower(), idContactsCollection, tags, sharedTags, recordsFrom, recordsTo - recordsFrom,
 					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
 					contactStatusesKeys, leadTypeKeys, leadFlag, consultants, _configurationBL.AllowBrokerAccessAgentContacts(),
-					syncWithResource, excludeUnengagedContacts, excludedSpamEmails, leadOnly);
+					syncWithResource, excludeUnengagedContacts, excludedSpamEmails, leadOnly, parentContactOnly);
 			}
 			else
 			{
@@ -245,7 +246,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
 					contactStatusesKeys, leadTypeKeys, leadFlag, consultants, secondaryOwnerAssignment,
 					true, teamMembers.Select(item => item.IdAgent),
-					syncWithResource, excludeUnengagedContacts, excludedSpamEmails, leadOnly);
+					syncWithResource, excludeUnengagedContacts, excludedSpamEmails, leadOnly, parentContactOnly);
 			}
 
 			var contactInfoCollection = contacts?.Item1?.ToList() != null

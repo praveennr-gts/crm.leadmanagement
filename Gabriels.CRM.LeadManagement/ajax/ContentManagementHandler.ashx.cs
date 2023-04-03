@@ -46,7 +46,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = response.Any(),
-						Data = response,
+						Data = new { Sections = response },
 						Message = response.Any()
 							? string.Empty
 							: "Content sections retrieval was not successful. Please try again or contact support."
@@ -65,7 +65,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Data = null,
 						Message = response
 							? string.Empty
-							: "Content custom tiles couldn't be set correctly. Please try again or contact support."
+							: "Content sections couldn't be set correctly. Please try again or contact support."
 					};
 				}
 
@@ -80,7 +80,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Status = response,
 						Message = response
 							? string.Empty
-							: "Content section status couldn't be set correctly. Please try again or contact support."
+							: "Content section's status couldn't be set correctly. Please try again or contact support."
 					};
 				}
 
@@ -101,7 +101,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = response.Any(),
-						Data = response,
+						Data = new { Tiles = response },
 						Message = response.Any()
 							? string.Empty
 							: "Content custom tiles retrieval was not successful. Please try again or contact support."
@@ -183,7 +183,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = response.Any(),
-						Data = response,
+						Data = new { Widgets = response },
 						Message = response.Any()
 							? string.Empty
 							: "Content property widgets retrieval was not successful. Please try again or contact support."
@@ -232,7 +232,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = response.Any(),
-						Data = response,
+						Data = new { CustomContent = response },
 						Message = response.Any()
 							? string.Empty
 							: "The custom content retrieval was empty. If this was not expected, please try again or contact support."
@@ -250,7 +250,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Status = response,
 						Message = response
 							? string.Empty
-							: "Testimonial saving was unsuccessful! Please try again or contact support."
+							: "The custom content saving was unsuccessful! Please try again or contact support."
 					};
 				}
 
@@ -266,7 +266,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Status = response,
 						Message = response
 							? string.Empty
-							: "Testimonial saving was unsuccessful! Please try again or contact support."
+							: "The custom content's status saving was unsuccessful! Please try again or contact support."
 					};
 				}
 

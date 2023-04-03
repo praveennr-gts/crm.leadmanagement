@@ -238,7 +238,8 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<MediaCarouselDAL>().As<IMediaCarouselDAL>();
 			builder.RegisterType<NavigationManagementDAL>().As<INavigationManagementDAL>();
 			builder.RegisterType<StyleManagementDAL>().As<IStyleManagementDAL>();
-			builder.RegisterType<ContentManagementDAL>().As<IContentManagementDAL>();
+			builder.RegisterType<ContentManagementDAL>().As<IContentManagementDAL>();			
+			builder.RegisterType<AgentWebsiteManagementDAL>().As<IAgentWebsiteManagementDAL>();
 
 			builder.RegisterType<EnterListingsDAL>().As<IEnterListingsDAL>();
 		}

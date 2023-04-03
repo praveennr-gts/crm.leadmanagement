@@ -20,10 +20,40 @@ BEGIN
 		,@ExistingDomain VARCHAR(500) = NULL
 		,@IdWebsite INT
 		,@MonthExpiration INT
+		,@IdAccountGroup INT
+		,@IdAccount INT
+		,@UserClientIdWebsite INT
+		,@Cur_IdListing VARCHAR(50)
+		,@IdRequest INT
 
-	SET @IdWebsite = (
-			SELECT LEFT(@IdListing, CHARINDEX('-', @IdListing) - 1)
+	SELECT @IdAccountGroup = IdAccountGroup
+		,@IdAccount = IdAccount
+	FROM vw_AppUser_AppUserContexts
+	WHERE IdAppUser = @IdAppUser
+
+	SET @UserClientIdWebsite = (
+			SELECT ClientIdWebSite
+			FROM Cache_ParentAccounts
+			WHERE IdAccountGroup = @IdAccountGroup
+				AND IdAccount = @IdAccount
 			)
+
+	IF @IdAccountGroup = 680
+	BEGIN
+		SET @DomainName = ''
+	END
+
+	IF @IdListing LIKE '%-%'
+	BEGIN
+		SET @IdWebsite = (
+				SELECT LEFT(@IdListing, CHARINDEX('-', @IdListing) - 1)
+				)
+	END
+	ELSE
+	BEGIN
+		SET @IdWebsite = @UserClientIdWebsite
+		SET @Cur_IdListing = @IdListing + '-' + 'pocket'
+	END
 
 	IF EXISTS (
 			SELECT 1
@@ -87,9 +117,14 @@ BEGIN
 					,IdTemplate
 					,InitialDedicatedDomain
 					,DateAddedInitialDedicatedDomain
+					,IdWebsite
 					)
 				VALUES (
-					@IdListing
+					CASE 
+						WHEN (@IdListing LIKE '%-%') OR @IdAccountGroup = 680
+							THEN @IdListing
+						ELSE @IdListing + '-' + 'pocket'
+						END
 					,-- IdListing - varchar(50)
 					CASE 
 						WHEN ISNULL(@StripeSessionId, '') <> ''
@@ -105,6 +140,7 @@ BEGIN
 							THEN GETDATE()
 						ELSE NULL
 						END
+					,@UserClientIdWebsite
 					)
 
 				SET @IdPropertyWebsite = SCOPE_IDENTITY()
@@ -171,9 +207,14 @@ BEGIN
 				,IdTemplate
 				,ListingAddress
 				,StripeSessionId
+				,IdWebsite
 				)
 			SELECT @IdPropertyWebsite
-				,@IdListing
+				,CASE 
+					WHEN (@IdListing LIKE '%-%') OR @IdAccountGroup = 680
+						THEN @IdListing
+					ELSE @IdListing + '-' + 'pocket'
+					END
 				,@IdAppUser
 				,CASE 
 					WHEN ISNULL(@StripeSessionId, '') <> ''
@@ -200,6 +241,7 @@ BEGIN
 				,@IdTemplate
 				,@ListingAddress
 				,ISNULL(@StripeSessionId, '')
+				,@UserClientIdWebsite
 
 			COMMIT TRAN
 		END TRY
@@ -209,10 +251,17 @@ BEGIN
 		END CATCH
 	END
 
-	EXEC [usp_Listing_GetPropertyWebsite] @IdListing
+	IF (@IdListing LIKE '%-%')
+	BEGIN
+		EXEC [usp_Listing_GetPropertyWebsite] @IdListing
+	END
+	ELSE
+	BEGIN
+		EXEC [usp_Listing_GetPropertyWebsite] @Cur_IdListing
+	END
 END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_Listing_CreatePropertyWebsiteRequest
+	ON [dbo].[usp_Listing_CreatePropertyWebsiteRequest]
 	TO [crm]
