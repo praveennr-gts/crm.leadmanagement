@@ -21,14 +21,7 @@ BEGIN
 		,@IdNotificationType INT
 		,@IdPaymentType INT
 		,@IdAppUserContext INT
-		,@HasFullVelocitySubscription BIT = 0
-
-	SELECT @IdAppUser = IdAppUser
-	FROM Payments_Logs
-	WHERE StripeSessionId = @StripeSessionId	
-
-	IF EXISTS(SELECT TOP 1 1 FROM Payments_Logs WHERE IdAppUser = @IdAppUser AND IdPaymentType = 4 AND SubscriptionEndDate > GETDATE())
-	SET @HasFullVelocitySubscription = 1
+		,@HasFullVelocitySubscription BIT = 0	
 
 	UPDATE p
 	SET p.InvoiceId = ISNULL(@InvoiceId, p.InvoiceId)
@@ -63,6 +56,7 @@ BEGIN
 
 	IF @PaymentStatus = 'paid'
 	BEGIN
+
 		SELECT @IdAppUser = IdAppUser
 			,@IdRole = b.IdRole
 			,@IdPaymentType = b.IdPaymentType
@@ -70,6 +64,7 @@ BEGIN
 		FROM Payments_Logs a
 		INNER JOIN Configuration_PaymentTypes b ON a.IdPaymentType = b.IdPaymentType
 		WHERE StripeSessionId = @StripeSessionId
+		AND b.PaymentType NOT IN ('CustomDomain','SSLCertificate')				
 
 		UPDATE PropertyWebsiteRequest
 		SET ProcessStatus = 0
@@ -80,6 +75,17 @@ BEGIN
 		SET ProcessStatus = 0
 		WHERE IdListing = @IdListing
 			AND ProcessStatus = - 2		
+
+       IF EXISTS (
+				SELECT TOP 1 1
+				FROM Payments_Logs
+				WHERE IdAppUser = @IdAppUser
+					AND IdPaymentType = 4
+					AND SubscriptionEndDate > GETDATE()
+			)
+		BEGIN
+			SET @HasFullVelocitySubscription = 1
+		END
 
 		IF ISNULL(@IdRole, 0) <> 0 AND @HasFullVelocitySubscription <> 1
 		BEGIN
@@ -163,7 +169,7 @@ BEGIN
 			
 		END
 
-		IF @IdPaymentType = 3
+		IF @IdPaymentType IN( 3,5,6)
 			AND ISNULL(@IdListing, '') <> ''
 		BEGIN
 			DECLARE @PropertyWebsiteCount INT = 0
@@ -184,40 +190,7 @@ BEGIN
 					,@IdAppUserContext = @IdAppUserContext
 					,@NotificationData = @IdListing
 			END
-		END
-
-		IF EXISTS (
-				SELECT TOP 1 1
-				FROM Payments_Logs p
-				INNER JOIN Configuration_PaymentTypes c ON c.IdPaymentType = p.IdPaymentType
-				WHERE p.StripeSessionId = @StripeSessionId
-					AND ISNULL(p.IdListing,'')  <> ''
-					AND c.PaymentType IN (
-						'MonthlyPropertyWebsite'
-						,'AnnualPropertyWebsite'
-						)
-				)
-	   
-		BEGIN
-			DECLARE @PropertyWebsiteCnt INT = 0
-
-			SELECT @PropertyWebsiteCnt = COUNT(*)
-			FROM Payments_Logs
-			WHERE IdAppUser = @IdAppUser
-				AND ISNULL(IdListing, '') <> ''
-				
-			IF @PropertyWebsiteCnt <= 3
-			BEGIN
-				SELECT @IdNotificationType = IdNotificationType
-				FROM NotificationType
-				WHERE [Description] = 'Post Purchase Welcome Email - Property Website Notification'
-
-				EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdNotificationType
-					,@Comments = 'Post Purchase Welcome Email - Property Website Notification'
-					,@IdAppUserContext = @IdAppUserContext
-					,@NotificationData = @IdListing
-			END
-		END
+		END		
 		
 	END
 END
