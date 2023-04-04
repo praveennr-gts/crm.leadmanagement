@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
@@ -9,5 +10,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		Task<bool> IsPaymentCompleted(int idAppUser);
 
 		Task<bool> MarkWebsiteToBeSyncedToAffinity(int idAppUser);
+
+		Task<DateTime> GetLastPublishDate(int idAppUser);
 	}
 }
