@@ -24,6 +24,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string IsPublishButtonEnabled = "isPublishButtonEnabled";
 		private const string IsPurchaseButtonEnabled = "isPurchaseButtonEnabled";
 		private const string PublishButtonWasPushed = "publishButtonWasPushed";
+		private const string GetLastPublishDate = "getLastPublishDate";
 		private const string CreateAgentWebsiteCheckoutSession = "CreateAgentWebsiteCheckoutSession";
 
 		private const string PaymentSuccessful = "paymentSuccessful";
@@ -78,8 +79,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 */
 				case IsPurchaseButtonEnabled:
 				{
-					var response = await AgentWebsiteManagementBL.IsPaymentCompleted(
-						currentUser.IdAppUser);
+					var response = await AgentWebsiteManagementBL.IsPaymentCompleted(currentUser.IdAppUser);
 					return new ProcessActionResult
 					{
 						Status = true,
@@ -96,6 +96,17 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					{
 						Status = true,
 						Data = response,
+						Message = string.Empty
+					};
+				}
+
+				case GetLastPublishDate:
+				{
+					var response = await AgentWebsiteManagementBL.GetLastPublishDate(currentUser.IdAppUser);
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new { LastPublishDate = response },
 						Message = string.Empty
 					};
 				}
