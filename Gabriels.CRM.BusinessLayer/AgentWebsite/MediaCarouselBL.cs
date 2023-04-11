@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
+using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
 using System.Collections.Generic;
@@ -11,16 +12,43 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 	public class MediaCarouselBL : BaseBL, IMediaCarouselBL
 	{
 		private readonly IMediaCarouselDAL _mediaCarouselDAL;
+		private readonly IListingsBL _listingsBL;
 
-		public MediaCarouselBL(IMediaCarouselDAL mediaCarouselDAL)
+		public MediaCarouselBL(IMediaCarouselDAL mediaCarouselDAL, IListingsBL listingsBL)
 		{
 			_mediaCarouselDAL = mediaCarouselDAL;
+			_listingsBL = listingsBL;
 		}
 
 		public async Task<IEnumerable<Slide>> GetSlidesAsync(int idAppUser, string type = null)
 		{
 			var result = await _mediaCarouselDAL.GetSlidesAsync(idAppUser, type);
-			return Mapper.Map<IEnumerable<Slide>>(result);
+			var slides =  Mapper.Map<IEnumerable<Slide>>(result);
+
+			// Add "Agent's Listing" as Inactive slides if no slides found for "listing" type
+			if (!slides.Where(i => i.Type == "listing").Any())
+			{
+				Dictionary<string, object> filters = new Dictionary<string, object>();
+				filters.Add("from", 0);
+				filters.Add("to", 10);
+				var myListings = await _listingsBL.GetFilteredListingsAsync(
+									filters,
+									Entities.Enums.ListingFilterType.AgentListings);
+				if (myListings.Item1?.Count() > 0)
+				{
+					var listingSlides = Mapper.Map<IEnumerable<Slide>>(myListings.Item1);
+
+					foreach (var ls in listingSlides)
+					{
+						ls.Type = "listing";
+						ls.Active = "N";
+					}
+
+					return slides.Concat(listingSlides);
+				}
+			}
+
+			return slides;
 		}
 
 		public async Task<bool> SlidesActivationAsync(int idAppUser, int? id,
