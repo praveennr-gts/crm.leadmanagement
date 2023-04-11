@@ -23,32 +23,35 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		public async Task<IEnumerable<Slide>> GetSlidesAsync(int idAppUser, string type = null)
 		{
 			var result = await _mediaCarouselDAL.GetSlidesAsync(idAppUser, type);
-			var slides =  Mapper.Map<IEnumerable<Slide>>(result);
-
-			// Add "Agent's Listing" as Inactive slides if no slides found for "listing" type
-			if (!slides.Where(i => i.Type == "listing").Any())
+			var slides = Mapper.Map<IEnumerable<Slide>>(result);
+			if (type != null || slides.Where(i => i.Type == "listing").Any())
 			{
-				Dictionary<string, object> filters = new Dictionary<string, object>();
-				filters.Add("from", 0);
-				filters.Add("to", 10);
-				var myListings = await _listingsBL.GetFilteredListingsAsync(
-									filters,
-									Entities.Enums.ListingFilterType.AgentListings);
-				if (myListings.Item1?.Count() > 0)
+				return Mapper.Map<IEnumerable<Slide>>(result);
+			}
+
+			Dictionary<string, object> filters = new Dictionary<string, object>();
+			filters.Add("maxrecords", 1000);
+			var myListings = await _listingsBL.GetFilteredListingsAsync(
+								filters,
+								Entities.Enums.ListingFilterType.AgentListings);
+			if (myListings.Item1?.Count() > 0)
+			{
+				var listingSlides = Mapper.Map<IEnumerable<Slide>>(myListings.Item1);
+
+				foreach (var ls in listingSlides)
 				{
-					var listingSlides = Mapper.Map<IEnumerable<Slide>>(myListings.Item1);
+					ls.Type = "listing";
+					ls.Active = "N";
+				}
+				var saved = await SaveSlidesAsync(idAppUser, listingSlides);
 
-					foreach (var ls in listingSlides)
-					{
-						ls.Type = "listing";
-						ls.Active = "N";
-					}
-
-					return slides.Concat(listingSlides);
+				if (saved)
+				{
+					return Mapper.Map<IEnumerable<Slide>>(await _mediaCarouselDAL.GetSlidesAsync(idAppUser, type));
 				}
 			}
 
-			return slides;
+			return Mapper.Map<IEnumerable<Slide>>(result);
 		}
 
 		public async Task<bool> SlidesActivationAsync(int idAppUser, int? id,
