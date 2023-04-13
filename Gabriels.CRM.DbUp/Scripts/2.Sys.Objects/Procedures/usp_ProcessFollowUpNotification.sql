@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_ProcessFollowUpNotification] @IdWebsite INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_ProcessFollowUpNotification] @IdWebsite INT
 	,@IdAppUserContext INT
 	,@FollowUpLeadTVP [FollowUpLeadTVP] READONLY
 	,@Type VARCHAR(30)
@@ -41,7 +44,7 @@ BEGIN
 		,@FollowUpEmail = FollowUpEmail
 		,@FollowUpCalendar = FollowUpCalendar
 		,@AgentEmail = a.Email
-		,@AgentPhone = ISNULL(NULLIF(a.PrimaryPhone,''), b.AgentPhoneMobile)
+		,@AgentPhone = ISNULL(NULLIF(a.PrimaryPhone, ''), b.AgentPhoneMobile)
 		,@IdAppUser = IdAppUser
 	FROM vw_AppUser_AppUserContexts a
 	INNER JOIN Cache_Agent b ON a.IdAccountGroup = b.IdAccountGroup
@@ -50,8 +53,6 @@ BEGIN
 		AND b.IdAccount = c.IdAccount
 	WHERE c.IdWebsite = @IdWebsite
 		AND a.IdAppUserContext = @IdAppUserContext
-
-
 
 	SELECT @ClientContactDetailsUrl = 'http://' + WebsiteUrl + '/ContactDetail/'
 	FROM Configuration_AccountGroupCRMUrlAssociation
@@ -80,8 +81,19 @@ BEGIN
 				,@EmailBody = Body
 				,@Date = CONVERT(DATE, GETDATE())
 			FROM EmailTemplate
-			WHERE ((IdAccountGroup = @IdAccountGroup
-				AND (IdAccount = @IdAccountPrimary OR IdAccount =0)) OR (IdAccountGroup = 0 AND IdAccount =0))
+			WHERE (
+					(
+						IdAccountGroup = @IdAccountGroup
+						AND (
+							IdAccount = @IdAccountPrimary
+							OR IdAccount = 0
+							)
+						)
+					OR (
+						IdAccountGroup = 0
+						AND IdAccount = 0
+						)
+					)
 				AND Name = 'Your Follow Up List Daily'
 				AND Active = 'Y'
 			ORDER BY IdAccountGroup DESC
@@ -90,8 +102,19 @@ BEGIN
 				,@EmailBody = Body
 				,@Date = CONVERT(DATE, DATEADD(wk, DATEDIFF(wk, 6, GETDATE()), 0))
 			FROM EmailTemplate
-			WHERE ((IdAccountGroup = @IdAccountGroup
-				AND (IdAccount = @IdAccountPrimary OR IdAccount =0)) OR (IdAccountGroup = 0 AND IdAccount =0))
+			WHERE (
+					(
+						IdAccountGroup = @IdAccountGroup
+						AND (
+							IdAccount = @IdAccountPrimary
+							OR IdAccount = 0
+							)
+						)
+					OR (
+						IdAccountGroup = 0
+						AND IdAccount = 0
+						)
+					)
 				AND Name = 'Your Follow Up List Weekly'
 				AND Active = 'Y'
 			ORDER BY IdAccountGroup DESC
@@ -100,8 +123,19 @@ BEGIN
 				,@EmailBody = Body
 				,@Date = CONVERT(DATE, DATEADD(MONTH, DATEDIFF(MONTH, 0, GETDATE()) - 1, 0))
 			FROM EmailTemplate
-			WHERE ((IdAccountGroup = @IdAccountGroup
-				AND (IdAccount = @IdAccountPrimary OR IdAccount =0)) OR (IdAccountGroup = 0 AND IdAccount =0))
+			WHERE (
+					(
+						IdAccountGroup = @IdAccountGroup
+						AND (
+							IdAccount = @IdAccountPrimary
+							OR IdAccount = 0
+							)
+						)
+					OR (
+						IdAccountGroup = 0
+						AND IdAccount = 0
+						)
+					)
 				AND Name = 'Your Follow Up List Monthly'
 				AND Active = 'Y'
 			ORDER BY IdAccountGroup DESC
@@ -122,11 +156,14 @@ BEGIN
 		SELECT @LeadDetails = @LeadDetails + '<tr>' + '<td>' + '<a target="_blank" href="' + @ClientContactDetailsUrl + CONVERT(VARCHAR(20), ISNULL(CONVERT(VARCHAR, IdContact), '')) + '">' + Name + + '</a></td>' + '<td>' + ISNULL(StatusName, '') + '</td>' + '<td>' + ISNULL(Email, 'N/A') + '</td>' + '<td>' + ISNULL(Phone, '') + '</td>' + '</tr>'
 		FROM @FollowUpLeadTVP
 
-		SET @EmailSubject = CASE WHEN @IdAccountGroup = 680 THEN @EmailSubject+' '+CONVERT(VARCHAR, @Date)  ELSE REPLACE(@EmailSubject, '{{Date}}', @Date) END
+		SET @EmailSubject = CASE 
+				WHEN @IdAccountGroup = 680
+					THEN @EmailSubject + ' ' + CONVERT(VARCHAR, @Date)
+				ELSE REPLACE(@EmailSubject, '{{Date}}', @Date)
+				END
 		SET @EmailBody = REPLACE(REPLACE(REPLACE(REPLACE(@EmailBody, '{{AgentName}}', @AgentName), '{{Number}}', CONVERT(VARCHAR, @LeadCount)), '{{LeadDetails}}', @LeadDetails), '{{TemplateHeaderLogo}}', @TemplateHeaderLogo)
 	END
 
-	
 	--Disabling Followup  Email and SMS for all clients except cityhome
 	IF @IdAccountGroup = 680
 	BEGIN
@@ -146,117 +183,123 @@ BEGIN
 		SET @FollowUpEmail = 0
 		SET @FollowUpSMS = 0
 	END
-	
-IF @IdAccountGroup = 680 AND @FollowUpEmail = 1
-BEGIN
-	
-	DROP TABLE 
-	IF EXISTS #JSON
 
-	CREATE TABLE #JSON (
-		LeadDetails VARCHAR(MAX)
-		,Number VARCHAR(10)
-		)
-
-	INSERT INTO #JSON (
-		LeadDetails
-		,Number
-		)
-	SELECT @LeadDetails
-		,@LeadCount
-
-	DECLARE @NotificationData VARCHAR(MAX)
-		,@IdNotificationType INT
-
-	SET @NotificationData = (
-			SELECT *
-			FROM #JSON
-			FOR JSON PATH
-			)
-	SET @NotificationData = REPLACE(REPLACE(@NotificationData, '[', ''), ']', '')
-
-	IF @Type = 'Daily'
+	IF @IdAccountGroup = 680
+		AND @FollowUpEmail = 1
 	BEGIN
-		SELECT @IdNotificationType = IdNotificationType
-		FROM NotificationType
-		WHERE Description = 'Your Follow Up List Daily'
+		INSERT INTO dbo.FollowUpNotificationEmail (IdContact)
+		SELECT A.IdContact
+		FROM @FollowUpLeadTVP A
+		LEFT JOIN dbo.FollowUpNotificationEmail B ON A.IdContact = B.IdContact
+		WHERE B.IdContact IS NULL
 
-		INSERT INTO Queue_EmailNotification (
-			IdNotificationType
-			,ProcessStatus
-			,Comments
-			,IdAppUser
-			,[Subject]
-			,NotificationData
-			)
-		SELECT IdNotificationType = @IdNotificationType
-			,ProcessStatus = (
-				SELECT IdEmailProcessStatus
-				FROM Configuration_EmailProcessStatus
-				WHERE [NAME] = 'ReadyToProcess'
+		DROP TABLE
+
+		IF EXISTS #JSON
+			CREATE TABLE #JSON (
+				LeadDetails VARCHAR(MAX)
+				,Number VARCHAR(10)
 				)
-			,Comments = 'Your Follow Up List Daily'
-			,IdAppUser = @IdAppUser
-			,[Subject] = @EmailSubject
-			,NotificationData = @NotificationData
+
+		INSERT INTO #JSON (
+			LeadDetails
+			,Number
+			)
+		SELECT @LeadDetails
+			,@LeadCount
+
+		DECLARE @NotificationData VARCHAR(MAX)
+			,@IdNotificationType INT
+
+		SET @NotificationData = (
+				SELECT *
+				FROM #JSON
+				FOR JSON PATH
+				)
+		SET @NotificationData = REPLACE(REPLACE(@NotificationData, '[', ''), ']', '')
+
+		IF @Type = 'Daily'
+		BEGIN
+			SELECT @IdNotificationType = IdNotificationType
+			FROM NotificationType
+			WHERE Description = 'Your Follow Up List Daily'
+
+			INSERT INTO Queue_EmailNotification (
+				IdNotificationType
+				,ProcessStatus
+				,Comments
+				,IdAppUser
+				,[Subject]
+				,NotificationData
+				)
+			SELECT IdNotificationType = @IdNotificationType
+				,ProcessStatus = (
+					SELECT IdEmailProcessStatus
+					FROM Configuration_EmailProcessStatus
+					WHERE [NAME] = 'ReadyToProcess'
+					)
+				,Comments = 'Your Follow Up List Daily'
+				,IdAppUser = @IdAppUser
+				,[Subject] = @EmailSubject
+				,NotificationData = @NotificationData
+		END
+
+		IF @Type = 'Weekly'
+		BEGIN
+			SELECT @IdNotificationType = IdNotificationType
+			FROM NotificationType
+			WHERE Description = 'Your Follow Up List Weekly'
+
+			INSERT INTO Queue_EmailNotification (
+				IdNotificationType
+				,ProcessStatus
+				,Comments
+				,IdAppUser
+				,[Subject]
+				,NotificationData
+				)
+			SELECT IdNotificationType = @IdNotificationType
+				,ProcessStatus = (
+					SELECT IdEmailProcessStatus
+					FROM Configuration_EmailProcessStatus
+					WHERE [NAME] = 'ReadyToProcess'
+					)
+				,Comments = 'Your Follow Up List Weekly'
+				,IdAppUser = @IdAppUser
+				,[Subject] = @EmailSubject
+				,NotificationData = @NotificationData
+		END
+
+		IF @Type = 'Monthly'
+		BEGIN
+			SELECT @IdNotificationType = IdNotificationType
+			FROM NotificationType
+			WHERE Description = 'Your Follow Up List Monthly'
+
+			INSERT INTO Queue_EmailNotification (
+				IdNotificationType
+				,ProcessStatus
+				,Comments
+				,IdAppUser
+				,[Subject]
+				,NotificationData
+				)
+			SELECT IdNotificationType = @IdNotificationType
+				,ProcessStatus = (
+					SELECT IdEmailProcessStatus
+					FROM Configuration_EmailProcessStatus
+					WHERE [NAME] = 'ReadyToProcess'
+					)
+				,Comments = 'Your Follow Up List Monthly'
+				,IdAppUser = @IdAppUser
+				,[Subject] = @EmailSubject
+				,NotificationData = @NotificationData
+		END
 	END
 
-	IF @Type = 'Weekly'
-	BEGIN
-		SELECT @IdNotificationType = IdNotificationType
-		FROM NotificationType
-		WHERE Description = 'Your Follow Up List Weekly'
-
-		INSERT INTO Queue_EmailNotification (
-			IdNotificationType
-			,ProcessStatus
-			,Comments
-			,IdAppUser
-			,[Subject]
-			,NotificationData
-			)
-		SELECT  IdNotificationType = @IdNotificationType
-			,ProcessStatus = (
-				SELECT IdEmailProcessStatus
-				FROM Configuration_EmailProcessStatus
-				WHERE [NAME] = 'ReadyToProcess'
-				)
-			,Comments = 'Your Follow Up List Weekly'
-			,IdAppUser = @IdAppUser
-			,[Subject] = @EmailSubject
-			,NotificationData = @NotificationData
-	END
-
-	IF @Type = 'Monthly'
-	BEGIN
-		SELECT @IdNotificationType = IdNotificationType
-		FROM NotificationType
-		WHERE Description = 'Your Follow Up List Monthly'
-
-		INSERT INTO Queue_EmailNotification (
-			IdNotificationType
-			,ProcessStatus
-			,Comments
-			,IdAppUser
-			,[Subject]
-			,NotificationData
-			)
-		SELECT  IdNotificationType = @IdNotificationType
-			,ProcessStatus = (
-				SELECT IdEmailProcessStatus
-				FROM Configuration_EmailProcessStatus
-				WHERE [NAME] = 'ReadyToProcess'
-				)
-			,Comments = 'Your Follow Up List Monthly'
-			,IdAppUser = @IdAppUser
-			,[Subject] = @EmailSubject
-			,NotificationData = @NotificationData
-	END
-END
-	
-
-
-	IF @FollowUpEmail = 1 AND ISNULL(@AgentEmail,'') <>'' AND @IdAccountGroup<> 680
+	IF @FollowUpEmail = 1
+		AND ISNULL(@AgentEmail, '') <> ''
+		AND @IdAccountGroup <> 680
 		INSERT INTO Queue_Email (
 			FromAddress
 			,ReplyToAddress
@@ -284,8 +327,9 @@ END
 			,@IdSMTPConfig
 			)
 
-	IF @FollowUpSMS = 1 
-		AND @Type = 'Daily' AND ISNULL(@AgentPhone,'') <> ''
+	IF @FollowUpSMS = 1
+		AND @Type = 'Daily'
+		AND ISNULL(@AgentPhone, '') <> ''
 		INSERT INTO Queue_SMS (
 			IdAccountGroup
 			,IdAccount
@@ -306,7 +350,7 @@ END
 			,''
 			,@IdAppUser
 			,GETDATE()
-			
+
 	IF @FollowUpCalendar = 1
 	BEGIN
 		DECLARE @Tile VARCHAR(500)
@@ -340,7 +384,6 @@ END
 			,@Return = 0
 	END
 END
-
 GO
 
 GRANT EXEC
