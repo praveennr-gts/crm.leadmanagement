@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -6,12 +7,12 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
 	public interface IMediaCarouselBL
 	{
-		Task<IEnumerable<Slide>> GetSlidesAsync(int idAppUser, string type = null);
+		Task<IEnumerable<Slide>> GetSlidesAsync(ApplicationUser user, string type = null, string adminApiUrl = null);
 
 		Task<bool> SlidesActivationAsync(int idAppUser, int? id, bool? all,
 			bool listings, bool neighborhoods, bool custom, bool activate);
 
-		Task<bool> ReorderSlidesAsync(int idAppUser, int id, int newOrderNo);
+		Task<bool> ReorderSlidesAsync(ApplicationUser user, int id, int newOrderNo);
 
 		Task<bool> SetDisplayOptionAsync(int idAppUser, DisplayOption displayOption);
 

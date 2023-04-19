@@ -89,7 +89,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var type = ActionParameters.Exists("Type") ? ActionParameters.GetString("Type") : null;
 
-					var slides = (await MediaCarouselBL.GetSlidesAsync(user.IdAppUser, type)).ToList();
+					var slides = (await MediaCarouselBL.GetSlidesAsync(user, type, LeadManagementHelper.AdminAPIUrl)).ToList();
 					var displayOption = await MediaCarouselBL.GetDisplayOptionAsync(user.IdAppUser);
 					var carousel = new MediaCarousel(slides, displayOption);
 
@@ -171,7 +171,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var id = ActionParameters.GetInt("Id");
 					var index = ActionParameters.GetInt("Index");
 
-					var response = await MediaCarouselBL.ReorderSlidesAsync(user.IdAppUser, id, index);
+					var response = await MediaCarouselBL.ReorderSlidesAsync(user, id, index);
 					return new ProcessActionResult
 					{
 						Status = response,
