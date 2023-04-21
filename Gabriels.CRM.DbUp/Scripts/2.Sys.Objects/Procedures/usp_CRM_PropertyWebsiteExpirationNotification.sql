@@ -138,7 +138,7 @@ BEGIN
 		,F.[Address]
 	FROM #All_GGSIR a WITH (NOLOCK)
 	INNER JOIN [ext].[vw_SIR_Endeca_ListingsByIdWebsite] c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
-		AND c.IdWebsite = a.IdWebsite
+		AND c.IdWebsite = LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
 	INNER JOIN [ext].[vw_SIR_Endeca_Listings] f WITH (NOLOCK) ON c.IdListing = f.IdListing
 	INNER JOIN [ext].[vw_SIR_Endeca_ListingsAgents] d WITH (NOLOCK) ON c.IdListing_Web = d.IdListing_Web
 		AND d.FieldName = 'IdAgents'
@@ -163,7 +163,7 @@ BEGIN
 		,F.[Address]
 	FROM #All_GGSIR a WITH (NOLOCK)
 	INNER JOIN [ext].[vw_SIROffline_Endeca_ListingsByIdWebsite] c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
-		AND c.IdWebsite = a.IdWebsite
+		AND c.IdWebsite =LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
 	INNER JOIN [ext].[vw_SIROffline_Endeca_Listings] f WITH (NOLOCK) ON c.IdListing = f.IdListing
 	INNER JOIN [ext].[vw_SIROffline_Endeca_ListingsAgents] d WITH (NOLOCK) ON c.IdListing_Web = d.IdListing_Web
 		AND d.FieldName = 'IdAgents'
@@ -228,7 +228,7 @@ BEGIN
 		,F.Address
 	FROM #Listing_PropertyWebsite a 
 	INNER JOIN [ext].[vw_SIR_Endeca_ListingsByIdWebsite] c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
-		AND c.IdWebsite = a.IdWebsite
+		AND c.IdWebsite = LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
 	INNER JOIN [ext].[vw_SIR_Endeca_Listings] f WITH (NOLOCK) ON c.IdListing = f.IdListing
 	INNER JOIN [ext].[vw_SIR_Endeca_ListingsAgents] d WITH (NOLOCK) ON c.IdListing_Web = d.IdListing_Web
 		AND d.FieldName = 'IdAgents'
@@ -253,7 +253,7 @@ BEGIN
 		,f.Address
 	FROM #Listing_PropertyWebsite a 
 	INNER JOIN [ext].[vw_CIRE_Endeca_ListingsByIdWebsite] c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
-		AND c.IdWebsite = a.IdWebsite
+		AND c.IdWebsite = LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
 	INNER JOIN [ext].[vw_CIRE_Endeca_Listings] f WITH (NOLOCK) ON c.IdListing = f.IdListing
 	INNER JOIN [ext].[vw_CIRE_Endeca_ListingsAgents] d WITH (NOLOCK) ON c.IdListing_Web = d.IdListing_Web
 		AND d.FieldName = 'IdAgents'
@@ -277,7 +277,7 @@ BEGIN
 		,F.Address
 	FROM #Listing_PropertyWebsite a 
 	INNER JOIN [ext].[vw_IndBrokersG2_Endeca_ListingsByIdWebsite] c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
-		AND c.IdWebsite =a.IdWebsite
+		AND c.IdWebsite =LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
 	INNER JOIN [ext].[vw_IndBrokersG2_Endeca_Listings] f WITH (NOLOCK) ON c.IdListing = f.IdListing
 	INNER JOIN [ext].[vw_IndBrokersG2_Endeca_ListingsAgents] d WITH (NOLOCK) ON c.IdListing_Web = d.IdListing_Web
 		AND d.FieldName = 'IdAgents'
@@ -301,7 +301,7 @@ BEGIN
 		,F.Address
 	FROM #Listing_PropertyWebsite a
 	INNER JOIN [ext].[vw_CityHomes_Endeca_ListingsByIdWebsite] c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
-		AND c.Idwebsite = a.IdListing
+		AND c.Idwebsite = LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
 	INNER JOIN [ext].[vw_CityHomes_Endeca_Listings] f WITH (NOLOCK) ON c.IdListing = f.IdListing
 	INNER JOIN [ext].[vw_CityHomes_Endeca_ListingsAgents] d WITH (NOLOCK) ON c.IdListing_Web = d.IdListing_Web
 		AND d.FieldName = 'IdAgents'
@@ -325,7 +325,7 @@ BEGIN
 		,F.Address
 	FROM #Listing_PropertyWebsite a
 	INNER JOIN [ext].[vw_SIRAffG1_Endeca_ListingsByIdWebsite] c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
-		AND c.IdWebsite = a.IdWebsite
+		AND c.IdWebsite = LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
 	INNER JOIN [ext].[vw_SIRAffG1_Endeca_Listings] f WITH (NOLOCK) ON c.IdListing = f.IdListing
 	INNER JOIN [ext].[vw_SIRAffG1_Endeca_ListingsAgents] d WITH (NOLOCK) ON c.IdListing_Web = d.IdListing_Web
 		AND d.FieldName = 'IdAgents'
@@ -349,7 +349,7 @@ BEGIN
 		,F.Address
 	FROM #Listing_PropertyWebsite a
 	INNER JOIN [ext].[vw_IndBrokersG3_Endeca_ListingsByIdWebsite] c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
-		AND c.IdWebsite = a.IdWebsite
+		AND c.IdWebsite =LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
 	INNER JOIN [ext].[vw_IndBrokersG3_Endeca_Listings] f WITH (NOLOCK) ON c.IdListing = f.IdListing
 	INNER JOIN [ext].[vw_IndBrokersG3_Endeca_ListingsAgents] d WITH (NOLOCK) ON c.IdListing_Web = d.IdListing_Web
 		AND d.FieldName = 'IdAgents'
@@ -373,7 +373,7 @@ BEGIN
 		,F.Address
 	FROM #Listing_PropertyWebsite a 
 	INNER JOIN [ext].[vw_IndBrokers_Endeca_ListingsByIdWebsite] c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
-		AND c.IdWebsite = a.IdWebsite
+		AND c.IdWebsite = LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
 	INNER JOIN [ext].[vw_IndBrokers_Endeca_Listings] f WITH (NOLOCK) ON c.IdListing = f.IdListing
 	INNER JOIN [ext].[vw_IndBrokers_Endeca_ListingsAgents] d WITH (NOLOCK) ON c.IdListing_Web = d.IdListing_Web
 		AND d.FieldName = 'IdAgents'
