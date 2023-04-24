@@ -29,7 +29,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return await _agentWebsiteManagementDAL.MarkWebsiteToBeSyncedToAffinity(idAppUser) > 0;
 		}
 
-		public async Task<DateTime> GetLastPublishDate(int idAppUser)
+		public async Task<DateTime?> GetLastPublishDate(int idAppUser)
 		{
 			return await _agentWebsiteManagementDAL.GetLastPublishDate(idAppUser);
 		}
