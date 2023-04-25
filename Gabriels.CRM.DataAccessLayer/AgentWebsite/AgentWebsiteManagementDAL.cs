@@ -49,9 +49,9 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<DateTime> GetLastPublishDate(int idAppUser)
+		public async Task<DateTime?> GetLastPublishDate(int idAppUser)
 		{
-			return await QueryFirstOrDefaultAsync<DateTime>("usp_CRM_AgentWebsite_GetLastPublishDate", new
+			return await QueryFirstOrDefaultAsync<DateTime?>("usp_CRM_AgentWebsite_GetLastPublishDate", new
 			{
 				IdAppUser = idAppUser
 			});
