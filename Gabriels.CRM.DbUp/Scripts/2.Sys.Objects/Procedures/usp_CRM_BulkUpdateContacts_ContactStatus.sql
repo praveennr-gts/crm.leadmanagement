@@ -57,6 +57,8 @@ BEGIN
 		,'usp_CRM_BulkUpdateContacts_ContactStatus'
 		,Getdate()
 	FROM @IdContacts
+
+	SELECT @ActivityDate
 END
 
 GO
