@@ -38,6 +38,7 @@ BEGIN
 	DROP TABLE IF EXISTS #All_GGSIR
 	DROP TABLE IF EXISTS #PropertyWebsiteExpiration
 	DROP TABLE IF EXISTS #TMP_IdWebsites
+	DROP TABLE IF EXISTS #Listing_PropertyWebsite
 
 	CREATE TABLE #PropertyWebsite (
 		IdNo INT IDENTITY(1, 1)
@@ -94,10 +95,24 @@ BEGIN
 		,IdEmailTemplate INT
 		)
 
+    /*----  Get all Clients Listing property webistes Data ---*/
+
+	SELECT IdWebsite
+		,IdListing
+		,DateCreated
+		,DedicatedDomain
+		,DateExpired
+		,WebsiteUrl
+		,ProcessStatus
+		INTO #Listing_PropertyWebsite
+	FROM Listing_PropertyWebsite WITH (NOLOCK)
+	WHERE IdListing LIKE '%-%'
+	
+
 	-------------------------GGSIR-----------------------------------------------------------------------------
 
 	INSERT INTO #All_GGSIR(IdWebsite,  DateCreated, IdListing, PropertyWebsiteURL, DateExpired)
-	SELECT DISTINCT LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1) AS IdWebsite
+	SELECT DISTINCT a.IdWebsite
 		,a.DateCreated
 		,a.IdListing
 		,CASE 
@@ -106,9 +121,9 @@ BEGIN
 			ELSE WebsiteUrl
 			END AS PropertyWebsiteURL
 		,DateExpired
-	FROM Listing_PropertyWebsite a WITH (NOLOCK)
+	FROM #Listing_PropertyWebsite a
 	WHERE a.IdListing LIKE '%-%'
-		AND LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1) = '561'
+		AND IdWebsite=561
 		
 	--Active Listings
 	INSERT INTO #PropertyWebsite_GGSIR
@@ -123,14 +138,15 @@ BEGIN
 		,F.[Address]
 	FROM #All_GGSIR a WITH (NOLOCK)
 	INNER JOIN [ext].[vw_SIR_Endeca_ListingsByIdWebsite] c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
-		AND c.idwebsite = left(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
+		AND c.IdWebsite = LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
 	INNER JOIN [ext].[vw_SIR_Endeca_Listings] f WITH (NOLOCK) ON c.IdListing = f.IdListing
 	INNER JOIN [ext].[vw_SIR_Endeca_ListingsAgents] d WITH (NOLOCK) ON c.IdListing_Web = d.IdListing_Web
 		AND d.FieldName = 'IdAgents'
-	INNER JOIN Cache_Agent e ON convert(VARCHAR, e.IdWebsite) + '-a-' + e.IdAgent = SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^'))
+	INNER JOIN Cache_Agent e ON CONVERT(VARCHAR, e.IdWebsite) + '-a-' + e.IdAgent = SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^'))
 		AND e.IdWebsite = c.Idwebsite
 
-	DELETE A FROM #All_GGSIR a
+	DELETE A 
+	FROM #All_GGSIR a
 	INNER JOIN #PropertyWebsite_GGSIR b
 	ON LTRIM(RTRIM(a.IdListing)) = LTRIM(RTRIM(b.IdListing))
 
@@ -147,14 +163,15 @@ BEGIN
 		,F.[Address]
 	FROM #All_GGSIR a WITH (NOLOCK)
 	INNER JOIN [ext].[vw_SIROffline_Endeca_ListingsByIdWebsite] c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
-		AND c.idwebsite = left(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
+		AND c.IdWebsite =LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
 	INNER JOIN [ext].[vw_SIROffline_Endeca_Listings] f WITH (NOLOCK) ON c.IdListing = f.IdListing
 	INNER JOIN [ext].[vw_SIROffline_Endeca_ListingsAgents] d WITH (NOLOCK) ON c.IdListing_Web = d.IdListing_Web
 		AND d.FieldName = 'IdAgents'
-	INNER JOIN Cache_Agent e ON convert(VARCHAR, e.IdWebsite) + '-a-' + e.IdAgent = SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^'))
+	INNER JOIN Cache_Agent e ON CONVERT(VARCHAR, e.IdWebsite) + '-a-' + e.IdAgent = SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^'))
 		AND e.IdWebsite = c.Idwebsite
 
-	DELETE A FROM #All_GGSIR a
+	DELETE A 
+	FROM #All_GGSIR a
 	INNER JOIN #PropertyWebsite_GGSIR b
 	ON LTRIM(RTRIM(a.IdListing)) = LTRIM(RTRIM(b.IdListing))
 
@@ -171,15 +188,32 @@ BEGIN
 		,''
 	FROM #All_GGSIR a WITH (NOLOCK)
 
-	INSERT INTO #PropertyWebsite (IdWebsite, DateCreated, IdListing, PropertyWebsiteURL, DateExpired, FirstAgent,
-			AgentNameFirst, AgentEmail, [Address])
-	SELECT DISTINCT IdWebsite, DateCreated, IdListing, PropertyWebsiteURL, DateExpired, FirstAgent,
-			AgentNameFirst, AgentEmail, [Address] FROM #PropertyWebsite_GGSIR
+	INSERT INTO #PropertyWebsite (
+		IdWebsite
+		,DateCreated
+		,IdListing
+		,PropertyWebsiteURL
+		,DateExpired
+		,FirstAgent
+		,AgentNameFirst
+		,AgentEmail
+		,[Address]
+		)
+	SELECT DISTINCT IdWebsite
+		,DateCreated
+		,IdListing
+		,PropertyWebsiteURL
+		,DateExpired
+		,FirstAgent
+		,AgentNameFirst
+		,AgentEmail
+		,[Address]
+	FROM #PropertyWebsite_GGSIR
 
   --------------------Other Clients-----------------------------------------------------------
 
 	INSERT INTO #PropertyWebsite
-	SELECT LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1) AS IdWebsite
+	SELECT a.IdWebsite
 		,a.DateCreated
 		,a.IdListing
 		,CASE 
@@ -192,19 +226,19 @@ BEGIN
 		,e.AgentNameFirst
 		,e.AgentEmail
 		,F.Address
-	FROM Listing_PropertyWebsite a WITH (NOLOCK)
+	FROM #Listing_PropertyWebsite a 
 	INNER JOIN [ext].[vw_SIR_Endeca_ListingsByIdWebsite] c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
-		AND c.idwebsite = left(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
+		AND c.IdWebsite = LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
 	INNER JOIN [ext].[vw_SIR_Endeca_Listings] f WITH (NOLOCK) ON c.IdListing = f.IdListing
 	INNER JOIN [ext].[vw_SIR_Endeca_ListingsAgents] d WITH (NOLOCK) ON c.IdListing_Web = d.IdListing_Web
 		AND d.FieldName = 'IdAgents'
-	INNER JOIN Cache_Agent e ON convert(VARCHAR, e.IdWebsite) + '-a-' + e.IdAgent = SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^'))
+	INNER JOIN Cache_Agent e ON CONVERT(VARCHAR, e.IdWebsite) + '-a-' + e.IdAgent = SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^'))
 		AND e.IdWebsite = c.Idwebsite
 	WHERE a.IdListing LIKE '%-%'
-		AND LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1) <> '561'
+		AND a.IdWebsite <> 561
 
 	INSERT INTO #PropertyWebsite
-	SELECT LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1) AS IdWebsite
+	SELECT a.IdWebsite
 		,a.DateCreated
 		,a.IdListing
 		,CASE 
@@ -216,19 +250,19 @@ BEGIN
 		,SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^')) AS [FirstAgent]
 		,e.AgentNameFirst
 		,e.AgentEmail
-		,F.Address
-	FROM Listing_PropertyWebsite a WITH (NOLOCK)
+		,f.Address
+	FROM #Listing_PropertyWebsite a 
 	INNER JOIN [ext].[vw_CIRE_Endeca_ListingsByIdWebsite] c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
-		AND c.idwebsite = left(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
+		AND c.IdWebsite = LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
 	INNER JOIN [ext].[vw_CIRE_Endeca_Listings] f WITH (NOLOCK) ON c.IdListing = f.IdListing
 	INNER JOIN [ext].[vw_CIRE_Endeca_ListingsAgents] d WITH (NOLOCK) ON c.IdListing_Web = d.IdListing_Web
 		AND d.FieldName = 'IdAgents'
-	INNER JOIN Cache_Agent e ON convert(VARCHAR, e.IdWebsite) + '-a-' + e.IdAgent = SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^'))
+	INNER JOIN Cache_Agent e ON CONVERT(VARCHAR, e.IdWebsite) + '-a-' + e.IdAgent = SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^'))
 		AND e.IdWebsite = c.Idwebsite
 	WHERE a.IdListing LIKE '%-%'
 
 	INSERT INTO #PropertyWebsite
-	SELECT LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1) AS IdWebsite
+	SELECT a.IdWebsite
 		,a.DateCreated
 		,a.IdListing
 		,CASE 
@@ -241,18 +275,18 @@ BEGIN
 		,e.AgentNameFirst
 		,e.AgentEmail
 		,F.Address
-	FROM Listing_PropertyWebsite a WITH (NOLOCK)
+	FROM #Listing_PropertyWebsite a 
 	INNER JOIN [ext].[vw_IndBrokersG2_Endeca_ListingsByIdWebsite] c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
-		AND c.idwebsite = left(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
+		AND c.IdWebsite =LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
 	INNER JOIN [ext].[vw_IndBrokersG2_Endeca_Listings] f WITH (NOLOCK) ON c.IdListing = f.IdListing
 	INNER JOIN [ext].[vw_IndBrokersG2_Endeca_ListingsAgents] d WITH (NOLOCK) ON c.IdListing_Web = d.IdListing_Web
 		AND d.FieldName = 'IdAgents'
-	INNER JOIN Cache_Agent e ON convert(VARCHAR, e.IdWebsite) + '-a-' + e.IdAgent = SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^'))
+	INNER JOIN Cache_Agent e ON CONVERT(VARCHAR, e.IdWebsite) + '-a-' + e.IdAgent = SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^'))
 		AND e.IdWebsite = c.Idwebsite
 	WHERE a.IdListing LIKE '%-%'
 
 	INSERT INTO #PropertyWebsite
-	SELECT LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1) AS IdWebsite
+	SELECT  a.IdWebsite
 		,a.DateCreated
 		,a.IdListing
 		,CASE 
@@ -265,18 +299,18 @@ BEGIN
 		,e.AgentNameFirst
 		,e.AgentEmail
 		,F.Address
-	FROM Listing_PropertyWebsite a WITH (NOLOCK)
+	FROM #Listing_PropertyWebsite a
 	INNER JOIN [ext].[vw_CityHomes_Endeca_ListingsByIdWebsite] c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
-		AND c.idwebsite = left(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
+		AND c.Idwebsite = LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
 	INNER JOIN [ext].[vw_CityHomes_Endeca_Listings] f WITH (NOLOCK) ON c.IdListing = f.IdListing
 	INNER JOIN [ext].[vw_CityHomes_Endeca_ListingsAgents] d WITH (NOLOCK) ON c.IdListing_Web = d.IdListing_Web
 		AND d.FieldName = 'IdAgents'
-	INNER JOIN Cache_Agent e ON convert(VARCHAR, e.IdWebsite) + '-a-' + e.IdAgent = SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^'))
+	INNER JOIN Cache_Agent e ON CONVERT(VARCHAR, e.IdWebsite) + '-a-' + e.IdAgent = SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^'))
 		AND e.IdWebsite = c.Idwebsite
 	WHERE a.IdListing LIKE '%-%'
 
 	INSERT INTO #PropertyWebsite
-	SELECT LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1) AS IdWebsite
+	SELECT a.IdWebsite
 		,a.DateCreated
 		,a.IdListing
 		,CASE 
@@ -289,18 +323,18 @@ BEGIN
 		,e.AgentNameFirst
 		,e.AgentEmail
 		,F.Address
-	FROM Listing_PropertyWebsite a WITH (NOLOCK)
+	FROM #Listing_PropertyWebsite a
 	INNER JOIN [ext].[vw_SIRAffG1_Endeca_ListingsByIdWebsite] c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
-		AND c.idwebsite = left(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
+		AND c.IdWebsite = LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
 	INNER JOIN [ext].[vw_SIRAffG1_Endeca_Listings] f WITH (NOLOCK) ON c.IdListing = f.IdListing
 	INNER JOIN [ext].[vw_SIRAffG1_Endeca_ListingsAgents] d WITH (NOLOCK) ON c.IdListing_Web = d.IdListing_Web
 		AND d.FieldName = 'IdAgents'
-	INNER JOIN Cache_Agent e ON convert(VARCHAR, e.IdWebsite) + '-a-' + e.IdAgent = SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^'))
+	INNER JOIN Cache_Agent e ON CONVERT(VARCHAR, e.IdWebsite) + '-a-' + e.IdAgent = SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^'))
 		AND e.IdWebsite = c.Idwebsite
 	WHERE a.IdListing LIKE '%-%'
 
 	INSERT INTO #PropertyWebsite
-	SELECT LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1) AS IdWebsite
+	SELECT a.IdWebsite
 		,a.DateCreated
 		,a.IdListing
 		,CASE 
@@ -313,18 +347,18 @@ BEGIN
 		,e.AgentNameFirst
 		,e.AgentEmail
 		,F.Address
-	FROM Listing_PropertyWebsite a WITH (NOLOCK)
+	FROM #Listing_PropertyWebsite a
 	INNER JOIN [ext].[vw_IndBrokersG3_Endeca_ListingsByIdWebsite] c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
-		AND c.idwebsite = left(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
+		AND c.IdWebsite =LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
 	INNER JOIN [ext].[vw_IndBrokersG3_Endeca_Listings] f WITH (NOLOCK) ON c.IdListing = f.IdListing
 	INNER JOIN [ext].[vw_IndBrokersG3_Endeca_ListingsAgents] d WITH (NOLOCK) ON c.IdListing_Web = d.IdListing_Web
 		AND d.FieldName = 'IdAgents'
-	INNER JOIN Cache_Agent e ON convert(VARCHAR, e.IdWebsite) + '-a-' + e.IdAgent = SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^'))
+	INNER JOIN Cache_Agent e ON CONVERT(VARCHAR, e.IdWebsite) + '-a-' + e.IdAgent = SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^'))
 		AND e.IdWebsite = c.Idwebsite
 	WHERE a.IdListing LIKE '%-%'
 
 	INSERT INTO #PropertyWebsite
-	SELECT LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1) AS IdWebsite
+	SELECT a.IdWebsite
 		,a.DateCreated
 		,a.IdListing
 		,CASE 
@@ -337,13 +371,13 @@ BEGIN
 		,e.AgentNameFirst
 		,e.AgentEmail
 		,F.Address
-	FROM Listing_PropertyWebsite a WITH (NOLOCK)
+	FROM #Listing_PropertyWebsite a 
 	INNER JOIN [ext].[vw_IndBrokers_Endeca_ListingsByIdWebsite] c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
-		AND c.idwebsite = left(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
+		AND c.IdWebsite = LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
 	INNER JOIN [ext].[vw_IndBrokers_Endeca_Listings] f WITH (NOLOCK) ON c.IdListing = f.IdListing
 	INNER JOIN [ext].[vw_IndBrokers_Endeca_ListingsAgents] d WITH (NOLOCK) ON c.IdListing_Web = d.IdListing_Web
 		AND d.FieldName = 'IdAgents'
-	INNER JOIN Cache_Agent e ON convert(VARCHAR, e.IdWebsite) + '-a-' + e.IdAgent = SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^'))
+	INNER JOIN Cache_Agent e ON CONVERT(VARCHAR, e.IdWebsite) + '-a-' + e.IdAgent = SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^'))
 		AND e.IdWebsite = c.Idwebsite
 	WHERE a.IdListing LIKE '%-%'
 
@@ -422,7 +456,7 @@ BEGIN
 		,b.OfficeName
 		,b.OfficeAddress
 		,b.IdEmailTemplate
-	FROM Listing_PropertyWebsite a WITH (NOLOCK)
+	FROM #Listing_PropertyWebsite a 
 	INNER JOIN Configuration_PropertyWebsiteExpirationNotification b WITH (NOLOCK) ON a.IdListing LIKE CAST(b.IdWebsite AS VARCHAR) + '-%offline%'
 	INNER JOIN [ext].[vw_PersistentRecords_Endeca_Listings_History] EL WITH (NOLOCK) ON EL.IdRecord_Web = REPLACE(a.IdListing, '-offline', '')
 		AND EL.Idwebsite = b.IdWebsite
@@ -431,7 +465,7 @@ BEGIN
 		AND b.Active = 1
 
 	IF EXISTS (
-			SELECT 1
+			SELECT TOP 1 1
 			FROM #PropertyWebsiteExpiration
 			)
 	BEGIN
@@ -527,6 +561,7 @@ BEGIN
 				SET @Body = REPLACE(@Body, '{{TempDateExpired}}', COALESCE((CONVERT(VARCHAR(10), @TempDateExpired, 111)), ''))
 				SET @Body = REPLACE(@Body, '{{ListingURL}}', COALESCE(@VelocityUrl, ''))
 			END
+			
 
 			INSERT INTO Queue_Email (
 				FromAddress
