@@ -71,7 +71,10 @@ namespace Gabriels.CRM.DataAccessLayer.Lead
 			var result =  await QueryAsync<LatestLeadMessageInfo>("usp_CRM_GetLatestLeadMessage", new
 			{
 				IdAppUserContext = idAppUserContext,
-				RecordCount = recordCount + 1
+				RecordCount = recordCount + 1,
+				TimeUnit = timeUnit,
+				OrderBy = orderBy,
+				OrderAscending = orderAscending
 			});
 
 			return result;
