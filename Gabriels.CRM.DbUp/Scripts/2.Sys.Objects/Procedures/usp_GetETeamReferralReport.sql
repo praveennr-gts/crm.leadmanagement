@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROCEDURE [dbo].[usp_GetETeamReferralReport] @IdAccountGroup INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_GetETeamReferralReport] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAppUserContext INT = 0
 	,@IdLeadType IntTVP ReadOnly
@@ -27,7 +30,8 @@ AS
 BEGIN
 	SET NOCOUNT ON
 
-	DECLARE @TotalCounts INT, @IsRecord INT = 2
+	DECLARE @TotalCounts INT
+		,@IsRecord INT = 2
 
 	IF (
 			@StartDate IS NULL
@@ -119,7 +123,6 @@ BEGIN
 		AND CONVERT(VARCHAR, a.DateCreated, 101) >= @StartDate
 		AND CONVERT(VARCHAR, a.DateCreated, 101) <= @EndDate
 
-
 	SELECT cso.Idcontact
 		,cso.IdAppuser
 		,cso.IdAgent
@@ -142,9 +145,20 @@ BEGIN
 		AND A.DefaultContext = 1
 	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON A.IdAppUserContext = ACR.IdAppUserContext
 	INNER JOIN Roles R WITH (NOLOCK) ON R.IdRole = ACR.IdRole
-	WHERE ((1 = CASE WHEN ISNULL(@IdAppUserETeamMember, '') <> '' THEN 1 END AND cso.IdAppUser = @IdAppUserETeamMember) 
-			OR 1=CASE WHEN ISNULL(@IdAppUserETeamMember, '') = '' THEN 1  ELSE 0 END)
-		;
+	WHERE (
+			(
+				1 = CASE 
+					WHEN ISNULL(@IdAppUserETeamMember, '') <> ''
+						THEN 1
+					END
+				AND cso.IdAppUser = @IdAppUserETeamMember
+				)
+			OR 1 = CASE 
+				WHEN ISNULL(@IdAppUserETeamMember, '') = ''
+					THEN 1
+				ELSE 0
+				END
+			);
 
 	WITH CTE
 	AS (
@@ -163,22 +177,24 @@ BEGIN
 		,IdAgent
 	INTO #Cache_agent
 	FROM cache_agent
-	WHERE idaccountgroup = 526
+	WHERE idaccountgroup = 526;
 
-	;with cte
-	as
-	(
-	SELECT Distinct IdAccountgroup, IdAccount
-	FROM #contactreport
-	)
-	SELECT DISTINCT a.IdAccountGroup, a.IdAccount, b.IdParentAccount, ISNULL(c.AccountAddress1 + ', ' + c.AccountAddressCity, '') AS 'DE Office' 
+	WITH cte
+	AS (
+		SELECT DISTINCT IdAccountgroup
+			,IdAccount
+		FROM #contactreport
+		)
+	SELECT DISTINCT a.IdAccountGroup
+		,a.IdAccount
+		,b.IdParentAccount
+		,ISNULL(c.AccountAddress1 + ', ' + c.AccountAddressCity, '') AS 'DE Office'
 	INTO #AccountDetails
-	from cte a
-	INNER JOIN Cache_ParentAccounts b
-	ON a.IdAccountGroup = b.IdAccountGroup AND a.IdAccount = b.IdAccount
-	LEFT JOIN Cache_Accounts_LocationInfo c
-	ON b.IdAccountGroup = c.IdAccountGroup
-	AND b.IdAccount = c.IdAccount
+	FROM cte a
+	INNER JOIN Cache_ParentAccounts b ON a.IdAccountGroup = b.IdAccountGroup
+		AND a.IdAccount = b.IdAccount
+	LEFT JOIN Cache_Accounts_LocationInfo c ON b.IdAccountGroup = c.IdAccountGroup
+		AND b.IdAccount = c.IdAccount
 
 	SELECT DISTINCT ISNULL(a.Firstname, '') + ' ' + ISNULL(a.LastName, '') AS 'Contact Name'
 		,a.IdContact
@@ -200,15 +216,25 @@ BEGIN
 			ELSE lt.NAME
 			END AS 'Source'
 		,caa.AgentNameFirst + ' ' + caa.AgentNameLast AS 'Assigned Broker'
-		,CASE WHEN R.RegionName = 'New York City' THEN 'DE Office, New York City' ELSE CPA.[DE Office] END  AS 'DE Office'
-		,R.RegionName  AS 'DE Region' 
+		,CASE 
+			WHEN R.RegionName = 'New York City'
+				THEN 'DE Office, New York City'
+			ELSE CPA.[DE Office]
+			END AS 'DE Office'
+		,R.RegionName AS 'DE Region'
 		,cso.IdAppUser AS 'Consultant'
 		,cso.RoleOrder
 		,cso.ConsultantName
 		,a.DateCreated AS 'Referral Date'
-		, CASE WHEN cpa.IdAccount = RA.IdAccount THEN 1
-			WHEN cpa.IdParentAccount = RA.IdAccount THEN 2
-			ELSE 3 END RegionAccount
+		,CASE 
+			WHEN cpa.IdAccount = RA.IdAccount
+				THEN 1
+			WHEN cpa.IdParentAccount = RA.IdAccount
+				THEN 2
+			ELSE 3
+			END RegionAccount
+		,ce.Email
+		,cph.Phone
 	INTO #Report
 	FROM #contactreport a WITH (NOLOCK)
 	LEFT JOIN dbo.BuyerPreference cp WITH (NOLOCK) ON a.IdContact = cp.idcontact
@@ -229,6 +255,10 @@ BEGIN
 		AND a.IdLead = de.IdLead
 	LEFT JOIN dbo.ContactPropertyType cpt WITH (NOLOCK) ON a.IdContact = cpt.IdContact
 	LEFT JOIN dbo.Configuration_PropertyType PT WITH (NOLOCK) ON cpt.IdPropertyType = PT.IdPropertyType
+	LEFT JOIN dbo.ContactEmails ce WITH (NOLOCK) ON a.IdContact = ce.IdContact
+		AND ce.[PRIMARY] = 1
+	LEFT JOIN dbo.ContactPhones cph WITH (NOLOCK) ON a.IdContact = cph.IdContact
+		AND cph.[PRIMARY] = 1
 	LEFT JOIN #ContactSecondaryOwners cso WITH (NOLOCK) ON a.IdContact = cso.IdContact
 	LEFT JOIN @AccountHierarchy AH ON AH.IdAccountGroup = a.IdAccountGroup
 	WHERE (
@@ -325,10 +355,9 @@ BEGIN
 						)
 					)
 				)
-			)
+			);
 
-
-	;WITH CTE
+	WITH CTE
 	AS (
 		SELECT *
 			,ROW_NUMBER() OVER (
@@ -339,7 +368,6 @@ BEGIN
 	DELETE
 	FROM CTE
 	WHERE RN > 1
-
 
 	IF (
 			ISNULL(@IdAppUserCityRealtyMember, '') = ''
@@ -359,6 +387,8 @@ BEGIN
 			FROM dbo.LeadRecordAssociation WITH (NOLOCK)
 			)
 		SELECT '<a href="https://studio.elliman.com/ContactDetail/' + convert(VARCHAR, IdContact) + '" target="_blank">' + [Contact Name] + '</a>' AS [Contact Name]
+			,Email
+			,Phone
 			,[Client Type]
 			,[Property Type]
 			,LRA.City
@@ -372,7 +402,7 @@ BEGIN
 			,[DE Region]
 			,[ConsultantName] [Consultant]
 			,[Referral Date]
-			INTO #ReportTemp
+		INTO #ReportTemp
 		FROM #Report a
 		LEFT JOIN LRA ON a.IdLead = LRA.IdLead
 			AND RowNo = 1
@@ -390,11 +420,10 @@ BEGIN
 					AND LRA.STATE = @State
 					)
 				)
-
 	END
 	ELSE
 	BEGIN
-		;
+			;
 
 		WITH LRA
 		AS (
@@ -406,8 +435,9 @@ BEGIN
 					) AS RowNo
 			FROM dbo.LeadRecordAssociation WITH (NOLOCK)
 			)
-
 		SELECT '<a href="https://studio.elliman.com/ContactDetail/' + convert(VARCHAR, IdContact) + '" target="_blank">' + [Contact Name] + '</a>' AS [Contact Name]
+			,Email
+			,Phone
 			,[Client Type]
 			,[Property Type]
 			,LRA.City
@@ -420,7 +450,7 @@ BEGIN
 			,[DE Office]
 			,[DE Region]
 			,[Referral Date]
-			INTO #ReportTemp1
+		INTO #ReportTemp1
 		FROM #Report a
 		LEFT JOIN LRA ON a.IdLead = LRA.IdLead
 			AND RowNo = 1
@@ -438,59 +468,56 @@ BEGIN
 					AND LRA.STATE = @State
 					)
 				)
-
 	END
 
-		IF OBJECT_ID('tempdb..#ReportTemp') IS NOT NULL  
+	IF OBJECT_ID('tempdb..#ReportTemp') IS NOT NULL
+	BEGIN
+		SET @TotalCounts = (
+				SELECT COUNT(*)
+				FROM #ReportTemp
+				)
+		SET @IsRecord = 1
+	END
+	ELSE
+	BEGIN
+		SET @TotalCounts = (
+				SELECT COUNT(*)
+				FROM #ReportTemp1
+				)
+		SET @IsRecord = 2
+	END
+
+	IF (@IsDownload = 0)
+	BEGIN
+		IF (@IsRecord = 1)
 		BEGIN
-			SET @TotalCounts = (
-					SELECT COUNT(*)
-					FROM #ReportTemp
-					)
-			SET @IsRecord = 1
+			SELECT TOP 500 *
+			FROM #ReportTemp
 		END
 		ELSE
 		BEGIN
-			SET @TotalCounts = (
-					SELECT COUNT(*)
-					FROM #ReportTemp1
-					)
-			SET @IsRecord = 2
+			SELECT TOP 500 *
+			FROM #ReportTemp1
 		END
-
-		IF (@IsDownload = 0)
+	END
+	ELSE
+	BEGIN
+		IF (@IsRecord = 1)
 		BEGIN
-			IF (@IsRecord = 1)
-			BEGIN
-				SELECT TOP 500 *
-				FROM #ReportTemp
-			END
-			ELSE
-			BEGIN
-				SELECT TOP 500 *
-				FROM #ReportTemp1
-			END
+			SELECT *
+			FROM #ReportTemp
 		END
 		ELSE
 		BEGIN
-			IF (@IsRecord = 1)
-			BEGIN
-				SELECT *
-				FROM #ReportTemp
-			END
-			ELSE
-			BEGIN
-				SELECT *
-				FROM #ReportTemp1
-			END
+			SELECT *
+			FROM #ReportTemp1
 		END
+	END
 
-		SELECT @TotalCounts AS TotalCounts
-
-
+	SELECT @TotalCounts AS TotalCounts
 END
 GO
 
-GRANT EXECUTE
-	ON [dbo].[usp_GetETeamReferralReport]
+GRANT EXEC
+	ON [dbo].usp_GetETeamReferralReport
 	TO [crm]
