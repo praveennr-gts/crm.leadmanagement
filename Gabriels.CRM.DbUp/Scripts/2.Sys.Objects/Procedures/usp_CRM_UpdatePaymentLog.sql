@@ -21,9 +21,7 @@ BEGIN
 		,@IdNotificationType INT
 		,@IdPaymentType INT
 		,@IdAppUserContext INT
-		,@HasFullVelocitySubscription BIT = 0	
-		,@HasAgentWebsiteSubscription BIT = 0
-		,@HasAssignedFullVeloCityRole BIT = 0
+		,@HasFullVelocitySubscription BIT = 0
 
 	UPDATE p
 	SET p.InvoiceId = ISNULL(@InvoiceId, p.InvoiceId)
@@ -76,9 +74,9 @@ BEGIN
 		UPDATE Listing_PropertyWebsite
 		SET ProcessStatus = 0
 		WHERE IdListing = @IdListing
-			AND ProcessStatus = - 2		
-
-       IF EXISTS (
+			AND ProcessStatus = - 2	
+      
+		IF EXISTS (
 				SELECT TOP 1 1
 				FROM Payments_Logs
 				WHERE IdAppUser = @IdAppUser
@@ -86,37 +84,20 @@ BEGIN
 					AND PaymentStatus = 'paid'
 					AND SubscriptionEndDate > GETDATE()
 				)
+			AND EXISTS (
+				SELECT TOP 1 1
+				FROM AppUser_Contexts a
+				INNER JOIN AppUser_Context_Roles b ON a.IdAppUserContext = b.IdAppUserContext
+				INNER JOIN Roles c ON b.IdRole = c.IdRole
+				WHERE a.IdAppUser = @IdAppUser
+					AND c.RoleName = 'FullVelocitySubscriptionAgent'
+				) 
 			
 		BEGIN
 			SET @HasFullVelocitySubscription = 1
 		END
 
-		IF EXISTS (
-				SELECT TOP 1 1
-				FROM AppUser_Contexts a WITH (NOLOCK)
-				INNER JOIN AppUser_Context_Roles b WITH (NOLOCK) ON b.IdAppUserContext = a.IdAppUserContext
-				INNER JOIN Configuration_PaymentTypes c ON c.IdRole = b.IdRole
-				WHERE a.IdAppUser = @IdAppUser
-					AND PaymentType = 'FullVelocity'
-				)
-
-       BEGIN
-	       SET @HasAssignedFullVeloCityRole = 1
-	   END
-
-		IF EXISTS (
-				SELECT TOP 1 1
-				FROM Payments_Logs
-				WHERE IdAppUser = @IdAppUser
-					AND IdPaymentType = 2
-					AND PaymentStatus = 'paid'
-					AND SubscriptionEndDate > GETDATE()
-			)
-		BEGIN
-			SET @HasAgentWebsiteSubscription = 1
-		END
-
-		IF ISNULL(@IdRole, 0) <> 0 AND @HasAgentWebsiteSubscription = 1 AND @HasFullVelocitySubscription = 0 AND @HasAssignedFullVeloCityRole = 0
+		IF ISNULL(@IdRole, 0) <> 0  AND @HasFullVelocitySubscription <> 1
 		BEGIN
 			SELECT @RoleName = RoleName
 			FROM Roles
@@ -135,28 +116,7 @@ BEGIN
 				AND b.IsDefault = 1         
 		
 		END
-
-		IF  ISNULL(@IdRole, 0) <> 0 AND @HasFullVelocitySubscription = 1 AND @IdPaymentType = 4 AND @HasAssignedFullVeloCityRole = 0
-
-		BEGIN
-			SELECT @RoleName = RoleName
-			FROM Roles
-			WHERE IdRole = @IdRole
-
-			UPDATE AppUser_Contexts
-			SET Name = @RoleName
-			WHERE IdAppUser = @IdAppUser
-				AND IsDefault = 1
-
-			UPDATE a
-			SET a.IdRole = @IdRole
-			FROM AppUser_Context_Roles a
-			INNER JOIN AppUser_Contexts b ON a.IdAppUserContext = b.IdAppUserContext
-			WHERE b.IdAppUser = @IdAppUser
-				AND b.IsDefault = 1
-			
-		END
-
+		
 		SELECT @IdAppUserContext = IdAppUserContext
 		FROM AppUser_Contexts
 		WHERE IdAppUser = @IdAppUser
