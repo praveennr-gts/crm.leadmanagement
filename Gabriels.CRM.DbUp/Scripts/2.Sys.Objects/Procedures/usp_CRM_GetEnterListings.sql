@@ -7,9 +7,7 @@ GO
 CREATE
 	OR
 
-ALTER
-
- PROCEDURE [dbo].[usp_CRM_GetEnterListings] @IdListing [nvarchar] (100)
+ALTER PROCEDURE [dbo].[usp_CRM_GetEnterListings] @IdListing [nvarchar] (100)
 AS
 BEGIN
 	IF EXISTS (
@@ -79,6 +77,17 @@ BEGIN
 		FROM dbo.EnterListings_ManuallyEntered_OpenHouses c WITH (NOLOCK)		
 		WHERE c.[IdListing] = @IdListing ORDER BY c.IdNo ASC
 
+		SELECT g.[OrderNo] 
+			,g.[Path] 
+			,g.[Caption] 
+			,g.[Type] 
+			,g.[UploaderAppUserId] 
+			,'Agent Added' AS [UploaderAppUserName] 
+			,g.[Title] 
+			,g.[UploadedDate]
+		FROM dbo.EnterListings_Multimedia_ManuallyEntered g WITH (NOLOCK)
+		WHERE g.IdListing = @IdListing
+
 	END
 	ELSE
 	BEGIN
@@ -141,6 +150,17 @@ BEGIN
 		,C.IdOpenHouseType
 		FROM dbo.EnterListings_Edited_OpenHouses c WITH (NOLOCK)		
 		WHERE c.[IdListing] = @IdListing ORDER BY C.IdNo ASC
+
+		SELECT g.[OrderNo] 
+			,g.[Path] 
+			,g.[Caption] 
+			,g.[Type] 
+			,g.[UploaderAppUserId]
+			, CASE WHEN ISNULL([UploaderAppUserId],'') <> '' THEN 'Agent Added' ELSE 'Data' END AS [UploaderAppUserName] 
+			,g.[Title] 
+			,g.[UploadedDate]
+		FROM dbo.EnterListings_Multimedia_Edited g WITH (NOLOCK)
+		WHERE g.IdListing = @IdListing
 		
 	END
 END

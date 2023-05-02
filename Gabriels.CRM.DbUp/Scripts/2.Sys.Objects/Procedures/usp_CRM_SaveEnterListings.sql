@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_SaveEnterListings] @IdAccountGroup [int]
+CREATE
+	OR
+
+ALTER   PROCEDURE [dbo].[usp_CRM_SaveEnterListings] @IdAccountGroup [int]
 	,@IdAccount [int]
 	,@IdListingType [int]
 	,@IdListingStatus [int]
@@ -46,6 +49,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_SaveEnterListings] @IdAccountGroup [int
 	,@DateCreated DATETIME = NULL
 	,@EnterListingsAgents EnterListingsAgentsTVP READONLY
 	,@EnterListingsOpenHouses EnterListingsOpenHousesTVP READONLY
+	,@EnterListingsMultimedia EnterListingsMultimediaTVP READONLY
 	,@IdAmenities VARCHAR(MAX) = NULL
 AS
 BEGIN
@@ -92,10 +96,11 @@ BEGIN
 	,@DateCreated = @DateCreated
 	,@EnterListingsAgents = @EnterListingsAgents
 	,@EnterListingsOpenHouses = @EnterListingsOpenHouses
+	,@EnterListingsMultimedia = @EnterListingsMultimedia
 	,@IdAmenities = @IdAmenities
 END
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_CRM_SaveEnterListings]
+	ON [dbo].usp_CRM_SaveEnterListings
 	TO [crm]
