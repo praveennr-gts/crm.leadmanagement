@@ -49,6 +49,7 @@ ALTER PROCEDURE [dbo].[usp_CRM_SaveSpecification_EnterListings] @IdAccountGroup 
 	,@DateCreated DATETIME = NULL
 	,@EnterListingsAgents EnterListingsAgentsTVP READONLY
 	,@EnterListingsOpenHouses EnterListingsOpenHousesTVP READONLY
+	,@EnterListingsMultimedia EnterListingsMultimediaTVP READONLY
 	,@IdAmenities VARCHAR(MAX) = NULL
 AS
 BEGIN
@@ -62,9 +63,9 @@ BEGIN
 	END
 
 	SELECT @ClientIdWebsite = ClientIdWebsite
-	FROM Cache_ParentAccounts WITH(NOLOCK)
+	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
-	AND IdAccount = @IdAccount
+		AND IdAccount = @IdAccount
 
 	IF ISNULL(@IdListing, '') <> ''
 	BEGIN
@@ -631,11 +632,36 @@ BEGIN
 						,ISNULL([IdOpenHouseType], '')
 					FROM @EnterListingsOpenHouses
 				END
-			END	
-			
+			END
 		END
 	END
-	
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM @EnterListingsMultimedia
+			)
+	BEGIN
+		IF (ISNULL(@IdListing, '') <> '')
+		BEGIN
+			EXEC [usp_CRM_SaveMultimedia_EnterListings] @IdAccountGroup = @IdAccountGroup
+				,@IdAccount = @IdAccount
+				,@IdListing = @IdListing
+				,@EnterListingsMultimedia = @EnterListingsMultimedia
+				,@IsManual = @IsManual
+		END
+
+		IF (ISNULL(@NewIdListing, '') <> '')
+		BEGIN
+			SET @IsManual = 1
+
+			EXEC [usp_CRM_SaveMultimedia_EnterListings] @IdAccountGroup = @IdAccountGroup
+				,@IdAccount = @IdAccount
+				,@IdListing = @NewIdListing
+				,@EnterListingsMultimedia = @EnterListingsMultimedia
+				,@IsManual = @IsManual
+		END
+	END
+
 	IF ISNULL(@IdAmenities, '') <> ''
 	BEGIN
 		IF (ISNULL(@IdListing, '') <> '')
@@ -650,7 +676,7 @@ BEGIN
 		IF (ISNULL(@NewIdListing, '') <> '')
 		BEGIN
 			SET @IsManual = 1
-			
+
 			EXEC [usp_CRM_SaveAmenities_EnterListings] @IdAccountGroup = @IdAccountGroup
 				,@IdAccount = @IdAccount
 				,@IdListing = @NewIdListing
