@@ -11,6 +11,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		Task<bool> MarkWebsiteToBeSyncedToAffinity(int idAppUser);
 
-		Task<DateTime> GetLastPublishDate(int idAppUser);
+		Task<DateTime?> GetLastPublishDate(int idAppUser);
 	}
 }

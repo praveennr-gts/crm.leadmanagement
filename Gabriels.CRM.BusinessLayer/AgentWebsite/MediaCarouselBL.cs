@@ -1,5 +1,9 @@
-﻿using Gabriels.CRM.BusinessLayer.Base;
+﻿using Gabriels.CRM.BusinessLayer.Account.AdminTool;
+using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
 using System.Collections.Generic;
@@ -11,15 +15,47 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 	public class MediaCarouselBL : BaseBL, IMediaCarouselBL
 	{
 		private readonly IMediaCarouselDAL _mediaCarouselDAL;
+		private readonly IListingsBL _listingsBL;
+		private readonly IAdminToolBL _adminToolBL;
+		private readonly IAgentWebsiteManagementDAL _agentWebsiteManagementDAL;
 
-		public MediaCarouselBL(IMediaCarouselDAL mediaCarouselDAL)
+		public MediaCarouselBL(IMediaCarouselDAL mediaCarouselDAL, IListingsBL listingsBL, IAdminToolBL adminToolBL, IAgentWebsiteManagementDAL agentWebsiteManagementDAL)
 		{
 			_mediaCarouselDAL = mediaCarouselDAL;
+			_listingsBL = listingsBL;
+			_adminToolBL = adminToolBL;
+			_agentWebsiteManagementDAL = agentWebsiteManagementDAL;
 		}
 
-		public async Task<IEnumerable<Slide>> GetSlidesAsync(int idAppUser, string type = null)
+		public async Task<IEnumerable<Slide>> GetSlidesAsync(ApplicationUser user, string type = null, string adminApiUrl = null)
 		{
-			var result = await _mediaCarouselDAL.GetSlidesAsync(idAppUser, type);
+			var result = await _mediaCarouselDAL.GetSlidesAsync(user.IdAppUser, type);
+			var slides = Mapper.Map<IEnumerable<Slide>>(result);
+			if (type != null)
+			{
+				return Mapper.Map<IEnumerable<Slide>>(result);
+			}
+
+			bool initSlides = false;
+			if (!slides.Where(i => i.Type == SlideType.listing.ToString()).Any())
+			{
+				initSlides = await InitListingSlidesAsync(user.IdAppUser);
+			}
+
+			if (adminApiUrl != null && !slides.Where(i => i.Type == SlideType.neighborhood.ToString()).Any())
+			{
+				var pDate = await _agentWebsiteManagementDAL.GetLastPublishDate(user.IdAppUser);
+				if (pDate == null)
+				{
+					initSlides = initSlides || await InitNeighborhoodSlidesAsync(user, adminApiUrl);
+				}
+			}
+
+			if (initSlides)
+			{
+				return Mapper.Map<IEnumerable<Slide>>(await _mediaCarouselDAL.GetSlidesAsync(user.IdAppUser, type));
+			}
+
 			return Mapper.Map<IEnumerable<Slide>>(result);
 		}
 
@@ -39,9 +75,9 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				listings, neighborhoods, custom) > 0;
 		}
 
-		public async Task<bool> ReorderSlidesAsync(int idAppUser, int id, int newOrderNo)
+		public async Task<bool> ReorderSlidesAsync(ApplicationUser user, int id, int newOrderNo)
 		{
-			var allSlides = (await GetSlidesAsync(idAppUser)).ToList();
+			var allSlides = (await GetSlidesAsync(user)).ToList();
 
 			// check for index out of bounds and for no slides
 			if (id <= 0 || newOrderNo <= 0 || !allSlides.Any())
@@ -99,7 +135,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 			// place element on newOrderNo position and save list
 			reorderedSlide.OrderNo = newOrderNo;
-			return await SaveSlidesAsync(idAppUser, orderedSlides.ToList());
+			return await SaveSlidesAsync(user.IdAppUser, orderedSlides.ToList());
 		}
 
 		public async Task<bool> SetDisplayOptionAsync(int idAppUser, DisplayOption displayOption)
@@ -180,14 +216,59 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		public async Task<bool> SetVideoSlideSettingsAsync(int idAppUser, int? id, string title, string clickThroughLink,
 			string imageUrl, string videoUrl, int orderNo)
 		{
-			return await _mediaCarouselDAL.SetVideoSlideSettingsAsync(idAppUser, id, title, clickThroughLink, 
+			return await _mediaCarouselDAL.SetVideoSlideSettingsAsync(idAppUser, id, title, clickThroughLink,
 				imageUrl, videoUrl, orderNo) > 0;
 		}
 
-		public async Task<bool> SaveSlidesAsync(int idAppUser, IEnumerable<Slide> slides)
+		private async Task<bool> SaveSlidesAsync(int idAppUser, IEnumerable<Slide> slides)
 		{
 			var slidesInfo = Mapper.Map<List<SlideInfo>>(slides);
 			return await _mediaCarouselDAL.SaveSlidesAsync(idAppUser, slidesInfo) > 0;
+		}
+
+		private async Task<bool> InitListingSlidesAsync(int idAppUser)
+		{
+			Dictionary<string, object> filters = new Dictionary<string, object>();
+			filters.Add("maxrecords", 1000);
+			var myListings = await _listingsBL.GetFilteredListingsAsync(
+								filters,
+								Entities.Enums.ListingFilterType.AgentListings);
+			if (myListings.Item1?.Count() > 0)
+			{
+				var listingSlides = Mapper.Map<IEnumerable<Slide>>(myListings.Item1);
+
+				foreach (var s in listingSlides)
+				{
+					s.Type = SlideType.listing.ToString();
+					s.Active = "N";
+				}
+				return await SaveSlidesAsync(idAppUser, listingSlides);
+			}
+
+			return false;
+		}
+
+		private async Task<bool> InitNeighborhoodSlidesAsync(ApplicationUser user, string adminApiUrl)
+		{
+			var slides = (await _adminToolBL.GetPremiumAgentWebsiteFromAffinityAsync(
+				adminApiUrl, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAgent))?.slides;
+			if (slides == null)
+			{
+				return false;
+			}
+
+			var nSlides = slides.Where(i => i.IsNeighborhood);
+			if (nSlides.Any())
+			{
+				var _nSlides = Mapper.Map<IEnumerable<Slide>>(nSlides);
+				foreach (var s in _nSlides)
+				{
+					s.Type = SlideType.neighborhood.ToString();
+				}
+				return await SaveSlidesAsync(user.IdAppUser, _nSlides);
+			}
+
+			return false;
 		}
 	}
 }
