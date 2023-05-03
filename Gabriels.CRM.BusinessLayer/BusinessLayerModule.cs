@@ -22,6 +22,7 @@ using Gabriels.CRM.BusinessLayer.CustomWidgets;
 using Gabriels.CRM.BusinessLayer.Deals;
 using Gabriels.CRM.BusinessLayer.Deals.Processors;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
+using Gabriels.CRM.BusinessLayer.EnterListings;
 using Gabriels.CRM.BusinessLayer.EnviromentVariables;
 using Gabriels.CRM.BusinessLayer.EWS.Getters;
 using Gabriels.CRM.BusinessLayer.Files;
@@ -264,6 +265,8 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<StyleManagementBL>().As<IStyleManagementBL>();
 			builder.RegisterType<ContentManagementBL>().As<IContentManagementBL>();
 			builder.RegisterType<AgentWebsiteManagementBL>().As<IAgentWebsiteManagementBL>();
+
+			builder.RegisterType<EnterListingsBL>().As<IEnterListingsBL>();
 		}
 	}
 }

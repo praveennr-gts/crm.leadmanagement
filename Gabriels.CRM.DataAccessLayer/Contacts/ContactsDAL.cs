@@ -1,4 +1,5 @@
 ﻿using Dapper;
+using Gabriels.CRM.Common.Constants;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
@@ -962,21 +963,21 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		public async Task BulkUpdateContactESStatusAsync(IEnumerable<int> idContacts, string contactStatusKey)
+		public async Task BulkUpdateContactESStatusAsync(IEnumerable<int> idContacts, string contactStatusKey, DateTime dateLastActive)
 		{
-			await UpdateByQueryAsync<ContactESInfo>(selector =>
-			{
-				selector.Script($"ctx._source.contactStatus='{contactStatusKey}'");
+            await UpdateByQueryAsync<ContactESInfo>(selector =>
+            {                
+                selector.Script($"ctx._source.contactStatus='{contactStatusKey}';ctx._source.date.lastActive='{dateLastActive.ToString(DateTimeFormats.ESDateFormatString)}'");
+                
+                selector.Query(descriptor => descriptor.Terms(term => term.Field(field => field.Id).Terms(idContacts)));
 
-				selector.Query(descriptor => descriptor.Terms(term => term.Field(field => field.Id).Terms(idContacts)));
+                return selector;
+            });
+        }
 
-				return selector;
-			});
-		}
-
-		public async Task BulkUpdateContactStatusAsync(IEnumerable<IntValueInfo> idContacts, int idContactStatus, int idAppUser)
+		public async Task<DateTime> BulkUpdateContactStatusAsync(IEnumerable<IntValueInfo> idContacts, int idContactStatus, int idAppUser)
 		{
-			await ExecuteAsync("usp_CRM_BulkUpdateContacts_ContactStatus",
+			return await QueryFirstOrDefaultAsync<DateTime>("usp_CRM_BulkUpdateContacts_ContactStatus",
 				new
 				{
 					IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),

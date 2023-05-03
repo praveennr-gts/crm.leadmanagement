@@ -42,9 +42,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var idContactsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idContacts);
 
-			await _contactsDAL.BulkUpdateContactStatusAsync(idContactsInfo, idContactStatus, user.IdAppUser);
+			var dateLastActive = await _contactsDAL.BulkUpdateContactStatusAsync(idContactsInfo, idContactStatus, user.IdAppUser);
 
-			await _contactsDAL.BulkUpdateContactESStatusAsync(idContacts.ToList().ConvertAll(p => p.Value), contactStatusKeys.First());
+			await _contactsDAL.BulkUpdateContactESStatusAsync(idContacts.ToList().ConvertAll(p => p.Value), contactStatusKeys.First(), dateLastActive);
 
 			
 

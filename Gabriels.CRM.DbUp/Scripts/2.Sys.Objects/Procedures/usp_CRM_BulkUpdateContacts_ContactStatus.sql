@@ -9,7 +9,8 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_BulkUpdateContacts_ContactStatus] @IdCo
 	,@IdContactStatus INT
 AS
 BEGIN
-	DECLARE @ActivityType INT
+	DECLARE @ActivityDate DATETIME = GETDATE()  
+   ,@ActivityType INT  
 
 	SELECT @ActivityType = ActivityType
 	FROM ActivityType
@@ -20,6 +21,11 @@ BEGIN
 	DateModified = Getdate()
 	FROM Contact a
 	INNER JOIN @IdContacts b ON a.IdContact = b.Value
+
+	UPDATE a  
+    SET a.DateLastActive = @ActivityDate  
+    FROM Lead a  
+    INNER JOIN @IdContacts b ON a.IdContact = b.Value  
 
 	INSERT INTO LeadActivity (
 		IdLead
@@ -49,8 +55,10 @@ BEGIN
 		,'update'
 		,0
 		,'usp_CRM_BulkUpdateContacts_ContactStatus'
-		,getdate()
+		,Getdate()
 	FROM @IdContacts
+
+	SELECT @ActivityDate
 END
 
 GO

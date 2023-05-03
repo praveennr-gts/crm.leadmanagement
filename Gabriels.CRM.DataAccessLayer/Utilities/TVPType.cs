@@ -36,6 +36,9 @@
 		public const string Tile = "dbo.TileTVP";
 		public const string Widget = "dbo.WidgetTVP";
 		public const string CustomPage = "dbo.CustomPageTVP";
+		public const string EnterListingsAgents = "dbo.EnterListingsAgentsTVP";
+		public const string EnterListingsOpenHouses = "dbo.EnterListingsOpenHousesTVP";
 		public const string CustomContent = "dbo.CustomContentTVP";
+		public const string EnterListingsMultimedia = "dbo.EnterListingsMultimediaTVP";
 	}
 }

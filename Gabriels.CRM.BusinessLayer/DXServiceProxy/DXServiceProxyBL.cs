@@ -130,6 +130,49 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				return new List<LocationSuggestResult>();
 			}
 		}
+		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByParentIdAndSrLevel(decimal parentId, int childrenRegionLevel, bool useClientIdWebsite, int maxResults = 1000, bool suggestFullName = true)
+		{
+			var level = Convert.ToByte(childrenRegionLevel);
+
+			var currentUser = _applicationUserProvider.GetApplicationUser();
+			var idWebsite = useClientIdWebsite ? currentUser.Website.ClientIdWebsite : currentUser.Website.IdWebsite;
+
+			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
+			if (string.IsNullOrEmpty(connectionInfo.Index) || string.IsNullOrEmpty(connectionInfo.Host))
+			{
+				ExceptionLogger.LogInfo(new CRMException(
+					$"Connection info not set: connectionInfo.Index = {connectionInfo.Index}; connectionInfo.Host = {connectionInfo.Host};"));
+				return new List<LocationSuggestResult>();
+			}
+
+			var regionsByParentIdAndSrLevelRequest = new RegionsByParentIdAndSrLevelRequest
+			{
+				ParentId = parentId,
+				ChildrenSrLevel = level,
+				MaxResultsNumber = maxResults,
+				Offset = 0,
+				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)				
+			};
+
+			try
+			{
+				var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
+				var response = dxServiceClient.GetRegionsByParentIdAndSrLevelAsync(regionsByParentIdAndSrLevelRequest);
+
+				if (response?.Result == null || !response.Result.Diagnostics.Success)
+				{
+					return new List<LocationSuggestResult>();
+				}
+
+				return GetLocationsSuggestResultFromRenoRegionAsync(response.Result.Result, suggestFullName);
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException(
+					$"DX service for GetRegionsByParentIdAndSrLevel exception: message = {ex.Message}", ex));
+				return new List<LocationSuggestResult>();
+			}
+		}
 
 		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameAsync(string term, List<int> regionLevels,
 			bool useClientIdWebsite, int maxResults = 50, bool suggestFullName = true)
@@ -286,8 +329,13 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		}
 
 		public async Task<IEnumerable<LocationSuggestResult>> GetLocationSuggestResultAsync(string keyword,
-			bool suggestWithCount, string levels, bool useClientIdWebsite = false)
+			bool suggestWithCount, string levels, bool useClientIdWebsite = false, string parentId = null)
 		{
+			if(!string.IsNullOrEmpty(parentId))
+            {
+				return await GetRegionsByParentIdAndSrLevel(Convert.ToDecimal(parentId),Convert.ToInt32(levels),useClientIdWebsite);
+
+			}
 			var regionLevels = new List<int>();
 			if (!string.IsNullOrEmpty(levels))
 			{
@@ -379,8 +427,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 					GlsWLevel = !string.IsNullOrEmpty(customSiteVariables.GLS_WLevel) &&
 								int.TryParse(customSiteVariables.GLS_WLevel, out glsWLevel) && glsWLevel > 0
 						? glsWLevel
-						: -1,
-					RegionsDataSource = RegionsDataSource.AllMappedLocations
+						: -1
 				},
 				Filters = new FiltersWithKeyContainer
 				{

@@ -210,7 +210,8 @@ namespace LeadManagement.ajax
 	                var results = await DxServiceProxyBL.GetLocationSuggestResultAsync(ActionParameters.GetString("keyword"),
 		                ActionParameters.GetBoolOrNull("suggestWithCount") ?? false,
 		                ActionParameters.GetString("levels"),
-                        ActionParameters.GetBoolOrNull("useClientIdWebsite") ?? false);
+                        ActionParameters.GetBoolOrNull("useClientIdWebsite") ?? false,
+                        ActionParameters.GetString("parentId"));
 
 	                return new ProcessActionResult
 	                {
