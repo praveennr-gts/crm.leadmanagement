@@ -646,5 +646,34 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			Assert.AreEqual(result.First().SuggestFull,
 				"Zip, CityName, StateAbbreviationName, CountryAbbreviationName");
 		}
-	}
+
+        [Test]
+        public async Task Test_GetRegionsByParentIdAndSrLevel_ShouldReturnSuggestForRegion()
+        {
+            //Arrange
+            var applicationUserProvider = new Mock<IApplicationUserProvider>();
+            var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
+            var configurationDAL = new Mock<IConfigurationDAL>();
+            var renoDXService = new Mock<IRenoDxService>();
+
+            applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+                .Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context() });
+            renoDXService.Setup(dxService => dxService.GetRegionsByParentIdAndSrLevelAsync(It.IsAny<RegionsByParentIdAndSrLevelRequest>()))
+                .ReturnsAsync(new RegionsByParentIdAndSrLevelResponse
+                {
+                    Diagnostics = new DiagnosticsData { Success = true },
+                    Result = new[] { new RenoRegion { Id = 200002 } }
+                });
+            dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
+                .ReturnsAsync(renoDXService.Object);
+
+            var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
+
+            //Act
+            var result = await dxServiceProxyBL.GetRegionsByParentIdAndSrLevel(It.IsAny<decimal>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<int>(), It.IsAny<bool>());
+
+            //Assert            
+            Assert.AreEqual(result.First().IdRegion, 200002);
+        }
+    }
 }

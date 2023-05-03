@@ -27,6 +27,9 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			bool useClientIdWebsite = false);
 
 		Task<IEnumerable<LocationSuggestResult>> GetLocationSuggestResultAsync(string keyword, bool suggestWithCount,
-			string levels, bool useClientIdWebsite = false);
+			string levels, bool useClientIdWebsite = false, string parentId = null);
+
+		Task<IEnumerable<LocationSuggestResult>> GetRegionsByParentIdAndSrLevel(decimal parentId, int childrenRegionLevel,
+	bool useClientIdWebsite, int maxResults = 1000, bool suggestFullName = true);
 	}
 }
