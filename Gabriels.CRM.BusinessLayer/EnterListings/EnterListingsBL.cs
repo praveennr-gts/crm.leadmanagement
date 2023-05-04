@@ -1,0 +1,98 @@
+﻿using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Entities.EnterListings;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.DataAccessLayer.Entities.EnterListings;
+using Gabriels.CRM.DataAccessLayerContracts.EnterListings;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace Gabriels.CRM.BusinessLayer.EnterListings
+{
+    public class EnterListingsBL : BaseBL, IEnterListingsBL
+    {
+        private readonly IEnterListingsDAL _enterListingsDAL;
+        private readonly IApplicationUserProvider _applicationUserProvider;
+        private readonly ITimeZoneBL _timeZoneBL;
+
+        public EnterListingsBL(IEnterListingsDAL enterListingsDAL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL)
+        {
+            _enterListingsDAL = enterListingsDAL;
+            _applicationUserProvider = applicationUserProvider;
+            _timeZoneBL = timeZoneBL;
+        }
+
+        public async Task<IEnumerable<ListingType>> GetListingTypesAsync()
+        {
+            return Mapper.Map<IEnumerable<ListingType>>(await _enterListingsDAL.GetListingTypesAsync());
+        }
+        public async Task<IEnumerable<ListingStatus>> GetListingStatusAsync()
+        {
+            return Mapper.Map<IEnumerable<ListingStatus>>(await _enterListingsDAL.GetListingStatusAsync());
+        }
+
+        public async Task<IEnumerable<ListingPropertyType>> GetPropertyTypesAsync()
+        {
+            return Mapper.Map<IEnumerable<ListingPropertyType>>(await _enterListingsDAL.GetPropertyTypesAsync());
+        }
+
+        public async Task<IEnumerable<FinancialTimePeriod>> GetFinancialTimePeriodsAsync()
+        {
+            return Mapper.Map<IEnumerable<FinancialTimePeriod>>(await _enterListingsDAL.GetFinancialTimePeriodsAsync());
+        }
+        public async Task<IEnumerable<OpenhouseTime>> GetOpenhouseTimesAsync()
+        {
+            return Mapper.Map<IEnumerable<OpenhouseTime>>(await _enterListingsDAL.GetOpenhouseTimesAsync());
+        }
+        public async Task<IEnumerable<OpenhouseType>> GetOpenhouseTypesAsync()
+        {
+            return Mapper.Map<IEnumerable<OpenhouseType>>(await _enterListingsDAL.GetOpenhouseTypesAsync());
+        }
+        public async Task<IEnumerable<PhoneType>> GetPhoneTypesAsync()
+        {
+            return Mapper.Map<IEnumerable<PhoneType>>(await _enterListingsDAL.GetPhoneTypesAsync());
+        }
+
+        public async Task<IEnumerable<Language>> GetLanguagesAsync()
+        {
+            return Mapper.Map<IEnumerable<Language>>(await _enterListingsDAL.GetLanguagesAsync());
+        }
+
+        public async Task<bool> SaveEnterListingAsync(EnterListing enterListing)
+        {
+            var currentUser = _applicationUserProvider.GetApplicationUser();
+            enterListing.IdAccount = currentUser.CurrentContext.IdAccount;
+            enterListing.IdAccountGroup = currentUser.CurrentContext.IdAccountGroup;
+            var enterListingInfo = Mapper.Map<EnterListingInfo>(enterListing);
+            return await _enterListingsDAL.SaveEnterListingAsync(enterListingInfo) > 0;
+        }
+
+        public async Task<EnterListing> GetEnterListingByIdListingAsync(string idListing)
+        {
+            var applicationUser = _applicationUserProvider.GetApplicationUser();
+            var result = await _enterListingsDAL.GetEnterListingByIdListingAsync(idListing);            
+            var enterListing = Mapper.Map<EnterListing>(result);
+            foreach (EnterListingsMultimedia t in enterListing.EnterListingsMultimedia)
+            {
+                t.UploadedDate = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(t.UploadedDate, applicationUser.UTCOffsetMinutes), "yyyy-MM-dd'T'HH:mm:ss") ?? String.Empty;                
+            }
+            return enterListing;
+        }
+
+        public async Task<IEnumerable<AmenitiesCategory>> GetAmenitiesCategoryAsync()
+        {
+            return Mapper.Map<IEnumerable<AmenitiesCategory>>(await _enterListingsDAL.GetAmenitiesCategoryAsync());
+        }
+
+        public async Task<IEnumerable<Amenities>> GetAmenitiesAsync(string idListing)
+        {
+            return Mapper.Map<IEnumerable<Amenities>>(await _enterListingsDAL.GetAmenitiesAsync(idListing));
+        }
+
+        public async Task<bool> CheckEnterListingIsAvailableInCRMAsync(string idListing)
+        {
+            return await _enterListingsDAL.CheckEnterListingIsAvailableInCRMAsync(idListing);
+        }
+    }
+}

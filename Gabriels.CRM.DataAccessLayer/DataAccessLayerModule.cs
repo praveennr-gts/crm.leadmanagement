@@ -20,6 +20,7 @@ using Gabriels.CRM.DataAccessLayer.Contacts.Search;
 using Gabriels.CRM.DataAccessLayer.Contacts.Utilities;
 using Gabriels.CRM.DataAccessLayer.CustomWidgets;
 using Gabriels.CRM.DataAccessLayer.Deals;
+using Gabriels.CRM.DataAccessLayer.EnterListings;
 using Gabriels.CRM.DataAccessLayer.EnviromentVariables;
 using Gabriels.CRM.DataAccessLayer.EWS;
 using Gabriels.CRM.DataAccessLayer.EWS.Getters;
@@ -74,6 +75,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.CustomWidget;
 using Gabriels.CRM.DataAccessLayerContracts.Deals;
+using Gabriels.CRM.DataAccessLayerContracts.EnterListings;
 using Gabriels.CRM.DataAccessLayerContracts.EnviromentVariables;
 using Gabriels.CRM.DataAccessLayerContracts.EWS;
 using Gabriels.CRM.DataAccessLayerContracts.EWS.Getters;
@@ -236,8 +238,10 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<MediaCarouselDAL>().As<IMediaCarouselDAL>();
 			builder.RegisterType<NavigationManagementDAL>().As<INavigationManagementDAL>();
 			builder.RegisterType<StyleManagementDAL>().As<IStyleManagementDAL>();
-			builder.RegisterType<ContentManagementDAL>().As<IContentManagementDAL>();
+			builder.RegisterType<ContentManagementDAL>().As<IContentManagementDAL>();			
 			builder.RegisterType<AgentWebsiteManagementDAL>().As<IAgentWebsiteManagementDAL>();
+
+			builder.RegisterType<EnterListingsDAL>().As<IEnterListingsDAL>();
 		}
 	}
 }
