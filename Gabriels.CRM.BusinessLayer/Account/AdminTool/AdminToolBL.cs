@@ -3,9 +3,9 @@ using Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool;
 using Gabriels.CRM.BusinessLayer.WebsiteSettings;
 using Gabriels.CRM.Common.Web;
 using Newtonsoft.Json;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using ApplicationUser = Gabriels.CRM.BusinessLayer.Entities.Account.ApplicationUser;
-using System.Collections.Generic;
 
 namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 {
@@ -107,9 +107,7 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 			System.Net.ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
 
 			var result = await WebRequester.PostAsync(url, queryString, postData);
-			return !string.IsNullOrWhiteSpace(result)
-				? JsonConvert.DeserializeObject<Agent>(result)
-				: null;
+			return string.IsNullOrWhiteSpace(result) ? null : JsonConvert.DeserializeObject<Agent>(result);
 		}
 
 		public async Task<Agent> TryGetUserFromAffinityAsync(string adminApiUrl, string email)
@@ -128,16 +126,12 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 			System.Net.ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
 
 			var result = await WebRequester.GetAsync(url, queryString);
-			var agentAffinity = !string.IsNullOrWhiteSpace(result)
-				? JsonConvert.DeserializeObject<Agent>(result)
-				: null;
-
-			return agentAffinity;
+			return string.IsNullOrWhiteSpace(result) ? null : JsonConvert.DeserializeObject<Agent>(result);
 		}
 
-		public async Task<PremiumAgentWebsite> GetPremiumAgentWebsiteFromAffinityAsync(
-			string adminApiUrl, int idAccountGroup, string idAgent)
-		{			
+		public async Task<PremiumAgentWebsite> GetPremiumAgentWebsiteFromAffinityAsync(string adminApiUrl,
+			int idAccountGroup, string idAgent)
+		{
 			if (idAccountGroup <= 0 || string.IsNullOrWhiteSpace(idAgent))
 			{
 				return null;
@@ -152,26 +146,21 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 			System.Net.ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
 
 			var result = await WebRequester.GetAsync(url, queryString);
-			var premiumWebsiteAgent = !string.IsNullOrWhiteSpace(result)
-				? JsonConvert.DeserializeObject<PremiumAgentWebsite>(result)
-				: null;
-
-			return premiumWebsiteAgent;
+			return string.IsNullOrWhiteSpace(result) ? null : JsonConvert.DeserializeObject<PremiumAgentWebsite>(result);
 		}
 
 		public async Task<List<Country>> GetCountriesFromAffinityAsync(string adminApiUrl)
 		{
 			var websiteInfo = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
 
-			var url = $"{adminApiUrl}/api/location?";
+			var url = $"{adminApiUrl}/api/Location?";
 			var queryString = $"idAccountGroup={websiteInfo.IdAccountGroup}";
 
-			var result = await WebRequester.GetAsync(url, queryString);
-			var CountriesAffinity = !string.IsNullOrWhiteSpace(result)
-				? JsonConvert.DeserializeObject<List<Country>>(result)
-				: null;
+			// bypass certificate errors since GTS is in control of the Admin API services
+			System.Net.ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
 
-			return CountriesAffinity;
+			var result = await WebRequester.GetAsync(url, queryString);
+			return string.IsNullOrWhiteSpace(result) ? null : JsonConvert.DeserializeObject<List<Country>>(result);
 		}
 	}
 }
