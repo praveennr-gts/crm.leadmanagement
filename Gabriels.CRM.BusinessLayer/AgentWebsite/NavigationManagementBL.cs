@@ -50,7 +50,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			{
 				if (string.CompareOrdinal(navLink.type, "location") == 0 && !string.IsNullOrWhiteSpace(navLink.seopath))
 				{
-					var region = (await _dxServiceProxyBL.GetRegionsBySeoPathsAsync(new[] { navLink.seopath })).FirstOrDefault();
+					var region = (await _dxServiceProxyBL.GetRegionsBySeoPathsAsync(
+						new[] { navLink.seopath })).FirstOrDefault();
 					if (region != null)
 					{
 						navLink.locationName = region.SuggestFull;
@@ -60,26 +61,29 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 				foreach (var navLinkChild in navLink.childs)
 				{
-					if (string.CompareOrdinal(navLinkChild.type, "location") == 0 && !string.IsNullOrWhiteSpace(navLinkChild.seopath))
+					if (string.CompareOrdinal(navLinkChild.type, "location") != 0 ||
+					    string.IsNullOrWhiteSpace(navLinkChild.seopath))
 					{
-						var childRegion = (await _dxServiceProxyBL.GetRegionsBySeoPathsAsync(
-							new[] { navLinkChild.seopath })).FirstOrDefault();
-						if (childRegion != null)
-						{
-							navLinkChild.locationName = childRegion.SuggestFull;
-							navLinkChild.IdRegion = childRegion.IdRegion;
-						}
+						continue;
 					}
+
+					var childRegion = (await _dxServiceProxyBL.GetRegionsBySeoPathsAsync(
+						new[] { navLinkChild.seopath })).FirstOrDefault();
+					if (childRegion == null)
+					{
+						continue;
+					}
+
+					navLinkChild.locationName = childRegion.SuggestFull;
+					navLinkChild.IdRegion = childRegion.IdRegion;
 				}
 			}
 
 			return new JSSerializer().Serialize(navigationLinksArray);
 		}
 
-		public async Task<bool> SaveNavigationAsync(int idAppUser, string currentPages)
-		{
-			return await _navigationManagementDAL.SaveNavigationAsync(idAppUser, currentPages) > 0;
-		}
+		public async Task<bool> SaveNavigationAsync(int idAppUser, string currentPages) 
+			=> await _navigationManagementDAL.SaveNavigationAsync(idAppUser, currentPages) > 0;
 
 
 		public async Task<IEnumerable<Testimonial>> GetTestimonialsAsync(int idAppUser, int? testimonialId)
@@ -95,9 +99,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		}
 
 		public async Task<bool> RemoveTestimonialAsync(int idAppUser, int testimonialId)
-		{
-			return await _navigationManagementDAL.RemoveTestimonialAsync(idAppUser, testimonialId) > 0;
-		}
+			=> await _navigationManagementDAL.RemoveTestimonialAsync(idAppUser, testimonialId) > 0;
 
 
 		public async Task<IEnumerable<Press>> GetPressAsync(int idAppUser, int? pressId)
@@ -112,10 +114,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return await _navigationManagementDAL.SavePressAsync(idAppUser, pressInfo) > 0;
 		}
 
-		public async Task<bool> RemovePressAsync(int idAppUser, int pressId)
-		{
-			return await _navigationManagementDAL.RemovePressAsync(idAppUser, pressId) > 0;
-		}
+		public async Task<bool> RemovePressAsync(int idAppUser, int pressId) 
+			=> await _navigationManagementDAL.RemovePressAsync(idAppUser, pressId) > 0;
 
 
 		public async Task<IEnumerable<CustomPage>> GetCustomPageAsync(int idAppUser, int? pageId)
