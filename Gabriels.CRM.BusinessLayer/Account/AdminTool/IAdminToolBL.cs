@@ -17,6 +17,9 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 		Task<PremiumAgentWebsite> GetPremiumAgentWebsiteFromAffinityAsync(string adminApiUrl,
 			int idAccountGroup, string idAgent);
 
+		Task<NavigationLinks[]> GetDefaultNavigationDataFromAffinityAsync(string adminApiUrl,
+			int idAccountGroup, string idAgent);
+
 		Task<List<Country>> GetCountriesFromAffinityAsync(string adminApiUrl);
 	}
 }

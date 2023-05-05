@@ -9,6 +9,10 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 	{
 		Task<string> GetNavigationAsync(int idAppUser);
 
+		Task<bool> AreServiceAreaNodesValidAsync(int idAppUser);
+
+		Task<IEnumerable<ServiceAreaInfo>> GetServiceAreasAsync(int idAppUser);
+
 		Task<int> SaveNavigationAsync(int idAppUser, string currentPages);
 
 		

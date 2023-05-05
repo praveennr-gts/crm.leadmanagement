@@ -2,6 +2,7 @@
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.Common.Serialization;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
@@ -35,7 +36,16 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			var result = await _navigationManagementDAL.GetNavigationAsync(appUser.IdAppUser);
 			if (!string.IsNullOrWhiteSpace(result))
 			{
-				return result;
+				if (await _navigationManagementDAL.AreServiceAreaNodesValidAsync(appUser.IdAppUser))
+				{
+					return result;
+				}
+
+				var newResult = await ProcessServiceAreaNodesAsync(adminApiUrl, appUser, result);
+				if (!string.IsNullOrWhiteSpace(newResult))
+				{
+					return newResult;
+				}
 			}
 
 			var navigationLinksArray = (await _adminToolBL.GetPremiumAgentWebsiteFromAffinityAsync(
@@ -72,6 +82,57 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 					}
 				}
 			}
+
+			return new JSSerializer().Serialize(navigationLinksArray);
+		}
+
+		private async Task<string> ProcessServiceAreaNodesAsync(string adminApiUrl, ApplicationUser appUser, string result)
+		{
+			var navigationLinksArray = new JSSerializer().Deserialize<NavigationLinks[]>(result);
+			if (navigationLinksArray == null || navigationLinksArray.Any())
+			{
+				return null;
+			}
+
+			// get current service areas for idAppUser
+			var serviceAreaInfos = (await _navigationManagementDAL.GetServiceAreasAsync(appUser.IdAppUser)).ToList();
+			var serviceAreas = Mapper.Map<List<ServiceArea>>(serviceAreaInfos);
+
+			// compare service areas with service area nodes
+			var areEqual = true;
+			foreach (var navLink in navigationLinksArray)
+			{
+				if (navLink != null && (navLink.IsServiceArea && navLink.ServiceAreaNumber.HasValue &&
+				                        string.CompareOrdinal(navLink.IdRegion.ToString(),
+					                        serviceAreas[navLink.ServiceAreaNumber.Value - 1].IdRegion) != 0 ||
+				                        (from navLinkChild in navLink.childs.Where(
+						                        nlc => string.CompareOrdinal(nlc.type, "location") == 0)
+					                        where navLinkChild.IsServiceArea &&
+					                              navLinkChild.ServiceAreaNumber.HasValue &&
+					                              string.CompareOrdinal(navLinkChild.IdRegion.ToString(),
+						                              serviceAreas[navLinkChild.ServiceAreaNumber.Value - 1]
+							                              .IdRegion) != 0
+					                        select new { }).Any()))
+				{
+					areEqual = false;
+					break;
+				}
+			}
+
+			if (areEqual)
+			{
+				return result;
+			}
+
+			// get default navigation data from Admin API with updated service area nodes
+			var defaultNavigationLinksArray = (await _adminToolBL.GetDefaultNavigationDataFromAffinityAsync(
+				adminApiUrl, appUser.CurrentContext.IdAccountGroup, appUser.CurrentContext.IdAgent));
+			if (defaultNavigationLinksArray == null)
+			{
+				// ??
+			}
+
+			// replace old service area nodes with update service area nodes from Admin API
 
 			return new JSSerializer().Serialize(navigationLinksArray);
 		}
