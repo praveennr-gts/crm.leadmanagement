@@ -27,22 +27,23 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			_agentWebsiteManagementDAL = agentWebsiteManagementDAL;
 		}
 
-		public async Task<IEnumerable<Slide>> GetSlidesAsync(ApplicationUser user, string type = null, string adminApiUrl = null)
+		public async Task<IEnumerable<Slide>> GetSlidesAsync(ApplicationUser user, string type = null,
+			string adminApiUrl = null)
 		{
 			var result = await _mediaCarouselDAL.GetSlidesAsync(user.IdAppUser, type);
-			var slides = Mapper.Map<IEnumerable<Slide>>(result);
+			var slides = Mapper.Map<IEnumerable<Slide>>(result).ToList();
 			if (type != null)
 			{
 				return Mapper.Map<IEnumerable<Slide>>(result);
 			}
 
-			bool initSlides = false;
-			if (!slides.Where(i => i.Type == SlideType.listing.ToString()).Any())
+			var initSlides = false;
+			if (slides.All(i => i.Type != SlideType.listing.ToString()))
 			{
 				initSlides = await InitListingSlidesAsync(user.IdAppUser);
 			}
 
-			if (adminApiUrl != null && !slides.Where(i => i.Type == SlideType.neighborhood.ToString()).Any())
+			if (adminApiUrl != null && slides.All(i => i.Type != SlideType.neighborhood.ToString()))
 			{
 				var pDate = await _agentWebsiteManagementDAL.GetLastPublishDate(user.IdAppUser);
 				if (pDate == null)
@@ -51,29 +52,19 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				}
 			}
 
-			if (initSlides)
-			{
-				return Mapper.Map<IEnumerable<Slide>>(await _mediaCarouselDAL.GetSlidesAsync(user.IdAppUser, type));
-			}
-
-			return Mapper.Map<IEnumerable<Slide>>(result);
+			return initSlides
+				? Mapper.Map<IEnumerable<Slide>>(await _mediaCarouselDAL.GetSlidesAsync(user.IdAppUser, type))
+				: Mapper.Map<IEnumerable<Slide>>(result);
 		}
 
-		public async Task<bool> SlidesActivationAsync(int idAppUser, int? id,
-			bool? all, bool listings, bool neighborhoods, bool custom, bool activate)
-		{
-			if (id.HasValue)
-			{
-				return await _mediaCarouselDAL.SlidesActivationByIdAsync(idAppUser, activate, id.Value) > 0;
-			}
-			else if (all.HasValue)
-			{
-				return await _mediaCarouselDAL.SlidesActivationAllAsync(idAppUser, activate) > 0;
-			}
-
-			return await _mediaCarouselDAL.SlidesActivationByTabAsync(idAppUser, activate,
-				listings, neighborhoods, custom) > 0;
-		}
+		public async Task<bool> SlidesActivationAsync(int idAppUser, int? id, bool? all,
+			bool listings, bool neighborhoods, bool custom, bool activate)
+			=> id.HasValue
+				? await _mediaCarouselDAL.SlidesActivationByIdAsync(idAppUser, activate, id.Value) > 0
+				: all.HasValue
+					? await _mediaCarouselDAL.SlidesActivationAllAsync(idAppUser, activate) > 0
+					: await _mediaCarouselDAL.SlidesActivationByTabAsync(idAppUser, activate,
+						listings, neighborhoods, custom) > 0;
 
 		public async Task<bool> ReorderSlidesAsync(ApplicationUser user, int id, int newOrderNo)
 		{
@@ -206,19 +197,15 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return (await _mediaCarouselDAL.SetSlideSettingsAsync(idAppUser, slideInfo)).ToList().FirstOrDefault();
 		}
 
-		public async Task<bool> SetImageSlideSettingsAsync(int idAppUser, int? id, string title, string clickThroughLink,
-			string imageUrl, int orderNo)
-		{
-			return await _mediaCarouselDAL.SetImageSlideSettingsAsync(idAppUser, id, title, clickThroughLink,
-				imageUrl, orderNo) > 0;
-		}
+		public async Task<bool> SetImageSlideSettingsAsync(int idAppUser, int? id, string title,
+			string clickThroughLink, string imageUrl, int orderNo)
+			=> await _mediaCarouselDAL.SetImageSlideSettingsAsync(idAppUser, id, title, 
+				clickThroughLink, imageUrl, orderNo) > 0;
 
-		public async Task<bool> SetVideoSlideSettingsAsync(int idAppUser, int? id, string title, string clickThroughLink,
-			string imageUrl, string videoUrl, int orderNo)
-		{
-			return await _mediaCarouselDAL.SetVideoSlideSettingsAsync(idAppUser, id, title, clickThroughLink,
-				imageUrl, videoUrl, orderNo) > 0;
-		}
+		public async Task<bool> SetVideoSlideSettingsAsync(int idAppUser, int? id, string title,
+			string clickThroughLink, string imageUrl, string videoUrl, int orderNo)
+			=> await _mediaCarouselDAL.SetVideoSlideSettingsAsync(idAppUser, id, title,
+				clickThroughLink, imageUrl, videoUrl, orderNo) > 0;
 
 		private async Task<bool> SaveSlidesAsync(int idAppUser, IEnumerable<Slide> slides)
 		{
@@ -228,47 +215,48 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		private async Task<bool> InitListingSlidesAsync(int idAppUser)
 		{
-			Dictionary<string, object> filters = new Dictionary<string, object>();
-			filters.Add("maxrecords", 1000);
-			var myListings = await _listingsBL.GetFilteredListingsAsync(
-								filters,
-								Entities.Enums.ListingFilterType.AgentListings);
-			if (myListings.Item1?.Count() > 0)
+			var filters = new Dictionary<string, object>
 			{
-				var listingSlides = Mapper.Map<IEnumerable<Slide>>(myListings.Item1);
+				{ "maxrecords", 1000 }
+			};
 
-				foreach (var s in listingSlides)
-				{
-					s.Type = SlideType.listing.ToString();
-					s.Active = "N";
-				}
-				return await SaveSlidesAsync(idAppUser, listingSlides);
-			}
-
-			return false;
-		}
-
-		private async Task<bool> InitNeighborhoodSlidesAsync(ApplicationUser user, string adminApiUrl)
-		{
-			var slides = (await _adminToolBL.GetPremiumAgentWebsiteFromAffinityAsync(
-				adminApiUrl, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAgent))?.slides;
-			if (slides == null)
+			var myListings = await _listingsBL.GetFilteredListingsAsync(filters, ListingFilterType.AgentListings);
+			if (!(myListings.Item1?.Count() > 0))
 			{
 				return false;
 			}
 
-			var nSlides = slides.Where(i => i.IsNeighborhood);
-			if (nSlides.Any())
+			var listingSlides = Mapper.Map<IEnumerable<Slide>>(myListings.Item1).ToList();
+			foreach (var slide in listingSlides)
 			{
-				var _nSlides = Mapper.Map<IEnumerable<Slide>>(nSlides);
-				foreach (var s in _nSlides)
-				{
-					s.Type = SlideType.neighborhood.ToString();
-				}
-				return await SaveSlidesAsync(user.IdAppUser, _nSlides);
+				slide.Type = SlideType.listing.ToString();
+				slide.Active = "N";
 			}
 
-			return false;
+			return await SaveSlidesAsync(idAppUser, listingSlides);
+		}
+
+		private async Task<bool> InitNeighborhoodSlidesAsync(ApplicationUser user, string adminApiUrl)
+		{
+			var affinitySlides = (await _adminToolBL.GetPremiumAgentWebsiteFromAffinityAsync(
+				adminApiUrl, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAgent))?.slides;
+			if (affinitySlides == null)
+			{
+				return false;
+			}
+
+			var neighborhoodAffinitySlides = affinitySlides.Where(i => i.IsNeighborhood);
+			if (!neighborhoodAffinitySlides.Any())
+			{
+				return false;
+			}
+
+			var slides = Mapper.Map<IEnumerable<Slide>>(neighborhoodAffinitySlides).ToList();
+			foreach (var slide in slides)
+			{
+				slide.Type = SlideType.neighborhood.ToString();
+			}
+			return await SaveSlidesAsync(user.IdAppUser, slides);
 		}
 	}
 }
