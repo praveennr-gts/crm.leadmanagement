@@ -4,10 +4,12 @@ using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
+using Gabriels.CRM.BusinessLayer.Entities.DX;
 using Gabriels.CRM.Common.Serialization;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -31,36 +33,37 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			_dxServiceProxyBL = dxServiceProxyBL;
 		}
 
+
 		public async Task<string> GetNavigationAsync(string adminApiUrl, ApplicationUser appUser)
 		{
 			var result = await _navigationManagementDAL.GetNavigationAsync(appUser.IdAppUser);
-			if (!string.IsNullOrWhiteSpace(result))
-			{
-				if (await _navigationManagementDAL.AreServiceAreaNodesValidAsync(appUser.IdAppUser))
-				{
-					return result;
-				}
+			return string.IsNullOrWhiteSpace(result)
+				? await GetDefaultLinksFromAdminApiAsync(adminApiUrl, appUser)
+				: result;
+		}
 
-				var newResult = await ProcessServiceAreaNodesAsync(adminApiUrl, appUser, result);
-				if (!string.IsNullOrWhiteSpace(newResult))
-				{
-					return newResult;
-				}
-			}
+		private async Task<string> GetDefaultLinksFromAdminApiAsync(string adminApiUrl, ApplicationUser appUser)
+		{
+			var navigationLinksArray = (await _adminToolBL.GetPremiumAgentWebsiteFromAffinityAsync(adminApiUrl,
+				appUser.CurrentContext.IdAccountGroup, appUser.CurrentContext.IdAgent))?.links;
 
-			var navigationLinksArray = (await _adminToolBL.GetPremiumAgentWebsiteFromAffinityAsync(
-				adminApiUrl, appUser.CurrentContext.IdAccountGroup, appUser.CurrentContext.IdAgent))?.links;
-			if (navigationLinksArray == null)
-			{
-				return null;
-			}
+			return navigationLinksArray == null
+				? null
+				: new JSSerializer().Serialize(await ProcessDefaultNavigationLinks(navigationLinksArray));
+		}
 
-
+		/// <summary>
+		/// Add Location Name and IdRegion based on SEO Path to all "location" type nodes
+		/// </summary>
+		/// <param name="navigationLinksArray"></param>
+		/// <returns></returns>
+		private async Task<NavigationLinks[]> ProcessDefaultNavigationLinks(NavigationLinks[] navigationLinksArray)
+		{
 			foreach (var navLink in navigationLinksArray)
 			{
-				if (string.CompareOrdinal(navLink.type, "location") == 0 && !string.IsNullOrWhiteSpace(navLink.seopath))
+				if (string.CompareOrdinal(navLink.type, "location") == 0)
 				{
-					var region = (await _dxServiceProxyBL.GetRegionsBySeoPathsAsync(new[] { navLink.seopath })).FirstOrDefault();
+					var region = await GetRegionsBySeoPathsAsync(navLink.seopath);
 					if (region != null)
 					{
 						navLink.locationName = region.SuggestFull;
@@ -68,79 +71,43 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 					}
 				}
 
-				foreach (var navLinkChild in navLink.childs)
+				foreach (var navLinkChild in navLink.childs.Where(nlc =>
+					         string.CompareOrdinal(nlc.type, "location") == 0))
 				{
-					if (string.CompareOrdinal(navLinkChild.type, "location") == 0 && !string.IsNullOrWhiteSpace(navLinkChild.seopath))
+					var childRegion = await GetRegionsBySeoPathsAsync(navLinkChild.seopath);
+					if (childRegion == null)
 					{
-						var childRegion = (await _dxServiceProxyBL.GetRegionsBySeoPathsAsync(
-							new[] { navLinkChild.seopath })).FirstOrDefault();
-						if (childRegion != null)
-						{
-							navLinkChild.locationName = childRegion.SuggestFull;
-							navLinkChild.IdRegion = childRegion.IdRegion;
-						}
+						continue;
 					}
+
+					if (string.Equals(navLink.name, "SALES", StringComparison.InvariantCultureIgnoreCase))
+					{
+						navLinkChild.locationName = $"/sales{childRegion.SuggestFull}";
+					}
+					else if (string.Equals(navLink.name, "RENTALS", StringComparison.InvariantCultureIgnoreCase))
+					{
+						navLinkChild.locationName = $"/rentals{childRegion.SuggestFull}";
+					}
+					else
+					{
+						navLinkChild.locationName = childRegion.SuggestFull;
+					}
+
+					navLinkChild.IdRegion = childRegion.IdRegion;
 				}
 			}
 
-			return new JSSerializer().Serialize(navigationLinksArray);
+			return navigationLinksArray;
 		}
 
-		private async Task<string> ProcessServiceAreaNodesAsync(string adminApiUrl, ApplicationUser appUser, string result)
-		{
-			var navigationLinksArray = new JSSerializer().Deserialize<NavigationLinks[]>(result);
-			if (navigationLinksArray == null || navigationLinksArray.Any())
-			{
-				return null;
-			}
+		private async Task<LocationSuggestResult> GetRegionsBySeoPathsAsync(string seoPath)
+			=> string.IsNullOrWhiteSpace(seoPath)
+				? null
+				: (await _dxServiceProxyBL.GetRegionsBySeoPathsAsync(new[] { seoPath })).FirstOrDefault();
 
-			// get current service areas for idAppUser
-			var serviceAreaInfos = (await _navigationManagementDAL.GetServiceAreasAsync(appUser.IdAppUser)).ToList();
-			var serviceAreas = Mapper.Map<List<ServiceArea>>(serviceAreaInfos);
 
-			// compare service areas with service area nodes
-			var areEqual = true;
-			foreach (var navLink in navigationLinksArray)
-			{
-				if (navLink != null && (navLink.IsServiceArea && navLink.ServiceAreaNumber.HasValue &&
-				                        string.CompareOrdinal(navLink.IdRegion.ToString(),
-					                        serviceAreas[navLink.ServiceAreaNumber.Value - 1].IdRegion) != 0 ||
-				                        (from navLinkChild in navLink.childs.Where(
-						                        nlc => string.CompareOrdinal(nlc.type, "location") == 0)
-					                        where navLinkChild.IsServiceArea &&
-					                              navLinkChild.ServiceAreaNumber.HasValue &&
-					                              string.CompareOrdinal(navLinkChild.IdRegion.ToString(),
-						                              serviceAreas[navLinkChild.ServiceAreaNumber.Value - 1]
-							                              .IdRegion) != 0
-					                        select new { }).Any()))
-				{
-					areEqual = false;
-					break;
-				}
-			}
-
-			if (areEqual)
-			{
-				return result;
-			}
-
-			// get default navigation data from Admin API with updated service area nodes
-			var defaultNavigationLinksArray = (await _adminToolBL.GetDefaultNavigationDataFromAffinityAsync(
-				adminApiUrl, appUser.CurrentContext.IdAccountGroup, appUser.CurrentContext.IdAgent));
-			if (defaultNavigationLinksArray == null)
-			{
-				// ??
-			}
-
-			// replace old service area nodes with update service area nodes from Admin API
-
-			return new JSSerializer().Serialize(navigationLinksArray);
-		}
-
-		public async Task<bool> SaveNavigationAsync(int idAppUser, string currentPages)
-		{
-			return await _navigationManagementDAL.SaveNavigationAsync(idAppUser, currentPages) > 0;
-		}
+		public async Task<bool> SaveNavigationAsync(int idAppUser, string currentPages) 
+			=> await _navigationManagementDAL.SaveNavigationAsync(idAppUser, currentPages) > 0;
 
 
 		public async Task<IEnumerable<Testimonial>> GetTestimonialsAsync(int idAppUser, int? testimonialId)
@@ -156,9 +123,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		}
 
 		public async Task<bool> RemoveTestimonialAsync(int idAppUser, int testimonialId)
-		{
-			return await _navigationManagementDAL.RemoveTestimonialAsync(idAppUser, testimonialId) > 0;
-		}
+			=> await _navigationManagementDAL.RemoveTestimonialAsync(idAppUser, testimonialId) > 0;
 
 
 		public async Task<IEnumerable<Press>> GetPressAsync(int idAppUser, int? pressId)
@@ -173,10 +138,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return await _navigationManagementDAL.SavePressAsync(idAppUser, pressInfo) > 0;
 		}
 
-		public async Task<bool> RemovePressAsync(int idAppUser, int pressId)
-		{
-			return await _navigationManagementDAL.RemovePressAsync(idAppUser, pressId) > 0;
-		}
+		public async Task<bool> RemovePressAsync(int idAppUser, int pressId) 
+			=> await _navigationManagementDAL.RemovePressAsync(idAppUser, pressId) > 0;
 
 
 		public async Task<IEnumerable<CustomPage>> GetCustomPageAsync(int idAppUser, int? pageId)
