@@ -1,10 +1,10 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
+using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 
 namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
@@ -30,9 +30,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		}
 
 		public async Task<bool> SetContentSectionStatusAsync(int idAppUser, int idSection, bool active)
-		{
-			return await _contentManagementDAL.SetContentSectionStatusAsync(idAppUser, idSection, active) > 0;
-		}
+			=> await _contentManagementDAL.SetContentSectionStatusAsync(idAppUser, idSection, active) > 0;
 
 		public async Task<IEnumerable<Tile>> GetContentCustomTilesAsync(int idAppUser)
 		{

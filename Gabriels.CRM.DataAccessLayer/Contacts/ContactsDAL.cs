@@ -971,7 +971,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
                 
                 selector.Query(descriptor => descriptor.Terms(term => term.Field(field => field.Id).Terms(idContacts)));
 
-                return selector;
+                return selector.Refresh(true);
             });
         }
 
