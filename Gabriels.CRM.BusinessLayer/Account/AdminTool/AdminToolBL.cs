@@ -150,8 +150,8 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 			return string.IsNullOrWhiteSpace(result) ? null : JsonConvert.DeserializeObject<PremiumAgentWebsite>(result);
 		}
 
-		public async Task<NavigationLinks[]> GetDefaultNavigationDataFromAffinityAsync(
-			string adminApiUrl, int idAccountGroup, string idAgent)
+		public async Task<NavigationLinks[]> GetDefaultNavigationDataLinksFromAffinityAsync(string adminApiUrl, 
+			int idAccountGroup, string idAgent)
 		{
 			if (idAccountGroup <= 0 || string.IsNullOrWhiteSpace(idAgent))
 			{

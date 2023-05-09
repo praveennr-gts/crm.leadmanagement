@@ -12,6 +12,7 @@ using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Press = Gabriels.CRM.BusinessLayer.Entities.AgentWebsite.Press;
 using Testimonial = Gabriels.CRM.BusinessLayer.Entities.AgentWebsite.Testimonial;
@@ -33,23 +34,144 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			_dxServiceProxyBL = dxServiceProxyBL;
 		}
 
-
-		public async Task<string> GetNavigationAsync(string adminApiUrl, ApplicationUser appUser)
+		/// <summary>
+		/// Get current service areas for AppUser's Id
+		/// </summary>
+		/// <param name="idAppUser"></param>
+		/// <returns></returns>
+		public async Task<IEnumerable<ServiceArea>> GetServiceAreasAsync(int idAppUser)
 		{
-			var result = await _navigationManagementDAL.GetNavigationAsync(appUser.IdAppUser);
-			return string.IsNullOrWhiteSpace(result)
-				? await GetDefaultLinksFromAdminApiAsync(adminApiUrl, appUser)
-				: result;
+			var result = await _navigationManagementDAL.GetServiceAreasAsync(idAppUser);
+			return Mapper.Map<IEnumerable<ServiceArea>>(result);
 		}
 
-		private async Task<string> GetDefaultLinksFromAdminApiAsync(string adminApiUrl, ApplicationUser appUser)
+		/// <summary>
+		/// Get the navigation links for the Agent Website - Page Manager
+		/// </summary>
+		/// <param name="adminApiUrl"></param>
+		/// <param name="appUser"></param>
+		/// <returns></returns>
+		public async Task<string> GetNavigationAsync(string adminApiUrl, ApplicationUser appUser)
 		{
-			var navigationLinksArray = (await _adminToolBL.GetPremiumAgentWebsiteFromAffinityAsync(adminApiUrl,
-				appUser.CurrentContext.IdAccountGroup, appUser.CurrentContext.IdAgent))?.links;
+			// get latest navigation from Velocity DB
+			var result = await _navigationManagementDAL.GetNavigationAsync(appUser.IdAppUser);
+			if (!string.IsNullOrWhiteSpace(result))
+			{
+				// if navigation is available on Velocity DB, check if Service Area was changed recently
+				if (await _navigationManagementDAL.AreServiceAreaNodesValidAsync(appUser.IdAppUser))
+				{
+					// if Service Area was already processed and saved, return links
+					return result;
+				}
+				else
+				{
+					// if Service Area was recently changed, but wasn't processed in Navigation Data, it's time for that
+					var processedNavigationLinks = await ProcessServiceAreaNodesAsync(adminApiUrl, appUser, result);
+					if (!string.IsNullOrWhiteSpace(processedNavigationLinks))
+					{
+						// if Service Area processing is successful, save it and return it to UI
+						await SaveNavigationAsync(appUser.IdAppUser, processedNavigationLinks);
+						return processedNavigationLinks;
+					}
+					// else (Service Area processing was not successful), fall to default Navigation Data links from Admin API
+				}
+			}
 
-			return navigationLinksArray == null
-				? null
-				: new JSSerializer().Serialize(await ProcessDefaultNavigationLinks(navigationLinksArray));
+			// if not available or can't process data correctly, return default Navigation Data links from Admin API
+			return new JSSerializer().Serialize(await GetDefaultLinksAsync(adminApiUrl, appUser));
+		}
+
+		private async Task<string> ProcessServiceAreaNodesAsync(string adminApiUrl, ApplicationUser appUser, string result)
+		{
+			var navigationLinksArray = new JSSerializer().Deserialize<NavigationLinks[]>(result).ToList();
+			if (navigationLinksArray.Any() != true ||
+			    await AreServiceAreasEqualToNavigationOnes(appUser.IdAppUser, navigationLinksArray))
+			{
+				return result;
+			}
+
+			// get default navigation data from Admin API with updated service area nodes
+			var defaultNavigationLinksArray = (await GetDefaultLinksAsync(adminApiUrl, appUser)).ToList();
+			if (defaultNavigationLinksArray.Any())
+			{
+				// replace old service area nodes with update service area nodes from Admin API
+				navigationLinksArray = UpdateOldServiceAreaNodesWithNewOnes(navigationLinksArray, defaultNavigationLinksArray).ToList();
+				navigationLinksArray = UpdateOldServiceAreaNodesWithNewOnes(navigationLinksArray, defaultNavigationLinksArray, "RENTALS").ToList();
+
+			}
+
+			return new JSSerializer().Serialize(navigationLinksArray);
+		}
+
+		private IEnumerable<NavigationLinks> UpdateOldServiceAreaNodesWithNewOnes(IEnumerable<NavigationLinks> navigationLinksArray,
+			IEnumerable<NavigationLinks> defaultNavigationLinksArray, string parentLinkName = "SALES")
+		{
+			if (navigationLinksArray?.Any() != true)
+			{
+				return defaultNavigationLinksArray?.Any() != true ? null : defaultNavigationLinksArray;
+			}
+			
+			var defaultSalesServiceAreaNavigationLinks = GetDefaultServiceAreaNavigationLinks(defaultNavigationLinksArray, parentLinkName);
+			return ReplaceOldServiceAreaNodesWithNewOnes(navigationLinksArray, defaultSalesServiceAreaNavigationLinks, parentLinkName);
+		}
+
+		private IEnumerable<NavigationLinks> ReplaceOldServiceAreaNodesWithNewOnes(
+			IEnumerable<NavigationLinks> navigationLinksArray,
+			IEnumerable<SubMenuLinks> defaultSalesServiceAreaNavigationLinks, string parentLinkName)
+		{
+			throw new NotImplementedException();
+		}
+
+		private IEnumerable<SubMenuLinks> GetDefaultServiceAreaNavigationLinks(IEnumerable<NavigationLinks> navigationLinksArray, string parentLinkName)
+		{
+			var newLinks = new List<SubMenuLinks>();
+			foreach (var navLink in navigationLinksArray)
+			{
+				if (string.Equals(navLink.name, parentLinkName, StringComparison.InvariantCultureIgnoreCase))
+				{
+					newLinks.AddRange(navLink.childs.Where(nlc => string.CompareOrdinal(nlc.type, "location") == 0)
+						.Where(navLinkChild => navLinkChild.IdRegion != 0 && !string.IsNullOrEmpty(navLinkChild.locationName)));
+				}
+			}
+
+			return newLinks;
+		}
+
+		private async Task<bool> AreServiceAreasEqualToNavigationOnes(int idAppUser, IEnumerable<NavigationLinks> navigationLinksArray)
+		{
+			// get user's current Service Areas
+			var serviceAreas = (await GetServiceAreasAsync(idAppUser)).ToList();
+
+			// compare user's current Service Areas with the nodes of type service areas
+			var areEqual = true;
+			foreach (var navLink in navigationLinksArray)
+			{
+				var serviceAreaChildrenNodes =
+					from navLinkChild in navLink.childs.Where(nlc => string.CompareOrdinal(nlc.type, "location") == 0)
+					where navLinkChild.IsServiceArea && navLinkChild.ServiceAreaNumber.HasValue &&
+					      string.CompareOrdinal(navLinkChild.IdRegion.ToString(Thread.CurrentThread.CurrentCulture),
+						      serviceAreas[navLinkChild.ServiceAreaNumber.Value - 1].IdRegion) != 0
+					select new { };
+				var serviceAreaParentNodes = navLink.IsServiceArea && navLink.ServiceAreaNumber.HasValue &&
+				                             string.CompareOrdinal(
+					                             navLink.IdRegion.ToString(Thread.CurrentThread.CurrentCulture),
+					                             serviceAreas[navLink.ServiceAreaNumber.Value - 1].IdRegion) != 0 ||
+				                             serviceAreaChildrenNodes.Any();
+				if (serviceAreaParentNodes)
+				{
+					areEqual = false;
+					break;
+				}
+			}
+
+			return areEqual;
+		}
+		
+		private async Task<IEnumerable<NavigationLinks>> GetDefaultLinksAsync(string adminApiUrl, ApplicationUser appUser)
+		{
+			var navigationLinksArray = (await _adminToolBL.GetDefaultNavigationDataLinksFromAffinityAsync(adminApiUrl,
+				appUser.CurrentContext.IdAccountGroup, appUser.CurrentContext.IdAgent));
+			return navigationLinksArray == null ? null : await ProcessDefaultNavigationLinks(navigationLinksArray);
 		}
 
 		/// <summary>
@@ -57,7 +179,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// </summary>
 		/// <param name="navigationLinksArray"></param>
 		/// <returns></returns>
-		private async Task<NavigationLinks[]> ProcessDefaultNavigationLinks(NavigationLinks[] navigationLinksArray)
+		private async Task<IEnumerable<NavigationLinks>> ProcessDefaultNavigationLinks(IEnumerable<NavigationLinks> navigationLinksArray)
 		{
 			foreach (var navLink in navigationLinksArray)
 			{
