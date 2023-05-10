@@ -2329,7 +2329,7 @@ BEGIN
 
 			IF (
 					@IdAccountGroup = 526
-					AND ISNULL(@IdLead, '') = ''
+					AND ISNULL(@IdLead, '') <> ''
 					AND ISNULL(@ContactIdAgent, '') = ''
 					AND (
 						@IdLeadType IN (
