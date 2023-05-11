@@ -136,11 +136,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Lead
 			{
 				CurrentContext = new Context { IdAppUser = 1 }
 			});
-			leadStatsDAL.Setup(dal => dal.GetLatestLeadMessageAsync(It.IsAny<int>(), 10))
+			leadStatsDAL.Setup(dal => dal.GetLatestLeadMessageAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
 				.Returns(Task.FromResult(Enumerable.Empty<LatestLeadMessageInfo>()));
 
 			var customerStatusByIdBL = new CustomerStatusBL(leadStatsDAL.Object, timeZone.Object, applicationUser.Object);
-			var result = await customerStatusByIdBL.GetLatestLeadMessageAsync();
+			var result = await customerStatusByIdBL.GetLatestLeadMessageAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>());
 
 			Assert.IsNotNull(result);
 		}
