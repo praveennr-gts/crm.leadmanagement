@@ -66,12 +66,15 @@ namespace Gabriels.CRM.DataAccessLayer.Lead
 			});
 		}
 
-		public async Task<IEnumerable<LatestLeadMessageInfo>> GetLatestLeadMessageAsync(int idAppUserContext, int recordCount)
+		public async Task<IEnumerable<LatestLeadMessageInfo>> GetLatestLeadMessageAsync(int idAppUserContext, int recordCount, int timeUnit, string orderBy = "dateassigned", bool orderAscending = false)
 		{
 			var result =  await QueryAsync<LatestLeadMessageInfo>("usp_CRM_GetLatestLeadMessage", new
 			{
 				IdAppUserContext = idAppUserContext,
-				RecordCount = recordCount + 1
+				RecordCount = recordCount + 1,
+				TimeUnit = timeUnit,
+				OrderBy = orderBy,
+				OrderAscending = orderAscending
 			});
 
 			return result;

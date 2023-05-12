@@ -12,5 +12,8 @@
 		public string DateCreated { get; set; }
 		public string PropertyLink { get; set; }
 		public string LeadAggregationSource { get; set; }
+		public string PropertyAddress { get; set; }
+		public string ListingDetails { get; set; }
+		public bool IsFollowUpEmailSent { get; set; }
 	}
 }
