@@ -62,21 +62,27 @@ BEGIN
 	IF @TimeUnit = 6
 	BEGIN
 		SET @TimeUnit = 2
-		SET @NumDataPoint = 3
+		SET @NumDataPoint = 4
 	END
 
 	IF @TimeUnit = 7
 	BEGIN
 		SET @TimeUnit = 2
-		SET @NumDataPoint = 6
+		SET @NumDataPoint = 7
 	END
 
 	IF @TimeUnit = 8
 	BEGIN
 		SET @TimeUnit = 2
-		SET @NumDataPoint = 12
+		SET @NumDataPoint = 13
 	END
-
+	
+	IF @TimeUnit = 9
+	BEGIN
+		SET @TimeUnit = 1
+		SET @NumDataPoint = (DAY(DATEDIFF(d,0,GETDATE())/7*7)-1)/7+1
+	END
+	
 	IF @TimeUnit = 0
 	BEGIN
 		WITH MyCTE
@@ -137,7 +143,7 @@ BEGIN
 	BEGIN
 		DECLARE @FirstDayOfWeek DATETIME
 
-		SELECT @FirstDayOfWeek = DATEADD(WEEK, DATEDIFF(DAY, '20000107', GETDATE()) / 7, '20000107');
+		SELECT @FirstDayOfWeek = DATEADD(WEEK, DATEDIFF(DAY, '20000103', GETDATE()) / 7, '20000103');
 
 		WITH MyCTE
 		AS (
@@ -161,7 +167,7 @@ BEGIN
 			SELECT DateUnit AS [ReportDate]
 				,COUNT(*) AS [ReportCount]
 			FROM (
-				SELECT CONVERT(VARCHAR, DATEADD(WEEK, DATEDIFF(DAY, '20000107', DateCreated) / 7, '20000107'), 101) AS DateUnit
+				SELECT CONVERT(VARCHAR, DATEADD(WEEK, DATEDIFF(DAY, '20000103', DateCreated) / 7, '20000103'), 101) AS DateUnit
 				FROM dbo.Lead a WITH (NOLOCK)
 				INNER JOIN dbo.Contact ct WITH (NOLOCK) ON a.idContact = ct.IdContact
 				LEFT JOIN dbo.Contact_Users cu WITH (NOLOCK) ON ct.IdContact = cu.IdContact
