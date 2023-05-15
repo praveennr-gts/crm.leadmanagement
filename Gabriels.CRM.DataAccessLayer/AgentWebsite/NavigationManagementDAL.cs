@@ -37,9 +37,9 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<bool> AreServiceAreaNodesValidAsync(int idAppUser)
+		public async Task<int?> AreServiceAreaNodesValidAsync(int idAppUser)
 		{
-			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_AgentWebsiteNavigation_AreServiceAreaNodesValid", new
+			return await QueryFirstOrDefaultAsync<int?>("usp_CRM_AgentWebsiteNavigation_AreServiceAreaNodesValid", new
 			{
 				IdAppUser = idAppUser
 			});
