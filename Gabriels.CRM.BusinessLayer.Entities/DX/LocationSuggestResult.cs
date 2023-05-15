@@ -12,7 +12,6 @@
 		public string Country { get; set; }
 		public string CountryAbbreviation { get; set; }
 		public string Zip { get; set; }
-
-		public string SeoPath { get; set; } = "sales/new-york-ny-usa";
 	}
 }
+
