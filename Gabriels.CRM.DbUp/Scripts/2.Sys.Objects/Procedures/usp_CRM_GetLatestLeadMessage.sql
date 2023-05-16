@@ -9,6 +9,9 @@ CREATE
 
 ALTER PROCEDURE [dbo].[usp_CRM_GetLatestLeadMessage] @IdAppUserContext INT
 	,@RecordCount INT = 10
+	,@TimeUnit INT = 0
+	,@OrderBy NVARCHAR(64) = NULL
+	,@OrderAscending BIT = 0
 AS
 BEGIN
 	-- SET NOCOUNT ON added to prevent extra result sets from
@@ -21,6 +24,49 @@ BEGIN
 		,@IdAgent VARCHAR(50)
 		,@IdAppUser INT
 		,@IdWebsite INT
+		,@StartDate DATETIME = NULL
+		,@EndDate DATETIME = GETDATE()
+
+	IF ISNULL(@OrderBy, '') = ''
+	BEGIN
+		SET @OrderBy = 'DateCreated'
+	END
+
+	IF @TimeUnit = 0
+	BEGIN
+		SET @StartDate = NULL
+		SET @EndDate = NULL
+	END
+
+	IF @TimeUnit = 1
+	BEGIN
+		SET @StartDate = DATEADD(DAY, - 7, GETDATE())
+	END
+
+	IF @TimeUnit = 2
+	BEGIN
+		SET @StartDate = DATEADD(DAY, - 30, GETDATE())
+	END
+
+	IF @TimeUnit = 3
+	BEGIN
+		SET @StartDate = DATEADD(DAY, - 60, GETDATE())
+	END
+
+	IF @TimeUnit = 4
+	BEGIN
+		SET @StartDate = DATEADD(DAY, - 90, GETDATE())
+	END
+
+	IF @TimeUnit = 5
+	BEGIN
+		SET @StartDate = DATEADD(MONTH, - 6, GETDATE())
+	END
+
+	IF @TimeUnit = 6
+	BEGIN
+		SET @StartDate = DATEADD(MONTH, - 12, GETDATE())
+	END
 
 	SELECT @AccountHierarchy = A.AccountHierarchy
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(A.IdAccountGroup, A.IdAccount)
@@ -44,8 +90,39 @@ BEGIN
 			)
 		SET @IdWebsite = 0
 
+	DECLARE @RecentInquiriesResults AS TABLE (
+		[Name] VARCHAR(200)
+		,IdLead INT
+		,[Message] VARCHAR(MAX)
+		,Title VARCHAR(500)
+		,IdRecord VARCHAR(1000)
+		,RecordType INT
+		,DateCreated DATETIME
+		,PropertyLink VARCHAR(500)
+		,IdContact INT
+		,LeadAggregationSource VARCHAR(200)
+		,PropertyAddress VARCHAR(500)
+		,ListingDetails VARCHAR(500)
+		,IsFollowUpEmailSent BIT
+		)
+
 	IF ISNULL(@IdAgent, '') = ''
 	BEGIN
+		INSERT INTO @RecentInquiriesResults (
+			[Name]
+			,IdLead
+			,[Message]
+			,Title
+			,IdRecord
+			,RecordType
+			,DateCreated
+			,PropertyLink
+			,IdContact
+			,LeadAggregationSource
+			,PropertyAddress
+			,ListingDetails
+			,IsFollowUpEmailSent
+			)
 		SELECT TOP (@RecordCount) Name = ISNULL(ct.Firstname, '') + ' ' + ISNULL(ct.LastName, '')
 			,IdLead = b.IdLead
 			,[Message] = REPLACE(a.[Message], '\n', '<br/>')
@@ -66,6 +143,33 @@ BEGIN
 				END
 			,IdContact = ct.IdContact
 			,LeadAggregationSource = ISNULL(cwl.Name, '')
+			,[PropertyAddress] = CASE 
+				WHEN ISNULL(C.Address, '') <> ''
+					THEN REVERSE(SUBSTRING(REVERSE(LEFT(C.Address, LEN(C.Address) - CHARINDEX(' ', REVERSE(C.Address), 0) + 1)), 3, 9999))
+				ELSE ''
+				END
+			,[ListingDetails] = CASE 
+				WHEN ISNULL(A.ListingPrice, '') <> ''
+					THEN CASE 
+							WHEN A.ListingPrice < 1000000
+								THEN FORMAT(A.ListingPrice, '$0,K')
+							ELSE FORMAT(A.ListingPrice, '$0,,.000M')
+							END
+				ELSE ''
+				END + CASE 
+				WHEN ISNULL(A.Bedroom, '') <> ''
+					THEN + ' | ' + A.Bedroom + ' BD'
+				ELSE ''
+				END + CASE 
+				WHEN ISNULL(A.Bathroom, '') <> ''
+					THEN ' / ' + A.Bathroom + ' BA'
+				ELSE ''
+				END
+			,[IsFollowUpEmailSent] = CASE 
+				WHEN F.IdContact IS NOT NULL
+					THEN 1
+				ELSE 0
+				END
 		FROM dbo.LeadRecordAssociation a WITH (NOLOCK)
 		INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
 		INNER JOIN dbo.Contact ct WITH (NOLOCK) ON b.IdContact = ct.IdContact
@@ -74,6 +178,7 @@ BEGIN
 			AND cu.SharedIdAppUser = @IdAppUser
 		LEFT JOIN dbo.Configuration_Website_LeadTypes cwl WITH (NOLOCK) ON b.IdLeadType = cwl.IdLeadType
 			AND cwl.IdWebsite = @IdWebsite
+		LEFT JOIN FollowUpNotificationEmail F WITH (NOLOCK) ON ct.IdContact = F.IdContact
 		WHERE (
 				ct.IdAgent = ct.IdAgent
 				OR cu.IdContact IS NOT NULL
@@ -85,6 +190,16 @@ BEGIN
 				)
 			AND ct.IdAccountGroup = @IdAccountGroup
 			AND ct.IdContactStatus > 0
+			AND @IdAppUser <> 2215
+			AND 1 = CASE 
+				WHEN @TimeUnit = 0
+					THEN 1
+				WHEN @TimeUnit <> 0
+					AND CONVERT(DATE, a.DateCreated) >= CONVERT(DATE, @StartDate)
+					AND CONVERT(DATE, a.DateCreated) <= CONVERT(DATE, @EndDate)
+					THEN 1
+				ELSE 0
+				END
 		ORDER BY a.DateCreated DESC
 	END
 	ELSE
@@ -104,6 +219,21 @@ BEGIN
 			AND A.IdContactStatus > 0
 
 		--08/21/15: Adjust DateCreated with UTC offset for display
+		INSERT INTO @RecentInquiriesResults (
+			[Name]
+			,IdLead
+			,[Message]
+			,Title
+			,IdRecord
+			,RecordType
+			,DateCreated
+			,PropertyLink
+			,IdContact
+			,LeadAggregationSource
+			,PropertyAddress
+			,ListingDetails
+			,IsFollowUpEmailSent
+			)
 		SELECT TOP (@RecordCount) Name = ISNULL(ct.Firstname, '') + ' ' + ISNULL(ct.LastName, '')
 			,IdLead = b.IdLead
 			,[Message] = REPLACE(a.[Message], '\n', '<br/>')
@@ -124,16 +254,83 @@ BEGIN
 				END
 			,IdContact = ct.IdContact
 			,LeadAggregationSource = ISNULL(cwl.Name, '')
+			,[PropertyAddress] = CASE 
+				WHEN ISNULL(C.Address, '') <> ''
+					THEN REVERSE(SUBSTRING(REVERSE(LEFT(C.Address, LEN(C.Address) - CHARINDEX(' ', REVERSE(C.Address), 0) + 1)), 3, 9999))
+				ELSE ''
+				END
+			,[ListingDetails] = CASE 
+				WHEN ISNULL(A.ListingPrice, '') <> ''
+					THEN CASE 
+							WHEN A.ListingPrice < 1000000
+								THEN FORMAT(A.ListingPrice, '$0,K')
+							ELSE FORMAT(1000000.00, '$0,,.000M')
+							END
+				ELSE ''
+				END + CASE 
+				WHEN ISNULL(A.Bedroom, '') <> ''
+					THEN ' | ' + A.Bedroom + ' BD'
+				ELSE ''
+				END + CASE 
+				WHEN ISNULL(A.Bathroom, '') <> ''
+					THEN ' / ' + A.Bathroom + ' BA'
+				ELSE ''
+				END
+			,[IsFollowUpEmailSent] = CASE 
+				WHEN F.IdContact IS NOT NULL
+					THEN 1
+				ELSE 0
+				END
 		FROM dbo.#TmpContact ct WITH (NOLOCK)
 		INNER JOIN dbo.Lead b WITH (NOLOCK) ON ct.IdContact = b.IdContact
 		INNER JOIN dbo.LeadRecordAssociation a WITH (NOLOCK) ON b.IdLead = a.IdLead
 		LEFT JOIN dbo.RecordLookup c WITH (NOLOCK) ON a.IdRecord = c.IdRecord
 		LEFT JOIN dbo.Configuration_Website_LeadTypes cwl WITH (NOLOCK) ON b.IdLeadType = cwl.IdLeadType
 			AND cwl.IdWebsite = @IdWebsite
+		LEFT JOIN FollowUpNotificationEmail F WITH (NOLOCK) ON ct.IdContact = F.IdContact
+		WHERE 1 = CASE 
+				WHEN @TimeUnit = 0
+					THEN 1
+				WHEN @TimeUnit <> 0
+					AND CONVERT(DATE, a.DateCreated) >= CONVERT(DATE, @StartDate)
+					AND CONVERT(DATE, a.DateCreated) <= CONVERT(DATE, @EndDate)
+					THEN 1
+				ELSE 0
+				END
 		ORDER BY a.DateCreated DESC
 	END
-END
 
+	SELECT *
+	FROM @RecentInquiriesResults
+	ORDER BY CASE 
+			WHEN @OrderAscending = 1
+				THEN CASE 
+						WHEN @OrderBy = 'Name'
+							THEN Name
+						WHEN @OrderBy = 'LeadAggregationSource'
+							THEN LeadAggregationSource
+						WHEN @OrderBy = 'DateCreated'
+							THEN CONVERT(CHAR(20), DateCreated, 120)
+						WHEN @OrderBy = 'PropertyAddress'
+							THEN PropertyAddress
+						ELSE CONVERT(CHAR(20), DateCreated, 120)
+						END
+			END ASC
+		,CASE 
+			WHEN @OrderAscending = 0
+				THEN CASE 
+						WHEN @OrderBy = 'Name'
+							THEN Name
+						WHEN @OrderBy = 'LeadAggregationSource'
+							THEN LeadAggregationSource
+						WHEN @OrderBy = 'DateCreated'
+							THEN CONVERT(CHAR(20), DateCreated, 120)
+						WHEN @OrderBy = 'PropertyAddress'
+							THEN PropertyAddress
+						ELSE CONVERT(CHAR(20), DateCreated, 120)
+						END
+			END DESC
+END
 GO
 
 GRANT EXEC

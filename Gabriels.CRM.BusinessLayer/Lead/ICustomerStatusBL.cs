@@ -8,6 +8,6 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 	{
 		Task<IEnumerable<GTSCustomerLaunchStatus>> GetCustomerStatusByIdAsync(int idLead);
 		Task<bool> UpdateLaunchStatusAsync(int idLead, int idLaunchStatus, string dateCreated);
-		Task<IEnumerable<LatestLeadMessage>> GetLatestLeadMessageAsync(int recordCount = 10);
+		Task<IEnumerable<LatestLeadMessage>> GetLatestLeadMessageAsync(int timeUnit, int recordCount, string orderBy, bool orderAscending);
 	}
 }

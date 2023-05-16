@@ -59,8 +59,11 @@ namespace LeadManagement.ajax
             {
                 case GetLeadMessage:
                 {
-                    var recordCount = ActionParameters.GetInt("count");
-                    var latestLeadMessage = (await CustomerStatusBL.GetLatestLeadMessageAsync(recordCount == 0 ? 10 : recordCount)).ToArray();
+                    var timeUnit = ActionParameters.GetInt("timeUnit");
+                    var recordCount = ActionParameters.GetIntOrNull("count") ?? 10;
+                    var orderBy = ActionParameters.GetString("orderBy") ?? "DateCreated";
+                    var orderAscending = ActionParameters.GetBoolOrNull("orderAscending") ?? false;
+                    var latestLeadMessage = (await CustomerStatusBL.GetLatestLeadMessageAsync(timeUnit, recordCount == 0 ? 10 : recordCount, orderBy, orderAscending)).ToArray();
 
                     return new ProcessActionResult
                     {

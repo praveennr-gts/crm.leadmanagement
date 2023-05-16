@@ -278,6 +278,26 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			}
 		}
 
+		/// <summary>
+		/// return all Regions from DX by SeoPath
+		/// </summary>
+		/// <param name="seoPath"></param>
+		/// <returns></returns>
+		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsBySeoPathsAsync(string seoPath)
+			=> string.IsNullOrWhiteSpace(seoPath)
+				? null
+				: await GetRegionsBySeoPathsAsync(new[] { seoPath });
+
+		/// <summary>
+		/// return first Region from DX by SeoPath
+		/// </summary>
+		/// <param name="seoPath"></param>
+		/// <returns></returns>
+		public async Task<LocationSuggestResult> GetFirstRegionBySeoPathsAsync(string seoPath)
+			=> string.IsNullOrWhiteSpace(seoPath)
+				? null
+				: (await GetRegionsBySeoPathsAsync(seoPath)).FirstOrDefault();
+
 		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByZipAsync(string zip, bool useClientIdWebsite)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
