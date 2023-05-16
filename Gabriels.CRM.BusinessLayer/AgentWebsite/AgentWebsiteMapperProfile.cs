@@ -1,8 +1,14 @@
 ﻿using AutoMapper;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
+using System;
+using CustomContent = Gabriels.CRM.BusinessLayer.Entities.AgentWebsite.CustomContent;
+using Press = Gabriels.CRM.BusinessLayer.Entities.AgentWebsite.Press;
+using Testimonial = Gabriels.CRM.BusinessLayer.Entities.AgentWebsite.Testimonial;
 
 namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
@@ -84,6 +90,18 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				.ForMember(dst => dst.PreviewText, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.PreviewText) ? src.Text.Trim() : string.Empty))
 				.ForMember(dst => dst.Index, map => map.MapFrom(src => src.Index))
 				.ForMember(dst => dst._Index, map => map.MapFrom(src => src._Index));
+
+			CreateMap<ServiceArea, SubMenuLinks>()
+				.ForMember(dst => dst.ServiceAreaNumber, map => map.MapFrom(src => src.Priority))
+				.ForMember(dst => dst.IsServiceArea, map => map.MapFrom(src => src.Priority != 0))
+				.ForMember(dst => dst.editable, map => map.MapFrom(src => src.Priority == 0))
+				.ForMember(dst => dst.isSortable, map => map.MapFrom(src => src.Priority != 0))
+				.ForMember(dst => dst.type, map => map.MapFrom("location"))
+				.ForMember(dst => dst.uuid, map => map.MapFrom(Guid.NewGuid().ToString()))
+				.ForMember(dst => dst.IdRegion, map => map.MapFrom(src => src.IdRegion))
+				.ForMember(dst => dst.locationName, map => map.MapFrom(src => src.Location));
+
+
 		}
 	}
 }
