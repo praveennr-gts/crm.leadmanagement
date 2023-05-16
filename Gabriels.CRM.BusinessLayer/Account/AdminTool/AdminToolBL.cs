@@ -3,6 +3,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool;
 using Gabriels.CRM.BusinessLayer.WebsiteSettings;
 using Gabriels.CRM.Common.Web;
 using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using ApplicationUser = Gabriels.CRM.BusinessLayer.Entities.Account.ApplicationUser;
@@ -147,6 +148,30 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 
 			var result = await WebRequester.GetAsync(url, queryString);
 			return string.IsNullOrWhiteSpace(result) ? null : JsonConvert.DeserializeObject<PremiumAgentWebsite>(result);
+		}
+
+		public async Task<NavigationLinks[]> GetDefaultNavigationDataLinksFromAffinityAsync(string adminApiUrl, 
+			int idAccountGroup, string idAgent)
+		{
+			if (idAccountGroup <= 0 || string.IsNullOrWhiteSpace(idAgent))
+			{
+				return null;
+			}
+
+			var websiteInfo = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
+
+			var url = $"{adminApiUrl}/api/PremiumAgentWebsite?";
+			var queryString = $"idAccountGroup={websiteInfo.IdAccountGroup}&idDataAgent={idAgent}&target=links&returnDefaultData=true";
+
+			// bypass certificate errors since GTS is in control of the Admin API services
+			System.Net.ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
+
+			var result = await WebRequester.GetAsync(url, queryString);
+			var premiumWebsiteAgent = !string.IsNullOrWhiteSpace(result)
+				? JsonConvert.DeserializeObject<PremiumAgentWebsite>(result)
+				: null;
+
+			return premiumWebsiteAgent?.links ?? Array.Empty<NavigationLinks>();
 		}
 
 		public async Task<List<Country>> GetCountriesFromAffinityAsync(string adminApiUrl)

@@ -21,6 +21,10 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 		Task<IEnumerable<LocationSuggestResult>> GetRegionsBySeoPathsAsync(IEnumerable<string> regionSeoPaths);
 
+		Task<IEnumerable<LocationSuggestResult>> GetRegionsBySeoPathsAsync(string seoPath);
+
+		Task<LocationSuggestResult> GetFirstRegionBySeoPathsAsync(string seoPath);
+
 		Task<IEnumerable<LocationSuggestResult>> GetRegionsByZipAsync(string zip, bool useClientIdWebsite);
 
 		IEnumerable<LocationSuggestResult> GetLocationsSuggestResultFromRenoRegionAsync(IEnumerable<RenoRegion> regions,

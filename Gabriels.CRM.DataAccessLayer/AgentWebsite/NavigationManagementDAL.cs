@@ -37,6 +37,22 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
+		public async Task<int?> AreServiceAreaNodesValidAsync(int idAppUser)
+		{
+			return await QueryFirstOrDefaultAsync<int?>("usp_CRM_AgentWebsiteNavigation_AreServiceAreaNodesValid", new
+			{
+				IdAppUser = idAppUser
+			});
+		}
+
+		public async Task<IEnumerable<ServiceAreaInfo>> GetServiceAreasAsync(int idAppUser)
+		{
+			return await QueryAsync<ServiceAreaInfo>("usp_CRM_AgentWebsiteNavigation_GetServiceAreas", new
+			{
+				IdAppUser = idAppUser
+			});
+		}
+
 		public async Task<int> SaveNavigationAsync(int idAppUser, string currentPages)
 		{
 			return await ExecuteAsync("usp_CRM_AgentWebsiteNavigation_SaveNavigation", new
