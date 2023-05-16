@@ -252,27 +252,24 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 						continue;
 					}
 
+					navLinkChild.IdRegion = childRegion.IdRegion;
+					navLinkChild.locationName = childRegion.SuggestFull;
+					
 					switch (navLink.name)
 					{
 						case "SALES":
 						{
-							navLinkChild.locationName = $"/sales{childRegion.SuggestFull}";
+							navLinkChild.seopath = $"sales/{navLinkChild.seopath}";
+							navLinkChild.url = $"sales/{navLinkChild.url}";
 							break;
 						}
 						case "RENTALS":
 						{
-							navLinkChild.locationName = $"/rentals{childRegion.SuggestFull}";
+							navLinkChild.seopath = $"rentals/{navLinkChild.seopath}";
+							navLinkChild.url = $"rentals/{navLinkChild.url}";
 							break;
 						}
-						default:
-						{
-							navLinkChild.locationName = childRegion.SuggestFull;
-							break;
-						}
-
 					}
-
-					navLinkChild.IdRegion = childRegion.IdRegion;
 				}
 			}
 
