@@ -40,7 +40,7 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch.Searcher
 			return results?.ToList().ConvertAll(item => Mapper.Map<QuickSearchResultItem>(item,
 				opt => opt.AfterMap((source, dest) =>
 				{
-					((QuickSearchResultItem)dest).Id = ((Contact)source).IdLead.ToString();
+					((QuickSearchResultItem)dest).Id = ((Contact)source).IdContact.ToString();
 				}))) ?? Enumerable.Empty<QuickSearchResultItem>();
 		}
 	}
