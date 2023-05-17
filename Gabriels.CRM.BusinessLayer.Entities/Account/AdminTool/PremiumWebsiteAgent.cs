@@ -156,6 +156,9 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool
         public string locationName { get; set; }
 
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public string location { get; set; }
+
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
         public decimal IdRegion { get; set; }
 
         public bool IsServiceArea { get; set; }
@@ -187,11 +190,18 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool
         public string locationName { get; set; }
 
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public string location { get; set; }
+
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
         public decimal IdRegion { get; set; }
 
         public bool IsServiceArea { get; set; }
 
         public int? ServiceAreaNumber { get; set; }
+
+        public SubMenuLinks()
+        {
+        }
 
         public SubMenuLinks(SubMenuLinks subMenuLinks)
         {

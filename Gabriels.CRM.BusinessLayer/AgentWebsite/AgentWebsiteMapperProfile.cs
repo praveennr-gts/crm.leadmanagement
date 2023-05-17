@@ -18,7 +18,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		{
 			CreateMap<SlideInfo, Slide>().ReverseMap();
 			CreateMap<SlideInfo, Slide>();
-			CreateMap<Entities.Account.AdminTool.HPImageCarouselSlides, Slide>()
+			CreateMap<HPImageCarouselSlides, Slide>()
 				.ForMember(dst => dst.Active, map => map.MapFrom(src => src.Active ? "Y" : "N"));
 			CreateMap<ListingES, Slide>()
 				.ForMember(dst => dst.IdListing, map => map.MapFrom(src => src.IdListing))
@@ -92,16 +92,15 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				.ForMember(dst => dst._Index, map => map.MapFrom(src => src._Index));
 
 			CreateMap<ServiceArea, SubMenuLinks>()
-				.ForMember(dst => dst.ServiceAreaNumber, map => map.MapFrom(src => src.Priority))
-				.ForMember(dst => dst.IsServiceArea, map => map.MapFrom(src => src.Priority != 0))
-				.ForMember(dst => dst.editable, map => map.MapFrom(src => src.Priority == 0))
-				.ForMember(dst => dst.isSortable, map => map.MapFrom(src => src.Priority != 0))
-				.ForMember(dst => dst.type, map => map.MapFrom("location"))
-				.ForMember(dst => dst.uuid, map => map.MapFrom(Guid.NewGuid().ToString()))
+				.ForMember(dst => dst.name, map => map.MapFrom(src => src.Location))
+				.ForMember(dst => dst.locationName, map => map.MapFrom(src => src.Location))
 				.ForMember(dst => dst.IdRegion, map => map.MapFrom(src => src.IdRegion))
-				.ForMember(dst => dst.locationName, map => map.MapFrom(src => src.Location));
-
-
+				.ForMember(dst => dst.ServiceAreaNumber, map => map.MapFrom(src => src.Priority))
+				.ForMember(dst => dst.editable, map => map.MapFrom(src => src.Priority == 0))
+				.ForMember(dst => dst.type, map => map.MapFrom(src => src.Priority != 0 ? "location" : string.Empty))
+				.ForMember(dst => dst.uuid, map => map.MapFrom(src => src.Priority != 0 ? Guid.NewGuid().ToString() : "no-guid"))
+				.ForMember(dst => dst.isSortable, map => map.MapFrom(src => src.Priority != 0))
+				.ForMember(dst => dst.IsServiceArea, map => map.MapFrom(src => src.Priority != 0));
 		}
 	}
 }
