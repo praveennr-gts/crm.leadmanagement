@@ -252,8 +252,8 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		/// <returns></returns>
 		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByRegionIdAsync(decimal idRegion)
 			=> idRegion > 0
-				? null
-				: GetLocationsSuggestResultFromRenoRegionAsync(await GetRegionsByRegionIdsAsync(new[] { idRegion }));
+				? GetLocationsSuggestResultFromRenoRegionAsync(await GetRegionsByRegionIdsAsync(new[] { idRegion }))
+				: null;
 
 		/// <summary>
 		/// return first Region from DX by IdRegion
@@ -262,8 +262,8 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		/// <returns></returns>
 		public async Task<LocationSuggestResult> GetFirstRegionByRegionIdAsync(decimal idRegion)
 			=> idRegion > 0
-				? null
-				: (await GetRegionsByRegionIdAsync(idRegion)).FirstOrDefault();
+				? (await GetRegionsByRegionIdAsync(idRegion)).FirstOrDefault()
+				: null;
 
 		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsBySeoPathsAsync(IEnumerable<string> regionSeoPaths)
 		{

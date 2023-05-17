@@ -108,6 +108,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				var region = await _dxServiceProxyBL.GetFirstRegionByRegionIdAsync(link.IdRegion);
 				if (region != null)
 				{
+					link.name = region.SuggestFull; 
 					link.locationName = region.SuggestFull;
 					link.seopath = region.SeoPath;
 					link.url = region.SeoPath;
