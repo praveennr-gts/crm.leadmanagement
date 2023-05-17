@@ -192,6 +192,23 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool
         public bool IsServiceArea { get; set; }
 
         public int? ServiceAreaNumber { get; set; }
+
+        public SubMenuLinks(SubMenuLinks subMenuLinks)
+        {
+	        name = subMenuLinks.name;
+	        url = subMenuLinks.url;
+	        seopath = subMenuLinks.seopath;
+	        type = subMenuLinks.type;
+	        uuid = subMenuLinks.uuid;
+	        editable = subMenuLinks.editable;
+
+	        childs = subMenuLinks.childs;
+	        isSortable = subMenuLinks.isSortable;
+	        locationName = subMenuLinks.locationName;
+	        IdRegion = subMenuLinks.IdRegion;
+	        IsServiceArea = subMenuLinks.IsServiceArea;
+	        ServiceAreaNumber = subMenuLinks.ServiceAreaNumber;
+        }
 	}
 
     public class PropertyWidgets

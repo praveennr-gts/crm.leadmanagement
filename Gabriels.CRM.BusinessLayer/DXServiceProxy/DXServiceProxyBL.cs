@@ -15,6 +15,8 @@ using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Filter = Gabriels.CRM.BusinessLayer.DXService.Filter;
+using Operator = Gabriels.CRM.BusinessLayer.DXService.Operator;
 
 namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 {
@@ -174,8 +176,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			}
 		}
 
-		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameAsync(string term, List<int> regionLevels,
-			bool useClientIdWebsite, int maxResults = 50, bool suggestFullName = true)
+		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameAsync(string term, List<int> regionLevels, bool useClientIdWebsite, int maxResults = 50, bool suggestFullName = true)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
 			var idWebsite = (useClientIdWebsite
@@ -243,6 +244,26 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				return new List<RenoRegion>();
 			}
 		}
+
+		/// <summary>
+		/// return first Region from DX by IdRegion
+		/// </summary>
+		/// <param name="idRegion"></param>
+		/// <returns></returns>
+		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByRegionIdAsync(decimal idRegion)
+			=> idRegion > 0
+				? null
+				: GetLocationsSuggestResultFromRenoRegionAsync(await GetRegionsByRegionIdsAsync(new[] { idRegion }));
+
+		/// <summary>
+		/// return first Region from DX by IdRegion
+		/// </summary>
+		/// <param name="idRegion"></param>
+		/// <returns></returns>
+		public async Task<LocationSuggestResult> GetFirstRegionByRegionIdAsync(decimal idRegion)
+			=> idRegion > 0
+				? null
+				: (await GetRegionsByRegionIdAsync(idRegion)).FirstOrDefault();
 
 		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsBySeoPathsAsync(IEnumerable<string> regionSeoPaths)
 		{
@@ -332,20 +353,22 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		public IEnumerable<LocationSuggestResult> GetLocationsSuggestResultFromRenoRegionAsync(IEnumerable<RenoRegion> regions, bool suggestFullName = true)
 		{
 			return (from region in regions.Where(r => r != null)
-					let location = GetLocationFromRegion(region, suggestFullName)
-					select new LocationSuggestResult
-					{
-						SuggestFull = location.Item2,
-						IdRegionsFull = location.Item1,
-						IdRegion = region.Id,
-						Neighborhood = region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Neighborhood)) ? region.Name : null,
-						City = region.City,
-						State = region.State,
-						StateAbbreviation = region.StateAbbreviation,
-						Country = region.Country,
-						CountryAbbreviation = region.CountryAbbreviation,
-						Zip = region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Zip)) ? region.Name : null
-					}).ToList();
+				let location = GetLocationFromRegion(region, suggestFullName)
+				select new LocationSuggestResult
+				{
+					SuggestFull = location.Item2,
+					IdRegionsFull = location.Item1,
+					IdRegion = region.Id,
+					Neighborhood = region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Neighborhood)) ? region.Name : null,
+					City = region.City,
+					State = region.State,
+					StateAbbreviation = region.StateAbbreviation,
+					Country = region.Country,
+					CountryAbbreviation = region.CountryAbbreviation,
+					Zip = region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Zip)) ? region.Name : null,
+					SeoPath = region.SEOPath,
+					Url = region.SEOPath
+				}).ToList();
 		}
 
 		public async Task<IEnumerable<LocationSuggestResult>> GetLocationSuggestResultAsync(string keyword,
