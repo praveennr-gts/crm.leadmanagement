@@ -12,6 +12,8 @@
 		public string Country { get; set; }
 		public string CountryAbbreviation { get; set; }
 		public string Zip { get; set; }
+		public string SeoPath { get; set; }
+		public string Url { get; set; }
 	}
 }
 

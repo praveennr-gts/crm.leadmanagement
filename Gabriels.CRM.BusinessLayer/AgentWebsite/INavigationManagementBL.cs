@@ -9,6 +9,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
 	public interface INavigationManagementBL
 	{
+		Task<bool> AreServiceAreaNodesValidAsync(int idAppUser);
+
 		Task<IEnumerable<ServiceArea>> GetServiceAreasAsync(int idAppUser);
 
 		Task<string> GetNavigationAsync(string adminApiUrl, ApplicationUser idAppUser);

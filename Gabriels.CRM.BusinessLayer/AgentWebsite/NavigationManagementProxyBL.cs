@@ -1,0 +1,157 @@
+﻿using Gabriels.CRM.BusinessLayer.Account.AdminTool;
+using Gabriels.CRM.BusinessLayer.DXServiceProxy;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool;
+using Gabriels.CRM.Common.Serialization;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace Gabriels.CRM.BusinessLayer.AgentWebsite
+{
+	public partial class NavigationManagementBL
+	{
+		private readonly IAdminToolBL _adminToolBL;
+
+		private readonly IDXServiceProxyBL _dxServiceProxyBL;
+
+		#region Admin Tool Helper
+
+		/// <summary>
+		/// return default Navigation Data links from Admin API with processed seo for location nodes
+		/// <remarks>Uses _dxServiceProxyBL</remarks>
+		/// <remarks>Uses _adminToolBL</remarks>
+		/// </summary>
+		/// <param name="adminApiUrl"></param>
+		/// <param name="appUser"></param>
+		/// <returns></returns>
+		private async Task<IEnumerable<NavigationLinks>> GetCorrectDefaultNavigationDataLinksFromAffinityAsync(
+			string adminApiUrl, ApplicationUser appUser)
+		{
+			var navigationLinksArray = (await _adminToolBL.GetDefaultNavigationDataLinksFromAffinityAsync(
+				adminApiUrl, appUser.CurrentContext.IdAccountGroup, appUser.CurrentContext.IdAgent));
+			return await CorrectDefaultNavigationLinksAsync(navigationLinksArray);
+		}
+
+		#endregion Admin Tool Helper
+
+		#region DX Service Provider Helper
+
+		/// <summary>
+		/// Add Location Name and IdRegion based on SEO Path to all "location" type nodes
+		/// <remarks>Uses _dxServiceProxyBL</remarks>
+		/// </summary>
+		/// <param name="navigationLinksArray"></param>
+		/// <returns></returns>
+		private async Task<IEnumerable<NavigationLinks>> CorrectDefaultNavigationLinksAsync(
+			IList<NavigationLinks> navigationLinksArray)
+		{
+			if (navigationLinksArray?.Any() != true)
+			{
+				return navigationLinksArray;
+			}
+
+			foreach (var navLink in navigationLinksArray)
+			{
+				if (navLink.type == "location")
+				{
+					var region = await _dxServiceProxyBL.GetFirstRegionBySeoPathsAsync(navLink.seopath);
+					if (region != null)
+					{
+						navLink.locationName = region.SuggestFull;
+						navLink.IdRegion = region.IdRegion;
+					}
+				}
+
+				foreach (var navLinkChild in navLink.childs.Where(nlc => nlc.type == "location"))
+				{
+					var childRegion = await _dxServiceProxyBL.GetFirstRegionBySeoPathsAsync(navLinkChild.seopath);
+					if (childRegion == null)
+					{
+						continue;
+					}
+
+					navLinkChild.IdRegion = childRegion.IdRegion;
+					navLinkChild.locationName = childRegion.SuggestFull;
+
+					switch (navLink.name)
+					{
+						case "SALES":
+						{
+							navLinkChild.seopath = $"sales/{navLinkChild.seopath}";
+							navLinkChild.url = $"sales/{navLinkChild.url}";
+							break;
+						}
+						case "RENTALS":
+						{
+							navLinkChild.seopath = $"rentals/{navLinkChild.seopath}";
+							navLinkChild.url = $"rentals/{navLinkChild.url}";
+							break;
+						}
+					}
+				}
+			}
+
+			return navigationLinksArray;
+		}
+
+		/// <summary>
+		/// Adds SeoPath and Url and Location to the Service Area nodes, based on the saved IdRegion
+		/// <remarks>Uses _dxServiceProxyBL</remarks>
+		/// </summary>
+		/// <param name="serviceAreaNavigationLinks"></param>
+		/// <returns></returns>
+		private async Task CorrectServiceAreaNavigationLinksAsync(IEnumerable<SubMenuLinks> serviceAreaNavigationLinks)
+		{
+			foreach (var link in serviceAreaNavigationLinks.Where(nl => nl.type == "location"))
+			{
+				var region = await _dxServiceProxyBL.GetFirstRegionByRegionIdAsync(link.IdRegion);
+				if (region != null)
+				{
+					link.name = region.SuggestFull; 
+					link.locationName = region.SuggestFull;
+					link.seopath = region.SeoPath;
+					link.url = region.SeoPath;
+				}
+			}
+		}
+
+		#endregion DX Service Provider Helper
+
+		/// <summary>
+		/// If Service Area was recently changed, but wasn't processed in Navigation Data
+		/// it's time for that!
+		/// </summary>
+		/// <param name="appUser"></param>
+		/// <param name="result"></param>
+		/// <returns></returns>
+		private async Task<string> ValidateServiceAreaNodesInNavigationLinksAsync(ApplicationUser appUser, string result)
+		{
+			var mainLinks = new JSSerializer().Deserialize<NavigationLinks[]>(result).ToList();
+			if (!mainLinks.Any())
+			{
+				return result;
+			}
+
+			// get user's current Service Areas
+			var currentServiceAreas = (await GetServiceAreasAsync(appUser.IdAppUser)).ToList();
+			if (AreServiceAreasEqualToTheNavigationOnes(currentServiceAreas, mainLinks))
+			{
+				return result;
+			}
+
+			// create NavigationLinks Service Area nodes from current Service Area list
+			var currentServiceAreaLinks = Mapper.Map<List<SubMenuLinks>>(currentServiceAreas);
+			if (currentServiceAreaLinks.Any())
+			{
+				await CorrectServiceAreaNavigationLinksAsync(currentServiceAreaLinks);
+
+				// replace old service area nodes with new service area nodes
+				mainLinks = RefreshServiceAreaNodes(mainLinks, currentServiceAreaLinks, "SALES").ToList();
+				mainLinks = RefreshServiceAreaNodes(mainLinks, currentServiceAreaLinks, "RENTALS").ToList();
+			}
+
+			return new JSSerializer().Serialize(mainLinks);
+		}
+	}
+}
