@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.PropertyWebsite;
+using Gabriels.CRM.BusinessLayer.Stripe;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
@@ -39,8 +40,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string StripeSessionModeSubscription = "subscription";
 
 		public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
+        public IStripeBL StripeBL { get; set; }
 
-		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
+        public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -408,11 +410,11 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 						var isSubscription = !string.IsNullOrWhiteSpace(stripeSession.Mode) &&
 						                     stripeSession.Mode == StripeSessionModeSubscription;
-						var subscriptionEndDate = await GetSubscriptionEndDate(isSubscription, stripeSession);
+						var subscriptionEndDate = await StripeBL.GetSubscriptionEndDateAsync(isSubscription, stripeSession);
 
 						if (paymentLog.IdPaymentType == (int)PaymentType.AnnualPropertyWebsite)
 						{
-							subscriptionEndDate = await EndSubscriptionAfterOneYear(isSubscription, stripeSession);
+							subscriptionEndDate = await StripeBL.EndSubscriptionAfterOneYearAsync(isSubscription, stripeSession);
 						}
 
 						await ConfigurationBL.UpdatePaymentLogEntryAsync(sessionId,
@@ -594,39 +596,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					throw new Exception($"Action implementation is missing for {action}.");
 				}
 			}
-		}
-
-		private static async Task<DateTime?> GetSubscriptionEndDate(bool isSubscription, Session stripeSession)
-		{
-			if (!isSubscription || string.IsNullOrWhiteSpace(stripeSession.SubscriptionId))
-			{
-				return null;
-			}
-
-			var subscriptionService = new SubscriptionService();
-			var subscription = await subscriptionService.GetAsync(stripeSession.SubscriptionId);
-
-			return subscription?.CurrentPeriodEnd;
-		}
-
-		private static async Task<DateTime?> EndSubscriptionAfterOneYear(bool isSubscription, Session stripeSession)
-		{
-			if (!isSubscription || string.IsNullOrWhiteSpace(stripeSession.SubscriptionId))
-			{
-				return null;
-			}
-
-			var subscriptionService = new SubscriptionService();
-			var subscription = await subscriptionService.GetAsync(stripeSession.SubscriptionId);
-
-			var subscriptionCancelOption = new SubscriptionUpdateOptions
-			{
-				CancelAt = subscription?.CurrentPeriodEnd.AddYears(1)
-			};
-
-			subscription = await subscriptionService.UpdateAsync(stripeSession.SubscriptionId,
-				subscriptionCancelOption);
-			return subscription?.CurrentPeriodEnd;
 		}
 	}
 }

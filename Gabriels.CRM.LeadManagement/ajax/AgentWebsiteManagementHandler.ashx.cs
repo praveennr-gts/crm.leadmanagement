@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.AgentWebsite;
 using Gabriels.CRM.BusinessLayer.PropertyWebsite;
+using Gabriels.CRM.BusinessLayer.Stripe;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Entities.Enums;
@@ -41,7 +42,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 
-		public override async Task<ProcessActionResult> GetActionResult(string action)
+        public IStripeBL StripeBL { get; set; }
+
+        public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
 			var settings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
 			StripeConfiguration.ApiKey = settings.StripeSecretApiKey;
@@ -192,7 +195,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						var stripeSession = await sessionService.GetAsync(sessionId);
 						var isSubscription = !string.IsNullOrWhiteSpace(stripeSession.Mode) &&
 						                     stripeSession.Mode == StripeSessionModeSubscription;
-						var subscriptionEndDate = await GetSubscriptionEndDate(isSubscription, stripeSession);
+						var subscriptionEndDate = await StripeBL.GetSubscriptionEndDateAsync(isSubscription, stripeSession);
 
 						// session.PaymentIntent.Status - is null for subscription
 						await ConfigurationBL.UpdatePaymentLogEntryAsync(sessionId,
@@ -282,19 +285,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					throw new Exception($"Action implementation is missing for {action}.");
 				}
 			}
-		}
-
-		private static async Task<DateTime?> GetSubscriptionEndDate(bool isSubscription, Session stripeSession)
-		{
-			if (!isSubscription || string.IsNullOrWhiteSpace(stripeSession.SubscriptionId))
-			{
-				return null;
-			}
-
-			var subscriptionService = new SubscriptionService();
-			var subscription = await subscriptionService.GetAsync(stripeSession.SubscriptionId);
-
-			return subscription?.CurrentPeriodEnd;
-		}
+		}	
 	}
 }
