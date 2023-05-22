@@ -197,7 +197,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool
 
         public bool IsServiceArea { get; set; }
 
-        public int? ServiceAreaNumber { get; set; }
+        public int ServiceAreaNumber { get; set; }
 
         public SubMenuLinks()
         {

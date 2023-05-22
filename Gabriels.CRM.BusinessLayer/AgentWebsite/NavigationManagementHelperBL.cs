@@ -82,7 +82,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			{
 				// get only SALES and RENTALS' children of "location" type that are Service Area nodes
 				var serviceAreaChildrenNodes = navLink.childs.Where(nlc =>
-					nlc.type == "location" && nlc.IsServiceArea && nlc.ServiceAreaNumber.HasValue).ToList();
+					nlc.type == "location" && nlc.IsServiceArea && nlc.ServiceAreaNumber != 0).ToList();
 
 				// if the number of Service Area nodes is different, then something is definitely different
 				if (serviceAreas.Count != serviceAreaChildrenNodes.Count)
@@ -90,17 +90,13 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 					return false;
 				}
 
-				foreach (var navLinkChild in serviceAreaChildrenNodes)
+				// normal side by side comparision
+				if (serviceAreaChildrenNodes.Where(nlc => nlc.ServiceAreaNumber > 0 && nlc.IdRegion > 0 &&
+				                                          serviceAreas[nlc.ServiceAreaNumber - 1].IdRegion !=
+				                                          nlc.IdRegion.ToString(Thread.CurrentThread.CurrentCulture))
+				    .Select(navLinkChild => new { }).Any())
 				{
-					var childServiceAreaNumber = navLinkChild.ServiceAreaNumber ?? 0;
-
-					// normal side by side comparision
-					if (childServiceAreaNumber > 0 && navLinkChild.IdRegion > 0 &&
-					    serviceAreas[childServiceAreaNumber - 1].IdRegion !=
-					    navLinkChild.IdRegion.ToString(Thread.CurrentThread.CurrentCulture))
-					{
-						return false;
-					}
+					return false;
 				}
 			}
 
