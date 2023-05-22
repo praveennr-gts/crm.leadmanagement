@@ -65,7 +65,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				}
 
 				// if Service Area was recently changed, but wasn't processed in Navigation Data, it's time for that
-				var processedNavigationLinks = await ValidateServiceAreaNodesInNavigationLinksAsync(appUser, result);
+				var processedNavigationLinks = await ValidateServiceAreaNodesInNavigationLinksAsync(appUser.IdAppUser, result);
 				if (!string.IsNullOrWhiteSpace(processedNavigationLinks))
 				{
 					// if Service Area processing is successful, save it and return it to UI
@@ -80,7 +80,26 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		}
 
 		public async Task<bool> SaveNavigationAsync(int idAppUser, string currentPages)
-			=> await _navigationManagementDAL.SaveNavigationAsync(idAppUser, currentPages) > 0;
+			//=> await _navigationManagementDAL.SaveNavigationAsync(idAppUser, currentPages) > 0;
+		{
+			//TODO: this whole method is a temporary solution until the FE adds the prefixes on the FE!!
+			if (string.IsNullOrWhiteSpace(currentPages))
+			{
+				// if not available or can't process data correctly, save whatever it is now
+				return await _navigationManagementDAL.SaveNavigationAsync(idAppUser, currentPages) > 0;
+			}
+
+			// if navigation is present, check if there are non-ServiceArea nodes added and correct them
+			var processedNavigationLinks = ValidateAndCorrectNonServiceAreaNodes(currentPages);
+			if (!string.IsNullOrWhiteSpace(processedNavigationLinks))
+			{
+				// if non-Service Area processing is successful, save it and return true to UI
+				return await _navigationManagementDAL.SaveNavigationAsync(idAppUser, processedNavigationLinks) > 0;
+			}
+
+			// else (non-Service Area node processing was not successful), fall to default save
+			return await _navigationManagementDAL.SaveNavigationAsync(idAppUser, currentPages) > 0;
+		}
 
 
 		public async Task<IEnumerable<Testimonial>> GetTestimonialsAsync(int idAppUser, int? testimonialId)

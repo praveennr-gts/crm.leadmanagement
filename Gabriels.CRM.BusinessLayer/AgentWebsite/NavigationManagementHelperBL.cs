@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool;
+using Gabriels.CRM.Common.Serialization;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -101,6 +102,59 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			}
 
 			return true;
+		}
+
+		/// <summary>
+		/// check non-Service Area nodes if they had paths or not
+		/// </summary>
+		/// <param name="result"></param>
+		/// <returns></returns>
+		private static string ValidateAndCorrectNonServiceAreaNodes(string result)
+		{
+			var mainLinks = new JSSerializer().Deserialize<NavigationLinks[]>(result).ToList();
+			if (!mainLinks.Any())
+			{
+				return result;
+			}
+
+			CheckAndAddPrefixesToNonServiceAreaLinks(mainLinks);
+			return new JSSerializer().Serialize(mainLinks);
+		}
+
+		private static void CheckAndAddPrefixesToNonServiceAreaLinks(IEnumerable<NavigationLinks> navigationLinks)
+		{
+			// compare user's current Service Areas with the nodes of type service areas
+			foreach (var navLink in navigationLinks.Where(nl => nl.name == "SALES" || nl.name == "RENTALS"))
+			{
+				// get only SALES and RENTALS' children of "location" type that are non-Service Area nodes
+				foreach (var nonServiceAreaChildrenNode in navLink.childs.Where(nlc =>
+					         nlc.type == "location" && (!nlc.IsServiceArea || nlc.ServiceAreaNumber == 0)))
+				{
+					switch (navLink.name)
+					{
+						case "SALES":
+						{
+							if (!nonServiceAreaChildrenNode.seopath.Contains("sales/"))
+							{
+								nonServiceAreaChildrenNode.seopath = $"sales/{nonServiceAreaChildrenNode.seopath}";
+								nonServiceAreaChildrenNode.url = $"sales/{nonServiceAreaChildrenNode.url}";
+							}
+
+							break;
+						}
+						case "RENTALS":
+						{
+							if (!nonServiceAreaChildrenNode.seopath.Contains("rentals/"))
+							{
+								nonServiceAreaChildrenNode.seopath = $"rentals/{nonServiceAreaChildrenNode.seopath}";
+								nonServiceAreaChildrenNode.url = $"rentals/{nonServiceAreaChildrenNode.url}";
+							}
+
+							break;
+						}
+					}
+				}
+			}
 		}
 	}
 }
