@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool;
+using Gabriels.CRM.Common.Serialization;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -82,7 +83,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			{
 				// get only SALES and RENTALS' children of "location" type that are Service Area nodes
 				var serviceAreaChildrenNodes = navLink.childs.Where(nlc =>
-					nlc.type == "location" && nlc.IsServiceArea && nlc.ServiceAreaNumber.HasValue).ToList();
+					nlc.type == "location" && nlc.IsServiceArea && nlc.ServiceAreaNumber != 0).ToList();
 
 				// if the number of Service Area nodes is different, then something is definitely different
 				if (serviceAreas.Count != serviceAreaChildrenNodes.Count)
@@ -90,21 +91,70 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 					return false;
 				}
 
-				foreach (var navLinkChild in serviceAreaChildrenNodes)
+				// normal side by side comparision
+				if (serviceAreaChildrenNodes.Where(nlc => nlc.ServiceAreaNumber > 0 && nlc.IdRegion > 0 &&
+				                                          serviceAreas[nlc.ServiceAreaNumber - 1].IdRegion !=
+				                                          nlc.IdRegion.ToString(Thread.CurrentThread.CurrentCulture))
+				    .Select(navLinkChild => new { }).Any())
 				{
-					var childServiceAreaNumber = navLinkChild.ServiceAreaNumber ?? 0;
-
-					// normal side by side comparision
-					if (childServiceAreaNumber > 0 && navLinkChild.IdRegion > 0 &&
-					    serviceAreas[childServiceAreaNumber - 1].IdRegion !=
-					    navLinkChild.IdRegion.ToString(Thread.CurrentThread.CurrentCulture))
-					{
-						return false;
-					}
+					return false;
 				}
 			}
 
 			return true;
+		}
+
+		/// <summary>
+		/// check non-Service Area nodes if they had paths or not
+		/// </summary>
+		/// <param name="result"></param>
+		/// <returns></returns>
+		private static string ValidateAndCorrectNonServiceAreaNodes(string result)
+		{
+			var mainLinks = new JSSerializer().Deserialize<NavigationLinks[]>(result).ToList();
+			if (!mainLinks.Any())
+			{
+				return result;
+			}
+
+			CheckAndAddPrefixesToNonServiceAreaLinks(mainLinks);
+			return new JSSerializer().Serialize(mainLinks);
+		}
+
+		private static void CheckAndAddPrefixesToNonServiceAreaLinks(IEnumerable<NavigationLinks> navigationLinks)
+		{
+			// compare user's current Service Areas with the nodes of type service areas
+			foreach (var navLink in navigationLinks.Where(nl => nl.name == "SALES" || nl.name == "RENTALS"))
+			{
+				// get only SALES and RENTALS' children of "location" type that are non-Service Area nodes
+				foreach (var nonServiceAreaChildrenNode in navLink.childs.Where(nlc =>
+					         nlc.type == "location" && (!nlc.IsServiceArea || nlc.ServiceAreaNumber == 0)))
+				{
+					switch (navLink.name)
+					{
+						case "SALES":
+						{
+							if (!nonServiceAreaChildrenNode.seopath.Contains("sales/"))
+							{
+								nonServiceAreaChildrenNode.seopath = $"sales/{nonServiceAreaChildrenNode.seopath}";
+								nonServiceAreaChildrenNode.url = $"sales/{nonServiceAreaChildrenNode.url}";
+							}
+
+							break;
+						}
+						case "RENTALS":
+						{
+							if (!nonServiceAreaChildrenNode.seopath.Contains("rentals/"))
+							{
+								nonServiceAreaChildrenNode.seopath = $"rentals/{nonServiceAreaChildrenNode.seopath}";
+								nonServiceAreaChildrenNode.url = $"rentals/{nonServiceAreaChildrenNode.url}";
+							}
+
+							break;
+						}
+					}
+				}
+			}
 		}
 	}
 }
