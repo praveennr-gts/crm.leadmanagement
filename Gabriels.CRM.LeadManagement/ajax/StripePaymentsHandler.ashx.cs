@@ -243,7 +243,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						PaymentMethodTypes = new List<string> { CardPaymentMethodType },
 						LineItems = lineItems,
 						Mode = StripeSessionModeSubscription,
-						SubscriptionData = new SessionSubscriptionDataOptions { TrialPeriodDays = 7 },
+						SubscriptionData = new SessionSubscriptionDataOptions { TrialPeriodDays = propertyWebsitePayment.TrialPeriodDays },
 						SuccessUrl =
 							$"{redirectURL}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
 						CancelUrl =
@@ -340,7 +340,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						PaymentMethodTypes = new List<string> { CardPaymentMethodType },
 						LineItems = lineItems,
 						Mode = StripeSessionModeSubscription,
-						SubscriptionData = new SessionSubscriptionDataOptions { TrialPeriodDays = 7 },
+						SubscriptionData = new SessionSubscriptionDataOptions { TrialPeriodDays = propertyWebsitePayment.TrialPeriodDays },
 						SuccessUrl =
 							$"{redirectURL}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
 						CancelUrl =

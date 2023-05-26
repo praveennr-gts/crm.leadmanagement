@@ -17,5 +17,7 @@
 		public bool IsRecurring { get; set; }
 
 		public string StripeProductId { get; set; }
-	}
+
+        public long TrialPeriodDays { get; set; }
+    }
 }
