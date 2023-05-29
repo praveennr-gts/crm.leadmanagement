@@ -114,13 +114,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Calendar
 		public async Task Test_GetCalendarEventsAsync()
 		{
 			//Arrange
-			calendarDAL.Setup(dal => dal.GetCalendarEventsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<IEnumerable<StringValueInfo>>()))
+			calendarDAL.Setup(dal => dal.GetCalendarEventsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<IEnumerable<StringValueInfo>>(), It.IsAny<DateTime?>(), It.IsAny<string>(), It.IsAny<bool>()))
 				.Returns(Task.FromResult<IEnumerable<CalendarEventInfo>>(new List<CalendarEventInfo>()));
 
 			var calendarBL = new CalendarBL(calendarDAL.Object, applicationUserProvider.Object, timeZoneBL.Object, configurationBL.Object, listingsBL.Object);
 
 			//Act
-			var result = await calendarBL.GetCalendarEventsAsync(It.IsAny<string>());
+			var result = await calendarBL.GetCalendarEventsAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>());
 
 			//Assert
 			Assert.IsNotNull(result);
