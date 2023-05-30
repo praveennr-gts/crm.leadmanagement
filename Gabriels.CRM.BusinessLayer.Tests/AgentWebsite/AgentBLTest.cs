@@ -52,13 +52,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 		public async Task Test_SetDomainNameAsync()
 		{
 			//Arrange
-			agentDAL.Setup(dal => dal.SetDomainNameAsync(It.IsAny<int>(), It.IsAny<string>()))
+			agentDAL.Setup(dal => dal.SetDomainNameAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>()))
 				.Returns(Task.FromResult<int>(1));
 
 			var agentBL = new AgentBL(agentDAL.Object, applicationUserProvider.Object);
 
 			//Act
-			var result = await agentBL.SetDomainNameAsync(It.IsAny<string>());
+			var result = await agentBL.SetDomainNameAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>());
 
 			//Assert
 			Assert.IsTrue(result);

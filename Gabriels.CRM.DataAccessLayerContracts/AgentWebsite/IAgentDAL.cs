@@ -6,6 +6,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 	{
 		Task<string> GetDomainNameAsync(int idAppUser);
 
-		Task<int> SetDomainNameAsync(int idAppUser, string domainName);
+		Task<int> SetDomainNameAsync(int idAppUser, string domainName, string stripeSessionId, bool sslCertificateEnabled, bool isOwnDomain);
 	}
 }
