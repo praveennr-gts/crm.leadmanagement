@@ -251,7 +251,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
                     if (!isUpdate)
 					{						
 						options.Mode = StripeSessionModeSubscription;
-						options.SubscriptionData = new SessionSubscriptionDataOptions { TrialPeriodDays = 7 };												
+						options.SubscriptionData = new SessionSubscriptionDataOptions { TrialPeriodDays = propertyWebsitePayment.TrialPeriodDays };												
 					}
                     else
                     {                        
@@ -357,7 +357,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
                     if (!isUpdate)
 					{						
 						options.Mode = StripeSessionModeSubscription;
-						options.SubscriptionData = new SessionSubscriptionDataOptions { TrialPeriodDays = 7 };												
+						options.SubscriptionData = new SessionSubscriptionDataOptions { TrialPeriodDays = propertyWebsitePayment.TrialPeriodDays };												
 					}
                     else
                     {                        
