@@ -190,18 +190,21 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false;
 					var idListing = ActionParameters.GetString("idListing") ?? string.Empty;
 					var callbackPage = ActionParameters.GetString("callbackPage") ?? string.Empty;
+					var isUpdate = ActionParameters.GetBoolOrNull("isUpdate") ?? false;	
 
 					var redirectURL = !string.IsNullOrEmpty(callbackPage) && callbackPage == ViewName.Dashboard
 						? $"https://{hostUrl}/DashboardPage"
 						: $"https://{hostUrl}/ListingDetailPage/{idListing}";
 
-					var propertyWebsitePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
-						PaymentType.MonthlyPropertyWebsite);
+                    var propertyWebsitePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
+                        PaymentType.MonthlyPropertyWebsite);
 
-					var lineItems = new List<SessionLineItemOptions> //Monthly Property Website
-					{
-						new SessionLineItemOptions
-						{
+                    var lineItems = new List<SessionLineItemOptions>();
+
+                    if (!isUpdate)
+					{						
+						lineItems.Add(new SessionLineItemOptions  // Monthly Property Website
+                        {
 							PriceData = new SessionLineItemPriceDataOptions
 							{
 								UnitAmount = propertyWebsitePayment.Cost * 100,
@@ -218,9 +221,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 									Interval = "month", IntervalCount = 1
 								}
 							},
-							Quantity = 1
-						}
-					};
+							Quantity = 1							
+						});
+					}
 
 					if (domainType == (int)DomainType.CustomDomain)
 					{
@@ -238,19 +241,24 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						});
 					}
 
-					var options = new SessionCreateOptions
-					{
-						PaymentMethodTypes = new List<string> { CardPaymentMethodType },
-						LineItems = lineItems,
-						Mode = StripeSessionModeSubscription,
-						SubscriptionData = new SessionSubscriptionDataOptions { TrialPeriodDays = 7 },
-						SuccessUrl =
-							$"{redirectURL}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
-						CancelUrl =
-							$"{redirectURL}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}"
-					};
+					var options = new SessionCreateOptions();
 
-					var stripeSession = await sessionService.CreateAsync(options);
+                    options.PaymentMethodTypes = new List<string> { CardPaymentMethodType };
+                    options.LineItems = lineItems;                        
+                    options.SuccessUrl = $"{redirectURL}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}";
+                    options.CancelUrl = $"{redirectURL}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}";
+
+                    if (!isUpdate)
+					{						
+						options.Mode = StripeSessionModeSubscription;
+						options.SubscriptionData = new SessionSubscriptionDataOptions { TrialPeriodDays = 7 };												
+					}
+                    else
+                    {                        
+                        options.Mode = StripeSessionModePayment;
+                    }
+
+                    var stripeSession = await sessionService.CreateAsync(options);
 					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
 						propertyWebsitePayment.IdPaymentType, idListing, stripeSession.Id);
 
@@ -287,6 +295,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false;
 					var idListing = ActionParameters.GetString("idListing") ?? string.Empty;
 					var callbackPage = ActionParameters.GetString("callbackPage") ?? string.Empty;
+					var isUpdate = ActionParameters.GetBoolOrNull("isUpdate") ?? false;
 
 					var redirectURL = !string.IsNullOrEmpty(callbackPage) && callbackPage == ViewName.Dashboard
 						? $"https://{hostUrl}/DashboardPage"
@@ -295,29 +304,32 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var propertyWebsitePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
 						PaymentType.AnnualPropertyWebsite);
 
-					var lineItems = new List<SessionLineItemOptions> //Annual Property Website
+					var lineItems = new List<SessionLineItemOptions>();
+
+					if (!isUpdate)
 					{
-						new SessionLineItemOptions
-						{
-							PriceData = new SessionLineItemPriceDataOptions
-							{
-								UnitAmount = propertyWebsitePayment.Cost * 100,
-								Currency = USDCurrency,
-								ProductData = new SessionLineItemPriceDataProductDataOptions
-								{
-									Name = (!string.IsNullOrWhiteSpace(propertyWebsitePayment.DisplayName)
-										? propertyWebsitePayment.DisplayName
-										: "Annual Property Website") + " " + idListing,
-									Images = new List<string> { settings.StripeImageUrl }
-								},
-								Recurring = new SessionLineItemPriceDataRecurringOptions
-								{
-									Interval = "year", IntervalCount = 1
-								}
-							},
-							Quantity = 1
-						}
-					};
+                        lineItems.Add(new SessionLineItemOptions  // Annual Property Website
+                        {
+                            PriceData = new SessionLineItemPriceDataOptions
+                            {
+                                UnitAmount = propertyWebsitePayment.Cost * 100,
+                                Currency = USDCurrency,
+                                ProductData = new SessionLineItemPriceDataProductDataOptions
+                                {
+                                    Name = (!string.IsNullOrWhiteSpace(propertyWebsitePayment.DisplayName)
+                                    ? propertyWebsitePayment.DisplayName
+                                    : "Annual Property Website") + " " + idListing,
+                                    Images = new List<string> { settings.StripeImageUrl }
+                                },
+                                Recurring = new SessionLineItemPriceDataRecurringOptions
+                                {
+                                    Interval = "year",
+                                    IntervalCount = 1
+                                }
+                            },
+                            Quantity = 1
+                        });
+                    }					
 
 					if (domainType == (int)DomainType.CustomDomain)
 					{
@@ -335,17 +347,22 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						});
 					}
 
-					var options = new SessionCreateOptions
-					{
-						PaymentMethodTypes = new List<string> { CardPaymentMethodType },
-						LineItems = lineItems,
-						Mode = StripeSessionModeSubscription,
-						SubscriptionData = new SessionSubscriptionDataOptions { TrialPeriodDays = 7 },
-						SuccessUrl =
-							$"{redirectURL}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
-						CancelUrl =
-							$"{redirectURL}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}"
-					};
+					var options = new SessionCreateOptions();
+
+                    options.PaymentMethodTypes = new List<string> { CardPaymentMethodType };
+                    options.LineItems = lineItems;                        
+                    options.SuccessUrl = $"{redirectURL}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}";
+                    options.CancelUrl = $"{redirectURL}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}";
+
+                    if (!isUpdate)
+					{						
+						options.Mode = StripeSessionModeSubscription;
+						options.SubscriptionData = new SessionSubscriptionDataOptions { TrialPeriodDays = 7 };												
+					}
+                    else
+                    {                        
+                        options.Mode = StripeSessionModePayment;
+                    }
 
 					var stripeSession = await sessionService.CreateAsync(options);
 					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,

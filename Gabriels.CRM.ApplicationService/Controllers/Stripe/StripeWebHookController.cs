@@ -39,8 +39,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					{
 						var stripeSubscription = (Subscription) stripeEvent.Data.Object;
 						// Then define and call a method to handle the subscription update status.
-						if (stripeSubscription != null && (stripeSubscription.Status == "canceled" ||
-						                                   stripeSubscription.Status == "unpaid"))
+						if (stripeSubscription != null && stripeSubscription.Status == "unpaid")
 						{
 							await HandleStripeSubscriptionCanceled(stripeSubscription);
 						}
