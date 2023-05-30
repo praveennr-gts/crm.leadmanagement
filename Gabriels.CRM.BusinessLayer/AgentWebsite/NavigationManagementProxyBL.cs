@@ -78,14 +78,22 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 					{
 						case "SALES":
 						{
-							navLinkChild.seopath = $"sales/{navLinkChild.seopath}";
-							navLinkChild.url = $"sales/{navLinkChild.url}";
+							if (!navLinkChild.seopath.Contains("sales/"))
+							{
+								navLinkChild.seopath = $"sales/{navLinkChild.seopath}";
+								navLinkChild.url = $"sales/{navLinkChild.url}";
+							}
+
 							break;
 						}
 						case "RENTALS":
 						{
-							navLinkChild.seopath = $"rentals/{navLinkChild.seopath}";
-							navLinkChild.url = $"rentals/{navLinkChild.url}";
+							if (!navLinkChild.seopath.Contains("rentals/"))
+							{
+								navLinkChild.seopath = $"rentals/{navLinkChild.seopath}";
+								navLinkChild.url = $"rentals/{navLinkChild.url}";
+							}
+
 							break;
 						}
 					}
@@ -122,10 +130,10 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// If Service Area was recently changed, but wasn't processed in Navigation Data
 		/// it's time for that!
 		/// </summary>
-		/// <param name="appUser"></param>
+		/// <param name="idAppUser"></param>
 		/// <param name="result"></param>
 		/// <returns></returns>
-		private async Task<string> ValidateServiceAreaNodesInNavigationLinksAsync(ApplicationUser appUser, string result)
+		private async Task<string> ValidateServiceAreaNodesInNavigationLinksAsync(int idAppUser, string result)
 		{
 			var mainLinks = new JSSerializer().Deserialize<NavigationLinks[]>(result).ToList();
 			if (!mainLinks.Any())
@@ -134,7 +142,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			}
 
 			// get user's current Service Areas
-			var currentServiceAreas = (await GetServiceAreasAsync(appUser.IdAppUser)).ToList();
+			var currentServiceAreas = (await GetServiceAreasAsync(idAppUser)).ToList();
 			if (AreServiceAreasEqualToTheNavigationOnes(currentServiceAreas, mainLinks))
 			{
 				return result;

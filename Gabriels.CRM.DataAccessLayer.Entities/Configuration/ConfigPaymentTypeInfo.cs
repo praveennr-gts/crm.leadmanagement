@@ -7,5 +7,6 @@
 		public string DisplayName { get; set; }
 		public string Description { get; set; }
 		public double Cost { get; set; }
-	}
+        public long TrialPeriodDays { get; set; }
+    }
 }
