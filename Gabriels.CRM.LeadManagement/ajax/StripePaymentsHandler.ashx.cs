@@ -27,6 +27,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			"CreateMonthlyPropertyWebsiteCheckoutSession";
 		private const string CreateAnnualPropertyWebsiteCheckoutSession =
 			"CreateAnnualPropertyWebsiteCheckoutSession";
+		private const string BuyCustomDomainCheckoutSession = "BuyCustomDomainCheckoutSession";
 
 		//[HttpGet("/order/success")]
 		private const string OrderSuccess = "OrderSuccess";
@@ -378,6 +379,54 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					};
 				}
 
+				case BuyCustomDomainCheckoutSession:
+				{
+					var redirectURL = $"https://{hostUrl}/agentwebsite";
+
+					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
+						PaymentType.CustomDomain);
+
+					var options = new SessionCreateOptions
+					{
+						PaymentMethodTypes = new List<string> { CardPaymentMethodType },
+						LineItems = new List<SessionLineItemOptions>
+					{
+						new SessionLineItemOptions
+						{
+							PriceData = new SessionLineItemPriceDataOptions
+							{
+								UnitAmount = stripePayment.Cost * 100,
+								Currency = USDCurrency,
+								ProductData = new SessionLineItemPriceDataProductDataOptions
+								{
+									Name = !string.IsNullOrWhiteSpace(stripePayment.DisplayName)
+										? stripePayment.DisplayName
+										: "Custom Domain"
+								}
+							},
+							Quantity = 1
+						}
+					},
+						Mode = StripeSessionModePayment,
+						SuccessUrl = $"{redirectURL}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
+						CancelUrl = $"{redirectURL}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}"
+					};
+
+					var stripeSession = await sessionService.CreateAsync(options);
+					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, stripePayment.IdPaymentType,
+						null, stripeSession.Id);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							sessionId = stripeSession.Id,
+							stripeKey = stripePublishableApiKey
+						}
+					};
+				}
+
 				case OrderSuccess:
 				case OrderCancel:
 				{
@@ -458,7 +507,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								? (!isPropertyWebsite
 									? (paymentLog.IdPaymentType == (int)PaymentType.FullVelocity
 										? "<html><body><h1>Thank you for purchasing Velocity CRM!</h1></body></html>"
-										: "<html><body><h1>Thank you for purchasing Agent Website!</h1></body></html>"
+										: (paymentLog.IdPaymentType == (int)PaymentType.CustomDomain
+										? "<html><body><h1>Thank you for purchasing Custom Domain!</h1></body></html>"
+										: "<html><body><h1>Thank you for purchasing Agent Website!</h1></body></html>")
 									)
 									: $"<html><body><h1>Congratulations on purchasing your Property Website. Here is the link to your website: {websiteUrl}</h1></body></html>"
 								)
