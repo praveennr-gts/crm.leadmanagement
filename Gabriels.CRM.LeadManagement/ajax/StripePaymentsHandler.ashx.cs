@@ -146,19 +146,15 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					}					
 
 					if (domainType == (int)DomainType.CustomDomain)
-					{
-						var customDomainPayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
-							PaymentType.CustomDomain);
+					{						
 						await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
-							customDomainPayment.IdPaymentType, idListing, stripeSession.Id);
+							(int)PaymentType.CustomDomain, idListing, stripeSession.Id);
 					}
 
 					if (addSSLCertificate)
-					{
-						var sslCertificatePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
-							PaymentType.SSLCertificate);
+					{						
 						await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
-							sslCertificatePayment.IdPaymentType, idListing, stripeSession.Id);
+							(int)PaymentType.SSLCertificate, idListing, stripeSession.Id);
 					}
 
 					return new ProcessActionResult
