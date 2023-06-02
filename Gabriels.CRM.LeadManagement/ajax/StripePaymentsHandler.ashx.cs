@@ -101,7 +101,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						});
 					}
 
-					if (domainType == (int)DomainType.CustomDomain)
+					if (domainType == (int)DomainType.CustomDomain && 
+					!await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
+                    (int)PaymentType.CustomDomain, currentUser.IdAppUser, idListing))
 					{
 						lineItems.Add(new SessionLineItemOptions //Custom Domain
 						{
@@ -109,7 +111,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						});
 					}
 
-					if (addSSLCertificate)
+					if (addSSLCertificate && 
+					!await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
+                    (int)PaymentType.SSLCertificate, currentUser.IdAppUser, idListing))
 					{
 						lineItems.Add(new SessionLineItemOptions //SSL Certificate
 						{

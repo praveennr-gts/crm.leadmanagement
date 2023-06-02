@@ -559,5 +559,10 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			var result = await _configurationDAL.GetPhoneTypesAsync();
 			return Mapper.Map<IEnumerable<PhoneType>>(result);
 		}
-	}
+
+        public async Task<bool> CheckPaymentAsPaidByPaymentTypeAsync(int idPaymentType, int idAppUser, string idListing)
+        {
+            return await _configurationDAL.CheckPaymentAsPaidByPaymentTypeAsync(idPaymentType, idAppUser, idListing);
+        }
+    }
 }

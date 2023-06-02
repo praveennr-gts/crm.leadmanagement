@@ -366,5 +366,15 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		{
 			return await QueryAsync<PhoneTypeInfo>("usp_Configuration_GetPhoneTypes");
 		}
-	}
+
+        public async Task<bool> CheckPaymentAsPaidByPaymentTypeAsync(int idPaymentType, int idAppUser, string idListing)
+        {
+            return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CheckPaymentAsPaidByPaymentType", new 
+			{
+                IdPaymentType= idPaymentType,
+                IdAppUser = idAppUser,
+                IdListing = idListing
+            });
+        }
+    }
 }
