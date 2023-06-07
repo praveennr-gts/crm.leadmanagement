@@ -75,7 +75,7 @@ namespace Gabriels.CRM.DataAccessLayer.Calendar
 						.AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType)
 			});
 		}
-		public async Task<IEnumerable<CalendarEventInfo>> GetCalendarEventsAsync(int idAppUserContext, int idAccountGroup, int idAccount, string idAgent, string idListing, IEnumerable<StringValueInfo> idAgentsShared)
+		public async Task<IEnumerable<CalendarEventInfo>> GetCalendarEventsAsync(int idAppUserContext, int idAccountGroup, int idAccount, string idAgent, string idListing, IEnumerable<StringValueInfo> idAgentsShared, DateTime? selectedDate, string orderBy, bool orderAscending)
 		{
 			return await QueryAsync<CalendarEventInfo>("usp_CRM_GetCalendarEvent", new
 			{
@@ -85,7 +85,10 @@ namespace Gabriels.CRM.DataAccessLayer.Calendar
 				IdAgent = idAgent,
 				IdListing = idListing,
 				IdAgents = (idAgentsShared ?? new List<StringValueInfo>())
-						.AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType)
+						.AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType),
+				SelectedDate = selectedDate,
+				OrderBy = orderBy,
+				OrderAscending = orderAscending
 
 			});
 		}
