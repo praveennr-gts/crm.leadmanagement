@@ -332,7 +332,7 @@ BEGIN
 				THEN CASE 
 						WHEN @OrderBy = 'Title'
 							THEN Title
-						WHEN @OrderBy = 'Contact'
+						WHEN @OrderBy = 'LeadName'
 							THEN LeadName
 						ELSE CONVERT(CHAR(20), StartDate, 120)
 						END
@@ -342,7 +342,7 @@ BEGIN
 				THEN CASE 
 						WHEN @OrderBy = 'Title'
 							THEN Title
-						WHEN @OrderBy = 'Contact'
+						WHEN @OrderBy = 'LeadName'
 							THEN LeadName
 						ELSE CONVERT(CHAR(20), StartDate, 120)
 						END
