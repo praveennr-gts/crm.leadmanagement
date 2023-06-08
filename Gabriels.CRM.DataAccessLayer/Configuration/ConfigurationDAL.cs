@@ -366,5 +366,15 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		{
 			return await QueryAsync<PhoneTypeInfo>("usp_Configuration_GetPhoneTypes");
 		}
+
+		public Task<IEnumerable<KeyValuePair<int, string>>> GetTaskStatusesAsync()
+		{
+			return QueryAsync<KeyValuePair<int, string>>("usp_Configuration_GetTaskStatus");
+		}
+
+		public Task<IEnumerable<KeyValuePair<int, string>>> GetTaskPrioritiesAsync()
+		{
+			return QueryAsync<KeyValuePair<int, string>>("usp_Configuration_GetTaskPriority");
+		}
 	}
 }

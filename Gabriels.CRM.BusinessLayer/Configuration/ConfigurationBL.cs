@@ -559,5 +559,15 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			var result = await _configurationDAL.GetPhoneTypesAsync();
 			return Mapper.Map<IEnumerable<PhoneType>>(result);
 		}
+
+		public async Task<IEnumerable<KeyValuePair<int, string>>> GetTaskStatusesAsync()
+		{
+			return await _configurationDAL.GetTaskStatusesAsync();
+		}
+
+		public async Task<IEnumerable<KeyValuePair<int, string>>> GetTaskPrioritiesAsync()
+		{
+			return await _configurationDAL.GetTaskStatusesAsync();
+		}
 	}
 }
