@@ -1,16 +1,11 @@
 ﻿using Gabriels.CRM.BusinessLayer.Tasks;
 using Gabriels.CRM.Common.Authorization;
-using LeadManagement.Utilities;
 using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Net;
 using System.Threading.Tasks;
-using System.Web;
 using System.Web.SessionState;
 using Gabriels.CRM.BusinessLayer.Listings.Showings;
 using Gabriels.CRM.LeadManagement;
-using Gabriels.CRM.BusinessLayer.Configuration;
 
 namespace LeadManagement.ajax
 {

@@ -13,8 +13,6 @@ using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Tasks
 {
-	using Gabriels.CRM.Common.Entities.Enums;
-
 	[TestFixture]
 	public class TaskBLTest
 	{
