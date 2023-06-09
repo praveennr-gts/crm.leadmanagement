@@ -300,8 +300,17 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 				SubscriptionEndDate = subscriptionEndDate
 			});
 		}
+        public async Task<int> UpdateSubscriptionEndDateAsync(string subscriptionId, string paymentStatus, DateTime subscriptionEndDate)
+        {
+            return await ExecuteAsync("usp_CRM_UpdateSubscriptionEndDate", new
+            {
+                SubscriptionId = subscriptionId,
+                PaymentStatus = paymentStatus,                
+                SubscriptionEndDate = subscriptionEndDate
+            });
+        }
 
-		public async Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate)
+        public async Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate)
 		{
 			return await ExecuteAsync("usp_CRM_CancelSubscription", new
 			{
