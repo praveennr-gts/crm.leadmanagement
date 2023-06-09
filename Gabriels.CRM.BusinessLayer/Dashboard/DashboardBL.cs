@@ -38,7 +38,7 @@ namespace Gabriels.CRM.BusinessLayer.Dashboard
 			var myListings = await _listingsBL.GetFilteredListingsAsync(
 								filters,
 								Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentListings);
-			result.TotalMyListings = myListings.Item2;
+			result.TotalMyListings = myListings?.Item2 ?? 0;
 
 			return Mapper.Map<ActivityTicker>(result);
 		}

@@ -9,11 +9,6 @@ using Moq;
 using NUnit.Framework;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
-using System.Collections.Generic;
-using System;
-using Gabriels.CRM.Common.Entities.Enums;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Dashboard
 {
@@ -49,9 +44,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Dashboard
 		{
 			_dashboardDAL.Setup(dal => dal.GetActivityTickerCountsAsync(It.IsAny<int>()))
 				.Returns(Task.FromResult<ActivityTickerInfo>(new ActivityTickerInfo()));
-
-			_listingsBL.Setup(lbl => lbl.GetFilteredListingsAsync(It.IsAny<Dictionary<string, object>>(), It.IsAny<ListingFilterType>(), ElasticSearchType.Listings, null, It.IsAny<bool>()))
-				.Returns(Task.FromResult(new Tuple<IEnumerable<ListingES>, int>(new List<ListingES>(), It.IsAny<int>())));
 
 			//Act
 			var result = await _dashboardBL.GetActivityTickerCountsAsync();
