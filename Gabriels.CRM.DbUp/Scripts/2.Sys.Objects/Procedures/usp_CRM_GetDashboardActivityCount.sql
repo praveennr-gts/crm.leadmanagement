@@ -14,11 +14,11 @@ BEGIN
 		,@IdAccount INT
 		,@IdAgent VARCHAR(500)
 		,@IdAppUser INT
-		,@TotalRecentInquries INT
-		,@TotalTodayEvents INT
-		,@TotalToDoTasks INT
-		,@TotalAmountOfBuyersBudgets DECIMAL(14, 2)
-		,@TotalHotContacts INT
+		,@TotalRecentInquries INT = 0
+		,@TotalTodayEvents INT = 0
+		,@TotalToDoTasks INT = 0
+		,@TotalAmountOfBuyersBudgets DECIMAL(14, 2) = 0.00
+		,@TotalHotContacts INT = 0
 		,@SelectedDate DATETIME = DATEADD(dd, 0, DATEDIFF(dd, 0, GETDATE()))
 
 	SELECT @IdAccountGroup = IdAccountGroup
