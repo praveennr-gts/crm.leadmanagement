@@ -567,7 +567,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		public async Task<IEnumerable<KeyValuePair<int, string>>> GetTaskPrioritiesAsync()
 		{
-			return await _configurationDAL.GetTaskStatusesAsync();
+			return await _configurationDAL.GetTaskPrioritiesAsync();
 		}
 	}
 }
