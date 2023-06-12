@@ -155,7 +155,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ListingMarketingRequestBL>().As<IListingMarketingRequestBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ListingExpenseBL>().As<IListingExpenseBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<UINotificationBL>().As<IUINotificationBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			
+
 			builder.RegisterType<UserBL>().As<IUserBL>();
 			builder.RegisterType<DashboardBL>().As<IDashboardBL>();
 			builder.RegisterType<ContactStatusBulkHandlerBL>().As<IContactStatusBulkHandlerBL>();

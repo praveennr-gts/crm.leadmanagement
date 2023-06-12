@@ -15,7 +15,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Dashboard
 
 		public int TotalHotContacts { get; set; }
 
-		public int TotalMyListings { get; set; }
+		public int? TotalMyListings { get; set; }
 
 	}
 }

@@ -8,7 +8,8 @@ namespace Gabriels.CRM.BusinessLayer.Dashboard
 	{
 		public DashboardMapperProfile()
 		{
-			CreateMap<ActivityTickerInfo, ActivityTicker>().ReverseMap();
+			CreateMap<ActivityTickerInfo, ActivityTicker>()
+				.ForMember(dst => dst.TotalMyListings, map => map.MapFrom(src => src.TotalMyListings ?? 0));
 		}
 	}
 }

@@ -20,7 +20,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Dashboard
 		private Mock<IApplicationUserProvider> _appUserProvider;
 		public Mock<ApplicationUser> appUser;
 		public Mock<Context> context;
-		private Mock<IMD5Hasher> _md5Hasher;
 		private Mock<IListingsBL> _listingsBL;
 
 		[SetUp]
@@ -30,13 +29,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Dashboard
 			_appUserProvider = new Mock<IApplicationUserProvider>();
 			appUser = new Mock<ApplicationUser>();
 			context = new Mock<Context>();
-			_md5Hasher = new Mock<IMD5Hasher>();
 			_listingsBL = new Mock<IListingsBL>();
 
 			_appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 
-			_dashboardBL = new DashboardBL(_dashboardDAL.Object, _appUserProvider.Object, _md5Hasher.Object, _listingsBL.Object);
+			_dashboardBL = new DashboardBL(_dashboardDAL.Object, _appUserProvider.Object, _listingsBL.Object);
 		}
 
 		[Test]
