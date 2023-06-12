@@ -1,1 +1,1 @@
-﻿<%@ WebHandler Language="C#" CodeBehind="TaskHandler.ashx.cs" Class="LeadManagement.ajax.CalendarHandler" %>
+﻿<%@ WebHandler Language="C#" CodeBehind="TaskHandler.ashx.cs" Class="LeadManagement.ajax.TaskHandler" %>
