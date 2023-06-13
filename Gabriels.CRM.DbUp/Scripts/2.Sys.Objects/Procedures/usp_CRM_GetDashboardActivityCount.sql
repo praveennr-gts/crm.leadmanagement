@@ -32,22 +32,47 @@ BEGIN
 	FROM [vw_AppUser_AppUserContexts]
 	WHERE IdAppUserContext = @IdAppUserContext
 
-	
-		SELECT @TotalRecentInquries = COUNT(*)
-		FROM dbo.LeadRecordAssociation a WITH (NOLOCK)
-		INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
-		INNER JOIN dbo.Contact ct WITH (NOLOCK) ON b.IdContact = ct.IdContact
-		WHERE ct.IdAgent = ISNULL(@IdAgent,'')
-			AND ct.IdAccountGroup = @IdAccountGroup
-			AND ct.IdContactStatus > 0
-	
+	SELECT @TotalRecentInquries = COUNT(*)
+	FROM dbo.LeadRecordAssociation a WITH (NOLOCK)
+	INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
+	INNER JOIN dbo.Contact ct WITH (NOLOCK) ON b.IdContact = ct.IdContact
+	WHERE ct.IdAgent = ISNULL(@IdAgent, '')
+		AND ct.IdAccountGroup = @IdAccountGroup
+		AND ct.IdContactStatus > 0
 
-	EXEC [usp_CRM_GetCalendarEvent] @IdAccountGroup = @IdAccountGroup
+	DECLARE @CalendarEvents TABLE (
+		IdAgent VARCHAR(200)
+		,IdCalendarEvent INT
+		,IdEventType INT
+		,IdEventStatus INT
+		,Title VARCHAR(500)
+		,[Description] VARCHAR(MAX)
+		,IsPrivate CHAR(1)
+		,IsAllDay CHAR(1)
+		,StartDate DATETIME
+		,EndDate DATETIME
+		,IdLead INT
+		,LeadName VARCHAR(500)
+		,DateCreated DATETIME
+		,AllowUpdate CHAR(1)
+		,IdRecurringEvent INT
+		,IdListing VARCHAR(50)
+		,ListingTitle VARCHAR(4000)
+		,ExternalSyncId VARCHAR(200)
+		,DateModified DATETIME
+		,IdContact INT
+		,IdAppUser INT
+		,CreatedBy VARCHAR(500)
+		)
+
+	INSERT INTO @CalendarEvents
+	EXEC @TotalTodayEvents = [usp_CRM_GetCalendarEvent] @IdAccountGroup = @IdAccountGroup
 		,@IdAccount = @IdAccount
 		,@IdAppUserContext = @IdAppUserContext
 		,@selectedDate = @SelectedDate
 
-	SET @TotalTodayEvents = @@ROWCOUNT;
+	SELECT @TotalTodayEvents = COUNT(*)
+	FROM @CalendarEvents
 
 	SELECT @TotalToDoTasks = COUNT(*)
 	FROM Task
@@ -69,12 +94,12 @@ BEGIN
 		AND Active = 1
 		AND IdAgent = ISNULL(@IdAgent, IdAgent)
 
-	SELECT
-		@TotalHotContacts AS TotalHotContacts
+	SELECT @TotalHotContacts AS TotalHotContacts
 		,@TotalRecentInquries AS TotalRecentInquries
 		,@TotalTodayEvents AS TotalTodayEvents
 		,@TotalToDoTasks AS TotalToDoTasks
 		,@TotalAmountOfBuyersBudgets AS TotalAmountOfBuyersBudgets
+		
 END
 GO
 
