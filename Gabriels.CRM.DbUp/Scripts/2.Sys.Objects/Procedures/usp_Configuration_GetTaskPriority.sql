@@ -10,8 +10,8 @@ CREATE
 ALTER PROCEDURE [dbo].[usp_Configuration_GetTaskPriority]
 AS
 BEGIN
-	SELECT [IdTaskPriority]
-		,[Name]
+	SELECT [IdTaskPriority] AS [Key]
+		,[Name] AS [Value]
 	FROM Configuration_TaskPriority
 END
 GO

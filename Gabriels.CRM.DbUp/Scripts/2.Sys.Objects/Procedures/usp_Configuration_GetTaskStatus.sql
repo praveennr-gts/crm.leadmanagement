@@ -10,8 +10,8 @@ CREATE
 ALTER PROCEDURE [dbo].[usp_Configuration_GetTaskStatus]
 AS
 BEGIN
-	SELECT [IdTaskStatus]
-		,[Name]
+	SELECT [IdTaskStatus] AS [Key]
+		,[Name] AS [Value]
 	FROM Configuration_TaskStatus
 	WHERE Name <> 'Delete'
 END
