@@ -989,18 +989,26 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				DateTime? start;
 				DateTime endDate;
 
-				if (inactive.Contains("."))
+				if (_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableContactFollowUpShowAllContacts))
 				{
-					var inactiveHours = int.Parse(inactive.Split('.')[1]);
-					start = followUpToday ? (DateTime?)DateTime.Now.AddHours(-(inactiveHours + 1)) : null;
-					endDate = followUpToday ? DateTime.Now.AddHours(-inactiveHours) : DateTime.Now.AddHours(-(inactiveHours + 1));
+					start = null;
+					endDate = DateTime.Now;
 				}
 				else
 				{
-					var inactiveDays = int.Parse(inactive);
-					start = followUpToday ? (DateTime?)DateTime.Today.AddDays(-(inactiveDays + 1)) : null;
-					endDate = followUpToday ? DateTime.Today.AddDays(-inactiveDays) : DateTime.Today.AddDays(-(inactiveDays + 1));
-				}
+                    if (inactive.Contains("."))
+                    {
+                        var inactiveHours = int.Parse(inactive.Split('.')[1]);
+                        start = followUpToday ? (DateTime?)DateTime.Now.AddHours(-(inactiveHours + 1)) : null;
+                        endDate = followUpToday ? DateTime.Now.AddHours(-inactiveHours) : DateTime.Now.AddHours(-(inactiveHours + 1));
+                    }
+                    else
+                    {
+                        var inactiveDays = int.Parse(inactive);
+                        start = followUpToday ? (DateTime?)DateTime.Today.AddDays(-(inactiveDays + 1)) : null;
+                        endDate = followUpToday ? DateTime.Today.AddDays(-inactiveDays) : DateTime.Today.AddDays(-(inactiveDays + 1));
+                    }
+                }				
 
 				Tuple<IEnumerable<ContactESInfo>, int> contactESInfoTuple;
 
