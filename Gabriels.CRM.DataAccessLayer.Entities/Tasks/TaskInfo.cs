@@ -10,6 +10,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Tasks
 		public int IdContact { get; set; }
 		public string ContactName { get; set; }
 		public DateTime? DueDate { get; set; }
+		public DateTime? TaskCompletedDate { get; set; }
 		public int IdTaskPriority { get; set; }
 		public int IdTaskStatus { get; set; }
 		
