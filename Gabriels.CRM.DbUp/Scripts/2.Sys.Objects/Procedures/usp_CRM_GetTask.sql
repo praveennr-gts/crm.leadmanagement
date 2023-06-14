@@ -14,14 +14,15 @@ ALTER PROCEDURE [dbo].[usp_CRM_GetTask] @IdAppUserContext INT
 	,@RecordCount INT = 5
 AS
 BEGIN
-
 	DECLARE @DeletedStatus INT = NULL
-	
+
 	SELECT @DeletedStatus = IdTaskStatus
 	FROM Configuration_TaskStatus
 	WHERE Name = 'Delete'
-	
-	SELECT Subject
+
+	SELECT IdTask
+		,A.IdContact
+		,Subject
 		,Notes
 		,ISNULL(B.FirstName, '') + ' ' + ISNULL(B.LastName, '') AS ContactName
 		,DueDate

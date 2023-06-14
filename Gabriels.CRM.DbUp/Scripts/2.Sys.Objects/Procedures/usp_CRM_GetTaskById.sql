@@ -11,7 +11,9 @@ ALTER PROCEDURE [dbo].[usp_CRM_GetTaskById] @IdAppUserContext INT
 	,@IdTask INT
 AS
 BEGIN
-	SELECT Subject
+	SELECT IdTask
+		,A.IdContact
+		,Subject
 		,Notes
 		,ISNULL(B.FirstName, '') + ' ' + ISNULL(B.LastName, '') AS ContactName
 		,DueDate
