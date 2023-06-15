@@ -18,6 +18,7 @@ using Gabriels.CRM.ModuleContainer;
 using LeadManagement.Utilities;
 using Gabriels.CRM.BusinessLayer.Entities.Lead;
 using LatestLeadMessage = Gabriels.CRM.BusinessLayer.Entities.Lead.LatestLeadMessage;
+using Gabriels.CRM.BusinessLayer.Dashboard;
 
 namespace LeadManagement.ajax
 {
@@ -44,6 +45,7 @@ namespace LeadManagement.ajax
         private const string GetMassEmailContactStats = "GetMassEmailContactStats";
         private const string GetPredefinedTagValues = "GetPredefinedTagValues";
         private const string GetFullLocationSuggest = "GetFullLocationSuggest";
+        private const string GetActivityTickerCounts = "GetActivityTickerCounts";
 
         public IDXServiceProxyBL DxServiceProxyBL { get; set; }
         public IMassEmailBL MassEmailBL { get; set; }
@@ -51,6 +53,7 @@ namespace LeadManagement.ajax
 		public IContactsBL ContactsBL { get; set; }
         public ILeadStatsBL LeadStatsBL { get; set; }
         public ICustomerStatusBL CustomerStatusBL { get; set; }
+        public IDashboardBL DashboardBL { get; set; }
 
         /// <inheritdoc />
         public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -318,8 +321,17 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                //default:
-                //    throw new Exception($"Action implementation is missing for {action}.");
+                case GetActivityTickerCounts:
+                {
+                    return new ProcessActionResult
+                    {
+                        Status = true,
+                        Data = new { activityTicker = await DashboardBL.GetActivityTickerCountsAsync() }
+                    };
+                }
+
+                    //default:
+                    //    throw new Exception($"Action implementation is missing for {action}.");
             }
 
             if (!HttpContext.Current.Response.IsClientConnected)
