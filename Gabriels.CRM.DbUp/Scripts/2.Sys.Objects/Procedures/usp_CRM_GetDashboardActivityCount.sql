@@ -73,6 +73,7 @@ BEGIN
 
 	SELECT @TotalTodayEvents = COUNT(*)
 	FROM @CalendarEvents
+	WHERE IdEventStatus = 10
 
 	SELECT @TotalToDoTasks = COUNT(*)
 	FROM Task
