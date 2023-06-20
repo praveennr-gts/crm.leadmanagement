@@ -19,6 +19,7 @@ using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
 using Gabriels.CRM.DataAccessLayer.Contacts.Search;
 using Gabriels.CRM.DataAccessLayer.Contacts.Utilities;
 using Gabriels.CRM.DataAccessLayer.CustomWidgets;
+using Gabriels.CRM.DataAccessLayer.Dashboard;
 using Gabriels.CRM.DataAccessLayer.Deals;
 using Gabriels.CRM.DataAccessLayer.EnterListings;
 using Gabriels.CRM.DataAccessLayer.EnviromentVariables;
@@ -74,6 +75,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Contacts.Api.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.CustomWidget;
+using Gabriels.CRM.DataAccessLayerContracts.Dashboard;
 using Gabriels.CRM.DataAccessLayerContracts.Deals;
 using Gabriels.CRM.DataAccessLayerContracts.EnterListings;
 using Gabriels.CRM.DataAccessLayerContracts.EnviromentVariables;
@@ -233,6 +235,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<CustomWidgetDAL>().As<ICustomWidgetDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<TestimonialDAL>().As<ITestimonialDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<UINotificationDAL>().As<IUINotificationDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<DashboardDAL>().As<IDashboardDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			// Agent Website Management
 			builder.RegisterType<MediaCarouselDAL>().As<IMediaCarouselDAL>();
