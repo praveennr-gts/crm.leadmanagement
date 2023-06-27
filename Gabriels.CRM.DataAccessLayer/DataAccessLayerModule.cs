@@ -51,6 +51,7 @@ using Gabriels.CRM.DataAccessLayer.Saml.XpressDocs;
 using Gabriels.CRM.DataAccessLayer.ServiceProviders;
 using Gabriels.CRM.DataAccessLayer.Sharing;
 using Gabriels.CRM.DataAccessLayer.SSOUrlProvider;
+using Gabriels.CRM.DataAccessLayer.Tasks;
 using Gabriels.CRM.DataAccessLayer.Teams;
 using Gabriels.CRM.DataAccessLayer.Templates;
 using Gabriels.CRM.DataAccessLayer.Testimonials;
@@ -105,6 +106,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Saml.XpressDocs;
 using Gabriels.CRM.DataAccessLayerContracts.ServiceProviders;
 using Gabriels.CRM.DataAccessLayerContracts.Sharing;
 using Gabriels.CRM.DataAccessLayerContracts.SSOUrlProvider;
+using Gabriels.CRM.DataAccessLayerContracts.Tasks;
 using Gabriels.CRM.DataAccessLayerContracts.Teams;
 using Gabriels.CRM.DataAccessLayerContracts.Templates;
 using Gabriels.CRM.DataAccessLayerContracts.Testimonials;
@@ -235,6 +237,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<CustomWidgetDAL>().As<ICustomWidgetDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<TestimonialDAL>().As<ITestimonialDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<UINotificationDAL>().As<IUINotificationDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<TaskDAL>().As<ITaskDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<DashboardDAL>().As<IDashboardDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			// Agent Website Management
