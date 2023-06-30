@@ -34,8 +34,8 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		IEnumerable<LocationSuggestResult> GetLocationsSuggestResultFromRenoRegionAsync(IEnumerable<RenoRegion> regions,
 			bool useClientIdWebsite = false);
 
-		Task<IEnumerable<LocationSuggestResult>> GetLocationSuggestResultAsync(string keyword, bool suggestWithCount,
-			string levels, bool useClientIdWebsite = false, string parentId = null);
+		Task<object> GetLocationSuggestResultAsync(string keyword, bool suggestWithCount,
+			string levels, bool useClientIdWebsite = false, string parentId = null, bool isGrouping = false);
 
 		Task<IEnumerable<LocationSuggestResult>> GetRegionsByParentIdAndSrLevel(decimal parentId, int childrenRegionLevel,
 	bool useClientIdWebsite, int maxResults = 1000, bool suggestFullName = true);

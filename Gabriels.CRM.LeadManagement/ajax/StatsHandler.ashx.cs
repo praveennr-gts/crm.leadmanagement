@@ -217,7 +217,8 @@ namespace LeadManagement.ajax
 		                ActionParameters.GetBoolOrNull("suggestWithCount") ?? false,
 		                ActionParameters.GetString("levels"),
                         ActionParameters.GetBoolOrNull("useClientIdWebsite") ?? false,
-                        ActionParameters.GetString("parentId"));
+                        ActionParameters.GetString("parentId"),
+                        ActionParameters.GetBoolOrNull("isGrouping") ?? false);
 
 	                return new ProcessActionResult
 	                {

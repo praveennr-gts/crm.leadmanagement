@@ -367,12 +367,13 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 					CountryAbbreviation = region.CountryAbbreviation,
 					Zip = region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Zip)) ? region.Name : null,
 					SeoPath = region.SEOPath,
-					Url = region.SEOPath
-				}).ToList();
+					Url = region.SEOPath,
+                    SRLevel = region.SRLevel
+                }).ToList();
 		}
 
-		public async Task<IEnumerable<LocationSuggestResult>> GetLocationSuggestResultAsync(string keyword,
-			bool suggestWithCount, string levels, bool useClientIdWebsite = false, string parentId = null)
+		public async Task<object> GetLocationSuggestResultAsync(string keyword,
+			bool suggestWithCount, string levels, bool useClientIdWebsite = false, string parentId = null, bool isGrouping = false)
 		{
 			if(!string.IsNullOrEmpty(parentId))
             {
@@ -388,11 +389,22 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			}
 			else
 			{
-				regionLevels.AddRange(new List<int>
+				if (!isGrouping)
 				{
-					(int) RegionLevels.Country, (int) RegionLevels.State, (int) RegionLevels.City,
-					(int) RegionLevels.Neighborhood
-				});
+                    regionLevels.AddRange(new List<int>
+					{
+						(int) RegionLevels.Country, (int) RegionLevels.State, (int) RegionLevels.City,
+						(int) RegionLevels.Neighborhood
+					});
+                }
+				else 
+				{
+                    regionLevels.AddRange(new List<int>
+					{
+						(int) RegionLevels.County, (int) RegionLevels.State, (int) RegionLevels.City,
+						(int) RegionLevels.Neighborhood, (int) RegionLevels.StateGroup
+                    });
+                }				
 			}
 
 			return regionLevels.Contains((int) RegionLevels.Zip) &&
@@ -400,7 +412,9 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				? await GetRegionsByZipAsync(keyword, useClientIdWebsite)
 				: suggestWithCount
 					? await GetRegionsByNameWithCountAsync(keyword, regionLevels, useClientIdWebsite)
-					: await GetRegionsByNameAsync(keyword, regionLevels, useClientIdWebsite);
+					: isGrouping
+						? await GetRegionsByNameWithGroupingAsync(keyword, regionLevels, useClientIdWebsite)
+						: await GetRegionsByNameAsync(keyword, regionLevels, useClientIdWebsite);
 		}
 
 		private static Tuple<string, string> GetLocationFromRegion(RenoRegion region, bool suggestFullName = true)
@@ -492,5 +506,18 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				}
 			};
 		}
-	}
+
+        private async Task<LocationSuggestResultGrouping> GetRegionsByNameWithGroupingAsync(string term, List<int> regionLevels, bool useClientIdWebsite)
+        {
+            var results = await GetRegionsByNameAsync(term, regionLevels, useClientIdWebsite, 1500);
+            return new LocationSuggestResultGrouping
+            {
+				Neighborhoods = results.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.Neighborhood))).ToList(),
+                Cities = results.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.City))).ToList(),
+                States = results.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.State))).ToList(),
+                Counties = results.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.County))).ToList(),
+                Regions = results.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.StateGroup))).ToList(),
+            };
+        }
+    }
 }
