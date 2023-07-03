@@ -139,5 +139,9 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		Task<IEnumerable<PhoneType>> GetPhoneTypesAsync();
 
 		Task<bool> CheckPaymentAsPaidByPaymentTypeAsync(int idPaymentType, int idAppUser, string idListing);
-    }
+
+		Task<IEnumerable<KeyValuePair<int, string>>> GetTaskStatusesAsync();
+
+		Task<IEnumerable<KeyValuePair<int, string>>> GetTaskPrioritiesAsync();
+	}
 }

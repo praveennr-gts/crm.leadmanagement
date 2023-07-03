@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 
@@ -14,8 +15,8 @@ ALTER PROCEDURE [dbo].[usp_CRM_GetLatestLeadMessage] @IdAppUserContext INT
 	,@OrderAscending BIT = 0
 AS
 BEGIN
-	-- SET NOCOUNT ON added to prevent extra result sets from
-	-- interfering with SELECT statements.
+	-- SET NOCOUNT ON added to prevent extra result sets from    
+	-- interfering with SELECT statements.    
 	SET NOCOUNT ON;
 
 	DECLARE @AccountHierarchy NVARCHAR(400)
@@ -98,7 +99,7 @@ BEGIN
 		,IdRecord VARCHAR(1000)
 		,RecordType INT
 		,DateCreated DATETIME
-		,PropertyLink VARCHAR(500)
+		,PropertyLink VARCHAR(MAX)
 		,IdContact INT
 		,LeadAggregationSource VARCHAR(200)
 		,PropertyAddress VARCHAR(500)
@@ -131,7 +132,7 @@ BEGIN
 				WHEN a.IdRecord LIKE '180-l-%'
 					THEN 'SothebysRealty.COM-' + a.IdRecord
 				WHEN a.IdRecord LIKE '527-l-%'
-					THEN 'Elliman.com' ----REPLACE (a.IdRecord,'527-l-','526-l-')
+					THEN 'Elliman.com' ----REPLACE (a.IdRecord,'527-l-','526-l-')    
 				ELSE a.IdRecord
 				END
 			,RecordType = a.RecordType
@@ -204,8 +205,12 @@ BEGIN
 	END
 	ELSE
 	BEGIN
-		SELECT A.*
-		INTO #TmpContact
+	;WITH cte_TmpContact 
+	AS
+	  (
+		SELECT A.FirstName
+		       ,A.LastName
+			   ,A.IdContact			   
 		FROM Contact A WITH (NOLOCK)
 		LEFT JOIN dbo.Contact_Users CU WITH (NOLOCK) ON A.IdContact = CU.IdContact
 			AND CU.SharedIdAppUser = @IdAppUser
@@ -217,8 +222,8 @@ BEGIN
 				)
 			AND A.IdAccountGroup = @IdAccountGroup
 			AND A.IdContactStatus > 0
-
-		--08/21/15: Adjust DateCreated with UTC offset for display
+        )
+		--08/21/15: Adjust DateCreated with UTC offset for display    
 		INSERT INTO @RecentInquiriesResults (
 			[Name]
 			,IdLead
@@ -242,7 +247,7 @@ BEGIN
 				WHEN a.IdRecord LIKE '180-l-%'
 					THEN 'SothebysRealty.COM-' + a.IdRecord
 				WHEN a.IdRecord LIKE '527-l-%'
-					THEN 'Elliman.com' ----REPLACE (a.IdRecord,'527-l-','526-l-')
+					THEN 'Elliman.com' ----REPLACE (a.IdRecord,'527-l-','526-l-')    
 				ELSE a.IdRecord
 				END
 			,RecordType = a.RecordType
@@ -281,7 +286,7 @@ BEGIN
 					THEN 1
 				ELSE 0
 				END
-		FROM dbo.#TmpContact ct WITH (NOLOCK)
+		FROM cte_TmpContact ct WITH (NOLOCK)
 		INNER JOIN dbo.Lead b WITH (NOLOCK) ON ct.IdContact = b.IdContact
 		INNER JOIN dbo.LeadRecordAssociation a WITH (NOLOCK) ON b.IdLead = a.IdLead
 		LEFT JOIN dbo.RecordLookup c WITH (NOLOCK) ON a.IdRecord = c.IdRecord

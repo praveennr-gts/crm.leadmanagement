@@ -94,7 +94,7 @@ namespace Gabriels.CRM.BusinessLayer.Calendar
 
 			return result > 0;
 		}
-		public async Task<IEnumerable<CalendarEvent>> GetCalendarEventsAsync(string idListing = null)
+		public async Task<IEnumerable<CalendarEvent>> GetCalendarEventsAsync(string idListing = null, string selectedDate = null, string orderBy = null, bool orderAscending = false)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			var idAgents = new List<StringValueInfo>();
@@ -106,7 +106,10 @@ namespace Gabriels.CRM.BusinessLayer.Calendar
 				idAgents = (idAgentsShared != null && idAgentsShared.Any() ? idAgentsShared : new List<String>()).Select(id => new StringValueInfo { Value = id }).ToList();
 			}
 
-			var result = await _calendarDAL.GetCalendarEventsAsync(user.CurrentContext.IdAppUserContext, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount, user.CurrentContext.IdAgent, idListing, idAgents);
+			DateTime? _selectedDate = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(selectedDate),
+						user.UTCOffsetMinutes);
+
+			var result = await _calendarDAL.GetCalendarEventsAsync(user.CurrentContext.IdAppUserContext, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount, user.CurrentContext.IdAgent, idListing, idAgents, _selectedDate, orderBy, orderAscending);
 
 			var calendarEvents = Mapper.Map<IEnumerable<CalendarEvent>>(result);
 

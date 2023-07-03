@@ -384,6 +384,16 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
                 IdAppUser = idAppUser,
                 IdListing = idListing
             });
-        }
-    }
+        } 
+
+		public Task<IEnumerable<KeyValuePair<int, string>>> GetTaskStatusesAsync()
+		{
+			return QueryAsync<KeyValuePair<int, string>>("usp_Configuration_GetTaskStatus");
+		}
+
+		public Task<IEnumerable<KeyValuePair<int, string>>> GetTaskPrioritiesAsync()
+		{
+			return QueryAsync<KeyValuePair<int, string>>("usp_Configuration_GetTaskPriority");
+		}
+	}
 }
