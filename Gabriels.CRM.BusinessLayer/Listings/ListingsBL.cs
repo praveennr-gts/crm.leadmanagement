@@ -400,8 +400,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
 			var accountHierarchyList = new List<string> {currentUser.WebsiteAccountHierarchy};
-
 			var listingsQueryAccountFilterType = currentUser.ListingsQueryAccountFilterType;
+			string channel = filters["channel"]?.ToString() ?? MetaTypeValue.Sales;
 
 			if (filters.ContainsKey("datasourcetype") && filters["datasourcetype"] != null &&
 			    filters["datasourcetype"].ToString().ToLower() == "my listings")
@@ -525,6 +525,13 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				orderAscending = Convert.ToBoolean(filters["orderascending"]);
 			}
 
+			bool includeAdditionalData = false;
+			if (filters.ContainsKey("includeAdditionalData") && Convert.ToBoolean(filters["includeAdditionalData"]))
+			{
+				includeAdditionalData = true;
+				filters.Remove("includeAdditionalData");
+			}
+
 			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(accountHierarchyList,
 				_configurationBL.GetIdClientsForListings(), listingsQueryAccountFilterType, filters, fields,
 				elasticSearchType, from, maxRecords - from, orderBy, orderAscending, excludeFields);
@@ -535,6 +542,27 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				var usePriceLocal = _configurationBL.IsConfigurationFeatureEnabled("enableLocalCurrency");
 				listingESArr = await Task.WhenAll(listingESInfoList.Item1.ToList().ConvertAll(async item =>
 					await _listingESByListingESInfoGetter.GetListingES(item, usePriceLocal)));
+			}
+
+			if (includeAdditionalData)
+			{
+				var idListings = listingESArr.Select(i => i.IdListing);
+				List<StringValueInfo> ids = idListings.ToList().ConvertAll(idListing => new StringValueInfo { Value = idListing });
+				var ad = await _listingsDAL.GetGetListingAdditionalDataAsync(currentUser.CurrentContext.IdAppUserContext, channel, ids);
+
+				if (ad?.Count() > 0)
+				{
+					foreach (var i in listingESArr)
+					{
+						var l = ad.Where(a => a.IdListing == i.IdListing).ToArray();
+						if(l?.Count() > 0)
+						{
+							i.SellerIdContact = l[0].SellerIdContact;
+							i.SellerName = l[0].SellerName;
+							i.IsPropertyWebsiteAvailable = l[0].IsPropertyWebsiteAvailable;
+						}
+					}
+				}
 			}
 
 			return new Tuple<IEnumerable<ListingES>, int>(listingESArr, listingESInfoList.Item2);
