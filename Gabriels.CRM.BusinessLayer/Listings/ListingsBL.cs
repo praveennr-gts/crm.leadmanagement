@@ -526,10 +526,10 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			}
 
 			bool includeAdditionalData = false;
-			if (filters.ContainsKey("includeAdditionalData") && Convert.ToBoolean(filters["includeAdditionalData"]))
+			if (filters.ContainsKey("includeadditionaldata") && Convert.ToBoolean(filters["includeadditionaldata"]))
 			{
 				includeAdditionalData = true;
-				filters.Remove("includeAdditionalData");
+				filters.Remove("includeadditionaldata");
 			}
 
 			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(accountHierarchyList,
