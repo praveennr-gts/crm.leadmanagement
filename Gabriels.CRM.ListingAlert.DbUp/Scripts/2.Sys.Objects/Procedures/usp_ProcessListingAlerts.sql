@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_ProcessListingAlerts]
+CREATE
+	OR
+
+ALTER PROCEDURE  [dbo].[usp_ProcessListingAlerts]
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -73,6 +76,11 @@ BEGIN
 		,Agent4PhoneMobile
 		,Agent4PhoneOffice
 		,Region
+		,UnitAptId 
+		,DecodePropertyType
+		,SqFeetInteriorDisplay
+		,SqFootAveragePrice
+		,AddrNeighborhoodPrimary
 		)
 	SELECT DateAdded
 		,IdCampaign
@@ -130,6 +138,11 @@ BEGIN
 		,Agent4PhoneMobile
 		,Agent4PhoneOffice
 		,Region
+		,UnitAptId 
+		,DecodePropertyType
+		,SqFeetInteriorDisplay
+		,SqFootAveragePrice
+		,AddrNeighborhoodPrimary
 	FROM ListingAlert_Data;
 
 	TRUNCATE TABLE ListingAlert_Data;
@@ -155,6 +168,7 @@ BEGIN
 		,SerializedSearchParameters
 		,IsProcessed
 		,MatchListing
+		,IdListing
 		)
 	SELECT DateProcessed
 		,IdCampaign
@@ -176,6 +190,7 @@ BEGIN
 		,SerializedSearchParameters
 		,IsProcessed
 		,MatchListing
+		,IdListing
 	FROM Process_ListingAlert;
 
 	TRUNCATE TABLE Process_ListingAlert;
@@ -201,6 +216,7 @@ BEGIN
 		,SerializedSearchParameters
 		,IsProcessed
 		,MatchListing
+		,IdListing
 		)
 	SELECT DISTINCT DateProcessed = GETDATE()
 		,IdCampaign = b.IdCampaign
@@ -226,6 +242,7 @@ BEGIN
 		,SerializedSearchParameters = SerializedSearchParameters
 		,IsProcessed = 0
 		,b.MatchListing
+		,b.IdListing
 	FROM ListingAlerts b
 	INNER JOIN Campaign_Leads cl ON b.IdCampaign = cl.IdCampaign
 	INNER JOIN [ext].[vw_Lead] d ON cl.Idlead = d.IdLead
@@ -300,6 +317,7 @@ BEGIN
 		,SerializedSearchParameters
 		,IsProcessed
 		,MatchListing
+		,IdListing
 		)
 	SELECT P.DateProcessed
 		,P.IdCampaign
@@ -321,6 +339,7 @@ BEGIN
 		,P.SerializedSearchParameters
 		,P.IsProcessed
 		,P.MatchListing
+		,P.IdListing
 	FROM Process_ListingAlert P
 	INNER JOIN #RegionWebsites T1 ON 1 = 1
 	INNER JOIN #RegionWebsites T2 ON T2.RegionIdWebsite = P.IdWebsite
@@ -349,6 +368,7 @@ BEGIN
 		,SerializedSearchParameters
 		,IsProcessed
 		,MatchListing
+		,IdListing
 		)
 	SELECT DISTINCT DateProcessed = GETDATE()
 		,IdCampaign = b.IdCampaign
@@ -378,6 +398,7 @@ BEGIN
 		,SerializedSearchParameters = SerializedSearchParameters
 		,IsProcessed = 0
 		,b.MatchListing
+		,b.IdListing
 	FROM ListingAlerts b
 	LEFT JOIN ext.vw_AppUser_AppUserContexts a ON a.IdAppUser = b.IdAppUser
 		AND a.DefaultContext = 1

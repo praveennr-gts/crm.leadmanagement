@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateCampaign_ListingSearch] @Name VARCHAR(500)
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_CreateCampaign_ListingSearch] @Name VARCHAR(500)
 	,@IdContact IntTVP READONLY
 	,@Frequency INT
 	,@SerializedSearchParameters VARCHAR(MAX) = NULL
@@ -15,6 +18,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateCampaign_ListingSearch] @Name VAR
 	,@IdTemplate INT
 	,@IdAlertType INT
 	,@ScheduleType TINYINT = NULL
+	,@IdListing VARCHAR(500) = NULL
 AS
 BEGIN
 
@@ -145,6 +149,7 @@ BEGIN
 		,IdAlertType
 		,IdTemplate
 		,ScheduleType
+		,IdListing
 		)
 	VALUES (
 		ISNULL(@Frequency,1)
@@ -162,11 +167,13 @@ BEGIN
 		,CASE WHEN (@IdAlertType = 0) THEN 5 ELSE @IdAlertType END
 		,CASE WHEN (@IdTemplate = 0) THEN COALESCE(@ClientDefaultIdTemplate,@DefaultIdTemplate,0) ELSE @IdTemplate END
 		,@ScheduleType
+		,@IdListing
 		)
 
 	SELECT @IdCampaign AS IdCampaign
 END
 GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_CreateCampaign_ListingSearch
 	TO [crm]

@@ -28,8 +28,9 @@ AS
 	IdAccount,
 	IdAlertType,	
 	IdTemplate,
-	ScheduleType
+	ScheduleType,
+	IsDeleted,
+	IdListing
  FROM dbo.ListingAlerts;
 GO
-
 

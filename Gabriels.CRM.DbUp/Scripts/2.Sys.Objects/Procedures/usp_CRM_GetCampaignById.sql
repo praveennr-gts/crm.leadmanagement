@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetCampaignById] @IdCampaign INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_GetCampaignById] @IdCampaign INT
 	,@IdAppUserContext INT = NULL
 	,@Status INT = NULL
 AS
@@ -82,6 +85,7 @@ BEGIN
 				,TemplateName = et.Name
 				,a.ScheduleType
 				,Type=@IdCampaignType
+				,a.IdListing
 			FROM [ext].[vw_ListingAlert_ListingAlerts] a WITH (NOLOCK)
 			LEFT JOIN [ext].[vw_Campaign_Leads] cl WITH (NOLOCK) ON a.IdCampaign = cl.IdCampaign
 			LEFT JOIN dbo.Lead b ON cl.IdLead = b.IdLead
@@ -150,6 +154,7 @@ BEGIN
 	END
 END
 GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_GetCampaignById
 	TO [crm]

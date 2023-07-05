@@ -29,8 +29,8 @@ AS
 	IdAccount,	
 	IdAlertType,
 	IdTemplate,
-	ScheduleType
+	ScheduleType,
+	IsDeleted,
+	IdListing
  FROM [CRM_ListingAlert].[facade].[vw_ListingAlerts];
 GO
-
-

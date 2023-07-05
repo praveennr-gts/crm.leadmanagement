@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_GetCampaigns] @IdAppUserContext INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_GetCampaigns] @IdAppUserContext INT
 	,@IdCampaignType INT = 10
 	,@RecordsFrom INT = 0
 	,@RecordsTo INT = NULL
@@ -41,7 +44,7 @@ BEGIN
 		,@IdAccountGroup = A.IdAccountGroup
 		,@AuthenticationToken = A.AuthenticationToken
 		,@IdAppUser = A.IdAppUser
-		,@IdAgent = CA.IdAgent
+		,@IdAgent = CASE WHEN A.RecordType=2 THEN ISNULL(CA.IdAgent,A.IdAppUserContext) ELSE CA.IdAgent END
 		,@AccountHierarchy = A.AccountHierarchy
 		,@RecordType = A.RecordType
 	FROM vw_AppUser_AppUserContexts A
@@ -353,6 +356,7 @@ BEGIN
 			,IdTemplate = a.IdTemplate
 			,TemplateName = el.Name
 			,Type = @IdCampaignType
+			,IdListing = a.IdListing
 		FROM [ext].[vw_ListingAlerts] a WITH (NOLOCK)
 		INNER JOIN Campaign cam ON a.idcampaign = cam.IdCampaign
 			AND cam.IdAccountGroup = @IdAccountGroup
@@ -751,5 +755,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_CRM_GetCampaigns]
+	ON [dbo].usp_CRM_GetCampaigns
 	TO [crm]

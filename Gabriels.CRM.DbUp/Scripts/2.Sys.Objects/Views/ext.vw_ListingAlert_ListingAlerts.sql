@@ -28,7 +28,7 @@ SELECT Frequency
 	,IdTemplate
 	,IdAlertType
 	,ScheduleType
+	,IdListing
 FROM [ext].[vw_ListingAlerts]
 GO
-
 
