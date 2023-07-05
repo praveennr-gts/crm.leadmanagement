@@ -383,7 +383,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case BuyCustomDomainCheckoutSession:
 				{
 					var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false;
-					var redirectURL = $"https://{hostUrl}/agentwebsite";
+					var redirectURL = $"https://{hostUrl}/AgentWebsitePage";
 
 					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
 						PaymentType.CustomDomain);
@@ -442,7 +442,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case BuySSLcertificateCheckoutSession:
 				{
-					var redirectURL = $"https://{hostUrl}/agentwebsite";
+					var redirectURL = $"https://{hostUrl}/AgentWebsitePage";
 
 					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
 						PaymentType.SSLCertificate);
