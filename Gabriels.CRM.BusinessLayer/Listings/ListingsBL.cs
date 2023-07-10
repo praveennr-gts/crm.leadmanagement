@@ -546,7 +546,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			if (includeAdditionalData)
 			{
-				var idListings = listingESArr.Select(i => i.IdListing);
+				var idListings = listingESArr.Select(i => new StringValue { Value = i.IdListing });
 				var idListingsInfo = Mapper.Map<IEnumerable<StringValueInfo>>(idListings);
 				var ad = await _listingsDAL.GetGetListingAdditionalDataAsync(currentUser.CurrentContext.IdAppUserContext, channel, idListingsInfo);
 
