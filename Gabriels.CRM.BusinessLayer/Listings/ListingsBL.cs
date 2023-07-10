@@ -401,7 +401,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			var currentUser = _applicationUserProvider.GetApplicationUser();
 			var accountHierarchyList = new List<string> {currentUser.WebsiteAccountHierarchy};
 			var listingsQueryAccountFilterType = currentUser.ListingsQueryAccountFilterType;
-			string channel = filters["channel"]?.ToString() ?? MetaTypeValue.Sales;
+			string channel = filters.ContainsKey("channel") ? filters["channel"].ToString() : MetaTypeValue.Sales;
 
 			if (filters.ContainsKey("datasourcetype") && filters["datasourcetype"] != null &&
 			    filters["datasourcetype"].ToString().ToLower() == "my listings")
