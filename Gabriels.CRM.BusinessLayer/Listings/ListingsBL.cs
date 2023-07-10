@@ -547,19 +547,19 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			if (includeAdditionalData)
 			{
 				var idListings = listingESArr.Select(i => i.IdListing);
-				List<StringValueInfo> ids = idListings.ToList().ConvertAll(idListing => new StringValueInfo { Value = idListing });
-				var ad = await _listingsDAL.GetGetListingAdditionalDataAsync(currentUser.CurrentContext.IdAppUserContext, channel, ids);
+				var idListingsInfo = Mapper.Map<IEnumerable<StringValueInfo>>(idListings);
+				var ad = await _listingsDAL.GetGetListingAdditionalDataAsync(currentUser.CurrentContext.IdAppUserContext, channel, idListingsInfo);
 
 				if (ad?.Count() > 0)
 				{
 					foreach (var i in listingESArr)
 					{
-						var l = ad.Where(a => a.IdListing == i.IdListing).ToArray();
-						if(l?.Count() > 0)
+						var l = ad.FirstOrDefault(a => a.IdListing == i.IdListing);
+						if(l != null)
 						{
-							i.SellerIdContact = l[0].SellerIdContact;
-							i.SellerName = l[0].SellerName;
-							i.IsPropertyWebsiteAvailable = l[0].IsPropertyWebsiteAvailable;
+							i.SellerIdContact = l.SellerIdContact;
+							i.SellerName = l.SellerName;
+							i.IsPropertyWebsiteAvailable = l.IsPropertyWebsiteAvailable;
 						}
 					}
 				}
