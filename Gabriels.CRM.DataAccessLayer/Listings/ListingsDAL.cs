@@ -930,5 +930,15 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				IdListing = idListing
 			});
 		}
+
+		public async Task<IEnumerable<ListingAdditionalInfo>> GetGetListingAdditionalDataAsync(int idAppUserContext, string channel, IEnumerable<StringValueInfo> idListings)
+		{
+			return await QueryAsync<ListingAdditionalInfo>("usp_CRM_GetListingsAdditionalData", new
+			{
+				IdAppUserContext = idAppUserContext,
+				Channel = channel,
+				IdListings = (idListings ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType)
+			});
+		}
 	}
 }
