@@ -46,6 +46,7 @@ namespace LeadManagement.ajax
         private const string GetPredefinedTagValues = "GetPredefinedTagValues";
         private const string GetFullLocationSuggest = "GetFullLocationSuggest";
         private const string GetActivityTickerCounts = "GetActivityTickerCounts";
+        private const string GetFullLocationSuggestGrouped = "GetFullLocationSuggestGrouped";
 
         public IDXServiceProxyBL DxServiceProxyBL { get; set; }
         public IMassEmailBL MassEmailBL { get; set; }
@@ -53,7 +54,7 @@ namespace LeadManagement.ajax
 		public IContactsBL ContactsBL { get; set; }
         public ILeadStatsBL LeadStatsBL { get; set; }
         public ICustomerStatusBL CustomerStatusBL { get; set; }
-        public IDashboardBL DashboardBL { get; set; }
+        public IDashboardBL DashboardBL { get; set; }       
 
         /// <inheritdoc />
         public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -218,7 +219,7 @@ namespace LeadManagement.ajax
 		                ActionParameters.GetString("levels"),
                         ActionParameters.GetBoolOrNull("useClientIdWebsite") ?? false,
                         ActionParameters.GetString("parentId"),
-                        ActionParameters.GetBoolOrNull("isGrouping") ?? false);
+                        false);
 
 	                return new ProcessActionResult
 	                {
@@ -227,7 +228,24 @@ namespace LeadManagement.ajax
 					};
                 }
 
-				case GetLaunchAllStatus:
+                case GetFullLocationSuggestGrouped:
+                {
+                    var keyword = ActionParameters.GetString("keyword");
+                    var results = await DxServiceProxyBL.GetLocationSuggestResultAsync(keyword,
+                        ActionParameters.GetBoolOrNull("suggestWithCount") ?? false,
+                        ActionParameters.GetString("levels"),
+                        ActionParameters.GetBoolOrNull("useClientIdWebsite") ?? false,
+                        ActionParameters.GetString("parentId"),
+                        true);
+
+                    return new ProcessActionResult
+                    {
+                        Status = true,
+                        Data = results
+                    };
+                }
+
+                case GetLaunchAllStatus:
 				{
 					var customerAllStatus = await LeadStatsBL.GetCustomerAllStatusAsync();
                     return new ProcessActionResult

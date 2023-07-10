@@ -372,7 +372,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
                 }).ToList();
 		}
 
-		public async Task<object> GetLocationSuggestResultAsync(string keyword,
+		public async Task<IEnumerable<LocationSuggestResult>> GetLocationSuggestResultAsync(string keyword,
 			bool suggestWithCount, string levels, bool useClientIdWebsite = false, string parentId = null, bool isGrouping = false)
 		{
 			if(!string.IsNullOrEmpty(parentId))
@@ -381,6 +381,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 			}
 			var regionLevels = new List<int>();
+			int maxResults = 50;
 			if (!string.IsNullOrEmpty(levels))
 			{
 				int i;
@@ -389,32 +390,28 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			}
 			else
 			{
-				if (!isGrouping)
+				regionLevels.AddRange(new List<int>
 				{
-                    regionLevels.AddRange(new List<int>
-					{
-						(int) RegionLevels.Country, (int) RegionLevels.State, (int) RegionLevels.City,
-						(int) RegionLevels.Neighborhood
-					});
+					(int) RegionLevels.Country,
+					(int) RegionLevels.State,
+					(int) RegionLevels.City,
+					(int) RegionLevels.Neighborhood
+				});  
+				
+				if(isGrouping)
+				{
+                    regionLevels.Add((int)RegionLevels.StateGroup);
+                    regionLevels.Add((int)RegionLevels.Zip);
+					maxResults = 1500;
                 }
-				else 
-				{
-                    regionLevels.AddRange(new List<int>
-					{
-						(int) RegionLevels.County, (int) RegionLevels.State, (int) RegionLevels.City,
-						(int) RegionLevels.Neighborhood, (int) RegionLevels.StateGroup
-                    });
-                }				
 			}
 
 			return regionLevels.Contains((int) RegionLevels.Zip) &&
 			       UsZipRegex.IsMatch(keyword)
 				? await GetRegionsByZipAsync(keyword, useClientIdWebsite)
 				: suggestWithCount
-					? await GetRegionsByNameWithCountAsync(keyword, regionLevels, useClientIdWebsite)
-					: isGrouping
-						? await GetRegionsByNameWithGroupingAsync(keyword, regionLevels, useClientIdWebsite)
-						: await GetRegionsByNameAsync(keyword, regionLevels, useClientIdWebsite);
+					? await GetRegionsByNameWithCountAsync(keyword, regionLevels, useClientIdWebsite, maxResults)
+					: await GetRegionsByNameAsync(keyword, regionLevels, useClientIdWebsite, maxResults);
 		}
 
 		private static Tuple<string, string> GetLocationFromRegion(RenoRegion region, bool suggestFullName = true)
@@ -507,16 +504,17 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			};
 		}
 
-        private async Task<LocationSuggestResultGrouping> GetRegionsByNameWithGroupingAsync(string term, List<int> regionLevels, bool useClientIdWebsite)
+        public LocationSuggestResultGrouping GetLocationSuggestResultGroupedOnRegionLevels(IEnumerable<LocationSuggestResult> results)
         {
-            var results = await GetRegionsByNameAsync(term, regionLevels, useClientIdWebsite, 1500);
+            var locationSuggestResults = results.ToList();
             return new LocationSuggestResultGrouping
             {
-				Neighborhoods = results.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.Neighborhood))).ToList(),
-                Cities = results.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.City))).ToList(),
-                States = results.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.State))).ToList(),
-                Counties = results.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.County))).ToList(),
-                Regions = results.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.StateGroup))).ToList(),
+				Neighborhoods = locationSuggestResults.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.Neighborhood))).ToList(),
+                Cities = locationSuggestResults.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.City))).ToList(),
+                States = locationSuggestResults.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.State))).ToList(),
+                Counties = locationSuggestResults.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.County))).ToList(),
+                Regions = locationSuggestResults.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.StateGroup))).ToList(),
+                Zipcode = locationSuggestResults.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.Zip))).ToList(),                
             };
         }
     }

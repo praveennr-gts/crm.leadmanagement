@@ -9,5 +9,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.DX
         public IEnumerable<LocationSuggestResult> States { get; set; }
         public IEnumerable<LocationSuggestResult> Counties { get; set; }
         public IEnumerable<LocationSuggestResult> Regions { get; set; }
+        public IEnumerable<LocationSuggestResult> Zipcode { get; set; }        
     }
 }
