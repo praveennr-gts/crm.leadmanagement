@@ -2,6 +2,8 @@
 using Gabriels.CRM.BusinessLayer.DXService;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.DX;
+using Gabriels.CRM.BusinessLayer.Entities.Listings;
+using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Entities.DataMiddleware;
 using Gabriels.CRM.Common.Entities.Enums;
@@ -20,7 +22,7 @@ using Operator = Gabriels.CRM.BusinessLayer.DXService.Operator;
 
 namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 {
-	public class DXServiceProxyBL : BaseBL, IDXServiceProxyBL
+    public class DXServiceProxyBL : BaseBL, IDXServiceProxyBL
 	{
 		private static readonly Regex UsZipRegex =
 			new Regex(@"^[0-9]{5}$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -153,7 +155,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				ChildrenSrLevel = level,
 				MaxResultsNumber = maxResults,
 				Offset = 0,
-				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)				
+				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)
 			};
 
 			try
@@ -180,9 +182,9 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
 			var idWebsite = (useClientIdWebsite
-				                ? currentUser?.Website?.ClientIdWebsite
-				                : currentUser?.Website?.IdWebsite)
-			                ?? 0;
+								? currentUser?.Website?.ClientIdWebsite
+								: currentUser?.Website?.IdWebsite)
+							?? 0;
 			var levels = regionLevels.Select(Convert.ToByte).ToArray();
 			var regionsByNameRequest = new RegionsByNameRequest
 			{
@@ -353,30 +355,30 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		public IEnumerable<LocationSuggestResult> GetLocationsSuggestResultFromRenoRegionAsync(IEnumerable<RenoRegion> regions, bool suggestFullName = true)
 		{
 			return (from region in regions.Where(r => r != null)
-				let location = GetLocationFromRegion(region, suggestFullName)
-				select new LocationSuggestResult
-				{
-					SuggestFull = location.Item2,
-					IdRegionsFull = location.Item1,
-					IdRegion = region.Id,
-					Neighborhood = region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Neighborhood)) ? region.Name : null,
-					City = region.City,
-					State = region.State,
-					StateAbbreviation = region.StateAbbreviation,
-					Country = region.Country,
-					CountryAbbreviation = region.CountryAbbreviation,
-					Zip = region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Zip)) ? region.Name : null,
-					SeoPath = region.SEOPath,
-					Url = region.SEOPath,
-                    SRLevel = region.SRLevel
-                }).ToList();
+					let location = GetLocationFromRegion(region, suggestFullName)
+					select new LocationSuggestResult
+					{
+						SuggestFull = location.Item2,
+						IdRegionsFull = location.Item1,
+						IdRegion = region.Id,
+						Neighborhood = region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Neighborhood)) ? region.Name : null,
+						City = region.City,
+						State = region.State,
+						StateAbbreviation = region.StateAbbreviation,
+						Country = region.Country,
+						CountryAbbreviation = region.CountryAbbreviation,
+						Zip = region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Zip)) ? region.Name : null,
+						SeoPath = region.SEOPath,
+						Url = region.SEOPath,
+						SRLevel = region.SRLevel
+					}).ToList();
 		}
 
 		public async Task<IEnumerable<LocationSuggestResult>> GetLocationSuggestResultAsync(string keyword,
 			bool suggestWithCount, string levels, bool useClientIdWebsite = false, string parentId = null, bool isGrouping = false)
 		{
 			if(!string.IsNullOrEmpty(parentId))
-            {
+			{
 				return await GetRegionsByParentIdAndSrLevel(Convert.ToDecimal(parentId),Convert.ToInt32(levels),useClientIdWebsite);
 
 			}
@@ -396,18 +398,18 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 					(int) RegionLevels.State,
 					(int) RegionLevels.City,
 					(int) RegionLevels.Neighborhood
-				});  
-				
+				});
+
 				if(isGrouping)
 				{
-                    regionLevels.Add((int)RegionLevels.StateGroup);
-                    regionLevels.Add((int)RegionLevels.Zip);
+					regionLevels.Add((int)RegionLevels.StateGroup);
+					regionLevels.Add((int)RegionLevels.Zip);
 					maxResults = 1500;
-                }
+				}
 			}
 
 			return regionLevels.Contains((int) RegionLevels.Zip) &&
-			       UsZipRegex.IsMatch(keyword)
+				   UsZipRegex.IsMatch(keyword)
 				? await GetRegionsByZipAsync(keyword, useClientIdWebsite)
 				: suggestWithCount
 					? await GetRegionsByNameWithCountAsync(keyword, regionLevels, useClientIdWebsite, maxResults)
@@ -422,7 +424,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var locationName = region.Name;
 
 			if (region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Neighborhood)) ||
-			    region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Zip)))
+				region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Zip)))
 			{
 				locationIdRegionsFull = $"{region.CityRegionId}/{locationIdRegionsFull}";
 				locationName = suggestFullName ? $"{locationName}, {region.City}" : locationName;
@@ -504,18 +506,43 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			};
 		}
 
-        public LocationSuggestResultGrouping GetLocationSuggestResultGroupedOnRegionLevels(IEnumerable<LocationSuggestResult> results)
-        {
-            var locationSuggestResults = results.ToList();
-            return new LocationSuggestResultGrouping
-            {
+		public LocationSuggestResultGrouping GetLocationSuggestResultGroupedOnRegionLevels(IEnumerable<LocationSuggestResult> results,
+			IEnumerable<ListingES> listings, string keyword)
+		{
+			var locationSuggestResults = results.ToList();
+			return new LocationSuggestResultGrouping
+			{
 				Neighborhoods = locationSuggestResults.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.Neighborhood))).ToList(),
-                Cities = locationSuggestResults.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.City))).ToList(),
-                States = locationSuggestResults.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.State))).ToList(),
-                Counties = locationSuggestResults.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.County))).ToList(),
-                Regions = locationSuggestResults.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.StateGroup))).ToList(),
-                Zipcode = locationSuggestResults.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.Zip))).ToList(),                
-            };
-        }
-    }
+				Cities = locationSuggestResults.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.City))).ToList(),
+				States = locationSuggestResults.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.State))).ToList(),
+				Counties = locationSuggestResults.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.County))).ToList(),
+				Regions = locationSuggestResults.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.StateGroup))).ToList(),
+				Zipcode = locationSuggestResults.Where(r => r.SRLevel.Equals(Convert.ToDouble(RegionLevels.Zip))).ToList(),
+
+				Address = GetListingQuickSearchResultFromListings(
+					listings.Where(r => r.Address.Equals(keyword, StringComparison.OrdinalIgnoreCase))).ToList(),
+
+                ListingID = GetListingQuickSearchResultFromListings(
+					listings.Where(r => r.IdMLS.Equals(keyword, StringComparison.OrdinalIgnoreCase) || r.IdWeb.Equals(keyword))).ToList(),
+			};
+		}
+
+		private IEnumerable<ListingQuickSearch> GetListingQuickSearchResultFromListings(IEnumerable<ListingES> listings)
+		{
+			return listings.Select(listing => new ListingQuickSearch()
+			{
+				AddrCity = listing.AddrCity,
+				AddrStateAbbr = listing.AddrStateAbbr,
+				Address = listing.Address,
+				AddrZip = listing.AddrZip,
+				AddressDisplay = listing.AddressDisplay,
+				AddrCountry = listing.AddrCountry,
+				IdListing = listing.IdListing,
+				IdMLS = listing.IdMLS,
+				IdWeb = listing.IdWeb,
+				Price = listing.Price,
+				PropertyThumbnailEncoded = listing.PropertyThumbnailEncoded,
+			});
+		}
+	}
 }

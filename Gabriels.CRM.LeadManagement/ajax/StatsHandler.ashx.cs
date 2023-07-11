@@ -19,6 +19,7 @@ using LeadManagement.Utilities;
 using Gabriels.CRM.BusinessLayer.Entities.Lead;
 using LatestLeadMessage = Gabriels.CRM.BusinessLayer.Entities.Lead.LatestLeadMessage;
 using Gabriels.CRM.BusinessLayer.Dashboard;
+using Gabriels.CRM.BusinessLayer.Listings;
 
 namespace LeadManagement.ajax
 {
@@ -54,7 +55,8 @@ namespace LeadManagement.ajax
 		public IContactsBL ContactsBL { get; set; }
         public ILeadStatsBL LeadStatsBL { get; set; }
         public ICustomerStatusBL CustomerStatusBL { get; set; }
-        public IDashboardBL DashboardBL { get; set; }       
+        public IDashboardBL DashboardBL { get; set; }
+        public IListingsBL ListingsBL { get; set; }
 
         /// <inheritdoc />
         public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -238,10 +240,21 @@ namespace LeadManagement.ajax
                         ActionParameters.GetString("parentId"),
                         true);
 
+                    var filters = new Dictionary<string, object>
+                    {
+				        
+                        {"searchbyaddressorid", keyword},
+                        
+                    };
+
+                    var listings = await ListingsBL.GetFilteredListingsAsync(filters);
+
+                    var resultGroupedOnRegionLevels = DxServiceProxyBL.GetLocationSuggestResultGroupedOnRegionLevels(results, listings.Item1, keyword);
+
                     return new ProcessActionResult
                     {
                         Status = true,
-                        Data = results
+                        Data = resultGroupedOnRegionLevels
                     };
                 }
 
