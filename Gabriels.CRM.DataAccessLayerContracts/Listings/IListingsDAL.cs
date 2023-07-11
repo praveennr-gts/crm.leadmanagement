@@ -95,5 +95,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 		Task<ListingRawDataInfo> GetListingRawDataByIdAsync(string idListing);
 
 		Task<RecordDataInfo> GetRecordsByIdsAsync(string idRecord);
+
+		Task<IEnumerable<ListingAdditionalInfo>> GetGetListingAdditionalDataAsync(int idAppUserContext, string channel, IEnumerable<StringValueInfo> idListings);
 	}
 }

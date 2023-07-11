@@ -400,8 +400,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
 			var accountHierarchyList = new List<string> {currentUser.WebsiteAccountHierarchy};
-
 			var listingsQueryAccountFilterType = currentUser.ListingsQueryAccountFilterType;
+			string channel = filters.ContainsKey("channel") ? filters["channel"].ToString() : MetaTypeValue.Sales;
 
 			if (filters.ContainsKey("datasourcetype") && filters["datasourcetype"] != null &&
 			    filters["datasourcetype"].ToString().ToLower() == "my listings")
@@ -525,6 +525,13 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				orderAscending = Convert.ToBoolean(filters["orderascending"]);
 			}
 
+			bool includeAdditionalData = false;
+			if (filters.ContainsKey("includeadditionaldata") && Convert.ToBoolean(filters["includeadditionaldata"]))
+			{
+				includeAdditionalData = true;
+				filters.Remove("includeadditionaldata");
+			}
+
 			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(accountHierarchyList,
 				_configurationBL.GetIdClientsForListings(), listingsQueryAccountFilterType, filters, fields,
 				elasticSearchType, from, maxRecords - from, orderBy, orderAscending, excludeFields);
@@ -535,6 +542,27 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				var usePriceLocal = _configurationBL.IsConfigurationFeatureEnabled("enableLocalCurrency");
 				listingESArr = await Task.WhenAll(listingESInfoList.Item1.ToList().ConvertAll(async item =>
 					await _listingESByListingESInfoGetter.GetListingES(item, usePriceLocal)));
+			}
+
+			if (includeAdditionalData)
+			{
+				var idListings = listingESArr.Select(i => new StringValue { Value = i.IdListing });
+				var idListingsInfo = Mapper.Map<IEnumerable<StringValueInfo>>(idListings);
+				var ad = await _listingsDAL.GetGetListingAdditionalDataAsync(currentUser.CurrentContext.IdAppUserContext, channel, idListingsInfo);
+
+				if (ad?.Count() > 0)
+				{
+					foreach (var i in listingESArr)
+					{
+						var l = ad.FirstOrDefault(a => a.IdListing == i.IdListing);
+						if(l != null)
+						{
+							i.SellerIdContact = l.SellerIdContact;
+							i.SellerName = l.SellerName;
+							i.IsPropertyWebsiteAvailable = l.IsPropertyWebsiteAvailable;
+						}
+					}
+				}
 			}
 
 			return new Tuple<IEnumerable<ListingES>, int>(listingESArr, listingESInfoList.Item2);
