@@ -8,6 +8,7 @@ using Gabriels.CRM.DataAccessLayer.AgentWebsite;
 using Gabriels.CRM.DataAccessLayer.Authorization;
 using Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayer.Base.Configuration.Sql;
+using Gabriels.CRM.DataAccessLayer.Billing;
 using Gabriels.CRM.DataAccessLayer.Calendar;
 using Gabriels.CRM.DataAccessLayer.Campaign;
 using Gabriels.CRM.DataAccessLayer.ComingSoonPropertyWebsite;
@@ -67,6 +68,7 @@ using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
+using Gabriels.CRM.DataAccessLayerContracts.Billing;
 using Gabriels.CRM.DataAccessLayerContracts.Calendar;
 using Gabriels.CRM.DataAccessLayerContracts.Campaigns;
 using Gabriels.CRM.DataAccessLayerContracts.ComingSoonPropertyWebsite;
@@ -248,6 +250,9 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<AgentWebsiteManagementDAL>().As<IAgentWebsiteManagementDAL>();
 
 			builder.RegisterType<EnterListingsDAL>().As<IEnterListingsDAL>();
+
+			//New Billing System
+			builder.RegisterType<CustomerInvoiceDAL>().As<ICustomerInvoiceDAL>();
 		}
 	}
 }
