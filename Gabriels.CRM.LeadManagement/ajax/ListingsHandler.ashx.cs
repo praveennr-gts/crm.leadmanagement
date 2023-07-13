@@ -1773,12 +1773,11 @@ namespace LeadManagement.ajax
 
 					var propertyWebsite = await PropertyWebsiteBL.GetPropertyWebsiteAsync(idListing);
 
-                    if (propertyWebsite != null && _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnablePropertyWebsitePayment))
-                    {
-						if (Convert.ToDateTime(propertyWebsite.DateExpired) <= DateTime.Now)
-						{
-                           propertyWebsite = null;
-						}                            
+                    if (propertyWebsite != null 
+						&& _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnablePropertyWebsitePayment)
+						&& Convert.ToDateTime(propertyWebsite.DateExpired) <= DateTime.Now)
+                    {						
+                           propertyWebsite = null;						                          
                     }                        
 
                     var themes = await PropertyWebsiteBL.GetPropertyWebsiteThemesAsync();
