@@ -58,7 +58,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 					var region = await _dxServiceProxyBL.GetFirstRegionBySeoPathsAsync(navLink.seopath);
 					if (region != null)
 					{
-						navLink.locationName = region.SuggestFull;
+						navLink.locationName = region.SuggestFull?.Replace($", {region.CountryAbbreviation}", "");
 						navLink.IdRegion = region.IdRegion;
 					}
 				}
@@ -72,7 +72,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 					}
 
 					navLinkChild.IdRegion = childRegion.IdRegion;
-					navLinkChild.locationName = childRegion.SuggestFull;
+					navLinkChild.locationName = childRegion.SuggestFull?.Replace($", {childRegion.CountryAbbreviation}", "");
 
 					switch (navLink.name)
 					{
@@ -116,8 +116,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				var region = await _dxServiceProxyBL.GetFirstRegionByRegionIdAsync(link.IdRegion);
 				if (region != null)
 				{
-					link.name = region.SuggestFull; 
-					link.locationName = region.SuggestFull;
+					link.name = region.SuggestFull?.Replace($", {region.CountryAbbreviation}", "");
+					link.locationName = region.SuggestFull?.Replace($", {region.CountryAbbreviation}", "");
 					link.seopath = region.SeoPath;
 					link.url = region.SeoPath;
 				}
