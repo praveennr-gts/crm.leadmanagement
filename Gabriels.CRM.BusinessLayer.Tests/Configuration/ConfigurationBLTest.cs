@@ -985,6 +985,25 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			Assert.IsNotNull(result);
 		}
 
+        [Test]
+        public void Test_CheckPaymentAsPaidByPaymentTypeAsync()
+        {
+            //Arrange
+            var configurationDAL = new Mock<IConfigurationDAL>();
+            var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+            configurationDAL.Setup(dal => dal.CheckPaymentAsPaidByPaymentTypeAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(true));
+            applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+            var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+
+            //Act
+            var result = configurationBL.CheckPaymentAsPaidByPaymentTypeAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>());
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
+
 		[Test]
 		public void Test_GetTaskStatusesAsync()
 		{

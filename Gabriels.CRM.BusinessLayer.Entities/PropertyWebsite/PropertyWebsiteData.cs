@@ -15,5 +15,8 @@
 		public string Username { get; set; }
 		public string Password { get; set; }
 		public string ResponseLog { get; set; }
-	}
+        public bool AddSSLCertificate { get; set; }
+        public int? SubscriptionPlanType { get; set; }
+        public string SubscriptionId { get; set; }
+    }
 }
