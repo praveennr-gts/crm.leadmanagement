@@ -14,6 +14,7 @@
 		public string Zip { get; set; }
 		public string SeoPath { get; set; }
 		public string Url { get; set; }
-	}
+        public double SRLevel { get; set; }
+    }
 }
 
