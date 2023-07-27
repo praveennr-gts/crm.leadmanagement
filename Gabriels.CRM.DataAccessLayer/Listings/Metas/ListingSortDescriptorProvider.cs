@@ -99,7 +99,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 				sortDescriptor = sortDescriptor.Field(sortSelector =>
 				{
 					var fieldSortDescriptor = new FieldSortDescriptor<ListingESInfo>();
-					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.Price.Value);
+					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.Meta.MarketStatus);
 					fieldSortDescriptor.Order(sortOrder);
 					return fieldSortDescriptor;
 				});
