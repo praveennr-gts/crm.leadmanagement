@@ -20,8 +20,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		public async Task<bool> IsPaymentCompleted(int idAppUser)
 			=> await _agentWebsiteManagementDAL.IsPaymentCompleted(idAppUser);
 
-		public async Task<bool> MarkWebsiteToBeSyncedToAffinity(int idAppUser)
-			=> await _agentWebsiteManagementDAL.MarkWebsiteToBeSyncedToAffinity(idAppUser) > 0;
+		public async Task<string> MarkWebsiteToBeSyncedToAffinity(int idAppUser)
+			=> await _agentWebsiteManagementDAL.MarkWebsiteToBeSyncedToAffinity(idAppUser);
 
 		public async Task<DateTime?> GetLastPublishDate(int idAppUser)
 			=> await _agentWebsiteManagementDAL.GetLastPublishDate(idAppUser);

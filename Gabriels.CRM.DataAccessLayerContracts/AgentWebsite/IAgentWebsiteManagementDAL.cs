@@ -9,7 +9,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 
 		Task<bool> IsPaymentCompleted(int idAppUser);
 
-		Task<int> MarkWebsiteToBeSyncedToAffinity(int idAppUser);
+		Task<string> MarkWebsiteToBeSyncedToAffinity(int idAppUser);
 
 		Task<DateTime?> GetLastPublishDate(int idAppUser);
 	}

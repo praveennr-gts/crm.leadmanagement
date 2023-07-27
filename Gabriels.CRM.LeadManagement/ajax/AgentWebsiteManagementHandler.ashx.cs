@@ -210,13 +210,13 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							websiteUrl = websiteData?.WebsiteUrl ?? string.Empty;
 						}
 
-						var websiteWasMarkedToBeSyncedToAffinity = false;
+						var resultMessage = string.Empty;
 						// if it is a successful subscription payment
 						// 1. we need to mark website to be synced to Affinity
 						// 2. the user role will be updated in DB (to AgentWebsite), so we need to force update the user's profile data
 						if (isSubscription && action == PaymentSuccessful)
 						{
-							websiteWasMarkedToBeSyncedToAffinity = await AgentWebsiteManagementBL
+                                resultMessage = await AgentWebsiteManagementBL
 								.MarkWebsiteToBeSyncedToAffinity(currentUser.IdAppUser);
 
 							DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
@@ -234,7 +234,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								websiteUrl,
 								isSubscription,
 								idPaymentType = paymentLog.IdPaymentType,
-								websiteWasMarkedToBeSyncedToAffinity
+								resultMessage
 							},
 							Message = action == PaymentSuccessful
 								? "<html><body><h1>Thank you for purchasing Agent Website! Your website was marked for synchronization in Affinity.</h1></body></html>"
