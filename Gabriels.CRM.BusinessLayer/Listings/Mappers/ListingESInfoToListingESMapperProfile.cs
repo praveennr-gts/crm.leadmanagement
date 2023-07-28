@@ -715,6 +715,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.SqFeetInteriorDisplay, map => map.MapFrom(
 					src => src.Size != null && src.Size.Interior != null && src.Size.Interior.Imperial != null && src.Size.Interior.Imperial.Display != null
 							? src.Size.Interior.Imperial.Display
+							: src.Size != null && src.Size.Interior != null && src.Size.Interior.Imperial != null && src.Size.Interior.Imperial.Value != null
+                            ? src.Size.Interior.Imperial.Value
 							: string.Empty))
 				.ForMember(dst => dst.SqMeterInteriorDisplay, map => map.MapFrom(
 					src => src.Size != null && src.Size.Interior != null && src.Size.Interior.Metric != null && src.Size.Interior.Metric.Display != null

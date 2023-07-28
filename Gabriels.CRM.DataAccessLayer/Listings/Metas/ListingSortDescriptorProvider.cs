@@ -104,7 +104,25 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 					return fieldSortDescriptor;
 				});
 			}
-			else
+            else if (string.Equals(orderBy, "SqFeetInteriorDisplay", StringComparison.CurrentCultureIgnoreCase))
+            {
+                sortDescriptor = sortDescriptor.Field(sortSelector =>
+                {
+                    var fieldSortDescriptor = new FieldSortDescriptor<ListingESInfo>();
+                    fieldSortDescriptor = fieldSortDescriptor.Field(field => field.Size.Interior.Imperial.Value);
+                    fieldSortDescriptor.Order(sortOrder);
+					if (sortOrder == SortOrder.Ascending)
+					{
+						fieldSortDescriptor.MissingFirst();
+                    }
+					else
+					{
+						fieldSortDescriptor.MissingLast();
+                    }                   
+                    return fieldSortDescriptor;
+                });
+            }
+            else
 			{
 				return null;
 			}
