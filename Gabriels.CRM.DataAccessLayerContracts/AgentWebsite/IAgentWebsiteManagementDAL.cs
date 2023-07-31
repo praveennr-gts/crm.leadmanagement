@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
+using System;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
@@ -9,7 +10,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 
 		Task<bool> IsPaymentCompleted(int idAppUser);
 
-		Task<string> MarkWebsiteToBeSyncedToAffinity(int idAppUser);
+		Task<SyncedToAffinityInfo> MarkWebsiteToBeSyncedToAffinity(int idAppUser);
 
 		Task<DateTime?> GetLastPublishDate(int idAppUser);
 	}
