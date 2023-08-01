@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Base;
+using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
@@ -41,13 +42,13 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<int> MarkWebsiteToBeSyncedToAffinity(int idAppUser)
+		public async Task<SyncedToAffinityInfo> MarkWebsiteToBeSyncedToAffinity(int idAppUser)
 		{
-			return await ExecuteAsync("usp_CRM_AgentWebsite_MarkWebsiteToBeSyncedToAffinity", new
-			{
-				IdAppUser = idAppUser
-			});
-		}
+            return await QueryFirstOrDefaultAsync<SyncedToAffinityInfo>("usp_CRM_AgentWebsite_MarkWebsiteToBeSyncedToAffinity", new
+            {
+                IdAppUser = idAppUser
+            });
+        }
 
 		public async Task<DateTime?> GetLastPublishDate(int idAppUser)
 		{

@@ -101,6 +101,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				.ForMember(dst => dst.uuid, map => map.MapFrom(src => src.Priority != 0 ? Guid.NewGuid().ToString() : "no-guid"))
 				.ForMember(dst => dst.isSortable, map => map.MapFrom(src => src.Priority != 0))
 				.ForMember(dst => dst.IsServiceArea, map => map.MapFrom(src => src.Priority != 0));
-		}
+            CreateMap<SyncedToAffinityInfo, SyncedToAffinity>();
+        }
 	}
 }
