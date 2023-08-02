@@ -62,7 +62,36 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			return result;
 		}
 
-		public async Task<IList<dynamic>> QueryAsync(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
+        public async Task<T> QueryFirstOrDefaultAsync<T>(string sql, int sqlTimeout, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
+        {
+			if (sqlTimeout <= 0)
+			{
+				sqlTimeout = SqlConfigurationProvider.SqlTimeout;
+            }
+
+            T result;
+
+            using (var connection = new SqlConnection(SqlConfigurationProvider.ConnectionString))
+            {
+                connection.StatisticsEnabled = true;
+
+                await connection.OpenAsync();
+
+                try
+                {
+                    result = await connection.QueryFirstOrDefaultAsync<T>(sql, parameters, null, sqlTimeout, commandType);
+                }
+                catch (Exception ex)
+                {
+                    throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
+                }
+
+                ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
+            }
+            return result;
+        }
+
+        public async Task<IList<dynamic>> QueryAsync(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
 			dynamic result;
 

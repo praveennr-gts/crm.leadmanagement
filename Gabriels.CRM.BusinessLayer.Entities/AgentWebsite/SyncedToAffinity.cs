@@ -5,5 +5,7 @@
         public bool IdStatus { get; set; }
 
         public string Details { get; set; }
+
+        public string ErrorNo { get; set; }
     }
 }

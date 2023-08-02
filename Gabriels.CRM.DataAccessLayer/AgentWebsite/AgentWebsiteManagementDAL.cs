@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 {
-	public class AgentWebsiteManagementDAL : BaseDataAccessLayer, IAgentWebsiteManagementDAL
+    public class AgentWebsiteManagementDAL : BaseDataAccessLayer, IAgentWebsiteManagementDAL
 	{
 		public AgentWebsiteManagementDAL(ISqlConfigurationProvider sqlConfigurationProvider,
 			IQueryStatsMessageProvider queryStatsMessageProvider)
@@ -44,18 +44,18 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 
 		public async Task<SyncedToAffinityInfo> MarkWebsiteToBeSyncedToAffinity(int idAppUser)
 		{
-            return await QueryFirstOrDefaultAsync<SyncedToAffinityInfo>("usp_CRM_AgentWebsite_MarkWebsiteToBeSyncedToAffinity", new
+            return await QueryFirstOrDefaultAsync<SyncedToAffinityInfo>("usp_CRM_AgentWebsite_MarkWebsiteToBeSyncedToAffinity", 40, new
             {
                 IdAppUser = idAppUser
-            });
+            });   
         }
 
 		public async Task<DateTime?> GetLastPublishDate(int idAppUser)
 		{
 			return await QueryFirstOrDefaultAsync<DateTime?>("usp_CRM_AgentWebsite_GetLastPublishDate", new
-			{
-				IdAppUser = idAppUser
-			});
-		}
-	}
+            {
+                IdAppUser = idAppUser
+            });
+        }        
+    }
 }
