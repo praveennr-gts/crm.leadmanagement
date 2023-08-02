@@ -57,6 +57,7 @@ BEGIN
 			) B ON A.Value = B.IdListing
 			AND RowNo = 1
 		LEFT JOIN Listing_PropertyWebsite C ON A.Value = c.IdListing
+			AND C.DateExpired > GETDATE()
 	END
 
 	IF @Channel = 'Rentals'
@@ -92,6 +93,7 @@ BEGIN
 			) B ON A.Value = B.IdListing
 			AND RowNo = 1
 		LEFT JOIN Listing_PropertyWebsite C ON A.Value = c.IdListing
+			AND C.DateExpired > GETDATE()
 	END
 END
 GO
