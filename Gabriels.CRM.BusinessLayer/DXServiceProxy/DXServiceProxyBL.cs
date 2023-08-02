@@ -404,7 +404,8 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				{
 					regionLevels.Add((int)RegionLevels.StateGroup);
 					regionLevels.Add((int)RegionLevels.Zip);
-					maxResults = 1500;
+                    regionLevels.Add((int)RegionLevels.County);
+                    maxResults = 1500;
 				}
 			}
 
