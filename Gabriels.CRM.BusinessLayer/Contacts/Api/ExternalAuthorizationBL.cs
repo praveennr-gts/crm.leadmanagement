@@ -71,6 +71,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Api
 					: agentInfo.AgentPhoto;
 				applicationUser.AgentDecodeSpokenLanguages = agentInfo.AgentDecodeSpokenLanguages ?? string.Empty;
 				applicationUser.ProfileImageUrl = agentInfo.ProfileImageUrl;
+				applicationUser.AgentAddress = agentInfo.AgentAddress;
+				applicationUser.BrokerName = agentInfo.BrokerName;
 			}
 
 			if (!string.IsNullOrEmpty(applicationUser.ExchangeServerPassword))

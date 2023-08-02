@@ -157,9 +157,15 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				applicationUser.AgentDecodeSpokenLanguages = agentInfo.AgentDecodeSpokenLanguages ?? string.Empty;
 				applicationUser.ProfileImageUrl = agentInfo.ProfileImageUrl;
 				applicationUser.ProfileRoundelImageUrl = agentInfo.ProfileRoundelImageUrl;
-				applicationUser.IdUser = applicationUser.RecordType == RecordType.Agent || applicationUser.RecordType == RecordType.Broker ? applicationUser.CurrentContext.IdAgent : string.Empty;
+				applicationUser.IdUser = applicationUser.RecordType == RecordType.Agent ||
+				                         applicationUser.RecordType == RecordType.Broker
+					? applicationUser.CurrentContext.IdAgent
+					: string.Empty;
 				applicationUser.CurrentContext.IdAgent = applicationUser.RecordType == RecordType.Agent
-								? applicationUser.CurrentContext.IdAgent : null;
+					? applicationUser.CurrentContext.IdAgent
+					: null;
+				applicationUser.AgentAddress = agentInfo.AgentAddress;
+				applicationUser.BrokerName = agentInfo.BrokerName;
 			}
 
 			if (!string.IsNullOrEmpty(applicationUser.ExchangeServerPassword))
