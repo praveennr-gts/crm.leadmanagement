@@ -1,14 +1,12 @@
-﻿using System;
+﻿using Dapper;
+using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.DataAccessLayer.Base.Contracts;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Media.Media3D;
-using Dapper;
-using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.DataAccessLayer.Base.Contracts;
 
 namespace Gabriels.CRM.DataAccessLayer.Base
 {
@@ -35,6 +33,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
 			}
+
 			return result;
 		}
 
@@ -59,6 +58,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
 			}
+
 			return result;
 		}
 
@@ -116,16 +116,14 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			return result;
 		}
 
-		public async Task<IEnumerable<T>> QueryAsync<T>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure, CancellationToken cancellationToken = default(CancellationToken))
+		public async Task<IEnumerable<T>> QueryAsync<T>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure, CancellationToken cancellationToken = default)
 		{
 			IEnumerable<T> result;
 
 			using (var connection = new SqlConnection(SqlConfigurationProvider.ConnectionString))
 			{
 				connection.StatisticsEnabled = true;
-
-				await connection.OpenAsync();
-
+				await connection.OpenAsync(cancellationToken);
 				try
 				{
 					result = await connection.QueryAsync<T>(new CommandDefinition(sql, parameters, null, SqlConfigurationProvider.SqlTimeout, commandType, cancellationToken: cancellationToken));
@@ -137,6 +135,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
 			}
+
 			return result;
 		}
 
@@ -436,15 +435,15 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			return result;
 		}
 
-		public async Task<IEnumerable<T>> QueryAsyncUsingDynamicParameter<T>(string sql, Dictionary<string, string> dictionary = null, CommandType commandType = CommandType.StoredProcedure, CancellationToken cancellationToken = default(CancellationToken))
+		public async Task<IEnumerable<T>> QueryAsyncUsingDynamicParameter<T>(string sql, Dictionary<string, string> dictionary = null, CommandType commandType = CommandType.StoredProcedure, CancellationToken cancellationToken = default)
 		{
 			IEnumerable<T> result;
 
 			using (var connection = new SqlConnection(SqlConfigurationProvider.ConnectionString))
 			{
 				connection.StatisticsEnabled = true;
+				await connection.OpenAsync(cancellationToken);
 
-				await connection.OpenAsync();
 
 				var dynamicParameters = new DynamicParameters();
 
@@ -464,6 +463,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, dynamicParameters, connection.RetrieveStatistics())));
 			}
+
 			return result;
 		}
 	}
