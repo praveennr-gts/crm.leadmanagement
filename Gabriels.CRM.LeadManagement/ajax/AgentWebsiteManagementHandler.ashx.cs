@@ -91,13 +91,31 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case PublishButtonWasPushed:
 				{
-						var response = await AgentWebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity(
+					var response = await AgentWebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity(
                         currentUser.IdAppUser);
+
+					if (response.IdStatus)
+					{							
+						return new ProcessActionResult()
+						{
+							Status = response.IdStatus,
+							Data = new
+							{
+								websiteUrl = response.Details			
+							},
+							Message = string.Empty
+                        };
+					}
+
                     return new ProcessActionResult
 					{
-						Status = response != null ? response.IdStatus : false,
-						Data = response != null ? response.Details : "500",
-						Message = string.Empty
+						Status = response.IdStatus,
+                        Data = new
+                        {
+                            supportEmail = response.Details,
+                            errorNo = response.ErrorNo
+                        },
+                        Message = string.Empty
 					};
 				}
 
@@ -236,7 +254,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								isSubscription,
 								idPaymentType = paymentLog.IdPaymentType,
                                 websiteWasMarkedToBeSyncedToAffinity = resultSyncedToAffinity != null ? resultSyncedToAffinity.IdStatus : false,
-                                details = resultSyncedToAffinity != null ?  resultSyncedToAffinity.Details : "500"
+                                details = resultSyncedToAffinity != null ?  resultSyncedToAffinity.Details : "",
+                                errorNo = resultSyncedToAffinity != null ? resultSyncedToAffinity.ErrorNo : "500"
                             },
 							Message = action == PaymentSuccessful
 								? "<html><body><h1>Thank you for purchasing Agent Website! Your website was marked for synchronization in Affinity.</h1></body></html>"
