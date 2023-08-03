@@ -1,8 +1,7 @@
-﻿using System.Collections.Generic;
-using Gabriels.CRM.BusinessLayer.Entities.Authorization;
-using Gabriels.CRM.BusinessLayer.Entities.Common;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Entities.Enums;
+using System.Collections.Generic;
 
 namespace Gabriels.CRM.BusinessLayer.Entities.Account
 {
@@ -145,6 +144,10 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 
 		public string AgentLogo { get; set; }
 
+		public string AgentAddress { get; set; }
+
+		public string BrokerName { get; set; }
+
 		public string Bio { get; set; }
 
 		public string SecondaryEmail { get; set; }
@@ -177,7 +180,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 
 		public string Zip { get; set; }
 
-		public bool IsEmailSESVerfied { get; set; }
+		public bool IsEmailSESVerified { get; set; }
 		
 		public bool IsAffinityAgent { get; set; }
 
