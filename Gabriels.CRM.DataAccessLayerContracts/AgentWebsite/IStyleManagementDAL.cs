@@ -1,10 +1,13 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 {
 	public interface IStyleManagementDAL
 	{
+		Task<List<FontOptionInfo>> GetFontOptions(int idAppUser);
+
 		Task<string> GetPresets(int idAppUser);
 
 		Task<string> GetColorSet(int idAppUser);
