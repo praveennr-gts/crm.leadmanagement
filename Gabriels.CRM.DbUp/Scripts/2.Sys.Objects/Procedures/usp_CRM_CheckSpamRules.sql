@@ -1,3 +1,5 @@
+
+
 SET ANSI_NULLS ON
 GO
 
@@ -246,10 +248,10 @@ BEGIN
 	SELECT [Message] = c.[Message]
 		,DateCreated = CONVERT(VARCHAR(50), c.DateCreated, 121)
 	INTO #SentMessages
-	FROM dbo.Contact a
-	INNER JOIN dbo.Lead b ON a.IdContact = b.IdContact
-	INNER JOIN dbo.LeadRecordAssociation c ON b.IdLead = c.IdLead
-	INNER JOIN ContactEmails ce ON a.IdContact = ce.IdContact
+	FROM dbo.Contact a WITH (NOLOCK)
+	INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdContact = b.IdContact
+	INNER JOIN dbo.LeadRecordAssociation c WITH (NOLOCK) ON b.IdLead = c.IdLead
+	INNER JOIN ContactEmails ce WITH(NOLOCK) ON a.IdContact = ce.IdContact
 		AND ce.[Primary] = 1
 	WHERE ce.Email = @Email --1) Email Matches    
 		AND (

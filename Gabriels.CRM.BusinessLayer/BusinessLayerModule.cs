@@ -19,6 +19,7 @@ using Gabriels.CRM.BusinessLayer.Contacts.Processsors;
 using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
 using Gabriels.CRM.BusinessLayer.Contacts.SyncApi;
 using Gabriels.CRM.BusinessLayer.CustomWidgets;
+using Gabriels.CRM.BusinessLayer.Dashboard;
 using Gabriels.CRM.BusinessLayer.Deals;
 using Gabriels.CRM.BusinessLayer.Deals.Processors;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
@@ -58,6 +59,7 @@ using Gabriels.CRM.BusinessLayer.Serialization;
 using Gabriels.CRM.BusinessLayer.ServiceProviders;
 using Gabriels.CRM.BusinessLayer.SSOUrlProvider;
 using Gabriels.CRM.BusinessLayer.Tags.Getters;
+using Gabriels.CRM.BusinessLayer.Tasks;
 using Gabriels.CRM.BusinessLayer.Teams;
 using Gabriels.CRM.BusinessLayer.Templates;
 using Gabriels.CRM.BusinessLayer.Testimonials;
@@ -154,8 +156,10 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ListingMarketingRequestBL>().As<IListingMarketingRequestBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ListingExpenseBL>().As<IListingExpenseBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<UINotificationBL>().As<IUINotificationBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			
+			builder.RegisterType<TaskBL>().As<ITaskBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+
 			builder.RegisterType<UserBL>().As<IUserBL>();
+			builder.RegisterType<DashboardBL>().As<IDashboardBL>();
 			builder.RegisterType<ContactStatusBulkHandlerBL>().As<IContactStatusBulkHandlerBL>();
 			builder.RegisterType<ContactAgentBulkHandlerBL>().As<IContactAgentBulkHandlerBL>();
 			builder.RegisterType<ContactTypesBulkHandlerBL>().As<IContactTypesBulkHandlerBL>();

@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetCalendarEvent] @IdAccountGroup INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_GetCalendarEvent] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAgent NVARCHAR(50) = NULL
 	,@IdListing NVARCHAR(100) = NULL
@@ -12,6 +15,9 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetCalendarEvent] @IdAccountGroup INT
 	,@SyncProviderType INT = NULL
 	,@LastSyncTimeStamp DATETIME = NULL
 	,@IdAgents NVarCharTVP READONLY
+	,@SelectedDate DATETIME = NULL
+	,@OrderBy NVARCHAR(64) = NULL
+	,@OrderAscending BIT = 0
 AS
 BEGIN
 	DECLARE @AccountHierarchy NVARCHAR(200)
@@ -287,6 +293,7 @@ BEGIN
 		,IdContact = ISNULL(C.IdContact, 0)
 		,IdAppUser = a.IdAppUser
 		,CreatedBy = AU.FirstName + ' ' + AU.LastName
+	INTO #FinalData
 	FROM dbo.CalendarEvent a WITH (NOLOCK)
 	LEFT JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
 	LEFT JOIN dbo.Contact c WITH (NOLOCK) ON b.IdContact = c.IdContact
@@ -310,8 +317,37 @@ BEGIN
 			OR a.DateModified > @LastSyncTimeStamp
 			)
 		AND ISNULL(a.IdListing, '') = COALESCE(@IdListing, a.IdListing, '')
-END
+		AND (
+			ISNULL(@SelectedDate, '') = ''
+			OR (
+				ISNULL(@SelectedDate, '') <> ''
+				AND CONVERT(DATE, @SelectedDate) = CONVERT(DATE, a.StartDate)
+				)
+			)
 
+	SELECT *
+	FROM #FinalData
+	ORDER BY CASE 
+			WHEN @OrderAscending = 1
+				THEN CASE 
+						WHEN @OrderBy = 'Title'
+							THEN Title
+						WHEN @OrderBy = 'LeadName'
+							THEN LeadName
+						ELSE CONVERT(CHAR(20), StartDate, 120)
+						END
+			END ASC
+		,CASE 
+			WHEN @OrderAscending = 0
+				THEN CASE 
+						WHEN @OrderBy = 'Title'
+							THEN Title
+						WHEN @OrderBy = 'LeadName'
+							THEN LeadName
+						ELSE CONVERT(CHAR(20), StartDate, 120)
+						END
+			END DESC
+END
 GO
 
 GRANT EXEC

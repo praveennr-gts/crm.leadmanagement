@@ -110,8 +110,9 @@ namespace LeadManagement.ajax
 		public IListingShowingsBL ListingShowingsBL { get; set; }
 		public IListingExpenseBL ListingExpenseBL { get; set; }
 		public IListingMarketingRequestBL ListingMarketingRequestBL { get; set; }
+        public IConfigurationBL _configurationBL { get; set; }
 
-		public override async Task<ProcessActionResult> GetActionResult(string action)
+        public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 
@@ -1771,7 +1772,15 @@ namespace LeadManagement.ajax
 					}
 
 					var propertyWebsite = await PropertyWebsiteBL.GetPropertyWebsiteAsync(idListing);
-					var themes = await PropertyWebsiteBL.GetPropertyWebsiteThemesAsync();
+
+                    if (propertyWebsite != null 
+						&& _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnablePropertyWebsitePayment)
+						&& Convert.ToDateTime(propertyWebsite.DateExpired) <= DateTime.Now)
+                    {						
+                           propertyWebsite = null;						                          
+                    }                        
+
+                    var themes = await PropertyWebsiteBL.GetPropertyWebsiteThemesAsync();
 					return new ProcessActionResult
 					{
 						Status = true,

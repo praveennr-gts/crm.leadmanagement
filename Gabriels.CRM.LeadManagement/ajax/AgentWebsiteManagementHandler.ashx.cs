@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.AgentWebsite;
+using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.BusinessLayer.PropertyWebsite;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
@@ -16,10 +17,10 @@ using System.Web.SessionState;
 
 namespace Gabriels.CRM.LeadManagement.ajax
 {
-	/// <summary>
-	/// Summary description for AgentWebsiteManagementHandler
-	/// </summary>
-	public class AgentWebsiteManagementHandler : AjaxHandler, IReadOnlySessionState
+    /// <summary>
+    /// Summary description for AgentWebsiteManagementHandler
+    /// </summary>
+    public class AgentWebsiteManagementHandler : AjaxHandler, IReadOnlySessionState
 	{
 		private const string IsPublishButtonEnabled = "isPublishButtonEnabled";
 		private const string IsPurchaseButtonEnabled = "isPurchaseButtonEnabled";
@@ -91,12 +92,30 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case PublishButtonWasPushed:
 				{
 					var response = await AgentWebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity(
-						currentUser.IdAppUser);
-					return new ProcessActionResult
+                        currentUser.IdAppUser);
+
+					if (response.IdStatus)
+					{							
+						return new ProcessActionResult()
+						{
+							Status = response.IdStatus,
+							Data = new
+							{
+								websiteUrl = response.Details			
+							},
+							Message = string.Empty
+                        };
+					}
+
+                    return new ProcessActionResult
 					{
-						Status = true,
-						Data = response,
-						Message = string.Empty
+						Status = response.IdStatus,
+                        Data = new
+                        {
+                            supportEmail = response.Details,
+                            errorNo = response.ErrorNo
+                        },
+                        Message = string.Empty
 					};
 				}
 
@@ -210,13 +229,13 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							websiteUrl = websiteData?.WebsiteUrl ?? string.Empty;
 						}
 
-						var websiteWasMarkedToBeSyncedToAffinity = false;
+						var resultSyncedToAffinity = new SyncedToAffinity();
 						// if it is a successful subscription payment
 						// 1. we need to mark website to be synced to Affinity
 						// 2. the user role will be updated in DB (to AgentWebsite), so we need to force update the user's profile data
 						if (isSubscription && action == PaymentSuccessful)
 						{
-							websiteWasMarkedToBeSyncedToAffinity = await AgentWebsiteManagementBL
+                                resultSyncedToAffinity = await AgentWebsiteManagementBL
 								.MarkWebsiteToBeSyncedToAffinity(currentUser.IdAppUser);
 
 							DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
@@ -234,8 +253,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								websiteUrl,
 								isSubscription,
 								idPaymentType = paymentLog.IdPaymentType,
-								websiteWasMarkedToBeSyncedToAffinity
-							},
+                                websiteWasMarkedToBeSyncedToAffinity = resultSyncedToAffinity != null ? resultSyncedToAffinity.IdStatus : false,
+                                details = resultSyncedToAffinity != null ?  resultSyncedToAffinity.Details : "",
+                                errorNo = resultSyncedToAffinity != null ? resultSyncedToAffinity.ErrorNo : "500"
+                            },
 							Message = action == PaymentSuccessful
 								? "<html><body><h1>Thank you for purchasing Agent Website! Your website was marked for synchronization in Affinity.</h1></body></html>"
 								: "<html><body><h1>Payment was unsuccessful. You were not charged. The website couldn't be marked for synchronization in Affinity.</h1></body></html>"

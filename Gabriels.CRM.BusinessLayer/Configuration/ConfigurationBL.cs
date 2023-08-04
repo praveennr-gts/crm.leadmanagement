@@ -506,7 +506,12 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 				subscriptionId, paymentStatus, paymentIntentStatus, subscriptionEndDate);
 		}
 
-		public async Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate)
+        public async Task<int> UpdateSubscriptionEndDateAsync(string subscriptionId, string paymentStatus, DateTime subscriptionEndDate)
+        {
+            return await _configurationDAL.UpdateSubscriptionEndDateAsync(subscriptionId, paymentStatus, subscriptionEndDate);
+        }
+
+        public async Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate)
 		{
 			return await _configurationDAL.CancelSubscriptionAsync(subscriptionId, subscriptionEndDate);
 		}
@@ -558,6 +563,21 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		{
 			var result = await _configurationDAL.GetPhoneTypesAsync();
 			return Mapper.Map<IEnumerable<PhoneType>>(result);
+		}
+
+        public async Task<bool> CheckPaymentAsPaidByPaymentTypeAsync(int idPaymentType, int idAppUser, string idListing)
+        {
+            return await _configurationDAL.CheckPaymentAsPaidByPaymentTypeAsync(idPaymentType, idAppUser, idListing);
+        }		
+
+		public async Task<IEnumerable<KeyValuePair<int, string>>> GetTaskStatusesAsync()
+		{
+			return await _configurationDAL.GetTaskStatusesAsync();
+		}
+
+		public async Task<IEnumerable<KeyValuePair<int, string>>> GetTaskPrioritiesAsync()
+		{
+			return await _configurationDAL.GetTaskPrioritiesAsync();
 		}
 	}
 }

@@ -31,5 +31,9 @@
 		public const string EnableSignUp = "enableSignUp";
 
 		public const string EnableThrottleAndIPFiltering = "enableThrottleAndIPFiltering";
-	}
+
+        public const string EnableContactFollowUpShowAllContacts = "enableContactFollowUpShowAllContacts";
+
+        public const string EnablePropertyWebsitePayment = "enablePropertyWebsitePayment";
+    }
 }

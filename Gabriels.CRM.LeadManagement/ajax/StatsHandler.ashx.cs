@@ -18,6 +18,8 @@ using Gabriels.CRM.ModuleContainer;
 using LeadManagement.Utilities;
 using Gabriels.CRM.BusinessLayer.Entities.Lead;
 using LatestLeadMessage = Gabriels.CRM.BusinessLayer.Entities.Lead.LatestLeadMessage;
+using Gabriels.CRM.BusinessLayer.Dashboard;
+using Gabriels.CRM.BusinessLayer.Listings;
 
 namespace LeadManagement.ajax
 {
@@ -44,6 +46,8 @@ namespace LeadManagement.ajax
         private const string GetMassEmailContactStats = "GetMassEmailContactStats";
         private const string GetPredefinedTagValues = "GetPredefinedTagValues";
         private const string GetFullLocationSuggest = "GetFullLocationSuggest";
+        private const string GetActivityTickerCounts = "GetActivityTickerCounts";
+        private const string GetFullLocationSuggestGrouped = "GetFullLocationSuggestGrouped";
 
         public IDXServiceProxyBL DxServiceProxyBL { get; set; }
         public IMassEmailBL MassEmailBL { get; set; }
@@ -51,6 +55,8 @@ namespace LeadManagement.ajax
 		public IContactsBL ContactsBL { get; set; }
         public ILeadStatsBL LeadStatsBL { get; set; }
         public ICustomerStatusBL CustomerStatusBL { get; set; }
+        public IDashboardBL DashboardBL { get; set; }
+        public IListingsBL ListingsBL { get; set; }
 
         /// <inheritdoc />
         public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -214,7 +220,8 @@ namespace LeadManagement.ajax
 		                ActionParameters.GetBoolOrNull("suggestWithCount") ?? false,
 		                ActionParameters.GetString("levels"),
                         ActionParameters.GetBoolOrNull("useClientIdWebsite") ?? false,
-                        ActionParameters.GetString("parentId"));
+                        ActionParameters.GetString("parentId"),
+                        false);
 
 	                return new ProcessActionResult
 	                {
@@ -223,7 +230,35 @@ namespace LeadManagement.ajax
 					};
                 }
 
-				case GetLaunchAllStatus:
+                case GetFullLocationSuggestGrouped:
+                {
+                    var keyword = ActionParameters.GetString("keyword");
+                    var results = await DxServiceProxyBL.GetLocationSuggestResultAsync(keyword,
+                        ActionParameters.GetBoolOrNull("suggestWithCount") ?? false,
+                        ActionParameters.GetString("levels"),
+                        ActionParameters.GetBoolOrNull("useClientIdWebsite") ?? false,
+                        ActionParameters.GetString("parentId"),
+                        true);
+
+                    var filters = new Dictionary<string, object>
+                    {
+				        
+                        {"searchbyaddressorid", keyword},
+                        
+                    };
+
+                    var listings = await ListingsBL.GetFilteredListingsAsync(filters);
+
+                    var resultGroupedOnRegionLevels = DxServiceProxyBL.GetLocationSuggestResultGroupedOnRegionLevels(results, listings.Item1, keyword);
+
+                    return new ProcessActionResult
+                    {
+                        Status = true,
+                        Data = resultGroupedOnRegionLevels
+                    };
+                }
+
+                case GetLaunchAllStatus:
 				{
 					var customerAllStatus = await LeadStatsBL.GetCustomerAllStatusAsync();
                     return new ProcessActionResult
@@ -318,8 +353,17 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                //default:
-                //    throw new Exception($"Action implementation is missing for {action}.");
+                case GetActivityTickerCounts:
+                {
+                    return new ProcessActionResult
+                    {
+                        Status = true,
+                        Data = new { activityTicker = await DashboardBL.GetActivityTickerCountsAsync() }
+                    };
+                }
+
+                    //default:
+                    //    throw new Exception($"Action implementation is missing for {action}.");
             }
 
             if (!HttpContext.Current.Response.IsClientConnected)

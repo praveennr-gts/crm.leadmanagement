@@ -118,7 +118,9 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		Task<int> UpdatePaymentLogEntryAsync(string stripeSessionId, string invoiceId, string invoiceStatus,
 			string subscriptionId, string paymentStatus, string paymentIntentStatus, DateTime? subscriptionEndDate);
 
-		Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate);
+		Task<int> UpdateSubscriptionEndDateAsync(string subscriptionId, string paymentStatus, DateTime subscriptionEndDate);
+
+        Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate);
 
 		Task<int> MarkUncollectibleSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate);
 
@@ -135,5 +137,11 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		Task<bool> CheckConfigurationFeatureByIdWebsiteAsync(int idWebsite, string key);
 
 		Task<IEnumerable<PhoneType>> GetPhoneTypesAsync();
+
+		Task<bool> CheckPaymentAsPaidByPaymentTypeAsync(int idPaymentType, int idAppUser, string idListing);
+
+		Task<IEnumerable<KeyValuePair<int, string>>> GetTaskStatusesAsync();
+
+		Task<IEnumerable<KeyValuePair<int, string>>> GetTaskPrioritiesAsync();
 	}
 }

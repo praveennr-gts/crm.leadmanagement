@@ -20,7 +20,7 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings
 {
-	class ListingsDAL : BaseDataAccessLayer, IListingsDAL
+    class ListingsDAL : BaseDataAccessLayer, IListingsDAL
 	{
 		private const double RangeFilterMaxValue = 999000000;
 
@@ -676,9 +676,9 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 					                 (_listingSearchFilterProvider.GetKeywordFilter(term, "address") ||
 					                  _listingSearchFilterProvider.GetKeywordFilter(term, "idmls"));
 				}
-			}
+			}            
 
-			if (filters.ContainsKey("searchbyaddressterm"))
+            if (filters.ContainsKey("searchbyaddressterm"))
 			{
 				var searchByAddressTerm = filters["searchbyaddressterm"]?.ToString();
 				if (!string.IsNullOrEmpty(searchByAddressTerm))
@@ -697,7 +697,19 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				}
 			}
 
-			if (filters.ContainsKey("loadeddaysago"))
+            if (filters.ContainsKey("searchbyaddressorid"))
+            {
+                var term = filters["searchbyaddressorid"]?.ToString();
+                if (!string.IsNullOrEmpty(term))
+                {
+                    queryContainer = queryContainer &&
+                                     (_listingSearchFilterProvider.GetStreetFilter(term) ||
+                                      _listingSearchFilterProvider.GetIdMLSFilter(term) ||
+                                        _listingSearchFilterProvider.GetIdWebArrayFilter(new[] { term }));
+                }
+            }
+
+            if (filters.ContainsKey("loadeddaysago"))
 			{
 				var loadedDaysAgo = filters["loadeddaysago"]?.ToString();
 				if (!string.IsNullOrEmpty(loadedDaysAgo) && int.TryParse(loadedDaysAgo, out var daysAgoLoaded) &&
@@ -716,9 +728,9 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 					queryContainer = queryContainer && _listingSearchFilterProvider.GetMarketStatusesFilter(
 						marketStatuses.Split(';').Select(l => l.Trim()).ToArray());
 				}
-			}
+			}            
 
-			return await GetListingsAsync(queryContainer, fields, elasticSearchType, recordsFrom, size, orderBy,
+            return await GetListingsAsync(queryContainer, fields, elasticSearchType, recordsFrom, size, orderBy,
 				orderAscending, excludeFields);
 		}
 
@@ -928,6 +940,16 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			return await QueryFirstOrDefaultAsync<ListingRawDataInfo>("usp_Listings_GetRawXMLDataById", new
 			{
 				IdListing = idListing
+			});
+		}
+
+		public async Task<IEnumerable<ListingAdditionalInfo>> GetGetListingAdditionalDataAsync(int idAppUserContext, string channel, IEnumerable<StringValueInfo> idListings)
+		{
+			return await QueryAsync<ListingAdditionalInfo>("usp_CRM_GetListingsAdditionalData", new
+			{
+				IdAppUserContext = idAppUserContext,
+				Channel = channel,
+				IdListings = (idListings ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType)
 			});
 		}
 	}

@@ -137,29 +137,27 @@ namespace LeadManagement.ajax
 
 				case GetSalesPipelineInfo:
 				{
-					//TODO: what happens if the action params are null?
 					var result = await AccountBL.GetSalesPipelineInfoAsync(
-						(DateTime) ActionParameters.GetDateTimeOrNull("startDate"),
-						(DateTime) ActionParameters.GetDateTimeOrNull("endDate"));
+						ActionParameters.GetDateTimeOrNull("startDate") ?? DateTime.Now,
+						ActionParameters.GetDateTimeOrNull("endDate") ?? DateTime.Now);
 
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new {result}
+						Data = new { result }
 					};
 				}
 
 				case GetRentalsPipelineInfo:
 				{
-					//TODO: what happens if the action params are null?
 					var result = await AccountBL.GetRentalsPipelineInfoAsync(
-						(DateTime) ActionParameters.GetDateTimeOrNull("startDate"),
-						(DateTime) ActionParameters.GetDateTimeOrNull("endDate"));
+						ActionParameters.GetDateTimeOrNull("startDate") ?? DateTime.Now,
+						ActionParameters.GetDateTimeOrNull("endDate") ?? DateTime.Now);
 
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new {result}
+						Data = new { result }
 					};
 				}
 
@@ -642,10 +640,10 @@ namespace LeadManagement.ajax
 						throw new AuthorizationException();
 					}
 
-					var idAppUsers = (List<IntValue>) LeadManagementHelper.Deserialize(
+					var idAppUsers = (List<IntValue>)LeadManagementHelper.Deserialize(
 						ActionParameters.GetString("IdAppUsers", "[]"), typeof(List<IntValue>));
-					var idAppUsersList = idAppUsers?.ToList() ?? new List<IntValue>();
-					if (!idAppUsersList.Any())
+					var idAppUsersList = idAppUsers?.ToList();
+					if (idAppUsersList?.Any() == false)
 					{
 						return new ProcessActionResult
 						{
@@ -1142,7 +1140,7 @@ namespace LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new {utilityServiceSettings = uploadSettings}
+						Data = new { utilityServiceSettings = uploadSettings }
 					};
 				}
 
@@ -1403,11 +1401,14 @@ namespace LeadManagement.ajax
 				user.Neighborhood,
 				user.Zip,
 				user.UTCOffsetMinutes,
-				user.IsEmailSESVerfied,
+				/* coordinate correction with FE team */
+				IsEmailSESVerfied = user.IsEmailSESVerified,
 				user.IsAffinityAgent,
 				user.IsDataLinkCompleted,
 				user.DoNotResendVerificationEmail,
-				user.DoNotShowPrimaryServiceAreaModel
+				user.DoNotShowPrimaryServiceAreaModel,
+				user.AgentAddress,
+				user.BrokerName
 			};
 		}
 	}

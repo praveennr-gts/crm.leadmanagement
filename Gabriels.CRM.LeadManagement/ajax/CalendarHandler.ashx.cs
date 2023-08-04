@@ -363,7 +363,10 @@ namespace LeadManagement.ajax
 				case ViewAll:
 				case ViewScheduled:
 					{
-						var myEvents = await CalendarBL.GetCalendarEventsAsync();
+						var myEvents = await CalendarBL.GetCalendarEventsAsync(null,
+							ActionParameters.GetString("selectedDate"),
+							ActionParameters.GetString("orderBy"),
+							ActionParameters.GetBoolOrNull("orderAscending") ?? false);
 						//TODO: check if this is possible
 
 						if (action == ViewScheduled)

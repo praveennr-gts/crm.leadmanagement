@@ -163,8 +163,13 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool
 
         public bool IsServiceArea { get; set; }
         
-        public int? ServiceAreaNumber { get; set; }
-    }
+        public int ServiceAreaNumber { get; set; }
+
+        public bool openInNewWindow { get; set; }
+
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public int pageId { get; set; }
+	}
 
     public class SubMenuLinks
     {
@@ -199,27 +204,37 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool
 
         public int ServiceAreaNumber { get; set; }
 
-        public SubMenuLinks()
+        public bool openInNewWindow { get; set; }
+
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+		public int pageId { get; set; }
+
+		public SubMenuLinks()
         {
         }
 
-        public SubMenuLinks(SubMenuLinks subMenuLinks)
-        {
-	        name = subMenuLinks.name;
-	        url = subMenuLinks.url;
-	        seopath = subMenuLinks.seopath;
-	        type = subMenuLinks.type;
-	        uuid = subMenuLinks.uuid;
-	        editable = subMenuLinks.editable;
+		public SubMenuLinks(SubMenuLinks subMenuLinks)
+		{
+			name = subMenuLinks.name;
+			url = subMenuLinks.url;
+			seopath = subMenuLinks.seopath;
+			type = subMenuLinks.type;
+			uuid = subMenuLinks.uuid;
+			
+			editable = subMenuLinks.editable;
+			childs = subMenuLinks.childs;
+			isSortable = subMenuLinks.isSortable;
+			locationName = subMenuLinks.locationName;
+			location = subMenuLinks.location;
 
-	        childs = subMenuLinks.childs;
-	        isSortable = subMenuLinks.isSortable;
-	        locationName = subMenuLinks.locationName;
-	        IdRegion = subMenuLinks.IdRegion;
-	        IsServiceArea = subMenuLinks.IsServiceArea;
-	        ServiceAreaNumber = subMenuLinks.ServiceAreaNumber;
-        }
-	}
+			IdRegion = subMenuLinks.IdRegion;
+			IsServiceArea = subMenuLinks.IsServiceArea;
+			ServiceAreaNumber = subMenuLinks.ServiceAreaNumber;
+
+			openInNewWindow = subMenuLinks.openInNewWindow;
+			pageId = subMenuLinks.pageId;
+		}
+    }
 
     public class PropertyWidgets
     {

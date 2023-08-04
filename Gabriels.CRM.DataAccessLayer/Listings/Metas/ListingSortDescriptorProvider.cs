@@ -99,12 +99,30 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 				sortDescriptor = sortDescriptor.Field(sortSelector =>
 				{
 					var fieldSortDescriptor = new FieldSortDescriptor<ListingESInfo>();
-					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.Price.Value);
+					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.Meta.MarketStatus);
 					fieldSortDescriptor.Order(sortOrder);
 					return fieldSortDescriptor;
 				});
 			}
-			else
+            else if (string.Equals(orderBy, "SqFeetInteriorDisplay", StringComparison.CurrentCultureIgnoreCase))
+            {
+                sortDescriptor = sortDescriptor.Field(sortSelector =>
+                {
+                    var fieldSortDescriptor = new FieldSortDescriptor<ListingESInfo>();
+                    fieldSortDescriptor = fieldSortDescriptor.Field(field => field.Size.Interior.Imperial.Value);
+                    fieldSortDescriptor.Order(sortOrder);
+					if (sortOrder == SortOrder.Ascending)
+					{
+						fieldSortDescriptor.MissingFirst();
+                    }
+					else
+					{
+						fieldSortDescriptor.MissingLast();
+                    }                   
+                    return fieldSortDescriptor;
+                });
+            }
+            else
 			{
 				return null;
 			}

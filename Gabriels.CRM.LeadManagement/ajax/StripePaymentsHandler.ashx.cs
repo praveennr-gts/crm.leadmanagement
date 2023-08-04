@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.BusinessLayer.PropertyWebsite;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Configuration;
+using Gabriels.CRM.BusinessLayer.PropertyWebsite;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
@@ -22,16 +23,12 @@ namespace Gabriels.CRM.LeadManagement.ajax
 	{
 		private const string CreatePropertyWebsiteCheckoutSession = "CreatePropertyWebsiteCheckoutSession";
 		private const string CreateAgentWebsiteCheckoutSession = "CreateAgentWebsiteCheckoutSession";
-		private const string CreateFullVelocityCheckoutSession = "CreateFullVelocityCheckoutSession";
-		private const string CreateMonthlyPropertyWebsiteCheckoutSession =
-			"CreateMonthlyPropertyWebsiteCheckoutSession";
-		private const string CreateAnnualPropertyWebsiteCheckoutSession =
-			"CreateAnnualPropertyWebsiteCheckoutSession";
+		private const string CreateFullVelocityCheckoutSession = "CreateFullVelocityCheckoutSession";       
 		private const string BuyCustomDomainCheckoutSession = "BuyCustomDomainCheckoutSession";
 		private const string BuySSLcertificateCheckoutSession = "BuySSLcertificateCheckoutSession";
 
-		//[HttpGet("/order/success")]
-		private const string OrderSuccess = "OrderSuccess";
+        //[HttpGet("/order/success")]
+        private const string OrderSuccess = "OrderSuccess";
 		private const string OrderCancel = "OrderCancel";
 		private const string CancelSubscription = "CancelSubscription";
 
@@ -59,48 +56,108 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			switch (action)
 			{
 				case CreatePropertyWebsiteCheckoutSession:
-				{
+                {
+					var subscriptionPlanType = ActionParameters.GetIntOrNull("subscriptionPlanType");
+					var domainType = ActionParameters.GetIntOrNull("domainType");
+					var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false;
 					var idListing = ActionParameters.GetString("idListing") ?? string.Empty;
 					var callbackPage = ActionParameters.GetString("callbackPage") ?? string.Empty;
+					var isUpdate = ActionParameters.GetBoolOrNull("isUpdate") ?? false;	
 
 					var redirectURL = !string.IsNullOrEmpty(callbackPage) && callbackPage == ViewName.Dashboard
 						? $"https://{hostUrl}/DashboardPage"
 						: $"https://{hostUrl}/ListingDetailPage/{idListing}";
 
-					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
-						PaymentType.PropertyWebsite);
+					var propertyWebsitePayment = new StripePayment();
+                    var lineItems = new List<SessionLineItemOptions>();
 
-					var options = new SessionCreateOptions
+                    if (!isUpdate)
 					{
-						PaymentMethodTypes = new List<string> { CardPaymentMethodType },
-						LineItems = new List<SessionLineItemOptions>
-						{
-							new SessionLineItemOptions
-							{
-								PriceData = new SessionLineItemPriceDataOptions
-								{
-									// the amount sent to Stripe is in cents, we set it in dollars
-									// can we set it up in cents as well?
-									UnitAmount = stripePayment.Cost * 100,
-									Currency = USDCurrency,
-									ProductData = new SessionLineItemPriceDataProductDataOptions
-									{
-										Name = !string.IsNullOrWhiteSpace(stripePayment.DisplayName)
-											? stripePayment.DisplayName
-											: "Property Website"
-									}
-								},
-								Quantity = 1
-							}
-						},
-						Mode = StripeSessionModePayment,
-						SuccessUrl = $"{redirectURL}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
-						CancelUrl = $"{redirectURL}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}"
-					};
+						propertyWebsitePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
+                        subscriptionPlanType == (int)SubscriptionPlanType.Monthly 
+						? PaymentType.MonthlyPropertyWebsite
+						: PaymentType.AnnualPropertyWebsite);
 
-					var stripeSession = await sessionService.CreateAsync(options);
-					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, stripePayment.IdPaymentType,
-						idListing, stripeSession.Id);
+						lineItems.Add(new SessionLineItemOptions  
+                        {
+							PriceData = new SessionLineItemPriceDataOptions
+							{
+								UnitAmount = propertyWebsitePayment.Cost * 100,
+								Currency = USDCurrency,
+								ProductData = new SessionLineItemPriceDataProductDataOptions
+								{
+									Name = (!string.IsNullOrWhiteSpace(propertyWebsitePayment.DisplayName)
+										? propertyWebsitePayment.DisplayName
+										: subscriptionPlanType == (int)SubscriptionPlanType.Monthly
+										? "Monthly Property Website" : "Annual Property Website") + " " + idListing,
+									Images = new List<string> { settings.StripeImageUrl }
+								},
+								Recurring = new SessionLineItemPriceDataRecurringOptions
+								{
+									Interval = subscriptionPlanType == (int)SubscriptionPlanType.Monthly
+												? "month" : "year",
+									IntervalCount = 1
+								}
+							},
+							Quantity = 1							
+						});
+					}
+
+					if (domainType == (int)DomainType.CustomDomain && 
+					!await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
+                    (int)PaymentType.CustomDomain, currentUser.IdAppUser, idListing))
+					{
+						lineItems.Add(new SessionLineItemOptions //Custom Domain
+						{
+							Price = settings.StripeCustomDomainPriceId, Quantity = 1
+						});
+					}
+
+					if (addSSLCertificate && 
+					!await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
+                    (int)PaymentType.SSLCertificate, currentUser.IdAppUser, idListing))
+					{
+						lineItems.Add(new SessionLineItemOptions //SSL Certificate
+						{
+							Price = settings.StripeSSLCertificatePriceId, Quantity = 1
+						});
+					}
+
+					var options = new SessionCreateOptions();
+                    options.PaymentMethodTypes = new List<string> { CardPaymentMethodType };
+                    options.LineItems = lineItems;                        
+                    options.SuccessUrl = $"{redirectURL}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}";
+                    options.CancelUrl = $"{redirectURL}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}";
+
+                    if (!isUpdate)
+					{						
+						options.Mode = StripeSessionModeSubscription;
+						options.SubscriptionData = new SessionSubscriptionDataOptions { TrialPeriodDays = propertyWebsitePayment.TrialPeriodDays };												
+					}
+                    else
+                    {                        
+                        options.Mode = StripeSessionModePayment;
+                    }
+
+                    var stripeSession = await sessionService.CreateAsync(options);
+
+                    if (!isUpdate) 
+					{ 
+						await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
+						propertyWebsitePayment.IdPaymentType, idListing, stripeSession.Id);
+					}					
+
+					if (domainType == (int)DomainType.CustomDomain)
+					{						
+						await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
+							(int)PaymentType.CustomDomain, idListing, stripeSession.Id);
+					}
+
+					if (addSSLCertificate)
+					{						
+						await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
+							(int)PaymentType.SSLCertificate, idListing, stripeSession.Id);
+					}
 
 					return new ProcessActionResult
 					{
@@ -174,200 +231,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var stripeSession = await sessionService.CreateAsync(options);
 					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, stripePayment.IdPaymentType,
 						null, stripeSession.Id);
-
-					return new ProcessActionResult
-					{
-						Status = true,
-						Data = new
-						{
-							sessionId = stripeSession.Id,
-							stripeKey = stripePublishableApiKey
-						}
-					};
-				}
-
-				case CreateMonthlyPropertyWebsiteCheckoutSession:
-				{
-					var domainType = ActionParameters.GetIntOrNull("domainType");
-					var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false;
-					var idListing = ActionParameters.GetString("idListing") ?? string.Empty;
-					var callbackPage = ActionParameters.GetString("callbackPage") ?? string.Empty;
-
-					var redirectURL = !string.IsNullOrEmpty(callbackPage) && callbackPage == ViewName.Dashboard
-						? $"https://{hostUrl}/DashboardPage"
-						: $"https://{hostUrl}/ListingDetailPage/{idListing}";
-
-					var propertyWebsitePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
-						PaymentType.MonthlyPropertyWebsite);
-
-					var lineItems = new List<SessionLineItemOptions> //Monthly Property Website
-					{
-						new SessionLineItemOptions
-						{
-							PriceData = new SessionLineItemPriceDataOptions
-							{
-								UnitAmount = propertyWebsitePayment.Cost * 100,
-								Currency = USDCurrency,
-								ProductData = new SessionLineItemPriceDataProductDataOptions
-								{
-									Name = (!string.IsNullOrWhiteSpace(propertyWebsitePayment.DisplayName)
-										? propertyWebsitePayment.DisplayName
-										: "Monthly Property Website") + " " + idListing,
-									Images = new List<string> { settings.StripeImageUrl }
-								},
-								Recurring = new SessionLineItemPriceDataRecurringOptions
-								{
-									Interval = "month", IntervalCount = 1
-								}
-							},
-							Quantity = 1
-						}
-					};
-
-					if (domainType == (int)DomainType.CustomDomain)
-					{
-						lineItems.Add(new SessionLineItemOptions //Custom Domain
-						{
-							Price = settings.StripeCustomDomainPriceId, Quantity = 1
-						});
-					}
-
-					if (addSSLCertificate)
-					{
-						lineItems.Add(new SessionLineItemOptions //SSL Certificate
-						{
-							Price = settings.StripeSSLCertificatePriceId, Quantity = 1
-						});
-					}
-
-					var options = new SessionCreateOptions
-					{
-						PaymentMethodTypes = new List<string> { CardPaymentMethodType },
-						LineItems = lineItems,
-						Mode = StripeSessionModeSubscription,
-						SubscriptionData = new SessionSubscriptionDataOptions { TrialPeriodDays = propertyWebsitePayment.TrialPeriodDays },
-						SuccessUrl =
-							$"{redirectURL}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
-						CancelUrl =
-							$"{redirectURL}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}"
-					};
-
-					var stripeSession = await sessionService.CreateAsync(options);
-					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
-						propertyWebsitePayment.IdPaymentType, idListing, stripeSession.Id);
-
-					if (domainType == (int)DomainType.CustomDomain)
-					{
-						var customDomainPayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
-							PaymentType.CustomDomain);
-						await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
-							customDomainPayment.IdPaymentType, idListing, stripeSession.Id);
-					}
-
-					if (addSSLCertificate)
-					{
-						var sslCertificatePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
-							PaymentType.SSLCertificate);
-						await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
-							sslCertificatePayment.IdPaymentType, idListing, stripeSession.Id);
-					}
-
-					return new ProcessActionResult
-					{
-						Status = true,
-						Data = new
-						{
-							sessionId = stripeSession.Id,
-							stripeKey = stripePublishableApiKey
-						}
-					};
-				}
-
-				case CreateAnnualPropertyWebsiteCheckoutSession:
-				{
-					var domainType = ActionParameters.GetIntOrNull("domainType");
-					var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false;
-					var idListing = ActionParameters.GetString("idListing") ?? string.Empty;
-					var callbackPage = ActionParameters.GetString("callbackPage") ?? string.Empty;
-
-					var redirectURL = !string.IsNullOrEmpty(callbackPage) && callbackPage == ViewName.Dashboard
-						? $"https://{hostUrl}/DashboardPage"
-						: $"https://{hostUrl}/ListingDetailPage/{idListing}";
-
-					var propertyWebsitePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
-						PaymentType.AnnualPropertyWebsite);
-
-					var lineItems = new List<SessionLineItemOptions> //Annual Property Website
-					{
-						new SessionLineItemOptions
-						{
-							PriceData = new SessionLineItemPriceDataOptions
-							{
-								UnitAmount = propertyWebsitePayment.Cost * 100,
-								Currency = USDCurrency,
-								ProductData = new SessionLineItemPriceDataProductDataOptions
-								{
-									Name = (!string.IsNullOrWhiteSpace(propertyWebsitePayment.DisplayName)
-										? propertyWebsitePayment.DisplayName
-										: "Annual Property Website") + " " + idListing,
-									Images = new List<string> { settings.StripeImageUrl }
-								},
-								Recurring = new SessionLineItemPriceDataRecurringOptions
-								{
-									Interval = "year", IntervalCount = 1
-								}
-							},
-							Quantity = 1
-						}
-					};
-
-					if (domainType == (int)DomainType.CustomDomain)
-					{
-						lineItems.Add(new SessionLineItemOptions //Custom Domain
-						{
-							Price = settings.StripeCustomDomainPriceId, Quantity = 1
-						});
-					}
-
-					if (addSSLCertificate)
-					{
-						lineItems.Add(new SessionLineItemOptions //SSL Certificate
-						{
-							Price = settings.StripeSSLCertificatePriceId, Quantity = 1
-						});
-					}
-
-					var options = new SessionCreateOptions
-					{
-						PaymentMethodTypes = new List<string> { CardPaymentMethodType },
-						LineItems = lineItems,
-						Mode = StripeSessionModeSubscription,
-						SubscriptionData = new SessionSubscriptionDataOptions { TrialPeriodDays = propertyWebsitePayment.TrialPeriodDays },
-						SuccessUrl =
-							$"{redirectURL}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
-						CancelUrl =
-							$"{redirectURL}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}"
-					};
-
-					var stripeSession = await sessionService.CreateAsync(options);
-					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
-						propertyWebsitePayment.IdPaymentType, idListing, stripeSession.Id);
-
-					if (domainType == (int)DomainType.CustomDomain)
-					{
-						var customDomainPayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
-							PaymentType.CustomDomain);
-						await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
-							customDomainPayment.IdPaymentType, idListing, stripeSession.Id);
-					}
-
-					if (addSSLCertificate)
-					{
-						var sslCertificatePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
-							PaymentType.SSLCertificate);
-						await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
-							sslCertificatePayment.IdPaymentType, idListing, stripeSession.Id);
-					}
 
 					return new ProcessActionResult
 					{

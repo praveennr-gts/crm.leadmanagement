@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.DXService;
 using Gabriels.CRM.BusinessLayer.Entities.DX;
+using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -34,10 +35,13 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		IEnumerable<LocationSuggestResult> GetLocationsSuggestResultFromRenoRegionAsync(IEnumerable<RenoRegion> regions,
 			bool useClientIdWebsite = false);
 
-		Task<IEnumerable<LocationSuggestResult>> GetLocationSuggestResultAsync(string keyword, bool suggestWithCount,
-			string levels, bool useClientIdWebsite = false, string parentId = null);
+        Task<IEnumerable<LocationSuggestResult>> GetLocationSuggestResultAsync(string keyword, bool suggestWithCount,
+			string levels, bool useClientIdWebsite = false, string parentId = null, bool isGrouping = false);
 
 		Task<IEnumerable<LocationSuggestResult>> GetRegionsByParentIdAndSrLevel(decimal parentId, int childrenRegionLevel,
-	bool useClientIdWebsite, int maxResults = 1000, bool suggestFullName = true);
-	}
+		bool useClientIdWebsite, int maxResults = 1000, bool suggestFullName = true);
+
+        LocationSuggestResultGrouping GetLocationSuggestResultGroupedOnRegionLevels(IEnumerable<LocationSuggestResult> results,
+            IEnumerable<ListingES> listings, string keyword);
+    }
 }

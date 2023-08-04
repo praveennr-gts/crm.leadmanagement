@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetPropertyWebsites] @IdAccountGroup INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_Report_GetPropertyWebsites] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAppUserContext INT
 	,@StartDate DATETIME = NULL
@@ -125,7 +128,7 @@ BEGIN
 	LEFT JOIN dbo.vw_PersistentRecords_Listings c WITH (NOLOCK) ON c.IdWebsite = g.RegionIdWebsite
 		AND c.IdRecord_Web = a.IdListing
 	LEFT JOIN dbo.Listing_PropertyWebsite_AdditionalDomain d WITH (NOLOCK) ON a.IdListing = d.IdListing
-	WHERE a.IdListing LIKE CONVERT(VARCHAR, g.RegionIdWebsite) + '-l-%'
+	WHERE (a.IdListing LIKE CONVERT(VARCHAR, g.RegionIdWebsite) + '-l-%' OR a.IdListing LIKE CONVERT(VARCHAR, @IdWebsite) + '-l-%')
 		AND a.ProcessStatus = 1
 		AND (
 			(

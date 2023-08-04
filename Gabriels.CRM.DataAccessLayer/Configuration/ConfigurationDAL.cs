@@ -300,8 +300,17 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 				SubscriptionEndDate = subscriptionEndDate
 			});
 		}
+        public async Task<int> UpdateSubscriptionEndDateAsync(string subscriptionId, string paymentStatus, DateTime subscriptionEndDate)
+        {
+            return await ExecuteAsync("usp_CRM_UpdateSubscriptionEndDate", new
+            {
+                SubscriptionId = subscriptionId,
+                PaymentStatus = paymentStatus,                
+                SubscriptionEndDate = subscriptionEndDate
+            });
+        }
 
-		public async Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate)
+        public async Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate)
 		{
 			return await ExecuteAsync("usp_CRM_CancelSubscription", new
 			{
@@ -365,6 +374,26 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		public async Task<IEnumerable<PhoneTypeInfo>> GetPhoneTypesAsync()
 		{
 			return await QueryAsync<PhoneTypeInfo>("usp_Configuration_GetPhoneTypes");
+		}
+
+        public async Task<bool> CheckPaymentAsPaidByPaymentTypeAsync(int idPaymentType, int idAppUser, string idListing)
+        {
+            return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CheckPaymentAsPaidByPaymentType", new 
+			{
+                IdPaymentType= idPaymentType,
+                IdAppUser = idAppUser,
+                IdListing = idListing
+            });
+        } 
+
+		public Task<IEnumerable<KeyValuePair<int, string>>> GetTaskStatusesAsync()
+		{
+			return QueryAsync<KeyValuePair<int, string>>("usp_Configuration_GetTaskStatus");
+		}
+
+		public Task<IEnumerable<KeyValuePair<int, string>>> GetTaskPrioritiesAsync()
+		{
+			return QueryAsync<KeyValuePair<int, string>>("usp_Configuration_GetTaskPriority");
 		}
 	}
 }

@@ -10,7 +10,8 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Contracts
 	{
 		T QueryFirstOrDefault<T>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure);
 		Task<T> QueryFirstOrDefaultAsync<T>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure);
-		Task<IEnumerable<T>> QueryAsync<T>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure, CancellationToken cancellationToken = default(CancellationToken));
+		Task<T> QueryFirstOrDefaultAsync<T>(string sql, int sqlTimeout, object parameters = null, CommandType commandType = CommandType.StoredProcedure);
+        Task<IEnumerable<T>> QueryAsync<T>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure, CancellationToken cancellationToken = default(CancellationToken));
 		Task<Tuple<IEnumerable<T1>, IEnumerable<T2>>> QueryMultipleAsync<T1, T2>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure);
 		Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>>> QueryMultipleAsync<T1, T2, T3>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure);
 		Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>>> QueryMultipleAsync<T1, T2, T3, T4>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure);

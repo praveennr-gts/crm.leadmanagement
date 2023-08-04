@@ -271,5 +271,11 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 		public string ZipCode { get; set; }
 
 		public string[] StatusFlags { get; set; }
+
+		public int? SellerIdContact { get; set; }
+
+		public string SellerName { get; set; }
+
+		public bool? IsPropertyWebsiteAvailable { get; set; }
 	}
 }

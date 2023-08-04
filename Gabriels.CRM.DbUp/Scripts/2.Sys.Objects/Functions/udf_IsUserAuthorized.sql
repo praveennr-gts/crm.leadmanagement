@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -20,10 +21,11 @@ CREATE FUNCTION udf_IsUserAuthorized
 RETURNS BIT
 AS
 BEGIN
-	IF(EXISTS(SELECT 1 FROM AppUser_Contexts c INNER JOIN AppUser_Context_Roles cr ON c.IdAppUserContext = cr.IdAppUserContext
-				INNER JOIN Roles r ON cr.IdRole = r.IdRole
-				INNER JOIN RolePermissions rp ON r.IdRole = rp.IdRole
-				INNER JOIN Permissions p ON rp.IdPermission = p.IdPermission
+	IF(EXISTS(SELECT 1 FROM AppUser_Contexts c WITH (NOLOCK) 
+	            INNER JOIN AppUser_Context_Roles cr  WITH (NOLOCK) ON c.IdAppUserContext = cr.IdAppUserContext
+				INNER JOIN Roles r  WITH (NOLOCK) ON cr.IdRole = r.IdRole
+				INNER JOIN RolePermissions rp WITH (NOLOCK) ON r.IdRole = rp.IdRole
+				INNER JOIN Permissions p  WITH (NOLOCK) ON rp.IdPermission = p.IdPermission
 				WHERE c.IdAppUser = @idAppUser AND 1 = CASE WHEN c.IsActive = 1 THEN 1 ELSE c.IsDefault END AND p.[Key] = @permission))
 	BEGIN
 		RETURN 1;
