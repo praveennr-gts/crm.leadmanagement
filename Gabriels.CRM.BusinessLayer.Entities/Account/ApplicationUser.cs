@@ -189,5 +189,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public bool DoNotResendVerificationEmail { get; set; }
 
 		public bool DoNotShowPrimaryServiceAreaModel { get; set; }
-	}
+
+        public int PortNumber { get; set; }
+    }
 }
