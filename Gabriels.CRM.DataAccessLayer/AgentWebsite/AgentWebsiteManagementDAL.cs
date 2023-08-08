@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Base;
+using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
@@ -8,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 {
-	public class AgentWebsiteManagementDAL : BaseDataAccessLayer, IAgentWebsiteManagementDAL
+    public class AgentWebsiteManagementDAL : BaseDataAccessLayer, IAgentWebsiteManagementDAL
 	{
 		public AgentWebsiteManagementDAL(ISqlConfigurationProvider sqlConfigurationProvider,
 			IQueryStatsMessageProvider queryStatsMessageProvider)
@@ -41,20 +42,20 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<int> MarkWebsiteToBeSyncedToAffinity(int idAppUser)
+		public async Task<SyncedToAffinityInfo> MarkWebsiteToBeSyncedToAffinity(int idAppUser)
 		{
-			return await ExecuteAsync("usp_CRM_AgentWebsite_MarkWebsiteToBeSyncedToAffinity", new
-			{
-				IdAppUser = idAppUser
-			});
-		}
+            return await QueryFirstOrDefaultAsync<SyncedToAffinityInfo>("usp_CRM_AgentWebsite_MarkWebsiteToBeSyncedToAffinity", 40, new
+            {
+                IdAppUser = idAppUser
+            });   
+        }
 
 		public async Task<DateTime?> GetLastPublishDate(int idAppUser)
 		{
 			return await QueryFirstOrDefaultAsync<DateTime?>("usp_CRM_AgentWebsite_GetLastPublishDate", new
-			{
-				IdAppUser = idAppUser
-			});
-		}
-	}
+            {
+                IdAppUser = idAppUser
+            });
+        }        
+    }
 }
