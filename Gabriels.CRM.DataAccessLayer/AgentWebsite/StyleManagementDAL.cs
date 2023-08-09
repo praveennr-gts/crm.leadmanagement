@@ -53,7 +53,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 						new FontSourceInfo
 						{
 							Url = "https://fonts.googleapis.com/css?family=Montserrat:300,400,600,700&display=swap",
-							Type = "swap"
+							Type = "css"
 						},
 						new FontSourceInfo
 						{
@@ -75,7 +75,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 						new FontSourceInfo
 						{
 							Url = "https://fonts.googleapis.com/css?family=Open Sans:300,400,600,700&display=swap",
-							Type = "swap"
+							Type = "css"
 						},
 						new FontSourceInfo
 						{
@@ -99,7 +99,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 						new FontSourceInfo
 						{
 							Url = "https://fonts.googleapis.com/css?family=Roboto:300,400,600,700&display=swap",
-							Type = "swap"
+							Type = "css"
 						}
 					}
 				},
@@ -111,7 +111,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 						new FontSourceInfo
 						{
 							Url = "https://fonts.googleapis.com/css?family=Tahoma:300,400,600,700&display=swap",
-							Type = "swap"
+							Type = "css"
 						}
 
 					}
@@ -125,7 +125,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 						{
 							Url =
 								"https://fonts.googleapis.com/css?family=Times New Roman:300,400,600,700&display=swap",
-							Type = "swap"
+							Type = "css"
 						}
 					}
 				},
@@ -137,7 +137,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 						new FontSourceInfo
 						{
 							Url = "https://fonts.googleapis.com/css?family=Verdana:300,400,600,700&display=swap",
-							Type = "swap"
+							Type = "css"
 						}
 					}
 				},
@@ -150,7 +150,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 						{
 
 							Url = "https://fonts.googleapis.com/css?family=Verdana:300,400,600,700&display=swap",
-							Type = "swap"
+							Type = "css"
 						}
 					}
 				},
@@ -162,7 +162,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 						new FontSourceInfo
 						{
 							Url = "https://fonts.googleapis.com/css?family=Verdana:300,400,600,700&display=swap",
-							Type = "swap"
+							Type = "css"
 
 						}
 					}
