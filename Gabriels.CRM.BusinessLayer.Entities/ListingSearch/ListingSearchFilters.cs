@@ -11,6 +11,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.ListingSearch
 	public class ListingSearchFilters
     {
         private string IdMLSField;
+        private string idlistingField;
         private string searchAddressField;
         private string keywordField;
         private string priceMinField;
@@ -42,6 +43,19 @@ namespace Gabriels.CRM.BusinessLayer.Entities.ListingSearch
             set
             {
                 this.IdMLSField = value;
+            }
+        }
+
+        [DataMember(Name = "IdListing", IsRequired = false, EmitDefaultValue = false)]
+        public string IdListing
+        {
+            get
+            {
+                return this.idlistingField;
+            }
+            set
+            {
+                this.idlistingField = value;
             }
         }
 
