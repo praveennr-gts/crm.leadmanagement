@@ -1,9 +1,13 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 
 namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
@@ -26,6 +30,13 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		public string[] GetFontOptions()
 		{
 			return FontOptions;
+		}
+
+		public async Task<List<FontOption>> GetFontOptions(int idAppUser)
+		{
+			var fontOptionInfos = await _styleManagementDAL.GetFontOptions(idAppUser);
+			var result = Mapper.Map<List<FontOption>>(fontOptionInfos);
+			return result;
 		}
 
 		public async Task<string> GetPresets(int idAppUser)
