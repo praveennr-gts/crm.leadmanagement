@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetAppUserDetails] --@IdAppUser=9280  
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_GetAppUserDetails] --@IdAppUser=9280  
 	@IdAppUser INT
 AS
 BEGIN
@@ -27,6 +30,7 @@ BEGIN
 		,@IsDataLinkCompleted BIT
 		,@DoNotResendVerificationEmail BIT
 		,@DoNotShowPrimaryServiceAreaModel BIT
+		,@PortNo INT
 
 	SELECT @IdAppUserContext = IdAppUserContext
 	FROM AppUser_Contexts
@@ -64,6 +68,31 @@ BEGIN
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
+
+	IF EXISTS (
+		SELECT TOP 1 1
+		FROM Configuration_Website_Settings
+		WHERE IdWebsite = @ClientIdWebsite
+		)
+	BEGIN
+		SET @PortNo = (
+				SELECT TOP 1 PortNo
+				FROM Configuration_Website_Settings
+				WHERE IdWebsite = @ClientIdWebsite
+				)
+	END
+	ELSE
+	BEGIN
+		SET @PortNo = (
+				SELECT TOP 1 PortNo
+				FROM Configuration_Website_Settings
+				WHERE IdWebsite = @IdWebsite
+				)
+	END
+
+	IF ISNULL(@PortNo, '') = ''
+		SET @PortNo = 0
+
 
 	IF NOT EXISTS (
 			SELECT 1
@@ -221,6 +250,7 @@ BEGIN
 		,SecondaryPhone = a.SecondaryPhone
 		,PrimaryPhoneType = a.PrimaryPhoneType
 		,SecondaryPhoneType = a.SecondaryPhoneType
+		,PortNumber = @PortNo
 	FROM UserIdentification
 	INNER JOIN dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
 		AND ActiveContext = 1
@@ -307,5 +337,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_CRM_GetAppUserDetails]
+	ON [dbo].usp_CRM_GetAppUserDetails
 	TO [crm]
