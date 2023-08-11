@@ -23,10 +23,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 	{
 		private const string CreatePropertyWebsiteCheckoutSession = "CreatePropertyWebsiteCheckoutSession";
 		private const string CreateAgentWebsiteCheckoutSession = "CreateAgentWebsiteCheckoutSession";
-		private const string CreateFullVelocityCheckoutSession = "CreateFullVelocityCheckoutSession";       
+		private const string CreateFullVelocityCheckoutSession = "CreateFullVelocityCheckoutSession";
 
-        //[HttpGet("/order/success")]
-        private const string OrderSuccess = "OrderSuccess";
+		//[HttpGet("/order/success")]
+		private const string OrderSuccess = "OrderSuccess";
 		private const string OrderCancel = "OrderCancel";
 		private const string CancelSubscription = "CancelSubscription";
 
@@ -54,37 +54,37 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			switch (action)
 			{
 				case CreatePropertyWebsiteCheckoutSession:
-                {
+				{
 					var subscriptionPlanType = ActionParameters.GetInt("subscriptionPlanType");
-					var domainType = ActionParameters.GetIntOrNull("domainType");
+					var addCustomDomain = ActionParameters.GetIntOrNull("domainType") == (int)DomainType.CustomDomain;
 					var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false;
 					var idListing = ActionParameters.GetString("idListing") ?? string.Empty;
 					var callbackPage = ActionParameters.GetString("callbackPage") ?? string.Empty;
-					var isUpdate = ActionParameters.GetBoolOrNull("isUpdate") ?? false;					
+					var isUpdate = ActionParameters.GetBoolOrNull("isUpdate") ?? false;
 
 					var redirectURL = !string.IsNullOrEmpty(callbackPage) && callbackPage == ViewName.Dashboard
 						? $"https://{hostUrl}/DashboardPage"
 						: $"https://{hostUrl}/ListingDetailPage/{idListing}";
 
 					var propertyWebsitePayment = new StripePayment();
-                    var lineItems = new List<SessionLineItemOptions>();
+					var lineItems = new List<SessionLineItemOptions>();
 
-					// A subscription plan is upgrade, if current plan is Monthly and choosed plan is Annual.
-					// otherwise no upgrade, if current and choosed plan is same and no current plan.					
-                    var isUpgradePlan =  await ConfigurationBL.CheckSubscriptionPlanAsUpgradeAsync(
-                        subscriptionPlanType, currentUser.IdAppUser, idListing);
-					
+					// a subscription plan is upgrade, if current plan is Monthly and the chosen plan is Annual.
+					// otherwise no upgrade, if current and chosen plan is same and no current plan.
+					var isUpgradePlan = await ConfigurationBL.CheckSubscriptionPlanAsUpgradeAsync(subscriptionPlanType,
+						currentUser.IdAppUser, idListing);
+
 					// If create property website Annual or Monthly
 					// or if upgrade monthly to Annual.
-                    if (!isUpdate || isUpgradePlan)
+					if (!isUpdate || isUpgradePlan)
 					{
-						propertyWebsitePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
-                        subscriptionPlanType == (int)SubscriptionPlanType.Monthly 
-						? PaymentType.MonthlyPropertyWebsite
-						: PaymentType.AnnualPropertyWebsite);
+						var isMonthlySub = subscriptionPlanType == (int)SubscriptionPlanType.Monthly;
+						propertyWebsitePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(isMonthlySub
+							? PaymentType.MonthlyPropertyWebsite
+							: PaymentType.AnnualPropertyWebsite);
 
-						lineItems.Add(new SessionLineItemOptions  
-                        {
+						lineItems.Add(new SessionLineItemOptions
+						{
 							PriceData = new SessionLineItemPriceDataOptions
 							{
 								UnitAmount = propertyWebsitePayment.Cost * 100,
@@ -93,25 +93,24 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								{
 									Name = (!string.IsNullOrWhiteSpace(propertyWebsitePayment.DisplayName)
 										? propertyWebsitePayment.DisplayName
-										: subscriptionPlanType == (int)SubscriptionPlanType.Monthly
-										? "Monthly Property Website" : "Annual Property Website") + " " + idListing,
+										: isMonthlySub
+											? "Monthly Property Website"
+											: "Annual Property Website") + " " + idListing,
 									Images = new List<string> { settings.StripeImageUrl }
 								},
 								Recurring = new SessionLineItemPriceDataRecurringOptions
 								{
-									Interval = subscriptionPlanType == (int)SubscriptionPlanType.Monthly
-												? "month" : "year",
+									Interval = isMonthlySub ? "month" : "year",
 									IntervalCount = 1
 								}
 							},
-							Quantity = 1							
+							Quantity = 1
 						});
-					}		
-					
-					// A customdomain add for purchase, if user choosed customdomain and it's not purchased yet.
-					if (domainType == (int)DomainType.CustomDomain && 
-					!await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
-                    (int)PaymentType.CustomDomain, currentUser.IdAppUser, idListing))
+					}
+
+					// A custom domain add for purchase, if user chooses custom domain and it's not purchased yet.
+					if (addCustomDomain && !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
+						    (int)PaymentType.CustomDomain, currentUser.IdAppUser, idListing))
 					{
 						lineItems.Add(new SessionLineItemOptions //Custom Domain
 						{
@@ -119,10 +118,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						});
 					}
 
-					// A SSLCertificate add for purchase, if user choosed SSLCertificate and it's not purchased yet.
-					if (addSSLCertificate && 
-					!await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
-                    (int)PaymentType.SSLCertificate, currentUser.IdAppUser, idListing))
+					// A SSLCertificate add for purchase, if user chooses SSLCertificate and it's not purchased yet.
+					if (addSSLCertificate && !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
+						    (int)PaymentType.SSLCertificate, currentUser.IdAppUser, idListing))
 					{
 						lineItems.Add(new SessionLineItemOptions //SSL Certificate
 						{
@@ -130,47 +128,53 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						});
 					}
 
-					var options = new SessionCreateOptions();
-                    options.PaymentMethodTypes = new List<string> { CardPaymentMethodType };
-                    options.LineItems = lineItems;                        
-                    options.SuccessUrl = $"{redirectURL}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}";
-                    options.CancelUrl = $"{redirectURL}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}";
+					var options = new SessionCreateOptions
+					{
+						PaymentMethodTypes = new List<string> { CardPaymentMethodType },
+						LineItems = lineItems,
+						SuccessUrl = $"{redirectURL}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
+						CancelUrl = $"{redirectURL}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}"
+					};
 
-                    if (!isUpdate)
-					{						
+					if (!isUpdate)
+					{
 						// TODO: check if annual plan goes to stripe as a subscription. It should go as one time payment
 						options.Mode = StripeSessionModeSubscription;
-						options.SubscriptionData = new SessionSubscriptionDataOptions { TrialPeriodDays = propertyWebsitePayment.TrialPeriodDays };												
+						options.SubscriptionData = new SessionSubscriptionDataOptions
+						{
+							TrialPeriodDays = propertyWebsitePayment.TrialPeriodDays
+						};
 					}
-                    else
-                    {                        
-                        options.Mode = isUpgradePlan ? StripeSessionModeSubscription : StripeSessionModePayment;
-                    }
+					else
+					{
+						options.Mode = isUpgradePlan ? StripeSessionModeSubscription : StripeSessionModePayment;
+					}
 
-                    var stripeSession = await sessionService.CreateAsync(options);
+					var stripeSession = await sessionService.CreateAsync(options);
 
-					// To add Annual or Monthly payment in Payments_Logs table, If create property website Annual or Monthly
+					// to add Annual or Monthly payment in Payments_Logs table,
+					// if create property website Annual or Monthly
 					// or if upgrade monthly to Annual
-                    if (!isUpdate || isUpgradePlan) 
-					{ 
+					if (!isUpdate || isUpgradePlan)
+					{
 						await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
-						propertyWebsitePayment.IdPaymentType, idListing, stripeSession.Id);
-					}					
+							propertyWebsitePayment.IdPaymentType, idListing, stripeSession.Id);
+					}
 
-					//To add customDomain payment in Payments_Logs table, if user choosed customdomain and it's not purchased yet.
-					if (domainType == (int)DomainType.CustomDomain &&
-                    !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
-                    (int)PaymentType.CustomDomain, currentUser.IdAppUser, idListing))
-					{						
+					//To add customDomain payment in Payments_Logs table, if user chooses custom domain and it's not purchased yet.
+					if (addCustomDomain &&
+					    !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
+						    (int)PaymentType.CustomDomain, currentUser.IdAppUser, idListing))
+					{
 						await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
 							(int)PaymentType.CustomDomain, idListing, stripeSession.Id);
 					}
 
-					//To add SSLCertificate payment in Payments_Logs table, if user choosed SSLCertificate and it's not purchased yet.
+					//To add SSLCertificate payment in Payments_Logs table, if user chooses SSLCertificate and it's not purchased yet.
 					if (addSSLCertificate &&
-                    !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
-                    (int)PaymentType.SSLCertificate, currentUser.IdAppUser, idListing))
-					{						
+					    !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
+						    (int)PaymentType.SSLCertificate, currentUser.IdAppUser, idListing))
+					{
 						await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
 							(int)PaymentType.SSLCertificate, idListing, stripeSession.Id);
 					}
@@ -304,13 +308,15 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							stripeSession.PaymentMethodTypes?.FirstOrDefault(),
 							subscriptionEndDate);
 
-						// Get monthly plan subscription Id for cancel after successfull payment
+						// get monthly plan subscription Id for cancel after successful payment
 						// if listing has paid both monthly and annual plan return the monthly subscription Id
-						// or otherwise return null.
-						var monthlyPlanSubscriptionId = action == OrderSuccess ? await ConfigurationBL.GetMonthlyPlanSubscriptionIdForCancelAsync(
-                                                                paymentLog.IdAppUser, paymentLog.IdListing) : string.Empty;
+						// or otherwise return null
+						var monthlyPlanSubscriptionId = action == OrderSuccess
+							? await ConfigurationBL.GetMonthlyPlanSubscriptionIdForCancelAsync(
+								paymentLog.IdAppUser, paymentLog.IdListing)
+							: string.Empty;
 
-						// cancel the monthly subscription immediately, after succesfull payment both stripe and DB,
+						// cancel the monthly subscription immediately, after succesful payment both stripe and DB,
 						// if listing has paid status both monthly and annual plan  
 						if (action == OrderSuccess && !string.IsNullOrWhiteSpace(monthlyPlanSubscriptionId))
 						{
@@ -326,7 +332,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						{
 							var websiteData = await PropertyWebsiteBL.GetPropertyWebsiteAsync(paymentLog.IdListing);
 							websiteUrl = websiteData?.WebsiteUrl ?? string.Empty;
-						}						
+						}
 
 						// if it is a successful subscription payment,
 						// the user role will be updated in DB (to FullVelocity or AgentWebsite)
@@ -425,18 +431,18 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							},
 							Message = $"Stripe subscription with id - {subscriptionId} - is not valid."
 						};
-					}					
+					}
 
-					var subscriptionService = new SubscriptionService();					
+					var subscriptionService = new SubscriptionService();
 
 					try
 					{
-						var records = 0;
+						int records;
 
 						// cancel the subscription immediately, if monthly or annual property website,
 						// otherwise cancel the subscription when current period end.
 						if (paymentLog.IdPaymentType == (int)PaymentType.MonthlyPropertyWebsite
-							|| paymentLog.IdPaymentType == (int)PaymentType.AnnualPropertyWebsite)
+						    || paymentLog.IdPaymentType == (int)PaymentType.AnnualPropertyWebsite)
 						{
 							await subscriptionService.CancelAsync(subscriptionId);
 							records = await ConfigurationBL.CancelSubscriptionAsync(subscriptionId,
@@ -445,12 +451,12 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						else
 						{
 							var subscriptionCancelOption = new SubscriptionUpdateOptions { CancelAtPeriodEnd = true };
-							var subscription =
-								await subscriptionService.UpdateAsync(subscriptionId, subscriptionCancelOption);
+							var subscription = await subscriptionService.UpdateAsync(subscriptionId,
+								subscriptionCancelOption);
 							records = await ConfigurationBL.CancelSubscriptionAsync(subscriptionId,
 								subscription.CurrentPeriodEnd);
-						}				
-						
+						}
+
 
 						// if it is a successful subscription cancellation,
 						// the user role will be updated in DB (to FreeAgent or AgentWebsite)
@@ -484,9 +490,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					}
 					catch (Exception exception)
 					{
-						ExceptionLogger.LogException(
-							new CRMException($"Exception thrown while canceling subscription - {subscriptionId}.",
-								exception));
+						ExceptionLogger.LogException(new CRMException(
+							$"Exception thrown while canceling subscription - {subscriptionId}.", exception));
 						return new ProcessActionResult()
 						{
 							Status = false,
@@ -535,7 +540,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				CancelAt = subscription?.CurrentPeriodEnd.AddYears(1)
 			};
 
-			subscription = await subscriptionService.UpdateAsync(stripeSession.SubscriptionId,
+			subscription = await subscriptionService.UpdateAsync(stripeSession.SubscriptionId, 
 				subscriptionCancelOption);
 			return subscription?.CurrentPeriodEnd;
 		}
