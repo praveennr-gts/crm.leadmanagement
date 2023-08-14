@@ -143,5 +143,9 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		Task<IEnumerable<KeyValuePair<int, string>>> GetTaskStatusesAsync();
 
 		Task<IEnumerable<KeyValuePair<int, string>>> GetTaskPrioritiesAsync();
-	}
+
+		Task<bool> CheckSubscriptionPlanAsUpgradeAsync(int subscriptionPlanType, int idAppUser, string idListing);
+
+        Task<string> GetMonthlyPlanSubscriptionIdForCancelAsync(int idAppUser, string idListing);
+    }
 }

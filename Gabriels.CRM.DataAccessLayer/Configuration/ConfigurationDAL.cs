@@ -395,5 +395,25 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		{
 			return QueryAsync<KeyValuePair<int, string>>("usp_Configuration_GetTaskPriority");
 		}
-	}
+
+        public async Task<bool> CheckSubscriptionPlanAsUpgradeAsync(int subscriptionPlanType, int idAppUser, string idListing)
+        {
+            return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CheckSubscriptionPlanAsUpgrade", new
+            {
+                SubscriptionPlanType = subscriptionPlanType,
+                IdAppUser = idAppUser,
+                IdListing = idListing
+            });
+        }
+
+        [BypassCache]
+        public async Task<string> GetMonthlyPlanSubscriptionIdForCancelAsync(int idAppUser, string idListing)
+        {
+            return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetMonthlyPlanSubscriptionIdForCancel", new
+            {                
+                IdAppUser = idAppUser,
+                IdListing = idListing
+            });
+        }
+    }
 }
