@@ -406,6 +406,7 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
             });
         }
 
+        [BypassCache]
         public async Task<string> GetMonthlyPlanSubscriptionIdForCancelAsync(int idAppUser, string idListing)
         {
             return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetMonthlyPlanSubscriptionIdForCancel", new
