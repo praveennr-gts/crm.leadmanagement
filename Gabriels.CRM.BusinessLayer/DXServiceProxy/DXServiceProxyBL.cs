@@ -61,7 +61,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				MaxResultsNumber = maxResults,
 				Offset = 0,
 				WithCountRequestData = await GetWithCountRequestData(idWebsite, connectionInfo, currentUser),
-				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)
+				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite, currentUser.PortNumber)
 			};
 
 			try
@@ -112,7 +112,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				MaxResultsNumber = maxResults,
 				Offset = 0,
 				WithCountRequestData = await GetWithCountRequestData(idWebsite, connectionInfo, currentUser),
-				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)
+				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite, currentUser.PortNumber)
 			};
 
 			try
@@ -155,7 +155,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				ChildrenSrLevel = level,
 				MaxResultsNumber = maxResults,
 				Offset = 0,
-				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)
+				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite, currentUser.PortNumber)
 			};
 
 			try
@@ -191,7 +191,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				SearchTerm = term,
 				SrLevels = levels,
 				MaxResultsNumber = maxResults,
-				OverrideContext = GetOverrideContext(currentUser?.CurrentContext?.IdAccountGroup ?? 0, idWebsite)
+				OverrideContext = GetOverrideContext(currentUser?.CurrentContext?.IdAccountGroup ?? 0, idWebsite, currentUser.PortNumber)
 			};
 
 			try
@@ -224,7 +224,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var request = new RegionsByRegionIdsRequest
 			{
 				RegionIds = regionIds.ToArray(),
-				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)
+				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite, currentUser.PortNumber)
 			};
 
 			try
@@ -277,7 +277,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var request = new RegionsBySeoPathsRequest
 			{
 				SeoPaths = regionSeoPaths.ToArray(),
-				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)
+				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite, currentUser.PortNumber)
 			};
 
 			try
@@ -329,7 +329,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var zipsByNameRequest = new ZipsByNamesRequest
 			{
 				ZipNames = new[] { zip },
-				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite)
+				OverrideContext = GetOverrideContext(currentUser.CurrentContext.IdAccountGroup, idWebsite, currentUser.PortNumber)
 			};
 
 			try
@@ -446,13 +446,14 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			return new Tuple<string, string>(locationIdRegionsFull, locationName);
 		}
 
-		private static OverrideContext GetOverrideContext(int idAccountGroup, int idWebsite)
+		private static OverrideContext GetOverrideContext(int idAccountGroup, int idWebsite, int portNumber)
 		{
 			return new OverrideContext
 			{
 				IdAccountGroup = Convert.ToUInt16(idAccountGroup),
 				IdLanguage = 1,
-				IdWebsite = Convert.ToUInt16(idWebsite)
+				IdWebsite = Convert.ToUInt16(idWebsite),
+				PortNumber = Convert.ToUInt16(portNumber)
 			};
 		}
 

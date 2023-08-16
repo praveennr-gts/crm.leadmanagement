@@ -222,6 +222,11 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 									   .Select(s => s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[0]).FirstOrDefault();
 									break;
 								}
+							case "idlisting":
+								{
+									result.IdListing = tempValue[0];
+									break;
+								}
 							case "keyword":
 								{
 									tempKeyword = tempValue[0];
