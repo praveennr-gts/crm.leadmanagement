@@ -32,5 +32,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 			string imageUrl, string videoUrl, int orderNo);
 
 		Task<int> SaveSlidesAsync(int idAppUser, IEnumerable<SlideInfo> slidesInfo);
+
+		Task<IEnumerable<LocationInfo>> GetVideoLocationsAsync(int idAppUser);
+
+		Task<IEnumerable<SlideInfo>> GetVideosByLocationAsync(int idAppUser, string idRegion);
 	}
 }

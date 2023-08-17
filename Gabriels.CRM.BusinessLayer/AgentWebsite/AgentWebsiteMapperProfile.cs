@@ -105,6 +105,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
             CreateMap<FontOptionInfo, FontOption>();
             CreateMap<FontSourceInfo, FontSource>();
+			CreateMap<LocationInfo, Location>();
 		}
 	}
 }

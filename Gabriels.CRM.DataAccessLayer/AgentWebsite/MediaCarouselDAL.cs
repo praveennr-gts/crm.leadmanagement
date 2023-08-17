@@ -198,5 +198,22 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 					TVPType.Slide, TVPColumnDefinition.Slide)
 			});
 		}
+
+		public async Task<IEnumerable<LocationInfo>> GetVideoLocationsAsync(int idAppUser)
+		{
+			return await QueryAsync<LocationInfo>("usp_CRM_AgentWebsiteMediaCarousel_GetVideoLocations", new
+			{
+				IdAppUser = idAppUser
+			});
+		}
+
+		public async Task<IEnumerable<SlideInfo>> GetVideosByLocationAsync(int idAppUser, string idRegion)
+		{
+			return await QueryAsync<SlideInfo>("usp_CRM_AgentWebsiteMediaCarousel_GetVideoByLocation", new
+			{
+				IdAppUser = idAppUser,
+				IdRegion = idRegion
+			});
+		}
 	}
 }
