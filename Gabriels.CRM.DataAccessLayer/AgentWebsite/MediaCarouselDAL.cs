@@ -207,7 +207,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<IEnumerable<SlideInfo>> GetVideosByLocationAsync(int idAppUser, string idRegion)
+		public async Task<IEnumerable<SlideInfo>> GetVideosByLocationAsync(int idAppUser, int idRegion)
 		{
 			return await QueryAsync<SlideInfo>("usp_CRM_AgentWebsiteMediaCarousel_GetVideoByLocation", new
 			{

@@ -265,7 +265,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return Mapper.Map<List<Location>>(result);
 		}
 
-		public async Task<IEnumerable<Slide>> GetVideosByLocationAsync(int idAppUser, string idRegion)
+		public async Task<IEnumerable<Slide>> GetVideosByLocationAsync(int idAppUser, int idRegion)
 		{
 			var result = await _mediaCarouselDAL.GetVideosByLocationAsync(idAppUser, idRegion);
 			return Mapper.Map<List<Slide>>(result);

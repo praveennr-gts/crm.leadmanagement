@@ -361,7 +361,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case GetVideosByLocation:
 				{
-					var idRegion = ActionParameters.GetString("IdRegion");
+					var idRegion = ActionParameters.GetIntOrNull("IdRegion") ?? 1;
 					var slides = await MediaCarouselBL.GetVideosByLocationAsync(user.IdAppUser, idRegion);
 					return new ProcessActionResult
 					{

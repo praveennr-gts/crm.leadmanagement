@@ -2,7 +2,7 @@
 {
 	public class LocationInfo
 	{
-		public string IdRegion { get; set; }
+		public int IdRegion { get; set; }
 		public string RegionName { get; set; }
 	}
 }
