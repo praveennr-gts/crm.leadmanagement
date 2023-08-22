@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_ProcessFollowUpNotification] @IdWebsite INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_ProcessFollowUpNotification] @IdWebsite INT
 	,@IdAppUserContext INT
 	,@FollowUpLeadTVP [FollowUpLeadTVP] READONLY
 	,@Type VARCHAR(30)
@@ -35,6 +32,7 @@ BEGIN
 		,@ClientContactDetailsUrl VARCHAR(500)
 		,@TemplateHeaderLogo VARCHAR(500)
 		,@IdAppUser INT
+		,@ClientIdWebsite INT
 
 	SELECT @IdAccountPrimary = dbo.udf_CRM_GetPrimaryAccount(a.IdAccountGroup, a.IdAccount)
 		,@IdAccountGroup = a.IdAccountGroup
@@ -61,13 +59,23 @@ BEGIN
 			IdAccount = @IdAccountPrimary
 			OR IdAccount = 0
 			)
+			
+	SELECT @ClientIdWebsite = ClientIdWebsite
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccountPrimary
+
 
 	SELECT @TemplateHeaderLogo = TemplateHeaderLogo
-	FROM Configuration_Feature
-	WHERE IdAccountGroup = @IdAccountGroup
+	FROM Configuration_Feature a
+	LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @ClientIdWebsite
+	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND (
-			IdAccount = @IdAccountPrimary
-			OR IdAccount = 0
+			a.IdAccount = @IdAccountPrimary
+			OR (
+				a.IdAccount = 0
+				AND b.IdWebsite IS NULL
+				)
 			)
 
 	IF @FollowUpEmail = 1
@@ -385,7 +393,7 @@ BEGIN
 	END
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_ProcessFollowUpNotification
 	TO [crm]
+	

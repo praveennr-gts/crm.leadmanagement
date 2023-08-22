@@ -24,6 +24,8 @@ BEGIN
 		,@IdAccountgroup INT
 		,@IdAccount INT
 		,@AccountHierarchy NVARCHAR(500)
+		,@IdWebsite INT
+		
 
 	IF ISNULL(@OrderBy,'') = ''
 	BEGIN
@@ -37,6 +39,12 @@ BEGIN
 	FROM dbo.vw_AppUser_AppUserContexts
 	WHERE IdAppUser = @IdAppUser
 		AND DefaultContext = 1
+		
+	
+	SELECT @IdWebsite = ClientIdWebsite
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
 
 	IF (@Recordtype > 2)
 	BEGIN
@@ -51,12 +59,16 @@ BEGIN
 			)
 		OR EXISTS (
 			SELECT 1
-			FROM Configuration_Feature
+			FROM Configuration_Feature a
+			LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @IdWebsite
 			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'enableCrossMarketing') = 'true'
-				AND IdAccountGroup = @IdAccountgroup
+				AND a.IdAccountGroup = @IdAccountGroup
 				AND (
-					IdAccount = @IdAccount
-					OR IdAccount = 0
+					a.IdAccount = @IdAccount
+					OR (
+						a.IdAccount = 0
+						AND b.IdWebsite IS NULL
+						)
 					)
 			)
 	BEGIN
@@ -963,7 +975,6 @@ BEGIN
 	END
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_Listing_GetListingDocument
 	TO [crm]

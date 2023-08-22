@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_GetCalendarEvent] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetCalendarEvent] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAgent NVARCHAR(50) = NULL
 	,@IdListing NVARCHAR(100) = NULL
@@ -25,6 +22,7 @@ BEGIN
 		,@ListingCalendarEventsSharing BIT = 0
 		,@IdAppuser INT
 		,@IdTeam NVARCHAR(400) = NULL
+		,@IdWebsite INT
 
 	SET @IdAppuser = (
 			SELECT IdAppuser
@@ -53,17 +51,26 @@ BEGIN
 		FROM [vw_AppUser_AppUserContexts] WITH (NOLOCK)
 		WHERE IdAppuserContext = @IdAppUserContext
 	END
+	
+	SELECT @IdWebsite = ClientIdWebsite
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
 
 	-- If a listing has co-agents, consider the events assoicated with that listing to show under co-agent login as well
 	IF EXISTS (
 			SELECT TOP 1 1
-			FROM Configuration_Feature
-			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue(Configuration, 'enableListingCalendarEventsSharing') = 'true'
-				AND IdAccountGroup = @IdAccountGroup
+			FROM Configuration_Feature a
+			LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @IdWebsite
+			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue(a.Configuration, 'enableListingCalendarEventsSharing') = 'true'
+				AND a.IdAccountGroup = @IdAccountGroup
 				AND (
-					IdAccount = @PrimaryAccount
-					OR IdAccount = 0
-					)
+					a.IdAccount = @IdAccount
+					OR (
+						a.IdAccount = 0
+						AND b.IdWebsite IS NULL
+						)
+			)
 			)
 		AND EXISTS (
 			SELECT TOP 1 1
@@ -349,7 +356,7 @@ BEGIN
 			END DESC
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_GetCalendarEvent
 	TO [crm]
+	

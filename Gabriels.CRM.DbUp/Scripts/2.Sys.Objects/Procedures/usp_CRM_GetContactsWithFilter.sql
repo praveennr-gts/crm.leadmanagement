@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetContactsWithFilter') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetContactsWithFilter
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetContactsWithFilter] @IdAccountGroup INT = NULL
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetContactsWithFilter] @IdAccountGroup INT = NULL
 	,-- IdAgent is uniquely identified under each IdAccountGroup
 	@IdAgent NVARCHAR(50) = NULL
 	,@IdAccount INT = NULL
@@ -78,12 +74,15 @@ BEGIN
 				THEN 'Y'
 			ELSE 'N'
 			END
-	FROM Configuration_Feature
-	WHERE (
-			IdAccount = @IdAccount
-			OR IdAccount = 0
-			OR @IdAccount = 0
-			AND @IdAccountGroup = IdAccountGroup
+	FROM Configuration_Feature a
+	LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @IdWebsite
+	WHERE a.IdAccountGroup = @IdAccountGroup
+		AND (
+			a.IdAccount = @IdAccount
+			OR (
+				a.IdAccount = 0
+				AND b.IdWebsite IS NULL
+				)
 			)
 
 	SELECT @AllowBrokerAccessAgentContact = CASE 
@@ -91,13 +90,16 @@ BEGIN
 				THEN 'N'
 			ELSE 'Y'
 			END
-	FROM Configuration_Feature
-	WHERE (
-			IdAccount = @IdAccount
-			OR IdAccount = 0
-			OR @IdAccount = 0
+	FROM Configuration_Feature a
+	LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @IdWebsite
+	WHERE a.IdAccountGroup = @IdAccountGroup
+		AND (
+			a.IdAccount = @IdAccount
+			OR (
+				a.IdAccount = 0
+				AND b.IdWebsite IS NULL
+				)
 			)
-		AND @IdAccountGroup = IdAccountGroup
 
 	SELECT @ChildRole = CASE 
 			WHEN P.[Key] = 'has-clearing-center-manager-behavior'
@@ -423,7 +425,6 @@ BEGIN
 		,@AccountHierarchy = @AccountHierarchy
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_GetContactsWithFilter
 	TO [crm]

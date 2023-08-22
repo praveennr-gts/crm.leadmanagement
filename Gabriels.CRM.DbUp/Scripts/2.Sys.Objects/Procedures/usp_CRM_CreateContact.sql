@@ -120,12 +120,16 @@ BEGIN
 				)
 
 		SELECT @FeatureConfiguration = ISNULL(Configuration, '')
-		FROM dbo.Configuration_Feature WITH (NOLOCK)
-		WHERE IdAccountGroup = @IdAccountGroup
-			AND (
-				IdAccount = @IdAccount
-				OR IdAccount = 0
+		FROM Configuration_Feature a
+	LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @IdWebsite
+	WHERE a.IdAccountGroup = @IdAccountGroup
+		AND (
+			a.IdAccount = @IdAccount
+			OR (
+				a.IdAccount = 0
+				AND b.IdWebsite IS NULL
 				)
+			)
 
 		IF [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@FeatureConfiguration, 'enableLeadFunctionality') = 'False'
 			SET @ConvertToLead = 1
@@ -1336,7 +1340,6 @@ BEGIN
 	END CATCH
 END
 GO
-
 GRANT EXEC
-	ON [dbo].[usp_CRM_CreateContact]
+	ON [dbo].usp_CRM_CreateContact
 	TO [crm]

@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Project_Process_ReviewNotificationEmail') IS NOT NULL
-	DROP PROCEDURE usp_Project_Process_ReviewNotificationEmail
-GO
-
-CREATE PROCEDURE [dbo].[usp_Project_Process_ReviewNotificationEmail] -- 148,3
+CREATE OR ALTER PROCEDURE [dbo].[usp_Project_Process_ReviewNotificationEmail] -- 148,3
 	@IdTask INT
 	,@IdAppUserContext INT
 AS
@@ -59,6 +55,7 @@ BEGIN
 				,@MinId INT
 				,@MaxId INT
 				,@EmailServiceUrl VARCHAR(500)
+				,@IdWebsite INT
 
 			SELECT @IdAssignee = InitialAssignee
 				,@Creator = CreatedBy
@@ -90,13 +87,23 @@ BEGIN
 				,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 			FROM dbo.AppUser_Contexts WITH (NOLOCK)
 			WHERE IdAppUser = @Creator
+			
+			SELECT @IdWebsite = ClientIdWebsite
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
 
 			SELECT @Logo = TemplateHeaderLogo
-			FROM dbo.Configuration_Feature WITH (NOLOCK)
-			WHERE IdAccountGroup = @IdAccountGroup
+			FROM Configuration_Feature a
+			LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @IdWebsite
+			WHERE a.IdAccountGroup = @IdAccountGroup
 				AND (
-					IdAccount = @IdAccount
-					OR IdAccount = 0
+					a.IdAccount = @IdAccount
+					OR (
+						a.IdAccount = 0
+						AND b.IdWebsite IS NULL
+						)
 					)
 
 			SET @DarkLogo = REPLACE(@Logo, '/bright/', '/dark/')
@@ -210,7 +217,7 @@ BEGIN
 	END CATCH
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_Project_Process_ReviewNotificationEmail
 	TO [crm]
+	
