@@ -22,8 +22,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing.Elements
 		[JsonProperty("date")]
 		public new ListingDate Date
 		{
-			get { return base.Date as ListingDate; }
-			set { base.Date = value; }
+			get => base.Date as ListingDate;
+			set => base.Date = value;
 		}
 
 		[JsonProperty("idDevelopment")]
