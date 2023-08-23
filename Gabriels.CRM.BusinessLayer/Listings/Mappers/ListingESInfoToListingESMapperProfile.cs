@@ -391,7 +391,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.IdBroker, map => map.MapFrom(src => src.Broker != null && src.Broker.Id != null ? src.Broker.Id : string.Empty))
 				.ForMember(dst => dst.IdClient, map => map.MapFrom(src => src.IdClient))
 				.ForMember(dst => dst.IdListing, map => map.MapFrom(src => !string.IsNullOrEmpty(src.Id) ? src.Id : string.Empty))
-				.ForMember(dst => dst.IdMLS, map => map.MapFrom(src => src.Meta != null && src.Meta.IdMLS != null ? src.Meta.IdMLS : string.Empty))
+				.ForMember(dst => dst.IdMLS, map => map.MapFrom(src => src.Meta != null && src.Meta.IdMLS != null && src.Meta.IdMLS.Length > 0 ? src.Meta.IdMLS[0] : string.Empty))
 				.ForMember(dst => dst.IdWeb, map => map.MapFrom(src => src.Meta != null && src.Meta.IdWeb != null ? src.Meta.IdWeb : string.Empty))
 				.ForMember(dst => dst.Inclusions,
 					map => map.MapFrom(src =>

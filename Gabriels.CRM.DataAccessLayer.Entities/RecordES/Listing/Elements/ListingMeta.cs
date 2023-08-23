@@ -1,4 +1,5 @@
 using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Base.Sales.Elements.Abstract;
+using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Serialization;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing.Elements
@@ -32,7 +33,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing.Elements
 		public string IdListHubKey { get; set; }
 
 		[JsonProperty("idMLS")]
-		public string IdMLS { get; set; }
+        [JsonConverter(typeof(StringToArrayConverter))]
+        public string[] IdMLS { get; set; }
 
 		[JsonProperty("idAgentsShared")]
 		public string[] IdAgentsShared { get; set; }
