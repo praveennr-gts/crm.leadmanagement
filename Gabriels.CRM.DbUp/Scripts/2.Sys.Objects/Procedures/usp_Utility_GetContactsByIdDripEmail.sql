@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_Utility_GetContactsByIdDripEmail] @IdDripEmail INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetContactsByIdDripEmail] @IdDripEmail INT
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -36,6 +33,7 @@ BEGIN
 		,@AccountHierarchy NVARCHAR(200)
 		,@ProfileRoundelImageUrl VARCHAR(MAX)
 		,@Disclaimer NVARCHAR(MAX)
+		,@BrokerPhoto VARCHAR(500)
 
 	SELECT @IdAccountGroup = b.IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(b.IdAccountGroup, b.IdAccount)
@@ -72,15 +70,36 @@ BEGIN
 	IF @TemplateHeaderLogo IS NULL
 		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
 		FROM Configuration_Region_Feature
-		WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
+		WHERE @AccountHierarchy LIKE AccountHierarchy + '/%'
+
+	SELECT @ClientIdWebsite = ClientIdWebsite
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
 
 	IF @TemplateHeaderLogo IS NULL
 		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
-		FROM dbo.Configuration_Feature WITH (NOLOCK)
-		WHERE IdAccountGroup = @IdAccountGroup
+		FROM dbo.Configuration_Feature a WITH (NOLOCK)
+		LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @ClientIdWebsite
+		WHERE a.IdAccountGroup = @IdAccountGroup
 			AND (
-				IdAccount = @IdAccount
-				OR IdAccount = 0
+				a.IdAccount = @IdAccount
+				OR (
+					a.IdAccount = 0
+					AND b.IdWebsite IS NULL
+					)
+				)
+				
+		SELECT @BrokerPhoto = a.BrokerPhoto
+		FROM dbo.Configuration_Feature a WITH (NOLOCK)
+		LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @ClientIdWebsite
+		WHERE a.IdAccountGroup = @IdAccountGroup
+			AND (
+				a.IdAccount = @IdAccount
+				OR (
+					a.IdAccount = 0
+					AND b.IdWebsite IS NULL
+					)
 				)
 
 	CREATE TABLE #Contacts (IdContact INT)
@@ -89,7 +108,7 @@ BEGIN
 	EXEC usp_CRM_GetContactsByIdDripEmail @IdDripEmail
 
 	SELECT @AccountName = a.AccountName
-		,@AccountLogo = ISNULL(b.BrokerPhoto, ISNULL(a.AccountLogo, ''))
+		,@AccountLogo = ISNULL(@BrokerPhoto, ISNULL(a.AccountLogo, ''))
 		,@AccountPrimaryContactEmail = ISNULL(a.PrimaryContactEmail, 'crm@gabriels.net')
 		,@AccountPrimaryContactPhone = COALESCE(a.PrimaryContactPhone1, a.PrimaryContactPhone2, '')
 		,@IdWebsite = a.IdWebsite
@@ -97,11 +116,6 @@ BEGIN
 		,@WebsiteUrl = ISNULL(a.WebsiteUrl, '')
 		,@AgentOfficeAccountWebsiteUrlDomain = REPLACE(REPLACE(REPLACE(a.localsiteurl, 'http://', ''), 'https://', ''), 'www.', '')
 	FROM dbo.Cache_ParentAccounts a WITH (NOLOCK)
-	LEFT JOIN dbo.Configuration_Feature b WITH (NOLOCK) ON (
-			a.IdAccount = b.IdAccount
-			OR b.IdAccount = 0
-			)
-		AND a.IdAccountGroup = b.IdAccountGroup
 	WHERE a.IdAccount = @IdAccount
 		AND a.IdAccountGroup = @IdAccountGroup
 
@@ -425,9 +439,8 @@ BEGIN
 		AND ISNULL(ISNULL(@IdAgent, a.IdAgent), '') = ''
 	ORDER BY ContactName ASC
 END
-
 GO
-
 GRANT EXEC
 	ON [dbo].usp_Utility_GetContactsByIdDripEmail
 	TO [crm]
+	

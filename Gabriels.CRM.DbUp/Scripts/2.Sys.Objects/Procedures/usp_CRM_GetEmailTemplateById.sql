@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_GetEmailTemplateById] @IdEmailTemplate INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetEmailTemplateById] @IdEmailTemplate INT
 	,@IdAppUserContext INT = NULL
 	,@IdAgents NVarCharTVP READONLY
 AS
@@ -20,6 +20,7 @@ BEGIN
 		,@IdRole INT
 		,@CheckEnableCrossMarketing BIT = 0
 		,@IdListing NVARCHAR(300)
+		,@IdWebsite INT
 
 	SELECT @IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
@@ -37,6 +38,11 @@ BEGIN
 	WHERE AC.IdAppUserContext = @IdAppUserContext
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
+	
+	SELECT @IdWebsite = ClientIdWebsite
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
 
 	IF EXISTS (
 			SELECT 1
@@ -45,13 +51,17 @@ BEGIN
 				AND IdAppuser = @IdAppUser
 			)
 		OR EXISTS (
-			SELECT 1
-			FROM Configuration_Feature
-			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'enableCrossMarketing') = 'true'
-				AND IdAccountGroup = @IdAccountgroup
+			SELECT TOP 1 1
+			FROM Configuration_Feature a
+			LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @IdWebsite
+			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'enableCrossMarketing') = 'true' 
+				AND a.IdAccountGroup = @IdAccountGroup
 				AND (
-					IdAccount = @IdAccount
-					OR IdAccount = 0
+					a.IdAccount = @IdAccount
+					OR (
+						a.IdAccount = 0
+						AND b.IdWebsite IS NULL
+						)
 					)
 			)
 	BEGIN
@@ -287,9 +297,8 @@ BEGIN
 				) -- Allow Shared GTS Account to Update ANY Template  
 	END
 END
-
 GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_GetEmailTemplateById
 	TO [crm]
+	

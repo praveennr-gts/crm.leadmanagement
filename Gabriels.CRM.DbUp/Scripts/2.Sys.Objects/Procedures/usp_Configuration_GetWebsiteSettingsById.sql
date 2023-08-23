@@ -9,10 +9,10 @@ AS
 BEGIN
 	SELECT a.*
 		,b.Value GoogleMapKey
-		,cf.Configuration
+		,c.Configuration
 		,ISNULL(ce.EmailServiceUrl, dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')) AS EmailServiceUrl
 		,ISNULL(ca.AdminV4SSOUrl, dbo.udf_CRM_GetEnvironmentVariable('AdminV4SSOUrl')) AS AdminV4SSOUrl
-		,cf.UTCOffSetMinutes
+		,c.UTCOffSetMinutes
 		,(SELECT TOP 1 WebsiteURL FROM Cache_ParentAccounts WHERE ClientIdWebsite = @IdWebsite) as WebsiteURL
 		,dbo.udf_CRM_GetEnvironmentVariable('StripeUrl') AS StripeUrl
 		,dbo.udf_CRM_GetEnvironmentVariable('StripePublishableApiKey') AS StripePublishableApiKey
@@ -24,18 +24,25 @@ BEGIN
 		,dbo.udf_CRM_GetEnvironmentVariable('StripeImageUrl') AS StripeImageUrl
 	FROM Configuration_Website_Settings a WITH (NOLOCK)
 	LEFT JOIN [ext].[vw_Affinity_GoogleMapKey] b WITH (NOLOCK) ON a.IdWebsite = b.IdWebsite
-	LEFT JOIN Configuration_Feature cf WITH (NOLOCK) ON a.IdAccountGroup = cf.IdAccountGroup
+	LEFT JOIN Configuration_Feature c WITH (NOLOCK) ON c.IdAccountGroup = a.IdAccountGroup
 		AND (
-			a.IdAccount = cf.IdAccount
-			OR cf.IdAccount = 0
+			a.IdAccount = c.IdAccount
+			OR c.IdAccount = 0
 			)
+	LEFT JOIN Configuration_WebsitePrimaryAccount d ON d.IdWebsite = @IdWebsite
 	LEFT JOIN Configuration_EmailServiceUrl ce WITH (NOLOCK) ON a.IdWebsite = ce.IdWebsite
 	LEFT JOIN Configuration_AdminUrl ca WITH (NOLOCK) ON a.IdWebsite = ca.IdWebsite
-	WHERE a.IdWebsite = @IdWebsite
+	WHERE a.IdWebsite = @IdWebsite 
+		AND (
+			c.IdAccount = a.IdAccount
+			OR (
+				a.IdAccount = 0
+				AND b.IdWebsite IS NULL
+				)
+			)
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_Configuration_GetWebsiteSettingsById
 	TO [crm]
-GO
+	

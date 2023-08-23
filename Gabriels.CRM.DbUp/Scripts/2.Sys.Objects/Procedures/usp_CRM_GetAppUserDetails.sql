@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_GetAppUserDetails] --@IdAppUser=9280  
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetAppUserDetails] --@IdAppUser=9280  
 	@IdAppUser INT
 AS
 BEGIN
@@ -23,13 +20,18 @@ BEGIN
 		,@IdWebsite INT
 		,@NonPrimaryClientCheck BIT = 0
 		,@IdAppUserContext INT = NULL
-		,@TemplateHeaderRegionLogo VARCHAR(500) = NULL
+		,@TemplateHeaderLogo VARCHAR(500) = NULL
 		,@Disclaimer NVARCHAR(MAX)
 		,@AccountHierarchy VARCHAR(500)
 		,@AgentEmail VARCHAR(100)
 		,@IsDataLinkCompleted BIT
 		,@DoNotResendVerificationEmail BIT
 		,@DoNotShowPrimaryServiceAreaModel BIT
+		,@FeatureConfiguration VARCHAR(MAX)
+		,@UTCOffsetMinutes INT
+		,@DATEFORMAT NVARCHAR(50)
+		,@TimeFormat NVARCHAR(50)
+		,@LowResolutionLimit INT
 		,@PortNo INT
 
 	SELECT @IdAppUserContext = IdAppUserContext
@@ -68,7 +70,7 @@ BEGIN
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
-
+		
 	IF EXISTS (
 		SELECT TOP 1 1
 		FROM Configuration_Website_Settings
@@ -92,7 +94,6 @@ BEGIN
 
 	IF ISNULL(@PortNo, '') = ''
 		SET @PortNo = 0
-
 
 	IF NOT EXISTS (
 			SELECT 1
@@ -128,17 +129,33 @@ BEGIN
 	INNER JOIN Role_Features RF WITH (NOLOCK) ON RF.IdRole = ACR.IdRole
 	WHERE AC.IdAppUserContext = @IdAppUserContext
 
-	SELECT @TemplateHeaderRegionLogo = TemplateHeaderLogo
+	SELECT @TemplateHeaderLogo = TemplateHeaderLogo
 		,@Disclaimer = Disclaimer
 	FROM Configuration_Region_Feature
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	IF @TemplateHeaderRegionLogo IS NULL
-		SELECT @TemplateHeaderRegionLogo = TemplateHeaderLogo
-			,@Disclaimer = Disclaimer
+	IF @TemplateHeaderLogo IS NULL
+		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
 		FROM Configuration_Region_Feature
-		WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
+		WHERE @AccountHierarchy LIKE AccountHierarchy + '/%'
+
+	SELECT @TemplateHeaderLogo = ISNULL(@TemplateHeaderLogo, TemplateHeaderLogo)
+		,@FeatureConfiguration = ISNULL(Configuration, '')
+		,@UTCOffsetMinutes =  a.UTCOffsetMinutes
+		,@DATEFORMAT = ISNULL(a.DATEFORMAT, 'MM/dd/yyyy')
+		,@TimeFormat = ISNULL(a.TimeFormat, 'HH:mm')
+		,@LowResolutionLimit = a.LowResolutionLimit
+	FROM dbo.Configuration_Feature a WITH (NOLOCK)
+	LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @ClientIdWebsite
+	WHERE a.IdAccountGroup = @IdAccountGroup
+		AND (
+			a.IdAccount = @IdAccount
+			OR (
+				a.IdAccount = 0
+				AND b.IdWebsite IS NULL
+				)
+			)
 
 	SELECT @TeamName = CA.TeamName
 		,@ReferenceAgentId = CA.IdAgentForeignKey
@@ -175,17 +192,17 @@ BEGIN
 		,LinkedInUrl = a.LinkedInUrl
 		,GoogleSyncEnabled = ISNULL(ag.GoogleSyncEnabled, 0)
 		,ExchangeSyncEnabled = ISNULL(ae.ExchangeSyncEnabled, 0)
-		,FeatureConfiguration = ISNULL(b.Configuration, '')
+		,FeatureConfiguration = ISNULL(@FeatureConfiguration, '')
 		,UserFeatures = COALESCE(af.Features, @RoleFeatures, '')
-		,TemplateHeaderLogo = COALESCE(@TemplateHeaderRegionLogo, b.TemplateHeaderLogo, '')
-		,TemplateHeaderLogoDark = REPLACE(COALESCE(@TemplateHeaderRegionLogo, b.TemplateHeaderLogo, ''), '/bright/', '/dark/')
+		,TemplateHeaderLogo = @TemplateHeaderLogo
+		,TemplateHeaderLogoDark = REPLACE(@TemplateHeaderLogo, 'bright', 'dark')
 		,AuthenticationToken = a.AuthenticationToken
 		,IdWebsite = c.ClientIdWebSite
 		,WebsiteURL = c.WebsiteURL
 		,LeadRoutingEnabled = a.LeadRoutingEnabled
-		,UTCOffsetMinutes = COALESCE(af.UTCOffsetMinutes, b.UTCOffsetMinutes)
-		,DATEFORMAT = ISNULL(b.DATEFORMAT, 'MM/dd/yyyy')
-		,TimeFormat = ISNULL(b.TimeFormat, 'HH:mm')
+		,UTCOffsetMinutes = COALESCE(af.UTCOffsetMinutes, @UTCOffsetMinutes)
+		,DATEFORMAT = @DATEFORMAT
+		,TimeFormat = @TimeFormat
 		,IdNotificationPreference = a.IdNotificationPreference
 		,InstagramUrl = ISNULL(a.InstagramUrl, '')
 		,PrimaryEmail = CASE 
@@ -210,7 +227,7 @@ BEGIN
 		,ExchangeServerLogin = ae.ExchangeServerLogin
 		,ExchangeServer = ae.ExchangeServer
 		,ExchangeServerPassword = ae.ExchangeServerPassword
-		,LowResolutionLimit = b.LowResolutionLimit
+		,LowResolutionLimit = @LowResolutionLimit
 		,ProfileImageUrl = ap.ProfileImageUrl
 		,AccountHierarchy = a.AccountHierarchy
 		,WebsiteAccountHierarchy = CWAH.AccountHierarchy
@@ -256,28 +273,15 @@ BEGIN
 		AND ActiveContext = 1
 	LEFT JOIN dbo.AppUser_GoogleSync ag WITH (NOLOCK) ON a.IdAppUser = ag.IdAppUser
 	LEFT JOIN dbo.AppUser_ExchangeSync ae WITH (NOLOCK) ON a.IdAppUser = ae.IdAppUser
-	LEFT JOIN dbo.Configuration_Feature b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
-		AND (
-			b.IdAccount = UserIdentification.PrimaryAccount
-			OR b.IdAccount = 0
-			)
 	LEFT JOIN dbo.AppUser_Features af WITH (NOLOCK) ON a.IdAppUser = af.IdAppUser
 	LEFT JOIN dbo.AppUser_ProfileInfo ap WITH (NOLOCK) ON a.IdAppUser = ap.IdAppUser
 	INNER JOIN dbo.Cache_ParentAccounts c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
 		AND a.IdAccount = c.IdAccount
 	LEFT JOIN Cache_Websites_AccountHierarchy CWAH WITH (NOLOCK) ON c.ClientIdWebSite = CWAH.IdWebsite
-	LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = c.ClientIdWebSite
 	LEFT JOIN dbo.Configuration_Website_Settings cws WITH (NOLOCK) ON cws.IdWebsite = c.ClientIdWebSite
 	LEFT JOIN [CRM_AffinityData].dbo.CMS_PremiumAgentWebsites paw ON a.IdAgent = paw.IdDataAgent
 	LEFT JOIN dbo.AppUser_Addresses aua WITH (NOLOCK) ON a.IdAppuser = aua.IdAppuser
 	LEFT JOIN dbo.Auxiliary_Agent aa WITH (NOLOCK) ON aa.IdAgent = a.IdAgent
-	WHERE (
-			(
-				cwp.IdWebsite IS NOT NULL
-				AND b.IdAccount <> 0
-				)
-			OR cwp.IdWebsite IS NULL
-			)
 
 	SELECT @IdWebsite AS Value
 	WHERE (
@@ -335,7 +339,6 @@ BEGIN
 	WHERE IdAppuser = @IdAppUser
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_GetAppUserDetails
 	TO [crm]

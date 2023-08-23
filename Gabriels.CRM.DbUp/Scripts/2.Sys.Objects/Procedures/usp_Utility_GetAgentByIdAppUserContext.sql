@@ -229,6 +229,11 @@ BEGIN
 	-- Get Additional Details  
 	------------------------------------------------------------------------------------------------  
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
+	
+	SELECT @IdWebsite = ClientIdWebsite
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
 
 	SELECT @TemplateHeaderLogo = TemplateHeaderLogo
 		,@Disclaimer = Disclaimer
@@ -239,29 +244,20 @@ BEGIN
 	IF @TemplateHeaderLogo IS NULL
 		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
 		FROM Configuration_Region_Feature
-		WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
+		WHERE @AccountHierarchy LIKE AccountHierarchy + '/%'
 
-	IF EXISTS (
-		SELECT TOP 1 1
-		FROM dbo.Configuration_Feature WITH (NOLOCK)
-		WHERE IdAccountGroup = @IdAccountGroup
-			AND IdAccount = @IdAccount
-		)
-		BEGIN
-			SELECT @TemplateHeaderLogo = ISNULL(@TemplateHeaderLogo, TemplateHeaderLogo)
-				,@FeatureConfiguration = ISNULL(Configuration, '')
-			FROM dbo.Configuration_Feature WITH (NOLOCK)
-			WHERE IdAccountGroup = @IdAccountGroup
-				AND IdAccount = @IdAccount
-		END
-		ELSE
-		BEGIN
-			SELECT @TemplateHeaderLogo = ISNULL(@TemplateHeaderLogo, TemplateHeaderLogo)
-				,@FeatureConfiguration = ISNULL(Configuration, '')
-			FROM dbo.Configuration_Feature WITH (NOLOCK)
-			WHERE IdAccountGroup = @IdAccountGroup
-				AND IdAccount = 0
-		END
+	SELECT @TemplateHeaderLogo = ISNULL(@TemplateHeaderLogo, TemplateHeaderLogo)
+		,@FeatureConfiguration = ISNULL(Configuration, '')
+	FROM dbo.Configuration_Feature a WITH (NOLOCK)
+	LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @IdWebsite
+	WHERE a.IdAccountGroup = @IdAccountGroup
+		AND (
+			a.IdAccount = @IdAccount
+			OR (
+				a.IdAccount = 0
+				AND b.IdWebsite IS NULL
+				)
+			)
 
 	SELECT @IdWebsite = a.ClientIdWebsite
 		,@WebsiteURL = ISNULL(a.WebsiteUrl, '')
@@ -876,7 +872,6 @@ s have earned us a reputation as skilled property consultants with an effective 
 	END
 END
 GO
-
 GRANT EXEC
-	ON [dbo].[usp_Utility_GetAgentByIdAppUserContext]
+	ON [dbo].usp_Utility_GetAgentByIdAppUserContext
 	TO [crm]
