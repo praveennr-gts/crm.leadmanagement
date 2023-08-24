@@ -166,16 +166,27 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 
 		public async Task<int> SaveCustomPageAsync(int idAppUser, CustomPageInfo customPageInfo)
 		{
-			var list = new List<CustomPageInfo>();
-			if (customPageInfo != null)
-			{
-				list.Add(customPageInfo);
-			}
+			return customPageInfo == null
+				? -1
+				: await SaveAllCustomPagesAsync(idAppUser, new List<CustomPageInfo> { customPageInfo });
+		}
 
+		public async Task<int> SaveAllCustomPagesAsync(int idAppUser, List<CustomPageInfo> customPagesInfo)
+		{
 			return await ExecuteAsync("usp_CRM_AgentWebsiteContent_SaveCustomPages", new
 			{
 				IdAppUser = idAppUser,
-				CustomPages = (list).AsTableValuedParameter(TVPType.CustomPage, TVPColumnDefinition.CustomPageType)
+				CustomPages = (customPagesInfo).AsTableValuedParameter(
+					TVPType.CustomPage, TVPColumnDefinition.CustomPageType)
+			});
+		}
+
+		public async Task<int> RemoveCustomPageAsync(int idAppUser, int pageId)
+		{
+			return await ExecuteAsync("usp_CRM_AgentWebsiteContent_RemoveCustomPage", new
+			{
+				IdAppUser = idAppUser,
+				PageId = pageId
 			});
 		}
 	}

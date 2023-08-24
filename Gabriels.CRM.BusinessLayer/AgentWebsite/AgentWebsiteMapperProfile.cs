@@ -22,8 +22,13 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				.ForMember(dst => dst.Active, map => map.MapFrom(src => src.Active ? "Y" : "N"));
 			CreateMap<ListingES, Slide>()
 				.ForMember(dst => dst.IdListing, map => map.MapFrom(src => src.IdListing))
-				.ForMember(dst => dst.ImageUrl, map => map.MapFrom(src => src.Photos != null && src.Photos.Count > 1 ? src.Photos[0].Value : ""))
-				.ForMember(dst => dst.Title, map => map.MapFrom(src => (!string.IsNullOrWhiteSpace(src.AddrDisplay) ? src.AddrDisplay : src.Address) + (!string.IsNullOrWhiteSpace(src.AddrNeighborhood) ? ", " + src.AddrNeighborhood : "") + (!string.IsNullOrWhiteSpace(src.AddrCity) ? ", " + src.AddrCity : "") + ": " + src.Bedroom + "/" + src.PriceLocalFormatted));
+				.ForMember(dst => dst.ImageUrl, map => map.MapFrom(src =>
+					src.Photos != null && src.Photos.Count > 1 ? src.Photos[0].Value : string.Empty))
+				.ForMember(dst => dst.Title, map => map.MapFrom(src =>
+					(!string.IsNullOrWhiteSpace(src.AddrDisplay) ? src.AddrDisplay : src.Address) +
+					(!string.IsNullOrWhiteSpace(src.AddrNeighborhood) ? ", " + src.AddrNeighborhood : string.Empty) +
+					(!string.IsNullOrWhiteSpace(src.AddrCity) ? ", " + src.AddrCity : string.Empty) +
+					$": {src.Bedroom}/{src.PriceLocalFormatted}"));
 
 			CreateMap<TileInfo, Tile>().ReverseMap();
 			CreateMap<TileInfo, Tile>();
@@ -37,9 +42,11 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 			CreateMap<Testimonial, TestimonialInfo>()
 				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.Id))
-				.ForMember(dst => dst.Name, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Title) ? src.Title.Trim() : string.Empty))
+				.ForMember(dst => dst.Name, map => map.MapFrom(src =>
+					!string.IsNullOrWhiteSpace(src.Title) ? src.Title.Trim() : string.Empty))
 				.ForMember(dst => dst.DateCreated, map => map.MapFrom(src => src.DatePosted))
-				.ForMember(dst => dst.Comment, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Text) ? src.Text.Trim() : string.Empty));
+				.ForMember(dst => dst.Comment, map => map.MapFrom(src =>
+					!string.IsNullOrWhiteSpace(src.Text) ? src.Text.Trim() : string.Empty));
 			CreateMap<TestimonialInfo, Testimonial>()
 				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.Id))
 				.ForMember(dst => dst.Title, map => map.MapFrom(src => src.Name))
@@ -48,12 +55,17 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 			CreateMap<Press, PressInfo>()
 				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.Id))
-				.ForMember(dst => dst.Title, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Title) ? src.Title.Trim() : string.Empty))
+				.ForMember(dst => dst.Title, map => map.MapFrom(src =>
+					!string.IsNullOrWhiteSpace(src.Title) ? src.Title.Trim() : string.Empty))
 				.ForMember(dst => dst.DateCreated, map => map.MapFrom(src => src.DatePosted))
-				.ForMember(dst => dst.Description, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Text) ? src.Text.Trim() : string.Empty))
-				.ForMember(dst => dst.Source, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Source) ? src.Source.Trim() : string.Empty))
-				.ForMember(dst => dst.Url, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Url) ? src.Url.Trim() : string.Empty))
-				.ForMember(dst => dst.Image, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Image) ? src.Image.Trim() : string.Empty));
+				.ForMember(dst => dst.Description, map => map.MapFrom(src =>
+					!string.IsNullOrWhiteSpace(src.Text) ? src.Text.Trim() : string.Empty))
+				.ForMember(dst => dst.Source, map => map.MapFrom(src =>
+					!string.IsNullOrWhiteSpace(src.Source) ? src.Source.Trim() : string.Empty))
+				.ForMember(dst => dst.Url, map => map.MapFrom(src =>
+					!string.IsNullOrWhiteSpace(src.Url) ? src.Url.Trim() : string.Empty))
+				.ForMember(dst => dst.Image, map => map.MapFrom(src =>
+					!string.IsNullOrWhiteSpace(src.Image) ? src.Image.Trim() : string.Empty));
 			CreateMap<PressInfo, Press>()
 				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.Id))
 				.ForMember(dst => dst.Title, map => map.MapFrom(src => src.Title))
@@ -65,29 +77,41 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 			CreateMap<CustomPage, CustomPageInfo>()
 				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.Id))
-				.ForMember(dst => dst.Title, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Title) ? src.Title.Trim() : string.Empty))
-				.ForMember(dst => dst.Text, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Text) ? src.Text.Trim() : string.Empty))
-				.ForMember(dst => dst.Enabled, map => map.MapFrom(src => src.Enabled));
+				.ForMember(dst => dst.Title, map => map.MapFrom(src =>
+					!string.IsNullOrWhiteSpace(src.Title) ? src.Title.Trim() : string.Empty))
+				.ForMember(dst => dst.Text, map => map.MapFrom(src =>
+					!string.IsNullOrWhiteSpace(src.Text) ? src.Text.Trim() : string.Empty))
+				.ForMember(dst => dst.Enabled, map => map.MapFrom(src => src.Enabled))
+				.ForMember(dst => dst.LastUpdated, map => map.MapFrom(src => src.LastUpdated));
 			CreateMap<CustomPageInfo, CustomPage>()
 				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.Id))
-				.ForMember(dst => dst.Title, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Title) ? src.Title.Trim() : string.Empty))
-				.ForMember(dst => dst.Text, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Text) ? src.Text.Trim() : string.Empty))
-				.ForMember(dst => dst.Enabled, map => map.MapFrom(src => src.Enabled));
+				.ForMember(dst => dst.Title, map => map.MapFrom(src =>
+					!string.IsNullOrWhiteSpace(src.Title) ? src.Title.Trim() : string.Empty))
+				.ForMember(dst => dst.Text, map => map.MapFrom(src =>
+					!string.IsNullOrWhiteSpace(src.Text) ? src.Text.Trim() : string.Empty))
+				.ForMember(dst => dst.Enabled, map => map.MapFrom(src => src.Enabled))
+				.ForMember(dst => dst.LastUpdated, map => map.MapFrom(src => src.LastUpdated));
 
 			CreateMap<CustomContent, CustomContentInfo>()
 				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.Id))
-				.ForMember(dst => dst.Title, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Title) ? src.Title.Trim() : string.Empty))
-				.ForMember(dst => dst.Text, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Text) ? src.Text.Trim() : string.Empty))
+				.ForMember(dst => dst.Title, map => map.MapFrom(src =>
+					!string.IsNullOrWhiteSpace(src.Title) ? src.Title.Trim() : string.Empty))
+				.ForMember(dst => dst.Text, map => map.MapFrom(src =>
+					!string.IsNullOrWhiteSpace(src.Text) ? src.Text.Trim() : string.Empty))
 				.ForMember(dst => dst.Enabled, map => map.MapFrom(src => src.Enabled))
-				.ForMember(dst => dst.PreviewText, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.PreviewText) ? src.Text.Trim() : string.Empty))
+				.ForMember(dst => dst.PreviewText, map => map.MapFrom(src =>
+					!string.IsNullOrWhiteSpace(src.PreviewText) ? src.Text.Trim() : string.Empty))
 				.ForMember(dst => dst.Index, map => map.MapFrom(src => src.Index))
 				.ForMember(dst => dst._Index, map => map.MapFrom(src => src._Index));
 			CreateMap<CustomContentInfo, CustomContent>()
 				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.Id))
-				.ForMember(dst => dst.Title, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Title) ? src.Title.Trim() : string.Empty))
-				.ForMember(dst => dst.Text, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.Text) ? src.Text.Trim() : string.Empty))
+				.ForMember(dst => dst.Title, map => map.MapFrom(src =>
+					!string.IsNullOrWhiteSpace(src.Title) ? src.Title.Trim() : string.Empty))
+				.ForMember(dst => dst.Text, map => map.MapFrom(src =>
+					!string.IsNullOrWhiteSpace(src.Text) ? src.Text.Trim() : string.Empty))
 				.ForMember(dst => dst.Enabled, map => map.MapFrom(src => src.Enabled))
-				.ForMember(dst => dst.PreviewText, map => map.MapFrom(src => !string.IsNullOrWhiteSpace(src.PreviewText) ? src.Text.Trim() : string.Empty))
+				.ForMember(dst => dst.PreviewText, map => map.MapFrom(src =>
+					!string.IsNullOrWhiteSpace(src.PreviewText) ? src.Text.Trim() : string.Empty))
 				.ForMember(dst => dst.Index, map => map.MapFrom(src => src.Index))
 				.ForMember(dst => dst._Index, map => map.MapFrom(src => src._Index));
 
@@ -98,13 +122,14 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				.ForMember(dst => dst.ServiceAreaNumber, map => map.MapFrom(src => src.Priority))
 				.ForMember(dst => dst.editable, map => map.MapFrom(src => src.Priority == 0))
 				.ForMember(dst => dst.type, map => map.MapFrom(src => src.Priority != 0 ? "location" : string.Empty))
-				.ForMember(dst => dst.uuid, map => map.MapFrom(src => src.Priority != 0 ? Guid.NewGuid().ToString() : "no-guid"))
+				.ForMember(dst => dst.uuid, map => map.MapFrom(src =>
+					src.Priority != 0 ? Guid.NewGuid().ToString() : "no-guid"))
 				.ForMember(dst => dst.isSortable, map => map.MapFrom(src => src.Priority != 0))
 				.ForMember(dst => dst.IsServiceArea, map => map.MapFrom(src => src.Priority != 0));
-            CreateMap<SyncedToAffinityInfo, SyncedToAffinity>();
+			CreateMap<SyncedToAffinityInfo, SyncedToAffinity>();
 
-            CreateMap<FontOptionInfo, FontOption>();
-            CreateMap<FontSourceInfo, FontSource>();
+			CreateMap<FontOptionInfo, FontOption>();
+			CreateMap<FontSourceInfo, FontSource>();
 		}
 	}
 }
