@@ -28,7 +28,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 					(!string.IsNullOrWhiteSpace(src.AddrDisplay) ? src.AddrDisplay : src.Address) +
 					(!string.IsNullOrWhiteSpace(src.AddrNeighborhood) ? ", " + src.AddrNeighborhood : string.Empty) +
 					(!string.IsNullOrWhiteSpace(src.AddrCity) ? ", " + src.AddrCity : string.Empty) +
-					$": {src.Bedroom}/{src.PriceLocalFormatted}"));
+					(!string.IsNullOrWhiteSpace(src.AddrState) ? ", " + src.AddrState : string.Empty)));
 
 			CreateMap<TileInfo, Tile>().ReverseMap();
 			CreateMap<TileInfo, Tile>();
