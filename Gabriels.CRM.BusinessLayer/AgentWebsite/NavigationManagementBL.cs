@@ -153,8 +153,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		}
 
 		public async Task<bool> RemoveCustomPageAsync(int idAppUser, int pageId)
-		{
-			return await _navigationManagementDAL.RemoveCustomPageAsync(idAppUser, pageId) > 0;
-		}
+			=> await _navigationManagementDAL.RemoveCustomPageAsync(idAppUser, pageId) > 0;
 	}
 }

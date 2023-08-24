@@ -30,37 +30,29 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 
 
 		public async Task<string> GetNavigationAsync(int idAppUser)
-		{
-			return await QueryFirstOrDefaultAsync<string>("usp_CRM_AgentWebsiteNavigation_GetNavigation", new
+			=> await QueryFirstOrDefaultAsync<string>("usp_CRM_AgentWebsiteNavigation_GetNavigation", new
 			{
 				IdAppUser = idAppUser
 			});
-		}
 
 		public async Task<int?> AreServiceAreaNodesValidAsync(int idAppUser)
-		{
-			return await QueryFirstOrDefaultAsync<int?>("usp_CRM_AgentWebsiteNavigation_AreServiceAreaNodesValid", new
+			=> await QueryFirstOrDefaultAsync<int?>("usp_CRM_AgentWebsiteNavigation_AreServiceAreaNodesValid", new
 			{
 				IdAppUser = idAppUser
 			});
-		}
 
 		public async Task<IEnumerable<ServiceAreaInfo>> GetServiceAreasAsync(int idAppUser)
-		{
-			return await QueryAsync<ServiceAreaInfo>("usp_CRM_AgentWebsiteNavigation_GetServiceAreas", new
+			=> await QueryAsync<ServiceAreaInfo>("usp_CRM_AgentWebsiteNavigation_GetServiceAreas", new
 			{
 				IdAppUser = idAppUser
 			});
-		}
 
 		public async Task<int> SaveNavigationAsync(int idAppUser, string currentPages)
-		{
-			return await ExecuteAsync("usp_CRM_AgentWebsiteNavigation_SaveNavigation", new
+			=> await ExecuteAsync("usp_CRM_AgentWebsiteNavigation_SaveNavigation", new
 			{
 				IdAppUser = idAppUser,
 				CurrentPages = currentPages
 			});
-		}
 
 
 		public async Task<IEnumerable<TestimonialInfo>> GetTestimonialsAsync(int idAppUser, int? testimonialId)
@@ -96,13 +88,11 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 		}
 
 		public async Task<int> RemoveTestimonialAsync(int idAppUser, int testimonialId)
-		{
-			return await ExecuteAsync("usp_CRM_AgentWebsiteContent_RemoveTestimonial", new
+			=> await ExecuteAsync("usp_CRM_AgentWebsiteContent_RemoveTestimonial", new
 			{
 				IdAppUser = idAppUser,
 				TestimonialId = testimonialId
 			});
-		}
 
 
 		public async Task<IEnumerable<PressInfo>> GetPressAsync(int idAppUser, int? pressId)
@@ -138,13 +128,11 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 		}
 
 		public async Task<int> RemovePressAsync(int idAppUser, int pressId)
-		{
-			return await ExecuteAsync("usp_CRM_AgentWebsiteContent_RemovePress", new
+			=> await ExecuteAsync("usp_CRM_AgentWebsiteContent_RemovePress", new
 			{
 				IdAppUser = idAppUser,
 				PressId = pressId
 			});
-		}
 
 
 		public async Task<IEnumerable<CustomPageInfo>> GetCustomPageAsync(int idAppUser, int? pageId)
@@ -165,29 +153,23 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 		}
 
 		public async Task<int> SaveCustomPageAsync(int idAppUser, CustomPageInfo customPageInfo)
-		{
-			return customPageInfo == null
+			=> customPageInfo == null
 				? -1
 				: await SaveAllCustomPagesAsync(idAppUser, new List<CustomPageInfo> { customPageInfo });
-		}
 
 		public async Task<int> SaveAllCustomPagesAsync(int idAppUser, List<CustomPageInfo> customPagesInfo)
-		{
-			return await ExecuteAsync("usp_CRM_AgentWebsiteContent_SaveCustomPages", new
+			=> await ExecuteAsync("usp_CRM_AgentWebsiteContent_SaveCustomPages", new
 			{
 				IdAppUser = idAppUser,
 				CustomPages = (customPagesInfo).AsTableValuedParameter(
 					TVPType.CustomPage, TVPColumnDefinition.CustomPageType)
 			});
-		}
 
 		public async Task<int> RemoveCustomPageAsync(int idAppUser, int pageId)
-		{
-			return await ExecuteAsync("usp_CRM_AgentWebsiteContent_RemoveCustomPage", new
+			=> await ExecuteAsync("usp_CRM_AgentWebsiteContent_RemoveCustomPage", new
 			{
 				IdAppUser = idAppUser,
 				PageId = pageId
 			});
-		}
 	}
 }
