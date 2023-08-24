@@ -33,5 +33,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 		Task<IEnumerable<CustomPageInfo>> GetCustomPageAsync(int idAppUser, int? pageId);
 
 		Task<int> SaveCustomPageAsync(int idAppUser, CustomPageInfo customPageInfo);
+
+		Task<int> SaveAllCustomPagesAsync(int idAppUser, List<CustomPageInfo> customPagesInfo);
+
+		Task<int> RemoveCustomPageAsync(int idAppUser, int pageId);
 	}
 }
