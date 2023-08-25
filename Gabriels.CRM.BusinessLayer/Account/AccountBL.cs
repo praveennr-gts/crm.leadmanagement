@@ -776,8 +776,16 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		public bool IsValidLoginFromEmailToken(string token)
 		{
-			var decryptedParts = _decryptor.DecryptString(token).Split('|');
-			return DateTime.Parse(decryptedParts[1]).AddMinutes(30) >= DateTime.UtcNow;
+			try
+			{
+				var decryptedParts = _decryptor.DecryptString(token).Split('|');
+				return DateTime.Parse(decryptedParts[1]).AddMinutes(30) >= DateTime.UtcNow;
+			}
+			catch(Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException($"Invalid [Token] {token}", ex));
+			}
+			return false;
 		}
 
 		public async Task<IEnumerable<Region>> GetRegionsBySearchTermAsync(string searchTerm, int resultCount)
@@ -1144,6 +1152,17 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		public async Task<bool> CheckIfUserEmailIsAvailableAsync(string email)
 		{			
 			return await _accountDAL.CheckIfUserEmailIsAvailableAsync(email);			
+		}
+
+		public async Task<string> GetAuthTokenFromEmailTokenAsync(string token)
+		{
+			return await _accountDAL.GetAuthTokenFromEmailTokenAsync(token);
+		}
+
+		public async Task<bool> UpdatePasswordAsync(string password)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _accountDAL.UpdatePasswordAsync(user.IdAppUser, password) > 0;
 		}
 	}
 }
