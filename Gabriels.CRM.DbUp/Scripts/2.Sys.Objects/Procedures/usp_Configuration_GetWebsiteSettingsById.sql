@@ -39,6 +39,7 @@ BEGIN
 				a.IdAccount = 0
 				AND b.IdWebsite IS NULL
 				)
+			OR @IdWebsite = 0
 			)
 END
 GO
