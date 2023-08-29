@@ -27,6 +27,8 @@ BEGIN
 			,@IdLeadType INT
 			,@IdWebsite_ContactType INT = 0
 			,@LeadFlag VARCHAR(200) = NULL
+			,@RecordType INT
+			,@ClientIdWebsite INT
 		DECLARE @Contacts_Changed TABLE (
 			IdContact INT
 			,IdAccountGroup INT
@@ -46,37 +48,43 @@ BEGIN
 			)
 		DECLARE @Lead TABLE (IdLead INT)
 
-		SELECT @IdAppUser = IdAppUser
+		SELECT @IdAppUser = IdAppUser,
+		@RecordType = RecordType
 		FROM AppUser_Contexts
 		WHERE IdAppUserContext = @IdAppUserContext
 
-		IF (
-				EXISTS (
-					SELECT 1
-					FROM AppUser_Features
-					WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue(Features, 'allowBrokerAccessAgentContacts') = 'false'
-						AND IdAppuser = @IdAppUser
-					)
-				OR EXISTS (
-					SELECT 1
-					FROM Configuration_Feature
-					WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'allowBrokerAccessAgentContacts') = 'false'
-						AND IdAccountGroup = @IdAccountgroup
-						AND (
-							IdAccount = @IdAccount
-							OR IdAccount = 0
-							)
-					)
+		SELECT @IdWebsite = IdWebsite
+		,@ClientIdWebsite = ClientIdWebsite
+		FROM Cache_ParentAccounts WITH (NOLOCK)
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+
+		IF EXISTS (
+				SELECT 1
+				FROM AppUser_Features
+				WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue(Features, 'allowBrokerAccessAgentContacts') = 'false'
+					AND IdAppuser = @IdAppUser
+					AND @RecordType = 3
 				)
-			AND @IdAgent = ''
+			OR EXISTS ( SELECT TOP 1 1
+				FROM Configuration_Feature a
+				LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @ClientIdWebsite
+				WHERE a.IdAccountGroup = @IdAccountGroup
+					AND (
+						a.IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+						OR (
+							a.IdAccount = 0
+							AND b.IdWebsite IS NULL
+							)
+						)
+				)
+			AND @RecordType = 3
 		BEGIN
 			SET @LeadFlag = 'Company Lead'
 		END
 
-		SELECT @IdWebsite = IdWebsite
-		FROM Cache_ParentAccounts WITH (NOLOCK)
-		WHERE IdAccountGroup = @IdAccountGroup
-			AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+
+		
 
 		SELECT @IdLeadtype = IdLeadType
 		FROM Configuration_LeadTypes
@@ -109,12 +117,16 @@ BEGIN
 				AND IdWebsite = @IdWebsite
 
 		SELECT @FeatureConfiguration = ISNULL(Configuration, '')
-		FROM dbo.Configuration_Feature WITH (NOLOCK)
-		WHERE IdAccountGroup = @IdAccountGroup
-			AND (
-				IdAccount = @IdAccount
-				OR IdAccount = 0
-				)
+		FROM Configuration_Feature a
+				LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @ClientIdWebsite
+				WHERE a.IdAccountGroup = @IdAccountGroup
+					AND (
+						a.IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
+						OR (
+							a.IdAccount = 0
+							AND b.IdWebsite IS NULL
+							)
+						)
 
 		IF [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@FeatureConfiguration, 'enableLeadFunctionality') = 'False'
 			SET @ConvertToLead = 1
@@ -1504,7 +1516,6 @@ BEGIN
 	END CATCH
 END
 GO
-
 GRANT EXEC
-	ON [usp_CRM_UploadContact]
-	TO CRM
+	ON [dbo].usp_CRM_UploadContact
+	TO [crm]

@@ -22,6 +22,7 @@ BEGIN
 		,@Disclaimer VARCHAR(1000)
 		,@PreviewEmailHTML NVARCHAR(MAX)
 		,@PreviewEmailSubject VARCHAR(500)
+		,@ClientIdWebsite INT
 
 	IF @PublicAccessToken LIKE 'Print-%'
 	BEGIN
@@ -44,17 +45,25 @@ BEGIN
 			INNER JOIN dbo.Cache_ParentAccounts C ON B.IdAccountGroup = C.IdAccountGroup
 				AND B.IdAccount = C.IdAccount
 			WHERE PublicAccessToken = REPLACE(@PublicAccessToken, 'Print-', '')
+			
+			SELECT @ClientIdWebsite = ClientIdWebsite
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
 
 			IF EXISTS (
 					SELECT 1
-					FROM Configuration_Feature
-					WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'hasViewInBrowserResourceOverride') = 'true'
-						AND IdAccountGroup = @IdAccountgroup
-						AND (
-							IdAccount = @IdAccount
-							OR IdAccount = 0
-							)
-					)
+					FROM Configuration_Feature a
+	LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @ClientIdWebsite
+	WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'hasViewInBrowserResourceOverride') = 'true'
+		AND a.IdAccountGroup = @IdAccountGroup
+		AND (
+			a.IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+			OR (
+				a.IdAccount = 0
+				AND b.IdWebsite IS NULL
+				)
+			))
 			BEGIN
 				SET @CheckforEnableFlag = 1
 			END
@@ -130,17 +139,25 @@ BEGIN
 			INNER JOIN dbo.Cache_ParentAccounts C ON B.IdAccountGroup = C.IdAccountGroup
 				AND B.IdAccount = C.IdAccount
 			WHERE PublicAccessToken = REPLACE(@PublicAccessToken, 'Email-', '')
+			
+			SELECT @ClientIdWebsite = ClientIdWebsite
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
 
 			IF EXISTS (
 					SELECT 1
-					FROM Configuration_Feature
-					WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'hasViewInBrowserResourceOverride') = 'true'
-						AND IdAccountGroup = @IdAccountgroup
-						AND (
-							IdAccount = @IdAccount
-							OR IdAccount = 0
-							)
-					)
+					FROM Configuration_Feature a
+	LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @ClientIdWebsite
+	WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'hasViewInBrowserResourceOverride') = 'true'
+		AND a.IdAccountGroup = @IdAccountGroup
+		AND (
+			a.IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+			OR (
+				a.IdAccount = 0
+				AND b.IdWebsite IS NULL
+				)
+			))
 			BEGIN
 				SET @CheckforEnableFlag = 1
 			END
@@ -196,7 +213,6 @@ BEGIN
 	END
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_Utility_GetTemplateContentPreviewHTML
 	TO [crm]

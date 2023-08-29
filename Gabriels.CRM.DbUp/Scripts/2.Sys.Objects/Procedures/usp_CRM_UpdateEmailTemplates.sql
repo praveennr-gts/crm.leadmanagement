@@ -29,6 +29,7 @@ BEGIN
 		,@CheckEnableCrossMarketing BIT = 0
 		,@IdListing NVARCHAR(300)
 		,@IsSharedCrossMarketing BIT
+		,@IdWebsite INT
 
 	SELECT @IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
@@ -43,6 +44,11 @@ BEGIN
 	WHERE IdAppUserContext = @IdAppUserContext
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
+	
+	SELECT @IdWebsite = ClientIdWebsite
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
 
 	SELECT @IdListing = IdListing
 	FROM EmailTemplate
@@ -59,13 +65,17 @@ BEGIN
 				AND IdAppuser = @IdAppUser
 			)
 		OR EXISTS (
-			SELECT 1
-			FROM Configuration_Feature
-			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'enableCrossMarketing') = 'true'
-				AND IdAccountGroup = @IdAccountgroup
+			SELECT TOP 1 1
+			FROM Configuration_Feature a
+			LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @IdWebsite
+			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'enableCrossMarketing') = 'true' 
+				AND a.IdAccountGroup = @IdAccountGroup
 				AND (
-					IdAccount = @IdAccount
-					OR IdAccount = 0
+					a.IdAccount = @IdAccount
+					OR (
+						a.IdAccount = 0
+						AND b.IdWebsite IS NULL
+						)
 					)
 			)
 	BEGIN
@@ -181,7 +191,6 @@ BEGIN
 	END
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_UpdateEmailTemplates
 	TO [crm]

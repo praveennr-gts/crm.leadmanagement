@@ -17,6 +17,7 @@ BEGIN
 		,@DeactivateUserData BIT = 0
 		,@IdAppuserContext INT
 		,@Recordtype INT
+		,@IdWebsite INT
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = IdAccount
@@ -26,13 +27,22 @@ BEGIN
 	FROM vw_AppUser_AppUserContexts
 	WHERE IdAppUser = @IdAppUser
 		AND DefaultContext = 1
+		
+	SELECT @IdWebsite = ClientIdWebsite
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
 
 	SELECT @TemplateHeaderLogo = TemplateHeaderLogo
-	FROM dbo.Configuration_Feature WITH (NOLOCK)
-	WHERE IdAccountGroup = @IdAccountGroup
+	FROM Configuration_Feature a
+	LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @IdWebsite
+	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND (
-			IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
-			OR IdAccount = 0
+			a.IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
+			OR (
+				a.IdAccount = 0
+				AND b.IdWebsite IS NULL
+				)
 			)
 
 	IF (dbo.udf_IsUserAuthorizedByContext(@LoggedIdAppUserContext, 'deactivate-users') = 1)
@@ -110,7 +120,6 @@ BEGIN
 	WHERE IdAppUser = @IdAppUser AND DefaultContext = 1
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_Admin_UpdateUser
 	TO [crm]

@@ -40,6 +40,7 @@ BEGIN
 		,@RecordType INT
 		,@IdLeadType INT
 		,@NoOfRoutes INT = 0
+		,@ClientIdWebsite INT
 
 	CREATE TABLE #AgentEmailList (
 		IdAgent VARCHAR(50)
@@ -51,6 +52,7 @@ BEGIN
 		,AgentPhoneOffice VARCHAR(100)
 		,AgentUrl VARCHAR(500)
 		)
+
 
 	----------------------------------------------------------------------------------------
 	-- Get Lead Routing Details
@@ -121,6 +123,7 @@ BEGIN
 			OR @IdAccountGroup IN (
 				279
 				,585
+				,747
 				)
 			SELECT @ProcessingAgentList = IdAgentTeamList,
 			@NoOfRoutes=NoOfRoutes
@@ -130,22 +133,29 @@ BEGIN
 		SELECT @NotifiedAgentList = NotifiedAgentList
 		FROM dbo.Process_LeadRouting WITH (NOLOCK)
 		WHERE IdLead = @IdLead
+		
+		SELECT @IdWebsite = IdWebsite
+		,@ClientIdWebsite= ClientIdWebsite
+		FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND IdAccount = @IdAccount
 
 		SELECT @IdNotificationPreference = ISNULL(a.IdNotificationPreference, 0)
 			,@TemplateHeaderLogo = TemplateHeaderLogo
 		FROM dbo.Configuration_Feature a WITH (NOLOCK)
 		INNER JOIN dbo.Contact b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
-			AND (
-				a.IdAccount = b.IdAccount
-				OR a.IdAccount = 0
-				)
+		LEFT JOIN Configuration_WebsitePrimaryAccount d ON d.IdWebsite = @ClientIdWebsite
 		INNER JOIN dbo.Lead c WITH (NOLOCK) ON b.IdContact = c.IdContact
 		WHERE c.IdLead = @IdLead
+			AND (
+			b.IdAccount = a.IdAccount
+			OR (
+				a.IdAccount = 0
+				AND d.IdWebsite IS NULL
+				)
+			)
 
-		SELECT @IdWebsite = IdWebsite
-		FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
-		WHERE IdAccountGroup = @IdAccountGroup
-			AND IdAccount = @IdAccount
+		
 
 		----------------------------------------------------------------------------------------
 		-- Round Robin Floor Duty - Check For Freeze Routing Setting
@@ -206,6 +216,8 @@ BEGIN
 				OR convert(VARCHAR(10), GETDATE(), 108) <= '07:00:00'
 				)
 			SET @FreezeRouting = 1
+
+		
 
 		----------------------------------------------------------------------------------------
 		-- Lead Routing
@@ -616,6 +628,8 @@ BEGIN
 						,@IdRecord = ''
 						,@Comments = @ActivityComments
 						,@IdContact = @IdContact
+
+							
 				END
 			END
 					--	IF @IdAccountGroup=514-----Separate Lead Routing is handled for the Client BHHSNJ
@@ -835,9 +849,8 @@ BEGIN
 					--END
 	END
 END
-
 GO
-
 GRANT EXEC
 	ON [dbo].usp_Utility_ProcessLeadRouting
 	TO [crm]
+	

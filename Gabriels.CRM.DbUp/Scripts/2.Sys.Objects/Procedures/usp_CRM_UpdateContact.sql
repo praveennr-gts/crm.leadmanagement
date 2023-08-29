@@ -207,13 +207,6 @@ BEGIN
 		WHERE IdAgent = @IdAgent
 			AND IdAccountGroup = @IdAccountGroup
 
-	SELECT @FeatureConfiguration = ISNULL(Configuration, '')
-	FROM dbo.Configuration_Feature WITH (NOLOCK)
-	WHERE IdAccountGroup = @IdAccountGroup
-		AND (
-			IdAccount = @IdAccount
-			OR IdAccount = 0
-			)
 
 	IF [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@FeatureConfiguration, 'enableLeadFunctionality') = 'False'
 		SET @ConvertToLead = 1
@@ -222,7 +215,19 @@ BEGIN
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
-
+		
+	SELECT @FeatureConfiguration = ISNULL(Configuration, '')
+	FROM Configuration_Feature a
+	LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @ClientIdWebsite
+	WHERE a.IdAccountGroup = @IdAccountGroup
+		AND (
+			a.IdAccount = @IdAccount
+			OR (
+				a.IdAccount = 0
+				AND b.IdWebsite IS NULL
+				)
+			)
+			
 	IF EXISTS (
 			SELECT TOP 1 1
 			FROM @SecondaryOwners
@@ -2077,7 +2082,7 @@ BEGIN
 			WHERE IdLead = @IdLead
 
 			UPDATE dbo.Lead
-			SET IdLeadType = @IdLeadType
+			SET IdLeadType = ISNULL(@IdLeadType,@IdLeadTypeDefault)
 				,LeadFlag = ISNULL(@LeadFlag, LeadFlag)
 				,Referral = ISNULL(@Referral, Referral)
 				,DateLastActive = Getdate()
@@ -2155,7 +2160,7 @@ BEGIN
 	END
 END
 GO
-
 GRANT EXEC
-	ON [dbo].[usp_CRM_UpdateContact]
+	ON [dbo].usp_CRM_UpdateContact
 	TO [crm]
+	

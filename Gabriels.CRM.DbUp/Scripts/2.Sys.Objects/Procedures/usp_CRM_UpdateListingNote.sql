@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_UpdateListingNote') IS NOT NULL
-	DROP PROCEDURE usp_CRM_UpdateListingNote
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_UpdateListingNote] @IdNote INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateListingNote] @IdNote INT
 	,@Note VARCHAR(MAX) = NULL
 	,@IdAppUserContext INT
 	,@IdAgents NVarCharTVP READONLY
@@ -19,6 +15,7 @@ BEGIN
 		,@IdAccountGroup INT
 		,@IdAccount INT
 		,@ListingNotesSharing BIT = 0
+		,@IdWebsite INT
 
 	SELECT @RecordType = RecordType
 		,@IdAgent = IdAgent
@@ -26,15 +23,24 @@ BEGIN
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 	FROM dbo.[vw_AppUser_AppUserContexts]
 	WHERE IdAppUserContext = @IdAppUserContext
+	
+	SELECT @IdWebsite = ClientIdWebsite
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
 
 	IF EXISTS (
 			SELECT TOP 1 1
-			FROM Configuration_Feature
+			FROM Configuration_Feature a
+			LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @IdWebsite
 			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue(Configuration, 'enableListingNotesSharing') = 'true'
-				AND IdAccountGroup = @IdAccountGroup
+				AND a.IdAccountGroup = @IdAccountGroup
 				AND (
-					IdAccount = @IdAccount
-					OR IdAccount = 0
+					a.IdAccount = @IdAccount
+					OR (
+						a.IdAccount = 0
+						AND b.IdWebsite IS NULL
+						)
 					)
 			)
 		AND EXISTS (
@@ -65,7 +71,6 @@ BEGIN
 			)
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_UpdateListingNote
 	TO [crm]

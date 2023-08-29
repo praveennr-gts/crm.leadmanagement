@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
 	,@FirstName VARCHAR(100)
 	,@LastName VARCHAR(100)
 	,@Password VARCHAR(500)
@@ -62,7 +62,10 @@ BEGIN
 	WHERE CF.IdAccountGroup = @IdAccountGroup
 		AND (
 			CF.IdAccount = CW.IdAccountPrimary
-			OR CF.IdAccount = 0
+			OR (
+				CF.IdAccount = 0
+				AND CW.IdWebsite IS NULL
+				)
 			)
 
 	SELECT @PrimaryPhone = CASE 
@@ -290,7 +293,6 @@ BEGIN
 	END
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_CreateAppUser
 	TO [crm]

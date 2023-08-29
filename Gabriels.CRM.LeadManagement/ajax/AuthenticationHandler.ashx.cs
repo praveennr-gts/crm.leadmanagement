@@ -116,18 +116,30 @@ namespace LeadManagement.ajax
 
 				case LoginFromEmail:
 				{
-					var token = ActionParameters.GetString("token");
+					var token = (HttpContext.Current.Request.Params["token"] ?? string.Empty).Trim();
+					var page = (HttpContext.Current.Request.Params["redirectPage"] ?? string.Empty).Trim();
+					var authToken = "";
+					var redirectPage = AuthenticationManager.DefaultLandingPage;
 
-					if (AccountBL.IsValidLoginFromEmailToken(token))
+					if (!string.IsNullOrEmpty(page))
 					{
-						var authToken = AccountBL.GetAuthenticationTokenFromEncryptedToken(token);
-						await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
-						HttpContext.Current.Response.Redirect(AuthenticationManager.DefaultLandingPage, true);
+						authToken = await AccountBL.GetAuthTokenFromEmailTokenAsync(token);
+						redirectPage = "/" + page;
+					}
+					else if (AccountBL.IsValidLoginFromEmailToken(token))
+					{
+						authToken = AccountBL.GetAuthenticationTokenFromEncryptedToken(token);
 					}
 					else
 					{
 						await RenderPageAsync(HttpContext.Current,
 							new Dictionary<string, object> {{"error", "Invalid token received"}}, ViewName.Dashboard);
+					}
+
+					if (!string.IsNullOrEmpty(authToken))
+					{
+						await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
+						HttpContext.Current.Response.Redirect(redirectPage, true);
 					}
 
 					return null;

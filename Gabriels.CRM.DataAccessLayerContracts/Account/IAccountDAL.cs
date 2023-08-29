@@ -144,5 +144,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 		Task<bool> IsDataLinkCompletedAsync(int idAppUser);
 
 		Task<bool> CheckIfUserEmailIsAvailableAsync(string email);
+
+		Task<string> GetAuthTokenFromEmailTokenAsync(string token);
+
+		Task<int> UpdatePasswordAsync(int idAppUser, string password);
 	}
 }

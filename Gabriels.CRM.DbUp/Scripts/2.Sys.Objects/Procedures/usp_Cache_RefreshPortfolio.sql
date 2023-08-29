@@ -15,6 +15,7 @@ BEGIN
 		,@IdAccount INT
 		,@IdAccountGroup INT
 		,@Configuration VARCHAR(MAX)
+		,@ClientIdWebsite INT
 
 	-----------------------------------------------------------------------------------------
 	BEGIN TRANSACTION
@@ -357,7 +358,7 @@ BEGIN
 		AND (
 			w.IdAccountPrimary = c.IdAccount
 			OR b.IdAccount = c.IdAccount
-			OR c.IdAccount = 0
+			OR (c.IdAccount = 0 AND w.IdWebsite IS NULL)
 			)
 	LEFT JOIN dbo.Cache_Agent d WITH (NOLOCK) ON b.IdAccountGroup = d.IdAccountGroup
 		AND a.IdAgent = d.IdAgent
@@ -376,15 +377,24 @@ BEGIN
 			,@IdAccountGroup = a.IdAccountGroup
 		FROM #RegisteredUsers a
 		WHERE a.IdUser = @IdUser
+		
+		SELECT @ClientIdWebsite = ClientIdWebsite
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
 
 		SELECT @Configuration = Configuration
-		FROM dbo.Configuration_Feature WITH (NOLOCK)
-		WHERE IdAccountGroup = @IdAccountGroup
-			AND (
-				Idaccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
-				OR idaccount = 0
+		FROM Configuration_Feature a
+	LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @ClientIdWebsite
+	WHERE a.IdAccountGroup = @IdAccountGroup
+		AND (
+			a.IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
+			OR (
+				a.IdAccount = 0
+				AND b.IdWebsite IS NULL
 				)
-
+			)
+		
 		SET @IdAccount = CASE 
 				WHEN ISNULL(dbo.udf_CRM_GetConfigurationInfoKeyValue(@Configuration, 'enableSingleAccount'), '') = 'true'
 					THEN @IdAccount
@@ -405,7 +415,6 @@ BEGIN
 	EXEC usp_CRM_Saved_Searches_Listings_Notification
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_Cache_RefreshPortfolio
 	TO [crm]

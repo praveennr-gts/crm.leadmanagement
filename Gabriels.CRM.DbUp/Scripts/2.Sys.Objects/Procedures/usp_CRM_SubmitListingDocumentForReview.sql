@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_SubmitListingDocumentForReview') IS NOT NULL
-	DROP PROCEDURE usp_CRM_SubmitListingDocumentForReview
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_SubmitListingDocumentForReview]
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_SubmitListingDocumentForReview]
 	@IdDocument INT
 AS
 BEGIN
@@ -27,7 +23,8 @@ BEGIN
 			@ToEmail VARCHAR(100),
 			@IdAccountGroup INT,
 			@IdAccount INT,
-			@AgentEmail VARCHAR(50)
+			@AgentEmail VARCHAR(50),
+			@IdWebsite INT
 			
 	
 	;WITH Document AS
@@ -50,11 +47,23 @@ BEGIN
 	LEFT JOIN dbo.vw_AppUser_AppUserContexts B
 	ON A.IdAppuser = B.IdAppUser
 	AND B.DefaultContext = 1
+	
+	SELECT @IdWebsite = ClientIdWebsite
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
 
 	SELECT @ClientLogo=TemplateHeaderLogo 
-		FROM dbo.Configuration_Feature
-		WHERE IdAccountGroup = @IdAccountGroup
-		AND (IdAccount=0 OR IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount))
+		FROM Configuration_Feature a
+	LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @IdWebsite
+	WHERE a.IdAccountGroup = @IdAccountGroup
+		AND (
+			a.IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount)
+			OR (
+				a.IdAccount = 0
+				AND b.IdWebsite IS NULL
+				)
+			)
 
 	SELECT TOP 1 @ListingURL='http://'+WebsiteUrl+'/ListingDetail/'+ @IdListing
 		FROM dbo.[Configuration_AccountGroupCRMUrlAssociation]
@@ -101,15 +110,23 @@ BEGIN
 
 
 
-	  IF EXISTS(SELECT 1 FROM Configuration_Feature where IdAccountGroup=@IdAccountGroup AND (IdAccount=dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount) OR IdAccount=0)
-	  AND lower(replace(Configuration,' ','')) like '%"enableprintapproval":true%')
+	  IF EXISTS(SELECT TOP 1 1 FROM Configuration_Feature a
+	LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @IdWebsite
+	WHERE a.IdAccountGroup = @IdAccountGroup
+		AND (
+			a.IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount)
+			OR (
+				a.IdAccount = 0
+				AND b.IdWebsite IS NULL
+				)
+			)
+			AND lower(replace(Configuration,' ','')) like '%"enableprintapproval":true%')
 	  UPDATE PrintDocuments SET [IdApprovalStatus]=1 WHERE IdDocument=@IdDocument AND [IdApprovalStatus]=0
 
 
 	
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_SubmitListingDocumentForReview
 	TO [crm]

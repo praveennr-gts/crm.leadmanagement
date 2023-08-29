@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER  PROCEDURE [dbo].[usp_Report_GetContactStatusCount] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetContactStatusCount] @IdAppUserContext INT
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -17,6 +14,7 @@ BEGIN
 		,@AccountHierarchy NVARCHAR(255)
 		,@IdAppUser INT
 		,@IdWebsite INT
+		,@ClientIdWebsite INT
 		,@IdAccount INT
 		,@EnableLeadFunctionality BIT;
 
@@ -31,6 +29,7 @@ BEGIN
 	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdWebsite = IdWebsite
+	,@ClientIdWebsite = ClientIdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND AccountHierarchy = @AccountHierarchy
@@ -40,11 +39,15 @@ BEGIN
 				THEN 0
 			ELSE 1
 			END
-	FROM Configuration_Feature
-	WHERE IdAccountGroup = @IdAccountGroup
+	FROM Configuration_Feature a
+	LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @ClientIdWebsite
+	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND (
-			IdAccount = @IdAccount
-			OR IdAccount = 0
+			a.IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+			OR (
+				a.IdAccount = 0
+				AND b.IdWebsite IS NULL
+				)
 			)
 
 	DROP TABLE
@@ -162,7 +165,7 @@ BEGIN
 		,NAME
 END
 GO
-
-GRANT EXECUTE
-	ON [dbo].[usp_Report_GetContactStatusCount]
+GRANT EXEC
+	ON [dbo].usp_Report_GetContactStatusCount
 	TO [crm]
+	

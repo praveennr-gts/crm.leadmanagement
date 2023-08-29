@@ -63,12 +63,16 @@ BEGIN
 
 	IF EXISTS (
 			SELECT TOP 1 1
-			FROM Configuration_Feature
+			FROM Configuration_Feature a
+			LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @IdWebsite
 			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'enableDisplayDefaultWorkflows') = 'false'
-				AND IdAccountGroup = @IdAccountGroup
+				AND a.IdAccountGroup = @IdAccountGroup
 				AND (
-					IdAccount = ([dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount))
-					OR IdAccount = 0
+					a.IdAccount = ([dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount))
+					OR (
+						a.IdAccount = 0
+						AND b.IdWebsite IS NULL
+						)
 					)
 			)
 	BEGIN
@@ -353,7 +357,7 @@ BEGIN
 	FROM #Tempdata
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_GetDripMarketingWorkflow
 	TO [crm]
+	

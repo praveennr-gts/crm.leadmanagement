@@ -124,27 +124,7 @@ BEGIN
 	-- Get Additional Details
 	------------------------------------------------------------------------------------------------
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
-
-	SELECT @TemplateHeaderLogo = TemplateHeaderLogo
-		,@Disclaimer = Disclaimer
-	FROM Configuration_Region_Feature
-	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @IdAccount
-
-	IF @TemplateHeaderLogo IS NULL
-		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
-		FROM Configuration_Region_Feature
-		WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
-
-	SELECT @TemplateHeaderLogo = ISNULL(@TemplateHeaderLogo, TemplateHeaderLogo)
-		,@FeatureConfiguration = ISNULL(Configuration, '')
-	FROM dbo.Configuration_Feature WITH (NOLOCK)
-	WHERE IdAccountGroup = @IdAccountGroup
-		AND (
-			IdAccount = @IdAccount
-			OR IdAccount = 0
-			)
-			
+		
 	SELECT @IdWebsite = a.IdWebsite
 		,@ClientIdWebsite = a.ClientIdWebSite
 		,@WebsiteURL = ISNULL(a.WebsiteUrl, '')
@@ -161,6 +141,30 @@ BEGIN
 	LEFT JOIN dbo.Configuration_Website_Settings cws WITH (NOLOCK) ON cws.IdWebsite = a.ClientIdWebSite
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND a.IdAccount = @IdAccount
+		
+	SELECT @TemplateHeaderLogo = TemplateHeaderLogo
+		,@Disclaimer = Disclaimer
+	FROM Configuration_Region_Feature
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
+	IF @TemplateHeaderLogo IS NULL
+		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
+		FROM Configuration_Region_Feature
+		WHERE @AccountHierarchy LIKE AccountHierarchy + '/%'
+
+	SELECT @TemplateHeaderLogo = ISNULL(@TemplateHeaderLogo, TemplateHeaderLogo)
+		,@FeatureConfiguration = ISNULL(Configuration, '')
+	FROM dbo.Configuration_Feature a WITH (NOLOCK)
+	LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @ClientIdWebsite
+	WHERE a.IdAccountGroup = @IdAccountGroup
+		AND (
+			a.IdAccount = @IdAccount
+			OR (
+				a.IdAccount = 0
+				AND b.IdWebsite IS NULL
+				)
+			)
 
 	--------------------------------------------------------------------------------------------------
 	---- Agent Address
@@ -563,7 +567,6 @@ BEGIN
 	END
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_Utility_GetAgentByIdAppUser
 	TO [crm]

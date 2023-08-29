@@ -1,4 +1,6 @@
-﻿namespace Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite
+﻿using System;
+
+namespace Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite
 {
 	public class CustomPageInfo
 	{
@@ -9,5 +11,7 @@
 		public string Text { get; set; }
 
 		public bool Enabled { get; set; }
+
+		public DateTime LastUpdated { get; set; }
 	}
 }
