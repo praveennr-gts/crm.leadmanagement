@@ -277,8 +277,10 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(WidgetInfo.Id),
 			nameof(WidgetInfo.Title),
 			nameof(WidgetInfo.WidgetTitle),
-			nameof(WidgetInfo.Rows)
-		};
+			nameof(WidgetInfo.Rows),
+            nameof(WidgetInfo.SortOrder),
+            nameof(WidgetInfo.DisplayListings)
+        };
 
 		public static List<string> CustomPageType { get; } = new List<string>
 		{
