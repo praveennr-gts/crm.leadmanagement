@@ -26,9 +26,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 					src.Photos != null && src.Photos.Count > 1 ? src.Photos[0].Value : string.Empty))
 				.ForMember(dst => dst.Title, map => map.MapFrom(src =>
 					(!string.IsNullOrWhiteSpace(src.AddrDisplay) ? src.AddrDisplay : src.Address) +
-					(!string.IsNullOrWhiteSpace(src.AddrNeighborhood) ? ", " + src.AddrNeighborhood : string.Empty) +
 					(!string.IsNullOrWhiteSpace(src.AddrCity) ? ", " + src.AddrCity : string.Empty) +
-					(!string.IsNullOrWhiteSpace(src.AddrState) ? ", " + src.AddrState : string.Empty)));
+					(!string.IsNullOrWhiteSpace(src.AddrStateAbbr) ? ", " + src.AddrStateAbbr : string.Empty)));
 
 			CreateMap<TileInfo, Tile>().ReverseMap();
 			CreateMap<TileInfo, Tile>();
