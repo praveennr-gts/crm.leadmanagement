@@ -4,11 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Listing_GetPropertyWebsiteTheme') IS NOT NULL
-	DROP PROCEDURE usp_Listing_GetPropertyWebsiteTheme
-GO
+CREATE
+	OR
 
-CREATE  PROCEDURE [dbo].[usp_Listing_GetPropertyWebsiteTheme] @IdWebsite INT
+ALTER PROCEDURE [dbo].[usp_Listing_GetPropertyWebsiteTheme] @IdWebsite INT
 AS
 BEGIN
 	/*
@@ -26,9 +25,9 @@ BEGIN
 	LEFT JOIN Configuration_PropertyWebsites_Themes b
 	ON a.ThemeId = b.IdPropertyWebsiteTheme
 	Where IdWebsite=@IdWebsite
+	ORDER BY ThemeName
 
 END
-
 GO
 
 GRANT EXEC
