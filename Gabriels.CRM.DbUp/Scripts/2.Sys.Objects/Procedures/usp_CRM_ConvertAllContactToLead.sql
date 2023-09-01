@@ -13,7 +13,16 @@ BEGIN
 	FROM Configuration_Feature a
 	INNER JOIN Cache_ParentAccounts b ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
+	LEFT JOIN Configuration_WebsitePrimaryAccount c ON a.IdAccount = c.IdAccountPrimary
+		AND c.IdWebsite = b.ClientIdWebsite
 	WHERE b.IdWebsite = @IdWebsite
+		AND (
+			a.IdAccount = b.IdAccount
+			OR (
+				a.IdAccount = 0
+				AND c.IdWebsite IS NULL
+				)
+			)
 
 	IF [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@Configuration, 'enableLeadFunctionality') = 'false'
 	BEGIN
@@ -65,9 +74,7 @@ BEGIN
 		FROM @IdContacts
 	END
 END
-
 GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_ConvertAllContactToLead
 	TO [crm]

@@ -4,14 +4,13 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_Utility_ProcessNotificationEmail] @IdNotificationType INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_ProcessNotificationEmail] @IdNotificationType INT
 AS
 BEGIN
 	DECLARE @LastExecutedTime DATETIME
 		,@ActivityType INT;
+
+			---RETURN;
 
 	SELECT @LastExecutedTime = MAX(CallDate)
 	FROM Log_StoredProcedure_Call
@@ -129,6 +128,7 @@ BEGIN
 				)
 			AND d.IdAccountGroup = cf.IdAccountGroup
 		LEFT JOIN dbo.Configuration_RedisClients cr ON c.IdWebsite = cr.IdWebsite
+		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = f.ClientIdWebSite
 		WHERE a.ProcessStatus = (
 				SELECT IdEmailProcessStatus
 				FROM Configuration_EmailProcessStatus
@@ -137,6 +137,13 @@ BEGIN
 			AND a.IdNotificationType = 10
 			AND b.Active = 'Y'
 			AND cr.IdWebsite IS NULL
+			AND (
+				(
+					cwp.IdWebsite IS NOT NULL
+					AND cf.IdAccount <> 0
+					)
+				OR cwp.IdWebsite IS NULL
+				)
 
 		UPDATE a
 		SET a.ProcessStatus = 2
@@ -242,6 +249,7 @@ BEGIN
 				)
 			AND d.IdAccountGroup = cf.IdAccountGroup
 		LEFT JOIN dbo.Configuration_RedisClients cr ON c.IdWebsite = cr.IdWebsite
+		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = f.ClientIdWebSite
 		WHERE a.ProcessStatus & 1 = 1
 			AND a.ProcessStatus & 2 = 0 -- Showing Notification Has Been Sent  
 			AND a.IdNotificationType = 10
@@ -249,6 +257,13 @@ BEGIN
 			AND b.IdShowingStatusOption < 6 -- DO NOT SEND NOTIFICATION FOR FOLLOW UP EVENTS  
 			AND b.Active = 'Y'
 			AND cr.IdWebsite IS NULL
+			AND (
+				(
+					cwp.IdWebsite IS NOT NULL
+					AND cf.IdAccount <> 0
+					)
+				OR cwp.IdWebsite IS NULL
+				)
 
 		-- Update ProcessStatus to 5 + 2 = 7 (111) or 1 + 2 = 3 (11) When Showing Feedback is Sent  
 		UPDATE a
@@ -355,6 +370,7 @@ BEGIN
 				)
 			AND d.IdAccountGroup = cf.IdAccountGroup
 		LEFT JOIN dbo.Configuration_RedisClients cr ON c.IdWebsite = cr.IdWebsite
+		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = f.ClientIdWebSite
 		WHERE a.ProcessStatus & 1 = 1
 			AND a.ProcessStatus & 4 = 0
 			AND a.IdNotificationType = 10
@@ -363,6 +379,14 @@ BEGIN
 			AND b.Active = 'Y'
 			AND b.EndDate < GETDATE()
 			AND cr.IdWebsite IS NULL
+			AND (
+				(
+					cwp.IdWebsite IS NOT NULL
+					AND cf.IdAccount <> 0
+					)
+				OR cwp.IdWebsite IS NULL
+				)
+
 
 		--Updating the ProcessStatus to 1 + 4 = 5 after the notification has been sent  
 		UPDATE a
@@ -978,6 +1002,7 @@ BEGIN
 			AND b.IdAccount = cp.IdAccount
 		LEFT JOIN dbo.Configuration_RedisClients cr WITH (NOLOCK) ON cr.IdWebsite = cp.ClientIdWebSite
 		LEFT JOIN PropertyWebsiteRequest pw on pw.idappuser=a.IdAppUser and pw.IdRequest= CASE WHEN a.NotificationData like '%Idrequest%'  THEN  TRIM(REPLACE( SUBSTRING(NotificationData, CHARINDEX('Idrequest',NotificationData)+11,LEN(NotificationData)-2),'}','')) ELSE 0 END		
+		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = cp.ClientIdWebSite
 		WHERE a.IdNotificationType = @IdNotificationType
 			AND a.ProcessStatus = (
 				SELECT IdEmailProcessStatus
@@ -985,6 +1010,13 @@ BEGIN
 				WHERE [NAME] = 'ReadyToProcess'
 				)
 			AND cr.IdWebsite IS NULL
+			AND (
+				(
+					cwp.IdWebsite IS NOT NULL
+					AND c.IdAccount <> 0
+					)
+				OR cwp.IdWebsite IS NULL
+				)
 			AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = a.IdAppuser AND IdNotificationType = a.IdNotificationType)
 
 		UPDATE a
@@ -1067,6 +1099,7 @@ BEGIN
 		INNER JOIN Cache_ParentAccounts cp ON b.IdAccountGroup = cp.IdAccountGroup
 			AND b.IdAccount = cp.IdAccount
 		LEFT JOIN dbo.Configuration_RedisClients cr WITH (NOLOCK) ON cr.IdWebsite = cp.ClientIdWebSite
+		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = cp.ClientIdWebSite
 		WHERE a.IdNotificationType = @IdNotificationType
 			AND a.ProcessStatus = (
 				SELECT IdEmailProcessStatus
@@ -1074,6 +1107,13 @@ BEGIN
 				WHERE [NAME] = 'ReadyToProcess'
 				)
 			AND cr.IdWebsite IS NULL
+			AND (
+				(
+					cwp.IdWebsite IS NOT NULL
+					AND c.IdAccount <> 0
+					)
+				OR cwp.IdWebsite IS NULL
+				)
 			AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = a.IdAppuser AND IdNotificationType = a.IdNotificationType)
 
 		UPDATE a
@@ -1161,6 +1201,7 @@ BEGIN
 		INNER JOIN vw_CMS_WebsiteURLsPerId d ON d.IdWebsite = cp.ClientIdWebSite
 			AND d.IsDefault = 1
 		LEFT JOIN dbo.Configuration_RedisClients cr WITH (NOLOCK) ON cr.IdWebsite = cp.ClientIdWebSite
+		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = cp.ClientIdWebSite
 		WHERE a.IdNotificationType = @IdNotificationType
 			AND a.ProcessStatus = (
 				SELECT IdEmailProcessStatus
@@ -1168,6 +1209,13 @@ BEGIN
 				WHERE [NAME] = 'ReadyToProcess'
 				)
 			AND cr.IdWebsite IS NULL
+			AND (
+				(
+					cwp.IdWebsite IS NOT NULL
+					AND c.IdAccount <> 0
+					)
+				OR cwp.IdWebsite IS NULL
+				)
 			AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = a.IdAppuser AND IdNotificationType = a.IdNotificationType)
 
 		UPDATE a
@@ -1242,6 +1290,7 @@ BEGIN
 		INNER JOIN Cache_ParentAccounts cp ON b.IdAccountGroup = cp.IdAccountGroup
 			AND b.IdAccount = cp.IdAccount
 		LEFT JOIN dbo.Configuration_RedisClients cr WITH (NOLOCK) ON cr.IdWebsite = cp.ClientIdWebSite
+		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = cp.ClientIdWebSite
 				WHERE a.IdNotificationType = @IdNotificationType
 
 			AND a.ProcessStatus = (
@@ -1250,6 +1299,13 @@ BEGIN
 				WHERE [NAME] = 'ReadyToProcess'
 				)
 			AND cr.IdWebsite IS NULL
+			AND (
+				(
+					cwp.IdWebsite IS NOT NULL
+					AND c.IdAccount <> 0
+					)
+				OR cwp.IdWebsite IS NULL
+				)
 			AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = a.IdAppuser AND IdNotificationType = a.IdNotificationType)
 
 		UPDATE a
@@ -1322,6 +1378,7 @@ BEGIN
 			AND b.IdAccount = cp.IdAccount
 		LEFT JOIN Listing_PropertyWebsite P ON P.IdListing = a.NotificationData
 		LEFT JOIN dbo.Configuration_RedisClients cr WITH (NOLOCK) ON cr.IdWebsite = cp.ClientIdWebSite
+		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = cp.ClientIdWebSite
 		WHERE a.IdNotificationType = @IdNotificationType
 			AND a.ProcessStatus = (
 				SELECT IdEmailProcessStatus
@@ -1329,6 +1386,13 @@ BEGIN
 				WHERE [NAME] = 'ReadyToProcess'
 				)
 			AND cr.IdWebsite IS NULL
+			AND (
+				(
+					cwp.IdWebsite IS NOT NULL
+					AND c.IdAccount <> 0
+					)
+				OR cwp.IdWebsite IS NULL
+				)
 			AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = a.IdAppuser AND IdNotificationType = a.IdNotificationType)
 
 		UPDATE a
@@ -1482,13 +1546,16 @@ BEGIN
 			,'https://cityhomes.com/agent-products'
 			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + b.PublicAccessToken 
 		FROM vw_AppUser_AppUserContexts a WITH (NOLOCK)
-		INNER JOIN Queue_EmailNotification b WITH (NOLOCK) ON b.IdAppuser = a.IdAppUser		
+		INNER JOIN Queue_EmailNotification b WITH (NOLOCK) ON b.IdAppuser = a.IdAppUser	
+		INNER JOIN Cache_ParentAccounts cp ON a.IdAccountGroup = cp.IdAccountGroup
+			AND a.IdAccount = cp.IdAccount		
 		INNER JOIN Configuration_Feature c ON a.IdAccountGroup = c.IdAccountGroup
 			AND (
 				dbo.udf_CRM_GetPrimaryAccount(a.idaccountgroup, a.idaccount) = c.IdAccount
 				OR c.IdAccount = 0
 				)
-		LEFT JOIN AppUser_ProfileInfo p WITH (NOLOCK) ON p.IdAppUser = a.IdAppUser
+		LEFT JOIN AppUser_ProfileInfo p WITH (NOLOCK) ON p.IdAppUser = a.IdAppUser		
+		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = cp.ClientIdWebSite
 		WHERE a.ActiveContext = 1			
 			AND Active = 'Y'
 			AND IdNotificationType = @IdNotificationType
@@ -1497,6 +1564,13 @@ BEGIN
 				FROM Configuration_EmailProcessStatus
 				WHERE [NAME] = 'ReadyToProcess'
 				)
+			AND (
+				(
+					cwp.IdWebsite IS NOT NULL
+					AND c.IdAccount <> 0
+					)
+				OR cwp.IdWebsite IS NULL
+				)	
 			AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = b.IdAppuser AND IdNotificationType = b.IdNotificationType)
 
 		UPDATE a
@@ -1563,6 +1637,8 @@ BEGIN
 			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + b.PublicAccessToken 
 		FROM vw_AppUser_AppUserContexts a WITH (NOLOCK)
 		INNER JOIN Queue_EmailNotification b WITH (NOLOCK) ON b.IdAppuser = a.IdAppUser
+		INNER JOIN Cache_ParentAccounts cp ON a.IdAccountGroup = cp.IdAccountGroup
+			AND a.IdAccount = cp.IdAccount
 	    INNER JOIN Payments_Logs P ON P.IdAppuser= a.IdAppUser
 		INNER JOIN PropertyWebsiteRequest pw WITH (NOLOCK) ON pw.IdAppUser = a.IdAppUser  
            AND pw.IdListing = p.IdListing  AND b.Comments=p.IdListing
@@ -1575,6 +1651,7 @@ BEGIN
 			AND ( UR.IdAccount = c.IdAccount
 					OR UR.IdAccount = 0
 					)
+			LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = cp.ClientIdWebSite
 		WHERE a.ActiveContext = 1			
 			AND Active = 'Y'			
 			AND b.IdNotificationType = @IdNotificationType
@@ -1582,6 +1659,13 @@ BEGIN
 				SELECT IdEmailProcessStatus
 				FROM Configuration_EmailProcessStatus
 				WHERE [NAME] = 'ReadyToProcess'
+				)
+			AND (
+				(
+					cwp.IdWebsite IS NOT NULL
+					AND c.IdAccount <> 0
+					)
+				OR cwp.IdWebsite IS NULL
 				)
 			AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = b.IdAppuser AND IdNotificationType = b.IdNotificationType)
 
@@ -1640,6 +1724,8 @@ BEGIN
 			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + b.PublicAccessToken 
 		FROM vw_AppUser_AppUserContexts a WITH (NOLOCK)
 		INNER JOIN Queue_EmailNotification b WITH (NOLOCK) ON b.IdAppuser = a.IdAppUser
+		INNER JOIN Cache_ParentAccounts cp ON a.IdAccountGroup = cp.IdAccountGroup
+			AND a.IdAccount = cp.IdAccount
 		INNER JOIN Configuration_Feature c ON a.IdAccountGroup = c.IdAccountGroup
 			AND (
 				dbo.udf_CRM_GetPrimaryAccount(a.idaccountgroup, a.idaccount) = c.IdAccount
@@ -1649,6 +1735,7 @@ BEGIN
 			AND ( UR.IdAccount = c.IdAccount
 					OR UR.IdAccount = 0
 					)
+		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = cp.ClientIdWebSite
 		WHERE a.ActiveContext = 1			
 			AND Active = 'Y'			
 			AND b.IdNotificationType = @IdNotificationType
@@ -1656,6 +1743,13 @@ BEGIN
 				SELECT IdEmailProcessStatus
 				FROM Configuration_EmailProcessStatus
 				WHERE [NAME] = 'ReadyToProcess'
+				)
+			AND (
+				(
+					cwp.IdWebsite IS NOT NULL
+					AND c.IdAccount <> 0
+					)
+				OR cwp.IdWebsite IS NULL
 				)
 			AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = b.IdAppuser AND IdNotificationType = b.IdNotificationType)
 
@@ -1719,6 +1813,8 @@ BEGIN
 			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + b.PublicAccessToken 
 		FROM vw_AppUser_AppUserContexts a WITH (NOLOCK)
 		INNER JOIN Queue_EmailNotification b WITH (NOLOCK) ON b.IdAppuser = a.IdAppUser
+		INNER JOIN Cache_ParentAccounts ca ON a.IdAccountGroup = ca.IdAccountGroup
+			AND a.IdAccount = ca.IdAccount
 	    INNER JOIN Payments_Logs P WITH (NOLOCK) ON P.IdAppuser= a.IdAppUser AND P.PaymentStatus = 'unpaid'
 		INNER JOIN Configuration_PaymentTypes CP ON CP.IdPaymentType = P.IdPaymentType		
 		INNER JOIN Configuration_Feature c ON a.IdAccountGroup = c.IdAccountGroup
@@ -1730,6 +1826,7 @@ BEGIN
 			AND ( UR.IdAccount = c.IdAccount
 					OR UR.IdAccount = 0
 					)
+		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = ca.ClientIdWebSite
 		WHERE a.ActiveContext = 1			
 			AND Active = 'Y'			
 			AND b.IdNotificationType = @IdNotificationType
@@ -1738,6 +1835,13 @@ BEGIN
 				SELECT IdEmailProcessStatus
 				FROM Configuration_EmailProcessStatus
 				WHERE [NAME] = 'ReadyToProcess'
+				)
+			AND (
+				(
+					cwp.IdWebsite IS NOT NULL
+					AND c.IdAccount <> 0
+					)
+				OR cwp.IdWebsite IS NULL
 				)
 			AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = b.IdAppuser AND IdNotificationType = b.IdNotificationType)
 
@@ -1794,7 +1898,9 @@ BEGIN
 			,b.Subject
 			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + b.PublicAccessToken 
 		FROM vw_AppUser_AppUserContexts a WITH (NOLOCK)
-		INNER JOIN Queue_EmailNotification b WITH (NOLOCK) ON b.IdAppuser = a.IdAppUser	
+		INNER JOIN Queue_EmailNotification b WITH (NOLOCK) ON b.IdAppuser = a.IdAppUser
+		INNER JOIN Cache_ParentAccounts cp ON a.IdAccountGroup = cp.IdAccountGroup
+			AND a.IdAccount = cp.IdAccount		
 		INNER JOIN Configuration_Feature c ON a.IdAccountGroup = c.IdAccountGroup
 			AND (
 				dbo.udf_CRM_GetPrimaryAccount(a.idaccountgroup, a.idaccount) = c.IdAccount
@@ -1804,6 +1910,7 @@ BEGIN
 			AND ( UR.IdAccount = c.IdAccount
 					OR UR.IdAccount = 0
 					)
+		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = cp.ClientIdWebSite
 		WHERE a.ActiveContext = 1			
 			AND Active = 'Y'			
 			AND b.IdNotificationType = @IdNotificationType					
@@ -1812,6 +1919,14 @@ BEGIN
 				FROM Configuration_EmailProcessStatus
 				WHERE [NAME] = 'ReadyToProcess'
 				)
+			AND (
+				(
+					cwp.IdWebsite IS NOT NULL
+					AND c.IdAccount <> 0
+					)
+				OR cwp.IdWebsite IS NULL
+				)
+
 			AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = b.IdAppuser AND IdNotificationType = b.IdNotificationType)
 
 		UPDATE a
@@ -1868,6 +1983,8 @@ BEGIN
 			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + b.PublicAccessToken 
 		FROM vw_AppUser_AppUserContexts a WITH (NOLOCK)
 		INNER JOIN Queue_EmailNotification b WITH (NOLOCK) ON b.IdAppuser = a.IdAppUser	
+		INNER JOIN Cache_ParentAccounts ca ON a.IdAccountGroup = ca.IdAccountGroup
+			AND a.IdAccount = ca.IdAccount
 		INNER JOIN Payments_Logs P WITH (NOLOCK) ON P.IdAppUser=b.IdAppUser AND P.PaymentStatus='paid' AND P.StripeSessionId = b.Comments
 		INNER JOIN Configuration_PaymentTypes CP ON CP.IdPaymentType=P.IdPaymentType
 		INNER JOIN Configuration_Feature c ON a.IdAccountGroup = c.IdAccountGroup
@@ -1879,6 +1996,7 @@ BEGIN
 			AND ( UR.IdAccount = c.IdAccount
 					OR UR.IdAccount = 0
 					)
+		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = ca.ClientIdWebSite
 		WHERE a.ActiveContext = 1			
 			AND Active = 'Y'			
 			AND b.IdNotificationType = @IdNotificationType					
@@ -1886,6 +2004,13 @@ BEGIN
 				SELECT IdEmailProcessStatus
 				FROM Configuration_EmailProcessStatus
 				WHERE [NAME] = 'ReadyToProcess'
+				)
+			AND (
+				(
+					cwp.IdWebsite IS NOT NULL
+					AND c.IdAccount <> 0
+					)
+				OR cwp.IdWebsite IS NULL
 				)
 			AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = b.IdAppuser AND IdNotificationType = b.IdNotificationType)
 
@@ -1937,15 +2062,25 @@ BEGIN
 			,b.NotificationData	
 			,b.IdNotificationEmail
 		FROM vw_AppUser_AppUserContexts a WITH (NOLOCK)
-		INNER JOIN Queue_EmailNotification b WITH (NOLOCK) ON b.IdAppuser = a.IdAppUser	
+		INNER JOIN Queue_EmailNotification b WITH (NOLOCK) ON b.IdAppuser = a.IdAppUser
+		INNER JOIN Cache_ParentAccounts cp ON a.IdAccountGroup = cp.IdAccountGroup
+			AND a.IdAccount = cp.IdAccount
 		INNER JOIN Configuration_Feature c ON a.IdAccountGroup = c.IdAccountGroup
 			AND (
 				dbo.udf_CRM_GetPrimaryAccount(a.idaccountgroup, a.idaccount) = c.IdAccount
 				OR c.IdAccount = 0
 				)
+		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = cp.ClientIdWebSite
 		WHERE a.ActiveContext = 1			
 			AND Active = 'Y'			
-			AND b.IdNotificationType = @IdNotificationType					
+			AND b.IdNotificationType = @IdNotificationType	
+			AND (
+				(
+					cwp.IdWebsite IS NOT NULL
+					AND c.IdAccount <> 0
+					)
+				OR cwp.IdWebsite IS NULL
+				)
 			AND b.ProcessStatus = (
 				SELECT IdEmailProcessStatus
 				FROM Configuration_EmailProcessStatus
@@ -1964,7 +2099,6 @@ BEGIN
 
 END
 GO
-
-GRANT EXECUTE
-	ON [dbo].[usp_Utility_ProcessNotificationEmail]
+GRANT EXEC
+	ON [dbo].usp_Utility_ProcessNotificationEmail
 	TO [crm]

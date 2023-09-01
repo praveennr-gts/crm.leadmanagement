@@ -3,6 +3,7 @@ using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.Common.Authorization;
 using LeadManagement.ajax;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Web.SessionState;
@@ -27,6 +28,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 		private const string GetCustomPage = "getCustomPage";
 		private const string SaveCustomPage = "saveCustomPage";
+		private const string SaveAllCustomPages = "saveAllCustomPages";
+		private const string RemoveCustomPage = "removeCustomPage";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -399,7 +402,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 *	{
 				 *      Press:
 				 *      {
-				 *          Id: 123
+				 *          pressId: 123
 				 *      }
 				 *	}
 				 *
@@ -436,20 +439,22 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 *          Id: 123,
 				 *          Title: "Page 1",
 				 *          Text: "Custom page text",
-				 *          Enabled: true
+				 *          Enabled: true,
+				 *          LastUpdated: "2023-08-21 14:55:34"
 				 *      }, {
 				 *          Id: 124,
 				 *          Title: "Page 2",
 				 *          Text: "Custom page text",
-				 *          Enabled: false
+				 *          Enabled: false,
+				 *          LastUpdated: "2023-08-21 14:55:34"
 				 *      }]
 				 *	}
 				 */
 				case GetCustomPage:
 				{
 					var pageId = ActionParameters.GetIntOrNull("pageId");
-					var customPages = (await NavigationManagementBL.GetCustomPageAsync(user.IdAppUser, pageId))
-						.ToList();
+					var customPages = (await NavigationManagementBL
+						.GetCustomPageAsync(user.IdAppUser, pageId)).ToList();
 
 					return new ProcessActionResult
 					{
@@ -469,7 +474,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 *          Id: 123,
 				 *          Title: "Page 1",
 				 *          Text: "Custom page text",
-				 *          Enabled: true
+				 *          Enabled: true,
+				 *          LastUpdated: "2023-08-21 14:55:34"
 				 *      }
 				 * }
 				 *
@@ -490,6 +496,74 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Message = response
 							? string.Empty
 							: "Testimonial saving was unsuccessful! Please try again or contact support."
+					};
+				}
+
+				/*
+				 * request:
+				 * {
+				 *      CustomPages:
+				 *      [{
+				 *          Id: 123,
+				 *          Title: "Page 1",
+				 *          Text: "Custom page text",
+				 *          Enabled: true,
+				 *          LastUpdated: "2023-08-21 14:55:34"
+				 *      }, {
+				 *          Id: 124,
+				 *          Title: "Page 2",
+				 *          Text: "Custom page text",
+				 *          Enabled: false,
+				 *          LastUpdated: "2023-08-21 14:55:34"
+				 *      }]
+				 * }
+				 *
+				 * response:
+				 * {
+				 *      Status: true
+				 * }
+				 */
+				case SaveAllCustomPages:
+				{
+					var customPages = (List<CustomPage>)LeadManagementHelper.Deserialize(
+						ActionParameters.GetString("CustomPages", "[]"), typeof(List<CustomPage>)) ?? new List<CustomPage>();
+
+					var response = await NavigationManagementBL.SaveAllCustomPagesAsync(user.IdAppUser, customPages);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Data = null,
+						Message = response
+							? string.Empty
+							: "Custom pages couldn't be saved correctly. Please try again or contact support."
+					};
+				}
+
+				/*
+				 *	request:
+				 *	{
+				 *      CustomPage:
+				 *      {
+				 *          pageId: 123
+				 *      }
+				 *	}
+				 *
+				 *	response:
+				 *	{
+				 *		Status: true
+				 *	}
+				 */
+				case RemoveCustomPage:
+				{
+					var pageId = ActionParameters.GetInt("pageId");
+
+					var response = await NavigationManagementBL.RemoveCustomPageAsync(user.IdAppUser, pageId);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Custom Page removal was unsuccessful! Please try again or contact support."
 					};
 				}
 

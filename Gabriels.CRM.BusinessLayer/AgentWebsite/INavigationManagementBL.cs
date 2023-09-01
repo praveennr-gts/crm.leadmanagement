@@ -13,6 +13,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		Task<IEnumerable<ServiceArea>> GetServiceAreasAsync(int idAppUser);
 
+
 		Task<string> GetNavigationAsync(string adminApiUrl, ApplicationUser idAppUser);
 
 		Task<bool> SaveNavigationAsync(int idAppUser, string currentPages);
@@ -33,7 +34,11 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 
 		Task<IEnumerable<CustomPage>> GetCustomPageAsync(int idAppUser, int? pageId);
-		
+
 		Task<bool> SaveCustomPageAsync(int idAppUser, CustomPage customPage);
+
+		Task<bool> SaveAllCustomPagesAsync(int idAppUser, List<CustomPage> customPages);
+
+		Task<bool> RemoveCustomPageAsync(int idAppUser, int pageId);
 	}
 }

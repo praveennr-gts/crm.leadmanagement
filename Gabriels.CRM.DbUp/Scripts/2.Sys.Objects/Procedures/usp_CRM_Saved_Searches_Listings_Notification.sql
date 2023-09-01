@@ -99,11 +99,19 @@ BEGIN
 				CF.IdAccount = C.IdAccount
 				OR CF.IdAccount = 0
 				)
+		LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = S.IdWebsite	
 		WHERE ISNULL(C.IdAgent, '') <> ''
 			AND C.Active = 1
 			AND AU.Active = 'Y'
 			AND S.EntryType = 'Listing'
 			AND CNA.IdAgent IS NULL
+			AND (
+			CF.IdAccount = C.IdAccount
+			OR (
+				CF.IdAccount = 0
+				AND b.IdWebsite IS NULL
+				)
+			)
 		)
 		,CTE1_Listing
 	AS (
@@ -179,11 +187,19 @@ BEGIN
 				CF.IdAccount = C.IdAccount
 				OR CF.IdAccount = 0
 				)
+		LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = S.IdWebsite	
 		WHERE ISNULL(C.IdAgent, '') <> ''
 			AND C.Active = 1
 			AND AU.Active = 'Y'
 			AND S.EntryType = 'Search'
 			AND CNA.IdAgent IS NULL
+			AND (
+			CF.IdAccount = C.IdAccount
+			OR (
+				CF.IdAccount = 0
+				AND b.IdWebsite IS NULL
+				)
+			)
 		)
 		,CTE1_Search
 	AS (
@@ -256,7 +272,6 @@ BEGIN
 	END
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_Saved_Searches_Listings_Notification
 	TO [crm]

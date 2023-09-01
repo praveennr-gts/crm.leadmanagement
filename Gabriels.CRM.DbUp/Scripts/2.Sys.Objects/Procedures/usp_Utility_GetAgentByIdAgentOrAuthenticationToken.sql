@@ -4,7 +4,6 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-----EXEC [usp_Utility_GetAgentByIdAgentOrAuthenticationToken]@AuthenticationToken='229E4063-547C-40C7-BC77-8CB884011D19'
 CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetAgentByIdAgentOrAuthenticationToken] @AuthenticationToken VARCHAR(500)
 	,@IdAgent VARCHAR(50) = NULL
 AS
@@ -217,41 +216,6 @@ BEGIN
 	------------------------------------------------------------------------------------------------  
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
-	SELECT @TemplateHeaderLogo = TemplateHeaderLogo
-		,@Disclaimer = Disclaimer
-	FROM Configuration_Region_Feature
-	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @IdAccount
-
-	IF @TemplateHeaderLogo IS NULL
-		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
-		FROM Configuration_Region_Feature
-		WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
-
-	IF EXISTS (
-		SELECT TOP 1 1
-		FROM dbo.Configuration_Feature WITH (NOLOCK)
-		WHERE IdAccountGroup = @IdAccountGroup
-			AND IdAccount = @IdAccount
-		)
-		BEGIN
-			SELECT @TemplateHeaderLogo = ISNULL(@TemplateHeaderLogo, TemplateHeaderLogo)
-				,@FeatureConfiguration = ISNULL(Configuration, '')
-				,@UTCOffsetMinutes_Client = UTCOffsetMinutes
-			FROM dbo.Configuration_Feature WITH (NOLOCK)
-			WHERE IdAccountGroup = @IdAccountGroup
-				AND IdAccount = @IdAccount
-		END
-		ELSE
-		BEGIN
-			SELECT @TemplateHeaderLogo = ISNULL(@TemplateHeaderLogo, TemplateHeaderLogo)
-				,@FeatureConfiguration = ISNULL(Configuration, '')
-				,@UTCOffsetMinutes_Client = UTCOffsetMinutes
-			FROM dbo.Configuration_Feature WITH (NOLOCK)
-			WHERE IdAccountGroup = @IdAccountGroup
-				AND IdAccount = 0
-		END
-
 	SELECT @IdWebsite = a.ClientIdWebsite
 		,@WebsiteURL = ISNULL(a.WebsiteUrl, '')
 		,@AccountName = a.AccountName
@@ -267,6 +231,32 @@ BEGIN
 	LEFT JOIN dbo.Configuration_Website_Settings cws WITH (NOLOCK) ON cws.IdWebsite = a.ClientIdWebSite
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND a.IdAccount = @IdAccount
+		
+	SELECT @TemplateHeaderLogo = TemplateHeaderLogo
+		,@Disclaimer = Disclaimer
+	FROM Configuration_Region_Feature
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
+	IF @TemplateHeaderLogo IS NULL
+		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
+		FROM Configuration_Region_Feature
+		WHERE @AccountHierarchy LIKE AccountHierarchy + '/%'
+
+	
+			SELECT @TemplateHeaderLogo = ISNULL(@TemplateHeaderLogo, TemplateHeaderLogo)
+				,@FeatureConfiguration = ISNULL(Configuration, '')
+				,@UTCOffsetMinutes_Client = UTCOffsetMinutes
+			FROM dbo.Configuration_Feature a WITH (NOLOCK)
+			LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @IdWebsite
+			WHERE a.IdAccountGroup = @IdAccountGroup
+				AND (
+					a.IdAccount = @IdAccount
+					OR (
+						a.IdAccount = 0
+						AND b.IdWebsite IS NULL
+						)
+					)
 
 	DECLARE @AppFeature NVARCHAR(4) = [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@FeatureConfiguration, 'enableTeamLeadToViewTeamContacts')
 	DECLARE @UserFeature NVARCHAR(4) = [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@UserFeatureConfiguration, 'enableTeamLeadToViewTeamContacts')
@@ -869,7 +859,6 @@ s have earned us a reputation as skilled property consultants with an effective 
 	END
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_Utility_GetAgentByIdAgentOrAuthenticationToken
 	TO [crm]

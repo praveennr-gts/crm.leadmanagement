@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_ReassignLead] @IdLead INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_ReassignLead] @IdLead INT
 	,@IdAgent NVARCHAR(50)
 	,@Comments NVARCHAR(MAX) = NULL
 	,@ActivityType INT = 1
@@ -369,13 +366,17 @@ BEGIN
 		-----------------------------------------------------------------
 		SELECT @IdNotificationPreference = ISNULL(IdNotificationPreference, 0)
 		FROM dbo.Configuration_Feature a WITH (NOLOCK)
-		INNER JOIN dbo.Contact b WITH (NOLOCK) ON (
-				a.IdAccount = b.IdAccount
-				OR a.IdAccount = 0
-				)
-			AND a.IdAccountGroup = b.IdAccountGroup
+		INNER JOIN dbo.Contact b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
 		INNER JOIN dbo.Lead c WITH (NOLOCK) ON b.IdContact = c.IdContact
-		WHERE c.IdLead = @IdLead
+		LEFT JOIN Configuration_WebsitePrimaryAccount d ON d.IdWebsite = @ClientIdWebsite
+	WHERE (
+			a.IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](b.IdAccountGroup, b.IdAccount)
+			OR (
+				a.IdAccount = 0
+				AND d.IdWebsite IS NULL
+				)
+			)
+		AND c.IdLead = @IdLead
 
 		IF @IdNotificationPreference & 1 > 0
 			AND @ShouldNotifyAgentByEmail = 1
@@ -499,7 +500,7 @@ BEGIN
 	--Only Cancel when it's a valid Lead assignment that's not a Lead Confirmation event
 	IF @IdNotificationType <> 22
 		AND @ActivityType = 1
-		AND ISNULL(@IdAgent, '') <> ''0
+		AND ISNULL(@IdAgent, '') <> ''
 		AND ISNULL(@AssignmentType, '') = ''
 	BEGIN
 		EXEC usp_Utility_CancelLeadRouting @IdLead = @IdLead
@@ -507,7 +508,6 @@ BEGIN
 	END
 END
 GO
-
 GRANT EXEC
-	ON [dbo].[usp_CRM_ReassignLead]
+	ON [dbo].usp_CRM_ReassignLead
 	TO [crm]

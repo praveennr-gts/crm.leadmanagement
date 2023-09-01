@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_DeleteListingNote') IS NOT NULL
-	DROP PROCEDURE usp_CRM_DeleteListingNote
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_DeleteListingNote] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_DeleteListingNote] @IdAppUserContext INT
 	,@IdNote INT
 	,@IdAgents NVarCharTVP READONLY
 AS
@@ -18,6 +14,7 @@ BEGIN
 		,@IdAgent VARCHAR(50)
 		,@RecordType INT
 		,@ListingNotesSharing BIT = 0
+		,@IdWebsite INT
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -25,15 +22,24 @@ BEGIN
 		,@RecordType = RecordType
 	FROM [vw_AppUser_AppUserContexts]
 	WHERE IdAppUserContext = @IdAppUserContext
+	
+	SELECT @IdWebsite = ClientIdWebsite
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
 
 	IF EXISTS (
 			SELECT TOP 1 1
-			FROM Configuration_Feature
+			FROM Configuration_Feature a
+			LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @IdWebsite
 			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue(Configuration, 'enableListingNotesSharing') = 'true'
-				AND IdAccountGroup = @IdAccountGroup
+				AND a.IdAccountGroup = @IdAccountGroup
 				AND (
-					IdAccount = @IdAccount
-					OR IdAccount = 0
+					a.IdAccount = @IdAccount
+					OR (
+						a.IdAccount = 0
+						AND b.IdWebsite IS NULL
+						)
 					)
 			)
 		AND EXISTS (
@@ -64,5 +70,6 @@ BEGIN
 			)
 END
 GO
-GRANT EXECUTE ON [dbo].[usp_CRM_DeleteListingNote] TO [crm]
-GO
+GRANT EXEC
+	ON [dbo].usp_CRM_DeleteListingNote
+	TO [crm]

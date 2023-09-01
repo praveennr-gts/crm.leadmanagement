@@ -9,5 +9,9 @@
 		public string Title { get; set; }
 
 		public int Rows { get; set; }
-	}
+
+        public string SortOrder { get; set; }
+
+        public string DisplayListings { get; set; }
+    }
 }

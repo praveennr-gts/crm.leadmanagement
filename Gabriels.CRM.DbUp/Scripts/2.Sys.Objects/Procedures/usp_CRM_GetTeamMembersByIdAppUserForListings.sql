@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetTeamMembersByIdAppUserForListings') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetTeamMembersByIdAppUserForListings
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetTeamMembersByIdAppUserForListings] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetTeamMembersByIdAppUserForListings] @IdAppUserContext INT
 AS
 BEGIN
 	DECLARE @IdRecord VARCHAR(50) = NULL
@@ -18,11 +14,13 @@ BEGIN
 		,@enableViewTeamMembersListings VARCHAR(5)
 		,@enableUserViewTeamMembersListings VARCHAR(5)
 		,@IdAppuser INT
+		,@IdAccount INT
 
 	SET @IdAppuser  = (SELECT IdAppuser FROM AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext)
 
 	SELECT @IdRecord = A.IdAgent
 		,@IdAccountGroup = A.IdAccountGroup
+		,@IdAccount = A.IdAccount
 		,@IdWebsite = CP.Idwebsite
 		,@ClientIdWebsite = CP.ClientIdWebSite
 	FROM [vw_AppUser_AppUserContexts] A WITH (NOLOCK)
@@ -30,15 +28,17 @@ BEGIN
 		AND A.IdAccountGroup = CP.IdAccountGroup
 	WHERE A.IdAppUserContext = @IdAppUserContext 
 
-	SELECT @enableViewTeamMembersListings = dbo.udf_CRM_GetConfigurationInfoKeyValue(CF.[Configuration], 'enableViewTeamMembersListings')
-	FROM Configuration_Feature CF WITH (NOLOCK)
-	LEFT JOIN Configuration_WebsitePrimaryAccount CW WITH (NOLOCK) ON IdWebsite = @IdWebsite
-	WHERE CF.IdAccountGroup = @IdAccountGroup
-		AND CF.IdAccount = CASE 
-			WHEN CW.IdWebsite IS NOT NULL
-				THEN CW.IdAccountPrimary
-			ELSE CF.IdAccount
-			END
+	SELECT @enableViewTeamMembersListings = dbo.udf_CRM_GetConfigurationInfoKeyValue(a.[Configuration], 'enableViewTeamMembersListings')
+	FROM Configuration_Feature a
+	LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @ClientIdWebsite
+	WHERE a.IdAccountGroup = @IdAccountGroup
+		AND (
+			a.IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
+			OR (
+				a.IdAccount = 0
+				AND b.IdWebsite IS NULL
+				)
+			)
 
 	SELECT @enableUserViewTeamMembersListings = dbo.udf_CRM_GetConfigurationInfoKeyValue(Features, 'enableViewTeamMembersListings')
 	FROM AppUser_Features WITH (NOLOCK)
@@ -65,5 +65,6 @@ BEGIN
 		AND ISNULL(@IdRecord, '') <> ''
 END
 GO
-GRANT EXECUTE ON [dbo].[usp_CRM_GetTeamMembersByIdAppUserForListings] TO [crm]
-GO
+GRANT EXEC
+	ON [dbo].usp_CRM_GetTeamMembersByIdAppUserForListings
+	TO [crm]
