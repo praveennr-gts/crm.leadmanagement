@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
+using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.AgentWebsite
@@ -6,6 +8,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 	public interface IStyleManagementBL
 	{
 		string[] GetFontOptions();
+
+		Task<List<FontOption>> GetFontOptions(int idAppUser);
 
 		Task<string> GetPresets(int idAppUser);
 

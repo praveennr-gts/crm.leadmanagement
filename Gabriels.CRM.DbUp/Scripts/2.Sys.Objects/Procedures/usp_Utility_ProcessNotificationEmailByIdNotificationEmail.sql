@@ -85,6 +85,7 @@ BEGIN
 				OR cf.IdAccount = 0
 				)
 			AND d.IdAccountGroup = cf.IdAccountGroup
+		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = f.ClientIdWebSite
 		WHERE a.ProcessStatus IN (
 				SELECT IdEmailProcessStatus
 				FROM Configuration_EmailProcessStatus
@@ -96,6 +97,13 @@ BEGIN
 			AND a.IdNotificationType = 10
 			AND b.Active = 'Y'
 			AND a.IdNotificationEmail = @IdNotificationEmail
+			AND (
+				(
+					cwp.IdWebsite IS NOT NULL
+					AND cf.IdAccount <> 0
+					)
+				OR cwp.IdWebsite IS NULL
+				)
 	END
 
 	IF @IdNotificationType = 11
@@ -144,6 +152,7 @@ BEGIN
 				OR cf.IdAccount = 0
 				)
 			AND d.IdAccountGroup = cf.IdAccountGroup
+		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = f.ClientIdWebSite
 		WHERE a.ProcessStatus & 1 = 1
 			AND a.ProcessStatus & 2 = 0 -- Showing Notification Has Been Sent
 			AND a.IdNotificationType = 10
@@ -151,6 +160,13 @@ BEGIN
 			AND b.IdShowingStatusOption < 6 -- DO NOT SEND NOTIFICATION FOR FOLLOW UP EVENTS
 			AND b.Active = 'Y'
 			AND a.IdNotificationEmail = @IdNotificationEmail
+			AND (
+				(
+					cwp.IdWebsite IS NOT NULL
+					AND cf.IdAccount <> 0
+					)
+				OR cwp.IdWebsite IS NULL
+				)
 			-- Update ProcessStatus to 5 + 2 = 7 (111) or 1 + 2 = 3 (11) When Showing Feedback is Sent
 	END
 
@@ -200,6 +216,7 @@ BEGIN
 				OR cf.IdAccount = 0
 				)
 			AND d.IdAccountGroup = cf.IdAccountGroup
+		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = f.ClientIdWebSite
 		WHERE a.ProcessStatus & 1 = 1
 			AND a.ProcessStatus & 4 = 0
 			AND a.IdNotificationType = 10
@@ -208,6 +225,14 @@ BEGIN
 			AND b.Active = 'Y'
 			AND b.EndDate < GETDATE()
 			AND a.IdNotificationEmail = @IdNotificationEmail
+			AND (
+				(
+					cwp.IdWebsite IS NOT NULL
+					AND cf.IdAccount <> 0
+					)
+				OR cwp.IdWebsite IS NULL
+				)
+
 			--Updating the ProcessStatus to 1 + 4 = 5 after the notification has been sent
 	END
 
@@ -455,6 +480,8 @@ BEGIN
 			,@IdNotificationType AS 'IdNotificationType'
 		FROM Queue_EmailNotification a
 		INNER JOIN vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser AND b.DefaultContext = 1
+		INNER JOIN Cache_ParentAccounts cp ON b.IdAccountGroup = cp.IdAccountGroup
+			AND b.IdAccount = cp.IdAccount
 		INNER JOIN Configuration_Feature c ON b.IdAccountGroup = c.IdAccountGroup
 			AND (
 				dbo.udf_CRM_GetPrimaryAccount(b.idaccountgroup, b.idaccount) = c.IdAccount
@@ -465,6 +492,7 @@ BEGIN
 				dbo.udf_CRM_GetPrimaryAccount(b.idaccountgroup, b.idaccount) = d.IdAccount
 				OR d.IdAccount = 0
 				)
+		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = cp.ClientIdWebSite
 		WHERE a.IdNotificationType = @IdNotificationType
 			AND a.ProcessStatus IN (
 				SELECT IdEmailProcessStatus
@@ -475,12 +503,17 @@ BEGIN
 						)
 				)
 			AND a.IdNotificationEmail = @IdNotificationEmail
+			AND (
+				(
+					cwp.IdWebsite IS NOT NULL
+					AND c.IdAccount <> 0
+					)
+				OR cwp.IdWebsite IS NULL
+				)
 		END
 	END
 END
-
 GO
-
 GRANT EXEC
 	ON [dbo].usp_Utility_ProcessNotificationEmailByIdNotificationEmail
 	TO [crm]

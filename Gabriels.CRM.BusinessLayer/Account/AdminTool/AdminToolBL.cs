@@ -141,7 +141,7 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 			var websiteInfo = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
 
 			var url = $"{adminApiUrl}/api/PremiumAgentWebsite?";
-			var queryString = $"idAccountGroup={websiteInfo.IdAccountGroup}&idDataAgent={idAgent}";
+			var queryString = $"idAccountGroup={websiteInfo.IdAccountGroup}&idDataAgent={idAgent}&target=slides&returnDefaultData=true";
 
 			// bypass certificate errors since GTS is in control of the Admin API services
 			System.Net.ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };

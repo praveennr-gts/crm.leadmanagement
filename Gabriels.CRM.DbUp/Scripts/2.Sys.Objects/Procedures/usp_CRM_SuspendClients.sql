@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_SuspendClients') IS NOT NULL
-	DROP PROCEDURE usp_CRM_SuspendClients
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_SuspendClients] (@CL_Name VARCHAR(500))
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_SuspendClients] (@CL_Name VARCHAR(500))
 AS
 BEGIN
 	BEGIN TRY
@@ -30,10 +26,17 @@ BEGIN
 			WHERE B.IdWebsite = @IdWeb;
 			
 			UPDATE A SET IdNotificationPreference = 0
-				FROM Configuration_Feature A INNER JOIN Cache_ParentAccounts B
-				ON (A.IdAccount = B.IdAccount OR a.IdAccount=0)
-				AND A.IdAccountGroup = B.IdAccountGroup
-			WHERE B.IdWebsite = @IdWeb;
+				FROM Configuration_Feature A INNER JOIN Cache_ParentAccounts B ON A.IdAccountGroup = B.IdAccountGroup
+				LEFT JOIN Configuration_WebsitePrimaryAccount c ON C.IdWebsite = @IdWeb
+	WHERE 
+		(
+			A.IdAccount = B.IdAccount
+			OR (
+				A.IdAccount = 0
+				AND C.IdWebsite IS NULL
+				)
+			)
+			AND B.IdWebsite = @IdWeb;
 			
 			COMMIT TRAN
 	END TRY
@@ -52,9 +55,7 @@ BEGIN
 	END CATCH
 
 END
-
 GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_SuspendClients
 	TO [crm]

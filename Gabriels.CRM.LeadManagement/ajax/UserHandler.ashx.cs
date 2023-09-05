@@ -84,6 +84,7 @@ namespace LeadManagement.ajax
 		private const string GetUtilityServiceContext = "GetUtilityServiceContext";
 		private const string SendSSOLoginData = "SendSSOLoginData";
 		private const string GetCustomerDocumentTypes = "GetCustomerDocumentTypes";
+		private const string UpdatePassword = "UpdatePassword";
 
 		private const string SetHelpVisibility = "SetHelpVisibility";
 
@@ -977,6 +978,17 @@ namespace LeadManagement.ajax
 
 					return actionResult;
 				}
+
+				case UpdatePassword:
+				{
+					var password = ActionParameters.GetString("password");
+					var passwordUpdated = await AccountBL.UpdatePasswordAsync(password);
+					return new ProcessActionResult
+					{
+						Status = passwordUpdated,
+						Message = passwordUpdated ? "Success updating password" : "Error updating password"
+					};
+					}
 
 				#endregion
 

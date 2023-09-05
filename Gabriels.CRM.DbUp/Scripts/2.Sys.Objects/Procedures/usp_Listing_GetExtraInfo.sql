@@ -19,6 +19,7 @@ BEGIN
 	DECLARE @IdWebsite int;
 	DECLARE @IdAccountGroup int;
 	DECLARE @IdAccount int
+	,@ClientIdWebsite INT
 
 	SELECT
 		@IdWebsite = IdWebsite,
@@ -29,6 +30,12 @@ BEGIN
 
 	DECLARE @primaryAccount int
 	SET @primaryAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
+	
+	SELECT @ClientIdWebsite = ClientIdWebsite
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
 
 	SELECT
 		@AreaDescription = AreaDescription
@@ -40,20 +47,27 @@ BEGIN
 	SELECT
 		@NoOfParkingPlaces = NoOfParkingPlaces,
 		@LandTenure = LandTenure
-	FROM [$ListingsDatabase$].dbo.ListingData_RawXML WITH (NOLOCK)
+	FROM [CRM_Listings].dbo.ListingData_RawXML WITH (NOLOCK)
 	WHERE IdListing = @IdListing
 		AND IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
 	SELECT
 		@TemplateHeaderLogo = TemplateHeaderLogo
-	FROM dbo.Configuration_Feature WITH (NOLOCK)
-	WHERE (IdAccount = @primaryAccount OR IdAccount = 0)
-		AND IdAccountGroup = @IdAccountGroup
+	FROM Configuration_Feature a
+	LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @ClientIdWebsite
+	WHERE a.IdAccountGroup = @IdAccountGroup
+		AND (
+			a.IdAccount = @primaryAccount
+			OR (
+				a.IdAccount = 0
+				AND b.IdWebsite IS NULL
+				)
+			)
 
 	SELECT
 		@Refreshments = Refreshments
-	FROM [$ListingsDatabase$].[dbo].[ListingData_AFHSIR] WITH (NOLOCK)
+	FROM [CRM_Listings].[dbo].[ListingData_AFHSIR] WITH (NOLOCK)
 	WHERE IdListing = CONVERT(varchar, @IdWebsite) + '-l-' + @IdListing
 	AND IdWebsite = 258
 
@@ -66,7 +80,7 @@ BEGIN
 
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_Listing_GetExtraInfo
 	TO [crm]
+	

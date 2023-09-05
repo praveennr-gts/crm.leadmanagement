@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Schedule_ProcessLeadCompliance') IS NOT NULL
-	DROP PROCEDURE usp_Schedule_ProcessLeadCompliance
-GO
-
-CREATE PROCEDURE [dbo].[usp_Schedule_ProcessLeadCompliance]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Schedule_ProcessLeadCompliance]
 AS
 BEGIN
 	SET NOCOUNT ON
@@ -247,10 +243,19 @@ BEGIN
 		INNER JOIN dbo.EmailTemplate b WITH(NOLOCK)
 			ON a.IdEmailTemplateAgentPrevious = b.IdEmailTemplate
 		LEFT JOIN dbo.Configuration_Feature c  WITH(NOLOCK)
-			ON a.IdAccountGroup = c.IdAccountGroup AND (a.IdAccount = c.IdAccount OR c.IdAccount=0)
+			ON a.IdAccountGroup = c.IdAccountGroup AND (c.IdAccount = a.IdAccount OR c.IdAccount=0)
+		LEFT JOIN dbo.Cache_ParentAccounts d 
+			ON a.IdAccountGroup = d.IdAccountGroup
+		LEFT JOIN Configuration_WebsitePrimaryAccount e ON e.IdWebsite = d.ClientIdWebsite
 		LEFT JOIN Configuration_CustomSMTP cc
 			ON c.IdAccountGroup=cc.IdAccountGroup AND (c.IdAccount = cc.IdAccount OR cc.IdAccount=0) AND cc.Active='Y'
-	WHERE ISNULL(AgentEmailPrevious,'') <> '' AND IdEmailTemplateAgentPrevious > 0
+	WHERE ISNULL(AgentEmailPrevious,'') <> '' AND IdEmailTemplateAgentPrevious > 0 
+	AND
+			(c.IdAccount = a.IdAccount
+			OR (
+				c.IdAccount = 0
+				AND e.IdWebsite IS NULL
+				))
 
 	----------------------------------------------------------
 	-- Send Notification to Reassigned Agent
@@ -422,11 +427,8 @@ BEGIN
 	FROM #FlaggedLeads
 	ORDER BY IdLeadComplianceRule, IdLead
 
-END 
-
-
+END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_Schedule_ProcessLeadCompliance
 	TO [crm]

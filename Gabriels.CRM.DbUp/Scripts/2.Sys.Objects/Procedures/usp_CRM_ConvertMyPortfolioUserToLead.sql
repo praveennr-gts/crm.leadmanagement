@@ -322,9 +322,16 @@ BEGIN
 		-- Email Notification
 		----------------------------------			
 		SELECT @IdNotificationPreference = ISNULL(IdNotificationPreference, 0)
-		FROM dbo.Configuration_Feature a
-		WHERE a.IdAccount = @PrimaryAccount
-			AND a.IdAccountGroup = @IdAccountGroup
+		FROM Configuration_Feature a
+	LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @IdWebsite
+	WHERE a.IdAccountGroup = @IdAccountGroup
+		AND (
+			a.IdAccount = @PrimaryAccount
+			OR (
+				a.IdAccount = 0
+				AND b.IdWebsite IS NULL
+				)
+			)
 
 		INSERT INTO Contact_Note (
 			IdContact
@@ -398,6 +405,11 @@ BEGIN
 		WHERE IdAccount = @PrimaryAccount
 			AND IdAccountGroup = @IdAccountGroup
 
+		IF @IdAccountGroup = 585
+		BEGIN
+			SET @RoutingActive = 'N'
+		END
+
 		--Based on Laura Mail, added the below script to stop routing for Luann Flick
 		IF @IdAccountGroup = 483
 			AND (
@@ -422,6 +434,19 @@ BEGIN
 		BEGIN
 			SET @RoutingType = 'Manager'
 			SET @RoutingActive = 'Y'
+
+			--IF NOT EXISTS (
+			--					SELECT TOP 1 1
+			--					FROM dbo.ContactTypes WITH (NOLOCK)
+			--					WHERE IdContact = @IdContact
+			--						AND IdContactType = 31
+			--					)
+			--				INSERT INTO ContactTypes (
+			--					Idcontact
+			--					,IdContactType
+			--					)
+			--				SELECT @IdContact
+			--					,31
 		END
 
 		IF @RoutingActive = 'Y'
@@ -638,9 +663,8 @@ BEGIN
 
 	COMMIT TRANSACTION
 END
-
 GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_ConvertMyPortfolioUserToLead
 	TO [crm]
+	

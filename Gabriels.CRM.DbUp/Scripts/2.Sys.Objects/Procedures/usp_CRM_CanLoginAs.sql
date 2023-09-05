@@ -33,7 +33,10 @@ BEGIN
 	WHERE CF.IdAccountGroup = @IdAccountGroup
 		AND (
 			CF.IdAccount = CW.IdAccountPrimary
-			OR CF.IdAccount = 0
+			OR (
+				CF.IdAccount = 0
+				AND CW.IdWebsite IS NULL
+				)
 			)
 
 	SELECT @LoginAsIdRole = ACR.IdRole
@@ -161,7 +164,7 @@ BEGIN
 		SELECT 0 AS Result
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_CanLoginAs
 	TO [crm]
+	

@@ -114,7 +114,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case GetFonts:
 				{
 					var fonts = await StyleManagementBL.GetFonts(user.IdAppUser);
-					var fontOptions = StyleManagementBL.GetFontOptions();
+					var fontOptions = (await StyleManagementBL.GetFontOptions(user.IdAppUser)).ToList();
 					return new ProcessActionResult
 					{
 						Status = fonts != null && fontOptions.Any(),

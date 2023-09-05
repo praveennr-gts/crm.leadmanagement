@@ -15,6 +15,7 @@ BEGIN
 		,@WebsiteURL NVARCHAR(300)
 		,@WebsiteThemeName NVARCHAR(300)
 		,@CheckforEnableFlag BIT = 0
+		,@ClientIdWebsite INT
 
 	SELECT @IdCampaign = IdCampaign
 	FROM dbo.Campaign_MassEmail
@@ -40,16 +41,25 @@ BEGIN
 			AND b.IdAccount = cp.IdAccount
 		WHERE b.IdAccountGroup = ISNULL(a.IdAccountGroup, b.IdAccountGroup)
 			AND a.IdCampaign = @IdCampaign
+			
+		SELECT @ClientIdWebsite = ClientIdWebsite
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
 
 		IF EXISTS (
-			SELECT 1
-			FROM Configuration_Feature
-			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'hasViewInBrowserResourceOverride') = 'true'
-				AND IdAccountGroup = @IdAccountgroup
-				AND (
-					IdAccount = @IdAccount
-					OR IdAccount = 0
-					)
+			SELECT TOP 1 1
+			FROM Configuration_Feature a
+	LEFT JOIN Configuration_WebsitePrimaryAccount b ON b.IdWebsite = @ClientIdWebsite
+	WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'hasViewInBrowserResourceOverride') = 'true'
+		AND a.IdAccountGroup = @IdAccountGroup
+		AND (
+			a.IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+			OR (
+				a.IdAccount = 0
+				AND b.IdWebsite IS NULL
+				)
+			)
 				)
 			BEGIN
 				SET @CheckforEnableFlag = 1
@@ -104,10 +114,7 @@ BEGIN
 		WHERE PublicAccessToken = @PublicAccessToken
 	END
 END
-
-
 GO
-
 GRANT EXEC
 	ON [dbo].usp_Utility_GetCampaignPreviewEmailHTML
 	TO [crm]
