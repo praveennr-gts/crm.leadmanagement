@@ -29,6 +29,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string SetImageSettings = "setImageSettings";
 		private const string SetVideoSettings = "setVideoSettings";
 
+		private const string GetVideoLocations = "getVideoLocations";
+		private const string GetVideosByLocation = "getVideosByLocation";
+
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
 		public IMediaCarouselBL MediaCarouselBL { get; set; }
@@ -342,6 +345,33 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							: "Slide image setting couldn't be set correctly. Please try again or contact support."
 					};
 				}
+
+				case GetVideoLocations:
+				{
+					var locations = await MediaCarouselBL.GetVideoLocationsAsync(user.IdAppUser);
+					return new ProcessActionResult
+					{
+						Status = locations.Any(),
+						Data = locations,
+						Message = locations.Any()
+							? string.Empty
+							: "Location couldn't be retrieved correctly. Please try again or contact support."
+					};
+				}
+
+				case GetVideosByLocation:
+				{
+					var idRegion = ActionParameters.GetIntOrNull("IdRegion") ?? 1;
+					var slides = await MediaCarouselBL.GetVideosByLocationAsync(user.IdAppUser, idRegion);
+					return new ProcessActionResult
+					{
+						Status = slides.Any(),
+						Data = slides,
+						Message = slides.Any()
+							? string.Empty
+							: "Video slides couldn't be retrieved correctly. Please try again or contact support."
+					};
+					}
 
 				default:
 				{

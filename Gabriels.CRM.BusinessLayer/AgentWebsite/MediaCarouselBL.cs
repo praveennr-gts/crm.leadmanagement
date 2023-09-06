@@ -258,5 +258,17 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			}
 			return await SaveSlidesAsync(user.IdAppUser, slides);
 		}
+
+		public async Task<IEnumerable<Location>> GetVideoLocationsAsync(int idAppUser)
+		{
+			var result = await _mediaCarouselDAL.GetVideoLocationsAsync(idAppUser);
+			return Mapper.Map<List<Location>>(result);
+		}
+
+		public async Task<IEnumerable<Slide>> GetVideosByLocationAsync(int idAppUser, int idRegion)
+		{
+			var result = await _mediaCarouselDAL.GetVideosByLocationAsync(idAppUser, idRegion);
+			return Mapper.Map<List<Slide>>(result);
+		}
 	}
 }

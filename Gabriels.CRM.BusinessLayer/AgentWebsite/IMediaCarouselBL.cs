@@ -29,5 +29,9 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		Task<bool> SetVideoSlideSettingsAsync(int idAppUser, int? id, string title, string clickThroughLink,
 			string imageUrl, string videoUrl, int orderNo);
+
+		Task<IEnumerable<Location>> GetVideoLocationsAsync(int idAppUser);
+
+		Task<IEnumerable<Slide>> GetVideosByLocationAsync(int idAppUser, int idRegion);
 	}
 }
