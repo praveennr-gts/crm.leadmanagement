@@ -29,8 +29,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string OrderSuccess = "OrderSuccess";
 		private const string OrderCancel = "OrderCancel";
 		private const string CancelSubscription = "CancelSubscription";
+        private const string CancelPlan= "CancelPlan";
 
-		private const string CardPaymentMethodType = "card";
+        private const string CardPaymentMethodType = "card";
 		private const string USDCurrency = "usd";
 		private const string StripeSessionModePayment = "payment";
 		private const string StripeSessionModeSubscription = "subscription";
@@ -68,6 +69,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 					var propertyWebsitePayment = new StripePayment();
 					var lineItems = new List<SessionLineItemOptions>();
+					var isMonthlySub = subscriptionPlanType == (int)SubscriptionPlanType.Monthly;
 
 					// a subscription plan is upgrade, if current plan is Monthly and the chosen plan is Annual.
 					// otherwise no upgrade, if current and chosen plan is same and no current plan.
@@ -77,35 +79,54 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					// If create property website Annual or Monthly
 					// or if upgrade monthly to Annual.
 					if (!isUpdate || isUpgradePlan)
-					{
-						var isMonthlySub = subscriptionPlanType == (int)SubscriptionPlanType.Monthly;
+					{						
 						propertyWebsitePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(isMonthlySub
 							? PaymentType.MonthlyPropertyWebsite
 							: PaymentType.AnnualPropertyWebsite);
 
-						lineItems.Add(new SessionLineItemOptions
-						{
-							PriceData = new SessionLineItemPriceDataOptions
+						if (isMonthlySub) //Monthly plan
+                        {
+							lineItems.Add(new SessionLineItemOptions
 							{
-								UnitAmount = propertyWebsitePayment.Cost * 100,
-								Currency = USDCurrency,
-								ProductData = new SessionLineItemPriceDataProductDataOptions
+								PriceData = new SessionLineItemPriceDataOptions
 								{
-									Name = (!string.IsNullOrWhiteSpace(propertyWebsitePayment.DisplayName)
-										? propertyWebsitePayment.DisplayName
-										: isMonthlySub
-											? "Monthly Property Website"
-											: "Annual Property Website") + " " + idListing,
-									Images = new List<string> { settings.StripeImageUrl }
+									UnitAmount = propertyWebsitePayment.Cost * 100,
+									Currency = USDCurrency,
+									ProductData = new SessionLineItemPriceDataProductDataOptions
+									{
+										Name = (!string.IsNullOrWhiteSpace(propertyWebsitePayment.DisplayName)
+											? propertyWebsitePayment.DisplayName
+											: "Monthly Property Website") + " " + idListing,
+										Images = new List<string> { settings.StripeImageUrl }
+									},
+									Recurring = new SessionLineItemPriceDataRecurringOptions
+									{
+										Interval = "month",
+										IntervalCount = 1
+									}
 								},
-								Recurring = new SessionLineItemPriceDataRecurringOptions
+								Quantity = 1
+							});
+						}
+						else // Annual plan
+						{
+							lineItems.Add(new SessionLineItemOptions
+							{
+								PriceData = new SessionLineItemPriceDataOptions
 								{
-									Interval = isMonthlySub ? "month" : "year",
-									IntervalCount = 1
-								}
-							},
-							Quantity = 1
-						});
+									UnitAmount = propertyWebsitePayment.Cost * 100,
+									Currency = USDCurrency,
+									ProductData = new SessionLineItemPriceDataProductDataOptions
+									{
+										Name = (!string.IsNullOrWhiteSpace(propertyWebsitePayment.DisplayName)
+											? propertyWebsitePayment.DisplayName
+											: "Annual Property Website") + " " + idListing,
+										Images = new List<string> { settings.StripeImageUrl }
+									}									
+								},
+								Quantity = 1
+							});
+						}						
 					}
 
 					// A custom domain add for purchase, if user chooses custom domain and it's not purchased yet.
@@ -134,21 +155,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						LineItems = lineItems,
 						SuccessUrl = $"{redirectURL}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
 						CancelUrl = $"{redirectURL}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}"
-					};
-
-					if (!isUpdate)
-					{
-						// TODO: check if annual plan goes to stripe as a subscription. It should go as one time payment
-						options.Mode = StripeSessionModeSubscription;
-						options.SubscriptionData = new SessionSubscriptionDataOptions
-						{
-							TrialPeriodDays = propertyWebsitePayment.TrialPeriodDays
-						};
-					}
-					else
-					{
-						options.Mode = isUpgradePlan ? StripeSessionModeSubscription : StripeSessionModePayment;
-					}
+					};					
+					
+					options.Mode = (!isUpdate && isMonthlySub) ? StripeSessionModeSubscription : StripeSessionModePayment;					
 
 					var stripeSession = await sessionService.CreateAsync(options);
 
@@ -293,12 +302,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 						var isSubscription = !string.IsNullOrWhiteSpace(stripeSession.Mode) &&
 						                     stripeSession.Mode == StripeSessionModeSubscription;
-						var subscriptionEndDate = await GetSubscriptionEndDate(isSubscription, stripeSession);
-
-						if (paymentLog.IdPaymentType == (int)PaymentType.AnnualPropertyWebsite)
-						{
-							subscriptionEndDate = await EndSubscriptionAfterOneYear(isSubscription, stripeSession);
-						}
+						var subscriptionEndDate = await GetSubscriptionEndDate(isSubscription, stripeSession);						
 
 						await ConfigurationBL.UpdatePaymentLogEntryAsync(sessionId,
 							stripeSession.PaymentIntent?.Invoice?.Id,
@@ -406,7 +410,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case CancelSubscription:
 				{
-					var subscriptionId = ActionParameters.GetString("SubscriptionId") ?? string.Empty;
+					var subscriptionId = ActionParameters.GetString("SubscriptionId") ?? string.Empty;					
 					if (string.IsNullOrWhiteSpace(subscriptionId))
 					{
 						return new ProcessActionResult
@@ -438,11 +442,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					try
 					{
 						int records;
-
-						// cancel the subscription immediately, if monthly or annual property website,
-						// otherwise cancel the subscription when current period end.
-						if (paymentLog.IdPaymentType == (int)PaymentType.MonthlyPropertyWebsite
-						    || paymentLog.IdPaymentType == (int)PaymentType.AnnualPropertyWebsite)
+                        // cancel the subscription immediately, if monthly property website,
+                        // otherwise cancel the subscription when current period end.
+                        if (paymentLog.IdPaymentType == (int)PaymentType.MonthlyPropertyWebsite)
 						{
 							await subscriptionService.CancelAsync(subscriptionId);
 							records = await ConfigurationBL.CancelSubscriptionAsync(subscriptionId,
@@ -505,6 +507,28 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					}
 				}
 
+				case CancelPlan:
+				{					
+					var idListing = ActionParameters.GetString("IdListing") ?? string.Empty;								
+					if (string.IsNullOrWhiteSpace(idListing))
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "No IdListing provided."
+                        };
+					}	
+					int records = await ConfigurationBL.CancelSubscriptionAsync(null,
+								DateTime.Now, idListing);
+					return new ProcessActionResult
+					{
+						Status = records > 0,
+						Message = records > 0
+							? "Plan canceled successfully."
+                            : "Plan was no canceled."
+                    };	
+				}
+
 				default:
 				{
 					throw new Exception($"Action implementation is missing for {action}.");
@@ -523,26 +547,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			var subscription = await subscriptionService.GetAsync(stripeSession.SubscriptionId);
 
 			return subscription?.CurrentPeriodEnd;
-		}
-
-		private static async Task<DateTime?> EndSubscriptionAfterOneYear(bool isSubscription, Session stripeSession)
-		{
-			if (!isSubscription || string.IsNullOrWhiteSpace(stripeSession.SubscriptionId))
-			{
-				return null;
-			}
-
-			var subscriptionService = new SubscriptionService();
-			var subscription = await subscriptionService.GetAsync(stripeSession.SubscriptionId);
-
-			var subscriptionCancelOption = new SubscriptionUpdateOptions
-			{
-				CancelAt = subscription?.CurrentPeriodEnd.AddYears(1)
-			};
-
-			subscription = await subscriptionService.UpdateAsync(stripeSession.SubscriptionId, 
-				subscriptionCancelOption);
-			return subscription?.CurrentPeriodEnd;
-		}
+		}		
 	}
 }
