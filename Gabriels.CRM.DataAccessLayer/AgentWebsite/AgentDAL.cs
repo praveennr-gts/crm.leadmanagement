@@ -32,12 +32,15 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<int> SetDomainNameAsync(int idAppUser, string domainName)
+		public async Task<int> SetDomainNameAsync(int idAppUser, string domainName, string stripeSessionId, bool sslCertificateEnabled, bool isOwnDomain)
 		{
 			return await ExecuteAsync("usp_CRM_AgentWebsite_SaveDomain", new
 			{
 				IdAppUser = idAppUser,
-				DomainName = domainName
+				DomainName = domainName,
+				SSLCertificate = sslCertificateEnabled,
+				IsYourDomain = isOwnDomain,
+				StripeSessionId = stripeSessionId
 			});
 		}
 

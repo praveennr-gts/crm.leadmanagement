@@ -24,6 +24,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string CreatePropertyWebsiteCheckoutSession = "CreatePropertyWebsiteCheckoutSession";
 		private const string CreateAgentWebsiteCheckoutSession = "CreateAgentWebsiteCheckoutSession";
 		private const string CreateFullVelocityCheckoutSession = "CreateFullVelocityCheckoutSession";
+		private const string BuyCustomDomainCheckoutSession = "BuyCustomDomainCheckoutSession";
+		private const string BuySSLcertificateCheckoutSession = "BuySSLcertificateCheckoutSession";
 
 		//[HttpGet("/order/success")]
 		private const string OrderSuccess = "OrderSuccess";
@@ -263,6 +265,104 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					};
 				}
 
+				case BuyCustomDomainCheckoutSession:
+				{
+					var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false;
+					var redirectURL = $"https://{hostUrl}/AgentWebsitePage";
+
+					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
+						PaymentType.CustomDomain);
+
+					var lineItems = new List<SessionLineItemOptions>
+					{
+						new SessionLineItemOptions
+						{
+							PriceData = new SessionLineItemPriceDataOptions
+							{
+								UnitAmount = stripePayment.Cost * 100,
+								Currency = USDCurrency,
+								ProductData = new SessionLineItemPriceDataProductDataOptions
+								{
+									Name = !string.IsNullOrWhiteSpace(stripePayment.DisplayName)
+										? stripePayment.DisplayName
+										: "Custom Domain"
+								}
+							},
+							Quantity = 1
+						}
+					};
+
+					if (addSSLCertificate)
+					{
+						lineItems.Add(new SessionLineItemOptions //SSL Certificate
+						{
+							Price = settings.StripeSSLCertificatePriceId,
+							Quantity = 1
+						});
+					}
+
+					var options = new SessionCreateOptions
+					{
+						PaymentMethodTypes = new List<string> { CardPaymentMethodType },
+						LineItems = lineItems,
+						Mode = StripeSessionModePayment,
+						SuccessUrl = $"{redirectURL}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
+						CancelUrl = $"{redirectURL}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}"
+					};
+
+					var stripeSession = await sessionService.CreateAsync(options);
+					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, stripePayment.IdPaymentType,
+						null, stripeSession.Id);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							sessionId = stripeSession.Id,
+							stripeKey = stripePublishableApiKey
+						}
+					};
+				}
+
+				case BuySSLcertificateCheckoutSession:
+				{
+					var redirectURL = $"https://{hostUrl}/AgentWebsitePage";
+
+					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
+						PaymentType.SSLCertificate);
+
+						var options = new SessionCreateOptions
+					{
+						PaymentMethodTypes = new List<string> { CardPaymentMethodType },
+						LineItems = new List<SessionLineItemOptions> 
+						{
+							new SessionLineItemOptions
+							{
+								Price = settings.StripeSSLCertificatePriceId,
+								Quantity = 1
+							}
+						},
+						Mode = StripeSessionModePayment,
+						SuccessUrl = $"{redirectURL}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
+						CancelUrl = $"{redirectURL}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}"
+					};
+
+					var stripeSession = await sessionService.CreateAsync(options);
+					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, stripePayment.IdPaymentType,
+						null, stripeSession.Id);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							sessionId = stripeSession.Id,
+							stripeKey = stripePublishableApiKey
+						}
+					};
+				}
+
 				case OrderSuccess:
 				case OrderCancel:
 				{
@@ -357,15 +457,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								subscription = isSubscription,
 								idPaymentType = paymentLog.IdPaymentType
 							},
-							Message = action == OrderSuccess
-								? (!isPropertyWebsite
-									? (paymentLog.IdPaymentType == (int)PaymentType.FullVelocity
-										? "<html><body><h1>Thank you for purchasing Velocity CRM!</h1></body></html>"
-										: "<html><body><h1>Thank you for purchasing Agent Website!</h1></body></html>"
-									)
-									: $"<html><body><h1>Congratulations on purchasing your Property Website. Here is the link to your website: {websiteUrl}</h1></body></html>"
-								)
-								: "<html><body><h1>Payment was unsuccessful. You were not charged.</h1></body></html>"
+							Message = GetResponseMessage(action, paymentLog.IdPaymentType, isPropertyWebsite, websiteUrl)
 						};
 					}
 					catch (ArgumentException argumentException)
@@ -509,6 +601,31 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					throw new Exception($"Action implementation is missing for {action}.");
 				}
+			}
+		}
+
+		private static string GetResponseMessage(string action, int IdPaymentType, bool isPropertyWebsite, string websiteUrl)
+		{
+			if (action != OrderSuccess)
+			{
+				return "<html><body><h1>Payment was unsuccessful. You were not charged.</h1></body></html>";
+			}
+
+			if (isPropertyWebsite)
+			{
+				return $"<html><body><h1>Congratulations on purchasing your Property Website. Here is the link to your website: {websiteUrl}</h1></body></html>";
+			}
+
+			switch(IdPaymentType)
+			{
+				case (int)PaymentType.FullVelocity:
+					return "<html><body><h1>Thank you for purchasing Velocity CRM!</h1></body></html>";
+				case (int)PaymentType.CustomDomain:
+					return "<html><body><h1>Thank you for purchasing Custom Domain!</h1></body></html>";
+				case (int)PaymentType.SSLCertificate:
+					return "<html><body><h1>Thank you for purchasing SSL Certificate!</h1></body></html>";
+				default:
+					return "<html><body><h1>Thank you for purchasing Agent Website!</h1></body></html>";
 			}
 		}
 
