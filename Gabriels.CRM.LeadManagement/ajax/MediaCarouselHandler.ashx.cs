@@ -348,7 +348,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case GetVideoLocations:
 				{
-					var locations = await MediaCarouselBL.GetVideoLocationsAsync(user.IdAppUser);
+					var locations = (await MediaCarouselBL.GetVideoLocationsAsync(user.IdAppUser)).ToList();
 					return new ProcessActionResult
 					{
 						Status = locations.Any(),
@@ -362,7 +362,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case GetVideosByLocation:
 				{
 					var idRegion = ActionParameters.GetIntOrNull("IdRegion") ?? 1;
-					var slides = await MediaCarouselBL.GetVideosByLocationAsync(user.IdAppUser, idRegion);
+					var slides = (await MediaCarouselBL.GetVideosByLocationAsync(user.IdAppUser, idRegion)).ToList();
 					return new ProcessActionResult
 					{
 						Status = slides.Any(),

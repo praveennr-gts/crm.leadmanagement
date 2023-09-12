@@ -21,15 +21,15 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 
 		Task<int> DeleteSlideAsync(int idAppUser, int idSlide);
 
-		Task<object> GetListingSlideSettingsAsync(int idAppUser, string idListing);
+		Task<IEnumerable<SlideInfo>> GetListingSlideSettingsAsync(int idAppUser, string idListing);
 
 		Task<IEnumerable<int>> SetSlideSettingsAsync(int idAppUser, SlideInfo slideInfo);
 
-		Task<int> SetImageSlideSettingsAsync(int idAppUser, int? id, string title, string clickThroughLink,
-			string imageUrl, int orderNo);
+		Task<int> SetImageSlideSettingsAsync(int idAppUser, int? idSlide, string title, 
+			string clickThroughLink, string imageUrl, int orderNo);
 
-		Task<int> SetVideoSlideSettingsAsync(int idAppUser, int? id, string title, string clickThroughLink,
-			string imageUrl, string videoUrl, int orderNo);
+		Task<int> SetVideoSlideSettingsAsync(int idAppUser, int? idSlide, string title, 
+			string clickThroughLink, string imageUrl, string videoUrl, int orderNo);
 
 		Task<int> SaveSlidesAsync(int idAppUser, IEnumerable<SlideInfo> slidesInfo);
 
