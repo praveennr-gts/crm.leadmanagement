@@ -287,7 +287,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						ImageUrl = ActionParameters.GetString("ImageUrl"),
 						VideoUrl = ActionParameters.GetString("VideoUrl"),
 						Type = ActionParameters.GetString("Type"),
-						OrderNo = ActionParameters.GetInt("OrderNo")
+						OrderNo = ActionParameters.GetInt("OrderNo"),
+						Location = ActionParameters.GetString("Location")
 					};
 
 					var idSlide = await MediaCarouselBL.SetSlideSettingsAsync(user.IdAppUser, slide);
