@@ -29,10 +29,10 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 
 		public async Task<IEnumerable<SlideInfo>> GetSlidesAsync(int idAppUser, string type)
 			=> await QueryAsync<SlideInfo>("usp_CRM_AgentWebsiteMediaCarousel_GetSlides", new
-				{
-					IdAppUser = idAppUser,
+			{
+				IdAppUser = idAppUser,
 				Type = !string.IsNullOrWhiteSpace(type) ? type : null
-				});
+			});
 
 		public async Task<int> SlidesActivationAllAsync(int idAppUser, bool activate)
 			=> await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SlidesActivation", new
@@ -108,59 +108,28 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				slideInfo.OrderNo
 			});
 
-		public async Task<int> SetImageSlideSettingsAsync(int idAppUser, int? idSlide, string title,
-			string clickThroughLink, string imageUrl, int orderNo)
-		{
-			if (idSlide.HasValue)
-			{
-				return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SetImageSlideSettings", new
-				{
-					IdAppUser = idAppUser,
-					IdSlide = idSlide.Value,
-					Title = title,
-					ClickThroughLink = clickThroughLink,
-					ImageUrl = imageUrl,
-					OrderNo = orderNo
-				});
-			}
-
-			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SetImageSlideSettings", new
+		public async Task<int> SetImageSlideSettingsAsync(int idAppUser, int? idSlide, string title, string clickThroughLink, string imageUrl, int orderNo) 
+			=> await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SetImageSlideSettings", new
 			{
 				IdAppUser = idAppUser,
+				IdSlide = idSlide,
 				Title = title,
 				ClickThroughLink = clickThroughLink,
 				ImageUrl = imageUrl,
 				OrderNo = orderNo
 			});
-		}
 
-		public async Task<int> SetVideoSlideSettingsAsync(int idAppUser, int? idSlide, string title,
-			string clickThroughLink, string imageUrl, string videoUrl, int orderNo)
-		{
-			if (idSlide.HasValue)
-			{
-				return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SetVideoSlideSettings", new
-				{
-					IdAppUser = idAppUser,
-					IdSlide = idSlide.Value,
-					Title = title,
-					ClickThroughLink = clickThroughLink,
-					ImageUrl = imageUrl,
-					VideoUrl = videoUrl,
-					OrderNo = orderNo
-				});
-			}
-
-			return await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SetVideoSlideSettings", new
+		public async Task<int> SetVideoSlideSettingsAsync(int idAppUser, int? idSlide, string title, string clickThroughLink, string imageUrl, string videoUrl, int orderNo) 
+			=> await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SetVideoSlideSettings", new
 			{
 				IdAppUser = idAppUser,
+				IdSlide = idSlide,
 				Title = title,
 				ClickThroughLink = clickThroughLink,
 				ImageUrl = imageUrl,
 				VideoUrl = videoUrl,
 				OrderNo = orderNo
 			});
-		}
 
 		public async Task<int> SaveSlidesAsync(int idAppUser, IEnumerable<SlideInfo> slidesInfo)
 			=> await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SaveSlides", new
