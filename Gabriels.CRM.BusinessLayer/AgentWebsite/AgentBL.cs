@@ -22,10 +22,10 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return await _agentDAL.GetDomainNameAsync(user.IdAppUser);
 		}
 
-		public async Task<bool> SetDomainNameAsync(string domainName)
+		public async Task<bool> SetDomainNameAsync(string domainName, string stripeSessionId, bool sslCertificateEnabled, bool isOwnDomain)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var rowsAffected = await _agentDAL.SetDomainNameAsync(user.IdAppUser, domainName);
+			var rowsAffected = await _agentDAL.SetDomainNameAsync(user.IdAppUser, domainName, stripeSessionId, sslCertificateEnabled, isOwnDomain);
 			return rowsAffected > 0;
 		}
 	}
