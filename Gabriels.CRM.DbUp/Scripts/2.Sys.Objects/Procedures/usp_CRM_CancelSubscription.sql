@@ -10,22 +10,45 @@ CREATE
 ALTER PROCEDURE [dbo].[usp_CRM_CancelSubscription] @SubscriptionId VARCHAR(100)
 	,@PaymentStatus VARCHAR(100) = NULL
 	,@SubscriptionEndDate DATETIME = NULL
+	,@IdListing NVARCHAR(50) = NULL
 AS
 BEGIN
 	DECLARE @StripeSessionId VARCHAR(100)
-		,@IdListing VARCHAR(50)
 		,@IdPaymentType INT
 		,@IdAppuser INT
 		,@MonthlyExists BIT = 0
 		,@AnnualExists BIT = 0
 		,@SubscriptionEndDateForUpgrade DATETIME
+		,@IdPaymentType_Check_IdListing INT = 0
+	
+		IF (ISNULL(@SubscriptionId,'') <> '')
+		BEGIN
+			SELECT @StripeSessionId = SubscriptionId
+				,@IdListing = IdListing
+				,@IdPaymentType = IdPaymentType
+				,@IdAppuser = IdAppuser
+			FROM Payments_Logs
+			WHERE SubscriptionId = @SubscriptionId
+		END
 
-	SELECT @StripeSessionId = SubscriptionId
-		,@IdListing = IdListing
-		,@IdPaymentType = IdPaymentType
-		,@IdAppuser = IdAppuser
-	FROM Payments_Logs
-	WHERE SubscriptionId = @SubscriptionId
+		IF (
+			ISNULL(@SubscriptionId, '') = ''
+			AND ISNULL(@IdListing, '') <> ''
+			)
+			BEGIN
+				IF EXISTS (
+						SELECT TOP 1 1
+						FROM Payments_Logs WITH (NOLOCK)
+						WHERE IdListing = @IdListing
+							AND IdPaymentType IN (
+								5
+								,6
+								)
+						)
+				BEGIN
+					SET @IdPaymentType_Check_IdListing = 1
+				END
+			END								
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -77,7 +100,7 @@ BEGIN
 	IF @IdPaymentType IN (
 			5
 			,6
-			)
+			) OR @IdPaymentType_Check_IdListing = 1
 	BEGIN
 		UPDATE Listing_PropertyWebsite
 		SET DateExpired = @SubscriptionEndDate
@@ -91,6 +114,13 @@ BEGIN
 		SET DateExpired = @SubscriptionEndDateForUpgrade
 		WHERE IdListing = @IdListing
 	END
+
+	UPDATE Payments_Logs
+	SET PaymentStatus = ISNULL(@PaymentStatus, PaymentStatus)
+		,DateUpdated = GETDATE()
+		,SubscriptionEndDate = ISNULL(@SubscriptionEndDate, SubscriptionEndDate)
+	WHERE IdListing = @IdListing
+
 END
 GO
 

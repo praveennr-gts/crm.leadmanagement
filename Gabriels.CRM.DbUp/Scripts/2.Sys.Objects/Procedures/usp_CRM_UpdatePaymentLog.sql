@@ -1,11 +1,13 @@
-
 SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [usp_CRM_UpdatePaymentLog] @StripeSessionId VARCHAR(100)
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_UpdatePaymentLog] @StripeSessionId VARCHAR(100)
 	,@InvoiceId VARCHAR(100) = NULL
 	,@InvoiceStatus VARCHAR(100) = NULL
 	,@SubscriptionId VARCHAR(100) = NULL
@@ -75,6 +77,13 @@ BEGIN
 		SET ProcessStatus = 0
 		WHERE IdListing = @IdListing
 			AND ProcessStatus = - 2	
+
+		UPDATE Payments_Logs
+		SET SubscriptionEndDate = DATEADD(YY,1,Datecreated)
+		WHERE StripeSessionId = @StripeSessionId
+		AND ISNULL(SubscriptionEndDate,'') = ''
+		AND ISNULL(@SubscriptionEndDate,'') = ''
+		AND IdPaymentType IN (6,7,8,9)
       
 		IF EXISTS (
 				SELECT TOP 1 1
