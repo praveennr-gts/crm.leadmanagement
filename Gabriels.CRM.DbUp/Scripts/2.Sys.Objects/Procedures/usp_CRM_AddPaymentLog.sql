@@ -1,13 +1,15 @@
 
 SET ANSI_NULLS ON
 GO
-
 SET QUOTED_IDENTIFIER ON
 GO
 
 --EXEC usp_CRM_AddPaymentLog @IdAppUser = 8976,@IdPaymentType=4,@StripeSessionId='Stripetest',@IdListing=NULL,
 --@SubscriptionEndDate = '2021-07-27 08:08:57.113'
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_AddPaymentLog] @IdAppUser INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_AddPaymentLog] @IdAppUser INT
 	,@IdPaymentType INT
 	,@StripeSessionId VARCHAR(100)
 	,@IdListing VARCHAR(100) = NULL
@@ -32,7 +34,7 @@ BEGIN
 				WHERE IdAppUser = @IdAppUser
 					AND a.IdPaymentType = @IdPaymentType
 					AND b.PaymentType IN (
-						'AgentWebsite'
+						'PropertyWebsite'
 						,'FullVelocity'
 						)
 					AND (PaymentStatus = 'paid'
