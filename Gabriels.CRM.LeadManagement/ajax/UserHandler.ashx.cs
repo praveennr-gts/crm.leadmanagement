@@ -1308,11 +1308,14 @@ namespace LeadManagement.ajax
 
 				case SetAgentWebsiteDomainName:
 				{
-					string domainName = ActionParameters.GetString("DomainName");
-
 					return new ProcessActionResult
 					{
-						Status = await AgentBL.SetDomainNameAsync(domainName)
+						Status = await AgentBL.SetDomainNameAsync(
+							ActionParameters.GetString("DomainName"),
+							ActionParameters.GetString("StripeSessionId"),
+							ActionParameters.GetBoolOrNull("SSLCertificateEnabled") ?? false,
+							ActionParameters.GetBoolOrNull("IsOwnDomain") ?? true
+						)
 					};
 
 				}

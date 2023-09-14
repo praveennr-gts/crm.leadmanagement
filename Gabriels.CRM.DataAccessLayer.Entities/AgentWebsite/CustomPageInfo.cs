@@ -12,6 +12,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite
 
 		public bool Enabled { get; set; }
 
-		public DateTime LastUpdated { get; set; }
+		public DateTime? LastUpdated { get; set; }
 	}
 }

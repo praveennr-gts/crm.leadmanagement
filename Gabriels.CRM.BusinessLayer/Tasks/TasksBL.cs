@@ -11,6 +11,7 @@ namespace Gabriels.CRM.BusinessLayer.Tasks
 {
 	public class TaskBL : BaseBL, ITaskBL
 	{
+		private const string TaskDateFormat = "MM/dd/yyyy";
 		private readonly ITaskDAL _taskDAL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly ITimeZoneBL _timeZoneBL;
@@ -43,14 +44,33 @@ namespace Gabriels.CRM.BusinessLayer.Tasks
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			var result = await _taskDAL.GetAllTasksAsync(user.CurrentContext.IdAppUserContext, idTaskStatus, orderBy, orderAscending, recordCount);
-			return Mapper.Map<IEnumerable<ScheduledTask>>(result);
+			var scheduledTasks = Mapper.Map<IEnumerable<ScheduledTask>>(result);
+
+			foreach (ScheduledTask i in scheduledTasks)
+			{
+				var dueDate = _timeZoneBL.ConvertToLocalDateTime(i.dueDate, user.UTCOffsetMinutes);
+				i.dueDate = _timeZoneBL.ConvertDateTimeToString(dueDate, TaskDateFormat);
+
+				var taskCompletedDate = _timeZoneBL.ConvertToLocalDateTime(i.TaskCompletedDate, user.UTCOffsetMinutes);
+				i.TaskCompletedDate = _timeZoneBL.ConvertDateTimeToString(taskCompletedDate, TaskDateFormat);
+			}
+
+			return scheduledTasks;
 		}
 
 		public async Task<ScheduledTask> GetTaskByIdAsync(int idTask)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			var result = await _taskDAL.GetTaskByIdAsync(user.CurrentContext.IdAppUserContext, idTask);
-			return Mapper.Map<ScheduledTask>(result);
+			var scheduledTask = Mapper.Map<ScheduledTask>(result);
+
+			var dueDate = _timeZoneBL.ConvertToLocalDateTime(scheduledTask.dueDate, user.UTCOffsetMinutes);
+			scheduledTask.dueDate = _timeZoneBL.ConvertDateTimeToString(dueDate, TaskDateFormat);
+
+			var taskCompletedDate = _timeZoneBL.ConvertToLocalDateTime(scheduledTask.TaskCompletedDate, user.UTCOffsetMinutes);
+			scheduledTask.TaskCompletedDate = _timeZoneBL.ConvertDateTimeToString(taskCompletedDate, TaskDateFormat);
+
+			return scheduledTask;
 		}
 	}
 }

@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_ProcessNotificationEmail] @IdNotificationType INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_Utility_ProcessNotificationEmail] @IdNotificationType INT
 AS
 BEGIN
 	DECLARE @LastExecutedTime DATETIME
@@ -949,6 +952,8 @@ BEGIN
 			,ClickHere VARCHAR(500)
 			,UpdatePropertyWebsite VARCHAR(500)
 			,Unsubscribe NVARCHAR(500)
+			,UpdatePassword NVARCHAR(500)
+			,PropertyDomain NVARCHAR(500)
 			)
 
 		INSERT INTO @NotificationType_Users (
@@ -968,8 +973,10 @@ BEGIN
 			,ClickHere
 			,UpdatePropertyWebsite
 			,Unsubscribe
+			,UpdatePassword
+			,PropertyDomain
 			)
-		SELECT b.FirstName
+		SELECT DISTINCT b.FirstName
 			,b.LastName
 			,AgentName = LTRIM(RTRIM(ISNULL(b.FirstName + ' ' + b.LastName, '')))
 			,b.Email AS AgentEmail
@@ -985,6 +992,8 @@ BEGIN
 			,CASE WHEN b.IdAccountGroup = 680 THEN 'https://cityhomes.com/agent-products' ELSE '' END
 			,'https://cityhomes.crm.gabriels.net/ListingDetail/'+ pw.IdListing +'?action=updatePropertyWebsite'
 			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + a.PublicAccessToken
+			,UpdatePassword = 'https:' + ISNULL(CANL.UpdatePasswordLink_Pre,'')+ISNULL(UpdatePasswordLink_Post,'')
+			, JSON_VALUE(a.NotificationData,'$.PropertyWebsiteUrl') AS PropertyDomain
 		FROM Queue_EmailNotification a
 		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
 			AND b.DefaultContext = 1
@@ -1003,6 +1012,7 @@ BEGIN
 		LEFT JOIN dbo.Configuration_RedisClients cr WITH (NOLOCK) ON cr.IdWebsite = cp.ClientIdWebSite
 		LEFT JOIN PropertyWebsiteRequest pw on pw.idappuser=a.IdAppUser and pw.IdRequest= CASE WHEN a.NotificationData like '%Idrequest%'  THEN  TRIM(REPLACE( SUBSTRING(NotificationData, CHARINDEX('Idrequest',NotificationData)+11,LEN(NotificationData)-2),'}','')) ELSE 0 END		
 		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = cp.ClientIdWebSite
+		LEFT JOIN dbo.Configuration_AgentNewListings CANL WITH (NOLOCK) ON cp.IdWebsite = CANL.IdWebsite
 		WHERE a.IdNotificationType = @IdNotificationType
 			AND a.ProcessStatus = (
 				SELECT IdEmailProcessStatus
@@ -1427,6 +1437,7 @@ BEGIN
 			,ClickHere  NVARCHAR(500)
 			,PropertyWebsiteMontlyCharge INT
 			,Unsubscribe NVARCHAR(500)
+			,PropertyWebsiteCreateLink NVARCHAR(500)
 			)
 
 		INSERT INTO @NotificationType_16 (
@@ -1450,6 +1461,7 @@ BEGIN
 			,ClickHere
 			,PropertyWebsiteMontlyCharge
 			,Unsubscribe
+			,PropertyWebsiteCreateLink
 			)
 		SELECT AgentFirstName = dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentName')
 			,AgentEmail = dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentEmail')
@@ -1464,13 +1476,14 @@ BEGIN
 			,a.IdNotificationEmail
 			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'IdAccountgroup') AS IdAccountGroup
 			,dbo.udf_CRM_GetPrimaryAccount(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'IdAccountgroup'), dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'IdAccount')) AS IdAccount
-			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'OfficeName')
-			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentAddress1')
-			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentAddress2')
-			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentFullName')
+			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'OfficeName') AS OfficeName
+			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentAddress1') AS Address1
+			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentAddress2') AS Address2
+			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentFullName') AS AgentName
 			,'https://cityhomes.com/agent-products'
 			,5
 			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + a.PublicAccessToken 
+			,PropertyWebsiteCreateLink = 'https:' + dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'PropertyWebsiteCreateLink')
 		FROM Queue_EmailNotification a
 		WHERE a.IdNotificationType = @IdNotificationType
 			AND a.ProcessStatus = (
@@ -2097,8 +2110,65 @@ BEGIN
 
 	END
 
+	IF @IdNotificationType = 66
+	BEGIN
+		DECLARE @NotificationType_66 TABLE (
+			AgentEmail VARCHAR(150) 
+			,ListingAddress NVARCHAR(500) 
+			,TemplateHeaderLogo VARCHAR(500)
+			,TemplateHeaderLogoDark VARCHAR(500)
+			,Subject NVARCHAR(MAX)
+			,IdNotificationType INT
+			,NotificationData VARCHAR(MAX)
+			,Comments VARCHAR(MAX)
+			,IdNotificationEmail INT
+			,IdAccountGroup INT
+			,IdAccount INT
+			,OfficeName NVARCHAR(500)
+			,Address1 NVARCHAR(500)
+			,Address2 NVARCHAR(500)
+			,AgentName NVARCHAR(500) 
+			,Unsubscribe NVARCHAR(500)
+			,PropertyWebsiteCreateLink NVARCHAR(500)
+			)
+	SELECT AgentEmail = dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentEmail')
+			,ListingAddress = REPLACE(ISNULL(ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingAddress'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingCity'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingState'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingZip'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingCountry'), ''), ''), ', ,', ',')
+			,TemplateHeaderLogo = 'https:' + dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'TemplateHeaderLogo')
+			,TemplateHeaderLogoDark = 'https:' + REPLACE(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'TemplateHeaderLogo'), '/bright/', '/dark/')
+			,Subject = 'New listing' + ' - ' + REPLACE(ISNULL(ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingAddress'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingCity'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingState'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingZip'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingCountry'), ''), ''), ', ,', ',')
+			,a.IdNotificationType
+			,a.NotificationData
+			,a.Comments
+			,a.IdNotificationEmail
+			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'IdAccountgroup') AS IdAccountGroup
+			,dbo.udf_CRM_GetPrimaryAccount(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'IdAccountgroup'), dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'IdAccount')) AS IdAccount
+			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'OfficeName')
+			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentAddress1')
+			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentAddress2')
+			,dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'AgentFullName')
+			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + a.PublicAccessToken 
+			,PropertyWebsiteCreateLink = 'https:' + dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'PropertyWebsiteCreateLink')
+		FROM Queue_EmailNotification a
+		WHERE a.IdNotificationType = @IdNotificationType
+			AND a.ProcessStatus = (
+				SELECT IdEmailProcessStatus
+				FROM Configuration_EmailProcessStatus
+				WHERE [NAME] = 'ReadyToProcess'
+				)
+			 AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE (IdAppuser = a.IdAppuser OR IdAgent = dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'IdAgent')) AND IdNotificationType = a.IdNotificationType)
+
+		UPDATE a
+		SET a.ProcessStatus = 2
+		FROM Queue_EmailNotification a
+		INNER JOIN @NotificationType_66 b ON a.IdNotificationEmail = b.IdNotificationEmail
+
+		SELECT *
+		FROM @NotificationType_66
+	END
+
 END
 GO
+
 GRANT EXEC
 	ON [dbo].usp_Utility_ProcessNotificationEmail
 	TO [crm]
