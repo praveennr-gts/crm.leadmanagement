@@ -1,0 +1,33 @@
+IF OBJECT_ID(N'FileShare', N'U') IS NULL
+BEGIN
+	CREATE TABLE FileShare (
+		Id INT IDENTITY(1, 1) PRIMARY KEY NOT NULL
+		,IdAppUserContext INT NOT NULL
+		,IdFile INT NOT NULL
+		,IdRegion INT
+		,IdAccount INT
+		,IdRole INT
+		)
+END
+GO
+
+IF OBJECT_ID(N'File_Public_Users', N'U') IS NULL
+BEGIN
+	CREATE TABLE File_Public_Users (
+		IdFile INT NOT NULL
+		,IdAppuser INT NOT NULL
+		)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'File_public'
+			AND COLUMN_NAME = 'IsShared'
+		)
+BEGIN
+	ALTER TABLE File_public ADD IsShared BIT DEFAULT(0)
+END
+GO
+
