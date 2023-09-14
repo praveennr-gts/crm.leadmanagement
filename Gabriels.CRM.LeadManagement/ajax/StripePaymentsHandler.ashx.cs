@@ -55,57 +55,86 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			{
 				case CreatePropertyWebsiteCheckoutSession:
 				{
-					var subscriptionPlanType = ActionParameters.GetInt("subscriptionPlanType");
+					var subscriptionPlanType = ActionParameters.GetIntOrNull("subscriptionPlanType") ?? (int)SubscriptionPlanType.Annual;
 					var addCustomDomain = ActionParameters.GetIntOrNull("domainType") == (int)DomainType.CustomDomain;
 					var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false;
 					var idListing = ActionParameters.GetString("idListing") ?? string.Empty;
 					var callbackPage = ActionParameters.GetString("callbackPage") ?? string.Empty;
+
+					// if isUpdate is true update, else create
 					var isUpdate = ActionParameters.GetBoolOrNull("isUpdate") ?? false;
 
+					// if isPropertyWebsite is IsNullOrWhiteSpace property website, else agent website
+					var isPropertyWebsite = !string.IsNullOrWhiteSpace(idListing);
+
+					// Property website redirectURL
 					var redirectURL = !string.IsNullOrEmpty(callbackPage) && callbackPage == ViewName.Dashboard
 						? $"https://{hostUrl}/DashboardPage"
 						: $"https://{hostUrl}/ListingDetailPage/{idListing}";
 
-					var propertyWebsitePayment = new StripePayment();
-					var lineItems = new List<SessionLineItemOptions>();
+                    // if isPropertyWebsite is true, property website redirectURL otherwise agent website redirectURL
+                    redirectURL = isPropertyWebsite ? redirectURL  : $"https://{hostUrl}/DashboardPage";                    
 
 					// a subscription plan is upgrade, if current plan is Monthly and the chosen plan is Annual.
 					// otherwise no upgrade, if current and chosen plan is same and no current plan.
 					var isUpgradePlan = await ConfigurationBL.CheckSubscriptionPlanAsUpgradeAsync(subscriptionPlanType,
 						currentUser.IdAppUser, idListing);
 
-					// If create property website Annual or Monthly
-					// or if upgrade monthly to Annual.
-					if (!isUpdate || isUpgradePlan)
-					{
-						var isMonthlySub = subscriptionPlanType == (int)SubscriptionPlanType.Monthly;
-						propertyWebsitePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(isMonthlySub
-							? PaymentType.MonthlyPropertyWebsite
-							: PaymentType.AnnualPropertyWebsite);
+					var stripePayment = new StripePayment();
+					var lineItems = new List<SessionLineItemOptions>();
+					var isMonthlySub = subscriptionPlanType == (int)SubscriptionPlanType.Monthly;
 
-						lineItems.Add(new SessionLineItemOptions
-						{
-							PriceData = new SessionLineItemPriceDataOptions
+					// If create property/agent website Annual or Monthly
+					// or if upgrade monthly to Annual. //////////////////////////////////
+					if (!isUpdate || isUpgradePlan)
+					{						
+						stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(isMonthlySub
+							? isPropertyWebsite ? PaymentType.MonthlyPropertyWebsite : PaymentType.AgentWebsite
+							: isPropertyWebsite ? PaymentType.AnnualPropertyWebsite : PaymentType.AnnualAgentWebsite);
+
+						if (isMonthlySub) // Monthly plan
+                        {
+							lineItems.Add(new SessionLineItemOptions
 							{
-								UnitAmount = propertyWebsitePayment.Cost * 100,
-								Currency = USDCurrency,
-								ProductData = new SessionLineItemPriceDataProductDataOptions
+								PriceData = new SessionLineItemPriceDataOptions
 								{
-									Name = (!string.IsNullOrWhiteSpace(propertyWebsitePayment.DisplayName)
-										? propertyWebsitePayment.DisplayName
-										: isMonthlySub
-											? "Monthly Property Website"
-											: "Annual Property Website") + " " + idListing,
-									Images = new List<string> { settings.StripeImageUrl }
+									UnitAmount = stripePayment.Cost * 100,
+									Currency = USDCurrency,
+									ProductData = new SessionLineItemPriceDataProductDataOptions
+									{
+										Name = (!string.IsNullOrWhiteSpace(stripePayment.DisplayName)
+											? stripePayment.DisplayName
+											: "Monthly Property Website") + " " + idListing,
+										Images = new List<string> { settings.StripeImageUrl }
+									},
+									Recurring = new SessionLineItemPriceDataRecurringOptions
+									{
+										Interval = "month",
+										IntervalCount = 1
+									}
 								},
-								Recurring = new SessionLineItemPriceDataRecurringOptions
+								Quantity = 1
+							});
+						}
+						else // Annual plan
+						{
+							lineItems.Add(new SessionLineItemOptions
+							{
+								PriceData = new SessionLineItemPriceDataOptions
 								{
-									Interval = isMonthlySub ? "month" : "year",
-									IntervalCount = 1
-								}
-							},
-							Quantity = 1
-						});
+									UnitAmount = stripePayment.Cost * 100,
+									Currency = USDCurrency,
+									ProductData = new SessionLineItemPriceDataProductDataOptions
+									{
+										Name = (!string.IsNullOrWhiteSpace(stripePayment.DisplayName)
+											? stripePayment.DisplayName
+											: "Annual Property Website") + " " + idListing,
+										Images = new List<string> { settings.StripeImageUrl }
+									}									
+								},
+								Quantity = 1
+							});
+						}						
 					}
 
 					// A custom domain add for purchase, if user chooses custom domain and it's not purchased yet.
@@ -136,19 +165,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						CancelUrl = $"{redirectURL}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}"
 					};
 
-					if (!isUpdate)
-					{
-						// TODO: check if annual plan goes to stripe as a subscription. It should go as one time payment
-						options.Mode = StripeSessionModeSubscription;
-						options.SubscriptionData = new SessionSubscriptionDataOptions
-						{
-							TrialPeriodDays = propertyWebsitePayment.TrialPeriodDays
-						};
-					}
-					else
-					{
-						options.Mode = isUpgradePlan ? StripeSessionModeSubscription : StripeSessionModePayment;
-					}
+					
+					options.Mode = (!isUpdate && isMonthlySub) ? StripeSessionModeSubscription : StripeSessionModePayment;
+					
 
 					var stripeSession = await sessionService.CreateAsync(options);
 
@@ -158,7 +177,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					if (!isUpdate || isUpgradePlan)
 					{
 						await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
-							propertyWebsitePayment.IdPaymentType, idListing, stripeSession.Id);
+                            stripePayment.IdPaymentType, isPropertyWebsite ? idListing : null, stripeSession.Id);
 					}
 
 					//To add customDomain payment in Payments_Logs table, if user chooses custom domain and it's not purchased yet.
@@ -167,7 +186,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						    (int)PaymentType.CustomDomain, currentUser.IdAppUser, idListing))
 					{
 						await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
-							(int)PaymentType.CustomDomain, idListing, stripeSession.Id);
+							(int)PaymentType.CustomDomain, isPropertyWebsite ? idListing : null, stripeSession.Id);
 					}
 
 					//To add SSLCertificate payment in Payments_Logs table, if user chooses SSLCertificate and it's not purchased yet.
@@ -176,7 +195,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						    (int)PaymentType.SSLCertificate, currentUser.IdAppUser, idListing))
 					{
 						await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
-							(int)PaymentType.SSLCertificate, idListing, stripeSession.Id);
+							(int)PaymentType.SSLCertificate, isPropertyWebsite ? idListing : null, stripeSession.Id);
 					}
 
 					return new ProcessActionResult
@@ -293,12 +312,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 						var isSubscription = !string.IsNullOrWhiteSpace(stripeSession.Mode) &&
 						                     stripeSession.Mode == StripeSessionModeSubscription;
-						var subscriptionEndDate = await GetSubscriptionEndDate(isSubscription, stripeSession);
 
-						if (paymentLog.IdPaymentType == (int)PaymentType.AnnualPropertyWebsite)
-						{
-							subscriptionEndDate = await EndSubscriptionAfterOneYear(isSubscription, stripeSession);
-						}
+						var subscriptionEndDate = await GetSubscriptionEndDate(isSubscription, stripeSession);						
 
 						await ConfigurationBL.UpdatePaymentLogEntryAsync(sessionId,
 							stripeSession.PaymentIntent?.Invoice?.Id,
