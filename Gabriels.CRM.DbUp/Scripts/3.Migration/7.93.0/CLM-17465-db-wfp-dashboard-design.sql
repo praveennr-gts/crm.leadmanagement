@@ -43,8 +43,19 @@ SET Configuration = dbo.fn_UpdateConfiguration(Configuration, 'dataTablePagingTy
 WHERE IdAccountGroup = 756
 GO
 
+UPDATE Configuration_Feature 
+SET Configuration = dbo.fn_UpdateConfiguration(Configuration, 'enableAgentWebsiteManagement', 'true') 
+WHERE IdAccountGroup = 756
+GO
+
+UPDATE Configuration_Feature 
+SET Configuration = dbo.fn_UpdateConfiguration(Configuration, 'enablePropertyWebsitePayment', 'true') 
+WHERE IdAccountGroup = 756
+GO
+
 UPDATE Configuration_Website_Settings
 SET ThemeName = 'wfp'
+	,LogoUrl = 'https://s3.amazonaws.com/gabriels-velocity.xcelerate-us/logos/bright/wfp-new-logo.svg'
 WHERE IdAccountGroup = 756
 GO
 
@@ -77,4 +88,39 @@ BEGIN
 END
 GO
 
+INSERT INTO dbo.[RolePermissions] (
+	IdRole
+	,IdPermission
+	)
+SELECT R.IdRole
+	,P.IdPermission
+FROM dbo.Roles R
+INNER JOIN dbo.[Permissions] P ON P.[Key] IN (
+		'website-design-studio'
+		)
+LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
+	AND P.IdPermission = RP.IdPermission
+WHERE R.IdWebsite = 756
+	AND RP.IdRole IS NULL
+GO
+
+INSERT INTO dbo.[RolePermissions] (
+	IdRole
+	,IdPermission
+	)
+SELECT R.IdRole
+	,P.IdPermission
+FROM dbo.Roles R
+INNER JOIN dbo.[Permissions] P ON P.[Key] IN (
+		'agent-products'
+		)
+LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
+	AND P.IdPermission = RP.IdPermission
+WHERE R.IdWebsite = 756
+	AND RP.IdRole IS NULL
+GO
+
+UPDATE CustomWidget_Configuration SET WidgetConfiguration='{ "sections": [ { "type": "banner", "section": "Full Banner", "position": "left", "links": [  { "imageUrl": "https://s3.amazonaws.com/gabriels-velocity.xcelerate-us/assets/Homes.NYC/dashboard-banner.jpeg", "url": "" }] } ] }'
+WHERE IdAccountGroup = 756
+GO
 
