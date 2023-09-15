@@ -83,7 +83,7 @@ BEGIN
 		WHERE StripeSessionId = @StripeSessionId
 		AND ISNULL(SubscriptionEndDate,'') = ''
 		AND ISNULL(@SubscriptionEndDate,'') = ''
-		AND IdPaymentType IN (6,7,8,9)
+		AND IdPaymentType IN (7,8)
       
 		IF EXISTS (
 				SELECT TOP 1 1
