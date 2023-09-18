@@ -19,13 +19,13 @@ BEGIN
 		,@MonthlyExists BIT = 0
 		,@AnnualExists BIT = 0
 		,@SubscriptionEndDateForUpgrade DATETIME
-
-	SELECT @StripeSessionId = SubscriptionId
+	
+		SELECT @StripeSessionId = SubscriptionId
 		,@IdListing = IdListing
 		,@IdPaymentType = IdPaymentType
 		,@IdAppuser = IdAppuser
-	FROM Payments_Logs
-	WHERE SubscriptionId = @SubscriptionId
+		FROM Payments_Logs
+		WHERE SubscriptionId = @SubscriptionId						
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -77,7 +77,7 @@ BEGIN
 	IF @IdPaymentType IN (
 			5
 			,6
-			)
+			) 
 	BEGIN
 		UPDATE Listing_PropertyWebsite
 		SET DateExpired = @SubscriptionEndDate
@@ -91,6 +91,7 @@ BEGIN
 		SET DateExpired = @SubscriptionEndDateForUpgrade
 		WHERE IdListing = @IdListing
 	END
+
 END
 GO
 
