@@ -120,7 +120,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		Task<int> UpdateSubscriptionEndDateAsync(string subscriptionId, string paymentStatus, DateTime subscriptionEndDate);
 
-        Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate, string idListing = null);
+        Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate);
 
 		Task<int> MarkUncollectibleSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate);
 

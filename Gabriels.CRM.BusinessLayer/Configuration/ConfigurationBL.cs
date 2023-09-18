@@ -511,9 +511,9 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
             return await _configurationDAL.UpdateSubscriptionEndDateAsync(subscriptionId, paymentStatus, subscriptionEndDate);
         }
 
-        public async Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate, string idListing)
+        public async Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate)
 		{
-			return await _configurationDAL.CancelSubscriptionAsync(subscriptionId, subscriptionEndDate, idListing);
+			return await _configurationDAL.CancelSubscriptionAsync(subscriptionId, subscriptionEndDate);
 		}
 
 		public async Task<int> MarkUncollectibleSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate)
