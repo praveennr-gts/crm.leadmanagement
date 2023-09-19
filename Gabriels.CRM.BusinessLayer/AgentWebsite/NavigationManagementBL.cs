@@ -7,9 +7,7 @@ using Gabriels.CRM.Common.Serialization;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
-using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using Press = Gabriels.CRM.BusinessLayer.Entities.AgentWebsite.Press;
 using Testimonial = Gabriels.CRM.BusinessLayer.Entities.AgentWebsite.Testimonial;
@@ -150,10 +148,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		public async Task<bool> SaveAllCustomPagesAsync(int idAppUser, List<CustomPage> customPages)
 		{
-			foreach (var page in customPages.Where(page => page != null))
-			{
-				page.LastUpdated = DateTime.Now;
-			}
 			var customPagesInfo = Mapper.Map<List<CustomPageInfo>>(customPages);
 			return await _navigationManagementDAL.SaveAllCustomPagesAsync(idAppUser, customPagesInfo) > 0;
 		}
