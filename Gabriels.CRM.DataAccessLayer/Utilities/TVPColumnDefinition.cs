@@ -247,7 +247,8 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(SlideInfo.VideoUrl),
 			nameof(SlideInfo.Active),
 			nameof(SlideInfo.Type),
-			nameof(SlideInfo.OrderNo)
+			nameof(SlideInfo.OrderNo),
+			nameof(SlideInfo.Location)
 		};
 
 		public static List<string> Section { get; } = new List<string>
