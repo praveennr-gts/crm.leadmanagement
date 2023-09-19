@@ -126,6 +126,13 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			// compare user's current Service Areas with the nodes of type service areas
 			foreach (var navLink in navigationLinks.Where(nl => nl.name == "SALES" || nl.name == "RENTALS"))
 			{
+				// get only SALES and RENTALS' children of "location" type
+				foreach (var nonServiceAreaChildrenNode in navLink.childs.Where(nlc => nlc.type == "location"))
+				{
+					nonServiceAreaChildrenNode.seopath = CleanupPrefixesForNonServiceAreaLinks(
+						nonServiceAreaChildrenNode.seopath);
+				}
+
 				// get only SALES and RENTALS' children of "location" type that are non-Service Area nodes
 				foreach (var nonServiceAreaChildrenNode in navLink.childs.Where(nlc =>
 					         nlc.type == "location" && (!nlc.IsServiceArea || nlc.ServiceAreaNumber == 0)))
@@ -134,7 +141,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 					{
 						case "SALES":
 						{
-							if (!nonServiceAreaChildrenNode.seopath.Contains("sales/"))
+							if (!nonServiceAreaChildrenNode.seopath.StartsWith("sales/"))
 							{
 								nonServiceAreaChildrenNode.seopath = $"sales/{nonServiceAreaChildrenNode.seopath}";
 								nonServiceAreaChildrenNode.url = $"sales/{nonServiceAreaChildrenNode.url}";
@@ -144,7 +151,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 						}
 						case "RENTALS":
 						{
-							if (!nonServiceAreaChildrenNode.seopath.Contains("rentals/"))
+							if (!nonServiceAreaChildrenNode.seopath.StartsWith("rentals/"))
 							{
 								nonServiceAreaChildrenNode.seopath = $"rentals/{nonServiceAreaChildrenNode.seopath}";
 								nonServiceAreaChildrenNode.url = $"rentals/{nonServiceAreaChildrenNode.url}";
@@ -156,5 +163,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				}
 			}
 		}
+
+		private static string CleanupPrefixesForNonServiceAreaLinks(string seoPath)
+			=> seoPath.Replace("sales/", string.Empty).Replace("rentals/", string.Empty);
 	}
 }
