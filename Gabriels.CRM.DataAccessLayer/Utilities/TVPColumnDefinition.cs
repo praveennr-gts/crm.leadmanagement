@@ -247,7 +247,8 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(SlideInfo.VideoUrl),
 			nameof(SlideInfo.Active),
 			nameof(SlideInfo.Type),
-			nameof(SlideInfo.OrderNo)
+			nameof(SlideInfo.OrderNo),
+			nameof(SlideInfo.Location)
 		};
 
 		public static List<string> Section { get; } = new List<string>
@@ -287,7 +288,8 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(CustomPageInfo.Title),
 			nameof(CustomPageInfo.Text),
 			nameof(CustomPageInfo.Enabled),
-			nameof(CustomPageInfo.Id)
+			nameof(CustomPageInfo.Id),
+			nameof(CustomPageInfo.LastUpdated)
 		};
 
 		public static List<string> EnterListingsAgents { get; } = new List<string>

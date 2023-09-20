@@ -6,8 +6,11 @@ using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Files;
+using Gabriels.CRM.BusinessLayer.Entities.Sharing;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using Gabriels.CRM.DataAccessLayer.Entities.Sharing;
 using Gabriels.CRM.DataAccessLayerContracts.Files;
 
 namespace Gabriels.CRM.BusinessLayer.Files
@@ -163,6 +166,35 @@ namespace Gabriels.CRM.BusinessLayer.Files
 				AllowDelete = false,
 				Tag = "template_studio"
 			};
+		}
+
+		public async Task<ShareOption> GetFileShareOptionAsync(int idAppUser, int idFile)
+		{
+			var result = await _filesDAL.GetFileShareOptionAsync(
+				_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext,
+				idFile);
+
+			return Mapper.Map<ShareOption>(result);
+		}
+
+		public async Task<IEnumerable<SharingRule>> GetFileSharingRulesAsync(int idFile)
+		{
+			var result = await _filesDAL.GetFileSharingRulesAsync(
+				_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext,
+				idFile);
+
+			return Mapper.Map<IEnumerable<SharingRule>>(result);
+		}
+
+		public async Task<int> SaveFileShareOptionAsync(int idFile, bool isShared,
+			IEnumerable<IntValue> sharedIdAppUsers, IEnumerable<SharingRule> sharingRules)
+		{
+			return await _filesDAL.SaveFileShareOptionAsync(
+				_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext,
+				idFile,
+				isShared,
+				Mapper.Map<IEnumerable<IntValueInfo>>(sharedIdAppUsers),
+				Mapper.Map<IEnumerable<SharingRuleInfo>>(sharingRules));
 		}
 	}
 }

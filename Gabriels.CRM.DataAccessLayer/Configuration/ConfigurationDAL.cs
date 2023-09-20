@@ -314,8 +314,8 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		{
 			return await ExecuteAsync("usp_CRM_CancelSubscription", new
 			{
-				SubscriptionId = subscriptionId,
-				PaymentStatus = "canceled",
+				SubscriptionId = subscriptionId,                
+                PaymentStatus = "canceled",
 				SubscriptionEndDate = subscriptionEndDate
 			});
 		}

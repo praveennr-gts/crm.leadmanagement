@@ -1,0 +1,36 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetFileShare] @IdAppUserContext INT
+	,@IdFile INT
+AS
+BEGIN
+	DECLARE @IdAccountGroup INT
+
+	SELECT @IdAccountGroup = IdAccountGroup
+	FROM AppUser_Contexts
+	WHERE IdAppUserContext = @IdAppUserContext
+
+	SELECT Id
+		,A.IdRegion
+		,B.RegionName
+		,A.IdAccount
+		,'Office' + ISNULL(' - ' + C.AccountAddress1 + ', ' + C.AccountAddressCity, '') AS [AccountName]
+		,A.IdRole
+		,D.RoleName
+	FROM FileShare A WITH (NOLOCK)
+	LEFT JOIN Regions B WITH (NOLOCK) ON A.IdRegion = B.IdRegion
+	LEFT JOIN Cache_Accounts_LocationInfo C WITH (NOLOCK) ON A.IdAccount = C.IdAccount
+		AND C.IdAccountGroup = @IdAccountGroup
+	LEFT JOIN Roles D WITH (NOLOCK) ON A.IdRole = D.IdRole
+	WHERE IdAppUserContext = @IdAppUserContext
+		AND IdFile = @IdFile
+END
+GO
+
+GRANT EXEC
+	ON [dbo].usp_CRM_GetFileShare
+	TO [crm]
