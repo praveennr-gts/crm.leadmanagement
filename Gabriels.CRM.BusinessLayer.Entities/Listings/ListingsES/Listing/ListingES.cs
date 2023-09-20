@@ -277,5 +277,7 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 		public string SellerName { get; set; }
 
 		public bool? IsPropertyWebsiteAvailable { get; set; }
-	}
+
+		public string BuildingName { get; set; }
+    }
 }

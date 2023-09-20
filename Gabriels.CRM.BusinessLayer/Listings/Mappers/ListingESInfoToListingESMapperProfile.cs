@@ -847,7 +847,11 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					src.BuildingOrCommunity != null && !string.IsNullOrEmpty(src.BuildingOrCommunity.UnitId)
 						? src.BuildingOrCommunity.UnitId
 						: string.Empty))
-				.ForMember(dst => dst.VideoEmbedCode, map => map.MapFrom(src =>
+                .ForMember(dst => dst.BuildingName, map => map.MapFrom(src =>
+                    src.BuildingOrCommunity != null && !string.IsNullOrEmpty(src.BuildingOrCommunity.Name.Value)
+                        ? src.BuildingOrCommunity.Name.Value
+                        : string.Empty))
+                .ForMember(dst => dst.VideoEmbedCode, map => map.MapFrom(src =>
 					src.Media != null && !string.IsNullOrEmpty(src.Media.VideoEmbedCode)
 						? src.Media.VideoEmbedCode
 						: string.Empty))
