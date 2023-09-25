@@ -53,6 +53,10 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			foreach (var link in serviceAreaLinks.Where(nl => nl.type == "location" && nl.IsServiceArea))
 			{
 				var newChildLink = new SubMenuLinks(link);
+				
+				newChildLink.seopath = CleanupPrefixesForNonServiceAreaLinks(newChildLink.seopath);
+				newChildLink.url = CleanupPrefixesForNonServiceAreaLinks(newChildLink.url);
+
 				switch (parentName)
 				{
 					case "SALES":
@@ -126,17 +130,13 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			// compare user's current Service Areas with the nodes of type service areas
 			foreach (var navLink in navigationLinks.Where(nl => nl.name == "SALES" || nl.name == "RENTALS"))
 			{
-				// get only SALES and RENTALS' children of "location" type
-				foreach (var nonServiceAreaChildrenNode in navLink.childs.Where(nlc => nlc.type == "location"))
-				{
-					nonServiceAreaChildrenNode.seopath = CleanupPrefixesForNonServiceAreaLinks(
-						nonServiceAreaChildrenNode.seopath);
-				}
-
 				// get only SALES and RENTALS' children of "location" type that are non-Service Area nodes
 				foreach (var nonServiceAreaChildrenNode in navLink.childs.Where(nlc =>
 					         nlc.type == "location" && (!nlc.IsServiceArea || nlc.ServiceAreaNumber == 0)))
 				{
+					nonServiceAreaChildrenNode.seopath = CleanupPrefixesForNonServiceAreaLinks(nonServiceAreaChildrenNode.seopath);
+					nonServiceAreaChildrenNode.url = CleanupPrefixesForNonServiceAreaLinks(nonServiceAreaChildrenNode.url);
+
 					switch (navLink.name)
 					{
 						case "SALES":
@@ -164,7 +164,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			}
 		}
 
-		private static string CleanupPrefixesForNonServiceAreaLinks(string seoPath)
-			=> seoPath.Replace("sales/", string.Empty).Replace("rentals/", string.Empty);
+		private static string CleanupPrefixesForNonServiceAreaLinks(string link)
+			=> link.Replace("sales/", string.Empty).Replace("rentals/", string.Empty);
 	}
 }
