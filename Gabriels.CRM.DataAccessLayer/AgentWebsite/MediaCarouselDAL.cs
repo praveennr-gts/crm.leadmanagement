@@ -105,7 +105,8 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				slideInfo.ImageUrl,
 				slideInfo.VideoUrl,
 				slideInfo.Type,
-				slideInfo.OrderNo
+				slideInfo.OrderNo, 
+				slideInfo.Location
 			});
 
 		public async Task<int> SetImageSlideSettingsAsync(int idAppUser, int? idSlide, string title, string clickThroughLink, string imageUrl, int orderNo) 
