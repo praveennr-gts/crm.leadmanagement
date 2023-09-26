@@ -10,23 +10,28 @@ CREATE
 ALTER PROCEDURE [dbo].[usp_Listing_GetPropertyWebsiteTheme] @IdWebsite INT
 AS
 BEGIN
-	/*
-10 - Xcelerate Theme #A (e.g. List SIR)
-20 - Xcelerate Theme #B (e.g. Warren Lewis, BHHS Results, BHHS NJ)
-100 - Decker Bullock Custom
-110 - Kuper SIR Custom
-120 - BHHS NJ Custom
-*/
-
-	Select IdPropertyWebsiteTheme,
-	CASE WHEN (ISNULL(b.ThemeName,'') = '' OR b.ThemeName IS NULL) THEN a.[Name] ELSE b.ThemeName END as ThemeName,
-	a.[PreviewURL], a.[PreviewThumbnail]
-	From PropertyWebsite_Themes a
-	LEFT JOIN Configuration_PropertyWebsites_Themes b
-	ON a.ThemeId = b.IdPropertyWebsiteTheme
-	Where IdWebsite=@IdWebsite
+	SELECT IdPropertyWebsiteTheme
+		,CASE 
+			WHEN (
+					ISNULL(b.ThemeName, '') = ''
+					OR b.ThemeName IS NULL
+					)
+				THEN a.[Name]
+			ELSE b.ThemeName
+			END AS ThemeName
+		,a.[PreviewURL]
+		,CASE 
+			WHEN (
+					ISNULL(b.PreviewThumbnail, '') = ''
+					OR b.PreviewThumbnail IS NULL
+					)
+				THEN a.[PreviewThumbnail]
+			ELSE b.PreviewThumbnail
+			END AS [PreviewThumbnail]
+	FROM PropertyWebsite_Themes a
+	LEFT JOIN Configuration_PropertyWebsites_Themes b ON a.ThemeId = b.IdPropertyWebsiteTheme
+	WHERE IdWebsite = @IdWebsite
 	ORDER BY ThemeName
-
 END
 GO
 
