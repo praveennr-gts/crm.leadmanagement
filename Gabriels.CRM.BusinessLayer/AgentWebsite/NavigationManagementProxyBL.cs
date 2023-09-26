@@ -72,13 +72,16 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 					}
 
 					navLinkChild.IdRegion = childRegion.IdRegion;
-					navLinkChild.locationName = childRegion.SuggestFull?.Replace($", {childRegion.CountryAbbreviation}", "");
+					navLinkChild.locationName = childRegion.SuggestFull?.Replace($", {childRegion.CountryAbbreviation}", ""); 
+					
+					navLinkChild.seopath = CleanupPrefixesForNonServiceAreaLinks(navLinkChild.seopath);
+					navLinkChild.url = CleanupPrefixesForNonServiceAreaLinks(navLinkChild.url);
 
 					switch (navLink.name)
 					{
 						case "SALES":
 						{
-							if (!navLinkChild.seopath.Contains("sales/"))
+							if (!navLinkChild.seopath.StartsWith("sales/"))
 							{
 								navLinkChild.seopath = $"sales/{navLinkChild.seopath}";
 								navLinkChild.url = $"sales/{navLinkChild.url}";
@@ -88,7 +91,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 						}
 						case "RENTALS":
 						{
-							if (!navLinkChild.seopath.Contains("rentals/"))
+							if (!navLinkChild.seopath.StartsWith("rentals/"))
 							{
 								navLinkChild.seopath = $"rentals/{navLinkChild.seopath}";
 								navLinkChild.url = $"rentals/{navLinkChild.url}";
