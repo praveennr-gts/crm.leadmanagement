@@ -30,10 +30,11 @@ BEGIN
 		,p.InvoiceStatus = ISNULL(@InvoiceStatus, p.InvoiceStatus)
 		,p.SubscriptionId = CASE 
 			WHEN PaymentType IN (
-					'AgentWebsite'
+					'MonthlyAgentWebsite'
 					,'FullVelocity'
 					,'MonthlyPropertyWebsite'
 					,'AnnualPropertyWebsite'
+					,'AnnualAgentWebsite'
 					)
 				THEN ISNULL(@SubscriptionId, p.SubscriptionId)
 			ELSE NULL
@@ -43,10 +44,11 @@ BEGIN
 		,p.DateUpdated = GETDATE()
 		,p.SubscriptionEndDate = CASE 
 			WHEN PaymentType IN (
-					'AgentWebsite'
+					'MonthlyAgentWebsite'
 					,'FullVelocity'
 					,'MonthlyPropertyWebsite'
 					,'AnnualPropertyWebsite'
+					,'AnnualAgentWebsite'
 					)
 				THEN ISNULL(@SubscriptionEndDate, p.SubscriptionEndDate)
 			ELSE NULL
@@ -66,7 +68,7 @@ BEGIN
 		FROM Payments_Logs a
 		INNER JOIN Configuration_PaymentTypes b ON a.IdPaymentType = b.IdPaymentType
 		WHERE StripeSessionId = @StripeSessionId
-		AND b.PaymentType NOT IN ('CustomDomain','SSLCertificate')				
+		AND b.PaymentType NOT IN ('AgentWebsiteCustomDomain','SSLCertificate','PropertyWebsiteCustomDomain')				
 
 		UPDATE PropertyWebsiteRequest
 		SET ProcessStatus = 0
@@ -82,8 +84,7 @@ BEGIN
 		SET SubscriptionEndDate = DATEADD(YY,1,Datecreated)
 		WHERE StripeSessionId = @StripeSessionId
 		AND ISNULL(SubscriptionEndDate,'') = ''
-		AND ISNULL(@SubscriptionEndDate,'') = ''
-		AND IdPaymentType IN (7,8)
+		AND IdPaymentType IN (7,8,10)
       
 		IF EXISTS (
 				SELECT TOP 1 1
@@ -131,7 +132,7 @@ BEGIN
 		WHERE IdAppUser = @IdAppUser
 			AND IsDefault = 1		
 
-		IF @IdPaymentType = 2
+		IF @IdPaymentType IN (2,9)
 		BEGIN
 			SELECT @IdNotificationType = IdNotificationType
 			FROM NotificationType

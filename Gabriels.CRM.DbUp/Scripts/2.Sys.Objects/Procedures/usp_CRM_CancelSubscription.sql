@@ -18,6 +18,8 @@ BEGIN
 		,@IdAppuser INT
 		,@MonthlyExists BIT = 0
 		,@AnnualExists BIT = 0
+		,@AgentWebsiteMonthlyExists BIT = 0
+		,@AgentWebsiteAnnualExists BIT = 0
 		,@SubscriptionEndDateForUpgrade DATETIME
 	
 		SELECT @StripeSessionId = SubscriptionId
@@ -55,6 +57,32 @@ BEGIN
 		SET @AnnualExists = 1
 	END
 
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Payments_Logs A
+			INNER JOIN Configuration_PaymentTypes B ON A.IdPaymentType = B.IdPaymentType
+			WHERE A.IdAppUser = @IdAppuser
+				AND B.PaymentType = 'MonthlyAgentWebsite'
+				AND A.PaymentStatus = 'paid'
+				AND A.SubscriptionEndDate > Getdate()
+			)
+	BEGIN
+		SET @AgentWebsiteMonthlyExists = 1
+	END
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Payments_Logs A
+			INNER JOIN Configuration_PaymentTypes B ON A.IdPaymentType = B.IdPaymentType
+			WHERE A.IdAppUser = @IdAppuser
+				AND B.PaymentType = 'AnnualAgentWebsite'
+				AND A.PaymentStatus = 'paid'
+				AND A.SubscriptionEndDate > Getdate()
+			)
+	BEGIN
+		SET @AgentWebsiteAnnualExists = 1
+	END
+
 	IF @MonthlyExists = 1
 		AND @AnnualExists = 1
 	BEGIN
@@ -90,6 +118,42 @@ BEGIN
 		UPDATE Listing_PropertyWebsite
 		SET DateExpired = @SubscriptionEndDateForUpgrade
 		WHERE IdListing = @IdListing
+	END
+	ELSE
+	BEGIN
+		IF @IdPaymentType IN (
+			5
+			,6
+			) 
+		BEGIN
+			UPDATE Payments_Logs
+			SET PaymentStatus = ISNULL(@PaymentStatus, PaymentStatus)
+			,DateUpdated = GETDATE()
+			,SubscriptionEndDate = ISNULL(@SubscriptionEndDate, SubscriptionEndDate)
+			WHERE PaymentStatus = 'paid' 
+				  AND IdAppUser = @IdAppuser
+				  AND IdPaymentType IN (8,10)
+				  AND SubscriptionEndDate > Getdate()
+		END
+
+	END
+
+	IF (@AgentWebsiteMonthlyExists = 0 AND @AgentWebsiteAnnualExists = 0 ) OR (@AgentWebsiteMonthlyExists = 0 AND @AgentWebsiteAnnualExists = 1 ) OR (@AgentWebsiteMonthlyExists = 1 AND @AgentWebsiteAnnualExists = 0 )
+	BEGIN
+	IF @IdPaymentType IN (
+			2
+			,9
+			) 
+		BEGIN
+			UPDATE Payments_Logs
+			SET PaymentStatus = ISNULL(@PaymentStatus, PaymentStatus)
+			,DateUpdated = GETDATE()
+			,SubscriptionEndDate = ISNULL(@SubscriptionEndDate, SubscriptionEndDate)
+			WHERE PaymentStatus = 'paid' 
+				  AND IdAppUser = @IdAppuser
+				  AND IdPaymentType = 7
+				  AND SubscriptionEndDate > Getdate()
+		END
 	END
 
 END
