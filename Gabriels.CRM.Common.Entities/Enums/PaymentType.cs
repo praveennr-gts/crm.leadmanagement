@@ -3,8 +3,7 @@
 	public enum PaymentType
 	{
 		Free = 1,
-        MonthlyAgentWebsite = 2,
-		PropertyWebsite = 3,
+        MonthlyAgentWebsite = 2,		
 		FullVelocity = 4,
 		MonthlyPropertyWebsite = 5,
 		AnnualPropertyWebsite = 6,
