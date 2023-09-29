@@ -147,7 +147,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var redirectURL = $"https://{hostUrl}/AgentWebsitePage";
 
 					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
-						PaymentType.CustomDomain);
+						PaymentType.AgentWebsiteCustomDomain);
 
 					var lineItems = new List<SessionLineItemOptions>
 					{
@@ -161,7 +161,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								{
 									Name = !string.IsNullOrWhiteSpace(stripePayment.DisplayName)
 										? stripePayment.DisplayName
-										: "Custom Domain"
+										: "Agent Website CustomDomain"
                                 }
 							},
 							Quantity = 1
@@ -504,7 +504,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
             if (!isUpdate || isUpgradePlan)
             {
                 stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(isMonthlySub
-                    ? isPropertyWebsite ? PaymentType.MonthlyPropertyWebsite : PaymentType.AgentWebsite
+                    ? isPropertyWebsite ? PaymentType.MonthlyPropertyWebsite : PaymentType.MonthlyAgentWebsite
                     : isPropertyWebsite ? PaymentType.AnnualPropertyWebsite : PaymentType.AnnualAgentWebsite);
 
                 lineItems.Add(new SessionLineItemOptions
@@ -533,10 +533,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
             // A custom domain add for purchase, if user chooses custom domain and it's not purchased yet.
             if (addCustomDomain && !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
-                    isPropertyWebsite ? (int)PaymentType.PropertyWebsiteCustomDomain : (int)PaymentType.CustomDomain, idAppUser, idListing))
+                    isPropertyWebsite ? (int)PaymentType.PropertyWebsiteCustomDomain : (int)PaymentType.AgentWebsiteCustomDomain, idAppUser, idListing))
             {
                 var customDomainPayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
-                isPropertyWebsite ? PaymentType.PropertyWebsiteCustomDomain : PaymentType.CustomDomain);
+                isPropertyWebsite ? PaymentType.PropertyWebsiteCustomDomain : PaymentType.AgentWebsiteCustomDomain);
 
                 lineItems.Add(new SessionLineItemOptions
                 {
@@ -590,10 +590,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
             //To add customDomain payment in Payments_Logs table, if user chooses custom domain and it's not purchased yet.
             if (addCustomDomain &&
                 !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
-                    isPropertyWebsite ? (int)PaymentType.PropertyWebsiteCustomDomain : (int)PaymentType.CustomDomain, idAppUser, idListing))
+                    isPropertyWebsite ? (int)PaymentType.PropertyWebsiteCustomDomain : (int)PaymentType.AgentWebsiteCustomDomain, idAppUser, idListing))
             {
                 await ConfigurationBL.AddPaymentLogEntryAsync(idAppUser,
-                    isPropertyWebsite ? (int)PaymentType.PropertyWebsiteCustomDomain : (int)PaymentType.CustomDomain, idListing, stripeSession.Id);
+                    isPropertyWebsite ? (int)PaymentType.PropertyWebsiteCustomDomain : (int)PaymentType.AgentWebsiteCustomDomain, idListing, stripeSession.Id);
             }
 
             //To add SSLCertificate payment in Payments_Logs table, if user chooses SSLCertificate and it's not purchased yet.
@@ -637,7 +637,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
             {
                 case (int)PaymentType.FullVelocity:
                     return "<html><body><h1>Thank you for purchasing Velocity CRM!</h1></body></html>";
-                case (int)PaymentType.CustomDomain:
+                case (int)PaymentType.AgentWebsiteCustomDomain:
                 case (int)PaymentType.PropertyWebsiteCustomDomain:
                     return "<html><body><h1>Thank you for purchasing Custom Domain!</h1></body></html>";
                 case (int)PaymentType.SSLCertificate:
