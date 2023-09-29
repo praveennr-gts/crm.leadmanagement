@@ -10,5 +10,7 @@
 		AnnualPropertyWebsite = 6,
 		CustomDomain = 7,
 		SSLCertificate = 8,
-	}
+        AnnualAgentWebsite = 9,
+        PropertyWebsiteCustomDomain = 10
+    }
 }

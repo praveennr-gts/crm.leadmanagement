@@ -376,6 +376,7 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			return await QueryAsync<PhoneTypeInfo>("usp_Configuration_GetPhoneTypes");
 		}
 
+		[BypassCache]
         public async Task<bool> CheckPaymentAsPaidByPaymentTypeAsync(int idPaymentType, int idAppUser, string idListing)
         {
             return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CheckPaymentAsPaidByPaymentType", new 
@@ -396,6 +397,7 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			return QueryAsync<KeyValuePair<int, string>>("usp_Configuration_GetTaskPriority");
 		}
 
+        [BypassCache]
         public async Task<bool> CheckSubscriptionPlanAsUpgradeAsync(int subscriptionPlanType, int idAppUser, string idListing)
         {
             return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CheckSubscriptionPlanAsUpgrade", new

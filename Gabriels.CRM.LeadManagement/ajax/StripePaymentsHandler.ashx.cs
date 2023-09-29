@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.Configuration;
+using Gabriels.CRM.BusinessLayer.Entities.WebsiteSettings;
 using Gabriels.CRM.BusinessLayer.PropertyWebsite;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Entities.Enums;
@@ -16,10 +17,10 @@ using System.Web.SessionState;
 
 namespace Gabriels.CRM.LeadManagement.ajax
 {
-	/// <summary>
-	/// Summary description for StripePaymentsHandler
-	/// </summary>
-	public class StripePaymentsHandler : AjaxHandler, IReadOnlySessionState
+    /// <summary>
+    /// Summary description for StripePaymentsHandler
+    /// </summary>
+    public class StripePaymentsHandler : AjaxHandler, IReadOnlySessionState
 	{
 		private const string CreatePropertyWebsiteCheckoutSession = "CreatePropertyWebsiteCheckoutSession";
 		private const string CreateAgentWebsiteCheckoutSession = "CreateAgentWebsiteCheckoutSession";
@@ -56,153 +57,41 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			switch (action)
 			{
 				case CreatePropertyWebsiteCheckoutSession:
+                    {
+                        var subscriptionPlanType = ActionParameters.GetIntOrNull("subscriptionPlanType") ?? (int)SubscriptionPlanType.Annual;
+                        var addCustomDomain = ActionParameters.GetIntOrNull("domainType") == (int)DomainType.CustomDomain;
+                        var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false;
+                        var idListing = ActionParameters.GetString("idListing") ?? string.Empty;
+                        var callbackPage = ActionParameters.GetString("callbackPage") ?? string.Empty;
+
+                        // if isUpdate is true update, else create
+                        var isUpdate = ActionParameters.GetBoolOrNull("isUpdate") ?? false;
+
+                        Session stripeSession = await InitializeStripeSession(settings, sessionService, currentUser.IdAppUser,
+							hostUrl, subscriptionPlanType, addCustomDomain, addSSLCertificate, idListing, callbackPage, isUpdate);
+
+                        return new ProcessActionResult
+                        {
+                            Status = true,
+                            Data = new
+                            {
+                                sessionId = stripeSession.Id,
+                                stripeKey = stripePublishableApiKey
+                            }
+                        };
+                    }
+
+                case CreateAgentWebsiteCheckoutSession:
 				{
-					var subscriptionPlanType = ActionParameters.GetInt("subscriptionPlanType");
-					var addCustomDomain = ActionParameters.GetIntOrNull("domainType") == (int)DomainType.CustomDomain;
-					var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false;
-					var idListing = ActionParameters.GetString("idListing") ?? string.Empty;
-					var callbackPage = ActionParameters.GetString("callbackPage") ?? string.Empty;
-					var isUpdate = ActionParameters.GetBoolOrNull("isUpdate") ?? false;
+					var subscriptionPlanType = ActionParameters.GetIntOrNull("subscriptionPlanType") ?? (int)SubscriptionPlanType.Annual;
+                    var addCustomDomain = ActionParameters.GetIntOrNull("domainType") == (int)DomainType.CustomDomain;
+                    var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false; 
 
-					var redirectURL = !string.IsNullOrEmpty(callbackPage) && callbackPage == ViewName.Dashboard
-						? $"https://{hostUrl}/DashboardPage"
-						: $"https://{hostUrl}/ListingDetailPage/{idListing}";
+                    // if isUpdate is true update, else create
+                    var isUpdate = ActionParameters.GetBoolOrNull("isUpdate") ?? false;
 
-					var propertyWebsitePayment = new StripePayment();
-					var lineItems = new List<SessionLineItemOptions>();
-					var isMonthlySub = subscriptionPlanType == (int)SubscriptionPlanType.Monthly;
-
-					// a subscription plan is upgrade, if current plan is Monthly and the chosen plan is Annual.
-					// otherwise no upgrade, if current and chosen plan is same and no current plan.
-					var isUpgradePlan = await ConfigurationBL.CheckSubscriptionPlanAsUpgradeAsync(subscriptionPlanType,
-						currentUser.IdAppUser, idListing);
-
-					// If create property website Annual or Monthly
-					// or if upgrade monthly to Annual.
-					if (!isUpdate || isUpgradePlan)
-					{						
-						propertyWebsitePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(isMonthlySub
-							? PaymentType.MonthlyPropertyWebsite
-							: PaymentType.AnnualPropertyWebsite);
-						
-						lineItems.Add(new SessionLineItemOptions
-						{
-							PriceData = new SessionLineItemPriceDataOptions
-							{
-								UnitAmount = propertyWebsitePayment.Cost * 100,
-								Currency = USDCurrency,
-								ProductData = new SessionLineItemPriceDataProductDataOptions
-								{
-									Name = (!string.IsNullOrWhiteSpace(propertyWebsitePayment.DisplayName)
-										? propertyWebsitePayment.DisplayName
-											: isMonthlySub ? "Monthly Property Website"
-												: "Annual Property Website") + " " + idListing,
-									Images = new List<string> { settings.StripeImageUrl }
-								},
-								Recurring = new SessionLineItemPriceDataRecurringOptions
-								{
-									Interval = isMonthlySub ? "month" : "year",
-                                    IntervalCount = 1
-								}
-							},
-							Quantity = 1
-						});											
-					}
-
-					// A custom domain add for purchase, if user chooses custom domain and it's not purchased yet.
-					if (addCustomDomain && !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
-						    (int)PaymentType.CustomDomain, currentUser.IdAppUser, idListing))
-					{
-						lineItems.Add(new SessionLineItemOptions //Custom Domain
-						{
-							Price = settings.StripeCustomDomainPriceId, Quantity = 1
-						});
-					}
-
-					// A SSLCertificate add for purchase, if user chooses SSLCertificate and it's not purchased yet.
-					if (addSSLCertificate && !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
-						    (int)PaymentType.SSLCertificate, currentUser.IdAppUser, idListing))
-					{
-						lineItems.Add(new SessionLineItemOptions //SSL Certificate
-						{
-							Price = settings.StripeSSLCertificatePriceId, Quantity = 1
-						});
-					}
-
-					var options = new SessionCreateOptions
-					{
-						PaymentMethodTypes = new List<string> { CardPaymentMethodType },
-						LineItems = lineItems,
-						SuccessUrl = $"{redirectURL}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
-						CancelUrl = $"{redirectURL}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}"
-					};					
-					
-					options.Mode = (!isUpdate || isUpgradePlan) ? StripeSessionModeSubscription : StripeSessionModePayment;					
-
-					var stripeSession = await sessionService.CreateAsync(options);
-
-					// to add Annual or Monthly payment in Payments_Logs table,
-					// if create property website Annual or Monthly
-					// or if upgrade monthly to Annual
-					if (!isUpdate || isUpgradePlan)
-					{
-						await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
-							propertyWebsitePayment.IdPaymentType, idListing, stripeSession.Id);
-					}
-
-					//To add customDomain payment in Payments_Logs table, if user chooses custom domain and it's not purchased yet.
-					if (addCustomDomain &&
-					    !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
-						    (int)PaymentType.CustomDomain, currentUser.IdAppUser, idListing))
-					{
-						await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
-							(int)PaymentType.CustomDomain, idListing, stripeSession.Id);
-					}
-
-					//To add SSLCertificate payment in Payments_Logs table, if user chooses SSLCertificate and it's not purchased yet.
-					if (addSSLCertificate &&
-					    !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
-						    (int)PaymentType.SSLCertificate, currentUser.IdAppUser, idListing))
-					{
-						await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
-							(int)PaymentType.SSLCertificate, idListing, stripeSession.Id);
-					}
-
-					return new ProcessActionResult
-					{
-						Status = true,
-						Data = new
-						{
-							sessionId = stripeSession.Id,
-							stripeKey = stripePublishableApiKey
-						}
-					};
-				}
-
-				case CreateAgentWebsiteCheckoutSession:
-				{
-					var options = new SessionCreateOptions
-					{
-						PaymentMethodTypes = new List<string> { CardPaymentMethodType },
-						LineItems = new List<SessionLineItemOptions>
-						{
-							new SessionLineItemOptions
-							{
-								Price = settings.StripeSubscriptionAgentWebsitePriceId, Quantity = 1
-							}
-						},
-						Mode = StripeSessionModeSubscription,
-						SuccessUrl =
-							$"https://{hostUrl}/DashboardPage?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
-						CancelUrl =
-							$"https://{hostUrl}/DashboardPage?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}"
-					};
-
-					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
-						PaymentType.AgentWebsite);
-					var stripeSession = await sessionService.CreateAsync(options);
-					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, stripePayment.IdPaymentType,
-						null, stripeSession.Id);
+                    Session stripeSession = await InitializeStripeSession(settings, sessionService, currentUser.IdAppUser,
+							hostUrl, subscriptionPlanType, addCustomDomain, addSSLCertificate, null, null, isUpdate);
 
 					return new ProcessActionResult
 					{
@@ -273,7 +162,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 									Name = !string.IsNullOrWhiteSpace(stripePayment.DisplayName)
 										? stripePayment.DisplayName
 										: "Custom Domain"
-								}
+                                }
 							},
 							Quantity = 1
 						}
@@ -381,11 +270,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						var isSubscription = !string.IsNullOrWhiteSpace(stripeSession.Mode) &&
 						                     stripeSession.Mode == StripeSessionModeSubscription;
 						var subscriptionEndDate = await GetSubscriptionEndDate(isSubscription, stripeSession);
-							
-						if (paymentLog.IdPaymentType == (int)PaymentType.AnnualPropertyWebsite)
-						{
-							subscriptionEndDate = await EndSubscriptionAfterOneYear(isSubscription, stripeSession);
-						}
 
 						await ConfigurationBL.UpdatePaymentLogEntryAsync(sessionId,
 							stripeSession.PaymentIntent?.Invoice?.Id,
@@ -590,7 +474,141 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			}
 		}
 
-		private static async Task<DateTime?> GetSubscriptionEndDate(bool isSubscription, Session stripeSession)
+        private async Task<Session> InitializeStripeSession(SiteSettings settings, 
+			SessionService sessionService, int idAppUser, 
+			string hostUrl, int subscriptionPlanType, bool addCustomDomain, bool addSSLCertificate, 
+			string idListing, string callbackPage, bool isUpdate)
+        {
+            // if idListing is not IsNullOrWhiteSpace, it's a property website, else agent website
+            var isPropertyWebsite = !string.IsNullOrWhiteSpace(idListing);
+
+            // Property website redirectURL
+            var redirectURL = !string.IsNullOrEmpty(callbackPage) && callbackPage == ViewName.Dashboard
+                ? $"https://{hostUrl}/DashboardPage"
+                : $"https://{hostUrl}/ListingDetailPage/{idListing}";
+
+            // if isPropertyWebsite is true, property website redirectURL otherwise agent website redirectURL
+            redirectURL = isPropertyWebsite ? redirectURL : $"https://{hostUrl}/AgentWebsitePage";
+
+            var stripePayment = new StripePayment();
+            var lineItems = new List<SessionLineItemOptions>();
+            var isMonthlySub = subscriptionPlanType == (int)SubscriptionPlanType.Monthly;
+
+            // a subscription plan is upgrade, if current plan is Monthly and the chosen plan is Annual.
+            // otherwise no upgrade, if current and chosen plan is same and no current plan.
+            var isUpgradePlan = await ConfigurationBL.CheckSubscriptionPlanAsUpgradeAsync(subscriptionPlanType,
+                idAppUser, idListing);
+
+            // If create property website Annual or Monthly
+            // or if upgrade monthly to Annual.
+            if (!isUpdate || isUpgradePlan)
+            {
+                stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(isMonthlySub
+                    ? isPropertyWebsite ? PaymentType.MonthlyPropertyWebsite : PaymentType.AgentWebsite
+                    : isPropertyWebsite ? PaymentType.AnnualPropertyWebsite : PaymentType.AnnualAgentWebsite);
+
+                lineItems.Add(new SessionLineItemOptions
+                {
+                    PriceData = new SessionLineItemPriceDataOptions
+                    {
+                        UnitAmount = stripePayment.Cost * 100,
+                        Currency = USDCurrency,
+                        ProductData = new SessionLineItemPriceDataProductDataOptions
+                        {
+                            Name = (!string.IsNullOrWhiteSpace(stripePayment.DisplayName)
+                                ? stripePayment.DisplayName
+                                    : isMonthlySub ? isPropertyWebsite ? "Monthly Property Website" : "Monthly Agent Website"
+                                        : isPropertyWebsite ? "Annual Property Website" : "Annual Agent Website") + " " + idListing,
+                            Images = new List<string> { settings.StripeImageUrl }
+                        },
+                        Recurring = new SessionLineItemPriceDataRecurringOptions
+                        {
+                            Interval = isMonthlySub ? "month" : "year",
+                            IntervalCount = 1
+                        }
+                    },
+                    Quantity = 1
+                });
+            }
+
+            // A custom domain add for purchase, if user chooses custom domain and it's not purchased yet.
+            if (addCustomDomain && !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
+                    isPropertyWebsite ? (int)PaymentType.PropertyWebsiteCustomDomain : (int)PaymentType.CustomDomain, idAppUser, idListing))
+            {
+                var customDomainPayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
+                isPropertyWebsite ? PaymentType.PropertyWebsiteCustomDomain : PaymentType.CustomDomain);
+
+                lineItems.Add(new SessionLineItemOptions
+                {
+                    PriceData = new SessionLineItemPriceDataOptions
+                    {
+                        UnitAmount = customDomainPayment.Cost * 100,
+                        Currency = USDCurrency,
+                        ProductData = new SessionLineItemPriceDataProductDataOptions
+                        {
+                            Name = !string.IsNullOrWhiteSpace(customDomainPayment.DisplayName)
+                                ? customDomainPayment.DisplayName
+                                : isPropertyWebsite ? "Property Website CustomDomain" : "Agent Website CustomDomain"
+                        }
+                    },
+                    Quantity = 1
+                });
+            }
+
+            // A SSLCertificate add for purchase, if user chooses SSLCertificate and it's not purchased yet.
+            if (addSSLCertificate && !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
+                    (int)PaymentType.SSLCertificate, idAppUser, idListing))
+            {
+                lineItems.Add(new SessionLineItemOptions //SSL Certificate
+                {
+                    Price = settings.StripeSSLCertificatePriceId,
+                    Quantity = 1
+                });
+            }
+
+            var options = new SessionCreateOptions
+            {
+                PaymentMethodTypes = new List<string> { CardPaymentMethodType },
+                LineItems = lineItems,
+                SuccessUrl = $"{redirectURL}?status=successful-payment&session_id={{CHECKOUT_SESSION_ID}}",
+                CancelUrl = $"{redirectURL}?status=cancel-payment&session_id={{CHECKOUT_SESSION_ID}}"
+            };
+
+            options.Mode = (!isUpdate || isUpgradePlan) ? StripeSessionModeSubscription : StripeSessionModePayment;
+
+            var stripeSession = await sessionService.CreateAsync(options);
+
+            // to add Annual or Monthly payment in Payments_Logs table,
+            // if create property website Annual or Monthly
+            // or if upgrade monthly to Annual
+            if (!isUpdate || isUpgradePlan)
+            {
+                await ConfigurationBL.AddPaymentLogEntryAsync(idAppUser,
+                    stripePayment.IdPaymentType, idListing, stripeSession.Id);
+            }
+
+            //To add customDomain payment in Payments_Logs table, if user chooses custom domain and it's not purchased yet.
+            if (addCustomDomain &&
+                !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
+                    isPropertyWebsite ? (int)PaymentType.PropertyWebsiteCustomDomain : (int)PaymentType.CustomDomain, idAppUser, idListing))
+            {
+                await ConfigurationBL.AddPaymentLogEntryAsync(idAppUser,
+                    isPropertyWebsite ? (int)PaymentType.PropertyWebsiteCustomDomain : (int)PaymentType.CustomDomain, idListing, stripeSession.Id);
+            }
+
+            //To add SSLCertificate payment in Payments_Logs table, if user chooses SSLCertificate and it's not purchased yet.
+            if (addSSLCertificate &&
+                !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
+                    (int)PaymentType.SSLCertificate, idAppUser, idListing))
+            {
+                await ConfigurationBL.AddPaymentLogEntryAsync(idAppUser,
+                    (int)PaymentType.SSLCertificate, idListing, stripeSession.Id);
+            }
+
+            return stripeSession;
+        }
+
+        private static async Task<DateTime?> GetSubscriptionEndDate(bool isSubscription, Session stripeSession)
 		{
 			if (!isSubscription || string.IsNullOrWhiteSpace(stripeSession.SubscriptionId))
 			{
@@ -601,27 +619,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			var subscription = await subscriptionService.GetAsync(stripeSession.SubscriptionId);
 
 			return subscription?.CurrentPeriodEnd;
-		}
-
-        private static async Task<DateTime?> EndSubscriptionAfterOneYear(bool isSubscription, Session stripeSession)
-        {
-            if (!isSubscription || string.IsNullOrWhiteSpace(stripeSession.SubscriptionId))
-            {
-                return null;
-            }
-
-            var subscriptionService = new SubscriptionService();
-            var subscription = await subscriptionService.GetAsync(stripeSession.SubscriptionId);
-
-            var subscriptionCancelOption = new SubscriptionUpdateOptions
-            {
-                CancelAt = subscription?.CurrentPeriodEnd.AddYears(1)
-            };
-
-            subscription = await subscriptionService.UpdateAsync(stripeSession.SubscriptionId,
-                subscriptionCancelOption);
-            return subscription?.CurrentPeriodEnd;
-        }
+		}        
 
         private static string GetResponseMessage(string action, int IdPaymentType, bool isPropertyWebsite, string websiteUrl)
         {
@@ -640,6 +638,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
                 case (int)PaymentType.FullVelocity:
                     return "<html><body><h1>Thank you for purchasing Velocity CRM!</h1></body></html>";
                 case (int)PaymentType.CustomDomain:
+                case (int)PaymentType.PropertyWebsiteCustomDomain:
                     return "<html><body><h1>Thank you for purchasing Custom Domain!</h1></body></html>";
                 case (int)PaymentType.SSLCertificate:
                     return "<html><body><h1>Thank you for purchasing SSL Certificate!</h1></body></html>";
