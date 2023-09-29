@@ -7,3 +7,9 @@ UPDATE Configuration_PaymentTypes
 SET PaymentType = 'AgentWebsiteCustomDomain'
 WHERE PaymentType = 'CustomDomain'
 GO
+
+DELETE
+FROM Configuration_PaymentTypes
+WHERE PaymentType = 'PropertyWebsite'
+GO
+

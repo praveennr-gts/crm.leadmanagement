@@ -144,7 +144,7 @@ BEGIN
 				,@NotificationData = NULL
 		END
 
-		IF @IdPaymentType = 3
+		IF @IdPaymentType IN (5,6)
 			AND ISNULL(@IdListing, '') = ''
 		BEGIN
 			SELECT @IdNotificationType = IdNotificationType
@@ -190,7 +190,7 @@ BEGIN
 			
 		END
 
-		IF @IdPaymentType IN( 3,5,6)
+		IF @IdPaymentType IN(5,6)
 			AND ISNULL(@IdListing, '') <> ''
 		BEGIN
 			DECLARE @PropertyWebsiteCount INT = 0
