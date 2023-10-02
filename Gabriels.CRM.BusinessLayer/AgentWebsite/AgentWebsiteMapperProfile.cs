@@ -127,8 +127,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				.ForMember(dst => dst.IsServiceArea, map => map.MapFrom(src => src.Priority != 0));
 			CreateMap<SyncedToAffinityInfo, SyncedToAffinity>();
 
-			CreateMap<FontOptionInfo, FontOption>();
-			CreateMap<FontSourceInfo, FontSource>();
 			CreateMap<LocationInfo, Location>();
 		}
 	}
