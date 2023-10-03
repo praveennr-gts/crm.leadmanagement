@@ -13,3 +13,11 @@ FROM Configuration_PaymentTypes
 WHERE PaymentType = 'PropertyWebsite'
 GO
 
+UPDATE Configuration_PaymentTypes
+SET DisplayName = 'Custom Domain'
+WHERE IdPaymentType IN (
+		7
+		,10
+		)
+GO
+
