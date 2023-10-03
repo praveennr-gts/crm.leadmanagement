@@ -161,7 +161,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								{
 									Name = !string.IsNullOrWhiteSpace(stripePayment.DisplayName)
 										? stripePayment.DisplayName
-										: "Agent Website CustomDomain"
+										: "Custom Domain"
                                 }
 							},
 							Quantity = 1
@@ -548,7 +548,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
                         {
                             Name = !string.IsNullOrWhiteSpace(customDomainPayment.DisplayName)
                                 ? customDomainPayment.DisplayName
-                                : isPropertyWebsite ? "Property Website CustomDomain" : "Agent Website CustomDomain"
+                                : "Custom Domain"
                         }
                     },
                     Quantity = 1
