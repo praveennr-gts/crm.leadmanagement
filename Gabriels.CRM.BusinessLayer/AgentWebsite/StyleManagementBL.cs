@@ -1,13 +1,11 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 
 namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
@@ -16,27 +14,50 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		private const string DefaultColorSet = "[\"#001058\",\"#F0F0F8\",\"#444444\",\"#F7F7F7\",\"#000F58\",\"#F0F0F8\"]";
 
 		private const string DefaultPresets = "[ [\"#001058\", \"#f0f0f8\", \"#444444\", \"#f7f7f7\", \"#000f58\", \"#f0f0f8\"], [\"#d2071b\", \"#ff8b95\", \"#010101\", \"#ffffff\", \"#444444\", \"#ff8b95\"], [\"#007216\", \"#b5ffd5\", \"#6f6f6f\", \"#ffffff\", \"#007216\", \"#b5ffd5\"] ]";
-		
-		private string[] FontOptions { get; }
 
 		private readonly IStyleManagementDAL _styleManagementDAL;
 
 		public StyleManagementBL(IStyleManagementDAL styleManagementDAL)
 		{
 			_styleManagementDAL = styleManagementDAL;
-			FontOptions = new[] { "Arial", "Montserrat", "Open Sans", "Roboto", "Tahoma", "Times New Roman", "Verdana" };
-		}
-
-		public string[] GetFontOptions()
-		{
-			return FontOptions;
 		}
 
 		public async Task<List<FontOption>> GetFontOptions(int idAppUser)
 		{
-			var fontOptionInfos = await _styleManagementDAL.GetFontOptions(idAppUser);
-			var result = Mapper.Map<List<FontOption>>(fontOptionInfos);
-			return result;
+			var fontOptionInfos = (await _styleManagementDAL.GetFontOptions(idAppUser)).ToList();
+
+			if (!fontOptionInfos.Any())
+			{
+				return new List<FontOption>();
+			}
+
+			var fontOptions = new Dictionary<string, FontOption>();
+
+			foreach (var fontOptionInfo in fontOptionInfos)
+			{
+				FontOption tempFontOption;
+
+				if (!fontOptions.TryGetValue(fontOptionInfo.Name, out tempFontOption))
+				{
+					tempFontOption = new FontOption
+					{
+						Name = fontOptionInfo.Name
+					};
+				}
+
+				if (fontOptionInfo.Type != null && fontOptionInfo.Url != null)
+				{
+					tempFontOption.SourceList.Add(new FontSource
+					{
+						Type = fontOptionInfo.Type,
+						Url = fontOptionInfo.Url
+					});
+				}
+
+				fontOptions[fontOptionInfo.Name] = tempFontOption;
+			}
+
+			return fontOptions.Values.ToList();
 		}
 
 		public async Task<string> GetPresets(int idAppUser)
@@ -107,11 +128,20 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 					? new Tuple<string, string>(fonts[0], null)
 					: new Tuple<string, string>(null, null);
 		}
-		
+
 		public async Task<bool> SetFonts(int idAppUser, string primaryFont, string secondaryFont)
 		{
-			return FontOptions.Contains(primaryFont) && 
-			       FontOptions.Contains(secondaryFont) &&
+			var fonts = (await _styleManagementDAL.GetFontOptions(idAppUser)).ToList();
+			if (!fonts.Any())
+			{
+				return false;
+			}
+
+			var fontNames = fonts.Where(
+					fontOption => !string.IsNullOrWhiteSpace(fontOption?.Name))
+				.Select(font => font.Name).ToList();
+
+			return fontNames.Contains(primaryFont) && fontNames.Contains(secondaryFont) &&
 			       await _styleManagementDAL.SetFonts(idAppUser, $"{primaryFont},{secondaryFont}") > 0;
 		}
 	}

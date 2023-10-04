@@ -6,7 +6,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 {
 	public interface IStyleManagementDAL
 	{
-		Task<List<FontOptionInfo>> GetFontOptions(int idAppUser);
+		Task<IEnumerable<FontOptionInfo>> GetFontOptions(int idAppUser);
 
 		Task<string> GetPresets(int idAppUser);
 
