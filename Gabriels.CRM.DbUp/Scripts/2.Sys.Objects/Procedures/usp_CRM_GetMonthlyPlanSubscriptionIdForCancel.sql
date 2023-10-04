@@ -8,7 +8,7 @@ CREATE
 	OR
 
 ALTER PROCEDURE [dbo].[usp_CRM_GetMonthlyPlanSubscriptionIdForCancel] @IdAppUser INT
-	,@IdListing VARCHAR(300)
+	,@IdListing VARCHAR(300) = NULL
 AS
 BEGIN
 	DECLARE @MonthlyExists BIT = 0
@@ -20,8 +20,8 @@ BEGIN
 			FROM Payments_Logs A
 			INNER JOIN Configuration_PaymentTypes B ON A.IdPaymentType = B.IdPaymentType
 			WHERE A.IdAppUser = @IdAppuser
-				AND A.IdListing = @IdListing
-				AND B.PaymentType = 'MonthlyPropertyWebsite'
+				AND (A.IdListing = @IdListing OR ISNULL(@IdListing,'') = '' OR @IdListing IS NULL)
+				AND B.PaymentType IN ('MonthlyPropertyWebsite','MonthlyAgentWebsite')
 				AND A.PaymentStatus = 'paid'
 				AND A.SubscriptionEndDate > Getdate()
 			)
@@ -34,8 +34,8 @@ BEGIN
 			FROM Payments_Logs A
 			INNER JOIN Configuration_PaymentTypes B ON A.IdPaymentType = B.IdPaymentType
 			WHERE A.IdAppUser = @IdAppuser
-				AND A.IdListing = @IdListing
-				AND B.PaymentType = 'AnnualPropertyWebsite'
+				AND (A.IdListing = @IdListing OR ISNULL(@IdListing,'') = '' OR @IdListing IS NULL)
+				AND B.PaymentType IN ('AnnualPropertyWebsite','AnnualAgentWebsite')
 				AND A.PaymentStatus = 'paid'
 				AND A.SubscriptionEndDate > Getdate()
 			)
@@ -50,8 +50,8 @@ BEGIN
 		FROM Payments_Logs A
 		INNER JOIN Configuration_PaymentTypes B ON A.IdPaymentType = B.IdPaymentType
 		WHERE A.IdAppUser = @IdAppuser
-			AND A.IdListing = @IdListing
-			AND B.PaymentType = 'MonthlyPropertyWebsite'
+			AND (A.IdListing = @IdListing OR ISNULL(@IdListing,'') = '' OR @IdListing IS NULL)
+			AND B.PaymentType IN ('MonthlyPropertyWebsite','MonthlyAgentWebsite')
 			AND A.PaymentStatus = 'paid'
 			AND A.SubscriptionEndDate > Getdate()
 	END
