@@ -992,8 +992,8 @@ BEGIN
 			,CASE WHEN b.IdAccountGroup = 680 THEN 'https://cityhomes.com/agent-products' ELSE '' END
 			,'https://cityhomes.crm.gabriels.net/ListingDetail/'+ pw.IdListing +'?action=updatePropertyWebsite'
 			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + a.PublicAccessToken
-			,UpdatePassword = 'https:' + ISNULL(CANL.UpdatePasswordLink_Pre,'')+ISNULL(UpdatePasswordLink_Post,'')
-			, JSON_VALUE(a.NotificationData,'$.PropertyWebsiteUrl') AS PropertyDomain
+			,UpdatePassword = 'https:' + ISNULL(CANL.UpdatePasswordLink_Pre,'')+ATLTD.Token+ISNULL(UpdatePasswordLink_Post,'')
+			,PropertyDomain = (SELECT VALUE FROM OpenJson(a.NotificationData) where [key] = 'PropertyWebsiteUrl')
 		FROM Queue_EmailNotification a
 		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
 			AND b.DefaultContext = 1
@@ -1013,6 +1013,7 @@ BEGIN
 		LEFT JOIN PropertyWebsiteRequest pw on pw.idappuser=a.IdAppUser and pw.IdRequest= CASE WHEN a.NotificationData like '%Idrequest%'  THEN  TRIM(REPLACE( SUBSTRING(NotificationData, CHARINDEX('Idrequest',NotificationData)+11,LEN(NotificationData)-2),'}','')) ELSE 0 END		
 		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = cp.ClientIdWebSite
 		LEFT JOIN dbo.Configuration_AgentNewListings CANL WITH (NOLOCK) ON cp.IdWebsite = CANL.IdWebsite
+		LEFT JOIN dbo.AppUser_TemporaryLoginTokenDetails ATLTD WITH (NOLOCK) ON a.IdAppUser = ATLTD.IdAppuser
 		WHERE a.IdNotificationType = @IdNotificationType
 			AND a.ProcessStatus = (
 				SELECT IdEmailProcessStatus
@@ -2135,7 +2136,7 @@ BEGIN
 			,ListingAddress = REPLACE(ISNULL(ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingAddress'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingCity'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingState'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingZip'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingCountry'), ''), ''), ', ,', ',')
 			,TemplateHeaderLogo = 'https:' + dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'TemplateHeaderLogo')
 			,TemplateHeaderLogoDark = 'https:' + REPLACE(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'TemplateHeaderLogo'), '/bright/', '/dark/')
-			,Subject = 'New listing' + ' - ' + REPLACE(ISNULL(ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingAddress'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingCity'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingState'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingZip'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingCountry'), ''), ''), ', ,', ',')
+			,Subject = 'New listing Followup' + ' - ' + REPLACE(ISNULL(ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingAddress'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingCity'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingState'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingZip'), '') + ', ' + ISNULL(dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'ListingCountry'), ''), ''), ', ,', ',')
 			,a.IdNotificationType
 			,a.NotificationData
 			,a.Comments

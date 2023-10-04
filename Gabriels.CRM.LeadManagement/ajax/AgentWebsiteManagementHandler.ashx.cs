@@ -152,7 +152,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					};
 
 					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
-						PaymentType.AgentWebsite);
+						PaymentType.MonthlyAgentWebsite);
 					var stripeSession = await sessionService.CreateAsync(options);
 					await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, stripePayment.IdPaymentType,
 						null, stripeSession.Id);

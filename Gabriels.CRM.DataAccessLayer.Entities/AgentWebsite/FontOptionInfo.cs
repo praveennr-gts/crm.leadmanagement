@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-
-namespace Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite
+﻿namespace Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite
 {
 	public class FontOptionInfo
 	{
@@ -8,11 +6,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite
 
 		public string Name { get; set; }
 
-		public List<FontSourceInfo> SourceList { get; set; }
+		public string Url { get; set; }
 
-		public FontOptionInfo()
-		{
-			SourceList = new List<FontSourceInfo>();
-		}
+		public string Type { get; set; }
 	}
 }
