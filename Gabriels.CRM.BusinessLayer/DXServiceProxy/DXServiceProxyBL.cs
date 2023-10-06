@@ -375,15 +375,18 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		}
 
 		public async Task<IEnumerable<LocationSuggestResult>> GetLocationSuggestResultAsync(string keyword,
-			bool suggestWithCount, string levels, bool useClientIdWebsite = false, string parentId = null, bool isGrouping = false)
+			bool suggestWithCount, string levels, bool useClientIdWebsite = false, string parentId = null,
+			bool isGrouping = false)
 		{
-			if(!string.IsNullOrEmpty(parentId))
+			if (!string.IsNullOrEmpty(parentId))
 			{
-				return await GetRegionsByParentIdAndSrLevel(Convert.ToDecimal(parentId),Convert.ToInt32(levels),useClientIdWebsite);
+				return await GetRegionsByParentIdAndSrLevel(Convert.ToDecimal(parentId), Convert.ToInt32(levels),
+					useClientIdWebsite);
 
 			}
+
 			var regionLevels = new List<int>();
-			int maxResults = 50;
+			var maxResults = 50;
 			if (!string.IsNullOrEmpty(levels))
 			{
 				int i;
@@ -394,23 +397,23 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			{
 				regionLevels.AddRange(new List<int>
 				{
-					(int) RegionLevels.Country,
-					(int) RegionLevels.State,
-					(int) RegionLevels.City,
-					(int) RegionLevels.Neighborhood
+					(int)RegionLevels.Country,
+					(int)RegionLevels.State,
+					(int)RegionLevels.City,
+					(int)RegionLevels.Neighborhood
 				});
 
-				if(isGrouping)
+				if (isGrouping)
 				{
 					regionLevels.Add((int)RegionLevels.StateGroup);
 					regionLevels.Add((int)RegionLevels.Zip);
-                    regionLevels.Add((int)RegionLevels.County);
-                    maxResults = 1500;
+					regionLevels.Add((int)RegionLevels.County);
+					maxResults = 1500;
 				}
 			}
 
-			return regionLevels.Contains((int) RegionLevels.Zip) &&
-				   UsZipRegex.IsMatch(keyword)
+			return regionLevels.Contains((int)RegionLevels.Zip) &&
+			       UsZipRegex.IsMatch(keyword)
 				? await GetRegionsByZipAsync(keyword, useClientIdWebsite)
 				: suggestWithCount
 					? await GetRegionsByNameWithCountAsync(keyword, regionLevels, useClientIdWebsite, maxResults)
@@ -425,7 +428,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var locationName = region.Name;
 
 			if (region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Neighborhood)) ||
-				region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Zip)))
+			    region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Zip)))
 			{
 				locationIdRegionsFull = $"{region.CityRegionId}/{locationIdRegionsFull}";
 				locationName = suggestFullName ? $"{locationName}, {region.City}" : locationName;
@@ -457,7 +460,8 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			};
 		}
 
-		private async Task<WithCountRequestData> GetWithCountRequestData(int idWebsite, ConnectionDetails connectionInfo, ApplicationUser currentUser)
+		private async Task<WithCountRequestData> GetWithCountRequestData(int idWebsite,
+			ConnectionDetails connectionInfo, ApplicationUser currentUser)
 		{
 			var customSiteVariables = await _configurationDAL.GetCustomSiteVariablesAsync(idWebsite);
 			int serviceClientId;
@@ -483,7 +487,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 						? customSiteVariables.GLS_IdClient
 						: null,
 					GlsWLevel = !string.IsNullOrEmpty(customSiteVariables.GLS_WLevel) &&
-								int.TryParse(customSiteVariables.GLS_WLevel, out glsWLevel) && glsWLevel > 0
+					            int.TryParse(customSiteVariables.GLS_WLevel, out glsWLevel) && glsWLevel > 0
 						? glsWLevel
 						: -1
 				},

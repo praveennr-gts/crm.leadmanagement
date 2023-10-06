@@ -1,25 +1,19 @@
-﻿using Gabriels.CRM.BusinessLayer.DXServiceProxy;
+﻿using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.Dashboard;
+using Gabriels.CRM.BusinessLayer.DXServiceProxy;
+using Gabriels.CRM.BusinessLayer.Lead;
+using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.MassEmail;
 using Gabriels.CRM.BusinessLayer.Tags.Getters;
+using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.LeadManagement;
-using System;
+using Gabriels.CRM.ModuleContainer;
+using LeadManagement.Utilities;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
-using Gabriels.CRM.BusinessLayer.Contacts;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.BusinessLayer.Lead;
-using Gabriels.CRM.BusinessLayer.TimeZone;
-using Gabriels.CRM.ModuleContainer;
-using LeadManagement.Utilities;
-using Gabriels.CRM.BusinessLayer.Entities.Lead;
-using LatestLeadMessage = Gabriels.CRM.BusinessLayer.Entities.Lead.LatestLeadMessage;
-using Gabriels.CRM.BusinessLayer.Dashboard;
-using Gabriels.CRM.BusinessLayer.Listings;
 
 namespace LeadManagement.ajax
 {
@@ -37,7 +31,6 @@ namespace LeadManagement.ajax
         private const string GetContactStatusCount = "GetContactStatusCount";
         private const string GetTagCount = "GetTagCount";
         private const string GetActivityType = "GetActivityType";
-        private const string GetSuggest = "GetSuggest";
         private const string GetLaunchAllStatus = "GetLaunchAllStatus";
         private const string GetLaunchStatusById = "GetLaunchStatusById";
         private const string UpdateLaunchStatus = "UpdateLaunchStatus";
@@ -69,7 +62,8 @@ namespace LeadManagement.ajax
                     var recordCount = ActionParameters.GetIntOrNull("count") ?? 10;
                     var orderBy = ActionParameters.GetString("orderBy") ?? "DateCreated";
                     var orderAscending = ActionParameters.GetBoolOrNull("orderAscending") ?? false;
-                    var latestLeadMessage = (await CustomerStatusBL.GetLatestLeadMessageAsync(timeUnit, recordCount == 0 ? 10 : recordCount, orderBy, orderAscending)).ToArray();
+					var latestLeadMessage = (await CustomerStatusBL.GetLatestLeadMessageAsync(
+						timeUnit, recordCount == 0 ? 10 : recordCount, orderBy, orderAscending)).ToArray();
 
                     return new ProcessActionResult
                     {
@@ -96,23 +90,25 @@ namespace LeadManagement.ajax
 		                Status = true,
 		                Data = new
 		                {
-			                leadCount = latestLeadCount.Select(item =>
-				                new KeyValuePair<string, long?>(timezoneBL.ConvertDateTimeToString(
-					                timezoneBL.ConvertToLocalDateTime(item.ReportDate,
-						                AuthenticationManager.CurrentUser.UTCOffsetMinutes), "yyyy-MM-dd"), item.ReportCount)).ToArray()
+							leadCount = latestLeadCount.Select(item => new KeyValuePair<string, long?>(
+								timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(
+									item.ReportDate, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "yyyy-MM-dd"),
+								item.ReportCount
+							)).ToArray()
 		                }
 	                };
                 }
 
                 case GetAllActivityType:
                 {
-                    var actTypes = await ContactsBL.GetActivityTypesAsync(false, false, ActionParameters.GetString("IdTeam"));
-                    var statsActivityTypes = actTypes.Where(a => a.EnableStats)
+					var actTypes = await ContactsBL.GetActivityTypesAsync(false, false,
+						ActionParameters.GetString("IdTeam"));
+					var statsActivityTypes = actTypes?.Where(a => a.EnableStats)
                         .Select(a => new KeyValuePair<string, int>(a.Description, a.Type)).ToList();
                     return new ProcessActionResult
                     {
                         Status = true,
-                        Data = new {activityType = statsActivityTypes.ToArray()}
+						Data = new { activityType = statsActivityTypes?.ToArray() }
                     };
 
                 }
@@ -216,12 +212,12 @@ namespace LeadManagement.ajax
 
                 case GetFullLocationSuggest:
                 {
-	                var results = await DxServiceProxyBL.GetLocationSuggestResultAsync(ActionParameters.GetString("keyword"),
+					var results = await DxServiceProxyBL.GetLocationSuggestResultAsync(
+						ActionParameters.GetString("keyword"),
 		                ActionParameters.GetBoolOrNull("suggestWithCount") ?? false,
 		                ActionParameters.GetString("levels"),
                         ActionParameters.GetBoolOrNull("useClientIdWebsite") ?? false,
-                        ActionParameters.GetString("parentId"),
-                        false);
+						ActionParameters.GetString("parentId"));
 
 	                return new ProcessActionResult
 	                {
@@ -266,14 +262,16 @@ namespace LeadManagement.ajax
                         Status = true,
                         Data = new
                         {
-	                        lauchAllStatus = customerAllStatus.Select(item => new KeyValuePair<string, int>(item.Name, item.IdLaunchStatus)).ToArray()
+							lauchAllStatus = customerAllStatus.Select(
+								item => new KeyValuePair<string, int>(item.Name, item.IdLaunchStatus)).ToArray()
                         }
                     };
                 }
 
                 case GetLaunchStatusById:
                 {
-                    var customerStatus = await CustomerStatusBL.GetCustomerStatusByIdAsync(ActionParameters.GetInt("IdLead"));
+					var customerStatus = await CustomerStatusBL.GetCustomerStatusByIdAsync(
+						ActionParameters.GetInt("IdLead"));
 
                     return new ProcessActionResult
                     {
@@ -300,8 +298,8 @@ namespace LeadManagement.ajax
 
                 case GetMassEmailStats:
                 {
-                    var massEmailStats =
-                        await MassEmailBL.GetMassEmailStatsAsync(ActionParameters.GetInt("IdCampaign"));
+					var massEmailStats = await MassEmailBL.GetMassEmailStatsAsync(
+						ActionParameters.GetInt("IdCampaign"));
 
                     return new ProcessActionResult
                     {
@@ -336,7 +334,8 @@ namespace LeadManagement.ajax
 
                     return new ProcessActionResult
                     {
-                        Status = true, Data = new
+						Status = true,
+						Data = new
                         {
                             massEmailContactsStats = massEmailContactsStats.Item1,
                             totalResults = massEmailContactsStats.Item2
@@ -349,7 +348,11 @@ namespace LeadManagement.ajax
                     var contactTags = await AppUserTagsGetter.GetAsync();
                     return new ProcessActionResult
                     {
-                        Status = true, Data = new {predefinedTags = contactTags.Where(c => c.IsPredefined).ToArray()}
+						Status = true,
+						Data = new
+						{
+							predefinedTags = contactTags.Where(c => c.IsPredefined).ToArray()
+						}
                     };
                 }
 
@@ -358,7 +361,10 @@ namespace LeadManagement.ajax
                     return new ProcessActionResult
                     {
                         Status = true,
-                        Data = new { activityTicker = await DashboardBL.GetActivityTickerCountsAsync() }
+						Data = new
+						{
+							activityTicker = await DashboardBL.GetActivityTickerCountsAsync()
+						}
                     };
                 }
 
