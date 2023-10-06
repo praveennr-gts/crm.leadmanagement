@@ -485,14 +485,14 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				{
 
 					AccountGroupId = currentUser.CurrentContext.IdAccountGroup,
-					ServiceClientId = int.TryParse(customSiteVariables.ServiceClientId, out serviceClientId)
+					ServiceClientId = int.TryParse(customSiteVariables?.ServiceClientId, out serviceClientId)
 						? serviceClientId
 						: idWebsite,
-					BackfillClientIds = customSiteVariables.ListingsBackfillProviderClientIds,
-					GlsIdClient = !string.IsNullOrEmpty(customSiteVariables.GLS_IdClient)
-						? customSiteVariables.GLS_IdClient
+					BackfillClientIds = customSiteVariables?.ListingsBackfillProviderClientIds,
+					GlsIdClient = !string.IsNullOrEmpty(customSiteVariables?.GLS_IdClient)
+						? customSiteVariables?.GLS_IdClient
 						: null,
-					GlsWLevel = !string.IsNullOrEmpty(customSiteVariables.GLS_WLevel) &&
+					GlsWLevel = !string.IsNullOrEmpty(customSiteVariables?.GLS_WLevel) &&
 					            int.TryParse(customSiteVariables.GLS_WLevel, out glsWLevel) && glsWLevel > 0
 						? glsWLevel
 						: -1
