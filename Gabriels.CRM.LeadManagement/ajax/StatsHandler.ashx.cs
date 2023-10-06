@@ -245,7 +245,8 @@ namespace LeadManagement.ajax
 
                     var listings = await ListingsBL.GetFilteredListingsAsync(filters);
 
-                    var resultGroupedOnRegionLevels = DxServiceProxyBL.GetLocationSuggestResultGroupedOnRegionLevels(results, listings.Item1, keyword);
+					var resultGroupedOnRegionLevels = DxServiceProxyBL.GetLocationSuggestResultGroupedOnRegionLevels(
+						results, listings.Item1, keyword);
 
                     return new ProcessActionResult
                     {
