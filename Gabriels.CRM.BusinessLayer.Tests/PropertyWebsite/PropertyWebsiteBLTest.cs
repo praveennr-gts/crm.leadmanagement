@@ -12,7 +12,9 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.PropertyWebsite
 {
+	using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 	using Gabriels.CRM.Common.Entities.Enums;
+	using Gabriels.CRM.DataAccessLayer.Entities.Common;
 
 	[TestFixture]
 	public class PropertyWebsiteBLTest
@@ -107,6 +109,28 @@ namespace Gabriels.CRM.BusinessLayer.Tests.PropertyWebsite
 
 			//Act
 			var result = await propertyWebsiteBL.ExtendPropertyWebsiteExpirationDateAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetPropertyWebsiteForMainNavAsync()
+		{
+			//Arrange
+			var propertyWebsiteDAL = new Mock<IPropertyWebsiteDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			propertyWebsiteDAL.Setup(dal => dal.GetPropertyWebsiteForMainNavAsync(It.IsAny<IEnumerable<StringValueInfo>>()))
+				.Returns(Task.FromResult<IEnumerable<PWListingInfo>>(new List<PWListingInfo>()));
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser { Website = new Website() });
+
+			var propertyWebsiteBL = new PropertyWebsiteBL(propertyWebsiteDAL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await propertyWebsiteBL.GetPropertyWebsiteForMainNavAsync(new List<ListingES>());
 
 			//Assert
 			Assert.IsNotNull(result);
