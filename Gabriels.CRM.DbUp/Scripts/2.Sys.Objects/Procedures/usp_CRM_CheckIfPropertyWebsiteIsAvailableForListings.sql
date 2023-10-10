@@ -8,7 +8,7 @@ CREATE
 	OR
 
 ALTER PROCEDURE [dbo].[usp_CRM_CheckIfPropertyWebsiteIsAvailableForListings]
-	@IdListing NVarCharTVP READONLY
+	@IdListings NVarCharTVP READONLY
 AS
 BEGIN
 	SELECT a.[Value] as IdListing, b.Datecreated
