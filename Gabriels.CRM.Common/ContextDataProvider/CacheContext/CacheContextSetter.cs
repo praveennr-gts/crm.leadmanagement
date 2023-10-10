@@ -8,8 +8,10 @@ namespace Gabriels.CRM.Common.ContextDataProvider.CacheContext
 		public bool SetData(string key, object value)
 		{
 			object locker;
-			if (Locks.ContainsKey(key))
-				locker = Locks[key];
+			if (Locks.TryGetValue(key, out var @lock))
+			{
+				locker = @lock;
+			}
 			else
 			{
 				locker = new object();
@@ -18,9 +20,17 @@ namespace Gabriels.CRM.Common.ContextDataProvider.CacheContext
 
 			lock (locker)
 			{
-				HttpRuntime.Cache.Add(key, value, null, Cache.NoAbsoluteExpiration, Cache.NoSlidingExpiration,
-					CacheItemPriority.Default, null);
+				if (value != null)
+				{
+					HttpRuntime.Cache.Add(key, value, 
+						null, 
+						Cache.NoAbsoluteExpiration, 
+						Cache.NoSlidingExpiration, 
+						CacheItemPriority.Default, 
+						null);
+				}
 			}
+
 			return true;
 		}
 	}

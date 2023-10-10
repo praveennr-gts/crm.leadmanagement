@@ -1,11 +1,11 @@
-﻿using System;
-using Gabriels.CRM.Common.Interceptors.Attributes;
+﻿using Gabriels.CRM.Common.Interceptors.Attributes;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -13,21 +13,26 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 {
 	class ConfigurationDAL : BaseDataAccessLayer, IConfigurationDAL
 	{
-		public ConfigurationDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
+		public ConfigurationDAL(ISqlConfigurationProvider sqlConfigurationProvider,
+			IQueryStatsMessageProvider queryStatsMessageProvider)
 			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
 		}
 
 		public async Task<IEnumerable<PropertyTypeInfo>> GetPropertyTypesAsync(int idWebsite)
 		{
-			return await QueryAsync<PropertyTypeInfo>("usp_Configuration_GetPropertyTypes",
-				new { IdWebsite = idWebsite });
+			return await QueryAsync<PropertyTypeInfo>("usp_Configuration_GetPropertyTypes", new
+			{
+				IdWebsite = idWebsite
+			});
 		}
 
 		public async Task<IEnumerable<LifeStyleInfo>> GetLifeStylesAsync(int idWebsite)
 		{
-			return await QueryAsync<LifeStyleInfo>("usp_Configuration_GetLifeStyles",
-				new { IdWebsite = idWebsite });
+			return await QueryAsync<LifeStyleInfo>("usp_Configuration_GetLifeStyles", new
+			{
+				IdWebsite = idWebsite
+			});
 		}
 
 		public async Task<IEnumerable<ChannelInfo>> GetChannelsAsync()
@@ -37,7 +42,10 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 
 		public async Task<IEnumerable<ClientCustomerTypeInfo>> GetClientCustomerTypesAsync(int? idWebsite = null)
 		{
-			return await QueryAsync<ClientCustomerTypeInfo>("usp_Configuration_GetClientCustomerTypes", new { IdWebsite = idWebsite });
+			return await QueryAsync<ClientCustomerTypeInfo>("usp_Configuration_GetClientCustomerTypes", new
+			{
+				IdWebsite = idWebsite
+			});
 		}
 
 		public async Task<IEnumerable<PropertyDescriptionTypeInfo>> GetPropertyDescriptionTypesAsync()
@@ -53,103 +61,171 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		[BypassCache]
 		public async Task<IEnumerable<ContactStatusInfo>> GetContactStatusesAsync(int? idAppUserContext = null)
 		{
-			return await QueryAsync<ContactStatusInfo>("usp_Configuration_GetContactStatus", new 
-			{ 
+			return await QueryAsync<ContactStatusInfo>("usp_Configuration_GetContactStatus", new
+			{
 				IdAppUserContext = idAppUserContext
 			});
 		}
 
-		public async Task<IEnumerable<LeadTypeInfo>> GetLeadTypesAsync(int? idAccountGroup = null, int? idAccount = null)
+		public async Task<IEnumerable<LeadTypeInfo>> GetLeadTypesAsync(int? idAccountGroup = null,
+			int? idAccount = null)
 		{
-			return await QueryAsync<LeadTypeInfo>("usp_Configuration_LeadType", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount });
+			return await QueryAsync<LeadTypeInfo>("usp_Configuration_LeadType", new
+			{
+				IdAccountGroup = idAccountGroup, IdAccount = idAccount
+			});
 		}
 
 		public ElasticSearchConfigurationInfo GetElasticSearchConfigurationInfoByIdWebsite(int idWebsite)
 		{
-			return QueryFirstOrDefault<ElasticSearchConfigurationInfo>("usp_Configuration_GetElasticSearchSettingsByIdWebsite", new { IdWebsite = idWebsite });
+			return QueryFirstOrDefault<ElasticSearchConfigurationInfo>(
+				"usp_Configuration_GetElasticSearchSettingsByIdWebsite", new
+				{
+					IdWebsite = idWebsite
+				});
 		}
 
-		public async Task<IEnumerable<ContactSecondaryOwnerConfigurationInfo>> GetContactSecondaryOwnerConfigurationInfoByIdWebsiteAsync(int idWebsite)
+		public async Task<IEnumerable<ContactSecondaryOwnerConfigurationInfo>>
+			GetContactSecondaryOwnerConfigurationInfoByIdWebsiteAsync(int idWebsite)
 		{
 
-			var result = await QueryAsync<dynamic>("usp_Configuration_GetContactSecondaryOwners", new { IdWebsite = idWebsite });
+			var result = await QueryAsync<dynamic>("usp_Configuration_GetContactSecondaryOwners", new
+			{
+				IdWebsite = idWebsite
+			});
 
 			return Slapper.AutoMapper.MapDynamic<ContactSecondaryOwnerConfigurationInfo>(result);
 		}
 
-		public async Task<FollowUpLeadConfigurationInfo> GetFollowUpLeadConfigurationInfoByIdAppUserContextAsync(int idAppUserContext)
+		public async Task<FollowUpLeadConfigurationInfo> GetFollowUpLeadConfigurationInfoByIdAppUserContextAsync(
+			int idAppUserContext)
 		{
-			return await QueryFirstOrDefaultAsync<FollowUpLeadConfigurationInfo>("usp_Configuration_GetFollowUpLead", new { IdAppUserContext = idAppUserContext });
+			return await QueryFirstOrDefaultAsync<FollowUpLeadConfigurationInfo>("usp_Configuration_GetFollowUpLead",
+				new
+				{
+					IdAppUserContext = idAppUserContext
+				});
 		}
 
 		public async Task<IEnumerable<PropertyPurposeInfo>> GetPropertyPurposesAsync(int idWebsite)
 		{
-			return await QueryAsync<PropertyPurposeInfo>("usp_Configuration_GetPropertyPurposes", new { IdWebsite = idWebsite });
+			return await QueryAsync<PropertyPurposeInfo>("usp_Configuration_GetPropertyPurposes", new
+			{
+				IdWebsite = idWebsite
+			});
 		}
 
-		public async Task<DashboardWidgetsConfigurationInfo> GetDashboardWidgetsConfigurationAsyncByIdWebsiteAsync(int idWebsite)
+		public async Task<DashboardWidgetsConfigurationInfo> GetDashboardWidgetsConfigurationAsyncByIdWebsiteAsync(
+			int idWebsite)
 		{
-			return await QueryFirstOrDefaultAsync<DashboardWidgetsConfigurationInfo>("usp_Configuration_GetDashboardWidgets", new { IdWebsite = idWebsite });
+			return await QueryFirstOrDefaultAsync<DashboardWidgetsConfigurationInfo>(
+				"usp_Configuration_GetDashboardWidgets", new
+				{
+					IdWebsite = idWebsite
+				});
 		}
 
 		public async Task<WidgetConfigurationInfo> GetLeadSummaryWidgetConfigurationAsync(int idWebsite)
 		{
-			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetLeadSummary", new { IdWebsite = idWebsite });
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetLeadSummary", new
+			{
+				IdWebsite = idWebsite
+			});
 		}
 
 		public async Task<WidgetConfigurationInfo> GetWidgetsStatsConfigurationByIdWebsiteAsync(int idWebsite)
 		{
-			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetWidgetsStats", new { IdWebsite = idWebsite });
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetWidgetsStats", new
+			{
+				IdWebsite = idWebsite
+			});
 		}
 
 		public async Task<WidgetConfigurationInfo> GetDuplicatedContactsWidgetConfigurationAsync(int idWebsite)
 		{
-			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetDuplicatedContactsWidget", new { IdWebsite = idWebsite });
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>(
+				"usp_Configuration_GetDuplicatedContactsWidget", new
+				{
+					IdWebsite = idWebsite
+				});
 		}
 
-		public async Task<WidgetConfigurationInfo> GetDuplicatedContactsNotificationWidgetConfigurationAsync(int idWebsite)
+		public async Task<WidgetConfigurationInfo> GetDuplicatedContactsNotificationWidgetConfigurationAsync(
+			int idWebsite)
 		{
-			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetDuplicatedContactsNotificationWidget", new { IdWebsite = idWebsite });
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>(
+				"usp_Configuration_GetDuplicatedContactsNotificationWidget", new
+				{
+					IdWebsite = idWebsite
+				});
 		}
 
 		public async Task<WidgetConfigurationInfo> GetRecentInquiriesWidgetConfigurationAsync(int idWebsite)
 		{
-			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetRecentInquiriesWidget", new { IdWebsite = idWebsite });
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetRecentInquiriesWidget",
+				new
+				{
+					IdWebsite = idWebsite
+				});
 		}
 
 		public async Task<WidgetConfigurationInfo> GetSalesPipelineWidgetConfigurationAsync(int idWebsite)
 		{
-			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetSalesPipelineWidget", new { IdWebsite = idWebsite });
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetSalesPipelineWidget",
+				new
+				{
+					IdWebsite = idWebsite
+				});
 		}
 
 		public async Task<WidgetConfigurationInfo> GetCalendarEventsWidgetConfigurationAsync(int idWebsite)
 		{
-			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetCalendarEventsWidget", new { IdWebsite = idWebsite });
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetCalendarEventsWidget",
+				new
+				{
+					IdWebsite = idWebsite
+				});
 		}
 
 		public async Task<WidgetConfigurationInfo> GetNewListingsWidgetConfigurationAsync(int idWebsite)
 		{
-			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetNewListingsWidget", new { IdWebsite = idWebsite });
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetNewListingsWidget", new
+			{
+				IdWebsite = idWebsite
+			});
 		}
 
 		public async Task<WidgetConfigurationInfo> GetMarketPulseWidgetConfigurationAsync(int idWebsite)
 		{
-			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetMarketPulseWidget", new { IdWebsite = idWebsite });
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetMarketPulseWidget", new
+			{
+				IdWebsite = idWebsite
+			});
 		}
 
 		public async Task<WidgetConfigurationInfo> GetNewsWidgetConfigurationAsync(int idWebsite)
 		{
-			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetNewsWidget", new { IdWebsite = idWebsite });
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetNewsWidget", new
+			{
+				IdWebsite = idWebsite
+			});
 		}
 
 		public async Task<ValidatorConfigurationInfo> GetValidatorConfigurationAsync(int idWebsite)
 		{
-			return await QueryFirstOrDefaultAsync<ValidatorConfigurationInfo>("usp_Configuration_GetModelValidators", new { IdWebsite = idWebsite });
+			return await QueryFirstOrDefaultAsync<ValidatorConfigurationInfo>("usp_Configuration_GetModelValidators",
+				new
+				{
+					IdWebsite = idWebsite
+				});
 		}
 
 		public async Task<DocuSignConfigurationInfo> GetDocuSignConfigurationAsync(int idWebsite)
 		{
-			return await QueryFirstOrDefaultAsync<DocuSignConfigurationInfo>("usp_Configuration_GetDocuSignInfo", new { IdWebsite = idWebsite });
+			return await QueryFirstOrDefaultAsync<DocuSignConfigurationInfo>("usp_Configuration_GetDocuSignInfo", new
+			{
+				IdWebsite = idWebsite
+			});
 		}
 
 		public async Task<IEnumerable<string>> GetContactTitlesAsync(int idWebsite)
@@ -164,7 +240,7 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		{
 			return await QueryAsync<UserStatusInfo>("usp_Configuration_GetUserStatuses");
 		}
-	
+
 		public async Task<IEnumerable<int>> GetBuyerTypesAsync(int idWebsite)
 		{
 			return await QueryAsync<int>("usp_Configuration_GetBuyerTypes", new
@@ -175,16 +251,24 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 
 		public async Task<GetCustomSiteVariablesInfo> GetCustomSiteVariablesAsync(int idWebsite)
 		{
-			return await QueryFirstOrDefaultAsync<GetCustomSiteVariablesInfo>("usp_Configuration_GetCustomSiteVariables",
-				new { IdWebsite = idWebsite });
+			return await QueryFirstOrDefaultAsync<GetCustomSiteVariablesInfo>(
+				"usp_Configuration_GetCustomSiteVariables", new
+				{
+					IdWebsite = idWebsite
+				});
 		}
 
-		public async Task<ContactManagerColumnsConfigurationInfo> GetContactManagerColumnsConfigurationAsync(int idWebsite)
+		public async Task<ContactManagerColumnsConfigurationInfo> GetContactManagerColumnsConfigurationAsync(
+			int idWebsite)
 		{
-			return await QueryFirstOrDefaultAsync<ContactManagerColumnsConfigurationInfo>("usp_Configuration_GetContactManagerColumns", new { IdWebsite = idWebsite });
+			return await QueryFirstOrDefaultAsync<ContactManagerColumnsConfigurationInfo>(
+				"usp_Configuration_GetContactManagerColumns", new
+				{
+					IdWebsite = idWebsite
+				});
 		}
 
-		
+
 		public async Task<IEnumerable<ListingEntryTypeInfo>> GetListingEntryTypesAsync(int idWebsite)
 		{
 			return await QueryAsync<ListingEntryTypeInfo>("usp_Configuration_GetListingEntryTypes", new
@@ -192,7 +276,7 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 				IdWebsite = idWebsite
 			});
 		}
-		
+
 		public async Task<IEnumerable<AlertTypeInfo>> GetAlertTypesAsync(int idWebsite)
 		{
 			return await QueryAsync<AlertTypeInfo>("usp_Configuration_GetAlertTypes", new
@@ -200,7 +284,7 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 				IdWebsite = idWebsite
 			});
 		}
-		
+
 		public async Task<IEnumerable<LevelOfInterestInfo>> GetLevelOfInterestAsync(int idWebsite)
 		{
 			return await QueryAsync<LevelOfInterestInfo>("usp_Configuration_GetLevelOfInterest ", new
@@ -258,7 +342,8 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			});
 		}
 
-		public async Task<int> AddPaymentLogEntryAsync(int idAppUser, int idPaymentType, string idListing, string stripeSessionId)
+		public async Task<int> AddPaymentLogEntryAsync(int idAppUser, int idPaymentType, string idListing,
+			string stripeSessionId)
 		{
 			return await ExecuteAsync("usp_CRM_AddPaymentLog", new
 			{
@@ -300,22 +385,24 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 				SubscriptionEndDate = subscriptionEndDate
 			});
 		}
-        public async Task<int> UpdateSubscriptionEndDateAsync(string subscriptionId, string paymentStatus, DateTime subscriptionEndDate)
-        {
-            return await ExecuteAsync("usp_CRM_UpdateSubscriptionEndDate", new
-            {
-                SubscriptionId = subscriptionId,
-                PaymentStatus = paymentStatus,                
-                SubscriptionEndDate = subscriptionEndDate
-            });
-        }
 
-        public async Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate)
+		public async Task<int> UpdateSubscriptionEndDateAsync(string subscriptionId, string paymentStatus,
+			DateTime subscriptionEndDate)
+		{
+			return await ExecuteAsync("usp_CRM_UpdateSubscriptionEndDate", new
+			{
+				SubscriptionId = subscriptionId,
+				PaymentStatus = paymentStatus,
+				SubscriptionEndDate = subscriptionEndDate
+			});
+		}
+
+		public async Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate)
 		{
 			return await ExecuteAsync("usp_CRM_CancelSubscription", new
 			{
-				SubscriptionId = subscriptionId,                
-                PaymentStatus = "canceled",
+				SubscriptionId = subscriptionId,
+				PaymentStatus = "canceled",
 				SubscriptionEndDate = subscriptionEndDate
 			});
 		}
@@ -332,12 +419,13 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 
 		public async Task<CampaignEmailLimitsInfo> GetCampaignEmailLimitsAsync(int idAppUserContext)
 		{
-			return await QueryFirstOrDefaultAsync<CampaignEmailLimitsInfo>("usp_Configuration_GetEmailSendingCountLimit", new
-			{
-				IdAppUserContext = idAppUserContext
-			});
+			return await QueryFirstOrDefaultAsync<CampaignEmailLimitsInfo>(
+				"usp_Configuration_GetEmailSendingCountLimit", new
+				{
+					IdAppUserContext = idAppUserContext
+				});
 		}
-		
+
 		public async Task<IEnumerable<RegistrationCityInfo>> GetRegisterUserCitiesAsync()
 		{
 			return await QueryAsync<RegistrationCityInfo>("usp_Configuration_GetRegisterUserCities");
@@ -350,25 +438,25 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 
 		public async Task<ListingEnhancementConfigurationInfo> GetListingEnhancementConfigurationAsync(int idWebsite)
 		{
-			return await QueryFirstOrDefaultAsync<ListingEnhancementConfigurationInfo>("usp_Configuration_GetListingEnhancement", new
-			{
-				IdWebsite = idWebsite
-			});
+			return await QueryFirstOrDefaultAsync<ListingEnhancementConfigurationInfo>(
+				"usp_Configuration_GetListingEnhancement", new
+				{
+					IdWebsite = idWebsite
+				});
 		}
-		
+
 		public async Task<IEnumerable<int>> GetActiveIdWebsitesAsync()
 		{
 			return await QueryAsync<int>("usp_CRM_GetActiveIdWebsite");
 		}
 
-		public async Task<bool> CheckConfigurationFeatureByIdWebsiteAsync(int idWebsite, string Key)
+		public async Task<bool> CheckConfigurationFeatureByIdWebsiteAsync(int idWebsite, string key)
 		{
-			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CheckConfigurationFeatureByIdWebsite",
-				new
-				{
-					IdWebsite = idWebsite,
-					Key = Key
-				});
+			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CheckConfigurationFeatureByIdWebsite", new
+			{
+				IdWebsite = idWebsite,
+				Key = key
+			});
 		}
 
 		public async Task<IEnumerable<PhoneTypeInfo>> GetPhoneTypesAsync()
@@ -377,15 +465,15 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		}
 
 		[BypassCache]
-        public async Task<bool> CheckPaymentAsPaidByPaymentTypeAsync(int idPaymentType, int idAppUser, string idListing)
-        {
-            return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CheckPaymentAsPaidByPaymentType", new 
+		public async Task<bool> CheckPaymentAsPaidByPaymentTypeAsync(int idPaymentType, int idAppUser, string idListing)
+		{
+			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CheckPaymentAsPaidByPaymentType", new
 			{
-                IdPaymentType= idPaymentType,
-                IdAppUser = idAppUser,
-                IdListing = idListing
-            });
-        } 
+				IdPaymentType = idPaymentType,
+				IdAppUser = idAppUser,
+				IdListing = idListing
+			});
+		}
 
 		public Task<IEnumerable<KeyValuePair<int, string>>> GetTaskStatusesAsync()
 		{
@@ -397,25 +485,26 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			return QueryAsync<KeyValuePair<int, string>>("usp_Configuration_GetTaskPriority");
 		}
 
-        [BypassCache]
-        public async Task<bool> CheckSubscriptionPlanAsUpgradeAsync(int subscriptionPlanType, int idAppUser, string idListing)
-        {
-            return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CheckSubscriptionPlanAsUpgrade", new
-            {
-                SubscriptionPlanType = subscriptionPlanType,
-                IdAppUser = idAppUser,
-                IdListing = idListing
-            });
-        }
+		[BypassCache]
+		public async Task<bool> CheckSubscriptionPlanAsUpgradeAsync(int subscriptionPlanType, int idAppUser,
+			string idListing)
+		{
+			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CheckSubscriptionPlanAsUpgrade", new
+			{
+				SubscriptionPlanType = subscriptionPlanType,
+				IdAppUser = idAppUser,
+				IdListing = idListing
+			});
+		}
 
-        [BypassCache]
-        public async Task<string> GetMonthlyPlanSubscriptionIdForCancelAsync(int idAppUser, string idListing)
-        {
-            return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetMonthlyPlanSubscriptionIdForCancel", new
-            {                
-                IdAppUser = idAppUser,
-                IdListing = idListing
-            });
-        }
-    }
+		[BypassCache]
+		public async Task<string> GetMonthlyPlanSubscriptionIdForCancelAsync(int idAppUser, string idListing)
+		{
+			return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetMonthlyPlanSubscriptionIdForCancel", new
+			{
+				IdAppUser = idAppUser,
+				IdListing = idListing
+			});
+		}
+	}
 }
