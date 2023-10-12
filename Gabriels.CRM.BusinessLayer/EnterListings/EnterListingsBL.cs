@@ -94,5 +94,9 @@ namespace Gabriels.CRM.BusinessLayer.EnterListings
         {
             return await _enterListingsDAL.CheckEnterListingIsAvailableInCRMAsync(idListing);
         }
+        public async Task<IEnumerable<Representation>> GetRepresentationAsync()
+        {
+            return Mapper.Map<IEnumerable<Representation>>(await _enterListingsDAL.GetRepresentationAsync());
+        }
     }
 }

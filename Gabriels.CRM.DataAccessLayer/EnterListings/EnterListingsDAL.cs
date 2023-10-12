@@ -107,7 +107,8 @@ namespace Gabriels.CRM.DataAccessLayer.EnterListings
                 IdLanguage = enterListingInfo.IdLanguage,
                 IdAmenities = enterListingInfo.IdAmenities,
                 EnterListingsMultimedia = (enterListingInfo.EnterListingsMultimedia ?? new List<TypeMultimediaInfo>()).AsTableValuedParameter(TVPType.EnterListingsMultimedia,
-                    TVPColumnDefinition.TypeMultimedia)
+                    TVPColumnDefinition.TypeMultimedia),
+                IdRepresentation = enterListingInfo.IdRepresentation
             });
         }
 
@@ -165,6 +166,10 @@ namespace Gabriels.CRM.DataAccessLayer.EnterListings
         public async Task<bool> CheckEnterListingIsAvailableInCRMAsync(string idListing)
         {
             return await QueryFirstOrDefaultAsync<bool>("usp_CRM_EnterListings_IsAvailable", new { idListing });
+        }
+        public async Task<IEnumerable<RepresentationInfo>> GetRepresentationAsync()
+        {
+            return await QueryAsync<RepresentationInfo>("usp_Configuration_GetEL_Representation");
         }
     }
 }

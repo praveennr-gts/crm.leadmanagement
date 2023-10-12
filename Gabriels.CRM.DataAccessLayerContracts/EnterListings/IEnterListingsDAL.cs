@@ -22,5 +22,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.EnterListings
         Task<IEnumerable<AmenitiesCategoryInfo>> GetAmenitiesCategoryAsync();
         Task<IEnumerable<AmenitiesInfo>> GetAmenitiesAsync(string idListing);
         Task<bool> CheckEnterListingIsAvailableInCRMAsync(string idListing);
+        Task<IEnumerable<RepresentationInfo>> GetRepresentationAsync();
     }
 }

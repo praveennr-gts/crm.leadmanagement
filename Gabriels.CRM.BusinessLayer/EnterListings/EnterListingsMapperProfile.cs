@@ -39,6 +39,8 @@ namespace Gabriels.CRM.BusinessLayer.EnterListings
                 .ForMember(dst => dst.IdAmenitiesCategory, map => map.MapFrom(src => src.IdType))
                 .ForMember(dst => dst.AmenitiesName, map => map.MapFrom(src => src.Title));
             CreateMap<TypeMultimediaInfo, EnterListingsMultimedia>().ReverseMap();
+            CreateMap<RepresentationInfo, Representation>()
+                .ForMember(dst => dst.IdRepresentation, map => map.MapFrom(src => src.IdRep));                
         }
     }
 }
