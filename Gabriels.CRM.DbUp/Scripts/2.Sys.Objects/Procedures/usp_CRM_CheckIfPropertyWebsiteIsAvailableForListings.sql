@@ -12,7 +12,7 @@ ALTER PROCEDURE [dbo].[usp_CRM_CheckIfPropertyWebsiteIsAvailableForListings]
 AS
 BEGIN
 	SELECT a.[Value] as IdListing, b.Datecreated
-	FROM @IdListing a
+	FROM @IdListings a
 	LEFT JOIN Listing_PropertyWebsite b WITH (NOLOCK)
 	ON a.[Value] = REPLACE(b.IdListing, '-offline', '')
 	WHERE b.ProcessStatus = 1
