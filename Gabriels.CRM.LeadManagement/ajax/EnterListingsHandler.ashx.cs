@@ -38,6 +38,7 @@ namespace LeadManagement.ajax
                         var languages = await EnterListingsBL.GetLanguagesAsync();
                         var countries = await AdminToolBL.GetCountriesFromAffinityAsync(LeadManagementHelper.AdminAPIUrl);
                         var amenitiesCategories = await EnterListingsBL.GetAmenitiesCategoryAsync();
+                        var representations = await EnterListingsBL.GetRepresentationAsync();
 
                         var enterListingOptions = new EnterListingOptions
                         {
@@ -50,7 +51,8 @@ namespace LeadManagement.ajax
                             PhoneTypes = phoneTypes,
                             Languages = languages,
                             Countries = countries,
-                            AmenitiesCategories = amenitiesCategories
+                            AmenitiesCategories = amenitiesCategories,
+                            Representations = representations
                         };
 
                         return new ProcessActionResult
@@ -108,7 +110,8 @@ namespace LeadManagement.ajax
                             IdLanguage = ActionParameters.GetInt("IdLanguage"),
                             IdAmenities = ActionParameters.GetString("IdAmenities"),
                             EnterListingsMultimedia = (List<EnterListingsMultimedia>)LeadManagementHelper.Deserialize(ActionParameters.GetString("EnterListingsMultimedia", "[]"),
-                                                        typeof(List<EnterListingsMultimedia>)) ?? new List<EnterListingsMultimedia>()
+                                                        typeof(List<EnterListingsMultimedia>)) ?? new List<EnterListingsMultimedia>(),
+                            IdRepresentation = ActionParameters.GetInt("IdRepresentation"),
                         };
 
                         var status = await EnterListingsBL.SaveEnterListingAsync(enterListing);
