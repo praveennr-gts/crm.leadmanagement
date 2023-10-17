@@ -1793,15 +1793,14 @@ namespace LeadManagement.ajax
 				{
 					var myListings = await ListingsBL.GetFilteredListingsAsync(
 								new Dictionary<string, object> { },
-								Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentListings,
-								fields: new[] { "id", "meta.date.lastUpdated", "_legacy.addrDisplay" }, excludeFields: false);
+								Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentListings);
 					if (myListings != null && myListings.Item2 > 0)
 					{
 						var res = await PropertyWebsiteBL.GetPropertyWebsiteForMainNavAsync(myListings.Item1);
 						return new ProcessActionResult
 						{
 							Status = true,
-							Data = new { toUpdate = res.Item1, toCreate = new { res.Item2.IdListing, res.Item2.AddressDisplay } }
+							Data = new { toUpdate = res.Item1, toCreate = new { res.Item2.IdListing, res.Item2.Address, res.Item2.AddrDisplay } }
 						};
 					}
 					return new ProcessActionResult
