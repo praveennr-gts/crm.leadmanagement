@@ -47,6 +47,7 @@ ALTER PROCEDURE [dbo].[usp_CRM_SaveSpecification_EnterListings] @IdAccountGroup 
 	,@IdFinancialTimePeriod INT = NULL
 	,@ProcessStatus INT = 0
 	,@DateCreated DATETIME = NULL
+	,@IdRepresentation [int]
 	,@EnterListingsAgents EnterListingsAgentsTVP READONLY
 	,@EnterListingsOpenHouses EnterListingsOpenHousesTVP READONLY
 	,@EnterListingsMultimedia EnterListingsMultimediaTVP READONLY
@@ -129,6 +130,7 @@ BEGIN
 			,[IdFinancialTimePeriod]
 			,[ProcessStatus]
 			,[DateCreated]
+			,[IdRepresentation]
 			)
 		SELECT @IdAccountGroup
 			,@IdAccount
@@ -170,6 +172,7 @@ BEGIN
 			,ISNULL(@IdFinancialTimePeriod, '')
 			,ISNULL(@ProcessStatus, '')
 			,ISNULL(@DateCreated, '')
+			,ISNULL(@IdRepresentation,'')
 
 		IF EXISTS (
 				SELECT TOP 1 1
@@ -251,6 +254,7 @@ BEGIN
 			,[SchoolHigh] = ISNULL(@SchoolHigh, SchoolHigh)
 			,[SchoolMiddle] = ISNULL(@SchoolMiddle, SchoolMiddle)
 			,[IdFinancialTimePeriod] = ISNULL(@IdFinancialTimePeriod, IdFinancialTimePeriod)
+			,[IdRepresentation] = ISNULL(@IdRepresentation, IdRepresentation)
 		WHERE [IdListing] = @IdListing
 			AND [IdAccountGroup] = @IdAccountGroup
 			AND [IdAccount] = @IdAccount
@@ -406,6 +410,7 @@ BEGIN
 				,[IdFinancialTimePeriod]
 				,[ProcessStatus]
 				,[DateCreated]
+				,[IdRepresentation]
 				)
 			SELECT @IdAccountGroup
 				,@IdAccount
@@ -447,6 +452,7 @@ BEGIN
 				,ISNULL(@IdFinancialTimePeriod, '')
 				,ISNULL(@ProcessStatus, '')
 				,ISNULL(@DateCreated, '')
+				,ISNULL(@IdRepresentation, '')
 
 			IF EXISTS (
 					SELECT TOP 1 1
@@ -528,6 +534,7 @@ BEGIN
 				,[SchoolHigh] = ISNULL(@SchoolHigh, SchoolHigh)
 				,[SchoolMiddle] = ISNULL(@SchoolMiddle, SchoolMiddle)
 				,[IdFinancialTimePeriod] = ISNULL(@IdFinancialTimePeriod, IdFinancialTimePeriod)
+				,[IdRepresentation] = ISNULL(@IdRepresentation, IdRepresentation)
 			WHERE IdListing = @IdListing
 				AND [IdAccountGroup] = @IdAccountGroup
 				AND [IdAccount] = @IdAccount

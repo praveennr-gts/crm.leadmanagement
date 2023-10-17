@@ -16,5 +16,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.EnterListings
         public IEnumerable<Language> Languages { get; set; }
         public IEnumerable<Country> Countries { get; set; }
         public IEnumerable<AmenitiesCategory> AmenitiesCategories { get; set; }
+        public IEnumerable<Representation> Representations { get; set; }
     }
 }
