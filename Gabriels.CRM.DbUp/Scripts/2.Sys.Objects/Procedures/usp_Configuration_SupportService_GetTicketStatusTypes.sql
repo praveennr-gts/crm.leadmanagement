@@ -16,15 +16,15 @@ BEGIN
 			WHERE IdAppUser = @IdAppUser
 			)
 	BEGIN
-		SELECT IdTicketStatusType
-			,Name
+		SELECT IdTicketStatusType As Id
+			,Name AS [Value]
 		FROM Configuration_SupportService_TicketStatusTypes
 		WHERE IdAppUser = @IdAppUser
 	END
 	ELSE
 	BEGIN
-		SELECT IdTicketStatusType
-			,Name
+		SELECT IdTicketStatusType As Id
+			,Name AS [Value]
 		FROM Configuration_SupportService_TicketStatusTypes
 		WHERE IdAppUser = 0
 	END

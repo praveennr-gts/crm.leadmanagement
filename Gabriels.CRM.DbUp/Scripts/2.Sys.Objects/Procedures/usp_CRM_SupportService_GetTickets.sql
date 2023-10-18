@@ -11,7 +11,7 @@ ALTER PROCEDURE [dbo].[usp_CRM_SupportService_GetTickets] @IdAppUser INT
 	,@Start INT = 0
 	,@Count INT = 25
 	,@Type INT = NULL
-	,@SortColumn VARCHAR(100) = 'CreationDate'
+	,@SortColumn VARCHAR(100) = 'DateCreated'
 	,@SortMode VARCHAR(50) = 'DESC'
 	,@SearchKey VARCHAR(100) = NULL
 AS
@@ -104,7 +104,7 @@ BEGIN
 			ORDER BY CASE 
 					WHEN @SortMode = 'desc'
 						THEN CASE 
-								WHEN @SortColumn = 'CreationDate'
+								WHEN @SortColumn = 'DateCreated'
 									THEN DateCreated
 								ELSE LastCommentDate
 								END
@@ -112,7 +112,7 @@ BEGIN
 				,CASE 
 					WHEN @SortMode = 'asc'
 						THEN CASE 
-								WHEN @SortColumn = 'CreationDate'
+								WHEN @SortColumn = 'DateCreated'
 									THEN DateCreated
 								ELSE LastCommentDate
 								END

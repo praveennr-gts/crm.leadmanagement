@@ -16,15 +16,15 @@ BEGIN
 			WHERE IdAppUser = @IdAppUser
 			)
 	BEGIN
-		SELECT IdProductType
-			,Name
+		SELECT IdProductType AS Id
+			,Name AS [Value]
 		FROM Configuration_SupportService_ProductTypes
 		WHERE IdAppUser = @IdAppUser
 	END
 	ELSE
 	BEGIN
-		SELECT IdProductType
-			,Name
+		SELECT IdProductType AS Id
+			,Name AS [Value]
 		FROM Configuration_SupportService_ProductTypes
 		WHERE IdAppUser = 0
 	END

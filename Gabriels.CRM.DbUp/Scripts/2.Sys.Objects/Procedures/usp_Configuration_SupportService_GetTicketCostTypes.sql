@@ -16,15 +16,15 @@ BEGIN
 			WHERE IdAppUser = @IdAppUser
 			)
 	BEGIN
-		SELECT IdTicketCostType
-			,Name
+		SELECT IdTicketCostType AS Id
+			,Name AS [Value]
 		FROM Configuration_SupportService_TicketCostTypes
 		WHERE IdAppUser = @IdAppUser
 	END
 	ELSE
 	BEGIN
-		SELECT IdTicketCostType
-			,Name
+		SELECT IdTicketCostType AS Id
+			,Name AS [Value]
 		FROM Configuration_SupportService_TicketCostTypes
 		WHERE IdAppUser = 0
 	END
