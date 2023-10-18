@@ -56,8 +56,8 @@ BEGIN
 		IdComment INT IDENTITY(1, 1) NOT NULL
 		,IdTicket INT NOT NULL
 		,Comment VARCHAR(MAX)
-		,AttachName VARCHAR(200)
-		,AttachUrl VARCHAR(500)
+		,AttachedName VARCHAR(200)
+		,AttachedUrl VARCHAR(500)
 		,DateUpdated DATETIME
 		,Author INT
 		)
@@ -69,15 +69,15 @@ BEGIN
 	CREATE TABLE SupportService_Tickets (
 		IdTicket INT IDENTITY(1, 1) NOT NULL
 		,IdAppUser INT
-		,DateCreated DATETIME
 		,Title VARCHAR(200)
 		,IdTicketType INT
-		,IdProductType INT
 		,IdTicketStatusType INT
+		,IdTicketCostType INT
+		,IdProductType INT
+		,DateCreated DATETIME
+		,DateApproved DATETIME
 		,DateCompleted DATETIME
 		,Amount MONEY
-		,IdTicketCostType INT
-		,DateApproved DATETIME
 		,GTSAssignee INT
 		)
 END

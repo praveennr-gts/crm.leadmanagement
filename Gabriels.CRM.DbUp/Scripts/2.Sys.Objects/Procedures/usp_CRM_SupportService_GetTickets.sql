@@ -17,17 +17,6 @@ ALTER PROCEDURE [dbo].[usp_CRM_SupportService_GetTickets] @IdAppUser INT
 AS
 BEGIN
 	DECLARE @RecordType INT
-		,@Sortby VARCHAR(100)
-
-	IF @SortColumn = 'CreationDate'
-	BEGIN
-		SET @Sortby = 'DateCreated'
-	END
-
-	IF @SortColumn = 'LastComment'
-	BEGIN
-		SET @Sortby = 'LastCommentDate'
-	END
 
 	SELECT @RecordType = RecordType
 	FROM vw_AppUser_AppUserContexts WITH (NOLOCK)
@@ -112,19 +101,29 @@ BEGIN
 
 	SELECT *
 		,ROW_NUMBER() OVER (
-			ORDER BY CASE WHEN @SortMode='desc'
-					THEN @Sortby END DESC 
-					,CASE 
-					WHEN @SortMode = 'asc' THEN
-						@Sortby END ASC
-					
-			) RowNumber
+			ORDER BY CASE 
+					WHEN @SortMode = 'desc'
+						THEN CASE 
+								WHEN @SortColumn = 'CreationDate'
+									THEN DateCreated
+								ELSE LastCommentDate
+								END
+					END DESC
+				,CASE 
+					WHEN @SortMode = 'asc'
+						THEN CASE 
+								WHEN @SortColumn = 'CreationDate'
+									THEN DateCreated
+								ELSE LastCommentDate
+								END
+					END ASC
+			) OrderNo
 	INTO #Tickets
 	FROM #FilteredTickets
 
 	SELECT *
 	FROM #Tickets
-	WHERE RowNumber BETWEEN @Start
+	WHERE OrderNo BETWEEN @Start
 			AND @Count
 END
 GO
