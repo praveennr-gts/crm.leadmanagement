@@ -108,13 +108,14 @@ namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 			var idListings = listings.Select(i => i.IdListing).ToList().ConvertAll(id => new StringValueInfo { Value = id });
 			var listingsWithPW = await _propertyWebsiteDAL.GetPropertyWebsiteForMainNavAsync(idListings);
 
-			if (listingsWithPW.Count() > listings.Count())
+			if (listingsWithPW.Count() >= listings.Count())
 			{
 				var result = await _propertyWebsiteDAL.GetPropertyWebsiteAsync(listingsWithPW.OrderByDescending(i => i.DateCreated).FirstOrDefault().IdListing);
 				return new Tuple<PropertyWebsiteData, ListingES>(Mapper.Map<PropertyWebsiteData>(result), null);
 			}
 
-			return new Tuple<PropertyWebsiteData, ListingES>(null, listings.Where(l => listingsWithPW.All(l2 => l2.IdListing == l.IdListing)).OrderByDescending(i => i.DateLastUpdated).FirstOrDefault());
+			var ids = listingsWithPW.Select(i => i.IdListing.ToLower()).ToList();
+			return new Tuple<PropertyWebsiteData, ListingES>(null, listings.Where(l => ids.IndexOf(l.IdListing.ToLower()) == -1).OrderByDescending(i => i.DateLastUpdated).FirstOrDefault());
 		}
 	}
 }
