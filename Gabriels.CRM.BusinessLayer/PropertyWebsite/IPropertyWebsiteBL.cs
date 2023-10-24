@@ -6,7 +6,9 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 {
+	using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 	using Gabriels.CRM.Common.Entities.Enums;
+	using System;
 
 	[Intercept(InterceptorService.Security)]
 	public interface IPropertyWebsiteBL
@@ -20,5 +22,7 @@ namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 
 		Task<PropertyWebsiteData> ExtendPropertyWebsiteExpirationDateAsync(int idPropertyWebsite, string idListing,
 			string listingAddress);
+
+		Task<Tuple<PropertyWebsiteData, ListingES>> GetPropertyWebsiteForMainNavAsync(IEnumerable<ListingES> listings);
 	}
 }

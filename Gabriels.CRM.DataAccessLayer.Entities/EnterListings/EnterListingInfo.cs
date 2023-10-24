@@ -51,5 +51,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.EnterListings
         public string IdAmenities { get; set; }
         public IEnumerable<TypeMultimediaInfo> EnterListingsMultimedia { get; set; }
         public int IdLanguage { get; set; }
+        public int IdRepresentation { get; set; }
     }
 }

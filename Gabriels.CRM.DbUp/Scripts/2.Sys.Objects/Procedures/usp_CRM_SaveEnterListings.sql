@@ -7,7 +7,7 @@ GO
 CREATE
 	OR
 
-ALTER   PROCEDURE [dbo].[usp_CRM_SaveEnterListings] @IdAccountGroup [int]
+ALTER  PROCEDURE [dbo].[usp_CRM_SaveEnterListings] @IdAccountGroup [int]
 	,@IdAccount [int]
 	,@IdListingType [int]
 	,@IdListingStatus [int]
@@ -47,6 +47,7 @@ ALTER   PROCEDURE [dbo].[usp_CRM_SaveEnterListings] @IdAccountGroup [int]
 	,@IdFinancialTimePeriod INT = NULL
 	,@ProcessStatus INT = 0
 	,@DateCreated DATETIME = NULL
+	,@IdRepresentation [int]
 	,@EnterListingsAgents EnterListingsAgentsTVP READONLY
 	,@EnterListingsOpenHouses EnterListingsOpenHousesTVP READONLY
 	,@EnterListingsMultimedia EnterListingsMultimediaTVP READONLY
@@ -94,6 +95,7 @@ BEGIN
 	,@IdFinancialTimePeriod = @IdFinancialTimePeriod
 	,@ProcessStatus = @ProcessStatus
 	,@DateCreated = @DateCreated
+	,@IdRepresentation = @IdRepresentation
 	,@EnterListingsAgents = @EnterListingsAgents
 	,@EnterListingsOpenHouses = @EnterListingsOpenHouses
 	,@EnterListingsMultimedia = @EnterListingsMultimedia

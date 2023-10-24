@@ -55,6 +55,7 @@ BEGIN
 			,a.[IdFinancialTimePeriod]
 			,a.[ProcessStatus]
 			,a.[DateCreated]
+			,a.[IdRepresentation]
 			,1 AS IsManual 
 		FROM dbo.[EnterListings_ManuallyEntered] a WITH (NOLOCK)
 		WHERE a.[IdListing] = @IdListing
@@ -130,6 +131,7 @@ BEGIN
 			,a.[IdFinancialTimePeriod]
 			,a.[ProcessStatus]
 			,a.[DateCreated]
+			,a.[IdRepresentation]
 		FROM dbo.[EnterListings_Edited] a WITH (NOLOCK)
 		WHERE a.[IdListing] = @IdListing
 
