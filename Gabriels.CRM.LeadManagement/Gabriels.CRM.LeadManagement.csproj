@@ -118,6 +118,9 @@
     <Compile Include="ajax\AuthenticationHandler.ashx.cs">
       <DependentUpon>AuthenticationHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\SupportServiceHandler.ashx.cs">
+      <DependentUpon>SupportServiceHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\TaskHandler.ashx.cs">
       <DependentUpon>TaskHandler.ashx</DependentUpon>
     </Compile>
@@ -395,6 +398,7 @@
     <Content Include="ajax\NavigationManagementHandler.ashx" />
     <Content Include="ajax\AgentWebsiteManagementHandler.ashx" />
     <Content Include="ajax\TaskHandler.ashx" />
+    <Content Include="ajax\SupportServiceHandler.ashx" />
     <None Include="Properties\PublishProfiles\Local Export.pubxml" />
     <None Include="Properties\PublishProfiles\Local File System.pubxml" />
     <Content Include="ServiceProxy.ashx" />
