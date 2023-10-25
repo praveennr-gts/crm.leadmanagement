@@ -110,8 +110,10 @@ namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 
 			if (listingsWithPW.Count() >= listings.Count())
 			{
-				var result = await _propertyWebsiteDAL.GetPropertyWebsiteAsync(listingsWithPW.OrderByDescending(i => i.DateCreated).FirstOrDefault().IdListing);
-				return new Tuple<PropertyWebsiteData, ListingES>(Mapper.Map<PropertyWebsiteData>(result), null);
+				var l = listingsWithPW.OrderByDescending(i => i.DateCreated).FirstOrDefault();
+				var listingES = listings.Where(i => i.IdListing == l.IdListing).FirstOrDefault();
+				var result = await _propertyWebsiteDAL.GetPropertyWebsiteAsync(l.IdListing);
+				return new Tuple<PropertyWebsiteData, ListingES>(Mapper.Map<PropertyWebsiteData>(result), listingES);
 			}
 
 			var ids = listingsWithPW.Select(i => i.IdListing.ToLower()).ToList();
