@@ -1800,7 +1800,7 @@ namespace LeadManagement.ajax
 						return new ProcessActionResult
 						{
 							Status = true,
-							Data = new { toUpdate = res.Item1, listingData = res.Item2 == null ? null : new { res.Item2.IdListing, res.Item2.Address, res.Item2.AddrDisplay } }
+							Data = new { toUpdate = res.Item1, listingData = res.Item2 == null ? null : new { res.Item2.IdListing, res.Item2.Address, res.Item2.AddrDisplay, res.Item2.AddressDisplay, res.Item2.SeoURL } }
 						};
 					}
 					return new ProcessActionResult
