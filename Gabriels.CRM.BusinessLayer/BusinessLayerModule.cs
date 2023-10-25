@@ -58,6 +58,7 @@ using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.BusinessLayer.Serialization;
 using Gabriels.CRM.BusinessLayer.ServiceProviders;
 using Gabriels.CRM.BusinessLayer.SSOUrlProvider;
+using Gabriels.CRM.BusinessLayer.SupportService;
 using Gabriels.CRM.BusinessLayer.Tags.Getters;
 using Gabriels.CRM.BusinessLayer.Tasks;
 using Gabriels.CRM.BusinessLayer.Teams;
@@ -271,6 +272,9 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<AgentWebsiteManagementBL>().As<IAgentWebsiteManagementBL>();
 
 			builder.RegisterType<EnterListingsBL>().As<IEnterListingsBL>();
+
+			//SupportService
+			builder.RegisterType<SupportServiceBL>().As<ISupportServiceBL>();
 		}
 	}
 }

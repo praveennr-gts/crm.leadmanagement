@@ -1,7 +1,8 @@
-﻿using System;
+﻿using Castle.Core.Internal;
+using NUglify.Helpers;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using Castle.Core.Internal;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -56,6 +57,13 @@ namespace Gabriels.CRM.LeadManagement
 		public string GetString(string key, string defaultValue = null)
 		{
 			return Exists(key) ? Convert.ToString(_parameters[key.ToLower()]).Trim() : defaultValue;
+		}
+
+		public string GetStringOrNull(string key)
+		{
+			return Exists(key) && !GetString(key).IsNullOrWhiteSpace()
+				? Convert.ToString(_parameters[key.ToLower()]).Trim()
+				: null;
 		}
 
 		public bool GetBool(string key)
