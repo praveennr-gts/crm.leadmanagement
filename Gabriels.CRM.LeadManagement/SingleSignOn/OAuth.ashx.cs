@@ -4,8 +4,10 @@ using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.Common.Serialization;
 using LeadManagement.Base;
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Net;
@@ -125,8 +127,18 @@ namespace Gabriels.CRM.LeadManagement.SingleSignOn
 										}
 									case PageAction.Office365OAuth:
 										{
-											var exchangeAutoSyncEnabled = (bool)context.Session["exchangeAutoSyncEnabled"];
-											success = await AccountBL.UpdateExchangeSyncInfoAsync(currentUser, obj,
+                                            var exchangeAutoSyncEnabled = false;
+                                            if (context.Session["exchangeAutoSyncEnabled"] == null)
+                                            {
+                                                var sessionData = await AccountBL.GetUserSessionAsync(currentUser.IdAppUser, context.Session.SessionID);
+                                                var sessionValue = new JSSerializer().Deserialize<Dictionary<string, object>>(sessionData);
+                                                exchangeAutoSyncEnabled = (bool)sessionValue["exchangeAutoSyncEnabled"];
+                                            }
+                                            else
+                                            {
+                                                exchangeAutoSyncEnabled = (bool)context.Session["exchangeAutoSyncEnabled"];
+                                            }                                            
+                                            success = await AccountBL.UpdateExchangeSyncInfoAsync(currentUser, obj,
 												exchangeAutoSyncEnabled);
 											currentUser.ExchangeSyncEnabled = currentUser.ExchangeSyncEnabled || success;
 											currentUser.ExchangeAutoSyncEnabled = success

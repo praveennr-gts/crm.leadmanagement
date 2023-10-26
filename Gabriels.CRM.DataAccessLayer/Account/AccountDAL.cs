@@ -573,5 +573,24 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				Password = password
 			});
 		}
-	}
+        public async Task<int> AddUserSessionAsync(int idAppUser, string sessionId, string sessionKey, string sessionValue)
+        {
+            return await ExecuteAsync("usp_CRM_AddUserSession", new 
+			{ 
+				IdAppUser = idAppUser,
+				SessionId = sessionId,
+				SessionKey = sessionKey,
+				SessionValue = sessionValue
+			});
+        }
+
+        public async Task<string> GetUserSessionAsync(int idAppUser, string sessionId)
+        {
+            return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetUserSession ", new
+            {
+                IdAppUser = idAppUser,
+                SessionId = sessionId,
+            });
+        }
+    }
 }
