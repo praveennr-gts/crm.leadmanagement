@@ -51,6 +51,7 @@ using Gabriels.CRM.DataAccessLayer.Saml.XpressDocs;
 using Gabriels.CRM.DataAccessLayer.ServiceProviders;
 using Gabriels.CRM.DataAccessLayer.Sharing;
 using Gabriels.CRM.DataAccessLayer.SSOUrlProvider;
+using Gabriels.CRM.DataAccessLayer.SupportService;
 using Gabriels.CRM.DataAccessLayer.Tasks;
 using Gabriels.CRM.DataAccessLayer.Teams;
 using Gabriels.CRM.DataAccessLayer.Templates;
@@ -106,6 +107,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Saml.XpressDocs;
 using Gabriels.CRM.DataAccessLayerContracts.ServiceProviders;
 using Gabriels.CRM.DataAccessLayerContracts.Sharing;
 using Gabriels.CRM.DataAccessLayerContracts.SSOUrlProvider;
+using Gabriels.CRM.DataAccessLayerContracts.SupportService;
 using Gabriels.CRM.DataAccessLayerContracts.Tasks;
 using Gabriels.CRM.DataAccessLayerContracts.Teams;
 using Gabriels.CRM.DataAccessLayerContracts.Templates;
@@ -248,6 +250,9 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<AgentWebsiteManagementDAL>().As<IAgentWebsiteManagementDAL>();
 
 			builder.RegisterType<EnterListingsDAL>().As<IEnterListingsDAL>();
+
+			//SupportService
+			builder.RegisterType<SupportServiceDAL>().As<ISupportServiceDAL>();
 		}
 	}
 }

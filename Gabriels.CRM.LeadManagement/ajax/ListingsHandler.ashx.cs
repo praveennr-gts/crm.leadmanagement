@@ -88,6 +88,7 @@ namespace LeadManagement.ajax
 		private const string CreateComingSoonPropertyWebsiteRequest = "CreateComingSoonPropertyWebsiteRequest";
 		private const string CreatePropertyWebsiteRequest = "CreatePropertyWebsiteRequest";
 		private const string GetPropertyWebsiteThemes = "GetPropertyWebsiteThemes";
+		private const string GetPropertyWebsiteForMainNav = "GetPropertyWebsiteForMainNav";
 		private const string ExtendPropertyWebsiteExpirationDate = "ExtendPropertyWebsiteExpirationDate";
 		private const string AppendRecordLookup = "AppendRecordLookup";
 		private const string GetMarketPulseData = "GetMarketPulseData";
@@ -1785,6 +1786,27 @@ namespace LeadManagement.ajax
 					{
 						Status = true,
 						Data = new {propertyWebsite, themes}
+					};
+				}
+
+				case GetPropertyWebsiteForMainNav:
+				{
+					var myListings = await ListingsBL.GetFilteredListingsAsync(
+								new Dictionary<string, object> { },
+								Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentListings);
+					if (myListings != null && myListings.Item2 > 0)
+					{
+						var res = await PropertyWebsiteBL.GetPropertyWebsiteForMainNavAsync(myListings.Item1);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { toUpdate = res.Item1, listingData = res.Item2 == null ? null : new { res.Item2.IdListing, res.Item2.Address, res.Item2.AddrDisplay, res.Item2.AddressDisplay, res.Item2.SeoURL } }
+						};
+					}
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = null
 					};
 				}
 

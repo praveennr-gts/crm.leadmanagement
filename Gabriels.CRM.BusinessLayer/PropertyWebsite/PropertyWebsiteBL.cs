@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.PropertyWebsite;
+using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
@@ -7,8 +8,10 @@ using Gabriels.CRM.Common.Serialization;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.PropertyWebsite;
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
 
 namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 {
@@ -98,6 +101,23 @@ namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 			}
 
 			return Mapper.Map<PropertyWebsiteData>(result);
+		}
+
+		public async Task<Tuple<PropertyWebsiteData, ListingES>> GetPropertyWebsiteForMainNavAsync(IEnumerable<ListingES> listings)
+		{
+			var idListings = listings.Select(i => i.IdListing).ToList().ConvertAll(id => new StringValueInfo { Value = id });
+			var listingsWithPW = await _propertyWebsiteDAL.GetPropertyWebsiteForMainNavAsync(idListings);
+
+			if (listingsWithPW.Count() >= listings.Count())
+			{
+				var l = listingsWithPW.OrderByDescending(i => i.DateCreated).FirstOrDefault();
+				var listingES = listings.Where(i => i.IdListing == l.IdListing).FirstOrDefault();
+				var result = await _propertyWebsiteDAL.GetPropertyWebsiteAsync(l.IdListing);
+				return new Tuple<PropertyWebsiteData, ListingES>(Mapper.Map<PropertyWebsiteData>(result), listingES);
+			}
+
+			var ids = listingsWithPW.Select(i => i.IdListing.ToLower()).ToList();
+			return new Tuple<PropertyWebsiteData, ListingES>(null, listings.Where(l => ids.IndexOf(l.IdListing.ToLower()) == -1).OrderByDescending(i => i.DateLastUpdated).FirstOrDefault());
 		}
 	}
 }

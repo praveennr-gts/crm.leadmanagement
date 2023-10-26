@@ -16,7 +16,6 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Xml.Serialization;
-using Gabriels.CRM.Common.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {

@@ -9,6 +9,8 @@ using System.Threading.Tasks;
 namespace Gabriels.CRM.DataAccessLayer.PropertyWebsite
 {
 	using Gabriels.CRM.Common.Entities.Enums;
+	using Gabriels.CRM.DataAccessLayer.Entities.Common;
+	using Gabriels.CRM.DataAccessLayer.Utilities;
 
 	class PropertyWebsiteDAL : BaseDataAccessLayer, IPropertyWebsiteDAL
 	{
@@ -55,6 +57,14 @@ namespace Gabriels.CRM.DataAccessLayer.PropertyWebsite
 				{
 					IdAppUserContext = idAppUserContext,
 					IdPropertyWebsite = idPropertyWebsite
+				});
+		}
+
+		public async Task<IEnumerable<PWListingInfo>> GetPropertyWebsiteForMainNavAsync(IEnumerable<StringValueInfo> idListings)
+		{
+			return await QueryAsync<PWListingInfo>("usp_CRM_CheckIfPropertyWebsiteIsAvailableForListings",
+				new { IdListings = (idListings ?? new List<StringValueInfo>()).AsTableValuedParameter(
+						TVPType.String, TVPColumnDefinition.StringType)
 				});
 		}
 
