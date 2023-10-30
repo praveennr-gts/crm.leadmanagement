@@ -13,6 +13,8 @@ using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
+using Gabriels.CRM.Common.Serialization;
+using System.Collections.Generic;
 
 namespace LeadManagement
 {
@@ -131,12 +133,18 @@ namespace LeadManagement
 
 						if (Action == PageAction.Office365OAuth)
 						{
-							Session.Add("exchangeAutoSyncEnabled",
-								!string.IsNullOrEmpty(Request["exchangeAutoSyncEnabled"]) &&
-								bool.TryParse(Request["exchangeAutoSyncEnabled"], out var exchangeAutoSyncEnabled)
-									? exchangeAutoSyncEnabled
-									: currentUser.ExchangeAutoSyncEnabled);
-						}
+                            var exchangeAutoSyncEnabledValue = !string.IsNullOrEmpty(Request["exchangeAutoSyncEnabled"]) &&
+                                bool.TryParse(Request["exchangeAutoSyncEnabled"], out var exchangeAutoSyncEnabled)
+                                    ? exchangeAutoSyncEnabled
+                                    : currentUser.ExchangeAutoSyncEnabled;
+                            Session.Add("exchangeAutoSyncEnabled", exchangeAutoSyncEnabledValue);
+                            var sessionData = new Dictionary<string, object>
+                            {
+                                { "exchangeAutoSyncEnabled", exchangeAutoSyncEnabledValue }
+                            };
+                            var sessionValue = new JSSerializer().Serialize(sessionData);
+                            await AccountBL.AddUserSessionAsync(currentUser.IdAppUser, Session.SessionID, "exchangeAutoSyncEnabled", sessionValue);
+                        }
 
 						var authCodeUrl = GenerateAuthCodeUrl(oAuthSyncConfiguration, currentUserState, this.Context, Action);
 

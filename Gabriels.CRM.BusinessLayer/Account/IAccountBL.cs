@@ -173,5 +173,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		Task<string> GetAuthTokenFromEmailTokenAsync(string token);
 
 		Task<bool> UpdatePasswordAsync(string password);
-	}
+
+		Task<bool> AddUserSessionAsync(int idAppUser, string sessionId, string sessionKey, string sessionValue);
+
+        Task<string> GetUserSessionAsync(int idAppUser, string sessionId);
+    }
 }

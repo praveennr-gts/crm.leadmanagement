@@ -1164,5 +1164,15 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var user = _applicationUserProvider.GetApplicationUser();
 			return await _accountDAL.UpdatePasswordAsync(user.IdAppUser, password) > 0;
 		}
-	}
+
+        public async Task<bool> AddUserSessionAsync(int idAppUser, string sessionId, string sessionKey, string sessionValue)
+        {            
+            return await _accountDAL.AddUserSessionAsync(idAppUser, sessionId, sessionKey, sessionValue) > 0;
+        }
+
+        public async Task<string> GetUserSessionAsync(int idAppUser, string sessionId)
+        {
+            return await _accountDAL.GetUserSessionAsync(idAppUser, sessionId);
+        }
+    }
 }
