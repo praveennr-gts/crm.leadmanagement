@@ -56,19 +56,27 @@ BEGIN
 	FROM Payments_Logs p
 	INNER JOIN Configuration_PaymentTypes c ON c.IdPaymentType = p.IdPaymentType
 	WHERE p.StripeSessionId = @StripeSessionId
-	
 
 	IF @PaymentStatus = 'paid'
 	BEGIN
-
-		SELECT @IdAppUser = IdAppUser
-			,@IdRole = b.IdRole
-			,@IdPaymentType = b.IdPaymentType
+		SELECT @IdAppUser = A.IdAppUser
+			,@IdRole = E.IdRole
+			,@IdPaymentType = B.IdPaymentType
 			,@IdListing = ISNULL(IdListing, '')
-		FROM Payments_Logs a
-		INNER JOIN Configuration_PaymentTypes b ON a.IdPaymentType = b.IdPaymentType
+		FROM Payments_Logs A WITH (NOLOCK)
+		INNER JOIN Configuration_PaymentTypes B WITH (NOLOCK) ON A.IdPaymentType = B.IdPaymentType
+		LEFT JOIN vw_AppUser_AppUserContexts C WITH (NOLOCK) ON A.IdAppUser = C.IdAppUser
+			AND C.DefaultContext = 1
+		LEFT JOIN Cache_ParentAccounts D WITH (NOLOCK) ON C.IdAccountGroup = D.IdAccountGroup
+			AND C.IdAccount = D.IdAccount
+		LEFT JOIN Configuration_Website_PaymentTypes E WITH (NOLOCK) ON E.IdWebsite = D.IdWebsite
+			AND E.IdPaymentType = A.IdPaymentType
 		WHERE StripeSessionId = @StripeSessionId
-		AND b.PaymentType NOT IN ('AgentWebsiteCustomDomain','SSLCertificate','PropertyWebsiteCustomDomain')				
+			AND B.PaymentType NOT IN (
+				'AgentWebsiteCustomDomain'
+				,'SSLCertificate'
+				,'PropertyWebsiteCustomDomain'
+				)
 
 		UPDATE PropertyWebsiteRequest
 		SET ProcessStatus = 0
@@ -78,14 +86,18 @@ BEGIN
 		UPDATE Listing_PropertyWebsite
 		SET ProcessStatus = 0
 		WHERE IdListing = @IdListing
-			AND ProcessStatus = - 2	
+			AND ProcessStatus = - 2
 
 		UPDATE Payments_Logs
-		SET SubscriptionEndDate = DATEADD(YY,1,Datecreated)
+		SET SubscriptionEndDate = DATEADD(YY, 1, Datecreated)
 		WHERE StripeSessionId = @StripeSessionId
-		AND ISNULL(SubscriptionEndDate,'') = ''
-		AND IdPaymentType IN (7,8,10)
-      
+			AND ISNULL(SubscriptionEndDate, '') = ''
+			AND IdPaymentType IN (
+				7
+				,8
+				,10
+				)
+
 		IF EXISTS (
 				SELECT TOP 1 1
 				FROM Payments_Logs
@@ -101,20 +113,20 @@ BEGIN
 				INNER JOIN Roles c ON b.IdRole = c.IdRole
 				WHERE a.IdAppUser = @IdAppUser
 					AND c.RoleName = 'FullVelocitySubscriptionAgent'
-				) 
-			
+				)
 		BEGIN
 			SET @HasFullVelocitySubscription = 1
 		END
 
-		IF ISNULL(@IdRole, 0) <> 0  AND @HasFullVelocitySubscription <> 1
+		IF ISNULL(@IdRole, 0) <> 0
+			AND @HasFullVelocitySubscription <> 1
 		BEGIN
 			SELECT @RoleName = RoleName
 			FROM Roles
 			WHERE IdRole = @IdRole
 
 			UPDATE AppUser_Contexts
-			SET Name =  @RoleName
+			SET Name = @RoleName
 			WHERE IdAppUser = @IdAppUser
 				AND IsDefault = 1
 
@@ -123,16 +135,18 @@ BEGIN
 			FROM AppUser_Context_Roles a
 			INNER JOIN AppUser_Contexts b ON a.IdAppUserContext = b.IdAppUserContext
 			WHERE b.IdAppUser = @IdAppUser
-				AND b.IsDefault = 1         
-		
+				AND b.IsDefault = 1
 		END
-		
+
 		SELECT @IdAppUserContext = IdAppUserContext
 		FROM AppUser_Contexts
 		WHERE IdAppUser = @IdAppUser
-			AND IsDefault = 1		
+			AND IsDefault = 1
 
-		IF @IdPaymentType IN (2,9)
+		IF @IdPaymentType IN (
+				2
+				,9
+				)
 		BEGIN
 			SELECT @IdNotificationType = IdNotificationType
 			FROM NotificationType
@@ -144,7 +158,10 @@ BEGIN
 				,@NotificationData = NULL
 		END
 
-		IF @IdPaymentType IN (5,6)
+		IF @IdPaymentType IN (
+				5
+				,6
+				)
 			AND ISNULL(@IdListing, '') = ''
 		BEGIN
 			SELECT @IdNotificationType = IdNotificationType
@@ -159,38 +176,38 @@ BEGIN
 
 		IF @IdPaymentType = 4
 		BEGIN
-
 			IF EXISTS (
-				SELECT TOP 1 1
+					SELECT TOP 1 1
+					FROM Configuration_UINotification
+					WHERE IdWebsite = 680
+					)
+			BEGIN
+				DECLARE @IdUINotificationType IntTVP
+
+				INSERT INTO @IdUINotificationType
+				SELECT IdUINotificationType
 				FROM Configuration_UINotification
 				WHERE IdWebsite = 680
-				)
-		BEGIN
-			DECLARE @IdUINotificationType IntTVP
+					AND IsDefaultNotification = 1
 
-			INSERT INTO @IdUINotificationType
-			SELECT IdUINotificationType
-			FROM Configuration_UINotification
-			WHERE IdWebsite = 680
-				AND IsDefaultNotification = 1
+				EXEC usp_CRM_AddAppUser_UINotification @IdAppUserContext = @IdAppUserContext
+					,@IdUINotificationType = @IdUINotificationType
+			END
 
-			EXEC usp_CRM_AddAppUser_UINotification @IdAppUserContext = @IdAppUserContext
-				,@IdUINotificationType = @IdUINotificationType
-		END
-					
 			SELECT @IdNotificationType = IdNotificationType
 			FROM NotificationType
 			WHERE [Description] = 'Velocity CRM Welcome'
-
 
 			EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdNotificationType
 				,@Comments = @StripeSessionId
 				,@IdAppUserContext = @IdAppUserContext
 				,@NotificationData = 'Velocity CRM WelCome'
-			
 		END
 
-		IF @IdPaymentType IN(5,6)
+		IF @IdPaymentType IN (
+				5
+				,6
+				)
 			AND ISNULL(@IdListing, '') <> ''
 		BEGIN
 			DECLARE @PropertyWebsiteCount INT = 0
@@ -211,8 +228,7 @@ BEGIN
 					,@IdAppUserContext = @IdAppUserContext
 					,@NotificationData = @IdListing
 			END
-		END		
-		
+		END
 	END
 END
 GO
