@@ -171,5 +171,11 @@ namespace Gabriels.CRM.DataAccessLayer.EnterListings
         {
             return await QueryAsync<RepresentationInfo>("usp_Configuration_GetEL_Representation");
         }
+
+		public async Task<IEnumerable<EnterListingInfo>> GetInActiveListingsAsync(int idAppUserContext)
+        {
+            return await QueryAsync<EnterListingInfo>("usp_CRM_GetInactiveEnterListings",
+                new { IdAppUserContext = idAppUserContext });
+        }
     }
 }

@@ -33,6 +33,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.EnterListings
             appUserProvider = new Mock<IApplicationUserProvider>();
             context = new Mock<Context>();
             timeZoneBL = new Mock<ITimeZoneBL>();
+
+            appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
             appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
             enterListingsBL = new EnterListingsBL(enterListingsDAL.Object, appUserProvider.Object, timeZoneBL.Object);
         }
@@ -205,6 +207,19 @@ namespace Gabriels.CRM.BusinessLayer.Tests.EnterListings
 
             //Assert
             Assert.IsTrue(result);
+        }
+
+        [Test]
+        public async Task Test_GetInActiveListingsAsync()
+        {
+            //Arrange
+            enterListingsDAL.Setup(dal => dal.GetInActiveListingsAsync(It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<EnterListingInfo>>(new List<EnterListingInfo>()));
+
+            //Act
+            var result = await enterListingsBL.GetInActiveListingsAsync();
+
+            //Assert
+            Assert.IsNotNull(result);
         }
     }
 }

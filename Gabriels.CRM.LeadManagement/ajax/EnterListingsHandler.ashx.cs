@@ -17,6 +17,7 @@ namespace LeadManagement.ajax
         private const string SaveEnterListing = "SaveEnterListing";
         private const string GetEnterListingById = "GetEnterListingById";
         private const string GetAmenities = "GetAmenities";
+        private const string GetInActiveListings = "GetInActiveListings";
 
         public IEnterListingsBL EnterListingsBL { get; set; }
         public IAdminToolBL AdminToolBL { get; set; }
@@ -157,6 +158,16 @@ namespace LeadManagement.ajax
                         };
 
                     }
+
+                case GetInActiveListings:
+				{
+                    var listings = await EnterListingsBL.GetInActiveListingsAsync();
+                    return new ProcessActionResult
+                    {
+                        Status = true,
+                        Data = new { listings }
+                    };
+                }
 
                 default:
                     {
