@@ -108,7 +108,12 @@ namespace Gabriels.CRM.DataAccessLayer.EnterListings
                 IdAmenities = enterListingInfo.IdAmenities,
                 EnterListingsMultimedia = (enterListingInfo.EnterListingsMultimedia ?? new List<TypeMultimediaInfo>()).AsTableValuedParameter(TVPType.EnterListingsMultimedia,
                     TVPColumnDefinition.TypeMultimedia),
-                IdRepresentation = enterListingInfo.IdRepresentation
+                IdRepresentation = enterListingInfo.IdRepresentation,
+                AddrCountryIdRegion = enterListingInfo.AddrCountryIdRegion,
+                AddrCityIdRegion = enterListingInfo.AddrCityIdRegion,
+                AddrStateIdRegion = enterListingInfo.AddrStateIdRegion,
+                AddrZipIdRegion = enterListingInfo.AddrZipIdRegion,
+                AddrNeighborhoodIdRegion = enterListingInfo.AddrNeighborhoodIdRegion
             });
         }
 
@@ -172,10 +177,18 @@ namespace Gabriels.CRM.DataAccessLayer.EnterListings
             return await QueryAsync<RepresentationInfo>("usp_Configuration_GetEL_Representation");
         }
 
-		public async Task<IEnumerable<EnterListingInfo>> GetInActiveListingsAsync(int idAppUserContext)
+		public async Task<IEnumerable<EnterListingInfo>> GetInActiveListingsAsync(int idAppUserContext, int from, int to, string searchVal, string searchKey, string orderBy, bool orderAscending)
         {
             return await QueryAsync<EnterListingInfo>("usp_CRM_GetInactiveEnterListings",
-                new { IdAppUserContext = idAppUserContext });
+                new { 
+                    IdAppUserContext = idAppUserContext,
+                    RecordsFrom = from,
+                    RecordsTo = to,
+                    SearchKey = searchKey,
+                    SearchValue = searchVal,
+                    OrderBy = orderBy,
+                    OrderAscending = orderAscending
+                });
         }
     }
 }

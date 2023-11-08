@@ -113,6 +113,11 @@ namespace LeadManagement.ajax
                             EnterListingsMultimedia = (List<EnterListingsMultimedia>)LeadManagementHelper.Deserialize(ActionParameters.GetString("EnterListingsMultimedia", "[]"),
                                                         typeof(List<EnterListingsMultimedia>)) ?? new List<EnterListingsMultimedia>(),
                             IdRepresentation = ActionParameters.GetInt("IdRepresentation"),
+                            AddrCountryIdRegion = ActionParameters.GetString("AddrCountryIdRegion"),
+                            AddrCityIdRegion = ActionParameters.GetString("AddrCityIdRegion"),
+                            AddrStateIdRegion = ActionParameters.GetString("AddrStateIdRegion"),
+                            AddrZipIdRegion = ActionParameters.GetString("AddrZipIdRegion"),
+                            AddrNeighborhoodIdRegion = ActionParameters.GetString("AddrNeighborhoodIdRegion")
                         };
 
                         var status = await EnterListingsBL.SaveEnterListingAsync(enterListing);
@@ -161,7 +166,14 @@ namespace LeadManagement.ajax
 
                 case GetInActiveListings:
 				{
-                    var listings = await EnterListingsBL.GetInActiveListingsAsync();
+                    var listings = await EnterListingsBL.GetInActiveListingsAsync(
+                        ActionParameters.GetInt("from"),
+                        ActionParameters.GetInt("to"),
+                        ActionParameters.GetString("searchval"),
+                        ActionParameters.GetString("searchkey"),
+                        ActionParameters.GetString("orderBy"),
+                        ActionParameters.GetBoolOrNull("orderAscending") ?? false
+                        );
                     return new ProcessActionResult
                     {
                         Status = true,
