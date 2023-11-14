@@ -9,12 +9,14 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 		public SupportServiceMapperProfile()
 		{
 			CreateMap<TicketsConfiguration, TicketsConfigurationInfo>()
+				.ForMember(dst => dst.IdAppUser, map => map.MapFrom(src => src.IdAppUser))
 				.ForMember(dst => dst.PerPage, map => map.MapFrom(src => src.PerPage))
 				.ForMember(dst => dst.SortColumn, map => map.MapFrom(src => src.SortColumn))
 				.ForMember(dst => dst.SortMode, map => map.MapFrom(src => src.SortMode))
 				.ForMember(dst => dst.TicketsTotal, map => map.MapFrom(src => src.TicketsTotal))
 				.ForMember(dst => dst.TicketsOpened, map => map.MapFrom(src => src.TicketsOpened));
 			CreateMap<TicketsConfigurationInfo, TicketsConfiguration>()
+				.ForMember(dst => dst.IdAppUser, map => map.MapFrom(src => src.IdAppUser))
 				.ForMember(dst => dst.PerPage, map => map.MapFrom(src => src.PerPage))
 				.ForMember(dst => dst.SortColumn, map => map.MapFrom(src => src.SortColumn))
 				.ForMember(dst => dst.SortMode, map => map.MapFrom(src => src.SortMode))

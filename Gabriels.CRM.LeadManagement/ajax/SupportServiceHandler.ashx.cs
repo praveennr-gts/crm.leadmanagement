@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.BusinessLayer.SupportService;
+﻿using Gabriels.CRM.BusinessLayer.Entities.SupportService;
+using Gabriels.CRM.BusinessLayer.SupportService;
 using Gabriels.CRM.Common.Authorization;
 using LeadManagement.ajax;
 using System;
@@ -37,7 +38,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 			switch (action)
 			{
-				/* This call gets ticket configuration and is cached at browser level until page is reloaded */
+				/* Gets ticket configuration and is cached at browser level until page is reloaded. */
 				case GetTicketsConfiguration:
 				{
 					/* Optional, if not sent, current logged in user id will be used */
@@ -51,7 +52,39 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					};
 				}
 
-				/* This call gets all tickets for the current user. If user is admin/support team member, items marked with (***) comes as extra data */
+				/* This will allow us to save custom configuration for user. */
+				case SetTicketsConfiguration:
+				{
+					/* Type of tickets to filter. This should be an ID, since probably for different clients we will need some custom types of tickets that are not available for everyone. */
+					var perPage = ActionParameters.GetIntOrNull("PerPage") ?? 25;
+
+					/*  If not set, by default will be by LastComment date DESC */
+					var sortColumn = ActionParameters.GetStringOrNull("SortColumn") ?? "LastComment";
+
+					/* SortMode - asc/desc */
+					var sortMode = ActionParameters.GetStringOrNull("SortMode") ?? "desc";
+
+					var ticketConfiguration = new TicketsConfiguration
+					{
+						IdAppUser = user.IdAppUser,
+						PerPage = perPage,
+						SortColumn = sortColumn,
+						SortMode = sortMode
+					};
+
+					// a success flag is enough
+					var response = await SupportServiceBL.SetTicketsConfigurationAsync(ticketConfiguration);
+
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Setting the ticket configuration was unsuccessful! Please try again or contact support."
+					};
+				}
+
+				/* Gets all tickets for the current user. If user is admin/support team member, items marked with (***) comes as extra data. */
 				case GetTickets:
 				{
 					/* Index to start results (for pagination). Default: 0 */
@@ -61,7 +94,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var count = ActionParameters.GetIntOrNull("Count") ?? 25;
 
 					/* Type of tickets to filter. This should be an ID, since probably for different clients we will need some custom types of tickets that are not available for everyone. */
-					var type = ActionParameters.GetStringOrNull("Type");
+					var idType = ActionParameters.GetStringOrNull("Type");
 
 					/*  If not set, by default will be by LastComment date DESC */
 					var sortColumn = ActionParameters.GetStringOrNull("SortColumn") ?? "LastComment";
@@ -72,12 +105,13 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					/* Can be Client Name (only admins / support team members), Request Title or ID of a ticket. Partial match should work. */
 					var searchKey = ActionParameters.GetStringOrNull("SearchKey ");
 
-					/* Get tickets just for this user. Default if not admin/support team member, current logged in user.
+					/* Get tickets just for this user.
+					 * Default if not admin/support team member, current logged in user.
 					 * If admin/support team member is logged in and this field is empty or “0”, all tickets will be listed (considering “Start” and “Count” params) 
 					 */
 					var idAppUser = ActionParameters.GetIntOrNull("AppUserId") ?? user.IdAppUser;
 
-					var tickets = (await SupportServiceBL.GetTicketsAsync(idAppUser, start, count, type, 
+					var tickets = (await SupportServiceBL.GetTicketsAsync(idAppUser, start, count, idType,
 						sortColumn, sortMode, searchKey)).ToList();
 
 					return new ProcessActionResult

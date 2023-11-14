@@ -5,6 +5,11 @@ namespace Gabriels.CRM.BusinessLayer.Entities.SupportService
 	public class TicketsConfiguration
 	{
 		/// <summary>
+		/// Don't know if we need this...
+		/// </summary>
+		public int IdAppUser { get; set; }
+
+		/// <summary>
 		/// Number of tickets per page.
 		/// Default: 25
 		/// </summary>
