@@ -103,7 +103,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var sortMode = ActionParameters.GetStringOrNull("SortMode") ?? "desc";
 
 					/* Can be Client Name (only admins / support team members), Request Title or ID of a ticket. Partial match should work. */
-					var searchKey = ActionParameters.GetStringOrNull("SearchKey ");
+					var searchKey = ActionParameters.GetStringOrNull("SearchKey");
 
 					/* Get tickets just for this user.
 					 * Default if not admin/support team member, current logged in user.
@@ -119,6 +119,154 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Status = true,
 						Data = new { tickets }
 					};
+				}
+
+				/* Gets all ticket comments, plus all fields previously got for ticket list.
+				 * If current logged in user is not Admin/Support Team Member, a check should be made do not allow getting ticket if is not created by current user. */
+				case GetTicket:
+				{
+					var idTicket = ActionParameters.GetIntOrNull("TicketId") ?? -1;
+
+					var result = await SupportServiceBL.GetTicketAsync(idTicket);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						//Data = new
+						//{
+						//	tickets = result.Item1,
+						//	users = result.Item2,
+						//	comments = result.Item3
+						//}
+					};
+				}
+
+				/* Retrieves ticket data GROUPED by category. Client, Title, Request Id. */
+				case SearchTicket:
+				{
+					/* Can be Client Name (only admins / support team members), Request Title or ID of a ticket. Partial match should work. */
+					var searchKey = ActionParameters.GetStringOrNull("SearchKey");
+
+					var tickets = await SupportServiceBL.SearchTicket(searchKey);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						//Data = new { tickets }
+					};
+				}
+
+				/* Creates a ticket. */
+				case CreateTicket:
+				{
+					/* ID of product type. */
+					var idProduct = ActionParameters.GetStringOrNull("Product");
+
+					/* ID of ticket type. */
+					var idType = ActionParameters.GetStringOrNull("Type");
+
+					/* Title of the new ticket. */
+					var title = ActionParameters.GetStringOrNull("Title");
+
+					/* This is actual text entered by user. */
+					var comment = ActionParameters.GetStringOrNull("Comment");
+
+					/* Name of file attached in comment (if any). */
+					var attachName = ActionParameters.GetStringOrNull("AttachName");
+
+					/* Url of attached file (if any). */
+					var attachUrl = ActionParameters.GetStringOrNull("AttachUrl");
+
+
+					var ticketId = await SupportServiceBL.CreateTicket(user.IdAppUser, idProduct, idType, title,
+						comment, attachName, attachUrl);
+					//getticketbyId
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Creating a new ticket was unsuccessful! Please try again or contact support."
+					};
+				}
+
+				/* Current logged in user id is stored at DB level as AppUserId. */
+				case AddComment:
+				{
+					/* ID of product type. */
+					var idTicket = ActionParameters.GetStringOrNull("TicketId");
+
+					/* This is actual text entered by user. */
+					var comment = ActionParameters.GetStringOrNull("Comment");
+
+					/* Name of file attached in comment (if any). */
+					var attachName = ActionParameters.GetStringOrNull("AttachName");
+
+					/* Url of attached file (if any). */
+					var attachUrl = ActionParameters.GetStringOrNull("AttachUrl");
+
+					// return success flag, idComment, inserted data
+					return null;
+				}
+
+				/* Updates a ticket - this call is performed with success only if current user is an admin or member of support team, else SHOULD fail. */
+				case UpdateTicket:
+				{
+					/* ID of product type. */
+					var idTicket = ActionParameters.GetStringOrNull("TicketId");
+
+					/* ID of product type. */
+					var IdProduct = ActionParameters.GetStringOrNull("Product");
+
+					/* ID of ticket type. */
+					var idType = ActionParameters.GetStringOrNull("Type");
+
+					/* Title of the new ticket. */
+					var title = ActionParameters.GetStringOrNull("Title");
+
+					/* Cost - Cost for fixing the current request. If cost is different than was before, requires approval, so DB should be updated accordingly */
+					var cost = ActionParameters.GetDecimalOrNull("Cost");
+
+					/* Assignee - Id of user from support team that is assigned to this ticket */
+					var idAssignee = ActionParameters.GetStringOrNull("Assignee");
+
+					/* Completed - If true, DB will update dates/status field accordingly */
+					var completed = ActionParameters.GetStringOrNull("Completed");
+
+					//getticketbyId
+					return null;
+				}
+
+				/* Updates a ticket - this call is performed with success only if current user the owner of the ticket. */
+				case ConfirmService:
+				{
+					/* ID of product type. */
+					var idTicket = ActionParameters.GetStringOrNull("TicketId");
+
+					/* Confirm - True for approval, False for Decline */
+					var confirm = ActionParameters.GetBoolOrNull("Confirm") ?? false;
+
+					// a success flag is enough
+					return null;
+				}
+
+				/* This call is performed with success only if current user is an admin or member of support team, else SHOULD fail. */
+				case GetSupportMembers:
+				{
+					//no params
+
+					return null;
+				}
+
+				/* This call contains sensitive data!
+				 * This call is performed with success only if the current user is an admin or member of the support team, else SHOULD fail.
+				 * This call retrieves ticket data GROUPED by category. Agent / Broke. */
+				case GetLoginTokens:
+				{
+					/* Text to search. */
+					var searchKey = ActionParameters.GetStringOrNull("SearchKey");
+
+					return null;
 				}
 
 				default:

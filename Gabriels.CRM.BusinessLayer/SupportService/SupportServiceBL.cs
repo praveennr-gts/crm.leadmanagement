@@ -17,12 +17,24 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 			_supportServiceDAL = supportServiceDAL;
 		}
 
-		public async Task<IEnumerable<Ticket>> GetTicketsAsync(int idAppUser, int start, int count, string type,
-			string sortColumn, string sortMode, string searchKey)
+		private static Dictionary<string, string> MapTypeInfoToDictionary(IEnumerable<TypeInfo> typeInfos)
 		{
-			var result = await _supportServiceDAL.GetTicketsAsync(idAppUser, start, count, type,
-				sortColumn, sortMode, searchKey);
-			return Mapper.Map<IEnumerable<Ticket>>(result);
+			var infos = typeInfos?.ToList();
+			if (infos?.Any() != true)
+			{
+				return new Dictionary<string, string>();
+			}
+
+			var types = new Dictionary<string, string>();
+			foreach (var type in infos)
+			{
+				if (!types.ContainsKey(type.Id))
+				{
+					types.Add(type.Id, type.Value);
+				}
+			}
+
+			return types;
 		}
 
 		public async Task<TicketsConfiguration> GetTicketsConfigurationAsync(int idAppUser)
@@ -49,24 +61,19 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 			return ticketConfiguration;
 		}
 
-		private Dictionary<string, string> MapTypeInfoToDictionary(IEnumerable<TypeInfo> typeInfos)
+		public async Task<bool> SetTicketsConfigurationAsync(TicketsConfiguration ticketConfiguration)
 		{
-			var infos = typeInfos?.ToList();
-			if (infos?.Any() != true)
-			{
-				return new Dictionary<string, string>();
-			}
-
-			var types = new Dictionary<string, string>();
-			foreach (var type in infos)
-			{
-				if (!types.ContainsKey(type.Id))
-				{
-					types.Add(type.Id, type.Value);
-				}
-			}
-
-			return types;
+			var ticketConfigurationInfo = Mapper.Map<TicketsConfigurationInfo>(ticketConfiguration);
+			return await _supportServiceDAL.SetTicketsManagerAsync(ticketConfigurationInfo) > 0;
 		}
-	}
+
+		public async Task<IEnumerable<Ticket>> GetTicketsAsync(int idAppUser, int start, int count, string type,
+			string sortColumn, string sortMode, string searchKey)
+		{
+			var result = await _supportServiceDAL.GetTicketsAsync(idAppUser, start, count, type,
+				sortColumn, sortMode, searchKey);
+			return Mapper.Map<IEnumerable<Ticket>>(result);
+		}
+
+	}                                                                                                                                                                                                              
 }

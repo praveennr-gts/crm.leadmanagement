@@ -6,9 +6,17 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 {
 	public interface ISupportServiceBL
 	{
-		Task<IEnumerable<Ticket>> GetTicketsAsync(int idAppUser, int start, int count, string type,
+		Task<TicketsConfiguration> GetTicketsConfigurationAsync(int idAppUser);
+
+		Task<bool> SetTicketsConfigurationAsync(TicketsConfiguration ticketConfiguration);
+
+		Task<IEnumerable<Ticket>> GetTicketsAsync(int idAppUser, int start, int count, string type, 
 			string sortColumn, string sortMode, string searchKey);
 
-		Task<TicketsConfiguration> GetTicketsConfigurationAsync(int idAppUser);
+		Task<object> GetTicketAsync(int idTicket);
+
+		Task<object> SearchTicket(string searchKey);
+
+		Task<bool> CreateTicket(int idAppUser, string idProduct, string idType, string title, string comment, string attachName, string attachUrl);
 	}
 }
