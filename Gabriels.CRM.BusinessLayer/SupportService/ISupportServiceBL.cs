@@ -13,9 +13,9 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 		Task<IEnumerable<Ticket>> GetTicketsAsync(int idAppUser, int start, int count, string type, 
 			string sortColumn, string sortMode, string searchKey);
 
-		Task<object> GetTicketAsync(int idTicket);
+		Task<object> GetTicketAsync(int idAppUser, int idTicket);
 
-		Task<object> SearchTicket(string searchKey);
+		Task<object> SearchTicket(int idAppUser, string searchKey);
 
 		Task<bool> CreateTicket(int idAppUser, string idProduct, string idType, string title, string comment, string attachName, string attachUrl);
 	}

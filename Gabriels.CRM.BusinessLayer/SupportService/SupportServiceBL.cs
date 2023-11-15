@@ -1,7 +1,9 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.SupportService;
 using Gabriels.CRM.DataAccessLayer.Entities.SupportService;
 using Gabriels.CRM.DataAccessLayerContracts.SupportService;
+using Nest;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -75,5 +77,23 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 			return Mapper.Map<IEnumerable<Ticket>>(result);
 		}
 
+		public async Task<object> GetTicketAsync(int idAppUser, int idTicket)
+		{
+			var result = await _supportServiceDAL.GetTicketByIdAsync(idAppUser, idTicket);
+			throw new System.NotImplementedException();
+		}
+
+		public async Task<object> SearchTicket(int idAppUser, string searchKey)
+		{
+			var result = await _supportServiceDAL.GetTicketByIdAsync(idAppUser, idAppUser);
+			throw new System.NotImplementedException();
+		}
+
+		public async Task<bool> CreateTicket(int idAppUser, string idProduct, string idType, string title, string comment, string attachName,
+			string attachUrl)
+		{
+			var result = await _supportServiceDAL.GetTicketByIdAsync(idAppUser, idAppUser);
+			throw new System.NotImplementedException();
+		}
 	}                                                                                                                                                                                                              
 }

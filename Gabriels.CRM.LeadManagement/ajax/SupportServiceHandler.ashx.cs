@@ -127,7 +127,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var idTicket = ActionParameters.GetIntOrNull("TicketId") ?? -1;
 
-					var result = await SupportServiceBL.GetTicketAsync(idTicket);
+					var result = await SupportServiceBL.GetTicketAsync(user.IdAppUser, idTicket);
 
 					return new ProcessActionResult
 					{
@@ -147,7 +147,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					/* Can be Client Name (only admins / support team members), Request Title or ID of a ticket. Partial match should work. */
 					var searchKey = ActionParameters.GetStringOrNull("SearchKey");
 
-					var tickets = await SupportServiceBL.SearchTicket(searchKey);
+					var tickets = await SupportServiceBL.SearchTicket(user.IdAppUser, searchKey);
 
 					return new ProcessActionResult
 					{
@@ -180,13 +180,14 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 					var ticketId = await SupportServiceBL.CreateTicket(user.IdAppUser, idProduct, idType, title,
 						comment, attachName, attachUrl);
+
 					//getticketbyId
 					return new ProcessActionResult
 					{
-						Status = response,
-						Message = response
-							? string.Empty
-							: "Creating a new ticket was unsuccessful! Please try again or contact support."
+						Status = true,
+						//Message = true
+						//	? string.Empty
+						//	: "Creating a new ticket was unsuccessful! Please try again or contact support."
 					};
 				}
 
