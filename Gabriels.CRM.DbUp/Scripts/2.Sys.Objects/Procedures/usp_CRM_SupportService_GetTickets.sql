@@ -24,21 +24,9 @@ BEGIN
 
 	SELECT A.IdTicket
 		,A.Title
-		,CASE 
-			WHEN @RecordType > 2
-				THEN A.IdAppUser
-			ELSE ''
-			END AS IdAppUser
-		,CASE 
-			WHEN @RecordType > 2
-				THEN ISNULL(C.Firstname, '') + ' ' + ISNULL(C.LastName, '')
-			ELSE ''
-			END AS UserName
-		,CASE 
-			WHEN @RecordType > 2
-				THEN C.AuthenticationToken
-			ELSE ''
-			END AS Token
+		,A.IdAppUser
+		,ISNULL(C.Firstname, '') + ' ' + ISNULL(C.LastName, '') AS UserName
+		,C.AuthenticationToken AS Token
 		,A.DateCreated
 		,A.DateApproved
 		,A.DateCompleted
