@@ -14,6 +14,8 @@ ALTER PROCEDURE [dbo].[usp_CRM_SupportService_AddTicketComment] @IdAppUser INT
 	,@AttachedUrl VARCHAR(500) = NULL
 AS
 BEGIN
+	DECLARE @IdComment INT
+
 	INSERT INTO SupportService_Ticket_Comments (
 		IdTicket
 		,Comment
@@ -28,6 +30,17 @@ BEGIN
 		,@AttachedUrl
 		,GETDATE()
 		,@IdAppUser
+
+	SET @IdComment = SCOPE_IDENTITY()
+
+	IF ISNULL(@IdComment, '') = ''
+	BEGIN
+		SELECT - 1
+	END
+	ELSE
+	BEGIN
+		SELECT @IdComment AS IdComment
+	END
 END
 GO
 
