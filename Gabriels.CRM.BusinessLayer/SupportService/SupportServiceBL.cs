@@ -1,7 +1,10 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.SupportService;
+using Gabriels.CRM.BusinessLayer.Entities.SupportService.TicketData;
 using Gabriels.CRM.DataAccessLayer.Entities.SupportService;
+using Gabriels.CRM.DataAccessLayer.Entities.SupportService.TicketTypes;
 using Gabriels.CRM.DataAccessLayerContracts.SupportService;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -17,12 +20,24 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 			_supportServiceDAL = supportServiceDAL;
 		}
 
-		public async Task<IEnumerable<Ticket>> GetTicketsAsync(int idAppUser, int start, int count, string type,
-			string sortColumn, string sortMode, string searchKey)
+		private static Dictionary<string, string> MapTypeInfoToDictionary(IEnumerable<TypeInfo> typeInfos)
 		{
-			var result = await _supportServiceDAL.GetTicketsAsync(idAppUser, start, count, type,
-				sortColumn, sortMode, searchKey);
-			return Mapper.Map<IEnumerable<Ticket>>(result);
+			var infos = typeInfos?.ToList();
+			if (infos?.Any() != true)
+			{
+				return new Dictionary<string, string>();
+			}
+
+			var types = new Dictionary<string, string>();
+			foreach (var type in infos)
+			{
+				if (!types.ContainsKey(type.Id))
+				{
+					types.Add(type.Id, type.Value);
+				}
+			}
+
+			return types;
 		}
 
 		public async Task<TicketsConfiguration> GetTicketsConfigurationAsync(int idAppUser)
@@ -49,24 +64,73 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 			return ticketConfiguration;
 		}
 
-		private Dictionary<string, string> MapTypeInfoToDictionary(IEnumerable<TypeInfo> typeInfos)
+		public async Task<bool> SetTicketsConfigurationAsync(TicketsConfiguration ticketConfiguration)
 		{
-			var infos = typeInfos?.ToList();
-			if (infos?.Any() != true)
-			{
-				return new Dictionary<string, string>();
-			}
+			var ticketConfigurationInfo = Mapper.Map<TicketsConfigurationInfo>(ticketConfiguration);
+			return await _supportServiceDAL.SetTicketsManagerAsync(ticketConfigurationInfo) > 0;
+		}
 
-			var types = new Dictionary<string, string>();
-			foreach (var type in infos)
-			{
-				if (!types.ContainsKey(type.Id))
-				{
-					types.Add(type.Id, type.Value);
-				}
-			}
+		public async Task<IEnumerable<Ticket>> GetTicketsAsync(int idAppUser, int start, int count, string type,
+			string sortColumn, string sortMode, string searchKey)
+		{
+			var result = await _supportServiceDAL.GetTicketsAsync(idAppUser, start, count, type,
+				sortColumn, sortMode, searchKey);
+			return Mapper.Map<IEnumerable<Ticket>>(result);
+		}
 
-			return types;
+		public async Task<Tuple<IEnumerable<Ticket>, IEnumerable<InvolvedUser>, IEnumerable<Comment>>>
+			GetTicketByIdAsync(int idAppUser, int idTicket)
+		{
+			var result = await _supportServiceDAL.GetTicketByIdAsync(idAppUser, idTicket);
+			return Mapper.Map<Tuple<IEnumerable<Ticket>, IEnumerable<InvolvedUser>, IEnumerable<Comment>>>(result);
+		}
+
+
+		public async Task<IEnumerable<SearchTicketData>> SearchTicketAsync(int idAppUser, string searchKey)
+		{
+			var result = await _supportServiceDAL.SearchTicketAsync(idAppUser, searchKey);
+			return Mapper.Map<IEnumerable<SearchTicketData>>(result);
+		}
+
+		public async Task<IEnumerable<LoginTokenData>> GetLoginTokensAsync(int idAppUser, string searchKey)
+		{
+			var result = await _supportServiceDAL.GetLoginTokensAsync(idAppUser, searchKey);
+			return Mapper.Map<IEnumerable<LoginTokenData>>(result);
+		}
+
+
+		public async Task<Tuple<IEnumerable<Ticket>, IEnumerable<InvolvedUser>, IEnumerable<Comment>>>
+			CreateTicketAsync(int idAppUser, int idProductType, int idTicketType, string title,
+				string comment, string attachedName, string attachedUrl)
+		{
+			var idTicket = await _supportServiceDAL.CreateTicketAsync(idAppUser, idProductType, idTicketType, title,
+				comment, attachedName, attachedUrl);
+			return idTicket == -1 ? null : await GetTicketByIdAsync(idAppUser, idTicket);
+		}
+
+		public async Task<Tuple<IEnumerable<Ticket>, IEnumerable<InvolvedUser>, IEnumerable<Comment>>>
+			UpdateTicketAsync(int idAppUser, int idTicket, int idProductType, int idTicketType, string title,
+				decimal cost, int idAssignee, bool isCompleted)
+		{
+			var resultedIdTicket = await _supportServiceDAL.UpdateTicketAsync(idAppUser, idTicket, idProductType, idTicketType,
+				title, cost, idAssignee, isCompleted);
+			return idTicket == -1 ? null : await GetTicketByIdAsync(idAppUser, resultedIdTicket);
+		}
+
+		public async Task<bool> ConfirmServiceAsync(int idAppUser, int idTicket, bool isConfirm)
+		{
+			return await _supportServiceDAL.ConfirmServiceAsync(idAppUser, idTicket, isConfirm) > 0;
+		}
+
+
+		public async Task<bool> AddTicketCommentAsync(int idAppUser, int idTicket, string comment, string attachedName, string attachedUrl)
+		{
+			return await _supportServiceDAL.AddTicketCommentAsync(idAppUser, idTicket, comment, attachedName, attachedUrl) > 0;
+		}
+
+		public async Task<IEnumerable<KeyValuePair<int, string>>> GetSupportMembersAsync(int idAppUser)
+		{
+			return await _supportServiceDAL.GetSupportMembersAsync(idAppUser);
 		}
 	}
 }

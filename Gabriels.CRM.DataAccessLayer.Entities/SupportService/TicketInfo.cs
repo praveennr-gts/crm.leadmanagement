@@ -28,8 +28,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.SupportService
 		/// Login token for impersonate authentication of that user
 		/// </summary>
 		public string Token { get; set; }
-
-
+		
 
 		/// <summary>
 		/// Date in format mm/dd/yy
