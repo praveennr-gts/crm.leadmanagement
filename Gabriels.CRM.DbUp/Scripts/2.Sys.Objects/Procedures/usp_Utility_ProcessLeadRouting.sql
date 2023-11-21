@@ -217,7 +217,13 @@ BEGIN
 				)
 			SET @FreezeRouting = 1
 
-		
+		--MCR Bahamas Period 10PM to 7AM
+		IF @IdAccountGroup = 585
+			AND (
+				convert(VARCHAR(10), GETDATE(), 108) >= '22:00:00'
+				OR convert(VARCHAR(10), GETDATE(), 108) <= '07:00:00'
+				)
+			SET @FreezeRouting = 1	
 
 		----------------------------------------------------------------------------------------
 		-- Lead Routing
@@ -850,7 +856,7 @@ BEGIN
 	END
 END
 GO
+
 GRANT EXEC
 	ON [dbo].usp_Utility_ProcessLeadRouting
 	TO [crm]
-	
