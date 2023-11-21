@@ -1,6 +1,7 @@
 ﻿using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.EnterListings;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -23,6 +24,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.EnterListings
         Task<IEnumerable<AmenitiesInfo>> GetAmenitiesAsync(string idListing);
         Task<bool> CheckEnterListingIsAvailableInCRMAsync(string idListing);
         Task<IEnumerable<RepresentationInfo>> GetRepresentationAsync();
-		Task<IEnumerable<EnterListingInfo>> GetInActiveListingsAsync(int idAppUserContext, int from, int to, string searchVal, string searchKey, string orderBy, bool orderAscending);
+        Task<Tuple<IEnumerable<EnterListingInfo>, int>> GetInActiveListingsAsync(int idAppUserContext, int from, int to, string searchVal, string searchKey, string orderBy, bool orderAscending);
+        Task<int> DeleteInactiveListingAsync(string idListing);
     }
 }

@@ -18,6 +18,7 @@ namespace LeadManagement.ajax
         private const string GetEnterListingById = "GetEnterListingById";
         private const string GetAmenities = "GetAmenities";
         private const string GetInActiveListings = "GetInActiveListings";
+        private const string DeleteInactiveListing = "DeleteInactiveListing";
 
         public IEnterListingsBL EnterListingsBL { get; set; }
         public IAdminToolBL AdminToolBL { get; set; }
@@ -166,7 +167,7 @@ namespace LeadManagement.ajax
 
                 case GetInActiveListings:
 				{
-                    var listings = await EnterListingsBL.GetInActiveListingsAsync(
+                    var result = await EnterListingsBL.GetInActiveListingsAsync(
                         ActionParameters.GetInt("from"),
                         ActionParameters.GetInt("to"),
                         ActionParameters.GetString("searchval"),
@@ -177,9 +178,24 @@ namespace LeadManagement.ajax
                     return new ProcessActionResult
                     {
                         Status = true,
-                        Data = new { listings }
+                        Data = new 
+                        { 
+                            listings = result.Item1,
+                            totalInactiveListingCount = result.Item2
+                        }
                     };
                 }
+
+                case DeleteInactiveListing:
+					{
+						var status = await EnterListingsBL.DeleteInactiveListingAsync(ActionParameters.GetString("idListing"));
+
+						return new ProcessActionResult
+						{
+							Status = status,
+							Message = status ? "InactiveListing has been deleted" : "Error deleting InactiveListing"
+                        };
+					}
 
                 default:
                     {

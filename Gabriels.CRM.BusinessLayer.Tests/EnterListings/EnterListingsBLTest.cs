@@ -8,6 +8,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.EnterListings;
 using Gabriels.CRM.DataAccessLayerContracts.EnterListings;
 using Moq;
 using NUnit.Framework;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -213,13 +214,26 @@ namespace Gabriels.CRM.BusinessLayer.Tests.EnterListings
         public async Task Test_GetInActiveListingsAsync()
         {
             //Arrange
-            enterListingsDAL.Setup(dal => dal.GetInActiveListingsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>())).Returns(Task.FromResult<IEnumerable<EnterListingInfo>>(new List<EnterListingInfo>()));
+            enterListingsDAL.Setup(dal => dal.GetInActiveListingsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>())).Returns(Task.FromResult(new Tuple<IEnumerable<EnterListingInfo>, int>(new List<EnterListingInfo>(), 0)));
 
             //Act
             var result = await enterListingsBL.GetInActiveListingsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>());
 
             //Assert
             Assert.IsNotNull(result);
+        }
+
+        [Test]
+        public async Task Test_DeleteInactiveListingAsync()
+        {
+            //Arrange
+            enterListingsDAL.Setup(dal => dal.DeleteInactiveListingAsync(It.IsAny<string>())).Returns(Task.FromResult(1));
+
+            //Act
+            var result = await enterListingsBL.DeleteInactiveListingAsync(It.IsAny<string>());
+
+            //Assert
+            Assert.IsTrue(result);
         }
     }
 }
