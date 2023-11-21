@@ -1,9 +1,12 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.SupportService;
+using Gabriels.CRM.DataAccessLayer.Entities.SupportService.TicketDataInfo;
+using Gabriels.CRM.DataAccessLayer.Entities.SupportService.TicketTypes;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.SupportService;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -75,6 +78,7 @@ namespace Gabriels.CRM.DataAccessLayer.SupportService
 				ticketConfigurationInfo.SortMode
 			});
 
+
 		public async Task<IEnumerable<TicketInfo>> GetTicketsAsync(int idAppUser, int start, int count, string type,
 			string sortColumn, string sortMode, string searchKey)
 			=> await QueryAsync<TicketInfo>("usp_CRM_SupportService_GetTickets", new
@@ -87,7 +91,7 @@ namespace Gabriels.CRM.DataAccessLayer.SupportService
 				SortMode = sortMode,
 				SearchKey = searchKey
 			});
-		
+
 		/// <summary>
 		/// SP calling example:
 		/// * EXEC usp_CRM_SupportService_GetTicketById
@@ -97,12 +101,15 @@ namespace Gabriels.CRM.DataAccessLayer.SupportService
 		/// <param name="idAppUser"></param>
 		/// <param name="idTicket"></param>
 		/// <returns></returns>
-		public async Task<IEnumerable<object>> GetTicketByIdAsync(int idAppUser, int idTicket)
-			=> await QueryAsync<object>("usp_CRM_SupportService_GetTicketById", new
-			{
-				IdAppUser = idAppUser,
-				IdTicket = idTicket
-			});
+		public async Task<Tuple<IEnumerable<TicketInfo>, IEnumerable<InvolvedUserInfo>, IEnumerable<CommentInfo>>>
+			GetTicketByIdAsync(int idAppUser, int idTicket)
+			=> await QueryMultipleAsync<TicketInfo, InvolvedUserInfo, CommentInfo>(
+				"usp_CRM_SupportService_GetTicketById", new
+				{
+					IdAppUser = idAppUser,
+					IdTicket = idTicket
+				});
+
 
 		/// <summary>
 		/// SP calling example:
@@ -119,6 +126,23 @@ namespace Gabriels.CRM.DataAccessLayer.SupportService
 				IdAppUser = idAppUser,
 				SearchKey = searchKey
 			});
+
+		/// <summary>
+		/// SP calling example:
+		/// * EXEC usp_CRM_SupportService_GetLoginTokens
+		/// * @IdAppUser = 10538,
+		/// * @SearchKey = 't'
+		/// </summary>
+		/// <param name="idAppUser"></param>
+		/// <param name="searchKey"></param>
+		/// <returns></returns>
+		public async Task<IEnumerable<LoginTokenDataInfo>> GetLoginTokensAsync(int idAppUser, string searchKey)
+			=> await QueryAsync<LoginTokenDataInfo>("usp_CRM_SupportService_GetLoginTokens", new
+			{
+				IdAppUser = idAppUser,
+				SearchKey = searchKey
+			});
+
 
 		/// <summary>
 		/// SP calling example:
@@ -147,32 +171,6 @@ namespace Gabriels.CRM.DataAccessLayer.SupportService
 				IdProductType = idProductType,
 				IdTicketType = idTicketType,
 				Title = title,
-				Comment = comment,
-				AttachedName = attachedName,
-				AttachedUrl = attachedUrl
-			});
-
-		/// <summary>
-		/// SP calling example:
-		/// * EXEC[usp_CRM_SupportService_AddTicketComment]
-		/// * @IdAppUser = 10538,
-		/// * @IdTicket = 1,
-		/// * @Comment = 'Test Reply',
-		/// * @AttachedName = 'AttachName',
-		/// * @AttachedUrl = 'https://www.google.co.in/'
-		/// </summary>
-		/// <param name="idAppUser"></param>
-		/// <param name="idTicket"></param>
-		/// <param name="comment"></param>
-		/// <param name="attachedName"></param>
-		/// <param name="attachedUrl"></param>
-		/// <returns></returns>
-		public async Task<int> AddTicketCommentAsync(int idAppUser, int idTicket, string comment,
-			string attachedName, string attachedUrl)
-			=> await ExecuteAsync("usp_CRM_SupportService_AddTicketComment", new
-			{
-				IdAppUser = idAppUser,
-				IdTicket = idTicket,
 				Comment = comment,
 				AttachedName = attachedName,
 				AttachedUrl = attachedUrl
@@ -232,6 +230,33 @@ namespace Gabriels.CRM.DataAccessLayer.SupportService
 				IsConfirm = isConfirm
 			});
 
+
+		/// <summary>
+		/// SP calling example:
+		/// * EXEC[usp_CRM_SupportService_AddTicketComment]
+		/// * @IdAppUser = 10538,
+		/// * @IdTicket = 1,
+		/// * @Comment = 'Test Reply',
+		/// * @AttachedName = 'AttachName',
+		/// * @AttachedUrl = 'https://www.google.co.in/'
+		/// </summary>
+		/// <param name="idAppUser"></param>
+		/// <param name="idTicket"></param>
+		/// <param name="comment"></param>
+		/// <param name="attachedName"></param>
+		/// <param name="attachedUrl"></param>
+		/// <returns></returns>
+		public async Task<int> AddTicketCommentAsync(int idAppUser, int idTicket, string comment,
+			string attachedName, string attachedUrl)
+			=> await ExecuteAsync("usp_CRM_SupportService_AddTicketComment", new
+			{
+				IdAppUser = idAppUser,
+				IdTicket = idTicket,
+				Comment = comment,
+				AttachedName = attachedName,
+				AttachedUrl = attachedUrl
+			});
+
 		/// <summary>
 		/// SP calling example:
 		/// * EXEC usp_CRM_SupportService_GetSupportTeamMembers
@@ -239,26 +264,10 @@ namespace Gabriels.CRM.DataAccessLayer.SupportService
 		/// </summary>
 		/// <param name="idAppUser"></param>
 		/// <returns></returns>
-		public async Task<IEnumerable<object>> GetSupportMembersAsync (int idAppUser)
-			=> await QueryAsync<object>("usp_CRM_SupportService_GetSupportTeamMembers ", new
+		public async Task<IEnumerable<KeyValuePair<int, string>>> GetSupportMembersAsync(int idAppUser)
+			=> await QueryAsync<KeyValuePair<int, string>>("usp_CRM_SupportService_GetSupportTeamMembers ", new
 			{
 				IdAppUser = idAppUser,
-			});
-
-		/// <summary>
-		/// SP calling example:
-		/// * EXEC usp_CRM_SupportService_GetLoginTokens
-		/// * @IdAppUser = 10538,
-		/// * @SearchKey = 't'
-		/// </summary>
-		/// <param name="idAppUser"></param>
-		/// <param name="searchKey"></param>
-		/// <returns></returns>
-		public async Task<IEnumerable<LoginTokenDataInfo>> GetLoginTokensAsync(int idAppUser, string searchKey)
-			=> await QueryAsync<LoginTokenDataInfo>("usp_CRM_SupportService_GetLoginTokens", new
-			{
-				IdAppUser = idAppUser,
-				SearchKey = searchKey
 			});
 	}
 }

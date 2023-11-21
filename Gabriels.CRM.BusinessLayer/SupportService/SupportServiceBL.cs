@@ -1,9 +1,10 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.SupportService;
+using Gabriels.CRM.BusinessLayer.Entities.SupportService.TicketData;
 using Gabriels.CRM.DataAccessLayer.Entities.SupportService;
+using Gabriels.CRM.DataAccessLayer.Entities.SupportService.TicketTypes;
 using Gabriels.CRM.DataAccessLayerContracts.SupportService;
-using Nest;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -77,23 +78,59 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 			return Mapper.Map<IEnumerable<Ticket>>(result);
 		}
 
-		public async Task<object> GetTicketAsync(int idAppUser, int idTicket)
+		public async Task<Tuple<IEnumerable<Ticket>, IEnumerable<InvolvedUser>, IEnumerable<Comment>>>
+			GetTicketByIdAsync(int idAppUser, int idTicket)
 		{
 			var result = await _supportServiceDAL.GetTicketByIdAsync(idAppUser, idTicket);
-			throw new System.NotImplementedException();
+			return Mapper.Map<Tuple<IEnumerable<Ticket>, IEnumerable<InvolvedUser>, IEnumerable<Comment>>>(result);
 		}
 
-		public async Task<object> SearchTicket(int idAppUser, string searchKey)
+
+		public async Task<IEnumerable<SearchTicketData>> SearchTicketAsync(int idAppUser, string searchKey)
 		{
-			var result = await _supportServiceDAL.GetTicketByIdAsync(idAppUser, idAppUser);
-			throw new System.NotImplementedException();
+			var result = await _supportServiceDAL.SearchTicketAsync(idAppUser, searchKey);
+			return Mapper.Map<IEnumerable<SearchTicketData>>(result);
 		}
 
-		public async Task<bool> CreateTicket(int idAppUser, string idProduct, string idType, string title, string comment, string attachName,
-			string attachUrl)
+		public async Task<IEnumerable<LoginTokenData>> GetLoginTokensAsync(int idAppUser, string searchKey)
 		{
-			var result = await _supportServiceDAL.GetTicketByIdAsync(idAppUser, idAppUser);
-			throw new System.NotImplementedException();
+			var result = await _supportServiceDAL.GetLoginTokensAsync(idAppUser, searchKey);
+			return Mapper.Map<IEnumerable<LoginTokenData>>(result);
 		}
-	}                                                                                                                                                                                                              
+
+
+		public async Task<Tuple<IEnumerable<Ticket>, IEnumerable<InvolvedUser>, IEnumerable<Comment>>>
+			CreateTicketAsync(int idAppUser, int idProductType, int idTicketType, string title,
+				string comment, string attachedName, string attachedUrl)
+		{
+			var idTicket = await _supportServiceDAL.CreateTicketAsync(idAppUser, idProductType, idTicketType, title,
+				comment, attachedName, attachedUrl);
+			return idTicket == -1 ? null : await GetTicketByIdAsync(idAppUser, idTicket);
+		}
+
+		public async Task<Tuple<IEnumerable<Ticket>, IEnumerable<InvolvedUser>, IEnumerable<Comment>>>
+			UpdateTicketAsync(int idAppUser, int idTicket, int idProductType, int idTicketType, string title,
+				decimal cost, int idAssignee, bool isCompleted)
+		{
+			var resultedIdTicket = await _supportServiceDAL.UpdateTicketAsync(idAppUser, idTicket, idProductType, idTicketType,
+				title, cost, idAssignee, isCompleted);
+			return idTicket == -1 ? null : await GetTicketByIdAsync(idAppUser, resultedIdTicket);
+		}
+
+		public async Task<bool> ConfirmServiceAsync(int idAppUser, int idTicket, bool isConfirm)
+		{
+			return await _supportServiceDAL.ConfirmServiceAsync(idAppUser, idTicket, isConfirm) > 0;
+		}
+
+
+		public async Task<bool> AddTicketCommentAsync(int idAppUser, int idTicket, string comment, string attachedName, string attachedUrl)
+		{
+			return await _supportServiceDAL.AddTicketCommentAsync(idAppUser, idTicket, comment, attachedName, attachedUrl) > 0;
+		}
+
+		public async Task<IEnumerable<KeyValuePair<int, string>>> GetSupportMembersAsync(int idAppUser)
+		{
+			return await _supportServiceDAL.GetSupportMembersAsync(idAppUser);
+		}
+	}
 }

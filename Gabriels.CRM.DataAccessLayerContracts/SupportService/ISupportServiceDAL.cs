@@ -1,4 +1,7 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Entities.SupportService;
+using Gabriels.CRM.DataAccessLayer.Entities.SupportService.TicketDataInfo;
+using Gabriels.CRM.DataAccessLayer.Entities.SupportService.TicketTypes;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -18,36 +21,30 @@ namespace Gabriels.CRM.DataAccessLayerContracts.SupportService
 
 		Task<int> SetTicketsManagerAsync(TicketsConfigurationInfo result);
 
-		Task<IEnumerable<TicketInfo>> GetTicketsAsync(int idAppUser, int start, int count, string type, string sortColumn, string sortMode, string searchKey);
+		Task<IEnumerable<TicketInfo>> GetTicketsAsync(int idAppUser, int start, int count, string type,
+			string sortColumn, string sortMode, string searchKey);
+		
+		Task<Tuple<IEnumerable<TicketInfo>, IEnumerable<InvolvedUserInfo>, IEnumerable<CommentInfo>>>
+			GetTicketByIdAsync(int idAppUser, int idTicket);
 
-
-
-		Task<IEnumerable<object>> GetTicketByIdAsync(int idAppUser, int idTicket);
-
-		/// <summary> DONE
-		/// 
-		/// </summary>
-		/// <param name="idAppUser"></param>
-		/// <param name="searchKey"></param>
-		/// <returns></returns>
+		
 		Task<IEnumerable<SearchTicketDataInfo>> SearchTicketAsync(int idAppUser, string searchKey);
+		
+		Task<IEnumerable<LoginTokenDataInfo>> GetLoginTokensAsync(int idAppUser, string searchKey);
 
-		Task<int> CreateTicketAsync(int idAppUser, int idProductType, int idTicketType, string title, string comment, string attachedName, string attachedUrl);
 
-		Task<int> AddTicketCommentAsync(int idAppUser, int idTicket, string comment, string attachedName, string attachedUrl);
+		Task<int> CreateTicketAsync(int idAppUser, int idProductType, int idTicketType, string title,
+			string comment, string attachedName, string attachedUrl);
 
-		Task<int> UpdateTicketAsync(int idAppUser, int idTicket, int idProductType, int idTicketType, string title, decimal amount, int gtsAssignee, bool isCompleted);
+		Task<int> UpdateTicketAsync(int idAppUser, int idTicket, int idProductType, int idTicketType, string title,
+			decimal amount, int gtsAssignee, bool isCompleted);
 
 		Task<int> ConfirmServiceAsync(int idAppUser, int idTicket, bool isConfirm);
-		
-		Task<IEnumerable<object>> GetSupportMembersAsync(int idAppUser);
 
-		/// <summary> DONE
-		/// 
-		/// </summary>
-		/// <param name="idAppUser"></param>
-		/// <param name="searchKey"></param>
-		/// <returns></returns>
-		Task<IEnumerable<LoginTokenDataInfo>> GetLoginTokensAsync(int idAppUser, string searchKey);
+
+		Task<int> AddTicketCommentAsync(int idAppUser, int idTicket, string comment,
+			string attachedName, string attachedUrl);
+
+		Task<IEnumerable<KeyValuePair<int, string>>> GetSupportMembersAsync(int idAppUser);
 	}
 }
