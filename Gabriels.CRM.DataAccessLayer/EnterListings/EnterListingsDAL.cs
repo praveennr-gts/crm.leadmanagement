@@ -194,7 +194,7 @@ namespace Gabriels.CRM.DataAccessLayer.EnterListings
 
         public async Task<int> DeleteInactiveListingAsync(string idListing)
         {
-            return await ExecuteAsync("usp_CRM_DeleteInactiveListing", new { IdListing = idListing });
+            return await ExecuteAsync("usp_CRM_DeleteInactiveEnterListing", new { IdListing = idListing });
         }
     }
 }
