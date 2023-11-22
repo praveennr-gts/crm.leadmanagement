@@ -7,16 +7,26 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
 	public interface IStyleManagementBL
 	{
-		Task<List<FontOption>> GetFontOptions(int idAppUser);
+		Task<List<FontOption>> GetFontOptionsAsync(int idAppUser);
 
-		Task<string> GetPresets(int idAppUser);
+		Task<IEnumerable<ColorCollection>> GetColorCollectionsAsync(int idAppUser, int? idCollection = null);
 
-		Task<string> GetColorSet(int idAppUser);
+		Task<IEnumerable<ColorHeaderStyle>> GetColorHeaderStylesAsync(int idAppUser, int? idCollection = null,
+			int? idHeaderStyle = null);
 
-		Task<bool> SetColorSet(int idAppUser, string colorSet);
+		Task<Tuple<string, IEnumerable<ColorPreset>, IEnumerable<ColorCollection>, IEnumerable<ColorHeaderStyle>>>
+			GetCustomColorOptionsAsync(int idAppUser, int? idCollection = null, int? idHeaderStyle = null,
+				bool? isTopPick = null);
 
-		Task<Tuple<string, string>> GetFonts(int idAppUser);
+		Task<IEnumerable<ColorPreset>> GetPresetsAsync(int idAppUser, int? idCollection = null,
+			int? idHeaderStyle = null, bool? isTopPick = null);
 
-		Task<bool> SetFonts(int idAppUser, string primaryFont, string secondaryFont);
+		Task<string> GetColorSetAsync(int idAppUser);
+
+		Task<bool> SetColorSetAsync(int idAppUser, string colorSet);
+
+		Task<Tuple<string, string>> GetFontsAsync(int idAppUser);
+
+		Task<bool> SetFontsAsync(int idAppUser, string primaryFont, string secondaryFont);
 	}
 }

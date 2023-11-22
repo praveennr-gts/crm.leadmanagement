@@ -26,25 +26,43 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 		{
 		}
 
-		public async Task<IEnumerable<FontOptionInfo>> GetFontOptions(int idAppUser)
+		public async Task<IEnumerable<FontOptionInfo>> GetFontOptionsAsync(int idAppUser)
 			=> await QueryAsync<FontOptionInfo>("usp_CRM_AgentWebsiteStyle_GetFonOptionsByIdAppUser", new
 			{
 				IdAppUser = idAppUser
 			});
 
-		public async Task<string> GetPresets(int idAppUser)
-			=> await QueryFirstOrDefaultAsync<string>("usp_CRM_AgentWebsiteStyle_GetPresetsByIdAppUser", new
+		public async Task<IEnumerable<ColorHeaderStyleInfo>> GetColorHeaderStylesAsync(int idAppUser, int? idCollection = null, int? idHeaderStyle = null)
+			=> await QueryAsync<ColorHeaderStyleInfo>("usp_CRM_AgentWebsiteStyle_GetColorHeaderStylesByIdAppUser", new
 			{
-				IdAppUser = idAppUser
+				IdAppUser = idAppUser,
+				IdCollection = idCollection,
+				IdHeaderStyle = idHeaderStyle
 			});
 
-		public async Task<string> GetColorSet(int idAppUser)
+		public async Task<IEnumerable<ColorCollectionInfo>> GetColorCollectionsAsync(int idAppUser, int? idCollection = null)
+			=> await QueryAsync<ColorCollectionInfo>("usp_CRM_AgentWebsiteStyle_GetColorCollectionsByIdAppUser", new
+			{
+				IdAppUser = idAppUser,
+				IdCollection = idCollection,
+			});
+
+		public async Task<string> GetColorPresetsAsync(int idAppUser, int? idCollection, int? idHeaderStyle, bool? isTopPick = null)
+			=> await QueryFirstOrDefaultAsync<string>("usp_CRM_AgentWebsiteStyle_GetPresetsByIdAppUser", new
+			{
+				IdAppUser = idAppUser,
+				IdCollection = idCollection,
+				IdHeaderStyle = idHeaderStyle,
+				IsTopPick = isTopPick
+			});
+
+		public async Task<string> GetColorSetAsync(int idAppUser)
 			=> await QueryFirstOrDefaultAsync<string>("usp_CRM_AgentWebsiteStyle_GetColorSetByIdAppUser", new
 			{
 				IdAppUser = idAppUser
 			});
 
-		public async Task<int> SetColorSet(int idAppUser, string colorSet, ColorSetInfo colorSetLabels)
+		public async Task<int> SetColorSetAsync(int idAppUser, string colorSet, ColorSetInfo colorSetLabels)
 			=> await ExecuteAsync("usp_CRM_AgentWebsiteStyle_SetColorSetByIdAppUser", new
 			{
 				IdAppUser = idAppUser,
@@ -57,13 +75,13 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				colorSetLabels.HeaderBackground
 			});
 
-		public async Task<string> GetFonts(int idAppUser)
+		public async Task<string> GetFontsAsync(int idAppUser)
 			=> await QueryFirstOrDefaultAsync<string>("usp_CRM_AgentWebsiteStyle_GetFontsByIdAppUser", new
 			{
 				IdAppUser = idAppUser
 			});
 
-		public async Task<int> SetFonts(int idAppUser, string fonts)
+		public async Task<int> SetFontsAsync(int idAppUser, string fonts)
 			=> await ExecuteAsync("usp_CRM_AgentWebsiteStyle_SetFontsByIdAppUser", new
 			{
 				IdAppUser = idAppUser,
