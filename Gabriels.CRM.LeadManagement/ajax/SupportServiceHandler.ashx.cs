@@ -227,10 +227,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var idTicket = ActionParameters.GetInt("IdTicket");
 
 					/* ID of product type. */
-					var idProduct = ActionParameters.GetInt("Product");
+					var idProduct = ActionParameters.GetInt("IdProduct");
 
 					/* ID of ticket type. */
-					var idType = ActionParameters.GetInt("Type");
+					var idType = ActionParameters.GetInt("IdType");
 
 					/* Title of the new ticket. */
 					var title = ActionParameters.GetStringOrNull("Title");
