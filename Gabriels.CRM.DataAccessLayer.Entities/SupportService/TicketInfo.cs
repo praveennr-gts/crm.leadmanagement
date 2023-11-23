@@ -38,12 +38,12 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.SupportService
 		/// <summary>
 		/// Date in format mm/dd/yyyy if ticket is Approved, empty if not
 		/// </summary>
-		public DateTime DateApproved { get; set; }
+		public DateTime? DateApproved { get; set; }
 
 		/// <summary>
 		/// Date in format mm/dd/yyyy if ticket is completed, empty if not
 		/// </summary>
-		public DateTime DateCompleted { get; set; }
+		public DateTime? DateCompleted { get; set; }
 
 		/// <summary>
 		/// Cost for this ticket fix. Default: 0
