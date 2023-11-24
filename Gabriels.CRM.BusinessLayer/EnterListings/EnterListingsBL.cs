@@ -94,9 +94,22 @@ namespace Gabriels.CRM.BusinessLayer.EnterListings
         {
             return await _enterListingsDAL.CheckEnterListingIsAvailableInCRMAsync(idListing);
         }
+
         public async Task<IEnumerable<Representation>> GetRepresentationAsync()
         {
             return Mapper.Map<IEnumerable<Representation>>(await _enterListingsDAL.GetRepresentationAsync());
+        }
+
+        public async Task<Tuple<IEnumerable<EnterListing>, int>> GetInActiveListingsAsync(int from, int to, string searchVal, string searchKey, string orderBy, bool orderAscending)
+        {
+            var applicationUser = _applicationUserProvider.GetApplicationUser();
+            var result = await _enterListingsDAL.GetInActiveListingsAsync(applicationUser.CurrentContext.IdAppUserContext, from, to, searchVal, searchKey, orderBy, orderAscending);           
+            return new Tuple<IEnumerable<EnterListing>, int>(Mapper.Map<IEnumerable<EnterListing>>(result.Item1), result.Item2);
+        }
+
+        public async Task<bool> DeleteInactiveListingAsync(string idListing)
+        {        
+            return await _enterListingsDAL.DeleteInactiveListingAsync(idListing) > 0;
         }
     }
 }
