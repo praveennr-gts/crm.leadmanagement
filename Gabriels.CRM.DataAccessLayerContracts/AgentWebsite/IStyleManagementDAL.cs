@@ -6,16 +6,20 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 {
 	public interface IStyleManagementDAL
 	{
-		Task<IEnumerable<FontOptionInfo>> GetFontOptions(int idAppUser);
+		Task<IEnumerable<FontOptionInfo>> GetFontOptionsAsync(int idAppUser);
 
-		Task<string> GetPresets(int idAppUser);
+		Task<IEnumerable<ColorHeaderStyleInfo>> GetColorHeaderStylesAsync(int idAppUser, int? idCollection = null, int? idHeaderStyle = null);	
 
-		Task<string> GetColorSet(int idAppUser);
+		Task<IEnumerable<ColorCollectionInfo>> GetColorCollectionsAsync(int idAppUser, int? idCollection = null);
 
-		Task<int> SetColorSet(int idAppUser, string colorSet, ColorSetInfo colorSetLabels);
+		Task<string> GetColorPresetsAsync(int idAppUser, int? idCollection = null, int? idHeaderStyle = null, bool? isTopPick = null);
 
-		Task<string> GetFonts(int idAppUser);
+		Task<string> GetColorSetAsync(int idAppUser);
 
-		Task<int> SetFonts(int idAppUser, string fonts);
+		Task<int> SetColorSetAsync(int idAppUser, string colorSet, ColorSetInfo colorSetLabels);
+
+		Task<string> GetFontsAsync(int idAppUser);
+
+		Task<int> SetFontsAsync(int idAppUser, string fonts);
 	}
 }

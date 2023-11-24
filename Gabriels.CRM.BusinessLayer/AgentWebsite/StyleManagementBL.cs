@@ -13,8 +13,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 	{
 		private const string DefaultColorSet = "[\"#001058\",\"#F0F0F8\",\"#444444\",\"#F7F7F7\",\"#000F58\",\"#F0F0F8\"]";
 
-		private const string DefaultPresets = "[ [\"#001058\", \"#f0f0f8\", \"#444444\", \"#f7f7f7\", \"#000f58\", \"#f0f0f8\"], [\"#d2071b\", \"#ff8b95\", \"#010101\", \"#ffffff\", \"#444444\", \"#ff8b95\"], [\"#007216\", \"#b5ffd5\", \"#6f6f6f\", \"#ffffff\", \"#007216\", \"#b5ffd5\"] ]";
-
 		private readonly IStyleManagementDAL _styleManagementDAL;
 
 		public StyleManagementBL(IStyleManagementDAL styleManagementDAL)
@@ -22,9 +20,9 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			_styleManagementDAL = styleManagementDAL;
 		}
 
-		public async Task<List<FontOption>> GetFontOptions(int idAppUser)
+		public async Task<List<FontOption>> GetFontOptionsAsync(int idAppUser)
 		{
-			var fontOptionInfos = (await _styleManagementDAL.GetFontOptions(idAppUser)).ToList();
+			var fontOptionInfos = (await _styleManagementDAL.GetFontOptionsAsync(idAppUser)).ToList();
 
 			if (!fontOptionInfos.Any())
 			{
@@ -60,35 +58,62 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return fontOptions.Values.ToList();
 		}
 
-		public async Task<string> GetPresets(int idAppUser)
+		public async Task<IEnumerable<ColorCollection>> GetColorCollectionsAsync(int idAppUser,
+			int? idCollection = null)
 		{
-			var colorPresets = await _styleManagementDAL.GetPresets(idAppUser);
-			return !string.IsNullOrWhiteSpace(colorPresets)
-				? colorPresets
-				: DefaultPresets;
+			var result = await _styleManagementDAL.GetColorCollectionsAsync(idAppUser, idCollection);
+			return Mapper.Map<IEnumerable<ColorCollection>>(result);
 		}
 
-		public async Task<string> GetColorSet(int idAppUser)
+		public async Task<IEnumerable<ColorHeaderStyle>> GetColorHeaderStylesAsync(int idAppUser,
+			int? idCollection = null, int? idHeaderStyle = null)
 		{
-			var colorSet = await _styleManagementDAL.GetColorSet(idAppUser);
+			var result = await _styleManagementDAL.GetColorHeaderStylesAsync(idAppUser, idCollection, idHeaderStyle);
+			return Mapper.Map<IEnumerable<ColorHeaderStyle>>(result);
+		}
+
+		public async Task<Tuple<string, IEnumerable<ColorPreset>, IEnumerable<ColorCollection>,
+			IEnumerable<ColorHeaderStyle>>> GetCustomColorOptionsAsync(int idAppUser,
+			int? idCollection = null, int? idHeaderStyle = null, bool? isTopPick = null)
+		{
+			var colorSet = await GetColorSetAsync(idAppUser);
+			var presets = await GetPresetsAsync(idAppUser, idCollection, idHeaderStyle, isTopPick);
+			var collections = await GetColorCollectionsAsync(idAppUser, idCollection);
+			var headerStyles = await GetColorHeaderStylesAsync(idAppUser, idCollection, idHeaderStyle);
+
+			return new Tuple<string, IEnumerable<ColorPreset>, IEnumerable<ColorCollection>,
+				IEnumerable<ColorHeaderStyle>>(colorSet, presets, collections, headerStyles);
+		}
+
+		public async Task<IEnumerable<ColorPreset>> GetPresetsAsync(int idAppUser,
+			int? idCollection = null, int? idHeaderStyle = null, bool? isTopPick = null)
+		{
+			var result = await _styleManagementDAL.GetColorPresetsAsync(idAppUser,
+				idCollection, idHeaderStyle, isTopPick);
+			return Mapper.Map<IEnumerable<ColorPreset>>(result);
+		}
+
+		public async Task<string> GetColorSetAsync(int idAppUser)
+		{
+			var colorSet = await _styleManagementDAL.GetColorSetAsync(idAppUser);
 			return !string.IsNullOrWhiteSpace(colorSet)
 				? colorSet
 				: DefaultColorSet;
 		}
 
-		public async Task<bool> SetColorSet(int idAppUser, string colorSet)
+		public async Task<bool> SetColorSetAsync(int idAppUser, string colorSet)
 		{
 			var colorSetLabels = new ColorSetInfo();
 			var trimmedColorSet = colorSet.Trim('[', ']');
 			if (string.IsNullOrWhiteSpace(trimmedColorSet))
 			{
-				return await _styleManagementDAL.SetColorSet(idAppUser, colorSet, colorSetLabels) > 0;
+				return await _styleManagementDAL.SetColorSetAsync(idAppUser, colorSet, colorSetLabels) > 0;
 			}
 
 			var replacedColorSet = trimmedColorSet.Replace("\"", "");
 			if (string.IsNullOrWhiteSpace(replacedColorSet))
 			{
-				return await _styleManagementDAL.SetColorSet(idAppUser, colorSet, colorSetLabels) > 0;
+				return await _styleManagementDAL.SetColorSetAsync(idAppUser, colorSet, colorSetLabels) > 0;
 			}
 
 			var colorSetList = replacedColorSet.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
@@ -105,12 +130,12 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				};
 			}
 
-			return await _styleManagementDAL.SetColorSet(idAppUser, colorSet, colorSetLabels) > 0;
+			return await _styleManagementDAL.SetColorSetAsync(idAppUser, colorSet, colorSetLabels) > 0;
 		}
 
-		public async Task<Tuple<string, string>> GetFonts(int idAppUser)
+		public async Task<Tuple<string, string>> GetFontsAsync(int idAppUser)
 		{
-			var result = await _styleManagementDAL.GetFonts(idAppUser);
+			var result = await _styleManagementDAL.GetFontsAsync(idAppUser);
 			if (string.IsNullOrWhiteSpace(result))
 			{
 				return new Tuple<string, string>(null, null);
@@ -129,9 +154,9 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 					: new Tuple<string, string>(null, null);
 		}
 
-		public async Task<bool> SetFonts(int idAppUser, string primaryFont, string secondaryFont)
+		public async Task<bool> SetFontsAsync(int idAppUser, string primaryFont, string secondaryFont)
 		{
-			var fonts = (await _styleManagementDAL.GetFontOptions(idAppUser)).ToList();
+			var fonts = (await _styleManagementDAL.GetFontOptionsAsync(idAppUser)).ToList();
 			if (!fonts.Any())
 			{
 				return false;
@@ -142,7 +167,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				.Select(font => font.Name).ToList();
 
 			return fontNames.Contains(primaryFont) && fontNames.Contains(secondaryFont) &&
-			       await _styleManagementDAL.SetFonts(idAppUser, $"{primaryFont},{secondaryFont}") > 0;
+			       await _styleManagementDAL.SetFontsAsync(idAppUser, $"{primaryFont},{secondaryFont}") > 0;
 		}
 	}
 }

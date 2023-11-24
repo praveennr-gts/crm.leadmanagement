@@ -128,6 +128,10 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			CreateMap<SyncedToAffinityInfo, SyncedToAffinity>();
 
 			CreateMap<LocationInfo, Location>();
+
+			CreateMap<ColorCollectionInfo, ColorCollection>();
+			CreateMap<ColorHeaderStyleInfo, ColorHeaderStyle>();
+			CreateMap<ColorPresetInfo, ColorPreset>();
 		}
 	}
 }
