@@ -48,12 +48,12 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					/* Optional, if not sent, current logged in user id will be used */
 					var idAppUser = ActionParameters.GetIntOrNull("IdAppUser") ?? currentIdAppUser;
 
-					var ticketsConfiguration = await SupportServiceBL.GetTicketsConfigurationAsync(idAppUser);
+					var result = await SupportServiceBL.GetTicketsConfigurationAsync(idAppUser);
 
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new { ticketsConfiguration }
+						Data = new { TicketsConfiguration = result }
 					};
 				}
 
@@ -99,7 +99,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var count = ActionParameters.GetIntOrNull("Count") ?? 25;
 
 					/* Type of tickets to filter. This should be an ID, since probably for different clients we will need some custom types of tickets that are not available for everyone. */
-					var idType = ActionParameters.GetStringOrNull("Type");
+					var idType = ActionParameters.GetStringOrNull("IdType");
 
 					/*  If not set, by default will be by LastComment date DESC */
 					var sortColumn = ActionParameters.GetStringOrNull("SortColumn") ?? "LastComment";
@@ -116,13 +116,13 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					 */
 					var idAppUser = ActionParameters.GetIntOrNull("IdAppUser") ?? currentIdAppUser;
 
-					var tickets = (await SupportServiceBL.GetTicketsAsync(idAppUser, start, count, idType,
+					var result = (await SupportServiceBL.GetTicketsAsync(idAppUser, start, count, idType,
 						sortColumn, sortMode, searchKey)).ToList();
 
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new { tickets }
+						Data = new { Tickets = result }
 					};
 				}
 
@@ -139,13 +139,13 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Status = result != null && (result.Item1.Any() || result.Item2.Any() || result.Item3.Any()),
 						Data = new
 						{
-							ticket = result?.Item1,
-							users = result?.Item2,
-							comments = result?.Item3
+							Ticket = result?.Item1,
+							Users = result?.Item2,
+							Comments = result?.Item3
 						},
 						Message = result != null && (result.Item1.Any() || result.Item2.Any() || result.Item3.Any())
 							? string.Empty
-							: "Creating a new ticket was unsuccessful! Please try again or contact support."
+							: $"Getting the ticket with the Id = {idTicket} was was unsuccessful! Please try again or contact support."
 					};
 				}
 
@@ -155,12 +155,12 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					/* Can be Client Name (only admins / support team members), Request Title or ID of a ticket. Partial match should work. */
 					var searchKey = ActionParameters.GetStringOrNull("SearchKey");
 
-					var tickets = await SupportServiceBL.SearchTicketAsync(currentIdAppUser, searchKey);
+					var result = await SupportServiceBL.SearchTicketAsync(currentIdAppUser, searchKey);
 
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new { tickets }
+						Data = new { Tickets = result }
 					};
 				}
 
@@ -172,12 +172,12 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					/* Can be Client Name (only admins / support team members), Request Title or ID of a ticket. Partial match should work. */
 					var searchKey = ActionParameters.GetStringOrNull("SearchKey");
 
-					var tokens = await SupportServiceBL.GetLoginTokensAsync(currentIdAppUser, searchKey);
+					var result = await SupportServiceBL.GetLoginTokensAsync(currentIdAppUser, searchKey);
 
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new { tokens }
+						Data = new { Tokens = result }
 					};
 				}
 
@@ -185,10 +185,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case CreateTicket:
 				{
 					/* ID of product type. */
-					var idProduct = ActionParameters.GetInt("Product");
+					var idProduct = ActionParameters.GetInt("IdProduct");
 
 					/* ID of ticket type. */
-					var idType = ActionParameters.GetInt("Type");
+					var idType = ActionParameters.GetInt("IdType");
 
 					/* Title of the new ticket. */
 					var title = ActionParameters.GetStringOrNull("Title");
@@ -197,10 +197,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var comment = ActionParameters.GetStringOrNull("Comment");
 
 					/* Name of file attached in comment (if any). */
-					var attachName = ActionParameters.GetStringOrNull("AttachName");
+					var attachName = ActionParameters.GetStringOrNull("AttachedName");
 
 					/* Url of attached file (if any). */
-					var attachUrl = ActionParameters.GetStringOrNull("AttachUrl");
+					var attachUrl = ActionParameters.GetStringOrNull("AttachedUrl");
 
 					var result = await SupportServiceBL.CreateTicketAsync(currentIdAppUser, idProduct, idType, title,
 						comment, attachName, attachUrl);
@@ -210,9 +210,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Status = result != null && (result.Item1.Any() || result.Item2.Any() || result.Item3.Any()),
 						Data = new
 						{
-							ticket = result?.Item1,
-							users = result?.Item2,
-							comments = result?.Item3
+							Ticket = result?.Item1,
+							Users = result?.Item2,
+							Comments = result?.Item3
 						},
 						Message = result != null && (result.Item1.Any() || result.Item2.Any() || result.Item3.Any())
 							? string.Empty
@@ -227,10 +227,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var idTicket = ActionParameters.GetInt("IdTicket");
 
 					/* ID of product type. */
-					var idProduct = ActionParameters.GetInt("Product");
+					var idProduct = ActionParameters.GetInt("IdProduct");
 
 					/* ID of ticket type. */
-					var idType = ActionParameters.GetInt("Type");
+					var idType = ActionParameters.GetInt("IdType");
 
 					/* Title of the new ticket. */
 					var title = ActionParameters.GetStringOrNull("Title");
@@ -252,9 +252,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Status = result != null && (result.Item1.Any() || result.Item2.Any() || result.Item3.Any()),
 						Data = new
 						{
-							ticket = result?.Item1,
-							users = result?.Item2,
-							comments = result?.Item3
+							Ticket = result?.Item1,
+							Users = result?.Item2,
+							Comments = result?.Item3
 						},
 						Message = result != null && (result.Item1.Any() || result.Item2.Any() || result.Item3.Any())
 							? string.Empty
@@ -293,10 +293,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var comment = ActionParameters.GetStringOrNull("Comment");
 
 					/* Name of file attached in comment (if any). */
-					var attachedName = ActionParameters.GetStringOrNull("AttachName");
+					var attachedName = ActionParameters.GetStringOrNull("AttachedName");
 
 					/* Url of attached file (if any). */
-					var attachedUrl = ActionParameters.GetStringOrNull("AttachUrl");
+					var attachedUrl = ActionParameters.GetStringOrNull("AttachedUrl");
 
 					// a success flag is enough
 					var response = await SupportServiceBL.AddTicketCommentAsync(currentIdAppUser, idTicket, comment,
@@ -320,7 +320,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = response.Any(),
-						Data = new { members = response },
+						Data = new { Members = response },
 						Message = response.Any()
 							? string.Empty
 							: "The service confirmation was unsuccessful! Please try again or contact support."
