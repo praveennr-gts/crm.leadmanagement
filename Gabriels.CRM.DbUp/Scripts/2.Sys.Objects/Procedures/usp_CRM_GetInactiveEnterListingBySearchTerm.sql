@@ -7,16 +7,19 @@ GO
 CREATE
 	OR
 
-ALTER PROCEDURE [dbo].[usp_CRM_GetInactiveEnterListingBySearchTerm] @SearchTerm NVARCHAR(300) = NULL
+ALTER PROCEDURE [dbo].[usp_CRM_GetInactiveEnterListingBySearchTerm] @IdAppuserContext INT
+	,@SearchTerm NVARCHAR(300) = NULL
 AS
 BEGIN
 	SELECT *
 	FROM EnterListings_ManuallyEntered WITH (NOLOCK)
-	WHERE ISNULL(@SearchTerm, '') <> ''
+	WHERE IdAppuserContext = @IdAppuserContext
+		AND ISNULL(@SearchTerm, '') <> ''
 		AND (
 			ISNULL([Address], '') LIKE '%' + @SearchTerm + '%'
 			OR ISNULL([AddrDisplay], '') LIKE '%' + @SearchTerm + '%'
 			OR ISNULL([IdListing], '') LIKE '%' + @SearchTerm + '%'
+			OR ISNULL(IdMLS, '') LIKE '%' + @SearchTerm + '%'
 			)
 END
 GO
