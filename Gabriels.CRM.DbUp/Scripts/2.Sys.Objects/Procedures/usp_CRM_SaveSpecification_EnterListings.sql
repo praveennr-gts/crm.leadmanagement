@@ -259,6 +259,7 @@ BEGIN
 						WHERE IsChangesPublished = 0
 							AND IdListing = @IdListing
 							AND Method = 'post'
+							AND API_Call = 'Agent'
 						)
 					AND @ProcessStatus = 0
 				BEGIN
@@ -301,6 +302,7 @@ BEGIN
 					WHERE IsChangesPublished = 0
 						AND IdListing = @IdListing
 						AND Method = 'post'
+						AND API_Call = 'Specification'
 					)
 				AND @ProcessStatus = 0
 			BEGIN
@@ -503,6 +505,7 @@ BEGIN
 						WHERE IsChangesPublished = 0
 							AND IdListing = @IdListing
 							AND Method = 'put'
+							AND API_Call = 'Agent'
 						)
 					AND @ProcessStatus = 0
 				BEGIN
@@ -570,6 +573,7 @@ BEGIN
 					WHERE IsChangesPublished = 0
 						AND IdListing = @IdListing
 						AND Method = 'put'
+						AND API_Call = 'Specification'
 					)
 				AND @ProcessStatus = 0
 			BEGIN
