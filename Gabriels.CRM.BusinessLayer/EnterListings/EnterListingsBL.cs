@@ -111,5 +111,13 @@ namespace Gabriels.CRM.BusinessLayer.EnterListings
         {        
             return await _enterListingsDAL.DeleteInactiveListingAsync(idListing) > 0;
         }
+
+        public async Task<IEnumerable<EnterListing>> GetEnterListingsQuickSearchAsync(string searchTerm)
+        {
+            var user = _applicationUserProvider.GetApplicationUser();
+            var result = await _enterListingsDAL.GetEnterListingsQuickSearchAsync(user.CurrentContext.IdAppUserContext, searchTerm);
+
+            return Mapper.Map<IEnumerable<EnterListing>>(result);
+        }
     }
 }

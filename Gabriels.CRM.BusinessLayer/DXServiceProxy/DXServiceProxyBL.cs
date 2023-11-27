@@ -512,7 +512,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		}
 
 		public LocationSuggestResultGrouping GetLocationSuggestResultGroupedOnRegionLevels(
-			IEnumerable<LocationSuggestResult> results, IEnumerable<ListingES> listings, string keyword)
+			IEnumerable<LocationSuggestResult> results, List<ListingQuickSearch> listings, string keyword)
 		{
 			var locationSuggestResults = results.ToList();
 			return new LocationSuggestResultGrouping
@@ -529,15 +529,14 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 					Convert.ToDouble(RegionLevels.StateGroup))).ToList(),
 				Zipcode = locationSuggestResults.Where(r => r.SRLevel.Equals(
 					Convert.ToDouble(RegionLevels.Zip))).ToList(),
-				Address = GetListingQuickSearchResultFromListings(listings.Where(
-					r => r.Address.Equals(keyword, StringComparison.OrdinalIgnoreCase))).ToList(),
-				ListingID = GetListingQuickSearchResultFromListings(listings.Where(
-						r => r.IdMLS.Equals(keyword, StringComparison.OrdinalIgnoreCase) || r.IdWeb.Equals(keyword)))
-					.ToList(),
+				Address = listings.Where(
+					r => r.Address.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) > -1),
+				ListingID = listings.Where(
+						r => r.IdListing.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) > -1 || r.IdMLS.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) > -1 || (r.IdWeb ?? "").IndexOf(keyword, StringComparison.OrdinalIgnoreCase) > -1)
 			};
 		}
 
-		private IEnumerable<ListingQuickSearch> GetListingQuickSearchResultFromListings(IEnumerable<ListingES> listings)
+		public IEnumerable<ListingQuickSearch> GetListingQuickSearchResultFromListings(IEnumerable<ListingES> listings)
 			=> listings.Select(listing => new ListingQuickSearch()
 			{
 				AddrCity = listing.AddrCity,

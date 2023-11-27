@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.DXService;
 using Gabriels.CRM.BusinessLayer.Entities.DX;
+using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -41,6 +42,8 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			int childrenRegionLevel, bool useClientIdWebsite, int maxResults = 1000, bool suggestFullName = true);
 
 		LocationSuggestResultGrouping GetLocationSuggestResultGroupedOnRegionLevels(
-			IEnumerable<LocationSuggestResult> results, IEnumerable<ListingES> listings, string keyword);
+			IEnumerable<LocationSuggestResult> results, List<ListingQuickSearch> listings, string keyword);
+
+		IEnumerable<ListingQuickSearch> GetListingQuickSearchResultFromListings(IEnumerable<ListingES> listings);
 	}
 }

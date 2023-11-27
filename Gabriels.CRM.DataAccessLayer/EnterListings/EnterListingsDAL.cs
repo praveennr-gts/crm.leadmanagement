@@ -197,5 +197,14 @@ namespace Gabriels.CRM.DataAccessLayer.EnterListings
         {
             return await ExecuteAsync("usp_CRM_DeleteInactiveEnterListing", new { IdListing = idListing });
         }
+
+        public async Task<IEnumerable<EnterListingInfo>> GetEnterListingsQuickSearchAsync(int idAppUserContext, string searchTerm)
+        {
+            return await QueryAsync<EnterListingInfo>("usp_CRM_GetInactiveEnterListingBySearchTerm", new
+            {
+                IdAppUserContext = idAppUserContext,
+                SearchTerm = searchTerm
+            });
+        }
     }
 }
