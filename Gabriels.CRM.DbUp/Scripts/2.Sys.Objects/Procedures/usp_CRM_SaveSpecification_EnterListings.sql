@@ -7,7 +7,7 @@ GO
 CREATE
 	OR
 
-ALTER [dbo].[usp_CRM_SaveSpecification_EnterListings] @IdAccountGroup [int]
+ALTER PROCEDURE [dbo].[usp_CRM_SaveSpecification_EnterListings] @IdAccountGroup [int]
 	,@IdAccount [int]
 	,@IdListingType [int]
 	,@IdListingStatus [int]
@@ -57,7 +57,7 @@ ALTER [dbo].[usp_CRM_SaveSpecification_EnterListings] @IdAccountGroup [int]
 	,@EnterListingsOpenHouses EnterListingsOpenHousesTVP READONLY
 	,@EnterListingsMultimedia EnterListingsMultimediaTVP READONLY
 	,@IdAmenities VARCHAR(MAX) = NULL
-	,@IdAppuserContext INT
+	,@IdAppUserContext INT
 AS
 BEGIN
 	DECLARE @IsExists BIT = 0
@@ -193,7 +193,7 @@ BEGIN
 				,ISNULL(@ProcessStatus, '')
 				,ISNULL(@DateCreated, '')
 				,ISNULL(@IdRepresentation, '')
-				,@IdAppuserContext
+				,@IdAppUserContext
 
 			INSERT INTO EnterListings_LocationIdRegion (
 				IdListing

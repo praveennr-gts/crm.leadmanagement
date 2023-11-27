@@ -57,7 +57,7 @@ ALTER PROCEDURE [dbo].[usp_CRM_SaveEnterListings] @IdAccountGroup [int]
 	,@EnterListingsOpenHouses EnterListingsOpenHousesTVP READONLY
 	,@EnterListingsMultimedia EnterListingsMultimediaTVP READONLY
 	,@IdAmenities VARCHAR(MAX) = NULL
-	,@IdAppuserContext INT
+	,@IdAppUserContext INT
 AS
 BEGIN
 	--- Specification
@@ -111,7 +111,7 @@ BEGIN
 	,@EnterListingsOpenHouses = @EnterListingsOpenHouses
 	,@EnterListingsMultimedia = @EnterListingsMultimedia
 	,@IdAmenities = @IdAmenities
-	,@IdAppuserContext = @IdAppuserContext
+	,@IdAppUserContext = @IdAppUserContext
 END
 GO
 
