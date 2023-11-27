@@ -7,7 +7,7 @@ GO
 CREATE
 	OR
 
-ALTER  PROCEDURE [dbo].[usp_CRM_SaveEnterListings] @IdAccountGroup [int]
+ALTER PROCEDURE [dbo].[usp_CRM_SaveEnterListings] @IdAccountGroup [int]
 	,@IdAccount [int]
 	,@IdListingType [int]
 	,@IdListingStatus [int]
@@ -48,10 +48,16 @@ ALTER  PROCEDURE [dbo].[usp_CRM_SaveEnterListings] @IdAccountGroup [int]
 	,@ProcessStatus INT = 0
 	,@DateCreated DATETIME = NULL
 	,@IdRepresentation [int]
+	,@AddrCountryIdRegion VARCHAR(300) = NULL
+	,@AddrCityIdRegion VARCHAR(300) = NULL
+	,@AddrStateIdRegion VARCHAR(300) = NULL
+	,@AddrZipIdRegion VARCHAR(300) = NULL
+	,@AddrNeighborhoodIdRegion VARCHAR(300) = NULL
 	,@EnterListingsAgents EnterListingsAgentsTVP READONLY
 	,@EnterListingsOpenHouses EnterListingsOpenHousesTVP READONLY
 	,@EnterListingsMultimedia EnterListingsMultimediaTVP READONLY
 	,@IdAmenities VARCHAR(MAX) = NULL
+	,@IdAppuserContext INT
 AS
 BEGIN
 	--- Specification
@@ -96,10 +102,16 @@ BEGIN
 	,@ProcessStatus = @ProcessStatus
 	,@DateCreated = @DateCreated
 	,@IdRepresentation = @IdRepresentation
+	,@AddrCountryIdRegion = @AddrCountryIdRegion
+	,@AddrCityIdRegion = @AddrCityIdRegion
+	,@AddrStateIdRegion = @AddrStateIdRegion
+	,@AddrZipIdRegion = @AddrZipIdRegion
+	,@AddrNeighborhoodIdRegion = @AddrNeighborhoodIdRegion
 	,@EnterListingsAgents = @EnterListingsAgents
 	,@EnterListingsOpenHouses = @EnterListingsOpenHouses
 	,@EnterListingsMultimedia = @EnterListingsMultimedia
 	,@IdAmenities = @IdAmenities
+	,@IdAppuserContext = @IdAppuserContext
 END
 GO
 

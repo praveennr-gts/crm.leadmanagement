@@ -7,7 +7,7 @@ GO
 CREATE
 	OR
 
-ALTER PROCEDURE [dbo].[usp_CRM_SaveSpecification_EnterListings] @IdAccountGroup [int]
+ALTER [dbo].[usp_CRM_SaveSpecification_EnterListings] @IdAccountGroup [int]
 	,@IdAccount [int]
 	,@IdListingType [int]
 	,@IdListingStatus [int]
@@ -45,16 +45,22 @@ ALTER PROCEDURE [dbo].[usp_CRM_SaveSpecification_EnterListings] @IdAccountGroup 
 	,@SchoolHigh [nvarchar] (100) = NULL
 	,@SchoolMiddle [nvarchar] (100) = NULL
 	,@IdFinancialTimePeriod INT = NULL
-	,@ProcessStatus INT = 0
+	,@ProcessStatus INT = 2
 	,@DateCreated DATETIME = NULL
 	,@IdRepresentation [int]
+	,@AddrCountryIdRegion VARCHAR(300) = NULL
+	,@AddrCityIdRegion VARCHAR(300) = NULL
+	,@AddrStateIdRegion VARCHAR(300) = NULL
+	,@AddrZipIdRegion VARCHAR(300) = NULL
+	,@AddrNeighborhoodIdRegion VARCHAR(300) = NULL
 	,@EnterListingsAgents EnterListingsAgentsTVP READONLY
 	,@EnterListingsOpenHouses EnterListingsOpenHousesTVP READONLY
 	,@EnterListingsMultimedia EnterListingsMultimediaTVP READONLY
 	,@IdAmenities VARCHAR(MAX) = NULL
+	,@IdAppuserContext INT
 AS
 BEGIN
-	DECLARE @IsManual BIT = 0
+	DECLARE @IsExists BIT = 0
 		,@NewIdListing NVARCHAR(300)
 		,@ClientIdWebsite INT
 
@@ -68,308 +74,41 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	IF ISNULL(@IdListing, '') <> ''
-	BEGIN
-		IF EXISTS (
-				SELECT TOP 1 1
-				FROM EnterListings_ManuallyEntered
-				WHERE IdListing = @IdListing
-				)
-		BEGIN
-			SET @IsManual = 1
-		END
-	END
-
-	IF ISNULL(@IdListing, '') = ''
+	IF (
+			ISNULL(@IdListing, '') = ''
+			OR @IdListing IS NULL
+			)
 	BEGIN
 		SET @NewIdListing = (
 				SELECT CAST(@ClientIdWebsite AS NVARCHAR) + '-' + 'l' + '-' + CAST(@IdAccount AS NVARCHAR) + '-' + REPLACE(REPLACE(REPLACE(SUBSTRING(CONVERT(VARCHAR, @DateCreated, 121), 1, 10) + LTRIM(RTRIM(SUBSTRING(CONVERT(VARCHAR, @DateCreated, 121), 11, LEN(CONVERT(VARCHAR, @DateCreated, 121)) - 1))), '-', ''), ':', ''), '.', '')
 				)
+		SET @IdListing = @NewIdListing
 	END
 
-	IF ISNULL(@IdListing, '') = ''
-	BEGIN
-		INSERT INTO dbo.EnterListings_ManuallyEntered (
-			[IdAccountGroup]
-			,[IdAccount]
-			,[IdListingType]
-			,[IdListingStatus]
-			,[IdPropertyType]
-			,[IdListing]
-			,[IdMLS]
-			,[IdLanguage]
-			,[BuiltYear]
-			,[BuildingName]
-			,[Address]
-			,[UnitAptId]
-			,[AddrDisplay]
-			,[AddrCountry]
-			,[AddrCity]
-			,[AddrState]
-			,[AddrZip]
-			,[AddrNeighborhood]
-			,[Subdivision]
-			,[Price]
-			,[RealEstateTaxAnnual]
-			,[RealEstateTaxMonthly]
-			,[ListedPrice]
-			,[SoldPrice]
-			,[SoldDate]
-			,[Bedroom]
-			,[BathsFull]
-			,[BathsPartial]
-			,[SqFootAveragePrice]
-			,[LotAcreage]
-			,[LotSize]
-			,[RoomsTotal]
-			,[AreaDescription]
-			,[SchoolDistrictId]
-			,[SchoolElementary]
-			,[SchoolHigh]
-			,[SchoolMiddle]
-			,[IdFinancialTimePeriod]
-			,[ProcessStatus]
-			,[DateCreated]
-			,[IdRepresentation]
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM [EnterListings_ManuallyEntered]
+			WHERE IdListing = @IdListing
 			)
-		SELECT @IdAccountGroup
-			,@IdAccount
-			,ISNULL(@IdListingType, '')
-			,ISNULL(@IdListingStatus, '')
-			,ISNULL(@IdPropertyType, '')
-			,ISNULL(@NewIdListing, '')
-			,ISNULL(@IdMLS, '')
-			,ISNULL(@IdLanguage, '')
-			,ISNULL(@BuiltYear, '')
-			,ISNULL(@BuildingName, '')
-			,ISNULL(@Address, '')
-			,ISNULL(@UnitAptId, '')
-			,ISNULL(@AddrDisplay, '')
-			,ISNULL(@AddrCountry, '')
-			,ISNULL(@AddrCity, '')
-			,ISNULL(@AddrState, '')
-			,ISNULL(@AddrZip, '')
-			,ISNULL(@AddrNeighborhood, '')
-			,ISNULL(@Subdivision, '')
-			,ISNULL(@Price, '')
-			,ISNULL(@RealEstateTaxAnnual, '')
-			,ISNULL(@RealEstateTaxMonthly, '')
-			,ISNULL(@ListedPrice, '')
-			,ISNULL(@SoldPrice, '')
-			,ISNULL(@SoldDate, '')
-			,ISNULL(@Bedroom, '')
-			,ISNULL(@BathsFull, '')
-			,ISNULL(@BathsPartial, '')
-			,ISNULL(@SqFootAveragePrice, '')
-			,ISNULL(@LotAcreage, '0.0')
-			,ISNULL(@LotSize, '')
-			,ISNULL(@RoomsTotal, '0.0')
-			,ISNULL(@AreaDescription, '')
-			,ISNULL(@SchoolDistrictId, '')
-			,ISNULL(@SchoolElementary, '')
-			,ISNULL(@SchoolHigh, '')
-			,ISNULL(@SchoolMiddle, '')
-			,ISNULL(@IdFinancialTimePeriod, '')
-			,ISNULL(@ProcessStatus, '')
-			,ISNULL(@DateCreated, '')
-			,ISNULL(@IdRepresentation,'')
-
-		IF EXISTS (
-				SELECT TOP 1 1
-				FROM @EnterListingsAgents
-				)
-		BEGIN
-			INSERT INTO dbo.EnterListings_ManuallyEntered_Agents (
-				[IdListing]
-				,[IdAgent]
-				,[AgentName]
-				,[Phone1]
-				,[Phone2]
-				,[IdPhone1Type]
-				,[IdPhone2Type]
-				,[Email]
-				)
-			SELECT ISNULL(@NewIdListing, '')
-				,ISNULL([IdAgent], '')
-				,ISNULL([AgentName], '')
-				,ISNULL([Phone1], '')
-				,ISNULL([Phone2], '')
-				,ISNULL([IdPhone1Type], '')
-				,ISNULL([IdPhone2Type], '')
-				,ISNULL([Email], '')
-			FROM @EnterListingsAgents
-		END
-
-		IF EXISTS (
-				SELECT TOP 1 1
-				FROM @EnterListingsOpenHouses
-				)
-		BEGIN
-			INSERT INTO dbo.EnterListings_ManuallyEntered_OpenHouses (
-				[IdListing]
-				,[OpenHouseDate]
-				,[IdOpenHouseTime]
-				,[IdOpenHouseType]
-				)
-			SELECT ISNULL(@NewIdListing, '')
-				,ISNULL([OpenHouseDate], '')
-				,ISNULL([IdOpenHouseTime], '')
-				,ISNULL([IdOpenHouseType], '')
-			FROM @EnterListingsOpenHouses
-		END
-	END
-	ELSE IF (@IsManual = 1)
 	BEGIN
-		UPDATE dbo.EnterListings_ManuallyEntered
-		SET [IdListingType] = ISNULL(@IdListingType, IdListingType)
-			,[IdListingStatus] = ISNULL(@IdListingStatus, IdListingStatus)
-			,[IdPropertyType] = ISNULL(@IdPropertyType, IdPropertyType)
-			,[IdLanguage] = ISNULL(@IdLanguage, IdLanguage)
-			,[BuiltYear] = ISNULL(@BuiltYear, BuiltYear)
-			,[BuildingName] = ISNULL(@BuildingName, BuildingName)
-			,[UnitAptId] = ISNULL(@UnitAptId, UnitAptId)
-			,[AddrDisplay] = ISNULL(@AddrDisplay, AddrDisplay)
-			,[AddrCountry] = ISNULL(@AddrCountry, AddrCountry)
-			,[AddrCity] = ISNULL(@AddrCity, AddrCity)
-			,[AddrState] = ISNULL(@AddrState, AddrState)
-			,[AddrZip] = ISNULL(@AddrZip, AddrZip)
-			,[AddrNeighborhood] = ISNULL(@AddrNeighborhood, AddrNeighborhood)
-			,[Subdivision] = ISNULL(@Subdivision, Subdivision)
-			,[Price] = ISNULL(@Price, Price)
-			,[RealEstateTaxAnnual] = ISNULL(@RealEstateTaxAnnual, RealEstateTaxAnnual)
-			,[RealEstateTaxMonthly] = ISNULL(@RealEstateTaxMonthly, RealEstateTaxMonthly)
-			,[ListedPrice] = ISNULL(@ListedPrice, ListedPrice)
-			,[SoldPrice] = ISNULL(@SoldPrice, SoldPrice)
-			,[SoldDate] = ISNULL(@SoldDate, SoldDate)
-			,[Bedroom] = ISNULL(@Bedroom, Bedroom)
-			,[BathsFull] = ISNULL(@BathsFull, BathsFull)
-			,[BathsPartial] = ISNULL(@BathsPartial, BathsPartial)
-			,[SqFootAveragePrice] = ISNULL(@SqFootAveragePrice, SqFootAveragePrice)
-			,[LotAcreage] = ISNULL(@LotAcreage, LotAcreage)
-			,[LotSize] = ISNULL(@LotSize, LotSize)
-			,[RoomsTotal] = ISNULL(@RoomsTotal, RoomsTotal)
-			,[AreaDescription] = ISNULL(@AreaDescription, AreaDescription)
-			,[SchoolDistrictId] = ISNULL(@SchoolDistrictId, SchoolDistrictId)
-			,[SchoolElementary] = ISNULL(@SchoolElementary, SchoolElementary)
-			,[SchoolHigh] = ISNULL(@SchoolHigh, SchoolHigh)
-			,[SchoolMiddle] = ISNULL(@SchoolMiddle, SchoolMiddle)
-			,[IdFinancialTimePeriod] = ISNULL(@IdFinancialTimePeriod, IdFinancialTimePeriod)
-			,[IdRepresentation] = ISNULL(@IdRepresentation, IdRepresentation)
-		WHERE [IdListing] = @IdListing
-			AND [IdAccountGroup] = @IdAccountGroup
-			AND [IdAccount] = @IdAccount
-
-		IF EXISTS (
-				SELECT TOP 1 1
-				FROM @EnterListingsAgents
-				)
-		BEGIN
-			IF EXISTS (
-					SELECT TOP 1 1
-					FROM EnterListings_ManuallyEntered_Agents
-					WHERE [IdListing] = @IdListing
-					)
-			BEGIN
-				DELETE
-				FROM EnterListings_ManuallyEntered_Agents
-				WHERE [IdListing] = @IdListing
-
-				INSERT INTO EnterListings_ManuallyEntered_Agents (
-					[IdListing]
-					,[IdAgent]
-					,[AgentName]
-					,[Phone1]
-					,[Phone2]
-					,[IdPhone1Type]
-					,[IdPhone2Type]
-					,[Email]
-					)
-				SELECT ISNULL(@IdListing, '')
-					,ISNULL([IdAgent], '')
-					,ISNULL([AgentName], '')
-					,ISNULL([Phone1], '')
-					,ISNULL([Phone2], '')
-					,ISNULL([IdPhone1Type], '')
-					,ISNULL([IdPhone2Type], '')
-					,ISNULL([Email], '')
-				FROM @EnterListingsAgents
-			END
-			ELSE
-			BEGIN
-				INSERT INTO EnterListings_ManuallyEntered_Agents (
-					[IdListing]
-					,[IdAgent]
-					,[AgentName]
-					,[Phone1]
-					,[Phone2]
-					,[IdPhone1Type]
-					,[IdPhone2Type]
-					,[Email]
-					)
-				SELECT ISNULL(@IdListing, '')
-					,ISNULL([IdAgent], '')
-					,ISNULL([AgentName], '')
-					,ISNULL([Phone1], '')
-					,ISNULL([Phone2], '')
-					,ISNULL([IdPhone1Type], '')
-					,ISNULL([IdPhone2Type], '')
-					,ISNULL([Email], '')
-				FROM @EnterListingsAgents
-			END
-		END
-
-		IF EXISTS (
-				SELECT TOP 1 1
-				FROM @EnterListingsOpenHouses
-				)
-		BEGIN
-			IF EXISTS (
-					SELECT TOP 1 1
-					FROM EnterListings_ManuallyEntered_OpenHouses
-					WHERE [IdListing] = @IdListing
-					)
-			BEGIN
-				DELETE
-				FROM EnterListings_ManuallyEntered_OpenHouses
-				WHERE [IdListing] = @IdListing
-
-				INSERT INTO EnterListings_ManuallyEntered_OpenHouses (
-					[IdListing]
-					,[OpenHouseDate]
-					,[IdOpenHouseTime]
-					,[IdOpenHouseType]
-					)
-				SELECT ISNULL(@IdListing, '')
-					,ISNULL([OpenHouseDate], '')
-					,ISNULL([IdOpenHouseTime], '')
-					,ISNULL([IdOpenHouseType], '')
-				FROM @EnterListingsOpenHouses
-			END
-			ELSE
-			BEGIN
-				INSERT INTO EnterListings_ManuallyEntered_OpenHouses (
-					[IdListing]
-					,[OpenHouseDate]
-					,[IdOpenHouseTime]
-					,[IdOpenHouseType]
-					)
-				SELECT ISNULL(@IdListing, '')
-					,ISNULL([OpenHouseDate], '')
-					,ISNULL([IdOpenHouseTime], '')
-					,ISNULL([IdOpenHouseType], '')
-				FROM @EnterListingsOpenHouses
-			END
-		END
+		SET @IsExists = 1
 	END
-	ELSE IF (@IsManual = 0)
+
+	IF (@IdListingStatus = 1)
 	BEGIN
-		IF NOT EXISTS (
-				SELECT TOP 1 1
-				FROM dbo.EnterListings_Edited
-				WHERE IdListing = @IdListing
-				)
+		SET @ProcessStatus = 0
+	END
+	ELSE
+	BEGIN
+		SET @ProcessStatus = 2
+	END
+
+	BEGIN TRAN
+
+	BEGIN TRY
+		IF (@IsExists = 0)
 		BEGIN
-			INSERT INTO dbo.EnterListings_Edited (
+			INSERT INTO dbo.EnterListings_ManuallyEntered (
 				[IdAccountGroup]
 				,[IdAccount]
 				,[IdListingType]
@@ -411,6 +150,7 @@ BEGIN
 				,[ProcessStatus]
 				,[DateCreated]
 				,[IdRepresentation]
+				,[IdAppuserContext]
 				)
 			SELECT @IdAccountGroup
 				,@IdAccount
@@ -453,13 +193,47 @@ BEGIN
 				,ISNULL(@ProcessStatus, '')
 				,ISNULL(@DateCreated, '')
 				,ISNULL(@IdRepresentation, '')
+				,@IdAppuserContext
+
+			INSERT INTO EnterListings_LocationIdRegion (
+				IdListing
+				,SRLevel
+				,IdRegion
+				)
+			SELECT @IdListing
+				,'Country'
+				,@AddrCountryIdRegion
+			
+			UNION ALL
+			
+			SELECT @IdListing
+				,'City'
+				,@AddrCityIdRegion
+			
+			UNION ALL
+			
+			SELECT @IdListing
+				,'State'
+				,@AddrStateIdRegion
+			
+			UNION ALL
+			
+			SELECT @IdListing
+				,'Zip'
+				,@AddrZipIdRegion
+			
+			UNION ALL
+			
+			SELECT @IdListing
+				,'Neighborhood'
+				,@AddrNeighborhoodIdRegion
 
 			IF EXISTS (
 					SELECT TOP 1 1
 					FROM @EnterListingsAgents
 					)
 			BEGIN
-				INSERT INTO dbo.EnterListings_Edited_Agents (
+				INSERT INTO dbo.EnterListings_ManuallyEntered_Agents (
 					[IdListing]
 					,[IdAgent]
 					,[AgentName]
@@ -478,6 +252,29 @@ BEGIN
 					,ISNULL([IdPhone2Type], '')
 					,ISNULL([Email], '')
 				FROM @EnterListingsAgents
+
+				IF NOT EXISTS (
+						SELECT TOP 1 1
+						FROM Log_EnterListings
+						WHERE IsChangesPublished = 0
+							AND IdListing = @IdListing
+							AND Method = 'post'
+						)
+					AND @ProcessStatus = 0
+				BEGIN
+					INSERT INTO Log_EnterListings (
+						IdListing
+						,DateCreated
+						,IsChangesPublished
+						,Method
+						,API_Call
+						)
+					SELECT @IdListing
+						,GETDATE()
+						,0
+						,'post'
+						,'Agent'
+				END
 			END
 
 			IF EXISTS (
@@ -485,7 +282,7 @@ BEGIN
 					FROM @EnterListingsOpenHouses
 					)
 			BEGIN
-				INSERT INTO dbo.EnterListings_Edited_OpenHouses (
+				INSERT INTO dbo.EnterListings_ManuallyEntered_OpenHouses (
 					[IdListing]
 					,[OpenHouseDate]
 					,[IdOpenHouseTime]
@@ -497,10 +294,33 @@ BEGIN
 					,ISNULL([IdOpenHouseType], '')
 				FROM @EnterListingsOpenHouses
 			END
+
+			IF NOT EXISTS (
+					SELECT TOP 1 1
+					FROM Log_EnterListings
+					WHERE IsChangesPublished = 0
+						AND IdListing = @IdListing
+						AND Method = 'post'
+					)
+				AND @ProcessStatus = 0
+			BEGIN
+				INSERT INTO Log_EnterListings (
+					IdListing
+					,DateCreated
+					,IsChangesPublished
+					,Method
+					,API_Call
+					)
+				SELECT @IdListing
+					,GETDATE()
+					,0
+					,'post'
+					,'Specification'
+			END
 		END
 		ELSE
 		BEGIN
-			UPDATE dbo.EnterListings_Edited
+			UPDATE dbo.EnterListings_ManuallyEntered
 			SET [IdListingType] = ISNULL(@IdListingType, IdListingType)
 				,[IdListingStatus] = ISNULL(@IdListingStatus, IdListingStatus)
 				,[IdPropertyType] = ISNULL(@IdPropertyType, IdPropertyType)
@@ -535,26 +355,106 @@ BEGIN
 				,[SchoolMiddle] = ISNULL(@SchoolMiddle, SchoolMiddle)
 				,[IdFinancialTimePeriod] = ISNULL(@IdFinancialTimePeriod, IdFinancialTimePeriod)
 				,[IdRepresentation] = ISNULL(@IdRepresentation, IdRepresentation)
-			WHERE IdListing = @IdListing
+				,[ProcessStatus] = ISNULL(@ProcessStatus, ProcessStatus)
+			WHERE [IdListing] = @IdListing
 				AND [IdAccountGroup] = @IdAccountGroup
 				AND [IdAccount] = @IdAccount
 
 			IF EXISTS (
 					SELECT TOP 1 1
+					FROM EnterListings_LocationIdRegion WITH (NOLOCK)
+					WHERE IdListing = @IdListing
+					)
+			BEGIN
+				DELETE
+				FROM EnterListings_LocationIdRegion
+				WHERE [IdListing] = @IdListing
+
+				INSERT INTO EnterListings_LocationIdRegion (
+					IdListing
+					,SRLevel
+					,IdRegion
+					)
+				SELECT @IdListing
+					,'Country'
+					,@AddrCountryIdRegion
+				
+				UNION ALL
+				
+				SELECT @IdListing
+					,'City'
+					,@AddrCityIdRegion
+				
+				UNION ALL
+				
+				SELECT @IdListing
+					,'State'
+					,@AddrStateIdRegion
+				
+				UNION ALL
+				
+				SELECT @IdListing
+					,'Zip'
+					,@AddrZipIdRegion
+				
+				UNION ALL
+				
+				SELECT @IdListing
+					,'Neighborhood'
+					,@AddrNeighborhoodIdRegion
+			END
+			ELSE
+			BEGIN
+				INSERT INTO EnterListings_LocationIdRegion (
+					IdListing
+					,SRLevel
+					,IdRegion
+					)
+				SELECT @IdListing
+					,'Country'
+					,@AddrCountryIdRegion
+				
+				UNION ALL
+				
+				SELECT @IdListing
+					,'City'
+					,@AddrCityIdRegion
+				
+				UNION ALL
+				
+				SELECT @IdListing
+					,'State'
+					,@AddrStateIdRegion
+				
+				UNION ALL
+				
+				SELECT @IdListing
+					,'Zip'
+					,@AddrZipIdRegion
+				
+				UNION ALL
+				
+				SELECT @IdListing
+					,'Neighborhood'
+					,@AddrNeighborhoodIdRegion
+			END
+
+			IF EXISTS (
+					SELECT TOP 1 1
 					FROM @EnterListingsAgents
 					)
 			BEGIN
 				IF EXISTS (
 						SELECT TOP 1 1
-						FROM EnterListings_Edited_Agents
-						WHERE IdListing = @IdListing
+						FROM EnterListings_ManuallyEntered_Agents
+						WHERE [IdListing] = @IdListing
 						)
 				BEGIN
 					DELETE
-					FROM EnterListings_Edited_Agents
-					WHERE IdListing = @IdListing
+					FROM EnterListings_ManuallyEntered_Agents
+					WHERE [IdListing] = @IdListing
 
-					INSERT INTO EnterListings_Edited_Agents (
+					INSERT INTO EnterListings_ManuallyEntered_Agents (
 						[IdListing]
 						,[IdAgent]
 						,[AgentName]
@@ -576,7 +476,7 @@ BEGIN
 				END
 				ELSE
 				BEGIN
-					INSERT INTO EnterListings_Edited_Agents (
+					INSERT INTO EnterListings_ManuallyEntered_Agents (
 						[IdListing]
 						,[IdAgent]
 						,[AgentName]
@@ -595,6 +495,29 @@ BEGIN
 						,ISNULL([IdPhone2Type], '')
 						,ISNULL([Email], '')
 					FROM @EnterListingsAgents
+				END
+
+				IF NOT EXISTS (
+						SELECT TOP 1 1
+						FROM Log_EnterListings
+						WHERE IsChangesPublished = 0
+							AND IdListing = @IdListing
+							AND Method = 'put'
+						)
+					AND @ProcessStatus = 0
+				BEGIN
+					INSERT INTO Log_EnterListings (
+						IdListing
+						,DateCreated
+						,IsChangesPublished
+						,Method
+						,API_Call
+						)
+					SELECT @IdListing
+						,GETDATE()
+						,0
+						,'put'
+						,'Agent'
 				END
 			END
 
@@ -605,15 +528,15 @@ BEGIN
 			BEGIN
 				IF EXISTS (
 						SELECT TOP 1 1
-						FROM EnterListings_Edited_OpenHouses
-						WHERE IdListing = @IdListing
+						FROM EnterListings_ManuallyEntered_OpenHouses
+						WHERE [IdListing] = @IdListing
 						)
 				BEGIN
 					DELETE
-					FROM EnterListings_Edited_OpenHouses
-					WHERE IdListing = @IdListing
+					FROM EnterListings_ManuallyEntered_OpenHouses
+					WHERE [IdListing] = @IdListing
 
-					INSERT INTO EnterListings_Edited_OpenHouses (
+					INSERT INTO EnterListings_ManuallyEntered_OpenHouses (
 						[IdListing]
 						,[OpenHouseDate]
 						,[IdOpenHouseTime]
@@ -627,7 +550,7 @@ BEGIN
 				END
 				ELSE
 				BEGIN
-					INSERT INTO EnterListings_Edited_OpenHouses (
+					INSERT INTO EnterListings_ManuallyEntered_OpenHouses (
 						[IdListing]
 						,[OpenHouseDate]
 						,[IdOpenHouseTime]
@@ -640,57 +563,62 @@ BEGIN
 					FROM @EnterListingsOpenHouses
 				END
 			END
-		END
-	END
 
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM @EnterListingsMultimedia
-			)
-	BEGIN
-		IF (ISNULL(@IdListing, '') <> '')
+			IF NOT EXISTS (
+					SELECT TOP 1 1
+					FROM Log_EnterListings
+					WHERE IsChangesPublished = 0
+						AND IdListing = @IdListing
+						AND Method = 'put'
+					)
+				AND @ProcessStatus = 0
+			BEGIN
+				INSERT INTO Log_EnterListings (
+					IdListing
+					,DateCreated
+					,IsChangesPublished
+					,Method
+					,API_Call
+					)
+				SELECT @IdListing
+					,GETDATE()
+					,0
+					,'put'
+					,'Specification'
+			END
+		END
+
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM @EnterListingsMultimedia
+				)
 		BEGIN
-			EXEC [usp_CRM_SaveMultimedia_EnterListings] @IdAccountGroup = @IdAccountGroup
-				,@IdAccount = @IdAccount
-				,@IdListing = @IdListing
-				,@EnterListingsMultimedia = @EnterListingsMultimedia
-				,@IsManual = @IsManual
+			IF (ISNULL(@IdListing, '') <> '')
+			BEGIN
+				EXEC [usp_CRM_SaveMultimedia_EnterListings] @IdAccountGroup = @IdAccountGroup
+					,@IdAccount = @IdAccount
+					,@IdListing = @IdListing
+					,@EnterListingsMultimedia = @EnterListingsMultimedia
+			END
 		END
 
-		IF (ISNULL(@NewIdListing, '') <> '')
+		IF ISNULL(@IdAmenities, '') <> ''
 		BEGIN
-			SET @IsManual = 1
-
-			EXEC [usp_CRM_SaveMultimedia_EnterListings] @IdAccountGroup = @IdAccountGroup
-				,@IdAccount = @IdAccount
-				,@IdListing = @NewIdListing
-				,@EnterListingsMultimedia = @EnterListingsMultimedia
-				,@IsManual = @IsManual
-		END
-	END
-
-	IF ISNULL(@IdAmenities, '') <> ''
-	BEGIN
-		IF (ISNULL(@IdListing, '') <> '')
-		BEGIN
-			EXEC [usp_CRM_SaveAmenities_EnterListings] @IdAccountGroup = @IdAccountGroup
-				,@IdAccount = @IdAccount
-				,@IdListing = @IdListing
-				,@IdAmenities = @IdAmenities
-				,@IsManual = @IsManual
+			IF (ISNULL(@IdListing, '') <> '')
+			BEGIN
+				EXEC [usp_CRM_SaveAmenities_EnterListings] @IdAccountGroup = @IdAccountGroup
+					,@IdAccount = @IdAccount
+					,@IdListing = @IdListing
+					,@IdAmenities = @IdAmenities
+			END
 		END
 
-		IF (ISNULL(@NewIdListing, '') <> '')
-		BEGIN
-			SET @IsManual = 1
+		COMMIT TRAN
+	END TRY
 
-			EXEC [usp_CRM_SaveAmenities_EnterListings] @IdAccountGroup = @IdAccountGroup
-				,@IdAccount = @IdAccount
-				,@IdListing = @NewIdListing
-				,@IdAmenities = @IdAmenities
-				,@IsManual = @IsManual
-		END
-	END
+	BEGIN CATCH
+		ROLLBACK TRAN
+	END CATCH
 END
 GO
 
