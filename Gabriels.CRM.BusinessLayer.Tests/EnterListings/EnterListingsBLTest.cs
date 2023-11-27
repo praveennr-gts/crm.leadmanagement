@@ -148,7 +148,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.EnterListings
         public async Task Test_SaveEnterListingAsync()
         {
             //Arrange
-            enterListingsDAL.Setup(dal => dal.SaveEnterListingAsync(It.IsAny<EnterListingInfo>())).Returns(Task.FromResult(1));
+            enterListingsDAL.Setup(dal => dal.SaveEnterListingAsync(It.IsAny<EnterListingInfo>(), It.IsAny<int>())).Returns(Task.FromResult(1));
 
             //Act
             var result = await enterListingsBL.SaveEnterListingAsync(It.IsAny<EnterListing>());
@@ -214,7 +214,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.EnterListings
         public async Task Test_GetInActiveListingsAsync()
         {
             //Arrange
-            enterListingsDAL.Setup(dal => dal.GetInActiveListingsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>())).Returns(Task.FromResult(new Tuple<IEnumerable<EnterListingInfo>, int>(new List<EnterListingInfo>(), 0)));
+            enterListingsDAL.Setup(dal => dal.GetInActiveListingsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>())).Returns(Task.FromResult(new Tuple<string, int>(It.IsAny<string>(), 0)));
 
             //Act
             var result = await enterListingsBL.GetInActiveListingsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>());
