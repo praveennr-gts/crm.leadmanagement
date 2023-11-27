@@ -71,8 +71,6 @@ BEGIN
 		FROM dbo.EnterListings_ManuallyEntered_OpenHouses c WITH (NOLOCK)		
 		WHERE c.[IdListing] = @IdListing ORDER BY c.IdNo ASC
 
-		EXEC [usp_CRM_GetEnterListings_Amenities] @IdListing = @IdListing
-
 		SELECT g.[OrderNo] 
 			,g.[Path] 
 			,g.[Caption] 
