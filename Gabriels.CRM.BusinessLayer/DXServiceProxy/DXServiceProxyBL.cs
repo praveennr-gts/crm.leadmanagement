@@ -530,9 +530,9 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				Zipcode = locationSuggestResults.Where(r => r.SRLevel.Equals(
 					Convert.ToDouble(RegionLevels.Zip))).ToList(),
 				Address = listings.Where(
-					r => r.Address.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) > -1),
+					r => (r.Address ?? "").IndexOf(keyword, StringComparison.OrdinalIgnoreCase) > -1 || (r.AddressDisplay ?? "").IndexOf(keyword, StringComparison.OrdinalIgnoreCase) > -1),
 				ListingID = listings.Where(
-						r => r.IdListing.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) > -1 || r.IdMLS.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) > -1 || (r.IdWeb ?? "").IndexOf(keyword, StringComparison.OrdinalIgnoreCase) > -1)
+						r => r.IdListing.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) > -1 || (r.IdMLS ?? "").IndexOf(keyword, StringComparison.OrdinalIgnoreCase) > -1 || (r.IdWeb ?? "").IndexOf(keyword, StringComparison.OrdinalIgnoreCase) > -1)
 			};
 		}
 
