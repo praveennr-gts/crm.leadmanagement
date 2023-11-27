@@ -11,7 +11,7 @@ ALTER PROCEDURE [dbo].[usp_CRM_GetInactiveEnterListingBySearchTerm] @IdAppuserCo
 	,@SearchTerm NVARCHAR(300) = NULL
 AS
 BEGIN
-	SELECT IdListing,[Address],[AddrDisplay] AS AddressDisplay,IdMLS
+	SELECT IdListing,[Address],[addrdisplay],IdMLS
 	FROM EnterListings_ManuallyEntered WITH (NOLOCK)
 	WHERE IdAppuserContext = @IdAppuserContext
 		AND ISNULL(@SearchTerm, '') <> ''
