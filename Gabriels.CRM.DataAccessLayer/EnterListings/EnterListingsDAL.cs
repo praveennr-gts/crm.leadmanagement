@@ -57,10 +57,11 @@ namespace Gabriels.CRM.DataAccessLayer.EnterListings
         {
             return await QueryAsync<LanguageInfo>("usp_Configuration_GetEL_Languages");
         }
-        public async Task<int> SaveEnterListingAsync(EnterListingInfo enterListingInfo)
+        public async Task<int> SaveEnterListingAsync(EnterListingInfo enterListingInfo, int idAppuserContext)
         {
             return await ExecuteAsync("usp_CRM_SaveEnterListings", new
             {
+                IdAppuserContext = idAppuserContext,
                 IdAccount = enterListingInfo.IdAccount,
                 IdAccountGroup = enterListingInfo.IdAccountGroup,
                 IdListingType = enterListingInfo.IdListingType,
@@ -119,7 +120,7 @@ namespace Gabriels.CRM.DataAccessLayer.EnterListings
 
         public async Task<EnterListingInfo> GetEnterListingByIdListingAsync(string idListing)
         {
-            return await GetEnterListingAsync("usp_CRM_GetEnterListings",
+            return await GetEnterListingAsync("usp_CRM_GetEnterListingsByIdListing",
                 new { IdListing = idListing });
         }
 
@@ -177,9 +178,9 @@ namespace Gabriels.CRM.DataAccessLayer.EnterListings
             return await QueryAsync<RepresentationInfo>("usp_Configuration_GetEL_Representation");
         }
 
-		public async Task<Tuple<IEnumerable<EnterListingInfo>, int>> GetInActiveListingsAsync(int idAppUserContext, int from, int to, string searchVal, string searchKey, string orderBy, bool orderAscending)
+		public async Task<Tuple<string, int>> GetInActiveListingsAsync(int idAppUserContext, int from, int to, string searchVal, string searchKey, string orderBy, bool orderAscending)
         {
-            var resultSets = await QueryMultipleAsync<EnterListingInfo, int>("usp_CRM_GetInactiveEnterListings",
+            var resultSets = await QueryMultipleAsync<string, int>("usp_CRM_GetInactiveEnterListings",
                 new { 
                     IdAppUserContext = idAppUserContext,
                     RecordsFrom = from,
@@ -189,12 +190,21 @@ namespace Gabriels.CRM.DataAccessLayer.EnterListings
                     OrderBy = orderBy,
                     OrderAscending = orderAscending
                 });
-            return new Tuple<IEnumerable<EnterListingInfo>, int>(resultSets.Item1, resultSets.Item2.FirstOrDefault());
+            return new Tuple<string, int>(resultSets.Item1.FirstOrDefault(), resultSets.Item2.FirstOrDefault());
         }
 
         public async Task<int> DeleteInactiveListingAsync(string idListing)
         {
             return await ExecuteAsync("usp_CRM_DeleteInactiveEnterListing", new { IdListing = idListing });
+        }
+
+        public async Task<IEnumerable<EnterListingInfo>> GetEnterListingsQuickSearchAsync(int idAppUserContext, string searchTerm)
+        {
+            return await QueryAsync<EnterListingInfo>("usp_CRM_GetInactiveEnterListingBySearchTerm", new
+            {
+                IdAppUserContext = idAppUserContext,
+                SearchTerm = searchTerm
+            });
         }
     }
 }

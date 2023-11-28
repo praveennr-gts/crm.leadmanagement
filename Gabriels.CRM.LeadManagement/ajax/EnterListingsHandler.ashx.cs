@@ -180,7 +180,8 @@ namespace LeadManagement.ajax
                         Status = true,
                         Data = new 
                         { 
-                            listings = result.Item1,
+                            listings = (List<EnterListing>)LeadManagementHelper.Deserialize(result.Item1 ?? "[]",
+                                        typeof(List<EnterListing>)) ?? new List<EnterListing>(),
                             totalInactiveListingCount = result.Item2
                         }
                     };

@@ -1,6 +1,8 @@
 ﻿using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Dashboard;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
+using Gabriels.CRM.BusinessLayer.EnterListings;
+using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BusinessLayer.Lead;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.MassEmail;
@@ -51,6 +53,7 @@ namespace LeadManagement.ajax
 		public ICustomerStatusBL CustomerStatusBL { get; set; }
 		public IDashboardBL DashboardBL { get; set; }
 		public IListingsBL ListingsBL { get; set; }
+		public IEnterListingsBL EnterListingsBL { get; set; }
 
 		/// <inheritdoc />
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -236,18 +239,34 @@ namespace LeadManagement.ajax
 						ActionParameters.GetBoolOrNull("useClientIdWebsite") ?? false,
 						ActionParameters.GetString("parentId"),
 						true);
+					var lqs = new List<ListingQuickSearch>();
 
-					var filters = new Dictionary<string, object>
+					if (ActionParameters.GetBoolOrNull("inactivelisting") ?? false)
 					{
+						var listings = await EnterListingsBL.GetEnterListingsQuickSearchAsync(keyword);
+						if (listings != null && listings.Count() > 0)
+						{
+							lqs = DxServiceProxyBL.GetListingQuickSearchResultFromListings(listings).ToList();
+						}
+					}
+					else 
+					{
+						var filters = new Dictionary<string, object>
+						{
 
-						{ "searchbyaddressorid", keyword },
+							{ "searchbyaddressorid", keyword },
 
-					};
+						};
 
-					var listings = await ListingsBL.GetFilteredListingsAsync(filters);
+						var listings = await ListingsBL.GetFilteredListingsAsync(filters);
+						if (listings.Item1 != null && listings.Item1.Count() > 0)
+						{
+							lqs = DxServiceProxyBL.GetListingQuickSearchResultFromListings(listings.Item1).ToList();
+						}
+					}
 
 					var resultGroupedOnRegionLevels = DxServiceProxyBL.GetLocationSuggestResultGroupedOnRegionLevels(
-						results, listings.Item1, keyword);
+					results, lqs, keyword);
 
 					return new ProcessActionResult
 					{
@@ -266,17 +285,34 @@ namespace LeadManagement.ajax
 						ActionParameters.GetString("parentId"),
 						true);
 
-					var filters = new Dictionary<string, object>
+					var lqs = new List<ListingQuickSearch>();
+
+					if (ActionParameters.GetBoolOrNull("inactivelisting") ?? false)
+					{
+						var listings = await EnterListingsBL.GetEnterListingsQuickSearchAsync(keyword);
+						if (listings != null && listings.Count() > 0)
+						{
+							lqs = DxServiceProxyBL.GetListingQuickSearchResultFromListings(listings).ToList();
+						}
+					}
+					else
+					{
+						var filters = new Dictionary<string, object>
 					{
 
 						{ "searchbyaddressorid", keyword },
 
 					};
 
-					var listings = await ListingsBL.GetFilteredListingsAsync(filters);
+						var listings = await ListingsBL.GetFilteredListingsAsync(filters);
+						if (listings.Item1 != null && listings.Item1.Count() > 0)
+						{
+							lqs = DxServiceProxyBL.GetListingQuickSearchResultFromListings(listings.Item1).ToList();
+						}
+					}
 
 					var resultGroupedOnRegionLevels = DxServiceProxyBL.GetLocationSuggestResultGroupedOnRegionLevels(
-						results, listings.Item1, keyword);
+					results, lqs, keyword);
 
 					return new ProcessActionResult
 					{
