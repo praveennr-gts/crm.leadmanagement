@@ -18,6 +18,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string GetFonts = "getFonts";
 		private const string SetFonts = "setFonts";
 
+		private const string GetCollections = "getCollections";
+		private const string GetHeaderStyles = "getHeaderStyles";
+
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
 		public IStyleManagementBL StyleManagementBL { get; set; }
@@ -28,43 +31,101 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 			switch (action)
 			{
-				/*
+				/* 
 				 * {
 				 *		Status: true,
-				 *		colorset: [
-				 *			"#cccccc", "#cc3333", "#994583", "#123456",	"#654321", "#223344"
-				 *		],
-				 *		presets: [
-				 *			[
-				 *				"#cccccc", "#cc3333", "#994583", "#123456", "#654321", "#223344"
+				 *		Data: {
+				 *			ColorSet: [unchanged, array of current saved colors],
+				 *			Presets: [
+				 *				{
+				 *					Colors: "JSON STRING OR ARRAY OF COLORS",
+				 *					Collection: 1,
+				 *					HeaderStyle: 2,
+				 *					TopPick: true/false
+				 *				}
 				 *			],
-				 *			[
-				 *				"#cccccc", "#cc3333", "#994583", "#123456",	"#654321", "#223344"
+				 *			Collections: [
+				 *				{
+				 *					Id: 1,
+				 *					Name: "Top picks"
+				 *				},
+				 *				{
+				 *					Id: 2,
+				 *					Name: "Pastel Green"
+				 *				}
 				 *			],
-				 *			[
-				 *				"#cccccc", "#cc3333", "#994583", "#123456",	"#654321", "#223344"
-				 *			],
-				 *			[
-				 *				"#cccccc", "#cc3333", "#994583", "#123456",	"#654321", "#223344"
+				 *			HeaderStyles: [
+				 *				{
+				 *					Id: 1,
+				 *					Name: "Light header"
+				 *				},
+				 *				{
+				 *					Id: 2,
+				 *					Name: "Dark Header"
+				 *				}
 				 *			]
-				 *		]
+				 *		}
 				 *	}
 				 */
 				case GetCustomColor:
 				{
-					var colorSet = await StyleManagementBL.GetColorSet(user.IdAppUser);
-					var presets = await StyleManagementBL.GetPresets(user.IdAppUser);
+					var idCollection = ActionParameters.GetIntOrNull("IdCollection");
+					var idHeaderStyle = ActionParameters.GetIntOrNull("IdHeaderStyle");
+					var isTopPick = ActionParameters.GetBoolOrNull("IsTopPick");
+					var result = StyleManagementBL.GetCustomColorOptionsAsync(user.IdAppUser, 
+						idCollection, idHeaderStyle, isTopPick);
+
 					return new ProcessActionResult
 					{
-						Status = colorSet != null && presets != null,
+						Status = result.Result.Item1 != null && result.Result.Item3 != null && result.Result.Item4!=null,
 						Data = new
 						{
-							colorset = colorSet, 
-							presets
+							ColorSet = result.Result.Item1,
+							Presets = result.Result.Item2,
+							Collections = result.Result.Item3,
+							HeaderStyles = result.Result.Item4
 						},
-						Message = colorSet != null && presets != null
+						Message = result.Result.Item1 != null && result.Result.Item3 != null && result.Result.Item4 != null
 							? string.Empty
-							: "The custom color set and presets retrieval were not successful. Please try again or contact support."
+							: "The custom color set, presets, collections and header styles retrieval were not successful. Please try again or contact support."
+					};
+				}
+
+				case GetCollections:
+				{
+					var idCollection = ActionParameters.GetIntOrNull("IdCollection");
+					var result = StyleManagementBL.GetColorCollectionsAsync(user.IdAppUser, idCollection);
+
+					return new ProcessActionResult
+					{
+						Status = result != null,
+						Data = new
+						{
+							Collections = result
+						},
+						Message = result != null
+							? string.Empty
+							: "The color collections retrieval was not successful. Please try again or contact support."
+					};
+				}
+
+				case GetHeaderStyles:
+				{
+					var idCollection = ActionParameters.GetIntOrNull("IdCollection");
+					var idHeaderStyle = ActionParameters.GetIntOrNull("IdHeaderStyle");
+					var result = StyleManagementBL.GetColorHeaderStylesAsync(user.IdAppUser, 
+						idCollection, idHeaderStyle);
+
+					return new ProcessActionResult
+					{
+						Status = result != null,
+						Data = new
+						{
+							HeaderStyles = result
+						},
+						Message = result != null
+							? string.Empty
+							: "The color header styles retrieval was not successful. Please try again or contact support."
 					};
 				}
 
@@ -85,7 +146,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var colorSet = ActionParameters.GetString("colorset");
 
-					var response = await StyleManagementBL.SetColorSet(user.IdAppUser, colorSet);
+					var response = await StyleManagementBL.SetColorSetAsync(user.IdAppUser, colorSet);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -113,8 +174,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 */
 				case GetFonts:
 				{
-					var fonts = await StyleManagementBL.GetFonts(user.IdAppUser);
-					var fontOptions = (await StyleManagementBL.GetFontOptions(user.IdAppUser)).ToList();
+					var fonts = await StyleManagementBL.GetFontsAsync(user.IdAppUser);
+					var fontOptions = (await StyleManagementBL.GetFontOptionsAsync(user.IdAppUser)).ToList();
 					return new ProcessActionResult
 					{
 						Status = fonts != null && fontOptions.Any(),
@@ -147,7 +208,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var primaryFont = ActionParameters.GetString("PrimaryFont");
 					var secondaryFont = ActionParameters.GetString("SecondaryFont");
 
-					var response = await StyleManagementBL.SetFonts(user.IdAppUser, primaryFont, secondaryFont);
+					var response = await StyleManagementBL.SetFontsAsync(user.IdAppUser, primaryFont, secondaryFont);
 					return new ProcessActionResult
 					{
 						Status = response,

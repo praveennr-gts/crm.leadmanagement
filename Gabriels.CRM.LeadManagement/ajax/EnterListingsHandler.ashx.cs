@@ -17,6 +17,8 @@ namespace LeadManagement.ajax
         private const string SaveEnterListing = "SaveEnterListing";
         private const string GetEnterListingById = "GetEnterListingById";
         private const string GetAmenities = "GetAmenities";
+        private const string GetInActiveListings = "GetInActiveListings";
+        private const string DeleteInactiveListing = "DeleteInactiveListing";
 
         public IEnterListingsBL EnterListingsBL { get; set; }
         public IAdminToolBL AdminToolBL { get; set; }
@@ -112,6 +114,11 @@ namespace LeadManagement.ajax
                             EnterListingsMultimedia = (List<EnterListingsMultimedia>)LeadManagementHelper.Deserialize(ActionParameters.GetString("EnterListingsMultimedia", "[]"),
                                                         typeof(List<EnterListingsMultimedia>)) ?? new List<EnterListingsMultimedia>(),
                             IdRepresentation = ActionParameters.GetInt("IdRepresentation"),
+                            AddrCountryIdRegion = ActionParameters.GetString("AddrCountryIdRegion"),
+                            AddrCityIdRegion = ActionParameters.GetString("AddrCityIdRegion"),
+                            AddrStateIdRegion = ActionParameters.GetString("AddrStateIdRegion"),
+                            AddrZipIdRegion = ActionParameters.GetString("AddrZipIdRegion"),
+                            AddrNeighborhoodIdRegion = ActionParameters.GetString("AddrNeighborhoodIdRegion")
                         };
 
                         var status = await EnterListingsBL.SaveEnterListingAsync(enterListing);
@@ -157,6 +164,39 @@ namespace LeadManagement.ajax
                         };
 
                     }
+
+                case GetInActiveListings:
+				{
+                    var result = await EnterListingsBL.GetInActiveListingsAsync(
+                        ActionParameters.GetInt("from"),
+                        ActionParameters.GetInt("to"),
+                        ActionParameters.GetString("searchval"),
+                        ActionParameters.GetString("searchkey"),
+                        ActionParameters.GetString("orderBy"),
+                        ActionParameters.GetBoolOrNull("orderAscending") ?? false
+                        );
+                    return new ProcessActionResult
+                    {
+                        Status = true,
+                        Data = new 
+                        { 
+                            listings = (List<EnterListing>)LeadManagementHelper.Deserialize(result.Item1 ?? "[]",
+                                        typeof(List<EnterListing>)) ?? new List<EnterListing>(),
+                            totalInactiveListingCount = result.Item2
+                        }
+                    };
+                }
+
+                case DeleteInactiveListing:
+					{
+						var status = await EnterListingsBL.DeleteInactiveListingAsync(ActionParameters.GetString("idListing"));
+
+						return new ProcessActionResult
+						{
+							Status = status,
+							Message = status ? "InactiveListing has been deleted" : "Error deleting InactiveListing"
+                        };
+					}
 
                 default:
                     {

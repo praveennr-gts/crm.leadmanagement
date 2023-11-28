@@ -8,6 +8,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.EnterListings;
 using Gabriels.CRM.DataAccessLayerContracts.EnterListings;
 using Moq;
 using NUnit.Framework;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -33,6 +34,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.EnterListings
             appUserProvider = new Mock<IApplicationUserProvider>();
             context = new Mock<Context>();
             timeZoneBL = new Mock<ITimeZoneBL>();
+
+            appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
             appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
             enterListingsBL = new EnterListingsBL(enterListingsDAL.Object, appUserProvider.Object, timeZoneBL.Object);
         }
@@ -145,7 +148,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.EnterListings
         public async Task Test_SaveEnterListingAsync()
         {
             //Arrange
-            enterListingsDAL.Setup(dal => dal.SaveEnterListingAsync(It.IsAny<EnterListingInfo>())).Returns(Task.FromResult(1));
+            enterListingsDAL.Setup(dal => dal.SaveEnterListingAsync(It.IsAny<EnterListingInfo>(), It.IsAny<int>())).Returns(Task.FromResult(1));
 
             //Act
             var result = await enterListingsBL.SaveEnterListingAsync(It.IsAny<EnterListing>());
@@ -202,6 +205,32 @@ namespace Gabriels.CRM.BusinessLayer.Tests.EnterListings
 
             //Act
             var result = await enterListingsBL.CheckEnterListingIsAvailableInCRMAsync(It.IsAny<string>());
+
+            //Assert
+            Assert.IsTrue(result);
+        }
+
+        [Test]
+        public async Task Test_GetInActiveListingsAsync()
+        {
+            //Arrange
+            enterListingsDAL.Setup(dal => dal.GetInActiveListingsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>())).Returns(Task.FromResult(new Tuple<string, int>(It.IsAny<string>(), 0)));
+
+            //Act
+            var result = await enterListingsBL.GetInActiveListingsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>());
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
+
+        [Test]
+        public async Task Test_DeleteInactiveListingAsync()
+        {
+            //Arrange
+            enterListingsDAL.Setup(dal => dal.DeleteInactiveListingAsync(It.IsAny<string>())).Returns(Task.FromResult(1));
+
+            //Act
+            var result = await enterListingsBL.DeleteInactiveListingAsync(It.IsAny<string>());
 
             //Assert
             Assert.IsTrue(result);

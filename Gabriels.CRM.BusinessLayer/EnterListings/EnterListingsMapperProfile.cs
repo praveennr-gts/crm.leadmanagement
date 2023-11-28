@@ -32,6 +32,10 @@ namespace Gabriels.CRM.BusinessLayer.EnterListings
             CreateMap<EnterListingsOpenHouseInfo, EnterListingsOpenHouse>()
                 .ForMember(dst => dst.IdOpenhousesNo, map => map.MapFrom(src => src.IdNo));
             CreateMap<EnterListingInfo, EnterListing>().ReverseMap();
+            CreateMap<EnterListingInfo, EnterListing>()
+            .ForMember(dst => dst.AddressDisplay, map => map.MapFrom(src => src.AddrDisplay))
+            .ForMember(dst => dst.DecodePropertyType, map => map.MapFrom(src => src.PropertyTypeName))
+            .ForMember(dst => dst.DecodeMarketStatus, map => map.MapFrom(src => src.ListingStatusName));
             CreateMap<AmenitiesCategoryInfo, AmenitiesCategory>()
                 .ForMember(dst => dst.IdAmenitiesCategory, map => map.MapFrom(src => src.IdType))
                 .ForMember(dst => dst.AmenitiesCategoryName, map => map.MapFrom(src => src.Title));

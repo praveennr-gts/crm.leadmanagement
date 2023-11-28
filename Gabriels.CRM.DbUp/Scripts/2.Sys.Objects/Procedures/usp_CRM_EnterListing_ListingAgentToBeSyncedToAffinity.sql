@@ -1,0 +1,132 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_EnterListing_ListingAgentToBeSyncedToAffinity] @IdListing NVARCHAR(300)
+	,@Method NVARCHAR(100)
+AS
+BEGIN
+	DECLARE @URL NVARCHAR(MAX)
+	DECLARE @Object AS INT;
+	DECLARE @ResponseText AS VARCHAR(8000);
+	DECLARE @Body AS NVARCHAR(MAX);
+	DECLARE @Idstatus as Int;
+	DECLARE @IdAccountGroup INT
+		,@IdAccount INT
+	DECLARE @hr INT
+		,@IdWeb NVARCHAR(300)
+		,@Tst_IdListing NVARCHAR(300)
+
+		
+			SET @URL = 'https://api-stg.admintool.gabriels.net/api/ListingContact?idAccountGroup={{IdAccountGroup}}&idAccount={{IdAccount}}&idListing={{IdListing}}'
+		
+
+
+
+	SELECT @IdAccountGroup = IdAccountGroup
+		,@IdAccount = IdAccount
+	FROM [EnterListings_ManuallyEntered]
+	WHERE IdListing = @IdListing
+
+	SET @IdWeb = (
+			SELECT REPLACE(SUBSTRING(REPLACE(@IdListing,LEFT(@IdListing, CHARINDEX('l', @IdListing)+1),''),
+					CHARINDEX('-',REPLACE(@IdListing,LEFT(@IdListing, CHARINDEX('l', @IdListing)+1),'')), 
+					LEN(REPLACE(@IdListing,LEFT(@IdListing, CHARINDEX('l', @IdListing)+1),''))),'-','')
+			)
+
+	SET @Tst_IdListing = CAST(@IdAccount AS VARCHAR)+'-'+@IdWeb
+
+	
+		SET @URL = REPLACE(@URL, '{{IdAccountGroup}}', @IdAccountGroup)
+		SET @URL = REPLACE(@URL, '{{IdAccount}}', @IdAccount)
+		SET @URL = REPLACE(@URL, '{{IdListing}}', @Tst_IdListing)
+	
+
+
+	SELECT DISTINCT IdNo
+		,IdListing
+		,IdAgent
+		,AgentName
+		,Phone1
+		,Phone2
+		,IdPhone1Type
+		,IdPhone2Type
+		,Email
+		,ROW_NUMBER() OVER (
+			ORDER BY IdNo
+			) AS SequenceNo
+	INTO #TEMP
+	FROM [EnterListings_ManuallyEntered_Agents]
+	WHERE IdListing = @IdListing
+
+	SET @BODY = (
+			SELECT DISTINCT CONVERT(BIT, 1) AS supercedeFlag
+				,JSON_QUERY('[' + ISNULL((
+							SELECT ISNULL(NULLIF(c.SequenceNo, ''), 0) AS sequenceNo
+								,CAST(ISNULL(b.IdAgent, '') AS NVARCHAR) AS idAgent
+								,CAST(ISNULL(b.AgentName, '') AS NVARCHAR) AS agentName
+								,CAST(ISNULL(b.Email, '') AS NVARCHAR) AS email
+								,CAST(ISNULL(b.Phone1, '') AS NVARCHAR) AS phonePrimary
+								,CAST(ISNULL(b.Phone2, '') AS NVARCHAR) AS phoneSecondary
+								,'' AS url
+								,'' AS fax
+								,'' AS photo
+								,'' AS logo
+							FROM [EnterListings_ManuallyEntered_Agents] b
+							INNER JOIN #TEMP c ON b.IdListing = c.IdListing  AND b.IdNo = c.idno
+							WHERE b.IdListing = @IdListing
+							FOR JSON PATH
+								,WITHOUT_ARRAY_WRAPPER
+							), '') + ']') agents
+			FOR JSON PATH
+				,WITHOUT_ARRAY_WRAPPER
+			)
+
+	SELECT @Body AS body
+		,@Object AS OBJECT
+		,@Method AS method
+		,@URL AS url
+
+	EXEC sp_OACreate 'MSXML2.XMLHTTP'
+		,@Object OUT;
+
+	---IF @hr <> 0 EXEC sp_OAGetErrorInfo @Object
+	EXEC sp_OAMethod @Object
+		,'open'
+		,NULL
+		,@Method
+		,@URL
+		,'false'
+
+	IF @hr <> 0
+		EXEC sp_OAGetErrorInfo @Object
+
+	EXEC sp_OAMethod @Object
+		,'setRequestHeader'
+		,NULL
+		,'Content-Type'
+		,'application/json'
+
+	---IF @hr <> 0 EXEC sp_OAGetErrorInfo @Object
+	EXEC sp_OAMethod @Object
+		,'send'
+		,NULL
+		,@body
+
+	---IF @hr <> 0 EXEC sp_OAGetErrorInfo @Object
+	EXEC sp_OAMethod @Object
+		,'responseText'
+		,@ResponseText OUTPUT
+
+		Exec  sp_OAGetProperty @Object, 'status', @Idstatus OUT
+
+	---IF @hr <> 0 EXEC sp_OAGetErrorInfo @Object
+	SELECT @ResponseText AS ResponseText,@Idstatus AS Idstatus
+END
+GO
+
+GRANT EXEC
+	ON [dbo].usp_CRM_EnterListing_ListingAgentToBeSyncedToAffinity
+	TO [crm]

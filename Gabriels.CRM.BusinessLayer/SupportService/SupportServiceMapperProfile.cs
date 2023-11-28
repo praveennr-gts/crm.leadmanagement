@@ -30,9 +30,9 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 
 
 			CreateMap<Ticket, TicketInfo>()
-				.ForMember(dst => dst.IdTicket, map => map.MapFrom(src => src.TicketId))
+				.ForMember(dst => dst.IdTicket, map => map.MapFrom(src => src.IdTicket))
 				.ForMember(dst => dst.Title, map => map.MapFrom(src => src.Title))
-				.ForMember(dst => dst.IdAppUser, map => map.MapFrom(src => src.AppUserId))
+				.ForMember(dst => dst.IdAppUser, map => map.MapFrom(src => src.IdAppUser))
 				.ForMember(dst => dst.UserName, map => map.MapFrom(src => src.UserName))
 				.ForMember(dst => dst.Token, map => map.MapFrom(src => src.Token))
 
@@ -42,10 +42,10 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 				.ForMember(dst => dst.Amount, map => map.MapFrom(src => src.Amount))
 				.ForMember(dst => dst.GTSAssignee, map => map.MapFrom(src => src.GTSAssignee))
 
-				.ForMember(dst => dst.IdTicketType, map => map.MapFrom(src => src.Type))
-				.ForMember(dst => dst.IdTicketStatusType, map => map.MapFrom(src => src.Status))
-				.ForMember(dst => dst.IdTicketCostType, map => map.MapFrom(src => src.CostType))
-				.ForMember(dst => dst.IdProductType, map => map.MapFrom(src => src.Product))
+				.ForMember(dst => dst.IdTicketType, map => map.MapFrom(src => src.IdType))
+				.ForMember(dst => dst.IdTicketStatusType, map => map.MapFrom(src => src.IdStatus))
+				.ForMember(dst => dst.IdTicketCostType, map => map.MapFrom(src => src.IdCostType))
+				.ForMember(dst => dst.IdProductType, map => map.MapFrom(src => src.IdProductType))
 
 				.ForMember(dst => dst.LastComment, map => map.MapFrom(src => src.LastComment))
 				.ForMember(dst => dst.LastCommentDate, map => map.MapFrom(src => src.LastCommentDate))
@@ -54,9 +54,9 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 
 				.ForMember(dst => dst.OrderNo, map => map.MapFrom(src => src.OrderNo));
 			CreateMap<TicketInfo, Ticket>()
-				.ForMember(dst => dst.TicketId, map => map.MapFrom(src => src.IdTicket))
+				.ForMember(dst => dst.IdTicket, map => map.MapFrom(src => src.IdTicket))
 				.ForMember(dst => dst.Title, map => map.MapFrom(src => src.Title))
-				.ForMember(dst => dst.AppUserId, map => map.MapFrom(src => src.IdAppUser))
+				.ForMember(dst => dst.IdAppUser, map => map.MapFrom(src => src.IdAppUser))
 				.ForMember(dst => dst.UserName, map => map.MapFrom(src => src.UserName))
 				.ForMember(dst => dst.Token, map => map.MapFrom(src => src.Token))
 
@@ -66,10 +66,10 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 				.ForMember(dst => dst.Amount, map => map.MapFrom(src => src.Amount))
 				.ForMember(dst => dst.GTSAssignee, map => map.MapFrom(src => src.GTSAssignee))
 
-				.ForMember(dst => dst.Type, map => map.MapFrom(src => src.IdTicketType))
-				.ForMember(dst => dst.Status, map => map.MapFrom(src => src.IdTicketStatusType))
-				.ForMember(dst => dst.CostType, map => map.MapFrom(src => src.IdTicketCostType))
-				.ForMember(dst => dst.Product, map => map.MapFrom(src => src.IdProductType))
+				.ForMember(dst => dst.IdType, map => map.MapFrom(src => src.IdTicketType))
+				.ForMember(dst => dst.IdStatus, map => map.MapFrom(src => src.IdTicketStatusType))
+				.ForMember(dst => dst.IdCostType, map => map.MapFrom(src => src.IdTicketCostType))
+				.ForMember(dst => dst.IdProductType, map => map.MapFrom(src => src.IdProductType))
 
 				.ForMember(dst => dst.LastComment, map => map.MapFrom(src => src.LastComment))
 				.ForMember(dst => dst.LastCommentDate, map => map.MapFrom(src => src.LastCommentDate))

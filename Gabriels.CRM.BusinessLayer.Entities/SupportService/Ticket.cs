@@ -8,7 +8,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.SupportService
 		/// Int16/Int32 - Internal ID
 		/// Id that user sees ad his ticket ID (those first two columns can be merged, i`m fine with it, is up to developer decision)
 		/// </summary>
-		public int TicketId { get; set; }
+		public int IdTicket { get; set; }
 
 		/// <summary>
 		/// Request Title
@@ -18,7 +18,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.SupportService
 		/// <summary>
 		/// the agent's AppUserId
 		/// </summary>
-		public int AppUserId { get; set; }
+		public int IdAppUser { get; set; }
 
 		/// <summary>
 		/// First Name Last Name of agent/broker that requested ticket
@@ -46,10 +46,10 @@ namespace Gabriels.CRM.BusinessLayer.Entities.SupportService
 		/// <summary>
 		/// Date in format mm/dd/yyyy if ticket is Approved, empty if not
 		/// </summary>
-		public DateTime DateApproved { get; set; }
+		public DateTime? DateApproved { get; set; }
 		public string DateApprovedFormatted
 		{
-			get => DateApproved.ToString("MM/dd/yyyy");
+			get => DateApproved?.ToString("MM/dd/yyyy") ?? string.Empty;
 			// set { MyDate = DateTime.Parse(value); }
 			set => DateApproved = DateTime.ParseExact(value, "MM/dd/yyyy", null);
 		}
@@ -57,10 +57,10 @@ namespace Gabriels.CRM.BusinessLayer.Entities.SupportService
 		/// <summary>
 		/// Date in format mm/dd/yyyy if ticket is completed, empty if not
 		/// </summary>
-		public DateTime DateCompleted { get; set; }
+		public DateTime? DateCompleted { get; set; }
 		public string DateCompletedFormatted
 		{
-			get => DateCompleted.ToString("MM/dd/yyyy");
+			get => DateCompleted?.ToString("MM/dd/yyyy") ?? string.Empty;
 			// set { MyDate = DateTime.Parse(value); }
 			set => DateCompleted = DateTime.ParseExact(value, "MM/dd/yyyy", null);
 		}
@@ -80,7 +80,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.SupportService
 		/// <summary>
 		/// This is an ID, since different clients should have access to different product types
 		/// </summary>
-		public int Product { get; set; }
+		public int IdProductType { get; set; }
 
 		/// <summary>
 		///  0 for none,
@@ -89,7 +89,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.SupportService
 		/// 3 for “Approved”,
 		/// 4 for “Declined”
 		/// </summary>
-		public int CostType { get; set; }
+		public int IdCostType { get; set; }
 
 		/// <summary>
 		/// Ticket status; here can be
@@ -98,12 +98,12 @@ namespace Gabriels.CRM.BusinessLayer.Entities.SupportService
 		/// 2 - Completed,
 		/// 3 - Reopened
 		/// </summary>
-		public int Status { get; set; }
+		public int IdStatus { get; set; }
 
 		/// <summary>
 		/// Ticket type, again this is an id of ticket type, since different clients should have access to different product types
 		/// </summary>
-		public int Type { get; set; }
+		public int IdType { get; set; }
 
 
 

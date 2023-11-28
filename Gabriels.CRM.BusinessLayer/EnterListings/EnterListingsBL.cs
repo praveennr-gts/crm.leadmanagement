@@ -65,7 +65,7 @@ namespace Gabriels.CRM.BusinessLayer.EnterListings
             enterListing.IdAccount = currentUser.CurrentContext.IdAccount;
             enterListing.IdAccountGroup = currentUser.CurrentContext.IdAccountGroup;
             var enterListingInfo = Mapper.Map<EnterListingInfo>(enterListing);
-            return await _enterListingsDAL.SaveEnterListingAsync(enterListingInfo) > 0;
+            return await _enterListingsDAL.SaveEnterListingAsync(enterListingInfo, currentUser.CurrentContext.IdAppUserContext) > 0;
         }
 
         public async Task<EnterListing> GetEnterListingByIdListingAsync(string idListing)
@@ -94,9 +94,30 @@ namespace Gabriels.CRM.BusinessLayer.EnterListings
         {
             return await _enterListingsDAL.CheckEnterListingIsAvailableInCRMAsync(idListing);
         }
+
         public async Task<IEnumerable<Representation>> GetRepresentationAsync()
         {
             return Mapper.Map<IEnumerable<Representation>>(await _enterListingsDAL.GetRepresentationAsync());
+        }
+
+        public async Task<Tuple<string, int>> GetInActiveListingsAsync(int from, int to, string searchVal, string searchKey, string orderBy, bool orderAscending)
+        {
+            var applicationUser = _applicationUserProvider.GetApplicationUser();
+            var result = await _enterListingsDAL.GetInActiveListingsAsync(applicationUser.CurrentContext.IdAppUserContext, from, to, searchVal, searchKey, orderBy, orderAscending);           
+            return new Tuple<string, int>(result.Item1, result.Item2);
+        }
+
+        public async Task<bool> DeleteInactiveListingAsync(string idListing)
+        {        
+            return await _enterListingsDAL.DeleteInactiveListingAsync(idListing) > 0;
+        }
+
+        public async Task<IEnumerable<EnterListing>> GetEnterListingsQuickSearchAsync(string searchTerm)
+        {
+            var user = _applicationUserProvider.GetApplicationUser();
+            var result = await _enterListingsDAL.GetEnterListingsQuickSearchAsync(user.CurrentContext.IdAppUserContext, searchTerm);
+
+            return Mapper.Map<IEnumerable<EnterListing>>(result);
         }
     }
 }

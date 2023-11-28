@@ -1,0 +1,241 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_GetInactiveEnterListings] @IdAppuserContext INT
+	,@RecordsFrom INT = 0
+	,@RecordsTo INT = NULL
+	,@SearchKey VARCHAR(128) = NULL
+	,@SearchValue VARCHAR(128) = NULL
+	,@OrderBy NVARCHAR(64) = NULL
+	,@OrderAscending BIT = 0
+AS
+BEGIN
+	DECLARE @IdAccountGroup INT
+		,@IdAgent VARCHAR(100)
+		,@MaxAllowedRecords INT = 100
+		,@CountOfRecords INT
+
+	SET @RecordsTo = ISNULL(@RecordsTo, @RecordsFrom + @MaxAllowedRecords - 1);
+
+	SELECT @IdAccountGroup = IdAccountGroup
+		,@IdAgent = CASE 
+			WHEN RecordType > 2
+				THEN ''
+			ELSE IdAgent
+			END
+	FROM dbo.[vw_AppUser_AppUserContexts]
+	WHERE IdAppUserContext = @IdAppUserContext
+
+	--- Get All PropertyTypes  
+	SELECT Code
+		,Title
+	INTO #PropertyTypes
+	FROM CRM_AffinityData.dbo.Switchboard WITH (NOLOCK)
+	WHERE IdType IN (
+			SELECT Code
+			FROM CRM_AffinityData.dbo.Switchboard
+			WHERE title = 'PropertyType'
+			)
+
+	---Get All Passing User Listings  
+	SELECT DISTINCT a.IdListing
+		,b.ListingType
+	INTO #TEMP
+	FROM dbo.[EnterListings_ManuallyEntered] a WITH (NOLOCK)
+	LEFT JOIN [Configuration_EnterListings_ListingTypes] b WITH (NOLOCK) ON a.IdListingType = b.Code
+	WHERE a.IdAppuserContext = @IdAppuserContext
+
+	SET @CountOfRecords = (
+			SELECT COUNT(*)
+			FROM [EnterListings_ManuallyEntered]
+			WHERE IdAppuserContext = @IdAppuserContext
+			)
+
+	---Get SellerName AND PropertyWebsite Available  
+	SELECT DISTINCT a.IdListing
+		,b.SellerName
+	INTO #Seller_Renter_ListingPreference
+	FROM #TEMP a
+	LEFT JOIN (
+		SELECT DISTINCT Y.Idcontact
+			,Z.IdListing
+			,ISNULL(Y.FirstName, '') + ' ' + ISNULL(Y.LastName, '') AS SellerName
+			,ROW_NUMBER() OVER (
+				PARTITION BY IdListing ORDER BY IdListingPreference DESC
+				) AS RowNo
+		FROM SellerListingPreference Z
+		INNER JOIN Contact Y ON Z.IdContact = Y.IdContact
+		WHERE Y.IdAccountGroup = @IdAccountGroup
+			AND Y.Active = 1
+			AND 1 = CASE 
+				WHEN ISNULL(@IdAgent, '') = ''
+					THEN 1
+				WHEN ISNULL(@IdAgent, '') <> ''
+					AND Y.IdAgent = @IdAgent
+					THEN 1
+				ELSE 0
+				END
+		) B ON A.IdListing = B.IdListing
+		AND RowNo = 1
+	WHERE a.ListingType = 'S'
+	
+	UNION ALL
+	
+	SELECT DISTINCT a.IdListing
+		,b.SellerName
+	FROM #TEMP a
+	LEFT JOIN (
+		SELECT DISTINCT Y.Idcontact
+			,Z.IdListing
+			,ISNULL(Y.FirstName, '') + ' ' + ISNULL(Y.LastName, '') AS SellerName
+			,ROW_NUMBER() OVER (
+				PARTITION BY IdListing ORDER BY IdListingPreference DESC
+				) AS RowNo
+		FROM RenterListingPreference Z
+		INNER JOIN Contact Y ON Z.IdContact = Y.IdContact
+		WHERE Y.IdAccountGroup = @IdAccountGroup
+			AND Y.Active = 1
+			AND 1 = CASE 
+				WHEN ISNULL(@IdAgent, '') = ''
+					THEN 1
+				WHEN ISNULL(@IdAgent, '') <> ''
+					AND Y.IdAgent = @IdAgent
+					THEN 1
+				ELSE 0
+				END
+		) B ON A.IdListing = B.IdListing
+		AND RowNo = 1
+	WHERE a.ListingType = 'R'
+
+	---Return the Results set  
+	SELECT DISTINCT a.[IdAccountGroup]
+		,a.[IdAccount]
+		,a.[IdListingType]
+		,a.[IdListingStatus]
+		,d.[Title] AS ListingStatusName
+		,a.[IdPropertyType]
+		,c.[Title] AS PropertyTypeName
+		,a.[IdListing]
+		,a.[Address]
+		,a.[AddrDisplay]
+		,a.[AddrCountry]
+		,a.[AddrCity]
+		,a.[AddrState]
+		,a.[AddrZip]
+		,a.[AddrNeighborhood]
+		,a.[Price]
+		,a.[RealEstateTaxAnnual]
+		,a.[RealEstateTaxMonthly]
+		,a.[ListedPrice]
+		,a.[SoldPrice]
+		,a.[SoldDate]
+		,a.[Bedroom]
+		,a.[BathsFull]
+		,a.[BathsPartial]
+		,a.[SqFootAveragePrice]
+		,a.[LotAcreage]
+		,a.[LotSize]
+		,a.[ProcessStatus]
+		,e.[StatusName] AS ProcessStatusName
+		,a.[DateCreated]
+		,b.[SellerName]
+		,a.IdAppuserContext
+	INTO #Results
+	FROM dbo.[EnterListings_ManuallyEntered] a WITH (NOLOCK)
+	LEFT JOIN #Seller_Renter_ListingPreference b WITH (NOLOCK) ON a.IdListing = b.IdListing
+	LEFT JOIN #PropertyTypes c WITH (NOLOCK) ON a.IdPropertyType = c.Code
+	LEFT JOIN Configuration_EnterListings_ListingStatus d WITH (NOLOCK) ON a.IdListingStatus = d.Code
+	LEFT JOIN Configuration_EnterListingStatus e WITH (NOLOCK) ON a.ProcessStatus = e.IdStatus
+	LEFT JOIN EnterListings_LocationIdRegion f WITH (NOLOCK) ON a.IdListing = f.IdListing
+	--LEFT JOIN EnterListings_Multimedia_ManuallyEntered g WITH (NOLOCK) ON a.IdListing = g.IdListing  
+	WHERE a.IdAppuserContext = @IdAppuserContext
+		AND 1 = CASE 
+			WHEN (
+					ISNULL(@SearchKey, '') = ''
+					AND ISNULL(@SearchValue, '') = ''
+					)
+				THEN 1
+			WHEN (
+					@SearchKey = 'Region'
+					AND f.IdRegion = @SearchValue
+					)
+				THEN 1
+			ELSE 0
+			END
+
+	SELECT *
+		,ROW_NUMBER() OVER (
+			ORDER BY CASE 
+					WHEN @OrderAscending = 1
+						THEN CASE 
+								WHEN @OrderBy = 'DecodePropertyType'
+									THEN PropertyTypeName
+								WHEN @OrderBy = 'DecodeMarketStatus'
+									THEN ProcessStatusName
+								ELSE CAST(Price AS VARCHAR)
+								END
+					END ASC
+				,CASE 
+					WHEN @OrderAscending = 0
+						THEN CASE 
+								WHEN @OrderBy = 'DecodePropertyType'
+									THEN PropertyTypeName
+								WHEN @OrderBy = 'DecodeMarketStatus'
+									THEN ProcessStatusName
+								ELSE CAST(Price AS VARCHAR)
+								END
+					END DESC
+			) AS RowNumber
+	INTO #SortResults
+	FROM #Results
+
+	SELECT *
+	INTO #FinalResults
+	FROM #SortResults
+	WHERE RowNumber BETWEEN @RecordsFrom
+			AND @RecordsTo
+
+	IF (@RecordsTo > 0)
+	BEGIN
+		DECLARE @res AS NVARCHAR(max)
+
+		SET @res = (
+				SELECT a.*
+					,EnterListingsMultimedia.OrderNo
+					,EnterListingsMultimedia.[Path]
+					,EnterListingsMultimedia.[Caption]
+					,EnterListingsMultimedia.[Type]
+					,EnterListingsMultimedia.[UploaderAppUserId]
+					,EnterListingsMultimedia.[Title]
+					,EnterListingsMultimedia.[UploadedDate]
+				FROM #FinalResults a
+				LEFT JOIN EnterListings_Multimedia_ManuallyEntered EnterListingsMultimedia ON a.IdListing = EnterListingsMultimedia.IdListing
+				AND EnterListingsMultimedia.[Type] = 1 AND EnterListingsMultimedia.[OrderNo] = 1
+				FOR JSON AUTO
+				)
+
+		SELECT @res
+
+		SELECT @CountOfRecords
+	END
+	ELSE
+	BEGIN
+		TRUNCATE TABLE #FinalResults
+
+		SELECT *
+		FROM #FinalResults
+
+		SELECT @CountOfRecords
+	END
+END
+GO
+
+GRANT EXEC
+	ON [dbo].usp_CRM_GetInactiveEnterListings
+	TO [crm]
