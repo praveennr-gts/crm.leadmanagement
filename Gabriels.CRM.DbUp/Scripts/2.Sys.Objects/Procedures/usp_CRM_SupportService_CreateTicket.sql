@@ -25,12 +25,14 @@ BEGIN
 		,IdTicketType
 		,IdProductType
 		,IdTicketStatusType
+		,IdTicketCostType
 		)
 	SELECT @IdAppUser
 		,GETDATE()
 		,@Title
 		,@IdTicketType
 		,@IdProductType
+		,0
 		,0
 
 	SET @IdTicket = SCOPE_IDENTITY()
