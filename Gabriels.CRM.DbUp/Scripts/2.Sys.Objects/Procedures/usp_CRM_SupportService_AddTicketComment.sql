@@ -15,6 +15,16 @@ ALTER PROCEDURE [dbo].[usp_CRM_SupportService_AddTicketComment] @IdAppUser INT
 AS
 BEGIN
 	DECLARE @IdComment INT
+		,@IdTicketCompletedStatusType INT
+		,@IdTicketReopenedStatusType INT
+
+	SELECT @IdTicketCompletedStatusType = IdTicketStatusType
+	FROM Configuration_SupportService_TicketStatusTypes
+	WHERE Name = 'Completed'
+
+	SELECT @IdTicketReopenedStatusType = IdTicketStatusType
+	FROM Configuration_SupportService_TicketStatusTypes
+	WHERE Name = 'Reopened'
 
 	INSERT INTO SupportService_Ticket_Comments (
 		IdTicket
@@ -32,6 +42,12 @@ BEGIN
 		,@IdAppUser
 
 	SET @IdComment = SCOPE_IDENTITY()
+
+	UPDATE SupportService_Tickets
+	SET IdTicketStatusType = @IdTicketReopenedStatusType
+		,DateCompleted = NULL
+	WHERE IdTicket = @IdTicket
+		AND IdTicketStatusType = @IdTicketCompletedStatusType
 
 	IF ISNULL(@IdComment, '') = ''
 	BEGIN
