@@ -76,7 +76,7 @@ namespace LeadManagement
 				if (curLoginUser == null)
 				{
 					if (ConfigurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableIdentityProviderRedirect, GetCurrentConfiguration(currentSiteSettings.Configuration))
-					&& config["view"].ToString() != "homeview" && config["view"].ToString() != "privacypolicyview")
+					&& config["view"].ToString() != "homeview" && config["view"].ToString() != "privacypolicyview" && config["view"].ToString() != "termsandconditionsview")
 					{
 						var identityProvider = await IdentityProviderBL.GetIdentityProviderInfoByIdWebsiteAsync(currentSiteSettings.IdWebsite);
 						if (identityProvider != null && !string.IsNullOrEmpty(identityProvider.SSOHttpRedirectBinding))
@@ -90,6 +90,7 @@ namespace LeadManagement
 						&& config["view"].ToString() != "signupview"
 						&& config["view"].ToString() != "resetpasswordview"
 						&& config["view"].ToString() != "privacypolicyview"
+						&& config["view"].ToString() != "termsandconditionsview"
 						&& config["view"].ToString() != "registercityhomesuserview")
 					{
 						var redirectUrl = view + (!string.IsNullOrEmpty(context.Request["id"]) ? "/" + context.Request["id"] : "");
