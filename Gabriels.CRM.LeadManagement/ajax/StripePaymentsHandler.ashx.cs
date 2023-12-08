@@ -27,6 +27,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string CreateFullVelocityCheckoutSession = "CreateFullVelocityCheckoutSession";
         private const string BuyCustomDomainCheckoutSession = "BuyCustomDomainCheckoutSession";
         private const string BuySSLcertificateCheckoutSession = "BuySSLcertificateCheckoutSession";
+        private const string CreateSubscription = "CreateSubscription";
+        private const string CreateSetupIntent = "CreateSetupIntent";
 
         //[HttpGet("/order/success")]
         private const string OrderSuccess = "OrderSuccess";
@@ -465,7 +467,95 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							Message = $"Exception thrown while canceling subscription - {subscriptionId}."
 						};
 					}
-				}			
+				}
+					
+				case CreateSubscription:
+				{
+                    // Automatically save the payment method to the subscription
+                    // when the first payment is successful.
+                    var paymentSettings = new SubscriptionPaymentSettingsOptions
+                    {
+                        SaveDefaultPaymentMethod = "on_subscription",                        
+                    };
+					
+                    // Create the subscription. Note we're expanding the Subscription's
+                    // latest invoice and that invoice's payment_intent
+                    // so we can pass it to the front end to confirm the payment
+                    var subscriptionOptions = new SubscriptionCreateOptions
+                    {
+                        Customer = "cus_P5wQFfOOb4eTmS",
+                        Items = new List<SubscriptionItemOptions>
+						{
+							new SubscriptionItemOptions
+							{
+								Price = "price_1OHkXPBUmBAZBIgtP9rfKI4E",
+							},
+						},
+                        PaymentSettings = paymentSettings,
+                        PaymentBehavior = "default_incomplete",
+                    };
+                    subscriptionOptions.AddExpand("latest_invoice.payment_intent");
+                    var subscriptionService = new SubscriptionService();
+                    try
+                    {
+                        Subscription subscription = subscriptionService.Create(subscriptionOptions);                        
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+                                stripeKey = stripePublishableApiKey,                                
+                                clientSecret = subscription.LatestInvoice.PaymentIntent.ClientSecret,
+                            }
+						};
+                    }
+                    catch (StripeException exception)
+                    {                        
+						ExceptionLogger.LogException(new CRMException(
+							$"Failed to create subscription.", exception));
+						return new ProcessActionResult
+                        {
+							Status = false,
+                            Message = $"Failed to create subscription."
+                        };
+                    }
+				}
+
+				case CreateSetupIntent:
+				{
+                    var options = new SetupIntentCreateOptions
+					{
+						Customer = "cus_P5wQFfOOb4eTmS",
+						AutomaticPaymentMethods = new SetupIntentAutomaticPaymentMethodsOptions
+						{
+							Enabled = true,
+						},
+					};
+                    var service = new SetupIntentService();
+                    try
+                    {
+                        var setupIntent = service.Create(options);                        
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+                                stripeKey = stripePublishableApiKey,                                
+                                clientSecret = setupIntent.ClientSecret,
+                            }
+						};
+                    }
+                    catch (StripeException exception)
+                    {                        
+						ExceptionLogger.LogException(new CRMException(
+							$"Failed to create setup intent.", exception));
+						return new ProcessActionResult
+                        {
+							Status = false,
+                            Message = $"Failed to create setup intent."
+                        };
+                    }
+				}
 
 				default:
 				{
