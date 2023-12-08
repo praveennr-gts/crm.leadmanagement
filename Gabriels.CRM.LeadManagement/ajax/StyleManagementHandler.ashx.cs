@@ -72,20 +72,20 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var idCollection = ActionParameters.GetIntOrNull("IdCollection");
 					var idHeaderStyle = ActionParameters.GetIntOrNull("IdHeaderStyle");
 					var isTopPick = ActionParameters.GetBoolOrNull("IsTopPick");
-					var result = StyleManagementBL.GetCustomColorOptionsAsync(user.IdAppUser, 
+					var result = await StyleManagementBL.GetCustomColorOptionsAsync(user.IdAppUser,
 						idCollection, idHeaderStyle, isTopPick);
 
 					return new ProcessActionResult
 					{
-						Status = result.Result.Item1 != null && result.Result.Item3 != null && result.Result.Item4!=null,
+						Status = result.Item1 != null && result.Item3 != null && result.Item4 != null,
 						Data = new
 						{
-							ColorSet = result.Result.Item1,
-							Presets = result.Result.Item2,
-							Collections = result.Result.Item3,
-							HeaderStyles = result.Result.Item4
+							ColorSet = result.Item1,
+							Presets = result.Item2,
+							Collections = result.Item3,
+							HeaderStyles = result.Item4
 						},
-						Message = result.Result.Item1 != null && result.Result.Item3 != null && result.Result.Item4 != null
+						Message = result.Item1 != null && result.Item3 != null && result.Item4 != null
 							? string.Empty
 							: "The custom color set, presets, collections and header styles retrieval were not successful. Please try again or contact support."
 					};
