@@ -1,5 +1,4 @@
-﻿using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
-using Gabriels.CRM.DataAccessLayer.Entities.Account;
+﻿using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 using System.Collections.Generic;
 using System.Threading.Tasks;
