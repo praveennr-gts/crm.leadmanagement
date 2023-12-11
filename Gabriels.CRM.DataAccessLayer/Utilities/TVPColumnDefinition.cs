@@ -289,7 +289,8 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(CustomPageInfo.Text),
 			nameof(CustomPageInfo.Enabled),
 			nameof(CustomPageInfo.Id),
-			nameof(CustomPageInfo.LastUpdated)
+			nameof(CustomPageInfo.LastUpdated),
+			nameof(CustomPageInfo.PreviewUrl)
 		};
 
 		public static List<string> EnterListingsAgents { get; } = new List<string>

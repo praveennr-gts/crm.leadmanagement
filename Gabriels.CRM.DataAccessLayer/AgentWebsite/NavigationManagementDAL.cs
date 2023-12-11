@@ -171,5 +171,19 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				IdAppUser = idAppUser,
 				PageId = pageId
 			});
+
+
+		public async Task<IEnumerable<VendorPageInfo>> GetVendorPagesAsync(int idAppUser, int? idSource = null)
+			=> await QueryAsync<VendorPageInfo>("usp_CRM_AgentWebsiteContent_GetCustomPagesLibrary", new
+			{
+				IdAppUser = idAppUser,
+				IdSource = idSource
+			});
+
+		public async Task<IEnumerable<VendorPageSourceInfo>> GetLibrarySourcesAsync(int idAppUser)
+			=> await QueryAsync<VendorPageSourceInfo>("usp_CRM_AgentWebsiteContent_GetCustomPagesLibrary_Source  ", new
+			{
+				IdAppUser = idAppUser
+			});
 	}
 }
