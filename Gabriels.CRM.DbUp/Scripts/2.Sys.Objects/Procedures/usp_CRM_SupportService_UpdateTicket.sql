@@ -15,14 +15,25 @@ ALTER PROCEDURE [dbo].[usp_CRM_SupportService_UpdateTicket] @IdAppUser INT
 	,@Amount MONEY = NULL
 	,@GTSAssignee INT
 	,@IsCompleted BIT = 0
+	,@IdTicketCostType INT = 0
 AS
 BEGIN
 	DECLARE @RecordType INT
-		,@IdTicketStatusType INT
+		,@IdTicketCompletedStatusType INT
+		,@IdTicketReopenedStatusType INT
+		,@PreviousCompletedDate DATETIME
 
-	SELECT @IdTicketStatusType = IdTicketStatusType
+	SELECT @IdTicketCompletedStatusType = IdTicketStatusType
 	FROM Configuration_SupportService_TicketStatusTypes
 	WHERE Name = 'Completed'
+
+	SELECT @IdTicketReopenedStatusType = IdTicketStatusType
+	FROM Configuration_SupportService_TicketStatusTypes
+	WHERE Name = 'Reopened'
+
+	SELECT @PreviousCompletedDate = DateCompleted
+	FROM SupportService_Tickets
+	WHERE IdTicket = @IdTicket
 
 	SELECT @RecordType = RecordType
 	FROM vw_AppUser_AppUserContexts WITH (NOLOCK)
@@ -35,14 +46,25 @@ BEGIN
 		,Title = @Title
 		,Amount = @Amount
 		,GTSAssignee = @GTSAssignee
+		,IdTicketCostType = @IdTicketCostType
 	WHERE IdTicket = @IdTicket
 		AND @RecordType > 2
 
 	IF @IsCompleted = 1
 	BEGIN
 		UPDATE SupportService_Tickets
-		SET IdTicketStatusType = @IdTicketStatusType
+		SET IdTicketStatusType = @IdTicketCompletedStatusType
 			,DateCompleted = GETDATE()
+		WHERE IdTicket = @IdTicket
+			AND @RecordType > 2
+	END
+
+	IF @IsCompleted = 0
+		AND ISNULL(@PreviousCompletedDate, '') <> ''
+	BEGIN
+		UPDATE SupportService_Tickets
+		SET IdTicketStatusType = @IdTicketReopenedStatusType
+			,DateCompleted = NULL
 		WHERE IdTicket = @IdTicket
 			AND @RecordType > 2
 	END

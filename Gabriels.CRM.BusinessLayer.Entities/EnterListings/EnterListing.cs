@@ -23,6 +23,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.EnterListings
         public string SchoolMiddle { get; set; }
         public int IdFinancialTimePeriod { get; set; }
         public int ProcessStatus { get; set; }
+        public string ProcessStatusName { get; set; }
         public List<EnterListingsAgent> EnterListingsAgents { get; set; }
         public List<EnterListingsOpenHouse> EnterListingsOpenHouses { get; set; }
         public string IdAmenities { get; set; }
