@@ -87,8 +87,8 @@ BEGIN
 	END
 
 	-----------------------Return the Unclaimed Leads-----------------------------
-	SELECT DISTINCT A.IdLead
-		,A.LeadTypeName AS [Lead Source]
+	SELECT DISTINCT
+		A.LeadTypeName AS [Lead Source]
 		,ISNULL(D.FirstName, '') + ' ' + ISNULL(D.LastName, '') AS [Lead Name]
 		,ISNULL(E.FirstName, '') + ' ' + ISNULL(E.LastName, '') AS [Agent Name]
 		,F.Email
