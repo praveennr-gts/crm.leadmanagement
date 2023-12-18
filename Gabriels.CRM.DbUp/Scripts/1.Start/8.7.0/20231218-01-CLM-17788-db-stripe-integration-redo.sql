@@ -1,0 +1,43 @@
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'Configuration_PaymentTypes'
+			AND COLUMN_NAME = 'StripePriceId '
+		)
+BEGIN
+	ALTER TABLE Configuration_PaymentTypes ADD StripePriceId VARCHAR(200)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'AppUser'
+			AND COLUMN_NAME = 'StripeCustomerId '
+		)
+BEGIN
+	ALTER TABLE AppUser ADD StripeCustomerId VARCHAR(200)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'AppUser'
+			AND COLUMN_NAME = 'StripeDefaultPaymentMethodId '
+		)
+BEGIN
+	ALTER TABLE AppUser ADD StripeDefaultPaymentMethodId VARCHAR(200)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'PropertyWebsiteRequest'
+			AND COLUMN_NAME = 'SubscriptionId'
+		)
+BEGIN
+	ALTER TABLE PropertyWebsiteRequest ADD SubscriptionId VARCHAR(200)
+END
+GO

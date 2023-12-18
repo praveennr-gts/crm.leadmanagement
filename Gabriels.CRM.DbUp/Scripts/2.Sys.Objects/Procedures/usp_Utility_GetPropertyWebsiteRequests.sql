@@ -7,9 +7,7 @@ GO
 CREATE
 	OR
 
-ALTER
-
- PROCEDURE PROCEDURE [dbo].[usp_Utility_GetPropertyWebsiteRequests]
+ALTER PROCEDURE [dbo].[usp_Utility_GetPropertyWebsiteRequests]
 AS
 BEGIN
 	SELECT Distinct 
@@ -22,11 +20,14 @@ BEGIN
 	On a.IdAppUser=b.IdAppUser
 	Inner Join Listing_PropertyWebsite c
 	ON a.IdPropertyWebsite = c.IdPropertyWebsite
+	Left Join Payments_Logs d
+	on a.SubscriptionId=d.SubscriptionId AND d.PaymentStatus='paid'
 	WHERE a.ProcessStatus = 0
 	AND b.IsDefault = 1
+	AND (ISNULL(a.SubscriptionId,'')='' OR d.IdPayment IS NOT NULL)
 END
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_Utility_GetPropertyWebsiteRequests]
+	ON [dbo].usp_Utility_GetPropertyWebsiteRequests
 	TO [crm]

@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] --@Email='1234@gmail.com',@UTCOffsetMinutes=-360
+CREATE
+	OR
+
+ALTER PROCEDURE [usp_CRM_UpdateAppUser] --@Email='1234@gmail.com',@UTCOffsetMinutes=-360
 	@Email VARCHAR(500) = NULL
 	,@Password VARCHAR(500) = NULL
 	,@AuthenticationToken VARCHAR(500) = NULL
@@ -97,6 +100,8 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] --@Email='1234@gmail.com
 	,@ServiceAreas ServiceAreaTVP READONLY
 	,@IdWebsite INT = NULL
 	,@IsMainUpdate BIT = 0
+	,@StripeCustomerId VARCHAR(200) = NULL
+	,@StripeDefaultPaymentMethodId VARCHAR(200) = NULL
 AS
 BEGIN
 	DECLARE @IdAppUser INT
@@ -255,7 +260,16 @@ BEGIN
 		,SecondaryPhone = ISNULL(@SecondaryPhone, SecondaryPhone)
 		,PrimaryPhoneType = ISNULL(@PrimaryPhoneType, PrimaryPhoneType)
 		,SecondaryPhoneType = ISNULL(@SecondaryPhoneType, SecondaryPhoneType)
+		,StripeCustomerId = ISNULL(@StripeCustomerId, StripeCustomerId)
+		,StripeDefaultPaymentMethodId = ISNULL(@StripeDefaultPaymentMethodId, StripeDefaultPaymentMethodId)
 	WHERE AuthenticationToken = @AuthenticationToken
+
+	--IF ISNULL(@Password,'')<>'' AND @IdAccountGroup=10
+	--EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = 68
+	--,@Comments ='Password Updated'
+	--,@IdAppUserContext =@IdAppUserContext
+	--,@NotificationData = NULL
+
 
 	IF EXISTS (
 			SELECT 1
@@ -377,6 +391,19 @@ BEGIN
 			,[DateCreated]
 			,[Id]
 		FROM @Press
+
+
+IF NOT EXISTS(SELECT TOP 1 1 FROM AppUser_ServiceAreas WHERE IdAppUser = @IdAppUser)
+		AND EXISTS(SELECT TOP 1 1 FROM @ServiceAreas)
+		UPDATE AgentWebsite_PageManager SET AreServiceAreaNodesValid=0 WHERE IdAppUser = @IdAppUser
+
+		IF EXISTS(SELECT TOP 1 1 FROM AppUser_ServiceAreas WHERE IdAppUser = @IdAppUser AND IdRegion NOT IN(
+		SELECT [IdRegion] FROM @ServiceAreas))
+		UPDATE AgentWebsite_PageManager SET AreServiceAreaNodesValid=0 WHERE IdAppUser = @IdAppUser
+
+		IF EXISTS(SELECT TOP 1 1 FROM @ServiceAreas WHERE IdRegion NOT IN(
+		SELECT [IdRegion] FROM AppUser_ServiceAreas WHERE IdAppUser = @IdAppUser))
+		UPDATE AgentWebsite_PageManager SET AreServiceAreaNodesValid=0 WHERE IdAppUser = @IdAppUser
 
 		IF EXISTS (
 				SELECT TOP 1 1
