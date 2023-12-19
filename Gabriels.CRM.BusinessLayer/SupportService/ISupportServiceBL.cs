@@ -29,8 +29,8 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 			string comment, string attachedName, string attachedUrl);
 
 		Task<Tuple<IEnumerable<Ticket>, IEnumerable<InvolvedUser>, IEnumerable<Comment>>> UpdateTicketAsync(
-			int idAppUser, int idTicket, int idProductType, int idTicketType, string title, decimal cost,
-			int idAssignee, bool isCompleted);
+			int idAppUser, int idTicket, int idProductType, int idTicketType, int idCostType, string title,
+			decimal amount, int idAssignee, bool isCompleted);
 
 		Task<bool> ConfirmServiceAsync(int idAppUser, int idTicket, bool isConfirm);
 

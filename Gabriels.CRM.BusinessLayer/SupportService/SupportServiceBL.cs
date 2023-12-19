@@ -109,28 +109,24 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 		}
 
 		public async Task<Tuple<IEnumerable<Ticket>, IEnumerable<InvolvedUser>, IEnumerable<Comment>>>
-			UpdateTicketAsync(int idAppUser, int idTicket, int idProductType, int idTicketType, string title,
-				decimal cost, int idAssignee, bool isCompleted)
+			UpdateTicketAsync(int idAppUser, int idTicket, int idProductType, int idTicketType, int idCostType,
+				string title, decimal amount, int idAssignee, bool isCompleted)
 		{
-			var resultedIdTicket = await _supportServiceDAL.UpdateTicketAsync(idAppUser, idTicket, idProductType, idTicketType,
-				title, cost, idAssignee, isCompleted);
+			var resultedIdTicket = await _supportServiceDAL.UpdateTicketAsync(idAppUser, idTicket, idProductType,
+				idTicketType, idCostType, title, amount, idAssignee, isCompleted);
 			return idTicket == -1 ? null : await GetTicketByIdAsync(idAppUser, resultedIdTicket);
 		}
 
 		public async Task<bool> ConfirmServiceAsync(int idAppUser, int idTicket, bool isConfirm)
-		{
-			return await _supportServiceDAL.ConfirmServiceAsync(idAppUser, idTicket, isConfirm) > 0;
-		}
+			=> await _supportServiceDAL.ConfirmServiceAsync(idAppUser, idTicket, isConfirm) > 0;
 
 
-		public async Task<bool> AddTicketCommentAsync(int idAppUser, int idTicket, string comment, string attachedName, string attachedUrl)
-		{
-			return await _supportServiceDAL.AddTicketCommentAsync(idAppUser, idTicket, comment, attachedName, attachedUrl) > 0;
-		}
+		public async Task<bool> AddTicketCommentAsync(int idAppUser, int idTicket, string comment, 
+			string attachedName, string attachedUrl)
+			=> await _supportServiceDAL.AddTicketCommentAsync(idAppUser, idTicket, comment, 
+				attachedName, attachedUrl) > 0;
 
 		public async Task<IEnumerable<KeyValuePair<int, string>>> GetSupportMembersAsync(int idAppUser)
-		{
-			return await _supportServiceDAL.GetSupportMembersAsync(idAppUser);
-		}
+			=> await _supportServiceDAL.GetSupportMembersAsync(idAppUser);
 	}
 }
