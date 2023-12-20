@@ -232,20 +232,22 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					/* ID of ticket type. */
 					var idType = ActionParameters.GetInt("IdType");
 
+					var idCostType = ActionParameters.GetInt("IdCostType");
+
 					/* Title of the new ticket. */
 					var title = ActionParameters.GetStringOrNull("Title");
 
 					/* Cost - Cost for fixing the current request. If cost is different than was before, requires approval, so DB should be updated accordingly */
-					var cost = ActionParameters.GetDecimal("Cost");
+					var amount = ActionParameters.GetDecimal("Amount");
 
 					/* Assignee - Id of user from support team that is assigned to this ticket */
-					var idAssignee = ActionParameters.GetInt("Assignee");
+					var idAssignee = ActionParameters.GetInt("GTSAssignee");
 
 					/* Completed - If true, DB will update dates/status field accordingly */
 					var completed = ActionParameters.GetBool("Completed");
 
 					var result = await SupportServiceBL.UpdateTicketAsync(currentIdAppUser, idTicket, idProduct, idType,
-						title, cost, idAssignee, completed);
+						idCostType, title, amount, idAssignee, completed);
 
 					return new ProcessActionResult
 					{
