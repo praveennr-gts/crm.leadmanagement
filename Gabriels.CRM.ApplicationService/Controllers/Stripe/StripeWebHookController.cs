@@ -43,11 +43,11 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 						{
 							await HandleStripeSubscriptionCanceled(stripeSubscription);
 						}
-                        else if (stripeSubscription != null && stripeSubscription.Status == "paid")
+                        else if (stripeSubscription != null && stripeSubscription.Status == "active")
                         {
                             await ConfigurationBL.UpdateSubscriptionEndDateAsync(
                             stripeSubscription.Id,
-                            stripeSubscription.Status,
+                            "paid",
                             stripeSubscription.CurrentPeriodEnd);
                         }
 

@@ -1,6 +1,9 @@
-﻿using Gabriels.CRM.BusinessLayer.Entities.Configuration;
+﻿using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.WebsiteSettings;
 using Gabriels.CRM.BusinessLayer.PropertyWebsite;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
@@ -26,9 +29,13 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string CreateAgentWebsiteCheckoutSession = "CreateAgentWebsiteCheckoutSession";
 		private const string CreateFullVelocityCheckoutSession = "CreateFullVelocityCheckoutSession";
         private const string BuyCustomDomainCheckoutSession = "BuyCustomDomainCheckoutSession";
-        private const string BuySSLcertificateCheckoutSession = "BuySSLcertificateCheckoutSession";
-        private const string CreateSubscription = "CreateSubscription";
-        private const string CreateSetupIntent = "CreateSetupIntent";
+        private const string BuySSLcertificateCheckoutSession = "BuySSLcertificateCheckoutSession"; 
+		
+        private const string CreatePropertyWebsiteSubscription = "CreatePropertyWebsiteSubscription";
+        private const string CreateAgentWebsiteSubscription = "CreateAgentWebsiteSubscription";        
+        private const string PaymentIntentStatusUpdate = "PaymentIntentStatusUpdate";       
+        private const string CreateSetupIntent = "CreateSetupIntent";        
+        private const string SaveUserDefaultPaymentMethod = "SaveUserDefaultPaymentMethod";
 
         //[HttpGet("/order/success")]
         private const string OrderSuccess = "OrderSuccess";
@@ -40,18 +47,22 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string StripeSessionModePayment = "payment";
 		private const string StripeSessionModeSubscription = "subscription";
 
-		public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
+        public IApplicationUserProvider ApplicationUserProvider { get; set; }
+
+        public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
 
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 
-		public override async Task<ProcessActionResult> GetActionResult(string action)
+        public IAccountBL AccountBL { get; set; }
+
+        public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
 			var settings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
 			StripeConfiguration.ApiKey = settings.StripeSecretApiKey;
 			var stripePublishableApiKey = settings.StripePublishableApiKey;
-			var sessionService = new SessionService();
+			var sessionService = new SessionService();            
 
-			var currentUser = AuthenticationManager.CurrentUser;
+            var currentUser = AuthenticationManager.CurrentUser;
 			var hostUrl = string.IsNullOrWhiteSpace(HttpContext.Current.Request.Url.Host)
 				? currentUser.Website.VelocityWebsiteUrl
 				: HttpContext.Current.Request.Url.Host;
@@ -273,7 +284,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						                     stripeSession.Mode == StripeSessionModeSubscription;
 						var subscriptionEndDate = await GetSubscriptionEndDate(isSubscription, stripeSession);
 
-						await ConfigurationBL.UpdatePaymentLogEntryAsync(sessionId,
+						await ConfigurationBL.UpdatePaymentLogEntryAsync(
 							stripeSession.PaymentIntent?.Invoice?.Id,
 							stripeSession.PaymentIntent?.Invoice?.Status,
 							stripeSession.SubscriptionId,
@@ -466,46 +477,64 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							},
 							Message = $"Exception thrown while canceling subscription - {subscriptionId}."
 						};
-					}
-				}
+                    }
+                }				
 					
-				case CreateSubscription:
+				case CreateAgentWebsiteSubscription:
 				{
-                    // Automatically save the payment method to the subscription
-                    // when the first payment is successful.
-                    var paymentSettings = new SubscriptionPaymentSettingsOptions
-                    {
-                        SaveDefaultPaymentMethod = "on_subscription",                        
-                    };
+					var subscriptionPlanType = ActionParameters.GetIntOrNull("subscriptionPlanType");
+                    var addCustomDomain = ActionParameters.GetIntOrNull("domainType") == (int)DomainType.CustomDomain;
+                    var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false;                   
 					
-                    // Create the subscription. Note we're expanding the Subscription's
-                    // latest invoice and that invoice's payment_intent
-                    // so we can pass it to the front end to confirm the payment
-                    var subscriptionOptions = new SubscriptionCreateOptions
-                    {
-                        Customer = "cus_P5wQFfOOb4eTmS",
-                        Items = new List<SubscriptionItemOptions>
-						{
-							new SubscriptionItemOptions
-							{
-								Price = "price_1OHkXPBUmBAZBIgtP9rfKI4E",
-							},
-						},
-                        PaymentSettings = paymentSettings,
-                        PaymentBehavior = "default_incomplete",
-                    };
-                    subscriptionOptions.AddExpand("latest_invoice.payment_intent");
-                    var subscriptionService = new SubscriptionService();
                     try
                     {
-                        Subscription subscription = subscriptionService.Create(subscriptionOptions);                        
+                        var subscriptionCreateResponse = await CreateStripeSubscription(currentUser,
+							subscriptionPlanType, addCustomDomain, addSSLCertificate, null, "default_incomplete");
+							return new ProcessActionResult
+							{
+								Status = true,
+								Data = new
+								{
+									stripeKey = stripePublishableApiKey,
+                                    subscriptionId = subscriptionCreateResponse.Subscription.Id,
+                                    paymentIntentClientSecret = subscriptionCreateResponse.Subscription.LatestInvoice.PaymentIntent.ClientSecret,
+                                    displayItems = subscriptionCreateResponse.DisplayItems.ToArray(),
+                                    total = subscriptionCreateResponse.Total,                                    
+                                }
+						};
+                    }
+                    catch (StripeException exception)
+                    {                        
+						ExceptionLogger.LogException(new CRMException(
+							$"Failed to create subscription.", exception));
+						return new ProcessActionResult
+                        {
+							Status = false,
+                            Message = $"Failed to create subscription."
+                        };
+                    }
+				}
+
+				case CreatePropertyWebsiteSubscription:
+				{
+					var subscriptionPlanType = ActionParameters.GetIntOrNull("subscriptionPlanType");
+                    var addCustomDomain = ActionParameters.GetIntOrNull("domainType") == (int)DomainType.CustomDomain;
+                    var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false;
+                    var idListing = ActionParameters.GetString("idListing") ?? string.Empty;
+					
+                    try
+                    {
+                        var subscriptionCreateResponse = await CreateStripeSubscription(currentUser,
+							subscriptionPlanType, addCustomDomain, addSSLCertificate, idListing, "default_incomplete");                    
 						return new ProcessActionResult
 						{
 							Status = true,
 							Data = new
 							{
                                 stripeKey = stripePublishableApiKey,                                
-                                clientSecret = subscription.LatestInvoice.PaymentIntent.ClientSecret,
+                                clientSecret = subscriptionCreateResponse.Subscription.LatestInvoice.PaymentIntent.ClientSecret,
+								displayItems = subscriptionCreateResponse.DisplayItems.ToArray(),
+								total = subscriptionCreateResponse.Total,
                             }
 						};
                     }
@@ -523,10 +552,11 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case CreateSetupIntent:
 				{
+					var customer = await CreateOrRetrieveStripeCustomer(currentUser);
                     var options = new SetupIntentCreateOptions
 					{
-						Customer = "cus_P5wQFfOOb4eTmS",
-						AutomaticPaymentMethods = new SetupIntentAutomaticPaymentMethodsOptions
+						Customer = customer.Id,
+                        AutomaticPaymentMethods = new SetupIntentAutomaticPaymentMethodsOptions
 						{
 							Enabled = true,
 						},
@@ -540,8 +570,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							Status = true,
 							Data = new
 							{
-                                stripeKey = stripePublishableApiKey,                                
-                                clientSecret = setupIntent.ClientSecret,
+                                stripeKey = stripePublishableApiKey,
+                                setupItentClientSecret = setupIntent.ClientSecret,
+                                customerId = setupIntent.CustomerId,
                             }
 						};
                     }
@@ -555,6 +586,156 @@ namespace Gabriels.CRM.LeadManagement.ajax
                             Message = $"Failed to create setup intent."
                         };
                     }
+				}
+
+				case SaveUserDefaultPaymentMethod:
+				{					
+					var customerService = new CustomerService();
+					try
+					{
+						var customer = customerService.Get(currentUser.StripeCustomerId);
+						// Save default_payment_method on DB
+						await AccountBL.UpdateApplicationUserAsync(currentUser.Token, stripeDefaultPaymentMethodId: customer.InvoiceSettings.DefaultPaymentMethodId);
+						DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
+						DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = "Saved default payment method.",
+						};
+					}
+					catch (StripeException exception)
+                    {                        
+						ExceptionLogger.LogException(new CRMException(
+							$"Failed to save default payment method.", exception));
+						return new ProcessActionResult
+                        {
+							Status = false,
+                            Message = $"Failed to save default payment method."
+                        };
+                    }
+				}
+
+                // FE calls this action for update the status, after confirm payment on stripe using stripe.js. 
+				// before this call, status was incomplete.
+                case PaymentIntentStatusUpdate: 
+                {
+					var subscriptionId = ActionParameters.GetString("subscriptionId");					
+                    var addCustomDomain = ActionParameters.GetIntOrNull("domainType") == (int)DomainType.CustomDomain;
+                    var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false;                    
+
+					try
+					{
+						SubscriptionService subscriptionService = new SubscriptionService();
+                        var subscription = await subscriptionService.GetAsync(subscriptionId);
+						var paymentLog = await ConfigurationBL.GetSubscriptionByIdAsync(subscriptionId);
+
+						if (paymentLog == null)
+						{
+							ExceptionLogger.LogException(new CRMException(
+								$"The Stripe subscription id {subscriptionId} is not valid."));
+							return new ProcessActionResult()
+							{
+								Status = false,
+								Data = new
+								{
+									id = subscriptionId,
+									modalTitle = "Payment error",
+									buttonText = "Retry",
+									link = string.Empty
+								},
+								Message = $"The Stripe subscription id {subscriptionId} is not valid."
+							};
+						}						
+
+						await ConfigurationBL.UpdatePaymentLogEntryAsync(
+								subscription.LatestInvoice.PaymentIntent?.Invoice?.Id,
+								subscription.LatestInvoice.PaymentIntent?.Invoice?.Status,
+								subscription.Id,
+								"paid",
+								subscription.LatestInvoice.PaymentIntent?.PaymentMethodTypes?.FirstOrDefault(),
+								subscription.CurrentPeriodEnd);						
+
+                        var websiteUrl = string.Empty;
+						var isPropertyWebsite = !string.IsNullOrWhiteSpace(paymentLog.IdListing);
+						if (isPropertyWebsite)
+						{
+							var websiteData = await PropertyWebsiteBL.GetPropertyWebsiteAsync(paymentLog.IdListing);
+							websiteUrl = websiteData?.WebsiteUrl ?? string.Empty;
+						}
+
+						// if it is a successful subscription payment
+						// 1. we need to save default payment method in DB
+						// 2. the user role will be updated in DB (to AgentWebsite), so we need to force update the user's profile data
+						if (subscription.Status == "active")
+						{
+							await UpdateCustomerDefaultPaymentMethod(currentUser, subscriptionId);
+
+							DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
+							DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
+
+						}						
+
+						// if various interval items choosed, this CreateStripeSubscription method call again based on FE given input params,
+						// domainType is custom domain or addSSLCertificate is true.
+						if(addCustomDomain || addSSLCertificate)
+						{
+							var subscriptionCreateResponse = await CreateStripeSubscription(currentUser,
+							null, addCustomDomain, addSSLCertificate, paymentLog.IdListing, null);
+						}
+						
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								id = subscriptionId,
+								modalTitle = subscription.Status == "active" ? "Payment successful" : "Payment error",
+								buttonText = subscription.Status == "active"
+                                    ? (!isPropertyWebsite ? "Close" : "View Website")
+									: "Retry",
+								link = websiteUrl,
+								subscription = true,
+								idPaymentType = paymentLog.IdPaymentType
+							},
+                            Message = GetResponseMessage(action, paymentLog.IdPaymentType, isPropertyWebsite, websiteUrl)
+                        };
+					}
+					catch (ArgumentException argumentException)
+					{
+						ExceptionLogger.LogException(new CRMException(
+							$"Stripe subscription id cannot be null or whitespace: {subscriptionId}.", argumentException));
+						return new ProcessActionResult()
+						{
+							Status = false,
+							Data = new
+							{
+								id = subscriptionId,
+								modalTitle = "Payment error",
+								buttonText = "Retry",
+								link = string.Empty
+							},
+							Message = $"subscription id - {subscriptionId} - cannot be null or whitespace."
+						};
+					}
+					catch (StripeException stripeException)
+					{
+						ExceptionLogger.LogException(new CRMException($"Stripe subscription id is not valid: {subscriptionId}.",
+							stripeException));
+						return new ProcessActionResult()
+						{
+							Status = false,
+							Data = new
+							{
+								id = subscriptionId,
+								modalTitle = "Payment error",
+								buttonText = "Retry",
+								link = string.Empty
+							},
+							Message = $"subscription id - {subscriptionId} - is not valid."
+						};
+					}
 				}
 
 				default:
@@ -698,6 +879,202 @@ namespace Gabriels.CRM.LeadManagement.ajax
             return stripeSession;
         }
 
+        private async Task<SubscriptionCreateResponse> CreateStripeSubscription(ApplicationUser currentUser,
+            int? subscriptionPlanType, bool addCustomDomain, 
+			bool addSSLCertificate, string idListing, string paymentBehavior)
+        {
+            var subscriptionCreateResponse = new SubscriptionCreateResponse();            
+            var subscriptionItems = new List<SubscriptionItemOptions>();
+            var displayItems = new Dictionary<string, long>();
+            long total = 0;
+
+            // if idListing is not IsNullOrWhiteSpace, it's a property website, else agent website
+            var isPropertyWebsite = !string.IsNullOrWhiteSpace(idListing);           
+
+			var isMonthlySub = subscriptionPlanType == (int)SubscriptionPlanType.Monthly;
+
+            var isVariousIntervalItems = isMonthlySub && (addCustomDomain || addSSLCertificate);
+
+            // Create or retrive a customer
+            // If customerId exists for current user retrieve customer else create a stripe customer for current user and save CustomerId in DB.
+            var customer = await CreateOrRetrieveStripeCustomer(currentUser);
+
+			// Automatically save the payment method to the subscription
+			// when the first payment is successful.
+			var paymentSettings = new SubscriptionPaymentSettingsOptions
+			{
+				SaveDefaultPaymentMethod = "on_subscription",
+			};
+
+            // Create monthly/annual propertywebsite/agentwebsite
+            var stripePlanPayment = new StripePayment();
+            if (subscriptionPlanType != null)
+            {
+                stripePlanPayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(isMonthlySub
+					? isPropertyWebsite ? PaymentType.MonthlyPropertyWebsite : PaymentType.MonthlyAgentWebsite
+					: isPropertyWebsite ? PaymentType.AnnualPropertyWebsite : PaymentType.AnnualAgentWebsite);
+
+				subscriptionItems.Add(new SubscriptionItemOptions
+				{					
+					Price = stripePlanPayment.StripePriceId,
+				});
+
+				displayItems.Add(stripePlanPayment.DisplayName, stripePlanPayment.Cost);
+                total = total + stripePlanPayment.Cost;
+            }
+
+			// A custom domain add for purchase, if user chooses custom domain and it's not purchased yet.
+			if (addCustomDomain && !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
+					isPropertyWebsite ? (int)PaymentType.PropertyWebsiteCustomDomain : (int)PaymentType.AgentWebsiteCustomDomain, currentUser.IdAppUser, idListing))
+			{
+                var customDomainPayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
+                    isPropertyWebsite ? PaymentType.PropertyWebsiteCustomDomain : PaymentType.AgentWebsiteCustomDomain);
+
+                if (!isVariousIntervalItems)
+				{
+					subscriptionItems.Add(new SubscriptionItemOptions
+					{
+						Price = customDomainPayment.StripePriceId,
+					});
+				}
+
+                displayItems.Add(customDomainPayment.DisplayName, customDomainPayment.Cost);
+                total = total + customDomainPayment.Cost;
+            }
+
+			// A SSLCertificate add for purchase, if user chooses SSLCertificate and it's not purchased yet.
+			if (addSSLCertificate && !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
+					(int)PaymentType.SSLCertificate, currentUser.IdAppUser, idListing))
+			{
+                var sslPayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
+                    PaymentType.SSLCertificate);
+
+                if (!isVariousIntervalItems)
+				{
+					
+					subscriptionItems.Add(new SubscriptionItemOptions
+					{
+						Price = sslPayment.StripePriceId,
+					});
+				}
+
+                displayItems.Add(sslPayment.DisplayName, sslPayment.Cost);
+                total = total + sslPayment.Cost;
+            }
+
+			// Create the subscription. Note we're expanding the Subscription's
+			// latest invoice and that invoice's payment_intent
+			// so we can pass it to the front end to confirm the payment
+			var subscriptionOptions = new SubscriptionCreateOptions
+			{				
+                Customer = customer.Id,
+                Items = subscriptionItems,
+				PaymentSettings = paymentSettings,
+				PaymentBehavior = paymentBehavior,
+			};
+			subscriptionOptions.AddExpand("latest_invoice.payment_intent");
+			var subscriptionService = new SubscriptionService();
+			Subscription subscription = subscriptionService.Create(subscriptionOptions);
+
+			// Create monthly/annual propertywebsite/agentwebsite            
+			if (subscriptionPlanType != null)
+			{
+				await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
+                    stripePlanPayment.IdPaymentType, idListing, subscription.Id);
+			}
+
+			//To add customDomain payment in Payments_Logs table, if user chooses custom domain and it's not purchased yet.
+			if (addCustomDomain && !isVariousIntervalItems &&
+                !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
+					isPropertyWebsite ? (int)PaymentType.PropertyWebsiteCustomDomain : (int)PaymentType.AgentWebsiteCustomDomain, currentUser.IdAppUser, idListing))
+			{
+				await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
+					isPropertyWebsite ? (int)PaymentType.PropertyWebsiteCustomDomain : (int)PaymentType.AgentWebsiteCustomDomain, idListing, subscription.Id);
+			}
+
+			//To add SSLCertificate payment in Payments_Logs table, if user chooses SSLCertificate and it's not purchased yet.
+			if (addSSLCertificate && !isVariousIntervalItems &&
+				!await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
+					(int)PaymentType.SSLCertificate, currentUser.IdAppUser, idListing))
+			{
+				await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
+					(int)PaymentType.SSLCertificate, idListing, subscription.Id);
+			}            
+
+			if(subscription.Status == "active")
+			{
+				await ConfigurationBL.UpdatePaymentLogEntryAsync(
+								subscription.LatestInvoice.PaymentIntent?.Invoice?.Id,
+								subscription.LatestInvoice.PaymentIntent?.Invoice?.Status,
+								subscription.Id,
+								"paid",
+								subscription.LatestInvoice.PaymentIntent?.PaymentMethodTypes?.FirstOrDefault(),
+								subscription.CurrentPeriodEnd);
+			}
+
+            subscriptionCreateResponse.Subscription = subscription;
+            subscriptionCreateResponse.DisplayItems = displayItems;
+            subscriptionCreateResponse.Total = total;
+
+            return subscriptionCreateResponse;
+        }
+
+		private async Task<Customer> CreateOrRetrieveStripeCustomer(ApplicationUser currentUser)
+		{            
+            var customerId = currentUser.StripeCustomerId;
+            var customerService = new CustomerService();
+            var customer = new Customer();
+            // If customerId exists for current user retrieve customer else create a stripe customer for current user and save CustomerId in DB.
+            if (!string.IsNullOrWhiteSpace(customerId))
+			{
+                // Get customer from stripe.
+                customer = customerService.Get(customerId);
+            }
+			else
+			{
+                var customerCreateOptions = new CustomerCreateOptions
+                {
+                    Email = currentUser.Email,
+                    Name = currentUser.Name,
+                    Metadata = new Dictionary<string, string>
+                                {
+                                    { "IdAppUser", currentUser.IdAppUser.ToString() },
+                                },
+                };
+                // create customer on stripe.
+                customer = customerService.Create(customerCreateOptions);
+                // save customerId in DB.
+                await AccountBL.UpdateApplicationUserAsync(currentUser.Token, stripeCustomerId: customer.Id);
+                DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
+                DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
+            }
+            return customer;
+        }
+		private async Task UpdateCustomerDefaultPaymentMethod(ApplicationUser currentUser, string subscriptionId)
+		{			           
+			if (!string.IsNullOrWhiteSpace(subscriptionId))
+			{
+                var customerId = currentUser.StripeCustomerId;
+                var customerService = new CustomerService();
+                var subscriptionService = new SubscriptionService();
+                var subscription = subscriptionService.Get(subscriptionId);
+				var options = new CustomerUpdateOptions
+				{
+					InvoiceSettings = new CustomerInvoiceSettingsOptions
+					{
+						DefaultPaymentMethod = subscription.DefaultPaymentMethodId,
+					},
+				};
+				// Update customer default_payment_method on stripe
+				customerService.Update(customerId, options);
+
+				// Save user default_payment_method on DB
+				await AccountBL.UpdateApplicationUserAsync(currentUser.Token, stripeDefaultPaymentMethodId: subscription.DefaultPaymentMethodId);
+                DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
+                DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
+            }
+        }
+
         private static async Task<DateTime?> GetSubscriptionEndDate(bool isSubscription, Session stripeSession)
 		{
 			if (!isSubscription || string.IsNullOrWhiteSpace(stripeSession.SubscriptionId))
@@ -735,6 +1112,13 @@ namespace Gabriels.CRM.LeadManagement.ajax
                 default:
                     return "<html><body><h1>Thank you for purchasing Agent Website!</h1></body></html>";
             }
+        }
+        public class SubscriptionCreateResponse
+        {           
+            public Subscription Subscription { get; set; }
+            
+            public Dictionary<string, long> DisplayItems { get; set; }
+            public long Total { get; set; }
         }
     }
 }

@@ -50,7 +50,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 			string agentTitle = null, string agentLogo = null, string bio = null, string address1 = null, string address2 = null, string country = null,
 			string state = null, string city = null, string neighborhood = null, string zip = null, string secondaryEmail = null, IList<ProfileVideoInfo> videosInfo = null,
 			IList<ServiceAreaInfo> serviceAreasInfo = null, IList<TestimonialInfo> testimonialsInfo = null, IList<PressInfo> pressInfo = null,
-			string youtubeUrl = null, string vimeoUrl = null, string pinterestUrl = null, int? utcOffsetMinutes = null, int? idWebsite = null, bool isMainUpdate = false);
+			string youtubeUrl = null, string vimeoUrl = null, string pinterestUrl = null, int? utcOffsetMinutes = null, int? idWebsite = null, bool isMainUpdate = false,
+			string stripeCustomerId = null, string stripeDefaultPaymentMethodId = null);
 
 		Task SetHelpVisibility(int idAppUser, bool confluenceHelpEnabled);
 

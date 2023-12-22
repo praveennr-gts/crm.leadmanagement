@@ -1693,10 +1693,10 @@ namespace LeadManagement.ajax
 					var domainName = ActionParameters.GetString("domainName");
 					var listingAddress = ActionParameters.GetString("listingAddress");
 					
-					var stripeSessionId = ActionParameters.GetString("StripeSessionId");
+					var subscriptionId = ActionParameters.GetString("subscriptionId");
 
 					var propertyWebsite = await PropertyWebsiteBL.CreatePropertyWebsiteRequestAsync(
-						requestType, idListing, listingAddress, domainName, idTemplate, stripeSessionId);
+						requestType, idListing, listingAddress, domainName, idTemplate, subscriptionId);
 
 					return new ProcessActionResult
 					{

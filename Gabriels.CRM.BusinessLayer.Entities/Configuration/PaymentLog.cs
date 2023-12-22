@@ -8,9 +8,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Configuration
 
 		public int IdAppUser { get; set; }
 
-		public int IdPaymentType { get; set; }
-
-		public string StripeSessionId { get; set; }
+		public int IdPaymentType { get; set; }		
 
 		public string InvoiceId { get; set; }
 

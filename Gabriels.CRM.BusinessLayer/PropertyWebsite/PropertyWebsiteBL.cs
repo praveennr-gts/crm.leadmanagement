@@ -50,11 +50,11 @@ namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 		}
 
 		public async Task<PropertyWebsiteData> CreatePropertyWebsiteRequestAsync(PropertyWebsiteRequestType requestType,
-			string idListing, string listingAddress, string domainName, int idTemplate, string stripeSessionId = "")
+			string idListing, string listingAddress, string domainName, int idTemplate, string subscriptionId = "")
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			var result = await _propertyWebsiteDAL.CreatePropertyWebsiteRequestAsync(requestType, user.IdAppUser,
-				idListing, listingAddress, domainName, idTemplate, stripeSessionId);
+				idListing, listingAddress, domainName, idTemplate, subscriptionId);
 			return Mapper.Map<PropertyWebsiteData>(result);
 		}
 

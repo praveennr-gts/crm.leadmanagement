@@ -18,7 +18,7 @@ namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 		Task<IEnumerable<PropertyWebsiteTheme>> GetPropertyWebsiteThemesAsync();
 
 		Task<PropertyWebsiteData> CreatePropertyWebsiteRequestAsync(PropertyWebsiteRequestType requestType,
-			string idListing, string listingAddress, string domainName, int idTemplate, string stripeSessionId = "");
+			string idListing, string listingAddress, string domainName, int idTemplate, string subscriptionId = "");
 
 		Task<PropertyWebsiteData> ExtendPropertyWebsiteExpirationDateAsync(int idPropertyWebsite, string idListing,
 			string listingAddress);

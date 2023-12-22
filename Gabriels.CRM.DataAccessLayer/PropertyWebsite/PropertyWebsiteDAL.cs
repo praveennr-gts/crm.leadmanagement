@@ -34,7 +34,7 @@ namespace Gabriels.CRM.DataAccessLayer.PropertyWebsite
 
 		public async Task<PropertyWebsiteDataInfo> CreatePropertyWebsiteRequestAsync(
 			PropertyWebsiteRequestType requestType, int idAppUser, string idListing, string listingAddress,
-			string domainName, int idTemplate, string stripeSessionId)
+			string domainName, int idTemplate, string subscriptionId)
 		{
 			return await QueryFirstOrDefaultAsync<PropertyWebsiteDataInfo>("usp_Listing_CreatePropertyWebsiteRequest",
 				new
@@ -45,8 +45,8 @@ namespace Gabriels.CRM.DataAccessLayer.PropertyWebsite
 					ListingAddress = listingAddress,
 					DomainName = domainName,
 					IdTemplate = idTemplate,
-					StripeSessionId = stripeSessionId
-				});
+                    SubscriptionId = subscriptionId
+                });
 		}
 
 		public async Task<PropertyWebsiteDataInfo> ExtendPropertyWebsiteExpirationDateAsync(int idAppUserContext,

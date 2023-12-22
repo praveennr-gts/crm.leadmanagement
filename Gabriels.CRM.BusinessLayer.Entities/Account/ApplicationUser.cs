@@ -191,5 +191,9 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public bool DoNotShowPrimaryServiceAreaModel { get; set; }
 
         public int PortNumber { get; set; }
+
+        public string StripeCustomerId { get; set; }
+
+        public string StripeDefaultPaymentMethodId { get; set; }
     }
 }
