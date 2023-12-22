@@ -63,12 +63,14 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 					{
 						newChildLink.seopath = $"sales/{link.seopath}";
 						newChildLink.url = $"sales/{link.url}";
+						newChildLink.editable = true;
 						break;
 					}
 					case "RENTALS":
 					{
 						newChildLink.seopath = $"rentals/{link.seopath}";
 						newChildLink.url = $"rentals/{link.url}";
+						newChildLink.editable = true;
 						break;
 					}
 				}
