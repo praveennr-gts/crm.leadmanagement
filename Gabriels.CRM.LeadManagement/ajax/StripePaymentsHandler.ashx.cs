@@ -531,8 +531,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							Status = true,
 							Data = new
 							{
-                                stripeKey = stripePublishableApiKey,                                
-                                clientSecret = subscriptionCreateResponse.Subscription.LatestInvoice.PaymentIntent.ClientSecret,
+                                stripeKey = stripePublishableApiKey,
+                                subscriptionId = subscriptionCreateResponse.Subscription.Id,
+                                paymentIntentClientSecret = subscriptionCreateResponse.Subscription.LatestInvoice.PaymentIntent.ClientSecret,
 								displayItems = subscriptionCreateResponse.DisplayItems.ToArray(),
 								total = subscriptionCreateResponse.Total,
                             }
