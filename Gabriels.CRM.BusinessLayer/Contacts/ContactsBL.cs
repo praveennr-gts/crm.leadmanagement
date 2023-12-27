@@ -1186,6 +1186,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					var listingESInfoList = await _listingsDAL.GetESRecordsByIdsAsync(user.CurrentContext.AccountHierarchy, listingIds, fields, ElasticSearchType.Listings);
 					var listingESList = new Tuple<IEnumerable<ListingES>, int>(Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1), listingESInfoList.Item2);
 
+					// CLM-17693 - Exclude listings that are not in ES
+					var idsFromES = listingESList.Item1.Select(l => l.IdListing);
+					contact.SavedListings = contact.SavedListings.Where(l => idsFromES.Contains(l.IdListing)).ToList();
+
 					foreach (var listing in listingESList.Item1)
 					{
 						var savedListing = contact.SavedListings.FirstOrDefault(c => c.IdListing == listing.IdListing && string.IsNullOrEmpty(c.Title));
@@ -1195,9 +1199,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 						}
 					}
 					contact.SavedListings = contact.SavedListings.Where(listing => !string.IsNullOrEmpty(listing.Title)).ToList();
-
-					var idsFromES = listingESList.Item1.Select(l => l.IdListing);
-					contact.SavedListings = contact.SavedListings.Where(l => idsFromES.Contains(l.IdListing)).ToList();
 
 					contact.SavedListings.ForEach(savedListing =>
 					{
