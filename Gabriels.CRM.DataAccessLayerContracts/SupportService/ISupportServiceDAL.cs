@@ -36,8 +36,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.SupportService
 		Task<int> CreateTicketAsync(int idAppUser, int idProductType, int idTicketType, string title,
 			string comment, string attachedName, string attachedUrl);
 
-		Task<int> UpdateTicketAsync(int idAppUser, int idTicket, int idProductType, int idTicketType, string title,
-			decimal amount, int gtsAssignee, bool isCompleted);
+		Task<int> UpdateTicketAsync(int idAppUser, int idTicket, int idProductType, int idTicketType, int idCostType,
+			string title, decimal amount, int gtsAssignee, bool isCompleted);
 
 		Task<int> ConfirmServiceAsync(int idAppUser, int idTicket, bool isConfirm);
 

@@ -192,12 +192,13 @@ namespace Gabriels.CRM.DataAccessLayer.SupportService
 		/// <param name="idTicket"></param>
 		/// <param name="idProductType"></param>
 		/// <param name="idTicketType"></param>
+		/// <param name="idCostType"></param>
 		/// <param name="title"></param>
 		/// <param name="amount"></param>
 		/// <param name="gtsAssignee"></param>
 		/// <param name="isCompleted"></param>
 		/// <returns></returns>
-		public async Task<int> UpdateTicketAsync(int idAppUser, int idTicket, int idProductType, int idTicketType,
+		public async Task<int> UpdateTicketAsync(int idAppUser, int idTicket, int idProductType, int idTicketType, int idCostType,
 			string title, decimal amount, int gtsAssignee, bool isCompleted)
 			=> await ExecuteAsync("usp_CRM_SupportService_UpdateTicket", new
 			{
@@ -205,6 +206,7 @@ namespace Gabriels.CRM.DataAccessLayer.SupportService
 				IdTicket = idTicket,
 				IdProductType = idProductType,
 				IdTicketType = idTicketType,
+				IdCostType = idCostType,
 				Title = title,
 				Amount = amount,
 				GtsAssignee = gtsAssignee,
