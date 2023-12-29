@@ -499,7 +499,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
                                     subscriptionId = subscriptionCreateResponse.Subscription.Id,
                                     paymentIntentClientSecret = subscriptionCreateResponse.Subscription.LatestInvoice.PaymentIntent.ClientSecret,
                                     displayItems = subscriptionCreateResponse.DisplayItems.ToArray(),
-                                    total = subscriptionCreateResponse.Total,                                    
+                                    total = subscriptionCreateResponse.Total,
+                                    paymentMethod = subscriptionCreateResponse.PaymentMethod,
                                 }
 						};
                     }
@@ -536,6 +537,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
                                 paymentIntentClientSecret = subscriptionCreateResponse.Subscription.LatestInvoice.PaymentIntent.ClientSecret,
 								displayItems = subscriptionCreateResponse.DisplayItems.ToArray(),
 								total = subscriptionCreateResponse.Total,
+                                paymentMethod = subscriptionCreateResponse.PaymentMethod,
                             }
 						};
                     }
@@ -903,7 +905,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
             // Create monthly/annual propertywebsite/agentwebsite
             var stripePlanPayment = new StripePayment();
-            if (subscriptionPlanType != null)
+            if (subscriptionPlanType != null && !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(isMonthlySub
+                    ? isPropertyWebsite ? (int)PaymentType.MonthlyPropertyWebsite : (int)PaymentType.MonthlyAgentWebsite
+                    : isPropertyWebsite ? (int)PaymentType.AnnualPropertyWebsite : (int)PaymentType.AnnualAgentWebsite,
+					  currentUser.IdAppUser, idListing))
             {
                 stripePlanPayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(isMonthlySub
 					? isPropertyWebsite ? PaymentType.MonthlyPropertyWebsite : PaymentType.MonthlyAgentWebsite
@@ -964,7 +969,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			{				
                 Customer = customer.Id,
                 Items = subscriptionItems,
-				PaymentSettings = paymentSettings,
+				PaymentSettings = customer.InvoiceSettings.DefaultPaymentMethodId != null ? null : paymentSettings,
 				PaymentBehavior = paymentBehavior,
 			};
 			//subscriptionOptions.AddExpand("latest_invoice");
@@ -973,9 +978,12 @@ namespace Gabriels.CRM.LeadManagement.ajax
             var subscriptionService = new SubscriptionService();
 			Subscription subscription = subscriptionService.Create(subscriptionOptions);
 
-			// Create monthly/annual propertywebsite/agentwebsite            
-			if (subscriptionPlanType != null)
-			{
+            // Create monthly/annual propertywebsite/agentwebsite            
+            if (subscriptionPlanType != null && !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(isMonthlySub
+                    ? isPropertyWebsite ? (int)PaymentType.MonthlyPropertyWebsite : (int)PaymentType.MonthlyAgentWebsite
+                    : isPropertyWebsite ? (int)PaymentType.AnnualPropertyWebsite : (int)PaymentType.AnnualAgentWebsite,
+                      currentUser.IdAppUser, idListing))
+            {
 				await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
                     stripePlanPayment.IdPaymentType, idListing, subscription.Id);
 			}
@@ -1012,6 +1020,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
             subscriptionCreateResponse.Subscription = subscription;
             subscriptionCreateResponse.DisplayItems = displayItems;
             subscriptionCreateResponse.Total = total;
+			subscriptionCreateResponse.PaymentMethod = customer.InvoiceSettings.DefaultPaymentMethodId;
 
             return subscriptionCreateResponse;
         }
@@ -1115,6 +1124,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
             
             public Dictionary<string, long> DisplayItems { get; set; }
             public long Total { get; set; }
+            public string PaymentMethod { get; set; }
         }
     }
 }
