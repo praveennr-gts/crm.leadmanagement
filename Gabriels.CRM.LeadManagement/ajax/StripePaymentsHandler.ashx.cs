@@ -590,16 +590,11 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				}
 
 				case SaveUserDefaultPaymentMethod:
-				{					
-					var customerService = new CustomerService();
+				{
+					var paymentMethod = ActionParameters.GetString("paymentMethod");					
 					try
-					{
-						var customer = customerService.Get(currentUser.StripeCustomerId);
-						// Save default_payment_method on DB
-						await AccountBL.UpdateApplicationUserAsync(currentUser.Token, stripeDefaultPaymentMethodId: customer.InvoiceSettings.DefaultPaymentMethodId);
-						DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
-						DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
-
+					{						
+						await UpdateCustomerDefaultPaymentMethod(currentUser, paymentMethod);
 						return new ProcessActionResult
 						{
 							Status = true,
@@ -651,11 +646,11 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						}						
 
 						await ConfigurationBL.UpdatePaymentLogEntryAsync(
-								subscription.LatestInvoice.PaymentIntent?.Invoice?.Id,
-								subscription.LatestInvoice.PaymentIntent?.Invoice?.Status,
+								subscription.LatestInvoice?.PaymentIntent?.Invoice?.Id,
+								subscription.LatestInvoice?.PaymentIntent?.Invoice?.Status,
 								subscription.Id,
-								"paid",
-								subscription.LatestInvoice.PaymentIntent?.PaymentMethodTypes?.FirstOrDefault(),
+                                subscription.Status == "active" ? "paid" : subscription.Status,
+                                subscription.LatestInvoice?.PaymentIntent?.PaymentMethodTypes?.FirstOrDefault(),
 								subscription.CurrentPeriodEnd);						
 
                         var websiteUrl = string.Empty;
@@ -671,14 +666,11 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						// 2. the user role will be updated in DB (to AgentWebsite), so we need to force update the user's profile data
 						if (subscription.Status == "active")
 						{
-							await UpdateCustomerDefaultPaymentMethod(currentUser, subscriptionId);
-
-							DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
-							DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
-
+							await UpdateCustomerDefaultPaymentMethod(currentUser, subscription.DefaultPaymentMethodId);	
 						}						
 
-						// if various interval items choosed, this CreateStripeSubscription method call again based on FE given input params,
+						// if various interval(month and year) items choosed, this CreateStripeSubscription method
+						// call again based on FE given input params,
 						// domainType is custom domain or addSSLCertificate is true.
 						if(addCustomDomain || addSSLCertificate)
 						{
@@ -892,12 +884,14 @@ namespace Gabriels.CRM.LeadManagement.ajax
             // if idListing is not IsNullOrWhiteSpace, it's a property website, else agent website
             var isPropertyWebsite = !string.IsNullOrWhiteSpace(idListing);           
 
+			// if user chooses Monthly plan, it's true, else false.
 			var isMonthlySub = subscriptionPlanType == (int)SubscriptionPlanType.Monthly;
 
+			// if user chooses various interval(month and year) items it's true, else false.
             var isVariousIntervalItems = isMonthlySub && (addCustomDomain || addSSLCertificate);
 
             // Create or retrive a customer
-            // If customerId exists for current user retrieve customer else create a stripe customer for current user and save CustomerId in DB.
+            // If customerId exists for current user retrieve customer, else create a stripe customer for current user and save CustomerId in DB.
             var customer = await CreateOrRetrieveStripeCustomer(currentUser);
 
 			// Automatically save the payment method to the subscription
@@ -973,8 +967,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				PaymentSettings = paymentSettings,
 				PaymentBehavior = paymentBehavior,
 			};
+			//subscriptionOptions.AddExpand("latest_invoice");
 			subscriptionOptions.AddExpand("latest_invoice.payment_intent");
-			var subscriptionService = new SubscriptionService();
+            //subscriptionOptions.AddExpand("latest_invoice.payment_intent.invoice");
+            var subscriptionService = new SubscriptionService();
 			Subscription subscription = subscriptionService.Create(subscriptionOptions);
 
 			// Create monthly/annual propertywebsite/agentwebsite            
@@ -1005,11 +1001,11 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			if(subscription.Status == "active")
 			{
 				await ConfigurationBL.UpdatePaymentLogEntryAsync(
-								subscription.LatestInvoice.PaymentIntent?.Invoice?.Id,
-								subscription.LatestInvoice.PaymentIntent?.Invoice?.Status,
+								subscription.LatestInvoice?.PaymentIntent?.Invoice?.Id,
+								subscription.LatestInvoice?.PaymentIntent?.Invoice?.Status,
 								subscription.Id,
 								"paid",
-								subscription.LatestInvoice.PaymentIntent?.PaymentMethodTypes?.FirstOrDefault(),
+								subscription.LatestInvoice?.PaymentIntent?.PaymentMethodTypes?.FirstOrDefault(),
 								subscription.CurrentPeriodEnd);
 			}
 
@@ -1045,34 +1041,33 @@ namespace Gabriels.CRM.LeadManagement.ajax
                 // create customer on stripe.
                 customer = customerService.Create(customerCreateOptions);
                 // save customerId in DB.
-                await AccountBL.UpdateApplicationUserAsync(currentUser.Token, stripeCustomerId: customer.Id);
+                await AccountBL.UpdateApplicationUserAsync(authenticationToken: currentUser.Token, stripeCustomerId: customer.Id);
                 DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
-                DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
+                DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;               
             }
             return customer;
         }
-		private async Task UpdateCustomerDefaultPaymentMethod(ApplicationUser currentUser, string subscriptionId)
+		private async Task UpdateCustomerDefaultPaymentMethod(ApplicationUser currentUser, string paymentMethod)
 		{			           
-			if (!string.IsNullOrWhiteSpace(subscriptionId))
+			if (!string.IsNullOrWhiteSpace(paymentMethod))
 			{
                 var customerId = currentUser.StripeCustomerId;
                 var customerService = new CustomerService();
-                var subscriptionService = new SubscriptionService();
-                var subscription = subscriptionService.Get(subscriptionId);
 				var options = new CustomerUpdateOptions
 				{
 					InvoiceSettings = new CustomerInvoiceSettingsOptions
 					{
-						DefaultPaymentMethod = subscription.DefaultPaymentMethodId,
+						DefaultPaymentMethod = paymentMethod,
 					},
 				};
 				// Update customer default_payment_method on stripe
 				customerService.Update(customerId, options);
 
 				// Save user default_payment_method on DB
-				await AccountBL.UpdateApplicationUserAsync(currentUser.Token, stripeDefaultPaymentMethodId: subscription.DefaultPaymentMethodId);
+				await AccountBL.UpdateApplicationUserAsync(authenticationToken: currentUser.Token, stripeDefaultPaymentMethodId: paymentMethod);
                 DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
-                DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
+				DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
+				currentUser = AuthenticationManager.CurrentUser;
             }
         }
 
