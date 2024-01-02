@@ -12,5 +12,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.EnterListings
         public int IdPhone1Type { get; set; }
         public int IdPhone2Type { get; set; }
         public string Email { get; set; }
+        public int IdRepresentation { get; set; }
     }
 }
