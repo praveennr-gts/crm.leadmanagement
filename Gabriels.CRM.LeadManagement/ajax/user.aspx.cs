@@ -644,7 +644,7 @@ namespace LeadManagement.Includes.ajax
 							else if (agentBlog.ProcessStatus == -10)
 							{
 								//TODO: I need token by idAppUser
-								string serviceUrl = "http://172.20.3.55:13000/GenerateAgentBlog?token=" + agentBlog.AuthenticationToken;
+								string serviceUrl = "http://172.18.3.55:13000/GenerateAgentBlog?token=" + agentBlog.AuthenticationToken;
 
 								HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create(serviceUrl);
 								httpWReq.Timeout = 300000;
