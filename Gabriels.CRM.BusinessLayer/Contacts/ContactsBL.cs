@@ -1180,27 +1180,26 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 				if (contact.SavedListings != null && contact.SavedListings.Any())
 				{
-					var savedListingIds = contact.SavedListings.Where(l => l.IsSaved).Select(l => l.IdListing);
-					var viewedNotSavedListingIds = contact.SavedListings
-						.Where(l => !l.IsSaved && !savedListingIds.Contains(l.IdListing)).Select(l => l.IdListing)
-						.ToArray();
+					var listingIds = contact.SavedListings.Select(l => l.IdListing).ToArray();
 
-					if (viewedNotSavedListingIds.Any())
+					var fields = new[] { "addresses.street", "addresses.city", "addresses.stateAbbreviation", "addresses.zip", "price", "features.bedrooms", "features.baths", "account", "meta.idWeb" };
+					var listingESInfoList = await _listingsDAL.GetESRecordsByIdsAsync(user.CurrentContext.AccountHierarchy, listingIds, fields, ElasticSearchType.Listings);
+					var listingESList = new Tuple<IEnumerable<ListingES>, int>(Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1), listingESInfoList.Item2);
+
+					// CLM-17693 - Exclude listings that are not in ES
+					var idsFromES = listingESList.Item1.Select(l => l.IdListing);
+					contact.SavedListings = contact.SavedListings.Where(l => idsFromES.Contains(l.IdListing, StringComparer.OrdinalIgnoreCase)).ToList();
+
+					foreach (var listing in listingESList.Item1)
 					{
-						var fields = new[] { "addresses.street", "addresses.city", "addresses.stateAbbreviation", "addresses.zip", "price", "features.bedrooms", "features.baths", "account", "meta.idWeb" };
-						var listingESInfoList = await _listingsDAL.GetESRecordsByIdsAsync(user.CurrentContext.AccountHierarchy, viewedNotSavedListingIds, fields, ElasticSearchType.Listings);
-						var listingESList = new Tuple<IEnumerable<ListingES>, int>(Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1), listingESInfoList.Item2);
-
-						foreach (var listing in listingESList.Item1)
+						var savedListing = contact.SavedListings.FirstOrDefault(c => c.IdListing == listing.IdListing && string.IsNullOrEmpty(c.Title));
+						if (savedListing != null && string.IsNullOrEmpty(savedListing.Title))
 						{
-							var savedListing = contact.SavedListings.FirstOrDefault(c => c.IdListing == listing.IdListing && string.IsNullOrEmpty(c.Title));
-							if (savedListing != null)
-							{
-								savedListing.Title = savedListing.DisplayTitle = SetTitleFromListing(listing);
-							}
+							savedListing.Title = savedListing.DisplayTitle = SetTitleFromListing(listing);
 						}
 					}
 					contact.SavedListings = contact.SavedListings.Where(listing => !string.IsNullOrEmpty(listing.Title)).ToList();
+
 					contact.SavedListings.ForEach(savedListing =>
 					{
 						savedListing.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
