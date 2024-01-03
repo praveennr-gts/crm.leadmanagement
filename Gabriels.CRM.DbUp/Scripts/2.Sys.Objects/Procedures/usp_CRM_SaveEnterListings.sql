@@ -47,7 +47,6 @@ ALTER PROCEDURE [dbo].[usp_CRM_SaveEnterListings] @IdAccountGroup [int]
 	,@IdFinancialTimePeriod INT = NULL
 	,@ProcessStatus INT = 0
 	,@DateCreated DATETIME = NULL
-	,@IdRepresentation [int]
 	,@AddrCountryIdRegion VARCHAR(300) = NULL
 	,@AddrCityIdRegion VARCHAR(300) = NULL
 	,@AddrStateIdRegion VARCHAR(300) = NULL
@@ -101,7 +100,6 @@ BEGIN
 	,@IdFinancialTimePeriod = @IdFinancialTimePeriod
 	,@ProcessStatus = @ProcessStatus
 	,@DateCreated = @DateCreated
-	,@IdRepresentation = @IdRepresentation
 	,@AddrCountryIdRegion = @AddrCountryIdRegion
 	,@AddrCityIdRegion = @AddrCityIdRegion
 	,@AddrStateIdRegion = @AddrStateIdRegion

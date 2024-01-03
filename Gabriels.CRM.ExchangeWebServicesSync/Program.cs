@@ -18,7 +18,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 		#region Test Parameters - Utility Scheduled Run
 		//SyncType:10 Token:"DFD85F21-8775-4A0A-90C4-9A9980459B6D"
-		//ConnectionString:"Data Source=172.20.0.21;Initial Catalog=CRM;User Id=crm;Password=gabrielsmib;"  SyncType:20 Token:"BE675FC4-6488-4644-9E7C-05E5640795BA"
+		//ConnectionString:"Data Source=172.18.0.21;Initial Catalog=CRM;User Id=crm;Password=gabrielsmib;"  SyncType:20 Token:"BE675FC4-6488-4644-9E7C-05E5640795BA"
 		#endregion
 		#region To Encrypt password use 
 		//Encrypt:[PasswordToEncrypt]

@@ -49,7 +49,6 @@ BEGIN
 			,a.[IdFinancialTimePeriod]
 			,a.[ProcessStatus]
 			,a.[DateCreated]
-			,a.[IdRepresentation]
 		FROM dbo.[EnterListings_ManuallyEntered] a WITH (NOLOCK)
 		WHERE a.[IdListing] = @IdListing
 
@@ -61,6 +60,7 @@ BEGIN
 			,b.[Phone2]
 			,b.IdPhone1Type
 			,b.IdPhone2Type
+			,b.[IdRepresentation]
 		FROM dbo.EnterListings_ManuallyEntered_Agents b WITH (NOLOCK)
 		WHERE b.[IdListing] = @IdListing ORDER BY b.IdNo ASC
 
