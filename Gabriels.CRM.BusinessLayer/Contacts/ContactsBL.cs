@@ -1188,7 +1188,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 					// CLM-17693 - Exclude listings that are not in ES
 					var idsFromES = listingESList.Item1.Select(l => l.IdListing);
-					contact.SavedListings = contact.SavedListings.Where(l => idsFromES.Contains(l.IdListing)).ToList();
+					contact.SavedListings = contact.SavedListings.Where(l => idsFromES.Contains(l.IdListing, StringComparer.OrdinalIgnoreCase)).ToList();
 
 					foreach (var listing in listingESList.Item1)
 					{
