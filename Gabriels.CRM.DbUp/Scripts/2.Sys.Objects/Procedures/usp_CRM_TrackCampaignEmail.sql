@@ -3,7 +3,6 @@ GO
 
 SET QUOTED_IDENTIFIER ON
 GO
-
 ---exec usp_CRM_TrackCampaignEmail @ValidationGuid='08F8F2DF-D9C5-4088-BD10-4F4EBFCBF419',@Action='redirect',@Redirect='http://manning-napier.sindiffimgoiania.org.br/',@ListingId=NULL
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_TrackCampaignEmail] @ValidationGuid VARCHAR(200)
@@ -12,6 +11,15 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_TrackCampaignEmail] @ValidationGuid VAR
 	,@ListingId VARCHAR(50) = NULL
 AS
 BEGIN
+
+
+
+--create table usp_CRM_TrackCampaignEmailLog(id int identity(1,1),ValidationGuid VARCHAR(200),
+--Action VARCHAR(50) ,Redirect VARCHAR(2000),ListingId VARCHAR(50))
+
+--insert into usp_CRM_TrackCampaignEmailLog
+--select @ValidationGuid,@Action,@Redirect,@ListingId
+
 
 SET NOCOUNT ON;
 
@@ -38,6 +46,21 @@ SET NOCOUNT ON;
 					);
 		END
 
+
+				IF  EXISTS (
+				SELECT TOP 1 1
+				FROM CampaignEmailTrackClick
+				WHERE ValidationGuid = @ValidationGuid AND ClickCount > 9
+				)
+		BEGIN
+
+			RAISERROR (
+					'Link was clicked more than 10 times.'
+					,16
+					,1
+					);
+		END
+
 	---------------------------------------------------------------------------------------------
 	-- Temp Variables
 	---------------------------------------------------------------------------------------------
@@ -53,9 +76,11 @@ SET NOCOUNT ON;
 		,@UserName VARCHAR(200)
 		,@IdCampaign INT
 		,@IdContact INT
+		,@IdCampaignEmail INT
 
 	SELECT @IdContact = IdContact
 		,@IdCampaign = IdCampaign
+		,@IdCampaignEmail = IdCampaignEmail
 	FROM CampaignEmail WITH (NOLOCK)
 	WHERE ValidationGuid = @ValidationGuid
 
@@ -139,7 +164,31 @@ SET NOCOUNT ON;
 		,DateValidated = GETDATE()
 	WHERE ValidationGuid = @ValidationGuid
 		AND @ValidationStatus > ValidationStatus
-
+	
+	IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM TrackAgentWebsiteMarketingEmail
+		WHERE IdCampaignEmail = @IdCampaignEmail
+		)
+	BEGIN
+		INSERT INTO TrackAgentWebsiteMarketingEmail (
+			IdCampaignEmail
+			,IdContact
+			,IdDripEmail
+			,ProcessStatus
+			,DateCreated
+			)
+		SELECT IdCampaignEmail
+			,A.IdContact
+			,A.IdDripEmail
+			,0
+			,GETDATE()
+		FROM CampaignEmail A WITH (NOLOCK)
+		INNER JOIN Queue_DripEmail B WITH (NOLOCK) ON A.IdDripEmail = B.IdDripEmail
+		WHERE A.ValidationGuid = @ValidationGuid
+			AND B.IdEmailTemplate = 83221
+	END
+	
 	---------------------------------------------------------------------------------------------
 	-- Log Click Through Impression
 	---------------------------------------------------------------------------------------------
@@ -212,11 +261,22 @@ SET NOCOUNT ON;
 				AND A.DefaultContext = 1
 			WHERE Q.IdCampaign = @IdCampaign
 
-			SELECT @CustomTracking = 'utm_source=velocity&utm_medium=email&utm_campaign=' + ISNULL(@CampaignName, '') + '&utm_content=' + ISNULL(@UserName, '')
+
+			
+
+
+
+			SELECT @CustomTracking = 'utm_source=velocity&utm_medium=email&utm_campaign=' + dbo.[udf_UrlEncode](ISNULL(@CampaignName, '')) + '&utm_content=' + ISNULL(@UserName, '')
 		END
 	END
 
+	IF @ValidationStatus=10
+	UPDATE CampaignEmailTrackClick SET ClickCount=ClickCount+1 WHERE ValidationGuid=@ValidationGuid
+
 	SELECT @CustomTracking AS CustomTracking
+
+	----SELECT dbo.[udf_UrlEncode](@CustomTracking) AS CustomTracking
+
 END TRY
 
 	BEGIN CATCH
@@ -231,9 +291,8 @@ END TRY
 				);
 	END CATCH
 END
-
 GO
 
 GRANT EXEC
-	ON [usp_CRM_TrackCampaignEmail]
-	TO CRM
+	ON [dbo].usp_CRM_TrackCampaignEmail
+	TO [crm]
