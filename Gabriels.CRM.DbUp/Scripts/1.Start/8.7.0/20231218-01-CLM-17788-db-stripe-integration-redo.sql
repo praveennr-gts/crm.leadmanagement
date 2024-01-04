@@ -41,3 +41,14 @@ BEGIN
 	ALTER TABLE PropertyWebsiteRequest ADD SubscriptionId VARCHAR(200)
 END
 GO
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'AgentWebsite_Domain_Request'
+			AND COLUMN_NAME = 'SubscriptionId'
+		)
+BEGIN
+	ALTER TABLE AgentWebsite_Domain_Request ADD SubscriptionId VARCHAR(200)
+END
+GO

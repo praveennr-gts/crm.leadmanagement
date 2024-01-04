@@ -2317,7 +2317,7 @@ BEGIN
 		FROM @NotificationType_66
 	END
 
-	IF @IdNotificationType = 67
+	IF @IdNotificationType IN (67,69,70)
 	BEGIN
 		DECLARE @NotificationType_67 TABLE (
 			AgentName VARCHAR(500)
@@ -2365,7 +2365,7 @@ BEGIN
 			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + b.PublicAccessToken
 			,UpdatePassword = ISNULL(CANL.UpdatePasswordLink_Pre,'')+ATLTD.Token+ISNULL(UpdatePasswordLink_Post,'')
 			,a.AgentWebsiteUrl
-			,'Your Agent Website is Launched'
+			,b.Comments
 		FROM vw_AppUser_AppUserContexts a WITH (NOLOCK)
 		INNER JOIN Queue_EmailNotification b WITH (NOLOCK) ON b.IdAppuser = a.IdAppUser
 		INNER JOIN Cache_ParentAccounts cp ON a.IdAccountGroup = cp.IdAccountGroup
@@ -2409,5 +2409,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_Utility_ProcessNotificationEmail
+	ON [dbo].[usp_Utility_ProcessNotificationEmail]
 	TO [crm]
