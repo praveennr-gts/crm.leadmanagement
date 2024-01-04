@@ -132,6 +132,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			CreateMap<ColorCollectionInfo, ColorCollection>();
 			CreateMap<ColorHeaderStyleInfo, ColorHeaderStyle>();
 			CreateMap<ColorPresetInfo, ColorPreset>();
-		}
+
+            CreateMap<DomainInfo, Domain>();
+        }
 	}
 }

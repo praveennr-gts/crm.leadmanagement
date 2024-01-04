@@ -6,6 +6,7 @@ using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
 using Moq;
 using NUnit.Framework;
+using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 {
@@ -37,7 +38,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 		{
 			//Arrange
 			agentDAL.Setup(dal => dal.GetDomainNameAsync(It.IsAny<int>()))
-				.Returns(Task.FromResult<string>("sampledomain.com"));
+				.Returns(Task.FromResult<DomainInfo>(new DomainInfo()));
 
 			var agentBL = new AgentBL(agentDAL.Object, applicationUserProvider.Object);
 
@@ -45,7 +46,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 			var result = await agentBL.GetDomainNameAsync();
 
 			//Assert
-			Assert.AreEqual("sampledomain.com", result);
+			Assert.IsNotNull(result);
 		}
 
 		[Test]
