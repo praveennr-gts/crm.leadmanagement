@@ -43,11 +43,15 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 						{
 							await HandleStripeSubscriptionCanceled(stripeSubscription);
 						}
-                        else if (stripeSubscription != null && stripeSubscription.Status == "paid")
+                        // https://stripe.com/docs/billing/subscriptions/overview#successful-payments
+						// Successful payments:
+						// When your customer successfully pays the invoice, the subscription updates to active and the invoice to paid.
+						// At this point, you can provision access to your product.
+                        else if (stripeSubscription != null && stripeSubscription.Status == "active")
                         {
                             await ConfigurationBL.UpdateSubscriptionEndDateAsync(
                             stripeSubscription.Id,
-                            stripeSubscription.Status,
+                            "paid",
                             stripeSubscription.CurrentPeriodEnd);
                         }
 

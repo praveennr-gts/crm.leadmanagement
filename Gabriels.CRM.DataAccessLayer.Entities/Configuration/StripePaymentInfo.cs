@@ -19,5 +19,7 @@
 		public string StripeProductId { get; set; }
 
         public long TrialPeriodDays { get; set; }
+
+        public string StripePriceId { get; set; }
     }
 }

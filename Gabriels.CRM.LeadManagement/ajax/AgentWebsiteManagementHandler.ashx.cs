@@ -214,7 +214,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						var subscriptionEndDate = await GetSubscriptionEndDate(isSubscription, stripeSession);
 
 						// session.PaymentIntent.Status - is null for subscription
-						await ConfigurationBL.UpdatePaymentLogEntryAsync(sessionId,
+						await ConfigurationBL.UpdatePaymentLogEntryAsync(
 							stripeSession.PaymentIntent?.Invoice?.Id, // is null for subscription
 							stripeSession.PaymentIntent?.Invoice?.Status, //is null for subscription
 							stripeSession.SubscriptionId,

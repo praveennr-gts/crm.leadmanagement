@@ -258,7 +258,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string agentTitle = null, string agentLogo = null, string bio = null, string address1 = null, string address2 = null,
 			string country = null, string state = null, string city = null, string neighborhood = null, string zip = null,
 			string secondaryEmail = null, IList<ProfileVideo> videos = null, IList<ServiceArea> serviceAreas = null, IList<Testimonial> testimonials = null, 
-			IList<Press> press = null, string youtubeUrl = null, string vimeoUrl = null, string pinterestUrl = null, int? utcOffsetMinutes = null, bool isMainUpdate = false)
+			IList<Press> press = null, string youtubeUrl = null, string vimeoUrl = null, string pinterestUrl = null, int? utcOffsetMinutes = null, bool isMainUpdate = false,
+			string stripeCustomerId = null, string stripeDefaultPaymentMethodId = null)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();			
 
@@ -285,7 +286,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				neighborhood: neighborhood, zip: zip, secondaryEmail: secondaryEmail, videosInfo: videosInfo,
 				serviceAreasInfo: serviceAreasInfo, testimonialsInfo: testimonialsInfo, pressInfo: pressInfo, 
 				youtubeUrl: youtubeUrl,	vimeoUrl: vimeoUrl, pinterestUrl: pinterestUrl, utcOffsetMinutes: utcOffsetMinutes,
-				idWebsite: await _websiteSettingsDAL.GetIdWebsiteByDomainAsync(), isMainUpdate: isMainUpdate) > 0;
+				idWebsite: await _websiteSettingsDAL.GetIdWebsiteByDomainAsync(), isMainUpdate: isMainUpdate,
+				stripeCustomerId: stripeCustomerId, stripeDefaultPaymentMethodId: stripeDefaultPaymentMethodId) > 0;
 
 			if (!string.IsNullOrWhiteSpace(primaryEmail) && user.AppUserName != primaryEmail &&
 				user.Configuration.Current.ContainsKey("enableSesVerification") &&

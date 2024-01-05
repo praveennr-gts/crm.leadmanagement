@@ -53,7 +53,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string country = null, string state = null, string city = null, string neighborhood = null, string zip = null,
 			string secondaryEmail = null, IList<ProfileVideo> videos = null, IList<ServiceArea> serviceAreas = null, 
 			IList<Testimonial> testimonials = null, IList<Press> press = null, string youtubeUrl = null,
-			string vimeoUrl = null, string pinterestUrl = null, int? utcOffsetMinutes = null, bool isMainUpdate = false);
+			string vimeoUrl = null, string pinterestUrl = null, int? utcOffsetMinutes = null, bool isMainUpdate = false,
+			string stripeCustomerId = null, string stripeDefaultPaymentMethodId = null);
 
 		Task<bool> UpdateExchangeSyncInfoAsync(ApplicationUser currentUser, OAuthSyncResponse obj, bool exchangeAutoSyncEnabled);
 
