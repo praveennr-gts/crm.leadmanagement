@@ -40,5 +40,10 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		Task<bool> SaveAllCustomPagesAsync(int idAppUser, List<CustomPage> customPages);
 
 		Task<bool> RemoveCustomPageAsync(int idAppUser, int pageId);
+
+
+		Task<IEnumerable<VendorPage>> GetVendorPagesAsync(int idAppUser, int? idSource = null);
+
+		Task<IEnumerable<VendorPageSource>> GetLibrarySourcesAsync(int idAppUser);
 	}
 }

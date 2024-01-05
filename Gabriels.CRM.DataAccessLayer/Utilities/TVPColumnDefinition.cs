@@ -289,7 +289,8 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(CustomPageInfo.Text),
 			nameof(CustomPageInfo.Enabled),
 			nameof(CustomPageInfo.Id),
-			nameof(CustomPageInfo.LastUpdated)
+			nameof(CustomPageInfo.LastUpdated),
+			nameof(CustomPageInfo.PreviewUrl)
 		};
 
 		public static List<string> EnterListingsAgents { get; } = new List<string>
@@ -301,8 +302,9 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(EnterListingsAgentInfo.Phone2),
 			nameof(EnterListingsAgentInfo.IdPhone1Type),
 			nameof(EnterListingsAgentInfo.IdPhone2Type),
-			nameof(EnterListingsAgentInfo.Email)			
-		};
+			nameof(EnterListingsAgentInfo.Email),
+            nameof(EnterListingsAgentInfo.IdRepresentation)
+        };
 
 		public static List<string> EnterListingsOpenHouses { get; } = new List<string>
 		{

@@ -46,9 +46,9 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				IdAppUser = idAppUser,
 				IdCollection = idCollection,
 			});
-
-		public async Task<string> GetColorPresetsAsync(int idAppUser, int? idCollection, int? idHeaderStyle, bool? isTopPick = null)
-			=> await QueryFirstOrDefaultAsync<string>("usp_CRM_AgentWebsiteStyle_GetPresetsByIdAppUser", new
+		
+		public async Task<IEnumerable<ColorPresetInfo>> GetColorPresetsAsync(int idAppUser, int? idCollection, int? idHeaderStyle, bool? isTopPick = null)
+			=> await QueryAsync<ColorPresetInfo>("usp_CRM_AgentWebsiteStyle_GetPresetsByIdAppUser", new
 			{
 				IdAppUser = idAppUser,
 				IdCollection = idCollection,

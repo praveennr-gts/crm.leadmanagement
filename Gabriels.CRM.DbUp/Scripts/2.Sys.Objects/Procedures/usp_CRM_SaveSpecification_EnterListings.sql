@@ -47,7 +47,6 @@ ALTER PROCEDURE [dbo].[usp_CRM_SaveSpecification_EnterListings] @IdAccountGroup 
 	,@IdFinancialTimePeriod INT = NULL
 	,@ProcessStatus INT = 2
 	,@DateCreated DATETIME = NULL
-	,@IdRepresentation [int]
 	,@AddrCountryIdRegion VARCHAR(300) = NULL
 	,@AddrCityIdRegion VARCHAR(300) = NULL
 	,@AddrStateIdRegion VARCHAR(300) = NULL
@@ -63,13 +62,15 @@ BEGIN
 	DECLARE @IsExists BIT = 0
 		,@NewIdListing NVARCHAR(300)
 		,@ClientIdWebsite INT
+		,@IdWebsite INT
 
 	IF ISNULL(@DateCreated, '') = ''
 	BEGIN
 		SET @DateCreated = GETDATE()
 	END
 
-	SELECT @ClientIdWebsite = ClientIdWebsite
+	SELECT @ClientIdWebsite = ClientIdWebsite,
+			@IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
@@ -94,14 +95,21 @@ BEGIN
 		SET @IsExists = 1
 	END
 
-	IF (@IdListingStatus = 1)
-	BEGIN
-		SET @ProcessStatus = 0
-	END
-	ELSE
-	BEGIN
-		SET @ProcessStatus = 2
-	END
+	IF (
+		(@IdListingStatus = 1)
+		OR (@IdListingStatus = 4)
+		OR (
+			@IdWebsite = 756
+			AND @IdListingStatus = 3
+			)
+		)
+		BEGIN
+			SET @ProcessStatus = 0
+		END
+		ELSE
+		BEGIN
+			SET @ProcessStatus = 2
+		END
 
 	BEGIN TRAN
 
@@ -149,7 +157,6 @@ BEGIN
 				,[IdFinancialTimePeriod]
 				,[ProcessStatus]
 				,[DateCreated]
-				,[IdRepresentation]
 				,[IdAppuserContext]
 				)
 			SELECT @IdAccountGroup
@@ -192,7 +199,6 @@ BEGIN
 				,ISNULL(@IdFinancialTimePeriod, '')
 				,ISNULL(@ProcessStatus, '')
 				,ISNULL(@DateCreated, '')
-				,ISNULL(@IdRepresentation, '')
 				,@IdAppUserContext
 
 			INSERT INTO EnterListings_LocationIdRegion (
@@ -242,6 +248,7 @@ BEGIN
 					,[IdPhone1Type]
 					,[IdPhone2Type]
 					,[Email]
+					,[IdRepresentation]
 					)
 				SELECT ISNULL(@IdListing, '')
 					,ISNULL([IdAgent], '')
@@ -251,6 +258,7 @@ BEGIN
 					,ISNULL([IdPhone1Type], '')
 					,ISNULL([IdPhone2Type], '')
 					,ISNULL([Email], '')
+					,ISNULL([IdRepresentation], '')
 				FROM @EnterListingsAgents
 
 				IF NOT EXISTS (
@@ -356,7 +364,6 @@ BEGIN
 				,[SchoolHigh] = ISNULL(@SchoolHigh, SchoolHigh)
 				,[SchoolMiddle] = ISNULL(@SchoolMiddle, SchoolMiddle)
 				,[IdFinancialTimePeriod] = ISNULL(@IdFinancialTimePeriod, IdFinancialTimePeriod)
-				,[IdRepresentation] = ISNULL(@IdRepresentation, IdRepresentation)
 				,[ProcessStatus] = ISNULL(@ProcessStatus, ProcessStatus)
 			WHERE [IdListing] = @IdListing
 				AND [IdAccountGroup] = @IdAccountGroup
@@ -465,6 +472,7 @@ BEGIN
 						,[IdPhone1Type]
 						,[IdPhone2Type]
 						,[Email]
+						,[IdRepresentation]
 						)
 					SELECT ISNULL(@IdListing, '')
 						,ISNULL([IdAgent], '')
@@ -474,6 +482,7 @@ BEGIN
 						,ISNULL([IdPhone1Type], '')
 						,ISNULL([IdPhone2Type], '')
 						,ISNULL([Email], '')
+						,ISNULL([IdRepresentation], '')
 					FROM @EnterListingsAgents
 				END
 				ELSE
@@ -487,6 +496,7 @@ BEGIN
 						,[IdPhone1Type]
 						,[IdPhone2Type]
 						,[Email]
+						,[IdRepresentation]
 						)
 					SELECT ISNULL(@IdListing, '')
 						,ISNULL([IdAgent], '')
@@ -496,6 +506,7 @@ BEGIN
 						,ISNULL([IdPhone1Type], '')
 						,ISNULL([IdPhone2Type], '')
 						,ISNULL([Email], '')
+						,ISNULL([IdRepresentation], '')
 					FROM @EnterListingsAgents
 				END
 

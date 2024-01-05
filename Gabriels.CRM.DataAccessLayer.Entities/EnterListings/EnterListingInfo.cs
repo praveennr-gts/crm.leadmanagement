@@ -50,15 +50,12 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.EnterListings
         public List<EnterListingsOpenHouseInfo> EnterListingsOpenHouses { get; set; }
         public string IdAmenities { get; set; }
         public IEnumerable<TypeMultimediaInfo> EnterListingsMultimedia { get; set; }
-        public int IdLanguage { get; set; }
-        public int IdRepresentation { get; set; }
+        public int IdLanguage { get; set; }        
         public string AddrCountryIdRegion { get; set; }
         public string AddrCityIdRegion { get; set; }
         public string AddrStateIdRegion { get; set; }
         public string AddrZipIdRegion { get; set; }
         public string AddrNeighborhoodIdRegion { get; set; }
-        public string PropertyTypeName { get; set; }
-        public string ListingStatusName { get; set; }
         public string SellerName { get; set; }
     }
 }

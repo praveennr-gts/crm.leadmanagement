@@ -12,7 +12,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 
 		Task<IEnumerable<ColorCollectionInfo>> GetColorCollectionsAsync(int idAppUser, int? idCollection = null);
 
-		Task<string> GetColorPresetsAsync(int idAppUser, int? idCollection = null, int? idHeaderStyle = null, bool? isTopPick = null);
+		Task<IEnumerable<ColorPresetInfo>> GetColorPresetsAsync(int idAppUser, int? idCollection = null, int? idHeaderStyle = null, bool? isTopPick = null);
 
 		Task<string> GetColorSetAsync(int idAppUser);
 

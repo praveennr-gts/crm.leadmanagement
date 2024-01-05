@@ -154,5 +154,18 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		public async Task<bool> RemoveCustomPageAsync(int idAppUser, int pageId)
 			=> await _navigationManagementDAL.RemoveCustomPageAsync(idAppUser, pageId) > 0;
+
+
+		public async Task<IEnumerable<VendorPage>> GetVendorPagesAsync(int idAppUser, int? idSource = null)
+		{
+			var result = await _navigationManagementDAL.GetVendorPagesAsync(idAppUser, idSource);
+			return Mapper.Map<IEnumerable<VendorPage>>(result);
+		}
+
+		public async Task<IEnumerable<VendorPageSource>> GetLibrarySourcesAsync(int idAppUser)
+		{
+			var result = await _navigationManagementDAL.GetLibrarySourcesAsync(idAppUser);
+			return Mapper.Map<IEnumerable<VendorPageSource>>(result);
+		}
 	}
 }

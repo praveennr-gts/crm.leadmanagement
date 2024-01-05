@@ -31,6 +31,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string SaveAllCustomPages = "saveAllCustomPages";
 		private const string RemoveCustomPage = "removeCustomPage";
 
+		private const string GetCustomPageLibrarySources = "getCustomPageLibrarySources";
+
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
 		public INavigationManagementBL NavigationManagementBL { get; set; }
@@ -453,16 +455,36 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case GetCustomPage:
 				{
 					var pageId = ActionParameters.GetIntOrNull("pageId");
-					var customPages = (await NavigationManagementBL
-						.GetCustomPageAsync(user.IdAppUser, pageId)).ToList();
+					var customPages = (await NavigationManagementBL.GetCustomPageAsync(user.IdAppUser, pageId))
+						.ToList();
+
+					var vendorPages = (await NavigationManagementBL.GetVendorPagesAsync(user.IdAppUser)).ToList();
 
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = customPages,
+						Data = new
+						{
+							CustomPages = customPages,
+							VendorPages = vendorPages
+						},
 						Message = customPages.Any()
 							? string.Empty
 							: "The custom pages retrieval was empty. If this was not expected, please try again or contact support."
+					};
+				}
+
+				case GetCustomPageLibrarySources:
+				{
+					var librarySources = (await NavigationManagementBL.GetLibrarySourcesAsync(user.IdAppUser)).ToList();
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = librarySources,
+						Message = librarySources.Any()
+							? string.Empty
+							: "The library source retrieval was empty. If this was not expected, please try again or contact support."
 					};
 				}
 
