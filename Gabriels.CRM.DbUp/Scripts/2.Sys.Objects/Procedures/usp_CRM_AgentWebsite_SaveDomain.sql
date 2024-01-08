@@ -11,7 +11,7 @@ ALTER PROCEDURE [dbo].[usp_CRM_AgentWebsite_SaveDomain] @IdAppUser INT
 	,@DomainName VARCHAR(500) = NULL
 	,@SSLCertificate BIT = 0
 	,@IsYourDomain BIT = 0
-	,@StripeSessionId VARCHAR(100) = NULL
+	,@SubscriptionId VARCHAR(100) = NULL
 AS
 BEGIN
 	DECLARE @IdAppUserContext INT
@@ -30,14 +30,14 @@ BEGIN
 		,DomainName
 		,SSLCertificate
 		,IsYourDomain
-		,StripeSessionId
+		,SubscriptionId
 		,ProcessStatus
 		)
 	SELECT @IdAppUser
 		,@DomainName
 		,@SSLCertificate
 		,@IsYourDomain
-		,@StripeSessionId
+		,@SubscriptionId
 		,0
 
 	SET @IdRequest = SCOPE_IDENTITY()
@@ -80,6 +80,7 @@ BEGIN
 	SET @NotifiData = REPLACE(REPLACE(@NotifiData, '[', ''), ']', '')
 
 	IF @IsYourDomain = 0
+		AND ISNULL(@DomainName, '') <> ''
 	BEGIN
 		EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = 70
 			,@Comments = 'Your Purchase Was Successful'
@@ -88,6 +89,7 @@ BEGIN
 	END
 
 	IF @IsYourDomain = 1
+		AND ISNULL(@DomainName, '') <> ''
 	BEGIN
 		EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = 69
 			,@Comments = 'Update Your DNS for Your Custom Domain'
