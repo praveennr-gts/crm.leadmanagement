@@ -266,8 +266,8 @@ namespace Gabriels.CRM.DataAccessLayer.SupportService
 		/// </summary>
 		/// <param name="idAppUser"></param>
 		/// <returns></returns>
-		public async Task<IEnumerable<KeyValuePair<int, string>>> GetSupportMembersAsync(int idAppUser)
-			=> await QueryAsync<KeyValuePair<int, string>>("usp_CRM_SupportService_GetSupportTeamMembers ", new
+		public async Task<IEnumerable<SupportTeamMemberInfo>> GetSupportMembersAsync(int idAppUser)
+			=> await QueryAsync<SupportTeamMemberInfo>("usp_CRM_SupportService_GetSupportTeamMembers ", new
 			{
 				IdAppUser = idAppUser,
 			});

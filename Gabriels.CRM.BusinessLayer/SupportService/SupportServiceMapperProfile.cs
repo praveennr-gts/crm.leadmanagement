@@ -117,6 +117,10 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 				.ForMember(dst => dst.Token, map => map.MapFrom(src => src.Token));
 			CreateMap<SearchTicketDataInfo, SearchTicketData>()
 				.ForMember(dst => dst.IdTicket, map => map.MapFrom(src => src.IdTicket));
+
+			CreateMap<SupportTeamMemberInfo, SupportTeamMember>()
+				.ForMember(dst => dst.IdAppUser, map => map.MapFrom(src => src.IdAppUser))
+				.ForMember(dst => dst.Username, map => map.MapFrom(src => src.Username));
 		}
 	}
 }
