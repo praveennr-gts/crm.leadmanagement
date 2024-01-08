@@ -2127,7 +2127,7 @@ BEGIN
 		INNER JOIN Queue_EmailNotification b WITH (NOLOCK) ON b.IdAppuser = a.IdAppUser	
 		INNER JOIN Cache_ParentAccounts ca ON a.IdAccountGroup = ca.IdAccountGroup
 			AND a.IdAccount = ca.IdAccount
-		INNER JOIN Payments_Logs P WITH (NOLOCK) ON P.IdAppUser=b.IdAppUser AND P.PaymentStatus='paid' AND P.StripeSessionId = b.Comments
+		INNER JOIN Payments_Logs P WITH (NOLOCK) ON P.IdAppUser=b.IdAppUser AND P.PaymentStatus='paid' AND P.SubscriptionId = b.Comments
 		INNER JOIN Configuration_PaymentTypes CP ON CP.IdPaymentType=P.IdPaymentType
 		INNER JOIN Configuration_Feature c ON a.IdAccountGroup = c.IdAccountGroup
 			AND (
