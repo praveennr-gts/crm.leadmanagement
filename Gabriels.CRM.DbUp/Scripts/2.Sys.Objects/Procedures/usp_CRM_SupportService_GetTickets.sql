@@ -17,6 +17,14 @@ ALTER PROCEDURE [dbo].[usp_CRM_SupportService_GetTickets] @IdAppUser INT
 AS
 BEGIN
 	DECLARE @RecordType INT
+	,@End INT = 0
+
+	IF @Start > 0
+	BEGIN
+		SET @Count = @Count - 1	
+	END
+
+	SET @End = @Start + @Count
 
 	SELECT @RecordType = RecordType
 	FROM vw_AppUser_AppUserContexts WITH (NOLOCK)
@@ -112,10 +120,10 @@ BEGIN
 	SELECT *
 	FROM #Tickets
 	WHERE OrderNo BETWEEN @Start
-			AND @Count
+			AND @End
 END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_SupportService_GetTickets
+	ON [dbo].[usp_CRM_SupportService_GetTickets]
 	TO [crm]
