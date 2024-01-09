@@ -22,6 +22,7 @@ BEGIN
 	IF @Start > 0
 	BEGIN
 		SET @Count = @Count - 1	
+		SET @Start = @Start + 1
 	END
 
 	SET @End = @Start + @Count
