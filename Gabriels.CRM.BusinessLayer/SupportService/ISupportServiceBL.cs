@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.SupportService;
 using Gabriels.CRM.BusinessLayer.Entities.SupportService.TicketData;
+using Gabriels.CRM.DataAccessLayer.Entities.SupportService;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -38,6 +39,6 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 		Task<bool> AddTicketCommentAsync(int idAppUser, int idTicket, string comment,
 			string attachedName, string attachedUrl);
 
-		Task<IEnumerable<KeyValuePair<int, string>>> GetSupportMembersAsync(int idAppUser);
+		Task<IEnumerable<SupportTeamMember>> GetSupportMembersAsync(int idAppUser);
 	}
 }
