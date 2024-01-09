@@ -93,13 +93,13 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 
 		Task<StripePaymentInfo> GetConfigurationPaymentTypeByProductIdAsync(string productId);
 
-		Task<int> AddPaymentLogEntryAsync(int idAppUser, int idPaymentType, string idListing, string stripeSessionId);
+		Task<int> AddPaymentLogEntryAsync(int idAppUser, int idPaymentType, string idListing, string subscriptionId);
 
 		Task<PaymentLogInfo> GetPaymentLogEntryAsync(string stripeSessionId);
 
 		Task<PaymentLogInfo> GetSubscriptionByIdAsync(string subscriptionId);
 
-		Task<int> UpdatePaymentLogEntryAsync(string stripeSessionId, string invoiceId, string invoiceStatus,
+		Task<int> UpdatePaymentLogEntryAsync(string invoiceId, string invoiceStatus,
 			string subscriptionId, string paymentStatus, string paymentIntentStatus, DateTime? subscriptionEndDate);
 
 		Task<int> UpdateSubscriptionEndDateAsync(string subscriptionId, string paymentStatus, DateTime subscriptionEndDate);

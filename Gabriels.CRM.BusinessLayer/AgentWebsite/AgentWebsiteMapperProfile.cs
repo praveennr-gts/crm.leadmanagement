@@ -137,8 +137,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			CreateMap<ColorHeaderStyleInfo, ColorHeaderStyle>();
 			CreateMap<ColorPresetInfo, ColorPreset>();
 
-
-
 			CreateMap<VendorPage, VendorPageInfo>()
 				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.Id))
 				.ForMember(dst => dst.Title, map => map.MapFrom(src =>
@@ -164,6 +162,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				.ForMember(dst => dst.Source, map => map.MapFrom(src =>
 					!string.IsNullOrWhiteSpace(src.Source) ? src.Source.Trim() : string.Empty));
 			CreateMap<VendorPageSourceInfo, VendorPageSource>();
-		}
+
+            CreateMap<DomainInfo, Domain>();
+        }
 	}
 }

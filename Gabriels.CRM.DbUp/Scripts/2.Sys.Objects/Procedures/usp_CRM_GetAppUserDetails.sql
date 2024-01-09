@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetAppUserDetails] --@IdAppUser=9280  
+CREATE
+	OR
+
+ALTER PROCEDURE [usp_CRM_GetAppUserDetails] --@IdAppUser=9280  
 	@IdAppUser INT
 AS
 BEGIN
@@ -33,6 +36,8 @@ BEGIN
 		,@TimeFormat NVARCHAR(50)
 		,@LowResolutionLimit INT
 		,@PortNo INT
+		,@StripeCustomerId VARCHAR(200) = NULL
+		,@StripeDefaultPaymentMethodId VARCHAR(200) = NULL
 
 	SELECT @IdAppUserContext = IdAppUserContext
 	FROM AppUser_Contexts
@@ -42,6 +47,8 @@ BEGIN
 	SELECT @IsDataLinkCompleted = ISNULL(IsDataLinkCompleted, 0)
 		,@DoNotResendVerificationEmail = ISNULL(DoNotResendVerificationEmail, 0)
 		,@DoNotShowPrimaryServiceAreaModel = ISNULL(DoNotShowPrimaryServiceAreaModel, 0)
+		,@StripeCustomerId = StripeCustomerId
+		,@StripeDefaultPaymentMethodId = StripeDefaultPaymentMethodId
 	FROM AppUser
 	WHERE IdAppUser = @IdAppUser
 
@@ -268,6 +275,8 @@ BEGIN
 		,PrimaryPhoneType = a.PrimaryPhoneType
 		,SecondaryPhoneType = a.SecondaryPhoneType
 		,PortNumber = @PortNo
+		,StripeCustomerId = @StripeCustomerId
+		,StripeDefaultPaymentMethodId = @StripeDefaultPaymentMethodId
 	FROM UserIdentification
 	INNER JOIN dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
 		AND ActiveContext = 1
@@ -339,6 +348,7 @@ BEGIN
 	WHERE IdAppuser = @IdAppUser
 END
 GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_GetAppUserDetails
 	TO [crm]

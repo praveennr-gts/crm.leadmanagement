@@ -1,10 +1,11 @@
-﻿using System.Threading.Tasks;
+﻿using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
 	public interface IAgentBL
 	{
-		Task<string> GetDomainNameAsync();
+		Task<Domain> GetDomainNameAsync();
 
 		Task<bool> SetDomainNameAsync(string domainName, string stripeSessionId, bool sslCertificateEnabled, bool isOwnDomain);
 	}

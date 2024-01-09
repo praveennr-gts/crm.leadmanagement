@@ -7,10 +7,10 @@ GO
 CREATE
 	OR
 
-ALTER PROCEDURE [dbo].[usp_CRM_UpdatePaymentLog] @StripeSessionId VARCHAR(100)
-	,@InvoiceId VARCHAR(100) = NULL
+ALTER PROCEDURE [dbo].[usp_CRM_UpdatePaymentLog]
+	@InvoiceId VARCHAR(100) = NULL
 	,@InvoiceStatus VARCHAR(100) = NULL
-	,@SubscriptionId VARCHAR(100) = NULL
+	,@SubscriptionId VARCHAR(100)
 	,@PaymentStatus VARCHAR(100) = NULL
 	,@AdditionalInfo VARCHAR(500) = NULL
 	,@SubscriptionEndDate DATETIME = NULL
@@ -28,34 +28,14 @@ BEGIN
 	UPDATE p
 	SET p.InvoiceId = ISNULL(@InvoiceId, p.InvoiceId)
 		,p.InvoiceStatus = ISNULL(@InvoiceStatus, p.InvoiceStatus)
-		,p.SubscriptionId = CASE 
-			WHEN PaymentType IN (
-					'MonthlyAgentWebsite'
-					,'FullVelocity'
-					,'MonthlyPropertyWebsite'
-					,'AnnualPropertyWebsite'
-					,'AnnualAgentWebsite'
-					)
-				THEN ISNULL(@SubscriptionId, p.SubscriptionId)
-			ELSE NULL
-			END
+		,p.SubscriptionId = ISNULL(@SubscriptionId, p.SubscriptionId)
 		,p.PaymentStatus = ISNULL(@PaymentStatus, p.PaymentStatus)
 		,p.AdditionalInfo = ISNULL(@AdditionalInfo, p.AdditionalInfo)
 		,p.DateUpdated = GETDATE()
-		,p.SubscriptionEndDate = CASE 
-			WHEN PaymentType IN (
-					'MonthlyAgentWebsite'
-					,'FullVelocity'
-					,'MonthlyPropertyWebsite'
-					,'AnnualPropertyWebsite'
-					,'AnnualAgentWebsite'
-					)
-				THEN ISNULL(@SubscriptionEndDate, p.SubscriptionEndDate)
-			ELSE NULL
-			END
+		,p.SubscriptionEndDate = ISNULL(@SubscriptionEndDate, p.SubscriptionEndDate)
 	FROM Payments_Logs p
 	INNER JOIN Configuration_PaymentTypes c ON c.IdPaymentType = p.IdPaymentType
-	WHERE p.StripeSessionId = @StripeSessionId
+	WHERE p.SubscriptionId = @SubscriptionId
 
 	IF @PaymentStatus = 'paid'
 	BEGIN
@@ -71,16 +51,11 @@ BEGIN
 			AND C.IdAccount = D.IdAccount
 		LEFT JOIN Configuration_Website_PaymentTypes E WITH (NOLOCK) ON E.IdWebsite = D.IdWebsite
 			AND E.IdPaymentType = A.IdPaymentType
-		WHERE StripeSessionId = @StripeSessionId
-			AND B.PaymentType NOT IN (
-				'AgentWebsiteCustomDomain'
-				,'SSLCertificate'
-				,'PropertyWebsiteCustomDomain'
-				)
+		WHERE SubscriptionId = @SubscriptionId
 
 		UPDATE PropertyWebsiteRequest
 		SET ProcessStatus = 0
-		WHERE StripeSessionId = @StripeSessionId
+		WHERE SubscriptionId = @SubscriptionId
 			AND ProcessStatus = - 2
 
 		UPDATE Listing_PropertyWebsite
@@ -90,7 +65,7 @@ BEGIN
 
 		UPDATE Payments_Logs
 		SET SubscriptionEndDate = DATEADD(YY, 1, Datecreated)
-		WHERE StripeSessionId = @StripeSessionId
+		WHERE SubscriptionId = @SubscriptionId
 			AND ISNULL(SubscriptionEndDate, '') = ''
 			AND IdPaymentType IN (
 				7
@@ -199,7 +174,7 @@ BEGIN
 			WHERE [Description] = 'Velocity CRM Welcome'
 
 			EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdNotificationType
-				,@Comments = @StripeSessionId
+				,@Comments = @SubscriptionId
 				,@IdAppUserContext = @IdAppUserContext
 				,@NotificationData = 'Velocity CRM WelCome'
 		END

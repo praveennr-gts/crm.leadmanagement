@@ -67,6 +67,7 @@ BEGIN
 		,DateUpdated
 	FROM SupportService_Ticket_Comments WITH (NOLOCK)
 	WHERE IdTicket = @IdTicket
+	ORDER BY DateUpdated ASC
 END
 GO
 

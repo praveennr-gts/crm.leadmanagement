@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROC dbo.usp_Report_GetAgentStatus @IdAccountgroup INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_Report_GetAgentStatus] @IdAccountgroup INT
 	,@IdAccount INT
 	,@IdAppUserContext INT
 	,@StartDate DATETIME = NULL
@@ -50,7 +53,7 @@ BEGIN
 					SELECT TOP 1 CONVERT(DATE, B.DateCreated)
 					FROM Payments_Logs B WITH (NOLOCK)
 					INNER JOIN PropertyWebsiteRequest P WITH (NOLOCK) ON P.IdAppUser = B.IdAppUser
-						AND P.StripeSessionId = B.StripeSessionId
+						AND P.SubscriptionId = B.SubscriptionId
 					WHERE B.IdAppUser = a.IdAppUser
 						AND PaymentStatus = 'paid'
 						AND B.IdPaymentType = 3
@@ -63,7 +66,7 @@ BEGIN
 								INNER JOIN Listing_PropertyWebsite B WITH (NOLOCK) ON M.Idpropertywebsite = B.Idpropertywebsite
 									AND B.ProcessStatus = 1
 								INNER JOIN Payments_Logs L WITH (NOLOCK) ON L.IDAPPUSER = M.IDAPPUSER
-									AND L.StripeSessionId = M.StripeSessionId
+									AND L.SubscriptionId = M.SubscriptionId
 								WHERE M.IDAPPUSER = a.IdAppUser
 									AND PaymentStatus = 'paid'
 									AND L.IdPaymentType = 3
@@ -74,7 +77,7 @@ BEGIN
 					SELECT COUNT(DISTINCT IdPropertyWebsite)
 					FROM PropertyWebsiteRequest C WITH (NOLOCK)
 					WHERE C.IdAppUser = a.IdAppUser
-						AND ISNULL(C.StripeSessionId, '') <> ''
+						AND ISNULL(C.SubscriptionId, '') <> ''
 						AND C.ProcessStatus = 1
 					) 'No of Property Websites'
 				,'' AS 'Agent Website'
@@ -153,5 +156,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_Report_GetAgentStatus]
+	ON [dbo].usp_Report_GetAgentStatus
 	TO [crm]

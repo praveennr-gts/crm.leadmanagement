@@ -550,7 +550,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
 					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
 					It.IsAny<string>(), It.IsAny<List<ProfileVideoInfo>>(), It.IsAny<List<ServiceAreaInfo>>(), It.IsAny<List<TestimonialInfo>>(),
-					It.IsAny<List<PressInfo>>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<bool>()))
+					It.IsAny<List<PressInfo>>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<bool>(),
+					It.IsAny<string>(), It.IsAny<string>()))
 				.Returns(Task.FromResult(1));
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object,
@@ -589,7 +590,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
                     It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
                     It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
                     It.IsAny<string>(), It.IsAny<List<ProfileVideoInfo>>(), It.IsAny<List<ServiceAreaInfo>>(), It.IsAny<List<TestimonialInfo>>(),
-                    It.IsAny<List<PressInfo>>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<bool>()))
+                    It.IsAny<List<PressInfo>>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<bool>(),
+					It.IsAny<string>(), It.IsAny<string>()))
                 .Returns(Task.FromResult(1));
 
             var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, userBL.Object);
@@ -628,7 +630,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
                     It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
                     It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
                     It.IsAny<string>(), It.IsAny<List<ProfileVideoInfo>>(), It.IsAny<List<ServiceAreaInfo>>(), It.IsAny<List<TestimonialInfo>>(),
-                    It.IsAny<List<PressInfo>>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<bool>()))
+                    It.IsAny<List<PressInfo>>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<bool>(),
+					It.IsAny<string>(), It.IsAny<string>()))
                 .Returns(Task.FromResult(1));
 
             var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, userBL.Object);

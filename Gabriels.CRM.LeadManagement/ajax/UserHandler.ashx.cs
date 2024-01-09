@@ -1303,7 +1303,7 @@ namespace LeadManagement.ajax
 						{
 							Status = true,
 							Data = await AgentBL.GetDomainNameAsync()
-						};
+                        };
 				}
 
 				case SetAgentWebsiteDomainName:
@@ -1312,7 +1312,7 @@ namespace LeadManagement.ajax
 					{
 						Status = await AgentBL.SetDomainNameAsync(
 							ActionParameters.GetString("DomainName"),
-							ActionParameters.GetString("StripeSessionId"),
+							ActionParameters.GetString("SubscriptionId"),
 							ActionParameters.GetBoolOrNull("SSLCertificateEnabled") ?? false,
 							ActionParameters.GetBoolOrNull("IsOwnDomain") ?? true
 						)

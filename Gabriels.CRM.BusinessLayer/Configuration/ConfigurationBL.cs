@@ -481,9 +481,9 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return Mapper.Map<StripePayment>(result);
 		}
 		
-		public async Task<int> AddPaymentLogEntryAsync(int idAppUser, int idPaymentType, string idListing, string stripeSessionId)
+		public async Task<int> AddPaymentLogEntryAsync(int idAppUser, int idPaymentType, string idListing, string subscriptionId)
 		{
-			return await _configurationDAL.AddPaymentLogEntryAsync(idAppUser, idPaymentType, idListing, stripeSessionId);
+			return await _configurationDAL.AddPaymentLogEntryAsync(idAppUser, idPaymentType, idListing, subscriptionId);
 		}
 
 		public async Task<PaymentLog> GetPaymentLogEntryAsync(string stripeSessionId)
@@ -498,11 +498,11 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return Mapper.Map<PaymentLog>(result);
 		}
 
-		public async Task<int> UpdatePaymentLogEntryAsync(string stripeSessionId, string invoiceId,
+		public async Task<int> UpdatePaymentLogEntryAsync(string invoiceId,
 			string invoiceStatus, string subscriptionId, string paymentStatus, string paymentIntentStatus,
 			DateTime? subscriptionEndDate)
 		{
-			return await _configurationDAL.UpdatePaymentLogEntryAsync(stripeSessionId, invoiceId, invoiceStatus,
+			return await _configurationDAL.UpdatePaymentLogEntryAsync(invoiceId, invoiceStatus,
 				subscriptionId, paymentStatus, paymentIntentStatus, subscriptionEndDate);
 		}
 

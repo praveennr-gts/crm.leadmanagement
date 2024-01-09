@@ -343,23 +343,23 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		}
 
 		public async Task<int> AddPaymentLogEntryAsync(int idAppUser, int idPaymentType, string idListing,
-			string stripeSessionId)
+			string subscriptionId)
 		{
 			return await ExecuteAsync("usp_CRM_AddPaymentLog", new
 			{
 				IdAppUser = idAppUser,
-				IdPaymentType = idPaymentType,
-				StripeSessionId = stripeSessionId,
-				IdListing = idListing
-			});
+				IdPaymentType = idPaymentType,				
+				IdListing = idListing,
+                SubscriptionId = subscriptionId
+            });
 		}
 
 		public async Task<PaymentLogInfo> GetPaymentLogEntryAsync(string stripeSessionId)
 		{
 			return await QueryFirstOrDefaultAsync<PaymentLogInfo>("usp_CRM_GetPaymentLogByStripeSessionId ", new
 			{
-				StripeSessionId = stripeSessionId
-			});
+                StripeSessionId = stripeSessionId
+            });
 		}
 
 		public async Task<PaymentLogInfo> GetSubscriptionByIdAsync(string subscriptionId)
@@ -370,13 +370,12 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			});
 		}
 
-		public async Task<int> UpdatePaymentLogEntryAsync(string stripeSessionId, string invoiceId,
+		public async Task<int> UpdatePaymentLogEntryAsync(string invoiceId,
 			string invoiceStatus, string subscriptionId, string paymentStatus, string paymentIntentStatus,
 			DateTime? subscriptionEndDate)
 		{
 			return await ExecuteAsync("usp_CRM_UpdatePaymentLog", new
-			{
-				StripeSessionId = stripeSessionId,
+			{				
 				InvoiceId = invoiceId,
 				InvoiceStatus = invoiceStatus,
 				SubscriptionId = subscriptionId,

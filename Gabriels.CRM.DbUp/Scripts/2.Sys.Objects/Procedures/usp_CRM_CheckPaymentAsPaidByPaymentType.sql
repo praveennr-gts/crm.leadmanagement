@@ -20,8 +20,8 @@ BEGIN
 				AND SubscriptionEndDate > Getdate()
 				AND (
 					IdListing = @IdListing
-					OR ISNULL(@IdListing, '') = ''
-					OR @IdListing IS NULL
+					OR (ISNULL(IdListing, '') = ''
+					AND @IdListing IS NULL)
 					)
 				AND IdAppUser = @IdAppUser
 			)

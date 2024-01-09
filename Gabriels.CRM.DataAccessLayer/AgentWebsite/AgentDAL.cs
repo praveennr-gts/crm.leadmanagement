@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Base;
+using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
@@ -24,15 +25,15 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 		{
 		}
 
-		public async Task<string> GetDomainNameAsync(int idAppUser)
+		public async Task<DomainInfo> GetDomainNameAsync(int idAppUser)
 		{
-			return await QueryFirstOrDefaultAsync<string>("usp_CRM_AgentWebsite_GetDomain", new
+			return await QueryFirstOrDefaultAsync<DomainInfo>("usp_CRM_AgentWebsite_GetDomain", new
 			{
 				IdAppUser = idAppUser
 			});
 		}
 
-		public async Task<int> SetDomainNameAsync(int idAppUser, string domainName, string stripeSessionId, bool sslCertificateEnabled, bool isOwnDomain)
+		public async Task<int> SetDomainNameAsync(int idAppUser, string domainName, string subscriptionId, bool sslCertificateEnabled, bool isOwnDomain)
 		{
 			return await ExecuteAsync("usp_CRM_AgentWebsite_SaveDomain", new
 			{
@@ -40,7 +41,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				DomainName = domainName,
 				SSLCertificate = sslCertificateEnabled,
 				IsYourDomain = isOwnDomain,
-				StripeSessionId = stripeSessionId
+                SubscriptionId = subscriptionId
 			});
 		}
 

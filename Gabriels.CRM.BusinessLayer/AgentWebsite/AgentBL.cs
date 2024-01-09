@@ -1,11 +1,12 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
-	public class AgentBL : BaseBL, IAgentBL
+    public class AgentBL : BaseBL, IAgentBL
 	{
 		private readonly IAgentDAL _agentDAL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
@@ -16,16 +17,16 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			_applicationUserProvider = applicationUserProvider;
 		}
 
-		public async Task<string> GetDomainNameAsync()
+		public async Task<Domain> GetDomainNameAsync()
 		{
-			var user = _applicationUserProvider.GetApplicationUser();
-			return await _agentDAL.GetDomainNameAsync(user.IdAppUser);
-		}
+			var user = _applicationUserProvider.GetApplicationUser();			
+            return Mapper.Map<Domain>(await _agentDAL.GetDomainNameAsync(user.IdAppUser));
+        }
 
-		public async Task<bool> SetDomainNameAsync(string domainName, string stripeSessionId, bool sslCertificateEnabled, bool isOwnDomain)
+		public async Task<bool> SetDomainNameAsync(string domainName, string subscriptionId, bool sslCertificateEnabled, bool isOwnDomain)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var rowsAffected = await _agentDAL.SetDomainNameAsync(user.IdAppUser, domainName, stripeSessionId, sslCertificateEnabled, isOwnDomain);
+			var rowsAffected = await _agentDAL.SetDomainNameAsync(user.IdAppUser, domainName, subscriptionId, sslCertificateEnabled, isOwnDomain);
 			return rowsAffected > 0;
 		}
 	}

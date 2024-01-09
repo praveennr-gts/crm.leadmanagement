@@ -1,17 +1,15 @@
-
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
 
---EXEC usp_CRM_AddPaymentLog @IdAppUser = 8976,@IdPaymentType=4,@StripeSessionId='Stripetest',@IdListing=NULL,
---@SubscriptionEndDate = '2021-07-27 08:08:57.113'
 CREATE
 	OR
 
 ALTER PROCEDURE [dbo].[usp_CRM_AddPaymentLog] @IdAppUser INT
 	,@IdPaymentType INT
-	,@StripeSessionId VARCHAR(100)
+	,@SubscriptionId VARCHAR(100)
 	,@IdListing VARCHAR(100) = NULL
 	,@SubscriptionEndDate DATETIME = NULL
 AS
@@ -23,7 +21,7 @@ BEGIN
 	IF NOT EXISTS (
 			SELECT TOP 1 1
 			FROM Payments_Logs
-			WHERE StripeSessionId = @StripeSessionId
+			WHERE SubscriptionId = @SubscriptionId
 			AND IdPaymentType = @IdPaymentType
 			)
 		AND NOT EXISTS (
@@ -45,14 +43,14 @@ BEGIN
 		INSERT INTO Payments_Logs (
 			IdAppUser
 			,IdPaymentType
-			,StripeSessionId
+			,SubscriptionId
 			,IdListing
 			,DateCreated
 			,SubscriptionEndDate
 			)
 		SELECT @IdAppUser
 			,@IdPaymentType
-			,@StripeSessionId
+			,@SubscriptionId
 			,@IdListing
 			,GETDATE()
 			,@SubscriptionEndDate
