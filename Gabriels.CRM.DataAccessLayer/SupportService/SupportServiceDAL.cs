@@ -78,9 +78,20 @@ namespace Gabriels.CRM.DataAccessLayer.SupportService
 				ticketConfigurationInfo.SortMode
 			});
 
-
+		/// <summary>
+		/// SP calling example:
+		/// </summary>
+		/// <param name="idAppUser"></param>
+		/// <param name="start"></param>
+		/// <param name="count"></param>
+		/// <param name="type"></param>
+		/// <param name="sortColumn"></param>
+		/// <param name="sortMode"></param>
+		/// <param name="searchKey"></param>
+		/// <param name="gtsAssignee"></param>
+		/// <returns></returns>
 		public async Task<IEnumerable<TicketInfo>> GetTicketsAsync(int idAppUser, int start, int count, string type,
-			string sortColumn, string sortMode, string searchKey)
+			string sortColumn, string sortMode, string searchKey, int? gtsAssignee)
 			=> await QueryAsync<TicketInfo>("usp_CRM_SupportService_GetTickets", new
 			{
 				IdAppUser = idAppUser,
@@ -89,7 +100,8 @@ namespace Gabriels.CRM.DataAccessLayer.SupportService
 				Type = type,
 				SortColumn = sortColumn,
 				SortMode = sortMode,
-				SearchKey = searchKey
+				SearchKey = searchKey,
+				GTSAssignee = gtsAssignee
 			});
 
 		/// <summary>
@@ -209,7 +221,7 @@ namespace Gabriels.CRM.DataAccessLayer.SupportService
 				IdCostType = idCostType,
 				Title = title,
 				Amount = amount,
-				GtsAssignee = gtsAssignee,
+				GTSAssignee = gtsAssignee,
 				IsCompleted = isCompleted
 			});
 

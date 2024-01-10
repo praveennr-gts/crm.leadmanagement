@@ -1,6 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.SupportService;
 using Gabriels.CRM.BusinessLayer.Entities.SupportService.TicketData;
-using Gabriels.CRM.DataAccessLayer.Entities.SupportService;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -14,7 +13,7 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 		Task<bool> SetTicketsConfigurationAsync(TicketsConfiguration ticketConfiguration);
 
 		Task<IEnumerable<Ticket>> GetTicketsAsync(int idAppUser, int start, int count, string type, string sortColumn,
-			string sortMode, string searchKey);
+			string sortMode, string searchKey, int? gtsAssignee);
 
 		Task<Tuple<IEnumerable<Ticket>, IEnumerable<InvolvedUser>, IEnumerable<Comment>>> GetTicketByIdAsync(
 			int idAppUser, int idTicket);

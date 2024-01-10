@@ -116,8 +116,11 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					 */
 					var idAppUser = ActionParameters.GetIntOrNull("IdAppUser") ?? currentIdAppUser;
 
-					var result = (await SupportServiceBL.GetTicketsAsync(idAppUser, start, count, idType,
-						sortColumn, sortMode, searchKey)).ToList();
+					/* Assignee - Id of user from support team that is assigned to this ticket */
+					var idAssignee = ActionParameters.GetIntOrNull("GTSAssignee");
+
+						var result = (await SupportServiceBL.GetTicketsAsync(idAppUser, start, count, idType,
+						sortColumn, sortMode, searchKey, idAssignee)).ToList();
 
 					return new ProcessActionResult
 					{
