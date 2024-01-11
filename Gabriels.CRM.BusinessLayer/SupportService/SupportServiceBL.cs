@@ -71,10 +71,10 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 		}
 
 		public async Task<IEnumerable<Ticket>> GetTicketsAsync(int idAppUser, int start, int count, string type,
-			string sortColumn, string sortMode, string searchKey)
+			string sortColumn, string sortMode, string searchKey, int? gtsAssignee)
 		{
 			var result = await _supportServiceDAL.GetTicketsAsync(idAppUser, start, count, type,
-				sortColumn, sortMode, searchKey);
+				sortColumn, sortMode, searchKey, gtsAssignee);
 			return Mapper.Map<IEnumerable<Ticket>>(result);
 		}
 
