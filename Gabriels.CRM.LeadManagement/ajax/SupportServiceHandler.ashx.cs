@@ -119,13 +119,34 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					/* Assignee - Id of user from support team that is assigned to this ticket */
 					var idAssignee = ActionParameters.GetIntOrNull("GTSAssignee");
 
-						var result = (await SupportServiceBL.GetTicketsAsync(idAppUser, start, count, idType,
+					var result = (await SupportServiceBL.GetTicketsAsync(idAppUser, start, count, idType,
 						sortColumn, sortMode, searchKey, idAssignee)).ToList();
+
+					if (string.IsNullOrWhiteSpace(searchKey) && (!idAssignee.HasValue || idAssignee<=0))
+					{
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								Tickets = result,
+								TicketsOpened = -1,
+								TicketsTotal = -1
+							}
+						};
+					}
+
+					var ticketsConfiguration = await SupportServiceBL.GetTicketsConfigurationAsync(idAppUser);
 
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new { Tickets = result }
+						Data = new
+						{
+							Tickets = result,
+							ticketsConfiguration.TicketsOpened,
+							ticketsConfiguration.TicketsTotal
+						}
 					};
 				}
 
