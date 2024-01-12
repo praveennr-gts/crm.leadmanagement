@@ -14,14 +14,16 @@ ALTER PROCEDURE [dbo].[usp_CRM_SupportService_GetTickets] @IdAppUser INT
 	,@SortColumn VARCHAR(100) = 'DateCreated'
 	,@SortMode VARCHAR(50) = 'DESC'
 	,@SearchKey VARCHAR(100) = NULL
+	,@GTSAssignee INT = NULL
 AS
 BEGIN
 	DECLARE @RecordType INT
-	,@End INT = 0
+		,@End INT = 0
+		,@IsSupportMember BIT = 0
 
 	IF @Start > 0
 	BEGIN
-		SET @Count = @Count - 1	
+		SET @Count = @Count - 1
 		SET @Start = @Start + 1
 	END
 
@@ -30,6 +32,21 @@ BEGIN
 	SELECT @RecordType = RecordType
 	FROM vw_AppUser_AppUserContexts WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM vw_AppUser_AppUserContexts A WITH (NOLOCK)
+			INNER JOIN AppUser_Context_Roles B WITH (NOLOCK) ON A.IdAppUserContext = B.IdAppUserContext
+				AND A.ActiveContext = 1
+			INNER JOIN Roles C WITH (NOLOCK) ON C.IdRole = B.IdRole
+				AND C.IdWebsite = 493
+			WHERE A.IdAppUser = @IdAppUser
+				AND A.IdAccountGroup = 493
+				AND C.RoleName = 'Support Team Member'
+			)
+	BEGIN
+		SET @IsSupportMember = 1
+	END
 
 	SELECT A.IdTicket
 		,A.Title
@@ -73,9 +90,19 @@ BEGIN
 	LEFT JOIN vw_AppUser_AppUserContexts C WITH (NOLOCK) ON A.IdAppUser = C.IdAppUser
 	WHERE 1 = CASE 
 			WHEN @RecordType > 2
+				AND ISNULL(@GTSAssignee, 0) > 0
+				AND A.GTSAssignee = @GTSAssignee
+				THEN 1
+			WHEN @RecordType > 2
+				AND ISNULL(@GTSAssignee, 0) = 0
 				THEN 1
 			WHEN @RecordType = 2
+				AND @IsSupportMember = 0
 				AND A.IdAppUser = @IdAppUser
+				THEN 1
+			WHEN @RecordType = 2
+				AND @IsSupportMember = 1
+				AND A.GTSAssignee = @IdAppUser
 				THEN 1
 			ELSE 0
 			END
@@ -88,7 +115,10 @@ BEGIN
 			OR A.Title LIKE '%' + @SearchKey + '%'
 			OR A.IdTicket LIKE '%' + @SearchKey + '%'
 			OR (
-				@RecordType > 2
+				(
+					@RecordType > 2
+					OR @IsSupportMember = 1
+					)
 				AND (
 					C.FirstName LIKE '%' + @SearchKey + '%'
 					OR C.LastName LIKE '%' + @SearchKey + '%'

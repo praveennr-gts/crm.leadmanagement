@@ -17,6 +17,8 @@ BEGIN
 	DECLARE @IdComment INT
 		,@IdTicketCompletedStatusType INT
 		,@IdTicketReopenedStatusType INT
+		,@GTSAssignee INT
+		,@IsAvailable BIT = 1
 
 	SELECT @IdTicketCompletedStatusType = IdTicketStatusType
 	FROM Configuration_SupportService_TicketStatusTypes
@@ -48,6 +50,26 @@ BEGIN
 		,DateCompleted = NULL
 	WHERE IdTicket = @IdTicket
 		AND IdTicketStatusType = @IdTicketCompletedStatusType
+
+	SELECT @GTSAssignee = GTSAssignee
+	FROM SupportService_Tickets
+	WHERE IdTicket = @IdTicket
+
+	IF NOT EXISTS (
+			SELECT TOP 1 1
+			FROM SupportService_RoundRobinUsers
+			WHERE IdAppUser = @GTSAssignee
+				AND IsAvailable = 1
+			)
+	BEGIN
+		SET @IsAvailable = 0
+	END
+
+	IF @IsAvailable = 0
+		AND @GTSAssignee <> @IdAppUser
+	BEGIN
+		EXEC [usp_CRM_SupportService_Process_TicketRouting] @IdTicket = @IdTicket
+	END
 
 	IF ISNULL(@IdComment, '') = ''
 	BEGIN
