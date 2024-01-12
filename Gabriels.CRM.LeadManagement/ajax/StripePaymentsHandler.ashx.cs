@@ -413,15 +413,19 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 					try
 					{
-						int records;
+						int records = 0;
                         // cancel the subscription immediately, if monthly or annual property website,
                         // otherwise cancel the subscription when current period end.
                         if (paymentLog.IdPaymentType == (int)PaymentType.MonthlyPropertyWebsite
 							|| paymentLog.IdPaymentType == (int)PaymentType.AnnualPropertyWebsite)
 						{
-							await subscriptionService.CancelAsync(subscriptionId);
-							records = await ConfigurationBL.CancelSubscriptionAsync(subscriptionId,
-								DateTime.Now);
+							var multipleSubscriptions = await ConfigurationBL.GetMultipleSubscriptionsForCancelByIdAsync(subscriptionId);
+							foreach (var subscription in multipleSubscriptions)
+							{
+                               await subscriptionService.CancelAsync(subscription.SubscriptionId);
+                               records = await ConfigurationBL.CancelSubscriptionAsync(subscription.SubscriptionId,
+										DateTime.Now);
+                            }
 						}
 						else
 						{
@@ -669,7 +673,24 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						if (subscription.Status == "active")
 						{
 							await UpdateCustomerDefaultPaymentMethod(currentUser, subscription.DefaultPaymentMethodId);	
-						}						
+						}
+						
+						// get monthly plan subscription Id for cancel after successful payment
+						// if subscription has paid both monthly and annual plan return the monthly subscription Id
+						// or otherwise return null
+						var monthlyPlanSubscriptionId = subscription.Status == "active"
+                            ? await ConfigurationBL.GetMonthlyPlanSubscriptionIdForCancelAsync(
+								paymentLog.IdAppUser, paymentLog.IdListing)
+							: string.Empty;
+
+						// cancel the monthly subscription immediately, after succesful payment both stripe and DB,
+						// if subscription has paid status both monthly and annual plan  
+						if (subscription.Status == "active" && !string.IsNullOrWhiteSpace(monthlyPlanSubscriptionId))
+						{							
+							await subscriptionService.CancelAsync(monthlyPlanSubscriptionId);
+							await ConfigurationBL.CancelSubscriptionAsync(monthlyPlanSubscriptionId,
+								DateTime.Now);
+						}
 
 						// if various interval(month and year) items choosed, this CreateStripeSubscription method
 						// call again based on FE given input params,
