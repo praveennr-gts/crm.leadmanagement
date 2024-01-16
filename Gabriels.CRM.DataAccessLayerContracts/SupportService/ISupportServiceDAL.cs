@@ -46,5 +46,10 @@ namespace Gabriels.CRM.DataAccessLayerContracts.SupportService
 			string attachedName, string attachedUrl);
 
 		Task<IEnumerable<SupportTeamMemberInfo>> GetSupportMembersAsync(int idAppUser);
+
+
+		Task<int> SaveRoundRobinUsersAsync(IEnumerable<RoundRobinUserInfo> roundRobinUsersInfo);
+
+		Task<IEnumerable<RoundRobinUserInfo>> GetRoundRobinUsersAsync();
 	}
 }

@@ -131,5 +131,18 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 			var result = await _supportServiceDAL.GetSupportMembersAsync(idAppUser);
 			return Mapper.Map<IEnumerable<SupportTeamMember>>(result);
 		}
+
+		
+		public async Task<bool> SaveRoundRobinUsersAsync(List<RoundRobinUser> roundRobinUsers)
+		{
+			var roundRobinUsersInfo = Mapper.Map<IEnumerable<RoundRobinUserInfo>>(roundRobinUsers);
+			return (await _supportServiceDAL.SaveRoundRobinUsersAsync(roundRobinUsersInfo)) > 0;
+		}
+
+		public async Task<IEnumerable<RoundRobinUser>> GetRoundRobinUsersAsync()
+		{
+			var result = await _supportServiceDAL.GetRoundRobinUsersAsync();
+			return Mapper.Map<IEnumerable<RoundRobinUser>>(result);
+		}
 	}
 }

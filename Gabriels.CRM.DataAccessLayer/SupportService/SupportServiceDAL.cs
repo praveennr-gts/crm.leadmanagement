@@ -2,6 +2,7 @@
 using Gabriels.CRM.DataAccessLayer.Entities.SupportService;
 using Gabriels.CRM.DataAccessLayer.Entities.SupportService.TicketDataInfo;
 using Gabriels.CRM.DataAccessLayer.Entities.SupportService.TicketTypes;
+using Gabriels.CRM.DataAccessLayer.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
@@ -283,5 +284,16 @@ namespace Gabriels.CRM.DataAccessLayer.SupportService
 			{
 				IdAppUser = idAppUser,
 			});
+
+
+		public async Task<int> SaveRoundRobinUsersAsync(IEnumerable<RoundRobinUserInfo> roundRobinUsersInfo)
+			=> await ExecuteAsync("usp_CRM_SupportService_SaveRoundRobinUsers", new
+			{
+				SupportserviceRoundRobinUsers = (roundRobinUsersInfo).AsTableValuedParameter(
+					TVPType.RoundRobin, TVPColumnDefinition.RoundRobin)
+			});
+
+		public async Task<IEnumerable<RoundRobinUserInfo>> GetRoundRobinUsersAsync()
+			=> await QueryAsync<RoundRobinUserInfo>("usp_CRM_SupportService_GetRoundRobinUsers");
 	}
 }

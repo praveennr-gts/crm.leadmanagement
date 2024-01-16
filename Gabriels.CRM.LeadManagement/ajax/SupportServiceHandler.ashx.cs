@@ -3,6 +3,7 @@ using Gabriels.CRM.BusinessLayer.SupportService;
 using Gabriels.CRM.Common.Authorization;
 using LeadManagement.ajax;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Web.SessionState;
@@ -29,6 +30,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 		private const string AddComment = "addComment";
 		private const string GetSupportMembers = "getSupportMembers";
+
+		private const string GetRoundRobinUsers = "getRoundRobinUsers";
+		private const string SaveRoundRobinUsers = "saveRoundRobinUsers";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -340,17 +344,58 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				/* This call is performed with success only if current user is an admin or member of support team, else SHOULD fail. */
 				case GetSupportMembers:
 				{
-					// a success flag is enough
+					// response will contain all the support members for the current Id Website
 					var response = (await SupportServiceBL.GetSupportMembersAsync(currentIdAppUser)).ToList();
 
 					return new ProcessActionResult
 					{
 						Status = response.Any(),
-						Data = new { Members = response },
+						Data = new
+						{
+							Members = response
+						},
 						Message = response.Any()
 							? string.Empty
-							: "The service confirmation was unsuccessful! Please try again or contact support."
+							: "The retrieval of the support members  was unsuccessful! Please try again or contact support."
 					};
+				}
+
+				/* This call will retrieve */
+				case GetRoundRobinUsers:
+				{
+					// response will contain all the round-robin users
+					var response = (await SupportServiceBL.GetRoundRobinUsersAsync()).ToList();
+
+					return new ProcessActionResult
+					{
+						Status = response.Any(),
+						Data = new
+						{
+							RoundRobinUsers = response
+						},
+						Message = response.Any()
+							? string.Empty
+							: "The retrieval of the round-robin users was unsuccessful! Please try again or contact support."
+					};
+					}
+
+
+				/* This call will save */
+				case SaveRoundRobinUsers:
+				{
+						/* round-robin users to be saved */
+						var roundRobinUsers = (List<RoundRobinUser>)LeadManagementHelper.Deserialize(
+							ActionParameters.GetString("RoundRobinUsers", "[]"), typeof(List<RoundRobinUser>)) ?? new List<RoundRobinUser>();
+
+						var response = await SupportServiceBL.SaveRoundRobinUsersAsync(roundRobinUsers);
+						return new ProcessActionResult
+						{
+							Status = response,
+							Data = null,
+							Message = response
+								? string.Empty
+								: "Content sections couldn't be set correctly. Please try again or contact support."
+						};
 				}
 
 				default:
