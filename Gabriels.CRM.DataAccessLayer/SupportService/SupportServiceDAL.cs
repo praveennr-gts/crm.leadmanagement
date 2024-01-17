@@ -9,6 +9,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.SupportService;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.SupportService
@@ -91,9 +92,10 @@ namespace Gabriels.CRM.DataAccessLayer.SupportService
 		/// <param name="searchKey"></param>
 		/// <param name="gtsAssignee"></param>
 		/// <returns></returns>
-		public async Task<IEnumerable<TicketInfo>> GetTicketsAsync(int idAppUser, int start, int count, string type,
-			string sortColumn, string sortMode, string searchKey, int? gtsAssignee)
-			=> await QueryAsync<TicketInfo>("usp_CRM_SupportService_GetTickets", new
+		public async Task<Tuple<IEnumerable<TicketInfo>, int>> GetTicketsAsync(int idAppUser, int start, int count,
+			string type, string sortColumn, string sortMode, string searchKey, int? gtsAssignee)
+		{
+			var resultSets = await QueryMultipleAsync<TicketInfo, int>("usp_CRM_SupportService_GetTickets", new
 			{
 				IdAppUser = idAppUser,
 				Start = start,
@@ -104,6 +106,9 @@ namespace Gabriels.CRM.DataAccessLayer.SupportService
 				SearchKey = searchKey,
 				GTSAssignee = gtsAssignee
 			});
+
+			return new Tuple<IEnumerable<TicketInfo>, int>(resultSets.Item1, resultSets.Item2.FirstOrDefault());
+		}
 
 		/// <summary>
 		/// SP calling example:
