@@ -7,7 +7,7 @@ GO
 CREATE
 	OR
 
-ALTER PROCEDURE [dbo].[usp_CRM_SupportService_SaveRoundRobinUsers] @SupportserviceRoundRobinUsers SupportserviceRoundRobinTVP readonly
+ALTER PROCEDURE [dbo].[usp_CRM_SupportService_SaveRoundRobinUsers] @SupportServiceRoundRobinUsers SupportServiceRoundRobinTVP readonly
 AS
 BEGIN
 	DECLARE @RoundRobinUsers VARCHAR(MAX)
@@ -26,7 +26,7 @@ BEGIN
 		,IsAvailable
 		,AwayFrom
 		,AwayTo
-	FROM @SupportserviceRoundRobinUsers
+	FROM @SupportServiceRoundRobinUsers 
 
 	SELECT @RoundRobinUsers = COALESCE(@RoundRobinUsers + ',', '') + CAST(IdAppuser AS VARCHAR)
 	FROM SupportService_RoundRobinUsers

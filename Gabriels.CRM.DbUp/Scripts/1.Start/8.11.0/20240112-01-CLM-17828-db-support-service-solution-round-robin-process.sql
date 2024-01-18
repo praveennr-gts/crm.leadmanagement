@@ -15,10 +15,10 @@ IF NOT EXISTS (
 		SELECT *
 		FROM sys.types
 		WHERE is_table_type = 1
-			AND name = 'SupportserviceRoundRobinTVP'
+			AND name = 'SupportServiceRoundRobinTVP'
 		)
 BEGIN
-	CREATE TYPE [dbo].[SupportserviceRoundRobinTVP] AS TABLE (
+	CREATE TYPE [dbo].[SupportServiceRoundRobinTVP] AS TABLE (
 		[IdAppuser] [INT] NULL
 		,[UserName] [VARCHAR](600) NULL
 		,[IsAvailable] [BIT] NULL
