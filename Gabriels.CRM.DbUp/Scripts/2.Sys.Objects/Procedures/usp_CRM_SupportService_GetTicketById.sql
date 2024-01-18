@@ -58,7 +58,7 @@ BEGIN
 	FROM SupportService_Ticket_Comments A WITH (NOLOCK)
 	INNER JOIN vw_AppUser_AppUserContexts B WITH (NOLOCK) ON A.Author = B.IdAppUser
 	INNER JOIN AppUser_Context_Roles E WITH (NOLOCK) ON B.IdAppUserContext = E.IdAppUserContext
-	INNER JOIN Roles F WITH (NOLOCK) ON E.IdRole = F.IdRole
+	LEFT JOIN Roles F WITH (NOLOCK) ON E.IdRole = F.IdRole
 		AND F.IdWebsite = 493
 	LEFT JOIN AppUser_ProfileInfo C WITH (NOLOCK) ON B.IdAppUser = C.IdAppUser
 	LEFT JOIN Cache_Agent D WITH (NOLOCK) ON B.IdAgent = D.IdAgent
