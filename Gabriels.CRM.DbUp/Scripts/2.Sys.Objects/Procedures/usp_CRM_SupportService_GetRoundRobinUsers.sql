@@ -22,6 +22,7 @@ BEGIN
 		,AwayFrom
 		,AwayTo
 		,B.TicketsCount
+		,A.OrderNo
 	FROM SupportService_RoundRobinUsers A
 	LEFT JOIN #TicketsCount B ON A.IdAppuser = B.GTSAssignee
 	ORDER BY OrderNo ASC

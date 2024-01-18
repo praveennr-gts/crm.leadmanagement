@@ -15,7 +15,7 @@ ALTER PROCEDURE [dbo].[usp_CRM_SupportService_UpdateTicket] @IdAppUser INT
 	,@Amount MONEY = NULL
 	,@GTSAssignee INT
 	,@IsCompleted BIT = 0
-	,@IdTicketCostType INT = 0
+	,@IdCostType INT = 0
 AS
 BEGIN
 	DECLARE @RecordType INT
@@ -62,7 +62,7 @@ BEGIN
 		,Title = @Title
 		,Amount = @Amount
 		,GTSAssignee = @GTSAssignee
-		,IdTicketCostType = @IdTicketCostType
+		,IdTicketCostType = @IdCostType
 	WHERE IdTicket = @IdTicket
 		AND (
 			@RecordType > 2
