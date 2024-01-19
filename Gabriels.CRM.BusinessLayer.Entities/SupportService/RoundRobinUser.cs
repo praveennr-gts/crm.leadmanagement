@@ -19,7 +19,9 @@ namespace Gabriels.CRM.BusinessLayer.Entities.SupportService
 		{
 			get => AwayFrom?.ToString(FormattedDateFormat) ?? string.Empty;
 			// set { MyDate = DateTime.Parse(value); }
-			set => AwayFrom = DateTime.ParseExact(value, FormattedDateFormat, null);
+			set => AwayFrom = string.IsNullOrWhiteSpace(value)
+				? (DateTime?)null
+				: DateTime.ParseExact(value, FormattedDateFormat, null);
 		}
 
 		public DateTime? AwayTo { get; set; }
@@ -27,7 +29,9 @@ namespace Gabriels.CRM.BusinessLayer.Entities.SupportService
 		{
 			get => AwayTo?.ToString(FormattedDateFormat) ?? string.Empty;
 			// set { MyDate = DateTime.Parse(value); }
-			set => AwayTo = DateTime.ParseExact(value, FormattedDateFormat, null);
+			set => AwayTo = string.IsNullOrWhiteSpace(value)
+				? (DateTime?)null
+				: DateTime.ParseExact(value, FormattedDateFormat, null);
 		}
 
 		public int? TicketsCount { get; set; }
