@@ -152,11 +152,10 @@ BEGIN
 	FROM #Tickets
 	WHERE OrderNo BETWEEN @Start
 			AND @End
-
-	SELECT COUNT(*) as TotalTicketsFiltered
+			
+	SELECT COUNT(*) AS TotalTicketsFiltered
 	FROM #Tickets
-	WHERE OrderNo BETWEEN @Start
-			AND @End
+	
 END
 GO
 
