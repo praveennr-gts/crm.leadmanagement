@@ -505,5 +505,14 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 				IdListing = idListing
 			});
 		}
-	}
+
+		[BypassCache]
+        public async Task<IEnumerable<PaymentLogInfo>> GetMultipleSubscriptionsForCancelByIdAsync(string subscriptionId)
+        {
+            return await QueryAsync<PaymentLogInfo>("usp_CRM_GetMultiplePaymentLogsForCancelBySubscriptionId ", new
+            {
+                SubscriptionId = subscriptionId
+            });
+        }
+    }
 }
