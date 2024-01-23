@@ -13,7 +13,7 @@ ALTER PROCEDURE [dbo].[usp_Listing_CreatePropertyWebsiteRequest] @IdListing VARC
 	,@IdTemplate INT
 	,@ListingAddress VARCHAR(500)
 	,@RequestType INT = 1
-	,@StripeSessionId VARCHAR(100) = ''
+	,@SubscriptionId VARCHAR(100) = ''
 AS
 BEGIN
 	DECLARE @IdPropertyWebsite INT
@@ -38,12 +38,14 @@ BEGIN
 				AND IdAccount = @IdAccount
 			)
 
-	IF @IdAccountGroup = 680
+	IF @IdAccountGroup = 680 OR @IdAppUser=21
 	BEGIN
 		SET @DomainName = ''
 	END
 
-	IF @IdListing LIKE '%-%'
+
+
+	IF (@IdListing LIKE '%-%') 
 	BEGIN
 		SET @IdWebsite = (
 				SELECT LEFT(@IdListing, CHARINDEX('-', @IdListing) - 1)
@@ -102,6 +104,10 @@ BEGIN
 		BEGIN TRY
 			BEGIN TRAN
 
+				UPDATE Listing_PropertyWebsite SET IdListing=@IdListing+'BK'
+	WHERE IdListing = @IdListing AND ProcessStatus=1
+	AND @IdAccountGroup=680 AND DateExpired<GETDATE()
+
 			IF NOT EXISTS (
 					SELECT 1
 					FROM dbo.Listing_PropertyWebsite WITH (NOLOCK)
@@ -127,7 +133,7 @@ BEGIN
 						END
 					,-- IdListing - varchar(50)
 					CASE 
-						WHEN ISNULL(@StripeSessionId, '') <> ''
+						WHEN ISNULL(@SubscriptionId, '') <> ''
 							THEN - 2
 						ELSE 0
 						END
@@ -206,7 +212,7 @@ BEGIN
 				,DomainName
 				,IdTemplate
 				,ListingAddress
-				,StripeSessionId
+				,SubscriptionId
 				,IdWebsite
 				)
 			SELECT @IdPropertyWebsite
@@ -216,11 +222,7 @@ BEGIN
 					ELSE @IdListing + '-' + 'pocket'
 					END
 				,@IdAppUser
-				,CASE 
-					WHEN ISNULL(@StripeSessionId, '') <> ''
-						THEN - 2
-					ELSE 0
-					END
+				,0
 				,CASE 
 					WHEN ISNULL(@DomainName, '') <> ''
 						THEN 1
@@ -240,7 +242,7 @@ BEGIN
 					END
 				,@IdTemplate
 				,@ListingAddress
-				,ISNULL(@StripeSessionId, '')
+				,ISNULL(@SubscriptionId, '')
 				,@UserClientIdWebsite
 
 			COMMIT TRAN
@@ -251,7 +253,7 @@ BEGIN
 		END CATCH
 	END
 
-	IF (@IdListing LIKE '%-%')
+	IF (@IdListing LIKE '%-%') OR @IdAccountGroup = 680
 	BEGIN
 		EXEC [usp_Listing_GetPropertyWebsite] @IdListing
 	END

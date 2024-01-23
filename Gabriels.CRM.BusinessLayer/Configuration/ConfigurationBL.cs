@@ -584,9 +584,16 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
         {
             return await _configurationDAL.CheckSubscriptionPlanAsUpgradeAsync(subscriptionPlanType, idAppUser, idListing);
         }
+
         public async Task<string> GetMonthlyPlanSubscriptionIdForCancelAsync(int idAppUser, string idListing)
         {
             return await _configurationDAL.GetMonthlyPlanSubscriptionIdForCancelAsync(idAppUser, idListing);
+        }
+
+        public async Task<IEnumerable<PaymentLog>> GetMultipleSubscriptionsForCancelByIdAsync(string subscriptionId)
+        {
+            var result = await _configurationDAL.GetMultipleSubscriptionsForCancelByIdAsync(subscriptionId);
+            return Mapper.Map<IEnumerable<PaymentLog>>(result);
         }
     }
 }
