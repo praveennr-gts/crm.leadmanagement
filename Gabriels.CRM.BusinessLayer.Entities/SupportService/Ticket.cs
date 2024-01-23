@@ -4,6 +4,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.SupportService
 {
 	public class Ticket
 	{
+		private const string FormattedDateFormat = "MM/dd/yyyy";
+
 		/// <summary>
 		/// Int16/Int32 - Internal ID
 		/// Id that user sees ad his ticket ID (those first two columns can be merged, i`m fine with it, is up to developer decision)
@@ -38,9 +40,9 @@ namespace Gabriels.CRM.BusinessLayer.Entities.SupportService
 		public DateTime DateCreated { get; set; }
 		public string DateCreatedFormatted
 		{
-			get => DateCreated.ToString("MM/dd/yyyy");
+			get => DateCreated.ToString(FormattedDateFormat);
 			// set { MyDate = DateTime.Parse(value); }
-			set => DateCreated = DateTime.ParseExact(value, "MM/dd/yyyy", null);
+			set => DateCreated = DateTime.ParseExact(value, FormattedDateFormat, null);
 		}
 
 		/// <summary>
@@ -49,9 +51,9 @@ namespace Gabriels.CRM.BusinessLayer.Entities.SupportService
 		public DateTime? DateApproved { get; set; }
 		public string DateApprovedFormatted
 		{
-			get => DateApproved?.ToString("MM/dd/yyyy") ?? string.Empty;
+			get => DateApproved?.ToString(FormattedDateFormat) ?? string.Empty;
 			// set { MyDate = DateTime.Parse(value); }
-			set => DateApproved = DateTime.ParseExact(value, "MM/dd/yyyy", null);
+			set => DateApproved = DateTime.ParseExact(value, FormattedDateFormat, null);
 		}
 
 		/// <summary>
@@ -60,9 +62,9 @@ namespace Gabriels.CRM.BusinessLayer.Entities.SupportService
 		public DateTime? DateCompleted { get; set; }
 		public string DateCompletedFormatted
 		{
-			get => DateCompleted?.ToString("MM/dd/yyyy") ?? string.Empty;
+			get => DateCompleted?.ToString(FormattedDateFormat) ?? string.Empty;
 			// set { MyDate = DateTime.Parse(value); }
-			set => DateCompleted = DateTime.ParseExact(value, "MM/dd/yyyy", null);
+			set => DateCompleted = DateTime.ParseExact(value, FormattedDateFormat, null);
 		}
 
 		/// <summary>
@@ -114,9 +116,9 @@ namespace Gabriels.CRM.BusinessLayer.Entities.SupportService
 		public DateTime LastCommentDate { get; set; }
 		public string LastCommentDateFormatted
 		{
-			get => LastCommentDate.ToString("MM/dd/yyyy");
+			get => LastCommentDate.ToString(FormattedDateFormat);
 			// set { MyDate = DateTime.Parse(value); }
-			set => LastCommentDate = DateTime.ParseExact(value, "MM/dd/yyyy", null);
+			set => LastCommentDate = DateTime.ParseExact(value, FormattedDateFormat, null);
 		}
 
 		/// <summary>

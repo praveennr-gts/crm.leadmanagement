@@ -6,6 +6,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.EnterListings;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.Sharing;
+using Gabriels.CRM.DataAccessLayer.Entities.SupportService;
 using System.Collections.Generic;
 
 namespace Gabriels.CRM.DataAccessLayer.Utilities
@@ -324,6 +325,15 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(CustomContentInfo.PreviewText),
 			nameof(CustomContentInfo.Index),
 			nameof(CustomContentInfo._Index)
+		};
+
+		public static List<string> RoundRobin { get; } = new List<string>
+		{
+			nameof(RoundRobinUserInfo.IdAppUser),
+			nameof(RoundRobinUserInfo.Username),
+			nameof(RoundRobinUserInfo.IsAvailable),
+			nameof(RoundRobinUserInfo.AwayFrom),
+			nameof(RoundRobinUserInfo.AwayTo)
 		};
 	}
 }

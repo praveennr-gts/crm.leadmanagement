@@ -3,6 +3,7 @@ using Gabriels.CRM.BusinessLayer.Entities.SupportService;
 using Gabriels.CRM.BusinessLayer.Entities.SupportService.TicketData;
 using Gabriels.CRM.DataAccessLayer.Entities.SupportService;
 using Gabriels.CRM.DataAccessLayer.Entities.SupportService.TicketTypes;
+using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.SupportService;
 using System;
 using System.Collections.Generic;
@@ -70,12 +71,14 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 			return await _supportServiceDAL.SetTicketsManagerAsync(ticketConfigurationInfo) > 0;
 		}
 
-		public async Task<IEnumerable<Ticket>> GetTicketsAsync(int idAppUser, int start, int count, string type,
-			string sortColumn, string sortMode, string searchKey, int? gtsAssignee)
+		public async Task<Tuple<IEnumerable<Ticket>, int>> GetTicketsAsync(int idAppUser, int start, int count,
+			string type, string sortColumn, string sortMode, string searchKey, int? gtsAssignee)
 		{
-			var result = await _supportServiceDAL.GetTicketsAsync(idAppUser, start, count, type,
-				sortColumn, sortMode, searchKey, gtsAssignee);
-			return Mapper.Map<IEnumerable<Ticket>>(result);
+			var resultSet = await _supportServiceDAL.GetTicketsAsync(idAppUser, start, count, type, sortColumn,
+				sortMode, searchKey, gtsAssignee);
+
+			return new Tuple<IEnumerable<Ticket>, int>(Mapper.Map<IEnumerable<Ticket>>(resultSet.Item1),
+				resultSet.Item2);
 		}
 
 		public async Task<Tuple<IEnumerable<Ticket>, IEnumerable<InvolvedUser>, IEnumerable<Comment>>>
@@ -130,6 +133,19 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 		{
 			var result = await _supportServiceDAL.GetSupportMembersAsync(idAppUser);
 			return Mapper.Map<IEnumerable<SupportTeamMember>>(result);
+		}
+
+		
+		public async Task<bool> SaveRoundRobinUsersAsync(List<RoundRobinUser> roundRobinUsers)
+		{
+			var roundRobinUsersInfo = Mapper.Map<IEnumerable<RoundRobinUserInfo>>(roundRobinUsers);
+			return (await _supportServiceDAL.SaveRoundRobinUsersAsync(roundRobinUsersInfo)) > 0;
+		}
+
+		public async Task<IEnumerable<RoundRobinUser>> GetRoundRobinUsersAsync()
+		{
+			var result = await _supportServiceDAL.GetRoundRobinUsersAsync();
+			return Mapper.Map<IEnumerable<RoundRobinUser>>(result);
 		}
 	}
 }

@@ -40,5 +40,6 @@
 		public const string EnterListingsOpenHouses = "dbo.EnterListingsOpenHousesTVP";
 		public const string CustomContent = "dbo.CustomContentTVP";
 		public const string EnterListingsMultimedia = "dbo.EnterListingsMultimediaTVP";
+		public const string RoundRobin = "dbo.SupportServiceRoundRobinTVP";
 	}
 }
