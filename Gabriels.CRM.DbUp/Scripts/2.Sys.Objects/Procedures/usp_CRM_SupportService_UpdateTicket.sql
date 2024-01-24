@@ -15,13 +15,29 @@ ALTER PROCEDURE [dbo].[usp_CRM_SupportService_UpdateTicket] @IdAppUser INT
 	,@Amount MONEY = NULL
 	,@GTSAssignee INT
 	,@IsCompleted BIT = 0
-	,@IdTicketCostType INT = 0
+	,@IdCostType INT = 0
 AS
 BEGIN
 	DECLARE @RecordType INT
 		,@IdTicketCompletedStatusType INT
 		,@IdTicketReopenedStatusType INT
 		,@PreviousCompletedDate DATETIME
+		,@IsSupportMember BIT = 0
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM vw_AppUser_AppUserContexts A WITH (NOLOCK)
+			INNER JOIN AppUser_Context_Roles B WITH (NOLOCK) ON A.IdAppUserContext = B.IdAppUserContext
+				AND A.ActiveContext = 1
+			INNER JOIN Roles C WITH (NOLOCK) ON C.IdRole = B.IdRole
+				AND C.IdWebsite = 493
+			WHERE A.IdAppUser = @IdAppUser
+				AND A.IdAccountGroup = 493
+				AND C.RoleName = 'Support Team Member'
+			)
+	BEGIN
+		SET @IsSupportMember = 1
+	END
 
 	SELECT @IdTicketCompletedStatusType = IdTicketStatusType
 	FROM Configuration_SupportService_TicketStatusTypes
@@ -46,9 +62,12 @@ BEGIN
 		,Title = @Title
 		,Amount = @Amount
 		,GTSAssignee = @GTSAssignee
-		,IdTicketCostType = @IdTicketCostType
+		,IdTicketCostType = @IdCostType
 	WHERE IdTicket = @IdTicket
-		AND @RecordType > 2
+		AND (
+			@RecordType > 2
+			OR @IsSupportMember = 1
+			)
 
 	IF @IsCompleted = 1
 	BEGIN
@@ -56,7 +75,10 @@ BEGIN
 		SET IdTicketStatusType = @IdTicketCompletedStatusType
 			,DateCompleted = GETDATE()
 		WHERE IdTicket = @IdTicket
-			AND @RecordType > 2
+			AND (
+				@RecordType > 2
+				OR @IsSupportMember = 1
+				)
 	END
 
 	IF @IsCompleted = 0
@@ -66,7 +88,10 @@ BEGIN
 		SET IdTicketStatusType = @IdTicketReopenedStatusType
 			,DateCompleted = NULL
 		WHERE IdTicket = @IdTicket
-			AND @RecordType > 2
+			AND (
+				@RecordType > 2
+				OR @IsSupportMember = 1
+				)
 	END
 
 	IF ISNULL(@IdTicket, '') = ''
