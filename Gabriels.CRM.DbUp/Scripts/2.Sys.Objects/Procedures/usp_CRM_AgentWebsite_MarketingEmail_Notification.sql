@@ -13,7 +13,7 @@ BEGIN
 	SET NOCOUNT ON;
 
 	DECLARE @BCCAddress VARCHAR(4000) = 'praveen@gabriels.net,ragul@gabriels.net,ramkumar@gabriels.net'
-		,@IdSMTP INT = 10
+		,@IdSMTP INT = 106
 
 	CREATE TABLE #Queue_Email (
 		Id INT
@@ -130,7 +130,7 @@ BEGIN
 			,DateCreated
 			,IdSMTPConfig
 			)
-		SELECT 'marketing@sothebysrealty.com'
+		SELECT 'Sotheby''s International Realty <concierge@gabrielstechnology.com>'
 			,''
 			,ToAddress
 			,''
