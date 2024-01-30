@@ -17,8 +17,6 @@ ALTER PROCEDURE [dbo].[usp_CRM_SupportService_CreateTicket] @IdAppUser INT
 AS
 BEGIN
 	DECLARE @IdTicket INT
-		,@RoutingUserList VARCHAR(MAX)
-		,@NewUser INT
 
 	INSERT INTO SupportService_Tickets (
 		IdAppUser
@@ -54,30 +52,14 @@ BEGIN
 		,GETDATE()
 		,@IdAppUser
 
-	SELECT @RoutingUserList = RoutingUserList
-	FROM Configuration_SupportService_TicketRouting
-
-	SELECT @NewUser = Value
-	FROM dbo.Split(@RoutingUserList, ',')
-	WHERE Id = 1
-
-	UPDATE SupportService_Tickets
-	SET GTSAssignee = @NewUser
-	WHERE IdTicket = @IdTicket
-
-	SET @RoutingUserList = RIGHT(REPLACE(@RoutingUserList, @NewUser, ''), LEN(@RoutingUserList) - 1)
-	SET @RoutingUserList = RIGHT(@RoutingUserList, LEN(@RoutingUserList) - 1) + ',' + CAST(@NewUser AS VARCHAR)
-
-	UPDATE Configuration_SupportService_TicketRouting
-	SET RoutingUserList = @RoutingUserList
-		,LastAssignedUser = @NewUser
-
 	IF ISNULL(@IdTicket, '') = ''
 	BEGIN
 		SELECT - 1
 	END
 	ELSE
 	BEGIN
+		EXEC [usp_CRM_SupportService_Process_TicketRouting] @IdTicket = @IdTicket
+
 		SELECT @IdTicket AS IdTicket
 	END
 END

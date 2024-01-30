@@ -119,6 +119,8 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 				.ForMember(dst => dst.IdTicket, map => map.MapFrom(src => src.IdTicket));
 
 			CreateMap<SupportTeamMemberInfo, SupportTeamMember>();
+			CreateMap<RoundRobinUserInfo, RoundRobinUser>();
+			CreateMap<RoundRobinUser, RoundRobinUserInfo>();
 		}
 	}
 }

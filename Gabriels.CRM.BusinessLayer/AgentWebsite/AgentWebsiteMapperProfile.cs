@@ -83,7 +83,9 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				.ForMember(dst => dst.Enabled, map => map.MapFrom(src => src.Enabled))
 				.ForMember(dst => dst.LastUpdated, map => map.MapFrom(src => src.LastUpdated))
 				.ForMember(dst => dst.PreviewUrl, map => map.MapFrom(src =>
-					!string.IsNullOrWhiteSpace(src.PreviewUrl) ? src.PreviewUrl.Trim() : string.Empty));
+					!string.IsNullOrWhiteSpace(src.PreviewUrl) ? src.PreviewUrl.Trim() : string.Empty))
+				.ForMember(dst => dst.Uuid, map => map.MapFrom(src =>
+					!string.IsNullOrWhiteSpace(src.Uuid) ? src.Uuid.Trim() : string.Empty));
 			CreateMap<CustomPageInfo, CustomPage>()
 				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.Id))
 				.ForMember(dst => dst.Title, map => map.MapFrom(src =>
@@ -93,7 +95,9 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				.ForMember(dst => dst.Enabled, map => map.MapFrom(src => src.Enabled))
 				.ForMember(dst => dst.LastUpdated, map => map.MapFrom(src => src.LastUpdated))
 				.ForMember(dst => dst.PreviewUrl, map => map.MapFrom(src =>
-					!string.IsNullOrWhiteSpace(src.PreviewUrl) ? src.PreviewUrl.Trim() : string.Empty));
+					!string.IsNullOrWhiteSpace(src.PreviewUrl) ? src.PreviewUrl.Trim() : string.Empty))
+				.ForMember(dst => dst.Uuid, map => map.MapFrom(src =>
+					!string.IsNullOrWhiteSpace(src.Uuid) ? src.Uuid.Trim() : string.Empty));
 
 			CreateMap<CustomContent, CustomContentInfo>()
 				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.Id))

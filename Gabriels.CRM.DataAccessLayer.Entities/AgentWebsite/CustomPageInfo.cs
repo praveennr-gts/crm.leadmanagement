@@ -15,5 +15,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite
 		public DateTime? LastUpdated { get; set; }
 
 		public string PreviewUrl { get; set; }
+
+		public string Uuid { get; set; }
 	}
 }
