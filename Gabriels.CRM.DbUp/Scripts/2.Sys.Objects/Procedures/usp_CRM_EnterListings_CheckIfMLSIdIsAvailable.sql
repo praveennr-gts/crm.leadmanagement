@@ -7,13 +7,21 @@ GO
 CREATE
 	OR
 
-ALTER PROCEDURE [dbo].[usp_CRM_EnterListings_CheckIfMLSIdIsAvailable] @IdMLS NVARCHAR(100)
+ALTER PROCEDURE [dbo].[usp_CRM_EnterListings_CheckIfMLSIdIsAvailable] @IdAppUserContext INT
+	,@IdMLS NVARCHAR(100)
 AS
 BEGIN
+	DECLARE @IdAccountGroup INT
+
+	SELECT @IdAccountGroup = IdAccountGroup
+	FROM AppUser_Contexts
+	WHERE IdAppUserContext = @IdAppUserContext
+
 	IF EXISTS (
 			SELECT TOP 1 1
 			FROM EnterListings_ManuallyEntered
-			WHERE IdMLS = @IdMLS
+			WHERE IdAccountGroup = @IdAccountGroup
+				AND IdMLS = @IdMLS
 			)
 	BEGIN
 		SELECT 1 AS Result
