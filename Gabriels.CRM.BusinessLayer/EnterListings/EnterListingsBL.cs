@@ -122,7 +122,8 @@ namespace Gabriels.CRM.BusinessLayer.EnterListings
 
         public async Task<bool> CheckIfMLSIdIsAvailableinDBAsync(string idMLS)
         {
-            return await _enterListingsDAL.CheckIfMLSIdIsAvailableinDBAsync(idMLS);
+            var user = _applicationUserProvider.GetApplicationUser();
+            return await _enterListingsDAL.CheckIfMLSIdIsAvailableinDBAsync(user.CurrentContext.IdAppUserContext, idMLS);
         }
     }
 }

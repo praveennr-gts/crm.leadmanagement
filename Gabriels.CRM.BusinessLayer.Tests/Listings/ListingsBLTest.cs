@@ -444,10 +444,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 				});
 			listingsDAL.Setup(
 				dal =>
-					dal.GetListingByIdMLSAsync(It.IsAny<string>(), It.IsAny<IEnumerable<int>>(), It.IsAny<ListingsQueryType>(), It.IsAny<string>(), ElasticSearchType.Listings))
+					dal.GetListingByIdMLSAsync(It.IsAny<string>(), It.IsAny<IEnumerable<int>>(), It.IsAny<ListingsQueryType>(), It.IsAny<string>(), ElasticSearchType.Listings, It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(
-					Task.FromResult(new ListingESInfo()));			
-			listingESByListingESInfoGetter
+                    Task.FromResult(new Tuple<IEnumerable<ListingESInfo>, int>(new List<ListingESInfo>(), It.IsAny<int>())));
+            listingESByListingESInfoGetter
 				.Setup(dal => dal.GetListingES(It.IsAny<ListingESInfo>(), It.IsAny<bool>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(new ListingES()));
 
@@ -588,10 +588,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 				});
 			listingsDAL.Setup(
 				dal =>
-					dal.GetListingByIdMLSAsync(It.IsAny<string>(), It.IsAny<IEnumerable<int>>(), It.IsAny<ListingsQueryType>(), It.IsAny<string>(), ElasticSearchType.Listings))
+					dal.GetListingByIdMLSAsync(It.IsAny<string>(), It.IsAny<IEnumerable<int>>(), It.IsAny<ListingsQueryType>(), It.IsAny<string>(), ElasticSearchType.Listings, It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(
-					Task.FromResult(new ListingESInfo()));			
-			listingESByListingESInfoGetter
+                    Task.FromResult(new Tuple<IEnumerable<ListingESInfo>, int>(new List<ListingESInfo>(), It.IsAny<int>())));
+            listingESByListingESInfoGetter
 				.Setup(dal => dal.GetListingES(It.IsAny<ListingESInfo>(), It.IsAny<bool>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(new ListingES()));
 

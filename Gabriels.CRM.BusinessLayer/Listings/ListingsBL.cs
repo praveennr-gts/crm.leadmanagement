@@ -21,9 +21,9 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
-	using Gabriels.CRM.Common.Entities.Enums;
+    using Gabriels.CRM.Common.Entities.Enums;
 
-	public class ListingsBL : BaseBL, IListingsBL
+    public class ListingsBL : BaseBL, IListingsBL
 	{
 		private readonly IListingsDAL _listingsDAL;
 		private readonly IListingEnhancementDAL _listingEnhancementDAL;
@@ -386,9 +386,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var listingESInfo = await _listingsDAL.GetListingByIdMLSAsync(user.WebsiteAccountHierarchy, _configurationBL.GetIdClientsForListings(), user.ListingsQueryAccountFilterType, IdMLS, elasticSearchType);
-
-			return listingESInfo == null ? null : await _listingESByListingESInfoGetter.GetListingES(listingESInfo);
+			var listingESInfoList = await _listingsDAL.GetListingByIdMLSAsync(user.WebsiteAccountHierarchy, _configurationBL.GetIdClientsForListings(), user.ListingsQueryAccountFilterType, IdMLS, elasticSearchType);            
+            var listingESInfo = listingESInfoList.Item2 > 0 ? listingESInfoList.Item1.FirstOrDefault() : null;
+            return listingESInfo == null ? null : await _listingESByListingESInfoGetter.GetListingES(listingESInfo);
 		}
 
 		public async Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(
@@ -698,10 +698,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings
         public async Task<bool> CheckIfMLSIdIsAvailableinESAsync(string idMLS, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
         {
             var user = _applicationUserProvider.GetApplicationUser();
-
-            var listingESInfo = await _listingsDAL.GetListingByIdMLSAsync(user.WebsiteAccountHierarchy, _configurationBL.GetIdClientsForListings(), user.ListingsQueryAccountFilterType, idMLS, elasticSearchType);
-
-            return listingESInfo == null ? false : true;
+            
+            var results = await _listingsDAL.GetListingByIdMLSAsync(user.WebsiteAccountHierarchy, _configurationBL.GetIdClientsForListings(), ListingsQueryType.UseIdClient, idMLS, elasticSearchType, 0, 0);
+            return results?.Item2 > 0 ? true : false;          
         }
     }
 }

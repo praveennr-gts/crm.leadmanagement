@@ -206,9 +206,13 @@ namespace Gabriels.CRM.DataAccessLayer.EnterListings
             });
         }
 
-        public async Task<bool> CheckIfMLSIdIsAvailableinDBAsync(string idMLS)
+        public async Task<bool> CheckIfMLSIdIsAvailableinDBAsync(int idAppUserContext, string idMLS)
         {
-            return await QueryFirstOrDefaultAsync<bool>("usp_CRM_EnterListings_CheckIfMLSIdIsAvailable", new { idMLS });
+            return await QueryFirstOrDefaultAsync<bool>("usp_CRM_EnterListings_CheckIfMLSIdIsAvailable", new 
+            { 
+                IdAppUserContext = idAppUserContext,
+                IdMLS = idMLS
+            });
         }
     }
 }

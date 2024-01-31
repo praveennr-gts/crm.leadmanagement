@@ -311,12 +311,14 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			});
 		}
 
-		public async Task<ListingESInfo> GetListingByIdMLSAsync(
+		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingByIdMLSAsync(
 			string accountHierarchy,
 			IEnumerable<int> idClients,
 			ListingsQueryType listingsQueryType,
 			string idMLS,
-			ElasticSearchType elasticSearchType)
+			ElasticSearchType elasticSearchType,
+            int recordsFrom = 0,
+            int size = 500)
 		{
 			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType) || string.IsNullOrEmpty(idMLS))
 			{
@@ -327,9 +329,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				SetAccountHierarchyIdClientFilter(new[] {accountHierarchy}, idClients, listingsQueryType) &&
 				_listingSearchFilterProvider.GetIdMLSFilter(idMLS);
 
-			var listings = await GetListingsAsync(queryContainer, null, elasticSearchType);
-
-			return listings.Item2 > 0 ? listings.Item1.First() : null;
+			return await GetListingsAsync(queryContainer, null, elasticSearchType, recordsFrom, size);			
 		}
 
 		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetFilteredListingsAsync(
