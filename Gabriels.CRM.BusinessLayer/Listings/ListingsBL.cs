@@ -694,6 +694,15 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			var result = await _listingsDAL.GetRecordsByIdsAsync(idRecord);
 			return Mapper.Map<RecordData>(result);
 		}
-	}
+
+        public async Task<bool> CheckIfMLSIdIsAvailableinESAsync(string idMLS, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
+        {
+            var user = _applicationUserProvider.GetApplicationUser();
+
+            var listingESInfo = await _listingsDAL.GetListingByIdMLSAsync(user.WebsiteAccountHierarchy, _configurationBL.GetIdClientsForListings(), user.ListingsQueryAccountFilterType, idMLS, elasticSearchType);
+
+            return listingESInfo == null ? false : true;
+        }
+    }
 }
 

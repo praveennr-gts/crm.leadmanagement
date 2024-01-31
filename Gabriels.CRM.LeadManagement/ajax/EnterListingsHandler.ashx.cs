@@ -1,6 +1,7 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account.AdminTool;
 using Gabriels.CRM.BusinessLayer.EnterListings;
 using Gabriels.CRM.BusinessLayer.Entities.EnterListings;
+using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.LeadManagement;
 using System;
 using System.Collections.Generic;
@@ -19,9 +20,11 @@ namespace LeadManagement.ajax
         private const string GetAmenities = "GetAmenities";
         private const string GetInActiveListings = "GetInActiveListings";
         private const string DeleteInactiveListing = "DeleteInactiveListing";
+        private const string CheckIfMLSIdIsAvailable = "CheckIfMLSIdIsAvailable";
 
         public IEnterListingsBL EnterListingsBL { get; set; }
         public IAdminToolBL AdminToolBL { get; set; }
+        public IListingsBL ListingsBL { get; set; }
 
         public override async Task<ProcessActionResult> GetActionResult(string action)
         {
@@ -196,6 +199,23 @@ namespace LeadManagement.ajax
 							Message = status ? "InactiveListing has been deleted" : "Error deleting InactiveListing"
                         };
 					}
+
+                case CheckIfMLSIdIsAvailable:
+                {
+                    var idMLS = ActionParameters.GetString("idMLS")?.ToLowerInvariant().Trim();
+                    if (!await EnterListingsBL.CheckIfMLSIdIsAvailableinDBAsync(idMLS))
+                    {                        
+                        return new ProcessActionResult
+						{
+							Status = await ListingsBL.CheckIfMLSIdIsAvailableinESAsync(idMLS),
+						};
+                    }
+                    
+                    return new ProcessActionResult
+                    {
+                        Status = true,
+                    };
+                }
 
                 default:
                     {

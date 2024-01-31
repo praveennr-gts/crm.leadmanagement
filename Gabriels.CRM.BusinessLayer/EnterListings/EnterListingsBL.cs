@@ -119,5 +119,10 @@ namespace Gabriels.CRM.BusinessLayer.EnterListings
 
             return Mapper.Map<IEnumerable<EnterListing>>(result);
         }
+
+        public async Task<bool> CheckIfMLSIdIsAvailableinDBAsync(string idMLS)
+        {
+            return await _enterListingsDAL.CheckIfMLSIdIsAvailableinDBAsync(idMLS);
+        }
     }
 }

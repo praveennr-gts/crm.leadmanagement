@@ -205,5 +205,10 @@ namespace Gabriels.CRM.DataAccessLayer.EnterListings
                 SearchTerm = searchTerm
             });
         }
+
+        public async Task<bool> CheckIfMLSIdIsAvailableinDBAsync(string idMLS)
+        {
+            return await QueryFirstOrDefaultAsync<bool>("usp_CRM_EnterListings_CheckIfMLSIdIsAvailable", new { idMLS });
+        }
     }
 }

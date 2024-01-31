@@ -576,5 +576,33 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			Assert.IsTrue(result);
 		}
 
+		[Test]
+		public async Task Test_CheckIfMLSIdIsAvailableinESAsync()
+		{
+			//Arrange
+			timeZoneBL.Setup(bl => bl.ConvertDateTimeToString(It.IsAny<DateTime?>(), It.IsAny<string>())).Returns(It.IsAny<string>());
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					Website = new Website { IdWebsite = 1 }
+				});
+			listingsDAL.Setup(
+				dal =>
+					dal.GetListingByIdMLSAsync(It.IsAny<string>(), It.IsAny<IEnumerable<int>>(), It.IsAny<ListingsQueryType>(), It.IsAny<string>(), ElasticSearchType.Listings))
+				.Returns(
+					Task.FromResult(new ListingESInfo()));			
+			listingESByListingESInfoGetter
+				.Setup(dal => dal.GetListingES(It.IsAny<ListingESInfo>(), It.IsAny<bool>(), It.IsAny<int>()))
+				.Returns(Task.FromResult(new ListingES()));
+
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
+
+			//Act
+			var result = await listingsBL.CheckIfMLSIdIsAvailableinESAsync(It.IsAny<string>(), ElasticSearchType.Listings);
+
+			//Assert
+			Assert.IsTrue(result);
+		}
+
 	}
 }

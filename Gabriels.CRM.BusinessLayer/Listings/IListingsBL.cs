@@ -82,5 +82,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		Task<bool> EnhanceListingAsync(string idListing, string ipAddress, IEnumerable<TypeMultimedia> multimedia, string commentsLong);		
 		
 		Task<RecordData> GetRecordsByIdsAsync(string idRecord);
-	}
+
+        Task<bool> CheckIfMLSIdIsAvailableinESAsync(string idMLS, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
+    }
 }
