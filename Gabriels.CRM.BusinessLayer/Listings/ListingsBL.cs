@@ -21,9 +21,9 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
-    using Gabriels.CRM.Common.Entities.Enums;
+	using Gabriels.CRM.Common.Entities.Enums;
 
-    public class ListingsBL : BaseBL, IListingsBL
+	public class ListingsBL : BaseBL, IListingsBL
 	{
 		private readonly IListingsDAL _listingsDAL;
 		private readonly IListingEnhancementDAL _listingEnhancementDAL;
@@ -382,13 +382,17 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return await _listingsDAL.GetRegionalCorporateAddressAsync(user.CurrentContext.IdAppUserContext);
 		}
 
-		public async Task<ListingES> GetListingByIdMLSAsync(string IdMLS, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
+		public async Task<ListingES> GetListingByIdMLSAsync(string idMLS, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var listingESInfoList = await _listingsDAL.GetListingByIdMLSAsync(user.WebsiteAccountHierarchy, _configurationBL.GetIdClientsForListings(), user.ListingsQueryAccountFilterType, IdMLS, elasticSearchType);            
-            var listingESInfo = listingESInfoList.Item2 > 0 ? listingESInfoList.Item1.FirstOrDefault() : null;
-            return listingESInfo == null ? null : await _listingESByListingESInfoGetter.GetListingES(listingESInfo);
+			var listingESInfoList = await _listingsDAL.GetListingByIdMLSAsync(
+				user.WebsiteAccountHierarchy, _configurationBL.GetIdClientsForListings(),
+				user.ListingsQueryAccountFilterType, idMLS, elasticSearchType);
+
+			return listingESInfoList.Item2 > 0 && listingESInfoList.Item1 != null
+				? await _listingESByListingESInfoGetter.GetListingES(listingESInfoList.Item1)
+				: null;
 		}
 
 		public async Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(
@@ -695,13 +699,14 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return Mapper.Map<RecordData>(result);
 		}
 
-        public async Task<bool> CheckMLSIdExistsInESAsync(string idMLS, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
-        {
-            var user = _applicationUserProvider.GetApplicationUser();
-            
-            var results = await _listingsDAL.GetListingByIdMLSAsync(user.WebsiteAccountHierarchy, _configurationBL.GetIdClientsForListings(), ListingsQueryType.UseIdClient, idMLS, elasticSearchType, 0, 0);
-            return results?.Item2 > 0;          
-        }
-    }
+		public async Task<bool> CheckMLSIdExistsInESAsync(string idMLS, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			return (await _listingsDAL.GetListingByIdMLSAsync(
+				user.WebsiteAccountHierarchy, _configurationBL.GetIdClientsForListings(),
+				ListingsQueryType.UseIdClient, idMLS, elasticSearchType, 0, 0))?.Item2 > 0;
+		}
+	}
 }
 

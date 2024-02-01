@@ -1,15 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Autofac.Extras.DynamicProxy;
-using Gabriels.CRM.BusinessLayer.Entities.Listings;
-using Gabriels.CRM.Common.Interceptors.Setup;
-using Gabriels.CRM.Common.Entities.Enums;
+﻿using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
-using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
+using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
+using Gabriels.CRM.Common.Entities.Enums;
+using Gabriels.CRM.Common.Interceptors.Setup;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
@@ -54,7 +54,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<string> GetRegionalCorporateAddressAsync();
 
-		Task<ListingES> GetListingByIdMLSAsync(string IdMLS, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
+		Task<ListingES> GetListingByIdMLSAsync(string idMLS, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
 
 		Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(Dictionary<string, object> filters,
 			ListingFilterType filterType = ListingFilterType.All,
