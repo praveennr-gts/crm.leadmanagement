@@ -237,13 +237,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.EnterListings
         }
 
         [Test]
-        public async Task Test_CheckIfMLSIdIsAvailableinDBAsync()
+        public async Task Test_CheckMLSIdExistsInDBAsync()
         {
             //Arrange
-            enterListingsDAL.Setup(dal => dal.CheckIfMLSIdIsAvailableinDBAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(true));
+            enterListingsDAL.Setup(dal => dal.CheckMLSIdExistsInDBAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(true));
 
             //Act
-            var result = await enterListingsBL.CheckIfMLSIdIsAvailableinDBAsync(It.IsAny<string>());
+            var result = await enterListingsBL.CheckMLSIdExistsInDBAsync(It.IsAny<string>());
 
             //Assert
             Assert.IsTrue(result);

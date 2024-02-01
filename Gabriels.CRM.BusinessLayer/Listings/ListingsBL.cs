@@ -695,12 +695,12 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return Mapper.Map<RecordData>(result);
 		}
 
-        public async Task<bool> CheckIfMLSIdIsAvailableinESAsync(string idMLS, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
+        public async Task<bool> CheckMLSIdExistsInESAsync(string idMLS, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
         {
             var user = _applicationUserProvider.GetApplicationUser();
             
             var results = await _listingsDAL.GetListingByIdMLSAsync(user.WebsiteAccountHierarchy, _configurationBL.GetIdClientsForListings(), ListingsQueryType.UseIdClient, idMLS, elasticSearchType, 0, 0);
-            return results?.Item2 > 0 ? true : false;          
+            return results?.Item2 > 0;          
         }
     }
 }

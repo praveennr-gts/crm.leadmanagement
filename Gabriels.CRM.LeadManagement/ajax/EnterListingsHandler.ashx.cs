@@ -20,7 +20,7 @@ namespace LeadManagement.ajax
         private const string GetAmenities = "GetAmenities";
         private const string GetInActiveListings = "GetInActiveListings";
         private const string DeleteInactiveListing = "DeleteInactiveListing";
-        private const string CheckIfMLSIdIsAvailable = "CheckIfMLSIdIsAvailable";
+        private const string CheckMLSIdExists = "CheckMLSIdExists";
 
         public IEnterListingsBL EnterListingsBL { get; set; }
         public IAdminToolBL AdminToolBL { get; set; }
@@ -200,21 +200,10 @@ namespace LeadManagement.ajax
                         };
 					}
 
-                case CheckIfMLSIdIsAvailable:
+                case CheckMLSIdExists:
                 {
-                    var idMLS = ActionParameters.GetString("idMLS")?.ToLowerInvariant().Trim();
-                    if (!await EnterListingsBL.CheckIfMLSIdIsAvailableinDBAsync(idMLS))
-                    {                        
-                        return new ProcessActionResult
-						{
-							Status = await ListingsBL.CheckIfMLSIdIsAvailableinESAsync(idMLS),
-						};
-                    }
-                    
-                    return new ProcessActionResult
-                    {
-                        Status = true,
-                    };
+                    var idMLS = ActionParameters.GetString("idMLS")?.ToLowerInvariant().Trim();                                            
+                    return new ProcessActionResult { Status = await EnterListingsBL.CheckMLSIdExistsInDBAsync(idMLS) || await ListingsBL.CheckMLSIdExistsInESAsync(idMLS) };                   
                 }
 
                 default:

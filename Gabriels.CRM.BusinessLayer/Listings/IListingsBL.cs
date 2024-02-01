@@ -83,6 +83,6 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		
 		Task<RecordData> GetRecordsByIdsAsync(string idRecord);
 
-        Task<bool> CheckIfMLSIdIsAvailableinESAsync(string idMLS, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
+        Task<bool> CheckMLSIdExistsInESAsync(string idMLS, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
     }
 }
