@@ -1,8 +1,10 @@
-﻿using Gabriels.CRM.BusinessLayer.Configuration;
+﻿using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Saml;
 using Gabriels.CRM.BusinessLayer.Views.Validators;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Base;
 using LeadManagement.Utilities;
@@ -15,9 +17,6 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
-using Gabriels.CRM.BusinessLayer.Account;
-using Gabriels.CRM.Common.Logging;
-using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement
 {
@@ -53,7 +52,7 @@ namespace LeadManagement
 
 			var template = "";
 			var configuration = "";
-			var view = context.Request["view"]?.ToLower() ?? string.Empty;
+			var view = context.Request["view"]?.ToLower();
 
 			if (!string.IsNullOrEmpty(view))
 			{
@@ -75,8 +74,11 @@ namespace LeadManagement
 
 				if (curLoginUser == null)
 				{
-					if (ConfigurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableIdentityProviderRedirect, GetCurrentConfiguration(currentSiteSettings.Configuration))
-					&& config["view"].ToString() != "homeview" && config["view"].ToString() != "privacypolicyview" && config["view"].ToString() != "termsandconditionsview")
+					if (ConfigurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableIdentityProviderRedirect,
+						    GetCurrentConfiguration(currentSiteSettings.Configuration))
+					    && config["view"].ToString() != "homeview"
+					    && config["view"].ToString() != "privacypolicyview"
+					    && config["view"].ToString() != "termsandconditionsview")
 					{
 						var identityProvider = await IdentityProviderBL.GetIdentityProviderInfoByIdWebsiteAsync(currentSiteSettings.IdWebsite);
 						if (identityProvider != null && !string.IsNullOrEmpty(identityProvider.SSOHttpRedirectBinding))
@@ -86,16 +88,16 @@ namespace LeadManagement
 					}
 
 					if (config["view"].ToString() != "homeview"
-						&& config["view"].ToString() != "loginview"
-						&& config["view"].ToString() != "signupview"
-						&& config["view"].ToString() != "resetpasswordview"
-						&& config["view"].ToString() != "privacypolicyview"
-						&& config["view"].ToString() != "termsandconditionsview"
-						&& config["view"].ToString() != "registercityhomesuserview")
+					    && config["view"].ToString() != "loginview"
+					    && config["view"].ToString() != "signupview"
+					    && config["view"].ToString() != "resetpasswordview"
+					    && config["view"].ToString() != "privacypolicyview"
+					    && config["view"].ToString() != "termsandconditionsview"
+					    && config["view"].ToString() != "registercityhomesuserview")
 					{
 						var redirectUrl = view + (!string.IsNullOrEmpty(context.Request["id"]) ? "/" + context.Request["id"] : "");
 
-						if (context.Request.RawUrl?.ToLower().StartsWith("/requesthandler.ashx") == true)
+						if (context.Request.RawUrl.ToLower().StartsWith("/requesthandler.ashx"))
 						{
 							redirectUrl = context.Request.RawUrl;
 						}
@@ -106,7 +108,6 @@ namespace LeadManagement
 							{
 								redirectUrl = "AdminAvailabilityCalendar";
 							}
-
 							else if (redirectUrl.Equals("contactmanager-contacts", StringComparison.CurrentCultureIgnoreCase))
 							{
 								redirectUrl = "contactmanager/contacts";
@@ -172,7 +173,6 @@ namespace LeadManagement
 							{
 								redirectUrl = "AEProjectManager";
 							}
-
 							else if (redirectUrl.Equals("ListingManager/AgentListings", StringComparison.CurrentCultureIgnoreCase))
 							{
 								redirectUrl = "MyListingManager";
@@ -205,7 +205,6 @@ namespace LeadManagement
 							{
 								redirectUrl = "CrossMarketingListings";
 							}
-
 							else if (redirectUrl.Equals("OfflineListingManager/DBPrivate", StringComparison.CurrentCultureIgnoreCase))
 							{
 								redirectUrl = "DBOfflineListingManager";
@@ -245,60 +244,59 @@ namespace LeadManagement
 					config["curUser"] = curLoginUser.AppUserName;
 					config["PhotoUrl"] = curLoginUser.PhotoUrl;
 					config["ProfileImageUrl"] = curLoginUser.ProfileImageUrl;
-					config["UserDetail"] =
-						new
-						{
-							// ReSharper disable RedundantAnonymousTypePropertyName
-							// disabling redundant type property name to protect from issues when refactoring, as this dynamic is used directly by the resources code
-							IdAccount = curLoginUser.CurrentContext.IdAccount,
-							IdAccountGroup = curLoginUser.CurrentContext.IdAccountGroup,
-							IdUser = curLoginUser.IdUser,
-							IdAppUser = curLoginUser.IdAppUser,
-							AppUserName = curLoginUser.AppUserName,
-							ProfileImageUrl = curLoginUser.ProfileImageUrl,
-							//UserType = Enum.GetName(typeof(UserType), curLoginUser.UserType),
-							RecordType = Enum.GetName(typeof(RecordType), curLoginUser.RecordType),
-							Name = curLoginUser.Name,
-							LastName = curLoginUser.LastName,
-							FirstName = curLoginUser.FirstName,
-							Email = curLoginUser.Email,
-							PhotoUrl = curLoginUser.PhotoUrl,
-							TwitterUrl = curLoginUser.TwitterUrl,
-							FacebookUrl = curLoginUser.FacebookUrl,
-							LinkedInUrl = curLoginUser.LinkedInUrl,
-							IdWebsite = curLoginUser.Website.IdWebsite,
-							InstagramUrl = curLoginUser.InstagramUrl,
-							ContactEmail = curLoginUser.PrimaryEmail,
-							PrimaryPhone = curLoginUser.PrimaryPhone,
-							ContactMobile = curLoginUser.MobilePhone,
-							ContactWebsite = curLoginUser.WebsiteName,
-							TemplateHeaderLogo = curLoginUser.TemplateHeaderLogo,
-							TemplateHeaderLogoDark = curLoginUser.TemplateHeaderLogoDark,
-							IdNotificationPreference = curLoginUser.IdNotificationPreference,
-							AgentDecodeSpokenLanguages = curLoginUser.AgentDecodeSpokenLanguages,
-							DateFormat = curLoginUser.DateFormat,
-							TimeFormat = curLoginUser.TimeFormat,
-							SalesGoal = curLoginUser.SalesGoal,
-							RentalsGoal = curLoginUser.RentalsGoal,
-							SalesCommissionGoal = curLoginUser.SalesCommissionGoal,
-							RentalsCommissionGoal = curLoginUser.RentalsCommissionGoal,
-							FollowUpSMS = curLoginUser.FollowUpSMS,
-							FollowUpEmail = curLoginUser.FollowUpEmail,
-							FollowUpCalendar = curLoginUser.FollowUpCalendar,
-							ConfluenceHelpEnabled = curLoginUser.ConfluenceHelpEnabled,
-							IncludeMyListingInDailyQuickLook = curLoginUser.IncludeMyListingInDailyQuickLook,
-							AuthorizeLogInAs = curLoginUser.AuthorizeLogInAs,
-							ReferenceAgentId = curLoginUser.ReferenceAgentId,
-							Year = curLoginUser.Year,
-							PAWIdAgent = curLoginUser.PAWIdAgent,
-							// ReSharper restore RedundantAnonymousTypePropertyName
-						};
+					config["UserDetail"] = new
+					{
+						// ReSharper disable RedundantAnonymousTypePropertyName
+						// disabling redundant type property name to protect from issues when refactoring, as this dynamic is used directly by the resources code
+						curLoginUser.CurrentContext.IdAccount,
+						curLoginUser.CurrentContext.IdAccountGroup,
+						curLoginUser.IdUser,
+						curLoginUser.IdAppUser,
+						curLoginUser.AppUserName,
+						curLoginUser.ProfileImageUrl,
+						//UserType = Enum.GetName(typeof(UserType), curLoginUser.UserType),
+						RecordType = Enum.GetName(typeof(RecordType), curLoginUser.RecordType),
+						curLoginUser.Name,
+						curLoginUser.LastName,
+						curLoginUser.FirstName,
+						curLoginUser.Email,
+						curLoginUser.PhotoUrl,
+						curLoginUser.TwitterUrl,
+						curLoginUser.FacebookUrl,
+						curLoginUser.LinkedInUrl,
+						curLoginUser.Website.IdWebsite,
+						curLoginUser.InstagramUrl,
+						ContactEmail = curLoginUser.PrimaryEmail,
+						curLoginUser.PrimaryPhone,
+						ContactMobile = curLoginUser.MobilePhone,
+						ContactWebsite = curLoginUser.WebsiteName,
+						curLoginUser.TemplateHeaderLogo,
+						curLoginUser.TemplateHeaderLogoDark,
+						curLoginUser.IdNotificationPreference,
+						curLoginUser.AgentDecodeSpokenLanguages,
+						curLoginUser.DateFormat,
+						curLoginUser.TimeFormat,
+						curLoginUser.SalesGoal,
+						curLoginUser.RentalsGoal,
+						curLoginUser.SalesCommissionGoal,
+						curLoginUser.RentalsCommissionGoal,
+						curLoginUser.FollowUpSMS,
+						curLoginUser.FollowUpEmail,
+						curLoginUser.FollowUpCalendar,
+						curLoginUser.ConfluenceHelpEnabled,
+						curLoginUser.IncludeMyListingInDailyQuickLook,
+						curLoginUser.AuthorizeLogInAs,
+						curLoginUser.ReferenceAgentId,
+						curLoginUser.Year,
+						curLoginUser.PAWIdAgent,
+						// ReSharper restore RedundantAnonymousTypePropertyName
+					};
 
 					config["id"] = context.Request["id"];
 					config["action"] = context.Request["action"];
 
 					if (!await ViewValidatorFactory.ViewFeatureValidator.IsValidAsync(view)
-					|| !await ViewValidatorFactory.ViewPermissionValidator.IsValidAsync(view))
+					    || !await ViewValidatorFactory.ViewPermissionValidator.IsValidAsync(view))
 					{
 						config["error"] = "Not authorized!";
 						await RenderPageAsync(context, config, ViewName.Error);
@@ -324,26 +322,34 @@ namespace LeadManagement
 				var config = GetCurrentConfiguration(currentSiteSettings.Configuration);
 
 				if (!config.Current.ContainsKey("siteSettings"))
+				{
 					config.Current.Add("siteSettings", JObject.FromObject(currentSiteSettings));
+				}
 
 				if (!config.Current.ContainsKey("templates"))
 				{
-					var siteCustomTemplates = LeadManagementHelper.CustomTemplateCollection.ContainsKey(currentSiteSettings.IdWebsite)
-						? LeadManagementHelper.CustomTemplateCollection[currentSiteSettings.IdWebsite]
+					var siteCustomTemplates = LeadManagementHelper.CustomTemplateCollection.TryGetValue(
+						currentSiteSettings.IdWebsite, out var value)
+						? value
 						: null;
 
 					if (siteCustomTemplates != null)
+					{
 						config.Current.Add("templates", siteCustomTemplates);
+					}
 				}
 
 				if (!config.Current.ContainsKey("views"))
 				{
-					var siteCustomViews = LeadManagementHelper.CustomViewsCollection.ContainsKey(currentSiteSettings.IdWebsite)
-						? LeadManagementHelper.CustomViewsCollection[currentSiteSettings.IdWebsite]
+					var siteCustomViews = LeadManagementHelper.CustomViewsCollection.TryGetValue(
+						currentSiteSettings.IdWebsite, out var value)
+						? value
 						: null;
 
 					if (siteCustomViews != null)
+					{
 						config.Current.Add("views", siteCustomViews);
+					}
 				}
 
 				config.Current.Add("AdminMode", curLoginUser != null && curLoginUser.RecordType == RecordType.Broker);
@@ -376,7 +382,7 @@ namespace LeadManagement
 		/// <param name="relativeTemplatePath">Relative path to the template.</param>
 		/// <param name="data"></param>
 		/// <returns>The contents of the rendered template through Nustache.</returns>
-		private async Task<string> ProcessTemplate(string relativeTemplatePath, object data)
+		private static async Task<string> ProcessTemplate(string relativeTemplatePath, object data)
 		{
 			// get the template contents
 			var templateContents = await ResourcesHandler.GetResourceFile(System.Web.Hosting.HostingEnvironment.MapPath(relativeTemplatePath));
@@ -388,8 +394,8 @@ namespace LeadManagement
 		private Configuration GetCurrentConfiguration(string configuration)
 		{
 			var config = AuthenticationManager.CurrentUser != null
-							? AuthenticationManager.CurrentUser.Configuration
-							: ConfigurationBL.GetConfiguration(configuration);
+				? AuthenticationManager.CurrentUser.Configuration
+				: ConfigurationBL.GetConfiguration(configuration);
 
 			return new Configuration
 			{
@@ -405,17 +411,19 @@ namespace LeadManagement
 			                                         $"IsMobile:{IsMobile(HttpContext.Current)}{Environment.NewLine}" +
 			                                         $"Header:{HttpContext.Current.Request.UserAgent}"));
 
-			if (user == null || !IsMobile(HttpContext.Current)) return;
+			if (user == null || !IsMobile(HttpContext.Current))
+			{
+				return;
+			}
 
 			HttpContext.Current.Response.Headers.Add(HeaderXVelocityLoginPingURL, AccountUrlBL.GetLoginPingUrl());
 			HttpContext.Current.Response.Headers.Add(HeaderXVelocityLoginAuthenticateURL, AccountUrlBL.GetLoginAuthenticateUrl());
 			HttpContext.Current.Response.Headers.Add(HeaderXVelocityLogoutURL, AccountUrlBL.GetLogoutUrl());
 		}
 
-		private bool IsMobile(HttpContext context)
-		{
-			if (context == null || context.Request == null) return false;
-			return context.Request.Browser.IsMobileDevice || (context.Request.UserAgent?.ToLowerInvariant().Contains("mobile") ?? false);
-		}
+		private static bool IsMobile(HttpContext context)
+			=> context?.Request != null &&
+			   (context.Request.Browser.IsMobileDevice ||
+			    (context.Request.UserAgent?.ToLowerInvariant().Contains("mobile") ?? false));
 	}
 }
