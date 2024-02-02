@@ -45,5 +45,12 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
+		public async Task<bool> GetAgentWebsiteDomainStatusCheck(int idAppUser)
+		{
+			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_AgentWebsite_GetDomainStatusCheck", new
+			{
+				IdAppUser = idAppUser
+			});
+		}
 	}
 }

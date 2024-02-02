@@ -103,6 +103,7 @@ namespace LeadManagement.ajax
 		private const string IsDataLinkCompleted = "IsDataLinkCompleted";
 		private const string GetAgentWebsiteDomainName = "GetAgentWebsiteDomainName";
 		private const string SetAgentWebsiteDomainName = "SetAgentWebsiteDomainName";
+		private const string GetAgentWebsiteDomainStatusCheck = "GetAgentWebsiteDomainStatusCheck ";
 
 		public IAccountBL AccountBL { get; set; }
 		public IAdminToolSSOBL AdminToolSingleSignOnBl { get; set; }
@@ -1318,6 +1319,14 @@ namespace LeadManagement.ajax
 						)
 					};
 
+				}
+
+				case GetAgentWebsiteDomainStatusCheck:
+				{
+					return new ProcessActionResult
+					{
+						Status = await AgentBL.GetAgentWebsiteDomainStatusCheck()
+					};
 				}
 
 				#endregion
