@@ -38,7 +38,7 @@ BEGIN
 		WHERE IdAppuser = @IdAppuser
 			AND IdPaymentType IN (
 				7
-				,8
+				,11
 				)
 			AND PaymentStatus = 'Paid'
 			AND ISNULL(SubscriptionId, '') <> ''
@@ -71,5 +71,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_GetMultiplePaymentLogsForCancelBySubscriptionId
+	ON [dbo].[usp_CRM_GetMultiplePaymentLogsForCancelBySubscriptionId]
 	TO [crm]

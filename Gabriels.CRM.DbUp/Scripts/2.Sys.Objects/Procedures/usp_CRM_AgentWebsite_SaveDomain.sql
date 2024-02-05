@@ -58,7 +58,7 @@ BEGIN
 	BEGIN
 		SELECT @SSLCost = Cost
 		FROM Configuration_PaymentTypes
-		WHERE PaymentType = 'SSLCertificate'
+		WHERE PaymentType = 'AgentWebsiteSSLCertificate'
 	END
 
 	SET @TotalCost = @CustomDomainCost + @SSLCost
