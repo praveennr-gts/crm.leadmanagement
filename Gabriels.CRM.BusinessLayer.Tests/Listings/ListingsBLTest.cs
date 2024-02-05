@@ -436,22 +436,23 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 		public async Task Test_GetListingByIdMLSAsync()
 		{
 			//Arrange
-			timeZoneBL.Setup(bl => bl.ConvertDateTimeToString(It.IsAny<DateTime?>(), It.IsAny<string>())).Returns(It.IsAny<string>());
+			timeZoneBL.Setup(bl => bl.ConvertDateTimeToString(It.IsAny<DateTime?>(), It.IsAny<string>()))
+				.Returns(It.IsAny<string>());
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser
 				{
 					Website = new Website { IdWebsite = 1 }
 				});
-			listingsDAL.Setup(
-				dal =>
-					dal.GetListingByIdMLSAsync(It.IsAny<string>(), It.IsAny<IEnumerable<int>>(), It.IsAny<ListingsQueryType>(), It.IsAny<string>(), ElasticSearchType.Listings))
-				.Returns(
-					Task.FromResult(new ListingESInfo()));			
-			listingESByListingESInfoGetter
-				.Setup(dal => dal.GetListingES(It.IsAny<ListingESInfo>(), It.IsAny<bool>(), It.IsAny<int>()))
+			listingsDAL.Setup(dal => dal.GetListingByIdMLSAsync(It.IsAny<string>(), It.IsAny<IEnumerable<int>>(),
+					It.IsAny<ListingsQueryType>(), It.IsAny<string>(), ElasticSearchType.Listings, It.IsAny<int>(),
+					It.IsAny<int>()))
+				.Returns(Task.FromResult(new Tuple<ListingESInfo, int>(new ListingESInfo(), It.IsAny<int>())));
+			listingESByListingESInfoGetter.Setup(
+					dal => dal.GetListingES(It.IsAny<ListingESInfo>(), It.IsAny<bool>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(new ListingES()));
 
-			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
+				configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
 
 			//Act
 			var result = await listingsBL.GetListingByIdMLSAsync(It.IsAny<string>(), ElasticSearchType.Listings);
@@ -571,6 +572,38 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
 			var result = await listingsBL.EnhanceListingAsync("123-l-123123", It.IsAny<string>(),
 				It.IsAny<IEnumerable<TypeMultimedia>>(), It.IsAny<string>());
+
+			//Assert
+			Assert.IsTrue(result);
+		}
+
+		[Test]
+		public async Task Test_CheckMLSIdExistsInESAsync()
+		{
+			//Arrange
+			timeZoneBL.Setup(bl => bl.ConvertDateTimeToString(It.IsAny<DateTime?>(), It.IsAny<string>()))
+				.Returns(It.IsAny<string>());
+			
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					Website = new Website { IdWebsite = 1 }
+				});
+
+			listingsDAL.Setup(dal => dal.GetListingByIdMLSAsync(It.IsAny<string>(), It.IsAny<IEnumerable<int>>(),
+					It.IsAny<ListingsQueryType>(), It.IsAny<string>(), ElasticSearchType.Listings, It.IsAny<int>(),
+					It.IsAny<int>()))
+				.Returns(Task.FromResult(new Tuple<ListingESInfo, int>(new ListingESInfo(), It.IsAny<int>())));
+
+			listingESByListingESInfoGetter.Setup(dal => dal.GetListingES(It.IsAny<ListingESInfo>(), It.IsAny<bool>(),
+					It.IsAny<int>()))
+				.Returns(Task.FromResult(new ListingES()));
+
+			listingsBL = new ListingsBL(listingsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
+				configurationBL.Object, listingESByListingESInfoGetter.Object, listingEnhancementDAL.Object);
+
+			//Act
+			var result = await listingsBL.CheckMLSIdExistsInESAsync(It.IsAny<string>());
 
 			//Assert
 			Assert.IsTrue(result);

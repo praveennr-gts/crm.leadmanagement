@@ -311,25 +311,26 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			});
 		}
 
-		public async Task<ListingESInfo> GetListingByIdMLSAsync(
+		public async Task<Tuple<ListingESInfo, int>> GetListingByIdMLSAsync(
 			string accountHierarchy,
 			IEnumerable<int> idClients,
 			ListingsQueryType listingsQueryType,
 			string idMLS,
-			ElasticSearchType elasticSearchType)
+			ElasticSearchType elasticSearchType,
+			int recordsFrom = 0,
+			int size = 500)
 		{
 			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType) || string.IsNullOrEmpty(idMLS))
 			{
 				return null;
 			}
 
-			var queryContainer =
-				SetAccountHierarchyIdClientFilter(new[] {accountHierarchy}, idClients, listingsQueryType) &&
-				_listingSearchFilterProvider.GetIdMLSFilter(idMLS);
+			var queryContainer = SetAccountHierarchyIdClientFilter(
+				                     new[] { accountHierarchy }, idClients, listingsQueryType) &&
+			                     _listingSearchFilterProvider.GetIdMLSFilter(idMLS);
+			var result = await GetListingsAsync(queryContainer, null, elasticSearchType, recordsFrom, size);
 
-			var listings = await GetListingsAsync(queryContainer, null, elasticSearchType);
-
-			return listings.Item2 > 0 ? listings.Item1.First() : null;
+			return new Tuple<ListingESInfo, int>(result.Item2 > 0 ? result.Item1.FirstOrDefault() : null, result.Item2);
 		}
 
 		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetFilteredListingsAsync(
@@ -858,7 +859,6 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			bool excludeFields = false)
 		{
 			var searchDescriptor = new SearchDescriptor<ListingESInfo>().From(recordsFrom).Size(size).TrackTotalHits();
-
 			searchDescriptor = searchDescriptor.Query(query => queryContainer);
 
 			if (fields != null && fields.Length > 0)
@@ -894,7 +894,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 					return l.Source;
 				});
 
-				return new Tuple<IEnumerable<ListingESInfo>, int>(listingsWithIds, (int) result.Total);
+				return new Tuple<IEnumerable<ListingESInfo>, int>(listingsWithIds, (int)result.Total);
 			}
 			catch (Exception ex)
 			{

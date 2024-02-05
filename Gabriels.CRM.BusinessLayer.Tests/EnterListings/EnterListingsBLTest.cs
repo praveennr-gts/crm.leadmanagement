@@ -235,5 +235,18 @@ namespace Gabriels.CRM.BusinessLayer.Tests.EnterListings
             //Assert
             Assert.IsTrue(result);
         }
+
+        [Test]
+        public async Task Test_CheckMLSIdExistsInDBAsync()
+        {
+            //Arrange
+            enterListingsDAL.Setup(dal => dal.CheckMLSIdExistsInDBAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(true));
+
+            //Act
+            var result = await enterListingsBL.CheckMLSIdExistsInDBAsync(It.IsAny<string>());
+
+            //Assert
+            Assert.IsTrue(result);
+        }
     }
 }
