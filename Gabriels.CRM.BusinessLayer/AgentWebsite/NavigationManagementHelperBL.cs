@@ -54,8 +54,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			{
 				var newChildLink = new SubMenuLinks(link);
 				
-				newChildLink.seopath = CleanupPrefixesForNonServiceAreaLinks(newChildLink.seopath);
-				newChildLink.url = CleanupPrefixesForNonServiceAreaLinks(newChildLink.url);
+				newChildLink.seopath = CleanupChannelNamePrefixesForLocationLinks(newChildLink.seopath);
+				newChildLink.url = CleanupChannelNamePrefixesForLocationLinks(newChildLink.url);
 
 				switch (parentName)
 				{
@@ -136,8 +136,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				foreach (var nonServiceAreaChildrenNode in navLink.childs.Where(nlc =>
 					         nlc.type == "location" && (!nlc.IsServiceArea || nlc.ServiceAreaNumber == 0)))
 				{
-					nonServiceAreaChildrenNode.seopath = CleanupPrefixesForNonServiceAreaLinks(nonServiceAreaChildrenNode.seopath);
-					nonServiceAreaChildrenNode.url = CleanupPrefixesForNonServiceAreaLinks(nonServiceAreaChildrenNode.url);
+					nonServiceAreaChildrenNode.seopath = CleanupChannelNamePrefixesForLocationLinks(nonServiceAreaChildrenNode.seopath);
+					nonServiceAreaChildrenNode.url = CleanupChannelNamePrefixesForLocationLinks(nonServiceAreaChildrenNode.url);
 
 					switch (navLink.name)
 					{
@@ -166,7 +166,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			}
 		}
 
-		private static string CleanupPrefixesForNonServiceAreaLinks(string link)
+		private static string CleanupChannelNamePrefixesForLocationLinks(string link)
 			=> link.Replace("sales/", string.Empty).Replace("rentals/", string.Empty);
 	}
 }
