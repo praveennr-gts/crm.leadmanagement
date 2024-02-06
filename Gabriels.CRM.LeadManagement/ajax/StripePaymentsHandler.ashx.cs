@@ -219,7 +219,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var redirectURL = $"https://{hostUrl}/AgentWebsitePage";
 
 					var stripePayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
-						PaymentType.SSLCertificate);
+						PaymentType.AgentWebsiteSSLCertificate);
 
 					var options = new SessionCreateOptions
 					{
@@ -844,7 +844,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
             // A SSLCertificate add for purchase, if user chooses SSLCertificate and it's not purchased yet.
             if (addSSLCertificate && !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
-                    (int)PaymentType.SSLCertificate, idAppUser, idListing))
+                    isPropertyWebsite ? (int)PaymentType.PropertyWebsiteSSLCertificate : (int)PaymentType.AgentWebsiteSSLCertificate, idAppUser, idListing))
             {
                 lineItems.Add(new SessionLineItemOptions //SSL Certificate
                 {
@@ -886,10 +886,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
             //To add SSLCertificate payment in Payments_Logs table, if user chooses SSLCertificate and it's not purchased yet.
             if (addSSLCertificate &&
                 !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
-                    (int)PaymentType.SSLCertificate, idAppUser, idListing))
+                    isPropertyWebsite ? (int)PaymentType.PropertyWebsiteSSLCertificate : (int)PaymentType.AgentWebsiteSSLCertificate, idAppUser, idListing))
             {
                 await ConfigurationBL.AddPaymentLogEntryAsync(idAppUser,
-                    (int)PaymentType.SSLCertificate, idListing, stripeSession.Id);
+                    isPropertyWebsite ? (int)PaymentType.PropertyWebsiteSSLCertificate : (int)PaymentType.AgentWebsiteSSLCertificate, idListing, stripeSession.Id);
             }
 
             return stripeSession;
@@ -965,10 +965,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 			// A SSLCertificate add for purchase, if user chooses SSLCertificate and it's not purchased yet.
 			if (addSSLCertificate && !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
-					(int)PaymentType.SSLCertificate, currentUser.IdAppUser, idListing))
+					isPropertyWebsite ? (int)PaymentType.PropertyWebsiteSSLCertificate : (int)PaymentType.AgentWebsiteSSLCertificate, currentUser.IdAppUser, idListing))
 			{
                 var sslPayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
-                    PaymentType.SSLCertificate);
+                    isPropertyWebsite ? PaymentType.PropertyWebsiteSSLCertificate : PaymentType.AgentWebsiteSSLCertificate);
 
                 if (!isVariousIntervalItems)
 				{
@@ -1021,10 +1021,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			//To add SSLCertificate payment in Payments_Logs table, if user chooses SSLCertificate and it's not purchased yet.
 			if (addSSLCertificate && !isVariousIntervalItems &&
 				!await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
-					(int)PaymentType.SSLCertificate, currentUser.IdAppUser, idListing))
+					isPropertyWebsite ? (int)PaymentType.PropertyWebsiteSSLCertificate : (int)PaymentType.AgentWebsiteSSLCertificate, currentUser.IdAppUser, idListing))
 			{
 				await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
-					(int)PaymentType.SSLCertificate, idListing, subscription.Id);
+					isPropertyWebsite ? (int)PaymentType.PropertyWebsiteSSLCertificate : (int)PaymentType.AgentWebsiteSSLCertificate, idListing, subscription.Id);
 			}            
 
 			if(subscription.Status == "active")
@@ -1133,7 +1133,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
                 case (int)PaymentType.AgentWebsiteCustomDomain:
                 case (int)PaymentType.PropertyWebsiteCustomDomain:
                     return "<html><body><h1>Thank you for purchasing Custom Domain!</h1></body></html>";
-                case (int)PaymentType.SSLCertificate:
+                case (int)PaymentType.PropertyWebsiteSSLCertificate:
+                case (int)PaymentType.AgentWebsiteSSLCertificate:
                     return "<html><body><h1>Thank you for purchasing SSL Certificate!</h1></body></html>";
                 default:
                     return "<html><body><h1>Thank you for purchasing Agent Website!</h1></body></html>";
