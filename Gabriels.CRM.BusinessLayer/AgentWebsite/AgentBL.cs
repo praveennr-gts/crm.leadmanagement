@@ -29,5 +29,11 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			var rowsAffected = await _agentDAL.SetDomainNameAsync(user.IdAppUser, domainName, subscriptionId, sslCertificateEnabled, isOwnDomain);
 			return rowsAffected > 0;
 		}
+
+		public async Task<bool> GetAgentWebsiteDomainStatusCheck()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _agentDAL.GetAgentWebsiteDomainStatusCheck(user.IdAppUser);
+		}
 	}
 }

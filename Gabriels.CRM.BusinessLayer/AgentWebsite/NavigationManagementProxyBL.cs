@@ -55,11 +55,12 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			{
 				if (navLink.type == "location")
 				{
-					var region = await _dxServiceProxyBL.GetFirstRegionBySeoPathsAsync(navLink.seopath);
+					var region = await _dxServiceProxyBL.GetFirstRegionBySeoPathsAsync(CleanupChannelNamePrefixesForLocationLinks(navLink.url));
 					if (region != null)
 					{
 						navLink.locationName = region.SuggestFull?.Replace($", {region.CountryAbbreviation}", "");
 						navLink.IdRegion = region.IdRegion;
+						navLink.location = region.SeoPath;
 					}
 				}
 
@@ -67,25 +68,28 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				{
 					navLinkChild.editable = true;
 
-					var childRegion = await _dxServiceProxyBL.GetFirstRegionBySeoPathsAsync(navLinkChild.seopath);
+					var childRegion = await _dxServiceProxyBL.GetFirstRegionBySeoPathsAsync(CleanupChannelNamePrefixesForLocationLinks(navLink.url));
 					if (childRegion == null)
 					{
 						continue;
 					}
 
+					navLinkChild.locationName = childRegion.SuggestFull?.Replace($", {childRegion.CountryAbbreviation}", "");
 					navLinkChild.IdRegion = childRegion.IdRegion;
-					navLinkChild.locationName = childRegion.SuggestFull?.Replace($", {childRegion.CountryAbbreviation}", ""); 
-					
-					navLinkChild.seopath = CleanupPrefixesForNonServiceAreaLinks(navLinkChild.seopath);
-					navLinkChild.url = CleanupPrefixesForNonServiceAreaLinks(navLinkChild.url);
+					navLinkChild.location = childRegion.SeoPath;
+
+					//TODO: this is temporarily commented, to check if Admin API is working correctly
+					//navLinkChild.seopath = CleanupChannelNamePrefixesForLocationLinks(navLinkChild.seopath);
+					navLinkChild.url = CleanupChannelNamePrefixesForLocationLinks(navLinkChild.url);
 
 					switch (navLink.name)
 					{
 						case "SALES":
 						{
-							if (!navLinkChild.seopath.StartsWith("sales/"))
+							if (!navLinkChild.url.StartsWith("sales/"))
 							{
-								navLinkChild.seopath = $"sales/{navLinkChild.seopath}";
+								//TODO: this is temporarily commented, to check if Admin API is working correctly
+								//navLinkChild.seopath = $"sales/{navLinkChild.seopath}";
 								navLinkChild.url = $"sales/{navLinkChild.url}";
 							}
 
@@ -93,9 +97,10 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 						}
 						case "RENTALS":
 						{
-							if (!navLinkChild.seopath.StartsWith("rentals/"))
+							if (!navLinkChild.url.StartsWith("rentals/"))
 							{
-								navLinkChild.seopath = $"rentals/{navLinkChild.seopath}";
+								//TODO: this is temporarily commented, to check if Admin API is working correctly
+								//navLinkChild.seopath = $"rentals/{navLinkChild.seopath}";
 								navLinkChild.url = $"rentals/{navLinkChild.url}";
 							}
 

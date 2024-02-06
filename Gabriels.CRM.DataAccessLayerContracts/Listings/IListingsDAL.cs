@@ -54,12 +54,14 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 		
 		Task<string> GetRegionalCorporateAddressAsync(int idAppUserContext);
 
-		Task<ListingESInfo> GetListingByIdMLSAsync(
-								string accountHierarchy,
-								IEnumerable<int> idClients,
-								ListingsQueryType listingsQueryType,
-								string idMLS,
-								ElasticSearchType elasticSearchType);
+		Task<Tuple<ListingESInfo, int>> GetListingByIdMLSAsync(
+			string accountHierarchy,
+			IEnumerable<int> idClients,
+			ListingsQueryType listingsQueryType,
+			string idMLS,
+			ElasticSearchType elasticSearchType,
+			int recordsFrom = 0,
+			int size = 500);
 
 		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetFilteredListingsAsync(
 			IEnumerable<string> accountHierarchyList,
