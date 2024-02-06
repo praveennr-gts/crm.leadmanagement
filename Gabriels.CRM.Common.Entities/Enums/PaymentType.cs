@@ -8,8 +8,9 @@
 		MonthlyPropertyWebsite = 5,
 		AnnualPropertyWebsite = 6,
         AgentWebsiteCustomDomain = 7,
-		SSLCertificate = 8,
+        PropertyWebsiteSSLCertificate = 8,
         AnnualAgentWebsite = 9,
-        PropertyWebsiteCustomDomain = 10
+        PropertyWebsiteCustomDomain = 10,
+        AgentWebsiteSSLCertificate = 11,
     }
 }
