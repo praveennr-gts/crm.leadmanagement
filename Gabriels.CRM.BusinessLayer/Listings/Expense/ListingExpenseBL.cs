@@ -1,11 +1,11 @@
-﻿using System.Collections.Generic;
-using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Base;
+﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Listings.Expense
 {
@@ -38,18 +38,20 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Expense
 
 		public async Task<bool> DeleteListingExpenseAsync(int idListingExpense)
 		{
-			var rowsAffected = await _listingExpenseDAL.DeleteListingExpenseAsync(idListingExpense);
-
-			return (rowsAffected > 0);
+			return (await _listingExpenseDAL.DeleteListingExpenseAsync(idListingExpense)) > 0;
 		}
 
 		public async Task<IEnumerable<ListingExpense>> GetListingExpensesAsync(string idListing)
 		{
-			var user = _applicationUserProvider.GetApplicationUser();
 			var result = await _listingExpenseDAL.GetListingExpensesAsync(idListing);
-			var listingExpenses = Mapper.Map<IEnumerable<ListingExpense>>(result);
-
-			foreach (ListingExpense listingExpense in listingExpenses)
+			var listingExpenses = Mapper.Map<IEnumerable<ListingExpense>>(result)?.ToList();
+			if (listingExpenses == null)
+			{
+				return new List<ListingExpense>();
+			}
+			
+			var user = _applicationUserProvider.GetApplicationUser();
+			foreach (var listingExpense in listingExpenses)
 			{
 				listingExpense.Date = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingExpense.Date, user.UTCOffsetMinutes), "M/d/yyyy");
 			}
