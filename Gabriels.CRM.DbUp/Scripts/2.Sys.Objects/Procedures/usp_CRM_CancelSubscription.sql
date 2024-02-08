@@ -7,7 +7,7 @@ GO
 CREATE
 	OR
 
-ALTER PROCEDURE [dbo].[usp_CRM_CancelSubscription] @SubscriptionId VARCHAR(100)
+ALTER PROCEDURE  [dbo].[usp_CRM_CancelSubscription] @SubscriptionId VARCHAR(100)
 	,@PaymentStatus VARCHAR(100) = NULL
 	,@SubscriptionEndDate DATETIME = NULL
 AS
@@ -151,7 +151,7 @@ BEGIN
 			,SubscriptionEndDate = ISNULL(@SubscriptionEndDate, SubscriptionEndDate)
 			WHERE PaymentStatus = 'paid' 
 				  AND IdAppUser = @IdAppuser
-				  AND IdPaymentType = 7
+				  AND IdPaymentType IN (7,11)
 				  AND SubscriptionEndDate > Getdate()
 		END
 	END
@@ -160,5 +160,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_CancelSubscription
+	ON [dbo].[usp_CRM_CancelSubscription]
 	TO [crm]

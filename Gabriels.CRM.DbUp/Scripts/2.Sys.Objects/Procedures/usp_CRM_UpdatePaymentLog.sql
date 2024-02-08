@@ -71,6 +71,7 @@ BEGIN
 				7
 				,8
 				,10
+				,11
 				)
 
 		IF EXISTS (
@@ -209,5 +210,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_UpdatePaymentLog
+	ON [dbo].[usp_CRM_UpdatePaymentLog]
 	TO [crm]
