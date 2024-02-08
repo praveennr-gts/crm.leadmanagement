@@ -945,8 +945,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
             }
 
 			// A custom domain add for purchase, if user chooses custom domain and it's not purchased yet.
-			if (addCustomDomain && !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
-					isPropertyWebsite ? (int)PaymentType.PropertyWebsiteCustomDomain : (int)PaymentType.AgentWebsiteCustomDomain, currentUser.IdAppUser, idListing))
+			addCustomDomain = addCustomDomain && (isPropertyWebsite ? !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
+					(int)PaymentType.PropertyWebsiteCustomDomain, currentUser.IdAppUser, idListing) : true);
+
+            if (addCustomDomain)
 			{
                 var customDomainPayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
                     isPropertyWebsite ? PaymentType.PropertyWebsiteCustomDomain : PaymentType.AgentWebsiteCustomDomain);
@@ -964,8 +966,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
             }
 
 			// A SSLCertificate add for purchase, if user chooses SSLCertificate and it's not purchased yet.
-			if (addSSLCertificate && !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
-					isPropertyWebsite ? (int)PaymentType.PropertyWebsiteSSLCertificate : (int)PaymentType.AgentWebsiteSSLCertificate, currentUser.IdAppUser, idListing))
+			addSSLCertificate = addSSLCertificate && (isPropertyWebsite ? !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
+					(int)PaymentType.PropertyWebsiteSSLCertificate, currentUser.IdAppUser, idListing) : true);
+
+            if (addSSLCertificate)
 			{
                 var sslPayment = await ConfigurationBL.GetConfigurationPaymentTypeAsync(
                     isPropertyWebsite ? PaymentType.PropertyWebsiteSSLCertificate : PaymentType.AgentWebsiteSSLCertificate);
@@ -1010,18 +1014,14 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			}
 
 			//To add customDomain payment in Payments_Logs table, if user chooses custom domain and it's not purchased yet.
-			if (addCustomDomain && !isVariousIntervalItems &&
-                !await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
-					isPropertyWebsite ? (int)PaymentType.PropertyWebsiteCustomDomain : (int)PaymentType.AgentWebsiteCustomDomain, currentUser.IdAppUser, idListing))
+			if (addCustomDomain && !isVariousIntervalItems)
 			{
 				await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
 					isPropertyWebsite ? (int)PaymentType.PropertyWebsiteCustomDomain : (int)PaymentType.AgentWebsiteCustomDomain, idListing, subscription.Id);
 			}
 
 			//To add SSLCertificate payment in Payments_Logs table, if user chooses SSLCertificate and it's not purchased yet.
-			if (addSSLCertificate && !isVariousIntervalItems &&
-				!await ConfigurationBL.CheckPaymentAsPaidByPaymentTypeAsync(
-					isPropertyWebsite ? (int)PaymentType.PropertyWebsiteSSLCertificate : (int)PaymentType.AgentWebsiteSSLCertificate, currentUser.IdAppUser, idListing))
+			if (addSSLCertificate && !isVariousIntervalItems)
 			{
 				await ConfigurationBL.AddPaymentLogEntryAsync(currentUser.IdAppUser,
 					isPropertyWebsite ? (int)PaymentType.PropertyWebsiteSSLCertificate : (int)PaymentType.AgentWebsiteSSLCertificate, idListing, subscription.Id);
