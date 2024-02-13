@@ -315,16 +315,17 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					/* Url of attached file (if any). */
 					var attachedUrl = ActionParameters.GetStringOrNull("AttachedUrl");
 
-					// a success flag is enough
+					// the new request is to respond with the comment's id
 					var response = await SupportServiceBL.AddTicketCommentAsync(currentIdAppUser, idTicket, comment,
 						attachedName, attachedUrl);
 
 					return new ProcessActionResult
 					{
-						Status = response,
-						Message = response
+						Status = response > 0,
+						Data = new { CommentId = response },
+						Message = response > 0
 							? string.Empty
-							: "The service confirmation was unsuccessful! Please try again or contact support."
+							: "Your comment was not added successfully! Please try again or contact support."
 					};
 				}
 

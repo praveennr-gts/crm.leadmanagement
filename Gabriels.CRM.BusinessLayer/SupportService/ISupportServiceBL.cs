@@ -35,8 +35,8 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 		Task<bool> ConfirmServiceAsync(int idAppUser, int idTicket, bool isConfirm);
 
 
-		Task<bool> AddTicketCommentAsync(int idAppUser, int idTicket, string comment,
-			string attachedName, string attachedUrl);
+		Task<int> AddTicketCommentAsync(int idAppUser, int idTicket, string comment, string attachedName,
+			string attachedUrl);
 
 		Task<IEnumerable<SupportTeamMember>> GetSupportMembersAsync(int idAppUser);
 

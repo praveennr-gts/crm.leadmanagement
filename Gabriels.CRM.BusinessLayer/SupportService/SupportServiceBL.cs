@@ -3,7 +3,6 @@ using Gabriels.CRM.BusinessLayer.Entities.SupportService;
 using Gabriels.CRM.BusinessLayer.Entities.SupportService.TicketData;
 using Gabriels.CRM.DataAccessLayer.Entities.SupportService;
 using Gabriels.CRM.DataAccessLayer.Entities.SupportService.TicketTypes;
-using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.SupportService;
 using System;
 using System.Collections.Generic;
@@ -124,10 +123,9 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 			=> await _supportServiceDAL.ConfirmServiceAsync(idAppUser, idTicket, isConfirm) > 0;
 
 
-		public async Task<bool> AddTicketCommentAsync(int idAppUser, int idTicket, string comment, 
-			string attachedName, string attachedUrl)
-			=> await _supportServiceDAL.AddTicketCommentAsync(idAppUser, idTicket, comment, 
-				attachedName, attachedUrl) > 0;
+		public async Task<int> AddTicketCommentAsync(int idAppUser, int idTicket, string comment, string attachedName,
+			string attachedUrl)
+			=> await _supportServiceDAL.AddTicketCommentAsync(idAppUser, idTicket, comment, attachedName, attachedUrl);
 
 		public async Task<IEnumerable<SupportTeamMember>> GetSupportMembersAsync(int idAppUser)
 		{
