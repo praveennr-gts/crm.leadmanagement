@@ -325,7 +325,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Data = new { CommentId = response },
 						Message = response > 0
 							? string.Empty
-							: "The service confirmation was unsuccessful! Please try again or contact support."
+							: "Your comment was not added successfully! Please try again or contact support."
 					};
 				}
 
