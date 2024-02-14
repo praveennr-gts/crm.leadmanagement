@@ -325,9 +325,12 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					/* Url of attached file (if any). */
 					var attachedUrl = ActionParameters.GetStringOrNull("AttachedUrl");
 
+					/* ID of the comment. */
+					var idComment = ActionParameters.GetIntOrNull("IdComment");
+
 					// the new request is to respond with the comment's id
 					var response = await SupportServiceBL.AddTicketCommentAsync(currentIdAppUser, idTicket, comment,
-						attachedName, attachedUrl);
+						attachedName, attachedUrl, idComment);
 
 					return new ProcessActionResult
 					{

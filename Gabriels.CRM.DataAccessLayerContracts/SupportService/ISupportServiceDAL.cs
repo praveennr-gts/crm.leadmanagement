@@ -43,7 +43,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.SupportService
 
 
 		Task<int> AddTicketCommentAsync(int idAppUser, int idTicket, string comment,
-			string attachedName, string attachedUrl);
+			string attachedName, string attachedUrl, int? idComment);
 
 		Task<IEnumerable<SupportTeamMemberInfo>> GetSupportMembersAsync(int idAppUser);
 

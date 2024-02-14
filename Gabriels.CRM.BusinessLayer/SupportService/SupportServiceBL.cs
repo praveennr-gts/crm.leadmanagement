@@ -125,8 +125,9 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 
 
 		public async Task<int> AddTicketCommentAsync(int idAppUser, int idTicket, string comment, string attachedName,
-			string attachedUrl)
-			=> await _supportServiceDAL.AddTicketCommentAsync(idAppUser, idTicket, comment, attachedName, attachedUrl);
+			string attachedUrl, int? idComment)
+			=> await _supportServiceDAL.AddTicketCommentAsync(idAppUser, idTicket, comment, attachedName, attachedUrl,
+				idComment);
 
 		public async Task<IEnumerable<SupportTeamMember>> GetSupportMembersAsync(int idAppUser)
 		{
