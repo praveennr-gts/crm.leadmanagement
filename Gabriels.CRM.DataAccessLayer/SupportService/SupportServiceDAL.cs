@@ -268,7 +268,7 @@ namespace Gabriels.CRM.DataAccessLayer.SupportService
 		/// <returns></returns>
 		public async Task<int> AddTicketCommentAsync(int idAppUser, int idTicket, string comment,
 			string attachedName, string attachedUrl)
-			=> await ExecuteAsync("usp_CRM_SupportService_AddTicketComment", new
+			=> await QueryFirstOrDefaultAsync<int>("usp_CRM_SupportService_AddTicketComment", new
 			{
 				IdAppUser = idAppUser,
 				IdTicket = idTicket,
