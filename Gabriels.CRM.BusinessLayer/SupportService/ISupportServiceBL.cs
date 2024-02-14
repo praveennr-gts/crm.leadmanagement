@@ -13,7 +13,7 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 		Task<bool> SetTicketsConfigurationAsync(TicketsConfiguration ticketConfiguration);
 
 		Task<Tuple<IEnumerable<Ticket>, int>> GetTicketsAsync(int idAppUser, int start, int count, string type,
-			string sortColumn, string sortMode, string searchKey, int? gtsAssignee);
+			string sortColumn, string sortMode, string searchKey, string ticketStatusType, int? gtsAssignee);
 
 		Task<Tuple<IEnumerable<Ticket>, IEnumerable<InvolvedUser>, IEnumerable<Comment>>> GetTicketByIdAsync(
 			int idAppUser, int idTicket);

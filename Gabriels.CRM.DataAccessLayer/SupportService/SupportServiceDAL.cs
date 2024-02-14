@@ -90,10 +90,11 @@ namespace Gabriels.CRM.DataAccessLayer.SupportService
 		/// <param name="sortColumn"></param>
 		/// <param name="sortMode"></param>
 		/// <param name="searchKey"></param>
+		/// <param name="ticketStatusType"></param>
 		/// <param name="gtsAssignee"></param>
 		/// <returns></returns>
 		public async Task<Tuple<IEnumerable<TicketInfo>, int>> GetTicketsAsync(int idAppUser, int start, int count,
-			string type, string sortColumn, string sortMode, string searchKey, int? gtsAssignee)
+			string type, string sortColumn, string sortMode, string searchKey, string ticketStatusType, int? gtsAssignee)
 		{
 			var resultSets = await QueryMultipleAsync<TicketInfo, int>("usp_CRM_SupportService_GetTickets", new
 			{
@@ -104,6 +105,7 @@ namespace Gabriels.CRM.DataAccessLayer.SupportService
 				SortColumn = sortColumn,
 				SortMode = sortMode,
 				SearchKey = searchKey,
+				TicketStatusType = ticketStatusType,
 				GTSAssignee = gtsAssignee
 			});
 

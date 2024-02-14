@@ -106,6 +106,15 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					/* Type of tickets to filter. This should be an ID, since probably for different clients we will need some custom types of tickets that are not available for everyone. */
 					var idType = ActionParameters.GetStringOrNull("IdType");
 
+					/* Type of tickets to filter. This should be an ID, since probably for different clients we will need some custom types of tickets that are not available for everyone. */
+					var ticketStatusType = ActionParameters.GetStringOrNull("TicketStatus");
+
+					ticketStatusType = string.IsNullOrWhiteSpace(ticketStatusType)
+						? null
+						: string.Compare(ticketStatusType, "completed", StringComparison.InvariantCultureIgnoreCase) == 0
+							? "completed"
+							: "open";
+
 					/*  If not set, by default will be by LastComment date DESC */
 					var sortColumn = ActionParameters.GetStringOrNull("SortColumn") ?? "LastComment";
 
@@ -125,7 +134,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var idAssignee = ActionParameters.GetIntOrNull("GTSAssignee");
 
 					var resultSet = await SupportServiceBL.GetTicketsAsync(idAppUser, start, count, idType,
-						sortColumn, sortMode, searchKey, idAssignee);
+						sortColumn, sortMode, searchKey, ticketStatusType, idAssignee);
 
 					var ticketsConfiguration = await SupportServiceBL.GetTicketsConfigurationAsync(idAppUser);
 
