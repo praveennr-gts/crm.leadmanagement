@@ -71,6 +71,7 @@ BEGIN
 		,AttachedName
 		,AttachedUrl
 		,DateCreated
+		,DateUpdated
 	FROM SupportService_Ticket_Comments WITH (NOLOCK)
 	WHERE IdTicket = @IdTicket
 	ORDER BY DateCreated ASC
