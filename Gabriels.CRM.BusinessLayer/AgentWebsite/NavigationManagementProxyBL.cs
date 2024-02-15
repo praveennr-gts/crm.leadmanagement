@@ -68,7 +68,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				{
 					navLinkChild.editable = true;
 
-					var childRegion = await _dxServiceProxyBL.GetFirstRegionBySeoPathsAsync(CleanupChannelNamePrefixesForLocationLinks(navLink.url));
+					var childRegion = await _dxServiceProxyBL.GetFirstRegionBySeoPathsAsync(CleanupChannelNamePrefixesForLocationLinks(navLinkChild.url));
 					if (childRegion == null)
 					{
 						continue;

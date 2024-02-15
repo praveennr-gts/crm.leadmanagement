@@ -17,6 +17,17 @@ ALTER PROCEDURE [dbo].[usp_CRM_SupportService_CreateTicket] @IdAppUser INT
 AS
 BEGIN
 	DECLARE @IdTicket INT
+		,@IdTicketTypeForCost INT
+		,@Amount MONEY = 0.00
+
+	SELECT @IdTicketTypeForCost = IdTicketType
+	FROM Configuration_SupportService_TicketTypes
+	WHERE Name = 'Service Request: $50 per Request'
+
+	IF @IdTicketType = @IdTicketTypeForCost
+	BEGIN
+		SET @Amount = 50
+	END
 
 	INSERT INTO SupportService_Tickets (
 		IdAppUser
@@ -26,6 +37,7 @@ BEGIN
 		,IdProductType
 		,IdTicketStatusType
 		,IdTicketCostType
+		,Amount
 		)
 	SELECT @IdAppUser
 		,GETDATE()
@@ -34,6 +46,7 @@ BEGIN
 		,@IdProductType
 		,0
 		,0
+		,@Amount
 
 	SET @IdTicket = SCOPE_IDENTITY()
 
@@ -42,7 +55,7 @@ BEGIN
 		,Comment
 		,AttachedName
 		,AttachedUrl
-		,DateUpdated
+		,DateCreated
 		,Author
 		)
 	SELECT @IdTicket

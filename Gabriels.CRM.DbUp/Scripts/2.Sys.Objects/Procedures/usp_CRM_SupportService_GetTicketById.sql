@@ -70,10 +70,10 @@ BEGIN
 		,[Comment]
 		,AttachedName
 		,AttachedUrl
-		,DateUpdated
+		,DateCreated
 	FROM SupportService_Ticket_Comments WITH (NOLOCK)
 	WHERE IdTicket = @IdTicket
-	ORDER BY DateUpdated ASC
+	ORDER BY DateCreated ASC
 END
 GO
 

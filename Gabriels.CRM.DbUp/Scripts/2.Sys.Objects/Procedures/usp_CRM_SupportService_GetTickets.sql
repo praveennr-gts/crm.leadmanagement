@@ -15,6 +15,7 @@ ALTER PROCEDURE [dbo].[usp_CRM_SupportService_GetTickets] @IdAppUser INT
 	,@SortMode VARCHAR(50) = 'DESC'
 	,@SearchKey VARCHAR(100) = NULL
 	,@GTSAssignee INT = NULL
+	,@TicketStatusType VARCHAR(100) = NULL
 AS
 BEGIN
 	DECLARE @RecordType INT
@@ -62,7 +63,7 @@ BEGIN
 		,A.IdTicketType
 		,A.IdTicketStatusType
 		,A.IdTicketCostType
-		,B.DateUpdated AS LastCommentDate
+		,B.DateCreated AS LastCommentDate
 		,B.Comment AS LastComment
 		,B.Author AS LastCommentAuthor
 		,B.AuthorLogo AS LastCommentAuthorLogo
@@ -71,7 +72,7 @@ BEGIN
 	LEFT JOIN (
 		SELECT Z.IdTicket
 			,Z.Comment
-			,Z.DateUpdated
+			,Z.DateCreated
 			,ISNULL(Y.Firstname, '') + ' ' + ISNULL(Y.LastName, '') AS Author
 			,CASE 
 				WHEN ISNULL(X.ProfileImageUrl, '') <> ''
@@ -106,6 +107,21 @@ BEGIN
 				THEN 1
 			ELSE 0
 			END
+		AND (
+			ISNULL(@TicketStatusType, '') = ''
+			OR (
+				@TicketStatusType = 'completed'
+				AND A.IdTicketStatusType = 2
+				)
+			OR (
+				@TicketStatusType = 'open'
+				AND A.IdTicketStatusType IN (
+					0
+					,1
+					,3
+					)
+				)
+			)
 		AND (
 			ISNULL(@Type, '') = ''
 			OR A.IdTicketType = @Type
@@ -152,10 +168,9 @@ BEGIN
 	FROM #Tickets
 	WHERE OrderNo BETWEEN @Start
 			AND @End
-			
+
 	SELECT COUNT(*) AS TotalTicketsFiltered
 	FROM #Tickets
-	
 END
 GO
 

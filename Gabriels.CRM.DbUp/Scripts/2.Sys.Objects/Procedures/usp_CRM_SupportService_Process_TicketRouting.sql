@@ -10,26 +10,36 @@ CREATE
 ALTER PROCEDURE [dbo].[usp_CRM_SupportService_Process_TicketRouting] @IdTicket INT
 AS
 BEGIN
-	DECLARE @RoutingUserList VARCHAR(MAX)
+	DECLARE @RoutingUserList VARCHAR(MAX) = NULL
 		,@NewUser INT
+		,@UserCount INT
 
 	SELECT @RoutingUserList = RoutingUserList
 	FROM Configuration_SupportService_TicketRouting
 
-	SELECT @NewUser = Value
-	FROM dbo.Split(@RoutingUserList, ',')
-	WHERE Id = 1
+	IF ISNULL(@RoutingUserList, '') <> ''
+	BEGIN
+		SELECT @NewUser = Value
+		FROM dbo.Split(@RoutingUserList, ',')
+		WHERE Id = 1
 
-	UPDATE SupportService_Tickets
-	SET GTSAssignee = @NewUser
-	WHERE IdTicket = @IdTicket
+		SELECT @UserCount = COUNT(*)
+		FROM dbo.Split(@RoutingUserList, ',')
 
-	SET @RoutingUserList = RIGHT(REPLACE(@RoutingUserList, @NewUser, ''), LEN(@RoutingUserList) - 1)
-	SET @RoutingUserList = RIGHT(@RoutingUserList, LEN(@RoutingUserList) - 1) + ',' + CAST(@NewUser AS VARCHAR)
+		UPDATE SupportService_Tickets
+		SET GTSAssignee = @NewUser
+		WHERE IdTicket = @IdTicket
 
-	UPDATE Configuration_SupportService_TicketRouting
-	SET RoutingUserList = @RoutingUserList
-		,LastAssignedUser = @NewUser
+		IF @UserCount > 1
+		BEGIN
+			SET @RoutingUserList = RIGHT(REPLACE(@RoutingUserList, @NewUser, ''), LEN(@RoutingUserList) - 1)
+			SET @RoutingUserList = RIGHT(@RoutingUserList, LEN(@RoutingUserList) - 1) + ',' + CAST(@NewUser AS VARCHAR)
+		END
+
+		UPDATE Configuration_SupportService_TicketRouting
+		SET RoutingUserList = @RoutingUserList
+			,LastAssignedUser = @NewUser
+	END
 END
 GO
 

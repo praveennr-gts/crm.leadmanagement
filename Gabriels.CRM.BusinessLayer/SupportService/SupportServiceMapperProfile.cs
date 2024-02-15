@@ -104,6 +104,7 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 				.ForMember(dst => dst.Text, map => map.MapFrom(src => src.Comment))
 				.ForMember(dst => dst.AttachedName, map => map.MapFrom(src => src.AttachedName))
 				.ForMember(dst => dst.AttachedUrl, map => map.MapFrom(src => src.AttachedUrl))
+				.ForMember(dst => dst.DateCreated, map => map.MapFrom(src => src.DateCreated))
 				.ForMember(dst => dst.DateUpdated, map => map.MapFrom(src => src.DateUpdated));
 
 			CreateMap<Tuple<IEnumerable<TicketInfo>, IEnumerable<InvolvedUserInfo>, IEnumerable<CommentInfo>>,

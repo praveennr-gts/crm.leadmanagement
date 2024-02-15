@@ -12,13 +12,31 @@ ALTER PROCEDURE [dbo].[usp_CRM_SupportService_AddTicketComment] @IdAppUser INT
 	,@Comment VARCHAR(MAX)
 	,@AttachedName VARCHAR(200) = NULL
 	,@AttachedUrl VARCHAR(500) = NULL
+	,@IdComment INT = NULL
 AS
 BEGIN
-	DECLARE @IdComment INT
-		,@IdTicketCompletedStatusType INT
+	DECLARE @IdTicketCompletedStatusType INT
 		,@IdTicketReopenedStatusType INT
+		,@IdTicketOpenStatusType INT
+		,@IdTicketInprogressStatusType INT
 		,@GTSAssignee INT
 		,@IsAvailable BIT = 1
+		,@IsSupportMember BIT = 0
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM vw_AppUser_AppUserContexts A WITH (NOLOCK)
+			INNER JOIN AppUser_Context_Roles B WITH (NOLOCK) ON A.IdAppUserContext = B.IdAppUserContext
+				AND A.ActiveContext = 1
+			INNER JOIN Roles C WITH (NOLOCK) ON C.IdRole = B.IdRole
+				AND C.IdWebsite = 493
+			WHERE A.IdAppUser = @IdAppUser
+				AND A.IdAccountGroup = 493
+				AND C.RoleName = 'Support Team Member'
+			)
+	BEGIN
+		SET @IsSupportMember = 1
+	END
 
 	SELECT @IdTicketCompletedStatusType = IdTicketStatusType
 	FROM Configuration_SupportService_TicketStatusTypes
@@ -28,47 +46,84 @@ BEGIN
 	FROM Configuration_SupportService_TicketStatusTypes
 	WHERE Name = 'Reopened'
 
-	INSERT INTO SupportService_Ticket_Comments (
-		IdTicket
-		,Comment
-		,AttachedName
-		,AttachedUrl
-		,DateUpdated
-		,Author
-		)
-	SELECT @IdTicket
-		,@Comment
-		,@AttachedName
-		,@AttachedUrl
-		,GETDATE()
-		,@IdAppUser
+	SELECT @IdTicketOpenStatusType = IdTicketStatusType
+	FROM Configuration_SupportService_TicketStatusTypes
+	WHERE Name = 'Open'
 
-	SET @IdComment = SCOPE_IDENTITY()
+	SELECT @IdTicketInprogressStatusType = IdTicketStatusType
+	FROM Configuration_SupportService_TicketStatusTypes
+	WHERE Name = 'In progress'
 
-	UPDATE SupportService_Tickets
-	SET IdTicketStatusType = @IdTicketReopenedStatusType
-		,DateCompleted = NULL
-	WHERE IdTicket = @IdTicket
-		AND IdTicketStatusType = @IdTicketCompletedStatusType
-
-	SELECT @GTSAssignee = GTSAssignee
-	FROM SupportService_Tickets
-	WHERE IdTicket = @IdTicket
-
-	IF NOT EXISTS (
-			SELECT TOP 1 1
-			FROM SupportService_RoundRobinUsers
-			WHERE IdAppUser = @GTSAssignee
-				AND IsAvailable = 1
-			)
+	IF ISNULL(@IdComment, '') <> ''
 	BEGIN
-		SET @IsAvailable = 0
+		UPDATE SupportService_Ticket_Comments
+		SET Comment = ISNULL(@Comment, Comment)
+			,AttachedName = ISNULL(@AttachedName, AttachedName)
+			,AttachedUrl = ISNULL(@AttachedUrl, AttachedUrl)
+			,DateUpdated = GETDATE()
+		WHERE IdComment = @IdComment
+			AND Author = @IdAppUser
+			AND IdTicket = @IdTicket
 	END
-
-	IF @IsAvailable = 0
-		AND @GTSAssignee <> @IdAppUser
+	ELSE
 	BEGIN
-		EXEC [usp_CRM_SupportService_Process_TicketRouting] @IdTicket = @IdTicket
+		INSERT INTO SupportService_Ticket_Comments (
+			IdTicket
+			,Comment
+			,AttachedName
+			,AttachedUrl
+			,DateCreated
+			,Author
+			)
+		SELECT @IdTicket
+			,@Comment
+			,@AttachedName
+			,@AttachedUrl
+			,GETDATE()
+			,@IdAppUser
+
+		SET @IdComment = SCOPE_IDENTITY()
+
+		UPDATE SupportService_Tickets
+		SET IdTicketStatusType = @IdTicketReopenedStatusType
+			,DateCompleted = NULL
+		WHERE IdTicket = @IdTicket
+			AND IdTicketStatusType = @IdTicketCompletedStatusType
+
+		IF @IsSupportMember = 1
+			AND EXISTS (
+				SELECT TOP 1 1
+				FROM SupportService_Ticket_Comments
+				WHERE IdTicket = @IdTicket
+					AND Author = @IdAppuser
+				)
+		BEGIN
+			UPDATE SupportService_Tickets
+			SET IdTicketStatusType = @IdTicketInprogressStatusType
+				,DateCompleted = NULL
+			WHERE IdTicket = @IdTicket
+				AND IdTicketStatusType = @IdTicketOpenStatusType
+		END
+
+		SELECT @GTSAssignee = GTSAssignee
+		FROM SupportService_Tickets
+		WHERE IdTicket = @IdTicket
+
+		IF NOT EXISTS (
+				SELECT TOP 1 1
+				FROM SupportService_RoundRobinUsers
+				WHERE IdAppUser = @GTSAssignee
+					AND IsAvailable = 1
+				)
+		BEGIN
+			SET @IsAvailable = 0
+		END
+
+		IF @IsAvailable = 0
+			AND @GTSAssignee <> @IdAppUser
+		BEGIN
+			EXEC [usp_CRM_SupportService_Process_TicketRouting] @IdTicket = @IdTicket
+		END
 	END
 
 	IF ISNULL(@IdComment, '') = ''

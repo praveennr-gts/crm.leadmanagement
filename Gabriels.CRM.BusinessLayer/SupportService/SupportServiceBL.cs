@@ -71,10 +71,11 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 		}
 
 		public async Task<Tuple<IEnumerable<Ticket>, int>> GetTicketsAsync(int idAppUser, int start, int count,
-			string type, string sortColumn, string sortMode, string searchKey, int? gtsAssignee)
+			string type, string sortColumn, string sortMode, string searchKey, string ticketStatusType,
+			int? gtsAssignee)
 		{
 			var resultSet = await _supportServiceDAL.GetTicketsAsync(idAppUser, start, count, type, sortColumn,
-				sortMode, searchKey, gtsAssignee);
+				sortMode, searchKey, ticketStatusType, gtsAssignee);
 
 			return new Tuple<IEnumerable<Ticket>, int>(Mapper.Map<IEnumerable<Ticket>>(resultSet.Item1),
 				resultSet.Item2);
@@ -124,8 +125,9 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 
 
 		public async Task<int> AddTicketCommentAsync(int idAppUser, int idTicket, string comment, string attachedName,
-			string attachedUrl)
-			=> await _supportServiceDAL.AddTicketCommentAsync(idAppUser, idTicket, comment, attachedName, attachedUrl);
+			string attachedUrl, int? idComment)
+			=> await _supportServiceDAL.AddTicketCommentAsync(idAppUser, idTicket, comment, attachedName, attachedUrl,
+				idComment);
 
 		public async Task<IEnumerable<SupportTeamMember>> GetSupportMembersAsync(int idAppUser)
 		{
