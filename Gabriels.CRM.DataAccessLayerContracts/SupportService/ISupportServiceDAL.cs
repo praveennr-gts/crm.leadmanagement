@@ -22,7 +22,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.SupportService
 		Task<int> SetTicketsManagerAsync(TicketsConfigurationInfo result);
 
 		Task<Tuple<IEnumerable<TicketInfo>, int>> GetTicketsAsync(int idAppUser, int start, int count, string type,
-			string sortColumn, string sortMode, string searchKey, int? gtsAssignee);
+			string sortColumn, string sortMode, string searchKey, string ticketStatusType, int? gtsAssignee);
 		
 		Task<Tuple<IEnumerable<TicketInfo>, IEnumerable<InvolvedUserInfo>, IEnumerable<CommentInfo>>>
 			GetTicketByIdAsync(int idAppUser, int idTicket);
@@ -43,7 +43,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.SupportService
 
 
 		Task<int> AddTicketCommentAsync(int idAppUser, int idTicket, string comment,
-			string attachedName, string attachedUrl);
+			string attachedName, string attachedUrl, int? idComment);
 
 		Task<IEnumerable<SupportTeamMemberInfo>> GetSupportMembersAsync(int idAppUser);
 

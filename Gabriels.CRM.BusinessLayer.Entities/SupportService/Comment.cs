@@ -16,6 +16,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.SupportService
 
 		public string AttachedUrl { get; set; }
 
-		public DateTime DateUpdated { get; set; }
+		public DateTime DateCreated { get; set; }
+
+		public DateTime? DateUpdated { get; set; }
 	}
 }
