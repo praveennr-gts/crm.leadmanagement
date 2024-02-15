@@ -15,6 +15,7 @@ BEGIN
 		,Comment
 		,AttachedName
 		,AttachedUrl
+		,DateCreated
 		,DateUpdated
 		,Author
 	FROM SupportService_Ticket_Comments
