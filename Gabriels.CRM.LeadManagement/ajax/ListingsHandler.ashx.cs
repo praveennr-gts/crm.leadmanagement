@@ -1811,19 +1811,29 @@ namespace LeadManagement.ajax
 						};
 					}
 
-					var res = await PropertyWebsiteBL.GetPropertyWebsiteForMainNavAsync(myListings.Item1);
+					var (propertyWebsiteData, listingData) = await PropertyWebsiteBL.GetPropertyWebsiteForMainNavAsync(
+						myListings.Item1);
+
 					return new ProcessActionResult
 					{
 						Status = true,
 						Data = new
 						{
-							toUpdate = res.Item1,
-							listingData = res.Item2 == null
+							toUpdate = propertyWebsiteData != null &&
+							           ConfigurationBL.IsConfigurationFeatureEnabled(FeatureFlags
+								           .EnablePropertyWebsitePayment) &&
+							           Convert.ToDateTime(propertyWebsiteData.DateExpired) <= DateTime.Now
+								? null
+								: propertyWebsiteData,
+							listingData = listingData == null
 								? null
 								: new
 								{
-									res.Item2.IdListing, res.Item2.Address, res.Item2.AddrDisplay,
-									res.Item2.AddressDisplay, res.Item2.SeoURL
+									listingData.IdListing,
+									listingData.Address,
+									listingData.AddrDisplay,
+									listingData.AddressDisplay,
+									listingData.SeoURL
 								}
 						}
 					};
