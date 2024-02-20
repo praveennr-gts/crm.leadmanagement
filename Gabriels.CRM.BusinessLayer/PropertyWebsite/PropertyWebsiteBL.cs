@@ -5,13 +5,14 @@ using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Serialization;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.PropertyWebsite;
 using System;
-using System.Linq;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using Gabriels.CRM.DataAccessLayer.Entities.PropertyWebsite;
 
 namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 {
@@ -63,61 +64,67 @@ namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			var idAppUserContext = user.CurrentContext.IdAppUserContext;
-
 			var result = await _propertyWebsiteDAL.ExtendPropertyWebsiteExpirationDateAsync(
 				idAppUserContext, idPropertyWebsite);
-			if (result != null)
+
+			if (result == null)
 			{
-				var nameParts = new List<string>
-				{
-					user.FirstName, user.LastName
-				};
-				nameParts.RemoveAll(string.IsNullOrEmpty);
+				return null;
+			}
 
-				var renderData = new Dictionary<string, object>
-				{
-					{"Name", string.Join(" ", nameParts.ToArray())},
-					{"RequestDate", DateTime.Now.ToString("yyyy-dd-MM HH:mm")},
-					{"RequestType", "extend property website"},
-					{"ExtendPropertyWebsiteRequest", true},
-					{"PropertyWebsiteUrl", result.WebsiteUrl},
-					{"ListingDetailURL", $"https://{user.Website.WebsiteUrl}/ListingDetail/{idListing}"},
-					{"ListingAddress", listingAddress}
-				};
-				var notificationData = new JSSerializer().Serialize(renderData);
+			var nameParts = new List<string>
+			{
+				user.FirstName, user.LastName
+			};
+			nameParts.RemoveAll(string.IsNullOrEmpty);
 
-				const int idNotificationType = 8;
-				try
-				{
-					await _accountDAL.AddEmailNotification(user.CurrentContext.IdAppUserContext, idNotificationType,
-						notificationData, string.Empty);
-				}
-				catch (Exception ex)
-				{
-					ExceptionLogger.LogException(new CRMException(
-						$"NotificationController AddEmailNotification  Error adding notification record [NotificationData]  {notificationData} [IdAppUserContext] {idAppUserContext}",
-						ex));
-				}
+			var renderData = new Dictionary<string, object>
+			{
+				{ "Name", string.Join(" ", nameParts.ToArray()) },
+				{ "RequestDate", DateTime.Now.ToString("yyyy-dd-MM HH:mm") },
+				{ "RequestType", "extend property website" },
+				{ "ExtendPropertyWebsiteRequest", true },
+				{ "PropertyWebsiteUrl", result.WebsiteUrl },
+				{ "ListingDetailURL", $"https://{user.Website.WebsiteUrl}/ListingDetail/{idListing}" },
+				{ "ListingAddress", listingAddress }
+			};
+			var notificationData = new JSSerializer().Serialize(renderData);
+
+			const int idNotificationType = 8;
+			try
+			{
+				await _accountDAL.AddEmailNotification(user.CurrentContext.IdAppUserContext, idNotificationType,
+					notificationData, string.Empty);
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException(
+					$"NotificationController AddEmailNotification  Error adding notification record [NotificationData]  {notificationData} [IdAppUserContext] {idAppUserContext}",
+					ex));
 			}
 
 			return Mapper.Map<PropertyWebsiteData>(result);
 		}
 
-		public async Task<Tuple<PropertyWebsiteData, ListingES>> GetPropertyWebsiteForMainNavAsync(IEnumerable<ListingES> listings)
+		public async Task<Tuple<PropertyWebsiteData, ListingES>> GetPropertyWebsiteForMainNavAsync(
+			IEnumerable<ListingES> listings)
 		{
-			var idListings = listings.Select(i => i.IdListing).ToList().ConvertAll(id => new StringValueInfo { Value = id });
-			var listingsWithPW = await _propertyWebsiteDAL.GetPropertyWebsiteForMainNavAsync(idListings);
+			var listingsList = listings.ToList();
+			var idListings = listingsList.Select(i => i.IdListing).ToList()
+				.ConvertAll(id => new StringValueInfo { Value = id });
+			var listingsWithPW = (await _propertyWebsiteDAL.GetPropertyWebsiteForMainNavAsync(idListings)).ToList();
 
-			if (listingsWithPW.Count() >= listings.Count())
+			if (listingsWithPW.Count >= listingsList.Count)
 			{
 				var l = listingsWithPW.OrderByDescending(i => i.DateCreated).FirstOrDefault();
-				var listingES = listings.Where(i => i.IdListing == l.IdListing).FirstOrDefault();
-				var result = await _propertyWebsiteDAL.GetPropertyWebsiteAsync(l.IdListing);
+				var listingES = listingsList.FirstOrDefault(i => i.IdListing == l?.IdListing);
+				var result = await _propertyWebsiteDAL.GetPropertyWebsiteAsync(l?.IdListing);
 				return new Tuple<PropertyWebsiteData, ListingES>(Mapper.Map<PropertyWebsiteData>(result), listingES);
 			}
 
 			var ids = listingsWithPW.Select(i => i.IdListing.ToLower()).ToList();
-			return new Tuple<PropertyWebsiteData, ListingES>(null, listings.Where(l => ids.IndexOf(l.IdListing.ToLower()) == -1).OrderByDescending(i => i.DateLastUpdated).FirstOrDefault());
+			return new Tuple<PropertyWebsiteData, ListingES>(null,
+				listingsList.Where(l => ids.IndexOf(l.IdListing.ToLower()) == -1).OrderByDescending(i => i.DateLastUpdated).FirstOrDefault());
 		}
 	}
 }

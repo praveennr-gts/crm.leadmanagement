@@ -1782,25 +1782,26 @@ namespace LeadManagement.ajax
 
 					var propertyWebsite = await PropertyWebsiteBL.GetPropertyWebsiteAsync(idListing);
 
-                    if (propertyWebsite != null 
-						&& ConfigurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnablePropertyWebsitePayment)
-						&& Convert.ToDateTime(propertyWebsite.DateExpired) <= DateTime.Now)
-                    {						
-                           propertyWebsite = null;						                          
-                    }                        
+					if (propertyWebsite != null &&
+					    ConfigurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnablePropertyWebsitePayment) &&
+					    Convert.ToDateTime(propertyWebsite.DateExpired) <= DateTime.Now)
+					{
+						propertyWebsite = null;
+					}
 
-                    var themes = await PropertyWebsiteBL.GetPropertyWebsiteThemesAsync();
+					var themes = await PropertyWebsiteBL.GetPropertyWebsiteThemesAsync();
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new {propertyWebsite, themes}
+						Data = new { propertyWebsite, themes }
 					};
 				}
 
 				case GetPropertyWebsiteForMainNav:
 				{
-					var myListings = await ListingsBL.GetFilteredListingsAsync(new Dictionary<string, object>(),
-						ListingFilterType.AgentListings);
+					var myListings = await ListingsBL.GetFilteredListingsAsync(
+						new Dictionary<string, object>(), ListingFilterType.AgentListings);
+
 					if (myListings == null || myListings.Item2 <= 0)
 					{
 						return new ProcessActionResult
