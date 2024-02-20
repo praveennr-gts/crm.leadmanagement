@@ -23,6 +23,7 @@ BEGIN
 		,@IdTicketReopenedStatusType INT
 		,@PreviousCompletedDate DATETIME
 		,@IsSupportMember BIT = 0
+		,@IdTicketApprovedCostType INT
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -38,6 +39,10 @@ BEGIN
 	BEGIN
 		SET @IsSupportMember = 1
 	END
+
+	SELECT @IdTicketApprovedCostType = IdTicketCostType
+	FROM Configuration_SupportService_TicketCostTypes
+	WHERE Name = 'Approved'
 
 	SELECT @IdTicketCompletedStatusType = IdTicketStatusType
 	FROM Configuration_SupportService_TicketStatusTypes
@@ -68,6 +73,17 @@ BEGIN
 			@RecordType > 2
 			OR @IsSupportMember = 1
 			)
+
+	IF @IdCostType = @IdTicketApprovedCostType
+	BEGIN
+		UPDATE SupportService_Tickets
+		SET DateApproved = GETDATE()
+		WHERE IdTicket = @IdTicket
+			AND (
+				@RecordType > 2
+				OR @IsSupportMember = 1
+				)
+	END
 
 	IF @IsCompleted = 1
 	BEGIN
