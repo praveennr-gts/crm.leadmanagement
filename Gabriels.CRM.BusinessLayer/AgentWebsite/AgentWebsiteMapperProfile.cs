@@ -128,6 +128,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				.ForMember(dst => dst.IdRegion, map => map.MapFrom(src => src.IdRegion))
 				.ForMember(dst => dst.ServiceAreaNumber, map => map.MapFrom(src => src.Priority))
 				.ForMember(dst => dst.editable, map => map.MapFrom(src => src.Priority == 0))
+				.ForMember(dst => dst.pageuuid, map => map.MapFrom(src =>
+					src.Priority != 0 ? Guid.NewGuid().ToString() : "no-guid"))
 				.ForMember(dst => dst.type, map => map.MapFrom(src => src.Priority != 0 ? "location" : string.Empty))
 				.ForMember(dst => dst.uuid, map => map.MapFrom(src =>
 					src.Priority != 0 ? Guid.NewGuid().ToString() : "no-guid"))

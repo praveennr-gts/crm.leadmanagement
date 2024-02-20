@@ -76,8 +76,10 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool
         public string HtmlContent { get; set; }
         
         public Guid UniqueId { get; set; }
-        
-        public bool Active { get; set; } = true;
+
+        public Guid uuid { get; set; }
+
+		public bool Active { get; set; } = true;
 
     }
 
@@ -112,21 +114,27 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool
         public string ContentType { get; set; }
         
         public bool Active { get; set; }
-        
-        public string ContentLocation { get; set; }
     }
 
     public class NavigationLinks
     {
-        //public int Id { get; set; }
+	    //[SwaggerSchema(ReadOnly = true)]
+	    //[JsonIgnore]
+	    //public int Id { get; set; }
 
-        //public int IdParent { get; set; }
-        
-        //public Guid IdUniqueParent { get; set; }
-        
-        //public Guid UniqueId { get; set; }
+	    //[SwaggerSchema(ReadOnly = true)]
+	    //[JsonIgnore]
+	    //public int IdParent { get; set; }
 
-        public string name { get; set; }
+	    //[SwaggerSchema(ReadOnly = true)]
+	    //[JsonIgnore]
+	    //public Guid IdUniqueParent { get; set; }
+
+	    //[SwaggerSchema(ReadOnly = true)]
+	    //[JsonIgnore]
+	    //public Guid UniqueId { get; set; }
+
+		public string name { get; set; }
 
         public string url { get; set; }
 
@@ -136,38 +144,49 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool
 
         public Guid uuid { get; set; }
 
-        //public int Order { get; set; }
+		//[SwaggerSchema(ReadOnly = true)]
+		//[JsonIgnore]
+		//public int Order { get; set; }
+
+		//[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+		public bool openInNewWindow { get; set; }
+
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+		public bool editable { get; set; }
+
+		//[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+		public Guid pageuuid { get; set; }
+
+		//[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+		public bool IsCustomPage { get; set; }
+
+		//[SwaggerSchema(ReadOnly = true)]
+		//[JsonIgnore]
+		//public bool IsParent { get; set; }
+
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+		public bool isSortable { get; set; }
+
+		public SubMenuLinks[] childs { get; set; } = Array.Empty<SubMenuLinks>();
+
+
         
-        //public bool OpenInNewWindow { get; set; }
-
-        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
-        public bool editable { get; set; }
-
-        //public bool IsCustomPage { get; set; }
-        
-        //public bool IsParent { get; set; }
-
-        public SubMenuLinks[] childs { get; set; } = Array.Empty<SubMenuLinks>();
-
-        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
-        public bool isSortable { get; set; }
-
-        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
         public string locationName { get; set; }
 
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
         public string location { get; set; }
 
 		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
-        public decimal IdRegion { get; set; }
+		public decimal IdRegion { get; set; }
 
-        public bool IsServiceArea { get; set; }
-        
-        public int ServiceAreaNumber { get; set; }
+		//[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+		public bool IsServiceArea { get; set; }
 
-        public bool openInNewWindow { get; set; }
+		//[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+		public int ServiceAreaNumber { get; set; }
 
-        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
         public int pageId { get; set; }
 	}
 
@@ -186,25 +205,35 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool
 	    [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
         public bool editable { get; set; }
 
-        public SubMenuLinks[] childs { get; set; } = Array.Empty<SubMenuLinks>();
+        public Guid pageuuid { get; set; }
+
+        //[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public bool IsCustomPage { get; set; }
 
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
         public bool isSortable { get; set; }
 
-        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+		//[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public SubMenuLinks[] childs { get; set; } = Array.Empty<SubMenuLinks>();
+
+
+
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
         public string locationName { get; set; }
 
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
         public string location { get; set; }
 
-		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
         public decimal IdRegion { get; set; }
 
-        public bool IsServiceArea { get; set; }
+		//[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+		public bool IsServiceArea { get; set; }
 
+        //[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
         public int ServiceAreaNumber { get; set; }
 
-        public bool openInNewWindow { get; set; }
+		public bool openInNewWindow { get; set; }
 
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
 		public int pageId { get; set; }
@@ -222,12 +251,14 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool
 			uuid = subMenuLinks.uuid;
 			
 			editable = subMenuLinks.editable;
-			childs = subMenuLinks.childs;
+			pageuuid = subMenuLinks.pageuuid;
+			IsCustomPage=subMenuLinks.IsCustomPage;
 			isSortable = subMenuLinks.isSortable;
+			childs = subMenuLinks.childs;
+
 			locationName = subMenuLinks.locationName;
 			location = subMenuLinks.location;
-
-			IdRegion = subMenuLinks.IdRegion;
+            IdRegion = subMenuLinks.IdRegion;
 			IsServiceArea = subMenuLinks.IsServiceArea;
 			ServiceAreaNumber = subMenuLinks.ServiceAreaNumber;
 
