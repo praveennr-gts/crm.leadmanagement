@@ -956,6 +956,7 @@ BEGIN
 			,UpdatePassword NVARCHAR(500)
 			,PropertyDomain NVARCHAR(500)
 			,Subject NVARCHAR(MAX)
+			,DateUpdated Datetime
 			)
 
 		INSERT INTO @NotificationType_Users (
@@ -979,6 +980,7 @@ BEGIN
 			,UpdatePassword
 			,PropertyDomain
 			,Subject
+			,DateUpdated
 			)
 		SELECT DISTINCT b.FirstName
 			,b.LastName
@@ -1001,6 +1003,7 @@ BEGIN
 			ELSE ISNULL(CANL.UpdatePasswordLink_Pre,'')+ATLTD1.Token+ISNULL(UpdatePasswordLink_Post,'') END
 			,PropertyDomain = (SELECT VALUE FROM OpenJson(a.NotificationData) where [key] = 'PropertyWebsiteUrl')
 			,Subject = CASE WHEN CP.IdWebsite = 180 AND a.IdNotificationType = 8 THEN (SELECT VALUE FROM OpenJson(pw.ResponseLog) where [key] = 'Address') +' Property Website Is Live' ELSE '' END
+			,b.DateUpdated
 		FROM Queue_EmailNotification a
 		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
 			AND b.DefaultContext = 1
@@ -1071,6 +1074,7 @@ BEGIN
 			,UpdatePassword NVARCHAR(500)
 			,PropertyDomain NVARCHAR(500)
 			,Subject NVARCHAR(MAX)
+			,DateUpdated Datetime
 			)
 
 		INSERT INTO @NotificationType_Users_68 (
@@ -1092,6 +1096,7 @@ BEGIN
 			,UpdatePropertyWebsite
 			,Unsubscribe
 			,UpdatePassword
+			,DateUpdated
 			)
 		SELECT DISTINCT b.FirstName
 			,b.LastName
@@ -1111,6 +1116,7 @@ BEGIN
 			,'https://cityhomes.crm.gabriels.net/ListingDetail/'+ pw.IdListing +'?action=updatePropertyWebsite'
 			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + a.PublicAccessToken
 			,UpdatePassword = ISNULL(CANL.UpdatePasswordLink_Pre,'')+ATLTD1.Token+ISNULL(UpdatePasswordLink_Post,'') 
+			,b.DateUpdated
 			
 		FROM Queue_EmailNotification a
 		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
@@ -2404,10 +2410,130 @@ BEGIN
 		FROM @NotificationType_67
 
 	END
+	IF @IdNotificationType IN (71,72,73,74,75,76,77,78,79,80,81)
+	BEGIN
+		DECLARE @NotificationType_71 TABLE (
+			AgentName VARCHAR(500)
+			,AgentEmail VARCHAR(100)
+			,IdAgent VARCHAR(100)
+			,IdNotificationType INT
+			,IdAccountGroup INT
+			,IdAccount INT
+			,NotificationData VARCHAR(MAX)
+			,IdNotificationEmail INT
+			,Unsubscribe NVARCHAR(500)
+			,[Subject] VARCHAR(100)
+			,GTSAssignee VARCHAR(500)
+			,TicketId INT
+			,DateCreated DATETIME
+			,ProductType VARCHAR(100)
+			,TicketType VARCHAR(100)
+			,RequestURL VARCHAR(500)
+			,CompanyName VARCHAR(500)
+			,Name VARCHAR(500)
+			,Email VARCHAR(100)
+			,AddCommentURL VARCHAR(500)
+			)
 
+		INSERT INTO @NotificationType_71 (
+			AgentName
+			,AgentEmail
+			,IdAgent
+			,IdNotificationType
+			,IdAccountGroup
+			,IdAccount
+			,NotificationData
+			,IdNotificationEmail
+			,Unsubscribe
+			,[Subject]
+			,GTSAssignee
+			,TicketId
+			,DateCreated
+			,ProductType
+			,TicketType
+			,RequestURL
+			,CompanyName
+			,Name
+			,Email
+			,AddCommentURL
+			)
+		SELECT DISTINCT ISNULL(TRIM(a.FirstName), '') + ' ' + ISNULL(TRIM(a.LastName), '') AS AgentName
+			,a.Email
+			,a.IdAgent
+			,b.IdNotificationType
+			,a.IdAccountGroup
+			,dbo.udf_CRM_GetPrimaryAccount(a.idaccountgroup, a.idaccount) AS IdAccount
+			,b.NotificationData
+			,b.IdNotificationEmail
+			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl') + '/unsubscribe?verificationcode=' + b.PublicAccessToken
+			,b.Comments
+			,ISNULL(TRIM(z.FirstName), '') + ' ' + ISNULL(TRIM(z.LastName), '')
+			,ST.IdTicket
+			,ST.DateCreated
+			,PT.Name
+			,TT.Name
+			,'https://' + UR.WebsiteUrl + '/supportservice'
+			,X.AccountName
+			,ISNULL(TRIM(Y.FirstName), '') + ' ' + ISNULL(TRIM(Y.LastName), '')
+			,Y.Email
+			,'https://' + UR.WebsiteUrl + '/supportservice'
+		FROM vw_AppUser_AppUserContexts a WITH (NOLOCK)
+		INNER JOIN Queue_EmailNotification b WITH (NOLOCK) ON b.IdAppuser = a.IdAppUser
+		INNER JOIN Cache_ParentAccounts cp ON a.IdAccountGroup = cp.IdAccountGroup
+			AND a.IdAccount = cp.IdAccount
+		INNER JOIN Configuration_Feature c ON a.IdAccountGroup = c.IdAccountGroup
+			AND (
+				dbo.udf_CRM_GetPrimaryAccount(a.idaccountgroup, a.idaccount) = c.IdAccount
+				OR c.IdAccount = 0
+				)
+		LEFT JOIN Configuration_AccountGroupCRMUrlAssociation UR ON UR.IdAccountGroup = c.IdAccountGroup
+			AND (
+				UR.IdAccount = c.IdAccount
+				OR UR.IdAccount = 0
+				)
+		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = cp.ClientIdWebSite
+		INNER JOIN SupportService_Tickets ST WITH (NOLOCK) ON ST.IdTicket = b.Comments
+		LEFT JOIN vw_AppUser_AppUserContexts z WITH (NOLOCK) ON ST.GTSAssignee = z.IdAppUser
+			AND z.ActiveContext = 1
+		LEFT JOIN Configuration_SupportService_ProductTypes PT WITH (NOLOCK) ON ST.IdProductType = PT.IdProductType
+		LEFT JOIN Configuration_SupportService_TicketTypes TT WITH (NOLOCK) ON ST.IdTicketType = TT.IdTicketType
+		LEFT JOIN vw_AppUser_AppUserContexts Y WITH (NOLOCK) ON ST.IdAppUser = Y.IdAppUser
+			AND Y.ActiveContext = 1
+		LEFT JOIN Cache_ParentAccounts X WITH (NOLOCK) ON Y.IdAccountGroup = X.IdAccountGroup
+			AND X.IdAccount = Y.IdAccount
+		WHERE a.ActiveContext = 1
+			AND a.Active = 'Y'
+			AND b.IdNotificationType = @IdNotificationType
+			AND (
+				(
+					cwp.IdWebsite IS NOT NULL
+					AND c.IdAccount <> 0
+					)
+				OR cwp.IdWebsite IS NULL
+				)
+			AND b.ProcessStatus = (
+				SELECT IdEmailProcessStatus
+				FROM Configuration_EmailProcessStatus
+				WHERE [NAME] = 'ReadyToProcess'
+				)
+			AND NOT EXISTS (
+				SELECT TOP 1 1
+				FROM [Configuration_UnsubscribedNotifications]
+				WHERE IdAppuser = a.IdAppuser
+					AND IdNotificationType = b.IdNotificationType
+				)
+
+		UPDATE a
+		SET a.ProcessStatus = 2
+		FROM Queue_EmailNotification a
+		INNER JOIN @NotificationType_71 b ON a.IdNotificationEmail = b.IdNotificationEmail
+
+		SELECT *
+		FROM @NotificationType_71
+	END
 END
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_Utility_ProcessNotificationEmail]
+	ON [dbo].usp_Utility_ProcessNotificationEmail
 	TO [crm]
