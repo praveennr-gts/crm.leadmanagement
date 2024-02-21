@@ -1810,11 +1810,11 @@ namespace LeadManagement.ajax
 						};
 					}
 
-					var res = await PropertyWebsiteBL.GetPropertyWebsiteForMainNavAsync(myListings.Item1);
+					var res = await PropertyWebsiteBL.GetPropertyWebsiteForMainNavAsync(myListings.Item1, ActionParameters.GetBoolOrNull("hasPropertyWebsite"));
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new
+						Data = res.Item2 == null && res.Item1 == null ? null : new
 						{
 							toUpdate = res.Item1,
 							listingData = res.Item2 == null

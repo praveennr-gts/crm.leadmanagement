@@ -103,17 +103,26 @@ namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 			return Mapper.Map<PropertyWebsiteData>(result);
 		}
 
-		public async Task<Tuple<PropertyWebsiteData, ListingES>> GetPropertyWebsiteForMainNavAsync(IEnumerable<ListingES> listings)
+		public async Task<Tuple<PropertyWebsiteData, ListingES>> GetPropertyWebsiteForMainNavAsync(IEnumerable<ListingES> listings, bool? withPW)
 		{
 			var idListings = listings.Select(i => i.IdListing).ToList().ConvertAll(id => new StringValueInfo { Value = id });
 			var listingsWithPW = await _propertyWebsiteDAL.GetPropertyWebsiteForMainNavAsync(idListings);
 
-			if (listingsWithPW.Count() >= listings.Count())
+			if (withPW == true || (withPW == null && listingsWithPW.Count() >= listings.Count()))
 			{
+				if (listingsWithPW.Count() == 0)
+				{
+					return new Tuple<PropertyWebsiteData, ListingES>(null, null);
+				}
 				var l = listingsWithPW.OrderByDescending(i => i.DateCreated).FirstOrDefault();
 				var listingES = listings.Where(i => i.IdListing == l.IdListing).FirstOrDefault();
 				var result = await _propertyWebsiteDAL.GetPropertyWebsiteAsync(l.IdListing);
 				return new Tuple<PropertyWebsiteData, ListingES>(Mapper.Map<PropertyWebsiteData>(result), listingES);
+			}
+
+			if (listingsWithPW.Count() == 0)
+			{
+				return new Tuple<PropertyWebsiteData, ListingES>(null, listings.OrderByDescending(i => i.DateLastUpdated).FirstOrDefault());
 			}
 
 			var ids = listingsWithPW.Select(i => i.IdListing.ToLower()).ToList();
