@@ -22,6 +22,18 @@ BEGIN
 		,@GTSAssignee INT
 		,@IsAvailable BIT = 1
 		,@IsSupportMember BIT = 0
+		,@IdAppUserContextAgent INT
+		,@AgentIdAppUser INT
+		,@NotifiData VARCHAR(MAX) = NULL
+
+	SELECT @AgentIdAppUser = IdAppUser
+	FROM SupportService_Tickets
+	WHERE IdTicket = @IdTicket
+
+	SELECT @IdAppUserContextAgent = IdAppUserContext
+	FROM AppUser_Contexts
+	WHERE IdAppUser = @AgentIdAppUser
+		AND IsDefault = 1
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -123,6 +135,22 @@ BEGIN
 			AND @GTSAssignee <> @IdAppUser
 		BEGIN
 			EXEC [usp_CRM_SupportService_Process_TicketRouting] @IdTicket = @IdTicket
+		END
+
+		IF @IsSupportMember = 1
+		BEGIN
+			SET @NotifiData = (
+					SELECT Comment AS [Description]
+					FROM SupportService_Ticket_Comments
+					WHERE IdComment = @IdComment
+					FOR JSON AUTO
+					)
+			SET @NotifiData = REPLACE(REPLACE(@NotifiData, '[', ''), ']', '')
+
+			EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = 81
+				,@Comments = @IdTicket
+				,@IdAppUserContext = @IdAppUserContextAgent
+				,@NotificationData = @NotifiData
 		END
 	END
 
