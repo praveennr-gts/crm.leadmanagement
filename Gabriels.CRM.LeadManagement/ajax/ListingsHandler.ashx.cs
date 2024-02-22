@@ -1782,26 +1782,26 @@ namespace LeadManagement.ajax
 
 					var propertyWebsite = await PropertyWebsiteBL.GetPropertyWebsiteAsync(idListing);
 
-                    if (propertyWebsite != null 
-						&& ConfigurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnablePropertyWebsitePayment)
-						&& Convert.ToDateTime(propertyWebsite.DateExpired) <= DateTime.Now)
-                    {						
-                           propertyWebsite = null;						                          
-                    }                        
+					if (propertyWebsite != null &&
+					    ConfigurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnablePropertyWebsitePayment) &&
+					    Convert.ToDateTime(propertyWebsite.DateExpired) <= DateTime.Now)
+					{
+						propertyWebsite = null;
+					}
 
-                    var themes = await PropertyWebsiteBL.GetPropertyWebsiteThemesAsync();
+					var themes = await PropertyWebsiteBL.GetPropertyWebsiteThemesAsync();
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new {propertyWebsite, themes}
+						Data = new { propertyWebsite, themes }
 					};
 				}
 
 				case GetPropertyWebsiteForMainNav:
 				{
-					var myListings = await ListingsBL.GetFilteredListingsAsync(new Dictionary<string, object>(),
-						ListingFilterType.AgentListings);
-					if (myListings == null || myListings.Item2 <= 0)
+					var (myListings, totalListings) = await ListingsBL.GetFilteredAgentListingsAsync();
+
+					if (myListings == null || totalListings <= 0)
 					{
 						return new ProcessActionResult
 						{
@@ -1810,21 +1810,28 @@ namespace LeadManagement.ajax
 						};
 					}
 
-					var res = await PropertyWebsiteBL.GetPropertyWebsiteForMainNavAsync(myListings.Item1);
+					var (propertyWebsiteData, listingData) = await PropertyWebsiteBL.GetPropertyWebsiteForMainNavAsync(
+						myListings, ActionParameters.GetBoolOrNull("hasPropertyWebsite"));
+
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new
-						{
-							toUpdate = res.Item1,
-							listingData = res.Item2 == null
-								? null
-								: new
-								{
-									res.Item2.IdListing, res.Item2.Address, res.Item2.AddrDisplay,
-									res.Item2.AddressDisplay, res.Item2.SeoURL
-								}
-						}
+						Data = listingData == null && propertyWebsiteData == null
+							? null
+							: new
+							{
+								toUpdate = propertyWebsiteData,
+								listingData = listingData == null
+									? null
+									: new
+									{
+										listingData.IdListing, 
+										listingData.Address, 
+										listingData.AddrDisplay,
+										listingData.AddressDisplay, 
+										listingData.SeoURL
+									}
+							}
 					};
 				}
 

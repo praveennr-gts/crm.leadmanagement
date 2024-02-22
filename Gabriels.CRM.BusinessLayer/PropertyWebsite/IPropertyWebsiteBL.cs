@@ -23,6 +23,6 @@ namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 		Task<PropertyWebsiteData> ExtendPropertyWebsiteExpirationDateAsync(int idPropertyWebsite, string idListing,
 			string listingAddress);
 
-		Task<Tuple<PropertyWebsiteData, ListingES>> GetPropertyWebsiteForMainNavAsync(IEnumerable<ListingES> listings);
+		Task<Tuple<PropertyWebsiteData, ListingES>> GetPropertyWebsiteForMainNavAsync(IEnumerable<ListingES> listings, bool? withPW);
 	}
 }
