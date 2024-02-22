@@ -130,7 +130,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.PropertyWebsite
 			var propertyWebsiteBL = new PropertyWebsiteBL(propertyWebsiteDAL.Object, applicationUserProvider.Object);
 
 			//Act
-			var result = await propertyWebsiteBL.GetPropertyWebsiteForMainNavAsync(new List<ListingES>());
+			var result = await propertyWebsiteBL.GetPropertyWebsiteForMainNavAsync(new List<ListingES>(), It.IsAny<bool>());
 
 			//Assert
 			Assert.IsNotNull(result);

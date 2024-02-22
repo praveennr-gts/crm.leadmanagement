@@ -1,7 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Dashboard;
 using Gabriels.CRM.BusinessLayer.Listings;
-using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.Dashboard;
 using System.Collections.Generic;
@@ -25,7 +24,7 @@ namespace Gabriels.CRM.BusinessLayer.Dashboard
 		public async Task<ActivityTicker> GetActivityTickerCountsAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var result = await _dashboardDAL.GetActivityTickerCountsAsync(user.CurrentContext.IdAppUserContext);			
+			var result = await _dashboardDAL.GetActivityTickerCountsAsync(user.CurrentContext.IdAppUserContext);
 
 			// Get Total My Listings Count from ES
 			var filters = new Dictionary<string, object>
@@ -33,8 +32,7 @@ namespace Gabriels.CRM.BusinessLayer.Dashboard
 				{ "maxrecords", 0 }
 			};
 			var myListings = await _listingsBL.GetFilteredListingsAsync(
-								filters,
-								Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentListings);
+				filters, Entities.Enums.ListingFilterType.AgentListings);
 
 			if (result != null)
 			{
