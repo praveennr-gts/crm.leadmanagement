@@ -6,8 +6,7 @@ BEGIN
 		,IdListing VARCHAR(50)
 		,DomainName VARCHAR(500) NOT NULL
 		,ProcessStatus INT NOT NULL DEFAULT(0)
-		,IsCompleted BIT NOT NULL DEFAULT(0)
-		,StepNo INT NOT NULL DEFAULT(0)
+		,RetryStatus BIT NOT NULL DEFAULT(0)
 		,DateCreated DATETIME
 		,DateCompleted DATETIME
 		)

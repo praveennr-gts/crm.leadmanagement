@@ -8,22 +8,23 @@ CREATE
 	OR
 
 ALTER PROCEDURE [dbo].[usp_CRM_UpdateSSLCertificateRequest] @Id INT
-	,@StepNo INT
+	,@ProcessStatus INT
+	,@RetryStatus INT
 AS
 BEGIN
-	IF @StepNo = 4
+	IF @ProcessStatus = 1
 	BEGIN
 		UPDATE SSL_Certificate_Request
-		SET StepNo = @StepNo
-			,ProcessStatus = 1
-			,IsCompleted = 1
+		SET ProcessStatus = @ProcessStatus
 			,DateCompleted = GETDATE()
+			,RetryStatus = 4
 		WHERE Id = @Id
 	END
 	ELSE
 	BEGIN
 		UPDATE SSL_Certificate_Request
-		SET StepNo = @StepNo
+		SET ProcessStatus = @ProcessStatus
+			,RetryStatus = @RetryStatus
 		WHERE Id = @Id
 	END
 END
