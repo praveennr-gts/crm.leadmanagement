@@ -13,7 +13,7 @@ BEGIN
 	SELECT a.[Value] AS IdListing
 		,b.Datecreated
 	FROM @IdListings a
-	LEFT JOIN Listing_PropertyWebsite b WITH (NOLOCK) ON a.[Value] = REPLACE(b.IdListing, '-offline', '')
+	INNER JOIN Listing_PropertyWebsite b WITH (NOLOCK) ON a.[Value] = REPLACE(b.IdListing, '-offline', '')
 	WHERE b.ProcessStatus = 1
 		AND b.DateExpired > GETDATE()
 	ORDER BY b.Datecreated
