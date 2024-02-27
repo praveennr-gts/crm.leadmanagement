@@ -38,14 +38,13 @@ BEGIN
 				AND IdAccount = @IdAccount
 			)
 
-	IF @IdAccountGroup = 680 OR @IdAppUser=21
+	IF @IdAccountGroup = 680
+		OR @IdAppUser = 21
 	BEGIN
 		SET @DomainName = ''
 	END
 
-
-
-	IF (@IdListing LIKE '%-%') 
+	IF (@IdListing LIKE '%-%')
 	BEGIN
 		SET @IdWebsite = (
 				SELECT LEFT(@IdListing, CHARINDEX('-', @IdListing) - 1)
@@ -104,9 +103,12 @@ BEGIN
 		BEGIN TRY
 			BEGIN TRAN
 
-				UPDATE Listing_PropertyWebsite SET IdListing=@IdListing+'BK'
-	WHERE IdListing = @IdListing AND ProcessStatus=1
-	AND @IdAccountGroup=680 AND DateExpired<GETDATE()
+			UPDATE Listing_PropertyWebsite
+			SET IdListing = @IdListing + 'BK'
+			WHERE IdListing = @IdListing
+				AND ProcessStatus = 1
+				AND @IdAccountGroup = 680
+				AND DateExpired < GETDATE()
 
 			IF NOT EXISTS (
 					SELECT 1
@@ -127,7 +129,8 @@ BEGIN
 					)
 				VALUES (
 					CASE 
-						WHEN (@IdListing LIKE '%-%') OR @IdAccountGroup = 680
+						WHEN (@IdListing LIKE '%-%')
+							OR @IdAccountGroup = 680
 							THEN @IdListing
 						ELSE @IdListing + '-' + 'pocket'
 						END
@@ -217,12 +220,17 @@ BEGIN
 				)
 			SELECT @IdPropertyWebsite
 				,CASE 
-					WHEN (@IdListing LIKE '%-%') OR @IdAccountGroup = 680
+					WHEN (@IdListing LIKE '%-%')
+						OR @IdAccountGroup = 680
 						THEN @IdListing
 					ELSE @IdListing + '-' + 'pocket'
 					END
 				,@IdAppUser
-				,0
+				,CASE 
+					WHEN ISNULL(@SubscriptionId, '') <> ''
+						THEN - 2
+					ELSE 0
+					END
 				,CASE 
 					WHEN ISNULL(@DomainName, '') <> ''
 						THEN 1
@@ -253,7 +261,8 @@ BEGIN
 		END CATCH
 	END
 
-	IF (@IdListing LIKE '%-%') OR @IdAccountGroup = 680
+	IF (@IdListing LIKE '%-%')
+		OR @IdAccountGroup = 680
 	BEGIN
 		EXEC [usp_Listing_GetPropertyWebsite] @IdListing
 	END
@@ -265,5 +274,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_Listing_CreatePropertyWebsiteRequest]
+	ON [dbo].usp_Listing_CreatePropertyWebsiteRequest
 	TO [crm]

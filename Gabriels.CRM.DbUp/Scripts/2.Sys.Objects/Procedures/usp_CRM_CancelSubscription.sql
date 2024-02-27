@@ -7,7 +7,7 @@ GO
 CREATE
 	OR
 
-ALTER PROCEDURE  [dbo].[usp_CRM_CancelSubscription] @SubscriptionId VARCHAR(100)
+ALTER PROCEDURE [dbo].[usp_CRM_CancelSubscription] @SubscriptionId VARCHAR(100)
 	,@PaymentStatus VARCHAR(100) = NULL
 	,@SubscriptionEndDate DATETIME = NULL
 AS
@@ -21,13 +21,13 @@ BEGIN
 		,@AgentWebsiteMonthlyExists BIT = 0
 		,@AgentWebsiteAnnualExists BIT = 0
 		,@SubscriptionEndDateForUpgrade DATETIME
-	
-		SELECT @StripeSessionId = SubscriptionId
+
+	SELECT @StripeSessionId = SubscriptionId
 		,@IdListing = IdListing
 		,@IdPaymentType = IdPaymentType
 		,@IdAppuser = IdAppuser
-		FROM Payments_Logs
-		WHERE SubscriptionId = @SubscriptionId						
+	FROM Payments_Logs
+	WHERE SubscriptionId = @SubscriptionId
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -105,10 +105,90 @@ BEGIN
 	IF @IdPaymentType IN (
 			5
 			,6
-			) 
+			)
 	BEGIN
-		UPDATE Listing_PropertyWebsite
-		SET DateExpired = @SubscriptionEndDate
+		INSERT INTO Archive_Listing_PropertyWebsite (
+			IdPropertyWebsite
+			,IdListing
+			,ProcessStatus
+			,WebsiteUrl
+			,DedicatedDomain
+			,Username
+			,Password
+			,ResponseLog
+			,DateCreated
+			,DateExpired
+			,IdTemplate
+			,IncludeBilling
+			,InitialDedicatedDomain
+			,RenewedDate
+			,RedirectURL
+			,DateAddedInitialDedicatedDomain
+			,DateDeleted
+			)
+		SELECT A.IdPropertyWebsite
+			,A.IdListing
+			,A.ProcessStatus
+			,A.WebsiteUrl
+			,A.DedicatedDomain
+			,A.Username
+			,A.Password
+			,A.ResponseLog
+			,A.DateCreated
+			,A.DateExpired
+			,A.IdTemplate
+			,A.IncludeBilling
+			,A.InitialDedicatedDomain
+			,A.RenewedDate
+			,A.RedirectURL
+			,A.DateAddedInitialDedicatedDomain
+			,GETDATE()
+		FROM Listing_PropertyWebsite A
+		WHERE IdListing = @IdListing
+
+		INSERT INTO Archive_PropertyWebsiteRequest (
+			IdRequest
+			,IdPropertyWebsite
+			,IdListing
+			,DateCreated
+			,IdAppUser
+			,ProcessStatus
+			,CreateDomainName
+			,ResetDomainName
+			,DomainName
+			,IdTemplate
+			,ResponseLog
+			,ListingAddress
+			,RequestType
+			,StripeSessionId
+			,IdWebsite
+			,SubscriptionId
+			)
+		SELECT IdRequest
+			,IdPropertyWebsite
+			,IdListing
+			,DateCreated
+			,IdAppUser
+			,ProcessStatus
+			,CreateDomainName
+			,ResetDomainName
+			,DomainName
+			,IdTemplate
+			,ResponseLog
+			,ListingAddress
+			,RequestType
+			,StripeSessionId
+			,IdWebsite
+			,SubscriptionId
+		FROM PropertyWebsiteRequest
+		WHERE IdListing = @IdListing
+
+		DELETE
+		FROM Listing_PropertyWebsite
+		WHERE IdListing = @IdListing
+
+		DELETE
+		FROM PropertyWebsiteRequest
 		WHERE IdListing = @IdListing
 	END
 
@@ -122,43 +202,58 @@ BEGIN
 	ELSE
 	BEGIN
 		IF @IdPaymentType IN (
-			5
-			,6
-			) 
+				5
+				,6
+				)
 		BEGIN
 			UPDATE Payments_Logs
 			SET PaymentStatus = ISNULL(@PaymentStatus, PaymentStatus)
-			,DateUpdated = GETDATE()
-			,SubscriptionEndDate = ISNULL(@SubscriptionEndDate, SubscriptionEndDate)
-			WHERE PaymentStatus = 'paid' 
-				  AND IdAppUser = @IdAppuser
-				  AND IdPaymentType IN (8,10)
-				  AND SubscriptionEndDate > Getdate()
+				,DateUpdated = GETDATE()
+				,SubscriptionEndDate = ISNULL(@SubscriptionEndDate, SubscriptionEndDate)
+			WHERE PaymentStatus = 'paid'
+				AND IdAppUser = @IdAppuser
+				AND IdPaymentType IN (
+					8
+					,10
+					)
+				AND SubscriptionEndDate > Getdate()
 		END
-
 	END
 
-	IF (@AgentWebsiteMonthlyExists = 0 AND @AgentWebsiteAnnualExists = 0 ) OR (@AgentWebsiteMonthlyExists = 0 AND @AgentWebsiteAnnualExists = 1 ) OR (@AgentWebsiteMonthlyExists = 1 AND @AgentWebsiteAnnualExists = 0 )
+	IF (
+			@AgentWebsiteMonthlyExists = 0
+			AND @AgentWebsiteAnnualExists = 0
+			)
+		OR (
+			@AgentWebsiteMonthlyExists = 0
+			AND @AgentWebsiteAnnualExists = 1
+			)
+		OR (
+			@AgentWebsiteMonthlyExists = 1
+			AND @AgentWebsiteAnnualExists = 0
+			)
 	BEGIN
-	IF @IdPaymentType IN (
-			2
-			,9
-			) 
+		IF @IdPaymentType IN (
+				2
+				,9
+				)
 		BEGIN
 			UPDATE Payments_Logs
 			SET PaymentStatus = ISNULL(@PaymentStatus, PaymentStatus)
-			,DateUpdated = GETDATE()
-			,SubscriptionEndDate = ISNULL(@SubscriptionEndDate, SubscriptionEndDate)
-			WHERE PaymentStatus = 'paid' 
-				  AND IdAppUser = @IdAppuser
-				  AND IdPaymentType IN (7,11)
-				  AND SubscriptionEndDate > Getdate()
+				,DateUpdated = GETDATE()
+				,SubscriptionEndDate = ISNULL(@SubscriptionEndDate, SubscriptionEndDate)
+			WHERE PaymentStatus = 'paid'
+				AND IdAppUser = @IdAppuser
+				AND IdPaymentType IN (
+					7
+					,11
+					)
+				AND SubscriptionEndDate > Getdate()
 		END
 	END
-
 END
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_CRM_CancelSubscription]
+	ON [dbo].usp_CRM_CancelSubscription
 	TO [crm]
