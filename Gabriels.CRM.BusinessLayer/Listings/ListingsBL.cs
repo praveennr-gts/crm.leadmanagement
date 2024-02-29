@@ -391,9 +391,6 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				: null;
 		}
 
-		public async Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredAgentListingsAsync()
-			=> await GetFilteredListingsAsync(new Dictionary<string, object>(), ListingFilterType.AgentListings);
-
 		public async Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(
 			Dictionary<string, object> filters, 
 			ListingFilterType filterType = ListingFilterType.All,
