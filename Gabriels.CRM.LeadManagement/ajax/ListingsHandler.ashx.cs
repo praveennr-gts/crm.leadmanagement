@@ -1825,7 +1825,7 @@ namespace LeadManagement.ajax
 					}
 
 					var (propertyWebsiteData, listingData) = await PropertyWebsiteBL.GetPropertyWebsiteForMainNavAsync(
-						myListings, ActionParameters.GetBoolOrNull("hasPropertyWebsite"));
+						myListings, hasPropertyWebsite);
 
 					return new ProcessActionResult
 					{
