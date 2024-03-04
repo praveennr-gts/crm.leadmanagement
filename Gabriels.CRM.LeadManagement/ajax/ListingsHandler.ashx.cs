@@ -1801,19 +1801,29 @@ namespace LeadManagement.ajax
 				{
 					var idListing = ActionParameters.GetStringOrNull("idListing");
 					var hasPropertyWebsite = ActionParameters.GetBoolOrNull("hasPropertyWebsite");
-					Dictionary<string, object> filters = new Dictionary<string, object>();
+
+					var filters = new Dictionary<string, object>();
 					var fields = new[]
 					{
-						"id", "addresses.countryISO3", "addresses.city", "addresses.stateAbbreviation", "addresses.zip",
-						"addresses.street", "meta.website", "features.bedrooms", "features.baths"
+						"id",
+						"addresses.countryISO3",
+						"addresses.city",
+						"addresses.stateAbbreviation",
+						"addresses.zip",
+						"addresses.street",
+						"meta.website",
+						"features.bedrooms",
+						"features.baths"
 					};
+
 					if (!string.IsNullOrEmpty(idListing))
 					{
 						filters.Add("idlistings", idListing);
 						hasPropertyWebsite = null;
 					}
 
-					var (myListings, totalListings) = await ListingsBL.GetFilteredListingsAsync(filters, ListingFilterType.AgentListings, ElasticSearchType.Listings, fields);
+					var (myListings, totalListings) = await ListingsBL.GetFilteredListingsAsync(
+						filters, ListingFilterType.AgentListings, ElasticSearchType.Listings, fields);
 
 					if (myListings == null || totalListings <= 0)
 					{
@@ -1839,10 +1849,10 @@ namespace LeadManagement.ajax
 									? null
 									: new
 									{
-										listingData.IdListing, 
-										listingData.Address, 
+										listingData.IdListing,
+										listingData.Address,
 										listingData.AddrDisplay,
-										listingData.AddressDisplay, 
+										listingData.AddressDisplay,
 										listingData.SeoURL
 									}
 							}
