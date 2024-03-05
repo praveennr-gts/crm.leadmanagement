@@ -18,9 +18,14 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 
 		private static readonly ILog Logger = LogManager.GetLogger("ApplicationServiceExceptionLogger");
 
-		public IConfigurationBL ConfigurationBL { get; set; }
+		private readonly IConfigurationBL ConfigurationBL;
 
-		[HttpPost]
+		public StripeWebHookController(IConfigurationBL configurationBL)
+		{
+			ConfigurationBL = configurationBL;
+		}
+
+        [HttpPost]
 		public async Task<HttpResponseMessage> Index()
 		{
 			var json = await new StreamReader(HttpContext.Current.Request.InputStream).ReadToEndAsync();
