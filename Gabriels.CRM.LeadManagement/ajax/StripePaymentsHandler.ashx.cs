@@ -58,8 +58,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
         public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
 			var settings = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
-			StripeConfiguration.ApiKey = settings.StripeSecretApiKey;
-			var stripePublishableApiKey = settings.StripePublishableApiKey;
+			StripeConfiguration.ApiKey = settings.StripeSecretApiKeyPropertyWebsite;
+			var stripePublishableApiKey = settings.StripePublishableApiKeyPropertyWebsite;
 			var sessionService = new SessionService();            
 
             var currentUser = AuthenticationManager.CurrentUser;
