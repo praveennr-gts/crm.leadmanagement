@@ -33,6 +33,7 @@ BEGIN
 		,@MaxId INT
 		,@OldIdAgent VARCHAR(50)
 		,@RoutingType VARCHAR(100)
+		,@IdLeadType INT
 
 	-------------------------------------------------------------------------------------------------------------------------
 	-- Get Lead Details
@@ -41,6 +42,7 @@ BEGIN
 		,@IdAccount = b.IdAccount
 		,@IdContact = b.IdContact
 		,@IdAgentOld = b.IdAgent
+		,@IdLeadType = a.IdLeadType
 	FROM dbo.Lead a
 	INNER JOIN dbo.Contact b ON a.IdContact = b.IdContact
 	WHERE a.IdLead = @IdLead
@@ -87,6 +89,7 @@ BEGIN
 	IF @IdAccountGroup = 10
 		AND @PrimaryAccount = 83105
 	BEGIN
+
 		CREATE TABLE #TeamAgentsRoutingEntities2 (
 			OrderNo INT
 			,IdAgentRouting VARCHAR(50)
@@ -153,6 +156,50 @@ BEGIN
 	IF @IdAccountGroup = 585
 		AND @PrimaryAccount = 586
 	BEGIN
+
+	DECLARE  @IdListing VARCHAR(300),
+	@AddrStateAbbr VARCHAR(20)
+
+	SELECT @IdListing = b.IdRecord
+			FROM dbo.Lead a -------------To get the existing lead inquired listing title
+			INNER JOIN (
+				SELECT TOP 1 idlead
+					,idrecord
+				FROM dbo.LeadRecordAssociation
+				WHERE idlead = @IdLead
+				ORDER BY DateCreated
+				) b -- Remove Import Placeholder Record
+				ON a.IdLead = b.idlead
+			WHERE a.IdLead = @IdLead
+
+
+	SELECT @AddrStateAbbr=AddrStateAbbr
+	FROM CRM_AffinityData.crm.IndBrokers_Endeca_Listings a
+	INNER JOIN CRM_AffinityData.crm.IndBrokers_Endeca_ListingsByIdWebsite b
+	ON b.IdListing=a.IdListing
+	WHERE a.IdListing=@IdListing
+
+	IF @AddrStateAbbr='AB' OR @AddrStateAbbr='SS'
+	SELECT @IdAgentTeamList=AdditionalRoutingAgentList
+	FROM Configuration_LeadRouting WHERE IdAccountGroup=585
+	ELSE
+	IF @AddrStateAbbr='EX'
+	SELECT @IdAgentTeamList=AdditionalRoutingAgentList2
+	FROM Configuration_LeadRouting WHERE IdAccountGroup=585
+	ELSE
+	IF @ListingPrice>=700000 AND @ListingPrice<2000000
+	SELECT @IdAgentTeamList=AdditionalRoutingAgentList3
+	FROM Configuration_LeadRouting WHERE IdAccountGroup=585
+	ELSE
+	IF @ListingPrice<700000
+	SELECT @IdAgentTeamList=AdditionalRoutingAgentList4
+	FROM Configuration_LeadRouting WHERE IdAccountGroup=585
+	ELSE
+	IF @ListingPrice>=2000000
+	SELECT @IdAgentTeamList=AdditionalRoutingAgentList5
+	FROM Configuration_LeadRouting WHERE IdAccountGroup=585
+
+	/*
 		DECLARE @FloorAgentList VARCHAR(MAX)
 			,@AdditionalRoutingAgentList VARCHAR(MAX)
 
@@ -208,7 +255,7 @@ BEGIN
 						FOR XML PATH('')
 						), 1, 1, '')
 		END
-		ELSE IF (ISNULL(@ListingPrice, 0) <= 1000000)
+		ELSE IF (ISNULL(@ListingPrice,0) <= 1000000)
 			AND DATENAME(DW, GETDATE()) <> 'Sunday'
 		BEGIN
 			SET @IdAgentTeamList = STUFF((
@@ -235,6 +282,8 @@ BEGIN
 						ORDER BY OrderNo
 						FOR XML PATH('')
 						), 1, 1, '')
+
+						*/
 	END
 
 	------------------------------------------------------------
@@ -542,6 +591,7 @@ BEGIN
 						INNER JOIN Roles d ON c.IdRole = d.IdRole
 						WHERE d.RoleName IN( 'Clearing Center Manager','City Realty Manager')
 							AND a.Active = 'Y'
+							AND A.IdAppUser NOT IN (17139)
 						FOR XML PATH('')
 						), 1, 1, '')
 		END
@@ -577,6 +627,116 @@ BEGIN
 						FOR XML PATH('')
 						), 1, 1, '')
 		END
+	END
+
+
+		---Christian Shane Properties
+	IF @IdAccountGroup = 747
+	BEGIN
+
+	IF EXISTS(SELECT TOP 1 1 FROM ChristianShane_LeadRouting_Log WHERE IdLead=@IdLead)
+BEGIN
+
+SELECT @IdAgentTeamList=RoutingAgents FROM ChristianShane_LeadRouting_Log WHERE IdLead=@IdLead
+
+END
+
+ELSE 
+BEGIN
+
+
+		-----Temp table to hold all the Zipcode from the table Zipcode_Agent_Routing matching IdAccount and IdAccountGroup to identify the Zipcode for routing.
+		CREATE TABLE #Zipcode_Agent_Routing_CS (
+			IdNo INT IDENTITY(1, 1)
+			,Zipcode VARCHAR(50)
+			)
+
+		-----Inserting the zipcode in the #Zipcode_Agent_Routing which has active users and routing enabled agents
+		INSERT INTO #Zipcode_Agent_Routing_CS
+		SELECT DISTINCT Zipcode
+		FROM dbo.Configuration_LeadRouting_ChristianShane_ZipCode a
+		WHERE IdLeadType = @IdLeadType
+
+		----Identifying the lead zipcode                                                                                                
+		SELECT @MinId = MIN(Idno)
+			,@MaxId = MAX(Idno)
+		FROM #Zipcode_Agent_Routing_CS
+
+		WHILE @Zipcode IS NULL
+			AND @MinId <= @MaxId
+		BEGIN
+			SELECT @Zipcode = Zipcode
+			FROM #Zipcode_Agent_Routing_CS
+			WHERE IdNo = @MinId
+				AND @Title LIKE '%' + zipcode + '%' -----Will get the matching Zipcode here
+
+			SET @MinId = @MinId + 1
+		END
+
+		DECLARE 
+		@IdConfig INT,
+		@MaxOrderNo INT
+
+		SELECT @IdConfig=IdConfig FROM dbo.Configuration_LeadRouting_ChristianShane_ZipCode a
+		WHERE IdLeadType = @IdLeadType
+		AND Zipcode = @Zipcode
+
+
+
+		CREATE TABLE #TeamAgentsRoutingEntitiesCS (
+			OrderNo INT
+			,IdAgentRouting VARCHAR(50)
+			)
+
+		SELECT @ProcessingAgentList = RoutingAgents,
+		@Interval = Interval
+		FROM dbo.Configuration_LeadRouting_ChristianShane_Recipient WITH (NOLOCK)
+		WHERE IdConfig=@IdConfig
+
+		INSERT INTO #TeamAgentsRoutingEntitiesCS
+		SELECT a.Id
+			,a.Value
+		FROM dbo.Split(@ProcessingAgentList, ',') a
+		WHERE ISNULL(a.Value, '') <> ''
+			AND EXISTS (
+				SELECT TOP 1 1
+				FROM  dbo.vw_AppUser_AppUserContexts AP WITH (NOLOCK)
+				WHERE AP.Active = 'Y'
+					AND AP.LeadRoutingEnabled = 'Y'
+					AND AP.IdAgent = a.Value
+				)
+		ORDER BY a.Id
+		
+		SELECT @MaxOrderNo = MAX(OrderNo)
+	FROM #TeamAgentsRoutingEntitiesCS
+	
+	SET @IdAgentTeamList = STUFF((
+					SELECT ',' + IdAgentRouting
+					FROM #TeamAgentsRoutingEntitiesCS
+					ORDER BY OrderNo
+					FOR XML PATH('')
+					), 1, 1, '')
+
+		UPDATE #TeamAgentsRoutingEntitiesCS
+	SET OrderNo = OrderNo + @MaxOrderNo
+	where OrderNo=1
+	
+		UPDATE Configuration_LeadRouting_ChristianShane_Recipient
+		SET RoutingAgents=STUFF((SELECT ',' + IdAgentRouting
+									 FROM #TeamAgentsRoutingEntitiesCS
+									 ORDER BY OrderNo
+									 FOR XML PATH('')), 1, 1, '')
+		WHERE  IdConfig =@IdConfig
+
+		END
+
+
+		----To deactivate routing if there are no agent match                                                                                     
+		SET @RoutingActive = CASE 
+				WHEN ISNULL(@IdAgentTeamList, '') = ''
+					THEN 'N'
+				ELSE 'Y'
+				END
 	END
 
 	-------------------------------------------------------------------------------------------------------------------------
@@ -646,7 +806,6 @@ BEGIN
 	END
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_Utility_StartLeadRouting
 	TO [crm]
