@@ -28,7 +28,7 @@ BEGIN
            ('StripePublishableApiKeyPropertyWebsite'
            ,@OldValue)
 
-	DELETE FROM [dbo].[Configuration_EnvironmentVariable] WHERE [VariableName] = 'StripePublishableApiKey'
+--	DELETE FROM [dbo].[Configuration_EnvironmentVariable] WHERE [VariableName] = 'StripePublishableApiKey'
 END
 GO
 
@@ -61,7 +61,7 @@ BEGIN
            ('StripeSecretApiKeyPropertyWebsite'
            ,@OldValue)
 
-	DELETE FROM [dbo].[Configuration_EnvironmentVariable] WHERE [VariableName] = 'StripeSecretApiKey'
+--	DELETE FROM [dbo].[Configuration_EnvironmentVariable] WHERE [VariableName] = 'StripeSecretApiKey'
 END
 GO
 
