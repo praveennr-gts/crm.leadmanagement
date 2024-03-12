@@ -4,6 +4,9 @@ WHERE VariableName IN (
 		'StripeCustomDomainPriceId'
 		,'StripeSubscriptionAnuallyPropertyWebsitePriceId'
 		,'StripeSubscriptionMonthlyPropertyWebsitePriceId'
+		,'StripeImageUrl'
+		,'StripeSSLCertificatePriceId'
+		,'StripeSubscriptionAgentWebsitePriceId'
 		)
 GO
 

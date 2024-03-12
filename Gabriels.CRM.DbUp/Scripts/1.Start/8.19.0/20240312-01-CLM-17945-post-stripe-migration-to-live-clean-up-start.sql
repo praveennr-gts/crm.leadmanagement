@@ -2,12 +2,12 @@ IF EXISTS (
 		SELECT TOP 1 1
 		FROM INFORMATION_SCHEMA.COLUMNS
 		WHERE TABLE_NAME = 'Configuration_PaymentTypes'
-			AND COLUMN_NAME = '[Description]'
+			AND COLUMN_NAME = 'Description'
 		)
 BEGIN
 	ALTER TABLE Configuration_PaymentTypes
 
-	DROP COLUMN [Description];
+	DROP COLUMN Description;
 END
 
 IF EXISTS (
