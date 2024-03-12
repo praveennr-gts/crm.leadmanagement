@@ -473,13 +473,6 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 			return Mapper.Map<StripePayment>(result);
 		}
-
-		public async Task<StripePayment> GetConfigurationPaymentTypeByProductIdAsync(string productId)
-		{
-			var result = await _configurationDAL.GetConfigurationPaymentTypeByProductIdAsync(productId);
-
-			return Mapper.Map<StripePayment>(result);
-		}
 		
 		public async Task<int> AddPaymentLogEntryAsync(int idAppUser, int idPaymentType, string idListing, string subscriptionId)
 		{
