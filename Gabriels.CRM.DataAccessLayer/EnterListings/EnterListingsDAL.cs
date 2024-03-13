@@ -215,7 +215,7 @@ namespace Gabriels.CRM.DataAccessLayer.EnterListings
             });
         }
 
-        public async Task<RecentlyEnteredLocationInfo> GetEnterListingUserRecentlyEnteredLocationAsync(int idAppUserContext)
+        public async Task<RecentlyEnteredLocationInfo> GetRecentlyEnteredLocationByUserAsync(int idAppUserContext)
         {
             return await QueryFirstOrDefaultAsync<RecentlyEnteredLocationInfo>("usp_CRM_EnterListing_GetUserRecentlyEnteredLocation", new
             {

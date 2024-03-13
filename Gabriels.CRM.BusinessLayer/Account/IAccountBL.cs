@@ -3,6 +3,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
+using Gabriels.CRM.BusinessLayer.Entities.EnterListings;
 using Gabriels.CRM.BusinessLayer.Entities.SSOUrlProvider;
 using Gabriels.CRM.BusinessLayer.Entities.Users;
 using Gabriels.CRM.Common.Interceptors.Setup;
@@ -86,7 +87,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		Task<Tuple<IEnumerable<Agent>, int>> GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(int idAccount,
 			string searchTerm, int maxNoOfAgents);
 
-		Task<IEnumerable<Agent>> GetAgentsBySearchTermAsync(string searchTerm, int count, bool includeAgentsWithoutUserAccounts);
+		Task<IEnumerable<EnterListingsAgent>> GetAgentsBySearchTermAsync(string searchTerm, int count, bool includeAgentsWithoutUserAccounts);
 
 		Task<IEnumerable<Agent>> GetCompanyAgentsBySearchTermAsync(string searchTerm, int count, bool includeAgentsWithoutUserAccounts);
 

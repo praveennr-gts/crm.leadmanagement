@@ -28,6 +28,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.EnterListings
         Task<int> DeleteInactiveListingAsync(string idListing);
         Task<IEnumerable<EnterListingInfo>> GetEnterListingsQuickSearchAsync(int idAppUserContext, string searchTerm);
         Task<bool> CheckMLSIdExistsInDBAsync(int idAppUserContext, string idMLS);
-        Task<RecentlyEnteredLocationInfo> GetEnterListingUserRecentlyEnteredLocationAsync(int idAppUserContext);
+        Task<RecentlyEnteredLocationInfo> GetRecentlyEnteredLocationByUserAsync(int idAppUserContext);
     }
 }

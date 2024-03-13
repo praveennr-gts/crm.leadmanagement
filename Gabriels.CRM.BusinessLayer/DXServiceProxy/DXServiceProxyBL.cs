@@ -387,10 +387,11 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		{
 			if (!string.IsNullOrEmpty(parentId))
 			{
-				return await GetRegionsByParentIdAndSrLevelAndNameSearchTermAsync(keyword, Convert.ToDecimal(parentId),
-					Convert.ToInt32(levels), useClientIdWebsite);
+				var result = await GetRegionsByParentIdAndSrLevel(Convert.ToDecimal(parentId),
+                    Convert.ToInt32(levels), useClientIdWebsite);
+                return result.Where(x => x.RegionName.ToLower().Contains(keyword.ToLower()));
 
-			}
+            }
 
 			var regionLevels = new List<int>();
 			var maxResults = 50;
@@ -552,12 +553,5 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				Price = listing.Price,
 				PropertyThumbnailEncoded = listing.PropertyThumbnailEncoded,
 			});
-		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByParentIdAndSrLevelAndNameSearchTermAsync(string keyword,
-			decimal parentId, int childrenRegionLevel, bool useClientIdWebsite)
-		{
-			var result = await GetRegionsByParentIdAndSrLevel(Convert.ToDecimal(parentId),
-                    childrenRegionLevel, useClientIdWebsite);
-			return result.Where(x => x.RegionName.ToLower().Contains(keyword.ToLower()));
-        }
 	}
 }

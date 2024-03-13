@@ -250,13 +250,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.EnterListings
         }
 
         [Test]
-        public async Task Test_GetEnterListingUserRecentlyEnteredLocationAsync()
+        public async Task Test_GetRecentlyEnteredLocationByUserAsync()
         {
             //Arrange
-            enterListingsDAL.Setup(dal => dal.GetEnterListingUserRecentlyEnteredLocationAsync(It.IsAny<int>())).Returns(Task.FromResult(new RecentlyEnteredLocationInfo()));
+            enterListingsDAL.Setup(dal => dal.GetRecentlyEnteredLocationByUserAsync(It.IsAny<int>())).Returns(Task.FromResult(new RecentlyEnteredLocationInfo()));
 
             //Act
-            var result = await enterListingsBL.GetEnterListingUserRecentlyEnteredLocationAsync();
+            var result = await enterListingsBL.GetRecentlyEnteredLocationByUserAsync();
 
             //Assert
             Assert.IsNotNull(result);

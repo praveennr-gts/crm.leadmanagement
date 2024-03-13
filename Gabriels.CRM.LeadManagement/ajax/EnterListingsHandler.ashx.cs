@@ -44,7 +44,7 @@ namespace LeadManagement.ajax
 			        var countries = await AdminToolBL.GetCountriesFromAffinityAsync(LeadManagementHelper.AdminAPIUrl);
 			        var amenitiesCategories = await EnterListingsBL.GetAmenitiesCategoryAsync();
 			        var representations = await EnterListingsBL.GetRepresentationAsync();
-					var recentlyEnteredLocation = await EnterListingsBL.GetEnterListingUserRecentlyEnteredLocationAsync();
+					var recentlyEnteredLocation = await EnterListingsBL.GetRecentlyEnteredLocationByUserAsync();
 
 			        var enterListingOptions = new EnterListingOptions
 			        {
