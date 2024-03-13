@@ -242,7 +242,12 @@ namespace LeadManagement.ajax
 							{
 								Key = agent.IdAgent,
 								Value = agent.AgentName,
-								agent.IdAppUser
+								agent.IdAppUser,
+								Email = agent.AgentEmail,
+								agent.Phone1,
+								agent.Phone2,
+								agent.Phone1Type, 
+								agent.Phone2Type,
 							}).ToArray(),
 						}
 					};

@@ -15,6 +15,7 @@
 		public string SeoPath { get; set; }
 		public string Url { get; set; }
         public double SRLevel { get; set; }
+        public string RegionName { get; set; }
     }
 }
 

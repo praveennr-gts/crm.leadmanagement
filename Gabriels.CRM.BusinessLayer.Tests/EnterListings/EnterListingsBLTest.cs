@@ -248,5 +248,18 @@ namespace Gabriels.CRM.BusinessLayer.Tests.EnterListings
             //Assert
             Assert.IsTrue(result);
         }
+
+        [Test]
+        public async Task Test_GetEnterListingUserRecentlyEnteredLocationAsync()
+        {
+            //Arrange
+            enterListingsDAL.Setup(dal => dal.GetEnterListingUserRecentlyEnteredLocationAsync(It.IsAny<int>())).Returns(Task.FromResult(new RecentlyEnteredLocationInfo()));
+
+            //Act
+            var result = await enterListingsBL.GetEnterListingUserRecentlyEnteredLocationAsync();
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
     }
 }

@@ -53,5 +53,9 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		public int IdNotificationPreference { get; set; }
 		public int IdWebsite { get; set; }
 		public int Year { get; set; }
-	}
+        public string Phone1 { get; set; }
+        public string Phone2 { get; set; }
+        public int Phone1Type { get; set; }
+        public int Phone2Type { get; set; }
+    }
 }
