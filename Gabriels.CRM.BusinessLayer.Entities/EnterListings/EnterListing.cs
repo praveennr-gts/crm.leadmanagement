@@ -14,7 +14,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.EnterListings
         public int IdPropertyType { get; set; }        
         public string ListedPrice { get; set; }
         public string SoldPrice { get; set; }
-        public DateTime? SoldDate { get; set; }
+        public string SoldDate { get; set; }
         public int LotSize { get; set; }
         public decimal RoomsTotal { get; set; }
         public string SchoolDistrictId { get; set; }
