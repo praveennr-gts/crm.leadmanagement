@@ -26,11 +26,11 @@ BEGIN
 	SELECT DISTINCT TOP (@Count) IdAppUser = ISNULL(b.IdAppUser, 0)
 		,IdAgent = LOWER(a.IdAgent)
 		,AgentName = ISNULL(a.AgentNameFirst, '') + ISNULL(' ' + a.AgentNameLast, '')
-		,AgentEmail = a.AgentEmail
+		,Email = a.AgentEmail
 		,Phone1 = b.PrimaryPhone
 		,Phone2 = b.SecondaryPhone
-		,Phone1Type = b.PrimaryPhoneType
-		,Phone2Type = b.SecondaryPhoneType
+		,IdPhone1Type = b.PrimaryPhoneType
+		,IdPhone2Type = b.SecondaryPhoneType
 	FROM dbo.Cache_Agent a WITH (NOLOCK)
 	LEFT JOIN dbo.[vw_AppUser_AppUserContexts] b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
 		AND a.IdAccount = b.IdAccount
