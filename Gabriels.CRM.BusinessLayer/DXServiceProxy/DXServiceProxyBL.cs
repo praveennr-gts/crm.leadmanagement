@@ -377,7 +377,8 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 					Zip = region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Zip)) ? region.Name : null,
 					SeoPath = region.SEOPath,
 					Url = region.SEOPath,
-					SRLevel = region.SRLevel
+					SRLevel = region.SRLevel,
+					RegionName = region.Name
 				}).ToList();
 
 		public async Task<IEnumerable<LocationSuggestResult>> GetLocationSuggestResultAsync(string keyword,
@@ -386,10 +387,11 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		{
 			if (!string.IsNullOrEmpty(parentId))
 			{
-				return await GetRegionsByParentIdAndSrLevel(Convert.ToDecimal(parentId),
-					Convert.ToInt32(levels), useClientIdWebsite);
+				var result = await GetRegionsByParentIdAndSrLevel(Convert.ToDecimal(parentId),
+                    Convert.ToInt32(levels), useClientIdWebsite);
+                return result.Where(x => x.RegionName.ToLower().Contains(keyword.ToLower()));
 
-			}
+            }
 
 			var regionLevels = new List<int>();
 			var maxResults = 50;

@@ -16,6 +16,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Entities.SSOUrlProvider;
 using Gabriels.CRM.DataAccessLayerContracts.WebsiteSettings;
+using Gabriels.CRM.DataAccessLayer.Entities.EnterListings;
 
 namespace Gabriels.CRM.DataAccessLayer.Account
 {
@@ -307,9 +308,9 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			return new Tuple<IEnumerable<AgentInfo>, int>(resultSets.Item1, resultSets.Item2.FirstOrDefault());
 		}
 
-		public async Task<IEnumerable<AgentInfo>> GetAgentsBySearchTermAsync(int idAppUserContext, string searchTerm, int count, bool includeAgentsWithoutUserAccounts)
+		public async Task<IEnumerable<EnterListingsAgentInfo>> GetAgentsBySearchTermAsync(int idAppUserContext, string searchTerm, int count, bool includeAgentsWithoutUserAccounts)
 		{
-			return await QueryAsync<AgentInfo>("usp_CRM_GetAgentsBySearchTerm", new { IdAppUserContext = idAppUserContext, SearchTerm = searchTerm, Count = count, IncludeAgentsWithoutUserAccounts = includeAgentsWithoutUserAccounts });
+			return await QueryAsync<EnterListingsAgentInfo>("usp_CRM_GetAgentsBySearchTerm", new { IdAppUserContext = idAppUserContext, SearchTerm = searchTerm, Count = count, IncludeAgentsWithoutUserAccounts = includeAgentsWithoutUserAccounts });
 		}
 
 		public async Task<IEnumerable<AgentInfo>> GetCompanyAgentsBySearchTermAsync(int idAppUserContext, string searchTerm, int count, bool includeAgentsWithoutUserAccounts)
