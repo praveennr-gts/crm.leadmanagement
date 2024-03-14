@@ -73,6 +73,7 @@ namespace Gabriels.CRM.BusinessLayer.EnterListings
             var applicationUser = _applicationUserProvider.GetApplicationUser();
             var result = await _enterListingsDAL.GetEnterListingByIdListingAsync(idListing);            
             var enterListing = Mapper.Map<EnterListing>(result);
+            enterListing.SoldDate = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(enterListing.SoldDate, applicationUser.UTCOffsetMinutes), "yyyy-MM-dd") ?? String.Empty;
             foreach (EnterListingsMultimedia t in enterListing.EnterListingsMultimedia)
             {
                 t.UploadedDate = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(t.UploadedDate, applicationUser.UTCOffsetMinutes), "yyyy-MM-dd'T'HH:mm:ss") ?? String.Empty;                

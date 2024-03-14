@@ -93,7 +93,7 @@ namespace LeadManagement.ajax
 				        RealEstateTaxMonthly = ActionParameters.GetString("RealEstateTaxMonthly"),
 				        ListedPrice = ActionParameters.GetString("ListedPrice"),
 				        SoldPrice = ActionParameters.GetString("SoldPrice"),
-				        SoldDate = ActionParameters.GetDateTimeOrNull("SoldDate"),
+				        SoldDate = ActionParameters.GetStringOrNull("SoldDate"),
 				        Bedroom = ActionParameters.GetString("Bedroom"),
 				        BathsFull = ActionParameters.GetString("BathsFull"),
 				        BathsPartial = ActionParameters.GetString("BathsPartial"),
