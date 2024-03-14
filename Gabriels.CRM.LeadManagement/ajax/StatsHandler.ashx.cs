@@ -254,7 +254,7 @@ namespace LeadManagement.ajax
 					}
 					else
 					{
-						var filters = new Dictionary<string, object> { { "searchbyaddressorid", keyword } };
+						var filters = new Dictionary<string, object> { { "searchbystreetorid", keyword } };
 						var (filteredListings, _) = await ListingsBL.GetFilteredListingsAsync(filters);
 						var listings = filteredListings.ToList();
 
