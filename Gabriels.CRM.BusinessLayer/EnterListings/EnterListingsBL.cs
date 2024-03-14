@@ -126,5 +126,12 @@ namespace Gabriels.CRM.BusinessLayer.EnterListings
             var user = _applicationUserProvider.GetApplicationUser();
             return await _enterListingsDAL.CheckMLSIdExistsInDBAsync(user.CurrentContext.IdAppUserContext, idMLS);
         }
+
+        public async Task<RecentlyEnteredLocation> GetRecentlyEnteredLocationByUserAsync()
+        {
+            var user = _applicationUserProvider.GetApplicationUser();
+            var result = await _enterListingsDAL.GetRecentlyEnteredLocationByUserAsync(user.CurrentContext.IdAppUserContext);
+            return Mapper.Map<RecentlyEnteredLocation>(result);
+        }
     }
 }

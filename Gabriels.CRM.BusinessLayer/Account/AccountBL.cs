@@ -5,6 +5,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
+using Gabriels.CRM.BusinessLayer.Entities.EnterListings;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.SSOUrlProvider;
 using Gabriels.CRM.BusinessLayer.Entities.Users;
@@ -470,13 +471,13 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
 
-		public async Task<IEnumerable<Agent>> GetAgentsBySearchTermAsync(string searchTerm, int count, bool includeAgentsWithoutUserAccounts)
+		public async Task<IEnumerable<EnterListingsAgent>> GetAgentsBySearchTermAsync(string searchTerm, int count, bool includeAgentsWithoutUserAccounts)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result = await _accountDAL.GetAgentsBySearchTermAsync(user.CurrentContext.IdAppUserContext, searchTerm, count, includeAgentsWithoutUserAccounts);
 
-			return Mapper.Map<IEnumerable<Agent>>(result);
+			return Mapper.Map<IEnumerable<EnterListingsAgent>>(result);
 		}
 
 		public async Task<IEnumerable<Agent>> GetCompanyAgentsBySearchTermAsync(string searchTerm, int count, bool includeAgentsWithoutUserAccounts)
