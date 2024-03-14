@@ -15,24 +15,15 @@ BEGIN
 		AccountHierarchy NVARCHAR(300)
 		,IdAccountGroup INT
 		)
-	DECLARE @IsAdmin BIT = 0
+	DECLARE @Recordtype INT
 		,@IdAccountgroup INT
 		,@IdAccount INT
 
 	SELECT @IdAccountgroup = IdAccountgroup
 		,@IdAccount = IdAccount
+		,@Recordtype = RecordType
 	FROM AppUser_Contexts
 	WHERE IdAppUserContext = @IdAppUserContext
-
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM AppUser_Contexts
-			WHERE IdAppUserContext = @IdAppUserContext
-				AND RecordType = 3
-			)
-	BEGIN
-		SET @IsAdmin = 1
-	END
 
 	INSERT INTO @RegionAccountHierarchy (
 		AccountHierarchy
@@ -73,7 +64,7 @@ BEGIN
 			)
 		AND (
 			ISNULL(@IdAppUserContext, '') = ''
-			OR @IsAdmin = 1
+			OR @Recordtype = 3
 			OR va.IdAppUserContext = @IdAppUserContext
 			)
 	ORDER BY AccountName
