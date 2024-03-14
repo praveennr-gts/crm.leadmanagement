@@ -473,10 +473,10 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				new { IdWebsite = idWebsite, SearchTerm = searchTerm, ResultCount = resultCount});
 		}
 
-		public async Task<IEnumerable<OfficeInfo>> GetOfficesBySearchTermAsync(int idWebsite, string searchTerm, int resultCount, int? idRegion)
+		public async Task<IEnumerable<OfficeInfo>> GetOfficesBySearchTermAsync(int idWebsite, string searchTerm, int resultCount, int? idRegion, int? idAppUserContext)
 		{
 			return await QueryAsync<OfficeInfo>("usp_CRM_GetOfficesBySearchTerm",
-				new { IdWebsite = idWebsite, IdRegion = idRegion, SearchTerm = searchTerm, ResultCount = resultCount });
+				new { IdWebsite = idWebsite, IdRegion = idRegion, SearchTerm = searchTerm, ResultCount = resultCount, IdAppUserContext = idAppUserContext });
 		}
 
 		public async Task<IEnumerable<RoleInfo>> GetRolesBySearchTermAsync(int idWebsite, string searchTerm, int resultCount)

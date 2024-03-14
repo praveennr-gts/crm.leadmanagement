@@ -1349,13 +1349,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context { IdAppUserContext = 1 } });
 			timezoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime>(), It.IsAny<int>())).Returns(DateTime.Now);
-			accountDAL.Setup(dal => dal.GetOfficesBySearchTermAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int?>()))
+			accountDAL.Setup(dal => dal.GetOfficesBySearchTermAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<int?>()))
 				.Returns(Task.FromResult((IEnumerable<OfficeInfo>)new List<OfficeInfo>()));
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, userBL.Object);
 
 			//Act
-			var result = await accountBL.GetOfficesBySearchTermAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int?>());
+			var result = await accountBL.GetOfficesBySearchTermAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<int?>());
 
 			//Assert
 			Assert.IsNotNull(result);

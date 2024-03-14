@@ -62,7 +62,6 @@ namespace Gabriels.CRM.BusinessLayer.EnterListings
         public async Task<bool> SaveEnterListingAsync(EnterListing enterListing)
         {
             var currentUser = _applicationUserProvider.GetApplicationUser();
-            enterListing.IdAccount = currentUser.CurrentContext.IdAccount;
             enterListing.IdAccountGroup = currentUser.CurrentContext.IdAccountGroup;
             var enterListingInfo = Mapper.Map<EnterListingInfo>(enterListing);
             return await _enterListingsDAL.SaveEnterListingAsync(enterListingInfo, currentUser.CurrentContext.IdAppUserContext) > 0;
