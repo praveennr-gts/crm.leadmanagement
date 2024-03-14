@@ -11,6 +11,7 @@ using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.ModuleContainer;
 using LeadManagement.Utilities;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -233,40 +234,38 @@ namespace LeadManagement.ajax
 				case GetFullLocationSuggestGrouped:
 				{
 					var keyword = ActionParameters.GetString("keyword");
+
 					var results = await DxServiceProxyBL.GetLocationSuggestResultAsync(keyword,
 						ActionParameters.GetBoolOrNull("suggestWithCount") ?? false,
 						ActionParameters.GetString("levels"),
 						ActionParameters.GetBoolOrNull("useClientIdWebsite") ?? false,
 						ActionParameters.GetString("parentId"),
 						true);
-					var lqs = new List<ListingQuickSearch>();
 
+					var lqs = new List<ListingQuickSearch>();
 					if (ActionParameters.GetBoolOrNull("inactivelisting") ?? false)
 					{
-						var listings = await EnterListingsBL.GetEnterListingsQuickSearchAsync(keyword);
-						if (listings != null && listings.Count() > 0)
+						var listings = (await EnterListingsBL.GetEnterListingsQuickSearchAsync(keyword)).ToList();
+
+						if (listings.Any())
 						{
 							lqs = DxServiceProxyBL.GetListingQuickSearchResultFromListings(listings).ToList();
 						}
 					}
-					else 
+					else
 					{
-						var filters = new Dictionary<string, object>
+						var filters = new Dictionary<string, object> { { "searchbyaddressorid", keyword } };
+						var (filteredListings, _) = await ListingsBL.GetFilteredListingsAsync(filters);
+						var listings = filteredListings.ToList();
+
+						if (listings.Any())
 						{
-
-							{ "searchbyaddressorid", keyword },
-
-						};
-
-						var listings = await ListingsBL.GetFilteredListingsAsync(filters);
-						if (listings.Item1 != null && listings.Item1.Count() > 0)
-						{
-							lqs = DxServiceProxyBL.GetListingQuickSearchResultFromListings(listings.Item1).ToList();
+							lqs = DxServiceProxyBL.GetListingQuickSearchResultFromListings(listings).ToList();
 						}
 					}
 
 					var resultGroupedOnRegionLevels = DxServiceProxyBL.GetLocationSuggestResultGroupedOnRegionLevels(
-					results, lqs, keyword);
+						results, lqs, keyword);
 
 					return new ProcessActionResult
 					{
@@ -278,6 +277,7 @@ namespace LeadManagement.ajax
 				case GetRegionsByNameWithCount:
 				{
 					var keyword = ActionParameters.GetString("keyword");
+
 					var results = await DxServiceProxyBL.GetLocationSuggestResultAsync(keyword,
 						true,
 						ActionParameters.GetString("levels"),
@@ -286,33 +286,29 @@ namespace LeadManagement.ajax
 						true);
 
 					var lqs = new List<ListingQuickSearch>();
-
 					if (ActionParameters.GetBoolOrNull("inactivelisting") ?? false)
 					{
-						var listings = await EnterListingsBL.GetEnterListingsQuickSearchAsync(keyword);
-						if (listings != null && listings.Count() > 0)
+						var listings = (await EnterListingsBL.GetEnterListingsQuickSearchAsync(keyword)).ToList();
+
+						if (listings.Any())
 						{
 							lqs = DxServiceProxyBL.GetListingQuickSearchResultFromListings(listings).ToList();
 						}
 					}
 					else
 					{
-						var filters = new Dictionary<string, object>
-					{
+						var filters = new Dictionary<string, object> { { "searchbyaddressorid", keyword } };
+						var (filteredListings, _) = await ListingsBL.GetFilteredListingsAsync(filters);
+						var listings = filteredListings.ToList();
 
-						{ "searchbyaddressorid", keyword },
-
-					};
-
-						var listings = await ListingsBL.GetFilteredListingsAsync(filters);
-						if (listings.Item1 != null && listings.Item1.Count() > 0)
+						if (listings.Any())
 						{
-							lqs = DxServiceProxyBL.GetListingQuickSearchResultFromListings(listings.Item1).ToList();
+							lqs = DxServiceProxyBL.GetListingQuickSearchResultFromListings(listings).ToList();
 						}
 					}
 
 					var resultGroupedOnRegionLevels = DxServiceProxyBL.GetLocationSuggestResultGroupedOnRegionLevels(
-					results, lqs, keyword);
+						results, lqs, keyword);
 
 					return new ProcessActionResult
 					{
