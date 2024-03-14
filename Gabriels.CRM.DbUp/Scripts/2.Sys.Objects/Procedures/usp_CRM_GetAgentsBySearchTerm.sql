@@ -4,11 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetAgentsBySearchTerm') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetAgentsBySearchTerm
-GO
+CREATE
+	OR
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetAgentsBySearchTerm] @IdAppUserContext INT
+ALTER PROCEDURE [dbo].[usp_CRM_GetAgentsBySearchTerm] @IdAppUserContext INT
 	,@SearchTerm VARCHAR(50) = NULL
 	,@Count INT = 20
 	,@IncludeAgentsWithoutUserAccounts BIT = 1
@@ -27,6 +26,11 @@ BEGIN
 	SELECT DISTINCT TOP (@Count) IdAppUser = ISNULL(b.IdAppUser, 0)
 		,IdAgent = LOWER(a.IdAgent)
 		,AgentName = ISNULL(a.AgentNameFirst, '') + ISNULL(' ' + a.AgentNameLast, '')
+		,Email = a.AgentEmail
+		,Phone1 = b.PrimaryPhone
+		,Phone2 = b.SecondaryPhone
+		,IdPhone1Type = b.PrimaryPhoneType
+		,IdPhone2Type = b.SecondaryPhoneType
 	FROM dbo.Cache_Agent a WITH (NOLOCK)
 	LEFT JOIN dbo.[vw_AppUser_AppUserContexts] b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
 		AND a.IdAccount = b.IdAccount
