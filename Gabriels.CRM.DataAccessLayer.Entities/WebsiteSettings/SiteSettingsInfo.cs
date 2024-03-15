@@ -22,8 +22,10 @@
 		public string WebsiteURL { get; set; }
 
 		public string StripeUrl { get; set; }
-		public string StripePublishableApiKey { get; set; }
-		public string StripeSecretApiKey { get; set; }
+		public string StripePublishableApiKeyAgentWebsite { get; set; }
+		public string StripePublishableApiKeyPropertyWebsite { get; set; }
+		public string StripeSecretApiKeyAgentWebsite { get; set; }
+		public string StripeSecretApiKeyPropertyWebsite { get; set; }
 		public string StripeSubscriptionFullVelocityPriceId { get; set; }
 	}
 }

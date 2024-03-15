@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Entities.SSOUrlProvider;
+using Gabriels.CRM.DataAccessLayer.Entities.EnterListings;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Account
 {
@@ -73,7 +74,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<Tuple<IEnumerable<AgentInfo>, int>> GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(int idAccount, int idAccountGroup, int idAppUserContext, string searchTerm, int maxNoOfAgents);
 
-		Task<IEnumerable<AgentInfo>> GetAgentsBySearchTermAsync(int idAppUserContext, string searchTerm, int count, bool includeAgentsWithoutUserAccounts);
+		Task<IEnumerable<EnterListingsAgentInfo>> GetAgentsBySearchTermAsync(int idAppUserContext, string searchTerm, int count, bool includeAgentsWithoutUserAccounts);
 
 		Task<IEnumerable<AgentInfo>> GetCompanyAgentsBySearchTermAsync(int idAppUserContext, string searchTerm, int count, bool includeAgentsWithoutUserAccounts);
 

@@ -241,8 +241,12 @@ namespace LeadManagement.ajax
 							agents = agents.Select(agent => new
 							{
 								Key = agent.IdAgent,
-								Value = agent.AgentName,
-								agent.IdAppUser
+								Value = agent.AgentName,								
+								agent.Email,
+								agent.Phone1,
+								agent.Phone2,
+                                Phone1Type = agent.IdPhone1Type,
+                                Phone2Type = agent.IdPhone2Type,
 							}).ToArray(),
 						}
 					};

@@ -4,16 +4,26 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROCEDURE [dbo].[usp_CRM_GetOfficesBySearchTerm] @IdWebsite INT
-	,@IdRegion INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetOfficesBySearchTerm] @IdWebsite INT
+	,@IdRegion INT = NULL
 	,@SearchTerm VARCHAR(30) = NULL
 	,@ResultCount INT = 20
+	,@IdAppUserContext INT = NULL
 AS
 BEGIN
 	DECLARE @RegionAccountHierarchy TABLE (
 		AccountHierarchy NVARCHAR(300)
 		,IdAccountGroup INT
 		)
+	DECLARE @Recordtype INT
+		,@IdAccountgroup INT
+		,@IdAccount INT
+
+	SELECT @IdAccountgroup = IdAccountgroup
+		,@IdAccount = IdAccount
+		,@Recordtype = RecordType
+	FROM AppUser_Contexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	INSERT INTO @RegionAccountHierarchy (
 		AccountHierarchy
@@ -36,6 +46,8 @@ BEGIN
 	LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] c ON a.IdAccountGroup = c.IdAccountGroup
 		AND a.IdAccount = c.IdAccount
 	LEFT JOIN @RegionAccountHierarchy AH ON AH.IdAccountGroup = a.IdAccountGroup
+	LEFT JOIN vw_AppUser_AppUserContexts va ON a.IdAccountGroup = va.IdAccountGroup
+		AND a.IdAccount = va.IdAccount
 	WHERE a.IdWebsite = @IdWebsite
 		AND (
 			ISNULL(@IdRegion, '') = ''
@@ -50,10 +62,15 @@ BEGIN
 			OR c.AccountAddressCity LIKE '%' + @SearchTerm + '%'
 			OR a.AccountName LIKE '%' + @SearchTerm + '%'
 			)
+		AND (
+			ISNULL(@IdAppUserContext, '') = ''
+			OR @Recordtype = 3
+			OR va.IdAppUserContext = @IdAppUserContext
+			)
 	ORDER BY AccountName
 END
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_CRM_GetOfficesBySearchTerm]
+	ON [dbo].usp_CRM_GetOfficesBySearchTerm
 	TO [crm]
