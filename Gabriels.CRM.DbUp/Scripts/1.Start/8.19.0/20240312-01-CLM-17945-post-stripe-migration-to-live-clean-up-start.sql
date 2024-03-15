@@ -14,18 +14,6 @@ IF EXISTS (
 		SELECT TOP 1 1
 		FROM INFORMATION_SCHEMA.COLUMNS
 		WHERE TABLE_NAME = 'Configuration_PaymentTypes'
-			AND COLUMN_NAME = 'StripeProductId'
-		)
-BEGIN
-	ALTER TABLE Configuration_PaymentTypes
-
-	DROP COLUMN StripeProductId;
-END
-
-IF EXISTS (
-		SELECT TOP 1 1
-		FROM INFORMATION_SCHEMA.COLUMNS
-		WHERE TABLE_NAME = 'Configuration_PaymentTypes'
 			AND COLUMN_NAME = 'TrialPeriodDays'
 		)
 BEGIN

@@ -15,13 +15,11 @@ BEGIN
 		,c.UTCOffSetMinutes
 		,(SELECT TOP 1 WebsiteURL FROM Cache_ParentAccounts WHERE ClientIdWebsite = @IdWebsite) as WebsiteURL
 		,dbo.udf_CRM_GetEnvironmentVariable('StripeUrl') AS StripeUrl
-		,dbo.udf_CRM_GetEnvironmentVariable('StripePublishableApiKey') AS StripePublishableApiKey
-		,dbo.udf_CRM_GetEnvironmentVariable('StripeSecretApiKey') AS StripeSecretApiKey
-		,dbo.udf_CRM_GetEnvironmentVariable('StripeSubscriptionFullVelocityPriceId') AS StripeSubscriptionFullVelocityPriceId
-		,dbo.udf_CRM_GetEnvironmentVariable('StripeSubscriptionAgentWebsitePriceId') AS StripeSubscriptionAgentWebsitePriceId	
-		,dbo.udf_CRM_GetEnvironmentVariable('StripeCustomDomainPriceId') AS StripeCustomDomainPriceId
-		,dbo.udf_CRM_GetEnvironmentVariable('StripeSSLCertificatePriceId') AS StripeSSLCertificatePriceId
-		,dbo.udf_CRM_GetEnvironmentVariable('StripeImageUrl') AS StripeImageUrl
+		,dbo.udf_CRM_GetEnvironmentVariable('StripePublishableApiKeyAgentWebsite') AS StripePublishableApiKeyAgentWebsite
+		,dbo.udf_CRM_GetEnvironmentVariable('StripePublishableApiKeyPropertyWebsite') AS StripePublishableApiKeyPropertyWebsite
+		,dbo.udf_CRM_GetEnvironmentVariable('StripeSecretApiKeyAgentWebsite') AS StripeSecretApiKeyAgentWebsite
+		,dbo.udf_CRM_GetEnvironmentVariable('StripeSecretApiKeyPropertyWebsite') AS StripeSecretApiKeyPropertyWebsite
+		,dbo.udf_CRM_GetEnvironmentVariable('StripeSubscriptionFullVelocityPriceId') AS StripeSubscriptionFullVelocityPriceId		
 	FROM Configuration_Website_Settings a WITH (NOLOCK)
 	LEFT JOIN [ext].[vw_Affinity_GoogleMapKey] b WITH (NOLOCK) ON a.IdWebsite = b.IdWebsite
 	LEFT JOIN Configuration_Feature c WITH (NOLOCK) ON c.IdAccountGroup = a.IdAccountGroup
