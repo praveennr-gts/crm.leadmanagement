@@ -7,15 +7,15 @@ using System.Web.SessionState;
 
 namespace Gabriels.CRM.LeadManagement.ajax
 {
-    /// <summary>
-    /// Summary description for AgentWebsiteManagementHandler
-    /// </summary>
-    public class AgentWebsiteManagementHandler : AjaxHandler, IReadOnlySessionState
+	/// <summary>
+	/// Summary description for AgentWebsiteManagementHandler
+	/// </summary>
+	public class AgentWebsiteManagementHandler : AjaxHandler, IReadOnlySessionState
 	{
 		private const string IsPublishButtonEnabled = "isPublishButtonEnabled";
 		private const string IsPurchaseButtonEnabled = "isPurchaseButtonEnabled";
 		private const string PublishButtonWasPushed = "publishButtonWasPushed";
-		private const string GetLastPublishDate = "getLastPublishDate";	
+		private const string GetLastPublishDate = "getLastPublishDate";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -23,7 +23,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
-			var currentUser = ApplicationUserProvider.GetApplicationUser();			
+			var currentUser = ApplicationUserProvider.GetApplicationUser();
 
 			switch (action)
 			{
@@ -34,8 +34,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 */
 				case IsPublishButtonEnabled:
 				{
-					var response = await AgentWebsiteManagementBL.HasWebsiteChangedSincePublish(
-						currentUser.IdAppUser);
+					var response = await AgentWebsiteManagementBL.HasWebsiteChangedSincePublish(currentUser.IdAppUser);
 					return new ProcessActionResult
 					{
 						Status = true,
@@ -62,31 +61,23 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case PublishButtonWasPushed:
 				{
-					var response = await AgentWebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity(
-                        currentUser.IdAppUser);
+					var response = await AgentWebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity(currentUser.IdAppUser);
 
 					if (response.IdStatus)
-					{							
+					{
 						return new ProcessActionResult()
 						{
 							Status = response.IdStatus,
-							Data = new
-							{
-								websiteUrl = response.Details			
-							},
+							Data = new { websiteUrl = response.Details },
 							Message = string.Empty
-                        };
+						};
 					}
 
-                    return new ProcessActionResult
+					return new ProcessActionResult
 					{
 						Status = response.IdStatus,
-                        Data = new
-                        {
-                            supportEmail = response.Details,
-                            errorNo = response.ErrorNo
-                        },
-                        Message = string.Empty
+						Data = new { supportEmail = response.Details, errorNo = response.ErrorNo },
+						Message = string.Empty
 					};
 				}
 
