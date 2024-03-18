@@ -710,6 +710,18 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
                 }
             }
 
+            if (filters.ContainsKey("searchbystreetorid"))
+            {
+                var term = filters["searchbystreetorid"]?.ToString();
+                if (!string.IsNullOrEmpty(term))
+                {
+                    queryContainer = queryContainer &&
+                                     (_listingSearchFilterProvider.GetStreetFilter(term, true) ||
+                                      _listingSearchFilterProvider.GetIdMLSFilter(term) ||
+                                        _listingSearchFilterProvider.GetIdWebArrayFilter(new[] { term }));
+                }
+            }
+
             if (filters.ContainsKey("loadeddaysago"))
 			{
 				var loadedDaysAgo = filters["loadeddaysago"]?.ToString();

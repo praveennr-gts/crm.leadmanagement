@@ -355,15 +355,17 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Meta.IdMLS).Terms(idMLSArray.Select(t => t.ToLowerInvariant())));
 		}
 
-		public QueryContainer GetStreetFilter(string street)
+		public QueryContainer GetStreetFilter(string street, bool isWildcard = false)
 		{
 			if (string.IsNullOrEmpty(street))
 			{
 				return null;
 			}
 
-			return new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Addresses.First().Street, street.ToLowerInvariant());
-		}
+            return isWildcard
+                ? new QueryContainerDescriptor<ListingESInfo>().Wildcard(field => field.Addresses.First().Street, "*" + street.ToLowerInvariant() + "*")
+                : new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Addresses.First().Street, street.ToLowerInvariant());
+        }
 
 		public QueryContainer GetKeywordFilter(string keyword, string searchInterface)
 		{
