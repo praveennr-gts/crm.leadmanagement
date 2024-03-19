@@ -564,7 +564,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 						i.SellerIdContact = l.SellerIdContact;
 						i.SellerName = l.SellerName;
 						i.IsPropertyWebsiteAvailable = l.IsPropertyWebsiteAvailable;
-					}
+                        i.IsManuallyEntered = l.IsManuallyEntered;
+                    }
 				}
 			}
 

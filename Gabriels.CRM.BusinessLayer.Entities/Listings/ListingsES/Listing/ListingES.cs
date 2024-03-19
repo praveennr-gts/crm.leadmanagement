@@ -279,5 +279,6 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 		public bool? IsPropertyWebsiteAvailable { get; set; }
 
 		public string BuildingName { get; set; }
+        public bool? IsManuallyEntered { get; set; }
     }
 }
