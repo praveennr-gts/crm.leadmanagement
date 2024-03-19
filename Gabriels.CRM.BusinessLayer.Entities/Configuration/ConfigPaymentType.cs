@@ -6,9 +6,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Configuration
 	{
 		public int IdPaymentType { get; set; }
 		public string PackageType { get; set; }
-		public string DisplayName { get; set; }
-		public string Description { get; set; }
-		public double Cost { get; set; }
-        public long TrialPeriodDays { get; set; }
+		public string DisplayName { get; set; }		
+		public double Cost { get; set; }        
     }
 }

@@ -107,8 +107,6 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		Task<StripePayment> GetConfigurationPaymentTypeAsync(PaymentType paymentType);
 
-		Task<StripePayment> GetConfigurationPaymentTypeByProductIdAsync(string productId);
-
 		Task<int> AddPaymentLogEntryAsync(int idAppUser, int idPaymentType, string idListing, string subscriptionId);
 
 		Task<PaymentLog> GetPaymentLogEntryAsync(string stripeSessionId);
