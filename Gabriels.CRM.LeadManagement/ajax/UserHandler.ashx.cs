@@ -247,7 +247,8 @@ namespace LeadManagement.ajax
 								agent.Phone2,
                                 Phone1Type = agent.IdPhone1Type,
                                 Phone2Type = agent.IdPhone2Type,
-							}).ToArray(),
+                                agent.IdAppUser
+                            }).ToArray(),
 						}
 					};
 				}

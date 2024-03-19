@@ -27,9 +27,5 @@
 		public string StripeSecretApiKeyAgentWebsite { get; set; }
 		public string StripeSecretApiKeyPropertyWebsite { get; set; }
 		public string StripeSubscriptionFullVelocityPriceId { get; set; }
-		public string StripeSubscriptionAgentWebsitePriceId { get; set; }		
-		public string StripeCustomDomainPriceId { get; set; }
-		public string StripeSSLCertificatePriceId { get; set; }
-		public string StripeImageUrl { get; set; }
 	}
 }

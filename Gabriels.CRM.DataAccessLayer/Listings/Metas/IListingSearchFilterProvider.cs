@@ -58,9 +58,9 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 
 		QueryContainer GetIdMLSArrayFilter(string[] idMLSArray);
 
-		QueryContainer GetStreetFilter(string street);
+		QueryContainer GetStreetFilter(string street, bool isWildcard = false);
 
-		QueryContainer GetKeywordFilter(string keyword, string searchInterface);
+        QueryContainer GetKeywordFilter(string keyword, string searchInterface);
 
 		QueryContainer GetCustomFiltersFilter(IEnumerable<CustomFilter> customFilters);
 

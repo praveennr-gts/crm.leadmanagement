@@ -334,14 +334,6 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			});
 		}
 
-		public async Task<StripePaymentInfo> GetConfigurationPaymentTypeByProductIdAsync(string productId)
-		{
-			return await QueryFirstOrDefaultAsync<StripePaymentInfo>("usp_CRM_GetPaymentTypeByProductId", new
-			{
-				StripeProductId = productId
-			});
-		}
-
 		public async Task<int> AddPaymentLogEntryAsync(int idAppUser, int idPaymentType, string idListing,
 			string subscriptionId)
 		{
