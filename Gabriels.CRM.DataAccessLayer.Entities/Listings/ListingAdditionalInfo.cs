@@ -7,5 +7,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Listings
 		public int SellerIdContact { get; set; }
 		public string SellerName { get; set; }
 		public bool IsPropertyWebsiteAvailable { get; set; }
-	}
+        public bool IsManuallyEntered { get; set; }
+    }
 }
