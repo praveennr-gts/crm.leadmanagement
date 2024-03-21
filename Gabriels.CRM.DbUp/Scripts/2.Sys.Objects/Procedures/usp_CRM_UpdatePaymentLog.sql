@@ -7,8 +7,7 @@ GO
 CREATE
 	OR
 
-ALTER PROCEDURE [dbo].[usp_CRM_UpdatePaymentLog]
-	@InvoiceId VARCHAR(100) = NULL
+ALTER PROCEDURE [dbo].[usp_CRM_UpdatePaymentLog] @InvoiceId VARCHAR(100) = NULL
 	,@InvoiceStatus VARCHAR(100) = NULL
 	,@SubscriptionId VARCHAR(100)
 	,@PaymentStatus VARCHAR(100) = NULL
@@ -24,6 +23,12 @@ BEGIN
 		,@IdPaymentType INT
 		,@IdAppUserContext INT
 		,@HasFullVelocitySubscription BIT = 0
+		,@AgentName NVARCHAR(300)
+		,@AgentEmail NVARCHAR(300)
+		,@ListingAddress NVARCHAR(300)
+		,@IdPropertyWebsite INT
+		,@SubscriptionType NVARCHAR(300)
+		,@Body NVARCHAR(MAX)
 
 	UPDATE p
 	SET p.InvoiceId = ISNULL(@InvoiceId, p.InvoiceId)
@@ -204,11 +209,211 @@ BEGIN
 					,@IdAppUserContext = @IdAppUserContext
 					,@NotificationData = @IdListing
 			END
+
+			SET @Body = (
+					SELECT BODY
+					FROM EmailTemplate WITH (NOLOCK)
+					WHERE IdEmailTemplate = 84110
+					);
+
+			WITH CTE
+			AS (
+				SELECT a.ListingAddress
+					,a.IdPropertyWebsite
+					,a.IdAppuser
+					,ROW_NUMBER() OVER (
+						PARTITION BY a.IdListing ORDER BY a.IdRequest DESC
+						) AS IdNo
+				FROM PropertyWebsiteRequest a WITH (NOLOCK)
+				WHERE a.IdListing = @IdListing
+				)
+			SELECT @AgentName = ISNULL(b.FirstName + ' ' + b.LastName, '-')
+				,@AgentEmail = ISNULL(b.Email, '-')
+				,@ListingAddress = ISNULL(a.ListingAddress, '-')
+				,@IdPropertyWebsite = a.IdPropertyWebsite
+				,@SubscriptionType = CASE 
+					WHEN @IdPaymentType = 5
+						THEN 'Monthly PropertyWebsite'
+					WHEN @IdPaymentType = 6
+						THEN 'Annual PropertyWebsite'
+					END
+			FROM CTE a WITH (NOLOCK)
+			INNER JOIN Appuser b WITH (NOLOCK) ON a.IdAppuser = b.IdAppuser
+			WHERE a.IdNo = 1
+
+			SET @Body = REPLACE(@Body, '{{AgentName}}', @AgentName)
+			SET @Body = REPLACE(@Body, '{{AgentEmail}}', @AgentEmail)
+			SET @Body = REPLACE(@Body, '{{ListingAddress}}', @ListingAddress)
+			SET @Body = REPLACE(@Body, '{{SubscriptionType}}', @SubscriptionType)
+
+			INSERT INTO PropertyWebsitePurchasedEmail (
+				IdPropertyWebsite
+				,Body
+				,ProcessStatus
+				)
+			SELECT @IdPropertyWebsite
+				,@Body
+				,0
+		END
+
+		IF @IdPaymentType IN (
+				6
+				,8
+				,10
+				)
+			AND ISNULL(@IdListing, '') <> ''
+		BEGIN
+			DECLARE @CustomDomainCost DECIMAL(10, 2) = 0.00
+				,@SSLCost DECIMAL(10, 2) = 0.00
+				,@TotalCost DECIMAL(10, 2) = 0.00
+				,@DomainName NVARCHAR(300)
+				,@Prop_SSL BIT = 0
+				,@Token NVARCHAR(300)
+				,@Prop_Datecreated DATETIME
+				,@NotifiData VARCHAR(MAX)
+				,@PlanUpgrade BIT = 0
+				,@PlanCost DECIMAL(10, 2) = 0.00
+				,@Plan_DomainName NVARCHAR(300)
+				,@Plan_Prop_SSL BIT = 0
+
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM Payments_Logs WITH (NOLOCK)
+					WHERE IdListing = @IdListing
+						AND IdPaymentType = 10
+						AND PaymentStatus = 'paid'
+						AND SubscriptionId = @SubscriptionId
+					)
+			BEGIN
+				SET @DomainName = (
+						SELECT DedicatedDomain
+						FROM Listing_PropertyWebsite WITH (NOLOCK)
+						WHERE IdListing = @IdListing
+						)
+				SET @Prop_Datecreated = (
+						SELECT DateCreated
+						FROM Payments_Logs WITH (NOLOCK)
+						WHERE IdListing = @IdListing
+							AND IdPaymentType = 10
+							AND PaymentStatus = 'paid'
+							AND SubscriptionId = @SubscriptionId
+						)
+
+				SELECT @CustomDomainCost = Cost
+				FROM Configuration_PaymentTypes
+				WHERE PaymentType = 'PropertyWebsiteCustomDomain'
+			END
+
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM Payments_Logs WITH (NOLOCK)
+					WHERE IdListing = @IdListing
+						AND IdPaymentType = 8
+						AND PaymentStatus = 'paid'
+						AND SubscriptionId = @SubscriptionId
+					)
+			BEGIN
+				SET @Prop_SSL = 1
+
+				SELECT @SSLCost = Cost
+				FROM Configuration_PaymentTypes
+				WHERE PaymentType = 'PropertyWebsiteSSLCertificate'
+			END
+
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM Payments_Logs WITH (NOLOCK)
+					WHERE IdListing = @IdListing
+						AND IdPaymentType = 6
+						AND PaymentStatus = 'paid'
+						AND SubscriptionId = @SubscriptionId
+					)
+			BEGIN
+				IF EXISTS (
+						SELECT TOP 1 1
+						FROM Payments_Logs WITH (NOLOCK)
+						WHERE IdListing = @IdListing
+							AND IdPaymentType = 5
+							AND PaymentStatus = 'paid'
+						)
+				BEGIN
+					SET @PlanUpgrade = 1
+
+					SELECT @PlanCost = Cost
+					FROM Configuration_PaymentTypes
+					WHERE PaymentType = 'AnnualPropertyWebsite'
+
+					IF ISNULL(@DomainName, '') = ''
+					BEGIN
+						SET @Plan_DomainName = (
+								SELECT DedicatedDomain
+								FROM Listing_PropertyWebsite WITH (NOLOCK)
+								WHERE IdListing = @IdListing
+								)
+					END
+
+					IF @Prop_SSL = 0
+					BEGIN
+						IF EXISTS (
+								SELECT TOP 1 1
+								FROM Payments_Logs WITH (NOLOCK)
+								WHERE IdListing = @IdListing
+									AND IdPaymentType = 8
+									AND PaymentStatus = 'paid'
+									AND SubscriptionId = @SubscriptionId
+								)
+						BEGIN
+							SET @Plan_Prop_SSL = 1
+						END
+					END
+				END
+			END
+
+			SET @TotalCost = @CustomDomainCost + @SSLCost + @PlanCost
+			SET @Token = (
+					SELECT TOKEN
+					FROM AppUser_TemporaryLoginTokenDetails
+					WHERE IdAppuser = @IdAppUser
+					)
+
+			SELECT ISNULL(@DomainName, '') AS AgentWebsiteDomainName
+				,CASE 
+					WHEN @Prop_SSL = 1
+						THEN 'Yes'
+					ELSE 'No'
+					END AS AgentWebsiteSSLCertificate
+				,@TotalCost AS AgentWebsiteTotalAmount
+				,@Prop_Datecreated AS AgentWebsitePurchaseDate
+				,'http://velocity.sothebysrealty.com/login_with_email/' + @Token + '/DashboardPage' AS AgentWebsiteGoToAccount
+			INTO #CombinedData
+
+			SET @NotifiData = (
+					SELECT AgentWebsiteDomainName
+						,AgentWebsiteSSLCertificate
+						,AgentWebsiteTotalAmount
+						,AgentWebsitePurchaseDate
+						,AgentWebsiteGoToAccount
+					FROM #CombinedData
+					FOR JSON AUTO
+					)
+			SET @NotifiData = REPLACE(REPLACE(@NotifiData, '[', ''), ']', '')
+
+			IF (
+					@Prop_SSL = 1
+					OR ISNULL(@DomainName, '') <> ''
+					OR @PlanUpgrade = 1
+					)
+			BEGIN
+				EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = 70
+					,@Comments = 'Your Purchase Was Successful'
+					,@IdAppUserContext = @IdAppUserContext
+					,@NotificationData = @NotifiData
+			END
 		END
 	END
 END
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_CRM_UpdatePaymentLog]
+	ON [dbo].usp_CRM_UpdatePaymentLog
 	TO [crm]
