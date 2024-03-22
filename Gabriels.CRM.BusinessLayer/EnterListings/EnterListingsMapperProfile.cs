@@ -44,6 +44,8 @@ namespace Gabriels.CRM.BusinessLayer.EnterListings
             CreateMap<RepresentationInfo, Representation>()
                 .ForMember(dst => dst.IdRepresentation, map => map.MapFrom(src => src.IdRep));
             CreateMap<RecentlyEnteredLocationInfo, RecentlyEnteredLocation>();
+            CreateMap<EnterListingQuickSearchInfo, EnterListing>()
+                .ForMember(dst => dst.PropertyThumbnailEncoded, map => map.MapFrom(src => src.Path));
         }
     }
 }

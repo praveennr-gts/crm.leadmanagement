@@ -113,7 +113,8 @@ namespace Gabriels.CRM.DataAccessLayer.EnterListings
                 AddrCityIdRegion = enterListingInfo.AddrCityIdRegion,
                 AddrStateIdRegion = enterListingInfo.AddrStateIdRegion,
                 AddrZipIdRegion = enterListingInfo.AddrZipIdRegion,
-                AddrNeighborhoodIdRegion = enterListingInfo.AddrNeighborhoodIdRegion
+                AddrNeighborhoodIdRegion = enterListingInfo.AddrNeighborhoodIdRegion,
+                AddrStateAbbr = enterListingInfo.AddrStateAbbr,
             });
         }
 
@@ -197,9 +198,9 @@ namespace Gabriels.CRM.DataAccessLayer.EnterListings
             return await ExecuteAsync("usp_CRM_DeleteInactiveEnterListing", new { IdListing = idListing });
         }
 
-        public async Task<IEnumerable<EnterListingInfo>> GetEnterListingsQuickSearchAsync(int idAppUserContext, string searchTerm)
+        public async Task<IEnumerable<EnterListingQuickSearchInfo>> GetEnterListingsQuickSearchAsync(int idAppUserContext, string searchTerm)
         {
-            return await QueryAsync<EnterListingInfo>("usp_CRM_GetInactiveEnterListingBySearchTerm", new
+            return await QueryAsync<EnterListingQuickSearchInfo>("usp_CRM_GetInactiveEnterListingBySearchTerm", new
             {
                 IdAppUserContext = idAppUserContext,
                 SearchTerm = searchTerm
