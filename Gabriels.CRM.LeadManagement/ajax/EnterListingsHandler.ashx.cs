@@ -126,8 +126,9 @@ namespace LeadManagement.ajax
 				        AddrCityIdRegion = ActionParameters.GetString("AddrCityIdRegion"),
 				        AddrStateIdRegion = ActionParameters.GetString("AddrStateIdRegion"),
 				        AddrZipIdRegion = ActionParameters.GetString("AddrZipIdRegion"),
-				        AddrNeighborhoodIdRegion = ActionParameters.GetString("AddrNeighborhoodIdRegion")
-			        };
+				        AddrNeighborhoodIdRegion = ActionParameters.GetString("AddrNeighborhoodIdRegion"),
+                        AddrStateAbbr = ActionParameters.GetString("AddrStateAbbr")
+                    };
 
 			        var status = await EnterListingsBL.SaveEnterListingAsync(enterListing);
 			        return new ProcessActionResult
