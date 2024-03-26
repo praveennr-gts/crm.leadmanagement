@@ -4,26 +4,37 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE usp_CRM_GetLastActivityInfoByIdContacts @IdContacts [IntTVP] READONLY
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_GetLastActivityInfoByIdContacts] @IdContacts [IntTVP] READONLY
 AS
 BEGIN
-	SELECT IdContact = b.IdContact
-		,ActivityDescription = c.[Description]
-		,Comments = a.Comments
-		,a.DateCreated
-		,DATEDIFF(day,a.DateCreated, GETDATE()) AS [DaysNoAction]
-	FROM dbo.LeadActivity a
-	INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
-	INNER JOIN dbo.ActivityType c WITH (NOLOCK) ON a.ActivityType = c.ActivityType
-	WHERE a.IdLeadActivity IN (
-			SELECT MAX(IdLeadActivity)
-			FROM LeadActivity
-			WHERE IdContact IN (
-					SELECT Value
-					FROM @IdContacts
-					)
-			GROUP BY IdContact
+	SELECT IdContact = a.IdContact
+		,ActivityDescription = d.[Description]
+		,Comments = C.Comments
+		,C.DateCreated
+		,DATEDIFF(day, c.DateCreated, GETDATE()) AS [DaysNoAction]
+		,ROW_NUMBER() OVER (
+			PARTITION BY c.IdLead ORDER BY c.IdLeadActivity DESC
+			) AS Row_No
+	INTO #Results
+	FROM Contact a WITH (NOLOCK)
+	INNER JOIN lead b WITH (NOLOCK) ON a.idcontact = b.idcontact
+	INNER JOIN LeadActivity c WITH (NOLOCK) ON b.IdLead = c.IdLead
+	INNER JOIN dbo.ActivityType D WITH (NOLOCK) ON c.ActivityType = d.ActivityType
+	WHERE a.IdContact IN (
+			SELECT value
+			FROM @IdContacts
 			)
+
+	SELECT IdContact
+		,ActivityDescription
+		,Comments
+		,DateCreated
+		,[DaysNoAction]
+	FROM #Results
+	WHERE Row_No = 1
 END
 GO
 
