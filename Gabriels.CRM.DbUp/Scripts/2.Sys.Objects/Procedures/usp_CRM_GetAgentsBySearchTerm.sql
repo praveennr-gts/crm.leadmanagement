@@ -27,8 +27,8 @@ BEGIN
 		,IdAgent = LOWER(a.IdAgent)
 		,AgentName = ISNULL(a.AgentNameFirst, '') + ISNULL(' ' + a.AgentNameLast, '')
 		,Email = a.AgentEmail
-		,Phone1 = b.PrimaryPhone
-		,Phone2 = b.SecondaryPhone
+		,Phone1 = ISNULL(b.PrimaryPhone,a.AgentPhoneMobile)
+		,Phone2 = ISNULL(b.SecondaryPhone,a.AgentPhoneOffice)
 		,IdPhone1Type = b.PrimaryPhoneType
 		,IdPhone2Type = b.SecondaryPhoneType
 	FROM dbo.Cache_Agent a WITH (NOLOCK)
