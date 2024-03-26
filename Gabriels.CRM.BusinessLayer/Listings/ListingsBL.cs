@@ -455,7 +455,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				if (filterType == ListingFilterType.AgentSoldListings)
 				{
 					filters.Add("channel", MetaTypeValue.Sold + "," + MetaTypeValue.Rented);
-				}
+					channel = MetaTypeValue.Sold + "," + MetaTypeValue.Rented;
+                }
 				else
 				{
 					var elasticSearchMetaType = (currentUser.CurrentContext.IdAccountGroup == 526 ||
