@@ -2665,6 +2665,14 @@ BEGIN
 						,31
 			END
 
+			IF (
+					@IdWebsite = 756
+					AND ISNULL(@ContactIdAgent, '') = ''
+					)
+			BEGIN
+				EXEC [usp_CRM_WFP_NewInquiryAndPortfolio_Notification] @IdLead = @Idlead, @IdEmailtemplate = 84137
+			END
+
 			--------------------------------------------    
 			-- Send Notification    
 			--------------------------------------------    

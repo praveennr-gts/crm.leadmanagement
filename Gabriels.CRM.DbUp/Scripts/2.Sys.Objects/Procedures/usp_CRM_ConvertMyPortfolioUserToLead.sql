@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE  [dbo].[usp_CRM_ConvertMyPortfolioUserToLead] 
+CREATE
+	OR
+
+ALTER PROCEDURE  [dbo].[usp_CRM_ConvertMyPortfolioUserToLead] 
 	@IdUser INT
 	,@IdWebsite INT
 	,@IdAccount INT
@@ -64,7 +67,7 @@ BEGIN
 
 	SET @FirstName = left(@Name, len(@Name) - CHARINDEX(' ', REVERSE(@Name)))
 	SET @LastName = substring(@Name, len(@Name) - CHARINDEX(' ', REVERSE(@Name)) + 1, len(@Name))
-	SET @IdAppuser = (SELECT IdAppuser FROM AppUser_Contexts WHERE IdAgent = @IdAgent)
+	SET @IdAppuser = (SELECT TOP 1 IdAppuser FROM AppUser_Contexts WHERE IdAgent = @IdAgent AND IdAccountGroup = @IdAccountGroup)
 
 	--------------------------------------------------------------------------------------------------
 	-- Get IdAccount for Without Primary Account
@@ -80,6 +83,11 @@ BEGIN
 				WHERE IdWebsite = @IdWebsite
 					AND IdAgent = @IdAgent
 				)
+	END
+
+	IF (@IdWebsite = 756 AND @IdAccount = 0)
+	BEGIN
+		SET @IdAccount = 1
 	END
 
 	SELECT @AccountHierarchy = AccountHierarchy
@@ -318,6 +326,10 @@ BEGIN
 		SET @IdLead = SCOPE_IDENTITY()
 		SET @PrimaryAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
+		INSERT INTO dbo.LeadActivity
+		(Idlead,ActivityType,IdAgent,IdRecord,Datecreated,Comments,IdContact,IdcampaignEmail,IdAppuser)
+		SELECT @IdLead,1010,@IdAgent,'',GETDATE(),NULL,@IdContact,NULL,@IdAppuser
+
 		----------------------------------
 		-- Email Notification
 		----------------------------------			
@@ -504,6 +516,11 @@ BEGIN
 			AND ISNULL(ce.Email, '') = @Email
 	END
 
+	IF (@IdWebsite = 756)
+	BEGIN
+		EXEC [usp_CRM_WFP_NewInquiryAndPortfolio_Notification] @IdLead = @Idlead, @IdEmailtemplate = 84138
+	END
+
 	IF @IdWebsite > 0
 		AND NOT EXISTS (
 			SELECT 1
@@ -664,7 +681,7 @@ BEGIN
 	COMMIT TRANSACTION
 END
 GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_ConvertMyPortfolioUserToLead
 	TO [crm]
-	
