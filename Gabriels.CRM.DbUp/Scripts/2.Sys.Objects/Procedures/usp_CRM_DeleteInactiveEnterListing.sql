@@ -16,11 +16,32 @@ BEGIN
 			WHERE IdListing = @IdListing
 			)
 	BEGIN
-		
-		DELETE 
-		FROM [EnterListings_ManuallyEntered]
+		UPDATE EnterListings_ManuallyEntered
+		SET IsDeleted = 1
+			,IdListingStatus = 2
 		WHERE IdListing = @IdListing
 
+		IF NOT EXISTS (
+				SELECT TOP 1 1
+				FROM Log_EnterListings
+				WHERE IsChangesPublished = 0
+					AND IdListing = @IdListing
+					AND API_Call = 'Specification'
+				)
+		BEGIN
+			INSERT INTO Log_EnterListings (
+				IdListing
+				,DateCreated
+				,IsChangesPublished
+				,Method
+				,API_Call
+				)
+			SELECT @IdListing
+				,GETDATE()
+				,0
+				,'put'
+				,'Specification'
+		END
 	END
 END
 GO
