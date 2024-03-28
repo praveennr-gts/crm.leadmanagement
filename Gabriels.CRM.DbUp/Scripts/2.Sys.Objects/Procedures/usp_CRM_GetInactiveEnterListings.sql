@@ -118,18 +118,20 @@ BEGIN
 		,a.[IdAccount]
 		,a.[IdListingType]
 		,a.[IdListingStatus]
-		,d.[Title] AS ListingStatusName
+		,d.[Title] AS DecodeMarketStatus
 		,a.[IdPropertyType]
-		,c.[Title] AS PropertyTypeName
+		,c.[Title] AS DecodePropertyType
 		,a.[IdListing]
 		,a.[Address]
-		,a.[AddrDisplay]
+		,ISNULL(NULLIF(a.[AddrDisplay],''),a.[Address]) AS [AddrDisplay]
 		,a.[AddrCountry]
 		,a.[AddrCity]
 		,a.[AddrState]
 		,a.[AddrZip]
 		,a.[AddrNeighborhood]
-		,a.[Price]
+		--,a.[Price]
+		,CASE WHEN (a.IdListingType = 3) THEN CAST(a.SoldPrice AS NVARCHAR) ELSE CAST(a.Price AS NVARCHAR) END  AS [Price]
+		--,CASE WHEN a.Price = '0.00' THEN a.[ListedPrice] ELSE a.Price END  AS [Price]
 		,a.[RealEstateTaxAnnual]
 		,a.[RealEstateTaxMonthly]
 		,a.[ListedPrice]
@@ -146,6 +148,7 @@ BEGIN
 		,a.[DateCreated]
 		,b.[SellerName]
 		,a.IdAppuserContext
+		,a.[AddrStateAbbr]
 	INTO #Results
 	FROM dbo.[EnterListings_ManuallyEntered] a WITH (NOLOCK)
 	LEFT JOIN #Seller_Renter_ListingPreference b WITH (NOLOCK) ON a.IdListing = b.IdListing
@@ -168,6 +171,7 @@ BEGIN
 				THEN 1
 			ELSE 0
 			END
+		AND IsDeleted = 0
 
 	SELECT *
 		,ROW_NUMBER() OVER (
@@ -175,7 +179,7 @@ BEGIN
 					WHEN @OrderAscending = 1
 						THEN CASE 
 								WHEN @OrderBy = 'DecodePropertyType'
-									THEN PropertyTypeName
+									THEN DecodePropertyType
 								WHEN @OrderBy = 'DecodeMarketStatus'
 									THEN ProcessStatusName
 								ELSE CAST(Price AS VARCHAR)
@@ -185,7 +189,7 @@ BEGIN
 					WHEN @OrderAscending = 0
 						THEN CASE 
 								WHEN @OrderBy = 'DecodePropertyType'
-									THEN PropertyTypeName
+									THEN DecodePropertyType
 								WHEN @OrderBy = 'DecodeMarketStatus'
 									THEN ProcessStatusName
 								ELSE CAST(Price AS VARCHAR)
