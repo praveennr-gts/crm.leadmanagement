@@ -50,11 +50,13 @@ BEGIN
 	FROM dbo.[EnterListings_ManuallyEntered] a WITH (NOLOCK)
 	LEFT JOIN [Configuration_EnterListings_ListingTypes] b WITH (NOLOCK) ON a.IdListingType = b.Code
 	WHERE a.IdAppuserContext = @IdAppuserContext
+		AND a.IsDeleted = 0
 
 	SET @CountOfRecords = (
 			SELECT COUNT(*)
 			FROM [EnterListings_ManuallyEntered]
 			WHERE IdAppuserContext = @IdAppuserContext
+				AND IsDeleted = 0
 			)
 
 	---Get SellerName AND PropertyWebsite Available  
@@ -123,14 +125,18 @@ BEGIN
 		,c.[Title] AS DecodePropertyType
 		,a.[IdListing]
 		,a.[Address]
-		,ISNULL(NULLIF(a.[AddrDisplay],''),a.[Address]) AS [AddrDisplay]
+		,ISNULL(NULLIF(a.[AddrDisplay], ''), a.[Address]) AS [AddrDisplay]
 		,a.[AddrCountry]
 		,a.[AddrCity]
 		,a.[AddrState]
 		,a.[AddrZip]
 		,a.[AddrNeighborhood]
 		--,a.[Price]
-		,CASE WHEN (a.IdListingType = 3) THEN CAST(a.SoldPrice AS NVARCHAR) ELSE CAST(a.Price AS NVARCHAR) END  AS [Price]
+		,CASE 
+			WHEN (a.IdListingType = 3)
+				THEN CAST(a.SoldPrice AS NVARCHAR)
+			ELSE CAST(a.Price AS NVARCHAR)
+			END AS [Price]
 		--,CASE WHEN a.Price = '0.00' THEN a.[ListedPrice] ELSE a.Price END  AS [Price]
 		,a.[RealEstateTaxAnnual]
 		,a.[RealEstateTaxMonthly]
@@ -220,7 +226,8 @@ BEGIN
 					,EnterListingsMultimedia.[UploadedDate]
 				FROM #FinalResults a
 				LEFT JOIN EnterListings_Multimedia_ManuallyEntered EnterListingsMultimedia ON a.IdListing = EnterListingsMultimedia.IdListing
-				AND EnterListingsMultimedia.[Type] = 1 AND EnterListingsMultimedia.[OrderNo] = 1
+					AND EnterListingsMultimedia.[Type] = 1
+					AND EnterListingsMultimedia.[OrderNo] = 1
 				FOR JSON AUTO
 				)
 

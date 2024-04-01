@@ -28,12 +28,12 @@ BEGIN
 			,a.[AddrZip]
 			,a.[AddrNeighborhood]
 			,a.[Subdivision]
-			,a.[Price]
-			,a.[RealEstateTaxAnnual]
-			,a.[RealEstateTaxMonthly]
-			,a.[ListedPrice]
-			,a.[SoldPrice]
-			,a.[SoldDate]
+			,REPLACE(LEFT(a.[Price],CHARINDEX('.',a.[Price])),'.','') AS [Price]
+			,REPLACE(LEFT(a.[RealEstateTaxAnnual],CHARINDEX('.',a.[RealEstateTaxAnnual])),'.','') AS [RealEstateTaxAnnual]
+			,REPLACE(LEFT(a.[RealEstateTaxMonthly],CHARINDEX('.',a.[RealEstateTaxMonthly])),'.','') AS [RealEstateTaxMonthly]
+			,REPLACE(LEFT(a.[ListedPrice],CHARINDEX('.',a.[ListedPrice])),'.','') AS [ListedPrice]
+			,REPLACE(LEFT(a.[SoldPrice],CHARINDEX('.',a.[SoldPrice])),'.','') AS [SoldPrice]
+			,CASE WHEN (a.[SoldDate] = '1900-01-01 00:00:00.000') THEN NULL ELSE a.[SoldDate] END AS [SoldDate]
 			,a.[Bedroom]
 			,a.[BathsFull]
 			,a.[BathsPartial]
@@ -49,8 +49,17 @@ BEGIN
 			,a.[IdFinancialTimePeriod]
 			,a.[ProcessStatus]
 			,a.[DateCreated]
+			,CASE 
+			WHEN LEN(ISNULL(c.AccountAddress1, '')) = 0
+				THEN ISNULL(c.AccountAddressCity, b.AccountName)
+			ELSE ISNULL(c.AccountAddress1 + ', ' + c.AccountAddressCity, b.AccountName)
+			END AS [AccountName]
+			,a.[AddrStateAbbr]
 		FROM dbo.[EnterListings_ManuallyEntered] a WITH (NOLOCK)
+		LEFT JOIN Cache_ParentAccounts b WITH (NOLOCK) on a.IdAccountGroup = b.IdAccountGroup AND a.IdAccount = b.IdAccount
+		LEFT JOIN [Cache_Accounts_LocationInfo] c WITH (NOLOCK) ON b.IdAccountGroup = c.IdAccountGroup AND  b.IdAccount = c.IdAccount
 		WHERE a.[IdListing] = @IdListing
+		AND IsDeleted = 0
 
 		SELECT b.IdNo 
 		    ,b.IdAgent 
@@ -80,7 +89,7 @@ BEGIN
 			,g.[Title] 
 			,g.[UploadedDate]
 		FROM dbo.EnterListings_Multimedia_ManuallyEntered g WITH (NOLOCK)
-		WHERE g.IdListing = @IdListing
+		WHERE g.IdListing = @IdListing ORDER BY g.OrderNo ASC
 	
 END
 GO
