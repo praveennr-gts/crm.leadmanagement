@@ -26,6 +26,8 @@
 		public string StripePublishableApiKeyPropertyWebsite { get; set; }
 		public string StripeSecretApiKeyAgentWebsite { get; set; }
 		public string StripeSecretApiKeyPropertyWebsite { get; set; }
-		public string StripeSubscriptionFullVelocityPriceId { get; set; }		
-	}
+		public string StripeSubscriptionFullVelocityPriceId { get; set; }
+
+        public int HotjarID { get; set; }
+    }
 }
