@@ -146,9 +146,9 @@ BEGIN
 		,a.[Bedroom]
 		,a.[BathsFull]
 		,a.[BathsPartial]
-		,a.[SqFootAveragePrice]
+		,a.[SqFeetInterior]
 		,a.[LotAcreage]
-		,a.[LotSize]
+		,a.[SqMeterLotSize]
 		,a.[ProcessStatus]
 		,e.[StatusName] AS ProcessStatusName
 		,a.[DateCreated]
