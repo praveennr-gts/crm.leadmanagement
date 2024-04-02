@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_EnterListing_ListingAgentToBeSyncedToAffinity] @IdListing NVARCHAR(300)
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_EnterListing_ListingAgentToBeSyncedToAffinity] @IdListing NVARCHAR(300)
 	,@Method NVARCHAR(100)
 AS
 BEGIN
@@ -18,17 +21,42 @@ BEGIN
 	DECLARE @hr INT
 		,@IdWeb NVARCHAR(300)
 		,@Tst_IdListing NVARCHAR(300)
+		,@IdListingStatus INT
+		,@IdWebsite INT
+		,@New_IdAccount INT
 
 		
-			SET @URL = 'https://api-stg.admintool.gabriels.net/api/ListingContact?idAccountGroup={{IdAccountGroup}}&idAccount={{IdAccount}}&idListing={{IdListing}}'
+			SET @URL = 'https://api-prd.admintool.gabriels.net/api/ListingContact?idAccountGroup={{IdAccountGroup}}&idAccount={{IdAccount}}&idListing={{IdListing}}'
 		
 
 
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = IdAccount
+		,@IdListingStatus = IdListingStatus
 	FROM [EnterListings_ManuallyEntered]
 	WHERE IdListing = @IdListing
+
+	SELECT @IdWebsite = IdWebsite
+	FROM Cache_ParentAccounts
+	WHERE IdAccountgroup = @IdAccountGroup
+	AND IdAccount = @IdAccount
+
+	IF EXISTS (
+		SELECT TOP 1 1
+		FROM Configuration_Enterlistings_IdAccount
+		WHERE IdWebsite = @IdWebsite
+			AND ListingStatus_Code = @IdListingStatus
+		)
+		BEGIN
+			SET @New_IdAccount = (
+					SELECT IdAccount
+					FROM Configuration_Enterlistings_IdAccount
+					WHERE IdWebsite = @IdWebsite
+						AND ListingStatus_Code = @IdListingStatus
+					)
+			SET @IdAccount = @New_IdAccount
+		END
 
 	SET @IdWeb = (
 			SELECT REPLACE(SUBSTRING(REPLACE(@IdListing,LEFT(@IdListing, CHARINDEX('l', @IdListing)+1),''),
@@ -55,27 +83,41 @@ BEGIN
 		,IdPhone2Type
 		,Email
 		,ROW_NUMBER() OVER (
-			ORDER BY IdNo
+			ORDER BY a.[Primary]
 			) AS SequenceNo
+	,c.Name AS representedBy
 	INTO #TEMP
-	FROM [EnterListings_ManuallyEntered_Agents]
-	WHERE IdListing = @IdListing
+	FROM [EnterListings_ManuallyEntered_Agents] a with(nolock)
+	INNER JOIN Configuration_EnterListings_Representation c with(nolock)
+	ON a.IdRepresentation = c.IdRep
+	WHERE a.IdListing = @IdListing
+
+	SELECT DISTINCT AgentEmail, COALESCE(NULLIF(AgentPhonePrimary,''),NULLIF(AgentPhoneMobile,''),AgentPhoneOffice) AS phonePrimary,
+		AgentPhoneOffice AS phoneSecondary, b.IdAgent, b.IdListing,
+		AgentUrl,AgentFax,AgentPhoto,AgentLogo
+		INTO #AgentDetails
+	FROM Cache_Agent_ContactInfo a WITH (NOLOCK)
+	INNER JOIN #TEMP b
+	ON a.IdAgent = b.IdAgent
+	WHERE a.IdWebsite = @IdWebsite
 
 	SET @BODY = (
-			SELECT DISTINCT CONVERT(BIT, 1) AS supercedeFlag
+			SELECT DISTINCT CONVERT(BIT, 0) AS supercedeFlag
 				,JSON_QUERY('[' + ISNULL((
 							SELECT ISNULL(NULLIF(c.SequenceNo, ''), 0) AS sequenceNo
 								,CAST(ISNULL(b.IdAgent, '') AS NVARCHAR) AS idAgent
 								,CAST(ISNULL(b.AgentName, '') AS NVARCHAR) AS agentName
-								,CAST(ISNULL(b.Email, '') AS NVARCHAR) AS email
-								,CAST(ISNULL(b.Phone1, '') AS NVARCHAR) AS phonePrimary
-								,CAST(ISNULL(b.Phone2, '') AS NVARCHAR) AS phoneSecondary
-								,'' AS url
-								,'' AS fax
-								,'' AS photo
-								,'' AS logo
+								,CAST(ISNULL(ISNULL(NULLIF(b.Email,''), d.AgentEmail),'') AS NVARCHAR) AS email
+								,CAST(ISNULL(ISNULL(NULLIF(b.Phone1,''), d.phonePrimary),'') AS NVARCHAR) AS phonePrimary
+								,CAST(ISNULL(ISNULL(NULLIF(b.Phone2,''), d.phoneSecondary),'') AS NVARCHAR) AS phoneSecondary
+								,ISNULL(d.AgentUrl, '')AS [url]
+								,ISNULL(d.AgentFax, '')  AS fax
+								,ISNULL(d.AgentPhoto, '') AS photo
+								,ISNULL(d.AgentLogo, '')  AS logo
+							,CAST(ISNULL(c.representedBy, '') AS NVARCHAR) AS representedBy
 							FROM [EnterListings_ManuallyEntered_Agents] b
 							INNER JOIN #TEMP c ON b.IdListing = c.IdListing  AND b.IdNo = c.idno
+							LEFT JOIN #AgentDetails d ON c.IdAgent = d.IdAgent AND c.Idlisting = d.IdListing
 							WHERE b.IdListing = @IdListing
 							FOR JSON PATH
 								,WITHOUT_ARRAY_WRAPPER
