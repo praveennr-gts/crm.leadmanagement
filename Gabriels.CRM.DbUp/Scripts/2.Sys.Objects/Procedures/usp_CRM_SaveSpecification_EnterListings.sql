@@ -26,7 +26,7 @@ ALTER PROCEDURE [dbo].[usp_CRM_SaveSpecification_EnterListings] @IdAccountGroup 
 	,@AddrZip [nvarchar] (12)
 	,@AddrNeighborhood [nvarchar] (200)
 	,@Subdivision [nvarchar] (100) = NULL
-	,@Price [money]
+	,@Price [money] = NULL
 	,@RealEstateTaxAnnual [money] = NULL
 	,@RealEstateTaxMonthly [money] = NULL
 	,@ListedPrice [money] = NULL
@@ -35,9 +35,9 @@ ALTER PROCEDURE [dbo].[usp_CRM_SaveSpecification_EnterListings] @IdAccountGroup 
 	,@Bedroom [int]
 	,@BathsFull [int] = NULL
 	,@BathsPartial [int] = NULL
-	,@SqFootAveragePrice [money] = NULL
-	,@LotAcreage [decimal] (18,4) = NULL
-	,@LotSize [nvarchar] (50) = NULL
+	,@SqFeetInterior [int] = NULL
+	,@LotAcreage [decimal] (18,2) = NULL
+	,@SqMeterLotSize [decimal] (18,2) = NULL
 	,@RoomsTotal [decimal] (18,2) = NULL
 	,@AreaDescription [nvarchar] (4000) = NULL
 	,@SchoolDistrictId [nvarchar] (50) = NULL
@@ -57,20 +57,23 @@ ALTER PROCEDURE [dbo].[usp_CRM_SaveSpecification_EnterListings] @IdAccountGroup 
 	,@EnterListingsMultimedia EnterListingsMultimediaTVP READONLY
 	,@IdAmenities VARCHAR(MAX) = NULL
 	,@IdAppUserContext INT
+	,@AddrStateAbbr [nvarchar] (100) = NULL
 AS
 BEGIN
 	DECLARE @IsExists BIT = 0
 		,@NewIdListing NVARCHAR(300)
 		,@ClientIdWebsite INT
 		,@IdWebsite INT
+		,@PrimaryIdAgent NVARCHAR(50)
+		,@PrimaryIdAgent_IdAccount INT
 
 	IF ISNULL(@DateCreated, '') = ''
 	BEGIN
 		SET @DateCreated = GETDATE()
 	END
 
-	SELECT @ClientIdWebsite = ClientIdWebsite,
-			@IdWebsite = IdWebsite
+	SELECT @ClientIdWebsite = ClientIdWebsite
+		,@IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
@@ -96,20 +99,45 @@ BEGIN
 	END
 
 	IF (
-		(@IdListingStatus = 1)
-		OR (@IdListingStatus = 4)
-		OR (
-			@IdWebsite = 756
-			AND @IdListingStatus = 3
+			(@IdListingStatus = 1)
+			OR (@IdListingStatus = 4)
+			OR (
+				@IdWebsite = 756
+				AND @IdListingStatus = 3
+				)
 			)
-		)
+	BEGIN
+		SET @ProcessStatus = 0
+	END
+	ELSE
+	BEGIN
+		SET @ProcessStatus = 2
+	END
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM @EnterListingsAgents
+			)
+	BEGIN
+		SET @PrimaryIdAgent = (
+				SELECT [IdAgent]
+				FROM @EnterListingsAgents
+				WHERE [Primary] = 1
+				)
+		SET @PrimaryIdAgent_IdAccount = (
+				SELECT IdAccount
+				FROM Cache_Agent WITH (NOLOCK)
+				WHERE IdAgent = @PrimaryIdAgent
+					AND IdWebsite = @IdWebsite
+				)
+
+		IF @IdAccount=0
 		BEGIN
-			SET @ProcessStatus = 0
-		END
-		ELSE
-		BEGIN
-			SET @ProcessStatus = 2
-		END
+			SET @IdAccount=1
+		END	
+
+		SET @IdAccount = ISNULL(@PrimaryIdAgent_IdAccount,@IdAccount)
+	END
 
 	BEGIN TRAN
 
@@ -145,9 +173,9 @@ BEGIN
 				,[Bedroom]
 				,[BathsFull]
 				,[BathsPartial]
-				,[SqFootAveragePrice]
+				,[SqFeetInterior]
 				,[LotAcreage]
-				,[LotSize]
+				,[SqMeterLotSize]
 				,[RoomsTotal]
 				,[AreaDescription]
 				,[SchoolDistrictId]
@@ -158,6 +186,7 @@ BEGIN
 				,[ProcessStatus]
 				,[DateCreated]
 				,[IdAppuserContext]
+				,[AddrStateAbbr]
 				)
 			SELECT @IdAccountGroup
 				,@IdAccount
@@ -187,9 +216,9 @@ BEGIN
 				,ISNULL(@Bedroom, '')
 				,ISNULL(@BathsFull, '')
 				,ISNULL(@BathsPartial, '')
-				,ISNULL(@SqFootAveragePrice, '')
+				,ISNULL(@SqFeetInterior, '')
 				,ISNULL(@LotAcreage, '0.0')
-				,ISNULL(@LotSize, '')
+				,ISNULL(@SqMeterLotSize, '')
 				,ISNULL(@RoomsTotal, '0.0')
 				,ISNULL(@AreaDescription, '')
 				,ISNULL(@SchoolDistrictId, '')
@@ -200,6 +229,7 @@ BEGIN
 				,ISNULL(@ProcessStatus, '')
 				,ISNULL(@DateCreated, '')
 				,@IdAppUserContext
+				,ISNULL(@AddrStateAbbr, '')
 
 			INSERT INTO EnterListings_LocationIdRegion (
 				IdListing
@@ -249,6 +279,7 @@ BEGIN
 					,[IdPhone2Type]
 					,[Email]
 					,[IdRepresentation]
+					,[Primary]
 					)
 				SELECT ISNULL(@IdListing, '')
 					,ISNULL([IdAgent], '')
@@ -259,7 +290,9 @@ BEGIN
 					,ISNULL([IdPhone2Type], '')
 					,ISNULL([Email], '')
 					,ISNULL([IdRepresentation], '')
+					,ISNULL([Primary], '')
 				FROM @EnterListingsAgents
+				ORDER BY [Primary]
 
 				IF NOT EXISTS (
 						SELECT TOP 1 1
@@ -338,6 +371,7 @@ BEGIN
 				,[BuiltYear] = ISNULL(@BuiltYear, BuiltYear)
 				,[BuildingName] = ISNULL(@BuildingName, BuildingName)
 				,[UnitAptId] = ISNULL(@UnitAptId, UnitAptId)
+				,[Address] = ISNULL(@Address, Address)
 				,[AddrDisplay] = ISNULL(@AddrDisplay, AddrDisplay)
 				,[AddrCountry] = ISNULL(@AddrCountry, AddrCountry)
 				,[AddrCity] = ISNULL(@AddrCity, AddrCity)
@@ -350,13 +384,18 @@ BEGIN
 				,[RealEstateTaxMonthly] = ISNULL(@RealEstateTaxMonthly, RealEstateTaxMonthly)
 				,[ListedPrice] = ISNULL(@ListedPrice, ListedPrice)
 				,[SoldPrice] = ISNULL(@SoldPrice, SoldPrice)
-				,[SoldDate] = ISNULL(@SoldDate, SoldDate)
+				,[SoldDate] = CASE 
+					WHEN (@SoldDate = '1900-01-01 00:00:00.000')
+						OR ISNULL(@SoldDate, '') = ''
+						THEN NULL
+					ELSE SoldDate
+					END
 				,[Bedroom] = ISNULL(@Bedroom, Bedroom)
 				,[BathsFull] = ISNULL(@BathsFull, BathsFull)
 				,[BathsPartial] = ISNULL(@BathsPartial, BathsPartial)
-				,[SqFootAveragePrice] = ISNULL(@SqFootAveragePrice, SqFootAveragePrice)
+				,[SqFeetInterior] = ISNULL(@SqFeetInterior, SqFeetInterior)
 				,[LotAcreage] = ISNULL(@LotAcreage, LotAcreage)
-				,[LotSize] = ISNULL(@LotSize, LotSize)
+				,[SqMeterLotSize] = ISNULL(@SqMeterLotSize, SqMeterLotSize)
 				,[RoomsTotal] = ISNULL(@RoomsTotal, RoomsTotal)
 				,[AreaDescription] = ISNULL(@AreaDescription, AreaDescription)
 				,[SchoolDistrictId] = ISNULL(@SchoolDistrictId, SchoolDistrictId)
@@ -365,10 +404,11 @@ BEGIN
 				,[SchoolMiddle] = ISNULL(@SchoolMiddle, SchoolMiddle)
 				,[IdFinancialTimePeriod] = ISNULL(@IdFinancialTimePeriod, IdFinancialTimePeriod)
 				,[ProcessStatus] = ISNULL(@ProcessStatus, ProcessStatus)
+				,[AddrStateAbbr] = ISNULL(@AddrStateAbbr, AddrStateAbbr)
 			WHERE [IdListing] = @IdListing
 				AND [IdAccountGroup] = @IdAccountGroup
-				AND [IdAccount] = @IdAccount
 
+			--AND [IdAccount] = @IdAccount
 			IF EXISTS (
 					SELECT TOP 1 1
 					FROM EnterListings_LocationIdRegion WITH (NOLOCK)
@@ -473,6 +513,7 @@ BEGIN
 						,[IdPhone2Type]
 						,[Email]
 						,[IdRepresentation]
+						,[Primary]
 						)
 					SELECT ISNULL(@IdListing, '')
 						,ISNULL([IdAgent], '')
@@ -483,7 +524,9 @@ BEGIN
 						,ISNULL([IdPhone2Type], '')
 						,ISNULL([Email], '')
 						,ISNULL([IdRepresentation], '')
+						,ISNULL([Primary], '')
 					FROM @EnterListingsAgents
+					ORDER BY [Primary]
 				END
 				ELSE
 				BEGIN
@@ -497,6 +540,7 @@ BEGIN
 						,[IdPhone2Type]
 						,[Email]
 						,[IdRepresentation]
+						,[Primary]
 						)
 					SELECT ISNULL(@IdListing, '')
 						,ISNULL([IdAgent], '')
@@ -507,7 +551,9 @@ BEGIN
 						,ISNULL([IdPhone2Type], '')
 						,ISNULL([Email], '')
 						,ISNULL([IdRepresentation], '')
+						,ISNULL([Primary], '')
 					FROM @EnterListingsAgents
+					ORDER BY [Primary]
 				END
 
 				IF NOT EXISTS (
@@ -515,7 +561,7 @@ BEGIN
 						FROM Log_EnterListings
 						WHERE IsChangesPublished = 0
 							AND IdListing = @IdListing
-							AND Method = 'put'
+							--	AND Method = 'put'
 							AND API_Call = 'Agent'
 						)
 					AND @ProcessStatus = 0
@@ -583,7 +629,7 @@ BEGIN
 					FROM Log_EnterListings
 					WHERE IsChangesPublished = 0
 						AND IdListing = @IdListing
-						AND Method = 'put'
+						--	AND Method = 'put'
 						AND API_Call = 'Specification'
 					)
 				AND @ProcessStatus = 0

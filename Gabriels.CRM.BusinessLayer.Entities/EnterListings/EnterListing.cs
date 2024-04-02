@@ -15,7 +15,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.EnterListings
         public string ListedPrice { get; set; }
         public string SoldPrice { get; set; }
         public string SoldDate { get; set; }
-        public string LotSize { get; set; }
+        public decimal SqMeterLotSize { get; set; }
         public decimal RoomsTotal { get; set; }
         public string SchoolDistrictId { get; set; }
         public string SchoolElementary { get; set; }
@@ -34,5 +34,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.EnterListings
         public string AddrStateIdRegion { get; set; }
         public string AddrZipIdRegion { get; set; }
         public string AddrNeighborhoodIdRegion { get; set; }
+        public int SqFeetInterior { get; set; }
     }
 }

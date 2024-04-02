@@ -26,7 +26,7 @@ ALTER PROCEDURE [dbo].[usp_CRM_SaveEnterListings] @IdAccountGroup [int]
 	,@AddrZip [nvarchar] (12)
 	,@AddrNeighborhood [nvarchar] (200)
 	,@Subdivision [nvarchar] (100) = NULL
-	,@Price [money]
+	,@Price [money] = NULL
 	,@RealEstateTaxAnnual [money] = NULL
 	,@RealEstateTaxMonthly [money] = NULL
 	,@ListedPrice [money] = NULL
@@ -35,9 +35,9 @@ ALTER PROCEDURE [dbo].[usp_CRM_SaveEnterListings] @IdAccountGroup [int]
 	,@Bedroom [int]
 	,@BathsFull [int] = NULL
 	,@BathsPartial [int] = NULL
-	,@SqFootAveragePrice [money] = NULL
-	,@LotAcreage [decimal] (18,4) = NULL
-	,@LotSize [nvarchar] (50) = NULL
+	,@SqFeetInterior [int] = NULL
+	,@LotAcreage [decimal] (18,2) = NULL
+	,@SqMeterLotSize [decimal](18, 2) = NULL
 	,@RoomsTotal [decimal] (18,2) = NULL
 	,@AreaDescription [nvarchar] (4000) = NULL
 	,@SchoolDistrictId [nvarchar] (50) = NULL
@@ -57,8 +57,14 @@ ALTER PROCEDURE [dbo].[usp_CRM_SaveEnterListings] @IdAccountGroup [int]
 	,@EnterListingsMultimedia EnterListingsMultimediaTVP READONLY
 	,@IdAmenities VARCHAR(MAX) = NULL
 	,@IdAppUserContext INT
+	,@AddrStateAbbr [nvarchar] (100) = NULL
 AS
 BEGIN
+
+IF @IdAccount=0
+SET @IdAccount=1
+
+
 	--- Specification
 	EXEC [usp_CRM_SaveSpecification_EnterListings] @IdAccountGroup = @IdAccountGroup
 	,@IdAccount = @IdAccount
@@ -88,9 +94,9 @@ BEGIN
 	,@Bedroom = @Bedroom
 	,@BathsFull = @BathsFull
 	,@BathsPartial = @BathsPartial
-	,@SqFootAveragePrice = @SqFootAveragePrice
+	,@SqFeetInterior = @SqFeetInterior
 	,@LotAcreage = @LotAcreage
-	,@LotSize = @LotSize
+	,@SqMeterLotSize = @SqMeterLotSize
 	,@RoomsTotal = @RoomsTotal
 	,@AreaDescription = @AreaDescription
 	,@SchoolDistrictId = @SchoolDistrictId
@@ -110,6 +116,14 @@ BEGIN
 	,@EnterListingsMultimedia = @EnterListingsMultimedia
 	,@IdAmenities = @IdAmenities
 	,@IdAppUserContext = @IdAppUserContext
+	,@AddrStateAbbr = @AddrStateAbbr
+
+	EXEC usp_CRM_EnterListing_SaveUserRecentlyEnteredLocation
+@IdAppUserContext =@IdAppUserContext,
+@AddrCountry =@AddrCountry,
+@AddrCity =@AddrCity,
+@AddrState =@AddrState
+
 END
 GO
 

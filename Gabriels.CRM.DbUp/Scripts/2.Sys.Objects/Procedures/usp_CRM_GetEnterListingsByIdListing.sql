@@ -37,9 +37,9 @@ BEGIN
 			,a.[Bedroom]
 			,a.[BathsFull]
 			,a.[BathsPartial]
-			,a.[SqFootAveragePrice]
+			,a.[SqFeetInterior]
 			,a.[LotAcreage]
-			,a.[LotSize]
+			,a.[SqMeterLotSize]
 			,a.[RoomsTotal]
 			,a.[AreaDescription]
 			,a.[SchoolDistrictId]
@@ -70,8 +70,9 @@ BEGIN
 			,b.IdPhone1Type
 			,b.IdPhone2Type
 			,b.[IdRepresentation]
+			,b.[Primary]
 		FROM dbo.EnterListings_ManuallyEntered_Agents b WITH (NOLOCK)
-		WHERE b.[IdListing] = @IdListing ORDER BY b.IdNo ASC
+		WHERE b.[IdListing] = @IdListing ORDER BY b.[Primary] ASC
 
 		SELECT c.IdNo 
 		,c.[OpenHouseDate]
