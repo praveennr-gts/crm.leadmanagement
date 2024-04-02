@@ -34,9 +34,9 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.EnterListings
         public int Bedroom { get; set; }
         public int BathsFull { get; set; }
         public int BathsPartial { get; set; }
-        public string SqFootAveragePrice { get; set; }
+        public int SqFeetInterior { get; set; }
         public decimal LotAcreage { get; set; }
-        public string LotSize { get; set; }
+        public decimal SqMeterLotSize { get; set; }
         public decimal RoomsTotal { get; set; }
         public string AreaDescription { get; set; }
         public string SchoolDistrictId { get; set; }
