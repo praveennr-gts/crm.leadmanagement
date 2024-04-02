@@ -144,7 +144,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<IEnumerable<Region>> GetRegionsBySearchTermAsync(string searchTerm, int resultCount);
 
-		Task<IEnumerable<Office>> GetOfficesBySearchTermAsync(string searchTerm, int resultCount, bool byAppUser, int? idRegion);
+		Task<IEnumerable<Office>> GetOfficesBySearchTermAsync(string searchTerm, int resultCount, int? idRegion);
 
 		Task<IEnumerable<Role>> GetRolesBySearchTermAsync(string searchTerm, int resultCount);
 
