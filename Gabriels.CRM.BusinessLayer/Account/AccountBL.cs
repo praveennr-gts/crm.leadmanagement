@@ -800,11 +800,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return Mapper.Map<IEnumerable<Region>>(result);
 		}
 
-		public async Task<IEnumerable<Office>> GetOfficesBySearchTermAsync(string searchTerm, int resultCount, bool byAppUser, int? idRegion = null)
+		public async Task<IEnumerable<Office>> GetOfficesBySearchTermAsync(string searchTerm, int resultCount, int? idRegion = null)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _accountDAL.GetOfficesBySearchTermAsync(user.Website.IdWebsite, searchTerm, resultCount, idRegion, byAppUser ? user.CurrentContext?.IdAppUserContext : null);
+			var result = await _accountDAL.GetOfficesBySearchTermAsync(user.Website.IdWebsite, searchTerm, resultCount, idRegion);
 
 			return Mapper.Map<IEnumerable<Office>>(result);
 		}

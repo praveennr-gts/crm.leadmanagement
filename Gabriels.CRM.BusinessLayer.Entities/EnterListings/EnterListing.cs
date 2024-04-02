@@ -34,6 +34,5 @@ namespace Gabriels.CRM.BusinessLayer.Entities.EnterListings
         public string AddrStateIdRegion { get; set; }
         public string AddrZipIdRegion { get; set; }
         public string AddrNeighborhoodIdRegion { get; set; }
-        public string AccountName { get; set; }
     }
 }
