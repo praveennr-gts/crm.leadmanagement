@@ -14,5 +14,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.EnterListings
         public string Email { get; set; }
         public int IdRepresentation { get; set; }
         public int IdAppUser { get; set; }
+        public int Primary { get; set; }
     }
 }

@@ -76,8 +76,7 @@ namespace LeadManagement.ajax
 			        {
 				        IdListingType = ActionParameters.GetInt("IdListingType"),
 				        IdListingStatus = ActionParameters.GetInt("IdListingStatus"),
-				        IdPropertyType = ActionParameters.GetInt("IdPropertyType"),
-						IdAccount = ActionParameters.GetInt("IdAccount"),
+				        IdPropertyType = ActionParameters.GetInt("IdPropertyType"),						
 						IdListing = ActionParameters.GetString("IdListing"),
 				        IdMLS = ActionParameters.GetString("IdMLS"),
 				        BuiltYear = ActionParameters.GetString("BuiltYear"),
