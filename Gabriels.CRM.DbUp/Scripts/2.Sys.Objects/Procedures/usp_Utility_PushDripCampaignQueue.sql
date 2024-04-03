@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_PushDripCampaignQueue] @IdContacts VARCHAR(max) = ''
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_Utility_PushDripCampaignQueue] @IdContacts VARCHAR(max) = ''
 	,@IdStatusGroups VARCHAR(max) = ''
 	,@IdTagGroups VARCHAR(max) = ''
 	,@IdLeadTypeGroups VARCHAR(max) = ''
@@ -37,6 +40,7 @@ BEGIN
 		,@MainIdCampaign INT
 		,@AccountHierarchy NVARCHAR(200)
 		,@IdAppUserContext INT
+		,@IdWebsite INT
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -45,7 +49,20 @@ BEGIN
 	WHERE authenticationtoken = @AuthenticationToken
 		AND DefaultContext = 1
 
+	SELECT @IdWebsite = IdWebsite
+	FROM Cache_ParentAccounts
+	WHERE IdAccountgroup = @IdAccountGroup
+	AND IdAccount = @IdAccount
+
 	SET @MainIdCampaign = @IdCampaign
+
+	IF (
+		@IdWebsite = 180
+		AND @FromAddress LIKE '%concierge@gabrielstechnology.com%'
+		)
+	BEGIN
+		SET @ReplyToAddress = 'concierge@gabrielstechnology.com'
+	END
 
 	IF EXISTS (
 			SELECT 1
@@ -235,6 +252,7 @@ BEGIN
 		END
 	END
 	ELSE
+	BEGIN
 		
 		DECLARE @CheckForCireCorpIdWebsite INT
 
@@ -340,6 +358,8 @@ BEGIN
 	DECLARE @Id INT = SCOPE_IDENTITY();
 
 	EXEC usp_CRM_Redis_AddDripEmail @Id
+
+	END
 END
 GO
 

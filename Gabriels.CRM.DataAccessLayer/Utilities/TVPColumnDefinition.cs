@@ -304,7 +304,8 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(EnterListingsAgentInfo.IdPhone1Type),
 			nameof(EnterListingsAgentInfo.IdPhone2Type),
 			nameof(EnterListingsAgentInfo.Email),
-            nameof(EnterListingsAgentInfo.IdRepresentation)
+            nameof(EnterListingsAgentInfo.IdRepresentation),
+            nameof(EnterListingsAgentInfo.Primary)
         };
 
 		public static List<string> EnterListingsOpenHouses { get; } = new List<string>

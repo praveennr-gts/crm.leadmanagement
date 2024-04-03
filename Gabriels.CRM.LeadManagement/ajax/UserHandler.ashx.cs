@@ -1261,9 +1261,8 @@ namespace LeadManagement.ajax
 						var searchTerm = ActionParameters.GetString("searchTerm") ?? string.Empty;
 						var resultCount = ActionParameters.GetIntOrNull("resultCount") ?? 20;
 						var idRegion = ActionParameters.GetIntOrNull("idRegion");
-						var byAppUser = ActionParameters.GetBoolOrNull("byAppUser") ?? false;
 
-						var offices = await AccountBL.GetOfficesBySearchTermAsync(searchTerm, resultCount, byAppUser, idRegion);
+						var offices = await AccountBL.GetOfficesBySearchTermAsync(searchTerm, resultCount, idRegion);
 
 						res.Data = offices;
 						res.Status = true;
