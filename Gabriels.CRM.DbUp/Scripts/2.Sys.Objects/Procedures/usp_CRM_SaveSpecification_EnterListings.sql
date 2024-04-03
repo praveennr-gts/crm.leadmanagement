@@ -78,6 +78,31 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM @EnterListingsAgents
+			)
+	BEGIN
+		SET @PrimaryIdAgent = (
+				SELECT [IdAgent]
+				FROM @EnterListingsAgents
+				WHERE [Primary] = 1
+				)
+		SET @PrimaryIdAgent_IdAccount = (
+				SELECT IdAccount
+				FROM Cache_Agent WITH (NOLOCK)
+				WHERE IdAgent = @PrimaryIdAgent
+					AND IdWebsite = @IdWebsite
+				)
+
+		IF @IdAccount=0
+		BEGIN
+			SET @IdAccount=1
+		END	
+
+		SET @IdAccount = ISNULL(@PrimaryIdAgent_IdAccount,@IdAccount)
+	END
+
 	IF (
 			ISNULL(@IdListing, '') = ''
 			OR @IdListing IS NULL
@@ -112,31 +137,6 @@ BEGIN
 	ELSE
 	BEGIN
 		SET @ProcessStatus = 2
-	END
-
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM @EnterListingsAgents
-			)
-	BEGIN
-		SET @PrimaryIdAgent = (
-				SELECT [IdAgent]
-				FROM @EnterListingsAgents
-				WHERE [Primary] = 1
-				)
-		SET @PrimaryIdAgent_IdAccount = (
-				SELECT IdAccount
-				FROM Cache_Agent WITH (NOLOCK)
-				WHERE IdAgent = @PrimaryIdAgent
-					AND IdWebsite = @IdWebsite
-				)
-
-		IF @IdAccount=0
-		BEGIN
-			SET @IdAccount=1
-		END	
-
-		SET @IdAccount = ISNULL(@PrimaryIdAgent_IdAccount,@IdAccount)
 	END
 
 	BEGIN TRAN
