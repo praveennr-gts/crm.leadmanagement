@@ -317,6 +317,34 @@ BEGIN
 						,'post'
 						,'Agent'
 				END
+
+				IF (@IdListingType = 3)
+				BEGIN
+					IF NOT EXISTS (
+							SELECT TOP 1 1
+							FROM Log_EnterListings
+							WHERE IsChangesPublished = 0
+								AND IdListing = @IdListing
+								AND Method = 'post'
+								AND API_Call = 'Amenities'
+							)
+						AND @ProcessStatus = 0
+					BEGIN
+						INSERT INTO Log_EnterListings (
+							IdListing
+							,DateCreated
+							,IsChangesPublished
+							,Method
+							,API_Call
+							)
+						SELECT @IdListing
+							,GETDATE()
+							,0
+							,'post'
+							,'Amenities'
+					END
+				END
+
 			END
 
 			IF EXISTS (
@@ -579,6 +607,33 @@ BEGIN
 						,'put'
 						,'Agent'
 				END
+
+				IF (@IdListingType = 3)
+				BEGIN
+					IF NOT EXISTS (
+							SELECT TOP 1 1
+							FROM Log_EnterListings
+							WHERE IsChangesPublished = 0
+								AND IdListing = @IdListing
+								AND API_Call = 'Amenities'
+							)
+						AND @ProcessStatus = 0
+					BEGIN
+						INSERT INTO Log_EnterListings (
+							IdListing
+							,DateCreated
+							,IsChangesPublished
+							,Method
+							,API_Call
+							)
+						SELECT @IdListing
+							,GETDATE()
+							,0
+							,'post'
+							,'Amenities'
+					END
+				END
+
 			END
 
 			IF EXISTS (
