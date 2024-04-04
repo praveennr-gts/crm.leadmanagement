@@ -1,39 +1,41 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using Gabriels.CRM.ApplicationService.Responses;
+using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Security;
+using Gabriels.CRM.ModuleContainer;
 using System.Linq;
-using System.Net;
-using System.Net.Http;
+using System.Threading.Tasks;
 using System.Web.Http;
 
 namespace Gabriels.CRM.ApplicationService.Controllers.Authentication
 {
     public class AuthenticationController : ApiController
-    {
-        // GET api/<controller>
-        public IEnumerable<string> Get()
-        {
-            return new string[] { "value1", "value2" };
-        }
+    {        
+        public async Task<ProcessResultAuthentication> Login(string email, string password, string domain = null)
+        {            
+            var hashedPwd = password == null ? null : Container.Resolve<IMD5Hasher>().GetHash(password);
 
-        // GET api/<controller>/5
-        public string Get(int id)
-        {
-            return "value";
-        }
+            var result = await Container.Resolve<IAccountBL>().GetImpersonateByEmailAndPasswordAsync(email, hashedPwd, domain);
 
-        // POST api/<controller>
-        public void Post([FromBody] string value)
-        {
-        }
+            if (result.Count() > 1)
+            {
+                return new ProcessResultAuthentication
+                {
+                    Data = result != null
+                            ? new { domains = result }
+                            : null,
+                    Success = true
+                };
+            }
 
-        // PUT api/<controller>/5
-        public void Put(int id, [FromBody] string value)
-        {
-        }
+            return new ProcessResultAuthentication
+            {
+                Data = result != null
+                            ? new { impersonate = result }
+                            : null,
+                Message = result != null ? string.Empty : "Incorrect email and password",
+                Success = result != null
+            };
 
-        // DELETE api/<controller>/5
-        public void Delete(int id)
-        {
         }
     }
 }

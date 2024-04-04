@@ -127,6 +127,7 @@
     <Compile Include="Mappers\ContactsMapperProfile.cs" />
     <Compile Include="Models\Listings\Listing.cs" />
     <Compile Include="Mappers\ListingsMapperProfile.cs" />
+    <Compile Include="Responses\ProcessResultAuthentication.cs" />
     <Compile Include="Responses\ProcessResultLead.cs" />
     <Compile Include="Responses\ProcessResultAgents.cs" />
     <Compile Include="Responses\ProcessResult.cs" />

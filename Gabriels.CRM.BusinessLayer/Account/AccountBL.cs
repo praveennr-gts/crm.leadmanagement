@@ -1177,5 +1177,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
         {
             return await _accountDAL.GetUserSessionAsync(idAppUser, sessionId);
         }
+
+        public async Task<IEnumerable<string>> GetImpersonateByEmailAndPasswordAsync(string email, string password, string domain = null)
+        {
+            return await _accountDAL.GetImpersonateByEmailAndPasswordAsync(email, password, domain);
+        }
     }
 }

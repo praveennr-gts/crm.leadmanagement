@@ -596,5 +596,15 @@ namespace Gabriels.CRM.DataAccessLayer.Account
                 SessionId = sessionId,
             });
         }
+
+        public async Task<IEnumerable<string>> GetImpersonateByEmailAndPasswordAsync(string email, string password, string domain = null)
+        {
+            return await QueryAsync<string>("usp_CRM_GetImpersonateByEmailAndPassword", new
+            {
+                email = email,
+                password = password,
+				domain = domain
+            });
+        }
     }
 }

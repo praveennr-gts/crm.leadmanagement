@@ -179,5 +179,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		Task<bool> AddUserSessionAsync(int idAppUser, string sessionId, string sessionKey, string sessionValue);
 
         Task<string> GetUserSessionAsync(int idAppUser, string sessionId);
+
+		Task<IEnumerable<string>> GetImpersonateByEmailAndPasswordAsync(string email, string password, string domain = null);
     }
 }
