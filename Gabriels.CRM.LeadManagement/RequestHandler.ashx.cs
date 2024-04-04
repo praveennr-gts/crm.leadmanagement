@@ -221,8 +221,20 @@ namespace LeadManagement
 							{
 								redirectUrl = redirectUrl.Split('-')[0].Replace("CustomerDetail", "VendorDetail");
 							}
+                            else if (redirectUrl.Equals("contactmanager-website-inquiry-for-sale", StringComparison.CurrentCultureIgnoreCase))
+                            {
+                                redirectUrl = "contactmanager/website-inquiry-for-sale";
+                            }
+                            else if (redirectUrl.Equals("contactmanager-website-inquiry-for-rent", StringComparison.CurrentCultureIgnoreCase))
+                            {
+                                redirectUrl = "contactmanager/website-inquiry-for-rent";
+                            }
+                            else if (redirectUrl.Equals("contactmanager-website-inquiry-for-others", StringComparison.CurrentCultureIgnoreCase))
+                            {
+                                redirectUrl = "contactmanager/website-inquiry-for-others";
+                            }
 
-							redirectUrl += string.IsNullOrEmpty(qs) ? "" : "?" + qs;
+                            redirectUrl += string.IsNullOrEmpty(qs) ? "" : "?" + qs;
 						}
 
 						context.Response.Redirect(AuthenticationManager.DefaultLoginPage + "?redirectUrl=" + redirectUrl, true);
