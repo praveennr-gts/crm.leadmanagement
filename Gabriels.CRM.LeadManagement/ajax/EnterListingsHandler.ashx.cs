@@ -100,7 +100,7 @@ namespace LeadManagement.ajax
 				        BathsFull = ActionParameters.GetString("BathsFull"),
 				        BathsPartial = ActionParameters.GetString("BathsPartial"),
                         SqFeetInterior = ActionParameters.GetInt("SqFeetInterior"),
-				        LotAcreage = ActionParameters.GetString("LotAcreage"),
+				        LotAcreage = ActionParameters.GetStringOrNull("LotAcreage"),
                         SqMeterLotSize = ActionParameters.GetDecimal("SqMeterLotSize"),
 				        RoomsTotal = ActionParameters.GetDecimal("RoomsTotal"),
 				        AreaDescription = ActionParameters.GetString("AreaDescription"),
