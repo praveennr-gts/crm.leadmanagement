@@ -82,7 +82,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var timezoneBL = new Mock<ITimeZoneBL>();
 			var md5Hasher = new Mock<IMD5Hasher>(); var userBL = new Mock<IUserBL>();			
 
-			accountDAL.Setup(dal => dal.GetApplicationUserInfoByEmailAsync(It.IsAny<string>()))
+			accountDAL.Setup(dal => dal.GetApplicationUserInfoByEmailAsync(It.IsAny<string>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
 
 			accountDAL.Setup(dal => dal.GetAccountWebsiteInfoAsync(It.IsAny<int>(), It.IsAny<int>()))
@@ -1249,7 +1249,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var ewsDAL = new Mock<IEWSDAL>();
 			var authorizationManager = new Mock<IAuthorizationManager>();
 
-			accountDAL.Setup(dal => dal.GetApplicationUserInfoByEmailAsync(It.IsAny<string>()))
+			accountDAL.Setup(dal => dal.GetApplicationUserInfoByEmailAsync(It.IsAny<string>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, encryptor, decryptor, ewsDAL.Object, authorizationManager.Object, userBL.Object);
@@ -1275,7 +1275,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var ewsDAL = new Mock<IEWSDAL>();
 			var authorizationManager = new Mock<IAuthorizationManager>();
 
-			accountDAL.Setup(dal => dal.GetApplicationUserInfoByEmailAsync(It.IsAny<string>()))
+			accountDAL.Setup(dal => dal.GetApplicationUserInfoByEmailAsync(It.IsAny<string>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, encryptor, decryptor, ewsDAL.Object, authorizationManager.Object, userBL.Object);
@@ -1301,7 +1301,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var ewsDAL = new Mock<IEWSDAL>();
 			var authorizationManager = new Mock<IAuthorizationManager>();
 
-			accountDAL.Setup(dal => dal.GetApplicationUserInfoByEmailAsync(It.IsAny<string>()))
+			accountDAL.Setup(dal => dal.GetApplicationUserInfoByEmailAsync(It.IsAny<string>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object,
@@ -1503,5 +1503,39 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 
 			Assert.IsNotNull(result);
 		}
-	}
+
+        [Test]
+        public async Task Test_GTSUserLoginAsync()
+        {
+            var appUserProvider = new Mock<IApplicationUserProvider>();
+            var accountDAL = new Mock<IAccountDAL>();
+            var userBL = new Mock<IUserBL>();
+
+            appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
+            accountDAL.Setup(dal => dal.GTSUserLoginAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+				.Returns(Task.FromResult<IEnumerable<string>>(new List<string>()));
+
+            var accountBL = new AccountBL(accountDAL.Object, appUserProvider.Object, userBL.Object);
+            var result = await accountBL.GTSUserLoginAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
+
+            Assert.IsNotNull(result);
+        }
+
+
+        [Test]
+        public async Task Test_GTSUserForgotPasswordAsync()
+        {
+            var appUserProvider = new Mock<IApplicationUserProvider>();
+            var accountDAL = new Mock<IAccountDAL>();
+            var userBL = new Mock<IUserBL>();
+
+            appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
+            accountDAL.Setup(dal => dal.GTSUserForgotPasswordAsync(It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult<IEnumerable<string>>(new List<string>()));
+
+            var accountBL = new AccountBL(accountDAL.Object, appUserProvider.Object, userBL.Object);
+            var result = await accountBL.GTSUserForgotPasswordAsync(It.IsAny<string>(), It.IsAny<string>());
+
+            Assert.IsNotNull(result);
+        }
+    }
 }

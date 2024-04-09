@@ -18,7 +18,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<ApplicationUserInfo> GetApplicationUserInfoByExternalTokenAsync(string externalToken);
 		
-		Task<ApplicationUserInfo> GetApplicationUserInfoByEmailAsync(string email);
+		Task<ApplicationUserInfo> GetApplicationUserInfoByEmailAsync(string email, int? idWebsite = null);
 
 		Task<ApplicationUserInfo> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password);
 
@@ -155,6 +155,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<string> GetUserSessionAsync(int idAppUser, string sessionId);
 
-		Task<IEnumerable<string>> GetImpersonateByEmailAndPasswordAsync(string email, string password, string domain = null);
+		Task<IEnumerable<string>> GTSUserLoginAsync(string email, string password, string domain = null);
+        Task<IEnumerable<string>> GTSUserForgotPasswordAsync(string email, string domain = null);
     }
 }

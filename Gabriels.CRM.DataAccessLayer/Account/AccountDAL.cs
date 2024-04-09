@@ -42,9 +42,10 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				new {AuthenticationToken = externalToken});
 		}
 
-		public async Task<ApplicationUserInfo> GetApplicationUserInfoByEmailAsync(string email)
+		public async Task<ApplicationUserInfo> GetApplicationUserInfoByEmailAsync(string email, int? idWebsite = null)
 		{
-			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUserByEmail", new {email, IdWebsite = await _websiteSettingsDAL.GetIdWebsiteByDomainAsync()});
+			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUserByEmail", new {email,
+                IdWebsite = idWebsite == null ? await _websiteSettingsDAL.GetIdWebsiteByDomainAsync() : idWebsite});
 		}
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password)
@@ -597,13 +598,22 @@ namespace Gabriels.CRM.DataAccessLayer.Account
             });
         }
 
-        public async Task<IEnumerable<string>> GetImpersonateByEmailAndPasswordAsync(string email, string password, string domain = null)
+        public async Task<IEnumerable<string>> GTSUserLoginAsync(string email, string password, string domain = null)
         {
-            return await QueryAsync<string>("usp_CRM_GetImpersonateByEmailAndPassword", new
+            return await QueryAsync<string>("usp_CRM_GTSUser_Login", new
             {
-                email = email,
-                password = password,
-				domain = domain
+                Email = email,
+                Password = password,
+				Domain = domain
+            });
+        }
+
+        public async Task<IEnumerable<string>> GTSUserForgotPasswordAsync(string email, string domain = null)
+        {
+            return await QueryAsync<string>("usp_CRM_GTSUser_ForgotPassword", new
+            {
+                Email = email,                
+                Domain = domain
             });
         }
     }

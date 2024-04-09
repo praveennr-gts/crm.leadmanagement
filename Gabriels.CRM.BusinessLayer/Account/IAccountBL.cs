@@ -18,7 +18,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 	{
 		Task<ApplicationUser> GetApplicationUserInfoByTokenAsync(string token);
 
-		Task<ApplicationUser> GetApplicationUserInfoByEmailAsync(string email);
+		Task<ApplicationUser> GetApplicationUserInfoByEmailAsync(string email, int? idWebsite = null);
 
 		Task<ApplicationUser> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password);
 
@@ -152,7 +152,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<bool> IsValidLinkFromEmailAsync(string token);
 
-		Task<KeyValuePair<bool, string>> SendForgotPasswordNotificationAsync(string requestHostUrl, string email);
+		Task<KeyValuePair<bool, string>> SendForgotPasswordNotificationAsync(string requestHostUrl, string email, int? idWebsite = null);
 		Task<string> GetTempAuthenticationTokenAsync(int idAppUserPassed);
 		Task<Dictionary<string, object>> GetRenderContextAsync();
 		Task<SSOCredentials> GetSSOLoginCredentialsAsync(SSOProvider ssoProvider);
@@ -180,6 +180,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
         Task<string> GetUserSessionAsync(int idAppUser, string sessionId);
 
-		Task<IEnumerable<string>> GetImpersonateByEmailAndPasswordAsync(string email, string password, string domain = null);
+		Task<IEnumerable<string>> GTSUserLoginAsync(string email, string password, string domain = null);
+        Task<IEnumerable<string>> GTSUserForgotPasswordAsync(string email, string domain = null);
     }
 }

@@ -102,9 +102,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return await GetApplicationUserFromApplicationUserInfoAsync(await _accountDAL.GetApplicationUserInfoByTokenAsync(token));
 		}
 
-		public async Task<ApplicationUser> GetApplicationUserInfoByEmailAsync(string email)
+		public async Task<ApplicationUser> GetApplicationUserInfoByEmailAsync(string email, int? idWebsite = null)
 		{			
-			var appUserInfo = await _accountDAL.GetApplicationUserInfoByEmailAsync(email);
+			var appUserInfo = await _accountDAL.GetApplicationUserInfoByEmailAsync(email, idWebsite);
 
 			if (appUserInfo != null)
 			{
@@ -837,13 +837,13 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		}
 
 		public async Task<KeyValuePair<bool, string>> SendForgotPasswordNotificationAsync(string requestHostUrl,
-			string email)
+			string email, int? idWebsite = null)
 		{
 			try
 			{
 				if (!string.IsNullOrWhiteSpace(email))
 				{
-					var appUser = await GetApplicationUserInfoByEmailAsync(email);
+					var appUser = await GetApplicationUserInfoByEmailAsync(email, idWebsite);
 					if (appUser != null)
 					{
 						// generate reset password token and reset password url
@@ -1178,9 +1178,14 @@ namespace Gabriels.CRM.BusinessLayer.Account
             return await _accountDAL.GetUserSessionAsync(idAppUser, sessionId);
         }
 
-        public async Task<IEnumerable<string>> GetImpersonateByEmailAndPasswordAsync(string email, string password, string domain = null)
+        public async Task<IEnumerable<string>> GTSUserLoginAsync(string email, string password, string domain = null)
         {
-            return await _accountDAL.GetImpersonateByEmailAndPasswordAsync(email, password, domain);
+            return await _accountDAL.GTSUserLoginAsync(email, password, domain);
+        }
+
+        public async Task<IEnumerable<string>> GTSUserForgotPasswordAsync(string email, string domain = null)
+        {
+            return await _accountDAL.GTSUserForgotPasswordAsync(email, domain);
         }
     }
 }
