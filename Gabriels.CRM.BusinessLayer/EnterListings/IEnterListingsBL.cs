@@ -24,9 +24,9 @@ namespace Gabriels.CRM.BusinessLayer.EnterListings
         Task<IEnumerable<Amenities>> GetAmenitiesAsync(string idListing);
         Task<bool> CheckEnterListingIsAvailableInCRMAsync(string idListing);
         Task<IEnumerable<Representation>> GetRepresentationAsync();
-        Task<Tuple<string, int>> GetInActiveListingsAsync(int from, int to, string searchVal, string searchKey, string orderBy, bool orderAscending);
+        Task<Tuple<string, int>> GetEnterListingsByStatusAsync(int from, int to, string searchVal, string searchKey, string orderBy, bool orderAscending, string listingStatus);
         Task<bool> DeleteInactiveListingAsync(string idListing);
-        Task<IEnumerable<EnterListing>> GetEnterListingsQuickSearchAsync(string searchTerm);
+        Task<IEnumerable<EnterListing>> GetEnterListingsQuickSearchAsync(string searchTerm, string listingStatus);
         Task<bool> CheckMLSIdExistsInDBAsync(string idMLS);
         Task<RecentlyEnteredLocation> GetRecentlyEnteredLocationByUserAsync();
     }

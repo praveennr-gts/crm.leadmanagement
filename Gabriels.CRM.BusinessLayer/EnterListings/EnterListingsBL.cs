@@ -1,6 +1,7 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.EnterListings;
 using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.EnterListings;
 using Gabriels.CRM.DataAccessLayerContracts.EnterListings;
@@ -101,10 +102,10 @@ namespace Gabriels.CRM.BusinessLayer.EnterListings
             return Mapper.Map<IEnumerable<Representation>>(await _enterListingsDAL.GetRepresentationAsync());
         }
 
-        public async Task<Tuple<string, int>> GetInActiveListingsAsync(int from, int to, string searchVal, string searchKey, string orderBy, bool orderAscending)
+        public async Task<Tuple<string, int>> GetEnterListingsByStatusAsync(int from, int to, string searchVal, string searchKey, string orderBy, bool orderAscending, string listingStatus)
         {
             var applicationUser = _applicationUserProvider.GetApplicationUser();
-            var result = await _enterListingsDAL.GetInActiveListingsAsync(applicationUser.CurrentContext.IdAppUserContext, from, to, searchVal, searchKey, orderBy, orderAscending);           
+            var result = await _enterListingsDAL.GetEnterListingsByStatusAsync(applicationUser.CurrentContext.IdAppUserContext, from, to, searchVal, searchKey, orderBy, orderAscending, (int)Enum.Parse(typeof(ListingStatuses), listingStatus, true));           
             return new Tuple<string, int>(result.Item1, result.Item2);
         }
 
@@ -113,10 +114,10 @@ namespace Gabriels.CRM.BusinessLayer.EnterListings
             return await _enterListingsDAL.DeleteInactiveListingAsync(idListing) > 0;
         }
 
-        public async Task<IEnumerable<EnterListing>> GetEnterListingsQuickSearchAsync(string searchTerm)
+        public async Task<IEnumerable<EnterListing>> GetEnterListingsQuickSearchAsync(string searchTerm, string listingStatus)
         {
             var user = _applicationUserProvider.GetApplicationUser();
-            var result = await _enterListingsDAL.GetEnterListingsQuickSearchAsync(user.CurrentContext.IdAppUserContext, searchTerm);
+            var result = await _enterListingsDAL.GetEnterListingsQuickSearchAsync(user.CurrentContext.IdAppUserContext, searchTerm, (int)Enum.Parse(typeof(ListingStatuses), listingStatus, true));
 
             return Mapper.Map<IEnumerable<EnterListing>>(result);
         }

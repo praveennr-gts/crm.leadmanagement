@@ -18,7 +18,7 @@ namespace LeadManagement.ajax
         private const string SaveEnterListing = "SaveEnterListing";
         private const string GetEnterListingById = "GetEnterListingById";
         private const string GetAmenities = "GetAmenities";
-        private const string GetInActiveListings = "GetInActiveListings";
+        private const string GetEnterListingsByStatus = "GetEnterListingsByStatus";
         private const string DeleteInactiveListing = "DeleteInactiveListing";
         private const string CheckMLSIdExists = "CheckMLSIdExists";
 
@@ -174,16 +174,17 @@ namespace LeadManagement.ajax
 
 		        }
 
-		        case GetInActiveListings:
+		        case GetEnterListingsByStatus:
 		        {
-			        var result = await EnterListingsBL.GetInActiveListingsAsync(
+			        var result = await EnterListingsBL.GetEnterListingsByStatusAsync(
 				        ActionParameters.GetInt("from"),
 				        ActionParameters.GetInt("to"),
 				        ActionParameters.GetString("searchval"),
 				        ActionParameters.GetString("searchkey"),
 				        ActionParameters.GetString("orderBy"),
-				        ActionParameters.GetBoolOrNull("orderAscending") ?? false
-			        );
+				        ActionParameters.GetBoolOrNull("orderAscending") ?? false,
+						ActionParameters.GetString("listingStatus")
+					);
 			        return new ProcessActionResult
 			        {
 				        Status = true,
@@ -191,7 +192,7 @@ namespace LeadManagement.ajax
 				        {
 					        listings = (List<EnterListing>)LeadManagementHelper.Deserialize(
 						        result.Item1 ?? "[]", typeof(List<EnterListing>)) ?? new List<EnterListing>(),
-					        totalInactiveListingCount = result.Item2
+					        totalListingCount = result.Item2
 				        }
 			        };
 		        }

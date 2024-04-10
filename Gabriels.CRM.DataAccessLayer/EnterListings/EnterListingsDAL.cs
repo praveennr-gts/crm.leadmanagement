@@ -178,9 +178,9 @@ namespace Gabriels.CRM.DataAccessLayer.EnterListings
             return await QueryAsync<RepresentationInfo>("usp_Configuration_GetEL_Representation");
         }
 
-		public async Task<Tuple<string, int>> GetInActiveListingsAsync(int idAppUserContext, int from, int to, string searchVal, string searchKey, string orderBy, bool orderAscending)
+		public async Task<Tuple<string, int>> GetEnterListingsByStatusAsync(int idAppUserContext, int from, int to, string searchVal, string searchKey, string orderBy, bool orderAscending, int listingStatus)
         {
-            var resultSets = await QueryMultipleAsync<string, int>("usp_CRM_GetInactiveEnterListings",
+            var resultSets = await QueryMultipleAsync<string, int>("usp_CRM_GetEnterListingsByIdListingStatus",
                 new { 
                     IdAppUserContext = idAppUserContext,
                     RecordsFrom = from,
@@ -188,7 +188,8 @@ namespace Gabriels.CRM.DataAccessLayer.EnterListings
                     SearchKey = searchKey,
                     SearchValue = searchVal,
                     OrderBy = orderBy,
-                    OrderAscending = orderAscending
+                    OrderAscending = orderAscending,
+                    IdListingStatus = listingStatus
                 });
             return new Tuple<string, int>(resultSets.Item1.FirstOrDefault(), resultSets.Item2.FirstOrDefault());
         }
@@ -198,12 +199,13 @@ namespace Gabriels.CRM.DataAccessLayer.EnterListings
             return await ExecuteAsync("usp_CRM_DeleteInactiveEnterListing", new { IdListing = idListing });
         }
 
-        public async Task<IEnumerable<EnterListingQuickSearchInfo>> GetEnterListingsQuickSearchAsync(int idAppUserContext, string searchTerm)
+        public async Task<IEnumerable<EnterListingQuickSearchInfo>> GetEnterListingsQuickSearchAsync(int idAppUserContext, string searchTerm, int listingStatus)
         {
-            return await QueryAsync<EnterListingQuickSearchInfo>("usp_CRM_GetInactiveEnterListingBySearchTerm", new
+            return await QueryAsync<EnterListingQuickSearchInfo>("usp_CRM_GetEnterListingBySearchTerm", new
             {
                 IdAppUserContext = idAppUserContext,
-                SearchTerm = searchTerm
+                SearchTerm = searchTerm,
+                IdListingStatus = listingStatus
             });
         }
 

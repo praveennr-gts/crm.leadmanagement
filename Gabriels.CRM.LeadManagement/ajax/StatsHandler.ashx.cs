@@ -243,9 +243,9 @@ namespace LeadManagement.ajax
 						true);
 
 					var lqs = new List<ListingQuickSearch>();
-					if (ActionParameters.GetBoolOrNull("inactivelisting") ?? false)
+					if (!string.IsNullOrEmpty(ActionParameters.GetStringOrNull("listingStatus")))
 					{
-						var listings = (await EnterListingsBL.GetEnterListingsQuickSearchAsync(keyword)).ToList();
+						var listings = (await EnterListingsBL.GetEnterListingsQuickSearchAsync(keyword, ActionParameters.GetString("listingStatus"))).ToList();
 
 						if (listings.Any())
 						{
@@ -286,9 +286,9 @@ namespace LeadManagement.ajax
 						true);
 
 					var lqs = new List<ListingQuickSearch>();
-					if (ActionParameters.GetBoolOrNull("inactivelisting") ?? false)
+					if (!string.IsNullOrEmpty(ActionParameters.GetStringOrNull("listingStatus")))
 					{
-						var listings = (await EnterListingsBL.GetEnterListingsQuickSearchAsync(keyword)).ToList();
+						var listings = (await EnterListingsBL.GetEnterListingsQuickSearchAsync(keyword, ActionParameters.GetString("listingStatus"))).ToList();
 
 						if (listings.Any())
 						{
