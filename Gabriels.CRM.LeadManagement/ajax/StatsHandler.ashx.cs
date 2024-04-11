@@ -84,12 +84,13 @@ namespace LeadManagement.ajax
 
 				case GetLeadCount:
 				{
-					//TODO: should we modify here as well to load the data by team - that requires changes from Brians side
+					//TODO: should we modify here as well to load the data by team - that requires changes from Brian's side
 					var latestLeadCount = await LeadStatsBL.GetLatestLeadCountAsync(
 						ActionParameters.GetInt("mode"),
 						ActionParameters.GetInt("IdContactStatus"),
 						ActionParameters.GetString("IdAgent"));
 					var timezoneBL = Container.Resolve<ITimeZoneBL>();
+
 					return new ProcessActionResult
 					{
 						Status = true,
@@ -110,6 +111,7 @@ namespace LeadManagement.ajax
 						ActionParameters.GetString("IdTeam"));
 					var statsActivityTypes = actTypes?.Where(a => a.EnableStats)
 						.Select(a => new KeyValuePair<string, int>(a.Description, a.Type)).ToList();
+
 					return new ProcessActionResult
 					{
 						Status = true,
@@ -124,6 +126,7 @@ namespace LeadManagement.ajax
 					var idTeam = ActionParameters.GetString("IdTeam");
 					var idContactStatus = ActionParameters.GetInt("IdContactStatus");
 					var summary = await LeadStatsBL.GetAgentActivitySummaryAsync(timeUnit, idTeam, idContactStatus);
+
 					return new ProcessActionResult
 					{
 						Status = true,
@@ -141,6 +144,7 @@ namespace LeadManagement.ajax
 							type = g.ToList()
 						}
 					);
+
 					return new ProcessActionResult
 					{
 						Status = true, Data = new { config = result }
@@ -173,11 +177,11 @@ namespace LeadManagement.ajax
 
 				case GetContactStatusCount:
 				{
-					//TODO: should we modify here as well to load the data by team - that requires changes from Brians side
+					//TODO: should we modify here as well to load the data by team - that requires changes from Brian's side
 					var contactStatusCount = await LeadStatsBL.GetContactStatusCountAsync();
 
-					var result = contactStatusCount
-						.Select(item => new KeyValuePair<string, long?>(item.Name, item.CNT)).ToArray();
+					var result = contactStatusCount.Select(
+						item => new KeyValuePair<string, long?>(item.Name, item.CNT)).ToArray();
 
 					return new ProcessActionResult
 					{
@@ -189,6 +193,7 @@ namespace LeadManagement.ajax
 				{
 					var tags = await AppUserTagsGetter.GetAsync();
 					var result = tags.Select(t => new { name = t.Name, count = t.NumberOfContacts });
+
 					return new ProcessActionResult
 					{
 						Status = true, Data = new { tagSummaryCount = result.Take(12).ToArray() }
@@ -203,6 +208,7 @@ namespace LeadManagement.ajax
 					                    (ActionParameters.GetBoolOrNull("isCompanyLead") ?? false);
 
 					var activityTypes = await ContactsBL.GetActivityTypesAsync(isCustomer, isCompanyLead);
+
 					return new ProcessActionResult
 					{
 						Status = true, Data = new
@@ -245,7 +251,8 @@ namespace LeadManagement.ajax
 					var lqs = new List<ListingQuickSearch>();
 					if (!string.IsNullOrEmpty(ActionParameters.GetStringOrNull("listingStatus")))
 					{
-						var listings = (await EnterListingsBL.GetEnterListingsQuickSearchAsync(keyword, ActionParameters.GetString("listingStatus"))).ToList();
+						var listings = (await EnterListingsBL.GetEnterListingsQuickSearchAsync(keyword,
+							ActionParameters.GetString("listingStatus"))).ToList();
 
 						if (listings.Any())
 						{
@@ -288,7 +295,8 @@ namespace LeadManagement.ajax
 					var lqs = new List<ListingQuickSearch>();
 					if (!string.IsNullOrEmpty(ActionParameters.GetStringOrNull("listingStatus")))
 					{
-						var listings = (await EnterListingsBL.GetEnterListingsQuickSearchAsync(keyword, ActionParameters.GetString("listingStatus"))).ToList();
+						var listings = (await EnterListingsBL.GetEnterListingsQuickSearchAsync(keyword,
+							ActionParameters.GetString("listingStatus"))).ToList();
 
 						if (listings.Any())
 						{
@@ -320,6 +328,7 @@ namespace LeadManagement.ajax
 				case GetLaunchAllStatus:
 				{
 					var customerAllStatus = await LeadStatsBL.GetCustomerAllStatusAsync();
+
 					return new ProcessActionResult
 					{
 						Status = true,
@@ -409,6 +418,7 @@ namespace LeadManagement.ajax
 				case GetPredefinedTagValues:
 				{
 					var contactTags = await AppUserTagsGetter.GetAsync();
+
 					return new ProcessActionResult
 					{
 						Status = true,
