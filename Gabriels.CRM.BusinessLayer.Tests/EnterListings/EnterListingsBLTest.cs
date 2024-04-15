@@ -214,10 +214,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.EnterListings
         public async Task Test_GetInActiveListingsAsync()
         {
             //Arrange
-            enterListingsDAL.Setup(dal => dal.GetInActiveListingsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>())).Returns(Task.FromResult(new Tuple<string, int>(It.IsAny<string>(), 0)));
+            enterListingsDAL.Setup(dal => dal.GetEnterListingsByStatusAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<int>())).Returns(Task.FromResult(new Tuple<string, int>(It.IsAny<string>(), 0)));
 
             //Act
-            var result = await enterListingsBL.GetInActiveListingsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>());
+            var result = await enterListingsBL.GetEnterListingsByStatusAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>());
 
             //Assert
             Assert.IsNotNull(result);
