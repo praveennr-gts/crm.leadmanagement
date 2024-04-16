@@ -4,8 +4,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetRecordDataById] -- 510-l-527-72_a10243560
-@IdRecord NVARCHAR(50)
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_GetRecordDataById] -- 510-l-527-72_a10243560
+	@IdRecord NVARCHAR(50)
 AS
 BEGIN
 	DECLARE @IdWebsite INT
@@ -81,6 +84,10 @@ BEGIN
 		BEGIN
 			SELECT CASE 
 					WHEN B.CodeListingType = 'V'
+						AND @IdWebsite = 529
+						THEN 'Rentals'
+					WHEN B.CodeListingType = 'V'
+						AND @IdWebsite <> 529
 						THEN 'VacationRentals'
 					WHEN B.CodeListingType = 'R'
 						THEN 'Rentals'
