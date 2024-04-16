@@ -19,7 +19,14 @@ BEGIN
 				THEN a.[Name]
 			ELSE b.ThemeName
 			END AS ThemeName
-		,a.[PreviewURL]
+		,CASE 
+			WHEN (
+					ISNULL(b.PreviewURL, '') = ''
+					OR b.PreviewURL IS NULL
+					)
+				THEN a.[PreviewURL]
+			ELSE b.PreviewURL
+			END AS [PreviewURL]
 		,CASE 
 			WHEN (
 					ISNULL(b.PreviewThumbnail, '') = ''

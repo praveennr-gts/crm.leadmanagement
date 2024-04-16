@@ -460,7 +460,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				else
 				{
 					var elasticSearchMetaType = (currentUser.CurrentContext.IdAccountGroup == 526 ||
-					                             currentUser.CurrentContext.IdAccountGroup == 10) &&
+					                             currentUser.CurrentContext.IdAccountGroup == 10 ||
+                                                  currentUser.CurrentContext.IdAccountGroup == 170) &&
 					                            elasticSearchType == ElasticSearchType.Listings
 						? MetaTypeValue.VacationRentals
 						: MetaTypeValue.Rentals;
