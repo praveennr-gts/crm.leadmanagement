@@ -192,7 +192,7 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 			return filter.Equals(MetaTypeValue.Rentals, StringComparison.InvariantCultureIgnoreCase) &&
 				   !string.IsNullOrEmpty(listingType) &&
 				   listingType.Equals("active", StringComparison.InvariantCultureIgnoreCase) &&
-				   (idAccountGroup == 526 || idAccountGroup == 10)
+				   (idAccountGroup == 526 || idAccountGroup == 10 || idAccountGroup == 170)
 				? MetaTypeValue.VacationRentals
 				: filter;
 		}
