@@ -961,6 +961,7 @@ BEGIN
 			,UpdatePropertyWebsiteLink VARCHAR(500)
 			,SupportServiceLink VARCHAR(500)
 			,PropertyWebsiteDomainName VARCHAR(500)
+			,AgentWebsiteLink VARCHAR(500)
 			)
 
 		INSERT INTO @NotificationType_Users (
@@ -989,6 +990,7 @@ BEGIN
 			,UpdatePropertyWebsiteLink
 			,SupportServiceLink
 			,PropertyWebsiteDomainName
+			,AgentWebsiteLink
 			)
 		SELECT DISTINCT b.FirstName
 			,b.LastName
@@ -1016,6 +1018,7 @@ BEGIN
 			,UpdatePropertyWebsiteLink=ISNULL(CANL.PropertyWebsiteLink_Pre,'')+ATLTD1.Token+'/DashboardPage'
 			,SupportServiceLink = ISNULL(CANL.PropertyWebsiteLink_Pre,'')+ATLTD1.Token+'/DashboardPage%3Faction%3DsupportServiceRequest'
 			,PropertyWebsiteDomainName = REPLACE((SELECT VALUE FROM OpenJson(a.NotificationData) where [key] = 'PropertyWebsiteUrl'),'http://','')
+			,AgentWebsiteLink = ISNULL(CANL.PropertyWebsiteLink_Pre,'')+ATLTD1.Token+'/AgentWebsitePage%3Faction%3Dwelcome'
 		FROM Queue_EmailNotification a
 		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
 			AND b.DefaultContext = 1
