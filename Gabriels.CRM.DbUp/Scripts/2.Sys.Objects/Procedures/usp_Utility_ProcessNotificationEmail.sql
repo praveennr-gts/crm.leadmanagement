@@ -957,6 +957,10 @@ BEGIN
 			,PropertyDomain NVARCHAR(500)
 			,Subject NVARCHAR(MAX)
 			,DateUpdated Datetime
+			,PropertyAddress VARCHAR(500)
+			,UpdatePropertyWebsiteLink VARCHAR(500)
+			,SupportServiceLink VARCHAR(500)
+			,PropertyWebsiteDomainName VARCHAR(500)
 			)
 
 		INSERT INTO @NotificationType_Users (
@@ -981,6 +985,10 @@ BEGIN
 			,PropertyDomain
 			,Subject
 			,DateUpdated
+			,PropertyAddress
+			,UpdatePropertyWebsiteLink
+			,SupportServiceLink
+			,PropertyWebsiteDomainName
 			)
 		SELECT DISTINCT b.FirstName
 			,b.LastName
@@ -1004,6 +1012,10 @@ BEGIN
 			,PropertyDomain = (SELECT VALUE FROM OpenJson(a.NotificationData) where [key] = 'PropertyWebsiteUrl')
 			,Subject = CASE WHEN CP.IdWebsite = 180 AND a.IdNotificationType = 8 THEN (SELECT VALUE FROM OpenJson(pw.ResponseLog) where [key] = 'Address') +' Property Website Is Live' ELSE '' END
 			,b.DateUpdated
+			,PropertyAddress=CASE WHEN ISNULL(pw.ListingAddress,'') <>'' THEN LEFT(SUBSTRING(pw.ListingAddress, 1, LEN(pw.ListingAddress) - CHARINDEX(' ', REVERSE(pw.ListingAddress))), LEN(SUBSTRING(pw.ListingAddress, 1, LEN(pw.ListingAddress) - CHARINDEX(' ', REVERSE(pw.ListingAddress)))) - 1) ELSE '' END
+			,UpdatePropertyWebsiteLink=ISNULL(CANL.PropertyWebsiteLink_Pre,'')+ATLTD1.Token+'/DashboardPage'
+			,SupportServiceLink = ISNULL(CANL.PropertyWebsiteLink_Pre,'')+ATLTD1.Token+'/DashboardPage%3Faction%3DsupportServiceRequest'
+			,PropertyWebsiteDomainName = REPLACE((SELECT VALUE FROM OpenJson(a.NotificationData) where [key] = 'PropertyWebsiteUrl'),'http://','')
 		FROM Queue_EmailNotification a
 		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
 			AND b.DefaultContext = 1
@@ -2422,7 +2434,6 @@ BEGIN
 			,NotificationData VARCHAR(MAX)
 			,IdNotificationEmail INT
 			,Unsubscribe NVARCHAR(500)
-			,[Subject] VARCHAR(100)
 			,GTSAssignee VARCHAR(500)
 			,TicketId INT
 			,DateCreated DATETIME
@@ -2445,7 +2456,6 @@ BEGIN
 			,NotificationData
 			,IdNotificationEmail
 			,Unsubscribe
-			,[Subject]
 			,GTSAssignee
 			,TicketId
 			,DateCreated
@@ -2466,7 +2476,6 @@ BEGIN
 			,b.NotificationData
 			,b.IdNotificationEmail
 			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl') + '/unsubscribe?verificationcode=' + b.PublicAccessToken
-			,b.Comments
 			,ISNULL(TRIM(z.FirstName), '') + ' ' + ISNULL(TRIM(z.LastName), '')
 			,ST.IdTicket
 			,ST.DateCreated
@@ -2531,6 +2540,7 @@ BEGIN
 		SELECT *
 		FROM @NotificationType_71
 	END
+
 END
 GO
 
