@@ -181,7 +181,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				{"idlistings", string.Join(",", listingIds)},
 				{
 					"channel", MetaTypeValue.Sales + "," +
-					           ((user.CurrentContext.IdAccountGroup == 526 || user.CurrentContext.IdAccountGroup == 10)
+					           ((user.CurrentContext.IdAccountGroup == 526 ||
+								user.CurrentContext.IdAccountGroup == 10 ||
+                                user.CurrentContext.IdAccountGroup == 170)
 						           ? MetaTypeValue.VacationRentals
 						           : MetaTypeValue.Rentals)
 				}
