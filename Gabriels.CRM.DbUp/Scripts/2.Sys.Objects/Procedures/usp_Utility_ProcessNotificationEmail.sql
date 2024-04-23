@@ -1015,7 +1015,7 @@ BEGIN
 			,Subject = CASE WHEN CP.IdWebsite = 180 AND a.IdNotificationType = 8 THEN (SELECT VALUE FROM OpenJson(pw.ResponseLog) where [key] = 'Address') +' Property Website Is Live' ELSE '' END
 			,b.DateUpdated
 			,PropertyAddress=CASE WHEN ISNULL(pw.ListingAddress,'') <>'' THEN LEFT(SUBSTRING(pw.ListingAddress, 1, LEN(pw.ListingAddress) - CHARINDEX(' ', REVERSE(pw.ListingAddress))), LEN(SUBSTRING(pw.ListingAddress, 1, LEN(pw.ListingAddress) - CHARINDEX(' ', REVERSE(pw.ListingAddress)))) - 1) ELSE '' END
-			,UpdatePropertyWebsiteLink=ISNULL(CANL.PropertyWebsiteLink_Pre,'')+ATLTD1.Token+'/DashboardPage'
+			,UpdatePropertyWebsiteLink=ISNULL(CANL.PropertyWebsiteLink_Pre,'')+ATLTD1.Token+'/DashboardPage%3Faction%3DupdatePropertyWebsite%26idListing%3D'+Pw.IdListing
 			,SupportServiceLink = ISNULL(CANL.PropertyWebsiteLink_Pre,'')+ATLTD1.Token+'/DashboardPage%3Faction%3DsupportServiceRequest'
 			,PropertyWebsiteDomainName = REPLACE((SELECT VALUE FROM OpenJson(a.NotificationData) where [key] = 'PropertyWebsiteUrl'),'http://','')
 			,AgentWebsiteLink = ISNULL(CANL.PropertyWebsiteLink_Pre,'')+ATLTD1.Token+'/AgentWebsitePage%3Faction%3Dwelcome'
