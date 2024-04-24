@@ -23,12 +23,6 @@ BEGIN
 		,@IdPaymentType INT
 		,@IdAppUserContext INT
 		,@HasFullVelocitySubscription BIT = 0
-		,@AgentName NVARCHAR(300)
-		,@AgentEmail NVARCHAR(300)
-		,@ListingAddress NVARCHAR(300)
-		,@IdPropertyWebsite INT
-		,@SubscriptionType NVARCHAR(300)
-		,@Body NVARCHAR(MAX)
 
 	UPDATE p
 	SET p.InvoiceId = ISNULL(@InvoiceId, p.InvoiceId)
@@ -210,50 +204,6 @@ BEGIN
 					,@NotificationData = @IdListing
 			END
 
-			SET @Body = (
-					SELECT BODY
-					FROM EmailTemplate WITH (NOLOCK)
-					WHERE IdEmailTemplate = 84110
-					);
-
-			WITH CTE
-			AS (
-				SELECT a.ListingAddress
-					,a.IdPropertyWebsite
-					,a.IdAppuser
-					,ROW_NUMBER() OVER (
-						PARTITION BY a.IdListing ORDER BY a.IdRequest DESC
-						) AS IdNo
-				FROM PropertyWebsiteRequest a WITH (NOLOCK)
-				WHERE a.IdListing = @IdListing
-				)
-			SELECT @AgentName = ISNULL(b.FirstName + ' ' + b.LastName, '-')
-				,@AgentEmail = ISNULL(b.Email, '-')
-				,@ListingAddress = ISNULL(a.ListingAddress, '-')
-				,@IdPropertyWebsite = a.IdPropertyWebsite
-				,@SubscriptionType = CASE 
-					WHEN @IdPaymentType = 5
-						THEN 'Monthly PropertyWebsite'
-					WHEN @IdPaymentType = 6
-						THEN 'Annual PropertyWebsite'
-					END
-			FROM CTE a WITH (NOLOCK)
-			INNER JOIN Appuser b WITH (NOLOCK) ON a.IdAppuser = b.IdAppuser
-			WHERE a.IdNo = 1
-
-			SET @Body = REPLACE(@Body, '{{AgentName}}', @AgentName)
-			SET @Body = REPLACE(@Body, '{{AgentEmail}}', @AgentEmail)
-			SET @Body = REPLACE(@Body, '{{ListingAddress}}', @ListingAddress)
-			SET @Body = REPLACE(@Body, '{{SubscriptionType}}', @SubscriptionType)
-
-			INSERT INTO PropertyWebsitePurchasedEmail (
-				IdPropertyWebsite
-				,Body
-				,ProcessStatus
-				)
-			SELECT @IdPropertyWebsite
-				,@Body
-				,0
 		END
 
 		IF @IdPaymentType IN (
