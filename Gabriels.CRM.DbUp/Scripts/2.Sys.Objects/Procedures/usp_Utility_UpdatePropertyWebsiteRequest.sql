@@ -97,43 +97,6 @@ BEGIN
 				OR REPLACE(a.IdListing, '-offline', '') = REPLACE(b.IdListing, '-offline', '')
 				)
 			AND b.IdRequest = @IdRequest
-
-		INSERT INTO Queue_Email (
-			FromAddress
-			,ReplyToAddress
-			,ToAddress
-			,CCAddress
-			,BCCAddress
-			,[Subject]
-			,Body
-			,Headers
-			,Attachments
-			,DateCreated
-			,IdSMTPConfig
-			)
-		SELECT 'Velocity CRM <crm@gabriels.net>'
-			,''
-			,'tmorgan@gabriels.net,karthikbalaji@gabriels.net,suganya@gabriels.net'
-			,''
-			,'ragul@gabriels.net,ramkumar@gabriels.net'
-			,'Property Website Purchased Email'
-			,REPLACE(A.Body, '{DomainPurchased}', 'http://' +ISNULL(B.DedicatedDomain,B.WebsiteUrl))
-			,''
-			,''
-			,GETDATE()
-			,3
-		FROM PropertyWebsitePurchasedEmail A WITH (NOLOCK)
-		INNER JOIN Listing_PropertyWebsite B WITH (NOLOCK) ON A.IdPropertyWebsite = B.IdPropertyWebsite
-		INNER JOIN PropertyWebsiteRequest C WITH (NOLOCK) ON B.IdPropertyWebsite = C.IdPropertyWebsite
-		WHERE C.IdRequest = @IdRequest
-			AND A.ProcessStatus = 0
-
-		UPDATE A
-		SET A.ProcessStatus = 1
-		FROM PropertyWebsitePurchasedEmail A WITH (NOLOCK)
-		INNER JOIN PropertyWebsiteRequest B WITH (NOLOCK) ON A.IdPropertyWebsite = B.IdPropertyWebsite
-		WHERE B.IdRequest = @IdRequest
-			AND A.ProcessStatus = 0
 	END
 
 	IF @ProcessStatus = - 1
