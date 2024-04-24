@@ -27,44 +27,60 @@ BEGIN
 		,@TotalRevenue DECIMAL(10, 2)
 
 	SELECT @PropertyWebsiteMonthly = Count(1)
-	FROM Payments_Logs
-	WHERE IdPaymentType = 5
-		AND PaymentStatus IN (
+	FROM Payments_Logs A WITH (NOLOCK)
+	INNER JOIN vw_AppUser_AppUserContexts B WITH (NOLOCK) ON A.IdAppUser = B.IdAppUser
+		AND B.Active = 'Y'
+		AND B.DefaultContext = 1
+	WHERE A.IdPaymentType = 5
+		AND A.PaymentStatus IN (
 			'paid'
 			,'canceled'
 			)
-		AND DateCreated >= @StartDate
-		AND DateCreated <= @EndDate
+		AND A.DateCreated >= @StartDate
+		AND A.DateCreated <= @EndDate
+		AND B.IdAccountGroup = @IdAccountGroup
 
 	SELECT @PropertyWebsiteAnnual = Count(1)
-	FROM Payments_Logs
-	WHERE IdPaymentType = 6
-		AND PaymentStatus IN (
+	FROM Payments_Logs A WITH (NOLOCK)
+	INNER JOIN vw_AppUser_AppUserContexts B WITH (NOLOCK) ON A.IdAppUser = B.IdAppUser
+		AND B.Active = 'Y'
+		AND B.DefaultContext = 1
+	WHERE A.IdPaymentType = 6
+		AND A.PaymentStatus IN (
 			'paid'
 			,'canceled'
 			)
-		AND DateCreated >= @StartDate
-		AND DateCreated <= @EndDate
+		AND A.DateCreated >= @StartDate
+		AND A.DateCreated <= @EndDate
+		AND B.IdAccountGroup = @IdAccountGroup
 
 	SELECT @CustomDomainPurchased = Count(1)
-	FROM Payments_Logs
-	WHERE IdPaymentType = 10
-		AND PaymentStatus IN (
+	FROM Payments_Logs A WITH (NOLOCK)
+	INNER JOIN vw_AppUser_AppUserContexts B WITH (NOLOCK) ON A.IdAppUser = B.IdAppUser
+		AND B.Active = 'Y'
+		AND B.DefaultContext = 1
+	WHERE A.IdPaymentType = 10
+		AND A.PaymentStatus IN (
 			'paid'
 			,'canceled'
 			)
-		AND DateCreated >= @StartDate
-		AND DateCreated <= @EndDate
+		AND A.DateCreated >= @StartDate
+		AND A.DateCreated <= @EndDate
+		AND B.IdAccountGroup = @IdAccountGroup
 
 	SELECT @SSLCertficatesPurchased = Count(1)
-	FROM Payments_Logs
-	WHERE IdPaymentType = 8
-		AND PaymentStatus IN (
+	FROM Payments_Logs A WITH (NOLOCK)
+	INNER JOIN vw_AppUser_AppUserContexts B WITH (NOLOCK) ON A.IdAppUser = B.IdAppUser
+		AND B.Active = 'Y'
+		AND B.DefaultContext = 1
+	WHERE A.IdPaymentType = 8
+		AND A.PaymentStatus IN (
 			'paid'
 			,'canceled'
 			)
-		AND DateCreated >= @StartDate
-		AND DateCreated <= @EndDate
+		AND A.DateCreated >= @StartDate
+		AND A.DateCreated <= @EndDate
+		AND B.IdAccountGroup = @IdAccountGroup
 
 	SET @TotalRevenue = (@PropertyWebsiteMonthly * 7) + (@PropertyWebsiteAnnual * 28) + (@CustomDomainPurchased * 15) + (@SSLCertficatesPurchased * 15)
 
