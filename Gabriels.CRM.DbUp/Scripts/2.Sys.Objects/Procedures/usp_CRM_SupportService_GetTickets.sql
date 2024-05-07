@@ -49,6 +49,25 @@ BEGIN
 		SET @IsSupportMember = 1
 	END
 
+	SELECT Z.IdTicket
+		,Z.Comment
+		,Z.DateCreated
+		,ISNULL(Y.Firstname, '') + ' ' + ISNULL(Y.LastName, '') AS Author
+		,CASE 
+			WHEN ISNULL(X.ProfileImageUrl, '') <> ''
+				THEN X.ProfileImageUrl
+			ELSE W.AgentPhoto
+			END AS AuthorLogo
+		,ROW_NUMBER() OVER (
+			PARTITION BY IdTicket ORDER BY IdComment DESC
+			) AS RowNo
+	INTO #LatestComments
+	FROM SupportService_Ticket_Comments Z WITH (NOLOCK)
+	INNER JOIN vw_AppUser_AppUserContexts Y WITH (NOLOCK) ON Z.Author = Y.IdAppUser
+	LEFT JOIN AppUser_ProfileInfo X WITH (NOLOCK) ON Y.IdAppUser = X.IdAppUser
+	LEFT JOIN Cache_Agent W WITH (NOLOCK) ON Y.IdAgent = W.IdAgent
+		AND Y.IdAccountGroup = W.IdAccountGroup
+
 	SELECT A.IdTicket
 		,A.Title
 		,A.IdAppUser
@@ -63,31 +82,8 @@ BEGIN
 		,A.IdTicketType
 		,A.IdTicketStatusType
 		,A.IdTicketCostType
-		,B.DateCreated AS LastCommentDate
-		,B.Comment AS LastComment
-		,B.Author AS LastCommentAuthor
-		,B.AuthorLogo AS LastCommentAuthorLogo
 	INTO #FilteredTickets
 	FROM SupportService_Tickets A WITH (NOLOCK)
-	LEFT JOIN (
-		SELECT Z.IdTicket
-			,Z.Comment
-			,Z.DateCreated
-			,ISNULL(Y.Firstname, '') + ' ' + ISNULL(Y.LastName, '') AS Author
-			,CASE 
-				WHEN ISNULL(X.ProfileImageUrl, '') <> ''
-					THEN X.ProfileImageUrl
-				ELSE W.AgentPhoto
-				END AS AuthorLogo
-			,ROW_NUMBER() OVER (
-				PARTITION BY IdTicket ORDER BY IdComment DESC
-				) AS RowNo
-		FROM SupportService_Ticket_Comments Z WITH (NOLOCK)
-		INNER JOIN vw_AppUser_AppUserContexts Y WITH (NOLOCK) ON Z.Author = Y.IdAppUser
-		LEFT JOIN AppUser_ProfileInfo X WITH (NOLOCK) ON Y.IdAppUser = X.IdAppUser
-		LEFT JOIN Cache_Agent W WITH (NOLOCK) ON Y.IdAgent = W.IdAgent
-		) B ON A.IdTicket = B.IdTicket
-		AND RowNo = 1
 	LEFT JOIN vw_AppUser_AppUserContexts C WITH (NOLOCK) ON A.IdAppUser = C.IdAppUser
 	WHERE 1 = CASE 
 			WHEN @RecordType > 2
@@ -142,6 +138,29 @@ BEGIN
 				)
 			)
 
+	SELECT A.IdTicket
+		,A.Title
+		,A.IdAppUser
+		,A.UserName
+		,A.Token
+		,A.DateCreated
+		,A.DateApproved
+		,A.DateCompleted
+		,A.Amount
+		,A.GTSAssignee
+		,A.IdProductType
+		,A.IdTicketType
+		,A.IdTicketStatusType
+		,A.IdTicketCostType
+		,B.DateCreated AS LastCommentDate
+		,B.Comment AS LastComment
+		,B.Author AS LastCommentAuthor
+		,B.AuthorLogo AS LastCommentAuthorLogo
+	INTO #FilteredTicketsNew
+	FROM #FilteredTickets A WITH (NOLOCK)
+	LEFT JOIN #LatestComments B WITH (NOLOCK) ON A.IdTicket = B.IdTicket
+		AND B.RowNo = 1
+
 	SELECT *
 		,ROW_NUMBER() OVER (
 			ORDER BY CASE 
@@ -149,6 +168,14 @@ BEGIN
 						THEN CASE 
 								WHEN @SortColumn = 'DateCreated'
 									THEN DateCreated
+								WHEN @SortColumn = 'IdProductType'
+									THEN IdProductType
+								WHEN @SortColumn = 'IdType'
+									THEN IdTicketType
+								WHEN @SortColumn = 'DateApproved'
+									THEN DateApproved
+								WHEN @SortColumn = 'DateCompleted'
+									THEN DateCompleted
 								ELSE LastCommentDate
 								END
 					END DESC
@@ -157,23 +184,31 @@ BEGIN
 						THEN CASE 
 								WHEN @SortColumn = 'DateCreated'
 									THEN DateCreated
+								WHEN @SortColumn = 'IdProductType'
+									THEN IdProductType
+								WHEN @SortColumn = 'IdType'
+									THEN IdTicketType
+								WHEN @SortColumn = 'DateApproved'
+									THEN DateApproved
+								WHEN @SortColumn = 'DateCompleted'
+									THEN DateCompleted
 								ELSE LastCommentDate
 								END
 					END ASC
 			) OrderNo
 	INTO #Tickets
-	FROM #FilteredTickets
+	FROM #FilteredTicketsNew WITH (NOLOCK)
 
 	SELECT *
-	FROM #Tickets
+	FROM #Tickets WITH (NOLOCK)
 	WHERE OrderNo BETWEEN @Start
 			AND @End
 
 	SELECT COUNT(*) AS TotalTicketsFiltered
-	FROM #Tickets
+	FROM #Tickets WITH (NOLOCK)
 END
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_CRM_SupportService_GetTickets]
+	ON [dbo].usp_CRM_SupportService_GetTickets
 	TO [crm]
