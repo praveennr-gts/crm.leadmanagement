@@ -43,6 +43,7 @@ BEGIN
 			,RedirectURL
 			,DateAddedInitialDedicatedDomain
 			,DateDeleted
+			,PrimaryColor
 			)
 		SELECT A.IdPropertyWebsite
 			,A.IdListing
@@ -61,6 +62,7 @@ BEGIN
 			,A.RedirectURL
 			,A.DateAddedInitialDedicatedDomain
 			,GETDATE()
+			,A.PrimaryColor
 		FROM Listing_PropertyWebsite A
 		INNER JOIN PropertyWebsiteRequest B ON (
 				A.IdListing = B.IdListing
@@ -91,6 +93,7 @@ BEGIN
 			,a.Password = @Password
 			,a.DedicatedDomain = ISNULL(b.DomainName, a.DedicatedDomain)
 			,a.IdTemplate = b.IdTemplate
+			,a.PrimaryColor = b.PrimaryColor
 		FROM Listing_PropertyWebsite a
 		INNER JOIN PropertyWebsiteRequest b ON (
 				a.IdListing = b.IdListing
