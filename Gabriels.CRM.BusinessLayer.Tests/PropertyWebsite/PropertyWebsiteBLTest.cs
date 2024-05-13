@@ -71,7 +71,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.PropertyWebsite
 
 			propertyWebsiteDAL.Setup(dal => dal.CreatePropertyWebsiteRequestAsync(
 					It.IsAny<PropertyWebsiteRequestType>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(),
-					It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>()))
+					It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>()))
 				.Returns(Task.FromResult(new PropertyWebsiteDataInfo()));
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -82,7 +82,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.PropertyWebsite
 			//Act
 			var result = await propertyWebsiteBL.CreatePropertyWebsiteRequestAsync(
 				It.IsAny<PropertyWebsiteRequestType>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
-				It.IsAny<int>());
+				It.IsAny<int>(), It.IsAny<string>());
 
 			//Assert
 			Assert.IsNotNull(result);

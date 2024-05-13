@@ -1699,12 +1699,12 @@ namespace LeadManagement.ajax
 						? ActionParameters.GetInt("IdTemplate")
 						: -1;
 					var domainName = ActionParameters.GetString("domainName");
-					var listingAddress = ActionParameters.GetString("listingAddress");
-					
+					var listingAddress = ActionParameters.GetString("listingAddress");					
 					var subscriptionId = ActionParameters.GetString("subscriptionId");
+					var primaryColor = ActionParameters.GetString("primaryColor");
 
 					var propertyWebsite = await PropertyWebsiteBL.CreatePropertyWebsiteRequestAsync(
-						requestType, idListing, listingAddress, domainName, idTemplate, subscriptionId);
+						requestType, idListing, listingAddress, domainName, idTemplate, primaryColor, subscriptionId);
 
 					return new ProcessActionResult
 					{
