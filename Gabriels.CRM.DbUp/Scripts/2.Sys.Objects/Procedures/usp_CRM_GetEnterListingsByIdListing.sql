@@ -55,6 +55,7 @@ BEGIN
 			ELSE ISNULL(c.AccountAddress1 + ', ' + c.AccountAddressCity, b.AccountName)
 			END AS [AccountName]
 			,a.[AddrStateAbbr]
+			,a.[IsFeed]
 		FROM dbo.[EnterListings_ManuallyEntered] a WITH (NOLOCK)
 		LEFT JOIN Cache_ParentAccounts b WITH (NOLOCK) on a.IdAccountGroup = b.IdAccountGroup AND a.IdAccount = b.IdAccount
 		LEFT JOIN [Cache_Accounts_LocationInfo] c WITH (NOLOCK) ON b.IdAccountGroup = c.IdAccountGroup AND  b.IdAccount = c.IdAccount

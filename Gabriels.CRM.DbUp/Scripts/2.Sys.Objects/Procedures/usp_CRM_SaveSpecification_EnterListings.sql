@@ -187,6 +187,7 @@ BEGIN
 				,[DateCreated]
 				,[IdAppuserContext]
 				,[AddrStateAbbr]
+				,[IsFeed]
 				)
 			SELECT @IdAccountGroup
 				,@IdAccount
@@ -230,6 +231,7 @@ BEGIN
 				,ISNULL(@DateCreated, '')
 				,@IdAppUserContext
 				,ISNULL(@AddrStateAbbr, '')
+				,0
 
 			INSERT INTO EnterListings_LocationIdRegion (
 				IdListing
@@ -416,7 +418,7 @@ BEGIN
 					WHEN (@SoldDate = '1900-01-01 00:00:00.000')
 						OR ISNULL(@SoldDate, '') = ''
 						THEN NULL
-					ELSE SoldDate
+					ELSE @SoldDate
 					END
 				,[Bedroom] = ISNULL(@Bedroom, Bedroom)
 				,[BathsFull] = ISNULL(@BathsFull, BathsFull)
