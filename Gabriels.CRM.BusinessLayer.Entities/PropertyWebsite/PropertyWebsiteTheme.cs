@@ -6,5 +6,6 @@
 		public string ThemeName { get; set; }
 		public string PreviewURL { get; set; }
 		public string PreviewThumbnail { get; set; }
+		public string PrimaryColor { get; set; }
 	}
 }
