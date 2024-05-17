@@ -21,5 +21,9 @@ namespace Gabriels.CRM.BusinessLayer.Users
 		Task<bool> CheckAppUserIsActive(int idAppUser);
 
 		Task<bool> MarkPrimaryEmailAsVerified(int idAppUserContext);
-	}
+
+		Task<bool> IsDisplayFeedbackModelByProductAsync(int idProduct);
+
+        Task<bool> SaveFeedbackAsync(int idProduct, int rating, string comment, string idListing);
+    }
 }

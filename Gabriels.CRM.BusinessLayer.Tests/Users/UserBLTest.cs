@@ -98,5 +98,31 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Users
 			//Assert
 			Assert.IsTrue(result);
 		}
-	}
+
+        [Test]
+        public async Task Test_IsDisplayFeedbackModelByProductAsync()
+        {
+            _userDAL.Setup(dal => dal.IsDisplayFeedbackModelByProductAsync(It.IsAny<int>(), It.IsAny<int>()))
+                .Returns(Task.FromResult(true));
+
+            //Act
+            var result = await _userBL.IsDisplayFeedbackModelByProductAsync(It.IsAny<int>());
+
+            //Assert
+            Assert.IsTrue(result);
+        }
+
+        [Test]
+        public async Task Test_SaveFeedbackAsync()
+        {
+            _userDAL.Setup(dal => dal.SaveFeedbackAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>()))
+                .Returns(Task.FromResult(1));
+
+            //Act
+            var result = await _userBL.SaveFeedbackAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>());
+
+            //Assert
+            Assert.IsTrue(result);
+        }
+    }
 }
