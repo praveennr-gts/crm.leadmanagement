@@ -35,6 +35,14 @@ BEGIN
 				THEN a.[PreviewThumbnail]
 			ELSE b.PreviewThumbnail
 			END AS [PreviewThumbnail]
+		,CASE 
+			WHEN (
+					ISNULL(b.PrimaryColor, '') = ''
+					OR b.PrimaryColor IS NULL
+					)
+				THEN a.[PrimaryColor]
+			ELSE b.PrimaryColor
+			END AS [PrimaryColor]
 	FROM PropertyWebsite_Themes a
 	LEFT JOIN Configuration_PropertyWebsites_Themes b ON a.ThemeId = b.IdPropertyWebsiteTheme
 	WHERE IdWebsite = @IdWebsite

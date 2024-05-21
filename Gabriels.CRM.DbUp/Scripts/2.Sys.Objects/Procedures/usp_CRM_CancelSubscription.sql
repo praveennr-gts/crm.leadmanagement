@@ -125,6 +125,7 @@ BEGIN
 			,RedirectURL
 			,DateAddedInitialDedicatedDomain
 			,DateDeleted
+			,PrimaryColor
 			)
 		SELECT A.IdPropertyWebsite
 			,A.IdListing
@@ -143,6 +144,7 @@ BEGIN
 			,A.RedirectURL
 			,A.DateAddedInitialDedicatedDomain
 			,GETDATE()
+			,A.PrimaryColor
 		FROM Listing_PropertyWebsite A
 		WHERE IdListing = @IdListing
 
@@ -163,6 +165,7 @@ BEGIN
 			,StripeSessionId
 			,IdWebsite
 			,SubscriptionId
+			,PrimaryColor
 			)
 		SELECT IdRequest
 			,IdPropertyWebsite
@@ -180,6 +183,7 @@ BEGIN
 			,StripeSessionId
 			,IdWebsite
 			,SubscriptionId
+			,PrimaryColor
 		FROM PropertyWebsiteRequest
 		WHERE IdListing = @IdListing
 

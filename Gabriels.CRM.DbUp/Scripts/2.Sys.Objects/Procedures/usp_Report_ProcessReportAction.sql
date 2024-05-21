@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Report_ProcessReportAction] @Action VARCHAR(500)
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_Report_ProcessReportAction] @Action VARCHAR(500)
 	,@IdObject VARCHAR(500)
 AS
 BEGIN
@@ -83,6 +86,7 @@ BEGIN
 			,@IdTemplate INT
 			,@ListingAddress VARCHAR(500)
 			,@RequestType INT = 1
+			,@PrimaryColor VARCHAR(200)
 
 		SELECT @IdPropertyWebsite = PARSENAME(@IdObject, 2)
 
@@ -92,12 +96,14 @@ BEGIN
 			,@DomainName = B.DomainName
 			,@IdTemplate = B.IdTemplate
 			,@ListingAddress = B.ListingAddress
+			,@PrimaryColor = B.PrimaryColor
 		FROM Listing_PropertyWebsite A WITH (NOLOCK)
 		INNER JOIN (
 			SELECT IdPropertyWebsite
 				,DomainName
 				,IdTemplate
 				,ListingAddress
+				,PrimaryColor
 				,ROW_NUMBER() OVER (
 					PARTITION BY IdPropertyWebsite ORDER BY IdRequest DESC
 					) AS RowNo
@@ -112,6 +118,7 @@ BEGIN
 			,@IdTemplate = @IdTemplate
 			,@ListingAddress = @ListingAddress
 			,@RequestType = 3
+			,@PrimaryColor = @PrimaryColor
 
 		UPDATE Listing_PropertyWebsite
 		SET ProcessStatus = 0

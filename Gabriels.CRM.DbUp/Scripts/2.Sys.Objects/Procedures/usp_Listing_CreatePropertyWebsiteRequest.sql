@@ -14,6 +14,7 @@ ALTER PROCEDURE [dbo].[usp_Listing_CreatePropertyWebsiteRequest] @IdListing VARC
 	,@ListingAddress VARCHAR(500)
 	,@RequestType INT = 1
 	,@SubscriptionId VARCHAR(100) = ''
+	,@PrimaryColor VARCHAR(200) = NULL
 AS
 BEGIN
 	DECLARE @IdPropertyWebsite INT
@@ -126,6 +127,7 @@ BEGIN
 					,InitialDedicatedDomain
 					,DateAddedInitialDedicatedDomain
 					,IdWebsite
+					,PrimaryColor
 					)
 				VALUES (
 					CASE 
@@ -150,6 +152,7 @@ BEGIN
 						ELSE NULL
 						END
 					,@UserClientIdWebsite
+					,@PrimaryColor
 					)
 
 				SET @IdPropertyWebsite = SCOPE_IDENTITY()
@@ -217,6 +220,7 @@ BEGIN
 				,ListingAddress
 				,SubscriptionId
 				,IdWebsite
+				,PrimaryColor
 				)
 			SELECT @IdPropertyWebsite
 				,CASE 
@@ -252,6 +256,7 @@ BEGIN
 				,@ListingAddress
 				,ISNULL(@SubscriptionId, '')
 				,@UserClientIdWebsite
+				,@PrimaryColor
 
 			COMMIT TRAN
 		END TRY
