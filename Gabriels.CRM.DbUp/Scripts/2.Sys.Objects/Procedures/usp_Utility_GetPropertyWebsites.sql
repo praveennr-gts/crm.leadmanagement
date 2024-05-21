@@ -7,9 +7,7 @@ GO
 CREATE
 	OR
 
-ALTER
-
- PROCEDURE [dbo].[usp_Utility_GetPropertyWebsites] @IdWebsite INT
+ALTER PROCEDURE [dbo].[usp_Utility_GetPropertyWebsites] @IdWebsite INT
 	,@LastRunTime DATETIME = NULL
 AS
 BEGIN
@@ -35,6 +33,8 @@ BEGIN
 		,RedirectURL
 		,DateAddedInitialDedicatedDomain
 		,LogDate
+		,IdWebsite
+		,PrimaryColor
 		)
 	SELECT DISTINCT IdPropertyWebsite
 		,IdListing
@@ -53,6 +53,8 @@ BEGIN
 		,RedirectURL
 		,DateAddedInitialDedicatedDomain
 		,@LogDate
+		,a.IdWebsite
+		,a.PrimaryColor
 	FROM Listing_PropertyWebsite a
 	INNER JOIN Cache_ParentAccounts b  
 	ON a.IdWebsite= b.ClientIdWebSite
@@ -77,6 +79,8 @@ BEGIN
 			,0 AS IsDeleted
 			,AC.IdAppUserContext
 			,a.IdPropertyWebsite
+			,a.IdWebsite
+			,ISNULL(a.PrimaryColor,'') AS PrimaryColor
 		FROM Listing_PropertyWebsite a
 		INNER JOIN Cache_ParentAccounts b
 		ON a.IdWebsite = b.ClientIdWebSite
@@ -114,6 +118,8 @@ BEGIN
 			,1 AS IsDeleted
 			,AC.IdAppUserContext
 			,a.IdPropertyWebsite
+			,a.IdWebsite
+			,ISNULL(a.PrimaryColor,'') AS PrimaryColor
 		FROM Expired_Listing_PropertyWebsite a
 		INNER JOIN (
 			SELECT IdPropertyWebsite
@@ -140,5 +146,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_Utility_GetPropertyWebsites]
+	ON [dbo].usp_Utility_GetPropertyWebsites
 	TO [crm]

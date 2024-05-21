@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetExpiredPropertyWebsites] @IdWebsite INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_Utility_GetExpiredPropertyWebsites] @IdWebsite INT
 AS
 BEGIN
 	SELECT DISTINCT IdPropertyWebsite
@@ -23,6 +26,7 @@ BEGIN
 		,RenewedDate
 		,RedirectURL
 		,DateAddedInitialDedicatedDomain
+		,PrimaryColor
 	FROM Listing_PropertyWebsite a
 	INNER JOIN Cache_ParentAccounts b
 	on LEFT(IdListing, charindex('-', idlisting) - 1)  = b.ClientIdWebSite
