@@ -101,6 +101,7 @@ namespace LeadManagement.ajax
 		private const string CloseDataLinkModal = "CloseDataLinkModal";
 		private const string ResendVerificationEmail = "ResendVerificationEmail";
 		private const string IsDataLinkCompleted = "IsDataLinkCompleted";
+
 		private const string GetAgentWebsiteDomainName = "GetAgentWebsiteDomainName";
 		private const string SetAgentWebsiteDomainName = "SetAgentWebsiteDomainName";
 		private const string GetAgentWebsiteDomainStatusCheck = "GetAgentWebsiteDomainStatusCheck";

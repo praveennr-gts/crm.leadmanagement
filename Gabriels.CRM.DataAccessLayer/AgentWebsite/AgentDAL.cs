@@ -25,29 +25,39 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 		{
 		}
 
-		public async Task<DomainInfo> GetDomainNameAsync(int idAppUser)
+		public async Task<DomainInfo> GetDomainNameAsync(int idAppUser, bool isAgent = true)
 		{
-			return await QueryFirstOrDefaultAsync<DomainInfo>("usp_CRM_AgentWebsite_GetDomain", new
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsite_GetDomain"
+				: "usp_CRM_BrokerWebsite_GetDomain";
+			return await QueryFirstOrDefaultAsync<DomainInfo>(storedProcedure, new
 			{
 				IdAppUser = idAppUser
 			});
 		}
 
-		public async Task<int> SetDomainNameAsync(int idAppUser, string domainName, string subscriptionId, bool sslCertificateEnabled, bool isOwnDomain)
+		public async Task<int> SetDomainNameAsync(int idAppUser, string domainName, string subscriptionId,
+			bool sslCertificateEnabled, bool isOwnDomain, bool isAgent = true)
 		{
-			return await ExecuteAsync("usp_CRM_AgentWebsite_SaveDomain", new
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsite_SaveDomain"
+				: "usp_CRM_BrokerWebsite_SaveDomain";
+			return await ExecuteAsync(storedProcedure, new
 			{
 				IdAppUser = idAppUser,
 				DomainName = domainName,
 				SSLCertificate = sslCertificateEnabled,
 				IsYourDomain = isOwnDomain,
-                SubscriptionId = subscriptionId
+				SubscriptionId = subscriptionId
 			});
 		}
 
-		public async Task<bool> GetAgentWebsiteDomainStatusCheck(int idAppUser)
+		public async Task<bool> GetAgentWebsiteDomainStatusCheck(int idAppUser, bool isAgent = true)
 		{
-			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_AgentWebsite_GetDomainStatusCheck", new
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsite_GetDomainStatusCheck"
+				: "usp_CRM_BrokerWebsite_GetDomainStatusCheck";
+			return await QueryFirstOrDefaultAsync<bool>(storedProcedure, new
 			{
 				IdAppUser = idAppUser
 			});
