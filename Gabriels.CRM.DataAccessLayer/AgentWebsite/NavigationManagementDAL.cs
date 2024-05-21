@@ -135,55 +135,82 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 
 
-		public async Task<IEnumerable<CustomPageInfo>> GetCustomPageAsync(int idAppUser, int? pageId)
+		public async Task<IEnumerable<CustomPageInfo>> GetCustomPageAsync(
+			int idAppUser, int? pageId, bool isAgent = true)
 		{
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsiteNavigation_GetCustomPages"
+				: "usp_CRM_BrokerWebsiteNavigation_GetCustomPages";
 			if (pageId.HasValue)
 			{
-				return await QueryAsync<CustomPageInfo>("usp_CRM_AgentWebsiteNavigation_GetCustomPages", new
+				return await QueryAsync<CustomPageInfo>(storedProcedure, new
 				{
 					IdAppUser = idAppUser,
 					PageId = pageId
 				});
 			}
 
-			return await QueryAsync<CustomPageInfo>("usp_CRM_AgentWebsiteNavigation_GetCustomPages", new
+			return await QueryAsync<CustomPageInfo>(storedProcedure, new
 			{
 				IdAppUser = idAppUser
 			});
 		}
 
-		public async Task<int> SaveCustomPageAsync(int idAppUser, CustomPageInfo customPageInfo)
+		public async Task<int> SaveCustomPageAsync(int idAppUser, CustomPageInfo customPageInfo, bool isAgent = true)
 			=> customPageInfo == null
 				? -1
 				: await SaveAllCustomPagesAsync(idAppUser, new List<CustomPageInfo> { customPageInfo });
 
-		public async Task<int> SaveAllCustomPagesAsync(int idAppUser, List<CustomPageInfo> customPagesInfo)
-			=> await ExecuteAsync("usp_CRM_AgentWebsiteContent_SaveCustomPages", new
+		public async Task<int> SaveAllCustomPagesAsync(
+			int idAppUser, List<CustomPageInfo> customPagesInfo, bool isAgent = true)
+		{
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsiteContent_SaveCustomPages"
+				: "usp_CRM_BrokerWebsiteContent_SaveCustomPages";
+			return await ExecuteAsync(storedProcedure, new
 			{
 				IdAppUser = idAppUser,
 				CustomPages = (customPagesInfo).AsTableValuedParameter(
 					TVPType.CustomPage, TVPColumnDefinition.CustomPageType)
 			});
+		}
 
-		public async Task<int> RemoveCustomPageAsync(int idAppUser, int pageId)
-			=> await ExecuteAsync("usp_CRM_AgentWebsiteContent_RemoveCustomPage", new
+		public async Task<int> RemoveCustomPageAsync(int idAppUser, int pageId, bool isAgent = true)
+		{
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsiteContent_RemoveCustomPage"
+				: "usp_CRM_BrokerWebsiteContent_RemoveCustomPage";
+			return await ExecuteAsync(storedProcedure, new
 			{
 				IdAppUser = idAppUser,
 				PageId = pageId
 			});
+		}
 
 
-		public async Task<IEnumerable<VendorPageInfo>> GetVendorPagesAsync(int idAppUser, int? idSource = null)
-			=> await QueryAsync<VendorPageInfo>("usp_CRM_AgentWebsiteContent_GetCustomPagesLibrary", new
+		public async Task<IEnumerable<VendorPageInfo>> GetVendorPagesAsync(
+			int idAppUser, int? idSource = null, bool isAgent = true)
+		{
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsiteContent_GetCustomPagesLibrary"
+				: "usp_CRM_BrokerWebsiteContent_GetCustomPagesLibrary";
+			return await QueryAsync<VendorPageInfo>(storedProcedure, new
 			{
 				IdAppUser = idAppUser,
 				IdSource = idSource
 			});
+		}
 
-		public async Task<IEnumerable<VendorPageSourceInfo>> GetLibrarySourcesAsync(int idAppUser)
-			=> await QueryAsync<VendorPageSourceInfo>("usp_CRM_AgentWebsiteContent_GetCustomPagesLibrary_Source  ", new
-			{
-				IdAppUser = idAppUser
-			});
+		public async Task<IEnumerable<VendorPageSourceInfo>> GetLibrarySourcesAsync(int idAppUser, bool isAgent = true)
+		{
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsiteContent_GetCustomPagesLibrary_Source  "
+				: "usp_CRM_BrokerWebsiteContent_GetCustomPagesLibrary_Source";
+			return await QueryAsync<VendorPageSourceInfo>(storedProcedure,
+				new
+				{
+					IdAppUser = idAppUser
+				});
+		}
 	}
 }
