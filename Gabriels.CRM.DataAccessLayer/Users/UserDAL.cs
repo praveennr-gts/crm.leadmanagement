@@ -67,5 +67,26 @@ namespace Gabriels.CRM.DataAccessLayer.Users
 				IdAppUserContext = idAppUserContext
 			});
 		}
-	}
+
+        public async Task<bool> IsDisplayFeedbackModelByProductAsync(int idAppUser, int idProduct)
+        {
+            return await QueryFirstOrDefaultAsync<bool>("usp_CRM_IsDisplayFeedbackModelByProduct", new
+            {
+                IdAppUser = idAppUser,
+                IdProduct = idProduct
+            });
+        }
+
+        public async Task<int> SaveFeedbackAsync(int idAppUser, int idProduct, int rating, string comment, string idListing)
+        {
+            return await ExecuteAsync("usp_CRM_SaveUserFeedback", new
+            {
+                IdAppUser = idAppUser,				
+                IdProduct = idProduct,
+                Rating = rating,
+                Comment = comment,
+                IdListing = idListing
+            });
+        }
+    }
 }
