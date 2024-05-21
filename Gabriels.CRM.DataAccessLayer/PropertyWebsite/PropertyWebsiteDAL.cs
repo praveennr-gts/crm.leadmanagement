@@ -29,7 +29,7 @@ namespace Gabriels.CRM.DataAccessLayer.PropertyWebsite
 
 		public async Task<PropertyWebsiteDataInfo> CreatePropertyWebsiteRequestAsync(
 			PropertyWebsiteRequestType requestType, int idAppUser, string idListing, string listingAddress,
-			string domainName, int idTemplate, string subscriptionId)
+			string domainName, int idTemplate, string primaryColor, string subscriptionId)
 			=> await QueryFirstOrDefaultAsync<PropertyWebsiteDataInfo>("usp_Listing_CreatePropertyWebsiteRequest", new
 			{
 				RequestType = (int)requestType,
@@ -38,7 +38,8 @@ namespace Gabriels.CRM.DataAccessLayer.PropertyWebsite
 				ListingAddress = listingAddress,
 				DomainName = domainName,
 				IdTemplate = idTemplate,
-				SubscriptionId = subscriptionId
+				SubscriptionId = subscriptionId,
+				PrimaryColor = primaryColor
 			});
 
 		public async Task<PropertyWebsiteDataInfo> ExtendPropertyWebsiteExpirationDateAsync(int idAppUserContext,
