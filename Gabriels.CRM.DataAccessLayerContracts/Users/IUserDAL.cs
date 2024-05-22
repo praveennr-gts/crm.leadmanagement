@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Users
 {
-	[Intercept(InterceptorService.Security)]
+    [Intercept(InterceptorService.Security)]
 	public interface IUserDAL
 	{
 		Task<IEnumerable<PaymentInfo>> GetAppUserRecurringPaymentsAsync(int idAppUser);
@@ -21,5 +21,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Users
 		Task<int> CheckAppUserIsActive(int idAppUser);
 
 		Task<int> MarkPrimaryEmailAsVerified(int idAppUserContext);
-	}
+
+		Task<bool> IsDisplayFeedbackModelByProductAsync(int idAppUser, int idProduct);
+
+        Task<int> SaveFeedbackAsync(int idAppUser, int idProduct, int rating, string comment, string idListing);
+    }
 }

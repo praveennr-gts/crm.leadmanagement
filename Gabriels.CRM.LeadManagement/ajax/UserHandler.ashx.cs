@@ -105,7 +105,10 @@ namespace LeadManagement.ajax
 		private const string SetAgentWebsiteDomainName = "SetAgentWebsiteDomainName";
 		private const string GetAgentWebsiteDomainStatusCheck = "GetAgentWebsiteDomainStatusCheck";
 
-		public IAccountBL AccountBL { get; set; }
+        private const string IsDisplayFeedbackModelByProduct = "IsDisplayFeedbackModelByProduct";        
+        private const string SaveFeedback = "SaveFeedback";
+
+        public IAccountBL AccountBL { get; set; }
 		public IAdminToolSSOBL AdminToolSingleSignOnBl { get; set; }
 		public IWelcomeCardsBL WelcomeCardsBL { get; set; }
 		public IContactsBL ContactsBL { get; set; }
@@ -1334,9 +1337,36 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				#endregion
+                #endregion
 
-				default:
+                #region Feedback
+
+				case IsDisplayFeedbackModelByProduct:
+                {
+                    return new ProcessActionResult
+                    {
+						Status = true,
+                        Data = await UserBL.IsDisplayFeedbackModelByProductAsync(
+                            ActionParameters.GetInt("IdProduct"))
+                    };
+                }
+
+				case SaveFeedback:
+				{
+					return new ProcessActionResult
+					{
+						Status = await UserBL.SaveFeedbackAsync(                            
+                            ActionParameters.GetInt("IdProduct"),
+							ActionParameters.GetInt("Rating"),
+                            ActionParameters.GetString("Comment"),
+                            ActionParameters.GetString("IdListing")
+                        )
+					};
+				}
+
+                #endregion
+
+                default:
 				{
 					throw new Exception($"Action implementation is missing for {action}.");
 				}

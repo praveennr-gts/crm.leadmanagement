@@ -58,5 +58,17 @@ namespace Gabriels.CRM.BusinessLayer.Users
 		{
 			return await _userDAL.MarkPrimaryEmailAsVerified(idAppUserContext) > 0;
 		}
-	}
+
+        public async Task<bool> IsDisplayFeedbackModelByProductAsync(int idProduct)
+        {
+            var user = _applicationUserProvider.GetApplicationUser();
+            return await _userDAL.IsDisplayFeedbackModelByProductAsync(user.IdAppUser, idProduct);
+        }
+
+        public async Task<bool> SaveFeedbackAsync(int idProduct, int rating, string comment, string idListing)
+        {
+            var user = _applicationUserProvider.GetApplicationUser();
+            return await _userDAL.SaveFeedbackAsync(user.IdAppUser, idProduct, rating, comment, idListing) > 0;
+        }
+    }
 }
