@@ -27,31 +27,51 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 		{
 		}
 
-		public async Task<IEnumerable<SlideInfo>> GetSlidesAsync(int idAppUser, string type)
-			=> await QueryAsync<SlideInfo>("usp_CRM_AgentWebsiteMediaCarousel_GetSlides", new
+		public async Task<IEnumerable<SlideInfo>> GetSlidesAsync(int idAppUser, string type, bool isAgent = true)
+		{
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsiteMediaCarousel_GetSlides"
+				: "usp_CRM_BrokerWebsiteMediaCarousel_GetSlides";
+			return await QueryAsync<SlideInfo>(storedProcedure, new
 			{
 				IdAppUser = idAppUser,
 				Type = !string.IsNullOrWhiteSpace(type) ? type : null
 			});
+		}
 
-		public async Task<int> SlidesActivationAllAsync(int idAppUser, bool activate)
-			=> await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SlidesActivation", new
+		public async Task<int> SlidesActivationAllAsync(int idAppUser, bool activate, bool isAgent = true)
+		{
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsiteMediaCarousel_SlidesActivation"
+				: "usp_CRM_BrokerWebsiteMediaCarousel_SlidesActivation";
+			return await ExecuteAsync(storedProcedure, new
 			{
 				IdAppUser = idAppUser,
 				Activate = activate,
 				All = true
 			});
+		}
 
-		public async Task<int> SlidesActivationByIdAsync(int idAppUser, bool activate, int id)
-			=> await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SlidesActivation", new
+		public async Task<int> SlidesActivationByIdAsync(int idAppUser, bool activate, int id, bool isAgent = true)
+		{
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsiteMediaCarousel_SlidesActivation"
+				: "usp_CRM_BrokerWebsiteMediaCarousel_SlidesActivation";
+			return await ExecuteAsync(storedProcedure, new
 			{
 				IdAppUser = idAppUser,
 				Activate = activate,
 				IdSlide = id
 			});
+		}
 
-		public async Task<int> SlidesActivationByTabAsync(int idAppUser, bool activate, bool listings, bool neighborhoods, bool custom)
-			=> await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SlidesActivation", new
+		public async Task<int> SlidesActivationByTabAsync(int idAppUser, bool activate, bool listings,
+			bool neighborhoods, bool custom, bool isAgent = true)
+		{
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsiteMediaCarousel_SlidesActivation"
+				: "usp_CRM_BrokerWebsiteMediaCarousel_SlidesActivation";
+			return await ExecuteAsync(storedProcedure, new
 			{
 				IdAppUser = idAppUser,
 				Activate = activate,
@@ -59,9 +79,15 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				Neighborhoods = neighborhoods,
 				Custom = custom
 			});
+		}
 
-		public async Task<int> SetDisplayOptionAsync(int idAppUser, DisplayOptionInfo displayOptionInfo)
-			=> await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SetDisplayOption", new
+		public async Task<int> SetDisplayOptionAsync(
+			int idAppUser, DisplayOptionInfo displayOptionInfo, bool isAgent = true)
+		{
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsiteMediaCarousel_SetDisplayOption"
+				: "usp_CRM_BrokerWebsiteMediaCarousel_SetDisplayOption";
+			return await ExecuteAsync(storedProcedure, new
 			{
 				IdAppUser = idAppUser,
 				displayOptionInfo.ActiveMedia,
@@ -72,29 +98,51 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				displayOptionInfo.AutoUpdateListings,
 				displayOptionInfo.UseMediaInRandomOrder,
 			});
+		}
 
-		public async Task<DisplayOptionInfo> GetDisplayOptionAsync(int idAppUser)
-			=> await QueryFirstOrDefaultAsync<DisplayOptionInfo>("usp_CRM_AgentWebsiteMediaCarousel_GetDisplayOption", new
+		public async Task<DisplayOptionInfo> GetDisplayOptionAsync(int idAppUser, bool isAgent = true)
+		{
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsiteMediaCarousel_GetDisplayOption"
+				: "usp_CRM_BrokerWebsiteMediaCarousel_GetDisplayOption";
+			return await QueryFirstOrDefaultAsync<DisplayOptionInfo>(storedProcedure, new
 			{
 				IdAppUser = idAppUser
 			});
+		}
 
-		public async Task<int> DeleteSlideAsync(int idAppUser, int idSlide)
-			=> await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_DeleteSlide", new
+		public async Task<int> DeleteSlideAsync(int idAppUser, int idSlide, bool isAgent = true)
+		{
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsiteMediaCarousel_DeleteSlide"
+				: "usp_CRM_BrokerWebsiteMediaCarousel_DeleteSlide";
+			return await ExecuteAsync(storedProcedure, new
 			{
 				IdAppUser = idAppUser,
 				IdSlide = idSlide
 			});
+		}
 
-		public async Task<IEnumerable<SlideInfo>> GetListingSlideSettingsAsync(int idAppUser, string idListing)
-			=> await QueryAsync<SlideInfo>("usp_CRM_AgentWebsiteMediaCarousel_GetListingSlideSettings", new
+		public async Task<IEnumerable<SlideInfo>> GetListingSlideSettingsAsync(
+			int idAppUser, string idListing, bool isAgent = true)
+		{
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsiteMediaCarousel_GetListingSlideSettings"
+				: "usp_CRM_BrokerWebsiteMediaCarousel_GetListingSlideSettings";
+			return await QueryAsync<SlideInfo>(storedProcedure, new
 			{
 				IdAppUser = idAppUser,
 				IdListing = idListing
 			});
+		}
 
-		public async Task<IEnumerable<int>> SetSlideSettingsAsync(int idAppUser, SlideInfo slideInfo)
-			=> await QueryAsync<int>("usp_CRM_AgentWebsiteMediaCarousel_SetSlideSettings", new
+		public async Task<IEnumerable<int>> SetSlideSettingsAsync(
+			int idAppUser, SlideInfo slideInfo, bool isAgent = true)
+		{
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsiteMediaCarousel_SetSlideSettings"
+				: "usp_CRM_BrokerWebsiteMediaCarousel_SetSlideSettings";
+			return await QueryAsync<int>(storedProcedure, new
 			{
 				IdAppUser = idAppUser,
 				slideInfo.IdSlide,
@@ -105,12 +153,18 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				slideInfo.ImageUrl,
 				slideInfo.VideoUrl,
 				slideInfo.Type,
-				slideInfo.OrderNo, 
+				slideInfo.OrderNo,
 				slideInfo.Location
 			});
+		}
 
-		public async Task<int> SetImageSlideSettingsAsync(int idAppUser, int? idSlide, string title, string clickThroughLink, string imageUrl, int orderNo) 
-			=> await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SetImageSlideSettings", new
+		public async Task<int> SetImageSlideSettingsAsync(int idAppUser, int? idSlide, string title,
+			string clickThroughLink, string imageUrl, int orderNo, bool isAgent = true)
+		{
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsiteMediaCarousel_SetImageSlideSettings"
+				: "usp_CRM_BrokerWebsiteMediaCarousel_SetImageSlideSettings";
+			return await ExecuteAsync(storedProcedure, new
 			{
 				IdAppUser = idAppUser,
 				IdSlide = idSlide,
@@ -119,9 +173,15 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				ImageUrl = imageUrl,
 				OrderNo = orderNo
 			});
+		}
 
-		public async Task<int> SetVideoSlideSettingsAsync(int idAppUser, int? idSlide, string title, string clickThroughLink, string imageUrl, string videoUrl, int orderNo) 
-			=> await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SetVideoSlideSettings", new
+		public async Task<int> SetVideoSlideSettingsAsync(int idAppUser, int? idSlide, string title,
+			string clickThroughLink, string imageUrl, string videoUrl, int orderNo, bool isAgent = true)
+		{
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsiteMediaCarousel_SetVideoSlideSettings"
+				: "usp_CRM_BrokerWebsiteMediaCarousel_SetVideoSlideSettings";
+			return await ExecuteAsync(storedProcedure, new
 			{
 				IdAppUser = idAppUser,
 				IdSlide = idSlide,
@@ -131,26 +191,43 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				VideoUrl = videoUrl,
 				OrderNo = orderNo
 			});
+		}
 
-		public async Task<int> SaveSlidesAsync(int idAppUser, IEnumerable<SlideInfo> slidesInfo)
-			=> await ExecuteAsync("usp_CRM_AgentWebsiteMediaCarousel_SaveSlides", new
+		public async Task<int> SaveSlidesAsync(int idAppUser, IEnumerable<SlideInfo> slidesInfo, bool isAgent = true)
+		{
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsiteMediaCarousel_SaveSlides"
+				: "usp_CRM_BrokerWebsiteMediaCarousel_SaveSlides";
+			return await ExecuteAsync(storedProcedure, new
 			{
 				IdAppUser = idAppUser,
 				Slides = (slidesInfo ?? new List<SlideInfo>()).AsTableValuedParameter(
 					TVPType.Slide, TVPColumnDefinition.Slide)
 			});
+		}
 
-		public async Task<IEnumerable<LocationInfo>> GetVideoLocationsAsync(int idAppUser)
-			=> await QueryAsync<LocationInfo>("usp_CRM_AgentWebsiteMediaCarousel_GetVideoLocations", new
+		public async Task<IEnumerable<LocationInfo>> GetVideoLocationsAsync(int idAppUser, bool isAgent = true)
+		{
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsiteMediaCarousel_GetVideoLocations"
+				: "usp_CRM_BrokerWebsiteMediaCarousel_GetVideoLocations";
+			return await QueryAsync<LocationInfo>(storedProcedure, new
 			{
 				IdAppUser = idAppUser
 			});
+		}
 
-		public async Task<IEnumerable<SlideInfo>> GetVideosByLocationAsync(int idAppUser, int idRegion)
-			=> await QueryAsync<SlideInfo>("usp_CRM_AgentWebsiteMediaCarousel_GetVideoByLocation", new
+		public async Task<IEnumerable<SlideInfo>> GetVideosByLocationAsync(
+			int idAppUser, int idRegion, bool isAgent = true)
+		{
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsiteMediaCarousel_GetVideoByLocation"
+				: "usp_CRM_BrokerWebsiteMediaCarousel_GetVideoByLocation";
+			return await QueryAsync<SlideInfo>(storedProcedure, new
 			{
 				IdAppUser = idAppUser,
 				IdRegion = idRegion
 			});
+		}
 	}
 }

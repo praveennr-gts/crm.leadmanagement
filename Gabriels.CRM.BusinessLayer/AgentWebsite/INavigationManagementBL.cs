@@ -33,17 +33,17 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		Task<bool> RemovePressAsync(int idAppUser, int pressId);
 
 
-		Task<IEnumerable<CustomPage>> GetCustomPageAsync(int idAppUser, int? pageId);
+		Task<IEnumerable<CustomPage>> GetCustomPageAsync(int idAppUser, int? pageId, bool isAgent = true);
 
-		Task<bool> SaveCustomPageAsync(int idAppUser, CustomPage customPage);
+		Task<bool> SaveCustomPageAsync(int idAppUser, CustomPage customPage, bool isAgent = true);
 
-		Task<bool> SaveAllCustomPagesAsync(int idAppUser, List<CustomPage> customPages);
+		Task<bool> SaveAllCustomPagesAsync(int idAppUser, List<CustomPage> customPages, bool isAgent = true);
 
-		Task<bool> RemoveCustomPageAsync(int idAppUser, int pageId);
+		Task<bool> RemoveCustomPageAsync(int idAppUser, int pageId, bool isAgent = true);
 
 
-		Task<IEnumerable<VendorPage>> GetVendorPagesAsync(int idAppUser, int? idSource = null);
+		Task<IEnumerable<VendorPage>> GetVendorPagesAsync(int idAppUser, int? idSource = null, bool isAgent = true);
 
-		Task<IEnumerable<VendorPageSource>> GetLibrarySourcesAsync(int idAppUser);
+		Task<IEnumerable<VendorPageSource>> GetLibrarySourcesAsync(int idAppUser, bool isAgent = true);
 	}
 }

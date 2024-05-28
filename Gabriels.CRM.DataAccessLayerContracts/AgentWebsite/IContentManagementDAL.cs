@@ -6,27 +6,28 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 {
 	public interface IContentManagementDAL
 	{
-		Task<IEnumerable<SectionInfo>> GetContentSectionsAsync(int idAppUser);
+		Task<IEnumerable<SectionInfo>> GetContentSectionsAsync(int idAppUser, bool isAgent = true);
 
-		Task<int> SetContentSectionsAsync(int idAppUser, List<SectionInfo> sectionInfos);
+		Task<int> SetContentSectionsAsync(int idAppUser, List<SectionInfo> sectionInfos, bool isAgent = true);
 
-		Task<int> SetContentSectionStatusAsync(int idAppUser, int idSection, bool active);
-		
-
-		Task<IEnumerable<TileInfo>> GetContentCustomTilesAsync(int idAppUser);
-
-		Task<int> SetContentCustomTilesAsync(int idAppUser, List<TileInfo> tilesInfo);
+		Task<int> SetContentSectionStatusAsync(int idAppUser, int idSection, bool active, bool isAgent = true);
 
 
-		Task<IEnumerable<WidgetInfo>> GetContentPropertyWidgetsAsync(int idAppUser);
+		Task<IEnumerable<TileInfo>> GetContentCustomTilesAsync(int idAppUser, bool isAgent = true);
 
-		Task<int> SetContentPropertyWidgets(int idAppUser, List<WidgetInfo> widgetsInfo);
+		Task<int> SetContentCustomTilesAsync(int idAppUser, List<TileInfo> tilesInfo, bool isAgent = true);
 
 
-		Task<IEnumerable<CustomContentInfo>> GetCustomContentAsync(int idAppUser, int? contentId);
+		Task<IEnumerable<WidgetInfo>> GetContentPropertyWidgetsAsync(int idAppUser, bool isAgent = true);
 
-		Task<int> SaveCustomContentAsync(int idAppUser, List<CustomContentInfo> customContentInfos);
+		Task<int> SetContentPropertyWidgets(int idAppUser, List<WidgetInfo> widgetsInfo, bool isAgent = true);
 
-		Task<int> SaveCustomContentStatusAsync(int idAppUser, CustomContentInfo customContentInfo);
+
+		Task<IEnumerable<CustomContentInfo>> GetCustomContentAsync(int idAppUser, int? contentId, bool isAgent = true);
+
+		Task<int> SaveCustomContentAsync(
+			int idAppUser, List<CustomContentInfo> customContentInfos, bool isAgent = true);
+
+		Task<int> SaveCustomContentStatusAsync(int idAppUser, CustomContentInfo customContentInfo, bool isAgent = true);
 	}
 }
