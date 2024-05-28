@@ -42,7 +42,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			{
 				case GetContentSections:
 				{
-					var response = (await ContentManagementBL.GetContentSectionsAsync(user.IdAppUser)).ToList();
+					var response = (await ContentManagementBL.GetContentSectionsAsync(
+						user.IdAppUser, !user.IsBroker)).ToList();
 					return new ProcessActionResult
 					{
 						Status = response.Any(),
@@ -58,7 +59,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var sections = (List<Section>)LeadManagementHelper.Deserialize(
 						ActionParameters.GetString("Sections", "[]"), typeof(List<Section>)) ?? new List<Section>();
 
-					var response = await ContentManagementBL.SetContentSectionsAsync(user.IdAppUser, sections);
+					var response = await ContentManagementBL.SetContentSectionsAsync(
+						user.IdAppUser, sections, !user.IsBroker);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -74,7 +76,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var id = ActionParameters.GetInt("id");
 					var active = ActionParameters.GetBool("active");
 
-					var response = await ContentManagementBL.SetContentSectionStatusAsync(user.IdAppUser, id, active);
+					var response = await ContentManagementBL.SetContentSectionStatusAsync(
+						user.IdAppUser, id, active, !user.IsBroker);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -97,7 +100,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 */
 				case GetContentCustomTiles:
 				{
-					var response = (await ContentManagementBL.GetContentCustomTilesAsync(user.IdAppUser)).ToList();
+					var response = (await ContentManagementBL.GetContentCustomTilesAsync(
+						user.IdAppUser, !user.IsBroker)).ToList();
 					return new ProcessActionResult
 					{
 						Status = response.Any(),
@@ -129,7 +133,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var tiles = (List<Tile>)LeadManagementHelper.Deserialize(
 						ActionParameters.GetString("Tiles", "[]"), typeof(List<Tile>)) ?? new List<Tile>();
 
-					var response = await ContentManagementBL.SetContentCustomTilesAsync(user.IdAppUser, tiles);
+					var response = await ContentManagementBL.SetContentCustomTilesAsync(
+						user.IdAppUser, tiles, !user.IsBroker);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -151,7 +156,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var id = ActionParameters.GetInt("id");
 					var index = ActionParameters.GetInt("index");
 
-					var response = await ContentManagementBL.ReorderTilesAsync(user.IdAppUser, id, index);
+					var response = await ContentManagementBL.ReorderTilesAsync(
+						user.IdAppUser, id, index, !user.IsBroker);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -179,7 +185,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 */
 				case GetContentPropertyWidgets:
 				{
-					var response = (await ContentManagementBL.GetContentPropertyWidgetsAsync(user.IdAppUser)).ToList();
+					var response = (await ContentManagementBL.GetContentPropertyWidgetsAsync(
+						user.IdAppUser, !user.IsBroker)).ToList();
 					return new ProcessActionResult
 					{
 						Status = response.Any(),
@@ -214,7 +221,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var widgets = (List<Widget>)LeadManagementHelper.Deserialize(
 						ActionParameters.GetString("Widgets", "[]"), typeof(List<Widget>)) ?? new List<Widget>();
 
-					var response = await ContentManagementBL.SetContentPropertyWidgets(user.IdAppUser, widgets);
+					var response = await ContentManagementBL.SetContentPropertyWidgets(
+						user.IdAppUser, widgets, !user.IsBroker);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -227,7 +235,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case GetCustomContent:
 				{
 					var contentId = ActionParameters.GetIntOrNull("contentId");
-					var response = (await ContentManagementBL.GetCustomContentAsync(user.IdAppUser, contentId)).ToList();
+					var response = (await ContentManagementBL.GetCustomContentAsync(
+						user.IdAppUser, contentId, !user.IsBroker)).ToList();
 
 					return new ProcessActionResult
 					{
@@ -242,9 +251,11 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case SetCustomContent:
 				{
 					var customContent = (List<CustomContent>)LeadManagementHelper.Deserialize(
-						ActionParameters.GetString("CustomContent", "[]"), typeof(List<CustomContent>)) ?? new List<CustomContent>();
+						ActionParameters.GetString("CustomContent", "[]"),
+						typeof(List<CustomContent>)) ?? new List<CustomContent>();
 
-					var response = await ContentManagementBL.SaveCustomContentAsync(user.IdAppUser, customContent);
+					var response = await ContentManagementBL.SaveCustomContentAsync(
+						user.IdAppUser, customContent, !user.IsBroker);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -260,7 +271,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						ActionParameters.GetString("CustomContent", "null"),
 						typeof(CustomContent)) ?? new CustomContent();
 
-					var response = await ContentManagementBL.SaveCustomContentStatusAsync(user.IdAppUser, customContent);
+					var response = await ContentManagementBL.SaveCustomContentStatusAsync(
+						user.IdAppUser, customContent, !user.IsBroker);
 					return new ProcessActionResult
 					{
 						Status = response,

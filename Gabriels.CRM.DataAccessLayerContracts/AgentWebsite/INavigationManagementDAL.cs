@@ -15,32 +15,32 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 
 		Task<int> SaveNavigationAsync(int idAppUser, string currentPages);
 
-		
+
 		Task<IEnumerable<TestimonialInfo>> GetTestimonialsAsync(int idAppUser, int? testimonialId);
 
 		Task<int> SaveTestimonialAsync(int idAppUser, TestimonialInfo testimonialInfo);
-		
+
 		Task<int> RemoveTestimonialAsync(int idAppUser, int testimonialId);
-		
+
 
 		Task<IEnumerable<PressInfo>> GetPressAsync(int idAppUser, int? pressId);
-		
+
 		Task<int> SavePressAsync(int idAppUser, PressInfo pressInfo);
-		
+
 		Task<int> RemovePressAsync(int idAppUser, int pressId);
-		
-
-		Task<IEnumerable<CustomPageInfo>> GetCustomPageAsync(int idAppUser, int? pageId);
-
-		Task<int> SaveCustomPageAsync(int idAppUser, CustomPageInfo customPageInfo);
-
-		Task<int> SaveAllCustomPagesAsync(int idAppUser, List<CustomPageInfo> customPagesInfo);
-
-		Task<int> RemoveCustomPageAsync(int idAppUser, int pageId);
 
 
-		Task<IEnumerable<VendorPageInfo>> GetVendorPagesAsync(int idAppUser, int? idSource = null);
+		Task<IEnumerable<CustomPageInfo>> GetCustomPageAsync(int idAppUser, int? pageId, bool isAgent = true);
 
-		Task<IEnumerable<VendorPageSourceInfo>> GetLibrarySourcesAsync(int idAppUser);
+		Task<int> SaveCustomPageAsync(int idAppUser, CustomPageInfo customPageInfo, bool isAgent = true);
+
+		Task<int> SaveAllCustomPagesAsync(int idAppUser, List<CustomPageInfo> customPagesInfo, bool isAgent = true);
+
+		Task<int> RemoveCustomPageAsync(int idAppUser, int pageId, bool isAgent = true);
+
+
+		Task<IEnumerable<VendorPageInfo>> GetVendorPagesAsync(int idAppUser, int? idSource = null, bool isAgent = true);
+
+		Task<IEnumerable<VendorPageSourceInfo>> GetLibrarySourcesAsync(int idAppUser, bool isAgent = true);
 	}
 }

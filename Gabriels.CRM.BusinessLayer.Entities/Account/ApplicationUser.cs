@@ -146,6 +146,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 
 		public string AgentAddress { get; set; }
 
+		public bool IsBroker => RecordType == RecordType.Broker;
+
 		public string BrokerName { get; set; }
 
 		public string Bio { get; set; }

@@ -455,10 +455,11 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case GetCustomPage:
 				{
 					var pageId = ActionParameters.GetIntOrNull("pageId");
-					var customPages = (await NavigationManagementBL.GetCustomPageAsync(user.IdAppUser, pageId))
-						.ToList();
+					var customPages = (await NavigationManagementBL.GetCustomPageAsync(
+						user.IdAppUser, pageId, !user.IsBroker)).ToList();
 
-					var vendorPages = (await NavigationManagementBL.GetVendorPagesAsync(user.IdAppUser)).ToList();
+					var vendorPages = (await NavigationManagementBL.GetVendorPagesAsync(
+						user.IdAppUser, isAgent: !user.IsBroker)).ToList();
 
 					return new ProcessActionResult
 					{
@@ -476,7 +477,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case GetCustomPageLibrarySources:
 				{
-					var librarySources = (await NavigationManagementBL.GetLibrarySourcesAsync(user.IdAppUser)).ToList();
+					var librarySources = (await NavigationManagementBL.GetLibrarySourcesAsync(
+						user.IdAppUser, !user.IsBroker)).ToList();
 
 					return new ProcessActionResult
 					{
@@ -511,7 +513,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var customPage = (CustomPage)LeadManagementHelper.Deserialize(
 						ActionParameters.GetString("CustomPage", "null"), typeof(CustomPage)) ?? new CustomPage();
 
-					var response = await NavigationManagementBL.SaveCustomPageAsync(user.IdAppUser, customPage);
+					var response = await NavigationManagementBL.SaveCustomPageAsync(
+						user.IdAppUser, customPage, !user.IsBroker);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -548,9 +551,11 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case SaveAllCustomPages:
 				{
 					var customPages = (List<CustomPage>)LeadManagementHelper.Deserialize(
-						ActionParameters.GetString("CustomPages", "[]"), typeof(List<CustomPage>)) ?? new List<CustomPage>();
+						                  ActionParameters.GetString("CustomPages", "[]"), typeof(List<CustomPage>)) ??
+					                  new List<CustomPage>();
 
-					var response = await NavigationManagementBL.SaveAllCustomPagesAsync(user.IdAppUser, customPages);
+					var response = await NavigationManagementBL.SaveAllCustomPagesAsync(
+							user.IdAppUser, customPages, !user.IsBroker);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -579,7 +584,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var pageId = ActionParameters.GetInt("pageId");
 
-					var response = await NavigationManagementBL.RemoveCustomPageAsync(user.IdAppUser, pageId);
+					var response = await NavigationManagementBL.RemoveCustomPageAsync(
+						user.IdAppUser, pageId, !user.IsBroker);
 					return new ProcessActionResult
 					{
 						Status = response,

@@ -87,6 +87,7 @@ BEGIN
 		INNER JOIN (
 			SELECT IdPropertyWebsite
 				,IdAppUser
+				,DateCreated
 				,ROW_NUMBER() OVER (
 					PARTITION BY IdPropertyWebsite ORDER BY IdRequest DESC
 					) AS RowNo
@@ -103,6 +104,7 @@ BEGIN
 				@LastRunTime IS NULL
 				OR RenewedDate > cast(@LastRunTime AS DATETIME)
 				OR a.DateCreated > cast(@LastRunTime AS DATETIME)
+				OR C.DateCreated > cast(@LastRunTime AS DATETIME)
 				OR PWE.DateCreated > cast(@LastRunTime AS DATETIME)
 				OR PWE.DateModified > cast(@LastRunTime AS DATETIME)
 				)

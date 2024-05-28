@@ -72,20 +72,21 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var idCollection = ActionParameters.GetIntOrNull("IdCollection");
 					var idHeaderStyle = ActionParameters.GetIntOrNull("IdHeaderStyle");
 					var isTopPick = ActionParameters.GetBoolOrNull("IsTopPick");
-					var result = await StyleManagementBL.GetCustomColorOptionsAsync(user.IdAppUser,
-						idCollection, idHeaderStyle, isTopPick);
+					var (colorSet, presets, collections, headerStyles) = await StyleManagementBL
+						.GetCustomColorOptionsAsync(
+							user.IdAppUser, idCollection, idHeaderStyle, isTopPick, !user.IsBroker);
 
 					return new ProcessActionResult
 					{
-						Status = result.Item1 != null && result.Item3 != null && result.Item4 != null,
+						Status = colorSet != null && collections != null && headerStyles != null,
 						Data = new
 						{
-							ColorSet = result.Item1,
-							Presets = result.Item2,
-							Collections = result.Item3,
-							HeaderStyles = result.Item4
+							ColorSet = colorSet,
+							Presets = presets,
+							Collections = collections,
+							HeaderStyles = headerStyles
 						},
-						Message = result.Item1 != null && result.Item3 != null && result.Item4 != null
+						Message = colorSet != null && collections != null && headerStyles != null
 							? string.Empty
 							: "The custom color set, presets, collections and header styles retrieval were not successful. Please try again or contact support."
 					};
@@ -94,15 +95,13 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case GetCollections:
 				{
 					var idCollection = ActionParameters.GetIntOrNull("IdCollection");
-					var result = StyleManagementBL.GetColorCollectionsAsync(user.IdAppUser, idCollection);
+					var result = StyleManagementBL.GetColorCollectionsAsync(
+						user.IdAppUser, idCollection, !user.IsBroker);
 
 					return new ProcessActionResult
 					{
 						Status = result != null,
-						Data = new
-						{
-							Collections = result
-						},
+						Data = new { Collections = result },
 						Message = result != null
 							? string.Empty
 							: "The color collections retrieval was not successful. Please try again or contact support."
@@ -113,16 +112,13 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var idCollection = ActionParameters.GetIntOrNull("IdCollection");
 					var idHeaderStyle = ActionParameters.GetIntOrNull("IdHeaderStyle");
-					var result = StyleManagementBL.GetColorHeaderStylesAsync(user.IdAppUser, 
-						idCollection, idHeaderStyle);
+					var result = StyleManagementBL.GetColorHeaderStylesAsync(
+						user.IdAppUser, idCollection, idHeaderStyle, !user.IsBroker);
 
 					return new ProcessActionResult
 					{
 						Status = result != null,
-						Data = new
-						{
-							HeaderStyles = result
-						},
+						Data = new { HeaderStyles = result },
 						Message = result != null
 							? string.Empty
 							: "The color header styles retrieval was not successful. Please try again or contact support."
@@ -146,7 +142,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var colorSet = ActionParameters.GetString("colorset");
 
-					var response = await StyleManagementBL.SetColorSetAsync(user.IdAppUser, colorSet);
+					var response = await StyleManagementBL.SetColorSetAsync(user.IdAppUser, colorSet, !user.IsBroker);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -175,7 +171,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case GetFonts:
 				{
 					var fonts = await StyleManagementBL.GetFontsAsync(user.IdAppUser);
-					var fontOptions = (await StyleManagementBL.GetFontOptionsAsync(user.IdAppUser)).ToList();
+					var fontOptions = (await StyleManagementBL.GetFontOptionsAsync(
+						user.IdAppUser, !user.IsBroker)).ToList();
 					return new ProcessActionResult
 					{
 						Status = fonts != null && fontOptions.Any(),
@@ -208,7 +205,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var primaryFont = ActionParameters.GetString("PrimaryFont");
 					var secondaryFont = ActionParameters.GetString("SecondaryFont");
 
-					var response = await StyleManagementBL.SetFontsAsync(user.IdAppUser, primaryFont, secondaryFont);
+					var response = await StyleManagementBL.SetFontsAsync(
+						user.IdAppUser, primaryFont, secondaryFont, !user.IsBroker);
 					return new ProcessActionResult
 					{
 						Status = response,

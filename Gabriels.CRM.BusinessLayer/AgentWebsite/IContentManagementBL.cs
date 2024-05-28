@@ -6,29 +6,29 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
 	public interface IContentManagementBL
 	{
-		Task<IEnumerable<Section>> GetContentSectionsAsync(int idAppUser);
+		Task<IEnumerable<Section>> GetContentSectionsAsync(int idAppUser, bool isAgent = true);
 
-		Task<bool> SetContentSectionsAsync(int idAppUser, List<Section> sections);
+		Task<bool> SetContentSectionsAsync(int idAppUser, List<Section> sections, bool isAgent = true);
 
-		Task<bool> SetContentSectionStatusAsync(int idAppUser, int id, bool active);
-
-
-		Task<IEnumerable<Tile>> GetContentCustomTilesAsync(int idAppUser);
-
-		Task<bool> SetContentCustomTilesAsync(int idAppUser, List<Tile> tiles);
-
-		Task<bool> ReorderTilesAsync(int idAppUser, int id, int newOrderNo);
+		Task<bool> SetContentSectionStatusAsync(int idAppUser, int id, bool active, bool isAgent = true);
 
 
-		Task<IEnumerable<Widget>> GetContentPropertyWidgetsAsync(int idAppUser);
+		Task<IEnumerable<Tile>> GetContentCustomTilesAsync(int idAppUser, bool isAgent = true);
 
-		Task<bool> SetContentPropertyWidgets(int idAppUser, List<Widget> widgets);
+		Task<bool> SetContentCustomTilesAsync(int idAppUser, List<Tile> tiles, bool isAgent = true);
+
+		Task<bool> ReorderTilesAsync(int idAppUser, int id, int newOrderNo, bool isAgent = true);
 
 
-		Task<IEnumerable<CustomContent>> GetCustomContentAsync(int idAppUser, int? contentId);
+		Task<IEnumerable<Widget>> GetContentPropertyWidgetsAsync(int idAppUser, bool isAgent = true);
 
-		Task<bool> SaveCustomContentAsync(int idAppUser, List<CustomContent> customContents);
-		
-		Task<bool> SaveCustomContentStatusAsync(int idAppUser, CustomContent customContent);
+		Task<bool> SetContentPropertyWidgets(int idAppUser, List<Widget> widgets, bool isAgent = true);
+
+
+		Task<IEnumerable<CustomContent>> GetCustomContentAsync(int idAppUser, int? contentId, bool isAgent = true);
+
+		Task<bool> SaveCustomContentAsync(int idAppUser, List<CustomContent> customContents, bool isAgent = true);
+
+		Task<bool> SaveCustomContentStatusAsync(int idAppUser, CustomContent customContent, bool isAgent = true);
 	}
 }

@@ -92,8 +92,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var type = ActionParameters.Exists("Type") ? ActionParameters.GetString("Type") : null;
 
-					var slides = (await MediaCarouselBL.GetSlidesAsync(user, type, LeadManagementHelper.AdminAPIUrl)).ToList();
-					var displayOption = await MediaCarouselBL.GetDisplayOptionAsync(user.IdAppUser);
+					var slides = (await MediaCarouselBL.GetSlidesAsync(
+						user, type, LeadManagementHelper.AdminAPIUrl)).ToList();
+					var displayOption = await MediaCarouselBL.GetDisplayOptionAsync(user.IdAppUser, !user.IsBroker);
 					var carousel = new MediaCarousel(slides, displayOption);
 
 					return new ProcessActionResult
@@ -123,7 +124,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var custom = ActionParameters.GetBool("Custom");
 
 					var response = await MediaCarouselBL.SlidesActivationAsync(user.IdAppUser, id, all, listings,
-						neighborhoods, custom, false);
+						neighborhoods, custom, false, !user.IsBroker);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -151,7 +152,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var custom = ActionParameters.GetBool("Custom");
 
 					var response = await MediaCarouselBL.SlidesActivationAsync(user.IdAppUser, id, null, listings,
-						neighborhoods, custom, true);
+						neighborhoods, custom, true, !user.IsBroker);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -216,7 +217,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						UseMediaInRandomOrder = useMediaInRandomOrder
 					};
 
-					var response = await MediaCarouselBL.SetDisplayOptionAsync(user.IdAppUser, displayOption);
+					var response = await MediaCarouselBL.SetDisplayOptionAsync(
+						user.IdAppUser, displayOption, !user.IsBroker);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -228,7 +230,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case GetDisplaySlides:
 				{
-					var result = await MediaCarouselBL.GetDisplayOptionAsync(user.IdAppUser);
+					var result = await MediaCarouselBL.GetDisplayOptionAsync(user.IdAppUser, !user.IsBroker);
 					return new ProcessActionResult
 					{
 						Status = result != null,
@@ -250,7 +252,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var id = ActionParameters.GetInt("Id");
 
-					var response = await MediaCarouselBL.DeleteSlideAsync(user.IdAppUser, id);
+					var response = await MediaCarouselBL.DeleteSlideAsync(user.IdAppUser, id, !user.IsBroker);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -264,7 +266,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var idListing = ActionParameters.GetString("IdListing");
 
-					var response = await MediaCarouselBL.GetListingSlideSettingsAsync(user.IdAppUser, idListing);
+					var response = await MediaCarouselBL.GetListingSlideSettingsAsync(
+						user.IdAppUser, idListing, !user.IsBroker);
 					return new ProcessActionResult
 					{
 						Status = true,
@@ -291,7 +294,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Location = ActionParameters.GetString("Location")
 					};
 
-					var idSlide = await MediaCarouselBL.SetSlideSettingsAsync(user.IdAppUser, slide);
+					var idSlide = await MediaCarouselBL.SetSlideSettingsAsync(user.IdAppUser, slide, !user.IsBroker);
 					return new ProcessActionResult
 					{
 						Status = idSlide > 0,
@@ -315,7 +318,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var orderNo = ActionParameters.GetInt("OrderNo");
 
 					var response = await MediaCarouselBL.SetVideoSlideSettingsAsync(user.IdAppUser, id, title,
-						clickThroughLink, imageUrl, videoUrl, orderNo);
+						clickThroughLink, imageUrl, videoUrl, orderNo, !user.IsBroker);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -323,7 +326,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							? string.Empty
 							: "Slide video setting couldn't be set correctly. Please try again or contact support."
 					};
-					}
+				}
 
 				/*
 				 * Obsolete
@@ -336,8 +339,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var imageUrl = ActionParameters.GetString("ImageUrl");
 					var orderNo = ActionParameters.GetInt("OrderNo");
 
-					var response = await MediaCarouselBL.SetImageSlideSettingsAsync(user.IdAppUser, id, title, 
-						clickThroughLink, imageUrl, orderNo);
+					var response = await MediaCarouselBL.SetImageSlideSettingsAsync(user.IdAppUser, id, title,
+						clickThroughLink, imageUrl, orderNo, !user.IsBroker);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -349,7 +352,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case GetVideoLocations:
 				{
-					var locations = (await MediaCarouselBL.GetVideoLocationsAsync(user.IdAppUser)).ToList();
+					var locations = (await MediaCarouselBL.GetVideoLocationsAsync(
+						user.IdAppUser, !user.IsBroker)).ToList();
 					return new ProcessActionResult
 					{
 						Status = locations.Any(),
@@ -363,7 +367,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case GetVideosByLocation:
 				{
 					var idRegion = ActionParameters.GetIntOrNull("IdRegion") ?? 1;
-					var slides = (await MediaCarouselBL.GetVideosByLocationAsync(user.IdAppUser, idRegion)).ToList();
+					var slides = (await MediaCarouselBL.GetVideosByLocationAsync(
+						user.IdAppUser, idRegion, !user.IsBroker)).ToList();
 					return new ProcessActionResult
 					{
 						Status = slides.Any(),
@@ -372,7 +377,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							? string.Empty
 							: "Video slides couldn't be retrieved correctly. Please try again or contact support."
 					};
-					}
+				}
 
 				default:
 				{
