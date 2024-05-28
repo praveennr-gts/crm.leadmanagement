@@ -37,7 +37,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 		public async Task Test_GetDomainNameAsync()
 		{
 			//Arrange
-			agentDAL.Setup(dal => dal.GetDomainNameAsync(It.IsAny<int>()))
+			agentDAL.Setup(dal => dal.GetDomainNameAsync(It.IsAny<int>(),It.IsAny<bool>()))
 				.Returns(Task.FromResult<DomainInfo>(new DomainInfo()));
 
 			var agentBL = new AgentBL(agentDAL.Object, applicationUserProvider.Object);
@@ -53,7 +53,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 		public async Task Test_SetDomainNameAsync()
 		{
 			//Arrange
-			agentDAL.Setup(dal => dal.SetDomainNameAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>()))
+			agentDAL.Setup(dal => dal.SetDomainNameAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()))
 				.Returns(Task.FromResult<int>(1));
 
 			var agentBL = new AgentBL(agentDAL.Object, applicationUserProvider.Object);

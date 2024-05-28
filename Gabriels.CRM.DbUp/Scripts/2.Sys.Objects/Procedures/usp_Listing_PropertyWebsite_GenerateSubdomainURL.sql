@@ -12,6 +12,7 @@ ALTER PROCEDURE [dbo].[usp_Listing_PropertyWebsite_GenerateSubdomainURL] @IdWebs
 	,@City NVARCHAR(500) = ''
 	,@State NVARCHAR(500) = ''
 	,@Zip NVARCHAR(100) = ''
+	,@IdListing NVARCHAR(300) = NULL
 AS
 BEGIN
 	DECLARE @DomainName NVARCHAR(500)
@@ -21,23 +22,21 @@ BEGIN
 	FROM Configuration_PropertyWebsite_Subdomains
 	WHERE IdWebsite = @IdWebsite
 
-	SET @SubDomainName = [dbo].[fn_GenerateSlug](@Address) + '-' + @DomainName
+	SET @SubDomainName = [dbo].[fn_GenerateSlug](@Address) + @DomainName
 
-	IF EXISTS (
+	IF NOT EXISTS (
 			SELECT TOP 1 1
 			FROM dbo.Listing_PropertyWebsite
-			WHERE WebsiteUrl = @SubDomainName
+			WHERE IdListing = @IdListing
 			)
 	BEGIN
-		SET @SubDomainName = [dbo].[fn_GenerateSlug](@Address + ' ' + @City) + '-' + @DomainName
-
 		IF EXISTS (
 				SELECT TOP 1 1
 				FROM dbo.Listing_PropertyWebsite
 				WHERE WebsiteUrl = @SubDomainName
 				)
 		BEGIN
-			SET @SubDomainName = [dbo].[fn_GenerateSlug](@Address + ' ' + @City + ' ' + @State) + '-' + @DomainName
+			SET @SubDomainName = [dbo].[fn_GenerateSlug](@Address + ' ' + @City) + @DomainName
 
 			IF EXISTS (
 					SELECT TOP 1 1
@@ -45,7 +44,7 @@ BEGIN
 					WHERE WebsiteUrl = @SubDomainName
 					)
 			BEGIN
-				SET @SubDomainName = [dbo].[fn_GenerateSlug](@Address + ' ' + @City + ' ' + @State + ' ' + @Zip) + '-' + @DomainName
+				SET @SubDomainName = [dbo].[fn_GenerateSlug](@Address + ' ' + @City + ' ' + @State) + @DomainName
 
 				IF EXISTS (
 						SELECT TOP 1 1
@@ -53,7 +52,20 @@ BEGIN
 						WHERE WebsiteUrl = @SubDomainName
 						)
 				BEGIN
-					SELECT '' AS SubDomainName
+					SET @SubDomainName = [dbo].[fn_GenerateSlug](@Address + ' ' + @City + ' ' + @State + ' ' + @Zip) + @DomainName
+
+					IF EXISTS (
+							SELECT TOP 1 1
+							FROM dbo.Listing_PropertyWebsite
+							WHERE WebsiteUrl = @SubDomainName
+							)
+					BEGIN
+						SELECT '' AS SubDomainName
+					END
+					ELSE
+					BEGIN
+						SELECT @SubDomainName AS SubDomainName
+					END
 				END
 				ELSE
 				BEGIN
@@ -72,7 +84,9 @@ BEGIN
 	END
 	ELSE
 	BEGIN
-		SELECT @SubDomainName AS SubDomainName
+		SELECT WebsiteUrl AS SubDomainName
+		FROM dbo.Listing_PropertyWebsite
+		WHERE IdListing = @IdListing
 	END
 END
 GO

@@ -65,7 +65,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				}
 
 				// if Service Area was recently changed, but wasn't processed in Navigation Data, it's time for that
-				var processedNavigationLinks = await ValidateServiceAreaNodesInNavigationLinksAsync(appUser.IdAppUser, result);
+				var processedNavigationLinks = await ValidateServiceAreaNodesInNavigationLinksAsync(
+					appUser.IdAppUser, result);
 				if (!string.IsNullOrWhiteSpace(processedNavigationLinks))
 				{
 					// if Service Area processing is successful, save it and return it to UI
@@ -76,7 +77,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			}
 
 			// if not available or can't process data correctly, return default Navigation Data links from Admin API
-			return new JSSerializer().Serialize(await GetCorrectDefaultNavigationDataLinksFromAffinityAsync(adminApiUrl, appUser));
+			return new JSSerializer().Serialize(await GetCorrectDefaultNavigationDataLinksFromAffinityAsync(
+				adminApiUrl, appUser));
 		}
 
 		public async Task<bool> SaveNavigationAsync(int idAppUser, string currentPages)
@@ -134,37 +136,39 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			=> await _navigationManagementDAL.RemovePressAsync(idAppUser, pressId) > 0;
 
 
-		public async Task<IEnumerable<CustomPage>> GetCustomPageAsync(int idAppUser, int? pageId)
+		public async Task<IEnumerable<CustomPage>> GetCustomPageAsync(int idAppUser, int? pageId, bool isAgent = true)
 		{
-			var result = await _navigationManagementDAL.GetCustomPageAsync(idAppUser, pageId);
+			var result = await _navigationManagementDAL.GetCustomPageAsync(idAppUser, pageId, isAgent);
 			return Mapper.Map<IEnumerable<CustomPage>>(result);
 		}
 
-		public async Task<bool> SaveCustomPageAsync(int idAppUser, CustomPage customPage)
+		public async Task<bool> SaveCustomPageAsync(int idAppUser, CustomPage customPage, bool isAgent = true)
 		{
 			var customPageInfo = Mapper.Map<CustomPageInfo>(customPage);
-			return await _navigationManagementDAL.SaveCustomPageAsync(idAppUser, customPageInfo) > 0;
+			return await _navigationManagementDAL.SaveCustomPageAsync(idAppUser, customPageInfo, isAgent) > 0;
 		}
 
-		public async Task<bool> SaveAllCustomPagesAsync(int idAppUser, List<CustomPage> customPages)
+		public async Task<bool> SaveAllCustomPagesAsync(
+			int idAppUser, List<CustomPage> customPages, bool isAgent = true)
 		{
 			var customPagesInfo = Mapper.Map<List<CustomPageInfo>>(customPages);
-			return await _navigationManagementDAL.SaveAllCustomPagesAsync(idAppUser, customPagesInfo) > 0;
+			return await _navigationManagementDAL.SaveAllCustomPagesAsync(idAppUser, customPagesInfo, isAgent) > 0;
 		}
 
-		public async Task<bool> RemoveCustomPageAsync(int idAppUser, int pageId)
-			=> await _navigationManagementDAL.RemoveCustomPageAsync(idAppUser, pageId) > 0;
+		public async Task<bool> RemoveCustomPageAsync(int idAppUser, int pageId, bool isAgent = true)
+			=> await _navigationManagementDAL.RemoveCustomPageAsync(idAppUser, pageId, isAgent) > 0;
 
 
-		public async Task<IEnumerable<VendorPage>> GetVendorPagesAsync(int idAppUser, int? idSource = null)
+		public async Task<IEnumerable<VendorPage>> GetVendorPagesAsync(
+			int idAppUser, int? idSource = null, bool isAgent = true)
 		{
-			var result = await _navigationManagementDAL.GetVendorPagesAsync(idAppUser, idSource);
+			var result = await _navigationManagementDAL.GetVendorPagesAsync(idAppUser, idSource, isAgent);
 			return Mapper.Map<IEnumerable<VendorPage>>(result);
 		}
 
-		public async Task<IEnumerable<VendorPageSource>> GetLibrarySourcesAsync(int idAppUser)
+		public async Task<IEnumerable<VendorPageSource>> GetLibrarySourcesAsync(int idAppUser, bool isAgent = true)
 		{
-			var result = await _navigationManagementDAL.GetLibrarySourcesAsync(idAppUser);
+			var result = await _navigationManagementDAL.GetLibrarySourcesAsync(idAppUser, isAgent);
 			return Mapper.Map<IEnumerable<VendorPageSource>>(result);
 		}
 	}

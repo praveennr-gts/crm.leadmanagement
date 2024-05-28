@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
-    public class AgentBL : BaseBL, IAgentBL
+	public class AgentBL : BaseBL, IAgentBL
 	{
 		private readonly IAgentDAL _agentDAL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
@@ -19,21 +19,23 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		public async Task<Domain> GetDomainNameAsync()
 		{
-			var user = _applicationUserProvider.GetApplicationUser();			
-            return Mapper.Map<Domain>(await _agentDAL.GetDomainNameAsync(user.IdAppUser));
-        }
+			var user = _applicationUserProvider.GetApplicationUser();
+			return Mapper.Map<Domain>(await _agentDAL.GetDomainNameAsync(user.IdAppUser, !user.IsBroker));
+		}
 
-		public async Task<bool> SetDomainNameAsync(string domainName, string subscriptionId, bool sslCertificateEnabled, bool isOwnDomain)
+		public async Task<bool> SetDomainNameAsync(string domainName, string subscriptionId, bool sslCertificateEnabled,
+			bool isOwnDomain)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var rowsAffected = await _agentDAL.SetDomainNameAsync(user.IdAppUser, domainName, subscriptionId, sslCertificateEnabled, isOwnDomain);
+			var rowsAffected = await _agentDAL.SetDomainNameAsync(user.IdAppUser, domainName, subscriptionId,
+				sslCertificateEnabled, isOwnDomain, !user.IsBroker);
 			return rowsAffected > 0;
 		}
 
 		public async Task<bool> GetAgentWebsiteDomainStatusCheck()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _agentDAL.GetAgentWebsiteDomainStatusCheck(user.IdAppUser);
+			return await _agentDAL.GetAgentWebsiteDomainStatusCheck(user.IdAppUser, !user.IsBroker);
 		}
 	}
 }
