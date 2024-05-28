@@ -185,5 +185,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		Task<bool> AddUserSessionAsync(int idAppUser, string sessionId, string sessionKey, string sessionValue);
 
 		Task<string> GetUserSessionAsync(int idAppUser, string sessionId);
+
+		Task<bool> IsValidLinkFromMarketingEmailAsync(string encodedKey);
+
+		Task<string> GetEmailFromMarketingEmailLinkAsync(string encodedKey);
+
+		Task<bool> CreateNewAgentFromMarketingEmailLinkAsync(string email, string encodedKey);
 	}
 }

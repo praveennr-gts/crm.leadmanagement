@@ -552,5 +552,13 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				IdAppUser = idAppUser,
 				SessionId = sessionId,
 			});
+
+		public async Task<string> GetEmailFromMarketingEmailLinkAsync(string encodedKey)
+			=> await QueryFirstOrDefaultAsync<string>("usp_CRM_GetEmailFromMarketingEmailLink",
+				new { EncodedKey = encodedKey });
+
+		public async Task<int> CreateNewAgentFromMarketingEmailLinkAsync(string email, string encodedKey)
+			=> await ExecuteAsync("usp_CRM_CreateNewAgentFromMarketingEmailLink",
+				new { Email = email, EncodedKey = encodedKey });
 	}
 }

@@ -175,5 +175,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 		Task<int> AddUserSessionAsync(int idAppUser, string sessionId, string sessionKey, string sessionValue);
 
 		Task<string> GetUserSessionAsync(int idAppUser, string sessionId);
+
+		Task<string> GetEmailFromMarketingEmailLinkAsync(string encodedKey);
+
+		Task<int> CreateNewAgentFromMarketingEmailLinkAsync(string email, string encodedKey);
 	}
 }

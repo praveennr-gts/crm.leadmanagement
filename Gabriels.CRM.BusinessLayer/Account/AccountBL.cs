@@ -1123,5 +1123,26 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		public async Task<string> GetUserSessionAsync(int idAppUser, string sessionId) 
 			=> await _accountDAL.GetUserSessionAsync(idAppUser, sessionId);
+
+		public async Task<bool> IsValidLinkFromMarketingEmailAsync(string encodedKey)
+		{
+			if (string.IsNullOrWhiteSpace(encodedKey))
+			{
+				return false;
+			}
+
+			var email = await _accountDAL.GetEmailFromMarketingEmailLinkAsync(encodedKey);
+			return !string.IsNullOrWhiteSpace(email) && email.Contains("@");
+		}
+
+		public async Task<string> GetEmailFromMarketingEmailLinkAsync(string encodedKey)
+			=> string.IsNullOrWhiteSpace(encodedKey)
+				? string.Empty
+				: await _accountDAL.GetEmailFromMarketingEmailLinkAsync(encodedKey);
+
+
+		public async Task<bool> CreateNewAgentFromMarketingEmailLinkAsync(string email, string encodedKey) 
+			=> !string.IsNullOrWhiteSpace(email) && !string.IsNullOrWhiteSpace(encodedKey) &&
+				   await _accountDAL.CreateNewAgentFromMarketingEmailLinkAsync(email, encodedKey) > 0;
 	}
 }
