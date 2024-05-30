@@ -109,6 +109,9 @@ namespace LeadManagement.ajax
         private const string IsDisplayFeedbackModelByProduct = "IsDisplayFeedbackModelByProduct";        
         private const string SaveFeedback = "SaveFeedback";
 
+        private const string GetBrokerWebsiteDomainName = "GetBrokerWebsiteDomainName";
+        private const string SetBrokerWebsiteDomainName = "SetBrokerWebsiteDomainName";
+
         public IAccountBL AccountBL { get; set; }
 		public IAdminToolSSOBL AdminToolSingleSignOnBl { get; set; }
 		public IWelcomeCardsBL WelcomeCardsBL { get; set; }
@@ -1362,6 +1365,31 @@ namespace LeadManagement.ajax
                             ActionParameters.GetString("Comment"),
                             ActionParameters.GetString("IdListing")
                         )
+					};
+				}
+
+                #endregion
+
+                #region Broker Website Management Studio
+
+				case GetBrokerWebsiteDomainName:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = await AgentBL.GetBrokerWebsiteDomainNameAsync()
+                    };
+				}
+
+				case SetBrokerWebsiteDomainName:
+				{
+					return new ProcessActionResult
+					{
+						Status = await AgentBL.SetBrokerWebsiteDomainNameAsync(
+							ActionParameters.GetString("DomainName"),
+							ActionParameters.GetString("SSLCertificateFileName"),
+							ActionParameters.GetString("SSLCertificateFilePath")
+						)
 					};
 				}
 

@@ -64,5 +64,37 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 			//Assert
 			Assert.IsTrue(result);
 		}
-	}
+
+        [Test]
+        public async Task Test_GetBrokerWebsiteDomainNameAsync()
+        {
+            //Arrange
+            agentDAL.Setup(dal => dal.GetBrokerWebsiteDomainNameAsync(It.IsAny<int>()))
+                .Returns(Task.FromResult<BrokerWebsiteDomainInfo>(new BrokerWebsiteDomainInfo()));
+
+            var agentBL = new AgentBL(agentDAL.Object, applicationUserProvider.Object);
+
+            //Act
+            var result = await agentBL.GetBrokerWebsiteDomainNameAsync();
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
+
+        [Test]
+        public async Task Test_SetBrokerWebsiteDomainNameAsync()
+        {
+            //Arrange
+            agentDAL.Setup(dal => dal.SetBrokerWebsiteDomainNameAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+                .Returns(Task.FromResult<int>(1));
+
+            var agentBL = new AgentBL(agentDAL.Object, applicationUserProvider.Object);
+
+            //Act
+            var result = await agentBL.SetBrokerWebsiteDomainNameAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
+
+            //Assert
+            Assert.IsTrue(result);
+        }
+    }
 }

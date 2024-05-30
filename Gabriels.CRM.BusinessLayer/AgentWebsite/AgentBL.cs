@@ -37,5 +37,17 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			var user = _applicationUserProvider.GetApplicationUser();
 			return await _agentDAL.GetAgentWebsiteDomainStatusCheck(user.IdAppUser, !user.IsBroker);
 		}
-	}
+
+        public async Task<BrokerWebsiteDomain> GetBrokerWebsiteDomainNameAsync()
+        {
+            var user = _applicationUserProvider.GetApplicationUser();
+            return Mapper.Map<BrokerWebsiteDomain>(await _agentDAL.GetBrokerWebsiteDomainNameAsync(user.IdAppUser));
+        }
+
+        public async Task<bool> SetBrokerWebsiteDomainNameAsync(string domainName, string sslCertificateFileName, string sslCertificateFilePath)
+        {
+            var user = _applicationUserProvider.GetApplicationUser();
+            return await _agentDAL.SetBrokerWebsiteDomainNameAsync(user.IdAppUser, domainName, sslCertificateFileName, sslCertificateFilePath) > 0;
+        }
+    }
 }

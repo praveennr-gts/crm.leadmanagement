@@ -62,5 +62,24 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				IdAppUser = idAppUser
 			});
 		}
-	}
+
+        public async Task<BrokerWebsiteDomainInfo> GetBrokerWebsiteDomainNameAsync(int idAppUser)
+        {
+            return await QueryFirstOrDefaultAsync<BrokerWebsiteDomainInfo>("usp_CRM_BrokerWebsite_GetDomain", new
+            {
+                IdAppUser = idAppUser
+            });
+        }
+
+        public async Task<int> SetBrokerWebsiteDomainNameAsync(int idAppUser, string domainName, string sslCertificateFileName, string sslCertificateFilePath)
+        {
+            return await ExecuteAsync("usp_CRM_BrokerWebsite_SaveDomain", new
+            {
+                IdAppUser = idAppUser,
+                DomainName = domainName,
+                SSLCertificateFileName = sslCertificateFileName,
+                SSLCertificateFilePath = sslCertificateFilePath
+            });
+        }
+    }
 }

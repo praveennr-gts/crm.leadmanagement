@@ -170,6 +170,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			CreateMap<VendorPageSourceInfo, VendorPageSource>();
 
             CreateMap<DomainInfo, Domain>();
+            CreateMap<BrokerWebsiteDomainInfo, BrokerWebsiteDomain>();
         }
 	}
 }

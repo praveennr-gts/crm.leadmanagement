@@ -11,5 +11,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 			bool sslCertificateEnabled, bool isOwnDomain, bool isAgent = true);
 
 		Task<bool> GetAgentWebsiteDomainStatusCheck(int idAppUser, bool isAgent = true);
-	}
+
+		Task<BrokerWebsiteDomainInfo> GetBrokerWebsiteDomainNameAsync(int idAppUser);
+
+		Task<int> SetBrokerWebsiteDomainNameAsync(int idAppUser, string domainName, string sslCertificateFileName, string sslCertificateFilePath);
+    }
 }
