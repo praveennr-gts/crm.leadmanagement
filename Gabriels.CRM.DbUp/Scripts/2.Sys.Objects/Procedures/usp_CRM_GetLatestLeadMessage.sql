@@ -1,4 +1,3 @@
-
 SET ANSI_NULLS ON
 GO
 
@@ -105,6 +104,9 @@ BEGIN
 		,PropertyAddress VARCHAR(500)
 		,ListingDetails VARCHAR(500)
 		,IsFollowUpEmailSent BIT
+		,ContactEmail VARCHAR(300)
+		,ContactPhone VARCHAR(300)
+		,AgentName VARCHAR(300)
 		)
 
 	IF ISNULL(@IdAgent, '') = ''
@@ -123,6 +125,9 @@ BEGIN
 			,PropertyAddress
 			,ListingDetails
 			,IsFollowUpEmailSent
+			,ContactEmail
+			,ContactPhone
+			,AgentName
 			)
 		SELECT TOP (@RecordCount) Name = ISNULL(ct.Firstname, '') + ' ' + ISNULL(ct.LastName, '')
 			,IdLead = b.IdLead
@@ -171,9 +176,18 @@ BEGIN
 					THEN 1
 				ELSE 0
 				END
+			,ce.Email
+			,cp.Phone
+			,ISNULL(ca.AgentNameFirst, '') + ' ' + ISNULL(ca.AgentNameLast, '')
 		FROM dbo.LeadRecordAssociation a WITH (NOLOCK)
 		INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
 		INNER JOIN dbo.Contact ct WITH (NOLOCK) ON b.IdContact = ct.IdContact
+		LEFT JOIN dbo.ContactEmails ce WITH (NOLOCK) ON ce.IdContact = ct.IdContact
+			AND ce.[Primary] = 1
+		LEFT JOIN dbo.ContactPhones cp WITH (NOLOCK) ON cp.IdContact = ct.IdContact
+			AND cp.[Primary] = 1
+		LEFT JOIN dbo.Cache_Agent ca WITH (NOLOCK) ON ct.IdAgent = ca.IdAgent
+			AND ct.IdAccountGroup = ca.IdAccountGroup
 		LEFT JOIN dbo.RecordLookup c WITH (NOLOCK) ON a.IdRecord = c.IdRecord
 		LEFT JOIN dbo.Contact_Users cu WITH (NOLOCK) ON ct.IdContact = cu.IdContact
 			AND cu.SharedIdAppUser = @IdAppUser
@@ -205,24 +219,27 @@ BEGIN
 	END
 	ELSE
 	BEGIN
-	;WITH cte_TmpContact 
-	AS
-	  (
-		SELECT A.FirstName
-		       ,A.LastName
-			   ,A.IdContact			   
-		FROM Contact A WITH (NOLOCK)
-		LEFT JOIN dbo.Contact_Users CU WITH (NOLOCK) ON A.IdContact = CU.IdContact
-			AND CU.SharedIdAppUser = @IdAppUser
-		WHERE (A.IdAgent = @IdAgent)
-			AND (
-				A.IdAccount = @IdAccount
-				OR @IdAccount = 0
-				OR A.AccountHierarchy LIKE @AccountHierarchy + '%'
-				)
-			AND A.IdAccountGroup = @IdAccountGroup
-			AND A.IdContactStatus > 0
-        )
+			;
+
+		WITH cte_TmpContact
+		AS (
+			SELECT A.FirstName
+				,A.LastName
+				,A.IdContact
+				,A.IdAgent
+				,A.IdAccountGroup
+			FROM Contact A WITH (NOLOCK)
+			LEFT JOIN dbo.Contact_Users CU WITH (NOLOCK) ON A.IdContact = CU.IdContact
+				AND CU.SharedIdAppUser = @IdAppUser
+			WHERE (A.IdAgent = @IdAgent)
+				AND (
+					A.IdAccount = @IdAccount
+					OR @IdAccount = 0
+					OR A.AccountHierarchy LIKE @AccountHierarchy + '%'
+					)
+				AND A.IdAccountGroup = @IdAccountGroup
+				AND A.IdContactStatus > 0
+			)
 		--08/21/15: Adjust DateCreated with UTC offset for display    
 		INSERT INTO @RecentInquiriesResults (
 			[Name]
@@ -238,6 +255,9 @@ BEGIN
 			,PropertyAddress
 			,ListingDetails
 			,IsFollowUpEmailSent
+			,ContactEmail
+			,ContactPhone
+			,AgentName
 			)
 		SELECT TOP (@RecordCount) Name = ISNULL(ct.Firstname, '') + ' ' + ISNULL(ct.LastName, '')
 			,IdLead = b.IdLead
@@ -286,9 +306,18 @@ BEGIN
 					THEN 1
 				ELSE 0
 				END
+			,ce.Email
+			,cp.Phone
+			,ISNULL(ca.AgentNameFirst, '') + ' ' + ISNULL(ca.AgentNameLast, '')
 		FROM cte_TmpContact ct WITH (NOLOCK)
 		INNER JOIN dbo.Lead b WITH (NOLOCK) ON ct.IdContact = b.IdContact
 		INNER JOIN dbo.LeadRecordAssociation a WITH (NOLOCK) ON b.IdLead = a.IdLead
+		LEFT JOIN dbo.ContactEmails ce WITH (NOLOCK) ON ce.IdContact = ct.IdContact
+			AND ce.[Primary] = 1
+		LEFT JOIN dbo.ContactPhones cp WITH (NOLOCK) ON cp.IdContact = ct.IdContact
+			AND cp.[Primary] = 1
+		LEFT JOIN dbo.Cache_Agent ca WITH (NOLOCK) ON ct.IdAgent = ca.IdAgent
+			AND ct.IdAccountGroup = ca.IdAccountGroup
 		LEFT JOIN dbo.RecordLookup c WITH (NOLOCK) ON a.IdRecord = c.IdRecord
 		LEFT JOIN dbo.Configuration_Website_LeadTypes cwl WITH (NOLOCK) ON b.IdLeadType = cwl.IdLeadType
 			AND cwl.IdWebsite = @IdWebsite
@@ -305,7 +334,26 @@ BEGIN
 		ORDER BY a.DateCreated DESC
 	END
 
-	SELECT *
+	SELECT [Name]
+		,IdLead
+		,[Message]
+		,Title
+		,IdRecord
+		,RecordType
+		,DateCreated
+		,PropertyLink
+		,IdContact
+		,LeadAggregationSource
+		,PropertyAddress
+		,ListingDetails
+		,IsFollowUpEmailSent
+		,ContactEmail
+		,ContactPhone
+		,CASE 
+			WHEN ISNULL(AgentName, '') <> ''
+				THEN AgentName
+			ELSE 'Admin'
+			END AS AgentName
 	FROM @RecentInquiriesResults
 	ORDER BY CASE 
 			WHEN @OrderAscending = 1
@@ -318,6 +366,8 @@ BEGIN
 							THEN CONVERT(CHAR(20), DateCreated, 120)
 						WHEN @OrderBy = 'PropertyAddress'
 							THEN PropertyAddress
+						WHEN @OrderBy = 'AgentName'
+							THEN AgentName
 						ELSE CONVERT(CHAR(20), DateCreated, 120)
 						END
 			END ASC
@@ -332,6 +382,8 @@ BEGIN
 							THEN CONVERT(CHAR(20), DateCreated, 120)
 						WHEN @OrderBy = 'PropertyAddress'
 							THEN PropertyAddress
+						WHEN @OrderBy = 'AgentName'
+							THEN AgentName
 						ELSE CONVERT(CHAR(20), DateCreated, 120)
 						END
 			END DESC
