@@ -2,6 +2,7 @@
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Account.AdminTool;
 using Gabriels.CRM.BusinessLayer.AgentWebsite;
+using Gabriels.CRM.BusinessLayer.BrokerWebsite;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
@@ -111,6 +112,7 @@ namespace LeadManagement.ajax
 
         private const string GetBrokerWebsiteDomainName = "GetBrokerWebsiteDomainName";
         private const string SetBrokerWebsiteDomainName = "SetBrokerWebsiteDomainName";
+        private const string GetBrokerWebsiteDomainStatusCheck = "GetBrokerWebsiteDomainStatusCheck";
 
         public IAccountBL AccountBL { get; set; }
 		public IAdminToolSSOBL AdminToolSingleSignOnBl { get; set; }
@@ -124,8 +126,9 @@ namespace LeadManagement.ajax
 		public ISSOUrlProviderBL SSOUrlProviderBL { get; set; }
 		public IUserBL UserBL { get; set; }
 		public IAgentBL AgentBL { get; set; }
+        public IBrokerBL BrokerBL { get; set; }
 
-		public override async Task<ProcessActionResult> GetActionResult(string action)
+        public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			bool status;
@@ -1337,7 +1340,7 @@ namespace LeadManagement.ajax
 				{
 					return new ProcessActionResult
 					{
-						Status = await AgentBL.GetAgentWebsiteDomainStatusCheck()
+						Status = await AgentBL.GetAgentWebsiteDomainStatusCheckAsync()
 					};
 				}
 
@@ -1377,7 +1380,7 @@ namespace LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = await AgentBL.GetBrokerWebsiteDomainNameAsync()
+						Data = await BrokerBL.GetDomainNameAsync()
                     };
 				}
 
@@ -1385,11 +1388,19 @@ namespace LeadManagement.ajax
 				{
 					return new ProcessActionResult
 					{
-						Status = await AgentBL.SetBrokerWebsiteDomainNameAsync(
+						Status = await BrokerBL.SetDomainNameAsync(
 							ActionParameters.GetString("DomainName"),
 							ActionParameters.GetString("SSLCertificateFileName"),
 							ActionParameters.GetString("SSLCertificateFilePath")
 						)
+					};
+				}
+
+				case GetBrokerWebsiteDomainStatusCheck:
+				{
+					return new ProcessActionResult
+					{
+						Status = await BrokerBL.GetBrokerWebsiteDomainStatusCheckAsync()
 					};
 				}
 

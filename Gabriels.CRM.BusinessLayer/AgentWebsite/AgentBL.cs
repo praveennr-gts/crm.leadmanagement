@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
-	public class AgentBL : BaseBL, IAgentBL
+    public class AgentBL : BaseBL, IAgentBL
 	{
 		private readonly IAgentDAL _agentDAL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
@@ -17,10 +17,10 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			_applicationUserProvider = applicationUserProvider;
 		}
 
-		public async Task<Domain> GetDomainNameAsync()
+		public async Task<AgentDomain> GetDomainNameAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return Mapper.Map<Domain>(await _agentDAL.GetDomainNameAsync(user.IdAppUser, !user.IsBroker));
+			return Mapper.Map<AgentDomain>(await _agentDAL.GetDomainNameAsync(user.IdAppUser));
 		}
 
 		public async Task<bool> SetDomainNameAsync(string domainName, string subscriptionId, bool sslCertificateEnabled,
@@ -28,26 +28,14 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			var rowsAffected = await _agentDAL.SetDomainNameAsync(user.IdAppUser, domainName, subscriptionId,
-				sslCertificateEnabled, isOwnDomain, !user.IsBroker);
+				sslCertificateEnabled, isOwnDomain);
 			return rowsAffected > 0;
 		}
 
-		public async Task<bool> GetAgentWebsiteDomainStatusCheck()
+		public async Task<bool> GetAgentWebsiteDomainStatusCheckAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _agentDAL.GetAgentWebsiteDomainStatusCheck(user.IdAppUser, !user.IsBroker);
+			return await _agentDAL.GetAgentWebsiteDomainStatusCheckAsync(user.IdAppUser);
 		}
-
-        public async Task<BrokerWebsiteDomain> GetBrokerWebsiteDomainNameAsync()
-        {
-            var user = _applicationUserProvider.GetApplicationUser();
-            return Mapper.Map<BrokerWebsiteDomain>(await _agentDAL.GetBrokerWebsiteDomainNameAsync(user.IdAppUser));
-        }
-
-        public async Task<bool> SetBrokerWebsiteDomainNameAsync(string domainName, string sslCertificateFileName, string sslCertificateFilePath)
-        {
-            var user = _applicationUserProvider.GetApplicationUser();
-            return await _agentDAL.SetBrokerWebsiteDomainNameAsync(user.IdAppUser, domainName, sslCertificateFileName, sslCertificateFilePath) > 0;
-        }
     }
 }

@@ -3,17 +3,13 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 {
-	public interface IAgentDAL
+    public interface IAgentDAL
 	{
-		Task<DomainInfo> GetDomainNameAsync(int idAppUser, bool isAgent = true);
+		Task<AgentDomainInfo> GetDomainNameAsync(int idAppUser);
 
 		Task<int> SetDomainNameAsync(int idAppUser, string domainName, string stripeSessionId,
-			bool sslCertificateEnabled, bool isOwnDomain, bool isAgent = true);
+			bool sslCertificateEnabled, bool isOwnDomain);
 
-		Task<bool> GetAgentWebsiteDomainStatusCheck(int idAppUser, bool isAgent = true);
-
-		Task<BrokerWebsiteDomainInfo> GetBrokerWebsiteDomainNameAsync(int idAppUser);
-
-		Task<int> SetBrokerWebsiteDomainNameAsync(int idAppUser, string domainName, string sslCertificateFileName, string sslCertificateFilePath);
+		Task<bool> GetAgentWebsiteDomainStatusCheckAsync(int idAppUser);
     }
 }
