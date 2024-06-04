@@ -1,0 +1,14 @@
+﻿using Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite;
+using System.Threading.Tasks;
+
+namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
+{
+    public interface IBrokerBL
+    {
+        Task<BrokerDomain> GetDomainNameAsync();
+
+        Task<bool> SetDomainNameAsync(string domainName, string sslCertificateFileName, string sslCertificateFilePath);
+
+        Task<bool> GetBrokerWebsiteDomainStatusCheckAsync();
+    }
+}

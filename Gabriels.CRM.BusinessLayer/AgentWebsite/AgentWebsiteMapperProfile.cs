@@ -12,7 +12,7 @@ using Testimonial = Gabriels.CRM.BusinessLayer.Entities.AgentWebsite.Testimonial
 
 namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
-	public class AgentWebsiteMapperProfile : Profile
+    public class AgentWebsiteMapperProfile : Profile
 	{
 		public AgentWebsiteMapperProfile()
 		{
@@ -169,7 +169,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 					!string.IsNullOrWhiteSpace(src.Source) ? src.Source.Trim() : string.Empty));
 			CreateMap<VendorPageSourceInfo, VendorPageSource>();
 
-            CreateMap<DomainInfo, Domain>();
+            CreateMap<AgentDomainInfo, AgentDomain>();            
         }
 	}
 }

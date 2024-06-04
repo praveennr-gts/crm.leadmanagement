@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 {
-	public class AgentDAL : BaseDataAccessLayer, IAgentDAL
+    public class AgentDAL : BaseDataAccessLayer, IAgentDAL
 	{
 		public AgentDAL(ISqlConfigurationProvider sqlConfigurationProvider,
 			IQueryStatsMessageProvider queryStatsMessageProvider)
@@ -25,24 +25,18 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 		{
 		}
 
-		public async Task<DomainInfo> GetDomainNameAsync(int idAppUser, bool isAgent = true)
+		public async Task<AgentDomainInfo> GetDomainNameAsync(int idAppUser)
 		{
-			var storedProcedure = isAgent
-				? "usp_CRM_AgentWebsite_GetDomain"
-				: "usp_CRM_BrokerWebsite_GetDomain";
-			return await QueryFirstOrDefaultAsync<DomainInfo>(storedProcedure, new
+			return await QueryFirstOrDefaultAsync<AgentDomainInfo>("usp_CRM_AgentWebsite_GetDomain", new
 			{
 				IdAppUser = idAppUser
 			});
 		}
 
 		public async Task<int> SetDomainNameAsync(int idAppUser, string domainName, string subscriptionId,
-			bool sslCertificateEnabled, bool isOwnDomain, bool isAgent = true)
+			bool sslCertificateEnabled, bool isOwnDomain)
 		{
-			var storedProcedure = isAgent
-				? "usp_CRM_AgentWebsite_SaveDomain"
-				: "usp_CRM_BrokerWebsite_SaveDomain";
-			return await ExecuteAsync(storedProcedure, new
+			return await ExecuteAsync("usp_CRM_AgentWebsite_SaveDomain", new
 			{
 				IdAppUser = idAppUser,
 				DomainName = domainName,
@@ -52,15 +46,12 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<bool> GetAgentWebsiteDomainStatusCheck(int idAppUser, bool isAgent = true)
+		public async Task<bool> GetAgentWebsiteDomainStatusCheckAsync(int idAppUser)
 		{
-			var storedProcedure = isAgent
-				? "usp_CRM_AgentWebsite_GetDomainStatusCheck"
-				: "usp_CRM_BrokerWebsite_GetDomainStatusCheck";
-			return await QueryFirstOrDefaultAsync<bool>(storedProcedure, new
+			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_AgentWebsite_GetDomainStatusCheck", new
 			{
 				IdAppUser = idAppUser
 			});
-		}
-	}
+		}       
+    }
 }
