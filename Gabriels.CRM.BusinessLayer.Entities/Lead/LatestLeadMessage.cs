@@ -17,5 +17,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Lead
 		public string PropertyAddress { get; set; }
 		public string ListingDetails { get; set; }
 		public bool IsFollowUpEmailSent { get; set; }
+		public string ContactEmail { get; set; }
+		public string ContactPhone { get; set; }
+		public string AgentName { get; set; }
 	}
 }
