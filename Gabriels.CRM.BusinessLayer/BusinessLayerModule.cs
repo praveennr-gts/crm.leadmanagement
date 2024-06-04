@@ -5,6 +5,7 @@ using Gabriels.CRM.BusinessLayer.Account.AdminTool;
 using Gabriels.CRM.BusinessLayer.Agents;
 using Gabriels.CRM.BusinessLayer.AgentWebsite;
 using Gabriels.CRM.BusinessLayer.Authorization;
+using Gabriels.CRM.BusinessLayer.BrokerWebsite;
 using Gabriels.CRM.BusinessLayer.Calendar;
 using Gabriels.CRM.BusinessLayer.Campaigns;
 using Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite;
@@ -275,6 +276,9 @@ namespace Gabriels.CRM.BusinessLayer
 
 			//SupportService
 			builder.RegisterType<SupportServiceBL>().As<ISupportServiceBL>();
-		}
-	}
+
+            // Broker Website Management
+            builder.RegisterType<BrokerBL>().As<IBrokerBL>();
+        }
+    }
 }
