@@ -433,7 +433,8 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 			var useWebsiteNameForWebLeadType = !string.IsNullOrEmpty(websiteName) &&
 			                                   idAccountGroup != 10 &&
-			                                   idAccountGroup != 170;
+                                               idAccountGroup != 170 &&
+                                               idAccountGroup != 434;
 			foreach (var lt in leadTypes)
 			{
 				lt.Name = useWebsiteNameForWebLeadType && lt.IdLeadType == 10
