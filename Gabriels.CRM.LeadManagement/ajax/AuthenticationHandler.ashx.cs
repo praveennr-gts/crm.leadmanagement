@@ -379,46 +379,18 @@ namespace LeadManagement.ajax
 							string.Empty)
 						: string.Empty;
 
-					if (await AccountBL.IsValidLinkFromMarketingEmailAsync(key))
+					var userByEmail = await TryValidateEmailLinkAndCreateNewAgentAsync(key);
+
+					// hack for correcting the single-slash that was encoded from two slashes
+					if ((userByEmail == null || string.IsNullOrWhiteSpace(userByEmail.Token)) && key.Contains("/") && !key.Contains("//"))
 					{
-						var email = await AccountBL.GetEmailFromMarketingEmailLinkAsync(key);
-						var userWasCreated = await AccountBL.CreateNewAgentFromMarketingEmailLinkAsync(email, key);
-						if (userWasCreated)
-						{
-							var userByEmail = await AccountBL.GetApplicationUserInfoByEmailAsync(email);
-							if (userByEmail != null && !string.IsNullOrWhiteSpace(userByEmail.Token))
-							{
-								await AuthenticationManager.SetLoginUserByTokenAsync(userByEmail.Token);
-								HttpContext.Current.Response.Redirect(AuthenticationManager.DefaultLandingPage, true);
-							}
-						}
+						userByEmail = await TryValidateEmailLinkAndCreateNewAgentAsync(key.Replace("/", "//"), true);
 					}
-					else
+
+					if (userByEmail != null && !string.IsNullOrWhiteSpace(userByEmail.Token))
 					{
-						// hack for correcting the single-slash that was encoded from two slashes
-						var replacedKey = key.Replace("/", "//");
-						if (key.Contains("/") && !key.Contains("//") &&
-						    await AccountBL.IsValidLinkFromMarketingEmailAsync(replacedKey))
-						{
-							var email = await AccountBL.GetEmailFromMarketingEmailLinkAsync(replacedKey);
-							var userWasCreated = await AccountBL.CreateNewAgentFromMarketingEmailLinkAsync(
-								email, replacedKey);
-							if (userWasCreated)
-							{
-								var userByEmail = await AccountBL.GetApplicationUserInfoByEmailAsync(email);
-								if (userByEmail != null && !string.IsNullOrWhiteSpace(userByEmail.Token))
-								{
-									await AuthenticationManager.SetLoginUserByTokenAsync(userByEmail.Token);
-									HttpContext.Current.Response.Redirect(AuthenticationManager.DefaultLandingPage,
-										true);
-								}
-							}
-						}
-						else
-						{
-							await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
-								{ { "error", "Invalid/expired reset link." } }, ViewName.Error);
-						}
+						await AuthenticationManager.SetLoginUserByTokenAsync(userByEmail.Token);
+						HttpContext.Current.Response.Redirect(AuthenticationManager.DefaultLandingPage, true);
 					}
 
 					return null;
@@ -429,6 +401,38 @@ namespace LeadManagement.ajax
 					throw new Exception($"Action implementation is missing for {action}.");
 				}
 			}
+		}
+
+		private async Task<ApplicationUser> TryValidateEmailLinkAndCreateNewAgentAsync(string key, bool retried = false)
+		{
+			if (!await AccountBL.IsValidLinkFromMarketingEmailAsync(key))
+			{
+				if (retried)
+				{
+					await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+						{ { "error", "Invalid/expired marketing link." } }, ViewName.Error);
+				}
+
+				return null;
+			}
+
+			var email = await AccountBL.GetEmailFromMarketingEmailLinkAsync(key);
+			if (string.IsNullOrWhiteSpace(email))
+			{
+				await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+					{ { "error", "No valid email found in the marketing link." } }, ViewName.Error);
+				return null;
+			}
+
+			var userWasCreated = await AccountBL.CreateNewAgentFromMarketingEmailLinkAsync(email, key);
+			if (!userWasCreated)
+			{
+				await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+					{ { "error", "No user could be created from the marketing email link." } }, ViewName.Error);
+				return null;
+			}
+
+			return await AccountBL.GetApplicationUserInfoByEmailAsync(email);
 		}
 
 		#region Agent - Data Link
