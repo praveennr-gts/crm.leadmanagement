@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetLastestLeadCount] @IdAppUserContext INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_Report_GetLastestLeadCount] @IdAppUserContext INT
 	,@IdAgent NVARCHAR(50) = NULL
 	,@TimeUnit INT = 0 -- 0 for DAY, 1 for Week, 2 for Month	
 	,@IdContactStatus INT = 0
@@ -15,6 +18,9 @@ BEGIN
 		,@IdAccount INT
 		,@AccountHierarchy NVARCHAR(400)
 		,@IdAppUser INT
+		,@FirstDayOfMonth DATETIME
+
+	SELECT @FirstDayOfMonth = DATEADD(dd, - (DAY(GETDATE()) - 1), GETDATE());
 
 	SELECT @IdAccountGroup = IdAccountGroup
 	FROM dbo.vw_AppUser_AppUserContexts
@@ -76,13 +82,26 @@ BEGIN
 		SET @TimeUnit = 2
 		SET @NumDataPoint = 13
 	END
-	
+
 	IF @TimeUnit = 9
 	BEGIN
 		SET @TimeUnit = 1
-		SET @NumDataPoint = (DAY(DATEDIFF(d,0,GETDATE())/7*7)-1)/7+1
+		SET @NumDataPoint = (DAY(DATEDIFF(d, 0, GETDATE()) / 7 * 7) - 1) / 7 + 1
 	END
-	
+
+	IF @TimeUnit = 10
+	BEGIN
+		SET @TimeUnit = 2
+		SET @NumDataPoint = MONTH(GETDATE())
+	END
+
+	IF @TimeUnit = 11
+	BEGIN
+		SET @TimeUnit = 2
+		SET @NumDataPoint = 12
+		SET @FirstDayOfMonth = DATEADD(MS, - 2, DATEADD(YEAR, 0, DATEADD(YEAR, DATEDIFF(YEAR, 0, GETDATE()), 0))) - 30
+	END
+
 	IF @TimeUnit = 0
 	BEGIN
 		WITH MyCTE
@@ -201,10 +220,6 @@ BEGIN
 
 	IF @TimeUnit = 2
 	BEGIN
-		DECLARE @FirstDayOfMonth DATETIME
-
-		SELECT @FirstDayOfMonth = DATEADD(dd, - (DAY(GETDATE()) - 1), GETDATE());
-
 		WITH MyCTE
 		AS (
 			SELECT DATEADD(MONTH, - (@NumDataPoint - 1), @FirstDayOfMonth) AS DateValue
