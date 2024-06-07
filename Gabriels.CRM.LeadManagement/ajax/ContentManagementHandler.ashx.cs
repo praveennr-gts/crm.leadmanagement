@@ -30,6 +30,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string SetCustomContent = "setContentCustomContent";
 		private const string SetContentCustomContentStatus = "setContentCustomContentStatus"; // new
 
+		private const string GetAboutUs = "getAboutUs";
+		private const string SetAboutUs = "setAboutUs";
+
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
 		public IContentManagementBL ContentManagementBL { get; set; }
@@ -279,6 +282,42 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Message = response
 							? string.Empty
 							: "The custom content's status saving was unsuccessful! Please try again or contact support."
+					};
+				}
+
+				case GetAboutUs:
+				{
+					var (idWebsite, title, text, backgroundImageUrl) = await ContentManagementBL.GetAboutUsAsync(
+						user.IdAppUser);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							IdWebsite = idWebsite,
+							Title = title,
+							Text = text,
+							BackgroundImageURL = backgroundImageUrl
+						}
+					};
+				}
+
+				case SetAboutUs:
+				{
+					var title = ActionParameters.GetString("title");
+					var text = ActionParameters.GetString("text");
+					var backgroundImageUrl = ActionParameters.GetString("backgroundImageURL");
+
+					var response = await ContentManagementBL.SetAboutUsAsync(user.IdAppUser, title, text, backgroundImageUrl);
+
+					return new ProcessActionResult
+					{
+						Status = response,
+						Data = null,
+						Message = response
+							? string.Empty
+							: "About Us values couldn't be set correctly. Please try again or contact support."
 					};
 				}
 
