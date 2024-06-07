@@ -1,0 +1,44 @@
+﻿using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite;
+using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite;
+using Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite;
+using System.Threading.Tasks;
+
+namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
+{
+	public class BrokerWebsiteSettingsBL : BaseBL, IBrokerWebsiteSettingsBL
+	{
+		private readonly IApplicationUserProvider _applicationUserProvider;
+		private readonly IBrokerWebsiteSettingsDAL _brokerWebsiteSettingsDAL;
+		private readonly int _idAppUser;
+
+		public BrokerWebsiteSettingsBL(IBrokerWebsiteSettingsDAL brokerWebsiteSettingsDAL,
+			IApplicationUserProvider applicationUserProvider)
+		{
+			_brokerWebsiteSettingsDAL = brokerWebsiteSettingsDAL;
+
+			_applicationUserProvider = applicationUserProvider;
+			_idAppUser = _applicationUserProvider.GetApplicationUser().IdAppUser;
+		}
+
+
+		public async Task<BrokerWebsiteSeo> GetSeoAsync()
+			=> Mapper.Map<BrokerWebsiteSeo>(await _brokerWebsiteSettingsDAL.GetSeoAsync(_idAppUser));
+
+		public async Task<bool> SetSeoAsync(BrokerWebsiteSeo seo)
+			=> await _brokerWebsiteSettingsDAL.SetSeoAsync(_idAppUser, Mapper.Map<BrokerWebsiteSeoInfo>(seo)) > 0;
+
+		public async Task<string> GetGoogleAnalyticsAsync()
+			=> await _brokerWebsiteSettingsDAL.GetGoogleAnalyticsAsync(_idAppUser);
+
+		public async Task<bool> SetGoogleAnalyticsAsync(string tagId)
+			=> await _brokerWebsiteSettingsDAL.SetGoogleAnalyticsAsync(_idAppUser, tagId) > 0;
+
+		public async Task<string> GetGoogleMapsAsync()
+			=> await _brokerWebsiteSettingsDAL.GetGoogleMapsAsync(_idAppUser);
+
+		public async Task<bool> SetGoogleMapsAsync(string apiKey)
+			=> await _brokerWebsiteSettingsDAL.SetGoogleAnalyticsAsync(_idAppUser, apiKey) > 0;
+	}
+}
