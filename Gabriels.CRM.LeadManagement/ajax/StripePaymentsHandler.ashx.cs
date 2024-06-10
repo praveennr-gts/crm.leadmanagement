@@ -1,6 +1,7 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
+using Gabriels.CRM.BusinessLayer.EnvironmentVariables;
 using Gabriels.CRM.BusinessLayer.PropertyWebsite;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Entities.Enums;
@@ -35,11 +36,16 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string OrderCancel = "OrderCancel";
 		private const string CancelSubscription = "CancelSubscription";
 
+		public const string StripeSecretApiKeyAgentWebsiteVariableName = "StripeSecretApiKeyPropertyWebsite";
+		public const string StripeSecretApiKeyPropertyWebsiteVariableName = "StripeSecretApiKeyPropertyWebsite";
+
 		public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
 
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 
 		public IAccountBL AccountBL { get; set; }
+
+		public IEnvironmentVariablesBL EnvironmentVariablesBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -53,7 +59,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			{
 				case CreateFullVelocityCheckoutSession:
 				{
-					StripeConfiguration.ApiKey = settings.StripeSecretApiKeyPropertyWebsite;
+					StripeConfiguration.ApiKey = await EnvironmentVariablesBL.GetEnvironmentVariableAsync(
+						StripeSecretApiKeyPropertyWebsiteVariableName);
 					var options = new SessionCreateOptions
 					{
 						PaymentMethodTypes = new List<string> { "card" },
@@ -84,8 +91,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case OrderSuccess:
 				case OrderCancel:
 				{
-					StripeConfiguration.ApiKey = settings.StripeSecretApiKeyPropertyWebsite;
-					var sessionId = ActionParameters.GetString("session_id");
+					StripeConfiguration.ApiKey = await EnvironmentVariablesBL.GetEnvironmentVariableAsync(
+						StripeSecretApiKeyPropertyWebsiteVariableName);
+						var sessionId = ActionParameters.GetString("session_id");
 					try
 					{
 						var stripeSession = await sessionService.GetAsync(sessionId);
@@ -195,8 +203,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case CancelSubscription:
 				{
-					StripeConfiguration.ApiKey = settings.StripeSecretApiKeyPropertyWebsite;
-					var subscriptionId = ActionParameters.GetString("SubscriptionId") ?? string.Empty;
+					StripeConfiguration.ApiKey = await EnvironmentVariablesBL.GetEnvironmentVariableAsync(
+						StripeSecretApiKeyPropertyWebsiteVariableName);
+						var subscriptionId = ActionParameters.GetString("SubscriptionId") ?? string.Empty;
 					if (string.IsNullOrWhiteSpace(subscriptionId))
 					{
 						return new ProcessActionResult
@@ -281,7 +290,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case CreateAgentWebsiteSubscription:
 				{
-					StripeConfiguration.ApiKey = settings.StripeSecretApiKeyAgentWebsite;
+					StripeConfiguration.ApiKey = await EnvironmentVariablesBL.GetEnvironmentVariableAsync(
+						StripeSecretApiKeyAgentWebsiteVariableName);
 					var subscriptionPlanType = ActionParameters.GetIntOrNull("subscriptionPlanType");
 					var addCustomDomain = ActionParameters.GetIntOrNull("domainType") == (int)DomainType.CustomDomain;
 					var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false;
@@ -314,7 +324,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case CreatePropertyWebsiteSubscription:
 				{
-					StripeConfiguration.ApiKey = settings.StripeSecretApiKeyPropertyWebsite;
+					StripeConfiguration.ApiKey = await EnvironmentVariablesBL.GetEnvironmentVariableAsync(
+						StripeSecretApiKeyPropertyWebsiteVariableName);
 					var subscriptionPlanType = ActionParameters.GetIntOrNull("subscriptionPlanType");
 					var addCustomDomain = ActionParameters.GetIntOrNull("domainType") == (int)DomainType.CustomDomain;
 					var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false;
@@ -348,7 +359,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case CreateSetupIntent:
 				{
-					StripeConfiguration.ApiKey = settings.StripeSecretApiKeyPropertyWebsite;
+					StripeConfiguration.ApiKey = await EnvironmentVariablesBL.GetEnvironmentVariableAsync(
+						StripeSecretApiKeyPropertyWebsiteVariableName);
 					var customer = await CreateOrRetrieveStripeCustomer(currentUser);
 					var options = new SetupIntentCreateOptions
 					{
@@ -727,19 +739,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				default:
 					return "<html><body><h1>Thank you for purchasing Agent Website!</h1></body></html>";
 			}
-		}
-
-
-
-		public class SubscriptionCreateResponse
-		{
-			public Subscription Subscription { get; set; }
-
-			public Dictionary<string, long> DisplayItems { get; set; }
-
-			public long Total { get; set; }
-
-			public string PaymentMethod { get; set; }
 		}
 	}
 }
