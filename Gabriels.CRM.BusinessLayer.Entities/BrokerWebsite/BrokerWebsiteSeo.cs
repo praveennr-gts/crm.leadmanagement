@@ -2,32 +2,34 @@
 {
 	public class BrokerWebsiteSeo
 	{
-		public string HomePagePMT { get; set; }
+		public int IdWebsite { get; set; }
 
-		public string HomePagePMD { get; set; }
+		public string HomePagePageMetaTitle { get; set; }
 
-		public string SearchResultsPagePMT { get; set; }
+		public string HomePagePageMetaDescription { get; set; }
 
-		public string SearchResultsPagePMD { get; set; }
+		public string SearchResultsPagePageMetaTitle { get; set; }
 
-		public string ListingDetailsPagePMT { get; set; }
+		public string SearchResultsPagePageMetaDescription { get; set; }
 
-		public string ListingDetailsPagePMD { get; set; }
+		public string ListingDetailsPagePageMetaTitle { get; set; }
 
-		public string AgentResultsPagePMT { get; set; }
+		public string ListingDetailsPagePageMetaDescription { get; set; }
 
-		public string AgentResultsPagePMD { get; set; }
+		public string AgentResultsPagePageMetaTitle { get; set; }
 
-		public string AgentProfilePagePMT { get; set; }
+		public string AgentResultsPagePageMetaDescription { get; set; }
 
-		public string AgentProfilePagePMD { get; set; }
+		public string AgentProfilePagePageMetaTitle { get; set; }
 
-		public string OfficeResultsPagePMT { get; set; }
+		public string AgentProfilePagePageMetaDescription { get; set; }
 
-		public string OfficeResultsPagePMD { get; set; }
+		public string OfficeResultsPagePageMetaTitle { get; set; }
 
-		public string OfficeProfilePagePMT { get; set; }
+		public string OfficeResultsPagePageMetaDescription { get; set; }
 
-		public string OfficeProfilePagePMD { get; set; }
+		public string OfficeProfilePagePageMetaTitle { get; set; }
+
+		public string OfficeProfilePagePageMetaDescription { get; set; }
 	}
 }

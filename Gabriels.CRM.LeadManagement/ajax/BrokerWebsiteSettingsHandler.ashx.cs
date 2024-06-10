@@ -41,20 +41,20 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var seo = new BrokerWebsiteSeo
 					{
-						HomePagePMT = ActionParameters.GetString("HomePagePageMetaTitle"),
-						HomePagePMD = ActionParameters.GetString("HomePagePageMetaDescription"),
-						SearchResultsPagePMT = ActionParameters.GetString("SearchResultsPagePageMetaTitle"),
-						SearchResultsPagePMD = ActionParameters.GetString("SearchResultsPagePageMetaDescription"),
-						ListingDetailsPagePMT = ActionParameters.GetString("ListingDetailsPagePageMetaTitle"),
-						ListingDetailsPagePMD = ActionParameters.GetString("ListingDetailsPagePageMetaDescription"),
-						AgentResultsPagePMT = ActionParameters.GetString("AgentResultsPagePageMetaTitle"),
-						AgentResultsPagePMD = ActionParameters.GetString("AgentResultsPagePageMetaDescription"),
-						AgentProfilePagePMT = ActionParameters.GetString("AgentProfilePagePageMetaTitle"),
-						AgentProfilePagePMD = ActionParameters.GetString("AgentProfilePagePageMetaDescription"),
-						OfficeResultsPagePMT = ActionParameters.GetString("OfficeResultsPagePageMetaTitle"),
-						OfficeResultsPagePMD = ActionParameters.GetString("OfficeResultsPagePageMetaDescription"),
-						OfficeProfilePagePMT = ActionParameters.GetString("OfficeProfilePagePageMetaTitle"),
-						OfficeProfilePagePMD = ActionParameters.GetString("OfficeProfilePagePageMetaDescription")
+						HomePagePageMetaTitle = ActionParameters.GetString("HomePagePageMetaTitle"),
+						HomePagePageMetaDescription = ActionParameters.GetString("HomePagePageMetaDescription"),
+						SearchResultsPagePageMetaTitle = ActionParameters.GetString("SearchResultsPagePageMetaTitle"),
+						SearchResultsPagePageMetaDescription = ActionParameters.GetString("SearchResultsPagePageMetaDescription"),
+						ListingDetailsPagePageMetaTitle = ActionParameters.GetString("ListingDetailsPagePageMetaTitle"),
+						ListingDetailsPagePageMetaDescription = ActionParameters.GetString("ListingDetailsPagePageMetaDescription"),
+						AgentResultsPagePageMetaTitle = ActionParameters.GetString("AgentResultsPagePageMetaTitle"),
+						AgentResultsPagePageMetaDescription = ActionParameters.GetString("AgentResultsPagePageMetaDescription"),
+						AgentProfilePagePageMetaTitle = ActionParameters.GetString("AgentProfilePagePageMetaTitle"),
+						AgentProfilePagePageMetaDescription = ActionParameters.GetString("AgentProfilePagePageMetaDescription"),
+						OfficeResultsPagePageMetaTitle = ActionParameters.GetString("OfficeResultsPagePageMetaTitle"),
+						OfficeResultsPagePageMetaDescription = ActionParameters.GetString("OfficeResultsPagePageMetaDescription"),
+						OfficeProfilePagePageMetaTitle = ActionParameters.GetString("OfficeProfilePagePageMetaTitle"),
+						OfficeProfilePagePageMetaDescription = ActionParameters.GetString("OfficeProfilePagePageMetaDescription")
 					};
 
 					var response = await BrokerWebsiteSettingsBL.SetSeoAsync(seo);
@@ -74,7 +74,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = result,
+						Data = new { GoogleAnalyticsTagId = result },
 						Message = string.Empty
 					};
 				}
@@ -100,7 +100,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = result,
+						Data = new { GoogleMapsApiKey = result },
 						Message = string.Empty
 					};
 				}

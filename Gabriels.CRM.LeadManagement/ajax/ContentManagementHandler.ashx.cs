@@ -305,9 +305,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case SetAboutUs:
 				{
-					var title = ActionParameters.GetString("title");
-					var text = ActionParameters.GetString("text");
-					var backgroundImageUrl = ActionParameters.GetString("backgroundImageURL");
+					var title = ActionParameters.GetString("Title");
+					var text = ActionParameters.GetString("Text");
+					var backgroundImageUrl = ActionParameters.GetString("BackgroundImageURL");
 
 					var response = await ContentManagementBL.SetAboutUsAsync(user.IdAppUser, title, text, backgroundImageUrl);
 
