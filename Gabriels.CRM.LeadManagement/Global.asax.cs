@@ -1,6 +1,6 @@
 ﻿using Autofac;
 using Autofac.Integration.Web;
-using Gabriels.CRM.BusinessLayer.EnviromentVariables;
+using Gabriels.CRM.BusinessLayer.EnvironmentVariables;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.ModuleContainer;
@@ -24,7 +24,7 @@ namespace Gabriels.CRM.LeadManagement
 			// initialize container
 			Container.Initialize(new List<Module> { new PresentationModule() });
 			
-			var environmentVariablesBL = Container.Resolve<IEnviromentVariablesBL>();
+			var environmentVariablesBL = Container.Resolve<IEnvironmentVariablesBL>();
 
 			// set log4net variables
 			XmlConfigurator.ConfigureAndWatch(new System.IO.FileInfo(Server.MapPath("~") + "log4net.config"));
