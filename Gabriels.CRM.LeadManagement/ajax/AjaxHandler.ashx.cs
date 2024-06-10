@@ -1,12 +1,12 @@
-﻿using System;
-using System.Net;
-using System.Threading.Tasks;
-using System.Web;
-using Gabriels.CRM.BusinessLayer.Configuration;
+﻿using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Base;
+using System;
+using System.Net;
+using System.Threading.Tasks;
+using System.Web;
 
 namespace LeadManagement.ajax
 {

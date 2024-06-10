@@ -25,7 +25,7 @@ using Gabriels.CRM.BusinessLayer.Deals;
 using Gabriels.CRM.BusinessLayer.Deals.Processors;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.EnterListings;
-using Gabriels.CRM.BusinessLayer.EnviromentVariables;
+using Gabriels.CRM.BusinessLayer.EnvironmentVariables;
 using Gabriels.CRM.BusinessLayer.EWS.Getters;
 using Gabriels.CRM.BusinessLayer.Files;
 using Gabriels.CRM.BusinessLayer.Help;
@@ -247,7 +247,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<MetadataMapperFactory>().As<IMetadataMapperFactory>();
 
 			// DX
-			builder.RegisterType<EnviromentVariablesBL>().As<IEnviromentVariablesBL>();
+			builder.RegisterType<EnvironmentVariablesBL>().As<IEnvironmentVariablesBL>();
 			builder.RegisterType<DXServiceProxyBL>().As<IDXServiceProxyBL>();
 			builder.RegisterType<DXServiceProviderBL>().As<IDXServiceProviderBL>();
 

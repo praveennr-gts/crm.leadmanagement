@@ -1,6 +1,6 @@
 ﻿using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.LeadManagement;
-using Gabriels.CRM.BusinessLayer.EnviromentVariables;
+using Gabriels.CRM.BusinessLayer.EnvironmentVariables;
 using System;
 using System.Threading.Tasks;
 using Gabriels.CRM.Common.Logging;
@@ -9,7 +9,7 @@ namespace LeadManagement.ajax
 {
 	public class CustomerServiceHandler : AjaxHandler
 	{
-		public IEnviromentVariablesBL EnvironmentVariablesBL { get; set; }
+		public IEnvironmentVariablesBL EnvironmentVariablesBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
 		private const string GetCustomerServiceReportUrl = "GetCustomerServiceReportUrl";
