@@ -1,7 +1,9 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
+using Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -141,5 +143,20 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			var customContentInfo = Mapper.Map<CustomContentInfo>(customContent);
 			return await _contentManagementDAL.SaveCustomContentStatusAsync(idAppUser, customContentInfo, isAgent) > 0;
 		}
+
+
+		public async Task<Tuple<int, string, string, string>> GetAboutUsAsync(int idAppUser)
+		{
+			var result = await _contentManagementDAL.GetAboutUsAsync(idAppUser);
+			return new Tuple<int, string, string, string>(result.IdWebsite, result.Title, result.Text, result.BackGroundImageURL);
+		}
+
+		public async Task<bool> SetAboutUsAsync(int idAppUser, string title, string text, string backgroundImageUrl)
+			=> await _contentManagementDAL.SetAboutUsAsync(idAppUser, new AboutUsInfo
+			{
+				Title = title,
+				Text = text,
+				BackGroundImageURL = backgroundImageUrl
+			}) > 0;
 	}
 }

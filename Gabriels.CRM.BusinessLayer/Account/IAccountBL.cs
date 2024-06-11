@@ -44,20 +44,24 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			bool? googleSyncEnabled = null, bool? exchangeSyncEnabled = null, bool? exchangeServerSyncEnabled = null,
 			string exchangeServerEmail = null, string exchangeServerLogin = null, string exchangeServerPassword = null,
 			string exchangeServer = null, string leadRoutingEnabled = null, string instagramUrl = null,
-			string primaryEmail = null, string primaryPhone = null, string secondaryPhone = null, 
+			string primaryEmail = null, string primaryPhone = null, string secondaryPhone = null,
 			int? primaryPhoneType = null, int? secondaryPhoneType = null, string websiteName = null,
 			string profileImageUrl = null, string profileRoundelImageUrl = null, decimal? salesGoal = null,
 			decimal? rentalsGoal = null, double? salesCommissionGoal = null, double? rentalsCommissionGoal = null,
 			bool followUpSMS = false, bool followUpEmail = false, bool followUpCalendar = false,
-			bool includeMyListingInDailyQuickLook = false, bool authorizeLogInAs = false, bool? exchangeAutoSyncEnabled = null,
-			string agentTitle = null, string agentLogo = null, string bio = null, string address1 = null, string address2 = null,
-			string country = null, string state = null, string city = null, string neighborhood = null, string zip = null,
-			string secondaryEmail = null, IList<ProfileVideo> videos = null, IList<ServiceArea> serviceAreas = null, 
+			bool includeMyListingInDailyQuickLook = false, bool authorizeLogInAs = false,
+			bool? exchangeAutoSyncEnabled = null,
+			string agentTitle = null, string agentLogo = null, string bio = null, string address1 = null,
+			string address2 = null,
+			string country = null, string state = null, string city = null, string neighborhood = null,
+			string zip = null,
+			string secondaryEmail = null, IList<ProfileVideo> videos = null, IList<ServiceArea> serviceAreas = null,
 			IList<Testimonial> testimonials = null, IList<Press> press = null, string youtubeUrl = null,
 			string vimeoUrl = null, string pinterestUrl = null, int? utcOffsetMinutes = null, bool isMainUpdate = false,
 			string stripeCustomerId = null, string stripeDefaultPaymentMethodId = null);
 
-		Task<bool> UpdateExchangeSyncInfoAsync(ApplicationUser currentUser, OAuthSyncResponse obj, bool exchangeAutoSyncEnabled);
+		Task<bool> UpdateExchangeSyncInfoAsync(ApplicationUser currentUser, OAuthSyncResponse obj,
+			bool exchangeAutoSyncEnabled);
 
 		Task<bool> UpdateExchangeSyncInfoAsync(string authenticationToken, string exchangeSyncAccessToken,
 			int expiresIn, string exchangeSyncRefreshToken = null);
@@ -65,7 +69,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		Task<bool> UpdateExchangeSyncInfoAsync(string authenticationToken, bool exchangeAutoSyncEnabled,
 			bool exchangeSyncEnabled);
 
-		Task<bool> UpdateGoogleSyncInfoAsync(ApplicationUser currentUser, OAuthSyncResponse obj);		
+		Task<bool> UpdateGoogleSyncInfoAsync(ApplicationUser currentUser, OAuthSyncResponse obj);
 
 		Task<bool> SetHelpVisibility(bool confluenceHelpEnabled);
 
@@ -87,9 +91,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		Task<Tuple<IEnumerable<Agent>, int>> GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(int idAccount,
 			string searchTerm, int maxNoOfAgents);
 
-		Task<IEnumerable<EnterListingsAgent>> GetAgentsBySearchTermAsync(string searchTerm, int count, bool includeAgentsWithoutUserAccounts);
+		Task<IEnumerable<EnterListingsAgent>> GetAgentsBySearchTermAsync(string searchTerm, int count,
+			bool includeAgentsWithoutUserAccounts);
 
-		Task<IEnumerable<Agent>> GetCompanyAgentsBySearchTermAsync(string searchTerm, int count, bool includeAgentsWithoutUserAccounts);
+		Task<IEnumerable<Agent>> GetCompanyAgentsBySearchTermAsync(string searchTerm, int count,
+			bool includeAgentsWithoutUserAccounts);
 
 		Task<IEnumerable<Agent>> GetAgentsByIdRegionAsync(int idRegion, string searchTerm, int count);
 
@@ -156,7 +162,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		Task<string> GetTempAuthenticationTokenAsync(int idAppUserPassed);
 		Task<Dictionary<string, object>> GetRenderContextAsync();
 		Task<SSOCredentials> GetSSOLoginCredentialsAsync(SSOProvider ssoProvider);
-		
+
 		Task<Agent> GetAgentByIdMLSOrEmailAsync(string idMLS, string email);
 
 		Task<bool> SendEmailConfirmationNotification(ApplicationUser appUser, ConfigPaymentType idPaymentType = null);
@@ -165,7 +171,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<bool> CloseDataLinkModal(ApplicationUser appUser, bool closeDataLinkModal = true);
 
-		Task<bool> UpdateDataLinkForRegisteredUser(int idAppUser, string idAgent, 
+		Task<bool> UpdateDataLinkForRegisteredUser(int idAppUser, string idAgent,
 			int idAccountGroup, int idAccount);
 
 		Task<bool> IsDataLinkCompletedAsync();
@@ -178,6 +184,12 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<bool> AddUserSessionAsync(int idAppUser, string sessionId, string sessionKey, string sessionValue);
 
-        Task<string> GetUserSessionAsync(int idAppUser, string sessionId);
-    }
+		Task<string> GetUserSessionAsync(int idAppUser, string sessionId);
+
+		Task<bool> IsValidLinkFromMarketingEmailAsync(string encodedKey);
+
+		Task<string> GetEmailFromMarketingEmailLinkAsync(string encodedKey);
+
+		Task<bool> CreateNewAgentFromMarketingEmailLinkAsync(string email, string encodedKey);
+	}
 }

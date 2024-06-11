@@ -1,9 +1,9 @@
-﻿using System;
-using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.DXServiceProxy;
-using Gabriels.CRM.BusinessLayer.EnviromentVariables;
+﻿using Gabriels.CRM.BusinessLayer.DXServiceProxy;
+using Gabriels.CRM.BusinessLayer.EnvironmentVariables;
 using Moq;
 using NUnit.Framework;
+using System;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 {
@@ -50,13 +50,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 		public async Task Test_GetDXServiceInstance()
 		{
 			//Arrange
-			var enviromentVariablesBL = new Mock<IEnviromentVariablesBL>();
+			var environmentVariablesBL = new Mock<IEnvironmentVariablesBL>();
 
-			enviromentVariablesBL.Setup(proxy => proxy.GetEnvironmentVariableAsync(It.Is<string>(value => value.Equals(DXServiceProviderBL.DXServiceModelConfigurationEnvironmentVariableName))))
+			environmentVariablesBL.Setup(proxy => proxy.GetEnvironmentVariableAsync(It.Is<string>(value => value.Equals(DXServiceProviderBL.DXServiceModelConfigurationEnvironmentVariableName))))
 				.ReturnsAsync(dxServiceModelConfigurationXml);
 
 			//Act
-			var result = await new DXServiceProviderBL(enviromentVariablesBL.Object).GetDXServiceInstanceAsync();
+			var result = await new DXServiceProviderBL(environmentVariablesBL.Object).GetDXServiceInstanceAsync();
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -66,13 +66,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 		public void Test_GetDXServiceInstance_ThrowsExceptionWhenConfigurationIsNull()
 		{
 			//Arrange
-			var enviromentVariablesBL = new Mock<IEnviromentVariablesBL>();
+			var environmentVariablesBL = new Mock<IEnvironmentVariablesBL>();
 
-			enviromentVariablesBL.Setup(proxy => proxy.GetEnvironmentVariableAsync(It.Is<string>(value => value.Equals(DXServiceProviderBL.DXServiceModelConfigurationEnvironmentVariableName))))
+			environmentVariablesBL.Setup(proxy => proxy.GetEnvironmentVariableAsync(It.Is<string>(value => value.Equals(DXServiceProviderBL.DXServiceModelConfigurationEnvironmentVariableName))))
 				.ReturnsAsync((string)null);
 
 			//Act
-			AsyncTestDelegate testDelegate = async () => await new DXServiceProviderBL(enviromentVariablesBL.Object).GetDXServiceInstanceAsync();
+			AsyncTestDelegate testDelegate = async () => await new DXServiceProviderBL(environmentVariablesBL.Object).GetDXServiceInstanceAsync();
 
 			//Assert
 			Assert.ThrowsAsync<ArgumentNullException>(testDelegate);
@@ -82,13 +82,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 		public void Test_GetDXServiceInstance_ThrowsExceptionWhenConfigurationIsEmpty()
 		{
 			//Arrange
-			var enviromentVariablesBL = new Mock<IEnviromentVariablesBL>();
+			var environmentVariablesBL = new Mock<IEnvironmentVariablesBL>();
 
-			enviromentVariablesBL.Setup(proxy => proxy.GetEnvironmentVariableAsync(It.Is<string>(value => value.Equals(DXServiceProviderBL.DXServiceModelConfigurationEnvironmentVariableName))))
+			environmentVariablesBL.Setup(proxy => proxy.GetEnvironmentVariableAsync(It.Is<string>(value => value.Equals(DXServiceProviderBL.DXServiceModelConfigurationEnvironmentVariableName))))
 				.ReturnsAsync(String.Empty);
 
 			//Act
-			AsyncTestDelegate testDelegate = async () => await new DXServiceProviderBL(enviromentVariablesBL.Object).GetDXServiceInstanceAsync();
+			AsyncTestDelegate testDelegate = async () => await new DXServiceProviderBL(environmentVariablesBL.Object).GetDXServiceInstanceAsync();
 
 			//Assert
 			Assert.ThrowsAsync<InvalidOperationException>(testDelegate);

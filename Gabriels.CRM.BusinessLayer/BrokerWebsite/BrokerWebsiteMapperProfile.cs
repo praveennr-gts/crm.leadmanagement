@@ -4,11 +4,76 @@ using Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite;
 
 namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 {
-    public class BrokerWebsiteMapperProfile : Profile
-    {
-        public BrokerWebsiteMapperProfile()
-        {
-            CreateMap<BrokerDomainInfo, BrokerDomain>();
-        }
-    }
+	public class BrokerWebsiteMapperProfile : Profile
+	{
+		public BrokerWebsiteMapperProfile()
+		{
+			CreateMap<BrokerDomainInfo, BrokerDomain>();
+
+			CreateMap<BrokerWebsiteSeoInfo, BrokerWebsiteSeo>()
+				.ForMember(dst => dst.IdWebsite,
+					map => map.MapFrom(src => src.IdWebsite))
+				.ForMember(dst => dst.HomePagePageMetaTitle,
+					map => map.MapFrom(src => src.HomePagePMT))
+				.ForMember(dst => dst.HomePagePageMetaDescription,
+					map => map.MapFrom(src => src.HomePagePMD))
+				.ForMember(dst => dst.SearchResultsPagePageMetaTitle,
+					map => map.MapFrom(src => src.SearchResultsPagePMT))
+				.ForMember(dst => dst.SearchResultsPagePageMetaDescription,
+					map => map.MapFrom(src => src.SearchResultsPagePMD))
+				.ForMember(dst => dst.ListingDetailsPagePageMetaTitle,
+					map => map.MapFrom(src => src.ListingDetailsPagePMT))
+				.ForMember(dst => dst.ListingDetailsPagePageMetaDescription,
+					map => map.MapFrom(src => src.ListingDetailsPagePMD))
+				.ForMember(dst => dst.AgentResultsPagePageMetaTitle,
+					map => map.MapFrom(src => src.AgentResultsPagePMT))
+				.ForMember(dst => dst.AgentResultsPagePageMetaDescription,
+					map => map.MapFrom(src => src.AgentResultsPagePMD))
+				.ForMember(dst => dst.AgentProfilePagePageMetaTitle,
+					map => map.MapFrom(src => src.AgentProfilePagePMT))
+				.ForMember(dst => dst.AgentProfilePagePageMetaDescription,
+					map => map.MapFrom(src => src.AgentProfilePagePMD))
+				.ForMember(dst => dst.OfficeResultsPagePageMetaTitle,
+					map => map.MapFrom(src => src.OfficeResultsPagePMT))
+				.ForMember(dst => dst.OfficeResultsPagePageMetaDescription,
+					map => map.MapFrom(src => src.OfficeResultsPagePMD))
+				.ForMember(dst => dst.OfficeProfilePagePageMetaTitle,
+					map => map.MapFrom(src => src.OfficeProfilePagePMT))
+				.ForMember(dst => dst.OfficeProfilePagePageMetaDescription,
+					map => map.MapFrom(src => src.OfficeProfilePagePMD));
+
+			CreateMap<BrokerWebsiteSeo, BrokerWebsiteSeoInfo>()
+				.ForMember(dst => dst.IdWebsite,
+					map => map.MapFrom(src => src.IdWebsite))
+				.ForMember(dst => dst.HomePagePMT,
+					map => map.MapFrom(src => src.HomePagePageMetaTitle))
+				.ForMember(dst => dst.HomePagePMD,
+					map => map.MapFrom(src => src.HomePagePageMetaDescription))
+				.ForMember(dst => dst.SearchResultsPagePMT,
+					map => map.MapFrom(src => src.SearchResultsPagePageMetaTitle))
+				.ForMember(dst => dst.SearchResultsPagePMD,
+					map => map.MapFrom(src => src.SearchResultsPagePageMetaDescription))
+				.ForMember(dst => dst.ListingDetailsPagePMT,
+					map => map.MapFrom(src => src.ListingDetailsPagePageMetaTitle))
+				.ForMember(dst => dst.ListingDetailsPagePMD,
+					map => map.MapFrom(src => src.ListingDetailsPagePageMetaDescription))
+				.ForMember(dst => dst.AgentResultsPagePMT,
+					map => map.MapFrom(src => src.AgentResultsPagePageMetaTitle))
+				.ForMember(dst => dst.AgentResultsPagePMD,
+					map => map.MapFrom(src => src.AgentResultsPagePageMetaDescription))
+				.ForMember(dst => dst.AgentProfilePagePMT,
+					map => map.MapFrom(src => src.AgentProfilePagePageMetaTitle))
+				.ForMember(dst => dst.AgentProfilePagePMD,
+					map => map.MapFrom(src => src.AgentProfilePagePageMetaDescription))
+				.ForMember(dst => dst.OfficeResultsPagePMT,
+					map => map.MapFrom(src => src.OfficeResultsPagePageMetaTitle))
+				.ForMember(dst => dst.OfficeResultsPagePMD,
+					map => map.MapFrom(src => src.OfficeResultsPagePageMetaDescription))
+				.ForMember(dst => dst.OfficeProfilePagePMT,
+					map => map.MapFrom(src => src.OfficeProfilePagePageMetaTitle))
+				.ForMember(dst => dst.OfficeProfilePagePMD,
+					map => map.MapFrom(src => src.OfficeProfilePagePageMetaDescription));
+
+		}
+	}
 }

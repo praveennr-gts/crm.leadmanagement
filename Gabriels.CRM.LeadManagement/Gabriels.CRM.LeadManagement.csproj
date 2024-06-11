@@ -118,6 +118,9 @@
     <Compile Include="ajax\AuthenticationHandler.ashx.cs">
       <DependentUpon>AuthenticationHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\BrokerWebsiteSettingsHandler.ashx.cs">
+      <DependentUpon>BrokerWebsiteSettingsHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\SupportServiceHandler.ashx.cs">
       <DependentUpon>SupportServiceHandler.ashx</DependentUpon>
     </Compile>
@@ -245,6 +248,7 @@
     <Compile Include="InternalClasses\CampaignEmailListing.cs" />
     <Compile Include="InternalClasses\ListingImpressions.cs" />
     <Compile Include="InternalClasses\OAuthSyncConfiguration.cs" />
+    <Compile Include="InternalClasses\SubscriptionCreateResponse.cs" />
     <Compile Include="OAuth\OAuth.aspx.cs">
       <DependentUpon>OAuth.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -399,6 +403,7 @@
     <Content Include="ajax\AgentWebsiteManagementHandler.ashx" />
     <Content Include="ajax\TaskHandler.ashx" />
     <Content Include="ajax\SupportServiceHandler.ashx" />
+    <Content Include="ajax\BrokerWebsiteSettingsHandler.ashx" />
     <None Include="Properties\PublishProfiles\Local Export.pubxml" />
     <None Include="Properties\PublishProfiles\Local File System.pubxml" />
     <Content Include="ServiceProxy.ashx" />

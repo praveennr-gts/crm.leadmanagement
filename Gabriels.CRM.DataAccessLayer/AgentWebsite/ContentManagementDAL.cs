@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.DataAccessLayer.Base;
+﻿using System;
+using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.DataAccessLayer.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
@@ -7,6 +8,8 @@ using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite;
+using System.Windows.Documents;
 
 namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 {
@@ -174,5 +177,22 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 					TVPType.CustomContent, TVPColumnDefinition.CustomContentType)
 			});
 		}
+
+		public async Task<AboutUsInfo> GetAboutUsAsync(int idAppUser)
+		{
+			return await QueryFirstOrDefaultAsync<AboutUsInfo>("usp_CRM_BrokerWebsiteContent_GetAboutUs", new
+			{
+				IdAppUser = idAppUser
+			});
+		}
+
+		public async Task<int> SetAboutUsAsync(int idAppUser, AboutUsInfo aboutUsInfo)
+			=> await ExecuteAsync("usp_CRM_BrokerWebsiteContent_SaveAboutUs", new
+			{
+				IdAppUser = idAppUser,
+				aboutUsInfo.Title,
+				aboutUsInfo.Text,
+				aboutUsInfo.BackGroundImageURL
+			});
 	}
 }

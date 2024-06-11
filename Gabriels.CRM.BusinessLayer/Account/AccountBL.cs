@@ -53,7 +53,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_applicationUserProvider = applicationUserProvider;
 			_timeZoneBL = timeZoneBL;
 			_md5Hasher = md5Hasher;
-			_userBL = userBL;			
+			_userBL = userBL;
 		}
 
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
@@ -70,9 +70,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_ewsDAL = ewsDAL;
 			_authorizationManager = authorizationManager;
 			_userBL = userBL;
-
 		}
-	
+
 		public AccountBL(IAccountDAL accountDAL, IApplicationUserProvider applicationUserProvider, IUserBL userBL)
 		{
 			_accountDAL = accountDAL;
@@ -82,7 +81,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
 			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher,
-			IEncryptor encryptor, IDecryptor decryptor, IEWSDAL ewsDAL, IAuthorizationManager authorizationManager, IUserBL userBL, IWebsiteSettingsDAL websiteSettingsDAL)
+			IEncryptor encryptor, IDecryptor decryptor, IEWSDAL ewsDAL, IAuthorizationManager authorizationManager,
+			IUserBL userBL, IWebsiteSettingsDAL websiteSettingsDAL)
 		{
 			_accountDAL = accountDAL;
 			_authorizationBL = authorizationBL;
@@ -98,31 +98,22 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByTokenAsync(string token)
-		{
-			return await GetApplicationUserFromApplicationUserInfoAsync(await _accountDAL.GetApplicationUserInfoByTokenAsync(token));
-		}
+			=> await GetApplicationUserFromApplicationUserInfoAsync(
+				await _accountDAL.GetApplicationUserInfoByTokenAsync(token));
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByEmailAsync(string email)
-		{			
+		{
 			var appUserInfo = await _accountDAL.GetApplicationUserInfoByEmailAsync(email);
-
-			if (appUserInfo != null)
-			{
-				return await GetApplicationUserFromApplicationUserInfoAsync(appUserInfo);
-			}
-
-			return null;
+			return appUserInfo == null ? null : await GetApplicationUserFromApplicationUserInfoAsync(appUserInfo);
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password)
-		{			
-			return await GetApplicationUserFromApplicationUserInfoAsync(await _accountDAL.GetApplicationUserInfoByUsernameAndPasswordAsync(email, password));
-		}
+			=> await GetApplicationUserFromApplicationUserInfoAsync(
+				await _accountDAL.GetApplicationUserInfoByUsernameAndPasswordAsync(email, password));
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByIdAppUserAsync(int idAppUser)
-		{
-			return await GetApplicationUserFromApplicationUserInfoAsync(await _accountDAL.GetApplicationUserInfoByIdAppUserAsync(idAppUser));
-		}
+			=> await GetApplicationUserFromApplicationUserInfoAsync(
+				await _accountDAL.GetApplicationUserInfoByIdAppUserAsync(idAppUser));
 
 		private async Task<ApplicationUser> GetApplicationUserFromApplicationUserInfoAsync(ApplicationUserInfo applicationUserInfo)
 		{
@@ -132,7 +123,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				return null;
 			}
 
-			applicationUser.UnparsedConfiguration = GetFeatureConfiguration(applicationUser.IdAppUser, applicationUserInfo.FeatureConfiguration, applicationUserInfo.UserFeatures);
+			applicationUser.UnparsedConfiguration = GetFeatureConfiguration(applicationUser.IdAppUser,
+				applicationUserInfo.FeatureConfiguration, applicationUserInfo.UserFeatures);
 
 			var contextsTask = _authorizationBL.GetApplicationUserContextsAsync(applicationUser.IdAppUser);
 			applicationUser.Contexts = await contextsTask;
@@ -140,13 +132,15 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var activeContext = applicationUser.Contexts.FirstOrDefault(ctx => ctx.IsActive);
 			await SetCurrentContextData(applicationUser, activeContext?.IdAppUserContext ?? 0);
 
-			applicationUser.Website = await GetAccountWebsiteInfoAsync(applicationUser.CurrentContext.IdAccountGroup, applicationUser.CurrentContext.IdAccount);
+			applicationUser.Website = await GetAccountWebsiteInfoAsync(applicationUser.CurrentContext.IdAccountGroup,
+				applicationUser.CurrentContext.IdAccount);
 			if (applicationUser.Website == null)
 			{
 				return null;
 			}
 
-			var agentInfo = await _accountDAL.GetAgentByIdAppUserContextAsync(applicationUser.CurrentContext.IdAppUserContext);
+			var agentInfo = await _accountDAL.GetAgentByIdAppUserContextAsync(
+				applicationUser.CurrentContext.IdAppUserContext);
 			if (agentInfo != null)
 			{
 				applicationUser.Name = agentInfo.AgentName;
@@ -171,17 +165,20 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			if (!string.IsNullOrEmpty(applicationUser.ExchangeServerPassword))
 			{
-				applicationUser.ExchangeServerPassword = _decryptor.DecryptString(applicationUser.ExchangeServerPassword);
+				applicationUser.ExchangeServerPassword = _decryptor.DecryptString(
+					applicationUser.ExchangeServerPassword);
 			}
 
-			foreach (Testimonial t in applicationUser.Testimonials)
+			foreach (var t in applicationUser.Testimonials)
 			{
-				t.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(t.DateCreated, applicationUser.UTCOffsetMinutes), "yyyy-MM-dd") ?? String.Empty;
+				t.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
+					t.DateCreated, applicationUser.UTCOffsetMinutes), "yyyy-MM-dd") ?? string.Empty;
 			}
 
-			foreach (Press p in applicationUser.Press)
+			foreach (var p in applicationUser.Press)
 			{
-				p.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(p.DateCreated, applicationUser.UTCOffsetMinutes), "yyyy-MM-dd") ?? String.Empty;
+				p.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
+					p.DateCreated, applicationUser.UTCOffsetMinutes), "yyyy-MM-dd") ?? string.Empty;
 			}
 
 			return applicationUser;
@@ -203,7 +200,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		public async Task<Website> GetAccountWebsiteInfoAsync(int idAccountGroup, int idAccount)
 		{
 			var accountWebsiteInfo = await _accountDAL.GetAccountWebsiteInfoAsync(idAccountGroup, idAccount);
-
 			return Mapper.Map<Website>(accountWebsiteInfo);
 		}
 
@@ -227,16 +223,14 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var context = user?.Contexts.FirstOrDefault(
 				ctx => ctx.IdAppUserContext == user.CurrentContext.IdAppUserContext);
 
-			return context != null &&
-				   context.ContextAccounts.Any(c => c.IdAccountGroup == idAccountGroup && c.IdAccount == idAccount) &&
-				   (string.IsNullOrEmpty(idAgents) || !string.IsNullOrEmpty(context.IdAgent) &&
-					idAgents.ToLower().Contains(context.IdAgent.ToLower()));
+			return context != null && context.ContextAccounts.Any(
+				                       c => c.IdAccountGroup == idAccountGroup && c.IdAccount == idAccount)
+			                       && (string.IsNullOrEmpty(idAgents) || !string.IsNullOrEmpty(context.IdAgent)
+				                       && idAgents.ToLower().Contains(context.IdAgent.ToLower()));
 		}
 
-		public async Task UpdateApplicationUserInfoContextAsync(int idAppUser, int idAppUserContext)
-		{
-			await _accountDAL.UpdateApplicationUserInfoContextAsync(idAppUser, idAppUserContext);
-		}
+		public async Task UpdateApplicationUserInfoContextAsync(int idAppUser, int idAppUserContext) 
+			=> await _accountDAL.UpdateApplicationUserInfoContextAsync(idAppUser, idAppUserContext);
 
 		public async Task<bool> CanLoginAsAsync(int idAppUser)
 		{
@@ -255,14 +249,16 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string profileImageUrl = null, string profileRoundelImageUrl = null, decimal? salesGoal = null,
 			decimal? rentalsGoal = null, double? salesCommissionGoal = null, double? rentalsCommissionGoal = null,
 			bool followUpSms = false, bool followUpEmail = false, bool followUpCalendar = false,
-			bool includeMyListingInDailyQuickLook = false, bool authorizeLogInAs = false, bool? exchangeAutoSyncEnabled = null,
-			string agentTitle = null, string agentLogo = null, string bio = null, string address1 = null, string address2 = null,
-			string country = null, string state = null, string city = null, string neighborhood = null, string zip = null,
-			string secondaryEmail = null, IList<ProfileVideo> videos = null, IList<ServiceArea> serviceAreas = null, IList<Testimonial> testimonials = null, 
-			IList<Press> press = null, string youtubeUrl = null, string vimeoUrl = null, string pinterestUrl = null, int? utcOffsetMinutes = null, bool isMainUpdate = false,
+			bool includeMyListingInDailyQuickLook = false, bool authorizeLogInAs = false,
+			bool? exchangeAutoSyncEnabled = null, string agentTitle = null, string agentLogo = null, string bio = null,
+			string address1 = null, string address2 = null, string country = null, string state = null,
+			string city = null, string neighborhood = null, string zip = null, string secondaryEmail = null,
+			IList<ProfileVideo> videos = null, IList<ServiceArea> serviceAreas = null,
+			IList<Testimonial> testimonials = null, IList<Press> press = null, string youtubeUrl = null,
+			string vimeoUrl = null, string pinterestUrl = null, int? utcOffsetMinutes = null, bool isMainUpdate = false,
 			string stripeCustomerId = null, string stripeDefaultPaymentMethodId = null)
 		{
-			var user = _applicationUserProvider.GetApplicationUser();			
+			var user = _applicationUserProvider.GetApplicationUser();
 
 			var videosInfo = Mapper.Map<List<ProfileVideoInfo>>(videos);
 			var serviceAreasInfo = Mapper.Map<List<ServiceAreaInfo>>(serviceAreas);
@@ -271,28 +267,30 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var updatedUserInfo = await _accountDAL.UpdateApplicationUserAsync(email,
 				string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password), facebookUrl, twitterUrl,
 				idNotificationPreference, linkedInUrl, realtorProfileUrl, authenticationToken, googleSyncEnabled,
-				exchangeSyncEnabled:exchangeSyncEnabled, exchangeServerSyncEnabled: exchangeServerSyncEnabled,
+				exchangeSyncEnabled: exchangeSyncEnabled, exchangeServerSyncEnabled: exchangeServerSyncEnabled,
 				exchangeServerEmail: exchangeServerEmail, exchangeServerLogin: exchangeServerLogin,
-				exchangeServerPassword: string.IsNullOrEmpty(exchangeServerPassword) ? null : _encryptor.EncryptString(exchangeServerPassword), 
-				exchangeServer: exchangeServer, leadRoutingEnabled: leadRoutingEnabled, instagramUrl: instagramUrl, primaryEmail: primaryEmail,
-				primaryPhone: primaryPhone,	secondaryPhone: secondaryPhone, primaryPhoneType: primaryPhoneType,
-				secondaryPhoneType: secondaryPhoneType, websiteName: websiteName,
-				profileImageUrl: profileImageUrl, profileRoundelImageUrl:profileRoundelImageUrl,
-				salesGoal: salesGoal, rentalsGoal: rentalsGoal, salesCommissionGoal:salesCommissionGoal,
-				rentalsCommissionGoal: rentalsCommissionGoal, followUpSMS: followUpSms, followUpEmail: followUpEmail,
-				followUpCalendar: followUpCalendar, includeMyListingInDailyQuickLook: includeMyListingInDailyQuickLook,
-                authorizeLogInAs: authorizeLogInAs, exchangeAutoSyncEnabled: exchangeAutoSyncEnabled, 
-				agentTitle: agentTitle, agentLogo: agentLogo, bio: bio, 
-				address1: address1, address2: address2, country: country, state: state, city: city,
+				exchangeServerPassword: string.IsNullOrEmpty(exchangeServerPassword)
+					? null
+					: _encryptor.EncryptString(exchangeServerPassword), exchangeServer: exchangeServer,
+				leadRoutingEnabled: leadRoutingEnabled, instagramUrl: instagramUrl, primaryEmail: primaryEmail,
+				primaryPhone: primaryPhone, secondaryPhone: secondaryPhone, primaryPhoneType: primaryPhoneType,
+				secondaryPhoneType: secondaryPhoneType, websiteName: websiteName, profileImageUrl: profileImageUrl,
+				profileRoundelImageUrl: profileRoundelImageUrl, salesGoal: salesGoal, rentalsGoal: rentalsGoal,
+				salesCommissionGoal: salesCommissionGoal, rentalsCommissionGoal: rentalsCommissionGoal,
+				followUpSMS: followUpSms, followUpEmail: followUpEmail, followUpCalendar: followUpCalendar,
+				includeMyListingInDailyQuickLook: includeMyListingInDailyQuickLook, authorizeLogInAs: authorizeLogInAs,
+				exchangeAutoSyncEnabled: exchangeAutoSyncEnabled, agentTitle: agentTitle, agentLogo: agentLogo,
+				bio: bio, address1: address1, address2: address2, country: country, state: state, city: city,
 				neighborhood: neighborhood, zip: zip, secondaryEmail: secondaryEmail, videosInfo: videosInfo,
-				serviceAreasInfo: serviceAreasInfo, testimonialsInfo: testimonialsInfo, pressInfo: pressInfo, 
-				youtubeUrl: youtubeUrl,	vimeoUrl: vimeoUrl, pinterestUrl: pinterestUrl, utcOffsetMinutes: utcOffsetMinutes,
-				idWebsite: await _websiteSettingsDAL.GetIdWebsiteByDomainAsync(), isMainUpdate: isMainUpdate,
-				stripeCustomerId: stripeCustomerId, stripeDefaultPaymentMethodId: stripeDefaultPaymentMethodId) > 0;
+				serviceAreasInfo: serviceAreasInfo, testimonialsInfo: testimonialsInfo, pressInfo: pressInfo,
+				youtubeUrl: youtubeUrl, vimeoUrl: vimeoUrl, pinterestUrl: pinterestUrl,
+				utcOffsetMinutes: utcOffsetMinutes, idWebsite: await _websiteSettingsDAL.GetIdWebsiteByDomainAsync(),
+				isMainUpdate: isMainUpdate, stripeCustomerId: stripeCustomerId,
+				stripeDefaultPaymentMethodId: stripeDefaultPaymentMethodId) > 0;
 
 			if (!string.IsNullOrWhiteSpace(primaryEmail) && user.AppUserName != primaryEmail &&
-				user.Configuration.Current.ContainsKey("enableSesVerification") &&
-				Convert.ToBoolean(user.Configuration.Current["enableSesVerification"]))
+			    user.Configuration.Current.ContainsKey("enableSesVerification") &&
+			    Convert.ToBoolean(user.Configuration.Current["enableSesVerification"]))
 			{
 				var myActiveSubscriptions = await _userBL.GetMyActiveSubscriptionsAsync();
 				var fullVelocitySubscription = myActiveSubscriptions.Where(
@@ -313,10 +311,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				authenticationToken: currentUser.Token,
 				exchangeSyncEnabled: true,
 				exchangeSyncAccessToken: obj.access_token,
-				exchangeSyncExpirationDate: DateTime.Now.AddSeconds(obj.expires_in).ToString(CultureInfo.InvariantCulture),
+				exchangeSyncExpirationDate: DateTime.Now.AddSeconds(obj.expires_in)
+					.ToString(CultureInfo.InvariantCulture),
 				exchangeSyncRefreshToken: string.IsNullOrEmpty(obj.refresh_token) ? null : obj.refresh_token,
 				exchangeAutoSyncEnabled: exchangeAutoSyncEnabled) > 0;
-
 			return updatedUserInfo;
 		}
 
@@ -327,19 +325,18 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				authenticationToken: authenticationToken,
 				exchangeSyncAccessToken: exchangeSyncAccessToken,
 				exchangeSyncExpirationDate: DateTime.Now.AddSeconds(expiresIn).ToString(CultureInfo.InvariantCulture),
-				exchangeSyncRefreshToken: string.IsNullOrEmpty(exchangeSyncRefreshToken) ? null : exchangeSyncRefreshToken) > 0;
-
+				exchangeSyncRefreshToken: string.IsNullOrEmpty(exchangeSyncRefreshToken)
+					? null
+					: exchangeSyncRefreshToken) > 0;
 			return updatedUserInfo;
 		}
 
-		public async Task<bool> UpdateExchangeSyncInfoAsync(string authenticationToken,  bool exchangeAutoSyncEnabled, 
-			bool exchangeSyncEnabled)
+		public async Task<bool> UpdateExchangeSyncInfoAsync(string authenticationToken, bool exchangeAutoSyncEnabled, bool exchangeSyncEnabled)
 		{
 			var updatedUserInfo = await _accountDAL.UpdateApplicationUserAsync(
 				authenticationToken: authenticationToken,
 				exchangeAutoSyncEnabled: exchangeAutoSyncEnabled,
 				exchangeSyncEnabled: exchangeSyncEnabled) > 0;
-
 			return updatedUserInfo;
 		}
 
@@ -349,12 +346,12 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				authenticationToken: currentUser.Token,
 				googleSyncEnabled: true,
 				googleSyncAccessToken: obj.access_token,
-				googleSyncExpirationDate: DateTime.Now.AddSeconds(obj.expires_in).ToString(CultureInfo.InvariantCulture),
+				googleSyncExpirationDate: DateTime.Now.AddSeconds(obj.expires_in)
+					.ToString(CultureInfo.InvariantCulture),
 				googleSyncRefreshToken: string.IsNullOrEmpty(obj.refresh_token) ? null : obj.refresh_token,
 				googleSyncEnabledStartDate: DateTime.Now.ToString(CultureInfo.InvariantCulture)) > 0;
-
-			return updatedUserInfo;			
-		}		
+			return updatedUserInfo;
+		}
 
 		public async Task<bool> SetHelpVisibility(bool confluenceHelpEnabled)
 		{
@@ -366,201 +363,175 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		public async Task<SalesPipeline> GetSalesPipelineInfoAsync(DateTime startDate, DateTime endDate)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
 			var serverStartDate = _timeZoneBL.ConvertToServerTimeZone(startDate, user.UTCOffsetMinutes);
 			var serverEndDate = _timeZoneBL.ConvertToServerTimeZone(endDate, user.UTCOffsetMinutes);
-
 			var result = await _accountDAL.GetSalesPipelineInfoAsync(user.CurrentContext.IdAppUserContext,
 				(DateTime)serverStartDate, (DateTime)serverEndDate);
-
 			return Mapper.Map<SalesPipeline>(result);
 		}
 
 		public async Task<RentalsPipeline> GetRentalsPipelineInfoAsync(DateTime startDate, DateTime endDate)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
 			var serverStartDate = _timeZoneBL.ConvertToServerTimeZone(startDate, user.UTCOffsetMinutes);
 			var serverEndDate = _timeZoneBL.ConvertToServerTimeZone(endDate, user.UTCOffsetMinutes);
-
 			var result = await _accountDAL.GetRentalsPipelineInfoAsync(user.CurrentContext.IdAppUserContext,
 				(DateTime)serverStartDate, (DateTime)serverEndDate);
-
 			return Mapper.Map<RentalsPipeline>(result);
 		}
 
 		public async Task<IEnumerable<ApplicationUser>> GetApplicationUsersByIdsAsync(IEnumerable<int> idAppUsers)
 		{
-			if (idAppUsers.IsNullOrEmpty()) return Enumerable.Empty<ApplicationUser>();
+			if (idAppUsers.IsNullOrEmpty())
+			{
+				return Enumerable.Empty<ApplicationUser>();
+			}
 
 			var result = await _accountDAL.GetApplicationUsersByIdsAsync((idAppUsers ?? new List<int>()).ToList()
 				.ConvertAll(item => new IntValueInfo { Value = item }));
-
 			return Mapper.Map<IEnumerable<ApplicationUser>>(result);
 		}
 
 		public async Task<Tuple<IEnumerable<Agent>, int>> GetAgentsByTeamAsync(string idTeam, string searchTerm, int? maxNoOfAgents)
 		{
 			var result = await _accountDAL.GetAgentsByTeamAsync(idTeam, searchTerm, maxNoOfAgents);
-
 			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
 
 		public async Task<IEnumerable<Agent>> GetAgentsByTeamLeaderAsync(string searchTerm, int maxNoOfAgents = 50)
 		{
 			var idAppUserContext = _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext;
-
 			var result = await _accountDAL.GetAgentsByTeamLeaderAsync(idAppUserContext, searchTerm, maxNoOfAgents);
-
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
 		public async Task<Tuple<IEnumerable<Agent>, int>> GetAgentsByAccountDataAsync(int idAccount, string searchTerm, int? maxNoOfAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _accountDAL.GetAgentsByAccountDataAsync(idAccount, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
-
+			var result = await _accountDAL.GetAgentsByAccountDataAsync(idAccount, user.CurrentContext.IdAccountGroup,
+				user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
 			var agents = Mapper.Map<IEnumerable<Agent>>(result.Item1).OrderBy(a => a.AgentName);
-
 			return new Tuple<IEnumerable<Agent>, int>(agents, result.Item2);
 		}
 
-		public async Task<Tuple<IEnumerable<Agent>, int>> GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(int idAccount, string idAgent, string searchTerm, int maxNoOfAgents)
+		public async Task<Tuple<IEnumerable<Agent>, int>> GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(
+			int idAccount, string idAgent, string searchTerm, int maxNoOfAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _accountDAL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(idAccount, idAgent, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
-
+			var result = await _accountDAL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(idAccount, idAgent,
+				user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
 			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
 
-		public async Task<Tuple<IEnumerable<Agent>, int>> GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(int idAccount, string searchTerm, int maxNoOfAgents)
+		public async Task<Tuple<IEnumerable<Agent>, int>> GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(
+			int idAccount, string searchTerm, int maxNoOfAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _accountDAL.GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(idAccount, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
-
+			var result = await _accountDAL.GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(idAccount,
+				user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
 			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
 
 		public async Task<Tuple<IEnumerable<Agent>, int>> GetDEClearingCenterUsersAsync(string searchTerm, int? maxNoOfAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _accountDAL.GetDEClearingCenterUsersAsync(user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
-
+			var result = await _accountDAL.GetDEClearingCenterUsersAsync(user.CurrentContext.IdAppUserContext,
+				searchTerm, maxNoOfAgents);
 			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
 
 		public async Task<Tuple<IEnumerable<Agent>, int>> GetDECityRealtyUsersAsync(string searchTerm, int? maxNoOfAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _accountDAL.GetDECityRealtyUsersAsync(user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
-
+			var result = await _accountDAL.GetDECityRealtyUsersAsync(user.CurrentContext.IdAppUserContext,
+				searchTerm, maxNoOfAgents);
 			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
 
 		public async Task<Tuple<IEnumerable<Agent>, int>> GetDECityRealtyAndClearingCenterUsersAsync(string searchTerm, int? maxNoOfAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _accountDAL.GetDECityRealtyAndClearingCenterUsersAsync(user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
-
+			var result = await _accountDAL.GetDECityRealtyAndClearingCenterUsersAsync(
+				user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
 			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
 
 		public async Task<IEnumerable<EnterListingsAgent>> GetAgentsBySearchTermAsync(string searchTerm, int count, bool includeAgentsWithoutUserAccounts)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _accountDAL.GetAgentsBySearchTermAsync(user.CurrentContext.IdAppUserContext, searchTerm, count, includeAgentsWithoutUserAccounts);
-
+			var result = await _accountDAL.GetAgentsBySearchTermAsync(user.CurrentContext.IdAppUserContext, searchTerm,
+				count, includeAgentsWithoutUserAccounts);
 			return Mapper.Map<IEnumerable<EnterListingsAgent>>(result);
 		}
 
 		public async Task<IEnumerable<Agent>> GetCompanyAgentsBySearchTermAsync(string searchTerm, int count, bool includeAgentsWithoutUserAccounts)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _accountDAL.GetCompanyAgentsBySearchTermAsync(user.CurrentContext.IdAppUserContext, searchTerm, count, includeAgentsWithoutUserAccounts);
-
+			var result = await _accountDAL.GetCompanyAgentsBySearchTermAsync(user.CurrentContext.IdAppUserContext,
+				searchTerm, count, includeAgentsWithoutUserAccounts);
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
 		public async Task<IEnumerable<Agent>> GetAgentsByIdRegionAsync(int idRegion, string searchTerm, int count)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _accountDAL.GetAgentsByIdRegionAsync(user.CurrentContext.IdAppUserContext, idRegion, searchTerm, count);
-
+			var result = await _accountDAL.GetAgentsByIdRegionAsync(user.CurrentContext.IdAppUserContext, idRegion,
+				searchTerm, count);
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
 		public async Task<IEnumerable<Agent>> GetAgentsByIdRoleAsync(int idRole, string searchTerm, int count)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _accountDAL.GetAgentsByIdRoleAsync(user.CurrentContext.IdAppUserContext, idRole, searchTerm, count);
-
+			var result = await _accountDAL.GetAgentsByIdRoleAsync(user.CurrentContext.IdAppUserContext,
+				idRole, searchTerm, count);
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
 		public async Task<IEnumerable<Agent>> GetAgentsDetailsByIdsAsync(IEnumerable<StringValue> idAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _accountDAL.GetAgentsDetailsByIdsAsync(user.Website.IdWebsite, Mapper.Map<IEnumerable<StringValueInfo>>(idAgents));
-
+			var result = await _accountDAL.GetAgentsDetailsByIdsAsync(user.Website.IdWebsite,
+				Mapper.Map<IEnumerable<StringValueInfo>>(idAgents));
 			var agents = Mapper.Map<IEnumerable<Agent>>(result);
-
 			return agents;
 		}
 
 		public async Task<Dictionary<string, string>> GetBulkAgentEmailByIdAgentAsync(List<string> idAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var idAgentsInfo = idAgents.Select(
-				idAgent => new StringValueInfo {Value = !string.IsNullOrWhiteSpace(idAgent) ? idAgent : user.CurrentContext.IdAgent}
+			var idAgentsInfo = idAgents.Select(idAgent => new StringValueInfo
+				{ Value = !string.IsNullOrWhiteSpace(idAgent) ? idAgent : user.CurrentContext.IdAgent }
 			).ToList().Distinct().ToList();
-
 			var result = await _accountDAL.GetAgentsDetailsByIdsAsync(user.Website.IdWebsite, idAgentsInfo);
-
-			return (Mapper.Map<IEnumerable<Agent>>(result)).ToDictionary(item => item.IdAgent, item => item.AgentEmail??user.Email);
+			return (Mapper.Map<IEnumerable<Agent>>(result)).ToDictionary(item => item.IdAgent,
+				item => item.AgentEmail ?? user.Email);
 		}
 
 		public async Task<string> GetAgentEmailByIdAgentAsync(string idAgent)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _accountDAL.GetAgentsDetailsByIdsAsync(user.Website.IdWebsite,
-				new List<StringValueInfo>
-				{
-					new StringValueInfo
-					{
-						Value = !string.IsNullOrWhiteSpace(idAgent) ? idAgent : user.CurrentContext.IdAgent
-					}
-				});
-
+			var result = await _accountDAL.GetAgentsDetailsByIdsAsync(user.Website.IdWebsite, new List<StringValueInfo>
+			{
+				new StringValueInfo
+					{ Value = !string.IsNullOrWhiteSpace(idAgent) ? idAgent : user.CurrentContext.IdAgent }
+			});
 			return Mapper.Map<IEnumerable<Agent>>(result).FirstOrDefault()?.AgentEmail ?? user.Email;
 		}
 
 		public async Task<IEnumerable<Agent>> GetAgentsForReportFilterAsync(string searchTerm, int count)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _accountDAL.GetAgentsForReportFilterAsync(user.CurrentContext.IdAppUserContext, searchTerm, count);
-
+			var result = await _accountDAL.GetAgentsForReportFilterAsync(user.CurrentContext.IdAppUserContext,
+				searchTerm, count);
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
 		public async Task<IEnumerable<Agent>> GetTeamMembersByIdAppUserForListingsAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _accountDAL.GetTeamMembersByIdAppUserForListingsAsync(user.CurrentContext.IdAppUserContext);
-
+			var result = await _accountDAL.GetTeamMembersByIdAppUserForListingsAsync(
+				user.CurrentContext.IdAppUserContext);
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
@@ -569,7 +540,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			try
 			{
 				_ewsDAL.ExistsInboxFolder(server, login, password, ewsDefaultUrl);
-
 				return true;
 			}
 			catch (Exception ex)
@@ -577,61 +547,54 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				ExceptionLogger.LogException(new CRMException(
 					$"Error validating exchange credentials: {server}/{login}", ex));
 			}
+
 			return false;
 		}
 
 		public async Task<IEnumerable<Region>> GetRegionsAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
 			var result = await _accountDAL.GetRegionsAsync(user.Website.IdWebsite);
-
 			return Mapper.Map<IEnumerable<Region>>(result);
 		}
 
 		public async Task<IEnumerable<Role>> GetUserRolesAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
 			var result = await _accountDAL.GetUserRolesAsync(user.CurrentContext.IdAppUserContext);
-
 			return Mapper.Map<IEnumerable<Role>>(result);
 		}
 
-		public async Task<Tuple<IEnumerable<User>, int>> GetUsersAsync(int? recordsFrom,
-																		int? recordsTo,
-																		string searchTerm,
-																		int? idRole,
-																		int? idUserStatus,
-																		int? idCompany, 
-																		int? idOffice,
-																		string orderBy,
-																		bool? orderAscending)
+		public async Task<Tuple<IEnumerable<User>, int>> GetUsersAsync(int? recordsFrom, int? recordsTo,
+			string searchTerm, int? idRole, int? idUserStatus, int? idCompany, int? idOffice, string orderBy,
+			bool? orderAscending)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _accountDAL.GetUsersAsync(user.CurrentContext.IdAppUserContext, recordsFrom, recordsTo, searchTerm, idRole, idUserStatus, idCompany, idOffice, orderBy, orderAscending);
-
+			var result = await _accountDAL.GetUsersAsync(user.CurrentContext.IdAppUserContext, recordsFrom, recordsTo,
+				searchTerm, idRole, idUserStatus, idCompany, idOffice, orderBy, orderAscending);
 			return new Tuple<IEnumerable<User>, int>(Mapper.Map<IEnumerable<User>>(result.Item1), result.Item2);
 		}
 
 		public async Task<IEnumerable<Office>> GetOfficesForReassignAsync(int? idRegion = null)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
 			var result = await _accountDAL.GetOfficesForReassignAsync(user.CurrentContext.IdAppUserContext, idRegion);
-
 			return Mapper.Map<IEnumerable<Office>>(result);
 		}
 
 		private string GetFeatureConfiguration(int idAppUser, string accountFeatureConfigurationJson, string userFeatureConfigurationJson)
 		{
-			var mergedUserFeatureConfigurationJSON = "{}";
+			const string mergedUserFeatureConfigurationJSON = "{}";
 
 			if (string.IsNullOrEmpty(accountFeatureConfigurationJson))
+			{
 				accountFeatureConfigurationJson = "{}";
+			}
+
 			if (string.IsNullOrEmpty(userFeatureConfigurationJson))
+			{
 				userFeatureConfigurationJson = "{}";
+			}
 
 			JObject accountFeatureConfiguration;
 			try
@@ -642,7 +605,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(new CRMException(
-					$"Could not deserialize JSON with account feature configuration for user {idAppUser}. JSON is: {accountFeatureConfigurationJson}", ex));
+					$"Could not deserialize JSON with account feature configuration for user {idAppUser}. JSON is: {accountFeatureConfigurationJson}",
+					ex));
 				return mergedUserFeatureConfigurationJSON;
 			}
 
@@ -655,7 +619,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(new CRMException(
-					$"Could not deserialize JSON with user feature configuration for user {idAppUser}. JSON is: {userFeatureConfigurationJson}", ex));
+					$"Could not deserialize JSON with user feature configuration for user {idAppUser}. JSON is: {userFeatureConfigurationJson}",
+					ex));
 				return mergedUserFeatureConfigurationJSON;
 			}
 
@@ -666,12 +631,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			// merge account features with user features
 			accountFeatureConfiguration.Merge(userFeatureConfiguration, mergeSettings);
-
 			return JsonConvert.SerializeObject(accountFeatureConfiguration);
 		}
 
-		public async Task<AppUser> UpdateAppUserSync(int idAppUserPassed, bool active, string password,
-			bool sendNotification)
+		public async Task<AppUser> UpdateAppUserSync(int idAppUserPassed, bool active, string password, bool sendNotification)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
 			var trimmedPassword = password?.Trim();
@@ -688,6 +651,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					{
 						return result;
 					}
+
 					var nameParts = new List<string>
 					{
 						result.FirstName, result.LastName
@@ -695,8 +659,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					nameParts.RemoveAll(string.IsNullOrEmpty);
 
 					var agentName = string.Join(" ", nameParts.ToArray());
-					await SendUserConfirmationEmail(currentUser.CurrentContext.IdAppUserContext, agentName, appUserInfo.Email,
-						trimmedPassword, false, appUserInfo.TemplateHeaderLogo);
+					await SendUserConfirmationEmail(currentUser.CurrentContext.IdAppUserContext, agentName,
+						appUserInfo.Email, trimmedPassword, false, appUserInfo.TemplateHeaderLogo);
 
 					return result;
 				}
@@ -713,13 +677,13 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		public async Task<bool> UpdateBulkUserStatusAsync(IEnumerable<IntValue> idAppUsers, bool activate)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			return await _accountDAL.UpdateBulkUserStatusAsync(currentUser.CurrentContext.IdAppUserContext, Mapper.Map<IEnumerable<IntValueInfo>>(idAppUsers?.ToList() ?? new List<IntValue>()), activate) > 0;
+			return await _accountDAL.UpdateBulkUserStatusAsync(currentUser.CurrentContext.IdAppUserContext,
+				Mapper.Map<IEnumerable<IntValueInfo>>(idAppUsers?.ToList() ?? new List<IntValue>()), activate) > 0;
 		}
 
 		internal async Task<bool> SendUserConfirmationEmail(int idAppUserContext, string username, string userEmail,
 			string userPassword, bool isSignUp = true, string templateHeaderLogo = "", string hostName = "")
 		{
-			var idNotificationType = isSignUp ? 1 : 2;
 			var userSignUpData = new
 			{
 				Name = username,
@@ -728,14 +692,15 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				HostName = hostName,
 				isSignUpConfirmation = isSignUp
 			};
+
 			var renderData = new Dictionary<string, object>
 			{
-				{"Message", userSignUpData},
-				{"TemplateHeaderLogo", templateHeaderLogo}
+				{ "Message", userSignUpData },
+				{ "TemplateHeaderLogo", templateHeaderLogo }
 			};
 			var notificationData = new JSSerializer().Serialize(renderData);
 
-			return await AddEmailNotificationAsync(idAppUserContext, idNotificationType, notificationData);
+			return await AddEmailNotificationAsync(idAppUserContext, isSignUp ? 1 : 2, notificationData);
 		}
 
 		public async Task<bool> AddEmailNotificationAsync(int idAppUserContext, int idNotificationType,
@@ -743,7 +708,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			try
 			{
-				await _accountDAL.AddEmailNotification(idAppUserContext, idNotificationType, notificationData, comments);
+				await _accountDAL.AddEmailNotification(idAppUserContext, idNotificationType, 
+					notificationData, comments);
 				return true;
 			}
 			catch (Exception ex)
@@ -771,10 +737,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		public int? GetIdAppUserFromEncryptedToken(string token)
 		{
 			var decryptedParts = _decryptor.DecryptString(token).Split('|');
-			int idAppUser;
-			return decryptedParts.Length > 1 && int.TryParse(decryptedParts[1], out idAppUser)
+			return decryptedParts.Length > 1 && int.TryParse(decryptedParts[1], out var idAppUser)
 				? idAppUser
-				: (int?) null;
+				: (int?)null;
 		}
 
 		public bool IsValidLoginFromEmailToken(string token)
@@ -784,37 +749,33 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				var decryptedParts = _decryptor.DecryptString(token).Split('|');
 				return DateTime.Parse(decryptedParts[1]).AddMinutes(30) >= DateTime.UtcNow;
 			}
-			catch(Exception ex)
+			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(new CRMException($"Invalid [Token] {token}", ex));
 			}
+
 			return false;
 		}
 
 		public async Task<IEnumerable<Region>> GetRegionsBySearchTermAsync(string searchTerm, int resultCount)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
 			var result = await _accountDAL.GetRegionsBySearchTermAsync(user.Website.IdWebsite, searchTerm, resultCount);
-
 			return Mapper.Map<IEnumerable<Region>>(result);
 		}
 
 		public async Task<IEnumerable<Office>> GetOfficesBySearchTermAsync(string searchTerm, int resultCount, int? idRegion = null)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _accountDAL.GetOfficesBySearchTermAsync(user.Website.IdWebsite, searchTerm, resultCount, idRegion);
-
+			var result = await _accountDAL.GetOfficesBySearchTermAsync(user.Website.IdWebsite, searchTerm,
+				resultCount, idRegion);
 			return Mapper.Map<IEnumerable<Office>>(result);
 		}
 
 		public async Task<IEnumerable<Role>> GetRolesBySearchTermAsync(string searchTerm, int resultCount)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
 			var result = await _accountDAL.GetRolesBySearchTermAsync(user.Website.IdWebsite, searchTerm, resultCount);
-
 			return Mapper.Map<IEnumerable<Role>>(result);
 		}
 
@@ -836,8 +797,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return !string.IsNullOrWhiteSpace(email) && email.Contains("@");
 		}
 
-		public async Task<KeyValuePair<bool, string>> SendForgotPasswordNotificationAsync(string requestHostUrl,
-			string email)
+		public async Task<KeyValuePair<bool, string>> SendForgotPasswordNotificationAsync(string requestHostUrl, string email)
 		{
 			try
 			{
@@ -860,8 +820,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 						var wasEmailSend = await SendForgotPasswordEmailAsync(
 							applicationUserInfo.CurrentContext.IdAppUserContext,
 							$"{applicationUserInfo.FirstName} {applicationUserInfo.LastName}",
-							applicationUserInfo.Email,
-							resetPasswordUrl,
+							applicationUserInfo.Email, resetPasswordUrl,
 							appUser.Website?.WebsiteDisplayName ?? string.Empty);
 
 						if (!wasEmailSend)
@@ -878,8 +837,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			}
 			catch (Exception exception)
 			{
-				ExceptionLogger.LogException(
-					new CRMException("An error was thrown while sending a forgot password notification.", exception));
+				ExceptionLogger.LogException(new CRMException(
+					"An error was thrown while sending a forgot password notification.", exception));
 				return new KeyValuePair<bool, string>(false,
 					"An error was thrown when generating a reset link. Please try again. If the problem persists, contact support");
 			}
@@ -889,18 +848,17 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			=> await _accountDAL.AddTokenRequestAsync(email, resetPasswordToken, "Reset Password");
 
 		private string GetResetPasswordToken(ApplicationUser appUser)
-		=> _encryptor.EncryptString($"{appUser.Token}|{DateTime.UtcNow}");
+			=> _encryptor.EncryptString($"{appUser.Token}|{DateTime.UtcNow}");
 
-		private string CreateUserToken(ApplicationUser appUser) 
+		private string CreateUserToken(ApplicationUser appUser)
 			=> _encryptor.EncryptString($"{appUser.Token}|{appUser.IdAppUser}|{DateTime.UtcNow}");
 
-		private string GetResetPasswordUrl(string websiteUrl, string resetPasswordToken) 
+		private string GetResetPasswordUrl(string websiteUrl, string resetPasswordToken)
 			=> $"https://{websiteUrl}/reset_password_from_email/{resetPasswordToken}";
 
-		private async Task<bool> SendForgotPasswordEmailAsync(int idAppUserContext, string username, string userEmail,
-			string url, string websiteDisplayName)
+		private async Task<bool> SendForgotPasswordEmailAsync(int idAppUserContext, string username, string userEmail, string url, string websiteDisplayName)
 		{
-			const int idNotificationType = (int) NotificationType.ResetYourPasswordNotification;
+			const int idNotificationType = (int)NotificationType.ResetYourPasswordNotification;
 			var userSignUpData = new
 			{
 				Name = username,
@@ -911,7 +869,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			};
 			var renderData = new Dictionary<string, object>
 			{
-				{"Message", userSignUpData}
+				{ "Message", userSignUpData }
 			};
 			var notificationData = new JSSerializer().Serialize(renderData);
 			return await AddEmailNotificationAsync(idAppUserContext, idNotificationType, notificationData);
@@ -922,7 +880,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		public async Task<string> GetTempAuthenticationTokenAsync(int idAppUserPassed)
 		{
 			if (!_authorizationManager.IsUserAuthorized(PermissionKey.ManageUsers))
+			{
 				return null;
+			}
 
 			var user = _applicationUserProvider.GetApplicationUser();
 			return await _accountDAL.GetTempAuthenticationTokenAsync(idAppUserPassed, user.Token);
@@ -939,90 +899,93 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			if (ssoProvider == SSOProvider.CloudCMA)
+			{
 				return new SSOCredentials
 				{
 					IsValid = true,
 					EmailAddress = user.Email
 				};
+			}
 
 			var result = await _accountDAL.GetSSOLoginCredentialsAsync((int)ssoProvider, user.Token);
 			var ssoCredentials = Mapper.Map<SSOCredentials>(result);
 
-			List<string> loginData = new List<string>();
+			var loginData = new List<string>();
 			switch (ssoProvider)
 			{
 				case SSOProvider.XpressDocs:
+				{
+					loginData.AddRange(new List<string>
 					{
-						loginData.AddRange(new List<string>
-											   {
-												   ssoCredentials.CompanyID,
-												   ssoCredentials.OfficeID,
-												   ssoCredentials.UId,
-												   ssoCredentials.LastName,
-												   ssoCredentials.EmailAddress,
-												   ssoCredentials.OfficeName,
-												   ssoCredentials.OfficeAddress1,
-												   ssoCredentials.OfficeCity,
-												   ssoCredentials.OfficeState,
-												   ssoCredentials.OfficeZip,
-												   ssoCredentials.OfficeCountry
-											   });
-						break;
-					}
+						ssoCredentials.CompanyID,
+						ssoCredentials.OfficeID,
+						ssoCredentials.UId,
+						ssoCredentials.LastName,
+						ssoCredentials.EmailAddress,
+						ssoCredentials.OfficeName,
+						ssoCredentials.OfficeAddress1,
+						ssoCredentials.OfficeCity,
+						ssoCredentials.OfficeState,
+						ssoCredentials.OfficeZip,
+						ssoCredentials.OfficeCountry
+					});
+					break;
+				}
 				case SSOProvider.ToolkitCMA:
-					{
+				{
 
-						loginData.AddRange(new List<string>
-						{
-							ssoCredentials.CompanyID,
-							ssoCredentials.Login,
-							ssoCredentials.UserID,
-							ssoCredentials.FirstName,
-							ssoCredentials.LastName,
-							ssoCredentials.EmailAddress
-						});
-						break;
-					}
+					loginData.AddRange(new List<string>
+					{
+						ssoCredentials.CompanyID,
+						ssoCredentials.Login,
+						ssoCredentials.UserID,
+						ssoCredentials.FirstName,
+						ssoCredentials.LastName,
+						ssoCredentials.EmailAddress
+					});
+					break;
+				}
 				case SSOProvider.ListHub:
-					{
-						loginData.AddRange(new List<string> { ssoCredentials.UserID });
-						break;
-					}
+				{
+					loginData.AddRange(new List<string> { ssoCredentials.UserID });
+					break;
+				}
 				case SSOProvider.DotLoop:
+				{
+					loginData.AddRange(new List<string>
 					{
-						loginData.AddRange(new List<string> {
-							ssoCredentials.UserID,
-							ssoCredentials.EmailAddress,
-							ssoCredentials.FirstName,
-							ssoCredentials.LastName });
-						break;
-					}
+						ssoCredentials.UserID,
+						ssoCredentials.EmailAddress,
+						ssoCredentials.FirstName,
+						ssoCredentials.LastName
+					});
+					break;
+				}
 				case SSOProvider.CloudCMA:
-					{
-						loginData.AddRange(new List<string> { ssoCredentials.EmailAddress });
-						break;
-					}
+				{
+					loginData.AddRange(new List<string> { ssoCredentials.EmailAddress });
+					break;
+				}
 				case SSOProvider.OLR:
-					{
-						//if null the credentials are invalid
-						loginData.AddRange(new List<string> { ssoCredentials.OLRAgentId });
-						break;
-					}
+				{
+					//if null the credentials are invalid
+					loginData.AddRange(new List<string> { ssoCredentials.OLRAgentId });
+					break;
+				}
 
 			}
 
-			if (loginData.Count == 0 || loginData.Where(String.IsNullOrEmpty).ToList().Any())
+			if (loginData.Count == 0 || loginData.Where(string.IsNullOrEmpty).ToList().Any())
 			{
 				ssoCredentials.IsValid = false;
 			}
 
 			return ssoCredentials;
 		}
-		
+
 		public async Task<Agent> GetAgentByIdMLSOrEmailAsync(string idMLS, string email)
 		{
 			var result = await _accountDAL.GetAgentByIdMLSOrEmailAsync(idMLS, email);
-
 			return Mapper.Map<Agent>(result);
 		}
 
@@ -1030,20 +993,18 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			ConfigPaymentType paymentType = null)
 		{
 			var userToken = CreateUserToken(appUser);
-
 			await _accountDAL.AddTokenRequestAsync(appUser.Email, userToken, "Email Confirmation");
 
 			appUser.Contexts = await _authorizationBL.GetApplicationUserContextsAsync(appUser.IdAppUser);
 			appUser.CurrentContext = appUser.Contexts.FirstOrDefault(ctx => ctx.IsDefault);
-			appUser.Website = await GetAccountWebsiteInfoAsync(
-				appUser.CurrentContext?.IdAccountGroup ?? -1,
+			appUser.Website = await GetAccountWebsiteInfoAsync(appUser.CurrentContext?.IdAccountGroup ?? -1,
 				appUser.CurrentContext?.IdAccount ?? -1);
 
 			var renderData = new Dictionary<string, object>
 			{
-				{"Message", new {appUser.Email}},
-				{"name", $"{appUser.FirstName} {appUser.LastName}"},
-				{"packageName", $"{paymentType?.DisplayName ?? "Agent Profile"}"},
+				{ "Message", new { appUser.Email } },
+				{ "name", $"{appUser.FirstName} {appUser.LastName}" },
+				{ "packageName", $"{paymentType?.DisplayName ?? "Agent Profile"}" },
 				{
 					"emailConfirmationUrl",
 					$"https://{appUser.Website.VelocityWebsiteUrl}/email_confirmation/{paymentType?.PackageType ?? "Free"}/{userToken}"
@@ -1052,10 +1013,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			var notificationData = new JSSerializer().Serialize(renderData);
 
-			var emailSent = await AddEmailNotificationAsync(
-				appUser.CurrentContext?.IdAppUserContext ?? -1,
-				(int) NotificationType.SignUpNotification,
-				notificationData);
+			var emailSent = await AddEmailNotificationAsync(appUser.CurrentContext?.IdAppUserContext ?? -1,
+				(int)NotificationType.SignUpNotification, notificationData);
 
 			if (!emailSent)
 			{
@@ -1081,9 +1040,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var userToken = CreateUserToken(appUser);
 			var renderData = new Dictionary<string, object>
 			{
-				{"Message", new {appUser.Email}},
-				{"name", $"{appUser.FirstName} {appUser.LastName}"},
-				{"primaryEmail", $"{primaryEmail}"},
+				{ "Message", new { appUser.Email } },
+				{ "name", $"{appUser.FirstName} {appUser.LastName}" },
+				{ "primaryEmail", $"{primaryEmail}" },
 				{
 					"emailConfirmationUrl",
 					$"https://{appUser.Website.VelocityWebsiteUrl}/new_email_confirmation/{userToken}"
@@ -1093,7 +1052,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var notificationData = new JSSerializer().Serialize(renderData);
 
 			var emailSent = await AddEmailNotificationAsync(appUser.CurrentContext?.IdAppUserContext ?? -1,
-				(int) NotificationType.NewEmailConfirmationNotification, notificationData);
+				(int)NotificationType.NewEmailConfirmationNotification, notificationData);
 
 			if (!emailSent)
 			{
@@ -1113,8 +1072,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var userToken = CreateUserToken(appUser);
 			var renderData = new Dictionary<string, object>
 			{
-				{"Message", new {appUser.Email}},
-				{"name", $"{appUser.FirstName} {appUser.LastName}"},
+				{ "Message", new { appUser.Email } },
+				{ "name", $"{appUser.FirstName} {appUser.LastName}" },
 				{
 					"dataLinkNotCompletedUrl",
 					$"https://{appUser.Website.VelocityWebsiteUrl}/data_link_not_completed/{userToken}"
@@ -1124,7 +1083,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var notificationData = new JSSerializer().Serialize(renderData);
 
 			var emailSent = await AddEmailNotificationAsync(appUser.CurrentContext?.IdAppUserContext ?? -1,
-				(int) NotificationType.DataLinkNotCompletedNotification, notificationData);
+				(int)NotificationType.DataLinkNotCompletedNotification, notificationData);
 
 			if (!emailSent)
 			{
@@ -1135,16 +1094,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return emailSent;
 		}
 
-		public async Task<bool> CloseDataLinkModal(ApplicationUser appUser, bool closeDataLinkModal = true)
-		{
-			return await _accountDAL.CloseDataLinkModal(appUser.IdAppUser, closeDataLinkModal);
-		}
+		public async Task<bool> CloseDataLinkModal(ApplicationUser appUser, bool closeDataLinkModal = true) 
+			=> await _accountDAL.CloseDataLinkModal(appUser.IdAppUser, closeDataLinkModal);
 
-		public async Task<bool> UpdateDataLinkForRegisteredUser(int idAppUser, string idAgent, 
-			int idAccountGroup, int idAccount)
-		{
-			return await _accountDAL.UpdateDataLinkForRegisteredUser(idAppUser, idAgent, idAccountGroup, idAccount);
-		}
+		public async Task<bool> UpdateDataLinkForRegisteredUser(int idAppUser, string idAgent, int idAccountGroup, int idAccount) 
+			=> await _accountDAL.UpdateDataLinkForRegisteredUser(idAppUser, idAgent, idAccountGroup, idAccount);
 
 		public async Task<bool> IsDataLinkCompletedAsync()
 		{
@@ -1152,15 +1106,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return await _accountDAL.IsDataLinkCompletedAsync(user.IdAppUser);
 		}
 
-		public async Task<bool> CheckIfUserEmailIsAvailableAsync(string email)
-		{			
-			return await _accountDAL.CheckIfUserEmailIsAvailableAsync(email);			
-		}
+		public async Task<bool> CheckIfUserEmailIsAvailableAsync(string email) 
+			=> await _accountDAL.CheckIfUserEmailIsAvailableAsync(email);
 
-		public async Task<string> GetAuthTokenFromEmailTokenAsync(string token)
-		{
-			return await _accountDAL.GetAuthTokenFromEmailTokenAsync(token);
-		}
+		public async Task<string> GetAuthTokenFromEmailTokenAsync(string token) 
+			=> await _accountDAL.GetAuthTokenFromEmailTokenAsync(token);
 
 		public async Task<bool> UpdatePasswordAsync(string password)
 		{
@@ -1168,14 +1118,31 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return await _accountDAL.UpdatePasswordAsync(user.IdAppUser, password) > 0;
 		}
 
-        public async Task<bool> AddUserSessionAsync(int idAppUser, string sessionId, string sessionKey, string sessionValue)
-        {            
-            return await _accountDAL.AddUserSessionAsync(idAppUser, sessionId, sessionKey, sessionValue) > 0;
-        }
+		public async Task<bool> AddUserSessionAsync(int idAppUser, string sessionId, string sessionKey, string sessionValue) 
+			=> await _accountDAL.AddUserSessionAsync(idAppUser, sessionId, sessionKey, sessionValue) > 0;
 
-        public async Task<string> GetUserSessionAsync(int idAppUser, string sessionId)
-        {
-            return await _accountDAL.GetUserSessionAsync(idAppUser, sessionId);
-        }
-    }
+		public async Task<string> GetUserSessionAsync(int idAppUser, string sessionId) 
+			=> await _accountDAL.GetUserSessionAsync(idAppUser, sessionId);
+
+		public async Task<bool> IsValidLinkFromMarketingEmailAsync(string encodedKey)
+		{
+			if (string.IsNullOrWhiteSpace(encodedKey))
+			{
+				return false;
+			}
+
+			var email = await _accountDAL.GetEmailFromMarketingEmailLinkAsync(encodedKey);
+			return !string.IsNullOrWhiteSpace(email) && email.Contains("@");
+		}
+
+		public async Task<string> GetEmailFromMarketingEmailLinkAsync(string encodedKey)
+			=> string.IsNullOrWhiteSpace(encodedKey)
+				? string.Empty
+				: await _accountDAL.GetEmailFromMarketingEmailLinkAsync(encodedKey);
+
+
+		public async Task<bool> CreateNewAgentFromMarketingEmailLinkAsync(string email, string encodedKey) 
+			=> !string.IsNullOrWhiteSpace(email) && !string.IsNullOrWhiteSpace(encodedKey) &&
+				   await _accountDAL.CreateNewAgentFromMarketingEmailLinkAsync(email, encodedKey) > 0;
+	}
 }

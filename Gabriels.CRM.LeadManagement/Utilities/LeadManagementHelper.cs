@@ -1,5 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.Account;
-using Gabriels.CRM.BusinessLayer.EnviromentVariables;
+using Gabriels.CRM.BusinessLayer.EnvironmentVariables;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using System;
@@ -53,9 +53,9 @@ namespace Gabriels.CRM.LeadManagement
 					version = appCache["Version"] as string;
 					if (version == null)
 					{
-						var _enviromentVariablesBL = ModuleContainer.Container.Resolve<IEnviromentVariablesBL>();
+						var environmentVariablesBL = ModuleContainer.Container.Resolve<IEnvironmentVariablesBL>();
 
-						version = Task.Run(async () => await _enviromentVariablesBL.GetEnvironmentVariableAsync(ApplicationResourceVersion)).Result;
+						version = Task.Run(async () => await environmentVariablesBL.GetEnvironmentVariableAsync(ApplicationResourceVersion)).Result;
 
 						appCache.Insert("Version", version, null, DateTime.Now.AddMinutes(5), TimeSpan.Zero);
 					}
@@ -268,7 +268,7 @@ namespace Gabriels.CRM.LeadManagement
 			return agent ?? new Agent();
 		}
 
-		public static string Serialize(Object obj)
+		public static string Serialize(object obj)
 		{
 			// Is this limited by size / buffer
 			// limited by number of records
