@@ -17,8 +17,6 @@ BEGIN
 		,dbo.udf_CRM_GetEnvironmentVariable('StripeUrl') AS StripeUrl
 		,dbo.udf_CRM_GetEnvironmentVariable('StripePublishableApiKeyAgentWebsite') AS StripePublishableApiKeyAgentWebsite
 		,dbo.udf_CRM_GetEnvironmentVariable('StripePublishableApiKeyPropertyWebsite') AS StripePublishableApiKeyPropertyWebsite
-		,dbo.udf_CRM_GetEnvironmentVariable('StripeSecretApiKeyAgentWebsite') AS StripeSecretApiKeyAgentWebsite
-		,dbo.udf_CRM_GetEnvironmentVariable('StripeSecretApiKeyPropertyWebsite') AS StripeSecretApiKeyPropertyWebsite
 		,dbo.udf_CRM_GetEnvironmentVariable('StripeSubscriptionFullVelocityPriceId') AS StripeSubscriptionFullVelocityPriceId		
 	FROM Configuration_Website_Settings a WITH (NOLOCK)
 	LEFT JOIN [ext].[vw_Affinity_GoogleMapKey] b WITH (NOLOCK) ON a.IdWebsite = b.IdWebsite
@@ -44,4 +42,3 @@ GO
 GRANT EXEC
 	ON [dbo].usp_Configuration_GetWebsiteSettingsById
 	TO [crm]
-	
