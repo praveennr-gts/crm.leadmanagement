@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
+using Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -29,5 +30,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 			int idAppUser, List<CustomContentInfo> customContentInfos, bool isAgent = true);
 
 		Task<int> SaveCustomContentStatusAsync(int idAppUser, CustomContentInfo customContentInfo, bool isAgent = true);
+
+		Task<AboutUsInfo> GetAboutUsAsync(int idAppUser);
+
+		Task<int> SetAboutUsAsync(int idAppUser, AboutUsInfo aboutUsInfo);
 	}
 }

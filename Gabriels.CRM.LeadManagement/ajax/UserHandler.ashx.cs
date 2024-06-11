@@ -1315,59 +1315,74 @@ namespace LeadManagement.ajax
 
 				case GetAgentWebsiteDomainName:
 				{
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = await AgentBL.GetDomainNameAsync()
-                        };
+					var result = await AgentBL.GetDomainNameAsync();
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = result
+					};
 				}
 
 				case SetAgentWebsiteDomainName:
 				{
+					var domainName = ActionParameters.GetString("DomainName");
+					var subscriptionId = ActionParameters.GetString("SubscriptionId");
+					var sslCertificateEnabled = ActionParameters.GetBoolOrNull("SSLCertificateEnabled") ?? false;
+					var isOwnDomain = ActionParameters.GetBoolOrNull("IsOwnDomain") ?? true;
+
+					var response = await AgentBL.SetDomainNameAsync(domainName, subscriptionId,
+						sslCertificateEnabled, isOwnDomain);
+
 					return new ProcessActionResult
 					{
-						Status = await AgentBL.SetDomainNameAsync(
-							ActionParameters.GetString("DomainName"),
-							ActionParameters.GetString("SubscriptionId"),
-							ActionParameters.GetBoolOrNull("SSLCertificateEnabled") ?? false,
-							ActionParameters.GetBoolOrNull("IsOwnDomain") ?? true
-						)
+						Status = true,
+						Data = response
 					};
 
 				}
 
 				case GetAgentWebsiteDomainStatusCheck:
 				{
+					var result = await AgentBL.GetAgentWebsiteDomainStatusCheckAsync();
+
 					return new ProcessActionResult
 					{
-						Status = await AgentBL.GetAgentWebsiteDomainStatusCheckAsync()
+						Status = true,
+						Data = result
 					};
 				}
 
-                #endregion
+				#endregion
 
                 #region Feedback
 
 				case IsDisplayFeedbackModelByProduct:
-                {
-                    return new ProcessActionResult
+				{
+					var idProduct = ActionParameters.GetInt("IdProduct");
+
+					var result = await UserBL.IsDisplayFeedbackModelByProductAsync(idProduct);
+
+					return new ProcessActionResult
                     {
 						Status = true,
-                        Data = await UserBL.IsDisplayFeedbackModelByProductAsync(
-                            ActionParameters.GetInt("IdProduct"))
+                        Data = result
                     };
-                }
+				}
 
 				case SaveFeedback:
 				{
+					var idProduct = ActionParameters.GetInt("IdProduct");
+					var rating = ActionParameters.GetInt("Rating");
+					var comment = ActionParameters.GetString("Comment");
+					var idListing = ActionParameters.GetString("IdListing");
+
+					var response = await UserBL.SaveFeedbackAsync(idProduct, rating, comment, idListing);
+
 					return new ProcessActionResult
 					{
-						Status = await UserBL.SaveFeedbackAsync(                            
-                            ActionParameters.GetInt("IdProduct"),
-							ActionParameters.GetInt("Rating"),
-                            ActionParameters.GetString("Comment"),
-                            ActionParameters.GetString("IdListing")
-                        )
+						Status = true,
+						Data = response
 					};
 				}
 
@@ -1377,30 +1392,39 @@ namespace LeadManagement.ajax
 
 				case GetBrokerWebsiteDomainName:
 				{
+					var result = await BrokerBL.GetDomainNameAsync();
+
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = await BrokerBL.GetDomainNameAsync()
-                    };
+						Data = result
+					};
 				}
 
 				case SetBrokerWebsiteDomainName:
 				{
+					var domainName = ActionParameters.GetString("DomainName");
+					var sslCertificateFileName = ActionParameters.GetString("SSLCertificateFileName");
+					var sslCertificateFilePath = ActionParameters.GetString("SSLCertificateFilePath");
+
+					var response = await BrokerBL.SetDomainNameAsync(domainName,
+						sslCertificateFileName, sslCertificateFilePath);
+
 					return new ProcessActionResult
 					{
-						Status = await BrokerBL.SetDomainNameAsync(
-							ActionParameters.GetString("DomainName"),
-							ActionParameters.GetString("SSLCertificateFileName"),
-							ActionParameters.GetString("SSLCertificateFilePath")
-						)
+						Status = true,
+						Data = response
 					};
 				}
 
 				case GetBrokerWebsiteDomainStatusCheck:
 				{
+					var result = await BrokerBL.GetBrokerWebsiteDomainStatusCheckAsync();
+
 					return new ProcessActionResult
 					{
-						Status = await BrokerBL.GetBrokerWebsiteDomainStatusCheckAsync()
+						Status = true,
+						Data = result
 					};
 				}
 

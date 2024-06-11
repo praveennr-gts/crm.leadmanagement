@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -30,5 +31,9 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		Task<bool> SaveCustomContentAsync(int idAppUser, List<CustomContent> customContents, bool isAgent = true);
 
 		Task<bool> SaveCustomContentStatusAsync(int idAppUser, CustomContent customContent, bool isAgent = true);
+
+		Task<Tuple<int, string, string, string>> GetAboutUsAsync(int idAppUser);
+
+		Task<bool> SetAboutUsAsync(int idAppUser, string title, string text, string backgroundImageUrl);
 	}
 }
