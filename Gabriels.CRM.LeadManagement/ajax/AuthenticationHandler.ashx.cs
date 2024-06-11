@@ -37,6 +37,7 @@ namespace LeadManagement.ajax
 		private const string EmailConfirmed = "EmailConfirmed";
 		private const string NewEmailConfirmed = "NewEmailConfirmed";
 		private const string CheckIfUserEmailIsAvailable = "CheckIfUserEmailIsAvailable";
+		private const string CreateAgentFromMarketingEmail = "CreateAgentFromMarketingEmail";
 
 		public IAccountBL AccountBL { get; set; }
 		public IAdminToolBL AdminToolBL { get; set; }
@@ -52,23 +53,20 @@ namespace LeadManagement.ajax
 				{
 					AuthenticationManager.SignOutCurrentUser();
 
-					return new ProcessActionResult
-					{
-						Status = true
-					};
+					return new ProcessActionResult { Status = true };
 				}
 
 				case Login:
 				{
-					var emailUser = ActionParameters.GetString("email")?.ToLower().Trim();	
+					var emailUser = ActionParameters.GetString("email")?.ToLower().Trim();
 					if (!await AccountBL.CheckIfUserEmailIsAvailableAsync(emailUser))
 					{
 						return new ProcessActionResult
 						{
-							Status = false,							
-							Message = "User email doesn't exist"
+							Status = false, Message = "User email doesn't exist"
 						};
 					}
+
 					var user = await AuthenticationManager.SetLoginUserByUsernameAndPasswordAsync(
 						emailUser, ActionParameters.GetString("password")?.Trim());
 
@@ -76,7 +74,7 @@ namespace LeadManagement.ajax
 					{
 						Status = user != null,
 						Data = user != null
-							? new {token = user.Token, velocityWebsiteUrl = user.Website.VelocityWebsiteUrl}
+							? new { token = user.Token, velocityWebsiteUrl = user.Website.VelocityWebsiteUrl }
 							: null,
 						Message = user != null ? string.Empty : "Wrong Password"
 					};
@@ -92,14 +90,14 @@ namespace LeadManagement.ajax
 					{
 						var renderData = new Dictionary<string, object>
 						{
-							{"name", $"{user.FirstName} {user.LastName}"},
-							{"velocity", user.Website.VelocityWebsiteUrl},
-							{"url", AccountBL.GetLoginFromEmailUrl(user)},
+							{ "name", $"{user.FirstName} {user.LastName}" },
+							{ "velocity", user.Website.VelocityWebsiteUrl },
+							{ "url", AccountBL.GetLoginFromEmailUrl(user) },
 						};
 
 						var notificationData = LeadManagementHelper.Serialize(renderData);
 						notificationSent = NotificationController.AddEmailNotification(
-							(int) NotificationType.LoginFromEmailNotification, null,
+							(int)NotificationType.LoginFromEmailNotification, null,
 							user.CurrentContext.IdAppUserContext, notificationData);
 					}
 
@@ -132,8 +130,8 @@ namespace LeadManagement.ajax
 					}
 					else
 					{
-						await RenderPageAsync(HttpContext.Current,
-							new Dictionary<string, object> {{"error", "Invalid token received"}}, ViewName.Dashboard);
+						await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+							{ { "error", "Invalid token received" } }, ViewName.Dashboard);
 					}
 
 					if (!string.IsNullOrEmpty(authToken))
@@ -148,8 +146,8 @@ namespace LeadManagement.ajax
 				case CheckIfUserIsLoggedIn:
 				{
 					HttpContext.Current.Response.StatusCode = AuthenticationManager.CurrentUser != null
-						? (int) HttpStatusCode.OK
-						: (int) HttpStatusCode.Unauthorized;
+						? (int)HttpStatusCode.OK
+						: (int)HttpStatusCode.Unauthorized;
 					HttpContext.Current.Response.End();
 					return null;
 				}
@@ -161,7 +159,7 @@ namespace LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = registerStatus.Key > -1,
-						Data = new {id = registerStatus.Key},
+						Data = new { id = registerStatus.Key },
 						Message = registerStatus.Value
 					};
 				}
@@ -170,8 +168,8 @@ namespace LeadManagement.ajax
 				{
 					var email = ActionParameters.GetString("email").Trim().ToLower();
 					var requestHostUrl = HttpContext.Current.Request.Url.Host;
-					var wasNotificationSend = await AccountBL.SendForgotPasswordNotificationAsync(requestHostUrl,
-						email);
+					var wasNotificationSend = await AccountBL.SendForgotPasswordNotificationAsync(
+						requestHostUrl, email);
 
 					return new ProcessActionResult
 					{
@@ -207,7 +205,7 @@ namespace LeadManagement.ajax
 						else
 						{
 							await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
-								{{"error", "Invalid/expired reset link."}}, ViewName.Error);
+								{ { "error", "Invalid/expired reset link." } }, ViewName.Error);
 						}
 					}
 
@@ -219,7 +217,7 @@ namespace LeadManagement.ajax
 					var email = ActionParameters.GetString("email").Trim().ToLower();
 					var password = ActionParameters.GetString("password");
 					var resetPasswordToken = ActionParameters.GetString("resetPasswordToken").Trim();
-					
+
 					if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password) ||
 					    string.IsNullOrWhiteSpace(resetPasswordToken))
 					{
@@ -242,7 +240,7 @@ namespace LeadManagement.ajax
 					}
 
 					var wasNewPasswordUpdated = await AccountBL.UpdateApplicationUserAsync(email, password);
-						if (!wasNewPasswordUpdated)
+					if (!wasNewPasswordUpdated)
 					{
 						return new ProcessActionResult
 						{
@@ -275,9 +273,8 @@ namespace LeadManagement.ajax
 					var idAppUser = AccountBL.GetIdAppUserFromEncryptedToken(token);
 					if (idAppUser == null)
 					{
-						await RenderPageAsync(HttpContext.Current,
-							new Dictionary<string, object> {{"error", "Couldn't get IdAppUser based on token."}},
-							ViewName.Error);
+						await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+							{ { "error", "Couldn't get IdAppUser based on token." } }, ViewName.Error);
 						return null;
 					}
 
@@ -285,20 +282,18 @@ namespace LeadManagement.ajax
 					var user = await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
 					if (user == null)
 					{
-						await RenderPageAsync(HttpContext.Current,
-							new Dictionary<string, object> {{"error", "Couldn't login user based on token."}},
-							ViewName.Error);
+						await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+							{ { "error", "Couldn't login user based on token." } }, ViewName.Error);
 						return null;
 					}
 
 					if (user.IdAppUser > 0 && !user.IsDataLinkCompleted)
 					{
 						await AccountBL.CloseDataLinkModal(user, false);
-						var notificationSent = await AccountBL.SendEmailConfirmationNotification(user);
+						await AccountBL.SendEmailConfirmationNotification(user);
 					}
 
-					HttpContext.Current.Response.Redirect(
-						$"{AuthenticationManager.DefaultLandingPage}", true);
+					HttpContext.Current.Response.Redirect($"{AuthenticationManager.DefaultLandingPage}", true);
 
 					return null;
 				}
@@ -310,9 +305,8 @@ namespace LeadManagement.ajax
 					var idAppUser = AccountBL.GetIdAppUserFromEncryptedToken(token);
 					if (idAppUser == null)
 					{
-						await RenderPageAsync(HttpContext.Current,
-							new Dictionary<string, object> {{"error", "Couldn't get IdAppUser based on token."}},
-							ViewName.Error);
+						await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+							{ { "error", "Couldn't get IdAppUser based on token." } }, ViewName.Error);
 						return null;
 					}
 
@@ -320,9 +314,8 @@ namespace LeadManagement.ajax
 					var user = await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
 					if (user == null)
 					{
-						await RenderPageAsync(HttpContext.Current,
-							new Dictionary<string, object> {{"error", "Couldn't login user based on token."}},
-							ViewName.Error);
+						await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+							{ { "error", "Couldn't login user based on token." } }, ViewName.Error);
 						return null;
 					}
 
@@ -331,9 +324,8 @@ namespace LeadManagement.ajax
 						var actionResult = await CompleteDataLinkActionResult(user);
 						if (!actionResult.Status)
 						{
-							await RenderPageAsync(HttpContext.Current,
-								new Dictionary<string, object> {{"error", actionResult.Message}},
-								ViewName.Dashboard);
+							await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+								{ { "error", actionResult.Message } }, ViewName.Dashboard);
 						}
 					}
 
@@ -351,7 +343,7 @@ namespace LeadManagement.ajax
 					if (idAppUser == null)
 					{
 						await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
-							{{"error", "Couldn't get IdAppUser based on token."}}, ViewName.Error);
+							{ { "error", "Couldn't get IdAppUser based on token." } }, ViewName.Error);
 						return null;
 					}
 
@@ -360,14 +352,13 @@ namespace LeadManagement.ajax
 					if (user == null)
 					{
 						await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
-							{{"error", "Couldn't login user based on token."}}, ViewName.Error);
+							{ { "error", "Couldn't login user based on token." } }, ViewName.Error);
 						return null;
 					}
-					
+
 					await UserBL.MarkPrimaryEmailAsVerified(user.CurrentContext.IdAppUserContext);
-					
-					HttpContext.Current.Response.Redirect($"{AuthenticationManager.DefaultEmailConfirmationPage}",
-						true);
+					HttpContext.Current.Response.Redirect(
+						$"{AuthenticationManager.DefaultEmailConfirmationPage}", true);
 
 					return null;
 				}
@@ -376,8 +367,33 @@ namespace LeadManagement.ajax
 				{
 					return new ProcessActionResult
 					{
-						Status = await AccountBL.CheckIfUserEmailIsAvailableAsync(ActionParameters.GetString("email")?.ToLower().Trim())														
+						Status = await AccountBL.CheckIfUserEmailIsAvailableAsync(
+							ActionParameters.GetString("email")?.ToLower().Trim())
 					};
+				}
+
+				case CreateAgentFromMarketingEmail:
+				{
+					var key = HttpContext.Current.Request.RawUrl.Contains("/create_agent_from_marketing_email/")
+						? HttpContext.Current.Request.RawUrl.Replace("/create_agent_from_marketing_email/",
+							string.Empty)
+						: string.Empty;
+
+					var userByEmail = await TryValidateEmailLinkAndCreateNewAgentAsync(key);
+
+					// hack for correcting the single-slash that was encoded from two slashes
+					if ((userByEmail == null || string.IsNullOrWhiteSpace(userByEmail.Token)) && key.Contains("/") && !key.Contains("//"))
+					{
+						userByEmail = await TryValidateEmailLinkAndCreateNewAgentAsync(key.Replace("/", "//"), true);
+					}
+
+					if (userByEmail != null && !string.IsNullOrWhiteSpace(userByEmail.Token))
+					{
+						await AuthenticationManager.SetLoginUserByTokenAsync(userByEmail.Token);
+						HttpContext.Current.Response.Redirect(AuthenticationManager.DefaultLandingPage, true);
+					}
+
+					return null;
 				}
 
 				default:
@@ -387,17 +403,51 @@ namespace LeadManagement.ajax
 			}
 		}
 
+		private async Task<ApplicationUser> TryValidateEmailLinkAndCreateNewAgentAsync(string key, bool retried = false)
+		{
+			if (!await AccountBL.IsValidLinkFromMarketingEmailAsync(key))
+			{
+				if (retried)
+				{
+					await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+						{ { "error", "Invalid/expired marketing link." } }, ViewName.Error);
+				}
+
+				return null;
+			}
+
+			var email = await AccountBL.GetEmailFromMarketingEmailLinkAsync(key);
+			if (string.IsNullOrWhiteSpace(email))
+			{
+				await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+					{ { "error", "No valid email found in the marketing link." } }, ViewName.Error);
+				return null;
+			}
+
+			var userWasCreated = await AccountBL.CreateNewAgentFromMarketingEmailLinkAsync(email, key);
+			if (!userWasCreated)
+			{
+				await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+					{ { "error", "No user could be created from the marketing email link." } }, ViewName.Error);
+				return null;
+			}
+
+			return await AccountBL.GetApplicationUserInfoByEmailAsync(email);
+		}
+
 		#region Agent - Data Link
 
 		private async Task<ProcessActionResult> CompleteDataLinkActionResult(ApplicationUser currentUser)
 		{
 			try
 			{
-				var user = await AdminToolBL.TryGetUserFromAffinityAsync(LeadManagementHelper.AdminAPIUrl, currentUser.Email);
+				var user = await AdminToolBL.TryGetUserFromAffinityAsync(
+					LeadManagementHelper.AdminAPIUrl, currentUser.Email);
 
 				if (user == null)
 				{
-					var newUser = await AdminToolBL.CreateUserInAffinityAsync(LeadManagementHelper.AdminAPIUrl, currentUser);
+					var newUser = await AdminToolBL.CreateUserInAffinityAsync(
+						LeadManagementHelper.AdminAPIUrl, currentUser);
 
 					if (newUser == null)
 					{
@@ -405,7 +455,8 @@ namespace LeadManagement.ajax
 					}
 
 					// update current user with Affinity data
-					await AccountBL.UpdateDataLinkForRegisteredUser(currentUser.IdAppUser, newUser.IdAgent, newUser.IdAccountGroup, newUser.IdAccount);
+					await AccountBL.UpdateDataLinkForRegisteredUser(currentUser.IdAppUser, newUser.IdAgent,
+						newUser.IdAccountGroup, newUser.IdAccount);
 				}
 				else
 				{
