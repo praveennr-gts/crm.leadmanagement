@@ -201,7 +201,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool
 	    [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
 	    public int pageId { get; set; }
 
-	    [JsonIgnore] public List<NavigationLinks> linkChilds { get; set; } = new List<NavigationLinks>();
+	    [JsonIgnore] 
+	    public List<NavigationLinks> linkChilds { get; set; } = new List<NavigationLinks>();
     }
 
     public class SubMenuLinks
