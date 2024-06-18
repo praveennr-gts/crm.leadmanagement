@@ -7,7 +7,7 @@ GO
 CREATE
 	OR
 
-ALTER PROCEDURE [usp_CRM_GetAppUserDetails] --@IdAppUser=9280  
+ALTER PROCEDURE [dbo].[usp_CRM_GetAppUserDetails] --@IdAppUser=9280  
 	@IdAppUser INT
 AS
 BEGIN
@@ -77,25 +77,28 @@ BEGIN
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
-		
+
 	IF EXISTS (
-		SELECT TOP 1 1
-		FROM Configuration_Website_Settings
-		WHERE IdWebsite = @ClientIdWebsite
-		)
+			SELECT TOP 1 1
+			FROM [CRM_AffinityData].dbo.[CMS_CustomSiteVariables]
+			WHERE name = 'ElasticSearchDxPort'
+				AND IdWebsite = @ClientIdWebsite
+			)
 	BEGIN
 		SET @PortNo = (
-				SELECT TOP 1 PortNo
-				FROM Configuration_Website_Settings
-				WHERE IdWebsite = @ClientIdWebsite
+				SELECT TOP 1 Value
+				FROM [CRM_AffinityData].dbo.[CMS_CustomSiteVariables]
+				WHERE name = 'ElasticSearchDxPort'
+					AND IdWebsite = @ClientIdWebsite
 				)
 	END
 	ELSE
 	BEGIN
 		SET @PortNo = (
-				SELECT TOP 1 PortNo
-				FROM Configuration_Website_Settings
-				WHERE IdWebsite = @IdWebsite
+				SELECT TOP 1 Value
+				FROM [CRM_AffinityData].dbo.[CMS_CustomSiteVariables]
+				WHERE name = 'ElasticSearchDxPort'
+					AND IdWebsite = @IdWebsite
 				)
 	END
 
@@ -149,7 +152,7 @@ BEGIN
 
 	SELECT @TemplateHeaderLogo = ISNULL(@TemplateHeaderLogo, TemplateHeaderLogo)
 		,@FeatureConfiguration = ISNULL(Configuration, '')
-		,@UTCOffsetMinutes =  a.UTCOffsetMinutes
+		,@UTCOffsetMinutes = a.UTCOffsetMinutes
 		,@DATEFORMAT = ISNULL(a.DATEFORMAT, 'MM/dd/yyyy')
 		,@TimeFormat = ISNULL(a.TimeFormat, 'HH:mm')
 		,@LowResolutionLimit = a.LowResolutionLimit

@@ -142,8 +142,8 @@ BEGIN
 		--,a.[Price]
 		,CASE 
 			WHEN (a.IdListingType = 3)
-				THEN CAST(a.SoldPrice AS NVARCHAR)
-			ELSE CAST(a.Price AS NVARCHAR)
+				THEN REPLACE(LEFT(CAST(a.SoldPrice AS NVARCHAR),CHARINDEX('.',CAST(a.SoldPrice AS NVARCHAR))),'.','')
+			ELSE REPLACE(LEFT(CAST(a.Price AS NVARCHAR),CHARINDEX('.',CAST(a.Price AS NVARCHAR))),'.','')
 			END AS [Price]
 		--,CASE WHEN a.Price = '0.00' THEN a.[ListedPrice] ELSE a.Price END  AS [Price]
 		,a.[RealEstateTaxAnnual]
@@ -156,7 +156,6 @@ BEGIN
 		,a.[BathsPartial]
 		,a.[SqFeetInterior]
 		,a.[LotAcreage]
-		,a.[SqMeterLotSize]
 		,a.[ProcessStatus]
 		,e.[StatusName] AS ProcessStatusName
 		,a.[DateCreated]
