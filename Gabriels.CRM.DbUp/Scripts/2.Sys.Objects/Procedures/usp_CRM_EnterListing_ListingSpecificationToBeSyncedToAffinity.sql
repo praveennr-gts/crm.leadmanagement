@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_EnterListing_ListingSpecificationToBeSyncedToAffinity] @IdListing NVARCHAR(300)
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_EnterListing_ListingSpecificationToBeSyncedToAffinity] @IdListing NVARCHAR(300)
 	,@Method NVARCHAR(100)
 AS
 BEGIN
@@ -49,6 +46,7 @@ BEGIN
 		,@IdWebsite INT
 		,@New_IdAccount INT
 		,@CheckOffMarketStatus BIT = 0
+		--,@CheckIdAccount INT
 
 	IF @Method = 'put'
 	BEGIN
@@ -64,6 +62,13 @@ BEGIN
 		,@IdListingStatus = IdListingStatus
 	FROM [EnterListings_ManuallyEntered]
 	WHERE IdListing = @IdListing
+
+	--SET @CheckIdAccount = (Select REPLACE(LEFT(REPLACE(@IdListing,'756-l-',''),CHARINDEX('-', REPLACE(@IdListing,'756-l-',''))),'-',''))
+
+	--IF(@CheckIdAccount = 774)
+	--BEGIN
+	--	SET @IdAccount = 774
+	--END
 
 	SELECT @IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts
@@ -293,7 +298,7 @@ BEGIN
 								,CASE WHEN (a.IdListingType = 3) THEN CAST(a.SoldPrice AS NVARCHAR) ELSE CAST(a.Price AS NVARCHAR) END  AS price
 								,CAST(RealEstateTaxAnnual AS NVARCHAR) AS realEstateTaxAnnual
 								,'' AS realEstateTaxYear
-								,'' AS monthlyCCMaintainence
+								,CAST(RealEstateTaxMonthly AS NVARCHAR) AS monthlyCCMaintainence
 							FROM [EnterListings_ManuallyEntered] AWCP
 							WHERE IdListing = @IdListing
 							FOR JSON PATH
@@ -318,7 +323,7 @@ BEGIN
 				,ISNULL(NULLIF(Bedroom, 0), 0) AS bedroom
 				,ISNULL(NULLIF(RoomsTotal, 0), 0) AS roomsTotal
 				,ISNULL(NULLIF(LotAcreage, 0), 0) AS lotAcreage
-				,ISNULL(NULLIF(SqMeterLotSize, 0), 0) AS sqMeterLotSize
+				,0 AS sqMeterLotSize
 				,ISNULL(SqFeetInterior,0) AS sqFeetInterior
 				--,0 AS sqFeetInterior
 				,0 AS sqMeterInterior
@@ -333,10 +338,11 @@ BEGIN
 							), '')) schoolsInfo
 				,'' AS advertiserHomepageURL
 				,'' AS advertiserListingURL
-				,'' AS description
+				,AreaDescription AS description
 				,'' AS shortDescription
 				,'' AS alternativeDescription
-				,CAST(AreaDescription AS NVARCHAR) AS areaDescription
+				--,CAST(AreaDescription AS NVARCHAR) AS areaDescription
+				,'' AS areaDescription
 				,JSON_QUERY(ISNULL((
 							SELECT CONVERT(BIT, 1) AS showOpenHouse
 								,REPLACE(CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseDate1, ''), 121) AS NVARCHAR),'1900-01-01 00:00:00.000','') AS openHouse1Date

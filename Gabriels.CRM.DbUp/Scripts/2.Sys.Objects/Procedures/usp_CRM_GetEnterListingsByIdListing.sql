@@ -39,7 +39,6 @@ BEGIN
 			,a.[BathsPartial]
 			,a.[SqFeetInterior]
 			,a.[LotAcreage]
-			,a.[SqMeterLotSize]
 			,a.[RoomsTotal]
 			,a.[AreaDescription]
 			,a.[SchoolDistrictId]

@@ -81,7 +81,6 @@ namespace Gabriels.CRM.DataAccessLayer.EnterListings
 				enterListingInfo.BathsPartial,
 				enterListingInfo.SqFeetInterior,
 				enterListingInfo.LotAcreage,
-				enterListingInfo.SqMeterLotSize,
 				enterListingInfo.RoomsTotal,
 				enterListingInfo.AreaDescription,
 				enterListingInfo.SchoolDistrictId,

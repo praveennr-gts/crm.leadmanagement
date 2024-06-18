@@ -37,7 +37,6 @@ ALTER PROCEDURE [dbo].[usp_CRM_SaveEnterListings] @IdAccountGroup [int]
 	,@BathsPartial [int] = NULL
 	,@SqFeetInterior [int] = NULL
 	,@LotAcreage [decimal] (18,2) = NULL
-	,@SqMeterLotSize [decimal](18, 2) = NULL
 	,@RoomsTotal [decimal] (18,2) = NULL
 	,@AreaDescription [nvarchar] (4000) = NULL
 	,@SchoolDistrictId [nvarchar] (50) = NULL
@@ -96,7 +95,6 @@ SET @IdAccount=1
 	,@BathsPartial = @BathsPartial
 	,@SqFeetInterior = @SqFeetInterior
 	,@LotAcreage = @LotAcreage
-	,@SqMeterLotSize = @SqMeterLotSize
 	,@RoomsTotal = @RoomsTotal
 	,@AreaDescription = @AreaDescription
 	,@SchoolDistrictId = @SchoolDistrictId
