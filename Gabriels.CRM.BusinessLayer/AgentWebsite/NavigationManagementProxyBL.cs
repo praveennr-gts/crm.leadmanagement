@@ -55,17 +55,26 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			{
 				if (navLink.type == "location")
 				{
+					// make every location editable 
+					navLink.editable = true;
+
 					var region = await _dxServiceProxyBL.GetFirstRegionBySeoPathsAsync(CleanupChannelNamePrefixesForLocationLinks(navLink.url));
 					if (region != null)
 					{
 						navLink.locationName = region.SuggestFull?.Replace($", {region.CountryAbbreviation}", "");
 						navLink.IdRegion = region.IdRegion;
-						navLink.location = region.SeoPath;
+
+						// make location look like the one coming from suggest location
+						navLink.location = !string.IsNullOrWhiteSpace(region.IdRegionsFull) &&
+						                   !string.IsNullOrWhiteSpace(region.SuggestFull)
+							? $"{region.IdRegionsFull}|{region.SuggestFull}"
+							: region.SeoPath;
 					}
 				}
 
 				foreach (var navLinkChild in navLink.childs.Where(nlc => nlc.type == "location"))
 				{
+					// make every location editable 
 					navLinkChild.editable = true;
 
 					var childRegion = await _dxServiceProxyBL.GetFirstRegionBySeoPathsAsync(CleanupChannelNamePrefixesForLocationLinks(navLinkChild.url));
@@ -76,7 +85,12 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 					navLinkChild.locationName = childRegion.SuggestFull?.Replace($", {childRegion.CountryAbbreviation}", "");
 					navLinkChild.IdRegion = childRegion.IdRegion;
-					navLinkChild.location = childRegion.SeoPath;
+
+					// make location look like the one coming from suggest location
+					navLinkChild.location = !string.IsNullOrWhiteSpace(childRegion.IdRegionsFull) &&
+					                        !string.IsNullOrWhiteSpace(childRegion.SuggestFull)
+						? $"{childRegion.IdRegionsFull}|{childRegion.SuggestFull}"
+						: childRegion.SeoPath;
 
 					//TODO: this is temporarily commented, to check if Admin API is working correctly
 					//navLinkChild.seopath = CleanupChannelNamePrefixesForLocationLinks(navLinkChild.seopath);
