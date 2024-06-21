@@ -4,14 +4,14 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
-    public interface IAgentWebsiteManagementBL
+	public interface IAgentWebsiteManagementBL
 	{
-		Task<bool> HasWebsiteChangedSincePublish(int idAppUser);
+		Task<bool> HasWebsiteChangedSincePublish(int idAppUser, bool isAgent = true);
 
-		Task<bool> IsPaymentCompleted(int idAppUser);
+		Task<bool> IsPaymentCompleted(int idAppUser, bool isAgent = true);
 
-		Task<SyncedToAffinity> MarkWebsiteToBeSyncedToAffinity(int idAppUser);
+		Task<SyncedToAffinity> MarkWebsiteToBeSyncedToAffinity(int idAppUser, bool isAgent = true);
 
-		Task<DateTime?> GetLastPublishDate(int idAppUser);
+		Task<DateTime?> GetLastPublishDate(int idAppUser, bool isAgent = true);
 	}
 }

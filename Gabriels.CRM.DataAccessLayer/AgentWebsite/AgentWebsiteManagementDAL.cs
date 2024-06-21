@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 {
-    public class AgentWebsiteManagementDAL : BaseDataAccessLayer, IAgentWebsiteManagementDAL
+	public class AgentWebsiteManagementDAL : BaseDataAccessLayer, IAgentWebsiteManagementDAL
 	{
 		public AgentWebsiteManagementDAL(ISqlConfigurationProvider sqlConfigurationProvider,
 			IQueryStatsMessageProvider queryStatsMessageProvider)
@@ -26,36 +26,52 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 		{
 		}
 
-		public async Task<bool> HasWebsiteChangedSincePublish(int idAppUser)
+		public async Task<bool> HasWebsiteChangedSincePublish(int idAppUser, bool isAgent = true)
 		{
-			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_AgentWebsite_HasWebsiteChangedSincePublish", new
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsite_HasWebsiteChangedSincePublish"
+				: "usp_CRM_BrokerWebsite_HasWebsiteChangedSincePublish";
+
+			return await QueryFirstOrDefaultAsync<bool>(storedProcedure, new
 			{
 				IdAppUser = idAppUser
 			});
 		}
 
-		public async Task<bool> IsPaymentCompleted(int idAppUser)
+		public async Task<bool> IsPaymentCompleted(int idAppUser, bool isAgent = true)
 		{
-			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_AgentWebsite_IsPaymentCompleted", new
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsite_IsPaymentCompleted"
+				: "usp_CRM_BrokerWebsite_IsPaymentCompleted";
+
+			return await QueryFirstOrDefaultAsync<bool>(storedProcedure, new
 			{
 				IdAppUser = idAppUser
 			});
 		}
 
-		public async Task<SyncedToAffinityInfo> MarkWebsiteToBeSyncedToAffinity(int idAppUser)
+		public async Task<SyncedToAffinityInfo> MarkWebsiteToBeSyncedToAffinity(int idAppUser, bool isAgent = true)
 		{
-            return await QueryFirstOrDefaultAsync<SyncedToAffinityInfo>("usp_CRM_AgentWebsite_MarkWebsiteToBeSyncedToAffinity", 40, new
-            {
-                IdAppUser = idAppUser
-            });   
-        }
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsite_MarkWebsiteToBeSyncedToAffinity"
+				: "usp_CRM_BrokerWebsite_MarkWebsiteToBeSyncedToAffinity";
 
-		public async Task<DateTime?> GetLastPublishDate(int idAppUser)
+			return await QueryFirstOrDefaultAsync<SyncedToAffinityInfo>(storedProcedure, 40, new
+			{
+				IdAppUser = idAppUser
+			});
+		}
+
+		public async Task<DateTime?> GetLastPublishDate(int idAppUser, bool isAgent = true)
 		{
-			return await QueryFirstOrDefaultAsync<DateTime?>("usp_CRM_AgentWebsite_GetLastPublishDate", new
-            {
-                IdAppUser = idAppUser
-            });
-        }        
-    }
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsite_GetLastPublishDate"
+				: "usp_CRM_BrokerWebsite_GetLastPublishDate";
+
+			return await QueryFirstOrDefaultAsync<DateTime?>(storedProcedure, new
+			{
+				IdAppUser = idAppUser
+			});
+		}
+	}
 }
