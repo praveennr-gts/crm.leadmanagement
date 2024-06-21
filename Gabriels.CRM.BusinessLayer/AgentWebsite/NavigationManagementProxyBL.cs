@@ -92,35 +92,39 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 						? $"{childRegion.IdRegionsFull}|{childRegion.SuggestFull}"
 						: childRegion.SeoPath;
 
-					//TODO: this is temporarily commented, to check if Admin API is working correctly
-					//navLinkChild.seopath = CleanupChannelNamePrefixesForLocationLinks(navLinkChild.seopath);
-					navLinkChild.url = CleanupChannelNamePrefixesForLocationLinks(navLinkChild.url);
+					#region this code should be removed permanently after validation, since Admin API is working correctly since today
 
-					switch (navLink.name)
-					{
-						case "SALES":
-						{
-							if (!navLinkChild.url.StartsWith("sales/"))
-							{
-								//TODO: this is temporarily commented, to check if Admin API is working correctly
-								//navLinkChild.seopath = $"sales/{navLinkChild.seopath}";
-								navLinkChild.url = $"sales/{navLinkChild.url}";
-							}
+					////TODO: this is temporarily commented, to check if Admin API is working correctly
+					////navLinkChild.seopath = CleanupChannelNamePrefixesForLocationLinks(navLinkChild.seopath);
+					//navLinkChild.url = CleanupChannelNamePrefixesForLocationLinks(navLinkChild.url);
 
-							break;
-						}
-						case "RENTALS":
-						{
-							if (!navLinkChild.url.StartsWith("rentals/"))
-							{
-								//TODO: this is temporarily commented, to check if Admin API is working correctly
-								//navLinkChild.seopath = $"rentals/{navLinkChild.seopath}";
-								navLinkChild.url = $"rentals/{navLinkChild.url}";
-							}
+					//switch (navLink.name)
+					//{
+					//	case "SALES":
+					//	{
+					//		if (!navLinkChild.url.StartsWith("sales/"))
+					//		{
+					//			//TODO: this is temporarily commented, to check if Admin API is working correctly
+					//			//navLinkChild.seopath = $"sales/{navLinkChild.seopath}";
+					//			navLinkChild.url = $"sales/{navLinkChild.url}";
+					//		}
 
-							break;
-						}
-					}
+					//		break;
+					//	}
+					//	case "RENTALS":
+					//	{
+					//		if (!navLinkChild.url.StartsWith("rentals/"))
+					//		{
+					//			//TODO: this is temporarily commented, to check if Admin API is working correctly
+					//			//navLinkChild.seopath = $"rentals/{navLinkChild.seopath}";
+					//			navLinkChild.url = $"rentals/{navLinkChild.url}";
+					//		}
+
+					//		break;
+					//	}
+					//}
+
+					#endregion this code should be removed permanently after validation, since Admin API is working correctly since today
 				}
 			}
 
