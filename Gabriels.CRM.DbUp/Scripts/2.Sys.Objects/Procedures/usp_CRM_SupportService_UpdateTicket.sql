@@ -24,6 +24,9 @@ BEGIN
 		,@PreviousCompletedDate DATETIME
 		,@IsSupportMember BIT = 0
 		,@IdTicketApprovedCostType INT
+		,@OldGTSAssignee INT
+		,@IdAppUserContextGTSAssignee INT
+		,@NotifiData VARCHAR(MAX) = NULL
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -39,6 +42,10 @@ BEGIN
 	BEGIN
 		SET @IsSupportMember = 1
 	END
+
+	SELECT @OldGTSAssignee = GTSAssignee
+	FROM SupportService_Tickets
+	WHERE IdTicket = @IdTicket
 
 	SELECT @IdTicketApprovedCostType = IdTicketCostType
 	FROM Configuration_SupportService_TicketCostTypes
@@ -108,6 +115,35 @@ BEGIN
 				@RecordType > 2
 				OR @IsSupportMember = 1
 				)
+	END
+
+	IF @OldGTSAssignee <> @GTSAssignee
+	BEGIN
+		SELECT @IdAppUserContextGTSAssignee = IdAppUserContext
+		FROM AppUser_Contexts
+		WHERE IdAppUser = @GTSAssignee
+			AND IsDefault = 1
+
+		SELECT Comment
+			,ROW_NUMBER() OVER (
+				PARTITION BY IdTicket ORDER BY IdComment ASC
+				) AS RowNo
+		INTO #TicketComments
+		FROM SupportService_Ticket_Comments
+		WHERE IdTicket = @IdTicket
+
+		SET @NotifiData = (
+				SELECT Comment AS [Description]
+				FROM #TicketComments
+				WHERE RowNo = 1
+				FOR JSON AUTO
+				)
+		SET @NotifiData = REPLACE(REPLACE(@NotifiData, '[', ''), ']', '')
+
+		EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = 72
+			,@Comments = @IdTicket
+			,@IdAppUserContext = @IdAppUserContextGTSAssignee
+			,@NotificationData = @NotifiData
 	END
 
 	IF ISNULL(@IdTicket, '') = ''
