@@ -38,6 +38,7 @@ BEGIN
 		,IdTicketStatusType
 		,IdTicketCostType
 		,Amount
+		,DateUpdated
 		)
 	SELECT @IdAppUser
 		,GETDATE()
@@ -47,6 +48,7 @@ BEGIN
 		,0
 		,0
 		,@Amount
+		,GETDATE()
 
 	SET @IdTicket = SCOPE_IDENTITY()
 
