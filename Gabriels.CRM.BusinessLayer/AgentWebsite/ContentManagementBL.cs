@@ -148,7 +148,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		public async Task<Tuple<int, string, string, string>> GetAboutUsAsync(int idAppUser)
 		{
 			var result = await _contentManagementDAL.GetAboutUsAsync(idAppUser);
-			return new Tuple<int, string, string, string>(result.IdWebsite, result.Title, result.Text, result.BackGroundImageURL);
+			return new Tuple<int, string, string, string>(
+				result?.IdWebsite ?? -1, result?.Title, result?.Text, result?.BackGroundImageURL);
 		}
 
 		public async Task<bool> SetAboutUsAsync(int idAppUser, string title, string text, string backgroundImageUrl)

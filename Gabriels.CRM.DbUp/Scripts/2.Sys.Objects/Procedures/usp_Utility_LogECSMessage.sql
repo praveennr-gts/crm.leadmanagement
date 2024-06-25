@@ -94,8 +94,6 @@ BEGIN
 		FROM #ContactEmails
 		WHERE OrderNo = @MinId
 
-		SET @Body = 'FROM: ' + @AgentEmail + '<br/>' + 'TO: ' + @ContactEmailTemp + '<br/><br/>' + @Message
-
 		----------------------------------------------------------------------------------
 		-- GET IDCONTACT
 		-----------------------------------------------------------------------------------
@@ -189,6 +187,9 @@ BEGIN
 
 		IF @EmailSent = 1
 		BEGIN
+		
+			SET @Body = 'FROM: ' + @AgentEmail + '<br/>' + 'TO: ' + @ContactEmailTemp + '<br/><br/>' + @Message
+		
 			-----------------------------------------------------------------------------------------------
 			-- Append Email Activity and get IdLeadActivity
 			------------------------------------------------------------------------------------------------
@@ -205,7 +206,9 @@ BEGIN
 		END
 		ELSE
 		BEGIN
-
+			
+			SET @Body = 'FROM: ' + @ContactEmailTemp + '<br/>' + 'TO: ' + @AgentEmail + '<br/><br/>' + @Message
+			
 		EXEC @IdLeadActivity = usp_CRM_AppendLeadActivity @IdLead = @IdLead
 				,@IdLeadContact = @IdContact
 				,@ActivityType = 136
@@ -236,4 +239,3 @@ GO
 GRANT EXEC
 	ON [dbo].usp_Utility_LogECSMessage
 	TO [crm]
-GO
