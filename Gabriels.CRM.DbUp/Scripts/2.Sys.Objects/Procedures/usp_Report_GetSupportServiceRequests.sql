@@ -12,7 +12,7 @@ ALTER PROCEDURE [dbo].[usp_Report_GetSupportServiceRequests] @IdAccountGroup INT
 	,@IdAppUserContext INT = 0
 	,@StartDate DATETIME = NULL
 	,@EndDate DATETIME = NULL
-	,@IdAppuser INT = NULL
+	,@AssignedIdAppuser INT = NULL
 	,@IdProductType INT = NULL
 	,@IdTicketStatusType INT = NULL
 	,@IdTicketType INT = NULL
@@ -64,10 +64,10 @@ BEGIN
 	WHERE CONVERT(VARCHAR, A.DateCreated, 101) >= @StartDate
 		AND CONVERT(VARCHAR, A.DateCreated, 101) <= @EndDate
 		AND (
-			ISNULL(@IdAppuser, '') = ''
+			ISNULL(@AssignedIdAppuser, '') = ''
 			OR (
-				ISNULL(@IdAppuser, '') <> ''
-				AND A.GTSAssignee = @IdAppuser
+				ISNULL(@AssignedIdAppuser, '') <> ''
+				AND A.GTSAssignee = @AssignedIdAppuser
 				)
 			)
 		AND (

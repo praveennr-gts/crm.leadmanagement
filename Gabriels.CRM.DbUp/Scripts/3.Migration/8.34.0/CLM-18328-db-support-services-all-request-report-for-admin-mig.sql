@@ -20,7 +20,7 @@ BEGIN
 		,495
 		,'N'
 		,'usp_Report_GetSupportServiceRequests'
-		,'StartDate,EndDate,IdAppuser,IdProductType,IdTicketStatusType,IdTicketType'
+		,'StartDate,EndDate,AssignedIdAppuser,IdProductType,IdTicketStatusType,IdTicketType'
 		,'Support Service'
 		,'Y'
 END
