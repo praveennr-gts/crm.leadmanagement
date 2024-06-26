@@ -6,6 +6,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite;
 using Moq;
 using NUnit.Framework;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
@@ -76,6 +77,70 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
 
             //Act
             var result = await brokerBL.GetBrokerWebsiteDomainStatusCheckAsync();
+
+            //Assert
+            Assert.IsTrue(result);
+        }
+
+        [Test]
+        public async Task Test_GetAdminUsersAsync()
+        {
+            //Arrange
+            brokerDAL.Setup(dal => dal.GetAdminUsersAsync(It.IsAny<int>(), It.IsAny<int>()))
+                .Returns(Task.FromResult<IEnumerable<AdminUserInfo>>(new List<AdminUserInfo>()));
+
+            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object);
+
+            //Act
+            var result = await brokerBL.GetAdminUsersAsync();
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
+
+        [Test]
+        public async Task Test_AddAdminUserAsync()
+        {
+            //Arrange
+            brokerDAL.Setup(dal => dal.AddAdminUserAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()))
+                .Returns(Task.FromResult<int>(1));
+
+            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object);
+
+            //Act
+            var result = await brokerBL.AddAdminUserAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>());
+
+            //Assert
+            Assert.IsTrue(result);
+        }
+
+        [Test]
+        public async Task Test_UpdateAdminUserAsync()
+        {
+            //Arrange
+            brokerDAL.Setup(dal => dal.UpdateAdminUserAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()))
+                .Returns(Task.FromResult<int>(1));
+
+            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object);
+
+            //Act
+            var result = await brokerBL.UpdateAdminUserAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>());
+
+            //Assert
+            Assert.IsTrue(result);
+        }
+
+        [Test]
+        public async Task Test_DeleteAdminUserAsync()
+        {
+            //Arrange
+            brokerDAL.Setup(dal => dal.DeleteAdminUserAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()))
+                .Returns(Task.FromResult<int>(1));
+
+            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object);
+
+            //Act
+            var result = await brokerBL.DeleteAdminUserAsync(It.IsAny<int>());
 
             //Assert
             Assert.IsTrue(result);
