@@ -39,7 +39,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		public const string StripeSecretApiKeyAgentWebsiteVariableName = "StripeSecretApiKeyPropertyWebsite";
 		public const string StripeSecretApiKeyPropertyWebsiteVariableName = "StripeSecretApiKeyPropertyWebsite";
 
-		public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
+        private const string CheckPromocodeAvailability = "CheckPromocodeAvailability";
+
+        public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
 
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 
@@ -295,10 +297,11 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var subscriptionPlanType = ActionParameters.GetIntOrNull("subscriptionPlanType");
 					var addCustomDomain = ActionParameters.GetIntOrNull("domainType") == (int)DomainType.CustomDomain;
 					var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false;
+					var promocode = ActionParameters.GetString("promocode");
 
 					try
 					{
-						var subscriptionCreateResponse = await CreateStripeSubscription(currentUser, subscriptionPlanType, addCustomDomain, addSSLCertificate, null, "default_incomplete");
+						var subscriptionCreateResponse = await CreateStripeSubscription(currentUser, subscriptionPlanType, addCustomDomain, addSSLCertificate, null, "default_incomplete", promocode);
 						return new ProcessActionResult
 						{
 							Status = true, Data = new
@@ -330,10 +333,11 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var addCustomDomain = ActionParameters.GetIntOrNull("domainType") == (int)DomainType.CustomDomain;
 					var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false;
 					var idListing = ActionParameters.GetString("idListing") ?? string.Empty;
+					var promocode = ActionParameters.GetString("promocode");
 
 					try
 					{
-						var subscriptionCreateResponse = await CreateStripeSubscription(currentUser, subscriptionPlanType, addCustomDomain, addSSLCertificate, idListing, "default_incomplete");
+						var subscriptionCreateResponse = await CreateStripeSubscription(currentUser, subscriptionPlanType, addCustomDomain, addSSLCertificate, idListing, "default_incomplete", promocode);
 						return new ProcessActionResult
 						{
 							Status = true, Data = new
@@ -487,7 +491,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						// domainType is custom domain or addSSLCertificate is true.
 						if (addCustomDomain || addSSLCertificate)
 						{
-							await CreateStripeSubscription(currentUser, null, addCustomDomain, addSSLCertificate, paymentLog.IdListing, null);
+							await CreateStripeSubscription(currentUser, null, addCustomDomain, addSSLCertificate, paymentLog.IdListing, null, null);
 						}
 
 						return new ProcessActionResult
@@ -536,6 +540,55 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					}
 				}
 
+				case CheckPromocodeAvailability:
+				{
+					StripeConfiguration.ApiKey = await EnvironmentVariablesBL.GetEnvironmentVariableAsync(
+						StripeSecretApiKeyPropertyWebsiteVariableName);
+					var promocode = ActionParameters.GetString("promocode");
+					bool isValidPromocode = false; ;
+					var stripecustomer = new Customer();
+					try
+					{	
+						// Get promocode
+						var promotionCodes = await GetPromoCodes(promocode);
+						isValidPromocode = promotionCodes != null && promotionCodes.Any();
+
+                        if (isValidPromocode) // To check promocode and Coupon is Active.
+                        {
+							isValidPromocode = promotionCodes.Where(p => p.Active == true && p.Coupon.Valid == true).Any();
+						}
+
+						if (isValidPromocode) // To check promocode is eligible for a customer.
+                        {
+							stripecustomer = await CreateOrRetrieveStripeCustomer(currentUser);
+							isValidPromocode =  promotionCodes.Where(p => p.CustomerId == null
+							|| p.CustomerId == stripecustomer.Id).Any();
+						}
+
+						if (isValidPromocode) // To check promocode is eligible for customer's first time transaction.
+                        {
+							var paymentIntentListOptions = new PaymentIntentListOptions { Customer = stripecustomer.Id, Limit= 1 };
+							var paymentIntentService = new PaymentIntentService();
+							StripeList<PaymentIntent> paymentIntents = paymentIntentService.List(paymentIntentListOptions);
+							isValidPromocode =  promotionCodes.Where(p => p.Restrictions.FirstTimeTransaction == false
+                            || !paymentIntents.Any()).Any();
+						}
+						
+						return new ProcessActionResult
+						{
+							Status = isValidPromocode
+                        };
+					}
+					catch (StripeException exception)
+					{
+						ExceptionLogger.LogException(new CRMException("Failed to check promocode availability.", exception));
+						return new ProcessActionResult
+						{
+							Status = false
+						};
+					}
+				}
+
 				default:
 				{
 					throw new Exception($"Action implementation is missing for {action}.");
@@ -543,7 +596,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			}
 		}
 
-		private async Task<SubscriptionCreateResponse> CreateStripeSubscription(ApplicationUser currentUser, int? subscriptionPlanType, bool addCustomDomain, bool addSSLCertificate, string idListing, string paymentBehavior)
+		private async Task<SubscriptionCreateResponse> CreateStripeSubscription(ApplicationUser currentUser, int? subscriptionPlanType, bool addCustomDomain, bool addSSLCertificate, string idListing, string paymentBehavior, string promocode)
 		{
 			// if idListing is not IsNullOrWhiteSpace, it's a property website, else agent website
 			var isPropertyWebsite = !string.IsNullOrWhiteSpace(idListing);
@@ -606,16 +659,21 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				total += sslPayment.Cost;
 			}
 
-			// Create the subscription
-			// Note: we're expanding the Subscription's latest invoice and that invoice's payment_intent so we can pass it to the front end to confirm the payment
-			var subscriptionOptions = new SubscriptionCreateOptions
+			// Get promocode
+			var promocodes = await GetPromoCodes(promocode);
+            string promocodeId = promocodes != null && promocodes.Any() ? promocodes.FirstOrDefault().Id : null;
+
+            // Create the subscription
+            // Note: we're expanding the Subscription's latest invoice and that invoice's payment_intent so we can pass it to the front end to confirm the payment
+            var subscriptionOptions = new SubscriptionCreateOptions
 			{
 				Customer = customer.Id,
 				Items = subscriptionItems,
 				/* Automatically save the payment method to the subscription when the first payment is successful. */
 				PaymentSettings = customer.InvoiceSettings.DefaultPaymentMethodId == null ? new SubscriptionPaymentSettingsOptions { SaveDefaultPaymentMethod = "on_subscription" } : null,
-				PaymentBehavior = paymentBehavior
-			};
+				PaymentBehavior = paymentBehavior,
+				PromotionCode = promocodeId
+            };
 			//subscriptionOptions.AddExpand("latest_invoice");
 			subscriptionOptions.AddExpand("latest_invoice.payment_intent");
 			//subscriptionOptions.AddExpand("latest_invoice.payment_intent.invoice");
@@ -740,5 +798,17 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					return "<html><body><h1>Thank you for purchasing Agent Website!</h1></body></html>";
 			}
 		}
-	}
+
+        private async Task<StripeList<PromotionCode>> GetPromoCodes(string promocode)
+        {
+            if (string.IsNullOrWhiteSpace(promocode))
+            {
+                return null;
+            }
+            var options = new PromotionCodeListOptions { Code = promocode, Limit = 1 };
+            var service = new PromotionCodeService();
+            StripeList<PromotionCode> promoCodes = await service.ListAsync(options);
+            return promoCodes;
+        }
+    }
 }
