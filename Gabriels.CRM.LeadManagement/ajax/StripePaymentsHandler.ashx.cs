@@ -308,8 +308,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							{
 								stripeKey = settings.StripePublishableApiKeyAgentWebsite,
 								subscriptionId = subscriptionCreateResponse.Subscription.Id,
-								paymentIntentClientSecret = subscriptionCreateResponse.Subscription.LatestInvoice.PaymentIntent.ClientSecret,
-								displayItems = subscriptionCreateResponse.DisplayItems.ToArray(),
+								paymentIntentClientSecret = subscriptionCreateResponse.Subscription.LatestInvoice.PaymentIntent?.ClientSecret,
+                                setupItentClientSecret = subscriptionCreateResponse.Subscription.PendingSetupIntent?.ClientSecret,
+                                displayItems = subscriptionCreateResponse.DisplayItems.ToArray(),
 								total = subscriptionCreateResponse.Total,
 								paymentMethod = subscriptionCreateResponse.PaymentMethod
 							}
@@ -344,8 +345,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							{
 								stripeKey = settings.StripePublishableApiKeyPropertyWebsite,
 								subscriptionId = subscriptionCreateResponse.Subscription.Id,
-								paymentIntentClientSecret = subscriptionCreateResponse.Subscription.LatestInvoice.PaymentIntent.ClientSecret,
-								displayItems = subscriptionCreateResponse.DisplayItems.ToArray(),
+								paymentIntentClientSecret = subscriptionCreateResponse.Subscription.LatestInvoice.PaymentIntent?.ClientSecret,
+                                setupItentClientSecret = subscriptionCreateResponse.Subscription.PendingSetupIntent?.ClientSecret,
+                                displayItems = subscriptionCreateResponse.DisplayItems.ToArray(),
 								total = subscriptionCreateResponse.Total,
 								paymentMethod = subscriptionCreateResponse.PaymentMethod
 							}
@@ -673,10 +675,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				PaymentSettings = customer.InvoiceSettings.DefaultPaymentMethodId == null ? new SubscriptionPaymentSettingsOptions { SaveDefaultPaymentMethod = "on_subscription" } : null,
 				PaymentBehavior = paymentBehavior,
 				PromotionCode = promocodeId
-            };
-			//subscriptionOptions.AddExpand("latest_invoice");
+            };			
 			subscriptionOptions.AddExpand("latest_invoice.payment_intent");
-			//subscriptionOptions.AddExpand("latest_invoice.payment_intent.invoice");
+			subscriptionOptions.AddExpand("pending_setup_intent");
 			var subscriptionService = new SubscriptionService();
 			var subscription = await subscriptionService.CreateAsync(subscriptionOptions);
 
