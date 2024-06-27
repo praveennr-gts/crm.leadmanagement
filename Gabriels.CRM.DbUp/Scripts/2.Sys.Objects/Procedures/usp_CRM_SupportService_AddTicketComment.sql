@@ -76,6 +76,10 @@ BEGIN
 		WHERE IdComment = @IdComment
 			AND Author = @IdAppUser
 			AND IdTicket = @IdTicket
+			
+		UPDATE SupportService_Tickets
+		SET DateUpdated = GETDATE()
+		WHERE IdTicket = @IdTicket
 	END
 	ELSE
 	BEGIN
@@ -95,6 +99,10 @@ BEGIN
 			,@IdAppUser
 
 		SET @IdComment = SCOPE_IDENTITY()
+		
+		UPDATE SupportService_Tickets
+		SET DateUpdated = GETDATE()
+		WHERE IdTicket = @IdTicket
 
 		UPDATE SupportService_Tickets
 		SET IdTicketStatusType = @IdTicketReopenedStatusType
