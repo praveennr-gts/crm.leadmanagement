@@ -13,5 +13,9 @@ namespace Gabriels.CRM.LeadManagement
 		public long Total { get; set; }
 
 		public string PaymentMethod { get; set; }
-	}
+
+        public bool Status { get; set; }
+
+        public string Message { get; set; }
+    }
 }

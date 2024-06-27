@@ -302,19 +302,29 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					try
 					{
 						var subscriptionCreateResponse = await CreateStripeSubscription(currentUser, subscriptionPlanType, addCustomDomain, addSSLCertificate, null, "default_incomplete", promocode);
-						return new ProcessActionResult
+						if(subscriptionCreateResponse.Status)
 						{
-							Status = true, Data = new
+							return new ProcessActionResult
 							{
-								stripeKey = settings.StripePublishableApiKeyAgentWebsite,
-								subscriptionId = subscriptionCreateResponse.Subscription.Id,
-								paymentIntentClientSecret = subscriptionCreateResponse.Subscription.LatestInvoice.PaymentIntent?.ClientSecret,
-                                setupItentClientSecret = subscriptionCreateResponse.Subscription.PendingSetupIntent?.ClientSecret,
-                                displayItems = subscriptionCreateResponse.DisplayItems.ToArray(),
-								total = subscriptionCreateResponse.Total,
-								paymentMethod = subscriptionCreateResponse.PaymentMethod
-							}
-						};
+								Status = true, Data = new
+								{
+									stripeKey = settings.StripePublishableApiKeyAgentWebsite,
+									subscriptionId = subscriptionCreateResponse.Subscription.Id,
+									paymentIntentClientSecret = subscriptionCreateResponse.Subscription.LatestInvoice.PaymentIntent?.ClientSecret,
+									setupItentClientSecret = subscriptionCreateResponse.Subscription.PendingSetupIntent?.ClientSecret,
+									displayItems = subscriptionCreateResponse.DisplayItems.ToArray(),
+									total = subscriptionCreateResponse.Total,
+									paymentMethod = subscriptionCreateResponse.PaymentMethod
+								}
+							};
+						}
+						else
+						{
+							return new ProcessActionResult
+							{
+								Status = false, Message = subscriptionCreateResponse.Message
+                            };
+						}
 					}
 					catch (StripeException exception)
 					{
@@ -339,19 +349,29 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					try
 					{
 						var subscriptionCreateResponse = await CreateStripeSubscription(currentUser, subscriptionPlanType, addCustomDomain, addSSLCertificate, idListing, "default_incomplete", promocode);
-						return new ProcessActionResult
+						if(subscriptionCreateResponse.Status)
 						{
-							Status = true, Data = new
+							return new ProcessActionResult
 							{
-								stripeKey = settings.StripePublishableApiKeyPropertyWebsite,
-								subscriptionId = subscriptionCreateResponse.Subscription.Id,
-								paymentIntentClientSecret = subscriptionCreateResponse.Subscription.LatestInvoice.PaymentIntent?.ClientSecret,
-                                setupItentClientSecret = subscriptionCreateResponse.Subscription.PendingSetupIntent?.ClientSecret,
-                                displayItems = subscriptionCreateResponse.DisplayItems.ToArray(),
-								total = subscriptionCreateResponse.Total,
-								paymentMethod = subscriptionCreateResponse.PaymentMethod
-							}
-						};
+								Status = true, Data = new
+								{
+									stripeKey = settings.StripePublishableApiKeyPropertyWebsite,
+									subscriptionId = subscriptionCreateResponse.Subscription.Id,
+									paymentIntentClientSecret = subscriptionCreateResponse.Subscription.LatestInvoice.PaymentIntent?.ClientSecret,
+									setupItentClientSecret = subscriptionCreateResponse.Subscription.PendingSetupIntent?.ClientSecret,
+									displayItems = subscriptionCreateResponse.DisplayItems.ToArray(),
+									total = subscriptionCreateResponse.Total,
+									paymentMethod = subscriptionCreateResponse.PaymentMethod
+								}
+							};
+						}
+						else
+						{
+							return new ProcessActionResult
+							{
+								Status = false, Message = subscriptionCreateResponse.Message
+                            };
+						}
 					}
 					catch (StripeException exception)
 					{
@@ -546,42 +566,14 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				}
 
 				case CheckPromocodeAvailability:
-				{
+                {
 					StripeConfiguration.ApiKey = await EnvironmentVariablesBL.GetEnvironmentVariableAsync(
-						StripeSecretApiKeyPropertyWebsiteVariableName);
-					var promocode = ActionParameters.GetString("promocode");
-					bool isValidPromocode = false; ;
-					var stripecustomer = new Customer();
+					StripeSecretApiKeyPropertyWebsiteVariableName);
 					try
-					{	
-						// Get promocode
-						var promotionCodes = await GetPromoCodes(promocode);
-						isValidPromocode = promotionCodes != null && promotionCodes.Any();
-
-                        if (isValidPromocode) // To check promocode and Coupon is Active.
-                        {
-							isValidPromocode = promotionCodes.Where(p => p.Active == true && p.Coupon.Valid == true).Any();
-						}
-
-						if (isValidPromocode) // To check promocode is eligible for a customer.
-                        {
-							stripecustomer = await CreateOrRetrieveStripeCustomer(currentUser);
-							isValidPromocode =  promotionCodes.Where(p => p.CustomerId == null
-							|| p.CustomerId == stripecustomer.Id).Any();
-						}
-
-						if (isValidPromocode) // To check promocode is eligible for customer's first time transaction.
-                        {
-							var paymentIntentListOptions = new PaymentIntentListOptions { Customer = stripecustomer.Id, Limit= 1 };
-							var paymentIntentService = new PaymentIntentService();
-							StripeList<PaymentIntent> paymentIntents = paymentIntentService.List(paymentIntentListOptions);
-							isValidPromocode =  promotionCodes.Where(p => p.Restrictions.FirstTimeTransaction == false
-                            || !paymentIntents.Any()).Any();
-						}
-						
+					{
 						return new ProcessActionResult
 						{
-							Status = isValidPromocode
+							Status = CheckAndGetPromocode(currentUser, ActionParameters.GetString("promocode")) == null ? false : true,
                         };
 					}
 					catch (StripeException exception)
@@ -591,18 +583,58 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						{
 							Status = false
 						};
-					}
-				}
+					}                        
+                }
 
-				default:
+                default:
 				{
 					throw new Exception($"Action implementation is missing for {action}.");
 				}
 			}
 		}
 
-		private async Task<SubscriptionCreateResponse> CreateStripeSubscription(ApplicationUser currentUser, int? subscriptionPlanType, bool addCustomDomain, bool addSSLCertificate, string idListing, string paymentBehavior, string promocode)
+        private async Task<string> CheckAndGetPromocode(ApplicationUser currentUser, string promocode)
+        {
+            var stripecustomer = new Customer();
+			
+            // Get promocode
+            var promotionCodes = await GetPromoCodes(promocode);
+            bool isValidPromocode = promotionCodes != null && promotionCodes.Any();
+
+            if (isValidPromocode) // To check promocode and Coupon is Active.
+            {
+				isValidPromocode = promotionCodes.Where(p => p.Active == true && p.Coupon.Valid == true).Any();
+            }
+
+            if (isValidPromocode) // To check promocode is eligible for a customer.
+            {
+				stripecustomer = await CreateOrRetrieveStripeCustomer(currentUser);
+                isValidPromocode = promotionCodes.Where(p => p.CustomerId == null
+                || p.CustomerId == stripecustomer.Id).Any();
+            }
+
+            if (isValidPromocode) // To check promocode is eligible for customer's first time transaction.
+            {
+				var paymentIntentListOptions = new PaymentIntentListOptions { Customer = stripecustomer.Id, Limit = 1 };
+				var paymentIntentService = new PaymentIntentService();
+				StripeList<PaymentIntent> paymentIntents = paymentIntentService.List(paymentIntentListOptions);
+				isValidPromocode = promotionCodes.Where(p => p.Restrictions.FirstTimeTransaction == false
+				|| !paymentIntents.Any()).Any();
+			}
+            return isValidPromocode ? promotionCodes.FirstOrDefault().Id : null;
+
+        }
+
+        private async Task<SubscriptionCreateResponse> CreateStripeSubscription(ApplicationUser currentUser, int? subscriptionPlanType, bool addCustomDomain, bool addSSLCertificate, string idListing, string paymentBehavior, string promocode)
 		{
+			if (!string.IsNullOrWhiteSpace(promocode) && CheckAndGetPromocode(currentUser, promocode) == null)
+			{
+                return new SubscriptionCreateResponse
+                {                    
+                    Status = false,
+					Message = "Invalid promocode"
+                };
+            }
 			// if idListing is not IsNullOrWhiteSpace, it's a property website, else agent website
 			var isPropertyWebsite = !string.IsNullOrWhiteSpace(idListing);
 			var prodCustomDom = isPropertyWebsite ? PaymentType.PropertyWebsiteCustomDomain : PaymentType.AgentWebsiteCustomDomain;
@@ -662,11 +694,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				displayItems.Add(sslPayment.DisplayName, sslPayment.Cost);
 				total += sslPayment.Cost;
-			}
-
-			// Get promocode
-			var promocodes = await GetPromoCodes(promocode);
-            string promocodeId = promocodes != null && promocodes.Any() ? promocodes.FirstOrDefault().Id : null;
+			}			
 
             // Create the subscription
             // Note: we're expanding the Subscription's latest invoice and that invoice's payment_intent so we can pass it to the front end to confirm the payment
@@ -677,7 +705,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				/* Automatically save the payment method to the subscription when the first payment is successful. */
 				PaymentSettings = customer.InvoiceSettings.DefaultPaymentMethodId == null ? new SubscriptionPaymentSettingsOptions { SaveDefaultPaymentMethod = "on_subscription" } : null,
 				PaymentBehavior = paymentBehavior,
-				PromotionCode = promocodeId
+				PromotionCode = await CheckAndGetPromocode(currentUser, promocode)
             };			
 			subscriptionOptions.AddExpand("latest_invoice.payment_intent");
 			subscriptionOptions.AddExpand("pending_setup_intent");
@@ -715,7 +743,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				Subscription = subscription,
 				DisplayItems = displayItems,
 				Total = total,
-				PaymentMethod = customer.InvoiceSettings.DefaultPaymentMethodId
+				PaymentMethod = customer.InvoiceSettings.DefaultPaymentMethodId,
+				Status = true,
 			};
 		}
 
