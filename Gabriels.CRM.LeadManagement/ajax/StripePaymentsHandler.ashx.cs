@@ -402,7 +402,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case SaveUserDefaultPaymentMethod:
 				{
-					StripeConfiguration.ApiKey = settings.StripePublishableApiKeyPropertyWebsite;
+					StripeConfiguration.ApiKey = await EnvironmentVariablesBL.GetEnvironmentVariableAsync(
+						StripeSecretApiKeyPropertyWebsiteVariableName);
 					var paymentMethod = ActionParameters.GetString("paymentMethod");
 					try
 					{
@@ -425,6 +426,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				// FE calls this action for update the status, after confirm payment on stripe using stripe.js - before this call, status was incomplete
 				case PaymentIntentStatusUpdate:
 				{
+					StripeConfiguration.ApiKey = await EnvironmentVariablesBL.GetEnvironmentVariableAsync(
+						StripeSecretApiKeyPropertyWebsiteVariableName);
 					var subscriptionId = ActionParameters.GetString("subscriptionId");
 					var addCustomDomain = ActionParameters.GetIntOrNull("domainType") == (int)DomainType.CustomDomain;
 					var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false;
