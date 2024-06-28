@@ -1,4 +1,4 @@
-﻿using Gabriels.CRM.BusinessLayer.Configuration;
+﻿using Gabriels.CRM.BusinessLayer.StripePayments;
 using log4net;
 using Stripe;
 using System;
@@ -11,18 +11,18 @@ using System.Web.Http;
 
 namespace Gabriels.CRM.ApplicationService.Controllers
 {
-	public class StripeWebHookController : ApiController
+    public class StripeWebHookController : ApiController
 	{
 		// This is your Stripe CLI web-hook secret for testing your endpoint locally.
 		const string EndpointSecret = "whsec_T7Eeszje3dCcAAhYcmT0kDLqiXubtclZ";
 
 		private static readonly ILog Logger = LogManager.GetLogger("ApplicationServiceExceptionLogger");
 
-		private readonly IConfigurationBL ConfigurationBL;
+		private readonly IStripePaymentsBL StripePaymentsBL;
 
-		public StripeWebHookController(IConfigurationBL configurationBL)
+		public StripeWebHookController(IStripePaymentsBL stripePaymentsBL)
 		{
-			ConfigurationBL = configurationBL;
+            StripePaymentsBL = stripePaymentsBL;
 		}
 
         [HttpPost]
@@ -46,7 +46,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 						// Then define and call a method to handle the subscription update status.
 						if (stripeSubscription != null && stripeSubscription.Status == "unpaid")
 						{
-							await HandleStripeSubscriptionCanceled(stripeSubscription);
+							await StripePaymentsBL.HandleStripeSubscriptionCanceled(stripeSubscription);
 						}
                         // https://stripe.com/docs/billing/subscriptions/overview#successful-payments
 						// Successful payments:
@@ -54,7 +54,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 						// At this point, you can provision access to your product.
                         else if (stripeSubscription != null && stripeSubscription.Status == "active")
                         {
-                            await ConfigurationBL.UpdateSubscriptionEndDateAsync(
+                            await StripePaymentsBL.UpdateSubscriptionEndDateAsync(
                             stripeSubscription.Id,
                             "paid",
                             stripeSubscription.CurrentPeriodEnd);
@@ -141,12 +141,6 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					$"StackTrace :: {exception.StackTrace} :: ");
 				return Request.CreateResponse(HttpStatusCode.BadRequest, "bad request");
 			}
-		}
-
-		private async Task HandleStripeSubscriptionCanceled(Subscription stripeSubscription)
-		{
-			await ConfigurationBL.MarkUncollectibleSubscriptionAsync(stripeSubscription.Id,
-				stripeSubscription.CurrentPeriodEnd);
-		}
+		}		
 	}
 }

@@ -4,7 +4,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 
 namespace Gabriels.CRM.BusinessLayer.Configuration
 {
-	public class ConfigurationMapperProfile : Profile
+    public class ConfigurationMapperProfile : Profile
 	{
 		public ConfigurationMapperProfile()
 		{
@@ -38,20 +38,14 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 			CreateMap<DashboardWidgetsConfigurationInfo, DashboardWidgetsConfiguration>().ReverseMap();
 
-			CreateMap<AlertTypeInfo, AlertType>().ReverseMap();
-
-			CreateMap<StripePaymentInfo, StripePayment>()
-				.ForMember(dst => dst.PackageType, map => map.MapFrom(src => src.PaymentType.Trim()))
-				.ForMember(dst => dst.Cost, map => map.MapFrom(src => (double) src.Cost)).ReverseMap();
+			CreateMap<AlertTypeInfo, AlertType>().ReverseMap();			
 
 			CreateMap<CampaignEmailLimitsInfo, CampaignEmailLimits>();
 
 			CreateMap<RegistrationCityInfo, RegistrationCity>().ReverseMap();
 
 			CreateMap<ConfigPaymentTypeInfo, ConfigPaymentType>()
-				.ForMember(dst => dst.PackageType, map => map.MapFrom(src => src.PaymentType.Trim())).ReverseMap();
-
-			CreateMap<PaymentLogInfo, PaymentLog>().ReverseMap();
+				.ForMember(dst => dst.PackageType, map => map.MapFrom(src => src.PaymentType.Trim())).ReverseMap();			
 
 			CreateMap<ListingEnhancementConfigurationInfo, ListingEnhancementConfiguration>();
 
