@@ -159,7 +159,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 		public async Task<int> SaveCustomPageAsync(int idAppUser, CustomPageInfo customPageInfo, bool isAgent = true)
 			=> customPageInfo == null
 				? -1
-				: await SaveAllCustomPagesAsync(idAppUser, new List<CustomPageInfo> { customPageInfo });
+				: await SaveAllCustomPagesAsync(idAppUser, new List<CustomPageInfo> { customPageInfo }, isAgent);
 
 		public async Task<int> SaveAllCustomPagesAsync(
 			int idAppUser, List<CustomPageInfo> customPagesInfo, bool isAgent = true)
