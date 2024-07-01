@@ -55,17 +55,26 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			{
 				if (navLink.type == "location")
 				{
+					//// make every location editable 
+					//navLink.editable = true;
+
 					var region = await _dxServiceProxyBL.GetFirstRegionBySeoPathsAsync(CleanupChannelNamePrefixesForLocationLinks(navLink.url));
 					if (region != null)
 					{
 						navLink.locationName = region.SuggestFull?.Replace($", {region.CountryAbbreviation}", "");
 						navLink.IdRegion = region.IdRegion;
-						navLink.location = region.SeoPath;
+
+						// make location look like the one coming from suggest location
+						navLink.location = !string.IsNullOrWhiteSpace(region.IdRegionsFull) &&
+						                   !string.IsNullOrWhiteSpace(region.SuggestFull)
+							? $"{region.IdRegionsFull}|{region.SuggestFull}"
+							: region.SeoPath;
 					}
 				}
 
 				foreach (var navLinkChild in navLink.childs.Where(nlc => nlc.type == "location"))
 				{
+					// make every location editable 
 					navLinkChild.editable = true;
 
 					var childRegion = await _dxServiceProxyBL.GetFirstRegionBySeoPathsAsync(CleanupChannelNamePrefixesForLocationLinks(navLinkChild.url));
@@ -76,37 +85,46 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 					navLinkChild.locationName = childRegion.SuggestFull?.Replace($", {childRegion.CountryAbbreviation}", "");
 					navLinkChild.IdRegion = childRegion.IdRegion;
-					navLinkChild.location = childRegion.SeoPath;
 
-					//TODO: this is temporarily commented, to check if Admin API is working correctly
-					//navLinkChild.seopath = CleanupChannelNamePrefixesForLocationLinks(navLinkChild.seopath);
-					navLinkChild.url = CleanupChannelNamePrefixesForLocationLinks(navLinkChild.url);
+					// make location look like the one coming from suggest location
+					navLinkChild.location = !string.IsNullOrWhiteSpace(childRegion.IdRegionsFull) &&
+					                        !string.IsNullOrWhiteSpace(childRegion.SuggestFull)
+						? $"{childRegion.IdRegionsFull}|{childRegion.SuggestFull}"
+						: childRegion.SeoPath;
 
-					switch (navLink.name)
-					{
-						case "SALES":
-						{
-							if (!navLinkChild.url.StartsWith("sales/"))
-							{
-								//TODO: this is temporarily commented, to check if Admin API is working correctly
-								//navLinkChild.seopath = $"sales/{navLinkChild.seopath}";
-								navLinkChild.url = $"sales/{navLinkChild.url}";
-							}
+					#region this code should be removed permanently after validation, since Admin API is working correctly since today
 
-							break;
-						}
-						case "RENTALS":
-						{
-							if (!navLinkChild.url.StartsWith("rentals/"))
-							{
-								//TODO: this is temporarily commented, to check if Admin API is working correctly
-								//navLinkChild.seopath = $"rentals/{navLinkChild.seopath}";
-								navLinkChild.url = $"rentals/{navLinkChild.url}";
-							}
+					////TODO: this is temporarily commented, to check if Admin API is working correctly
+					////navLinkChild.seopath = CleanupChannelNamePrefixesForLocationLinks(navLinkChild.seopath);
+					//navLinkChild.url = CleanupChannelNamePrefixesForLocationLinks(navLinkChild.url);
 
-							break;
-						}
-					}
+					//switch (navLink.name)
+					//{
+					//	case "SALES":
+					//	{
+					//		if (!navLinkChild.url.StartsWith("sales/"))
+					//		{
+					//			//TODO: this is temporarily commented, to check if Admin API is working correctly
+					//			//navLinkChild.seopath = $"sales/{navLinkChild.seopath}";
+					//			navLinkChild.url = $"sales/{navLinkChild.url}";
+					//		}
+
+					//		break;
+					//	}
+					//	case "RENTALS":
+					//	{
+					//		if (!navLinkChild.url.StartsWith("rentals/"))
+					//		{
+					//			//TODO: this is temporarily commented, to check if Admin API is working correctly
+					//			//navLinkChild.seopath = $"rentals/{navLinkChild.seopath}";
+					//			navLinkChild.url = $"rentals/{navLinkChild.url}";
+					//		}
+
+					//		break;
+					//	}
+					//}
+
+					#endregion this code should be removed permanently after validation, since Admin API is working correctly since today
 				}
 			}
 

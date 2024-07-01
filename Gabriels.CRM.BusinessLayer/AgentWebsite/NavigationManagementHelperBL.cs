@@ -1,6 +1,7 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool;
 using Gabriels.CRM.Common.Serialization;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -123,10 +124,15 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				return result;
 			}
 
-			CheckAndAddPrefixesToNonServiceAreaLinks(mainLinks);
+			//CheckAndAddPrefixesToNonServiceAreaLinks(mainLinks);
 			return new JSSerializer().Serialize(mainLinks);
 		}
 
+		/// <summary>
+		/// This should be deleted after confirmation
+		/// </summary>
+		/// <param name="navigationLinks"></param>
+		[Obsolete]
 		private static void CheckAndAddPrefixesToNonServiceAreaLinks(IEnumerable<NavigationLinks> navigationLinks)
 		{
 			// compare user's current Service Areas with the nodes of type service areas
