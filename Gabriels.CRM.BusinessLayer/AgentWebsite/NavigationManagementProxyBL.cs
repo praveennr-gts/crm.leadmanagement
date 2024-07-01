@@ -55,8 +55,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			{
 				if (navLink.type == "location")
 				{
-					// make every location editable 
-					navLink.editable = true;
+					//// make every location editable 
+					//navLink.editable = true;
 
 					var region = await _dxServiceProxyBL.GetFirstRegionBySeoPathsAsync(CleanupChannelNamePrefixesForLocationLinks(navLink.url));
 					if (region != null)
