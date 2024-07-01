@@ -5,7 +5,7 @@ using System;
 using System.Threading.Tasks;
 using System.Web.SessionState;
 
-namespace Gabriels.CRM.LeadManagement.ajax.broker
+namespace LeadManagement.ajax.broker
 {
 	public class UserHandler : AjaxHandler, IReadOnlySessionState
 	{
