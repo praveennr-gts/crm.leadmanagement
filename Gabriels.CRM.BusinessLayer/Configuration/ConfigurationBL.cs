@@ -3,7 +3,6 @@ using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Interceptors.Attributes;
 using Gabriels.CRM.Common.Serialization;
 using Gabriels.CRM.DataAccessLayerContracts.Configuration;
@@ -16,7 +15,7 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Configuration
 {
-	public class ConfigurationBL : BaseBL, IConfigurationBL
+    public class ConfigurationBL : BaseBL, IConfigurationBL
 	{
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly IConfigurationDAL _configurationDAL;
@@ -465,55 +464,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			return await _configurationDAL.GetGoogleSyncConfigurationAsync(user.Website.IdWebsite);
-		}
-
-		public async Task<StripePayment> GetConfigurationPaymentTypeAsync(PaymentType paymentType)
-		{
-			var paymentTypeName = Enum.GetName(typeof(PaymentType), paymentType);
-			var result = await _configurationDAL.GetConfigurationPaymentTypeAsync(paymentTypeName);
-
-			return Mapper.Map<StripePayment>(result);
-		}
-		
-		public async Task<int> AddPaymentLogEntryAsync(int idAppUser, int idPaymentType, string idListing, string subscriptionId)
-		{
-			return await _configurationDAL.AddPaymentLogEntryAsync(idAppUser, idPaymentType, idListing, subscriptionId);
-		}
-
-		public async Task<PaymentLog> GetPaymentLogEntryAsync(string stripeSessionId)
-		{
-			var result = await _configurationDAL.GetPaymentLogEntryAsync(stripeSessionId);
-			return Mapper.Map<PaymentLog>(result);
-		}
-
-		public async Task<PaymentLog> GetSubscriptionByIdAsync(string subscriptionId)
-		{
-			var result = await _configurationDAL.GetSubscriptionByIdAsync(subscriptionId);
-			return Mapper.Map<PaymentLog>(result);
-		}
-
-		public async Task<int> UpdatePaymentLogEntryAsync(string invoiceId,
-			string invoiceStatus, string subscriptionId, string paymentStatus, string paymentIntentStatus,
-			DateTime? subscriptionEndDate)
-		{
-			return await _configurationDAL.UpdatePaymentLogEntryAsync(invoiceId, invoiceStatus,
-				subscriptionId, paymentStatus, paymentIntentStatus, subscriptionEndDate);
-		}
-
-        public async Task<int> UpdateSubscriptionEndDateAsync(string subscriptionId, string paymentStatus, DateTime subscriptionEndDate)
-        {
-            return await _configurationDAL.UpdateSubscriptionEndDateAsync(subscriptionId, paymentStatus, subscriptionEndDate);
-        }
-
-        public async Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate)
-		{
-			return await _configurationDAL.CancelSubscriptionAsync(subscriptionId, subscriptionEndDate);
-		}
-
-		public async Task<int> MarkUncollectibleSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate)
-		{
-			return await _configurationDAL.MarkUncollectibleSubscriptionAsync(subscriptionId, subscriptionEndDate);
-		}
+		}		
 
 		public async Task<CampaignEmailLimits> GetCampaignEmailLimitsAsync()
 		{
@@ -528,13 +479,13 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return Mapper.Map<IEnumerable<RegistrationCity>>(result);
 		}
 
-		public async Task<IEnumerable<ConfigPaymentType>> GetPaymentTypesAsync()
-		{
-			var result = await _configurationDAL.GetPaymentTypesAsync();
-			return Mapper.Map<IEnumerable<ConfigPaymentType>>(result);
-		}
+        public async Task<IEnumerable<ConfigPaymentType>> GetPaymentTypesAsync()
+        {
+            var result = await _configurationDAL.GetPaymentTypesAsync();
+            return Mapper.Map<IEnumerable<ConfigPaymentType>>(result);
+        }
 
-		public async Task<ListingEnhancementConfiguration> GetListingEnhancementConfigurationAsync()
+        public async Task<ListingEnhancementConfiguration> GetListingEnhancementConfigurationAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			var result = await _configurationDAL.GetListingEnhancementConfigurationAsync(user.Website.IdWebsite);
@@ -557,12 +508,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		{
 			var result = await _configurationDAL.GetPhoneTypesAsync();
 			return Mapper.Map<IEnumerable<PhoneType>>(result);
-		}
-
-        public async Task<bool> CheckPaymentAsPaidByPaymentTypeAsync(int idPaymentType, int idAppUser, string idListing)
-        {
-            return await _configurationDAL.CheckPaymentAsPaidByPaymentTypeAsync(idPaymentType, idAppUser, idListing);
-        }		
+		}	
 
 		public async Task<IEnumerable<KeyValuePair<int, string>>> GetTaskStatusesAsync()
 		{
@@ -572,22 +518,6 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		public async Task<IEnumerable<KeyValuePair<int, string>>> GetTaskPrioritiesAsync()
 		{
 			return await _configurationDAL.GetTaskPrioritiesAsync();
-		}
-
-        public async Task<bool> CheckSubscriptionPlanAsUpgradeAsync(int subscriptionPlanType, int idAppUser, string idListing)
-        {
-            return await _configurationDAL.CheckSubscriptionPlanAsUpgradeAsync(subscriptionPlanType, idAppUser, idListing);
-        }
-
-        public async Task<string> GetMonthlyPlanSubscriptionIdForCancelAsync(int idAppUser, string idListing)
-        {
-            return await _configurationDAL.GetMonthlyPlanSubscriptionIdForCancelAsync(idAppUser, idListing);
-        }
-
-        public async Task<IEnumerable<PaymentLog>> GetMultipleSubscriptionsForCancelByIdAsync(string subscriptionId)
-        {
-            var result = await _configurationDAL.GetMultipleSubscriptionsForCancelByIdAsync(subscriptionId);
-            return Mapper.Map<IEnumerable<PaymentLog>>(result);
-        }
+		}       
     }
 }

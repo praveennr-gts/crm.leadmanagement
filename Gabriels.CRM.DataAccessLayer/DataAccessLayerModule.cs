@@ -52,6 +52,7 @@ using Gabriels.CRM.DataAccessLayer.Saml.XpressDocs;
 using Gabriels.CRM.DataAccessLayer.ServiceProviders;
 using Gabriels.CRM.DataAccessLayer.Sharing;
 using Gabriels.CRM.DataAccessLayer.SSOUrlProvider;
+using Gabriels.CRM.DataAccessLayer.StripePayments;
 using Gabriels.CRM.DataAccessLayer.SupportService;
 using Gabriels.CRM.DataAccessLayer.Tasks;
 using Gabriels.CRM.DataAccessLayer.Teams;
@@ -109,6 +110,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Saml.XpressDocs;
 using Gabriels.CRM.DataAccessLayerContracts.ServiceProviders;
 using Gabriels.CRM.DataAccessLayerContracts.Sharing;
 using Gabriels.CRM.DataAccessLayerContracts.SSOUrlProvider;
+using Gabriels.CRM.DataAccessLayerContracts.StripePayments;
 using Gabriels.CRM.DataAccessLayerContracts.SupportService;
 using Gabriels.CRM.DataAccessLayerContracts.Tasks;
 using Gabriels.CRM.DataAccessLayerContracts.Teams;
@@ -258,6 +260,9 @@ namespace Gabriels.CRM.DataAccessLayer
 
             // Broker Website Management
             builder.RegisterType<BrokerDAL>().As<IBrokerDAL>();
+
+            // StripePayments
+            builder.RegisterType<StripePaymentsDAL>().As<IStripePaymentsDAL>();
         }
     }
 }
