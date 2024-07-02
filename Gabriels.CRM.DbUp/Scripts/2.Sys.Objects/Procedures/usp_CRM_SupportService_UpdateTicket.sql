@@ -75,6 +75,7 @@ BEGIN
 		,Amount = @Amount
 		,GTSAssignee = @GTSAssignee
 		,IdTicketCostType = @IdCostType
+		,DateUpdated = GETDATE()
 	WHERE IdTicket = @IdTicket
 		AND (
 			@RecordType > 2

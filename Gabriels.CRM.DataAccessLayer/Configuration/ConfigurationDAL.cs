@@ -5,13 +5,12 @@ using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
-using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Configuration
 {
-	class ConfigurationDAL : BaseDataAccessLayer, IConfigurationDAL
+    class ConfigurationDAL : BaseDataAccessLayer, IConfigurationDAL
 	{
 		public ConfigurationDAL(ISqlConfigurationProvider sqlConfigurationProvider,
 			IQueryStatsMessageProvider queryStatsMessageProvider)
@@ -325,88 +324,7 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 				IdWebsite = idWebsite
 			});
 		}
-
-		public async Task<StripePaymentInfo> GetConfigurationPaymentTypeAsync(string paymentType)
-		{
-			return await QueryFirstOrDefaultAsync<StripePaymentInfo>("usp_CRM_GetPaymentTypeByPaymentType", new
-			{
-				PaymentType = paymentType
-			});
-		}
-
-		public async Task<int> AddPaymentLogEntryAsync(int idAppUser, int idPaymentType, string idListing,
-			string subscriptionId)
-		{
-			return await ExecuteAsync("usp_CRM_AddPaymentLog", new
-			{
-				IdAppUser = idAppUser,
-				IdPaymentType = idPaymentType,				
-				IdListing = idListing,
-                SubscriptionId = subscriptionId
-            });
-		}
-
-		public async Task<PaymentLogInfo> GetPaymentLogEntryAsync(string stripeSessionId)
-		{
-			return await QueryFirstOrDefaultAsync<PaymentLogInfo>("usp_CRM_GetPaymentLogByStripeSessionId ", new
-			{
-                StripeSessionId = stripeSessionId
-            });
-		}
-
-		public async Task<PaymentLogInfo> GetSubscriptionByIdAsync(string subscriptionId)
-		{
-			return await QueryFirstOrDefaultAsync<PaymentLogInfo>("usp_CRM_GetPaymentLogBySubscriptionId ", new
-			{
-				SubscriptionId = subscriptionId
-			});
-		}
-
-		public async Task<int> UpdatePaymentLogEntryAsync(string invoiceId,
-			string invoiceStatus, string subscriptionId, string paymentStatus, string paymentIntentStatus,
-			DateTime? subscriptionEndDate)
-		{
-			return await ExecuteAsync("usp_CRM_UpdatePaymentLog", new
-			{				
-				InvoiceId = invoiceId,
-				InvoiceStatus = invoiceStatus,
-				SubscriptionId = subscriptionId,
-				PaymentStatus = paymentStatus,
-				AdditionalInfo = paymentIntentStatus,
-				SubscriptionEndDate = subscriptionEndDate
-			});
-		}
-
-		public async Task<int> UpdateSubscriptionEndDateAsync(string subscriptionId, string paymentStatus,
-			DateTime subscriptionEndDate)
-		{
-			return await ExecuteAsync("usp_CRM_UpdateSubscriptionEndDate", new
-			{
-				SubscriptionId = subscriptionId,
-				PaymentStatus = paymentStatus,
-				SubscriptionEndDate = subscriptionEndDate
-			});
-		}
-
-		public async Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate)
-		{
-			return await ExecuteAsync("usp_CRM_CancelSubscription", new
-			{
-				SubscriptionId = subscriptionId,
-				PaymentStatus = "canceled",
-				SubscriptionEndDate = subscriptionEndDate
-			});
-		}
-
-		public async Task<int> MarkUncollectibleSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate)
-		{
-			return await ExecuteAsync("usp_CRM_CancelSubscription", new
-			{
-				SubscriptionId = subscriptionId,
-				PaymentStatus = "uncollectible",
-				SubscriptionEndDate = subscriptionEndDate
-			});
-		}
+		
 
 		public async Task<CampaignEmailLimitsInfo> GetCampaignEmailLimitsAsync(int idAppUserContext)
 		{
@@ -422,12 +340,12 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			return await QueryAsync<RegistrationCityInfo>("usp_Configuration_GetRegisterUserCities");
 		}
 
-		public async Task<IEnumerable<ConfigPaymentTypeInfo>> GetPaymentTypesAsync()
-		{
-			return await QueryAsync<ConfigPaymentTypeInfo>("usp_Configuration_GetPaymentTypes");
-		}
+        public async Task<IEnumerable<ConfigPaymentTypeInfo>> GetPaymentTypesAsync()
+        {
+            return await QueryAsync<ConfigPaymentTypeInfo>("usp_Configuration_GetPaymentTypes");
+        }
 
-		public async Task<ListingEnhancementConfigurationInfo> GetListingEnhancementConfigurationAsync(int idWebsite)
+        public async Task<ListingEnhancementConfigurationInfo> GetListingEnhancementConfigurationAsync(int idWebsite)
 		{
 			return await QueryFirstOrDefaultAsync<ListingEnhancementConfigurationInfo>(
 				"usp_Configuration_GetListingEnhancement", new
@@ -453,18 +371,7 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		public async Task<IEnumerable<PhoneTypeInfo>> GetPhoneTypesAsync()
 		{
 			return await QueryAsync<PhoneTypeInfo>("usp_Configuration_GetPhoneTypes");
-		}
-
-		[BypassCache]
-		public async Task<bool> CheckPaymentAsPaidByPaymentTypeAsync(int idPaymentType, int idAppUser, string idListing)
-		{
-			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CheckPaymentAsPaidByPaymentType", new
-			{
-				IdPaymentType = idPaymentType,
-				IdAppUser = idAppUser,
-				IdListing = idListing
-			});
-		}
+		}	
 
 		public Task<IEnumerable<KeyValuePair<int, string>>> GetTaskStatusesAsync()
 		{
@@ -474,37 +381,6 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		public Task<IEnumerable<KeyValuePair<int, string>>> GetTaskPrioritiesAsync()
 		{
 			return QueryAsync<KeyValuePair<int, string>>("usp_Configuration_GetTaskPriority");
-		}
-
-		[BypassCache]
-		public async Task<bool> CheckSubscriptionPlanAsUpgradeAsync(int subscriptionPlanType, int idAppUser,
-			string idListing)
-		{
-			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CheckSubscriptionPlanAsUpgrade", new
-			{
-				SubscriptionPlanType = subscriptionPlanType,
-				IdAppUser = idAppUser,
-				IdListing = idListing
-			});
-		}
-
-		[BypassCache]
-		public async Task<string> GetMonthlyPlanSubscriptionIdForCancelAsync(int idAppUser, string idListing)
-		{
-			return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetMonthlyPlanSubscriptionIdForCancel", new
-			{
-				IdAppUser = idAppUser,
-				IdListing = idListing
-			});
-		}
-
-		[BypassCache]
-        public async Task<IEnumerable<PaymentLogInfo>> GetMultipleSubscriptionsForCancelByIdAsync(string subscriptionId)
-        {
-            return await QueryAsync<PaymentLogInfo>("usp_CRM_GetMultiplePaymentLogsForCancelBySubscriptionId ", new
-            {
-                SubscriptionId = subscriptionId
-            });
-        }
+		}		
     }
 }

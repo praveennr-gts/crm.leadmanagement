@@ -57,6 +57,7 @@ BEGIN
 
 		UPDATE SupportService_Tickets
 		SET GTSAssignee = @NewUser
+			,DateUpdated = GETDATE()
 		WHERE IdTicket = @IdTicket
 
 		IF @UserCount > 1

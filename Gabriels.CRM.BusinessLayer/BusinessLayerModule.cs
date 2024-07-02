@@ -59,6 +59,7 @@ using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.BusinessLayer.Serialization;
 using Gabriels.CRM.BusinessLayer.ServiceProviders;
 using Gabriels.CRM.BusinessLayer.SSOUrlProvider;
+using Gabriels.CRM.BusinessLayer.StripePayments;
 using Gabriels.CRM.BusinessLayer.SupportService;
 using Gabriels.CRM.BusinessLayer.Tags.Getters;
 using Gabriels.CRM.BusinessLayer.Tasks;
@@ -279,6 +280,9 @@ namespace Gabriels.CRM.BusinessLayer
 
             // Broker Website Management
             builder.RegisterType<BrokerBL>().As<IBrokerBL>();
+
+            // StripePayments
+            builder.RegisterType<StripePaymentsBL>().As<IStripePaymentsBL>();
         }
     }
 }

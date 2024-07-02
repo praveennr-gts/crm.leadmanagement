@@ -71,6 +71,7 @@ BEGIN
 		UPDATE SupportService_Tickets
 		SET IdTicketCostType = @IdTicketCostType
 			,DateApproved = GETDATE()
+			,DateUpdated = GETDATE()
 		WHERE IdTicket = @IdTicket
 
 		IF @IdTicketType = @ServiceIdTicketType
@@ -107,6 +108,7 @@ BEGIN
 
 		UPDATE SupportService_Tickets
 		SET IdTicketCostType = @IdTicketCostType
+			,DateUpdated = GETDATE()
 		WHERE IdTicket = @IdTicket
 
 		IF @IdTicketType = @ServiceIdTicketType
