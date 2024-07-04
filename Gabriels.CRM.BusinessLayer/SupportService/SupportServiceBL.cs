@@ -129,10 +129,10 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 			=> await _supportServiceDAL.AddTicketCommentAsync(idAppUser, idTicket, comment,
 				attachedName, attachedUrl, idComment);
 
-		Task<int> DeleteCommentAsync(int idAppUser, int idTicket, int idComment)
+		public async Task<int> DeleteCommentAsync(int idAppUser, int idTicket, int idComment)
 			=> await _supportServiceDAL.DeleteCommentAsync(idAppUser, idTicket, idComment);
 
-		Task<int> DeleteAttachmentAsync(int idAppUser, int idTicket, int idComment, string attachedUrl)
+		public async Task<int> DeleteAttachmentAsync(int idAppUser, int idTicket, int idComment, string attachedUrl)
 			=> await _supportServiceDAL.DeleteAttachmentAsync(idAppUser, idTicket, idComment, attachedUrl);
 
 		public async Task<IEnumerable<SupportTeamMember>> GetSupportMembersAsync(int idAppUser)
