@@ -513,14 +513,26 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var customPage = (CustomPage)LeadManagementHelper.Deserialize(
 						ActionParameters.GetString("CustomPage", "null"), typeof(CustomPage)) ?? new CustomPage();
 
+					var withResponse = ActionParameters.GetBoolOrNull("withResponse") ?? false;
+
+					if (withResponse)
+					{
+						var result = await NavigationManagementBL.SaveCustomPageWithResponseAsync(
+							user.IdAppUser, customPage, !user.IsBroker);
+						return new ProcessActionResult
+						{
+							Status = true, Data = new { CustomPages = result }
+						};
+					}
+
 					var response = await NavigationManagementBL.SaveCustomPageAsync(
 						user.IdAppUser, customPage, !user.IsBroker);
 					return new ProcessActionResult
 					{
-						Status = response,
+						Status = true,
 						Message = response
 							? string.Empty
-							: "Testimonial saving was unsuccessful! Please try again or contact support."
+							: "Custom page saving was unsuccessful! Please try again or contact support."
 					};
 				}
 
