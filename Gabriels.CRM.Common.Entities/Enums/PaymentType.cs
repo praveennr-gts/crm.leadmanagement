@@ -12,5 +12,8 @@
         AnnualAgentWebsite = 9,
         PropertyWebsiteCustomDomain = 10,
         AgentWebsiteSSLCertificate = 11,
+        MonthlyBrokerWebsite = 12,
+        BrokerWebsiteAgent = 13,
+        BrokerWebsiteMLS = 14,
     }
 }
