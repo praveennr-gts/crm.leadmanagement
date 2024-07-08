@@ -21,13 +21,31 @@ BEGIN
 		,@AgentWebsiteMonthlyExists BIT = 0
 		,@AgentWebsiteAnnualExists BIT = 0
 		,@SubscriptionEndDateForUpgrade DATETIME
+		,@Total INT
 
-	SELECT @StripeSessionId = SubscriptionId
-		,@IdListing = IdListing
-		,@IdPaymentType = IdPaymentType
-		,@IdAppuser = IdAppuser
+	SELECT @Total = COUNT(*)
 	FROM Payments_Logs
 	WHERE SubscriptionId = @SubscriptionId
+
+	IF @Total > 1
+	BEGIN
+		SELECT @StripeSessionId = SubscriptionId
+			,@IdListing = IdListing
+			,@IdPaymentType = IdPaymentType
+			,@IdAppuser = IdAppuser
+		FROM Payments_Logs
+		WHERE SubscriptionId = @SubscriptionId
+			AND IdPaymentType = 6
+	END
+	ELSE
+	BEGIN
+		SELECT @StripeSessionId = SubscriptionId
+			,@IdListing = IdListing
+			,@IdPaymentType = IdPaymentType
+			,@IdAppuser = IdAppuser
+		FROM Payments_Logs
+		WHERE SubscriptionId = @SubscriptionId
+	END
 
 	IF EXISTS (
 			SELECT TOP 1 1
