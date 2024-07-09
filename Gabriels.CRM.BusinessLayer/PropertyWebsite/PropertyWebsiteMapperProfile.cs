@@ -21,6 +21,7 @@ namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 				.ForMember(dst => dst.RenewedDate, map => map.MapFrom(src => src.RenewedDate.HasValue ? src.RenewedDate.Value.ToString(CultureInfo.InvariantCulture) : null));
 
 			CreateMap<PropertyWebsiteThemeInfo, PropertyWebsiteTheme>();
+			CreateMap<ListingInfo, Listing>();
 		}
 	}
 }

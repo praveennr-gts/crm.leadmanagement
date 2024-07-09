@@ -1,6 +1,7 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.EnterListings;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.PropertyWebsite;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.EnterListings;
@@ -155,6 +156,14 @@ namespace Gabriels.CRM.BusinessLayer.EnterListings
 			var result = await _enterListingsDAL.GetRecentlyEnteredLocationByUserAsync(
 				user.CurrentContext.IdAppUserContext);
 			return Mapper.Map<RecentlyEnteredLocation>(result);
+		}
+
+		public async Task<IEnumerable<Listing>> GetEnterListingsForPWMAsync(string searchTerm)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var result = await _enterListingsDAL.GetEnterListingsForPWMAsync(
+				user.CurrentContext.IdAppUserContext, searchTerm);
+			return Mapper.Map<IEnumerable<Listing>>(result);
 		}
 	}
 }

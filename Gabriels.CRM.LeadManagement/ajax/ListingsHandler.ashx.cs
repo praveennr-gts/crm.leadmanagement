@@ -3,6 +3,7 @@ using Gabriels.CRM.BusinessLayer.Calendar;
 using Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.EnterListings;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
@@ -36,6 +37,7 @@ using ContactEmail = Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail;
 using ContactPhone = Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone;
 using ContactType = Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType;
 using ListingFilterType = Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType;
+using pw = Gabriels.CRM.BusinessLayer.Entities.PropertyWebsite;
 
 namespace LeadManagement.ajax
 {
@@ -115,8 +117,9 @@ namespace LeadManagement.ajax
 		public IListingShowingsBL ListingShowingsBL { get; set; }
 		public IListingExpenseBL ListingExpenseBL { get; set; }
 		public IListingMarketingRequestBL ListingMarketingRequestBL { get; set; }
+		public IEnterListingsBL EnterListingsBL { get; set; }
 
-        public override async Task<ProcessActionResult> GetActionResult(string action)
+		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 
@@ -539,10 +542,59 @@ namespace LeadManagement.ajax
 								filters.Add("idagentsfromteam", string.Join(",", idAgentsFromTeam));
 							}
 
+							var includeELforPWM = false;
+							if (filters.ContainsKey("includeenterlisting") && Convert.ToBoolean(filters["includeenterlisting"]))
+							{
+								includeELforPWM = true;
+								filters.Remove("includeenterlisting");
+							}
+
 							myListings = await ListingsBL.GetFilteredListingsAsync(
-								filters, 
-								ListingFilterType.AgentListings,
-								fields: new[] { "description.details.full" }, excludeFields: true);
+							filters, 
+							ListingFilterType.AgentListings,
+							fields: new[] { "description.details.full" }, excludeFields: true);
+
+							if(includeELforPWM)
+							{
+								var keyword = filters["keyword"]?.ToString();
+								var el = await EnterListingsBL.GetEnterListingsForPWMAsync(keyword ?? "");
+
+								if(el.Any())
+								{
+									if(myListings.Item2 <= 0)
+									{
+										return new ProcessActionResult
+										{
+											Status = true,
+											Data = new
+											{
+												totalListingCount = el.Count(),
+												listings = el.ToList()
+											}
+										};
+									}
+
+									var allListings = myListings.Item1.Select(a => new pw.Listing
+									{
+										IdListing = a.IdListing,
+										Address = a.Address,
+										AddrDisplay = a.AddrDisplay
+									}).ToList();
+
+									allListings.AddRange(el.Where(l => !allListings.Any(i => i.IdListing == l.IdListing)));
+
+									return new ProcessActionResult
+									{
+										Status = true,
+										Data = new
+										{
+											totalListingCount = allListings.Count(),
+											listings = allListings
+										}
+									};
+
+								}
+							}
 						}
 						else if (type == 4)
 						{
@@ -589,56 +641,56 @@ namespace LeadManagement.ajax
 				}
 
 				case ViewSharedListings:
+				{
+					try
 					{
-						try
+						if (!FeatureConfiguration.IsFeatureEnabled("enableSharedListings") ||
+						!AuthorizationManager.IsUserAuthorized(PermissionKey.ViewSharedListings))
 						{
-							if (!FeatureConfiguration.IsFeatureEnabled("enableSharedListings") ||
-						    !AuthorizationManager.IsUserAuthorized(PermissionKey.ViewSharedListings))
-							{
-								return new ProcessActionResult
-								{
-									Status = false,
-									Message = "ErrorAuthorizingAction"
-								};
-
-							}
-
-							var filters = ActionParameters.GetParameters();
-							filters.Add("sharedListings", true);
-
-							if (FeatureConfiguration.IsFeatureEnabled("enableViewTeamMembersListings"))
-							{
-								var idAgentsFromTeam = (await AccountBL.GetTeamMembersByIdAppUserForListingsAsync()).Select(agent => agent.IdAgent);
-								filters.Add("idagentsfromteam", string.Join(",", idAgentsFromTeam));
-							}
-
-							var sharedListings = await ListingsBL.GetFilteredListingsAsync(
-								filters,
-								ListingFilterType.AgentListings,
-								ActionParameters.GetInt("type") == 4 ? ElasticSearchType.OfflineListings : ElasticSearchType.Listings,
-								new [] { "description.details.full" }, true);
-
-							return new ProcessActionResult
-							{
-								Status = true,
-								Data = new
-								{
-									totalListingCount = sharedListings.Item2,
-									listings = sharedListings.Item1
-								}
-							};
-						}
-						catch (Exception ex)
-						{
-							ExceptionLogger.LogException(new CRMException(
-								$"Listing:ViewSharedListings {LeadManagementHelper.Serialize(ActionParameters.GetParameters())}", ex));
 							return new ProcessActionResult
 							{
 								Status = false,
-								Data = new { totalListingCount = 0, listings = new List<string>() }
+								Message = "ErrorAuthorizingAction"
 							};
+
 						}
+
+						var filters = ActionParameters.GetParameters();
+						filters.Add("sharedListings", true);
+
+						if (FeatureConfiguration.IsFeatureEnabled("enableViewTeamMembersListings"))
+						{
+							var idAgentsFromTeam = (await AccountBL.GetTeamMembersByIdAppUserForListingsAsync()).Select(agent => agent.IdAgent);
+							filters.Add("idagentsfromteam", string.Join(",", idAgentsFromTeam));
+						}
+
+						var sharedListings = await ListingsBL.GetFilteredListingsAsync(
+							filters,
+							ListingFilterType.AgentListings,
+							ActionParameters.GetInt("type") == 4 ? ElasticSearchType.OfflineListings : ElasticSearchType.Listings,
+							new [] { "description.details.full" }, true);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								totalListingCount = sharedListings.Item2,
+								listings = sharedListings.Item1
+							}
+						};
 					}
+					catch (Exception ex)
+					{
+						ExceptionLogger.LogException(new CRMException(
+							$"Listing:ViewSharedListings {LeadManagementHelper.Serialize(ActionParameters.GetParameters())}", ex));
+						return new ProcessActionResult
+						{
+							Status = false,
+							Data = new { totalListingCount = 0, listings = new List<string>() }
+						};
+					}
+				}
 
 				case ViewCompanyListings:
 				{

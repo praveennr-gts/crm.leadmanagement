@@ -5,6 +5,7 @@ using Gabriels.CRM.BusinessLayer.Entities.EnterListings;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.EnterListings;
+using Gabriels.CRM.DataAccessLayer.Entities.PropertyWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.EnterListings;
 using Moq;
 using NUnit.Framework;
@@ -261,5 +262,19 @@ namespace Gabriels.CRM.BusinessLayer.Tests.EnterListings
             //Assert
             Assert.IsNotNull(result);
         }
+
+        [Test]
+        public async Task Test_GetEnterListingsForPWMAsync()
+        {
+            //Arrange
+            enterListingsDAL.Setup(dal => dal.GetEnterListingsForPWMAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(new List<ListingInfo>().AsEnumerable()));
+
+            //Act
+            var result = await enterListingsBL.GetEnterListingsForPWMAsync(It.IsAny<string>());
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
+
     }
 }

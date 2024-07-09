@@ -1,6 +1,7 @@
 ﻿using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.EnterListings;
+using Gabriels.CRM.DataAccessLayer.Entities.PropertyWebsite;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -29,5 +30,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.EnterListings
 		Task<IEnumerable<EnterListingQuickSearchInfo>> GetEnterListingsQuickSearchAsync(int idAppUserContext, string searchTerm, int listingStatus);
 		Task<bool> CheckMLSIdExistsInDBAsync(int idAppUserContext, string idMLS);
 		Task<RecentlyEnteredLocationInfo> GetRecentlyEnteredLocationByUserAsync(int idAppUserContext);
+		Task<IEnumerable<ListingInfo>> GetEnterListingsForPWMAsync(int idAppUserContext, string searchTerm);
 	}
 }

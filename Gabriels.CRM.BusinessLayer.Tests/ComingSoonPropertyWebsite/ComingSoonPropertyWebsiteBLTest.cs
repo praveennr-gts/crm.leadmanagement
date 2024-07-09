@@ -1,22 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite;
-using Gabriels.CRM.BusinessLayer.Configuration;
-using Gabriels.CRM.BusinessLayer.Contacts;
-using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
-using Gabriels.CRM.BusinessLayer.ListingSearch;
-using Gabriels.CRM.BusinessLayer.PropertyWebsite;
-using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.ComingSoonPropertyWebsite;
-using Gabriels.CRM.DataAccessLayer.Entities.PropertyWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.ComingSoonPropertyWebsite;
-using Gabriels.CRM.DataAccessLayerContracts.PropertyWebsite;
 using Moq;
 using NUnit.Framework;
 
