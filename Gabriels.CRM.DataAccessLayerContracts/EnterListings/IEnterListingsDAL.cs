@@ -19,7 +19,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.EnterListings
 		Task<IEnumerable<OpenhouseTypeInfo>> GetOpenhouseTypesAsync();
 		Task<IEnumerable<PhoneTypeInfo>> GetPhoneTypesAsync();
 		Task<IEnumerable<LanguageInfo>> GetLanguagesAsync();
-		Task<int> SaveEnterListingAsync(EnterListingInfo enterListingInfo, int idAppuserContext);
+		Task<ListingInfo> SaveEnterListingAsync(EnterListingInfo enterListingInfo, int idAppuserContext);
 		Task<EnterListingInfo> GetEnterListingByIdListingAsync(string idListing);
 		Task<IEnumerable<AmenitiesCategoryInfo>> GetAmenitiesCategoryAsync();
 		Task<IEnumerable<AmenitiesInfo>> GetAmenitiesAsync(string idListing);

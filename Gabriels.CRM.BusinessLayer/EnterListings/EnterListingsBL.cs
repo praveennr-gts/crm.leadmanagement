@@ -66,7 +66,7 @@ namespace Gabriels.CRM.BusinessLayer.EnterListings
 			return Mapper.Map<IEnumerable<Language>>(await _enterListingsDAL.GetLanguagesAsync());
 		}
 
-		public async Task<bool> SaveEnterListingAsync(EnterListing enterListing)
+		public async Task<Listing> SaveEnterListingAsync(EnterListing enterListing)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
 
@@ -74,8 +74,8 @@ namespace Gabriels.CRM.BusinessLayer.EnterListings
 			enterListing.IdAccountGroup = currentUser.CurrentContext.IdAccountGroup;
 			var enterListingInfo = Mapper.Map<EnterListingInfo>(enterListing);
 
-			return await _enterListingsDAL.SaveEnterListingAsync(enterListingInfo,
-				currentUser.CurrentContext.IdAppUserContext) > 0;
+			return Mapper.Map<Listing>(await _enterListingsDAL.SaveEnterListingAsync(enterListingInfo,
+				currentUser.CurrentContext.IdAppUserContext));
 		}
 
 		public async Task<EnterListing> GetEnterListingByIdListingAsync(string idListing)

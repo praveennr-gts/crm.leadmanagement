@@ -149,13 +149,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.EnterListings
         public async Task Test_SaveEnterListingAsync()
         {
             //Arrange
-            enterListingsDAL.Setup(dal => dal.SaveEnterListingAsync(It.IsAny<EnterListingInfo>(), It.IsAny<int>())).Returns(Task.FromResult(1));
+            enterListingsDAL.Setup(dal => dal.SaveEnterListingAsync(It.IsAny<EnterListingInfo>(), It.IsAny<int>())).Returns(Task.FromResult(new ListingInfo()));
 
             //Act
             var result = await enterListingsBL.SaveEnterListingAsync(It.IsAny<EnterListing>());
 
             //Assert
-            Assert.IsTrue(result);
+            Assert.IsNotNull(result);
         }
 
         [Test]

@@ -49,8 +49,8 @@ namespace Gabriels.CRM.DataAccessLayer.EnterListings
 		public async Task<IEnumerable<LanguageInfo>> GetLanguagesAsync()
 			=> await QueryAsync<LanguageInfo>("usp_Configuration_GetEL_Languages");
 
-		public async Task<int> SaveEnterListingAsync(EnterListingInfo enterListingInfo, int idAppuserContext)
-			=> await ExecuteAsync("usp_CRM_SaveEnterListings", new
+		public async Task<pw.ListingInfo> SaveEnterListingAsync(EnterListingInfo enterListingInfo, int idAppuserContext)
+			=> await QueryFirstOrDefaultAsync<pw.ListingInfo>("usp_CRM_SaveEnterListings", new
 			{
 				IdAppuserContext = idAppuserContext,
 				enterListingInfo.IdAccount,
