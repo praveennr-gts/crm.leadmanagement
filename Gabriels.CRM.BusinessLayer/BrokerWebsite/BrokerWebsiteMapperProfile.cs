@@ -8,6 +8,7 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 	{
 		public BrokerWebsiteMapperProfile()
 		{
+			CreateMap<AdminUserInfo, AdminUser>();
 			CreateMap<BrokerDomainInfo, BrokerDomain>();
 
 			CreateMap<BrokerWebsiteSeoInfo, BrokerWebsiteSeo>()

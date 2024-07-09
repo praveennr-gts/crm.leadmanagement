@@ -2,6 +2,7 @@
 using Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
@@ -33,6 +34,30 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
         {
             var user = _applicationUserProvider.GetApplicationUser();
             return await _brokerDAL.GetBrokerWebsiteDomainStatusCheckAsync(user.IdAppUser);
+        }
+
+        public async Task<IEnumerable<AdminUser>> GetAdminUsersAsync()
+        {
+            var user = _applicationUserProvider.GetApplicationUser();
+            return Mapper.Map<IEnumerable<AdminUser>>(await _brokerDAL.GetAdminUsersAsync(user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount));
+        }
+
+        public async Task<bool> AddAdminUserAsync(string name, string email, string profileImageUrl, bool active)
+        {
+            var user = _applicationUserProvider.GetApplicationUser();
+            return await _brokerDAL.AddAdminUserAsync(user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount, name, email, profileImageUrl, active) > 0;
+        }
+
+        public async Task<bool> UpdateAdminUserAsync(int idAppuser, string name, string email, string profileImageUrl, bool active)
+        {
+            var user = _applicationUserProvider.GetApplicationUser();
+            return await _brokerDAL.UpdateAdminUserAsync(user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount, idAppuser, name, email, profileImageUrl, active) > 0;
+        }
+
+        public async Task<bool> DeleteAdminUserAsync(int idAppuser)
+        {
+            var user = _applicationUserProvider.GetApplicationUser();
+            return await _brokerDAL.DeleteAdminUserAsync(user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount, idAppuser) > 0;
         }
     }
 }
