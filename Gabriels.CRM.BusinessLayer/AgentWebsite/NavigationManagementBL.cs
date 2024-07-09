@@ -142,6 +142,13 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return Mapper.Map<IEnumerable<CustomPage>>(result);
 		}
 
+		public async Task<CustomPage> SaveCustomPageWithResponseAsync(int idAppUser, CustomPage customPage, bool isAgent = true)
+		{
+			var customPageInfo = Mapper.Map<CustomPageInfo>(customPage);
+			var result = await _navigationManagementDAL.SaveCustomPageWithResponseAsync(idAppUser, customPageInfo, isAgent);
+			return Mapper.Map<CustomPage>(result);
+		}
+
 		public async Task<bool> SaveCustomPageAsync(int idAppUser, CustomPage customPage, bool isAgent = true)
 		{
 			var customPageInfo = Mapper.Map<CustomPageInfo>(customPage);
