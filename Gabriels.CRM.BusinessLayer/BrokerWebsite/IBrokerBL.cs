@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
@@ -10,5 +11,13 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
         Task<bool> SetDomainNameAsync(string domainName, string sslCertificateFileName, string sslCertificateFilePath);
 
         Task<bool> GetBrokerWebsiteDomainStatusCheckAsync();
+
+        Task<IEnumerable<AdminUser>> GetAdminUsersAsync();
+
+        Task<bool> AddAdminUserAsync(string name, string email, string profileImageUrl, bool active);
+
+        Task<bool> UpdateAdminUserAsync(int idAppuser, string name, string email, string profileImageUrl, bool active);
+
+        Task<bool> DeleteAdminUserAsync(int idAppuser);
     }
 }

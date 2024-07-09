@@ -35,6 +35,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		Task<IEnumerable<CustomPage>> GetCustomPageAsync(int idAppUser, int? pageId, bool isAgent = true);
 
+		Task<CustomPage> SaveCustomPageWithResponseAsync(int idAppUser, CustomPage customPage, bool isAgent = true);
+
 		Task<bool> SaveCustomPageAsync(int idAppUser, CustomPage customPage, bool isAgent = true);
 
 		Task<bool> SaveAllCustomPagesAsync(int idAppUser, List<CustomPage> customPages, bool isAgent = true);

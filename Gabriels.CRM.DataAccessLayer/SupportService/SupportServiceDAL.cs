@@ -255,7 +255,7 @@ namespace Gabriels.CRM.DataAccessLayer.SupportService
 
 		/// <summary>
 		/// SP calling example:
-		/// * EXEC[usp_CRM_SupportService_AddTicketComment]
+		/// * EXEC [usp_CRM_SupportService_AddTicketComment]
 		/// * @IdAppUser = 10538,
 		/// * @IdTicket = 1,
 		/// * @Comment = 'Test Reply',
@@ -279,6 +279,47 @@ namespace Gabriels.CRM.DataAccessLayer.SupportService
 				AttachedName = attachedName,
 				AttachedUrl = attachedUrl,
 				IdComment = idComment
+			});
+
+		/// <summary>
+		/// SP calling example:
+		/// * EXEC [usp_CRM_SupportService_DeleteTicketComment]
+		/// * @IdAppUser = 10538,
+		/// * @IdTicket = 1,
+		/// * @IdComment = 223
+		/// </summary>
+		/// <param name="idAppUser"></param>
+		/// <param name="idTicket"></param>
+		/// <param name="idComment"></param>
+		/// <returns></returns>
+		public async Task<int> DeleteCommentAsync(int idAppUser, int idTicket, int idComment)
+			=> await QueryFirstOrDefaultAsync<int>("usp_CRM_SupportService_DeleteTicketComment", new
+			{
+				IdAppUser = idAppUser,
+				IdTicket = idTicket,
+				IdComment = idComment
+			});
+
+		/// <summary>
+		/// SP calling example:
+		/// * EXEC [usp_CRM_SupportService_DeleteTicketCommentAttachment]
+		/// * @IdAppUser = 10538,
+		/// * @IdTicket = 1,
+		/// * @IdComment = 223
+		/// * @AttachedUrl = 'https://www.google.co.in/'
+		/// </summary>
+		/// <param name="idAppUser"></param>
+		/// <param name="idTicket"></param>
+		/// <param name="idComment"></param>
+		/// <param name="attachedUrl"></param>
+		/// <returns></returns>
+		public async Task<int> DeleteAttachmentAsync(int idAppUser, int idTicket, int idComment, string attachedUrl)
+			=> await QueryFirstOrDefaultAsync<int>("usp_CRM_SupportService_DeleteTicketCommentAttachment", new
+			{
+				IdAppUser = idAppUser,
+				IdTicket = idTicket,
+				IdComment = idComment,
+				AttachedUrl = attachedUrl
 			});
 
 		/// <summary>
