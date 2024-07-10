@@ -438,6 +438,8 @@ BEGIN
 			,TotalActivity VARCHAR(200)
 			,TotalActivityLogged VARCHAR(200)
 			)
+			
+		DELETE FROM @FilterReportData
 
 		INSERT INTO @FilterReportData (
 			IdLead
