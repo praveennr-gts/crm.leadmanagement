@@ -37,7 +37,6 @@ ALTER PROCEDURE [dbo].[usp_CRM_SaveEnterListings] @IdAccountGroup [int]
 	,@BathsPartial [int] = NULL
 	,@SqFeetInterior [int] = NULL
 	,@LotAcreage [decimal] (18,2) = NULL
-	,@SqMeterLotSize [decimal](18, 2) = NULL
 	,@RoomsTotal [decimal] (18,2) = NULL
 	,@AreaDescription [nvarchar] (4000) = NULL
 	,@SchoolDistrictId [nvarchar] (50) = NULL
@@ -63,8 +62,9 @@ BEGIN
 
 IF @IdAccount=0
 SET @IdAccount=1
-
-
+	
+	DECLARE @Results table (Results NVARCHAR(300))
+	INSERT INTO @Results
 	--- Specification
 	EXEC [usp_CRM_SaveSpecification_EnterListings] @IdAccountGroup = @IdAccountGroup
 	,@IdAccount = @IdAccount
@@ -96,7 +96,6 @@ SET @IdAccount=1
 	,@BathsPartial = @BathsPartial
 	,@SqFeetInterior = @SqFeetInterior
 	,@LotAcreage = @LotAcreage
-	,@SqMeterLotSize = @SqMeterLotSize
 	,@RoomsTotal = @RoomsTotal
 	,@AreaDescription = @AreaDescription
 	,@SchoolDistrictId = @SchoolDistrictId
@@ -119,10 +118,15 @@ SET @IdAccount=1
 	,@AddrStateAbbr = @AddrStateAbbr
 
 	EXEC usp_CRM_EnterListing_SaveUserRecentlyEnteredLocation
-@IdAppUserContext =@IdAppUserContext,
-@AddrCountry =@AddrCountry,
-@AddrCity =@AddrCity,
-@AddrState =@AddrState
+		@IdAppUserContext =@IdAppUserContext,
+		@AddrCountry =@AddrCountry,
+		@AddrCity =@AddrCity,
+		@AddrState =@AddrState
+
+	SELECT Results AS [IdListing], 
+			@Address AS [Address], 
+			@AddrDisplay AS [AddrDisplay] 
+	FROM @Results 
 
 END
 GO

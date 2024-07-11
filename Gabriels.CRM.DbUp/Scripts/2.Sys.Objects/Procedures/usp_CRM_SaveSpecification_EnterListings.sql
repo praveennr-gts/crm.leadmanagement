@@ -37,7 +37,6 @@ ALTER PROCEDURE [dbo].[usp_CRM_SaveSpecification_EnterListings] @IdAccountGroup 
 	,@BathsPartial [int] = NULL
 	,@SqFeetInterior [int] = NULL
 	,@LotAcreage [decimal] (18,2) = NULL
-	,@SqMeterLotSize [decimal] (18,2) = NULL
 	,@RoomsTotal [decimal] (18,2) = NULL
 	,@AreaDescription [nvarchar] (4000) = NULL
 	,@SchoolDistrictId [nvarchar] (50) = NULL
@@ -101,6 +100,11 @@ BEGIN
 		END	
 
 		SET @IdAccount = ISNULL(@PrimaryIdAgent_IdAccount,@IdAccount)
+	END
+
+	IF (@IdListingStatus = 3)
+	BEGIN
+		SET @IdAccount = 774
 	END
 
 	IF (
@@ -175,7 +179,6 @@ BEGIN
 				,[BathsPartial]
 				,[SqFeetInterior]
 				,[LotAcreage]
-				,[SqMeterLotSize]
 				,[RoomsTotal]
 				,[AreaDescription]
 				,[SchoolDistrictId]
@@ -219,7 +222,6 @@ BEGIN
 				,ISNULL(@BathsPartial, '')
 				,ISNULL(@SqFeetInterior, '')
 				,ISNULL(@LotAcreage, '0.0')
-				,ISNULL(@SqMeterLotSize, '')
 				,ISNULL(@RoomsTotal, '0.0')
 				,ISNULL(@AreaDescription, '')
 				,ISNULL(@SchoolDistrictId, '')
@@ -390,6 +392,7 @@ BEGIN
 					,'post'
 					,'Specification'
 			END
+				SELECT @IdListing
 		END
 		ELSE
 		BEGIN
@@ -425,7 +428,6 @@ BEGIN
 				,[BathsPartial] = ISNULL(@BathsPartial, BathsPartial)
 				,[SqFeetInterior] = ISNULL(@SqFeetInterior, SqFeetInterior)
 				,[LotAcreage] = ISNULL(@LotAcreage, LotAcreage)
-				,[SqMeterLotSize] = ISNULL(@SqMeterLotSize, SqMeterLotSize)
 				,[RoomsTotal] = ISNULL(@RoomsTotal, RoomsTotal)
 				,[AreaDescription] = ISNULL(@AreaDescription, AreaDescription)
 				,[SchoolDistrictId] = ISNULL(@SchoolDistrictId, SchoolDistrictId)
@@ -704,6 +706,7 @@ BEGIN
 					,'put'
 					,'Specification'
 			END
+			SELECT @IdListing
 		END
 
 		IF EXISTS (
