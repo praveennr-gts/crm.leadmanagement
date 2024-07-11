@@ -13,6 +13,7 @@ AS
 BEGIN
 	SELECT IdListing
 		,[Address] + ', ' + [AddrCity] + ', ' + [AddrState] + ', ' + [Addrcountry] + ', ' + [AddrZip] AS [Address]
+		,[AddrDisplay]
 	FROM EnterListings_ManuallyEntered WITH (NOLOCK)
 	WHERE IdAppuserContext = @IdAppuserContext
 		AND IsDeleted = 0
