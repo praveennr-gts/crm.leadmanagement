@@ -13,7 +13,7 @@ ALTER PROCEDURE [dbo].[usp_Report_GetCustomerLostLegal] @IdAccountGroup INT
 	,@StartDate DATETIME
 	,@EndDate DATETIME
 	,@IdAgent NVARCHARTVP READONLY
-	,@CustomerIdContactStatus INT = NULL
+	,@CustomerIdContactStatus IntTVP ReadOnly
 AS
 BEGIN
 	IF (
@@ -100,10 +100,13 @@ BEGIN
 			OR T.Value IS NOT NULL
 			)
 		AND (
-			ISNULL(@CustomerIdContactStatus, '') = ''
-			OR (
-				ISNULL(@CustomerIdContactStatus, '') <> ''
-				AND A.IdContactStatus = @CustomerIdContactStatus
+			NOT EXISTS (
+				SELECT TOP 1 1
+				FROM @CustomerIdContactStatus
+				)
+			OR A.IdContactStatus IN (
+				SELECT Value
+				FROM @CustomerIdContactStatus
 				)
 			)
 
