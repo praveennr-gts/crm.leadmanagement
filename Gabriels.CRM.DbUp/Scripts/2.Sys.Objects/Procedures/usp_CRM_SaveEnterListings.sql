@@ -63,6 +63,8 @@ BEGIN
 IF @IdAccount=0
 SET @IdAccount=1
 	
+	DECLARE @IsPropertyWebsiteAvailable BIT
+	
 	DECLARE @Results table (Results NVARCHAR(300))
 	INSERT INTO @Results
 	--- Specification
@@ -122,10 +124,27 @@ SET @IdAccount=1
 		@AddrCountry =@AddrCountry,
 		@AddrCity =@AddrCity,
 		@AddrState =@AddrState
+		
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM @Results a
+			INNER JOIN Listing_PropertyWebsite b WITH (NOLOCK) ON a.Results = REPLACE(b.IdListing, '-offline', '')
+			WHERE b.ProcessStatus = 1
+				AND b.DateExpired > GETDATE()
+			)
+	BEGIN
+		SET @IsPropertyWebsiteAvailable = 1
+	END
+	ELSE
+	BEGIN
+		SET @IsPropertyWebsiteAvailable = 0
+	END		
 
 	SELECT Results AS [IdListing], 
 			@Address AS [Address], 
-			@AddrDisplay AS [AddrDisplay] 
+			@AddrDisplay AS [AddrDisplay],
+			@IdListingType AS [ListingType], 
+			@IsPropertyWebsiteAvailable AS [IsPropertyWebsiteAvailable] 			
 	FROM @Results 
 
 END
