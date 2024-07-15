@@ -342,7 +342,7 @@ namespace LeadManagement.ajax
 						switch (type)
 						{
 							// active listing
-							case 1:
+							case (int)ListingType.Active:
 							{
 								if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewListings}))
 								{
@@ -362,7 +362,7 @@ namespace LeadManagement.ajax
 							}
 
 							// expired listings
-							case 2:
+							case (int)ListingType.Expired:
 							{
 								if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewExpiredListing}))
 								{
@@ -408,7 +408,7 @@ namespace LeadManagement.ajax
 							}
 
 							// pocket listings
-							case 3:
+							case (int)ListingType.Pocket:
 							{
 								if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewPocketListing}))
 								{
@@ -437,7 +437,7 @@ namespace LeadManagement.ajax
 							}
 
 							// offline listings
-							case 4:
+							case (int)ListingType.Offline:
 							{
 								if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewOfflineListing}))
 								{
@@ -457,7 +457,7 @@ namespace LeadManagement.ajax
 							}
 
 							// local listings - based on agent's Primary County area
-							case 6:
+							case (int)ListingType.Local:
 							{
 								if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewLocalListings}))
 								{
@@ -527,7 +527,7 @@ namespace LeadManagement.ajax
 
 					try
 					{
-						if (type == 1) //active listing
+						if (type == (int)ListingType.Active) //active listing
 						{
 							if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewMylisting}))
 							{
@@ -578,7 +578,10 @@ namespace LeadManagement.ajax
 									{
 										IdListing = a.IdListing,
 										Address = a.Address,
-										AddrDisplay = a.AddrDisplay
+										AddrDisplay = a.AddrDisplay,
+										AddressDisplay = a.AddressDisplay,
+										ListingType = (int)ListingType.Active,
+										IsPropertyWebsiteAvailable = a.IsPropertyWebsiteAvailable ?? false
 									}).ToList();
 
 									allListings.AddRange(el.Where(l => !allListings.Any(i => i.IdListing == l.IdListing)));
@@ -596,7 +599,7 @@ namespace LeadManagement.ajax
 								}
 							}
 						}
-						else if (type == 4)
+						else if (type == (int)ListingType.Offline)
 						{
 							if (!AuthorizationManager.UserHasPermissions(new[]
 								{PermissionKey.ViewDbOfflineListing}))
@@ -698,7 +701,7 @@ namespace LeadManagement.ajax
 					result = new ProcessActionResult();
 					try
 					{
-						if (type == 1) //active listing
+						if (type == (int)ListingType.Active) //active listing
 						{
 							if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewCompanyListing}))
 							{
@@ -740,7 +743,7 @@ namespace LeadManagement.ajax
 						result = new ProcessActionResult();
 						try
 						{
-							if (type == 1) //active listing
+							if (type == (int)ListingType.Active) //active listing
 							{
 								if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewMlsListing }))
 								{
@@ -1735,14 +1738,14 @@ namespace LeadManagement.ajax
 					switch (listingType)
 					{
 						//offline listing
-						case 4:
+						case (int)ListingType.Offline:
 							idListing += "-offline";
 							break;
-						case 3:
+						case (int)ListingType.Pocket:
 							idListing += "-pocket";
 							break;
 						//do we support the expired listings property website?
-						case 2:
+						case (int)ListingType.Expired:
 							idListing += "-expired";
 							break;
 					}
