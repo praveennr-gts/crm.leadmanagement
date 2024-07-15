@@ -39,7 +39,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 
 		[Route("LeadService.svc/rest/crmsubmitlead")]
 		[AcceptVerbs(new[] { "GET", "POST" })]
-		public async Task<ProcessResultLead> CRMSubmitLead()
+		public async Task CRMSubmitLead()
 		{
 			var response = new ProcessResultLead() { Success = false, IdLead = -1, Message = "Error" };
 			var requestQueryString = HttpContext.Current.Request.QueryString;
@@ -86,7 +86,30 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				response.Message = $"{message} {Environment.NewLine} {ex.Message}";
 			}
 
-			return response;
+			//return response;
+
+			#region "Response with JsonP support"
+
+			var callback = requestQueryString["callback"];
+			var httpRresponse = HttpContext.Current.Response;			
+
+			if (!string.IsNullOrEmpty(callback))
+			{
+				httpRresponse.ContentType = "application/javascript";
+				var jsonpData = string.Format("{0}({1})", callback, JsonConvert.SerializeObject(response));
+				httpRresponse.Write(jsonpData);
+			}
+			else
+			{
+				httpRresponse.ContentType = "application/json";
+				var jsonData = JsonConvert.SerializeObject(response);
+				httpRresponse.Write(jsonData);
+			}
+
+			httpRresponse.Flush(); // Ensure the response is sent to the client
+			httpRresponse.End();   // End the response to avoid further modifications
+
+			#endregion
 		}
 
 		[Route("LeadService.svc/rest/crmpostztclead")]
