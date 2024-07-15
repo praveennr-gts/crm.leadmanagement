@@ -221,7 +221,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			foreach (var slide in listingSlides)
 			{
 				slide.Type = SlideType.listing.ToString();
-				slide.Active = "N";
+				slide.Active = "Y";
 			}
 
 			return await SaveSlidesAsync(idAppUser, listingSlides, isAgent);
