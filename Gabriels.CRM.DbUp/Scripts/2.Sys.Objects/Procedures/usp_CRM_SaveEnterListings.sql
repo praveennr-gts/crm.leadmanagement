@@ -143,7 +143,7 @@ SET @IdAccount=1
 	SELECT Results AS [IdListing], 
 			@Address AS [Address], 
 			@AddrDisplay AS [AddrDisplay],
-			@IdListingType AS [ListingType], 
+			CASE WHEN (@IdListingStatus IN(1,4)) THEN 1 ELSE 0 END AS [ListingType], 
 			@IsPropertyWebsiteAvailable AS [IsPropertyWebsiteAvailable] 			
 	FROM @Results 
 
