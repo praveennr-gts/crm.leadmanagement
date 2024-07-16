@@ -22,6 +22,7 @@ BEGIN
 		,@AgentWebsiteAnnualExists BIT = 0
 		,@SubscriptionEndDateForUpgrade DATETIME
 		,@Total INT
+		,@SubscriptionIdForUpgrade VARCHAR(100)
 
 	SELECT @Total = COUNT(*)
 	FROM Payments_Logs
@@ -105,6 +106,7 @@ BEGIN
 		AND @AnnualExists = 1
 	BEGIN
 		SELECT @SubscriptionEndDateForUpgrade = A.SubscriptionEndDate
+			,@SubscriptionIdForUpgrade = A.SubscriptionId
 		FROM Payments_Logs A
 		INNER JOIN Configuration_PaymentTypes B ON A.IdPaymentType = B.IdPaymentType
 		WHERE A.IdAppUser = @IdAppuser
@@ -125,93 +127,107 @@ BEGIN
 			,6
 			)
 	BEGIN
-		INSERT INTO Archive_Listing_PropertyWebsite (
-			IdPropertyWebsite
-			,IdListing
-			,ProcessStatus
-			,WebsiteUrl
-			,DedicatedDomain
-			,Username
-			,Password
-			,ResponseLog
-			,DateCreated
-			,DateExpired
-			,IdTemplate
-			,IncludeBilling
-			,InitialDedicatedDomain
-			,RenewedDate
-			,RedirectURL
-			,DateAddedInitialDedicatedDomain
-			,DateDeleted
-			,PrimaryColor
-			)
-		SELECT A.IdPropertyWebsite
-			,A.IdListing
-			,A.ProcessStatus
-			,A.WebsiteUrl
-			,A.DedicatedDomain
-			,A.Username
-			,A.Password
-			,A.ResponseLog
-			,A.DateCreated
-			,A.DateExpired
-			,A.IdTemplate
-			,A.IncludeBilling
-			,A.InitialDedicatedDomain
-			,A.RenewedDate
-			,A.RedirectURL
-			,A.DateAddedInitialDedicatedDomain
-			,GETDATE()
-			,A.PrimaryColor
-		FROM Listing_PropertyWebsite A
-		WHERE IdListing = @IdListing
+		IF @MonthlyExists = 1
+			AND @AnnualExists = 1
+		BEGIN
+			UPDATE Listing_PropertyWebsite
+			SET DateExpired = @SubscriptionEndDate
+			WHERE IdListing = @IdListing
 
-		INSERT INTO Archive_PropertyWebsiteRequest (
-			IdRequest
-			,IdPropertyWebsite
-			,IdListing
-			,DateCreated
-			,IdAppUser
-			,ProcessStatus
-			,CreateDomainName
-			,ResetDomainName
-			,DomainName
-			,IdTemplate
-			,ResponseLog
-			,ListingAddress
-			,RequestType
-			,StripeSessionId
-			,IdWebsite
-			,SubscriptionId
-			,PrimaryColor
-			)
-		SELECT IdRequest
-			,IdPropertyWebsite
-			,IdListing
-			,DateCreated
-			,IdAppUser
-			,ProcessStatus
-			,CreateDomainName
-			,ResetDomainName
-			,DomainName
-			,IdTemplate
-			,ResponseLog
-			,ListingAddress
-			,RequestType
-			,StripeSessionId
-			,IdWebsite
-			,SubscriptionId
-			,PrimaryColor
-		FROM PropertyWebsiteRequest
-		WHERE IdListing = @IdListing
+			UPDATE PropertyWebsiteRequest
+			SET SubscriptionId = @SubscriptionIdForUpgrade
+			WHERE IdListing = @IdListing
+		END
+		ELSE
+		BEGIN
+			INSERT INTO Archive_Listing_PropertyWebsite (
+				IdPropertyWebsite
+				,IdListing
+				,ProcessStatus
+				,WebsiteUrl
+				,DedicatedDomain
+				,Username
+				,Password
+				,ResponseLog
+				,DateCreated
+				,DateExpired
+				,IdTemplate
+				,IncludeBilling
+				,InitialDedicatedDomain
+				,RenewedDate
+				,RedirectURL
+				,DateAddedInitialDedicatedDomain
+				,DateDeleted
+				,PrimaryColor
+				)
+			SELECT A.IdPropertyWebsite
+				,A.IdListing
+				,A.ProcessStatus
+				,A.WebsiteUrl
+				,A.DedicatedDomain
+				,A.Username
+				,A.Password
+				,A.ResponseLog
+				,A.DateCreated
+				,A.DateExpired
+				,A.IdTemplate
+				,A.IncludeBilling
+				,A.InitialDedicatedDomain
+				,A.RenewedDate
+				,A.RedirectURL
+				,A.DateAddedInitialDedicatedDomain
+				,GETDATE()
+				,A.PrimaryColor
+			FROM Listing_PropertyWebsite A
+			WHERE IdListing = @IdListing
 
-		DELETE
-		FROM Listing_PropertyWebsite
-		WHERE IdListing = @IdListing
+			INSERT INTO Archive_PropertyWebsiteRequest (
+				IdRequest
+				,IdPropertyWebsite
+				,IdListing
+				,DateCreated
+				,IdAppUser
+				,ProcessStatus
+				,CreateDomainName
+				,ResetDomainName
+				,DomainName
+				,IdTemplate
+				,ResponseLog
+				,ListingAddress
+				,RequestType
+				,StripeSessionId
+				,IdWebsite
+				,SubscriptionId
+				,PrimaryColor
+				)
+			SELECT IdRequest
+				,IdPropertyWebsite
+				,IdListing
+				,DateCreated
+				,IdAppUser
+				,ProcessStatus
+				,CreateDomainName
+				,ResetDomainName
+				,DomainName
+				,IdTemplate
+				,ResponseLog
+				,ListingAddress
+				,RequestType
+				,StripeSessionId
+				,IdWebsite
+				,SubscriptionId
+				,PrimaryColor
+			FROM PropertyWebsiteRequest
+			WHERE IdListing = @IdListing
 
-		DELETE
-		FROM PropertyWebsiteRequest
-		WHERE IdListing = @IdListing
+			DELETE
+			FROM Listing_PropertyWebsite
+			WHERE IdListing = @IdListing
+
+			DELETE
+			FROM PropertyWebsiteRequest
+			WHERE IdListing = @IdListing
+		END
 	END
 
 	IF @MonthlyExists = 1
