@@ -127,11 +127,12 @@ namespace LeadManagement.ajax
 						AddrStateAbbr = ActionParameters.GetString("AddrStateAbbr")
 					};
 
-					var status = await EnterListingsBL.SaveEnterListingAsync(enterListing);
+					var listing = await EnterListingsBL.SaveEnterListingAsync(enterListing);
 					return new ProcessActionResult
 					{
-						Status = status,
-						Message = status ? "EnterListing has been saved" : "Error saving EnterListing"
+						Status = listing?.IdListing != null,
+						Message = listing?.IdListing != null ? "EnterListing has been saved" : "Error saving EnterListing",
+						Data = new { listing }
 					};
 				}
 
