@@ -392,6 +392,7 @@ BEGIN
 					,'post'
 					,'Specification'
 			END
+				SELECT @IdListing
 		END
 		ELSE
 		BEGIN
@@ -705,6 +706,7 @@ BEGIN
 					,'put'
 					,'Specification'
 			END
+			SELECT @IdListing
 		END
 
 		IF EXISTS (

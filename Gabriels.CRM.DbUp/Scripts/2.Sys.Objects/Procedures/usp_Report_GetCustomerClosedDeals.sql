@@ -4,159 +4,343 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROCEDURE [dbo].[usp_Report_GetCustomerClosedDeals] @IdAccountGroup INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_Report_GetCustomerClosedDeals] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAppUserContext INT
 	,@StartDate DATETIME
 	,@EndDate DATETIME
 	,@IdAgent NVARCHARTVP READONLY
+	,@IdLeadType IntTVP ReadOnly
 AS
 BEGIN
+	IF (
+			@StartDate IS NULL
+			OR @EndDate IS NULL
+			)
+	BEGIN
+		SELECT '<span style=''display: block;text-align:center''>Date interval must be added in order to see results</span>' Message
+
+		RETURN
+	END
+
 	DECLARE @AgentFlag BIT = 0
+		,@IdWebsite INT = 0
+		,@LoginIdAgent VARCHAR(300)
+
+	SELECT @LoginIdAgent = CASE 
+			WHEN RecordType = 3
+				THEN NULL
+			ELSE IdAgent
+			END
+	FROM AppUser_Contexts
+	WHERE IdAppUserContext = @IdAppUserContext
+
+	SELECT @IdWebsite = IdWebsite
+	FROM Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
 
 	IF EXISTS (
 			SELECT TOP 1 1
 			FROM @IdAgent
 			)
+	BEGIN
 		SET @AgentFlag = 1
+	END
 
-	-------------------------------------------------------------------------
-	-- Temp Tables
-	-------------------------------------------------------------------------
-	CREATE TABLE #ClosedDeals (
-		[IdLead] INT
-		,[Customer Name] VARCHAR(500)
-		,[Closed Deal] DATE
-		,[1st Conversation] DATE
-		,[Presentation Delivered] DATE
-		,[Proposal Delivered] DATE
-		,[Contract Sent] DATE
-		,[Contract Received] DATE
+	DECLARE @ReportRecords AS TABLE (
+		CompanyName VARCHAR(500)
+		,SaleAgent VARCHAR(200)
+		,DateClosed VARCHAR(300)
+		,AffinityPowering INT
+		,AffinityImplementation INT
+		,VelocityPowering INT
+		,VelocityImplementation INT
+		,LeadSource VARCHAR(200)
+		)
+	DECLARE @FinalReportData AS TABLE (
+		CompanyName VARCHAR(500)
+		,SaleAgent VARCHAR(200)
+		,DateClosed VARCHAR(300)
+		,AffinityPowering VARCHAR(300)
+		,AffinityImplementation VARCHAR(300)
+		,VelocityPowering VARCHAR(300)
+		,VelocityImplementation VARCHAR(300)
+		,LeadSource VARCHAR(200)
 		)
 
-	-------------------------------------------------------------------------
-	-- Clean Dates
-	-------------------------------------------------------------------------
-	--IF @StartDate = @EndDate
-	--	BEGIN
-	SET @EndDate = DATEADD(D, 1, @EndDate)
-
-	--END
-	-------------------------------------------------------------------------
-	-- Get Customers & Latest Closed Date
-	-------------------------------------------------------------------------
-	INSERT INTO #ClosedDeals (
-		[IdLead]
-		,[Closed Deal]
+	INSERT INTO @ReportRecords (
+		CompanyName
+		,SaleAgent
+		,DateClosed
+		,AffinityPowering
+		,AffinityImplementation
+		,VelocityPowering
+		,VelocityImplementation
+		,LeadSource
 		)
-	SELECT [IdLead] = IdLead
-		,[Closed Deal] = MIN(DateCreated)
-	FROM dbo.LeadActivity
-	WHERE ActivityType = 40 --Status Changed
-		AND Comments = 'Closed'
-		AND IdLead IN (
-			SELECT IdLead
-			FROM dbo.GTS_CustomerInfo
-			)
-		AND DateCreated >= @StartDate
-		AND DateCreated < @EndDate
+	SELECT DISTINCT ISNULL(C.FirstName, '') + ' ' + ISNULL(C.LastName, '')
+		,ISNULL(F.FirstName, '') + ' ' + ISNULL(F.LastName, '')
+		,CAST(E.DateCreated AS VARCHAR)
+		,D.Powering_Affinity
+		,D.Implementation_Affinity
+		,D.Powering_Xcelerate
+		,D.Implementation_Xcelerate
+		,G.Name
+	FROM Deal A WITH (NOLOCK)
+	INNER JOIN Lead B WITH (NOLOCK) ON A.IdLead = B.IdLead
+	INNER JOIN Contact C WITH (NOLOCK) ON B.IdContact = C.IdContact
+	INNER JOIN GTS_CustomerInfo D WITH (NOLOCK) ON B.IdLead = D.IdLead
+	LEFT JOIN GTS_CustomerLaunch E WITH (NOLOCK) ON B.IdLead = E.IdLead
+		AND E.IdLaunchStatus = 100
+	LEFT JOIN vw_AppUser_AppUserContexts F WITH (NOLOCK) ON D.IdAgent_Sales = F.IdAgent
+		AND F.IdAccountGroup = @IdAccountGroup
+	LEFT JOIN Configuration_WebsiteLeadTypes G WITH (NOLOCK) ON G.IdLeadType = B.IdLeadType
+		AND G.IdWebsite = @IdWebsite
+	LEFT JOIN @IdAgent T ON D.IdAgent_Sales = T.Value
+	WHERE CONVERT(VARCHAR, A.ClosingDate, 101) >= @StartDate
+		AND CONVERT(VARCHAR, A.ClosingDate, 101) <= @EndDate
+		AND C.IdAccountGroup = @IdAccountGroup
+		AND C.IdAccount = @IdAccount
+		AND C.Active = 1
+		AND D.IdAgent_Sales = ISNULL(@LoginIdAgent, D.IdAgent_Sales)
 		AND (
 			@AgentFlag = 0
-			OR IdAgent IN (
-				SELECT value
-				FROM @IdAgent
+			OR T.Value IS NOT NULL
+			)
+		AND (
+			NOT EXISTS (
+				SELECT TOP 1 1
+				FROM @IdLeadType
+				)
+			OR B.IdLeadType IN (
+				SELECT Value
+				FROM @IdLeadType
 				)
 			)
-	GROUP BY IdLead
-		-------------------------------------------------------------------------
-		-- Get All Other Dates
-		-------------------------------------------------------------------------
-		;
 
-	WITH #Activities
-	AS (
-		SELECT IdLead
-			,Activity = CASE 
-				WHEN ActivityType IN (
-						20
-						,21
-						)
-					THEN '1st Conversation'
-				WHEN ActivityType = 110
-					THEN 'Presentation Delivered'
-				WHEN ActivityType = 200
-					THEN 'Proposal Delivered'
-				WHEN ActivityType = 300
-					THEN 'Contract Sent'
-				WHEN ActivityType = 2410
-					THEN 'Contract Received'
-				END
-			,DateCreated = DateCreated
-		FROM LeadActivity
-		WHERE ActivityType IN (
-				20
-				,21
-				,110
-				,200
-				,300
-				,2410
-				)
-			AND IdLead IN (
-				SELECT IdLead
-				FROM #ClosedDeals
-				)
+	INSERT INTO @FinalReportData (
+		CompanyName
+		,SaleAgent
+		,DateClosed
+		,AffinityPowering
+		,AffinityImplementation
+		,VelocityPowering
+		,VelocityImplementation
+		,LeadSource
 		)
-		,#FirstActivities
-	AS (
-		SELECT IdLead
-			,Activity
-			,DateCreated = MIN(DateCreated)
-		FROM #Activities
-		GROUP BY IdLead
-			,Activity
+	SELECT CompanyName
+		,SaleAgent
+		,DateClosed
+		,AffinityPowering
+		,AffinityImplementation
+		,VelocityPowering
+		,VelocityImplementation
+		,LeadSource
+	FROM @ReportRecords
+
+	INSERT INTO @FinalReportData (
+		CompanyName
+		,SaleAgent
+		,DateClosed
+		,AffinityPowering
+		,AffinityImplementation
+		,VelocityPowering
+		,VelocityImplementation
+		,LeadSource
 		)
-	UPDATE a
-	SET [1st Conversation] = b.DateCreated
-		,[Presentation Delivered] = c.DateCreated
-		,[Proposal Delivered] = d.DateCreated
-		,[Contract Sent] = e.DateCreated
-		,[Contract Received] = f.DateCreated
-	FROM #ClosedDeals a
-	LEFT JOIN #FirstActivities b ON a.IdLead = b.IdLead
-		AND b.Activity = '1st Conversation'
-	LEFT JOIN #FirstActivities c ON a.IdLead = c.IdLead
-		AND c.Activity = 'Presentation Delivered'
-	LEFT JOIN #FirstActivities d ON a.IdLead = d.IdLead
-		AND d.Activity = 'Proposal Delivered'
-	LEFT JOIN #FirstActivities e ON a.IdLead = e.IdLead
-		AND e.Activity = 'Contract Sent'
-	LEFT JOIN #FirstActivities f ON a.IdLead = f.IdLead
-		AND f.Activity = 'Contract Received'
+	SELECT ''
+		,''
+		,''
+		,''
+		,''
+		,''
+		,''
+		,''
 
-	-------------------------------------------------------------------------
-	-- Customer Name
-	-------------------------------------------------------------------------
-	UPDATE a
-	SET [Customer Name] = ISNULL(c.FirstName, '') + ' ' + ISNULL(c.LastName, '')
-	FROM #ClosedDeals a
-	INNER JOIN dbo.Lead b ON a.IdLead = b.IdLead
-	INNER JOIN dbo.Contact c ON b.IdContact = c.IdContact
+	DECLARE @ClosedLead AS TABLE (
+		Id INT Identity
+		,Total INT
+		)
 
-	-------------------------------------------------------------------------
-	-- Return Info
-	-------------------------------------------------------------------------
-	SELECT [Customer Name]
-		,[Closed Deal] = CONVERT(VARCHAR(50), [Closed Deal], 101)
-		,[1st Conversation] = CONVERT(VARCHAR(50), [1st Conversation], 101)
-		,[Presentation Delivered] = CONVERT(VARCHAR(50), [Presentation Delivered], 101)
-		,[Proposal Delivered] = CONVERT(VARCHAR(50), [Proposal Delivered], 101)
-		,[Contract Sent] = CONVERT(VARCHAR(50), [Contract Sent], 101)
-		,[Contract Received] = CONVERT(VARCHAR(50), [Contract Received], 101)
-	FROM #ClosedDeals
-	ORDER BY [Closed Deal]
+	INSERT INTO @ClosedLead (Total)
+	SELECT COUNT(*)
+	FROM @ReportRecords
+
+	DECLARE @AffPow AS TABLE (
+		Id INT Identity
+		,Total INT
+		)
+
+	INSERT INTO @AffPow (Total)
+	SELECT SUM(AffinityPowering)
+	FROM @ReportRecords
+
+	DECLARE @AffImp AS TABLE (
+		Id INT Identity
+		,Total INT
+		)
+
+	INSERT INTO @AffImp (Total)
+	SELECT SUM(AffinityImplementation)
+	FROM @ReportRecords
+
+	DECLARE @VelPow AS TABLE (
+		Id INT Identity
+		,Total INT
+		)
+
+	INSERT INTO @VelPow (Total)
+	SELECT SUM(VelocityPowering)
+	FROM @ReportRecords
+
+	DECLARE @VelImp AS TABLE (
+		Id INT Identity
+		,Total INT
+		)
+
+	INSERT INTO @VelImp (Total)
+	SELECT SUM(VelocityImplementation)
+	FROM @ReportRecords
+
+	DECLARE @LeadSourceCountDetails AS TABLE (
+		Id INT Identity
+		,[LeadSource] VARCHAR(200)
+		,[Count] INT
+		)
+
+	INSERT INTO @LeadSourceCountDetails (
+		[LeadSource]
+		,[Count]
+		)
+	SELECT [LeadSource]
+		,COUNT([LeadSource])
+	FROM @ReportRecords
+	WHERE ISNULL([LeadSource], '') <> ''
+	GROUP BY [LeadSource]
+
+	DECLARE @SaleAgentCountDetails AS TABLE (
+		Id INT Identity
+		,[SaleAgent] VARCHAR(200)
+		,[Count] INT
+		)
+
+	INSERT INTO @SaleAgentCountDetails (
+		[SaleAgent]
+		,[Count]
+		)
+	SELECT CASE 
+			WHEN ISNULL([SaleAgent], '') = ''
+				THEN 'No Agent'
+			ELSE [SaleAgent]
+			END
+		,COUNT([SaleAgent])
+	FROM @ReportRecords
+	GROUP BY SaleAgent
+
+	DECLARE @MinId INT = 1
+		,@MaxId INT
+		,@MaxIdAgent INT
+		,@MaxIdLeadType INT
+		,@SaleAgentCount VARCHAR(300)
+		,@LeadSourceCount VARCHAR(300)
+		,@TotalClosedDeal VARCHAR(300)
+		,@TotalAffPow VARCHAR(300)
+		,@TotalAffImp VARCHAR(300)
+		,@TotalVelPow VARCHAR(300)
+		,@TotalVelImp VARCHAR(300)
+
+	SET @MaxIdAgent = (
+			SELECT MAX(Id)
+			FROM @SaleAgentCountDetails
+			)
+	SET @MaxIdLeadType = (
+			SELECT MAX(Id)
+			FROM @LeadSourceCountDetails
+			)
+
+	IF @MaxIdAgent < @MaxIdLeadType
+	BEGIN
+		SET @MaxId = @MaxIdLeadType
+	END
+	ELSE
+	BEGIN
+		SET @MaxId = @MaxIdAgent
+	END
+
+	WHILE (@MinId <= @MaxId)
+	BEGIN
+		SET @LeadSourceCount = (
+				SELECT [LeadSource] + ' - ' + CAST([Count] AS VARCHAR)
+				FROM @LeadSourceCountDetails
+				WHERE Id = @MinId
+				)
+		SET @SaleAgentCount = (
+				SELECT [SaleAgent] + ' - ' + CAST([Count] AS VARCHAR)
+				FROM @SaleAgentCountDetails
+				WHERE Id = @MinId
+				)
+		SET @TotalClosedDeal = (
+				SELECT 'Total - ' + CAST([Total] AS VARCHAR)
+				FROM @ClosedLead
+				WHERE Id = @MinId
+				)
+		SET @TotalAffPow = (
+				SELECT 'Total - ' + CAST([Total] AS VARCHAR)
+				FROM @AffPow
+				WHERE Id = @MinId
+				)
+		SET @TotalAffImp = (
+				SELECT 'Total - ' + CAST([Total] AS VARCHAR)
+				FROM @AffImp
+				WHERE Id = @MinId
+				)
+		SET @TotalVelPow = (
+				SELECT 'Total - ' + CAST([Total] AS VARCHAR)
+				FROM @VelPow
+				WHERE Id = @MinId
+				)
+		SET @TotalVelImp = (
+				SELECT 'Total - ' + CAST([Total] AS VARCHAR)
+				FROM @VelImp
+				WHERE Id = @MinId
+				)
+
+		INSERT INTO @FinalReportData (
+			SaleAgent
+			,DateClosed
+			,AffinityPowering
+			,AffinityImplementation
+			,VelocityPowering
+			,VelocityImplementation
+			,LeadSource
+			)
+		SELECT @SaleAgentCount
+			,@TotalClosedDeal
+			,@TotalAffPow
+			,@TotalAffImp
+			,@TotalVelPow
+			,@TotalVelImp
+			,@LeadSourceCount
+
+		SET @MinId = @MinId + 1
+	END
+
+	SELECT '<center>' + ISNULL(CompanyName, '') + '</center>' AS [Company Name]
+		,'<center>' + ISNULL([SaleAgent], '') + '</center>' AS [Sale Agent]
+		,'<center>' + ISNULL(DateClosed, '') + '</center>' AS [Date Closed]
+		,'<center>' + ISNULL(AffinityPowering, '') + '</center>' AS [Affinity Powering]
+		,'<center>' + ISNULL(AffinityImplementation, '') + '</center>' AS [Affinity Implementation]
+		,'<center>' + ISNULL(VelocityPowering, '') + '</center>' AS [Velocity Powering]
+		,'<center>' + ISNULL(VelocityImplementation, '') + '</center>' AS [Velocity Implementation]
+		,'<center>' + ISNULL(LeadSource, '') + '</center>' AS [Lead Source]
+	FROM @FinalReportData
 END
 GO
 
 GRANT EXEC
-	ON [usp_Report_GetCustomerClosedDeals]
-	TO CRM
+	ON [dbo].usp_Report_GetCustomerClosedDeals
+	TO [crm]
