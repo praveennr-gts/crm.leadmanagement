@@ -24,6 +24,8 @@ BEGIN
 		,@IdAppUserContext INT
 		,@HasFullVelocitySubscription BIT = 0
 		,@HasBW_MasterAccount BIT = 0
+		,@BW_Monthly_IdPaymentType INT
+		,@BW_Annual_IdPaymentType INT
 
 	UPDATE p
 	SET p.InvoiceId = ISNULL(@InvoiceId, p.InvoiceId)
@@ -74,6 +76,17 @@ BEGIN
 				,11
 				)
 
+		SET @BW_Monthly_IdPaymentType = (
+				SELECT IdPaymentType
+				FROM Configuration_PaymentTypes
+				WHERE PaymentType = 'MonthlyBrokerWebsite'
+				)
+		SET @BW_Annual_IdPaymentType = (
+				SELECT IdPaymentType
+				FROM Configuration_PaymentTypes
+				WHERE PaymentType = 'AnnualBrokerWebsite'
+				)
+
 		UPDATE BrokerWebsite_TrialPeriod
 		SET IsPaymentCompleted = 1
 		WHERE IdAppuser = @IdAppUser
@@ -82,7 +95,10 @@ BEGIN
 				SELECT TOP 1 1
 				FROM Payments_Logs
 				WHERE IdAppUser = @IdAppUser
-					AND IdPaymentType IN(14,15)
+					AND IdPaymentType IN (
+						@BW_Monthly_IdPaymentType
+						,@BW_Annual_IdPaymentType
+						)
 					AND PaymentStatus = 'paid'
 					AND SubscriptionEndDate > GETDATE()
 				)
@@ -91,7 +107,7 @@ BEGIN
 		END
 
 		IF ISNULL(@IdRole, 0) <> 0
-			AND @HasBW_MasterAccount <> 1
+			AND @HasBW_MasterAccount = 1
 		BEGIN
 			SELECT @RoleName = RoleName
 			FROM Roles
@@ -240,7 +256,6 @@ BEGIN
 					,@IdAppUserContext = @IdAppUserContext
 					,@NotificationData = @IdListing
 			END
-
 		END
 
 		IF @IdPaymentType IN (
