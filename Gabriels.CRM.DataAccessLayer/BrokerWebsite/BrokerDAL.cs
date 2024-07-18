@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.DataAccessLayer.Base;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite;
@@ -78,16 +79,16 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 				IdAppUser = idAppUser
 			});
 
-		public async Task<int> SaveBrokerWebsiteTrialPeriod(int idWebsite)
-			=> await ExecuteAsync("usp_CRM_BrokerWebsite_SaveTrialPeriodByIdWebsite", new
+		public async Task<int> SaveBrokerWebsiteTrialPeriod(int idAppUser)
+			=> await ExecuteAsync("usp_CRM_BrokerWebsite_SaveTrialPeriodByIdAppUser", new
 			{
-				IdWebsite = idWebsite
+				IdAppUser = idAppUser
 			});
 
-		public async Task<TrialPeriodInfo> GetBrokerWebsiteTrialPeriod(int idWebsite)
+		public async Task<TrialPeriodInfo> GetBrokerWebsiteTrialPeriod(int idAppUser)
 			=> await QueryFirstOrDefaultAsync<TrialPeriodInfo>("usp_CRM_BrokerWebsite_GetTrialPeriod", new
 			{
-				IdWebsite = idWebsite
+				IdAppUser = idAppUser
 			});
 	}
 }

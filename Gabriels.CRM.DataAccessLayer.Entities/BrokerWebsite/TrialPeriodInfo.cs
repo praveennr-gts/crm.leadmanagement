@@ -4,7 +4,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite
 {
 	public class TrialPeriodInfo
 	{
-		public int IdWebsite { get; set; }
+		public int IdAppUser { get; set; }
 
 		public DateTime TrialStartDate { get; set; }
 		

@@ -23,8 +23,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
 
 		Task<int> DeleteAdminUserAsync(int idAccountGroup, int idAccount, int idAppUser);
 
-		Task<int> SaveBrokerWebsiteTrialPeriod(int idWebsite);
+		Task<int> SaveBrokerWebsiteTrialPeriod(int idAppUser);
 
-		Task<TrialPeriodInfo> GetBrokerWebsiteTrialPeriod(int idWebsite);
+		Task<TrialPeriodInfo> GetBrokerWebsiteTrialPeriod(int idAppUser);
 	}
 }

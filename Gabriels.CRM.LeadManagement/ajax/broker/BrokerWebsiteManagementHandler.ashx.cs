@@ -122,7 +122,7 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 						Status = true,
 						Data = new
 						{
-							result.IdWebsite,
+							result.IdAppUser,
 							result.TrialStartDate,
 							result.TrialEndDate,
 							result.IsClientInTrialPeriod,
