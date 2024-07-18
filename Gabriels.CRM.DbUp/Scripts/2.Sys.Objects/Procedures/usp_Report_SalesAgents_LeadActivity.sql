@@ -4,353 +4,567 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE	OR ALTER PROCEDURE [dbo].[usp_Report_SalesAgents_LeadActivity] --434,435,'',NULL
-	@IdAccountGroup INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_Report_SalesAgents_LeadActivity] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAppUserContext INT
-	,@IdAgent NVARCHARTVP READONLY
 	,@StartDate DATETIME
 	,@EndDate DATETIME
+	,@IdAgent NVARCHARTVP READONLY
+	,@LeadActivityType INT = NULL
 AS
 BEGIN
+	IF (
+			@StartDate IS NULL
+			OR @EndDate IS NULL
+			)
+	BEGIN
+		SELECT '<span style=''display: block;text-align:center''>Date interval must be added in order to see results</span>' Message
+
+		RETURN
+	END
+
 	DECLARE @AgentFlag BIT = 0
+		,@LoginIdAgent VARCHAR(300)
+
+	SELECT @LoginIdAgent = CASE 
+			WHEN RecordType = 3
+				THEN NULL
+			ELSE IdAgent
+			END
+	FROM AppUser_Contexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	IF EXISTS (
 			SELECT TOP 1 1
 			FROM @IdAgent
 			)
+	BEGIN
 		SET @AgentFlag = 1
+	END
 
-	--SET @StartDate = (SELECT CONVERT(VARCHAR(10),DATEADD(month, DATEDIFF(month, 0, GETDATE()), 0),121))
-	--SET @EndDate = (SELECT CONVERT(VARCHAR(10),DATEADD(d, -1, DATEADD(m, DATEDIFF(m, 0, GETDATE()) + 1, 0)),121)) 
-	CREATE TABLE #Finaltable (
-		[SalesAgent] VARCHAR(500)
-		,[Lead Type] VARCHAR(500)
-		,[Platform] VARCHAR(100)
-		,[Presentation Scheduled] VARCHAR(100)
-		,[Presentation Scheduled Date] DATE
-		,[Presentation Delivered] VARCHAR(100)
-		,[Presentation Delivered Date] DATE
-		,[Proposal Delivered] VARCHAR(100)
-		,[Proposal Delivered Date] DATE
-		,[Agreements Delivered] VARCHAR(100)
-		,[Agreements Delivered Date] DATE
+	DECLARE @ReportData AS TABLE (
+		IdLead INT
+		,CompanyName VARCHAR(500)
+		,AgentName VARCHAR(500)
+		,LastActive VARCHAR(200)
+		,[Call] INT
+		,LastCallDate VARCHAR(200)
+		,Email INT
+		,LastEmailDate VARCHAR(200)
+		,Presentation INT
+		,LastPresentationDate VARCHAR(200)
+		,ProposalDate VARCHAR(200)
+		,AgreementsDate VARCHAR(200)
+		,Updated INT
+		,LastUpdatedDate VARCHAR(200)
+		,TotalActivity INT
+		,TotalActivityLogged INT
 		)
 
-	CREATE TABLE #Activity (
-		ActivityType INT
-		,[Description] VARCHAR(50)
+	INSERT INTO @ReportData (
+		IdLead
+		,CompanyName
+		,AgentName
 		)
-
-	INSERT INTO #Activity
-	SELECT ActivityType
-		,[Description]
-	FROM ActivityType
-	WHERE [Description] LIKE '%Presentation Scheduled%'
-		OR [Description] LIKE '%Presentation Delivered%'
-		OR [Description] LIKE '%Proposal Delivered%'
-		OR [Description] LIKE '%Agreements Sent%'
-
-	SELECT *
-	INTO #TEMP
-	FROM (
-		SELECT C.FirstName + ' ' + C.LastName AS ClientName
-			,d.Name AS LeadType
-			,a.DateCreated
-			,e.[Description] AS ActivityType
-			,CASE 
-				WHEN b.LeadFlag = 'Xcelerate CRM'
-					THEN 'Xcelerate'
-				WHEN b.LeadFlag = 'Affinity Platform'
-					THEN 'Affinity'
-				ELSE 'Both'
-				END AS LeadFlag
-			,f.AgentNameFirst + ' ' + f.AgentNameLast AS AgentName
-			,C.IdAgent
-		FROM LeadActivity a WITH (NOLOCK)
-		INNER JOIN Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
-		INNER JOIN Contact C WITH (NOLOCK) ON b.IdContact = c.IdContact
-		LEFT JOIN LeadType d WITH (NOLOCK) ON b.IdLeadType = d.IdLeadType
-		INNER JOIN #Activity e ON a.ActivityType = e.ActivityType
-		LEFT JOIN Cache_Agent f WITH (NOLOCK) ON C.IdAgent = f.IdAgent
-		LEFT JOIN @IdAgent T ON T.Value = C.IdAgent
-		WHERE --e.ActivityType IN(100,115,200,401,410,411,412)
-			--e.ActivityType IN(100,105,418,419,420,115,410,411,412,200,421,422,401,402,403)
-			--AND ISNULL(b.leadflag,'')<>'' AND
-			C.Active = 1
-			AND C.IdAgent IN (
-				SELECT IdAgent
-				FROM TeamAgentAssociation
-				WHERE IdTeam = 1
-				)
-			AND (
-				@AgentFlag = 0
-				OR T.Value IS NOT NULL
-				)
-			AND CONVERT(VARCHAR(10), a.DateCreated, 121) >= CONVERT(VARCHAR(10), @StartDate, 121)
-			AND CONVERT(VARCHAR(10), a.DateCreated, 121) <= CONVERT(VARCHAR(10), @EndDate, 121)
-		) dd
-
-	CREATE TABLE #SalesAgent (
-		Id INT Identity
-		,IdAgent VARCHAR(50)
-		)
-
-	INSERT INTO #SalesAgent (IdAgent)
-	SELECT IdAgent
-	FROM TeamAgentAssociation TA
-	LEFT JOIN @IdAgent T ON T.Value = TA.IdAgent
-	WHERE IdTeam = 1
-		AND (
-			@AgentFlag = 0
-			OR T.Value IS NOT NULL
+	SELECT DISTINCT B.IdLead
+		,ISNULL(A.FirstName, '') + ' ' + ISNULL(A.LastName, '') AS ClientName
+		,ISNULL(D.FirstName, '') + ' ' + ISNULL(D.LastName, '') AS AgentName
+	FROM Contact A WITH (NOLOCK)
+	INNER JOIN Lead B WITH (NOLOCK) ON A.IdContact = B.IdContact
+	INNER JOIN ContactTypes C WITH (NOLOCK) ON A.IdContact = C.IdContact
+	LEFT JOIN vw_AppUser_AppUserContexts D ON A.IdAgent = D.IdAgent
+	WHERE CONVERT(VARCHAR, A.DateCreated, 101) >= @StartDate
+		AND CONVERT(VARCHAR, A.DateCreated, 101) <= @EndDate
+		AND A.IdAccountGroup = @IdAccountGroup
+		AND A.IdAccount = @IdAccount
+		AND A.Active = 1
+		AND C.IdContactType = 17
+		AND A.IdAgent IN (
+			SELECT IdAgent
+			FROM TeamAgentAssociation A
+			LEFT JOIN @IdAgent B ON A.IdAgent = B.[Value]
+			WHERE IdTeam = '1'
+				AND (
+					@AgentFlag = 0
+					OR B.[Value] IS NOT NULL
+					)
+				AND (ISNULL(@LoginIdAgent, A.IdAgent) = A.IdAgent)
 			)
 
-	CREATE TABLE #AgentClientdetails (
-		Id INT Identity
-		,ClientName VARCHAR(500)
-		,LeadType VARCHAR(100)
-		,DateCreated DATE
-		,ActivityType VARCHAR(300)
-		,LeadFlag VARCHAR(100)
-		,AgentName VARCHAR(500)
-		,IdAgent VARCHAR(50)
+	DECLARE @LeadActivities AS TABLE (
+		IdLead INT
+		,ActivityType INT
+		,IdLeadActivity INT
+		,DateCreated DATETIME
+		,Comments VARCHAR(MAX)
 		)
 
-	CREATE TABLE #TotalClient (
-		Id INT Identity
-		,Name VARCHAR(300)
+	INSERT INTO @LeadActivities (
+		IdLead
+		,ActivityType
+		,IdLeadActivity
+		,DateCreated
+		,Comments
+		)
+	SELECT A.IdLead
+		,B.ActivityType
+		,B.IdLeadActivity
+		,B.DateCreated
+		,B.Comments
+	FROM @ReportData A
+	INNER JOIN LeadActivity B WITH (NOLOCK) ON A.IdLead = B.IdLead
+	WHERE (
+			ISNULL(@LeadActivityType, '') = ''
+			OR (
+				ISNULL(@LeadActivityType, '') <> ''
+				AND B.ActivityType = @LeadActivityType
+				)
+			)
+
+	DECLARE @LastActivities AS TABLE (
+		IdLead INT
+		,IdLeadActivity INT
 		)
 
-	DECLARE @MinId INT
+	INSERT INTO @LastActivities (
+		IdLead
+		,IdLeadActivity
+		)
+	SELECT Idlead
+		,MAX(IdLeadActivity)
+	FROM @LeadActivities
+	GROUP BY IdLead
+
+	UPDATE A
+	SET A.LastActive = CAST(B.DateCreated AS VARCHAR)
+	FROM @ReportData A
+	INNER JOIN @LeadActivities B ON A.IdLead = B.IdLead
+	INNER JOIN @LastActivities C ON B.IdLeadActivity = c.IdLeadActivity
+
+	UPDATE A
+	SET A.ProposalDate = CAST(B.DateCreated AS VARCHAR)
+	FROM @ReportData A
+	INNER JOIN @LeadActivities B ON A.IdLead = B.IdLead
+	WHERE B.ActivityType = 3015
+
+	UPDATE A
+	SET A.AgreementsDate = CAST(B.DateCreated AS VARCHAR)
+	FROM @ReportData A
+	INNER JOIN @LeadActivities B ON A.IdLead = B.IdLead
+	WHERE B.ActivityType = 3019
+
+	DECLARE @TotalCall AS TABLE (
+		IdLead INT
+		,Total INT
+		)
+
+	INSERT INTO @TotalCall (
+		IdLead
+		,Total
+		)
+	SELECT IdLead
+		,COUNT(*) AS Total
+	FROM @LeadActivities
+	WHERE ActivityType = 3004
+	GROUP BY Idlead
+
+	DECLARE @TotalEmail AS TABLE (
+		IdLead INT
+		,Total INT
+		)
+
+	INSERT INTO @TotalEmail (
+		IdLead
+		,Total
+		)
+	SELECT IdLead
+		,COUNT(*) AS Total
+	FROM @LeadActivities
+	WHERE ActivityType = 3000
+	GROUP BY Idlead
+
+	DECLARE @TotalPresentation AS TABLE (
+		IdLead INT
+		,Total INT
+		)
+
+	INSERT INTO @TotalPresentation (
+		IdLead
+		,Total
+		)
+	SELECT IdLead
+		,COUNT(*) AS Total
+	FROM @LeadActivities
+	WHERE ActivityType = 3008
+	GROUP BY Idlead
+
+	DECLARE @TotalUpdated AS TABLE (
+		IdLead INT
+		,Total INT
+		)
+
+	INSERT INTO @TotalUpdated (
+		IdLead
+		,Total
+		)
+	SELECT IdLead
+		,COUNT(*) AS Total
+	FROM @LeadActivities
+	WHERE ActivityType = 1010
+	GROUP BY Idlead
+
+	DECLARE @TotalActivity AS TABLE (
+		IdLead INT
+		,Total INT
+		)
+
+	INSERT INTO @TotalActivity (
+		IdLead
+		,Total
+		)
+	SELECT IdLead
+		,COUNT(*) AS Total
+	FROM @LeadActivities
+	GROUP BY Idlead
+
+	DECLARE @TotalActivityLogged AS TABLE (
+		IdLead INT
+		,Total INT
+		)
+
+	INSERT INTO @TotalActivityLogged (
+		IdLead
+		,Total
+		)
+	SELECT IdLead
+		,COUNT(*) AS Total
+	FROM @LeadActivities
+	WHERE ActivityType NOT IN (
+			1
+			,30
+			,40
+			,1010
+			)
+	GROUP BY Idlead
+
+	UPDATE A
+	SET A.[Call] = B.Total
+	FROM @ReportData A
+	INNER JOIN @TotalCall B ON A.IdLead = B.IdLead
+
+	UPDATE A
+	SET A.[Email] = B.Total
+	FROM @ReportData A
+	INNER JOIN @TotalEmail B ON A.IdLead = B.IdLead
+
+	UPDATE A
+	SET A.[Presentation] = B.Total
+	FROM @ReportData A
+	INNER JOIN @TotalPresentation B ON A.IdLead = B.IdLead
+
+	UPDATE A
+	SET A.[Updated] = B.Total
+	FROM @ReportData A
+	INNER JOIN @TotalUpdated B ON A.IdLead = B.IdLead
+
+	UPDATE A
+	SET A.[TotalActivity] = B.Total
+	FROM @ReportData A
+	INNER JOIN @TotalActivity B ON A.IdLead = B.IdLead
+
+	UPDATE A
+	SET A.[TotalActivityLogged] = B.Total
+	FROM @ReportData A
+	INNER JOIN @TotalActivityLogged B ON A.IdLead = B.IdLead
+
+	DECLARE @LastEmailActivities AS TABLE (
+		IdLead INT
+		,IdLeadActivity INT
+		)
+
+	INSERT INTO @LastEmailActivities (
+		IdLead
+		,IdLeadActivity
+		)
+	SELECT Idlead
+		,MAX(IdLeadActivity)
+	FROM @LeadActivities
+	WHERE ActivityType = 3000
+	GROUP BY IdLead
+
+	DECLARE @LastCallActivities AS TABLE (
+		IdLead INT
+		,IdLeadActivity INT
+		)
+
+	INSERT INTO @LastCallActivities (
+		IdLead
+		,IdLeadActivity
+		)
+	SELECT Idlead
+		,MAX(IdLeadActivity)
+	FROM @LeadActivities
+	WHERE ActivityType = 3004
+	GROUP BY IdLead
+
+	DECLARE @LastPresentationActivities AS TABLE (
+		IdLead INT
+		,IdLeadActivity INT
+		)
+
+	INSERT INTO @LastPresentationActivities (
+		IdLead
+		,IdLeadActivity
+		)
+	SELECT Idlead
+		,MAX(IdLeadActivity)
+	FROM @LeadActivities
+	WHERE ActivityType = 3008
+	GROUP BY IdLead
+
+	DECLARE @LastUpdatedActivities AS TABLE (
+		IdLead INT
+		,IdLeadActivity INT
+		)
+
+	INSERT INTO @LastUpdatedActivities (
+		IdLead
+		,IdLeadActivity
+		)
+	SELECT Idlead
+		,MAX(IdLeadActivity)
+	FROM @LeadActivities
+	WHERE ActivityType IN (
+			1
+			,30
+			,40
+			,1010
+			)
+	GROUP BY IdLead
+
+	UPDATE A
+	SET A.LastEmailDate = CAST(B.DateCreated AS VARCHAR)
+	FROM @ReportData A
+	INNER JOIN @LeadActivities B ON A.IdLead = B.IdLead
+	INNER JOIN @LastEmailActivities C ON B.IdLeadActivity = c.IdLeadActivity
+
+	UPDATE A
+	SET A.LastCallDate = CAST(B.DateCreated AS VARCHAR)
+	FROM @ReportData A
+	INNER JOIN @LeadActivities B ON A.IdLead = B.IdLead
+	INNER JOIN @LastCallActivities C ON B.IdLeadActivity = c.IdLeadActivity
+
+	UPDATE A
+	SET A.LastPresentationDate = CAST(B.DateCreated AS VARCHAR)
+	FROM @ReportData A
+	INNER JOIN @LeadActivities B ON A.IdLead = B.IdLead
+	INNER JOIN @LastPresentationActivities C ON B.IdLeadActivity = c.IdLeadActivity
+
+	UPDATE A
+	SET A.LastUpdatedDate = CAST(B.DateCreated AS VARCHAR)
+	FROM @ReportData A
+	INNER JOIN @LeadActivities B ON A.IdLead = B.IdLead
+	INNER JOIN @LastUpdatedActivities C ON B.IdLeadActivity = c.IdLeadActivity
+
+	DECLARE @SalesAgents AS TABLE (
+		Id INT IDENTITY
+		,AgentName VARCHAR(300)
+		)
+
+	INSERT INTO @SalesAgents (AgentName)
+	SELECT DISTINCT AgentName
+	FROM @ReportData
+
+	DECLARE @FinalReportData AS TABLE (
+		CompanyName VARCHAR(500)
+		,LastActive VARCHAR(200)
+		,[Call] VARCHAR(200)
+		,Email VARCHAR(200)
+		,Presentation VARCHAR(200)
+		,Proposal VARCHAR(200)
+		,Agreements VARCHAR(200)
+		,Updated VARCHAR(100)
+		,TotalActivity VARCHAR(100)
+		)
+	DECLARE @MinId INT = 1
 		,@MaxId INT
-		,@ClientName VARCHAR(300)
-		,@PresentationScheduled DATE
-		,@PresentationDelivered DATE
-		,@ProposalDelivered DATE
-		,@Agreements DATE
-		,@Leadtype VARCHAR(100)
-		,@PresentationDelivered_Leadtype VARCHAR(100)
-		,@ProposalDelivered_Leadtype VARCHAR(100)
-		,@Agreements_Leadtype VARCHAR(100)
-		,@Platform VARCHAR(100)
-		,@PresentationDelivered_Platform VARCHAR(100)
-		,@ProposalDelivered_Platform VARCHAR(100)
-		,@Agreements_Platform VARCHAR(100)
-		,@SalesIdAgent VARCHAR(50)
-		,@AgentName VARCHAR(100)
+		,@SaleAgentName VARCHAR(300)
 
-	SET @MinId = 1
 	SET @MaxId = (
 			SELECT MAX(Id)
-			FROM #SalesAgent
+			FROM @SalesAgents
 			)
 
 	WHILE (@MinId <= @MaxId)
 	BEGIN
-		SET @SalesIdAgent = (
-				SELECT IdAgent
-				FROM #SalesAgent
+		SET @SaleAgentName = (
+				SELECT AgentName
+				FROM @SalesAgents
 				WHERE Id = @MinId
 				)
 
-		INSERT INTO #AgentClientdetails (
-			ClientName
-			,LeadType
-			,DateCreated
-			,ActivityType
-			,LeadFlag
-			,AgentName
-			,IdAgent
+		INSERT INTO @FinalReportData (CompanyName)
+		SELECT '<b>' + @SaleAgentName + '</b>'
+
+		DECLARE @FilterReportData AS TABLE (
+			IdNo INT IDENTITY
+			,IdLead INT
+			,CompanyName VARCHAR(500)
+			,AgentName VARCHAR(500)
+			,LastActive VARCHAR(200)
+			,[Call] VARCHAR(200)
+			,LastCallDate VARCHAR(200)
+			,Email VARCHAR(200)
+			,LastEmailDate VARCHAR(200)
+			,Presentation VARCHAR(200)
+			,LastPresentationDate VARCHAR(200)
+			,ProposalDate VARCHAR(200)
+			,AgreementsDate VARCHAR(200)
+			,Updated VARCHAR(200)
+			,LastUpdatedDate VARCHAR(200)
+			,TotalActivity VARCHAR(200)
+			,TotalActivityLogged VARCHAR(200)
 			)
-		SELECT ClientName
-			,LeadType
-			,DateCreated
-			,ActivityType
-			,LeadFlag
+
+		DELETE
+		FROM @FilterReportData
+
+		INSERT INTO @FilterReportData (
+			IdLead
+			,CompanyName
 			,AgentName
-			,IdAgent
-		FROM #TEMP
-		WHERE IdAgent = ISNULL(@SalesIdAgent, IdAgent)
-		ORDER BY ClientName
+			,LastActive
+			,[Call]
+			,LastCallDate
+			,Email
+			,LastEmailDate
+			,Presentation
+			,LastPresentationDate
+			,ProposalDate
+			,AgreementsDate
+			,Updated
+			,LastUpdatedDate
+			,TotalActivity
+			,TotalActivityLogged
+			)
+		SELECT IdLead
+			,CompanyName
+			,AgentName
+			,LastActive
+			,CAST([Call] AS VARCHAR)
+			,LastCallDate
+			,CAST(Email AS VARCHAR)
+			,LastEmailDate
+			,CAST(Presentation AS VARCHAR)
+			,LastPresentationDate
+			,ProposalDate
+			,AgreementsDate
+			,CAST(Updated AS VARCHAR)
+			,LastUpdatedDate
+			,CAST(TotalActivity AS VARCHAR)
+			,CAST(TotalActivityLogged AS VARCHAR)
+		FROM @ReportData
+		WHERE AgentName = @SaleAgentName
 
-		INSERT INTO #TotalClient (Name)
-		SELECT DISTINCT ClientName
-		FROM #AgentClientdetails
-		ORDER BY ClientName
+		DECLARE @MinIdNO INT = 1
+			,@MaxIdNO INT
 
-		SET @AgentName = (
-				SELECT TOP 1 AgentName
-				FROM #AgentClientdetails
+		SET @MaxIdNO = (
+				SELECT MAX(IdNo)
+				FROM @FilterReportData
 				)
 
-		IF (ISNULL(@AgentName, '') <> '')
+		WHILE (@MinIdNO <= @MaxIdNO)
 		BEGIN
-			INSERT INTO #Finaltable (SalesAgent)
-			SELECT '<div style="font-weight:bold;" > ' + @AgentName + ' </div>'
-		END
-
-		DECLARE @MinId1 INT
-			,@MaxId1 INT
-
-		SET @MinId1 = 1
-		SET @MaxId1 = (
-				SELECT MAX(Id)
-				FROM #TotalClient
+			INSERT INTO @FinalReportData (
+				CompanyName
+				,LastActive
+				,[Call]
+				,Email
+				,Presentation
+				,Proposal
+				,Agreements
+				,Updated
+				,TotalActivity
 				)
+			SELECT CompanyName
+				,''
+				,[Call]
+				,Email
+				,Presentation
+				,''
+				,''
+				,Updated
+				,TotalActivity
+			FROM @FilterReportData
+			WHERE IdNo = @MinIdNo
 
-		WHILE (@MinId1 <= @MaxId1)
-		BEGIN
-			SET @ClientName = (
-					SELECT Name
-					FROM #TotalClient
-					WHERE Id = @MinId1
-					)
-			SET @PresentationScheduled = (
-					SELECT MAX(DateCreated)
-					FROM #AgentClientdetails
-					WHERE ClientName = @ClientName
-						AND ActivityType LIKE '%Presentation Scheduled%'
-					)
-			SET @PresentationDelivered = (
-					SELECT MAX(DateCreated)
-					FROM #AgentClientdetails
-					WHERE ClientName = @ClientName
-						AND ActivityType LIKE '%Presentation Delivered%'
-						AND CONVERT(VARCHAR(10), DateCreated, 101) > @PresentationScheduled
-					)
-			SET @ProposalDelivered = (
-					SELECT MAX(DateCreated)
-					FROM #AgentClientdetails
-					WHERE ClientName = @ClientName
-						AND ActivityType LIKE '%Proposal Delivered%'
-						AND CONVERT(VARCHAR(10), DateCreated, 101) > @PresentationScheduled
-					)
-			SET @Agreements = (
-					SELECT MAX(DateCreated)
-					FROM #AgentClientdetails
-					WHERE ClientName = @ClientName
-						AND ActivityType LIKE '%Agreements Sent%'
-						AND CONVERT(VARCHAR(10), DateCreated, 101) > @PresentationScheduled
-					)
-			SET @Leadtype = (
-					SELECT TOP 1 LeadType
-					FROM #AgentClientdetails
-					WHERE ClientName = @ClientName
-						AND ISNULL(LeadType, '') <> ''
-					)
-			SET @Platform = (
-					SELECT TOP 1 LeadFlag
-					FROM #AgentClientdetails
-					WHERE ClientName = @ClientName
-						AND CONVERT(VARCHAR(10), DateCreated, 101) = @PresentationScheduled
-					)
-
-			IF (
-					ISNULL(@Leadtype, '') <> ''
-					AND ISNULL(@ClientName, '') <> ''
-					)
-			BEGIN
-				INSERT INTO #Finaltable (
-					[SalesAgent]
-					,[Lead Type]
-					,[Platform]
-					,[Presentation Scheduled]
-					,[Presentation Scheduled Date]
-					,[Presentation Delivered]
-					,[Presentation Delivered Date]
-					,[Proposal Delivered]
-					,[Proposal Delivered Date]
-					,[Agreements Delivered]
-					,[Agreements Delivered Date]
-					)
-				SELECT @ClientName
-					,@Leadtype
-					,@Platform
-					,CASE 
-						WHEN ISNULL(@PresentationScheduled, '') <> ''
-							THEN 'X'
-						ELSE ''
-						END
-					,@PresentationScheduled
-					,CASE 
-						WHEN ISNULL(@PresentationDelivered, '') <> ''
-							THEN 'X'
-						ELSE ''
-						END
-					,@PresentationDelivered
-					,CASE 
-						WHEN ISNULL(@ProposalDelivered, '') <> ''
-							THEN 'X'
-						ELSE ''
-						END
-					,@ProposalDelivered
-					,CASE 
-						WHEN ISNULL(@Agreements, '') <> ''
-							THEN 'X'
-						ELSE ''
-						END
-					,@Agreements
-			END
-
-			SET @MinId1 = @MinId1 + 1
-		END
-
-		TRUNCATE TABLE #AgentClientdetails
-
-		TRUNCATE TABLE #TotalClient
-
-		IF (ISNULL(@AgentName, '') <> '')
-			INSERT INTO #Finaltable (
-				[SalesAgent]
-				,[Lead Type]
-				,[Platform]
-				,[Presentation Scheduled]
-				,[Presentation Scheduled Date]
-				,[Presentation Delivered]
-				,[Presentation Delivered Date]
-				,[Proposal Delivered]
-				,[Proposal Delivered Date]
-				,[Agreements Delivered]
-				,[Agreements Delivered Date]
+			INSERT INTO @FinalReportData (
+				CompanyName
+				,LastActive
+				,[Call]
+				,Email
+				,Presentation
+				,Proposal
+				,Agreements
+				,Updated
+				,TotalActivity
 				)
 			SELECT ''
-				,''
-				,''
-				,''
-				,''
-				,''
-				,''
-				,''
-				,''
-				,''
-				,''
+				,LastActive
+				,LastCallDate
+				,LastEmailDate
+				,LastPresentationDate
+				,ProposalDate
+				,AgreementsDate
+				,Updated
+				,TotalActivityLogged
+			FROM @FilterReportData
+			WHERE IdNo = @MinIdNo
+
+			SET @MinIdNo = @MinIdNo + 1
+		END
+
+		INSERT INTO @FinalReportData (
+			CompanyName
+			,LastActive
+			,[Call]
+			,Email
+			,Presentation
+			,Proposal
+			,Agreements
+			,Updated
+			,TotalActivity
+			)
+		SELECT ''
+			,''
+			,''
+			,''
+			,''
+			,''
+			,''
+			,''
+			,''
 
 		SET @MinId = @MinId + 1
 	END
 
-	--UPDATE #Finaltable SET 
-	--	[Presentation Scheduled Date] = REPLACE([Presentation Scheduled Date],'1900-01-01',''),
-	--	[Presentation Delivered Date] = REPLACE([Presentation Delivered Date],'1900-01-01',''),
-	--	[Proposal Delivered Date] = REPLACE([Proposal Delivered Date],'1900-01-01',''),
-	--	[Agreements Delivered Date] = REPLACE([Agreements Delivered Date],'1900-01-01','')
-	SELECT ISNULL(('<div style="text-align: center" > ' + [SalesAgent] + ' </div>'), '') '   '
-		,ISNULL(('<div style="text-align: center" > ' + [Lead Type] + ' </div>'), '') [Lead Type]
-		,ISNULL(('<div style="text-align: center" > ' + [Platform] + ' </div>'), '') [Platform]
-		,ISNULL(('<div style="text-align: center" > ' + [Presentation Scheduled] + ' </div>'), '') [Presentation Scheduled]
-		,('<div style="text-align: center" > ' + REPLACE(REPLACE(CONVERT(VARCHAR(10), [Presentation Scheduled Date], 101), '1900-01-01', ''), '01/01/1900', '') + ' </div>') [Presentation Scheduled Date]
-		,-- [Presentation Scheduled Date],
-		--REPLACE(CONVERT(VARCHAR(10),('<div style="text-align: center" > '+ [Presentation Scheduled Date] +' </div>'),101),'1900-01-01','') [Presentation Scheduled Date],
-		ISNULL(('<div style="text-align: center" > ' + [Presentation Delivered] + ' </div>'), '') [Presentation Delivered]
-		,('<div style="text-align: center" > ' + REPLACE(REPLACE(CONVERT(VARCHAR(10), [Presentation Delivered Date], 101), '1900-01-01', ''), '01/01/1900', '') + ' </div>') [Presentation Delivered Date]
-		,ISNULL(('<div style="text-align: center" > ' + [Proposal Delivered] + ' </div>'), '') [Proposal Delivered]
-		,('<div style="text-align: center" > ' + REPLACE(REPLACE(CONVERT(VARCHAR(10), [Proposal Delivered Date], 101), '1900-01-01', ''), '01/01/1900', '') + ' </div>') [Proposal Delivered Date]
-		,ISNULL(('<div style="text-align: center" > ' + [Agreements Delivered] + ' </div>'), '') [Agreements Delivered]
-		,('<div style="text-align: center" > ' + REPLACE(REPLACE(CONVERT(VARCHAR(10), [Agreements Delivered Date], 101), '1900-01-01', ''), '01/01/1900', '') + ' </div>') [Agreements Delivered Date]
-	FROM #Finaltable
+	SELECT '<center>' + CompanyName + '</center>' AS [Company Name]
+		,'<center>' + LastActive + '</center>' AS [Last Active]
+		,'<center>' + [Call] + '</center>' AS [Call]
+		,'<center>' + Email + '</center>' AS Email
+		,'<center>' + Presentation + '</center>' AS [Presentation]
+		,'<center>' + Proposal + '</center>' AS [Proposal]
+		,'<center>' + Agreements + '</center>' AS [Agreements]
+		,'<center>' + Updated + '</center>' AS [Updated]
+		,'<center>' + TotalActivity + '</center>' AS [Total Activity]
+	FROM @FinalReportData
 END
 GO
 
 GRANT EXEC
-	ON usp_Report_SalesAgents_LeadActivity
-	TO CRM
+	ON [dbo].usp_Report_SalesAgents_LeadActivity
+	TO [crm]
