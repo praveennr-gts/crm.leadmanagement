@@ -1,5 +1,4 @@
-﻿using Gabriels.CRM.BusinessLayer.Entities.Account;
-using Gabriels.CRM.DataAccessLayer.Base;
+﻿using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite;
