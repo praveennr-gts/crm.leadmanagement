@@ -75,6 +75,7 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 				.ForMember(dst => dst.OfficeProfilePagePMD,
 					map => map.MapFrom(src => src.OfficeProfilePagePageMetaDescription));
 
+			CreateMap<TrialPeriodInfo, TrialPeriod>();
 		}
 	}
 }

@@ -119,16 +119,18 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 
 					return new ProcessActionResult
 					{
-						Status = true,
+						Status = result != null,
 						Data = new
 						{
-							result.IdAppUser,
-							result.TrialStartDate,
-							result.TrialEndDate,
-							result.IsClientInTrialPeriod,
-							result.IsPaymentCompleted
+							result?.IdAppUser,
+							result?.TrialStartDate,
+							result?.TrialEndDate,
+							result?.IsClientInTrialPeriod,
+							result?.IsPaymentCompleted
 						},
-						Message = string.Empty
+						Message = result != null
+							? string.Empty
+							: "There's no data regarding this agent's trial period."
 					};
 				}
 
