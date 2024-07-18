@@ -36,12 +36,14 @@ BEGIN
 			,TrialStartDate
 			,TrialEndDate
 			,IsPaymentCompleted
+			,DateCreated
 			)
 		SELECT @IdAppUser
 			,@IdWebsite
 			,GETDATE()
 			,DATEADD(DD, 14, GETDATE())
 			,0
+			,GETDATE()
 	END
 END
 GO
