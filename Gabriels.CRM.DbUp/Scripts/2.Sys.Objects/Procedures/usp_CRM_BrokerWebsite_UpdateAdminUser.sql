@@ -7,8 +7,8 @@ GO
 CREATE
 	OR
 
-ALTER PROCEDURE dbo.[usp_CRM_BrokerWebsite_UpdateAdminUser] @IdAppuser INT
-	,@IdAccountgroup INT
+ALTER PROCEDURE dbo.[usp_CRM_BrokerWebsite_UpdateAdminUser] @IdAppUser INT
+	,@IdAccountGroup INT
 	,@IdAccount INT
 	,@Email NVARCHAR(300) = NULL
 	,@Name NVARCHAR(300) = NULL
@@ -19,9 +19,9 @@ BEGIN
 	IF EXISTS (
 			SELECT TOP 1 1
 			FROM vw_AppUser_AppUserContexts
-			WHERE IdAccountGroup = @IdAccountgroup
+			WHERE IdAccountGroup = @IdAccountGroup
 				AND IdAccount = @IdAccount
-				AND IdAppuser = @IdAppuser
+				AND IdAppUser = @IdAppUser
 			)
 	BEGIN
 		UPDATE Appuser
@@ -32,11 +32,11 @@ BEGIN
 						THEN 'Y'
 					ELSE 'N'
 					END, Active)
-		WHERE IdAppuser = @IdAppuser
+		WHERE IdAppUser = @IdAppUser
 
 		UPDATE AppUser_ProfileInfo
 		SET ProfileImageUrl = ISNULL(@ProfileImageUrl, ProfileImageUrl)
-		WHERE IdAppuser = @IdAppuser
+		WHERE IdAppUser = @IdAppUser
 	END
 END
 GO

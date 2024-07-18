@@ -7,7 +7,7 @@ GO
 CREATE
 	OR
 
-ALTER PROCEDURE dbo.[usp_CRM_BrokerWebsite_GetAdminUser] @IdAccountgroup INT
+ALTER PROCEDURE dbo.[usp_CRM_BrokerWebsite_GetAdminUser] @IdAccountGroup INT
 	,@IdAccount INT
 AS
 BEGIN
@@ -23,7 +23,7 @@ BEGIN
 	FROM vw_AppUser_AppUserContexts a WITH (NOLOCK)
 	LEFT JOIN AppUser_ProfileInfo b WITH (NOLOCK)
 	ON a.IdAppuser = b.IdAppUser
-	WHERE IdAccountGroup = @IdAccountgroup
+	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 END
 GO

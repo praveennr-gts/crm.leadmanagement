@@ -7,7 +7,7 @@ GO
 CREATE
 	OR
 
-ALTER PROCEDURE dbo.[usp_CRM_BrokerWebsite_AddAdminUser] @IdAccountgroup INT
+ALTER PROCEDURE dbo.[usp_CRM_BrokerWebsite_AddAdminUser] @IdAccountGroup INT
 	,@IdAccount INT
 	,@Name NVARCHAR(300)
 	,@Email NVARCHAR(300)
@@ -24,7 +24,7 @@ BEGIN
 	SET @AccountHierarchy = (
 			SELECT AccountHierarchy
 			FROM Cache_ParentAccounts
-			WHERE IdAccountgroup = @IdAccountgroup
+			WHERE IdAccountGroup = @IdAccountGroup
 				AND IdAccount = @IdAccount
 			)
 	SET @BW_Roles = (
@@ -35,7 +35,7 @@ BEGIN
 	SET @IdWebsite = (
 			SELECT IdWebsite
 			FROM Cache_ParentAccounts
-			WHERE IdAccountGroup = @IdAccountgroup
+			WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = @IdAccount
 			)
 
@@ -43,7 +43,7 @@ BEGIN
 			SELECT TOP 1 1
 			FROM vw_AppUser_AppUserContexts
 			WHERE Email = @Email
-				AND IdAccountGroup = @IdAccountgroup
+				AND IdAccountGroup = @IdAccountGroup
 				AND IdAccount = @IdAccount
 			)
 	BEGIN
@@ -74,7 +74,7 @@ BEGIN
 
 		INSERT INTO AppUser_Contexts (
 			IdAppuser
-			,IdAccountgroup
+			,IdAccountGroup
 			,IdAccount
 			,IdAgent
 			,Name
@@ -84,7 +84,7 @@ BEGIN
 			,RecordType
 			)
 		SELECT @IdAppuser
-			,@IdAccountgroup
+			,@IdAccountGroup
 			,@IdAccount
 			,CAST(@IdAccount AS VARCHAR) + '-admin'
 			,'BW Admin'

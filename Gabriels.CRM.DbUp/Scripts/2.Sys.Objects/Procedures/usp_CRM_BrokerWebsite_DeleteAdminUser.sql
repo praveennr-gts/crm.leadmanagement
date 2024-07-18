@@ -7,42 +7,42 @@ GO
 CREATE
 	OR
 
-ALTER PROCEDURE [dbo].[usp_CRM_BrokerWebsite_DeleteAdminUser] @IdAppuser INT
-	,@IdAccountgroup INT
+ALTER PROCEDURE [dbo].[usp_CRM_BrokerWebsite_DeleteAdminUser] @IdAppUser INT
+	,@IdAccountGroup INT
 	,@IdAccount INT
 AS
 BEGIN
-	DECLARE @IdAppuserContext INT
+	DECLARE @IdAppUserContext INT
 
-	SET @IdAppuserContext = (
-			SELECT IdAppuserContext
+	SET @IdAppUserContext = (
+			SELECT IdAppUserContext
 			FROM AppUser_Contexts
-			WHERE IdAppuser = @IdAppuser
+			WHERE IdAppUser = @IdAppUser
 			)
 
 	IF EXISTS (
 			SELECT TOP 1 1
 			FROM vw_AppUser_AppUserContexts
-			WHERE IdAccountGroup = @IdAccountgroup
+			WHERE IdAccountGroup = @IdAccountGroup
 				AND IdAccount = @IdAccount
-				AND IdAppuser = @IdAppuser
+				AND IdAppUser = @IdAppUser
 			)
 	BEGIN
 		DELETE
 		FROM AppUser_ProfileInfo
-		WHERE IdAppUser = @IdAppuser
+		WHERE IdAppUser = @IdAppUser
 
 		DELETE
 		FROM AppUser_Context_Roles
-		WHERE IdAppUserContext = @IdAppuserContext
+		WHERE IdAppUserContext = @IdAppUserContext
 
 		DELETE
 		FROM AppUser_Contexts
-		WHERE IdAppUser = @IdAppuser
+		WHERE IdAppUser = @IdAppUser
 
 		DELETE
 		FROM AppUser
-		WHERE IdAppUser = @IdAppuser
+		WHERE IdAppUser = @IdAppUser
 	END
 END
 GO
