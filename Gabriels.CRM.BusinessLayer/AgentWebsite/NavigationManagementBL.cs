@@ -3,10 +3,12 @@ using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Serialization;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Press = Gabriels.CRM.BusinessLayer.Entities.AgentWebsite.Press;
@@ -103,6 +105,38 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return await _navigationManagementDAL.SaveNavigationAsync(idAppUser, currentPages) > 0;
 		}
 
+		/// <summary>
+		/// Try and get the navigation data from Velocity
+		/// If not possible, get it from Affinity and save it to our DB
+		/// </summary>
+		/// <param name="adminApiUrl"></param>
+		/// <param name="appUser"></param>
+		/// <returns></returns>
+		public async Task<bool> TryGetAndSaveNavigationAsync(string adminApiUrl, ApplicationUser appUser)
+		{
+			try
+			{
+				// get latest navigation from Velocity DB
+				var velocityNavigationData = await _navigationManagementDAL.GetNavigationAsync(appUser.IdAppUser);
+				if (!string.IsNullOrWhiteSpace(velocityNavigationData))
+				{
+					return true;
+				}
+
+				// try and get default Navigation Data links from Admin API
+				var result = new JSSerializer().Serialize(
+					await GetCorrectDefaultNavigationDataLinksFromAffinityAsync(adminApiUrl, appUser));
+				await SaveNavigationAsync(appUser.IdAppUser, result);
+				return true;
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException(
+					"Agent Website -- Page Manager -- Error saving default navigation data, on Affinity sync. ", ex));
+			}
+
+			return false;
+		}
 
 		public async Task<IEnumerable<Testimonial>> GetTestimonialsAsync(int idAppUser, int? testimonialId)
 		{
