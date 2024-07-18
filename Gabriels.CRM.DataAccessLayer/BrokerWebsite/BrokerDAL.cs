@@ -17,80 +17,66 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 		}
 
 		public async Task<BrokerDomainInfo> GetDomainNameAsync(int idAppUser)
-		{
-			return await QueryFirstOrDefaultAsync<BrokerDomainInfo>("usp_CRM_BrokerWebsite_GetDomain", new
+			=> await QueryFirstOrDefaultAsync<BrokerDomainInfo>("usp_CRM_BrokerWebsite_GetDomain", new
 			{
 				IdAppUser = idAppUser
 			});
-		}
 
-		public async Task<int> SetDomainNameAsync(int idAppUser, string domainName, 
+		public async Task<int> SetDomainNameAsync(int idAppUser, string domainName,
 			string sslCertificateFileName, string sslCertificateFilePath)
-		{
-			return await ExecuteAsync("usp_CRM_BrokerWebsite_SaveDomain", new
+			=> await ExecuteAsync("usp_CRM_BrokerWebsite_SaveDomain", new
 			{
 				IdAppUser = idAppUser,
 				DomainName = domainName,
 				SSLCertificateFileName = sslCertificateFileName,
 				SSLCertificateFilePath = sslCertificateFilePath
 			});
-		}
 
 		public async Task<bool> GetBrokerWebsiteDomainStatusCheckAsync(int idAppUser)
-		{
-			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_BrokerWebsite_GetDomainStatusCheck", new
+			=> await QueryFirstOrDefaultAsync<bool>("usp_CRM_BrokerWebsite_GetDomainStatusCheck", new
 			{
 				IdAppUser = idAppUser
 			});
-		}
 
 		public async Task<IEnumerable<AdminUserInfo>> GetAdminUsersAsync(int idAccountGroup, int idAccount)
-		{
-			return await QueryAsync<AdminUserInfo>("usp_BrokerWebsite_GetAdminUser", new
+			=> await QueryAsync<AdminUserInfo>("usp_CRM_BrokerWebsite_GetAdminUser", new
 			{
-				IdAccountgroup = idAccountGroup,
+				IdAccountGroup = idAccountGroup,
 				IdAccount = idAccount
 			});
-		}
 
-		public async Task<int> AddAdminUserAsync(int idAccountGroup, int idAccount, 
+		public async Task<int> AddAdminUserAsync(int idAccountGroup, int idAccount,
 			string name, string email, string profileImageUrl, bool active)
-		{
-			return await ExecuteAsync("usp_BrokerWebsite_AddAdminUser", new
+			=> await ExecuteAsync("usp_CRM_BrokerWebsite_AddAdminUser", new
 			{
-				IdAccountgroup = idAccountGroup,
+				IdAccountGroup = idAccountGroup,
 				IdAccount = idAccount,
 				Name = name,
 				Email = email,
 				ProfileImageUrl = profileImageUrl,
 				Active = active
 			});
-		}
 
-		public async Task<int> UpdateAdminUserAsync(int idAccountGroup, int idAccount, int idAppUser, 
+		public async Task<int> UpdateAdminUserAsync(int idAccountGroup, int idAccount, int idAppUser,
 			string name, string email, string profileImageUrl, bool active)
-		{
-			return await ExecuteAsync("usp_BrokerWebsite_UpdateAdminUser", new
+			=> await ExecuteAsync("usp_CRM_BrokerWebsite_UpdateAdminUser", new
 			{
-				IdAccountgroup = idAccountGroup,
+				IdAccountGroup = idAccountGroup,
 				IdAccount = idAccount,
-				IdAppuser = idAppUser,
+				IdAppUser = idAppUser,
 				Name = name,
 				Email = email,
 				ProfileImageUrl = profileImageUrl,
 				Active = active
 			});
-		}
 
 		public async Task<int> DeleteAdminUserAsync(int idAccountGroup, int idAccount, int idAppUser)
-		{
-			return await ExecuteAsync("usp_BrokerWebsite_DeleteAdminUser", new
+			=> await ExecuteAsync("usp_CRM_BrokerWebsite_DeleteAdminUser", new
 			{
-				IdAccountgroup = idAccountGroup,
+				IdAccountGroup = idAccountGroup,
 				IdAccount = idAccount,
-				IdAppuser = idAppUser
+				IdAppUser = idAppUser
 			});
-		}
 
 		public async Task<int> SaveBrokerWebsiteTrialPeriod(int idWebsite)
 			=> await ExecuteAsync("usp_CRM_BrokerWebsite_SaveTrialPeriodByIdWebsite", new
