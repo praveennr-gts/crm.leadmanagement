@@ -452,7 +452,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var subscriptionId = ActionParameters.GetString("subscriptionId");
 					var addCustomDomain = ActionParameters.GetIntOrNull("domainType") == (int)DomainType.CustomDomain;
 					var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false;
-					var promocode = ActionParameters.GetString("promocode");
 
 					try
 					{
@@ -518,7 +517,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						// domainType is custom domain or addSSLCertificate is true.
 						if (addCustomDomain || addSSLCertificate)
 						{
-							await StripePaymentsBL.CreateStripeSubscription(currentUser, null, addCustomDomain, addSSLCertificate, paymentLog.IdListing, null, promocode);
+							await StripePaymentsBL.CreateStripeSubscription(currentUser, null, addCustomDomain, addSSLCertificate, paymentLog.IdListing, null, null);
 						}
 
 						return new ProcessActionResult
