@@ -238,7 +238,7 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
                 await AddPaymentLogEntryAsync(currentUser.IdAppUser, (int)prodBrokerWebsiteMLS, null, subscription.Id);
             }
 
-            if (subscription.Status == "active")
+            if (paymentBehavior == null && subscription.Status == "active")
             {
                 await UpdatePaymentLogEntryAsync(subscription.LatestInvoice?.PaymentIntent?.Invoice?.Id,
                     subscription.LatestInvoice?.PaymentIntent?.Invoice?.Status, subscription.Id, "paid",
