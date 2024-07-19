@@ -167,7 +167,8 @@ namespace LeadManagement.ajax
 				case SendForgotPasswordNotification:
 				{
 					var email = ActionParameters.GetString("email").Trim().ToLower();
-					var requestHostUrl = HttpContext.Current.Request.Url.Host;
+					var useVelocityURL = ActionParameters.GetBoolOrNull("usevelocityurl") ?? false;
+					var requestHostUrl = useVelocityURL ? "" : HttpContext.Current.Request.Url.Host;
 					var wasNotificationSend = await AccountBL.SendForgotPasswordNotificationAsync(
 						requestHostUrl, email);
 

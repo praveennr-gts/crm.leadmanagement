@@ -6,6 +6,7 @@ using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -156,10 +157,29 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
+		public async Task<CustomPageInfo> SaveCustomPageWithResponseAsync(int idAppUser, 
+			CustomPageInfo customPageInfo, bool isAgent = true)
+		{
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsiteContent_SaveCustomPageWithResponse"
+				: "usp_CRM_BrokerWebsiteContent_SaveCustomPageWithResponse";
+			return await QueryFirstOrDefaultAsync<CustomPageInfo>(storedProcedure, new
+			{
+				IdAppUser = idAppUser,
+				customPageInfo.Id,
+				customPageInfo.Title,
+				customPageInfo.Text,
+				customPageInfo.Enabled,
+				LastUpdated = customPageInfo.LastUpdated ?? DateTime.Now,
+				customPageInfo.PreviewUrl,
+				customPageInfo.Uuid,
+			});
+		}
+
 		public async Task<int> SaveCustomPageAsync(int idAppUser, CustomPageInfo customPageInfo, bool isAgent = true)
 			=> customPageInfo == null
 				? -1
-				: await SaveAllCustomPagesAsync(idAppUser, new List<CustomPageInfo> { customPageInfo });
+				: await SaveAllCustomPagesAsync(idAppUser, new List<CustomPageInfo> { customPageInfo }, isAgent);
 
 		public async Task<int> SaveAllCustomPagesAsync(
 			int idAppUser, List<CustomPageInfo> customPagesInfo, bool isAgent = true)

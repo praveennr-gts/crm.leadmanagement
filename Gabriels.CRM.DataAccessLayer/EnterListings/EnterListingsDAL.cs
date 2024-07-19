@@ -13,6 +13,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Threading.Tasks;
+using pw = Gabriels.CRM.DataAccessLayer.Entities.PropertyWebsite;
 
 namespace Gabriels.CRM.DataAccessLayer.EnterListings
 {
@@ -48,8 +49,8 @@ namespace Gabriels.CRM.DataAccessLayer.EnterListings
 		public async Task<IEnumerable<LanguageInfo>> GetLanguagesAsync()
 			=> await QueryAsync<LanguageInfo>("usp_Configuration_GetEL_Languages");
 
-		public async Task<int> SaveEnterListingAsync(EnterListingInfo enterListingInfo, int idAppuserContext)
-			=> await ExecuteAsync("usp_CRM_SaveEnterListings", new
+		public async Task<pw.ListingInfo> SaveEnterListingAsync(EnterListingInfo enterListingInfo, int idAppuserContext)
+			=> await QueryFirstOrDefaultAsync<pw.ListingInfo>("usp_CRM_SaveEnterListings", new
 			{
 				IdAppuserContext = idAppuserContext,
 				enterListingInfo.IdAccount,
@@ -197,5 +198,12 @@ namespace Gabriels.CRM.DataAccessLayer.EnterListings
 				{
 					IdAppUserContext = idAppUserContext
 				});
+
+		public async Task<IEnumerable<pw.ListingInfo>> GetEnterListingsForPWMAsync(int idAppUserContext, string searchTerm)
+			=> await QueryAsync<pw.ListingInfo>("usp_CRM_GetManualActiveEnterlistingsByIdAppuserContext", new
+			{
+				IdAppUserContext = idAppUserContext,
+				SearchTerm = searchTerm
+			});
 	}
 }

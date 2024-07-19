@@ -62,8 +62,11 @@ BEGIN
 
 IF @IdAccount=0
 SET @IdAccount=1
-
-
+	
+	DECLARE @IsPropertyWebsiteAvailable BIT
+	
+	DECLARE @Results table (Results NVARCHAR(300))
+	INSERT INTO @Results
 	--- Specification
 	EXEC [usp_CRM_SaveSpecification_EnterListings] @IdAccountGroup = @IdAccountGroup
 	,@IdAccount = @IdAccount
@@ -117,10 +120,32 @@ SET @IdAccount=1
 	,@AddrStateAbbr = @AddrStateAbbr
 
 	EXEC usp_CRM_EnterListing_SaveUserRecentlyEnteredLocation
-@IdAppUserContext =@IdAppUserContext,
-@AddrCountry =@AddrCountry,
-@AddrCity =@AddrCity,
-@AddrState =@AddrState
+		@IdAppUserContext =@IdAppUserContext,
+		@AddrCountry =@AddrCountry,
+		@AddrCity =@AddrCity,
+		@AddrState =@AddrState
+		
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM @Results a
+			INNER JOIN Listing_PropertyWebsite b WITH (NOLOCK) ON a.Results = REPLACE(b.IdListing, '-offline', '')
+			WHERE b.ProcessStatus = 1
+				AND b.DateExpired > GETDATE()
+			)
+	BEGIN
+		SET @IsPropertyWebsiteAvailable = 1
+	END
+	ELSE
+	BEGIN
+		SET @IsPropertyWebsiteAvailable = 0
+	END		
+
+	SELECT Results AS [IdListing], 
+			@Address AS [Address], 
+			@AddrDisplay AS [AddrDisplay],
+			CASE WHEN (@IdListingStatus IN(1,4)) THEN 1 ELSE 0 END AS [ListingType], 
+			@IsPropertyWebsiteAvailable AS [IsPropertyWebsiteAvailable] 			
+	FROM @Results 
 
 END
 GO

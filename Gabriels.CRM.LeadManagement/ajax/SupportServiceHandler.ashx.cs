@@ -30,6 +30,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string ConfirmService = "confirmService";
 
 		private const string AddComment = "addComment";
+		private const string DeleteComment = "deleteComment";
+		private const string DeleteAttachment = "deleteAttachment";
 		private const string GetSupportMembers = "getSupportMembers";
 
 		private const string GetRoundRobinUsers = "getRoundRobinUsers";
@@ -331,6 +333,53 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					// the new request is to respond with the comment's id
 					var response = await SupportServiceBL.AddTicketCommentAsync(currentIdAppUser, idTicket, comment,
 						attachedName, attachedUrl, idComment);
+
+					return new ProcessActionResult
+					{
+						Status = response > 0,
+						Data = new { CommentId = response },
+						Message = response > 0
+							? string.Empty
+							: "Your comment was not added successfully! Please try again or contact support."
+					};
+				}
+
+				/* Current logged in user id is stored at DB level as AppUserId. */
+				case DeleteComment:
+				{
+					/* ID of product type. */
+					var idTicket = ActionParameters.GetInt("IdTicket");
+
+					/* ID of the comment. */
+					var idComment = ActionParameters.GetInt("IdComment");
+
+					// the new request is to respond with the comment's id
+					var response = await SupportServiceBL.DeleteCommentAsync(currentIdAppUser, idTicket, idComment);
+
+					return new ProcessActionResult
+					{
+						Status = response > 0,
+						Data = new { CommentId = response },
+						Message = response > 0
+							? string.Empty
+							: "Your comment was not deleted successfully! Please try again or contact support."
+					};
+				}
+
+				/* Current logged in user id is stored at DB level as AppUserId. */
+				case DeleteAttachment:
+				{
+					/* ID of product type. */
+					var idTicket = ActionParameters.GetInt("IdTicket");
+
+					/* ID of the comment. */
+					var idComment = ActionParameters.GetInt("IdComment");
+
+					/* Url of attached file (if any). */
+					var attachedUrl = ActionParameters.GetString("AttachedUrl");
+					
+					// the new request is to respond with the comment's id
+					var response = await SupportServiceBL.DeleteAttachmentAsync(currentIdAppUser, idTicket, idComment, attachedUrl);
 
 					return new ProcessActionResult
 					{
