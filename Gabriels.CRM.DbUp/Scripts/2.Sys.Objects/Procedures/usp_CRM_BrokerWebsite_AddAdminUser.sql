@@ -1,0 +1,127 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE
+	OR
+
+ALTER PROCEDURE dbo.[usp_CRM_BrokerWebsite_AddAdminUser] @IdAccountGroup INT
+	,@IdAccount INT
+	,@Name NVARCHAR(300)
+	,@Email NVARCHAR(300)
+	,@Active BIT
+	,@ProfileImageUrl NVARCHAR(300)
+AS
+BEGIN
+	DECLARE @IdAppuser INT
+		,@IdAppuserContext INT
+		,@AccountHierarchy NVARCHAR(300)
+		,@BW_Roles INT
+		,@IdWebsite INT
+
+	SET @AccountHierarchy = (
+			SELECT AccountHierarchy
+			FROM Cache_ParentAccounts
+			WHERE IdAccountGroup = @IdAccountGroup
+				AND IdAccount = @IdAccount
+			)
+	SET @BW_Roles = (
+			SELECT IdRole
+			FROM Roles
+			WHERE RoleName = 'BW Admin'
+			)
+	SET @IdWebsite = (
+			SELECT IdWebsite
+			FROM Cache_ParentAccounts
+			WHERE IdAccountGroup = @IdAccountGroup
+			AND IdAccount = @IdAccount
+			)
+
+	IF NOT EXISTS (
+			SELECT TOP 1 1
+			FROM vw_AppUser_AppUserContexts
+			WHERE Email = @Email
+				AND IdAccountGroup = @IdAccountGroup
+				AND IdAccount = @IdAccount
+			)
+	BEGIN
+		INSERT INTO Appuser (
+			Email
+			,Firstname
+			,Lastname
+			,Password
+			,DAtecreated
+			,AuthenticationToken
+			,Active
+			,Leadroutingenabled
+			,IdnotificationPreference
+			,DAteupdated
+			)
+		SELECT @Email
+			,@Name
+			,''
+			,LOWER(CONVERT(VARCHAR(500), HASHBYTES('MD5', 'GTS@123'), 2))
+			,GETDATE()
+			,NEWID()
+			,CASE WHEN (@Active = 1) THEN 'Y' ELSE 'N' END
+			,'Y'
+			,1
+			,GETDATE()
+
+		SET @IdAppuser = SCOPE_IDENTITY()
+
+		INSERT INTO AppUser_Contexts (
+			IdAppuser
+			,IdAccountGroup
+			,IdAccount
+			,IdAgent
+			,Name
+			,IsDefault
+			,IsActive
+			,AccountHierarchy
+			,RecordType
+			)
+		SELECT @IdAppuser
+			,@IdAccountGroup
+			,@IdAccount
+			,CAST(@IdAccount AS VARCHAR) + '-admin'
+			,'BW Admin'
+			,1
+			,1
+			,@AccountHierarchy
+			,3
+
+		SET @IdAppuserContext = SCOPE_IDENTITY()
+
+		INSERT INTO AppUser_Context_Roles (
+			IdAppuserContext
+			,IdRole
+			)
+		SELECT @IdAppuserContext
+			,@BW_Roles
+
+		INSERT INTO AppUser_ProfileInfo (
+			IdAppUser
+			,ProfileImageUrl
+			,ProfileRoundelImageUrl
+			)
+		SELECT @IdAppuser
+			,@ProfileImageUrl
+			,''
+
+		INSERT INTO BrokerWebsite_AdminUsers(
+			IdWebsite
+			,IdAppuser
+			)
+		SELECT @IdWebsite
+			,@IdAppuser
+
+	END
+END
+GO
+
+GRANT EXEC
+	ON [dbo].usp_CRM_BrokerWebsite_AddAdminUser
+	TO [crm]

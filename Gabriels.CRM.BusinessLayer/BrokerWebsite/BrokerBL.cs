@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 {
-    public class BrokerBL : BaseBL, IBrokerBL
+	public class BrokerBL : BaseBL, IBrokerBL
     {
         private readonly IBrokerDAL _brokerDAL;
         private readonly IApplicationUserProvider _applicationUserProvider;
@@ -59,5 +59,18 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
             var user = _applicationUserProvider.GetApplicationUser();
             return await _brokerDAL.DeleteAdminUserAsync(user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount, idAppuser) > 0;
         }
-    }
+
+        public async Task<bool> SaveBrokerWebsiteTrialPeriod()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _brokerDAL.SaveBrokerWebsiteTrialPeriod(user.IdAppUser) > 0;
+		}
+
+        public async Task<TrialPeriod> GetBrokerWebsiteTrialPeriod()
+        {
+	        var user = _applicationUserProvider.GetApplicationUser();
+	        var result = await _brokerDAL.GetBrokerWebsiteTrialPeriod(user.IdAppUser);
+	        return Mapper.Map<TrialPeriod>(result);
+        }
+	}
 }

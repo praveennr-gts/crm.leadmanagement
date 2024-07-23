@@ -1,6 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.BrokerWebsite;
 using Gabriels.CRM.LeadManagement;
-using LeadManagement.ajax;
 using System;
 using System.Threading.Tasks;
 using System.Web.SessionState;

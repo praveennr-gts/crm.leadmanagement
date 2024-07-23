@@ -23,6 +23,9 @@ BEGIN
 		,@IdPaymentType INT
 		,@IdAppUserContext INT
 		,@HasFullVelocitySubscription BIT = 0
+		,@HasBW_MasterAccount BIT = 0
+		,@BW_Monthly_IdPaymentType INT
+		,@BW_Annual_IdPaymentType INT
 
 	UPDATE p
 	SET p.InvoiceId = ISNULL(@InvoiceId, p.InvoiceId)
@@ -72,6 +75,56 @@ BEGIN
 				,10
 				,11
 				)
+
+		SET @BW_Monthly_IdPaymentType = (
+				SELECT IdPaymentType
+				FROM Configuration_PaymentTypes
+				WHERE PaymentType = 'MonthlyBrokerWebsite'
+				)
+		SET @BW_Annual_IdPaymentType = (
+				SELECT IdPaymentType
+				FROM Configuration_PaymentTypes
+				WHERE PaymentType = 'AnnualBrokerWebsite'
+				)
+
+		UPDATE BrokerWebsite_TrialPeriod
+		SET IsPaymentCompleted = 1
+		WHERE IdAppuser = @IdAppUser
+
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM Payments_Logs
+				WHERE IdAppUser = @IdAppUser
+					AND IdPaymentType IN (
+						@BW_Monthly_IdPaymentType
+						,@BW_Annual_IdPaymentType
+						)
+					AND PaymentStatus = 'paid'
+					AND SubscriptionEndDate > GETDATE()
+				)
+		BEGIN
+			SET @HasBW_MasterAccount = 1
+		END
+
+		IF ISNULL(@IdRole, 0) <> 0
+			AND @HasBW_MasterAccount = 1
+		BEGIN
+			SELECT @RoleName = RoleName
+			FROM Roles
+			WHERE IdRole = @IdRole
+
+			UPDATE AppUser_Contexts
+			SET Name = @RoleName
+			WHERE IdAppUser = @IdAppUser
+				AND IsDefault = 1
+
+			UPDATE a
+			SET a.IdRole = @IdRole
+			FROM AppUser_Context_Roles a
+			INNER JOIN AppUser_Contexts b ON a.IdAppUserContext = b.IdAppUserContext
+			WHERE b.IdAppUser = @IdAppUser
+				AND b.IsDefault = 1
+		END
 
 		IF EXISTS (
 				SELECT TOP 1 1
@@ -203,7 +256,6 @@ BEGIN
 					,@IdAppUserContext = @IdAppUserContext
 					,@NotificationData = @IdListing
 			END
-
 		END
 
 		IF @IdPaymentType IN (

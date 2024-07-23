@@ -4,20 +4,27 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
 {
-    public interface IBrokerDAL
-    {
-        Task<BrokerDomainInfo> GetDomainNameAsync(int idAppUser);
+	public interface IBrokerDAL
+	{
+		Task<BrokerDomainInfo> GetDomainNameAsync(int idAppUser);
 
-        Task<int> SetDomainNameAsync(int idAppUser, string domainName, string sslCertificateFileName, string sslCertificateFilePath);
+		Task<int> SetDomainNameAsync(int idAppUser, string domainName,
+			string sslCertificateFileName, string sslCertificateFilePath);
 
-        Task<bool> GetBrokerWebsiteDomainStatusCheckAsync(int idAppUser);
+		Task<bool> GetBrokerWebsiteDomainStatusCheckAsync(int idAppUser);
 
-        Task<IEnumerable<AdminUserInfo>> GetAdminUsersAsync(int idAccountGroup, int idAccount);
+		Task<IEnumerable<AdminUserInfo>> GetAdminUsersAsync(int idAccountGroup, int idAccount);
 
-        Task<int> AddAdminUserAsync(int idAccountGroup, int idAccount, string name, string email, string profileImageUrl, bool active);
+		Task<int> AddAdminUserAsync(int idAccountGroup, int idAccount,
+			string name, string email, string profileImageUrl, bool active);
 
-        Task<int> UpdateAdminUserAsync(int idAccountGroup, int idAccount, int idAppUser, string name, string email, string profileImageUrl, bool active);
+		Task<int> UpdateAdminUserAsync(int idAccountGroup, int idAccount, int idAppUser,
+			string name, string email, string profileImageUrl, bool active);
 
-        Task<int> DeleteAdminUserAsync(int idAccountGroup, int idAccount, int idAppUser);
-    }
+		Task<int> DeleteAdminUserAsync(int idAccountGroup, int idAccount, int idAppUser);
+
+		Task<int> SaveBrokerWebsiteTrialPeriod(int idAppUser);
+
+		Task<TrialPeriodInfo> GetBrokerWebsiteTrialPeriod(int idAppUser);
+	}
 }
