@@ -4,127 +4,289 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetActiveClients]
-	@IdAccountGroup INT,
-	@IdAccount INT,
-	@IdAppUserContext INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_Report_GetActiveClients] @IdAccountGroup INT
+	,@IdAccount INT
+	,@IdAppUserContext INT
+	,@StartDate DATETIME
+	,@EndDate DATETIME
+	,@IdAgent NVARCHARTVP READONLY
+	,@CustomerIdContactStatus IntTVP ReadOnly
 AS
 BEGIN
+	IF (
+			@StartDate IS NULL
+			OR @EndDate IS NULL
+			)
+	BEGIN
+		SELECT '<span style=''display: block;text-align:center''>Date interval must be added in order to see results</span>' Message
 
-	--------------------------------------------------------------------------------------
-	-- Get Full List of Active Customers
-	--------------------------------------------------------------------------------------
+		RETURN
+	END
 
-	SELECT
-		IdContact				= b.IdContact,
-		Name					= b.FirstName+' '+b.LastName,
-		IdWebsite				= NULLIF(d.IdWebsite,0),
-		WebsiteURL				= e.WebsiteURL,
-		DateCreated				= CONVERT(VARCHAR(10),c.DateCreated,101),
-		CSM						= LTRIM(RTRIM(ISNULL(g.AgentNameFirst,'') + ISNULL(' ' + g.AgentNameLast, '')))
-	INTO #ActiveCustomers
-	FROM dbo.Lead a WITH (NOLOCK)
-		INNER JOIN dbo.Contact b WITH (NOLOCK)
-			ON a.IdContact = b.IdContact
-		LEFT JOIN dbo.GTS_CustomerLaunch c WITH (NOLOCK)
-			ON a.IdLead = c.IdLead
-				AND c.IdLaunchStatus = 1000					--Launched
-		LEFT JOIN GTS_CustomerInfo d WITH (NOLOCK)
-			ON a.IdLead = d.IdLead
-		LEFT JOIN dbo.vw_CMS_WebsiteURLsPerId e WITH (NOLOCK)
-			ON ISNULL(NULLIF(d.IdWebsite,0),-1) = e.IdWebsite
-				AND e.IsDefault = 1
-		LEFT JOIN dbo.GTS_CustomerInfo f WITH (NOLOCK)
-			ON a.IdLead = f.IdLead
-		LEFT JOIN dbo.Cache_Agent g WITH (NOLOCK)
-			ON f.IdAgent_CSM = g.IdAgent
-				AND b.IdAccountGroup = g.IdAccountGroup
-				AND b.IdAccount = g.IdAccount
-	WHERE b.IdContactStatus = 1000								--Active Customer
+	DECLARE @AgentFlag BIT = 0
+		,@IdWebsite INT = 0
+		,@LoginIdAgent VARCHAR(300)
 
+	SELECT @LoginIdAgent = CASE 
+			WHEN RecordType = 3
+				THEN NULL
+			ELSE IdAgent
+			END
+	FROM AppUser_Contexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
-	--------------------------------------------------------------------------------------
-	-- Get Full Child Contact List, Ordered by IdContact
-	--------------------------------------------------------------------------------------
+	SELECT @IdWebsite = IdWebsite
+	FROM Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
 
-	SELECT
-		IdParentContact	= a.IdParentContact,
-		IdContact		= a.IdContact,
-		Name			= a.FirstName+' '+a.LastName,
-		Email			= a.Email,
-		Phone			= a.Phone,
-		OrderNo			= ROW_NUMBER() OVER (PARTITION BY a.IdParentContact ORDER BY a.IdContact)
-	INTO #ChildContacts
-	FROM dbo.Contact a WITH (NOLOCK)
-	WHERE EXISTS (SELECT 1 FROM #ActiveCustomers WHERE IdContact = a.IdParentContact)
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM @IdAgent
+			)
+	BEGIN
+		SET @AgentFlag = 1
+	END
 
+	DECLARE @ReportRecords AS TABLE (
+		IdLead INT
+		,IdContact INT
+		,CustomerName VARCHAR(500)
+		,[Status] VARCHAR(200)
+		,DateActive VARCHAR(200)
+		,Tags VARCHAR(MAX)
+		,CSMAgent VARCHAR(200)
+		)
 
-	--------------------------------------------------------------------------------------
-	-- Parse Website URL From Contact Extra Info
-	--------------------------------------------------------------------------------------
+	INSERT INTO @ReportRecords (
+		IdLead
+		,IdContact
+		,CustomerName
+		,[Status]
+		,CSMAgent
+		)
+	SELECT DISTINCT B.IdLead
+		,A.IdContact
+		,ISNULL(A.FirstName, '') + ' ' + ISNULL(A.LastName, '')
+		,C.[Name]
+		,ISNULL(D.FirstName, '') + ' ' + ISNULL(D.LastName, '')
+	FROM CONTACT A WITH (NOLOCK)
+	INNER JOIN LEAD B WITH (NOLOCK) ON A.IdContact = B.IdContact
+	INNER JOIN ContactTypes E WITH (NOLOCK) ON A.IdContact = E.IdContact
+		AND E.IdContactType = 12
+	LEFT JOIN Configuration_ContactStatus C WITH (NOLOCK) ON A.IdContactStatus = C.IdContactStatus
+		AND C.IdWebsite = @IdWebsite
+	LEFT JOIN vw_AppUser_AppUserContexts D WITH (NOLOCK) ON A.IdAgent = D.IdAgent
+		AND A.IdAccountGroup = D.IdAccountGroup
+	LEFT JOIN @IdAgent T ON A.IdAgent = T.Value
+	WHERE CONVERT(VARCHAR, A.DateCreated, 101) >= @StartDate
+		AND CONVERT(VARCHAR, A.DateCreated, 101) <= @EndDate
+		AND A.IdAccountGroup = @IdAccountGroup
+		AND A.IdAccount = @IdAccount
+		AND A.Active = 1
+		AND A.IdAgent = ISNULL(@LoginIdAgent, A.IdAgent)
+		AND A.IdContactStatus IN (
+			1000
+			,1200
+			,1800
+			)
+		AND (
+			@AgentFlag = 0
+			OR T.Value IS NOT NULL
+			)
+		AND (
+			NOT EXISTS (
+				SELECT TOP 1 1
+				FROM @CustomerIdContactStatus
+				)
+			OR A.IdContactStatus IN (
+				SELECT Value
+				FROM @CustomerIdContactStatus
+				)
+			)
 
-	SELECT
-		IdContact		= a.IdContact,
-		TokenName		= CASE WHEN b.Value LIKE '%"URL"%' THEN 'URL' ELSE 'WEBADDRESS' END,
-		TokenValue		= REPLACE(REPLACE(c.Value,'"othervalue":',''),'"','')
-	INTO #ParsedURLs
-	FROM dbo.Contact a WITH (NOLOCK)
-		CROSS APPLY dbo.Split(REPLACE(REPLACE(a.ExtraInfo,'[{',''),'}]',''),'},{') b
-		CROSS APPLY dbo.Split(b.Value,',') c
-	WHERE EXISTS (SELECT 1 FROM #ActiveCustomers WHERE IdContact = a.IdContact)
-		AND (b.Value LIKE '%"URL"%'
-				OR b.Value LIKE '%"WEBADDRESS"%')		--ExtraInfo field contacts a URL token
-		AND c.Value LIKE '%"othervalue"%'
-		AND c.Value <> '"othervalue":""'				--URL not empty string
-	ORDER BY a.IdContact, b.ID
+	DECLARE @ActivityDetails AS TABLE (
+		IdLead INT
+		,IdLeadActivity INT
+		)
 
+	INSERT INTO @ActivityDetails (
+		IdLead
+		,IdLeadActivity
+		)
+	SELECT A.IdLead
+		,MIN(B.IdLeadActivity)
+	FROM @ReportRecords A
+	INNER JOIN LeadActivity B WITH (NOLOCK) ON A.IdLead = B.IdLead
+	WHERE B.ActivityType = 40
+		AND B.Comments IN (
+			'Active'
+			,'Lost'
+			,'Implementation'
+			,'Legal'
+			,'Early Termination'
+			,'Localization'
+			)
+	GROUP BY A.IdLead
 
-	--------------------------------------------------------------------------------------
-	-- Create Final Report
-	--------------------------------------------------------------------------------------
+	UPDATE A
+	SET A.DateActive = CAST(C.DateCreated AS VARCHAR)
+	FROM @ReportRecords A
+	INNER JOIN @ActivityDetails B ON A.IdLead = B.IdLead
+	INNER JOIN LeadActivity C WITH (NOLOCK) ON B.IdleadActivity = C.IdleadActivity
 
-	SELECT
-		[Client Name]			= a.Name,
-		[Site ID]				= a.IdWebsite,
-		[Site URL]				= COALESCE(a.WebsiteURL,c.TokenValue,d.TokenValue),
-		[Launch Date]			= a.DateCreated,
-		[Primary POC Name]		= b.Name,
-		[Primary POC Email]		= b.Email,
-		[Primary POC Phone]		= b.Phone,
-		[CSM]					= CSM
-	INTO #Report
-	FROM #ActiveCustomers a
-		LEFT JOIN #ChildContacts b
-			ON a.IdContact = b.IdParentContact
-				AND b.OrderNO = 1
-		LEFT JOIN #ParsedURLs c
-			ON a.IdContact = c.IdContact
-				AND c.TokenName = 'URL'
-		LEFT JOIN #ParsedURLs d
-			ON a.IdContact = d.IdContact
-				AND d.TokenName = 'WEBADDRESS'
+	DECLARE @TagDetails AS TABLE (
+		IdContact INT
+		,Tags VARCHAR(MAX)
+		)
 
+	INSERT INTO @TagDetails (
+		IdContact
+		,Tags
+		)
+	SELECT A.IdContact
+		,Stuff((
+				SELECT ', ' + C.Name
+				FROM ContactTag B WITH (NOLOCK)
+				INNER JOIN Configuration_Tags C WITH (NOLOCK) ON B.IdTag = C.IdTag
+				WHERE A.IdContact = B.IdContact
+					AND C.Name IN (
+						'Affinity'
+						,'Affinity Custom'
+						,'Affinity Pro'
+						,'Velocity Custom'
+						,'Velocity Pro'
+						)
+				FOR XML PATH('')
+				), 1, 1, '') AS Tags
+	FROM @ReportRecords A
+	WHERE A.STATUS IN (
+			'Active'
+			,'Implementation'
+			)
 
-	--------------------------------------------------------------------------------------
-	-- Return Final Report
-	--------------------------------------------------------------------------------------
+	INSERT INTO @TagDetails (
+		IdContact
+		,Tags
+		)
+	SELECT A.IdContact
+		,Stuff((
+				SELECT ', ' + C.Name
+				FROM ContactTag B WITH (NOLOCK)
+				INNER JOIN Configuration_Tags C WITH (NOLOCK) ON B.IdTag = C.IdTag
+				WHERE A.IdContact = B.IdContact
+					AND C.Name IN (
+						'GTS Customer'
+						,'Non-GTS Customer'
+						)
+				FOR XML PATH('')
+				), 1, 1, '') AS Tags
+	FROM @ReportRecords A
+	WHERE A.STATUS = 'Localization'
 
-	SELECT
-		[Client Name],					--Client Name
-		[Site ID],						--IdWebsite
-		[Site URL],						--Website URL
-		[Launch Date],					--Website Launch Date
-		[Primary POC Name],				--First Child Contact Name
-		[Primary POC Email],			--First Child Contact Email
-		[Primary POC Phone],			--First Child Contact Phone
-		[CSM]							--IdAgent CSM
-	FROM #Report
-	ORDER BY [Client Name]
+	UPDATE A
+	SET A.Tags = B.Tags
+	FROM @ReportRecords A
+	INNER JOIN @TagDetails B ON A.IdContact = B.IdContact
 
+	INSERT INTO @ReportRecords (
+		IdLead
+		,IdContact
+		,CustomerName
+		,[Status]
+		,DateActive
+		,Tags
+		,CSMAgent
+		)
+	SELECT ''
+		,''
+		,''
+		,''
+		,''
+		,''
+		,''
 
-END 
+	DECLARE @StatusCountDetails AS TABLE (
+		Id INT Identity
+		,[Status] VARCHAR(200)
+		,[Count] INT
+		)
+
+	INSERT INTO @StatusCountDetails (
+		[Status]
+		,[Count]
+		)
+	SELECT [Status]
+		,COUNT([status])
+	FROM @ReportRecords
+	WHERE ISNULL([Status], '') <> ''
+	GROUP BY [Status]
+
+	DECLARE @CSMCountDetails AS TABLE (
+		Id INT Identity
+		,[CSMAgent] VARCHAR(200)
+		,[Count] INT
+		)
+
+	INSERT INTO @CSMCountDetails (
+		[CSMAgent]
+		,[Count]
+		)
+	SELECT CASE 
+			WHEN ISNULL([CSMAgent], '') = ''
+				THEN 'No Agent'
+			ELSE [CSMAgent]
+			END
+		,COUNT([CSMAgent])
+	FROM @ReportRecords
+	WHERE ISNULL([Status],'') <> ''
+	GROUP BY CSMAgent
+
+	DECLARE @MinId INT = 1
+		,@MaxId INT
+		,@StatusCount VARCHAR(300)
+		,@StatusCSMCount VARCHAR(300)
+
+	SET @MaxId = (
+			SELECT MAX(Id)
+			FROM @CSMCountDetails
+			)
+
+	WHILE (@MinId <= @MaxId)
+	BEGIN
+		SET @StatusCount = (
+				SELECT [Status] + ' - ' + CAST([Count] AS VARCHAR)
+				FROM @StatusCountDetails
+				WHERE Id = @MinId
+				)
+		SET @StatusCSMCount = (
+				SELECT [CSMAgent] + ' - ' + CAST([Count] AS VARCHAR)
+				FROM @CSMCountDetails
+				WHERE Id = @MinId
+				)
+
+		INSERT INTO @ReportRecords (
+			STATUS
+			,CSMAgent
+			)
+		SELECT @StatusCount
+			,@StatusCSMCount
+
+		SET @MinId = @MinId + 1
+	END
+
+	SELECT '<center>' + ISNULL(CustomerName, '') + '</center>' AS [Company Name]
+		,'<center>' + ISNULL([Status], '') + '</center>' AS [Status]
+		,'<center>' + ISNULL(DateActive, '') + '</center>' AS [Active Date]
+		,'<center>' + ISNULL(Tags, '') + '</center>' AS [Tags]
+		,'<center>' + ISNULL(CSMAgent, '') + '</center>' AS [CSM Agent]
+	FROM @ReportRecords
+END
 GO
 
-GRANT EXEC 
-	ON [dbo].[usp_Report_GetActiveClients]
+GRANT EXEC
+	ON [dbo].usp_Report_GetActiveClients
 	TO [crm]
