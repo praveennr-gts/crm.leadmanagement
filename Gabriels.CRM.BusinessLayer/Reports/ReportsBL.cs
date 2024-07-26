@@ -15,19 +15,26 @@ namespace Gabriels.CRM.BusinessLayer.Reports
 		private readonly IReportsDAL _reportsDAL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
 
-		// TODO: This should be moved here from ReportsHandler.ashx.cs
 		private static readonly Dictionary<string, Type> MultiSelectParameters = new Dictionary<string, Type>
 		{
-			{ "IdAgent", typeof(StringValue)},
-			{ "IdContactStatus",  typeof(IntValue)},
-			{ "IdContactType",  typeof(IntValue)},
-			{ "IdLeadType", typeof(IntValue)}
+			{"IdAgent", typeof(StringValue)},
+			{"IdContactStatus", typeof(IntValue)},
+			{"IdContactType", typeof(IntValue)},
+			{"IdLeadType", typeof(IntValue)},
+			{"IdDealType", typeof(IntValue)},
+			{"CustomerIdContactStatus", typeof(IntValue)},
+			{"LeadIdContactStatus", typeof(IntValue)}
 		};
 
 		public ReportsBL(IReportsDAL reportsDAL, IApplicationUserProvider applicationUserProvider)
 		{
 			_reportsDAL = reportsDAL;
 			_applicationUserProvider = applicationUserProvider;
+		}
+
+		public Dictionary<string, Type> GetMultiSelectParameters()
+		{
+			return MultiSelectParameters;
 		}
 
 		public async Task<IEnumerable<ReportConfig>> GetReportsAsync()
