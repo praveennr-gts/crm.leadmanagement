@@ -35,16 +35,6 @@ namespace LeadManagement.ajax
 		private const string ToCsv = "ToCSV";
 		private const string LogTemplateEvent = "LogTemplateEvent";
 
-		private static readonly Dictionary<string, Type> MultiSelectParameters = new Dictionary<string, Type>
-		{
-			{"IdAgent", typeof(StringValue)},
-			{"IdContactStatus", typeof(IntValue)},
-			{"IdContactType", typeof(IntValue)},
-			{"IdLeadType", typeof(IntValue)},
-			{"IdDealType", typeof(IntValue)},
-			{"CustomerIdContactStatus", typeof(IntValue)}
-		};
-
 		public ITemplateEventBL TemplateEventBL { get; set; }
 		public IReportsBL ReportsBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -316,6 +306,7 @@ namespace LeadManagement.ajax
 			{
 				try
 				{
+					var MultiSelectParameters = ReportsBL.GetMultiSelectParameters();
 					SqlParameter sqlParameter;
 					if (!MultiSelectParameters.ContainsKey(parameter))
 					{

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Reports;
@@ -18,5 +19,7 @@ namespace Gabriels.CRM.BusinessLayer.Reports
 		ReportData RunReport(string procedureName, List<SqlParameter> sqlParameterList);
 
 		Task<bool> RunReportActionAsync(string idObject, string action);
+
+		Dictionary<string, Type> GetMultiSelectParameters();
 	}
 }
