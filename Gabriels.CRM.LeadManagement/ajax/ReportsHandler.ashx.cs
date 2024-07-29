@@ -41,7 +41,8 @@ namespace LeadManagement.ajax
 			{"IdContactStatus", typeof(IntValue)},
 			{"IdContactType", typeof(IntValue)},
 			{"IdLeadType", typeof(IntValue)},
-			{"IdDealType", typeof(IntValue)}
+			{"IdDealType", typeof(IntValue)},
+			{"CustomerIdContactStatus", typeof(IntValue)}
 		};
 
 		public ITemplateEventBL TemplateEventBL { get; set; }

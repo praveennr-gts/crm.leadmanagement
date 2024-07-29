@@ -14,9 +14,11 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		Task<IEnumerable<ServiceArea>> GetServiceAreasAsync(int idAppUser);
 
 
-		Task<string> GetNavigationAsync(string adminApiUrl, ApplicationUser idAppUser);
+		Task<string> GetNavigationAsync(string adminApiUrl, ApplicationUser appUser);
 
 		Task<bool> SaveNavigationAsync(int idAppUser, string currentPages);
+
+		Task<bool> TryGetAndSaveNavigationAsync(string adminAPIUrl, ApplicationUser appUser);
 
 
 		Task<IEnumerable<Testimonial>> GetTestimonialsAsync(int idAppUser, int? testimonialId);

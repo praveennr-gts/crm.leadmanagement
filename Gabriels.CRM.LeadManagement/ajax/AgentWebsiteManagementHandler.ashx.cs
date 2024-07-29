@@ -21,6 +21,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 		public IAgentWebsiteManagementBL AgentWebsiteManagementBL { get; set; }
 
+		public INavigationManagementBL NavigationManagementBL { get; set; }
+
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
 			var currentUser = ApplicationUserProvider.GetApplicationUser();
@@ -65,6 +67,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case PublishButtonWasPushed:
 				{
+					await NavigationManagementBL.TryGetAndSaveNavigationAsync(LeadManagementHelper.AdminAPIUrl, currentUser);
 					var response = await AgentWebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity(currentUser.IdAppUser,
 						!currentUser.IsBroker);
 

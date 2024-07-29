@@ -64,11 +64,11 @@ namespace Gabriels.CRM.BusinessLayer.Lead
 			return await _leadStatsDAL.UpdateLaunchStatusAsync(idLead, idLaunchStatus, date) > 0;
 		}
 
-		public async Task<IEnumerable<LatestLeadMessage>> GetLatestLeadMessageAsync(int timeUnit, int recordCount, string orderBy, bool orderAscending)
+		public async Task<IEnumerable<LatestLeadMessage>> GetLatestLeadMessageAsync(int timeUnit, int recordCount, string orderBy, bool orderAscending, bool dataFromLog)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			var latestLeadMessageInfoResults =
-				await _leadStatsDAL.GetLatestLeadMessageAsync(user.CurrentContext.IdAppUserContext, recordCount, timeUnit, orderBy, orderAscending);
+				await _leadStatsDAL.GetLatestLeadMessageAsync(user.CurrentContext.IdAppUserContext, recordCount, timeUnit, orderBy, orderAscending, dataFromLog);
 
 			var results = Mapper.Map<IEnumerable<LatestLeadMessage>>(latestLeadMessageInfoResults).ToList();
 
