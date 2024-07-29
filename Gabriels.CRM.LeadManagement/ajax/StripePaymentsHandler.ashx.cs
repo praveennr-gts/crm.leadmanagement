@@ -5,6 +5,7 @@ using Gabriels.CRM.BusinessLayer.StripePayments;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using LeadManagement.ajax;
 using Stripe;
 using Stripe.Checkout;
@@ -303,7 +304,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 					try
 					{
-						var subscriptionCreateResponse = await StripePaymentsBL.CreateStripeSubscription(currentUser, subscriptionPlanType, addCustomDomain, addSSLCertificate, null, "default_incomplete", promocode);
+						var subscriptionCreateResponse = await StripePaymentsBL.CreateStripeSubscription(currentUser, subscriptionPlanType, addCustomDomain, addSSLCertificate, null, "default_incomplete", promocode, ProductType.AgentWebsite);
 						if(subscriptionCreateResponse.Status)
 						{
 							return new ProcessActionResult
@@ -347,7 +348,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					try
 					{
 						var subscriptionCreateResponse = await StripePaymentsBL.CreateStripeSubscription(currentUser, (int)SubscriptionPlanType.Monthly, 
-							false, false, null, "default_incomplete", promocode, true);
+							false, false, null, "default_incomplete", promocode, ProductType.BrokerWebsite);
 						if(subscriptionCreateResponse.Status)
 						{
 							return new ProcessActionResult
@@ -394,7 +395,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 					try
 					{
-						var subscriptionCreateResponse = await StripePaymentsBL.CreateStripeSubscription(currentUser, subscriptionPlanType, addCustomDomain, addSSLCertificate, idListing, "default_incomplete", promocode);
+						var subscriptionCreateResponse = await StripePaymentsBL.CreateStripeSubscription(currentUser, subscriptionPlanType, addCustomDomain, addSSLCertificate, idListing, "default_incomplete", promocode, ProductType.PropertyWebsite);
 						if(subscriptionCreateResponse.Status)
 						{
 							return new ProcessActionResult
@@ -563,7 +564,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						// domainType is custom domain or addSSLCertificate is true.
 						if (addCustomDomain || addSSLCertificate)
 						{
-							await StripePaymentsBL.CreateStripeSubscription(currentUser, null, addCustomDomain, addSSLCertificate, paymentLog.IdListing, null, promocode);
+							await StripePaymentsBL.CreateStripeSubscription(currentUser, null, addCustomDomain, addSSLCertificate, paymentLog.IdListing, null, promocode, 
+								!string.IsNullOrWhiteSpace(paymentLog.IdListing) ? ProductType.PropertyWebsite : ProductType.AgentWebsite);
 						}
 
 						return new ProcessActionResult

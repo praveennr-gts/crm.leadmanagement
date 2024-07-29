@@ -1,4 +1,4 @@
-﻿namespace Gabriels.CRM.Common.Entities.Enums
+﻿namespace Gabriels.CRM.BusinessLayer.Entities.Enums
 {
 	public enum PaymentType
 	{

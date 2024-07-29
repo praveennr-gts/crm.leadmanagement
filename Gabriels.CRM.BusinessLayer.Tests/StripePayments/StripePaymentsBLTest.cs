@@ -4,7 +4,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.StripePayments;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
-using Gabriels.CRM.Common.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.DataAccessLayer.Entities.StripePayments;
 using Gabriels.CRM.DataAccessLayerContracts.StripePayments;
 using Moq;

@@ -4,6 +4,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.StripePayments;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.DataAccessLayerContracts.StripePayments;
 using Stripe;
 using Stripe.Checkout;
@@ -97,7 +98,7 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
         }
 
         public async Task<SubscriptionCreateResponse> CreateStripeSubscription(ApplicationUser currentUser, int? subscriptionPlanType, 
-            bool addCustomDomain, bool addSSLCertificate, string idListing, string paymentBehavior, string promocode, bool isBrokerWebsite = false)
+            bool addCustomDomain, bool addSSLCertificate, string idListing, string paymentBehavior, string promocode, ProductType productType)
         {
             string promocodeId = null; 
             if (!string.IsNullOrWhiteSpace(promocode))
@@ -114,7 +115,8 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             }
             
             // if idListing is not IsNullOrWhiteSpace, it's a property website, else agent website
-            var isPropertyWebsite = !string.IsNullOrWhiteSpace(idListing);
+            var isPropertyWebsite = productType == ProductType.PropertyWebsite;
+            var isBrokerWebsite = productType == ProductType.BrokerWebsite;
             var prodCustomDom = isPropertyWebsite ? PaymentType.PropertyWebsiteCustomDomain : PaymentType.AgentWebsiteCustomDomain;
             var prodSSLCert = isPropertyWebsite ? PaymentType.PropertyWebsiteSSLCertificate : PaymentType.AgentWebsiteSSLCertificate;
 
