@@ -1,4 +1,4 @@
-﻿namespace Gabriels.CRM.Common.Entities.Enums
+﻿namespace Gabriels.CRM.BusinessLayer.Entities.Enums
 {
 	public enum PaymentType
 	{
@@ -12,5 +12,8 @@
         AnnualAgentWebsite = 9,
         PropertyWebsiteCustomDomain = 10,
         AgentWebsiteSSLCertificate = 11,
+        MonthlyBrokerWebsite = 12,
+        BrokerWebsiteAgent = 13,
+        BrokerWebsiteMLS = 14,
     }
 }
