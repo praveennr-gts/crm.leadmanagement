@@ -7,7 +7,7 @@ GO
 CREATE
 	OR
 
-ALTER PROCEDURE [dbo].[usp_CRM_BrokerWebsite_GetWebsiteLeads] @IdAppUserContext INT
+ALTER PROCEDURE [dbo].[usp_CRM_GetLatestLeadMessageByLog] @IdAppUserContext INT
 	,@RecordCount INT = 10
 	,@TimeUnit INT = 0
 	,@OrderBy NVARCHAR(64) = NULL
@@ -73,6 +73,8 @@ BEGIN
 		,ContactEmail VARCHAR(300)
 		,ContactPhone VARCHAR(300)
 		,AgentName VARCHAR(300)
+		,IdRecord VARCHAR(1000)
+		,RecordType INT
 		)
 
 	INSERT INTO @RecentInquiriesResults (
@@ -83,6 +85,8 @@ BEGIN
 		,ContactEmail
 		,ContactPhone
 		,AgentName
+		,IdRecord
+		,RecordType
 		)
 	SELECT TOP (@RecordCount) A.Name
 		,A.Message
@@ -97,6 +101,8 @@ BEGIN
 		,A.Email
 		,A.Phone
 		,ISNULL(B.AgentNameFirst, '') + ' ' + ISNULL(B.AgentNameLast, '')
+		,A.IdRecord
+		,A.RecordType
 	FROM dbo.BrokerWebsite_WebsiteLeads A WITH (NOLOCK)
 	LEFT JOIN Cache_Agent B WITH (NOLOCK) ON A.ClientIdWebsite = B.IdWebsite
 		AND A.ContactIdAgent = B.IdAgent
@@ -123,6 +129,8 @@ BEGIN
 				THEN AgentName
 			ELSE 'Admin'
 			END AS AgentName
+		,IdRecord
+		,RecordType
 	FROM @RecentInquiriesResults
 	ORDER BY CASE 
 			WHEN @OrderAscending = 1
@@ -156,5 +164,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_BrokerWebsite_GetWebsiteLeads
+	ON [dbo].usp_CRM_GetLatestLeadMessageByLog
 	TO [crm]

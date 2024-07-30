@@ -4,6 +4,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.StripePayments;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.DataAccessLayerContracts.StripePayments;
 using Stripe;
 using Stripe.Checkout;
@@ -96,7 +97,8 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             return Mapper.Map<IEnumerable<PaymentLog>>(result);
         }
 
-        public async Task<SubscriptionCreateResponse> CreateStripeSubscription(ApplicationUser currentUser, int? subscriptionPlanType, bool addCustomDomain, bool addSSLCertificate, string idListing, string paymentBehavior, string promocode)
+        public async Task<SubscriptionCreateResponse> CreateStripeSubscription(ApplicationUser currentUser, int? subscriptionPlanType, 
+            bool addCustomDomain, bool addSSLCertificate, string idListing, string paymentBehavior, string promocode, ProductType productType)
         {
             string promocodeId = null; 
             if (!string.IsNullOrWhiteSpace(promocode))
@@ -113,7 +115,8 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             }
             
             // if idListing is not IsNullOrWhiteSpace, it's a property website, else agent website
-            var isPropertyWebsite = !string.IsNullOrWhiteSpace(idListing);
+            var isPropertyWebsite = productType == ProductType.PropertyWebsite;
+            var isBrokerWebsite = productType == ProductType.BrokerWebsite;
             var prodCustomDom = isPropertyWebsite ? PaymentType.PropertyWebsiteCustomDomain : PaymentType.AgentWebsiteCustomDomain;
             var prodSSLCert = isPropertyWebsite ? PaymentType.PropertyWebsiteSSLCertificate : PaymentType.AgentWebsiteSSLCertificate;
 
@@ -121,7 +124,9 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             var isMonSub = subscriptionPlanType == (int)SubscriptionPlanType.Monthly;
             var prodMonPayType = isPropertyWebsite ? PaymentType.MonthlyPropertyWebsite : PaymentType.MonthlyAgentWebsite;
             var prodAnnPayType = isPropertyWebsite ? PaymentType.AnnualPropertyWebsite : PaymentType.AnnualAgentWebsite;
-            var prodSubPayType = isMonSub ? prodMonPayType : prodAnnPayType;
+            var prodSubPayType = isBrokerWebsite ? PaymentType.MonthlyBrokerWebsite : isMonSub ? prodMonPayType : prodAnnPayType;
+            var prodBrokerWebsiteAgent = PaymentType.BrokerWebsiteAgent;
+            var prodBrokerWebsiteMLS = PaymentType.BrokerWebsiteMLS;
 
             // if user chooses various interval(month and year) items it's true, else false.
             var isVariousIntervalItems = isMonSub && (addCustomDomain || addSSLCertificate);
@@ -173,6 +178,24 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
                 total += sslPayment.Cost;
             }
 
+            if (isBrokerWebsite && !await CheckPaymentAsPaidByPaymentTypeAsync((int)prodBrokerWebsiteAgent, currentUser.IdAppUser, null))
+            {
+                var brokerWebsiteAgentPayment = await GetConfigurationPaymentTypeAsync(prodBrokerWebsiteAgent);
+                if (!isVariousIntervalItems)
+                {
+                    subscriptionItems.Add(new SubscriptionItemOptions { Price = brokerWebsiteAgentPayment.StripePriceId });
+                }                
+            }
+
+            if (isBrokerWebsite && !await CheckPaymentAsPaidByPaymentTypeAsync((int)prodBrokerWebsiteMLS, currentUser.IdAppUser, null))
+            {
+                var brokerWebsiteMlsPayment = await GetConfigurationPaymentTypeAsync(prodBrokerWebsiteMLS);
+                if (!isVariousIntervalItems)
+                {
+                    subscriptionItems.Add(new SubscriptionItemOptions { Price = brokerWebsiteMlsPayment.StripePriceId });
+                }
+            }
+
             // Create the subscription
             // Note: we're expanding the Subscription's latest invoice and that invoice's payment_intent so we can pass it to the front end to confirm the payment
             var subscriptionOptions = new SubscriptionCreateOptions
@@ -205,6 +228,16 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             if (addSSLCertificate && !isVariousIntervalItems)
             {
                 await AddPaymentLogEntryAsync(currentUser.IdAppUser, (int)prodSSLCert, idListing, subscription.Id);
+            }
+
+            if (isBrokerWebsite && !await CheckPaymentAsPaidByPaymentTypeAsync((int)prodBrokerWebsiteAgent, currentUser.IdAppUser, null))
+            {
+                await AddPaymentLogEntryAsync(currentUser.IdAppUser, (int)prodBrokerWebsiteAgent, null, subscription.Id);
+            }
+
+            if (isBrokerWebsite && !await CheckPaymentAsPaidByPaymentTypeAsync((int)prodBrokerWebsiteMLS, currentUser.IdAppUser, null))
+            {
+                await AddPaymentLogEntryAsync(currentUser.IdAppUser, (int)prodBrokerWebsiteMLS, null, subscription.Id);
             }
 
             if (paymentBehavior == null && subscription.Status == "active")

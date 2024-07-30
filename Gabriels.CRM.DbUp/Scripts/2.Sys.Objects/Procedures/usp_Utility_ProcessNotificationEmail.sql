@@ -15,26 +15,30 @@ BEGIN
 
 			---RETURN;
 
-	SELECT @LastExecutedTime = MAX(CallDate)
-	FROM Log_StoredProcedure_Call
-	WHERE StoredProcedureName = 'usp_Utility_ProcessNotificationEmail'
-		AND IdNotificationType = @IdNotificationType
+	IF NOT EXISTS(SELECT TOP 1 1 FROM Queue_EmailNotification WITH(NOLOCK) WHERE IdNotificationType=@IdNotificationType AND
+	ProcessStatus = 0)
+	RETURN;
+
+	--SELECT @LastExecutedTime = MAX(CallDate)
+	--FROM Log_StoredProcedure_Call
+	--WHERE StoredProcedureName = 'usp_Utility_ProcessNotificationEmail'
+	--	AND IdNotificationType = @IdNotificationType
 
 	SELECT @ActivityType = ActivityType
 	FROM ActivityType
 	WHERE Description = 'Request Update Reply'
 
-	IF DATEDIFF(MINUTE, GETDATE(), @LastExecutedTime) = 0
-		RETURN;
+	--IF DATEDIFF(MINUTE, GETDATE(), @LastExecutedTime) = 0
+	--	RETURN;
 
-	INSERT INTO Log_StoredProcedure_Call (
-		StoredProcedureName
-		,IdNotificationType
-		,IP_Address
-		)
-	SELECT 'usp_Utility_ProcessNotificationEmail'
-		,@IdNotificationType
-		,CAST(CONNECTIONPROPERTY('client_net_address') AS VARCHAR(200))
+	--INSERT INTO Log_StoredProcedure_Call (
+	--	StoredProcedureName
+	--	,IdNotificationType
+	--	,IP_Address
+	--	)
+	--SELECT 'usp_Utility_ProcessNotificationEmail'
+	--	,@IdNotificationType
+	--	,CAST(CONNECTIONPROPERTY('client_net_address') AS VARCHAR(200))
 
 	--08/27/15: Adjust dates with UTC offset for display  
 	IF @IdNotificationType = 10
@@ -1007,7 +1011,7 @@ BEGIN
 			,a.Comments
 			,a.IdNotificationEmail
 			,CASE WHEN b.IdAccountGroup = 680 THEN 'https://cityhomes.com/agent-products' ELSE '' END
-			,'https://cityhomes.crm.gabriels.net/ListingDetail/'+ pw.IdListing +'?action=updatePropertyWebsite'
+			,'https://velocity.site/ListingDetail/'+ pw.IdListing +'?action=updatePropertyWebsite'
 			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + a.PublicAccessToken
 			,UpdatePassword = CASE WHEN @IdNotificationType=2 THEN  ISNULL(CANL.UpdatePasswordLink_Pre,'')+ATLTD.Token+ISNULL(UpdatePasswordLink_Post,'')
 			ELSE ISNULL(CANL.UpdatePasswordLink_Pre,'')+ATLTD1.Token+ISNULL(UpdatePasswordLink_Post,'') END
@@ -1015,7 +1019,7 @@ BEGIN
 			,Subject = CASE WHEN CP.IdWebsite = 180 AND a.IdNotificationType = 8 THEN (SELECT VALUE FROM OpenJson(pw.ResponseLog) where [key] = 'Address') +' Property Website Is Live' ELSE '' END
 			,b.DateUpdated
 			,PropertyAddress=CASE WHEN ISNULL(pw.ListingAddress,'') <>'' THEN LEFT(SUBSTRING(pw.ListingAddress, 1, LEN(pw.ListingAddress) - CHARINDEX(' ', REVERSE(pw.ListingAddress))), LEN(SUBSTRING(pw.ListingAddress, 1, LEN(pw.ListingAddress) - CHARINDEX(' ', REVERSE(pw.ListingAddress)))) - 1) ELSE '' END
-			,UpdatePropertyWebsiteLink=ISNULL(CANL.PropertyWebsiteLink_Pre,'')+ATLTD1.Token+'/DashboardPage%3Faction%3DupdatePropertyWebsite%26idListing%3D'+Pw.IdListing
+			,UpdatePropertyWebsiteLink=ISNULL(CANL.PropertyWebsiteLink_Pre,'')+ATLTD1.Token+'/DashboardPage%3Faction%3DupdatePropertyWebsite%2526idListing%3D'+Pw.IdListing
 			,SupportServiceLink = ISNULL(CANL.PropertyWebsiteLink_Pre,'')+ATLTD1.Token+'/DashboardPage%3Faction%3DsupportServiceRequest'
 			,PropertyWebsiteDomainName = REPLACE((SELECT VALUE FROM OpenJson(a.NotificationData) where [key] = 'PropertyWebsiteUrl'),'http://','')
 			,AgentWebsiteLink = ISNULL(CANL.PropertyWebsiteLink_Pre,'')+ATLTD1.Token+'/AgentWebsitePage%3Faction%3Dwelcome'
@@ -1128,7 +1132,7 @@ BEGIN
 			,a.Comments
 			,a.IdNotificationEmail
 			,CASE WHEN b.IdAccountGroup = 680 THEN 'https://cityhomes.com/agent-products' ELSE '' END
-			,'https://cityhomes.crm.gabriels.net/ListingDetail/'+ pw.IdListing +'?action=updatePropertyWebsite'
+			,'https://velocity.site/ListingDetail/'+ pw.IdListing +'?action=updatePropertyWebsite'
 			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + a.PublicAccessToken
 			,UpdatePassword = ISNULL(CANL.UpdatePasswordLink_Pre,'')+ATLTD1.Token+ISNULL(UpdatePasswordLink_Post,'') 
 			,b.DateUpdated
@@ -1427,8 +1431,8 @@ BEGIN
 			,a.IdNotificationEmail
 			,a.NotificationData
 			,'https://cityhomes.com/agent-products'			
-			,'https://cityhomes.crm.gabriels.net/dashboardpage?action=createPropertyWebsite'
-			,'https://cityhomes.crm.gabriels.net/dashboardpage?action=updateProfile'
+			,'https://velocity.site/dashboardpage?action=createPropertyWebsite'
+			,'https://velocity.site/dashboardpage?action=updateProfile'
 			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + a.PublicAccessToken 
 		FROM Queue_EmailNotification a
 		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
@@ -1705,7 +1709,7 @@ BEGIN
 			,'{}'
 			,b.Comments
 			,IdNotificationEmail
-			,'https://cityhomes.crm.gabriels.net/dashboardpage?action=updateProfile'			
+			,'https://velocity.site/dashboardpage?action=updateProfile'			
 			,'https://cityhomes.com/agent-products'
 			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + b.PublicAccessToken 
 		FROM vw_AppUser_AppUserContexts a WITH (NOLOCK)
@@ -1796,7 +1800,7 @@ BEGIN
 			,pw.IdListing
 			,(SELECT TOP 1  ListingAddress FROM PropertyWebsiteRequest pr WHERE pr.IdListing = Pw.IdListing  ORDER BY DateCreated DESC)
 			,'https://cityhomes.com/agent-products'
-			,'https://cityhomes.crm.gabriels.net/ListingDetail/'+ p.IdListing +'?referer=mylistingmanager'
+			,'https://velocity.site/ListingDetail/'+ p.IdListing +'?referer=mylistingmanager'
 			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + b.PublicAccessToken 
 		FROM vw_AppUser_AppUserContexts a WITH (NOLOCK)
 		INNER JOIN Queue_EmailNotification b WITH (NOLOCK) ON b.IdAppuser = a.IdAppUser
@@ -2542,6 +2546,94 @@ BEGIN
 
 		SELECT *
 		FROM @NotificationType_71
+	END
+
+	IF @IdNotificationType = 82
+	BEGIN
+		DECLARE @NotificationType_82 TABLE (
+			AgentName VARCHAR(255)
+			,AgentEmail VARCHAR(150)
+			,TemplateHeaderLogo VARCHAR(500)
+			,TemplateHeaderLogoDark VARCHAR(500)
+			,IdNotificationType INT
+			,IdAccountGroup INT
+			,IdAccount INT
+			,IdNotificationEmail INT
+			,Unsubscribe NVARCHAR(500)
+			,Subject NVARCHAR(MAX)
+			,PropertyAddress VARCHAR(500)
+			,SupportServiceLink VARCHAR(500)
+			,PropertyWebsiteDomainName VARCHAR(500)
+			,PropertyWebsiteCreateLink VARCHAR(500)
+			)
+
+		INSERT INTO @NotificationType_82 (
+			AgentName
+			,AgentEmail
+			,TemplateHeaderLogo
+			,TemplateHeaderLogoDark
+			,IdNotificationType
+			,IdAccountGroup
+			,IdAccount
+			,IdNotificationEmail
+			,Unsubscribe
+			,Subject
+			,PropertyAddress
+			,SupportServiceLink
+			,PropertyWebsiteDomainName
+			,PropertyWebsiteCreateLink
+			)
+		SELECT DISTINCT
+			AgentName = LTRIM(RTRIM(ISNULL(b.FirstName + ' ' + b.LastName, '')))
+			,b.Email AS AgentEmail
+			,c.TemplateHeaderLogo
+			,TemplateHeaderLogoDark = REPLACE(c.TemplateHeaderLogo, '/bright/', '/dark/')
+			,a.IdNotificationType
+			,b.IdAccountGroup
+			,dbo.udf_CRM_GetPrimaryAccount(b.idaccountgroup, b.idaccount) AS IdAccount
+			,a.IdNotificationEmail
+			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + a.PublicAccessToken
+			,Subject = 'Property Website Canceled Subscription'
+			,PropertyAddress=CASE WHEN ISNULL(pw.ListingAddress,'') <>'' THEN LEFT(SUBSTRING(pw.ListingAddress, 1, LEN(pw.ListingAddress) - CHARINDEX(' ', REVERSE(pw.ListingAddress))), LEN(SUBSTRING(pw.ListingAddress, 1, LEN(pw.ListingAddress) - CHARINDEX(' ', REVERSE(pw.ListingAddress)))) - 1) ELSE '' END
+			,SupportServiceLink = ISNULL(CANL.PropertyWebsiteLink_Pre,'')+ATLTD1.Token+'/DashboardPage%3Faction%3DsupportServiceRequest'
+			,PropertyWebsiteDomainName = 'https://'+(SELECT VALUE FROM OpenJson(pw.Responselog) where [key] = 'WebsiteUrl')
+			,PropertyWebsiteCreateLink = 'https:' + dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'PropertyWebsiteCreateLink')
+		FROM Queue_EmailNotification a
+		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
+			AND b.DefaultContext = 1
+		INNER JOIN Configuration_Feature c ON b.IdAccountGroup = c.IdAccountGroup
+			AND (
+				dbo.udf_CRM_GetPrimaryAccount(b.idaccountgroup, b.idaccount) = c.IdAccount
+				OR c.IdAccount = 0
+				)
+		INNER JOIN Cache_ParentAccounts cp ON b.IdAccountGroup = cp.IdAccountGroup
+			AND b.IdAccount = cp.IdAccount
+		LEFT JOIN PropertyWebsiteRequest pw on pw.idappuser=a.IdAppUser and pw.IdRequest= dbo.[udf_CRM_GetConfigurationInfoKeyValue](a.NotificationData, 'IdRequest')
+		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = cp.ClientIdWebSite
+		LEFT JOIN dbo.Configuration_AgentNewListings CANL WITH (NOLOCK) ON cp.IdWebsite = CANL.IdWebsite
+		LEFT JOIN dbo.AppUser_TemporaryLoginTokenDetails ATLTD1 WITH (NOLOCK) ON a.IdAppUser=ATLTD1.IdAppUser
+		WHERE a.IdNotificationType = @IdNotificationType
+			AND a.ProcessStatus = (
+				SELECT IdEmailProcessStatus
+				FROM Configuration_EmailProcessStatus
+				WHERE [NAME] = 'ReadyToProcess'
+				)
+			AND (
+				(
+					cwp.IdWebsite IS NOT NULL
+					AND c.IdAccount <> 0
+					)
+				OR cwp.IdWebsite IS NULL
+				)
+			AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = a.IdAppuser AND IdNotificationType = a.IdNotificationType)
+
+		UPDATE a
+		SET a.ProcessStatus = 2
+		FROM Queue_EmailNotification a
+		INNER JOIN @NotificationType_82 b ON a.IdNotificationEmail = b.IdNotificationEmail
+
+		SELECT *
+		FROM @NotificationType_82
 	END
 
 END

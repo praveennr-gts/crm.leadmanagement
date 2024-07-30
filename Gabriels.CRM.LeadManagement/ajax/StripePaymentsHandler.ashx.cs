@@ -5,6 +5,7 @@ using Gabriels.CRM.BusinessLayer.StripePayments;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using LeadManagement.ajax;
 using Stripe;
 using Stripe.Checkout;
@@ -26,7 +27,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 		private const string CreatePropertyWebsiteSubscription = "CreatePropertyWebsiteSubscription";
 		private const string CreateAgentWebsiteSubscription = "CreateAgentWebsiteSubscription";
-		private const string PaymentIntentStatusUpdate = "PaymentIntentStatusUpdate";
+        private const string CreateBrokerWebsiteSubscription = "CreateBrokerWebsiteSubscription";
+        private const string PaymentIntentStatusUpdate = "PaymentIntentStatusUpdate";
 		private const string CreateSetupIntent = "CreateSetupIntent";
 		private const string SaveUserDefaultPaymentMethod = "SaveUserDefaultPaymentMethod";
 
@@ -302,7 +304,51 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 					try
 					{
-						var subscriptionCreateResponse = await StripePaymentsBL.CreateStripeSubscription(currentUser, subscriptionPlanType, addCustomDomain, addSSLCertificate, null, "default_incomplete", promocode);
+						var subscriptionCreateResponse = await StripePaymentsBL.CreateStripeSubscription(currentUser, subscriptionPlanType, addCustomDomain, addSSLCertificate, null, "default_incomplete", promocode, ProductType.AgentWebsite);
+						if(subscriptionCreateResponse.Status)
+						{
+							return new ProcessActionResult
+							{
+								Status = true, Data = new
+								{
+									stripeKey = settings.StripePublishableApiKeyAgentWebsite,
+									subscriptionId = subscriptionCreateResponse.Subscription.Id,
+									paymentIntentClientSecret = subscriptionCreateResponse.Subscription.LatestInvoice.PaymentIntent?.ClientSecret,
+									setupItentClientSecret = subscriptionCreateResponse.Subscription.PendingSetupIntent?.ClientSecret,
+									displayItems = subscriptionCreateResponse.DisplayItems.ToArray(),
+									total = subscriptionCreateResponse.Total,
+									paymentMethod = subscriptionCreateResponse.PaymentMethod
+								}
+							};
+						}
+						else
+						{
+							return new ProcessActionResult
+							{
+								Status = false, Message = subscriptionCreateResponse.Message
+                            };
+						}
+					}
+					catch (StripeException exception)
+					{
+						ExceptionLogger.LogException(new CRMException("Failed to create subscription.", exception));
+						return new ProcessActionResult
+						{
+							Status = false, Message = "Failed to create subscription."
+						};
+					}
+				}
+
+				case CreateBrokerWebsiteSubscription:
+				{
+					StripeConfiguration.ApiKey = await EnvironmentVariablesBL.GetEnvironmentVariableAsync(
+						StripeSecretApiKeyAgentWebsiteVariableName);
+					var promocode = ActionParameters.GetString("promocode");
+
+					try
+					{
+						var subscriptionCreateResponse = await StripePaymentsBL.CreateStripeSubscription(currentUser, (int)SubscriptionPlanType.Monthly, 
+							false, false, null, "default_incomplete", promocode, ProductType.BrokerWebsite);
 						if(subscriptionCreateResponse.Status)
 						{
 							return new ProcessActionResult
@@ -349,7 +395,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 					try
 					{
-						var subscriptionCreateResponse = await StripePaymentsBL.CreateStripeSubscription(currentUser, subscriptionPlanType, addCustomDomain, addSSLCertificate, idListing, "default_incomplete", promocode);
+						var subscriptionCreateResponse = await StripePaymentsBL.CreateStripeSubscription(currentUser, subscriptionPlanType, addCustomDomain, addSSLCertificate, idListing, "default_incomplete", promocode, ProductType.PropertyWebsite);
 						if(subscriptionCreateResponse.Status)
 						{
 							return new ProcessActionResult
@@ -517,7 +563,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						// domainType is custom domain or addSSLCertificate is true.
 						if (addCustomDomain || addSSLCertificate)
 						{
-							await StripePaymentsBL.CreateStripeSubscription(currentUser, null, addCustomDomain, addSSLCertificate, paymentLog.IdListing, null, null);
+							await StripePaymentsBL.CreateStripeSubscription(currentUser, null, addCustomDomain, addSSLCertificate, paymentLog.IdListing, null, null, 
+								!string.IsNullOrWhiteSpace(paymentLog.IdListing) ? ProductType.PropertyWebsite : ProductType.AgentWebsite);
 						}
 
 						return new ProcessActionResult
