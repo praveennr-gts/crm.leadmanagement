@@ -12,6 +12,7 @@ namespace LeadManagement.ajax.broker
 		private const string AddAdminUser = "AddAdminUser";
 		private const string UpdateAdminUser = "UpdateAdminUser";
 		private const string DeleteAdminUser = "DeleteAdminUser";
+		private const string UpdateProfile = "UpdateProfile";
 
 		public IBrokerBL BrokerBL { get; set; }
 
@@ -63,6 +64,19 @@ namespace LeadManagement.ajax.broker
 					{
 						Status = await BrokerBL.DeleteAdminUserAsync(
 							ActionParameters.GetInt("IdAppUser")
+						),
+						Data = null
+					};
+				}
+				case UpdateProfile:
+				{
+					return new ProcessActionResult
+					{
+						Status = await BrokerBL.UpdateProfileAsync(
+							ActionParameters.GetString("Name"),
+							ActionParameters.GetString("Email"),
+							ActionParameters.GetString("Password"),
+							ActionParameters.GetString("ProfileRoundelImageUrl")
 						),
 						Data = null
 					};
