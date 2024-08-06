@@ -188,6 +188,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<bool> IsValidLinkFromMarketingEmailAsync(string encodedKey);
 
+		Task<ApplicationUser> GetNewAgentFromMarketingEmailLinkAsync(string emailFromMarketingEmail);
+
 		Task<string> GetEmailFromMarketingEmailLinkAsync(string encodedKey);
 
 		Task<bool> CreateNewAgentFromMarketingEmailLinkAsync(string email, string encodedKey);
