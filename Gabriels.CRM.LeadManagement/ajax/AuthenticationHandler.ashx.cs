@@ -8,13 +8,11 @@ using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Web;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Utilities;
-using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
 using System.Web;
-using Agent = Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool.Agent;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.ajax
@@ -375,23 +373,25 @@ namespace LeadManagement.ajax
 
 				case CreateAgentFromMarketingEmail:
 				{
-					var key = HttpContext.Current.Request.RawUrl.Contains("/create_agent_from_marketing_email/")
-						? HttpContext.Current.Request.RawUrl.Replace("/create_agent_from_marketing_email/",
-							string.Empty)
-						: string.Empty;
+					var page = (HttpContext.Current.Request.Params["redirectPage"] ?? string.Empty).Trim();
+					var redirectPage = string.IsNullOrEmpty(page) ? AuthenticationManager.DefaultLandingPage : $"/{page}";
 
-					var userByEmail = await TryValidateEmailLinkAndCreateNewAgentAsync(key);
+					var key = HttpContext.Current.Request.RawUrl.Contains("/create_agent_from_marketing_email/")
+					? HttpContext.Current.Request.RawUrl.Replace("/create_agent_from_marketing_email/",
+						string.Empty)
+					: string.Empty;
+
+					var emailFromMarketingLink = await TryValidateEmailLinkAndCreateNewAgentAsync(key);
 
 					// hack for correcting the single-slash that was encoded from two slashes
-					if ((userByEmail == null || string.IsNullOrWhiteSpace(userByEmail.Token)) && key.Contains("/") && !key.Contains("//"))
+					if (string.IsNullOrWhiteSpace(emailFromMarketingLink) && key.Contains("/") && !key.Contains("//"))
 					{
-						userByEmail = await TryValidateEmailLinkAndCreateNewAgentAsync(key.Replace("/", "//"), true);
+						emailFromMarketingLink = await TryValidateEmailLinkAndCreateNewAgentAsync(key.Replace("/", "//"), true);
 					}
 
-					if (userByEmail != null && !string.IsNullOrWhiteSpace(userByEmail.Token))
+					if (!string.IsNullOrWhiteSpace(emailFromMarketingLink))
 					{
-						await AuthenticationManager.SetLoginUserByTokenAsync(userByEmail.Token);
-						HttpContext.Current.Response.Redirect(AuthenticationManager.DefaultLandingPage, true);
+						await TryLoginNewAgentAsync(emailFromMarketingLink, redirectPage);
 					}
 
 					return null;
@@ -404,7 +404,35 @@ namespace LeadManagement.ajax
 			}
 		}
 
-		private async Task<ApplicationUser> TryValidateEmailLinkAndCreateNewAgentAsync(string key, bool retried = false)
+		#region Agent - Create New Agent from Marketing Email Link
+
+		private async Task TryLoginNewAgentAsync(string emailFromMarketingLink, string redirectPage)
+		{
+			var appUser = await AccountBL.GetNewAgentFromMarketingEmailLinkAsync(emailFromMarketingLink);
+			var counter = 0;
+
+			while (appUser == null && counter <= 10)
+			{
+				await Task.Delay(2500);
+				counter++;
+				appUser = await AccountBL.GetNewAgentFromMarketingEmailLinkAsync(emailFromMarketingLink);
+			}
+
+			if (appUser != null && !string.IsNullOrWhiteSpace(appUser.Token))
+			{
+				await AuthenticationManager.SetLoginUserByTokenAsync(appUser.Token);
+				HttpContext.Current.Response.Redirect(string.IsNullOrWhiteSpace(redirectPage)
+					? AuthenticationManager.DefaultLandingPage
+					: redirectPage, true);
+			}
+			else
+			{
+				await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+					{ { "error", "Invalid token received" } }, ViewName.Dashboard);
+			}
+		}
+
+		private async Task<string> TryValidateEmailLinkAndCreateNewAgentAsync(string key, bool retried = false)
 		{
 			if (!await AccountBL.IsValidLinkFromMarketingEmailAsync(key))
 			{
@@ -422,19 +450,14 @@ namespace LeadManagement.ajax
 			{
 				await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
 					{ { "error", "No valid email found in the marketing link." } }, ViewName.Error);
-				return null;
+				return string.Empty;
 			}
 
-			var userWasCreated = await AccountBL.CreateNewAgentFromMarketingEmailLinkAsync(email, key);
-			if (!userWasCreated)
-			{
-				await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
-					{ { "error", "No user could be created from the marketing email link." } }, ViewName.Error);
-				return null;
-			}
-
-			return await AccountBL.GetApplicationUserInfoByEmailAsync(email);
+			await AccountBL.CreateNewAgentFromMarketingEmailLinkAsync(email, key);
+			return email;
 		}
+
+		#endregion Agent - Create New Agent from Marketing Email Link
 
 		#region Agent - Data Link
 
