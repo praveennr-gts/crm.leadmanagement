@@ -11,11 +11,13 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
     {
         private readonly IBrokerDAL _brokerDAL;
         private readonly IApplicationUserProvider _applicationUserProvider;
+		private readonly Entities.Account.ApplicationUser _user;
 
         public BrokerBL(IBrokerDAL brokerDAL, IApplicationUserProvider applicationUserProvider)
         {
             _brokerDAL = brokerDAL;
             _applicationUserProvider = applicationUserProvider;
+			_user = applicationUserProvider.GetApplicationUser();
         }
 
         public async Task<BrokerDomain> GetDomainNameAsync()
@@ -72,5 +74,14 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 	        var result = await _brokerDAL.GetBrokerWebsiteTrialPeriod(user.IdAppUser);
 	        return Mapper.Map<TrialPeriod>(result);
         }
+
+        public async Task<bool> IsWebsiteLaunchedAsync()
+			=> await _brokerDAL.IsWebsiteLaunchedAsync(_user.IdAppUser);
+
+        public async Task<bool> MarkWebsiteLaunchedAsync()
+			=> await _brokerDAL.MarkWebsiteLaunchedAsync(_user.IdAppUser) > 0;
+
+        public async Task<object> GetLaunchInfoAsync()
+			=> Mapper.Map<object>(await _brokerDAL.GetLaunchInfoAsync(_user.IdAppUser));
 	}
 }
