@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite;
+using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite;
 using System.Collections.Generic;
@@ -9,13 +10,15 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 {
 	public class BrokerBL : BaseBL, IBrokerBL
     {
+        private readonly IMD5Hasher _md5Hasher;
         private readonly IBrokerDAL _brokerDAL;
         private readonly IApplicationUserProvider _applicationUserProvider;
 
-        public BrokerBL(IBrokerDAL brokerDAL, IApplicationUserProvider applicationUserProvider)
+        public BrokerBL(IBrokerDAL brokerDAL, IApplicationUserProvider applicationUserProvider, IMD5Hasher md5Hasher)
         {
             _brokerDAL = brokerDAL;
             _applicationUserProvider = applicationUserProvider;
+            _md5Hasher = md5Hasher;
         }
 
         public async Task<BrokerDomain> GetDomainNameAsync()
@@ -72,5 +75,11 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 	        var result = await _brokerDAL.GetBrokerWebsiteTrialPeriod(user.IdAppUser);
 	        return Mapper.Map<TrialPeriod>(result);
         }
-	}
+
+        public async Task<bool> UpdateProfileAsync(string name, string email, string password, string profileRoundelImageUrl)
+        {
+            var user = _applicationUserProvider.GetApplicationUser();
+            return await _brokerDAL.UpdateProfileAsync(user.CurrentContext.IdAppUser, name, email, string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password), profileRoundelImageUrl) > 0;
+        }
+    }
 }
