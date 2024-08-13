@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite;
+using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite;
 using System.Collections.Generic;
@@ -9,11 +10,13 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 {
 	public class BrokerBL : BaseBL, IBrokerBL
 	{
+		private readonly IMD5Hasher _md5Hasher;
 		private readonly IBrokerDAL _brokerDAL;
 		private readonly Entities.Account.ApplicationUser _user;
 
-		public BrokerBL(IBrokerDAL brokerDAL, IApplicationUserProvider applicationUserProvider)
+		public BrokerBL(IBrokerDAL brokerDAL, IApplicationUserProvider applicationUserProvider, IMD5Hasher md5Hasher)
 		{
+			_md5Hasher = md5Hasher;
 			_brokerDAL = brokerDAL;
 			_user = applicationUserProvider.GetApplicationUser();
 		}
@@ -60,5 +63,10 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 
 		public async Task<object> GetLaunchInfoAsync()
 			=> Mapper.Map<object>(await _brokerDAL.GetLaunchInfoAsync(_user.IdAppUser));
+
+		public async Task<bool> UpdateProfileAsync(string name, string email, string password,
+			string profileRoundelImageUrl)
+			=> await _brokerDAL.UpdateProfileAsync(_user.CurrentContext.IdAppUser, name, email,
+				string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password), profileRoundelImageUrl) > 0;
 	}
 }
