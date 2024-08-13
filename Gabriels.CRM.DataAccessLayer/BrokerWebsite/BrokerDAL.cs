@@ -89,5 +89,15 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 			{
 				IdAppUser = idAppUser
 			});
+
+		public async Task<int> UpdateProfileAsync(int idAppUser, string name, string email, string password, string profileRoundelImageUrl)
+			=> await ExecuteAsync("usp_CRM_BrokerWebsite_UpdateProfile", new
+			{
+				IdAppUser = idAppUser,
+				Name = name,
+				Email = email,
+				Password = password,
+				ProfileRoundelImageUrl = profileRoundelImageUrl
+			});
 	}
 }
