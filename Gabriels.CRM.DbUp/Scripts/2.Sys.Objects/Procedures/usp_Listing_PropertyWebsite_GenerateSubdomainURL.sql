@@ -18,6 +18,12 @@ BEGIN
 	DECLARE @DomainName NVARCHAR(500)
 		,@SubDomainName NVARCHAR(500)
 
+	SET @IdWebsite = (
+			SELECT TOP 1 IdWebsite
+			FROM Cache_ParentAccounts
+			WHERE ClientIdWebSite = @IdWebsite
+			)
+
 	SELECT @DomainName = DomainName
 	FROM Configuration_PropertyWebsite_Subdomains
 	WHERE IdWebsite = @IdWebsite
@@ -28,6 +34,7 @@ BEGIN
 			SELECT TOP 1 1
 			FROM dbo.Listing_PropertyWebsite
 			WHERE IdListing = @IdListing
+				AND ISNULL(WebsiteUrl, '') <> ''
 			)
 	BEGIN
 		IF EXISTS (
