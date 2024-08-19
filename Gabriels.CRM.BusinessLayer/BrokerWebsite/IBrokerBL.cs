@@ -24,6 +24,12 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 
 		Task<TrialPeriod> GetBrokerWebsiteTrialPeriod();
 
+		Task<bool> IsWebsiteLaunchedAsync();
+
+		Task<bool> MarkWebsiteLaunchedAsync();
+
+		Task<object> GetLaunchInfoAsync();
+
 		Task<bool> UpdateProfileAsync(string name, string email, string password, string profileRoundelImageUrl);
 	}
 }

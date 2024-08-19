@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
 {
-    [TestFixture]
+	[TestFixture]
     public class BrokerBLTest
     {
 
