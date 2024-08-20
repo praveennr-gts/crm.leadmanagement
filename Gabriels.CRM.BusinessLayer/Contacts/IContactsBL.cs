@@ -34,7 +34,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<bool> DeleteContactAsync(int idContact, bool isAdminMode = false, bool markAsSpam = false);
 
-		Task<bool> BulkDeleteContactsAsync(IList<string> idContacts, bool isAdminMode = false, bool markAsSpam = false);
+		Task<bool> BulkDeleteContactsAsync(IList<string> idContacts, bool markAsSpam = false, bool isAdminMode = false);
 
 		Task<bool> BulkDeleteContactsAsync(IList<int> idContacts, bool isAdminMode = false, bool markAsSpam = false);
 
