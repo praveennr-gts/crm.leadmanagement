@@ -35,5 +35,7 @@
         public const string EnableContactFollowUpShowAllContacts = "enableContactFollowUpShowAllContacts";
 
         public const string EnablePropertyWebsitePayment = "enablePropertyWebsitePayment";
-    }
+
+		public const string DeleteSpamContact = "deleteSpamContact";
+	}
 }

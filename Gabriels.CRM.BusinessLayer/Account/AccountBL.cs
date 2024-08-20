@@ -1134,11 +1134,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return !string.IsNullOrWhiteSpace(email) && email.Contains("@");
 		}
 
-		public async Task<ApplicationUser> GetNewAgentFromMarketingEmailLinkAsync(string emailFromMarketingEmail)
+		public async Task<string> GetNewAgentFromMarketingEmailLinkAsync(string emailFromMarketingEmail)
 			=> string.IsNullOrWhiteSpace(emailFromMarketingEmail)
 				? null
-				: await GetApplicationUserFromApplicationUserInfoAsync(
-					await _accountDAL.GetNewAgentFromMarketingEmailLinkAsync(emailFromMarketingEmail));
+				: await _accountDAL.GetNewAgentFromMarketingEmailLinkAsync(emailFromMarketingEmail);
 
 		public async Task<string> GetEmailFromMarketingEmailLinkAsync(string encodedKey)
 			=> string.IsNullOrWhiteSpace(encodedKey)

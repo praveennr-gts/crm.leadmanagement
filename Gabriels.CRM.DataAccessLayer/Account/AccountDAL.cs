@@ -553,9 +553,15 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				SessionId = sessionId,
 			});
 
-		public async Task<ApplicationUserInfo> GetNewAgentFromMarketingEmailLinkAsync(string emailFromMarketingEmail)
-			=> await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetApplicationUserFromMarketingEmailLink",
-				new { Email = emailFromMarketingEmail });
+		public async Task<string> GetNewAgentFromMarketingEmailLinkAsync(string emailFromMarketingEmail)
+		{
+			var result = await QueryFirstOrDefaultAsync<ApplicationUserInfo>(
+				"usp_CRM_GetApplicationUserFromMarketingEmailLink", new { Email = emailFromMarketingEmail });
+
+			return result != null && !string.IsNullOrWhiteSpace(result.AuthenticationToken)
+				? result.AuthenticationToken
+				: null;
+		}
 
 		public async Task<string> GetEmailFromMarketingEmailLinkAsync(string encodedKey)
 			=> await QueryFirstOrDefaultAsync<string>("usp_CRM_GetEmailFromMarketingEmailLink",

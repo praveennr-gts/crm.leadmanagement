@@ -374,19 +374,22 @@ namespace LeadManagement.ajax
 				case CreateAgentFromMarketingEmail:
 				{
 					var page = (HttpContext.Current.Request.Params["redirectPage"] ?? string.Empty).Trim();
-					var redirectPage = string.IsNullOrEmpty(page) ? AuthenticationManager.DefaultLandingPage : $"/{page}";
+					var redirectPage = string.IsNullOrEmpty(page)
+						? AuthenticationManager.DefaultLandingPage
+						: $"/{page}";
 
 					var key = HttpContext.Current.Request.RawUrl.Contains("/create_agent_from_marketing_email/")
-					? HttpContext.Current.Request.RawUrl.Replace("/create_agent_from_marketing_email/",
-						string.Empty)
-					: string.Empty;
+						? HttpContext.Current.Request.RawUrl.Replace("/create_agent_from_marketing_email/",
+							string.Empty)
+						: string.Empty;
 
 					var emailFromMarketingLink = await TryValidateEmailLinkAndCreateNewAgentAsync(key);
 
 					// hack for correcting the single-slash that was encoded from two slashes
 					if (string.IsNullOrWhiteSpace(emailFromMarketingLink) && key.Contains("/") && !key.Contains("//"))
 					{
-						emailFromMarketingLink = await TryValidateEmailLinkAndCreateNewAgentAsync(key.Replace("/", "//"), true);
+						emailFromMarketingLink = await TryValidateEmailLinkAndCreateNewAgentAsync(
+							key.Replace("/", "//"), true);
 					}
 
 					if (!string.IsNullOrWhiteSpace(emailFromMarketingLink))
@@ -394,6 +397,9 @@ namespace LeadManagement.ajax
 						await TryLoginNewAgentAsync(emailFromMarketingLink, redirectPage);
 					}
 
+
+					await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+						{ { "error", "Invalid token received" } }, ViewName.Error);
 					return null;
 				}
 
@@ -408,19 +414,19 @@ namespace LeadManagement.ajax
 
 		private async Task TryLoginNewAgentAsync(string emailFromMarketingLink, string redirectPage)
 		{
-			var appUser = await AccountBL.GetNewAgentFromMarketingEmailLinkAsync(emailFromMarketingLink);
+			var authenticationToken = await AccountBL.GetNewAgentFromMarketingEmailLinkAsync(emailFromMarketingLink);
 			var counter = 0;
 
-			while (appUser == null && counter <= 10)
+			while (string.IsNullOrWhiteSpace(authenticationToken) && counter <= 10)
 			{
 				await Task.Delay(2500);
 				counter++;
-				appUser = await AccountBL.GetNewAgentFromMarketingEmailLinkAsync(emailFromMarketingLink);
+				authenticationToken = await AccountBL.GetNewAgentFromMarketingEmailLinkAsync(emailFromMarketingLink);
 			}
 
-			if (appUser != null && !string.IsNullOrWhiteSpace(appUser.Token))
+			if (!string.IsNullOrWhiteSpace(authenticationToken))
 			{
-				await AuthenticationManager.SetLoginUserByTokenAsync(appUser.Token);
+				await AuthenticationManager.SetLoginUserByTokenAsync(authenticationToken);
 				HttpContext.Current.Response.Redirect(string.IsNullOrWhiteSpace(redirectPage)
 					? AuthenticationManager.DefaultLandingPage
 					: redirectPage, true);
@@ -428,7 +434,7 @@ namespace LeadManagement.ajax
 			else
 			{
 				await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
-					{ { "error", "Invalid token received" } }, ViewName.Dashboard);
+					{ { "error", "Invalid token received" } }, ViewName.Error);
 			}
 		}
 

@@ -176,7 +176,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<string> GetUserSessionAsync(int idAppUser, string sessionId);
 
-		Task<ApplicationUserInfo> GetNewAgentFromMarketingEmailLinkAsync(string emailFromMarketingEmail);
+		Task<string> GetNewAgentFromMarketingEmailLinkAsync(string emailFromMarketingEmail);
 
 		Task<string> GetEmailFromMarketingEmailLinkAsync(string encodedKey);
 

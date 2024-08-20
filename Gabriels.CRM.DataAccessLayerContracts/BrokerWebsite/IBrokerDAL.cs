@@ -27,6 +27,13 @@ namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
 
 		Task<TrialPeriodInfo> GetBrokerWebsiteTrialPeriod(int idAppUser);
 
-		Task<int> UpdateProfileAsync(int idAppUser, string name, string email, string password, string profileRoundelImageUrl);
+		Task<bool> IsWebsiteLaunchedAsync(int idAppUser);
+
+		Task<int> MarkWebsiteLaunchedAsync(int idAppUser);
+
+		Task<object> GetLaunchInfoAsync(int idAppUser);
+
+		Task<int> UpdateProfileAsync(int idAppUser, string name, string email, string password,
+			string profileRoundelImageUrl);
 	}
 }

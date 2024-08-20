@@ -729,8 +729,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		#region BulkDeleteContactsAsync method & helpers
 
-		public async Task<bool> BulkDeleteContactsAsync(IList<string> idContactsValues, bool isAdminMode = false,
-			bool markAsSpam = false)
+		public async Task<bool> BulkDeleteContactsAsync(IList<string> idContactsValues, bool markAsSpam = false, bool isAdminMode = false)
 		{
 			if (idContactsValues == null || !idContactsValues.Any())
 			{
