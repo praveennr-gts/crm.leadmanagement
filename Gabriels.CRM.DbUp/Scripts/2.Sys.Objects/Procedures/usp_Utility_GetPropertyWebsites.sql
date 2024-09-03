@@ -11,6 +11,7 @@ ALTER PROCEDURE [dbo].[usp_Utility_GetPropertyWebsites] @IdWebsite INT
 	,@LastRunTime DATETIME = NULL
 AS
 BEGIN
+	---return;
 	DECLARE @LogDate DATETIME
 
 	SET @LogDate = GETDATE()
@@ -36,37 +37,38 @@ BEGIN
 		,IdWebsite
 		,PrimaryColor
 		)
-	SELECT DISTINCT IdPropertyWebsite
-		,IdListing
-		,ProcessStatus
+	SELECT DISTINCT a.IdPropertyWebsite
+		,a.IdListing
+		,a.ProcessStatus
 		,a.WebsiteURL
-		,DedicatedDomain
-		,Username
-		,Password
-		,ResponseLog
-		,Datecreated
-		,DateExpired
-		,IdTemplate
-		,IncludeBilling
-		,InitialDedicatedDomain
-		,RenewedDate
-		,RedirectURL
-		,DateAddedInitialDedicatedDomain
+		,a.DedicatedDomain
+		,a.Username
+		,a.Password
+		,a.ResponseLog
+		,a.Datecreated
+		,a.DateExpired
+		,a.IdTemplate
+		,a.IncludeBilling
+		,a.InitialDedicatedDomain
+		,a.RenewedDate
+		,a.RedirectURL
+		,a.DateAddedInitialDedicatedDomain
 		,@LogDate
 		,a.IdWebsite
 		,a.PrimaryColor
 	FROM Listing_PropertyWebsite a
-	INNER JOIN Cache_ParentAccounts b  
-	ON a.IdWebsite= b.ClientIdWebSite
+	INNER JOIN Cache_ParentAccounts b ON a.IdWebsite = b.ClientIdWebSite
+	LEFT JOIN Expired_Listing_PropertyWebsite c ON a.IdPropertyWebsite = c.IdPropertyWebsite
 	WHERE b.IdWebsite = @IdWebsite
-		AND ProcessStatus = 1
-		AND CONVERT(VARCHAR(10), DateExpired, 121) = DATEADD(day, - 1, CAST(GETDATE() AS DATE))
-		AND NOT EXISTS (
-			SELECT *
-			FROM Expired_Listing_PropertyWebsite
-			WHERE IdPropertyWebsite = a.IdPropertyWebsite
-			)
+		AND a.ProcessStatus = 1
+		AND CONVERT(VARCHAR(10), a.DateExpired, 121) = DATEADD(day, - 1, CAST(GETDATE() AS DATE))
+		AND c.IdPropertyWebsite IS NULL
 
+	--AND NOT EXISTS (
+	--	SELECT 
+	--	FROM Expired_Listing_PropertyWebsite
+	--	WHERE IdPropertyWebsite = a.IdPropertyWebsite
+	--	)
 	SELECT *
 	INTO #Active_Inactive_PropertyWebsites
 	FROM (
@@ -80,10 +82,9 @@ BEGIN
 			,AC.IdAppUserContext
 			,a.IdPropertyWebsite
 			,a.IdWebsite
-			,ISNULL(a.PrimaryColor,'') AS PrimaryColor
+			,ISNULL(a.PrimaryColor, '') AS PrimaryColor
 		FROM Listing_PropertyWebsite a
-		INNER JOIN Cache_ParentAccounts b
-		ON a.IdWebsite = b.ClientIdWebSite
+		INNER JOIN Cache_ParentAccounts b ON a.IdWebsite = b.ClientIdWebSite
 		INNER JOIN (
 			SELECT IdPropertyWebsite
 				,IdAppUser
@@ -121,7 +122,7 @@ BEGIN
 			,AC.IdAppUserContext
 			,a.IdPropertyWebsite
 			,a.IdWebsite
-			,ISNULL(a.PrimaryColor,'') AS PrimaryColor
+			,ISNULL(a.PrimaryColor, '') AS PrimaryColor
 		FROM Expired_Listing_PropertyWebsite a
 		INNER JOIN (
 			SELECT IdPropertyWebsite
@@ -135,9 +136,24 @@ BEGIN
 		INNER JOIN vw_AppUser_AppUserContexts AC ON AC.IdAppUser = B.IdAppUser
 			AND AC.DefaultContext = 1
 		WHERE CONVERT(VARCHAR(10), LogDate, 121) = CONVERT(VARCHAR(10), @LogDate, 121)
+		
+		UNION
+		
+		SELECT DISTINCT a.WebsiteUrl
+			,IdListing
+			,ISNULL(DedicatedDomain, '') AS DedicatedDomain
+			,a.DateCreated
+			,NULLIF(RedirectURL, '') AS RedirectURL
+			,ISNULL(IdTemplate, '') AS IdTemplate
+			,1 AS IsDeleted
+			,'' AS IdAppUserContext
+			,a.IdPropertyWebsite
+			,'' AS IdWebsite
+			,ISNULL(a.PrimaryColor, '') AS PrimaryColor
+		FROM Archive_Listing_PropertyWebsite a
+		WHERE a.DateDeleted > cast(@LastRunTime AS DATETIME)
 		) dd
 
-	
 	SELECT a.*
 		,b.PropertyDetails
 		,b.HomeScreenVideo AS HomeScreenVideo
