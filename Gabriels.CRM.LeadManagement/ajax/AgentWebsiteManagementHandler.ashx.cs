@@ -19,7 +19,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
-		public IAgentWebsiteManagementBL AgentWebsiteManagementBL { get; set; }
+		public IWebsiteManagementBL WebsiteManagementBL { get; set; }
 
 		public INavigationManagementBL NavigationManagementBL { get; set; }
 
@@ -36,7 +36,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 */
 				case IsPublishButtonEnabled:
 				{
-					var response = await AgentWebsiteManagementBL.HasWebsiteChangedSincePublish(currentUser.IdAppUser,
+					var response = await WebsiteManagementBL.HasWebsiteChangedSincePublish(currentUser.IdAppUser,
 						!currentUser.IsBroker);
 
 					return new ProcessActionResult
@@ -54,7 +54,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 */
 				case IsPurchaseButtonEnabled:
 				{
-					var response = await AgentWebsiteManagementBL.IsPaymentCompleted(currentUser.IdAppUser,
+					var response = await WebsiteManagementBL.IsPaymentCompleted(currentUser.IdAppUser,
 						!currentUser.IsBroker);
 
 					return new ProcessActionResult
@@ -68,7 +68,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case PublishButtonWasPushed:
 				{
 					await NavigationManagementBL.TryGetAndSaveNavigationAsync(LeadManagementHelper.AdminAPIUrl, currentUser);
-					var response = await AgentWebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity(currentUser.IdAppUser,
+					var response = await WebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity(currentUser.IdAppUser,
 						!currentUser.IsBroker);
 
 					if (response.IdStatus)
@@ -91,7 +91,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case GetLastPublishDate:
 				{
-					var response = await AgentWebsiteManagementBL.GetLastPublishDate(currentUser.IdAppUser,
+					var response = await WebsiteManagementBL.GetLastPublishDate(currentUser.IdAppUser,
 						!currentUser.IsBroker);
 
 					return new ProcessActionResult

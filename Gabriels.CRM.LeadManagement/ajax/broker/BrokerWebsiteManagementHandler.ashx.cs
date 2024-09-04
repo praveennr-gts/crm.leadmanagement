@@ -28,7 +28,7 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
-		public IAgentWebsiteManagementBL AgentWebsiteManagementBL { get; set; }
+		public IWebsiteManagementBL WebsiteManagementBL { get; set; }
 
 		public IBrokerBL BrokerBL { get; set; }
 
@@ -46,7 +46,7 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 				 */
 				case IsPublishButtonEnabled:
 				{
-					var response = await AgentWebsiteManagementBL.HasWebsiteChangedSincePublish(currentUser.IdAppUser, false);
+					var response = await WebsiteManagementBL.HasWebsiteChangedSincePublish(currentUser.IdAppUser, false);
 
 					return new ProcessActionResult
 					{
@@ -64,7 +64,7 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 				 */
 				case IsPurchaseButtonEnabled:
 				{
-					var response = await AgentWebsiteManagementBL.IsPaymentCompleted(currentUser.IdAppUser, false);
+					var response = await WebsiteManagementBL.IsPaymentCompleted(currentUser.IdAppUser, false);
 
 					return new ProcessActionResult
 					{
@@ -97,7 +97,7 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 				 */
 				case PublishButtonWasPushed:
 				{
-					var response = await AgentWebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity(currentUser.IdAppUser, false);
+					var response = await WebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity(currentUser.IdAppUser, false);
 
 					if (response.IdStatus)
 					{
@@ -124,7 +124,7 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 				 */
 				case LaunchButtonWasPushed:
 				{
-					var response = await AgentWebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity(currentUser.IdAppUser, false);
+					var response = await WebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity(currentUser.IdAppUser, false);
 
 					if (!response.IdStatus)
 					{
@@ -152,7 +152,7 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 				 */
 				case GetLastPublishDate:
 				{
-					var response = await AgentWebsiteManagementBL.GetLastPublishDate(currentUser.IdAppUser, false);
+					var response = await WebsiteManagementBL.GetLastPublishDate(currentUser.IdAppUser, false);
 
 					return new ProcessActionResult
 					{
