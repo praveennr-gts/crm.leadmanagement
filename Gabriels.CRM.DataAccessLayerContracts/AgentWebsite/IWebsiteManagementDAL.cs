@@ -1,16 +1,16 @@
-﻿using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
+﻿using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 using System;
 using System.Threading.Tasks;
 
-namespace Gabriels.CRM.BusinessLayer.AgentWebsite
+namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 {
-	public interface IAgentWebsiteManagementBL
+	public interface IWebsiteManagementDAL
 	{
 		Task<bool> HasWebsiteChangedSincePublish(int idAppUser, bool isAgent = true);
 
 		Task<bool> IsPaymentCompleted(int idAppUser, bool isAgent = true);
 
-		Task<SyncedToAffinity> MarkWebsiteToBeSyncedToAffinity(int idAppUser, bool isAgent = true);
+		Task<SyncedToAffinityInfo> MarkWebsiteToBeSyncedToAffinity(int idAppUser, bool isAgent = true);
 
 		Task<DateTime?> GetLastPublishDate(int idAppUser, bool isAgent = true);
 	}

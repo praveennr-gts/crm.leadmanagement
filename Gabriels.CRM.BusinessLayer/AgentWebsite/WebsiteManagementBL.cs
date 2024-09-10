@@ -6,28 +6,28 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
-	public class AgentWebsiteManagementBL : BaseBL, IAgentWebsiteManagementBL
+	public class WebsiteManagementBL : BaseBL, IWebsiteManagementBL
 	{
-		private readonly IAgentWebsiteManagementDAL _agentWebsiteManagementDAL;
+		private readonly IWebsiteManagementDAL _websiteManagementDAL;
 
-		public AgentWebsiteManagementBL(IAgentWebsiteManagementDAL agentWebsiteManagementDAL)
+		public WebsiteManagementBL(IWebsiteManagementDAL websiteManagementDAL)
 		{
-			_agentWebsiteManagementDAL = agentWebsiteManagementDAL;
+			_websiteManagementDAL = websiteManagementDAL;
 		}
 
 		public async Task<bool> HasWebsiteChangedSincePublish(int idAppUser, bool isAgent = true)
-			=> await _agentWebsiteManagementDAL.HasWebsiteChangedSincePublish(idAppUser, isAgent);
+			=> await _websiteManagementDAL.HasWebsiteChangedSincePublish(idAppUser, isAgent);
 
 		public async Task<bool> IsPaymentCompleted(int idAppUser, bool isAgent = true)
-			=> await _agentWebsiteManagementDAL.IsPaymentCompleted(idAppUser, isAgent);
+			=> await _websiteManagementDAL.IsPaymentCompleted(idAppUser, isAgent);
 
 		public async Task<SyncedToAffinity> MarkWebsiteToBeSyncedToAffinity(int idAppUser, bool isAgent = true)
 		{
-			var result = await _agentWebsiteManagementDAL.MarkWebsiteToBeSyncedToAffinity(idAppUser, isAgent);
+			var result = await _websiteManagementDAL.MarkWebsiteToBeSyncedToAffinity(idAppUser, isAgent);
 			return Mapper.Map<SyncedToAffinity>(result);
 		}
 
 		public async Task<DateTime?> GetLastPublishDate(int idAppUser, bool isAgent = true)
-			=> await _agentWebsiteManagementDAL.GetLastPublishDate(idAppUser, isAgent);
+			=> await _websiteManagementDAL.GetLastPublishDate(idAppUser, isAgent);
 	}
 }
