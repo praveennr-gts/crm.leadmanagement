@@ -12,30 +12,54 @@ AS
 BEGIN
 	SELECT IdWebsite
 		,count(*) AS ActiveCount
-	INTO #ActiveWebsiteCount
+	INTO #ActiveAgentWebsiteCount
 	FROM BrokerWebsite_AgentWebsiteCreatedLog
 	WHERE [Status] = 1
+		AND IsTeam = 0
 	GROUP BY IdWebsite
 
 	SELECT IdWebsite
 		,count(*) AS InActiveCount
-	INTO #InActiveCount
+	INTO #InActiveAgentWebsiteCount
 	FROM BrokerWebsite_AgentWebsiteCreatedLog
 	WHERE [Status] = 0
+		AND IsTeam = 0
 		AND Convert(DATE, DateDeactivated) > Convert(DATE, GETDATE() - 30)
 	GROUP BY IdWebsite
 
 	UPDATE A
 	SET A.ActiveCount = A.ActiveCount + B.InActiveCount
-	FROM #ActiveWebsiteCount A
-	INNER JOIN #InActiveCount B ON A.IdWebsite = B.IdWebsite
+	FROM #ActiveAgentWebsiteCount A
+	INNER JOIN #InActiveAgentWebsiteCount B ON A.IdWebsite = B.IdWebsite
+
+	SELECT IdWebsite
+		,count(*) AS ActiveCount
+	INTO #ActiveTeamWebsiteCount
+	FROM BrokerWebsite_AgentWebsiteCreatedLog
+	WHERE [Status] = 1
+		AND IsTeam = 1
+	GROUP BY IdWebsite
+
+	SELECT IdWebsite
+		,count(*) AS InActiveCount
+	INTO #InActiveTeamWebsiteCount
+	FROM BrokerWebsite_AgentWebsiteCreatedLog
+	WHERE [Status] = 0
+		AND IsTeam = 1
+		AND Convert(DATE, DateDeactivated) > Convert(DATE, GETDATE() - 30)
+	GROUP BY IdWebsite
+
+	UPDATE A
+	SET A.ActiveCount = A.ActiveCount + B.InActiveCount
+	FROM #ActiveTeamWebsiteCount A
+	INNER JOIN #InActiveTeamWebsiteCount B ON A.IdWebsite = B.IdWebsite
 
 	SELECT a.IdAppUser
 		,c.IdWebsite
 		,d.StripeCustomerId
 		,e.StripeEventName
 		,e.IdPaymentType
-		,0 AS AgentAndTeamWebsiteCount
+		,0 AS WebsiteCount
 	INTO #TempRenewal
 	FROM Payments_Logs a
 	INNER JOIN AppUser_Contexts b ON a.IdAppUser = b.IdAppUser
@@ -47,16 +71,23 @@ BEGIN
 			13
 			,14
 			,15
+			,16
 			)
 		AND PaymentStatus = 'paid'
 		AND Convert(DATE, SubscriptionEndDate) >= Convert(DATE, GETDATE())
 		AND Convert(DATE, SubscriptionEndDate) < Convert(DATE, GETDATE() + 6)
 
 	UPDATE A
-	SET A.AgentAndTeamWebsiteCount = B.ActiveCount
+	SET A.WebsiteCount = B.ActiveCount
 	FROM #TempRenewal A
-	INNER JOIN #ActiveWebsiteCount B ON A.IdWebsite = B.IdWebsite
+	INNER JOIN #ActiveAgentWebsiteCount B ON A.IdWebsite = B.IdWebsite
 	WHERE A.IdPaymentType = 15
+
+	UPDATE A
+	SET A.WebsiteCount = B.ActiveCount
+	FROM #TempRenewal A
+	INNER JOIN #ActiveTeamWebsiteCount B ON A.IdWebsite = B.IdWebsite
+	WHERE A.IdPaymentType = 16
 
 	INSERT INTO StripeEvents_Logs (
 		IdAppUser
@@ -78,7 +109,7 @@ BEGIN
 		,a.StripeCustomerId
 		,a.StripeEventName
 		,a.IdPaymentType
-		,a.AgentAndTeamWebsiteCount
+		,a.WebsiteCount
 	FROM #TempRenewal a
 	INNER JOIN StripeEvents_Logs b ON a.IdAppUser = b.IdAppUser
 		AND b.IdPaymentType = a.IdPaymentType

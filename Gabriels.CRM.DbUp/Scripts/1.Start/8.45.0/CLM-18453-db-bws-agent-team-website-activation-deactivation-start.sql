@@ -7,6 +7,7 @@ BEGIN
 		,DateCreated DATETIME DEFAULT(GETDATE())
 		,ProcessStatus BIT DEFAULT(0)
 		,Status BIT DEFAULT(1)
+		,IsTeam BIT
 		,DateDeactivated DATETIME
 		)
 END
