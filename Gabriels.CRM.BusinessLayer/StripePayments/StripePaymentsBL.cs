@@ -127,6 +127,8 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             var prodSubPayType = isBrokerWebsite ? PaymentType.MonthlyBrokerWebsite : isMonSub ? prodMonPayType : prodAnnPayType;
             var prodBrokerWebsiteAgent = PaymentType.BrokerWebsiteAgent;
             var prodBrokerWebsiteMLS = PaymentType.BrokerWebsiteMLS;
+            var prodBrokerAgentWebsite = PaymentType.BrokerAgentWebsite;
+            var prodBrokerTeamWebsite = PaymentType.BrokerTeamWebsite;
 
             // if user chooses various interval(month and year) items it's true, else false.
             var isVariousIntervalItems = isMonSub && (addCustomDomain || addSSLCertificate);
@@ -196,6 +198,24 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
                 }
             }
 
+            if (isBrokerWebsite && !await CheckPaymentAsPaidByPaymentTypeAsync((int)prodBrokerAgentWebsite, currentUser.IdAppUser, null))
+            {
+                var brokerAgentWebsitePayment = await GetConfigurationPaymentTypeAsync(prodBrokerAgentWebsite);
+                if (!isVariousIntervalItems)
+                {
+                    subscriptionItems.Add(new SubscriptionItemOptions { Price = brokerAgentWebsitePayment.StripePriceId });
+                }
+            }
+
+            if (isBrokerWebsite && !await CheckPaymentAsPaidByPaymentTypeAsync((int)prodBrokerTeamWebsite, currentUser.IdAppUser, null))
+            {
+                var brokerTeamWebsitePayment = await GetConfigurationPaymentTypeAsync(prodBrokerTeamWebsite);
+                if (!isVariousIntervalItems)
+                {
+                    subscriptionItems.Add(new SubscriptionItemOptions { Price = brokerTeamWebsitePayment.StripePriceId });
+                }
+            }
+
             // Create the subscription
             // Note: we're expanding the Subscription's latest invoice and that invoice's payment_intent so we can pass it to the front end to confirm the payment
             var subscriptionOptions = new SubscriptionCreateOptions
@@ -238,6 +258,16 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             if (isBrokerWebsite && !await CheckPaymentAsPaidByPaymentTypeAsync((int)prodBrokerWebsiteMLS, currentUser.IdAppUser, null))
             {
                 await AddPaymentLogEntryAsync(currentUser.IdAppUser, (int)prodBrokerWebsiteMLS, null, subscription.Id);
+            }
+
+            if (isBrokerWebsite && !await CheckPaymentAsPaidByPaymentTypeAsync((int)prodBrokerAgentWebsite, currentUser.IdAppUser, null))
+            {
+                await AddPaymentLogEntryAsync(currentUser.IdAppUser, (int)prodBrokerAgentWebsite, null, subscription.Id);
+            }
+
+            if (isBrokerWebsite && !await CheckPaymentAsPaidByPaymentTypeAsync((int)prodBrokerTeamWebsite, currentUser.IdAppUser, null))
+            {
+                await AddPaymentLogEntryAsync(currentUser.IdAppUser, (int)prodBrokerTeamWebsite, null, subscription.Id);
             }
 
             if (paymentBehavior == null && subscription.Status == "active")
