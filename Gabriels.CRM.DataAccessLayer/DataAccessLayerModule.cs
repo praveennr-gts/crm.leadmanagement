@@ -260,9 +260,10 @@ namespace Gabriels.CRM.DataAccessLayer
 
             // Broker Website Management
             builder.RegisterType<BrokerDAL>().As<IBrokerDAL>();
+			builder.RegisterType<AgentWebsiteSettingsDAL>().As<IAgentWebsiteSettingsDAL>();
 
-            // StripePayments
-            builder.RegisterType<StripePaymentsDAL>().As<IStripePaymentsDAL>();
+			// StripePayments
+			builder.RegisterType<StripePaymentsDAL>().As<IStripePaymentsDAL>();
         }
     }
 }

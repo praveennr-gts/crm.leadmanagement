@@ -280,9 +280,10 @@ namespace Gabriels.CRM.BusinessLayer
 
             // Broker Website Management
             builder.RegisterType<BrokerBL>().As<IBrokerBL>();
+			builder.RegisterType<AgentWebsiteSettingsBL>().As<IAgentWebsiteSettingsBL>();
 
-            // StripePayments
-            builder.RegisterType<StripePaymentsBL>().As<IStripePaymentsBL>();
+			// StripePayments
+			builder.RegisterType<StripePaymentsBL>().As<IStripePaymentsBL>();
         }
     }
 }
