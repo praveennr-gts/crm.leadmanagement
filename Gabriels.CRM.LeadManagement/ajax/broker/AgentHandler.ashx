@@ -1,1 +1,1 @@
-﻿<%@ WebHandler Language="C#" CodeBehind="AgentHandler.ashx.cs" Class="LeadManagement.ajax.broker.UserHandler"%>
+﻿<%@ WebHandler Language="C#" CodeBehind="AgentHandler.ashx.cs" Class="LeadManagement.ajax.broker.AgentHandler"%>
