@@ -35,5 +35,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
 
 		Task<int> UpdateProfileAsync(int idAppUser, string name, string email, string password,
 			string profileRoundelImageUrl);
+
+		Task<int> MlsApprovalNotificationAsync(int idAppUserContext, string mlsName);
 	}
 }
