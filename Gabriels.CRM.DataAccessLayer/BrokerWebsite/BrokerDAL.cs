@@ -117,5 +117,12 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 			Password = password,
 			ProfileRoundelImageUrl = profileRoundelImageUrl
 		});
+
+		public async Task<int> MlsApprovalNotificationAsync(int idAppUserContext, string mlsName)
+			=> await ExecuteAsync("usp_CRM_ProcessVelocityMLSApprovalNotification", new
+			{
+				IdAppUserContext = idAppUserContext,
+				MLSName = mlsName
+			});
 	}
 }
