@@ -4,15 +4,17 @@ using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.PropertyWebsite;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.EnterListings;
 using Gabriels.CRM.DataAccessLayerContracts.EnterListings;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.EnterListings
 {
-	public class EnterListingsBL : BaseBL, IEnterListingsBL
+    public class EnterListingsBL : BaseBL, IEnterListingsBL
 	{
 		private readonly IEnterListingsDAL _enterListingsDAL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
@@ -116,7 +118,7 @@ namespace Gabriels.CRM.BusinessLayer.EnterListings
 			return Mapper.Map<IEnumerable<Representation>>(await _enterListingsDAL.GetRepresentationAsync());
 		}
 
-		public async Task<Tuple<string, int>> GetEnterListingsByStatusAsync(int from, int to, string searchVal,
+		public async Task<Tuple<List<EnterListing>, int>> GetEnterListingsByStatusAsync(int from, int to, string searchVal,
 			string searchKey, string orderBy, bool orderAscending, string listingStatus)
 		{
 			var applicationUser = _applicationUserProvider.GetApplicationUser();
@@ -126,7 +128,17 @@ namespace Gabriels.CRM.BusinessLayer.EnterListings
 				applicationUser.CurrentContext.IdAppUserContext, from, to, searchVal, searchKey, orderBy,
 				orderAscending, status);
 
-			return new Tuple<string, int>(result.Item1, result.Item2);
+            var listings = JsonConvert.DeserializeObject<List<EnterListing>>(
+                                result.Item1 ?? "[]") ?? new List<EnterListing>();
+
+            foreach (var listing in listings)
+            {
+                listing.DateNewSource = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
+											listing.DateAdded, applicationUser.UTCOffsetMinutes), "M/d/yyyy") ?? string.Empty;
+                listing.Price = decimal.Parse(listing.Price).FormatAsPrice(0, currencySymbol: "$ ");
+            }
+
+            return new Tuple<List<EnterListing>, int>(listings, result.Item2);
 		}
 
 		public async Task<bool> DeleteInactiveListingAsync(string idListing)
