@@ -53,6 +53,39 @@ BEGIN
 	WHERE a.IdAppuserContext = @IdAppuserContext
 		AND a.IsDeleted = 0
 
+	---Get the User Details to show - only primary agent for admin,- Respective agent for Agent account
+	DECLARE @tbl TABLE (IdListing NVARCHAR(300), IdAgent NVARCHAR(50),
+	AgentName NVARCHAR(300))
+
+	SELECT DISTINCT a.IdListing
+		,b.IdAgent
+		,b.AgentName
+		,b.[Primary]
+	INTO #AgentDetails
+	FROM dbo.[EnterListings_ManuallyEntered] a WITH (NOLOCK)
+	LEFT JOIN [EnterListings_ManuallyEntered_Agents] b WITH (NOLOCK) ON a.IdListing = b.IdListing
+	WHERE a.IdAppuserContext = @IdAppuserContext
+		AND a.IsDeleted = 0
+
+	IF (ISNULL(@IdAgent,'') = '')
+	BEGIN
+		INSERT INTO @tbl(IdListing,IdAgent,AgentName)
+		SELECT IdListing
+			,IdAgent
+			,AgentName
+		FROM #AgentDetails
+		WHERE [Primary] = 1
+	END
+	ELSE
+		BEGIN
+		INSERT INTO @tbl(IdListing,IdAgent,AgentName)
+		SELECT IdListing
+			,IdAgent
+			,AgentName
+		FROM #AgentDetails
+		WHERE IdAgent = @IdAgent
+	END
+
 	SET @CountOfRecords = (
 			SELECT COUNT(*)
 			FROM [EnterListings_ManuallyEntered]
@@ -162,6 +195,9 @@ BEGIN
 		,b.[SellerName]
 		,a.IdAppuserContext
 		,a.[AddrStateAbbr]
+		,a.[IdMLS] AS IdMLS
+		,g.[AgentName] AS AgentDirectoryName
+		,a.[DateCreated] AS DateAdded
 	INTO #Results
 	FROM dbo.[EnterListings_ManuallyEntered] a WITH (NOLOCK)
 	LEFT JOIN #Seller_Renter_ListingPreference b WITH (NOLOCK) ON a.IdListing = b.IdListing
@@ -169,6 +205,7 @@ BEGIN
 	LEFT JOIN Configuration_EnterListings_ListingStatus d WITH (NOLOCK) ON a.IdListingStatus = d.Code
 	LEFT JOIN Configuration_EnterListingStatus e WITH (NOLOCK) ON a.ProcessStatus = e.IdStatus
 	LEFT JOIN EnterListings_LocationIdRegion f WITH (NOLOCK) ON a.IdListing = f.IdListing
+	LEFT JOIN @tbl g ON a.IdListing = g.IdListing
 	--LEFT JOIN EnterListings_Multimedia_ManuallyEntered g WITH (NOLOCK) ON a.IdListing = g.IdListing  
 	WHERE a.IdAppuserContext = @IdAppuserContext
 		AND 1 = CASE 
@@ -202,6 +239,10 @@ BEGIN
 									THEN DecodePropertyType
 								WHEN @OrderBy = 'DecodeMarketStatus'
 									THEN ProcessStatusName
+								WHEN @OrderBy = 'ListingAgent'
+									THEN AgentDirectoryName
+								WHEN @OrderBy = 'ListedDate'
+									THEN CAST(CONVERT(VARCHAR(22),DateAdded,121) AS VARCHAR)
 								ELSE CAST(Price AS VARCHAR)
 								END
 					END ASC
@@ -212,6 +253,10 @@ BEGIN
 									THEN DecodePropertyType
 								WHEN @OrderBy = 'DecodeMarketStatus'
 									THEN ProcessStatusName
+								WHEN @OrderBy = 'ListingAgent'
+									THEN AgentDirectoryName
+								WHEN @OrderBy = 'ListedDate'
+									THEN CAST(CONVERT(VARCHAR(22),DateAdded,121) AS VARCHAR)
 								ELSE CAST(Price AS VARCHAR)
 								END
 					END DESC
