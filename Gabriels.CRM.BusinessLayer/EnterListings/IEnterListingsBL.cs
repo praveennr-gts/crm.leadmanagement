@@ -39,7 +39,7 @@ namespace Gabriels.CRM.BusinessLayer.EnterListings
 
 		Task<IEnumerable<Representation>> GetRepresentationAsync();
 
-		Task<Tuple<string, int>> GetEnterListingsByStatusAsync(int from, int to, string searchVal, string searchKey,
+        Task<Tuple<List<EnterListing>, int>> GetEnterListingsByStatusAsync(int from, int to, string searchVal, string searchKey,
 			string orderBy, bool orderAscending, string listingStatus);
 
 		Task<bool> DeleteInactiveListingAsync(string idListing);
