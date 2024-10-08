@@ -9,15 +9,15 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 {
-	public class AgentWebsiteManagementDAL : BaseDataAccessLayer, IAgentWebsiteManagementDAL
+	public class WebsiteManagementDAL : BaseDataAccessLayer, IWebsiteManagementDAL
 	{
-		public AgentWebsiteManagementDAL(ISqlConfigurationProvider sqlConfigurationProvider,
+		public WebsiteManagementDAL(ISqlConfigurationProvider sqlConfigurationProvider,
 			IQueryStatsMessageProvider queryStatsMessageProvider)
 			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
 		}
 
-		public AgentWebsiteManagementDAL(ISqlConfigurationProvider sqlConfigurationProvider,
+		public WebsiteManagementDAL(ISqlConfigurationProvider sqlConfigurationProvider,
 			IQueryStatsMessageProvider queryStatsMessageProvider,
 			IElasticSearchClientProvider elasticSearchClientProvider,
 			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider)

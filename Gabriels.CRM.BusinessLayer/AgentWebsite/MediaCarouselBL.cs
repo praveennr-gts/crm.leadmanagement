@@ -17,14 +17,14 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		private readonly IMediaCarouselDAL _mediaCarouselDAL;
 		private readonly IListingsBL _listingsBL;
 		private readonly IAdminToolBL _adminToolBL;
-		private readonly IAgentWebsiteManagementDAL _agentWebsiteManagementDAL;
+		private readonly IWebsiteManagementDAL _websiteManagementDAL;
 
-		public MediaCarouselBL(IMediaCarouselDAL mediaCarouselDAL, IListingsBL listingsBL, IAdminToolBL adminToolBL, IAgentWebsiteManagementDAL agentWebsiteManagementDAL)
+		public MediaCarouselBL(IMediaCarouselDAL mediaCarouselDAL, IListingsBL listingsBL, IAdminToolBL adminToolBL, IWebsiteManagementDAL websiteManagementDAL)
 		{
 			_mediaCarouselDAL = mediaCarouselDAL;
 			_listingsBL = listingsBL;
 			_adminToolBL = adminToolBL;
-			_agentWebsiteManagementDAL = agentWebsiteManagementDAL;
+			_websiteManagementDAL = websiteManagementDAL;
 		}
 
 		public async Task<IEnumerable<Slide>> GetSlidesAsync(ApplicationUser user, string type = null, string adminApiUrl = null)
@@ -44,7 +44,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 			if (adminApiUrl != null && slides.All(i => i.Type != SlideType.neighborhood.ToString()))
 			{
-				var pDate = await _agentWebsiteManagementDAL.GetLastPublishDate(user.IdAppUser);
+				var pDate = await _websiteManagementDAL.GetLastPublishDate(user.IdAppUser);
 				if (pDate == null)
 				{
 					initSlides = initSlides || await InitNeighborhoodSlidesAsync(user, adminApiUrl, !user.IsBroker);

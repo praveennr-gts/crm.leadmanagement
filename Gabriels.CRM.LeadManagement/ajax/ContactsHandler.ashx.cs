@@ -828,12 +828,21 @@ namespace LeadManagement.ajax
 								.Split(new[] {","}, StringSplitOptions.RemoveEmptyEntries)
 							: new[] {ActionParameters.GetString("idcontacts")}
 						).ToList();
+					var markAsSpam = ActionParameters.GetBoolOrNull("markAsSpam") ?? false;
+					
+					if (markAsSpam)
+					{
+						if (!FeatureConfiguration.IsFeatureEnabled(FeatureFlags.DeleteSpamContact))
+						{
+							return await MarkEmailAsSpam();
+						}
+					}
 
 					var statusBulkDelete = false;
 
 					if (idContacts.Any())
 					{
-						statusBulkDelete = await ContactsBL.BulkDeleteContactsAsync(idContacts);
+						statusBulkDelete = await ContactsBL.BulkDeleteContactsAsync(idContacts, markAsSpam);
 					}
 
 					return new ProcessActionResult
@@ -1317,59 +1326,7 @@ namespace LeadManagement.ajax
 
 				case MarkEmailsAsSpam:
 				{
-					if (!FeatureConfiguration.IsFeatureEnabled(FeatureFlags.EnableMarkEmailAsSpam))
-					{
-						return new ProcessActionResult
-						{
-							Status = false,
-							Message = "ErrorAuthorizingAction"
-						};
-					}
-
-					var emails = (List<StringValue>)LeadManagementHelper.Deserialize(
-							ActionParameters.GetString("emails", "[]"), typeof(List<StringValue>));
-					if (emails.Count == 0)
-					{
-						return new ProcessActionResult
-						{
-							Status = false,
-							Message = "Bad Parameters: no emails"
-						};
-					}
-
-					var spamEmailsLimit = FeatureConfiguration.GetIntValueByKey(FeatureFlags.SpamEmailsLimit) ?? 500;
-					var spamEmailsCount = (await ContactsBL.GetSpamEmailsAsync()).ToList().Count;
-					var isSpam = ActionParameters.GetBoolOrNull("isSpam") ?? true;
-					if (spamEmailsCount + emails.Count > spamEmailsLimit && isSpam)
-					{
-						return new ProcessActionResult
-						{
-							Status = false,
-							Message = $"You have reached your limit for the number of {spamEmailsLimit} emails you can mark as spam",
-							Data = new { spamLimitReached = true }
-						};
-					}
-
-					var onlyCheckLimit = ActionParameters.GetBoolOrNull("onlyCheckLimit") ?? false;
-					if (onlyCheckLimit)
-					{
-						return new ProcessActionResult
-						{
-							Status = true,
-							Message = "The limit for spam emails was not reached.",
-							Data = new { spamLimitReached = false }
-						};
-					}
-
-					var emailsMarkedAsSpam = await ContactsBL.MarkEmailsAsSpamAsync(emails, isSpam);
-
-					return new ProcessActionResult
-					{
-						Status = emailsMarkedAsSpam,
-						Message = emailsMarkedAsSpam
-							? "Success"
-							: "An error occured when marking emails as spam"
-					};
+					return await MarkEmailAsSpam();
 				}
 
 				case CheckContactIsSpam:
@@ -1413,6 +1370,63 @@ namespace LeadManagement.ajax
 			{
 				Status = false,
 				Message = "Error Processing Contacts."
+			};
+		}
+
+		private async Task<ProcessActionResult> MarkEmailAsSpam()
+		{
+			if (!FeatureConfiguration.IsFeatureEnabled(FeatureFlags.EnableMarkEmailAsSpam))
+			{
+				return new ProcessActionResult
+				{
+					Status = false,
+					Message = "ErrorAuthorizingAction"
+				};
+			}
+
+			var emails = (List<StringValue>)LeadManagementHelper.Deserialize(
+					ActionParameters.GetString("emails", "[]"), typeof(List<StringValue>));
+			if (emails.Count == 0)
+			{
+				return new ProcessActionResult
+				{
+					Status = false,
+					Message = "Bad Parameters: no emails"
+				};
+			}
+
+			var spamEmailsLimit = FeatureConfiguration.GetIntValueByKey(FeatureFlags.SpamEmailsLimit) ?? 500;
+			var spamEmailsCount = (await ContactsBL.GetSpamEmailsAsync()).ToList().Count;
+			var isSpam = ActionParameters.GetBoolOrNull("isSpam") ?? true;
+			if (spamEmailsCount + emails.Count > spamEmailsLimit && isSpam)
+			{
+				return new ProcessActionResult
+				{
+					Status = false,
+					Message = $"You have reached your limit for the number of {spamEmailsLimit} emails you can mark as spam",
+					Data = new { spamLimitReached = true }
+				};
+			}
+
+			var onlyCheckLimit = ActionParameters.GetBoolOrNull("onlyCheckLimit") ?? false;
+			if (onlyCheckLimit)
+			{
+				return new ProcessActionResult
+				{
+					Status = true,
+					Message = "The limit for spam emails was not reached.",
+					Data = new { spamLimitReached = false }
+				};
+			}
+
+			var emailsMarkedAsSpam = await ContactsBL.MarkEmailsAsSpamAsync(emails, isSpam);
+
+			return new ProcessActionResult
+			{
+				Status = emailsMarkedAsSpam,
+				Message = emailsMarkedAsSpam
+					? "Success"
+					: "An error occured when marking emails as spam"
 			};
 		}
 	}

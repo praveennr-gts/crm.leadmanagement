@@ -15,15 +15,20 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 	{
 		private const string IsPublishButtonEnabled = "isPublishButtonEnabled";
 		private const string IsPurchaseButtonEnabled = "isPurchaseButtonEnabled";
+		private const string IsLaunchButtonEnabled = "isLaunchButtonEnabled ";
+
 		private const string PublishButtonWasPushed = "publishButtonWasPushed";
+		private const string LaunchButtonWasPushed = "launchButtonWasPushed ";
+
 		private const string GetLastPublishDate = "getLastPublishDate";
+		private const string GetLaunchInfo = "getLaunchInfo ";
 
 		private const string SaveBrokerWebsiteTrialPeriod = "saveBrokerWebsiteTrialPeriod";
 		private const string GetBrokerWebsiteTrialPeriod = "getBrokerWebsiteTrialPeriod";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
-		public IAgentWebsiteManagementBL AgentWebsiteManagementBL { get; set; }
+		public IWebsiteManagementBL WebsiteManagementBL { get; set; }
 
 		public IBrokerBL BrokerBL { get; set; }
 
@@ -34,13 +39,14 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 			switch (action)
 			{
 				/*
+				 * there are settings available/saved that were not synced to Admin API;
 				 * check if the website was changed since the last publish
 				 * - if true, enable button;
 				 * - if false, disable button.
 				 */
 				case IsPublishButtonEnabled:
 				{
-					var response = await AgentWebsiteManagementBL.HasWebsiteChangedSincePublish(currentUser.IdAppUser, false);
+					var response = await WebsiteManagementBL.HasWebsiteChangedSincePublish(currentUser.IdAppUser, false);
 
 					return new ProcessActionResult
 					{
@@ -51,13 +57,14 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 				}
 
 				/*
+				 * the broker didn't pay anything yet (including the broker website plan);
 				 * check if payment was already completed:
 				 * - if true, show Purchase button;
 				 * - if false, show Publish button.
 				 */
 				case IsPurchaseButtonEnabled:
 				{
-					var response = await AgentWebsiteManagementBL.IsPaymentCompleted(currentUser.IdAppUser, false);
+					var response = await WebsiteManagementBL.IsPaymentCompleted(currentUser.IdAppUser, false);
 
 					return new ProcessActionResult
 					{
@@ -67,9 +74,30 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					};
 				}
 
+				/*
+				 * represents if the broker has start the sync to the custom domain as well or not
+				 * (are we in the paid phase or just in the staging one);
+				 * return true/false
+				 */
+				case IsLaunchButtonEnabled:
+				{
+					var response = await BrokerBL.IsWebsiteLaunchedAsync();
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = !response,
+						Message = string.Empty
+					};
+				}
+
+				/*
+				 * the action of syncing to Admin API was triggered;
+				 * (the Publish button is disabled until new modifications)
+				 */
 				case PublishButtonWasPushed:
 				{
-					var response = await AgentWebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity(currentUser.IdAppUser, false);
+					var response = await WebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity(currentUser.IdAppUser, false);
 
 					if (response.IdStatus)
 					{
@@ -89,9 +117,42 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					};
 				}
 
+				/*
+				 * the action of activating the syncing to the custom domain was triggered;
+				 * the Launch button should be permanently deactivated and the payment phase
+				 * should start for the broker website plan, the # of agents and for the # of MLSs.
+				 */
+				case LaunchButtonWasPushed:
+				{
+					var response = await WebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity(currentUser.IdAppUser, false);
+
+					if (!response.IdStatus)
+					{
+						return new ProcessActionResult
+						{
+							Status = response.IdStatus,
+							Data = new { supportEmail = response.Details, errorNo = response.ErrorNo },
+							Message = string.Empty
+						};
+					}
+
+					var wasLaunched = await BrokerBL.MarkWebsiteLaunchedAsync();
+
+					return new ProcessActionResult()
+					{
+						Status = response.IdStatus && wasLaunched,
+						Data = new { websiteUrl = response.Details },
+						Message = string.Empty
+					};
+				}
+
+				/*
+				 * get the last synchronization date with Affinity;
+				 * (no mater if it was just on the sub-domain or on the custom domain as well)
+				 */
 				case GetLastPublishDate:
 				{
-					var response = await AgentWebsiteManagementBL.GetLastPublishDate(currentUser.IdAppUser, false);
+					var response = await WebsiteManagementBL.GetLastPublishDate(currentUser.IdAppUser, false);
 
 					return new ProcessActionResult
 					{
@@ -101,6 +162,27 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					};
 				}
 
+				/*
+				 * this action will get from Admin API the information needed for the Launch modal,
+				 * regarding the # of agents/MLSs available to the current broker,
+				 * before they start the payment phase.
+				 */
+				case GetLaunchInfo:
+				{
+					// TODO: this will be mocked-up and added at a later stage, when Admin API will be ready and available.
+					var response = await BrokerBL.GetLaunchInfoAsync();
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new { LaunchInfo = response },
+						Message = string.Empty
+					};
+				}
+
+				/*
+				 * this action would save the start of the broker website trial period.
+				 */
 				case SaveBrokerWebsiteTrialPeriod:
 				{
 					var response = await BrokerBL.SaveBrokerWebsiteTrialPeriod();
@@ -113,6 +195,9 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					};
 				}
 
+				/*
+				 * this action gets the info related to the broker website trial period.
+				 */
 				case GetBrokerWebsiteTrialPeriod:
 				{
 					var result = await BrokerBL.GetBrokerWebsiteTrialPeriod();

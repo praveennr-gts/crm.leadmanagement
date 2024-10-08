@@ -1,0 +1,32 @@
+﻿using Gabriels.CRM.BusinessLayer.BrokerWebsite;
+using Gabriels.CRM.LeadManagement;
+using System;
+using System.Threading.Tasks;
+using System.Web.SessionState;
+
+namespace LeadManagement.ajax.broker
+{
+	public class MiscHandler : AjaxHandler, IReadOnlySessionState
+	{
+		private const string NotifyMlsApproval = "NotifyMlsApproval";
+
+		public IBrokerBL BrokerBL { get; set; }
+
+		public override async Task<ProcessActionResult> GetActionResult(string action)
+		{
+			switch (action)
+			{
+				case NotifyMlsApproval:
+				{
+					return new ProcessActionResult
+					{
+						Status = await BrokerBL.MlsApprovalNotificationAsync(ActionParameters.GetString("MlsName")),
+						Data = null
+					};
+				}
+				default:
+					throw new Exception($"Action implementation is missing for {action}.");
+			}
+		}
+	}
+}

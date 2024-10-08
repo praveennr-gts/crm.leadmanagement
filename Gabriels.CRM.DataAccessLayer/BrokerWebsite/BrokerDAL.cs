@@ -89,5 +89,40 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 			{
 				IdAppUser = idAppUser
 			});
+
+		public async Task<bool> IsWebsiteLaunchedAsync(int idAppUser)
+			=> await QueryFirstOrDefaultAsync<bool>("usp_CRM_BrokerWebsite_IsWebsiteLaunched", new
+			{
+				IdAppUser = idAppUser
+			});
+
+		public async Task<int> MarkWebsiteLaunchedAsync(int idAppUser)
+			=> await ExecuteAsync("usp_CRM_BrokerWebsite_MarkWebsiteLaunched", new
+			{
+				IdAppUser = idAppUser
+			});
+
+		public async Task<object> GetLaunchInfoAsync(int idAppUser)
+			=> await QueryFirstOrDefaultAsync<bool>("usp_CRM_BrokerWebsite_GetLaunchInfo", new
+			{
+				IdAppUser = idAppUser
+			});
+
+		public async Task<int> UpdateProfileAsync(int idAppUser, string name, string email, string password,
+			string profileRoundelImageUrl) => await ExecuteAsync("usp_CRM_BrokerWebsite_UpdateProfile", new
+		{
+			IdAppUser = idAppUser,
+			Name = name,
+			Email = email,
+			Password = password,
+			ProfileRoundelImageUrl = profileRoundelImageUrl
+		});
+
+		public async Task<int> MlsApprovalNotificationAsync(int idAppUserContext, string mlsName)
+			=> await ExecuteAsync("usp_CRM_ProcessVelocityMLSApprovalNotification", new
+			{
+				IdAppUserContext = idAppUserContext,
+				MLSName = mlsName
+			});
 	}
 }
