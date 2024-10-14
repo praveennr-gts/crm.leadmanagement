@@ -17,6 +17,9 @@ BEGIN
 		,@IdAgent VARCHAR(100)
 		,@IdRole INT
 		,@IdWebsite INT
+		,@Token VARCHAR(500)
+		,@IdAccountgroup INT
+		,@WebsiteUrl VARCHAR(500)
 
 	SELECT @IdRole = IdRole
 	FROM Roles
@@ -112,6 +115,16 @@ BEGIN
 					FROM @AgentLists
 					WHERE Id = @MinId
 					)
+			SET @IdAccountgroup = (
+					SELECT IdAccountgroup
+					FROM @AgentLists
+					WHERE Id = @MinId
+					)
+			SET @WebsiteUrl = (
+					SELECT TOP 1 WebsiteUrl
+					FROM Configuration_AccountGroupCRMUrlAssociation WITH (NOLOCK)
+					WHERE IdAccountGroup = @IdAccountGroup
+					)
 
 			IF NOT EXISTS (
 					SELECT TOP 1 1
@@ -193,6 +206,25 @@ BEGIN
 				SELECT IdAppuserContext
 					,@IdRole
 				FROM AppUser_Contexts
+				WHERE IdAppUser = @IdAppuser
+
+				SET @Token = NEWID()
+
+				INSERT INTO AppUser_TemporaryLoginTokenDetails (
+					IdAppUser
+					,Token
+					,AuthenticationToken
+					,LoginEmail
+					,LoginLink
+					,IdAccountgroup
+					)
+				SELECT IdAppUser
+					,@Token
+					,AuthenticationToken
+					,Email
+					,'http://' + @WebsiteUrl + '/login_with_email/' + @Token + '/AgentWebsitePage%3Faction%3Dwelcome'
+					,@IdAccountgroup
+				FROM Appuser
 				WHERE IdAppUser = @IdAppuser
 
 				UPDATE BrokerWebsite_AgentWebsiteCreatedLog

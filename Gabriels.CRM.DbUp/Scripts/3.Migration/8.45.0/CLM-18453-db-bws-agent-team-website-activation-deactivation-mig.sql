@@ -60,46 +60,43 @@ IF NOT EXISTS (
 BEGIN
 	INSERT INTO BrokerWebsite_AgentWebsiteDefaultDefaultPayLoad (DefaultPayLoad)
 	SELECT '{
-  "IsLive": true,
-  "IsSimplified": true,
-  "DomainName": "{{DomainName}}",
-  "UseSecure": true,
-  "UseMediaInRandomOrder": true,
-  "AutoUpdateListings": false,
+  "domainName": "{{domainName}}",
+  "useMediaInRandomOrder": true,
+  "autoUpdateListings": false,
   "slides": [],
   "htmlContainers": [],
   "pages": [],
-  "testimonials": [{{testimonials}}],
-  "pressReleases": [{{pressReleases}}],
-  "ContentFormat": [
+  "testimonials": "[{{testimonials}}]",
+  "pressReleases": "[{{pressReleases}}]",
+  "contentFormat": [
     {
-      "ContentType": "CustomTiles",
-      "Active": true
+      "contentType": "CustomTiles",
+      "active": true
     },
     {
-      "ContentType": "PropertyWidgets",
-      "Active": true
+      "contentType": "PropertyWidgets",
+      "active": true
     },
     {
-      "ContentType": "ProfessionalProfile",
-      "Active": true
+      "contentType": "ProfessionalProfile",
+      "active": true
     }
   ],
   "links": [],
   "propertyWidgets": [
     {
       "type": "ExclusiveProperties",
-      "Title": "Exclusive Properties",
+      "title": "Exclusive Properties",
       "rows": 1,
-      "SortOrder": "priceHigh",
-      "DisplayListings": "allListings"
+      "sortOrder": "priceHigh",
+      "displayListings": "allListings"
     },
     {
       "type": "MyTransactions",
-      "Title": "My Transactions",
+      "title": "My Transactions",
       "rows": 1,
-      "SortOrder": "priceHigh",
-      "DisplayListings": "allListings"
+      "sortOrder": "priceHigh",
+      "displayListings": "allListings"
     }
   ],
   "tiles": [
@@ -150,9 +147,9 @@ BEGIN
     }
   ],
   "fonts": {
-    "PrimaryFont": "Arial",
-    "SecondaryFont": "Roboto",
-    "FontOptions": [
+    "primaryFont": "Arial",
+    "secondaryFont": "Roboto",
+    "fontOptions": [
       "Arial",
       "Gothic A1",
       "Monserrat",
@@ -165,38 +162,38 @@ BEGIN
     ]
   },
   "agentProfile": {
-    "IdAgent": "{{IdAgent}}",
-    "IdAccountGroup": {{IdAccountGroup}},
-    "IdAccount": {{IdAccount}},
-    "FirstName": "{{FirstName}}",
-    "LastName": "{{LastName}}",
-    "AgentTitle": "{{AgentTitle}}",
-    "AgentProfile": "{{AgentProfile}}",
+    "idAgent": "{{idAgent}}",
+    "idAccountGroup": "{{idAccountGroup}}",
+    "idAccount": "{{idAccount}}",
+    "firstName": "{{firstName}}",
+    "lastName": "{{lastName}}",
+    "agentTitle": "{{agentTitle}}",
+    "agentProfile": "{{agentProfile}}",
     "profilePhoto": "{{profilePhoto}}",
     "contactInfo": {
       "primaryEmail": "{{primaryEmail}}",
       "PrimaryPhone": "{{PrimaryPhone}}",
-      "Fax": "{{Fax}}",
-      "HomePhone": "{{HomePhone}}",
-      "MobilePhone": "{{MobilePhone}}",
-      "OfficePhone": "{{OfficePhone}}"
+      "fax": "{{fax}}",
+      "homePhone": "{{homePhone}}",
+      "mobilePhone": "{{mobilePhone}}",
+      "officePhone": "{{officePhone}}"
     },
-    "SocialMedia": {
-       "Facebook": "{{Facebook}}",
-		"Twitter": "{{Twitter}}",
-		"LinkedIn": "{{LinkedIn}}",
-		"Instagram": "{{Instagram}}",
-		"Youtube": "{{Youtube}}",
-		"Pinterest": "{{Pinterest}}"
+    "socialMedia": {
+       "facebook": "{{facebook}}",
+		"twitter": "{{twitter}}",
+		"linkedIn": "{{linkedIn}}",
+		"instagram": "{{instagram}}",
+		"youtube": "{{youtube}}",
+		"pinterest": "{{pinterest}}"
     },
     "address": {
       "address1": "{{address1}}",
       "city": "{{city}}",
       "postalCode": "{{postalCode}}",
-      "Country": "{{Country}}",
-      "State": "{{State}}",
+      "country": "{{country}}",
+      "state": "{{state}}"
     },
-    "Videos": [
+    "videos": [
       {
         "language": "",
         "title": "",
@@ -206,12 +203,12 @@ BEGIN
       }
     ],
     "supercedeFlags": {
-      "SupercedeAgentInfo": "true",
-      "SupercedeAgentContact": "true",
-      "SupercedeAgentProfile": "true",
-      "SupercedeAgentVideos": "false"
+      "supercedeAgentInfo": "true",
+      "supercedeAgentContact": "true",
+      "supercedeAgentProfile": "true",
+      "supercedeAgentVideos": "false"
     },
-    "ServiceAreas": []
+    "serviceAreas": []
   },
   "dynamicStyles": {
     "primaryFont": "Arial",
