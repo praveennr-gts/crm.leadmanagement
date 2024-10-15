@@ -26,6 +26,9 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 		private const string SaveBrokerWebsiteTrialPeriod = "saveBrokerWebsiteTrialPeriod";
 		private const string GetBrokerWebsiteTrialPeriod = "getBrokerWebsiteTrialPeriod";
 
+		private const string SetFooterText = "setFooterText";
+		private const string GetFooterText = "getFooterText";
+
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
 		public IWebsiteManagementBL WebsiteManagementBL { get; set; }
@@ -216,6 +219,29 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 						Message = result != null
 							? string.Empty
 							: "There's no data regarding this agent's trial period."
+					};
+				}
+
+				case SetFooterText:
+				{
+					return new ProcessActionResult
+					{
+						Status = await WebsiteManagementBL.SaveFooterTextAsync(currentUser.IdAppUser, ActionParameters.GetString("footerText")),
+						Data = null,
+						Message = string.Empty
+					};
+				}
+
+				case GetFooterText:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							FooterText = await WebsiteManagementBL.GetFooterTextAsync(currentUser.IdAppUser)
+						},
+						Message = string.Empty
 					};
 				}
 
