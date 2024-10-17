@@ -51,6 +51,7 @@ namespace LeadManagement.ajax
 		private const string GetPaymentTypes = "GetPaymentTypes";
 		private const string GetListingEnhancementConfiguration = "GetListingEnhancementConfiguration";
 		private const string GetPhoneTypes = "GetPhoneTypes";
+		private const string GetSSLTicketStatusTypes = "GetSSLTicketStatusTypes";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -523,16 +524,28 @@ namespace LeadManagement.ajax
 				}
 
 				case GetPhoneTypes:
+				{
+					return new ProcessActionResult
 					{
-						return new ProcessActionResult
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								phoneTypes = await ConfigurationBL.GetPhoneTypesAsync()
-							}
-						};
-					}
+							phoneTypes = await ConfigurationBL.GetPhoneTypesAsync()
+						}
+					};
+				}
+
+				case GetSSLTicketStatusTypes:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							sslTicketStatusTypes = await ConfigurationBL.GetSSLTicketStatusTypesAsync()
+						}
+					};
+				}
 
 				default:
 				{

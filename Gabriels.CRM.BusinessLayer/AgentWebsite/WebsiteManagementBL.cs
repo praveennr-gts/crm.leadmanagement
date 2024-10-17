@@ -1,5 +1,7 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
 using System;
 using System.Threading.Tasks;
@@ -35,5 +37,11 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		public async Task<string> GetFooterTextAsync(int idAppUser)
 			=> await _websiteManagementDAL.GetFooterTextAsync(idAppUser);
+
+		public async Task<string> GetSSLTicketStatusAsync(int idAppUser)
+		{
+			var Status = (SSLTicketStatus)await _websiteManagementDAL.GetSSLTicketStatusAsync(idAppUser);
+			return Status.GetEnumDescription();
+		}
 	}
 }
