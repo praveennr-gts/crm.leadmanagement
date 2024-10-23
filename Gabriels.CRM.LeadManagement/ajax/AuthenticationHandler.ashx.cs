@@ -386,14 +386,14 @@ namespace LeadManagement.ajax
 						if (string.IsNullOrWhiteSpace(email))
 						{
 							await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
-								{ { "error", "No valid email found in the marketing link." } }, ViewName.Error);
+								{ { "error", "No valid email found in this marketing link. Please contact support." } }, ViewName.Error);
 							return null;
 						}
 
 						if (!await AccountBL.CreateNewAgentFromMarketingEmailLinkAsync(email, token))
 						{
 							await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
-								{ { "error", "Invalid token received" } }, ViewName.Error);
+								{ { "error", "There was an error creating the agent from this marketing link. Please contact support." } }, ViewName.Error);
 							return null;
 						}
 						else
@@ -403,7 +403,7 @@ namespace LeadManagement.ajax
 					}
 
 					await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
-						{ { "error", "Invalid/expired marketing link." } }, ViewName.Error);
+						{ { "error", "You accessed an invalid or expired marketing link. Please contact support." } }, ViewName.Error);
 					return null;
 				}
 
