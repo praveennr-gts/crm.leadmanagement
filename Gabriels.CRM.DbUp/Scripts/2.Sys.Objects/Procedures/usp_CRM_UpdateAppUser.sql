@@ -7,7 +7,7 @@ GO
 CREATE
 	OR
 
-ALTER PROCEDURE [usp_CRM_UpdateAppUser] --@Email='1234@gmail.com',@UTCOffsetMinutes=-360
+ALTER PROCEDURE [dbo].[usp_CRM_UpdateAppUser] --@Email='1234@gmail.com',@UTCOffsetMinutes=-360
 	@Email VARCHAR(500) = NULL
 	,@Password VARCHAR(500) = NULL
 	,@AuthenticationToken VARCHAR(500) = NULL
@@ -269,7 +269,13 @@ BEGIN
 	--,@Comments ='Password Updated'
 	--,@IdAppUserContext =@IdAppUserContext
 	--,@NotificationData = NULL
-
+	IF ISNULL(@Password, '') <> ''
+	BEGIN
+		UPDATE TokenRequest
+		SET Active = 0
+		WHERE Email = @Email
+			AND Active = 1
+	END
 
 	IF EXISTS (
 			SELECT 1
@@ -392,18 +398,44 @@ BEGIN
 			,[Id]
 		FROM @Press
 
+		IF NOT EXISTS (
+				SELECT TOP 1 1
+				FROM AppUser_ServiceAreas
+				WHERE IdAppUser = @IdAppUser
+				)
+			AND EXISTS (
+				SELECT TOP 1 1
+				FROM @ServiceAreas
+				)
+			UPDATE AgentWebsite_PageManager
+			SET AreServiceAreaNodesValid = 0
+			WHERE IdAppUser = @IdAppUser
 
-IF NOT EXISTS(SELECT TOP 1 1 FROM AppUser_ServiceAreas WHERE IdAppUser = @IdAppUser)
-		AND EXISTS(SELECT TOP 1 1 FROM @ServiceAreas)
-		UPDATE AgentWebsite_PageManager SET AreServiceAreaNodesValid=0 WHERE IdAppUser = @IdAppUser
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM AppUser_ServiceAreas
+				WHERE IdAppUser = @IdAppUser
+					AND IdRegion NOT IN (
+						SELECT [IdRegion]
+						FROM @ServiceAreas
+						)
+				)
+			UPDATE AgentWebsite_PageManager
+			SET AreServiceAreaNodesValid = 0
+			WHERE IdAppUser = @IdAppUser
 
-		IF EXISTS(SELECT TOP 1 1 FROM AppUser_ServiceAreas WHERE IdAppUser = @IdAppUser AND IdRegion NOT IN(
-		SELECT [IdRegion] FROM @ServiceAreas))
-		UPDATE AgentWebsite_PageManager SET AreServiceAreaNodesValid=0 WHERE IdAppUser = @IdAppUser
-
-		IF EXISTS(SELECT TOP 1 1 FROM @ServiceAreas WHERE IdRegion NOT IN(
-		SELECT [IdRegion] FROM AppUser_ServiceAreas WHERE IdAppUser = @IdAppUser))
-		UPDATE AgentWebsite_PageManager SET AreServiceAreaNodesValid=0 WHERE IdAppUser = @IdAppUser
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM @ServiceAreas
+				WHERE IdRegion NOT IN (
+						SELECT [IdRegion]
+						FROM AppUser_ServiceAreas
+						WHERE IdAppUser = @IdAppUser
+						)
+				)
+			UPDATE AgentWebsite_PageManager
+			SET AreServiceAreaNodesValid = 0
+			WHERE IdAppUser = @IdAppUser
 
 		IF EXISTS (
 				SELECT TOP 1 1
