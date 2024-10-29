@@ -42,6 +42,8 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public string AdvertiserName { get; set; }
 
+		public string AdvertiserLogo { get; set; }
+
 		public string AgentDirectoryAddress1s { get; set; }
 
 		public string AgentDirectoryAddress2s { get; set; }
