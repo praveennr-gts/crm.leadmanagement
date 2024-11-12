@@ -12,12 +12,10 @@ AS
 BEGIN
 	UPDATE TokenRequest
 	SET Active = 0
-	WHERE DATEDIFF(hh, RequestDate, GETDATE()) > 2
+	WHERE DATEDIFF(minute, RequestDate, GETDATE()) >= 30
 END
 GO
 
 GRANT EXEC
 	ON [dbo].UpdateResetPasswordRequestAsInactive
 	TO [crm]
-GO
-
