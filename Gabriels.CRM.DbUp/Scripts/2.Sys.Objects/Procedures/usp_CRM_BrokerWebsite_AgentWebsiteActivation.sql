@@ -18,6 +18,7 @@ BEGIN
 		,@Token VARCHAR(500)
 		,@IdAccountgroup INT
 		,@WebsiteUrl VARCHAR(500)
+		,@IdAppuserContext INT
 
 	SELECT @IdRole = IdRole
 	FROM Roles
@@ -84,6 +85,8 @@ BEGIN
 				,PinterestUrl
 				,PrimaryPhone
 				,SecondaryPhone
+				,AgentWebsiteUrl
+				,AgentWebsiteLastPublishedDate
 				)
 			SELECT TOP 1 A.AgentEmail
 				,A.AgentNameFirst
@@ -103,6 +106,8 @@ BEGIN
 				,B.PinterestUrl
 				,A.AgentPhonePrimary
 				,A.AgentPhoneMobile
+				,'https://' + REPLACE(LOWER(A.AgentNameFirst + A.AgentNameLast), ' ', '') + '.' + @WebsiteUrl
+				,GETDATE()
 			FROM Cache_Agent A WITH (NOLOCK)
 			LEFT JOIN Cache_Agent_ContactInfo B ON A.IdWebsite = B.IdWebsite
 				AND A.IdAgent = B.IdAgent
@@ -168,6 +173,15 @@ BEGIN
 			WHERE IdAgent = @IdAgent
 				AND IdWebsite = @IdWebsite
 				AND ProcessStatus = 0
+
+			SELECT @IdAppuserContext = IdAppuserContext
+			FROM AppUser_Contexts
+			WHERE IdAppUser = @IdAppuser
+
+			EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = 84
+				,@Comments = 'Congratulations: Your New Agent Website is Launched'
+				,@IdAppUserContext = @IdAppUserContext
+				,@NotificationData = '{}'
 		END
 	END
 	ELSE

@@ -20,6 +20,7 @@ BEGIN
 		,@Token VARCHAR(500)
 		,@IdAccountgroup INT
 		,@WebsiteUrl VARCHAR(500)
+		,@IdAppuserContext INT
 
 	SELECT @IdRole = IdRole
 	FROM Roles
@@ -152,6 +153,8 @@ BEGIN
 					,PinterestUrl
 					,PrimaryPhone
 					,SecondaryPhone
+					,AgentWebsiteUrl
+					,AgentWebsiteLastPublishedDate
 					)
 				SELECT Email
 					,Firstname
@@ -171,6 +174,8 @@ BEGIN
 					,PinterestUrl
 					,PrimaryPhone
 					,SecondaryPhone
+					,'https://' + REPLACE(LOWER(Firstname + Lastname), ' ', '') + '.' + @WebsiteUrl
+					,GETDATE()
 				FROM @AgentLists
 				WHERE Id = @MinId
 
@@ -232,6 +237,15 @@ BEGIN
 				WHERE IdAgent = @IdAgent
 					AND IdWebsite = @IdWebsite
 					AND ProcessStatus = 0
+
+				SELECT @IdAppuserContext = IdAppuserContext
+				FROM AppUser_Contexts
+				WHERE IdAppUser = @IdAppuser
+
+				EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = 84
+					,@Comments = 'Congratulations: Your New Agent Website is Launched'
+					,@IdAppUserContext = @IdAppUserContext
+					,@NotificationData = '{}'
 			END
 
 			SET @MinId = @MinId + 1
