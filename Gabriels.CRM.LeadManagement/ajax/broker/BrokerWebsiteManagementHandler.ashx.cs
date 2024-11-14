@@ -15,13 +15,13 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 	{
 		private const string IsPublishButtonEnabled = "isPublishButtonEnabled";
 		private const string IsPurchaseButtonEnabled = "isPurchaseButtonEnabled";
-		private const string IsLaunchButtonEnabled = "isLaunchButtonEnabled ";
+		private const string IsLaunchButtonEnabled = "isLaunchButtonEnabled";
 
 		private const string PublishButtonWasPushed = "publishButtonWasPushed";
-		private const string LaunchButtonWasPushed = "launchButtonWasPushed ";
+		private const string LaunchButtonWasPushed = "launchButtonWasPushed";
 
 		private const string GetLastPublishDate = "getLastPublishDate";
-		private const string GetLaunchInfo = "getLaunchInfo ";
+		private const string GetLaunchInfo = "getLaunchInfo";
 
 		private const string SaveBrokerWebsiteTrialPeriod = "saveBrokerWebsiteTrialPeriod";
 		private const string GetBrokerWebsiteTrialPeriod = "getBrokerWebsiteTrialPeriod";
