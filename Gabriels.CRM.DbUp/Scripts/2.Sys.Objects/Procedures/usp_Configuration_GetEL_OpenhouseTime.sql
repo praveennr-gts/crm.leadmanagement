@@ -4,12 +4,24 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Configuration_GetEL_OpenhouseTime] 
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_Configuration_GetEL_OpenhouseTime]
 AS
 BEGIN
 	SELECT [IdTime]
-	,[Name]
+		,[Name]
 	FROM EL_Specifications_OpenhouseTime WITH (NOLOCK)
+	ORDER BY CASE Name
+			WHEN 'Time'
+				THEN 1
+			WHEN 'By appointment only'
+				THEN 2
+			WHEN 'Custom'
+				THEN 3
+			ELSE 4
+			END
 END
 GO
 
