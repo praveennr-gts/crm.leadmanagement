@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_EnterListing_ListingSpecificationToBeSyncedToAffinity] @IdListing NVARCHAR(300)
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_EnterListing_ListingSpecificationToBeSyncedToAffinity] @IdListing NVARCHAR(300)
 	,@Method NVARCHAR(100)
 AS
 BEGIN
@@ -39,6 +42,14 @@ BEGIN
 		,@OpenHouseType6 INT = NULL
 		,@OpenHouseType7 INT = NULL
 		,@OpenHouseType8 INT = NULL
+	DECLARE @OpenHouseURL1 INT = NULL
+		,@OpenHouseURL2 INT = NULL
+		,@OpenHouseURL3 INT = NULL
+		,@OpenHouseURL4 INT = NULL
+		,@OpenHouseURL5 INT = NULL
+		,@OpenHouseURL6 INT = NULL
+		,@OpenHouseURL7 INT = NULL
+		,@OpenHouseURL8 INT = NULL
 	DECLARE @hr INT
 		,@IdWeb NVARCHAR(300)
 		,@Tst_IdListing NVARCHAR(300)
@@ -115,14 +126,15 @@ BEGIN
 
 	SELECT a.IdListing
 		,a.OpenHouseDate
-		,b.Name AS OpenHouseTime
+		,a.OpenHouseTime
 		,a.IdOpenHouseType
+		,a.OpenHouseURL
 		,ROW_NUMBER() OVER (
 			ORDER BY a.IdNo
 			) AS Rnk
 	INTO #Temp
 	FROM [EnterListings_ManuallyEntered_OpenHouses] a
-	LEFT JOIN EL_Specifications_OpenhouseTime b ON a.IdOpenHouseTime = b.IdTime
+	--LEFT JOIN EL_Specifications_OpenhouseTime b ON a.IdOpenHouseTime = b.IdTime
 	WHERE a.IdListing = @IdListing
 
 	SET @OpenHouseDate1 = (
@@ -261,6 +273,47 @@ BEGIN
 			)
 	SET @OpenHouseType8 = ISNULL(@OpenHouseType8,1)
 
+	SET @OpenHouseURL1 = (
+			SELECT OpenHouseURL
+			FROM #Temp
+			WHERE Rnk = 1
+			)
+	SET @OpenHouseURL2 = (
+			SELECT OpenHouseURL
+			FROM #Temp
+			WHERE Rnk = 2
+			)
+	SET @OpenHouseURL3 = (
+			SELECT OpenHouseURL
+			FROM #Temp
+			WHERE Rnk = 3
+			)
+	SET @OpenHouseURL4 = (
+			SELECT OpenHouseURL
+			FROM #Temp
+			WHERE Rnk = 4
+			)
+	SET @OpenHouseURL5 = (
+			SELECT OpenHouseURL
+			FROM #Temp
+			WHERE Rnk = 5
+			)
+	SET @OpenHouseURL6 = (
+			SELECT OpenHouseURL
+			FROM #Temp
+			WHERE Rnk = 6
+			)
+	SET @OpenHouseURL7 = (
+			SELECT OpenHouseURL
+			FROM #Temp
+			WHERE Rnk = 7
+			)
+	SET @OpenHouseURL8 = (
+			SELECT OpenHouseURL
+			FROM #Temp
+			WHERE Rnk = 8
+			)
+
 	SET @BODY = (
 			SELECT DISTINCT CAST(@IdWeb AS NVARCHAR) AS idWeb
 				,CAST(@IdAccount AS NVARCHAR) AS idAccount
@@ -348,35 +401,35 @@ BEGIN
 								,REPLACE(CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseDate1, ''), 121) AS NVARCHAR),'1900-01-01 00:00:00.000','') AS openHouse1Date
 								,CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseTime1, ''), 121) AS NVARCHAR) AS openHouse1Time
 								,CASE WHEN (@IdWebsite = 756 AND @CheckOffMarketStatus = 1) OR (@OpenHouseType1 = 1) THEN CONVERT(BIT, 0) ELSE  CONVERT(BIT, 1) END AS openHouse1IsVirtual
-								,'' AS openHouse1URL
+								,CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseURL1, ''), 121) AS NVARCHAR) AS openHouse1URL
 								,REPLACE(CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseDate2, ''), 121) AS NVARCHAR),'1900-01-01 00:00:00.000','') AS openHouse2Date
 								,CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseTime2, ''), 121) AS NVARCHAR) AS openHouse2Time
 								,CASE WHEN (@IdWebsite = 756 AND @CheckOffMarketStatus = 1) OR (@OpenHouseType2 = 1) THEN CONVERT(BIT, 0) ELSE  CONVERT(BIT, 1) END AS openHouse2IsVirtual
-								,'' AS openHouse2URL
+								,CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseURL2, ''), 121) AS NVARCHAR) AS openHouse2URL
 								,REPLACE(CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseDate3, ''), 121) AS NVARCHAR),'1900-01-01 00:00:00.000','') AS openHouse3Date
 								,CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseTime3, ''), 121) AS NVARCHAR) AS openHouse3Time
 								,CASE WHEN (@IdWebsite = 756 AND @CheckOffMarketStatus = 1) OR (@OpenHouseType3 = 1) THEN CONVERT(BIT, 0) ELSE  CONVERT(BIT, 1) END AS openHouse3IsVirtual
-								,'' AS openHouse3URL
+								,CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseURL3, ''), 121) AS NVARCHAR) AS openHouse3URL
 								,REPLACE(CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseDate4, ''), 121) AS NVARCHAR),'1900-01-01 00:00:00.000','') AS openHouse4Date
 								,CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseTime4, ''), 121) AS NVARCHAR) AS openHouse4Time
 								,CASE WHEN (@IdWebsite = 756 AND @CheckOffMarketStatus = 1) OR (@OpenHouseType4 = 1) THEN CONVERT(BIT, 0) ELSE  CONVERT(BIT, 1) END AS openHouse4IsVirtual
-								,'' AS openHouse4URL
+								,CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseURL4, ''), 121) AS NVARCHAR) AS openHouse4URL
 								,REPLACE(CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseDate5, ''), 121) AS NVARCHAR),'1900-01-01 00:00:00.000','') AS openHouse5Date
 								,CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseTime5, ''), 121) AS NVARCHAR) AS openHouse5Time
 								,CASE WHEN (@IdWebsite = 756 AND @CheckOffMarketStatus = 1) OR (@OpenHouseType5 = 1) THEN CONVERT(BIT, 0) ELSE  CONVERT(BIT, 1) END AS openHouse5IsVirtual
-								,'' AS openHouse5URL
+								,CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseURL5, ''), 121) AS NVARCHAR) AS openHouse5URL
 								,REPLACE(CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseDate6, ''), 121) AS NVARCHAR),'1900-01-01 00:00:00.000','') AS openHouse6Date
 								,CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseTime6, ''), 121) AS NVARCHAR) AS openHouse6Time
 								,CASE WHEN (@IdWebsite = 756 AND @CheckOffMarketStatus = 1) OR (@OpenHouseType6 = 1) THEN CONVERT(BIT, 0) ELSE  CONVERT(BIT, 1) END AS openHouse6IsVirtual
-								,'' AS openHouse6URL
+								,CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseURL6, ''), 121) AS NVARCHAR) AS openHouse6URL
 								,REPLACE(CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseDate7, ''), 121) AS NVARCHAR),'1900-01-01 00:00:00.000','') AS openHouse7Date
 								,CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseTime7, ''), 121) AS NVARCHAR) AS openHouse7Time
 								,CASE WHEN (@IdWebsite = 756 AND @CheckOffMarketStatus = 1) OR (@OpenHouseType7 = 1) THEN CONVERT(BIT, 0) ELSE  CONVERT(BIT, 1) END AS openHouse7IsVirtual
-								,'' AS openHouse7URL
+								,CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseURL7, ''), 121) AS NVARCHAR) AS openHouse7URL
 								,REPLACE(CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseDate8, ''), 121) AS NVARCHAR),'1900-01-01 00:00:00.000','') AS openHouse8Date
 								,CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseTime8, ''), 121) AS NVARCHAR) AS openHouse8Time
 								,CASE WHEN (@IdWebsite = 756 AND @CheckOffMarketStatus = 1) OR (@OpenHouseType8 = 1) THEN CONVERT(BIT, 0) ELSE  CONVERT(BIT, 1) END AS openHouse8IsVirtual
-								,'' AS openHouse8URL
+								,CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseURL8, ''), 121) AS NVARCHAR) AS openHouse8URL
 							FOR JSON PATH
 								,WITHOUT_ARRAY_WRAPPER
 							), '')) openHouse
