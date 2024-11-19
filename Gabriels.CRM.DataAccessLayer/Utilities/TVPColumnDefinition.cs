@@ -313,9 +313,10 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(EnterListingsOpenHouseInfo.IdNo),
 			nameof(EnterListingsOpenHouseInfo.OpenHouseDate),
 			nameof(EnterListingsOpenHouseInfo.IdOpenHouseTime),
-			nameof(EnterListingsOpenHouseInfo.IdOpenHouseType)
-
-		};		
+			nameof(EnterListingsOpenHouseInfo.IdOpenHouseType),
+            nameof(EnterListingsOpenHouseInfo.OpenHouseTime),
+            nameof(EnterListingsOpenHouseInfo.OpenHouseURL)
+        };		
 
 		public static List<string> CustomContentType { get; } = new List<string>
 		{
