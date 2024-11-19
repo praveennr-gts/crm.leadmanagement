@@ -1880,7 +1880,22 @@ namespace LeadManagement.ajax
 					var (myListings, totalListings) = await ListingsBL.GetFilteredListingsAsync(
 						filters, ListingFilterType.AgentListings, ElasticSearchType.Listings, fields);
 
-					if (myListings == null || totalListings <= 0)
+					var el = await EnterListingsBL.GetEnterListingsForPWMAsync("");
+					var allListings = new List<ListingES>();
+					if (el.Any())
+					{
+						allListings = el.Select(a => new ListingES
+                        {
+                           IdListing = a.IdListing,
+                           Address = a.Address,
+                           AddrDisplay = a.AddrDisplay,
+                           AddressDisplay = a.AddressDisplay,                               
+                        }).ToList();
+					}
+
+					allListings.AddRange(myListings.Where(l => !allListings.Any(i => i.IdListing == l.IdListing)));
+
+					if (allListings == null || allListings.Count <= 0)
 					{
 						return new ProcessActionResult
 						{
@@ -1890,7 +1905,7 @@ namespace LeadManagement.ajax
 					}
 
 					var (propertyWebsiteData, listingData) = await PropertyWebsiteBL.GetPropertyWebsiteForMainNavAsync(
-						myListings, hasPropertyWebsite);
+                        allListings, hasPropertyWebsite);
 
 					return new ProcessActionResult
 					{
