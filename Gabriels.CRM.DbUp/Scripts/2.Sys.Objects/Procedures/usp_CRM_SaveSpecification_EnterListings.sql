@@ -113,7 +113,7 @@ BEGIN
 			)
 	BEGIN
 		SET @NewIdListing = (
-				SELECT CAST(@ClientIdWebsite AS NVARCHAR) + '-' + 'l' + '-' + CAST(@IdAccount AS NVARCHAR) + '-' + REPLACE(REPLACE(REPLACE(SUBSTRING(CONVERT(VARCHAR, @DateCreated, 121), 1, 10) + LTRIM(RTRIM(SUBSTRING(CONVERT(VARCHAR, @DateCreated, 121), 11, LEN(CONVERT(VARCHAR, @DateCreated, 121)) - 1))), '-', ''), ':', ''), '.', '')
+				SELECT CAST(@ClientIdWebsite AS NVARCHAR) + '-' + 'l' + '-' + CAST(@IdAccount AS NVARCHAR) + '-' + REPLACE(REPLACE(REPLACE(SUBSTRING(CONVERT(VARCHAR, @DateCreated, 121), 1, 10) + LTRIM(RTRIM(SUBSTRING(CONVERT(VARCHAR, @DateCreated, 121), 11, LEN(CONVERT(VARCHAR, @DateCreated, 121)) - 1))), '-', ''), ':', ''), '.', '')+'me'
 				)
 		SET @IdListing = @NewIdListing
 	END
@@ -361,11 +361,15 @@ BEGIN
 					,[OpenHouseDate]
 					,[IdOpenHouseTime]
 					,[IdOpenHouseType]
+					,[OpenHouseTime]
+					,[OpenHouseURL]
 					)
 				SELECT ISNULL(@IdListing, '')
 					,ISNULL([OpenHouseDate], '')
 					,ISNULL([IdOpenHouseTime], '')
 					,ISNULL([IdOpenHouseType], '')
+					,ISNULL([OpenHouseTime], '')
+					,ISNULL([OpenHouseURL], '')
 				FROM @EnterListingsOpenHouses
 			END
 
@@ -660,11 +664,15 @@ BEGIN
 						,[OpenHouseDate]
 						,[IdOpenHouseTime]
 						,[IdOpenHouseType]
+						,[OpenHouseTime]
+						,[OpenHouseURL]
 						)
 					SELECT ISNULL(@IdListing, '')
 						,ISNULL([OpenHouseDate], '')
 						,ISNULL([IdOpenHouseTime], '')
 						,ISNULL([IdOpenHouseType], '')
+						,ISNULL([OpenHouseTime], '')
+						,ISNULL([OpenHouseURL], '')
 					FROM @EnterListingsOpenHouses
 				END
 				ELSE
@@ -674,11 +682,15 @@ BEGIN
 						,[OpenHouseDate]
 						,[IdOpenHouseTime]
 						,[IdOpenHouseType]
+						,[OpenHouseTime]
+						,[OpenHouseURL]
 						)
 					SELECT ISNULL(@IdListing, '')
 						,ISNULL([OpenHouseDate], '')
 						,ISNULL([IdOpenHouseTime], '')
 						,ISNULL([IdOpenHouseType], '')
+						,ISNULL([OpenHouseTime], '')
+						,ISNULL([OpenHouseURL], '')
 					FROM @EnterListingsOpenHouses
 				END
 			END
