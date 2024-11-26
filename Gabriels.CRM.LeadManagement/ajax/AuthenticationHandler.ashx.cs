@@ -378,28 +378,32 @@ namespace LeadManagement.ajax
 						? AuthenticationManager.DefaultLandingPage
 						: $"/{page}";
 
-					var key = HttpContext.Current.Request.RawUrl.Contains("/create_agent_from_marketing_email/")
-						? HttpContext.Current.Request.RawUrl.Replace("/create_agent_from_marketing_email/",
-							string.Empty)
-						: string.Empty;
 
-					var emailFromMarketingLink = await TryValidateEmailLinkAndCreateNewAgentAsync(key);
-
-					// hack for correcting the single-slash that was encoded from two slashes
-					if (string.IsNullOrWhiteSpace(emailFromMarketingLink) && key.Contains("/") && !key.Contains("//"))
+					var token = (HttpContext.Current.Request.Params["token"] ?? string.Empty).Trim();
+					if (await AccountBL.IsValidLinkFromMarketingEmailAsync(token))
 					{
-						emailFromMarketingLink = await TryValidateEmailLinkAndCreateNewAgentAsync(
-							key.Replace("/", "//"), true);
-					}
+						var email = await AccountBL.GetEmailFromMarketingEmailLinkAsync(token);
+						if (string.IsNullOrWhiteSpace(email))
+						{
+							await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+								{ { "error", "No valid email found in this marketing link. Please contact support." } }, ViewName.Error);
+							return null;
+						}
 
-					if (!string.IsNullOrWhiteSpace(emailFromMarketingLink))
-					{
-						await TryLoginNewAgentAsync(emailFromMarketingLink, redirectPage);
+						if (!await AccountBL.CreateNewAgentFromMarketingEmailLinkAsync(email, token))
+						{
+							await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+								{ { "error", "There was an error creating the agent from this marketing link. Please contact support." } }, ViewName.Error);
+							return null;
+						}
+						else
+						{
+							await TryLoginNewAgentAsync(email, redirectPage);
+						}
 					}
-
 
 					await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
-						{ { "error", "Invalid token received" } }, ViewName.Error);
+						{ { "error", "You accessed an invalid or expired marketing link. Please contact support." } }, ViewName.Error);
 					return null;
 				}
 
@@ -436,31 +440,6 @@ namespace LeadManagement.ajax
 				await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
 					{ { "error", "Invalid token received" } }, ViewName.Error);
 			}
-		}
-
-		private async Task<string> TryValidateEmailLinkAndCreateNewAgentAsync(string key, bool retried = false)
-		{
-			if (!await AccountBL.IsValidLinkFromMarketingEmailAsync(key))
-			{
-				if (retried)
-				{
-					await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
-						{ { "error", "Invalid/expired marketing link." } }, ViewName.Error);
-				}
-
-				return null;
-			}
-
-			var email = await AccountBL.GetEmailFromMarketingEmailLinkAsync(key);
-			if (string.IsNullOrWhiteSpace(email))
-			{
-				await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
-					{ { "error", "No valid email found in the marketing link." } }, ViewName.Error);
-				return string.Empty;
-			}
-
-			await AccountBL.CreateNewAgentFromMarketingEmailLinkAsync(email, key);
-			return email;
 		}
 
 		#endregion Agent - Create New Agent from Marketing Email Link

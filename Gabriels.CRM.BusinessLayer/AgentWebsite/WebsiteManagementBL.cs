@@ -29,5 +29,11 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		public async Task<DateTime?> GetLastPublishDate(int idAppUser, bool isAgent = true)
 			=> await _websiteManagementDAL.GetLastPublishDate(idAppUser, isAgent);
+
+		public async Task<bool> SaveFooterTextAsync(int idAppUser, string footerText)
+			=> await _websiteManagementDAL.SaveFooterTextAsync(idAppUser, footerText) > 0;
+
+		public async Task<string> GetFooterTextAsync(int idAppUser)
+			=> await _websiteManagementDAL.GetFooterTextAsync(idAppUser);
 	}
 }

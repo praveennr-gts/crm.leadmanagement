@@ -68,5 +68,8 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 			string profileRoundelImageUrl)
 			=> await _brokerDAL.UpdateProfileAsync(_user.CurrentContext.IdAppUser, name, email,
 				string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password), profileRoundelImageUrl) > 0;
+
+		public async Task<bool> MlsApprovalNotificationAsync(string mlsName)
+			=> await _brokerDAL.MlsApprovalNotificationAsync(_user.CurrentContext.IdAppUserContext, mlsName) > 0;
 	}
 }

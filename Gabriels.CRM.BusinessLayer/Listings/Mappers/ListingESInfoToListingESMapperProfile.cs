@@ -132,6 +132,10 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					src.Advertiser != null && !string.IsNullOrEmpty(src.Advertiser.Name)
 						? src.Advertiser.Name
 						: string.Empty))
+				.ForMember(dst => dst.AdvertiserLogo, map => map.MapFrom(src =>
+					src.Advertiser != null && !string.IsNullOrEmpty(src.Advertiser.Logo)
+						? src.Advertiser.Logo
+						: string.Empty))
 				.ForMember(dst => dst.AgentDirectoryAddress1s, map => map.MapFrom((src, dest, result) =>
 				{
 					if (src.Agents != null && src.Agents.Length > 0)

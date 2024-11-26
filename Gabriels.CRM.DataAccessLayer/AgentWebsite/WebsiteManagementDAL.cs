@@ -73,5 +73,18 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				IdAppUser = idAppUser
 			});
 		}
+
+		public async Task<int> SaveFooterTextAsync(int idAppUser, string footerText)
+			=> await ExecuteAsync("usp_CRM_BrokerWebsite_SaveFooterText", new
+			{
+				IdAppUser = idAppUser,
+				FooterText = footerText
+			});
+
+		public async Task<string> GetFooterTextAsync(int idAppUser)
+			=> await QueryFirstOrDefaultAsync<string>("usp_CRM_BrokerWebsite_GetFooterText", new
+			{
+				IdAppUser = idAppUser
+			});
 	}
 }
