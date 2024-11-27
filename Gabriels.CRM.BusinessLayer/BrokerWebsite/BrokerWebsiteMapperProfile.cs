@@ -1,6 +1,10 @@
 ﻿using AutoMapper;
 using Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite;
+using Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite.HomePage;
 using Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite;
+using Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite.HomePage;
+using System;
+using System.Collections.Generic;
 
 namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 {
@@ -76,6 +80,17 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 					map => map.MapFrom(src => src.OfficeProfilePagePageMetaDescription));
 
 			CreateMap<TrialPeriodInfo, TrialPeriod>();
+
+			CreateMap<TemplateInfo, Template>()
+				.ForMember(dest => dest.Colors, opt => opt.MapFrom(src =>
+					new List<string> { src.PrimaryColor, src.SecondaryColor, src.TertiaryColor, src.AccentColor }))
+				.ForMember(dest => dest.Fonts, opt => opt.MapFrom(src => new Fonts
+				{
+					PrimaryFont = src.PrimaryFont,
+					SecondaryFont = src.SecondaryFont
+				}))
+				.ForMember(dest => dest.Updated, opt => opt.MapFrom(src =>
+					new DateTimeOffset(src.DateUpdated).ToUnixTimeSeconds()));
 		}
 	}
 }

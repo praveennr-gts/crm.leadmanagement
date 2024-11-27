@@ -518,6 +518,13 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		public async Task<IEnumerable<KeyValuePair<int, string>>> GetTaskPrioritiesAsync()
 		{
 			return await _configurationDAL.GetTaskPrioritiesAsync();
-		}       
-    }
+		}
+
+		public async Task<IEnumerable<TemplateCategory>> GetHomePageTemplateCategoriesAsync()
+		{
+			var result = await _configurationDAL.GetHomePageTemplateCategoriesAsync();
+
+			return Mapper.Map<IEnumerable<TemplateCategory>>(result);
+		}
+	}
 }

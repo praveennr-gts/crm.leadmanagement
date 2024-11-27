@@ -381,6 +381,10 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		public Task<IEnumerable<KeyValuePair<int, string>>> GetTaskPrioritiesAsync()
 		{
 			return QueryAsync<KeyValuePair<int, string>>("usp_Configuration_GetTaskPriority");
-		}		
-    }
+		}
+
+		public async Task<IEnumerable<TemplateCategoryInfo>> GetHomePageTemplateCategoriesAsync()
+			=> await QueryAsync<TemplateCategoryInfo>("usp_Configuration_BrokerWebsite_GetHomePageTemplateCategory");
+
+	}
 }

@@ -119,6 +119,9 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		Task<IEnumerable<KeyValuePair<int, string>>> GetTaskStatusesAsync();
 
-		Task<IEnumerable<KeyValuePair<int, string>>> GetTaskPrioritiesAsync();		
-    }
+		Task<IEnumerable<KeyValuePair<int, string>>> GetTaskPrioritiesAsync();
+
+		Task<IEnumerable<TemplateCategory>> GetHomePageTemplateCategoriesAsync();
+
+	}
 }

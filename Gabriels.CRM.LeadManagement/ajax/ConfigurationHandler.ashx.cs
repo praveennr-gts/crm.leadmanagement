@@ -51,6 +51,7 @@ namespace LeadManagement.ajax
 		private const string GetPaymentTypes = "GetPaymentTypes";
 		private const string GetListingEnhancementConfiguration = "GetListingEnhancementConfiguration";
 		private const string GetPhoneTypes = "GetPhoneTypes";
+		private const string GetHomePageTemplateCategories = "GetHomePageTemplateCategories";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -523,13 +524,25 @@ namespace LeadManagement.ajax
 				}
 
 				case GetPhoneTypes:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							phoneTypes = await ConfigurationBL.GetPhoneTypesAsync()
+						}
+					};
+				}
+
+				case GetHomePageTemplateCategories:
 					{
 						return new ProcessActionResult
 						{
 							Status = true,
 							Data = new
 							{
-								phoneTypes = await ConfigurationBL.GetPhoneTypesAsync()
+								templateCategories = await ConfigurationBL.GetHomePageTemplateCategoriesAsync()
 							}
 						};
 					}
