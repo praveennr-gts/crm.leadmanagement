@@ -37,9 +37,9 @@ BEGIN
 END
 GO
 
-IF OBJECT_ID(N'Configuration_BrokerWebsite_HomePageTemplateCatecory', N'U') IS NULL
+IF OBJECT_ID(N'Configuration_BrokerWebsite_HomePageTemplateCategory', N'U') IS NULL
 BEGIN
-	CREATE TABLE Configuration_BrokerWebsite_HomePageTemplateCatecory (
+	CREATE TABLE Configuration_BrokerWebsite_HomePageTemplateCategory (
 		IdCategory INT IDENTITY
 		,CategoryName VARCHAR(200)
 		)

@@ -1,9 +1,9 @@
 IF NOT EXISTS (
 		SELECT TOP 1 1
-		FROM Configuration_BrokerWebsite_HomePageTemplateCatecory
+		FROM Configuration_BrokerWebsite_HomePageTemplateCategory
 		)
 BEGIN
-	INSERT INTO Configuration_BrokerWebsite_HomePageTemplateCatecory (CategoryName)
+	INSERT INTO Configuration_BrokerWebsite_HomePageTemplateCategory (CategoryName)
 	VALUES ('Progressive')
 		,('Creative')
 		,('Traditional')
