@@ -84,7 +84,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = response.IdStatus,
-						Data = new { supportEmail = response.Details, errorNo = response.ErrorNo },
+						Data = new { supportEmail = response.Details, errorNo = response.ErrorNo, idTicket = response.IdTicket },
 						Message = string.Empty
 					};
 				}
