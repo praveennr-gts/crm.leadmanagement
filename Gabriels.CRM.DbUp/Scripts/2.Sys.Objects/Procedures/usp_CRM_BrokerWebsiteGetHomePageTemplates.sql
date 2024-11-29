@@ -31,7 +31,7 @@ BEGIN
 		,UserTheme
 		,IsCurrentTemplate
 		,DateCreated
-		,DateUpdated
+		,DATEDIFF(s, '1970-01-01 00:00:00', DateUpdated) AS DateUpdated
 		,DateActivated
 		,Sections
 		,PreviewImage
