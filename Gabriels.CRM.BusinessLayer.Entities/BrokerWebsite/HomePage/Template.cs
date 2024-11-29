@@ -11,9 +11,9 @@ namespace Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite.HomePage
         public string Category { get; set; }
         public string Title { get; set; }
         public bool UserTheme { get; set; }
-        public bool IsCurrentTemplate { get; set; }
+        public bool? IsCurrentTemplate { get; set; }
         public string Sections { get; set; }
-        public int Updated { get; set; }
+        public int? Updated { get; set; }
         public string PreviewImage { get; set; }
     }
 }

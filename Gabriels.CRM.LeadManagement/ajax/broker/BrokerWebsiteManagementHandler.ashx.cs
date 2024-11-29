@@ -259,7 +259,7 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = await WebsiteManagementBL.GetHomePageTemplatesAsync(currentUser.IdAppUser, ActionParameters.GetInt("idCategory")),
+						Data = await WebsiteManagementBL.GetHomePageTemplatesAsync(currentUser.IdAppUser, ActionParameters.GetIntOrNull("idCategory")),
 						Message = string.Empty
 					};
 				}

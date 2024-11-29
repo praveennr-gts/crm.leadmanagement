@@ -89,7 +89,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				IdAppUser = idAppUser
 			});
 
-		public async Task<IEnumerable<TemplateInfo>> GetHomePageTemplatesAsync(int idAppUser, int idCategory)
+		public async Task<IEnumerable<TemplateInfo>> GetHomePageTemplatesAsync(int idAppUser, int? idCategory)
 			=> await QueryAsync<TemplateInfo>("usp_CRM_BrokerWebsiteGetHomePageTemplates", new
 			{
 				IdAppUser = idAppUser,
@@ -145,7 +145,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			{
 				IdAppUser = idAppUser,
 				PrimaryColor = styleGuide.PrimaryColor,
-				SeSecondaryColor = styleGuide.SecondaryColor,
+				SecondaryColor = styleGuide.SecondaryColor,
 				TertiaryColor = styleGuide.TertiaryColor,
 				AccentColor = styleGuide.AccentColor,
 				PrimaryFont = styleGuide.PrimaryFont,

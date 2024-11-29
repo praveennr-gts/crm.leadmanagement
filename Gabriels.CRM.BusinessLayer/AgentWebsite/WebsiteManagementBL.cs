@@ -39,7 +39,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		public async Task<string> GetFooterTextAsync(int idAppUser)
 			=> await _websiteManagementDAL.GetFooterTextAsync(idAppUser);
 
-		public async Task<IEnumerable<Template>> GetHomePageTemplatesAsync(int idAppUser, int idCategory)
+		public async Task<IEnumerable<Template>> GetHomePageTemplatesAsync(int idAppUser, int? idCategory)
 		{
 			var result = await _websiteManagementDAL.GetHomePageTemplatesAsync(idAppUser, idCategory);
 			return Mapper.Map<List<Template>>(result);

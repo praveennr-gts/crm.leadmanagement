@@ -20,7 +20,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 
 		Task<string> GetFooterTextAsync(int idAppUser);
 
-		Task<IEnumerable<TemplateInfo>> GetHomePageTemplatesAsync(int idAppUser, int idCategory);
+		Task<IEnumerable<TemplateInfo>> GetHomePageTemplatesAsync(int idAppUser, int? idCategory);
 
 		Task<TemplateInfo> GetHomePageTemplateByIdAsync(int idTemplate);
 
