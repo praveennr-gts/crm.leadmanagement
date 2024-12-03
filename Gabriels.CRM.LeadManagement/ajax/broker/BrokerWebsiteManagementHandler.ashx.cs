@@ -117,7 +117,7 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					return new ProcessActionResult
 					{
 						Status = response.IdStatus,
-						Data = new { supportEmail = response.Details, errorNo = response.ErrorNo },
+						Data = new { supportEmail = response.Details, errorNo = response.ErrorNo, idTicket = response.IdTicket },
 						Message = string.Empty
 					};
 				}
@@ -136,7 +136,7 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 						return new ProcessActionResult
 						{
 							Status = response.IdStatus,
-							Data = new { supportEmail = response.Details, errorNo = response.ErrorNo },
+							Data = new { supportEmail = response.Details, errorNo = response.ErrorNo, idTicket = response.IdTicket },
 							Message = string.Empty
 						};
 					}
