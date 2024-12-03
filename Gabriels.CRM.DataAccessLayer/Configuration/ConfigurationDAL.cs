@@ -381,6 +381,11 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		public Task<IEnumerable<KeyValuePair<int, string>>> GetTaskPrioritiesAsync()
 		{
 			return QueryAsync<KeyValuePair<int, string>>("usp_Configuration_GetTaskPriority");
-		}		
-    }
+		}
+
+		public async Task<IEnumerable<SSLTicketStatusTypeInfo>> GetSSLTicketStatusTypesAsync()
+		{
+			return await QueryAsync<SSLTicketStatusTypeInfo>("usp_Configuration_SupportService_GetSSLTicketStatusTypes");
+		}
+	}
 }

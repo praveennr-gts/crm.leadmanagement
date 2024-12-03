@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using System;
 
 namespace Gabriels.CRM.BusinessLayer.Entities.SupportService
 {
@@ -107,7 +108,10 @@ namespace Gabriels.CRM.BusinessLayer.Entities.SupportService
 		/// </summary>
 		public int IdType { get; set; }
 
-
+		/// <summary>
+		/// Status Id of SSL ticket progress, refer SSLTicketStatus enum
+		/// </summary>
+		public SSLTicketStatus IdSSLTicketStatus { get; set; }
 
 		/// <summary>
 		/// Date in format mm/dd/yyyy OR Timestamp in milliseconds

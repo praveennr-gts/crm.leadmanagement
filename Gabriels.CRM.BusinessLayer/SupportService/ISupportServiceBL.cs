@@ -25,7 +25,7 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 
 
 		Task<Tuple<IEnumerable<Ticket>, IEnumerable<InvolvedUser>, IEnumerable<Comment>>> CreateTicketAsync(
-			int idAppUser, int idProductType, int idTicketType, string title,
+			int idAppUser, int idProductType, int idTicketType, int? idSSLTicketStatusType, string title,
 			string comment, string attachedName, string attachedUrl);
 
 		Task<Tuple<IEnumerable<Ticket>, IEnumerable<InvolvedUser>, IEnumerable<Comment>>> UpdateTicketAsync(
