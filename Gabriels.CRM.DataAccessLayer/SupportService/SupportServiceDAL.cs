@@ -183,13 +183,14 @@ namespace Gabriels.CRM.DataAccessLayer.SupportService
 		/// <param name="attachedName"></param>
 		/// <param name="attachedUrl"></param>
 		/// <returns></returns>
-		public async Task<int> CreateTicketAsync(int idAppUser, int idProductType, int idTicketType, string title,
+		public async Task<int> CreateTicketAsync(int idAppUser, int idProductType, int idTicketType, int? idSSLTicketStatusType, string title,
 			string comment, string attachedName, string attachedUrl)
 			=> await ExecuteAsync("usp_CRM_SupportService_CreateTicket", new
 			{
 				IdAppUser = idAppUser,
 				IdProductType = idProductType,
 				IdTicketType = idTicketType,
+				IdSSLTicketStatusType = idSSLTicketStatusType,
 				Title = title,
 				Comment = comment,
 				AttachedName = attachedName,

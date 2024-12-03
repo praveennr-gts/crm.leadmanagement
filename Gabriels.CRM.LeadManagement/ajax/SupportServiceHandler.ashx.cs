@@ -217,6 +217,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					/* ID of ticket type. */
 					var idType = ActionParameters.GetInt("IdType");
 
+					/* Id of SSLTicketStatusType */
+					var idSSLTicketStatusType = ActionParameters.GetIntOrNull("IdSSLTicketStatusType");
+
 					/* Title of the new ticket. */
 					var title = ActionParameters.GetStringOrNull("Title");
 
@@ -229,7 +232,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					/* Url of attached file (if any). */
 					var attachUrl = ActionParameters.GetStringOrNull("AttachedUrl");
 
-					var result = await SupportServiceBL.CreateTicketAsync(currentIdAppUser, idProduct, idType, title,
+					var result = await SupportServiceBL.CreateTicketAsync(currentIdAppUser, idProduct, idType, idSSLTicketStatusType, title,
 						comment, attachName, attachUrl);
 
 					return new ProcessActionResult

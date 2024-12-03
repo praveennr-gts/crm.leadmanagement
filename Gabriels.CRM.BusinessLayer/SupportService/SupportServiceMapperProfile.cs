@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.SupportService;
 using Gabriels.CRM.BusinessLayer.Entities.SupportService.TicketData;
 using Gabriels.CRM.DataAccessLayer.Entities.SupportService;
@@ -70,6 +71,7 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 				.ForMember(dst => dst.IdStatus, map => map.MapFrom(src => src.IdTicketStatusType))
 				.ForMember(dst => dst.IdCostType, map => map.MapFrom(src => src.IdTicketCostType))
 				.ForMember(dst => dst.IdProductType, map => map.MapFrom(src => src.IdProductType))
+				.ForMember(dst => dst.IdSSLTicketStatus, map => map.MapFrom(src => (SSLTicketStatus)src.IdSSLTicketStatusType))
 
 				.ForMember(dst => dst.LastComment, map => map.MapFrom(src => src.LastComment))
 				.ForMember(dst => dst.LastCommentDate, map => map.MapFrom(src => src.LastCommentDate))
