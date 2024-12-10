@@ -57,6 +57,8 @@ BEGIN
 			) B ON A.Value = B.IdListing
 			AND RowNo = 1
 		LEFT JOIN Listing_PropertyWebsite C ON A.Value = c.IdListing
+			AND C.DateExpired > GETDATE()
+			AND C.ProcessStatus = 1
 	END
 
 	IF @Channel = 'Rentals'
@@ -92,7 +94,28 @@ BEGIN
 			) B ON A.Value = B.IdListing
 			AND RowNo = 1
 		LEFT JOIN Listing_PropertyWebsite C ON A.Value = c.IdListing
+			AND C.DateExpired > GETDATE()
+			AND C.ProcessStatus = 1
 	END
+
+	IF @Channel = 'Sold,Rented'
+	BEGIN
+		SELECT A.[Value] AS IdListing
+		FROM @IdListings A
+	END
+
+	IF @Channel = 'Sold'
+	BEGIN
+		SELECT A.[Value] AS IdListing
+		FROM @IdListings A
+	END
+
+	IF @Channel = 'Rented'
+	BEGIN
+		SELECT A.[Value] AS IdListing
+		FROM @IdListings A
+	END
+
 END
 GO
 

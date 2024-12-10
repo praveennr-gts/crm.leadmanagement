@@ -753,8 +753,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				{
 					double annualTax = 0;
 					if (src.Price?.Tax?.Annual != null &&
-					    !string.IsNullOrEmpty(src.Price.Tax.Annual.Value) &&
-					    double.TryParse(src.Price.Tax.Annual.Value, out annualTax))
+						!string.IsNullOrEmpty(src.Price.Tax.Annual.Value) &&
+						double.TryParse(src.Price.Tax.Annual.Value, out annualTax))
 					{
 						return $"{annualTax:C}";
 					}
@@ -765,8 +765,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				{
 					double annualTax = 0;
 					if (src.Price?.Tax?.Annual != null &&
-					    !string.IsNullOrEmpty(src.Price.Tax.Annual.Local) &&
-					    double.TryParse(src.Price.Tax.Annual.Local, out annualTax))
+						!string.IsNullOrEmpty(src.Price.Tax.Annual.Local) &&
+						double.TryParse(src.Price.Tax.Annual.Local, out annualTax))
 					{
 						return $"{annualTax:C}";
 					}
@@ -777,8 +777,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				{
 					double annualTax = 0;
 					if (src.Price?.Tax?.Annual != null &&
-					    !string.IsNullOrEmpty(src.Price.Tax.Annual.Value) &&
-					    double.TryParse(src.Price.Tax.Annual.Value, out annualTax))
+						!string.IsNullOrEmpty(src.Price.Tax.Annual.Value) &&
+						double.TryParse(src.Price.Tax.Annual.Value, out annualTax))
 					{
 						return annualTax;
 					}
@@ -789,8 +789,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				{
 					double tax = 0;
 					if (src.Price?.Tax?.Monthly != null &&
-					    !string.IsNullOrEmpty(src.Price.Tax.Monthly.Value) &&
-					    double.TryParse(src.Price.Tax.Monthly.Value, out tax))
+						!string.IsNullOrEmpty(src.Price.Tax.Monthly.Value) &&
+						double.TryParse(src.Price.Tax.Monthly.Value, out tax))
 					{
 						return $"{tax:C}";
 					}
@@ -801,8 +801,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				{
 					double tax = 0;
 					if (src.Price?.Tax?.Monthly != null &&
-					    !string.IsNullOrEmpty(src.Price.Tax.Monthly.Local) &&
-					    double.TryParse(src.Price.Tax.Monthly.Local, out tax))
+						!string.IsNullOrEmpty(src.Price.Tax.Monthly.Local) &&
+						double.TryParse(src.Price.Tax.Monthly.Local, out tax))
 					{
 						return $"{tax:C}";
 					}
@@ -812,9 +812,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.RealEstateTaxMonthlyUnformatted, map => map.MapFrom((src, dest, result) =>
 				{
 					double tax = 0;
-					if (src.Price?.Tax?.Monthly != null && 
-					    !string.IsNullOrEmpty(src.Price.Tax.Monthly.Value) &&
-					    double.TryParse(src.Price.Tax.Monthly.Value, out tax))
+					if (src.Price?.Tax?.Monthly != null &&
+						!string.IsNullOrEmpty(src.Price.Tax.Monthly.Value) &&
+						double.TryParse(src.Price.Tax.Monthly.Value, out tax))
 					{
 						return tax;
 					}
@@ -851,11 +851,11 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					src.BuildingOrCommunity != null && !string.IsNullOrEmpty(src.BuildingOrCommunity.UnitId)
 						? src.BuildingOrCommunity.UnitId
 						: string.Empty))
-                .ForMember(dst => dst.BuildingName, map => map.MapFrom(src =>
-                    src.BuildingOrCommunity != null && !string.IsNullOrEmpty(src.BuildingOrCommunity.Name.Value)
-                        ? src.BuildingOrCommunity.Name.Value
-                        : string.Empty))
-                .ForMember(dst => dst.VideoEmbedCode, map => map.MapFrom(src =>
+				.ForMember(dst => dst.BuildingName, map => map.MapFrom(src =>
+					src.BuildingOrCommunity != null && !string.IsNullOrEmpty(src.BuildingOrCommunity.Name.Value)
+						? src.BuildingOrCommunity.Name.Value
+						: string.Empty))
+				.ForMember(dst => dst.VideoEmbedCode, map => map.MapFrom(src =>
 					src.Media != null && !string.IsNullOrEmpty(src.Media.VideoEmbedCode)
 						? src.Media.VideoEmbedCode
 						: string.Empty))
@@ -887,7 +887,10 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 					return string.Empty;
 				}))
-				.ForMember(dst => dst.StatusFlags, map => map.MapFrom(src => src.Flags.Status));
+				.ForMember(dst => dst.StatusFlags, map => map.MapFrom(src => src.Flags.Status))
+				.ForMember(dst => dst.IsManuallyEntered, map => map.MapFrom(src => src.Meta.IdWeb != null &&
+					src.Meta.IdWeb.StartsWith("crm", StringComparison.OrdinalIgnoreCase) &&
+					src.Meta.IdWeb.EndsWith("el", StringComparison.OrdinalIgnoreCase)));
 		}
 	}
 }
