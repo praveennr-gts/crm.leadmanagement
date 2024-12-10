@@ -65,6 +65,7 @@ BEGIN
 		,@IdWebsite INT
 		,@PrimaryIdAgent NVARCHAR(50)
 		,@PrimaryIdAgent_IdAccount INT
+		,@ELId INT
 
 	IF ISNULL(@DateCreated, '') = ''
 	BEGIN
@@ -107,13 +108,16 @@ BEGIN
 		SET @IdAccount = 774
 	END
 
+	SET @ELId = (SELECT MAX(Id)+1 FROM EnterListings_ManuallyEntered WITH (NOLOCK))
+
 	IF (
 			ISNULL(@IdListing, '') = ''
 			OR @IdListing IS NULL
 			)
 	BEGIN
 		SET @NewIdListing = (
-				SELECT CAST(@ClientIdWebsite AS NVARCHAR) + '-' + 'l' + '-' + CAST(@IdAccount AS NVARCHAR) + '-' + REPLACE(REPLACE(REPLACE(SUBSTRING(CONVERT(VARCHAR, @DateCreated, 121), 1, 10) + LTRIM(RTRIM(SUBSTRING(CONVERT(VARCHAR, @DateCreated, 121), 11, LEN(CONVERT(VARCHAR, @DateCreated, 121)) - 1))), '-', ''), ':', ''), '.', '')+'me'
+				SELECT CASE WHEN (@IdAccountgroup <> 680) THEN CAST(@ClientIdWebsite AS NVARCHAR) + '-' + 'l' + '-' + CAST(@IdAccount AS NVARCHAR) + '-' + 'crm' + CAST(@ELId AS VARCHAR) + REPLACE(SUBSTRING(CONVERT(VARCHAR, @DateCreated, 23), 1, 10) ,'-','') + 'el'
+					ELSE CAST(@IdAccount AS NVARCHAR) + '-' + 'crm' + CAST(@ELId AS VARCHAR) + REPLACE(SUBSTRING(CONVERT(VARCHAR, @DateCreated, 23), 1, 10) ,'-','') + 'el' END
 				)
 		SET @IdListing = @NewIdListing
 	END
