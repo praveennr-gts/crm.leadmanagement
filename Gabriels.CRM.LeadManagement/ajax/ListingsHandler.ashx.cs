@@ -1898,7 +1898,7 @@ namespace LeadManagement.ajax
 						.Select(g => myListings.FirstOrDefault(m => m.IdListing == g.Key) ?? g.First())
 						.ToList();
 
-						if (allListings == null || allListings.Count <= 0)
+					if (allListings == null || allListings.Count <= 0)
 					{
 						return new ProcessActionResult
 						{
