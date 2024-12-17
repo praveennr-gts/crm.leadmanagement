@@ -137,5 +137,13 @@ namespace Gabriels.CRM.DataAccessLayer.StripePayments
                 SubscriptionId = subscriptionId
             });
         }
+
+        public async Task<string> GetSingleInvoiceSubscriptionIdAsync(int idAppUser)
+        {
+            return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetSingleInvoiceSubscriptionId", new
+            {
+                IdAppUser = idAppUser
+            });
+        }
     }
 }

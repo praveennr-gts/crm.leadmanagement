@@ -42,6 +42,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
         private const string CheckPromocodeAvailability = "CheckPromocodeAvailability";
 
+        private const string ActivateAgentWebsiteSubscription = "ActivateAgentWebsiteSubscription";
+        private const string DeactivateAgentWebsiteSubscription = "DeactivateAgentWebsiteSubscription";
+        private const string CheckPaymentMethodAvailability = "CheckPaymentMethodAvailability";
+
         public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
 
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
@@ -347,8 +351,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 					try
 					{
-						var subscriptionCreateResponse = await StripePaymentsBL.CreateStripeSubscription(currentUser, (int)SubscriptionPlanType.Monthly, 
-							false, false, null, "default_incomplete", promocode, ProductType.BrokerWebsite);
+						var subscriptionCreateResponse = await StripePaymentsBL.CreateBrokerWebsiteSubscription(currentUser);
 						if(subscriptionCreateResponse.Status)
 						{
 							return new ProcessActionResult
@@ -520,6 +523,35 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								Message = $"The Stripe subscription id {subscriptionId} is not valid."
 							};
 						}
+						////
+						var SingleInvoiceSubscriptionId = await StripePaymentsBL.GetSingleInvoiceSubscriptionIdAsync(currentUser.IdAppUser);
+						if (!string.IsNullOrWhiteSpace(SingleInvoiceSubscriptionId))
+						{
+						var subscriptionItems = new List<SubscriptionItemOptions>();
+						var options = new SubscriptionUpdateOptions();
+						var brokerAgentWebsitePayment = await StripePaymentsBL.GetConfigurationPaymentTypeAsync((PaymentType)paymentLog.IdPaymentType);
+						if (!await StripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync(paymentLog.IdPaymentType, currentUser.IdAppUser, null))
+						{
+							subscriptionItems.Add(new SubscriptionItemOptions { Price = brokerAgentWebsitePayment.StripePriceId });
+							options.Items = subscriptionItems;
+							options.ProrationBehavior = "always_invoice";
+						}
+						else if (subscription.Items.Any(x => x.Price.Id == brokerAgentWebsitePayment.StripePriceId))
+						{
+							var subscriptionItem = subscription.Items.Where(x => x.Price.Id == brokerAgentWebsitePayment.StripePriceId).FirstOrDefault();
+							subscriptionItems.Add(new SubscriptionItemOptions { Id = subscriptionItem.Id, Quantity = subscriptionItem.Quantity + 1 });
+							options.Items = subscriptionItems;
+							options.ProrationBehavior = "always_invoice";
+						}
+
+						if (!await StripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync(paymentLog.IdPaymentType, currentUser.IdAppUser, null))
+						{
+							await StripePaymentsBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, paymentLog.IdPaymentType, null, subscription.Id);
+						}
+						var service = new SubscriptionService();
+						subscription = await service.UpdateAsync(subscription.Id, options);
+						}
+						/////
 
 						await StripePaymentsBL.UpdatePaymentLogEntryAsync(
 							subscription.LatestInvoice?.PaymentIntent?.Invoice?.Id,
@@ -627,6 +659,89 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					catch (StripeException exception)
 					{
 						ExceptionLogger.LogException(new CRMException("Failed to check promocode availability.", exception));
+						return new ProcessActionResult
+						{
+							Status = false
+						};
+					}                        
+                }
+
+				case ActivateAgentWebsiteSubscription:
+                {
+					StripeConfiguration.ApiKey = await EnvironmentVariablesBL.GetEnvironmentVariableAsync(
+                    StripeSecretApiKeyAgentWebsiteVariableName);
+					try
+					{
+						var subscriptionCreateResponse = await StripePaymentsBL.ActivateAgentWebsiteSubscription(currentUser, ActionParameters.GetString("idAgent"));
+						if(subscriptionCreateResponse.Status)
+						{
+							return new ProcessActionResult
+							{
+								Status = true, Data = new
+								{
+									stripeKey = settings.StripePublishableApiKeyPropertyWebsite,
+									subscriptionId = subscriptionCreateResponse.Subscription.Id,
+									paymentIntentClientSecret = subscriptionCreateResponse.Subscription.LatestInvoice.PaymentIntent?.ClientSecret,
+									setupItentClientSecret = subscriptionCreateResponse.Subscription.PendingSetupIntent?.ClientSecret,
+									displayItems = subscriptionCreateResponse.DisplayItems.ToArray(),
+									total = subscriptionCreateResponse.Total,
+									paymentMethod = subscriptionCreateResponse.PaymentMethod
+								}
+							};
+						}
+						else
+						{
+							return new ProcessActionResult
+							{
+								Status = false, Message = subscriptionCreateResponse.Message
+                            };
+						}
+					}
+					catch (StripeException exception)
+					{
+						ExceptionLogger.LogException(new CRMException("Failed to activate agentwebsite subscription.", exception));
+						return new ProcessActionResult
+						{
+							Status = false, Message = "Failed to activate agentwebsite subscription."
+                        };
+					}                        
+                }
+
+				case DeactivateAgentWebsiteSubscription:
+                {
+					StripeConfiguration.ApiKey = await EnvironmentVariablesBL.GetEnvironmentVariableAsync(
+                    StripeSecretApiKeyAgentWebsiteVariableName);
+					try
+					{
+						return new ProcessActionResult
+						{
+							Status = await StripePaymentsBL.DeactivateAgentWebsiteSubscription(currentUser, ActionParameters.GetString("IdAgent"))
+                        };
+					}
+					catch (StripeException exception)
+					{
+						ExceptionLogger.LogException(new CRMException("Failed deactivate agentWebsite subscription.", exception));
+						return new ProcessActionResult
+						{
+							Status = false
+						};
+					}                        
+                }
+
+				case CheckPaymentMethodAvailability:
+                {
+					StripeConfiguration.ApiKey = await EnvironmentVariablesBL.GetEnvironmentVariableAsync(
+					StripeSecretApiKeyPropertyWebsiteVariableName);
+					try
+					{
+						return new ProcessActionResult
+						{
+							Status = await StripePaymentsBL.GetStripeCustomerPaymentMethod(currentUser) == null ? false : true,
+                        };
+					}
+					catch (StripeException exception)
+					{
+						ExceptionLogger.LogException(new CRMException("Failed to payment method availability.", exception));
 						return new ProcessActionResult
 						{
 							Status = false

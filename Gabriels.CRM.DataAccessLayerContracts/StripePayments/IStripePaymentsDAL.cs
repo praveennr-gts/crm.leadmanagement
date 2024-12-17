@@ -31,5 +31,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.StripePayments
         Task<string> GetMonthlyPlanSubscriptionIdForCancelAsync(int idAppUser, string idListing);
 
         Task<IEnumerable<PaymentLogInfo>> GetMultipleSubscriptionsForCancelByIdAsync(string subscriptionId);
+
+        Task<string> GetSingleInvoiceSubscriptionIdAsync(int idAppUser);
     }
 }
