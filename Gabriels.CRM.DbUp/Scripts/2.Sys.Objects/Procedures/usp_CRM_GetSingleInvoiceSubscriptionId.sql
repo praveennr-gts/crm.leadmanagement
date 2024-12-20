@@ -1,0 +1,100 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_GetSingleInvoiceSubscriptionId] @IdAppUser INT
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	DECLARE @CurrentUserRole INT = NULL
+		,@BWAdminRole INT = NULL
+		,@BWMasterRole INT = NULL
+		,@BrokerIdWebsite INT = 0
+		,@IdAccountGroup INT
+		,@IdAccount INT
+		,@IdWebsite INT
+		,@SubscriptionId VARCHAR(300) = NULL
+	DECLARE @UserList AS TABLE (IdAppUser INT)
+
+	SELECT @IdAccountGroup = IdAccountGroup
+		,@IdAccount = IdAccount
+	FROM vw_AppUser_AppUserContexts
+	WHERE IdAppUser = @IdAppUser
+		AND DefaultContext = 1
+
+	SELECT @IdWebsite = IdWebsite
+	FROM Cache_ParentAccounts
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Roles
+			WHERE IdWebsite = @IdWebsite
+				AND RoleName IN (
+					'BW Master'
+					,'BW Admin'
+					)
+			)
+	BEGIN
+		SET @BrokerIdWebsite = @IdWebsite
+	END
+
+	SELECT @BWMasterRole = IdRole
+	FROM Roles
+	WHERE IdWebsite = @BrokerIdWebsite
+		AND RoleName = 'BW Master'
+
+	SELECT @BWAdminRole = IdRole
+	FROM Roles
+	WHERE IdWebsite = @BrokerIdWebsite
+		AND RoleName = 'BW Admin'
+
+	SELECT @CurrentUserRole = IdRole
+	FROM AppUser_Context_Roles
+	WHERE IdAppUserContext = @IdAppUserContext
+
+	IF (@CurrentUserRole = @BWMasterRole)
+		OR (@CurrentUserRole = @BWAdminRole)
+	BEGIN
+		INSERT INTO @UserList (IdAppUser)
+		SELECT DISTINCT IdAppUser
+		FROM AppUser_Contexts A
+		INNER JOIN AppUser_Context_Roles B ON A.IdAppUserContext = B.IdAppUserContext
+		WHERE B.IdRole = @BWMasterRole
+
+		INSERT INTO @UserList (IdAppUser)
+		SELECT DISTINCT IdAppUser
+		FROM AppUser_Contexts A
+		INNER JOIN AppUser_Context_Roles B ON A.IdAppUserContext = B.IdAppUserContext
+		WHERE B.IdRole = @BWAdminRole
+
+		SELECT @SubscriptionId = DISTINCT A.SubscriptionId
+		FROM Payments_Logs A
+		INNER JOIN Configuration_PaymentTypes B ON A.IdPaymentType = B.IdPaymentType
+		WHERE A.IdAppUser IN (
+				SELECT IdAppUser
+				FROM @UserList
+				)
+			AND B.PaymentType IN (
+				'MonthlyPropertyWebsite'
+				,'BrokerAgentWebsite'
+				,'MonthlyBrokerWebsite'
+				)
+			AND A.PaymentStatus = 'paid'
+			AND A.SubscriptionEndDate > Getdate()
+	END
+
+	SELECT @SubscriptionId AS SubscriptionId
+END
+GO
+
+GRANT EXEC
+	ON [dbo].usp_CRM_GetSingleInvoiceSubscriptionId
+	TO [crm]

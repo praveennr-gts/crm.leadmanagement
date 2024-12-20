@@ -10,6 +10,7 @@ CREATE
 ALTER PROCEDURE [dbo].[usp_CRM_CheckPaymentAsPaidByPaymentType] @IdPaymentType INT
 	,@IdAppUser INT
 	,@IdListing VARCHAR(200) = NULL
+	,@IdAgent VARCHAR(200) = NULL
 AS
 BEGIN
 	IF EXISTS (
@@ -22,6 +23,11 @@ BEGIN
 					IdListing = @IdListing
 					OR (ISNULL(IdListing, '') = ''
 					AND @IdListing IS NULL)
+					)
+				AND (
+					IdAgent = @IdAgent
+					OR (ISNULL(IdAgent, '') = ''
+					AND @IdAgent IS NULL)
 					)
 				AND IdAppUser = @IdAppUser
 			)
