@@ -26,14 +26,16 @@ namespace Gabriels.CRM.DataAccessLayer.StripePayments
         }
 
         public async Task<int> AddPaymentLogEntryAsync(int idAppUser, int idPaymentType, string idListing,
-            string subscriptionId)
+            string subscriptionId, string idAgent, string stripePriceId)
         {
             return await ExecuteAsync("usp_CRM_AddPaymentLog", new
             {
                 IdAppUser = idAppUser,
                 IdPaymentType = idPaymentType,
                 IdListing = idListing,
-                SubscriptionId = subscriptionId
+                SubscriptionId = subscriptionId,
+                IdAgent = idAgent,
+                StripePriceId = stripePriceId
             });
         }
 
@@ -45,9 +47,9 @@ namespace Gabriels.CRM.DataAccessLayer.StripePayments
             });
         }
 
-        public async Task<PaymentLogInfo> GetSubscriptionByIdAsync(string subscriptionId)
+        public async Task<IEnumerable<PaymentLogInfo>> GetSubscriptionByIdAsync(string subscriptionId)
         {
-            return await QueryFirstOrDefaultAsync<PaymentLogInfo>("usp_CRM_GetPaymentLogBySubscriptionId ", new
+            return await QueryAsync<PaymentLogInfo>("usp_CRM_GetPaymentLogBySubscriptionId ", new
             {
                 SubscriptionId = subscriptionId
             });
@@ -55,7 +57,7 @@ namespace Gabriels.CRM.DataAccessLayer.StripePayments
 
         public async Task<int> UpdatePaymentLogEntryAsync(string invoiceId,
             string invoiceStatus, string subscriptionId, string paymentStatus, string paymentIntentStatus,
-            DateTime? subscriptionEndDate)
+            DateTime? subscriptionEndDate, string idAgent, string idListing)
         {
             return await ExecuteAsync("usp_CRM_UpdatePaymentLog", new
             {
@@ -64,7 +66,9 @@ namespace Gabriels.CRM.DataAccessLayer.StripePayments
                 SubscriptionId = subscriptionId,
                 PaymentStatus = paymentStatus,
                 AdditionalInfo = paymentIntentStatus,
-                SubscriptionEndDate = subscriptionEndDate
+                SubscriptionEndDate = subscriptionEndDate,
+                IdAgent = idAgent,
+                IdListing = idListing
             });
         }
 
@@ -100,13 +104,14 @@ namespace Gabriels.CRM.DataAccessLayer.StripePayments
         }
         
 
-        public async Task<bool> CheckPaymentAsPaidByPaymentTypeAsync(int idPaymentType, int idAppUser, string idListing)
+        public async Task<bool> CheckPaymentAsPaidByPaymentTypeAsync(int idPaymentType, int idAppUser, string idListing, string idAgent)
         {
             return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CheckPaymentAsPaidByPaymentType", new
             {
                 IdPaymentType = idPaymentType,
                 IdAppUser = idAppUser,
-                IdListing = idListing
+                IdListing = idListing,
+                IdAgent = idAgent
             });
         }
         
@@ -130,11 +135,13 @@ namespace Gabriels.CRM.DataAccessLayer.StripePayments
             });
         }
         
-        public async Task<IEnumerable<PaymentLogInfo>> GetMultipleSubscriptionsForCancelByIdAsync(string subscriptionId)
+        public async Task<IEnumerable<PaymentLogInfo>> GetMultipleSubscriptionsForCancelByIdAsync(string subscriptionId, string idListing, bool isSingleInvoiceSubscription)
         {
             return await QueryAsync<PaymentLogInfo>("usp_CRM_GetMultiplePaymentLogsForCancelBySubscriptionId ", new
             {
-                SubscriptionId = subscriptionId
+                SubscriptionId = subscriptionId,
+                IdListing = idListing,
+                IsSingleInvoiceSubscription = isSingleInvoiceSubscription
             });
         }
 
