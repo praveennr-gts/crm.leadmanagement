@@ -52,6 +52,8 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			CreateMap<PhoneTypeInfo, PhoneType>().ReverseMap();
 
 			CreateMap<SSLTicketStatusTypeInfo, SSLTicketStatusType>();
+			
+			CreateMap<TemplateCategoryInfo, TemplateCategory>().ReverseMap();
 		}
 	}
 }

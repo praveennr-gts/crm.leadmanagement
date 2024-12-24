@@ -52,6 +52,7 @@ namespace LeadManagement.ajax
 		private const string GetListingEnhancementConfiguration = "GetListingEnhancementConfiguration";
 		private const string GetPhoneTypes = "GetPhoneTypes";
 		private const string GetSSLTicketStatusTypes = "GetSSLTicketStatusTypes";
+		private const string GetHomePageTemplateCategories = "GetHomePageTemplateCategories";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -543,6 +544,18 @@ namespace LeadManagement.ajax
 						Data = new
 						{
 							sslTicketStatusTypes = await ConfigurationBL.GetSSLTicketStatusTypesAsync()
+						}
+					};
+				}
+				
+				case GetHomePageTemplateCategories:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							templateCategories = await ConfigurationBL.GetHomePageTemplateCategoriesAsync()
 						}
 					};
 				}

@@ -2,6 +2,7 @@
 using Gabriels.CRM.BusinessLayer.BrokerWebsite;
 using Gabriels.CRM.Common.Authorization;
 using LeadManagement.ajax;
+using Newtonsoft.Json;
 using System;
 using System.Threading.Tasks;
 using System.Web.SessionState;
@@ -28,6 +29,14 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 
 		private const string SetFooterText = "setFooterText";
 		private const string GetFooterText = "getFooterText";
+
+		private const string GetHomePageTemplates = "getHomePageTemplates";
+		private const string GetHomePageTemplateById = "getHomePageTemplateById";
+		private const string GetStyleGuide = "getStyleGuide";
+		private const string SetStyleGuide = "setStyleGuide";
+		private const string RemoveHomePageTemplate = "removeHomePageTemplate";
+		private const string SaveHomePageTemplate = "saveHomePageTemplate";
+		private const string SetActiveHomePageTemplate = "setActiveHomePageTemplate";
 
 		private const string GetSSLCertificateTicketStatus = "getSSLCertificateTicketStatus";
 
@@ -246,7 +255,7 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 						Message = string.Empty
 					};
 				}
-
+				
 				case GetSSLCertificateTicketStatus:
 				{
 					return new ProcessActionResult
@@ -256,6 +265,76 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 						{
 							Status = await WebsiteManagementBL.GetSSLTicketStatusAsync(currentUser.IdAppUser)
 						},
+						Message = string.Empty
+					};
+				}
+
+				case GetHomePageTemplates:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = await WebsiteManagementBL.GetHomePageTemplatesAsync(currentUser.IdAppUser, ActionParameters.GetIntOrNull("idCategory")),
+						Message = string.Empty
+					};
+				}
+
+				case GetHomePageTemplateById:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = await WebsiteManagementBL.GetHomePageTemplateByIdAsync(ActionParameters.GetInt("idTemplate")),
+						Message = string.Empty
+					};
+				}
+
+				case SaveHomePageTemplate:
+				{
+					return new ProcessActionResult
+					{
+						Status = await WebsiteManagementBL.SaveHomePageTemplateAsync(currentUser.IdAppUser, JsonConvert.DeserializeObject<BusinessLayer.Entities.BrokerWebsite.HomePage.Template>(ActionParameters.GetString("data"))),
+						Data = null,
+						Message = string.Empty
+					};
+				}
+
+				case SetActiveHomePageTemplate:
+				{
+					return new ProcessActionResult
+					{
+						Status = await WebsiteManagementBL.SetActiveHomePageTemplateAsync(currentUser.IdAppUser, ActionParameters.GetString("idTemplate")),
+						Data = null,
+						Message = string.Empty
+					};
+				}
+
+				case RemoveHomePageTemplate:
+				{
+					return new ProcessActionResult
+					{
+						Status = await WebsiteManagementBL.RemoveHomePageTemplateAsync(currentUser.IdAppUser, ActionParameters.GetString("idTemplate")),
+						Data = null,
+						Message = string.Empty
+					};
+				}
+
+				case GetStyleGuide:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = await WebsiteManagementBL.GetStyleGuideAsync(currentUser.IdAppUser),
+						Message = string.Empty
+					};
+				}
+
+				case SetStyleGuide:
+				{
+					return new ProcessActionResult
+					{
+						Status = await WebsiteManagementBL.SetStyleGuideAsync(currentUser.IdAppUser, JsonConvert.DeserializeObject<BusinessLayer.Entities.BrokerWebsite.HomePage.StyleGuide>(ActionParameters.GetString("data"))),
+						Data = null,
 						Message = string.Empty
 					};
 				}
