@@ -227,7 +227,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					}
 
 					var paymentLogs = await StripePaymentsBL.GetSubscriptionByIdAsync(subscriptionId);
-					var paymentLog = paymentLogs.Where(x => x.SubscriptionId == subscriptionId).FirstOrDefault();
+					var paymentLog = paymentLogs.Where(x => x.SubscriptionId == SingleInvoiceSubscriptionId
+										&& x.IdListing == idListing
+                                        && x.PaymentStatus == "paid").FirstOrDefault();
                     if (paymentLog == null)
 					{
 						ExceptionLogger.LogException(new CRMException($"The Stripe subscription id - {subscriptionId} - is not valid."));
@@ -246,6 +248,27 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					{
 						var records = 0;
 
+						if (isSingleInvoiceSubscription)
+						{
+							var subscription = await subscriptionService.GetAsync(SingleInvoiceSubscriptionId);
+							var monthlyPropertyWebsite = await StripePaymentsBL.GetConfigurationPaymentTypeAsync(PaymentType.MonthlyPropertyWebsite);
+							var subscriptionItems = new List<SubscriptionItemOptions>();
+							var options = new SubscriptionUpdateOptions();
+							if (subscription.Items.Any(x => x.Price.Id == monthlyPropertyWebsite.StripePriceId))
+							{
+								var subscriptionItem = subscription.Items.Where(x => x.Price.Id == monthlyPropertyWebsite.StripePriceId).FirstOrDefault();
+								subscriptionItems.Add(new SubscriptionItemOptions { Id = subscriptionItem.Id, Quantity = subscriptionItem.Quantity - 1 });
+								options.Items = subscriptionItems;
+								options.ProrationBehavior = "none";
+								var service = new SubscriptionService();
+								await service.UpdateAsync(subscription.Id, options);
+								await StripePaymentsBL.UpdatePaymentLogEntryAsync(subscription.LatestInvoice?.PaymentIntent?.Invoice?.Id,
+										subscription.LatestInvoice?.PaymentIntent?.Invoice?.Status, subscription.Id, "canceled",
+										subscription.LatestInvoice?.PaymentIntent?.PaymentMethodTypes?.FirstOrDefault(),
+										DateTime.Now, null, idListing);
+							}
+						}
+							
 						// cancel the subscription immediately, if monthly or annual property website,
 						// otherwise cancel the subscription when current period end.
 						if (paymentLog.IdPaymentType == (int)PaymentType.MonthlyPropertyWebsite || paymentLog.IdPaymentType == (int)PaymentType.AnnualPropertyWebsite)
@@ -268,7 +291,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						// the user role will be updated in DB (to FreeAgent or AgentWebsite)
 						// so we need to force update the user's profile data
 						DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
-						DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
+						DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;							
 						return new ProcessActionResult
 						{
 							Status = records > 0,
@@ -521,8 +544,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 						var paymentLogs = await StripePaymentsBL.GetSubscriptionByIdAsync(subscriptionId);
 						var paymentLog = paymentLogs.Where(x => x.SubscriptionId == subscriptionId 						
-                        && x.IdAgent == idAgent
-                        && x.IdListing == idListing).FirstOrDefault();
+											&& x.IdAgent == idAgent
+											&& x.IdListing == idListing).FirstOrDefault();
                         if (paymentLog == null)
 						{
 							ExceptionLogger.LogException(new CRMException($"The Stripe subscription id {subscriptionId} is not valid."));
@@ -545,151 +568,139 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							var subscriptionItems = new List<SubscriptionItemOptions>();
 							var options = new SubscriptionUpdateOptions();
 						
-							if(isBrokerWebsite){                        
-							var brokerWebsitePayment = await StripePaymentsBL.GetConfigurationPaymentTypeAsync(PaymentType.MonthlyBrokerWebsite);
-							if (!await StripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.MonthlyBrokerWebsite, currentUser.IdAppUser, null, null))
-							{
+							if(isBrokerWebsite)
+							{                        
 							
-								subscriptionItems.Add(new SubscriptionItemOptions { Price = brokerWebsitePayment.StripePriceId });							
+								if (!await StripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.MonthlyBrokerWebsite, currentUser.IdAppUser, null, null))
+								{	
+									var brokerWebsitePayment = await StripePaymentsBL.GetConfigurationPaymentTypeAsync(PaymentType.MonthlyBrokerWebsite);
+									subscriptionItems.Add(new SubscriptionItemOptions { Price = brokerWebsitePayment.StripePriceId });	
+									await StripePaymentsBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, (int)PaymentType.MonthlyBrokerWebsite, null, subscription.Id, null, brokerWebsitePayment.StripePriceId);
+								}
+								if (!await StripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.BrokerWebsiteAgent, currentUser.IdAppUser, null, null))
+								{
+									var brokerWebsiteAgentPayment = await StripePaymentsBL.GetConfigurationPaymentTypeAsync(PaymentType.BrokerAgentWebsite);                
+									subscriptionItems.Add(new SubscriptionItemOptions { Price = brokerWebsiteAgentPayment.StripePriceId });
+									await StripePaymentsBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, (int)PaymentType.BrokerWebsiteAgent, null, subscription.Id, null, brokerWebsiteAgentPayment.StripePriceId);
+								}
+								if (!await StripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.BrokerWebsiteMLS, currentUser.IdAppUser, null, null))
+								{
+									var brokerWebsiteMlsPayment = await StripePaymentsBL.GetConfigurationPaymentTypeAsync(PaymentType.BrokerWebsiteMLS);							
+									subscriptionItems.Add(new SubscriptionItemOptions { Price = brokerWebsiteMlsPayment.StripePriceId });
+									await StripePaymentsBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, (int)PaymentType.BrokerWebsiteMLS, null, subscription.Id, null, brokerWebsiteMlsPayment.StripePriceId);
+								}	
 							}
-							if (!await StripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.BrokerWebsiteAgent, currentUser.IdAppUser, null, null))
+
+							if(isAgentWebsite)
 							{
-								var brokerWebsiteAgentPayment = await StripePaymentsBL.GetConfigurationPaymentTypeAsync(PaymentType.BrokerAgentWebsite);                
-								subscriptionItems.Add(new SubscriptionItemOptions { Price = brokerWebsiteAgentPayment.StripePriceId });
-							}
-							if (!await StripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.BrokerWebsiteMLS, currentUser.IdAppUser, null, null))
-							{
-								var brokerWebsiteMlsPayment = await StripePaymentsBL.GetConfigurationPaymentTypeAsync(PaymentType.BrokerWebsiteMLS);							
-								subscriptionItems.Add(new SubscriptionItemOptions { Price = brokerWebsiteMlsPayment.StripePriceId });                
+								var brokerAgentWebsitePayment = await StripePaymentsBL.GetConfigurationPaymentTypeAsync(PaymentType.BrokerAgentWebsite);
+								if (!await StripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.BrokerAgentWebsite, currentUser.IdAppUser, null, idAgent))
+								{							
+									if (subscription.Items.Any(x => x.Price.Id == brokerAgentWebsitePayment.StripePriceId))
+									{
+										var subscriptionItem = subscription.Items.Where(x => x.Price.Id == brokerAgentWebsitePayment.StripePriceId).FirstOrDefault();
+										subscriptionItems.Add(new SubscriptionItemOptions { Id = subscriptionItem.Id, Quantity = subscriptionItem.Quantity + 1 });
+									}
+									else
+									{
+										subscriptionItems.Add(new SubscriptionItemOptions { Price = brokerAgentWebsitePayment.StripePriceId });
+									}
+								}						
+
+								if (!await StripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.BrokerAgentWebsite, currentUser.IdAppUser, null, idAgent))
+								{
+									await StripePaymentsBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, (int)PaymentType.BrokerAgentWebsite, null, subscription.Id, idAgent, brokerAgentWebsitePayment.StripePriceId);
+								}
 							}
 						
-
-							if (!await StripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.MonthlyBrokerWebsite, currentUser.IdAppUser, null, null))
+							if(isPropertyWebsite)
 							{
-								await StripePaymentsBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, (int)PaymentType.MonthlyBrokerWebsite, null, subscription.Id, null, brokerWebsitePayment.StripePriceId);
+								var PropertyWebsitePayment = await StripePaymentsBL.GetConfigurationPaymentTypeAsync(PaymentType.MonthlyPropertyWebsite);
+								if (!await StripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.MonthlyPropertyWebsite, currentUser.IdAppUser, idListing, null))
+								{							
+									if (subscription.Items.Any(x => x.Price.Id == PropertyWebsitePayment.StripePriceId))
+									{
+										var subscriptionItem = subscription.Items.Where(x => x.Price.Id == PropertyWebsitePayment.StripePriceId).FirstOrDefault();
+										subscriptionItems.Add(new SubscriptionItemOptions { Id = subscriptionItem.Id, Quantity = subscriptionItem.Quantity + 1 });
+									}
+									else
+									{
+										subscriptionItems.Add(new SubscriptionItemOptions { Price = PropertyWebsitePayment.StripePriceId });
+									}
+								}						
 
-							}
-							if (isBrokerWebsite && !await StripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.BrokerWebsiteAgent, currentUser.IdAppUser, null, null))
-							{
-								await StripePaymentsBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, (int)PaymentType.BrokerWebsiteAgent, null, subscription.Id, null, brokerWebsitePayment.StripePriceId);
-							}
-
-							if (isBrokerWebsite && !await StripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.BrokerWebsiteMLS, currentUser.IdAppUser, null, null))
-							{
-								await StripePaymentsBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, (int)PaymentType.BrokerWebsiteMLS, null, subscription.Id, null, brokerWebsitePayment.StripePriceId);
-							}
-						}
-
-						if(isAgentWebsite)
-						{
-							var brokerAgentWebsitePayment = await StripePaymentsBL.GetConfigurationPaymentTypeAsync(PaymentType.BrokerAgentWebsite);
-							if (!await StripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.BrokerAgentWebsite, currentUser.IdAppUser, null, idAgent))
-							{							
-								if (subscription.Items.Any(x => x.Price.Id == brokerAgentWebsitePayment.StripePriceId))
+								if (!await StripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.MonthlyPropertyWebsite, currentUser.IdAppUser, idListing, null))
 								{
-									var subscriptionItem = subscription.Items.Where(x => x.Price.Id == brokerAgentWebsitePayment.StripePriceId).FirstOrDefault();
-									subscriptionItems.Add(new SubscriptionItemOptions { Id = subscriptionItem.Id, Quantity = subscriptionItem.Quantity + 1 });
-								}
-								else
-								{
-									subscriptionItems.Add(new SubscriptionItemOptions { Price = brokerAgentWebsitePayment.StripePriceId });
-								}
-							}						
-
-							if (!await StripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.BrokerAgentWebsite, currentUser.IdAppUser, null, idAgent))
-							{
-								await StripePaymentsBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, (int)PaymentType.BrokerAgentWebsite, null, subscription.Id, idAgent, brokerAgentWebsitePayment.StripePriceId);
+									await StripePaymentsBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, (int)PaymentType.MonthlyPropertyWebsite, idListing, subscription.Id, null, PropertyWebsitePayment.StripePriceId);
+								}	
 							}
-						}
-						
-						if(isPropertyWebsite)
-						{
-							var PropertyWebsitePayment = await StripePaymentsBL.GetConfigurationPaymentTypeAsync(PaymentType.MonthlyPropertyWebsite);
-							if (!await StripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.MonthlyPropertyWebsite, currentUser.IdAppUser, null, null))
-							{							
-								if (subscription.Items.Any(x => x.Price.Id == PropertyWebsitePayment.StripePriceId))
-								{
-									var subscriptionItem = subscription.Items.Where(x => x.Price.Id == PropertyWebsitePayment.StripePriceId).FirstOrDefault();
-									subscriptionItems.Add(new SubscriptionItemOptions { Id = subscriptionItem.Id, Quantity = subscriptionItem.Quantity + 1 });
-								}
-								else
-								{
-									subscriptionItems.Add(new SubscriptionItemOptions { Price = PropertyWebsitePayment.StripePriceId });
-								}
-							}						
 
-							if (!await StripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.BrokerAgentWebsite, currentUser.IdAppUser, null, null))
+							options.Items = subscriptionItems;
+							options.ProrationBehavior = "always_invoice";
+							var service = new SubscriptionService();
+							subscription = await service.UpdateAsync(subscription.Id, options);
+							}
+							/////end single invoice
+
+							await StripePaymentsBL.UpdatePaymentLogEntryAsync(
+								subscription.LatestInvoice?.PaymentIntent?.Invoice?.Id,
+								subscription.LatestInvoice?.PaymentIntent?.Invoice?.Status,
+								subscription.Id,
+								subscription.Status == "active" ? "paid" : subscription.Status,
+								subscription.LatestInvoice?.PaymentIntent?.PaymentMethodTypes?.FirstOrDefault(),
+								subscription.CurrentPeriodEnd, idAgent, idListing);
+
+							var websiteUrl = string.Empty;
+							
+							if (isPropertyWebsite)
 							{
-								await StripePaymentsBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, (int)PaymentType.BrokerAgentWebsite, idListing, subscription.Id, null, PropertyWebsitePayment.StripePriceId);
-							}	
-						}
+								var websiteData = await PropertyWebsiteBL.GetPropertyWebsiteAsync(idListing);
+								websiteUrl = websiteData?.WebsiteUrl ?? string.Empty;
+							}
 
-						options.Items = subscriptionItems;
-						options.ProrationBehavior = "always_invoice";
-						var service = new SubscriptionService();
-						subscription = await service.UpdateAsync(subscription.Id, options);
-						}
-						/////end single invoice
-
-						await StripePaymentsBL.UpdatePaymentLogEntryAsync(
-							subscription.LatestInvoice?.PaymentIntent?.Invoice?.Id,
-							subscription.LatestInvoice?.PaymentIntent?.Invoice?.Status,
-							subscription.Id,
-							subscription.Status == "active" ? "paid" : subscription.Status,
-							subscription.LatestInvoice?.PaymentIntent?.PaymentMethodTypes?.FirstOrDefault(),
-							subscription.CurrentPeriodEnd, idAgent, paymentLog.StripePriceId);
-
-						var websiteUrl = string.Empty;
-						// var isPropertyWebsite = !string.IsNullOrWhiteSpace(paymentLog.IdListing);
-						if (isPropertyWebsite)
-						{
-							var websiteData = await PropertyWebsiteBL.GetPropertyWebsiteAsync(paymentLog.IdListing);
-							websiteUrl = websiteData?.WebsiteUrl ?? string.Empty;
-						}
-
-						// if it is a successful subscription payment
-						// 1. we need to save default payment method in DB
-						// 2. the user role will be updated in DB (to AgentWebsite), so we need to force update the user's profile data
-						if (subscription.Status == "active")
-						{
-							await StripePaymentsBL.UpdateStripeCustomerDefaultPaymentMethod(currentUser, subscription.DefaultPaymentMethodId);
-						}
-
-						// get monthly plan subscription Id for cancel after successful payment
-						// if subscription has paid both monthly and annual plan return the monthly subscription Id
-						// or otherwise return null
-						var monthlyPlanSubscriptionId = subscription.Status == "active" ? await StripePaymentsBL.GetMonthlyPlanSubscriptionIdForCancelAsync(paymentLog.IdAppUser, paymentLog.IdListing) : string.Empty;
-
-						// cancel the monthly subscription immediately, after successful payment both stripe and DB,
-						// if subscription has paid status both monthly and annual plan  
-						if (subscription.Status == "active" && !string.IsNullOrWhiteSpace(monthlyPlanSubscriptionId))
-						{
-							await subscriptionService.CancelAsync(monthlyPlanSubscriptionId);
-							await StripePaymentsBL.CancelSubscriptionAsync(monthlyPlanSubscriptionId, DateTime.Now);
-						}
-
-						// if various interval(month and year) items chosen, this CreateStripeSubscription method
-						// call again based on FE given input params,
-						// domainType is custom domain or addSSLCertificate is true.
-						if (addCustomDomain || addSSLCertificate)
-						{
-							await StripePaymentsBL.CreateStripeSubscription(currentUser, null, addCustomDomain, addSSLCertificate, paymentLog.IdListing, null, null, 
-								!string.IsNullOrWhiteSpace(paymentLog.IdListing) ? ProductType.PropertyWebsite : ProductType.AgentWebsite, idAgent);
-						}
-
-						return new ProcessActionResult
-						{
-							Status = true, Data = new
+							// if it is a successful subscription payment
+							// 1. we need to save default payment method in DB
+							// 2. the user role will be updated in DB (to AgentWebsite), so we need to force update the user's profile data
+							if (subscription.Status == "active")
 							{
-								id = subscriptionId,
-								modalTitle = subscription.Status == "active" ? "Payment successful" : "Payment error",
-								buttonText = subscription.Status == "active" ? (!isPropertyWebsite ? "Close" : "View Website") : "Retry",
-								link = websiteUrl,
-								subscription = true,
-								idPaymentType = paymentLog.IdPaymentType
-							},
-							Message = StripePaymentsBL.GetResponseMessage(action, paymentLog.IdPaymentType, isPropertyWebsite, websiteUrl)
-						};
+								await StripePaymentsBL.UpdateStripeCustomerDefaultPaymentMethod(currentUser, subscription.DefaultPaymentMethodId);
+							}
+
+							// get monthly plan subscription Id for cancel after successful payment
+							// if subscription has paid both monthly and annual plan return the monthly subscription Id
+							// or otherwise return null
+							var monthlyPlanSubscriptionId = subscription.Status == "active" ? await StripePaymentsBL.GetMonthlyPlanSubscriptionIdForCancelAsync(currentUser.IdAppUser, idListing) : string.Empty;
+
+							// cancel the monthly subscription immediately, after successful payment both stripe and DB,
+							// if subscription has paid status both monthly and annual plan  
+							if (subscription.Status == "active" && !string.IsNullOrWhiteSpace(monthlyPlanSubscriptionId))
+							{
+								await subscriptionService.CancelAsync(monthlyPlanSubscriptionId);
+								await StripePaymentsBL.CancelSubscriptionAsync(monthlyPlanSubscriptionId, DateTime.Now);
+							}
+
+							// if various interval(month and year) items chosen, this CreateStripeSubscription method
+							// call again based on FE given input params,
+							// domainType is custom domain or addSSLCertificate is true.
+							if (addCustomDomain || addSSLCertificate)
+							{
+								await StripePaymentsBL.CreateStripeSubscription(currentUser, null, addCustomDomain, addSSLCertificate, idListing, null, null, 
+									!string.IsNullOrWhiteSpace(idListing) ? ProductType.PropertyWebsite : ProductType.AgentWebsite, idAgent);
+							}
+
+							return new ProcessActionResult
+							{
+								Status = true, Data = new
+								{
+									id = subscriptionId,
+									modalTitle = subscription.Status == "active" ? "Payment successful" : "Payment error",
+									buttonText = subscription.Status == "active" ? (!isPropertyWebsite ? "Close" : "View Website") : "Retry",
+									link = websiteUrl,
+									subscription = true,
+									idPaymentType = paymentLog.IdPaymentType
+								},
+								Message = StripePaymentsBL.GetResponseMessage(action, paymentLog.IdPaymentType, isPropertyWebsite, websiteUrl)
+							};
 					}
 					catch (ArgumentException argumentException)
 					{

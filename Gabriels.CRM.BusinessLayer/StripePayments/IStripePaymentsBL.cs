@@ -20,7 +20,7 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
         Task<IEnumerable<PaymentLog>> GetSubscriptionByIdAsync(string subscriptionId);
 
         Task<int> UpdatePaymentLogEntryAsync(string invoiceId, string invoiceStatus,
-            string subscriptionId, string paymentStatus, string paymentIntentStatus, DateTime? subscriptionEndDate, string idAgent, string stripePriceId);
+            string subscriptionId, string paymentStatus, string paymentIntentStatus, DateTime? subscriptionEndDate, string idAgent, string idListing);
 
         Task<int> UpdateSubscriptionEndDateAsync(string subscriptionId, string paymentStatus, DateTime subscriptionEndDate);
 
