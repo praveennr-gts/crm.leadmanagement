@@ -1,5 +1,7 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
+using Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite.HomePage;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
@@ -17,7 +19,21 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 		Task<int> SaveFooterTextAsync(int idAppUser, string footerText);
 
 		Task<string> GetFooterTextAsync(int idAppUser);
-
+		
 		Task<int> GetSSLTicketStatusAsync(int idAppUser);
+
+		Task<IEnumerable<TemplateInfo>> GetHomePageTemplatesAsync(int idAppUser, int? idCategory);
+
+		Task<TemplateInfo> GetHomePageTemplateByIdAsync(int idTemplate);
+
+		Task<int> SaveHomePageTemplateAsync(int idAppUser, TemplateInfo template);
+
+		Task<int> SetActiveHomePageTemplateAsync(int idAppUser, string idTemplate);
+
+		Task<int> RemoveHomePageTemplateAsync(int idAppUser, string idTemplate);
+
+		Task<StyleGuideInfo> GetStyleGuideAsync(int idAppUser);
+
+		Task<int> SetStyleGuideAsync(int idAppUser, StyleGuideInfo styleGuide);
 	}
 }
