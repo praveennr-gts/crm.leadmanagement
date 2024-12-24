@@ -383,8 +383,12 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			return QueryAsync<KeyValuePair<int, string>>("usp_Configuration_GetTaskPriority");
 		}
 
+		public async Task<IEnumerable<SSLTicketStatusTypeInfo>> GetSSLTicketStatusTypesAsync()
+		{
+			return await QueryAsync<SSLTicketStatusTypeInfo>("usp_Configuration_SupportService_GetSSLTicketStatusTypes");
+		}
+		
 		public async Task<IEnumerable<TemplateCategoryInfo>> GetHomePageTemplateCategoriesAsync()
 			=> await QueryAsync<TemplateCategoryInfo>("usp_Configuration_BrokerWebsite_GetHomePageTemplateCategory");
-
 	}
 }

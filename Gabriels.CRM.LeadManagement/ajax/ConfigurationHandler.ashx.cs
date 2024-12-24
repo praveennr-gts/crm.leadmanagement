@@ -51,6 +51,7 @@ namespace LeadManagement.ajax
 		private const string GetPaymentTypes = "GetPaymentTypes";
 		private const string GetListingEnhancementConfiguration = "GetListingEnhancementConfiguration";
 		private const string GetPhoneTypes = "GetPhoneTypes";
+		private const string GetSSLTicketStatusTypes = "GetSSLTicketStatusTypes";
 		private const string GetHomePageTemplateCategories = "GetHomePageTemplateCategories";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -535,17 +536,29 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case GetHomePageTemplateCategories:
+				case GetSSLTicketStatusTypes:
+				{
+					return new ProcessActionResult
 					{
-						return new ProcessActionResult
+						Status = true,
+						Data = new
 						{
-							Status = true,
-							Data = new
-							{
-								templateCategories = await ConfigurationBL.GetHomePageTemplateCategoriesAsync()
-							}
-						};
-					}
+							sslTicketStatusTypes = await ConfigurationBL.GetSSLTicketStatusTypesAsync()
+						}
+					};
+				}
+				
+				case GetHomePageTemplateCategories:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							templateCategories = await ConfigurationBL.GetHomePageTemplateCategoriesAsync()
+						}
+					};
+				}
 
 				default:
 				{

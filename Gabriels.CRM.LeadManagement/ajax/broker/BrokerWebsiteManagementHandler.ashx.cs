@@ -38,6 +38,8 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 		private const string SaveHomePageTemplate = "saveHomePageTemplate";
 		private const string SetActiveHomePageTemplate = "setActiveHomePageTemplate";
 
+		private const string GetSSLCertificateTicketStatus = "getSSLCertificateTicketStatus";
+
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
 		public IWebsiteManagementBL WebsiteManagementBL { get; set; }
@@ -124,7 +126,7 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					return new ProcessActionResult
 					{
 						Status = response.IdStatus,
-						Data = new { supportEmail = response.Details, errorNo = response.ErrorNo },
+						Data = new { supportEmail = response.Details, errorNo = response.ErrorNo, idTicket = response.IdTicket },
 						Message = string.Empty
 					};
 				}
@@ -143,7 +145,7 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 						return new ProcessActionResult
 						{
 							Status = response.IdStatus,
-							Data = new { supportEmail = response.Details, errorNo = response.ErrorNo },
+							Data = new { supportEmail = response.Details, errorNo = response.ErrorNo, idTicket = response.IdTicket },
 							Message = string.Empty
 						};
 					}
@@ -249,6 +251,19 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 						Data = new
 						{
 							FooterText = await WebsiteManagementBL.GetFooterTextAsync(currentUser.IdAppUser)
+						},
+						Message = string.Empty
+					};
+				}
+				
+				case GetSSLCertificateTicketStatus:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							Status = await WebsiteManagementBL.GetSSLTicketStatusAsync(currentUser.IdAppUser)
 						},
 						Message = string.Empty
 					};

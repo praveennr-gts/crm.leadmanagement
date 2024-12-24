@@ -1880,20 +1880,23 @@ namespace LeadManagement.ajax
 					var (myListings, totalListings) = await ListingsBL.GetFilteredListingsAsync(
 						filters, ListingFilterType.AgentListings, ElasticSearchType.Listings, fields);
 
-					var el = await EnterListingsBL.GetEnterListingsForPWMAsync("");
-					var allListings = new List<ListingES>();
-					if (el.Any())
+					var el = Enumerable.Empty<pw.Listing>();
+					if (string.IsNullOrEmpty(idListing) || totalListings <= 0)
 					{
-						allListings = el.Select(a => new ListingES
-                        {
-                           IdListing = a.IdListing,
-                           Address = a.Address,
-                           AddrDisplay = a.AddrDisplay,
-                           AddressDisplay = a.AddressDisplay,                               
-                        }).ToList();
+						el = await EnterListingsBL.GetEnterListingsForPWMAsync("");
 					}
 
-					allListings.AddRange(myListings.Where(l => !allListings.Any(i => i.IdListing == l.IdListing)));
+					var allListings = myListings
+						.Concat((el ?? Enumerable.Empty<pw.Listing>()).Select(a => new ListingES
+						{
+							IdListing = a.IdListing,
+							Address = a.Address,
+							AddrDisplay = a.AddrDisplay,
+							AddressDisplay = a.AddressDisplay,
+						}))
+						.GroupBy(l => l.IdListing)
+						.Select(g => myListings.FirstOrDefault(m => m.IdListing == g.Key) ?? g.First())
+						.ToList();
 
 					if (allListings == null || allListings.Count <= 0)
 					{

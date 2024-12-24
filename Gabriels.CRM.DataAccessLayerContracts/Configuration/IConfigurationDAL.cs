@@ -106,7 +106,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 
 		Task<IEnumerable<KeyValuePair<int, string>>> GetTaskPrioritiesAsync();
 
+		Task<IEnumerable<SSLTicketStatusTypeInfo>> GetSSLTicketStatusTypesAsync();
+		
 		Task<IEnumerable<TemplateCategoryInfo>> GetHomePageTemplateCategoriesAsync();
-
 	}
 }

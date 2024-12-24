@@ -103,10 +103,10 @@ namespace Gabriels.CRM.BusinessLayer.SupportService
 
 
 		public async Task<Tuple<IEnumerable<Ticket>, IEnumerable<InvolvedUser>, IEnumerable<Comment>>>
-			CreateTicketAsync(int idAppUser, int idProductType, int idTicketType, string title,
+			CreateTicketAsync(int idAppUser, int idProductType, int idTicketType, int? idSSLTicketStatusType, string title,
 				string comment, string attachedName, string attachedUrl)
 		{
-			var idTicket = await _supportServiceDAL.CreateTicketAsync(idAppUser, idProductType, idTicketType, title,
+			var idTicket = await _supportServiceDAL.CreateTicketAsync(idAppUser, idProductType, idTicketType, idSSLTicketStatusType, title,
 				comment, attachedName, attachedUrl);
 			return idTicket == -1 ? null : await GetTicketByIdAsync(idAppUser, idTicket);
 		}

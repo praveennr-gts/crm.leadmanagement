@@ -520,6 +520,12 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return await _configurationDAL.GetTaskPrioritiesAsync();
 		}
 
+		public async Task<IEnumerable<SSLTicketStatusType>> GetSSLTicketStatusTypesAsync()
+		{
+			var result = await _configurationDAL.GetSSLTicketStatusTypesAsync();
+			return Mapper.Map<IEnumerable<SSLTicketStatusType>>(result);
+		}
+		
 		public async Task<IEnumerable<TemplateCategory>> GetHomePageTemplateCategoriesAsync()
 		{
 			var result = await _configurationDAL.GetHomePageTemplateCategoriesAsync();
