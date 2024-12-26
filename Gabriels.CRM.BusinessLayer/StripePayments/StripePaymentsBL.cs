@@ -128,7 +128,7 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             var prodSubPayType = isBrokerAgentWebsite ? PaymentType.BrokerAgentWebsite : isBrokerWebsite ? PaymentType.MonthlyBrokerWebsite : isMonSub ? prodMonPayType : prodAnnPayType;
             var prodBrokerWebsiteAgent = PaymentType.BrokerWebsiteAgent;
             var prodBrokerWebsiteMLS = PaymentType.BrokerWebsiteMLS;
-            var prodBrokerAgentWebsite = PaymentType.BrokerAgentWebsite;
+            //var prodBrokerAgentWebsite = PaymentType.BrokerAgentWebsite;
             //var prodBrokerTeamWebsite = PaymentType.BrokerTeamWebsite;
 
             // if user chooses various interval(month and year) items it's true, else false.
@@ -203,15 +203,15 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
                 }
             }
 
-            var brokerAgentWebsitePayment = new StripePayment();
-            if (isBrokerAgentWebsite && !await CheckPaymentAsPaidByPaymentTypeAsync((int)prodBrokerAgentWebsite, currentUser.IdAppUser, null, idAgent))
-            {
-                brokerAgentWebsitePayment = await GetConfigurationPaymentTypeAsync(prodBrokerAgentWebsite);
-                if (!isVariousIntervalItems)
-                {
-                    subscriptionItems.Add(new SubscriptionItemOptions { Price = brokerAgentWebsitePayment.StripePriceId });
-                }
-            }
+            //var brokerAgentWebsitePayment = new StripePayment();
+            //if (isBrokerAgentWebsite && !await CheckPaymentAsPaidByPaymentTypeAsync((int)prodBrokerAgentWebsite, currentUser.IdAppUser, null, idAgent))
+            //{
+            //    brokerAgentWebsitePayment = await GetConfigurationPaymentTypeAsync(prodBrokerAgentWebsite);
+            //    if (!isVariousIntervalItems)
+            //    {
+            //        subscriptionItems.Add(new SubscriptionItemOptions { Price = brokerAgentWebsitePayment.StripePriceId });
+            //    }
+            //}
 
             //if (isBrokerWebsite && !await CheckPaymentAsPaidByPaymentTypeAsync((int)prodBrokerTeamWebsite, currentUser.IdAppUser, null))
             //{
@@ -266,10 +266,10 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
                 await AddPaymentLogEntryAsync(currentUser.IdAppUser, (int)prodBrokerWebsiteMLS, null, subscription.Id, idAgent, brokerWebsiteMlsPayment.StripePriceId);
             }
 
-            if (isBrokerAgentWebsite && !await CheckPaymentAsPaidByPaymentTypeAsync((int)prodBrokerAgentWebsite, currentUser.IdAppUser, null, idAgent))
-            {
-                await AddPaymentLogEntryAsync(currentUser.IdAppUser, (int)prodBrokerAgentWebsite, null, subscription.Id, idAgent, brokerAgentWebsitePayment.StripePriceId);
-            }
+            //if (isBrokerAgentWebsite && !await CheckPaymentAsPaidByPaymentTypeAsync((int)prodBrokerAgentWebsite, currentUser.IdAppUser, null, idAgent))
+            //{
+            //    await AddPaymentLogEntryAsync(currentUser.IdAppUser, (int)prodBrokerAgentWebsite, null, subscription.Id, idAgent, brokerAgentWebsitePayment.StripePriceId);
+            //}
 
             //if (isBrokerWebsite && !await CheckPaymentAsPaidByPaymentTypeAsync((int)prodBrokerTeamWebsite, currentUser.IdAppUser, null))
             //{
