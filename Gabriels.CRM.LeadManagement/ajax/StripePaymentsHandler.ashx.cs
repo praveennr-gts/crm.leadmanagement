@@ -345,7 +345,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								{
 									stripeKey = settings.StripePublishableApiKeyAgentWebsite,
 									subscriptionId = subscriptionCreateResponse.Subscription.Id,
-									paymentIntentClientSecret = subscriptionCreateResponse.Subscription.LatestInvoice.PaymentIntent?.ClientSecret,
+									paymentIntentClientSecret = subscriptionCreateResponse.Subscription.LatestInvoice?.PaymentIntent?.ClientSecret,
 									setupItentClientSecret = subscriptionCreateResponse.Subscription.PendingSetupIntent?.ClientSecret,
 									displayItems = subscriptionCreateResponse.DisplayItems.ToArray(),
 									total = subscriptionCreateResponse.Total,
@@ -388,7 +388,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								{
 									stripeKey = settings.StripePublishableApiKeyAgentWebsite,
 									subscriptionId = subscriptionCreateResponse.Subscription.Id,
-									paymentIntentClientSecret = subscriptionCreateResponse.Subscription.LatestInvoice.PaymentIntent?.ClientSecret,
+									paymentIntentClientSecret = subscriptionCreateResponse.Subscription.LatestInvoice?.PaymentIntent?.ClientSecret,
 									setupItentClientSecret = subscriptionCreateResponse.Subscription.PendingSetupIntent?.ClientSecret,
 									displayItems = subscriptionCreateResponse.DisplayItems.ToArray(),
 									total = subscriptionCreateResponse.Total,
@@ -436,7 +436,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								{
 									stripeKey = settings.StripePublishableApiKeyPropertyWebsite,
 									subscriptionId = subscriptionCreateResponse.Subscription.Id,
-									paymentIntentClientSecret = subscriptionCreateResponse.Subscription.LatestInvoice.PaymentIntent?.ClientSecret,
+									paymentIntentClientSecret = subscriptionCreateResponse.Subscription.LatestInvoice?.PaymentIntent?.ClientSecret,
 									setupItentClientSecret = subscriptionCreateResponse.Subscription.PendingSetupIntent?.ClientSecret,
 									displayItems = subscriptionCreateResponse.DisplayItems.ToArray(),
 									total = subscriptionCreateResponse.Total,
@@ -770,7 +770,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								{
 									stripeKey = settings.StripePublishableApiKeyPropertyWebsite,
 									subscriptionId = subscriptionCreateResponse.Subscription.Id,
-									paymentIntentClientSecret = subscriptionCreateResponse.Subscription.LatestInvoice.PaymentIntent?.ClientSecret,
+									paymentIntentClientSecret = subscriptionCreateResponse.Subscription.LatestInvoice?.PaymentIntent?.ClientSecret,
 									setupItentClientSecret = subscriptionCreateResponse.Subscription.PendingSetupIntent?.ClientSecret,
 									displayItems = subscriptionCreateResponse.DisplayItems.ToArray(),
 									total = subscriptionCreateResponse.Total,
