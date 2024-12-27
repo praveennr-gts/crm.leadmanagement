@@ -38,7 +38,7 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
 
         public async Task<int> AddPaymentLogEntryAsync(int idAppUser, int idPaymentType, string idListing, string subscriptionId, string idAgent, string stripePriceId)
         {
-            return await _stripePaymentsDAL.AddPaymentLogEntryAsync(idAppUser, idPaymentType, idListing, subscriptionId, idAgent, idAgent);
+            return await _stripePaymentsDAL.AddPaymentLogEntryAsync(idAppUser, idPaymentType, idListing, subscriptionId, idAgent, stripePriceId);
         }
 
         public async Task<PaymentLog> GetPaymentLogEntryAsync(string stripeSessionId)
