@@ -20,10 +20,12 @@ BEGIN
 		,@IdAccount INT
 		,@IdWebsite INT
 		,@SubscriptionId VARCHAR(300) = NULL
+		,@IdAppUserContext INT
 	DECLARE @UserList AS TABLE (IdAppUser INT)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = IdAccount
+		,@IdAppUserContext = IdAppUserContext
 	FROM vw_AppUser_AppUserContexts
 	WHERE IdAppUser = @IdAppUser
 		AND DefaultContext = 1
@@ -75,7 +77,7 @@ BEGIN
 		INNER JOIN AppUser_Context_Roles B ON A.IdAppUserContext = B.IdAppUserContext
 		WHERE B.IdRole = @BWAdminRole
 
-		SELECT @SubscriptionId = DISTINCT A.SubscriptionId
+		SELECT @SubscriptionId = A.SubscriptionId
 		FROM Payments_Logs A
 		INNER JOIN Configuration_PaymentTypes B ON A.IdPaymentType = B.IdPaymentType
 		WHERE A.IdAppUser IN (
