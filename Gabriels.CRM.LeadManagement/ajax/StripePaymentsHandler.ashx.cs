@@ -543,9 +543,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						var subscription = await subscriptionService.GetAsync(subscriptionId);
 
 						var paymentLogs = await StripePaymentsBL.GetSubscriptionByIdAsync(subscriptionId);
-						var paymentLog = paymentLogs.Where(x => x.SubscriptionId == subscriptionId 						
-											&& x.IdAgent == idAgent
-											&& x.IdListing == idListing).FirstOrDefault();
+						var paymentLog = paymentLogs.Where(x => x.SubscriptionId == subscriptionId).FirstOrDefault();
                         if (paymentLog == null)
 						{
 							ExceptionLogger.LogException(new CRMException($"The Stripe subscription id {subscriptionId} is not valid."));
