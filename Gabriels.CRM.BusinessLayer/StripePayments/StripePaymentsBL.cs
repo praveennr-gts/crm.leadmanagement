@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.StripePayments;
@@ -21,11 +22,13 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
         private readonly IStripePaymentsDAL _stripePaymentsDAL;
         private readonly IAccountBL _accountBL;
         private readonly IDynamicDataProviderFactory _dynamicDataProviderFactory;
-        public StripePaymentsBL(IStripePaymentsDAL stripePaymentsDAL, IAccountBL accountBL, IDynamicDataProviderFactory dynamicDataProviderFactory)
+        private readonly IConfigurationBL _configurationBL;
+        public StripePaymentsBL(IStripePaymentsDAL stripePaymentsDAL, IAccountBL accountBL, IDynamicDataProviderFactory dynamicDataProviderFactory, IConfigurationBL configurationBL)
         {
             _stripePaymentsDAL = stripePaymentsDAL;
             _accountBL = accountBL;
             _dynamicDataProviderFactory = dynamicDataProviderFactory;
+            _configurationBL = configurationBL;
         }
 
         public async Task<StripePayment> GetConfigurationPaymentTypeAsync(PaymentType paymentType)
@@ -130,6 +133,7 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             var prodBrokerWebsiteMLS = PaymentType.BrokerWebsiteMLS;
             //var prodBrokerAgentWebsite = PaymentType.BrokerAgentWebsite;
             //var prodBrokerTeamWebsite = PaymentType.BrokerTeamWebsite;
+            var isEnableBrokerWebsite = _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableBrokerWebsite);
 
             // if user chooses various interval(month and year) items it's true, else false.
             var isVariousIntervalItems = isMonSub && (addCustomDomain || addSSLCertificate);
@@ -231,7 +235,9 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
                 /* Automatically save the payment method to the subscription when the first payment is successful. */
                 PaymentSettings = customer.InvoiceSettings.DefaultPaymentMethodId == null ? new SubscriptionPaymentSettingsOptions { SaveDefaultPaymentMethod = "on_subscription" } : null,
                 PaymentBehavior = paymentBehavior,
-                PromotionCode = promocodeId
+                PromotionCode = promocodeId,
+                BillingCycleAnchorConfig = isEnableBrokerWebsite ? new SubscriptionBillingCycleAnchorConfigOptions { DayOfMonth = 1} : null,
+                ProrationBehavior = isEnableBrokerWebsite ? "always_invoice" : "none",
             };
             subscriptionOptions.AddExpand("latest_invoice.payment_intent");
             subscriptionOptions.AddExpand("pending_setup_intent");

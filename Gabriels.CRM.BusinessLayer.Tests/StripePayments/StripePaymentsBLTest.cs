@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Configuration;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.StripePayments
 {
@@ -26,6 +27,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.StripePayments
         public Mock<IApplicationUserProvider> appUserProvider;
         public Mock<ApplicationUser> appUser;
         public Mock<Context> context;
+        public Mock<IConfigurationBL> configurationBL;
 
         [SetUp]
         public void Setup()
@@ -36,10 +38,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.StripePayments
             dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
             appUserProvider = new Mock<IApplicationUserProvider>();
             context = new Mock<Context>();
+            configurationBL = new Mock<IConfigurationBL>();
 
             appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
             appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
-            stripePaymentsBL = new StripePaymentsBL(stripePaymentsDAL.Object, accountBL.Object, dynamicDataProviderFactory.Object);
+            stripePaymentsBL = new StripePaymentsBL(stripePaymentsDAL.Object, accountBL.Object, dynamicDataProviderFactory.Object, configurationBL.Object);
         }
 
         [Test]
