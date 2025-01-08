@@ -13,6 +13,7 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
                 .ForMember(dst => dst.Cost, map => map.MapFrom(src => (double)src.Cost)).ReverseMap();
 
             CreateMap<PaymentLogInfo, PaymentLog>().ReverseMap();
+            CreateMap<ProductSubscriptionInfo, ProductSubscription>();
         }
     }
 }

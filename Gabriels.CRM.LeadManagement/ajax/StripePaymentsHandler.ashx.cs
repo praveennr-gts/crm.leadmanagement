@@ -42,7 +42,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
         private const string CheckPromocodeAvailability = "CheckPromocodeAvailability";
 
-        public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
+		private const string GetAllActiveSubscriptions = "GetAllActiveSubscriptions";
+
+		public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
 
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 
@@ -634,7 +636,30 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					}                        
                 }
 
-                default:
+				case GetAllActiveSubscriptions:
+				{
+					try
+					{
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								Subscriptions = await StripePaymentsBL.GetAllActiveSubscriptionsAsync(currentUser.IdAppUser)
+							}
+						};
+					}
+					catch (StripeException exception)
+					{
+						ExceptionLogger.LogException(new CRMException("Failed to get all active subscriptions.", exception));
+						return new ProcessActionResult
+						{
+							Status = false
+						};
+					}
+				}
+
+				default:
 				{
 					throw new Exception($"Action implementation is missing for {action}.");
 				}
