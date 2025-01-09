@@ -52,5 +52,7 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
         string GetResponseMessage(string action, int idPaymentType, bool isPropertyWebsite, string websiteUrl);
 
         Task HandleStripeSubscriptionCanceled(Subscription stripeSubscription);
+
+        Task<IEnumerable<ProductSubscription>> GetAllActiveSubscriptionsAsync(int idAppUser);
     }
 }
