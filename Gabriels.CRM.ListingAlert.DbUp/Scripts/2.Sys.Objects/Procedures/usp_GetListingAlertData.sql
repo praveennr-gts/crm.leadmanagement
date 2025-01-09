@@ -12,6 +12,16 @@ AS
 BEGIN
 	SET XACT_ABORT ON
 
+	IF DATEPART(HOUR, GETDATE())=9
+AND  NOT EXISTS(SELECT TOP 1 1 FROM Process_ListingAlert a 
+INNER JOIN ListingAlert_Data b
+ON a.IdCampaign =b.IdCampaign
+WHERE a.IdAccountGroup<>680)
+Return;
+
+	INSERT INTO Pocket(Idpocket)
+	SELECT @IsPocketListings
+
 	IF (@IsPocketListings = 0)
 	BEGIN
 		SELECT DISTINCT a.idcampaign
@@ -168,6 +178,9 @@ BEGIN
 						OR lc5.IdCampaign IS NOT NULL
 						)
 					THEN 'https://www.homes.nyc/sales/new-york-city-ny-area/today-posted/price-high-sort'
+				WHEN la.IdAccountGroup = 170
+					AND cc.NoOfListings >= 50
+					THEN 'https://www.christiesrealestate.com/sales/int/2000000-2000000000-price'
 				ELSE ''
 				END AS 'SeeMoreNewListingsUrl'
 			,CASE 
@@ -249,6 +262,12 @@ BEGIN
 					THEN 'https://www.homes.nyc/sales/manhattan-ny-usa/today-open-house'
 				ELSE ''
 				END AS 'SeeMoreSalesOpenHousesUrl'
+			,CASE	
+				WHEN la.IdAccountGroup = 170
+					AND cc.NoOfListings >= 50
+					THEN ''
+				ELSE ''
+				END AS 'SeeMorePropertyListings'
 			,la.IsAgentAlert
 			,b.Agent1Name
 			,b.Agent1Email
@@ -268,6 +287,13 @@ BEGIN
 			,b.Agent4PhoneOffice
 			,b.IdMLS
 			,b.Region
+			,DATENAME(month, GETDATE()) + ' ' + CAST(DAY(GETDATE()) AS VARCHAR) AS CurrentDate
+			,'https://crm.christiesrealestate.net/ListingDetail/'+CAST(b.IdListing AS VARCHAR)+'?referer=mylistingmanager' AS SeoURL
+			,b.UnitAptId
+			,b.DecodePropertyType
+			,b.SqFeetInteriorDisplay
+			,b.SqFootAveragePrice
+			,b.AddrNeighborhoodPrimary
 			,CASE 
 				WHEN dbo.udf_CRM_GetConfigurationInfoKeyValue([configuration], 'enableListingAlertsEnhancement') = 'true'
 					THEN 1
@@ -341,13 +367,10 @@ BEGIN
 			,IdAccountGroup
 			,AddrDisplay AS AddressDisplay
 			,Price AS Price
-			,PropertyThumbnail AS PropertyThumbnail
+			,ISNULL(PropertyThumbnail,'https://s3.amazonaws.com/gabriels-velocity.xcelerate-us/assets/templatestudio/placeholder.jpg') AS PropertyThumbnail
 			,ContactName
 			,ContactEmail
-			,CASE WHEN (CONVERT(VARCHAR(10),DateCreated,121) = CONVERT(VARCHAR(10),GETDATE(),121)) THEN 1 ELSE 0 END AS newprivatelistings
-			,CASE WHEN (CONVERT(VARCHAR(10),DateCreated,121) <> CONVERT(VARCHAR(10),GETDATE(),121)) AND (AddrState = 'DC') THEN 1 ELSE 0 END AS dc
-			,CASE WHEN (CONVERT(VARCHAR(10),DateCreated,121) <> CONVERT(VARCHAR(10),GETDATE(),121)) AND (AddrState = 'VA') THEN 1 ELSE 0 END AS virginia
-			,CASE WHEN (CONVERT(VARCHAR(10),DateCreated,121) <> CONVERT(VARCHAR(10),GETDATE(),121)) AND (AddrState = 'MD') THEN 1 ELSE 0 END AS maryland
+			,CASE WHEN (CONVERT(VARCHAR(10),A.DateCreated,121) >= DATEADD(day,-14, GETDATE())+1)THEN 1 ELSE 0 END AS IsNewPrivateListing
 			,1 AS IsAgentAlert
 			,257931 AS IdCampaign
 			,756 AS IdWebsite
@@ -367,7 +390,6 @@ BEGIN
 			,AddrStateAbbr
 			,'' AS AddressFormatted
 			,AddrZip
-			,PropertyThumbnail
 			,'' AS Photos
 			,'' AS NameCountryISO3
 			,'' AS OpenHouseDate
@@ -375,19 +397,18 @@ BEGIN
 			,Bedroom
 			,BathsFull
 			,BathsPartial
-			,Price
 			,'' AS CommentsShort
 			,CommentsLong
 			,'' AS PostedDaysAgo
 			,'' AS CBSAName
 			,'' AS AgentPhoto
-			,'' AS AgentName
+			,'Washington Fine Properties' AS AgentName
 			,'' AS AgentTitle
 			,'' AS AgentDesignation
 			,'' AS AgentPhoneMobile
 			,'' AS AgentPhonePrimary
 			,'' AS AgentPhoneOffice
-			,'' AS AgentEmail
+			,'communications@wfp.com' AS AgentEmail
 			,'' AS AgentUrl
 			,'' AS PropertyWebsiteURL
 			,80265 AS IdTemplate
@@ -423,12 +444,18 @@ BEGIN
 			,'' AS IdMLS
 			,'' AS Region
 			,'' AS EnableListingAlertsEnhancement
-		FROM [CRM_Dev].dbo.Listing_PocketListing
+			,A.LdpURL AS SeoURL
+			,A.ListingStatus
+			--,CASE WHEN B.IdListing IS NOT NULL THEN ISNULL(B.DedicatedDomain,b.WebsiteUrl) ELSE   'https://wfp.crm.gabriels.net/PocketListingDetail/'+CAST(IdPocketListing AS VARCHAR)+'-pocket?referer=pocketlistingmanager' END AS SeoURL
+		FROM [CRM].dbo.Listing_PocketListing A
+		LEFT JOIN [CRM].dbo.Listing_PropertyWebsite B
+		ON CAST(A.IdPocketListing AS VARCHAR)=REPLACE(B.idlisting,'-pocket','')
 		WHERE IdAccountGroup = 756
+		ORDER BY CAST(PRICE AS INT) DESC
 	END
 END
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_GetListingAlertData]
+	ON [dbo].usp_GetListingAlertData
 	TO [crm]
