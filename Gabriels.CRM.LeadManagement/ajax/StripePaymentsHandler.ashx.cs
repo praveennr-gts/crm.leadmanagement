@@ -427,7 +427,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 					try
 					{
-						var subscriptionCreateResponse = await StripePaymentsBL.CreateStripeSubscription(currentUser, subscriptionPlanType, addCustomDomain, addSSLCertificate, idListing, "default_incomplete", promocode, ProductType.PropertyWebsite, null);
+						var subscriptionCreateResponse = await StripePaymentsBL.CreatePropertyWebsiteSubscription(currentUser, subscriptionPlanType, addCustomDomain, addSSLCertificate, idListing, promocode);
 						if(subscriptionCreateResponse.Status)
 						{
 							return new ProcessActionResult
@@ -577,7 +577,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								}
 								if (!await StripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.BrokerWebsiteAgent, currentUser.IdAppUser, null, null))
 								{
-									var brokerWebsiteAgentPayment = await StripePaymentsBL.GetConfigurationPaymentTypeAsync(PaymentType.BrokerAgentWebsite);                
+									var brokerWebsiteAgentPayment = await StripePaymentsBL.GetConfigurationPaymentTypeAsync(PaymentType.BrokerWebsiteAgent);                
 									subscriptionItems.Add(new SubscriptionItemOptions { Price = brokerWebsiteAgentPayment.StripePriceId });
 									await StripePaymentsBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, (int)PaymentType.BrokerWebsiteAgent, null, subscription.Id, null, brokerWebsiteAgentPayment.StripePriceId);
 								}

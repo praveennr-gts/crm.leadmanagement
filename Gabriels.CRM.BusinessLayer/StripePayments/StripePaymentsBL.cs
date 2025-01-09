@@ -134,6 +134,7 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             //var prodBrokerAgentWebsite = PaymentType.BrokerAgentWebsite;
             //var prodBrokerTeamWebsite = PaymentType.BrokerTeamWebsite;
             var isEnableBrokerWebsite = _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableBrokerWebsite);
+            var isApplyProration = isEnableBrokerWebsite && isMonSub;
 
             // if user chooses various interval(month and year) items it's true, else false.
             var isVariousIntervalItems = isMonSub && (addCustomDomain || addSSLCertificate);
@@ -236,8 +237,8 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
                 PaymentSettings = customer.InvoiceSettings.DefaultPaymentMethodId == null ? new SubscriptionPaymentSettingsOptions { SaveDefaultPaymentMethod = "on_subscription" } : null,
                 PaymentBehavior = paymentBehavior,
                 PromotionCode = promocodeId,
-                BillingCycleAnchorConfig = isEnableBrokerWebsite ? new SubscriptionBillingCycleAnchorConfigOptions { DayOfMonth = 1} : null,
-                ProrationBehavior = isEnableBrokerWebsite ? "always_invoice" : "none",
+                BillingCycleAnchorConfig = isApplyProration ? new SubscriptionBillingCycleAnchorConfigOptions { DayOfMonth = 1} : null,
+                ProrationBehavior = isApplyProration ? "always_invoice" : "none",
             };
             subscriptionOptions.AddExpand("latest_invoice.payment_intent");
             subscriptionOptions.AddExpand("pending_setup_intent");
@@ -517,12 +518,60 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
                 var subscription = await subscriptionService.GetAsync(SingleInvoiceSubscriptionId);
                 var displayItems = new Dictionary<string, long>();
                 long total = 0;
-                var brokerAgentWebsitePayment = await GetConfigurationPaymentTypeAsync(PaymentType.MonthlyBrokerWebsite);
+                var monthlyBrokerWebsitePayment = await GetConfigurationPaymentTypeAsync(PaymentType.MonthlyBrokerWebsite);
                 if (!await CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.MonthlyBrokerWebsite, currentUser.IdAppUser, null, null))
                 {
-                    displayItems.Add(brokerAgentWebsitePayment.DisplayName, brokerAgentWebsitePayment.Cost);
-                    total += brokerAgentWebsitePayment.Cost;
+                    displayItems.Add(monthlyBrokerWebsitePayment.DisplayName, monthlyBrokerWebsitePayment.Cost);
+                    total += monthlyBrokerWebsitePayment.Cost;
                 }
+                return new SubscriptionCreateResponse
+                {
+                    Subscription = subscription,
+                    DisplayItems = displayItems,
+                    Total = total,
+                    PaymentMethod = subscription.DefaultPaymentMethodId,
+                    Status = true,
+                    IsSingleInvoiceSubscription = true
+                };
+            }
+        }
+
+        public async Task<SubscriptionCreateResponse> CreatePropertyWebsiteSubscription(ApplicationUser currentUser, int? subscriptionPlanType,
+            bool addCustomDomain, bool addSSLCertificate, string idListing, string promocode)
+        {
+            var SingleInvoiceSubscriptionId = await GetSingleInvoiceSubscriptionIdAsync(currentUser.IdAppUser);
+            if (string.IsNullOrWhiteSpace(SingleInvoiceSubscriptionId) || subscriptionPlanType == (int)SubscriptionPlanType.Annual)
+            {
+                return await CreateStripeSubscription(currentUser, subscriptionPlanType, addCustomDomain, addSSLCertificate,
+                    idListing, "default_incomplete", promocode, ProductType.PropertyWebsite, null);
+            }
+            else
+            {
+                var subscriptionService = new SubscriptionService();
+                var subscription = await subscriptionService.GetAsync(SingleInvoiceSubscriptionId);
+                var displayItems = new Dictionary<string, long>();
+                long total = 0;                
+                if (!await CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.MonthlyPropertyWebsite, currentUser.IdAppUser, idListing, null))
+                {
+                    var monthlyPropertyWebsitePayment = await GetConfigurationPaymentTypeAsync(PaymentType.MonthlyPropertyWebsite);
+                    displayItems.Add(monthlyPropertyWebsitePayment.DisplayName, monthlyPropertyWebsitePayment.Cost);
+                    total += monthlyPropertyWebsitePayment.Cost;
+                }
+
+                if (addCustomDomain && !await CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.PropertyWebsiteCustomDomain, currentUser.IdAppUser, idListing, null))
+                {
+                    var customDomainPayment = await GetConfigurationPaymentTypeAsync(PaymentType.PropertyWebsiteCustomDomain);
+                    displayItems.Add(customDomainPayment.DisplayName, customDomainPayment.Cost);
+                    total += customDomainPayment.Cost;
+                }
+
+                if (addSSLCertificate && !await CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.PropertyWebsiteSSLCertificate, currentUser.IdAppUser, idListing, null))
+                {
+                    var sslPayment = await GetConfigurationPaymentTypeAsync(PaymentType.PropertyWebsiteSSLCertificate);
+                    displayItems.Add(sslPayment.DisplayName, sslPayment.Cost);
+                    total += sslPayment.Cost;
+                }
+
                 return new SubscriptionCreateResponse
                 {
                     Subscription = subscription,

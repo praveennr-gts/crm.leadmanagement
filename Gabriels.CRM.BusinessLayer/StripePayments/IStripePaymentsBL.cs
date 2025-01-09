@@ -61,6 +61,9 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
 
         Task<SubscriptionCreateResponse> CreateBrokerWebsiteSubscription(ApplicationUser currentUser);
 
+        Task<SubscriptionCreateResponse> CreatePropertyWebsiteSubscription(ApplicationUser currentUser, int? subscriptionPlanType,
+            bool addCustomDomain, bool addSSLCertificate, string idListing, string promocode);
+
         Task<string> GetStripeCustomerPaymentMethod(ApplicationUser currentUser);
     }
 }
