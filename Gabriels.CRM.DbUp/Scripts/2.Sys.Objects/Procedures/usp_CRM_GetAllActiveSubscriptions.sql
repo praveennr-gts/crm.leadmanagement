@@ -15,7 +15,7 @@ BEGIN
 				THEN 'Property Website'
 			WHEN (b.PaymentType LIKE '%AgentWebsite%')
 				THEN 'Agent Website'
-			END AS [Product type]
+			END AS [ProductType]
 		,CASE 
 			WHEN (b.PaymentType LIKE '%Monthly%')
 				THEN 'Monthly'
@@ -39,7 +39,7 @@ BEGIN
 				THEN ISNULL(d.DedicatedDomain, d.WebsiteUrl)
 			ELSE ''
 			END AS Url
-		,a.SubscriptionEndDate AS [Next Renewal date]
+		,a.SubscriptionEndDate
 		,a.SubscriptionId
 	FROM Payments_Logs a WITH (NOLOCK)
 	INNER JOIN Configuration_PaymentTypes b WITH (NOLOCK) ON a.IdPaymentType = b.IdPaymentType
@@ -53,6 +53,7 @@ BEGIN
 			,9
 			)
 		AND a.PaymentStatus = 'paid'
+		AND CONVERT(VARCHAR(10), a.SubscriptionEndDate, 121) >= CONVERT(VARCHAR(10), GETDATE(), 121)
 END
 GO
 
