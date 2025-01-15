@@ -152,5 +152,13 @@ namespace Gabriels.CRM.DataAccessLayer.StripePayments
                 IdAppUser = idAppUser
             });
         }
+
+        public async Task<IEnumerable<ProductSubscriptionInfo>> GetAllActiveSubscriptionsAsync(int idAppUser)
+        {
+            return await QueryAsync<ProductSubscriptionInfo>("usp_CRM_GetAllActiveSubscriptions ", new
+            {
+                IdAppuser = idAppUser
+            });
+        }
     }
 }

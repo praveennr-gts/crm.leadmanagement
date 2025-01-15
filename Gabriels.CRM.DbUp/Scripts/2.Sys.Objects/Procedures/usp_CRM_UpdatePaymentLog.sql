@@ -62,6 +62,7 @@ BEGIN
 
 		UPDATE Listing_PropertyWebsite
 		SET ProcessStatus = 0
+			,DateExpired = @SubscriptionEndDate
 		WHERE IdListing = @IdListing
 			AND ProcessStatus = - 2
 

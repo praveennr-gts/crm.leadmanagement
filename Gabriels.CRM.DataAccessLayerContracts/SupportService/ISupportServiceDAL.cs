@@ -33,7 +33,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.SupportService
 		Task<IEnumerable<LoginTokenDataInfo>> GetLoginTokensAsync(int idAppUser, string searchKey);
 
 
-		Task<int> CreateTicketAsync(int idAppUser, int idProductType, int idTicketType, string title,
+		Task<int> CreateTicketAsync(int idAppUser, int idProductType, int idTicketType, int? idSSLTicketStatusType, string title,
 			string comment, string attachedName, string attachedUrl);
 
 		Task<int> UpdateTicketAsync(int idAppUser, int idTicket, int idProductType, int idTicketType, int idCostType,

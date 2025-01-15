@@ -1,6 +1,10 @@
 ﻿using AutoMapper;
 using Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite;
+using Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite.HomePage;
 using Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite;
+using Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite.HomePage;
+using System;
+using System.Collections.Generic;
 
 namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 {
@@ -76,6 +80,42 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 					map => map.MapFrom(src => src.OfficeProfilePagePageMetaDescription));
 
 			CreateMap<TrialPeriodInfo, TrialPeriod>();
+
+			CreateMap<TemplateInfo, Template>()
+				.ForMember(dest => dest.Colors, opt => opt.MapFrom(src =>
+					new List<string> { src.PrimaryColor, src.SecondaryColor, src.TertiaryColor, src.AccentColor }))
+				.ForMember(dest => dest.Fonts, opt => opt.MapFrom(src => new Fonts
+				{
+					PrimaryFont = src.PrimaryFont,
+					SecondaryFont = src.SecondaryFont
+				}))
+				.ForMember(dst => dst.Updated,
+					map => map.MapFrom(src => src.DateUpdated));
+
+			CreateMap<Template, TemplateInfo>()
+				.ForMember(dest => dest.PrimaryColor, opt => opt.MapFrom(src => src.Colors[0]))
+				.ForMember(dest => dest.SecondaryColor, opt => opt.MapFrom(src => src.Colors[1]))
+				.ForMember(dest => dest.TertiaryColor, opt => opt.MapFrom(src => src.Colors[2]))
+				.ForMember(dest => dest.AccentColor, opt => opt.MapFrom(src => src.Colors[3]))
+				.ForMember(dest => dest.PrimaryFont, opt => opt.MapFrom(src => src.Fonts.PrimaryFont))
+				.ForMember(dest => dest.SecondaryFont, opt => opt.MapFrom(src => src.Fonts.SecondaryFont));
+
+			CreateMap<StyleGuideInfo, StyleGuide>()
+				.ForMember(dest => dest.Colors, opt => opt.MapFrom(src =>
+					new List<string> { src.PrimaryColor, src.SecondaryColor, src.TertiaryColor, src.AccentColor }))
+				.ForMember(dest => dest.Fonts, opt => opt.MapFrom(src => new Fonts
+				{
+					PrimaryFont = src.PrimaryFont,
+					SecondaryFont = src.SecondaryFont
+				}));
+
+			CreateMap<StyleGuide, StyleGuideInfo>()
+				.ForMember(dest => dest.PrimaryColor, opt => opt.MapFrom(src => src.Colors[0]))
+				.ForMember(dest => dest.SecondaryColor, opt => opt.MapFrom(src => src.Colors[1]))
+				.ForMember(dest => dest.TertiaryColor, opt => opt.MapFrom(src => src.Colors[2]))
+				.ForMember(dest => dest.AccentColor, opt => opt.MapFrom(src => src.Colors[3]))
+				.ForMember(dest => dest.PrimaryFont, opt => opt.MapFrom(src => src.Fonts.PrimaryFont))
+				.ForMember(dest => dest.SecondaryFont, opt => opt.MapFrom(src => src.Fonts.SecondaryFont));
 		}
 	}
 }

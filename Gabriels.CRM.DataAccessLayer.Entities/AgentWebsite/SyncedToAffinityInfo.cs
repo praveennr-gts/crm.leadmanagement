@@ -7,5 +7,7 @@
         public string Details { get; set; }
 
         public string ErrorNo { get; set; }
+
+        public int IdTicket { get; set; }
     }
 }

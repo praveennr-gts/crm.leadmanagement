@@ -83,7 +83,11 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.SupportService
 		/// This is an ID, since different clients should have access to different product types
 		/// </summary>
 		public int IdProductType { get; set; }
-		
+
+		/// <summary>
+		/// Status Id of SSL ticket progress, refer SSLTicketStatus enum
+		/// </summary>
+		public int IdSSLTicketStatusType { get; set; }
 
 		/// <summary>
 		/// Date in format mm/dd/yyyy OR Timestamp in mili-seconds

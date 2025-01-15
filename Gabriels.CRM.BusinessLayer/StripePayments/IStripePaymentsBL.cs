@@ -65,5 +65,7 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             bool addCustomDomain, bool addSSLCertificate, string idListing, string promocode);
 
         Task<string> GetStripeCustomerPaymentMethod(ApplicationUser currentUser);
+
+        Task<IEnumerable<ProductSubscription>> GetAllActiveSubscriptionsAsync(int idAppUser);
     }
 }

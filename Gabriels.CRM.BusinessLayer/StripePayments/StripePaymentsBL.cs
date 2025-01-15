@@ -595,5 +595,10 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             }
             return null;
         }
+
+        public async Task<IEnumerable<ProductSubscription>> GetAllActiveSubscriptionsAsync(int idAppUser)
+        {
+            return Mapper.Map<IEnumerable<ProductSubscription>>(await _stripePaymentsDAL.GetAllActiveSubscriptionsAsync(idAppUser));
+        }
     }
 }
