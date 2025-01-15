@@ -26,7 +26,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		Task<Template> GetHomePageTemplateByIdAsync(int idTemplate);
 
-		Task<bool> SaveHomePageTemplateAsync(int idAppUser, Template template);
+		Task<int> SaveHomePageTemplateAsync(int idAppUser, Template template);
 
 		Task<bool> SetActiveHomePageTemplateAsync(int idAppUser, string idTemplate);
 

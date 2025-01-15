@@ -59,8 +59,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return Mapper.Map<Template>(result);
 		}
 
-		public async Task<bool> SaveHomePageTemplateAsync(int idAppUser, Template template)
-			=> await _websiteManagementDAL.SaveHomePageTemplateAsync(idAppUser, Mapper.Map<TemplateInfo>(template)) > 0;
+		public async Task<int> SaveHomePageTemplateAsync(int idAppUser, Template template)
+			=> await _websiteManagementDAL.SaveHomePageTemplateAsync(idAppUser, Mapper.Map<TemplateInfo>(template));
 
 		public async Task<bool> SetActiveHomePageTemplateAsync(int idAppUser, string idTemplate)
 			=> await _websiteManagementDAL.SetActiveHomePageTemplateAsync(idAppUser, idTemplate) > 0;

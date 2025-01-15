@@ -109,7 +109,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 
 		public async Task<int> SaveHomePageTemplateAsync(int idAppUser, TemplateInfo template)
-			=> await ExecuteAsync("usp_CRM_BrokerWebsiteSaveHomePageTemplate", new
+			=> await QueryFirstOrDefaultAsync<int>("usp_CRM_BrokerWebsiteSaveHomePageTemplate", new
 			{
 				IdAppUser = idAppUser,
 				TemplateId = template.TemplateId,
