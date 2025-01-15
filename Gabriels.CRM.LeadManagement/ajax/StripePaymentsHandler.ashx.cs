@@ -227,8 +227,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					}
 
 					var paymentLogs = await StripePaymentsBL.GetSubscriptionByIdAsync(subscriptionId);
-					var paymentLog = paymentLogs.Where(x => x.SubscriptionId == SingleInvoiceSubscriptionId
-										&& x.IdListing == idListing
+					var paymentLog = paymentLogs.Where(x => x.SubscriptionId == subscriptionId
+                                        && x.IdListing == idListing
                                         && x.PaymentStatus == "paid").FirstOrDefault();
                     if (paymentLog == null)
 					{
