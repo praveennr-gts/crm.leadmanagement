@@ -8,7 +8,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite.HomePage
         public int TemplateId { get; set; }
         public List<string> Colors { get; set; }
         public Fonts Fonts { get; set; }
-        public string Category { get; set; }
+        public int? IdCategory { get; set; }
         public string Title { get; set; }
         public bool UserTheme { get; set; }
         public bool? IsCurrentTemplate { get; set; }

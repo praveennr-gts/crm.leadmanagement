@@ -293,8 +293,10 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 				{
 					return new ProcessActionResult
 					{
-						Status = await WebsiteManagementBL.SaveHomePageTemplateAsync(currentUser.IdAppUser, JsonConvert.DeserializeObject<BusinessLayer.Entities.BrokerWebsite.HomePage.Template>(ActionParameters.GetString("data"))),
-						Data = null,
+						Status = true,
+						Data = new {
+							TemplateId = await WebsiteManagementBL.SaveHomePageTemplateAsync(currentUser.IdAppUser, JsonConvert.DeserializeObject<BusinessLayer.Entities.BrokerWebsite.HomePage.Template>(ActionParameters.GetString("data")))
+						},
 						Message = string.Empty
 					};
 				}
