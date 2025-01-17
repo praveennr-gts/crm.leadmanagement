@@ -263,6 +263,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var serviceAreasInfo = Mapper.Map<List<ServiceAreaInfo>>(serviceAreas);
 			var testimonialsInfo = Mapper.Map<List<TestimonialInfo>>(testimonials);
 			var pressInfo = Mapper.Map<List<PressInfo>>(press);
+			var isPrimaryEmailModified = !string.IsNullOrWhiteSpace(primaryEmail) && !primaryEmail.Equals(user.PrimaryEmail, StringComparison.InvariantCultureIgnoreCase);
+
 			var updatedUserInfo = await _accountDAL.UpdateApplicationUserAsync(email,
 				string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password), facebookUrl, twitterUrl,
 				idNotificationPreference, linkedInUrl, realtorProfileUrl, authenticationToken, googleSyncEnabled,
@@ -287,9 +289,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				isMainUpdate: isMainUpdate, stripeCustomerId: stripeCustomerId,
 				stripeDefaultPaymentMethodId: stripeDefaultPaymentMethodId) > 0;
 
-			if (!string.IsNullOrWhiteSpace(primaryEmail) && user.AppUserName != primaryEmail &&
-			    user.Configuration.Current.ContainsKey("enableSesVerification") &&
-			    Convert.ToBoolean(user.Configuration.Current["enableSesVerification"]))
+			if (isPrimaryEmailModified &&
+			    user.Configuration.Current.ContainsKey("enableSesVerification") && Convert.ToBoolean(user.Configuration.Current["enableSesVerification"]))
 			{
 				var myActiveSubscriptions = await _userBL.GetMyActiveSubscriptionsAsync();
 				var fullVelocitySubscription = myActiveSubscriptions.Where(
