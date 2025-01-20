@@ -24,6 +24,7 @@ namespace Gabriels.CRM.LeadManagement
 		private const string ApplicationResourceVersion = "ApplicationResourceVersion";
 
 		public static string AdminAPIUrl { get; set; }
+		public static string AdminPreviewUrl { get; set; }
 		public static string FileServiceUrl { get; set; }
 		public static string ChartingServiceUrl { get; set; }
 		public static string AdminV4SSOUrl { get; set; }
@@ -73,7 +74,7 @@ namespace Gabriels.CRM.LeadManagement
 			var tempCollection = new Dictionary<int, Dictionary<string, string>>();
 
 			// create the paths array as the current folder, plus any subfolders defined in the additional paths
-			var paths = new[] {string.Empty}.Union(subfolders ?? new string[0]);
+			var paths = new[] {string.Empty}.Union(subfolders ?? Array.Empty<string>());
 
 			foreach (var path in paths)
 			{
@@ -190,8 +191,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			try
 			{
-				int rowsAffected;
-				DbHelperSQL.RunProcedure("usp_Mobile_RegisterPushNotification", sqlParameters, out rowsAffected);
+				DbHelperSQL.RunProcedure("usp_Mobile_RegisterPushNotification", sqlParameters, out var rowsAffected);
 				if (rowsAffected > 0)
 				{
 					result = new ProcessActionResult() {Status = true};
@@ -222,8 +222,7 @@ namespace Gabriels.CRM.LeadManagement
 			};
 			try
 			{
-				int rowsAffected;
-				DbHelperSQL.RunProcedure("usp_Mobile_UnRegisterPushNotification", sqlParameters, out rowsAffected);
+				DbHelperSQL.RunProcedure("usp_Mobile_UnRegisterPushNotification", sqlParameters, out var rowsAffected);
 				if (rowsAffected > 0)
 				{
 					result = new ProcessActionResult() {Status = true};
@@ -277,7 +276,7 @@ namespace Gabriels.CRM.LeadManagement
 			return serializer.Serialize(obj);
 		}
 
-		public static object[] SerializeToArray<T>(IEnumerable<T> objectList)
+		public static IEnumerable<object>[] SerializeToArray<T>(IEnumerable<T> objectList)
 		{
 			//in order to optimize the serialization we can limit the property list to be serialized.
 			//but we need to use reflection on the type to get the property and its value from an object

@@ -57,9 +57,12 @@ namespace LeadManagement
 			var pService = context.Request["service"];
 			var pMethod = context.Request["method"];
 
-			// ByPass User authetication for new agent registration intergration with Affinity
+			// ByPass User authentication for new agent registration integration with Affinity
+			// same bypass for Affinity Website Preview
 			if (!(pService.Equals("adminapi", StringComparison.OrdinalIgnoreCase) &&
 			      pMethod.Equals("api/agent", StringComparison.OrdinalIgnoreCase) &&
+			      httpMethod.Equals("POST", StringComparison.OrdinalIgnoreCase)) &&
+			    !(pService.Equals("adminpreview", StringComparison.OrdinalIgnoreCase) &&
 			      httpMethod.Equals("POST", StringComparison.OrdinalIgnoreCase)))
 			{
 				try
@@ -93,6 +96,9 @@ namespace LeadManagement
 						break;
 					case "adminapi":
 						uriString = $"{LeadManagementHelper.AdminAPIUrl}/{pMethod}?";
+						break;
+					case "adminpreview":
+						uriString = $"{LeadManagementHelper.AdminPreviewUrl}/{pMethod}?";
 						break;
 					default:
 						throw new Exception("Wrong Service Parameter");
