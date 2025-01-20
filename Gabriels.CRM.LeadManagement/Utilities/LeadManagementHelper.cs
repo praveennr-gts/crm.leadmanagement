@@ -276,7 +276,7 @@ namespace Gabriels.CRM.LeadManagement
 			return serializer.Serialize(obj);
 		}
 
-		public static IEnumerable<object>[] SerializeToArray<T>(IEnumerable<T> objectList)
+		public static object[] SerializeToArray<T>(IEnumerable<T> objectList)
 		{
 			//in order to optimize the serialization we can limit the property list to be serialized.
 			//but we need to use reflection on the type to get the property and its value from an object
@@ -284,7 +284,7 @@ namespace Gabriels.CRM.LeadManagement
 			{
 				var t = typeof(T);
 				var prop = t.GetProperties().ToList();
-				return objectList.Select(obj => prop.Select(p => p.GetValue(obj, null))).ToArray();
+				return objectList.Select(obj => prop.Select(p => p.GetValue(obj, null))).ToArray<object>();
 
 			}
 			catch (Exception ex)
