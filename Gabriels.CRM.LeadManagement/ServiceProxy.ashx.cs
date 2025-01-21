@@ -58,7 +58,6 @@ namespace LeadManagement
 			var pMethod = context.Request["method"];
 
 			// ByPass User authentication for new agent registration integration with Affinity
-			// same bypass for Affinity Website Preview
 			if (!(pService.Equals("adminapi", StringComparison.OrdinalIgnoreCase) &&
 			      pMethod.Equals("api/agent", StringComparison.OrdinalIgnoreCase) &&
 			      httpMethod.Equals("POST", StringComparison.OrdinalIgnoreCase)))
