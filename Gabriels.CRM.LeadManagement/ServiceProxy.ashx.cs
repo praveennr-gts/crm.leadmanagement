@@ -61,8 +61,6 @@ namespace LeadManagement
 			// same bypass for Affinity Website Preview
 			if (!(pService.Equals("adminapi", StringComparison.OrdinalIgnoreCase) &&
 			      pMethod.Equals("api/agent", StringComparison.OrdinalIgnoreCase) &&
-			      httpMethod.Equals("POST", StringComparison.OrdinalIgnoreCase)) &&
-			    !(pService.Equals("adminpreview", StringComparison.OrdinalIgnoreCase) &&
 			      httpMethod.Equals("POST", StringComparison.OrdinalIgnoreCase)))
 			{
 				try
