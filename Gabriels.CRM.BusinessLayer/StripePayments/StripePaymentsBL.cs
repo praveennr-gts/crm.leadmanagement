@@ -396,5 +396,21 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
         {
             return Mapper.Map<IEnumerable<ProductSubscription>>(await _stripePaymentsDAL.GetAllActiveSubscriptionsAsync(idAppUser));
         }
+
+        public async Task<PaymentMethod> GetCustomerDefaultPaymentMethod(ApplicationUser currentUser)
+        {
+            var customer = new Customer();
+            if (!string.IsNullOrWhiteSpace(currentUser.StripeCustomerId))
+            {
+                var customerService = new CustomerService();
+                customer = await customerService.GetAsync(currentUser.StripeCustomerId);
+            }
+            if (string.IsNullOrWhiteSpace(customer.InvoiceSettings?.DefaultPaymentMethodId))
+            {
+                return null;
+            }
+            var pmService = new PaymentMethodService();
+            return pmService.Get(customer.InvoiceSettings.DefaultPaymentMethodId);
+        }
     }
 }

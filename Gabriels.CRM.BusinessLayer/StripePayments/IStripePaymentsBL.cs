@@ -54,5 +54,7 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
         Task HandleStripeSubscriptionCanceled(Subscription stripeSubscription);
 
         Task<IEnumerable<ProductSubscription>> GetAllActiveSubscriptionsAsync(int idAppUser);
+
+        Task<PaymentMethod> GetCustomerDefaultPaymentMethod(ApplicationUser currentUser);
     }
 }

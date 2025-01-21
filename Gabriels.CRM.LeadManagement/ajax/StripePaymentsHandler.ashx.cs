@@ -44,7 +44,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 		private const string GetAllActiveSubscriptions = "GetAllActiveSubscriptions";
 
-		public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
+        private const string GetCustomerCardInfo = "GetCustomerCardInfo";
+
+        public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
 
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 
@@ -655,6 +657,32 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						return new ProcessActionResult
 						{
 							Status = false
+						};
+					}
+				}
+
+				case GetCustomerCardInfo:
+				{					
+					try
+					{
+						StripeConfiguration.ApiKey = await EnvironmentVariablesBL.GetEnvironmentVariableAsync(
+						StripeSecretApiKeyPropertyWebsiteVariableName);
+						var paymentMethod = await StripePaymentsBL.GetCustomerDefaultPaymentMethod(currentUser);
+                        return new ProcessActionResult
+						{
+							Status = true, Data = new
+							{
+								last4 = paymentMethod?.Card?.Last4,
+								brand = paymentMethod?.Card?.Brand
+							}
+						};
+					}
+					catch (StripeException exception)
+					{
+						ExceptionLogger.LogException(new CRMException("Failed to get card info.", exception));
+						return new ProcessActionResult
+						{
+							Status = false, Message = "Failed to get card info."
 						};
 					}
 				}
