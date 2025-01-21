@@ -670,12 +670,14 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						var paymentMethod = await StripePaymentsBL.GetCustomerDefaultPaymentMethod(currentUser);
                         return new ProcessActionResult
 						{
-							Status = true, Data = new
+							Status = paymentMethod?.Card?.Last4 == null ? false : true,
+							Data = new
 							{
 								last4 = paymentMethod?.Card?.Last4,
 								brand = paymentMethod?.Card?.Brand
-							}
-						};
+							},
+                            Message = paymentMethod?.Card?.Last4 == null ? "Card not saved." : ""
+                        };
 					}
 					catch (StripeException exception)
 					{
