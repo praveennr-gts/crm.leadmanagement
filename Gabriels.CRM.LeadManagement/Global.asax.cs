@@ -43,6 +43,9 @@ namespace Gabriels.CRM.LeadManagement
 			LeadManagementHelper.CustomViewsCollection = LeadManagementHelper.GetCustomTemplates(
 				Server.MapPath("~/includes/js/views/custom/"));
 			LeadManagementHelper.AdminAPIUrl = environmentVariablesBL.GetEnvironmentVariableAsync("AdminAPIUrl").Result;
+			LeadManagementHelper.AdminPreviewUrl = HttpContext.Current.IsDebuggingEnabled
+				? "https://cityhomes.staging.gabriels.net"
+				: environmentVariablesBL.GetEnvironmentVariableAsync("AdminPreviewUrl").Result;
 			LeadManagementHelper.FileServiceUrl = HttpContext.Current.IsDebuggingEnabled
 				? "http://localhost:9411"
 				: environmentVariablesBL.GetEnvironmentVariableAsync("FileServiceUrl").Result;
