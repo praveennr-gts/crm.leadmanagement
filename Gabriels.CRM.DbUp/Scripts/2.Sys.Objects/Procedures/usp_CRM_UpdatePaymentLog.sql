@@ -25,7 +25,28 @@ BEGIN
 		,@IdAppUserContext INT
 		,@HasFullVelocitySubscription BIT = 0
 		,@HasBW_MasterAccount BIT = 0
-		,@BW_Monthly_IdPaymentType INT
+	DECLARE @Filtered AS TABLE (
+		IdPayment INT
+		,IdPaymentType INT
+		,RN INT
+		)
+
+	INSERT INTO @Filtered (
+		IdPayment
+		,IdPaymentType
+		,RN
+		)
+	SELECT IdPayment
+		,IdPaymentType
+		,ROW_NUMBER() OVER (
+			PARTITION BY IdPaymentType ORDER BY IdPayment DESC
+			) RN
+	FROM Payments_Logs
+	WHERE SubscriptionId = @SubscriptionId
+		AND (
+			ISNULL(PaymentStatus, '') = ''
+			OR PaymentStatus = 'canceled'
+			)
 
 	UPDATE p
 	SET p.InvoiceId = ISNULL(@InvoiceId, p.InvoiceId)
@@ -36,16 +57,24 @@ BEGIN
 		,p.DateUpdated = GETDATE()
 		,p.SubscriptionEndDate = ISNULL(@SubscriptionEndDate, p.SubscriptionEndDate)
 	FROM Payments_Logs p
+	INNER JOIN @Filtered F ON P.IdPayment = F.IdPayment
 	INNER JOIN Configuration_PaymentTypes c ON c.IdPaymentType = p.IdPaymentType
 	WHERE p.SubscriptionId = @SubscriptionId
 		AND (
-			P.IdListing = @IdListing
-			OR (ISNULL(@IdListing, '') = '')
+			p.IdListing = @IdListing
+			OR (
+				ISNULL(p.IdListing, '') = ''
+				AND @IdListing IS NULL
+				)
 			)
 		AND (
-			P.IdAgent = @IdAgent
-			OR (ISNULL(@IdAgent, '') = '')
+			p.IdAgent = @IdAgent
+			OR (
+				ISNULL(p.IdAgent, '') = ''
+				AND @IdAgent IS NULL
+				)
 			)
+		AND F.RN = 1
 
 	IF @PaymentStatus = 'paid'
 	BEGIN
@@ -63,11 +92,17 @@ BEGIN
 		WHERE SubscriptionId = @SubscriptionId
 			AND (
 				A.IdListing = @IdListing
-				OR (ISNULL(@IdListing, '') = '')
+				OR (
+					ISNULL(A.IdListing, '') = ''
+					AND @IdListing IS NULL
+					)
 				)
 			AND (
 				A.IdAgent = @IdAgent
-				OR (ISNULL(@IdAgent, '') = '')
+				OR (
+					ISNULL(A.IdAgent, '') = ''
+					AND @IdAgent IS NULL
+					)
 				)
 
 		UPDATE PropertyWebsiteRequest
@@ -94,28 +129,39 @@ BEGIN
 				)
 			AND (
 				IdListing = @IdListing
-				OR (ISNULL(@IdListing, '') = '')
+				OR (
+					ISNULL(IdListing, '') = ''
+					AND @IdListing IS NULL
+					)
 				)
 			AND (
 				IdAgent = @IdAgent
-				OR (ISNULL(@IdAgent, '') = '')
+				OR (
+					ISNULL(IdAgent, '') = ''
+					AND @IdAgent IS NULL
+					)
 				)
 
-		SET @BW_Monthly_IdPaymentType = (
-				SELECT IdPaymentType
-				FROM Configuration_PaymentTypes
-				WHERE PaymentType = 'MonthlyBrokerWebsite'
+		IF @IdPaymentType IN (
+				12
+				,13
+				,14
 				)
-
-		UPDATE BrokerWebsite_TrialPeriod
-		SET IsPaymentCompleted = 1
-		WHERE IdAppuser = @IdAppUser
+		BEGIN
+			UPDATE BrokerWebsite_TrialPeriod
+			SET IsPaymentCompleted = 1
+			WHERE IdAppuser = @IdAppUser
+		END
 
 		IF EXISTS (
 				SELECT TOP 1 1
 				FROM Payments_Logs
 				WHERE IdAppUser = @IdAppUser
-					AND IdPaymentType = @BW_Monthly_IdPaymentType
+					AND IdPaymentType IN (
+						12
+						,13
+						,14
+						)
 					AND PaymentStatus = 'paid'
 					AND SubscriptionEndDate > GETDATE()
 				)
@@ -125,7 +171,7 @@ BEGIN
 			SELECT @IdRole = IdRole
 			FROM Configuration_Website_PaymentTypes
 			WHERE IdWebsite = 0
-				AND IdPaymentType = @BW_Monthly_IdPaymentType
+				AND IdPaymentType = 12
 		END
 
 		IF ISNULL(@IdRole, 0) <> 0

@@ -15,6 +15,7 @@ BEGIN
 	DECLARE @CurrentUserRole INT = NULL
 		,@BWAdminRole INT = NULL
 		,@BWMasterRole INT = NULL
+		,@BWFreeRole INT = NULL
 		,@BrokerIdWebsite INT = 0
 		,@IdAccountGroup INT
 		,@IdAccount INT
@@ -42,6 +43,7 @@ BEGIN
 				AND RoleName IN (
 					'BW Master'
 					,'BW Admin'
+					,'BW Free Subscription'
 					)
 			)
 	BEGIN
@@ -58,12 +60,18 @@ BEGIN
 	WHERE IdWebsite = @BrokerIdWebsite
 		AND RoleName = 'BW Admin'
 
+	SELECT @BWFreeRole = IdRole
+	FROM Roles
+	WHERE IdWebsite = @BrokerIdWebsite
+		AND RoleName = 'BW Free Subscription'
+
 	SELECT @CurrentUserRole = IdRole
 	FROM AppUser_Context_Roles
 	WHERE IdAppUserContext = @IdAppUserContext
 
 	IF (@CurrentUserRole = @BWMasterRole)
 		OR (@CurrentUserRole = @BWAdminRole)
+		OR (@CurrentUserRole = @BWFreeRole)
 	BEGIN
 		INSERT INTO @UserList (IdAppUser)
 		SELECT DISTINCT IdAppUser
@@ -77,6 +85,12 @@ BEGIN
 		INNER JOIN AppUser_Context_Roles B ON A.IdAppUserContext = B.IdAppUserContext
 		WHERE B.IdRole = @BWAdminRole
 
+		INSERT INTO @UserList (IdAppUser)
+		SELECT DISTINCT IdAppUser
+		FROM AppUser_Contexts A
+		INNER JOIN AppUser_Context_Roles B ON A.IdAppUserContext = B.IdAppUserContext
+		WHERE B.IdRole = @BWFreeRole
+
 		SELECT @SubscriptionId = A.SubscriptionId
 		FROM Payments_Logs A
 		INNER JOIN Configuration_PaymentTypes B ON A.IdPaymentType = B.IdPaymentType
@@ -89,8 +103,10 @@ BEGIN
 				,'BrokerAgentWebsite'
 				,'MonthlyBrokerWebsite'
 				)
-			AND A.PaymentStatus = 'paid'
-			AND A.SubscriptionEndDate > Getdate()
+			AND A.PaymentStatus IN (
+				'paid'
+				,'canceled'
+				)
 	END
 
 	SELECT @SubscriptionId AS SubscriptionId

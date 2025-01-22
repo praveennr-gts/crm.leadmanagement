@@ -25,6 +25,21 @@ BEGIN
 			FROM Payments_Logs
 			WHERE SubscriptionId = @SubscriptionId
 				AND IdPaymentType = @IdPaymentType
+				AND (
+					IdListing = @IdListing
+					OR (
+						ISNULL(IdListing, '') = ''
+						AND @IdListing IS NULL
+						)
+					)
+				AND (
+					IdAgent = @IdAgent
+					OR (
+						ISNULL(IdAgent, '') = ''
+						AND @IdAgent IS NULL
+						)
+					)
+				AND PaymentStatus = 'paid'
 			)
 		AND NOT EXISTS (
 			SELECT TOP 1 1

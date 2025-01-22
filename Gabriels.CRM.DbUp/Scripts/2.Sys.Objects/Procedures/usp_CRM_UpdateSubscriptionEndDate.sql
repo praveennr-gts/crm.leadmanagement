@@ -23,6 +23,7 @@ BEGIN
 		,DateUpdated = GETDATE()
 		,SubscriptionEndDate = ISNULL(@SubscriptionEndDate, SubscriptionEndDate)
 	WHERE SubscriptionId = @SubscriptionId
+		AND PaymentStatus = 'paid'
 
 	IF (
 			ISNULL(@IdPropertyWebsite, '') <> ''

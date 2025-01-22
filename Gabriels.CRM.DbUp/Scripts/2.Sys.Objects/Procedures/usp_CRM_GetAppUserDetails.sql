@@ -41,6 +41,7 @@ BEGIN
 		,@CurrentUserRole INT = NULL
 		,@BWAdminRole INT = NULL
 		,@BWMasterRole INT = NULL
+		,@BWFreeRole INT = NULL
 		,@BrokerIdWebsite INT = 0
 
 	SELECT @IdAppUserContext = IdAppUserContext
@@ -89,6 +90,7 @@ BEGIN
 				AND RoleName IN (
 					'BW Master'
 					,'BW Admin'
+					,'BW Free Subscription'
 					)
 			)
 	BEGIN
@@ -105,6 +107,11 @@ BEGIN
 	WHERE IdWebsite = @BrokerIdWebsite
 		AND RoleName = 'BW Admin'
 
+	SELECT @BWFreeRole = IdRole
+	FROM Roles
+	WHERE IdWebsite = @BrokerIdWebsite
+		AND RoleName = 'BW Free Subscription'
+
 	SELECT @CurrentUserRole = IdRole
 	FROM AppUser_Context_Roles
 	WHERE IdAppUserContext = @IdAppUserContext
@@ -115,7 +122,10 @@ BEGIN
 		FROM AppUser A WITH (NOLOCK)
 		INNER JOIN AppUser_Contexts B WITH (NOLOCK) ON A.IdAppUser = b.IdAppUser
 		INNER JOIN AppUser_Context_Roles C WITH (NOLOCK) ON B.IdAppUserContext = C.IdAppUserContext
-		WHERE C.IdRole = @BWMasterRole
+		WHERE (
+				C.IdRole = @BWMasterRole
+				OR C.IdRole = @BWFreeRole
+				)
 			AND IdAccountGroup = @IdAccountGroup
 	END
 
