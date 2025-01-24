@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.BrokerWebsite;
+using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.LeadManagement;
 using System;
 using System.Threading.Tasks;
@@ -15,8 +16,9 @@ namespace LeadManagement.ajax.broker
 		private const string UpdateProfile = "UpdateProfile";
 
 		public IBrokerBL BrokerBL { get; set; }
+        public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 
-		public override async Task<ProcessActionResult> GetActionResult(string action)
+        public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
 			switch (action)
 			{
@@ -46,15 +48,23 @@ namespace LeadManagement.ajax.broker
 				}
 				case UpdateAdminUser:
 				{
+					var status = await BrokerBL.UpdateAdminUserAsync(
+                            ActionParameters.GetInt("IdAppUser"),
+                            ActionParameters.GetString("Name"),
+                            ActionParameters.GetString("Email"),
+                            ActionParameters.GetString("ProfileImageURL"),
+                            ActionParameters.GetBoolOrNull("Active") ?? false
+							);
+
+					if (status && AuthenticationManager.CurrentUser.IdAppUser == ActionParameters.GetInt("IdAppUser"))
+					{						
+						DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
+						DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
+					}
+
 					return new ProcessActionResult
 					{
-						Status = await BrokerBL.UpdateAdminUserAsync(
-							ActionParameters.GetInt("IdAppUser"),
-							ActionParameters.GetString("Name"),
-							ActionParameters.GetString("Email"),
-							ActionParameters.GetString("ProfileImageURL"),
-							ActionParameters.GetBoolOrNull("Active") ?? false
-						),
+						Status = status,
 						Data = null
 					};
 				}
@@ -70,14 +80,22 @@ namespace LeadManagement.ajax.broker
 				}
 				case UpdateProfile:
 				{
-					return new ProcessActionResult
+					var status = await BrokerBL.UpdateProfileAsync(
+                            ActionParameters.GetString("Name"),
+                            ActionParameters.GetString("Email"),
+                            ActionParameters.GetString("Password"),
+                            ActionParameters.GetString("ProfileRoundelImageUrl")
+							);
+
+					if (status)
+					{						
+						DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
+						DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
+					}
+
+                    return new ProcessActionResult
 					{
-						Status = await BrokerBL.UpdateProfileAsync(
-							ActionParameters.GetString("Name"),
-							ActionParameters.GetString("Email"),
-							ActionParameters.GetString("Password"),
-							ActionParameters.GetString("ProfileRoundelImageUrl")
-						),
+						Status = status,
 						Data = null
 					};
 				}
