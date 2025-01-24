@@ -21,6 +21,7 @@ BEGIN
 	FROM Payments_Logs WITH (NOLOCK)
 	WHERE IdPaymentType = @MonthlyBrokerWebsite_IdPaymentType
 		AND PaymentStatus = 'paid'
+		AND CONVERT(VARCHAR(10), SubscriptionEndDate, 121) >= CONVERT(VARCHAR(10), GETDATE(), 121)
 
 	SELECT DISTINCT c.IdWebsite
 		,b.FirstName + ' ' + b.LastName AS ClientName
