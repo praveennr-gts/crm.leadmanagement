@@ -7,7 +7,7 @@ GO
 CREATE
 	OR
 
-ALTER PROCEDURE dbo.[usp_CRM_BrokerWebsite_AgentWebsiteActivation] @IdWebsite INT
+ALTER PROCEDURE [dbo].[usp_CRM_BrokerWebsite_AgentWebsiteActivation] @IdWebsite INT
 	,@IdAgent VARCHAR(300)
 	,@IsTeam BIT = 0
 AS
@@ -32,14 +32,22 @@ BEGIN
 				AND IdAgent = @IdAgent
 			)
 	BEGIN
-		INSERT INTO BrokerWebsite_AgentWebsiteCreatedLog (
-			IdWebsite
-			,IdAgent
-			,IsTeam
-			)
-		SELECT @IdWebsite
-			,@IdAgent
-			,@IsTeam
+		IF NOT EXISTS (
+				SELECT TOP 1 1
+				FROM BrokerWebsite_AgentWebsiteCreatedLog
+				WHERE IdWebsite = @IdWebsite
+					AND IdAgent = @IdAgent
+				)
+		BEGIN
+			INSERT INTO BrokerWebsite_AgentWebsiteCreatedLog (
+				IdWebsite
+				,IdAgent
+				,IsTeam
+				)
+			SELECT @IdWebsite
+				,@IdAgent
+				,@IsTeam
+		END
 
 		SET @Email = (
 				SELECT TOP 1 AgentEmail
@@ -177,6 +185,29 @@ BEGIN
 			SELECT @IdAppuserContext = IdAppuserContext
 			FROM AppUser_Contexts
 			WHERE IdAppUser = @IdAppuser
+
+			EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = 84
+				,@Comments = 'Congratulations: Your New Agent Website is Launched'
+				,@IdAppUserContext = @IdAppUserContext
+				,@NotificationData = '{}'
+		END
+		ELSE
+		BEGIN
+			UPDATE BrokerWebsite_AgentWebsiteCreatedLog
+			SET ProcessStatus = 1
+				,STATUS = 1
+			WHERE IdAgent = @IdAgent
+				AND IdWebsite = @IdWebsite
+				AND STATUS = 0
+
+			SELECT @IdAccountgroup = IdAccountgroup
+			FROM Cache_ParentAccounts
+			WHERE IdWebsite = @IdWebsite
+
+			SELECT @IdAppuserContext = IdAppuserContext
+			FROM AppUser_Contexts
+			WHERE IdAgent = @IdAgent
+				AND IdAccountgroup = @IdAccountgroup
 
 			EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = 84
 				,@Comments = 'Congratulations: Your New Agent Website is Launched'
