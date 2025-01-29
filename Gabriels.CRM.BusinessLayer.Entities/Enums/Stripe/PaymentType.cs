@@ -15,5 +15,7 @@
         MonthlyBrokerWebsite = 12,
         BrokerWebsiteAgent = 13,
         BrokerWebsiteMLS = 14,
+        BrokerAgentWebsite = 15,
+        BrokerTeamWebsite = 16,
     }
 }

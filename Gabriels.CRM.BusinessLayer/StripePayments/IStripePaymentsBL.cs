@@ -13,14 +13,14 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
     {
         Task<StripePayment> GetConfigurationPaymentTypeAsync(PaymentType paymentType);
 
-        Task<int> AddPaymentLogEntryAsync(int idAppUser, int idPaymentType, string idListing, string subscriptionId);
+        Task<int> AddPaymentLogEntryAsync(int idAppUser, int idPaymentType, string idListing, string subscriptionId, string idAgent, string stripePriceId);
 
         Task<PaymentLog> GetPaymentLogEntryAsync(string stripeSessionId);
 
-        Task<PaymentLog> GetSubscriptionByIdAsync(string subscriptionId);
+        Task<IEnumerable<PaymentLog>> GetSubscriptionByIdAsync(string subscriptionId);
 
         Task<int> UpdatePaymentLogEntryAsync(string invoiceId, string invoiceStatus,
-            string subscriptionId, string paymentStatus, string paymentIntentStatus, DateTime? subscriptionEndDate);
+            string subscriptionId, string paymentStatus, string paymentIntentStatus, DateTime? subscriptionEndDate, string idAgent, string idListing);
 
         Task<int> UpdateSubscriptionEndDateAsync(string subscriptionId, string paymentStatus, DateTime subscriptionEndDate);
 
@@ -28,16 +28,16 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
 
         Task<int> MarkUncollectibleSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate);        
 
-        Task<bool> CheckPaymentAsPaidByPaymentTypeAsync(int idPaymentType, int idAppUser, string idListing);
+        Task<bool> CheckPaymentAsPaidByPaymentTypeAsync(int idPaymentType, int idAppUser, string idListing, string idAgent);
 
         Task<bool> CheckSubscriptionPlanAsUpgradeAsync(int subscriptionPlanType, int idAppUser, string idListing);
 
         Task<string> GetMonthlyPlanSubscriptionIdForCancelAsync(int idAppUser, string idListing);
 
-        Task<IEnumerable<PaymentLog>> GetMultipleSubscriptionsForCancelByIdAsync(string subscriptionId);
+        Task<IEnumerable<PaymentLog>> GetMultipleSubscriptionsForCancelByIdAsync(string subscriptionId, string idListing, bool isSingleInvoiceSubscription);
 
         Task<SubscriptionCreateResponse> CreateStripeSubscription(ApplicationUser currentUser, int? subscriptionPlanType, bool addCustomDomain, 
-            bool addSSLCertificate, string idListing, string paymentBehavior, string promocode, ProductType productType);
+            bool addSSLCertificate, string idListing, string paymentBehavior, string promocode, ProductType productType, string idAgent);
 
         Task<Customer> CreateOrRetrieveStripeCustomer(ApplicationUser currentUser);
 
@@ -52,6 +52,19 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
         string GetResponseMessage(string action, int idPaymentType, bool isPropertyWebsite, string websiteUrl);
 
         Task HandleStripeSubscriptionCanceled(Subscription stripeSubscription);
+
+        Task<SubscriptionCreateResponse> ActivateAgentWebsiteSubscription(ApplicationUser currentUser, string idAgent);
+
+        Task<bool> DeactivateAgentWebsiteSubscription(ApplicationUser currentUser, string idAgent);
+
+        Task<string> GetSingleInvoiceSubscriptionIdAsync(int idAppUser);
+
+        Task<SubscriptionCreateResponse> CreateBrokerWebsiteSubscription(ApplicationUser currentUser);
+
+        Task<SubscriptionCreateResponse> CreatePropertyWebsiteSubscription(ApplicationUser currentUser, int? subscriptionPlanType,
+            bool addCustomDomain, bool addSSLCertificate, string idListing, string promocode);
+
+        Task<string> GetStripeCustomerPaymentMethod(ApplicationUser currentUser);
 
         Task<IEnumerable<ProductSubscription>> GetAllActiveSubscriptionsAsync(int idAppUser);
 
