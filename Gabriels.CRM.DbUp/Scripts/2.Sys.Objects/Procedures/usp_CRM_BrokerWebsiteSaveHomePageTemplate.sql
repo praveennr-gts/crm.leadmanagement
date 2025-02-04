@@ -65,7 +65,6 @@ BEGIN
 			,Sections = ISNULL(@Sections, Sections)
 			,PreviewImage = ISNULL(@PreviewImage, PreviewImage)
 		WHERE TemplateId = @TemplateId
-
 	END
 	ELSE
 	BEGIN
@@ -107,9 +106,9 @@ BEGIN
 			,@IdWebsite
 
 		SET @TemplateId = SCOPE_IDENTITY()
-
-		SELECT @TemplateId AS TemplateId
 	END
+
+	SELECT @TemplateId AS TemplateId
 END
 GO
 
