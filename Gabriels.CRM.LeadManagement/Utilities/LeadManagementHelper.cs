@@ -38,7 +38,7 @@ namespace Gabriels.CRM.LeadManagement
 		//we can use DB to retrieve shared sites...
 		static LeadManagementHelper()
 		{
-			SharedCustomTemplates.Add(288, new List<int> {398, 561, 395});
+			SharedCustomTemplates.Add(288, new List<int> {398, 857, 395});
 		}
 
 		private static readonly object Locker = new object();
