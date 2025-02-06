@@ -180,5 +180,21 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
             //Assert
             Assert.IsTrue(result);
         }
+
+        [Test]
+        public async Task Test_GetActiveBrokerWebsitesAsync()
+        {
+            //Arrange
+            brokerDAL.Setup(dal => dal.GetActiveBrokerWebsitesAsync(It.IsAny<string>()))
+                .Returns(Task.FromResult<IEnumerable<WebsiteInfo>>(new List<WebsiteInfo>()));
+
+            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object);
+
+            //Act
+            var result = await brokerBL.GetActiveBrokerWebsitesAsync(It.IsAny<string>());
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
     }
 }

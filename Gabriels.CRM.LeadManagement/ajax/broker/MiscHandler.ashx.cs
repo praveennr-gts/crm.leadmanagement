@@ -9,6 +9,7 @@ namespace LeadManagement.ajax.broker
 	public class MiscHandler : AjaxHandler, IReadOnlySessionState
 	{
 		private const string NotifyMlsApproval = "NotifyMlsApproval";
+		private const string GetBrokerWebsites = "GetBrokerWebsites";
 
 		public IBrokerBL BrokerBL { get; set; }
 
@@ -22,6 +23,17 @@ namespace LeadManagement.ajax.broker
 					{
 						Status = await BrokerBL.MlsApprovalNotificationAsync(ActionParameters.GetString("MlsName")),
 						Data = null
+					};
+				}
+				case GetBrokerWebsites:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							Websites = await BrokerBL.GetActiveBrokerWebsitesAsync(ActionParameters.GetString("keyword"))
+						}
 					};
 				}
 				default:

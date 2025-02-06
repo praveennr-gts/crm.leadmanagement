@@ -124,5 +124,11 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 				IdAppUserContext = idAppUserContext,
 				MLSName = mlsName
 			});
+
+		public async Task<IEnumerable<WebsiteInfo>> GetActiveBrokerWebsitesAsync(string searchTerm)
+			=> await QueryAsync<WebsiteInfo>("usp_CRM_GetActiveBrokerWebsitesBySearchTerm", new
+			{
+				SearchTerm = searchTerm
+			});
 	}
 }
