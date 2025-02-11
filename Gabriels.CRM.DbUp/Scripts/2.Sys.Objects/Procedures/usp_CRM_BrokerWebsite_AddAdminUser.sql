@@ -24,26 +24,27 @@ BEGIN
 	SET @AccountHierarchy = (
 			SELECT AccountHierarchy
 			FROM Cache_ParentAccounts
-			WHERE IdAccountGroup = @IdAccountGroup
+			WHERE IdAccountgroup = @IdAccountgroup
 				AND IdAccount = @IdAccount
 			)
 	SET @BW_Roles = (
 			SELECT IdRole
 			FROM Roles
 			WHERE RoleName = 'BW Admin'
+				AND IdWebsite = 0
 			)
 	SET @IdWebsite = (
 			SELECT IdWebsite
 			FROM Cache_ParentAccounts
-			WHERE IdAccountGroup = @IdAccountGroup
-			AND IdAccount = @IdAccount
+			WHERE IdAccountGroup = @IdAccountgroup
+				AND IdAccount = @IdAccount
 			)
 
 	IF NOT EXISTS (
 			SELECT TOP 1 1
 			FROM vw_AppUser_AppUserContexts
 			WHERE Email = @Email
-				AND IdAccountGroup = @IdAccountGroup
+				AND IdAccountGroup = @IdAccountgroup
 				AND IdAccount = @IdAccount
 			)
 	BEGIN
@@ -58,6 +59,7 @@ BEGIN
 			,Leadroutingenabled
 			,IdnotificationPreference
 			,DAteupdated
+			,IsPasswordUpdated
 			)
 		SELECT @Email
 			,@Name
@@ -65,16 +67,21 @@ BEGIN
 			,LOWER(CONVERT(VARCHAR(500), HASHBYTES('MD5', 'GTS@123'), 2))
 			,GETDATE()
 			,NEWID()
-			,CASE WHEN (@Active = 1) THEN 'Y' ELSE 'N' END
+			,CASE 
+				WHEN (@Active = 1)
+					THEN 'Y'
+				ELSE 'N'
+				END
 			,'Y'
 			,1
 			,GETDATE()
+			,0
 
 		SET @IdAppuser = SCOPE_IDENTITY()
 
 		INSERT INTO AppUser_Contexts (
 			IdAppuser
-			,IdAccountGroup
+			,IdAccountgroup
 			,IdAccount
 			,IdAgent
 			,Name
@@ -84,7 +91,7 @@ BEGIN
 			,RecordType
 			)
 		SELECT @IdAppuser
-			,@IdAccountGroup
+			,@IdAccountgroup
 			,@IdAccount
 			,CAST(@IdAccount AS VARCHAR) + '-admin'
 			,'BW Admin'
@@ -111,13 +118,12 @@ BEGIN
 			,@ProfileImageUrl
 			,''
 
-		INSERT INTO BrokerWebsite_AdminUsers(
+		INSERT INTO BrokerWebsite_AdminUsers (
 			IdWebsite
 			,IdAppuser
 			)
 		SELECT @IdWebsite
 			,@IdAppuser
-
 	END
 END
 GO
