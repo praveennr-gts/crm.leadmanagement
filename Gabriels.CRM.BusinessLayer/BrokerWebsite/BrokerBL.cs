@@ -71,5 +71,8 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 
 		public async Task<bool> MlsApprovalNotificationAsync(string mlsName)
 			=> await _brokerDAL.MlsApprovalNotificationAsync(_user.CurrentContext.IdAppUserContext, mlsName) > 0;
+
+		public async Task<IEnumerable<Website>> GetActiveBrokerWebsitesAsync(string searchTerm)
+			=> Mapper.Map<IEnumerable<Website>>(await _brokerDAL.GetActiveBrokerWebsitesAsync(searchTerm));
 	}
 }

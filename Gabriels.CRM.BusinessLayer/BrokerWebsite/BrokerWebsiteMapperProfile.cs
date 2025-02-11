@@ -14,6 +14,7 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 		{
 			CreateMap<AdminUserInfo, AdminUser>();
 			CreateMap<BrokerDomainInfo, BrokerDomain>();
+			CreateMap<WebsiteInfo, Website>();
 
 			CreateMap<BrokerWebsiteSeoInfo, BrokerWebsiteSeo>()
 				.ForMember(dst => dst.IdWebsite,
