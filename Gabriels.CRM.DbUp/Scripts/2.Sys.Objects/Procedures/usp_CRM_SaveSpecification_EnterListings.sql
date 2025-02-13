@@ -301,58 +301,6 @@ BEGIN
 					,ISNULL([Primary], '')
 				FROM @EnterListingsAgents
 				ORDER BY [Primary]
-
-				IF NOT EXISTS (
-						SELECT TOP 1 1
-						FROM Log_EnterListings
-						WHERE IsChangesPublished = 0
-							AND IdListing = @IdListing
-							AND Method = 'post'
-							AND API_Call = 'Agent'
-						)
-					AND @ProcessStatus = 0
-				BEGIN
-					INSERT INTO Log_EnterListings (
-						IdListing
-						,DateCreated
-						,IsChangesPublished
-						,Method
-						,API_Call
-						)
-					SELECT @IdListing
-						,GETDATE()
-						,0
-						,'post'
-						,'Agent'
-				END
-
-				IF (@IdListingType = 3)
-				BEGIN
-					IF NOT EXISTS (
-							SELECT TOP 1 1
-							FROM Log_EnterListings
-							WHERE IsChangesPublished = 0
-								AND IdListing = @IdListing
-								AND Method = 'post'
-								AND API_Call = 'Amenities'
-							)
-						AND @ProcessStatus = 0
-					BEGIN
-						INSERT INTO Log_EnterListings (
-							IdListing
-							,DateCreated
-							,IsChangesPublished
-							,Method
-							,API_Call
-							)
-						SELECT @IdListing
-							,GETDATE()
-							,0
-							,'post'
-							,'Amenities'
-					END
-				END
-
 			END
 
 			IF EXISTS (
@@ -379,11 +327,10 @@ BEGIN
 
 			IF NOT EXISTS (
 					SELECT TOP 1 1
-					FROM Log_EnterListings
+					FROM Log_EnterListings WITH(NOLOCK)
 					WHERE IsChangesPublished = 0
 						AND IdListing = @IdListing
 						AND Method = 'post'
-						AND API_Call = 'Specification'
 					)
 				AND @ProcessStatus = 0
 			BEGIN
@@ -595,57 +542,6 @@ BEGIN
 					FROM @EnterListingsAgents
 					ORDER BY [Primary]
 				END
-
-				IF NOT EXISTS (
-						SELECT TOP 1 1
-						FROM Log_EnterListings
-						WHERE IsChangesPublished = 0
-							AND IdListing = @IdListing
-							--	AND Method = 'put'
-							AND API_Call = 'Agent'
-						)
-					AND @ProcessStatus = 0
-				BEGIN
-					INSERT INTO Log_EnterListings (
-						IdListing
-						,DateCreated
-						,IsChangesPublished
-						,Method
-						,API_Call
-						)
-					SELECT @IdListing
-						,GETDATE()
-						,0
-						,'put'
-						,'Agent'
-				END
-
-				IF (@IdListingType = 3)
-				BEGIN
-					IF NOT EXISTS (
-							SELECT TOP 1 1
-							FROM Log_EnterListings
-							WHERE IsChangesPublished = 0
-								AND IdListing = @IdListing
-								AND API_Call = 'Amenities'
-							)
-						AND @ProcessStatus = 0
-					BEGIN
-						INSERT INTO Log_EnterListings (
-							IdListing
-							,DateCreated
-							,IsChangesPublished
-							,Method
-							,API_Call
-							)
-						SELECT @IdListing
-							,GETDATE()
-							,0
-							,'post'
-							,'Amenities'
-					END
-				END
-
 			END
 
 			IF EXISTS (
@@ -701,11 +597,10 @@ BEGIN
 
 			IF NOT EXISTS (
 					SELECT TOP 1 1
-					FROM Log_EnterListings
+					FROM Log_EnterListings WITH (NOLOCK)
 					WHERE IsChangesPublished = 0
 						AND IdListing = @IdListing
-						--	AND Method = 'put'
-						AND API_Call = 'Specification'
+						AND Method = 'put'
 					)
 				AND @ProcessStatus = 0
 			BEGIN
