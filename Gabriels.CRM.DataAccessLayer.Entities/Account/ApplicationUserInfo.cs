@@ -162,5 +162,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
         public string StripeCustomerId { get; set; }
 
         public string StripeDefaultPaymentMethodId { get; set; }
+
+        public bool IsPasswordUpdated { get; set; }
     }
 }

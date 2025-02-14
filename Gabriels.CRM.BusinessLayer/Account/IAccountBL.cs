@@ -193,5 +193,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		Task<string> GetEmailFromMarketingEmailLinkAsync(string encodedKey);
 
 		Task<bool> CreateNewAgentFromMarketingEmailLinkAsync(string email, string encodedKey);
-	}
+
+		Task<bool> SendUserConfirmationEmail(int idAppUserContext, string username, string userEmail,
+			string userPassword, bool isSignUp = true, string templateHeaderLogo = "", string hostName = "");
+
+    }
 }
