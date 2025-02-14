@@ -13,6 +13,7 @@ ALTER PROCEDURE dbo.[usp_CRM_BrokerWebsite_AddAdminUser] @IdAccountGroup INT
 	,@Email NVARCHAR(300)
 	,@Active BIT
 	,@ProfileImageUrl NVARCHAR(300)
+	,@Password VARCHAR(500)
 AS
 BEGIN
 	DECLARE @IdAppuser INT
@@ -20,6 +21,7 @@ BEGIN
 		,@AccountHierarchy NVARCHAR(300)
 		,@BW_Roles INT
 		,@IdWebsite INT
+		,@TemplateHeaderLogo VARCHAR(500)
 
 	SET @AccountHierarchy = (
 			SELECT AccountHierarchy
@@ -64,7 +66,7 @@ BEGIN
 		SELECT @Email
 			,@Name
 			,''
-			,LOWER(CONVERT(VARCHAR(500), HASHBYTES('MD5', 'GTS@123'), 2))
+			,@Password
 			,GETDATE()
 			,NEWID()
 			,CASE 
@@ -124,6 +126,14 @@ BEGIN
 			)
 		SELECT @IdWebsite
 			,@IdAppuser
+
+		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
+		FROM Configuration_Feature
+		WHERE IdAccountGroup = @IdAccountGroup
+
+		SELECT @TemplateHeaderLogo AS TemplateHeaderLogo
+			,'https://www.gabrielstechnology.com/login' AS WebsiteUrl
+			,@IdAppuserContext AS IdAppUserContext
 	END
 END
 GO

@@ -55,7 +55,7 @@ BEGIN
 		,@DoNotShowPrimaryServiceAreaModel = ISNULL(DoNotShowPrimaryServiceAreaModel, 0)
 		,@StripeCustomerId = StripeCustomerId
 		,@StripeDefaultPaymentMethodId = StripeDefaultPaymentMethodId
-		,@IsPasswordUpdated = IsPasswordUpdated
+		,@IsPasswordUpdated = ISNULL(IsPasswordUpdated, 1) 
 	FROM AppUser
 	WHERE IdAppUser = @IdAppUser
 
