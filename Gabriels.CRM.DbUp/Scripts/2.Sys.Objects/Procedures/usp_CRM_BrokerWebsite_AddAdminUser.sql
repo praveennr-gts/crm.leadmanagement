@@ -132,7 +132,7 @@ BEGIN
 		WHERE IdAccountGroup = @IdAccountGroup
 
 		SELECT @TemplateHeaderLogo AS TemplateHeaderLogo
-			,'https://www.gabrielstechnology.com/login' AS WebsiteUrl
+			,'gabrielstechnology.com/login' AS WebsiteUrl
 			,@IdAppuserContext AS IdAppUserContext
 	END
 END
