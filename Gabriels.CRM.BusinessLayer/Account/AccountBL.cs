@@ -681,7 +681,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				Mapper.Map<IEnumerable<IntValueInfo>>(idAppUsers?.ToList() ?? new List<IntValue>()), activate) > 0;
 		}
 
-		internal async Task<bool> SendUserConfirmationEmail(int idAppUserContext, string username, string userEmail,
+		public async Task<bool> SendUserConfirmationEmail(int idAppUserContext, string username, string userEmail,
 			string userPassword, bool isSignUp = true, string templateHeaderLogo = "", string hostName = "")
 		{
 			var userSignUpData = new
@@ -1115,7 +1115,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		public async Task<bool> UpdatePasswordAsync(string password)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _accountDAL.UpdatePasswordAsync(user.IdAppUser, password) > 0;
+			return await _accountDAL.UpdatePasswordAsync(user.IdAppUser, _md5Hasher.GetHash(password)) > 0;
 		}
 
 		public async Task<bool> AddUserSessionAsync(int idAppUser, string sessionId, string sessionKey, string sessionValue) 

@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_EnterListing_ListingFeatureToBeSyncedToAffinity] @IdListing NVARCHAR(300)
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_EnterListing_ListingFeatureToBeSyncedToAffinity] @IdListing NVARCHAR(300)
 	,@Method NVARCHAR(300)
 AS
 BEGIN
@@ -25,12 +28,9 @@ BEGIN
 		,@IdRepresentation INT
 
 	IF OBJECT_ID('tempdb..#Rep') IS NOT NULL
-    DROP TABLE #Rep
+		DROP TABLE #Rep
 
-	IF OBJECT_ID('tempdb..#Finalresults') IS NOT NULL
-    DROP TABLE #Finalresults
-
-	SET @URL = 'https://api-prd.admintool.gabriels.net/api/ListingFeature?idAccountGroup={{IdAccountGroup}}&idAccount={{IdAccount}}&idWebsite={{IdWebsite}}&idListing={{IdListing}}&idLanguage={{IdLanguage}}'
+	SET @URL = 'https://api-prd.admintool.gabriels.net/api/ListingFeature?idAccountGroup={{IdAccountGroup}}&idAccount={{IdAccount}}&idListing={{IdListing}}'
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = IdAccount
@@ -59,9 +59,17 @@ BEGIN
 		SET @IdAccount = @New_IdAccount
 	END
 
-	SET @IdWeb = (
-			SELECT REPLACE(SUBSTRING(REPLACE(@IdListing, LEFT(@IdListing, CHARINDEX('l', @IdListing) + 1), ''), CHARINDEX('-', REPLACE(@IdListing, LEFT(@IdListing, CHARINDEX('l', @IdListing) + 1), '')), LEN(REPLACE(@IdListing, LEFT(@IdListing, CHARINDEX('l', @IdListing) + 1), ''))), '-', '')
-			)
+	IF (@IdWebsite <> 680)
+	BEGIN
+		SET @IdWeb = (
+				SELECT REPLACE(SUBSTRING(REPLACE(@IdListing, LEFT(@IdListing, CHARINDEX('l', @IdListing) + 1), ''), CHARINDEX('-', REPLACE(@IdListing, LEFT(@IdListing, CHARINDEX('l', @IdListing) + 1), '')), LEN(REPLACE(@IdListing, LEFT(@IdListing, CHARINDEX('l', @IdListing) + 1), ''))), '-', '')
+				)
+	END
+	ELSE
+	BEGIN
+		SET @IdWeb = (REPLACE(SUBSTRING(@IdListing, CHARINDEX('-', @IdListing), LEN(@IdListing)), '-', ''))
+	END
+
 	SET @Tst_IdListing = CAST(@IdAccount AS VARCHAR) + '-' + @IdWeb
 	SET @URL = REPLACE(@URL, '{{IdAccountGroup}}', @IdAccountGroup)
 	SET @URL = REPLACE(@URL, '{{IdAccount}}', @IdAccount)
@@ -73,26 +81,33 @@ BEGIN
 	FROM [EnterListings_ManuallyEntered_Agents]
 	WHERE IdListing = @IdListing
 
+	DECLARE @Switchboard_Amenities TABLE (
+		Code INT
+		,title NVARCHAR(500)
+		)
+
+	INSERT INTO @Switchboard_Amenities (
+		Code
+		,title
+		)
 	SELECT Code
 		,title
-	INTO #TEMP
-	FROM CRM_AffinityData.dbo.Switchboard A
+	FROM CRM_AffinityData.dbo.vw_Switchboard_Amenities A
 	WHERE A.IsAmenity = 1
 		AND A.IdType <> 0
 
-	CREATE TABLE #Rep (
+	DECLARE @Representation_Details TABLE (
 		IdCode INT
 		,Title NVARCHAR(500)
 		)
-
-	CREATE TABLE #Finalresults (
+	DECLARE @FinalResults TABLE (
 		IdCode INT
 		,Title NVARCHAR(500)
 		)
 
 	IF (@IdRepresentation = 1)
 	BEGIN
-		INSERT INTO #Rep (
+		INSERT INTO @Representation_Details (
 			IdCode
 			,Title
 			)
@@ -101,101 +116,73 @@ BEGIN
 	END
 	ELSE IF (@IdRepresentation = 2)
 	BEGIN
-		INSERT INTO #Rep (
+		INSERT INTO @Representation_Details (
 			IdCode
 			,Title
 			)
 		SELECT 2099
-			,'SellerRepresentedSold' 
+			,'SellerRepresentedSold'
 	END
 	ELSE IF (@IdRepresentation = 3)
 	BEGIN
-		INSERT INTO #Rep (
+		INSERT INTO @Representation_Details (
 			IdCode
 			,Title
 			)
 		SELECT 2098
-			,'BuyerRepresentedSold' 
+			,'BuyerRepresentedSold'
 		
 		UNION ALL
 		
 		SELECT 2099
-			,'SellerRepresentedSold' 
+			,'SellerRepresentedSold'
 	END
 
-	INSERT INTO #Finalresults(IdCode, Title)
+	INSERT INTO @FinalResults (
+		IdCode
+		,Title
+		)
 	SELECT a.IdCode
 		,b.title
 	FROM [EnterListings_ManuallyEntered_Amenities] a
-	LEFT JOIN #TEMP b ON a.IdCode = b.Code
+	LEFT JOIN @Switchboard_Amenities b ON a.IdCode = b.Code
 	WHERE IdListing = @IdListing
-	
 
-	INSERT INTO #Finalresults(IdCode, Title)
+	INSERT INTO @FinalResults (
+		IdCode
+		,Title
+		)
 	SELECT IdCode
 		,title
-	FROM #Rep
+	FROM @Representation_Details
 
 	SET @BODY = (
-			SELECT CONVERT(BIT, 0) AS supercedeFlag
+			SELECT DISTINCT CONVERT(BIT, 1) AS supercedeFlag
 				,JSON_QUERY('[' + ISNULL((
 							SELECT ISNULL(NULLIF(IdCode, ''), 0) AS code
 								,CAST(title AS NVARCHAR) AS title
 								,0 AS value
 								,'' AS header
-							FROM #Finalresults
+							FROM @FinalResults
 							FOR JSON PATH
 								,WITHOUT_ARRAY_WRAPPER
 							), '') + ']') feature
+							,'' AS updatedDate
+							,'' AS updatedName
+							,'' AS updatedEmail
 			FOR JSON PATH
 				,WITHOUT_ARRAY_WRAPPER
 			)
+	SET @Body = ',"feature":' + @Body
 
-	SELECT @Body AS body
-		,@Object AS OBJECT
-		,@Method AS method
-		,@URL AS url
+	DECLARE @Feature TABLE (Feature VARCHAR(MAX))
 
-	EXEC sp_OACreate 'MSXML2.XMLHTTP'
-		,@Object OUT;
+	INSERT INTO @Feature (Feature)
+	SELECT @BODY
 
-	---IF @hr <> 0 EXEC sp_OAGetErrorInfo @Object
-	EXEC sp_OAMethod @Object
-		,'open'
-		,NULL
-		,@Method
-		,@URL
-		,'false'
+	SELECT Feature
+	FROM @Feature
 
-	IF @hr <> 0
-		EXEC sp_OAGetErrorInfo @Object
-
-	EXEC sp_OAMethod @Object
-		,'setRequestHeader'
-		,NULL
-		,'Content-Type'
-		,'application/json'
-
-	---IF @hr <> 0 EXEC sp_OAGetErrorInfo @Object
-	EXEC sp_OAMethod @Object
-		,'send'
-		,NULL
-		,@body
-
-	---IF @hr <> 0 EXEC sp_OAGetErrorInfo @Object
-	EXEC sp_OAMethod @Object
-		,'responseText'
-		,@ResponseText OUTPUT
-
-	EXEC sp_OAGetProperty @Object
-		,'status'
-		,@Idstatus OUT
-
-	---IF @hr <> 0 EXEC sp_OAGetErrorInfo @Object
-	DROP TABLE #TEMP
-
-	SELECT @ResponseText AS ResponseText
-		,@Idstatus AS Idstatus
 END
 GO
 

@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.BusinessLayer.BrokerWebsite;
+﻿using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.BrokerWebsite;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Security;
@@ -22,6 +23,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
         public Mock<ApplicationUser> appUser;
         public Mock<Context> context;
         public Mock<IMD5Hasher> md5Hasher;
+        public Mock<IAccountBL> accountBL;
 
         [SetUp]
         public void Setup()
@@ -31,10 +33,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
             appUser = new Mock<ApplicationUser>();
             context = new Mock<Context>();
             md5Hasher = new Mock<IMD5Hasher>();
+            accountBL = new Mock<IAccountBL>();
 
             applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
             appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
-            brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object);
+            brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
         }
 
         [Test]
@@ -44,7 +47,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
             brokerDAL.Setup(dal => dal.GetDomainNameAsync(It.IsAny<int>()))
                 .Returns(Task.FromResult<BrokerDomainInfo>(new BrokerDomainInfo()));
 
-            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object);
+            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
 
             //Act
             var result = await brokerBL.GetDomainNameAsync();
@@ -60,7 +63,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
             brokerDAL.Setup(dal => dal.SetDomainNameAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
                 .Returns(Task.FromResult<int>(1));
 
-            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object);
+            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
 
             //Act
             var result = await brokerBL.SetDomainNameAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
@@ -76,7 +79,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
             brokerDAL.Setup(dal => dal.GetBrokerWebsiteDomainStatusCheckAsync(It.IsAny<int>()))
                 .Returns(Task.FromResult<bool>(true));
 
-            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object);
+            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
 
             //Act
             var result = await brokerBL.GetBrokerWebsiteDomainStatusCheckAsync();
@@ -92,7 +95,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
             brokerDAL.Setup(dal => dal.GetAdminUsersAsync(It.IsAny<int>(), It.IsAny<int>()))
                 .Returns(Task.FromResult<IEnumerable<AdminUserInfo>>(new List<AdminUserInfo>()));
 
-            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object);
+            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
 
             //Act
             var result = await brokerBL.GetAdminUsersAsync();
@@ -105,10 +108,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
         public async Task Test_AddAdminUserAsync()
         {
             //Arrange
-            brokerDAL.Setup(dal => dal.AddAdminUserAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()))
-                .Returns(Task.FromResult<int>(1));
+            brokerDAL.Setup(dal => dal.AddAdminUserAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>()))
+                .Returns(Task.FromResult(new AdminUserInfo()));
 
-            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object);
+            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
 
             //Act
             var result = await brokerBL.AddAdminUserAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>());
@@ -124,7 +127,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
             brokerDAL.Setup(dal => dal.UpdateAdminUserAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()))
                 .Returns(Task.FromResult<int>(1));
 
-            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object);
+            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
 
             //Act
             var result = await brokerBL.UpdateAdminUserAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>());
@@ -140,7 +143,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
             brokerDAL.Setup(dal => dal.DeleteAdminUserAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()))
                 .Returns(Task.FromResult<int>(1));
 
-            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object);
+            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
 
             //Act
             var result = await brokerBL.DeleteAdminUserAsync(It.IsAny<int>());
@@ -156,7 +159,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
             brokerDAL.Setup(dal => dal.UpdateProfileAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
                 .Returns(Task.FromResult<int>(1));
 
-            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object);
+            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
 
             //Act
             var result = await brokerBL.UpdateProfileAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
@@ -172,7 +175,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
             brokerDAL.Setup(dal => dal.MlsApprovalNotificationAsync(It.IsAny<int>(), It.IsAny<string>()))
                 .Returns(Task.FromResult<int>(1));
 
-            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object);
+            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
 
             //Act
             var result = await brokerBL.MlsApprovalNotificationAsync(It.IsAny<string>());
@@ -188,7 +191,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
             brokerDAL.Setup(dal => dal.GetActiveBrokerWebsitesAsync(It.IsAny<string>()))
                 .Returns(Task.FromResult<IEnumerable<WebsiteInfo>>(new List<WebsiteInfo>()));
 
-            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object);
+            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
 
             //Act
             var result = await brokerBL.GetActiveBrokerWebsitesAsync(It.IsAny<string>());

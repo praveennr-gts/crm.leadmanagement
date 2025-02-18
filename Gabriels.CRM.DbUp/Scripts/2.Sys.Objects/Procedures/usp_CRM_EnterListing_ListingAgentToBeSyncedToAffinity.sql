@@ -15,7 +15,7 @@ BEGIN
 	DECLARE @Object AS INT;
 	DECLARE @ResponseText AS VARCHAR(8000);
 	DECLARE @Body AS NVARCHAR(MAX);
-	DECLARE @Idstatus as Int;
+	DECLARE @Idstatus AS INT;
 	DECLARE @IdAccountGroup INT
 		,@IdAccount INT
 	DECLARE @hr INT
@@ -25,11 +25,7 @@ BEGIN
 		,@IdWebsite INT
 		,@New_IdAccount INT
 
-		
-			SET @URL = 'https://api-prd.admintool.gabriels.net/api/ListingContact?idAccountGroup={{IdAccountGroup}}&idAccount={{IdAccount}}&idListing={{IdListing}}'
-		
-
-
+	SET @URL = 'https://api-prd.admintool.gabriels.net/api/ListingContact?idAccountGroup={{IdAccountGroup}}&idAccount={{IdAccount}}&idListing={{IdListing}}'
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = IdAccount
@@ -40,39 +36,67 @@ BEGIN
 	SELECT @IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts
 	WHERE IdAccountgroup = @IdAccountGroup
-	AND IdAccount = @IdAccount
+		AND IdAccount = @IdAccount
 
 	IF EXISTS (
-		SELECT TOP 1 1
-		FROM Configuration_Enterlistings_IdAccount
-		WHERE IdWebsite = @IdWebsite
-			AND ListingStatus_Code = @IdListingStatus
-		)
-		BEGIN
-			SET @New_IdAccount = (
-					SELECT IdAccount
-					FROM Configuration_Enterlistings_IdAccount
-					WHERE IdWebsite = @IdWebsite
-						AND ListingStatus_Code = @IdListingStatus
-					)
-			SET @IdAccount = @New_IdAccount
-		END
-
-	SET @IdWeb = (
-			SELECT REPLACE(SUBSTRING(REPLACE(@IdListing,LEFT(@IdListing, CHARINDEX('l', @IdListing)+1),''),
-					CHARINDEX('-',REPLACE(@IdListing,LEFT(@IdListing, CHARINDEX('l', @IdListing)+1),'')), 
-					LEN(REPLACE(@IdListing,LEFT(@IdListing, CHARINDEX('l', @IdListing)+1),''))),'-','')
+			SELECT TOP 1 1
+			FROM Configuration_Enterlistings_IdAccount
+			WHERE IdWebsite = @IdWebsite
+				AND ListingStatus_Code = @IdListingStatus
 			)
+	BEGIN
+		SET @New_IdAccount = (
+				SELECT IdAccount
+				FROM Configuration_Enterlistings_IdAccount
+				WHERE IdWebsite = @IdWebsite
+					AND ListingStatus_Code = @IdListingStatus
+				)
+		SET @IdAccount = @New_IdAccount
+	END
 
-	SET @Tst_IdListing = CAST(@IdAccount AS VARCHAR)+'-'+@IdWeb
+	IF (@IdWebsite <> 680)
+	BEGIN
+		SET @IdWeb = (
+				SELECT REPLACE(SUBSTRING(REPLACE(@IdListing, LEFT(@IdListing, CHARINDEX('l', @IdListing) + 1), ''), CHARINDEX('-', REPLACE(@IdListing, LEFT(@IdListing, CHARINDEX('l', @IdListing) + 1), '')), LEN(REPLACE(@IdListing, LEFT(@IdListing, CHARINDEX('l', @IdListing) + 1), ''))), '-', '')
+				)
+	END
+	ELSE
+	BEGIN
+		SET @IdWeb = (REPLACE(SUBSTRING(@IdListing, CHARINDEX('-', @IdListing), LEN(@IdListing)), '-', ''))
+	END
 
-	
-		SET @URL = REPLACE(@URL, '{{IdAccountGroup}}', @IdAccountGroup)
-		SET @URL = REPLACE(@URL, '{{IdAccount}}', @IdAccount)
-		SET @URL = REPLACE(@URL, '{{IdListing}}', @Tst_IdListing)
-	
+	SET @Tst_IdListing = CAST(@IdAccount AS VARCHAR) + '-' + @IdWeb
+	SET @URL = REPLACE(@URL, '{{IdAccountGroup}}', @IdAccountGroup)
+	SET @URL = REPLACE(@URL, '{{IdAccount}}', @IdAccount)
+	SET @URL = REPLACE(@URL, '{{IdListing}}', @Tst_IdListing)
 
+	DECLARE @EnterListingAgents AS TABLE (
+		IdNo INT
+		,IdListing NVARCHAR(200)
+		,IdAgent NVARCHAR(200)
+		,AgentName NVARCHAR(600)
+		,Phone1 NVARCHAR(400)
+		,Phone2 NVARCHAR(400)
+		,IdPhone1Type INT
+		,IdPhone2Type INT
+		,Email NVARCHAR(600)
+		,SequenceNo INT
+		,representedBy NVARCHAR(600)
+		)
 
+	INSERT INTO @EnterListingAgents (
+		IdNo
+		,IdListing
+		,IdAgent
+		,AgentName
+		,Phone1
+		,Phone2
+		,IdPhone1Type
+		,IdPhone2Type
+		,Email
+		,SequenceNo
+		,representedBy
+		)
 	SELECT DISTINCT IdNo
 		,IdListing
 		,IdAgent
@@ -85,87 +109,85 @@ BEGIN
 		,ROW_NUMBER() OVER (
 			ORDER BY a.[Primary]
 			) AS SequenceNo
-	,c.Name AS representedBy
-	INTO #TEMP
-	FROM [EnterListings_ManuallyEntered_Agents] a with(nolock)
-	INNER JOIN Configuration_EnterListings_Representation c with(nolock)
-	ON a.IdRepresentation = c.IdRep
+		,c.Name AS representedBy
+	FROM [EnterListings_ManuallyEntered_Agents] a WITH (NOLOCK)
+	INNER JOIN Configuration_EnterListings_Representation c WITH (NOLOCK) ON a.IdRepresentation = c.IdRep
 	WHERE a.IdListing = @IdListing
 
-	SELECT DISTINCT AgentEmail, COALESCE(NULLIF(AgentPhonePrimary,''),NULLIF(AgentPhoneMobile,''),AgentPhoneOffice) AS phonePrimary,
-		AgentPhoneOffice AS phoneSecondary, b.IdAgent, b.IdListing,
-		AgentUrl,AgentFax,AgentPhoto,AgentLogo
-		INTO #AgentDetails
+	DECLARE @CacheAgentDetails AS TABLE (
+		AgentEmail NVARCHAR(200)
+		,phonePrimary NVARCHAR(100)
+		,phoneSecondary NVARCHAR(100)
+		,IdAgent NVARCHAR(200)
+		,IdListing NVARCHAR(100)
+		,AgentUrl NVARCHAR(500)
+		,AgentFax NVARCHAR(300)
+		,AgentPhoto NVARCHAR(500)
+		,AgentLogo NVARCHAR(300)
+		)
+
+	INSERT INTO @CacheAgentDetails (
+		AgentEmail
+		,phonePrimary
+		,phoneSecondary
+		,IdAgent
+		,IdListing
+		,AgentUrl
+		,AgentFax
+		,AgentPhoto
+		,AgentLogo
+		)
+	SELECT DISTINCT AgentEmail
+		,COALESCE(NULLIF(AgentPhonePrimary, ''), NULLIF(AgentPhoneMobile, ''), AgentPhoneOffice) AS phonePrimary
+		,AgentPhoneOffice AS phoneSecondary
+		,b.IdAgent
+		,b.IdListing
+		,AgentUrl
+		,AgentFax
+		,AgentPhoto
+		,AgentLogo
 	FROM Cache_Agent_ContactInfo a WITH (NOLOCK)
-	INNER JOIN #TEMP b
-	ON a.IdAgent = b.IdAgent
+	INNER JOIN @EnterListingAgents b ON a.IdAgent = b.IdAgent
 	WHERE a.IdWebsite = @IdWebsite
 
 	SET @BODY = (
-			SELECT DISTINCT CONVERT(BIT, 0) AS supercedeFlag
+			SELECT DISTINCT CONVERT(BIT, 1) AS supercedeFlag
 				,JSON_QUERY('[' + ISNULL((
 							SELECT ISNULL(NULLIF(c.SequenceNo, ''), 0) AS sequenceNo
 								,CAST(ISNULL(b.IdAgent, '') AS NVARCHAR) AS idAgent
 								,CAST(ISNULL(b.AgentName, '') AS NVARCHAR) AS agentName
-								,CAST(ISNULL(ISNULL(NULLIF(b.Email,''), d.AgentEmail),'') AS NVARCHAR) AS email
-								,CAST(ISNULL(ISNULL(NULLIF(b.Phone1,''), d.phonePrimary),'') AS NVARCHAR) AS phonePrimary
-								,CAST(ISNULL(ISNULL(NULLIF(b.Phone2,''), d.phoneSecondary),'') AS NVARCHAR) AS phoneSecondary
-								,ISNULL(d.AgentUrl, '')AS [url]
-								,ISNULL(d.AgentFax, '')  AS fax
+								,CAST(ISNULL(ISNULL(NULLIF(b.Email, ''), d.AgentEmail), '') AS NVARCHAR) AS email
+								,CAST(ISNULL(ISNULL(NULLIF(b.Phone1, ''), d.phonePrimary), '') AS NVARCHAR) AS phonePrimary
+								,CAST(ISNULL(ISNULL(NULLIF(b.Phone2, ''), d.phoneSecondary), '') AS NVARCHAR) AS phoneSecondary
+								,ISNULL(d.AgentUrl, '') AS [url]
+								,ISNULL(d.AgentFax, '') AS fax
 								,ISNULL(d.AgentPhoto, '') AS photo
-								,ISNULL(d.AgentLogo, '')  AS logo
-							,CAST(ISNULL(c.representedBy, '') AS NVARCHAR) AS representedBy
+								,ISNULL(d.AgentLogo, '') AS logo
+								,CAST(ISNULL(c.representedBy, '') AS NVARCHAR) AS representedBy
 							FROM [EnterListings_ManuallyEntered_Agents] b
-							INNER JOIN #TEMP c ON b.IdListing = c.IdListing  AND b.IdNo = c.idno
-							LEFT JOIN #AgentDetails d ON c.IdAgent = d.IdAgent AND c.Idlisting = d.IdListing
+							INNER JOIN @EnterListingAgents c ON b.IdListing = c.IdListing
+								AND b.IdNo = c.idno
+							LEFT JOIN @CacheAgentDetails d ON c.IdAgent = d.IdAgent
+								AND c.Idlisting = d.IdListing
 							WHERE b.IdListing = @IdListing
 							FOR JSON PATH
 								,WITHOUT_ARRAY_WRAPPER
 							), '') + ']') agents
+							,'' AS updatedDate
+							,'' AS updatedName
+							,'' AS updatedEmail
 			FOR JSON PATH
 				,WITHOUT_ARRAY_WRAPPER
 			)
+	SET @BODY = ',"contact":' + @BODY
 
-	SELECT @Body AS body
-		,@Object AS OBJECT
-		,@Method AS method
-		,@URL AS url
+	DECLARE @Agent TABLE (Agent VARCHAR(MAX))
 
-	EXEC sp_OACreate 'MSXML2.XMLHTTP'
-		,@Object OUT;
+	INSERT INTO @Agent (Agent)
+	SELECT @BODY
 
-	---IF @hr <> 0 EXEC sp_OAGetErrorInfo @Object
-	EXEC sp_OAMethod @Object
-		,'open'
-		,NULL
-		,@Method
-		,@URL
-		,'false'
-
-	IF @hr <> 0
-		EXEC sp_OAGetErrorInfo @Object
-
-	EXEC sp_OAMethod @Object
-		,'setRequestHeader'
-		,NULL
-		,'Content-Type'
-		,'application/json'
-
-	---IF @hr <> 0 EXEC sp_OAGetErrorInfo @Object
-	EXEC sp_OAMethod @Object
-		,'send'
-		,NULL
-		,@body
-
-	---IF @hr <> 0 EXEC sp_OAGetErrorInfo @Object
-	EXEC sp_OAMethod @Object
-		,'responseText'
-		,@ResponseText OUTPUT
-
-		Exec  sp_OAGetProperty @Object, 'status', @Idstatus OUT
-
-	---IF @hr <> 0 EXEC sp_OAGetErrorInfo @Object
-	SELECT @ResponseText AS ResponseText,@Idstatus AS Idstatus
+	SELECT Agent
+	FROM @Agent
 END
 GO
 

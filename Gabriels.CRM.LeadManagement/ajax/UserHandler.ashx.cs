@@ -999,6 +999,11 @@ namespace LeadManagement.ajax
 				{
 					var password = ActionParameters.GetString("password");
 					var passwordUpdated = await AccountBL.UpdatePasswordAsync(password);
+					if (passwordUpdated)
+					{						
+						DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
+						DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
+					}
 					return new ProcessActionResult
 					{
 						Status = passwordUpdated,
@@ -1528,7 +1533,8 @@ namespace LeadManagement.ajax
 				user.DoNotResendVerificationEmail,
 				user.DoNotShowPrimaryServiceAreaModel,
 				user.AgentAddress,
-				user.BrokerName
+				user.BrokerName,
+				user.IsPasswordUpdated
 			};
 		}
 	}

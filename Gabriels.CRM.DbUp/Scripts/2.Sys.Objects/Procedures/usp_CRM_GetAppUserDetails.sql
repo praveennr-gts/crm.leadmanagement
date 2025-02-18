@@ -43,6 +43,7 @@ BEGIN
 		,@BWMasterRole INT = NULL
 		,@BWFreeRole INT = NULL
 		,@BrokerIdWebsite INT = 0
+		,@IsPasswordUpdated BIT = 0
 
 	SELECT @IdAppUserContext = IdAppUserContext
 	FROM AppUser_Contexts
@@ -54,6 +55,7 @@ BEGIN
 		,@DoNotShowPrimaryServiceAreaModel = ISNULL(DoNotShowPrimaryServiceAreaModel, 0)
 		,@StripeCustomerId = StripeCustomerId
 		,@StripeDefaultPaymentMethodId = StripeDefaultPaymentMethodId
+		,@IsPasswordUpdated = ISNULL(IsPasswordUpdated, 1) 
 	FROM AppUser
 	WHERE IdAppUser = @IdAppUser
 
@@ -331,6 +333,7 @@ BEGIN
 		,PortNumber = @PortNo
 		,StripeCustomerId = @StripeCustomerId
 		,StripeDefaultPaymentMethodId = @StripeDefaultPaymentMethodId
+		,IsPasswordUpdated = @IsPasswordUpdated
 	FROM UserIdentification
 	INNER JOIN dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
 		AND ActiveContext = 1
