@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.BusinessLayer.BrokerWebsite;
+﻿using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.BrokerWebsite;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.LeadManagement;
 using System;
@@ -7,7 +8,7 @@ using System.Web.SessionState;
 
 namespace LeadManagement.ajax.broker
 {
-	public class UserHandler : AjaxHandler, IReadOnlySessionState
+    public class UserHandler : AjaxHandler, IReadOnlySessionState
 	{
 		private const string GetAdminUsers = "GetAdminUsers";
 		private const string AddAdminUser = "AddAdminUser";
@@ -16,6 +17,7 @@ namespace LeadManagement.ajax.broker
 		private const string UpdateProfile = "UpdateProfile";
 
 		public IBrokerBL BrokerBL { get; set; }
+        public IAccountBL AccountBL { get; set; }
         public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 
         public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -35,26 +37,51 @@ namespace LeadManagement.ajax.broker
 				}
 				case AddAdminUser:
 				{
-					return new ProcessActionResult
+					var email = ActionParameters.GetString("Email");
+					if(await AccountBL.CheckIfUserEmailIsAvailableAsync(
+                            email?.ToLower().Trim()))
 					{
-						Status = await BrokerBL.AddAdminUserAsync(
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Email already exist.",
+							Data = null
+						};
+					}
+
+					var status = await BrokerBL.AddAdminUserAsync(
 							ActionParameters.GetString("Name"),
-							ActionParameters.GetString("Email"),
+							email,
 							ActionParameters.GetString("ProfileImageURL"),
-							ActionParameters.GetBoolOrNull("Active") ?? false
-						),
-						Data = null
+							ActionParameters.GetBoolOrNull("Active") ?? false);
+
+					return new ProcessActionResult
+					{						
+						Status = status,
+                        Message = status ? "Admin user added successfully." : "Failed to add admin user.",
+                        Data = null
 					};
 				}
 				case UpdateAdminUser:
 				{
+					var email = ActionParameters.GetString("Email");
+                    if (!string.IsNullOrEmpty(email) && await AccountBL.CheckIfUserEmailIsAvailableAsync(
+                            email?.ToLower().Trim()))
+					{
+						return new ProcessActionResult
+						{						
+							Status = false,
+							Message = "Email already exist.",
+							Data = null
+						};
+					}
+
 					var status = await BrokerBL.UpdateAdminUserAsync(
                             ActionParameters.GetInt("IdAppUser"),
                             ActionParameters.GetString("Name"),
-                            ActionParameters.GetString("Email"),
+                            email,
                             ActionParameters.GetString("ProfileImageURL"),
-                            ActionParameters.GetBoolOrNull("Active") ?? false
-							);
+                            ActionParameters.GetBoolOrNull("Active") ?? false);
 
 					if (status && AuthenticationManager.CurrentUser.IdAppUser == ActionParameters.GetInt("IdAppUser"))
 					{						
@@ -63,9 +90,10 @@ namespace LeadManagement.ajax.broker
 					}
 
 					return new ProcessActionResult
-					{
+					{						
 						Status = status,
-						Data = null
+                        Message = status ? "Admin user updated successfully." : "Failed to update admin user.",
+                        Data = null
 					};
 				}
 				case DeleteAdminUser:

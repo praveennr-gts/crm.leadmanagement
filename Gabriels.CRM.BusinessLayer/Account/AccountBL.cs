@@ -1106,8 +1106,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return await _accountDAL.IsDataLinkCompletedAsync(user.IdAppUser);
 		}
 
-		public async Task<bool> CheckIfUserEmailIsAvailableAsync(string email) 
-			=> await _accountDAL.CheckIfUserEmailIsAvailableAsync(email);
+		public async Task<bool> CheckIfUserEmailIsAvailableAsync(string email)
+		{
+            var user = _applicationUserProvider.GetApplicationUser();
+            return await _accountDAL.CheckIfUserEmailIsAvailableAsync(email, user?.Website?.IdWebsite);
+        }
 
 		public async Task<string> GetAuthTokenFromEmailTokenAsync(string token) 
 			=> await _accountDAL.GetAuthTokenFromEmailTokenAsync(token);

@@ -1495,7 +1495,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var userBL = new Mock<IUserBL>();
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
-			accountDAL.Setup(dal => dal.CheckIfUserEmailIsAvailableAsync(It.IsAny<string>())).Returns(Task.FromResult(true));
+			accountDAL.Setup(dal => dal.CheckIfUserEmailIsAvailableAsync(It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult(true));
 
 			var accountBL = new AccountBL(accountDAL.Object, appUserProvider.Object, userBL.Object);
 			var result = await accountBL.CheckIfUserEmailIsAvailableAsync(It.IsAny<string>());
