@@ -98,11 +98,6 @@ namespace Gabriels.CRM.BusinessLayer.EnterListings
 			return enterListing;
 		}
 
-		public async Task<IEnumerable<AmenitiesCategory>> GetAmenitiesCategoryAsync()
-		{
-			return Mapper.Map<IEnumerable<AmenitiesCategory>>(await _enterListingsDAL.GetAmenitiesCategoryAsync());
-		}
-
 		public async Task<IEnumerable<Amenities>> GetAmenitiesAsync(string idListing)
 		{
 			return Mapper.Map<IEnumerable<Amenities>>(await _enterListingsDAL.GetAmenitiesAsync(idListing));

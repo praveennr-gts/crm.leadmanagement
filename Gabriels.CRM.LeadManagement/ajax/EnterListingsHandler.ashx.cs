@@ -42,7 +42,6 @@ namespace LeadManagement.ajax
 					var phoneTypes = await EnterListingsBL.GetPhoneTypesAsync();
 					var languages = await EnterListingsBL.GetLanguagesAsync();
 					var countries = await AdminToolBL.GetCountriesFromAffinityAsync(LeadManagementHelper.AdminAPIUrl);
-					var amenitiesCategories = await EnterListingsBL.GetAmenitiesCategoryAsync();
 					var representations = await EnterListingsBL.GetRepresentationAsync();
 					var recentlyEnteredLocation = await EnterListingsBL.GetRecentlyEnteredLocationByUserAsync();
 
@@ -57,7 +56,6 @@ namespace LeadManagement.ajax
 						PhoneTypes = phoneTypes,
 						Languages = languages,
 						Countries = countries,
-						AmenitiesCategories = amenitiesCategories,
 						Representations = representations,
 						RecentlyEnteredLocation = recentlyEnteredLocation
 					};
