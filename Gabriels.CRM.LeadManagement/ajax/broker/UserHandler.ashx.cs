@@ -63,7 +63,7 @@ namespace LeadManagement.ajax.broker
 				}
 				case UpdateAdminUser:
 				{
-					var email = ActionParameters.GetString("Email")?.ToLower().Trim();
+					var email = ActionParameters.GetStringOrNull("Email")?.ToLower().Trim();
                     if (!string.IsNullOrEmpty(email) && await AccountBL.CheckIfUserEmailIsAvailableAsync(email))
 					{
 						return new ProcessActionResult
