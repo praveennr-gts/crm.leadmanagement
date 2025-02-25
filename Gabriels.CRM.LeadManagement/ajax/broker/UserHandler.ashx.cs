@@ -37,9 +37,8 @@ namespace LeadManagement.ajax.broker
 				}
 				case AddAdminUser:
 				{
-					var email = ActionParameters.GetString("Email");
-					if(await AccountBL.CheckIfUserEmailIsAvailableAsync(
-                            email?.ToLower().Trim()))
+					var email = ActionParameters.GetString("Email")?.ToLower().Trim();
+                    if (await AccountBL.CheckIfUserEmailIsAvailableAsync(email))
 					{
 						return new ProcessActionResult
 						{

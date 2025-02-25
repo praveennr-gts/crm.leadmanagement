@@ -521,8 +521,14 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			});
 
 		public async Task<bool> CheckIfUserEmailIsAvailableAsync(string email, int? idWebsite = null)
-			=> await QueryFirstOrDefaultAsync<bool>("usp_CRM_CheckIfEmailIsAvailable", new
-				{ email, IdWebsite = idWebsite ?? await _websiteSettingsDAL.GetIdWebsiteByDomainAsync() });
+		{
+			idWebsite = idWebsite ?? await _websiteSettingsDAL.GetIdWebsiteByDomainAsync();
+            return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CheckIfEmailIsAvailable", new
+			{ 
+				email, 
+				IdWebsite = idWebsite 
+			});
+		}
 
 		public async Task<string> GetAuthTokenFromEmailTokenAsync(string token)
 			=> await QueryFirstOrDefaultAsync<string>("usp_CRM_GetAppUserDetails_ByTemporaryLoginToken", new
