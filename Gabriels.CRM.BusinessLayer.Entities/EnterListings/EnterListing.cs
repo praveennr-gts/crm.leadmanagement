@@ -25,7 +25,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.EnterListings
         public string ProcessStatusName { get; set; }
         public List<EnterListingsAgent> EnterListingsAgents { get; set; }
         public List<EnterListingsOpenHouse> EnterListingsOpenHouses { get; set; }
-        public string IdAmenities { get; set; }
+        public List<Amenities> Amenities { get; set; }
         public List<EnterListingsMultimedia> EnterListingsMultimedia { get; set; }        
         public int IdLanguage { get; set; }        
         public string AddrCountryIdRegion { get; set; }

@@ -113,7 +113,9 @@ namespace LeadManagement.ajax
 							ActionParameters.GetString("EnterListingsOpenHouses", "[]"),
 							typeof(List<EnterListingsOpenHouse>)),
 						IdLanguage = ActionParameters.GetInt("IdLanguage"),
-						IdAmenities = ActionParameters.GetString("IdAmenities"),
+						Amenities = (List<Amenities>)LeadManagementHelper.Deserialize(
+                            ActionParameters.GetString("Amenities", "[]"),
+                            typeof(List<Amenities>)) ?? new List<Amenities>(),
 						EnterListingsMultimedia = (List<EnterListingsMultimedia>)LeadManagementHelper.Deserialize(
 							ActionParameters.GetString("EnterListingsMultimedia", "[]"),
 							typeof(List<EnterListingsMultimedia>)) ?? new List<EnterListingsMultimedia>(),
