@@ -520,9 +520,8 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				IdAppUser = idAppUser
 			});
 
-		public async Task<bool> CheckIfUserEmailIsAvailableAsync(string email, int? idWebsite = null)
-		{
-			idWebsite = idWebsite ?? await _websiteSettingsDAL.GetIdWebsiteByDomainAsync();
+		public async Task<bool> CheckIfUserEmailIsAvailableAsync(string email, int idWebsite)
+		{			
             return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CheckIfEmailIsAvailable", new
 			{ 
 				email, 
