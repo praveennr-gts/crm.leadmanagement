@@ -7,6 +7,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Users;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BusinessLayer.Users;
+using Gabriels.CRM.BusinessLayer.WebsiteSettings;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Authorization;
@@ -15,7 +16,6 @@ using Gabriels.CRM.DataAccessLayer.Entities.EnterListings;
 using Gabriels.CRM.DataAccessLayer.Entities.SSOUrlProvider;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.EWS;
-using Gabriels.CRM.DataAccessLayerContracts.WebsiteSettings;
 using Moq;
 using NUnit.Framework;
 using System;
@@ -25,7 +25,7 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Account
 {
-	[TestFixture]
+    [TestFixture]
 	public class AccountBLTest
 	{
 		[SetUp]
@@ -536,7 +536,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var decryptor = new Decryptor();
 			var ewsDAL = new Mock<IEWSDAL>();
 			var authorizationManager = new Mock<IAuthorizationManager>();
-			var websiteSettingsDAL = new Mock<IWebsiteSettingsDAL>();
+			var websiteSettingsBL = new Mock<IWebsiteSettingsBL>();
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser());
 			accountDAL.Setup(dal => dal.UpdateApplicationUserAsync(It.IsAny<string>(), It.IsAny<string>(),
@@ -556,7 +556,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 				.Returns(Task.FromResult(1));
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object,
-				md5Hasher.Object, encryptor, decryptor, ewsDAL.Object, authorizationManager.Object, userBL.Object, websiteSettingsDAL.Object);
+				md5Hasher.Object, encryptor, decryptor, ewsDAL.Object, authorizationManager.Object, userBL.Object, websiteSettingsBL.Object);
 
 			//Act
 			var result = await accountBL.UpdateApplicationUserAsync(It.IsAny<string>());

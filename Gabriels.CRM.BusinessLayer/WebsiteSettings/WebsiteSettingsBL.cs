@@ -84,5 +84,10 @@ namespace Gabriels.CRM.BusinessLayer.WebsiteSettings
 			return currentSiteSettings;
 		
 		}
-	}
+
+        public async Task<int> GetIdWebsiteByDomainAsync()
+        {
+            return await _websiteSettingsDAL.GetIdWebsiteByDomainAsync();
+        }
+    }
 }
