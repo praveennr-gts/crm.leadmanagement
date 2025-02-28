@@ -11,15 +11,17 @@ namespace Gabriels.CRM.DataAccessLayer.WebsiteSettings
 {
 	public class WebsiteSettingsDAL : BaseDataAccessLayer, IWebsiteSettingsDAL
 	{
-		public WebsiteSettingsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
+		public WebsiteSettingsDAL(ISqlConfigurationProvider sqlConfigurationProvider,
+			IQueryStatsMessageProvider queryStatsMessageProvider)
 			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
 		}
 
 		public async Task<int> GetIdWebsiteByDomainAsync(string domain)
 		{
-            //TODO: remove HttpContext from DAL level in future refactor.
-            domain = domain == null ? HttpContext.Current.Request.Headers[HttpRequestHeader.Host.ToString()] : domain;
+			//TODO: remove HttpContext from DAL level in future refactor.
+			domain = domain ?? HttpContext.Current.Request.Headers[HttpRequestHeader.Host.ToString()];
+
 			var result = await QueryFirstOrDefaultAsync<int>("usp_Configuration_GetIdWebsiteByDomain", new
 			{
 				Domain = domain
@@ -29,13 +31,9 @@ namespace Gabriels.CRM.DataAccessLayer.WebsiteSettings
 		}
 
 		public async Task<SiteSettingsInfo> GetWebsiteSettingsByIdWebsiteAsync(int idWebsite)
-		{
-			var result = await QueryFirstOrDefaultAsync<SiteSettingsInfo>("usp_Configuration_GetWebsiteSettingsById", new
+			=> await QueryFirstOrDefaultAsync<SiteSettingsInfo>("usp_Configuration_GetWebsiteSettingsById", new
 			{
 				IdWebsite = idWebsite
 			});
-
-			return result;
-		}
 	}
 }

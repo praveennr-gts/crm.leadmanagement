@@ -11,6 +11,5 @@ namespace Gabriels.CRM.BusinessLayer.WebsiteSettings
 		Task<SiteSettings> GetWebsiteSettingsAsync();
 
 		Task<int> GetIdWebsiteByDomainAsync();
-
-    }
+	}
 }
