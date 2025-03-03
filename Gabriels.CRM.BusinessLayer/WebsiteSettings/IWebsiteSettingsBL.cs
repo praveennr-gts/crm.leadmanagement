@@ -9,5 +9,7 @@ namespace Gabriels.CRM.BusinessLayer.WebsiteSettings
 	public interface IWebsiteSettingsBL
 	{
 		Task<SiteSettings> GetWebsiteSettingsAsync();
+
+		Task<int> GetIdWebsiteByDomainAsync();
 	}
 }
