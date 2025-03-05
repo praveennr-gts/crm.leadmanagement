@@ -1,12 +1,13 @@
-﻿using System;
+﻿using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Entities.WebsiteSettings;
+using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.DataAccessLayer.Entities.WebsiteSettings;
+using Gabriels.CRM.DataAccessLayerContracts.WebsiteSettings;
+using System;
 using System.Collections.Concurrent;
 using System.Net;
 using System.Threading.Tasks;
 using System.Web;
-using Gabriels.CRM.BusinessLayer.Base;
-using Gabriels.CRM.BusinessLayer.Entities.WebsiteSettings;
-using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.DataAccessLayerContracts.WebsiteSettings;
 
 namespace Gabriels.CRM.BusinessLayer.WebsiteSettings
 {
@@ -17,6 +18,7 @@ namespace Gabriels.CRM.BusinessLayer.WebsiteSettings
 
 		// collection of website domains
 		private static readonly ConcurrentDictionary<string, int> WebsiteDomains = new ConcurrentDictionary<string, int>(StringComparer.InvariantCultureIgnoreCase);
+
 		// collection of website settings per id website
 		private static readonly ConcurrentDictionary<int, SiteSettings> WebsiteSettings = new ConcurrentDictionary<int, SiteSettings>();
 
@@ -31,8 +33,7 @@ namespace Gabriels.CRM.BusinessLayer.WebsiteSettings
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			int currentIdWebsite;
-
-			if (user != null && user.Website != null)
+			if (user?.Website != null)
 			{
 				currentIdWebsite = user.Website.IdWebsite;
 			}
@@ -41,12 +42,13 @@ namespace Gabriels.CRM.BusinessLayer.WebsiteSettings
 				// get the host name from the request
 				var domainName = HttpContext.Current.Request.Headers[HttpRequestHeader.Host.ToString()];
 
-				// get idwebsite from the dictionary
+				// get IdWebsite from the dictionary
 				if (WebsiteDomains.ContainsKey(domainName))
 				{
 					WebsiteDomains.TryGetValue(domainName, out currentIdWebsite);
 				}
-				// get idwebsite based on the domain name and add it to dictionary
+
+				// get IdWebsite based on the domain name and add it to dictionary
 				else
 				{
 					currentIdWebsite = await _websiteSettingsDAL.GetIdWebsiteByDomainAsync(domainName);
@@ -56,33 +58,40 @@ namespace Gabriels.CRM.BusinessLayer.WebsiteSettings
 
 			if (WebsiteSettings.ContainsKey(currentIdWebsite))
 			{
-				WebsiteSettings.TryGetValue(currentIdWebsite, out SiteSettings siteSettings);
-				return siteSettings;				
+				WebsiteSettings.TryGetValue(currentIdWebsite, out var siteSettings);
+				return siteSettings;
 			}
-			
-			var siteSettingsInfo = await _websiteSettingsDAL.GetWebsiteSettingsByIdWebsiteAsync(currentIdWebsite);
 
+			var siteSettingsInfo = await GetWebsiteSettingsByIdWebsiteAsync(currentIdWebsite);
 			if (siteSettingsInfo == null || string.IsNullOrEmpty(siteSettingsInfo.ThemeName))
 			{
 				if (!WebsiteSettings.ContainsKey(0))
 				{
-					WebsiteSettings.TryAdd(0, Mapper.Map<SiteSettings>(await _websiteSettingsDAL.GetWebsiteSettingsByIdWebsiteAsync(0)));
+					WebsiteSettings.TryAdd(0, Mapper.Map<SiteSettings>(await GetWebsiteSettingsByIdWebsiteAsync(0)));
 				}
-				WebsiteSettings.TryGetValue(0, out SiteSettings defaultSiteSettings);
+
+				WebsiteSettings.TryGetValue(0, out var defaultSiteSettings);
 
 				if (siteSettingsInfo == null)
-				{					
+				{
 					return defaultSiteSettings;
 				}
 
 				// extend site settings with defaults from the default website
-				siteSettingsInfo.ThemeName = defaultSiteSettings.Theme;
+				siteSettingsInfo.ThemeName = defaultSiteSettings?.Theme;
 			}
 
 			var currentSiteSettings = Mapper.Map<SiteSettings>(siteSettingsInfo);
 			WebsiteSettings.TryAdd(currentIdWebsite, currentSiteSettings);
+
 			return currentSiteSettings;
-		
+
 		}
+
+		public async Task<int> GetIdWebsiteByDomainAsync()
+			=> await _websiteSettingsDAL.GetIdWebsiteByDomainAsync();
+
+		private async Task<SiteSettingsInfo> GetWebsiteSettingsByIdWebsiteAsync(int idWebsite)
+			=> await _websiteSettingsDAL.GetWebsiteSettingsByIdWebsiteAsync(idWebsite);
 	}
 }
