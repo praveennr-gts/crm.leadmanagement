@@ -15,8 +15,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
 
 		Task<IEnumerable<AdminUserInfo>> GetAdminUsersAsync(int idAccountGroup, int idAccount);
 
-		Task<int> AddAdminUserAsync(int idAccountGroup, int idAccount,
-			string name, string email, string profileImageUrl, bool active);
+		Task<AdminUserInfo> AddAdminUserAsync(int idAccountGroup, int idAccount,
+			string name, string email, string profileImageUrl, bool active, string password);
 
 		Task<int> UpdateAdminUserAsync(int idAccountGroup, int idAccount, int idAppUser,
 			string name, string email, string profileImageUrl, bool active);
@@ -37,5 +37,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
 			string profileRoundelImageUrl);
 
 		Task<int> MlsApprovalNotificationAsync(int idAppUserContext, string mlsName);
+
+		Task<IEnumerable<WebsiteInfo>> GetActiveBrokerWebsitesAsync(string searchTerm);
 	}
 }

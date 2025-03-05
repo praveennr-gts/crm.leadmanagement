@@ -12,6 +12,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Users;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BusinessLayer.Users;
+using Gabriels.CRM.BusinessLayer.WebsiteSettings;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Serialization;
@@ -19,7 +20,6 @@ using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.EWS;
-using Gabriels.CRM.DataAccessLayerContracts.WebsiteSettings;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
@@ -30,7 +30,7 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Account
 {
-	public class AccountBL : BaseBL, IAccountBL
+    public class AccountBL : BaseBL, IAccountBL
 	{
 		private readonly IAccountDAL _accountDAL;
 		private readonly IAuthorizationBL _authorizationBL;
@@ -42,7 +42,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private readonly IEWSDAL _ewsDAL;
 		private readonly IAuthorizationManager _authorizationManager;
 		private readonly IUserBL _userBL;
-		private readonly IWebsiteSettingsDAL _websiteSettingsDAL;
+		private readonly IWebsiteSettingsBL _websiteSettingsBL;
 
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
 			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher, IUserBL userBL)
@@ -81,7 +81,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
 			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher,
 			IEncryptor encryptor, IDecryptor decryptor, IEWSDAL ewsDAL, IAuthorizationManager authorizationManager,
-			IUserBL userBL, IWebsiteSettingsDAL websiteSettingsDAL)
+			IUserBL userBL, IWebsiteSettingsBL websiteSettingsBL)
 		{
 			_accountDAL = accountDAL;
 			_authorizationBL = authorizationBL;
@@ -93,7 +93,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_ewsDAL = ewsDAL;
 			_authorizationManager = authorizationManager;
 			_userBL = userBL;
-			_websiteSettingsDAL = websiteSettingsDAL;
+			_websiteSettingsBL = websiteSettingsBL;
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByTokenAsync(string token)
@@ -256,55 +256,56 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			IList<Testimonial> testimonials = null, IList<Press> press = null, string youtubeUrl = null,
 			string vimeoUrl = null, string pinterestUrl = null, int? utcOffsetMinutes = null, bool isMainUpdate = false,
 			string stripeCustomerId = null, string stripeDefaultPaymentMethodId = null)
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
+        {
+            var user = _applicationUserProvider.GetApplicationUser();
 
-			var videosInfo = Mapper.Map<List<ProfileVideoInfo>>(videos);
-			var serviceAreasInfo = Mapper.Map<List<ServiceAreaInfo>>(serviceAreas);
-			var testimonialsInfo = Mapper.Map<List<TestimonialInfo>>(testimonials);
-			var pressInfo = Mapper.Map<List<PressInfo>>(press);
-			var updatedUserInfo = await _accountDAL.UpdateApplicationUserAsync(email,
-				string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password), facebookUrl, twitterUrl,
-				idNotificationPreference, linkedInUrl, realtorProfileUrl, authenticationToken, googleSyncEnabled,
-				exchangeSyncEnabled: exchangeSyncEnabled, exchangeServerSyncEnabled: exchangeServerSyncEnabled,
-				exchangeServerEmail: exchangeServerEmail, exchangeServerLogin: exchangeServerLogin,
-				exchangeServerPassword: string.IsNullOrEmpty(exchangeServerPassword)
-					? null
-					: _encryptor.EncryptString(exchangeServerPassword), exchangeServer: exchangeServer,
-				leadRoutingEnabled: leadRoutingEnabled, instagramUrl: instagramUrl, primaryEmail: primaryEmail,
-				primaryPhone: primaryPhone, secondaryPhone: secondaryPhone, primaryPhoneType: primaryPhoneType,
-				secondaryPhoneType: secondaryPhoneType, websiteName: websiteName, profileImageUrl: profileImageUrl,
-				profileRoundelImageUrl: profileRoundelImageUrl, salesGoal: salesGoal, rentalsGoal: rentalsGoal,
-				salesCommissionGoal: salesCommissionGoal, rentalsCommissionGoal: rentalsCommissionGoal,
-				followUpSMS: followUpSms, followUpEmail: followUpEmail, followUpCalendar: followUpCalendar,
-				includeMyListingInDailyQuickLook: includeMyListingInDailyQuickLook, authorizeLogInAs: authorizeLogInAs,
-				exchangeAutoSyncEnabled: exchangeAutoSyncEnabled, agentTitle: agentTitle, agentLogo: agentLogo,
-				bio: bio, address1: address1, address2: address2, country: country, state: state, city: city,
-				neighborhood: neighborhood, zip: zip, secondaryEmail: secondaryEmail, videosInfo: videosInfo,
-				serviceAreasInfo: serviceAreasInfo, testimonialsInfo: testimonialsInfo, pressInfo: pressInfo,
-				youtubeUrl: youtubeUrl, vimeoUrl: vimeoUrl, pinterestUrl: pinterestUrl,
-				utcOffsetMinutes: utcOffsetMinutes, idWebsite: await _websiteSettingsDAL.GetIdWebsiteByDomainAsync(),
-				isMainUpdate: isMainUpdate, stripeCustomerId: stripeCustomerId,
-				stripeDefaultPaymentMethodId: stripeDefaultPaymentMethodId) > 0;
+            var videosInfo = Mapper.Map<List<ProfileVideoInfo>>(videos);
+            var serviceAreasInfo = Mapper.Map<List<ServiceAreaInfo>>(serviceAreas);
+            var testimonialsInfo = Mapper.Map<List<TestimonialInfo>>(testimonials);
+            var pressInfo = Mapper.Map<List<PressInfo>>(press);
+            var isPrimaryEmailModified = !string.IsNullOrWhiteSpace(primaryEmail) && !primaryEmail.Equals(user.PrimaryEmail, StringComparison.InvariantCultureIgnoreCase);
 
-			if (!string.IsNullOrWhiteSpace(primaryEmail) && user.AppUserName != primaryEmail &&
-			    user.Configuration.Current.ContainsKey("enableSesVerification") &&
-			    Convert.ToBoolean(user.Configuration.Current["enableSesVerification"]))
-			{
-				var myActiveSubscriptions = await _userBL.GetMyActiveSubscriptionsAsync();
-				var fullVelocitySubscription = myActiveSubscriptions.Where(
-						activeSubscription => activeSubscription.IdPaymentType == (int)PaymentType.FullVelocity)
-					.ToList().Any();
-				if (!fullVelocitySubscription)
-				{
-					await SendNewEmailConfirmationNotification(user, primaryEmail);
-				}
-			}
+            var updatedUserInfo = await _accountDAL.UpdateApplicationUserAsync(email,
+                string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password), facebookUrl, twitterUrl,
+                idNotificationPreference, linkedInUrl, realtorProfileUrl, authenticationToken, googleSyncEnabled,
+                exchangeSyncEnabled: exchangeSyncEnabled, exchangeServerSyncEnabled: exchangeServerSyncEnabled,
+                exchangeServerEmail: exchangeServerEmail, exchangeServerLogin: exchangeServerLogin,
+                exchangeServerPassword: string.IsNullOrEmpty(exchangeServerPassword)
+                    ? null
+                    : _encryptor.EncryptString(exchangeServerPassword), exchangeServer: exchangeServer,
+                leadRoutingEnabled: leadRoutingEnabled, instagramUrl: instagramUrl, primaryEmail: primaryEmail,
+                primaryPhone: primaryPhone, secondaryPhone: secondaryPhone, primaryPhoneType: primaryPhoneType,
+                secondaryPhoneType: secondaryPhoneType, websiteName: websiteName, profileImageUrl: profileImageUrl,
+                profileRoundelImageUrl: profileRoundelImageUrl, salesGoal: salesGoal, rentalsGoal: rentalsGoal,
+                salesCommissionGoal: salesCommissionGoal, rentalsCommissionGoal: rentalsCommissionGoal,
+                followUpSMS: followUpSms, followUpEmail: followUpEmail, followUpCalendar: followUpCalendar,
+                includeMyListingInDailyQuickLook: includeMyListingInDailyQuickLook, authorizeLogInAs: authorizeLogInAs,
+                exchangeAutoSyncEnabled: exchangeAutoSyncEnabled, agentTitle: agentTitle, agentLogo: agentLogo,
+                bio: bio, address1: address1, address2: address2, country: country, state: state, city: city,
+                neighborhood: neighborhood, zip: zip, secondaryEmail: secondaryEmail, videosInfo: videosInfo,
+                serviceAreasInfo: serviceAreasInfo, testimonialsInfo: testimonialsInfo, pressInfo: pressInfo,
+                youtubeUrl: youtubeUrl, vimeoUrl: vimeoUrl, pinterestUrl: pinterestUrl,
+                utcOffsetMinutes: utcOffsetMinutes, idWebsite: await _websiteSettingsBL.GetIdWebsiteByDomainAsync(),
+                isMainUpdate: isMainUpdate, stripeCustomerId: stripeCustomerId,
+                stripeDefaultPaymentMethodId: stripeDefaultPaymentMethodId) > 0;
 
-			return updatedUserInfo;
-		}
+            if (isPrimaryEmailModified &&
+                user.Configuration.Current.ContainsKey("enableSesVerification") && Convert.ToBoolean(user.Configuration.Current["enableSesVerification"]))
+            {
+                var myActiveSubscriptions = await _userBL.GetMyActiveSubscriptionsAsync();
+                var fullVelocitySubscription = myActiveSubscriptions.Where(
+                        activeSubscription => activeSubscription.IdPaymentType == (int)PaymentType.FullVelocity)
+                    .ToList().Any();
+                if (!fullVelocitySubscription)
+                {
+                    await SendNewEmailConfirmationNotification(user, primaryEmail);
+                }
+            }
 
-		public async Task<bool> UpdateExchangeSyncInfoAsync(ApplicationUser currentUser, OAuthSyncResponse obj, bool exchangeAutoSyncEnabled)
+            return updatedUserInfo;
+        }        
+
+        public async Task<bool> UpdateExchangeSyncInfoAsync(ApplicationUser currentUser, OAuthSyncResponse obj, bool exchangeAutoSyncEnabled)
 		{
 			var updatedUserInfo = await _accountDAL.UpdateApplicationUserAsync(
 				authenticationToken: currentUser.Token,
@@ -680,7 +681,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				Mapper.Map<IEnumerable<IntValueInfo>>(idAppUsers?.ToList() ?? new List<IntValue>()), activate) > 0;
 		}
 
-		internal async Task<bool> SendUserConfirmationEmail(int idAppUserContext, string username, string userEmail,
+		public async Task<bool> SendUserConfirmationEmail(int idAppUserContext, string username, string userEmail,
 			string userPassword, bool isSignUp = true, string templateHeaderLogo = "", string hostName = "")
 		{
 			var userSignUpData = new
@@ -1105,8 +1106,13 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return await _accountDAL.IsDataLinkCompletedAsync(user.IdAppUser);
 		}
 
-		public async Task<bool> CheckIfUserEmailIsAvailableAsync(string email) 
-			=> await _accountDAL.CheckIfUserEmailIsAvailableAsync(email);
+		public async Task<bool> CheckIfUserEmailIsAvailableAsync(string email)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var idWebsite = user?.Website?.IdWebsite ?? await _websiteSettingsBL.GetIdWebsiteByDomainAsync();
+
+			return await _accountDAL.CheckIfUserEmailIsAvailableAsync(email, idWebsite);
+		}
 
 		public async Task<string> GetAuthTokenFromEmailTokenAsync(string token) 
 			=> await _accountDAL.GetAuthTokenFromEmailTokenAsync(token);
@@ -1114,7 +1120,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		public async Task<bool> UpdatePasswordAsync(string password)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _accountDAL.UpdatePasswordAsync(user.IdAppUser, password) > 0;
+			return await _accountDAL.UpdatePasswordAsync(user.IdAppUser, _md5Hasher.GetHash(password)) > 0;
 		}
 
 		public async Task<bool> AddUserSessionAsync(int idAppUser, string sessionId, string sessionKey, string sessionValue) 

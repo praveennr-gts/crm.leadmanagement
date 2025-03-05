@@ -18,10 +18,12 @@ using Gabriels.CRM.Common.Utilities;
 using Newtonsoft.Json;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.ApplicationService.Filters;
+using System.Web.Http.Cors;
 
 namespace Gabriels.CRM.ApplicationService.Controllers
 {
 	[FlagThrottle(Name = "LeadAPI-Lead", Seconds = 0.1)]
+	[EnableCors(origins: "*", headers: "*", methods: "*")]
 	public class LeadController : ApiController
 	{
 		private readonly IContactsBL _contactsBL;

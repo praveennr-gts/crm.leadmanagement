@@ -27,5 +27,9 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.StripePayments
         public DateTime? DateUpdated { get; set; }
 
         public DateTime? SubscriptionEndDate { get; set; }
+
+        public string IdAgent { get; set; }
+
+        public string StripePriceId { get; set; }
     }
 }

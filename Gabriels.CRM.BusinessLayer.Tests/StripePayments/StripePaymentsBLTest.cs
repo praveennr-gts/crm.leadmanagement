@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Configuration;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.StripePayments
 {
@@ -26,6 +27,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.StripePayments
         public Mock<IApplicationUserProvider> appUserProvider;
         public Mock<ApplicationUser> appUser;
         public Mock<Context> context;
+        public Mock<IConfigurationBL> configurationBL;
 
         [SetUp]
         public void Setup()
@@ -36,10 +38,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.StripePayments
             dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
             appUserProvider = new Mock<IApplicationUserProvider>();
             context = new Mock<Context>();
+            configurationBL = new Mock<IConfigurationBL>();
 
             appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
             appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
-            stripePaymentsBL = new StripePaymentsBL(stripePaymentsDAL.Object, accountBL.Object, dynamicDataProviderFactory.Object);
+            stripePaymentsBL = new StripePaymentsBL(stripePaymentsDAL.Object, accountBL.Object, dynamicDataProviderFactory.Object, configurationBL.Object);
         }
 
         [Test]
@@ -59,10 +62,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.StripePayments
         public async Task Test_AddPaymentLogEntryAsync()
         {
             //Arrange            
-            stripePaymentsDAL.Setup(dal => dal.AddPaymentLogEntryAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult(1));
+            stripePaymentsDAL.Setup(dal => dal.AddPaymentLogEntryAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult(1));
 
             //Act
-            var result = await stripePaymentsBL.AddPaymentLogEntryAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>());
+            var result = await stripePaymentsBL.AddPaymentLogEntryAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
 
             //Assert
             Assert.IsNotNull(result);
@@ -85,7 +88,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.StripePayments
         public async Task Test_GetSubscriptionByIdAsync()
         {
             //Arrange            
-            stripePaymentsDAL.Setup(dal => dal.GetSubscriptionByIdAsync(It.IsAny<string>())).Returns(Task.FromResult(new PaymentLogInfo()));
+            stripePaymentsDAL.Setup(dal => dal.GetSubscriptionByIdAsync(It.IsAny<string>())).Returns(Task.FromResult(new List<PaymentLogInfo>().AsEnumerable()));
 
             //Act
             var result = await stripePaymentsBL.GetSubscriptionByIdAsync(It.IsAny<string>());
@@ -99,11 +102,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.StripePayments
         {
             //Arrange            
             stripePaymentsDAL.Setup(dal => dal.UpdatePaymentLogEntryAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), 
-                It.IsAny<string>(), It.IsAny<DateTime>())).Returns(Task.FromResult(1));
+                It.IsAny<string>(), It.IsAny<DateTime>(), It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult(1));
 
             //Act
             var result = await stripePaymentsBL.UpdatePaymentLogEntryAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
-                It.IsAny<string>(), It.IsAny<DateTime>());
+                It.IsAny<string>(), It.IsAny<DateTime>(), It.IsAny<string>(), It.IsAny<string>());
 
             //Assert
             Assert.IsNotNull(result);
@@ -152,10 +155,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.StripePayments
         public async Task Test_CheckPaymentAsPaidByPaymentTypeAsync()
         {
             //Arrange            
-            stripePaymentsDAL.Setup(dal => dal.CheckPaymentAsPaidByPaymentTypeAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(true));
+            stripePaymentsDAL.Setup(dal => dal.CheckPaymentAsPaidByPaymentTypeAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult(true));
             
             //Act
-            var result = await stripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>());
+            var result = await stripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>());
 
             //Assert
             Assert.IsTrue(result);
@@ -191,10 +194,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.StripePayments
         public async Task Test_GetMultipleSubscriptionsForCancelByIdAsync()
         {
             //Arrange
-            stripePaymentsDAL.Setup(dal => dal.GetMultipleSubscriptionsForCancelByIdAsync(It.IsAny<string>())).Returns(Task.FromResult(new List<PaymentLogInfo>().AsEnumerable()));
+            stripePaymentsDAL.Setup(dal => dal.GetMultipleSubscriptionsForCancelByIdAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>())).Returns(Task.FromResult(new List<PaymentLogInfo>().AsEnumerable()));
 
             //Act
-            var result = await stripePaymentsBL.GetMultipleSubscriptionsForCancelByIdAsync(It.IsAny<string>());
+            var result = await stripePaymentsBL.GetMultipleSubscriptionsForCancelByIdAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>());
 
             //Assert
             Assert.IsNotNull(result);

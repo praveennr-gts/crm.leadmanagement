@@ -7,6 +7,8 @@ using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
 using Newtonsoft.Json;
+using System.Reflection;
+using System.ComponentModel;
 
 namespace Gabriels.CRM.Common.Utilities
 {
@@ -140,6 +142,14 @@ namespace Gabriels.CRM.Common.Utilities
 			}
 
 			return JsonConvert.SerializeXmlNode(doc);
+		}
+
+		public static string GetEnumDescription(this Enum value)
+		{
+			var field = value.GetType().GetField(value.ToString());
+			var attribute = field.GetCustomAttribute<DescriptionAttribute>();
+
+			return attribute == null ? value.ToString() : attribute.Description;
 		}
 	}
 }

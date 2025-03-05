@@ -24,6 +24,7 @@ namespace Gabriels.CRM.LeadManagement
 		private const string ApplicationResourceVersion = "ApplicationResourceVersion";
 
 		public static string AdminAPIUrl { get; set; }
+		public static string AdminPreviewUrl { get; set; }
 		public static string FileServiceUrl { get; set; }
 		public static string ChartingServiceUrl { get; set; }
 		public static string AdminV4SSOUrl { get; set; }
@@ -37,7 +38,7 @@ namespace Gabriels.CRM.LeadManagement
 		//we can use DB to retrieve shared sites...
 		static LeadManagementHelper()
 		{
-			SharedCustomTemplates.Add(288, new List<int> {398, 561, 395});
+			SharedCustomTemplates.Add(288, new List<int> {398, 857, 395});
 		}
 
 		private static readonly object Locker = new object();
@@ -73,7 +74,7 @@ namespace Gabriels.CRM.LeadManagement
 			var tempCollection = new Dictionary<int, Dictionary<string, string>>();
 
 			// create the paths array as the current folder, plus any subfolders defined in the additional paths
-			var paths = new[] {string.Empty}.Union(subfolders ?? new string[0]);
+			var paths = new[] {string.Empty}.Union(subfolders ?? Array.Empty<string>());
 
 			foreach (var path in paths)
 			{
@@ -190,8 +191,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			try
 			{
-				int rowsAffected;
-				DbHelperSQL.RunProcedure("usp_Mobile_RegisterPushNotification", sqlParameters, out rowsAffected);
+				DbHelperSQL.RunProcedure("usp_Mobile_RegisterPushNotification", sqlParameters, out var rowsAffected);
 				if (rowsAffected > 0)
 				{
 					result = new ProcessActionResult() {Status = true};
@@ -222,8 +222,7 @@ namespace Gabriels.CRM.LeadManagement
 			};
 			try
 			{
-				int rowsAffected;
-				DbHelperSQL.RunProcedure("usp_Mobile_UnRegisterPushNotification", sqlParameters, out rowsAffected);
+				DbHelperSQL.RunProcedure("usp_Mobile_UnRegisterPushNotification", sqlParameters, out var rowsAffected);
 				if (rowsAffected > 0)
 				{
 					result = new ProcessActionResult() {Status = true};
@@ -285,7 +284,7 @@ namespace Gabriels.CRM.LeadManagement
 			{
 				var t = typeof(T);
 				var prop = t.GetProperties().ToList();
-				return objectList.Select(obj => prop.Select(p => p.GetValue(obj, null))).ToArray();
+				return objectList.Select(obj => prop.Select(p => p.GetValue(obj, null))).ToArray<object>();
 
 			}
 			catch (Exception ex)

@@ -77,7 +77,9 @@ BEGIN
 		SELECT c.IdNo 
 		,c.[OpenHouseDate]
 		,C.[IdOpenHouseTime] 
-		,C.IdOpenHouseType
+		,C.[IdOpenHouseType]
+		,C.[OpenHouseTime]
+		,C.[OpenHouseURL]
 		FROM dbo.EnterListings_ManuallyEntered_OpenHouses c WITH (NOLOCK)		
 		WHERE c.[IdListing] = @IdListing ORDER BY c.IdNo ASC
 

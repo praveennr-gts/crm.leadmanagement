@@ -16,5 +16,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.StripePayments
         public bool Status { get; set; }
 
         public string Message { get; set; }
+
+        public bool IsSingleInvoiceSubscription { get; set; }
     }
 }

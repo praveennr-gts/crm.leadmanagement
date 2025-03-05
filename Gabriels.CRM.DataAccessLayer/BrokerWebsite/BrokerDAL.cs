@@ -45,16 +45,17 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 				IdAccount = idAccount
 			});
 
-		public async Task<int> AddAdminUserAsync(int idAccountGroup, int idAccount,
-			string name, string email, string profileImageUrl, bool active)
-			=> await ExecuteAsync("usp_CRM_BrokerWebsite_AddAdminUser", new
+		public async Task<AdminUserInfo> AddAdminUserAsync(int idAccountGroup, int idAccount,
+			string name, string email, string profileImageUrl, bool active, string password)
+			=> await QueryFirstOrDefaultAsync<AdminUserInfo>("usp_CRM_BrokerWebsite_AddAdminUser", new
 			{
 				IdAccountGroup = idAccountGroup,
 				IdAccount = idAccount,
 				Name = name,
 				Email = email,
 				ProfileImageUrl = profileImageUrl,
-				Active = active
+				Active = active,
+				Password = password
 			});
 
 		public async Task<int> UpdateAdminUserAsync(int idAccountGroup, int idAccount, int idAppUser,
@@ -123,6 +124,12 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 			{
 				IdAppUserContext = idAppUserContext,
 				MLSName = mlsName
+			});
+
+		public async Task<IEnumerable<WebsiteInfo>> GetActiveBrokerWebsitesAsync(string searchTerm)
+			=> await QueryAsync<WebsiteInfo>("usp_CRM_GetActiveBrokerWebsitesBySearchTerm", new
+			{
+				SearchTerm = searchTerm
 			});
 	}
 }

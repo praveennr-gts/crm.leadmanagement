@@ -13,19 +13,40 @@ ALTER PROCEDURE [dbo].[usp_CRM_UpdatePaymentLog] @InvoiceId VARCHAR(100) = NULL
 	,@PaymentStatus VARCHAR(100) = NULL
 	,@AdditionalInfo VARCHAR(500) = NULL
 	,@SubscriptionEndDate DATETIME = NULL
+	,@IdListing VARCHAR(300) = NULL
+	,@IdAgent VARCHAR(300) = NULL
 AS
 BEGIN
 	DECLARE @IdRole INT
 		,@IdAppUser INT
 		,@RoleName VARCHAR(200)
-		,@IdListing VARCHAR(300)
 		,@IdNotificationType INT
 		,@IdPaymentType INT
 		,@IdAppUserContext INT
 		,@HasFullVelocitySubscription BIT = 0
 		,@HasBW_MasterAccount BIT = 0
-		,@BW_Monthly_IdPaymentType INT
-		,@BW_Annual_IdPaymentType INT
+	DECLARE @Filtered AS TABLE (
+		IdPayment INT
+		,IdPaymentType INT
+		,RN INT
+		)
+
+	INSERT INTO @Filtered (
+		IdPayment
+		,IdPaymentType
+		,RN
+		)
+	SELECT IdPayment
+		,IdPaymentType
+		,ROW_NUMBER() OVER (
+			PARTITION BY IdPaymentType ORDER BY IdPayment DESC
+			) RN
+	FROM Payments_Logs
+	WHERE SubscriptionId = @SubscriptionId
+		AND (
+			ISNULL(PaymentStatus, '') = ''
+			OR PaymentStatus = 'canceled'
+			)
 
 	UPDATE p
 	SET p.InvoiceId = ISNULL(@InvoiceId, p.InvoiceId)
@@ -36,15 +57,30 @@ BEGIN
 		,p.DateUpdated = GETDATE()
 		,p.SubscriptionEndDate = ISNULL(@SubscriptionEndDate, p.SubscriptionEndDate)
 	FROM Payments_Logs p
+	INNER JOIN @Filtered F ON P.IdPayment = F.IdPayment
 	INNER JOIN Configuration_PaymentTypes c ON c.IdPaymentType = p.IdPaymentType
 	WHERE p.SubscriptionId = @SubscriptionId
+		AND (
+			p.IdListing = @IdListing
+			OR (
+				ISNULL(p.IdListing, '') = ''
+				AND @IdListing IS NULL
+				)
+			)
+		AND (
+			p.IdAgent = @IdAgent
+			OR (
+				ISNULL(p.IdAgent, '') = ''
+				AND @IdAgent IS NULL
+				)
+			)
+		AND F.RN = 1
 
 	IF @PaymentStatus = 'paid'
 	BEGIN
 		SELECT @IdAppUser = A.IdAppUser
 			,@IdRole = E.IdRole
 			,@IdPaymentType = B.IdPaymentType
-			,@IdListing = ISNULL(IdListing, '')
 		FROM Payments_Logs A WITH (NOLOCK)
 		INNER JOIN Configuration_PaymentTypes B WITH (NOLOCK) ON A.IdPaymentType = B.IdPaymentType
 		LEFT JOIN vw_AppUser_AppUserContexts C WITH (NOLOCK) ON A.IdAppUser = C.IdAppUser
@@ -54,14 +90,30 @@ BEGIN
 		LEFT JOIN Configuration_Website_PaymentTypes E WITH (NOLOCK) ON E.IdWebsite = D.IdWebsite
 			AND E.IdPaymentType = A.IdPaymentType
 		WHERE SubscriptionId = @SubscriptionId
+			AND (
+				A.IdListing = @IdListing
+				OR (
+					ISNULL(A.IdListing, '') = ''
+					AND @IdListing IS NULL
+					)
+				)
+			AND (
+				A.IdAgent = @IdAgent
+				OR (
+					ISNULL(A.IdAgent, '') = ''
+					AND @IdAgent IS NULL
+					)
+				)
 
 		UPDATE PropertyWebsiteRequest
 		SET ProcessStatus = 0
 		WHERE SubscriptionId = @SubscriptionId
 			AND ProcessStatus = - 2
+			AND IdListing = @IdListing
 
 		UPDATE Listing_PropertyWebsite
 		SET ProcessStatus = 0
+			,DateExpired = @SubscriptionEndDate
 		WHERE IdListing = @IdListing
 			AND ProcessStatus = - 2
 
@@ -75,35 +127,51 @@ BEGIN
 				,10
 				,11
 				)
-
-		SET @BW_Monthly_IdPaymentType = (
-				SELECT IdPaymentType
-				FROM Configuration_PaymentTypes
-				WHERE PaymentType = 'MonthlyBrokerWebsite'
+			AND (
+				IdListing = @IdListing
+				OR (
+					ISNULL(IdListing, '') = ''
+					AND @IdListing IS NULL
+					)
 				)
-		SET @BW_Annual_IdPaymentType = (
-				SELECT IdPaymentType
-				FROM Configuration_PaymentTypes
-				WHERE PaymentType = 'AnnualBrokerWebsite'
+			AND (
+				IdAgent = @IdAgent
+				OR (
+					ISNULL(IdAgent, '') = ''
+					AND @IdAgent IS NULL
+					)
 				)
 
-		UPDATE BrokerWebsite_TrialPeriod
-		SET IsPaymentCompleted = 1
-		WHERE IdAppuser = @IdAppUser
+		IF @IdPaymentType IN (
+				12
+				,13
+				,14
+				)
+		BEGIN
+			UPDATE BrokerWebsite_TrialPeriod
+			SET IsPaymentCompleted = 1
+			WHERE IdAppuser = @IdAppUser
+		END
 
 		IF EXISTS (
 				SELECT TOP 1 1
 				FROM Payments_Logs
 				WHERE IdAppUser = @IdAppUser
 					AND IdPaymentType IN (
-						@BW_Monthly_IdPaymentType
-						,@BW_Annual_IdPaymentType
+						12
+						,13
+						,14
 						)
 					AND PaymentStatus = 'paid'
 					AND SubscriptionEndDate > GETDATE()
 				)
 		BEGIN
 			SET @HasBW_MasterAccount = 1
+
+			SELECT @IdRole = IdRole
+			FROM Configuration_Website_PaymentTypes
+			WHERE IdWebsite = 0
+				AND IdPaymentType = 12
 		END
 
 		IF ISNULL(@IdRole, 0) <> 0

@@ -1,25 +1,29 @@
-﻿using Gabriels.CRM.BusinessLayer.Base;
+﻿using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 {
-	public class BrokerBL : BaseBL, IBrokerBL
+    public class BrokerBL : BaseBL, IBrokerBL
 	{
 		private readonly IMD5Hasher _md5Hasher;
 		private readonly IBrokerDAL _brokerDAL;
 		private readonly Entities.Account.ApplicationUser _user;
+		private readonly IAccountBL _accountBL;
 
-		public BrokerBL(IBrokerDAL brokerDAL, IApplicationUserProvider applicationUserProvider, IMD5Hasher md5Hasher)
+        public BrokerBL(IBrokerDAL brokerDAL, IApplicationUserProvider applicationUserProvider, IMD5Hasher md5Hasher, IAccountBL accountBL)
 		{
 			_md5Hasher = md5Hasher;
 			_brokerDAL = brokerDAL;
 			_user = applicationUserProvider.GetApplicationUser();
-		}
+			_accountBL = accountBL;
+        }
 
 		public async Task<BrokerDomain> GetDomainNameAsync()
 			=> Mapper.Map<BrokerDomain>(await _brokerDAL.GetDomainNameAsync(_user.IdAppUser));
@@ -37,8 +41,17 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 				_user.CurrentContext.IdAccountGroup, _user.CurrentContext.IdAccount));
 
 		public async Task<bool> AddAdminUserAsync(string name, string email, string profileImageUrl, bool active)
-			=> await _brokerDAL.AddAdminUserAsync(_user.CurrentContext.IdAccountGroup, _user.CurrentContext.IdAccount,
-				name, email, profileImageUrl, active) > 0;
+		{
+            var tempPwd = Guid.NewGuid().ToString("d").Substring(1, 7);
+			var adminUserInfo = await _brokerDAL.AddAdminUserAsync(_user.CurrentContext.IdAccountGroup, _user.CurrentContext.IdAccount,
+				name, email, profileImageUrl, active, _md5Hasher.GetHash(tempPwd));
+            if (adminUserInfo != null && adminUserInfo.IdAppUserContext > 0)
+			{
+                return await _accountBL.SendUserConfirmationEmail(adminUserInfo.IdAppUserContext, name, email, tempPwd,
+                    true, adminUserInfo.TemplateHeaderLogo, adminUserInfo.WebsiteUrl);
+            }                
+            return false;
+		}
 
 		public async Task<bool> UpdateAdminUserAsync(int idAppuser, string name, string email, string profileImageUrl,
 			bool active)
@@ -71,5 +84,8 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 
 		public async Task<bool> MlsApprovalNotificationAsync(string mlsName)
 			=> await _brokerDAL.MlsApprovalNotificationAsync(_user.CurrentContext.IdAppUserContext, mlsName) > 0;
+
+		public async Task<IEnumerable<Website>> GetActiveBrokerWebsitesAsync(string searchTerm)
+			=> Mapper.Map<IEnumerable<Website>>(await _brokerDAL.GetActiveBrokerWebsitesAsync(searchTerm));
 	}
 }

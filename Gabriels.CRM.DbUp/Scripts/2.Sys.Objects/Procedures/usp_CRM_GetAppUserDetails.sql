@@ -38,6 +38,12 @@ BEGIN
 		,@PortNo INT
 		,@StripeCustomerId VARCHAR(200) = NULL
 		,@StripeDefaultPaymentMethodId VARCHAR(200) = NULL
+		,@CurrentUserRole INT = NULL
+		,@BWAdminRole INT = NULL
+		,@BWMasterRole INT = NULL
+		,@BWFreeRole INT = NULL
+		,@BrokerIdWebsite INT = 0
+		,@IsPasswordUpdated BIT = 0
 
 	SELECT @IdAppUserContext = IdAppUserContext
 	FROM AppUser_Contexts
@@ -49,6 +55,7 @@ BEGIN
 		,@DoNotShowPrimaryServiceAreaModel = ISNULL(DoNotShowPrimaryServiceAreaModel, 0)
 		,@StripeCustomerId = StripeCustomerId
 		,@StripeDefaultPaymentMethodId = StripeDefaultPaymentMethodId
+		,@IsPasswordUpdated = ISNULL(IsPasswordUpdated, 1) 
 	FROM AppUser
 	WHERE IdAppUser = @IdAppUser
 
@@ -77,6 +84,52 @@ BEGIN
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Roles
+			WHERE IdWebsite = @IdWebsite
+				AND RoleName IN (
+					'BW Master'
+					,'BW Admin'
+					,'BW Free Subscription'
+					)
+			)
+	BEGIN
+		SET @BrokerIdWebsite = @IdWebsite
+	END
+
+	SELECT @BWMasterRole = IdRole
+	FROM Roles
+	WHERE IdWebsite = @BrokerIdWebsite
+		AND RoleName = 'BW Master'
+
+	SELECT @BWAdminRole = IdRole
+	FROM Roles
+	WHERE IdWebsite = @BrokerIdWebsite
+		AND RoleName = 'BW Admin'
+
+	SELECT @BWFreeRole = IdRole
+	FROM Roles
+	WHERE IdWebsite = @BrokerIdWebsite
+		AND RoleName = 'BW Free Subscription'
+
+	SELECT @CurrentUserRole = IdRole
+	FROM AppUser_Context_Roles
+	WHERE IdAppUserContext = @IdAppUserContext
+
+	IF @CurrentUserRole = @BWAdminRole
+	BEGIN
+		SELECT @StripeCustomerId = A.StripeCustomerId
+		FROM AppUser A WITH (NOLOCK)
+		INNER JOIN AppUser_Contexts B WITH (NOLOCK) ON A.IdAppUser = b.IdAppUser
+		INNER JOIN AppUser_Context_Roles C WITH (NOLOCK) ON B.IdAppUserContext = C.IdAppUserContext
+		WHERE (
+				C.IdRole = @BWMasterRole
+				OR C.IdRole = @BWFreeRole
+				)
+			AND IdAccountGroup = @IdAccountGroup
+	END
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -280,6 +333,7 @@ BEGIN
 		,PortNumber = @PortNo
 		,StripeCustomerId = @StripeCustomerId
 		,StripeDefaultPaymentMethodId = @StripeDefaultPaymentMethodId
+		,IsPasswordUpdated = @IsPasswordUpdated
 	FROM UserIdentification
 	INNER JOIN dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
 		AND ActiveContext = 1

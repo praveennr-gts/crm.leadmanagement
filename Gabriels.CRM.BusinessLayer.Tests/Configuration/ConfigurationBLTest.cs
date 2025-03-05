@@ -1023,5 +1023,24 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			//Assert
 			Assert.IsNotNull(result);
 		}
-    }
+
+		[Test]
+		public void Test_GetSSLTicketStatusTypesAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			configurationDAL.Setup(dal => dal.GetSSLTicketStatusTypesAsync()).Returns(Task.FromResult<IEnumerable<SSLTicketStatusTypeInfo>>(new List<SSLTicketStatusTypeInfo>()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+
+			//Act
+			var result = configurationBL.GetSSLTicketStatusTypesAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+	}
 }

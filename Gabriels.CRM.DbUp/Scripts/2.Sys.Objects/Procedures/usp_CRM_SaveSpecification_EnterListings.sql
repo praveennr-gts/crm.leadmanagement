@@ -65,6 +65,7 @@ BEGIN
 		,@IdWebsite INT
 		,@PrimaryIdAgent NVARCHAR(50)
 		,@PrimaryIdAgent_IdAccount INT
+		,@ELId INT
 
 	IF ISNULL(@DateCreated, '') = ''
 	BEGIN
@@ -107,13 +108,16 @@ BEGIN
 		SET @IdAccount = 774
 	END
 
+	SET @ELId = (SELECT MAX(Id)+1 FROM EnterListings_ManuallyEntered WITH (NOLOCK))
+
 	IF (
 			ISNULL(@IdListing, '') = ''
 			OR @IdListing IS NULL
 			)
 	BEGIN
 		SET @NewIdListing = (
-				SELECT CAST(@ClientIdWebsite AS NVARCHAR) + '-' + 'l' + '-' + CAST(@IdAccount AS NVARCHAR) + '-' + REPLACE(REPLACE(REPLACE(SUBSTRING(CONVERT(VARCHAR, @DateCreated, 121), 1, 10) + LTRIM(RTRIM(SUBSTRING(CONVERT(VARCHAR, @DateCreated, 121), 11, LEN(CONVERT(VARCHAR, @DateCreated, 121)) - 1))), '-', ''), ':', ''), '.', '')
+				SELECT CASE WHEN (@IdAccountgroup <> 680) THEN CAST(@ClientIdWebsite AS NVARCHAR) + '-' + 'l' + '-' + CAST(@IdAccount AS NVARCHAR) + '-' + 'crm' + CAST(@ELId AS VARCHAR) + REPLACE(SUBSTRING(CONVERT(VARCHAR, @DateCreated, 23), 1, 10) ,'-','') + 'el'
+					ELSE CAST(@IdAccount AS NVARCHAR) + '-' + 'crm' + CAST(@ELId AS VARCHAR) + REPLACE(SUBSTRING(CONVERT(VARCHAR, @DateCreated, 23), 1, 10) ,'-','') + 'el' END
 				)
 		SET @IdListing = @NewIdListing
 	END
@@ -297,58 +301,6 @@ BEGIN
 					,ISNULL([Primary], '')
 				FROM @EnterListingsAgents
 				ORDER BY [Primary]
-
-				IF NOT EXISTS (
-						SELECT TOP 1 1
-						FROM Log_EnterListings
-						WHERE IsChangesPublished = 0
-							AND IdListing = @IdListing
-							AND Method = 'post'
-							AND API_Call = 'Agent'
-						)
-					AND @ProcessStatus = 0
-				BEGIN
-					INSERT INTO Log_EnterListings (
-						IdListing
-						,DateCreated
-						,IsChangesPublished
-						,Method
-						,API_Call
-						)
-					SELECT @IdListing
-						,GETDATE()
-						,0
-						,'post'
-						,'Agent'
-				END
-
-				IF (@IdListingType = 3)
-				BEGIN
-					IF NOT EXISTS (
-							SELECT TOP 1 1
-							FROM Log_EnterListings
-							WHERE IsChangesPublished = 0
-								AND IdListing = @IdListing
-								AND Method = 'post'
-								AND API_Call = 'Amenities'
-							)
-						AND @ProcessStatus = 0
-					BEGIN
-						INSERT INTO Log_EnterListings (
-							IdListing
-							,DateCreated
-							,IsChangesPublished
-							,Method
-							,API_Call
-							)
-						SELECT @IdListing
-							,GETDATE()
-							,0
-							,'post'
-							,'Amenities'
-					END
-				END
-
 			END
 
 			IF EXISTS (
@@ -361,21 +313,24 @@ BEGIN
 					,[OpenHouseDate]
 					,[IdOpenHouseTime]
 					,[IdOpenHouseType]
+					,[OpenHouseTime]
+					,[OpenHouseURL]
 					)
 				SELECT ISNULL(@IdListing, '')
 					,ISNULL([OpenHouseDate], '')
 					,ISNULL([IdOpenHouseTime], '')
 					,ISNULL([IdOpenHouseType], '')
+					,ISNULL([OpenHouseTime], '')
+					,ISNULL([OpenHouseURL], '')
 				FROM @EnterListingsOpenHouses
 			END
 
 			IF NOT EXISTS (
 					SELECT TOP 1 1
-					FROM Log_EnterListings
+					FROM Log_EnterListings WITH(NOLOCK)
 					WHERE IsChangesPublished = 0
 						AND IdListing = @IdListing
 						AND Method = 'post'
-						AND API_Call = 'Specification'
 					)
 				AND @ProcessStatus = 0
 			BEGIN
@@ -587,57 +542,6 @@ BEGIN
 					FROM @EnterListingsAgents
 					ORDER BY [Primary]
 				END
-
-				IF NOT EXISTS (
-						SELECT TOP 1 1
-						FROM Log_EnterListings
-						WHERE IsChangesPublished = 0
-							AND IdListing = @IdListing
-							--	AND Method = 'put'
-							AND API_Call = 'Agent'
-						)
-					AND @ProcessStatus = 0
-				BEGIN
-					INSERT INTO Log_EnterListings (
-						IdListing
-						,DateCreated
-						,IsChangesPublished
-						,Method
-						,API_Call
-						)
-					SELECT @IdListing
-						,GETDATE()
-						,0
-						,'put'
-						,'Agent'
-				END
-
-				IF (@IdListingType = 3)
-				BEGIN
-					IF NOT EXISTS (
-							SELECT TOP 1 1
-							FROM Log_EnterListings
-							WHERE IsChangesPublished = 0
-								AND IdListing = @IdListing
-								AND API_Call = 'Amenities'
-							)
-						AND @ProcessStatus = 0
-					BEGIN
-						INSERT INTO Log_EnterListings (
-							IdListing
-							,DateCreated
-							,IsChangesPublished
-							,Method
-							,API_Call
-							)
-						SELECT @IdListing
-							,GETDATE()
-							,0
-							,'post'
-							,'Amenities'
-					END
-				END
-
 			END
 
 			IF EXISTS (
@@ -660,11 +564,15 @@ BEGIN
 						,[OpenHouseDate]
 						,[IdOpenHouseTime]
 						,[IdOpenHouseType]
+						,[OpenHouseTime]
+						,[OpenHouseURL]
 						)
 					SELECT ISNULL(@IdListing, '')
 						,ISNULL([OpenHouseDate], '')
 						,ISNULL([IdOpenHouseTime], '')
 						,ISNULL([IdOpenHouseType], '')
+						,ISNULL([OpenHouseTime], '')
+						,ISNULL([OpenHouseURL], '')
 					FROM @EnterListingsOpenHouses
 				END
 				ELSE
@@ -674,22 +582,25 @@ BEGIN
 						,[OpenHouseDate]
 						,[IdOpenHouseTime]
 						,[IdOpenHouseType]
+						,[OpenHouseTime]
+						,[OpenHouseURL]
 						)
 					SELECT ISNULL(@IdListing, '')
 						,ISNULL([OpenHouseDate], '')
 						,ISNULL([IdOpenHouseTime], '')
 						,ISNULL([IdOpenHouseType], '')
+						,ISNULL([OpenHouseTime], '')
+						,ISNULL([OpenHouseURL], '')
 					FROM @EnterListingsOpenHouses
 				END
 			END
 
 			IF NOT EXISTS (
 					SELECT TOP 1 1
-					FROM Log_EnterListings
+					FROM Log_EnterListings WITH (NOLOCK)
 					WHERE IsChangesPublished = 0
 						AND IdListing = @IdListing
-						--	AND Method = 'put'
-						AND API_Call = 'Specification'
+						AND Method = 'put'
 					)
 				AND @ProcessStatus = 0
 			BEGIN
