@@ -55,6 +55,12 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				CurrentPages = currentPages
 			});
 
+		public async Task<string> GetBrokersDefaultNavigationAsync(int idAppUser)
+			=> await QueryFirstOrDefaultAsync<string>("usp_CRM_BrokerWebsiteNavigation_GetDefaultNavigation", new
+			{
+				IdAppUser = idAppUser
+			});
+
 
 		public async Task<IEnumerable<TestimonialInfo>> GetTestimonialsAsync(int idAppUser, int? testimonialId)
 		{

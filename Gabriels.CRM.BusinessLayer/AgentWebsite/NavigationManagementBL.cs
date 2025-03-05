@@ -57,6 +57,17 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		{
 			// get latest navigation from Velocity DB
 			var result = await _navigationManagementDAL.GetNavigationAsync(appUser.IdAppUser);
+
+			// Updated Page Manager for Broker Default Pagination
+			if (!appUser.IsAgent)
+			{
+				return !string.IsNullOrWhiteSpace(result)
+					? result
+					/* if not available or can't process data correctly, return default Navigation Data links from Admin API */
+					: await GetBrokersDefaultNavigationAsync(appUser);
+			}
+
+			// "Old" agent functionality for Page Manager
 			if (!string.IsNullOrWhiteSpace(result))
 			{
 				// if navigation is available on Velocity DB, check if Service Area was changed recently
@@ -81,6 +92,17 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			// if not available or can't process data correctly, return default Navigation Data links from Admin API
 			return new JSSerializer().Serialize(await GetCorrectDefaultNavigationDataLinksFromAffinityAsync(
 				adminApiUrl, appUser));
+		}
+
+		/// <summary>
+		/// return default Navigation Data links FOR BROKERS from the Velocity DB with processed seo for location nodes
+		/// <remarks>Uses _navigationManagementDAL</remarks>
+		/// </summary>
+		/// <param name="appUser"></param>
+		/// <returns></returns>
+		private async Task<string> GetBrokersDefaultNavigationAsync(ApplicationUser appUser)
+		{
+			return await _navigationManagementDAL.GetBrokersDefaultNavigationAsync(appUser.IdAppUser);
 		}
 
 		public async Task<bool> SaveNavigationAsync(int idAppUser, string currentPages)
@@ -123,16 +145,25 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 					return true;
 				}
 
-				// try and get default Navigation Data links from Admin API
-				var result = new JSSerializer().Serialize(
-					await GetCorrectDefaultNavigationDataLinksFromAffinityAsync(adminApiUrl, appUser));
-				await SaveNavigationAsync(appUser.IdAppUser, result);
-				return true;
+				if (appUser.IsAgent)
+				{
+					// try and get default Navigation Data links from Admin API
+					var result = new JSSerializer().Serialize(
+						await GetCorrectDefaultNavigationDataLinksFromAffinityAsync(adminApiUrl, appUser));
+					return await SaveNavigationAsync(appUser.IdAppUser, result);
+				}
+				else
+				{
+					// Updated Page Manager for Broker Default Pagination 
+					var result = await GetBrokersDefaultNavigationAsync(appUser);
+					return await _navigationManagementDAL.SaveNavigationAsync(appUser.IdAppUser, result) > 0;
+				}
 			}
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(new CRMException(
-					"Agent Website -- Page Manager -- Error saving default navigation data, on Affinity sync. ", ex));
+					$"{(appUser.IsAgent ? "Agent" : "Broker")} Website -- Page Manager -- Error saving default navigation data, on Affinity sync. ",
+					ex));
 			}
 
 			return false;
