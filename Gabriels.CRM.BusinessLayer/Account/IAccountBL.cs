@@ -140,7 +140,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<bool> UpdateBulkUserStatusAsync(IEnumerable<IntValue> idAppUsers, bool activate);
 
-		string GetLoginFromEmailUrl(ApplicationUser appUser);
+		Task<bool> AddEmailNotificationAsync(int idAppUserContext, int idNotificationType,
+			string notificationData, string comments = "");
+
+        string GetLoginFromEmailUrl(ApplicationUser appUser);
 
 		string GetAuthenticationTokenFromEncryptedToken(string token);
 
