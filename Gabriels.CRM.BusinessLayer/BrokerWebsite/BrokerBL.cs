@@ -48,9 +48,26 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 			var adminUserInfo = await _brokerDAL.AddAdminUserAsync(_user.CurrentContext.IdAccountGroup, _user.CurrentContext.IdAccount,
 				name, email, profileImageUrl, active, _md5Hasher.GetHash(tempPwd));
             if (adminUserInfo != null && adminUserInfo.IdAppUserContext > 0)
-			{
-                return await SendAddAdminUserLoginDetailEmail(adminUserInfo.IdAppUserContext, name, email, tempPwd,
-                    _user.AppUserName, _user.BrokerName, adminUserInfo.WebsiteUrl);
+			{                
+				var adminUserLoginData = new
+				{
+					Name = name,
+					Email = email,
+					Password = tempPwd,                
+					MasterUserName = _user.AppUserName,
+					CompanyName = _user.BrokerName,
+					HostName = adminUserInfo.WebsiteUrl
+				};
+
+				var renderData = new Dictionary<string, object>
+				{
+					{ "Message", adminUserLoginData }
+				};
+
+				var notificationData = new JSSerializer().Serialize(renderData);
+
+				return await _accountBL.AddEmailNotificationAsync(adminUserInfo.IdAppUserContext, 
+					(int)NotificationType.BrokerAddAdminUserNotification, notificationData);
             }                
             return false;
 		}
@@ -88,29 +105,6 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 			=> await _brokerDAL.MlsApprovalNotificationAsync(_user.CurrentContext.IdAppUserContext, mlsName) > 0;
 
 		public async Task<IEnumerable<Website>> GetActiveBrokerWebsitesAsync(string searchTerm)
-			=> Mapper.Map<IEnumerable<Website>>(await _brokerDAL.GetActiveBrokerWebsitesAsync(searchTerm));
-
-        public async Task<bool> SendAddAdminUserLoginDetailEmail(int idAppUserContext, string name, string email,
-            string password, string masterUserName, string companyName, string hostName)
-        {
-            var adminUserLoginData = new
-            {
-                Name = name,
-                Email = email,
-                Password = password,                
-                MasterUserName = masterUserName,
-                CompanyName = companyName,
-                HostName = hostName,
-            };
-
-            var renderData = new Dictionary<string, object>
-            {
-                { "Message", adminUserLoginData }
-            };
-            var notificationData = new JSSerializer().Serialize(renderData);
-
-            return await _accountBL.AddEmailNotificationAsync(idAppUserContext, 
-				(int)NotificationType.BrokerAddAdminUserNotification, notificationData);
-        }
+			=> Mapper.Map<IEnumerable<Website>>(await _brokerDAL.GetActiveBrokerWebsitesAsync(searchTerm));        
     }
 }
