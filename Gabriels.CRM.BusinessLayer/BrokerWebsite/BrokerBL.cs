@@ -48,25 +48,12 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 			var adminUserInfo = await _brokerDAL.AddAdminUserAsync(_user.CurrentContext.IdAccountGroup, _user.CurrentContext.IdAccount,
 				name, email, profileImageUrl, active, _md5Hasher.GetHash(tempPwd));
             if (adminUserInfo != null && adminUserInfo.IdAppUserContext > 0)
-			{                
-				var adminUserLoginData = new
-				{
-					Name = name,
-					Email = email,
-					Password = tempPwd,                
-					MasterUserName = _user.AppUserName,
-					CompanyName = _user.BrokerName,
-					HostName = adminUserInfo.WebsiteUrl
-				};
+			{
+                var notificationData = new JSSerializer().Serialize(new { Message = new { Name = name,
+					Email = email, Password = tempPwd, MasterUserName = _user.AppUserName,
+					CompanyName = _user.BrokerName, HostName = adminUserInfo.WebsiteUrl } });
 
-				var renderData = new Dictionary<string, object>
-				{
-					{ "Message", adminUserLoginData }
-				};
-
-				var notificationData = new JSSerializer().Serialize(renderData);
-
-				return await _accountBL.AddEmailNotificationAsync(adminUserInfo.IdAppUserContext, 
+                return await _accountBL.AddEmailNotificationAsync(adminUserInfo.IdAppUserContext, 
 					(int)NotificationType.BrokerAddAdminUserNotification, notificationData);
             }                
             return false;
