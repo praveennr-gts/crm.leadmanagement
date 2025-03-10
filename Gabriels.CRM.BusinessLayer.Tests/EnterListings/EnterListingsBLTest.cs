@@ -173,19 +173,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.EnterListings
         }
 
         [Test]
-        public async Task Test_GetAmenitiesCategoryAsync()
-        {
-            //Arrange
-            enterListingsDAL.Setup(dal => dal.GetAmenitiesCategoryAsync()).Returns(Task.FromResult(new List<AmenitiesCategoryInfo>().AsEnumerable()));
-
-            //Act
-            var result = await enterListingsBL.GetAmenitiesCategoryAsync();
-
-            //Assert
-            Assert.IsNotNull(result);
-        }
-
-        [Test]
         public async Task Test_GetAmenitiesAsync()
         {
             //Arrange

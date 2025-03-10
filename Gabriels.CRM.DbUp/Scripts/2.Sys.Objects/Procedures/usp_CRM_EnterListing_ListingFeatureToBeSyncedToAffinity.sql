@@ -81,21 +81,6 @@ BEGIN
 	FROM [EnterListings_ManuallyEntered_Agents]
 	WHERE IdListing = @IdListing
 
-	DECLARE @Switchboard_Amenities TABLE (
-		Code INT
-		,title NVARCHAR(500)
-		)
-
-	INSERT INTO @Switchboard_Amenities (
-		Code
-		,title
-		)
-	SELECT Code
-		,title
-	FROM CRM_AffinityData.dbo.vw_Switchboard_Amenities A
-	WHERE A.IsAmenity = 1
-		AND A.IdType <> 0
-
 	DECLARE @Representation_Details TABLE (
 		IdCode INT
 		,Title NVARCHAR(500)
@@ -142,10 +127,9 @@ BEGIN
 		IdCode
 		,Title
 		)
-	SELECT a.IdCode
-		,b.title
-	FROM [EnterListings_ManuallyEntered_Amenities] a
-	LEFT JOIN @Switchboard_Amenities b ON a.IdCode = b.Code
+	SELECT IdCode
+		,title
+	FROM [EnterListings_ManuallyEntered_Amenities] 
 	WHERE IdListing = @IdListing
 
 	INSERT INTO @FinalResults (

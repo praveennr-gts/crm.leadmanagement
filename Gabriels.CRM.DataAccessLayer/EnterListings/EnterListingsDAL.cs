@@ -98,8 +98,10 @@ namespace Gabriels.CRM.DataAccessLayer.EnterListings
 				                           new List<EnterListingsOpenHouseInfo>()).AsTableValuedParameter(
 					TVPType.EnterListingsOpenHouses, TVPColumnDefinition.EnterListingsOpenHouses),
 				enterListingInfo.IdLanguage,
-				enterListingInfo.IdAmenities,
-				EnterListingsMultimedia = (enterListingInfo.EnterListingsMultimedia ??
+				Amenities = (enterListingInfo.Amenities ??
+                                           new List<AmenitiesInfo>()).AsTableValuedParameter(
+                    TVPType.Amenities, TVPColumnDefinition.Amenities),
+                EnterListingsMultimedia = (enterListingInfo.EnterListingsMultimedia ??
 				                           new List<TypeMultimediaInfo>()).AsTableValuedParameter(
 					TVPType.EnterListingsMultimedia, TVPColumnDefinition.TypeMultimedia),
 				enterListingInfo.AddrCountryIdRegion,

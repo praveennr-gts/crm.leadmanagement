@@ -10,16 +10,9 @@ CREATE
 ALTER PROCEDURE [dbo].[usp_CRM_SaveAmenities_EnterListings] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdListing NVARCHAR(100)
-	,@IdAmenities VARCHAR(MAX)
+	,@Amenities AmenitiesTVP READONLY
 AS
 BEGIN
-	DECLARE @ProcessStatus INT
-
-	SET @ProcessStatus = (
-			SELECT ProcessStatus
-			FROM EnterListings_ManuallyEntered
-			WHERE IdListing = @IdListing
-			)
 
 	DELETE
 	FROM EnterListings_ManuallyEntered_Amenities
@@ -30,12 +23,16 @@ BEGIN
 		,IdAccount
 		,IdListing
 		,IdCode
+		,IdType
+		,Title
 		)
 	SELECT @IdAccountGroup
 		,@IdAccount
 		,@IdListing
-		,[value]
-	FROM STRING_SPLIT(@IdAmenities, ',')
+		,IdAmenities
+		,IdType
+		,Title
+	FROM @Amenities
 END
 GO
 

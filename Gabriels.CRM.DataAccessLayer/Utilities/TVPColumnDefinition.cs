@@ -236,9 +236,9 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(TypeMultimediaInfo.UploaderAppUserId),
 			nameof(TypeMultimediaInfo.Title),
 			nameof(TypeMultimediaInfo.UploadedDate)
-		};
+		};        
 
-		public static List<string> Slide { get; } = new List<string>
+        public static List<string> Slide { get; } = new List<string>
 		{
 			nameof(SlideInfo.IdSlide),
 			nameof(SlideInfo.IdListing),
@@ -316,9 +316,16 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(EnterListingsOpenHouseInfo.IdOpenHouseType),
             nameof(EnterListingsOpenHouseInfo.OpenHouseTime),
             nameof(EnterListingsOpenHouseInfo.OpenHouseURL)
-        };		
+        };
 
-		public static List<string> CustomContentType { get; } = new List<string>
+        public static List<string> Amenities { get; } = new List<string>
+        {
+            nameof(AmenitiesInfo.IdType),
+            nameof(AmenitiesInfo.IdAmenities),
+            nameof(AmenitiesInfo.Title)
+        };
+
+        public static List<string> CustomContentType { get; } = new List<string>
 		{
 			nameof(CustomContentInfo.Title),
 			nameof(CustomContentInfo.Text),
