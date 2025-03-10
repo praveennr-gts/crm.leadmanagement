@@ -7,17 +7,15 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 {
 	public class AgentWebsiteSettingsBL : BaseBL, IAgentWebsiteSettingsBL
 	{
-		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly IAgentWebsiteSettingsDAL _agentWebsiteSettingsDAL;
 		private readonly int _idWebsite;
 
-		public AgentWebsiteSettingsBL(IAgentWebsiteSettingsDAL agentWebsiteSettingsDAL, IApplicationUserProvider applicationUserProvider)
+		public AgentWebsiteSettingsBL(IAgentWebsiteSettingsDAL agentWebsiteSettingsDAL,
+			IApplicationUserProvider applicationUserProvider)
 		{
 			_agentWebsiteSettingsDAL = agentWebsiteSettingsDAL;
-			_applicationUserProvider = applicationUserProvider;
-			_idWebsite = _applicationUserProvider.GetApplicationUser().Website.ClientIdWebsite;
+			_idWebsite = applicationUserProvider.GetApplicationUser().Website.ClientIdWebsite;
 		}
-
 
 		public async Task<string> GetDefaultPayloadAsync()
 			=> await _agentWebsiteSettingsDAL.GetDefaultPayloadAsync();
