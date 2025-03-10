@@ -3,8 +3,10 @@ using Gabriels.CRM.BusinessLayer.Entities.WebsiteSettings;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.WebsiteSettings;
 using Gabriels.CRM.DataAccessLayerContracts.WebsiteSettings;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
 using System.Web;
@@ -93,5 +95,19 @@ namespace Gabriels.CRM.BusinessLayer.WebsiteSettings
 
 		private async Task<SiteSettingsInfo> GetWebsiteSettingsByIdWebsiteAsync(int idWebsite)
 			=> await _websiteSettingsDAL.GetWebsiteSettingsByIdWebsiteAsync(idWebsite);
+
+		/// <summary>
+		/// get the user configuration JSON
+		/// </summary>
+		/// <returns></returns>
+		public Dictionary<string, object> GetUserConfiguration() 
+			=> Entities.Configuration.Configuration.UserConfiguration;
+
+		/// <summary>
+		/// get the default configuration JSON
+		/// </summary>
+		/// <returns></returns>
+		public Dictionary<string, object> GetDefaultConfiguration()
+			=> Entities.Configuration.Configuration.DefaultConfiguration;
 	}
 }
