@@ -3,7 +3,6 @@ using Gabriels.CRM.BusinessLayer.Entities.WebsiteSettings;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.WebsiteSettings;
 using Gabriels.CRM.DataAccessLayerContracts.WebsiteSettings;
-using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
