@@ -47,7 +47,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.EnterListings
         public DateTime? DateCreated { get; set; }
         public List<EnterListingsAgentInfo> EnterListingsAgents { get; set; }
         public List<EnterListingsOpenHouseInfo> EnterListingsOpenHouses { get; set; }
-        public string IdAmenities { get; set; }
+        public List<AmenitiesInfo> Amenities { get; set; }
         public IEnumerable<TypeMultimediaInfo> EnterListingsMultimedia { get; set; }
         public int IdLanguage { get; set; }        
         public string AddrCountryIdRegion { get; set; }

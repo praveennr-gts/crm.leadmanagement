@@ -31,8 +31,6 @@ namespace Gabriels.CRM.BusinessLayer.EnterListings
 
 		Task<EnterListing> GetEnterListingByIdListingAsync(string idListing);
 
-		Task<IEnumerable<AmenitiesCategory>> GetAmenitiesCategoryAsync();
-
 		Task<IEnumerable<Amenities>> GetAmenitiesAsync(string idListing);
 
 		Task<bool> CheckEnterListingIsAvailableInCRMAsync(string idListing);
