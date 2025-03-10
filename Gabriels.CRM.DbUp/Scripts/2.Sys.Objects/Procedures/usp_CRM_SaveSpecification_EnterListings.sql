@@ -54,7 +54,7 @@ ALTER PROCEDURE [dbo].[usp_CRM_SaveSpecification_EnterListings] @IdAccountGroup 
 	,@EnterListingsAgents EnterListingsAgentsTVP READONLY
 	,@EnterListingsOpenHouses EnterListingsOpenHousesTVP READONLY
 	,@EnterListingsMultimedia EnterListingsMultimediaTVP READONLY
-	,@IdAmenities VARCHAR(MAX) = NULL
+	,@Amenities AmenitiesTVP READONLY
 	,@IdAppUserContext INT
 	,@AddrStateAbbr [nvarchar] (100) = NULL
 AS
@@ -634,14 +634,17 @@ BEGIN
 			END
 		END
 
-		IF ISNULL(@IdAmenities, '') <> ''
+		IF EXISTS (
+					SELECT TOP 1 1
+					FROM @Amenities
+					)
 		BEGIN
 			IF (ISNULL(@IdListing, '') <> '')
 			BEGIN
 				EXEC [usp_CRM_SaveAmenities_EnterListings] @IdAccountGroup = @IdAccountGroup
 					,@IdAccount = @IdAccount
 					,@IdListing = @IdListing
-					,@IdAmenities = @IdAmenities
+					,@Amenities = @Amenities
 			END
 		END
 
