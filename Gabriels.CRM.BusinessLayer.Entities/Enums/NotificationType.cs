@@ -7,6 +7,7 @@
 		LoginFromEmailNotification = 9,
 		ResetYourPasswordNotification = 14,
 		DataLinkNotCompletedNotification = 30,
-		NewEmailConfirmationNotification = 31
-	}
+		NewEmailConfirmationNotification = 31,
+        BrokerAddAdminUserNotification = 17
+    }
 }

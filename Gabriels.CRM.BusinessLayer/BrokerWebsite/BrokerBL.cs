@@ -1,8 +1,10 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Serialization;
 using Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite;
 using System;
 using System.Collections.Generic;
@@ -47,8 +49,21 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 				name, email, profileImageUrl, active, _md5Hasher.GetHash(tempPwd));
             if (adminUserInfo != null && adminUserInfo.IdAppUserContext > 0)
 			{
-                return await _accountBL.SendUserConfirmationEmail(adminUserInfo.IdAppUserContext, name, email, tempPwd,
-                    true, adminUserInfo.TemplateHeaderLogo, adminUserInfo.WebsiteUrl);
+                var notificationData = new JSSerializer().Serialize( new
+				{ 
+					Message = new 
+					{
+						Name = name,
+						Email = email,
+						Password = tempPwd,
+						MasterUserName = _user.AppUserName,
+						CompanyName = _user.BrokerName,
+						HostName = adminUserInfo.WebsiteUrl
+					} 
+				});
+
+                return await _accountBL.AddEmailNotificationAsync(adminUserInfo.IdAppUserContext, 
+					(int)NotificationType.BrokerAddAdminUserNotification, notificationData);
             }                
             return false;
 		}
@@ -86,6 +101,6 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 			=> await _brokerDAL.MlsApprovalNotificationAsync(_user.CurrentContext.IdAppUserContext, mlsName) > 0;
 
 		public async Task<IEnumerable<Website>> GetActiveBrokerWebsitesAsync(string searchTerm)
-			=> Mapper.Map<IEnumerable<Website>>(await _brokerDAL.GetActiveBrokerWebsitesAsync(searchTerm));
-	}
+			=> Mapper.Map<IEnumerable<Website>>(await _brokerDAL.GetActiveBrokerWebsitesAsync(searchTerm));        
+    }
 }
