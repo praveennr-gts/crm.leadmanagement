@@ -281,6 +281,7 @@ namespace Gabriels.CRM.BusinessLayer
             // Broker Website Management
             builder.RegisterType<BrokerBL>().As<IBrokerBL>();
 			builder.RegisterType<AgentWebsiteSettingsBL>().As<IAgentWebsiteSettingsBL>();
+			builder.RegisterType<BrokerWebsiteSettingsBL>().As<IBrokerWebsiteSettingsBL>();
 
 			// StripePayments
 			builder.RegisterType<StripePaymentsBL>().As<IStripePaymentsBL>();

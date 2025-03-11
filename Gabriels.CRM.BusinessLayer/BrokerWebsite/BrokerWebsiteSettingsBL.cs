@@ -9,7 +9,6 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 {
 	public class BrokerWebsiteSettingsBL : BaseBL, IBrokerWebsiteSettingsBL
 	{
-		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly IBrokerWebsiteSettingsDAL _brokerWebsiteSettingsDAL;
 		private readonly int _idAppUser;
 
@@ -17,11 +16,8 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 			IApplicationUserProvider applicationUserProvider)
 		{
 			_brokerWebsiteSettingsDAL = brokerWebsiteSettingsDAL;
-
-			_applicationUserProvider = applicationUserProvider;
-			_idAppUser = _applicationUserProvider.GetApplicationUser().IdAppUser;
+			_idAppUser = applicationUserProvider.GetApplicationUser().IdAppUser;
 		}
-
 
 		public async Task<BrokerWebsiteSeo> GetSeoAsync()
 			=> Mapper.Map<BrokerWebsiteSeo>(await _brokerWebsiteSettingsDAL.GetSeoAsync(_idAppUser));
@@ -39,6 +35,6 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 			=> await _brokerWebsiteSettingsDAL.GetGoogleMapsAsync(_idAppUser);
 
 		public async Task<bool> SetGoogleMapsAsync(string apiKey)
-			=> await _brokerWebsiteSettingsDAL.SetGoogleAnalyticsAsync(_idAppUser, apiKey) > 0;
+			=> await _brokerWebsiteSettingsDAL.SetGoogleMapsAsync(_idAppUser, apiKey) > 0;
 	}
 }
