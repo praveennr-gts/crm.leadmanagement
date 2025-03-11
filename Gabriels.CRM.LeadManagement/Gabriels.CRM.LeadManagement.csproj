@@ -133,6 +133,9 @@
     <Compile Include="ajax\broker\UserHandler.ashx.cs">
       <DependentUpon>UserHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\SiteSettingsHandler.ashx.cs">
+      <DependentUpon>SiteSettingsHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\SupportServiceHandler.ashx.cs">
       <DependentUpon>SupportServiceHandler.ashx</DependentUpon>
     </Compile>
@@ -419,6 +422,7 @@
     <Content Include="ajax\broker\BrokerWebsiteManagementHandler.ashx" />
     <Content Include="ajax\broker\AgentHandler.ashx" />
     <Content Include="ajax\broker\MiscHandler.ashx" />
+    <Content Include="ajax\SiteSettingsHandler.ashx" />
     <None Include="Properties\PublishProfiles\Local Export.pubxml" />
     <None Include="Properties\PublishProfiles\Local File System.pubxml" />
     <Content Include="ServiceProxy.ashx" />

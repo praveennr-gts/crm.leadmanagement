@@ -13,6 +13,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 
 		Task<IEnumerable<ServiceAreaInfo>> GetServiceAreasAsync(int idAppUser);
 
+		Task<string> GetBrokersDefaultNavigationAsync(int idAppUser);
+
 		Task<int> SaveNavigationAsync(int idAppUser, string currentPages);
 
 

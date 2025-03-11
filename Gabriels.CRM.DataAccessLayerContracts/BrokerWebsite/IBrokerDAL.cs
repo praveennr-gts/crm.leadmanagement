@@ -8,7 +8,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
 	{
 		Task<BrokerDomainInfo> GetDomainNameAsync(int idAppUser);
 
-		Task<int> SetDomainNameAsync(int idAppUser, string domainName,
+		Task<int> SetDomainNameAsync(int idAppUser, string domainName, bool isSslEnabled,
 			string sslCertificateFileName, string sslCertificateFilePath);
 
 		Task<bool> GetBrokerWebsiteDomainStatusCheckAsync(int idAppUser);

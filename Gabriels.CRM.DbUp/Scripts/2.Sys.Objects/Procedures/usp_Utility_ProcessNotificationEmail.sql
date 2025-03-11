@@ -937,6 +937,7 @@ BEGIN
 			,15
 			,30
 			,31
+			,17
 			)
 	BEGIN
 		DECLARE @NotificationType_Users TABLE (
@@ -966,6 +967,7 @@ BEGIN
 			,SupportServiceLink VARCHAR(500)
 			,PropertyWebsiteDomainName VARCHAR(500)
 			,AgentWebsiteLink VARCHAR(500)
+			,AgentProfilePicture VARCHAR(500)
 			)
 
 		INSERT INTO @NotificationType_Users (
@@ -995,6 +997,7 @@ BEGIN
 			,SupportServiceLink
 			,PropertyWebsiteDomainName
 			,AgentWebsiteLink
+			,AgentProfilePicture
 			)
 		SELECT DISTINCT b.FirstName
 			,b.LastName
@@ -1016,13 +1019,20 @@ BEGIN
 			,UpdatePassword = CASE WHEN @IdNotificationType=2 THEN  ISNULL(CANL.UpdatePasswordLink_Pre,'')+ATLTD.Token+ISNULL(UpdatePasswordLink_Post,'')
 			ELSE ISNULL(CANL.UpdatePasswordLink_Pre,'')+ATLTD1.Token+ISNULL(UpdatePasswordLink_Post,'') END
 			,PropertyDomain = (SELECT VALUE FROM OpenJson(a.NotificationData) where [key] = 'PropertyWebsiteUrl')
-			,Subject = CASE WHEN CP.IdWebsite = 180 AND a.IdNotificationType = 8 THEN (SELECT VALUE FROM OpenJson(pw.ResponseLog) where [key] = 'Address') +' Property Website Is Live' ELSE '' END
+			,Subject = CASE WHEN CP.IdWebsite = 180 AND a.IdNotificationType = 8 THEN (SELECT VALUE FROM OpenJson(pw.ResponseLog) where [key] = 'Address') +' Property Website Is Live' 
+
+			ELSE '' END
 			,b.DateUpdated
 			,PropertyAddress=CASE WHEN ISNULL(pw.ListingAddress,'') <>'' THEN LEFT(SUBSTRING(pw.ListingAddress, 1, LEN(pw.ListingAddress) - CHARINDEX(' ', REVERSE(pw.ListingAddress))), LEN(SUBSTRING(pw.ListingAddress, 1, LEN(pw.ListingAddress) - CHARINDEX(' ', REVERSE(pw.ListingAddress)))) - 1) ELSE '' END
 			,UpdatePropertyWebsiteLink=ISNULL(CANL.PropertyWebsiteLink_Pre,'')+ATLTD1.Token+'/DashboardPage%3Faction%3DupdatePropertyWebsite%2526idListing%3D'+Pw.IdListing
 			,SupportServiceLink = ISNULL(CANL.PropertyWebsiteLink_Pre,'')+ATLTD1.Token+'/DashboardPage%3Faction%3DsupportServiceRequest'
 			,PropertyWebsiteDomainName = REPLACE((SELECT VALUE FROM OpenJson(a.NotificationData) where [key] = 'PropertyWebsiteUrl'),'http://','')
 			,AgentWebsiteLink = ISNULL(CANL.PropertyWebsiteLink_Pre,'')+ATLTD1.Token+'/AgentWebsitePage%3Faction%3Dwelcome'
+			,CASE 
+				WHEN ISNULL(p.ProfileRoundelImageUrl,'')<>''
+					THEN ISNULL(p.ProfileRoundelImageUrl, '')
+				ELSE p.ProfileImageUrl
+				END AgentProfilePicture
 		FROM Queue_EmailNotification a
 		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
 			AND b.DefaultContext = 1
@@ -1044,6 +1054,7 @@ BEGIN
 		LEFT JOIN dbo.Configuration_AgentNewListings CANL WITH (NOLOCK) ON cp.IdWebsite = CANL.IdWebsite
 		LEFT JOIN dbo.AppUser_TemporaryLoginTokenDetails ATLTD WITH (NOLOCK) ON dbo.[udf_CRM_GetConfigurationInfoKeyValue](REPLACE(a.NotificationData,'{"Message":',''), 'Email') = ATLTD.LoginEmail AND ATLTD.IdAccountGroup=cp.IdAccountGroup
 		LEFT JOIN dbo.AppUser_TemporaryLoginTokenDetails ATLTD1 WITH (NOLOCK) ON a.IdAppUser=ATLTD1.IdAppUser
+		LEFT JOIN AppUser_ProfileInfo p WITH (NOLOCK) ON p.IdAppUser = b.IdAppUser		
 		WHERE a.IdNotificationType = @IdNotificationType
 			AND a.ProcessStatus = (
 				SELECT IdEmailProcessStatus
@@ -1400,6 +1411,7 @@ BEGIN
 			,PropertyWebsiteCreation VARCHAR(500)
 			,AgentProfileUpdate VARCHAR(500)
 			,Unsubscribe NVARCHAR(500)
+			,AgentProfilePicture VARCHAR(500)
 			)
 
 		INSERT INTO @NotificationType_52 (
@@ -1418,6 +1430,7 @@ BEGIN
 			,PropertyWebsiteCreation
 			,AgentProfileUpdate
 			,Unsubscribe
+			,AgentProfilePicture
 			)
 		SELECT AgentName = LTRIM(RTRIM(ISNULL(b.FirstName + ' ' + b.LastName, '')))
 			,b.Email AS AgentEmail
@@ -1429,11 +1442,16 @@ BEGIN
 			,'{}'
 			,a.Comments
 			,a.IdNotificationEmail
-			,a.NotificationData
+			,''
 			,'https://cityhomes.com/agent-products'			
 			,'https://velocity.site/dashboardpage?action=createPropertyWebsite'
 			,'https://velocity.site/dashboardpage?action=updateProfile'
 			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + a.PublicAccessToken 
+			,CASE 
+				WHEN ISNULL(p.ProfileRoundelImageUrl,'')<>''
+					THEN ISNULL(p.ProfileRoundelImageUrl, '')
+				ELSE p.ProfileImageUrl
+				END AgentProfilePicture
 		FROM Queue_EmailNotification a
 		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
 			AND b.DefaultContext = 1
@@ -1446,6 +1464,8 @@ BEGIN
 			AND b.IdAccount = cp.IdAccount
 		LEFT JOIN dbo.Configuration_RedisClients cr WITH (NOLOCK) ON cr.IdWebsite = cp.ClientIdWebSite
 		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = cp.ClientIdWebSite
+		
+		LEFT JOIN AppUser_ProfileInfo p WITH (NOLOCK) ON p.IdAppUser = b.IdAppUser	
 				WHERE a.IdNotificationType = @IdNotificationType
 
 			AND a.ProcessStatus = (
@@ -1710,7 +1730,7 @@ BEGIN
 			,b.Comments
 			,IdNotificationEmail
 			,'https://velocity.site/dashboardpage?action=updateProfile'			
-			,'https://cityhomes.com/agent-products'
+			,'https://gabrielstechnology.com/real-estate-crm/'
 			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + b.PublicAccessToken 
 		FROM vw_AppUser_AppUserContexts a WITH (NOLOCK)
 		INNER JOIN Queue_EmailNotification b WITH (NOLOCK) ON b.IdAppuser = a.IdAppUser	
@@ -2342,12 +2362,17 @@ BEGIN
 		FROM @NotificationType_66
 	END
 
-	IF @IdNotificationType IN (67,69,70)
+	IF @IdNotificationType IN (
+			67
+			,69
+			,70
+			,84
+			)
 	BEGIN
 		DECLARE @NotificationType_67 TABLE (
 			AgentName VARCHAR(500)
 			,AgentEmail VARCHAR(100)
-			,IdAgent VARCHAR(100)			
+			,IdAgent VARCHAR(100)
 			,TemplateHeaderLogo VARCHAR(500)
 			,TemplateHeaderLogoDark VARCHAR(500)
 			,IdNotificationType INT
@@ -2358,9 +2383,13 @@ BEGIN
 			,Unsubscribe NVARCHAR(500)
 			,UpdatePassword NVARCHAR(500)
 			,AgentWebsiteUrl NVARCHAR(500)
-			,[Subject] VARCHAR(100)			
+			,[Subject] VARCHAR(100)
+			,SubscriptionType VARCHAR(200)
+			,DatePurchased DATETIME
+			,LoginLink NVARCHAR(500)
+			,SupportServiceLink NVARCHAR(500)
 			)
-			
+
 		INSERT INTO @NotificationType_67 (
 			AgentName
 			,AgentEmail
@@ -2376,21 +2405,29 @@ BEGIN
 			,UpdatePassword
 			,AgentWebsiteUrl
 			,[Subject]
-			)	
+			,SubscriptionType
+			,DatePurchased
+			,LoginLink
+			,SupportServiceLink
+			)
 		SELECT DISTINCT ISNULL(TRIM(a.FirstName), '') + ' ' + ISNULL(TRIM(a.LastName), '') AS AgentName
 			,a.Email
-			,a.IdAgent			
+			,a.IdAgent
 			,c.TemplateHeaderLogo
 			,TemplateHeaderLogoDark = REPLACE(c.TemplateHeaderLogo, '/bright/', '/dark/')
 			,b.IdNotificationType
 			,a.IdAccountGroup
 			,dbo.udf_CRM_GetPrimaryAccount(a.idaccountgroup, a.idaccount) AS IdAccount
-			,b.NotificationData	
+			,b.NotificationData
 			,b.IdNotificationEmail
-			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + b.PublicAccessToken
-			,UpdatePassword = ISNULL(CANL.UpdatePasswordLink_Pre,'')+ATLTD.Token+ISNULL(UpdatePasswordLink_Post,'')
+			,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl') + '/unsubscribe?verificationcode=' + b.PublicAccessToken
+			,UpdatePassword = ISNULL(CANL.UpdatePasswordLink_Pre, '') + ATLTD.Token + ISNULL(UpdatePasswordLink_Post, '')
 			,a.AgentWebsiteUrl
 			,b.Comments
+			,'Monthly'
+			,CONVERT(DATE, a.DateCreated)
+			,ATLTD.LoginLink
+			,'https://' + UR.WebsiteUrl + '/login_with_email/' + ATLTD.Token + '/supportservice'
 		FROM vw_AppUser_AppUserContexts a WITH (NOLOCK)
 		INNER JOIN Queue_EmailNotification b WITH (NOLOCK) ON b.IdAppuser = a.IdAppUser
 		INNER JOIN Cache_ParentAccounts cp ON a.IdAccountGroup = cp.IdAccountGroup
@@ -2400,12 +2437,17 @@ BEGIN
 				dbo.udf_CRM_GetPrimaryAccount(a.idaccountgroup, a.idaccount) = c.IdAccount
 				OR c.IdAccount = 0
 				)
+		LEFT JOIN Configuration_AccountGroupCRMUrlAssociation UR ON UR.IdAccountGroup = c.IdAccountGroup
+			AND (
+				UR.IdAccount = c.IdAccount
+				OR UR.IdAccount = 0
+				)
 		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = cp.ClientIdWebSite
 		LEFT JOIN dbo.Configuration_AgentNewListings CANL WITH (NOLOCK) ON cp.IdWebsite = CANL.IdWebsite
 		LEFT JOIN dbo.AppUser_TemporaryLoginTokenDetails ATLTD WITH (NOLOCK) ON a.IdAppUser = ATLTD.IdAppuser
-		WHERE a.ActiveContext = 1			
-			AND Active = 'Y'			
-			AND b.IdNotificationType = @IdNotificationType	
+		WHERE a.ActiveContext = 1
+			AND Active = 'Y'
+			AND b.IdNotificationType = @IdNotificationType
 			AND (
 				(
 					cwp.IdWebsite IS NOT NULL
@@ -2418,7 +2460,12 @@ BEGIN
 				FROM Configuration_EmailProcessStatus
 				WHERE [NAME] = 'ReadyToProcess'
 				)
-			AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = a.IdAppuser AND IdNotificationType = b.IdNotificationType)
+			AND NOT EXISTS (
+				SELECT TOP 1 1
+				FROM [Configuration_UnsubscribedNotifications]
+				WHERE IdAppuser = a.IdAppuser
+					AND IdNotificationType = b.IdNotificationType
+				)
 
 		UPDATE a
 		SET a.ProcessStatus = 2
@@ -2427,8 +2474,8 @@ BEGIN
 
 		SELECT *
 		FROM @NotificationType_67
-
 	END
+	
 	IF @IdNotificationType IN (71,72,73,74,75,76,77,78,79,80,81)
 	BEGIN
 		DECLARE @NotificationType_71 TABLE (
@@ -2721,6 +2768,7 @@ BEGIN
 
 END
 GO
+
 GRANT EXEC
 	ON [dbo].usp_Utility_ProcessNotificationEmail
 	TO [crm]

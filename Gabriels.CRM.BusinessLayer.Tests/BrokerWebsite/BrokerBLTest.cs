@@ -60,7 +60,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
         public async Task Test_SetDomainNameAsync()
         {
             //Arrange
-            brokerDAL.Setup(dal => dal.SetDomainNameAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+            brokerDAL.Setup(dal => dal.SetDomainNameAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>(), It.IsAny<string>()))
                 .Returns(Task.FromResult<int>(1));
 
             var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
