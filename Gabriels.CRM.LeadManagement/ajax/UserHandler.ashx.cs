@@ -1412,6 +1412,15 @@ namespace LeadManagement.ajax
 					var sslCertificateFileName = ActionParameters.GetString("SSLCertificateFileName");
 					var sslCertificateFilePath = ActionParameters.GetString("SSLCertificateFilePath");
 
+					if(string.IsNullOrEmpty(domainName))
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Domain name is missing"
+						};
+					}
+
 					var response = await BrokerBL.SetDomainNameAsync(domainName,
 						sslCertificateFileName, sslCertificateFilePath);
 

@@ -22,12 +22,13 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 				IdAppUser = idAppUser
 			});
 
-		public async Task<int> SetDomainNameAsync(int idAppUser, string domainName,
+		public async Task<int> SetDomainNameAsync(int idAppUser, string domainName, bool isSslEnabled,
 			string sslCertificateFileName, string sslCertificateFilePath)
 			=> await ExecuteAsync("usp_CRM_BrokerWebsite_SaveDomain", new
 			{
 				IdAppUser = idAppUser,
 				DomainName = domainName,
+				IsSslEnabled = isSslEnabled,
 				SSLCertificateFileName = sslCertificateFileName,
 				SSLCertificateFilePath = sslCertificateFilePath
 			});

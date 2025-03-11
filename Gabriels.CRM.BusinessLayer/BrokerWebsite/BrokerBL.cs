@@ -8,6 +8,8 @@ using Gabriels.CRM.Common.Serialization;
 using Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite;
 using System;
 using System.Collections.Generic;
+using System.Net.Security;
+using System.Net.Sockets;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
@@ -30,9 +32,30 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 		public async Task<BrokerDomain> GetDomainNameAsync()
 			=> Mapper.Map<BrokerDomain>(await _brokerDAL.GetDomainNameAsync(_user.IdAppUser));
 
+		private async Task<bool> CheckSslCertificate(string domain)
+		{
+			try
+			{
+				using (TcpClient client = new TcpClient())
+				{
+					await client.ConnectAsync(domain, 443);
+					using (SslStream sslStream = new SslStream(client.GetStream(), false,
+						new RemoteCertificateValidationCallback((sender, certificate, chain, sslPolicyErrors) => true)))
+					{
+						await sslStream.AuthenticateAsClientAsync(domain);
+						return sslStream.RemoteCertificate != null;
+					}
+				}
+			}
+			catch
+			{
+				return false;
+			}
+		}
+
 		public async Task<bool> SetDomainNameAsync(string domainName, string sslCertificateFileName,
 			string sslCertificateFilePath)
-			=> await _brokerDAL.SetDomainNameAsync(_user.IdAppUser, domainName, sslCertificateFileName,
+			=> await _brokerDAL.SetDomainNameAsync(_user.IdAppUser, domainName, await CheckSslCertificate(domainName), sslCertificateFileName,
 				sslCertificateFilePath) > 0;
 
 		public async Task<bool> GetBrokerWebsiteDomainStatusCheckAsync()
