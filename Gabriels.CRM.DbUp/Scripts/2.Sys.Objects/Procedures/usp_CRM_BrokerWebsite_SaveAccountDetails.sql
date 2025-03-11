@@ -8,25 +8,24 @@ CREATE
 	OR
 
 ALTER PROCEDURE [dbo].[usp_CRM_BrokerWebsite_SaveAccountDetails] @IdWebsite INT
+	,@Name VARCHAR(200)
 AS
 BEGIN
 	DECLARE @IdAccountGroup INT
 		,@IdAccount INT
-		,@Name NVARCHAR(300)
+
+	INSERT INTO BW_SaveAccounts (IdWebsite)
+	SELECT @IdWebsite
 
 	SET @IdAccountGroup = @IdWebsite
-	SET @IdAccount = (
-			SELECT IdAccount
-			FROM vw_Admin_Accounts WITH (NOLOCK)
-			WHERE IdAccountGroup = @IdAccountGroup
-			)
-	SET @Name = (
-			SELECT FirstName
-			FROM vw_AppUser_AppUserContexts
-			WHERE IdAccountGroup = @IdAccountGroup
-				AND IdAccount = @IdAccount
-			)
+	SET @IdAccount = 1
 
+	--(
+	--		SELECT IdAccount
+	--		FROM vw_Admin_Accounts WITH (NOLOCK)
+	--		WHERE IdAccountGroup = @IdAccountGroup
+	--		AND IdAccount = 1
+	--		)
 	IF NOT EXISTS (
 			SELECT TOP 1 1
 			FROM Configuration_Feature WITH (NOLOCK)
@@ -50,7 +49,8 @@ BEGIN
 			)
 		SELECT @IdAccountGroup
 			,@IdAccount
-			,'{"enableSingleAccount" : true}'
+			,
+			'{"enableAgentWebsiteManagement": true,"enablePropertyWebsiteDomain": true,"enableTopBannerSearch": false,"enableListingAlertsEnhancement": true,"enableDisplayDefaultWorkflows": false,"hasViewInBrowserResourceOverride": false,"spamEmailsLimit": 500,"enablePocketListing": true,"enablePropertyWebsiteAddEdit": true,"enableBrokerWebsite": true,"enableNewWebsiteInquiries": true,"enablePropertyWebsitePayment": true,"enableNewLeadSummary": true,"enableFileSharing": true,"enableVelocityHorizontalNavigation": true,"enableScheduleEmailByTimeZone": true,"enableSesVerification": true,"enableAgentSyncOnAffinity": true,"enableIsBrokerListingsCheck": false,"enableFilterUsersByOffice": true,"enableFilterUsersByCompany": true,"enableSignUp": true,"enableEmailSendingCountLimit": true,"enableCompanyRelatedTags": false,"enablePropertyWebsiteThemeGallery": true,"enableUseRoundelImage": true,"enableDashboardWidgetsBasedOnConfig": true,"enableUnSavedWork": true,"enableEmailSocialShare": true,"enableNewDesign": true,"enableLeadFunctionality": false,"dataTablePagingType": "simple__arrows","enableNativeSMSMessage": true,"enableTwilioSMSMessage": true,"enablePropertyMarketingMultipleListings": true,"enablePropertyMarketingImageUpload": true,"enableShowings": false,"enablePropertyWebsite": true,"enableDripMarketing": true,"enableHorizontalNavigation": true}'
 			,NULL
 			,NULL
 			,3
@@ -75,7 +75,7 @@ BEGIN
 			,IdAccount
 			)
 		SELECT @IdAccountGroup
-			,@Name + '.crm.gabriels.net'
+			,LOWER(REPLACE(LTRIM(RTRIM(@Name)), ' ', '')) + '.velocity.site'
 			,@IdAccount
 	END
 
@@ -89,7 +89,7 @@ BEGIN
 		,LogoUrl
 		,LoginBackgroundImageUrl
 		,LoginPageLayout
-		--,FavlconURL
+		,FavIconURL
 		,InstagramUrl
 		,FacebookUrl
 		,TwitterUrl
@@ -106,7 +106,7 @@ BEGIN
 		,ListingsQueryAccountFilterType
 		,PrivateListingsQueryAccountFilterType
 		,IsActive
-		--,SendSMSToLead
+		,SendSMSToLead
 		,BrandingHeight
 		,EnableGoogleEmailSync
 		,PortNo
@@ -117,19 +117,19 @@ BEGIN
 		,@IdAccountGroup
 		,@IdAccount
 		,@Name
+		,'default'
+		,'https://s3.amazonaws.com/gabriels-velocity.xcelerate-us/logos/custom/CityHomes/Logo-Velocity.svg'
+		,'https://s3.amazonaws.com/gabriels-velocity.xcelerate-us/assets/Homes.NYC/login-background.png'
+		,NULL
+		,'https://s3.amazonaws.com/gabriels-velocity.xcelerate-us/assets/Velocity/favicon.png'
 		,NULL
 		,NULL
 		,NULL
 		,NULL
-		--,NULL
 		,NULL
 		,NULL
-		,NULL
-		,NULL
-		,NULL
-		,NULL
-		,NULL
-		,0
+		,'http://172.22.11.162:13039/GeneratePropertyWebsite'
+		,1
 		,NULL
 		,NULL
 		,NULL
@@ -138,11 +138,39 @@ BEGIN
 		,1
 		,1
 		,1
-		--,NULL
 		,NULL
+		,30
 		,NULL
 		,0
 		,NULL
+
+	IF NOT EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_PropertyWebsite_Subdomains
+			WHERE IdWebsite = @IdWebsite
+			)
+	BEGIN
+		INSERT INTO Configuration_PropertyWebsite_Subdomains (
+			IdWebsite
+			,DomainName
+			)
+		SELECT @IdWebsite
+			,'.properties.cityhomes.com'
+	END
+
+	IF NOT EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_Website_Domains
+			WHERE IdWebsite = @IdWebsite
+			)
+	BEGIN
+		INSERT INTO Configuration_Website_Domains (
+			IdWebsite
+			,WebsiteUrl
+			)
+		SELECT @IdWebsite
+			,LOWER(REPLACE(LTRIM(RTRIM(@Name)), ' ', '')) + '.velocity.site'
+	END
 
 	IF NOT EXISTS (
 			SELECT TOP 1 1
@@ -162,44 +190,43 @@ BEGIN
 		WHERE IdAccountGroup = @IdAccountGroup
 	END
 
-	IF NOT EXISTS (
-			SELECT TOP 1 1
-			FROM Cache_Accounts_LocationInfo WITH (NOLOCK)
-			WHERE IdAccountGroup = @IdAccountGroup
-			)
-	BEGIN
-		INSERT INTO [dbo].[Cache_Accounts_LocationInfo] (
-			IdAccount
-			,IdAccountGroup
-			,AccountAddress1
-			,AccountAddress2
-			,AccountAddressCity
-			,AccountAddressState
-			,AccountAddressZip
-			,AccountAddressCountry
-			,AccountAddressNeighborhood
-			,CreatedBy
-			,CreatedDate
-			,LastUpdatedBy
-			,LastUpdated
-			)
-		SELECT IdAccount
-			,IdAccountGroup
-			,AccountAddress1
-			,AccountAddress2
-			,AccountAddressCity
-			,AccountAddressState
-			,AccountAddressZip
-			,AccountAddressCountry
-			,AccountAddressNeighborhood
-			,CreatedBy
-			,CreatedDate
-			,LastUpdatedBy
-			,LastUpdated
-		FROM [dbo].[vw_Admin_Accounts_LocationInfo] WITH (NOLOCK)
-		WHERE IdAccountGroup = @IdAccountGroup
-	END
-
+	--IF NOT EXISTS (
+	--		SELECT TOP 1 1
+	--		FROM Cache_Accounts_LocationInfo WITH (NOLOCK)
+	--		WHERE IdAccountGroup = @IdAccountGroup
+	--		)
+	--BEGIN
+	--	INSERT INTO [dbo].[Cache_Accounts_LocationInfo] (
+	--		IdAccount
+	--		,IdAccountGroup
+	--		,AccountAddress1
+	--		,AccountAddress2
+	--		,AccountAddressCity
+	--		,AccountAddressState
+	--		,AccountAddressZip
+	--		,AccountAddressCountry
+	--		,AccountAddressNeighborhood
+	--		,CreatedBy
+	--		,CreatedDate
+	--		,LastUpdatedBy
+	--		,LastUpdated
+	--		)
+	--	SELECT IdAccount
+	--		,IdAccountGroup
+	--		,AccountAddress1
+	--		,AccountAddress2
+	--		,AccountAddressCity
+	--		,AccountAddressState
+	--		,AccountAddressZip
+	--		,AccountAddressCountry
+	--		,AccountAddressNeighborhood
+	--		,CreatedBy
+	--		,CreatedDate
+	--		,LastUpdatedBy
+	--		,LastUpdated
+	--	FROM [dbo].[vw_Admin_Accounts_LocationInfo] WITH (NOLOCK)
+	--	WHERE IdAccountGroup = @IdAccountGroup
+	--END
 	IF NOT EXISTS (
 			SELECT TOP 1 1
 			FROM Cache_ParentAccounts WITH (NOLOCK)
@@ -217,42 +244,55 @@ BEGIN
 			,WebsiteName
 			,AccountLogo
 			)
-		SELECT a.IdAccountGroup
-			,a.IdAccount
-			,a.AccountName
-			,a.IdParentAccount
-			,a.IdAccount
-			,a.IdAccount
-			,b.IdWebsite
-			,d.WebsiteName
-			,NULLIF(a.AccountLogo, '')
-		FROM vw_Admin_Accounts a WITH (NOLOCK)
-		INNER JOIN vw_Admin_AccountWebsiteLink b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
-			AND a.IdAccount = b.IdAccount
-		INNER JOIN vw_Admin_Website d WITH (NOLOCK) ON b.IdWebsite = d.IdWebSite
-		WHERE a.IdAccountGroup = @IdAccountGroup
-			AND EXISTS (
-				SELECT 1
-				FROM Cache_AccountGroup WITH (NOLOCK)
-				WHERE IdAccountGroup = a.IdAccountGroup
-				)
+		SELECT @IdAccountGroup
+			,@IdAccount
+			,@Name
+			,@IdAccountGroup
+			,@IdAccount
+			,@IdAccount
+			,@IdWebsite
+			,@Name
+			,''
+			--FROM vw_Admin_Accounts a WITH (NOLOCK)
+			--INNER JOIN vw_Admin_AccountWebsiteLink b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
+			--	AND a.IdAccount = b.IdAccount
+			--INNER JOIN vw_Admin_Website d WITH (NOLOCK) ON b.IdWebsite = d.IdWebSite
+			--WHERE a.IdAccountGroup = @IdAccountGroup
+			--	AND EXISTS (
+			--		SELECT 1
+			--		FROM Cache_AccountGroup WITH (NOLOCK)
+			--		WHERE IdAccountGroup = a.IdAccountGroup
+			--		)
 	END
 
-	UPDATE a
-	SET WebsiteURL = b.WebsiteUrl
-	FROM Cache_ParentAccounts a WITH (ROWLOCK)
-	INNER JOIN vw_CMS_WebsiteURLsPerId b WITH (NOLOCK) ON a.IdWebsite = b.IdWebsite
-		AND b.IsDefault = 1
-	WHERE a.IdWebsite = @IdWebsite
-
-	UPDATE a
-	SET PrimaryContactEmail = NULLIF(c.PrimaryContactEmail, '')
-		,PrimaryContactPhone1 = ISNULL(c.PrimaryContactPhone1, '')
-		,PrimaryContactPhone2 = NULLIF(c.PrimaryContactPhone2, '')
-	FROM Cache_ParentAccounts a WITH (ROWLOCK)
-	LEFT JOIN dbo.vw_Admin_Accounts_ContactInfo c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
-		AND a.IdAccount = c.IdAccount
-	WHERE a.IdWebsite = @IdWebsite
+	--UPDATE a
+	--SET WebsiteURL = b.WebsiteUrl
+	--FROM Cache_ParentAccounts a WITH (ROWLOCK)
+	--INNER JOIN vw_CMS_WebsiteURLsPerId b WITH (NOLOCK) ON a.IdWebsite = b.IdWebsite
+	--	AND b.IsDefault = 1
+	--WHERE a.IdWebsite = @IdWebsite
+	--UPDATE a
+	--SET PrimaryContactEmail = NULLIF(c.PrimaryContactEmail, '')
+	--	,PrimaryContactPhone1 = ISNULL(c.PrimaryContactPhone1, '')
+	--	,PrimaryContactPhone2 = NULLIF(c.PrimaryContactPhone2, '')
+	--FROM Cache_ParentAccounts a WITH (ROWLOCK)
+	--LEFT JOIN dbo.vw_Admin_Accounts_ContactInfo c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
+	--	AND a.IdAccount = c.IdAccount
+	--WHERE a.IdWebsite = @IdWebsite
+	INSERT INTO CustomWidget_Configuration (
+		IdCustomWidgetTemplate
+		,IdAccount
+		,IdAccountGroup
+		,[Name]
+		,DefaultConfiguration
+		,WidgetConfiguration
+		)
+	SELECT 4000
+		,@IdAccount
+		,@IdAccountGroup
+		,@Name + ' Widget'
+		,'{"sections":[{"type":"banner","section":"Full Banner","position":"left","links":[{"imageUrl":"","url":""}]}]}'
+		,'{ "sections": [ { "type": "banner", "section": "Full Banner", "position": "left", "links": [  { "imageUrl": "https://s3.amazonaws.com/gabriels-velocity.xcelerate-us/assets/Velocity/dashboard-banner.png", "url": "" }] } ] }'
 END
 GO
 
