@@ -10,6 +10,16 @@ CREATE
 ALTER PROCEDURE [dbo].[usp_Listing_GetPropertyWebsiteTheme] @IdWebsite INT
 AS
 BEGIN
+	IF NOT EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_PropertyWebsites_Themes
+			WHERE IdWebsite = @IdWebsite
+			)
+		AND @IdWebsite <> 857
+	BEGIN
+		SET @IdWebsite = 0
+	END
+
 	SELECT IdPropertyWebsiteTheme
 		,CASE 
 			WHEN (
