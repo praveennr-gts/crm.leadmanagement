@@ -69,5 +69,7 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
         Task<IEnumerable<ProductSubscription>> GetAllActiveSubscriptionsAsync(int idAppUser);
 
         Task<PaymentMethod> GetCustomerDefaultPaymentMethod(ApplicationUser currentUser);
+
+        Task<bool> CancelPropertyWebsiteWithoutStripeAsync(string idListing);
     }
 }

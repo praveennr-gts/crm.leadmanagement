@@ -35,5 +35,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.StripePayments
         Task<string> GetSingleInvoiceSubscriptionIdAsync(int idAppUser);
 
         Task<IEnumerable<ProductSubscriptionInfo>> GetAllActiveSubscriptionsAsync(int idAppUser);
+
+        Task<int> CancelPropertyWebsiteWithoutStripeAsync(string idListing);
     }
 }

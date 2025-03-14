@@ -616,5 +616,10 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             var pmService = new PaymentMethodService();
             return pmService.Get(customer.InvoiceSettings.DefaultPaymentMethodId);
         }
+
+        public async Task<bool> CancelPropertyWebsiteWithoutStripeAsync(string idListing)
+        {
+            return await _stripePaymentsDAL.CancelPropertyWebsiteWithoutStripeAsync(idListing) > 0;
+        }
     }
 }

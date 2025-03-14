@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.EnvironmentVariables;
 using Gabriels.CRM.BusinessLayer.PropertyWebsite;
@@ -7,6 +8,7 @@ using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 using LeadManagement.ajax;
+using LeadManagement.Utilities;
 using Stripe;
 using Stripe.Checkout;
 using System;
@@ -216,10 +218,19 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case CancelSubscription:
 				{
-					StripeConfiguration.ApiKey = await EnvironmentVariablesBL.GetEnvironmentVariableAsync(
-						StripeSecretApiKeyPropertyWebsiteVariableName);
 					var subscriptionId = ActionParameters.GetString("SubscriptionId") ?? string.Empty;
 					var idListing = ActionParameters.GetString("idListing");
+					if (string.IsNullOrWhiteSpace(subscriptionId) && FeatureConfiguration.IsFeatureEnabled(FeatureFlags.EnablePropertyWebsiteWithoutStripe))
+					{
+						var response = await StripePaymentsBL.CancelPropertyWebsiteWithoutStripeAsync(idListing);
+						return new ProcessActionResult
+						{
+							Status = response, 
+							Message = response ? "Inactive property website successfully." : "Failed to inactive property website."
+                        };
+					}
+					StripeConfiguration.ApiKey = await EnvironmentVariablesBL.GetEnvironmentVariableAsync(
+						StripeSecretApiKeyPropertyWebsiteVariableName);					
 					var SingleInvoiceSubscriptionId = await StripePaymentsBL.GetSingleInvoiceSubscriptionIdAsync(currentUser.IdAppUser);
                     var isSingleInvoiceSubscription = !string.IsNullOrWhiteSpace(SingleInvoiceSubscriptionId);
                     if (string.IsNullOrWhiteSpace(subscriptionId))

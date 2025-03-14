@@ -160,5 +160,13 @@ namespace Gabriels.CRM.DataAccessLayer.StripePayments
                 IdAppuser = idAppUser
             });
         }
+
+        public async Task<int> CancelPropertyWebsiteWithoutStripeAsync(string idListing)
+        {
+            return await ExecuteAsync("usp_CRM_CancelPropertyWebsite_WithoutStripe", new
+            {
+                IdListing = idListing
+            });
+        }
     }
 }
