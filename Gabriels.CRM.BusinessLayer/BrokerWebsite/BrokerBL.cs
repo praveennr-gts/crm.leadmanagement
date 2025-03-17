@@ -17,6 +17,31 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 {
 	public class BrokerBL : BaseBL, IBrokerBL
 	{
+		private static string GenerateTemporaryPassword() => Guid.NewGuid().ToString("d").Substring(1, 7);
+
+		private static async Task<bool> CheckSslCertificate(string domain)
+		{
+			try
+			{
+				using (var client = new TcpClient())
+				{
+					await client.ConnectAsync(domain, 443);
+					using (var sslStream = new SslStream(client.GetStream(), false,
+						       new RemoteCertificateValidationCallback(
+							       (sender, certificate, chain, sslPolicyErrors) => true)))
+					{
+						await sslStream.AuthenticateAsClientAsync(domain);
+						return sslStream.RemoteCertificate != null;
+					}
+				}
+			}
+			catch
+			{
+				return false;
+			}
+		}
+
+
 		private readonly IMD5Hasher _md5Hasher;
 		private readonly Entities.Account.ApplicationUser _user;
 		private readonly int _idAppUser;
@@ -41,27 +66,6 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 		public async Task<BrokerDomain> GetDomainNameAsync()
 			=> Mapper.Map<BrokerDomain>(await _brokerDAL.GetDomainNameAsync(_idAppUser));
 
-		private static async Task<bool> CheckSslCertificate(string domain)
-		{
-			try
-			{
-				using (var client = new TcpClient())
-				{
-					await client.ConnectAsync(domain, 443);
-					using (var sslStream = new SslStream(client.GetStream(), false,
-						       new RemoteCertificateValidationCallback(
-							       (sender, certificate, chain, sslPolicyErrors) => true)))
-					{
-						await sslStream.AuthenticateAsClientAsync(domain);
-						return sslStream.RemoteCertificate != null;
-					}
-				}
-			}
-			catch
-			{
-				return false;
-			}
-		}
 
 		public async Task<bool> SetDomainNameAsync(string domainName, bool isOwnDomain)
 		{
@@ -153,8 +157,6 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 		public async Task<IEnumerable<Website>> GetActiveBrokerWebsitesAsync(string searchTerm)
 			=> Mapper.Map<IEnumerable<Website>>(await _brokerDAL.GetActiveBrokerWebsitesAsync(searchTerm));
 
-
-		private static string GenerateTemporaryPassword() => Guid.NewGuid().ToString("d").Substring(1, 7);
 
 		private string GetHash(string initialValue) => _md5Hasher.GetHash(initialValue);
 	}
