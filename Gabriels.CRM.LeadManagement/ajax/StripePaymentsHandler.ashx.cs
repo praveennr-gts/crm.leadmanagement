@@ -761,7 +761,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					{
 						return new ProcessActionResult
 						{
-							Status = await StripePaymentsBL.CheckAndGetPromocode(currentUser, ActionParameters.GetString("promocode")) != null,
+							Status = await StripePaymentsBL.CheckAndGetPromoCode(currentUser, ActionParameters.GetString("promocode")) != null,
                         };
 					}
 					catch (StripeException exception)
