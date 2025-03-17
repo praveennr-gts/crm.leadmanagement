@@ -5,6 +5,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Serialization;
+using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite;
 using System;
 using System.Collections.Generic;
@@ -62,13 +63,24 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 			}
 		}
 
-		public async Task<bool> SetDomainNameAsync(string domainName,
-			string sslCertificateFileName, string sslCertificateFilePath)
+		public async Task<bool> SetDomainNameAsync(string domainName, bool isOwnDomain)
 		{
 			var isSslEnabled = await CheckSslCertificate(domainName);
-			return await _brokerDAL.SetDomainNameAsync(_user.IdAppUser, domainName, isSslEnabled,
-				sslCertificateFileName, sslCertificateFilePath) > 0;
+			return await _brokerDAL.SetDomainNameAsync(_idAppUser, domainName, isOwnDomain, isSslEnabled) > 0;
 		}
+
+
+		public async Task<string> GetSslTicketStatusAsync()
+		{
+			var status = (SSLTicketStatus)await _brokerDAL.GetSslTicketStatusAsync(_idAppUser);
+			return status.GetEnumDescription();
+		}
+
+		public async Task<bool> GetSslIsAddedStatusAsync() 
+			=> await _brokerDAL.GetSslIsAddedStatusAsync(_idAppUser);
+
+		public async Task<bool> SetSslCertificateAsync(bool isSslAdded) 
+			=> await _brokerDAL.SetSslCertificateAsync(_idAppUser, isSslAdded) > 0;
 
 
 		public async Task<IEnumerable<AdminUser>> GetAdminUsersAsync()
@@ -100,6 +112,7 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 			return await _accountBL.AddEmailNotificationAsync(adminUserInfo.IdAppUserContext,
 				(int)NotificationType.BrokerAddAdminUserNotification, notificationData);
 		}
+		
 
 		public async Task<bool> UpdateAdminUserAsync(int idAppuser, string name, string email,
 			string profileImageUrl, bool active)

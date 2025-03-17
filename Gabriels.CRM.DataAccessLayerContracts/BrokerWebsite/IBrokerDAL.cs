@@ -10,10 +10,16 @@ namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
 		
 		Task<BrokerDomainInfo> GetDomainNameAsync(int idAppUser);
 
-		Task<int> SetDomainNameAsync(int idAppUser, string domainName, bool isSslEnabled,
-			string sslCertificateFileName, string sslCertificateFilePath);
+		Task<int> SetDomainNameAsync(int idAppUser, string domainName, bool isOwnDomain, bool isSslEnabled);
 
-		
+
+		Task<int> GetSslTicketStatusAsync(int idAppUser);
+
+		Task<bool> GetSslIsAddedStatusAsync(int idAppUser);
+
+		Task<int> SetSslCertificateAsync(int idAppUser, bool isSslAdded);
+
+
 		Task<IEnumerable<AdminUserInfo>> GetAdminUsersAsync(int idAccountGroup, int idAccount);
 
 		Task<AdminUserInfo> AddAdminUserAsync(int idAccountGroup, int idAccount,

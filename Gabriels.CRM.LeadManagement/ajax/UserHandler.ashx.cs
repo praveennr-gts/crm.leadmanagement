@@ -2,7 +2,6 @@
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Account.AdminTool;
 using Gabriels.CRM.BusinessLayer.AgentWebsite;
-using Gabriels.CRM.BusinessLayer.BrokerWebsite;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
@@ -107,14 +106,10 @@ namespace LeadManagement.ajax
 		private const string SetAgentWebsiteDomainName = "SetAgentWebsiteDomainName";
 		private const string GetAgentWebsiteDomainStatusCheck = "GetAgentWebsiteDomainStatusCheck";
 
-        private const string IsDisplayFeedbackModelByProduct = "IsDisplayFeedbackModelByProduct";        
-        private const string SaveFeedback = "SaveFeedback";
+		private const string IsDisplayFeedbackModelByProduct = "IsDisplayFeedbackModelByProduct";
+		private const string SaveFeedback = "SaveFeedback";
 
-        private const string GetBrokerWebsiteDomainName = "GetBrokerWebsiteDomainName";
-        private const string SetBrokerWebsiteDomainName = "SetBrokerWebsiteDomainName";
-        private const string GetBrokerWebsiteDomainStatusCheck = "GetBrokerWebsiteDomainStatusCheck";
-
-        public IAccountBL AccountBL { get; set; }
+		public IAccountBL AccountBL { get; set; }
 		public IAdminToolSSOBL AdminToolSingleSignOnBl { get; set; }
 		public IWelcomeCardsBL WelcomeCardsBL { get; set; }
 		public IContactsBL ContactsBL { get; set; }
@@ -126,9 +121,8 @@ namespace LeadManagement.ajax
 		public ISSOUrlProviderBL SSOUrlProviderBL { get; set; }
 		public IUserBL UserBL { get; set; }
 		public IAgentBL AgentBL { get; set; }
-        public IBrokerBL BrokerBL { get; set; }
 
-        public override async Task<ProcessActionResult> GetActionResult(string action)
+		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			bool status;
@@ -143,7 +137,7 @@ namespace LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new {result}
+						Data = new { result }
 					};
 				}
 
@@ -251,14 +245,14 @@ namespace LeadManagement.ajax
 							agents = agents.Select(agent => new
 							{
 								Key = agent.IdAgent,
-								Value = agent.AgentName,								
+								Value = agent.AgentName,
 								agent.Email,
 								agent.Phone1,
 								agent.Phone2,
-                                Phone1Type = agent.IdPhone1Type,
-                                Phone2Type = agent.IdPhone2Type,
-                                agent.IdAppUser
-                            }).ToArray(),
+								Phone1Type = agent.IdPhone1Type,
+								Phone2Type = agent.IdPhone2Type,
+								agent.IdAppUser
+							}).ToArray(),
 						}
 					};
 				}
@@ -427,7 +421,7 @@ namespace LeadManagement.ajax
 
 				case GetApplicationUsersByIds:
 				{
-					var ids = (int[]) LeadManagementHelper.Deserialize(ActionParameters.GetString("ids", "[]"),
+					var ids = (int[])LeadManagementHelper.Deserialize(ActionParameters.GetString("ids", "[]"),
 						typeof(int[]));
 
 					var result = await AccountBL.GetApplicationUsersByIdsAsync(ids);
@@ -435,7 +429,7 @@ namespace LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new {users = result}
+						Data = new { users = result }
 					};
 				}
 
@@ -478,7 +472,7 @@ namespace LeadManagement.ajax
 						Data = new
 						{
 							agents = result.Item1.Select(agent =>
-								new {Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser}).ToArray(),
+								new { Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser }).ToArray(),
 							totalNoOfAgents = result.Item2
 						}
 					};
@@ -504,7 +498,7 @@ namespace LeadManagement.ajax
 					var result = await AccountBL.GetRegionsAsync();
 					return new ProcessActionResult
 					{
-						Data = new {regions = result},
+						Data = new { regions = result },
 						Status = true
 					};
 				}
@@ -517,7 +511,7 @@ namespace LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new {ssoredirecturl = url}
+						Data = new { ssoredirecturl = url }
 					};
 				}
 
@@ -529,7 +523,7 @@ namespace LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new {ssoredirecturl = url}
+						Data = new { ssoredirecturl = url }
 					};
 				}
 
@@ -553,7 +547,7 @@ namespace LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = content != null,
-						Data = new {PageContent = content}
+						Data = new { PageContent = content }
 					};
 				}
 
@@ -569,7 +563,7 @@ namespace LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = (messages != null),
-						Data = new {messages}
+						Data = new { messages }
 					};
 				}
 
@@ -613,7 +607,7 @@ namespace LeadManagement.ajax
 						? new ProcessActionResult
 						{
 							Status = true,
-							Data = new {url = "Impersonate.aspx?token=" + tempAuthToken}
+							Data = new { url = "Impersonate.aspx?token=" + tempAuthToken }
 						}
 						: new ProcessActionResult
 						{
@@ -638,7 +632,7 @@ namespace LeadManagement.ajax
 						{
 							Status = true,
 							Message = "Success updating appuser",
-							Data = new {appUser}
+							Data = new { appUser }
 						};
 					}
 
@@ -652,7 +646,7 @@ namespace LeadManagement.ajax
 
 				case UpdateBulkUserStatus:
 				{
-					if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.UpdateUserStatus}))
+					if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.UpdateUserStatus }))
 					{
 						throw new AuthorizationException();
 					}
@@ -679,7 +673,7 @@ namespace LeadManagement.ajax
 						};
 					}
 
-					var success = await AccountBL.UpdateBulkUserStatusAsync(idAppUsers, (bool) activate);
+					var success = await AccountBL.UpdateBulkUserStatusAsync(idAppUsers, (bool)activate);
 
 					return new ProcessActionResult
 					{
@@ -706,7 +700,7 @@ namespace LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new {users = result.Item1, totalResults = result.Item2}
+						Data = new { users = result.Item1, totalResults = result.Item2 }
 					};
 				}
 
@@ -744,7 +738,7 @@ namespace LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new {agentContactInfo = await AccountBL.GetRenderContextAsync()}
+						Data = new { agentContactInfo = await AccountBL.GetRenderContextAsync() }
 					};
 				}
 
@@ -795,7 +789,7 @@ namespace LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new {teamAgents = teamAgents.ToArray()}
+						Data = new { teamAgents = teamAgents.ToArray() }
 					};
 				}
 
@@ -830,7 +824,7 @@ namespace LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = !string.IsNullOrEmpty(websiteUrl),
-						Data = new {websiteURL = websiteUrl}
+						Data = new { websiteURL = websiteUrl }
 					};
 				}
 
@@ -841,7 +835,7 @@ namespace LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new {user = userDetailDataObject}
+						Data = new { user = userDetailDataObject }
 					};
 				}
 
@@ -869,7 +863,7 @@ namespace LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new {contextData}
+						Data = new { contextData }
 					};
 				}
 
@@ -934,7 +928,7 @@ namespace LeadManagement.ajax
 						neighborhood: ActionParameters.GetString("Neighborhood"),
 						zip: ActionParameters.GetString("Zip"),
 						secondaryEmail: ActionParameters.GetString("SecondaryEmail"),
-						videos: (List<ProfileVideo>) LeadManagementHelper.Deserialize(
+						videos: (List<ProfileVideo>)LeadManagementHelper.Deserialize(
 							ActionParameters.GetString("Video", "[]"), typeof(List<ProfileVideo>)),
 						serviceAreas: (List<ServiceArea>)LeadManagementHelper.Deserialize(
 							ActionParameters.GetString("ServiceAreas", "[]"), typeof(List<ServiceArea>)),
@@ -963,14 +957,14 @@ namespace LeadManagement.ajax
 					{
 						Status = status,
 						Message = message,
-						Data = new {user = userDetailDataObject}
+						Data = new { user = userDetailDataObject }
 					};
 					return actionResult;
 				}
 
 				case SetHelpVisibility:
 				{
-					var actionResult = new ProcessActionResult {Status = false};
+					var actionResult = new ProcessActionResult { Status = false };
 
 					var confluenceHelpEnabled = ActionParameters.GetBoolOrNull("confluenceHelpEnabled");
 					if (confluenceHelpEnabled == null)
@@ -981,7 +975,7 @@ namespace LeadManagement.ajax
 					{
 						actionResult.Message = "Error setting Help visibility";
 
-						actionResult.Status = await AccountBL.SetHelpVisibility((bool) confluenceHelpEnabled);
+						actionResult.Status = await AccountBL.SetHelpVisibility((bool)confluenceHelpEnabled);
 
 						if (actionResult.Status)
 						{
@@ -1000,16 +994,17 @@ namespace LeadManagement.ajax
 					var password = ActionParameters.GetString("password");
 					var passwordUpdated = await AccountBL.UpdatePasswordAsync(password);
 					if (passwordUpdated)
-					{						
+					{
 						DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
 						DynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload = true;
 					}
+
 					return new ProcessActionResult
 					{
 						Status = passwordUpdated,
 						Message = passwordUpdated ? "Success updating password" : "Error updating password"
 					};
-					}
+				}
 
 				#endregion
 
@@ -1190,12 +1185,12 @@ namespace LeadManagement.ajax
 					{
 						var renderData = new Dictionary<string, object>
 						{
-							{"User", currentUser.IdUser},
-							{"Email", currentUser.Email},
-							{"Name", ActionParameters.GetString("name")},
-							{"UserProvidedEmail", userProvidedEmail},
-							{"OfficeName", ActionParameters.GetString("officename")},
-							{"ssotype", ssoType}
+							{ "User", currentUser.IdUser },
+							{ "Email", currentUser.Email },
+							{ "Name", ActionParameters.GetString("name") },
+							{ "UserProvidedEmail", userProvidedEmail },
+							{ "OfficeName", ActionParameters.GetString("officename") },
+							{ "ssotype", ssoType }
 						};
 						var notificationData = LeadManagementHelper.Serialize(renderData);
 						var notificationSent = NotificationController.AddEmailNotification(4,
@@ -1360,7 +1355,7 @@ namespace LeadManagement.ajax
 
 				#endregion
 
-                #region Feedback
+				#region Feedback
 
 				case IsDisplayFeedbackModelByProduct:
 				{
@@ -1369,10 +1364,10 @@ namespace LeadManagement.ajax
 					var result = await UserBL.IsDisplayFeedbackModelByProductAsync(idProduct);
 
 					return new ProcessActionResult
-                    {
+					{
 						Status = true,
-                        Data = result
-                    };
+						Data = result
+					};
 				}
 
 				case SaveFeedback:
@@ -1391,60 +1386,9 @@ namespace LeadManagement.ajax
 					};
 				}
 
-                #endregion
+				#endregion
 
-                #region Broker Website Management Studio
-
-				case GetBrokerWebsiteDomainName:
-				{
-					var result = await BrokerBL.GetDomainNameAsync();
-
-					return new ProcessActionResult
-					{
-						Status = true,
-						Data = result
-					};
-				}
-
-				case SetBrokerWebsiteDomainName:
-				{
-					var domainName = ActionParameters.GetString("DomainName");
-					var sslCertificateFileName = ActionParameters.GetString("SSLCertificateFileName");
-					var sslCertificateFilePath = ActionParameters.GetString("SSLCertificateFilePath");
-
-					if(string.IsNullOrEmpty(domainName))
-					{
-						return new ProcessActionResult
-						{
-							Status = false,
-							Message = "Domain name is missing"
-						};
-					}
-
-					var response = await BrokerBL.SetDomainNameAsync(domainName,
-						sslCertificateFileName, sslCertificateFilePath);
-
-					return new ProcessActionResult
-					{
-						Status = true,
-						Data = response
-					};
-				}
-
-				case GetBrokerWebsiteDomainStatusCheck:
-				{
-					var result = await BrokerBL.GetBrokerWebsiteDomainStatusCheckAsync();
-
-					return new ProcessActionResult
-					{
-						Status = true,
-						Data = result
-					};
-				}
-
-                #endregion
-
-                default:
+				default:
 				{
 					throw new Exception($"Action implementation is missing for {action}.");
 				}

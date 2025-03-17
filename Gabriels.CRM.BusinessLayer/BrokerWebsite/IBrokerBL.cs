@@ -10,7 +10,14 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 
 		Task<BrokerDomain> GetDomainNameAsync();
 
-		Task<bool> SetDomainNameAsync(string domainName, string sslCertificateFileName, string sslCertificateFilePath);
+		Task<bool> SetDomainNameAsync(string domainName, bool isOwnDomain);
+
+		
+		Task<string> GetSslTicketStatusAsync();
+
+		Task<bool> GetSslIsAddedStatusAsync();
+
+		Task<bool> SetSslCertificateAsync(bool isSslAdded);
 
 
 		Task<IEnumerable<AdminUser>> GetAdminUsersAsync();

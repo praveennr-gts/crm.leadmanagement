@@ -19,8 +19,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 		Task<int> SaveFooterTextAsync(int idAppUser, string footerText);
 
 		Task<string> GetFooterTextAsync(int idAppUser);
-		
-		Task<int> GetSSLTicketStatusAsync(int idAppUser);
 
 		Task<IEnumerable<TemplateInfo>> GetHomePageTemplatesAsync(int idAppUser, int? idCategory);
 
