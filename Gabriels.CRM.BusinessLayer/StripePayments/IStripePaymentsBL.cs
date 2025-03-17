@@ -37,7 +37,7 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
         Task<IEnumerable<PaymentLog>> GetMultipleSubscriptionsForCancelByIdAsync(string subscriptionId, string idListing, bool isSingleInvoiceSubscription);
 
         Task<SubscriptionCreateResponse> CreateStripeSubscription(ApplicationUser currentUser, int? subscriptionPlanType, bool addCustomDomain, 
-            bool addSSLCertificate, string idListing, string paymentBehavior, string promocode, ProductType productType, string idAgent);
+            bool addSSLCertificate, string idListing, string paymentBehavior, string promoCode, ProductType productType, string idAgent);
 
         Task<Customer> CreateOrRetrieveStripeCustomer(ApplicationUser currentUser);
 
@@ -62,7 +62,7 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
         Task<SubscriptionCreateResponse> CreateBrokerWebsiteSubscription(ApplicationUser currentUser);
 
         Task<SubscriptionCreateResponse> CreatePropertyWebsiteSubscription(ApplicationUser currentUser, int? subscriptionPlanType,
-            bool addCustomDomain, bool addSSLCertificate, string idListing, string promocode);
+            bool addCustomDomain, bool addSSLCertificate, string idListing, string promoCode);
 
         Task<string> GetStripeCustomerPaymentMethod(ApplicationUser currentUser);
 
