@@ -41,5 +41,20 @@ UPDATE PropertyWebsiteRequest
 SET IdTemplate = 1010
 WHERE IdWebsite = 857
 	AND IdListing NOT LIKE '%sample%'
+GO
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM Configuration_PropertyWebsite
+		WHERE Idwebsite = 857
+		)
+BEGIN
+	INSERT INTO Configuration_PropertyWebsite (
+		IdWebsite
+		,MonthsToExpiration
+		)
+	SELECT 857
+		,12
+END	
 
 
