@@ -43,9 +43,9 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
 
         Task UpdateStripeCustomerDefaultPaymentMethod(ApplicationUser currentUser, string paymentMethod);        
 
-        Task<string> CheckAndGetPromocode(ApplicationUser currentUser, string promocode);
+        Task<string> CheckAndGetPromoCode(ApplicationUser currentUser, string promoCode);
 
-        Task<StripeList<PromotionCode>> GetPromoCodes(string promocode);
+        Task<StripeList<PromotionCode>> GetPromoCodes(string promoCode);
 
         Task<DateTime?> GetStripeSubscriptionEndDate(bool isSubscription, Session stripeSession);
 
