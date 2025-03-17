@@ -3,6 +3,7 @@
     public class DomainInfo
     {
         public string DomainName { get; set; }
+
         public bool SSLCertificate { get; set; }
     }
 }

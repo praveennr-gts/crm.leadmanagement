@@ -1,13 +1,13 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Base;
-using Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite.HomePage;
 using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
+using Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite.HomePage;
 using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using System;
-using System.Threading.Tasks;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 {
@@ -85,12 +85,6 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 
 		public async Task<string> GetFooterTextAsync(int idAppUser)
 			=> await QueryFirstOrDefaultAsync<string>("usp_CRM_BrokerWebsite_GetFooterText", new
-			{
-				IdAppUser = idAppUser
-			});
-			
-		public async Task<int> GetSSLTicketStatusAsync(int idAppUser)
-			=> await QueryFirstOrDefaultAsync<int>("usp_CRM_BrokerWebsite_GetSSLCertificateTicketStatus", new
 			{
 				IdAppUser = idAppUser
 			});
