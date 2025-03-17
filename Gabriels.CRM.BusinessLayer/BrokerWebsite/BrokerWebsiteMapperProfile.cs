@@ -91,7 +91,11 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 					SecondaryFont = src.SecondaryFont
 				}))
 				.ForMember(dst => dst.Updated,
-					map => map.MapFrom(src => src.DateUpdated));
+					map => map.MapFrom(src => src.DateUpdated))
+				.ForMember(dst => dst.Created,
+					map => map.MapFrom(src => src.DateCreated))
+				.ForMember(dst => dst.Activated,
+					map => map.MapFrom(src => src.DateActivated));
 
 			CreateMap<Template, TemplateInfo>()
 				.ForMember(dest => dest.PrimaryColor, opt => opt.MapFrom(src => src.Colors[0]))
