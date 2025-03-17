@@ -1451,8 +1451,7 @@ namespace LeadManagement.ajax
 			}
 		}
 
-		[SuppressMessage("Style", "IDE0037:Use inferred member name",
-			Justification = "<Pending>")]
+		[SuppressMessage("Style", "IDE0037:Use inferred member name", Justification = "<Pending>")]
 		object GetUserProfileDetail(ApplicationUser user = null)
 		{
 			user = user ?? AuthenticationManager.CurrentUser;

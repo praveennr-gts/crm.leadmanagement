@@ -18,24 +18,27 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 	{
 		private readonly IMD5Hasher _md5Hasher;
 		private readonly Entities.Account.ApplicationUser _user;
+		private readonly int _idAppUser;
 		private readonly IAccountBL _accountBL;
 		private readonly IBrokerDAL _brokerDAL;
+
 
 		public BrokerBL(IBrokerDAL brokerDAL, IApplicationUserProvider applicationUserProvider, 
 			IMD5Hasher md5Hasher, IAccountBL accountBL)
 		{
 			_md5Hasher = md5Hasher;
 			_user = applicationUserProvider.GetApplicationUser();
+			_idAppUser = _user.IdAppUser;
 			_accountBL = accountBL;
 			_brokerDAL = brokerDAL;
 		}
 
 
 		public async Task<bool> GetBrokerWebsiteDomainStatusCheckAsync()
-			=> await _brokerDAL.GetBrokerWebsiteDomainStatusCheckAsync(_user.IdAppUser);
+			=> await _brokerDAL.GetBrokerWebsiteDomainStatusCheckAsync(_idAppUser);
 
 		public async Task<BrokerDomain> GetDomainNameAsync()
-			=> Mapper.Map<BrokerDomain>(await _brokerDAL.GetDomainNameAsync(_user.IdAppUser));
+			=> Mapper.Map<BrokerDomain>(await _brokerDAL.GetDomainNameAsync(_idAppUser));
 
 		private static async Task<bool> CheckSslCertificate(string domain)
 		{
@@ -74,9 +77,9 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 
 		public async Task<bool> AddAdminUserAsync(string name, string email, string profileImageUrl, bool active)
 		{
-			var tempPwd = Guid.NewGuid().ToString("d").Substring(1, 7);
+			var tempPwd = GetHash(GenerateTemporaryPassword());
 			var adminUserInfo = await _brokerDAL.AddAdminUserAsync(_user.CurrentContext.IdAccountGroup,
-				_user.CurrentContext.IdAccount, name, email, profileImageUrl, active, _md5Hasher.GetHash(tempPwd));
+				_user.CurrentContext.IdAccount, name, email, profileImageUrl, active, tempPwd);
 			if (adminUserInfo == null || adminUserInfo.IdAppUserContext <= 0)
 			{
 				return false;
@@ -109,26 +112,26 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 
 
 		public async Task<bool> SaveBrokerWebsiteTrialPeriod()
-			=> await _brokerDAL.SaveBrokerWebsiteTrialPeriod(_user.IdAppUser) > 0;
+			=> await _brokerDAL.SaveBrokerWebsiteTrialPeriod(_idAppUser) > 0;
 
 		public async Task<TrialPeriod> GetBrokerWebsiteTrialPeriod()
-			=> Mapper.Map<TrialPeriod>(await _brokerDAL.GetBrokerWebsiteTrialPeriod(_user.IdAppUser));
+			=> Mapper.Map<TrialPeriod>(await _brokerDAL.GetBrokerWebsiteTrialPeriod(_idAppUser));
 
 
 		public async Task<bool> IsWebsiteLaunchedAsync()
-			=> await _brokerDAL.IsWebsiteLaunchedAsync(_user.IdAppUser);
+			=> await _brokerDAL.IsWebsiteLaunchedAsync(_idAppUser);
 
 		public async Task<bool> MarkWebsiteLaunchedAsync()
-			=> await _brokerDAL.MarkWebsiteLaunchedAsync(_user.IdAppUser) > 0;
+			=> await _brokerDAL.MarkWebsiteLaunchedAsync(_idAppUser) > 0;
 
 		public async Task<object> GetLaunchInfoAsync()
-			=> Mapper.Map<object>(await _brokerDAL.GetLaunchInfoAsync(_user.IdAppUser));
+			=> Mapper.Map<object>(await _brokerDAL.GetLaunchInfoAsync(_idAppUser));
 
 
 		public async Task<bool> UpdateProfileAsync(string name, string email, string password,
 			string profileRoundelImageUrl)
 			=> await _brokerDAL.UpdateProfileAsync(_user.CurrentContext.IdAppUser, name, email,
-				string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password), profileRoundelImageUrl) > 0;
+				string.IsNullOrEmpty(password) ? null : GetHash(password), profileRoundelImageUrl) > 0;
 
 
 		public async Task<bool> MlsApprovalNotificationAsync(string mlsName)
@@ -136,5 +139,10 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 
 		public async Task<IEnumerable<Website>> GetActiveBrokerWebsitesAsync(string searchTerm)
 			=> Mapper.Map<IEnumerable<Website>>(await _brokerDAL.GetActiveBrokerWebsitesAsync(searchTerm));
+
+
+		private static string GenerateTemporaryPassword() => Guid.NewGuid().ToString("d").Substring(1, 7);
+
+		private string GetHash(string initialValue) => _md5Hasher.GetHash(initialValue);
 	}
 }
