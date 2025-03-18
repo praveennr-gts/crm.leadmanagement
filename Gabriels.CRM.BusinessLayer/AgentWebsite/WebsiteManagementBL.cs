@@ -41,12 +41,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		public async Task<string> GetFooterTextAsync(int idAppUser)
 			=> await _websiteManagementDAL.GetFooterTextAsync(idAppUser);
 			
-		public async Task<string> GetSSLTicketStatusAsync(int idAppUser)
-		{
-			var Status = (SSLTicketStatus)await _websiteManagementDAL.GetSSLTicketStatusAsync(idAppUser);
-			return Status.GetEnumDescription();
-		}
-
 		public async Task<IEnumerable<Template>> GetHomePageTemplatesAsync(int idAppUser, int? idCategory)
 		{
 			var result = await _websiteManagementDAL.GetHomePageTemplatesAsync(idAppUser, idCategory);

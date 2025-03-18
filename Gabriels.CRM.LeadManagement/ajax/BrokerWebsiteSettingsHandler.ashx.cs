@@ -1,5 +1,7 @@
-﻿using Gabriels.CRM.BusinessLayer.BrokerWebsite;
+﻿using Gabriels.CRM.BusinessLayer.AgentWebsite;
+using Gabriels.CRM.BusinessLayer.BrokerWebsite;
 using Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite;
+using Gabriels.CRM.Common.Authorization;
 using LeadManagement.ajax;
 using System;
 using System.Threading.Tasks;
@@ -19,7 +21,23 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string GetGoogleMaps = "getGoogleMaps";
 		private const string SetGoogleMaps = "setGoogleMaps";
 
+		private const string GetDomainStatusCheck = "GetDomainStatusCheck";
+		private const string GetDomainName = "GetDomainName";
+		private const string SetDomainName = "SetDomainName";
+
+
+		private const string GetSSLCertificateTicketStatus = "GetSSLCertificateTicketStatus";
+		private const string GetSSLCertificateIsAddedStatus = "GetSSLCertificateIsAddedStatus";
+		private const string SetSSLCertificate = "SetSSLCertificate";
+
+
+		public IApplicationUserProvider ApplicationUserProvider { get; set; }
+
 		public IBrokerWebsiteSettingsBL BrokerWebsiteSettingsBL { get; set; }
+
+		public IWebsiteManagementBL WebsiteManagementBL { get; set; }
+
+		public IBrokerBL BrokerBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -118,6 +136,86 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Message = string.Empty
 					};
 				}
+
+				#region Broker's Website Design Studio - Settings - Domain Name tab
+
+				case GetDomainStatusCheck:
+				{
+					var result = await BrokerBL.GetBrokerWebsiteDomainStatusCheckAsync();
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = result
+					};
+				}
+
+				case GetDomainName:
+				{
+					var result = await BrokerBL.GetDomainNameAsync();
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = result
+					};
+				}
+
+				case SetDomainName:
+				{
+					var domainName = ActionParameters.GetString("DomainName");
+					var isOwnDomain = ActionParameters.GetBoolOrNull("IsOwnDomain") ?? true;
+					if (string.IsNullOrEmpty(domainName))
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Domain name is missing"
+						};
+					}
+
+					var response = await BrokerBL.SetDomainNameAsync(domainName, isOwnDomain);
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = response
+					};
+				}
+
+				case GetSSLCertificateTicketStatus:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							Status = await BrokerBL.GetSslTicketStatusAsync()
+						}
+					};
+				}
+
+				case GetSSLCertificateIsAddedStatus:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							SSLCertificateAdded = await BrokerBL.GetSslIsAddedStatusAsync()
+						}
+					};
+				}
+
+				case SetSSLCertificate:
+				{
+					var isSslAdded = ActionParameters.GetBoolOrNull("SSLCertificateAdded") ?? true;
+					var response = await BrokerBL.SetSslCertificateAsync(isSslAdded);
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = response
+					};
+				}
+
+				#endregion Broker's Website Design Studio - Settings - Domain Name tab
 
 				default:
 				{

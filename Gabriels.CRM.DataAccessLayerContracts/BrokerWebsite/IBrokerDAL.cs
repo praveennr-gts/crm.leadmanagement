@@ -6,12 +6,19 @@ namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
 {
 	public interface IBrokerDAL
 	{
+		Task<bool> GetBrokerWebsiteDomainStatusCheckAsync(int idAppUser); 
+		
 		Task<BrokerDomainInfo> GetDomainNameAsync(int idAppUser);
 
-		Task<int> SetDomainNameAsync(int idAppUser, string domainName, bool isSslEnabled,
-			string sslCertificateFileName, string sslCertificateFilePath);
+		Task<int> SetDomainNameAsync(int idAppUser, string domainName, bool isOwnDomain, bool isSslEnabled);
 
-		Task<bool> GetBrokerWebsiteDomainStatusCheckAsync(int idAppUser);
+
+		Task<int> GetSslTicketStatusAsync(int idAppUser);
+
+		Task<bool> GetSslIsAddedStatusAsync(int idAppUser);
+
+		Task<int> SetSslCertificateAsync(int idAppUser, bool isSslAdded);
+
 
 		Task<IEnumerable<AdminUserInfo>> GetAdminUsersAsync(int idAccountGroup, int idAccount);
 
@@ -23,6 +30,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
 
 		Task<int> DeleteAdminUserAsync(int idAccountGroup, int idAccount, int idAppUser);
 
+		
 		Task<int> SaveBrokerWebsiteTrialPeriod(int idAppUser);
 
 		Task<TrialPeriodInfo> GetBrokerWebsiteTrialPeriod(int idAppUser);
@@ -33,8 +41,10 @@ namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
 
 		Task<object> GetLaunchInfoAsync(int idAppUser);
 
+		
 		Task<int> UpdateProfileAsync(int idAppUser, string name, string email, string password,
 			string profileRoundelImageUrl);
+
 
 		Task<int> MlsApprovalNotificationAsync(int idAppUserContext, string mlsName);
 

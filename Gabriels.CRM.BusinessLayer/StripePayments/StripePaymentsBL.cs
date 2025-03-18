@@ -19,10 +19,12 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
     public class StripePaymentsBL : BaseBL, IStripePaymentsBL
     {
         private const string OrderSuccess = "OrderSuccess";
+
         private readonly IStripePaymentsDAL _stripePaymentsDAL;
         private readonly IAccountBL _accountBL;
         private readonly IDynamicDataProviderFactory _dynamicDataProviderFactory;
         private readonly IConfigurationBL _configurationBL;
+
         public StripePaymentsBL(IStripePaymentsDAL stripePaymentsDAL, IAccountBL accountBL, IDynamicDataProviderFactory dynamicDataProviderFactory, IConfigurationBL configurationBL)
         {
             _stripePaymentsDAL = stripePaymentsDAL;
@@ -56,12 +58,12 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             return Mapper.Map<IEnumerable<PaymentLog>>(result);
         }
 
-        public async Task<int> UpdatePaymentLogEntryAsync(string invoiceId,
-            string invoiceStatus, string subscriptionId, string paymentStatus, string paymentIntentStatus,
-            DateTime? subscriptionEndDate, string idAgent, string idListing)
-        { 
-            return await _stripePaymentsDAL.UpdatePaymentLogEntryAsync(invoiceId, invoiceStatus,
-                subscriptionId, paymentStatus, paymentIntentStatus, subscriptionEndDate, idAgent, idListing);
+        public async Task<int> UpdatePaymentLogEntryAsync(string invoiceId, string invoiceStatus, string subscriptionId,
+	        string paymentStatus, string paymentIntentStatus, DateTime? subscriptionEndDate, string idAgent,
+	        string idListing)
+        {
+	        return await _stripePaymentsDAL.UpdatePaymentLogEntryAsync(invoiceId, invoiceStatus, subscriptionId,
+		        paymentStatus, paymentIntentStatus, subscriptionEndDate, idAgent, idListing);
         }
 
         public async Task<int> UpdateSubscriptionEndDateAsync(string subscriptionId, string paymentStatus, DateTime subscriptionEndDate)
@@ -100,19 +102,18 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             return Mapper.Map<IEnumerable<PaymentLog>>(result);
         }
 
-        public async Task<SubscriptionCreateResponse> CreateStripeSubscription(ApplicationUser currentUser, int? subscriptionPlanType, 
-            bool addCustomDomain, bool addSSLCertificate, string idListing, string paymentBehavior, string promocode, ProductType productType, string idAgent)
+        public async Task<SubscriptionCreateResponse> CreateStripeSubscription(ApplicationUser currentUser, int? subscriptionPlanType, bool addCustomDomain, bool addSSLCertificate, string idListing, string paymentBehavior, string promoCode, ProductType productType, string idAgent)
         {
-            string promocodeId = null; 
-            if (!string.IsNullOrWhiteSpace(promocode))
+            string promoCodeId = null; 
+            if (!string.IsNullOrWhiteSpace(promoCode))
             {
-                promocodeId = await CheckAndGetPromocode(currentUser, promocode);
-                if(promocodeId == null)
+                promoCodeId = await CheckAndGetPromoCode(currentUser, promoCode);
+                if(promoCodeId == null)
                 {
                     return new SubscriptionCreateResponse
                     {
                         Status = false,
-                        Message = "Invalid promocode"
+                        Message = "Invalid promoCode"
                     };
                 }                
             }
@@ -129,8 +130,8 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             var prodMonPayType = isPropertyWebsite ? PaymentType.MonthlyPropertyWebsite : PaymentType.MonthlyAgentWebsite;
             var prodAnnPayType = isPropertyWebsite ? PaymentType.AnnualPropertyWebsite : PaymentType.AnnualAgentWebsite;
             var prodSubPayType = isBrokerAgentWebsite ? PaymentType.BrokerAgentWebsite : isBrokerWebsite ? PaymentType.MonthlyBrokerWebsite : isMonSub ? prodMonPayType : prodAnnPayType;
-            var prodBrokerWebsiteAgent = PaymentType.BrokerWebsiteAgent;
-            var prodBrokerWebsiteMLS = PaymentType.BrokerWebsiteMLS;
+            const PaymentType prodBrokerWebsiteAgent = PaymentType.BrokerWebsiteAgent;
+            const PaymentType prodBrokerWebsiteMLS = PaymentType.BrokerWebsiteMLS;
             //var prodBrokerAgentWebsite = PaymentType.BrokerAgentWebsite;
             //var prodBrokerTeamWebsite = PaymentType.BrokerTeamWebsite;
             var isEnableBrokerWebsite = _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableBrokerWebsite);
@@ -236,12 +237,14 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
                 /* Automatically save the payment method to the subscription when the first payment is successful. */
                 PaymentSettings = customer.InvoiceSettings.DefaultPaymentMethodId == null ? new SubscriptionPaymentSettingsOptions { SaveDefaultPaymentMethod = "on_subscription" } : null,
                 PaymentBehavior = paymentBehavior,
-                PromotionCode = promocodeId,
+                PromotionCode = promoCodeId,
                 BillingCycleAnchorConfig = isApplyProration ? new SubscriptionBillingCycleAnchorConfigOptions { DayOfMonth = 1} : null,
                 ProrationBehavior = isApplyProration ? "always_invoice" : "none",
             };
+
             subscriptionOptions.AddExpand("latest_invoice.payment_intent");
             subscriptionOptions.AddExpand("pending_setup_intent");
+
             var subscriptionService = new SubscriptionService();
             var subscription = await subscriptionService.CreateAsync(subscriptionOptions);
 
@@ -285,10 +288,10 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
 
             if (paymentBehavior == null && subscription.Status == "active")
             {
-                await UpdatePaymentLogEntryAsync(subscription.LatestInvoice?.PaymentIntent?.Invoice?.Id,
-                    subscription.LatestInvoice?.PaymentIntent?.Invoice?.Status, subscription.Id, "paid",
-                    subscription.LatestInvoice?.PaymentIntent?.PaymentMethodTypes?.FirstOrDefault(),
-                    subscription.CurrentPeriodEnd, idAgent, idListing);
+	            await UpdatePaymentLogEntryAsync(subscription.LatestInvoice?.PaymentIntent?.Invoice?.Id,
+		            subscription.LatestInvoice?.PaymentIntent?.Invoice?.Status, subscription.Id, "paid",
+		            subscription.LatestInvoice?.PaymentIntent?.PaymentMethodTypes?.FirstOrDefault(),
+		            subscription.CurrentPeriodEnd, idAgent, idListing);
             }
 
             return new SubscriptionCreateResponse
@@ -345,48 +348,49 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             //currentUser = AuthenticationManager.CurrentUser;
         }
 
-        public async Task<string> CheckAndGetPromocode(ApplicationUser currentUser, string promocode)
+        public async Task<string> CheckAndGetPromoCode(ApplicationUser currentUser, string promoCode)
         {
-            var stripecustomer = new Customer();
+	        var stripeCustomer = new Customer();
 
-            // Get promocode
-            var promotionCodes = await GetPromoCodes(promocode);
-            bool isValidPromocode = promotionCodes != null && promotionCodes.Any();
+	        // Get promoCode
+	        var promotionCodes = await GetPromoCodes(promoCode);
 
-            if (isValidPromocode) // To check promocode and Coupon is Active.
-            {
-                isValidPromocode = promotionCodes.Where(p => p.Active == true && p.Coupon.Valid == true).Any();
-            }
+	        var isValidPromoCode = promotionCodes != null && promotionCodes.Any();
 
-            if (isValidPromocode) // To check promocode is eligible for a customer.
-            {
-                stripecustomer = await CreateOrRetrieveStripeCustomer(currentUser);
-                isValidPromocode = promotionCodes.Where(p => p.CustomerId == null
-                || p.CustomerId == stripecustomer.Id).Any();
-            }
+	        if (isValidPromoCode) // To check promoCode and Coupon is Active.
+	        {
+		        isValidPromoCode = promotionCodes.Any(p => p.Active && p.Coupon.Valid);
+	        }
 
-            if (isValidPromocode) // To check promocode is eligible for customer's first time transaction.
-            {
-                var paymentIntentListOptions = new PaymentIntentListOptions { Customer = stripecustomer.Id, Limit = 1 };
-                var paymentIntentService = new PaymentIntentService();
-                StripeList<PaymentIntent> paymentIntents = paymentIntentService.List(paymentIntentListOptions);
-                isValidPromocode = promotionCodes.Where(p => p.Restrictions.FirstTimeTransaction == false
-                || !paymentIntents.Any()).Any();
-            }
-            return isValidPromocode ? promotionCodes.FirstOrDefault().Id : null;
+	        if (isValidPromoCode) // To check promoCode is eligible for a customer.
+	        {
+		        stripeCustomer = await CreateOrRetrieveStripeCustomer(currentUser);
+		        isValidPromoCode = promotionCodes.Any(p => p.CustomerId == null || p.CustomerId == stripeCustomer.Id);
+	        }
 
+	        if (isValidPromoCode) // To check promoCode is eligible for customer's first time transaction.
+	        {
+		        var paymentIntentListOptions = new PaymentIntentListOptions { Customer = stripeCustomer.Id, Limit = 1 };
+		        var paymentIntentService = new PaymentIntentService();
+		        var paymentIntents = await paymentIntentService.ListAsync(paymentIntentListOptions);
+		        isValidPromoCode = promotionCodes.Any(p => p.Restrictions.FirstTimeTransaction == false || !paymentIntents.Any());
+	        }
+
+	        return isValidPromoCode ? promotionCodes.FirstOrDefault()?.Id : null;
         }
 
-        public async Task<StripeList<PromotionCode>> GetPromoCodes(string promocode)
+        public async Task<StripeList<PromotionCode>> GetPromoCodes(string promoCode)
         {
-            if (string.IsNullOrWhiteSpace(promocode))
-            {
-                return null;
-            }
-            var options = new PromotionCodeListOptions { Code = promocode, Limit = 1 };
-            var service = new PromotionCodeService();
-            StripeList<PromotionCode> promoCodes = await service.ListAsync(options);
-            return promoCodes;
+	        if (string.IsNullOrWhiteSpace(promoCode))
+	        {
+		        return null;
+	        }
+
+	        var options = new PromotionCodeListOptions { Code = promoCode, Limit = 1 };
+	        var service = new PromotionCodeService();
+	        var promoCodes = await service.ListAsync(options);
+
+	        return promoCodes;
         }
 
         public async Task<DateTime?> GetStripeSubscriptionEndDate(bool isSubscription, Session stripeSession)
@@ -416,87 +420,104 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
 
             switch (idPaymentType)
             {
-                case (int)PaymentType.FullVelocity:
-                    return "<html><body><h1>Thank you for purchasing Velocity CRM!</h1></body></html>";
-                case (int)PaymentType.AgentWebsiteCustomDomain:
-                case (int)PaymentType.PropertyWebsiteCustomDomain:
-                    return "<html><body><h1>Thank you for purchasing Custom Domain!</h1></body></html>";
-                case (int)PaymentType.PropertyWebsiteSSLCertificate:
-                case (int)PaymentType.AgentWebsiteSSLCertificate:
-                    return "<html><body><h1>Thank you for purchasing SSL Certificate!</h1></body></html>";
-                default:
-                    return "<html><body><h1>Thank you for purchasing Agent Website!</h1></body></html>";
+	            case (int)PaymentType.FullVelocity:
+	            {
+		            return "<html><body><h1>Thank you for purchasing Velocity CRM!</h1></body></html>";
+	            }
+
+	            case (int)PaymentType.AgentWebsiteCustomDomain:
+	            case (int)PaymentType.PropertyWebsiteCustomDomain:
+	            {
+		            return "<html><body><h1>Thank you for purchasing Custom Domain!</h1></body></html>";
+	            }
+
+	            case (int)PaymentType.PropertyWebsiteSSLCertificate:
+	            case (int)PaymentType.AgentWebsiteSSLCertificate:
+	            {
+		            return "<html><body><h1>Thank you for purchasing SSL Certificate!</h1></body></html>";
+	            }
+
+	            default:
+	            {
+		            return "<html><body><h1>Thank you for purchasing Agent Website!</h1></body></html>";
+	            }
             }
         }
 
         public async Task HandleStripeSubscriptionCanceled(Subscription stripeSubscription)
         {
-            await MarkUncollectibleSubscriptionAsync(stripeSubscription.Id,
-                stripeSubscription.CurrentPeriodEnd);
+            await MarkUncollectibleSubscriptionAsync(stripeSubscription.Id, stripeSubscription.CurrentPeriodEnd);
         }
 
         public async Task<SubscriptionCreateResponse> ActivateAgentWebsiteSubscription(ApplicationUser currentUser, string idAgent)
         {
-            var SingleInvoiceSubscriptionId = await GetSingleInvoiceSubscriptionIdAsync(currentUser.IdAppUser);
-            if (string.IsNullOrWhiteSpace(SingleInvoiceSubscriptionId))
+            var singleInvoiceSubscriptionId = await GetSingleInvoiceSubscriptionIdAsync(currentUser.IdAppUser);
+            if (string.IsNullOrWhiteSpace(singleInvoiceSubscriptionId))
             {
                 return await CreateStripeSubscription(currentUser, (int)SubscriptionPlanType.Monthly,
                             false, false, null, "default_incomplete", null, ProductType.BrokerAgentWebsite, idAgent);
             }
-            else
+
+            var subscriptionService = new SubscriptionService();
+            var subscription = await subscriptionService.GetAsync(singleInvoiceSubscriptionId);
+            var displayItems = new Dictionary<string, long>();
+            long total = 0;
+            var brokerAgentWebsitePayment = await GetConfigurationPaymentTypeAsync(PaymentType.BrokerAgentWebsite);
+
+            if (!await CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.BrokerAgentWebsite, currentUser.IdAppUser, null, idAgent))
             {
-                var subscriptionService = new SubscriptionService();
-                var subscription = await subscriptionService.GetAsync(SingleInvoiceSubscriptionId);
-                var displayItems = new Dictionary<string, long>();
-                long total = 0;
-                var brokerAgentWebsitePayment = await GetConfigurationPaymentTypeAsync(PaymentType.BrokerAgentWebsite);
-                if (!await CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.BrokerAgentWebsite, currentUser.IdAppUser, null, idAgent))
-                {
-                    displayItems.Add(brokerAgentWebsitePayment.DisplayName, brokerAgentWebsitePayment.Cost);
-                    total += brokerAgentWebsitePayment.Cost;
-                }
-                return new SubscriptionCreateResponse
-                {
-                    Subscription = subscription,
-                    DisplayItems = displayItems,
-                    Total = total,
-                    PaymentMethod = subscription.DefaultPaymentMethodId,
-                    Status = true,
-                    IsSingleInvoiceSubscription = true
-                };
+	            displayItems.Add(brokerAgentWebsitePayment.DisplayName, brokerAgentWebsitePayment.Cost);
+	            total += brokerAgentWebsitePayment.Cost;
             }
+
+            return new SubscriptionCreateResponse
+            {
+	            Subscription = subscription,
+	            DisplayItems = displayItems,
+	            Total = total,
+	            PaymentMethod = subscription.DefaultPaymentMethodId,
+	            Status = true,
+	            IsSingleInvoiceSubscription = true
+            };
         }
 
         public async Task<bool> DeactivateAgentWebsiteSubscription(ApplicationUser currentUser, string idAgent)
         {
-            var SingleInvoiceSubscriptionId = await GetSingleInvoiceSubscriptionIdAsync(currentUser.IdAppUser);
-            var paymentLogs = await GetSubscriptionByIdAsync(SingleInvoiceSubscriptionId);
-            var paymentLog = paymentLogs.Where(x => x.SubscriptionId == SingleInvoiceSubscriptionId
-                                && x.IdAgent == idAgent
-                                && x.PaymentStatus == "paid").FirstOrDefault();
-            if (paymentLog != null)
-            {
-                var subscriptionService = new SubscriptionService();
-                var subscription = await subscriptionService.GetAsync(SingleInvoiceSubscriptionId);
-                var brokerAgentWebsitePayment = await GetConfigurationPaymentTypeAsync(PaymentType.BrokerAgentWebsite);
-                var subscriptionItems = new List<SubscriptionItemOptions>();
-                var options = new SubscriptionUpdateOptions();
-                if (subscription.Items.Any(x => x.Price.Id == brokerAgentWebsitePayment.StripePriceId))
-                {
-                    var subscriptionItem = subscription.Items.Where(x => x.Price.Id == brokerAgentWebsitePayment.StripePriceId).FirstOrDefault();
-                    subscriptionItems.Add(new SubscriptionItemOptions { Id = subscriptionItem.Id, Quantity = subscriptionItem.Quantity - 1 });
-                    options.Items = subscriptionItems;
-                    options.ProrationBehavior = "none";
-                    var service = new SubscriptionService();
-                    await service.UpdateAsync(subscription.Id, options);
-                    await UpdatePaymentLogEntryAsync(subscription.LatestInvoice?.PaymentIntent?.Invoice?.Id,
-                        subscription.LatestInvoice?.PaymentIntent?.Invoice?.Status, subscription.Id, "canceled",
-                        subscription.LatestInvoice?.PaymentIntent?.PaymentMethodTypes?.FirstOrDefault(),
-                        DateTime.Now, idAgent, null);
-                    return true;
-                }
-            }
-            return false;
+	        var singleInvoiceSubscriptionId = await GetSingleInvoiceSubscriptionIdAsync(currentUser.IdAppUser);
+	        var paymentLogs = await GetSubscriptionByIdAsync(singleInvoiceSubscriptionId);
+
+	        var paymentLog = paymentLogs.FirstOrDefault(x => x.SubscriptionId == singleInvoiceSubscriptionId && x.IdAgent == idAgent && x.PaymentStatus == "paid");
+
+	        if (paymentLog != null)
+	        {
+		        var subscriptionService = new SubscriptionService();
+		        var subscription = await subscriptionService.GetAsync(singleInvoiceSubscriptionId);
+		        var brokerAgentWebsitePayment = await GetConfigurationPaymentTypeAsync(PaymentType.BrokerAgentWebsite);
+		        var subscriptionItems = new List<SubscriptionItemOptions>();
+		        var options = new SubscriptionUpdateOptions();
+
+		        if (subscription.Items.Any(x => x.Price.Id == brokerAgentWebsitePayment.StripePriceId))
+		        {
+			        var subscriptionItem = subscription.Items.FirstOrDefault(x => x.Price.Id == brokerAgentWebsitePayment.StripePriceId);
+			        if (subscriptionItem != null)
+			        {
+				        subscriptionItems.Add(new SubscriptionItemOptions { Id = subscriptionItem.Id, Quantity = subscriptionItem.Quantity - 1 });
+			        }
+
+			        options.Items = subscriptionItems;
+			        options.ProrationBehavior = "none";
+			        var service = new SubscriptionService();
+			        await service.UpdateAsync(subscription.Id, options);
+			        await UpdatePaymentLogEntryAsync(subscription.LatestInvoice?.PaymentIntent?.Invoice?.Id,
+				        subscription.LatestInvoice?.PaymentIntent?.Invoice?.Status, subscription.Id, "canceled",
+				        subscription.LatestInvoice?.PaymentIntent?.PaymentMethodTypes?.FirstOrDefault(),
+				        DateTime.Now, idAgent, null);
+
+			        return true;
+		        }
+	        }
+
+	        return false;
         }
 
         public async Task<string> GetSingleInvoiceSubscriptionIdAsync(int idAppUser)
@@ -506,94 +527,95 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
 
         public async Task<SubscriptionCreateResponse> CreateBrokerWebsiteSubscription(ApplicationUser currentUser)
         {
-            var SingleInvoiceSubscriptionId = await GetSingleInvoiceSubscriptionIdAsync(currentUser.IdAppUser);
-            if (string.IsNullOrWhiteSpace(SingleInvoiceSubscriptionId))
-            {
-                return await CreateStripeSubscription(currentUser, (int)SubscriptionPlanType.Monthly,
-                            false, false, null, "default_incomplete", null, ProductType.BrokerWebsite, null);
-            }
-            else
-            {
-                var subscriptionService = new SubscriptionService();
-                var subscription = await subscriptionService.GetAsync(SingleInvoiceSubscriptionId);
-                var displayItems = new Dictionary<string, long>();
-                long total = 0;
-                var monthlyBrokerWebsitePayment = await GetConfigurationPaymentTypeAsync(PaymentType.MonthlyBrokerWebsite);
-                if (!await CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.MonthlyBrokerWebsite, currentUser.IdAppUser, null, null))
-                {
-                    displayItems.Add(monthlyBrokerWebsitePayment.DisplayName, monthlyBrokerWebsitePayment.Cost);
-                    total += monthlyBrokerWebsitePayment.Cost;
-                }
-                return new SubscriptionCreateResponse
-                {
-                    Subscription = subscription,
-                    DisplayItems = displayItems,
-                    Total = total,
-                    PaymentMethod = subscription.DefaultPaymentMethodId,
-                    Status = true,
-                    IsSingleInvoiceSubscription = true
-                };
-            }
+	        var singleInvoiceSubscriptionId = await GetSingleInvoiceSubscriptionIdAsync(currentUser.IdAppUser);
+
+	        if (string.IsNullOrWhiteSpace(singleInvoiceSubscriptionId))
+	        {
+		        return await CreateStripeSubscription(currentUser, (int)SubscriptionPlanType.Monthly,
+			        false, false, null, "default_incomplete", null, ProductType.BrokerWebsite, null);
+	        }
+
+	        var subscriptionService = new SubscriptionService();
+	        var subscription = await subscriptionService.GetAsync(singleInvoiceSubscriptionId);
+	        var displayItems = new Dictionary<string, long>();
+	        long total = 0;
+	        var monthlyBrokerWebsitePayment = await GetConfigurationPaymentTypeAsync(PaymentType.MonthlyBrokerWebsite);
+
+	        if (!await CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.MonthlyBrokerWebsite, currentUser.IdAppUser, null, null))
+	        {
+		        displayItems.Add(monthlyBrokerWebsitePayment.DisplayName, monthlyBrokerWebsitePayment.Cost);
+		        total += monthlyBrokerWebsitePayment.Cost;
+	        }
+
+	        return new SubscriptionCreateResponse
+	        {
+		        Subscription = subscription,
+		        DisplayItems = displayItems,
+		        Total = total,
+		        PaymentMethod = subscription.DefaultPaymentMethodId,
+		        Status = true,
+		        IsSingleInvoiceSubscription = true
+	        };
         }
 
         public async Task<SubscriptionCreateResponse> CreatePropertyWebsiteSubscription(ApplicationUser currentUser, int? subscriptionPlanType,
-            bool addCustomDomain, bool addSSLCertificate, string idListing, string promocode)
+	        bool addCustomDomain, bool addSSLCertificate, string idListing, string promoCode)
         {
-            var SingleInvoiceSubscriptionId = await GetSingleInvoiceSubscriptionIdAsync(currentUser.IdAppUser);
-            if (string.IsNullOrWhiteSpace(SingleInvoiceSubscriptionId) || subscriptionPlanType == (int)SubscriptionPlanType.Annual)
-            {
-                return await CreateStripeSubscription(currentUser, subscriptionPlanType, addCustomDomain, addSSLCertificate,
-                    idListing, "default_incomplete", promocode, ProductType.PropertyWebsite, null);
-            }
-            else
-            {
-                var subscriptionService = new SubscriptionService();
-                var subscription = await subscriptionService.GetAsync(SingleInvoiceSubscriptionId);
-                var displayItems = new Dictionary<string, long>();
-                long total = 0;                
-                if (!await CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.MonthlyPropertyWebsite, currentUser.IdAppUser, idListing, null))
-                {
-                    var monthlyPropertyWebsitePayment = await GetConfigurationPaymentTypeAsync(PaymentType.MonthlyPropertyWebsite);
-                    displayItems.Add(monthlyPropertyWebsitePayment.DisplayName, monthlyPropertyWebsitePayment.Cost);
-                    total += monthlyPropertyWebsitePayment.Cost;
-                }
+	        var singleInvoiceSubscriptionId = await GetSingleInvoiceSubscriptionIdAsync(currentUser.IdAppUser);
+	        if (string.IsNullOrWhiteSpace(singleInvoiceSubscriptionId) || subscriptionPlanType == (int)SubscriptionPlanType.Annual)
+	        {
+		        return await CreateStripeSubscription(currentUser, subscriptionPlanType, addCustomDomain, addSSLCertificate, idListing, "default_incomplete", promoCode, ProductType.PropertyWebsite, null);
+	        }
 
-                if (addCustomDomain && !await CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.PropertyWebsiteCustomDomain, currentUser.IdAppUser, idListing, null))
-                {
-                    var customDomainPayment = await GetConfigurationPaymentTypeAsync(PaymentType.PropertyWebsiteCustomDomain);
-                    displayItems.Add(customDomainPayment.DisplayName, customDomainPayment.Cost);
-                    total += customDomainPayment.Cost;
-                }
+	        var subscriptionService = new SubscriptionService();
+	        var subscription = await subscriptionService.GetAsync(singleInvoiceSubscriptionId);
+	        var displayItems = new Dictionary<string, long>();
+	        long total = 0;
 
-                if (addSSLCertificate && !await CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.PropertyWebsiteSSLCertificate, currentUser.IdAppUser, idListing, null))
-                {
-                    var sslPayment = await GetConfigurationPaymentTypeAsync(PaymentType.PropertyWebsiteSSLCertificate);
-                    displayItems.Add(sslPayment.DisplayName, sslPayment.Cost);
-                    total += sslPayment.Cost;
-                }
+	        if (!await CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.MonthlyPropertyWebsite, currentUser.IdAppUser, idListing, null))
+	        {
+		        var monthlyPropertyWebsitePayment = await GetConfigurationPaymentTypeAsync(PaymentType.MonthlyPropertyWebsite);
+		        displayItems.Add(monthlyPropertyWebsitePayment.DisplayName, monthlyPropertyWebsitePayment.Cost);
+		        total += monthlyPropertyWebsitePayment.Cost;
+	        }
 
-                return new SubscriptionCreateResponse
-                {
-                    Subscription = subscription,
-                    DisplayItems = displayItems,
-                    Total = total,
-                    PaymentMethod = subscription.DefaultPaymentMethodId,
-                    Status = true,
-                    IsSingleInvoiceSubscription = true
-                };
-            }
+	        if (addCustomDomain && !await CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.PropertyWebsiteCustomDomain, currentUser.IdAppUser, idListing, null))
+	        {
+		        var customDomainPayment = await GetConfigurationPaymentTypeAsync(PaymentType.PropertyWebsiteCustomDomain);
+		        displayItems.Add(customDomainPayment.DisplayName, customDomainPayment.Cost);
+		        total += customDomainPayment.Cost;
+	        }
+
+	        if (addSSLCertificate && !await CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.PropertyWebsiteSSLCertificate, currentUser.IdAppUser, idListing, null))
+	        {
+		        var sslPayment = await GetConfigurationPaymentTypeAsync(PaymentType.PropertyWebsiteSSLCertificate);
+		        displayItems.Add(sslPayment.DisplayName, sslPayment.Cost);
+		        total += sslPayment.Cost;
+	        }
+
+	        return new SubscriptionCreateResponse
+	        {
+		        Subscription = subscription,
+		        DisplayItems = displayItems,
+		        Total = total,
+		        PaymentMethod = subscription.DefaultPaymentMethodId,
+		        Status = true,
+		        IsSingleInvoiceSubscription = true
+	        };
         }
 
         public async Task<string> GetStripeCustomerPaymentMethod(ApplicationUser currentUser)
         {
-            // if customer exists in Stripe, for current user, retrieve it
-            if (!string.IsNullOrWhiteSpace(currentUser.StripeCustomerId))
+            if (string.IsNullOrWhiteSpace(currentUser.StripeCustomerId))
             {
-                var customerService = new CustomerService();
-                var customer = await customerService.GetAsync(currentUser.StripeCustomerId);
-                return customer.InvoiceSettings.DefaultPaymentMethodId;
+	            return null;
             }
-            return null;
+
+            // if customer exists in Stripe, for current user, retrieve it
+			var customerService = new CustomerService();
+            var customer = await customerService.GetAsync(currentUser.StripeCustomerId);
+
+            return customer.InvoiceSettings.DefaultPaymentMethodId;
         }
 
         public async Task<IEnumerable<ProductSubscription>> GetAllActiveSubscriptionsAsync(int idAppUser)
@@ -609,12 +631,22 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
                 var customerService = new CustomerService();
                 customer = await customerService.GetAsync(currentUser.StripeCustomerId);
             }
+
             if (string.IsNullOrWhiteSpace(customer.InvoiceSettings?.DefaultPaymentMethodId))
             {
                 return null;
             }
-            var pmService = new PaymentMethodService();
+
+			// TODO: Do we need to modify below?
+			// Explanation: the current implementation retrieves a StripeAccount's Payment Method, correct?
+			// To retrieve a payment method attached to a customer, we should use the following: https://docs.stripe.com/api/payment_methods/customer?lang=dotnet
+			var pmService = new PaymentMethodService();
             return pmService.Get(customer.InvoiceSettings.DefaultPaymentMethodId);
+        }
+
+        public async Task<bool> CancelPropertyWebsiteWithoutStripeAsync(string idListing)
+        {
+            return await _stripePaymentsDAL.CancelPropertyWebsiteWithoutStripeAsync(idListing) > 0;
         }
     }
 }

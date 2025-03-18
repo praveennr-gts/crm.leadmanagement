@@ -14,6 +14,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite.HomePage
         public bool? IsCurrentTemplate { get; set; }
         public string Sections { get; set; }
         public int? Updated { get; set; }
+        public int? Created { get; set; }
+        public int? Activated { get; set; }
         public string PreviewImage { get; set; }
     }
 }

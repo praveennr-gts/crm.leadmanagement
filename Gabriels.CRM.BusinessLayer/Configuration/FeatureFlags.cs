@@ -39,5 +39,7 @@
 		public const string DeleteSpamContact = "deleteSpamContact";
 
         public const string EnableBrokerWebsite = "enableBrokerWebsite";
+
+        public const string EnablePropertyWebsiteWithoutStripe = "enablePropertyWebsiteWithoutStripe";
     }
 }

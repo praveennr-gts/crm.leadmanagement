@@ -16,28 +16,48 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 		{
 		}
 
-		public async Task<BrokerDomainInfo> GetDomainNameAsync(int idAppUser)
-			=> await QueryFirstOrDefaultAsync<BrokerDomainInfo>("usp_CRM_BrokerWebsite_GetDomain", new
-			{
-				IdAppUser = idAppUser
-			});
-
-		public async Task<int> SetDomainNameAsync(int idAppUser, string domainName, bool isSslEnabled,
-			string sslCertificateFileName, string sslCertificateFilePath)
-			=> await ExecuteAsync("usp_CRM_BrokerWebsite_SaveDomain", new
-			{
-				IdAppUser = idAppUser,
-				DomainName = domainName,
-				IsSslEnabled = isSslEnabled,
-				SSLCertificateFileName = sslCertificateFileName,
-				SSLCertificateFilePath = sslCertificateFilePath
-			});
 
 		public async Task<bool> GetBrokerWebsiteDomainStatusCheckAsync(int idAppUser)
 			=> await QueryFirstOrDefaultAsync<bool>("usp_CRM_BrokerWebsite_GetDomainStatusCheck", new
 			{
 				IdAppUser = idAppUser
 			});
+
+		public async Task<BrokerDomainInfo> GetDomainNameAsync(int idAppUser)
+			=> await QueryFirstOrDefaultAsync<BrokerDomainInfo>("usp_CRM_BrokerWebsite_GetDomain", new
+			{
+				IdAppUser = idAppUser
+			});
+
+		public async Task<int> SetDomainNameAsync(int idAppUser, string domainName, bool isOwnDomain, bool isSslEnabled)
+			=> await ExecuteAsync("usp_CRM_BrokerWebsite_SaveDomain", new
+			{
+				IdAppUser = idAppUser,
+				DomainName = domainName,
+				IsOwnDomain = isOwnDomain,
+				IsSslEnabled = isSslEnabled
+			});
+
+
+		public async Task<int> GetSslTicketStatusAsync(int idAppUser)
+			=> await QueryFirstOrDefaultAsync<int>("usp_CRM_BrokerWebsite_GetSSLCertificateTicketStatus", new
+			{
+				IdAppUser = idAppUser
+			});
+		
+		public async Task<bool> GetSslIsAddedStatusAsync(int idAppUser)
+			=> await QueryFirstOrDefaultAsync<bool>("usp_CRM_BrokerWebsite_GetSSLCertificateIsAdded", new
+			{
+				IdAppUser = idAppUser
+			});
+		
+		public async Task<int> SetSslCertificateAsync(int idAppUser, bool isSslAdded)
+			=> await ExecuteAsync("usp_CRM_BrokerWebsite_SaveSSLCertificate", new
+			{
+				IdAppUser = idAppUser,
+				IsSslAdded = isSslAdded
+			});
+
 
 		public async Task<IEnumerable<AdminUserInfo>> GetAdminUsersAsync(int idAccountGroup, int idAccount)
 			=> await QueryAsync<AdminUserInfo>("usp_CRM_BrokerWebsite_GetAdminUser", new
@@ -80,6 +100,7 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 				IdAppUser = idAppUser
 			});
 
+
 		public async Task<int> SaveBrokerWebsiteTrialPeriod(int idAppUser)
 			=> await ExecuteAsync("usp_CRM_BrokerWebsite_SaveTrialPeriodByIdAppUser", new
 			{
@@ -110,6 +131,7 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 				IdAppUser = idAppUser
 			});
 
+
 		public async Task<int> UpdateProfileAsync(int idAppUser, string name, string email, string password,
 			string profileRoundelImageUrl) => await ExecuteAsync("usp_CRM_BrokerWebsite_UpdateProfile", new
 		{
@@ -119,6 +141,7 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 			Password = password,
 			ProfileRoundelImageUrl = profileRoundelImageUrl
 		});
+
 
 		public async Task<int> MlsApprovalNotificationAsync(int idAppUserContext, string mlsName)
 			=> await ExecuteAsync("usp_CRM_ProcessVelocityMLSApprovalNotification", new

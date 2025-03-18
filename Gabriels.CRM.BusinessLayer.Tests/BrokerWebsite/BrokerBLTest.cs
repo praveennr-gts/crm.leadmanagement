@@ -14,190 +14,189 @@ using System.Threading.Tasks;
 namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
 {
 	[TestFixture]
-    public class BrokerBLTest
-    {
+	public class BrokerBLTest
+	{
+		public BrokerBL brokerBL;
+		public Mock<IBrokerDAL> brokerDAL;
+		public Mock<IApplicationUserProvider> applicationUserProvider;
+		public Mock<ApplicationUser> appUser;
+		public Mock<Context> context;
+		public Mock<IMD5Hasher> md5Hasher;
+		public Mock<IAccountBL> accountBL;
 
-        public BrokerBL brokerBL;
-        public Mock<IBrokerDAL> brokerDAL;
-        public Mock<IApplicationUserProvider> applicationUserProvider;
-        public Mock<ApplicationUser> appUser;
-        public Mock<Context> context;
-        public Mock<IMD5Hasher> md5Hasher;
-        public Mock<IAccountBL> accountBL;
+		[SetUp]
+		public void Setup()
+		{
+			brokerDAL = new Mock<IBrokerDAL>();
+			applicationUserProvider = new Mock<IApplicationUserProvider>();
+			appUser = new Mock<ApplicationUser>();
+			context = new Mock<Context>();
+			md5Hasher = new Mock<IMD5Hasher>();
+			accountBL = new Mock<IAccountBL>();
 
-        [SetUp]
-        public void Setup()
-        {
-            brokerDAL = new Mock<IBrokerDAL>();
-            applicationUserProvider = new Mock<IApplicationUserProvider>();
-            appUser = new Mock<ApplicationUser>();
-            context = new Mock<Context>();
-            md5Hasher = new Mock<IMD5Hasher>();
-            accountBL = new Mock<IAccountBL>();
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
+			brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
+		}
 
-            applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
-            appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
-            brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
-        }
-
-        [Test]
-        public async Task Test_GetDomainNameAsync()
-        {
-            //Arrange
-            brokerDAL.Setup(dal => dal.GetDomainNameAsync(It.IsAny<int>()))
-                .Returns(Task.FromResult<BrokerDomainInfo>(new BrokerDomainInfo()));
+		[Test]
+		public async Task Test_GetDomainNameAsync()
+		{
+			//Arrange
+			brokerDAL.Setup(dal => dal.GetDomainNameAsync(It.IsAny<int>()))
+				.Returns(Task.FromResult<BrokerDomainInfo>(new BrokerDomainInfo()));
 
             var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
 
-            //Act
-            var result = await brokerBL.GetDomainNameAsync();
+			//Act
+			var result = await brokerBL.GetDomainNameAsync();
 
-            //Assert
-            Assert.IsNotNull(result);
-        }
+			//Assert
+			Assert.IsNotNull(result);
+		}
 
-        [Test]
-        public async Task Test_SetDomainNameAsync()
-        {
-            //Arrange
-            brokerDAL.Setup(dal => dal.SetDomainNameAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>(), It.IsAny<string>()))
+		[Test]
+		public async Task Test_SetDomainNameAsync()
+		{
+			//Arrange
+            brokerDAL.Setup(dal => dal.SetDomainNameAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>()))
                 .Returns(Task.FromResult<int>(1));
 
             var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
 
-            //Act
-            var result = await brokerBL.SetDomainNameAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
+			//Act
+			var result = await brokerBL.SetDomainNameAsync(It.IsAny<string>(), It.IsAny<bool>());
 
-            //Assert
-            Assert.IsTrue(result);
-        }
+			//Assert
+			Assert.IsTrue(result);
+		}
 
-        [Test]
-        public async Task Test_GetBrokerWebsiteDomainStatusCheckAsync()
-        {
-            //Arrange
-            brokerDAL.Setup(dal => dal.GetBrokerWebsiteDomainStatusCheckAsync(It.IsAny<int>()))
-                .Returns(Task.FromResult<bool>(true));
-
-            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
-
-            //Act
-            var result = await brokerBL.GetBrokerWebsiteDomainStatusCheckAsync();
-
-            //Assert
-            Assert.IsTrue(result);
-        }
-
-        [Test]
-        public async Task Test_GetAdminUsersAsync()
-        {
-            //Arrange
-            brokerDAL.Setup(dal => dal.GetAdminUsersAsync(It.IsAny<int>(), It.IsAny<int>()))
-                .Returns(Task.FromResult<IEnumerable<AdminUserInfo>>(new List<AdminUserInfo>()));
+		[Test]
+		public async Task Test_GetBrokerWebsiteDomainStatusCheckAsync()
+		{
+			//Arrange
+			brokerDAL.Setup(dal => dal.GetBrokerWebsiteDomainStatusCheckAsync(It.IsAny<int>()))
+				.Returns(Task.FromResult<bool>(true));
 
             var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
 
-            //Act
-            var result = await brokerBL.GetAdminUsersAsync();
+			//Act
+			var result = await brokerBL.GetBrokerWebsiteDomainStatusCheckAsync();
 
-            //Assert
-            Assert.IsNotNull(result);
-        }
+			//Assert
+			Assert.IsTrue(result);
+		}
 
-        [Test]
-        public async Task Test_AddAdminUserAsync()
-        {
-            //Arrange
-            brokerDAL.Setup(dal => dal.AddAdminUserAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>()))
-                .Returns(Task.FromResult(new AdminUserInfo()));
-
-            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
-
-            //Act
-            var result = await brokerBL.AddAdminUserAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>());
-
-            //Assert
-            Assert.IsTrue(result);
-        }
-
-        [Test]
-        public async Task Test_UpdateAdminUserAsync()
-        {
-            //Arrange
-            brokerDAL.Setup(dal => dal.UpdateAdminUserAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()))
-                .Returns(Task.FromResult<int>(1));
+		[Test]
+		public async Task Test_GetAdminUsersAsync()
+		{
+			//Arrange
+			brokerDAL.Setup(dal => dal.GetAdminUsersAsync(It.IsAny<int>(), It.IsAny<int>()))
+				.Returns(Task.FromResult<IEnumerable<AdminUserInfo>>(new List<AdminUserInfo>()));
 
             var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
 
-            //Act
-            var result = await brokerBL.UpdateAdminUserAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>());
+			//Act
+			var result = await brokerBL.GetAdminUsersAsync();
 
-            //Assert
-            Assert.IsTrue(result);
-        }
+			//Assert
+			Assert.IsNotNull(result);
+		}
 
-        [Test]
-        public async Task Test_DeleteAdminUserAsync()
-        {
-            //Arrange
-            brokerDAL.Setup(dal => dal.DeleteAdminUserAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()))
-                .Returns(Task.FromResult<int>(1));
-
-            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
-
-            //Act
-            var result = await brokerBL.DeleteAdminUserAsync(It.IsAny<int>());
-
-            //Assert
-            Assert.IsTrue(result);
-        }
-
-        [Test]
-        public async Task Test_UpdateProfileAsync()
-        {
-            //Arrange
-            brokerDAL.Setup(dal => dal.UpdateProfileAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
-                .Returns(Task.FromResult<int>(1));
+		[Test]
+		public async Task Test_AddAdminUserAsync()
+		{
+			//Arrange
+			brokerDAL.Setup(dal => dal.AddAdminUserAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>()))
+				.Returns(Task.FromResult(new AdminUserInfo()));
 
             var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
 
-            //Act
-            var result = await brokerBL.UpdateProfileAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
+			//Act
+			var result = await brokerBL.AddAdminUserAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>());
 
-            //Assert
-            Assert.IsTrue(result);
-        }
+			//Assert
+			Assert.IsTrue(result);
+		}
 
-        [Test]
-        public async Task Test_MlsApprovalNotificationAsync()
-        {
-            //Arrange
-            brokerDAL.Setup(dal => dal.MlsApprovalNotificationAsync(It.IsAny<int>(), It.IsAny<string>()))
-                .Returns(Task.FromResult<int>(1));
-
-            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
-
-            //Act
-            var result = await brokerBL.MlsApprovalNotificationAsync(It.IsAny<string>());
-
-            //Assert
-            Assert.IsTrue(result);
-        }
-
-        [Test]
-        public async Task Test_GetActiveBrokerWebsitesAsync()
-        {
-            //Arrange
-            brokerDAL.Setup(dal => dal.GetActiveBrokerWebsitesAsync(It.IsAny<string>()))
-                .Returns(Task.FromResult<IEnumerable<WebsiteInfo>>(new List<WebsiteInfo>()));
+		[Test]
+		public async Task Test_UpdateAdminUserAsync()
+		{
+			//Arrange
+			brokerDAL.Setup(dal => dal.UpdateAdminUserAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()))
+				.Returns(Task.FromResult<int>(1));
 
             var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
 
-            //Act
-            var result = await brokerBL.GetActiveBrokerWebsitesAsync(It.IsAny<string>());
+			//Act
+			var result = await brokerBL.UpdateAdminUserAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>());
 
-            //Assert
-            Assert.IsNotNull(result);
-        }
-    }
+			//Assert
+			Assert.IsTrue(result);
+		}
+
+		[Test]
+		public async Task Test_DeleteAdminUserAsync()
+		{
+			//Arrange
+			brokerDAL.Setup(dal => dal.DeleteAdminUserAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()))
+				.Returns(Task.FromResult<int>(1));
+
+            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
+
+			//Act
+			var result = await brokerBL.DeleteAdminUserAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsTrue(result);
+		}
+
+		[Test]
+		public async Task Test_UpdateProfileAsync()
+		{
+			//Arrange
+			brokerDAL.Setup(dal => dal.UpdateProfileAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+				.Returns(Task.FromResult<int>(1));
+
+            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
+
+			//Act
+			var result = await brokerBL.UpdateProfileAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
+
+			//Assert
+			Assert.IsTrue(result);
+		}
+
+		[Test]
+		public async Task Test_MlsApprovalNotificationAsync()
+		{
+			//Arrange
+			brokerDAL.Setup(dal => dal.MlsApprovalNotificationAsync(It.IsAny<int>(), It.IsAny<string>()))
+				.Returns(Task.FromResult<int>(1));
+
+            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
+
+			//Act
+			var result = await brokerBL.MlsApprovalNotificationAsync(It.IsAny<string>());
+
+			//Assert
+			Assert.IsTrue(result);
+		}
+
+		[Test]
+		public async Task Test_GetActiveBrokerWebsitesAsync()
+		{
+			//Arrange
+			brokerDAL.Setup(dal => dal.GetActiveBrokerWebsitesAsync(It.IsAny<string>()))
+				.Returns(Task.FromResult<IEnumerable<WebsiteInfo>>(new List<WebsiteInfo>()));
+
+            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
+
+			//Act
+			var result = await brokerBL.GetActiveBrokerWebsitesAsync(It.IsAny<string>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+	}
 }

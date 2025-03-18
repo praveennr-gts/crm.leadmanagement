@@ -4,13 +4,13 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Enums
 {
 	public enum SSLTicketStatus
 	{
-        [Description("No Tickets Created")]
-        NoTicketsCreated = 0,
+        [Description("SSL Request Not Submitted")]
+        NoTicketsCreated = 1,
 
-        [Description("Ticket In Progress")]
+        [Description("Client Has Submitted Purchased SSL to GTS")]
         TicketInProgress = 2,
 
-        [Description("Ticket Completed")]
-        TicketCompleted = 1
+        [Description("SSL Has Been Installed")]
+        TicketCompleted = 3
     }
 }
