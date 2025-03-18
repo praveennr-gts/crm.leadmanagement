@@ -15,9 +15,9 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite.HomePage
 		public string Title { get; set; }
 		public bool? UserTheme { get; set; }
 		public bool IsCurrentTemplate { get; set; }
-		public DateTime? DateCreated { get; set; }
+		public int? DateCreated { get; set; }
 		public int? DateUpdated { get; set; }
-		public DateTime? DateActivated { get; set; }
+		public int? DateActivated { get; set; }
 		public string Sections { get; set; }
 		public string PreviewImage { get; set; }
 	}
