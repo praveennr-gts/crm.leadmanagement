@@ -8,30 +8,30 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
 	public interface IWebsiteManagementBL
 	{
-		Task<bool> HasWebsiteChangedSincePublish(int idAppUser, bool isAgent = true);
+		Task<bool> HasWebsiteChangedSincePublish(bool isAgent = true);
 
-		Task<bool> IsPaymentCompleted(int idAppUser, bool isAgent = true);
+		Task<bool> IsPaymentCompleted(bool isAgent = true);
 
-		Task<SyncedToAffinity> MarkWebsiteToBeSyncedToAffinity(int idAppUser, bool isAgent = true);
+		Task<SyncedToAffinity> MarkWebsiteToBeSyncedToAffinity(bool isAgent = true);
 
-		Task<DateTime?> GetLastPublishDate(int idAppUser, bool isAgent = true);
+		Task<DateTime?> GetLastPublishDate(bool isAgent = true);
 
-		Task<bool> SaveFooterTextAsync(int idAppUser, string footerText);
+		Task<bool> SaveFooterTextAsync(string footerText);
 
-		Task<string> GetFooterTextAsync(int idAppUser);
+		Task<string> GetFooterTextAsync();
 
-		Task<IEnumerable<Template>> GetHomePageTemplatesAsync(int idAppUser, int? idCategory);
+		Task<IEnumerable<Template>> GetHomePageTemplatesAsync(int? idCategory);
 
 		Task<Template> GetHomePageTemplateByIdAsync(int idTemplate);
 
-		Task<int> SaveHomePageTemplateAsync(int idAppUser, Template template);
+		Task<int> SaveHomePageTemplateAsync(Template template);
 
-		Task<bool> SetActiveHomePageTemplateAsync(int idAppUser, string idTemplate);
+		Task<bool> SetActiveHomePageTemplateAsync(string idTemplate);
 
-		Task<bool> RemoveHomePageTemplateAsync(int idAppUser, string idTemplate);
+		Task<bool> RemoveHomePageTemplateAsync(string idTemplate);
 
-		Task<StyleGuide> GetStyleGuideAsync(int idAppUser);
+		Task<StyleGuide> GetStyleGuideAsync();
 
-		Task<bool> SetStyleGuideAsync(int idAppUser, StyleGuide styleGuide);
+		Task<bool> SetStyleGuideAsync(StyleGuide styleGuide);
 	}
 }

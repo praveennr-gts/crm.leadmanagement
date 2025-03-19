@@ -1,11 +1,12 @@
 ﻿using Gabriels.CRM.BusinessLayer.AgentWebsite;
 using Gabriels.CRM.BusinessLayer.BrokerWebsite;
-using Gabriels.CRM.Common.Authorization;
 using LeadManagement.ajax;
 using Newtonsoft.Json;
 using System;
 using System.Threading.Tasks;
 using System.Web.SessionState;
+using HomePageStyleGuide = Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite.HomePage.StyleGuide;
+using HomePageTemplate = Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite.HomePage.Template;
 
 namespace Gabriels.CRM.LeadManagement.ajax.broker
 {
@@ -37,8 +38,9 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 		private const string RemoveHomePageTemplate = "removeHomePageTemplate";
 		private const string SaveHomePageTemplate = "saveHomePageTemplate";
 		private const string SetActiveHomePageTemplate = "setActiveHomePageTemplate";
-		
-		public IApplicationUserProvider ApplicationUserProvider { get; set; }
+
+		private const string MarkSetupCompleted = "markSetupCompleted";
+		private const string IsSetupCompleted = "isSetupCompleted";
 
 		public IWebsiteManagementBL WebsiteManagementBL { get; set; }
 
@@ -46,8 +48,6 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
-			var currentUser = ApplicationUserProvider.GetApplicationUser();
-
 			switch (action)
 			{
 				/*
@@ -58,12 +58,10 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 				 */
 				case IsPublishButtonEnabled:
 				{
-					var response = await WebsiteManagementBL.HasWebsiteChangedSincePublish(currentUser.IdAppUser, false);
-
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = response,
+						Data = await WebsiteManagementBL.HasWebsiteChangedSincePublish(false),
 						Message = string.Empty
 					};
 				}
@@ -76,12 +74,10 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 				 */
 				case IsPurchaseButtonEnabled:
 				{
-					var response = await WebsiteManagementBL.IsPaymentCompleted(currentUser.IdAppUser, false);
-
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = !response,
+						Data = !await WebsiteManagementBL.IsPaymentCompleted(false),
 						Message = string.Empty
 					};
 				}
@@ -93,12 +89,10 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 				 */
 				case IsLaunchButtonEnabled:
 				{
-					var response = await BrokerBL.IsWebsiteLaunchedAsync();
-
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = !response,
+						Data = !await BrokerBL.IsWebsiteLaunchedAsync(),
 						Message = string.Empty
 					};
 				}
@@ -109,14 +103,17 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 				 */
 				case PublishButtonWasPushed:
 				{
-					var response = await WebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity(currentUser.IdAppUser, false);
+					var response = await WebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity(false);
 
 					if (response.IdStatus)
 					{
 						return new ProcessActionResult()
 						{
 							Status = response.IdStatus,
-							Data = new { websiteUrl = response.Details },
+							Data = new
+							{
+								websiteUrl = response.Details
+							},
 							Message = string.Empty
 						};
 					}
@@ -124,7 +121,12 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					return new ProcessActionResult
 					{
 						Status = response.IdStatus,
-						Data = new { supportEmail = response.Details, errorNo = response.ErrorNo, idTicket = response.IdTicket },
+						Data = new
+						{
+							supportEmail = response.Details,
+							errorNo = response.ErrorNo,
+							idTicket = response.IdTicket
+						},
 						Message = string.Empty
 					};
 				}
@@ -136,14 +138,19 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 				 */
 				case LaunchButtonWasPushed:
 				{
-					var response = await WebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity(currentUser.IdAppUser, false);
+					var response = await WebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity(false);
 
 					if (!response.IdStatus)
 					{
 						return new ProcessActionResult
 						{
 							Status = response.IdStatus,
-							Data = new { supportEmail = response.Details, errorNo = response.ErrorNo, idTicket = response.IdTicket },
+							Data = new
+							{
+								supportEmail = response.Details,
+								errorNo = response.ErrorNo,
+								idTicket = response.IdTicket
+							},
 							Message = string.Empty
 						};
 					}
@@ -153,7 +160,10 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					return new ProcessActionResult()
 					{
 						Status = response.IdStatus && wasLaunched,
-						Data = new { websiteUrl = response.Details },
+						Data = new
+						{
+							websiteUrl = response.Details
+						},
 						Message = string.Empty
 					};
 				}
@@ -164,12 +174,13 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 				 */
 				case GetLastPublishDate:
 				{
-					var response = await WebsiteManagementBL.GetLastPublishDate(currentUser.IdAppUser, false);
-
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new { LastPublishDate = response },
+						Data = new
+						{
+							LastPublishDate = await WebsiteManagementBL.GetLastPublishDate(false)
+						},
 						Message = string.Empty
 					};
 				}
@@ -181,13 +192,14 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 				 */
 				case GetLaunchInfo:
 				{
-					// TODO: this will be mocked-up and added at a later stage, when Admin API will be ready and available.
-					var response = await BrokerBL.GetLaunchInfoAsync();
-
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new { LaunchInfo = response },
+						Data = new
+						{
+							// TODO: this will be mocked-up and added at a later stage, when Admin API will be ready and available.
+							LaunchInfo = await BrokerBL.GetLaunchInfoAsync()
+						},
 						Message = string.Empty
 					};
 				}
@@ -197,12 +209,10 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 				 */
 				case SaveBrokerWebsiteTrialPeriod:
 				{
-					var response = await BrokerBL.SaveBrokerWebsiteTrialPeriod();
-
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = response,
+						Data = await BrokerBL.SaveBrokerWebsiteTrialPeriod(),
 						Message = string.Empty
 					};
 				}
@@ -233,9 +243,11 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 
 				case SetFooterText:
 				{
+					var footerText = ActionParameters.GetString("footerText");
+
 					return new ProcessActionResult
 					{
-						Status = await WebsiteManagementBL.SaveFooterTextAsync(currentUser.IdAppUser, ActionParameters.GetString("footerText")),
+						Status = await WebsiteManagementBL.SaveFooterTextAsync(footerText),
 						Data = null,
 						Message = string.Empty
 					};
@@ -248,7 +260,7 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 						Status = true,
 						Data = new
 						{
-							FooterText = await WebsiteManagementBL.GetFooterTextAsync(currentUser.IdAppUser)
+							FooterText = await WebsiteManagementBL.GetFooterTextAsync()
 						},
 						Message = string.Empty
 					};
@@ -256,31 +268,39 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 
 				case GetHomePageTemplates:
 				{
+					var idCategory = ActionParameters.GetIntOrNull("idCategory");
+
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = await WebsiteManagementBL.GetHomePageTemplatesAsync(currentUser.IdAppUser, ActionParameters.GetIntOrNull("idCategory")),
+						Data = await WebsiteManagementBL.GetHomePageTemplatesAsync(idCategory),
 						Message = string.Empty
 					};
 				}
 
 				case GetHomePageTemplateById:
 				{
+					var idTemplate = ActionParameters.GetInt("idTemplate");
+
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = await WebsiteManagementBL.GetHomePageTemplateByIdAsync(ActionParameters.GetInt("idTemplate")),
+						Data = await WebsiteManagementBL.GetHomePageTemplateByIdAsync(idTemplate),
 						Message = string.Empty
 					};
 				}
 
 				case SaveHomePageTemplate:
 				{
+					var homePageTemplate = JsonConvert.DeserializeObject<HomePageTemplate>(
+						ActionParameters.GetString("data"));
+
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new {
-							TemplateId = await WebsiteManagementBL.SaveHomePageTemplateAsync(currentUser.IdAppUser, JsonConvert.DeserializeObject<BusinessLayer.Entities.BrokerWebsite.HomePage.Template>(ActionParameters.GetString("data")))
+						Data = new
+						{
+							TemplateId = await WebsiteManagementBL.SaveHomePageTemplateAsync(homePageTemplate)
 						},
 						Message = string.Empty
 					};
@@ -288,9 +308,11 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 
 				case SetActiveHomePageTemplate:
 				{
+					var idTemplate = ActionParameters.GetString("idTemplate");
+
 					return new ProcessActionResult
 					{
-						Status = await WebsiteManagementBL.SetActiveHomePageTemplateAsync(currentUser.IdAppUser, ActionParameters.GetString("idTemplate")),
+						Status = await WebsiteManagementBL.SetActiveHomePageTemplateAsync(idTemplate),
 						Data = null,
 						Message = string.Empty
 					};
@@ -298,9 +320,11 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 
 				case RemoveHomePageTemplate:
 				{
+					var idTemplate = ActionParameters.GetString("idTemplate");
+
 					return new ProcessActionResult
 					{
-						Status = await WebsiteManagementBL.RemoveHomePageTemplateAsync(currentUser.IdAppUser, ActionParameters.GetString("idTemplate")),
+						Status = await WebsiteManagementBL.RemoveHomePageTemplateAsync(idTemplate),
 						Data = null,
 						Message = string.Empty
 					};
@@ -311,17 +335,40 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = await WebsiteManagementBL.GetStyleGuideAsync(currentUser.IdAppUser),
+						Data = await WebsiteManagementBL.GetStyleGuideAsync(),
 						Message = string.Empty
 					};
 				}
 
 				case SetStyleGuide:
 				{
+					var homePageStyleGuide = JsonConvert.DeserializeObject<HomePageStyleGuide>(
+						ActionParameters.GetString("data"));
+
 					return new ProcessActionResult
 					{
-						Status = await WebsiteManagementBL.SetStyleGuideAsync(currentUser.IdAppUser, JsonConvert.DeserializeObject<BusinessLayer.Entities.BrokerWebsite.HomePage.StyleGuide>(ActionParameters.GetString("data"))),
+						Status = await WebsiteManagementBL.SetStyleGuideAsync(homePageStyleGuide),
 						Data = null,
+						Message = string.Empty
+					};
+				}
+
+				case MarkSetupCompleted:
+				{
+					return new ProcessActionResult
+					{
+						Status = await BrokerBL.MarkBrokerageSettingsCompletedAsync(true),
+						Data = null,
+						Message = string.Empty
+					};
+				}
+
+				case IsSetupCompleted:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = await BrokerBL.GetBrokerageSettingsPageStatusAsync(),
 						Message = string.Empty
 					};
 				}

@@ -198,5 +198,37 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
 			//Assert
 			Assert.IsNotNull(result);
 		}
-	}
+
+        [Test]
+        public async Task Test_MarkBrokerageSettingsCompletedAsync()
+        {
+            //Arrange
+            brokerDAL.Setup(dal => dal.MarkBrokerageSettingsCompletedAsync(It.IsAny<int>(), It.IsAny<bool>()))
+                .Returns(Task.FromResult<int>(1));
+
+            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
+
+            //Act
+            var result = await brokerBL.MarkBrokerageSettingsCompletedAsync(It.IsAny<bool>());
+
+            //Assert
+            Assert.IsTrue(result);
+        }
+
+        [Test]
+        public async Task Test_GetBrokerageSettingsPageStatusAsync()
+        {
+            //Arrange
+            brokerDAL.Setup(dal => dal.GetBrokerageSettingsPageStatusAsync(It.IsAny<int>()))
+                .Returns(Task.FromResult<bool>(true));
+
+            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
+
+            //Act
+            var result = await brokerBL.GetBrokerageSettingsPageStatusAsync();
+
+            //Assert
+            Assert.IsTrue(result);
+        }
+    }
 }

@@ -155,5 +155,18 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 			{
 				SearchTerm = searchTerm
 			});
-	}
+
+        public async Task<int> MarkBrokerageSettingsCompletedAsync(int idAppUser, bool isBrokerageSettingsCompleted = false)
+            => await ExecuteAsync("usp_CRM_BrokerWebsite_MarkBrokerageSettingsCompleted", new
+            {
+                IdAppUser = idAppUser,
+                IsBrokerageSettingsCompleted = isBrokerageSettingsCompleted
+            });
+
+        public async Task<bool> GetBrokerageSettingsPageStatusAsync(int idAppUser)
+            => await QueryFirstOrDefaultAsync<bool>("usp_CRM_BrokerWebsite_GetBrokerageSettingsPageStatus", new
+            {
+                IdAppUser = idAppUser
+            });
+    }
 }
