@@ -12,37 +12,38 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
 	public class WebsiteManagementBL : BaseBL, IWebsiteManagementBL
 	{
-		private readonly int _idAppUser; 
+		private readonly int _idAppUser;
 		private readonly IWebsiteManagementDAL _websiteManagementDAL;
 
-		public WebsiteManagementBL(IWebsiteManagementDAL websiteManagementDAL, IApplicationUserProvider applicationUserProvider)
+		public WebsiteManagementBL(IWebsiteManagementDAL websiteManagementDAL,
+			IApplicationUserProvider applicationUserProvider)
 		{
 			_idAppUser = applicationUserProvider.GetApplicationUser().IdAppUser;
 			_websiteManagementDAL = websiteManagementDAL;
 		}
 
-		public async Task<bool> HasWebsiteChangedSincePublish(int idAppUser, bool isAgent = true)
+		public async Task<bool> HasWebsiteChangedSincePublish(bool isAgent = true)
 			=> await _websiteManagementDAL.HasWebsiteChangedSincePublish(_idAppUser, isAgent);
 
-		public async Task<bool> IsPaymentCompleted(int idAppUser, bool isAgent = true)
+		public async Task<bool> IsPaymentCompleted(bool isAgent = true)
 			=> await _websiteManagementDAL.IsPaymentCompleted(_idAppUser, isAgent);
 
-		public async Task<SyncedToAffinity> MarkWebsiteToBeSyncedToAffinity(int idAppUser, bool isAgent = true)
+		public async Task<SyncedToAffinity> MarkWebsiteToBeSyncedToAffinity(bool isAgent = true)
 		{
 			var result = await _websiteManagementDAL.MarkWebsiteToBeSyncedToAffinity(_idAppUser, isAgent);
 			return Mapper.Map<SyncedToAffinity>(result);
 		}
 
-		public async Task<DateTime?> GetLastPublishDate(int idAppUser, bool isAgent = true)
+		public async Task<DateTime?> GetLastPublishDate(bool isAgent = true)
 			=> await _websiteManagementDAL.GetLastPublishDate(_idAppUser, isAgent);
 
-		public async Task<bool> SaveFooterTextAsync(int idAppUser, string footerText)
+		public async Task<bool> SaveFooterTextAsync(string footerText)
 			=> await _websiteManagementDAL.SaveFooterTextAsync(_idAppUser, footerText) > 0;
 
-		public async Task<string> GetFooterTextAsync(int idAppUser)
+		public async Task<string> GetFooterTextAsync()
 			=> await _websiteManagementDAL.GetFooterTextAsync(_idAppUser);
-			
-		public async Task<IEnumerable<Template>> GetHomePageTemplatesAsync(int idAppUser, int? idCategory)
+
+		public async Task<IEnumerable<Template>> GetHomePageTemplatesAsync(int? idCategory)
 		{
 			var result = await _websiteManagementDAL.GetHomePageTemplatesAsync(_idAppUser, idCategory);
 			return Mapper.Map<List<Template>>(result);
@@ -54,22 +55,22 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return Mapper.Map<Template>(result);
 		}
 
-		public async Task<int> SaveHomePageTemplateAsync(int idAppUser, Template template)
+		public async Task<int> SaveHomePageTemplateAsync(Template template)
 			=> await _websiteManagementDAL.SaveHomePageTemplateAsync(_idAppUser, Mapper.Map<TemplateInfo>(template));
 
-		public async Task<bool> SetActiveHomePageTemplateAsync(int idAppUser, string idTemplate)
+		public async Task<bool> SetActiveHomePageTemplateAsync(string idTemplate)
 			=> await _websiteManagementDAL.SetActiveHomePageTemplateAsync(_idAppUser, idTemplate) > 0;
 
-		public async Task<bool> RemoveHomePageTemplateAsync(int idAppUser, string idTemplate)
+		public async Task<bool> RemoveHomePageTemplateAsync(string idTemplate)
 			=> await _websiteManagementDAL.RemoveHomePageTemplateAsync(_idAppUser, idTemplate) > 0;
 
-		public async Task<StyleGuide> GetStyleGuideAsync(int idAppUser)
+		public async Task<StyleGuide> GetStyleGuideAsync()
 		{
 			var result = await _websiteManagementDAL.GetStyleGuideAsync(_idAppUser);
 			return Mapper.Map<StyleGuide>(result);
 		}
 
-		public async Task<bool> SetStyleGuideAsync(int idAppUser, StyleGuide styleGuide)
+		public async Task<bool> SetStyleGuideAsync(StyleGuide styleGuide)
 			=> await _websiteManagementDAL.SetStyleGuideAsync(_idAppUser, Mapper.Map<StyleGuideInfo>(styleGuide)) > 0;
 	}
 }

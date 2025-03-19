@@ -36,13 +36,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 */
 				case IsPublishButtonEnabled:
 				{
-					var response = await WebsiteManagementBL.HasWebsiteChangedSincePublish(currentUser.IdAppUser,
-						!currentUser.IsBroker);
-
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = response,
+						Data = await WebsiteManagementBL.HasWebsiteChangedSincePublish(),
 						Message = string.Empty
 					};
 				}
@@ -54,29 +51,31 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 */
 				case IsPurchaseButtonEnabled:
 				{
-					var response = await WebsiteManagementBL.IsPaymentCompleted(currentUser.IdAppUser,
-						!currentUser.IsBroker);
-
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = !response,
+						Data = !await WebsiteManagementBL.IsPaymentCompleted(),
 						Message = string.Empty
 					};
 				}
 
 				case PublishButtonWasPushed:
 				{
-					await NavigationManagementBL.TryGetAndSaveNavigationAsync(LeadManagementHelper.AdminAPIUrl, currentUser);
-					var response = await WebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity(currentUser.IdAppUser,
-						!currentUser.IsBroker);
+					//TODO: move currentUser inside the NavigationManagementBL class logic and remove it from here
+					await NavigationManagementBL.TryGetAndSaveNavigationAsync(LeadManagementHelper.AdminAPIUrl, 
+						currentUser);
+
+					var response = await WebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity();
 
 					if (response.IdStatus)
 					{
 						return new ProcessActionResult()
 						{
 							Status = response.IdStatus,
-							Data = new { websiteUrl = response.Details },
+							Data = new
+							{
+								websiteUrl = response.Details
+							},
 							Message = string.Empty
 						};
 					}
@@ -84,20 +83,25 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = response.IdStatus,
-						Data = new { supportEmail = response.Details, errorNo = response.ErrorNo, idTicket = response.IdTicket },
+						Data = new
+						{
+							supportEmail = response.Details,
+							errorNo = response.ErrorNo,
+							idTicket = response.IdTicket
+						},
 						Message = string.Empty
 					};
 				}
 
 				case GetLastPublishDate:
 				{
-					var response = await WebsiteManagementBL.GetLastPublishDate(currentUser.IdAppUser,
-						!currentUser.IsBroker);
-
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new { LastPublishDate = response },
+						Data = new
+						{
+							LastPublishDate = await WebsiteManagementBL.GetLastPublishDate()
+						},
 						Message = string.Empty
 					};
 				}
