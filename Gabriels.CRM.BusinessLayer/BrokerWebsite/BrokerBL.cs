@@ -159,5 +159,11 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 
 
 		private string GetHash(string initialValue) => _md5Hasher.GetHash(initialValue);
-	}
+
+        public async Task<bool> MarkBrokerageSettingsCompletedAsync(bool isBrokerageSettingsCompleted = false)
+            => await _brokerDAL.MarkBrokerageSettingsCompletedAsync(_idAppUser, isBrokerageSettingsCompleted) > 0;
+
+        public async Task<bool> GetBrokerageSettingsPageStatusAsync()
+            => await _brokerDAL.GetBrokerageSettingsPageStatusAsync(_idAppUser);
+    }
 }

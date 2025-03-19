@@ -37,8 +37,11 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 		private const string RemoveHomePageTemplate = "removeHomePageTemplate";
 		private const string SaveHomePageTemplate = "saveHomePageTemplate";
 		private const string SetActiveHomePageTemplate = "setActiveHomePageTemplate";
-		
-		public IApplicationUserProvider ApplicationUserProvider { get; set; }
+
+        private const string MarkSetupCompleted = "markSetupCompleted";
+        private const string IsSetupCompleted = "isSetupCompleted";
+
+        public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
 		public IWebsiteManagementBL WebsiteManagementBL { get; set; }
 
@@ -322,6 +325,26 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					{
 						Status = await WebsiteManagementBL.SetStyleGuideAsync(currentUser.IdAppUser, JsonConvert.DeserializeObject<BusinessLayer.Entities.BrokerWebsite.HomePage.StyleGuide>(ActionParameters.GetString("data"))),
 						Data = null,
+						Message = string.Empty
+					};
+				}
+
+				case MarkSetupCompleted:
+				{
+					return new ProcessActionResult
+					{
+						Status = await BrokerBL.MarkBrokerageSettingsCompletedAsync(true),
+						Data = null,
+						Message = string.Empty
+					};
+				}
+
+				case IsSetupCompleted:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = await BrokerBL.GetBrokerageSettingsPageStatusAsync(),
 						Message = string.Empty
 					};
 				}
