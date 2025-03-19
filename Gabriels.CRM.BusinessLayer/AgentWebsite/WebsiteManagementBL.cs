@@ -1,10 +1,8 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite.HomePage;
-using Gabriels.CRM.Common.Utilities;
-using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
 using Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite.HomePage;
+using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
