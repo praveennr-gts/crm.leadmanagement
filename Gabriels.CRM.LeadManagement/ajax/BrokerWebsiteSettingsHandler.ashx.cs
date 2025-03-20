@@ -1,7 +1,5 @@
-﻿using Gabriels.CRM.BusinessLayer.AgentWebsite;
-using Gabriels.CRM.BusinessLayer.BrokerWebsite;
+﻿using Gabriels.CRM.BusinessLayer.BrokerWebsite;
 using Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite;
-using Gabriels.CRM.Common.Authorization;
 using LeadManagement.ajax;
 using System;
 using System.Threading.Tasks;
@@ -31,13 +29,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string SetSSLCertificate = "SetSSLCertificate";
 
 
-		public IApplicationUserProvider ApplicationUserProvider { get; set; }
-
 		public IBrokerWebsiteSettingsBL BrokerWebsiteSettingsBL { get; set; }
 
-		public IWebsiteManagementBL WebsiteManagementBL { get; set; }
-
 		public IBrokerBL BrokerBL { get; set; }
+
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{

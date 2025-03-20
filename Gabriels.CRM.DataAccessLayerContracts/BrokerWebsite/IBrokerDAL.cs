@@ -49,5 +49,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
 		Task<int> MlsApprovalNotificationAsync(int idAppUserContext, string mlsName);
 
 		Task<IEnumerable<WebsiteInfo>> GetActiveBrokerWebsitesAsync(string searchTerm);
-	}
+
+		Task<int> MarkBrokerageSettingsCompletedAsync(int idAppUser, bool isBrokerageSettingsCompleted = false);
+
+		Task<bool> GetBrokerageSettingsPageStatusAsync(int idAppUser);
+    }
 }

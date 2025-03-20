@@ -47,5 +47,9 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 		Task<bool> MlsApprovalNotificationAsync(string mlsName);
 
 		Task<IEnumerable<Website>> GetActiveBrokerWebsitesAsync(string searchTerm);
-	}
+
+        Task<bool> MarkBrokerageSettingsCompletedAsync(bool isBrokerageSettingsCompleted = false);
+
+        Task<bool> GetBrokerageSettingsPageStatusAsync();
+    }
 }

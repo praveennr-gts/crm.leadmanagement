@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Security;
@@ -12,6 +13,7 @@ using System.Collections.Generic;
 using System.Net.Security;
 using System.Net.Sockets;
 using System.Threading.Tasks;
+using Website = Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite.Website;
 
 namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 {
@@ -43,7 +45,7 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 
 
 		private readonly IMD5Hasher _md5Hasher;
-		private readonly Entities.Account.ApplicationUser _user;
+		private readonly ApplicationUser _user;
 		private readonly int _idAppUser;
 		private readonly IAccountBL _accountBL;
 		private readonly IBrokerDAL _brokerDAL;
@@ -156,6 +158,12 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 
 		public async Task<IEnumerable<Website>> GetActiveBrokerWebsitesAsync(string searchTerm)
 			=> Mapper.Map<IEnumerable<Website>>(await _brokerDAL.GetActiveBrokerWebsitesAsync(searchTerm));
+		
+		public async Task<bool> MarkBrokerageSettingsCompletedAsync(bool isBrokerageSettingsCompleted = false)
+			=> await _brokerDAL.MarkBrokerageSettingsCompletedAsync(_idAppUser, isBrokerageSettingsCompleted) > 0;
+
+		public async Task<bool> GetBrokerageSettingsPageStatusAsync()
+			=> await _brokerDAL.GetBrokerageSettingsPageStatusAsync(_idAppUser);
 
 
 		private string GetHash(string initialValue) => _md5Hasher.GetHash(initialValue);
