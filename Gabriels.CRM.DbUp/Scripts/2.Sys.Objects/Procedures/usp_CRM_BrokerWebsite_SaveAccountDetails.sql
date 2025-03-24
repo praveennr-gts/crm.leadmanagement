@@ -117,8 +117,8 @@ BEGIN
 		,@IdAccountGroup
 		,@IdAccount
 		,@Name
-		,'default'
-		,'https://s3.amazonaws.com/gabriels-velocity.xcelerate-us/logos/custom/CityHomes/Logo-Velocity.svg'
+		,'gts'
+		,'https://s3.amazonaws.com/gabriels-velocity.xcelerate-us/assets/gabriels_logowhite.png'
 		,'https://s3.amazonaws.com/gabriels-velocity.xcelerate-us/assets/Homes.NYC/login-background.png'
 		,NULL
 		,'https://s3.amazonaws.com/gabriels-velocity.xcelerate-us/assets/Velocity/favicon.png'
@@ -263,6 +263,12 @@ BEGIN
 			--		FROM Cache_AccountGroup WITH (NOLOCK)
 			--		WHERE IdAccountGroup = a.IdAccountGroup
 			--		)
+	END
+
+	IF NOT EXISTS(SELECT TOP 1 1 FROM Configuration_Enterlistings_SyncActivateClient WHERE Idwebsite = @IdWebsite)
+	BEGIN
+	INSERT INTO Configuration_Enterlistings_SyncActivateClient(Idwebsite)
+	SELECT @IdWebsite
 	END
 
 	--UPDATE a
