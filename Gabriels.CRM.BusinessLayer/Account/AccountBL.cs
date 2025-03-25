@@ -222,10 +222,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var context = user?.Contexts.FirstOrDefault(
 				ctx => ctx.IdAppUserContext == user.CurrentContext.IdAppUserContext);
 
-			return context != null && context.ContextAccounts.Any(
-				                       c => c.IdAccountGroup == idAccountGroup && c.IdAccount == idAccount)
-			                       && (string.IsNullOrEmpty(idAgents) || !string.IsNullOrEmpty(context.IdAgent)
-				                       && idAgents.ToLower().Contains(context.IdAgent.ToLower()));
+			return context != null &&
+			       context.ContextAccounts.Any(c => c.IdAccountGroup == idAccountGroup && c.IdAccount == idAccount) &&
+			       (string.IsNullOrEmpty(idAgents) ||
+			        !string.IsNullOrEmpty(context.IdAgent) && idAgents.ToLower().Contains(context.IdAgent.ToLower()));
 		}
 
 		public async Task UpdateApplicationUserInfoContextAsync(int idAppUser, int idAppUserContext) 
@@ -519,9 +519,13 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			var idAgentsInfo = idAgents.Select(idAgent => new StringValueInfo
-				{ Value = !string.IsNullOrWhiteSpace(idAgent) ? idAgent : user.CurrentContext.IdAgent }
+				{
+					Value = !string.IsNullOrWhiteSpace(idAgent) ? idAgent : user.CurrentContext.IdAgent
+				}
 			).ToList().Distinct().ToList();
+
 			var result = await _accountDAL.GetAgentsDetailsByIdsAsync(user.Website.IdWebsite, idAgentsInfo);
+
 			return (Mapper.Map<IEnumerable<Agent>>(result)).ToDictionary(item => item.IdAgent,
 				item => item.AgentEmail ?? user.Email);
 		}
@@ -600,7 +604,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return Mapper.Map<IEnumerable<Office>>(result);
 		}
 
-		private string GetFeatureConfiguration(int idAppUser, string accountFeatureConfigurationJson, string userFeatureConfigurationJson)
+		private static string GetFeatureConfiguration(int idAppUser, string accountFeatureConfigurationJson, string userFeatureConfigurationJson)
 		{
 			const string mergedUserFeatureConfigurationJSON = "{}";
 
@@ -871,7 +875,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private string CreateUserToken(ApplicationUser appUser)
 			=> _encryptor.EncryptString($"{appUser.Token}|{appUser.IdAppUser}|{DateTime.UtcNow}");
 
-		private string GetResetPasswordUrl(string websiteUrl, string resetPasswordToken)
+		private static string GetResetPasswordUrl(string websiteUrl, string resetPasswordToken)
 			=> $"https://{websiteUrl}/reset_password_from_email/{resetPasswordToken}";
 
 		private async Task<bool> SendForgotPasswordEmailAsync(int idAppUserContext, string username, string userEmail, string url, string websiteDisplayName)
@@ -949,6 +953,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					});
 					break;
 				}
+
 				case SSOProvider.ToolkitCMA:
 				{
 
@@ -963,11 +968,13 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					});
 					break;
 				}
+
 				case SSOProvider.ListHub:
 				{
 					loginData.AddRange(new List<string> { ssoCredentials.UserID });
 					break;
 				}
+
 				case SSOProvider.DotLoop:
 				{
 					loginData.AddRange(new List<string>
@@ -979,11 +986,13 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					});
 					break;
 				}
+
 				case SSOProvider.CloudCMA:
 				{
 					loginData.AddRange(new List<string> { ssoCredentials.EmailAddress });
 					break;
 				}
+
 				case SSOProvider.OLR:
 				{
 					//if null the credentials are invalid
@@ -991,6 +1000,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					break;
 				}
 
+				default:
+					throw new ArgumentOutOfRangeException(nameof(ssoProvider), ssoProvider, null);
 			}
 
 			if (loginData.Count == 0 || loginData.Where(string.IsNullOrEmpty).ToList().Any())
@@ -1119,6 +1130,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		public async Task<bool> UpdateDataLinkForRegisteredUser(int idAppUser, string idAgent, int idAccountGroup, int idAccount) 
 			=> await _accountDAL.UpdateDataLinkForRegisteredUser(idAppUser, idAgent, idAccountGroup, idAccount);
 
+
 		public async Task<bool> IsDataLinkCompletedAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -1141,6 +1153,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var user = _applicationUserProvider.GetApplicationUser();
 			return await _accountDAL.UpdatePasswordAsync(user.IdAppUser, _md5Hasher.GetHash(password)) > 0;
 		}
+
 
 		public async Task<bool> AddUserSessionAsync(int idAppUser, string sessionId, string sessionKey, string sessionValue) 
 			=> await _accountDAL.AddUserSessionAsync(idAppUser, sessionId, sessionKey, sessionValue) > 0;
