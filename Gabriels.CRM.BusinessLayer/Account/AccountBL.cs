@@ -289,68 +289,84 @@ namespace Gabriels.CRM.BusinessLayer.Account
                 isMainUpdate: isMainUpdate, stripeCustomerId: stripeCustomerId,
                 stripeDefaultPaymentMethodId: stripeDefaultPaymentMethodId) > 0;
 
-            if (isPrimaryEmailModified &&
-                user.Configuration.Current.ContainsKey("enableSesVerification") && Convert.ToBoolean(user.Configuration.Current["enableSesVerification"]))
+            if (!isPrimaryEmailModified || 
+                !user.Configuration.Current.ContainsKey("enableSesVerification") ||
+                !Convert.ToBoolean(user.Configuration.Current["enableSesVerification"]))
             {
-                var myActiveSubscriptions = await _userBL.GetMyActiveSubscriptionsAsync();
-                var fullVelocitySubscription = myActiveSubscriptions.Where(
-                        activeSubscription => activeSubscription.IdPaymentType == (int)PaymentType.FullVelocity)
-                    .ToList().Any();
-                if (!fullVelocitySubscription)
-                {
-                    await SendNewEmailConfirmationNotification(user, primaryEmail);
-                }
+	            return updatedUserInfo;
+            }
+
+            var myActiveSubscriptions = await _userBL.GetMyActiveSubscriptionsAsync();
+            var fullVelocitySubscription = myActiveSubscriptions.Where(activeSubscription =>
+	            activeSubscription.IdPaymentType == (int)PaymentType.FullVelocity).ToList().Any();
+            if (!fullVelocitySubscription)
+            {
+	            await SendNewEmailConfirmationNotification(user, primaryEmail);
             }
 
             return updatedUserInfo;
-        }        
+        }
 
-        public async Task<bool> UpdateExchangeSyncInfoAsync(ApplicationUser currentUser, OAuthSyncResponse obj, bool exchangeAutoSyncEnabled)
+		public async Task<bool> UpdateExchangeSyncInfoAsync(ApplicationUser currentUser, 
+			OAuthSyncResponse obj, bool exchangeAutoSyncEnabled)
 		{
+			var exchangeSyncExpirationDate = DateTime.Now.AddSeconds(obj.expires_in)
+				.ToString(CultureInfo.InvariantCulture);
+			var exchangeSyncRefreshToken = string.IsNullOrEmpty(obj.refresh_token) ? null : obj.refresh_token;
+
 			var updatedUserInfo = await _accountDAL.UpdateApplicationUserAsync(
 				authenticationToken: currentUser.Token,
 				exchangeSyncEnabled: true,
 				exchangeSyncAccessToken: obj.access_token,
-				exchangeSyncExpirationDate: DateTime.Now.AddSeconds(obj.expires_in)
-					.ToString(CultureInfo.InvariantCulture),
-				exchangeSyncRefreshToken: string.IsNullOrEmpty(obj.refresh_token) ? null : obj.refresh_token,
-				exchangeAutoSyncEnabled: exchangeAutoSyncEnabled) > 0;
-			return updatedUserInfo;
+				exchangeSyncExpirationDate: exchangeSyncExpirationDate,
+				exchangeSyncRefreshToken: exchangeSyncRefreshToken,
+				exchangeAutoSyncEnabled: exchangeAutoSyncEnabled);
+
+			return updatedUserInfo > 0;
 		}
 
 		public async Task<bool> UpdateExchangeSyncInfoAsync(string authenticationToken, string exchangeSyncAccessToken,
 			int expiresIn, string exchangeSyncRefreshToken = null)
 		{
+			var exchangeSyncExpirationDate = DateTime.Now.AddSeconds(expiresIn).ToString(CultureInfo.InvariantCulture);
+			var syncRefreshToken = string.IsNullOrEmpty(exchangeSyncRefreshToken) ? null : exchangeSyncRefreshToken;
+
 			var updatedUserInfo = await _accountDAL.UpdateApplicationUserAsync(
 				authenticationToken: authenticationToken,
 				exchangeSyncAccessToken: exchangeSyncAccessToken,
-				exchangeSyncExpirationDate: DateTime.Now.AddSeconds(expiresIn).ToString(CultureInfo.InvariantCulture),
-				exchangeSyncRefreshToken: string.IsNullOrEmpty(exchangeSyncRefreshToken)
-					? null
-					: exchangeSyncRefreshToken) > 0;
-			return updatedUserInfo;
+				exchangeSyncExpirationDate: exchangeSyncExpirationDate,
+				exchangeSyncRefreshToken: syncRefreshToken);
+
+			return updatedUserInfo > 0;
 		}
 
-		public async Task<bool> UpdateExchangeSyncInfoAsync(string authenticationToken, bool exchangeAutoSyncEnabled, bool exchangeSyncEnabled)
+		public async Task<bool> UpdateExchangeSyncInfoAsync(string authenticationToken, bool exchangeAutoSyncEnabled,
+			bool exchangeSyncEnabled)
 		{
 			var updatedUserInfo = await _accountDAL.UpdateApplicationUserAsync(
 				authenticationToken: authenticationToken,
 				exchangeAutoSyncEnabled: exchangeAutoSyncEnabled,
-				exchangeSyncEnabled: exchangeSyncEnabled) > 0;
-			return updatedUserInfo;
+				exchangeSyncEnabled: exchangeSyncEnabled);
+
+			return updatedUserInfo > 0;
 		}
 
 		public async Task<bool> UpdateGoogleSyncInfoAsync(ApplicationUser currentUser, OAuthSyncResponse obj)
 		{
+			var googleSyncExpirationDate =
+				DateTime.Now.AddSeconds(obj.expires_in).ToString(CultureInfo.InvariantCulture);
+			var googleSyncRefreshToken = string.IsNullOrEmpty(obj.refresh_token) ? null : obj.refresh_token;
+			var googleSyncEnabledStartDate = DateTime.Now.ToString(CultureInfo.InvariantCulture);
+
 			var updatedUserInfo = await _accountDAL.UpdateApplicationUserAsync(
 				authenticationToken: currentUser.Token,
 				googleSyncEnabled: true,
 				googleSyncAccessToken: obj.access_token,
-				googleSyncExpirationDate: DateTime.Now.AddSeconds(obj.expires_in)
-					.ToString(CultureInfo.InvariantCulture),
-				googleSyncRefreshToken: string.IsNullOrEmpty(obj.refresh_token) ? null : obj.refresh_token,
-				googleSyncEnabledStartDate: DateTime.Now.ToString(CultureInfo.InvariantCulture)) > 0;
-			return updatedUserInfo;
+				googleSyncExpirationDate: googleSyncExpirationDate,
+				googleSyncRefreshToken: googleSyncRefreshToken,
+				googleSyncEnabledStartDate: googleSyncEnabledStartDate);
+			
+			return updatedUserInfo > 0;
 		}
 
 		public async Task<bool> SetHelpVisibility(bool confluenceHelpEnabled)
@@ -363,20 +379,22 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		public async Task<SalesPipeline> GetSalesPipelineInfoAsync(DateTime startDate, DateTime endDate)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var serverStartDate = _timeZoneBL.ConvertToServerTimeZone(startDate, user.UTCOffsetMinutes);
-			var serverEndDate = _timeZoneBL.ConvertToServerTimeZone(endDate, user.UTCOffsetMinutes);
+
+			var serverStartDate = _timeZoneBL.ConvertToServerTimeZone(startDate, user.UTCOffsetMinutes) ?? DateTime.Now;
+			var serverEndDate = _timeZoneBL.ConvertToServerTimeZone(endDate, user.UTCOffsetMinutes)?? DateTime.Now;
 			var result = await _accountDAL.GetSalesPipelineInfoAsync(user.CurrentContext.IdAppUserContext,
-				(DateTime)serverStartDate, (DateTime)serverEndDate);
+				serverStartDate, serverEndDate);
+
 			return Mapper.Map<SalesPipeline>(result);
 		}
 
 		public async Task<RentalsPipeline> GetRentalsPipelineInfoAsync(DateTime startDate, DateTime endDate)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var serverStartDate = _timeZoneBL.ConvertToServerTimeZone(startDate, user.UTCOffsetMinutes);
-			var serverEndDate = _timeZoneBL.ConvertToServerTimeZone(endDate, user.UTCOffsetMinutes);
+			var serverStartDate = _timeZoneBL.ConvertToServerTimeZone(startDate, user.UTCOffsetMinutes) ?? DateTime.Now;
+			var serverEndDate = _timeZoneBL.ConvertToServerTimeZone(endDate, user.UTCOffsetMinutes) ?? DateTime.Now;
 			var result = await _accountDAL.GetRentalsPipelineInfoAsync(user.CurrentContext.IdAppUserContext,
-				(DateTime)serverStartDate, (DateTime)serverEndDate);
+				serverStartDate, serverEndDate);
 			return Mapper.Map<RentalsPipeline>(result);
 		}
 
@@ -1024,6 +1042,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return emailSent;
 		}
 
+		// ReSharper disable once UnusedMethodReturnValue.Local
 		private async Task<bool> SendNewEmailConfirmationNotification(ApplicationUser appUser, string primaryEmail)
 		{
 			if (string.IsNullOrWhiteSpace(primaryEmail))
