@@ -25,7 +25,27 @@ BEGIN
 		,@CustomDomainPurchased INT
 		,@SSLCertficatesPurchased INT
 		,@TotalRevenue DECIMAL(10, 2)
+		,@MonthlyPropertyWebsiteCost DECIMAL(10, 2)
+		,@AnnualPropertyWebsiteCost DECIMAL(10, 2)
+		,@PropertyWebsiteCustomDomainCost DECIMAL(10, 2)
+		,@PropertyWebsiteSSLCertificateCost DECIMAL(10, 2)
 
+	SELECT @MonthlyPropertyWebsiteCost = Cost
+	FROM Configuration_PaymentTypes
+	WHERE PaymentType = 'MonthlyPropertyWebsite'
+
+	SELECT @AnnualPropertyWebsiteCost = Cost
+	FROM Configuration_PaymentTypes
+	WHERE PaymentType = 'AnnualPropertyWebsite'
+
+	SELECT @PropertyWebsiteCustomDomainCost = Cost
+	FROM Configuration_PaymentTypes
+	WHERE PaymentType = 'PropertyWebsiteCustomDomain'
+
+	SELECT @PropertyWebsiteSSLCertificateCost = Cost
+	FROM Configuration_PaymentTypes
+	WHERE PaymentType = 'PropertyWebsiteSSLCertificate'
+	
 	SELECT @PropertyWebsiteMonthly = Count(1)
 	FROM Payments_Logs A WITH (NOLOCK)
 	INNER JOIN vw_AppUser_AppUserContexts B WITH (NOLOCK) ON A.IdAppUser = B.IdAppUser
@@ -82,7 +102,7 @@ BEGIN
 		AND A.DateCreated <= @EndDate
 		AND B.IdAccountGroup = @IdAccountGroup
 
-	SET @TotalRevenue = (@PropertyWebsiteMonthly * 7) + (@PropertyWebsiteAnnual * 28) + (@CustomDomainPurchased * 15) + (@SSLCertficatesPurchased * 15)
+	SET @TotalRevenue = (@PropertyWebsiteMonthly * @MonthlyPropertyWebsiteCost) + (@PropertyWebsiteAnnual * @AnnualPropertyWebsiteCost) + (@CustomDomainPurchased * @PropertyWebsiteCustomDomainCost) + (@SSLCertficatesPurchased * @PropertyWebsiteSSLCertificateCost)
 
 	SELECT @PropertyWebsiteMonthly AS 'Monthly Website Purchased'
 		,@PropertyWebsiteAnnual AS 'Annual Website Purchased'
