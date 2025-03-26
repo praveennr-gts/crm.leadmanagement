@@ -134,6 +134,7 @@ BEGIN
 				FROM Configuration_LeadTypes
 				WHERE [Key] = 'affinity-mobile-app'
 				)
+
 	SET @IdWebsiteForWebsiteLead = (
 			SELECT TOP 1 Idwebsite
 			FROM Cache_ParentAccounts
@@ -211,42 +212,43 @@ BEGIN
 
 	IF @IdLeadType = 10
 	BEGIN
-		INSERT INTO BrokerWebsite_WebsiteLeads (
-			[IdWebsite]
-			,[ClientIdWebsite]
-			,[IdAccount]
-			,[Name]
-			,[Email]
-			,[Phone]
-			,[Message]
-			,[IdRecord]
-			,[ContactIdAgent]
-			,[Title]
-			,[PropertyThumbnail]
-			,[Channel]
-			,[SEOUrl]
-			,[RecordType]
-			,[IdLeadType]
-			,[DateCreated]
-			,[Address]
-			)
-		SELECT @IdWebsiteForWebsiteLead
-			,@IdWebsite
-			,@IdAccount
-			,@Name
-			,@Email
-			,@Phone
-			,@Message
-			,@IdRecord
-			,@ContactIdAgent
-			,@Title
-			,@PropertyThumbnail
-			,@Channel
-			,@SEOUrl
-			,@RecordType
-			,@IdLeadType
-			,@DateCreated
-			,@Address
+
+	INSERT INTO BrokerWebsite_WebsiteLeads (
+		[IdWebsite]
+		,[ClientIdWebsite]
+		,[IdAccount]
+		,[Name]
+		,[Email]
+		,[Phone]
+		,[Message]
+		,[IdRecord]
+		,[ContactIdAgent]
+		,[Title]
+		,[PropertyThumbnail]
+		,[Channel]
+		,[SEOUrl]
+		,[RecordType]
+		,[IdLeadType]
+		,[DateCreated]
+		,[Address]
+		)
+	SELECT @IdWebsiteForWebsiteLead
+		,@IdWebsite
+		,@IdAccount
+		,@Name
+		,@Email
+		,@Phone
+		,@Message
+		,@IdRecord
+		,@ContactIdAgent
+		,@Title
+		,@PropertyThumbnail
+		,@Channel
+		,@PropertyLink
+		,@RecordType
+		,@IdLeadType
+		,@DateCreated
+		,@Address
 	END
 
 	BEGIN TRY
@@ -294,8 +296,8 @@ BEGIN
 	END CATCH
 
 	IF @IdLeadType = 10
-		AND @SEOUrl LIKE 'https://%.elliman.com/%'
-		AND @SEOUrl NOT LIKE 'https://www.elliman.com%'
+		AND @PropertyLink LIKE 'https://%.elliman.com/%'
+		AND @PropertyLink NOT LIKE 'https://www.elliman.com%'
 		AND @IdRecord LIKE '%-l-%'
 	BEGIN
 		CREATE TABLE #Agents_DE (
@@ -800,9 +802,9 @@ BEGIN
 				OR [Name] = 'All'
 			ORDER BY IdChannel DESC
 
-			IF @IdWebsite = 756
-				AND @IdRecord NOT LIKE '%-l-%'
-				SET @IdChannel = 3
+
+			IF @IdWebsite = 756 AND @IdRecord NOT LIKE '%-l-%'
+			SET @IdChannel = 3
 
 			SELECT @ContactIdAgent = ISNULL(ProcessingIdAgent, @ContactIdAgent)
 				,@PrimaryAccount = ISNULL(IdAccountPrimary, @PrimaryAccount)
@@ -865,7 +867,7 @@ BEGIN
 				SELECT @ContactIdAgent = IdAgent
 				FROM dbo.Cache_Agent WITH (NOLOCK)
 				WHERE IdWebsite = 453
-					AND @SEOUrl LIKE CASE 
+					AND @PropertyLink LIKE CASE 
 						WHEN AgentUrl LIKE 'http://%'
 							THEN '%' + AgentUrl + '%'
 						ELSE '%http://' + AgentUrl + '.soleilsir.com%'
@@ -883,7 +885,7 @@ BEGIN
 						SELECT 1
 						FROM dbo.Cache_Agent WITH (NOLOCK)
 						WHERE IdWebsite = 616
-							AND @SEOUrl LIKE CASE 
+							AND @PropertyLink LIKE CASE 
 								WHEN AgentUrl LIKE 'https://%'
 									THEN '%' + AgentUrl + '%'
 								ELSE '%https://' + AgentUrl + '.kurfiss.com%'
@@ -993,7 +995,7 @@ BEGIN
 							AND IdRecord = @IdRecord
 							AND RecordType = @RecordType
 							AND [Message] = @Message
-							AND ReferrerUrl = @SEOUrl
+							AND ReferrerUrl = @PropertyLink
 						)
 				BEGIN
 					SELECT @IdLead AS Result
@@ -1810,7 +1812,7 @@ BEGIN
 					,@IdRecord
 					,@RecordType
 					,@Message
-					,@SEOUrl
+					,@PropertyLink
 					,@RequestDateTime
 					,@DateCreated
 					,@IdLogMPSEmail
@@ -1885,7 +1887,7 @@ BEGIN
 						,@IdAccountGroup
 						,1
 						,NULL
-						,'city-realty'
+						,'city-realty' 
 						,'526/526/1'
 						,GETDATE()
 
@@ -1908,6 +1910,7 @@ BEGIN
 				--	AND ISNULL(@ContactIdAgent, '') = ''
 				--BEGIN
 				--	SET @EnableRouting = 'N'
+
 				--	IF EXISTS (
 				--			SELECT TOP 1 1
 				--			FROM [Configuration_LeadRouting_Region]
@@ -1917,6 +1920,7 @@ BEGIN
 				--		DECLARE @Region_RentalIdAgent NVARCHAR(50)
 				--			,@Region_RentalIdAppuser INT
 				--			,@CountOfRegionWebsite INT
+
 				--		SET @Region_RentalIdAppuser = (
 				--				SELECT IdAppuser
 				--				FROM [Configuration_LeadRouting_Region]
@@ -1934,6 +1938,7 @@ BEGIN
 				--				FROM [Configuration_LeadRouting_Region]
 				--				WHERE RegionIdWebsite = @ClientIdWebsite
 				--				)
+
 				--		INSERT INTO ContactSecondaryOwners (
 				--			IdContact
 				--			,IdAppUser
@@ -1952,6 +1957,7 @@ BEGIN
 				--			,'clearing-center'
 				--			,'526/526/1'
 				--			,GETDATE()
+
 				--		IF NOT EXISTS (
 				--				SELECT TOP 1 1
 				--				FROM dbo.ContactTypes WITH (NOLOCK)
@@ -1964,6 +1970,7 @@ BEGIN
 				--				)
 				--			SELECT @IdContact
 				--				,31
+
 				--		IF (@CountOfRegionWebsite > 1)
 				--		BEGIN
 				--			UPDATE [Configuration_LeadRouting_Region]
@@ -1971,6 +1978,7 @@ BEGIN
 				--			WHERE RegionIdWebsite = @ClientIdWebsite
 				--				AND OrderNo = 1
 				--				AND IdAgents = @Region_RentalIdAgent
+
 				--			SELECT RegionIdWebsite
 				--				,IdAgents
 				--				,OrderNo
@@ -1980,6 +1988,7 @@ BEGIN
 				--			WHERE RegionIdWebsite = @ClientIdWebsite
 				--				AND OrderNo <> 0
 				--			ORDER BY OrderNo
+
 				--			--Add First Record to Last Record
 				--			INSERT INTO #tmp (
 				--				RegionIdWebsite
@@ -1991,6 +2000,7 @@ BEGIN
 				--				,@Region_RentalIdAgent
 				--				,0
 				--				,@CountOfRegionWebsite
+
 				--			-- Update New OrderNo
 				--			MERGE [Configuration_LeadRouting_Region] AS TGET
 				--			USING #tmp AS SRCE
@@ -2000,6 +2010,7 @@ BEGIN
 				--				THEN
 				--					UPDATE
 				--					SET TGET.OrderNo = SRCE.NewOrder;
+
 				--			DROP TABLE #tmp;
 				--		END
 				--	END
@@ -2010,10 +2021,12 @@ BEGIN
 				--			,@ZipIdAppuser INT
 				--			,@GetIdZipCode INT
 				--			,@CountOfZip INT
+
 				--		SELECT @IdListing_ZipCode = a.AddrZip
 				--		FROM CRM_AffinityData.crm.IndBrokersG2_Endeca_Listings a
 				--		JOIN CRM_AffinityData.crm.[IndBrokersG2_Endeca_ListingsByIdWebsite] b ON a.IdListing = b.IdListing
 				--		WHERE b.IdListing_Web = @IdRecord
+
 				--		IF @IdRecord LIKE '%-c-%'
 				--		BEGIN
 				--			SELECT @IdListing_ZipCode = a.AddrZip
@@ -2021,6 +2034,7 @@ BEGIN
 				--			INNER JOIN CRM_AffinityData.crm.[IndBrokersG2_Endeca_CommunityByIdWebsite] b ON a.IdCommunity = b.IdCommunity
 				--			WHERE b.IdCommunity_Web = @IdRecord
 				--		END
+
 				--		IF EXISTS (
 				--				SELECT TOP 1 1
 				--				FROM Configuration_Region_Zipcode
@@ -2049,6 +2063,7 @@ BEGIN
 				--					FROM Configuration_LeadRouting_Region
 				--					WHERE IdZipCode = @GetIdZipCode
 				--					)
+
 				--			INSERT INTO ContactSecondaryOwners (
 				--				IdContact
 				--				,IdAppUser
@@ -2067,6 +2082,7 @@ BEGIN
 				--				,'clearing-center'
 				--				,'526/526/1'
 				--				,GETDATE()
+
 				--			IF NOT EXISTS (
 				--					SELECT TOP 1 1
 				--					FROM dbo.ContactTypes WITH (NOLOCK)
@@ -2079,6 +2095,7 @@ BEGIN
 				--					)
 				--				SELECT @IdContact
 				--					,31
+
 				--			IF (@CountOfZip > 1)
 				--			BEGIN
 				--				UPDATE [Configuration_LeadRouting_Region]
@@ -2086,6 +2103,7 @@ BEGIN
 				--				WHERE IdZipCode = @GetIdZipCode
 				--					AND OrderNo = 1
 				--					AND IdAgents = @ZipIdAgent
+
 				--				SELECT IdZipCode
 				--					,IdAgents
 				--					,OrderNo
@@ -2095,6 +2113,7 @@ BEGIN
 				--				WHERE IdZipCode = @GetIdZipCode
 				--					AND OrderNo <> 0
 				--				ORDER BY OrderNo
+
 				--				--Add First Record to Last Record
 				--				INSERT INTO #tmp1 (
 				--					IdZipCode
@@ -2106,6 +2125,7 @@ BEGIN
 				--					,@ZipIdAgent
 				--					,0
 				--					,@CountOfZip
+
 				--				-- Update New OrderNo
 				--				MERGE [Configuration_LeadRouting_Region] AS TGET
 				--				USING #tmp1 AS SRCE
@@ -2115,11 +2135,13 @@ BEGIN
 				--					THEN
 				--						UPDATE
 				--						SET TGET.OrderNo = SRCE.NewOrder;
+
 				--				DROP TABLE #tmp1;
 				--			END
 				--		END
 				--	END
 				--END
+
 				IF @IdAccountgroup = 585
 					AND @AddressState = 'GB'
 				BEGIN
@@ -2199,7 +2221,7 @@ BEGIN
 						,@IdLeadType = @IdLeadType
 						,@Idagent = @ContactIdAgent
 						,@Address = @Address
-						,@SEOUrl = @SEOUrl
+						,@SEOUrl = @PropertyLink
 				END
 			END
 					--------------------------------------------    
@@ -2299,7 +2321,7 @@ BEGIN
 						,@IdLeadType = @IdLeadType
 						,@Idagent = @ContactIdAgent
 						,@Address = @Address
-						,@SEOUrl = @SEOUrl
+						,@SEOUrl = @PropertyLink
 				END
 
 				IF @IdAccountGroup = 526
@@ -2676,7 +2698,7 @@ BEGIN
 					,@IdRecord
 					,@RecordType
 					,@Message
-					,@SEOUrl
+					,@PropertyLink
 					,@RequestDateTime
 					,@DateCreated
 					,@IdLogMPSEmail
@@ -2688,6 +2710,7 @@ BEGIN
 					,@ListingPrice
 					)
 			END
+			
 
 			--IF (
 			--		@IdAccountGroup = 526
@@ -2705,14 +2728,17 @@ BEGIN
 			--			OR @Title = 'Elliman.com - Thinking of Selling Lead'
 			--			)
 			--		)
-			--        BEGIN
+   --        BEGIN
+
 			--    UPDATE lead
 			--	SET LeadFlag = 'Company Lead'
 			--	WHERE Idlead = @IdLead
 			--	AND ISNULL(LeadFlag,'') = '' 
+
 			--    SELECT @IdContact = IdContact
 			--	FROM Lead 
 			--	WHERE IdLead =@IdLead
+				
 			----IF NOT EXISTS (
 			----			SELECT TOP 1 1
 			----			FROM ContactSecondaryOwners
@@ -2738,7 +2764,9 @@ BEGIN
 			----			,'526/526/1'
 			----			,GETDATE()
 			----	END
+				
 			--END
+
 			UPDATE Lead
 			SET DateLastActive = Getdate()
 			WHERE IdLead = @IdLead
@@ -2787,8 +2815,7 @@ BEGIN
 					AND ISNULL(@ContactIdAgent, '') = ''
 					)
 			BEGIN
-				EXEC [usp_CRM_WFP_NewInquiryAndPortfolio_Notification] @IdLead = @Idlead
-					,@IdEmailtemplate = 84137
+				EXEC [usp_CRM_WFP_NewInquiryAndPortfolio_Notification] @IdLead = @Idlead, @IdEmailtemplate = 84137
 			END
 
 			--------------------------------------------    
@@ -3071,8 +3098,7 @@ BEGIN
 			BEGIN
 				SELECT @IdContactType = IdContactType
 				FROM dbo.Contact_ContactTypes
-				WHERE NAME = 'Residential Buyer'
-					AND @IdRecord LIKE '%-l-%'
+				WHERE NAME = 'Residential Buyer' AND @IdRecord like '%-l-%'
 
 				IF NOT EXISTS (
 						SELECT 1
