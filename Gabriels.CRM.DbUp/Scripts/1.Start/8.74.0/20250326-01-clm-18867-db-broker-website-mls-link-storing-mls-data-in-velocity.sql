@@ -1,0 +1,39 @@
+IF NOT EXISTS (
+		SELECT 1
+		FROM INFORMATION_SCHEMA.TABLES
+		WHERE TABLE_NAME = 'BrokerWebsite_MLS'
+		)
+BEGIN
+	CREATE TABLE BrokerWebsite_MLS (
+		IdAppUser INT NOT NULL
+		,IdWebsite INT NOT NULL
+		,IdMLS NVARCHAR(100) NOT NULL
+		,IsApproved BIT NOT NULL
+		,IsActive BIT NOT NULL
+		,DateCreated DATETIME NOT NULL
+		,DateUpdated DATETIME NOT NULL
+		,CONSTRAINT PK_BrokerWebsite_MLS PRIMARY KEY (
+			IdWebsite
+			,IdMLS
+			)
+		);
+END
+GO
+
+IF NOT EXISTS (
+		SELECT 1
+		FROM INFORMATION_SCHEMA.TABLES
+		WHERE TABLE_NAME = 'Archive_BrokerWebsite_MLS'
+		)
+BEGIN
+	CREATE TABLE Archive_BrokerWebsite_MLS (
+		IdAppuser [INT] NOT NULL
+		,IdWebsite [INT] NOT NULL
+		,IdMLS [nvarchar](100) NOT NULL
+		,IsApproved [BIT] NOT NULL
+		,IsActive [BIT] NOT NULL
+		,DateCreated DATETIME NOT NULL
+		,DateUpdated DATETIME NOT NULL
+		,DateDeleted DATETIME NOT NULL
+		)
+END
