@@ -25,7 +25,8 @@ namespace Gabriels.CRM.BusinessLayer.WebsiteSettings
 		// collection of website settings per id website
 		private static readonly ConcurrentDictionary<int, SiteSettings> WebsiteSettings = new ConcurrentDictionary<int, SiteSettings>();
 
-		public WebsiteSettingsBL(IWebsiteSettingsDAL websiteSettingsDAL, IApplicationUserProvider applicationUserProvider)
+		public WebsiteSettingsBL(IWebsiteSettingsDAL websiteSettingsDAL,
+			IApplicationUserProvider applicationUserProvider)
 		{
 			_websiteSettingsDAL = websiteSettingsDAL;
 			_applicationUserProvider = applicationUserProvider;
