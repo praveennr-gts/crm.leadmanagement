@@ -1099,7 +1099,7 @@ namespace LeadManagement.ajax
 
 				case CloseDataLinkModal:
 				{
-					var doNotResendVerificationEmail = await AccountBL.CloseDataLinkModal(currentUser);
+					var doNotResendVerificationEmail = await AccountBL.CloseDataLinkModal(currentUser.IdAppUser);
 					if (doNotResendVerificationEmail)
 					{
 						return new ProcessActionResult

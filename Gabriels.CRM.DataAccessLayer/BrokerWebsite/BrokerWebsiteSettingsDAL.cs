@@ -21,6 +21,12 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 				IdAppUser = idAppUser
 			});
 
+		public async Task<BrokerWebsiteSeoInfo> GetDefaultSeoAsync(int idAppUser)
+			=> await QueryFirstOrDefaultAsync<BrokerWebsiteSeoInfo>("usp_CRM_BrokerWebsiteSettings_GetDefaultSEO", new
+			{
+				IdAppUser = idAppUser
+			});
+
 		public async Task<int> SetSeoAsync(int idAppUser, BrokerWebsiteSeoInfo seo)
 			=> await ExecuteAsync("usp_CRM_BrokerWebsiteSettings_SaveSEO", new
 			{

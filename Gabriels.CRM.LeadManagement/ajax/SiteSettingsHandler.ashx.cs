@@ -37,7 +37,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Status = true,
 						Data = new
 						{
-							config = WebsiteSettingsBL.GetUserConfiguration()
+							config = await WebsiteSettingsBL.GetUserConfigurationAsync()
 						}
 					};
 				}

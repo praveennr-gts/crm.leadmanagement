@@ -19,8 +19,10 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 			_idAppUser = applicationUserProvider.GetApplicationUser().IdAppUser;
 		}
 
-		public async Task<BrokerWebsiteSeo> GetSeoAsync()
-			=> Mapper.Map<BrokerWebsiteSeo>(await _brokerWebsiteSettingsDAL.GetSeoAsync(_idAppUser));
+		public async Task<BrokerWebsiteSeo> GetSeoAsync(bool isDefault = false)
+			=> isDefault
+				? Mapper.Map<BrokerWebsiteSeo>(await _brokerWebsiteSettingsDAL.GetDefaultSeoAsync(_idAppUser))
+				: Mapper.Map<BrokerWebsiteSeo>(await _brokerWebsiteSettingsDAL.GetSeoAsync(_idAppUser));
 
 		public async Task<bool> SetSeoAsync(BrokerWebsiteSeo seo)
 			=> await _brokerWebsiteSettingsDAL.SetSeoAsync(_idAppUser, Mapper.Map<BrokerWebsiteSeoInfo>(seo)) > 0;

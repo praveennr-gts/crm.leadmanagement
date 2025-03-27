@@ -13,8 +13,8 @@ namespace Gabriels.CRM.BusinessLayer.WebsiteSettings
 
 		Task<int> GetIdWebsiteByDomainAsync();
 
-		Dictionary<string, object> GetUserConfiguration();
+		Task<SortedDictionary<string, object>> GetUserConfigurationAsync();
 
-		Dictionary<string, object> GetDefaultConfiguration();
+		SortedDictionary<string, object> GetDefaultConfiguration();
 	}
 }
