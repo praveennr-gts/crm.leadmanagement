@@ -19,21 +19,30 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 			{
 				case GetBrokerWebsites:
 				{
+					var searchTerm = ActionParameters.GetString("keyword");
+
+					var result = await BrokerBL.GetActiveBrokerWebsitesAsync(searchTerm);
+
 					return new ProcessActionResult
 					{
 						Status = true,
 						Data = new
 						{
-							Websites = await BrokerBL.GetActiveBrokerWebsitesAsync(ActionParameters.GetString("keyword"))
+							Websites = result
 						}
 					};
 				}
+
 				case NotifyMlsApproval:
 				{
+					var mlsName = ActionParameters.GetString("MlsName");
+
+					var response = await BrokerBL.MlsApprovalNotificationAsync(mlsName);
+
 					return new ProcessActionResult
 					{
-						Status = await BrokerBL.MlsApprovalNotificationAsync(ActionParameters.GetString("MlsName")),
-						Data = null
+						Status = response,
+						Data = response
 					};
 				}
 				default:
