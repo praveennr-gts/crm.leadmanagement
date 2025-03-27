@@ -11,6 +11,10 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 		private const string GetBrokerWebsites = "GetBrokerWebsites";
 		private const string NotifyMlsApproval = "NotifyMlsApproval";
 
+		private const string ApproveMLSForWebsite = "ApproveMLSForWebsite";
+		private const string ActivateMLS = "ActivateMLS";
+		private const string DeactivateMLS = "DeactivateMLS ";
+
 		public IBrokerBL BrokerBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -41,10 +45,53 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 
 					return new ProcessActionResult
 					{
+						//TODO: change status to true and use in FE the Data instead of Status
+						//by convention, the status represents the ajax call's status, the data represents the ajax's call result/response.
 						Status = response,
 						Data = response
 					};
 				}
+
+				case ApproveMLSForWebsite:
+				{
+					var idWebsite = ActionParameters.GetInt("IdWebsite");
+					var idMls = ActionParameters.GetInt("IdMLS");
+
+					var response = await BrokerBL.AddMlsToWebsiteAsync(idWebsite, idMls);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = response
+					};
+				}
+
+				case ActivateMLS:
+				{
+					var idMLS = ActionParameters.GetString("IdMLS");
+					
+					var response = await BrokerBL.UpdateMlsStatusAsync(idMLS);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = response
+					};
+				}
+
+				case DeactivateMLS:
+				{
+					var idMLS = ActionParameters.GetString("IdMLS");
+
+					var response = await BrokerBL.UpdateMlsStatusAsync(idMLS, false);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = response
+					};
+				}
+
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");
 			}

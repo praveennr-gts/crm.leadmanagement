@@ -51,5 +51,10 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
         Task<bool> MarkBrokerageSettingsCompletedAsync(bool isBrokerageSettingsCompleted = false);
 
         Task<bool> GetBrokerageSettingsPageStatusAsync();
-    }
+
+
+        Task<bool> AddMlsToWebsiteAsync(int idWebsite, int idMls);
+
+        Task<bool> UpdateMlsStatusAsync(int idMLS, bool isActive = true);
+	}
 }
