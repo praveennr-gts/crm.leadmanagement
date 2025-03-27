@@ -7,6 +7,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
 	{
 		Task<BrokerWebsiteSeoInfo> GetSeoAsync(int idAppUser);
 
+		Task<BrokerWebsiteSeoInfo> GetDefaultSeoAsync(int idAppUser);
+
 		Task<int> SetSeoAsync(int idAppUser, BrokerWebsiteSeoInfo seo);
 
 

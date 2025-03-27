@@ -40,12 +40,17 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			{
 				case GetSeo:
 				{
-					var result = await BrokerWebsiteSettingsBL.GetSeoAsync();
+					var defaultSeo = await BrokerWebsiteSettingsBL.GetSeoAsync(true);
+					var customSeo = await BrokerWebsiteSettingsBL.GetSeoAsync();
 
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = result,
+						Data = new
+						{
+							defaultSEO = defaultSeo,
+							customSEO = customSeo
+						},
 						Message = string.Empty
 					};
 				}

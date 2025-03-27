@@ -5,7 +5,7 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 {
 	public interface IBrokerWebsiteSettingsBL
 	{
-		Task<BrokerWebsiteSeo> GetSeoAsync();
+		Task<BrokerWebsiteSeo> GetSeoAsync(bool isDefault = false);
 
 		Task<bool> SetSeoAsync(BrokerWebsiteSeo seo);
 
