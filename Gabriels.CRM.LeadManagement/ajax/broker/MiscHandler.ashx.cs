@@ -1,15 +1,15 @@
 ﻿using Gabriels.CRM.BusinessLayer.BrokerWebsite;
-using Gabriels.CRM.LeadManagement;
+using LeadManagement.ajax;
 using System;
 using System.Threading.Tasks;
 using System.Web.SessionState;
 
-namespace LeadManagement.ajax.broker
+namespace Gabriels.CRM.LeadManagement.ajax.broker
 {
 	public class MiscHandler : AjaxHandler, IReadOnlySessionState
 	{
-		private const string NotifyMlsApproval = "NotifyMlsApproval";
 		private const string GetBrokerWebsites = "GetBrokerWebsites";
+		private const string NotifyMlsApproval = "NotifyMlsApproval";
 
 		public IBrokerBL BrokerBL { get; set; }
 
@@ -17,14 +17,6 @@ namespace LeadManagement.ajax.broker
 		{
 			switch (action)
 			{
-				case NotifyMlsApproval:
-				{
-					return new ProcessActionResult
-					{
-						Status = await BrokerBL.MlsApprovalNotificationAsync(ActionParameters.GetString("MlsName")),
-						Data = null
-					};
-				}
 				case GetBrokerWebsites:
 				{
 					return new ProcessActionResult
@@ -34,6 +26,14 @@ namespace LeadManagement.ajax.broker
 						{
 							Websites = await BrokerBL.GetActiveBrokerWebsitesAsync(ActionParameters.GetString("keyword"))
 						}
+					};
+				}
+				case NotifyMlsApproval:
+				{
+					return new ProcessActionResult
+					{
+						Status = await BrokerBL.MlsApprovalNotificationAsync(ActionParameters.GetString("MlsName")),
+						Data = null
 					};
 				}
 				default:
