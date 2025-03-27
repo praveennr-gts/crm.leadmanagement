@@ -91,14 +91,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			var serializedConfig = JsonConvert.SerializeObject(_config.Current);
 			var configJObject = JObject.Parse(serializedConfig);
 
-			var mergedonfigurationJson = JObject.FromObject(Entities.Configuration.Configuration.DefaultConfiguration);
-			mergedonfigurationJson.Merge(configJObject, new JsonMergeSettings { MergeArrayHandling = MergeArrayHandling.Union });
+			var mergedConfigurationJson = JObject.FromObject(Entities.Configuration.Configuration.DefaultConfiguration);
+			mergedConfigurationJson .Merge(configJObject, new JsonMergeSettings { MergeArrayHandling = MergeArrayHandling.Union });
 
 			//Act
 			var result = configurationBL.GetConfiguration(serializedConfig);
 
 			//Assert
-			Assert.AreEqual(JsonConvert.SerializeObject(result.Current), JsonConvert.SerializeObject(mergedonfigurationJson.ToObject<Dictionary<string, object>>()));
+			Assert.AreEqual(JsonConvert.SerializeObject(result.Current), JsonConvert.SerializeObject(mergedConfigurationJson .ToObject<Dictionary<string, object>>()));
 		}
 
 		[Test]

@@ -1,8 +1,10 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.WebsiteSettings;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Entities.WebsiteSettings;
 using Gabriels.CRM.DataAccessLayerContracts.WebsiteSettings;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -23,7 +25,8 @@ namespace Gabriels.CRM.BusinessLayer.WebsiteSettings
 		// collection of website settings per id website
 		private static readonly ConcurrentDictionary<int, SiteSettings> WebsiteSettings = new ConcurrentDictionary<int, SiteSettings>();
 
-		public WebsiteSettingsBL(IWebsiteSettingsDAL websiteSettingsDAL, IApplicationUserProvider applicationUserProvider)
+		public WebsiteSettingsBL(IWebsiteSettingsDAL websiteSettingsDAL,
+			IApplicationUserProvider applicationUserProvider)
 		{
 			_websiteSettingsDAL = websiteSettingsDAL;
 			_applicationUserProvider = applicationUserProvider;
@@ -99,14 +102,44 @@ namespace Gabriels.CRM.BusinessLayer.WebsiteSettings
 		/// get the user configuration JSON
 		/// </summary>
 		/// <returns></returns>
-		public Dictionary<string, object> GetUserConfiguration() 
-			=> Entities.Configuration.Configuration.UserConfiguration;
+		public async Task<SortedDictionary<string, object>> GetUserConfigurationAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			if (user?.Configuration?.Current != null)
+			{
+				return new SortedDictionary<string, object>(user.Configuration.Current);
+			}
+
+			var siteSettings = await GetWebsiteSettingsAsync();
+			if (string.IsNullOrEmpty(siteSettings?.Configuration))
+			{
+				return GetDefaultConfiguration();
+			}
+
+			try
+			{
+				// deserialize account feature configuration JSON
+				var accountConfiguration = JObject.Parse(string.IsNullOrEmpty(siteSettings.Configuration)
+					? "{}"
+					: siteSettings.Configuration);
+
+				return accountConfiguration.ToObject<SortedDictionary<string, object>>();
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException(
+					$"Could not deserialize JSON with account feature configuration for website {siteSettings.IdWebsite}. JSON is: {siteSettings.Configuration}",
+					ex));
+				return new SortedDictionary<string, object>();
+			}
+		}
 
 		/// <summary>
 		/// get the default configuration JSON
 		/// </summary>
 		/// <returns></returns>
-		public Dictionary<string, object> GetDefaultConfiguration()
-			=> Entities.Configuration.Configuration.DefaultConfiguration;
+		public SortedDictionary<string, object> GetDefaultConfiguration()
+			=> new SortedDictionary<string, object>(Entities.Configuration.Configuration.DefaultConfiguration);
 	}
 }

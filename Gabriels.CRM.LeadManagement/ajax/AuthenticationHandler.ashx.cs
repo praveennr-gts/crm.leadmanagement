@@ -288,7 +288,7 @@ namespace LeadManagement.ajax
 
 					if (user.IdAppUser > 0 && !user.IsDataLinkCompleted)
 					{
-						await AccountBL.CloseDataLinkModal(user, false);
+						await AccountBL.CloseDataLinkModal(user.IdAppUser, false);
 						await AccountBL.SendEmailConfirmationNotification(user);
 					}
 
