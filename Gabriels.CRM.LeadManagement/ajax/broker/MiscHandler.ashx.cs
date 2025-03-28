@@ -12,8 +12,7 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 		private const string NotifyMlsApproval = "NotifyMlsApproval";
 
 		private const string ApproveMLSForWebsite = "ApproveMLSForWebsite";
-		private const string ActivateMLS = "ActivateMLS";
-		private const string DeactivateMLS = "DeactivateMLS ";
+		private const string SetMLSActiveStatus = "SetMLSActiveStatus ";
 
 		public IBrokerBL BrokerBL { get; set; }
 
@@ -66,24 +65,12 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					};
 				}
 
-				case ActivateMLS:
-				{
-					var idMLS = ActionParameters.GetString("IdMLS");
-					
-					var response = await BrokerBL.UpdateMlsStatusAsync(idMLS);
-
-					return new ProcessActionResult
+				case SetMLSActiveStatus:
 					{
-						Status = true,
-						Data = response
-					};
-				}
+					var idMLS = ActionParameters.GetInt("IdMLS");
+					var isActive = ActionParameters.GetBoolOrNull("IsActive") ?? false;
 
-				case DeactivateMLS:
-				{
-					var idMLS = ActionParameters.GetString("IdMLS");
-
-					var response = await BrokerBL.UpdateMlsStatusAsync(idMLS, false);
+					var response = await BrokerBL.SetMlsActiveStatusAsync(idMLS, isActive);
 
 					return new ProcessActionResult
 					{

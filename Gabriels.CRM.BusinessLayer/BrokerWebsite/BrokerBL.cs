@@ -169,13 +169,13 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 		public async Task<bool> AddMlsToWebsiteAsync(int idWebsite, int idMls)
 		{
 			// check Admin API if (idWebsite, idMLS) return an approved MLS
-			return await _brokerDAL.SaveMlsToWebsiteAsync(_idAppUser, idWebsite, idMls, true) > 0;
+			return await _brokerDAL.SaveMlsToWebsiteAsync(idWebsite, idMls, true) > 0;
 		}
 
-		public async Task<bool> UpdateMlsStatusAsync(int idMls, bool isActive = true)
+		public async Task<bool> SetMlsActiveStatusAsync(int idMls, bool isActive)
 		{
 			// only if isActive == true, check Admin API if (idWebsite, idMLS) return an approved MLS
-			return await _brokerDAL.SaveMlsToWebsiteAsync(_idAppUser, null, idMls, isActive) > 0;
+			return await _brokerDAL.SaveMlsToWebsiteAsync(_user.Website.IdWebsite, idMls, isActive) > 0;
 		}
 
 		private string GetHash(string initialValue) => _md5Hasher.GetHash(initialValue);

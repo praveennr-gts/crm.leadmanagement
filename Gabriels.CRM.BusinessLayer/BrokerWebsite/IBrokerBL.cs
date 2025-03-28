@@ -55,6 +55,6 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 
         Task<bool> AddMlsToWebsiteAsync(int idWebsite, int idMls);
 
-        Task<bool> UpdateMlsStatusAsync(int idMLS, bool isActive = true);
+        Task<bool> SetMlsActiveStatusAsync(int idMLS, bool isActive);
 	}
 }

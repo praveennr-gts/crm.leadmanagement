@@ -170,10 +170,9 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 				IdAppUser = idAppUser
 			});
 
-		public async Task<int> SaveMlsToWebsiteAsync(int idAppUser, int? idWebsite, int idMls, bool isActive)
+		public async Task<int> SaveMlsToWebsiteAsync(int idWebsite, int idMls, bool isActive)
 			=> await ExecuteAsync("usp_CRM_BrokerWebsite_SaveMLS", new
 			{
-				IdAppUser = idAppUser,
 				IdWebsite = idWebsite,
 				IdMLS = idMls,
 				IsActive = isActive
