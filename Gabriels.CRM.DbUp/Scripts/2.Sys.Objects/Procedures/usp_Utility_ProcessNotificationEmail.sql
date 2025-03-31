@@ -2684,9 +2684,9 @@ BEGIN
 		FROM @NotificationType_82
 	END
 
-	IF @IdNotificationType = 83
+	IF @IdNotificationType IN (83,85)
 	BEGIN
-		DECLARE @NotificationType_83 TABLE (
+		DECLARE @NotificationType_8385 TABLE (
 			AgentName VARCHAR(500)
 			,AgentEmail VARCHAR(100)
 			,IdAgent VARCHAR(100)			
@@ -2702,7 +2702,7 @@ BEGIN
 			,MLSName NVARCHAR(500)
 			)
 			
-		INSERT INTO @NotificationType_83 (
+		INSERT INTO @NotificationType_8385 (
 			AgentName
 			,AgentEmail
 			,IdAgent
@@ -2760,10 +2760,10 @@ BEGIN
 		UPDATE a
 		SET a.ProcessStatus = 2
 		FROM Queue_EmailNotification a
-		INNER JOIN @NotificationType_83 b ON a.IdNotificationEmail = b.IdNotificationEmail
+		INNER JOIN @NotificationType_8385 b ON a.IdNotificationEmail = b.IdNotificationEmail
 
 		SELECT *
-		FROM @NotificationType_83
+		FROM @NotificationType_8385
 
 	END
 
