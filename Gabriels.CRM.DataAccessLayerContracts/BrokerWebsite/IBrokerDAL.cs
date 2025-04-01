@@ -46,7 +46,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
 			string profileRoundelImageUrl);
 
 
-		Task<int> MlsApprovalNotificationAsync(int idAppUserContext, string mlsName);
+		Task<int> MlsApprovalNotificationAsync(int idAppUserContext, string mlsName, bool isNew);
 
 		Task<IEnumerable<WebsiteInfo>> GetActiveBrokerWebsitesAsync(string searchTerm);
 

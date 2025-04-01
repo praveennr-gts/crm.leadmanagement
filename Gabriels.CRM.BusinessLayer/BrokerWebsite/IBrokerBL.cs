@@ -44,7 +44,7 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 		Task<bool> UpdateProfileAsync(string name, string email, string password, string profileRoundelImageUrl);
 
 
-		Task<bool> MlsApprovalNotificationAsync(string mlsName);
+		Task<bool> MlsApprovalNotificationAsync(string mlsName, bool isNew);
 
 		Task<IEnumerable<Website>> GetActiveBrokerWebsitesAsync(string searchTerm);
 

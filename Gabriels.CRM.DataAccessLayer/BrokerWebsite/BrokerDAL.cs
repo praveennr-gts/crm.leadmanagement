@@ -143,11 +143,12 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 		});
 
 
-		public async Task<int> MlsApprovalNotificationAsync(int idAppUserContext, string mlsName)
+		public async Task<int> MlsApprovalNotificationAsync(int idAppUserContext, string mlsName, bool isNew)
 			=> await ExecuteAsync("usp_CRM_ProcessVelocityMLSApprovalNotification", new
 			{
 				IdAppUserContext = idAppUserContext,
-				MLSName = mlsName
+				MLSName = mlsName,
+				IsNewMLS = isNew
 			});
 
 		public async Task<IEnumerable<WebsiteInfo>> GetActiveBrokerWebsitesAsync(string searchTerm)

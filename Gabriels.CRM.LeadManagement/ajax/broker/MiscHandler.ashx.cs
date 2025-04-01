@@ -21,7 +21,7 @@ namespace LeadManagement.ajax.broker
 				{
 					return new ProcessActionResult
 					{
-						Status = await BrokerBL.MlsApprovalNotificationAsync(ActionParameters.GetString("MlsName")),
+						Status = await BrokerBL.MlsApprovalNotificationAsync(ActionParameters.GetString("MlsName"), ActionParameters.GetBoolOrNull("isNewMLs") ?? false),
 						Data = null
 					};
 				}

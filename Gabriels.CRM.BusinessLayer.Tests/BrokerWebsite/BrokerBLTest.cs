@@ -171,13 +171,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
 		public async Task Test_MlsApprovalNotificationAsync()
 		{
 			//Arrange
-			brokerDAL.Setup(dal => dal.MlsApprovalNotificationAsync(It.IsAny<int>(), It.IsAny<string>()))
+			brokerDAL.Setup(dal => dal.MlsApprovalNotificationAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
 				.Returns(Task.FromResult<int>(1));
 
             var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
 
 			//Act
-			var result = await brokerBL.MlsApprovalNotificationAsync(It.IsAny<string>());
+			var result = await brokerBL.MlsApprovalNotificationAsync(It.IsAny<string>(), It.IsAny<bool>());
 
 			//Assert
 			Assert.IsTrue(result);
