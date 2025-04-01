@@ -168,5 +168,15 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
             {
                 IdAppUser = idAppUser
             });
+
+        public async Task<int> SaveAddressAsync(int idWebsite, string address, string city, string state, string zipcode)
+            => await ExecuteAsync("usp_CRM_BrokerWebsiteSettings_SaveAddress", new
+            {
+                IdWebsite = idWebsite,
+                Address = address,
+                City = city,
+                State = state,
+                Zipcode = zipcode
+            });
     }
 }

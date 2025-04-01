@@ -41,8 +41,9 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 
 		private const string MarkSetupCompleted = "markSetupCompleted";
 		private const string IsSetupCompleted = "isSetupCompleted";
+        private const string SaveAddress = "saveAddress";
 
-		public IWebsiteManagementBL WebsiteManagementBL { get; set; }
+        public IWebsiteManagementBL WebsiteManagementBL { get; set; }
 
 		public IBrokerBL BrokerBL { get; set; }
 
@@ -369,6 +370,21 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					{
 						Status = true,
 						Data = await BrokerBL.GetBrokerageSettingsPageStatusAsync(),
+						Message = string.Empty
+					};
+				}
+
+				case SaveAddress:
+				{
+					var address = ActionParameters.GetString("address");
+					var city = ActionParameters.GetString("city");
+					var state = ActionParameters.GetString("state");
+					var zipcode = ActionParameters.GetString("zipcode");
+
+					return new ProcessActionResult
+					{
+						Status = await BrokerBL.SaveAddressAsync(address, city, state, zipcode),
+						Data = null,
 						Message = string.Empty
 					};
 				}
