@@ -51,7 +51,7 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 		private readonly IBrokerDAL _brokerDAL;
 
 
-		public BrokerBL(IBrokerDAL brokerDAL, IApplicationUserProvider applicationUserProvider, 
+		public BrokerBL(IBrokerDAL brokerDAL, IApplicationUserProvider applicationUserProvider,
 			IMD5Hasher md5Hasher, IAccountBL accountBL)
 		{
 			_md5Hasher = md5Hasher;
@@ -82,10 +82,10 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 			return status.GetEnumDescription();
 		}
 
-		public async Task<bool> GetSslIsAddedStatusAsync() 
+		public async Task<bool> GetSslIsAddedStatusAsync()
 			=> await _brokerDAL.GetSslIsAddedStatusAsync(_idAppUser);
 
-		public async Task<bool> SetSslCertificateAsync(bool isSslAdded) 
+		public async Task<bool> SetSslCertificateAsync(bool isSslAdded)
 			=> await _brokerDAL.SetSslCertificateAsync(_idAppUser, isSslAdded) > 0;
 
 
@@ -118,7 +118,7 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 			return await _accountBL.AddEmailNotificationAsync(adminUserInfo.IdAppUserContext,
 				(int)NotificationType.BrokerAddAdminUserNotification, notificationData);
 		}
-		
+
 
 		public async Task<bool> UpdateAdminUserAsync(int idAppuser, string name, string email,
 			string profileImageUrl, bool active)
@@ -158,15 +158,16 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 
 		public async Task<IEnumerable<Website>> GetActiveBrokerWebsitesAsync(string searchTerm)
 			=> Mapper.Map<IEnumerable<Website>>(await _brokerDAL.GetActiveBrokerWebsitesAsync(searchTerm));
-		
+
 		public async Task<bool> MarkBrokerageSettingsCompletedAsync(bool isBrokerageSettingsCompleted = false)
 			=> await _brokerDAL.MarkBrokerageSettingsCompletedAsync(_idAppUser, isBrokerageSettingsCompleted) > 0;
 
 		public async Task<bool> GetBrokerageSettingsPageStatusAsync()
 			=> await _brokerDAL.GetBrokerageSettingsPageStatusAsync(_idAppUser);
 
-        public async Task<bool> SaveAddressAsync(string address, string city, string state, string zipcode)
-            => await _brokerDAL.SaveAddressAsync(_user.Website.IdWebsite, address, city, state, zipcode) > 0;
+		public async Task<bool> SaveAddressAsync(string address, string city, string state, string zipcode)
+			=> await _brokerDAL.SaveAddressAsync(_user.Website.IdWebsite, address, city, state, zipcode) > 0;
+
 
 		public async Task<bool> AddMlsToWebsiteAsync(int idWebsite, int idMls)
 		{
@@ -180,6 +181,7 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 			return await _brokerDAL.SaveMlsToWebsiteAsync(_user.Website.IdWebsite, idMls, isActive) > 0;
 		}
 
-        private string GetHash(string initialValue) => _md5Hasher.GetHash(initialValue);
+
+		private string GetHash(string initialValue) => _md5Hasher.GetHash(initialValue);
 	}
 }

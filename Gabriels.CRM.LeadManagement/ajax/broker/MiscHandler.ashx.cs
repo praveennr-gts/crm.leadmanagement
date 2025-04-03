@@ -40,14 +40,16 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 				{
 					var mlsName = ActionParameters.GetString("MlsName");
 
-					var response = await BrokerBL.MlsApprovalNotificationAsync(mlsName);
-
 					return new ProcessActionResult
 					{
 						//TODO: change status to true and use in FE the Data instead of Status
 						//by convention, the status represents the ajax call's status, the data represents the ajax's call result/response.
-						Status = response,
-						Data = response
+						Status = await BrokerBL.MlsApprovalNotificationAsync(mlsName),
+						Data = null,
+						// TODO: add custom message here, if Status = false
+						//Message = response
+						//	? string.Empty
+						//	: "Custom error message."
 					};
 				}
 
@@ -66,7 +68,7 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 				}
 
 				case SetMLSActiveStatus:
-					{
+				{
 					var idMLS = ActionParameters.GetInt("IdMLS");
 					var isActive = ActionParameters.GetBoolOrNull("IsActive") ?? false;
 

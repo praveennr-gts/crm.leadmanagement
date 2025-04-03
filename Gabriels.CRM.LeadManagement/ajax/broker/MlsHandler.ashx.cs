@@ -8,61 +8,66 @@ using System.Web.SessionState;
 
 namespace Gabriels.CRM.LeadManagement.ajax.broker
 {
-    /// <summary>
-    /// Summary description for MlsHandler
-    /// </summary>
-    public class MlsHandler : AjaxHandler, IReadOnlySessionState
-    {
-        private const string AddOffice = "AddOffice";
+	/// <summary>
+	/// Summary description for MlsHandler
+	/// </summary>
+	public class MlsHandler : AjaxHandler, IReadOnlySessionState
+	{
+		private const string AddOffice = "AddOffice";
 		private const string DeleteOffice = "DeleteOffice";
-        private const string UpdateOffice = "UpdateOffice";
-        private const string UpdateOfficeStatus = "UpdateOfficeStatus";        
+		private const string UpdateOffice = "UpdateOffice";
+		private const string UpdateOfficeStatus = "UpdateOfficeStatus";
 
-        public IMlsBL MlsBL { get; set; }
+		public IMlsBL MlsBL { get; set; }
 
-        public override async Task<ProcessActionResult> GetActionResult(string action)
-        {
-            switch (action)
+		public override async Task<ProcessActionResult> GetActionResult(string action)
+		{
+			switch (action)
 			{
 				case AddOffice:
 				{
-                    return new ProcessActionResult
+					return new ProcessActionResult
 					{
-                        Status = await MlsBL.AddOfficeAsync(
-                            ActionParameters.GetInt("IdMLS"), (List<StringValue>)LeadManagementHelper.Deserialize(
-							ActionParameters.GetString("IdOffices"), typeof(List<StringValue>)))					
+						Status = await MlsBL.AddOfficeAsync(
+							ActionParameters.GetInt("IdMLS"),
+							(List<StringValue>)LeadManagementHelper.Deserialize(
+								ActionParameters.GetString("IdOffices"), typeof(List<StringValue>)))
 					};
 				}
-                case DeleteOffice:
+
+				case DeleteOffice:
 				{
 					return new ProcessActionResult
 					{
 						Status = await MlsBL.DeleteOfficeAsync(
-                            ActionParameters.GetString("IdOffice"))
+							ActionParameters.GetString("IdOffice"))
 					};
 				}
-                case UpdateOffice:
+
+				case UpdateOffice:
 				{
 					return new ProcessActionResult
 					{
 						Status = await MlsBL.UpdateOfficeAsync(
-                            ActionParameters.GetInt("IdMLS"),
-                            ActionParameters.GetString("IdOffice"),
-                            ActionParameters.GetBool("OfficeStatus"))
+							ActionParameters.GetInt("IdMLS"),
+							ActionParameters.GetString("IdOffice"),
+							ActionParameters.GetBool("OfficeStatus"))
 					};
 				}
-                case UpdateOfficeStatus:
+
+				case UpdateOfficeStatus:
 				{
 					return new ProcessActionResult
 					{
 						Status = await MlsBL.UpdateOfficeStatusAsync(
-                            ActionParameters.GetString("IdOffice"),
-                            ActionParameters.GetBool("OfficeStatus"))
+							ActionParameters.GetString("IdOffice"),
+							ActionParameters.GetBool("OfficeStatus"))
 					};
-				}                
+				}
+
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");
 			}
-        }
-    }
+		}
+	}
 }
