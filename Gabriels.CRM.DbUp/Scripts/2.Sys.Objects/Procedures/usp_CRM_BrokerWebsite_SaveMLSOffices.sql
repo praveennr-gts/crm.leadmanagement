@@ -46,7 +46,7 @@ BEGIN
 				AND ISNULL(@IdMLS, '') <> ''
 				)
 
-		IF (ISNULL(@IdMLS, '') <> '')
+		IF (ISNULL(@IdMLS, '') <> '' OR @IdMLS = 0)
 		BEGIN
 			INSERT INTO BrokerWebsite_MLSOffices (
 				IdAppuser
