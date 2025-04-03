@@ -31,26 +31,23 @@ BEGIN
 
 	IF (@IsDeleted = 0)
 	BEGIN
-		IF (ISNULL(@IdMLS, '') = '')
-		BEGIN
-			UPDATE BrokerWebsite_MLSOffices
-			SET OfficeStatus = @OfficeStatus
-				,DateUpdated = GETDATE()
-			FROM BrokerWebsite_MLSOffices a WITH (NOLOCK)
-			INNER JOIN @IdOffices b ON a.OfficeId = b.[Value]
-			WHERE IdWebsite = @IdWebsite
-		END
+		UPDATE BrokerWebsite_MLSOffices
+		SET OfficeStatus = @OfficeStatus
+			,DateUpdated = GETDATE()
+		FROM BrokerWebsite_MLSOffices a WITH (NOLOCK)
+		INNER JOIN @IdOffices b ON a.OfficeId = b.[Value]
+		WHERE (
+				IdWebsite = @IdWebsite
+				AND ISNULL(@IdMLS, '') = ''
+				)
+			OR (
+				IdWebsite = @IdWebsite
+				AND IdMLS = @IdMLS
+				AND ISNULL(@IdMLS, '') <> ''
+				)
 
 		IF (ISNULL(@IdMLS, '') <> '')
 		BEGIN
-			UPDATE BrokerWebsite_MLSOffices
-			SET OfficeStatus = @OfficeStatus
-				,DateUpdated = GETDATE()
-			FROM BrokerWebsite_MLSOffices a WITH (NOLOCK)
-			INNER JOIN @IdOffices b ON a.OfficeId = b.[Value]
-			WHERE IdWebsite = @IdWebsite
-				AND IdMLS = @IdMLS
-
 			INSERT INTO BrokerWebsite_MLSOffices (
 				IdAppuser
 				,IdWebsite
