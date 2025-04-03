@@ -57,6 +57,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
         Task<int> SaveAddressAsync(int idWebsite, string address, string city, string state, string zipcode);
 
 
-		Task<int> SaveMlsToWebsiteAsync(int idWebsite, int idMls, bool isActive);
+        Task<int> SaveMlsToWebsiteAsync(int idWebsite, int idMls, bool isActive = true);
 	}
 }

@@ -49,16 +49,18 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 		private readonly int _idAppUser;
 		private readonly IAccountBL _accountBL;
 		private readonly IBrokerDAL _brokerDAL;
+		private readonly IBrokerProxyBL _brokerProxyBL;
 
 
 		public BrokerBL(IBrokerDAL brokerDAL, IApplicationUserProvider applicationUserProvider,
-			IMD5Hasher md5Hasher, IAccountBL accountBL)
+			IMD5Hasher md5Hasher, IAccountBL accountBL, IBrokerProxyBL brokerProxyBL)
 		{
 			_md5Hasher = md5Hasher;
 			_user = applicationUserProvider.GetApplicationUser();
 			_idAppUser = _user.IdAppUser;
 			_accountBL = accountBL;
 			_brokerDAL = brokerDAL;
+			_brokerProxyBL = brokerProxyBL;
 		}
 
 
@@ -169,18 +171,43 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 			=> await _brokerDAL.SaveAddressAsync(_user.Website.IdWebsite, address, city, state, zipcode) > 0;
 
 
-		public async Task<bool> AddMlsToWebsiteAsync(int idWebsite, int idMls)
-		{
-			// check Admin API if (idWebsite, idMLS) return an approved MLS
-			return await _brokerDAL.SaveMlsToWebsiteAsync(idWebsite, idMls, true) > 0;
-		}
+		/// <summary>
+		/// before Adding MLS, double-check Admin API if (idWebsite, idMLS) return an approved MLS
+		/// and add MLS only if that's true
+		/// </summary>
+		/// <param name="adminAPIUrl"></param>
+		/// <param name="idWebsite"></param>
+		/// <param name="idMls"></param>
+		/// <returns></returns>
+		public async Task<bool> AddMlsToWebsiteAsync(string adminAPIUrl, int idWebsite, int idMls)
+			=> await IsMlsApproved(adminAPIUrl, idWebsite, idMls) &&
+			   await _brokerDAL.SaveMlsToWebsiteAsync(idWebsite, idMls) > 0;
 
-		public async Task<bool> SetMlsActiveStatusAsync(int idMls, bool isActive)
-		{
-			// only if isActive == true, check Admin API if (idWebsite, idMLS) return an approved MLS
-			return await _brokerDAL.SaveMlsToWebsiteAsync(_user.Website.IdWebsite, idMls, isActive) > 0;
-		}
+		/// <summary>
+		/// only if isActive == true, double-check Admin API if (idWebsite, idMLS) return an approved MLS
+		/// and only if that's true also, save MLS
+		/// </summary>
+		/// <param name="adminAPIUrl"></param>
+		/// <param name="idMls"></param>
+		/// <param name="isActive"></param>
+		/// <returns></returns>
+		public async Task<bool> SetMlsActiveStatusAsync(string adminAPIUrl, int idMls, bool isActive)
+			=> isActive &&
+			   await IsMlsApproved(adminAPIUrl, _user.Website.IdWebsite, idMls) &&
+			   await _brokerDAL.SaveMlsToWebsiteAsync(_user.Website.IdWebsite, idMls) > 0;
 
+
+		/// <summary>
+		/// Check Admin API if (idWebsite, idMLS) return an approved MLS
+		/// </summary>
+		/// <param name="adminAPIUrl"></param>
+		/// <param name="idWebsite"></param>
+		/// <param name="idMls"></param>
+		/// <returns></returns>
+		/// <exception cref="NotImplementedException"></exception>
+		private async Task<bool> IsMlsApproved(string adminAPIUrl, int idWebsite, int idMls)
+			=> string.Equals(await _brokerProxyBL.GetMlsApprovalStatusAsync(adminAPIUrl, idWebsite, idMls),
+				"Approved", StringComparison.InvariantCultureIgnoreCase);
 
 		private string GetHash(string initialValue) => _md5Hasher.GetHash(initialValue);
 	}

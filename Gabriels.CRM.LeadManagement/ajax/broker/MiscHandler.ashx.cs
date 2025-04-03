@@ -58,7 +58,7 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					var idWebsite = ActionParameters.GetInt("IdWebsite");
 					var idMls = ActionParameters.GetInt("IdMLS");
 
-					var response = await BrokerBL.AddMlsToWebsiteAsync(idWebsite, idMls);
+					var response = await BrokerBL.AddMlsToWebsiteAsync(LeadManagementHelper.AdminAPIUrl, idWebsite, idMls);
 
 					return new ProcessActionResult
 					{
@@ -72,7 +72,7 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					var idMLS = ActionParameters.GetInt("IdMLS");
 					var isActive = ActionParameters.GetBoolOrNull("IsActive") ?? false;
 
-					var response = await BrokerBL.SetMlsActiveStatusAsync(idMLS, isActive);
+					var response = await BrokerBL.SetMlsActiveStatusAsync(LeadManagementHelper.AdminAPIUrl, idMLS, isActive);
 
 					return new ProcessActionResult
 					{
