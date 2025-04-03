@@ -230,5 +230,21 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
             //Assert
             Assert.IsTrue(result);
         }
+
+        [Test]
+        public async Task Test_SaveAddressAsync()
+        {
+            //Arrange
+            brokerDAL.Setup(dal => dal.SaveAddressAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+                .Returns(Task.FromResult<int>(1));
+
+            var brokerBL = new BrokerBL(brokerDAL.Object, applicationUserProvider.Object, md5Hasher.Object, accountBL.Object);
+
+            //Act
+            var result = await brokerBL.SaveAddressAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
+
+            //Assert
+            Assert.IsTrue(result);
+        }
     }
 }

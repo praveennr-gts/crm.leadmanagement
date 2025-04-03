@@ -53,6 +53,9 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
         Task<bool> GetBrokerageSettingsPageStatusAsync();
 
 
+        Task<bool> SaveAddressAsync(string address, string city, string state, string zipcode);
+
+
         Task<bool> AddMlsToWebsiteAsync(int idWebsite, int idMls);
 
         Task<bool> SetMlsActiveStatusAsync(int idMLS, bool isActive);
