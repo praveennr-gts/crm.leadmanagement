@@ -51,5 +51,7 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
         Task<bool> MarkBrokerageSettingsCompletedAsync(bool isBrokerageSettingsCompleted = false);
 
         Task<bool> GetBrokerageSettingsPageStatusAsync();
+
+        Task<bool> SaveAddressAsync(string address, string city, string state, string zipcode);
     }
 }

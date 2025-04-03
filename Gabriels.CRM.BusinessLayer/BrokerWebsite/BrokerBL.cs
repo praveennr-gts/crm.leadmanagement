@@ -165,7 +165,9 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 		public async Task<bool> GetBrokerageSettingsPageStatusAsync()
 			=> await _brokerDAL.GetBrokerageSettingsPageStatusAsync(_idAppUser);
 
+        public async Task<bool> SaveAddressAsync(string address, string city, string state, string zipcode)
+            => await _brokerDAL.SaveAddressAsync(_user.Website.IdWebsite, address, city, state, zipcode) > 0;
 
-		private string GetHash(string initialValue) => _md5Hasher.GetHash(initialValue);
+        private string GetHash(string initialValue) => _md5Hasher.GetHash(initialValue);
 	}
 }
