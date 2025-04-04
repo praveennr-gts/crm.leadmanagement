@@ -205,7 +205,7 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 		/// <param name="idMls"></param>
 		/// <returns></returns>
 		/// <exception cref="NotImplementedException"></exception>
-		private async Task<bool> IsMlsApproved(string adminAPIUrl, int idWebsite, int idMls)
+		public async Task<bool> IsMlsApproved(string adminAPIUrl, int idWebsite, int idMls)
 			=> string.Equals(await _brokerProxyBL.GetMlsApprovalStatusAsync(adminAPIUrl, idWebsite, idMls),
 				"Approved", StringComparison.InvariantCultureIgnoreCase);
 

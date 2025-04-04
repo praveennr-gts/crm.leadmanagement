@@ -58,5 +58,7 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 		Task<bool> AddMlsToWebsiteAsync(string adminAPIUrl, int idWebsite, int idMls);
 
 		Task<bool> SetMlsActiveStatusAsync(string adminAPIUrl, int idMLS, bool isActive);
+
+		Task<bool> IsMlsApproved(string adminAPIUrl, int idWebsite, int idMls);
 	}
 }
