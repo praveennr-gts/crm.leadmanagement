@@ -187,5 +187,24 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 			var result = await WebRequester.GetAsync(url, queryString);
 			return string.IsNullOrWhiteSpace(result) ? null : JsonConvert.DeserializeObject<List<Country>>(result);
 		}
+
+		public async Task<string> GetMlsApprovalStatusAsync(string adminApiUrl, int idWebsite, int idMls)
+		{
+			var websiteInfo = await WebsiteSettingsBL.GetWebsiteSettingsAsync();
+
+			var url = $"{adminApiUrl}/api/MLS/GetMLSByWebsiteId?";
+			var queryString = $"idWebsite={idWebsite}&idMLS={idMls}";
+
+			// bypass certificate errors since GTS is in control of the Admin API services
+			System.Net.ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
+
+			var result = await WebRequester.GetAsync(url, queryString);
+
+			var mls = !string.IsNullOrWhiteSpace(result)
+				? JsonConvert.DeserializeObject<PremiumAgentWebsite>(result)
+				: null;
+
+			return string.IsNullOrEmpty(mls?.DomainName) ? string.Empty : mls.DomainName; //mls.MLSApproval
+		}
 	}
 }
