@@ -143,11 +143,12 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 		});
 
 
-		public async Task<int> MlsApprovalNotificationAsync(int idAppUserContext, string mlsName)
+		public async Task<int> MlsApprovalNotificationAsync(int idAppUserContext, string mlsName, bool isNewMls)
 			=> await ExecuteAsync("usp_CRM_ProcessVelocityMLSApprovalNotification", new
 			{
 				IdAppUserContext = idAppUserContext,
-				MLSName = mlsName
+				MLSName = mlsName,
+				IsNewMLS = isNewMls
 			});
 
 		public async Task<IEnumerable<WebsiteInfo>> GetActiveBrokerWebsitesAsync(string searchTerm)
@@ -170,7 +171,7 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 				IdAppUser = idAppUser
 			});
 
-		public async Task<int> SaveAddressAsync(int idWebsite, string address, string city, 
+		public async Task<int> SaveAddressAsync(int idWebsite, string address, string city,
 			string state, string zipcode)
 			=> await ExecuteAsync("usp_CRM_BrokerWebsiteSettings_SaveAddress", new
 			{

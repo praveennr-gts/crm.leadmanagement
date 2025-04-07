@@ -155,8 +155,9 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 				string.IsNullOrEmpty(password) ? null : GetHash(password), profileRoundelImageUrl) > 0;
 
 
-		public async Task<bool> MlsApprovalNotificationAsync(string mlsName)
-			=> await _brokerDAL.MlsApprovalNotificationAsync(_user.CurrentContext.IdAppUserContext, mlsName) > 0;
+		public async Task<bool> MlsApprovalNotificationAsync(string mlsName, bool isNewMls)
+			=> await _brokerDAL.MlsApprovalNotificationAsync(_user.CurrentContext.IdAppUserContext,
+				mlsName, isNewMls) > 0;
 
 		public async Task<IEnumerable<Website>> GetActiveBrokerWebsitesAsync(string searchTerm)
 			=> Mapper.Map<IEnumerable<Website>>(await _brokerDAL.GetActiveBrokerWebsitesAsync(searchTerm));

@@ -39,12 +39,13 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 				case NotifyMlsApproval:
 				{
 					var mlsName = ActionParameters.GetString("MlsName");
+					var isNewMls = ActionParameters.GetBoolOrNull("isNewMLS") ?? false;
 
 					return new ProcessActionResult
 					{
 						//TODO: change status to true and use in FE the Data instead of Status
 						//by convention, the status represents the ajax call's status, the data represents the ajax's call result/response.
-						Status = await BrokerBL.MlsApprovalNotificationAsync(mlsName),
+						Status = await BrokerBL.MlsApprovalNotificationAsync(mlsName, isNewMls),
 						Data = null,
 						// TODO: add custom message here, if Status = false
 						//Message = response
