@@ -7,26 +7,40 @@ GO
 CREATE
 	OR
 
-ALTER PROCEDURE dbo.[usp_CRM_ProcessVelocityMLSApprovalNotification]
-	@IdAppUserContext INT
+ALTER PROCEDURE [dbo].[usp_CRM_ProcessVelocityMLSApprovalNotification] @IdAppUserContext INT
 	,@MLSName NVARCHAR(500)
+	,@IsNewMLS BIT = 0
 AS
 BEGIN
-	DECLARE @IdNotificationType INT, @MLS_Name NVARCHAR(500)
+	--- This SP is used for sending the Existing and New MLS notification for Broker.
+	DECLARE @IdNotificationType INT
+		,@MLS_Name NVARCHAR(500)
+		,@NotificationTypeName VARCHAR(300)
 
-	SELECT @IdNotificationType = IdNotificationType
-	FROM NotificationType
-	WHERE [Description] = 'Velocity MLS Approval Notification'
+	IF (@IsNewMLS = 0)
+	BEGIN
+		SELECT @IdNotificationType = IdNotificationType
+			,@NotificationTypeName = [Description]
+		FROM NotificationType
+		WHERE [Description] = 'Velocity MLS Approval Notification'
+	END
+	ELSE
+	BEGIN
+		SELECT @IdNotificationType = IdNotificationType
+			,@NotificationTypeName = [Description]
+		FROM NotificationType
+		WHERE [Description] = 'Velocity Add New MLS Notification'
+	END
 
-	SET @MLS_Name = '{"MLSName":'+@MLSName+'}'
+	SET @MLS_Name = '{"MLSName":' + @MLSName + '}'
 
 	EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = @IdNotificationType
-	,@Comments = 'Velocity MLS Approval Notification'
-	,@IdAppUserContext = @IdAppUserContext
-	,@NotificationData = @MLS_Name
+		,@Comments = @NotificationTypeName
+		,@IdAppUserContext = @IdAppUserContext
+		,@NotificationData = @MLS_Name
 END
 GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_ProcessVelocityMLSApprovalNotification
 	TO [crm]
-
