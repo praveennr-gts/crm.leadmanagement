@@ -44,13 +44,13 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 			{
 				IdAppUser = idAppUser
 			});
-		
+
 		public async Task<bool> GetSslIsAddedStatusAsync(int idAppUser)
 			=> await QueryFirstOrDefaultAsync<bool>("usp_CRM_BrokerWebsite_GetSSLCertificateIsAdded", new
 			{
 				IdAppUser = idAppUser
 			});
-		
+
 		public async Task<int> SetSslCertificateAsync(int idAppUser, bool isSslAdded)
 			=> await ExecuteAsync("usp_CRM_BrokerWebsite_SaveSSLCertificate", new
 			{
@@ -156,27 +156,38 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 				SearchTerm = searchTerm
 			});
 
-        public async Task<int> MarkBrokerageSettingsCompletedAsync(int idAppUser, bool isBrokerageSettingsCompleted = false)
-            => await ExecuteAsync("usp_CRM_BrokerWebsite_MarkBrokerageSettingsCompleted", new
-            {
-                IdAppUser = idAppUser,
-                IsBrokerageSettingsCompleted = isBrokerageSettingsCompleted
-            });
+		public async Task<int> MarkBrokerageSettingsCompletedAsync(int idAppUser,
+			bool isBrokerageSettingsCompleted = false)
+			=> await ExecuteAsync("usp_CRM_BrokerWebsite_MarkBrokerageSettingsCompleted", new
+			{
+				IdAppUser = idAppUser,
+				IsBrokerageSettingsCompleted = isBrokerageSettingsCompleted
+			});
 
-        public async Task<bool> GetBrokerageSettingsPageStatusAsync(int idAppUser)
-            => await QueryFirstOrDefaultAsync<bool>("usp_CRM_BrokerWebsite_GetBrokerageSettingsPageStatus", new
-            {
-                IdAppUser = idAppUser
-            });
+		public async Task<bool> GetBrokerageSettingsPageStatusAsync(int idAppUser)
+			=> await QueryFirstOrDefaultAsync<bool>("usp_CRM_BrokerWebsite_GetBrokerageSettingsPageStatus", new
+			{
+				IdAppUser = idAppUser
+			});
 
-        public async Task<int> SaveAddressAsync(int idWebsite, string address, string city, string state, string zipcode)
-            => await ExecuteAsync("usp_CRM_BrokerWebsiteSettings_SaveAddress", new
-            {
-                IdWebsite = idWebsite,
-                Address = address,
-                City = city,
-                State = state,
-                Zipcode = zipcode
-            });
-    }
+		public async Task<int> SaveAddressAsync(int idWebsite, string address, string city, 
+			string state, string zipcode)
+			=> await ExecuteAsync("usp_CRM_BrokerWebsiteSettings_SaveAddress", new
+			{
+				IdWebsite = idWebsite,
+				Address = address,
+				City = city,
+				State = state,
+				Zipcode = zipcode
+			});
+
+
+		public async Task<int> SaveMlsToWebsiteAsync(int idWebsite, int idMls, bool isActive = true)
+			=> await ExecuteAsync("usp_CRM_BrokerWebsite_SaveMLS", new
+			{
+				IdWebsite = idWebsite,
+				IdMLS = idMls,
+				IsActive = isActive
+			});
+	}
 }

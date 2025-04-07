@@ -12,7 +12,7 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 
 		Task<bool> SetDomainNameAsync(string domainName, bool isOwnDomain);
 
-		
+
 		Task<string> GetSslTicketStatusAsync();
 
 		Task<bool> GetSslIsAddedStatusAsync();
@@ -48,10 +48,17 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 
 		Task<IEnumerable<Website>> GetActiveBrokerWebsitesAsync(string searchTerm);
 
-        Task<bool> MarkBrokerageSettingsCompletedAsync(bool isBrokerageSettingsCompleted = false);
+		Task<bool> MarkBrokerageSettingsCompletedAsync(bool isBrokerageSettingsCompleted = false);
 
-        Task<bool> GetBrokerageSettingsPageStatusAsync();
+		Task<bool> GetBrokerageSettingsPageStatusAsync();
 
-        Task<bool> SaveAddressAsync(string address, string city, string state, string zipcode);
-    }
+		Task<bool> SaveAddressAsync(string address, string city, string state, string zipcode);
+
+
+		Task<bool> AddMlsToWebsiteAsync(string adminAPIUrl, int idWebsite, int idMls);
+
+		Task<bool> SetMlsActiveStatusAsync(string adminAPIUrl, int idMLS, bool isActive);
+
+		Task<bool> IsMlsApproved(string adminAPIUrl, int idWebsite, int idMls);
+	}
 }

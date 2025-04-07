@@ -55,5 +55,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
 		Task<bool> GetBrokerageSettingsPageStatusAsync(int idAppUser);
 
         Task<int> SaveAddressAsync(int idWebsite, string address, string city, string state, string zipcode);
-    }
+
+
+        Task<int> SaveMlsToWebsiteAsync(int idWebsite, int idMls, bool isActive = true);
+	}
 }
