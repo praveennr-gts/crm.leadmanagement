@@ -29,6 +29,7 @@ namespace LeadManagement.ajax.broker
 						}
 					};
 				}
+
 				case AgentWebsiteActivation:
 				{
 					return new ProcessActionResult
@@ -37,9 +38,14 @@ namespace LeadManagement.ajax.broker
 							ActionParameters.GetString("IdAgent"),
 							ActionParameters.GetBoolOrNull("IsTeam") ?? false
 						),
-						Data = null
+						Data = null,
+						// TODO: add custom message here, if Status = false
+						//Message = response
+						//	? string.Empty
+						//	: "Custom error message."
 					};
 				}
+
 				case AgentWebsiteDeActivation:
 				{
 					return new ProcessActionResult
@@ -47,9 +53,14 @@ namespace LeadManagement.ajax.broker
 						Status = await AgentWebsiteSettingsBL.DeActivateAsync(
 							ActionParameters.GetString("IdAgent")
 						),
-						Data = null
+						Data = null,
+						// TODO: add custom message here, if Status = false
+						//Message = response
+						//	? string.Empty
+						//	: "Custom error message."
 					};
 				}
+
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");
 			}

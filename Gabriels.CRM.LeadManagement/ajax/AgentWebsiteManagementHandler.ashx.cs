@@ -39,8 +39,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = await WebsiteManagementBL.HasWebsiteChangedSincePublish(),
-						Message = string.Empty
+						Data = await WebsiteManagementBL.HasWebsiteChangedSincePublish()
 					};
 				}
 
@@ -54,8 +53,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = !await WebsiteManagementBL.IsPaymentCompleted(),
-						Message = string.Empty
+						Data = !await WebsiteManagementBL.IsPaymentCompleted()
 					};
 				}
 
@@ -75,8 +73,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							Data = new
 							{
 								websiteUrl = response.Details
-							},
-							Message = string.Empty
+							}
 						};
 					}
 
@@ -88,8 +85,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							supportEmail = response.Details,
 							errorNo = response.ErrorNo,
 							idTicket = response.IdTicket
-						},
-						Message = string.Empty
+						}
 					};
 				}
 
@@ -101,8 +97,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Data = new
 						{
 							LastPublishDate = await WebsiteManagementBL.GetLastPublishDate()
-						},
-						Message = string.Empty
+						}
 					};
 				}
 
