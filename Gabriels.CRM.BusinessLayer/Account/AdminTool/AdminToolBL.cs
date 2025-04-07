@@ -1,12 +1,15 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool;
 using Gabriels.CRM.BusinessLayer.WebsiteSettings;
 using Gabriels.CRM.Common.Web;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Net;
 using System.Threading.Tasks;
-using ApplicationUser = Gabriels.CRM.BusinessLayer.Entities.Account.ApplicationUser;
+using Agent = Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool.Agent;
 
 namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 {
@@ -105,7 +108,7 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 			var postData = JsonConvert.SerializeObject(adminToolAgent);
 
 			// bypass certificate errors since GTS is in control of the Admin API services
-			System.Net.ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
+			ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
 
 			var result = await WebRequester.PostAsync(url, queryString, postData);
 			return string.IsNullOrWhiteSpace(result) ? null : JsonConvert.DeserializeObject<Agent>(result);
@@ -124,7 +127,7 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 			var queryString = $"idAccountGroup={websiteInfo.IdAccountGroup}&agentEmail={email}";
 
 			// bypass certificate errors since GTS is in control of the Admin API services
-			System.Net.ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
+			ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
 
 			var result = await WebRequester.GetAsync(url, queryString);
 			return string.IsNullOrWhiteSpace(result) ? null : JsonConvert.DeserializeObject<Agent>(result);
@@ -144,13 +147,15 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 			var queryString = $"idAccountGroup={websiteInfo.IdAccountGroup}&idDataAgent={idAgent}&target=slides&returnDefaultData=true";
 
 			// bypass certificate errors since GTS is in control of the Admin API services
-			System.Net.ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
+			ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
 
 			var result = await WebRequester.GetAsync(url, queryString);
-			return string.IsNullOrWhiteSpace(result) ? null : JsonConvert.DeserializeObject<PremiumAgentWebsite>(result);
+			return string.IsNullOrWhiteSpace(result)
+				? null
+				: JsonConvert.DeserializeObject<PremiumAgentWebsite>(result);
 		}
 
-		public async Task<NavigationLinks[]> GetDefaultNavigationDataLinksFromAffinityAsync(string adminApiUrl, 
+		public async Task<NavigationLinks[]> GetDefaultNavigationDataLinksFromAffinityAsync(string adminApiUrl,
 			int idAccountGroup, string idAgent)
 		{
 			if (idAccountGroup <= 0 || string.IsNullOrWhiteSpace(idAgent))
@@ -164,7 +169,7 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 			var queryString = $"idAccountGroup={websiteInfo.IdAccountGroup}&idDataAgent={idAgent}&target=links&returnDefaultData=true";
 
 			// bypass certificate errors since GTS is in control of the Admin API services
-			System.Net.ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
+			ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
 
 			var result = await WebRequester.GetAsync(url, queryString);
 			var premiumWebsiteAgent = !string.IsNullOrWhiteSpace(result)
@@ -182,7 +187,7 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 			var queryString = $"idAccountGroup={websiteInfo.IdAccountGroup}";
 
 			// bypass certificate errors since GTS is in control of the Admin API services
-			System.Net.ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
+			ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
 
 			var result = await WebRequester.GetAsync(url, queryString);
 			return string.IsNullOrWhiteSpace(result) ? null : JsonConvert.DeserializeObject<List<Country>>(result);
@@ -196,15 +201,23 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 			var queryString = $"idWebsite={idWebsite}&idMLS={idMls}";
 
 			// bypass certificate errors since GTS is in control of the Admin API services
-			System.Net.ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
+			ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
 
 			var result = await WebRequester.GetAsync(url, queryString);
 
-			var mls = !string.IsNullOrWhiteSpace(result)
-				? JsonConvert.DeserializeObject<PremiumAgentWebsite>(result)
-				: null;
+			var mlsResult = !string.IsNullOrWhiteSpace(result)
+				? JsonConvert.DeserializeObject<List<MLSResult>>(result)
+				: new List<MLSResult>();
 
-			return string.IsNullOrEmpty(mls?.DomainName) ? string.Empty : mls.DomainName; //mls.MLSApproval
+			if (!mlsResult.Any())
+			{
+				return string.Empty;
+			}
+
+			var firstMls = mlsResult.FirstOrDefault();
+			return !string.IsNullOrWhiteSpace(firstMls?.MLSApproval)
+				? firstMls.MLSApproval
+				: string.Empty;
 		}
 	}
 }

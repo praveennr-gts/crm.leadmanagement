@@ -12,7 +12,7 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 		private const string NotifyMlsApproval = "NotifyMlsApproval";
 
 		private const string ApproveMLSForWebsite = "ApproveMLSForWebsite";
-		private const string SetMLSActiveStatus = "SetMLSActiveStatus ";
+		private const string SetMLSActiveStatus = "SetMLSActiveStatus";
 
 		public IBrokerBL BrokerBL { get; set; }
 
