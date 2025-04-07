@@ -38,8 +38,8 @@ namespace Gabriels.CRM.LeadManagement
 			new ConcurrentDictionary<string, AuthenticatedUser>();
 
 		public static ApplicationUser CurrentUser => HttpContext.Current?.User?.Identity != null &&
-													 HttpContext.Current.User.Identity.IsAuthenticated &&
-													 HttpContext.Current.User.Identity is ClaimsIdentity
+		                                             HttpContext.Current.User.Identity.IsAuthenticated &&
+		                                             HttpContext.Current.User.Identity is ClaimsIdentity
 			? GetLoginUser(((ClaimsIdentity)HttpContext.Current.User.Identity).FindFirst(ClaimTypes.Sid).Value)
 			: null;
 
@@ -55,8 +55,8 @@ namespace Gabriels.CRM.LeadManagement
 				out DateTime updateDateTime);
 
 			if (!existsUser || !authenticatedUser.IsValidForSession(currentSessionId) ||
-				authenticatedUser.AuthenticationDateTime < updateDateTime ||
-				((bool?)dynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload ?? false))
+			    authenticatedUser.AuthenticationDateTime < updateDateTime ||
+			    ((bool?)dynamicDataProviderFactory.HttpDataProvider.ForceUserProfileReload ?? false))
 			{
 				// get user details
 				var user = AsyncPump.Run(() => Container.Resolve<IAccountBL>()
@@ -105,7 +105,8 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			try
 			{
-				var user = await Container.Resolve<IAccountBL>().GetApplicationUserInfoByTokenAsync(authenticationToken);
+				var user = await Container.Resolve<IAccountBL>().GetApplicationUserInfoByTokenAsync(
+					authenticationToken);
 
 				if (user != null)
 				{
@@ -130,21 +131,23 @@ namespace Gabriels.CRM.LeadManagement
 			var leadType = AsyncPump.Run(() => configurationBL.GetLeadTypeByContextAsync(user));
 			var leadTypeKvp = leadType.Select(t => new KeyValuePair<string, int>(t.Name, t.IdLeadType));
 
-			var leadFlag = AsyncPump.Run(() => leadBL.GetLeadFlagAsync(user.CurrentContext.IdAccount, user.CurrentContext.IdAccountGroup));
+			var leadFlag = AsyncPump.Run(() => leadBL.GetLeadFlagAsync(user.CurrentContext.IdAccount,
+				user.CurrentContext.IdAccountGroup));
 			var leadFlagKvp = leadFlag.Select(t => new KeyValuePair<string, string>(t.LabelClass, t.LeadFlag));
-			var statuses = AsyncPump.Run(() => configurationBL.GetContactStatusesAsync(user.CurrentContext.IdAppUserContext));
+			var statuses = AsyncPump.Run(() => configurationBL.GetContactStatusesAsync(
+				user.CurrentContext.IdAppUserContext));
 
 			// add configuration
 			user.Configuration = configurationBL.GetConfiguration(user.UnparsedConfiguration,
 				JToken.FromObject(leadTypeKvp),
 				JToken.FromObject(leadFlagKvp),
-				JToken.FromObject(
-					statuses.Select(item => new KeyValuePair<string, int>(item.Name, item.IdContactStatus))),
-				LeadManagementHelper.CustomTemplateCollection.ContainsKey(user.Website.IdWebsite)
-					? JToken.FromObject(LeadManagementHelper.CustomTemplateCollection[user.Website.IdWebsite])
+				JToken.FromObject(statuses.Select(item => new KeyValuePair<string, int>(item.Name,
+					item.IdContactStatus))),
+				LeadManagementHelper.CustomTemplateCollection.TryGetValue(user.Website.IdWebsite, out var idWebsite1)
+					? JToken.FromObject(idWebsite1)
 					: null,
-				LeadManagementHelper.CustomViewsCollection.ContainsKey(user.Website.IdWebsite)
-					? JToken.FromObject(LeadManagementHelper.CustomViewsCollection[user.Website.IdWebsite])
+				LeadManagementHelper.CustomViewsCollection.TryGetValue(user.Website.IdWebsite, out var idWebsite2)
+					? JToken.FromObject(idWebsite2)
 					: null,
 				user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAccount
 			);
@@ -204,7 +207,11 @@ namespace Gabriels.CRM.LeadManagement
 		}
 
 
-		// returns the success and the reason (if sign up fails)
+		/// <summary>
+		/// Registers the AppUser based on ActionParams values
+		/// </summary>
+		/// <param name="actionParameters"></param>
+		/// <returns>the success and the reason (if sign up fails)</returns>
 		public static KeyValuePair<int, string> RegisterAppUser(ActionParams actionParameters)
 		{
 			var firstName = actionParameters.GetString("firstname").Trim();
@@ -217,20 +224,29 @@ namespace Gabriels.CRM.LeadManagement
 			return CreateAppUser(idAgent, firstName, lastName, email, idWebsite, websiteUrl);
 		}
 
-		public static string GetHttpExtension(bool isSecureConnection)
-		{
-			return isSecureConnection ? "https://" : "http://";
-		}
+		public static string GetHttpExtension(bool isSecureConnection) 
+			=> isSecureConnection ? "https://" : "http://";
+
 
 		#region Helper Methods
 
-		// returns the success and the reason (if sign up fails)
-		private static KeyValuePair<int, string> CreateAppUser(string idAgent, string firstName, string lastName, string email,
-			int idWebsite, string websiteUrl)
+		/// <summary>
+		/// Creates a new AppUser record
+		/// </summary>
+		/// <param name="idAgent"></param>
+		/// <param name="firstName"></param>
+		/// <param name="lastName"></param>
+		/// <param name="email"></param>
+		/// <param name="idWebsite"></param>
+		/// <param name="websiteUrl"></param>
+		/// <returns>the success and the reason (if sign up fails)</returns>
+		private static KeyValuePair<int, string> CreateAppUser(string idAgent, string firstName, string lastName,
+			string email, int idWebsite, string websiteUrl)
 		{
 			var username = $"{firstName} {lastName}";
 
-			var appUser = AsyncPump.Run(() => Container.Resolve<IAccountBL>().GetApplicationUserInfoByEmailAsync(email));
+			var appUser = AsyncPump.Run(() => Container.Resolve<IAccountBL>()
+				.GetApplicationUserInfoByEmailAsync(email));
 			if (appUser != null)
 			{
 				return new KeyValuePair<int, string>(-1, "User has been already registered.");
@@ -255,15 +271,14 @@ namespace Gabriels.CRM.LeadManagement
 				return new KeyValuePair<int, string>(-1, "Email does not match");
 			}
 
-			var appUserCreateStatus = SaveAppUser(email, firstName, lastName, tempPwdEncrypted, idRecord, idAccount,
-				idAccountGroup, idWebsite);
-			if (appUserCreateStatus.Keys.Count > 0)
+			var savedAppUser = SaveAppUser(email, firstName, lastName, tempPwdEncrypted,
+				idRecord, idAccount, idAccountGroup, idWebsite);
+			if (savedAppUser.Keys.Count > 0)
 			{
-				SendUserConfirmationEmail(Convert.ToInt32(appUserCreateStatus["IdAppUserContext"]), username, email, tempPwd,
-					true, appUserCreateStatus["TemplateHeaderLogo"].ToString(), websiteUrl);
+				SendUserConfirmationEmail(savedAppUser, username, email, tempPwd, websiteUrl);
 			}
 
-			return new KeyValuePair<int, string>((int)appUserCreateStatus["IdAppUser"], "Sign Up/Register Succeeded.");
+			return new KeyValuePair<int, string>((int)savedAppUser["IdAppUser"], "Sign Up/Register Succeeded.");
 		}
 
 		private static Dictionary<string, string> GetAgentByIdAgent(string idAgent)
@@ -279,10 +294,10 @@ namespace Gabriels.CRM.LeadManagement
 					{
 						return new Dictionary<string, string>
 						{
-							{"IdAccount", Convert.ToString(row["IdAccount"])},
-							{"IdAccountGroup", Convert.ToString(row["IdAccountGroup"])},
-							{"IdAgent", Convert.ToString(row["IdAgent"])},
-							{"AgentEmail", Convert.ToString(row["AgentEmail"])},
+							{ "IdAccount", Convert.ToString(row["IdAccount"]) },
+							{ "IdAccountGroup", Convert.ToString(row["IdAccountGroup"]) },
+							{ "IdAgent", Convert.ToString(row["IdAgent"]) },
+							{ "AgentEmail", Convert.ToString(row["AgentEmail"]) },
 							{
 								"AgentName",
 								$"{Convert.ToString(row["AgentNameFirst"])} {Convert.ToString(row["AgentNameLast"])}"
@@ -299,19 +314,10 @@ namespace Gabriels.CRM.LeadManagement
 			return null;
 		}
 
-		private static Dictionary<string, object> SaveAppUser(string email,
-			string firstName,
-			string lastName,
-			string pwdEnc,
-			string idRecord,
-			int idAccount,
-			int idAccountGroup,
-			int? idWebsite = null,
-			string primaryEmail = null,
-			string primaryPhone = null,
-			string websiteName = null,
-			string instagramUrl = null,
-			string realtorProfileUrl = null)
+		private static Dictionary<string, object> SaveAppUser(string email, string firstName, string lastName,
+			string pwdEnc, string idRecord, int idAccount, int idAccountGroup, int? idWebsite = null,
+			string primaryEmail = null, string primaryPhone = null, string websiteName = null,
+			string instagramUrl = null, string realtorProfileUrl = null)
 		{
 			var result = new Dictionary<string, object>();
 
@@ -348,27 +354,43 @@ namespace Gabriels.CRM.LeadManagement
 			return result;
 		}
 
-		internal static void SendUserConfirmationEmail(int idAppUserContext, string username, string userEmail,
-			string userPassword, bool isSignUp = true, string templateHeaderLogo = "", string hostName = "")
+		private static bool SendUserConfirmationEmail(IReadOnlyDictionary<string, object> appUser, string username,
+			string email, string password, string websiteUrl)
+		{
+			var headerLogo = string.Empty;
+			if (appUser.TryGetValue("TemplateHeaderLogo", out var templateHeaderLogo))
+			{
+				var headerLogoString = templateHeaderLogo.ToString();
+				headerLogo = !string.IsNullOrWhiteSpace(headerLogoString) ? headerLogoString : string.Empty;
+			}
+			var idAppUserContext = Convert.ToInt32(appUser["IdAppUserContext"]);
+
+			return SendUserConfirmationEmail(idAppUserContext, username, email, password, websiteUrl, headerLogo);
+		}
+
+		private static bool SendUserConfirmationEmail(int idAppUserContext, string username, string email,
+			string password, string hostname = "", string templateHeaderLogo = "", bool isSignUp = true)
 		{
 			var userSignUpData = new
 			{
 				Name = username,
-				Email = userEmail,
-				Password = userPassword,
-				HostName = hostName,
+				Email = email,
+				Password = password,
+				HostName = hostname,
 				isSignUpConfirmation = isSignUp
 			};
 
 			var renderData = new Dictionary<string, object>
 			{
-				{"Message", userSignUpData},
-				{"TemplateHeaderLogo", templateHeaderLogo}
+				{ "Message", userSignUpData },
+				{ "TemplateHeaderLogo", templateHeaderLogo }
 			};
+
 			var notificationData = LeadManagementHelper.Serialize(renderData);
 			var idNotificationType = isSignUp ? 1 : 2;
 
-			NotificationController.AddEmailNotification(idNotificationType, string.Empty, idAppUserContext, notificationData);
+			return NotificationController.AddEmailNotification(idNotificationType, string.Empty, idAppUserContext,
+				notificationData);
 		}
 
 		#endregion
