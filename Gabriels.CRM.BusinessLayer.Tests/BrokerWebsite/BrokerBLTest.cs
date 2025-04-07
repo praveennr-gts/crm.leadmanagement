@@ -235,6 +235,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
         public async Task Test_SaveAddressAsync()
         {
             //Arrange
+            applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser { Website = new Website { IdWebsite = 1 } });
+
             brokerDAL.Setup(dal => dal.SaveAddressAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
                 .Returns(Task.FromResult<int>(1));
 
