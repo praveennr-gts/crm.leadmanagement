@@ -122,14 +122,28 @@ namespace LeadManagement.ajax
 						authToken = await AccountBL.GetAuthTokenFromEmailTokenAsync(token);
 						redirectPage = "/" + page;
 					}
-					else if (AccountBL.IsValidLoginFromEmailToken(token))
-					{
-						authToken = AccountBL.GetAuthenticationTokenFromEncryptedToken(token);
-					}
 					else
 					{
-						await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
-							{ { "error", "Invalid token received" } }, ViewName.Dashboard);
+						try
+						{
+							if (AccountBL.IsExpiredTokenFromEmail(token))
+							{
+								authToken = AccountBL.GetAuthenticationTokenFromEncryptedToken(token);
+							}
+							else
+							{
+								await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+									{ { "error", "Expired token received" } }, ViewName.Error);
+							}
+						}
+						catch (Exception ex)
+						{
+							ExceptionLogger.LogException(new CRMException($"Invalid [Token] {token}", ex));
+							await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+								{ { "error", "Invalid token received" } }, ViewName.Error);
+							return null;
+						}
+
 					}
 
 					if (!string.IsNullOrEmpty(authToken))
@@ -137,7 +151,6 @@ namespace LeadManagement.ajax
 						await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
 						HttpContext.Current.Response.Redirect(redirectPage, true);
 					}
-
 					return null;
 				}
 

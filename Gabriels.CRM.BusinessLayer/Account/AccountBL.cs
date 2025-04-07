@@ -785,6 +785,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return $"https://{appUser.Website.VelocityWebsiteUrl}/login_with_email/{token}";
 		}
 
+		/// <summary>
+		/// 
+		/// </summary>
+		/// <param name="token"></param>
+		/// <returns></returns>
 		public string GetAuthenticationTokenFromEncryptedToken(string token)
 		{
 			var decryptedParts = _decryptor.DecryptString(token).Split('|');
@@ -799,20 +804,15 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				: (int?)null;
 		}
 
-		public bool IsValidLoginFromEmailToken(string token)
+		/// <summary>
+		/// 
+		/// </summary>
+		/// <param name="token"></param>
+		/// <returns></returns>
+		public bool IsExpiredTokenFromEmail(string token)
 		{
-			try
-			{
-				var decryptedParts = _decryptor.DecryptString(token).Split('|');
-
-				return DateTime.Parse(decryptedParts[1]).AddMinutes(30) >= DateTime.UtcNow;
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException($"Invalid [Token] {token}", ex));
-			}
-
-			return false;
+			var decryptedParts = _decryptor.DecryptString(token).Split('|');
+			return DateTime.Parse(decryptedParts[1]).AddMinutes(30) >= DateTime.UtcNow;
 		}
 
 		public async Task<IEnumerable<Region>> GetRegionsBySearchTermAsync(string searchTerm, int resultCount)
@@ -1196,6 +1196,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return await _accountDAL.CheckIfUserEmailIsAvailableAsync(email, idWebsite);
 		}
 
+		/// <summary>
+		/// 
+		/// </summary>
+		/// <param name="token"></param>
+		/// <returns></returns>
 		public async Task<string> GetAuthTokenFromEmailTokenAsync(string token)
 			=> await _accountDAL.GetAuthTokenFromEmailTokenAsync(token);
 

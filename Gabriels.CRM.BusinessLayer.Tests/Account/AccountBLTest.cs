@@ -1308,7 +1308,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 
 			var url = accountBL.GetLoginFromEmailUrl(new ApplicationUser { Website = new Website() });
 			//Act
-			var result = accountBL.IsValidLoginFromEmailToken(url.Split(new[] { "login_with_email/" }, StringSplitOptions.RemoveEmptyEntries)[1]);
+			var result = accountBL.IsExpiredTokenFromEmail(url.Split(new[] { "login_with_email/" }, StringSplitOptions.RemoveEmptyEntries)[1]);
 
 			//Assert
 			Assert.IsTrue(result);

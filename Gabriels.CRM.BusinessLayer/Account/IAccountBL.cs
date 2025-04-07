@@ -149,7 +149,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		int? GetIdAppUserFromEncryptedToken(string token);
 
-		bool IsValidLoginFromEmailToken(string token);
+		bool IsExpiredTokenFromEmail(string token);
 
 		Task<IEnumerable<Region>> GetRegionsBySearchTermAsync(string searchTerm, int resultCount);
 
