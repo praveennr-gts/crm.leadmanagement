@@ -21,5 +21,7 @@ namespace Gabriels.CRM.BusinessLayer.Account.AdminTool
 			int idAccountGroup, string idAgent);
 
 		Task<List<Country>> GetCountriesFromAffinityAsync(string adminApiUrl);
+
+		Task<string> GetMlsApprovalStatusAsync(string adminApiUrl, int idWebsite, int idMls);
 	}
 }
