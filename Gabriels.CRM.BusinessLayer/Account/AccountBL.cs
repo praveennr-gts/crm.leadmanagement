@@ -790,7 +790,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		/// </summary>
 		/// <param name="token"></param>
 		/// <returns></returns>
-		public string GetAuthenticationTokenFromEncryptedToken(string token)
+		public string GetAuthTokenFromEncryptedToken(string token)
 		{
 			var decryptedParts = _decryptor.DecryptString(token).Split('|');
 			return decryptedParts[0];
@@ -809,7 +809,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		/// </summary>
 		/// <param name="token"></param>
 		/// <returns></returns>
-		public bool IsExpiredTokenFromEmail(string token)
+		public bool IsExpiredAuthTokenFromLoginEmail(string token)
 		{
 			var decryptedParts = _decryptor.DecryptString(token).Split('|');
 			return DateTime.Parse(decryptedParts[1]).AddMinutes(30) >= DateTime.UtcNow;
@@ -843,21 +843,58 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		#region Forgot Password Logic
 
-		public async Task<string> GetEmailFromResetLinkAsync(string resetPasswordToken)
-			=> string.IsNullOrWhiteSpace(resetPasswordToken)
-				? string.Empty
-				: await _accountDAL.GetEmailFromLinkAsync(resetPasswordToken);
+		/// <summary>
+		/// Returns the email address associated with reset password token (if token is valid and active).
+		/// Otherwise, returns string.Empty.
+		/// </summary>
+		/// <param name="token">reset password token (appuser token, expiration datetime)</param>
+		/// <returns></returns>
+		public async Task<string> GetEmailFromResetTokenAsync(string token)
+		{
+			var result = await GetInfoFromResetTokenAsync(token);
 
-		public async Task<bool> IsValidLinkFromEmailAsync(string token)
+			return result.Email;
+		}
+
+		/// <summary>
+		/// Checks if the reset password token is still valid (it's active and returns a normal email address).
+		/// </summary>
+		/// <param name="token">reset password token (appuser token, expiration datetime)</param>
+		/// <returns></returns>
+		public async Task<ResetTokenStatus> IsValidLinkFromEmailResetTokenAsync(string token)
+		{
+			var result = await GetInfoFromResetTokenAsync(token);
+
+			switch (result.TokenStatus)
+			{
+				case ResetTokenStatus.Active
+					when string.IsNullOrWhiteSpace(result.Email) || !result.Email.Contains("@"):
+					return ResetTokenStatus.Invalid;
+				case ResetTokenStatus.Expired:
+				case ResetTokenStatus.Used:
+				case ResetTokenStatus.Invalid:
+					return result.TokenStatus;
+				default:
+					return ResetTokenStatus.Invalid;
+			}
+		}
+
+		/// <summary>
+		/// Gets the reset token status and email from DB, based on reset password token that the user gets in the email.
+		/// </summary>
+		/// <param name="token">reset password token (appuser token, expiration datetime)</param>
+		/// <returns></returns>
+		private async Task<ResetToken> GetInfoFromResetTokenAsync(string token)
 		{
 			if (string.IsNullOrWhiteSpace(token))
 			{
-				return false;
+				return new ResetToken { Email = string.Empty, TokenStatus = ResetTokenStatus.Invalid };
 			}
 
-			var email = await _accountDAL.GetEmailFromLinkAsync(token);
+			var result = await _accountDAL.GetInfoFromResetTokenAsync(token);
+			var resetToken = Mapper.Map<ResetToken>(result);
 
-			return !string.IsNullOrWhiteSpace(email) && email.Contains("@");
+			return resetToken;
 		}
 
 		public async Task<KeyValuePair<bool, string>> SendForgotPasswordNotificationAsync(string requestHostUrl,
@@ -872,7 +909,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					{
 						// generate reset password token and reset password url
 						var resetPasswordToken = GetResetPasswordToken(appUser);
-						var resetPasswordUrl = GetResetPasswordUrl(string.IsNullOrWhiteSpace(requestHostUrl)
+						var resetPasswordUrl = GetResetPasswordFromEmailUrl(string.IsNullOrWhiteSpace(requestHostUrl)
 							? appUser.Website.VelocityWebsiteUrl
 							: requestHostUrl, resetPasswordToken);
 
@@ -915,10 +952,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private string GetResetPasswordToken(ApplicationUser appUser)
 			=> _encryptor.EncryptString($"{appUser.Token}|{DateTime.UtcNow}");
 
-		private string CreateUserToken(ApplicationUser appUser)
+		private string GetEncryptedLoginToken(ApplicationUser appUser)
 			=> _encryptor.EncryptString($"{appUser.Token}|{appUser.IdAppUser}|{DateTime.UtcNow}");
 
-		private static string GetResetPasswordUrl(string websiteUrl, string resetPasswordToken)
+		private static string GetResetPasswordFromEmailUrl(string websiteUrl, string resetPasswordToken)
 			=> $"https://{websiteUrl}/reset_password_from_email/{resetPasswordToken}";
 
 		private async Task<bool> SendForgotPasswordEmailAsync(int idAppUserContext, string username, string userEmail,
@@ -944,7 +981,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		#endregion Forgot Password Logic
 
-		public async Task<string> GetTempAuthenticationTokenAsync(int idAppUserPassed)
+		public async Task<string> GetTempAuthTokenFromDBAsync(int idAppUserPassed)
 		{
 			if (!_authorizationManager.IsUserAuthorized(PermissionKey.ManageUsers))
 			{
@@ -953,7 +990,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return await _accountDAL.GetTempAuthenticationTokenAsync(idAppUserPassed, user.Token);
+			return await _accountDAL.GetTempAuthTokenFromDBAsync(idAppUserPassed, user.Token);
 		}
 
 		public async Task<Dictionary<string, object>> GetRenderContextAsync()
@@ -1072,7 +1109,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		public async Task<bool> SendEmailConfirmationNotification(ApplicationUser appUser,
 			ConfigPaymentType paymentType = null)
 		{
-			var userToken = CreateUserToken(appUser);
+			var userToken = GetEncryptedLoginToken(appUser);
 			await _accountDAL.AddTokenRequestAsync(appUser.Email, userToken, "Email Confirmation");
 
 			appUser.Contexts = await _authorizationBL.GetApplicationUserContextsAsync(appUser.IdAppUser);
@@ -1117,7 +1154,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			appUser.Website = await GetAccountWebsiteInfoAsync(appUser.CurrentContext?.IdAccountGroup ?? -1,
 				appUser.CurrentContext?.IdAccount ?? -1);
 
-			var userToken = CreateUserToken(appUser);
+			var userToken = GetEncryptedLoginToken(appUser);
 			var renderData = new Dictionary<string, object>
 			{
 				{ "Message", new { appUser.Email } },
@@ -1149,7 +1186,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			appUser.Website = await GetAccountWebsiteInfoAsync(appUser.CurrentContext?.IdAccountGroup ?? -1,
 				appUser.CurrentContext?.IdAccount ?? -1);
 
-			var userToken = CreateUserToken(appUser);
+			var userToken = GetEncryptedLoginToken(appUser);
 			var renderData = new Dictionary<string, object>
 			{
 				{ "Message", new { appUser.Email } },

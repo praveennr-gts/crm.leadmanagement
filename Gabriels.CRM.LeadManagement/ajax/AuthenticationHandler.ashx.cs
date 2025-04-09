@@ -5,7 +5,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Users;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.Common.Web;
+using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Utilities;
 using System;
@@ -40,7 +40,6 @@ namespace LeadManagement.ajax
 		public IAccountBL AccountBL { get; set; }
 		public IAdminToolBL AdminToolBL { get; set; }
 		public IUserBL UserBL { get; set; }
-		public IWebRequester WebRequester { get; set; }
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -126,9 +125,9 @@ namespace LeadManagement.ajax
 					{
 						try
 						{
-							if (AccountBL.IsExpiredTokenFromEmail(token))
+							if (AccountBL.IsExpiredAuthTokenFromLoginEmail(token))
 							{
-								authToken = AccountBL.GetAuthenticationTokenFromEncryptedToken(token);
+								authToken = AccountBL.GetAuthTokenFromEncryptedToken(token);
 							}
 							else
 							{
@@ -196,30 +195,54 @@ namespace LeadManagement.ajax
 						? HttpContext.Current.Request.RawUrl.Replace("/reset_password_from_email/", string.Empty)
 						: string.Empty;
 
-					if (await AccountBL.IsValidLinkFromEmailAsync(resetPasswordToken))
+					var tokenStatus = await AccountBL.IsValidLinkFromEmailResetTokenAsync(resetPasswordToken);
+					if (tokenStatus == ResetTokenStatus.Active)
 					{
-						var email = await AccountBL.GetEmailFromResetLinkAsync(resetPasswordToken);
+						var email = await AccountBL.GetEmailFromResetTokenAsync(resetPasswordToken);
 						HttpContext.Current.Response.Redirect(
 							$"{AuthenticationManager.DefaultResetPasswordPage}/{resetPasswordToken}/{email}", true);
+						return null;
 					}
-					else
+
+					// if token was not found (active, invalid or expired), try the encoding hack
+					else if (tokenStatus == ResetTokenStatus.Invalid &&
+					         resetPasswordToken.Contains("/") && !resetPasswordToken.Contains("//"))
 					{
 						// hack for correcting the single-slash that was encoded from two slashes
 						var replacedToken = resetPasswordToken.Replace("/", "//");
-						if (resetPasswordToken.Contains("/") && !resetPasswordToken.Contains("//") &&
-						    await AccountBL.IsValidLinkFromEmailAsync(replacedToken))
+						var replacedTokenStatus = await AccountBL.IsValidLinkFromEmailResetTokenAsync(replacedToken);
+
+						//token was found correctly, after the hack
+						if (replacedTokenStatus == ResetTokenStatus.Active)
 						{
-							var email = await AccountBL.GetEmailFromResetLinkAsync(replacedToken);
+							var email = await AccountBL.GetEmailFromResetTokenAsync(replacedToken);
 							HttpContext.Current.Response.Redirect(
 								$"{AuthenticationManager.DefaultResetPasswordPage}/{replacedToken}/{email}",
 								true);
+							return null;
 						}
 						else
 						{
-							await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
-								{ { "error", "Invalid/expired reset link." } }, ViewName.Error);
+							// save the hack's token value to the initial toke value (which was not found, either way)
+							tokenStatus = replacedTokenStatus;
 						}
 					}
+
+					// at this point, tokenStatus is either
+					// 1. Expired or Used, from normal validation, or
+					// 2. Expired/Used/Invalid from hack validation
+					await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
+					{
+						{
+							"TokenStatus",
+							tokenStatus == ResetTokenStatus.Expired
+								? "Expired"
+								: tokenStatus == ResetTokenStatus.Used
+									? "Used"
+									: "Invalid"
+						},
+						{ "error", tokenStatus.GetEnumDescription() }
+					}, ViewName.Error);
 
 					return null;
 				}
@@ -241,13 +264,21 @@ namespace LeadManagement.ajax
 						};
 					}
 
-					if (!await AccountBL.IsValidLinkFromEmailAsync(resetPasswordToken))
+					var tokenStatus = await AccountBL.IsValidLinkFromEmailResetTokenAsync(resetPasswordToken);
+					if (tokenStatus != ResetTokenStatus.Active)
 					{
 						return new ProcessActionResult
 						{
 							Status = false,
-							Data = null,
-							Message = "Invalid/expired reset link."
+							Data = new
+							{
+								TokenStatus = tokenStatus == ResetTokenStatus.Expired
+									? new { TokenStatus = "Expired" }
+									: tokenStatus == ResetTokenStatus.Used
+										? new { TokenStatus = "Used" }
+										: new { TokenStatus = "Invalid" }
+							},
+							Message = tokenStatus.GetEnumDescription()
 						};
 					}
 
@@ -258,23 +289,23 @@ namespace LeadManagement.ajax
 						{
 							Status = false,
 							Data = null,
-							Message = "Invalid token received"
+							Message = "Password was not reset. Please contact support."
 						};
 					}
 
-					var authToken = AccountBL.GetAuthenticationTokenFromEncryptedToken(resetPasswordToken);
+					var authToken = AccountBL.GetAuthTokenFromEncryptedToken(resetPasswordToken);
 					var applicationUser = await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
 
 					return new ProcessActionResult
 					{
 						Status = applicationUser != null,
-						Data = applicationUser == null
-							? null
-							: new
+						Data = applicationUser != null
+							? new
 							{
 								token = applicationUser.Token,
 								velocityWebsiteUrl = applicationUser.Website.VelocityWebsiteUrl
 							}
+							: null
 					};
 				}
 
@@ -290,12 +321,12 @@ namespace LeadManagement.ajax
 						return null;
 					}
 
-					var authToken = AccountBL.GetAuthenticationTokenFromEncryptedToken(token);
+					var authToken = AccountBL.GetAuthTokenFromEncryptedToken(token);
 					var user = await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
 					if (user == null)
 					{
 						await RenderPageAsync(HttpContext.Current, new Dictionary<string, object>
-							{ { "error", "Couldn't login user based on token." } }, ViewName.Error);
+							{ { "error", "Couldn't login user based on the token provided." } }, ViewName.Error);
 						return null;
 					}
 
@@ -322,7 +353,7 @@ namespace LeadManagement.ajax
 						return null;
 					}
 
-					var authToken = AccountBL.GetAuthenticationTokenFromEncryptedToken(token);
+					var authToken = AccountBL.GetAuthTokenFromEncryptedToken(token);
 					var user = await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
 					if (user == null)
 					{
@@ -359,7 +390,7 @@ namespace LeadManagement.ajax
 						return null;
 					}
 
-					var authToken = AccountBL.GetAuthenticationTokenFromEncryptedToken(token);
+					var authToken = AccountBL.GetAuthTokenFromEncryptedToken(token);
 					var user = await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
 					if (user == null)
 					{

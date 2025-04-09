@@ -4,6 +4,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.EnterListings;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.SSOUrlProvider;
 using Gabriels.CRM.BusinessLayer.Entities.Users;
 using Gabriels.CRM.Common.Interceptors.Setup;
@@ -40,25 +41,22 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<bool> UpdateApplicationUserAsync(string email = null, string password = null, string facebookUrl = null,
 			string twitterUrl = null, string idNotificationPreference = null, string linkedInUrl = null,
-			string realtorProfileUrl = null, string authenticationToken = null,
-			bool? googleSyncEnabled = null, bool? exchangeSyncEnabled = null, bool? exchangeServerSyncEnabled = null,
-			string exchangeServerEmail = null, string exchangeServerLogin = null, string exchangeServerPassword = null,
-			string exchangeServer = null, string leadRoutingEnabled = null, string instagramUrl = null,
-			string primaryEmail = null, string primaryPhone = null, string secondaryPhone = null,
-			int? primaryPhoneType = null, int? secondaryPhoneType = null, string websiteName = null,
-			string profileImageUrl = null, string profileRoundelImageUrl = null, decimal? salesGoal = null,
-			decimal? rentalsGoal = null, double? salesCommissionGoal = null, double? rentalsCommissionGoal = null,
-			bool followUpSMS = false, bool followUpEmail = false, bool followUpCalendar = false,
-			bool includeMyListingInDailyQuickLook = false, bool authorizeLogInAs = false,
-			bool? exchangeAutoSyncEnabled = null,
-			string agentTitle = null, string agentLogo = null, string bio = null, string address1 = null,
-			string address2 = null,
+			string realtorProfileUrl = null, string authenticationToken = null, bool? googleSyncEnabled = null,
+			bool? exchangeSyncEnabled = null, bool? exchangeServerSyncEnabled = null, string exchangeServerEmail = null,
+			string exchangeServerLogin = null, string exchangeServerPassword = null, string exchangeServer = null,
+			string leadRoutingEnabled = null, string instagramUrl = null, string primaryEmail = null,
+			string primaryPhone = null, string secondaryPhone = null, int? primaryPhoneType = null,
+			int? secondaryPhoneType = null, string websiteName = null, string profileImageUrl = null,
+			string profileRoundelImageUrl = null, decimal? salesGoal = null, decimal? rentalsGoal = null,
+			double? salesCommissionGoal = null, double? rentalsCommissionGoal = null, bool followUpSMS = false,
+			bool followUpEmail = false, bool followUpCalendar = false, bool includeMyListingInDailyQuickLook = false,
+			bool authorizeLogInAs = false, bool? exchangeAutoSyncEnabled = null, string agentTitle = null,
+			string agentLogo = null, string bio = null, string address1 = null, string address2 = null,
 			string country = null, string state = null, string city = null, string neighborhood = null,
-			string zip = null,
-			string secondaryEmail = null, IList<ProfileVideo> videos = null, IList<ServiceArea> serviceAreas = null,
-			IList<Testimonial> testimonials = null, IList<Press> press = null, string youtubeUrl = null,
-			string vimeoUrl = null, string pinterestUrl = null, int? utcOffsetMinutes = null, bool isMainUpdate = false,
-			string stripeCustomerId = null, string stripeDefaultPaymentMethodId = null);
+			string zip = null, string secondaryEmail = null, IList<ProfileVideo> videos = null,
+			IList<ServiceArea> serviceAreas = null, IList<Testimonial> testimonials = null, IList<Press> press = null,
+			string youtubeUrl = null, string vimeoUrl = null, string pinterestUrl = null, int? utcOffsetMinutes = null,
+			bool isMainUpdate = false, string stripeCustomerId = null, string stripeDefaultPaymentMethodId = null);
 
 		Task<bool> UpdateExchangeSyncInfoAsync(ApplicationUser currentUser, OAuthSyncResponse obj,
 			bool exchangeAutoSyncEnabled);
@@ -80,6 +78,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		Task<IEnumerable<ApplicationUser>> GetApplicationUsersByIdsAsync(IEnumerable<int> idAppUsers);
 
 		Task<Tuple<IEnumerable<Agent>, int>> GetAgentsByTeamAsync(string idTeam, string searchTerm, int? maxNoOfAgents);
+
 		Task<IEnumerable<Agent>> GetAgentsByTeamLeaderAsync(string searchTerm, int maxNoOfAgents);
 
 		Task<Tuple<IEnumerable<Agent>, int>> GetAgentsByAccountDataAsync(int idAccount, string searchTerm,
@@ -124,15 +123,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<IEnumerable<Role>> GetUserRolesAsync();
 
-		Task<Tuple<IEnumerable<User>, int>> GetUsersAsync(int? recordsFrom,
-			int? recordsTo,
-			string searchTerm,
-			int? idRole,
-			int? idUserStatus,
-			int? idCompany,
-			int? idOffice,
-			string orderBy,
-			bool? orderAscending);
+		Task<Tuple<IEnumerable<User>, int>> GetUsersAsync(int? recordsFrom, int? recordsTo, string searchTerm,
+			int? idRole, int? idUserStatus, int? idCompany, int? idOffice, string orderBy, bool? orderAscending);
 
 		Task<IEnumerable<Office>> GetOfficesForReassignAsync(int? idRegion = null);
 
@@ -140,16 +132,16 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<bool> UpdateBulkUserStatusAsync(IEnumerable<IntValue> idAppUsers, bool activate);
 
-		Task<bool> AddEmailNotificationAsync(int idAppUserContext, int idNotificationType,
-			string notificationData, string comments = "");
+		Task<bool> AddEmailNotificationAsync(int idAppUserContext, int idNotificationType, string notificationData,
+			string comments = "");
 
-        string GetLoginFromEmailUrl(ApplicationUser appUser);
+		string GetLoginFromEmailUrl(ApplicationUser appUser);
 
-		string GetAuthenticationTokenFromEncryptedToken(string token);
+		string GetAuthTokenFromEncryptedToken(string token);
 
 		int? GetIdAppUserFromEncryptedToken(string token);
 
-		bool IsExpiredTokenFromEmail(string token);
+		bool IsExpiredAuthTokenFromLoginEmail(string token);
 
 		Task<IEnumerable<Region>> GetRegionsBySearchTermAsync(string searchTerm, int resultCount);
 
@@ -157,13 +149,16 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<IEnumerable<Role>> GetRolesBySearchTermAsync(string searchTerm, int resultCount);
 
-		Task<string> GetEmailFromResetLinkAsync(string resetPasswordToken);
+		Task<string> GetEmailFromResetTokenAsync(string resetPasswordToken);
 
-		Task<bool> IsValidLinkFromEmailAsync(string token);
+		Task<ResetTokenStatus> IsValidLinkFromEmailResetTokenAsync(string token);
 
 		Task<KeyValuePair<bool, string>> SendForgotPasswordNotificationAsync(string requestHostUrl, string email);
-		Task<string> GetTempAuthenticationTokenAsync(int idAppUserPassed);
+
+		Task<string> GetTempAuthTokenFromDBAsync(int idAppUserPassed);
+
 		Task<Dictionary<string, object>> GetRenderContextAsync();
+
 		Task<SSOCredentials> GetSSOLoginCredentialsAsync(SSOProvider ssoProvider);
 
 		Task<Agent> GetAgentByIdMLSOrEmailAsync(string idMLS, string email);
@@ -200,5 +195,5 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		Task<bool> SendUserConfirmationEmail(int idAppUserContext, string username, string userEmail,
 			string userPassword, bool isSignUp = true, string templateHeaderLogo = "", string hostName = "");
 
-    }
+	}
 }
