@@ -2764,7 +2764,85 @@ BEGIN
 
 		SELECT *
 		FROM @NotificationType_8385
+		END
 
+		IF @IdNotificationType IN (86,87,88,89)
+		BEGIN
+			DECLARE @NotificationType_86878889 TABLE (
+				FirstName VARCHAR(500)
+				,AgentEmail VARCHAR(100)
+				,IdAgent VARCHAR(100)			
+				,TemplateHeaderLogo VARCHAR(500)
+				,TemplateHeaderLogoDark VARCHAR(500)
+				,IdNotificationType INT
+				,IdAccountGroup INT
+				,IdAccount INT
+				,NotificationData VARCHAR(MAX)
+				,IdNotificationEmail INT
+				,Unsubscribe NVARCHAR(500)
+				,[Subject] VARCHAR(100)		
+				)
+			
+			INSERT INTO @NotificationType_86878889 (
+				FirstName
+				,AgentEmail
+				,IdAgent
+				,TemplateHeaderLogo
+				,TemplateHeaderLogoDark
+				,IdNotificationType
+				,IdAccountGroup
+				,IdAccount
+				,NotificationData
+				,IdNotificationEmail
+				,Unsubscribe
+				,[Subject]
+				)	
+			SELECT DISTINCT ISNULL(a.FirstName, '') 
+				,a.Email
+				,a.IdAgent			
+				,c.TemplateHeaderLogo
+				,TemplateHeaderLogoDark = REPLACE(c.TemplateHeaderLogo, '/bright/', '/dark/')
+				,b.IdNotificationType
+				,a.IdAccountGroup
+				,dbo.udf_CRM_GetPrimaryAccount(a.idaccountgroup, a.idaccount) AS IdAccount
+				,b.NotificationData	
+				,b.IdNotificationEmail
+				,Unsubscribe = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')+ '/unsubscribe?verificationcode=' + b.PublicAccessToken
+				,b.Comments
+			FROM vw_AppUser_AppUserContexts a WITH (NOLOCK)
+			INNER JOIN Queue_EmailNotification b WITH (NOLOCK) ON b.IdAppuser = a.IdAppUser
+			INNER JOIN Cache_ParentAccounts cp ON a.IdAccountGroup = cp.IdAccountGroup
+				AND a.IdAccount = cp.IdAccount
+			INNER JOIN Configuration_Feature c ON a.IdAccountGroup = c.IdAccountGroup
+				AND (
+					dbo.udf_CRM_GetPrimaryAccount(a.idaccountgroup, a.idaccount) = c.IdAccount
+					OR c.IdAccount = 0
+					)
+			LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = cp.ClientIdWebSite
+			WHERE a.ActiveContext = 1			
+				AND Active = 'Y'			
+				AND b.IdNotificationType = @IdNotificationType	
+				AND (
+					(
+						cwp.IdWebsite IS NOT NULL
+						AND c.IdAccount <> 0
+						)
+					OR cwp.IdWebsite IS NULL
+					)
+				AND b.ProcessStatus = (
+					SELECT IdEmailProcessStatus
+					FROM Configuration_EmailProcessStatus
+					WHERE [NAME] = 'ReadyToProcess'
+					)
+				AND NOT EXISTS(SELECT TOP 1 1 FROM [Configuration_UnsubscribedNotifications] WHERE IdAppuser = a.IdAppuser AND IdNotificationType = b.IdNotificationType)
+
+			UPDATE a
+			SET a.ProcessStatus = 2
+			FROM Queue_EmailNotification a
+			INNER JOIN @NotificationType_86878889 b ON a.IdNotificationEmail = b.IdNotificationEmail
+
+			SELECT *
+			FROM @NotificationType_86878889
 	END
 
 END
