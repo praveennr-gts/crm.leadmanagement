@@ -74,11 +74,6 @@ BEGIN
 	FROM [EnterListings_ManuallyEntered]
 	WHERE IdListing = @IdListing
 
-	--SET @CheckIdAccount = (Select REPLACE(LEFT(REPLACE(@IdListing,'756-l-',''),CHARINDEX('-', REPLACE(@IdListing,'756-l-',''))),'-',''))
-	--IF(@CheckIdAccount = 774)
-	--BEGIN
-	--	SET @IdAccount = 774
-	--END
 	SELECT @IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts
 	WHERE IdAccountgroup = @IdAccountGroup
@@ -422,7 +417,7 @@ BEGIN
 								,CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseTime1, ''), 121) AS NVARCHAR) AS openHouse1Time
 								,CASE 
 									WHEN (
-											@IdWebsite = 756
+											@IdWebsite IN (756,852)
 											AND @CheckOffMarketStatus = 1
 											)
 										OR (@OpenHouseType1 = 1)
@@ -434,7 +429,7 @@ BEGIN
 								,CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseTime2, ''), 121) AS NVARCHAR) AS openHouse2Time
 								,CASE 
 									WHEN (
-											@IdWebsite = 756
+											@IdWebsite IN (756,852)
 											AND @CheckOffMarketStatus = 1
 											)
 										OR (@OpenHouseType2 = 1)
@@ -446,7 +441,7 @@ BEGIN
 								,CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseTime3, ''), 121) AS NVARCHAR) AS openHouse3Time
 								,CASE 
 									WHEN (
-											@IdWebsite = 756
+											@IdWebsite IN (756,852)
 											AND @CheckOffMarketStatus = 1
 											)
 										OR (@OpenHouseType3 = 1)
@@ -458,7 +453,7 @@ BEGIN
 								,CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseTime4, ''), 121) AS NVARCHAR) AS openHouse4Time
 								,CASE 
 									WHEN (
-											@IdWebsite = 756
+											@IdWebsite IN (756,852)
 											AND @CheckOffMarketStatus = 1
 											)
 										OR (@OpenHouseType4 = 1)
@@ -470,7 +465,7 @@ BEGIN
 								,CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseTime5, ''), 121) AS NVARCHAR) AS openHouse5Time
 								,CASE 
 									WHEN (
-											@IdWebsite = 756
+											@IdWebsite IN (756,852)
 											AND @CheckOffMarketStatus = 1
 											)
 										OR (@OpenHouseType5 = 1)
@@ -482,7 +477,7 @@ BEGIN
 								,CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseTime6, ''), 121) AS NVARCHAR) AS openHouse6Time
 								,CASE 
 									WHEN (
-											@IdWebsite = 756
+											@IdWebsite IN (756,852)
 											AND @CheckOffMarketStatus = 1
 											)
 										OR (@OpenHouseType6 = 1)
@@ -494,7 +489,7 @@ BEGIN
 								,CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseTime7, ''), 121) AS NVARCHAR) AS openHouse7Time
 								,CASE 
 									WHEN (
-											@IdWebsite = 756
+											@IdWebsite IN (756,852)
 											AND @CheckOffMarketStatus = 1
 											)
 										OR (@OpenHouseType7 = 1)
@@ -506,7 +501,7 @@ BEGIN
 								,CAST(CONVERT(VARCHAR, ISNULL(@OpenHouseTime8, ''), 121) AS NVARCHAR) AS openHouse8Time
 								,CASE 
 									WHEN (
-											@IdWebsite = 756
+											@IdWebsite IN (756,852)
 											AND @CheckOffMarketStatus = 1
 											)
 										OR (@OpenHouseType8 = 1)
@@ -552,15 +547,15 @@ BEGIN
 	SET @Spec = @Body
 
 	INSERT INTO @ListingAgent (Agent)
-	EXEC [dbo].[usp_CRM_EnterListing_ListingAgentToBeSyncedToAffinity_combine] @IdListing = @IdListing
+	EXEC [dbo].[usp_CRM_EnterListing_ListingAgentToBeSyncedToAffinity] @IdListing = @IdListing
 		,@Method = @Method
 
 	INSERT INTO @ListingFeature (Feature)
-	EXEC [dbo].[usp_CRM_EnterListing_ListingFeatureToBeSyncedToAffinity_Combine] @IdListing = @IdListing
+	EXEC [dbo].[usp_CRM_EnterListing_ListingFeatureToBeSyncedToAffinity] @IdListing = @IdListing
 		,@Method = @Method
 
 	INSERT INTO @ListingMultimedia (multimedia)
-	EXEC [dbo].[usp_CRM_EnterListing_ListingMultimediaToBeSyncedToAffinity_Combine] @IdListing = @IdListing
+	EXEC [dbo].[usp_CRM_EnterListing_ListingMultimediaToBeSyncedToAffinity] @IdListing = @IdListing
 		,@Method = @Method
 
 	SET @A = (
