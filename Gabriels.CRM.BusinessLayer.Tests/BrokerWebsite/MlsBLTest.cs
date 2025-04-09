@@ -48,10 +48,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
             Assert.IsTrue(result);
         }
 
-        public async Task Test_DeleteOfficeAsync()
+        [Test]
+		public async Task Test_DeleteOfficeAsync()
         {
             //Arrange
-            mlsDal.Setup(dal => dal.SaveOfficeAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<List<StringValueInfo>>(), It.IsAny<bool>(), It.IsAny<bool>()))
+            mlsDal.Setup(dal => dal.SaveOfficeAsync(It.IsAny<int>(), null, It.IsAny<List<StringValueInfo>>(), null, It.IsAny<bool>()))
                 .Returns(Task.FromResult<int>(1));
 
             //Act
@@ -61,7 +62,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
             Assert.IsTrue(result);
         }
 
-        public async Task Test_UpdateOfficeAsync()
+		[Test]
+		public async Task Test_UpdateOfficeAsync()
         {
             //Arrange
             mlsDal.Setup(dal => dal.SaveOfficeAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<List<StringValueInfo>>(), It.IsAny<bool>(), It.IsAny<bool>()))
@@ -74,10 +76,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
             Assert.IsTrue(result);
         }
 
-        public async Task Test_UpdateOfficeStatusAsync()
+		[Test]
+		public async Task Test_UpdateOfficeStatusAsync()
         {
             //Arrange
-            mlsDal.Setup(dal => dal.SaveOfficeAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<List<StringValueInfo>>(), It.IsAny<bool>(), It.IsAny<bool>()))
+            mlsDal.Setup(dal => dal.SaveOfficeAsync(It.IsAny<int>(), null, It.IsAny<List<StringValueInfo>>(), It.IsAny<bool>(), It.IsAny<bool>()))
                 .Returns(Task.FromResult<int>(1));
 
             //Act

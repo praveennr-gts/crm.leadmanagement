@@ -50,8 +50,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						{
 							defaultSEO = defaultSeo,
 							customSEO = customSeo
-						},
-						Message = string.Empty
+						}
 					};
 				}
 
@@ -80,8 +79,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = response,
-						Message = string.Empty
+						Data = response
 					};
 				}
 
@@ -92,8 +90,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new { GoogleAnalyticsTagId = result },
-						Message = string.Empty
+						Data = new { GoogleAnalyticsTagId = result }
 					};
 				}
 
@@ -106,8 +103,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = response,
-						Message = string.Empty
+						Data = response
 					};
 				}
 
@@ -118,8 +114,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new { GoogleMapsApiKey = result },
-						Message = string.Empty
+						Data = new { GoogleMapsApiKey = result }
 					};
 				}
 
@@ -132,8 +127,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = response,
-						Message = string.Empty
+						Data = response
 					};
 				}
 
@@ -208,6 +202,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var isSslAdded = ActionParameters.GetBoolOrNull("SSLCertificateAdded") ?? true;
 					var response = await BrokerBL.SetSslCertificateAsync(isSslAdded);
+
 					return new ProcessActionResult
 					{
 						Status = true,

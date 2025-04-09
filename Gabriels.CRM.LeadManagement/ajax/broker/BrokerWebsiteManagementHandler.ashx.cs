@@ -62,8 +62,7 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = await WebsiteManagementBL.HasWebsiteChangedSincePublish(false),
-						Message = string.Empty
+						Data = await WebsiteManagementBL.HasWebsiteChangedSincePublish(false)
 					};
 				}
 
@@ -78,8 +77,7 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = !await WebsiteManagementBL.IsPaymentCompleted(false),
-						Message = string.Empty
+						Data = !await WebsiteManagementBL.IsPaymentCompleted(false)
 					};
 				}
 
@@ -93,8 +91,7 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = !await BrokerBL.IsWebsiteLaunchedAsync(),
-						Message = string.Empty
+						Data = !await BrokerBL.IsWebsiteLaunchedAsync()
 					};
 				}
 
@@ -115,7 +112,10 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 							{
 								websiteUrl = response.Details
 							},
-							Message = string.Empty
+							// TODO: add custom message here, if Status = false
+							//Message = response
+							//	? string.Empty
+							//	: "Custom error message."
 						};
 					}
 
@@ -128,7 +128,10 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 							errorNo = response.ErrorNo,
 							idTicket = response.IdTicket
 						},
-						Message = string.Empty
+						// TODO: add custom message here, if Status = false
+						//Message = response
+						//	? string.Empty
+						//	: "Custom error message."
 					};
 				}
 
@@ -152,7 +155,10 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 								errorNo = response.ErrorNo,
 								idTicket = response.IdTicket
 							},
-							Message = string.Empty
+							// TODO: add custom message here, if Status = false
+							//Message = response
+							//	? string.Empty
+							//	: "Custom error message."
 						};
 					}
 
@@ -165,7 +171,10 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 						{
 							websiteUrl = response.Details
 						},
-						Message = string.Empty
+						// TODO: add custom message here, if Status = false
+						//Message = response
+						//	? string.Empty
+						//	: "Custom error message."
 					};
 				}
 
@@ -182,7 +191,10 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 						{
 							LastPublishDate = await WebsiteManagementBL.GetLastPublishDate(false)
 						},
-						Message = string.Empty
+						// TODO: add custom message here, if Status = false
+						//Message = response
+						//	? string.Empty
+						//	: "Custom error message."
 					};
 				}
 
@@ -201,7 +213,6 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 							// TODO: this will be mocked-up and added at a later stage, when Admin API will be ready and available.
 							LaunchInfo = await BrokerBL.GetLaunchInfoAsync()
 						},
-						Message = string.Empty
 					};
 				}
 
@@ -214,7 +225,6 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					{
 						Status = true,
 						Data = await BrokerBL.SaveBrokerWebsiteTrialPeriod(),
-						Message = string.Empty
 					};
 				}
 
@@ -250,7 +260,10 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					{
 						Status = await WebsiteManagementBL.SaveFooterTextAsync(footerText),
 						Data = null,
-						Message = string.Empty
+						// TODO: add custom message here, if Status = false
+						//Message = response
+						//	? string.Empty
+						//	: "Custom error message."
 					};
 				}
 
@@ -263,7 +276,10 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 						{
 							FooterText = await WebsiteManagementBL.GetFooterTextAsync()
 						},
-						Message = string.Empty
+						// TODO: add custom message here, if Status = false
+						//Message = response
+						//	? string.Empty
+						//	: "Custom error message."
 					};
 				}
 
@@ -275,7 +291,6 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					{
 						Status = true,
 						Data = await WebsiteManagementBL.GetHomePageTemplatesAsync(idCategory),
-						Message = string.Empty
 					};
 				}
 
@@ -287,7 +302,6 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					{
 						Status = true,
 						Data = await WebsiteManagementBL.GetHomePageTemplateByIdAsync(idTemplate),
-						Message = string.Empty
 					};
 				}
 
@@ -303,7 +317,6 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 						{
 							TemplateId = await WebsiteManagementBL.SaveHomePageTemplateAsync(homePageTemplate)
 						},
-						Message = string.Empty
 					};
 				}
 
@@ -315,7 +328,10 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					{
 						Status = await WebsiteManagementBL.SetActiveHomePageTemplateAsync(idTemplate),
 						Data = null,
-						Message = string.Empty
+						// TODO: add custom message here, if Status = false
+						//Message = response
+						//	? string.Empty
+						//	: "Custom error message."
 					};
 				}
 
@@ -327,7 +343,10 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					{
 						Status = await WebsiteManagementBL.RemoveHomePageTemplateAsync(idTemplate),
 						Data = null,
-						Message = string.Empty
+						// TODO: add custom message here, if Status = false
+						//Message = response
+						//	? string.Empty
+						//	: "Custom error message."
 					};
 				}
 
@@ -337,7 +356,6 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					{
 						Status = true,
 						Data = await WebsiteManagementBL.GetStyleGuideAsync(),
-						Message = string.Empty
 					};
 				}
 
@@ -350,7 +368,10 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					{
 						Status = await WebsiteManagementBL.SetStyleGuideAsync(homePageStyleGuide),
 						Data = null,
-						Message = string.Empty
+						// TODO: add custom message here, if Status = false
+						//Message = response
+						//	? string.Empty
+						//	: "Custom error message."
 					};
 				}
 
@@ -360,7 +381,10 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					{
 						Status = await BrokerBL.MarkBrokerageSettingsCompletedAsync(true),
 						Data = null,
-						Message = string.Empty
+						// TODO: add custom message here, if Status = false
+						//Message = response
+						//	? string.Empty
+						//	: "Custom error message."
 					};
 				}
 
@@ -370,7 +394,6 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					{
 						Status = true,
 						Data = await BrokerBL.GetBrokerageSettingsPageStatusAsync(),
-						Message = string.Empty
 					};
 				}
 
@@ -385,7 +408,10 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					{
 						Status = await BrokerBL.SaveAddressAsync(address, city, state, zipcode),
 						Data = null,
-						Message = string.Empty
+						// TODO: add custom message here, if Status = false
+						//Message = response
+						//	? string.Empty
+						//	: "Custom error message."
 					};
 				}
 

@@ -49,16 +49,18 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 		private readonly int _idAppUser;
 		private readonly IAccountBL _accountBL;
 		private readonly IBrokerDAL _brokerDAL;
+		private readonly IBrokerProxyBL _brokerProxyBL;
 
 
-		public BrokerBL(IBrokerDAL brokerDAL, IApplicationUserProvider applicationUserProvider, 
-			IMD5Hasher md5Hasher, IAccountBL accountBL)
+		public BrokerBL(IBrokerDAL brokerDAL, IApplicationUserProvider applicationUserProvider,
+			IMD5Hasher md5Hasher, IAccountBL accountBL, IBrokerProxyBL brokerProxyBL)
 		{
 			_md5Hasher = md5Hasher;
 			_user = applicationUserProvider.GetApplicationUser();
 			_idAppUser = _user.IdAppUser;
 			_accountBL = accountBL;
 			_brokerDAL = brokerDAL;
+			_brokerProxyBL = brokerProxyBL;
 		}
 
 
@@ -82,10 +84,10 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 			return status.GetEnumDescription();
 		}
 
-		public async Task<bool> GetSslIsAddedStatusAsync() 
+		public async Task<bool> GetSslIsAddedStatusAsync()
 			=> await _brokerDAL.GetSslIsAddedStatusAsync(_idAppUser);
 
-		public async Task<bool> SetSslCertificateAsync(bool isSslAdded) 
+		public async Task<bool> SetSslCertificateAsync(bool isSslAdded)
 			=> await _brokerDAL.SetSslCertificateAsync(_idAppUser, isSslAdded) > 0;
 
 
@@ -118,7 +120,7 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 			return await _accountBL.AddEmailNotificationAsync(adminUserInfo.IdAppUserContext,
 				(int)NotificationType.BrokerAddAdminUserNotification, notificationData);
 		}
-		
+
 
 		public async Task<bool> UpdateAdminUserAsync(int idAppuser, string name, string email,
 			string profileImageUrl, bool active)
@@ -153,21 +155,61 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 				string.IsNullOrEmpty(password) ? null : GetHash(password), profileRoundelImageUrl) > 0;
 
 
-		public async Task<bool> MlsApprovalNotificationAsync(string mlsName)
-			=> await _brokerDAL.MlsApprovalNotificationAsync(_user.CurrentContext.IdAppUserContext, mlsName) > 0;
+		public async Task<bool> MlsApprovalNotificationAsync(string mlsName, bool isNewMls)
+			=> await _brokerDAL.MlsApprovalNotificationAsync(_user.CurrentContext.IdAppUserContext,
+				mlsName, isNewMls) > 0;
 
 		public async Task<IEnumerable<Website>> GetActiveBrokerWebsitesAsync(string searchTerm)
 			=> Mapper.Map<IEnumerable<Website>>(await _brokerDAL.GetActiveBrokerWebsitesAsync(searchTerm));
-		
+
 		public async Task<bool> MarkBrokerageSettingsCompletedAsync(bool isBrokerageSettingsCompleted = false)
 			=> await _brokerDAL.MarkBrokerageSettingsCompletedAsync(_idAppUser, isBrokerageSettingsCompleted) > 0;
 
 		public async Task<bool> GetBrokerageSettingsPageStatusAsync()
 			=> await _brokerDAL.GetBrokerageSettingsPageStatusAsync(_idAppUser);
 
-        public async Task<bool> SaveAddressAsync(string address, string city, string state, string zipcode)
-            => await _brokerDAL.SaveAddressAsync(_user.Website.IdWebsite, address, city, state, zipcode) > 0;
+		public async Task<bool> SaveAddressAsync(string address, string city, string state, string zipcode)
+			=> await _brokerDAL.SaveAddressAsync(_user.Website.IdWebsite, address, city, state, zipcode) > 0;
 
-        private string GetHash(string initialValue) => _md5Hasher.GetHash(initialValue);
+
+		/// <summary>
+		/// before Adding MLS, double-check Admin API if (idWebsite, idMLS) return an approved MLS
+		/// and add MLS only if that's true
+		/// </summary>
+		/// <param name="adminAPIUrl"></param>
+		/// <param name="idWebsite"></param>
+		/// <param name="idMls"></param>
+		/// <returns></returns>
+		public async Task<bool> AddMlsToWebsiteAsync(string adminAPIUrl, int idWebsite, int idMls)
+			=> await IsMlsApproved(adminAPIUrl, idWebsite, idMls) &&
+			   await _brokerDAL.SaveMlsToWebsiteAsync(idWebsite, idMls) > 0;
+
+		/// <summary>
+		/// only if isActive == true, double-check Admin API if (idWebsite, idMLS) return an approved MLS
+		/// and only if that's true also, save MLS
+		/// </summary>
+		/// <param name="adminAPIUrl"></param>
+		/// <param name="idMls"></param>
+		/// <param name="isActive"></param>
+		/// <returns></returns>
+		public async Task<bool> SetMlsActiveStatusAsync(string adminAPIUrl, int idMls, bool isActive)
+			=> isActive &&
+			   await IsMlsApproved(adminAPIUrl, _user.Website.IdWebsite, idMls) &&
+			   await _brokerDAL.SaveMlsToWebsiteAsync(_user.Website.IdWebsite, idMls) > 0;
+
+
+		/// <summary>
+		/// Check Admin API if (idWebsite, idMLS) return an approved MLS
+		/// </summary>
+		/// <param name="adminAPIUrl"></param>
+		/// <param name="idWebsite"></param>
+		/// <param name="idMls"></param>
+		/// <returns></returns>
+		/// <exception cref="NotImplementedException"></exception>
+		public async Task<bool> IsMlsApproved(string adminAPIUrl, int idWebsite, int idMls)
+			=> string.Equals(await _brokerProxyBL.GetMlsApprovalStatusAsync(adminAPIUrl, idWebsite, idMls),
+				"Approved", StringComparison.InvariantCultureIgnoreCase);
+
+		private string GetHash(string initialValue) => _md5Hasher.GetHash(initialValue);
 	}
 }
