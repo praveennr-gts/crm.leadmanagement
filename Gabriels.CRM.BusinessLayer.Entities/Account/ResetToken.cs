@@ -35,9 +35,9 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		{
 			get
 			{
-				if (IdTokenStatus < -2 || IdTokenStatus > 1)
+				if (IdTokenStatus < 0 || IdTokenStatus > 3)
 				{
-					IdTokenStatus = 0;
+					IdTokenStatus = 3;
 				}
 
 				return (ResetTokenStatus)IdTokenStatus;

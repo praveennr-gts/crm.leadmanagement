@@ -14,10 +14,10 @@
 
 		/// <summary>
 		/// IdTokeStatus will be used for detailed information about the token
-		/// 1 - the token is active
-		/// 0 - the token is invalid/empty/null
-		/// -1 - the token was used to update the password
-		/// -2 - the token has expired
+		/// 0 - the token is active
+		/// 1 - the token has expired
+		/// 2 - the token was used to update the password
+		/// 3 - the token is invalid/empty/null
 		/// </summary>
 		public int IdTokenStatus { get; set; }
 	}

@@ -796,6 +796,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return decryptedParts[0];
 		}
 
+		/// <summary>
+		/// 
+		/// </summary>
+		/// <param name="token"></param>
+		/// <returns></returns>
 		public int? GetIdAppUserFromEncryptedToken(string token)
 		{
 			var decryptedParts = _decryptor.DecryptString(token).Split('|');
@@ -867,9 +872,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			switch (result.TokenStatus)
 			{
-				case ResetTokenStatus.Active
-					when string.IsNullOrWhiteSpace(result.Email) || !result.Email.Contains("@"):
-					return ResetTokenStatus.Invalid;
+				case ResetTokenStatus.Active:
+					return ResetTokenStatus.Active;
 				case ResetTokenStatus.Expired:
 				case ResetTokenStatus.Used:
 				case ResetTokenStatus.Invalid:
