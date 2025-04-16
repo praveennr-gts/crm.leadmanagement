@@ -872,6 +872,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			switch (result.TokenStatus)
 			{
+				case ResetTokenStatus.Active when (string.IsNullOrWhiteSpace(result.Email) || !result.Email.Contains("@")):
+					return ResetTokenStatus.Invalid;
 				case ResetTokenStatus.Active:
 					return ResetTokenStatus.Active;
 				case ResetTokenStatus.Expired:
