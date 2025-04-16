@@ -147,11 +147,11 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 		Task<IEnumerable<RoleInfo>> GetRolesBySearchTermAsync(int idWebsite, string searchTerm, int resultCount);
 
 
-		Task<string> GetEmailFromLinkAsync(string token);
+		Task<ResetTokenInfo> GetInfoFromResetTokenAsync(string token);
 
 		Task AddTokenRequestAsync(string email, string token, string requestType);
 
-		Task<string> GetTempAuthenticationTokenAsync(int idAppUserPassed, string authenticationToken);
+		Task<string> GetTempAuthTokenFromDBAsync(int idAppUserPassed, string authenticationToken);
 
 		Task<IDictionary<string, object>> GetRenderContextAsync(int idAppUserContext);
 

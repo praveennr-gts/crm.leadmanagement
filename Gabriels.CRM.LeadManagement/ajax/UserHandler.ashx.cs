@@ -602,7 +602,7 @@ namespace LeadManagement.ajax
 				case GetTempAuthenticationToken:
 				{
 					var idAppUser = ActionParameters.GetInt("idAppUser");
-					var tempAuthToken = await AccountBL.GetTempAuthenticationTokenAsync(idAppUser);
+					var tempAuthToken = await AccountBL.GetTempAuthTokenFromDBAsync(idAppUser);
 					return !string.IsNullOrEmpty(tempAuthToken)
 						? new ProcessActionResult
 						{
