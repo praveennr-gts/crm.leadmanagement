@@ -468,13 +468,13 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			=> await QueryAsync<RoleInfo>("usp_CRM_GetUserRolesBySearchTerm", new
 				{ IdWebsite = idWebsite, SearchTerm = searchTerm, ResultCount = resultCount });
 
-		public async Task<string> GetEmailFromLinkAsync(string token)
-			=> await QueryFirstOrDefaultAsync<string>("usp_CRM_GetEmailFromTokenRequest", new { token });
+		public async Task<ResetTokenInfo> GetInfoFromResetTokenAsync(string token) 
+			=> await QueryFirstOrDefaultAsync<ResetTokenInfo>("usp_CRM_GetEmailFromTokenRequest", new { token });
 
 		public async Task AddTokenRequestAsync(string email, string token, string requestType)
 			=> await ExecuteAsync("usp_CRM_AddTokenRequest", new { email, token, requestType });
 
-		public async Task<string> GetTempAuthenticationTokenAsync(int idAppUserPassed, string authenticationToken)
+		public async Task<string> GetTempAuthTokenFromDBAsync(int idAppUserPassed, string authenticationToken)
 			=> await QueryFirstOrDefaultAsync<string>("usp_Admin_GetTempAuthenticationToken", new
 			{
 				IdAppUser = idAppUserPassed,
