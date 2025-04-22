@@ -116,6 +116,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			CreateMap<SalesPipelineInfo, SalesPipeline>();
 
 			CreateMap<RentalsPipelineInfo, RentalsPipeline>();
+
+			CreateMap<ResetTokenInfo, ResetToken>();
 		}
 	}
 }

@@ -1280,7 +1280,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, encryptor, decryptor, ewsDAL.Object, authorizationManager.Object, userBL.Object);
 
 			//Act
-			var result = accountBL.GetAuthenticationTokenFromEncryptedToken("aD6n5wNAKYyy15H60fnYTo9mjvkkFPMpre5uS4oSJcY1");
+			var result = accountBL.GetAuthTokenFromEncryptedToken("aD6n5wNAKYyy15H60fnYTo9mjvkkFPMpre5uS4oSJcY1");
 
 			//Assert
 			Assert.IsEmpty(result);
@@ -1308,7 +1308,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 
 			var url = accountBL.GetLoginFromEmailUrl(new ApplicationUser { Website = new Website() });
 			//Act
-			var result = accountBL.IsValidLoginFromEmailToken(url.Split(new[] { "login_with_email/" }, StringSplitOptions.RemoveEmptyEntries)[1]);
+			var result = accountBL.IsExpiredAuthTokenFromLoginEmail(url.Split(new[] { "login_with_email/" }, StringSplitOptions.RemoveEmptyEntries)[1]);
 
 			//Assert
 			Assert.IsTrue(result);
@@ -1399,7 +1399,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var ewsDAL = new Mock<IEWSDAL>();
 			var authorizationManager = new Mock<IAuthorizationManager>();
 
-			accountDAL.Setup(dal => dal.GetTempAuthenticationTokenAsync(It.IsAny<int>(), It.IsAny<string>()))
+			accountDAL.Setup(dal => dal.GetTempAuthTokenFromDBAsync(It.IsAny<int>(), It.IsAny<string>()))
 				.Returns(Task.FromResult(string.Empty));
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
 			authorizationManager.Setup(manager => manager.IsUserAuthorized(It.IsAny<string>(), It.IsAny<int?>())).Returns(true);
@@ -1407,7 +1407,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object,
 				md5Hasher.Object, encryptor, decryptor, ewsDAL.Object, authorizationManager.Object, userBL.Object);
 
-			var result = await accountBL.GetTempAuthenticationTokenAsync(It.IsAny<int>());
+			var result = await accountBL.GetTempAuthTokenFromDBAsync(It.IsAny<int>());
 
 			Assert.IsNotNull(result);
 		}

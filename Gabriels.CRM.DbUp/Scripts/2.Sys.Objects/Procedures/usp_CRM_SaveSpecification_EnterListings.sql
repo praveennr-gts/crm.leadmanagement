@@ -103,9 +103,19 @@ BEGIN
 		SET @IdAccount = ISNULL(@PrimaryIdAgent_IdAccount,@IdAccount)
 	END
 
-	IF (@IdListingStatus = 3)
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_Enterlistings_IdAccount
+			WHERE IdWebsite = @IdWebsite
+				AND ListingStatus_Code = @IdListingStatus
+			)
 	BEGIN
-		SET @IdAccount = 774
+		SET @IdAccount = (
+				SELECT IdAccount
+				FROM Configuration_Enterlistings_IdAccount
+				WHERE IdWebsite = @IdWebsite
+					AND ListingStatus_Code = @IdListingStatus
+				)
 	END
 
 	SET @ELId = (SELECT MAX(Id)+1 FROM EnterListings_ManuallyEntered WITH (NOLOCK))
@@ -135,7 +145,7 @@ BEGIN
 			(@IdListingStatus = 1)
 			OR (@IdListingStatus = 4)
 			OR (
-				@IdWebsite = 756
+				@IdWebsite IN (756,852)
 				AND @IdListingStatus = 3
 				)
 			)
