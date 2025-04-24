@@ -648,5 +648,49 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
         {
             return await _stripePaymentsDAL.CancelPropertyWebsiteWithoutStripeAsync(idListing) > 0;
         }
+
+        public async Task<Tuple<Dictionary<string, long>, long>> GetCheckoutItems(ApplicationUser currentUser, int productType, int? subscriptionPlanType, bool addCustomDomain, bool addSSLCertificate, string idListing, string idAgent)
+        {
+            var displayItems = new Dictionary<string, long>();
+            long total = 0;
+            var isPropertyWebsite = productType == (int)ProductType.PropertyWebsite;
+            var isBrokerWebsite = productType == (int)ProductType.BrokerWebsite;
+            var isBrokerAgentWebsite = productType == (int)ProductType.BrokerAgentWebsite;
+            var prodCustomDom = isPropertyWebsite ? PaymentType.PropertyWebsiteCustomDomain : PaymentType.AgentWebsiteCustomDomain;
+            var prodSSLCert = isPropertyWebsite ? PaymentType.PropertyWebsiteSSLCertificate : PaymentType.AgentWebsiteSSLCertificate;
+
+            // if user chooses Monthly plan, it's true, else false.
+            var isMonSub = subscriptionPlanType == (int)SubscriptionPlanType.Monthly;
+            var prodMonPayType = isPropertyWebsite ? PaymentType.MonthlyPropertyWebsite : PaymentType.MonthlyAgentWebsite;
+
+            var prodAnnPayType = isPropertyWebsite ? PaymentType.AnnualPropertyWebsite : PaymentType.AnnualAgentWebsite;
+            var prodSubPayType = isBrokerAgentWebsite ? PaymentType.BrokerAgentWebsite : isBrokerWebsite ? PaymentType.MonthlyBrokerWebsite : isMonSub ? prodMonPayType : prodAnnPayType;
+            
+            if (subscriptionPlanType != null && !await CheckPaymentAsPaidByPaymentTypeAsync((int)prodSubPayType, currentUser.IdAppUser, idListing, idAgent))
+            {
+                var stripePlanPayment = await GetConfigurationPaymentTypeAsync(prodSubPayType);
+                displayItems.Add(stripePlanPayment.DisplayName, stripePlanPayment.Cost);
+                total += stripePlanPayment.Cost;
+            }
+
+            // A custom domain add for purchase, if user chooses custom domain and it's not purchased yet.           
+            addCustomDomain = addCustomDomain && (!isPropertyWebsite || !await CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.PropertyWebsiteCustomDomain, currentUser.IdAppUser, idListing, idAgent));
+            if (addCustomDomain)
+            {
+                var customDomainPayment = await GetConfigurationPaymentTypeAsync(prodCustomDom);
+                displayItems.Add(customDomainPayment.DisplayName, customDomainPayment.Cost);
+                total += customDomainPayment.Cost;
+            }
+
+            // A SSLCertificate add for purchase, if user chooses SSLCertificate and it's not purchased yet.            
+            addSSLCertificate = addSSLCertificate && (!isPropertyWebsite || !await CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.PropertyWebsiteSSLCertificate, currentUser.IdAppUser, idListing, idAgent));
+            if (addSSLCertificate)
+            {
+                var sslPayment = await GetConfigurationPaymentTypeAsync(prodSSLCert);
+                displayItems.Add(sslPayment.DisplayName, sslPayment.Cost);
+                total += sslPayment.Cost;
+            }
+            return new Tuple<Dictionary<string, long>, long> (displayItems, total);
+        }
     }
 }

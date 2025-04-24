@@ -51,6 +51,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
         private const string GetCustomerCardInfo = "GetCustomerCardInfo";
 
+        private const string ProductCheckout = "ProductCheckout";
+
         public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
 
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
@@ -906,6 +908,68 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						{
 							Status = false, Message = "Failed to get card info."
 						};
+					}
+				}
+
+				case ProductCheckout:
+				{					
+					try
+					{
+						StripeConfiguration.ApiKey = await EnvironmentVariablesBL.GetEnvironmentVariableAsync(
+						StripeSecretApiKeyPropertyWebsiteVariableName);
+
+						var subscriptionPlanType = ActionParameters.GetIntOrNull("subscriptionPlanType");
+						var productType = ActionParameters.GetInt("productType");
+						var addCustomDomain = ActionParameters.GetIntOrNull("domainType") == (int)DomainType.CustomDomain;
+						var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false;
+						var idListing = ActionParameters.GetString("idListing") ?? string.Empty;
+						var idAgent = ActionParameters.GetString("idAgent") ?? string.Empty;
+
+						var customer = await StripePaymentsBL.CreateOrRetrieveStripeCustomer(currentUser);
+
+						var checkoutItems = await StripePaymentsBL.GetCheckoutItems(currentUser, productType, 
+							subscriptionPlanType, addCustomDomain, addSSLCertificate, idListing, idAgent);
+
+                        if (string.IsNullOrWhiteSpace(customer.InvoiceSettings?.DefaultPaymentMethodId))
+						{
+							var options = new SetupIntentCreateOptions
+							{
+								Customer = customer.Id,
+								AutomaticPaymentMethods = new SetupIntentAutomaticPaymentMethodsOptions
+								{
+									Enabled = true
+								}
+							};
+							var service = new SetupIntentService();
+							var setupIntent = await service.CreateAsync(options);
+							return new ProcessActionResult
+							{
+								Status = true, Data = new
+								{
+									stripeKey = settings.StripePublishableApiKeyPropertyWebsite,
+									setupItentClientSecret = setupIntent.ClientSecret,
+                                    displayItems = checkoutItems.Item1.ToArray(),
+                                    total = checkoutItems.Item2
+                                }
+							};
+						}
+                        
+						return new ProcessActionResult
+						{
+							Status = true, Data = new
+							{                                
+                                displayItems = checkoutItems.Item1.ToArray(),
+								total = checkoutItems.Item2
+                            }
+						};
+					}
+					catch (StripeException exception)
+					{
+						ExceptionLogger.LogException(new CRMException("Failed product checkout.", exception));
+						return new ProcessActionResult
+						{
+							Status = false, Message = "Failed product checkout."
+                        };
 					}
 				}
 

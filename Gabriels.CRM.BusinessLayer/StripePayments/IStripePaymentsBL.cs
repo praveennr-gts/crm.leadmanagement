@@ -71,5 +71,6 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
         Task<PaymentMethod> GetCustomerDefaultPaymentMethod(ApplicationUser currentUser);
 
         Task<bool> CancelPropertyWebsiteWithoutStripeAsync(string idListing);
+        Task<Tuple<Dictionary<string, long>, long>> GetCheckoutItems(ApplicationUser currentUser, int productType, int? subscriptionPlanType, bool addCustomDomain, bool addSSLCertificate, string idListing, string idAgent);
     }
 }
