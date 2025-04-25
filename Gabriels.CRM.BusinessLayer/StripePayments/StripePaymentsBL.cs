@@ -18,7 +18,7 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
 {
     public class StripePaymentsBL : BaseBL, IStripePaymentsBL
     {
-        private const string OrderSuccess = "OrderSuccess";
+        private const string OrderCancel = "OrderCancel";
 
         private readonly IStripePaymentsDAL _stripePaymentsDAL;
         private readonly IAccountBL _accountBL;
@@ -145,8 +145,6 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             var customer = await CreateOrRetrieveStripeCustomer(currentUser);
 
             var subscriptionItems = new List<SubscriptionItemOptions>();
-            var displayItems = new Dictionary<string, long>();
-            long total = 0;
 
             // Create monthly/annual propertywebsite/agentwebsite
             var stripePlanPayment = new StripePayment();
@@ -154,9 +152,6 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             {
                 stripePlanPayment = await GetConfigurationPaymentTypeAsync(prodSubPayType);
                 subscriptionItems.Add(new SubscriptionItemOptions { Price = stripePlanPayment.StripePriceId });
-
-                displayItems.Add(stripePlanPayment.DisplayName, stripePlanPayment.Cost);
-                total += stripePlanPayment.Cost;
             }
 
             // A custom domain add for purchase, if user chooses custom domain and it's not purchased yet.
@@ -169,9 +164,6 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
                 {
                     subscriptionItems.Add(new SubscriptionItemOptions { Price = customDomainPayment.StripePriceId });
                 }
-
-                displayItems.Add(customDomainPayment.DisplayName, customDomainPayment.Cost);
-                total += customDomainPayment.Cost;
             }
 
             // A SSLCertificate add for purchase, if user chooses SSLCertificate and it's not purchased yet.
@@ -184,9 +176,6 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
                 {
                     subscriptionItems.Add(new SubscriptionItemOptions { Price = sslPayment.StripePriceId });
                 }
-
-                displayItems.Add(sslPayment.DisplayName, sslPayment.Cost);
-                total += sslPayment.Cost;
             }
 
             var brokerWebsiteAgentPayment = new StripePayment();
@@ -297,8 +286,6 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             return new SubscriptionCreateResponse
             {
                 Subscription = subscription,
-                DisplayItems = displayItems,
-                Total = total,
                 PaymentMethod = customer.InvoiceSettings.DefaultPaymentMethodId,
                 Status = true,
             };
@@ -408,7 +395,7 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
 
         public string GetResponseMessage(string action, int idPaymentType, bool isPropertyWebsite, string websiteUrl)
         {
-            if (action != OrderSuccess)
+            if (action == OrderCancel)
             {
                 return "<html><body><h1>Payment was unsuccessful. You were not charged.</h1></body></html>";
             }
@@ -460,21 +447,10 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
 
             var subscriptionService = new SubscriptionService();
             var subscription = await subscriptionService.GetAsync(singleInvoiceSubscriptionId);
-            var displayItems = new Dictionary<string, long>();
-            long total = 0;
-            var brokerAgentWebsitePayment = await GetConfigurationPaymentTypeAsync(PaymentType.BrokerAgentWebsite);
-
-            if (!await CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.BrokerAgentWebsite, currentUser.IdAppUser, null, idAgent))
-            {
-	            displayItems.Add(brokerAgentWebsitePayment.DisplayName, brokerAgentWebsitePayment.Cost);
-	            total += brokerAgentWebsitePayment.Cost;
-            }
 
             return new SubscriptionCreateResponse
             {
 	            Subscription = subscription,
-	            DisplayItems = displayItems,
-	            Total = total,
 	            PaymentMethod = subscription.DefaultPaymentMethodId,
 	            Status = true,
 	            IsSingleInvoiceSubscription = true
@@ -537,21 +513,10 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
 
 	        var subscriptionService = new SubscriptionService();
 	        var subscription = await subscriptionService.GetAsync(singleInvoiceSubscriptionId);
-	        var displayItems = new Dictionary<string, long>();
-	        long total = 0;
-	        var monthlyBrokerWebsitePayment = await GetConfigurationPaymentTypeAsync(PaymentType.MonthlyBrokerWebsite);
-
-	        if (!await CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.MonthlyBrokerWebsite, currentUser.IdAppUser, null, null))
-	        {
-		        displayItems.Add(monthlyBrokerWebsitePayment.DisplayName, monthlyBrokerWebsitePayment.Cost);
-		        total += monthlyBrokerWebsitePayment.Cost;
-	        }
 
 	        return new SubscriptionCreateResponse
 	        {
 		        Subscription = subscription,
-		        DisplayItems = displayItems,
-		        Total = total,
 		        PaymentMethod = subscription.DefaultPaymentMethodId,
 		        Status = true,
 		        IsSingleInvoiceSubscription = true
@@ -569,35 +534,10 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
 
 	        var subscriptionService = new SubscriptionService();
 	        var subscription = await subscriptionService.GetAsync(singleInvoiceSubscriptionId);
-	        var displayItems = new Dictionary<string, long>();
-	        long total = 0;
-
-	        if (!await CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.MonthlyPropertyWebsite, currentUser.IdAppUser, idListing, null))
-	        {
-		        var monthlyPropertyWebsitePayment = await GetConfigurationPaymentTypeAsync(PaymentType.MonthlyPropertyWebsite);
-		        displayItems.Add(monthlyPropertyWebsitePayment.DisplayName, monthlyPropertyWebsitePayment.Cost);
-		        total += monthlyPropertyWebsitePayment.Cost;
-	        }
-
-	        if (addCustomDomain && !await CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.PropertyWebsiteCustomDomain, currentUser.IdAppUser, idListing, null))
-	        {
-		        var customDomainPayment = await GetConfigurationPaymentTypeAsync(PaymentType.PropertyWebsiteCustomDomain);
-		        displayItems.Add(customDomainPayment.DisplayName, customDomainPayment.Cost);
-		        total += customDomainPayment.Cost;
-	        }
-
-	        if (addSSLCertificate && !await CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.PropertyWebsiteSSLCertificate, currentUser.IdAppUser, idListing, null))
-	        {
-		        var sslPayment = await GetConfigurationPaymentTypeAsync(PaymentType.PropertyWebsiteSSLCertificate);
-		        displayItems.Add(sslPayment.DisplayName, sslPayment.Cost);
-		        total += sslPayment.Cost;
-	        }
 
 	        return new SubscriptionCreateResponse
 	        {
 		        Subscription = subscription,
-		        DisplayItems = displayItems,
-		        Total = total,
 		        PaymentMethod = subscription.DefaultPaymentMethodId,
 		        Status = true,
 		        IsSingleInvoiceSubscription = true

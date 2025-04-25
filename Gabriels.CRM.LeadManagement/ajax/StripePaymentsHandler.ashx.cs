@@ -364,8 +364,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 									subscriptionId = subscriptionCreateResponse.Subscription.Id,
 									paymentIntentClientSecret = subscriptionCreateResponse.Subscription.LatestInvoice?.PaymentIntent?.ClientSecret,
 									setupItentClientSecret = subscriptionCreateResponse.Subscription.PendingSetupIntent?.ClientSecret,
-									displayItems = subscriptionCreateResponse.DisplayItems.ToArray(),
-									total = subscriptionCreateResponse.Total,
 									paymentMethod = subscriptionCreateResponse.PaymentMethod
 								}
 							};
@@ -407,8 +405,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 									subscriptionId = subscriptionCreateResponse.Subscription.Id,
 									paymentIntentClientSecret = subscriptionCreateResponse.Subscription.LatestInvoice?.PaymentIntent?.ClientSecret,
 									setupItentClientSecret = subscriptionCreateResponse.Subscription.PendingSetupIntent?.ClientSecret,
-									displayItems = subscriptionCreateResponse.DisplayItems.ToArray(),
-									total = subscriptionCreateResponse.Total,
 									paymentMethod = subscriptionCreateResponse.PaymentMethod,
                                     isSingleInvoiceSubscription = subscriptionCreateResponse.IsSingleInvoiceSubscription,
                                 }
@@ -455,8 +451,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 									subscriptionId = subscriptionCreateResponse.Subscription.Id,
 									paymentIntentClientSecret = subscriptionCreateResponse.Subscription.LatestInvoice?.PaymentIntent?.ClientSecret,
 									setupItentClientSecret = subscriptionCreateResponse.Subscription.PendingSetupIntent?.ClientSecret,
-									displayItems = subscriptionCreateResponse.DisplayItems.ToArray(),
-									total = subscriptionCreateResponse.Total,
 									paymentMethod = subscriptionCreateResponse.PaymentMethod,
                                     isSingleInvoiceSubscription = subscriptionCreateResponse.IsSingleInvoiceSubscription
                                 }
@@ -793,8 +787,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 									subscriptionId = subscriptionCreateResponse.Subscription.Id,
 									paymentIntentClientSecret = subscriptionCreateResponse.Subscription.LatestInvoice?.PaymentIntent?.ClientSecret,
 									setupItentClientSecret = subscriptionCreateResponse.Subscription.PendingSetupIntent?.ClientSecret,
-									displayItems = subscriptionCreateResponse.DisplayItems.ToArray(),
-									total = subscriptionCreateResponse.Total,
 									paymentMethod = subscriptionCreateResponse.PaymentMethod,
                                     isSingleInvoiceSubscription = subscriptionCreateResponse.IsSingleInvoiceSubscription
                                 }
@@ -924,6 +916,15 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false;
 						var idListing = ActionParameters.GetString("idListing") ?? string.Empty;
 						var idAgent = ActionParameters.GetString("idAgent") ?? string.Empty;
+
+						if (productType <= 0)
+						{
+							return new ProcessActionResult
+							{
+								Status = false, 
+								Message = "Product type is required."
+                            };
+						}
 
 						var customer = await StripePaymentsBL.CreateOrRetrieveStripeCustomer(currentUser);
 
