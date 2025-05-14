@@ -21,7 +21,7 @@ CREATE PROCEDURE [dbo].[usp_AOD_CreateTask]
 AS
 BEGIN
 
-	---SET NOCOUNT ON;
+	SET NOCOUNT ON;
 
 	BEGIN TRY
 
