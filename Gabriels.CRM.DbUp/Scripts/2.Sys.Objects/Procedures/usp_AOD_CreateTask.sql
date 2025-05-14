@@ -21,7 +21,7 @@ CREATE PROCEDURE [dbo].[usp_AOD_CreateTask]
 AS
 BEGIN
 
-	SET NOCOUNT ON;
+	---SET NOCOUNT ON;
 
 	BEGIN TRY
 
@@ -31,6 +31,8 @@ BEGIN
 			@TaskCount INT = 0,
 			@IdAccountGroup INT,
 			@IdAccount INT
+
+			
 
 	SELECT @IdCreatedBy=IdAppuser,@IdAccountGroup=IdAccountGroup,@IdAccount=IdAccount FROM dbo.AppUser_Contexts
 	WHERE IdAppUserContext=@IdAppUserContext
