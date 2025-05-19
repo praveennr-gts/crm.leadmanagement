@@ -547,6 +547,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					bool isPropertyWebsite = !string.IsNullOrWhiteSpace(idListing);
                     bool isAgentWebsite = !string.IsNullOrWhiteSpace(idAgent);
 					bool isBrokerWebsite = string.IsNullOrWhiteSpace(idListing) && string.IsNullOrWhiteSpace(idAgent); 
+					var subscriptionPlanType = ActionParameters.GetIntOrNull("subscriptionPlanType");
 
 					try
 					{
@@ -625,7 +626,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								}
 							}
 						
-							if(isPropertyWebsite)
+							if(isPropertyWebsite && subscriptionPlanType == (int)SubscriptionPlanType.Monthly)
 							{
 								var propertyWebsitePayment = await StripePaymentsBL.GetConfigurationPaymentTypeAsync(PaymentType.MonthlyPropertyWebsite);
 								if (!await StripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.MonthlyPropertyWebsite, currentUser.IdAppUser, idListing, null))
@@ -649,11 +650,13 @@ namespace Gabriels.CRM.LeadManagement.ajax
 									await StripePaymentsBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, (int)PaymentType.MonthlyPropertyWebsite, idListing, subscription.Id, null, propertyWebsitePayment.StripePriceId);
 								}	
 							}
-
-							options.Items = subscriptionItems;
-							options.ProrationBehavior = "always_invoice";
-							var service = new SubscriptionService();
-							subscription = await service.UpdateAsync(subscription.Id, options);
+							if(subscriptionItems.Count > 0) 
+							{ 
+								options.Items = subscriptionItems;
+								options.ProrationBehavior = "always_invoice";
+								var service = new SubscriptionService();
+								subscription = await service.UpdateAsync(subscription.Id, options);
+							}
 						}
 							/////end single invoice
 
