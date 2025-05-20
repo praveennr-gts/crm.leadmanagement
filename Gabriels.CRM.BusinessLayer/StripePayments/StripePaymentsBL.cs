@@ -71,9 +71,9 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             return await _stripePaymentsDAL.UpdateSubscriptionEndDateAsync(subscriptionId, paymentStatus, subscriptionEndDate);
         }
 
-        public async Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate)
+        public async Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate, string idListing)
         {
-            return await _stripePaymentsDAL.CancelSubscriptionAsync(subscriptionId, subscriptionEndDate);
+            return await _stripePaymentsDAL.CancelSubscriptionAsync(subscriptionId, subscriptionEndDate, idListing);
         }
 
         public async Task<int> MarkUncollectibleSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate)

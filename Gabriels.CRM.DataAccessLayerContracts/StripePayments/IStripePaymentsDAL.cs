@@ -18,7 +18,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.StripePayments
 
         Task<int> UpdateSubscriptionEndDateAsync(string subscriptionId, string paymentStatus, DateTime subscriptionEndDate);
 
-        Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate);
+        Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate, string idListing);
 
         Task<int> MarkUncollectibleSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate);        
 
