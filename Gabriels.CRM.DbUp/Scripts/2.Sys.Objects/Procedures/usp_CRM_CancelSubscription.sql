@@ -10,10 +10,10 @@ CREATE
 ALTER PROCEDURE [dbo].[usp_CRM_CancelSubscription] @SubscriptionId VARCHAR(100)
 	,@PaymentStatus VARCHAR(100) = NULL
 	,@SubscriptionEndDate DATETIME = NULL
+	,@IdListing VARCHAR(200) = NULL
 AS
 BEGIN
 	DECLARE @StripeSessionId VARCHAR(100)
-		,@IdListing VARCHAR(50)
 		,@IdPaymentType INT
 		,@IdAppuser INT
 		,@MonthlyExists BIT = 0
@@ -31,7 +31,6 @@ BEGIN
 	IF @Total > 1
 	BEGIN
 		SELECT @StripeSessionId = SubscriptionId
-			,@IdListing = IdListing
 			,@IdPaymentType = IdPaymentType
 			,@IdAppuser = IdAppuser
 		FROM Payments_Logs
@@ -41,7 +40,6 @@ BEGIN
 	ELSE
 	BEGIN
 		SELECT @StripeSessionId = SubscriptionId
-			,@IdListing = IdListing
 			,@IdPaymentType = IdPaymentType
 			,@IdAppuser = IdAppuser
 		FROM Payments_Logs
@@ -121,6 +119,13 @@ BEGIN
 		,DateUpdated = GETDATE()
 		,SubscriptionEndDate = ISNULL(@SubscriptionEndDate, SubscriptionEndDate)
 	WHERE SubscriptionId = @SubscriptionId
+		AND (
+			(
+				IdListing = @IdListing
+				AND ISNULL(@IdListing, '') <> ''
+				)
+			OR ISNULL(@IdListing, '') = ''
+			)
 
 	IF @IdPaymentType IN (
 			5
