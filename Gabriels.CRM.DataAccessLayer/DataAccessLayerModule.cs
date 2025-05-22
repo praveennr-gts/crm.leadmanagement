@@ -249,7 +249,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			// Agent Website Management
 			builder.RegisterType<MediaCarouselDAL>().As<IMediaCarouselDAL>();
 			builder.RegisterType<NavigationManagementDAL>().As<INavigationManagementDAL>();
-			builder.RegisterType<StyleManagementDAL>().As<IStyleManagementDAL>();
+			builder.RegisterType<AgentWebsite.StyleManagementDAL>().As<DataAccessLayerContracts.AgentWebsite.IStyleManagementDAL>();
 			builder.RegisterType<ContentManagementDAL>().As<IContentManagementDAL>();			
 			builder.RegisterType<WebsiteManagementDAL>().As<IWebsiteManagementDAL>();
 
@@ -263,9 +263,10 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<AgentWebsiteSettingsDAL>().As<IAgentWebsiteSettingsDAL>();
 			builder.RegisterType<BrokerWebsiteSettingsDAL>().As<IBrokerWebsiteSettingsDAL>();
             builder.RegisterType<MlsDAL>().As<IMlsDAL>();
-
-            // StripePayments
-            builder.RegisterType<StripePaymentsDAL>().As<IStripePaymentsDAL>();
+            builder.RegisterType<BrokerWebsite.StyleManagementDAL>().As<DataAccessLayerContracts.BrokerWebsite.IStyleManagementDAL>();
+			
+			// StripePayments
+			builder.RegisterType<StripePaymentsDAL>().As<IStripePaymentsDAL>();
         }
     }
 }

@@ -269,7 +269,7 @@ namespace Gabriels.CRM.BusinessLayer
 			// Agent Website Management
 			builder.RegisterType<MediaCarouselBL>().As<IMediaCarouselBL>();
 			builder.RegisterType<NavigationManagementBL>().As<INavigationManagementBL>();
-			builder.RegisterType<StyleManagementBL>().As<IStyleManagementBL>();
+			builder.RegisterType<AgentWebsite.StyleManagementBL>().As<AgentWebsite.IStyleManagementBL>();
 			builder.RegisterType<ContentManagementBL>().As<IContentManagementBL>();
 			builder.RegisterType<WebsiteManagementBL>().As<IWebsiteManagementBL>();
 
@@ -284,9 +284,10 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<BrokerWebsiteSettingsBL>().As<IBrokerWebsiteSettingsBL>();
             builder.RegisterType<MlsBL>().As<IMlsBL>();
             builder.RegisterType<BrokerProxyBL>().As<IBrokerProxyBL>();
+            builder.RegisterType<BrokerWebsite.StyleManagementBL>().As<BrokerWebsite.IStyleManagementBL>();
 
-            // StripePayments
-            builder.RegisterType<StripePaymentsBL>().As<IStripePaymentsBL>();
+			// StripePayments
+			builder.RegisterType<StripePaymentsBL>().As<IStripePaymentsBL>();
         }
     }
 }

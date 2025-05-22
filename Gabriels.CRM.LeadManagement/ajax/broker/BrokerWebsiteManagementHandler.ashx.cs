@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System.Web.SessionState;
 using HomePageStyleGuide = Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite.HomePage.StyleGuide;
 using HomePageTemplate = Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite.HomePage.Template;
+using IStyleManagementBL = Gabriels.CRM.BusinessLayer.BrokerWebsite.IStyleManagementBL;
 
 namespace Gabriels.CRM.LeadManagement.ajax.broker
 {
@@ -33,19 +34,26 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 
 		private const string GetHomePageTemplates = "getHomePageTemplates";
 		private const string GetHomePageTemplateById = "getHomePageTemplateById";
+
 		private const string GetStyleGuide = "getStyleGuide";
 		private const string SetStyleGuide = "setStyleGuide";
+
+		private const string GetStyleSection = "GetStyleSection";
+		private const string SetStyleSection = "SetStyleSection";
+
 		private const string RemoveHomePageTemplate = "removeHomePageTemplate";
 		private const string SaveHomePageTemplate = "saveHomePageTemplate";
 		private const string SetActiveHomePageTemplate = "setActiveHomePageTemplate";
 
 		private const string MarkSetupCompleted = "markSetupCompleted";
 		private const string IsSetupCompleted = "isSetupCompleted";
-        private const string SaveAddress = "saveAddress";
+		private const string SaveAddress = "saveAddress";
 
-        public IWebsiteManagementBL WebsiteManagementBL { get; set; }
+		public IWebsiteManagementBL WebsiteManagementBL { get; set; }
 
 		public IBrokerBL BrokerBL { get; set; }
+
+		public IStyleManagementBL StyleManagementBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -372,6 +380,29 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 						//Message = response
 						//	? string.Empty
 						//	: "Custom error message."
+					};
+				}
+
+				case GetStyleSection:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new { StyleSection = await StyleManagementBL.GetStyleSectionAsync() }
+					};
+				}
+
+				case SetStyleSection:
+				{
+					var styleSection = ActionParameters.GetString("StyleSection");
+					var response = await StyleManagementBL.SetStyleSectionAsync(styleSection);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Message = response
+							? string.Empty
+							: "The Style Sections was not saved correctly. Please try again or contact support."
 					};
 				}
 
