@@ -32,6 +32,8 @@ BEGIN
 			@IdAccountGroup INT,
 			@IdAccount INT
 
+			
+
 	SELECT @IdCreatedBy=IdAppuser,@IdAccountGroup=IdAccountGroup,@IdAccount=IdAccount FROM dbo.AppUser_Contexts
 	WHERE IdAppUserContext=@IdAppUserContext
 

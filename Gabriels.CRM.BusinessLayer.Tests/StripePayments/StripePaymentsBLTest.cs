@@ -129,10 +129,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.StripePayments
         public async Task Test_CancelSubscriptionAsync()
         {
             //Arrange            
-            stripePaymentsDAL.Setup(dal => dal.CancelSubscriptionAsync(It.IsAny<string>(), It.IsAny<DateTime>())).Returns(Task.FromResult(1));
+            stripePaymentsDAL.Setup(dal => dal.CancelSubscriptionAsync(It.IsAny<string>(), It.IsAny<DateTime>(), It.IsAny<string>())).Returns(Task.FromResult(1));
 
             //Act
-            var result = await stripePaymentsBL.CancelSubscriptionAsync(It.IsAny<string>(), It.IsAny<DateTime>());
+            var result = await stripePaymentsBL.CancelSubscriptionAsync(It.IsAny<string>(), It.IsAny<DateTime>(), It.IsAny<string>());
 
             //Assert
             Assert.IsNotNull(result);
