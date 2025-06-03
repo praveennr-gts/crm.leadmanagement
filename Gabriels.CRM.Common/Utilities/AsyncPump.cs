@@ -111,8 +111,8 @@ namespace Gabriels.CRM.Common.Utilities
 			public override void Post(SendOrPostCallback d, object state)
 			{
 				if (d == null) throw new ArgumentNullException(nameof(d));
-				_mQueue.Add(new KeyValuePair<SendOrPostCallback, object>(d, state));
-			}
+                if (!_mQueue.IsCompleted) _mQueue.Add(new KeyValuePair<SendOrPostCallback, object>(d, state));
+            }
 
 			/// <summary>Not supported.</summary>
 			public override void Send(SendOrPostCallback d, object state)
