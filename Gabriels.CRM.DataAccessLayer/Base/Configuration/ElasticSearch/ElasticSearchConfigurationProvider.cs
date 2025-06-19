@@ -42,6 +42,11 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 			}
 		}
 
+		public void ClearCache()
+		{
+			_dynamicDataProviderFactory.StaticDataProvider[CacheKey] = null;
+		}
+
 		public string GetAlias(ElasticSearchType type)
 		{
 			switch (type)

@@ -6,5 +6,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Base.Elements.Common.Ab
 	{
 		[JsonProperty("priority")]
 		public string Priority { get; set; }
+
+		[JsonProperty("mlsOfficeId")]
+		public string MlsOfficeId { get; set; }
 	}
 }

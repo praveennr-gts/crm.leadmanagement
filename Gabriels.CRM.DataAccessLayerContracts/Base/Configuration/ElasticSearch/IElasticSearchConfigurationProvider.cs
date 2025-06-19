@@ -5,6 +5,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch
 {
 	public interface IElasticSearchConfigurationProvider
 	{
+		void ClearCache();
+
 		string GetAlias(ElasticSearchType type);
 
 		string GetUri(ElasticSearchType type);

@@ -1,6 +1,7 @@
 ﻿using Gabriels.CRM.Common.Entities.Configuration;
 using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
@@ -12,6 +13,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
+using Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite;
 using Nest;
 using System;
 using System.Collections.Generic;
@@ -27,19 +29,25 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		private readonly IListingSearchFilterProvider _listingSearchFilterProvider;
 		private readonly IListingSortDescriptorProvider _listingSortDescriptorProvider;
 		private readonly IElasticSearchClientProvider _elasticSearchClientProvider;
+		private readonly IMlsDAL _mlsDAL;
+		private readonly IApplicationUserProvider _applicationUserProvider;
 
 		public ListingsDAL(ISqlConfigurationProvider sqlConfigurationProvider,
 			IQueryStatsMessageProvider queryStatsMessageProvider,
 			IElasticSearchClientProvider elasticSearchClientProvider,
 			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
 			IListingSearchFilterProvider listingSearchFilterProvider,
-			IListingSortDescriptorProvider listingSortDescriptorProvider)
+			IListingSortDescriptorProvider listingSortDescriptorProvider,
+			IMlsDAL mlsDAL,
+			IApplicationUserProvider applicationUserProvider)
 			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchClientProvider,
 				elasticSearchConfigurationProvider)
 		{
 			_listingSearchFilterProvider = listingSearchFilterProvider;
 			_listingSortDescriptorProvider = listingSortDescriptorProvider;
 			_elasticSearchClientProvider = elasticSearchClientProvider;
+			_mlsDAL = mlsDAL;
+			_applicationUserProvider = applicationUserProvider;
 		}
 
 		public async Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing,
@@ -369,6 +377,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			}
 			else
 			{
+				var user = _applicationUserProvider.GetApplicationUser();
 				queryContainer = SetAccountHierarchyIdClientFilter(accountHierarchyList, idClients, listingsQueryType);
 
 				bool onlyCompanyListings = filters.ContainsKey("onlycompanylistings") && bool.TryParse(
@@ -378,24 +387,34 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 				if (onlyCompanyListings || onlyBrokerListings)
 				{
-					var companyListingsQuery = _listingSearchFilterProvider.GetDataSourceTypeFilter("Broker Listings");
-					if (!onlyBrokerListings)
+					if (user.IsBroker)
 					{
-						companyListingsQuery = companyListingsQuery ||
-						                       _listingSearchFilterProvider.GetExistBrokerIdFilter(true) ||
-						                       _listingSearchFilterProvider.GetExistAgentIdFilter(true);
+						queryContainer = queryContainer && _listingSearchFilterProvider.GetMlsOfficeFilterQuery(await _mlsDAL.GetMLSOfficesAsync(user.IdAppUser));
 					}
+					else
+					{
+						var companyListingsQuery = _listingSearchFilterProvider.GetDataSourceTypeFilter("Broker Listings");
+						if (!onlyBrokerListings)
+						{
+							companyListingsQuery = companyListingsQuery ||
+												   _listingSearchFilterProvider.GetExistBrokerIdFilter(true) ||
+												   _listingSearchFilterProvider.GetExistAgentIdFilter(true);
+						}
 
-					queryContainer = queryContainer && companyListingsQuery;
+						queryContainer = queryContainer && companyListingsQuery;
+					}					
 				}
 
 				if (filters.ContainsKey("onlymlslistings") && bool.TryParse(
 					filters["onlymlslistings"].ToString(), out var onlyMlsListings) && onlyMlsListings)
 				{
-					queryContainer = queryContainer &&
-					                 _listingSearchFilterProvider.GetDataSourceTypeFilter("Local MLS Listings") &&
-					                 _listingSearchFilterProvider.GetExistBrokerIdFilter(false) &&
-					                 _listingSearchFilterProvider.GetExistAgentIdFilter(false);
+					if (!user.IsBroker)
+					{
+						queryContainer = queryContainer &&
+									 _listingSearchFilterProvider.GetDataSourceTypeFilter("Local MLS Listings") &&
+									 _listingSearchFilterProvider.GetExistBrokerIdFilter(false) &&
+									 _listingSearchFilterProvider.GetExistAgentIdFilter(false);
+					}
 				}
 			}
 
@@ -870,8 +889,17 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			bool orderAscending = false,
 			bool excludeFields = false)
 		{
+			var listingIndices = ElasticSearchConfigurationProvider.GetAlias(elasticSearchType);
 			var searchDescriptor = new SearchDescriptor<ListingESInfo>().From(recordsFrom).Size(size).TrackTotalHits();
 			searchDescriptor = searchDescriptor.Query(query => queryContainer);
+
+			if (listingIndices.IndexOf(",") > -1)
+			{
+				searchDescriptor = searchDescriptor.Index(listingIndices
+					.Split(',')
+					.Select(i => i.Trim())
+					.ToArray());
+			}
 
 			if (fields != null && fields.Length > 0)
 			{

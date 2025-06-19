@@ -10,6 +10,7 @@ using System;
 namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 {
 	using Gabriels.CRM.Common.Entities.Enums;
+	using System.Linq;
 
 	internal class ElasticSearchClientProvider: IElasticSearchClientProvider
 	{
@@ -22,6 +23,10 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 
 		public ElasticClient GetClient(ElasticSearchType type = ElasticSearchType.Contacts)
 		{
+			var indices = _elasticSearchConfigurationProvider.GetAlias(type)
+				.Split(',')
+				.Select(i => i.Trim())
+				.ToArray();
 			var connectionSettings = new ConnectionSettings(
 					new SingleNodeConnectionPool(new Uri(_elasticSearchConfigurationProvider.GetUri(type))),
 					(builtin, settings) =>
@@ -33,7 +38,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 							},
 							resolver => resolver.NamingStrategy = new DefaultNamingStrategy()
 						))
-				.DefaultIndex(_elasticSearchConfigurationProvider.GetAlias(type))
+				.DefaultIndex(indices.First())
 				.DisableDirectStreaming();
 				//.EnableDebugMode().PrettyJson();
 
