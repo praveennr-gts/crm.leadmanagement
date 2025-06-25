@@ -40,6 +40,7 @@ BEGIN
 		,@AgentName NVARCHAR(100) = NULL
 		,@FromAddress VARCHAR(100) = ''
 		,@ReplyToAddress VARCHAR(100) = ''
+		,@ContactFirstName NVARCHAR(100)
 
 	SELECT @LeadSource = b.NAME
 	FROM Configuration_LeadTypes a
@@ -47,27 +48,28 @@ BEGIN
 	WHERE a.IdLeadType = @IdLeadType
 		AND b.IdWebsite = 0
 
+	SELECT @ContactFirstName = FirstName
+	FROM Contact WITH (NOLOCK)
+	WHERE IdContact = @IdContact
+
 	IF @IdAccountGroup = 680
 		AND @RecordType = 2
 	BEGIN
 		SET @IdEventType = 120
-		
 		SET @FromAddress = 'CityHomes Velocity'
-		
+
 		SELECT @AgentName = ISNULL(AgentNameFirst, '') + ' ' + ISNULL(AgentNameLast, '')
 		FROM Cache_Agent
 		WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAgent = @IdAgent
+			AND IdAgent = @IdAgent
 	END
 
 	IF @IdAccountGroup = 680
 		AND @RecordType = 1
 	BEGIN
 		SET @IdEventType = 130
-		
 		SET @FromAddress = 'CityHomes Velocity'
-	END	
-		
+	END
 
 	IF @IdAccountGroup = 526
 		AND @RecordType = 2
@@ -100,6 +102,33 @@ BEGIN
 	BEGIN
 		SET @FromAddress = 'Elliman studio'
 		SET @ReplyToAddress = 'Elliman studio <info@elliman.com>'
+	END
+
+	IF @IdAccountGroup = 585
+		AND ISNULL(@IdAgent, '') = ''
+		SET @IdEventType = 140
+
+	IF @IdAccountGroup = 585
+		AND ISNULL(@IdAgent, '') <> ''
+		AND @RecordType = 1
+		SET @IdEventType = 150
+
+	IF @IdAccountGroup = 585
+		AND ISNULL(@IdAgent, '') <> ''
+		AND @RecordType = 2
+		SET @IdEventType = 160
+
+	IF @IdAccountGroup = 585
+		AND ISNULL(@IdAgent, '') <> ''
+		AND @RecordType IN (
+			1
+			,2
+			)
+	BEGIN
+		SELECT @AgentName = ISNULL(AgentNameFirst, '') + ' ' + ISNULL(AgentNameLast, '')
+		FROM Cache_Agent
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND IdAgent = @IdAgent
 	END
 
 	IF @IdAccountGroup = 567
@@ -179,12 +208,19 @@ BEGIN
 
 	IF @IdEmailTemplate IS NOT NULL
 		AND (
-			(@IdAccountGroup = 526 AND @Title = 'Elliman.com - Thinking of Selling Lead')
-			OR (@LeadFlag = 'Company Lead' AND @IdAccountGroup <> 526)
+			(
+				@IdAccountGroup = 526
+				AND @Title = 'Elliman.com - Thinking of Selling Lead'
+				)
+			OR (
+				@LeadFlag = 'Company Lead'
+				AND @IdAccountGroup <> 526
+				)
 			OR @IdAccountGroup IN (
 				562
 				,567
 				,680
+				,585
 				)
 			OR (
 				@IdAccountGroup = 10
@@ -207,7 +243,7 @@ BEGIN
 		FROM dbo.EmailTemplate WITH (NOLOCK)
 		WHERE IdEmailTemplate = @IdEmailTemplate
 
-		SET @Body = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(@Body, '{{LeadSource}}', ISNULL(@LeadSource, '')), '{{PropertyAddress}}', ISNULL(@Address, '')), '{{ListingDetails}}', ISNULL(@Title, '')), '{{SeoURL}}', ISNULL(@SEOUrl, '')), '{{AgentName}}', ISNULL(@AgentName, ''))
+		SET @Body = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(@Body, '{{LeadSource}}', ISNULL(@LeadSource, '')), '{{PropertyAddress}}', ISNULL(@Address, '')), '{{ListingDetails}}', ISNULL(@Title, '')), '{{SeoURL}}', ISNULL(@SEOUrl, '')), '{{AgentName}}', ISNULL(@AgentName, '')), '{{FirstName}}', ISNULL(@ContactFirstName, ''))
 		SET @ActivityComments = 'Autoresponder - ' + @EventName
 
 		SELECT @IdAppUserContext = IdAppUserContext
@@ -242,10 +278,18 @@ BEGIN
 		IF ISNULL(@IdAppuserContext, '') = ''
 			AND @IdWebsite = 170
 			SET @IdAppuserContext = @DefaultAdminAppuserContext
-			
+
 		IF @IdAccountGroup = 680
 			AND ISNULL(@IdAppUserContext, '') = ''
 			SET @IdAppUserContext = 16718
+
+		IF @IdAccountGroup = 585
+			AND ISNULL(@IdAppUserContext, '') = ''
+			SET @IdAppUserContext = 275
+
+		IF @PrimaryAccount = 83246
+			AND ISNULL(@IdAgent, '') = ''
+			SET @FromAddress = 'Market Center <inquiries@ggsir.com>'
 
 		--------------------------------------------
 		-- Create Campaign
@@ -290,6 +334,10 @@ BEGIN
 			AND ISNULL(@AuthenticationToken, '') = ''
 			SET @AuthenticationToken = 'B05D063A-BF5C-4A1D-BC8E-F11A8C8887F8'
 
+		IF @IdAccountGroup = 585
+			AND ISNULL(@AuthenticationToken, '') = ''
+			SET @AuthenticationToken = '5640F0E2-AE6D-4E52-AB05-C3FBB32FB6AD'
+
 		IF ISNULL(@AuthenticationToken, '') = ''
 			SELECT @AuthenticationToken = AuthenticationToken
 			FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
@@ -310,7 +358,7 @@ BEGIN
 		IF ISNULL(@AuthenticationToken, '') = ''
 			AND @IdWebsite = 170
 			SET @AuthenticationToken = @DefaultAdminAuthenticationToken
-			
+
 		IF @IdAccountGroup = 680
 			AND ISNULL(@AuthenticationToken, '') = ''
 			SET @AuthenticationToken = '9E936772-E993-40B0-BDF3-AE8FF58F9F5C'
@@ -345,5 +393,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_CRM_CreateCampaignAutoResponderEvent]
+	ON [dbo].usp_CRM_CreateCampaignAutoResponderEvent
 	TO [crm]
