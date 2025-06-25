@@ -6,7 +6,6 @@ using Nest.JsonNetSerializer;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using System;
-using System.Configuration;
 using System.Linq;
 
 namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
@@ -26,10 +25,6 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 		{
 			var alias = _elasticSearchConfigurationProvider.GetAlias(type);
 			var uri = new Uri(_elasticSearchConfigurationProvider.GetUri(type));
-			var connectionDetails = _elasticSearchConfigurationProvider.GetConnectionDetails(type);
-
-			var isBWS = type == ElasticSearchType.Listings &&
-						connectionDetails.IdWebsite >= Convert.ToInt32(ConfigurationManager.AppSettings["BWSwebsiteIdStartsFrom"]);
 
 			var connectionSettings = new ConnectionSettings(
 					new SingleNodeConnectionPool(uri),
@@ -42,7 +37,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 						},
 						resolver => resolver.NamingStrategy = new DefaultNamingStrategy()
 					))
-				.DefaultIndex(isBWS ? alias.Split(',').Select(i => i.Trim()).ToArray().First() : alias)
+				.DefaultIndex(alias.IndexOf(",") > -1 ? alias.Split(',').Select(i => i.Trim()).ToArray().First() : alias)
 				.DisableDirectStreaming();
 
 			return new ElasticClient(connectionSettings);

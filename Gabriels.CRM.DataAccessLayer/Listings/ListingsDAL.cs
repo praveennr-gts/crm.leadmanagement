@@ -890,13 +890,13 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			bool orderAscending = false,
 			bool excludeFields = false)
 		{
-			var listingIndices = ElasticSearchConfigurationProvider.GetAlias(elasticSearchType);
+			var alias = ElasticSearchConfigurationProvider.GetAlias(elasticSearchType);
 			var searchDescriptor = new SearchDescriptor<ListingESInfo>().From(recordsFrom).Size(size).TrackTotalHits();
 			searchDescriptor = searchDescriptor.Query(query => queryContainer);
 
-			if (listingIndices.IndexOf(",") > -1)
+			if (alias.IndexOf(",") > -1)
 			{
-				searchDescriptor = searchDescriptor.Index(listingIndices
+				searchDescriptor = searchDescriptor.Index(alias
 					.Split(',')
 					.Select(i => i.Trim())
 					.ToArray());
