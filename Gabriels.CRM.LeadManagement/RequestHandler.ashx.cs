@@ -233,7 +233,10 @@ namespace LeadManagement
                             {
                                 redirectUrl = "contactmanager/website-inquiry-for-others";
                             }
-
+                            else if (redirectUrl.Equals("ContactManager-unassigned-lead", StringComparison.CurrentCultureIgnoreCase))
+                            {
+                                redirectUrl = "contactmanager/unassigned-lead";
+                            }
                             redirectUrl += string.IsNullOrEmpty(qs) ? "" : "?" + qs;
 						}
 

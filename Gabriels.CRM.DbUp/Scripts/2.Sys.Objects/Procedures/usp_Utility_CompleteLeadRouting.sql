@@ -43,6 +43,40 @@ BEGIN
 	WHERE c.RecordType = 3
 		AND IdLead = @IdLead
 
+
+	IF @IdAccountGroup=747
+	BEGIN
+
+	SELECT @IdAgent=AssignAgent FROM ChristianShane_LeadRouting_Log
+	WHERE IdLead=@IdLead
+
+	IF ISNULL(@IdAgent,'')=''
+	SET @IdAgent='me324798'
+
+	END
+
+		IF @IdAccountGroup = 585
+		BEGIN
+			DECLARE @IdContactType INT
+
+			SET @IdContactType = (
+					SELECT IdContactType
+					FROM Contact_ContactTypes
+					WHERE [Name] = 'Unassigned Lead'
+					)
+
+			INSERT INTO ContactTypes (
+				IdContact
+				,IdContactType
+				)
+			SELECT @IdContact
+				,@IdContactType
+
+			IF ISNULL(@IdAgent, '') = ''
+				SET @IdAgent = 'me327243'
+		END
+
+
 	--Clean Comments
 	SET @Comments = COALESCE(NULLIF(@Comments,''), 'Automated Lead Routing Completed. Please Assign Manually.');
 	
