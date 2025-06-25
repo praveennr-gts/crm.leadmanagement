@@ -9,6 +9,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
         Task<int> SaveOfficeAsync(int idAppUser,
             int? idMLS, List<StringValueInfo> officeIds, bool? officeStatus, bool isDeleted = false);
 
-        Task<string> GetMLSOfficesAsync(int idAppUser);
+        Task<string> GetMLSOfficesAsync(int idWebsite);
     }
 }

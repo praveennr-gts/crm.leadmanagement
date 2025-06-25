@@ -6,11 +6,12 @@ using Nest.JsonNetSerializer;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using System;
+using System.Configuration;
+using System.Linq;
 
 namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 {
 	using Gabriels.CRM.Common.Entities.Enums;
-	using System.Linq;
 
 	internal class ElasticSearchClientProvider: IElasticSearchClientProvider
 	{
@@ -23,24 +24,26 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 
 		public ElasticClient GetClient(ElasticSearchType type = ElasticSearchType.Contacts)
 		{
-			var indices = _elasticSearchConfigurationProvider.GetAlias(type)
-				.Split(',')
-				.Select(i => i.Trim())
-				.ToArray();
+			var alias = _elasticSearchConfigurationProvider.GetAlias(type);
+			var uri = new Uri(_elasticSearchConfigurationProvider.GetUri(type));
+			var connectionDetails = _elasticSearchConfigurationProvider.GetConnectionDetails(type);
+
+			var isBWS = type == ElasticSearchType.Listings &&
+						connectionDetails.IdWebsite >= Convert.ToInt32(ConfigurationManager.AppSettings["BWSwebsiteIdStartsFrom"]);
+
 			var connectionSettings = new ConnectionSettings(
-					new SingleNodeConnectionPool(new Uri(_elasticSearchConfigurationProvider.GetUri(type))),
+					new SingleNodeConnectionPool(uri),
 					(builtin, settings) =>
 						new JsonNetSerializer(builtin, settings, () => new JsonSerializerSettings
-							{
-								NullValueHandling = NullValueHandling.Include,
-								DefaultValueHandling = DefaultValueHandling.Include,
-								DateFormatString = DateTimeFormats.ESDateFormatString
-							},
-							resolver => resolver.NamingStrategy = new DefaultNamingStrategy()
-						))
-				.DefaultIndex(indices.First())
+						{
+							NullValueHandling = NullValueHandling.Include,
+							DefaultValueHandling = DefaultValueHandling.Include,
+							DateFormatString = DateTimeFormats.ESDateFormatString
+						},
+						resolver => resolver.NamingStrategy = new DefaultNamingStrategy()
+					))
+				.DefaultIndex(isBWS ? alias.Split(',').Select(i => i.Trim()).ToArray().First() : alias)
 				.DisableDirectStreaming();
-				//.EnableDebugMode().PrettyJson();
 
 			return new ElasticClient(connectionSettings);
 		}
