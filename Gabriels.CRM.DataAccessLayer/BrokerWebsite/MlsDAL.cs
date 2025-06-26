@@ -28,5 +28,10 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
                 IsDeleted = isDeleted
             });
 
-    }
+		public async Task<string> GetMLSOfficesAsync(int idWebsite)
+			=> await QueryFirstOrDefaultAsync<string>("usp_CRM_BrokerWebsite_GetMLSOffices", new
+			{
+				IdWebsite = idWebsite
+			});
+	}
 }

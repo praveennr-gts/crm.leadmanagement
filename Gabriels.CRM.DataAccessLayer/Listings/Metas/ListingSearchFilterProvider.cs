@@ -530,5 +530,23 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 			return new QueryContainerDescriptor<ListingESInfo>().Terms(term =>
 				term.Field(field => field.Backfill.WLevel30).Terms(values));
 		}
+
+		public QueryContainer GetMlsOfficeFilterQuery(string mlsOfficeIds)
+		{
+			if (string.IsNullOrEmpty(mlsOfficeIds))
+			{
+				return null;
+			}
+
+			var ids = mlsOfficeIds
+				.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+				.Select(id => id.Trim())
+				.ToArray();
+
+			return new QueryContainerDescriptor<ListingESInfo>()
+				.Terms(t => t
+					.Field(field => field.Meta.MlsOfficeId)
+					.Terms(ids));
+		}
 	}
 }

@@ -6,6 +6,7 @@ using Nest.JsonNetSerializer;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using System;
+using System.Linq;
 
 namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 {
@@ -22,20 +23,22 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 
 		public ElasticClient GetClient(ElasticSearchType type = ElasticSearchType.Contacts)
 		{
+			var alias = _elasticSearchConfigurationProvider.GetAlias(type);
+			var uri = new Uri(_elasticSearchConfigurationProvider.GetUri(type));
+
 			var connectionSettings = new ConnectionSettings(
-					new SingleNodeConnectionPool(new Uri(_elasticSearchConfigurationProvider.GetUri(type))),
+					new SingleNodeConnectionPool(uri),
 					(builtin, settings) =>
 						new JsonNetSerializer(builtin, settings, () => new JsonSerializerSettings
-							{
-								NullValueHandling = NullValueHandling.Include,
-								DefaultValueHandling = DefaultValueHandling.Include,
-								DateFormatString = DateTimeFormats.ESDateFormatString
-							},
-							resolver => resolver.NamingStrategy = new DefaultNamingStrategy()
-						))
-				.DefaultIndex(_elasticSearchConfigurationProvider.GetAlias(type))
+						{
+							NullValueHandling = NullValueHandling.Include,
+							DefaultValueHandling = DefaultValueHandling.Include,
+							DateFormatString = DateTimeFormats.ESDateFormatString
+						},
+						resolver => resolver.NamingStrategy = new DefaultNamingStrategy()
+					))
+				.DefaultIndex(alias.IndexOf(",") > -1 ? alias.Split(',').Select(i => i.Trim()).ToArray().First() : alias)
 				.DisableDirectStreaming();
-				//.EnableDebugMode().PrettyJson();
 
 			return new ElasticClient(connectionSettings);
 		}
