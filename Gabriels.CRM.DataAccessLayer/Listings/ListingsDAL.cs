@@ -1,6 +1,7 @@
 ﻿using Gabriels.CRM.Common.Entities.Configuration;
 using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
@@ -12,8 +13,10 @@ using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
+using Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite;
 using Nest;
 using System;
+using System.Configuration;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -27,19 +30,32 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		private readonly IListingSearchFilterProvider _listingSearchFilterProvider;
 		private readonly IListingSortDescriptorProvider _listingSortDescriptorProvider;
 		private readonly IElasticSearchClientProvider _elasticSearchClientProvider;
+		private readonly IMlsDAL _mlsDAL;
+		private readonly bool _isBWS;
+		private readonly int[] _bwsClients;
 
 		public ListingsDAL(ISqlConfigurationProvider sqlConfigurationProvider,
 			IQueryStatsMessageProvider queryStatsMessageProvider,
 			IElasticSearchClientProvider elasticSearchClientProvider,
 			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
 			IListingSearchFilterProvider listingSearchFilterProvider,
-			IListingSortDescriptorProvider listingSortDescriptorProvider)
+			IListingSortDescriptorProvider listingSortDescriptorProvider,
+			IMlsDAL mlsDAL,
+			IClientIdWebsiteProvider clientIdWebsiteProvider)
 			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchClientProvider,
 				elasticSearchConfigurationProvider)
 		{
 			_listingSearchFilterProvider = listingSearchFilterProvider;
 			_listingSortDescriptorProvider = listingSortDescriptorProvider;
 			_elasticSearchClientProvider = elasticSearchClientProvider;
+			_mlsDAL = mlsDAL;
+
+			var clientId = clientIdWebsiteProvider.GetClientIdWebsite();
+			var bwsWebStart = Convert.ToInt32(ConfigurationManager.AppSettings["BWSwebsiteIdStartsFrom"]);
+			var gtsWebsiteId = Convert.ToInt32(ConfigurationManager.AppSettings["GtsWebsiteIdBWS"]);
+
+			_isBWS = clientId >= bwsWebStart;
+			_bwsClients = new[] { clientId, gtsWebsiteId };
 		}
 
 		public async Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing,
@@ -347,55 +363,54 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			bool excludeFields = false)
 		{
 			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType) || !accountHierarchyList.Any())
-			{
 				return new Tuple<IEnumerable<ListingESInfo>, int>(Enumerable.Empty<ListingESInfo>(), 0);
-			}
 
 			QueryContainer queryContainer;
-			if (filters.ContainsKey("sirnetworklistings") && filters["sirnetworklistings"] is bool &&
-			    (bool) filters["sirnetworklistings"])
-			{
-				var idAccountGroup = filters.ContainsKey("idaccountgroupforglslistings")
-					? Convert.ToString(filters["idaccountgroupforglslistings"])
-					: string.Empty;
 
-				queryContainer = _listingSearchFilterProvider.GetIdClientsFilter(new[]
-				{
-					Convert.ToInt32(!string.IsNullOrEmpty(idAccountGroup)
-						? idAccountGroup
-						: accountHierarchyList.First().Split('/')[0])
-				}) && _listingSearchFilterProvider.GetBackfillWLevel30Filter(idClients.Select(
-					clients => clients.ToString()).ToArray(), false);
+			bool isSirNetwork = filters.TryGetValue("sirnetworklistings", out var sirNetVal) && sirNetVal is bool b && b;
+
+			if (isSirNetwork)
+			{
+				var idAccountGroup = filters.TryGetValue("idaccountgroupforglslistings", out var val) ? Convert.ToString(val) : string.Empty;
+				var id = Convert.ToInt32(!string.IsNullOrEmpty(idAccountGroup) ? idAccountGroup : accountHierarchyList.First().Split('/')[0]);
+
+				queryContainer = _listingSearchFilterProvider.GetIdClientsFilter(new[] { id }) &&
+								 _listingSearchFilterProvider.GetBackfillWLevel30Filter(idClients.Select(c => c.ToString()).ToArray(), false);
 			}
 			else
 			{
-				queryContainer = SetAccountHierarchyIdClientFilter(accountHierarchyList, idClients, listingsQueryType);
+				queryContainer = _isBWS
+					? _listingSearchFilterProvider.GetIdClientsFilter(_bwsClients)
+					: SetAccountHierarchyIdClientFilter(accountHierarchyList, idClients, listingsQueryType);
 
-				bool onlyCompanyListings = filters.ContainsKey("onlycompanylistings") && bool.TryParse(
-					filters["onlycompanylistings"].ToString(), out onlyCompanyListings);
-				bool onlyBrokerListings = filters.ContainsKey("onlybrokerlistings") && bool.TryParse(
-					filters["onlybrokerlistings"].ToString(), out onlyBrokerListings);
+				bool onlyCompany = filters.TryGetValue("onlycompanylistings", out var comp) && bool.TryParse(comp.ToString(), out var oc) && oc;
+				bool onlyBroker = filters.TryGetValue("onlybrokerlistings", out var brok) && bool.TryParse(brok.ToString(), out var ob) && ob;
 
-				if (onlyCompanyListings || onlyBrokerListings)
+				if ((onlyCompany || onlyBroker) && !_isBWS)
 				{
-					var companyListingsQuery = _listingSearchFilterProvider.GetDataSourceTypeFilter("Broker Listings");
-					if (!onlyBrokerListings)
+					var companyFilter = _listingSearchFilterProvider.GetDataSourceTypeFilter("Broker Listings");
+					if (!onlyBroker)
 					{
-						companyListingsQuery = companyListingsQuery ||
-						                       _listingSearchFilterProvider.GetExistBrokerIdFilter(true) ||
-						                       _listingSearchFilterProvider.GetExistAgentIdFilter(true);
+						companyFilter = companyFilter ||
+										_listingSearchFilterProvider.GetExistBrokerIdFilter(true) ||
+										_listingSearchFilterProvider.GetExistAgentIdFilter(true);
 					}
-
-					queryContainer = queryContainer && companyListingsQuery;
+					queryContainer = queryContainer && companyFilter;
 				}
 
-				if (filters.ContainsKey("onlymlslistings") && bool.TryParse(
-					filters["onlymlslistings"].ToString(), out var onlyMlsListings) && onlyMlsListings)
+				bool onlyMls = filters.TryGetValue("onlymlslistings", out var mlsVal) && bool.TryParse(mlsVal.ToString(), out var mls) && mls;
+
+				if (onlyMls && !_isBWS)
 				{
 					queryContainer = queryContainer &&
-					                 _listingSearchFilterProvider.GetDataSourceTypeFilter("Local MLS Listings") &&
-					                 _listingSearchFilterProvider.GetExistBrokerIdFilter(false) &&
-					                 _listingSearchFilterProvider.GetExistAgentIdFilter(false);
+									 _listingSearchFilterProvider.GetDataSourceTypeFilter("Local MLS Listings") &&
+									 _listingSearchFilterProvider.GetExistBrokerIdFilter(false) &&
+									 _listingSearchFilterProvider.GetExistAgentIdFilter(false);
+				}
+				else if (_isBWS)
+				{
+					var mlsOffices = await _mlsDAL.GetMLSOfficesAsync(_bwsClients[0]);
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetMlsOfficeFilterQuery(mlsOffices);
 				}
 			}
 
@@ -757,7 +772,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			var queryContainer = _listingSearchFilterProvider.GetIdListingArrayFilter(ids);
 
-			if (!string.IsNullOrEmpty(accountHierarchy))
+			if (!_isBWS && !string.IsNullOrEmpty(accountHierarchy))
 			{
 				queryContainer = queryContainer && _listingSearchFilterProvider.GetAccountsHierarchyFilter(
 					new[] {accountHierarchy});
@@ -777,7 +792,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			var queryContainer = _listingSearchFilterProvider.GetIdMLSFilter(idMLS) &&
 			                     _listingSearchFilterProvider.GetZipFilter(zip);
 
-			if (!string.IsNullOrEmpty(accountHierarchy))
+			if (!_isBWS && !string.IsNullOrEmpty(accountHierarchy))
 			{
 				queryContainer = queryContainer && _listingSearchFilterProvider.GetAccountsHierarchyFilter(
 					new[] {accountHierarchy});
@@ -798,7 +813,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			var queryContainer = _listingSearchFilterProvider.GetIdAgentsFilter(new[] {idAgent});
 
-			if (!string.IsNullOrEmpty(accountHierarchy))
+			if (!_isBWS && !string.IsNullOrEmpty(accountHierarchy))
 			{
 				queryContainer = queryContainer && _listingSearchFilterProvider.GetAccountsHierarchyFilter(
 					new[] {accountHierarchy});
@@ -842,6 +857,11 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 		public async Task<ListingESInfo> GetRandomListingAsync(string accountHierarchy)
 		{
+			if (_isBWS)
+			{
+				accountHierarchy = ConfigurationManager.AppSettings["GtsWebsiteIdBWS"];
+			}
+
 			if (string.IsNullOrEmpty(accountHierarchy))
 			{
 				return null;
@@ -870,8 +890,17 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			bool orderAscending = false,
 			bool excludeFields = false)
 		{
+			var alias = ElasticSearchConfigurationProvider.GetAlias(elasticSearchType);
 			var searchDescriptor = new SearchDescriptor<ListingESInfo>().From(recordsFrom).Size(size).TrackTotalHits();
 			searchDescriptor = searchDescriptor.Query(query => queryContainer);
+
+			if (alias.IndexOf(",") > -1)
+			{
+				searchDescriptor = searchDescriptor.Index(alias
+					.Split(',')
+					.Select(i => i.Trim())
+					.ToArray());
+			}
 
 			if (fields != null && fields.Length > 0)
 			{
@@ -888,6 +917,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			}
 
 			var elasticClient = _elasticSearchClientProvider.GetClient(elasticSearchType);
+
 			try
 			{
 				var result = await elasticClient.SearchAsync<ListingESInfo>(search => searchDescriptor);
@@ -920,8 +950,8 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		{
 			var queryContainer = new QueryContainer();
 
-			if (listingsQueryType == ListingsQueryType.UseAccountHierarchy ||
-			    listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient)
+			if (!_isBWS && (listingsQueryType == ListingsQueryType.UseAccountHierarchy ||
+			    listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient))
 			{
 				queryContainer = queryContainer && _listingSearchFilterProvider.GetAccountsHierarchyFilter(
 					accountHierarchyList.ToArray());
@@ -930,7 +960,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			if (listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient ||
 			    listingsQueryType == ListingsQueryType.UseIdClient)
 			{
-				queryContainer = queryContainer && _listingSearchFilterProvider.GetIdClientsFilter(idClients.ToArray());
+				queryContainer = queryContainer && _listingSearchFilterProvider.GetIdClientsFilter(_isBWS ? _bwsClients : idClients.ToArray());
 			}
 
 			return queryContainer;

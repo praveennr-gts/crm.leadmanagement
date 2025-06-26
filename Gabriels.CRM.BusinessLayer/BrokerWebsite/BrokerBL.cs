@@ -8,6 +8,7 @@ using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Serialization;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite;
+using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using System;
 using System.Collections.Generic;
 using System.Net.Security;
@@ -50,10 +51,11 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 		private readonly IAccountBL _accountBL;
 		private readonly IBrokerDAL _brokerDAL;
 		private readonly IBrokerProxyBL _brokerProxyBL;
+		private readonly IElasticSearchConfigurationProvider _elasticSearchConfigurationProvider;
 
 
 		public BrokerBL(IBrokerDAL brokerDAL, IApplicationUserProvider applicationUserProvider,
-			IMD5Hasher md5Hasher, IAccountBL accountBL, IBrokerProxyBL brokerProxyBL)
+			IMD5Hasher md5Hasher, IAccountBL accountBL, IBrokerProxyBL brokerProxyBL, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider)
 		{
 			_md5Hasher = md5Hasher;
 			_user = applicationUserProvider.GetApplicationUser();
@@ -61,6 +63,7 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 			_accountBL = accountBL;
 			_brokerDAL = brokerDAL;
 			_brokerProxyBL = brokerProxyBL;
+			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
 		}
 
 
@@ -181,8 +184,14 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 		/// <param name="idMls"></param>
 		/// <returns></returns>
 		public async Task<bool> AddMlsToWebsiteAsync(string adminAPIUrl, int idWebsite, int idMls)
-			=> await IsMlsApproved(adminAPIUrl, idWebsite, idMls) &&
-			   await _brokerDAL.SaveMlsToWebsiteAsync(idWebsite, idMls) > 0;
+		{
+			var success = await IsMlsApproved(adminAPIUrl, idWebsite, idMls) &&
+				await _brokerDAL.SaveMlsToWebsiteAsync(idWebsite, idMls) > 0;
+
+			if (success) _elasticSearchConfigurationProvider.ClearCache();
+
+			return success;
+		}   
 
 		/// <summary>
 		/// only if isActive == true, double-check Admin API if (idWebsite, idMLS) return an approved MLS
