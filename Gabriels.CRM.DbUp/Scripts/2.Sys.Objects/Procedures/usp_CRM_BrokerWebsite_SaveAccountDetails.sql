@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_BrokerWebsite_SaveAccountDetails] @IdWebsite INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_BrokerWebsite_SaveAccountDetails] @IdWebsite INT
 	,@Name VARCHAR(200)
 AS
 BEGIN
@@ -128,7 +125,7 @@ BEGIN
 		,NULL
 		,NULL
 		,NULL
-		,'http://172.22.11.162:13039/GeneratePropertyWebsite'
+		,'http://172.22.11.162:13001/GeneratePropertyWebsite'
 		,1
 		,NULL
 		,NULL
@@ -139,7 +136,7 @@ BEGIN
 		,1
 		,1
 		,NULL
-		,30
+		,40
 		,NULL
 		,0
 		,NULL
@@ -243,6 +240,7 @@ BEGIN
 			,IdWebsite
 			,WebsiteName
 			,AccountLogo
+			,ClientIdWebSite
 			)
 		SELECT @IdAccountGroup
 			,@IdAccount
@@ -253,6 +251,7 @@ BEGIN
 			,@IdWebsite
 			,@Name
 			,''
+			,@IdWebsite
 			--FROM vw_Admin_Accounts a WITH (NOLOCK)
 			--INNER JOIN vw_Admin_AccountWebsiteLink b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
 			--	AND a.IdAccount = b.IdAccount
@@ -265,10 +264,14 @@ BEGIN
 			--		)
 	END
 
-	IF NOT EXISTS(SELECT TOP 1 1 FROM Configuration_Enterlistings_SyncActivateClient WHERE Idwebsite = @IdWebsite)
+	IF NOT EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_Enterlistings_SyncActivateClient
+			WHERE Idwebsite = @IdWebsite
+			)
 	BEGIN
-	INSERT INTO Configuration_Enterlistings_SyncActivateClient(Idwebsite)
-	SELECT @IdWebsite
+		INSERT INTO Configuration_Enterlistings_SyncActivateClient (Idwebsite)
+		SELECT @IdWebsite
 	END
 
 	--UPDATE a
@@ -299,6 +302,27 @@ BEGIN
 		,@Name + ' Widget'
 		,'{"sections":[{"type":"banner","section":"Full Banner","position":"left","links":[{"imageUrl":"","url":""}]}]}'
 		,'{ "sections": [ { "type": "banner", "section": "Full Banner", "position": "left", "links": [  { "imageUrl": "https://s3.amazonaws.com/gabriels-velocity.xcelerate-us/assets/Velocity/dashboard-banner.png", "url": "" }] } ] }'
+
+	INSERT INTO [Configuration_ElasticSearch] (
+		[IdWebsite]
+		,[Uri_Contacts]
+		,[Uri_Listings]
+		,[Uri_Agents]
+		,[Uri_OfflineListings]
+		,[Alias_Contacts]
+		,[Alias_Listings]
+		,[Alias_Agents]
+		,[Alias_OfflineListings]
+		)
+	SELECT @IdWebsite
+		,'http://aws-smes-affinity-prod.gabriels.net'
+		,'http://aws-smes-affinity-prod.gabriels.net'
+		,'http://aws-smes-affinity-prod.gabriels.net'
+		,'http://aws-smes-affinity-prod.gabriels.net'
+		,'production-crm-contacts-20200424'
+		,'bws-listings-*'
+		,'agents-1'
+		,'offline-listings'
 END
 GO
 
