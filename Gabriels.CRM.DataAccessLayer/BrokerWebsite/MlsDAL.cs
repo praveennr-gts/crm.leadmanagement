@@ -33,5 +33,22 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 			{
 				IdWebsite = idWebsite
 			});
-	}
+
+        public async Task<int> SaveMlsAsync(int idWebsite, int idMls, string mlsName, bool isNewMls = false)
+            => await ExecuteAsync("usp_CRM_BrokerWebsite_SaveMLS", new
+            {
+                IdWebsite = idWebsite,
+                IdMLS = idMls,
+                MlsName = mlsName,
+                IsNewMls = isNewMls
+            });
+
+        public async Task<int> SetMlsActiveStatusAsync(int idWebsite, int idMls, bool isActive)
+            => await ExecuteAsync("usp_CRM_BrokerWebsite_SetMlsActiveStatus", new
+            {
+                IdWebsite = idWebsite,
+                IdMLS = idMls,
+                IsActive = isActive
+            });
+    }
 }

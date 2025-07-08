@@ -6,9 +6,18 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 {
     public interface IMlsBL
     {        
-        Task<bool> AddOfficeAsync(int idMLS, List<StringValue> idOffices);        
+        Task<bool> AddOfficeAsync(int idMLS, List<StringValue> idOffices);
+        
         Task<bool> DeleteOfficeAsync(string idOffice);
+
         Task<bool> UpdateOfficeAsync(int idMLS, string idOffice, bool officeStatus);
+
         Task<bool> UpdateOfficeStatusAsync(string idOffice, bool officeStatus);
+
+        Task<bool> SaveMlsAsync(int idMls, string mlsName, bool isNewMls);
+
+        Task<bool> SetMlsActiveStatusAsync(int idMls, bool isActive);
+
+        Task<bool> IsMlsApproved(string adminAPIUrl, int idWebsite, int idMls);
     }
 }
