@@ -16,6 +16,8 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 
         Task<bool> SaveMlsAsync(int idMls, string mlsName, bool isNewMls);
 
+        Task<bool> DeleteMlsAsync(int idMls);
+
         Task<bool> SetMlsActiveStatusAsync(int idMls, bool isActive);
 
         Task<bool> IsMlsApproved(string adminAPIUrl, int idWebsite, int idMls);

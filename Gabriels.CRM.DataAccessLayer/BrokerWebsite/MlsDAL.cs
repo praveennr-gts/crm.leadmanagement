@@ -43,6 +43,13 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
                 IsNewMls = isNewMls
             });
 
+        public async Task<int> DeleteMlsAsync(int idWebsite, int idMls)
+            => await ExecuteAsync("usp_CRM_BrokerWebsite_DeleteMLS", new
+            {
+                IdWebsite = idWebsite,
+                IdMLS = idMls
+            });
+
         public async Task<int> SetMlsActiveStatusAsync(int idWebsite, int idMls, bool isActive)
             => await ExecuteAsync("usp_CRM_BrokerWebsite_SetMlsActiveStatus", new
             {

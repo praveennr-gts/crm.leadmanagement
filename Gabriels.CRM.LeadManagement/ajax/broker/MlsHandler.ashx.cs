@@ -18,6 +18,7 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 		private const string UpdateOffice = "UpdateOffice";
 		private const string UpdateOfficeStatus = "UpdateOfficeStatus";
 		private const string AddMLS = "AddMLS";
+		private const string DeleteMLS = "DeleteMLS";
 		private const string SetMLSActiveStatus = "SetMLSActiveStatus";
 
 		public IMlsBL MlsBL { get; set; }
@@ -75,6 +76,14 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 							ActionParameters.GetInt("IdMLS"),
 							ActionParameters.GetString("MlsName"),
 							ActionParameters.GetBoolOrNull("IsNewMls") ?? false)
+					};
+				}
+
+				case DeleteMLS:
+				{
+					return new ProcessActionResult
+					{
+						Status = await MlsBL.DeleteMlsAsync(ActionParameters.GetInt("IdMLS"))
 					};
 				}
 

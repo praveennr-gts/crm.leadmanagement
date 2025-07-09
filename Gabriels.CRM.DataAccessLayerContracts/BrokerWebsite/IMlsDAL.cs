@@ -12,6 +12,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
 
         Task<int> SaveMlsAsync(int idWebsite, int idMls, string mlsName, bool isNewMls = false);
 
+        Task<int> DeleteMlsAsync(int idWebsite, int idMls);
+
         Task<int> SetMlsActiveStatusAsync(int idWebsite, int idMls, bool isActive);
     }
 }

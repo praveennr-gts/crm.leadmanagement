@@ -47,10 +47,13 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
             return await _mlsDAL.SaveOfficeAsync(_user.IdAppUser, null, idOffices, officeStatus) > 0;        }
 
         public async Task<bool> SaveMlsAsync(int idMls, string mlsName, bool isNewMls)
-            => await _mlsDAL.SaveMlsAsync(_user.Website.IdWebsite, idMls, mlsName, isNewMls) > 0;
+            => await _mlsDAL.SaveMlsAsync(_user.Website.IdWebsite, idMls, mlsName, isNewMls) > 0 && _elasticSearchConfigurationProvider.ClearCache();
+
+        public async Task<bool> DeleteMlsAsync(int idMls)
+            => await _mlsDAL.DeleteMlsAsync(_user.Website.IdWebsite, idMls) > 0 && _elasticSearchConfigurationProvider.ClearCache();
 
         public async Task<bool> SetMlsActiveStatusAsync(int idMls, bool isActive)
-           => await _mlsDAL.SetMlsActiveStatusAsync(_user.Website.IdWebsite, idMls, isActive) > 0;
+           => await _mlsDAL.SetMlsActiveStatusAsync(_user.Website.IdWebsite, idMls, isActive) > 0 && _elasticSearchConfigurationProvider.ClearCache();
 
         /// <summary>
 		/// Check Admin API if (idWebsite, idMLS) return an approved MLS
