@@ -5,6 +5,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite;
+using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Moq;
 using NUnit.Framework;
 using System.Collections.Generic;
@@ -18,20 +19,21 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
         public MlsBL mlsBL;
         public Mock<IMlsDAL> mlsDal;
         public Mock<IApplicationUserProvider> applicationUserProvider;
-        public Mock<ApplicationUser> appUser;
         public Mock<Context> context;
+        public Mock<IBrokerProxyBL> brokerProxyBL;
+        public Mock<IElasticSearchConfigurationProvider> elasticSearchConfigurationProvider;
 
         [SetUp]
         public void Setup()
         {
             mlsDal = new Mock<IMlsDAL>();
             applicationUserProvider = new Mock<IApplicationUserProvider>();
-            appUser = new Mock<ApplicationUser>();
             context = new Mock<Context>();
+            brokerProxyBL = new Mock<IBrokerProxyBL>();
+            elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
 
-            applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
-            appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
-            mlsBL = new MlsBL(mlsDal.Object, applicationUserProvider.Object);
+            applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser { CurrentContext = context.Object, Website = new Website { IdWebsite = 1 } });
+            mlsBL = new MlsBL(mlsDal.Object, applicationUserProvider.Object, brokerProxyBL.Object, elasticSearchConfigurationProvider.Object);
         }
 
         [Test]
@@ -88,6 +90,62 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
 
             //Assert
             Assert.IsTrue(result);
+        }
+
+        [Test]
+        public async Task Test_SaveMlsAsync()
+        {
+            //Arrange
+            mlsDal.Setup(dal => dal.SaveMlsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
+                .Returns(Task.FromResult<int>(1));
+
+            //Act
+            var result = await mlsBL.SaveMlsAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>());
+
+            //Assert
+            Assert.IsTrue(result);
+        }
+
+        [Test]
+        public async Task Test_DeleteMlsAsync()
+        {
+            //Arrange
+            mlsDal.Setup(dal => dal.DeleteMlsAsync(It.IsAny<int>(), It.IsAny<int>()))
+                .Returns(Task.FromResult<int>(1));
+
+            //Act
+            var result = await mlsBL.DeleteMlsAsync(It.IsAny<int>());
+
+            //Assert
+            Assert.IsTrue(result);
+        }
+
+        [Test]
+        public async Task Test_SetMlsActiveStatusAsync()
+        {
+            //Arrange
+            mlsDal.Setup(dal => dal.SetMlsActiveStatusAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>()))
+                .Returns(Task.FromResult<int>(1));
+
+            //Act
+            var result = await mlsBL.SetMlsActiveStatusAsync(It.IsAny<int>(), It.IsAny<bool>());
+
+            //Assert
+            Assert.IsTrue(result);
+        }
+
+        [Test]
+        public async Task Test_IsMlsApproved()
+        {
+            //Arrange
+            brokerProxyBL.Setup(bp => bp.GetMlsApprovalStatusAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>()))
+                .Returns(Task.FromResult<string>("Approved"));
+
+            //Act
+            var result = await mlsBL.IsMlsApproved(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>());
+
+            //Assert
+            Assert.IsNotNull(result);
         }
     }
 }

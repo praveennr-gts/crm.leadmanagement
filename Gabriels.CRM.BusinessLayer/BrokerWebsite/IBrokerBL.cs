@@ -12,13 +12,11 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 
 		Task<bool> SetDomainNameAsync(string domainName, bool isOwnDomain);
 
-
 		Task<string> GetSslTicketStatusAsync();
 
 		Task<bool> GetSslIsAddedStatusAsync();
 
 		Task<bool> SetSslCertificateAsync(bool isSslAdded);
-
 
 		Task<IEnumerable<AdminUser>> GetAdminUsersAsync();
 
@@ -28,11 +26,9 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 
 		Task<bool> DeleteAdminUserAsync(int idAppuser);
 
-
 		Task<bool> SaveBrokerWebsiteTrialPeriod();
 
 		Task<TrialPeriod> GetBrokerWebsiteTrialPeriod();
-
 
 		Task<bool> IsWebsiteLaunchedAsync();
 
@@ -40,11 +36,7 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 
 		Task<object> GetLaunchInfoAsync();
 
-
 		Task<bool> UpdateProfileAsync(string name, string email, string password, string profileRoundelImageUrl);
-
-
-		Task<bool> MlsApprovalNotificationAsync(string mlsName, bool isNewMls);
 
 		Task<IEnumerable<Website>> GetActiveBrokerWebsitesAsync(string searchTerm);
 
@@ -53,12 +45,5 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 		Task<bool> GetBrokerageSettingsPageStatusAsync();
 
 		Task<bool> SaveAddressAsync(string address, string city, string state, string zipcode);
-
-
-		Task<bool> AddMlsToWebsiteAsync(string adminAPIUrl, int idWebsite, int idMls);
-
-		Task<bool> SetMlsActiveStatusAsync(string adminAPIUrl, int idMLS, bool isActive);
-
-		Task<bool> IsMlsApproved(string adminAPIUrl, int idWebsite, int idMls);
 	}
 }
