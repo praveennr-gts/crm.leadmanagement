@@ -13,6 +13,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -31,8 +32,10 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		private readonly IDXServiceProviderBL _dxServiceProvider;
 		private readonly IElasticSearchConfigurationProvider _elasticSearchConfigurationProvider;
 		private readonly IConfigurationDAL _configurationDAL;
+        private static readonly int _bwsWebsiteIdStartsFrom = Convert.ToInt32(ConfigurationManager.AppSettings["BWSwebsiteIdStartsFrom"]);
+        private static readonly int _gtsWebsiteIdBWS = Convert.ToInt32(ConfigurationManager.AppSettings["GtsWebsiteIdBWS"]);
 
-		public DXServiceProxyBL(IApplicationUserProvider applicationUserProvider,
+        public DXServiceProxyBL(IApplicationUserProvider applicationUserProvider,
 			IDXServiceProviderBL dxServiceProvider,
 			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
 			IConfigurationDAL configurationDAL)
@@ -461,9 +464,9 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		private static OverrideContext GetOverrideContext(int idAccountGroup, int idWebsite, int portNumber)
 			=> new OverrideContext
 			{
-				IdAccountGroup = Convert.ToUInt16(idAccountGroup),
+				IdAccountGroup = idAccountGroup >= _bwsWebsiteIdStartsFrom ? Convert.ToUInt16(_gtsWebsiteIdBWS) : Convert.ToUInt16(idAccountGroup),
 				IdLanguage = 1,
-				IdWebsite = Convert.ToUInt16(idWebsite),
+				IdWebsite = idWebsite >= _bwsWebsiteIdStartsFrom ? Convert.ToUInt16(_gtsWebsiteIdBWS) : Convert.ToUInt16(idWebsite),
 				PortNumber = Convert.ToUInt16(portNumber)
 			};
 
@@ -476,17 +479,17 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 			return new WithCountRequestData
 			{
-				IdWebsite = Convert.ToUInt16(idWebsite),
-				Channel = "sales",
+				IdWebsite = idWebsite >= _bwsWebsiteIdStartsFrom ? Convert.ToUInt16(_gtsWebsiteIdBWS) : Convert.ToUInt16(idWebsite),
+                Channel = "sales",
 				ConnectionInfo = new WithCountRequestConnectionInfo
 				{
 					Host = connectionInfo.Host,
 					Index = connectionInfo.Index
-				},
+                },
 				Client = new WithCountRequestClient
 				{
 
-					AccountGroupId = currentUser.CurrentContext.IdAccountGroup,
+					AccountGroupId = currentUser.CurrentContext.IdAccountGroup >= _bwsWebsiteIdStartsFrom ? _gtsWebsiteIdBWS : currentUser.CurrentContext.IdAccountGroup,
 					ServiceClientId = int.TryParse(customSiteVariables?.ServiceClientId, out serviceClientId)
 						? serviceClientId
 						: idWebsite,
