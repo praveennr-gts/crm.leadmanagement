@@ -1,8 +1,10 @@
 ﻿using Gabriels.CRM.BusinessLayer.BrokerWebsite;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.Common.Authorization;
 using LeadManagement.ajax;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Threading.Tasks;
 using System.Web.SessionState;
 
@@ -20,11 +22,18 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 		private const string AddMLS = "AddMLS";
 		private const string DeleteMLS = "DeleteMLS";
 		private const string SetMLSActiveStatus = "SetMLSActiveStatus";
+		private const string SetMlsAsApproved = "SetMlsAsApproved";
 
 		public IMlsBL MlsBL { get; set; }
+		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
+			var user = ApplicationUserProvider.GetApplicationUser();
+
+			if (action == SetMlsAsApproved && user.IdAppUser != Convert.ToInt32(ConfigurationManager.AppSettings["MLSco-ordinatorID"]))
+				throw new UnauthorizedAccessException("This user is not permitted to perform this action.");
+
 			switch (action)
 			{
 				case AddOffice:
@@ -94,6 +103,16 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 						Status = await MlsBL.SetMlsActiveStatusAsync(
 							ActionParameters.GetInt("IdMLS"),
 							ActionParameters.GetBool("IsActive"))
+					};
+				}
+
+				case SetMlsAsApproved:
+				{
+					return new ProcessActionResult
+					{
+						Status = await MlsBL.SetMlsAsApprovedAsync(
+							LeadManagementHelper.AdminAPIUrl,
+							ActionParameters.GetInt("IdMLS"))
 					};
 				}
 

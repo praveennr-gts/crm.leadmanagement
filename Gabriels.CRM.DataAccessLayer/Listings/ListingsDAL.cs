@@ -400,12 +400,15 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 				bool onlyMls = filters.TryGetValue("onlymlslistings", out var mlsVal) && bool.TryParse(mlsVal.ToString(), out var mls) && mls;
 
-				if (onlyMls && !_isBWS)
+				if (onlyMls)
 				{
-					queryContainer = queryContainer &&
-									 _listingSearchFilterProvider.GetDataSourceTypeFilter("Local MLS Listings") &&
-									 _listingSearchFilterProvider.GetExistBrokerIdFilter(false) &&
-									 _listingSearchFilterProvider.GetExistAgentIdFilter(false);
+					if (!_isBWS)
+					{
+						queryContainer = queryContainer &&
+										 _listingSearchFilterProvider.GetDataSourceTypeFilter("Local MLS Listings") &&
+										 _listingSearchFilterProvider.GetExistBrokerIdFilter(false) &&
+										 _listingSearchFilterProvider.GetExistAgentIdFilter(false);
+					}
 				}
 				else if (_isBWS)
 				{
@@ -896,10 +899,10 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			if (alias.IndexOf(",") > -1)
 			{
-				searchDescriptor = searchDescriptor.Index(alias
-					.Split(',')
-					.Select(i => i.Trim())
-					.ToArray());
+				searchDescriptor = searchDescriptor
+					.Index(alias.Split(',').Select(i => i.Trim()).ToArray())
+					.AllowNoIndices()
+					.IgnoreUnavailable();
 			}
 
 			if (fields != null && fields.Length > 0)
