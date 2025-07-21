@@ -142,7 +142,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
                 .Returns(Task.FromResult<int>(1));
 
             //Act
-            var result = await mlsBL.SetMlsAsApprovedAsync(It.IsAny<string>(), It.IsAny<int>());
+            var result = await mlsBL.SetMlsAsApprovedAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>());
 
             //Assert
             Assert.IsTrue(result);
