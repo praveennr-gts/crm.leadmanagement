@@ -135,6 +135,20 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
         }
 
         [Test]
+        public async Task Test_SetMlsAsApprovedAsync()
+        {
+            //Arrange
+            mlsDal.Setup(dal => dal.SetMlsAsApprovedAsync(It.IsAny<int>(), It.IsAny<int>()))
+                .Returns(Task.FromResult<int>(1));
+
+            //Act
+            var result = await mlsBL.SetMlsAsApprovedAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>());
+
+            //Assert
+            Assert.IsTrue(result);
+        }
+
+        [Test]
         public async Task Test_IsMlsApproved()
         {
             //Arrange
