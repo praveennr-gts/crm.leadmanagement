@@ -55,6 +55,9 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
         public async Task<bool> SetMlsActiveStatusAsync(int idMls, bool isActive)
            => await _mlsDAL.SetMlsActiveStatusAsync(_user.Website.IdWebsite, idMls, isActive) > 0 && _elasticSearchConfigurationProvider.ClearCache();
 
+        public async Task<bool> SetMlsAsApprovedAsync(string adminAPIUrl, int idWebsite, int idMls)
+           => await IsMlsApproved(adminAPIUrl, idWebsite, idMls) && await _mlsDAL.SetMlsAsApprovedAsync(idWebsite, idMls) > 0 && _elasticSearchConfigurationProvider.ClearCache();
+
         /// <summary>
 		/// Check Admin API if (idWebsite, idMLS) return an approved MLS
 		/// </summary>

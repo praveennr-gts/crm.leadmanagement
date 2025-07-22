@@ -57,5 +57,12 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
                 IdMLS = idMls,
                 IsActive = isActive
             });
+
+        public async Task<int> SetMlsAsApprovedAsync(int idWebsite, int idMls)
+            => await ExecuteAsync("usp_CRM_BrokerWebsite_MLS_SetAsApproved", new
+            {
+                IdWebsite = idWebsite,
+                IdMLS = idMls
+            });
     }
 }
