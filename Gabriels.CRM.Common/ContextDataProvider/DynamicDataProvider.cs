@@ -28,6 +28,12 @@ namespace Gabriels.CRM.Common.ContextDataProvider
 			_contextSetter.SetData(key, value);
 		}
 
+		public void Remove(string key)
+		{
+			_contextSetter.RemoveData(key);
+			keysSet.Remove(key);
+		}
+
 		public override IEnumerable<string> GetDynamicMemberNames()
 		{
 			return keysSet;
