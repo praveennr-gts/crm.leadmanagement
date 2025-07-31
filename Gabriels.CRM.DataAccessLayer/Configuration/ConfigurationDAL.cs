@@ -75,6 +75,7 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			});
 		}
 
+		[BypassCache]
 		public ElasticSearchConfigurationInfo GetElasticSearchConfigurationInfoByIdWebsite(int idWebsite)
 		{
 			return QueryFirstOrDefault<ElasticSearchConfigurationInfo>(

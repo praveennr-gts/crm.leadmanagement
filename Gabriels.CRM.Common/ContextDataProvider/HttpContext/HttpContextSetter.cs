@@ -10,5 +10,13 @@
 			
 			return true;
 		}
+
+		public void RemoveData(string key)
+		{
+			if (System.Web.HttpContext.Current != null)
+			{
+				System.Web.HttpContext.Current.Items.Remove(key);
+			}
+		}
 	}
 }

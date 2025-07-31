@@ -7,5 +7,10 @@
 			Store.AddOrUpdate(key, value, (k, v) => value);
 			return true;
 		}
+
+		public void RemoveData(string key)
+		{
+			Store.TryRemove(key, out _);
+		}
 	}
 }
