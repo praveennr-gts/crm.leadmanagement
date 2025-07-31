@@ -33,5 +33,10 @@ namespace Gabriels.CRM.Common.ContextDataProvider.CacheContext
 
 			return true;
 		}
+
+		public void RemoveData(string key)
+		{
+			HttpRuntime.Cache.Remove(key);
+		}
 	}
 }

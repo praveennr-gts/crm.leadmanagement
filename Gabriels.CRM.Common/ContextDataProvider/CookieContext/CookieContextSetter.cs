@@ -1,4 +1,5 @@
-﻿using System.Web;
+﻿using System;
+using System.Web;
 
 namespace Gabriels.CRM.Common.ContextDataProvider.CookieContext
 {
@@ -12,6 +13,18 @@ namespace Gabriels.CRM.Common.ContextDataProvider.CookieContext
 			}
 
 			return true;
+		}
+
+		public void RemoveData(string key)
+		{
+			if (System.Web.HttpContext.Current != null)
+			{
+				var expiredCookie = new HttpCookie(key)
+				{
+					Expires = DateTime.UtcNow.AddDays(-1)
+				};
+				System.Web.HttpContext.Current.Response.Cookies.Set(expiredCookie);
+			}
 		}
 	}
 }

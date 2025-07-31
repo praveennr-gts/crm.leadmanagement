@@ -44,7 +44,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 
 		public bool ClearCache()
 		{
-			_dynamicDataProviderFactory.StaticDataProvider[CacheKey] = null;
+			_dynamicDataProviderFactory.StaticDataProvider.Remove(CacheKey);
 			return true;
 		}
 

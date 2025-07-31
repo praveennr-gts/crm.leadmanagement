@@ -10,5 +10,13 @@
 			
 			return true;
 		}
+
+		public void RemoveData(string key)
+		{
+			if (System.Web.HttpContext.Current?.Session != null)
+			{
+				System.Web.HttpContext.Current.Session.Remove(key);
+			}
+		}
 	}
 }
