@@ -24,8 +24,7 @@ namespace Gabriels.CRM.Monitor
             {
                 ["processSessionId"] = ProcessSessionId,
                 ["level"] = e.Level.DisplayName,
-                ["messageObject"] = e.MessageObject,
-                ["renderedMessage"] = e.RenderedMessage,
+                ["message"] = e.RenderedMessage,
                 ["timestampUtc"] = e.TimeStamp.ToUniversalTime().ToString("O"),
                 ["logger"] = e.LoggerName,
                 ["thread"] = e.ThreadName,
