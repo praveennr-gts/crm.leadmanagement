@@ -21,9 +21,9 @@ BEGIN
 		,Title
 		,UserTheme
 		,IsCurrentTemplate
-		,DateCreated
+		,DATEDIFF(s, '1970-01-01 00:00:00', DateCreated) AS DateCreated
 		,DATEDIFF(s, '1970-01-01 00:00:00', DateUpdated) AS DateUpdated
-		,DateActivated
+		,DATEDIFF(s, '1970-01-01 00:00:00', DateActivated) AS DateActivated
 		,Sections
 		,PreviewImage
 	FROM BrokerWebsite_HomePageTemplates WITH (NOLOCK)
