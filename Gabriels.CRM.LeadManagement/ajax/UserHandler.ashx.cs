@@ -1487,7 +1487,8 @@ namespace LeadManagement.ajax
 				user.AgentAddress,
 				user.BrokerName,
 				user.IsPasswordUpdated,
-				user.IsFirstTimeLogin
+				user.IsFirstTimeLogin,
+				user.IsBrokerWebsiteVisited
 			};
 		}
 	}
