@@ -44,11 +44,17 @@ BEGIN
 		,@BWFreeRole INT = NULL
 		,@BrokerIdWebsite INT = 0
 		,@IsPasswordUpdated BIT = 0
+		,@IsFirstTimeLogin BIT = 0
+		,@IsBrokerWebsiteVisited BIT = 0
 
 	SELECT @IdAppUserContext = IdAppUserContext
 	FROM AppUser_Contexts
 	WHERE IdAppUser = @IdAppUser
 		AND IsActive = 1
+		
+	SELECT @IsBrokerWebsiteVisited = ISNULL(IsBrokerWebsiteVisited,0)
+	FROM BrokerWebsite_TrialPeriod
+	WHERE IdAppUser = @IdAppUser
 
 	SELECT @IsDataLinkCompleted = ISNULL(IsDataLinkCompleted, 0)
 		,@DoNotResendVerificationEmail = ISNULL(DoNotResendVerificationEmail, 0)
@@ -84,6 +90,9 @@ BEGIN
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
+
+	IF NOT EXISTS(SELECT TOP 1 1 FROM Log_LoginRequest WHERE IdAppUser = @IdAppUser)
+	SET @IsFirstTimeLogin = 1
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -334,6 +343,8 @@ BEGIN
 		,StripeCustomerId = @StripeCustomerId
 		,StripeDefaultPaymentMethodId = @StripeDefaultPaymentMethodId
 		,IsPasswordUpdated = @IsPasswordUpdated
+		,IsFirstTimeLogin = @IsFirstTimeLogin
+		,IsBrokerWebsiteVisited = @IsBrokerWebsiteVisited
 	FROM UserIdentification
 	INNER JOIN dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
 		AND ActiveContext = 1

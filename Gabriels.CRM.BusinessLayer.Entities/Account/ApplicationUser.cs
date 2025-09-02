@@ -201,5 +201,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
         public bool IsPasswordUpdated { get; set; }
 
 		public bool? IsFirstTimeLogin { get; set; }
+
+		public bool? IsBrokerWebsiteVisited { get; set; }
 	}
 }
