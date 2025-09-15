@@ -41,7 +41,7 @@ namespace Gabriels.CRM.DataAccessLayer.StripePayments
 
 		public async Task<PaymentLogInfo> GetPaymentLogEntryAsync(string stripeSessionId)
 		{
-			return await QueryFirstOrDefaultAsync<PaymentLogInfo>("usp_CRM_GetPaymentLogByStripeSessionId ", new
+			return await QueryFirstOrDefaultAsync<PaymentLogInfo>("usp_CRM_GetPaymentLogByStripeSessionId", new
 			{
 				StripeSessionId = stripeSessionId
 			});
@@ -49,7 +49,7 @@ namespace Gabriels.CRM.DataAccessLayer.StripePayments
 
 		public async Task<IEnumerable<PaymentLogInfo>> GetSubscriptionByIdAsync(string subscriptionId)
 		{
-			return await QueryAsync<PaymentLogInfo>("usp_CRM_GetPaymentLogBySubscriptionId ", new
+			return await QueryAsync<PaymentLogInfo>("usp_CRM_GetPaymentLogBySubscriptionId", new
 			{
 				SubscriptionId = subscriptionId
 			});
@@ -137,7 +137,7 @@ namespace Gabriels.CRM.DataAccessLayer.StripePayments
 
 		public async Task<IEnumerable<PaymentLogInfo>> GetMultipleSubscriptionsForCancelByIdAsync(string subscriptionId, string idListing, bool isSingleInvoiceSubscription)
 		{
-			return await QueryAsync<PaymentLogInfo>("usp_CRM_GetMultiplePaymentLogsForCancelBySubscriptionId ", new
+			return await QueryAsync<PaymentLogInfo>("usp_CRM_GetMultiplePaymentLogsForCancelBySubscriptionId", new
 			{
 				SubscriptionId = subscriptionId,
 				IdListing = idListing,
@@ -155,7 +155,7 @@ namespace Gabriels.CRM.DataAccessLayer.StripePayments
 
 		public async Task<IEnumerable<ProductSubscriptionInfo>> GetAllActiveSubscriptionsAsync(int idAppUser)
 		{
-			return await QueryAsync<ProductSubscriptionInfo>("usp_CRM_GetAllActiveSubscriptions ", new
+			return await QueryAsync<ProductSubscriptionInfo>("usp_CRM_GetAllActiveSubscriptions", new
 			{
 				IdAppuser = idAppUser
 			});
