@@ -878,18 +878,30 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					try
 					{
+						var allActiveSubscriptions = (await StripePaymentsBL.GetAllActiveSubscriptionsAsync(
+							currentUser.IdAppUser)).ToList();
+						var totalCountByProductType = allActiveSubscriptions
+							.GroupBy(subscription => subscription.ProductType)
+							.Select(grouping => new
+							{
+								ProductType = grouping.Key,
+								TotalCount = grouping.Count()
+							}).ToList();
+
 						return new ProcessActionResult
 						{
 							Status = true,
 							Data = new
 							{
-								Subscriptions = await StripePaymentsBL.GetAllActiveSubscriptionsAsync(currentUser.IdAppUser)
+								Subscriptions = allActiveSubscriptions,
+								TotalCountByProductType = totalCountByProductType
 							}
 						};
 					}
 					catch (StripeException exception)
 					{
-						ExceptionLogger.LogException(new CRMException("Failed to get all active subscriptions.", exception));
+						ExceptionLogger.LogException(new CRMException("Failed to get all active subscriptions.",
+							exception));
 						return new ProcessActionResult
 						{
 							Status = false
