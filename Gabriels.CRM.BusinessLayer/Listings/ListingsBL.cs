@@ -461,14 +461,12 @@ namespace Gabriels.CRM.BusinessLayer.Listings
                 }
 				else
 				{
-					var elasticSearchMetaType = (currentUser.CurrentContext.IdAccountGroup == 526 ||
-					                             currentUser.CurrentContext.IdAccountGroup == 10 ||
-                                                  currentUser.CurrentContext.IdAccountGroup == 170) &&
-					                            elasticSearchType == ElasticSearchType.Listings
+					filters.Add("channel", $"{MetaTypeValue.Sales}," + 
+						((new[] { 10, 170 }.Contains(currentUser.CurrentContext.IdAccountGroup) &&
+						elasticSearchType == ElasticSearchType.Listings)
 						? MetaTypeValue.VacationRentals
-						: MetaTypeValue.Rentals;
-					filters.Add("channel", MetaTypeValue.Sales + "," + elasticSearchMetaType);
-				}
+						: $"{MetaTypeValue.Rentals},{MetaTypeValue.VacationRentals}"));
+                }
 			}
 
 			if (filterType == ListingFilterType.MlsListings)
