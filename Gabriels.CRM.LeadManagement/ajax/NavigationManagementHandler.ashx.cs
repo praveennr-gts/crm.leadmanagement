@@ -31,6 +31,11 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string SaveAllCustomPages = "saveAllCustomPages";
 		private const string RemoveCustomPage = "removeCustomPage";
 
+		private const string ActivateCustomPage = "activateCustomPage";
+		private const string InactivateCustomPage = "inactivateCustomPage";
+		private const string GetCustomPageMeta = "getCustomPageMeta";
+		private const string SetCustomPageMeta = "setCustomPageMeta";
+
 		private const string GetCustomPageLibrarySources = "getCustomPageLibrarySources";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -604,6 +609,71 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Message = response
 							? string.Empty
 							: "Custom Page removal was unsuccessful! Please try again or contact support."
+					};
+				}
+
+				case ActivateCustomPage:
+				{
+					var pageId = ActionParameters.GetInt("pageId");
+					var response = await NavigationManagementBL.EnableCustomPageAsync(
+						user.IdAppUser, pageId, true);
+
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Custom Page activation was unsuccessful! Please try again or contact support."
+					};
+				}
+
+				case InactivateCustomPage:
+				{
+					var pageId = ActionParameters.GetInt("pageId");
+					var response = await NavigationManagementBL.EnableCustomPageAsync(
+						user.IdAppUser, pageId, false);
+
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Custom Page inactivation was unsuccessful! Please try again or contact support."
+					};
+				}
+
+				case GetCustomPageMeta:
+				{
+					var pageId = ActionParameters.GetInt("pageId");
+					var customPageMeta = await NavigationManagementBL.GetCustomPageMetaAsync(
+						user.IdAppUser, pageId);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							CustomPageMeta = customPageMeta,
+						},
+						Message = !string.IsNullOrWhiteSpace(customPageMeta)
+							? string.Empty
+							: "The custom page meta was empty. If this was not expected, please try again or contact support."
+					};
+				}
+
+				case SetCustomPageMeta:
+				{
+					var pageId = ActionParameters.GetInt("pageId");
+					var meta = ActionParameters.GetString("meta");
+					var response = await NavigationManagementBL.SetCustomPageMetaAsync(
+						user.IdAppUser, pageId, meta);
+
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Custom Page Meta saving was unsuccessful! Please try again or contact support."
 					};
 				}
 
