@@ -230,6 +230,15 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		public async Task<bool> RemoveCustomPageAsync(int idAppUser, int pageId, bool isAgent = true)
 			=> await _navigationManagementDAL.RemoveCustomPageAsync(idAppUser, pageId, isAgent) > 0;
 
+		public async Task<bool> EnableCustomPageAsync(int idAppUser, int pageId, bool enable)
+			=> await _navigationManagementDAL.EnableCustomPageAsync(idAppUser, pageId, enable) > 0;
+
+		public async Task<string> GetCustomPageMetaAsync(int idAppUser, int pageId) 
+			=> await _navigationManagementDAL.GetCustomPageMetaAsync(idAppUser, pageId);
+
+		public async Task<bool> SetCustomPageMetaAsync(int idAppUser, int pageId, string meta)
+			=> await _navigationManagementDAL.SetCustomPageMetaAsync(idAppUser, pageId, meta) > 0;
+
 
 		public async Task<IEnumerable<VendorPage>> GetVendorPagesAsync(
 			int idAppUser, int? idSource = null, bool isAgent = true)

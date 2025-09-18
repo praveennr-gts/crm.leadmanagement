@@ -45,6 +45,12 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		Task<bool> RemoveCustomPageAsync(int idAppUser, int pageId, bool isAgent = true);
 
+		Task<bool> EnableCustomPageAsync(int idAppUser, int pageId, bool enable);
+
+		Task<string> GetCustomPageMetaAsync(int idAppUser, int pageId);
+
+		Task<bool> SetCustomPageMetaAsync(int idAppUser, int pageId, string meta);
+
 
 		Task<IEnumerable<VendorPage>> GetVendorPagesAsync(int idAppUser, int? idSource = null, bool isAgent = true);
 

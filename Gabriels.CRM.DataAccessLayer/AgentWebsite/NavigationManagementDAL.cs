@@ -213,6 +213,29 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
+		public async Task<int> EnableCustomPageAsync(int idAppUser, int pageId, bool enable)
+			=> await ExecuteAsync("usp_CRM_BrokerWebsiteContent_EnableCustomPage", new
+			{
+				IdAppUser = idAppUser,
+				PageId = pageId,
+				Enable = enable
+			});
+
+		public async Task<string> GetCustomPageMetaAsync(int idAppUser, int pageId)
+			=> await QueryFirstOrDefaultAsync<string>("usp_CRM_BrokerWebsiteNavigation_GetCustomPageMeta", new
+			{
+				IdAppUser = idAppUser,
+				PageId = pageId
+			});
+
+		public async Task<int> SetCustomPageMetaAsync(int idAppUser, int pageId, string meta)
+			=> await ExecuteAsync("usp_CRM_BrokerWebsiteNavigation_SetCustomPageMeta", new
+			{
+				IdAppUser = idAppUser,
+				PageId = pageId,
+				Meta = meta
+			});
+
 
 		public async Task<IEnumerable<VendorPageInfo>> GetVendorPagesAsync(
 			int idAppUser, int? idSource = null, bool isAgent = true)
