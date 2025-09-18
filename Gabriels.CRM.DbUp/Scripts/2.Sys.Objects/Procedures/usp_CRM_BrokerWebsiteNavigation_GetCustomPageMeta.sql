@@ -16,7 +16,7 @@ BEGIN
 		AND a.IdAccount = b.IdAccount
 	WHERE b.IdAppUser = @IdAppUser
 
-	SELECT Metadata
+	SELECT Meta
 	FROM BrokerWebsite_CustomPage WITH (NOLOCK)
 	WHERE IdWebsite = @IdWebsite
 		AND Id = @PageId

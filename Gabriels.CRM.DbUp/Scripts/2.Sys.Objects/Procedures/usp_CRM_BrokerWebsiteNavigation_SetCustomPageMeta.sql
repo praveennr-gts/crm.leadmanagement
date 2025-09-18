@@ -18,7 +18,7 @@ BEGIN
 	WHERE b.IdAppUser = @IdAppUser
 
 	UPDATE BrokerWebsite_CustomPage
-	SET Metadata = @Meta
+	SET Meta = @Meta
 	WHERE IdWebsite = @IdWebsite
 		AND Id = @PageId
 END
