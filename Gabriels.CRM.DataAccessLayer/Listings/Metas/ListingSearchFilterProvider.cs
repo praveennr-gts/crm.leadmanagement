@@ -376,7 +376,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 
 			var wildCardKeyword = "*" + keyword.ToLowerInvariant() + "*";
 
-			var queryAddress = new QueryContainerDescriptor<ListingESInfo>().Wildcard(field => field.Addresses.First().Full.Suffix(_fieldSuffixProvider.Language), wildCardKeyword);
+			var queryAddress = new QueryContainerDescriptor<ListingESInfo>().Wildcard(field => field.Addresses.First().Full.Suffix(_fieldSuffixProvider.Language).Suffix(_fieldSuffixProvider.Suggest), wildCardKeyword);
 			var queryIdMLS = GetIdMLSArrayFilter(keyword.Split(',').Select(k => k.Trim()).ToArray());
 			var queryKeyword = GetIdWebArrayFilter(new[] { keyword })
 						|| new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Meta.IdProperty, keyword)
