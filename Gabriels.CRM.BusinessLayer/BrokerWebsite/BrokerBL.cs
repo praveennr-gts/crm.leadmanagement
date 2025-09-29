@@ -1,6 +1,7 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Security;
@@ -140,8 +141,8 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 		public async Task<bool> IsWebsiteLaunchedAsync()
 			=> await _brokerDAL.IsWebsiteLaunchedAsync(_idAppUser);
 
-		public async Task<bool> MarkWebsiteLaunchedAsync()
-			=> await _brokerDAL.MarkWebsiteLaunchedAsync(_idAppUser) > 0;
+		public async Task<SyncedToAffinity> MarkWebsiteLaunchedAsync()
+			=> Mapper.Map<SyncedToAffinity>(await _brokerDAL.MarkWebsiteLaunchedAsync(_idAppUser));
 
 		public async Task<object> GetLaunchInfoAsync()
 			=> Mapper.Map<object>(await _brokerDAL.GetLaunchInfoAsync(_idAppUser));

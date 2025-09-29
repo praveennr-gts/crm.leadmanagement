@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Base;
+using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite;
@@ -119,8 +120,8 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 				IdAppUser = idAppUser
 			});
 
-		public async Task<int> MarkWebsiteLaunchedAsync(int idAppUser)
-			=> await ExecuteAsync("usp_CRM_BrokerWebsite_MarkWebsiteLaunched", new
+		public async Task<SyncedToAffinityInfo> MarkWebsiteLaunchedAsync(int idAppUser)
+			=> await QueryFirstOrDefaultAsync<SyncedToAffinityInfo>("usp_CRM_BrokerWebsite_MarkWebsiteLaunched", new
 			{
 				IdAppUser = idAppUser
 			});
