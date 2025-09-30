@@ -413,6 +413,10 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				else if (_isBWS)
 				{
 					var mlsOffices = await _mlsDAL.GetMLSOfficesAsync(_bwsClients[0]);
+					if (string.IsNullOrEmpty(mlsOffices))
+					{
+						return new Tuple<IEnumerable<ListingESInfo>, int>(Enumerable.Empty<ListingESInfo>(), 0);
+					}
 					queryContainer = queryContainer && _listingSearchFilterProvider.GetMlsOfficeFilterQuery(mlsOffices);
 				}
 			}
