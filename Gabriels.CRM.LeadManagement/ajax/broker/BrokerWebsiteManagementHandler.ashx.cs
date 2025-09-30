@@ -172,12 +172,30 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 
 					var wasLaunched = await BrokerBL.MarkWebsiteLaunchedAsync();
 
+					if (!wasLaunched.IdStatus)
+					{
+						return new ProcessActionResult
+						{
+							Status = wasLaunched.IdStatus,
+							Data = new
+							{
+								supportEmail = wasLaunched.Details,
+								errorNo = wasLaunched.ErrorNo,
+								idTicket = wasLaunched.IdTicket
+							},
+							// TODO: add custom message here, if Status = false
+							//Message = response
+							//	? string.Empty
+							//	: "Custom error message."
+						};
+					}
+
 					return new ProcessActionResult()
 					{
-						Status = response.IdStatus && wasLaunched,
+						Status = wasLaunched.IdStatus,
 						Data = new
 						{
-							websiteUrl = response.Details
+							websiteUrl = wasLaunched.Details
 						},
 						// TODO: add custom message here, if Status = false
 						//Message = response

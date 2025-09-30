@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite;
+﻿using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
+using Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -32,7 +33,7 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 
 		Task<bool> IsWebsiteLaunchedAsync();
 
-		Task<bool> MarkWebsiteLaunchedAsync();
+		Task<SyncedToAffinity> MarkWebsiteLaunchedAsync();
 
 		Task<object> GetLaunchInfoAsync();
 
