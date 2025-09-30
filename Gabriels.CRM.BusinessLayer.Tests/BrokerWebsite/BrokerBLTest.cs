@@ -4,6 +4,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite;
 using Moq;
@@ -206,10 +207,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
 		{
 			//Arrange
 			brokerDAL.Setup(dal => dal.MarkWebsiteLaunchedAsync(It.IsAny<int>()))
-				.Returns(Task.FromResult<int>(1));
+				.Returns(Task.FromResult(new SyncedToAffinityInfo()));
 
-			//Act
-			var result = await brokerBL.MarkWebsiteLaunchedAsync();
+            //Act
+            var result = await brokerBL.MarkWebsiteLaunchedAsync();
 
 			//Assert
 			Assert.IsNotNull(result);
