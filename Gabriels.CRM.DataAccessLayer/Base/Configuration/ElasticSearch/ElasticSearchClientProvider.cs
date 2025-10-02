@@ -23,7 +23,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 
 		public ElasticClient GetClient(ElasticSearchType type = ElasticSearchType.Contacts)
 		{
-			var alias = _elasticSearchConfigurationProvider.GetAlias(type);
+			var alias = type == ElasticSearchType.Agents ? "agents-global-mls-v1" : _elasticSearchConfigurationProvider.GetAlias(type);
 			var uri = new Uri(_elasticSearchConfigurationProvider.GetUri(type));
 
 			var connectionSettings = new ConnectionSettings(

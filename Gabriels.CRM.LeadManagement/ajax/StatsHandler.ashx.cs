@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.BusinessLayer.Contacts;
+﻿using Gabriels.CRM.BusinessLayer.Agents;
+using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Dashboard;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.EnterListings;
@@ -55,6 +56,7 @@ namespace LeadManagement.ajax
 		public IDashboardBL DashboardBL { get; set; }
 		public IListingsBL ListingsBL { get; set; }
 		public IEnterListingsBL EnterListingsBL { get; set; }
+		public IAgentsBL AgentsBL { get; set; }
 
 		/// <inheritdoc />
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -270,10 +272,32 @@ namespace LeadManagement.ajax
 						{
 							lqs = DxServiceProxyBL.GetListingQuickSearchResultFromListings(listings).ToList();
 						}
-					}
+					}					
 
 					var resultGroupedOnRegionLevels = DxServiceProxyBL.GetLocationSuggestResultGroupedOnRegionLevels(
 						results, lqs, keyword);
+
+					if (ActionParameters.GetBoolOrNull("includeAgent") ?? false && !string.IsNullOrEmpty(keyword))
+					{
+						var agents = AgentsBL.GetRecordsByKeywordsAsync(AuthenticationManager.CurrentUser.CurrentContext.AccountHierarchy, keyword);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								resultGroupedOnRegionLevels.Neighborhoods,
+								resultGroupedOnRegionLevels.Cities,
+								resultGroupedOnRegionLevels.States,
+								resultGroupedOnRegionLevels.Counties,
+								resultGroupedOnRegionLevels.Regions,
+								resultGroupedOnRegionLevels.Zipcode,
+								resultGroupedOnRegionLevels.Address,
+								resultGroupedOnRegionLevels.ListingID,
+								Agents = agents
+							}
+						};
+					}
 
 					return new ProcessActionResult
 					{

@@ -1,34 +1,46 @@
 ﻿using System;
+using System.Configuration;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Agent;
-using Gabriels.CRM.DataAccessLayer.Listings.Search;
+using Gabriels.CRM.DataAccessLayer.Agents.Search;
 using Gabriels.CRM.DataAccessLayerContracts.Agents;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
+using Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Nest;
+using Elasticsearch.Net;
 
 namespace Gabriels.CRM.DataAccessLayer.Agents
 {
-	using Gabriels.CRM.Common.Entities.Enums;
-
 	class AgentsDAL : BaseDataAccessLayer, IAgentsDAL
 	{
-		private IListingSearchFilterProvider _listingSearchFilterProvider;
-		private IListingSortDescriptorProvider _listingSortDescriptorProvider;
+		private IAgentSearchFilterProvider _agentSearchFilterProvider;
 		private IElasticSearchClientProvider _elasticSearchClientProvider;
+		private readonly IMlsDAL _mlsDAL;
+		private readonly bool _isBWS;
+		private readonly int[] _bwsClients;
 
-		public AgentsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchClientProvider elasticSearchClientProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IListingSearchFilterProvider listingSearchFilterProvider, IListingSortDescriptorProvider listingSortDescriptorProvider)
+		public AgentsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchClientProvider elasticSearchClientProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IAgentSearchFilterProvider agentSearchFilterProvider, IClientIdWebsiteProvider clientIdWebsiteProvider, IMlsDAL mlsDAL)
 			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchClientProvider, elasticSearchConfigurationProvider)
 		{
-			_listingSearchFilterProvider = listingSearchFilterProvider;
-			_listingSortDescriptorProvider = listingSortDescriptorProvider;
+			_agentSearchFilterProvider = agentSearchFilterProvider;
 			_elasticSearchClientProvider = elasticSearchClientProvider;
+			_mlsDAL = mlsDAL;
+
+			var clientId = clientIdWebsiteProvider.GetClientIdWebsite();
+			var bwsWebStart = Convert.ToInt32(ConfigurationManager.AppSettings["BWSwebsiteIdStartsFrom"]);
+			var gtsWebsiteId = Convert.ToInt32(ConfigurationManager.AppSettings["GtsWebsiteIdBWS"]);
+
+			_isBWS = clientId >= bwsWebStart;
+			_bwsClients = new[] { clientId, gtsWebsiteId };
 		}
 
 		public async Task<Tuple<IEnumerable<AgentESInfo>, int>> GetRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields)
@@ -38,10 +50,10 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 				return null;
 			}
 
-			var queryContainer = _listingSearchFilterProvider.GetIdListingArrayFilter(ids);
+			var queryContainer = _agentSearchFilterProvider.GetIdAgentsFilter(ids);
 
-			if (!string.IsNullOrEmpty(accountHierarchy))
-				queryContainer = queryContainer && _listingSearchFilterProvider.GetAccountsHierarchyFilter(new[] { accountHierarchy });
+			if (!(_isBWS || string.IsNullOrEmpty(accountHierarchy)))
+				queryContainer = queryContainer && _agentSearchFilterProvider.GetAccountsHierarchyFilter(new[] { accountHierarchy });
 
 			var searchDescriptor = new SearchDescriptor<AgentESInfo>().Query(query => queryContainer);
 
@@ -82,10 +94,69 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 				searchDescriptor = searchDescriptor.Source(s => s.Includes(i => i.Fields(fields)));
 			}
 
+			return await GetAgentsAsync(searchDescriptor);
+		}
+
+		public async Task<Tuple<IEnumerable<AgentESInfo>, int>> GetRecordsByKeywordsAsync(string accountHierarchy, string sTerm, string[] fields)
+		{
+			if (sTerm == null || sTerm.Length <= 0)
+			{
+				return null;
+			}
+
+			var queryContainer = _agentSearchFilterProvider.GetKeywordFilter(sTerm, "idName");
+
+			if (!(_isBWS || string.IsNullOrEmpty(accountHierarchy)))
+				queryContainer = queryContainer && _agentSearchFilterProvider.GetAccountsHierarchyFilter(new[] { accountHierarchy });
+
+			if (_isBWS)
+			{
+				//var mlsOffices = null; // await _mlsDAL.GetMLSOfficesAsync(_bwsClients[0]);
+				queryContainer = queryContainer && _agentSearchFilterProvider.GetMlsOfficeFilterQuery(null);
+			}
+
+			var searchDescriptor = new SearchDescriptor<AgentESInfo>().Query(query => queryContainer);
+
+			if (fields == null)
+			{
+				searchDescriptor = searchDescriptor
+										.Source(s => s
+											.Includes(i => i
+												.Fields(
+													f => f._Id,
+													f => f.Meta.Name
+												)
+											)
+										);
+			}
+			else
+			{
+				searchDescriptor = searchDescriptor.Source(s => s.Includes(i => i.Fields(fields)));
+			}
+
+			return await GetAgentsAsync(searchDescriptor);
+		}
+
+		private async Task<Tuple<IEnumerable<AgentESInfo>, int>> GetAgentsAsync(SearchDescriptor<AgentESInfo> searchDescriptor, int recordsFrom = 0, int size = 1)
+		{
+			var alias = "agents-global-mls-v1"; // ElasticSearchConfigurationProvider.GetAlias(ElasticSearchType.Agents);
+			searchDescriptor.From(recordsFrom).Size(size).TrackTotalHits();
+
+			if (alias.IndexOf(",") > -1)
+			{
+				searchDescriptor = searchDescriptor
+					.Index(alias.Split(',').Select(i => i.Trim()).ToArray())
+					.AllowNoIndices()
+					.IgnoreUnavailable();
+			}
+
 			var elasticClient = _elasticSearchClientProvider.GetClient(ElasticSearchType.Agents);
+
+			var json = elasticClient.RequestResponseSerializer.SerializeToString(searchDescriptor);
+
 			try
 			{
-				var result = await elasticClient.SearchAsync<AgentESInfo>(search => searchDescriptor);
+				var result = await elasticClient.SearchAsync<dynamic>(search => searchDescriptor).ConfigureAwait(false);
 
 				if (!result.IsValid)
 				{
@@ -94,13 +165,29 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 
 				ExceptionLogger.LogInfo(new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}"));
 
-				var agentsWithIds = result.Hits.Select(l =>
+				//var agentsWithIds = result.Hits.Select(l =>
+				//{
+				//	l.Source.Id = l.Id;
+				//	return l.Source;
+				//});
+
+				var agentsWithIds = result.Hits.Select(hit =>
 				{
-					l.Source.Id = l.Id;
-					return l.Source;
+					var sourceDict = hit.Source as IDictionary<string, object>;
+					var agent = new AgentESInfo();
+
+					agent.Id = hit.Id;
+
+					if (sourceDict != null && sourceDict.TryGetValue("meta", out var metaObj) && metaObj is IDictionary<string, object> metaDict)
+					{
+						if (metaDict.TryGetValue("name", out var nameVal) && nameVal != null)
+							agent.Meta.Name = nameVal.ToString();
+					}
+
+					return agent;
 				});
 
-				return new Tuple<IEnumerable<AgentESInfo>, int>(agentsWithIds, (int)result.Total);
+				return new Tuple<IEnumerable<AgentESInfo>, int>(null, (int)result.Total);
 			}
 			catch (Exception ex)
 			{

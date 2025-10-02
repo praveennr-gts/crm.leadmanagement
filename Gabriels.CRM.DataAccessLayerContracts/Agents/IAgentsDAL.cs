@@ -11,5 +11,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Agents
 	public interface IAgentsDAL
 	{
 		Task<Tuple<IEnumerable<AgentESInfo>, int>> GetRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields);
+
+		Task<Tuple<IEnumerable<AgentESInfo>, int>> GetRecordsByKeywordsAsync(string accountHierarchy, string sTerm, string[] fields);
 	}
 }
