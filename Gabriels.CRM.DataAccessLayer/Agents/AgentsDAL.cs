@@ -43,11 +43,11 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 			_bwsClients = new[] { clientId, gtsWebsiteId };
 		}
 
-		public async Task<Tuple<IEnumerable<AgentESInfo>, int>> GetRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields)
+		public async Task<(IEnumerable<AgentESInfo>, int)> GetRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields)
 		{
 			if (ids == null || ids.Length == 0)
 			{
-				return null;
+				return (new List<AgentESInfo>(), 0);
 			}
 
 			var queryContainer = _agentSearchFilterProvider.GetIdAgentsFilter(ids);
@@ -60,34 +60,34 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 			if (fields == null)
 			{
 				searchDescriptor = searchDescriptor
-										.Source(s => s
-											.Includes(i => i
-												.Fields(
-													f => f._Id,
+					.Source(s => s
+						.Includes(i => i
+							.Fields(
+								f => f._Id,
 
-													f => f.Addresses[0].City,
-													f => f.Addresses[0].Country,
-													f => f.Addresses[0].CountryISO3,
-													f => f.Addresses[0].State,
-													f => f.Addresses[0].StateAbbreviation,
-													f => f.Addresses[0].Street,
-													f => f.Addresses[0].StreetDisplay,
-													f => f.Addresses[0].Zip,
+								f => f.Addresses[0].City,
+								f => f.Addresses[0].Country,
+								f => f.Addresses[0].CountryISO3,
+								f => f.Addresses[0].State,
+								f => f.Addresses[0].StateAbbreviation,
+								f => f.Addresses[0].Street,
+								f => f.Addresses[0].StreetDisplay,
+								f => f.Addresses[0].Zip,
 
-													f => f.Description.Details.Full,
-													f => f.Description.Title,
+								f => f.Description.Details.Full,
+								f => f.Description.Title,
 
-													f => f.Features.Designations,
+								f => f.Features.Designations,
 
-													f => f.Media.Photo,
+								f => f.Media.Photo,
 
-													f => f.Meta.Contact,
-													f => f.Meta.LastName,
-													f => f.Meta.Name,
-													f => f.Meta.SocialMedia
-												)
-											)
-										);
+								f => f.Meta.Contact,
+								f => f.Meta.LastName,
+								f => f.Meta.Name,
+								f => f.Meta.SocialMedia
+							)
+						)
+					);
 			}
 			else
 			{
@@ -97,17 +97,19 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 			return await GetAgentsAsync(searchDescriptor);
 		}
 
-		public async Task<Tuple<IEnumerable<AgentESInfo>, int>> GetRecordsByKeywordsAsync(string accountHierarchy, string sTerm, string[] fields)
+		public async Task<(IEnumerable<AgentESInfo> Agents, int Total)> GetRecordsByKeywordsAsync(string accountHierarchy, string sTerm, string[] fields)
 		{
-			if (sTerm == null || sTerm.Length <= 0)
+			if (string.IsNullOrWhiteSpace(sTerm))
 			{
-				return null;
+				return (Enumerable.Empty<AgentESInfo>(), 0);
 			}
 
 			var queryContainer = _agentSearchFilterProvider.GetKeywordFilter(sTerm, "idName");
 
-			if (!(_isBWS || string.IsNullOrEmpty(accountHierarchy)))
+			if (!_isBWS && !string.IsNullOrEmpty(accountHierarchy))
+			{
 				queryContainer = queryContainer && _agentSearchFilterProvider.GetAccountsHierarchyFilter(new[] { accountHierarchy });
+			}
 
 			if (_isBWS)
 			{
@@ -120,29 +122,33 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 			if (fields == null)
 			{
 				searchDescriptor = searchDescriptor
-										.Source(s => s
-											.Includes(i => i
-												.Fields(
-													f => f._Id,
-													f => f.Meta.Name
-												)
-											)
-										);
+					.Source(s => s
+						.Includes(i => i
+							.Fields(
+								f => f._Id,
+								f => f.Meta.Name
+							)
+						)
+					);
 			}
 			else
 			{
 				searchDescriptor = searchDescriptor.Source(s => s.Includes(i => i.Fields(fields)));
 			}
 
-			return await GetAgentsAsync(searchDescriptor);
+			var agents = await GetAgentsAsync(searchDescriptor);
+
+			//Console.WriteLine("After GetAgentsAsync");
+
+			return agents;
 		}
 
-		private async Task<Tuple<IEnumerable<AgentESInfo>, int>> GetAgentsAsync(SearchDescriptor<AgentESInfo> searchDescriptor, int recordsFrom = 0, int size = 1)
+		private async Task<(IEnumerable<AgentESInfo> Agents, int Total)> GetAgentsAsync(SearchDescriptor<AgentESInfo> searchDescriptor, int recordsFrom = 0, int size = 1)
 		{
 			var alias = "agents-global-mls-v1"; // ElasticSearchConfigurationProvider.GetAlias(ElasticSearchType.Agents);
 			searchDescriptor.From(recordsFrom).Size(size).TrackTotalHits();
 
-			if (alias.IndexOf(",") > -1)
+			if (alias.Contains(","))
 			{
 				searchDescriptor = searchDescriptor
 					.Index(alias.Split(',').Select(i => i.Trim()).ToArray())
@@ -156,7 +162,12 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 
 			try
 			{
+				//Console.WriteLine("Before SearchAsync");
+
 				var result = await elasticClient.SearchAsync<dynamic>(search => searchDescriptor).ConfigureAwait(false);
+				//var result = await elasticClient.SearchAsync<AgentBWSInfo>(searchDescriptor);
+
+				//Console.WriteLine("After SearchAsync");
 
 				if (!result.IsValid)
 				{
@@ -187,7 +198,9 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 					return agent;
 				});
 
-				return new Tuple<IEnumerable<AgentESInfo>, int>(null, (int)result.Total);
+				var totalValue = (int)(result.HitsMetadata?.Total?.Value ?? 0);
+
+				return (agentsWithIds, totalValue);
 			}
 			catch (Exception ex)
 			{
