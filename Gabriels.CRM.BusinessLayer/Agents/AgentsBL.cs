@@ -20,7 +20,7 @@ namespace Gabriels.CRM.BusinessLayer.Agents
 
 		public async Task<Tuple<IEnumerable<AgentES>, int>> GetRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields = null)
 		{
-			var result = await _agentsDAL.GetRecordsByIdsAsync(accountHierarchy, ids, fields);
+			var result = await _agentsDAL.GetRecordsByIdsAsync(accountHierarchy, ids, fields); //.ConfigureAwait(false);
 
 			return new Tuple<IEnumerable<AgentES>, int>(Mapper.Map<IEnumerable<AgentES>>(result.Agents), result.Total);
 		}
@@ -29,7 +29,7 @@ namespace Gabriels.CRM.BusinessLayer.Agents
 		{
 			try
 			{
-				var result = await _agentsDAL.GetRecordsByKeywordsAsync(accountHierarchy, sTerm, fields);
+				var result = await _agentsDAL.GetRecordsByKeywordsAsync(accountHierarchy, sTerm, fields); //.ConfigureAwait(false);
 
 				return new Tuple<IEnumerable<AgentES>, int>(Mapper.Map<IEnumerable<AgentES>>(result.Agents), result.Total);
 			}

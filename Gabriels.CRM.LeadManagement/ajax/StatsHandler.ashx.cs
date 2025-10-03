@@ -279,9 +279,9 @@ namespace LeadManagement.ajax
 
 					if (ActionParameters.GetBoolOrNull("includeAgent") ?? false && !string.IsNullOrEmpty(keyword))
 					{
-						var agents = AgentsBL.GetRecordsByKeywordsAsync(AuthenticationManager.CurrentUser.CurrentContext.AccountHierarchy, keyword);
+						var agents = AgentsBL.GetRecordsByKeywordsAsync(AuthenticationManager.CurrentUser.CurrentContext.AccountHierarchy, keyword); //.ConfigureAwait(false);
 
-						return new ProcessActionResult
+							return new ProcessActionResult
 						{
 							Status = true,
 							Data = new

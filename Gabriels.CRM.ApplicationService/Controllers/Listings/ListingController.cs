@@ -329,7 +329,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			}
 
 			var fields = SetFields(recordAttributes);
-			var agentsES = await _agentsBL.GetRecordsByIdsAsync(accountHierarchy, new[] {idAgent}, fields);
+			var agentsES = await _agentsBL.GetRecordsByIdsAsync(accountHierarchy, new[] {idAgent}, fields); //.ConfigureAwait(false);
 
 			if (agentsES == null || agentsES.Item2 <= 0)
 			{

@@ -94,7 +94,7 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 				searchDescriptor = searchDescriptor.Source(s => s.Includes(i => i.Fields(fields)));
 			}
 
-			return await GetAgentsAsync(searchDescriptor);
+			return await GetAgentsAsync(searchDescriptor); //.ConfigureAwait(false);
 		}
 
 		public async Task<(IEnumerable<AgentESInfo> Agents, int Total)> GetRecordsByKeywordsAsync(string accountHierarchy, string sTerm, string[] fields)
@@ -133,12 +133,10 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 			}
 			else
 			{
-				searchDescriptor = searchDescriptor.Source(s => s.Includes(i => i.Fields(fields)));
+				searchDescriptor = searchDescriptor.Source(s => s.Includes(i => i.Fields(fields.Select(f => (Field)f).ToArray())));
 			}
 
-			var agents = await GetAgentsAsync(searchDescriptor);
-
-			//Console.WriteLine("After GetAgentsAsync");
+			var agents = await GetAgentsAsync(searchDescriptor); //.ConfigureAwait(false);
 
 			return agents;
 		}
@@ -155,6 +153,10 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 					.AllowNoIndices()
 					.IgnoreUnavailable();
 			}
+			else
+			{
+				searchDescriptor.Index(alias);
+			}
 
 			var elasticClient = _elasticSearchClientProvider.GetClient(ElasticSearchType.Agents);
 
@@ -162,12 +164,9 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 
 			try
 			{
-				//Console.WriteLine("Before SearchAsync");
-
-				var result = await elasticClient.SearchAsync<dynamic>(search => searchDescriptor).ConfigureAwait(false);
-				//var result = await elasticClient.SearchAsync<AgentBWSInfo>(searchDescriptor);
-
-				//Console.WriteLine("After SearchAsync");
+				//var result = await elasticClient.SearchAsync<dynamic>(search => searchDescriptor).ConfigureAwait(false);
+				var result = await elasticClient.SearchAsync<dynamic>(searchDescriptor).ConfigureAwait(false);
+				//var result = await elasticClient.SearchAsync<AgentESInfo>(searchDescriptor);
 
 				if (!result.IsValid)
 				{
@@ -191,12 +190,14 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 
 					if (sourceDict != null && sourceDict.TryGetValue("meta", out var metaObj) && metaObj is IDictionary<string, object> metaDict)
 					{
-						if (metaDict.TryGetValue("name", out var nameVal) && nameVal != null)
+						if (metaDict.TryGetValue("name", out var nameVal) && nameVal != null && agent.Meta != null)
+						{
 							agent.Meta.Name = nameVal.ToString();
+						}
 					}
 
 					return agent;
-				});
+				}).ToList();
 
 				var totalValue = (int)(result.HitsMetadata?.Total?.Value ?? 0);
 
