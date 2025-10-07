@@ -21,6 +21,8 @@ namespace Gabriels.CRM.DataAccessLayer.Help
 
 		public ConfluenceHelpDAL()
 		{
+			//TODO - Refactor ConfigurationManager.AppSettings usage: This needs to be moved in a Configuration Provider => see CRMListingsSqlConfigurationProvider as an example
+
 			_uri = ConfigurationManager.AppSettings["ConfluenceUri"];
 
 			_username = ConfigurationManager.AppSettings["ConfluenceUsername"];

@@ -44,6 +44,8 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 			_mlsDAL = mlsDAL;
 
 			var clientId = clientIdWebsiteProvider.GetClientIdWebsite();
+
+			//TODO - Refactor ConfigurationManager.AppSettings usage: This needs to be moved in a Configuration Provider => see CRMListingsSqlConfigurationProvider as an example
 			var bwsWebStart = Convert.ToInt32(ConfigurationManager.AppSettings["BWSwebsiteIdStartsFrom"]);
 			var gtsWebsiteId = Convert.ToInt32(ConfigurationManager.AppSettings["GtsWebsiteIdBWS"]);
 

@@ -20,6 +20,8 @@ namespace Gabriels.CRM.Monitor
 		{
 			XmlConfigurator.Configure();
 
+			//TODO - Refactor ConfigurationManager.AppSettings usage: This needs to be moved in a Configuration Provider => see CRMListingsSqlConfigurationProvider as an example
+
 			var serviceId = ConfigurationManager.AppSettings["ServiceId"];
 
 			ModuleContainer.Container.Initialize(new List<Module> { new MonitorModule() });

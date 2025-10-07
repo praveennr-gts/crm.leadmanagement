@@ -64,7 +64,12 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 		public static string EWSDefaultUrl
 		{
-			get { return ConfigurationManager.AppSettings["EWSDefaultUrl"]; }
+			get
+			{
+				//TODO - Refactor ConfigurationManager.AppSettings usage: This needs to be moved in a Configuration Provider => see CRMListingsSqlConfigurationProvider as an example
+
+				return ConfigurationManager.AppSettings["EWSDefaultUrl"];
+			}
 		}
 
 		public static SyncProviderType SyncProviderType
