@@ -78,8 +78,10 @@ namespace LeadManagement.ajax
 						Status = true,
 						Data = new
 						{
-							leadMessage = latestLeadMessage.Skip((recordCount / 10 - 1) * 10).Take(10),
-							eof = (latestLeadMessage.Length - recordCount) <= 0
+							leadMessage = latestLeadMessage
+								.Skip((recordCount / 10 - 1) * 10)
+								.Take(10),
+							eof = latestLeadMessage.Length - recordCount <= 0
 						},
 						Message = string.Empty
 					};
@@ -100,8 +102,10 @@ namespace LeadManagement.ajax
 						Data = new
 						{
 							leadCount = latestLeadCount.Select(item => new KeyValuePair<string, long?>(
-								timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(
-									item.ReportDate, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "yyyy-MM-dd"),
+								timezoneBL.ConvertDateTimeToString(
+									timezoneBL.ConvertToLocalDateTime(item.ReportDate,
+										AuthenticationManager.CurrentUser.UTCOffsetMinutes),
+									"yyyy-MM-dd"),
 								item.ReportCount
 							)).ToArray()
 						}
@@ -110,8 +114,9 @@ namespace LeadManagement.ajax
 
 				case GetAllActivityType:
 				{
-					var actTypes = await ContactsBL.GetActivityTypesAsync(false, false,
-						ActionParameters.GetString("IdTeam"));
+					var actTypes = await ContactsBL.GetActivityTypesAsync(
+						false, false, ActionParameters.GetString("IdTeam"));
+
 					var statsActivityTypes = actTypes?.Where(a => a.EnableStats)
 						.Select(a => new KeyValuePair<string, int>(a.Description, a.Type)).ToList();
 
@@ -140,17 +145,16 @@ namespace LeadManagement.ajax
 				case AeConfiguration:
 				{
 					var aeConfig = AEProjectController.GetAEProjectConfig();
-					var result = aeConfig.GroupBy(p => p.GroupName, p => new { Key = p.Name, Value = p.IdaeProject },
-						(key, g) => new
-						{
-							group = key,
-							type = g.ToList()
-						}
+					var result = aeConfig.GroupBy(
+						p => p.GroupName,
+						p => new { Key = p.Name, Value = p.IdaeProject },
+						(key, g) => new { group = key, type = g.ToList() }
 					);
 
 					return new ProcessActionResult
 					{
-						Status = true, Data = new { config = result }
+						Status = true,
+						Data = new { config = result }
 					};
 				}
 
@@ -182,24 +186,32 @@ namespace LeadManagement.ajax
 				{
 					//TODO: should we modify here as well to load the data by team - that requires changes from Brian's side
 					var contactStatusCount = await LeadStatsBL.GetContactStatusCountAsync();
-
 					var result = contactStatusCount.Select(
 						item => new KeyValuePair<string, long?>(item.Name, item.CNT)).ToArray();
 
 					return new ProcessActionResult
 					{
-						Status = true, Data = new { contactStatusCount = result }
+						Status = true, 
+						Data = new { contactStatusCount = result }
 					};
 				}
 
 				case GetTagCount:
 				{
 					var tags = await AppUserTagsGetter.GetAsync();
-					var result = tags.Select(t => new { name = t.Name, count = t.NumberOfContacts });
+					var result = tags.Select(t => new
+					{
+						name = t.Name,
+						count = t.NumberOfContacts
+					});
 
 					return new ProcessActionResult
 					{
-						Status = true, Data = new { tagSummaryCount = result.Take(12).ToArray() }
+						Status = true,
+						Data = new
+						{
+							tagSummaryCount = result.Take(12).ToArray()
+						}
 					};
 				}
 
@@ -214,11 +226,14 @@ namespace LeadManagement.ajax
 
 					return new ProcessActionResult
 					{
-						Status = true, Data = new
+						Status = true,
+						Data = new
 						{
 							activityType = activityTypes.Select(item => new
 							{
-								Key = item.Description, Value = item.Type, Category = item.CategoryName
+								Key = item.Description, 
+								Value = item.Type, 
+								Category = item.CategoryName
 							})
 						}
 					};
@@ -244,7 +259,8 @@ namespace LeadManagement.ajax
 				{
 					var keyword = ActionParameters.GetString("keyword");
 
-					var results = await DxServiceProxyBL.GetLocationSuggestResultAsync(keyword,
+					var results = await DxServiceProxyBL.GetLocationSuggestResultAsync(
+						keyword,
 						ActionParameters.GetBoolOrNull("suggestWithCount") ?? false,
 						ActionParameters.GetString("levels"),
 						ActionParameters.GetBoolOrNull("useClientIdWebsite") ?? false,
@@ -254,7 +270,7 @@ namespace LeadManagement.ajax
 					var lqs = new List<ListingQuickSearch>();
 					if (!string.IsNullOrEmpty(ActionParameters.GetStringOrNull("listingStatus")))
 					{
-						var listings = (await EnterListingsBL.GetEnterListingsQuickSearchAsync(keyword,
+						var listings = (await EnterListingsBL.GetEnterListingsQuickSearchAsync(keyword, 
 							ActionParameters.GetString("listingStatus"))).ToList();
 
 						if (listings.Any())
@@ -272,16 +288,19 @@ namespace LeadManagement.ajax
 						{
 							lqs = DxServiceProxyBL.GetListingQuickSearchResultFromListings(listings).ToList();
 						}
-					}					
+					}
 
-					var resultGroupedOnRegionLevels = DxServiceProxyBL.GetLocationSuggestResultGroupedOnRegionLevels(
-						results, lqs, keyword);
+					var resultGroupedOnRegionLevels = DxServiceProxyBL
+						.GetLocationSuggestResultGroupedOnRegionLevels(results, lqs, keyword);
 
-					if (ActionParameters.GetBoolOrNull("includeAgent") ?? false && !string.IsNullOrEmpty(keyword))
+					var includeAgent = ActionParameters.GetBoolOrNull("includeAgent") ?? false;
+					if (includeAgent && !string.IsNullOrEmpty(keyword))
 					{
-						var agents = AgentsBL.GetRecordsByKeywordsAsync(AuthenticationManager.CurrentUser.CurrentContext.AccountHierarchy, keyword); //.ConfigureAwait(false);
+						var agents = AgentsBL.GetRecordsByKeywordsAsync(
+							AuthenticationManager.CurrentUser.CurrentContext.AccountHierarchy,
+							keyword);
 
-							return new ProcessActionResult
+						return new ProcessActionResult
 						{
 							Status = true,
 							Data = new
@@ -340,8 +359,8 @@ namespace LeadManagement.ajax
 						}
 					}
 
-					var resultGroupedOnRegionLevels = DxServiceProxyBL.GetLocationSuggestResultGroupedOnRegionLevels(
-						results, lqs, keyword);
+					var resultGroupedOnRegionLevels = DxServiceProxyBL
+						.GetLocationSuggestResultGroupedOnRegionLevels(results, lqs, keyword);
 
 					return new ProcessActionResult
 					{
@@ -353,27 +372,35 @@ namespace LeadManagement.ajax
 				case GetLaunchAllStatus:
 				{
 					var customerAllStatus = await LeadStatsBL.GetCustomerAllStatusAsync();
+					var lauchAllStatus = customerAllStatus.Select(
+							item => new KeyValuePair<string, int>(
+								item.Name,
+								item.IdLaunchStatus))
+						.ToArray();
 
 					return new ProcessActionResult
 					{
 						Status = true,
 						Data = new
 						{
-							lauchAllStatus = customerAllStatus.Select(
-								item => new KeyValuePair<string, int>(item.Name, item.IdLaunchStatus)).ToArray()
+							lauchAllStatus
 						}
 					};
 				}
 
 				case GetLaunchStatusById:
 				{
-					var customerStatus = await CustomerStatusBL.GetCustomerStatusByIdAsync(
-						ActionParameters.GetInt("IdLead"));
+					var customerStatus = (await CustomerStatusBL.GetCustomerStatusByIdAsync(
+							ActionParameters.GetInt("IdLead")))
+						.ToArray();
 
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new { customerStatus = customerStatus.ToArray() }
+						Data = new
+						{
+							customerStatus
+						}
 					};
 				}
 
@@ -400,7 +427,8 @@ namespace LeadManagement.ajax
 
 					return new ProcessActionResult
 					{
-						Status = true, Data = new { massEmailStats }
+						Status = true, 
+						Data = new { massEmailStats }
 					};
 				}
 
@@ -411,18 +439,21 @@ namespace LeadManagement.ajax
 
 					return new ProcessActionResult
 					{
-						Status = true, Data = new { clickThroughUrlStats }
+						Status = true, 
+						Data = new { clickThroughUrlStats }
 					};
 				}
 
 				case GetMassEmailContactStats:
 				{
+					var validationStatus = !string.IsNullOrWhiteSpace(ActionParameters.GetString("validationStatus"))
+						? ActionParameters.GetIntOrNull("validationStatus")
+						: null;
+
 					var massEmailContactsStats = await MassEmailBL.GetMassEmailContactStatsAsync(
 						idCampaign: ActionParameters.GetInt("idCampaign"),
 						clickThroughUrl: ActionParameters.GetString("clickThroughUrl"),
-						validationStatus: string.IsNullOrEmpty(ActionParameters.GetString("validationStatus"))
-							? null
-							: ActionParameters.GetIntOrNull("validationStatus"),
+						validationStatus: validationStatus,
 						recordsFrom: ActionParameters.GetIntOrNull("recordsFrom") ?? 0,
 						recordsTo: ActionParameters.GetIntOrNull("recordsTo") ?? 100,
 						orderBy: ActionParameters.GetString("orderBy") ?? "name",
@@ -444,12 +475,13 @@ namespace LeadManagement.ajax
 				{
 					var contactTags = await AppUserTagsGetter.GetAsync();
 
+					var predefinedTags = contactTags.Where(c => c.IsPredefined).ToArray();
 					return new ProcessActionResult
 					{
 						Status = true,
 						Data = new
 						{
-							predefinedTags = contactTags.Where(c => c.IsPredefined).ToArray()
+							predefinedTags
 						}
 					};
 				}
@@ -467,7 +499,9 @@ namespace LeadManagement.ajax
 				}
 
 				//default:
+				//{
 				//    throw new Exception($"Action implementation is missing for {action}.");
+				//}
 			}
 
 			if (!HttpContext.Current.Response.IsClientConnected)

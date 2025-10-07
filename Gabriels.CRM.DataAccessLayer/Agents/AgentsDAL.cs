@@ -1,22 +1,21 @@
-﻿using System;
-using System.Configuration;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Gabriels.CRM.Common.Authorization;
+﻿using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.DataAccessLayer.Agents.Search;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Agent;
-using Gabriels.CRM.DataAccessLayer.Agents.Search;
+using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Agent.Elements;
 using Gabriels.CRM.DataAccessLayerContracts.Agents;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Nest;
-using Elasticsearch.Net;
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Agents
 {
@@ -28,8 +27,17 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 		private readonly bool _isBWS;
 		private readonly int[] _bwsClients;
 
-		public AgentsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchClientProvider elasticSearchClientProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IAgentSearchFilterProvider agentSearchFilterProvider, IClientIdWebsiteProvider clientIdWebsiteProvider, IMlsDAL mlsDAL)
-			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchClientProvider, elasticSearchConfigurationProvider)
+		public AgentsDAL(ISqlConfigurationProvider sqlConfigurationProvider,
+			IQueryStatsMessageProvider queryStatsMessageProvider,
+			IElasticSearchClientProvider elasticSearchClientProvider,
+			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
+			IAgentSearchFilterProvider agentSearchFilterProvider, 
+			IClientIdWebsiteProvider clientIdWebsiteProvider,
+			IMlsDAL mlsDAL)
+			: base(sqlConfigurationProvider, 
+				queryStatsMessageProvider, 
+				elasticSearchClientProvider,
+				elasticSearchConfigurationProvider)
 		{
 			_agentSearchFilterProvider = agentSearchFilterProvider;
 			_elasticSearchClientProvider = elasticSearchClientProvider;
@@ -52,49 +60,49 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 
 			var queryContainer = _agentSearchFilterProvider.GetIdAgentsFilter(ids);
 
-			if (!(_isBWS || string.IsNullOrEmpty(accountHierarchy)))
-				queryContainer = queryContainer && _agentSearchFilterProvider.GetAccountsHierarchyFilter(new[] { accountHierarchy });
+			if (!_isBWS && !string.IsNullOrEmpty(accountHierarchy))
+			{
+				queryContainer = queryContainer && _agentSearchFilterProvider
+					.GetAccountsHierarchyFilter(new[] { accountHierarchy });
+			}
 
 			var searchDescriptor = new SearchDescriptor<AgentESInfo>().Query(query => queryContainer);
-
 			if (fields == null)
 			{
-				searchDescriptor = searchDescriptor
-					.Source(s => s
-						.Includes(i => i
-							.Fields(
-								f => f._Id,
+				searchDescriptor = searchDescriptor.Source(s => s.Includes(i => i.Fields(
+							f => f._Id,
 
-								f => f.Addresses[0].City,
-								f => f.Addresses[0].Country,
-								f => f.Addresses[0].CountryISO3,
-								f => f.Addresses[0].State,
-								f => f.Addresses[0].StateAbbreviation,
-								f => f.Addresses[0].Street,
-								f => f.Addresses[0].StreetDisplay,
-								f => f.Addresses[0].Zip,
+							f => f.Addresses[0].City,
+							f => f.Addresses[0].Country,
+							f => f.Addresses[0].CountryISO3,
+							f => f.Addresses[0].State,
+							f => f.Addresses[0].StateAbbreviation,
+							f => f.Addresses[0].Street,
+							f => f.Addresses[0].StreetDisplay,
+							f => f.Addresses[0].Zip,
 
-								f => f.Description.Details.Full,
-								f => f.Description.Title,
+							f => f.Description.Details.Full,
+							f => f.Description.Title,
 
-								f => f.Features.Designations,
+							f => f.Features.Designations,
 
-								f => f.Media.Photo,
+							f => f.Media.Photo,
 
-								f => f.Meta.Contact,
-								f => f.Meta.LastName,
-								f => f.Meta.Name,
-								f => f.Meta.SocialMedia
-							)
+							f => f.Meta.Contact,
+							f => f.Meta.LastName,
+							f => f.Meta.Name,
+							f => f.Meta.SocialMedia
 						)
-					);
+					)
+				);
 			}
 			else
 			{
-				searchDescriptor = searchDescriptor.Source(s => s.Includes(i => i.Fields(fields)));
+				searchDescriptor = searchDescriptor.Source(s => s.Includes(i => i.Fields(
+					fields.Select(f => (Field)f).ToArray())));
 			}
 
-			return await GetAgentsAsync(searchDescriptor); //.ConfigureAwait(false);
+			return await GetAgentsAsync(searchDescriptor);
 		}
 
 		public async Task<(IEnumerable<AgentESInfo> Agents, int Total)> GetRecordsByKeywordsAsync(string accountHierarchy, string sTerm, string[] fields)
@@ -118,13 +126,9 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 			}
 
 			var searchDescriptor = new SearchDescriptor<AgentESInfo>().Query(query => queryContainer);
-
-			if (fields == null)
+			if (fields == null || fields.Length==0)
 			{
-				searchDescriptor = searchDescriptor
-					.Source(s => s
-						.Includes(i => i
-							.Fields(
+				searchDescriptor = searchDescriptor.Source(s => s.Includes(i => i.Fields(
 								f => f._Id,
 								f => f.Meta.Name
 							)
@@ -133,11 +137,11 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 			}
 			else
 			{
-				searchDescriptor = searchDescriptor.Source(s => s.Includes(i => i.Fields(fields.Select(f => (Field)f).ToArray())));
+				searchDescriptor = searchDescriptor.Source(s => s.Includes(i => i.Fields(
+					fields.Select(f => (Field)f).ToArray())));
 			}
 
-			var agents = await GetAgentsAsync(searchDescriptor); //.ConfigureAwait(false);
-
+			var agents = await GetAgentsAsync(searchDescriptor);
 			return agents;
 		}
 
@@ -160,13 +164,12 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 
 			var elasticClient = _elasticSearchClientProvider.GetClient(ElasticSearchType.Agents);
 
-			var json = elasticClient.RequestResponseSerializer.SerializeToString(searchDescriptor);
+			//TODO: do we need this? what's the purpose of this line?
+			//var json = elasticClient.RequestResponseSerializer.SerializeToString(searchDescriptor);
 
 			try
 			{
-				//var result = await elasticClient.SearchAsync<dynamic>(search => searchDescriptor).ConfigureAwait(false);
-				var result = await elasticClient.SearchAsync<dynamic>(searchDescriptor).ConfigureAwait(false);
-				//var result = await elasticClient.SearchAsync<AgentESInfo>(searchDescriptor);
+				var result = await elasticClient.SearchAsync<AgentESInfo>(searchDescriptor);
 
 				if (!result.IsValid)
 				{
@@ -183,17 +186,23 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 
 				var agentsWithIds = result.Hits.Select(hit =>
 				{
-					var sourceDict = hit.Source as IDictionary<string, object>;
-					var agent = new AgentESInfo();
-
-					agent.Id = hit.Id;
-
-					if (sourceDict != null && sourceDict.TryGetValue("meta", out var metaObj) && metaObj is IDictionary<string, object> metaDict)
+					var hitSourceDictionary = hit.Source as IDictionary<string, object>;
+					
+					var agent = new AgentESInfo
 					{
-						if (metaDict.TryGetValue("name", out var nameVal) && nameVal != null && agent.Meta != null)
+						Id = hit.Id
+					};
+
+					if (hitSourceDictionary != null && 
+					    hitSourceDictionary.TryGetValue("meta", out var hitSourceMeta) &&
+					    hitSourceMeta is IDictionary<string, object> hitSourceMetaDictionary &&
+					    hitSourceMetaDictionary.TryGetValue("name", out var MetaName) && 
+					    MetaName != null)
+					{
+						agent.Meta = new AgentMeta
 						{
-							agent.Meta.Name = nameVal.ToString();
-						}
+							Name = MetaName.ToString()
+						};
 					}
 
 					return agent;

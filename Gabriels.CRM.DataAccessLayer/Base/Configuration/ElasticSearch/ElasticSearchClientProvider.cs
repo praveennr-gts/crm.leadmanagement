@@ -38,9 +38,9 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 						resolver => resolver.NamingStrategy = new DefaultNamingStrategy()
 					))
 				.DefaultIndex(alias.Contains(",") ? alias.Split(',').Select(i => i.Trim()).ToArray().First() : alias)
-				.DisableDirectStreaming()
+				.DisableDirectStreaming();
 				// TODO: Modify the following line for ES timeout.
-				.RequestTimeout(TimeSpan.FromSeconds(5));
+				//.RequestTimeout(TimeSpan.FromSeconds(30));
 
 			return new ElasticClient(connectionSettings);
 		}
