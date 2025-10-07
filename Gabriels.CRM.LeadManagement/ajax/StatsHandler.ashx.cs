@@ -9,10 +9,10 @@ using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.MassEmail;
 using Gabriels.CRM.BusinessLayer.Tags.Getters;
 using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.ModuleContainer;
 using LeadManagement.Utilities;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -258,6 +258,7 @@ namespace LeadManagement.ajax
 				case GetFullLocationSuggestGrouped:
 				{
 					var keyword = ActionParameters.GetString("keyword");
+					var listingStatus = ActionParameters.GetString("listingStatus");
 
 					var results = await DxServiceProxyBL.GetLocationSuggestResultAsync(
 						keyword,
@@ -267,43 +268,20 @@ namespace LeadManagement.ajax
 						ActionParameters.GetString("parentId"),
 						true);
 
-					var lqs = new List<ListingQuickSearch>();
-					if (!string.IsNullOrEmpty(ActionParameters.GetStringOrNull("listingStatus")))
-					{
-						var listings = (await EnterListingsBL.GetEnterListingsQuickSearchAsync(keyword, 
-							ActionParameters.GetString("listingStatus"))).ToList();
-
-						if (listings.Any())
-						{
-							lqs = DxServiceProxyBL.GetListingQuickSearchResultFromListings(listings).ToList();
-						}
-					}
-					else
-					{
-						var filters = new Dictionary<string, object> { { "searchbystreetorid", keyword } };
-						var (filteredListings, _) = await ListingsBL.GetFilteredListingsAsync(filters);
-						var listings = filteredListings.ToList();
-
-						if (listings.Any())
-						{
-							lqs = DxServiceProxyBL.GetListingQuickSearchResultFromListings(listings).ToList();
-						}
-					}
-
-					var resultGroupedOnRegionLevels = DxServiceProxyBL
-						.GetLocationSuggestResultGroupedOnRegionLevels(results, lqs, keyword);
+					var listings = string.IsNullOrWhiteSpace(listingStatus)
+						? (await ListingsBL.GetFilteredListingsAsync(GetFilterKeywordSearchByStreetOrId(keyword))).Item1.ToList()
+						: new List<ListingES>(await EnterListingsBL.GetEnterListingsQuickSearchAsync(keyword, listingStatus));
+					var lqs = GetListingQuickSearchFromDxServiceProxy(listings);
+					var resultGroupedOnRegionLevels = DxServiceProxyBL.GetLocationSuggestResultGroupedOnRegionLevels(results, lqs, keyword);
 
 					var includeAgent = ActionParameters.GetBoolOrNull("includeAgent") ?? false;
 					if (includeAgent && !string.IsNullOrEmpty(keyword))
 					{
-						var agents = AgentsBL.GetRecordsByKeywordsAsync(
-							AuthenticationManager.CurrentUser.CurrentContext.AccountHierarchy,
-							keyword);
+						var agents = await AgentsBL.GetRecordsByKeywordsAsync(AuthenticationManager.CurrentUser.CurrentContext.AccountHierarchy, keyword);
 
 						return new ProcessActionResult
 						{
-							Status = true,
-							Data = new
+							Status = true, Data = new
 							{
 								resultGroupedOnRegionLevels.Neighborhoods,
 								resultGroupedOnRegionLevels.Cities,
@@ -320,52 +298,32 @@ namespace LeadManagement.ajax
 
 					return new ProcessActionResult
 					{
-						Status = true,
-						Data = resultGroupedOnRegionLevels
+						Status = true, Data = resultGroupedOnRegionLevels
 					};
 				}
 
 				case GetRegionsByNameWithCount:
 				{
 					var keyword = ActionParameters.GetString("keyword");
+					var listingStatus = ActionParameters.GetString("listingStatus");
 
-					var results = await DxServiceProxyBL.GetLocationSuggestResultAsync(keyword,
+					var results = await DxServiceProxyBL.GetLocationSuggestResultAsync(
+						keyword,
 						true,
 						ActionParameters.GetString("levels"),
 						ActionParameters.GetBoolOrNull("useClientIdWebsite") ?? false,
 						ActionParameters.GetString("parentId"),
 						true);
 
-					var lqs = new List<ListingQuickSearch>();
-					if (!string.IsNullOrEmpty(ActionParameters.GetStringOrNull("listingStatus")))
-					{
-						var listings = (await EnterListingsBL.GetEnterListingsQuickSearchAsync(keyword,
-							ActionParameters.GetString("listingStatus"))).ToList();
-
-						if (listings.Any())
-						{
-							lqs = DxServiceProxyBL.GetListingQuickSearchResultFromListings(listings).ToList();
-						}
-					}
-					else
-					{
-						var filters = new Dictionary<string, object> { { "searchbyaddressorid", keyword } };
-						var (filteredListings, _) = await ListingsBL.GetFilteredListingsAsync(filters);
-						var listings = filteredListings.ToList();
-
-						if (listings.Any())
-						{
-							lqs = DxServiceProxyBL.GetListingQuickSearchResultFromListings(listings).ToList();
-						}
-					}
-
-					var resultGroupedOnRegionLevels = DxServiceProxyBL
-						.GetLocationSuggestResultGroupedOnRegionLevels(results, lqs, keyword);
+					var listings = string.IsNullOrWhiteSpace(listingStatus)
+						? (await ListingsBL.GetFilteredListingsAsync(GetFilterKeywordSearchByStreetOrId(keyword))).Item1.ToList()
+						: new List<ListingES>(await EnterListingsBL.GetEnterListingsQuickSearchAsync(keyword, listingStatus));
+					var lqs = GetListingQuickSearchFromDxServiceProxy(listings);
+					var resultGroupedOnRegionLevels = DxServiceProxyBL.GetLocationSuggestResultGroupedOnRegionLevels(results, lqs, keyword);
 
 					return new ProcessActionResult
 					{
-						Status = true,
-						Data = resultGroupedOnRegionLevels
+						Status = true, Data = resultGroupedOnRegionLevels
 					};
 				}
 
@@ -500,7 +458,7 @@ namespace LeadManagement.ajax
 
 				//default:
 				//{
-				//    throw new Exception($"Action implementation is missing for {action}.");
+				//	throw new Exception($"Action implementation is missing for {action}.");
 				//}
 			}
 
@@ -519,5 +477,16 @@ namespace LeadManagement.ajax
 				Message = "Error Processing Stats."
 			};
 		}
+
+		private static Dictionary<string, object> GetFilterKeywordSearchByStreetOrId(string keyword)
+			=> new Dictionary<string, object>
+			{
+				{ "searchbystreetorid", keyword }
+			};
+
+		private List<ListingQuickSearch> GetListingQuickSearchFromDxServiceProxy(List<ListingES> listings)
+			=> listings.Any()
+				? DxServiceProxyBL.GetListingQuickSearchResultFromListings(listings).ToList()
+				: new List<ListingQuickSearch>();
 	}
 }
