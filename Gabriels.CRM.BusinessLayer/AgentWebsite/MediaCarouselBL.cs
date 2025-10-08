@@ -22,7 +22,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		private readonly IAdminToolBL _adminToolBL;
 		private readonly IWebsiteManagementDAL _websiteManagementDAL;
 
-		public MediaCarouselBL(IMediaCarouselDAL mediaCarouselDAL, IListingsBL listingsBL, IAdminToolBL adminToolBL, IWebsiteManagementDAL websiteManagementDAL)
+		public MediaCarouselBL(IMediaCarouselDAL mediaCarouselDAL, IListingsBL listingsBL,
+			IAdminToolBL adminToolBL, IWebsiteManagementDAL websiteManagementDAL)
 		{
 			_mediaCarouselDAL = mediaCarouselDAL;
 			_listingsBL = listingsBL;
@@ -30,6 +31,13 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			_websiteManagementDAL = websiteManagementDAL;
 		}
 
+		/// <summary>
+		/// Get the slides for Broker's Media Carousel
+		/// </summary>
+		/// <param name="user">the logged-in user</param>
+		/// <param name="type">the parameter send from UI</param>
+		/// <param name="adminApiUrl">URL used for retrieving neighborhood slides</param>
+		/// <returns></returns>
 		public async Task<IEnumerable<Slide>> GetBrokerSlidesAsync(ApplicationUser user, string type = null)
 		{
 			// if the user preselected listing slides only
@@ -45,15 +53,21 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				return dbSlides;
 			}
 
-			//if the type 
+			// if the type is null, from the slides from the DB, remove all listing slides
 			var nonListingSlides = dbSlides.Where(s => s.Type != SlideType.listing.ToString()).ToList();
 
+			// get the listing slides from the new functionality, and
 			var listingSlides = (await GetListingSlidesAsync(user)).ToList();
 
 			// merge it with the rest of the slides.
 			return SlideComparer.CombineSlides(nonListingSlides, listingSlides);
 		}
 
+		/// <summary>
+		/// Old method for getting the listing slides for Media Carousel - used only on Agent side now
+		/// </summary>
+		/// <param name="user">the logged-in user</param>
+		/// <returns></returns>
 		public async Task<IEnumerable<Slide>> GetListingSlidesAsync(ApplicationUser user)
 		{
 			// get and process the ES feed listings
@@ -62,9 +76,10 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			{
 				return new List<Slide>();
 			}
+
 			var listingSlides = Mapper.Map<List<Slide>>(myExclusiveListings);
 
-			var feedListingSlides  = SlideHelper.ProcessListingSlidesFromFeed(listingSlides).ToList();
+			var feedListingSlides = SlideHelper.ProcessListingSlidesFromFeed(listingSlides).ToList();
 
 			// get and map the active listing slides from the DB
 			var dbListingSlideInfos = await GetDbSlidesAsync(user, SlideType.listing.ToString());
@@ -88,7 +103,15 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return SlideComparer.CombineSlides(activeSlides, inactiveSlides);
 		}
 
-		public async Task<IEnumerable<Slide>> GetSlidesAsync(ApplicationUser user, string type = null, string adminApiUrl = null)
+		/// <summary>
+		/// Get the slides for Broker's Media Carousel
+		/// </summary>
+		/// <param name="user">the logged-in user</param>
+		/// <param name="type">the parameter send from UI</param>
+		/// <param name="adminApiUrl">URL used for retrieving neighborhood slides</param>
+		/// <returns></returns>
+		public async Task<IEnumerable<Slide>> GetSlidesAsync(ApplicationUser user, 
+			string type = null, string adminApiUrl = null)
 		{
 			var dbSlides = (await GetDbSlidesWithMappingAsync(user, type)).ToList();
 
@@ -117,13 +140,14 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return Mapper.Map<List<Slide>>(result);
 		}
 
-		public async Task<bool> SlidesActivationAsync(int idAppUser, int? id, bool? all, bool listings, bool neighborhoods, bool custom, bool activate, bool isAgent = true)
+		public async Task<bool> SlidesActivationAsync(int idAppUser, int? id, bool? all,
+			bool listings, bool neighborhoods, bool custom, bool activate, bool isAgent = true)
 			=> id.HasValue
 				? await _mediaCarouselDAL.SlidesActivationByIdAsync(idAppUser, activate, id.Value, isAgent) > 0
 				: all.HasValue
 					? await _mediaCarouselDAL.SlidesActivationAllAsync(idAppUser, activate, isAgent) > 0
-					: await _mediaCarouselDAL.SlidesActivationByTabAsync(idAppUser, activate,
-						listings, neighborhoods, custom, isAgent) > 0;
+					: await _mediaCarouselDAL.SlidesActivationByTabAsync(idAppUser, activate, listings, neighborhoods,
+						custom, isAgent) > 0;
 
 		public async Task<bool> ReorderSlidesAsync(ApplicationUser user, int id, int newOrderNo)
 		{
@@ -205,26 +229,32 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			{
 				currentDisplayOption.ActiveMedia = savedDisplayOption.ActiveMedia;
 			}
+
 			if (!string.IsNullOrWhiteSpace(savedDisplayOption.Listing))
 			{
 				currentDisplayOption.Listing = savedDisplayOption.Listing;
 			}
+
 			if (!string.IsNullOrWhiteSpace(savedDisplayOption.Neighborhood))
 			{
 				currentDisplayOption.Neighborhood = savedDisplayOption.Neighborhood;
 			}
+
 			if (!string.IsNullOrWhiteSpace(savedDisplayOption.Custom))
 			{
 				currentDisplayOption.Custom = savedDisplayOption.Custom;
 			}
+
 			if (savedDisplayOption.AutoActivate.HasValue)
 			{
 				currentDisplayOption.AutoActivate = savedDisplayOption.AutoActivate;
 			}
+
 			if (savedDisplayOption.AutoUpdateListings.HasValue)
 			{
 				currentDisplayOption.AutoUpdateListings = savedDisplayOption.AutoUpdateListings;
 			}
+
 			if (savedDisplayOption.UseMediaInRandomOrder.HasValue)
 			{
 				currentDisplayOption.UseMediaInRandomOrder = savedDisplayOption.UseMediaInRandomOrder;
@@ -241,7 +271,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return await _mediaCarouselDAL.DeleteSlideAsync(idAppUser, id, isAgent) > 0;
 		}
 
-		public async Task<IEnumerable<Slide>> GetListingSlideSettingsAsync(int idAppUser, string idListing, bool isAgent = true)
+		public async Task<IEnumerable<Slide>> GetListingSlideSettingsAsync(int idAppUser,
+			string idListing, bool isAgent = true)
 		{
 			var result = await _mediaCarouselDAL.GetListingSlideSettingsAsync(idAppUser, idListing, isAgent);
 			return Mapper.Map<List<Slide>>(result);
@@ -253,11 +284,15 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return (await _mediaCarouselDAL.SetSlideSettingsAsync(idAppUser, slideInfo, isAgent)).FirstOrDefault();
 		}
 
-		public async Task<bool> SetImageSlideSettingsAsync(int idAppUser, int? id, string title, string clickThroughLink, string imageUrl, int orderNo, bool isAgent = true)
-			=> await _mediaCarouselDAL.SetImageSlideSettingsAsync(idAppUser, id, title, clickThroughLink, imageUrl, orderNo, isAgent) > 0;
+		public async Task<bool> SetImageSlideSettingsAsync(int idAppUser, int? id, string title,
+			string clickThroughLink, string imageUrl, int orderNo, bool isAgent = true)
+			=> await _mediaCarouselDAL.SetImageSlideSettingsAsync(idAppUser, id, title,
+				clickThroughLink, imageUrl, orderNo, isAgent) > 0;
 
-		public async Task<bool> SetVideoSlideSettingsAsync(int idAppUser, int? id, string title, string clickThroughLink, string imageUrl, string videoUrl, int orderNo, bool isAgent = true)
-			=> await _mediaCarouselDAL.SetVideoSlideSettingsAsync(idAppUser, id, title, clickThroughLink, imageUrl, videoUrl, orderNo, isAgent) > 0;
+		public async Task<bool> SetVideoSlideSettingsAsync(int idAppUser, int? id, string title,
+			string clickThroughLink, string imageUrl, string videoUrl, int orderNo, bool isAgent = true)
+			=> await _mediaCarouselDAL.SetVideoSlideSettingsAsync(idAppUser, id, title,
+				clickThroughLink, imageUrl, videoUrl, orderNo, isAgent) > 0;
 
 
 		private async Task<IEnumerable<SlideInfo>> GetDbSlidesAsync(ApplicationUser user, string type)
@@ -270,7 +305,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				: Enumerable.Empty<Slide>();
 
 
-		private async Task<bool> InitializeListingNeighborhoodSlides(ApplicationUser user, string adminApiUrl, List<Slide> dbSlides)
+		private async Task<bool> InitializeListingNeighborhoodSlides(ApplicationUser user, 
+			string adminApiUrl, List<Slide> dbSlides)
 		{
 			var initSlides = false;
 
@@ -302,6 +338,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			{
 				return false;
 			}
+
 			var listingSlides = Mapper.Map<IEnumerable<Slide>>(myListings).ToList();
 
 			foreach (var slide in listingSlides)
@@ -313,7 +350,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return await SaveSlidesAsync(idAppUser, listingSlides, isAgent);
 		}
 
-		private async Task<bool> InitNeighborhoodSlidesAsync(ApplicationUser user, string adminApiUrl, bool isAgent = true)
+		private async Task<bool> InitNeighborhoodSlidesAsync(ApplicationUser user, 
+			string adminApiUrl, bool isAgent = true)
 		{
 			var affinitySlides = (await _adminToolBL.GetPremiumAgentWebsiteFromAffinityAsync(
 					adminApiUrl, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAgent))
