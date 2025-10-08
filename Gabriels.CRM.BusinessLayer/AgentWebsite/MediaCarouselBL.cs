@@ -46,6 +46,20 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				: Mapper.Map<IEnumerable<Slide>>(dbSlideInfos);
 		}
 		
+		public async Task<IEnumerable<Location>> GetVideoLocationsAsync(int idAppUser, bool isAgent = true)
+		{
+			var result = await _mediaCarouselDAL.GetVideoLocationsAsync(idAppUser, isAgent);
+
+			return Mapper.Map<List<Location>>(result);
+		}
+
+		public async Task<IEnumerable<Slide>> GetVideosByLocationAsync(int idAppUser, int idRegion, bool isAgent = true)
+		{
+			var result = await _mediaCarouselDAL.GetVideosByLocationAsync(idAppUser, idRegion, isAgent);
+
+			return Mapper.Map<List<Slide>>(result);
+		}
+
 		public async Task<bool> SlidesActivationAsync(int idAppUser, int? id, bool? all, bool listings, bool neighborhoods, bool custom, bool activate, bool isAgent = true)
 			=> id.HasValue
 				? await _mediaCarouselDAL.SlidesActivationByIdAsync(idAppUser, activate, id.Value, isAgent) > 0
@@ -188,6 +202,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		public async Task<bool> SetVideoSlideSettingsAsync(int idAppUser, int? id, string title, string clickThroughLink, string imageUrl, string videoUrl, int orderNo, bool isAgent = true)
 			=> await _mediaCarouselDAL.SetVideoSlideSettingsAsync(idAppUser, id, title, clickThroughLink, imageUrl, videoUrl, orderNo, isAgent) > 0;
 
+
 		private async Task<bool> InitializeListingNeighborhoodSlides(ApplicationUser user, string adminApiUrl, List<Slide> dbSlides)
 		{
 			var initSlides = false;
@@ -263,18 +278,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		{
 			var slidesInfo = Mapper.Map<List<SlideInfo>>(slides);
 			return await _mediaCarouselDAL.SaveSlidesAsync(idAppUser, slidesInfo, isAgent) > 0;
-		}
-
-		public async Task<IEnumerable<Location>> GetVideoLocationsAsync(int idAppUser, bool isAgent = true)
-		{
-			var result = await _mediaCarouselDAL.GetVideoLocationsAsync(idAppUser, isAgent);
-			return Mapper.Map<List<Location>>(result);
-		}
-
-		public async Task<IEnumerable<Slide>> GetVideosByLocationAsync(int idAppUser, int idRegion, bool isAgent = true)
-		{
-			var result = await _mediaCarouselDAL.GetVideosByLocationAsync(idAppUser, idRegion, isAgent);
-			return Mapper.Map<List<Slide>>(result);
 		}
 	}
 }
