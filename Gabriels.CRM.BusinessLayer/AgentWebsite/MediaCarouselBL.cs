@@ -39,20 +39,19 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			}
 
 			// if the user preselected any other type, get them directly from DB (this was the old functionality)
-			var dbSlideInfos = await _mediaCarouselDAL.GetSlidesAsync(user.IdAppUser, type, !user.IsBroker);
-			var dbSlides = Mapper.Map<IEnumerable<Slide>>(dbSlideInfos).ToList();
+			var dbSlides = await GetDbSlidesWithMappingAsync(user, type);
 			if (!string.IsNullOrWhiteSpace(type))
 			{
 				return dbSlides;
 			}
 
 			//if the type 
+			var nonListingSlides = dbSlides.Where(s => s.Type != SlideType.listing.ToString()).ToList();
 
-			var initSlides = await InitializeListingNeighborhoodSlides(user, adminApiUrl, dbSlides);
+			var listingSlides = (await GetListingSlidesAsync(user)).ToList();
 
-			return initSlides
-				? Mapper.Map<IEnumerable<Slide>>(await _mediaCarouselDAL.GetSlidesAsync(user.IdAppUser, type, !user.IsBroker))
-				: Mapper.Map<IEnumerable<Slide>>(dbSlideInfos);
+			// merge it with the rest of the slides.
+			return SlideComparer.CombineSlides(nonListingSlides, listingSlides);
 		}
 
 		public async Task<IEnumerable<Slide>> GetListingSlidesAsync(ApplicationUser user)
@@ -68,7 +67,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			var feedListingSlides  = SlideHelper.ProcessListingSlidesFromFeed(listingSlides).ToList();
 
 			// get and map the active listing slides from the DB
-			var dbListingSlideInfos = await _mediaCarouselDAL.GetSlidesAsync(user.IdAppUser, SlideType.listing.ToString(), !user.IsBroker);
+			var dbListingSlideInfos = await GetDbSlidesAsync(user, SlideType.listing.ToString());
 			if (!dbListingSlideInfos.Any())
 			{
 				return feedListingSlides;
@@ -91,8 +90,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		public async Task<IEnumerable<Slide>> GetSlidesAsync(ApplicationUser user, string type = null, string adminApiUrl = null)
 		{
-			var dbSlideInfos = await _mediaCarouselDAL.GetSlidesAsync(user.IdAppUser, type, !user.IsBroker);
-			var dbSlides = Mapper.Map<IEnumerable<Slide>>(dbSlideInfos).ToList();
+			var dbSlides = (await GetDbSlidesWithMappingAsync(user, type)).ToList();
 
 			// if the user preselected any type, get them directly from DB (this was the old functionality)
 			if (type != null)
@@ -100,11 +98,9 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				return dbSlides;
 			}
 
-			var initSlides = await InitializeListingNeighborhoodSlides(user, adminApiUrl, dbSlides);
-
-			return initSlides
-				? Mapper.Map<IEnumerable<Slide>>(await _mediaCarouselDAL.GetSlidesAsync(user.IdAppUser, type, !user.IsBroker))
-				: Mapper.Map<IEnumerable<Slide>>(dbSlideInfos);
+			return await InitializeListingNeighborhoodSlides(user, adminApiUrl, dbSlides)
+				? await GetDbSlidesWithMappingAsync(user, type)
+				: dbSlides;
 		}
 
 		public async Task<IEnumerable<Location>> GetVideoLocationsAsync(int idAppUser, bool isAgent = true)
@@ -254,7 +250,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		public async Task<int> SetSlideSettingsAsync(int idAppUser, Slide slide, bool isAgent = true)
 		{
 			var slideInfo = Mapper.Map<SlideInfo>(slide);
-			return (await _mediaCarouselDAL.SetSlideSettingsAsync(idAppUser, slideInfo, isAgent)).ToList().FirstOrDefault();
+			return (await _mediaCarouselDAL.SetSlideSettingsAsync(idAppUser, slideInfo, isAgent)).FirstOrDefault();
 		}
 
 		public async Task<bool> SetImageSlideSettingsAsync(int idAppUser, int? id, string title, string clickThroughLink, string imageUrl, int orderNo, bool isAgent = true)
@@ -262,6 +258,16 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		public async Task<bool> SetVideoSlideSettingsAsync(int idAppUser, int? id, string title, string clickThroughLink, string imageUrl, string videoUrl, int orderNo, bool isAgent = true)
 			=> await _mediaCarouselDAL.SetVideoSlideSettingsAsync(idAppUser, id, title, clickThroughLink, imageUrl, videoUrl, orderNo, isAgent) > 0;
+
+
+		private async Task<IEnumerable<SlideInfo>> GetDbSlidesAsync(ApplicationUser user, string type)
+			=> await _mediaCarouselDAL.GetSlidesAsync(user.IdAppUser, type, !user.IsBroker);
+
+		private async Task<IEnumerable<Slide>> GetDbSlidesWithMappingAsync(ApplicationUser user, string type)
+			=> await GetDbSlidesAsync(user, type) is var slides &&
+			   slides.Any()
+				? Mapper.Map<IEnumerable<Slide>>(slides)
+				: Enumerable.Empty<Slide>();
 
 
 		private async Task<bool> InitializeListingNeighborhoodSlides(ApplicationUser user, string adminApiUrl, List<Slide> dbSlides)
