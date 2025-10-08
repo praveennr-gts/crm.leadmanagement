@@ -15,6 +15,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 	public class MediaCarouselHandler : AjaxHandler, IReadOnlySessionState
 	{
 		private const string GetSlides = "getSlides";
+		private const string GetBrokerSlides = "getBrokerSlides";
 
 		private const string ActivateSlides = "activateSlides";
 		private const string DeactivateSlides = "deactivateSlides";
@@ -92,7 +93,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var type = ActionParameters.GetStringOrNull("Type");
 
-					var slides = (await MediaCarouselBL.GetSlidesAsync(user, type, LeadManagementHelper.AdminAPIUrl));
+					var slides = await MediaCarouselBL.GetSlidesAsync(user, type, LeadManagementHelper.AdminAPIUrl);
 					var displayOption = await MediaCarouselBL.GetDisplayOptionAsync(user.IdAppUser, !user.IsBroker);
 					var carousel = new MediaCarousel(slides, displayOption);
 
@@ -100,6 +101,27 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					{
 						Status = true,
 						Data = new { carousel }
+					};
+				}
+
+				case GetBrokerSlides:
+				{
+					var type = ActionParameters.GetStringOrNull("Type");
+
+					var slides = await MediaCarouselBL.GetBrokerSlidesAsync(user, type, LeadManagementHelper.AdminAPIUrl);
+					var displayOption = await MediaCarouselBL.GetDisplayOptionAsync(user.IdAppUser, !user.IsBroker);
+					var carousel = new MediaCarousel(slides, displayOption);
+
+					var listingSlides = (await MediaCarouselBL.GetListingSlidesAsync(user)).ToList();
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							listingSlides,
+							carousel
+						}
 					};
 				}
 

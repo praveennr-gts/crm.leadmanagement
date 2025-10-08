@@ -7,6 +7,10 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
 	public interface IMediaCarouselBL
 	{
+		Task<IEnumerable<Slide>> GetBrokerSlidesAsync(ApplicationUser user, string type = null, string adminApiUrl = null);
+
+		Task<IEnumerable<Slide>> GetListingSlidesAsync(ApplicationUser user);
+
 		Task<IEnumerable<Slide>> GetSlidesAsync(ApplicationUser user, string type = null, string adminApiUrl = null);
 
 		Task<bool> SlidesActivationAsync(int idAppUser, int? id, bool? all, bool listings, bool neighborhoods, bool custom, bool activate, bool isAgent = true);

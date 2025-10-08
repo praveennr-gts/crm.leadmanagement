@@ -13,7 +13,6 @@ namespace Gabriels.CRM.BusinessLayer.Common
 {
 	public static class SlideHelper
 	{
-
 		public static IEnumerable<Slide> MapListingFeedToListingSlidesAsync(IEnumerable<ListingES> listings)
 		{
 			// is this ok?

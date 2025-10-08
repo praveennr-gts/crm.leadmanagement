@@ -30,6 +30,61 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			_websiteManagementDAL = websiteManagementDAL;
 		}
 
+		public async Task<IEnumerable<Slide>> GetBrokerSlidesAsync(ApplicationUser user, string type = null, string adminApiUrl = null)
+		{
+			// if the user preselected listing slides only
+			if (type == SlideType.listing.ToString())
+			{
+				var listingSlides = (await GetListingSlidesAsync(user)).ToList();
+
+				return listingSlides;
+			}
+
+			// if the user preselected any other type, get them directly from DB (this was the old functionality)
+			var dbSlideInfos = await _mediaCarouselDAL.GetSlidesAsync(user.IdAppUser, type, !user.IsBroker);
+			var dbSlides = Mapper.Map<IEnumerable<Slide>>(dbSlideInfos).ToList();
+			if (!string.IsNullOrWhiteSpace(type))
+			{
+				return dbSlides;
+			}
+
+			//if the type 
+
+			var initSlides = await InitializeListingNeighborhoodSlides(user, adminApiUrl, dbSlides);
+
+			return initSlides
+				? Mapper.Map<IEnumerable<Slide>>(await _mediaCarouselDAL.GetSlidesAsync(user.IdAppUser, type, !user.IsBroker))
+				: Mapper.Map<IEnumerable<Slide>>(dbSlideInfos);
+		}
+
+		public async Task<IEnumerable<Slide>> GetListingSlidesAsync(ApplicationUser user)
+		{
+			// get and process the ES feed listings
+			var myExclusiveListings = await _listingsBL.GetExclusiveListingsFeedAsync();
+			var feedListingSlides  = SlideHelper.MapListingFeedToListingSlidesAsync(myExclusiveListings).ToList();
+
+			// get and map the active listing slides from the DB
+			var dbListingSlideInfos = await _mediaCarouselDAL.GetSlidesAsync(user.IdAppUser, SlideType.listing.ToString(), !user.IsBroker);
+			if (!dbListingSlideInfos.Any())
+			{
+				return feedListingSlides;
+			}
+
+			var dbListingSlides = Mapper.Map<IEnumerable<Slide>>(dbListingSlideInfos);
+			var dbActiveListingSlides = dbListingSlides
+				.Where(s => string.Equals(s.Active?.Trim(), "y", StringComparison.OrdinalIgnoreCase))
+				.ToList();
+
+
+			// get the slides from the DB that are still available in the current ES feed
+			var activeSlides = SlideComparer.GetCommonSlides(dbActiveListingSlides, feedListingSlides);
+
+			// get the slides that are in the ES feed but are not in in the DB
+			var inactiveSlides = SlideComparer.GetUniqueSlides(feedListingSlides, dbActiveListingSlides);
+
+			return SlideComparer.CombineSlides(activeSlides, inactiveSlides);
+		}
+
 		public async Task<IEnumerable<Slide>> GetSlidesAsync(ApplicationUser user, string type = null, string adminApiUrl = null)
 		{
 			var dbSlideInfos = await _mediaCarouselDAL.GetSlidesAsync(user.IdAppUser, type, !user.IsBroker);
@@ -277,6 +332,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		private async Task<bool> SaveSlidesAsync(int idAppUser, IEnumerable<Slide> slides, bool isAgent = true)
 		{
 			var slidesInfo = Mapper.Map<List<SlideInfo>>(slides);
+
 			return await _mediaCarouselDAL.SaveSlidesAsync(idAppUser, slidesInfo, isAgent) > 0;
 		}
 	}
