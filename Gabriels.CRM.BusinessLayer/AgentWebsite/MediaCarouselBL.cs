@@ -212,11 +212,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 			return initSlides;
 		}
-		private async Task<bool> SaveSlidesAsync(int idAppUser, IEnumerable<Slide> slides, bool isAgent = true)
-		{
-			var slidesInfo = Mapper.Map<List<SlideInfo>>(slides);
-			return await _mediaCarouselDAL.SaveSlidesAsync(idAppUser, slidesInfo, isAgent) > 0;
-		}
 
 		private async Task<bool> InitListingSlidesAsync(int idAppUser, bool isAgent = true)
 		{
@@ -262,6 +257,12 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				slide.Type = SlideType.neighborhood.ToString();
 			}
 			return await SaveSlidesAsync(user.IdAppUser, slides, isAgent);
+		}
+
+		private async Task<bool> SaveSlidesAsync(int idAppUser, IEnumerable<Slide> slides, bool isAgent = true)
+		{
+			var slidesInfo = Mapper.Map<List<SlideInfo>>(slides);
+			return await _mediaCarouselDAL.SaveSlidesAsync(idAppUser, slidesInfo, isAgent) > 0;
 		}
 
 		public async Task<IEnumerable<Location>> GetVideoLocationsAsync(int idAppUser, bool isAgent = true)
