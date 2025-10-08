@@ -60,8 +60,14 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		public async Task<IEnumerable<Slide>> GetListingSlidesAsync(ApplicationUser user)
 		{
 			// get and process the ES feed listings
-			var myExclusiveListings = await _listingsBL.GetExclusiveListingsFeedAsync();
-			var feedListingSlides  = SlideHelper.MapListingFeedToListingSlidesAsync(myExclusiveListings).ToList();
+			var myExclusiveListings = (await _listingsBL.GetExclusiveListingsFeedAsync()).ToList();
+			if (!myExclusiveListings.Any())
+			{
+				return new List<Slide>();
+			}
+			var listingSlides = Mapper.Map<List<Slide>>(myExclusiveListings);
+
+			var feedListingSlides  = SlideHelper.ProcessListingSlidesFromFeed(listingSlides).ToList();
 
 			// get and map the active listing slides from the DB
 			var dbListingSlideInfos = await _mediaCarouselDAL.GetSlidesAsync(user.IdAppUser, SlideType.listing.ToString(), !user.IsBroker);
@@ -89,6 +95,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		{
 			var dbSlideInfos = await _mediaCarouselDAL.GetSlidesAsync(user.IdAppUser, type, !user.IsBroker);
 			var dbSlides = Mapper.Map<IEnumerable<Slide>>(dbSlideInfos).ToList();
+
+			// if the user preselected any type, get them directly from DB (this was the old functionality)
 			if (type != null)
 			{
 				return dbSlides;
@@ -100,7 +108,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				? Mapper.Map<IEnumerable<Slide>>(await _mediaCarouselDAL.GetSlidesAsync(user.IdAppUser, type, !user.IsBroker))
 				: Mapper.Map<IEnumerable<Slide>>(dbSlideInfos);
 		}
-		
+
 		public async Task<IEnumerable<Location>> GetVideoLocationsAsync(int idAppUser, bool isAgent = true)
 		{
 			var result = await _mediaCarouselDAL.GetVideoLocationsAsync(idAppUser, isAgent);
@@ -285,18 +293,13 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		private async Task<bool> InitListingSlidesAsync(int idAppUser, bool isAgent = true)
 		{
-			var filters = new Dictionary<string, object>
-			{
-				{ "maxrecords", 1000 }
-			};
-
-			var myListings = await _listingsBL.GetFilteredListingsAsync(filters, ListingFilterType.AgentListings);
-			if (!(myListings.Item1?.Count() > 0))
+			var myListings = (await _listingsBL.GetExclusiveListingsFeedAsync()).ToList();
+			if (!myListings.Any())
 			{
 				return false;
 			}
+			var listingSlides = Mapper.Map<IEnumerable<Slide>>(myListings).ToList();
 
-			var listingSlides = Mapper.Map<IEnumerable<Slide>>(myListings.Item1).ToList();
 			foreach (var slide in listingSlides)
 			{
 				slide.Type = SlideType.listing.ToString();
@@ -309,7 +312,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		private async Task<bool> InitNeighborhoodSlidesAsync(ApplicationUser user, string adminApiUrl, bool isAgent = true)
 		{
 			var affinitySlides = (await _adminToolBL.GetPremiumAgentWebsiteFromAffinityAsync(
-				adminApiUrl, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAgent))?.slides;
+					adminApiUrl, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAgent))
+				?.slides;
 			if (affinitySlides == null)
 			{
 				return false;
@@ -322,10 +326,12 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			}
 
 			var slides = Mapper.Map<IEnumerable<Slide>>(neighborhoodAffinitySlides).ToList();
+
 			foreach (var slide in slides)
 			{
 				slide.Type = SlideType.neighborhood.ToString();
 			}
+
 			return await SaveSlidesAsync(user.IdAppUser, slides, isAgent);
 		}
 
