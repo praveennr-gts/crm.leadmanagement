@@ -7,7 +7,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
 	public interface IMediaCarouselBL
 	{
-		Task<IEnumerable<Slide>> GetBrokerSlidesAsync(ApplicationUser user, string type = null, string adminApiUrl = null);
+		Task<IEnumerable<Slide>> GetBrokerSlidesAsync(ApplicationUser user, string type = null);
 
 		Task<IEnumerable<Slide>> GetListingSlidesAsync(ApplicationUser user);
 

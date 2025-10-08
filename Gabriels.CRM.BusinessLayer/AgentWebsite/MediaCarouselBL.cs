@@ -30,14 +30,12 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			_websiteManagementDAL = websiteManagementDAL;
 		}
 
-		public async Task<IEnumerable<Slide>> GetBrokerSlidesAsync(ApplicationUser user, string type = null, string adminApiUrl = null)
+		public async Task<IEnumerable<Slide>> GetBrokerSlidesAsync(ApplicationUser user, string type = null)
 		{
 			// if the user preselected listing slides only
 			if (type == SlideType.listing.ToString())
 			{
-				var listingSlides = (await GetListingSlidesAsync(user)).ToList();
-
-				return listingSlides;
+				return await GetListingSlidesAsync(user);
 			}
 
 			// if the user preselected any other type, get them directly from DB (this was the old functionality)
