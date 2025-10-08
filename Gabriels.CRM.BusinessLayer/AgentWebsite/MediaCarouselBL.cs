@@ -1,11 +1,14 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account.AdminTool;
 using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -26,24 +29,38 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			_adminToolBL = adminToolBL;
 			_websiteManagementDAL = websiteManagementDAL;
 		}
-
+		
 		public async Task<IEnumerable<Slide>> GetSlidesAsync(ApplicationUser user, string type = null, string adminApiUrl = null)
 		{
 			var result = await _mediaCarouselDAL.GetSlidesAsync(user.IdAppUser, type, !user.IsBroker);
 			var slides = Mapper.Map<IEnumerable<Slide>>(result).ToList();
 			if (type != null)
 			{
-				return Mapper.Map<IEnumerable<Slide>>(result);
+				return slides;
 			}
 
+			var initSlides = await InitializeListingNeighborhoodSlides(user, adminApiUrl, slides);
+
+			return initSlides
+				? Mapper.Map<IEnumerable<Slide>>(await _mediaCarouselDAL.GetSlidesAsync(user.IdAppUser, type, !user.IsBroker))
+				: Mapper.Map<IEnumerable<Slide>>(result);
+		}
+
+		private async Task<bool> InitializeListingNeighborhoodSlides(ApplicationUser user, string adminApiUrl, List<Slide> slides)
+		{
 			var initSlides = false;
-			if (slides.All(i => i.Type != SlideType.listing.ToString()))
+
+			// check DB slides for listings
+			if (slides.ContainsNotSlideType(SlideType.listing))
 			{
+				// if it's true, there are no listing slides in the DB, so it needs to be initialized
 				initSlides = await InitListingSlidesAsync(user.IdAppUser, !user.IsBroker);
 			}
 
-			if (adminApiUrl != null && slides.All(i => i.Type != SlideType.neighborhood.ToString()))
+			// check DB slides for neighborhoods
+			if (adminApiUrl != null && !slides.ContainsNotSlideType(SlideType.neighborhood))
 			{
+				// if it's true, there are no neighborhood slides in the DB, so it needs to be initialized - only if the website wasn't published yet
 				var pDate = await _websiteManagementDAL.GetLastPublishDate(user.IdAppUser);
 				if (pDate == null)
 				{
@@ -51,9 +68,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				}
 			}
 
-			return initSlides
-				? Mapper.Map<IEnumerable<Slide>>(await _mediaCarouselDAL.GetSlidesAsync(user.IdAppUser, type, !user.IsBroker))
-				: Mapper.Map<IEnumerable<Slide>>(result);
+			return initSlides;
 		}
 
 		public async Task<bool> SlidesActivationAsync(int idAppUser, int? id, bool? all, bool listings, bool neighborhoods, bool custom, bool activate, bool isAgent = true)

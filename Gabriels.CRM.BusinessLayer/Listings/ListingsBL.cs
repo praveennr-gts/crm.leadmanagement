@@ -703,6 +703,20 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				user.WebsiteAccountHierarchy, _configurationBL.GetIdClientsForListings(),
 				ListingsQueryType.UseIdClient, idMLS, elasticSearchType, 0, 0))?.Item2 > 0;
 		}
+
+		public async Task<IEnumerable<ListingES>> GetExclusiveListingsFeedAsync()
+		{
+			var (exclusiveListings, _) = await GetFilteredListingsAsync(
+				new Dictionary<string, object>
+				{
+					{ "maxrecords", 1000 }
+				},
+				ListingFilterType.AgentListings);
+
+			var result = exclusiveListings.ToList();
+
+			return result.Any() ? result : (IEnumerable<ListingES>)new List<ListingES>();
+		}
 	}
 }
 
