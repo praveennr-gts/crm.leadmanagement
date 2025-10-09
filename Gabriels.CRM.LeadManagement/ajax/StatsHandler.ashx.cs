@@ -291,7 +291,7 @@ namespace LeadManagement.ajax
 								resultGroupedOnRegionLevels.Zipcode,
 								resultGroupedOnRegionLevels.Address,
 								resultGroupedOnRegionLevels.ListingID,
-								Agents = agents
+								Agents = agents?.Item2 > 0 ? agents.Item1.Select(a => new { Id = a.IdAgent, Name = a.Agent1Name }) : null
 							}
 						};
 					}
