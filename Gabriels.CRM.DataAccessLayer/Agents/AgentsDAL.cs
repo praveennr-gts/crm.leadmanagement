@@ -4,7 +4,6 @@ using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Agents.Search;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Agent;
-using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Agent.Elements;
 using Gabriels.CRM.DataAccessLayerContracts.Agents;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
@@ -123,8 +122,8 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 
 			if (_isBWS)
 			{
-				//var mlsOffices = null; // await _mlsDAL.GetMLSOfficesAsync(_bwsClients[0]);
-				queryContainer = queryContainer && _agentSearchFilterProvider.GetMlsOfficeFilterQuery(null);
+				var mlsOffices = await _mlsDAL.GetMLSOfficesAsync(_bwsClients[0]);
+				queryContainer = queryContainer && _agentSearchFilterProvider.GetMlsOfficeFilterQuery(mlsOffices);
 			}
 
 			var searchDescriptor = new SearchDescriptor<AgentESInfo>().Query(query => queryContainer);
@@ -147,9 +146,9 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 			return agents;
 		}
 
-		private async Task<(IEnumerable<AgentESInfo> Agents, int Total)> GetAgentsAsync(SearchDescriptor<AgentESInfo> searchDescriptor, int recordsFrom = 0, int size = 1)
+		private async Task<(IEnumerable<AgentESInfo> Agents, int Total)> GetAgentsAsync(SearchDescriptor<AgentESInfo> searchDescriptor, int recordsFrom = 0, int size = 500)
 		{
-			var alias = "agents-global-mls-v1"; // ElasticSearchConfigurationProvider.GetAlias(ElasticSearchType.Agents);
+			var alias = ElasticSearchConfigurationProvider.GetAlias(ElasticSearchType.Agents);
 			searchDescriptor.From(recordsFrom).Size(size).TrackTotalHits();
 
 			if (alias.Contains(","))
@@ -166,9 +165,6 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 
 			var elasticClient = _elasticSearchClientProvider.GetClient(ElasticSearchType.Agents);
 
-			//TODO: do we need this? what's the purpose of this line?
-			//var json = elasticClient.RequestResponseSerializer.SerializeToString(searchDescriptor);
-
 			try
 			{
 				var result = await elasticClient.SearchAsync<AgentESInfo>(searchDescriptor);
@@ -180,35 +176,11 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 
 				ExceptionLogger.LogInfo(new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}"));
 
-				//var agentsWithIds = result.Hits.Select(l =>
-				//{
-				//	l.Source.Id = l.Id;
-				//	return l.Source;
-				//});
-
-				var agentsWithIds = result.Hits.Select(hit =>
+				var agentsWithIds = result.Hits.Select(l =>
 				{
-					var hitSourceDictionary = hit.Source as IDictionary<string, object>;
-					
-					var agent = new AgentESInfo
-					{
-						Id = hit.Id
-					};
-
-					if (hitSourceDictionary != null && 
-					    hitSourceDictionary.TryGetValue("meta", out var hitSourceMeta) &&
-					    hitSourceMeta is IDictionary<string, object> hitSourceMetaDictionary &&
-					    hitSourceMetaDictionary.TryGetValue("name", out var MetaName) && 
-					    MetaName != null)
-					{
-						agent.Meta = new AgentMeta
-						{
-							Name = MetaName.ToString()
-						};
-					}
-
-					return agent;
-				}).ToList();
+					l.Source.Id = l.Id;
+					return l.Source;
+				});
 
 				var totalValue = (int)(result.HitsMetadata?.Total?.Value ?? 0);
 

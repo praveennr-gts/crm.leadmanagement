@@ -23,7 +23,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 
 		public ElasticClient GetClient(ElasticSearchType type = ElasticSearchType.Contacts)
 		{
-			var alias = type == ElasticSearchType.Agents ? "agents-global-mls-v1" : _elasticSearchConfigurationProvider.GetAlias(type);
+			var alias = _elasticSearchConfigurationProvider.GetAlias(type);
 			var uri = new Uri(_elasticSearchConfigurationProvider.GetUri(type));
 
 			var connectionSettings = new ConnectionSettings(
@@ -39,8 +39,6 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 					))
 				.DefaultIndex(alias.Contains(",") ? alias.Split(',').Select(i => i.Trim()).ToArray().First() : alias)
 				.DisableDirectStreaming();
-				// TODO: Modify the following line for ES timeout.
-				//.RequestTimeout(TimeSpan.FromSeconds(30));
 
 			return new ElasticClient(connectionSettings);
 		}

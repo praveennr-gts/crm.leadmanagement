@@ -11,7 +11,10 @@ namespace Gabriels.CRM.BusinessLayer.Agents.Mappers
 	{
 		public AgentESInfoToAgentESMapperProfile()
 		{
-			CreateMap<AgentESInfo, AgentES>();
+			CreateMap<AgentESInfo, AgentES>()
+				.ForMember(dst => dst.IdAgent, map => map.MapFrom(src => src.Id))
+				.ForMember(dst => dst.Agent1Name, map => map.MapFrom(src => src.Meta.Name))
+				.ForMember(dst => dst.Agent1NameLast, map => map.MapFrom(src => src.Meta.LastName));
 		}
 	}
 }
