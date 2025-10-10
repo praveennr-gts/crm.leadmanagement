@@ -893,7 +893,7 @@ BEGIN
 						)
 					SET @AgentWebsiteInquiry = 'Y'
 					
-			IF @IdAccountGroup = 876
+			IF @IdAccountGroup = 876 AND @RecordType <> 2
 			BEGIN
 				DECLARE @TurtleEmailAddress VARCHAR(200) = NULL
 
