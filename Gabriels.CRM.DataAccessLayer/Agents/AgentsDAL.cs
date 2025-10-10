@@ -123,6 +123,10 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 			if (_isBWS)
 			{
 				var mlsOffices = await _mlsDAL.GetMLSOfficesAsync(_bwsClients[0]);
+				if (string.IsNullOrEmpty(mlsOffices))
+				{
+					return (Enumerable.Empty<AgentESInfo>(), 0);
+				}
 				queryContainer = queryContainer && _agentSearchFilterProvider.GetMlsOfficeFilterQuery(mlsOffices);
 			}
 
