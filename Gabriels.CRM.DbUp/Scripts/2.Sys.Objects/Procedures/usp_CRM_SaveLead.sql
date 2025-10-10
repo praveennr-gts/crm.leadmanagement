@@ -892,19 +892,46 @@ BEGIN
 								END
 						)
 					SET @AgentWebsiteInquiry = 'Y'
-
-			IF @IdAccountGroup = 585
+					
+			IF @IdAccountGroup = 876
 			BEGIN
-				DECLARE @AddressState VARCHAR(20)
+				DECLARE @TurtleEmailAddress VARCHAR(200) = NULL
 
-				SELECT @AddressState = AddrStateAbbr
-				FROM [ext].[vw_IndBrokers_Endeca_ListingsByIdWebsite] A
-				INNER JOIN [ext].[vw_IndBrokers_Endeca_Listings] B ON A.IdListing = B.IdListing
-				WHERE a.idlisting = @IdRecord
+				IF @IdleadType = 10
+				BEGIN
+					SET @TurtleEmailAddress = 'susana@turtlebackmountainresort.com'
+				END
 
-				IF @AddressState = 'GB'
-					SET @ContactIdAgent = 'ina-agent'
+				IF @IdleadType = 40
+				BEGIN
+					SET @TurtleEmailAddress = 'johnwright@turtlebackmountaingolfresort.com'
+				END
+
+				IF @IdleadType = 4608
+				BEGIN
+					SET @TurtleEmailAddress = 'eli.e@turtlebackmountaingolfresort.com'
+				END
+
+				SELECT @ContactIdAgent = IdAgent
+				FROM vw_AppUser_AppUserContexts
+				WHERE IdAccountGroup = 876 
+					AND Email = @TurtleEmailAddress
+					AND Active = 'Y'
+					AND RecordType = 2
 			END
+
+			--IF @IdAccountGroup = 585
+			--BEGIN
+			--	DECLARE @AddressState VARCHAR(20)
+
+			--	SELECT @AddressState = AddrStateAbbr
+			--	FROM [ext].[vw_IndBrokers_Endeca_ListingsByIdWebsite] A
+			--	INNER JOIN [ext].[vw_IndBrokers_Endeca_Listings] B ON A.IdListing = B.IdListing
+			--	WHERE a.idlisting = @IdRecord
+
+			--	IF @AddressState = 'GB'
+			--		SET @ContactIdAgent = 'ina-agent'
+			--END
 
 			--------------------------------------------    
 			-- Check Lead Exists    
@@ -2142,39 +2169,39 @@ BEGIN
 				--	END
 				--END
 
-				IF @IdAccountgroup = 585
-					AND @AddressState = 'GB'
-				BEGIN
-					SET @EnableRouting = 'N'
+				--IF @IdAccountgroup = 585
+				--	AND @AddressState = 'GB'
+				--BEGIN
+				--	SET @EnableRouting = 'N'
 
-					INSERT INTO ContactSecondaryOwners (
-						IdContact
-						,IdAppUser
-						,IdAccountGroup
-						,IdAccount
-						,IdAgent
-						,AssignmentType
-						,AccountHierarchy
-						,DateAssigned
-						)
-					SELECT @IdContact
-						,22157
-						,@IdAccountGroup
-						,586
-						,NULL
-						,'city-realty'
-						,'585/585/1/586'
-						,GETDATE()
+				--	INSERT INTO ContactSecondaryOwners (
+				--		IdContact
+				--		,IdAppUser
+				--		,IdAccountGroup
+				--		,IdAccount
+				--		,IdAgent
+				--		,AssignmentType
+				--		,AccountHierarchy
+				--		,DateAssigned
+				--		)
+				--	SELECT @IdContact
+				--		,22157
+				--		,@IdAccountGroup
+				--		,586
+				--		,NULL
+				--		,'city-realty'
+				--		,'585/585/1/586'
+				--		,GETDATE()
 
-					INSERT INTO dbo.ContactTag (
-						IdContact
-						,IdTag
-						,Active
-						)
-					SELECT @IdContact
-						,87367
-						,1
-				END
+				--	INSERT INTO dbo.ContactTag (
+				--		IdContact
+				--		,IdTag
+				--		,Active
+				--		)
+				--	SELECT @IdContact
+				--		,87367
+				--		,1
+				--END
 
 				IF @EnableRouting = 'Y'
 				BEGIN
