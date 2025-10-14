@@ -25,7 +25,7 @@ namespace Gabriels.CRM.BusinessLayer.Common
 			return slides;
 		}
 
-		private static int GetLastDigitsAsInt(string input)
+		public static int GetLastDigitsAsInt(string input)
 		{
 			if (string.IsNullOrWhiteSpace(input))
 			{

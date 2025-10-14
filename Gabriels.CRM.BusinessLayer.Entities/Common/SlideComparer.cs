@@ -160,16 +160,45 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Common
 		/// <summary>
 		/// 
 		/// </summary>
+		/// <param name="slides"></param>
+		/// <param name="idListing"></param>
+		/// <returns></returns>
+		public static bool ContainsIdListing(this List<Slide> slides, int idListing)
+		{
+			return slides.Any(i => i.IdSlide == idListing);
+		}
+
+		/// <summary>
+		/// 
+		/// </summary>
+		/// <param name="slides"></param>
+		/// <param name="idSlide"></param>
+		/// <returns></returns>
+		public static bool ContainsIdSlide(this List<Slide> slides, int idSlide)
+		{
+			return slides.Any(i => i.IdSlide == idSlide);
+		}
+
+		/// <summary>
+		/// 
+		/// </summary>
+		/// <param name="slides"></param>
+		/// <param name="idSlide"></param>
+		/// <returns></returns>
+		public static Slide GetSlideByIdSlide(this List<Slide> slides, int idSlide) 
+			=> slides.FirstOrDefault(i => i.IdSlide == idSlide);
+
+		/// <summary>
+		/// 
+		/// </summary>
 		/// <remarks>
 		/// !(Any(i.Type == slideType)) = All(i.Type != slideType)
 		/// </remarks>
 		/// <param name="slides"></param>
 		/// <param name="slideType"></param>
 		/// <returns></returns>
-		public static bool ContainsNotSlideType(this List<Slide> slides, SlideType slideType)
-		{
-			return !(slides.All(i => i.Type != slideType.ToString()));
-		}
+		public static bool ContainsNotSlideType(this List<Slide> slides, SlideType slideType) 
+			=> slides.All(i => i.Type != slideType.ToString());
 
 		/// <summary>
 		/// 
@@ -180,10 +209,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Common
 		/// <param name="slides"></param>
 		/// <param name="slideType"></param>
 		/// <returns></returns>
-		public static bool ContainsSlideType(this List<Slide> slides, SlideType slideType)
-		{
-			return slides.Any(i => i.Type == slideType.ToString());
-		}
-
+		public static bool ContainsSlideType(this List<Slide> slides, SlideType slideType) 
+			=> slides.Any(i => i.Type == slideType.ToString());
 	}
 }
