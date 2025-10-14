@@ -362,11 +362,12 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return await _mediaCarouselDAL.DeleteSlideAsync(idAppUser, id, isAgent) > 0;
 		}
 
-		public async Task<IEnumerable<Slide>> GetListingSlideSettingsAsync(int idAppUser,
-			string idListing, bool isAgent = true)
+		public async Task<IEnumerable<Slide>> GetListingSlideSettingsAsync(int idAppUser, string idListing,
+			bool isAgent = true)
 		{
-			var result = await _mediaCarouselDAL.GetListingSlideSettingsAsync(idAppUser, idListing, isAgent);
-			return Mapper.Map<List<Slide>>(result);
+			var slideInfos = await _mediaCarouselDAL.GetListingSlideSettingsAsync(idAppUser, idListing, isAgent);
+			var result = Mapper.Map<List<Slide>>(slideInfos);
+			return result;
 		}
 
 		public async Task<int> SetSlideSettingsAsync(int idAppUser, Slide slide, bool isAgent = true)
@@ -389,12 +390,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		private async Task<IEnumerable<SlideInfo>> GetDbSlidesAsync(int idAppUser, string type, bool isAgent)
 			=> await _mediaCarouselDAL.GetSlidesAsync(idAppUser, type, isAgent);
 
-		private async Task<IEnumerable<Slide>> GetDbSlidesWithMappingAsync(ApplicationUser user, string type)
-			=> await GetDbSlidesWithMappingAsync(user.IdAppUser, type, !user.IsBroker);
-
 		private async Task<IEnumerable<Slide>> GetDbSlidesWithMappingAsync(int idAppUser, string type, bool isAgent)
-			=> await GetDbSlidesAsync(idAppUser, type, isAgent) is var slides &&
-			   slides.Any()
+			=> await GetDbSlidesAsync(idAppUser, type, isAgent) is var slides && slides.Any()
 				? Mapper.Map<IEnumerable<Slide>>(slides)
 				: Enumerable.Empty<Slide>();
 
