@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 
-namespace Gabriels.CRM.BusinessLayer.Common
+namespace Gabriels.CRM.BusinessLayer.Entities.Common
 {
 	public static class SlideHelper
 	{
