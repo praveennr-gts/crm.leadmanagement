@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.BusinessLayer.Contacts;
+﻿using Gabriels.CRM.BusinessLayer.Agents;
+using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Dashboard;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.EnterListings;
@@ -8,10 +9,10 @@ using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.MassEmail;
 using Gabriels.CRM.BusinessLayer.Tags.Getters;
 using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.ModuleContainer;
 using LeadManagement.Utilities;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -55,6 +56,7 @@ namespace LeadManagement.ajax
 		public IDashboardBL DashboardBL { get; set; }
 		public IListingsBL ListingsBL { get; set; }
 		public IEnterListingsBL EnterListingsBL { get; set; }
+		public IAgentsBL AgentsBL { get; set; }
 
 		/// <inheritdoc />
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -76,8 +78,10 @@ namespace LeadManagement.ajax
 						Status = true,
 						Data = new
 						{
-							leadMessage = latestLeadMessage.Skip((recordCount / 10 - 1) * 10).Take(10),
-							eof = (latestLeadMessage.Length - recordCount) <= 0
+							leadMessage = latestLeadMessage
+								.Skip((recordCount / 10 - 1) * 10)
+								.Take(10),
+							eof = latestLeadMessage.Length - recordCount <= 0
 						},
 						Message = string.Empty
 					};
@@ -98,8 +102,10 @@ namespace LeadManagement.ajax
 						Data = new
 						{
 							leadCount = latestLeadCount.Select(item => new KeyValuePair<string, long?>(
-								timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(
-									item.ReportDate, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "yyyy-MM-dd"),
+								timezoneBL.ConvertDateTimeToString(
+									timezoneBL.ConvertToLocalDateTime(item.ReportDate,
+										AuthenticationManager.CurrentUser.UTCOffsetMinutes),
+									"yyyy-MM-dd"),
 								item.ReportCount
 							)).ToArray()
 						}
@@ -108,8 +114,9 @@ namespace LeadManagement.ajax
 
 				case GetAllActivityType:
 				{
-					var actTypes = await ContactsBL.GetActivityTypesAsync(false, false,
-						ActionParameters.GetString("IdTeam"));
+					var actTypes = await ContactsBL.GetActivityTypesAsync(
+						false, false, ActionParameters.GetString("IdTeam"));
+
 					var statsActivityTypes = actTypes?.Where(a => a.EnableStats)
 						.Select(a => new KeyValuePair<string, int>(a.Description, a.Type)).ToList();
 
@@ -138,17 +145,16 @@ namespace LeadManagement.ajax
 				case AeConfiguration:
 				{
 					var aeConfig = AEProjectController.GetAEProjectConfig();
-					var result = aeConfig.GroupBy(p => p.GroupName, p => new { Key = p.Name, Value = p.IdaeProject },
-						(key, g) => new
-						{
-							group = key,
-							type = g.ToList()
-						}
+					var result = aeConfig.GroupBy(
+						p => p.GroupName,
+						p => new { Key = p.Name, Value = p.IdaeProject },
+						(key, g) => new { group = key, type = g.ToList() }
 					);
 
 					return new ProcessActionResult
 					{
-						Status = true, Data = new { config = result }
+						Status = true,
+						Data = new { config = result }
 					};
 				}
 
@@ -180,24 +186,32 @@ namespace LeadManagement.ajax
 				{
 					//TODO: should we modify here as well to load the data by team - that requires changes from Brian's side
 					var contactStatusCount = await LeadStatsBL.GetContactStatusCountAsync();
-
 					var result = contactStatusCount.Select(
 						item => new KeyValuePair<string, long?>(item.Name, item.CNT)).ToArray();
 
 					return new ProcessActionResult
 					{
-						Status = true, Data = new { contactStatusCount = result }
+						Status = true, 
+						Data = new { contactStatusCount = result }
 					};
 				}
 
 				case GetTagCount:
 				{
 					var tags = await AppUserTagsGetter.GetAsync();
-					var result = tags.Select(t => new { name = t.Name, count = t.NumberOfContacts });
+					var result = tags.Select(t => new
+					{
+						name = t.Name,
+						count = t.NumberOfContacts
+					});
 
 					return new ProcessActionResult
 					{
-						Status = true, Data = new { tagSummaryCount = result.Take(12).ToArray() }
+						Status = true,
+						Data = new
+						{
+							tagSummaryCount = result.Take(12).ToArray()
+						}
 					};
 				}
 
@@ -212,11 +226,14 @@ namespace LeadManagement.ajax
 
 					return new ProcessActionResult
 					{
-						Status = true, Data = new
+						Status = true,
+						Data = new
 						{
 							activityType = activityTypes.Select(item => new
 							{
-								Key = item.Description, Value = item.Type, Category = item.CategoryName
+								Key = item.Description, 
+								Value = item.Type, 
+								Category = item.CategoryName
 							})
 						}
 					};
@@ -241,115 +258,107 @@ namespace LeadManagement.ajax
 				case GetFullLocationSuggestGrouped:
 				{
 					var keyword = ActionParameters.GetString("keyword");
+					var listingStatus = ActionParameters.GetString("listingStatus");
 
-					var results = await DxServiceProxyBL.GetLocationSuggestResultAsync(keyword,
+					var results = await DxServiceProxyBL.GetLocationSuggestResultAsync(
+						keyword,
 						ActionParameters.GetBoolOrNull("suggestWithCount") ?? false,
 						ActionParameters.GetString("levels"),
 						ActionParameters.GetBoolOrNull("useClientIdWebsite") ?? false,
 						ActionParameters.GetString("parentId"),
 						true);
 
-					var lqs = new List<ListingQuickSearch>();
-					if (!string.IsNullOrEmpty(ActionParameters.GetStringOrNull("listingStatus")))
+					var listings = string.IsNullOrWhiteSpace(listingStatus)
+						? (await ListingsBL.GetFilteredListingsAsync(GetFilterKeywordSearchByStreetOrId(keyword))).Item1.ToList()
+						: new List<ListingES>(await EnterListingsBL.GetEnterListingsQuickSearchAsync(keyword, listingStatus));
+					var lqs = GetListingQuickSearchFromDxServiceProxy(listings);
+					var resultGroupedOnRegionLevels = DxServiceProxyBL.GetLocationSuggestResultGroupedOnRegionLevels(results, lqs, keyword);
+
+					var includeAgent = ActionParameters.GetBoolOrNull("includeAgent") ?? false;
+					if (includeAgent && !string.IsNullOrEmpty(keyword))
 					{
-						var listings = (await EnterListingsBL.GetEnterListingsQuickSearchAsync(keyword,
-							ActionParameters.GetString("listingStatus"))).ToList();
+						var agents = await AgentsBL.GetRecordsByKeywordsAsync(AuthenticationManager.CurrentUser.CurrentContext.AccountHierarchy, keyword);
 
-						if (listings.Any())
+						return new ProcessActionResult
 						{
-							lqs = DxServiceProxyBL.GetListingQuickSearchResultFromListings(listings).ToList();
-						}
+							Status = true, Data = new
+							{
+								resultGroupedOnRegionLevels.Neighborhoods,
+								resultGroupedOnRegionLevels.Cities,
+								resultGroupedOnRegionLevels.States,
+								resultGroupedOnRegionLevels.Counties,
+								resultGroupedOnRegionLevels.Regions,
+								resultGroupedOnRegionLevels.Zipcode,
+								resultGroupedOnRegionLevels.Address,
+								resultGroupedOnRegionLevels.ListingID,
+								Agents = agents?.Item2 > 0 ? agents.Item1.Select(a => new { Id = a.IdAgent, Name = a.Agent1Name }) : null
+							}
+						};
 					}
-					else
-					{
-						var filters = new Dictionary<string, object> { { "searchbystreetorid", keyword } };
-						var (filteredListings, _) = await ListingsBL.GetFilteredListingsAsync(filters);
-						var listings = filteredListings.ToList();
-
-						if (listings.Any())
-						{
-							lqs = DxServiceProxyBL.GetListingQuickSearchResultFromListings(listings).ToList();
-						}
-					}
-
-					var resultGroupedOnRegionLevels = DxServiceProxyBL.GetLocationSuggestResultGroupedOnRegionLevels(
-						results, lqs, keyword);
 
 					return new ProcessActionResult
 					{
-						Status = true,
-						Data = resultGroupedOnRegionLevels
+						Status = true, Data = resultGroupedOnRegionLevels
 					};
 				}
 
 				case GetRegionsByNameWithCount:
 				{
 					var keyword = ActionParameters.GetString("keyword");
+					var listingStatus = ActionParameters.GetString("listingStatus");
 
-					var results = await DxServiceProxyBL.GetLocationSuggestResultAsync(keyword,
+					var results = await DxServiceProxyBL.GetLocationSuggestResultAsync(
+						keyword,
 						true,
 						ActionParameters.GetString("levels"),
 						ActionParameters.GetBoolOrNull("useClientIdWebsite") ?? false,
 						ActionParameters.GetString("parentId"),
 						true);
 
-					var lqs = new List<ListingQuickSearch>();
-					if (!string.IsNullOrEmpty(ActionParameters.GetStringOrNull("listingStatus")))
-					{
-						var listings = (await EnterListingsBL.GetEnterListingsQuickSearchAsync(keyword,
-							ActionParameters.GetString("listingStatus"))).ToList();
-
-						if (listings.Any())
-						{
-							lqs = DxServiceProxyBL.GetListingQuickSearchResultFromListings(listings).ToList();
-						}
-					}
-					else
-					{
-						var filters = new Dictionary<string, object> { { "searchbyaddressorid", keyword } };
-						var (filteredListings, _) = await ListingsBL.GetFilteredListingsAsync(filters);
-						var listings = filteredListings.ToList();
-
-						if (listings.Any())
-						{
-							lqs = DxServiceProxyBL.GetListingQuickSearchResultFromListings(listings).ToList();
-						}
-					}
-
-					var resultGroupedOnRegionLevels = DxServiceProxyBL.GetLocationSuggestResultGroupedOnRegionLevels(
-						results, lqs, keyword);
+					var listings = string.IsNullOrWhiteSpace(listingStatus)
+						? (await ListingsBL.GetFilteredListingsAsync(GetFilterKeywordSearchByStreetOrId(keyword))).Item1.ToList()
+						: new List<ListingES>(await EnterListingsBL.GetEnterListingsQuickSearchAsync(keyword, listingStatus));
+					var lqs = GetListingQuickSearchFromDxServiceProxy(listings);
+					var resultGroupedOnRegionLevels = DxServiceProxyBL.GetLocationSuggestResultGroupedOnRegionLevels(results, lqs, keyword);
 
 					return new ProcessActionResult
 					{
-						Status = true,
-						Data = resultGroupedOnRegionLevels
+						Status = true, Data = resultGroupedOnRegionLevels
 					};
 				}
 
 				case GetLaunchAllStatus:
 				{
 					var customerAllStatus = await LeadStatsBL.GetCustomerAllStatusAsync();
+					var lauchAllStatus = customerAllStatus.Select(
+							item => new KeyValuePair<string, int>(
+								item.Name,
+								item.IdLaunchStatus))
+						.ToArray();
 
 					return new ProcessActionResult
 					{
 						Status = true,
 						Data = new
 						{
-							lauchAllStatus = customerAllStatus.Select(
-								item => new KeyValuePair<string, int>(item.Name, item.IdLaunchStatus)).ToArray()
+							lauchAllStatus
 						}
 					};
 				}
 
 				case GetLaunchStatusById:
 				{
-					var customerStatus = await CustomerStatusBL.GetCustomerStatusByIdAsync(
-						ActionParameters.GetInt("IdLead"));
+					var customerStatus = (await CustomerStatusBL.GetCustomerStatusByIdAsync(
+							ActionParameters.GetInt("IdLead")))
+						.ToArray();
 
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new { customerStatus = customerStatus.ToArray() }
+						Data = new
+						{
+							customerStatus
+						}
 					};
 				}
 
@@ -376,7 +385,8 @@ namespace LeadManagement.ajax
 
 					return new ProcessActionResult
 					{
-						Status = true, Data = new { massEmailStats }
+						Status = true, 
+						Data = new { massEmailStats }
 					};
 				}
 
@@ -387,18 +397,21 @@ namespace LeadManagement.ajax
 
 					return new ProcessActionResult
 					{
-						Status = true, Data = new { clickThroughUrlStats }
+						Status = true, 
+						Data = new { clickThroughUrlStats }
 					};
 				}
 
 				case GetMassEmailContactStats:
 				{
+					var validationStatus = !string.IsNullOrWhiteSpace(ActionParameters.GetString("validationStatus"))
+						? ActionParameters.GetIntOrNull("validationStatus")
+						: null;
+
 					var massEmailContactsStats = await MassEmailBL.GetMassEmailContactStatsAsync(
 						idCampaign: ActionParameters.GetInt("idCampaign"),
 						clickThroughUrl: ActionParameters.GetString("clickThroughUrl"),
-						validationStatus: string.IsNullOrEmpty(ActionParameters.GetString("validationStatus"))
-							? null
-							: ActionParameters.GetIntOrNull("validationStatus"),
+						validationStatus: validationStatus,
 						recordsFrom: ActionParameters.GetIntOrNull("recordsFrom") ?? 0,
 						recordsTo: ActionParameters.GetIntOrNull("recordsTo") ?? 100,
 						orderBy: ActionParameters.GetString("orderBy") ?? "name",
@@ -420,12 +433,13 @@ namespace LeadManagement.ajax
 				{
 					var contactTags = await AppUserTagsGetter.GetAsync();
 
+					var predefinedTags = contactTags.Where(c => c.IsPredefined).ToArray();
 					return new ProcessActionResult
 					{
 						Status = true,
 						Data = new
 						{
-							predefinedTags = contactTags.Where(c => c.IsPredefined).ToArray()
+							predefinedTags
 						}
 					};
 				}
@@ -443,7 +457,9 @@ namespace LeadManagement.ajax
 				}
 
 				//default:
-				//    throw new Exception($"Action implementation is missing for {action}.");
+				//{
+				//	throw new Exception($"Action implementation is missing for {action}.");
+				//}
 			}
 
 			if (!HttpContext.Current.Response.IsClientConnected)
@@ -461,5 +477,16 @@ namespace LeadManagement.ajax
 				Message = "Error Processing Stats."
 			};
 		}
+
+		private static Dictionary<string, object> GetFilterKeywordSearchByStreetOrId(string keyword)
+			=> new Dictionary<string, object>
+			{
+				{ "searchbystreetorid", keyword }
+			};
+
+		private List<ListingQuickSearch> GetListingQuickSearchFromDxServiceProxy(List<ListingES> listings)
+			=> listings.Any()
+				? DxServiceProxyBL.GetListingQuickSearchResultFromListings(listings).ToList()
+				: new List<ListingQuickSearch>();
 	}
 }

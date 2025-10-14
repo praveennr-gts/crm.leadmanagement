@@ -19,6 +19,8 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 	public class ElasticSearchContactSyncController : ApiController
 	{
 		private readonly IContactsBL _contactsBL;
+
+		//TODO - Refactor ConfigurationManager.AppSettings usage: This needs to be moved in a Configuration Provider => see CRMListingsSqlConfigurationProvider as an example
 		private readonly int _recordsPerPage = int.Parse(ConfigurationManager.AppSettings["LogsPerPage"]);
 
 		private const string InsertAction = "insert";

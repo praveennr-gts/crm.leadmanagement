@@ -4,6 +4,8 @@ using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Account;
 using Gabriels.CRM.DataAccessLayer.Account.AdminTool;
 using Gabriels.CRM.DataAccessLayer.Agents;
+using Gabriels.CRM.DataAccessLayer.Agents.Metas;
+using Gabriels.CRM.DataAccessLayer.Agents.Search;
 using Gabriels.CRM.DataAccessLayer.AgentWebsite;
 using Gabriels.CRM.DataAccessLayer.Authorization;
 using Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch;
@@ -217,6 +219,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<ListingSortDescriptorProvider>().As<IListingSortDescriptorProvider>();
 			builder.RegisterType<ContactSearchFilterProvider>().As<IContactSearchFilterProvider>();
 			builder.RegisterType<ListingSearchFilterProvider>().As<IListingSearchFilterProvider>();
+			builder.RegisterType<AgentSearchFilterProvider>().As<IAgentSearchFilterProvider>();
 			builder.RegisterType<ContactsFieldSuffixProvider>().As<IContactsFieldSuffixProvider>();
 			builder.RegisterType<ListingsFieldSuffixProvider>().As<IListingsFieldSuffixProvider>();
 			builder.RegisterType<CompanyLeadFlagProvider>().As<ICompanyLeadFlagProvider>();

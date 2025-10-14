@@ -17,6 +17,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			connection.Open();
 			var command = BuildQueryCommand(connection, storedProcedureName, parameters);
 			command.CommandType = CommandType.StoredProcedure;
+			//TODO - Refactor ConfigurationManager.AppSettings usage: This needs to be moved in a Configuration Provider => see CRMListingsSqlConfigurationProvider as example
 			command.CommandTimeout = int.Parse(ConfigurationManager.AppSettings["SqlTimeout"]);
 			var returnReader = command.ExecuteReader(CommandBehavior.CloseConnection);
 			return returnReader;

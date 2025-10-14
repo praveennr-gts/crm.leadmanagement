@@ -1,9 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Autofac.Extras.DynamicProxy;
+﻿using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Agents;
 using Gabriels.CRM.Common.Interceptors.Setup;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Agents
 {
@@ -11,5 +11,7 @@ namespace Gabriels.CRM.BusinessLayer.Agents
 	public interface IAgentsBL
 	{
 		Task<Tuple<IEnumerable<AgentES>, int>> GetRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields = null);
+
+		Task<Tuple<IEnumerable<AgentES>, int>> GetRecordsByKeywordsAsync(string accountHierarchy, string sTerm, string[] fields = null);
 	}
 }
