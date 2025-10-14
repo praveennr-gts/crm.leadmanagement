@@ -31,6 +31,8 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 		{
 			var user = ApplicationUserProvider.GetApplicationUser();
 
+			//TODO - Refactor ConfigurationManager.AppSettings usage: This needs to be moved in a Configuration Provider => see CRMListingsSqlConfigurationProvider as an example
+
 			if (action == SetMlsAsApproved && user.IdAppUser != Convert.ToInt32(ConfigurationManager.AppSettings["MLSco-ordinatorID"]))
 				throw new UnauthorizedAccessException("This user is not permitted to perform this action.");
 

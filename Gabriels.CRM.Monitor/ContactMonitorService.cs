@@ -17,6 +17,8 @@ namespace Gabriels.CRM.Monitor
 	{
 		private static ILog Logger = LogManager.GetLogger("MonitorExceptionLogger");
 
+		//TODO - Refactor ConfigurationManager.AppSettings usage: This needs to be moved in a Configuration Provider => see CRMListingsSqlConfigurationProvider as an example
+
 		private int ActionBlockBoundedCapacity = int.Parse(ConfigurationManager.AppSettings["ActionBlockBoundedCapacity"]);
 		private CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
 
@@ -25,6 +27,8 @@ namespace Gabriels.CRM.Monitor
 		private const string InsertAction = "insert";
 		private const string UpdateAction = "update";
 		private const string DeleteAction = "delete";
+
+		//TODO - Refactor ConfigurationManager.AppSettings usage: This needs to be moved in a Configuration Provider => see CRMListingsSqlConfigurationProvider as an example
 
 		private Timer processPendingContactsTimer = new Timer(int.Parse(ConfigurationManager.AppSettings["ProcessPendingContactsIntervalSeconds"]) * 1000) { AutoReset = true, Enabled = true };
 

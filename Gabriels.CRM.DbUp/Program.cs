@@ -8,6 +8,8 @@ namespace Gabriels.CRM.DbUp
 	{
 		static int Main(string[] args)
 		{
+			//TODO - Refactor ConfigurationManager.AppSettings usage: This needs to be moved in a Configuration Provider => see CRMListingsSqlConfigurationProvider as an example
+
 			var connectionString = ConfigurationManager.ConnectionStrings["CRM"].ConnectionString;
 
 			var variables = new Dictionary<string, string>

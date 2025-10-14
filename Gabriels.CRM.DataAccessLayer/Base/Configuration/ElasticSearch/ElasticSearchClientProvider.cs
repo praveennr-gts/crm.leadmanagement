@@ -37,7 +37,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 						},
 						resolver => resolver.NamingStrategy = new DefaultNamingStrategy()
 					))
-				.DefaultIndex(alias.IndexOf(",") > -1 ? alias.Split(',').Select(i => i.Trim()).ToArray().First() : alias)
+				.DefaultIndex(alias.Contains(",") ? alias.Split(',').Select(i => i.Trim()).ToArray().First() : alias)
 				.DisableDirectStreaming();
 
 			return new ElasticClient(connectionSettings);
