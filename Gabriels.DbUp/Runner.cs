@@ -23,6 +23,8 @@ namespace Gabriels.DbUp
 		public Runner(string connectionString, Dictionary<string, string> variables)
 		{
 			_connectionString = connectionString;
+
+			//TODO - Refactor ConfigurationManager.AppSettings usage: This needs to be moved in a Configuration Provider => see CRMListingsSqlConfigurationProvider as an example
 			_sqlExecutionTimeout = int.Parse(ConfigurationManager.AppSettings["SqlExecutionTimeout"]);
 			_transactionScopeTimeout = int.Parse(ConfigurationManager.AppSettings["TransactionScopeTimeout"]);
 			_variables = variables;

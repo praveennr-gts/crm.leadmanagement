@@ -32,7 +32,9 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		private readonly IDXServiceProviderBL _dxServiceProvider;
 		private readonly IElasticSearchConfigurationProvider _elasticSearchConfigurationProvider;
 		private readonly IConfigurationDAL _configurationDAL;
-        private static readonly int _bwsWebsiteIdStartsFrom = Convert.ToInt32(ConfigurationManager.AppSettings["BWSwebsiteIdStartsFrom"]);
+
+		//TODO - Refactor ConfigurationManager.AppSettings usage: This needs to be moved in a Configuration Provider => see CRMListingsSqlConfigurationProvider as an example
+		private static readonly int _bwsWebsiteIdStartsFrom = Convert.ToInt32(ConfigurationManager.AppSettings["BWSwebsiteIdStartsFrom"]);
         private static readonly int _gtsWebsiteIdBWS = Convert.ToInt32(ConfigurationManager.AppSettings["GtsWebsiteIdBWS"]);
 
         public DXServiceProxyBL(IApplicationUserProvider applicationUserProvider,
