@@ -14,11 +14,14 @@ namespace Gabriels.CRM.LeadManagement.ajax
 	/// </summary>
 	public class MediaCarouselHandler : AjaxHandler, IReadOnlySessionState
 	{
-		private const string GetSlides = "getSlides";
+		private const string GetBrokerSlides = "getBrokerSlides";
+		private const string ActivateBrokerSlides = "activateBrokerSlides";
+		private const string DeactivateBrokerSlides = "deactivateBrokerSlides";
 
+		private const string GetSlides = "getSlides";
 		private const string ActivateSlides = "activateSlides";
 		private const string DeactivateSlides = "deactivateSlides";
-
+		
 		private const string DeleteSlide = "deleteSlide";
 		private const string SetDisplaySlides = "setDisplaySlides";
 		private const string GetDisplaySlides = "getDisplaySlides";
@@ -90,10 +93,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 */
 				case GetSlides:
 				{
-					var type = ActionParameters.Exists("Type") ? ActionParameters.GetString("Type") : null;
+					var type = ActionParameters.GetStringOrNull("Type");
 
-					var slides = (await MediaCarouselBL.GetSlidesAsync(
-						user, type, LeadManagementHelper.AdminAPIUrl)).ToList();
+					var slides = await MediaCarouselBL.GetAgentSlidesAsync(user, type, LeadManagementHelper.AdminAPIUrl);
 					var displayOption = await MediaCarouselBL.GetDisplayOptionAsync(user.IdAppUser, !user.IsBroker);
 					var carousel = new MediaCarousel(slides, displayOption);
 
@@ -101,6 +103,62 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					{
 						Status = true,
 						Data = new { carousel }
+					};
+				}
+
+				case GetBrokerSlides:
+				{
+					var type = ActionParameters.GetStringOrNull("Type");
+
+					var slides = await MediaCarouselBL.GetBrokerSlidesAsync(user.IdAppUser, type);
+					var displayOption = await MediaCarouselBL.GetDisplayOptionAsync(user.IdAppUser, !user.IsBroker);
+					var carousel = new MediaCarousel(slides, displayOption);
+
+					var listingSlides = (await MediaCarouselBL.GetListingSlidesAsync(user.IdAppUser, false)).ToList();
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							listingSlides,
+							carousel
+						}
+					};
+				}
+
+				case ActivateBrokerSlides:
+				{
+					var id = ActionParameters.GetIntOrNull("Id");
+					var listings = ActionParameters.GetBool("Listings");
+					var neighborhoods = ActionParameters.GetBool("Neighborhoods");
+					var custom = ActionParameters.GetBool("Custom");
+
+					var response = await MediaCarouselBL.BrokerSlidesActivationAsync(user.IdAppUser, id, null, listings, neighborhoods, custom, true, !user.IsBroker);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Broker's slides activation was unsuccessful! Please try again or contact support."
+					};
+				}
+
+				case DeactivateBrokerSlides:
+				{
+					var id = ActionParameters.GetIntOrNull("Id");
+					var all = ActionParameters.GetBoolOrNull("All");
+					var listings = ActionParameters.GetBool("Listings");
+					var neighborhoods = ActionParameters.GetBool("Neighborhoods");
+					var custom = ActionParameters.GetBool("Custom");
+
+					var response = await MediaCarouselBL.BrokerSlidesActivationAsync(user.IdAppUser, id, all, listings, neighborhoods, custom, false, !user.IsBroker);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Broker's slides deactivation was unsuccessful! Please try again or contact support."
 					};
 				}
 

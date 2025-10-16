@@ -27,12 +27,14 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		Task<bool> UpdatePocketListingAsync(PocketListing pocketListing);
 
 		Task<bool> DeletePocketListingAsync(int idPocketListing);
+
 		Task<Tuple<List<PocketListing>, int>> GetPocketListingsAsync(int recordsFrom, int recordsTo,
 			string showActive, string searchTerm, string orderBy, bool orderAscending);
 
-		Task<PocketListing> GetPocketListingByIdAsync(int idListing, int idAppUserContext = -1);		
+		Task<PocketListing> GetPocketListingByIdAsync(int idListing, int idAppUserContext = -1);
 
-		Task<int> AddRemoveListingForCrossMarketingAsync(string idListing, bool isSharedGlobally, IEnumerable<IntValue> idAppUsers, string notificationData);
+		Task<int> AddRemoveListingForCrossMarketingAsync(string idListing, bool isSharedGlobally,
+			IEnumerable<IntValue> idAppUsers, string notificationData);
 
 		Task<CrossMarketingListingShareOption> GetListingForCrossMarketingAsync(string idListing);
 
@@ -44,28 +46,34 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<int> UpdateCrossMarketingEBlastDateAsync(string idListing, DateTime? date);
 
-		Task<IEnumerable<ListingDailyQuickLookConfig>> GetListingsDailyQuickLookConfigAsync(IEnumerable<string> idListings);
+		Task<IEnumerable<ListingDailyQuickLookConfig>> GetListingsDailyQuickLookConfigAsync(
+			IEnumerable<string> idListings);
 
 		Task<int> AddRemoveListingForDailyQuickLookAsync(string idListing);
 
 		Task<IEnumerable<string>> GetDailyQuickLookListingsByRegionAsync(string region);
 
-		Task<ListingImpressionsReportData> GetListingImpressionsReportDataAsync(string idListing, int mode, DateTime? startDate, DateTime? endDate);
+		Task<ListingImpressionsReportData> GetListingImpressionsReportDataAsync(string idListing, int mode,
+			DateTime? startDate, DateTime? endDate);
 
 		Task<string> GetRegionalCorporateAddressAsync();
 
-		Task<ListingES> GetListingByIdMLSAsync(string idMLS, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
+		Task<ListingES> GetListingByIdMLSAsync(string idMLS,
+			ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
 
 		Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(Dictionary<string, object> filters,
 			ListingFilterType filterType = ListingFilterType.All,
-			ElasticSearchType elasticSearchType = ElasticSearchType.Listings, string[] fields = null,
-			bool excludeFields = false);
+			ElasticSearchType elasticSearchType = ElasticSearchType.Listings, 
+			string[] fields = null, bool excludeFields = false);
 
-		Task<Tuple<IEnumerable<ListingES>, int>> GetESRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
+		Task<Tuple<IEnumerable<ListingES>, int>> GetESRecordsByIdsAsync(string accountHierarchy, string[] ids,
+			string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
 
-		Task<Tuple<IEnumerable<ListingES>, int>> GetListingsByIdMLSAndZipAsync(string accountHierarchy, string[] channels, string idMLS, string zip, string[] fields = null);
+		Task<Tuple<IEnumerable<ListingES>, int>> GetListingsByIdMLSAndZipAsync(string accountHierarchy,
+			string[] channels, string idMLS, string zip, string[] fields = null);
 
-		Task<Tuple<IEnumerable<ListingES>, int>> GetRecordByIdAgentAsync(string accountHierarchy, string idAgent, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
+		Task<Tuple<IEnumerable<ListingES>, int>> GetRecordByIdAgentAsync(string accountHierarchy, string idAgent,
+			string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
 
 		Task<IEnumerable<ListingAgent>> GetAgentContactInfoAsync(IEnumerable<string> idAgents);
 
@@ -79,10 +87,14 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<IEnumerable<String>> GetListingIdAgentsSharedAsync(string idListing);
 
-		Task<bool> EnhanceListingAsync(string idListing, string ipAddress, IEnumerable<TypeMultimedia> multimedia, string commentsLong);		
-		
+		Task<bool> EnhanceListingAsync(string idListing, string ipAddress, IEnumerable<TypeMultimedia> multimedia,
+			string commentsLong);
+
 		Task<RecordData> GetRecordsByIdsAsync(string idRecord);
 
-        Task<bool> CheckMLSIdExistsInESAsync(string idMLS, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
-    }
+		Task<bool> CheckMLSIdExistsInESAsync(string idMLS,
+			ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
+
+		Task<IEnumerable<ListingES>> GetExclusiveListingsFeedAsync();
+	}
 }
