@@ -41,13 +41,18 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
                     contact => contact.Preference.Landlord
 				})).ToList();
 
-			if (!results.Any() || results.FirstOrDefault()?.Preference?.Landlord?.ListingPreferences.Count == 0)
+			if (!results.Any())
 			{
 				return agentMatchingRentersResult;
 			}
 
 			var contactES = results.FirstOrDefault();
 			var landlordESInfo = contactES?.Preference?.Landlord ?? new LandlordESInfo();
+
+			if(!landlordESInfo.ListingPreferences.Any())
+			{
+                return agentMatchingRentersResult;
+            }
 
 			var newRentersResult = await _agentsWithMatchingRentersGetter.GetAsync(contactES?.Account,
 				contactES?.IdAgent, DateTime.Now.AddHours(-24), landlordESInfo);
