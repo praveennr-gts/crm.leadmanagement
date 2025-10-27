@@ -37,10 +37,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 					contact => contact.IdAccountGroup,
 					contact => contact.IdAccount,
 					contact => contact.IdAgent,
-					contact => contact.Preference.Landlord
+                    contact => contact.Account,
+                    contact => contact.Preference.Landlord
 				})).ToList();
 
-			if (!results.Any())
+			if (!results.Any() || results.FirstOrDefault()?.Preference?.Landlord?.ListingPreferences.Count == 0)
 			{
 				return agentMatchingRentersResult;
 			}
@@ -53,12 +54,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			var allRentersResult = await _agentsWithMatchingRentersGetter.GetAsync(contactES?.Account,
 				contactES?.IdAgent, null, landlordESInfo);
-			var ids = allRentersResult.Keys.ToList().Select(a => a.Split('/').Last()).ToList();
+			var ids = allRentersResult.Keys.ToList();
 			var agentInfos = (await _accountDAL.GetApplicationUsersByIdAgentsAsync(ids)).ToList();
 
 			foreach (var kvp in allRentersResult)
 			{
-				var idAgent = kvp.Key.Split('/').Last();
+				var idAgent = kvp.Key;
 				var agent = agentInfos.FirstOrDefault(rec => rec.IdAgent == idAgent);
 				if (agent == null)
 				{

@@ -49,7 +49,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 				.Source(s => s.Includes(i => i.Fields(f => f.IdAgent)))
 				.Query(query => queryContainer)
 				.Aggregations(aggregation => aggregation.Terms(nameof(queryContainer),
-					selector => selector.Field(field => field.Account.Suffix(_contactsFieldSuffixProvider.Keyword))
+					selector => selector.Field(field => field.IdAgent.Suffix(_contactsFieldSuffixProvider.Keyword))
 						.Size(int.MaxValue)));
 
 			var elasticClient = _elasticSearchClientProvider.GetClient();
