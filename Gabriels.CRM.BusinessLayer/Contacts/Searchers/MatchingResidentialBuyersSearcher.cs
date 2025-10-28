@@ -106,8 +106,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			var contactES = results.FirstOrDefault();
 			var sellerESInfo = contactES?.Preference?.Seller ?? new SellerESInfo();
-
-			var idAppUserContext = _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext;
+            if (!sellerESInfo.ListingPreferences.Any())
+            {
+                return new List<Contact>();
+            }
+            var idAppUserContext = _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext;
 
 			var matchingBuyersIdsWithRank = new List<ContactPreferenceInfo>();
 			foreach (var listingPreference in sellerESInfo.ListingPreferences)
