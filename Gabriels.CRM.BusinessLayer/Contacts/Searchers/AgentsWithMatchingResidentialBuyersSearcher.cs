@@ -66,8 +66,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			var contactES = results.FirstOrDefault();
 			var sellerESInfo = contactES?.Preference?.Seller ?? new SellerESInfo();
-
-			var matchingBuyersIds = new List<int>();
+            if (!sellerESInfo.ListingPreferences.Any())
+            {
+                return new List<AgentMatchingResidentialBuyers>();
+            }
+            var matchingBuyersIds = new List<int>();
 			foreach (var listingPreference in sellerESInfo.ListingPreferences)
 			{
 				var currentMatchingBuyersIds = (await _matchingResidentialBuyerIdsGetter
@@ -94,7 +97,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			foreach (var kvp in allLeadsResult)
 			{
-				var idAgent = kvp.Key.Split('/').Last();
+				var idAgent = kvp.Key;
 				var agent = agentInfos.FirstOrDefault(
 					rec => string.Equals(rec.IdAgent, idAgent, StringComparison.CurrentCultureIgnoreCase));
 				if (agent == null)

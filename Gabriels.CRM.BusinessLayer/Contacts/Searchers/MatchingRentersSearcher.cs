@@ -71,7 +71,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			var contactES = results.FirstOrDefault();
 			var landlordESInfo = contactES?.Preference?.Landlord ?? new LandlordESInfo();
-			var user = _applicationUserProvider.GetApplicationUser();
+            if (!landlordESInfo.ListingPreferences.Any())
+            {
+                return new List<Contact>();
+            }
+            var user = _applicationUserProvider.GetApplicationUser();
 
 			return await _matchingRentersByAgentSearcher.GetAsync(user.CurrentContext.AccountHierarchy, user.CurrentContext.IdAgent, landlordESInfo);
 		}
