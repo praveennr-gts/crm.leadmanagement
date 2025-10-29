@@ -36,5 +36,13 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		Task<IEnumerable<Location>> GetVideoLocationsAsync(int idAppUser, bool isAgent = true);
 
 		Task<IEnumerable<Slide>> GetVideosByLocationAsync(int idAppUser, int idRegion, bool isAgent = true);
+
+		Task<bool> GetAutoActivateNewListingSlidesAsync(int idAppUser);
+
+		Task<bool> AutoActivateNewListingSlidesAsync(int idAppUser, bool autoActivate);
+
+		Task<bool> GetHasNewListingsBeenAddedAsync(int idAppUser);
+
+		Task<bool> SetHasNewListingsBeenAddedAsync(int idAppUser, bool status);
 	}
 }

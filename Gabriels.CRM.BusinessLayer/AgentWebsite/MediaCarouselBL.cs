@@ -147,6 +147,48 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 
 		/// <summary>
+		/// Handles the status retrieval for the AutoActivate new listing slides option for Broker's Media Carousel
+		/// </summary>
+		/// <param name="idAppUser"></param>
+		/// <returns></returns>
+		public async Task<bool> GetAutoActivateNewListingSlidesAsync(int idAppUser) 
+			=> await _mediaCarouselDAL.GetAutoActivateNewListingSlidesAsync(idAppUser);
+
+		/// <summary>
+		/// Handles the enable/disable for the AutoActivate new listing slides option for Broker's Media Carousel
+		/// </summary>
+		/// <param name="idAppUser"></param>
+		/// <param name="autoActivate"></param>
+		/// <returns></returns>
+		public async Task<bool> AutoActivateNewListingSlidesAsync(int idAppUser, bool autoActivate)
+		{
+			// save AutoActivate in the DB
+			if (await _mediaCarouselDAL.SetAutoActivateNewListingSlidesAsync(idAppUser, autoActivate) <= 0)
+			{
+				return false;
+			}
+
+			return true;
+		}
+
+		/// <summary>
+		/// Handles the status retrieval for the HasNewListingsBeenAdded field for Broker's Media Carousel
+		/// </summary>
+		/// <param name="idAppUser"></param>
+		/// <returns></returns>
+		public async Task<bool> GetHasNewListingsBeenAddedAsync(int idAppUser)
+			=> await _mediaCarouselDAL.GetHasNewListingsBeenAddedAsync(idAppUser);
+
+		/// <summary>
+		/// Handles the status update for the HasNewListingsBeenAdded field for Broker's Media Carousel
+		/// </summary>
+		/// <param name="idAppUser"></param>
+		/// <param name="status"></param>
+		/// <returns></returns>
+		public async Task<bool> SetHasNewListingsBeenAddedAsync(int idAppUser, bool status)
+			=> await _mediaCarouselDAL.SetHasNewListingsBeenAddedAsync(idAppUser, status) > 0;
+		
+		/// <summary>
 		/// Handles Broker's slides activation adn deactivation actions, with listing slides from ES Feed
 		/// </summary>
 		/// <param name="idAppUser"></param>
