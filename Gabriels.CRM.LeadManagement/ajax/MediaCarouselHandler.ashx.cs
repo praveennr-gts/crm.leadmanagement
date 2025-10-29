@@ -134,7 +134,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var neighborhoods = ActionParameters.GetBool("Neighborhoods");
 					var custom = ActionParameters.GetBool("Custom");
 
-					var response = await MediaCarouselBL.BrokerSlidesActivationAsync(user.IdAppUser, id, null, listings, neighborhoods, custom, true, !user.IsBroker);
+					var response = await MediaCarouselBL.BrokerSlidesActivationAsync(user.IdAppUser, id, null, listings, neighborhoods, custom, true);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -152,7 +152,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var neighborhoods = ActionParameters.GetBool("Neighborhoods");
 					var custom = ActionParameters.GetBool("Custom");
 
-					var response = await MediaCarouselBL.BrokerSlidesActivationAsync(user.IdAppUser, id, all, listings, neighborhoods, custom, false, !user.IsBroker);
+					var response = await MediaCarouselBL.BrokerSlidesActivationAsync(user.IdAppUser, id, all, listings, neighborhoods, custom, false);
 					return new ProcessActionResult
 					{
 						Status = response,

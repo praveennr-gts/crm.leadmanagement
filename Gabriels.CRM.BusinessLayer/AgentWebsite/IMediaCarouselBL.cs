@@ -15,7 +15,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		Task<bool> SlidesActivationAsync(int idAppUser, int? idSlide, bool? allSlides, bool allListingSlides, bool allNeighborhoodSlides, bool allCustomSlides, bool activateSlides, bool isAgent = true);
 		
-		Task<bool> BrokerSlidesActivationAsync(int idAppUser, int? idSlide, bool? allSlides, bool allListingSlides, bool allNeighborhoodSlides, bool allCustomSlides, bool activateSlides, bool isAgent = true);
+		Task<bool> BrokerSlidesActivationAsync(int idAppUser, int? idSlide, bool? allSlides, bool allListingSlides, bool allNeighborhoodSlides, bool allCustomSlides, bool activateSlides);
 
 		Task<bool> ReorderSlidesAsync(ApplicationUser user, int id, int newOrderNo);
 

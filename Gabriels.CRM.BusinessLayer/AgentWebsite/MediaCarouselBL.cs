@@ -159,22 +159,21 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <param name="isAgent"></param>
 		/// <returns></returns>
 		public async Task<bool> BrokerSlidesActivationAsync(int idAppUser, int? idSlide, bool? allSlides,
-			bool allListingSlides, bool allNeighborhoodSlides, bool allCustomSlides, bool activateSlides,
-			bool isAgent = true)
+			bool allListingSlides, bool allNeighborhoodSlides, bool allCustomSlides, bool activateSlides)
 		{
 			if (!activateSlides)
 			{
 				// TODO - in DB: check if the deactivated slide(s) is a listing slide, and if so, delete it also
 				return idSlide.HasValue
-					? await _mediaCarouselDAL.SlidesActivationByIdAsync(idAppUser, false, idSlide.Value, isAgent) > 0
+					? await _mediaCarouselDAL.SlidesActivationByIdAsync(idAppUser, false, idSlide.Value, false) > 0
 					: allSlides.HasValue
-						? await _mediaCarouselDAL.SlidesActivationAllAsync(idAppUser, false, isAgent) > 0
+						? await _mediaCarouselDAL.SlidesActivationAllAsync(idAppUser, false, false) > 0
 						: await _mediaCarouselDAL.SlidesActivationByTabAsync(idAppUser, false,
-							allListingSlides, allNeighborhoodSlides, allCustomSlides, isAgent) > 0;
+							allListingSlides, allNeighborhoodSlides, allCustomSlides, false) > 0;
 			}
 
 			// check if the activated slide is listing in the BE, and if so, we need to save it to the DB before activating it
-			var listingSlides = (await GetListingSlidesAsync(idAppUser, isAgent)).ToList();
+			var listingSlides = (await GetListingSlidesAsync(idAppUser, false)).ToList();
 
 			if (idSlide.HasValue)
 			{
@@ -185,11 +184,11 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 					if (selectedSlide != null &&
 					    selectedSlide.IdSlide == SlideHelper.GetLastDigitsAsInt(selectedSlide.IdListing))
 					{
-						await SaveSlidesAsync(idAppUser, selectedSlide, isAgent);
+						await SaveSlidesAsync(idAppUser, selectedSlide, false);
 					}
 				}
 
-				return await _mediaCarouselDAL.SlidesActivationByIdAsync(idAppUser, true, idSlide.Value, isAgent) > 0;
+				return await _mediaCarouselDAL.SlidesActivationByIdAsync(idAppUser, true, idSlide.Value, false) > 0;
 			}
 
 			if (allSlides.HasValue)
@@ -197,20 +196,20 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				// check if there are any listing slides and save them all
 				if (listingSlides.Any())
 				{
-					await SaveSlidesAsync(idAppUser, listingSlides, isAgent);
+					await SaveSlidesAsync(idAppUser, listingSlides, false);
 				}
 
-				return await _mediaCarouselDAL.SlidesActivationAllAsync(idAppUser, true, isAgent) > 0;
+				return await _mediaCarouselDAL.SlidesActivationAllAsync(idAppUser, true, false) > 0;
 			}
 
 			// check if all listing slides need to be activated, if it's so, check if there are any listing slides in the current feed, and save them all
 			if (allListingSlides && listingSlides.Any())
 			{
-				await SaveSlidesAsync(idAppUser, listingSlides, isAgent);
+				await SaveSlidesAsync(idAppUser, listingSlides, false);
 			}
 
 			return await _mediaCarouselDAL.SlidesActivationByTabAsync(idAppUser, true,
-				allListingSlides, allNeighborhoodSlides, allCustomSlides, isAgent) > 0;
+				allListingSlides, allNeighborhoodSlides, allCustomSlides, false) > 0;
 		}
 
 
