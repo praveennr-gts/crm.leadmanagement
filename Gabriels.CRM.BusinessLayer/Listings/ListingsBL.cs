@@ -557,6 +557,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				{
 					foreach (var i in listingESArr)
 					{
+						i.SeoURL = currentUser.Website.WebsiteUrl + "/id/" + i.IdListing;
 						var l = ad.FirstOrDefault(a => a.IdListing == i.IdListing);
 						if (l == null)
 						{
