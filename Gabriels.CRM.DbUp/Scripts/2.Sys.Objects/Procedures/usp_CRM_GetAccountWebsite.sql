@@ -1,15 +1,10 @@
-GO
-
 SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_GetAccountWebsite] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetAccountWebsite] @IdAccountGroup INT
 	,@IdAccount INT
 AS
 BEGIN
@@ -57,7 +52,7 @@ BEGIN
 	END
 	ELSE
 	BEGIN
-		SELECT WebsiteUrl
+		SELECT CASE WHEN (BD.IdWebsite IS NOT NULL) THEN BD.DomainName ELSE A.WebsiteUrl END AS WebsiteUrl
 			,A.IdWebsite
 			,A.ClientIdWebsite
 			,A.WebsiteName
@@ -65,6 +60,7 @@ BEGIN
 			,cw.AccountHierarchy AS CorpWebsiteAccountHierarchy
 		FROM dbo.Cache_ParentAccounts A
 		LEFT JOIN Cache_Websites_AccountHierarchy cw WITH (NOLOCK) ON a.IdWebSite = cw.IdWebsite
+		LEFT JOIN BrokerWebsite_Domain BD WITH (NOLOCK) ON a.IdWebsite = BD.IdWebsite
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = @IdAccount
 	END
