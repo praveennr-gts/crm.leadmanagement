@@ -548,7 +548,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				{
 					if (src.OpenHouses != null && src.OpenHouses.Length > 0)
 					{
-						return src.OpenHouses.Where(oh => oh.From != null).Select(o => o.From.LocalDateTime); // TODO filter here is potentially mangling data
+						return src.OpenHouses.Where(oh => oh.From != null).Select(o => o.From.DateTime); // TODO filter here is potentially mangling data
 					}
 
 					return null;
@@ -557,7 +557,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				{
 					if (src.OpenHouses != null && src.OpenHouses.Length > 0)
 					{
-						return src.OpenHouses.Where(oh => oh.To != null).Select(o => o.To.LocalDateTime); // TODO filter here is potentially mangling data
+						return src.OpenHouses.Where(oh => oh.To != null).Select(o => o.To.DateTime); // TODO filter here is potentially mangling data
 					}
 
 					return null;
