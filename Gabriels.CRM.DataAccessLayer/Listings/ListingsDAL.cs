@@ -911,8 +911,8 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				var json = elasticClient.RequestResponseSerializer.SerializeToString(queryContainer);
 				var aliases = alias.Split(',').Select(i => i.Trim()).ToArray();
 				searchDescriptor = searchDescriptor
-					.Index(json.Contains("Meta.MlsOfficeId") ? aliases : new[] { aliases[0] })
-					.AllowNoIndices()
+                    .Index(json.IndexOf("meta.mlsOfficeId", StringComparison.OrdinalIgnoreCase) >= 0 ? aliases : new[] { aliases[0] })
+                    .AllowNoIndices()
 					.IgnoreUnavailable();
 			}
 
