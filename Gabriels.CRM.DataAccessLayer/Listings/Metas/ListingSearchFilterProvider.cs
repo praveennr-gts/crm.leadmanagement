@@ -544,9 +544,17 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 				.ToArray();
 
 			return new QueryContainerDescriptor<ListingESInfo>()
-				.Terms(t => t
-					.Field(field => field.Meta.MlsOfficeId)
-					.Terms(ids));
-		}
+				.Bool(b => b
+					.Should(
+						sh => sh.Bool(bb => bb.Must(
+							mm => mm.Exists(e => e.Field(f => f.Meta.MlsOfficeId)),
+							mm => mm.Terms(e => e.Field(f => f.Meta.MlsOfficeId).Terms(ids))
+							)),
+						sh => sh.Bool(bb => bb.MustNot(
+							mn => mn.Exists(e => e.Field(f => f.Meta.MlsOfficeId))
+							))
+						)
+					);
+        }
 	}
 }
