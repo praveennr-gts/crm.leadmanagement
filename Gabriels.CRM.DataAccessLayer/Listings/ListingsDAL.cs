@@ -420,7 +420,8 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 					{
 						queryContainer = queryContainer && _listingSearchFilterProvider.GetMlsOfficeFilterQuery(mlsOffices);
 					}
-				}
+                    queryContainer = queryContainer && _listingSearchFilterProvider.GeListingStatusFilter();
+                }
 			}
 
 			if (filters.ContainsKey("channel"))

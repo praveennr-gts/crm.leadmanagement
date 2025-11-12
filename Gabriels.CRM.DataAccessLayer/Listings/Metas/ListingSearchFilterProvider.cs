@@ -556,5 +556,19 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 						)
 					);
         }
-	}
+
+        public QueryContainer GeListingStatusFilter()
+        {
+			return new QueryContainerDescriptor<ListingESInfo>()
+				 .Bool(b => b
+					 .Should(
+						s => s.Term(t => t.Field(f1 => f1.DeletionMark).Value(false)),
+						s => s.Bool(bb => bb.MustNot(mn => mn.Exists(e => e.Field(f1 => f1.DeletionMark)))))) &&
+				new QueryContainerDescriptor<ListingESInfo>()
+				 .Bool(b => b
+					 .Should(
+						s => s.Term(t => t.Field(f1 => f1.Status).Value(true)),
+						s => s.Bool(bb => bb.MustNot(mn => mn.Exists(e => e.Field(f1 => f1.Status))))));
+        }
+    }
 }

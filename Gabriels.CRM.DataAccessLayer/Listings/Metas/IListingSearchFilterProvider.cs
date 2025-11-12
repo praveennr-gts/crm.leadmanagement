@@ -75,5 +75,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 		QueryContainer GetBackfillWLevel30Filter(string[] values, bool isEqual = true);
 
 		QueryContainer GetMlsOfficeFilterQuery(string mlsOfficeIds);
-	}
+
+        QueryContainer GeListingStatusFilter();
+    }
 }
