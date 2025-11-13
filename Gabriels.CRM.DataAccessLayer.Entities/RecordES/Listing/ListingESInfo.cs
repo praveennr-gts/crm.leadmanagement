@@ -70,8 +70,14 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing
 		[JsonProperty("rental")]
 		public RentalInfo Rental { get; set; }
 
+        [JsonProperty("deletionMark")]
+        public bool DeletionMark { get; set; }
 
-		public ListingESInfo()
+        [JsonProperty("status")]
+        public bool Status { get; set; }
+
+
+        public ListingESInfo()
 		{
 			Advertiser = new ListingAdvertiser();
 			Media = new ListingMedia();
