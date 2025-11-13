@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Gabriels.CRM.Common.Constants;
 using Gabriels.CRM.Common.Entities.Enums;
+using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
 using Gabriels.CRM.DataAccessLayer.Listings.Search;
 using Nest;
@@ -543,32 +544,23 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 				.Select(id => id.Trim())
 				.ToArray();
 
-			return new QueryContainerDescriptor<ListingESInfo>()
-				.Bool(b => b
-					.Should(
-						sh => sh.Bool(bb => bb.Must(
-							mm => mm.Exists(e => e.Field(f => f.Meta.MlsOfficeId)),
-							mm => mm.Terms(e => e.Field(f => f.Meta.MlsOfficeId).Terms(ids))
-							)),
-						sh => sh.Bool(bb => bb.MustNot(
-							mn => mn.Exists(e => e.Field(f => f.Meta.MlsOfficeId))
-							))
-						)
-					);
+            return new QueryContainerDescriptor<ListingESInfo>()
+                .Bool(b => b
+                    .Must(
+                        m => HelperMethods.FieldValueIfExists<ListingESInfo>(f1 => f1.Meta.MlsOfficeId, ids)
+                    )
+                );
         }
 
         public QueryContainer GeListingStatusFilter()
         {
-			return new QueryContainerDescriptor<ListingESInfo>()
-				 .Bool(b => b
-					 .Should(
-						s => s.Term(t => t.Field(f1 => f1.DeletionMark).Value(false)),
-						s => s.Bool(bb => bb.MustNot(mn => mn.Exists(e => e.Field(f1 => f1.DeletionMark)))))) &&
-				new QueryContainerDescriptor<ListingESInfo>()
-				 .Bool(b => b
-					 .Should(
-						s => s.Term(t => t.Field(f1 => f1.Status).Value(true)),
-						s => s.Bool(bb => bb.MustNot(mn => mn.Exists(e => e.Field(f1 => f1.Status))))));
+            return new QueryContainerDescriptor<ListingESInfo>()
+                .Bool(b => b
+                    .Must(
+                        m => HelperMethods.FieldValueIfExists<ListingESInfo>(f1 => f1.DeletionMark, false),
+                        m => HelperMethods.FieldValueIfExists<ListingESInfo>(f1 => f1.Status, true)
+                    )
+                );
         }
     }
 }
