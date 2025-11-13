@@ -9,6 +9,8 @@ using System.Xml.Linq;
 using Newtonsoft.Json;
 using System.Reflection;
 using System.ComponentModel;
+using Nest;
+using System.Linq.Expressions;
 
 namespace Gabriels.CRM.Common.Utilities
 {
@@ -151,5 +153,19 @@ namespace Gabriels.CRM.Common.Utilities
 
 			return attribute == null ? value.ToString() : attribute.Description;
 		}
-	}
+
+        public static QueryContainer FieldValueIfExists<T>(Expression<Func<T, object>> field, object value)
+			where T : class
+        {
+            return new QueryContainerDescriptor<T>()
+                .Bool(b => b
+                    .Should(
+                        s => (value is IEnumerable enumerable && !(value is string))
+                            ? s.Terms(t => t.Field(field).Terms(enumerable.Cast<object>()))
+                            : s.Term(t => t.Field(field).Value(value)),
+                        s => s.Bool(bb => bb.MustNot(mn => mn.Exists(e => e.Field(field))))
+                    )
+                );
+        }
+    }
 }
