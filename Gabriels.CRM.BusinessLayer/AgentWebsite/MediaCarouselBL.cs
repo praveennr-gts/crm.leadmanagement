@@ -178,25 +178,25 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 					.Select(x => x.Trim())
 					.ToList();
 
-
-
 				// get and process the ES feed listings
 				var myExclusiveListings = (await _listingsBL.GetExclusiveListingsFeedAsync()).ToList();
 				var newIds = myExclusiveListings.Select(l => l.IdListing).ToList();
 
-
-
 				// compare with the current listings feed to detect the new IDs
-				var newlyAdded = newIds.Distinct().Except(oldIds, StringComparer.OrdinalIgnoreCase).ToList();
-
-
+				var newlyAdded = newIds.Count == 0
+					? new List<string>()
+					: oldIds.Count == 0
+						? newIds
+						: newIds.Distinct().Except(oldIds, StringComparer.OrdinalIgnoreCase).ToList();
 
 				// for new IDs, if any
 				if (newlyAdded.Any())
 				{
 					// insert as new listing slides (existing SP)
 
+
 					// activate the new listings slides in MediaCarousel, using the existing SP - extend actions to call stored procedure that activates slides by IdSlide.
+
 
 					// save new listings IDs (FeedListingIds) via the new SP
 					var newFeedListingsIds = string.Join(",", newIds.Distinct().ToList());

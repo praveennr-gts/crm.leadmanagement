@@ -172,7 +172,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case GetAutoActivateNewListingSlides:
 				{
-					bool result = await MediaCarouselBL.GetAutoActivateNewListingSlidesAsync(user.IdAppUser);
+					var result = await MediaCarouselBL.GetAutoActivateNewListingSlidesAsync(user.IdAppUser);
 					return new ProcessActionResult
 					{
 						Status = true,
