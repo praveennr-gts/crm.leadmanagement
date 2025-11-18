@@ -40,28 +40,6 @@ BEGIN
 				OR [RetryStatus] = 2
 				)
 
-		SELECT DISTINCT a.DomainName
-			,a.DateExpired
-			,b.IdAppuser
-		INTO #PropertyWebsiteRenewalDomain
-		FROM [Listing_PropertyWebsite_CustomDomainDetails] a WITH (NOLOCK)
-		INNER JOIN [Payments_Logs] b WITH (NOLOCK) ON a.SubscriptionId = b.SubscriptionId
-		WHERE CONVERT(VARCHAR(10), a.DateExpired, 121) = CONVERT(VARCHAR(10), GETDATE() - 1, 121)
-			AND b.PaymentStatus = 'paid'
-			AND b.IdPaymentType = 10
-			AND CONVERT(VARCHAR(10), b.SubscriptionEndDate, 121) >= CONVERT(VARCHAR(10), GETDATE(), 121)
-
-		SELECT DISTINCT a.DomainName
-			,b.SubscriptionEndDate AS DateExpired
-			,b.IdAppuser
-		INTO #AgentWebsiteRenewalDomain
-		FROM AgentWebsite_Domain_Request a WITH (NOLOCK)
-		INNER JOIN Payments_Logs b WITH (NOLOCK) ON a.IdAppuser = b.IdAppuser
-		WHERE IsYourDomain = 0
-			AND b.IdPaymentType = 7
-			AND b.PaymentStatus = 'paid'
-			AND CONVERT(VARCHAR(10), b.SubscriptionEndDate, 121) = CONVERT(VARCHAR(10), GETDATE() - 1, 121)
-
 		UPDATE [CustomDomain_Renewal]
 		SET RetryStatus = RetryStatus + 1
 		FROM [CustomDomain_Renewal] a
@@ -80,6 +58,14 @@ BEGIN
 			AND CONVERT(VARCHAR(10), a.DomainExpiredDate, 121) = CONVERT(VARCHAR(10), b.SubscriptionEndDate, 121)
 			AND a.RetryStatus < 3
 
+		UPDATE [CustomDomain_Renewal]
+		SET RetryStatus = RetryStatus + 1
+		FROM [CustomDomain_Renewal] a
+		INNER JOIN [CustomDomain_Renewal_Request] b ON a.DomainName = b.DomainName
+		WHERE a.ProcessStatus = 0
+			AND b.ProcessStatus = 0
+			AND a.RetryStatus < 3
+
 		INSERT INTO [CustomDomain_Renewal] (
 			IdAppuser
 			,DomainName
@@ -94,7 +80,7 @@ BEGIN
 			,GETDATE()
 			,0
 			,0
-		FROM #PropertyWebsiteRenewalDomain a
+		FROM PropertyWebsiteRenewalDomain a
 		LEFT JOIN [CustomDomain_Renewal] b ON a.DomainName = b.DomainName
 		WHERE b.DomainName IS NULL
 		
@@ -106,9 +92,23 @@ BEGIN
 			,GETDATE()
 			,0
 			,0
-		FROM #AgentWebsiteRenewalDomain a
+		FROM AgentWebsiteRenewalDomain a
 		LEFT JOIN [CustomDomain_Renewal] b ON a.DomainName = b.DomainName
 		WHERE b.DomainName IS NULL
+		
+		UNION ALL
+		
+		SELECT A.IdAppUser
+			,A.DomainName
+			,B.DateExpired
+			,GETDATE()
+			,0
+			,0
+		FROM CustomDomain_Renewal_Request A
+		INNER JOIN Listing_PropertyWebsite_CustomDomainDetails B ON A.DomainName = B.DomainName
+		LEFT JOIN [CustomDomain_Renewal] C ON A.DomainName = C.DomainName
+		WHERE C.DomainName IS NULL
+			AND A.ProcessStatus = 0
 
 		SELECT DISTINCT DomainName
 		FROM [CustomDomain_Renewal]
