@@ -250,6 +250,28 @@ BEGIN
 					,@DomainName
 					,GETDATE()
 					,0
+
+				IF EXISTS (
+						SELECT TOP 1 1
+						FROM Configuration_PropertyWebsite
+						WHERE IdWebsite = @IdWebsite
+						)
+					SET @MonthExpiration = (
+							SELECT MonthsToExpiration
+							FROM Configuration_PropertyWebsite
+							WHERE IdWebsite = @IdWebsite
+							)
+				ELSE
+					SET @MonthExpiration = (
+							SELECT MonthsToExpiration
+							FROM Configuration_PropertyWebsite
+							WHERE IdWebsite = 0
+							)
+
+				UPDATE Listing_PropertyWebsite
+				SET DateExpired = DATEADD(MONTH, @MonthExpiration, DateExpired)
+					,RenewedDate = GETDATE()
+				WHERE IdPropertyWebsite = @IdPropertyWebsite
 			END
 			ELSE
 			BEGIN
