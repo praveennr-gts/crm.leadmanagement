@@ -6,7 +6,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
 {
     public interface IMlsDAL
     {
-        Task<int> SaveOfficeAsync(int idAppUser, int? idMLS, List<StringValueInfo> officeIds, bool? officeStatus, bool isDeleted = false);
+		Task<int> SaveOfficeAsync(int idAppUser, int? idMLS, List<StringValueInfo> officeIds, 
+			bool? officeStatus, bool isDeleted = false);
 
         Task<string> GetMLSOfficesAsync(int idWebsite);
 

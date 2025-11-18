@@ -23,7 +23,8 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
             {
                 IdAppUser = idAppUser,
                 IdMLS = idMLS,
-                IdOffices = (idOffices ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType),
+				IdOffices = (idOffices ?? new List<StringValueInfo>())
+					.AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType),
                 OfficeStatus = officeStatus,
                 IsDeleted = isDeleted
             });
