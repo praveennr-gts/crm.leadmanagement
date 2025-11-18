@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
@@ -89,5 +90,11 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 		public async Task<bool> IsMlsApproved(string adminAPIUrl, int idWebsite, int idMls)
 			=> string.Equals(await _brokerProxyBL.GetMlsApprovalStatusAsync(adminAPIUrl, idWebsite, idMls),
 				"Approved", StringComparison.InvariantCultureIgnoreCase);
+
+		public async Task<IEnumerable<Mls>> GetMLSWithoutSelectedOfficesAsync()
+		{
+			var mlsInfo = await _mlsDAL.GetMLSWithoutSelectedOfficesAsync(_user.IdAppUser);
+			return Mapper.Map<IEnumerable<Mls>>(mlsInfo);
+		}
 	}
 }
