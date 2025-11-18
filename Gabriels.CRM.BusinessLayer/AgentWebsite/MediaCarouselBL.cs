@@ -168,6 +168,65 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				return false;
 			}
 
+			if (autoActivate)
+			{
+				// fetch saved feed (FeedListingIds) via the new SP from the DB
+				var oldFeedListingsIds = await _mediaCarouselDAL.GetFeedListingIdsAsync(idAppUser);
+				// parse CSV string to a list of IDs (trimming spaces just in case)
+				var oldIds = oldFeedListingsIds
+					.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+					.Select(x => x.Trim())
+					.ToList();
+
+
+
+				// get and process the ES feed listings
+				var myExclusiveListings = (await _listingsBL.GetExclusiveListingsFeedAsync()).ToList();
+				var newIds = myExclusiveListings.Select(l => l.IdListing).ToList();
+
+
+
+				// compare with the current listings feed to detect the new IDs
+				var newlyAdded = newIds.Distinct().Except(oldIds, StringComparer.OrdinalIgnoreCase).ToList();
+
+
+
+				// for new IDs, if any
+				if (newlyAdded.Any())
+				{
+					// insert as new listing slides (existing SP)
+
+					// activate the new listings slides in MediaCarousel, using the existing SP - extend actions to call stored procedure that activates slides by IdSlide.
+
+					// save new listings IDs (FeedListingIds) via the new SP
+					var newFeedListingsIds = string.Join(",", newIds.Distinct().ToList());
+					if (!string.IsNullOrWhiteSpace(newFeedListingsIds))
+					{
+						await _mediaCarouselDAL.SetFeedListingIdsAsync(idAppUser, newFeedListingsIds);
+					}
+				}
+				
+				/*
+				 * Integration with DB:
+				 *	Create repository methods to:
+				 *		Get/set AutoActivate field (via new SP).
+				 *		Get/set FeedListingIds field (via new SPs).
+				 *		Insert new slides (existing SP).
+				 *		Activate slides in MediaCarousel (existing SP).
+				 *		Ensure support for bulk operations (multiple IDs at once).
+				 *
+				 * Notifications / Events:
+				 *		After auto-activating new slides, raise an event/response/flag back to FE so a modal/notification can be shown to the user.
+				 *		Provide slide IDs in the response so FE can link directly to them/MediaCarousel.
+				 */
+
+			}
+			else
+			{
+				// clear FeedListingIds (set it to NULL in the DB)
+				await _mediaCarouselDAL.SetFeedListingIdsAsync(idAppUser, null);
+			}
+
 			return true;
 		}
 
