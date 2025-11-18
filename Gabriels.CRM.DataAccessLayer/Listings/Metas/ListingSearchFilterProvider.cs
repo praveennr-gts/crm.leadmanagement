@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Gabriels.CRM.Common.Constants;
 using Gabriels.CRM.Common.Entities.Enums;
+using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
 using Gabriels.CRM.DataAccessLayer.Listings.Search;
 using Nest;
@@ -543,10 +544,23 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 				.Select(id => id.Trim())
 				.ToArray();
 
-			return new QueryContainerDescriptor<ListingESInfo>()
-				.Terms(t => t
-					.Field(field => field.Meta.MlsOfficeId)
-					.Terms(ids));
-		}
-	}
+            return new QueryContainerDescriptor<ListingESInfo>()
+                .Bool(b => b
+                    .Must(
+                        m => HelperMethods.FieldValueIfExists<ListingESInfo>(f1 => f1.Meta.MlsOfficeId, ids)
+                    )
+                );
+        }
+
+        public QueryContainer GeListingStatusFilter()
+        {
+            return new QueryContainerDescriptor<ListingESInfo>()
+                .Bool(b => b
+                    .Must(
+                        m => HelperMethods.FieldValueIfExists<ListingESInfo>(f1 => f1.DeletionMark, false),
+                        m => HelperMethods.FieldValueIfExists<ListingESInfo>(f1 => f1.Status, true)
+                    )
+                );
+        }
+    }
 }

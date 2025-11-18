@@ -20,6 +20,7 @@ using System.Configuration;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Elasticsearch.Net;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings
 {
@@ -415,12 +416,12 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				else if (_isBWS)
 				{
 					var mlsOffices = await _mlsDAL.GetMLSOfficesAsync(_bwsClients[0]);
-					if (string.IsNullOrEmpty(mlsOffices))
+					if (!string.IsNullOrEmpty(mlsOffices))
 					{
-						return new Tuple<IEnumerable<ListingESInfo>, int>(Enumerable.Empty<ListingESInfo>(), 0);
+						queryContainer = queryContainer && _listingSearchFilterProvider.GetMlsOfficeFilterQuery(mlsOffices);
 					}
-					queryContainer = queryContainer && _listingSearchFilterProvider.GetMlsOfficeFilterQuery(mlsOffices);
-				}
+                    queryContainer = queryContainer && _listingSearchFilterProvider.GeListingStatusFilter();
+                }
 			}
 
 			if (filters.ContainsKey("channel"))
@@ -901,15 +902,18 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			bool orderAscending = false,
 			bool excludeFields = false)
 		{
+			var elasticClient = _elasticSearchClientProvider.GetClient(elasticSearchType);
 			var alias = ElasticSearchConfigurationProvider.GetAlias(elasticSearchType);
 			var searchDescriptor = new SearchDescriptor<ListingESInfo>().From(recordsFrom).Size(size).TrackTotalHits();
 			searchDescriptor = searchDescriptor.Query(query => queryContainer);
 
 			if (alias.IndexOf(",") > -1)
 			{
+				var json = elasticClient.RequestResponseSerializer.SerializeToString(queryContainer);
+				var aliases = alias.Split(',').Select(i => i.Trim()).ToArray();
 				searchDescriptor = searchDescriptor
-					.Index(alias.Split(',').Select(i => i.Trim()).ToArray())
-					.AllowNoIndices()
+                    .Index(json.IndexOf("meta.mlsOfficeId", StringComparison.OrdinalIgnoreCase) >= 0 ? aliases : new[] { aliases[0] })
+                    .AllowNoIndices()
 					.IgnoreUnavailable();
 			}
 
@@ -926,8 +930,6 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 				searchDescriptor = searchDescriptor.Sort(sort => sortDescriptor);
 			}
-
-			var elasticClient = _elasticSearchClientProvider.GetClient(elasticSearchType);
 
 			try
 			{
