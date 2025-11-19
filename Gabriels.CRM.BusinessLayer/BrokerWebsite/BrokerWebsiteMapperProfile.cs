@@ -121,6 +121,10 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 				.ForMember(dest => dest.AccentColor, opt => opt.MapFrom(src => src.Colors[3]))
 				.ForMember(dest => dest.PrimaryFont, opt => opt.MapFrom(src => src.Fonts.PrimaryFont))
 				.ForMember(dest => dest.SecondaryFont, opt => opt.MapFrom(src => src.Fonts.SecondaryFont));
+
+			CreateMap<MlsInfo, Mls>()
+				.ForMember(dest => dest.IdMls, opt => opt.MapFrom(src => src.IdMls))
+				.ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.MLSName));
 		}
 	}
 }
