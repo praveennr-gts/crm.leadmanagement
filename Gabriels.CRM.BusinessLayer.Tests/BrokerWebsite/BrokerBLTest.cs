@@ -71,12 +71,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
 		public async Task Test_SetDomainNameAsync()
 		{
 			//Arrange
-			brokerDAL.Setup(dal => dal.SetDomainNameAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(),
-					It.IsAny<bool>()))
+			brokerDAL.Setup(dal => dal.SetDomainNameAsync(It.IsAny<int>(), It.IsAny<string>()))
 				.Returns(Task.FromResult<int>(1));
 
 			//Act
-			var result = await brokerBL.SetDomainNameAsync(It.IsAny<string>(), It.IsAny<bool>());
+			var result = await brokerBL.SetDomainNameAsync(It.IsAny<string>());
 
 			//Assert
 			Assert.IsTrue(result);
