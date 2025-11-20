@@ -11,38 +11,14 @@ using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite;
 using System;
 using System.Collections.Generic;
-using System.Net.Security;
-using System.Net.Sockets;
 using System.Threading.Tasks;
 using Website = Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite.Website;
 
 namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 {
-	public class BrokerBL : BaseBL, IBrokerBL
+    public class BrokerBL : BaseBL, IBrokerBL
 	{
 		private static string GenerateTemporaryPassword() => Guid.NewGuid().ToString("d").Substring(1, 7);
-
-		private static async Task<bool> CheckSslCertificate(string domain)
-		{
-			try
-			{
-				using (var client = new TcpClient())
-				{
-					await client.ConnectAsync(domain, 443);
-					using (var sslStream = new SslStream(client.GetStream(), false,
-						       new RemoteCertificateValidationCallback(
-							       (sender, certificate, chain, sslPolicyErrors) => true)))
-					{
-						await sslStream.AuthenticateAsClientAsync(domain);
-						return sslStream.RemoteCertificate != null;
-					}
-				}
-			}
-			catch
-			{
-				return false;
-			}
-		}
 
 
 		private readonly IMD5Hasher _md5Hasher;
@@ -70,10 +46,9 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 			=> Mapper.Map<BrokerDomain>(await _brokerDAL.GetDomainNameAsync(_idAppUser));
 
 
-		public async Task<bool> SetDomainNameAsync(string domainName, bool isOwnDomain)
+		public async Task<bool> SetDomainNameAsync(string domainName)
 		{
-			var isSslEnabled = await CheckSslCertificate(domainName);
-			return await _brokerDAL.SetDomainNameAsync(_idAppUser, domainName, isOwnDomain, isSslEnabled) > 0;
+			return await _brokerDAL.SetDomainNameAsync(_idAppUser, domainName) > 0;
 		}
 
 
