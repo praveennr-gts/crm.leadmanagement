@@ -5,6 +5,7 @@ using LeadManagement.ajax;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Web.SessionState;
 
@@ -23,6 +24,7 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 		private const string DeleteMLS = "DeleteMLS";
 		private const string SetMLSActiveStatus = "SetMLSActiveStatus";
 		private const string SetMlsAsApproved = "SetMlsAsApproved";
+		private const string GetMLSWithoutSelectedOffices = "GetMLSWithoutSelectedOffices";
 
 		public IMlsBL MlsBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -116,6 +118,21 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 							LeadManagementHelper.AdminAPIUrl,
 							ActionParameters.GetInt("IdWebsite"),
 							ActionParameters.GetInt("IdMLS"))
+					};
+				}
+
+				case GetMLSWithoutSelectedOffices:
+				{
+					var mlsList = (await MlsBL.GetMLSWithoutSelectedOfficesAsync()).ToList();
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							mlsList,
+							hasUnassignedMLS = mlsList.Count > 0
+						}
 					};
 				}
 

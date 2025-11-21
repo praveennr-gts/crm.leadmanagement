@@ -156,7 +156,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case SetDomainName:
 				{
 					var domainName = ActionParameters.GetString("DomainName");
-					var isOwnDomain = ActionParameters.GetBoolOrNull("IsOwnDomain") ?? true;
 					if (string.IsNullOrEmpty(domainName))
 					{
 						return new ProcessActionResult
@@ -166,7 +165,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						};
 					}
 
-					var response = await BrokerBL.SetDomainNameAsync(domainName, isOwnDomain);
+					var response = await BrokerBL.SetDomainNameAsync(domainName);
 					return new ProcessActionResult
 					{
 						Status = true,

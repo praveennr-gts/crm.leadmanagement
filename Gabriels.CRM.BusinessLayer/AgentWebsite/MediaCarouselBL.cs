@@ -114,7 +114,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <param name="adminApiUrl">URL used for retrieving neighborhood slides</param>
 		/// <returns></returns>
 		/// [Obsolete ("We'll need to implement something similar to GetBrokerSlidesAsync that return listing slides from current feed and not from old DB data.")]
-		public async Task<IEnumerable<Slide>> GetAgentSlidesAsync(ApplicationUser user, 
+		public async Task<IEnumerable<Slide>> GetAgentSlidesAsync(ApplicationUser user,
 			string type = null, string adminApiUrl = null)
 		{
 			var dbSlides = (await GetDbSlidesWithMappingAsync(user.IdAppUser, type, !user.IsBroker)).ToList();
@@ -151,7 +151,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// </summary>
 		/// <param name="idAppUser"></param>
 		/// <returns></returns>
-		public async Task<bool> GetAutoActivateNewListingSlidesAsync(int idAppUser) 
+		public async Task<bool> GetAutoActivateNewListingSlidesAsync(int idAppUser)
 			=> await _mediaCarouselDAL.GetAutoActivateNewListingSlidesAsync(idAppUser);
 
 		/// <summary>
@@ -205,7 +205,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 						await _mediaCarouselDAL.SetFeedListingIdsAsync(idAppUser, newFeedListingsIds);
 					}
 				}
-				
+
 				/*
 				 * Integration with DB:
 				 *	Create repository methods to:
@@ -246,7 +246,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <returns></returns>
 		public async Task<bool> SetHasNewListingsBeenAddedAsync(int idAppUser, bool status)
 			=> await _mediaCarouselDAL.SetHasNewListingsBeenAddedAsync(idAppUser, status) > 0;
-		
+
 		/// <summary>
 		/// Handles Broker's slides activation adn deactivation actions, with listing slides from ES Feed
 		/// </summary>
@@ -257,14 +257,12 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <param name="allNeighborhoodSlides"></param>
 		/// <param name="allCustomSlides"></param>
 		/// <param name="activateSlides"></param>
-		/// <param name="isAgent"></param>
 		/// <returns></returns>
 		public async Task<bool> BrokerSlidesActivationAsync(int idAppUser, int? idSlide, bool? allSlides,
 			bool allListingSlides, bool allNeighborhoodSlides, bool allCustomSlides, bool activateSlides)
 		{
 			if (!activateSlides)
 			{
-				// TODO - in DB: check if the deactivated slide(s) is a listing slide, and if so, delete it also
 				return idSlide.HasValue
 					? await _mediaCarouselDAL.SlidesActivationByIdAsync(idAppUser, false, idSlide.Value, false) > 0
 					: allSlides.HasValue
@@ -276,20 +274,34 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			// check if the activated slide is listing in the BE, and if so, we need to save it to the DB before activating it
 			var listingSlides = (await GetListingSlidesAsync(idAppUser, false)).ToList();
 
-			if (idSlide.HasValue)
+			//check if idSlide is a listing slide
+			if (idSlide.HasValue && listingSlides.ContainsIdSlide(idSlide.Value))
 			{
-				//check if idSlide is a listing slide
-				if (listingSlides.ContainsIdSlide(idSlide.Value))
+				var selectedSlide = listingSlides.GetSlideByIdSlide(idSlide.Value);
+				if (selectedSlide != null &&
+				    selectedSlide.IdSlide == SlideHelper.GetLastDigitsAsInt(selectedSlide.IdListing))
 				{
-					var selectedSlide = listingSlides.GetSlideByIdSlide(idSlide.Value);
-					if (selectedSlide != null &&
-					    selectedSlide.IdSlide == SlideHelper.GetLastDigitsAsInt(selectedSlide.IdListing))
+					selectedSlide.IdSlide = 0;
+					// TODO - in DB: refactor SP so when saving a slide to return IdSlide, so we don't do a second query to DB
+					var wasSlideSaved = await SaveSlidesAsync(idAppUser, selectedSlide, false);
+					if (wasSlideSaved)
 					{
-						await SaveSlidesAsync(idAppUser, selectedSlide, false);
+						// get and map the active listing slides from the DB
+						var dbListingSlideInfos = (await GetDbSlidesAsync(
+							idAppUser, SlideType.listing.ToString(), false)).ToList();
+						if (dbListingSlideInfos.Any())
+						{
+							var savedListingSlide = dbListingSlideInfos.FirstOrDefault(
+								s => string.Equals(s.IdListing, selectedSlide.IdListing,
+									StringComparison.OrdinalIgnoreCase));
+							if (savedListingSlide != null && savedListingSlide.IdSlide > 0)
+							{
+								return await _mediaCarouselDAL.SlidesActivationByIdAsync(
+									idAppUser, true, savedListingSlide.IdSlide, false) > 0;
+							}
+						}
 					}
 				}
-
-				return await _mediaCarouselDAL.SlidesActivationByIdAsync(idAppUser, true, idSlide.Value, false) > 0;
 			}
 
 			if (allSlides.HasValue)
@@ -297,6 +309,11 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				// check if there are any listing slides and save them all
 				if (listingSlides.Any())
 				{
+					foreach (var slide in listingSlides)
+					{
+						slide.IdSlide = 0;
+					}
+
 					await SaveSlidesAsync(idAppUser, listingSlides, false);
 				}
 
@@ -306,6 +323,15 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			// check if all listing slides need to be activated, if it's so, check if there are any listing slides in the current feed, and save them all
 			if (allListingSlides && listingSlides.Any())
 			{
+				// check if there are any listing slides and save them all
+				if (listingSlides.Any())
+				{
+					foreach (var slide in listingSlides)
+					{
+						slide.IdSlide = 0;
+					}
+				}
+
 				await SaveSlidesAsync(idAppUser, listingSlides, false);
 			}
 
@@ -495,7 +521,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				: Enumerable.Empty<Slide>();
 
 
-		private async Task<bool> InitializeListingNeighborhoodSlides(ApplicationUser user, 
+		private async Task<bool> InitializeListingNeighborhoodSlides(ApplicationUser user,
 			string adminApiUrl, List<Slide> dbSlides)
 		{
 			var initSlides = false;
@@ -540,7 +566,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return await SaveSlidesAsync(idAppUser, listingSlides, isAgent);
 		}
 
-		private async Task<bool> InitNeighborhoodSlidesAsync(ApplicationUser user, 
+		private async Task<bool> InitNeighborhoodSlidesAsync(ApplicationUser user,
 			string adminApiUrl, bool isAgent = true)
 		{
 			var affinitySlides = (await _adminToolBL.GetPremiumAgentWebsiteFromAffinityAsync(
