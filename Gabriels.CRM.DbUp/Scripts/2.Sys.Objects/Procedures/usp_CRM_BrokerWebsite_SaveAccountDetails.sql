@@ -321,7 +321,7 @@ BEGIN
 		,'http://aws-smes-affinity-prod.gabriels.net'
 		,'production-crm-contacts-20200424'
 		,'bws-listings-*'
-		,'agents-global-mls-v1'
+		,'bws-agents-*'
 		,'offline-listings'
 END
 GO
