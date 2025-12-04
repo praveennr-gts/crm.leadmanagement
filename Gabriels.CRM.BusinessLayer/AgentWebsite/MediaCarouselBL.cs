@@ -125,7 +125,14 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				return dbSlides;
 			}
 
-			return await InitializeListingNeighborhoodSlides(user, adminApiUrl, dbSlides)
+			bool initSlides = false;
+			if (dbSlides.ContainsNotSlideType(SlideType.listing))
+			{
+				// if it's true, there are no listing slides in the DB, so it needs to be initialized
+				initSlides = await InitListingSlidesAsync(user.IdAppUser, !user.IsBroker);
+			}
+
+			return initSlides
 				? await GetDbSlidesWithMappingAsync(user.IdAppUser, type, !user.IsBroker)
 				: dbSlides;
 		}
@@ -421,33 +428,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				? Mapper.Map<IEnumerable<Slide>>(slides)
 				: Enumerable.Empty<Slide>();
 
-
-		private async Task<bool> InitializeListingNeighborhoodSlides(ApplicationUser user, 
-			string adminApiUrl, List<Slide> dbSlides)
-		{
-			var initSlides = false;
-
-			// check DB slides for listings
-			if (dbSlides.ContainsNotSlideType(SlideType.listing))
-			{
-				// if it's true, there are no listing slides in the DB, so it needs to be initialized
-				initSlides = await InitListingSlidesAsync(user.IdAppUser, !user.IsBroker);
-			}
-
-			// check DB slides for neighborhoods
-			if (adminApiUrl != null && !dbSlides.ContainsNotSlideType(SlideType.neighborhood))
-			{
-				// if it's true, there are no neighborhood slides in the DB, so it needs to be initialized - only if the website wasn't published yet
-				var pDate = await _websiteManagementDAL.GetLastPublishDate(user.IdAppUser);
-				if (pDate == null)
-				{
-					initSlides = initSlides || await InitNeighborhoodSlidesAsync(user, adminApiUrl, !user.IsBroker);
-				}
-			}
-
-			return initSlides;
-		}
-
 		private async Task<bool> InitListingSlidesAsync(int idAppUser, bool isAgent = true)
 		{
 			var myListings = (await _listingsBL.GetExclusiveListingsFeedAsync()).ToList();
@@ -465,33 +445,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			}
 
 			return await SaveSlidesAsync(idAppUser, listingSlides, isAgent);
-		}
-
-		private async Task<bool> InitNeighborhoodSlidesAsync(ApplicationUser user, 
-			string adminApiUrl, bool isAgent = true)
-		{
-			var affinitySlides = (await _adminToolBL.GetPremiumAgentWebsiteFromAffinityAsync(
-					adminApiUrl, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAgent))
-				?.slides;
-			if (affinitySlides == null)
-			{
-				return false;
-			}
-
-			var neighborhoodAffinitySlides = affinitySlides.Where(i => i.IsNeighborhood);
-			if (!neighborhoodAffinitySlides.Any())
-			{
-				return false;
-			}
-
-			var slides = Mapper.Map<IEnumerable<Slide>>(neighborhoodAffinitySlides).ToList();
-
-			foreach (var slide in slides)
-			{
-				slide.Type = SlideType.neighborhood.ToString();
-			}
-
-			return await SaveSlidesAsync(user.IdAppUser, slides, isAgent);
 		}
 
 		private async Task<bool> SaveSlidesAsync(int idAppUser, Slide slide, bool isAgent = true)
