@@ -33,7 +33,13 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 		public async Task<bool> SetGoogleAnalyticsAsync(string tagId)
 			=> await _brokerWebsiteSettingsDAL.SetGoogleAnalyticsAsync(_idAppUser, tagId) > 0;
 
-		public async Task<string> GetGoogleMapsAsync()
+        public async Task<string> GetGoogleTagManagerAsync()
+            => await _brokerWebsiteSettingsDAL.GetGoogleTagManagerAsync(_idAppUser);
+
+        public async Task<bool> SetGoogleTagManagerAsync(string tagId)
+            => await _brokerWebsiteSettingsDAL.SetGoogleTagManagerAsync(_idAppUser, tagId) > 0;
+
+        public async Task<string> GetGoogleMapsAsync()
 			=> await _brokerWebsiteSettingsDAL.GetGoogleMapsAsync(_idAppUser);
 
 		public async Task<bool> SetGoogleMapsAsync(string apiKey)

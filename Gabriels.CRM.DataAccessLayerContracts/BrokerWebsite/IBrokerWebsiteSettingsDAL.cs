@@ -16,8 +16,11 @@ namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
 
 		Task<int> SetGoogleAnalyticsAsync(int idAppUser, string tagId);
 
+        Task<string> GetGoogleTagManagerAsync(int idAppUser);
 
-		Task<string> GetGoogleMapsAsync(int idAppUser);
+        Task<int> SetGoogleTagManagerAsync(int idAppUser, string tagId);
+
+        Task<string> GetGoogleMapsAsync(int idAppUser);
 
 		Task<int> SetGoogleMapsAsync(int idAppUser, string apiKey);
 	}

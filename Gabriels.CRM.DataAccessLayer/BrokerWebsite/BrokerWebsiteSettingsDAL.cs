@@ -59,8 +59,21 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 				IdAppUser = idAppUser,
 				GoogleAnalyticsTagId = tagId
 			});
-		
-		public async Task<string> GetGoogleMapsAsync(int idAppUser)
+
+        public async Task<string> GetGoogleTagManagerAsync(int idAppUser)
+            => await QueryFirstOrDefaultAsync<string>("usp_CRM_BrokerWebsiteSettings_GetGoogleTagManager", new
+            {
+                IdAppUser = idAppUser
+            });
+
+        public async Task<int> SetGoogleTagManagerAsync(int idAppUser, string tagId)
+            => await ExecuteAsync("usp_CRM_BrokerWebsiteSettings_SaveGoogleTagManager", new
+            {
+                IdAppUser = idAppUser,
+                GoogleTagManagerId = tagId
+            });
+
+        public async Task<string> GetGoogleMapsAsync(int idAppUser)
 			=> await QueryFirstOrDefaultAsync<string>("usp_CRM_BrokerWebsiteSettings_GetGoogleMaps", new
 			{
 				IdAppUser = idAppUser
