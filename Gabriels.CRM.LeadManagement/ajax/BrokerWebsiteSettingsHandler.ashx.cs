@@ -16,7 +16,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string SetSeo = "setSeo";
 		private const string GetGoogleAnalytics = "getGoogleAnalytics";
 		private const string SetGoogleAnalytics = "setGoogleAnalytics";
-		private const string GetGoogleMaps = "getGoogleMaps";
+        private const string GetGoogleTagManager = "getGoogleTagManager";
+        private const string SetGoogleTagManager = "setGoogleTagManager";
+        private const string GetGoogleMaps = "getGoogleMaps";
 		private const string SetGoogleMaps = "setGoogleMaps";
 
 		private const string GetDomainStatusCheck = "GetDomainStatusCheck";
@@ -99,6 +101,30 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var googleAnalyticsTagId = ActionParameters.GetString("GoogleAnalyticsTagId");
 
 					var response = await BrokerWebsiteSettingsBL.SetGoogleAnalyticsAsync(googleAnalyticsTagId);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = response
+					};
+				}
+
+				case GetGoogleTagManager:
+				{
+					var result = await BrokerWebsiteSettingsBL.GetGoogleTagManagerAsync();
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new { GoogleTagManagerId = result }
+					};
+				}
+
+				case SetGoogleTagManager:
+				{
+					var googleTagManagerId = ActionParameters.GetString("GoogleTagManagerId");
+
+					var response = await BrokerWebsiteSettingsBL.SetGoogleTagManagerAsync(googleTagManagerId);
 
 					return new ProcessActionResult
 					{
