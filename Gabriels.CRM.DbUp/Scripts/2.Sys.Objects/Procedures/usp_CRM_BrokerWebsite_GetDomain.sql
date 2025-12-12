@@ -20,16 +20,28 @@ BEGIN
 		AND a.IdAccount = b.IdAccount
 	WHERE b.IdAppUser = @IdAppUser
 
-	SELECT @IdAppUser AS IdAppUser
-		,DomainName
-		,IsOwnDomain
-		,IsSslEnabled
-		,SSLCertificateFileName
-		,SSLCertificateFilePath
-		,IsSslAdded
-		,@PreLaunchSite AS PreLaunchSite
-	FROM BrokerWebsite_Domain
-	WHERE IdWebsite = @IdWebsite
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM BrokerWebsite_Domain
+			WHERE IdWebsite = @IdWebsite
+			)
+	BEGIN
+		SELECT @IdAppUser AS IdAppUser
+			,DomainName
+			,IsOwnDomain
+			,IsSslEnabled
+			,SSLCertificateFileName
+			,SSLCertificateFilePath
+			,IsSslAdded
+			,@PreLaunchSite AS PreLaunchSite
+		FROM BrokerWebsite_Domain
+		WHERE IdWebsite = @IdWebsite
+	END
+	ELSE
+	BEGIN
+		SELECT @IdAppUser AS IdAppUser
+			,@PreLaunchSite AS PreLaunchSite
+	END
 END
 GO
 
