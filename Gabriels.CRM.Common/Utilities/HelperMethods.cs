@@ -171,39 +171,38 @@ namespace Gabriels.CRM.Common.Utilities
 
         public static string UsPhoneFormat(string input)
         {
-            try
-            {
-                if (string.IsNullOrWhiteSpace(input))
-                    return input;
+	        if (string.IsNullOrWhiteSpace(input))
+	        {
+		        return input;
+	        }
 
-                // Only proceed if input looks like a US number
-                bool hasExplicitUSCode = input.Trim().StartsWith("+1");
+	        var trimmed = input.Trim();
 
-                // Keep digits only
-                string digits = Regex.Replace(input, @"\D", "");
+	        // If it start with +, but it doesn't start with +1, don't proceed
+	        // Only proceed if input looks like a US number - if it had a country code but wasn't +1, leave it alone
+	        if (trimmed.StartsWith("+") && !trimmed.StartsWith("+1"))
+	        {
+		        return input;
+	        }
 
-                // Remove US country code if present
-                if (hasExplicitUSCode && digits.StartsWith("1"))
-                    digits = digits.Substring(1);
+	        // Keep digits only
+	        var digits = Regex.Replace(trimmed, @"\D", "");
 
-                // Must be exactly 10 digits now
-                if (digits.Length != 10)
-                    return input;
+	        // Remove US country code if present
+	        if (digits.Length == 11 && digits.StartsWith("1"))
+	        {
+		        digits = digits.Substring(1);
 
-                // If it had a country code but wasn't +1, leave it alone
-                if (!hasExplicitUSCode && input.Trim().StartsWith("+"))
-                    return input;
+	        }
 
-                // Format into +1 XXX.XXX.XXXX
-                return "+1 " +
-                    digits.Substring(0, 3) + "." +
-                    digits.Substring(3, 3) + "." +
-                    digits.Substring(6, 4);
-            }
-            catch
-            {
-                return input;
-            }
+	        // Must be exactly 10 digits now
+	        if (digits.Length != 10)
+	        {
+		        return input;
+	        }
+
+	        // Format into +1 XXX.XXX.XXXX
+	        return $"+1 {digits.Substring(0, 3)}.{digits.Substring(3, 3)}.{digits.Substring(6, 4)}";
         }
-    }
+	}
 }
