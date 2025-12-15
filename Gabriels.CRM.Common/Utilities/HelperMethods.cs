@@ -11,6 +11,7 @@ using System.Reflection;
 using System.ComponentModel;
 using Nest;
 using System.Linq.Expressions;
+using System.Text.RegularExpressions;
 
 namespace Gabriels.CRM.Common.Utilities
 {
@@ -166,6 +167,43 @@ namespace Gabriels.CRM.Common.Utilities
                         s => s.Bool(bb => bb.MustNot(mn => mn.Exists(e => e.Field(field))))
                     )
                 );
+        }
+
+        public static string UsPhoneFormat(string input)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(input))
+                    return input;
+
+                // Only proceed if input looks like a US number
+                bool hasExplicitUSCode = input.Trim().StartsWith("+1");
+
+                // Keep digits only
+                string digits = Regex.Replace(input, @"\D", "");
+
+                // Remove US country code if present
+                if (hasExplicitUSCode && digits.StartsWith("1"))
+                    digits = digits.Substring(1);
+
+                // Must be exactly 10 digits now
+                if (digits.Length != 10)
+                    return input;
+
+                // If it had a country code but wasn't +1, leave it alone
+                if (!hasExplicitUSCode && input.Trim().StartsWith("+"))
+                    return input;
+
+                // Format into +1 XXX.XXX.XXXX
+                return "+1 " +
+                    digits.Substring(0, 3) + "." +
+                    digits.Substring(3, 3) + "." +
+                    digits.Substring(6, 4);
+            }
+            catch
+            {
+                return input;
+            }
         }
     }
 }
