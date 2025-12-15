@@ -13,7 +13,11 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 
 		Task<bool> SetGoogleAnalyticsAsync(string tagId);
 
-		Task<string> GetGoogleMapsAsync();
+        Task<string> GetGoogleTagManagerAsync();
+
+        Task<bool> SetGoogleTagManagerAsync(string tagId);
+
+        Task<string> GetGoogleMapsAsync();
 
 		Task<bool> SetGoogleMapsAsync(string apiKey);
 	}
