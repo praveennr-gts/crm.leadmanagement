@@ -229,5 +229,47 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				IdRegion = idRegion
 			});
 		}
+
+		public async Task<bool> GetAutoActivateNewListingSlidesAsync(int idAppUser)
+			=> await QueryFirstOrDefaultAsync<bool>(
+				"usp_CRM_BrokerWebsiteMediaCarousel_GetAutoActivateNewListingSlides", new
+				{
+					IdAppUser = idAppUser
+				});
+
+		public async Task<int> SetAutoActivateNewListingSlidesAsync(int idAppUser, bool autoActivate)
+			=> await ExecuteAsync("usp_CRM_BrokerWebsiteMediaCarousel_SetAutoActivateNewListingSlides", new
+			{
+				IdAppUser = idAppUser,
+				AutoActivate = autoActivate
+			});
+
+		public async Task<string> GetFeedListingIdsAsync(int idAppUser)
+			=> await QueryFirstOrDefaultAsync<string>("usp_CRM_BrokerWebsiteMediaCarousel_GetFeedListingIds", new
+			{
+				IdAppUser = idAppUser
+			});
+
+		public async Task<int> SetFeedListingIdsAsync(int idAppUser, string feedListingIds)
+			=> await ExecuteAsync("usp_CRM_BrokerWebsiteMediaCarousel_SetFeedListingIds", new
+			{
+				IdAppUser = idAppUser,
+				FeedListingIds = feedListingIds
+			});
+
+		public async Task<bool> GetHasNewListingsBeenAddedAsync(int idAppUser)
+			=> await QueryFirstOrDefaultAsync<bool>(
+				"usp_CRM_BrokerWebsiteMediaCarousel_GetHasNewListingsBeenAdded", new
+				{
+					IdAppUser = idAppUser
+				});
+
+		public async Task<int> SetHasNewListingsBeenAddedAsync(int idAppUser, bool hasNewListingsBeenAdded)
+			=> await ExecuteAsync("usp_CRM_BrokerWebsiteMediaCarousel_SetHasNewListingsBeenAdded", new
+			{
+				IdAppUser = idAppUser,
+				HasNewListingsBeenAdded = hasNewListingsBeenAdded
+			});
+
 	}
 }
