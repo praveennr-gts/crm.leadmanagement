@@ -162,70 +162,83 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <returns></returns>
 		public async Task<bool> AutoActivateNewListingSlidesAsync(int idAppUser, bool autoActivate)
 		{
-			// save AutoActivate in the DB
+			// persist AutoActivate flag in DB
 			if (await _mediaCarouselDAL.SetAutoActivateNewListingSlidesAsync(idAppUser, autoActivate) <= 0)
 			{
 				return false;
 			}
 
-			if (autoActivate)
+			if (!autoActivate)
 			{
-				// fetch saved feed (FeedListingIds) via the new SP from the DB
-				var oldFeedListingsIds = await _mediaCarouselDAL.GetFeedListingIdsAsync(idAppUser);
-				// parse CSV string to a list of IDs (trimming spaces just in case)
-				var oldIds = oldFeedListingsIds
-					.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
-					.Select(x => x.Trim())
-					.ToList();
+				// clear FeedListingIds (set it to NULL in the DB) when disabling
+				await _mediaCarouselDAL.SetFeedListingIdsAsync(idAppUser, null);
+				return true;
+			}
 
-				// get and process the ES feed listings
-				var myExclusiveListings = (await _listingsBL.GetExclusiveListingsFeedAsync()).ToList();
-				var newIds = myExclusiveListings.Select(l => l.IdListing).ToList();
+			// load previous saved feed IDs (FeedListingIds) via the new SP from the DB
+			var oldFeedListingsIds = await _mediaCarouselDAL.GetFeedListingIdsAsync(idAppUser) ?? string.Empty;
 
-				// compare with the current listings feed to detect the new IDs
-				var newlyAdded = newIds.Count == 0
-					? new List<string>()
-					: oldIds.Count == 0
-						? newIds
-						: newIds.Distinct().Except(oldIds, StringComparer.OrdinalIgnoreCase).ToList();
+			// parse CSV string to a list of IDs (trimming spaces just in case)
+			var oldIds = oldFeedListingsIds
+				.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+				.Select(x => x.Trim())
+				.ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-				// for new IDs, if any
-				if (newlyAdded.Any())
+			// load current ES feed IDs - process the ES feed listings
+			var myExclusiveListings = (await _listingsBL.GetExclusiveListingsFeedAsync()).ToList();
+			var newIds = myExclusiveListings
+				.Select(l => l.IdListing)
+				.Where(id => !string.IsNullOrWhiteSpace(id))
+				.ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+			// detect newly added listings
+			var newlyAdded = newIds.Except(oldIds).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+			// for new IDs, if any
+			if (!newlyAdded.Any())
+			{
+				return true;
+			}
+
+			// 1. Build listing slides from ES feed for the newly added listings
+			var newListings = myExclusiveListings.Where(l => newlyAdded.Contains(l.IdListing)).ToList();
+			var newListingSlides = Mapper.Map<List<Slide>>(newListings);
+
+			if (newListingSlides.Any())
+			{
+				foreach (var slide in newListingSlides)
 				{
-					// insert as new listing slides (existing SP)
-
-
-					// activate the new listings slides in MediaCarousel, using the existing SP - extend actions to call stored procedure that activates slides by IdSlide.
-
-
-					// save new listings IDs (FeedListingIds) via the new SP
-					var newFeedListingsIds = string.Join(",", newIds.Distinct().ToList());
-					if (!string.IsNullOrWhiteSpace(newFeedListingsIds))
-					{
-						await _mediaCarouselDAL.SetFeedListingIdsAsync(idAppUser, newFeedListingsIds);
-					}
+					slide.IdSlide = 0;
+					slide.Type = SlideType.listing.ToString();
+					slide.Active = "N";
 				}
 
-				/*
-				 * Integration with DB:
-				 *	Create repository methods to:
-				 *		Get/set AutoActivate field (via new SP).
-				 *		Get/set FeedListingIds field (via new SPs).
-				 *		Insert new slides (existing SP).
-				 *		Activate slides in MediaCarousel (existing SP).
-				 *		Ensure support for bulk operations (multiple IDs at once).
-				 *
-				 * Notifications / Events:
-				 *		After auto-activating new slides, raise an event/response/flag back to FE so a modal/notification can be shown to the user.
-				 *		Provide slide IDs in the response so FE can link directly to them/MediaCarousel.
-				 */
+				// 2. Save new listing slides to DB
+				await SaveSlidesAsync(idAppUser, newListingSlides, false);
 
+				// 3. Fetch DB saved listing slides to get IdSlide values
+				var dbListingSlides = (await GetDbSlidesAsync(
+					idAppUser, SlideType.listing.ToString(), false)).ToList();
+
+				// 4. Activate only the newly added listing slides
+				foreach (var dbSlide in dbListingSlides
+					         .Where(s => s.IdSlide > 0 &&
+					                     newlyAdded.Contains(s.IdListing)))
+				{
+					//TODO: replace with bulk activation SP (multiple IDs at once).
+					await _mediaCarouselDAL.SlidesActivationByIdAsync(idAppUser, true, dbSlide.IdSlide, false);
+				}
 			}
-			else
-			{
-				// clear FeedListingIds (set it to NULL in the DB)
-				await _mediaCarouselDAL.SetFeedListingIdsAsync(idAppUser, null);
-			}
+
+			// 5. Persist the updated feed snapshot
+			var newFeedListingsIds = string.Join(",", newIds);
+			await _mediaCarouselDAL.SetFeedListingIdsAsync(idAppUser, newFeedListingsIds);
+
+			/*
+			 * Notifications / Events:
+			 *		After auto-activating new slides, raise an event/response/flag back to FE so a modal/notification can be shown to the user.
+			 *		Provide slide IDs in the response so FE can link directly to them/MediaCarousel.
+			 */
 
 			return true;
 		}
