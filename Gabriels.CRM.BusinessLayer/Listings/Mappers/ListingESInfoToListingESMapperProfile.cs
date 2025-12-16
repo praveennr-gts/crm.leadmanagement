@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
+using Gabriels.CRM.Common.Utilities;
 
 namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 {
@@ -330,7 +331,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					{
 						var phones = src.Agents.Where(a => a.Contact?.Phones != null && a.Contact.Phones.Length > 0)
 							.Select(ag => ag.Contact.Phones.FirstOrDefault(pp => pp.Type.Equals(PhoneType.Primary)));
-						return string.Join("^", phones.Where(phone => phone != null && !string.IsNullOrEmpty(phone.Number)).Select(p => p.Number));
+						return string.Join("^", phones.Where(phone => phone != null && !string.IsNullOrEmpty(phone.Number)).Select(p => HelperMethods.UsPhoneFormat(p.Number)));
 					}
 
 					return null;
@@ -341,7 +342,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					{
 						var phones = src.Agents.Where(a => a.Contact?.Phones != null && a.Contact.Phones.Length > 0)
 							.Select(ag => ag.Contact.Phones.FirstOrDefault(pp => pp.Type.Equals(PhoneType.Secondary)));
-						return string.Join("^", phones.Where(phone => phone != null && !string.IsNullOrEmpty(phone.Number)).Select(p => p.Number));
+						return string.Join("^", phones.Where(phone => phone != null && !string.IsNullOrEmpty(phone.Number)).Select(p => HelperMethods.UsPhoneFormat(p.Number)));
 					}
 
 					return null;
