@@ -15,7 +15,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		Task<bool> SlidesActivationAsync(int idAppUser, int? idSlide, bool? allSlides, bool allListingSlides, bool allNeighborhoodSlides, bool allCustomSlides, bool activateSlides, bool isAgent = true);
 		
-		Task<bool> BrokerSlidesActivationAsync(int idAppUser, int? idSlide, bool? allSlides, bool allListingSlides, bool allNeighborhoodSlides, bool allCustomSlides, bool activateSlides, bool isAgent = true);
+		Task<bool> BrokerSlidesActivationAsync(int idAppUser, int? idSlide, bool? allSlides, bool allListingSlides, bool allNeighborhoodSlides, bool allCustomSlides, bool activateSlides);
 
 		Task<bool> ReorderSlidesAsync(ApplicationUser user, int id, int newOrderNo);
 
@@ -36,5 +36,13 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		Task<IEnumerable<Location>> GetVideoLocationsAsync(int idAppUser, bool isAgent = true);
 
 		Task<IEnumerable<Slide>> GetVideosByLocationAsync(int idAppUser, int idRegion, bool isAgent = true);
+
+		Task<bool> GetAutoActivateNewListingSlidesAsync(int idAppUser);
+
+		Task<bool> AutoActivateNewListingSlidesAsync(int idAppUser, bool autoActivate);
+
+		Task<bool> GetHasNewListingsBeenAddedAsync(int idAppUser);
+
+		Task<bool> SetHasNewListingsBeenAddedAsync(int idAppUser, bool status);
 	}
 }

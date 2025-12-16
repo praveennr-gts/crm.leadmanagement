@@ -18,6 +18,14 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string ActivateBrokerSlides = "activateBrokerSlides";
 		private const string DeactivateBrokerSlides = "deactivateBrokerSlides";
 
+		private const string GetAutoActivateNewListingSlides = "getAutoActivateNewListingSlides";
+		private const string AutoActivateNewListingSlides = "autoActivateNewListingSlides";
+		private const string EnableAutoActivateNewListingSlides = "enableAutoActivateNewListingSlides";
+		private const string DisableAutoActivateNewListingSlides = "disableAutoActivateNewListingSlides";
+
+		private const string GetHasNewListingsBeenAdded = "getHasNewListingsBeenAdded";
+		private const string SetHasNewListingsBeenAdded = "setHasNewListingsBeenAdded";
+
 		private const string GetSlides = "getSlides";
 		private const string ActivateSlides = "activateSlides";
 		private const string DeactivateSlides = "deactivateSlides";
@@ -131,7 +139,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var neighborhoods = ActionParameters.GetBool("Neighborhoods");
 					var custom = ActionParameters.GetBool("Custom");
 
-					var response = await MediaCarouselBL.BrokerSlidesActivationAsync(user.IdAppUser, id, null, listings, neighborhoods, custom, true, !user.IsBroker);
+					var response = await MediaCarouselBL.BrokerSlidesActivationAsync(user.IdAppUser, id, null, listings, neighborhoods, custom, true);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -149,13 +157,91 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var neighborhoods = ActionParameters.GetBool("Neighborhoods");
 					var custom = ActionParameters.GetBool("Custom");
 
-					var response = await MediaCarouselBL.BrokerSlidesActivationAsync(user.IdAppUser, id, all, listings, neighborhoods, custom, false, !user.IsBroker);
+					var response = await MediaCarouselBL.BrokerSlidesActivationAsync(user.IdAppUser, id, all, listings, neighborhoods, custom, false);
 					return new ProcessActionResult
 					{
 						Status = response,
 						Message = response
 							? string.Empty
 							: "Broker's slides deactivation was unsuccessful! Please try again or contact support."
+					};
+				}
+
+				case GetAutoActivateNewListingSlides:
+				{
+					var result = await MediaCarouselBL.GetAutoActivateNewListingSlidesAsync(user.IdAppUser);
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							AutoActivate = result
+						}
+					};
+				}
+
+				case AutoActivateNewListingSlides:
+				{
+					var autoActivate = ActionParameters.GetBoolOrNull("AutoActivate") ?? false;
+
+					var response = await MediaCarouselBL.AutoActivateNewListingSlidesAsync(user.IdAppUser, autoActivate);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Broker's auto-activation for the new listing slides was not changed! Please try again or contact support."
+					};
+				}
+
+				case EnableAutoActivateNewListingSlides:
+				{
+					var response = await MediaCarouselBL.AutoActivateNewListingSlidesAsync(user.IdAppUser, true);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Broker's auto-activation for the new listing slides was not enabled! Please try again or contact support."
+					};
+				}
+
+				case DisableAutoActivateNewListingSlides:
+				{
+					var response = await MediaCarouselBL.AutoActivateNewListingSlidesAsync(user.IdAppUser, false);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Broker's auto-activation for the new listing slides was not disabled! Please try again or contact support."
+					};
+				}
+
+				case GetHasNewListingsBeenAdded:
+				{
+					var result = await MediaCarouselBL.GetHasNewListingsBeenAddedAsync(user.IdAppUser);
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							HasNewListingsBeenAdded = result
+						}
+					};
+				}
+
+				case SetHasNewListingsBeenAdded:
+				{
+					var hasNew = ActionParameters.GetBoolOrNull("HasNewListingsBeenAdded") ?? false;
+
+					var response = await MediaCarouselBL.SetHasNewListingsBeenAddedAsync(user.IdAppUser, hasNew);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Broker's flag HasNewListingsBeenAdded was not save successfully! Please try again or contact support."
 					};
 				}
 
