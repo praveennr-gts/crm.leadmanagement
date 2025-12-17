@@ -18,5 +18,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite
 
 		[Obsolete]
 		public string SSLCertificateFilePath { get; set; }
-	}
+
+        public string PreLaunchSite { get; set; }
+    }
 }
