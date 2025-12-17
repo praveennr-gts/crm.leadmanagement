@@ -2807,7 +2807,7 @@ BEGIN
 
 				IF @TurtleBackURL LIKE '%outdoor-recreation%'
 				BEGIN
-					SET @TurtleIdTag = 89209
+					SET @TurtleIdTag = 89200
 				END
 
 				IF @TurtleBackURL LIKE '%oasis-suites%'
@@ -2831,7 +2831,8 @@ BEGIN
 					SET @TurtleIdTag = 89192
 				END
 
-				IF @TurtleBackURL LIKE '%willow%'
+				IF (@TurtleBackURL LIKE '%willow%')
+					AND (@TurtleBackURL NOT LIKE '%willow-grande%')
 				BEGIN
 					SET @TurtleIdTag = 89193
 				END
