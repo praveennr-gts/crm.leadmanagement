@@ -25,6 +25,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 		private const string GetHasNewListingsBeenAdded = "getHasNewListingsBeenAdded";
 		private const string SetHasNewListingsBeenAdded = "setHasNewListingsBeenAdded";
+		private const string CheckNewFeedListings = "checkNewFeedListings";
 
 		private const string GetSlides = "getSlides";
 		private const string ActivateSlides = "activateSlides";
@@ -242,6 +243,18 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Message = response
 							? string.Empty
 							: "Broker's flag HasNewListingsBeenAdded was not save successfully! Please try again or contact support."
+					};
+				}
+
+				case CheckNewFeedListings:
+				{
+					var response = await MediaCarouselBL.CheckForNewFeedListings(user.IdAppUser);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Checking for new listings from ES feed was not successfully completed. Please try again or contact support."
 					};
 				}
 
