@@ -248,7 +248,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case CheckNewFeedListings:
 				{
-					var response = await MediaCarouselBL.CheckForNewFeedListings(user.IdAppUser);
+					// TODO: This should be replace with the call for MediaCarouselBL.CheckNewFeedListingsThrottled, if approved.
+					var response = await MediaCarouselBL.CheckNewFeedListings(user.IdAppUser);
+
 					return new ProcessActionResult
 					{
 						Status = response,

@@ -16,6 +16,15 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
 	public class MediaCarouselBL : BaseBL, IMediaCarouselBL
 	{
+		/// <summary>
+		/// Throttling strategy options:
+		/// * 15 min (recommended)	=>	Normal dashboard usage
+		/// * 30–60 min			=>	Large ES feeds
+		/// * Once per day	=>	Very heavy processing
+		/// * Background job only	=>	Enterprise scale
+		/// </summary>
+		private static readonly TimeSpan ListingFeedCheckThrottle = TimeSpan.FromMinutes(60);
+		
 		private readonly IMediaCarouselDAL _mediaCarouselDAL;
 		private readonly IListingsBL _listingsBL;
 		private readonly IAdminToolBL _adminToolBL;
@@ -195,7 +204,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// Handles the ES feed check and the update for the FeedListingIds field for Broker's Media Carousel
 		/// </summary>
 		/// <remarks>
-		/// When to call CheckForNewFeedListings - Best options:
+		/// When to call CheckNewFeedListings - Best options:
 		///   * Scheduled background job(ideal)
 		///   * After ES feed refresh
 		///   * Broker login / dashboard load(with throttling)
@@ -203,7 +212,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// </remarks>
 		/// <param name="idAppUser"></param>
 		/// <returns></returns>
-		public async Task<bool> CheckForNewFeedListings(int idAppUser)
+		public async Task<bool> CheckNewFeedListings(int idAppUser)
 		{
 			// 1. Check if AutoActivate is enabled
 			var isAutoActivateEnabled = await _mediaCarouselDAL.GetAutoActivateNewListingSlidesAsync(idAppUser);
@@ -278,6 +287,40 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			 */
 
 			return true;
+		}
+
+		/// <summary>
+		/// Dashboard after-load should only trigger, never decide.
+		/// The backend owns throttling, safety, and correctness.
+		/// </summary>
+		/// <remarks>
+		/// This should replace the call for <see cref="CheckNewFeedListings" /> in MediaCarouselHandler.ashx/CheckNewFeedListings action, if throttled is approved.
+		/// </remarks>
+		/// <param name="idAppUser"></param>
+		/// <returns></returns>
+		public async Task<bool> CheckNewFeedListingsThrottled(int idAppUser)
+		{
+			// 1. Check AutoActivate flag first (cheap)
+			var isAutoActivateEnabled = await _mediaCarouselDAL.GetAutoActivateNewListingSlidesAsync(idAppUser);
+			if (!isAutoActivateEnabled)
+			{
+				return true;
+			}
+
+			// 2. Read last execution time
+			var lastCheckUtc = await _mediaCarouselDAL.GetLastFeedListingIdsCheckUtcAsync(idAppUser);
+
+			// 3. Throttle
+			if (lastCheckUtc.HasValue && DateTime.UtcNow - lastCheckUtc.Value < ListingFeedCheckThrottle)
+			{
+				return true; // silently skip
+			}
+
+			// 4. Update timestamp FIRST (prevents concurrent runs)
+			await _mediaCarouselDAL.SetLastFeedListingIdsCheckUtcAsync(idAppUser, DateTime.UtcNow);
+
+			// 5. Execute actual logic
+			return await CheckNewFeedListings(idAppUser);
 		}
 
 		/// <summary>
