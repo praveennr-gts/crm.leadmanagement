@@ -5,6 +5,7 @@ using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -271,5 +272,18 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				HasNewListingsBeenAdded = hasNewListingsBeenAdded
 			});
 
+		public async Task<DateTime?> GetLastFeedListingIdsCheckUtcAsync(int idAppUser)
+			=> await QueryFirstOrDefaultAsync<DateTime?>(
+				"usp_CRM_BrokerWebsiteMediaCarousel_GetLastFeedListingCheckUtc", new
+				{
+					IdAppUser = idAppUser
+				});
+
+		public async Task<int> SetLastFeedListingIdsCheckUtcAsync(int idAppUser, DateTime utcNow)
+			=> await ExecuteAsync("usp_CRM_BrokerWebsiteMediaCarousel_SetLastFeedListingIdsCheckUtc", new
+			{
+				IdAppUser = idAppUser,
+				LastFeedListingIdsCheckUtc = utcNow
+			});
 	}
 }
