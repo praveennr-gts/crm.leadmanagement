@@ -16,6 +16,15 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
 	public class MediaCarouselBL : BaseBL, IMediaCarouselBL
 	{
+		/// <summary>
+		/// Throttling strategy options:
+		/// * 15 min (recommended)	=>	Normal dashboard usage
+		/// * 30–60 min			=>	Large ES feeds
+		/// * Once per day	=>	Very heavy processing
+		/// * Background job only	=>	Enterprise scale
+		/// </summary>
+		private static readonly TimeSpan ListingFeedCheckThrottle = TimeSpan.FromMinutes(60);
+		
 		private readonly IMediaCarouselDAL _mediaCarouselDAL;
 		private readonly IListingsBL _listingsBL;
 		private readonly IAdminToolBL _adminToolBL;
@@ -175,7 +184,44 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				return true;
 			}
 
-			// load previous saved feed IDs (FeedListingIds) via the new SP from the DB
+			// AutoActivate was just turned ON:
+
+			// initialize FeedListingIds snapshot from current ES feed
+			var myExclusiveListings = await _listingsBL.GetExclusiveListingsFeedAsync();
+
+			var feedIds = myExclusiveListings
+				.Select(l => l.IdListing)
+				.Where(id => !string.IsNullOrWhiteSpace(id))
+				.Distinct(StringComparer.OrdinalIgnoreCase);
+
+			var feedIdsCsv = string.Join(",", feedIds);
+
+			await _mediaCarouselDAL.SetFeedListingIdsAsync(idAppUser, feedIdsCsv);
+			return true;
+		}
+
+		/// <summary>
+		/// Handles the ES feed check and the update for the FeedListingIds field for Broker's Media Carousel
+		/// </summary>
+		/// <remarks>
+		/// When to call CheckNewFeedListings - Best options:
+		///   * Scheduled background job(ideal)
+		///   * After ES feed refresh
+		///   * Broker login / dashboard load(with throttling)
+		///   ! Do NOT call it from AutoActivateNewListingSlidesAsync
+		/// </remarks>
+		/// <param name="idAppUser"></param>
+		/// <returns></returns>
+		public async Task<bool> CheckNewFeedListings(int idAppUser)
+		{
+			// 1. Check if AutoActivate is enabled
+			var isAutoActivateEnabled = await _mediaCarouselDAL.GetAutoActivateNewListingSlidesAsync(idAppUser);
+			if (!isAutoActivateEnabled)
+			{
+				return true;
+			}
+
+			// 2. load previous saved feed IDs (FeedListingIds) via the new SP from the DB
 			var oldFeedListingsIds = await _mediaCarouselDAL.GetFeedListingIdsAsync(idAppUser) ?? string.Empty;
 
 			// parse CSV string to a list of IDs (trimming spaces just in case)
@@ -184,14 +230,14 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				.Select(x => x.Trim())
 				.ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-			// load current ES feed IDs - process the ES feed listings
+			// 3. load current ES feed IDs - process the ES feed listings
 			var myExclusiveListings = (await _listingsBL.GetExclusiveListingsFeedAsync()).ToList();
 			var newIds = myExclusiveListings
 				.Select(l => l.IdListing)
 				.Where(id => !string.IsNullOrWhiteSpace(id))
 				.ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-			// detect newly added listings
+			// 4. Detect newly added listings
 			var newlyAdded = newIds.Except(oldIds).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
 			// for new IDs, if any
@@ -200,7 +246,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				return true;
 			}
 
-			// 1. Build listing slides from ES feed for the newly added listings
+			// 5. Build listing slides from ES feed for the newly added listings
 			var newListings = myExclusiveListings.Where(l => newlyAdded.Contains(l.IdListing)).ToList();
 			var newListingSlides = Mapper.Map<List<Slide>>(newListings);
 
@@ -213,14 +259,14 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 					slide.Active = "N";
 				}
 
-				// 2. Save new listing slides to DB
+				// 6. Save new listing slides to DB
 				await SaveSlidesAsync(idAppUser, newListingSlides, false);
 
-				// 3. Fetch DB saved listing slides to get IdSlide values
+				// 7. Fetch DB saved listing slides to get IdSlide values
 				var dbListingSlides = (await GetDbSlidesAsync(
 					idAppUser, SlideType.listing.ToString(), false)).ToList();
 
-				// 4. Activate only the newly added listing slides
+				// 8. Activate only the newly added listing slides
 				foreach (var dbSlide in dbListingSlides
 					         .Where(s => s.IdSlide > 0 &&
 					                     newlyAdded.Contains(s.IdListing)))
@@ -230,7 +276,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				}
 			}
 
-			// 5. Persist the updated feed snapshot
+			// 9. Update feed snapshot
 			var newFeedListingsIds = string.Join(",", newIds);
 			await _mediaCarouselDAL.SetFeedListingIdsAsync(idAppUser, newFeedListingsIds);
 
@@ -241,6 +287,40 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			 */
 
 			return true;
+		}
+
+		/// <summary>
+		/// Dashboard after-load should only trigger, never decide.
+		/// The backend owns throttling, safety, and correctness.
+		/// </summary>
+		/// <remarks>
+		/// This should replace the call for <see cref="CheckNewFeedListings" /> in MediaCarouselHandler.ashx/CheckNewFeedListings action, if throttled is approved.
+		/// </remarks>
+		/// <param name="idAppUser"></param>
+		/// <returns></returns>
+		public async Task<bool> CheckNewFeedListingsThrottled(int idAppUser)
+		{
+			// 1. Check AutoActivate flag first (cheap)
+			var isAutoActivateEnabled = await _mediaCarouselDAL.GetAutoActivateNewListingSlidesAsync(idAppUser);
+			if (!isAutoActivateEnabled)
+			{
+				return true;
+			}
+
+			// 2. Read last execution time
+			var lastCheckUtc = await _mediaCarouselDAL.GetLastFeedListingIdsCheckUtcAsync(idAppUser);
+
+			// 3. Throttle
+			if (lastCheckUtc.HasValue && DateTime.UtcNow - lastCheckUtc.Value < ListingFeedCheckThrottle)
+			{
+				return true; // silently skip
+			}
+
+			// 4. Update timestamp FIRST (prevents concurrent runs)
+			await _mediaCarouselDAL.SetLastFeedListingIdsCheckUtcAsync(idAppUser, DateTime.UtcNow);
+
+			// 5. Execute actual logic
+			return await CheckNewFeedListings(idAppUser);
 		}
 
 		/// <summary>
@@ -259,7 +339,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <returns></returns>
 		public async Task<bool> SetHasNewListingsBeenAddedAsync(int idAppUser, bool status)
 			=> await _mediaCarouselDAL.SetHasNewListingsBeenAddedAsync(idAppUser, status) > 0;
-
+		
 		/// <summary>
 		/// Handles Broker's slides activation adn deactivation actions, with listing slides from ES Feed
 		/// </summary>

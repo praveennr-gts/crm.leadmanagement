@@ -44,5 +44,9 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		Task<bool> GetHasNewListingsBeenAddedAsync(int idAppUser);
 
 		Task<bool> SetHasNewListingsBeenAddedAsync(int idAppUser, bool status);
+
+		Task<bool> CheckNewFeedListings(int idAppUser);
+
+		Task<bool> CheckNewFeedListingsThrottled(int idAppUser);
 	}
 }

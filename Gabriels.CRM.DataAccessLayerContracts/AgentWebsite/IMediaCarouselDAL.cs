@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -45,5 +46,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 		Task<bool> GetHasNewListingsBeenAddedAsync(int idAppUser);
 
 		Task<int> SetHasNewListingsBeenAddedAsync(int idAppUser, bool status);
+
+		Task<DateTime?> GetLastFeedListingIdsCheckUtcAsync(int idAppUser);
+
+		Task<int> SetLastFeedListingIdsCheckUtcAsync(int idAppUser, DateTime utcNow);
 	}
 }
