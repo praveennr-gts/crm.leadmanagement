@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -8,6 +9,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Common
 {
 	public static class SlideHelper
 	{
+		private static readonly Random Random = new Random();
+
 		public static IEnumerable<Slide> ProcessListingSlidesFromFeed(IEnumerable<Slide> listingSlides)
 		{
 			var slides = listingSlides.ToList();
@@ -57,8 +60,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Common
 
 			//step 1 - extract first digits in the string (up to 5)
 
-			//captures the first sequence containing up to 5 digits, ignoring non-digits in between
-			var firstPartMatch = Regex.Match(input, @"\d(?:\D*\d){0,4}");
+			//captures the first sequence containing up to 2 digits, ignoring non-digits in between
+			var firstPartMatch = Regex.Match(input, @"\d(?:\D*\d){0,1}");
 			var firstPart = firstPartMatch.Success
 				//strips non-digits without manual iteration
 				? Regex.Replace(firstPartMatch.Value, @"\D", "")
@@ -72,13 +75,22 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Common
 				? secondPartMatch.Groups[1].Value
 				: string.Empty;
 
-			// take up to last 5 digits (no enforcement)
-			if (secondPart.Length > 5)
+			// take up to last 4 digits (no enforcement)
+			if (secondPart.Length > 4)
 			{
-				secondPart = secondPart.Substring(secondPart.Length - 5);
+				secondPart = secondPart.Substring(secondPart.Length - 4);
 			}
 
-			var combined = firstPart + secondPart;
+			// step 3 - append a random 2-digit number (10–99)
+			int randomNumber;
+			lock (Random) // Random is NOT thread-safe
+			{
+				randomNumber = Random.Next(10, 100);
+			}
+
+			var thirdPart = randomNumber.ToString("D2");
+
+			var combined = firstPart + secondPart + thirdPart;
 
 			return !string.IsNullOrWhiteSpace(combined) &&
 			       int.TryParse(combined, out var fallbackResult)
