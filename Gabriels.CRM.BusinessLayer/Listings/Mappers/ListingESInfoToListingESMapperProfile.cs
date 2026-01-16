@@ -891,7 +891,11 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.StatusFlags, map => map.MapFrom(src => src.Flags.Status))
 				.ForMember(dst => dst.IsManuallyEntered, map => map.MapFrom(src => src.Meta.IdWeb != null &&
 					src.Meta.IdWeb.StartsWith("crm", StringComparison.OrdinalIgnoreCase) &&
-					src.Meta.IdWeb.EndsWith("el", StringComparison.OrdinalIgnoreCase)));
-		}
+					src.Meta.IdWeb.EndsWith("el", StringComparison.OrdinalIgnoreCase)))
+                .ForMember(dst => dst.PhotosWithCaption, map => map.MapFrom(src => src.Media.Photos));
+
+            CreateMap<Photo, Entities.Listings.ListingsES.Listing.Photo>()
+                .ForMember(dst => dst.Caption, map => map.MapFrom(src => src.Caption.Value));
+        }
 	}
 }
