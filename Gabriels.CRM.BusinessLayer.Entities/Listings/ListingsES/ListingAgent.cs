@@ -1,6 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.Base;
 
-namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES
+namespace Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES
 {
 	public class ListingAgent : IBusinessEntity
 	{

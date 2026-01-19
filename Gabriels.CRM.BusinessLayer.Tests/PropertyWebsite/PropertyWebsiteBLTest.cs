@@ -1,7 +1,10 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
+using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.BusinessLayer.PropertyWebsite;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Entities.Enums;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.PropertyWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.PropertyWebsite;
@@ -12,9 +15,7 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.PropertyWebsite
 {
-	using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
-	using Gabriels.CRM.Common.Entities.Enums;
-	using Gabriels.CRM.DataAccessLayer.Entities.Common;
+
 
 	[TestFixture]
 	public class PropertyWebsiteBLTest

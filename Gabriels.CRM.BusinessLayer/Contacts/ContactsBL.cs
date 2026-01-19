@@ -14,10 +14,12 @@ using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
+using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.BusinessLayer.TimeZone;
-using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Constants;
+using Gabriels.CRM.Common.Entities.Configuration;
+using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
@@ -34,8 +36,6 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Gabriels.CRM.Common.Entities.Configuration;
-using Gabriels.CRM.Common.Entities.Enums;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {

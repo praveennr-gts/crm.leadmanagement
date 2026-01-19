@@ -1,7 +1,7 @@
 ﻿using Gabriels.CRM.BusinessLayer.DXService;
 using Gabriels.CRM.BusinessLayer.Entities.DX;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
-using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
+using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES.Listing;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 

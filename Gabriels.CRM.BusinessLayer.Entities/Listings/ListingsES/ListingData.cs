@@ -1,5 +1,4 @@
-﻿using System;
-namespace Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES
+﻿namespace Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES
 {
 	public class ListingData
 	{

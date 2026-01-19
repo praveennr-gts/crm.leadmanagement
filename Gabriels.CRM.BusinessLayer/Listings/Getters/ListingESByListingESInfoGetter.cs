@@ -1,15 +1,15 @@
-﻿using System;
+﻿using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES.Listing;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.BusinessLayer.WebsiteSettings;
+using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Web;
-using Gabriels.CRM.BusinessLayer.Base;
-using Gabriels.CRM.BusinessLayer.TimeZone;
-using Gabriels.CRM.BusinessLayer.WebsiteSettings;
-using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
-using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
 
 namespace Gabriels.CRM.BusinessLayer.Listings.Getters
 {

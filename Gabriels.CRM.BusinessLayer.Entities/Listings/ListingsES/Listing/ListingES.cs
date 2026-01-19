@@ -1,9 +1,7 @@
-﻿using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES.Listing;
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.Web.Script.Serialization;
 
-namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
+namespace Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES.Listing
 {
 	public class ListingES
 	{
@@ -207,9 +205,9 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public List<KeyValuePair<int, string>> Photos { get; set; }
 
-        public Photo[] PhotosWithCaption { get; set; }
+		public Photo[] PhotosWithCaption { get; set; }
 
-        public List<KeyValuePair<int, string>> PhotosUrlEncoded { get; set; }
+		public List<KeyValuePair<int, string>> PhotosUrlEncoded { get; set; }
 
 		public string PostedDaysAgo { get; set; }
 
@@ -284,6 +282,7 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 		public bool? IsPropertyWebsiteAvailable { get; set; }
 
 		public string BuildingName { get; set; }
-        public bool? IsManuallyEntered { get; set; }
-    }
+
+		public bool? IsManuallyEntered { get; set; }
+	}
 }

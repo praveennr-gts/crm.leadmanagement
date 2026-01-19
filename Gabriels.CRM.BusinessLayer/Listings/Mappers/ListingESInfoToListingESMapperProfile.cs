@@ -1,12 +1,13 @@
 ﻿using AutoMapper;
-using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
-using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
+using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES.Listing;
+using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Base.Sales.Elements;
+using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
-using Gabriels.CRM.Common.Utilities;
+using Photo = Gabriels.CRM.DataAccessLayer.Entities.RecordES.Base.Sales.Elements.Photo;
 
 namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 {
