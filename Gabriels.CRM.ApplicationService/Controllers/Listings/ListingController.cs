@@ -1,11 +1,13 @@
 ﻿using AutoMapper;
-using Gabriels.CRM.ApplicationService.Models;
+using Gabriels.CRM.ApplicationService.Enums;
+using Gabriels.CRM.ApplicationService.Models.Listings;
+using Gabriels.CRM.ApplicationService.Responses;
 using Gabriels.CRM.BusinessLayer.Agents;
 using Gabriels.CRM.BusinessLayer.Entities.Agents;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES;
+using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.BusinessLayer.Listings;
-using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
-using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
+using Gabriels.CRM.Common.Entities.Configuration;
 using log4net;
 using System;
 using System.Collections.Generic;
@@ -13,10 +15,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Http;
-using Gabriels.CRM.ApplicationService.Enums;
-using Gabriels.CRM.ApplicationService.Models.Listings;
-using Gabriels.CRM.ApplicationService.Responses;
-using Gabriels.CRM.Common.Entities.Configuration;
 using ListingsMapperProfile = Gabriels.CRM.ApplicationService.Mappers.ListingsMapperProfile;
 
 namespace Gabriels.CRM.ApplicationService.Controllers

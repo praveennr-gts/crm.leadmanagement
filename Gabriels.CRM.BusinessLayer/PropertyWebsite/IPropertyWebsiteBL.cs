@@ -1,14 +1,14 @@
 ﻿using Autofac.Extras.DynamicProxy;
+using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.BusinessLayer.Entities.PropertyWebsite;
+using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Interceptors.Setup;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 {
-	using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
-	using Gabriels.CRM.Common.Entities.Enums;
-	using System;
 
 	[Intercept(InterceptorService.Security)]
 	public interface IPropertyWebsiteBL

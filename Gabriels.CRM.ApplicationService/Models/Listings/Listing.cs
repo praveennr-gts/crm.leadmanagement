@@ -1,6 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES;
-using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
-using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
+using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES.Listing;
 using System.Collections.Generic;
 
 namespace Gabriels.CRM.ApplicationService.Models.Listings

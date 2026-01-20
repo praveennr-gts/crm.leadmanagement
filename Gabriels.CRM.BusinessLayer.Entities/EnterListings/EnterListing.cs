@@ -1,11 +1,10 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.Base;
-using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
-using System;
+using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES.Listing;
 using System.Collections.Generic;
 
 namespace Gabriels.CRM.BusinessLayer.Entities.EnterListings
 {
-    public class EnterListing : ListingES, IBusinessEntity
+	public class EnterListing : ListingES, IBusinessEntity
     {
         public int IdAccountGroup { get; set; }
         public int IdAccount { get; set; }        

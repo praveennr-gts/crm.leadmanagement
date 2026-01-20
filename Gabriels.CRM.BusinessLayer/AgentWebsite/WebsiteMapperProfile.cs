@@ -2,7 +2,7 @@
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Account.AdminTool;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
-using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
+using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 using System;
@@ -12,7 +12,7 @@ using Testimonial = Gabriels.CRM.BusinessLayer.Entities.AgentWebsite.Testimonial
 
 namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
-    public class WebsiteMapperProfile : Profile
+	public class WebsiteMapperProfile : Profile
 	{
 		public WebsiteMapperProfile()
 		{
