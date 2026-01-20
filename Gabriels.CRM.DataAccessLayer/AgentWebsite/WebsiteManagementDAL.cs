@@ -106,18 +106,18 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			=> await QueryFirstOrDefaultAsync<int>("usp_CRM_BrokerWebsiteSaveHomePageTemplate", new
 			{
 				IdAppUser = idAppUser,
-				TemplateId = template.TemplateId,
-				PrimaryColor = template.PrimaryColor,
-				SecondaryColor = template.SecondaryColor,
-				TertiaryColor = template.TertiaryColor,
-				AccentColor = template.AccentColor,
-				PrimaryFont = template.PrimaryFont,
-				SecondaryFont = template.SecondaryFont,
-				IdCategory = template.IdCategory,
-				Title = template.Title,
-				IsCurrentTemplate = template.IsCurrentTemplate,
-				Sections = template.Sections,
-				PreviewImage = template.PreviewImage				
+				template.TemplateId,
+				template.PrimaryColor,
+				template.SecondaryColor,
+				template.TertiaryColor,
+				template.AccentColor,
+				template.PrimaryFont,
+				template.SecondaryFont,
+				template.IdCategory,
+				template.Title,
+				template.IsCurrentTemplate,
+				template.Sections,
+				template.PreviewImage				
 			});
 
 		public async Task<int> SetActiveHomePageTemplateAsync(int idAppUser, string idTemplate)
@@ -144,12 +144,12 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			=> await ExecuteAsync("usp_CRM_BrokerWebsiteSetStyleGuide", new
 			{
 				IdAppUser = idAppUser,
-				PrimaryColor = styleGuide.PrimaryColor,
-				SecondaryColor = styleGuide.SecondaryColor,
-				TertiaryColor = styleGuide.TertiaryColor,
-				AccentColor = styleGuide.AccentColor,
-				PrimaryFont = styleGuide.PrimaryFont,
-				SecondaryFont = styleGuide.SecondaryFont
+				styleGuide.PrimaryColor,
+				styleGuide.SecondaryColor,
+				styleGuide.TertiaryColor,
+				styleGuide.AccentColor,
+				styleGuide.PrimaryFont,
+				styleGuide.SecondaryFont
 			});
 	}
 }
