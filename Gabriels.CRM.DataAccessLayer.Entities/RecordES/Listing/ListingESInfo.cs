@@ -8,7 +8,7 @@ using Newtonsoft.Json;
 namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing
 {
 	[JsonObject(Title = "listings")]
-	[Nest.ElasticsearchType(IdProperty = "Id", RelationName = "listings")]
+	[ElasticsearchType(IdProperty = "Id", RelationName = "listings")]
 	public class ListingESInfo : RawSalesRecord, IListingESInfo
 	{
 		[JsonProperty("_id")]
@@ -18,8 +18,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing
 		[JsonProperty("advertiser")]
 		public new ListingAdvertiser Advertiser
 		{
-			get { return base.Advertiser as ListingAdvertiser; }
-			set { base.Advertiser = value; }
+			get => base.Advertiser as ListingAdvertiser;
+			set => base.Advertiser = value;
 		}
 
 		[Nested]
@@ -30,8 +30,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing
 		[JsonProperty("features")]
 		public new ListingFeatures Features
 		{
-			get { return base.Features as ListingFeatures; }
-			set { base.Features = value; }
+			get => base.Features as ListingFeatures;
+			set => base.Features = value;
 		}
 
 		[Nested]
@@ -42,16 +42,16 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing
 		[JsonProperty("media")]
 		public new ListingMedia Media
 		{
-			get { return base.Media as ListingMedia; }
-			set { base.Media = value; }
+			get => base.Media as ListingMedia;
+			set => base.Media = value;
 		}
 
 		[Nested]
 		[JsonProperty("meta")]
 		public new ListingMeta Meta
 		{
-			get { return base.Meta as ListingMeta; }
-			set { base.Meta = value; }
+			get => base.Meta as ListingMeta;
+			set => base.Meta = value;
 		}
 
 		[Nested]

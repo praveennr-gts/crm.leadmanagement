@@ -3,7 +3,7 @@ using Gabriels.CRM.BusinessLayer.DXService;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.DX;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
-using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
+using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Entities.DataMiddleware;
 using Gabriels.CRM.Common.Entities.Enums;

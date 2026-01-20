@@ -1,8 +1,6 @@
-﻿using System.Linq;
-using AutoMapper;
-using Gabriels.CRM.BusinessLayer.Entities.Listings;
-using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
-using Gabriels.CRM.DataAccessLayer.Entities.Listings;
+﻿using AutoMapper;
+using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES.Listing;
+using System.Linq;
 using Listing = Gabriels.CRM.ApplicationService.Models.Listings.Listing;
 
 namespace Gabriels.CRM.ApplicationService.Mappers

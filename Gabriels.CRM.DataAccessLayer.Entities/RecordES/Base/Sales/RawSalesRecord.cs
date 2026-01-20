@@ -37,16 +37,16 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Base.Sales
 		[JsonProperty("media")]
 		public new SalesMedia Media
 		{
-			get { return base.Media as SalesMedia; }
-			set { base.Media = value; }
+			get => base.Media as SalesMedia;
+			set => base.Media = value;
 		}
 
 		[Nested]
 		[JsonProperty("meta")]
 		public new SalesMeta Meta
 		{
-			get { return base.Meta as SalesMeta; }
-			set { base.Meta = value; }
+			get => base.Meta as SalesMeta;
+			set => base.Meta = value;
 		}
 
 		[Nested]

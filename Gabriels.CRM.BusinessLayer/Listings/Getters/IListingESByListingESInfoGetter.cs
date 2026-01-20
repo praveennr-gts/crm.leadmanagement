@@ -1,4 +1,4 @@
-﻿using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
 using System.Threading.Tasks;
 

@@ -1,13 +1,10 @@
-﻿using System;
+﻿using AutoMapper;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES;
-using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
-using Nest;
-using Profile = AutoMapper.Profile;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
@@ -49,10 +46,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			CreateMap<ListingLeadInfo, ListingLead>()
 				.ForMember(dst => dst.Website, map => map.MapFrom(
-					(src, dest, result) =>
-					{
-						return new Website(src.IdWebsite, src.WebsiteUrl, src.WebsiteName);
-					}));
+					(src, dest, result) => new Website(src.IdWebsite, src.WebsiteUrl, src.WebsiteName)));
 
 			CreateMap<ListingDailyQuickLookConfigInfo, ListingDailyQuickLookConfig>();
 
@@ -94,7 +88,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			CreateMap<ListingShowingInfo, ListingShowing>()
 				.ForMember(dst => dst.IdShowing, map => map.MapFrom(src => src.IdShowingEvent));
 
-			CreateMap<ListingMarketingRequestInfo, Entities.Listings.ListingMarketingRequest>()
+			CreateMap<ListingMarketingRequestInfo, ListingMarketingRequest>()
 				.ForMember(dst => dst.Designer, map => map.MapFrom(src => src.PreferredDesigner));
 
 			CreateMap<TypeMultimedia, TypeMultimediaInfo>();
