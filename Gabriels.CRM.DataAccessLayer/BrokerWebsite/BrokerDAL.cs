@@ -189,5 +189,15 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 				IdMLS = idMls,
 				IsActive = isActive
 			});
+
+		public async Task<string> GetTempAuthTokenForAgentLogin(int idWebsite, string idAgent, string fName, string lName, string email)
+			=> await QueryFirstOrDefaultAsync<string>("usp_CRM_BrokerWebsite_CreateAgentAccount", new
+			{
+				Email = email,
+				FirstName = fName,
+				LastName = lName,
+				IdAgent = idAgent,
+				IdWebsite = idWebsite
+			});
 	}
 }

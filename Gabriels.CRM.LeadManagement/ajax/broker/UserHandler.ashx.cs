@@ -15,6 +15,7 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 		private const string UpdateAdminUser = "UpdateAdminUser";
 		private const string DeleteAdminUser = "DeleteAdminUser";
 		private const string UpdateProfile = "UpdateProfile";
+		private const string LoginAsAgent = "LoginAsAgent";
 
 		public IBrokerBL BrokerBL { get; set; }
 
@@ -127,6 +128,23 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					{
 						Status = status,
 						Data = null
+					};
+				}
+
+				case LoginAsAgent:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							token = await BrokerBL.GetTempAuthTokenForAgentLogin(
+								ActionParameters.GetString("IdAgent"),
+								ActionParameters.GetString("FirstName"),
+								ActionParameters.GetString("LastName"),
+								ActionParameters.GetString("Email")
+							)
+						}
 					};
 				}
 
