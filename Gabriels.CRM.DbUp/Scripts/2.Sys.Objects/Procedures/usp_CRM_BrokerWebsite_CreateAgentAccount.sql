@@ -45,20 +45,18 @@ BEGIN
 			AND IdAccountGroup = @IdAccountGroup
 			AND IdAccount = @IdAccount
 
-		INSERT INTO BrokerWebsite_AgentTemporaryLoginToken (
-			IdAppuser
-			,Token
-			,HasLoggedIn
-			,LoginEmail
-			,IdAccountGroup
-			,DateCreated
+		INSERT INTO dbo.Process_TempAuthenticationToken (
+			IdAppUser
+			,TempAuthenticationToken
+			,DateExpired
+			,Active
 			)
-		SELECT @IdAppUser
+		VALUES (
+			@IdAppUser
 			,@Token
-			,0
-			,@Email
-			,@IdAccountGroup
-			,GETDATE()
+			,DATEADD(MINUTE, 5, GETDATE())
+			,'Y'
+			)
 	END
 	ELSE
 	BEGIN
@@ -167,20 +165,18 @@ BEGIN
 		SELECT @IdAppUserContext
 			,@IdRole
 
-		INSERT INTO BrokerWebsite_AgentTemporaryLoginToken (
-			IdAppuser
-			,Token
-			,HasLoggedIn
-			,LoginEmail
-			,IdAccountGroup
-			,DateCreated
+		INSERT INTO dbo.Process_TempAuthenticationToken (
+			IdAppUser
+			,TempAuthenticationToken
+			,DateExpired
+			,Active
 			)
-		SELECT @IdAppUser
+		VALUES (
+			@IdAppUser
 			,@Token
-			,0
-			,@Email
-			,@IdAccountGroup
-			,GETDATE()
+			,DATEADD(MINUTE, 5, GETDATE())
+			,'Y'
+			)
 
 		INSERT INTO BrokerWebsite_RefreshCacheAgent (
 			IdAccount
@@ -204,11 +200,7 @@ BEGIN
 			,GETDATE()
 	END
 
-	SELECT IdAppuser
-		,Token
-	FROM BrokerWebsite_AgentTemporaryLoginToken
-	WHERE Token = @Token
-		AND HasLoggedIn = 0
+	SELECT @Token AS Token
 END
 GO
 

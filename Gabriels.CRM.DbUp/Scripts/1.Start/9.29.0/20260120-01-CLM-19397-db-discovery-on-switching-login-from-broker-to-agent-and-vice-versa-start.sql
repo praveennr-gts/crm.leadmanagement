@@ -1,16 +1,3 @@
-IF OBJECT_ID(N'BrokerWebsite_AgentTemporaryLoginToken', N'U') IS NULL
-BEGIN
-	CREATE TABLE BrokerWebsite_AgentTemporaryLoginToken (
-		IdAppuser INT
-		,Token VARCHAR(500)
-		,HasLoggedIn BIT DEFAULT(0)
-		,LoginEmail VARCHAR(500)
-		,IdAccountGroup INT
-		,DateCreated DATETIME
-		)
-END
-GO
-
 IF OBJECT_ID(N'BrokerWebsite_RefreshCacheAgent', N'U') IS NULL
 BEGIN
 	CREATE TABLE BrokerWebsite_RefreshCacheAgent (
