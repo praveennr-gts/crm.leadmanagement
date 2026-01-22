@@ -140,6 +140,9 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 		public async Task<bool> SaveAddressAsync(string address, string city, string state, string zipcode)
 			=> await _brokerDAL.SaveAddressAsync(_user.Website.IdWebsite, address, city, state, zipcode) > 0;
 
+		public async Task<string> GetTempAuthTokenForAgentLogin(string idAgent, string fName, string lName, string email)
+			=> await _brokerDAL.GetTempAuthTokenForAgentLogin(_user.Website.IdWebsite, idAgent, fName, lName, email);
+
 		private string GetHash(string initialValue) => _md5Hasher.GetHash(initialValue);
 	}
 }

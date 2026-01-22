@@ -59,5 +59,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
 
 
 		Task<int> SaveMlsToWebsiteAsync(int idWebsite, int idMls, bool isActive = true);
+
+		Task<string> GetTempAuthTokenForAgentLogin(int idWebsite, string idAgent, string fName, string lName, string email);
 	}
 }
