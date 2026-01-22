@@ -303,5 +303,19 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
 			//Assert
 			Assert.IsTrue(result);
 		}
+
+		[Test]
+		public async Task Test_GetTempAuthTokenForAgentLogin()
+		{
+			//Arrange
+			brokerDAL.Setup(dal => dal.GetTempAuthTokenForAgentLogin(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+				.Returns(Task.FromResult<string>("token"));
+
+			//Act
+			var result = await brokerBL.GetTempAuthTokenForAgentLogin(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
 	}
 }
