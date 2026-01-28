@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_Report_GetCustomerLeadSource] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetCustomerLeadSource] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAppUserContext INT
 	,@StartDate DATETIME
@@ -41,36 +38,24 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	DECLARE @FinalReportData AS TABLE (
-		CompanyName VARCHAR(500)
-		,CreatedDate VARCHAR(300)
-		,LeadSource VARCHAR(200)
-		,STATUS VARCHAR(200)
-		)
+	SELECT IdLeadType
+		,[Name] AS [Lead Source]
+	INTO #LeadSource_Leadtypes
+	FROM Configuration_Website_LeadTypes
+	WHERE idwebsite = 434
 
-	INSERT INTO @FinalReportData (
-		CompanyName
-		,CreatedDate
-		,LeadSource
-		,STATUS
-		)
-	SELECT DISTINCT ISNULL(A.FirstName, '') + ' ' + ISNULL(A.LastName, '')
-		,CAST(A.DateCreated AS VARCHAR)
-		,C.Name
-		,D.Name
-	FROM Contact A WITH (NOLOCK)
-	INNER JOIN Lead B WITH (NOLOCK) ON A.IdContact = B.IdContact
-	LEFT JOIN Configuration_Website_LeadTypes C WITH (NOLOCK) ON C.IdLeadType = B.IdLeadType
-		AND C.IdWebsite = @IdWebsite
-	LEFT JOIN Configuration_ContactStatus D WITH (NOLOCK) ON D.IdContactStatus = A.IdContactStatus
-		AND D.IdWebsite = @IdWebsite
-		AND D.IdContactStatus < 1000
-	WHERE CONVERT(VARCHAR, A.DateCreated, 101) >= @StartDate
-		AND CONVERT(VARCHAR, A.DateCreated, 101) <= @EndDate
-		AND A.IdAccountGroup = @IdAccountGroup
-		AND A.IdAccount = @IdAccount
-		AND A.Active = 1
-		AND A.IdAgent = ISNULL(@LoginIdAgent, A.IdAgent)
+	SELECT a.IdContact
+		,a.IdContactStatus
+		,b.IdLeadType
+	INTO #LeadSource_Leads
+	FROM Contact a WITH (NOLOCK)
+	INNER JOIN Lead b WITH (NOLOCK) ON a.IdContact = b.IdContact
+	WHERE CONVERT(VARCHAR, a.DateCreated, 101) >= @StartDate
+		AND CONVERT(VARCHAR, a.DateCreated, 101) <= @EndDate
+		AND a.IdAccountGroup = @IdAccountGroup
+		AND a.IdAccount = @IdAccount
+		AND a.Active = 1
+		AND a.IdAgent = ISNULL(@LoginIdAgent, a.IdAgent)
 		AND (
 			NOT EXISTS (
 				SELECT TOP 1 1
@@ -82,12 +67,79 @@ BEGIN
 				)
 			)
 
-	SELECT '<center>' + ISNULL(CompanyName, '') + '</center>' AS [Company Name]
-		,'<center>' + ISNULL([CreatedDate], '') + '</center>' AS [Created Date]
-		,'<center>' + ISNULL(LeadSource, '') + '</center>' AS [Lead Source]
-		,'<center>' + ISNULL(STATUS, '') + '</center>' AS [Status]
+	SELECT DISTINCT a.IdLeadType
+		,COUNT(b.IdContact) AS [Total Leads]
+	INTO #Leadsource_TotalLeads
+	FROM #LeadSource_Leadtypes a
+	LEFT JOIN #LeadSource_Leads b ON a.IdLeadType = b.IdLeadType
+	GROUP BY a.IdLeadType
+
+	SELECT IdLeadType
+		,COUNT(IdContactStatus) AS Presentation
+	INTO #LeadSource_Presentation
+	FROM #LeadSource_Leads
+	WHERE IdContactStatus = 150
+	GROUP BY IdLeadType
+
+	SELECT IdLeadType
+		,COUNT(IdContactStatus) AS Proposal
+	INTO #LeadSource_Proposal
+	FROM #LeadSource_Leads
+	WHERE IdContactStatus = 170
+	GROUP BY IdLeadType
+
+	SELECT IdLeadType
+		,COUNT(IdContactStatus) AS Agreements
+	INTO #LeadSource_Agreements
+	FROM #LeadSource_Leads
+	WHERE IdContactStatus = 180
+	GROUP BY IdLeadType
+
+	SELECT IdLeadType
+		,COUNT(IdContactStatus) AS Closed
+	INTO #LeadSource_Closed
+	FROM #LeadSource_Leads
+	WHERE IdContactStatus = 60
+	GROUP BY IdLeadType
+
+	DECLARE @FinalReportData AS TABLE (
+		[Lead Source] VARCHAR(200)
+		,[Total Leads] INT
+		,Presentation INT
+		,Proposal INT
+		,Agreement INT
+		,Closed INT
+		)
+
+	INSERT INTO @FinalReportData (
+		[Lead Source]
+		,[Total Leads]
+		,Presentation
+		,Proposal
+		,Agreement
+		,Closed
+		)
+	SELECT DISTINCT a.[Lead Source]
+		,b.[Total Leads]
+		,c.Presentation
+		,d.Proposal
+		,e.Agreements
+		,f.Closed
+	FROM #LeadSource_Leadtypes a
+	LEFT JOIN #Leadsource_TotalLeads b ON a.IdLeadType = b.IdLeadType
+	LEFT JOIN #LeadSource_Presentation c ON a.IdLeadType = c.IdLeadType
+	LEFT JOIN #LeadSource_Proposal d ON a.IdLeadType = d.IdLeadType
+	LEFT JOIN #LeadSource_Agreements e ON a.IdLeadType = e.IdLeadType
+	LEFT JOIN #LeadSource_Closed f ON a.IdLeadType = f.IdLeadType
+
+	SELECT '<center>' + ISNULL([Lead Source], '') + '</center>' AS [Lead Source]
+		,'<center>' + ISNULL(CAST([Total Leads] AS VARCHAR), '') + '</center>' AS [Total Leads]
+		,'<center>' + ISNULL(CAST(Presentation AS VARCHAR), '') + '</center>' AS [Presentation]
+		,'<center>' + ISNULL(CAST(Proposal AS VARCHAR), '') + '</center>' AS [Proposal]
+		,'<center>' + ISNULL(CAST(Agreement AS VARCHAR), '') + '</center>' AS [Agreement]
+		,'<center>' + ISNULL(CAST(Closed AS VARCHAR), '') + '</center>' AS [Closed]
 	FROM @FinalReportData
-	ORDER BY [CreatedDate] DESC
+	ORDER BY [Lead Source]
 END
 GO
 
