@@ -58,7 +58,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				? "usp_CRM_AgentWebsite_MarkWebsiteToBeSyncedToAffinity"
 				: "usp_CRM_BrokerWebsite_MarkWebsiteToBeSyncedToAffinity";
 
-			return await QueryFirstOrDefaultAsync<SyncedToAffinityInfo>(storedProcedure, 60, new
+			return await QueryFirstOrDefaultAsync<SyncedToAffinityInfo>(storedProcedure, 1200, new
 			{
 				IdAppUser = idAppUser
 			});
