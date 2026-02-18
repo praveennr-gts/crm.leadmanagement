@@ -119,7 +119,7 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 			});
 
 		public async Task<SyncedToAffinityInfo> MarkWebsiteLaunchedAsync(int idAppUser)
-			=> await QueryFirstOrDefaultAsync<SyncedToAffinityInfo>("usp_CRM_BrokerWebsite_MarkWebsiteLaunched", new
+			=> await QueryFirstOrDefaultAsync<SyncedToAffinityInfo>("usp_CRM_BrokerWebsite_MarkWebsiteLaunched", 1200, new
 			{
 				IdAppUser = idAppUser
 			});
