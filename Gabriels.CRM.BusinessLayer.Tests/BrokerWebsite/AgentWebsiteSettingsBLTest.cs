@@ -150,5 +150,19 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
             //Assert
             Assert.IsTrue(result);
         }
+
+        [Test]
+        public async Task Test_GetHomePageActiveTemplateAsync()
+        {
+            //Arrange
+            agentWebsiteSettingsDAL.Setup(dal => dal.GetHomePageActiveTemplateAsync(It.IsAny<int>()))
+                .Returns(Task.FromResult<TemplateInfo>(new TemplateInfo()));
+
+            //Act
+            var result = await agentWebsiteSettingsBL.GetHomePageActiveTemplateAsync();
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
     }
 }

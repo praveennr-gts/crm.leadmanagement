@@ -21,5 +21,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
 		Task<int> SetActiveHomePageTemplateAsync(int idAppUser, int idTemplate);
 
 		Task<int> RemoveHomePageTemplateAsync(int idAppUser, int idTemplate);
+
+		Task<TemplateInfo> GetHomePageActiveTemplateAsync(int idAppUser);
 	}
 }

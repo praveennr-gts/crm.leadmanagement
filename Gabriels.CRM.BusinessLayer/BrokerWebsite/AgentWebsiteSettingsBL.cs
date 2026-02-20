@@ -51,5 +51,11 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 
 		public async Task<bool> RemoveHomePageTemplateAsync(int idTemplate)
 			=> await _agentWebsiteSettingsDAL.RemoveHomePageTemplateAsync(_idAppUser, idTemplate) > 0;
+
+		public async Task<Template> GetHomePageActiveTemplateAsync()
+		{
+			var result = await _agentWebsiteSettingsDAL.GetHomePageActiveTemplateAsync(_idAppUser);
+			return Mapper.Map<Template>(result);
+		}
 	}
 }

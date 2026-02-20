@@ -78,5 +78,11 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 				IdAppUser = idAppUser,
 				TemplateId = idTemplate
 			});
+
+		public async Task<TemplateInfo> GetHomePageActiveTemplateAsync(int idAppUser)
+			=> await QueryFirstOrDefaultAsync<TemplateInfo>("usp_CRM_AgentWebsiteGetHomePageActiveTemplate", new
+			{
+				IdAppUser = idAppUser
+			});
 	}
 }

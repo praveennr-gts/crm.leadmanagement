@@ -19,6 +19,7 @@ namespace LeadManagement.ajax.broker
 		private const string RemoveHomePageTemplate = "RemoveHomePageTemplate";
 		private const string SaveHomePageTemplate = "SaveHomePageTemplate";
 		private const string SetActiveHomePageTemplate = "SetActiveHomePageTemplate";
+		private const string GetHomePageActiveTemplate = "GetHomePageActiveTemplate";
 
 		public IAgentWebsiteSettingsBL AgentWebsiteSettingsBL { get; set; }
 
@@ -125,6 +126,15 @@ namespace LeadManagement.ajax.broker
 					{
 						Status = await AgentWebsiteSettingsBL.RemoveHomePageTemplateAsync(idTemplate),
 						Data = null
+					};
+				}
+
+				case GetHomePageActiveTemplate:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = await AgentWebsiteSettingsBL.GetHomePageActiveTemplateAsync(),
 					};
 				}
 
