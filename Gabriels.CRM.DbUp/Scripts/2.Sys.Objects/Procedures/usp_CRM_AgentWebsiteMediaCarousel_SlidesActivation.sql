@@ -4,12 +4,9 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_AgentWebsiteMediaCarousel_SlidesActivation] @IdAppUser INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_AgentWebsiteMediaCarousel_SlidesActivation] @IdAppUser INT
 	,@Activate BIT
-	,@IdSlide INT = NULL
+	,@IdSlide BIGINT = NULL
 	,@All BIT = NULL
 	,@Listings BIT = NULL
 	,@Neighborhoods BIT = NULL
@@ -69,11 +66,12 @@ BEGIN
 			AND [Type] = 'custom'
 			AND ISNULL(@Custom,0) = 1
 	END
+
+	INSERT INTO Log_AgentWebsiteChanges(IdAppUser,ChangeDate,IsChangesPublished)
+	SELECT @IdAppUser,GETDATE(),0
 END
 GO
 
-GRANT EXECUTE
-	ON [dbo].[usp_CRM_AgentWebsiteMediaCarousel_SlidesActivation]
+GRANT EXEC
+	ON [dbo].usp_CRM_AgentWebsiteMediaCarousel_SlidesActivation
 	TO [crm]
-GO
-
