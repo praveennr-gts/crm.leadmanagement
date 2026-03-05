@@ -2,7 +2,7 @@
 {
 	public class SlideInfo
 	{
-		public int IdSlide { get; set; }
+		public long IdSlide { get; set; }
 
 		public string IdListing { get; set; }
 
