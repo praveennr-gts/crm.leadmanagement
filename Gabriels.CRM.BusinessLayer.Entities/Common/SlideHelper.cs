@@ -18,7 +18,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Common
 			{
 				if (slide.IdSlide == 0)
 				{
-					slide.IdSlide = GetLastDigitsAsInt(slide.IdListing);
+					slide.IdSlide = GetAllDigitsAsLong(slide.IdListing);
 				}
 
 				slide.Active = "N";
@@ -41,6 +41,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Common
 		/// </example>
 		/// <param name="input"></param>
 		/// <returns></returns>
+		[Obsolete]
 		public static int GetLastDigitsAsInt(string input)
 		{
 			if (string.IsNullOrWhiteSpace(input))
@@ -96,6 +97,32 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Common
 			       int.TryParse(combined, out var fallbackResult)
 				? fallbackResult
 				: -1;
+		}
+
+		/// <summary>
+		/// Getting the listing's id as an input, this method extract a long value to be used as a unique identifier for the listing, as IdSlide
+		/// </summary>
+		/// <example>
+		///		| Input                        | Output              |
+		///		| ---------------------------- | ------------------- |
+		///		| '815-l-815-11_63119'         | '8158151163453'     |
+		///		| '5321-l-1-crm202220251218el' | '83211202220251218' |
+		///		| '12-l-x-abc354'              | '12354'             |
+		///		| 'abc12d3e4'				   | '1234'              |
+		///		| 'abc-def'                    | '-1'                |
+		/// </example>
+		/// <param name="input"></param>
+		/// <returns></returns>
+		public static long GetAllDigitsAsLong(string input)
+		{
+			if (string.IsNullOrEmpty(input))
+			{
+				return -1;
+			}
+
+			var digits = new string(input.Where(char.IsDigit).ToArray());
+
+			return long.TryParse(digits, out var result) ? result : -1;
 		}
 	}
 }

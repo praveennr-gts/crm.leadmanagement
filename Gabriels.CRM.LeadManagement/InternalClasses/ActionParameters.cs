@@ -54,6 +54,16 @@ namespace Gabriels.CRM.LeadManagement
 			return Exists(key) && int.TryParse(GetString(key), out var temp) ? temp : (int?)null;
 		}
 
+		public long GetLong(string key)
+		{
+			return Exists(key) && long.TryParse(GetString(key), out var temp) ? temp : 0;
+		}
+
+		public long? GetLongOrNull(string key)
+		{
+			return Exists(key) && long.TryParse(GetString(key), out var temp) ? temp : (long?)null;
+		}
+
 		public string GetString(string key, string defaultValue = null)
 		{
 			return Exists(key) ? Convert.ToString(_parameters[key.ToLower()]).Trim() : defaultValue;
