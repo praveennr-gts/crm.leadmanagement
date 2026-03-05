@@ -63,14 +63,14 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Common
 		/// <summary>
 		/// Logical Union - Returns a slide list containing all the unique slides, with priority given to the first list in case of duplicates.
 		/// </summary>
-		/// <remarks>If you want IdSlide to be also unique, see <see cref="CombineSlidesWithUniqueIdSlides"/>.</remarks>
+		/// <remarks>If you want IdSlide to be also unique, see <see cref="CombineListingSlidesWithUniqueIdSlides"/>.</remarks>
 		/// First, all slides from the primary list are added - these take priority.
 		/// Then, slides from the secondary list are added only if that IdListing does not already exist.
 		/// The result is a list containing all unique slides, with priority given to the first list in case of duplicates.
 		/// <param name="slides1"></param>
 		/// <param name="slides2"></param>
 		/// <returns></returns>
-		public static List<Slide> CombineSlides(List<Slide> slides1, List<Slide> slides2)
+		public static List<Slide> CombineListingSlides(List<Slide> slides1, List<Slide> slides2)
 		{
 			// create a dictionary keyed by IdListing to ensure uniqueness
 			var slideUnion = new Dictionary<string, Slide>();
@@ -94,7 +94,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Common
 		/// <summary>
 		/// Logical Union - Returns a slide list containing all the unique slides, with priority given to the first list in case of duplicates.
 		/// </summary>
-		/// <remarks>This is more complex function than <see cref="CombineSlides"/>.</remarks>
+		/// <remarks>This is more complex function than <see cref="CombineListingSlides"/>.</remarks>
 		/// The first list (primary) defines the baseline - its slides are always kept as-is.
 		/// For the second list(secondary):
 		/// - If its IdListing already exists, the slide is skipped.
@@ -104,7 +104,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Common
 		/// <param name="slides1"></param>
 		/// <param name="slides2"></param>
 		/// <returns></returns>
-		public static List<Slide> CombineSlidesWithUniqueIdSlides(List<Slide> slides1, List<Slide> slides2)
+		public static List<Slide> CombineListingSlidesWithUniqueIdSlides(List<Slide> slides1, List<Slide> slides2)
 		{
 			var combined = new List<Slide>();
 			var existingIdListings = new HashSet<string>();

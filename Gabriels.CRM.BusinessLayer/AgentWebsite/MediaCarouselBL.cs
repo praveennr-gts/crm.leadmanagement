@@ -68,7 +68,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			var listingSlides = (await GetListingSlidesAsync(idAppUser, false)).ToList();
 
 			// merge it with the rest of the slides.
-			return SlideComparer.CombineSlides(nonListingSlides, listingSlides);
+			return nonListingSlides.Concat(listingSlides);
 		}
 
 		/// <summary>
@@ -111,7 +111,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			// get the slides that are in the ES feed but are not in in the DB
 			var inactiveSlides = SlideComparer.GetUniqueSlides(feedListingSlides, dbActiveListingSlides);
 
-			return SlideComparer.CombineSlides(activeSlides, inactiveSlides);
+			return SlideComparer.CombineListingSlides(activeSlides, inactiveSlides);
 		}
 
 
