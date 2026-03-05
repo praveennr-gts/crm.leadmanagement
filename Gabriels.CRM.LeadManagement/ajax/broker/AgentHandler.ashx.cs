@@ -67,10 +67,7 @@ namespace LeadManagement.ajax.broker
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new
-						{
-                            agentWebsite = await AgentWebsiteSettingsBL.GetAgentWebsitePlanByIdAgentAsync(ActionParameters.GetString("IdAgent"))
-						}
+						Data = await AgentWebsiteSettingsBL.GetAgentWebsitePlanByIdAgentAsync(ActionParameters.GetString("IdAgent"))
 					};
 				}
 

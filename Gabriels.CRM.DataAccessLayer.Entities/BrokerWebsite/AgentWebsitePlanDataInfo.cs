@@ -7,6 +7,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite
     {
         public int SubscriptionPlanType { get; set; }
         public bool AddSSLCertificate { get; set; }
-        public DateTime? SubscriptionExpirationDate { get; set; }
+        public DateTime SubscriptionExpirationDate { get; set; }
     }
 }
