@@ -2,6 +2,7 @@
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite;
 using Moq;
 using NUnit.Framework;
@@ -9,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
 {
-	[TestFixture]
+    [TestFixture]
     public class AgentWebsiteSettingsBLTest
     {
 
@@ -76,6 +77,20 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
 
             //Assert
             Assert.IsTrue(result);
+        }
+
+        [Test]
+        public async Task Test_GetAgentWebsitePlanByIdAgentAsync()
+        {
+            //Arrange
+            agentWebsiteSettingsDAL.Setup(dal => dal.GetAgentWebsitePlanByIdAgentAsync(It.IsAny<string>()))
+                .Returns(Task.FromResult(new AgentWebsitePlanDataInfo()));
+
+            //Act
+            var result = await agentWebsiteSettingsBL.GetAgentWebsitePlanByIdAgentAsync(It.IsAny<string>());
+
+            //Assert
+            Assert.IsNotNull(result);
         }
     }
 }

@@ -11,8 +11,9 @@ namespace LeadManagement.ajax.broker
 		private const string GetAgentWebsiteDefaultPayload = "GetAgentWebsiteDefaultPayload";
 		private const string AgentWebsiteActivation = "AgentWebsiteActivation";
 		private const string AgentWebsiteDeActivation = "AgentWebsiteDeActivation";
+        private const string GetAgentWebsitePlan = "GetAgentWebsitePlan";
 
-		public IAgentWebsiteSettingsBL AgentWebsiteSettingsBL { get; set; }
+        public IAgentWebsiteSettingsBL AgentWebsiteSettingsBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -58,6 +59,18 @@ namespace LeadManagement.ajax.broker
 						//Message = response
 						//	? string.Empty
 						//	: "Custom error message."
+					};
+				}
+
+				case GetAgentWebsitePlan:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+                            agentWebsite = await AgentWebsiteSettingsBL.GetAgentWebsitePlanByIdAgentAsync(ActionParameters.GetString("IdAgent"))
+						}
 					};
 				}
 

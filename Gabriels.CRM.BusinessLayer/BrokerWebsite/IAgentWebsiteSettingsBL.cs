@@ -10,5 +10,8 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 		Task<bool> ActivateAsync(string idAgent, bool isTeam);
 
 		Task<bool> DeActivateAsync(string idAgent);
-	}
+
+		Task<AgentWebsitePlanData> GetAgentWebsitePlanByIdAgentAsync(string idAgent);
+
+    }
 }
