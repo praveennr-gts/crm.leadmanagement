@@ -796,9 +796,16 @@ namespace Gabriels.CRM.LeadManagement.ajax
                 {
 					StripeConfiguration.ApiKey = await EnvironmentVariablesBL.GetEnvironmentVariableAsync(
                     StripeSecretApiKeyAgentWebsiteVariableName);
+					var subscriptionPlanType = ActionParameters.GetIntOrNull("subscriptionPlanType");
+					var addCustomDomain = ActionParameters.GetIntOrNull("domainType") == (int)DomainType.CustomDomain;
+					var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false;
+					var idAgent = ActionParameters.GetString("idAgent") ?? string.Empty;
+					var promoCode = ActionParameters.GetString("promocode");
+
 					try
 					{
-						var subscriptionCreateResponse = await StripePaymentsBL.ActivateAgentWebsiteSubscription(currentUser, ActionParameters.GetString("idAgent"));
+						var subscriptionCreateResponse = await StripePaymentsBL.ActivateAgentWebsiteSubscription(currentUser, idAgent, subscriptionPlanType,
+							addCustomDomain, addSSLCertificate, promoCode);
 						if(subscriptionCreateResponse.Status)
 						{
 							return new ProcessActionResult

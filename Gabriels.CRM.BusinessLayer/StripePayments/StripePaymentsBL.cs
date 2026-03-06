@@ -436,13 +436,14 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             await MarkUncollectibleSubscriptionAsync(stripeSubscription.Id, stripeSubscription.CurrentPeriodEnd);
         }
 
-        public async Task<SubscriptionCreateResponse> ActivateAgentWebsiteSubscription(ApplicationUser currentUser, string idAgent)
+        public async Task<SubscriptionCreateResponse> ActivateAgentWebsiteSubscription(ApplicationUser currentUser, string idAgent, int? subscriptionPlanType, bool addCustomDomain,
+            bool addSSLCertificate, string promoCode)
         {
             var singleInvoiceSubscriptionId = await GetSingleInvoiceSubscriptionIdAsync(currentUser.IdAppUser);
-            if (string.IsNullOrWhiteSpace(singleInvoiceSubscriptionId))
+            if (string.IsNullOrWhiteSpace(singleInvoiceSubscriptionId) || subscriptionPlanType == (int)SubscriptionPlanType.Annual)
             {
-                return await CreateStripeSubscription(currentUser, (int)SubscriptionPlanType.Monthly,
-                            false, false, null, "default_incomplete", null, ProductType.BrokerAgentWebsite, idAgent);
+                return await CreateStripeSubscription(currentUser, subscriptionPlanType, addCustomDomain, addSSLCertificate, 
+                    null, "default_incomplete", promoCode, ProductType.BrokerAgentWebsite, idAgent);
             }
 
             var subscriptionService = new SubscriptionService();

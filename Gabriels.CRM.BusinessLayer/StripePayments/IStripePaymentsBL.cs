@@ -53,7 +53,8 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
 
         Task HandleStripeSubscriptionCanceled(Subscription stripeSubscription);
 
-        Task<SubscriptionCreateResponse> ActivateAgentWebsiteSubscription(ApplicationUser currentUser, string idAgent);
+        Task<SubscriptionCreateResponse> ActivateAgentWebsiteSubscription(ApplicationUser currentUser, string idAgent, int? subscriptionPlanType, bool addCustomDomain,
+            bool addSSLCertificate, string promoCode);
 
         Task<bool> DeactivateAgentWebsiteSubscription(ApplicationUser currentUser, string idAgent);
 
