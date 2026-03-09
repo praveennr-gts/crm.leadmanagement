@@ -144,7 +144,6 @@ namespace LeadManagement.ajax.broker
 					return new ProcessActionResult
 					{
 						Status = true,
-
 						Data = await AgentWebsiteSettingsBL.GetHomePageActiveTemplateAsync(),
 
 					};
