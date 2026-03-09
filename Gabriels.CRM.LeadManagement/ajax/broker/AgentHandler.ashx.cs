@@ -13,6 +13,7 @@ namespace LeadManagement.ajax.broker
 		private const string GetAgentWebsiteDefaultPayload = "GetAgentWebsiteDefaultPayload";
 		private const string AgentWebsiteActivation = "AgentWebsiteActivation";
 		private const string AgentWebsiteDeActivation = "AgentWebsiteDeActivation";
+        private const string GetAgentWebsitePlan = "GetAgentWebsitePlan";
 
 		private const string GetHomePageTemplateById = "GetHomePageTemplateById";
 		private const string GetHomePageTemplates = "GetHomePageTemplates";
@@ -67,6 +68,15 @@ namespace LeadManagement.ajax.broker
 						//Message = response
 						//	? string.Empty
 						//	: "Custom error message."
+					};
+				}
+
+				case GetAgentWebsitePlan:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = await AgentWebsiteSettingsBL.GetAgentWebsitePlanByIdAgentAsync(ActionParameters.GetString("IdAgent"))
 					};
 				}
 

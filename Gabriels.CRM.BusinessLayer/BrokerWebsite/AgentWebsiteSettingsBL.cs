@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite;
 using Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite.HomePage;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite.HomePage;
@@ -8,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 {
-	public class AgentWebsiteSettingsBL : BaseBL, IAgentWebsiteSettingsBL
+    public class AgentWebsiteSettingsBL : BaseBL, IAgentWebsiteSettingsBL
 	{
 		private readonly IAgentWebsiteSettingsDAL _agentWebsiteSettingsDAL;
 		private readonly int _idWebsite;
@@ -30,6 +31,12 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 
 		public async Task<bool> DeActivateAsync(string idAgent)
 			=> await _agentWebsiteSettingsDAL.DeActivateAsync(_idWebsite, idAgent) > 0;
+
+        public async Task<AgentWebsitePlanData> GetAgentWebsitePlanByIdAgentAsync(string idAgent)
+        {
+            var result = await _agentWebsiteSettingsDAL.GetAgentWebsitePlanByIdAgentAsync(idAgent);
+            return Mapper.Map<AgentWebsitePlanData>(result);
+        }
 
 		public async Task<IEnumerable<Template>> GetHomePageTemplatesAsync(int? idCategory)
 		{

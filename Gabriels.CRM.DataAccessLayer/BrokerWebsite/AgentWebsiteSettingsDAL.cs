@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Base;
+using Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite;
 using Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite.HomePage;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite;
@@ -33,6 +34,12 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 				IdWebsite = idWebsite,
 				IdAgent = idAgent
 			});
+
+        public async Task<AgentWebsitePlanDataInfo> GetAgentWebsitePlanByIdAgentAsync(string idAgent)
+            => await QueryFirstOrDefaultAsync<AgentWebsitePlanDataInfo>("usp_CRM_AgentWebsite_GetPlanByIdAgent", new
+            {                
+                IdAgent = idAgent
+            });
 
 		public async Task<IEnumerable<TemplateInfo>> GetHomePageTemplatesAsync(int idAppUser, int? idCategory)
 			=> await QueryAsync<TemplateInfo>("usp_CRM_BrokerWebsiteGetHomePageTemplates", new

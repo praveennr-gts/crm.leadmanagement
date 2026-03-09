@@ -1,3 +1,4 @@
+﻿using Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite;
 ﻿using Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite.HomePage;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -11,6 +12,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
 		Task<int> ActivateAsync(int idWebsite, string idAgent, bool isTeam);
 
 		Task<int> DeActivateAsync(int idWebsite, string idAgent);
+
+		Task<AgentWebsitePlanDataInfo> GetAgentWebsitePlanByIdAgentAsync(string idAgent);
 
 		Task<IEnumerable<TemplateInfo>> GetHomePageTemplatesAsync(int idAppUser, int? idCategory);
 

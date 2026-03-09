@@ -13,6 +13,8 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 
 		Task<bool> DeActivateAsync(string idAgent);
 
+		Task<AgentWebsitePlanData> GetAgentWebsitePlanByIdAgentAsync(string idAgent);
+
 		Task<IEnumerable<Template>> GetHomePageTemplatesAsync(int? idCategory);
 
 		Task<Template> GetHomePageTemplateByIdAsync(int idTemplate);
