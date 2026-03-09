@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_Sorting_SlidesOrderNo] 
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_Sorting_SlidesOrderNo] 
 	@IdAppUser INT
 AS
 BEGIN
@@ -16,7 +13,7 @@ BEGIN
 
 	CREATE TABLE #Sorting (
 		Id INT IDENTITY(1, 1)
-		,IdSlide INT
+		,IdSlide BIGINT
 		,IdAppuser INT
 		)
 
@@ -44,6 +41,6 @@ BEGIN
 END
 GO
 
-GRANT EXECUTE
-	ON [dbo].[usp_CRM_Sorting_SlidesOrderNo]
+GRANT EXEC
+	ON [dbo].usp_CRM_Sorting_SlidesOrderNo
 	TO [crm]

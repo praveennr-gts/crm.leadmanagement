@@ -1,4 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite;
+using Gabriels.CRM.BusinessLayer.Entities.BrokerWebsite.HomePage;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
@@ -13,5 +15,16 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 
 		Task<AgentWebsitePlanData> GetAgentWebsitePlanByIdAgentAsync(string idAgent);
 
-    }
+		Task<IEnumerable<Template>> GetHomePageTemplatesAsync(int? idCategory);
+
+		Task<Template> GetHomePageTemplateByIdAsync(int idTemplate);
+
+		Task<int> SaveHomePageTemplateAsync(Template template);
+
+		Task<bool> SetActiveHomePageTemplateAsync(int idTemplate);
+
+		Task<bool> RemoveHomePageTemplateAsync(int idTemplate);
+
+		Task<Template> GetHomePageActiveTemplateAsync();
+	}
 }

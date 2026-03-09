@@ -53,7 +53,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<int> SlidesActivationByIdAsync(int idAppUser, bool activate, int id, bool isAgent = true)
+		public async Task<int> SlidesActivationByIdAsync(int idAppUser, bool activate, long idSlide, bool isAgent = true)
 		{
 			var storedProcedure = isAgent
 				? "usp_CRM_AgentWebsiteMediaCarousel_SlidesActivation"
@@ -62,7 +62,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			{
 				IdAppUser = idAppUser,
 				Activate = activate,
-				IdSlide = id
+				IdSlide = idSlide
 			});
 		}
 
@@ -112,7 +112,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<int> DeleteSlideAsync(int idAppUser, int idSlide, bool isAgent = true)
+		public async Task<int> DeleteSlideAsync(int idAppUser, long idSlide, bool isAgent = true)
 		{
 			var storedProcedure = isAgent
 				? "usp_CRM_AgentWebsiteMediaCarousel_DeleteSlide"
@@ -159,7 +159,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<int> SetImageSlideSettingsAsync(int idAppUser, int? idSlide, string title,
+		public async Task<int> SetImageSlideSettingsAsync(int idAppUser, long? idSlide, string title,
 			string clickThroughLink, string imageUrl, int orderNo, bool isAgent = true)
 		{
 			var storedProcedure = isAgent
@@ -176,7 +176,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<int> SetVideoSlideSettingsAsync(int idAppUser, int? idSlide, string title,
+		public async Task<int> SetVideoSlideSettingsAsync(int idAppUser, long? idSlide, string title,
 			string clickThroughLink, string imageUrl, string videoUrl, int orderNo, bool isAgent = true)
 		{
 			var storedProcedure = isAgent

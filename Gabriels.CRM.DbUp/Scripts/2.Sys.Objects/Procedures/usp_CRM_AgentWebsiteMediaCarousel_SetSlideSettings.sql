@@ -4,11 +4,8 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_AgentWebsiteMediaCarousel_SetSlideSettings] @IdAppUser INT
-	,@IdSlide INT = NULL
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_AgentWebsiteMediaCarousel_SetSlideSettings] @IdAppUser INT
+	,@IdSlide BIGINT = NULL
 	,@IdListing NVARCHAR(500) = NULL
 	,@Title NVARCHAR(500) = NULL
 	,@Active NVARCHAR(500) = NULL
@@ -17,6 +14,7 @@ ALTER PROCEDURE [dbo].[usp_CRM_AgentWebsiteMediaCarousel_SetSlideSettings] @IdAp
 	,@VideoUrl NVARCHAR(500) = NULL
 	,@Type NVARCHAR(500) = NULL
 	,@OrderNo INT = NULL
+	,@Location NVARCHAR(500) = NULL
 AS
 BEGIN
 
@@ -31,13 +29,17 @@ BEGIN
 		SET [IdListing] = ISNULL(@IdListing, IdListing)
 			,[Title] = ISNULL(@Title, Title)
 			,[Active] = ISNULL(@Active, Active)
-			,[ClickThroughLink] = ISNULL(@ClickThroughLink, ClickThroughLink)
+			,[ClickThroughLink] = CASE WHEN @Type='custom' AND @ClickThroughLink NOT LIKE 'http%' THEN 'http://'+@ClickThroughLink ELSE @ClickThroughLink END
 			,[ImageURL] = ISNULL(@ImageURL, ImageURL)
 			,[VideoUrl] = ISNULL(@VideoUrl, VideoUrl)
 			,[Type] = ISNULL(@Type, [Type])
 			,[OrderNo] = ISNULL(@OrderNo, OrderNo)
+			,[Location] = ISNULL(@Location, Location)
 		WHERE IdAppuser = @IdAppUser
 			AND IdSlide = @IdSlide
+
+			INSERT INTO Log_AgentWebsiteChanges(IdAppUser,ChangeDate,IsChangesPublished)
+	SELECT @IdAppUser,GETDATE(),0
 	END
 	ELSE
 	BEGIN
@@ -51,22 +53,31 @@ BEGIN
 			,[VideoUrl]
 			,[Type]
 			,[OrderNo]
+			,[Location]
 			)
 		SELECT @IdAppUser
 			,ISNULL(@IdListing, '')
 			,ISNULL(@Title, '')
 			,ISNULL(@Active, '')
-			,ISNULL(@ClickThroughLink, '')
+			,CASE WHEN @Type='custom' AND @ClickThroughLink NOT LIKE 'http%' AND ISNULL(@ClickThroughLink, '')<>'' THEN 'http://'+@ClickThroughLink ELSE @ClickThroughLink END
 			,ISNULL(@ImageURL, '')
 			,ISNULL(@VideoUrl, '')
 			,ISNULL(@Type, '')
 			,ISNULL(@OrderNo, '')
+			,ISNULL(@Location,'')
+
+			SET @IdSlide = Scope_Identity() 
+
+			INSERT INTO Log_AgentWebsiteChanges(IdAppUser,ChangeDate,IsChangesPublished)
+	SELECT @IdAppUser,GETDATE(),0
 	END
 
 	EXEC [usp_CRM_Sorting_SlidesOrderNo] @IdAppUser = @IdAppUser
+
+	SELECT @IdSlide AS IdSlide
 END
 GO
 
-GRANT EXECUTE
-	ON [dbo].[usp_CRM_AgentWebsiteMediaCarousel_SetVideoSlideSettings]
+GRANT EXEC
+	ON [dbo].usp_CRM_AgentWebsiteMediaCarousel_SetSlideSettings
 	TO [crm]
