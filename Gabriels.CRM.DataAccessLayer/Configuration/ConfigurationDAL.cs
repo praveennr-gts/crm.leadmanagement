@@ -390,6 +390,6 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		}
 		
 		public async Task<IEnumerable<TemplateCategoryInfo>> GetHomePageTemplateCategoriesAsync()
-			=> await QueryAsync<TemplateCategoryInfo>("usp_Configuration_BrokerWebsite_GetHomePageTemplateCategory");
+			=> await QueryAsync<TemplateCategoryInfo>("usp_Configuration_GetHomePageTemplateCategories");
 	}
 }
