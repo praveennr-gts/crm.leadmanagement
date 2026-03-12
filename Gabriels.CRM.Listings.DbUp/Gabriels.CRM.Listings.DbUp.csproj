@@ -49,13 +49,6 @@
     <PreBuildEvent>rd /s /q $(ProjectDir)$(OutDir)Scripts</PreBuildEvent>
   </PropertyGroup>
   <PropertyGroup />
-  <!-- <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition=" '$(VSToolsPath)' != '' " /> -->
-  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
-	  <PropertyGroup>
-		  <ErrorText>This project references NuGet package(s) that are missing on this computer. ...</ErrorText>
-	  </PropertyGroup>
-	  <Error Condition="!Exists('$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets')" Text="$([System.String]::Format('$(ErrorText)', '$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets'))" />
-  </Target>
   <UsingTask TaskName="TransformXml" AssemblyFile="$(MSBuildExtensionsPath)\Microsoft\VisualStudio\v$(VisualStudioVersion)\Web\Microsoft.Web.Publishing.Tasks.dll" />
   <Target Name="TransformAppConfig" AfterTargets="AfterCompile" Condition="exists('app.$(Configuration).config')">
 	  <TransformXml Source="app.config" Transform="app.$(Configuration).config" Destination="$(OutputPath)\$(AssemblyName).exe.config" StackTrace="true" />
