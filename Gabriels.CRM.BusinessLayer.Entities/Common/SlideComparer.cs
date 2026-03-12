@@ -108,7 +108,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Common
 		{
 			var combined = new List<Slide>();
 			var existingIdListings = new HashSet<string>();
-			var existingIdSlides = new HashSet<long>();
+			var existingIdSlides = new HashSet<int>();
 
 			// add all slides from the primary list
 			foreach (var slide in slides1)
@@ -163,7 +163,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Common
 		/// <param name="slides"></param>
 		/// <param name="idListing"></param>
 		/// <returns></returns>
-		public static bool ContainsIdListing(this List<Slide> slides, long idListing)
+		public static bool ContainsIdListing(this List<Slide> slides, int idListing)
 		{
 			return slides.Any(i => i.IdSlide == idListing);
 		}
@@ -174,7 +174,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Common
 		/// <param name="slides"></param>
 		/// <param name="idSlide"></param>
 		/// <returns></returns>
-		public static bool ContainsIdSlide(this List<Slide> slides, long idSlide)
+		public static bool ContainsIdSlide(this List<Slide> slides, int idSlide)
 		{
 			return slides.Any(i => i.IdSlide == idSlide);
 		}
@@ -185,7 +185,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Common
 		/// <param name="slides"></param>
 		/// <param name="idSlide"></param>
 		/// <returns></returns>
-		public static Slide GetSlideByIdSlide(this List<Slide> slides, long idSlide) 
+		public static Slide GetSlideByIdSlide(this List<Slide> slides, int idSlide) 
 			=> slides.FirstOrDefault(i => i.IdSlide == idSlide);
 
 		/// <summary>

@@ -438,7 +438,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var slide = new Slide
 					{
-						IdSlide = ActionParameters.GetLong("IdSlide"),
+						IdSlide = ActionParameters.GetInt("IdSlide"),
 						IdListing = ActionParameters.GetString("IdListing"),
 						Title = ActionParameters.GetString("Title"),
 						Active = ActionParameters.GetString("Active"),

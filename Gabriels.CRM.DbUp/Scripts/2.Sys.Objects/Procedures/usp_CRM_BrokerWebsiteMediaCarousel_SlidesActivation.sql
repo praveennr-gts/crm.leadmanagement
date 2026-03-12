@@ -7,7 +7,7 @@ GO
 CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_BrokerWebsiteMediaCarousel_SlidesActivation]
 	@IdAppUser INT,
 	@Activate BIT,
-	@IdSlide BIGINT = NULL,
+	@IdSlide INT = NULL,
 	@All BIT = NULL,
 	@Listings BIT = NULL,
 	@Neighborhoods BIT = NULL,

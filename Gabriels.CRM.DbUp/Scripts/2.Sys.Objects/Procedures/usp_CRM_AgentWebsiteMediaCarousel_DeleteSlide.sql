@@ -6,7 +6,7 @@ GO
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_AgentWebsiteMediaCarousel_DeleteSlide] 
 	@IdAppUser INT,
-	@IdSlide BIGINT
+	@IdSlide INT
 AS
 BEGIN
 	DELETE FROM AgentWebsiteMediaCarousel_Slides

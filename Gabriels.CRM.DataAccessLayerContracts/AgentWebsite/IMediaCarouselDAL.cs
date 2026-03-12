@@ -11,7 +11,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 
 		Task<int> SlidesActivationAllAsync(int idAppUser, bool activate, bool isAgent = true);
 
-		Task<int> SlidesActivationByIdAsync(int idAppUser, bool activate, long idSlide, bool isAgent = true);
+		Task<int> SlidesActivationByIdAsync(int idAppUser, bool activate, int idSlide, bool isAgent = true);
 
 		Task<int> SlidesActivationByTabAsync(int idAppUser, bool activate, bool listings, bool neighborhoods, bool custom, bool isAgent = true);
 
@@ -19,15 +19,15 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 
 		Task<DisplayOptionInfo> GetDisplayOptionAsync(int idAppUser, bool isAgent = true);
 
-		Task<int> DeleteSlideAsync(int idAppUser, long idSlide, bool isAgent = true);
+		Task<int> DeleteSlideAsync(int idAppUser, int idSlide, bool isAgent = true);
 
 		Task<IEnumerable<SlideInfo>> GetListingSlideSettingsAsync(int idAppUser, string idListing, bool isAgent = true);
 
 		Task<IEnumerable<int>> SetSlideSettingsAsync(int idAppUser, SlideInfo slideInfo, bool isAgent = true);
 
-		Task<int> SetImageSlideSettingsAsync(int idAppUser, long? idSlide, string title, string clickThroughLink, string imageUrl, int orderNo, bool isAgent = true);
+		Task<int> SetImageSlideSettingsAsync(int idAppUser, int? idSlide, string title, string clickThroughLink, string imageUrl, int orderNo, bool isAgent = true);
 
-		Task<int> SetVideoSlideSettingsAsync(int idAppUser, long? idSlide, string title, string clickThroughLink, string imageUrl, string videoUrl, int orderNo, bool isAgent = true);
+		Task<int> SetVideoSlideSettingsAsync(int idAppUser, int? idSlide, string title, string clickThroughLink, string imageUrl, string videoUrl, int orderNo, bool isAgent = true);
 
 		Task<int> SaveSlidesAsync(int idAppUser, IEnumerable<SlideInfo> slidesInfo, bool isAgent = true);
 
