@@ -5,7 +5,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_BrokerWebsiteMediaCarousel_DeleteSlide] @IdAppUser INT
-	,@IdSlide BIGINT
+	,@IdSlide INT
 AS
 BEGIN
 	DECLARE @IdWebsite INT

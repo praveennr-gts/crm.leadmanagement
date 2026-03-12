@@ -13,7 +13,7 @@ BEGIN
 
 	CREATE TABLE #Sorting (
 		Id INT IDENTITY(1, 1)
-		,IdSlide BIGINT
+		,IdSlide INT
 		,IdWebsite INT
 		)
 
