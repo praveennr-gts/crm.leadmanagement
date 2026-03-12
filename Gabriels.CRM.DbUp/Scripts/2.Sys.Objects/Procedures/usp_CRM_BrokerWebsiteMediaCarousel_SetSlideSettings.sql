@@ -6,7 +6,7 @@ GO
 --exec usp_CRM_BrokerWebsiteMediaCarousel_SetSlideSettings @IdAppUser='46608', @IdSlide='4343', @IdListing='170-l-83908-f1596720335', @Title='BUILDING LAND PLOT FOR SALE, 18.747 SQM - OPATIJA RIVIERA, Opatija, PR TEST', @Active='Y',@ClickThroughLink='https://brokertestmls10@gabriels.net_bws.staging.gabriels.net/id/170-l-83908-f1596720335', @ImageUrl='https://media.apimo.pro/cache/f907d8023ebd280c496604bca81b1c72_3c350830a6_1920-big.jpg',@VideoUrl='', @Type='listing', @OrderNo='0', @Location=''
 
  CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_BrokerWebsiteMediaCarousel_SetSlideSettings] @IdAppUser INT
-	,@IdSlide BIGINT = NULL
+	,@IdSlide INT = NULL
 	,@IdListing NVARCHAR(500) = NULL
 	,@Title NVARCHAR(500) = NULL
 	,@Active NVARCHAR(500) = NULL
