@@ -368,32 +368,39 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			var listingSlides = (await GetListingSlidesAsync(idAppUser, false)).ToList();
 
 			//check if idSlide is a listing slide
-			if (idSlide.HasValue && listingSlides.ContainsIdSlide(idSlide.Value))
+			if (idSlide.HasValue)
 			{
-				var selectedSlide = listingSlides.GetSlideByIdSlide(idSlide.Value);
-				if (selectedSlide != null &&
-				    selectedSlide.IdSlide == SlideHelper.GetIdSlideFromIdListing(selectedSlide.IdListing))
+				if (listingSlides.ContainsIdSlide(idSlide.Value))
 				{
-					selectedSlide.IdSlide = 0;
-					// TODO - in DB: refactor SP so when saving a slide to return IdSlide, so we don't do a second query to DB
-					var wasSlideSaved = await SaveSlidesAsync(idAppUser, selectedSlide, false);
-					if (wasSlideSaved)
+					var selectedSlide = listingSlides.GetSlideByIdSlide(idSlide.Value);
+					if (selectedSlide != null &&
+					    selectedSlide.IdSlide == SlideHelper.GetIdSlideFromIdListing(selectedSlide.IdListing))
 					{
-						// get and map the active listing slides from the DB
-						var dbListingSlideInfos = (await GetDbSlidesAsync(
-							idAppUser, SlideType.listing.ToString(), false)).ToList();
-						if (dbListingSlideInfos.Any())
+						selectedSlide.IdSlide = 0;
+						// TODO - in DB: refactor SP so when saving a slide to return IdSlide, so we don't do a second query to DB
+						var wasSlideSaved = await SaveSlidesAsync(idAppUser, selectedSlide, false);
+						if (wasSlideSaved)
 						{
-							var savedListingSlide = dbListingSlideInfos.FirstOrDefault(
-								s => string.Equals(s.IdListing, selectedSlide.IdListing,
-									StringComparison.OrdinalIgnoreCase));
-							if (savedListingSlide != null && savedListingSlide.IdSlide > 0)
+							// get and map the active listing slides from the DB
+							var dbListingSlideInfos = (await GetDbSlidesAsync(
+								idAppUser, SlideType.listing.ToString(), false)).ToList();
+							if (dbListingSlideInfos.Any())
 							{
-								return await _mediaCarouselDAL.SlidesActivationByIdAsync(
-									idAppUser, true, savedListingSlide.IdSlide, false) > 0;
+								var savedListingSlide = dbListingSlideInfos.FirstOrDefault(
+									s => string.Equals(s.IdListing, selectedSlide.IdListing,
+										StringComparison.OrdinalIgnoreCase));
+								if (savedListingSlide != null && savedListingSlide.IdSlide > 0)
+								{
+									return await _mediaCarouselDAL.SlidesActivationByIdAsync(
+										idAppUser, true, savedListingSlide.IdSlide, false) > 0;
+								}
 							}
 						}
 					}
+				}
+				else
+				{
+					return await _mediaCarouselDAL.SlidesActivationByIdAsync(idAppUser, true, idSlide.Value, false) > 0;
 				}
 			}
 
