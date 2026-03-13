@@ -83,15 +83,16 @@ namespace Gabriels.CRM.DataAccessLayer.StripePayments
 			});
 		}
 
-		public async Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate, string idListing)
+		public async Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate, string idListing, string idAgent)
 		{
 			return await ExecuteAsync("usp_CRM_CancelSubscription", new
 			{
 				SubscriptionId = subscriptionId,
 				PaymentStatus = "canceled",
 				SubscriptionEndDate = subscriptionEndDate,
-				IdListing = idListing
-			});
+				IdListing = idListing,
+                IdAgent = idAgent
+            });
 		}
 
 		public async Task<int> MarkUncollectibleSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate)
@@ -126,13 +127,14 @@ namespace Gabriels.CRM.DataAccessLayer.StripePayments
 			});
 		}
 
-		public async Task<string> GetMonthlyPlanSubscriptionIdForCancelAsync(int idAppUser, string idListing)
+		public async Task<string> GetMonthlyPlanSubscriptionIdForCancelAsync(int idAppUser, string idListing, string idAgent)
 		{
 			return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetMonthlyPlanSubscriptionIdForCancel", new
 			{
 				IdAppUser = idAppUser,
-				IdListing = idListing
-			});
+				IdListing = idListing,
+                IdAgent = idAgent
+            });
 		}
 
 		public async Task<IEnumerable<PaymentLogInfo>> GetMultipleSubscriptionsForCancelByIdAsync(string subscriptionId, string idListing, bool isSingleInvoiceSubscription)

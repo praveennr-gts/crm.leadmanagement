@@ -129,10 +129,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.StripePayments
         public async Task Test_CancelSubscriptionAsync()
         {
             //Arrange            
-            stripePaymentsDAL.Setup(dal => dal.CancelSubscriptionAsync(It.IsAny<string>(), It.IsAny<DateTime>(), It.IsAny<string>())).Returns(Task.FromResult(1));
+            stripePaymentsDAL.Setup(dal => dal.CancelSubscriptionAsync(It.IsAny<string>(), It.IsAny<DateTime>(), It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult(1));
 
             //Act
-            var result = await stripePaymentsBL.CancelSubscriptionAsync(It.IsAny<string>(), It.IsAny<DateTime>(), It.IsAny<string>());
+            var result = await stripePaymentsBL.CancelSubscriptionAsync(It.IsAny<string>(), It.IsAny<DateTime>(), It.IsAny<string>(), It.IsAny<string>());
 
             //Assert
             Assert.IsNotNull(result);
@@ -181,10 +181,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.StripePayments
         public async Task Test_GetMonthlyPlanSubscriptionIdForCancelAsync()
         {
             //Arrange
-            stripePaymentsDAL.Setup(dal => dal.GetMonthlyPlanSubscriptionIdForCancelAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(string.Empty));
+            stripePaymentsDAL.Setup(dal => dal.GetMonthlyPlanSubscriptionIdForCancelAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult(string.Empty));
             
             //Act
-            var result = await stripePaymentsBL.GetMonthlyPlanSubscriptionIdForCancelAsync(It.IsAny<int>(), It.IsAny<string>());
+            var result = await stripePaymentsBL.GetMonthlyPlanSubscriptionIdForCancelAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>());
 
             //Assert
             Assert.IsNotNull(result);

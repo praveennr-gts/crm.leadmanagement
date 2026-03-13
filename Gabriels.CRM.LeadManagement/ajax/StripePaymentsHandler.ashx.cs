@@ -141,7 +141,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						// get monthly plan subscription Id for cancel after successful payment
 						// if listing has paid both monthly and annual plan return the monthly subscription Id
 						// or otherwise return null
-						var monthlyPlanSubscriptionId = action == OrderSuccess ? await StripePaymentsBL.GetMonthlyPlanSubscriptionIdForCancelAsync(paymentLog.IdAppUser, paymentLog.IdListing) : string.Empty;
+						var monthlyPlanSubscriptionId = action == OrderSuccess ? await StripePaymentsBL.GetMonthlyPlanSubscriptionIdForCancelAsync(paymentLog.IdAppUser, paymentLog.IdListing, paymentLog.IdAgent) : string.Empty;
 
 						// cancel the monthly subscription immediately, after successful payment both stripe and DB,
 						// if listing has paid status both monthly and annual plan  
@@ -149,7 +149,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						{
 							var subscriptionService = new SubscriptionService();
 							await subscriptionService.CancelAsync(monthlyPlanSubscriptionId);
-							await StripePaymentsBL.CancelSubscriptionAsync(monthlyPlanSubscriptionId, DateTime.Now, null);
+							await StripePaymentsBL.CancelSubscriptionAsync(monthlyPlanSubscriptionId, DateTime.Now, paymentLog.IdListing, paymentLog.IdAgent);
 						}
 
 						var websiteUrl = string.Empty;
@@ -219,6 +219,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var subscriptionId = ActionParameters.GetString("SubscriptionId") ?? string.Empty;
 					var idListing = ActionParameters.GetString("idListing");
+					var idAgent = ActionParameters.GetString("idAgent");
 					if (string.IsNullOrWhiteSpace(subscriptionId) && FeatureConfiguration.IsFeatureEnabled(FeatureFlags.EnablePropertyWebsiteWithoutStripe))
 					{
 						var response = await StripePaymentsBL.CancelPropertyWebsiteWithoutStripeAsync(idListing);
@@ -270,16 +271,15 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							if (subscription.Items.Any(x => x.Price.Id == monthlyPropertyWebsite.StripePriceId))
 							{
 								var subscriptionItem = subscription.Items.FirstOrDefault(x => x.Price.Id == monthlyPropertyWebsite.StripePriceId);
-								if (subscriptionItem != null)
+								if (subscriptionItem != null && subscriptionItem.Quantity > 0)
 								{
 									subscriptionItems.Add(new SubscriptionItemOptions { Id = subscriptionItem.Id, Quantity = subscriptionItem.Quantity - 1 });
-								}
-
-								options.Items = subscriptionItems;
-								options.ProrationBehavior = "none";
-								var service = new SubscriptionService();
-								await service.UpdateAsync(subscription.Id, options);
-								records = await StripePaymentsBL.CancelSubscriptionAsync(subscription.Id, DateTime.Now, idListing);
+									options.Items = subscriptionItems;
+									options.ProrationBehavior = "none";
+									var service = new SubscriptionService();
+									await service.UpdateAsync(subscription.Id, options);
+									records = await StripePaymentsBL.CancelSubscriptionAsync(subscription.Id, DateTime.Now, idListing, null);
+								}								
 							}
 						}
 
@@ -291,14 +291,14 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							foreach (var subscription in multipleSubscriptions)
 							{
 								await subscriptionService.CancelAsync(subscription.SubscriptionId);
-								records = await StripePaymentsBL.CancelSubscriptionAsync(subscription.SubscriptionId, DateTime.Now, idListing);
+								records = await StripePaymentsBL.CancelSubscriptionAsync(subscription.SubscriptionId, DateTime.Now, idListing, idAgent);
 							}
 						}
 						else
 						{
 							var subscriptionCancelOption = new SubscriptionUpdateOptions { CancelAtPeriodEnd = true };
 							var subscription = await subscriptionService.UpdateAsync(subscriptionId, subscriptionCancelOption);
-							records = await StripePaymentsBL.CancelSubscriptionAsync(subscriptionId, subscription.CurrentPeriodEnd, idListing);
+							records = await StripePaymentsBL.CancelSubscriptionAsync(subscriptionId, subscription.CurrentPeriodEnd, idListing, idAgent);
 						}
 
 						// if it is a successful subscription cancellation,
@@ -342,15 +342,14 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					StripeConfiguration.ApiKey = await EnvironmentVariablesBL.GetEnvironmentVariableAsync(
 						StripeSecretApiKeyAgentWebsiteVariableName);
-					var subscriptionPlanType = ActionParameters.GetIntOrNull("subscriptionPlanType");
-					var addCustomDomain = ActionParameters.GetIntOrNull("domainType") == (int)DomainType.CustomDomain;
+					var subscriptionPlanType = ActionParameters.GetIntOrNull("subscriptionPlanType");					
 					var addSSLCertificate = ActionParameters.GetBoolOrNull("addSSLCertificate") ?? false;
 					var promoCode = ActionParameters.GetString("promocode");
 					var idAgent = ActionParameters.GetString("idAgent");
 
 					try
 					{
-						var subscriptionCreateResponse = await StripePaymentsBL.CreateStripeSubscription(currentUser, subscriptionPlanType, addCustomDomain, addSSLCertificate, null, "default_incomplete", promoCode, ProductType.AgentWebsite, idAgent);
+						var subscriptionCreateResponse = await StripePaymentsBL.CreateStripeSubscription(currentUser, subscriptionPlanType, false, addSSLCertificate, null, "default_incomplete", promoCode, ProductType.AgentWebsite, idAgent);
 						if(subscriptionCreateResponse.Status)
 						{
 							return new ProcessActionResult
@@ -543,7 +542,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var idListing = ActionParameters.GetStringOrNull("idListing");
 					bool isPropertyWebsite = !string.IsNullOrWhiteSpace(idListing);
                     bool isAgentWebsite = !string.IsNullOrWhiteSpace(idAgent);
-					bool isBrokerWebsite = string.IsNullOrWhiteSpace(idListing) && string.IsNullOrWhiteSpace(idAgent); 
+					bool isBrokerWebsite = string.IsNullOrWhiteSpace(idListing) && string.IsNullOrWhiteSpace(idAgent);
 					var subscriptionPlanType = ActionParameters.GetIntOrNull("subscriptionPlanType");
 
 					try
@@ -598,10 +597,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								}	
 							}
 
-							if(isAgentWebsite)
+							if(isAgentWebsite && subscriptionPlanType == (int)SubscriptionPlanType.Monthly)
 							{
-								var brokerAgentWebsitePayment = await StripePaymentsBL.GetConfigurationPaymentTypeAsync(PaymentType.BrokerAgentWebsite);
-								if (!await StripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.BrokerAgentWebsite, currentUser.IdAppUser, null, idAgent))
+								var brokerAgentWebsitePayment = await StripePaymentsBL.GetConfigurationPaymentTypeAsync(PaymentType.MonthlyBrokerAgentWebsite);
+								if (!await StripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.MonthlyBrokerAgentWebsite, currentUser.IdAppUser, null, idAgent))
 								{							
 									if (subscription.Items.Any(x => x.Price.Id == brokerAgentWebsitePayment.StripePriceId))
 									{
@@ -617,9 +616,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 									}
 								}						
 
-								if (!await StripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.BrokerAgentWebsite, currentUser.IdAppUser, null, idAgent))
+								if (!await StripePaymentsBL.CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.MonthlyBrokerAgentWebsite, currentUser.IdAppUser, null, idAgent))
 								{
-									await StripePaymentsBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, (int)PaymentType.BrokerAgentWebsite, null, subscription.Id, idAgent, brokerAgentWebsitePayment.StripePriceId);
+									await StripePaymentsBL.AddPaymentLogEntryAsync(currentUser.IdAppUser, (int)PaymentType.MonthlyBrokerAgentWebsite, null, subscription.Id, idAgent, brokerAgentWebsitePayment.StripePriceId);
 								}
 							}
 						
@@ -684,25 +683,26 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							// get monthly plan subscription Id for cancel after successful payment
 							// if subscription has paid both monthly and annual plan return the monthly subscription Id
 							// or otherwise return null
-							var monthlyPlanSubscriptionId = subscription.Status == "active" ? await StripePaymentsBL.GetMonthlyPlanSubscriptionIdForCancelAsync(currentUser.IdAppUser, idListing) : string.Empty;
+							var monthlyPlanSubscriptionId = subscription.Status == "active" ? await StripePaymentsBL.GetMonthlyPlanSubscriptionIdForCancelAsync(currentUser.IdAppUser, idListing, idAgent) : string.Empty;
 
 							// cancel the monthly subscription immediately, after successful payment both stripe and DB,
 							// if subscription has paid status both monthly and annual plan  
 							if (string.IsNullOrWhiteSpace(singleInvoiceSubscriptionId) && subscription.Status == "active" && !string.IsNullOrWhiteSpace(monthlyPlanSubscriptionId))
 							{
 								await subscriptionService.CancelAsync(monthlyPlanSubscriptionId);
-								await StripePaymentsBL.CancelSubscriptionAsync(monthlyPlanSubscriptionId, DateTime.Now, idListing);
+								await StripePaymentsBL.CancelSubscriptionAsync(monthlyPlanSubscriptionId, DateTime.Now, idListing, idAgent);
 							}
 
                             if (!string.IsNullOrWhiteSpace(singleInvoiceSubscriptionId) && subscription.Status == "active" && !string.IsNullOrWhiteSpace(monthlyPlanSubscriptionId))
                             {
                                 var monthlySubscription = await subscriptionService.GetAsync(monthlyPlanSubscriptionId);
-                                var monthlyPropertyWebsite = await StripePaymentsBL.GetConfigurationPaymentTypeAsync(PaymentType.MonthlyPropertyWebsite);
+								var payType = isPropertyWebsite ? PaymentType.MonthlyPropertyWebsite : PaymentType.MonthlyBrokerAgentWebsite;
+                                var paymentTypeConfig = await StripePaymentsBL.GetConfigurationPaymentTypeAsync(payType);
                                 var subscriptionItems = new List<SubscriptionItemOptions>();
                                 var options = new SubscriptionUpdateOptions();
-                                if (monthlySubscription.Items.Any(x => x.Price.Id == monthlyPropertyWebsite.StripePriceId))
+                                if (monthlySubscription.Items.Any(x => x.Price.Id == paymentTypeConfig.StripePriceId))
                                 {
-                                    var subscriptionItem = monthlySubscription.Items.FirstOrDefault(x => x.Price.Id == monthlyPropertyWebsite.StripePriceId);
+                                    var subscriptionItem = monthlySubscription.Items.FirstOrDefault(x => x.Price.Id == paymentTypeConfig.StripePriceId);
                                     if (subscriptionItem != null)
                                     {
                                         subscriptionItems.Add(new SubscriptionItemOptions { Id = subscriptionItem.Id, Quantity = subscriptionItem.Quantity - 1 });
@@ -712,7 +712,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
                                     options.ProrationBehavior = "none";
                                     var service = new SubscriptionService();
                                     await service.UpdateAsync(monthlySubscription.Id, options);
-                                    await StripePaymentsBL.CancelSubscriptionAsync(monthlySubscription.Id, DateTime.Now, idListing);
+                                    await StripePaymentsBL.CancelSubscriptionAsync(monthlySubscription.Id, DateTime.Now, idListing, idAgent);
                                 }
                             }
 
@@ -721,8 +721,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
                             // domainType is custom domain or addSSLCertificate is true.
                             if (addCustomDomain || addSSLCertificate)
 							{
-								await StripePaymentsBL.CreateStripeSubscription(currentUser, null, addCustomDomain, addSSLCertificate, idListing, null, null, 
-									!string.IsNullOrWhiteSpace(idListing) ? ProductType.PropertyWebsite : ProductType.AgentWebsite, idAgent);
+                                singleInvoiceSubscriptionId = await StripePaymentsBL.GetSingleInvoiceSubscriptionIdAsync(currentUser.IdAppUser);
+                                await StripePaymentsBL.CreateStripeSubscription(currentUser, null, addCustomDomain, addSSLCertificate, idListing, null, null,
+                                    isPropertyWebsite ? ProductType.PropertyWebsite : (!string.IsNullOrWhiteSpace(singleInvoiceSubscriptionId) && isAgentWebsite) 
+									? ProductType.BrokerAgentWebsite : ProductType.AgentWebsite, idAgent);
 							}
 
 							return new ProcessActionResult
