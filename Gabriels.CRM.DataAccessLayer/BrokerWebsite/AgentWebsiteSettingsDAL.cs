@@ -91,13 +91,5 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 			{
 				IdAppUser = idAppUser
 			});
-
-
-		public async Task<string> GenerateTemporaryImpersonationTokenAsync(int idAppUser, string idAgent)
-			=> await QueryFirstOrDefaultAsync<string>("usp_CRM_BrokerWebsite_GenerateTemporaryImpersonationToken", new
-			{
-				BrokerIdAppUser = idAppUser,
-				IdAgent = idAgent
-			});
 	}
 }

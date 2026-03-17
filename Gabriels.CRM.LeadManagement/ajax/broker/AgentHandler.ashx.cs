@@ -22,8 +22,6 @@ namespace LeadManagement.ajax.broker
 		private const string SetActiveHomePageTemplate = "SetActiveHomePageTemplate";
 		private const string GetHomePageActiveTemplate = "GetHomePageActiveTemplate";
 
-		private const string GenerateTemporaryImpersonationToken = "GenerateTemporaryImpersonationToken";
-
 		public IAgentWebsiteSettingsBL AgentWebsiteSettingsBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -147,18 +145,6 @@ namespace LeadManagement.ajax.broker
 					{
 						Status = true,
 						Data = await AgentWebsiteSettingsBL.GetHomePageActiveTemplateAsync(),
-					};
-				}
-
-				case GenerateTemporaryImpersonationToken:
-				{
-					var idAgent = ActionParameters.GetString("IdAgent");
-					var result = await AgentWebsiteSettingsBL.GenerateTemporaryImpersonationTokenAsync(idAgent);
-
-					return new ProcessActionResult()
-					{
-						Status = true,
-						Data = result
 					};
 				}
 

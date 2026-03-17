@@ -26,7 +26,5 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 		Task<bool> RemoveHomePageTemplateAsync(int idTemplate);
 
 		Task<Template> GetHomePageActiveTemplateAsync();
-
-		Task<string> GenerateTemporaryImpersonationTokenAsync(string idAgent);
 	}
 }
