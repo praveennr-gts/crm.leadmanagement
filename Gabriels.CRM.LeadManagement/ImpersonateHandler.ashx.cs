@@ -36,6 +36,8 @@ namespace Gabriels.CRM.LeadManagement
 		public override async Task ProcessRequestAsync(HttpContext context)
 		{
 			var authenticationToken = string.Empty;
+			var redirectPage = AuthenticationManager.DefaultLandingPage;
+
 			try
 			{
 				// sign out the current user / if any
@@ -44,6 +46,18 @@ namespace Gabriels.CRM.LeadManagement
 				// try to authenticate as the user passed in
 				authenticationToken = context.Request.QueryString["token"];
 				await AuthenticationManager.SetLoginUserByTokenAsync(authenticationToken);
+
+				var page = (context.Request.QueryString["redirectPage"] ?? string.Empty).Trim();
+				if (!string.IsNullOrWhiteSpace(page))
+				{
+					if (!page.StartsWith("/"))
+					{
+						page = "/" + page;
+
+					}
+
+					redirectPage = page;
+				}
 			}
 			catch (Exception ex)
 			{
@@ -53,7 +67,7 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			finally
 			{
-				context.Response.Redirect(AuthenticationManager.DefaultLandingPage);
+				context.Response.Redirect(redirectPage);
 			}
 		}
 	}
