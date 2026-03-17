@@ -16,7 +16,7 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
 		}
-		
+
 		public async Task<string> GetDefaultPayloadAsync()
 			=> await QueryFirstOrDefaultAsync<string>("usp_CRM_BrokerWebsite_AgentWebsiteDefaultPayloadToAffinity");
 
@@ -25,7 +25,7 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 			{
 				IdWebsite = idWebsite,
 				IdAgent = idAgent,
-				IsTeam= isTeam
+				IsTeam = isTeam
 			});
 
 		public async Task<int> DeActivateAsync(int idWebsite, string idAgent)
@@ -35,11 +35,11 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 				IdAgent = idAgent
 			});
 
-        public async Task<AgentWebsitePlanDataInfo> GetAgentWebsitePlanByIdAgentAsync(string idAgent)
-            => await QueryFirstOrDefaultAsync<AgentWebsitePlanDataInfo>("usp_CRM_AgentWebsite_GetPlanByIdAgent", new
-            {                
-                IdAgent = idAgent
-            });
+		public async Task<AgentWebsitePlanDataInfo> GetAgentWebsitePlanByIdAgentAsync(string idAgent)
+			=> await QueryFirstOrDefaultAsync<AgentWebsitePlanDataInfo>("usp_CRM_AgentWebsite_GetPlanByIdAgent", new
+			{
+				IdAgent = idAgent
+			});
 
 		public async Task<IEnumerable<TemplateInfo>> GetHomePageTemplatesAsync(int idAppUser, int? idCategory)
 			=> await QueryAsync<TemplateInfo>("usp_CRM_BrokerWebsiteGetHomePageTemplates", new

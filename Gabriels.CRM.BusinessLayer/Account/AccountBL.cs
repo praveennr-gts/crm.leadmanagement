@@ -126,8 +126,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				return null;
 			}
 
-			applicationUser.UnparsedConfiguration = GetFeatureConfiguration(applicationUser.IdAppUser,
-				applicationUserInfo.FeatureConfiguration, applicationUserInfo.UserFeatures);
+			applicationUser.UnparsedConfiguration = GetFeatureConfiguration(
+				applicationUser.IdAppUser,
+				applicationUserInfo.FeatureConfiguration, 
+				applicationUserInfo.UserFeatures);
 
 			var contextsTask = _authorizationBL.GetApplicationUserContextsAsync(applicationUser.IdAppUser);
 			applicationUser.Contexts = await contextsTask;
@@ -135,7 +137,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var activeContext = applicationUser.Contexts.FirstOrDefault(ctx => ctx.IsActive);
 			await SetCurrentContextData(applicationUser, activeContext?.IdAppUserContext ?? 0);
 
-			applicationUser.Website = await GetAccountWebsiteInfoAsync(applicationUser.CurrentContext.IdAccountGroup,
+			applicationUser.Website = await GetAccountWebsiteInfoAsync(
+				applicationUser.CurrentContext.IdAccountGroup,
 				applicationUser.CurrentContext.IdAccount);
 			if (applicationUser.Website == null)
 			{
