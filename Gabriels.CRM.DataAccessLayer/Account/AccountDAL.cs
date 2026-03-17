@@ -33,7 +33,10 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByTokenAsync(string token)
 			=> await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUser", new
-				{ AuthenticationToken = token, IdWebsite = await _websiteSettingsDAL.GetIdWebsiteByDomainAsync() });
+			{
+				AuthenticationToken = token, 
+				IdWebsite = await _websiteSettingsDAL.GetIdWebsiteByDomainAsync()
+			});
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByExternalTokenAsync(string externalToken)
 			=> await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUserByExternalToken", new
@@ -43,9 +46,13 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			=> await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUserByEmail", new
 				{ email, IdWebsite = await _websiteSettingsDAL.GetIdWebsiteByDomainAsync() });
 
-		public async Task<ApplicationUserInfo> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password)
+		public async Task<ApplicationUserInfo> GetApplicationUserInfoByUsernameAndPasswordAsync(
+			string email, string password)
 			=> await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUser", new
-				{ email, password, IdWebsite = await _websiteSettingsDAL.GetIdWebsiteByDomainAsync() });
+			{
+				email, password,
+				IdWebsite = await _websiteSettingsDAL.GetIdWebsiteByDomainAsync()
+			});
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByIdAppUserAsync(int idAppUser)
 		{
@@ -96,7 +103,9 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 
 		public async Task<AgentInfo> GetAgentByIdAppUserContextAsync(int idAppUserContext)
 			=> await QueryFirstOrDefaultAsync<AgentInfo>("usp_Utility_GetAgentByIdAppUserContext", new
-				{ IdAppUserContext = idAppUserContext });
+			{
+				IdAppUserContext = idAppUserContext
+			});
 
 		public async Task<AgentInfo> GetAgentInfoByIdListingAndIdAppUserAsync(string idListing, int idAppUserContext)
 			=> await QueryFirstOrDefaultAsync<AgentInfo>("usp_Utility_GetAgentInfoByIdListingAndIdAppUser", new
