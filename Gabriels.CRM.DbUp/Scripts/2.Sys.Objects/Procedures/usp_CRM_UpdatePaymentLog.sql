@@ -44,8 +44,18 @@ BEGIN
 	FROM Payments_Logs
 	WHERE SubscriptionId = @SubscriptionId
 		AND (
-			ISNULL(PaymentStatus, '') = ''
-			OR PaymentStatus = 'canceled'
+			IdListing = @IdListing
+			OR (
+				ISNULL(IdListing, '') = ''
+				AND @IdListing IS NULL
+				)
+			)
+		AND (
+			IdAgent = @IdAgent
+			OR (
+				ISNULL(IdAgent, '') = ''
+				AND @IdAgent IS NULL
+				)
 			)
 
 	UPDATE p
@@ -126,6 +136,7 @@ BEGIN
 				,8
 				,10
 				,11
+				,17
 				)
 			AND (
 				IdListing = @IdListing
@@ -487,3 +498,4 @@ GO
 GRANT EXEC
 	ON [dbo].usp_CRM_UpdatePaymentLog
 	TO [crm]
+

@@ -27,6 +27,8 @@ BEGIN
 					a.IdPaymentType IN (
 						2
 						,9
+						,15
+						,16
 						)
 					)
 				THEN e.AgentWebsiteUrl
@@ -51,9 +53,12 @@ BEGIN
 			,5
 			,6
 			,9
+			,15
+			,16
 			)
 		AND a.PaymentStatus = 'paid'
 		AND CONVERT(VARCHAR(10), a.SubscriptionEndDate, 121) >= CONVERT(VARCHAR(10), GETDATE(), 121)
+		ORDER BY SubscriptionEndDate
 END
 GO
 
