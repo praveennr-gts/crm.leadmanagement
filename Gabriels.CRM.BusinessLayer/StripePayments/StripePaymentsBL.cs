@@ -96,9 +96,9 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             return await _stripePaymentsDAL.GetMonthlyPlanSubscriptionIdForCancelAsync(idAppUser, idListing, idAgent);
         }
 
-        public async Task<IEnumerable<PaymentLog>> GetMultipleSubscriptionsForCancelByIdAsync(string subscriptionId, string idListing, bool isSingleInvoiceSubscription)
+        public async Task<IEnumerable<PaymentLog>> GetMultipleSubscriptionsForCancelByIdAsync(string subscriptionId, string idListing, bool isSingleInvoiceSubscription, string idAgent)
         {
-            var result = await _stripePaymentsDAL.GetMultipleSubscriptionsForCancelByIdAsync(subscriptionId, idListing, isSingleInvoiceSubscription);
+            var result = await _stripePaymentsDAL.GetMultipleSubscriptionsForCancelByIdAsync(subscriptionId, idListing, isSingleInvoiceSubscription, idAgent);
             return Mapper.Map<IEnumerable<PaymentLog>>(result);
         }
 
@@ -461,41 +461,41 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
 
         public async Task<bool> DeactivateAgentWebsiteSubscription(ApplicationUser currentUser, string idAgent)
         {
-	        var singleInvoiceSubscriptionId = await GetSingleInvoiceSubscriptionIdAsync(currentUser.IdAppUser);
-	        var paymentLogs = await GetSubscriptionByIdAsync(singleInvoiceSubscriptionId);
+            var subscriptionId = await GetSubscriptionIdAsync(currentUser.IdAppUser, idAgent);
+            var singleInvoiceSubscriptionId = await GetSingleInvoiceSubscriptionIdAsync(currentUser.IdAppUser);
+            var isSingleInvoiceSubscription = !string.IsNullOrWhiteSpace(singleInvoiceSubscriptionId);
+            var subscriptionService = new SubscriptionService();
+            var records = 0;
 
-	        var paymentLog = paymentLogs.FirstOrDefault(x => x.SubscriptionId == singleInvoiceSubscriptionId && x.IdAgent == idAgent && x.PaymentStatus == "paid");
-
-	        if (paymentLog != null)
-	        {
-		        var subscriptionService = new SubscriptionService();
+            if (isSingleInvoiceSubscription)
+	        {		        
 		        var subscription = await subscriptionService.GetAsync(singleInvoiceSubscriptionId);
-		        var brokerAgentWebsitePayment = await GetConfigurationPaymentTypeAsync(PaymentType.MonthlyBrokerAgentWebsite);
-		        var subscriptionItems = new List<SubscriptionItemOptions>();
-		        var options = new SubscriptionUpdateOptions();
+		        var brokerAgentWebsitePayment = await GetConfigurationPaymentTypeAsync(PaymentType.MonthlyBrokerAgentWebsite);		        
 
 		        if (subscription.Items.Any(x => x.Price.Id == brokerAgentWebsitePayment.StripePriceId))
 		        {
 			        var subscriptionItem = subscription.Items.FirstOrDefault(x => x.Price.Id == brokerAgentWebsitePayment.StripePriceId);
-			        if (subscriptionItem != null)
+			        if (subscriptionItem != null && subscriptionItem.Quantity > 0)
 			        {
-				        subscriptionItems.Add(new SubscriptionItemOptions { Id = subscriptionItem.Id, Quantity = subscriptionItem.Quantity - 1 });
-			        }
-
-			        options.Items = subscriptionItems;
-			        options.ProrationBehavior = "none";
-			        var service = new SubscriptionService();
-			        await service.UpdateAsync(subscription.Id, options);
-			        await UpdatePaymentLogEntryAsync(subscription.LatestInvoice?.PaymentIntent?.Invoice?.Id,
-				        subscription.LatestInvoice?.PaymentIntent?.Invoice?.Status, subscription.Id, "canceled",
-				        subscription.LatestInvoice?.PaymentIntent?.PaymentMethodTypes?.FirstOrDefault(),
-				        DateTime.Now, idAgent, null);
-
-			        return true;
+                        var subscriptionItems = new List<SubscriptionItemOptions>();
+                        var options = new SubscriptionUpdateOptions();
+                        subscriptionItems.Add(new SubscriptionItemOptions { Id = subscriptionItem.Id, Quantity = subscriptionItem.Quantity - 1 });
+                        options.Items = subscriptionItems;
+                        options.ProrationBehavior = "none";
+                        await subscriptionService.UpdateAsync(subscription.Id, options);
+                        records = await CancelSubscriptionAsync(subscription.Id, DateTime.Now, null, idAgent);
+                    }			        
 		        }
 	        }
+            
+            var multipleSubscriptions = await GetMultipleSubscriptionsForCancelByIdAsync(subscriptionId, null, isSingleInvoiceSubscription, idAgent);
+            foreach (var subscription in multipleSubscriptions)
+            {
+                await subscriptionService.CancelAsync(subscription.SubscriptionId);
+                records = await CancelSubscriptionAsync(subscription.SubscriptionId, DateTime.Now, null, idAgent);
+            }
 
-	        return false;
+            return records > 0 ? true : false;
         }
 
         public async Task<string> GetSingleInvoiceSubscriptionIdAsync(int idAppUser)
@@ -589,6 +589,11 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
         public async Task<bool> CancelPropertyWebsiteWithoutStripeAsync(string idListing)
         {
             return await _stripePaymentsDAL.CancelPropertyWebsiteWithoutStripeAsync(idListing) > 0;
+        }
+
+        public async Task<string> GetSubscriptionIdAsync(int idAppUser, string idAgent)
+        {
+            return await _stripePaymentsDAL.GetSubscriptionIdAsync(idAppUser, idAgent);
         }
 
         public async Task<Tuple<Dictionary<string, long>, long>> GetCheckoutItems(ApplicationUser currentUser, int productType, int? subscriptionPlanType, bool addCustomDomain, bool addSSLCertificate, string idListing, string idAgent)

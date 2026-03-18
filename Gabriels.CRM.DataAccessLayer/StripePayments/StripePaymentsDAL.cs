@@ -137,14 +137,15 @@ namespace Gabriels.CRM.DataAccessLayer.StripePayments
             });
 		}
 
-		public async Task<IEnumerable<PaymentLogInfo>> GetMultipleSubscriptionsForCancelByIdAsync(string subscriptionId, string idListing, bool isSingleInvoiceSubscription)
+		public async Task<IEnumerable<PaymentLogInfo>> GetMultipleSubscriptionsForCancelByIdAsync(string subscriptionId, string idListing, bool isSingleInvoiceSubscription, string idAgent)
 		{
 			return await QueryAsync<PaymentLogInfo>("usp_CRM_GetMultiplePaymentLogsForCancelBySubscriptionId", new
 			{
 				SubscriptionId = subscriptionId,
 				IdListing = idListing,
-				IsSingleInvoiceSubscription = isSingleInvoiceSubscription
-			});
+				IsSingleInvoiceSubscription = isSingleInvoiceSubscription,
+                IdAgent = idAgent
+            });
 		}
 
 		public async Task<string> GetSingleInvoiceSubscriptionIdAsync(int idAppUser)
@@ -170,5 +171,14 @@ namespace Gabriels.CRM.DataAccessLayer.StripePayments
 				IdListing = idListing
 			});
 		}
-	}
+
+        public async Task<string> GetSubscriptionIdAsync(int idAppUser, string idAgent)
+        {
+            return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetSubscriptionId", new
+            {
+                IdAppUser = idAppUser,
+                IdAgent = idAgent
+            });
+        }
+    }
 }
