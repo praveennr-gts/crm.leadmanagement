@@ -1,4 +1,7 @@
-﻿using System.Threading.Tasks;
+﻿using Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite;
+﻿using Gabriels.CRM.DataAccessLayer.Entities.BrokerWebsite.HomePage;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
 {
@@ -9,5 +12,19 @@ namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
 		Task<int> ActivateAsync(int idWebsite, string idAgent, bool isTeam);
 
 		Task<int> DeActivateAsync(int idWebsite, string idAgent);
+
+		Task<AgentWebsitePlanDataInfo> GetAgentWebsitePlanByIdAgentAsync(string idAgent);
+
+		Task<IEnumerable<TemplateInfo>> GetHomePageTemplatesAsync(int idAppUser, int? idCategory);
+
+		Task<TemplateInfo> GetHomePageTemplateByIdAsync(int idTemplate);
+
+		Task<int> SaveHomePageTemplateAsync(int idAppUser, TemplateInfo template);
+
+		Task<int> SetActiveHomePageTemplateAsync(int idAppUser, int idTemplate);
+
+		Task<int> RemoveHomePageTemplateAsync(int idAppUser, int idTemplate);
+
+		Task<TemplateInfo> GetHomePageActiveTemplateAsync(int idAppUser);
 	}
 }

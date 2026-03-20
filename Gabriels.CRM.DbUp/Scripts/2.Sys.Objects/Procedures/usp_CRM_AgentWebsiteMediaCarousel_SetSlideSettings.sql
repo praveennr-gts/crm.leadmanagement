@@ -5,7 +5,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_AgentWebsiteMediaCarousel_SetSlideSettings] @IdAppUser INT
-	,@IdSlide BIGINT = NULL
+	,@IdSlide INT = NULL
 	,@IdListing NVARCHAR(500) = NULL
 	,@Title NVARCHAR(500) = NULL
 	,@Active NVARCHAR(500) = NULL

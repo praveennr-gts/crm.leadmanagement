@@ -13,25 +13,25 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		Task<IEnumerable<Slide>> GetAgentSlidesAsync(ApplicationUser user, string type = null, string adminApiUrl = null);
 
-		Task<bool> SlidesActivationAsync(int idAppUser, long? idSlide, bool? allSlides, bool allListingSlides, bool allNeighborhoodSlides, bool allCustomSlides, bool activateSlides, bool isAgent = true);
+		Task<bool> SlidesActivationAsync(int idAppUser, int? idSlide, bool? allSlides, bool allListingSlides, bool allNeighborhoodSlides, bool allCustomSlides, bool activateSlides, bool isAgent = true);
 		
-		Task<bool> BrokerSlidesActivationAsync(int idAppUser, long? idSlide, bool? allSlides, bool allListingSlides, bool allNeighborhoodSlides, bool allCustomSlides, bool activateSlides);
+		Task<bool> BrokerSlidesActivationAsync(int idAppUser, int? idSlide, bool? allSlides, bool allListingSlides, bool allNeighborhoodSlides, bool allCustomSlides, bool activateSlides);
 
-		Task<bool> ReorderSlidesAsync(ApplicationUser user, long idSlide, int newOrderNo);
+		Task<bool> ReorderSlidesAsync(ApplicationUser user, int idSlide, int newOrderNo);
 
 		Task<bool> SetDisplayOptionAsync(int idAppUser, DisplayOption displayOption, bool isAgent = true);
 
 		Task<DisplayOption> GetDisplayOptionAsync(int idAppUser, bool isAgent = true);
 
-		Task<bool> DeleteSlideAsync(int idAppUser, long idSlide, bool isAgent = true);
+		Task<bool> DeleteSlideAsync(int idAppUser, int idSlide, bool isAgent = true);
 
 		Task<IEnumerable<Slide>> GetListingSlideSettingsAsync(int idAppUser, string idListing, bool isAgent = true);
 
 		Task<int> SetSlideSettingsAsync(int idAppUser, Slide slide, bool isAgent = true);
 
-		Task<bool> SetImageSlideSettingsAsync(int idAppUser, long? idSlide, string title, string clickThroughLink, string imageUrl, int orderNo, bool isAgent = true);
+		Task<bool> SetImageSlideSettingsAsync(int idAppUser, int? idSlide, string title, string clickThroughLink, string imageUrl, int orderNo, bool isAgent = true);
 
-		Task<bool> SetVideoSlideSettingsAsync(int idAppUser, long? idSlide, string title, string clickThroughLink, string imageUrl, string videoUrl, int orderNo, bool isAgent = true);
+		Task<bool> SetVideoSlideSettingsAsync(int idAppUser, int? idSlide, string title, string clickThroughLink, string imageUrl, string videoUrl, int orderNo, bool isAgent = true);
 
 		Task<IEnumerable<Location>> GetVideoLocationsAsync(int idAppUser, bool isAgent = true);
 
