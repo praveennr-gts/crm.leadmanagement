@@ -725,10 +725,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
                             // call again based on FE given input params,
                             // domainType is custom domain or addSSLCertificate is true.
                             if (addCustomDomain || addSSLCertificate)
-							{
-                                singleInvoiceSubscriptionId = await StripePaymentsBL.GetSingleInvoiceSubscriptionIdAsync(currentUser.IdAppUser);
+							{                                
                                 await StripePaymentsBL.CreateStripeSubscription(currentUser, null, addCustomDomain, addSSLCertificate, idListing, null, null,
-                                    isPropertyWebsite ? ProductType.PropertyWebsite : (!string.IsNullOrWhiteSpace(singleInvoiceSubscriptionId) && isAgentWebsite) 
+                                    isPropertyWebsite ? ProductType.PropertyWebsite : currentUser.IsBroker && isAgentWebsite 
 									? ProductType.BrokerAgentWebsite : ProductType.AgentWebsite, idAgent);
 							}
 
