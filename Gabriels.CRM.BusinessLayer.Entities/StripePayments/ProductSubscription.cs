@@ -13,5 +13,9 @@ namespace Gabriels.CRM.BusinessLayer.Entities.StripePayments
         public string Url { get; set; }
 
         public DateTime? SubscriptionEndDate { get; set; }
+
+        public string IdListing { get; set; }
+
+        public string IdAgent { get; set; }
     }
 }

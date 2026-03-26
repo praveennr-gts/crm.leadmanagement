@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_GetAllActiveSubscriptions] @IdAppuser INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetAllActiveSubscriptions] @IdAppuser INT
 AS
 BEGIN
 	SELECT DISTINCT CASE 
@@ -41,6 +38,8 @@ BEGIN
 			END AS Url
 		,a.SubscriptionEndDate
 		,a.SubscriptionId
+		,a.IdListing
+		,a.IdAgent
 	FROM Payments_Logs a WITH (NOLOCK)
 	INNER JOIN Configuration_PaymentTypes b WITH (NOLOCK) ON a.IdPaymentType = b.IdPaymentType
 	LEFT JOIN Listing_PropertyWebsite d WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = REPLACE(d.IdListing, '-offline', '')
@@ -54,6 +53,7 @@ BEGIN
 			)
 		AND a.PaymentStatus = 'paid'
 		AND CONVERT(VARCHAR(10), a.SubscriptionEndDate, 121) >= CONVERT(VARCHAR(10), GETDATE(), 121)
+		ORDER BY SubscriptionEndDate
 END
 GO
 
