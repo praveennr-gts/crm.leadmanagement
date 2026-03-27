@@ -158,7 +158,8 @@ BEGIN
 	BEGIN
 
 	DECLARE  @IdListing VARCHAR(300),
-	@AddrStateAbbr VARCHAR(20)
+	@AddrStateAbbr VARCHAR(20),
+	@AddrCity NVARCHAR(300)
 
 	SELECT @IdListing = b.IdRecord
 			FROM dbo.Lead a -------------To get the existing lead inquired listing title
@@ -179,25 +180,50 @@ BEGIN
 	ON b.IdListing=a.IdListing
 	WHERE a.IdListing=@IdListing
 
-	IF @AddrStateAbbr='AB' OR @AddrStateAbbr='SS'
-	SELECT @IdAgentTeamList=AdditionalRoutingAgentList
-	FROM Configuration_LeadRouting WHERE IdAccountGroup=585
-	ELSE
-	IF @AddrStateAbbr='EX'
-	SELECT @IdAgentTeamList=AdditionalRoutingAgentList2
-	FROM Configuration_LeadRouting WHERE IdAccountGroup=585
-	ELSE
-	IF @ListingPrice>=700000 AND @ListingPrice<2000000
-	SELECT @IdAgentTeamList=AdditionalRoutingAgentList3
-	FROM Configuration_LeadRouting WHERE IdAccountGroup=585
-	ELSE
-	IF @ListingPrice<700000
-	SELECT @IdAgentTeamList=AdditionalRoutingAgentList4
+	SELECT @AddrCity = a.AddrCity
+	FROM CRM_AffinityData.crm.IndBrokers_Endeca_Listings a
+	INNER JOIN CRM_AffinityData.crm.IndBrokers_Endeca_ListingsByIdWebsite b
+	ON b.IdListing=a.IdListing
+	WHERE a.IdListing=@IdListing
+
+
+	IF @AddrCity LIKE '%Chub Cay%' AND @AddrStateAbbr='BI'
+	SELECT @IdAgentTeamList=AdditionalRoutingAgentList9
 	FROM Configuration_LeadRouting WHERE IdAccountGroup=585
 	ELSE
 	IF @ListingPrice>=2000000
 	SELECT @IdAgentTeamList=AdditionalRoutingAgentList5
 	FROM Configuration_LeadRouting WHERE IdAccountGroup=585
+	ELSE
+	IF @ListingPrice < 2000000 AND @AddrStateAbbr IN('NE','NA','NP')
+	SELECT @IdAgentTeamList=AdditionalRoutingAgentList3
+	FROM Configuration_LeadRouting WHERE IdAccountGroup=585
+	ELSE
+	IF @ListingPrice < 2000000 AND @AddrCity LIKE '%Harbour Island%' AND @AddrStateAbbr='EL'
+	SELECT @IdAgentTeamList=AdditionalRoutingAgentList8
+	FROM Configuration_LeadRouting WHERE IdAccountGroup=585
+	ELSE
+	IF @ListingPrice < 2000000 AND @AddrStateAbbr='GB'
+	SELECT @IdAgentTeamList=AdditionalRoutingAgentList6
+	FROM Configuration_LeadRouting WHERE IdAccountGroup=585
+	ELSE
+	IF @ListingPrice < 2000000 AND @AddrStateAbbr='EL' AND @AddrCity NOT LIKE '%Harbour Island%'
+	SELECT @IdAgentTeamList=AdditionalRoutingAgentList7
+	FROM Configuration_LeadRouting WHERE IdAccountGroup=585
+	ELSE
+	IF @ListingPrice < 2000000 AND @AddrStateAbbr='SS'
+	SELECT @IdAgentTeamList=AdditionalRoutingAgentList
+	FROM Configuration_LeadRouting WHERE IdAccountGroup=585
+	ELSE
+	IF @ListingPrice < 2000000 AND @AddrStateAbbr='EX'
+	SELECT @IdAgentTeamList=AdditionalRoutingAgentList2
+	FROM Configuration_LeadRouting WHERE IdAccountGroup=585
+	ELSE
+	IF @ListingPrice < 2000000 AND @AddrStateAbbr='AB'
+	SELECT @IdAgentTeamList=AdditionalRoutingAgentList10
+	FROM Configuration_LeadRouting WHERE IdAccountGroup=585
+	
+	
 
 	/*
 		DECLARE @FloorAgentList VARCHAR(MAX)
@@ -284,6 +310,36 @@ BEGIN
 						), 1, 1, '')
 
 						*/
+	END
+
+	-----------------------------------------------------------
+	--Jolie Luxury homes
+	-----------------------------------------------------------
+	IF @IdAccountGroup = 879
+		AND @PrimaryAccount = 881
+	BEGIN
+		DECLARE  @IdListing_JLH VARCHAR(300)
+
+		SELECT @IdListing_JLH = b.IdRecord
+				FROM dbo.Lead a -------------To get the existing lead inquired listing title
+				INNER JOIN (
+					SELECT TOP 1 idlead
+						,idrecord
+					FROM dbo.LeadRecordAssociation
+					WHERE idlead = @IdLead
+					ORDER BY DateCreated
+					) b -- Remove Import Placeholder Record
+					ON a.IdLead = b.idlead
+				WHERE a.IdLead = @IdLead
+
+		IF @IdListing_JLH <= 4999999
+		SELECT @IdAgentTeamList=AdditionalRoutingAgentList
+		FROM Configuration_LeadRouting WHERE IdAccountGroup=879
+		ELSE
+		IF @IdListing_JLH >=5000000 AND @IdListing_JLH <=9999999
+		SELECT @IdAgentTeamList=AdditionalRoutingAgentList2
+		FROM Configuration_LeadRouting WHERE IdAccountGroup=879
+
 	END
 
 	------------------------------------------------------------
@@ -591,7 +647,6 @@ BEGIN
 						INNER JOIN Roles d ON c.IdRole = d.IdRole
 						WHERE d.RoleName IN( 'Clearing Center Manager','City Realty Manager')
 							AND a.Active = 'Y'
-							AND A.IdAppUser NOT IN (17139)
 						FOR XML PATH('')
 						), 1, 1, '')
 		END
@@ -806,6 +861,7 @@ BEGIN
 	END
 END
 GO
+
 GRANT EXEC
 	ON [dbo].usp_Utility_StartLeadRouting
 	TO [crm]

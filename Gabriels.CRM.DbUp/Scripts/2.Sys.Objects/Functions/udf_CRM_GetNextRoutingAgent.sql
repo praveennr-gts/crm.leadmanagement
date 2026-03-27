@@ -130,6 +130,37 @@ BEGIN
 						)
 				)
 	END
+	ELSE IF @IdAccountGroup = 879
+	BEGIN
+		SELECT @ConfigProcessingAgentList = ProcessingAgentList
+		FROM Configuration_LeadRouting
+		WHERE IdAccountGroup = 879
+			AND IdAccount = 881
+
+		INSERT INTO @RoutingAgents (
+			OrderNo
+			,IdAgent
+			)
+		SELECT a.Id
+			,a.Value
+		FROM dbo.Split(@ConfigProcessingAgentList, ',') a
+		WHERE ISNULL(a.Value, '') <> ''
+			AND ISNULL(a.Value, '') IN (
+				SELECT a.Value
+				FROM dbo.Split(@ProcessingAgentList, ',') a
+				WHERE ISNULL(a.Value, '') <> ''
+					AND NOT EXISTS (
+						SELECT *
+						FROM @InactiveAgents
+						WHERE IdAgent = a.Value
+						)
+					AND NOT EXISTS (
+						SELECT *
+						FROM dbo.Split(@NotifiedAgentList, ',')
+						WHERE Value = a.Value
+						)
+				)
+	END
 	ELSE
 	BEGIN
 		INSERT INTO @RoutingAgents (
@@ -169,3 +200,5 @@ GO
 GRANT EXEC
 	ON [dbo].udf_CRM_GetNextRoutingAgent
 	TO [crm]
+
+
