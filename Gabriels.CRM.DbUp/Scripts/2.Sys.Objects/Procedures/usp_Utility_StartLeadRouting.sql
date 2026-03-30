@@ -316,27 +316,14 @@ BEGIN
 	--Jolie Luxury homes
 	-----------------------------------------------------------
 	IF @IdAccountGroup = 879
-		AND @PrimaryAccount = 881
+		--AND @PrimaryAccount = 881
 	BEGIN
-		DECLARE  @IdListing_JLH VARCHAR(300)
 
-		SELECT @IdListing_JLH = b.IdRecord
-				FROM dbo.Lead a -------------To get the existing lead inquired listing title
-				INNER JOIN (
-					SELECT TOP 1 idlead
-						,idrecord
-					FROM dbo.LeadRecordAssociation
-					WHERE idlead = @IdLead
-					ORDER BY DateCreated
-					) b -- Remove Import Placeholder Record
-					ON a.IdLead = b.idlead
-				WHERE a.IdLead = @IdLead
-
-		IF @IdListing_JLH <= 4999999
+		IF @ListingPrice <= 4999999
 		SELECT @IdAgentTeamList=AdditionalRoutingAgentList
 		FROM Configuration_LeadRouting WHERE IdAccountGroup=879
 		ELSE
-		IF @IdListing_JLH >=5000000 AND @IdListing_JLH <=9999999
+		IF @ListingPrice >=5000000 AND @ListingPrice <=9999999
 		SELECT @IdAgentTeamList=AdditionalRoutingAgentList2
 		FROM Configuration_LeadRouting WHERE IdAccountGroup=879
 
