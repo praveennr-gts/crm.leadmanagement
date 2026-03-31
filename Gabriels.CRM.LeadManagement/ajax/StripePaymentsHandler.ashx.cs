@@ -12,6 +12,7 @@ using Stripe;
 using Stripe.Checkout;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Web;
@@ -69,7 +70,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			var currentUser = AuthenticationManager.CurrentUser;
 			var hostUrl = string.IsNullOrWhiteSpace(HttpContext.Current.Request.Url.Host) ? currentUser.Website.VelocityWebsiteUrl : HttpContext.Current.Request.Url.Host;
 
-			switch (action)
+            var bwsWebStart = Convert.ToInt32(ConfigurationManager.AppSettings["BWSwebsiteIdStartsFrom"]);
+            var isBroker = currentUser.CurrentContext.IdAccountGroup >= bwsWebStart;
+
+            switch (action)
 			{
 				case CreateFullVelocityCheckoutSession:
 				{
@@ -548,7 +552,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					bool isPropertyWebsite = !string.IsNullOrWhiteSpace(idListing);
                     bool isAgentWebsite = !string.IsNullOrWhiteSpace(idAgent);
 					bool isBrokerWebsite = string.IsNullOrWhiteSpace(idListing) && string.IsNullOrWhiteSpace(idAgent);
-					var subscriptionPlanType = ActionParameters.GetIntOrNull("subscriptionPlanType");
+					var subscriptionPlanType = ActionParameters.GetIntOrNull("subscriptionPlanType");					
 
 					try
 					{
@@ -727,7 +731,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
                             if (addCustomDomain || addSSLCertificate)
 							{                                
                                 await StripePaymentsBL.CreateStripeSubscription(currentUser, null, addCustomDomain, addSSLCertificate, idListing, null, null,
-                                    isPropertyWebsite ? ProductType.PropertyWebsite : currentUser.IsBroker && isAgentWebsite 
+                                    isPropertyWebsite ? ProductType.PropertyWebsite : isBroker && isAgentWebsite 
 									? ProductType.BrokerAgentWebsite : ProductType.AgentWebsite, idAgent);
 							}
 
