@@ -124,6 +124,7 @@ BEGIN
 				279
 				,585
 				,747
+				,879
 				)
 			SELECT @ProcessingAgentList = IdAgentTeamList,
 			@NoOfRoutes=NoOfRoutes
@@ -332,7 +333,7 @@ BEGIN
 					BEGIN
 						SET @FromAddress = 'Xcelerate CRM <crm@gabriels.net>'
 						SET @CCAddress = ''
-						SET @BCCAddress = 'ragul@gabriels.net,praveen@gabriels.net,saranraj@gabriels.net'
+						SET @BCCAddress = 'ragul@gabriels.net,praveen@gabriels.net,saranraj@gabriels.net,karthikbalaji@gabriels.net'
 						SET @Subject = 'Lead Routing Notification'
 						SET @Message = 'Please click the link below to confirm lead assignment. <a href="{{EmailServiceUrl}}/acknowledgeleadrouting?verificationcode={{LeadRoutingCode}}">Confirm Lead</a>'
 					END

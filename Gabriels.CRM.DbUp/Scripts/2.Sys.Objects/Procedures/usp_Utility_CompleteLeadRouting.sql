@@ -55,6 +55,12 @@ BEGIN
 
 	END
 
+	IF @IdAccountGroup=879
+	BEGIN
+		IF ISNULL(@IdAgent,'')=''
+		SET @IdAgent='df25071019148798801137'
+	END
+
 		IF @IdAccountGroup = 585
 		BEGIN
 			DECLARE @IdContactType INT
