@@ -71,9 +71,9 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             return await _stripePaymentsDAL.UpdateSubscriptionEndDateAsync(subscriptionId, paymentStatus, subscriptionEndDate);
         }
 
-        public async Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate, string idListing)
+        public async Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate, string idListing, string idAgent)
         {
-            return await _stripePaymentsDAL.CancelSubscriptionAsync(subscriptionId, subscriptionEndDate, idListing);
+            return await _stripePaymentsDAL.CancelSubscriptionAsync(subscriptionId, subscriptionEndDate, idListing, idAgent);
         }
 
         public async Task<int> MarkUncollectibleSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate)
@@ -91,14 +91,14 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             return await _stripePaymentsDAL.CheckSubscriptionPlanAsUpgradeAsync(subscriptionPlanType, idAppUser, idListing);
         }
 
-        public async Task<string> GetMonthlyPlanSubscriptionIdForCancelAsync(int idAppUser, string idListing)
+        public async Task<string> GetMonthlyPlanSubscriptionIdForCancelAsync(int idAppUser, string idListing, string idAgent)
         {
-            return await _stripePaymentsDAL.GetMonthlyPlanSubscriptionIdForCancelAsync(idAppUser, idListing);
+            return await _stripePaymentsDAL.GetMonthlyPlanSubscriptionIdForCancelAsync(idAppUser, idListing, idAgent);
         }
 
-        public async Task<IEnumerable<PaymentLog>> GetMultipleSubscriptionsForCancelByIdAsync(string subscriptionId, string idListing, bool isSingleInvoiceSubscription)
+        public async Task<IEnumerable<PaymentLog>> GetMultipleSubscriptionsForCancelByIdAsync(string subscriptionId, string idListing, bool isSingleInvoiceSubscription, string idAgent)
         {
-            var result = await _stripePaymentsDAL.GetMultipleSubscriptionsForCancelByIdAsync(subscriptionId, idListing, isSingleInvoiceSubscription);
+            var result = await _stripePaymentsDAL.GetMultipleSubscriptionsForCancelByIdAsync(subscriptionId, idListing, isSingleInvoiceSubscription, idAgent);
             return Mapper.Map<IEnumerable<PaymentLog>>(result);
         }
 
@@ -123,13 +123,13 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             var isBrokerWebsite = productType == ProductType.BrokerWebsite;
             var isBrokerAgentWebsite = productType == ProductType.BrokerAgentWebsite;
             var prodCustomDom = isPropertyWebsite ? PaymentType.PropertyWebsiteCustomDomain : PaymentType.AgentWebsiteCustomDomain;
-            var prodSSLCert = isPropertyWebsite ? PaymentType.PropertyWebsiteSSLCertificate : PaymentType.AgentWebsiteSSLCertificate;
+            var prodSSLCert = isBrokerAgentWebsite ? PaymentType.BrokerAgentWebsiteSSLCertificate : isPropertyWebsite ? PaymentType.PropertyWebsiteSSLCertificate : PaymentType.AgentWebsiteSSLCertificate;
 
             // if user chooses Monthly plan, it's true, else false.
             var isMonSub = subscriptionPlanType == (int)SubscriptionPlanType.Monthly;
-            var prodMonPayType = isPropertyWebsite ? PaymentType.MonthlyPropertyWebsite : PaymentType.MonthlyAgentWebsite;
-            var prodAnnPayType = isPropertyWebsite ? PaymentType.AnnualPropertyWebsite : PaymentType.AnnualAgentWebsite;
-            var prodSubPayType = isBrokerAgentWebsite ? PaymentType.BrokerAgentWebsite : isBrokerWebsite ? PaymentType.MonthlyBrokerWebsite : isMonSub ? prodMonPayType : prodAnnPayType;
+            var prodMonPayType = isBrokerAgentWebsite ? PaymentType.MonthlyBrokerAgentWebsite : isPropertyWebsite ? PaymentType.MonthlyPropertyWebsite : PaymentType.MonthlyAgentWebsite;
+            var prodAnnPayType = isBrokerAgentWebsite ? PaymentType.AnnualBrokerAgentWebsite : isPropertyWebsite ? PaymentType.AnnualPropertyWebsite : PaymentType.AnnualAgentWebsite;
+            var prodSubPayType = isBrokerWebsite ? PaymentType.MonthlyBrokerWebsite : isMonSub ? prodMonPayType : prodAnnPayType;
             const PaymentType prodBrokerWebsiteAgent = PaymentType.BrokerWebsiteAgent;
             const PaymentType prodBrokerWebsiteMLS = PaymentType.BrokerWebsiteMLS;
             //var prodBrokerAgentWebsite = PaymentType.BrokerAgentWebsite;
@@ -156,7 +156,7 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
 
             // A custom domain add for purchase, if user chooses custom domain and it's not purchased yet.
             var customDomainPayment = new StripePayment();
-            addCustomDomain = addCustomDomain && (!isPropertyWebsite || !await CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.PropertyWebsiteCustomDomain, currentUser.IdAppUser, idListing, idAgent));
+            addCustomDomain = addCustomDomain && !await CheckPaymentAsPaidByPaymentTypeAsync((int)prodCustomDom, currentUser.IdAppUser, idListing, idAgent);
             if (addCustomDomain)
             {
                 customDomainPayment = await GetConfigurationPaymentTypeAsync(prodCustomDom);
@@ -168,7 +168,7 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
 
             // A SSLCertificate add for purchase, if user chooses SSLCertificate and it's not purchased yet.
             var sslPayment = new StripePayment();
-            addSSLCertificate = addSSLCertificate && (!isPropertyWebsite || !await CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.PropertyWebsiteSSLCertificate, currentUser.IdAppUser, idListing, idAgent));
+            addSSLCertificate = addSSLCertificate && !await CheckPaymentAsPaidByPaymentTypeAsync((int)prodSSLCert, currentUser.IdAppUser, idListing, idAgent);
             if (addSSLCertificate)
             {
                 sslPayment = await GetConfigurationPaymentTypeAsync(prodSSLCert);
@@ -420,6 +420,7 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
 
 	            case (int)PaymentType.PropertyWebsiteSSLCertificate:
 	            case (int)PaymentType.AgentWebsiteSSLCertificate:
+                case (int)PaymentType.BrokerAgentWebsiteSSLCertificate:
 	            {
 		            return "<html><body><h1>Thank you for purchasing SSL Certificate!</h1></body></html>";
 	            }
@@ -436,13 +437,14 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             await MarkUncollectibleSubscriptionAsync(stripeSubscription.Id, stripeSubscription.CurrentPeriodEnd);
         }
 
-        public async Task<SubscriptionCreateResponse> ActivateAgentWebsiteSubscription(ApplicationUser currentUser, string idAgent)
+        public async Task<SubscriptionCreateResponse> ActivateAgentWebsiteSubscription(ApplicationUser currentUser, string idAgent, int? subscriptionPlanType, bool addCustomDomain,
+            bool addSSLCertificate, string promoCode)
         {
             var singleInvoiceSubscriptionId = await GetSingleInvoiceSubscriptionIdAsync(currentUser.IdAppUser);
-            if (string.IsNullOrWhiteSpace(singleInvoiceSubscriptionId))
+            if (string.IsNullOrWhiteSpace(singleInvoiceSubscriptionId) || subscriptionPlanType == (int)SubscriptionPlanType.Annual)
             {
-                return await CreateStripeSubscription(currentUser, (int)SubscriptionPlanType.Monthly,
-                            false, false, null, "default_incomplete", null, ProductType.BrokerAgentWebsite, idAgent);
+                return await CreateStripeSubscription(currentUser, subscriptionPlanType, addCustomDomain, addSSLCertificate, 
+                    null, "default_incomplete", promoCode, ProductType.BrokerAgentWebsite, idAgent);
             }
 
             var subscriptionService = new SubscriptionService();
@@ -459,41 +461,41 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
 
         public async Task<bool> DeactivateAgentWebsiteSubscription(ApplicationUser currentUser, string idAgent)
         {
-	        var singleInvoiceSubscriptionId = await GetSingleInvoiceSubscriptionIdAsync(currentUser.IdAppUser);
-	        var paymentLogs = await GetSubscriptionByIdAsync(singleInvoiceSubscriptionId);
+            var subscriptionId = await GetSubscriptionIdAsync(currentUser.IdAppUser, idAgent);
+            var singleInvoiceSubscriptionId = await GetSingleInvoiceSubscriptionIdAsync(currentUser.IdAppUser);
+            var isSingleInvoiceSubscription = !string.IsNullOrWhiteSpace(singleInvoiceSubscriptionId);
+            var subscriptionService = new SubscriptionService();
+            var records = 0;
 
-	        var paymentLog = paymentLogs.FirstOrDefault(x => x.SubscriptionId == singleInvoiceSubscriptionId && x.IdAgent == idAgent && x.PaymentStatus == "paid");
-
-	        if (paymentLog != null)
-	        {
-		        var subscriptionService = new SubscriptionService();
+            if (isSingleInvoiceSubscription)
+	        {		        
 		        var subscription = await subscriptionService.GetAsync(singleInvoiceSubscriptionId);
-		        var brokerAgentWebsitePayment = await GetConfigurationPaymentTypeAsync(PaymentType.BrokerAgentWebsite);
-		        var subscriptionItems = new List<SubscriptionItemOptions>();
-		        var options = new SubscriptionUpdateOptions();
+		        var brokerAgentWebsitePayment = await GetConfigurationPaymentTypeAsync(PaymentType.MonthlyBrokerAgentWebsite);		        
 
 		        if (subscription.Items.Any(x => x.Price.Id == brokerAgentWebsitePayment.StripePriceId))
 		        {
 			        var subscriptionItem = subscription.Items.FirstOrDefault(x => x.Price.Id == brokerAgentWebsitePayment.StripePriceId);
-			        if (subscriptionItem != null)
+			        if (subscriptionItem != null && subscriptionItem.Quantity > 0)
 			        {
-				        subscriptionItems.Add(new SubscriptionItemOptions { Id = subscriptionItem.Id, Quantity = subscriptionItem.Quantity - 1 });
-			        }
-
-			        options.Items = subscriptionItems;
-			        options.ProrationBehavior = "none";
-			        var service = new SubscriptionService();
-			        await service.UpdateAsync(subscription.Id, options);
-			        await UpdatePaymentLogEntryAsync(subscription.LatestInvoice?.PaymentIntent?.Invoice?.Id,
-				        subscription.LatestInvoice?.PaymentIntent?.Invoice?.Status, subscription.Id, "canceled",
-				        subscription.LatestInvoice?.PaymentIntent?.PaymentMethodTypes?.FirstOrDefault(),
-				        DateTime.Now, idAgent, null);
-
-			        return true;
+                        var subscriptionItems = new List<SubscriptionItemOptions>();
+                        var options = new SubscriptionUpdateOptions();
+                        subscriptionItems.Add(new SubscriptionItemOptions { Id = subscriptionItem.Id, Quantity = subscriptionItem.Quantity - 1 });
+                        options.Items = subscriptionItems;
+                        options.ProrationBehavior = "none";
+                        await subscriptionService.UpdateAsync(subscription.Id, options);
+                        records = await CancelSubscriptionAsync(subscription.Id, DateTime.Now, null, idAgent);
+                    }			        
 		        }
 	        }
+            
+            var multipleSubscriptions = await GetMultipleSubscriptionsForCancelByIdAsync(subscriptionId, null, isSingleInvoiceSubscription, idAgent);
+            foreach (var subscription in multipleSubscriptions)
+            {
+                await subscriptionService.CancelAsync(subscription.SubscriptionId);
+                records = await CancelSubscriptionAsync(subscription.SubscriptionId, DateTime.Now, null, idAgent);
+            }
 
-	        return false;
+            return records > 0 ? true : false;
         }
 
         public async Task<string> GetSingleInvoiceSubscriptionIdAsync(int idAppUser)
@@ -589,6 +591,11 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             return await _stripePaymentsDAL.CancelPropertyWebsiteWithoutStripeAsync(idListing) > 0;
         }
 
+        public async Task<string> GetSubscriptionIdAsync(int idAppUser, string idAgent)
+        {
+            return await _stripePaymentsDAL.GetSubscriptionIdAsync(idAppUser, idAgent);
+        }
+
         public async Task<Tuple<Dictionary<string, long>, long>> GetCheckoutItems(ApplicationUser currentUser, int productType, int? subscriptionPlanType, bool addCustomDomain, bool addSSLCertificate, string idListing, string idAgent)
         {
             var displayItems = new Dictionary<string, long>();
@@ -597,15 +604,14 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             var isBrokerWebsite = productType == (int)ProductType.BrokerWebsite;
             var isBrokerAgentWebsite = productType == (int)ProductType.BrokerAgentWebsite;
             var prodCustomDom = isPropertyWebsite ? PaymentType.PropertyWebsiteCustomDomain : PaymentType.AgentWebsiteCustomDomain;
-            var prodSSLCert = isPropertyWebsite ? PaymentType.PropertyWebsiteSSLCertificate : PaymentType.AgentWebsiteSSLCertificate;
+            var prodSSLCert = isBrokerAgentWebsite ? PaymentType.BrokerAgentWebsiteSSLCertificate : isPropertyWebsite ? PaymentType.PropertyWebsiteSSLCertificate : PaymentType.AgentWebsiteSSLCertificate;
 
             // if user chooses Monthly plan, it's true, else false.
             var isMonSub = subscriptionPlanType == (int)SubscriptionPlanType.Monthly;
-            var prodMonPayType = isPropertyWebsite ? PaymentType.MonthlyPropertyWebsite : PaymentType.MonthlyAgentWebsite;
+            var prodMonPayType = isBrokerAgentWebsite ? PaymentType.MonthlyBrokerAgentWebsite : isPropertyWebsite ? PaymentType.MonthlyPropertyWebsite : PaymentType.MonthlyAgentWebsite;
+            var prodAnnPayType = isBrokerAgentWebsite ? PaymentType.AnnualBrokerAgentWebsite : isPropertyWebsite ? PaymentType.AnnualPropertyWebsite : PaymentType.AnnualAgentWebsite;
+            var prodSubPayType = isBrokerWebsite ? PaymentType.MonthlyBrokerWebsite : isMonSub ? prodMonPayType : prodAnnPayType;
 
-            var prodAnnPayType = isPropertyWebsite ? PaymentType.AnnualPropertyWebsite : PaymentType.AnnualAgentWebsite;
-            var prodSubPayType = isBrokerAgentWebsite ? PaymentType.BrokerAgentWebsite : isBrokerWebsite ? PaymentType.MonthlyBrokerWebsite : isMonSub ? prodMonPayType : prodAnnPayType;
-            
             if (subscriptionPlanType != null && !await CheckPaymentAsPaidByPaymentTypeAsync((int)prodSubPayType, currentUser.IdAppUser, idListing, idAgent))
             {
                 var stripePlanPayment = await GetConfigurationPaymentTypeAsync(prodSubPayType);
@@ -614,7 +620,7 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             }
 
             // A custom domain add for purchase, if user chooses custom domain and it's not purchased yet.           
-            addCustomDomain = addCustomDomain && (!isPropertyWebsite || !await CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.PropertyWebsiteCustomDomain, currentUser.IdAppUser, idListing, idAgent));
+            addCustomDomain = addCustomDomain && !await CheckPaymentAsPaidByPaymentTypeAsync((int)prodCustomDom, currentUser.IdAppUser, idListing, idAgent);
             if (addCustomDomain)
             {
                 var customDomainPayment = await GetConfigurationPaymentTypeAsync(prodCustomDom);
@@ -623,7 +629,7 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             }
 
             // A SSLCertificate add for purchase, if user chooses SSLCertificate and it's not purchased yet.            
-            addSSLCertificate = addSSLCertificate && (!isPropertyWebsite || !await CheckPaymentAsPaidByPaymentTypeAsync((int)PaymentType.PropertyWebsiteSSLCertificate, currentUser.IdAppUser, idListing, idAgent));
+            addSSLCertificate = addSSLCertificate && !await CheckPaymentAsPaidByPaymentTypeAsync((int)prodSSLCert, currentUser.IdAppUser, idListing, idAgent);
             if (addSSLCertificate)
             {
                 var sslPayment = await GetConfigurationPaymentTypeAsync(prodSSLCert);
