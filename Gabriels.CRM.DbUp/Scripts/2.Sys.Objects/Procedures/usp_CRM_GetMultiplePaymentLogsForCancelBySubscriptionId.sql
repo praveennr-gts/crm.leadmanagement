@@ -84,6 +84,17 @@ BEGIN
 		SELECT @SubscriptionId
 	END
 
+	IF @IsSingleInvoiceSubscription = 1
+		AND @IdPaymentType IN (
+			6
+			,9
+			,16
+			)
+	BEGIN
+		INSERT INTO @SubscriptionList (SubscriptionId)
+		SELECT @SubscriptionId
+	END
+
 	SELECT DISTINCT SubscriptionId
 	FROM @SubscriptionList
 END
