@@ -77,19 +77,19 @@ BEGIN
 		SELECT DISTINCT IdAppUser
 		FROM AppUser_Contexts A
 		INNER JOIN AppUser_Context_Roles B ON A.IdAppUserContext = B.IdAppUserContext
-		WHERE B.IdRole = @BWMasterRole
+		WHERE B.IdRole = @BWMasterRole AND A.IdAccountGroup = @IdAccountGroup
 
 		INSERT INTO @UserList (IdAppUser)
 		SELECT DISTINCT IdAppUser
 		FROM AppUser_Contexts A
 		INNER JOIN AppUser_Context_Roles B ON A.IdAppUserContext = B.IdAppUserContext
-		WHERE B.IdRole = @BWAdminRole
+		WHERE B.IdRole = @BWAdminRole AND A.IdAccountGroup = @IdAccountGroup
 
 		INSERT INTO @UserList (IdAppUser)
 		SELECT DISTINCT IdAppUser
 		FROM AppUser_Contexts A
 		INNER JOIN AppUser_Context_Roles B ON A.IdAppUserContext = B.IdAppUserContext
-		WHERE B.IdRole = @BWFreeRole
+		WHERE B.IdRole = @BWFreeRole AND A.IdAccountGroup = @IdAccountGroup
 
 		SELECT @SubscriptionId = A.SubscriptionId
 		FROM Payments_Logs A
@@ -100,7 +100,7 @@ BEGIN
 				)
 			AND B.PaymentType IN (
 				'MonthlyPropertyWebsite'
-				,'BrokerAgentWebsite'
+				,'MonthlyBrokerAgentWebsite'
 				,'MonthlyBrokerWebsite'
 				)
 			AND A.PaymentStatus IN (
