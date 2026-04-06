@@ -43,6 +43,8 @@ BEGIN
 			END AS Url
 		,a.SubscriptionEndDate
 		,a.SubscriptionId
+		,a.IdListing
+		,a.IdAgent
 	FROM Payments_Logs a WITH (NOLOCK)
 	INNER JOIN Configuration_PaymentTypes b WITH (NOLOCK) ON a.IdPaymentType = b.IdPaymentType
 	LEFT JOIN Listing_PropertyWebsite d WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = REPLACE(d.IdListing, '-offline', '')

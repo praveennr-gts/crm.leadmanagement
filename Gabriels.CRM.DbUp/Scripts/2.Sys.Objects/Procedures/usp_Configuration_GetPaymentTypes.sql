@@ -12,6 +12,7 @@ AS
 BEGIN
 	SELECT *
 	FROM Configuration_PaymentTypes
+	ORDER BY IdPaymentType
 END
 GO
 
