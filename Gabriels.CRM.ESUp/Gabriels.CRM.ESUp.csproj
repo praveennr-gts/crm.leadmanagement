@@ -82,6 +82,21 @@
     <PackageReference Include="System.Security.Cryptography.X509Certificates">
       <Version>4.3.2</Version>
     </PackageReference>
+
+    <!-- Suppress analyzers from transitive deps of dbup - incompatible with VS2019 Roslyn -->
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.3">
+      <ExcludeAssets>analyzers</ExcludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Options" Version="8.0.2">
+      <ExcludeAssets>analyzers</ExcludeAssets>
+    </PackageReference>
+    <PackageReference Include="System.Text.Json" Version="8.0.6">
+      <ExcludeAssets>analyzers</ExcludeAssets>
+    </PackageReference>
+    <PackageReference Include="System.ClientModel" Version="1.8.0">
+      <ExcludeAssets>analyzers</ExcludeAssets>
+    </PackageReference>
+
   </ItemGroup>
   <ItemGroup>
     <BootstrapperPackage Include=".NETFramework,Version=v4.8">
