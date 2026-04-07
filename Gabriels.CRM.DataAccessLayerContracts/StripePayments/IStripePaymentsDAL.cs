@@ -18,7 +18,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.StripePayments
 
         Task<int> UpdateSubscriptionEndDateAsync(string subscriptionId, string paymentStatus, DateTime subscriptionEndDate);
 
-        Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate, string idListing);
+        Task<int> CancelSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate, string idListing, string idAgent);
 
         Task<int> MarkUncollectibleSubscriptionAsync(string subscriptionId, DateTime subscriptionEndDate);        
 
@@ -28,14 +28,16 @@ namespace Gabriels.CRM.DataAccessLayerContracts.StripePayments
 
         Task<bool> CheckSubscriptionPlanAsUpgradeAsync(int subscriptionPlanType, int idAppUser, string idListing);
 
-        Task<string> GetMonthlyPlanSubscriptionIdForCancelAsync(int idAppUser, string idListing);
+        Task<string> GetMonthlyPlanSubscriptionIdForCancelAsync(int idAppUser, string idListing, string idAgent);
 
-        Task<IEnumerable<PaymentLogInfo>> GetMultipleSubscriptionsForCancelByIdAsync(string subscriptionId, string idListing, bool isSingleInvoiceSubscription);
+        Task<IEnumerable<PaymentLogInfo>> GetMultipleSubscriptionsForCancelByIdAsync(string subscriptionId, string idListing, bool isSingleInvoiceSubscription, string idAgent);
 
         Task<string> GetSingleInvoiceSubscriptionIdAsync(int idAppUser);
 
         Task<IEnumerable<ProductSubscriptionInfo>> GetAllActiveSubscriptionsAsync(int idAppUser);
 
         Task<int> CancelPropertyWebsiteWithoutStripeAsync(string idListing);
+
+        Task<string> GetSubscriptionIdAsync(int idAppUser, string idAgent);
     }
 }

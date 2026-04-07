@@ -19,6 +19,7 @@
     <UseApplicationTrust>false</UseApplicationTrust>
     <BootstrapperEnabled>true</BootstrapperEnabled>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Configurations>Debug;Release;Staging</Configurations>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
@@ -33,6 +34,17 @@
     <Reference Include="System.configuration" />
     <Reference Include="System.Net" />
     <Reference Include="System.Web.Extensions" />
+  </ItemGroup>
+  <ItemGroup>
+	  <None Include="app.config">
+	   <SubType>Designer</SubType>
+	  </None>
+	  <None Include="app.staging.config">
+	   <DependentUpon>app.config</DependentUpon>
+	  </None>
+	  <None Include="app.release.config">
+	   <DependentUpon>app.config</DependentUpon>
+	  </None>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj" />
@@ -50,6 +62,8 @@
     <PackageReference Include="AutoMapper">
       <Version>10.1.1</Version>
     </PackageReference>
+    <PackageReference Include="dbup-core" Version="5.0.8" />
+    <PackageReference Include="dbup-sqlserver" Version="5.0.8" />
     <PackageReference Include="log4net.ElasticSearch">
       <Version>2.5.0</Version>
     </PackageReference>
@@ -81,4 +95,24 @@
       <Install>false</Install>
     </BootstrapperPackage>
   </ItemGroup>
+<!--
+  <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition=" '$(VSToolsPath)' != '' " />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+	  <PropertyGroup>
+		  <ErrorText>This project references NuGet package(s) that are missing on this computer. ...</ErrorText>
+	  </PropertyGroup>
+	  <Error Condition="!Exists('$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets')" Text="$([System.String]::Format('$(ErrorText)', '$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets'))" />
+  </Target>
+ -->
+  <UsingTask TaskName="TransformXml" AssemblyFile="$(MSBuildExtensionsPath)\Microsoft\VisualStudio\v$(VisualStudioVersion)\Web\Microsoft.Web.Publishing.Tasks.dll" />
+  <Target Name="TransformAppConfig" AfterTargets="AfterCompile" Condition="exists('app.$(Configuration).config')">
+	  <TransformXml Source="app.config" Transform="app.$(Configuration).config" Destination="$(OutputPath)\$(AssemblyName).exe.config" StackTrace="true" />
+  </Target>
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+    <Exec Command="xcopy /i /e /y /C &quot;$(ProjectDir)Scripts&quot; &quot;$(ProjectDir)&quot;&#xD;&#xA;
+      xcopy /y /C &quot;..\Gabriels.CRM.DbUp\bin\$(Configuration)\net48\Gabriels.CRM.DbUp.exe&quot; &quot;$(ProjectDir)&quot;&#xD;&#xA;
+      xcopy /y /C &quot;..\Gabriels.CRM.DbUp\bin\$(Configuration)\net48\Gabriels.CRM.DbUp.exe.config&quot; &quot;$(ProjectDir)&quot;&#xD;&#xA;
+      xcopy /y /C &quot;$(OutDir)dbup-core.dll&quot; &quot;$(ProjectDir)&quot;&#xD;&#xA;
+      xcopy /y /C &quot;$(OutDir)dbup-sqlserver.dll&quot; &quot;$(ProjectDir)&quot;" />
+  </Target>
 </Project>

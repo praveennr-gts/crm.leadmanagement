@@ -10,7 +10,8 @@ CREATE
 ALTER PROCEDURE [dbo].[usp_CRM_CancelSubscription] @SubscriptionId VARCHAR(100)
 	,@PaymentStatus VARCHAR(100) = NULL
 	,@SubscriptionEndDate DATETIME = NULL
-	,@IdListing VARCHAR(200) = NULL
+	,@IdListing VARCHAR(300) = NULL
+	,@IdAgent VARCHAR(300) = NULL
 AS
 BEGIN
 	DECLARE @StripeSessionId VARCHAR(100)
@@ -23,6 +24,8 @@ BEGIN
 		,@SubscriptionEndDateForUpgrade DATETIME
 		,@Total INT
 		,@SubscriptionIdForUpgrade VARCHAR(100)
+		,@BrokerAgentWebsiteMonthlyExists BIT = 0
+		,@BrokerAgentWebsiteAnnualExists BIT = 0
 
 	SELECT @Total = COUNT(*)
 	FROM Payments_Logs
@@ -100,6 +103,34 @@ BEGIN
 		SET @AgentWebsiteAnnualExists = 1
 	END
 
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Payments_Logs A
+			INNER JOIN Configuration_PaymentTypes B ON A.IdPaymentType = B.IdPaymentType
+			WHERE A.IdAppUser = @IdAppuser
+				AND A.IdAgent = @IdAgent
+				AND B.PaymentType = 'MonthlyBrokerAgentWebsite'
+				AND A.PaymentStatus = 'paid'
+				AND A.SubscriptionEndDate > Getdate()
+			)
+	BEGIN
+		SET @BrokerAgentWebsiteMonthlyExists = 1
+	END
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Payments_Logs A
+			INNER JOIN Configuration_PaymentTypes B ON A.IdPaymentType = B.IdPaymentType
+			WHERE A.IdAppUser = @IdAppuser
+				AND A.IdAgent = @IdAgent
+				AND B.PaymentType = 'AnnualBrokerAgentWebsite'
+				AND A.PaymentStatus = 'paid'
+				AND A.SubscriptionEndDate > Getdate()
+			)
+	BEGIN
+		SET @BrokerAgentWebsiteAnnualExists = 1
+	END
+
 	IF @MonthlyExists = 1
 		AND @AnnualExists = 1
 	BEGIN
@@ -124,7 +155,14 @@ BEGIN
 				IdListing = @IdListing
 				AND ISNULL(@IdListing, '') <> ''
 				)
-			OR ISNULL(@IdListing, '') = ''
+			OR (
+				IdAgent = @IdAgent
+				AND ISNULL(@IdAgent, '') <> ''
+				)
+			OR (
+				ISNULL(@IdListing, '') = ''
+				AND ISNULL(@IdAgent, '') = ''
+				)
 			)
 
 	IF @IdPaymentType IN (
@@ -164,6 +202,7 @@ BEGIN
 				,DateAddedInitialDedicatedDomain
 				,DateDeleted
 				,PrimaryColor
+				,IdWebsite
 				)
 			SELECT A.IdPropertyWebsite
 				,A.IdListing
@@ -183,6 +222,7 @@ BEGIN
 				,A.DateAddedInitialDedicatedDomain
 				,GETDATE()
 				,A.PrimaryColor
+				,A.IdWebsite
 			FROM Listing_PropertyWebsite A
 			WHERE IdListing = @IdListing
 
@@ -241,58 +281,6 @@ BEGIN
 		UPDATE Listing_PropertyWebsite
 		SET DateExpired = @SubscriptionEndDateForUpgrade
 		WHERE IdListing = @IdListing
-	END
-	ELSE
-	BEGIN
-		IF @IdPaymentType IN (
-				5
-				,6
-				)
-		BEGIN
-			UPDATE Payments_Logs
-			SET PaymentStatus = ISNULL(@PaymentStatus, PaymentStatus)
-				,DateUpdated = GETDATE()
-				,SubscriptionEndDate = ISNULL(@SubscriptionEndDate, SubscriptionEndDate)
-			WHERE PaymentStatus = 'paid'
-				AND IdAppUser = @IdAppuser
-				AND IdPaymentType IN (
-					8
-					,10
-					)
-				AND SubscriptionEndDate > Getdate()
-		END
-	END
-
-	IF (
-			@AgentWebsiteMonthlyExists = 0
-			AND @AgentWebsiteAnnualExists = 0
-			)
-		OR (
-			@AgentWebsiteMonthlyExists = 0
-			AND @AgentWebsiteAnnualExists = 1
-			)
-		OR (
-			@AgentWebsiteMonthlyExists = 1
-			AND @AgentWebsiteAnnualExists = 0
-			)
-	BEGIN
-		IF @IdPaymentType IN (
-				2
-				,9
-				)
-		BEGIN
-			UPDATE Payments_Logs
-			SET PaymentStatus = ISNULL(@PaymentStatus, PaymentStatus)
-				,DateUpdated = GETDATE()
-				,SubscriptionEndDate = ISNULL(@SubscriptionEndDate, SubscriptionEndDate)
-			WHERE PaymentStatus = 'paid'
-				AND IdAppUser = @IdAppuser
-				AND IdPaymentType IN (
-					7
-					,11
-					)
-				AND SubscriptionEndDate > Getdate()
-		END
 	END
 END
 GO

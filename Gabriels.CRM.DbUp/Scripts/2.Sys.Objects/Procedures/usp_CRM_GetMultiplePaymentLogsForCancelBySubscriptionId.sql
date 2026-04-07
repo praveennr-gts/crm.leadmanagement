@@ -10,6 +10,7 @@ CREATE
 ALTER PROCEDURE [dbo].[usp_CRM_GetMultiplePaymentLogsForCancelBySubscriptionId] @SubscriptionId VARCHAR(200)
 	,@IdListing VARCHAR(300) = NULL
 	,@IsSingleInvoiceSubscription BIT = 0
+	,@IdAgent VARCHAR(300) = NULL
 AS
 BEGIN
 	DECLARE @IdPaymentType INT
@@ -25,6 +26,8 @@ BEGIN
 			,9
 			,5
 			,6
+			,15
+			,16
 			)
 
 	IF @IdPaymentType IN (
@@ -61,7 +64,32 @@ BEGIN
 			AND ISNULL(SubscriptionId, '') <> ''
 	END
 
+	IF @IdPaymentType IN (
+			15
+			,16
+			)
+	BEGIN
+		INSERT INTO @SubscriptionList (SubscriptionId)
+		SELECT DISTINCT SubscriptionId
+		FROM Payments_Logs
+		WHERE IdAgent = @IdAgent
+			AND IdPaymentType IN (17)
+			AND PaymentStatus = 'Paid'
+			AND ISNULL(SubscriptionId, '') <> ''
+	END
+
 	IF @IsSingleInvoiceSubscription = 0
+	BEGIN
+		INSERT INTO @SubscriptionList (SubscriptionId)
+		SELECT @SubscriptionId
+	END
+
+	IF @IsSingleInvoiceSubscription = 1
+		AND @IdPaymentType IN (
+			6
+			,9
+			,16
+			)
 	BEGIN
 		INSERT INTO @SubscriptionList (SubscriptionId)
 		SELECT @SubscriptionId
