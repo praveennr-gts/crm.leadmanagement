@@ -414,13 +414,9 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 					}
 				}
 				else if (_isBWS)
-				{
-					var mlsOffices = await _mlsDAL.GetMLSOfficesAsync(_bwsClients[0]);
-					if (!string.IsNullOrEmpty(mlsOffices))
-					{
-						queryContainer = queryContainer && _listingSearchFilterProvider.GetMlsOfficeFilterQuery(mlsOffices);
-					}
-                    queryContainer = queryContainer && _listingSearchFilterProvider.GeListingStatusFilter();
+				{					
+					queryContainer = queryContainer && await GetMlsOfficeFilter() && 
+						_listingSearchFilterProvider.GeListingStatusFilter();
                 }
 			}
 
@@ -788,6 +784,11 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 					new[] {accountHierarchy});
 			}
 
+			if(_isBWS)
+			{
+				queryContainer = queryContainer && await GetMlsOfficeFilter();
+            }
+
 			return await GetListingsAsync(queryContainer, fields, elasticSearchType);
 		}
 
@@ -1007,5 +1008,18 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				IdListings = (idListings ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType)
 			});
 		}
-	}
+
+        private async Task<QueryContainer> GetMlsOfficeFilter()
+        {
+            var queryContainer = new QueryContainer();
+
+            var mlsOffices = await _mlsDAL.GetMLSOfficesAsync(_bwsClients[0]);
+            if (!string.IsNullOrEmpty(mlsOffices))
+            {
+                queryContainer = _listingSearchFilterProvider.GetMlsOfficeFilterQuery(mlsOffices);
+            }
+
+            return queryContainer;
+        }
+    }
 }
