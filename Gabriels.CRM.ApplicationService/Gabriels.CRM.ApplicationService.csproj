@@ -86,7 +86,9 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="App_Start\WebApiConfig.cs" />
+    <Compile Include="Controllers\Stripe\StripeSubscriptionStatusExtensions.cs" />
     <Compile Include="Controllers\Stripe\StripeWebHookController.cs" />
+    <Compile Include="Enums\StripeSubscriptionStatus.cs" />
     <Compile Include="Filters\FlagThrottleAttribute.cs" />
     <Compile Include="Models\Contacts\Address.cs" />
     <Compile Include="Models\Contacts\CommercialBuyer.cs" />

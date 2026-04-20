@@ -1,4 +1,6 @@
-﻿using Gabriels.CRM.BusinessLayer.StripePayments;
+﻿using Gabriels.CRM.ApplicationService.Controllers.Stripe;
+using Gabriels.CRM.ApplicationService.Enums;
+using Gabriels.CRM.BusinessLayer.StripePayments;
 using log4net;
 using Stripe;
 using System;
@@ -43,8 +45,21 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					case Events.CustomerSubscriptionUpdated:
 					{
 						var stripeSubscription = (Subscription) stripeEvent.Data.Object;
+
+						if (stripeSubscription == null)
+						{
+							break;
+						}                        
+
+						var status = StripeSubscriptionStatusExtensions.Parse(stripeSubscription.Status);
+
+						if (status == null)
+						{
+							break;
+						}
+
 						// Then define and call a method to handle the subscription update status.
-						if (stripeSubscription != null && stripeSubscription.Status == "unpaid")
+						if (status.Value == StripeSubscriptionStatus.Unpaid)
 						{
 							await StripePaymentsBL.HandleStripeSubscriptionCanceled(stripeSubscription);
 						}
@@ -52,7 +67,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 						// Successful payments:
 						// When your customer successfully pays the invoice, the subscription updates to active and the invoice to paid.
 						// At this point, you can provision access to your product.
-                        else if (stripeSubscription != null && stripeSubscription.Status == "active")
+                        else if (status.Value == StripeSubscriptionStatus.Active)
                         {
                             await StripePaymentsBL.UpdateSubscriptionEndDateAsync(
                             stripeSubscription.Id,
@@ -60,7 +75,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
                             stripeSubscription.CurrentPeriodEnd);
                         }
 						// When the subscription is canceled on Stripe, we update the canceled status in the database.
-						else if (stripeSubscription != null && stripeSubscription.Status == "canceled")
+						else if (status.Value == StripeSubscriptionStatus.Canceled)
                         {
                             await StripePaymentsBL.UpdateSubscriptionEndDateAsync(
                             stripeSubscription.Id,
@@ -148,6 +163,6 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 					$"StackTrace :: {exception.StackTrace} :: ");
 				return Request.CreateResponse(HttpStatusCode.BadRequest, "bad request");
 			}
-		}		
-	}
+		}
+    }
 }
