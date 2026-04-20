@@ -1,7 +1,7 @@
-﻿using Gabriels.CRM.ApplicationService.Enums;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Enums.Stripe;
 using System;
 
-namespace Gabriels.CRM.ApplicationService.Controllers.Stripe
+namespace Gabriels.CRM.BusinessLayer.Entities.Common
 {
     public static class StripeSubscriptionStatusExtensions
     {

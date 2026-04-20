@@ -2,7 +2,9 @@
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Enums.Stripe;
 using Gabriels.CRM.BusinessLayer.Entities.StripePayments;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Entities.Enums;
@@ -275,7 +277,7 @@ namespace Gabriels.CRM.BusinessLayer.StripePayments
             //    await AddPaymentLogEntryAsync(currentUser.IdAppUser, (int)prodBrokerTeamWebsite, null, subscription.Id);
             //}
 
-            if (paymentBehavior == null && subscription.Status == "active")
+            if (paymentBehavior == null && StripeSubscriptionStatusExtensions.Parse(subscription.Status) == StripeSubscriptionStatus.Active)
             {
 	            await UpdatePaymentLogEntryAsync(subscription.LatestInvoice?.PaymentIntent?.Invoice?.Id,
 		            subscription.LatestInvoice?.PaymentIntent?.Invoice?.Status, subscription.Id, "paid",

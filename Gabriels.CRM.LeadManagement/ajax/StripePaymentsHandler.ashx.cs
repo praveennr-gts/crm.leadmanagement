@@ -1,5 +1,7 @@
 ﻿using Gabriels.CRM.BusinessLayer.Configuration;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Enums.Stripe;
 using Gabriels.CRM.BusinessLayer.EnvironmentVariables;
 using Gabriels.CRM.BusinessLayer.PropertyWebsite;
 using Gabriels.CRM.BusinessLayer.StripePayments;
@@ -663,13 +665,14 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								subscription = await service.UpdateAsync(subscription.Id, options);
 							}
 						}
-							/////end single invoice
+                            /////end single invoice
+                            var subscriptionStatus = StripeSubscriptionStatusExtensions.Parse(subscription.Status);
 
-							await StripePaymentsBL.UpdatePaymentLogEntryAsync(
+                            await StripePaymentsBL.UpdatePaymentLogEntryAsync(
 								subscription.LatestInvoice?.PaymentIntent?.Invoice?.Id,
 								subscription.LatestInvoice?.PaymentIntent?.Invoice?.Status,
 								subscription.Id,
-								subscription.Status == "active" ? "paid" : subscription.Status,
+                                subscriptionStatus.Value == StripeSubscriptionStatus.Active ? "paid" : subscription.Status,
 								subscription.LatestInvoice?.PaymentIntent?.PaymentMethodTypes?.FirstOrDefault(),
 								subscription.CurrentPeriodEnd, idAgent, idListing);
 
@@ -684,7 +687,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							// if it is a successful subscription payment
 							// 1. we need to save default payment method in DB
 							// 2. the user role will be updated in DB (to AgentWebsite), so we need to force update the user's profile data
-							if (subscription.Status == "active")
+							if (subscriptionStatus.Value == StripeSubscriptionStatus.Active)
 							{
 								await StripePaymentsBL.UpdateStripeCustomerDefaultPaymentMethod(currentUser, subscription.DefaultPaymentMethodId);
 							}
@@ -692,17 +695,17 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							// get monthly plan subscription Id for cancel after successful payment
 							// if subscription has paid both monthly and annual plan return the monthly subscription Id
 							// or otherwise return null
-							var monthlyPlanSubscriptionId = subscription.Status == "active" ? await StripePaymentsBL.GetMonthlyPlanSubscriptionIdForCancelAsync(currentUser.IdAppUser, idListing, idAgent) : string.Empty;
+							var monthlyPlanSubscriptionId = subscriptionStatus.Value == StripeSubscriptionStatus.Active ? await StripePaymentsBL.GetMonthlyPlanSubscriptionIdForCancelAsync(currentUser.IdAppUser, idListing, idAgent) : string.Empty;
 
 							// cancel the monthly subscription immediately, after successful payment both stripe and DB,
 							// if subscription has paid status both monthly and annual plan  
-							if (string.IsNullOrWhiteSpace(singleInvoiceSubscriptionId) && subscription.Status == "active" && !string.IsNullOrWhiteSpace(monthlyPlanSubscriptionId))
+							if (string.IsNullOrWhiteSpace(singleInvoiceSubscriptionId) && subscriptionStatus.Value == StripeSubscriptionStatus.Active && !string.IsNullOrWhiteSpace(monthlyPlanSubscriptionId))
 							{
 								await subscriptionService.CancelAsync(monthlyPlanSubscriptionId);
 								await StripePaymentsBL.CancelSubscriptionAsync(monthlyPlanSubscriptionId, DateTime.Now, idListing, idAgent);
 							}
 
-                            if (!string.IsNullOrWhiteSpace(singleInvoiceSubscriptionId) && subscription.Status == "active" && !string.IsNullOrWhiteSpace(monthlyPlanSubscriptionId))
+                            if (!string.IsNullOrWhiteSpace(singleInvoiceSubscriptionId) && subscriptionStatus.Value == StripeSubscriptionStatus.Active && !string.IsNullOrWhiteSpace(monthlyPlanSubscriptionId))
                             {
                                 var monthlySubscription = await subscriptionService.GetAsync(monthlyPlanSubscriptionId);
 								var payType = isPropertyWebsite ? PaymentType.MonthlyPropertyWebsite : PaymentType.MonthlyBrokerAgentWebsite;
@@ -740,8 +743,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 								Status = true, Data = new
 								{
 									id = subscriptionId,
-									modalTitle = subscription.Status == "active" ? "Payment successful" : "Payment error",
-									buttonText = subscription.Status == "active" ? (!isPropertyWebsite ? "Close" : "View Website") : "Retry",
+									modalTitle = subscriptionStatus.Value == StripeSubscriptionStatus.Active ? "Payment successful" : "Payment error",
+									buttonText = subscriptionStatus.Value == StripeSubscriptionStatus.Active ? (!isPropertyWebsite ? "Close" : "View Website") : "Retry",
 									link = websiteUrl,
 									subscription = true,
 									idPaymentType = paymentLog.IdPaymentType

@@ -1,4 +1,4 @@
-﻿namespace Gabriels.CRM.ApplicationService.Enums
+﻿namespace Gabriels.CRM.BusinessLayer.Entities.Enums.Stripe
 {
     public enum StripeSubscriptionStatus
     {        

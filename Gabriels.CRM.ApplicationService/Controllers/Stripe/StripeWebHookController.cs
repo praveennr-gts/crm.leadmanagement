@@ -1,5 +1,5 @@
-﻿using Gabriels.CRM.ApplicationService.Controllers.Stripe;
-using Gabriels.CRM.ApplicationService.Enums;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Enums.Stripe;
 using Gabriels.CRM.BusinessLayer.StripePayments;
 using log4net;
 using Stripe;
