@@ -59,7 +59,14 @@ namespace Gabriels.CRM.ApplicationService.Controllers
                             "paid",
                             stripeSubscription.CurrentPeriodEnd);
                         }
-
+						// When the subscription is canceled on Stripe, we update the canceled status in the database.
+						else if (stripeSubscription != null && stripeSubscription.Status == "canceled")
+                        {
+                            await StripePaymentsBL.UpdateSubscriptionEndDateAsync(
+                            stripeSubscription.Id,
+                            "canceled",
+                            stripeSubscription.CurrentPeriodEnd);
+                        }
 						break;
 					}
 					case Events.ChargeFailed:
