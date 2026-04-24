@@ -331,7 +331,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var id = ActionParameters.GetInt("Id");
 					var index = ActionParameters.GetInt("Index");
 
-					var response = await MediaCarouselBL.ReorderSlidesAsync(user, id, index);
+					var response = await MediaCarouselBL.ReorderSlidesAsync(user, id, index, !user.IsBroker);
 					return new ProcessActionResult
 					{
 						Status = response,
