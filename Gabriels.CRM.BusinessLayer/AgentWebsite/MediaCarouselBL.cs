@@ -465,12 +465,14 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 					: await _mediaCarouselDAL.SlidesActivationByTabAsync(idAppUser, activateSlides,
 						allListingSlides, allNeighborhoodSlides, allCustomSlides, isAgent) > 0;
 
-		public async Task<bool> ReorderSlidesAsync(ApplicationUser user, int idSlide, int newOrderNo)
+		public async Task<bool> ReorderSlidesAsync(ApplicationUser user, int idSlide, int newOrderNo, bool isAgent = true)
 		{
-			var allSlides = (await GetAgentSlidesAsync(user)).ToList();
+			var allSlides = isAgent 
+				? (await GetAgentSlidesAsync(user)).ToList()
+				: (await GetBrokerSlidesAsync(user.IdAppUser)).ToList();
 
-			// check for index out of bounds and for no slides
-			if (idSlide <= 0 || newOrderNo <= 0 || !allSlides.Any())
+            // check for index out of bounds and for no slides
+            if (idSlide <= 0 || newOrderNo <= 0 || !allSlides.Any())
 			{
 				return false;
 			}
@@ -525,7 +527,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 			// place element on newOrderNo position and save list
 			reorderedSlide.OrderNo = newOrderNo;
-			return await SaveSlidesAsync(user.IdAppUser, orderedSlides.ToList(), !user.IsBroker);
+			return await SaveSlidesAsync(user.IdAppUser, orderedSlides.ToList(), isAgent);
 		}
 
 		public async Task<bool> SetDisplayOptionAsync(int idAppUser, DisplayOption displayOption, bool isAgent = true)
@@ -626,9 +628,12 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		{
 			var initSlides = false;
 
-			// check DB slides for listings
-			if (dbSlides.ContainsNotSlideType(SlideType.listing))
-			{
+            // TODO: When adding feed listings to agent - Check if AutoActivate is enabled
+            //var isAutoActivateEnabled = await _mediaCarouselDAL.GetAutoActivateNewListingSlidesAsync(user.IdAppUser);
+
+            // check DB slides for listings
+            if (dbSlides.ContainsNotSlideType(SlideType.listing)) // && isAutoActivateEnabled
+            {
 				// if it's true, there are no listing slides in the DB, so it needs to be initialized
 				initSlides = await InitListingSlidesAsync(user.IdAppUser, !user.IsBroker);
 			}
