@@ -5,6 +5,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Enums.Stripe;
 using Gabriels.CRM.BusinessLayer.EnvironmentVariables;
 using Gabriels.CRM.BusinessLayer.PropertyWebsite;
 using Gabriels.CRM.BusinessLayer.StripePayments;
+using Gabriels.CRM.Common.Constants;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
@@ -249,7 +250,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					}
 
 					var paymentLogs = await StripePaymentsBL.GetSubscriptionByIdAsync(subscriptionId);
-					var paymentLog = paymentLogs.FirstOrDefault(x => x.SubscriptionId == subscriptionId && (x.IdListing == idListing || x.IdAgent == idAgent) && x.PaymentStatus == "paid");
+					var paymentLog = paymentLogs.FirstOrDefault(x => x.SubscriptionId == subscriptionId && (x.IdListing == idListing || x.IdAgent == idAgent) && x.PaymentStatus == PaymentStatus.Paid);
                     if (paymentLog == null)
 					{
 						ExceptionLogger.LogException(new CRMException($"The Stripe subscription id - {subscriptionId} - is not valid."));

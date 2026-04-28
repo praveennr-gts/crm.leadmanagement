@@ -1,6 +1,7 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums.Stripe;
 using Gabriels.CRM.BusinessLayer.StripePayments;
+using Gabriels.CRM.Common.Constants;
 using log4net;
 using Stripe;
 using System;
@@ -71,7 +72,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
                         {
                             await StripePaymentsBL.UpdateSubscriptionEndDateAsync(
                             stripeSubscription.Id,
-                            "paid",
+                            PaymentStatus.Paid,
                             stripeSubscription.CurrentPeriodEnd);
                         }
 						// When the subscription is canceled on Stripe, we update the canceled status in the database.
@@ -79,7 +80,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
                         {
                             await StripePaymentsBL.UpdateSubscriptionEndDateAsync(
                             stripeSubscription.Id,
-                            "canceled",
+                            PaymentStatus.Canceled,
                             stripeSubscription.CurrentPeriodEnd);
                         }
 						break;
