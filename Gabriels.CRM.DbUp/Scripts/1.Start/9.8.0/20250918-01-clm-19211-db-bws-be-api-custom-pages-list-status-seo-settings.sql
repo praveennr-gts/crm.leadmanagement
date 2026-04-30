@@ -1,9 +1,0 @@
-IF NOT EXISTS (
-		SELECT TOP 1 1
-		FROM INFORMATION_SCHEMA.COLUMNS
-		WHERE TABLE_NAME = 'BrokerWebsite_CustomPage'
-			AND COLUMN_NAME = 'Meta'
-		)
-BEGIN
-	ALTER TABLE BrokerWebsite_CustomPage Add Meta NVARCHAR(MAX)
-END

@@ -1,0 +1,123 @@
+@page "/leads"
+@attribute [Authorize]
+@rendermode InteractiveServer
+@inject IMediator Mediator
+@inject ISnackbar Snackbar
+
+<PageTitle>Leads — Gabriels CRM</PageTitle>
+
+<MudText Typo="Typo.h4" Class="mb-4">Leads</MudText>
+
+<MudPaper Class="pa-4 mb-4" Elevation="1">
+    <MudGrid>
+        <MudItem xs="12" md="4">
+            <MudTextField @bind-Value="_search" Label="Search leads"
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
+                          Immediate="true" OnKeyUp="OnSearchKeyUp" />
+        </MudItem>
+        <MudItem xs="12" md="3">
+            <MudSelect @bind-Value="_statusFilter" Label="Status" Clearable>
+                <MudSelectItem Value="@((string?)null)">All</MudSelectItem>
+                <MudSelectItem Value="@("New")">New</MudSelectItem>
+                <MudSelectItem Value="@("Active")">Active</MudSelectItem>
+                <MudSelectItem Value="@("Closed")">Closed</MudSelectItem>
+                <MudSelectItem Value="@("Lost")">Lost</MudSelectItem>
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" md="5" Class="d-flex align-end justify-end">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       Href="/leads/new">
+                New Lead
+            </MudButton>
+        </MudItem>
+    </MudGrid>
+</MudPaper>
+
+@if (_loading)
+{
+    <MudProgressLinear Indeterminate Color="Color.Primary" />
+}
+else if (_result is not null)
+{
+    <MudTable Items="_result.Items" Hover Dense Striped Breakpoint="Breakpoint.Sm">
+        <HeaderContent>
+            <MudTh>Name</MudTh>
+            <MudTh>Email</MudTh>
+            <MudTh>Budget</MudTh>
+            <MudTh>Property Type</MudTh>
+            <MudTh>Status</MudTh>
+            <MudTh>Source</MudTh>
+            <MudTh></MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd>@context.FullName</MudTd>
+            <MudTd>@context.Email</MudTd>
+            <MudTd>@context.Budget?.ToString("C0")</MudTd>
+            <MudTd>@context.PropertyType</MudTd>
+            <MudTd><MudChip T="string" Size="Size.Small">@context.Status</MudChip></MudTd>
+            <MudTd>@context.Source</MudTd>
+            <MudTd>
+                <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small"
+                               Href="@($"/leads/{context.IdLead}/edit")" />
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small"
+                               Color="Color.Error"
+                               OnClick="@(() => DeleteLeadAsync(context.IdLead))" />
+            </MudTd>
+        </RowTemplate>
+        <PagerContent>
+            <MudTablePager />
+        </PagerContent>
+    </MudTable>
+}
+
+@code {
+    private string _search = string.Empty;
+    private string? _statusFilter;
+    private bool _loading;
+    private PagedResult<Lead>? _result;
+    private int _idContext = 1;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        try
+        {
+            var query = new SearchLeadsQuery
+            {
+                IdContext = _idContext,
+                Query = _search,
+                Status = _statusFilter,
+                Page = 1,
+                PageSize = 50
+            };
+            var result = await Mediator.Send(query);
+            _result = result.IsSuccess ? result.Value : null;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task OnSearchKeyUp(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await LoadAsync();
+    }
+
+    private async Task DeleteLeadAsync(int idLead)
+    {
+        var result = await Mediator.Send(new DeleteLeadCommand(idLead));
+        if (result.IsSuccess)
+        {
+            Snackbar.Add("Lead deleted.", Severity.Success);
+            await LoadAsync();
+        }
+        else
+        {
+            Snackbar.Add(result.Error ?? "Delete failed.", Severity.Error);
+        }
+    }
+}

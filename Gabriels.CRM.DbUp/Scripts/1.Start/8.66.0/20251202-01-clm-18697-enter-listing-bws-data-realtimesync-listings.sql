@@ -1,9 +1,0 @@
-IF EXISTS (
-		SELECT TOP 1 1
-		FROM INFORMATION_SCHEMA.COLUMNS
-		WHERE TABLE_NAME = 'Log_EnterListings'
-			AND COLUMN_NAME = 'IsChangesPublished'
-		)
-BEGIN
-	ALTER TABLE Log_EnterListings ALTER COLUMN IsChangesPublished INT
-END

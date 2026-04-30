@@ -1,1 +1,0 @@
-Update Report_Configuration set StoredProcedureParams='IdOffice,IdAgent,IdLeadType,IdAppUserETeamMember,IdContactType,IdPropertyType,Country,HasDeals,IdLeadStatus,StartDate,EndDate,IdAppUserCityRealtyMember,IdDealStatus' where StoredProcedureName='usp_GetETeamReferralReport'

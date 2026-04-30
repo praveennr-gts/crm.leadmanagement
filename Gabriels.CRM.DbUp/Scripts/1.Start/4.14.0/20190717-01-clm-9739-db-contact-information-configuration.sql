@@ -1,2 +1,0 @@
-IF NOT EXISTS(Select 1 FROM Sys.tables Where Name='Configuration_ModelValidators')
-CREATE TABLE Configuration_ModelValidators(IdValidator INT IDENTITY(1,1),IdWebsite INT,ContactValidator VARCHAR(MAX),DateCreated DATETIME DEFAULT(GetDate()))

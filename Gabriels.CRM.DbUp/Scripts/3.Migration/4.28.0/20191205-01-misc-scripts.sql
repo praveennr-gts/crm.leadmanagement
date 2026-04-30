@@ -1,4 +1,0 @@
---CLM-10992 CIRE UPDATE DASHBOARD IMAGE
-UPDATE CustomWidget_Configuration 
-SET WidgetConfiguration = '{ "sections": [ { "type": "banner", "section": "First Banner", "position": "left", "links": [ { "imageUrl": "https://s3.amazonaws.com/xcelerate.media/%5B794f1dae-9fa7-41a7-9652-6c5f3d4ef5a7%5D1-Dashboard-image-Sept-2019.jpg", "url": "https://www.christiesrealestate.net/resources/v_4_16_0_7/siteresources/my%20folder/cirecrm/2019-quick-start-guide.pdf" } ] }, { "type": "banner", "section": "Second Banner", "position": "right", "links": [ { "imageUrl": "http://s3.amazonaws.com/xcelerate.media/CRM_%20Images_November%2019.jpg", "url": "https://luxurydefined.christiesrealestate.com/luxury-edition-2019" } ] } ] }'
-WHERE IdCustomWidgetTemplate = 3000

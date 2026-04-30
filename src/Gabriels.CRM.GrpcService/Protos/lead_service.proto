@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+option csharp_namespace = "Gabriels.CRM.GrpcService";
+
+package leads;
+
+// Replaces WCF LeadService.svc — same contract, modern gRPC transport
+service LeadService {
+  rpc CreateLead (CreateLeadRequest) returns (CreateLeadResponse);
+  rpc GetLead (GetLeadRequest) returns (LeadResponse);
+  rpc SyncLead (SyncLeadRequest) returns (SyncLeadResponse);
+  rpc SearchLeads (SearchLeadsRequest) returns (SearchLeadsResponse);
+}
+
+message CreateLeadRequest {
+  int32 id_website = 1;
+  int32 id_context = 2;
+  string first_name = 3;
+  string last_name = 4;
+  string email = 5;
+  string phone = 6;
+  string source = 7;
+  string status = 8;
+  string type = 9;
+  int32 id_agent = 10;
+}
+
+message CreateLeadResponse {
+  int32 id_lead = 1;
+  bool success = 2;
+  string error = 3;
+}
+
+message GetLeadRequest {
+  int32 id_lead = 1;
+}
+
+message LeadResponse {
+  int32 id_lead = 1;
+  int32 id_website = 2;
+  int32 id_context = 3;
+  string first_name = 4;
+  string last_name = 5;
+  string email = 6;
+  string phone = 7;
+  string source = 8;
+  string status = 9;
+  string type = 10;
+  int32 id_agent = 11;
+  string created_at = 12;
+  bool found = 13;
+}
+
+message SyncLeadRequest {
+  int32 id_lead = 1;
+  string sync_source = 2;
+}
+
+message SyncLeadResponse {
+  bool success = 1;
+  string error = 2;
+}
+
+message SearchLeadsRequest {
+  int32 id_context = 1;
+  string query = 2;
+  int32 id_agent = 3;
+  string status = 4;
+  int32 page = 5;
+  int32 page_size = 6;
+}
+
+message SearchLeadsResponse {
+  repeated LeadResponse leads = 1;
+  int32 total_count = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}

@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <UserSecretsId>Gabriels.CRM.Api</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- OpenAPI / Scalar -->
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.*" />
+    <PackageReference Include="Scalar.AspNetCore" Version="2.*" />
+
+    <!-- Authentication -->
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.*" />
+    <PackageReference Include="Sustainsys.Saml2.AspNetCore2" Version="2.*" />
+
+    <!-- SignalR Redis backplane for multi-server deployments -->
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.StackExchangeRedis" Version="10.*" />
+
+    <!-- Health Checks -->
+    <PackageReference Include="AspNetCore.HealthChecks.SqlServer" Version="9.*" />
+    <PackageReference Include="AspNetCore.HealthChecks.Redis" Version="9.*" />
+    <PackageReference Include="AspNetCore.HealthChecks.Elasticsearch" Version="9.*" />
+    <PackageReference Include="AspNetCore.HealthChecks.Kafka" Version="9.*" />
+    <PackageReference Include="AspNetCore.HealthChecks.UI.Client" Version="9.*" />
+
+    <!-- API Versioning -->
+    <PackageReference Include="Asp.Versioning.Http" Version="8.*" />
+    <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" Version="8.*" />
+
+    <!-- Validation -->
+    <PackageReference Include="FluentValidation.AspNetCore" Version="11.*" />
+
+    <!-- Stripe webhooks -->
+    <PackageReference Include="Stripe.net" Version="47.*" />
+
+    <!-- OpenTelemetry -->
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.*" />
+    <!-- gRPC client instrumentation is prerelease — pinned to known beta -->
+    <PackageReference Include="OpenTelemetry.Instrumentation.GrpcNetClient" Version="1.9.0-beta.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Gabriels.CRM.Shared\Gabriels.CRM.Shared.csproj" />
+    <ProjectReference Include="..\Gabriels.CRM.Application\Gabriels.CRM.Application.csproj" />
+    <ProjectReference Include="..\Gabriels.CRM.Infrastructure\Gabriels.CRM.Infrastructure.csproj" />
+    <ProjectReference Include="..\Gabriels.CRM.Infrastructure.Messaging\Gabriels.CRM.Infrastructure.Messaging.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,1 +1,0 @@
-UPDATE Configuration_Website_Settings SET EnableGoogleEmailSync = 1 WHERE IdWebsite = 618

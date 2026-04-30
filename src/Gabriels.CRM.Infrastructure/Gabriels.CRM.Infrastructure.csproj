@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- AuthorizeNet SDK only targets .NET Framework but works via netstandard shims -->
+    <NoWarn>NU1701</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Data Access -->
+    <PackageReference Include="Dapper" Version="2.*" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.*" />
+    <PackageReference Include="Mapster" Version="7.*" />
+    <PackageReference Include="Mapster.DependencyInjection" Version="1.*" />
+
+    <!-- Elasticsearch 8.x (replaces NEST 7.x) -->
+    <PackageReference Include="Elastic.Clients.Elasticsearch" Version="8.*" />
+
+    <!-- Redis / Caching -->
+    <PackageReference Include="StackExchange.Redis" Version="2.*" />
+    <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.*" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Hybrid" Version="9.*" />
+
+    <!-- Microsoft Graph (replaces EWS SDK) -->
+    <PackageReference Include="Microsoft.Graph" Version="5.*" />
+    <PackageReference Include="Azure.Identity" Version="1.*" />
+
+    <!-- Resilience (replaces RestSharp) -->
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="9.*" />
+    <PackageReference Include="Polly" Version="8.*" />
+    <PackageReference Include="Polly.Extensions" Version="8.*" />
+
+    <!-- Payments -->
+    <PackageReference Include="Stripe.net" Version="47.*" />
+    <!-- AuthorizeNet 2.0.5 targets .NET Framework but is usable via netstandard reflection -->
+    <PackageReference Include="AuthorizeNet" Version="2.*" />
+
+    <!-- Image processing -->
+    <PackageReference Include="Magick.NET-Q16-x64" Version="14.*" />
+
+    <!-- Utilities -->
+    <PackageReference Include="CsvHelper" Version="33.*" />
+    <PackageReference Include="HtmlAgilityPack" Version="1.*" />
+    <!-- Stubble.Core replaces Nustache (Mustache templating, .NET Standard 2.0 compatible) -->
+    <PackageReference Include="Stubble.Core" Version="1.*" />
+
+    <!-- OpenTelemetry SQL instrumentation -->
+    <PackageReference Include="OpenTelemetry.Instrumentation.SqlClient" Version="1.*" />
+    <!-- Redis OTel instrumentation is prerelease — pinned to known beta -->
+    <PackageReference Include="OpenTelemetry.Instrumentation.StackExchangeRedis" Version="1.9.0-beta.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Gabriels.CRM.Shared\Gabriels.CRM.Shared.csproj" />
+    <ProjectReference Include="..\Gabriels.CRM.Domain\Gabriels.CRM.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,64 @@
+@page "/"
+@attribute [Authorize]
+@rendermode InteractiveServer
+@inject IMediator Mediator
+
+<PageTitle>Dashboard — Gabriels CRM</PageTitle>
+
+<MudText Typo="Typo.h4" Class="mb-4">Dashboard</MudText>
+
+<MudGrid>
+    <MudItem xs="12" sm="6" md="3">
+        <MudPaper Class="pa-4" Elevation="2">
+            <MudText Typo="Typo.subtitle2" Color="Color.Secondary">Total Contacts</MudText>
+            <MudText Typo="Typo.h4">@_stats.TotalContacts.ToString("N0")</MudText>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" sm="6" md="3">
+        <MudPaper Class="pa-4" Elevation="2">
+            <MudText Typo="Typo.subtitle2" Color="Color.Secondary">Active Leads</MudText>
+            <MudText Typo="Typo.h4">@_stats.ActiveLeads.ToString("N0")</MudText>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" sm="6" md="3">
+        <MudPaper Class="pa-4" Elevation="2">
+            <MudText Typo="Typo.subtitle2" Color="Color.Secondary">Listings</MudText>
+            <MudText Typo="Typo.h4">@_stats.TotalListings.ToString("N0")</MudText>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" sm="6" md="3">
+        <MudPaper Class="pa-4" Elevation="2">
+            <MudText Typo="Typo.subtitle2" Color="Color.Secondary">New This Month</MudText>
+            <MudText Typo="Typo.h4">@_stats.NewThisMonth.ToString("N0")</MudText>
+        </MudPaper>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private DashboardStats _stats = new();
+    private int _idContext = 1;   // Populated from ICurrentUserProvider in real deployment
+    private int _idWebsite = 1;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await Mediator.Send(new GetDashboardStatsQuery(_idContext, _idWebsite));
+        if (result.IsSuccess && result.Value is not null)
+        {
+            _stats = new DashboardStats
+            {
+                TotalContacts = result.Value.TotalContacts,
+                ActiveLeads   = result.Value.ActiveLeads,
+                TotalListings = result.Value.TotalListings,
+                NewThisMonth  = result.Value.NewThisMonth
+            };
+        }
+    }
+
+    private sealed record DashboardStats
+    {
+        public int TotalContacts { get; init; }
+        public int ActiveLeads { get; init; }
+        public int TotalListings { get; init; }
+        public int NewThisMonth { get; init; }
+    }
+}

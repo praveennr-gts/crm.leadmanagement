@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Test framework -->
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.*" />
+    <PackageReference Include="xunit" Version="2.*" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.*" />
+    <PackageReference Include="coverlet.collector" Version="6.*" />
+
+    <!-- Assertions -->
+    <PackageReference Include="FluentAssertions" Version="8.*" />
+
+    <!-- Architecture enforcement -->
+    <PackageReference Include="NetArchTest.Rules" Version="1.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="FluentAssertions" />
+    <Using Include="NetArchTest.Rules" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Gabriels.CRM.Shared\Gabriels.CRM.Shared.csproj" />
+    <ProjectReference Include="..\..\src\Gabriels.CRM.Domain\Gabriels.CRM.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Gabriels.CRM.Application\Gabriels.CRM.Application.csproj" />
+    <ProjectReference Include="..\..\src\Gabriels.CRM.Infrastructure\Gabriels.CRM.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

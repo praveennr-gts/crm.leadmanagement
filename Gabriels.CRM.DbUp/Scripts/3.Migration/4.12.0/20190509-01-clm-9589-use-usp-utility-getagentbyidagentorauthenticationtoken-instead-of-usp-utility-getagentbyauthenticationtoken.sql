@@ -1,3 +1,0 @@
-IF OBJECT_ID('usp_Utility_GetAgentByAuthenticationToken') IS NOT NULL
-	DROP PROCEDURE usp_Utility_GetAgentByAuthenticationToken
-GO

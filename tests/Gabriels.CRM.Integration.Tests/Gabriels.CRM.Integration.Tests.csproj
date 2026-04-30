@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Test framework -->
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.*" />
+    <PackageReference Include="xunit" Version="2.*" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.*" />
+    <PackageReference Include="coverlet.collector" Version="6.*" />
+
+    <!-- Assertions + Mocking -->
+    <PackageReference Include="FluentAssertions" Version="8.*" />
+    <PackageReference Include="NSubstitute" Version="5.*" />
+
+    <!-- Testcontainers -->
+    <PackageReference Include="Testcontainers.MsSql" Version="4.*" />
+    <PackageReference Include="Testcontainers.Redis" Version="4.*" />
+    <PackageReference Include="Testcontainers.Elasticsearch" Version="4.*" />
+    <PackageReference Include="Testcontainers.Kafka" Version="4.*" />
+
+    <!-- ASP.NET Core testing -->
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="FluentAssertions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Gabriels.CRM.Application\Gabriels.CRM.Application.csproj" />
+    <ProjectReference Include="..\..\src\Gabriels.CRM.Infrastructure\Gabriels.CRM.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,9 +1,0 @@
-IF(NOT EXISTS(SELECT 1 FROM Configuration_SAML_IdentityProviders WHERE IssuerId = 'http://corp.elliman.com/adfs/services/trust' AND IdWebsite = 526))
-BEGIN 
-
-	INSERT INTO Configuration_SAML_IdentityProviders (IssuerId, IdWebsite, ServiceProviderEntityId, Certificate, NameIdFormat, SSOHttpRedirectBinding, AllowUnsignedSamlResponse)
-		VALUES ('http://corp.elliman.com/adfs/services/trust', 526, 'gts-xcelerate-sp-generic', 'MIIC3DCCAcSgAwIBAgIQfAwXZ4ukX6FKYrMMfqIOLzANBgkqhkiG9w0BAQsFADAqMSgwJgYDVQQDEx9BREZTIFNpZ25pbmcgLSBjb3JwLmVsbGltYW4uY29tMB4XDTE3MDkxOTE5MDEyMloXDTE5MDkxOTE5MDEyMlowKjEoMCYGA1UEAxMfQURGUyBTaWduaW5nIC0gY29ycC5lbGxpbWFuLmNvbTCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAJ9pWwbNwxBx1Rs1gM4xkFxXeWHvlmokJ8jaiL298FtMf+h89ATtMWLy6RB/KviZPBzyZWADLsCjcbEioSQ4EhEKkRg2oPQc5LUvR0oPNXZvCH/qsAkoJ+5HrVD0VqNMEVylYon5xUgxkFUQNq9l8x1mFF/J383siMk0wtNnYWjeGmr9kc6UarVSFhQgrGw9Qz+w2oFCa5qeR0Yw7EC0RL4FRE1T59XoFHgKxTsyJ1nDYx8DvR5+vofOcumuOkbgpcPNugvhUuGDTTS+11UqFVNSpS4RSpyifY3NUOdDiICwCihSd86buJE4A4Kym95oIOtmbXACYLAmfWflUZoy/5kCAwEAATANBgkqhkiG9w0BAQsFAAOCAQEAXN50oyUjf84pyfNjB+QacoZvcoGhxZR2py5zBy3Jzd8pinUpCoRhbcZ1CTI8ikUFLNienAPTAdvp723lBtenthi4GXtUeONfhXmOlXLBfYYlhEr0LQQjB9ecel/AMUKsaMd0BKmAO1hdrJ8HuhN6a3Z56ockSULqjTID/qf0M0l/FulcEmvq/25upbR9Wyieh2hm42l/guMBmz74fleffPogXxi49SRnWn/eAEDrfqJMm04jtQNO7Yy3fYfMUxmjrHrrjKzJJUtwqQdcmNJpqxk50d3UDc9Wkg+tCe/sFWZj9LUogVQxmuCMy8BTN1MAqihAD63omCxDBLxsjUjRZg==', 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress', 'https://corp.elliman.com/adfs/ls/idpinitiatedsignon.aspx?LoginToRP=http://elliman.crm.gabriels.net', 1)
-
-END
-GO
-

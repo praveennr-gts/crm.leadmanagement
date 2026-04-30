@@ -1,4 +1,0 @@
-UPDATE [dbo].[CustomWidget_Configuration]
-   SET [WidgetConfiguration] = '{     "sections": [{         "type": "banner",         "section": "First Banner",         "position": "left",         "links": [{             "imageUrl": "https://s3.amazonaws.com/xcelerate.xcelerate-us/logos/custom/Cire/LEFT-IMAGE-HomepageImage-CRM-Marketing-Portal.jpg",             "url": "https://christiesrealestate.egnyte.com/fl/I7baY3nx96#folder-link/"         }]     }, {         "type": "banner",         "section": "Second Banner",         "position": "right",         "links": [{             "imageUrl": "https://s3.amazonaws.com/xcelerate.xcelerate-us/logos/custom/Cire/RIGHT-IMAGE-Homepage-Image-Magazine.jpg",             "url": "https://www.christiesrealestate.com/real-estate-magazine"         }]     }] }'
- WHERE  [IdCustomWidgetTemplate] = 3000 AND [IdAccount] = 170 AND [IdAccountGroup] = 170
-GO

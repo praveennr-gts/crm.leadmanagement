@@ -1,0 +1,24 @@
+<Solution>
+  <Folder Name="/migrations/">
+    <Project Path="migrations/Gabriels.CRM.DbUp/Gabriels.CRM.DbUp.csproj" />
+    <Project Path="migrations/Gabriels.CRM.ESUp/Gabriels.CRM.ESUp.csproj" />
+    <Project Path="migrations/Gabriels.CRM.ListingAlert.DbUp/Gabriels.CRM.ListingAlert.DbUp.csproj" />
+    <Project Path="migrations/Gabriels.CRM.Listings.DbUp/Gabriels.CRM.Listings.DbUp.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Gabriels.CRM.Api/Gabriels.CRM.Api.csproj" />
+    <Project Path="src/Gabriels.CRM.Application/Gabriels.CRM.Application.csproj" />
+    <Project Path="src/Gabriels.CRM.Blazor/Gabriels.CRM.Blazor.csproj" />
+    <Project Path="src/Gabriels.CRM.Domain/Gabriels.CRM.Domain.csproj" />
+    <Project Path="src/Gabriels.CRM.GrpcService/Gabriels.CRM.GrpcService.csproj" />
+    <Project Path="src/Gabriels.CRM.Infrastructure.Messaging/Gabriels.CRM.Infrastructure.Messaging.csproj" />
+    <Project Path="src/Gabriels.CRM.Infrastructure/Gabriels.CRM.Infrastructure.csproj" />
+    <Project Path="src/Gabriels.CRM.Shared/Gabriels.CRM.Shared.csproj" />
+    <Project Path="src/Gabriels.CRM.Workers/Gabriels.CRM.Workers.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Gabriels.CRM.Application.Tests/Gabriels.CRM.Application.Tests.csproj" />
+    <Project Path="tests/Gabriels.CRM.Architecture.Tests/Gabriels.CRM.Architecture.Tests.csproj" />
+    <Project Path="tests/Gabriels.CRM.Integration.Tests/Gabriels.CRM.Integration.Tests.csproj" />
+  </Folder>
+</Solution>

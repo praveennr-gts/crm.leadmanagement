@@ -1,4 +1,0 @@
-UPDATE Configuration_FollowUpLead
-	SET [Configuration] = '{ 	"type": "followUpWidget", 	"title": "Follow-up List", 	"tabs": [{ 			"type": "new-10", 			"title": "New" 		}, { 			"type": "hot-30", 			"title": "Hot" 		}, { 			"type": "warm-40", 			"title": "Warm" 		}, { 			"type": "cold-50", 			"title": "Cold" 		}, { 			"type": "closed-60", 			"title": "Closed" 		}, { 			"type": "network-91", 			"title": "Network" 		}, { 			"type": "business-92", 			"title": "Business" 		}, { 			"type": "hold-93", 			"title": "Hold" 		} 	], 	"pageSize": 8, 	"permissions": ["view-followup-lead"], 	"featureFlag": "enableFollowUpLead" } '
-		,[Rules] = '{ 	"new-10": 3, 	"hot-30": 7, 	"warm-40": 30, 	"cold-50": 180, 	"closed-60": 120, 	"network-91": 50, 	"business-92": 90, 	"hold-93": 0 } '
-	WHERE IdWebsite = 526

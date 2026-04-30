@@ -1,0 +1,13 @@
+<Project>
+  <!--
+    Copies appsettings.Shared.json to the output directory of every executable project
+    (Api, Blazor, GrpcService, Workers) automatically — no per-project csproj changes needed.
+    Library projects (Sdk="Microsoft.NET.Sdk" with no explicit OutputType) are excluded
+    because their OutputType defaults to Library, not Exe.
+  -->
+  <ItemGroup Condition="'$(OutputType)' == 'Exe'">
+    <Content Include="$(MSBuildThisFileDirectory)appsettings.Shared.json"
+             Link="appsettings.Shared.json"
+             CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

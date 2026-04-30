@@ -1,9 +1,0 @@
-IF NOT EXISTS (
-		SELECT TOP 1 1
-		FROM INFORMATION_SCHEMA.COLUMNS
-		WHERE TABLE_NAME = 'DripMarketingWorkflow'
-			AND COLUMN_NAME = 'AccountHierarchy'
-		)
-BEGIN
-	ALTER TABLE DripMarketingWorkflow ADD AccountHierarchy NVARCHAR(400)
-END

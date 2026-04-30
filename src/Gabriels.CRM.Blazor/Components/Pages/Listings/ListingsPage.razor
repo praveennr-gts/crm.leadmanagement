@@ -1,0 +1,136 @@
+@page "/listings"
+@attribute [Authorize]
+@rendermode InteractiveServer
+@inject IMediator Mediator
+@inject ISnackbar Snackbar
+
+<PageTitle>Listings — Gabriels CRM</PageTitle>
+
+<MudText Typo="Typo.h4" Class="mb-4">Listings</MudText>
+
+<MudPaper Class="pa-4 mb-4" Elevation="1">
+    <MudGrid>
+        <MudItem xs="12" md="4">
+            <MudTextField @bind-Value="_search" Label="Search listings"
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
+                          Immediate="true" OnKeyUp="OnSearchKeyUp" />
+        </MudItem>
+        <MudItem xs="12" md="2">
+            <MudSelect @bind-Value="_statusFilter" Label="Status" Clearable>
+                <MudSelectItem Value="@((string?)null)">All</MudSelectItem>
+                <MudSelectItem Value="@("Active")">Active</MudSelectItem>
+                <MudSelectItem Value="@("UnderContract")">Under Contract</MudSelectItem>
+                <MudSelectItem Value="@("Sold")">Sold</MudSelectItem>
+                <MudSelectItem Value="@("Withdrawn")">Withdrawn</MudSelectItem>
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" md="2">
+            <MudSelect @bind-Value="_propertyTypeFilter" Label="Type" Clearable>
+                <MudSelectItem Value="@((string?)null)">All</MudSelectItem>
+                <MudSelectItem Value="@("Residential")">Residential</MudSelectItem>
+                <MudSelectItem Value="@("Commercial")">Commercial</MudSelectItem>
+                <MudSelectItem Value="@("Rental")">Rental</MudSelectItem>
+                <MudSelectItem Value="@("Land")">Land</MudSelectItem>
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" md="4" Class="d-flex align-end justify-end">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       Href="/listings/new">
+                New Listing
+            </MudButton>
+        </MudItem>
+    </MudGrid>
+</MudPaper>
+
+@if (_loading)
+{
+    <MudProgressLinear Indeterminate Color="Color.Primary" />
+}
+else if (_result is not null)
+{
+    <MudTable Items="_result.Items" Hover Dense Striped Breakpoint="Breakpoint.Sm">
+        <HeaderContent>
+            <MudTh>Address</MudTh>
+            <MudTh>Price</MudTh>
+            <MudTh>Type</MudTh>
+            <MudTh>Status</MudTh>
+            <MudTh>Beds</MudTh>
+            <MudTh>Baths</MudTh>
+            <MudTh>MLS#</MudTh>
+            <MudTh></MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd>@context.Address, @context.City</MudTd>
+            <MudTd>@context.ListPrice?.ToString("C0")</MudTd>
+            <MudTd>@context.PropertyType</MudTd>
+            <MudTd><MudChip T="string" Size="Size.Small">@context.Status</MudChip></MudTd>
+            <MudTd>@context.Bedrooms</MudTd>
+            <MudTd>@context.Bathrooms</MudTd>
+            <MudTd>@context.MlsNumber</MudTd>
+            <MudTd>
+                <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small"
+                               Href="@($"/listings/{context.IdListing}/edit")" />
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small"
+                               Color="Color.Error"
+                               OnClick="@(() => DeleteListingAsync(context.IdListing))" />
+            </MudTd>
+        </RowTemplate>
+        <PagerContent>
+            <MudTablePager />
+        </PagerContent>
+    </MudTable>
+}
+
+@code {
+    private string _search = string.Empty;
+    private string? _statusFilter;
+    private string? _propertyTypeFilter;
+    private bool _loading;
+    private PagedResult<Listing>? _result;
+    private int _idWebsite = 1;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        try
+        {
+            var query = new SearchListingsQuery
+            {
+                IdWebsite = _idWebsite,
+                Query = _search,
+                Status = _statusFilter,
+                PropertyType = _propertyTypeFilter,
+                Page = 1,
+                PageSize = 50
+            };
+            var result = await Mediator.Send(query);
+            _result = result.IsSuccess ? result.Value : null;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task OnSearchKeyUp(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await LoadAsync();
+    }
+
+    private async Task DeleteListingAsync(int idListing)
+    {
+        var result = await Mediator.Send(new DeleteListingCommand(idListing));
+        if (result.IsSuccess)
+        {
+            Snackbar.Add("Listing deleted.", Severity.Success);
+            await LoadAsync();
+        }
+        else
+        {
+            Snackbar.Add(result.Error ?? "Delete failed.", Severity.Error);
+        }
+    }
+}
