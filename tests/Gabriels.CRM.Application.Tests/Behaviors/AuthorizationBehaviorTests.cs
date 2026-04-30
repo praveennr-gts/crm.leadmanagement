@@ -8,9 +8,9 @@ namespace Gabriels.CRM.Application.Tests.Behaviors;
 
 public sealed class AuthorizationBehaviorTests
 {
-    private sealed record OpenRequest(string Value) : IRequest<string>;
+    public sealed record OpenRequest(string Value) : IRequest<string>;
 
-    private sealed record SecuredRequest(IReadOnlyList<string> RequiredRoles)
+    public sealed record SecuredRequest(IReadOnlyList<string> RequiredRoles)
         : IRequest<string>, IRequiresAuthorization;
 
     private readonly ICurrentUserProvider _currentUser = Substitute.For<ICurrentUserProvider>();

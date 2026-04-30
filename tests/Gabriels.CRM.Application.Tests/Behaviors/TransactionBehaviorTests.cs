@@ -7,8 +7,8 @@ namespace Gabriels.CRM.Application.Tests.Behaviors;
 
 public sealed class TransactionBehaviorTests
 {
-    private sealed record PlainRequest : IRequest<string>;
-    private sealed record TransactionalRequest : IRequest<string>, ITransactional;
+    public sealed record PlainRequest : IRequest<string>;
+    public sealed record TransactionalRequest : IRequest<string>, ITransactional;
 
     private readonly IDbTransactionScope _txScope = Substitute.For<IDbTransactionScope>();
     private readonly ILogger<TransactionBehavior<TransactionalRequest, string>> _logger =

@@ -7,9 +7,9 @@ namespace Gabriels.CRM.Application.Tests.Behaviors;
 
 public sealed class InvalidationBehaviorTests
 {
-    private sealed record PlainRequest : IRequest<string>;
+    public sealed record PlainRequest : IRequest<string>;
 
-    private sealed record InvalidatingRequest : IRequest<string>, ICacheInvalidator
+    public sealed record InvalidatingRequest : IRequest<string>, ICacheInvalidator
     {
         public IReadOnlyList<string> InvalidationTags => ["contact:1", "contacts"];
     }

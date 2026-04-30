@@ -8,10 +8,10 @@ namespace Gabriels.CRM.Application.Tests.Behaviors;
 public sealed class CachingBehaviorTests
 {
     // Non-cacheable request — no ICacheable marker
-    private sealed record PlainRequest(string Value) : IRequest<string>;
+    public sealed record PlainRequest(string Value) : IRequest<string>;
 
     // Cacheable request
-    private sealed record CacheableRequest(string Key) : IRequest<string>, ICacheable
+    public sealed record CacheableRequest(string Key) : IRequest<string>, ICacheable
     {
         public TimeSpan CacheDuration => TimeSpan.FromMinutes(5);
         public TimeSpan? LocalCacheDuration => TimeSpan.FromMinutes(1);
@@ -19,7 +19,7 @@ public sealed class CachingBehaviorTests
     }
 
     // Bypass request
-    private sealed record BypassRequest(string Key) : IRequest<string>, ICacheable, IBypassCache
+    public sealed record BypassRequest(string Key) : IRequest<string>, ICacheable, IBypassCache
     {
         public TimeSpan CacheDuration => TimeSpan.FromMinutes(5);
         public TimeSpan? LocalCacheDuration => null;

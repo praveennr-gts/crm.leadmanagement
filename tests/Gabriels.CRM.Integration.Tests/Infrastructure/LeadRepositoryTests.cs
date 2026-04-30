@@ -1,4 +1,5 @@
 using Dapper;
+using DotNet.Testcontainers.Builders;
 using Gabriels.CRM.Domain.Entities.Leads;
 using Gabriels.CRM.Domain.Interfaces;
 using Gabriels.CRM.Infrastructure.Data;
@@ -14,28 +15,41 @@ namespace Gabriels.CRM.Integration.Tests.Infrastructure;
 
 public sealed class LeadRepositoryTests : IAsyncLifetime
 {
-    private readonly MsSqlContainer _sqlContainer = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest")
-        .Build();
-
+    private MsSqlContainer? _sqlContainer;
     private ILeadRepository _repository = null!;
+    private string? _skipReason;
 
     public async Task InitializeAsync()
     {
-        await _sqlContainer.StartAsync();
-        await SeedSchemaAsync();
+        try
+        {
+            _sqlContainer = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest").Build();
+            await _sqlContainer.StartAsync();
+            await SeedSchemaAsync();
 
-        var opts = Options.Create(new CrmOptions { SqlTimeout = 30 });
-        var factory = new TestDbConnectionFactory(_sqlContainer.GetConnectionString());
-        var mapper = new Mapper(new TypeAdapterConfig());
+            var opts = Options.Create(new CrmOptions { SqlTimeout = 30 });
+            var factory = new TestDbConnectionFactory(_sqlContainer.GetConnectionString());
+            var mapper = new Mapper(new TypeAdapterConfig());
 
-        _repository = new LeadRepository(factory, opts, mapper);
+            _repository = new LeadRepository(factory, opts, mapper);
+        }
+        catch (DockerUnavailableException ex)
+        {
+            _skipReason = $"Docker unavailable: {ex.Message}";
+        }
     }
 
-    public async Task DisposeAsync() => await _sqlContainer.DisposeAsync();
+    public async Task DisposeAsync()
+    {
+        if (_sqlContainer is not null)
+            await _sqlContainer.DisposeAsync();
+    }
 
-    [Fact]
+    [SkippableFact]
     public async Task CreateAsync_ThenGetByIdAsync_ReturnsLead()
     {
+        Skip.If(_skipReason is not null, _skipReason);
+
         var lead = new Lead
         {
             IdWebsite = 1,
@@ -62,9 +76,11 @@ public sealed class LeadRepositoryTests : IAsyncLifetime
         retrieved.IdWebsite.Should().Be(1);
     }
 
-    [Fact]
+    [SkippableFact]
     public async Task UpdateAsync_PersistsChanges()
     {
+        Skip.If(_skipReason is not null, _skipReason);
+
         var lead = new Lead
         {
             IdWebsite = 1,
@@ -99,9 +115,11 @@ public sealed class LeadRepositoryTests : IAsyncLifetime
         retrieved.PropertyType.Should().Be("Condo");
     }
 
-    [Fact]
+    [SkippableFact]
     public async Task DeleteAsync_SoftDeletesLead()
     {
+        Skip.If(_skipReason is not null, _skipReason);
+
         var lead = new Lead
         {
             IdWebsite = 1,
@@ -120,7 +138,7 @@ public sealed class LeadRepositoryTests : IAsyncLifetime
 
     private async Task SeedSchemaAsync()
     {
-        await using var conn = new SqlConnection(_sqlContainer.GetConnectionString());
+        await using var conn = new SqlConnection(_sqlContainer!.GetConnectionString());
         await conn.OpenAsync();
 
         await conn.ExecuteAsync("""

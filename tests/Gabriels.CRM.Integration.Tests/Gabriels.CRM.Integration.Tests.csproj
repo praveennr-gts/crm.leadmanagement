@@ -13,6 +13,7 @@
     <PackageReference Include="xunit" Version="2.*" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.*" />
     <PackageReference Include="coverlet.collector" Version="6.*" />
+    <PackageReference Include="Xunit.SkippableFact" Version="1.*" />
 
     <!-- Assertions + Mocking -->
     <PackageReference Include="FluentAssertions" Version="8.*" />

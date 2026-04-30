@@ -12,13 +12,23 @@ public static class ConfigurationExtensions
     /// so per-project or environment overrides always win.
     /// Priority (highest → lowest): env vars → appsettings.{Env}.json → appsettings.json → appsettings.Shared.json
     /// </summary>
+    /// <summary>
+    /// Priority (highest → lowest):
+    ///   env vars
+    ///   → appsettings.{Env}.json  (per-project, auto-loaded by the host)
+    ///   → appsettings.json        (per-project, auto-loaded by the host)
+    ///   → appsettings.Shared.{Env}.json  (shared infrastructure env override)
+    ///   → appsettings.Shared.json        (shared infrastructure base, lowest)
+    /// </summary>
     public static IHostApplicationBuilder AddSharedConfiguration(
         this IHostApplicationBuilder builder)
     {
-        builder.Configuration.AddJsonFile(
-            "appsettings.Shared.json",
-            optional: true,
-            reloadOnChange: true);
+        builder.Configuration
+            .AddJsonFile("appsettings.Shared.json", optional: true, reloadOnChange: true)
+            .AddJsonFile(
+                $"appsettings.Shared.{builder.Environment.EnvironmentName}.json",
+                optional: true,
+                reloadOnChange: true);
 
         return builder;
     }

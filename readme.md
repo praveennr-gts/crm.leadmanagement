@@ -13,6 +13,8 @@
 5. [CQRS Command / Query Reference](#5-cqrs-command--query-reference)
 6. [Pipeline Behavior Execution Order](#6-pipeline-behavior-execution-order)
 7. [Configuration Reference](#7-configuration-reference)
+   - [7.1 Environment Settings](#71-environment-settings)
+   - [7.2 Full Configuration Keys](#72-full-configuration-keys)
 8. [Infrastructure Dependencies](#8-infrastructure-dependencies)
 9. [Getting Started](#9-getting-started)
 10. [API Endpoints](#10-api-endpoints)
@@ -509,6 +511,169 @@ caller receives Result<T>
 ---
 
 ## 7. Configuration Reference
+
+### 7.1 Environment Settings
+
+#### Legacy build configuration → new equivalent
+
+The legacy solution used three Visual Studio **Build Configurations** (Debug / Staging / Release) to load different `web.config` transforms with different connection strings and settings.
+
+In .NET 10 these concerns are separated:
+
+| Concern | Legacy | New |
+|---|---|---|
+| Compiler optimizations / debug symbols | Build Configuration (Debug / Release) | Build Configuration (unchanged — same in .NET) |
+| Which DB / Redis / ES to connect to | Build Configuration drives `web.config` transform | `ASPNETCORE_ENVIRONMENT` env var drives `appsettings.{Env}.json` |
+| Secrets (API keys, passwords) | `web.config` entries (committed to source control) | User Secrets (dev) or environment variables (staging/prod) — never in files |
+
+| Legacy build config | New environment name | Set via |
+|---|---|---|
+| Debug | `Development` | `ASPNETCORE_ENVIRONMENT=Development` |
+| Staging | `Staging` | `ASPNETCORE_ENVIRONMENT=Staging` |
+| Release | `Production` | `ASPNETCORE_ENVIRONMENT=Production` |
+
+The same binary is deployed to all environments. The environment variable controls which config files load — there are no separate build outputs per environment.
+
+---
+
+#### Configuration file layout
+
+```
+src/
+├── appsettings.Shared.json                  # Shared static values (Kafka brokers, Monitor settings)
+├── appsettings.Shared.Development.json      # Dev DB (CRM_Dev), localhost Redis & ES
+├── appsettings.Shared.Staging.json          # Staging DB (CRM_Staging), staging Redis & ES
+├── appsettings.Shared.Production.json       # Empty placeholders — real values come from env vars
+│
+├── Gabriels.CRM.Api/
+│   ├── appsettings.json                     # Base: JWT issuer, Stripe/Graph placeholders, CORS origins
+│   ├── appsettings.Development.json         # Debug logging, wide CORS (localhost:3000), long JWT expiry
+│   ├── appsettings.Staging.json             # Info logging, staging CORS, OTLP endpoint
+│   └── appsettings.Production.json          # Warning logging, production CORS only
+│
+├── Gabriels.CRM.GrpcService/
+│   ├── appsettings.json
+│   ├── appsettings.Development.json         # Debug + gRPC debug logging
+│   ├── appsettings.Staging.json
+│   └── appsettings.Production.json
+│
+├── Gabriels.CRM.Blazor/
+│   ├── appsettings.json
+│   ├── appsettings.Development.json         # Debug logging, DetailedErrors: true
+│   ├── appsettings.Staging.json
+│   └── appsettings.Production.json          # DetailedErrors: false
+│
+└── Gabriels.CRM.Workers/
+    ├── appsettings.json
+    ├── appsettings.Development.json
+    ├── appsettings.Staging.json
+    └── appsettings.Production.json
+```
+
+The `appsettings.Shared.*.json` files are loaded by `AddSharedConfiguration()` in `Gabriels.CRM.Shared`. All per-project `appsettings.{Env}.json` files are loaded automatically by the .NET host.
+
+---
+
+#### Configuration priority (highest → lowest)
+
+```
+Environment variables                       ← secrets in CI/CD pipelines and servers
+  appsettings.{Env}.json                  ← per-project environment override
+    appsettings.json                      ← per-project base (non-environment-specific)
+      appsettings.Shared.{Env}.json       ← shared DB / Redis / ES for this environment
+        appsettings.Shared.json           ← shared static config (Kafka, Monitor)
+```
+
+A key present at a higher level always wins. For example, setting the environment variable `Jwt__Secret=mysecret` overrides whatever is in any `.json` file.
+
+> **Note:** The double-underscore `__` is the section separator for environment variables in .NET configuration.
+> `Jwt__Secret` maps to the JSON path `Jwt:Secret`.
+> `ConnectionStrings__CRM` maps to `ConnectionStrings:CRM`.
+
+---
+
+#### How to select an environment
+
+**Visual Studio / Rider** — the run profile dropdown shows all three environments, taken from `launchSettings.json`:
+
+```
+▶ Development    ← ASPNETCORE_ENVIRONMENT=Development
+  Staging        ← ASPNETCORE_ENVIRONMENT=Staging
+  Production     ← ASPNETCORE_ENVIRONMENT=Production
+```
+
+**CLI:**
+
+```bash
+# Development (default — same as legacy Debug build)
+dotnet run --project src/Gabriels.CRM.Api
+
+# Staging (same as legacy Staging build config)
+ASPNETCORE_ENVIRONMENT=Staging dotnet run --project src/Gabriels.CRM.Api
+
+# Production
+ASPNETCORE_ENVIRONMENT=Production dotnet run --project src/Gabriels.CRM.Api
+```
+
+**Windows (PowerShell):**
+```powershell
+$env:ASPNETCORE_ENVIRONMENT = "Staging"
+dotnet run --project src/Gabriels.CRM.Api
+```
+
+**Deployed server / IIS / Windows Service:**
+Set as a system environment variable or in `web.config` (IIS) / `appsettings` in the service config. `launchSettings.json` is not used outside of local development.
+
+**Docker:**
+```yaml
+environment:
+  - ASPNETCORE_ENVIRONMENT=Production
+  - ConnectionStrings__CRM=Server=prod-sql;Database=CRM;...
+  - Jwt__Secret=<from-secret-store>
+```
+
+---
+
+#### Secrets management
+
+Secrets (database passwords, API keys, JWT signing keys) are **never stored in `.json` files** committed to source control.
+
+| Environment | Where secrets live | How to set |
+|---|---|---|
+| Development | .NET User Secrets (local only, `~/.microsoft/usersecrets/`) | `dotnet user-secrets set "Jwt:Secret" "dev-value"` |
+| Staging | Environment variables on the staging server | Set on the host or in CI/CD pipeline |
+| Production | Environment variables or Azure Key Vault / AWS Secrets Manager | Injected at deployment time |
+
+**Setting development secrets** (one-time, after cloning):
+
+```bash
+cd src/Gabriels.CRM.Api
+
+dotnet user-secrets set "ConnectionStrings:CRM"         "Data Source=172.18.4.25;Initial Catalog=CRM_Dev;User Id=crm;Password=YOUR_PASSWORD;TrustServerCertificate=true"
+dotnet user-secrets set "ConnectionStrings:Listings"    "Data Source=172.18.4.25;Initial Catalog=CRM_Listings_Dev;User Id=crm;Password=YOUR_PASSWORD;TrustServerCertificate=true"
+dotnet user-secrets set "ConnectionStrings:ListingAlert" "Data Source=172.18.4.25;Initial Catalog=CRM_ListingAlert;User Id=crm;Password=YOUR_PASSWORD;TrustServerCertificate=true"
+dotnet user-secrets set "Jwt:Secret"                    "your-32-char-minimum-dev-secret-here"
+dotnet user-secrets set "Stripe:ApiKey"                 "sk_test_..."
+dotnet user-secrets set "MicrosoftGraph:ClientSecret"   "your-graph-secret"
+```
+
+**Staging / Production environment variables** (set on the server or in CI/CD):
+
+```bash
+ASPNETCORE_ENVIRONMENT=Staging
+ConnectionStrings__CRM=Data Source=172.18.4.25;Initial Catalog=CRM_Staging;...
+ConnectionStrings__Listings=Data Source=172.18.4.25;Initial Catalog=CRM_Listings_Staging;...
+Jwt__Secret=<strong-staging-secret>
+Stripe__ApiKey=sk_live_...
+Stripe__WebhookSecret=whsec_...
+MicrosoftGraph__TenantId=<tenant-id>
+MicrosoftGraph__ClientId=<client-id>
+MicrosoftGraph__ClientSecret=<client-secret>
+```
+
+---
+
+### 7.2 Full Configuration Keys
 
 Complete `appsettings.json` structure (all keys required in production):
 

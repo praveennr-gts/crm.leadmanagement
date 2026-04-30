@@ -1,4 +1,5 @@
 using Dapper;
+using DotNet.Testcontainers.Builders;
 using Gabriels.CRM.Domain.Entities.Contacts;
 using Gabriels.CRM.Domain.Interfaces;
 using Gabriels.CRM.Infrastructure.Data;
@@ -12,35 +13,43 @@ using Testcontainers.MsSql;
 
 namespace Gabriels.CRM.Integration.Tests.Infrastructure;
 
-/// <summary>
-/// Integration tests using a real SQL Server container (Testcontainers).
-/// No mocks — validates actual Dapper queries against a real database.
-/// Replaces the legacy integration tests that relied on a shared dev SQL Server.
-/// </summary>
 public sealed class ContactRepositoryTests : IAsyncLifetime
 {
-    private readonly MsSqlContainer _sqlContainer = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest")
-        .Build();
-
+    private MsSqlContainer? _sqlContainer;
     private IContactRepository _repository = null!;
+    private string? _skipReason;
 
     public async Task InitializeAsync()
     {
-        await _sqlContainer.StartAsync();
-        await SeedSchemaAsync();
+        try
+        {
+            _sqlContainer = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest").Build();
+            await _sqlContainer.StartAsync();
+            await SeedSchemaAsync();
 
-        var opts = Options.Create(new CrmOptions { SqlTimeout = 30 });
-        var factory = new TestDbConnectionFactory(_sqlContainer.GetConnectionString());
-        var mapper = new Mapper(new TypeAdapterConfig());
+            var opts = Options.Create(new CrmOptions { SqlTimeout = 30 });
+            var factory = new TestDbConnectionFactory(_sqlContainer.GetConnectionString());
+            var mapper = new Mapper(new TypeAdapterConfig());
 
-        _repository = new ContactRepository(factory, opts, mapper);
+            _repository = new ContactRepository(factory, opts, mapper);
+        }
+        catch (DockerUnavailableException ex)
+        {
+            _skipReason = $"Docker unavailable: {ex.Message}";
+        }
     }
 
-    public async Task DisposeAsync() => await _sqlContainer.DisposeAsync();
+    public async Task DisposeAsync()
+    {
+        if (_sqlContainer is not null)
+            await _sqlContainer.DisposeAsync();
+    }
 
-    [Fact]
+    [SkippableFact]
     public async Task CreateAsync_ThenGetByIdAsync_ReturnsContact()
     {
+        Skip.If(_skipReason is not null, _skipReason);
+
         var contact = new Contact
         {
             IdWebsite = 1,
@@ -63,9 +72,11 @@ public sealed class ContactRepositoryTests : IAsyncLifetime
         retrieved.IdWebsite.Should().Be(1);
     }
 
-    [Fact]
+    [SkippableFact]
     public async Task DeleteAsync_RemovesContact()
     {
+        Skip.If(_skipReason is not null, _skipReason);
+
         var contact = new Contact
         {
             IdWebsite = 1,
@@ -84,7 +95,7 @@ public sealed class ContactRepositoryTests : IAsyncLifetime
 
     private async Task SeedSchemaAsync()
     {
-        await using var conn = new SqlConnection(_sqlContainer.GetConnectionString());
+        await using var conn = new SqlConnection(_sqlContainer!.GetConnectionString());
         await conn.OpenAsync();
 
         await conn.ExecuteAsync("""

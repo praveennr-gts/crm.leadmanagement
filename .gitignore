@@ -1,5 +1,12 @@
 ## CRM custom rules
 
+# Secrets — never commit real env files
+.env
+.env.Development
+.env.Staging
+.env.Production
+# .env.example is intentionally NOT ignored
+
 # Logging
 [Ee]rror[Ll]og*/
 

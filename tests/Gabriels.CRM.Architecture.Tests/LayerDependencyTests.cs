@@ -97,6 +97,7 @@ public sealed class LayerDependencyTests
     {
         var result = Types.InAssembly(typeof(Application.DependencyInjection).Assembly)
             .That().HaveNameEndingWith("Validator")
+            .And().AreNotInterfaces()
             .Should().BeSealed()
             .GetResult();
 
