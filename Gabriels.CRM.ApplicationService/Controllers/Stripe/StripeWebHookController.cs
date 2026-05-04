@@ -38,54 +38,20 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				var stripeEvent = EventUtility.ParseEvent(json, false);
 				//var stripeEvent = EventUtility.ConstructEvent(json, Request.Headers["Stripe-Signature"], EndpointSecret);
 
-				Console.WriteLine("Event type: {0}", stripeEvent.Type);
-
 				// Handle the event
 				switch (stripeEvent.Type)
 				{
-					case Events.CustomerSubscriptionUpdated:
+                    case Events.CustomerSubscriptionUpdated:
 					{
-						var stripeSubscription = (Subscription) stripeEvent.Data.Object;
-
-						if (stripeSubscription == null)
-						{
-							break;
-						}                        
-
-						var status = StripeSubscriptionStatusExtensions.Parse(stripeSubscription.Status);
-
-						if (status == null)
-						{
-							break;
-						}
-
-						// Then define and call a method to handle the subscription update status.
-						if (status.Value == StripeSubscriptionStatus.Unpaid)
-						{
-							await StripePaymentsBL.HandleStripeSubscriptionCanceled(stripeSubscription);
-						}
-                        // https://stripe.com/docs/billing/subscriptions/overview#successful-payments
-						// Successful payments:
-						// When your customer successfully pays the invoice, the subscription updates to active and the invoice to paid.
-						// At this point, you can provision access to your product.
-                        else if (status.Value == StripeSubscriptionStatus.Active)
-                        {
-                            await StripePaymentsBL.UpdateSubscriptionEndDateAsync(
-                            stripeSubscription.Id,
-                            PaymentStatus.Paid,
-                            stripeSubscription.CurrentPeriodEnd);
-                        }
-						// When the subscription is canceled on Stripe, we update the canceled status in the database.
-						else if (status.Value == StripeSubscriptionStatus.Canceled)
-                        {
-                            await StripePaymentsBL.UpdateSubscriptionEndDateAsync(
-                            stripeSubscription.Id,
-                            PaymentStatus.Canceled,
-                            stripeSubscription.CurrentPeriodEnd);
-                        }
-						break;
+                        await HandleSubscriptionUpdated(stripeEvent);
+                        break;
 					}
-					case Events.ChargeFailed:
+                    case Events.CustomerSubscriptionDeleted:
+					{
+                        await HandleSubscriptionDeleted(stripeEvent);
+                        break;
+					}
+                    case Events.ChargeFailed:
 					{
 						break;
 					}
@@ -165,5 +131,71 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				return Request.CreateResponse(HttpStatusCode.BadRequest, "bad request");
 			}
 		}
+
+        private async Task HandleSubscriptionUpdated(Event stripeEvent)
+        {
+            var subscription = GetSubscription(stripeEvent);
+			if (subscription == null)
+			{
+				return;
+			}
+
+            var status = GetSubscriptionStatus(subscription);
+			if (!status.HasValue)
+			{
+				return;
+			}
+
+            switch (status.Value)
+            {               
+                case StripeSubscriptionStatus.Unpaid:
+				{ 
+                    await StripePaymentsBL.HandleStripeSubscriptionCanceled(subscription);
+					break;
+				}
+
+                case StripeSubscriptionStatus.Active:
+				{ 
+                    await StripePaymentsBL.UpdateSubscriptionEndDateAsync(
+                        subscription.Id,
+                        PaymentStatus.Paid,
+                        subscription.CurrentPeriodEnd);
+						break;
+				}
+            }
+        }
+
+        private async Task HandleSubscriptionDeleted(Event stripeEvent)
+        {
+            var subscription = GetSubscription(stripeEvent);
+			if (subscription == null)
+			{
+				return;
+			}
+
+            var status = GetSubscriptionStatus(subscription);
+			if (!status.HasValue)
+			{
+				return;
+			}
+            
+            if (status.Value == StripeSubscriptionStatus.Canceled)
+            {
+                await StripePaymentsBL.UpdateSubscriptionEndDateAsync(
+                    subscription.Id,
+                    PaymentStatus.Canceled,
+                    DateTime.Now);
+            }
+        }
+
+        private Subscription GetSubscription(Event stripeEvent)
+        {
+            return stripeEvent?.Data?.Object as Subscription;
+        }
+
+        private StripeSubscriptionStatus? GetSubscriptionStatus(Subscription subscription)
+        {
+            return StripeSubscriptionStatusExtensions.Parse(subscription.Status);
+        }
     }
 }
