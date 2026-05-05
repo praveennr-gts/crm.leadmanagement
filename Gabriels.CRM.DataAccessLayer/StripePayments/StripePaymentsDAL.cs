@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.DataAccessLayer.Base;
+﻿using Gabriels.CRM.Common.Constants;
+using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.StripePayments;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
@@ -88,7 +89,7 @@ namespace Gabriels.CRM.DataAccessLayer.StripePayments
 			return await ExecuteAsync("usp_CRM_CancelSubscription", new
 			{
 				SubscriptionId = subscriptionId,
-				PaymentStatus = "canceled",
+				PaymentStatus = PaymentStatus.Canceled,
 				SubscriptionEndDate = subscriptionEndDate,
 				IdListing = idListing,
                 IdAgent = idAgent
@@ -100,7 +101,7 @@ namespace Gabriels.CRM.DataAccessLayer.StripePayments
 			return await ExecuteAsync("usp_CRM_CancelSubscription", new
 			{
 				SubscriptionId = subscriptionId,
-				PaymentStatus = "uncollectible",
+				PaymentStatus = PaymentStatus.Uncollectible,
 				SubscriptionEndDate = subscriptionEndDate
 			});
 		}
