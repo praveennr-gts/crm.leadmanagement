@@ -1105,7 +1105,7 @@ BEGIN
 				END
 			END
 
-			IF @IdWebsite = 876
+			IF (@IdWebsite = 876 AND ISNULL(@Tag, '') = '')
 			BEGIN
 				DECLARE @TurtleBackURL VARCHAR(MAX)
 					,@TurtleIdTag INT = NULL
@@ -1190,6 +1190,57 @@ BEGIN
 				END
 			END
 
+			IF(@IdWebsite = 876 AND ISNULL(@Tag,'') <> '')
+			BEGIN
+				DECLARE @TurtleTag TABLE (
+					Id INT Identity(1, 1)
+					,TagName NVARCHAR(100)
+					)
+				DECLARE @TurtleTag_Count INT
+					,@TurtleTag_Name NVARCHAR(100)
+
+				INSERT INTO @TurtleTag (TagName)
+				SELECT a.Value
+				FROM dbo.Split(@Tag, ',') a
+
+				SET @TurtleTag_Count = (
+						SELECT COUNT(*)
+						FROM @TurtleTag
+						)
+
+				IF (@TurtleTag_Count > 1)
+				BEGIN
+					SET @ContactIdAgent = '876-aux-003'
+				END
+				ELSE
+				BEGIN
+					SET @TurtleTag_Name = (
+							SELECT TagName
+							FROM @TurtleTag
+							)
+
+					IF (@TurtleTag_Name LIKE '%Real Estate%')
+					BEGIN
+						SET @ContactIdAgent = '876-aux-003'
+					END
+
+					IF (@TurtleTag_Name LIKE '%Restaurant%')
+					BEGIN
+						SET @ContactIdAgent = '876-aux-001'
+					END
+
+					IF (@TurtleTag_Name LIKE '%Events%')
+					BEGIN
+						SET @ContactIdAgent = '876-aux-001'
+					END
+
+					IF (@TurtleTag_Name LIKE '%Golf%')
+					BEGIN
+						SET @ContactIdAgent = '876-aux-004'
+					END
+				END
+			END
+
 			IF @IdAccountGroup = 876 AND @IdLeadType = 10
 			BEGIN
 				SET @ContactIdAgent = '876-aux-003'
@@ -1219,8 +1270,8 @@ BEGIN
 				DECLARE @AddrStateAbbr_JLH NVARCHAR(100)
 
 				SELECT @AddrStateAbbr_JLH = AddrStateAbbr
-				FROM CRM_AffinityData.crm.IndBrokers_Endeca_Listings a
-				INNER JOIN CRM_AffinityData.crm.IndBrokers_Endeca_ListingsByIdWebsite b
+				FROM CRM_AffinityData.crm.IndBrokers_Endeca_Listings a WITH(NOLOCK)
+				INNER JOIN CRM_AffinityData.crm.IndBrokers_Endeca_ListingsByIdWebsite b WITH(NOLOCK)
 				ON b.IdListing=a.IdListing
 				WHERE a.IdListing=@IdRecord
 
