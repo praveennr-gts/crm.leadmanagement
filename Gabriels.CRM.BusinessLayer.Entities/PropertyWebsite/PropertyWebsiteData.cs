@@ -19,5 +19,6 @@
         public int? SubscriptionPlanType { get; set; }
         public string SubscriptionId { get; set; }
 		public string PrimaryColor { get; set; }
-	}
+        public int? RenewalStatus { get; set; }
+    }
 }

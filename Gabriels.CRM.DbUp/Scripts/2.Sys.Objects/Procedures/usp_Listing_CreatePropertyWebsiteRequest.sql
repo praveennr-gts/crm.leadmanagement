@@ -27,6 +27,7 @@ BEGIN
 		,@Cur_IdListing VARCHAR(50)
 		,@IdRequest INT
 		,@GGSIRSubscriptionId VARCHAR(200) = NULL
+		,@DateExpired DATETIME = NULL
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = IdAccount
@@ -234,6 +235,10 @@ BEGIN
 
 			IF @RequestType = 4
 			BEGIN
+				SELECT @DateExpired = DateExpired
+				FROM Listing_PropertyWebsite WITH (NOLOCK)
+				WHERE IdPropertyWebsite = @IdPropertyWebsite
+
 				INSERT INTO CustomDomain_Renewal_Request (
 					IdPropertyWebsite
 					,IdWebsite
@@ -242,36 +247,20 @@ BEGIN
 					,DomainName
 					,DateCreated
 					,ProcessStatus
+					,DateExpired
 					)
 				SELECT @IdPropertyWebsite
 					,@UserClientIdWebsite
 					,@IdAppUser
 					,@IdListing
-					,@DomainName
+					,CASE 
+						WHEN ISNULL(@DomainName, '') = ''
+							THEN @ExistingDomain
+						ELSE @DomainName
+						END
 					,GETDATE()
 					,0
-
-				IF EXISTS (
-						SELECT TOP 1 1
-						FROM Configuration_PropertyWebsite
-						WHERE IdWebsite = @IdWebsite
-						)
-					SET @MonthExpiration = (
-							SELECT MonthsToExpiration
-							FROM Configuration_PropertyWebsite
-							WHERE IdWebsite = @IdWebsite
-							)
-				ELSE
-					SET @MonthExpiration = (
-							SELECT MonthsToExpiration
-							FROM Configuration_PropertyWebsite
-							WHERE IdWebsite = 0
-							)
-
-				UPDATE Listing_PropertyWebsite
-				SET DateExpired = DATEADD(MONTH, @MonthExpiration, DateExpired)
-					,RenewedDate = GETDATE()
-				WHERE IdPropertyWebsite = @IdPropertyWebsite
+					,@DateExpired
 			END
 			ELSE
 			BEGIN
@@ -334,11 +323,7 @@ BEGIN
 						WHERE IdWebsite = @IdWebsite
 						)
 					UPDATE PropertyWebsite_LastClientRequest_Log
-					SET DateCreated = (
-							SELECT DateCreated
-							FROM PropertyWebsiteRequest
-							WHERE IdRequest = @IdRequest
-							)
+					SET DateCreated = GETDATE()
 						,ReturnCount = 0
 					WHERE IdWebsite = @IdWebsite
 				ELSE
@@ -348,11 +333,7 @@ BEGIN
 						,ReturnCount
 						)
 					SELECT @IdWebsite
-						,(
-							SELECT DateCreated
-							FROM PropertyWebsiteRequest
-							WHERE IdRequest = @IdRequest
-							)
+						,GETDATE()
 						,0
 
 				IF @RequestType = 3
