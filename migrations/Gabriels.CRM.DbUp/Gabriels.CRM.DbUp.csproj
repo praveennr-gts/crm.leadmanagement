@@ -12,6 +12,11 @@
     <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.*" />
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.*" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.*" />
+    <!-- Override vulnerable transitive deps pulled via dbup-sqlserver → Microsoft.Data.SqlClient -->
+    <PackageReference Include="Azure.Identity" Version="1.13.*" />
+    <PackageReference Include="Microsoft.Identity.Client" Version="4.67.*" />
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.*" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.*" />
   </ItemGroup>
 
   <!-- Embed all SQL scripts as resources -->

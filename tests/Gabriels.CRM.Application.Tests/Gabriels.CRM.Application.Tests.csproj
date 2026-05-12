@@ -5,6 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
+    <!-- NS1001/NS1000/NS1004: HybridCache.GetOrCreateAsync IS virtual but analyzer reports false positive -->
+    <NoWarn>$(NoWarn);NS1001;NS1000;NS1004</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

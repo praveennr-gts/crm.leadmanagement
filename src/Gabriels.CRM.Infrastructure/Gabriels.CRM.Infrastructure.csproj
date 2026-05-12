@@ -38,8 +38,8 @@
     <!-- AuthorizeNet 2.0.5 targets .NET Framework but is usable via netstandard reflection -->
     <PackageReference Include="AuthorizeNet" Version="2.*" />
 
-    <!-- Image processing -->
-    <PackageReference Include="Magick.NET-Q16-x64" Version="14.*" />
+    <!-- Image processing — AnyCPU avoids MSB3270 arch mismatch on MSIL projects -->
+    <PackageReference Include="Magick.NET-Q16-AnyCPU" Version="14.*" />
 
     <!-- Utilities -->
     <PackageReference Include="CsvHelper" Version="33.*" />
