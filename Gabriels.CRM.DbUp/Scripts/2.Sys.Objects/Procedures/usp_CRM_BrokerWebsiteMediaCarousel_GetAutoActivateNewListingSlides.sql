@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_BrokerWebsiteMediaCarousel_GetAutoActivateNewListingSlides] @IdAppUser INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_BrokerWebsiteMediaCarousel_GetAutoActivateNewListingSlides] @IdAppUser INT
 AS
 BEGIN
 	DECLARE @IdWebsite INT
@@ -19,9 +16,10 @@ BEGIN
 	WHERE b.IdAppUser = @IdAppUser
 
 	SELECT AutoActivate
-	FROM BrokerWebsiteMediaCarousel_Settings
+	FROM BrokerWebsiteMediaCarousel_DisplayOption
 	WHERE IdWebsite = @IdWebsite
 END
+
 GO
 
 GRANT EXEC

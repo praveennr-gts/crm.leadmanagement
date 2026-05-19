@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_BrokerWebsiteMediaCarousel_SetDisplayOption] @IdAppUser INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_BrokerWebsiteMediaCarousel_SetDisplayOption] @IdAppUser INT
 	,@ActiveMedia NVARCHAR(50) = NULL
 	,@Listing NVARCHAR(50) = NULL
 	,@Neighborhood NVARCHAR(50) = NULL
@@ -38,6 +35,7 @@ BEGIN
 			,[Custom] = ISNULL(@Custom, '')
 			,AutoUpdateListings = @AutoUpdateListings
 			,UseMediaInRandomOrder = @UseMediaInRandomOrder
+			,AutoActivate - @AutoActivate
 		WHERE IdWebsite = @IdWebsite
 
 		INSERT INTO Log_BrokerWebsiteChanges (
@@ -59,6 +57,7 @@ BEGIN
 			,[Custom]
 			,AutoUpdateListings
 			,UseMediaInRandomOrder
+			,AutoActivate
 			)
 		SELECT @IdWebsite
 			,ISNULL(@ActiveMedia, '')
@@ -67,6 +66,7 @@ BEGIN
 			,ISNULL(@Custom, '')
 			,@AutoUpdateListings
 			,@UseMediaInRandomOrder
+			,@AutoActivate
 
 		INSERT INTO Log_BrokerWebsiteChanges (
 			IdWebsite
@@ -77,27 +77,8 @@ BEGIN
 			,GETDATE()
 			,0
 	END
-
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM BrokerWebsiteMediaCarousel_Settings
-			WHERE IdWebsite = @IdWebsite
-			)
-	BEGIN
-		UPDATE BrokerWebsiteMediaCarousel_Settings
-		SET AutoActivate = @AutoActivate
-		WHERE IdWebsite = @IdWebsite
-	END
-	ELSE
-	BEGIN
-		INSERT INTO BrokerWebsiteMediaCarousel_Settings (
-			IdWebsite
-			,AutoActivate
-			)
-		SELECT @IdWebsite
-			,@AutoActivate
-	END
 END
+
 GO
 
 GRANT EXEC
