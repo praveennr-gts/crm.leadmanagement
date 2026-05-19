@@ -10,6 +10,7 @@ using Gabriels.CRM.BusinessLayer.Listings.Getters;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Entities.Configuration;
+using Gabriels.CRM.Common.Entities.Enums;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
@@ -20,8 +21,6 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
-	using Gabriels.CRM.Common.Entities.Enums;
-
 	public class ListingsBL : BaseBL, IListingsBL
 	{
 		private readonly IListingsDAL _listingsDAL;
@@ -393,19 +392,23 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		}
 
 		public async Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(
-			Dictionary<string, object> filters, 
+			Dictionary<string, object> filters,
 			ListingFilterType filterType = ListingFilterType.All,
-			ElasticSearchType elasticSearchType = ElasticSearchType.Listings, 
+			ElasticSearchType elasticSearchType = ElasticSearchType.Listings,
 			string[] fields = null,
-			bool excludeFields = false)
+			bool excludeFields = false,
+			ListingsQueryContext queryContext = null)
 		{
-			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var accountHierarchyList = new List<string> {currentUser.WebsiteAccountHierarchy};
-			var listingsQueryAccountFilterType = currentUser.ListingsQueryAccountFilterType;
+
+			// If caller didn't supply context, build it from the ambient logged-in user.
+			// This preserves the existing behavior for every current caller.
+			queryContext = queryContext ?? ListingsQueryContextBuilder.FromApplicationUser(_applicationUserProvider.GetApplicationUser());
+
+			var accountHierarchyList = new List<string> { queryContext.WebsiteAccountHierarchy };
+			var listingsQueryAccountFilterType = queryContext.ListingsQueryAccountFilterType;
 			var channel = filters.TryGetValue("channel", out var filterChannel) ? filterChannel.ToString() : MetaTypeValue.Sales;
 
-			if (filters.ContainsKey("datasourcetype") && filters["datasourcetype"] != null &&
-			    filters["datasourcetype"].ToString().ToLower() == "my listings")
+			if (filters.ContainsKey("datasourcetype") && filters["datasourcetype"] != null && filters["datasourcetype"].ToString().ToLower() == "my listings")
 			{
 				filterType = ListingFilterType.AgentListings;
 				filters["datasourcetype"] = null;
@@ -413,33 +416,28 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			var showCompanyListingsOnly = filterType == ListingFilterType.CompanyListings;
 
-			var idAgents = filters.ContainsKey("agent") && filters["agent"] != null
-				? filters["agent"].ToString()
-				: null;
+			var idAgents = filters.ContainsKey("agent") && filters["agent"] != null ? filters["agent"].ToString() : null;
 
 			if (filterType == ListingFilterType.AgentListings || filterType == ListingFilterType.AgentSoldListings)
 			{
-				accountHierarchyList = currentUser.CurrentContext.ContextAccounts.Select(
-					contextAccount => contextAccount.AccountHierarchy).ToList();
-				showCompanyListingsOnly = !currentUser.IsAgent;
+				accountHierarchyList = queryContext.ContextAccountHierarchies.ToList();
+				showCompanyListingsOnly = !queryContext.IsAgent;
 				if (_configurationBL.IsConfigurationFeatureEnabled("enableOnlyBrokerListings"))
 				{
 					filters.Remove("onlybrokerlistings");
 					filters.Add("onlybrokerlistings", true);
 				}
 
-				listingsQueryAccountFilterType = currentUser.PrivateListingsQueryAccountFilterType;
-				if (currentUser.IsAgent && string.IsNullOrEmpty(idAgents))
+				listingsQueryAccountFilterType = queryContext.PrivateListingsQueryAccountFilterType;
+				if (queryContext.IsAgent && string.IsNullOrEmpty(idAgents))
 				{
-					idAgents = filters.ContainsKey("idagentsfromteam") &&
-					           !string.IsNullOrEmpty(filters["idagentsfromteam"].ToString())
+					idAgents = filters.ContainsKey("idagentsfromteam") && !string.IsNullOrEmpty(filters["idagentsfromteam"].ToString())
 						? filters["idagentsfromteam"].ToString()
-						: $"{currentUser.Website.ClientIdWebsite}-a-{currentUser.CurrentContext.IdAgent}";
+						: $"{queryContext.ClientIdWebsite}-a-{queryContext.IdAgent}";
 				}
 			}
 
-			if (filters.ContainsKey("channel") && filters["channel"] != null &&
-			    !string.IsNullOrEmpty(filters["channel"].ToString()))
+			if (filters.ContainsKey("channel") && filters["channel"] != null && !string.IsNullOrEmpty(filters["channel"].ToString()))
 			{
 				if (filters["channel"].ToString().Equals("all", StringComparison.OrdinalIgnoreCase))
 				{
@@ -457,15 +455,14 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				{
 					filters.Add("channel", MetaTypeValue.Sold + "," + MetaTypeValue.Rented);
 					channel = MetaTypeValue.Sold + "," + MetaTypeValue.Rented;
-                }
+				}
 				else
 				{
-					filters.Add("channel", $"{MetaTypeValue.Sales}," + 
-						((new[] { 10, 170 }.Contains(currentUser.CurrentContext.IdAccountGroup) &&
-						elasticSearchType == ElasticSearchType.Listings)
-						? MetaTypeValue.VacationRentals
-						: $"{MetaTypeValue.Rentals},{MetaTypeValue.VacationRentals}"));
-                }
+					filters.Add("channel", $"{MetaTypeValue.Sales}," +
+					                       (new[] { 10, 170 }.Contains(queryContext.IdAccountGroup) && elasticSearchType == ElasticSearchType.Listings
+						                       ? MetaTypeValue.VacationRentals
+						                       : $"{MetaTypeValue.Rentals},{MetaTypeValue.VacationRentals}"));
+				}
 			}
 
 			if (filterType == ListingFilterType.MlsListings)
@@ -474,10 +471,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				filters.Add("onlymlslistings", true);
 			}
 
-			if (filterType == ListingFilterType.CompanyListings &&
-			    _configurationBL.IsConfigurationFeatureEnabled("enableRegionalClientsForCompanyListings"))
+			if (filterType == ListingFilterType.CompanyListings && _configurationBL.IsConfigurationFeatureEnabled("enableRegionalClientsForCompanyListings"))
 			{
-				accountHierarchyList = new List<string> {currentUser.Website.CorpWebsiteAccountHierarchy};
+				accountHierarchyList = new List<string> { queryContext.CorpWebsiteAccountHierarchy };
 				listingsQueryAccountFilterType = ListingsQueryType.UseAccountHierarchyAndIdClient;
 			}
 
@@ -498,7 +494,6 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			{
 				maxRecords = Convert.ToInt32(filterMaxRecords);
 			}
-
 			if (filters.TryGetValue("to", out var filterTo))
 			{
 				var count = Convert.ToInt32(filterTo);
@@ -549,14 +544,13 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			{
 				var idListings = listingESArr.Select(i => new StringValue { Value = i.IdListing });
 				var idListingsInfo = Mapper.Map<IEnumerable<StringValueInfo>>(idListings);
-				var ad = (await _listingsDAL.GetGetListingAdditionalDataAsync(
-					currentUser.CurrentContext.IdAppUserContext, channel, idListingsInfo)).ToList();
+				var ad = (await _listingsDAL.GetGetListingAdditionalDataAsync(queryContext.IdAppUserContext, channel, idListingsInfo)).ToList();
 
 				if (ad?.Count > 0)
 				{
 					foreach (var i in listingESArr)
 					{
-						i.SeoURL = currentUser.Website.WebsiteUrl + "/id/" + i.IdListing;
+						i.SeoURL = queryContext.WebsiteUrl + "/id/" + i.IdListing;
 						var l = ad.FirstOrDefault(a => a.IdListing == i.IdListing);
 						if (l == null)
 						{
@@ -566,7 +560,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 						i.SellerIdContact = l.SellerIdContact;
 						i.SellerName = l.SellerName;
 						i.IsPropertyWebsiteAvailable = l.IsPropertyWebsiteAvailable;
-                    }
+					}
 				}
 			}
 
@@ -715,6 +709,27 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			var result = exclusiveListings.ToList();
 
+			return result.Any() ? result : (IEnumerable<ListingES>)new List<ListingES>();
+		}
+
+		/// <summary>
+		/// Returns the exclusive listings feed for the supplied query context.
+		/// Use this overload when calling outside of an authenticated request
+		/// (e.g., Windows services, batch jobs, integration tests).
+		/// </summary>
+		/// <param name="queryContext">The query context describing whose feed to fetch.</param>
+		/// <returns>The exclusive listings.</returns>
+		public async Task<IEnumerable<ListingES>> GetExclusiveListingsFeedAsync(ListingsQueryContext queryContext)
+		{
+			var (exclusiveListings, _) = await GetFilteredListingsAsync(
+				new Dictionary<string, object>
+				{
+					{ "maxrecords", 1000 }
+				},
+			ListingFilterType.AgentListings,
+				queryContext: queryContext);
+
+			var result = exclusiveListings.ToList();
 			return result.Any() ? result : (IEnumerable<ListingES>)new List<ListingES>();
 		}
 	}

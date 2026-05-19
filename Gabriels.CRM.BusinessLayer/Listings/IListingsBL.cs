@@ -63,7 +63,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(Dictionary<string, object> filters,
 			ListingFilterType filterType = ListingFilterType.All,
 			ElasticSearchType elasticSearchType = ElasticSearchType.Listings, 
-			string[] fields = null, bool excludeFields = false);
+			string[] fields = null, bool excludeFields = false, ListingsQueryContext context = null);
 
 		Task<Tuple<IEnumerable<ListingES>, int>> GetESRecordsByIdsAsync(string accountHierarchy, string[] ids,
 			string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
@@ -95,5 +95,13 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
 
 		Task<IEnumerable<ListingES>> GetExclusiveListingsFeedAsync();
+
+		/// <summary>
+		/// Returns the exclusive listings feed for the supplied query context.
+		/// Use this overload when calling outside of an authenticated request
+		/// (e.g., Windows services, batch jobs, integration tests).
+		/// </summary>
+		/// <param name="queryContext">The query context describing whose feed to fetch.</param>
+		Task<IEnumerable<ListingES>> GetExclusiveListingsFeedAsync(ListingsQueryContext queryContext);
 	}
 }
