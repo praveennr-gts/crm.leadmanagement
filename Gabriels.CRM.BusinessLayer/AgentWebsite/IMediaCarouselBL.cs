@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
+using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -48,5 +49,16 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		Task<bool> CheckNewFeedListings(int idAppUser);
 
 		Task<bool> CheckNewFeedListingsThrottled(int idAppUser);
+
+		/// <summary>
+		/// Reconciles a single user's listing slides against the current ES feed.
+		/// Deletes stale active slides; adds new ones when AutoActivate is enabled.
+		/// </summary>
+		/// <param name="idAppUser">The user whose slides are being reconciled.</param>
+		/// <param name="isAgent">True for agent users, false for brokers.</param>
+		/// <param name="autoActivateEnabled">Whether the user is opted-in to auto-activate.</param>
+		/// <param name="context">The listings query context built from the SP row.</param>
+		/// <returns>A <see cref="UserSyncOutcome"/> describing what was changed.</returns>
+		Task<UserSyncOutcome> SyncListingSlidesAsync(int idAppUser, bool isAgent, bool autoActivateEnabled, ListingsQueryContext context);
 	}
 }
