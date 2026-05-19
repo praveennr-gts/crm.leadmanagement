@@ -4,6 +4,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
@@ -321,6 +322,129 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 			// 5. Execute actual logic
 			return await CheckNewFeedListings(idAppUser);
+		}
+
+		/// <summary>
+		/// Reconciles a single user's listing slides against the current ES feed.
+		/// Always deletes stale active listing slides (slides whose IdListing is no
+		/// longer in the feed). Adds new listing slides only when AutoActivate is
+		/// enabled for that user. Updates the FeedListingIds snapshot whenever
+		/// anything changes. Returns a <see cref="UserSyncOutcome"/> describing
+		/// exactly what was changed.
+		/// </summary>
+		/// <remarks>
+		/// Designed for batch / scheduled use (e.g., the Media Carousel sync service).
+		/// Takes a <see cref="ListingsQueryContext"/> so it can run without an
+		/// authenticated logged-in user. Takes <paramref name="autoActivateEnabled"/>
+		/// as an input to avoid an extra DB roundtrip — the scheduler already knows
+		/// the value from sp_GetActiveAgentsAndBrokers.
+		/// </remarks>
+		/// <param name="idAppUser">The user whose slides are being reconciled.</param>
+		/// <param name="isAgent">True for agent users, false for brokers.</param>
+		/// <param name="autoActivateEnabled">Whether the user is opted-in to auto-activate.</param>
+		/// <param name="context">The listings query context built from the SP row.</param>
+		/// <returns>A <see cref="UserSyncOutcome"/> with the IDs of slides actually added and deleted.</returns>
+		public async Task<UserSyncOutcome> SyncListingSlidesAsync(int idAppUser, bool isAgent, bool autoActivateEnabled,
+			ListingsQueryContext context)
+		{
+			var outcome = new UserSyncOutcome
+			{
+				IdAppUser = idAppUser,
+				IsAgent = isAgent,
+				AutoActivateEnabled = autoActivateEnabled
+			};
+
+			// 1. Fetch the current ES feed for this user
+			var myExclusiveListings = (await _listingsBL.GetExclusiveListingsFeedAsync(context)).ToList();
+
+			// build feed-side IdListing set (case-insensitive, IdListing is a string)
+			var feedIdListings = myExclusiveListings.Select(l => l.IdListing)
+				.Where(id => !string.IsNullOrWhiteSpace(id))
+				.ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+			// 2. Load currently-active DB listing slides for this user
+			var dbListingSlideInfos = await _mediaCarouselDAL.GetSlidesAsync(
+				idAppUser, SlideType.listing.ToString(), isAgent);
+			var dbListingSlides = (Mapper.Map<IEnumerable<Slide>>(dbListingSlideInfos)
+			                       ?? new List<Slide>())
+				.Where(s => string.Equals(s.Active?.Trim(), "y", StringComparison.OrdinalIgnoreCase))
+				.ToList();
+
+			// 3. DELETE PASS — always runs, regardless of AutoActivate
+			//    Stale = DB-active slide whose IdListing is no longer in the feed.
+			var staleSlides = dbListingSlides
+				.Where(s => !feedIdListings.Contains(s.IdListing ?? string.Empty))
+				.ToList();
+
+			foreach (var stale in staleSlides)
+			{
+				// TODO: replace with bulk delete SP (multiple IDs at once)
+				var rows = await _mediaCarouselDAL.DeleteSlideAsync(idAppUser, stale.IdSlide, isAgent);
+				if (rows > 0)
+				{
+					outcome.DeletedSlideIds.Add(stale.IdSlide);
+				}
+			}
+
+			// 4. ADD PASS — only for users opted-in to AutoActivate
+			if (autoActivateEnabled)
+			{
+				var dbIdListings = dbListingSlides
+					.Select(s => s.IdListing)
+					.Where(id => !string.IsNullOrWhiteSpace(id))
+					.ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+				var newListings = myExclusiveListings
+					.Where(l => !string.IsNullOrWhiteSpace(l.IdListing) && !dbIdListings.Contains(l.IdListing))
+					.ToList();
+
+				if (newListings.Any())
+				{
+					var newListingSlides = Mapper.Map<List<Slide>>(newListings);
+					foreach (var slide in newListingSlides)
+					{
+						slide.IdSlide = 0;
+						slide.Type = SlideType.listing.ToString();
+						slide.Active = "N";
+					}
+
+					// Save new slides
+					await SaveSlidesAsync(idAppUser, newListingSlides, isAgent);
+
+					// Fetch back to learn assigned IdSlide values, then activate the new ones
+					var refreshedDbSlides = (await GetDbSlidesAsync(idAppUser, SlideType.listing.ToString(), isAgent)).ToList();
+
+					var newIdListingsSet = newListings.Select(l => l.IdListing).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+					foreach (var dbSlide in refreshedDbSlides
+						         .Where(s => s.IdSlide > 0
+						                     && !string.IsNullOrWhiteSpace(s.IdListing)
+						                     && newIdListingsSet.Contains(s.IdListing)))
+					{
+						// TODO: replace with bulk activation SP (multiple IDs at once)
+						var rows = await _mediaCarouselDAL.SlidesActivationByIdAsync(idAppUser, true, dbSlide.IdSlide, isAgent);
+						if (rows > 0)
+						{
+							outcome.AddedSlideIds.Add(dbSlide.IdSlide);
+						}
+					}
+				}
+			}
+
+			// 5. Update FeedListingIds snapshot if anything changed
+			//    TODO: GetFeedListingIdsAsync/SetFeedListingIdsAsync only exist on the BROKER side today.
+			//    Agents will need analogous SPs when the agent UI part ships.
+			//    For now we only update the snapshot for brokers.
+			if (!isAgent && outcome.WasModified)
+			{
+				var feedIdsCsv = string.Join(",", myExclusiveListings
+					.Select(l => l.IdListing)
+					.Where(id => !string.IsNullOrWhiteSpace(id))
+					.Distinct(StringComparer.OrdinalIgnoreCase));
+				await _mediaCarouselDAL.SetFeedListingIdsAsync(idAppUser, feedIdsCsv);
+			}
+
+			return outcome;
 		}
 
 		/// <summary>
