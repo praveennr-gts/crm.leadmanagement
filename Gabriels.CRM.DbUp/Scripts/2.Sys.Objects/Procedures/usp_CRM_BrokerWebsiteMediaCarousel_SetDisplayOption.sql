@@ -35,7 +35,7 @@ BEGIN
 			,[Custom] = ISNULL(@Custom, '')
 			,AutoUpdateListings = @AutoUpdateListings
 			,UseMediaInRandomOrder = @UseMediaInRandomOrder
-			,AutoActivate - @AutoActivate
+			,AutoActivate = @AutoActivate
 		WHERE IdWebsite = @IdWebsite
 
 		INSERT INTO Log_BrokerWebsiteChanges (

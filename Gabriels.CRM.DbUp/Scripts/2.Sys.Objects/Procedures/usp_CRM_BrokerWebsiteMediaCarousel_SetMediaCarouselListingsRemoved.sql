@@ -38,6 +38,8 @@ BEGIN
 			,@MediaCarouselListingsRemoved
 	END
 
+	END
+
 
 GRANT EXEC
 	ON [dbo].usp_CRM_BrokerWebsiteMediaCarousel_SetMediaCarouselListingsRemoved
