@@ -45,7 +45,7 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 
 		Task<bool> GetBrokerageSettingsPageStatusAsync();
 
-		Task<bool> SaveAddressAsync(string address, string city, string state, string zipcode);
+		Task<bool> SaveAddressAsync(string address, string city, string state, string zipcode, string brandingLogo);
 
 		Task<string> GetTempAuthTokenForAgentLogin(string idAgent, string fName, string lName, string email);
 	}
