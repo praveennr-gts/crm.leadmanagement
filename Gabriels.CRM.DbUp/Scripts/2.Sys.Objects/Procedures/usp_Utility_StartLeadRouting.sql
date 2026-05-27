@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_StartLeadRouting] @IdLead INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_Utility_StartLeadRouting] @IdLead INT
 	,@Title VARCHAR(4000) = NULL
 	,@ListingPrice MONEY = NULL
 AS
@@ -222,7 +225,16 @@ BEGIN
 	IF @ListingPrice < 2000000 AND @AddrStateAbbr='AB'
 	SELECT @IdAgentTeamList=AdditionalRoutingAgentList10
 	FROM Configuration_LeadRouting WHERE IdAccountGroup=585
+	ELSE
+	IF @ListingPrice < 2000000 AND @AddrStateAbbr='LI'
+	SELECT @IdAgentTeamList=AdditionalRoutingAgentList11
+	FROM Configuration_LeadRouting WHERE IdAccountGroup=585
 	
+	SET @RoutingActive = CASE 
+				WHEN ISNULL(@IdAgentTeamList, '') = ''
+					THEN 'N'
+				ELSE 'Y'
+				END
 	
 
 	/*
@@ -318,6 +330,19 @@ BEGIN
 	IF @IdAccountGroup = 879
 		--AND @PrimaryAccount = 881
 	BEGIN
+		--DECLARE  @IdListing_JLH VARCHAR(300)
+
+		--SELECT @IdListing_JLH = b.IdRecord
+		--		FROM dbo.Lead a WITH(NOLOCK) -------------To get the existing lead inquired listing title
+		--		INNER JOIN (
+		--			SELECT TOP 1 idlead
+		--				,idrecord
+		--			FROM dbo.LeadRecordAssociation WITH(NOLOCK)
+		--			WHERE idlead = @IdLead
+		--			ORDER BY DateCreated
+		--			) b -- Remove Import Placeholder Record
+		--			ON a.IdLead = b.idlead
+		--		WHERE a.IdLead = @IdLead
 
 		IF @ListingPrice <= 4999999
 		SELECT @IdAgentTeamList=AdditionalRoutingAgentList
