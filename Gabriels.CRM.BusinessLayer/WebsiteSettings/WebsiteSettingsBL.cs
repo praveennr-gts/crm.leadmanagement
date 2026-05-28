@@ -32,7 +32,7 @@ namespace Gabriels.CRM.BusinessLayer.WebsiteSettings
 			_applicationUserProvider = applicationUserProvider;
 		}
 
-		public async Task<SiteSettings> GetWebsiteSettingsAsync()
+		public async Task<SiteSettings> GetWebsiteSettingsAsync(bool clearCache = false)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
@@ -60,7 +60,7 @@ namespace Gabriels.CRM.BusinessLayer.WebsiteSettings
 				}
 			}
 
-			if (WebsiteSettings.ContainsKey(currentIdWebsite))
+			if (!clearCache && WebsiteSettings.ContainsKey(currentIdWebsite))
 			{
 				WebsiteSettings.TryGetValue(currentIdWebsite, out var siteSettings);
 				return siteSettings;
@@ -86,9 +86,9 @@ namespace Gabriels.CRM.BusinessLayer.WebsiteSettings
 			}
 
 			var currentSiteSettings = Mapper.Map<SiteSettings>(siteSettingsInfo);
-			WebsiteSettings.TryAdd(currentIdWebsite, currentSiteSettings);
+            WebsiteSettings.AddOrUpdate(currentIdWebsite, currentSiteSettings, (key, existing) => currentSiteSettings);
 
-			return currentSiteSettings;
+            return currentSiteSettings;
 
 		}
 

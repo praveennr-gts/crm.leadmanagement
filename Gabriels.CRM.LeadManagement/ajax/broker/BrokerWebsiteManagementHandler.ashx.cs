@@ -452,11 +452,19 @@ namespace Gabriels.CRM.LeadManagement.ajax.broker
 					var city = ActionParameters.GetString("city");
 					var state = ActionParameters.GetString("state");
 					var zipcode = ActionParameters.GetString("zipcode");
+					var brandingLogo = ActionParameters.GetString("brandingLogo");
+
+					var status = await BrokerBL.SaveAddressAsync(address, city, state, zipcode, brandingLogo);
+
+					if (status)
+					{
+						await WebsiteSettingsBL.GetWebsiteSettingsAsync(clearCache: true);
+					}
 
 					return new ProcessActionResult
 					{
-						Status = await BrokerBL.SaveAddressAsync(address, city, state, zipcode),
-						Data = null,
+						Status = status,
+                        Data = null,
 						// TODO: add custom message here, if Status = false
 						//Message = response
 						//	? string.Empty

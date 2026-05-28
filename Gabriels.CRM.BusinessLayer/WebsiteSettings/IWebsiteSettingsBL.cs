@@ -9,7 +9,7 @@ namespace Gabriels.CRM.BusinessLayer.WebsiteSettings
 	[Intercept(InterceptorService.Security)]
 	public interface IWebsiteSettingsBL
 	{
-		Task<SiteSettings> GetWebsiteSettingsAsync();
+		Task<SiteSettings> GetWebsiteSettingsAsync(bool clearCache = false);
 
 		Task<int> GetIdWebsiteByDomainAsync();
 
