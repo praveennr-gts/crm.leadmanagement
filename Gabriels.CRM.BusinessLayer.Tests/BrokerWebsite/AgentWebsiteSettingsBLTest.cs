@@ -69,6 +69,20 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
         }
 
         [Test]
+        public async Task Test_ActivateAsync_ReturnsFalse_WhenDALReturnsZero()
+        {
+            //Arrange
+            agentWebsiteSettingsDAL.Setup(dal => dal.ActivateAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
+                .Returns(Task.FromResult<int>(0));
+
+            //Act
+            var result = await agentWebsiteSettingsBL.ActivateAsync(It.IsAny<string>(), It.IsAny<bool>());
+
+            //Assert
+            Assert.IsFalse(result);
+        }
+
+        [Test]
         public async Task Test_DeActivateAsync()
         {
             //Arrange
@@ -80,6 +94,20 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
 
             //Assert
             Assert.IsTrue(result);
+        }
+
+        [Test]
+        public async Task Test_DeActivateAsync_ReturnsFalse_WhenDALReturnsZero()
+        {
+            //Arrange
+            agentWebsiteSettingsDAL.Setup(dal => dal.DeActivateAsync(It.IsAny<int>(), It.IsAny<string>()))
+                .Returns(Task.FromResult<int>(0));
+
+            //Act
+            var result = await agentWebsiteSettingsBL.DeActivateAsync(It.IsAny<string>());
+
+            //Assert
+            Assert.IsFalse(result);
         }
 
         [Test]
@@ -153,6 +181,20 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
         }
 
         [Test]
+        public async Task Test_SetActiveHomePageTemplateAsync_ReturnsFalse_WhenDALReturnsZero()
+        {
+            //Arrange
+            agentWebsiteSettingsDAL.Setup(dal => dal.SetActiveHomePageTemplateAsync(It.IsAny<int>(), It.IsAny<int>()))
+                .Returns(Task.FromResult<int>(0));
+
+            //Act
+            var result = await agentWebsiteSettingsBL.SetActiveHomePageTemplateAsync(It.IsAny<int>());
+
+            //Assert
+            Assert.IsFalse(result);
+        }
+
+        [Test]
         public async Task Test_RemoveHomePageTemplateAsync()
         {
             //Arrange
@@ -167,6 +209,20 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
         }
 
         [Test]
+        public async Task Test_RemoveHomePageTemplateAsync_ReturnsFalse_WhenDALReturnsZero()
+        {
+            //Arrange
+            agentWebsiteSettingsDAL.Setup(dal => dal.RemoveHomePageTemplateAsync(It.IsAny<int>(), It.IsAny<int>()))
+                .Returns(Task.FromResult<int>(0));
+
+            //Act
+            var result = await agentWebsiteSettingsBL.RemoveHomePageTemplateAsync(It.IsAny<int>());
+
+            //Assert
+            Assert.IsFalse(result);
+        }
+
+        [Test]
         public async Task Test_GetHomePageActiveTemplateAsync()
         {
             //Arrange
@@ -178,6 +234,34 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
 
             //Assert
             Assert.IsNotNull(result);
+        }
+
+        [Test]
+        public async Task Test_IsSaveButtonEnabledAsync_ReturnsTrue()
+        {
+            //Arrange
+            agentWebsiteSettingsDAL.Setup(dal => dal.IsSaveButtonEnabledAsync(It.IsAny<int>()))
+                .Returns(Task.FromResult(true));
+
+            //Act
+            var result = await agentWebsiteSettingsBL.IsSaveButtonEnabledAsync();
+
+            //Assert
+            Assert.IsTrue(result);
+        }
+
+        [Test]
+        public async Task Test_IsSaveButtonEnabledAsync_ReturnsFalse()
+        {
+            //Arrange
+            agentWebsiteSettingsDAL.Setup(dal => dal.IsSaveButtonEnabledAsync(It.IsAny<int>()))
+                .Returns(Task.FromResult(false));
+
+            //Act
+            var result = await agentWebsiteSettingsBL.IsSaveButtonEnabledAsync();
+
+            //Assert
+            Assert.IsFalse(result);
         }
     }
 }

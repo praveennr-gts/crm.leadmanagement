@@ -91,5 +91,11 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 			{
 				IdAppUser = idAppUser
 			});
+
+		public async Task<bool> IsSaveButtonEnabledAsync(int idAppUser)
+			=> await QueryFirstOrDefaultAsync<bool>("usp_CRM_AgentWebsite_DisplaySaveButtonForDefaultAgentWebsite", new
+			{
+				IdAppUser = idAppUser
+			});
 	}
 }
