@@ -26,5 +26,7 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 		Task<bool> RemoveHomePageTemplateAsync(int idTemplate);
 
 		Task<Template> GetHomePageActiveTemplateAsync();
+
+		Task<bool> IsSaveButtonEnabledAsync();
 	}
 }
