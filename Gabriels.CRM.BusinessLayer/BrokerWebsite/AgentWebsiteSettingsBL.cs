@@ -64,5 +64,8 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 			var result = await _agentWebsiteSettingsDAL.GetHomePageActiveTemplateAsync(_idAppUser);
 			return Mapper.Map<Template>(result);
 		}
+
+		public async Task<bool> IsSaveButtonEnabledAsync()
+			=> await _agentWebsiteSettingsDAL.IsSaveButtonEnabledAsync(_idAppUser);
 	}
 }

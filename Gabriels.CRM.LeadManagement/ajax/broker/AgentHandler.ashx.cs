@@ -21,6 +21,7 @@ namespace LeadManagement.ajax.broker
 		private const string SaveHomePageTemplate = "SaveHomePageTemplate";
 		private const string SetActiveHomePageTemplate = "SetActiveHomePageTemplate";
 		private const string GetHomePageActiveTemplate = "GetHomePageActiveTemplate";
+		private const string IsSaveButtonEnabled = "IsSaveButtonEnabled";
 
 		public IAgentWebsiteSettingsBL AgentWebsiteSettingsBL { get; set; }
 
@@ -145,6 +146,18 @@ namespace LeadManagement.ajax.broker
 					{
 						Status = true,
 						Data = await AgentWebsiteSettingsBL.GetHomePageActiveTemplateAsync(),
+					};
+				}
+
+				case IsSaveButtonEnabled:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							IsSaveButtonEnabled = await AgentWebsiteSettingsBL.IsSaveButtonEnabledAsync()
+						}
 					};
 				}
 

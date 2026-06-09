@@ -42,20 +42,20 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 			});
 
 		public async Task<IEnumerable<TemplateInfo>> GetHomePageTemplatesAsync(int idAppUser, int? idCategory)
-			=> await QueryAsync<TemplateInfo>("usp_CRM_BrokerWebsiteGetHomePageTemplates", new
+			=> await QueryAsync<TemplateInfo>("usp_CRM_AgentWebsiteGetHomePageTemplates", new
 			{
 				IdAppUser = idAppUser,
 				IdCategory = idCategory
 			});
 
 		public async Task<TemplateInfo> GetHomePageTemplateByIdAsync(int idTemplate)
-			=> await QueryFirstOrDefaultAsync<TemplateInfo>("usp_CRM_BrokerWebsiteGetHomePageTemplateById", new
+			=> await QueryFirstOrDefaultAsync<TemplateInfo>("usp_CRM_AgentWebsiteGetHomePageTemplateById", new
 			{
 				TemplateId = idTemplate
 			});
 
 		public async Task<int> SaveHomePageTemplateAsync(int idAppUser, TemplateInfo template)
-			=> await QueryFirstOrDefaultAsync<int>("usp_CRM_BrokerWebsiteSaveHomePageTemplate", new
+			=> await QueryFirstOrDefaultAsync<int>("usp_CRM_AgentWebsiteSaveHomePageTemplate", new
 			{
 				IdAppUser = idAppUser,
 				template.TemplateId,
@@ -73,14 +73,14 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 			});
 
 		public async Task<int> SetActiveHomePageTemplateAsync(int idAppUser, int idTemplate)
-			=> await ExecuteAsync("usp_CRM_BrokerWebsiteSetActiveHomePageTemplate", new
+			=> await ExecuteAsync("usp_CRM_AgentWebsiteSetActiveHomePageTemplate", new
 			{
 				IdAppUser = idAppUser,
 				TemplateId = idTemplate
 			});
 
 		public async Task<int> RemoveHomePageTemplateAsync(int idAppUser, int idTemplate)
-			=> await ExecuteAsync("usp_CRM_BrokerWebsiteRemoveHomePageTemplate", new
+			=> await ExecuteAsync("usp_CRM_AgentWebsiteRemoveHomePageTemplate", new
 			{
 				IdAppUser = idAppUser,
 				TemplateId = idTemplate
@@ -91,5 +91,12 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 			{
 				IdAppUser = idAppUser
 			});
+
+		public async Task<bool> IsSaveButtonEnabledAsync(int idAppUser)
+			=> await QueryFirstOrDefaultAsync<bool>("usp_CRM_AgentWebsite_DisplaySaveButtonForDefaultAgentWebsite", new
+			{
+				IdAppUser = idAppUser
+			});
+
 	}
 }
