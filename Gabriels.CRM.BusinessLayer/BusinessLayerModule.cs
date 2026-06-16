@@ -272,15 +272,16 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<AgentWebsite.StyleManagementBL>().As<AgentWebsite.IStyleManagementBL>();
 			builder.RegisterType<ContentManagementBL>().As<IContentManagementBL>();
 			builder.RegisterType<WebsiteManagementBL>().As<IWebsiteManagementBL>();
+            builder.RegisterType<AgentWebsite.AgentWebsiteSettingsBL>().As<AgentWebsite.IAgentWebsiteSettingsBL>();
 
-			builder.RegisterType<EnterListingsBL>().As<IEnterListingsBL>();
+            builder.RegisterType<EnterListingsBL>().As<IEnterListingsBL>();
 
 			//SupportService
 			builder.RegisterType<SupportServiceBL>().As<ISupportServiceBL>();
 
             // Broker Website Management
             builder.RegisterType<BrokerBL>().As<IBrokerBL>();
-			builder.RegisterType<AgentWebsiteSettingsBL>().As<IAgentWebsiteSettingsBL>();
+			builder.RegisterType<BrokerWebsite.AgentWebsiteSettingsBL>().As<BrokerWebsite.IAgentWebsiteSettingsBL>();
 			builder.RegisterType<BrokerWebsiteSettingsBL>().As<IBrokerWebsiteSettingsBL>();
             builder.RegisterType<MlsBL>().As<IMlsBL>();
             builder.RegisterType<BrokerProxyBL>().As<IBrokerProxyBL>();

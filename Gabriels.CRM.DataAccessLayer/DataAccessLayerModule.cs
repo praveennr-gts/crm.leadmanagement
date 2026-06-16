@@ -255,15 +255,16 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<AgentWebsite.StyleManagementDAL>().As<DataAccessLayerContracts.AgentWebsite.IStyleManagementDAL>();
 			builder.RegisterType<ContentManagementDAL>().As<IContentManagementDAL>();			
 			builder.RegisterType<WebsiteManagementDAL>().As<IWebsiteManagementDAL>();
+            builder.RegisterType<AgentWebsite.AgentWebsiteSettingsDAL>().As<DataAccessLayerContracts.AgentWebsite.IAgentWebsiteSettingsDAL>();
 
-			builder.RegisterType<EnterListingsDAL>().As<IEnterListingsDAL>();
+            builder.RegisterType<EnterListingsDAL>().As<IEnterListingsDAL>();
 
 			//SupportService
 			builder.RegisterType<SupportServiceDAL>().As<ISupportServiceDAL>();
 
             // Broker Website Management
             builder.RegisterType<BrokerDAL>().As<IBrokerDAL>();
-			builder.RegisterType<AgentWebsiteSettingsDAL>().As<IAgentWebsiteSettingsDAL>();
+			builder.RegisterType<BrokerWebsite.AgentWebsiteSettingsDAL>().As<DataAccessLayerContracts.BrokerWebsite.IAgentWebsiteSettingsDAL>();
 			builder.RegisterType<BrokerWebsiteSettingsDAL>().As<IBrokerWebsiteSettingsDAL>();
             builder.RegisterType<MlsDAL>().As<IMlsDAL>();
             builder.RegisterType<BrokerWebsite.StyleManagementDAL>().As<DataAccessLayerContracts.BrokerWebsite.IStyleManagementDAL>();
