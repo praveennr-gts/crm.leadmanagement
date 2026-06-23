@@ -100,12 +100,17 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// </summary>
 		/// <param name="appUser"></param>
 		/// <returns></returns>
-		private async Task<string> GetBrokersDefaultNavigationAsync(ApplicationUser appUser)
+		public async Task<string> GetBrokersDefaultNavigationAsync(ApplicationUser appUser)
 		{
 			return await _navigationManagementDAL.GetBrokersDefaultNavigationAsync(appUser.IdAppUser);
 		}
 
-		public async Task<bool> SaveNavigationAsync(int idAppUser, string currentPages)
+        public async Task<string> GetAgentDefaultNavigationAsync(ApplicationUser appUser)
+        {
+            return await _navigationManagementDAL.GetAgentDefaultNavigationAsync(appUser.IdAppUser);
+        }
+
+        public async Task<bool> SaveNavigationAsync(int idAppUser, string currentPages)
 			//=> await _navigationManagementDAL.SaveNavigationAsync(idAppUser, currentPages) > 0;
 		{
 			//TODO: this whole method is a temporary solution until the FE adds the prefixes on the FE!!

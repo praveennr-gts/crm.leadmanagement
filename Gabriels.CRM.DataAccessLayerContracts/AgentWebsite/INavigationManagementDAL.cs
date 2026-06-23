@@ -15,7 +15,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 
 		Task<string> GetBrokersDefaultNavigationAsync(int idAppUser);
 
-		Task<int> SaveNavigationAsync(int idAppUser, string currentPages);
+        Task<string> GetAgentDefaultNavigationAsync(int idAppUser);
+
+        Task<int> SaveNavigationAsync(int idAppUser, string currentPages);
 
 
 		Task<IEnumerable<TestimonialInfo>> GetTestimonialsAsync(int idAppUser, int? testimonialId);
