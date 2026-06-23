@@ -7,17 +7,22 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 {
 	public interface IBrokerBL
 	{
+		#region Broker's Website Design Studio - Settings - Domain Name tab
+
 		Task<bool> GetBrokerWebsiteDomainStatusCheckAsync();
 
 		Task<BrokerDomain> GetDomainNameAsync();
 
 		Task<bool> SetDomainNameAsync(string domainName);
 
+
 		Task<string> GetSslTicketStatusAsync();
 
 		Task<bool> GetSslIsAddedStatusAsync();
 
 		Task<bool> SetSslCertificateAsync(bool isSslAdded);
+
+		#endregion Broker's Website Design Studio - Settings - Domain Name tab
 
 		Task<IEnumerable<AdminUser>> GetAdminUsersAsync();
 
