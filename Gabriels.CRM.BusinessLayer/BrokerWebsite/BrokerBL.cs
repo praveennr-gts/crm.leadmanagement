@@ -38,6 +38,7 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 			_brokerDAL = brokerDAL;
 		}
 
+		#region Broker's Website Design Studio - Settings - Domain Name tab
 
 		public async Task<bool> GetBrokerWebsiteDomainStatusCheckAsync()
 			=> await _brokerDAL.GetBrokerWebsiteDomainStatusCheckAsync(_idAppUser);
@@ -46,10 +47,8 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 			=> Mapper.Map<BrokerDomain>(await _brokerDAL.GetDomainNameAsync(_idAppUser));
 
 
-		public async Task<bool> SetDomainNameAsync(string domainName)
-		{
-			return await _brokerDAL.SetDomainNameAsync(_idAppUser, domainName) > 0;
-		}
+		public async Task<bool> SetDomainNameAsync(string domainName) 
+			=> await _brokerDAL.SetDomainNameAsync(_idAppUser, domainName) > 0;
 
 
 		public async Task<string> GetSslTicketStatusAsync()
@@ -64,6 +63,7 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 		public async Task<bool> SetSslCertificateAsync(bool isSslAdded)
 			=> await _brokerDAL.SetSslCertificateAsync(_idAppUser, isSslAdded) > 0;
 
+		#endregion Broker's Website Design Studio - Settings - Domain Name tab
 
 		public async Task<IEnumerable<AdminUser>> GetAdminUsersAsync()
 			=> Mapper.Map<IEnumerable<AdminUser>>(await _brokerDAL.GetAdminUsersAsync(

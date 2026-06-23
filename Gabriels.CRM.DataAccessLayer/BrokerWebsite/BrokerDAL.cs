@@ -17,6 +17,7 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 		{
 		}
 
+		#region Broker's Website Design Studio - Settings - Domain Name tab
 
 		public async Task<bool> GetBrokerWebsiteDomainStatusCheckAsync(int idAppUser)
 			=> await QueryFirstOrDefaultAsync<bool>("usp_CRM_BrokerWebsite_GetDomainStatusCheck", new
@@ -57,6 +58,7 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 				IsSslAdded = isSslAdded
 			});
 
+		#endregion Broker's Website Design Studio - Settings - Domain Name tab
 
 		public async Task<IEnumerable<AdminUserInfo>> GetAdminUsersAsync(int idAccountGroup, int idAccount)
 			=> await QueryAsync<AdminUserInfo>("usp_CRM_BrokerWebsite_GetAdminUser", new
