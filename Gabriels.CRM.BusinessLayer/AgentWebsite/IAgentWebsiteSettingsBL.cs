@@ -8,5 +8,21 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
         Task<AgentWebsiteSeo> GetSeoAsync(bool isDefault = false);
 
         Task<bool> SetSeoAsync(AgentWebsiteSeo seo);
-    }
+
+        #region Agent's Website Design Studio - Settings - Domain Name tab
+
+		Task<bool> GetDomainStatusCheckAsync();
+
+        Task<AgentDomain> GetDomainNameAsync();
+
+        Task<bool> SetDomainNameAsync(string domainName);
+
+        Task<string> GetSslTicketStatusAsync();
+
+        Task<bool> GetSslIsAddedStatusAsync();
+
+        Task<bool> SetSslCertificateAsync(bool isSslAdded);
+
+        #endregion Agent's Website Design Studio - Settings - Domain Name tab
+	}
 }

@@ -7,6 +7,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
 {
 	public interface IBrokerDAL
 	{
+		#region Broker's Website Design Studio - Settings - Domain Name tab
+
 		Task<bool> GetBrokerWebsiteDomainStatusCheckAsync(int idAppUser);
 
 		Task<BrokerDomainInfo> GetDomainNameAsync(int idAppUser);
@@ -20,6 +22,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
 
 		Task<int> SetSslCertificateAsync(int idAppUser, bool isSslAdded);
 
+		#endregion Broker's Website Design Studio - Settings - Domain Name tab
 
 		Task<IEnumerable<AdminUserInfo>> GetAdminUsersAsync(int idAccountGroup, int idAccount);
 
