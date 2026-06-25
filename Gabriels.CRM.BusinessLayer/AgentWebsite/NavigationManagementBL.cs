@@ -71,7 +71,9 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			if (!string.IsNullOrWhiteSpace(result))
 			{
 				// if navigation is available on Velocity DB, check if Service Area was changed recently
-				if (await AreServiceAreaNodesValidAsync(appUser.IdAppUser))
+				// make sure the result is not the default one, if service area flag is null
+				if (await AreServiceAreaNodesValidAsync(appUser.IdAppUser) || 
+					string.Compare(result, await GetAgentDefaultNavigationAsync(appUser)) == 0)
 				{
 					// if Service Area was already processed and saved, return links
 					return result;
