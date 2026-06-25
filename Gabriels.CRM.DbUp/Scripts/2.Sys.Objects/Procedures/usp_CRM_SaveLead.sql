@@ -1105,11 +1105,12 @@ BEGIN
 				END
 			END
 
+			DECLARE @TurtleBackURL VARCHAR(MAX)
+					,@TurtleIdTag INT = NULL
+					,@TurtleDripCheck INT = 0
+
 			IF (@IdWebsite = 876 AND ISNULL(@Tag, '') = '')
 			BEGIN
-				DECLARE @TurtleBackURL VARCHAR(MAX)
-					,@TurtleIdTag INT = NULL
-
 				SET @TurtleBackURL = dbo.udf_CRM_GetExtraInfoKeyValue_URL(@ExtraInfo, 'URL')
 
 				IF @TurtleBackURL LIKE '%the-club%'
@@ -1187,6 +1188,12 @@ BEGIN
 				IF @TurtleBackURL LIKE '%sandstone%'
 				BEGIN
 					SET @TurtleIdTag = 89202
+				END
+
+				IF @TurtleBackURL LIKE '%sierra-county-truth-report%'
+				BEGIN
+					SET @TurtleIdTag = 89354
+					SET @TurtleDripCheck = 1
 				END
 			END
 
@@ -2399,6 +2406,25 @@ BEGIN
 						,@IdRecord = @IdRecord
 						,@Comments = ''
 						,@IdContact = @IdContact
+				END
+
+				--------------------------------------------------
+				--DripWorkflow Activate for New Leads 
+				--------------------------------------------------
+
+				IF @IdAccountGroup = 876 
+					AND @TurtleDripCheck = 1
+					AND EXISTS (
+							SELECT *
+							FROM dbo.DripMarketingWorkflow
+							WHERE IdDripMarketingWorkflow = 2041
+							)
+				BEGIN
+					EXEC [usp_CRM_CreateCampaign_DripMarketing] @IdContact = @IdContact
+							,@IdDripMarketingWorkflow = 2041
+							,@CreatedBy = 'CRM Auto Create'
+							,@IdCampaignType = 50
+							,@IdAppUserContext = 46628
 				END
 
 				--------------------------------------------    
