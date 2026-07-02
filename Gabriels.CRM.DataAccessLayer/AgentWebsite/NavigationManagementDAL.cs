@@ -61,8 +61,14 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				IdAppUser = idAppUser
 			});
 
+        public async Task<string> GetAgentDefaultNavigationAsync(int idAppUser)
+            => await QueryFirstOrDefaultAsync<string>("usp_CRM_AgentWebsiteNavigation_GetDefaultNavigation", new
+            {
+                IdAppUser = idAppUser
+            });
 
-		public async Task<IEnumerable<TestimonialInfo>> GetTestimonialsAsync(int idAppUser, int? testimonialId)
+
+        public async Task<IEnumerable<TestimonialInfo>> GetTestimonialsAsync(int idAppUser, int? testimonialId)
 		{
 			if (testimonialId.HasValue)
 			{
