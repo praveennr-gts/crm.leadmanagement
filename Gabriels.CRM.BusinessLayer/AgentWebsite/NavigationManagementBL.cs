@@ -71,7 +71,9 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			if (!string.IsNullOrWhiteSpace(result))
 			{
 				// if navigation is available on Velocity DB, check if Service Area was changed recently
-				if (await AreServiceAreaNodesValidAsync(appUser.IdAppUser))
+				// make sure the result is not the default one, if service area flag is null
+				if (await AreServiceAreaNodesValidAsync(appUser.IdAppUser) || 
+					string.Equals(result, await GetAgentDefaultNavigationAsync(appUser), StringComparison.Ordinal))
 				{
 					// if Service Area was already processed and saved, return links
 					return result;
@@ -100,12 +102,17 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// </summary>
 		/// <param name="appUser"></param>
 		/// <returns></returns>
-		private async Task<string> GetBrokersDefaultNavigationAsync(ApplicationUser appUser)
+		public async Task<string> GetBrokersDefaultNavigationAsync(ApplicationUser appUser)
 		{
 			return await _navigationManagementDAL.GetBrokersDefaultNavigationAsync(appUser.IdAppUser);
 		}
 
-		public async Task<bool> SaveNavigationAsync(int idAppUser, string currentPages)
+        public async Task<string> GetAgentDefaultNavigationAsync(ApplicationUser appUser)
+        {
+            return await _navigationManagementDAL.GetAgentDefaultNavigationAsync(appUser.IdAppUser);
+        }
+
+        public async Task<bool> SaveNavigationAsync(int idAppUser, string currentPages)
 			//=> await _navigationManagementDAL.SaveNavigationAsync(idAppUser, currentPages) > 0;
 		{
 			//TODO: this whole method is a temporary solution until the FE adds the prefixes on the FE!!

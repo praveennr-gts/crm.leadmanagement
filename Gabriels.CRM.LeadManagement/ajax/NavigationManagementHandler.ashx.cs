@@ -17,8 +17,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 	{
 		private const string GetNavigation = "getNavigation";
 		private const string SaveNavigation = "saveNavigation";
+        private const string GetAgentDefaultNavigation = "getAgentDefaultNavigation";
+        private const string GetBrokerDefaultNavigation = "getBrokerDefaultNavigation";
 
-		private const string GetTestimonials = "getTestimonials";
+        private const string GetTestimonials = "getTestimonials";
 		private const string SaveTestimonial = "saveTestimonial";
 		private const string RemoveTestimonial = "removeTestimonial";
 
@@ -198,6 +200,38 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							? string.Empty
 							: "The navigation retrieval, with its current pages, was not successful. Please try again or contact support."
 					};
+				}
+
+				case GetAgentDefaultNavigation:
+				{
+					var agentDefaultPages = await NavigationManagementBL.GetAgentDefaultNavigationAsync(user);
+
+					return new ProcessActionResult
+					{
+						Status = !string.IsNullOrWhiteSpace(agentDefaultPages),
+						Data = !string.IsNullOrWhiteSpace(agentDefaultPages)
+							? new { agentDefaultPages }
+							: null,
+						Message = !string.IsNullOrWhiteSpace(agentDefaultPages)
+							? string.Empty
+							: "The navigation retrieval, with its agent default pages, was not successful. Please try again or contact support."
+					};
+				}
+
+				case GetBrokerDefaultNavigation:
+				{
+					var brokerDefaultPages = await NavigationManagementBL.GetBrokersDefaultNavigationAsync(user);
+
+					return new ProcessActionResult
+					{
+						Status = !string.IsNullOrWhiteSpace(brokerDefaultPages),
+						Data = !string.IsNullOrWhiteSpace(brokerDefaultPages)
+							? new { brokerDefaultPages }
+							: null,
+						Message = !string.IsNullOrWhiteSpace(brokerDefaultPages)
+							? string.Empty
+							: "The navigation retrieval, with its broker default pages, was not successful. Please try again or contact support."
+                    };
 				}
 
 				/*

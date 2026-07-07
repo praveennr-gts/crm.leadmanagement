@@ -16,7 +16,11 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		Task<string> GetNavigationAsync(string adminApiUrl, ApplicationUser appUser);
 
-		Task<bool> SaveNavigationAsync(int idAppUser, string currentPages);
+        Task<string> GetAgentDefaultNavigationAsync(ApplicationUser appUser);
+
+        Task<string> GetBrokersDefaultNavigationAsync(ApplicationUser appUser);
+
+        Task<bool> SaveNavigationAsync(int idAppUser, string currentPages);
 
 		Task<bool> TryGetAndSaveNavigationAsync(string adminAPIUrl, ApplicationUser appUser);
 
