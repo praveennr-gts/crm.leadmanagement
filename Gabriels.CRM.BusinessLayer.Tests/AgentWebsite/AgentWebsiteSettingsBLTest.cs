@@ -64,6 +64,90 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 
             //Assert
             Assert.IsNotNull(result);
-        }        
+        }
+
+        [Test]
+        public async Task Test_GetGoogleAnalyticsAsync()
+        {
+            //Arrange
+            agentWebsiteSettingsDAL.Setup(dal => dal.GetGoogleAnalyticsAsync(It.IsAny<int>()))
+                .Returns(Task.FromResult(string.Empty));
+
+            //Act
+            var result = await agentWebsiteSettingsBL.GetGoogleAnalyticsAsync();
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
+
+        [Test]
+        public async Task Test_SetGoogleAnalyticsAsync()
+        {
+            //Arrange
+            agentWebsiteSettingsDAL.Setup(dal => dal.SetGoogleAnalyticsAsync(It.IsAny<int>(), It.IsAny<string>()))
+                .Returns(Task.FromResult<int>(1));
+
+            //Act
+            var result = await agentWebsiteSettingsBL.SetGoogleAnalyticsAsync(It.IsAny<string>());
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
+
+        [Test]
+        public async Task Test_GetGoogleTagManagerAsync()
+        {
+            //Arrange
+            agentWebsiteSettingsDAL.Setup(dal => dal.GetGoogleTagManagerAsync(It.IsAny<int>()))
+                .Returns(Task.FromResult(string.Empty));
+
+            //Act
+            var result = await agentWebsiteSettingsBL.GetGoogleTagManagerAsync();
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
+
+        [Test]
+        public async Task Test_SetGoogleTagManagerAsync()
+        {
+            //Arrange
+            agentWebsiteSettingsDAL.Setup(dal => dal.SetGoogleTagManagerAsync(It.IsAny<int>(), It.IsAny<string>()))
+                .Returns(Task.FromResult<int>(1));
+
+            //Act
+            var result = await agentWebsiteSettingsBL.SetGoogleTagManagerAsync(It.IsAny<string>());
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
+
+        [Test]
+        public async Task Test_GetGoogleMapsAsync()
+        {
+            //Arrange
+            agentWebsiteSettingsDAL.Setup(dal => dal.GetGoogleMapsAsync(It.IsAny<int>()))
+                .Returns(Task.FromResult(string.Empty));
+
+            //Act
+            var result = await agentWebsiteSettingsBL.GetGoogleMapsAsync();
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
+
+        [Test]
+        public async Task Test_SetGoogleMapsAsync()
+        {
+            //Arrange
+            agentWebsiteSettingsDAL.Setup(dal => dal.SetGoogleMapsAsync(It.IsAny<int>(), It.IsAny<string>()))
+                .Returns(Task.FromResult<int>(1));
+
+            //Act
+            var result = await agentWebsiteSettingsBL.SetGoogleMapsAsync(It.IsAny<string>());
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
     }
 }

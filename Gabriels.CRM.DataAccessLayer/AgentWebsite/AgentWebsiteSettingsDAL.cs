@@ -27,23 +27,62 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
                 IdAppUser = idAppUser
             });
 
-        public async Task<int> SetSeoAsync(int idAppUser, AgentWebsiteSeoInfo seo)
-            => await ExecuteAsync("usp_CRM_AgentWebsiteSettings_SaveSEO", new
+		public async Task<int> SetSeoAsync(int idAppUser, AgentWebsiteSeoInfo seo)
+			=> await ExecuteAsync("usp_CRM_AgentWebsiteSettings_SaveSEO", new
+			{
+				IdAppUser = idAppUser,
+				seo.HomePagePMT,
+				seo.HomePagePMD,
+				seo.SearchResultsPagePMT,
+				seo.SearchResultsPagePMD,
+				seo.ListingDetailsPagePMT,
+				seo.ListingDetailsPagePMD,
+				seo.AgentProfilePagePMT,
+				seo.AgentProfilePagePMD
+			});
+
+        public async Task<string> GetGoogleAnalyticsAsync(int idAppUser)
+            => await QueryFirstOrDefaultAsync<string>("usp_CRM_AgentWebsiteSettings_GetGoogleAnalytics", new
+            {
+                IdAppUser = idAppUser
+            });
+
+        public async Task<int> SetGoogleAnalyticsAsync(int idAppUser, string tagId)
+            => await ExecuteAsync("usp_CRM_AgentWebsiteSettings_SaveGoogleAnalytics", new
             {
                 IdAppUser = idAppUser,
-                seo.HomePagePMT,
-                seo.HomePagePMD,
-                seo.SearchResultsPagePMT,
-                seo.SearchResultsPagePMD,
-                seo.ListingDetailsPagePMT,
-                seo.ListingDetailsPagePMD,
-                seo.AgentProfilePagePMT,
-                seo.AgentProfilePagePMD
+                GoogleAnalyticsTagId = tagId
+            });
+
+        public async Task<string> GetGoogleTagManagerAsync(int idAppUser)
+            => await QueryFirstOrDefaultAsync<string>("usp_CRM_AgentWebsiteSettings_GetGoogleTagManager", new
+            {
+                IdAppUser = idAppUser
+            });
+
+        public async Task<int> SetGoogleTagManagerAsync(int idAppUser, string tagId)
+            => await ExecuteAsync("usp_CRM_AgentWebsiteSettings_SaveGoogleTagManager", new
+            {
+                IdAppUser = idAppUser,
+                GoogleTagManagerId = tagId
+            });
+
+        public async Task<string> GetGoogleMapsAsync(int idAppUser)
+            => await QueryFirstOrDefaultAsync<string>("usp_CRM_AgentWebsiteSettings_GetGoogleMaps", new
+            {
+                IdAppUser = idAppUser
+            });
+
+        public async Task<int> SetGoogleMapsAsync(int idAppUser, string apiKey)
+            => await ExecuteAsync("usp_CRM_AgentWebsiteSettings_SaveGoogleMaps", new
+            {
+                IdAppUser = idAppUser,
+                GoogleMapsAPIKey = apiKey
             });
 
         #region Agent's Website Design Studio - Settings - Domain Name tab
 
-		public async Task<bool> GetDomainStatusCheckAsync(int idAppUser)
+        public async Task<bool> GetDomainStatusCheckAsync(int idAppUser)
 			=> await QueryFirstOrDefaultAsync<bool>("usp_CRM_AgentWebsite_GetDomainStatusCheck", new
 			{
 				IdAppUser = idAppUser
