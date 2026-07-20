@@ -67,7 +67,17 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			finally
 			{
-				context.Response.Redirect(redirectPage);
+				var scheme = string.Equals(
+					(context.Request.Headers["X-Forwarded-Proto"] ?? string.Empty).Trim(),
+					"https", StringComparison.InvariantCultureIgnoreCase)
+					|| context.Request.IsSecureConnection
+						? "https" : "http";
+
+				var absoluteRedirect = redirectPage.StartsWith("/")
+					? $"{scheme}://{context.Request.Url.Host}{redirectPage}"
+					: redirectPage;
+
+				context.Response.Redirect(absoluteRedirect);
 			}
 		}
 	}
