@@ -14,6 +14,12 @@ namespace Gabriels.CRM.LeadManagement.ajax.agent
     {
         private const string GetSeo = "getSeo";
         private const string SetSeo = "setSeo";
+        private const string GetGoogleAnalytics = "getGoogleAnalytics";
+        private const string SetGoogleAnalytics = "setGoogleAnalytics";
+        private const string GetGoogleTagManager = "getGoogleTagManager";
+        private const string SetGoogleTagManager = "setGoogleTagManager";
+        private const string GetGoogleMaps = "getGoogleMaps";
+        private const string SetGoogleMaps = "setGoogleMaps";
 
         private const string GetDomainStatusCheck = "GetDomainStatusCheck";
         private const string GetDomainName = "GetDomainName";
@@ -68,6 +74,78 @@ namespace Gabriels.CRM.LeadManagement.ajax.agent
                         Data = response
                     };
                 }
+
+                case GetGoogleAnalytics:
+				{
+					var result = await AgentWebsiteSettingsBL.GetGoogleAnalyticsAsync();
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new { GoogleAnalyticsTagId = result }
+					};
+				}
+
+				case SetGoogleAnalytics:
+				{
+					var googleAnalyticsTagId = ActionParameters.GetString("GoogleAnalyticsTagId");
+
+					var response = await AgentWebsiteSettingsBL.SetGoogleAnalyticsAsync(googleAnalyticsTagId);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = response
+					};
+				}
+
+				case GetGoogleTagManager:
+				{
+					var result = await AgentWebsiteSettingsBL.GetGoogleTagManagerAsync();
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new { GoogleTagManagerId = result }
+					};
+				}
+
+				case SetGoogleTagManager:
+				{
+					var googleTagManagerId = ActionParameters.GetString("GoogleTagManagerId");
+
+					var response = await AgentWebsiteSettingsBL.SetGoogleTagManagerAsync(googleTagManagerId);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = response
+					};
+				}
+
+				case GetGoogleMaps:
+				{
+					var result = await AgentWebsiteSettingsBL.GetGoogleMapsAsync();
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new { GoogleMapsApiKey = result }
+					};
+				}
+
+				case SetGoogleMaps:
+				{
+					var googleMapsApiKey = ActionParameters.GetString("GoogleMapsApiKey");
+
+					var response = await AgentWebsiteSettingsBL.SetGoogleMapsAsync(googleMapsApiKey);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = response
+					};
+				}
 
                 #region Agent's Website Design Studio - Settings - Domain Name tab
 

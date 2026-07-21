@@ -11,9 +11,21 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 
         Task<int> SetSeoAsync(int idAppUser, AgentWebsiteSeoInfo seo);
 
-		#region Agent's Website Design Studio - Settings - Domain Name tab
+        Task<string> GetGoogleAnalyticsAsync(int idAppUser);
 
-		Task<bool> GetDomainStatusCheckAsync(int idAppUser);
+        Task<int> SetGoogleAnalyticsAsync(int idAppUser, string tagId);
+
+        Task<string> GetGoogleTagManagerAsync(int idAppUser);
+
+        Task<int> SetGoogleTagManagerAsync(int idAppUser, string tagId);
+
+        Task<string> GetGoogleMapsAsync(int idAppUser);
+
+        Task<int> SetGoogleMapsAsync(int idAppUser, string apiKey);
+
+        #region Agent's Website Design Studio - Settings - Domain Name tab
+
+        Task<bool> GetDomainStatusCheckAsync(int idAppUser);
 
 		Task<AgentDomainInfo> GetDomainNameAsync(int idAppUser);
 

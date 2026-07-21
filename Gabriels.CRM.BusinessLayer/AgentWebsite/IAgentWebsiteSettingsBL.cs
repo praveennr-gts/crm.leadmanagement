@@ -9,9 +9,21 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
         Task<bool> SetSeoAsync(AgentWebsiteSeo seo);
 
+        Task<string> GetGoogleAnalyticsAsync();
+
+        Task<bool> SetGoogleAnalyticsAsync(string tagId);
+
+        Task<string> GetGoogleTagManagerAsync();
+
+        Task<bool> SetGoogleTagManagerAsync(string tagId);
+
+        Task<string> GetGoogleMapsAsync();
+
+        Task<bool> SetGoogleMapsAsync(string apiKey);
+
         #region Agent's Website Design Studio - Settings - Domain Name tab
 
-		Task<bool> GetDomainStatusCheckAsync();
+        Task<bool> GetDomainStatusCheckAsync();
 
         Task<AgentDomain> GetDomainNameAsync();
 
