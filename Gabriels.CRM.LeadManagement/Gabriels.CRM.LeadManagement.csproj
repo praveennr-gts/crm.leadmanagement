@@ -118,6 +118,9 @@
     <Compile Include="ajax\AgentWebsiteManagementHandler.ashx.cs">
       <DependentUpon>AgentWebsiteManagementHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\agent\AgentWebsiteNavigationHandler.ashx.cs">
+      <DependentUpon>AgentWebsiteNavigationHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\agent\AgentWebsiteSettingsHandler.ashx.cs">
       <DependentUpon>AgentWebsiteSettingsHandler.ashx</DependentUpon>
     </Compile>
@@ -132,6 +135,9 @@
     </Compile>
     <Compile Include="ajax\broker\AgentHandler.ashx.cs">
       <DependentUpon>AgentHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="ajax\broker\BrokerWebsiteNavigationHandler.ashx.cs">
+      <DependentUpon>BrokerWebsiteNavigationHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="ajax\broker\MiscHandler.ashx.cs">
       <DependentUpon>MiscHandler.ashx</DependentUpon>
@@ -434,6 +440,8 @@
     <Content Include="ajax\SiteSettingsHandler.ashx" />
     <Content Include="ajax\broker\MlsHandler.ashx" />
     <Content Include="ajax\agent\AgentWebsiteSettingsHandler.ashx" />
+    <Content Include="ajax\agent\AgentWebsiteNavigationHandler.ashx" />
+    <Content Include="ajax\broker\BrokerWebsiteNavigationHandler.ashx" />
     <None Include="Properties\PublishProfiles\Local Export.pubxml" />
     <None Include="Properties\PublishProfiles\Local File System.pubxml" />
     <Content Include="ServiceProxy.ashx" />
