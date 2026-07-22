@@ -102,12 +102,12 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// </summary>
 		/// <param name="appUser"></param>
 		/// <returns></returns>
-		public async Task<string> GetBrokersDefaultNavigationAsync(ApplicationUser appUser)
+		private async Task<string> GetBrokersDefaultNavigationAsync(ApplicationUser appUser)
 		{
 			return await _navigationManagementDAL.GetBrokersDefaultNavigationAsync(appUser.IdAppUser);
 		}
 
-        public async Task<string> GetAgentDefaultNavigationAsync(ApplicationUser appUser)
+        private async Task<string> GetAgentDefaultNavigationAsync(ApplicationUser appUser)
         {
             return await _navigationManagementDAL.GetAgentDefaultNavigationAsync(appUser.IdAppUser);
         }
