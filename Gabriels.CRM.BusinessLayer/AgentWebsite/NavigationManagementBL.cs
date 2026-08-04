@@ -207,26 +207,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		public async Task<bool> RemovePressAsync(int idAppUser, int pressId)
 			=> await _navigationManagementDAL.RemovePressAsync(idAppUser, pressId) > 0;
 
-
-		public async Task<IEnumerable<CustomPage>> GetCustomPageAsync(int idAppUser, int? pageId, bool isAgent = true)
-		{
-			var result = await _navigationManagementDAL.GetCustomPageAsync(idAppUser, pageId, isAgent);
-			return Mapper.Map<IEnumerable<CustomPage>>(result);
-		}
-
-		public async Task<CustomPage> SaveCustomPageWithResponseAsync(int idAppUser, CustomPage customPage, bool isAgent = true)
-		{
-			var customPageInfo = Mapper.Map<CustomPageInfo>(customPage);
-			var result = await _navigationManagementDAL.SaveCustomPageWithResponseAsync(idAppUser, customPageInfo, isAgent);
-			return Mapper.Map<CustomPage>(result);
-		}
-
-		public async Task<bool> SaveCustomPageAsync(int idAppUser, CustomPage customPage, bool isAgent = true)
-		{
-			var customPageInfo = Mapper.Map<CustomPageInfo>(customPage);
-			return await _navigationManagementDAL.SaveCustomPageAsync(idAppUser, customPageInfo, isAgent) > 0;
-		}
-
 		public async Task<bool> SaveAllCustomPagesAsync(
 			int idAppUser, List<CustomPage> customPages, bool isAgent = true)
 		{
@@ -234,25 +214,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return await _navigationManagementDAL.SaveAllCustomPagesAsync(idAppUser, customPagesInfo, isAgent) > 0;
 		}
 
-		public async Task<bool> RemoveCustomPageAsync(int idAppUser, int pageId, bool isAgent = true)
-			=> await _navigationManagementDAL.RemoveCustomPageAsync(idAppUser, pageId, isAgent) > 0;
-
 		public async Task<bool> EnableCustomPageAsync(int idAppUser, int pageId, bool enable)
-			=> await _navigationManagementDAL.EnableCustomPageAsync(idAppUser, pageId, enable) > 0;
-
-		public async Task<string> GetCustomPageMetaAsync(int idAppUser, int pageId) 
-			=> await _navigationManagementDAL.GetCustomPageMetaAsync(idAppUser, pageId);
-
-		public async Task<bool> SetCustomPageMetaAsync(int idAppUser, int pageId, string meta)
-			=> await _navigationManagementDAL.SetCustomPageMetaAsync(idAppUser, pageId, meta) > 0;
-
-
-		public async Task<IEnumerable<VendorPage>> GetVendorPagesAsync(
-			int idAppUser, int? idSource = null, bool isAgent = true)
-		{
-			var result = await _navigationManagementDAL.GetVendorPagesAsync(idAppUser, idSource, isAgent);
-			return Mapper.Map<IEnumerable<VendorPage>>(result);
-		}
+			=> await _navigationManagementDAL.EnableCustomPageAsync(idAppUser, pageId, enable) > 0;		
 
 		public async Task<IEnumerable<VendorPageSource>> GetLibrarySourcesAsync(int idAppUser, bool isAgent = true)
 		{

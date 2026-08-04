@@ -25,16 +25,11 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string GetPress = "getPress";
 		private const string SavePress = "savePress";
 		private const string RemovePress = "removePress";
-
-		private const string GetCustomPage = "getCustomPage";
-		private const string SaveCustomPage = "saveCustomPage";
+		
 		private const string SaveAllCustomPages = "saveAllCustomPages";
-		private const string RemoveCustomPage = "removeCustomPage";
 
 		private const string ActivateCustomPage = "activateCustomPage";
 		private const string InactivateCustomPage = "inactivateCustomPage";
-		private const string GetCustomPageMeta = "getCustomPageMeta";
-		private const string SetCustomPageMeta = "setCustomPageMeta";
 
 		private const string GetCustomPageLibrarySources = "getCustomPageLibrarySources";
 
@@ -432,54 +427,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					};
 				}
 
-				/*
-				 * 	request:
-				 *	{
-				 *		pageId: 213  //Missing pageId from request will get all available custom pages
-				 *	}
-				 *
-				 *	response:
-				 *	{
-				 *		Status: true,
-				 *      customPage:
-				 *      [{
-				 *          Id: 123,
-				 *          Title: "Page 1",
-				 *          Text: "Custom page text",
-				 *          Enabled: true,
-				 *          LastUpdated: "2023-08-21 14:55:34"
-				 *      }, {
-				 *          Id: 124,
-				 *          Title: "Page 2",
-				 *          Text: "Custom page text",
-				 *          Enabled: false,
-				 *          LastUpdated: "2023-08-21 14:55:34"
-				 *      }]
-				 *	}
-				 */
-				case GetCustomPage:
-				{
-					var pageId = ActionParameters.GetIntOrNull("pageId");
-					var customPages = (await NavigationManagementBL.GetCustomPageAsync(
-						user.IdAppUser, pageId, !user.IsBroker)).ToList();
-
-					var vendorPages = (await NavigationManagementBL.GetVendorPagesAsync(
-						user.IdAppUser, isAgent: !user.IsBroker)).ToList();
-
-					return new ProcessActionResult
-					{
-						Status = true,
-						Data = new
-						{
-							CustomPages = customPages,
-							VendorPages = vendorPages
-						},
-						Message = customPages.Any()
-							? string.Empty
-							: "The custom pages retrieval was empty. If this was not expected, please try again or contact support."
-					};
-				}
-
 				case GetCustomPageLibrarySources:
 				{
 					var librarySources = (await NavigationManagementBL.GetLibrarySourcesAsync(
@@ -494,53 +441,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							: "The library source retrieval was empty. If this was not expected, please try again or contact support."
 					};
 				}
-
-				/*
-				 * request:
-				 * {
-				 *      customPage:
-				 *      {
-				 *          Id: 123,
-				 *          Title: "Page 1",
-				 *          Text: "Custom page text",
-				 *          Enabled: true,
-				 *          LastUpdated: "2023-08-21 14:55:34"
-				 *      }
-				 * }
-				 *
-				 * response:
-				 * {
-				 *      Status: true
-				 * }
-				 */
-				case SaveCustomPage:
-				{
-					var customPage = (CustomPage)LeadManagementHelper.Deserialize(
-						ActionParameters.GetString("CustomPage", "null"), typeof(CustomPage)) ?? new CustomPage();
-
-					var withResponse = ActionParameters.GetBoolOrNull("withResponse") ?? false;
-
-					if (withResponse)
-					{
-						var result = await NavigationManagementBL.SaveCustomPageWithResponseAsync(
-							user.IdAppUser, customPage, !user.IsBroker);
-						return new ProcessActionResult
-						{
-							Status = true, Data = new { CustomPages = result }
-						};
-					}
-
-					var response = await NavigationManagementBL.SaveCustomPageAsync(
-						user.IdAppUser, customPage, !user.IsBroker);
-					return new ProcessActionResult
-					{
-						Status = true,
-						Message = response
-							? string.Empty
-							: "Custom page saving was unsuccessful! Please try again or contact support."
-					};
-				}
-
+				
 				/*
 				 * request:
 				 * {
@@ -581,36 +482,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							? string.Empty
 							: "Custom pages couldn't be saved correctly. Please try again or contact support."
 					};
-				}
-
-				/*
-				 *	request:
-				 *	{
-				 *      CustomPage:
-				 *      {
-				 *          pageId: 123
-				 *      }
-				 *	}
-				 *
-				 *	response:
-				 *	{
-				 *		Status: true
-				 *	}
-				 */
-				case RemoveCustomPage:
-				{
-					var pageId = ActionParameters.GetInt("pageId");
-
-					var response = await NavigationManagementBL.RemoveCustomPageAsync(
-						user.IdAppUser, pageId, !user.IsBroker);
-					return new ProcessActionResult
-					{
-						Status = response,
-						Message = response
-							? string.Empty
-							: "Custom Page removal was unsuccessful! Please try again or contact support."
-					};
-				}
+				}				
 
 				case ActivateCustomPage:
 				{
@@ -640,42 +512,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							? string.Empty
 							: "Custom Page inactivation was unsuccessful! Please try again or contact support."
 					};
-				}
-
-				case GetCustomPageMeta:
-				{
-					var pageId = ActionParameters.GetInt("pageId");
-					var customPageMeta = await NavigationManagementBL.GetCustomPageMetaAsync(
-						user.IdAppUser, pageId);
-
-					return new ProcessActionResult
-					{
-						Status = true,
-						Data = new
-						{
-							CustomPageMeta = customPageMeta,
-						},
-						Message = !string.IsNullOrWhiteSpace(customPageMeta)
-							? string.Empty
-							: "The custom page meta was empty. If this was not expected, please try again or contact support."
-					};
-				}
-
-				case SetCustomPageMeta:
-				{
-					var pageId = ActionParameters.GetInt("pageId");
-					var meta = ActionParameters.GetString("meta");
-					var response = await NavigationManagementBL.SetCustomPageMetaAsync(
-						user.IdAppUser, pageId, meta);
-
-					return new ProcessActionResult
-					{
-						Status = response,
-						Message = response
-							? string.Empty
-							: "Custom Page Meta saving was unsuccessful! Please try again or contact support."
-					};
-				}
+				}				
 
 				default:
 				{

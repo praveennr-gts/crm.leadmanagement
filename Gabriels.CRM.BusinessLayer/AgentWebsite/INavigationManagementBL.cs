@@ -34,25 +34,9 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		Task<bool> RemovePressAsync(int idAppUser, int pressId);
 
-
-		Task<IEnumerable<CustomPage>> GetCustomPageAsync(int idAppUser, int? pageId, bool isAgent = true);
-
-		Task<CustomPage> SaveCustomPageWithResponseAsync(int idAppUser, CustomPage customPage, bool isAgent = true);
-
-		Task<bool> SaveCustomPageAsync(int idAppUser, CustomPage customPage, bool isAgent = true);
-
 		Task<bool> SaveAllCustomPagesAsync(int idAppUser, List<CustomPage> customPages, bool isAgent = true);
 
-		Task<bool> RemoveCustomPageAsync(int idAppUser, int pageId, bool isAgent = true);
-
-		Task<bool> EnableCustomPageAsync(int idAppUser, int pageId, bool enable);
-
-		Task<string> GetCustomPageMetaAsync(int idAppUser, int pageId);
-
-		Task<bool> SetCustomPageMetaAsync(int idAppUser, int pageId, string meta);
-
-
-		Task<IEnumerable<VendorPage>> GetVendorPagesAsync(int idAppUser, int? idSource = null, bool isAgent = true);
+		Task<bool> EnableCustomPageAsync(int idAppUser, int pageId, bool enable);		
 
 		Task<IEnumerable<VendorPageSource>> GetLibrarySourcesAsync(int idAppUser, bool isAgent = true);
 	}
