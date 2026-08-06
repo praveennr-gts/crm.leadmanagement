@@ -125,6 +125,56 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 			CreateMap<MlsInfo, Mls>()
 				.ForMember(dest => dest.IdMls, opt => opt.MapFrom(src => src.IdMls))
 				.ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.MLSName));
-		}
+
+            CreateMap<CustomPage, CustomPageInfo>()
+                .ForMember(dst => dst.Id, map => map.MapFrom(src => src.Id))
+                .ForMember(dst => dst.Title, map => map.MapFrom(src =>
+                    !string.IsNullOrWhiteSpace(src.Title) ? src.Title.Trim() : string.Empty))
+                .ForMember(dst => dst.Text, map => map.MapFrom(src =>
+                    !string.IsNullOrWhiteSpace(src.Text) ? src.Text.Trim() : string.Empty))
+                .ForMember(dst => dst.Enabled, map => map.MapFrom(src => src.Enabled))
+                .ForMember(dst => dst.LastUpdated, map => map.MapFrom(src => src.LastUpdated))
+                .ForMember(dst => dst.PreviewUrl, map => map.MapFrom(src =>
+                    !string.IsNullOrWhiteSpace(src.PreviewUrl) ? src.PreviewUrl.Trim() : string.Empty))
+                .ForMember(dst => dst.Uuid, map => map.MapFrom(src =>
+                    !string.IsNullOrWhiteSpace(src.Uuid) ? src.Uuid.Trim() : string.Empty));
+            CreateMap<CustomPageInfo, CustomPage>()
+                .ForMember(dst => dst.Id, map => map.MapFrom(src => src.Id))
+                .ForMember(dst => dst.Title, map => map.MapFrom(src =>
+                    !string.IsNullOrWhiteSpace(src.Title) ? src.Title.Trim() : string.Empty))
+                .ForMember(dst => dst.Text, map => map.MapFrom(src =>
+                    !string.IsNullOrWhiteSpace(src.Text) ? src.Text.Trim() : string.Empty))
+                .ForMember(dst => dst.Enabled, map => map.MapFrom(src => src.Enabled))
+                .ForMember(dst => dst.LastUpdated, map => map.MapFrom(src => src.LastUpdated))
+                .ForMember(dst => dst.PreviewUrl, map => map.MapFrom(src =>
+                    !string.IsNullOrWhiteSpace(src.PreviewUrl) ? src.PreviewUrl.Trim() : string.Empty))
+                .ForMember(dst => dst.Uuid, map => map.MapFrom(src =>
+                    !string.IsNullOrWhiteSpace(src.Uuid) ? src.Uuid.Trim() : string.Empty));
+
+            CreateMap<VendorPage, VendorPageInfo>()
+                .ForMember(dst => dst.Id, map => map.MapFrom(src => src.Id))
+                .ForMember(dst => dst.Title, map => map.MapFrom(src =>
+                    !string.IsNullOrWhiteSpace(src.Title) ? src.Title.Trim() : string.Empty))
+                .ForMember(dst => dst.Text, map => map.MapFrom(src =>
+                    !string.IsNullOrWhiteSpace(src.Text) ? src.Text.Trim() : string.Empty))
+                .ForMember(dst => dst.Enabled, map => map.MapFrom(src => src.Enabled))
+                .ForMember(dst => dst.LastUpdated, map => map.MapFrom(src => src.LastUpdated))
+                .ForMember(dst => dst.PreviewImage, map => map.MapFrom(src =>
+                    !string.IsNullOrWhiteSpace(src.PreviewImage) ? src.PreviewImage.Trim() : string.Empty))
+                .ForMember(dst => dst.Source, map => map.MapFrom(src =>
+                    !string.IsNullOrWhiteSpace(src.Source) ? src.Source.Trim() : string.Empty));
+            CreateMap<VendorPageInfo, VendorPage>()
+                .ForMember(dst => dst.Id, map => map.MapFrom(src => src.Id))
+                .ForMember(dst => dst.Title, map => map.MapFrom(src =>
+                    !string.IsNullOrWhiteSpace(src.Title) ? src.Title.Trim() : string.Empty))
+                .ForMember(dst => dst.Text, map => map.MapFrom(src =>
+                    !string.IsNullOrWhiteSpace(src.Text) ? src.Text.Trim() : string.Empty))
+                .ForMember(dst => dst.Enabled, map => map.MapFrom(src => src.Enabled))
+                .ForMember(dst => dst.LastUpdated, map => map.MapFrom(src => src.LastUpdated))
+                .ForMember(dst => dst.PreviewImage, map => map.MapFrom(src =>
+                    !string.IsNullOrWhiteSpace(src.PreviewImage) ? src.PreviewImage.Trim() : string.Empty))
+                .ForMember(dst => dst.Source, map => map.MapFrom(src =>
+                    !string.IsNullOrWhiteSpace(src.Source) ? src.Source.Trim() : string.Empty));
+        }
 	}
 }
