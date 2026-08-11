@@ -1,6 +1,8 @@
 ﻿using Gabriels.CRM.BusinessLayer.AgentWebsite;
+using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using LeadManagement.ajax;
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Web.SessionState;
 
@@ -13,6 +15,13 @@ namespace Gabriels.CRM.LeadManagement.ajax.agent
     {
         private const string GetNavigation = "getNavigation";
         private const string SaveNavigation = "saveNavigation";
+
+        private const string GetCustomPage = "getCustomPage";
+        private const string SaveCustomPage = "saveCustomPage";
+        private const string RemoveCustomPage = "removeCustomPage";
+
+        private const string GetCustomPageMeta = "getCustomPageMeta";
+        private const string SetCustomPageMeta = "setCustomPageMeta";
 
         public IAgentWebsiteNavigationBL AgentWebsiteNavigationBL { get; set; }
 
@@ -56,6 +65,100 @@ namespace Gabriels.CRM.LeadManagement.ajax.agent
 						Message = response
 							? string.Empty
 							: "The currentPages provided couldn't be save correctly. Please try again or contact support."
+					};
+				}
+
+				case GetCustomPage:
+				{
+					var pageId = ActionParameters.GetIntOrNull("pageId");
+					var customPages = (await AgentWebsiteNavigationBL.GetCustomPageAsync(pageId)).ToList();
+
+					var vendorPages = (await AgentWebsiteNavigationBL.GetVendorPagesAsync()).ToList();
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							CustomPages = customPages,
+							VendorPages = vendorPages
+						},
+						Message = customPages.Any()
+							? string.Empty
+							: "The custom pages retrieval was empty. If this was not expected, please try again or contact support."
+					};
+				}
+				
+				case SaveCustomPage:
+				{
+					var customPage = (CustomPage)LeadManagementHelper.Deserialize(
+						ActionParameters.GetString("CustomPage", "null"), typeof(CustomPage)) ?? new CustomPage();
+
+					var withResponse = ActionParameters.GetBoolOrNull("withResponse") ?? false;
+
+					if (withResponse)
+					{
+						var result = await AgentWebsiteNavigationBL.SaveCustomPageWithResponseAsync(customPage);
+						return new ProcessActionResult
+						{
+							Status = true, Data = new { CustomPages = result }
+						};
+					}
+
+					var response = await AgentWebsiteNavigationBL.SaveCustomPageAsync(customPage);
+					return new ProcessActionResult
+					{
+						Status = true,
+						Message = response
+							? string.Empty
+							: "Custom page saving was unsuccessful! Please try again or contact support."
+					};
+				}
+
+				case RemoveCustomPage:
+				{
+					var pageId = ActionParameters.GetInt("pageId");
+
+					var response = await AgentWebsiteNavigationBL.RemoveCustomPageAsync(pageId);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Custom Page removal was unsuccessful! Please try again or contact support."
+					};
+				}
+
+				case GetCustomPageMeta:
+				{
+					var pageId = ActionParameters.GetInt("pageId");
+					var customPageMeta = await AgentWebsiteNavigationBL.GetCustomPageMetaAsync(pageId);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							CustomPageMeta = customPageMeta,
+						},
+						Message = !string.IsNullOrWhiteSpace(customPageMeta)
+							? string.Empty
+							: "The custom page meta was empty. If this was not expected, please try again or contact support."
+					};
+				}
+
+				case SetCustomPageMeta:
+				{
+					var pageId = ActionParameters.GetInt("pageId");
+					var meta = ActionParameters.GetString("meta");
+					var response = await AgentWebsiteNavigationBL.SetCustomPageMetaAsync(pageId, meta);
+
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Custom Page Meta saving was unsuccessful! Please try again or contact support."
 					};
 				}
 

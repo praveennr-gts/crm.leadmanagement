@@ -2,7 +2,7 @@
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite
 {
-	public class VendorPageInfo
+    public class VendorPageInfo
 	{
 		public int? Id { get; set; }
 
