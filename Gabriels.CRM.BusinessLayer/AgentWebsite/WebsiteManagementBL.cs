@@ -25,8 +25,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		public async Task<bool> HasWebsiteChangedSincePublish(bool isAgent = true)
 			=> await _websiteManagementDAL.HasWebsiteChangedSincePublish(_idAppUser, isAgent);
 
-		public async Task<bool> IsPaymentCompleted(bool isAgent = true)
-			=> await _websiteManagementDAL.IsPaymentCompleted(_idAppUser, isAgent);
+		public async Task<bool> IsPaymentCompleted(bool isAgent, string idAgent = null)
+			=> await _websiteManagementDAL.IsPaymentCompleted(_idAppUser, isAgent, idAgent);
 
 		public async Task<SyncedToAffinity> MarkWebsiteToBeSyncedToAffinity(bool isAgent = true)
 		{

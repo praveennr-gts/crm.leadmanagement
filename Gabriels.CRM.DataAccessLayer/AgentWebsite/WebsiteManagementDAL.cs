@@ -40,13 +40,18 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<bool> IsPaymentCompleted(int idAppUser, bool isAgent = true)
+		public async Task<bool> IsPaymentCompleted(int idAppUser, bool isAgent, string idAgent = null)
 		{
-			var storedProcedure = isAgent
-				? "usp_CRM_AgentWebsite_IsPaymentCompleted"
-				: "usp_CRM_BrokerWebsite_IsPaymentCompleted";
+			if(isAgent)
+			{
+                return await QueryFirstOrDefaultAsync<bool>("usp_CRM_AgentWebsite_IsPaymentCompleted", new
+                {
+                    IdAppUser = idAppUser,
+					IdAgent = idAgent
+                });
+            }
 
-			return await QueryFirstOrDefaultAsync<bool>(storedProcedure, new
+			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_BrokerWebsite_IsPaymentCompleted", new
 			{
 				IdAppUser = idAppUser
 			});
