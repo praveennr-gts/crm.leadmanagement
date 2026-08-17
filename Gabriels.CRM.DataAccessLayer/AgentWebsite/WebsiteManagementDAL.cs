@@ -46,7 +46,6 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			{
                 return await QueryFirstOrDefaultAsync<bool>("usp_CRM_AgentWebsite_IsPaymentCompleted", new
                 {
-                    IdAppUser = idAppUser,
 					IdAgent = idAgent
                 });
             }
