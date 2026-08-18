@@ -53,7 +53,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = !await WebsiteManagementBL.IsPaymentCompleted()
+						Data = !await WebsiteManagementBL.IsPaymentCompleted(true, ActionParameters.GetString("idAgent"))
 					};
 				}
 

@@ -10,7 +10,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 	{
 		Task<bool> HasWebsiteChangedSincePublish(bool isAgent = true);
 
-		Task<bool> IsPaymentCompleted(bool isAgent = true);
+		Task<bool> IsPaymentCompleted(bool isAgent, string idAgent = null);
 
 		Task<SyncedToAffinity> MarkWebsiteToBeSyncedToAffinity(bool isAgent = true);
 
