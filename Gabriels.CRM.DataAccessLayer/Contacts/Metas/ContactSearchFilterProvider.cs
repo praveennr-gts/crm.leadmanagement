@@ -5,6 +5,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Nest;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Linq;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
@@ -13,8 +14,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 	{
 		private readonly ICompanyLeadFlagProvider _companyLeadFlagProvider;
 		private readonly IContactsFieldSuffixProvider _fieldSuffixProvider;
+        private static readonly int EmailSearchMaxLength = Convert.ToInt32(ConfigurationManager.AppSettings["EmailSearchMaxLength"]);
 
-		public ContactSearchFilterProvider(ICompanyLeadFlagProvider companyLeadFlagProvider, IContactsFieldSuffixProvider fieldSuffixProvider)
+        public ContactSearchFilterProvider(ICompanyLeadFlagProvider companyLeadFlagProvider, IContactsFieldSuffixProvider fieldSuffixProvider)
 		{
 			_companyLeadFlagProvider = companyLeadFlagProvider;
 			_fieldSuffixProvider = fieldSuffixProvider;
@@ -210,6 +212,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 				return null;
 			}
 
+			var emailSearchTerm = searchTerm.Substring(0, Math.Min(searchTerm.Length, EmailSearchMaxLength));
+
 			var searchTermQuery =
 				GetFullNameFilter(searchTerm)
 				|| new QueryContainerDescriptor<ContactESInfo>().Nested(nested => nested.Path(path => path.Emails)
@@ -219,7 +223,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 								.Value(true)),
 							mustQuery => mustQuery.Term(term => term
 								.Field(field => field.Emails.First().Email)
-								.Value(searchTerm))))))
+								.Value(emailSearchTerm))))))
 				|| new QueryContainerDescriptor<ContactESInfo>().Nested(nested => nested.Path(path => path.Phones)
 					.Query(query => query.Bool(boolQuery => boolQuery
 						.Must(mustQuery => mustQuery.Term(term => term
