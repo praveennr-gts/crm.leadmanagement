@@ -54,11 +54,10 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Getters
 					{
 						if (listingES.OpenHousesFrom != null && listingES.OpenHousesFrom.Length > i)
 						{
-							DateTime? openHouseDateFrom = _timeZoneBL.ConvertToLocalDateTime(listingES.OpenHousesFrom[i], websiteSettings.UTCOffSetMinutes);
-							DateTime? openHouseDateTo = listingES.OpenHousesTo != null && listingES.OpenHousesTo.Length > i
-								? _timeZoneBL.ConvertToLocalDateTime(listingES.OpenHousesTo[i], websiteSettings.UTCOffSetMinutes)
-								: null;
-							var openHouseCustom = listingESInfo?.OpenHouses[i]?.Custom ?? string.Empty;
+                            DateTime? openHouseDateFrom = listingES.OpenHousesFrom[i];
+                            DateTime? openHouseDateTo = listingES.OpenHousesTo != null && listingES.OpenHousesTo.Length > i
+                                ? (DateTime?)listingES.OpenHousesTo[i] : null;
+                            var openHouseCustom = listingESInfo?.OpenHouses[i]?.Custom ?? string.Empty;
 
 							var (date, time) = ParseCustomDT(openHouseDateFrom, openHouseDateTo, openHouseCustom);
 							openHouseList.Add($"{date} {time}");
