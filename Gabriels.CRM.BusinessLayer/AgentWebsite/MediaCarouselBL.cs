@@ -766,7 +766,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			if (adminApiUrl != null && !dbSlides.ContainsNotSlideType(SlideType.neighborhood))
 			{
 				// if it's true, there are no neighborhood slides in the DB, so it needs to be initialized - only if the website wasn't published yet
-				var pDate = await _websiteManagementDAL.GetLastPublishDate(user.IdAppUser);
+				var pDate = await _websiteManagementDAL.GetLastPublishDate(user.IdAppUser, !user.IsBroker);
 				if (pDate == null)
 				{
 					initSlides = initSlides || await InitNeighborhoodSlidesAsync(user, adminApiUrl, !user.IsBroker);

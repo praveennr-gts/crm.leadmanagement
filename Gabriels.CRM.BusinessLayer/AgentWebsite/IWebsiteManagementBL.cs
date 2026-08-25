@@ -8,15 +8,15 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
 	public interface IWebsiteManagementBL
 	{
-		Task<bool> HasWebsiteChangedSincePublish(bool isAgent = true);
+		Task<bool> HasWebsiteChangedSincePublish(bool isAgent, string idAgent = null);
 
 		Task<bool> IsPaymentCompleted(bool isAgent, string idAgent = null);
 
-		Task<SyncedToAffinity> MarkWebsiteToBeSyncedToAffinity(bool isAgent = true);
+		Task<SyncedToAffinity> MarkWebsiteToBeSyncedToAffinity(bool isAgent, string idAgent = null);
 
-		Task<DateTime?> GetLastPublishDate(bool isAgent = true);
+        Task<DateTime?> GetLastPublishDate(bool isAgent, string idAgent = null);
 
-		Task<bool> SaveFooterTextAsync(string footerText);
+        Task<bool> SaveFooterTextAsync(string footerText);
 
 		Task<string> GetFooterTextAsync();
 
@@ -33,5 +33,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		Task<StyleGuide> GetStyleGuideAsync();
 
 		Task<bool> SetStyleGuideAsync(StyleGuide styleGuide);
-	}
+
+        Task<bool> IsWebsiteLaunchedAsync(string idAgent);
+    }
 }

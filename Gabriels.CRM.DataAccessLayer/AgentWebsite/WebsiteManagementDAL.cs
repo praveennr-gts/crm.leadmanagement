@@ -28,13 +28,17 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 		{
 		}
 
-		public async Task<bool> HasWebsiteChangedSincePublish(int idAppUser, bool isAgent = true)
-		{
-			var storedProcedure = isAgent
-				? "usp_CRM_AgentWebsite_HasWebsiteChangedSincePublish"
-				: "usp_CRM_BrokerWebsite_HasWebsiteChangedSincePublish";
+		public async Task<bool> HasWebsiteChangedSincePublish(int idAppUser, bool isAgent, string idAgent = null)
+        {
+            if (isAgent)
+            {
+                return await QueryFirstOrDefaultAsync<bool>("usp_CRM_AgentWebsite_HasWebsiteChangedSincePublish", new
+                {
+                    IdAgent = idAgent
+                });
+            }
 
-			return await QueryFirstOrDefaultAsync<bool>(storedProcedure, new
+            return await QueryFirstOrDefaultAsync<bool>("usp_CRM_BrokerWebsite_HasWebsiteChangedSincePublish", new
 			{
 				IdAppUser = idAppUser
 			});
@@ -56,25 +60,33 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
-		public async Task<SyncedToAffinityInfo> MarkWebsiteToBeSyncedToAffinity(int idAppUser, bool isAgent = true)
-		{
-			var storedProcedure = isAgent
-				? "usp_CRM_AgentWebsite_MarkWebsiteToBeSyncedToAffinity"
-				: "usp_CRM_BrokerWebsite_MarkWebsiteToBeSyncedToAffinity";
+		public async Task<SyncedToAffinityInfo> MarkWebsiteToBeSyncedToAffinity(int idAppUser, bool isAgent, string idAgent = null)
+        {
+            if (isAgent)
+            {
+                return await QueryFirstOrDefaultAsync<SyncedToAffinityInfo>("usp_CRM_AgentWebsite_MarkWebsiteToBeSyncedToAffinity", 1200, new
+                {
+                    IdAgent = idAgent
+                });
+            }
 
-			return await QueryFirstOrDefaultAsync<SyncedToAffinityInfo>(storedProcedure, 1200, new
+            return await QueryFirstOrDefaultAsync<SyncedToAffinityInfo>("usp_CRM_BrokerWebsite_MarkWebsiteToBeSyncedToAffinity", 1200, new
 			{
 				IdAppUser = idAppUser
 			});
 		}
 
-		public async Task<DateTime?> GetLastPublishDate(int idAppUser, bool isAgent = true)
-		{
-			var storedProcedure = isAgent
-				? "usp_CRM_AgentWebsite_GetLastPublishDate"
-				: "usp_CRM_BrokerWebsite_GetLastPublishDate";
+		public async Task<DateTime?> GetLastPublishDate(int idAppUser, bool isAgent, string idAgent = null)
+        {
+            if (isAgent)
+            {
+                return await QueryFirstOrDefaultAsync<DateTime?>("usp_CRM_AgentWebsite_GetLastPublishDate", new
+                {
+                    IdAgent = idAgent
+                });
+            }
 
-			return await QueryFirstOrDefaultAsync<DateTime?>(storedProcedure, new
+            return await QueryFirstOrDefaultAsync<DateTime?>("usp_CRM_BrokerWebsite_GetLastPublishDate", new
 			{
 				IdAppUser = idAppUser
 			});
@@ -155,5 +167,11 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				styleGuide.PrimaryFont,
 				styleGuide.SecondaryFont
 			});
-	}
+
+        public async Task<bool> IsWebsiteLaunchedAsync(string idAgent)
+            => await QueryFirstOrDefaultAsync<bool>("usp_CRM_AgentWebsite_IsWebsiteLaunched", new
+            {
+                IdAgent = idAgent
+            });
+    }
 }
