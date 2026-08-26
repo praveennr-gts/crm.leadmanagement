@@ -16,8 +16,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string IsPurchaseButtonEnabled = "isPurchaseButtonEnabled";
 		private const string PublishButtonWasPushed = "publishButtonWasPushed";
 		private const string GetLastPublishDate = "getLastPublishDate";
+        private const string IsLaunchButtonEnabled = "isLaunchButtonEnabled";
 
-		public IApplicationUserProvider ApplicationUserProvider { get; set; }
+        public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
 		public IWebsiteManagementBL WebsiteManagementBL { get; set; }
 
@@ -39,8 +40,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = await WebsiteManagementBL.HasWebsiteChangedSincePublish()
-					};
+						Data = await WebsiteManagementBL.HasWebsiteChangedSincePublish(true, ActionParameters.GetString("idAgent"))
+                    };
 				}
 
 				/*
@@ -59,11 +60,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				case PublishButtonWasPushed:
 				{
-					//TODO: move currentUser inside the NavigationManagementBL class logic and remove it from here
-					await NavigationManagementBL.TryGetAndSaveNavigationAsync(LeadManagementHelper.AdminAPIUrl, 
-						currentUser);
-
-					var response = await WebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity();
+					var response = await WebsiteManagementBL.MarkWebsiteToBeSyncedToAffinity(true, ActionParameters.GetString("idAgent"));
 
 					if (response.IdStatus)
 					{
@@ -96,8 +93,17 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Status = true,
 						Data = new
 						{
-							LastPublishDate = await WebsiteManagementBL.GetLastPublishDate()
-						}
+							LastPublishDate = await WebsiteManagementBL.GetLastPublishDate(true, ActionParameters.GetString("idAgent"))
+                        }
+					};
+				}
+
+				case IsLaunchButtonEnabled:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = !await WebsiteManagementBL.IsWebsiteLaunchedAsync(ActionParameters.GetString("idAgent"))
 					};
 				}
 

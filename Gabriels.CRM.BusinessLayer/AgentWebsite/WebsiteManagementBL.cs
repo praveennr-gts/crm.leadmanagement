@@ -22,22 +22,22 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			_websiteManagementDAL = websiteManagementDAL;
 		}
 
-		public async Task<bool> HasWebsiteChangedSincePublish(bool isAgent = true)
-			=> await _websiteManagementDAL.HasWebsiteChangedSincePublish(_idAppUser, isAgent);
+		public async Task<bool> HasWebsiteChangedSincePublish(bool isAgent, string idAgent = null)
+            => await _websiteManagementDAL.HasWebsiteChangedSincePublish(_idAppUser, isAgent, idAgent);
 
 		public async Task<bool> IsPaymentCompleted(bool isAgent, string idAgent = null)
 			=> await _websiteManagementDAL.IsPaymentCompleted(_idAppUser, isAgent, idAgent);
 
-		public async Task<SyncedToAffinity> MarkWebsiteToBeSyncedToAffinity(bool isAgent = true)
-		{
-			var result = await _websiteManagementDAL.MarkWebsiteToBeSyncedToAffinity(_idAppUser, isAgent);
+		public async Task<SyncedToAffinity> MarkWebsiteToBeSyncedToAffinity(bool isAgent, string idAgent = null)
+        {
+			var result = await _websiteManagementDAL.MarkWebsiteToBeSyncedToAffinity(_idAppUser, isAgent, idAgent);
 			return Mapper.Map<SyncedToAffinity>(result);
 		}
 
-		public async Task<DateTime?> GetLastPublishDate(bool isAgent = true)
-			=> await _websiteManagementDAL.GetLastPublishDate(_idAppUser, isAgent);
+		public async Task<DateTime?> GetLastPublishDate(bool isAgent, string idAgent = null)
+            => await _websiteManagementDAL.GetLastPublishDate(_idAppUser, isAgent, idAgent);
 
-		public async Task<bool> SaveFooterTextAsync(string footerText)
+        public async Task<bool> SaveFooterTextAsync(string footerText)
 			=> await _websiteManagementDAL.SaveFooterTextAsync(_idAppUser, footerText) > 0;
 
 		public async Task<string> GetFooterTextAsync()
@@ -72,5 +72,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		public async Task<bool> SetStyleGuideAsync(StyleGuide styleGuide)
 			=> await _websiteManagementDAL.SetStyleGuideAsync(_idAppUser, Mapper.Map<StyleGuideInfo>(styleGuide)) > 0;
-	}
+
+        public async Task<bool> IsWebsiteLaunchedAsync(string idAgent)
+            => await _websiteManagementDAL.IsWebsiteLaunchedAsync(idAgent);
+    }
 }

@@ -8,15 +8,15 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 {
 	public interface IWebsiteManagementDAL
 	{
-		Task<bool> HasWebsiteChangedSincePublish(int idAppUser, bool isAgent = true);
+		Task<bool> HasWebsiteChangedSincePublish(int idAppUser, bool isAgent, string idAgent = null);
 
-		Task<bool> IsPaymentCompleted(int idAppUser, bool isAgent, string idAgent = null);
+        Task<bool> IsPaymentCompleted(int idAppUser, bool isAgent, string idAgent = null);
 
-		Task<SyncedToAffinityInfo> MarkWebsiteToBeSyncedToAffinity(int idAppUser, bool isAgent = true);
+		Task<SyncedToAffinityInfo> MarkWebsiteToBeSyncedToAffinity(int idAppUser, bool isAgent, string idAgent = null);
 
-		Task<DateTime?> GetLastPublishDate(int idAppUser, bool isAgent = true);
+        Task<DateTime?> GetLastPublishDate(int idAppUser, bool isAgent, string idAgent = null);
 
-		Task<int> SaveFooterTextAsync(int idAppUser, string footerText);
+        Task<int> SaveFooterTextAsync(int idAppUser, string footerText);
 
 		Task<string> GetFooterTextAsync(int idAppUser);
 
@@ -33,5 +33,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 		Task<StyleGuideInfo> GetStyleGuideAsync(int idAppUser);
 
 		Task<int> SetStyleGuideAsync(int idAppUser, StyleGuideInfo styleGuide);
-	}
+
+        Task<bool> IsWebsiteLaunchedAsync(string idAgent);
+    }
 }
