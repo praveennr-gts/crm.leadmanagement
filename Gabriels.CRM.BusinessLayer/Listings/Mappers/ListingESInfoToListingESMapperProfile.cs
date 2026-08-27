@@ -546,25 +546,31 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.OpenHouseTime2, map => map.MapFrom(src => string.Empty))
 				.ForMember(dst => dst.OpenHouseTime3, map => map.MapFrom(src => string.Empty))
 				.ForMember(dst => dst.OpenHouseTime4, map => map.MapFrom(src => string.Empty))
-				.ForMember(dst => dst.OpenHousesFrom, map => map.MapFrom((src, dest, result) =>
-				{
-					if (src.OpenHouses != null && src.OpenHouses.Length > 0)
-					{
-						return src.OpenHouses.Where(oh => oh.From != null).Select(o => o.From.DateTime); // TODO filter here is potentially mangling data
-					}
+                .ForMember(dst => dst.OpenHousesFrom, map => map.MapFrom((src, dest, result) =>
+                {
+                    // Cache open houses per listing (key = ListingId, TTL = last OpenHouse.To + 1 hour,
+                    // refreshed on every call). If ES has no open house data for this listing, fall back
+                    // to whatever is currently cached.
+                    var openHouses = OpenHouseCacheProvider.GetOpenHouses(src.Id, src.OpenHouses);
+                    if (openHouses != null && openHouses.Length > 0)
+                    {
+                        return openHouses.Where(oh => oh.From != null).Select(o => o.From.DateTime); // TODO filter here is potentially mangling data
+                    }
 
-					return null;
-				}))
-				.ForMember(dst => dst.OpenHousesTo, map => map.MapFrom((src, dest, result) =>
-				{
-					if (src.OpenHouses != null && src.OpenHouses.Length > 0)
-					{
-						return src.OpenHouses.Where(oh => oh.To != null).Select(o => o.To.DateTime); // TODO filter here is potentially mangling data
-					}
+                    return null;
+                }))
+                .ForMember(dst => dst.OpenHousesTo, map => map.MapFrom((src, dest, result) =>
+                {
+                    // See OpenHousesFrom above - same ES-first, cache-fallback resolution.
+                    var openHouses = OpenHouseCacheProvider.GetOpenHouses(src.Id, src.OpenHouses);
+                    if (openHouses != null && openHouses.Length > 0)
+                    {
+                        return openHouses.Where(oh => oh.To != null).Select(o => o.To.DateTime); // TODO filter here is potentially mangling data
+                    }
 
-					return null;
-				}))
-				.ForMember(dst => dst.OpenHouseCustom, map => map.MapFrom((src, dest, result) =>
+                    return null;
+                }))
+                .ForMember(dst => dst.OpenHouseCustom, map => map.MapFrom((src, dest, result) =>
 				{
 					if (src.OpenHouses != null && src.OpenHouses.Length > 0)
 					{
