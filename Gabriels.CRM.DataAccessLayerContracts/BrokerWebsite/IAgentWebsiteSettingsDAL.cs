@@ -9,7 +9,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.BrokerWebsite
 	{
 		Task<string> GetDefaultPayloadAsync();
 
-		Task<int> ActivateAsync(int idWebsite, string idAgent, bool isTeam);
+		Task<int> ActivateAsync(int idWebsite, string idAgent, bool isTeam, string email, string firstName, string lastName);
 
 		Task<int> DeActivateAsync(int idWebsite, string idAgent);
 

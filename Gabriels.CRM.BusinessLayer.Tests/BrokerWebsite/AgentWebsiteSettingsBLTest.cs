@@ -58,11 +58,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
         public async Task Test_ActivateAsync()
         {
             //Arrange
-            agentWebsiteSettingsDAL.Setup(dal => dal.ActivateAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
+            agentWebsiteSettingsDAL.Setup(dal => dal.ActivateAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
                 .Returns(Task.FromResult<int>(1));
 
             //Act
-            var result = await agentWebsiteSettingsBL.ActivateAsync(It.IsAny<string>(), It.IsAny<bool>());
+            var result = await agentWebsiteSettingsBL.ActivateAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
 
             //Assert
             Assert.IsTrue(result);
@@ -72,11 +72,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.BrokerWebsite
         public async Task Test_ActivateAsync_ReturnsFalse_WhenDALReturnsZero()
         {
             //Arrange
-            agentWebsiteSettingsDAL.Setup(dal => dal.ActivateAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
+            agentWebsiteSettingsDAL.Setup(dal => dal.ActivateAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
                 .Returns(Task.FromResult<int>(0));
 
             //Act
-            var result = await agentWebsiteSettingsBL.ActivateAsync(It.IsAny<string>(), It.IsAny<bool>());
+            var result = await agentWebsiteSettingsBL.ActivateAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
 
             //Assert
             Assert.IsFalse(result);
