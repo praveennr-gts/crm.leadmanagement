@@ -11,7 +11,7 @@ using System.Collections.Generic;
 
 namespace Gabriels.CRM.DataAccessLayer.Utilities
 {
-	static class TVPColumnDefinition
+	public static class TVPColumnDefinition
 	{
 		public static List<string> ContactPhone { get; } = new List<string>
 		{

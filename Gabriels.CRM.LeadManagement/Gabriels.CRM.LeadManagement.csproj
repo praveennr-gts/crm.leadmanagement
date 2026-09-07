@@ -3,6 +3,18 @@
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <WarningsNotAsErrors>NU1803</WarningsNotAsErrors>
+    <!--
+      MSB3270: the project builds as AnyCPU while Magick.NET-Q16-x64 is an x64-only
+      assembly. The warning is correct, and the constraint is real - this application only
+      runs in a 64-bit app pool, and would fail with a BadImageFormatException in a 32-bit
+      one. Suppressed because it is a permanent condition rather than something to fix,
+      and it fires on every build.
+
+      ! Enable 32-Bit Applications must stay False on the IIS app pool. If that ever needs
+      to change, swap the package for Magick.NET-Q16-AnyCPU, which carries both native
+      binaries and picks at runtime, and remove this setting.
+    -->
+    <ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>None</ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>
   </PropertyGroup>
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>

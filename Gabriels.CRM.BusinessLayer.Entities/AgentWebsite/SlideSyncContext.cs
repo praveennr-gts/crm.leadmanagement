@@ -29,6 +29,17 @@ namespace Gabriels.CRM.BusinessLayer.Entities.AgentWebsite
 		/// <summary>DisplayOption.UseMediaInRandomOrder - drives which insertion strategy applies.</summary>
 		public bool UseMediaInRandomOrder { get; set; }
 
+		/// <summary>
+		/// Which set of listings the carousel follows: "AgentListings" or "BrokerListings".
+		/// See <see cref="AgentWebsite.ListingSource"/>.
+		/// </summary>
+		/// <remarks>
+		/// Read by EnforceMutualExclusivityAsync, which only removes brokerage-sourced slides when
+		/// the carousel is meant to follow the agent's own listings. A carousel deliberately set to
+		/// BrokerListings has nothing to enforce.
+		/// </remarks>
+		public string ListingSource { get; set; }
+
 		/// <summary>Query context used to fetch this user's listings feed.</summary>
 		public ListingsQueryContext ListingsQueryContext { get; set; }
 

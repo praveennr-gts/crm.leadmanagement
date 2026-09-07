@@ -1,6 +1,6 @@
 ﻿namespace Gabriels.CRM.DataAccessLayer.Utilities
 {
-	static class TVPType
+	public static class TVPType
 	{
 		public const string ContactPhone = "dbo.ContactPhoneTVP";
 		public const string ContactEmail = "dbo.ContactEmailTVP";

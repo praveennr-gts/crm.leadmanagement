@@ -50,6 +50,8 @@
     <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer.Entities\Gabriels.CRM.DataAccessLayer.Entities.csproj" />
     <ProjectReference Include="..\Gabriels.CRM.DataAccessLayerContracts\Gabriels.CRM.DataAccessLayerContracts.csproj" />
     <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer\Gabriels.CRM.DataAccessLayer.csproj" />
+    <ProjectReference Include="..\Gabriels.CRM.Services.MediaCarouselSync.Tests\Gabriels.CRM.Services.MediaCarouselSync.Tests.csproj" />
+    <ProjectReference Include="..\Gabriels.CRM.Services.MediaCarouselSync\Gabriels.CRM.Services.MediaCarouselSync.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="_dlls\Gabriels.CRM.Common.XmlSerializers.dll" />

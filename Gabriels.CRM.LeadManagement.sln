@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 16
-VisualStudioVersion = 16.0.29609.76
+# Visual Studio Version 17
+VisualStudioVersion = 17.7.34221.43
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.LeadManagement", "Gabriels.CRM.LeadManagement\Gabriels.CRM.LeadManagement.csproj", "{557B98AD-A500-42C3-9832-3CCB0700DC97}"
 EndProject
@@ -61,6 +61,10 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Gabriels.CRM.DbUp.Tests", "Gabriels.CRM.DbUp.Tests\Gabriels.CRM.DbUp.Tests.csproj", "{856037E9-78C8-4641-BDB8-423CF334B118}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Gabriels.CRM.Common.Entities", "Gabriels.CRM.Common.Entities\Gabriels.CRM.Common.Entities.csproj", "{99535502-A0A7-4C5B-A6F9-FF839DF70E7D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.Services.MediaCarouselSync", "Gabriels.CRM.Services.MediaCarouselSync\Gabriels.CRM.Services.MediaCarouselSync.csproj", "{6D1B7A1F-5C2D-4F00-9B12-3F4A2B6D7E80}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Gabriels.CRM.Services.MediaCarouselSync.Tests", "Gabriels.CRM.Services.MediaCarouselSync.Tests\Gabriels.CRM.Services.MediaCarouselSync.Tests.csproj", "{6D3C8B63-D272-49E2-AAB3-6A53ABA55CD6}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -297,6 +301,30 @@ Global
 		{99535502-A0A7-4C5B-A6F9-FF839DF70E7D}.Staging|Any CPU.Build.0 = Staging|Any CPU
 		{99535502-A0A7-4C5B-A6F9-FF839DF70E7D}.Staging|x86.ActiveCfg = Staging|Any CPU
 		{99535502-A0A7-4C5B-A6F9-FF839DF70E7D}.Staging|x86.Build.0 = Staging|Any CPU
+		{6D1B7A1F-5C2D-4F00-9B12-3F4A2B6D7E80}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6D1B7A1F-5C2D-4F00-9B12-3F4A2B6D7E80}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6D1B7A1F-5C2D-4F00-9B12-3F4A2B6D7E80}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{6D1B7A1F-5C2D-4F00-9B12-3F4A2B6D7E80}.Debug|x86.Build.0 = Debug|Any CPU
+		{6D1B7A1F-5C2D-4F00-9B12-3F4A2B6D7E80}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6D1B7A1F-5C2D-4F00-9B12-3F4A2B6D7E80}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6D1B7A1F-5C2D-4F00-9B12-3F4A2B6D7E80}.Release|x86.ActiveCfg = Release|Any CPU
+		{6D1B7A1F-5C2D-4F00-9B12-3F4A2B6D7E80}.Release|x86.Build.0 = Release|Any CPU
+		{6D1B7A1F-5C2D-4F00-9B12-3F4A2B6D7E80}.Staging|Any CPU.ActiveCfg = Debug|Any CPU
+		{6D1B7A1F-5C2D-4F00-9B12-3F4A2B6D7E80}.Staging|Any CPU.Build.0 = Debug|Any CPU
+		{6D1B7A1F-5C2D-4F00-9B12-3F4A2B6D7E80}.Staging|x86.ActiveCfg = Debug|Any CPU
+		{6D1B7A1F-5C2D-4F00-9B12-3F4A2B6D7E80}.Staging|x86.Build.0 = Debug|Any CPU
+		{6D3C8B63-D272-49E2-AAB3-6A53ABA55CD6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6D3C8B63-D272-49E2-AAB3-6A53ABA55CD6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6D3C8B63-D272-49E2-AAB3-6A53ABA55CD6}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{6D3C8B63-D272-49E2-AAB3-6A53ABA55CD6}.Debug|x86.Build.0 = Debug|Any CPU
+		{6D3C8B63-D272-49E2-AAB3-6A53ABA55CD6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6D3C8B63-D272-49E2-AAB3-6A53ABA55CD6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6D3C8B63-D272-49E2-AAB3-6A53ABA55CD6}.Release|x86.ActiveCfg = Release|Any CPU
+		{6D3C8B63-D272-49E2-AAB3-6A53ABA55CD6}.Release|x86.Build.0 = Release|Any CPU
+		{6D3C8B63-D272-49E2-AAB3-6A53ABA55CD6}.Staging|Any CPU.ActiveCfg = Staging|Any CPU
+		{6D3C8B63-D272-49E2-AAB3-6A53ABA55CD6}.Staging|Any CPU.Build.0 = Staging|Any CPU
+		{6D3C8B63-D272-49E2-AAB3-6A53ABA55CD6}.Staging|x86.ActiveCfg = Staging|Any CPU
+		{6D3C8B63-D272-49E2-AAB3-6A53ABA55CD6}.Staging|x86.Build.0 = Staging|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -321,6 +349,8 @@ Global
 		{0CAFF290-E6AB-4FA9-BC76-827EE3E1B862} = {6EBE977C-B96F-4D84-A732-5B398D07B6AC}
 		{856037E9-78C8-4641-BDB8-423CF334B118} = {51076ECA-1C6B-460F-A0DA-DF60C33B09A7}
 		{99535502-A0A7-4C5B-A6F9-FF839DF70E7D} = {0ECA0184-2578-4489-B4E2-0371A44423BA}
+		{6D1B7A1F-5C2D-4F00-9B12-3F4A2B6D7E80} = {6EBE977C-B96F-4D84-A732-5B398D07B6AC}
+		{6D3C8B63-D272-49E2-AAB3-6A53ABA55CD6} = {51076ECA-1C6B-460F-A0DA-DF60C33B09A7}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {DF573ABF-E5DF-478D-BC1F-B3546D26C936}

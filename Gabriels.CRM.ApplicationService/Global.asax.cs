@@ -1,13 +1,10 @@
-﻿using System;
-using Autofac.Integration.WebApi;
+﻿using Autofac.Integration.WebApi;
 using Gabriels.CRM.ModuleContainer;
 using log4net.Config;
 using System.Collections.Generic;
 using System.Reflection;
-using System.Security.Cryptography;
 using System.Web;
 using System.Web.Http;
-using Gabriels.CRM.Common.Logging;
 using Module = Autofac.Module;
 
 namespace Gabriels.CRM.ApplicationService
