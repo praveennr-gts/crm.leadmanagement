@@ -236,9 +236,9 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(TypeMultimediaInfo.UploaderAppUserId),
 			nameof(TypeMultimediaInfo.Title),
 			nameof(TypeMultimediaInfo.UploadedDate)
-		};        
+		};
 
-        public static List<string> Slide { get; } = new List<string>
+		public static List<string> Slide { get; } = new List<string>
 		{
 			nameof(SlideInfo.IdSlide),
 			nameof(SlideInfo.IdListing),
@@ -249,7 +249,26 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(SlideInfo.Active),
 			nameof(SlideInfo.Type),
 			nameof(SlideInfo.OrderNo),
-			nameof(SlideInfo.Location)
+			nameof(SlideInfo.Location),
+			nameof(SlideInfo.SlideOrigin)          // NEW - keep last, matches SlideTVP column order
+		};
+
+		public static List<string> FeedSnapshot { get; } = new List<string>
+		{
+			nameof(FeedSnapshotInfo.IdListing)
+		};
+
+		public static List<string> MediaCarouselSyncAudit { get; } = new List<string>
+		{
+			nameof(MediaCarouselSyncAuditInfo.IdRun),
+			nameof(MediaCarouselSyncAuditInfo.IdAppUser),
+			nameof(MediaCarouselSyncAuditInfo.IdWebsite),
+			nameof(MediaCarouselSyncAuditInfo.IsAgent),
+			nameof(MediaCarouselSyncAuditInfo.ActionType),
+			nameof(MediaCarouselSyncAuditInfo.IdListing),
+			nameof(MediaCarouselSyncAuditInfo.IdSlide),
+			nameof(MediaCarouselSyncAuditInfo.Details),
+			nameof(MediaCarouselSyncAuditInfo.CreatedAtUtc)
 		};
 
 		public static List<string> Section { get; } = new List<string>

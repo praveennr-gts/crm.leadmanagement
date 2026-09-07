@@ -62,7 +62,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(Dictionary<string, object> filters,
 			ListingFilterType filterType = ListingFilterType.All,
-			ElasticSearchType elasticSearchType = ElasticSearchType.Listings, 
+			ElasticSearchType elasticSearchType = ElasticSearchType.Listings,
 			string[] fields = null, bool excludeFields = false, ListingsQueryContext context = null);
 
 		Task<Tuple<IEnumerable<ListingES>, int>> GetESRecordsByIdsAsync(string accountHierarchy, string[] ids,
@@ -103,5 +103,17 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		/// </summary>
 		/// <param name="queryContext">The query context describing whose feed to fetch.</param>
 		Task<IEnumerable<ListingES>> GetExclusiveListingsFeedAsync(ListingsQueryContext queryContext);
+
+
+		/// <summary>
+		/// The brokerage's top listings for the Media Carousel fallback.
+		/// </summary>
+		/// <remarks>
+		/// Contract the sync relies on: returns AT MOST <paramref name="count"/> listings, all of
+		/// them runnable — sales channel, image present — ordered by price descending. The caller
+		/// activates everything returned without further filtering.
+		/// Scoped to the brokerage (IdWebsite) carried by the context, not to the agent.
+		/// </remarks>
+		Task<IEnumerable<ListingES>> GetFallbackBrokerListingsFeedAsync(ListingsQueryContext context, int count);
 	}
 }

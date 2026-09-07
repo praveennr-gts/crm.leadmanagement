@@ -41,7 +41,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Listings
 		/// <summary>
 		/// Flattened list of AccountHierarchy values from the user's ContextAccounts.
 		/// We only carry the hierarchies because that's the only field
-		/// <see cref="Listings.ListingsBL.GetFilteredListingsAsync"/> reads from them.
+		/// GetFilteredListingsAsync reads from them.
 		/// </summary>
 		public IEnumerable<string> ContextAccountHierarchies { get; set; }
 	}

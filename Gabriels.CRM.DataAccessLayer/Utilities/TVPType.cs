@@ -42,5 +42,7 @@
 		public const string EnterListingsMultimedia = "dbo.EnterListingsMultimediaTVP";
 		public const string RoundRobin = "dbo.SupportServiceRoundRobinTVP";
         public const string Amenities = "dbo.AmenitiesTVP";
-    }
+        public const string FeedSnapshot = "dbo.FeedSnapshotTVP";
+        public const string MediaCarouselSyncAudit = "dbo.MediaCarouselSyncAuditTVP";
+	}
 }

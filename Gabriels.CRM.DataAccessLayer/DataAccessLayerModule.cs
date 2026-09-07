@@ -260,6 +260,8 @@ namespace Gabriels.CRM.DataAccessLayer
 
             builder.RegisterType<EnterListingsDAL>().As<IEnterListingsDAL>();
 
+            builder.RegisterType<FeedSnapshotDAL>().As<IFeedSnapshotDAL>();
+			
 			//SupportService
 			builder.RegisterType<SupportServiceDAL>().As<ISupportServiceDAL>();
 

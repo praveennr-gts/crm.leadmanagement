@@ -732,6 +732,20 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			var result = exclusiveListings.ToList();
 			return result.Any() ? result : (IEnumerable<ListingES>)new List<ListingES>();
 		}
+
+		/// <summary>
+		/// The brokerage's top listings for the Media Carousel fallback.
+		/// </summary>
+		/// <remarks>
+		/// Contract the sync relies on: returns AT MOST <paramref name="count"/> listings, all of
+		/// them runnable — sales channel, image present — ordered by price descending. The caller
+		/// activates everything returned without further filtering.
+		/// Scoped to the brokerage (IdWebsite) carried by the context, not to the agent.
+		/// </remarks>
+		public Task<IEnumerable<ListingES>> GetFallbackBrokerListingsFeedAsync(ListingsQueryContext context, int count)
+		{
+			//TODO: implement - sales channel only, image present, ordered by price descending, at most `count` results. The caller activates everything returned as-is.
+			return Task.FromResult<IEnumerable<ListingES>>(new List<ListingES>());
+		}
 	}
 }
-

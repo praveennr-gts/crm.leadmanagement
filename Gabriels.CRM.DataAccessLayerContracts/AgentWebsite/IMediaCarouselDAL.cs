@@ -39,8 +39,10 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 
 		Task<int> SetAutoActivateNewListingSlidesAsync(int idAppUser, bool autoActivate);
 
+		[Obsolete]
 		Task<string> GetFeedListingIdsAsync(int idAppUser);
 
+		[Obsolete]
 		Task<int> SetFeedListingIdsAsync(int idAppUser, string feedListingIds);
 
 		Task<bool> GetHasNewListingsBeenAddedAsync(int idAppUser);

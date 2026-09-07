@@ -245,12 +245,14 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				AutoActivate = autoActivate
 			});
 
+		[Obsolete]
 		public async Task<string> GetFeedListingIdsAsync(int idAppUser)
 			=> await QueryFirstOrDefaultAsync<string>("usp_CRM_BrokerWebsiteMediaCarousel_GetFeedListingIds", new
 			{
 				IdAppUser = idAppUser
 			});
 
+		[Obsolete]
 		public async Task<int> SetFeedListingIdsAsync(int idAppUser, string feedListingIds)
 			=> await ExecuteAsync("usp_CRM_BrokerWebsiteMediaCarousel_SetFeedListingIds", new
 			{

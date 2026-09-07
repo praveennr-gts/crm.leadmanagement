@@ -51,14 +51,21 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		Task<bool> CheckNewFeedListingsThrottled(int idAppUser);
 
 		/// <summary>
-		/// Reconciles a single user's listing slides against the current ES feed.
-		/// Deletes stale active slides; adds new ones when AutoActivate is enabled.
+		/// Reconciles one user's listing slides against the current feed: removes what no longer
+		/// belongs, activates what is new, and falls back to brokerage listings when the carousel
+		/// would otherwise run empty.
 		/// </summary>
-		/// <param name="idAppUser">The user whose slides are being reconciled.</param>
-		/// <param name="isAgent">True for agent users, false for brokers.</param>
-		/// <param name="autoActivateEnabled">Whether the user is opted-in to auto-activate.</param>
-		/// <param name="context">The listings query context built from the SP row.</param>
-		/// <returns>A <see cref="UserSyncOutcome"/> describing what was changed.</returns>
-		Task<UserSyncOutcome> SyncListingSlidesAsync(int idAppUser, bool isAgent, bool autoActivateEnabled, ListingsQueryContext context);
+		Task<UserSyncOutcome> SyncListingSlidesAsync(SlideSyncContext context);
+
+		/// <summary>
+		/// Fills an empty carousel from the brokerage's top listings. Exposed so the agent creation
+		/// flow seeds a new carousel through the same path.
+		/// </summary>
+		Task<bool> ApplyBrokerFallbackAsync(SlideSyncContext context, UserSyncOutcome outcome);
+
+		/// <summary>
+		/// Removes brokerage-sourced slides once the agent has listings of their own.
+		/// </summary>
+		Task<bool> EnforceMutualExclusivityAsync(SlideSyncContext context, UserSyncOutcome outcome);
 	}
 }
