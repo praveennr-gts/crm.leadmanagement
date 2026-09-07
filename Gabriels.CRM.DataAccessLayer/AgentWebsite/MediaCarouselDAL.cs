@@ -82,6 +82,9 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
+		/// ListingSource rides on the display option rather than getting its own pair of procedures - it is carousel configuration,
+		/// it sits beside AutoActivate and UseMediaInRandomOrder, and the sync already reads that row.
+		/// So there is exactly one DAL change: the parameter object in SetDisplayOptionAsync has to carry the new column, or the value is silently dropped on the way to SQL.
 		public async Task<int> SetDisplayOptionAsync(
 			int idAppUser, DisplayOptionInfo displayOptionInfo, bool isAgent = true)
 		{
@@ -98,6 +101,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				displayOptionInfo.AutoActivate,
 				displayOptionInfo.AutoUpdateListings,
 				displayOptionInfo.UseMediaInRandomOrder,
+				displayOptionInfo.ListingSource, // NEW
 			});
 		}
 

@@ -1,4 +1,4 @@
-﻿namespace Gabriels.CRM.BusinessLayer.Entities.AgentWebsite
+namespace Gabriels.CRM.BusinessLayer.Entities.AgentWebsite
 {
 	/// <summary>
 	/// Controls the way the Media Carousel is being displayed
@@ -37,6 +37,17 @@
 
 		public bool? AutoActivate { get; set; }
 
+		/// <summary>
+		/// Which set of listings the carousel is built from:
+		/// "AgentListings" || "BrokerListings". See <see cref="AgentWebsite.ListingSource"/>.
+		/// </summary>
+		/// <remarks>
+		/// Records the choice the agent made, so the nightly sync knows which feed the carousel is
+		/// meant to follow. This is the carousel-level switch; SlideOrigin on each slide records
+		/// where that individual slide came from.
+		/// </remarks>
+		public string ListingSource { get; set; }
+
 		public DisplayOption()
 		{
 			ActiveMedia = AllOptionString;
@@ -47,6 +58,7 @@
 			AutoActivate = true;
 			AutoUpdateListings = true;
 			UseMediaInRandomOrder = false;
+			ListingSource = AgentWebsite.ListingSource.AgentListings;
 		}
 	}
 }

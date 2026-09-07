@@ -67,5 +67,27 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// Removes brokerage-sourced slides once the agent has listings of their own.
 		/// </summary>
 		Task<bool> EnforceMutualExclusivityAsync(SlideSyncContext context, UserSyncOutcome outcome);
+
+		/// <summary>
+		/// The brokerage's listings, as listing slides, for the Broker Listings picker.
+		/// </summary>
+		/// <remarks>
+		/// Scoped to the brokerage rather than to the logged-in user, so an agent gets the
+		/// brokerage's listings rather than their own. Returns listing slides only - never custom,
+		/// location or neighborhood slides - and persists nothing. Slides already on the carousel
+		/// come back active so the picker can show what is running.
+		/// </remarks>
+		Task<IEnumerable<Slide>> GetBrokerListingSlidesAsync(int idAppUser, bool isAgent);
+
+		/// <summary>
+		/// Which set of listings the carousel is built from: "AgentListings" or "BrokerListings".
+		/// </summary>
+		Task<string> GetListingSourceAsync(int idAppUser, bool isAgent = true);
+
+		/// <summary>
+		/// Records which set of listings the carousel is built from, removing the listing slides
+		/// belonging to the previous source. Other slide types are left alone.
+		/// </summary>
+		Task<bool> SetListingSourceAsync(int idAppUser, string listingSource, bool isAgent = true, bool removeExistingListingSlides = true);
 	}
 }

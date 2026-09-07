@@ -3,6 +3,12 @@ namespace Gabriels.CRM.BusinessLayer.Entities.AgentWebsite
 	/// <summary>
 	/// Where a slide came from. Persisted on the slide record so fallback cleanup
 	/// and mutual exclusivity are enforceable and auditable.
+	///
+	/// Update:
+	/// BrokerSelected - a brokerage listing the AGENT chose from the Broker Listings
+	/// picker.Distinct from BrokerFallback, which the system applied on its own when
+	/// a carousel would otherwise have published nothing.Both are brokerage-sourced;
+	/// only one of them was a human decision, and support will want to tell them apart.
 	/// </summary>
 	public static class SlideOrigin
 	{
@@ -13,6 +19,11 @@ namespace Gabriels.CRM.BusinessLayer.Entities.AgentWebsite
 		public const string BrokerFallback = "BrokerFallback";
 
 		public const string AutoActivated = "AutoActivated";
+
+		/// <summary>
+		/// A brokerage listing the agent picked while the source was BrokerListings.
+		/// </summary>
+		public const string BrokerSelected = "BrokerSelected";
 	}
 
 	/// <summary>

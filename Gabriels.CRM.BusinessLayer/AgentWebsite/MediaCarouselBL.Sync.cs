@@ -426,8 +426,15 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				$"MediaCarouselSync: Auto Activate re-enabled for IdAppUser {context.IdAppUser}."));
 		}
 
+		/// <summary>
+		/// IsBrokerSourced decides what mutual exclusivity removes once an agent's own listings arrive.
+		/// BrokerSelected has to be in that set - otherwise an agent who switches back to My Listings
+		/// keeps the brokerage slides they picked earlier, and the two sets end up mixed,
+		/// which is the one thing the rule exists to prevent.
+		/// </summary>
 		private static bool IsBrokerSourced(string slideOrigin)
 			=> string.Equals(slideOrigin, SlideOrigin.BrokerFallback, StringComparison.OrdinalIgnoreCase)
+			   || string.Equals(slideOrigin, SlideOrigin.BrokerSelected, StringComparison.OrdinalIgnoreCase)
 			   || string.Equals(slideOrigin, SlideOrigin.InheritedFromDefaultAgent, StringComparison.OrdinalIgnoreCase);
 
 		private static void AddAuditEntry(SlideSyncContext context, UserSyncOutcome outcome,
