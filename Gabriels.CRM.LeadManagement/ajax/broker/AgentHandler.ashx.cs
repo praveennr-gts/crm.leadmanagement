@@ -47,8 +47,11 @@ namespace LeadManagement.ajax.broker
 					{
 						Status = await AgentWebsiteSettingsBL.ActivateAsync(
 							ActionParameters.GetString("IdAgent"),
-							ActionParameters.GetBoolOrNull("IsTeam") ?? false
-						),
+							ActionParameters.GetBoolOrNull("IsTeam") ?? false,
+                            ActionParameters.GetString("Email"),
+                            ActionParameters.GetString("FirstName"),
+                            ActionParameters.GetString("LastName")
+                        ),
 						Data = null,
 						// TODO: add custom message here, if Status = false
 						//Message = response

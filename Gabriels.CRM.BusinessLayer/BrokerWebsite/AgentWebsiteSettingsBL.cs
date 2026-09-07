@@ -26,8 +26,8 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 		public async Task<string> GetDefaultPayloadAsync()
 			=> await _agentWebsiteSettingsDAL.GetDefaultPayloadAsync();
 
-		public async Task<bool> ActivateAsync(string idAgent, bool isTeam)
-			=> await _agentWebsiteSettingsDAL.ActivateAsync(_idWebsite, idAgent, isTeam) > 0;
+		public async Task<bool> ActivateAsync(string idAgent, bool isTeam, string email, string firstName, string lastName)
+			=> await _agentWebsiteSettingsDAL.ActivateAsync(_idWebsite, idAgent, isTeam, email, firstName, lastName) > 0;
 
 		public async Task<bool> DeActivateAsync(string idAgent)
 			=> await _agentWebsiteSettingsDAL.DeActivateAsync(_idWebsite, idAgent) > 0;

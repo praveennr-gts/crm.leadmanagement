@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 {
-	public class AgentWebsiteSettingsDAL : BaseDataAccessLayer, IAgentWebsiteSettingsDAL
+    public class AgentWebsiteSettingsDAL : BaseDataAccessLayer, IAgentWebsiteSettingsDAL
 	{
 		public AgentWebsiteSettingsDAL(ISqlConfigurationProvider sqlConfigurationProvider,
 			IQueryStatsMessageProvider queryStatsMessageProvider)
@@ -20,13 +20,16 @@ namespace Gabriels.CRM.DataAccessLayer.BrokerWebsite
 		public async Task<string> GetDefaultPayloadAsync()
 			=> await QueryFirstOrDefaultAsync<string>("usp_CRM_BrokerWebsite_AgentWebsiteDefaultPayloadToAffinity");
 
-		public async Task<int> ActivateAsync(int idWebsite, string idAgent, bool isTeam)
+		public async Task<int> ActivateAsync(int idWebsite, string idAgent, bool isTeam, string email, string firstName, string lastName)
 			=> await ExecuteAsync("usp_CRM_BrokerWebsite_AgentWebsiteActivation", new
 			{
 				IdWebsite = idWebsite,
 				IdAgent = idAgent,
-				IsTeam = isTeam
-			});
+				IsTeam = isTeam,
+                Email = email,
+                FirstName = firstName,
+                LastName = lastName
+            });
 
 		public async Task<int> DeActivateAsync(int idWebsite, string idAgent)
 			=> await ExecuteAsync("usp_CRM_BrokerWebsite_AgentWebsiteDeActivation", new

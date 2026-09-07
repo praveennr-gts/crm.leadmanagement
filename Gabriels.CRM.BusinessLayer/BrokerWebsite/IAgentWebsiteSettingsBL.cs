@@ -9,9 +9,9 @@ namespace Gabriels.CRM.BusinessLayer.BrokerWebsite
 	{
 		Task<string> GetDefaultPayloadAsync();
 
-		Task<bool> ActivateAsync(string idAgent, bool isTeam);
+		Task<bool> ActivateAsync(string idAgent, bool isTeam, string email, string firstName, string lastName);
 
-		Task<bool> DeActivateAsync(string idAgent);
+        Task<bool> DeActivateAsync(string idAgent);
 
 		Task<AgentWebsitePlanData> GetAgentWebsitePlanByIdAgentAsync(string idAgent);
 
