@@ -11,6 +11,22 @@
 -- No downtime. Safe to re-run.
 -- =====================================================================
 
+-- ---------------------------------------------------------------------
+-- Run these first: they print the three definitions that have to be edited.
+-- Copy each into a new window, apply the change described below, and run it.
+-- ---------------------------------------------------------------------
+
+EXEC sp_helptext 'usp_CRM_BrokerWebsiteMediaCarousel_GetDisplayOption';
+EXEC sp_helptext 'usp_CRM_AgentWebsiteMediaCarousel_SetDisplayOption';
+EXEC sp_helptext 'usp_CRM_BrokerWebsiteMediaCarousel_SetDisplayOption';
+GO
+
+-- ! Do not write these three from a template. The broker procedures in this family
+--   carry side effects the agent ones do not - usp_CRM_BrokerWebsiteMediaCarousel_GetSlides
+--   updates BrokerWebsite_TrialPeriod, for instance - so a plausible-looking rewrite
+--   can silently drop behaviour. Edit the live definition, nothing else.
+
+
 SET ANSI_NULLS ON
 GO
 

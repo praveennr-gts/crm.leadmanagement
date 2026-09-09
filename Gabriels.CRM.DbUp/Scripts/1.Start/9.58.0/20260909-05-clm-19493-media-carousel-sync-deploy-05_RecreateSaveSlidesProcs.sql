@@ -8,6 +8,20 @@
 -- SET list and the INSERT column/SELECT lists. Inserts default a missing origin
 -- to 'AgentSelected', which covers UI saves - the sync always sets it explicitly.
 --
+-- ! ONE SYNTAX CHANGE beyond the new column, in both procedures:
+--
+--       UPDATE [AgentWebsiteMediaCarousel_Slides]   ->   UPDATE a
+--
+--   The FROM clause already aliases that same table as "a", and the new SlideOrigin
+--   line is the first thing in either procedure to reference the alias in the SET
+--   list - ISNULL(b.SlideOrigin, a.SlideOrigin), so an incoming NULL keeps whatever
+--   origin the slide already had rather than blanking it. Targeting the alias is the
+--   unambiguous form of the same statement. Behaviour is identical.
+--
+--   The alternative was ISNULL(b.SlideOrigin, 'AgentSelected'), which would relabel a
+--   BrokerFallback slide as agent-chosen every time a caller saved without setting the
+--   column - and mutual exclusivity would then never clean it up.
+--
 -- ⚠️ Behaviour left as-is, deliberately, but worth knowing: the IF EXISTS test
 --    means a batch is treated as ALL updates or ALL inserts. A batch mixing new
 --    and existing slides silently drops the new ones. Callers must send one kind
@@ -39,7 +53,7 @@ WHERE b.IdAppUser=@IdAppUser
 			WHERE ISNULL(IdSlide, '') <> ''
 			)
 	BEGIN
-		UPDATE [AgentWebsiteMediaCarousel_Slides]
+		UPDATE a
 		SET [IdListing] = b.[IdListing]
 			,[Title] = b.[Title]
 			,[clickThroughLink] = b.[clickThroughLink]
@@ -129,7 +143,7 @@ WHERE b.IdAppUser=@IdAppUser
 			WHERE ISNULL(IdSlide, '') <> ''
 			)
 	BEGIN
-		UPDATE [BrokerWebsiteMediaCarousel_Slides]
+		UPDATE a
 		SET [IdListing] = b.[IdListing]
 			,[Title] = b.[Title]
 			,[clickThroughLink] = b.[clickThroughLink]
