@@ -30,7 +30,7 @@ procedures. Deploying them separately means editing the same objects twice.
 
 ## Before the deployment starts
 
-Three things have to happen before script 01, and two of them cannot be done afterwards.
+Two things, and the second cannot be done afterwards.
 
 **1. Run script 00 and read the output.** Three of its checks gate the deployment — see the next
 section.
@@ -39,23 +39,7 @@ section.
 05, 06, 07 and 13 replace them, and the only copy of what was there before is whatever is captured
 now. The statements are at the top of script 98.
 
-**3. Script the three procedures that script 07 cannot.** Script 07 contains one complete
-procedure and instructions for three more, because those definitions were not available when it
-was written:
-
-| Procedure | Change |
-|---|---|
-| `usp_CRM_BrokerWebsiteMediaCarousel_GetDisplayOption` | add `,ListingSource` to the select list |
-| `usp_CRM_AgentWebsiteMediaCarousel_SetDisplayOption` | add `@ListingSource VARCHAR(20) = NULL` and `,ListingSource = ISNULL(@ListingSource, ListingSource)` |
-| `usp_CRM_BrokerWebsiteMediaCarousel_SetDisplayOption` | same |
-
-Script 07 opens with `sp_helptext` for all three so they can be scripted from live. **Edit the live
-definition rather than writing from a template** — the broker procedures in this family carry side
-effects the agent ones do not, and a plausible-looking rewrite can silently drop behaviour.
-
-`ISNULL(@ListingSource, ListingSource)` matters: a straight assignment lets any caller still
-sending the old parameter list blank the column, and a blank there quietly points a carousel at the
-other listings feed, which site visitors see.
+Every script in the set is now complete — there is no hand-editing left anywhere in it.
 
 ---
 
@@ -70,7 +54,7 @@ other listings feed, which site visitors see.
 | 04 | `RecreateSlideTVP` | drops 2 procedures, recreates the type | **opens** |
 | 05 | `RecreateSaveSlidesProcs` | recreates both `SaveSlides` | **closes** |
 | 06 | `AlterGetSlidesProcs` | `GetSlides` returns `Location` + `SlideOrigin` | no |
-| 07 | `AlterDisplayOptionProcs` | display option procedures carry `ListingSource` | no |
+| 07 | `AlterDisplayOptionProcs` | all four display option procedures carry `ListingSource` | no |
 | 08 | `CreateSlideIndexes` | one index per slide table | no |
 | 09 | `CreateFeedSnapshot` | snapshot table, type, 4 procedures | no |
 | 10 | `CreateSyncAudit` | audit table, type, 1 procedure | no |
@@ -128,16 +112,15 @@ columns.
 
 1. Script **00**, and act on the three checks
 2. Capture the procedure definitions (script 98, top section)
-3. Script the three display option procedures from live
-4. Scripts **01–03** — any time
-5. **Window:** scripts **04–05**
-6. Scripts **06–13**, including the three procedures from step 3
-7. Script **99**, and confirm the results
-8. Deploy the CRM application
-9. Deploy the sync service, **stopped**
-10. Trigger one run manually, read `MediaCarouselSyncAudit`, then let the schedule take over
+3. Scripts **01–03** — any time
+4. **Window:** scripts **04–05**
+5. Scripts **06–13**
+6. Script **99**, and confirm the results
+7. Deploy the CRM application
+8. Deploy the sync service, **stopped**
+9. Trigger one run manually, read `MediaCarouselSyncAudit`, then let the schedule take over
 
-Steps 8–10 belong to the application team, listed so the sequencing is visible.
+Steps 7–9 belong to the application team, listed so the sequencing is visible.
 
 **Script 06 must be applied before the application deploy.** The new code round-trips slides
 through `SaveSlides`, and until `GetSlides` returns `Location` that round trip writes the column
@@ -166,7 +149,15 @@ See script 98. The short version:
 
 ---
 
-## Two known issues, neither blocking
+## Three known issues, none blocking
+
+**Brokerages with no display option row see different settings than the sync uses.** The broker
+`GetDisplayOption` falls back to the row at `IdWebsite = 0`; `usp_GetActiveAgentsAndBrokers` does
+not, and treats a missing row as everything off. A broker could therefore see "Auto Activate: on"
+and get no auto-activation. Safe direction, but confusing if anyone hits it. The two queries at the
+foot of script 07 show what row 0 contains and how many brokerages are affected; if it matters, the
+same fallback can be added to script 13.
+
 
 **`usp_CRM_BrokerWebsiteMediaCarousel_GetSlides` marks the trial period as visited.** It sets
 `BrokerWebsite_TrialPeriod.IsBrokerWebsiteVisited = 1` as a side effect. The sync calls `GetSlides`
@@ -207,8 +198,8 @@ into run order. If those files are already staged for release, they can be used 
 two exceptions worth taking from here instead:
 
 - **script 05** — a syntax correction, described below
-- **script 07** — now opens with the `sp_helptext` calls for the three procedures that must be
-  scripted from live
+- **script 07** — now contains all four display option procedures in full. The `20260907` copy had
+  only one, with instructions for the other three
 
 ### The correction in script 05
 
