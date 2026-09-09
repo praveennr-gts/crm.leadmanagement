@@ -21,7 +21,7 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
-	public class ListingsBL : BaseBL, IListingsBL
+	public partial class ListingsBL : BaseBL, IListingsBL
 	{
 		private readonly IListingsDAL _listingsDAL;
 		private readonly IListingEnhancementDAL _listingEnhancementDAL;
@@ -721,40 +721,5 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		public async Task<IEnumerable<ListingES>> GetExclusiveListingsFeedAsync()
 			=> await GetExclusiveListingsFeedAsync(null);
-
-		/// <summary>
-		/// The brokerage's top listings for the Media Carousel fallback.
-		/// </summary>
-		/// <remarks>
-		/// Contract the sync relies on: returns AT MOST <paramref name="count"/> listings, all of
-		/// them runnable — sales channel, image present — ordered by price descending. The caller
-		/// activates everything returned without further filtering.
-		/// Scoped to the brokerage (IdWebsite) carried by the context, not to the agent.
-		/// </remarks>
-		public Task<IEnumerable<ListingES>> GetFallbackBrokerListingsFeedAsync(ListingsQueryContext context, int count)
-		{
-			//TODO: implement - sales channel only, image present, ordered by price descending, at most `count` results. The caller activates everything returned as-is.
-			return Task.FromResult<IEnumerable<ListingES>>(new List<ListingES>());
-		}
-
-		/// <summary>
-		/// Until the real query exists, return an empty list rather than null - a null makes
-		/// the caller's await throw, and the picker would fail rather than show nothing:
-		/// </summary>
-		public Task<IEnumerable<ListingES>> GetBrokerListingsFeedAsync()
-		{
-			//TODO: brokerage-scoped listings for the picker. See the contract above.
-			return Task.FromResult<IEnumerable<ListingES>>(new List<ListingES>());
-		}
-
-		/// <summary>
-		/// Until the real query exists, return an empty list rather than null - a null makes
-		/// the caller's await throw, and the picker would fail rather than show nothing:
-		/// </summary>
-		public Task<IEnumerable<ListingES>> GetBrokerListingsFeedAsync(ListingsQueryContext context)
-		{
-			//TODO: brokerage-scoped listings for the picker. See the contract above.
-			return Task.FromResult<IEnumerable<ListingES>>(new List<ListingES>());
-		}
 	}
 }
