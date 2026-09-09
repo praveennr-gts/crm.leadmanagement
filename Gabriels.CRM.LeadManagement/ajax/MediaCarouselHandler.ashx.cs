@@ -156,11 +156,13 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case GetBrokerListingSlides:
 				{
 					var slides = await MediaCarouselBL.GetBrokerListingSlidesAsync(user.IdAppUser, !user.IsBroker);
+					var displayOption = await MediaCarouselBL.GetDisplayOptionAsync(user.IdAppUser, !user.IsBroker);
+					var carousel = new MediaCarousel(slides, displayOption);
 
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new { slides }
+						Data = new { carousel }
 					};
 				}
 

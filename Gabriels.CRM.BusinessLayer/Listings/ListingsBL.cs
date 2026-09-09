@@ -698,20 +698,6 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				ListingsQueryType.UseIdClient, idMLS, elasticSearchType, 0, 0))?.Item2 > 0;
 		}
 
-		public async Task<IEnumerable<ListingES>> GetExclusiveListingsFeedAsync()
-		{
-			var (exclusiveListings, _) = await GetFilteredListingsAsync(
-				new Dictionary<string, object>
-				{
-					{ "maxrecords", 1000 }
-				},
-				ListingFilterType.AgentListings);
-
-			var result = exclusiveListings.ToList();
-
-			return result.Any() ? result : (IEnumerable<ListingES>)new List<ListingES>();
-		}
-
 		/// <summary>
 		/// Returns the exclusive listings feed for the supplied query context.
 		/// Use this overload when calling outside of an authenticated request
@@ -722,16 +708,19 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		public async Task<IEnumerable<ListingES>> GetExclusiveListingsFeedAsync(ListingsQueryContext queryContext)
 		{
 			var (exclusiveListings, _) = await GetFilteredListingsAsync(
-				new Dictionary<string, object>
-				{
-					{ "maxrecords", 1000 }
-				},
-			ListingFilterType.AgentListings,
+				new Dictionary<string, object> { { "maxrecords", ExclusiveListingsFeedMaxRecords } },
+				ListingFilterType.AgentListings,
 				queryContext: queryContext);
 
 			var result = exclusiveListings.ToList();
+
 			return result.Any() ? result : (IEnumerable<ListingES>)new List<ListingES>();
 		}
+
+		private const int ExclusiveListingsFeedMaxRecords = 1000;
+
+		public async Task<IEnumerable<ListingES>> GetExclusiveListingsFeedAsync()
+			=> await GetExclusiveListingsFeedAsync(null);
 
 		/// <summary>
 		/// The brokerage's top listings for the Media Carousel fallback.
