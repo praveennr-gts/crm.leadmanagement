@@ -89,5 +89,18 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// belonging to the previous source. Other slide types are left alone.
 		/// </summary>
 		Task<bool> SetListingSourceAsync(int idAppUser, string listingSource, bool isAgent = true, bool removeExistingListingSlides = true);
+
+		/// <summary>
+		/// Puts a brokerage listing from the picker onto the carousel. Picker slides are not in the
+		/// database, so this creates the slide - active, origin BrokerSelected, positioned by the
+		/// user's insertion strategy. Refuses unless the carousel source is BrokerListings.
+		/// </summary>
+		Task<bool> ActivateBrokerListingSlideAsync(int idAppUser, int? idSlide, string idListing, bool isAgent);
+
+		/// <summary>
+		/// Takes a brokerage listing off the carousel by deleting its slide. Listing slides have no
+		/// inactive state.
+		/// </summary>
+		Task<bool> DeactivateBrokerListingSlideAsync(int idAppUser, int idSlide, bool isAgent);
 	}
 }

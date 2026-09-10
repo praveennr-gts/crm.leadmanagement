@@ -18,6 +18,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string GetBrokerListingSlides = "getBrokerListingSlides";
 		private const string GetListingSource = "getListingSource";
 		private const string SetListingSource = "setListingSource";
+		private const string ActivateBrokerListingSlide = "activateBrokerListingSlide";
+		private const string DeactivateBrokerListingSlide = "deactivateBrokerListingSlide";
 
 		private const string GetBrokerSlides = "getBrokerSlides";
 		private const string ActivateBrokerSlides = "activateBrokerSlides";
@@ -109,7 +111,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var type = ActionParameters.GetStringOrNull("Type");
 
-					var slides = await MediaCarouselBL.GetAgentSlidesAsync(user, type, 
+					var slides = await MediaCarouselBL.GetAgentSlidesAsync(user, type,
 						LeadManagementHelper.AdminAPIUrl);
 					var displayOption = await MediaCarouselBL.GetDisplayOptionAsync(user.IdAppUser, !user.IsBroker);
 					var carousel = new MediaCarousel(slides, displayOption);
@@ -215,6 +217,61 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					};
 				}
 
+				/*
+				 * action: "activateBrokerListingSlide"
+				 * params: {
+				 *		"idListing": "5265-l-1-crm151679775...",   // preferred
+				 *		"id": 151679775                            // accepted; picker ids may be synthetic
+				 * }
+				 *
+				 * Picker slides do not exist in the database until they are activated, so this
+				 * CREATES the slide (active, origin BrokerSelected, appended by the insertion
+				 * strategy). Re-fetch getBrokerListingSlides afterwards - the slide then carries
+				 * its real idSlide, which is what reorderSlides and deactivation need.
+				 *
+				 * Fails when the carousel source is not "BrokerListings": call setListingSource
+				 * first. Agent and brokerage listings are never mixed.
+				 */
+				case ActivateBrokerListingSlide:
+				{
+					var idSlide = ActionParameters.GetIntOrNull("Id");
+					var idListing = ActionParameters.GetString("IdListing");
+
+					var result = await MediaCarouselBL.ActivateBrokerListingSlideAsync(user.IdAppUser, idSlide,
+						idListing, !user.IsBroker);
+
+					return new ProcessActionResult
+					{
+						Status = result,
+						Message = result
+							? string.Empty
+							: "Broker listing slide activation was unsuccessful! Please try again or contact support."
+					};
+				}
+
+				/*
+				 * action: "deactivateBrokerListingSlide"
+				 * params: { "id": 20197 }   // the REAL idSlide, from the picker after activation
+				 *
+				 * Removes the slide from the carousel. Listing slides have no inactive state, so this
+				 * deletes the row; the listing stays available in the picker.
+				 */
+				case DeactivateBrokerListingSlide:
+				{
+					var idSlide = ActionParameters.GetInt("Id");
+
+					var result = await MediaCarouselBL.DeactivateBrokerListingSlideAsync(user.IdAppUser, idSlide,
+						!user.IsBroker);
+
+					return new ProcessActionResult
+					{
+						Status = result,
+						Message = result
+							? string.Empty
+							: "Broker listing slide removal was unsuccessful! Please try again or contact support."
+					};
+				}
+
 				case ActivateBrokerSlides:
 				{
 					var id = ActionParameters.GetIntOrNull("Id");
@@ -272,7 +329,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var autoActivate = ActionParameters.GetBoolOrNull("AutoActivate") ?? false;
 
 					var response = await MediaCarouselBL.AutoActivateNewListingSlidesAsync(
-							user.IdAppUser, autoActivate);
+						user.IdAppUser, autoActivate);
 
 					return new ProcessActionResult
 					{
