@@ -530,6 +530,15 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 			var currentDisplayOption = new DisplayOption();
 
+			// No stored options at all. Agents with slides but no display option row are real - the agent stored procedure
+			// returns nothing for them, and the broker one falls back to the IdWebsite = 0 defaults row while
+			// the agent one has no equivalent. Returning the defaults matches what the broker side does and
+			// keeps every caller working; dereferencing null here is what threw for getSlides and getListingSource.
+			if (savedDisplayOption == null)
+			{
+				return currentDisplayOption;
+			}
+
 			if (!string.IsNullOrWhiteSpace(savedDisplayOption.ActiveMedia))
 			{
 				currentDisplayOption.ActiveMedia = savedDisplayOption.ActiveMedia;
@@ -563,6 +572,14 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			if (savedDisplayOption.UseMediaInRandomOrder.HasValue)
 			{
 				currentDisplayOption.UseMediaInRandomOrder = savedDisplayOption.UseMediaInRandomOrder;
+			}
+
+			// This method rebuilds the object rather than returning what was read, so every property has to be copied explicitly.
+			// ListingSource was added to the entity and not to this list, so the stored value never reached the caller.
+			// getListingSource always answered with the constructor default while the database held something else.
+			if (!string.IsNullOrWhiteSpace(savedDisplayOption.ListingSource))
+			{
+				currentDisplayOption.ListingSource = savedDisplayOption.ListingSource;
 			}
 
 			return currentDisplayOption;

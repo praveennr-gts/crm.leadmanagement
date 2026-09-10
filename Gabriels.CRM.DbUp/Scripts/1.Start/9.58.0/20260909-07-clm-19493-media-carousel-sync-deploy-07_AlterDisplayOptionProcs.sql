@@ -282,39 +282,14 @@ GO
 
 
 -- =====================================================================
--- ? RAISED BY THIS SCRIPT, NOT FIXED BY IT
+-- NOTE ON MISSING ROWS
 --
 -- The broker Get procedure falls back to the row at IdWebsite = 0 when a brokerage
--- has no display option row of its own. usp_GetActiveAgentsAndBrokers (script 13)
--- does not - it LEFT JOINs on IdWebsite and treats a missing row as
--- AutoActivate = 0, UseMediaInRandomOrder = 0, ListingSource = 'AgentListings'.
+-- has no display option row of its own; the agent one returns nothing, and the
+-- business layer then supplies constructor defaults (AutoActivate on, random order
+-- off, agent listings). Script 13 reproduces both fallbacks, so the nightly sync
+-- reads a missing row exactly as the UI shows it. Handy for checking what the
+-- defaults row actually holds:
 --
--- So for a brokerage with no row, the UI shows whatever row 0 holds while the sync
--- behaves as though everything were off. Nothing breaks - 0 is the safe direction,
--- and the sync simply does not auto-activate for them. But a broker could see
--- "Auto Activate: on" in the carousel settings and get no auto-activation, with
--- nothing anywhere explaining why.
---
--- What row 0 says, and how many brokerages this affects:
---
---     SELECT ActiveMedia, Listing, Neighborhood, [Custom],
---         AutoActivate, AutoUpdateListings, UseMediaInRandomOrder, ListingSource
---     FROM BrokerWebsiteMediaCarousel_DisplayOption
---     WHERE IdWebsite = 0;
---
---     SELECT COUNT(*) AS BrokeragesWithNoDisplayOptionRow
---     FROM BrokerWebsite_Active bwa
---     WHERE NOT EXISTS (
---         SELECT 1 FROM BrokerWebsiteMediaCarousel_DisplayOption d
---         WHERE d.IdWebsite = bwa.IdWebsite);
---
--- If row 0 has AutoActivate = 1 and that count is non-trivial, script 13 should
--- mirror the fallback so the two agree:
---
---     LEFT JOIN BrokerWebsiteMediaCarousel_DisplayOption dd ON dd.IdWebsite = 0
---     ...
---     ,ISNULL(d.AutoActivate, ISNULL(dd.AutoActivate, 0)) AS AutoActivateEnabled
---
--- Left out deliberately: switching auto-activation on for brokerages that never
--- configured it is a product decision, not a deployment fix.
+--     SELECT * FROM BrokerWebsiteMediaCarousel_DisplayOption WHERE IdWebsite = 0;
 -- =====================================================================

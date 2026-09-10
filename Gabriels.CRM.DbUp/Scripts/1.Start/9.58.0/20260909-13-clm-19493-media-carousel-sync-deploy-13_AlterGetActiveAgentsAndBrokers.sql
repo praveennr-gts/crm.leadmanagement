@@ -19,6 +19,14 @@
 --     was never synced - their delisted properties would stay up forever and
 --     nothing in the run log would show a gap. The ISNULL() calls around
 --     cws.* already implied the intent to tolerate missing rows.
+--   * a missing DisplayOption row reads exactly as the UI shows it. The business
+--     layer's GetDisplayOptionAsync returns constructor defaults when there is no
+--     row (AutoActivate on, random order off, agent listings), and the broker
+--     procedure first falls back to the IdWebsite = 0 defaults row. Both fallbacks
+--     are reproduced here. Before this, a missing row read as AutoActivate = 0, so
+--     an agent could see "Auto Activate: on" in the carousel settings and get no
+--     auto-activation from the nightly run - 75 agents on staging were in that
+--     state. They are now opted in, which is what the UI was already telling them.
 --   * UNION ALL instead of UNION. The branches read different source views and
 --     cannot overlap, so the distinct sort only cost a sort of every row -
 --     including two NVARCHAR(MAX) hierarchy strings.
@@ -66,9 +74,9 @@ BEGIN
 	SELECT a.IdAppUser
 		,a.IdWebsite
 		,CASE WHEN b.RecordType = 2 THEN 1 ELSE 0 END                        AS IsAgent
-		,ISNULL(d.AutoActivate, 0)                                           AS AutoActivateEnabled
-		,ISNULL(d.UseMediaInRandomOrder, 0)                                  AS UseMediaInRandomOrder
-		,ISNULL(d.ListingSource, 'AgentListings')                            AS ListingSource
+		,ISNULL(d.AutoActivate, ISNULL(dd.AutoActivate, 1))                  AS AutoActivateEnabled
+		,ISNULL(d.UseMediaInRandomOrder, ISNULL(dd.UseMediaInRandomOrder, 0)) AS UseMediaInRandomOrder
+		,ISNULL(d.ListingSource, ISNULL(dd.ListingSource, 'AgentListings'))  AS ListingSource
 		,ISNULL(sc.ActiveSlidesCount, 0)                                     AS ActiveSlidesCount
 		,ISNULL(sc.ListingSlidesCount, 0)                                    AS ListingSlidesCount
 		,STUFF((
@@ -94,6 +102,9 @@ BEGIN
 		ORDER BY c.IsDefault DESC, c.IsActive DESC, c.IdAppUserContext
 		) b
 	LEFT JOIN BrokerWebsiteMediaCarousel_DisplayOption d ON a.IdWebsite = d.IdWebsite
+	-- The system defaults row, which usp_CRM_BrokerWebsiteMediaCarousel_GetDisplayOption serves
+	-- to any brokerage without a row of its own. Read here so the sync sees what the UI sees.
+	LEFT JOIN BrokerWebsiteMediaCarousel_DisplayOption dd ON dd.IdWebsite = 0
 	LEFT JOIN dbo.Configuration_Website_Settings cws ON cws.IdWebsite = a.IdWebsite
 	INNER JOIN Cache_ParentAccounts cp ON b.IdAccountGroup = cp.IdAccountGroup
 		AND b.IdAccount = cp.IdAccount
@@ -112,7 +123,7 @@ BEGIN
 	SELECT a.IdAppUser
 		,a.IdWebsite
 		,CASE WHEN b.RecordType = 2 THEN 1 ELSE 0 END                        AS IsAgent
-		,ISNULL(d.AutoActivate, 0)                                           AS AutoActivateEnabled
+		,ISNULL(d.AutoActivate, 1)                                           AS AutoActivateEnabled
 		,ISNULL(d.UseMediaInRandomOrder, 0)                                  AS UseMediaInRandomOrder
 		,ISNULL(d.ListingSource, 'AgentListings')                            AS ListingSource
 		,ISNULL(sc.ActiveSlidesCount, 0)                                     AS ActiveSlidesCount

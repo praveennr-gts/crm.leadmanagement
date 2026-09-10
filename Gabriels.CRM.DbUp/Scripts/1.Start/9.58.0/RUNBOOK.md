@@ -170,6 +170,17 @@ See script 98. The short version:
 
 ---
 
+## Re-running script 13 on an environment that already has it
+
+Script 13 changed after the first staging deployment: a missing display option row now reads as the
+UI shows it (agents: Auto Activate **on**; brokers: the `IdWebsite = 0` defaults row) instead of as
+Auto Activate off. It is a plain `CREATE OR ALTER`, so on staging simply run it again. Production
+picks the change up by running the set as written.
+
+Effect on the first run after re-applying it: every agent without a display option row — 75 on
+staging — is now opted in to auto-activation. Their first pass records a snapshot baseline and
+activates nothing; from the second night they receive new listings like everyone else.
+
 ## Known issues, none blocking
 
 **The slide tables are heaps.** No indexes, no primary key. Script 08 adds the nonclustered
@@ -186,12 +197,6 @@ reading: the sync maintains carousels that exist. The broader reading — every 
 — would have the fallback build carousels for users who never set one up. Either may be what
 product wants; changing it is one predicate in each view. The verification block in 12b reports how
 many carousels the definition leaves out.
-
-**Brokerages with no display option row see different settings than the sync uses.** The broker
-`GetDisplayOption` falls back to the row at `IdWebsite = 0`; `usp_GetActiveAgentsAndBrokers` does
-not, and treats a missing row as everything off. Safe direction, but a broker could see "Auto
-Activate: on" and get no auto-activation. Queries at the foot of script 07 size it; the same
-fallback can be added to script 13 if it matters.
 
 **`usp_CRM_BrokerWebsiteMediaCarousel_GetSlides` marks the trial period as visited.** It sets
 `BrokerWebsite_TrialPeriod.IsBrokerWebsiteVisited = 1` as a side effect. The sync calls `GetSlides`
