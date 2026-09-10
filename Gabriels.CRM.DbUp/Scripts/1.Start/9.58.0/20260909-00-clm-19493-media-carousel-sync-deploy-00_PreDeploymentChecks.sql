@@ -11,6 +11,9 @@ GO
 
 PRINT '=== 1. Objects this deployment expects to already exist ===';
 PRINT '    Anything reported as MISSING means the deployment cannot run as scripted.';
+PRINT '    Exception: BrokerWebsite_Active, AgentWebsite_Active and usp_GetActiveAgentsAndBrokers';
+PRINT '    are MISSING on any environment the sync has not reached yet - scripts 12b and 13';
+PRINT '    create them. Everything else on the list must already exist.';
 
 SELECT expected.ObjectName, expected.ObjectType,
 	CASE WHEN OBJECT_ID(expected.ObjectName) IS NOT NULL
@@ -64,6 +67,9 @@ PRINT '';
 PRINT '=== 3. Current SlideTVP definition ===';
 PRINT '    Script 04 recreates this type. Compare the output against the CREATE TYPE';
 PRINT '    in that script - it should match exactly, plus SlideOrigin at the end.';
+PRINT '    max_length is in BYTES: nvarchar uses two per character, so 1000 here is';
+PRINT '    nvarchar(500) and 100 is nvarchar(50). Expected: 10 rows, max_length';
+PRINT '    4,1000,1000,1000,1000,1000,1,100,4,1000.';
 
 SELECT c.column_id, c.name, TYPE_NAME(c.user_type_id) AS DataType, c.max_length, c.is_nullable
 FROM sys.table_types tt
@@ -108,6 +114,15 @@ PRINT '    already exists under a different name, skip script 08 rather than dup
 
 EXEC sp_helpindex 'AgentWebsiteMediaCarousel_Slides';
 EXEC sp_helpindex 'BrokerWebsiteMediaCarousel_Slides';
+
+PRINT '    If sp_helpindex reports "does not have any indexes, or you do not have';
+PRINT '    permissions", this settles which. HEAP rows only = the table has no indexes';
+PRINT '    at all, not even a primary key on IdSlide, and every DeleteSlide is a scan.';
+
+SELECT OBJECT_NAME(object_id) AS TableName, ISNULL(name, '(heap)') AS IndexName, type_desc, is_primary_key
+FROM sys.indexes
+WHERE object_id IN (OBJECT_ID('AgentWebsiteMediaCarousel_Slides'), OBJECT_ID('BrokerWebsiteMediaCarousel_Slides'))
+ORDER BY TableName, type_desc;
 GO
 
 
@@ -119,28 +134,44 @@ PRINT '    the existing broker slide procedures.';
 PRINT '    Any rows below mean the two disagree for that broker, and the service would';
 PRINT '    write audit rows against one website and snapshots against another.';
 
-SELECT bwa.IdAppUser, bwa.IdWebsite AS FromActiveView, resolved.IdWebsite AS FromContexts
-FROM BrokerWebsite_Active bwa
-OUTER APPLY (
-	SELECT TOP 1 CPA.IdWebsite
-	FROM Cache_ParentAccounts CPA WITH (NOLOCK)
-	INNER JOIN vw_AppUser_AppUserContexts AUC WITH (NOLOCK)
-		ON CPA.IdAccountGroup = AUC.IdAccountGroup
-		AND CPA.IdAccount = AUC.IdAccount
-	WHERE AUC.IdAppUser = bwa.IdAppUser
-	ORDER BY CPA.IdWebsite
-	) resolved
-WHERE ISNULL(resolved.IdWebsite, -1) <> bwa.IdWebsite;
+IF OBJECT_ID('dbo.BrokerWebsite_Active') IS NULL
+BEGIN
+	PRINT '    SKIPPED - dbo.BrokerWebsite_Active does not exist in this environment.';
+	PRINT '    Script 12b creates it as a view; re-run this check after that script. Once it';
+PRINT '    exists the check passes by construction - the view derives IdWebsite through';
+PRINT '    the same join this check compares against.';
+END
+ELSE
+BEGIN
+	SELECT bwa.IdAppUser, bwa.IdWebsite AS FromActiveView, resolved.IdWebsite AS FromContexts
+	FROM BrokerWebsite_Active bwa
+	OUTER APPLY (
+		SELECT TOP 1 CPA.IdWebsite
+		FROM Cache_ParentAccounts CPA WITH (NOLOCK)
+		INNER JOIN vw_AppUser_AppUserContexts AUC WITH (NOLOCK)
+			ON CPA.IdAccountGroup = AUC.IdAccountGroup
+			AND CPA.IdAccount = AUC.IdAccount
+		WHERE AUC.IdAppUser = bwa.IdAppUser
+		ORDER BY CPA.IdWebsite
+		) resolved
+	WHERE ISNULL(resolved.IdWebsite, -1) <> bwa.IdWebsite;
+END
 
 PRINT '    No rows is the expected result.';
 GO
 
 
 PRINT '';
-PRINT '=== 8. Repeat rows from the driver query ===';
-PRINT '    usp_GetActiveAgentsAndBrokers joins AppUser_Contexts, so a user with several';
-PRINT '    contexts is returned once per context. The service skips the repeats, but if';
-PRINT '    this returns a lot of rows the IsDefault filter in script 13 is worth enabling.';
+PRINT '=== 8. Users with several contexts ===';
+PRINT '    Informational. usp_GetActiveAgentsAndBrokers (script 13) picks one context per';
+PRINT '    user - the default one, else the first active one - so these no longer produce';
+PRINT '    repeat rows. Listed so the ordering rule can be sanity-checked against real data.';
+
+SELECT name AS AppUserContextsColumn
+FROM sys.columns
+WHERE object_id = OBJECT_ID('AppUser_Contexts')
+	AND name IN ('IsDefault', 'IsActive', 'IsPrimary', 'IsCurrent')
+ORDER BY name;
 
 SELECT TOP 20 IdAppUser, COUNT(*) AS ContextRows
 FROM AppUser_Contexts WITH (NOLOCK)

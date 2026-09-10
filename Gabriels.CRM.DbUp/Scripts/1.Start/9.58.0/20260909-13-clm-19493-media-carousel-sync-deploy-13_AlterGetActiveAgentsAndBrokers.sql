@@ -37,11 +37,16 @@
 --     user to disappear from the result.
 --   * RecordType, which IsAgent is already derived from.
 --
--- Still open
---   * one row per context. INNER JOIN AppUser_Contexts returns a user once per
---     context, and those rows are not identical so UNION never removed them. The
---     service now skips repeats and counts them as "duplicate row" in the run
---     summary, but the right fix is here - see the commented filter below.
+--   * one row per user. The previous INNER JOIN on AppUser_Contexts returned a user
+--     once per context (staging has users with four). Replaced by a CROSS APPLY
+--     that picks a single context per user: the default one where flagged,
+--     otherwise the first active one. Nobody drops out for lacking a default, and
+--     nobody comes back twice. The service's duplicate-row guard stays as a safety
+--     net and should now never fire.
+--
+-- Depends on
+--   * BrokerWebsite_Active and AgentWebsite_Active as VIEWS - script 12b. On dev
+--     they were empty hand-made tables; this query had never run against data.
 -- =====================================================================
 
 SET ANSI_NULLS ON
@@ -82,8 +87,12 @@ BEGIN
 		,cp.WebsiteURL                                                       AS WebsiteUrl
 		,cp.AccountHierarchy                                                 AS WebsiteAccountHierarchy
 	FROM [BrokerWebsite_Active] a
-	INNER JOIN AppUser_Contexts b ON a.IdAppUser = b.IdAppUser
-		-- AND b.IsDefault = 1   -- TODO: enable once confirmed; removes the repeat rows
+	CROSS APPLY (
+		SELECT TOP 1 c.IdAccountGroup, c.IdAccount, c.RecordType, c.IdAgent, c.IdAppUserContext
+		FROM AppUser_Contexts c WITH (NOLOCK)
+		WHERE c.IdAppUser = a.IdAppUser
+		ORDER BY c.IsDefault DESC, c.IsActive DESC, c.IdAppUserContext
+		) b
 	LEFT JOIN BrokerWebsiteMediaCarousel_DisplayOption d ON a.IdWebsite = d.IdWebsite
 	LEFT JOIN dbo.Configuration_Website_Settings cws ON cws.IdWebsite = a.IdWebsite
 	INNER JOIN Cache_ParentAccounts cp ON b.IdAccountGroup = cp.IdAccountGroup
@@ -124,8 +133,12 @@ BEGIN
 		,cp.WebsiteURL                                                       AS WebsiteUrl
 		,cp.AccountHierarchy                                                 AS WebsiteAccountHierarchy
 	FROM [AgentWebsite_Active] a
-	INNER JOIN AppUser_Contexts b ON a.IdAppUser = b.IdAppUser
-		-- AND b.IsDefault = 1   -- TODO: enable once confirmed; removes the repeat rows
+	CROSS APPLY (
+		SELECT TOP 1 c.IdAccountGroup, c.IdAccount, c.RecordType, c.IdAgent, c.IdAppUserContext
+		FROM AppUser_Contexts c WITH (NOLOCK)
+		WHERE c.IdAppUser = a.IdAppUser
+		ORDER BY c.IsDefault DESC, c.IsActive DESC, c.IdAppUserContext
+		) b
 	LEFT JOIN AgentWebsiteMediaCarousel_DisplayOption d ON a.IdAppUser = d.IdAppUser
 	LEFT JOIN dbo.Configuration_Website_Settings cws ON cws.IdWebsite = a.IdWebsite
 	INNER JOIN Cache_ParentAccounts cp ON b.IdAccountGroup = cp.IdAccountGroup
@@ -175,8 +188,9 @@ FROM (SELECT ContextAccounts FROM OPENROWSET('SQLNCLI', 'Server=.;Trusted_Connec
 	'EXEC CRM.dbo.usp_GetActiveAgentsAndBrokers')) x;
 */
 
--- 3. Repeat rows. Anything above 1 is what the service counts as "duplicate row";
---    if this returns nothing, the IsDefault filter above can stay commented out.
+-- 3. Repeat rows. Expect none: the CROSS APPLY returns one context per user. Any
+--    row here means a user appears in both BrokerWebsite_Active and
+--    AgentWebsite_Active, which the views should make impossible.
 /*
 SELECT IdAppUser, COUNT(*) AS Rows
 FROM (SELECT IdAppUser FROM OPENROWSET('SQLNCLI', 'Server=.;Trusted_Connection=yes;',

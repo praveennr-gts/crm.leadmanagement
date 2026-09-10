@@ -8,10 +8,13 @@
 SET NOCOUNT ON;
 GO
 
-PRINT '=== 1. New objects - expect 3 tables, 3 types, 12 procedures ===';
+PRINT '=== 1. New objects - expect 3 tables, 2 views, 3 types, 12 procedures ===';
 
 SELECT 'table' AS Kind, name AS ObjectName FROM sys.tables
 WHERE name IN ('MediaCarouselFeedSnapshots', 'MediaCarouselSyncAudit', 'MediaCarouselSyncRuns')
+UNION ALL
+SELECT 'view', name FROM sys.views
+WHERE name IN ('BrokerWebsite_Active', 'AgentWebsite_Active')
 UNION ALL
 SELECT 'type', name FROM sys.types
 WHERE name IN ('SlideTVP', 'FeedSnapshotTVP', 'MediaCarouselSyncAuditTVP') AND is_table_type = 1
@@ -133,7 +136,8 @@ CREATE TABLE #ActiveUsers
 INSERT INTO #ActiveUsers
 EXEC usp_GetActiveAgentsAndBrokers;
 
--- 6a. Totals
+-- 6a. Totals. Zero rows means the _Active views matched nobody - see script 12b's
+--     verification for which predicate is wrong for this environment.
 SELECT COUNT(*) AS TotalRows,
 	SUM(CASE WHEN IsAgent = 1 THEN 1 ELSE 0 END) AS AgentRows,
 	SUM(CASE WHEN IsAgent = 0 THEN 1 ELSE 0 END) AS BrokerRows,
@@ -147,11 +151,13 @@ SELECT COUNT(*) AS TotalRows,
 	SUM(CASE WHEN ContextAccounts IS NULL OR LTRIM(RTRIM(ContextAccounts)) = '' THEN 1 ELSE 0 END) AS EmptyContextAccounts
 FROM #ActiveUsers;
 
--- 6c. Repeat rows. The service skips these, but a large number is worth reporting back.
+-- 6c. Repeat rows. Expect ZERO - script 13 picks one context per user. Anything else
+--     means a user is in both views, which their RecordType predicates should prevent.
 SELECT COUNT(*) AS UsersReturnedMoreThanOnce
 FROM (SELECT IdAppUser FROM #ActiveUsers GROUP BY IdAppUser HAVING COUNT(*) > 1) repeats;
 
--- 6d. Brokerages with several admin rows. Also skipped by the service, also expected.
+-- 6d. Brokerages with several admin rows. Expected - the service processes the first
+--     per IdWebsite and skips the rest.
 SELECT COUNT(*) AS BrokeragesWithSeveralAdmins
 FROM (SELECT IdWebsite FROM #ActiveUsers WHERE IsAgent = 0 GROUP BY IdWebsite HAVING COUNT(*) > 1) shared;
 

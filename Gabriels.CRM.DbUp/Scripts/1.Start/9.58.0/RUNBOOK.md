@@ -3,7 +3,7 @@
 **CLM-19493** · staging first, then production. Neither environment has had any part of this
 applied.
 
-Sixteen files, run in filename order. Everything is idempotent: re-running a script that has
+Seventeen files, run in filename order. Everything is idempotent: re-running a script that has
 already been applied reports that and changes nothing. `00`, `98` and `99` are read-only.
 
 **One deployment window is required, for scripts 04 and 05.** Everything else runs against a live
@@ -60,7 +60,8 @@ Every script in the set is now complete — there is no hand-editing left anywhe
 | 10 | `CreateSyncAudit` | audit table, type, 1 procedure | no |
 | 11 | `CreateSyncRunsTable` | run log table | no |
 | 12 | `CreateSyncRunProcs` | run log procedures | no |
-| 13 | `AlterGetActiveAgentsAndBrokers` | rewrites the sync's driver query | no |
+| 12b | `CreateActiveWebsiteViews` | `AgentWebsite_Active` and `BrokerWebsite_Active` as **views** | no |
+| 13 | `AlterGetActiveAgentsAndBrokers` | creates the sync's driver query | no |
 | 98 | `RollbackReference` | **not runnable** — reference only, everything commented | – |
 | 99 | `PostDeploymentVerification` | read-only; every check states its expected result | – |
 
@@ -80,10 +81,28 @@ procedures is written once, against a column that already exists.
 **08 before 13.** The driver query aggregates slide counts across every active user; the indexes
 are what stop that scanning both slide tables.
 
+**12b before 13.** The driver query selects from the two `_Active` views. On staging neither
+exists; on dev they exist as empty, hand-made tables that nothing populates. 12b replaces both with
+views, so 13 has something to read and the set of users is recomputed on every run rather than
+frozen at whatever a table held.
+
 **13 last.** It is the query the service depends on and it returns columns only the new code
 consumes, so it should land close to the application deploy rather than days earlier.
 
 ---
+
+## What the staging run of script 00 showed
+
+Script 00 was run on staging on 2026-09-10. Everything expected was present except the three
+objects that scripts 12b and 13 now create. Three findings shaped this version of the set:
+
+- **Both slide tables are heaps** — no indexes, no primary key. Script 08 is therefore not
+  optional. Nothing further is done about it in this set; see "Known issues".
+- **`AppUser_Contexts` has `IsDefault` and `IsActive`.** Script 13 now picks one context per user
+  instead of returning one row per context. Staging has users with four.
+- **`SlideTVP` matches script 04 exactly.** `sys.columns.max_length` is in bytes, so the `1000`s in
+  the output are `nvarchar(500)` — a reader comparing 1000 to 500 would wrongly conclude they
+  differ.
 
 ## The three results in script 00 that gate the deployment
 
@@ -98,9 +117,10 @@ should match column for column, plus `SlideOrigin` at the end. If the live type 
 script 04 before running it: it recreates the type from the definition written into it, and any
 column it does not know about would be lost.
 
-**Check 7 — `IdWebsite` resolution.** Expect no rows. Rows mean two parts of the system resolve a
-broker's website differently, and the service would write audit rows against one and snapshots
-against another. Worth resolving before go-live, though it does not block the scripts.
+**Check 7 — `IdWebsite` resolution.** Skips with a message until script 12b has run, then expect
+no rows. The views derive `IdWebsite` through the same join the check compares against, so it now
+passes by construction — kept because it would catch anyone later changing one side and not the
+other.
 
 ---
 
@@ -139,7 +159,8 @@ WHERE [Type] IN ('video', 'location') AND ISNULL([Location], '') = '';
 See script 98. The short version:
 
 - **Nothing here deletes or rewrites existing data.** Script 02 is the only one that modifies
-  existing rows, and only fills a column that was NULL.
+  existing rows, and only fills a column that was NULL. Script 12b drops two tables on dev, both
+  empty and unscripted; on staging and production they do not exist.
 - **Stopping the service is a complete mitigation** if the sync misbehaves. The application
   tolerates the schema being ahead of it, so the schema can stay.
 - Full rollback is only needed if one of the *procedure* changes turns out to be the problem, and
@@ -149,28 +170,34 @@ See script 98. The short version:
 
 ---
 
-## Three known issues, none blocking
+## Known issues, none blocking
+
+**The slide tables are heaps.** No indexes, no primary key. Script 08 adds the nonclustered
+indexes the sync's read paths need; the write paths — every `DeleteSlide`, every `SaveSlides`
+update — still scan the table. **Deliberately left alone:** adding a clustered index to a table the
+live website writes to constantly is not a change to make inside a feature deployment. The effect
+on the sync is contention rather than failure, visible in `MediaCarouselSyncRuns.DurationSeconds`.
+If the first run is slow, lowering `Sync.MaxDegreeOfParallelism` from 8 to 4 in the service's
+`App.config` halves the pressure without touching the schema.
+
+**"Active" is defined by this deployment, not inherited.** Script 12b defines an active user as one
+with a Media Carousel — a display option row or at least one slide. That is the conservative
+reading: the sync maintains carousels that exist. The broader reading — every user with a website
+— would have the fallback build carousels for users who never set one up. Either may be what
+product wants; changing it is one predicate in each view. The verification block in 12b reports how
+many carousels the definition leaves out.
 
 **Brokerages with no display option row see different settings than the sync uses.** The broker
 `GetDisplayOption` falls back to the row at `IdWebsite = 0`; `usp_GetActiveAgentsAndBrokers` does
-not, and treats a missing row as everything off. A broker could therefore see "Auto Activate: on"
-and get no auto-activation. Safe direction, but confusing if anyone hits it. The two queries at the
-foot of script 07 show what row 0 contains and how many brokerages are affected; if it matters, the
-same fallback can be added to script 13.
-
+not, and treats a missing row as everything off. Safe direction, but a broker could see "Auto
+Activate: on" and get no auto-activation. Queries at the foot of script 07 size it; the same
+fallback can be added to script 13 if it matters.
 
 **`usp_CRM_BrokerWebsiteMediaCarousel_GetSlides` marks the trial period as visited.** It sets
 `BrokerWebsite_TrialPeriod.IsBrokerWebsiteVisited = 1` as a side effect. The sync calls `GetSlides`
 several times per broker per night, so from the first run every brokerage reads as having visited
-their website whether or not anyone opened it. If that flag drives onboarding email, trial expiry
-or reporting, it needs moving to a UI-only path. Script 06 leaves the behaviour as it is —
-changing it is an application decision, not a deployment fix.
-
-**Repeat rows from `usp_GetActiveAgentsAndBrokers`.** It joins `AppUser_Contexts`, so a user with
-several contexts is returned once per context. The service skips the repeats and counts them, so
-this is not a correctness problem. Script 13 carries a commented `AND b.IsDefault = 1` that would
-remove them at source; it is commented because the column was not confirmed. Check 8 in script 00
-shows how many users are affected.
+their website. If that flag drives onboarding email or trial expiry, it needs moving to a UI-only
+path. Script 06 leaves it as is — an application decision, not a deployment fix.
 
 ---
 
@@ -200,6 +227,14 @@ two exceptions worth taking from here instead:
 - **script 05** — a syntax correction, described below
 - **script 07** — now contains all four display option procedures in full. The `20260907` copy had
   only one, with instructions for the other three
+
+### The `_Active` tables on dev
+
+`BrokerWebsite_Active` and `AgentWebsite_Active` exist on dev as two-column tables, created by hand,
+empty, referenced only by `usp_GetActiveAgentsAndBrokers`, and populated by nothing. They were
+placeholders for a driver query that had not yet been run against data. Script 12b drops them and
+creates views of the same name and shape, so the procedure is unchanged and the user set can never
+go stale. Nothing is lost — there was nothing in them.
 
 ### The correction in script 05
 
