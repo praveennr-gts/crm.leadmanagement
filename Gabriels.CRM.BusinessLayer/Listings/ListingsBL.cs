@@ -16,6 +16,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -433,7 +434,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				{
 					idAgents = filters.ContainsKey("idagentsfromteam") && !string.IsNullOrEmpty(filters["idagentsfromteam"].ToString())
 						? filters["idagentsfromteam"].ToString()
-						: $"{queryContext.ClientIdWebsite}-a-{queryContext.IdAgent}";
+						: queryContext.ClientIdWebsite >= Convert.ToInt32(ConfigurationManager.AppSettings["BWSwebsiteIdStartsFrom"])
+							? queryContext.IdAgent 
+							: $"{queryContext.ClientIdWebsite}-a-{queryContext.IdAgent}";
 				}
 			}
 
