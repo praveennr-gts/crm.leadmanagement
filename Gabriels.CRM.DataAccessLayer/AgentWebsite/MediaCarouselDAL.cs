@@ -7,6 +7,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
@@ -125,6 +126,31 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			{
 				IdAppUser = idAppUser,
 				IdSlide = idSlide
+			});
+		}
+
+		public async Task<int> DeleteSlidesAsync(int idAppUser, IEnumerable<int> idSlides, bool isAgent = true)
+		{
+			var slideIds = (idSlides ?? Enumerable.Empty<int>())
+				.Where(idSlide => idSlide > 0)
+				.Distinct()
+				.Select(idSlide => new SlideIdInfo { IdSlide = idSlide })
+				.ToList();
+
+			if (!slideIds.Any())
+			{
+				return 0;
+			}
+
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsiteMediaCarousel_DeleteSlides"
+				: "usp_CRM_BrokerWebsiteMediaCarousel_DeleteSlides";
+
+			// QueryFirstOrDefault rather than Execute: the procedure selects the real deleted count.
+			return await QueryFirstOrDefaultAsync<int>(storedProcedure, new
+			{
+				IdAppUser = idAppUser,
+				IdSlides = slideIds.AsTableValuedParameter(TVPType.SlideId, TVPColumnDefinition.SlideId)
 			});
 		}
 

@@ -253,6 +253,11 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(SlideInfo.SlideOrigin)          // NEW - keep last, matches SlideTVP column order
 		};
 
+		public static List<string> SlideId { get; } = new List<string>
+		{
+			nameof(SlideIdInfo.IdSlide)
+		};
+
 		public static List<string> FeedSnapshot { get; } = new List<string>
 		{
 			nameof(FeedSnapshotInfo.IdListing)

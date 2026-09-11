@@ -81,6 +81,15 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 				.ReturnsAsync((int idAppUser, int idSlide, bool isAgent) =>
 					slidesInDb.RemoveAll(slide => slide.IdSlide == idSlide));
 
+			// Bulk delete behaves like the stored procedure: removes what matches, reports how many.
+			mediaCarouselDAL
+				.Setup(dal => dal.DeleteSlidesAsync(It.IsAny<int>(), It.IsAny<IEnumerable<int>>(), It.IsAny<bool>()))
+				.ReturnsAsync((int idAppUser, IEnumerable<int> idSlides, bool isAgent) =>
+				{
+					var ids = new HashSet<int>(idSlides);
+					return slidesInDb.RemoveAll(slide => ids.Contains(slide.IdSlide));
+				});
+
 			mediaCarouselDAL
 				.Setup(dal => dal.SlidesActivationByIdAsync(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<int>(), It.IsAny<bool>()))
 				.ReturnsAsync(1);

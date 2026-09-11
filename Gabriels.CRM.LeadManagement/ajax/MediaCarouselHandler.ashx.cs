@@ -219,15 +219,17 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				/*
 				 * action: "activateBrokerListingSlide"
-				 * params: {
-				 *		"idListing": "5265-l-1-crm151679775...",   // preferred
-				 *		"id": 151679775                            // accepted; picker ids may be synthetic
-				 * }
+				 * params - one slide:
+				 *		{ "idListing": "5265-l-1-crm151679775..." }   // preferred
+				 *		{ "id": 151679775 }                           // accepted; picker ids may be synthetic
+				 * params - every listing in the picker:
+				 *		{ "id": null }
 				 *
 				 * Picker slides do not exist in the database until they are activated, so this
-				 * CREATES the slide (active, origin BrokerSelected, appended by the insertion
-				 * strategy). Re-fetch getBrokerListingSlides afterwards - the slide then carries
-				 * its real idSlide, which is what reorderSlides and deactivation need.
+				 * CREATES the slide(s): active, origin BrokerSelected, positioned by the insertion
+				 * strategy. Bulk creates only what is not on the carousel yet, and skips listings
+				 * without an image. Re-fetch getBrokerListingSlides afterwards - slides then carry
+				 * their real idSlide, which is what reorderSlides and deactivation need.
 				 *
 				 * Fails when the carousel source is not "BrokerListings": call setListingSource
 				 * first. Agent and brokerage listings are never mixed.
@@ -251,14 +253,15 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				/*
 				 * action: "deactivateBrokerListingSlide"
-				 * params: { "id": 20197 }   // the REAL idSlide, from the picker after activation
+				 * params - one slide:  { "id": 20197 }   // the REAL idSlide, from the picker after activation
+				 * params - all:        { "id": null }
 				 *
-				 * Removes the slide from the carousel. Listing slides have no inactive state, so this
-				 * deletes the row; the listing stays available in the picker.
+				 * Removes the slide(s) from the carousel. Listing slides have no inactive state, so
+				 * this deletes the row(s); the listings stay available in the picker.
 				 */
 				case DeactivateBrokerListingSlide:
 				{
-					var idSlide = ActionParameters.GetInt("Id");
+					var idSlide = ActionParameters.GetIntOrNull("Id");
 
 					var result = await MediaCarouselBL.DeactivateBrokerListingSlideAsync(user.IdAppUser, idSlide,
 						!user.IsBroker);

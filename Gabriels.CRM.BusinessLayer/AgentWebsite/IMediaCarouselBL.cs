@@ -10,7 +10,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 	{
 		Task<IEnumerable<Slide>> GetBrokerSlidesAsync(int idAppUser, string type = null);
 
-		Task<IEnumerable<Slide>> GetListingSlidesAsync(int idAppUser, bool isAgent);
+		Task<IEnumerable<Slide>> GetListingSlidesFromFeedAsync(int idAppUser, bool isAgent);
 
 		Task<IEnumerable<Slide>> GetAgentSlidesAsync(ApplicationUser user, string type = null, string adminApiUrl = null);
 
@@ -91,16 +91,17 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		Task<bool> SetListingSourceAsync(int idAppUser, string listingSource, bool isAgent = true, bool removeExistingListingSlides = true);
 
 		/// <summary>
-		/// Puts a brokerage listing from the picker onto the carousel. Picker slides are not in the
-		/// database, so this creates the slide - active, origin BrokerSelected, positioned by the
-		/// user's insertion strategy. Refuses unless the carousel source is BrokerListings.
+		/// Puts brokerage listings from the picker onto the carousel - one, or all when idSlide is
+		/// null and idListing empty. Picker slides are not in the database, so this creates them:
+		/// active, origin BrokerSelected, positioned by the user's insertion strategy. Refuses unless
+		/// the carousel source is BrokerListings.
 		/// </summary>
 		Task<bool> ActivateBrokerListingSlideAsync(int idAppUser, int? idSlide, string idListing, bool isAgent);
 
 		/// <summary>
-		/// Takes a brokerage listing off the carousel by deleting its slide. Listing slides have no
-		/// inactive state.
+		/// Takes brokerage listings off the carousel by deleting their slides - one, or all when
+		/// idSlide is null. Listing slides have no inactive state.
 		/// </summary>
-		Task<bool> DeactivateBrokerListingSlideAsync(int idAppUser, int idSlide, bool isAgent);
+		Task<bool> DeactivateBrokerListingSlideAsync(int idAppUser, int? idSlide, bool isAgent);
 	}
 }

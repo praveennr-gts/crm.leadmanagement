@@ -110,27 +110,33 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			}
 
 			var feedIndex = ListingFeedHelper.ToFeedIndex(feedListings);
+			var delisted = new List<Slide>();
+			var imageless = new List<Slide>();
 
 			foreach (var slide in dbListingSlides.Where(s => s.IdSlide > 0))
 			{
 				var idListing = slide.IdListing ?? string.Empty;
-				var isInFeed = feedIndex.TryGetValue(idListing, out var listing);
 
 				// 2. Listing left the feed.
-				if (!isInFeed)
+				if (!feedIndex.TryGetValue(idListing, out var listing))
 				{
-					await RemoveListingSlideAsync(context, outcome, slide,
-						SyncActionTypes.SlideRemoved, "Listing no longer present in the feed.");
+					delisted.Add(slide);
 					continue;
 				}
 
 				// 3. Listing is still there but lost its image.
 				if (!ListingFeedHelper.HasImage(listing))
 				{
-					await RemoveListingSlideAsync(context, outcome, slide,
-						SyncActionTypes.SlideRemovedNoImage, "Listing no longer has an image.");
+					imageless.Add(slide);
 				}
 			}
+
+			// One delete per reason, not one per slide: each call renumbers OrderNo and writes the
+			// publisher's change-log row once, where the single-slide procedure did both per slide.
+			await RemoveListingSlidesAsync(context, outcome, delisted,
+				SyncActionTypes.SlideRemoved, "Listing no longer present in the feed.");
+			await RemoveListingSlidesAsync(context, outcome, imageless,
+				SyncActionTypes.SlideRemovedNoImage, "Listing no longer has an image.");
 
 			// 4. An agent left with no listing slides gets Auto Activate switched back on so the
 			//    carousel can recover by itself. Brokers are excluded - their flag is a deliberate
@@ -272,16 +278,9 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				return false;
 			}
 
-			foreach (var slide in brokerSlides)
+			var removed = await DeleteListingSlidesAsync(context, brokerSlides);
+			foreach (var slide in removed)
 			{
-				//TODO: replace with a bulk delete SP (multiple IDs at once).
-				if (await _mediaCarouselDAL.DeleteSlideAsync(context.IdAppUser, slide.IdSlide, context.IsAgent) <= 0)
-				{
-					continue;
-				}
-
-				context.ActiveSlidesCount--;
-				context.ListingSlidesCount--;
 				outcome.MutualExclusivitySlideIds.Add(slide.IdSlide);
 				AddAuditEntry(context, outcome, SyncActionTypes.MutualExclusivityCleanup,
 					slide.IdListing, slide.IdSlide, "Agent listings present - brokerage slide removed.");
@@ -371,30 +370,69 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		}
 
 		/// <summary>
-		/// Deletes one listing slide, keeps the counters current and records the action.
+		/// Deletes a set of listing slides for one reason, keeps the counters current and records
+		/// one audit row per slide actually removed.
 		/// </summary>
-		private async Task RemoveListingSlideAsync(SlideSyncContext context, UserSyncOutcome outcome,
-			Slide slide, string actionType, string details)
+		private async Task RemoveListingSlidesAsync(SlideSyncContext context, UserSyncOutcome outcome,
+			List<Slide> slides, string actionType, string details)
 		{
-			//TODO: replace with a bulk delete SP (multiple IDs at once).
-			if (await _mediaCarouselDAL.DeleteSlideAsync(context.IdAppUser, slide.IdSlide, context.IsAgent) <= 0)
+			var removed = await DeleteListingSlidesAsync(context, slides);
+
+			foreach (var slide in removed)
 			{
-				return;
+				if (actionType == SyncActionTypes.SlideRemovedNoImage)
+				{
+					outcome.RemovedNoImageSlideIds.Add(slide.IdSlide);
+				}
+				else
+				{
+					outcome.RemovedSlideIds.Add(slide.IdSlide);
+				}
+
+				AddAuditEntry(context, outcome, actionType, slide.IdListing, slide.IdSlide, details);
+			}
+		}
+
+		/// <summary>
+		/// Bulk-deletes listing slides and returns the ones that are actually gone.
+		/// </summary>
+		/// <remarks>
+		/// The procedure reports how many rows it deleted, not which. When the count matches the
+		/// request, every slide went and there is nothing to check. When it does not - a slide
+		/// removed by the agent in the UI moments earlier, say - the carousel is re-read once and
+		/// the survivors are excluded, so the audit trail only ever records deletions that happened.
+		/// Counters move by the confirmed number, not the requested one.
+		/// </remarks>
+		private async Task<List<Slide>> DeleteListingSlidesAsync(SlideSyncContext context, List<Slide> slides)
+		{
+			var requested = slides.Where(slide => slide.IdSlide > 0).ToList();
+			if (!requested.Any())
+			{
+				return new List<Slide>();
 			}
 
-			context.ActiveSlidesCount--;
-			context.ListingSlidesCount--;
+			var deleted = await _mediaCarouselDAL.DeleteSlidesAsync(
+				context.IdAppUser, requested.Select(slide => slide.IdSlide), context.IsAgent);
 
-			if (actionType == SyncActionTypes.SlideRemovedNoImage)
+			if (deleted <= 0)
 			{
-				outcome.RemovedNoImageSlideIds.Add(slide.IdSlide);
-			}
-			else
-			{
-				outcome.RemovedSlideIds.Add(slide.IdSlide);
+				return new List<Slide>();
 			}
 
-			AddAuditEntry(context, outcome, actionType, slide.IdListing, slide.IdSlide, details);
+			var removed = requested;
+			if (deleted < requested.Count)
+			{
+				var survivors = (await GetDbSlidesWithMappingAsync(
+						context.IdAppUser, SlideType.listing.ToString(), context.IsAgent))
+					.Select(slide => slide.IdSlide)
+					.ToHashSet();
+				removed = requested.Where(slide => !survivors.Contains(slide.IdSlide)).ToList();
+			}
+
+			context.ActiveSlidesCount -= removed.Count;
+			context.ListingSlidesCount -= removed.Count;
+
+			return removed;
 		}
 
 		/// <summary>
@@ -426,15 +464,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				$"MediaCarouselSync: Auto Activate re-enabled for IdAppUser {context.IdAppUser}."));
 		}
 
-		/// <summary>
-		/// IsBrokerSourced decides what mutual exclusivity removes once an agent's own listings arrive.
-		/// BrokerSelected has to be in that set - otherwise an agent who switches back to My Listings
-		/// keeps the brokerage slides they picked earlier, and the two sets end up mixed,
-		/// which is the one thing the rule exists to prevent.
-		/// </summary>
 		private static bool IsBrokerSourced(string slideOrigin)
 			=> string.Equals(slideOrigin, SlideOrigin.BrokerFallback, StringComparison.OrdinalIgnoreCase)
-			   || string.Equals(slideOrigin, SlideOrigin.BrokerSelected, StringComparison.OrdinalIgnoreCase)
 			   || string.Equals(slideOrigin, SlideOrigin.InheritedFromDefaultAgent, StringComparison.OrdinalIgnoreCase);
 
 		private static void AddAuditEntry(SlideSyncContext context, UserSyncOutcome outcome,

@@ -54,7 +54,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			// if the user preselected listing slides only
 			if (type == SlideType.listing.ToString())
 			{
-				return await GetListingSlidesAsync(idAppUser, false);
+				return await GetListingSlidesFromFeedAsync(idAppUser, false);
 			}
 
 			// if the user preselected any other type, get them directly from DB (this was the old functionality)
@@ -68,7 +68,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			var nonListingSlides = dbSlides.Where(s => s.Type != SlideType.listing.ToString()).ToList();
 
 			// get the listing slides from the new functionality, and
-			var listingSlides = (await GetListingSlidesAsync(idAppUser, false)).ToList();
+			var listingSlides = (await GetListingSlidesFromFeedAsync(idAppUser, false)).ToList();
 
 			// merge it with the rest of the slides.
 			return nonListingSlides.Concat(listingSlides);
@@ -81,7 +81,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <param name="idAppUser"></param>
 		/// <param name="isAgent"></param>
 		/// <returns></returns>
-		public async Task<IEnumerable<Slide>> GetListingSlidesAsync(int idAppUser, bool isAgent)
+		public async Task<IEnumerable<Slide>> GetListingSlidesFromFeedAsync(int idAppUser, bool isAgent)
 		{
 			// get and process the ES feed listings
 			var myExclusiveListings = (await _listingsBL.GetExclusiveListingsFeedAsync()).ToList();
@@ -352,7 +352,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			}
 
 			// check if the activated slide is listing in the BE, and if so, we need to save it to the DB before activating it
-			var listingSlides = (await GetListingSlidesAsync(idAppUser, false)).ToList();
+			var listingSlides = (await GetListingSlidesFromFeedAsync(idAppUser, false)).ToList();
 
 			//check if idSlide is a listing slide
 			if (idSlide.HasValue)
