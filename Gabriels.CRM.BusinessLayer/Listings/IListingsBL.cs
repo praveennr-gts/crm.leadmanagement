@@ -62,7 +62,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(Dictionary<string, object> filters,
 			ListingFilterType filterType = ListingFilterType.All,
-			ElasticSearchType elasticSearchType = ElasticSearchType.Listings, 
+			ElasticSearchType elasticSearchType = ElasticSearchType.Listings,
 			string[] fields = null, bool excludeFields = false, ListingsQueryContext context = null);
 
 		Task<Tuple<IEnumerable<ListingES>, int>> GetESRecordsByIdsAsync(string accountHierarchy, string[] ids,
@@ -103,5 +103,41 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		/// </summary>
 		/// <param name="queryContext">The query context describing whose feed to fetch.</param>
 		Task<IEnumerable<ListingES>> GetExclusiveListingsFeedAsync(ListingsQueryContext queryContext);
+
+
+		/// <summary>
+		/// The brokerage's top listings for the Media Carousel fallback.
+		/// </summary>
+		/// <remarks>
+		/// Contract the sync relies on: returns AT MOST <paramref name="count"/> listings, all of
+		/// them runnable — sales channel, image present — ordered by price descending. The caller
+		/// activates everything returned without further filtering.
+		/// Scoped to the brokerage (IdWebsite) carried by the context, not to the agent.
+		/// </remarks>
+		Task<IEnumerable<ListingES>> GetFallbackBrokerListingsFeedAsync(ListingsQueryContext context, int count);
+		
+
+		/// <summary>
+		/// Every listing belonging to the brokerage, for the Media Carousel's Broker Listings picker.
+		/// </summary>
+		/// <remarks>
+		/// Contract the carousel relies on:
+		///   * scoped to the BROKERAGE (IdWebsite), not to the logged-in agent - an agent calling
+		///     this must get the brokerage's listings, not their own;
+		///   * the complete set, not a top-N slice. The picker shows everything and lets the agent
+		///     choose;
+		///   * no image filtering. Listings without a photo belong in the picker, flagged, so the
+		///     agent can see them and activate one deliberately if they want to.
+		///
+		/// GetFallbackBrokerListingsFeedAsync is the narrowed version of this for the automated
+		/// fallback: sales channel only, image present, price descending, at most N.
+		///
+		/// The parameter-less overload resolves the brokerage from the logged-in user, for UI calls.
+		/// The context overload is for callers with no authenticated user - the sync service does
+		/// not use it today, but the fallback path is the obvious future caller.
+		/// </remarks>
+		Task<IEnumerable<ListingES>> GetBrokerListingsFeedAsync();
+
+		Task<IEnumerable<ListingES>> GetBrokerListingsFeedAsync(ListingsQueryContext context);
 	}
 }

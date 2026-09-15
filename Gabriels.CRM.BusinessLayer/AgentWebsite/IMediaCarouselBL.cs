@@ -10,7 +10,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 	{
 		Task<IEnumerable<Slide>> GetBrokerSlidesAsync(int idAppUser, string type = null);
 
-		Task<IEnumerable<Slide>> GetListingSlidesAsync(int idAppUser, bool isAgent);
+		Task<IEnumerable<Slide>> GetListingSlidesFromFeedAsync(int idAppUser, bool isAgent);
 
 		Task<IEnumerable<Slide>> GetAgentSlidesAsync(ApplicationUser user, string type = null, string adminApiUrl = null);
 
@@ -51,14 +51,57 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		Task<bool> CheckNewFeedListingsThrottled(int idAppUser);
 
 		/// <summary>
-		/// Reconciles a single user's listing slides against the current ES feed.
-		/// Deletes stale active slides; adds new ones when AutoActivate is enabled.
+		/// Reconciles one user's listing slides against the current feed: removes what no longer
+		/// belongs, activates what is new, and falls back to brokerage listings when the carousel
+		/// would otherwise run empty.
 		/// </summary>
-		/// <param name="idAppUser">The user whose slides are being reconciled.</param>
-		/// <param name="isAgent">True for agent users, false for brokers.</param>
-		/// <param name="autoActivateEnabled">Whether the user is opted-in to auto-activate.</param>
-		/// <param name="context">The listings query context built from the SP row.</param>
-		/// <returns>A <see cref="UserSyncOutcome"/> describing what was changed.</returns>
-		Task<UserSyncOutcome> SyncListingSlidesAsync(int idAppUser, bool isAgent, bool autoActivateEnabled, ListingsQueryContext context);
+		Task<UserSyncOutcome> SyncListingSlidesAsync(SlideSyncContext context);
+
+		/// <summary>
+		/// Fills an empty carousel from the brokerage's top listings. Exposed so the agent creation
+		/// flow seeds a new carousel through the same path.
+		/// </summary>
+		Task<bool> ApplyBrokerFallbackAsync(SlideSyncContext context, UserSyncOutcome outcome);
+
+		/// <summary>
+		/// Removes brokerage-sourced slides once the agent has listings of their own.
+		/// </summary>
+		Task<bool> EnforceMutualExclusivityAsync(SlideSyncContext context, UserSyncOutcome outcome);
+
+		/// <summary>
+		/// The brokerage's listings, as listing slides, for the Broker Listings picker.
+		/// </summary>
+		/// <remarks>
+		/// Scoped to the brokerage rather than to the logged-in user, so an agent gets the
+		/// brokerage's listings rather than their own. Returns listing slides only - never custom,
+		/// location or neighborhood slides - and persists nothing. Slides already on the carousel
+		/// come back active so the picker can show what is running.
+		/// </remarks>
+		Task<IEnumerable<Slide>> GetBrokerListingSlidesAsync(int idAppUser, bool isAgent);
+
+		/// <summary>
+		/// Which set of listings the carousel is built from: "AgentListings" or "BrokerListings".
+		/// </summary>
+		Task<string> GetListingSourceAsync(int idAppUser, bool isAgent = true);
+
+		/// <summary>
+		/// Records which set of listings the carousel is built from, removing the listing slides
+		/// belonging to the previous source. Other slide types are left alone.
+		/// </summary>
+		Task<bool> SetListingSourceAsync(int idAppUser, string listingSource, bool isAgent = true, bool removeExistingListingSlides = true);
+
+		/// <summary>
+		/// Puts brokerage listings from the picker onto the carousel - one, or all when idSlide is
+		/// null and idListing empty. Picker slides are not in the database, so this creates them:
+		/// active, origin BrokerSelected, positioned by the user's insertion strategy. Refuses unless
+		/// the carousel source is BrokerListings.
+		/// </summary>
+		Task<bool> ActivateBrokerListingSlideAsync(int idAppUser, int? idSlide, string idListing, bool isAgent);
+
+		/// <summary>
+		/// Takes brokerage listings off the carousel by deleting their slides - one, or all when
+		/// idSlide is null. Listing slides have no inactive state.
+		/// </summary>
+		Task<bool> DeactivateBrokerListingSlideAsync(int idAppUser, int? idSlide, bool isAgent);
 	}
 }

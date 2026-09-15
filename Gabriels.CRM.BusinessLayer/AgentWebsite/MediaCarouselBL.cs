@@ -1,10 +1,10 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account.AdminTool;
+using Gabriels.CRM.BusinessLayer.AgentWebsite.Insertion;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
@@ -15,7 +15,7 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
-	public class MediaCarouselBL : BaseBL, IMediaCarouselBL
+	public partial class MediaCarouselBL : BaseBL, IMediaCarouselBL
 	{
 		/// <summary>
 		/// Throttling strategy options:
@@ -30,14 +30,16 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		private readonly IListingsBL _listingsBL;
 		private readonly IAdminToolBL _adminToolBL;
 		private readonly IWebsiteManagementDAL _websiteManagementDAL;
+		private readonly IFeedSnapshotDAL _feedSnapshotDAL;
 
 		public MediaCarouselBL(IMediaCarouselDAL mediaCarouselDAL, IListingsBL listingsBL,
-			IAdminToolBL adminToolBL, IWebsiteManagementDAL websiteManagementDAL)
+			IAdminToolBL adminToolBL, IWebsiteManagementDAL websiteManagementDAL, IFeedSnapshotDAL feedSnapshotDAL)
 		{
 			_mediaCarouselDAL = mediaCarouselDAL;
 			_listingsBL = listingsBL;
 			_adminToolBL = adminToolBL;
 			_websiteManagementDAL = websiteManagementDAL;
+			_feedSnapshotDAL = feedSnapshotDAL;
 		}
 
 
@@ -52,7 +54,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			// if the user preselected listing slides only
 			if (type == SlideType.listing.ToString())
 			{
-				return await GetListingSlidesAsync(idAppUser, false);
+				return await GetListingSlidesFromFeedAsync(idAppUser, false);
 			}
 
 			// if the user preselected any other type, get them directly from DB (this was the old functionality)
@@ -66,7 +68,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			var nonListingSlides = dbSlides.Where(s => s.Type != SlideType.listing.ToString()).ToList();
 
 			// get the listing slides from the new functionality, and
-			var listingSlides = (await GetListingSlidesAsync(idAppUser, false)).ToList();
+			var listingSlides = (await GetListingSlidesFromFeedAsync(idAppUser, false)).ToList();
 
 			// merge it with the rest of the slides.
 			return nonListingSlides.Concat(listingSlides);
@@ -79,7 +81,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <param name="idAppUser"></param>
 		/// <param name="isAgent"></param>
 		/// <returns></returns>
-		public async Task<IEnumerable<Slide>> GetListingSlidesAsync(int idAppUser, bool isAgent)
+		public async Task<IEnumerable<Slide>> GetListingSlidesFromFeedAsync(int idAppUser, bool isAgent)
 		{
 			// get and process the ES feed listings
 			var myExclusiveListings = (await _listingsBL.GetExclusiveListingsFeedAsync()).ToList();
@@ -173,32 +175,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		public async Task<bool> AutoActivateNewListingSlidesAsync(int idAppUser, bool autoActivate)
 		{
 			// persist AutoActivate flag in DB
-			if (await _mediaCarouselDAL.SetAutoActivateNewListingSlidesAsync(idAppUser, autoActivate) <= 0)
-			{
-				return false;
-			}
-
-			if (!autoActivate)
-			{
-				// clear FeedListingIds (set it to NULL in the DB) when disabling
-				await _mediaCarouselDAL.SetFeedListingIdsAsync(idAppUser, null);
-				return true;
-			}
-
-			// AutoActivate was just turned ON:
-
-			// initialize FeedListingIds snapshot from current ES feed
-			var myExclusiveListings = await _listingsBL.GetExclusiveListingsFeedAsync();
-
-			var feedIds = myExclusiveListings
-				.Select(l => l.IdListing)
-				.Where(id => !string.IsNullOrWhiteSpace(id))
-				.Distinct(StringComparer.OrdinalIgnoreCase);
-
-			var feedIdsCsv = string.Join(",", feedIds);
-
-			await _mediaCarouselDAL.SetFeedListingIdsAsync(idAppUser, feedIdsCsv);
-			return true;
+			return await _mediaCarouselDAL.SetAutoActivateNewListingSlidesAsync(idAppUser, autoActivate) > 0;
 		}
 
 		/// <summary>
@@ -222,14 +199,11 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				return true;
 			}
 
-			// 2. load previous saved feed IDs (FeedListingIds) via the new SP from the DB
-			var oldFeedListingsIds = await _mediaCarouselDAL.GetFeedListingIdsAsync(idAppUser) ?? string.Empty;
+			// 2. load the previous feed snapshot
+			var oldFeedListingsIds = await _feedSnapshotDAL.GetLatestSnapshotAsync(idAppUser, false);
 
 			// parse CSV string to a list of IDs (trimming spaces just in case)
-			var oldIds = oldFeedListingsIds
-				.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
-				.Select(x => x.Trim())
-				.ToHashSet(StringComparer.OrdinalIgnoreCase);
+			var oldIds = (oldFeedListingsIds ?? Enumerable.Empty<string>()).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
 			// 3. load current ES feed IDs - process the ES feed listings
 			var myExclusiveListings = (await _listingsBL.GetExclusiveListingsFeedAsync()).ToList();
@@ -258,28 +232,40 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 					slide.IdSlide = 0;
 					slide.Type = SlideType.listing.ToString();
 					slide.Active = "N";
+					slide.SlideOrigin = SlideOrigin.AutoActivated;
 				}
+
+				// Position the new slides. Without this they all land on OrderNo 0.
+				var displayOption = await GetDisplayOptionAsync(idAppUser, false);
+				var strategy = SlideInsertionStrategyFactory.Create(displayOption?.UseMediaInRandomOrder ?? false);
+				var existingSlides = (await GetDbSlidesWithMappingAsync(idAppUser, null, false)).ToList();
+				strategy.AssignOrderNo(existingSlides, newListingSlides);
 
 				// 6. Save new listing slides to DB
 				await SaveSlidesAsync(idAppUser, newListingSlides, false);
 
 				// 7. Fetch DB saved listing slides to get IdSlide values
-				var dbListingSlides = (await GetDbSlidesAsync(
-					idAppUser, SlideType.listing.ToString(), false)).ToList();
+				var dbListingSlides = (await GetDbSlidesAsync(idAppUser, SlideType.listing.ToString(), false)).ToList();
 
 				// 8. Activate only the newly added listing slides
-				foreach (var dbSlide in dbListingSlides
-					         .Where(s => s.IdSlide > 0 &&
-					                     newlyAdded.Contains(s.IdListing)))
+				foreach (var dbSlide in dbListingSlides.Where(s => s.IdSlide > 0 && newlyAdded.Contains(s.IdListing)))
 				{
 					//TODO: replace with bulk activation SP (multiple IDs at once).
 					await _mediaCarouselDAL.SlidesActivationByIdAsync(idAppUser, true, dbSlide.IdSlide, false);
 				}
+
+				// Random-order users get the whole carousel reshuffled after an insert.
+				if (strategy.RequiresReorderAfterInsert)
+				{
+					var refreshedSlides = (await GetDbSlidesWithMappingAsync(idAppUser, null, false))
+						.Where(s => s.IdSlide > 0).ToList();
+					strategy.Reorder(refreshedSlides);
+					await SaveSlidesAsync(idAppUser, refreshedSlides, false);
+				}
 			}
 
 			// 9. Update feed snapshot
-			var newFeedListingsIds = string.Join(",", newIds);
-			await _mediaCarouselDAL.SetFeedListingIdsAsync(idAppUser, newFeedListingsIds);
+			await _feedSnapshotDAL.SaveSnapshotAsync(idAppUser, false, DateTime.UtcNow.Date, newIds);
 
 			/*
 			 * Notifications / Events:
@@ -325,129 +311,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		}
 
 		/// <summary>
-		/// Reconciles a single user's listing slides against the current ES feed.
-		/// Always deletes stale active listing slides (slides whose IdListing is no
-		/// longer in the feed). Adds new listing slides only when AutoActivate is
-		/// enabled for that user. Updates the FeedListingIds snapshot whenever
-		/// anything changes. Returns a <see cref="UserSyncOutcome"/> describing
-		/// exactly what was changed.
-		/// </summary>
-		/// <remarks>
-		/// Designed for batch / scheduled use (e.g., the Media Carousel sync service).
-		/// Takes a <see cref="ListingsQueryContext"/> so it can run without an
-		/// authenticated logged-in user. Takes <paramref name="autoActivateEnabled"/>
-		/// as an input to avoid an extra DB roundtrip — the scheduler already knows
-		/// the value from sp_GetActiveAgentsAndBrokers.
-		/// </remarks>
-		/// <param name="idAppUser">The user whose slides are being reconciled.</param>
-		/// <param name="isAgent">True for agent users, false for brokers.</param>
-		/// <param name="autoActivateEnabled">Whether the user is opted-in to auto-activate.</param>
-		/// <param name="context">The listings query context built from the SP row.</param>
-		/// <returns>A <see cref="UserSyncOutcome"/> with the IDs of slides actually added and deleted.</returns>
-		public async Task<UserSyncOutcome> SyncListingSlidesAsync(int idAppUser, bool isAgent, bool autoActivateEnabled,
-			ListingsQueryContext context)
-		{
-			var outcome = new UserSyncOutcome
-			{
-				IdAppUser = idAppUser,
-				IsAgent = isAgent,
-				AutoActivateEnabled = autoActivateEnabled
-			};
-
-			// 1. Fetch the current ES feed for this user
-			var myExclusiveListings = (await _listingsBL.GetExclusiveListingsFeedAsync(context)).ToList();
-
-			// build feed-side IdListing set (case-insensitive, IdListing is a string)
-			var feedIdListings = myExclusiveListings.Select(l => l.IdListing)
-				.Where(id => !string.IsNullOrWhiteSpace(id))
-				.ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-			// 2. Load currently-active DB listing slides for this user
-			var dbListingSlideInfos = await _mediaCarouselDAL.GetSlidesAsync(
-				idAppUser, SlideType.listing.ToString(), isAgent);
-			var dbListingSlides = (Mapper.Map<IEnumerable<Slide>>(dbListingSlideInfos)
-			                       ?? new List<Slide>())
-				.Where(s => string.Equals(s.Active?.Trim(), "y", StringComparison.OrdinalIgnoreCase))
-				.ToList();
-
-			// 3. DELETE PASS — always runs, regardless of AutoActivate
-			//    Stale = DB-active slide whose IdListing is no longer in the feed.
-			var staleSlides = dbListingSlides
-				.Where(s => !feedIdListings.Contains(s.IdListing ?? string.Empty))
-				.ToList();
-
-			foreach (var stale in staleSlides)
-			{
-				// TODO: replace with bulk delete SP (multiple IDs at once)
-				var rows = await _mediaCarouselDAL.DeleteSlideAsync(idAppUser, stale.IdSlide, isAgent);
-				if (rows > 0)
-				{
-					outcome.DeletedSlideIds.Add(stale.IdSlide);
-				}
-			}
-
-			// 4. ADD PASS — only for users opted-in to AutoActivate
-			if (autoActivateEnabled)
-			{
-				var dbIdListings = dbListingSlides
-					.Select(s => s.IdListing)
-					.Where(id => !string.IsNullOrWhiteSpace(id))
-					.ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-				var newListings = myExclusiveListings
-					.Where(l => !string.IsNullOrWhiteSpace(l.IdListing) && !dbIdListings.Contains(l.IdListing))
-					.ToList();
-
-				if (newListings.Any())
-				{
-					var newListingSlides = Mapper.Map<List<Slide>>(newListings);
-					foreach (var slide in newListingSlides)
-					{
-						slide.IdSlide = 0;
-						slide.Type = SlideType.listing.ToString();
-						slide.Active = "N";
-					}
-
-					// Save new slides
-					await SaveSlidesAsync(idAppUser, newListingSlides, isAgent);
-
-					// Fetch back to learn assigned IdSlide values, then activate the new ones
-					var refreshedDbSlides = (await GetDbSlidesAsync(idAppUser, SlideType.listing.ToString(), isAgent)).ToList();
-
-					var newIdListingsSet = newListings.Select(l => l.IdListing).ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-					foreach (var dbSlide in refreshedDbSlides
-						         .Where(s => s.IdSlide > 0
-						                     && !string.IsNullOrWhiteSpace(s.IdListing)
-						                     && newIdListingsSet.Contains(s.IdListing)))
-					{
-						// TODO: replace with bulk activation SP (multiple IDs at once)
-						var rows = await _mediaCarouselDAL.SlidesActivationByIdAsync(idAppUser, true, dbSlide.IdSlide, isAgent);
-						if (rows > 0)
-						{
-							outcome.AddedSlideIds.Add(dbSlide.IdSlide);
-						}
-					}
-				}
-			}
-
-			// 5. Update FeedListingIds snapshot if anything changed
-			//    TODO: GetFeedListingIdsAsync/SetFeedListingIdsAsync only exist on the BROKER side today.
-			//    Agents will need analogous SPs when the agent UI part ships.
-			//    For now we only update the snapshot for brokers.
-			if (!isAgent && outcome.WasModified)
-			{
-				var feedIdsCsv = string.Join(",", myExclusiveListings
-					.Select(l => l.IdListing)
-					.Where(id => !string.IsNullOrWhiteSpace(id))
-					.Distinct(StringComparer.OrdinalIgnoreCase));
-				await _mediaCarouselDAL.SetFeedListingIdsAsync(idAppUser, feedIdsCsv);
-			}
-
-			return outcome;
-		}
-
-		/// <summary>
 		/// Handles the status retrieval for the HasNewListingsBeenAdded field for Broker's Media Carousel
 		/// </summary>
 		/// <param name="idAppUser"></param>
@@ -489,7 +352,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			}
 
 			// check if the activated slide is listing in the BE, and if so, we need to save it to the DB before activating it
-			var listingSlides = (await GetListingSlidesAsync(idAppUser, false)).ToList();
+			var listingSlides = (await GetListingSlidesFromFeedAsync(idAppUser, false)).ToList();
 
 			//check if idSlide is a listing slide
 			if (idSlide.HasValue)
@@ -667,6 +530,15 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 			var currentDisplayOption = new DisplayOption();
 
+			// No stored options at all. Agents with slides but no display option row are real - the agent stored procedure
+			// returns nothing for them, and the broker one falls back to the IdWebsite = 0 defaults row while
+			// the agent one has no equivalent. Returning the defaults matches what the broker side does and
+			// keeps every caller working; dereferencing null here is what threw for getSlides and getListingSource.
+			if (savedDisplayOption == null)
+			{
+				return currentDisplayOption;
+			}
+
 			if (!string.IsNullOrWhiteSpace(savedDisplayOption.ActiveMedia))
 			{
 				currentDisplayOption.ActiveMedia = savedDisplayOption.ActiveMedia;
@@ -700,6 +572,14 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			if (savedDisplayOption.UseMediaInRandomOrder.HasValue)
 			{
 				currentDisplayOption.UseMediaInRandomOrder = savedDisplayOption.UseMediaInRandomOrder;
+			}
+
+			// This method rebuilds the object rather than returning what was read, so every property has to be copied explicitly.
+			// ListingSource was added to the entity and not to this list, so the stored value never reached the caller.
+			// getListingSource always answered with the constructor default while the database held something else.
+			if (!string.IsNullOrWhiteSpace(savedDisplayOption.ListingSource))
+			{
+				currentDisplayOption.ListingSource = savedDisplayOption.ListingSource;
 			}
 
 			return currentDisplayOption;

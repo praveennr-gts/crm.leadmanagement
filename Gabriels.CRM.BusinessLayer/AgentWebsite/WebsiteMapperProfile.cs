@@ -20,10 +20,10 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			CreateMap<SlideInfo, Slide>();
 			CreateMap<HPImageCarouselSlides, Slide>()
 				.ForMember(dst => dst.Active, map => map.MapFrom(src => src.Active ? "Y" : "N"));
+
 			CreateMap<ListingES, Slide>()
 				.ForMember(dst => dst.IdListing, map => map.MapFrom(src => src.IdListing))
-				.ForMember(dst => dst.ImageUrl, map => map.MapFrom(src =>
-					src.Photos != null && src.Photos.Count > 1 ? src.Photos[0].Value : string.Empty))
+				.ForMember(dst => dst.ImageUrl, map => map.MapFrom(src => ListingFeedHelper.GetImageUrl(src)))
 				.ForMember(dst => dst.Title, map => map.MapFrom(src =>
 					(!string.IsNullOrWhiteSpace(src.AddrDisplay) ? src.AddrDisplay : src.Address) +
 					(!string.IsNullOrWhiteSpace(src.AddrCity) ? $", {src.AddrCity}" : string.Empty) +

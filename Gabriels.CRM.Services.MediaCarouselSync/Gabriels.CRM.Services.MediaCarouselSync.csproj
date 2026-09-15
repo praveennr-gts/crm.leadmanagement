@@ -1,0 +1,138 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{6D1B7A1F-5C2D-4F00-9B12-3F4A2B6D7E80}</ProjectGuid>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Gabriels.CRM.Services.MediaCarouselSync</RootNamespace>
+    <AssemblyName>Gabriels.CRM.Services.MediaCarouselSync</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+    <!--
+      PackageReference, matching Gabriels.CRM.LeadManagement - an old-style csproj that also uses
+      PackageReference with no packages.config. This is what makes transitive dependencies resolve:
+      Microsoft.Bcl.AsyncInterfaces arrives with Autofac, Dapper arrives through the DataAccessLayer
+      project reference, and neither needs naming here.
+    -->
+    <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
+    <!-- Generates the redirects for an exe rather than maintaining them by hand in App.config. -->
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Framework assemblies. System.Data is needed for CommandType on the DAL base signatures. -->
+    <Reference Include="System" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Configuration.Install" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.ServiceProcess" />
+    <Reference Include="System.Transactions" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Xml.Linq" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Versions match Gabriels.CRM.Common exactly. Keep them in step: a difference here is a
+         runtime assembly load failure rather than a build error. -->
+    <PackageReference Include="Autofac">
+      <Version>6.1.0</Version>
+    </PackageReference>
+    <PackageReference Include="log4net">
+      <Version>2.0.12</Version>
+    </PackageReference>
+    <PackageReference Include="Newtonsoft.Json">
+      <Version>13.0.1</Version>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- ADJUST THESE PATHS to match the repository layout. -->
+    <ProjectReference Include="..\Gabriels.CRM.BusinessLayer\Gabriels.CRM.BusinessLayer.csproj">
+      <Project>{00000000-0000-0000-0000-000000000001}</Project>
+      <Name>Gabriels.CRM.BusinessLayer</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">
+      <Project>{00000000-0000-0000-0000-000000000003}</Project>
+      <Name>Gabriels.CRM.BusinessLayer.Entities</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.Common.Entities\Gabriels.CRM.Common.Entities.csproj">
+      <Project>{99535502-A0A7-4C5B-A6F9-FF839DF70E7D}</Project>
+      <Name>Gabriels.CRM.Common.Entities</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer.Entities\Gabriels.CRM.DataAccessLayer.Entities.csproj">
+      <Project>{a198bb27-d113-4813-937f-91d04e3ccb37}</Project>
+      <Name>Gabriels.CRM.DataAccessLayer.Entities</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer\Gabriels.CRM.DataAccessLayer.csproj">
+      <Project>{00000000-0000-0000-0000-000000000004}</Project>
+      <Name>Gabriels.CRM.DataAccessLayer</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayerContracts\Gabriels.CRM.DataAccessLayerContracts.csproj">
+      <Project>{00000000-0000-0000-0000-000000000005}</Project>
+      <Name>Gabriels.CRM.DataAccessLayerContracts</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj">
+      <Project>{00000000-0000-0000-0000-000000000006}</Project>
+      <Name>Gabriels.CRM.Common</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="BL\ActiveUsersBL.cs" />
+    <Compile Include="BL\Entities\ActiveAppUser.cs" />
+    <Compile Include="BL\Entities\RunConstants.cs" />
+    <Compile Include="BL\Entities\SyncRunResult.cs" />
+    <Compile Include="BL\IActiveUsersBL.cs" />
+    <Compile Include="BL\IMediaCarouselSyncBL.cs" />
+    <Compile Include="BL\MediaCarouselSyncBL.cs" />
+    <Compile Include="Composition\ContainerFactory.cs" />
+    <Compile Include="Composition\MediaCarouselSyncModule.cs" />
+    <Compile Include="Composition\ServiceApplicationUserProvider.cs" />
+    <Compile Include="Configuration\EmailConstants.cs" />
+    <Compile Include="Configuration\SyncServiceSettings.cs" />
+    <Compile Include="Core\JobRunner.cs" />
+    <Compile Include="Core\RunOutcome.cs" />
+    <Compile Include="DAL\ActiveUsersDAL.cs" />
+    <Compile Include="DAL\Entities\ActiveAppUserInfo.cs" />
+    <Compile Include="DAL\Entities\ProcessingRunInfo.cs" />
+    <Compile Include="DAL\IActiveUsersDAL.cs" />
+    <Compile Include="DAL\IMediaCarouselSyncDAL.cs" />
+    <Compile Include="DAL\MediaCarouselSyncDAL.cs" />
+    <Compile Include="Hosting\MediaCarouselSyncService.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Hosting\ProjectInstaller.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Hosting\TriggerHttpListener.cs" />
+    <Compile Include="Notifications\EmailNotifier.cs" />
+    <Compile Include="Notifications\IEmailNotifier.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Workers\DailyScheduler.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

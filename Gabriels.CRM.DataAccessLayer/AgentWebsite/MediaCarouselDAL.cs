@@ -7,6 +7,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
@@ -82,6 +83,9 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			});
 		}
 
+		/// ListingSource rides on the display option rather than getting its own pair of procedures - it is carousel configuration,
+		/// it sits beside AutoActivate and UseMediaInRandomOrder, and the sync already reads that row.
+		/// So there is exactly one DAL change: the parameter object in SetDisplayOptionAsync has to carry the new column, or the value is silently dropped on the way to SQL.
 		public async Task<int> SetDisplayOptionAsync(
 			int idAppUser, DisplayOptionInfo displayOptionInfo, bool isAgent = true)
 		{
@@ -98,6 +102,7 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				displayOptionInfo.AutoActivate,
 				displayOptionInfo.AutoUpdateListings,
 				displayOptionInfo.UseMediaInRandomOrder,
+				displayOptionInfo.ListingSource, // NEW
 			});
 		}
 
@@ -121,6 +126,31 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			{
 				IdAppUser = idAppUser,
 				IdSlide = idSlide
+			});
+		}
+
+		public async Task<int> DeleteSlidesAsync(int idAppUser, IEnumerable<int> idSlides, bool isAgent = true)
+		{
+			var slideIds = (idSlides ?? Enumerable.Empty<int>())
+				.Where(idSlide => idSlide > 0)
+				.Distinct()
+				.Select(idSlide => new SlideIdInfo { IdSlide = idSlide })
+				.ToList();
+
+			if (!slideIds.Any())
+			{
+				return 0;
+			}
+
+			var storedProcedure = isAgent
+				? "usp_CRM_AgentWebsiteMediaCarousel_DeleteSlides"
+				: "usp_CRM_BrokerWebsiteMediaCarousel_DeleteSlides";
+
+			// QueryFirstOrDefault rather than Execute: the procedure selects the real deleted count.
+			return await QueryFirstOrDefaultAsync<int>(storedProcedure, new
+			{
+				IdAppUser = idAppUser,
+				IdSlides = slideIds.AsTableValuedParameter(TVPType.SlideId, TVPColumnDefinition.SlideId)
 			});
 		}
 
@@ -245,12 +275,14 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				AutoActivate = autoActivate
 			});
 
+		[Obsolete]
 		public async Task<string> GetFeedListingIdsAsync(int idAppUser)
 			=> await QueryFirstOrDefaultAsync<string>("usp_CRM_BrokerWebsiteMediaCarousel_GetFeedListingIds", new
 			{
 				IdAppUser = idAppUser
 			});
 
+		[Obsolete]
 		public async Task<int> SetFeedListingIdsAsync(int idAppUser, string feedListingIds)
 			=> await ExecuteAsync("usp_CRM_BrokerWebsiteMediaCarousel_SetFeedListingIds", new
 			{

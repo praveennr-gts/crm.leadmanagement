@@ -21,6 +21,13 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 
 		Task<int> DeleteSlideAsync(int idAppUser, int idSlide, bool isAgent = true);
 
+		/// <summary>
+		/// Deletes several slides from one carousel in a single call: one owner-checked delete, one
+		/// OrderNo renumbering, one change-log row. Returns how many were actually deleted - unlike
+		/// DeleteSlideAsync, whose return value sums every statement in the procedure.
+		/// </summary>
+		Task<int> DeleteSlidesAsync(int idAppUser, IEnumerable<int> idSlides, bool isAgent = true);
+
 		Task<IEnumerable<SlideInfo>> GetListingSlideSettingsAsync(int idAppUser, string idListing, bool isAgent = true);
 
 		Task<IEnumerable<int>> SetSlideSettingsAsync(int idAppUser, SlideInfo slideInfo, bool isAgent = true);
@@ -39,8 +46,10 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 
 		Task<int> SetAutoActivateNewListingSlidesAsync(int idAppUser, bool autoActivate);
 
+		[Obsolete]
 		Task<string> GetFeedListingIdsAsync(int idAppUser);
 
+		[Obsolete]
 		Task<int> SetFeedListingIdsAsync(int idAppUser, string feedListingIds);
 
 		Task<bool> GetHasNewListingsBeenAddedAsync(int idAppUser);

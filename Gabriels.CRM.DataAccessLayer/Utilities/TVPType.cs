@@ -1,6 +1,6 @@
 ﻿namespace Gabriels.CRM.DataAccessLayer.Utilities
 {
-	static class TVPType
+	public static class TVPType
 	{
 		public const string ContactPhone = "dbo.ContactPhoneTVP";
 		public const string ContactEmail = "dbo.ContactEmailTVP";
@@ -32,6 +32,7 @@
 		public const string Press = "dbo.PressTVP";
 		public const string TypeMultimedia = "dbo.typ_Multimedia";
 		public const string Slide = "dbo.SlideTVP";
+		public const string SlideId = "dbo.SlideIdTVP";
 		public const string Section = "dbo.SectionTVP";
 		public const string Tile = "dbo.TileTVP";
 		public const string Widget = "dbo.WidgetTVP";
@@ -42,5 +43,7 @@
 		public const string EnterListingsMultimedia = "dbo.EnterListingsMultimediaTVP";
 		public const string RoundRobin = "dbo.SupportServiceRoundRobinTVP";
         public const string Amenities = "dbo.AmenitiesTVP";
-    }
+        public const string FeedSnapshot = "dbo.FeedSnapshotTVP";
+        public const string MediaCarouselSyncAudit = "dbo.MediaCarouselSyncAuditTVP";
+	}
 }

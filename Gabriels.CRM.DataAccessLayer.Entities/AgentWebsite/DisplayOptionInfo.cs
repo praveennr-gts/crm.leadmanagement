@@ -1,4 +1,4 @@
-﻿namespace Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite
+namespace Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite
 {
 	/// <summary>
 	/// Controls the way the Media Carousel is being displayed
@@ -6,6 +6,8 @@
 	public class DisplayOptionInfo
 	{
 		private const string AllOptionString = "all";
+
+		private const string AgentListingsOptionString = "AgentListings";
 
 		/// <summary>
 		/// Can have the following values:
@@ -37,6 +39,11 @@
 
 		public bool? AutoActivate { get; set; }
 
+		/// <summary>
+		/// Which set of listings the carousel is built from: "AgentListings" || "BrokerListings".
+		/// </summary>
+		public string ListingSource { get; set; }
+
 		public DisplayOptionInfo()
 		{
 			ActiveMedia = AllOptionString;
@@ -47,6 +54,7 @@
 			AutoActivate = true;
 			AutoUpdateListings = true;
 			UseMediaInRandomOrder = false;
+			ListingSource = AgentListingsOptionString;
 		}
 	}
 }
