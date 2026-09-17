@@ -7,193 +7,141 @@ using System.Linq;
 namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 {
 	/// <summary>
-	/// Slide ordering. Before this existed, new listing slides were saved without an OrderNo, so
-	/// every one landed on 0 - they collided with each other and sorted ahead of the carousel.
+	/// The OrderNo model as the strategies enforce it: active slides contiguous 1..N, new slides
+	/// appended or inserted at random with later slides shifted by one, existing order preserved.
 	/// </summary>
 	[TestFixture]
 	public class SlideInsertionStrategyTest
 	{
+		private static Slide Active(int idSlide, int orderNo)
+			=> new Slide { IdSlide = idSlide, OrderNo = orderNo, Active = "Y", Type = "custom" };
+
+		private static Slide New(string idListing)
+			=> new Slide { IdSlide = 0, IdListing = idListing, Active = "Y", Type = "listing" };
+
+		// ---- append ----
+
 		[Test]
-		public void Test_AppendToEnd_WhenCarouselHasSlides_ContinuesFromTheHighestOrderNo()
+		public void Append_PlacesNewSlidesAfterTheLastActiveOne_InOrder()
 		{
-			//Arrange
-			var strategy = new AppendToEndInsertionStrategy();
-			var existing = BuildSlides(1, 2, 3);
-			var newSlides = BuildSlides(0, 0);
+			var active = new List<Slide> { Active(1, 1), Active(2, 2), Active(3, 3) };
+			var added = new List<Slide> { New("a"), New("b") };
 
-			//Act
-			strategy.AssignOrderNo(existing, newSlides);
+			var shifted = new AppendToEndInsertionStrategy().AssignOrderNo(active, added);
 
-			//Assert
-			Assert.AreEqual(4, newSlides[0].OrderNo);
-			Assert.AreEqual(5, newSlides[1].OrderNo);
+			Assert.That(added.Select(slide => slide.OrderNo), Is.EqualTo(new[] { 4, 5 }));
+			Assert.That(shifted, Is.Empty, "nothing existing moves on append");
 		}
 
 		[Test]
-		public void Test_AppendToEnd_WhenOrderNoHasGaps_AnchorsOnTheMaximumNotTheCount()
+		public void Append_OnEmptyCarousel_StartsAtOne()
 		{
-			//Arrange
-			// Deletions leave gaps, so counting slides would reuse an OrderNo already taken.
-			var strategy = new AppendToEndInsertionStrategy();
-			var existing = BuildSlides(1, 7, 12);
-			var newSlides = BuildSlides(0);
+			var added = new List<Slide> { New("a") };
 
-			//Act
-			strategy.AssignOrderNo(existing, newSlides);
+			new AppendToEndInsertionStrategy().AssignOrderNo(new List<Slide>(), added);
 
-			//Assert
-			Assert.AreEqual(13, newSlides[0].OrderNo);
+			Assert.That(added.Single().OrderNo, Is.EqualTo(1));
 		}
 
 		[Test]
-		public void Test_AppendToEnd_WhenCarouselIsEmpty_StartsAtOne()
+		public void Append_HealsGapsInTheExistingSequence_AndReportsWhatItChanged()
 		{
-			//Arrange
-			var strategy = new AppendToEndInsertionStrategy();
-			var newSlides = BuildSlides(0, 0);
+			var active = new List<Slide> { Active(1, 1), Active(2, 3), Active(3, 7) };
 
-			//Act
-			strategy.AssignOrderNo(new List<Slide>(), newSlides);
+			var shifted = new AppendToEndInsertionStrategy().AssignOrderNo(active, new List<Slide> { New("a") });
 
-			//Assert
-			Assert.AreEqual(1, newSlides[0].OrderNo);
-			Assert.AreEqual(2, newSlides[1].OrderNo);
+			Assert.That(active.Select(slide => slide.OrderNo), Is.EqualTo(new[] { 1, 2, 3 }));
+			Assert.That(shifted.Select(slide => slide.IdSlide), Is.EquivalentTo(new[] { 2, 3 }));
 		}
 
-		[Test]
-		public void Test_AppendToEnd_Always_LeavesExistingSlidesUntouched()
-		{
-			//Arrange
-			var strategy = new AppendToEndInsertionStrategy();
-			var existing = BuildSlides(4, 9);
-			var newSlides = BuildSlides(0);
-
-			//Act
-			strategy.AssignOrderNo(existing, newSlides);
-
-			//Assert
-			Assert.AreEqual(4, existing[0].OrderNo);
-			Assert.AreEqual(9, existing[1].OrderNo);
-		}
+		// ---- random ----
 
 		[Test]
-		public void Test_AppendToEnd_WhenNothingToInsert_DoesNothing()
+		public void Random_InsertsWithinOneToCountPlusOne_AndKeepsTheResultContiguous()
 		{
-			//Arrange
-			var strategy = new AppendToEndInsertionStrategy();
-			var existing = BuildSlides(1);
-
-			//Act
-			strategy.AssignOrderNo(existing, new List<Slide>());
-
-			//Assert
-			Assert.AreEqual(1, existing[0].OrderNo);
-		}
-
-		[Test]
-		public void Test_AppendToEnd_RequiresReorderAfterInsert_IsFalse()
-		{
-			//Arrange
-			var strategy = new AppendToEndInsertionStrategy();
-
-			//Act
-
-			//Assert
-			Assert.IsFalse(strategy.RequiresReorderAfterInsert);
-		}
-
-		[Test]
-		public void Test_Randomized_RequiresReorderAfterInsert_IsTrue()
-		{
-			//Arrange
-			var strategy = new RandomizedInsertionStrategy();
-
-			//Act
-
-			//Assert
-			Assert.IsTrue(strategy.RequiresReorderAfterInsert);
-		}
-
-		[Test]
-		public void Test_Randomized_Reorder_ProducesDenseOrderNumbersFromOne()
-		{
-			//Arrange
-			var strategy = new RandomizedInsertionStrategy();
-			var slides = BuildSlides(3, 17, 42, 8);
-
-			//Act
-			strategy.Reorder(slides);
-
-			//Assert
-			CollectionAssert.AreEquivalent(new[] { 1, 2, 3, 4 }, slides.Select(slide => slide.OrderNo).ToArray());
-		}
-
-		[Test]
-		public void Test_Randomized_Reorder_KeepsEverySlideExactlyOnce()
-		{
-			//Arrange
-			// Every slide type is reshuffled, and none may be lost or duplicated in the process.
-			var strategy = new RandomizedInsertionStrategy();
-			var slides = BuildSlides(1, 2, 3, 4, 5);
-			for (var index = 0; index < slides.Count; index++)
+			for (var attempt = 0; attempt < 50; attempt++)
 			{
-				slides[index].IdSlide = index + 100;
+				var active = new List<Slide> { Active(1, 1), Active(2, 2), Active(3, 3), Active(4, 4) };
+				var added = new List<Slide> { New("a") };
+
+				new RandomizedInsertionStrategy().AssignOrderNo(active, added);
+
+				Assert.That(added.Single().OrderNo, Is.InRange(1, 5));
+				Assert.That(active.Select(slide => slide.OrderNo).OrderBy(orderNo => orderNo),
+					Is.EqualTo(new[] { 1, 2, 3, 4, 5 }), "the carousel stays a contiguous 1..N");
 			}
-
-			//Act
-			strategy.Reorder(slides);
-
-			//Assert
-			Assert.AreEqual(5, slides.Select(slide => slide.IdSlide).Distinct().Count());
-			Assert.AreEqual(5, slides.Select(slide => slide.OrderNo).Distinct().Count());
 		}
 
 		[Test]
-		public void Test_Randomized_Reorder_WhenFewerThanTwoSlides_LeavesThemAlone()
+		public void Random_ShiftsOnlyTheSlidesAfterTheInsertionPoint_AndPreservesTheirOrder()
 		{
-			//Arrange
-			var strategy = new RandomizedInsertionStrategy();
-			var slides = BuildSlides(9);
+			for (var attempt = 0; attempt < 50; attempt++)
+			{
+				var active = new List<Slide> { Active(1, 1), Active(2, 2), Active(3, 3), Active(4, 4) };
+				var added = new List<Slide> { New("a") };
 
-			//Act
-			strategy.Reorder(slides);
+				var shifted = new RandomizedInsertionStrategy().AssignOrderNo(active, added);
+				var position = added.Single().OrderNo;
 
-			//Assert
-			Assert.AreEqual(9, slides[0].OrderNo);
+				// Before the insertion point nothing moved; from it on, everything moved by exactly one.
+				foreach (var slide in active.Where(slide => slide.IdSlide > 0))
+				{
+					var original = slide.IdSlide;               // ids equal the original OrderNo in this fixture
+					Assert.That(slide.OrderNo, Is.EqualTo(original < position ? original : original + 1));
+				}
+
+				Assert.That(shifted.Select(slide => slide.IdSlide),
+					Is.EquivalentTo(Enumerable.Range(position, 5 - position)), "shifted = the ones at or after the insertion point");
+			}
 		}
 
 		[Test]
-		public void Test_Randomized_AssignOrderNo_AppendsBeforeTheReshuffle()
+		public void Random_SeveralNewSlides_EachPositionedAgainstTheUpdatedCarousel()
 		{
-			//Arrange
-			// Insert first, reshuffle second: if the run fails between the two steps the carousel is
-			// still correctly ordered rather than a pile of zeroes.
-			var strategy = new RandomizedInsertionStrategy();
-			var existing = BuildSlides(1, 2);
-			var newSlides = BuildSlides(0);
+			for (var attempt = 0; attempt < 30; attempt++)
+			{
+				var active = new List<Slide> { Active(1, 1), Active(2, 2) };
+				var added = new List<Slide> { New("a"), New("b"), New("c") };
 
-			//Act
-			strategy.AssignOrderNo(existing, newSlides);
+				new RandomizedInsertionStrategy().AssignOrderNo(active, added);
 
-			//Assert
-			Assert.AreEqual(3, newSlides[0].OrderNo);
+				var all = active.Select(slide => slide.OrderNo).OrderBy(orderNo => orderNo).ToList();
+				Assert.That(all, Is.EqualTo(new[] { 1, 2, 3, 4, 5 }));
+				Assert.That(added.Select(slide => slide.OrderNo).Distinct().Count(), Is.EqualTo(3));
+			}
 		}
 
 		[Test]
-		public void Test_Create_WhenUseMediaInRandomOrder_ReturnsTheRandomizedStrategy()
+		public void Random_NeverReportsANewSlideAsShifted()
 		{
-			//Arrange
+			var active = new List<Slide> { Active(1, 1) };
+			var added = new List<Slide> { New("a"), New("b") };
 
-			//Act
-			var randomized = SlideInsertionStrategyFactory.Create(true);
-			var appendToEnd = SlideInsertionStrategyFactory.Create(false);
+			var shifted = new RandomizedInsertionStrategy().AssignOrderNo(active, added);
 
-			//Assert
-			Assert.IsInstanceOf<RandomizedInsertionStrategy>(randomized);
-			Assert.IsInstanceOf<AppendToEndInsertionStrategy>(appendToEnd);
+			Assert.That(shifted.All(slide => slide.IdSlide > 0), Is.True);
 		}
 
-		private static List<Slide> BuildSlides(params int[] orderNumbers)
-			=> orderNumbers.Select(orderNo => new Slide { OrderNo = orderNo }).ToList();
+		// ---- normalise ----
+
+		[Test]
+		public void Normalise_IsStableForTies_AndReturnsOnlyWhatChanged()
+		{
+			var active = new List<Slide> { Active(30, 2), Active(10, 2), Active(20, 5) };
+
+			var changed = SlideOrdering.Normalise(active);
+
+			Assert.That(active.OrderBy(slide => slide.OrderNo).Select(slide => slide.IdSlide), Is.EqualTo(new[] { 10, 30, 20 }));
+			Assert.That(changed.Select(slide => slide.IdSlide), Is.EquivalentTo(new[] { 10, 20 }));
+		}
+
+		// ---- factory ----
+
+		[Test]
+		public void Factory_PicksByTheDisplayOption()
+		{
+			Assert.That(SlideInsertionStrategyFactory.Create(false), Is.InstanceOf<AppendToEndInsertionStrategy>());
+			Assert.That(SlideInsertionStrategyFactory.Create(true), Is.InstanceOf<RandomizedInsertionStrategy>());
+		}
 	}
 }

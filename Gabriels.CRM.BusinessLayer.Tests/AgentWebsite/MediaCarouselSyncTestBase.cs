@@ -1,5 +1,6 @@
 using Gabriels.CRM.BusinessLayer.Account.AdminTool;
 using Gabriels.CRM.BusinessLayer.AgentWebsite;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES.Listing;
@@ -28,8 +29,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 		protected const int IdWebsite = 55;
 		protected const string ListingType = "listing";
 		protected const string CustomType = "custom";
+		protected const string NeighborhoodType = "neighborhood";
 
-		public Mock<IMediaCarouselDAL> mediaCarouselDAL;
+		public Mock<IAgentWebsiteMediaCarouselDAL> agentWebsiteDAL;
+		public Mock<IBrokerWebsiteMediaCarouselDAL> brokerWebsiteDAL;
 		public Mock<IListingsBL> listingsBL;
 		public Mock<IAdminToolBL> adminToolBL;
 		public Mock<IWebsiteManagementDAL> websiteManagementDAL;
@@ -59,48 +62,18 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 				UseMediaInRandomOrder = false
 			};
 
-			mediaCarouselDAL = new Mock<IMediaCarouselDAL>();
+			agentWebsiteDAL = new Mock<IAgentWebsiteMediaCarouselDAL>();
+			brokerWebsiteDAL = new Mock<IBrokerWebsiteMediaCarouselDAL>();
 			listingsBL = new Mock<IListingsBL>();
 			adminToolBL = new Mock<IAdminToolBL>();
 			websiteManagementDAL = new Mock<IWebsiteManagementDAL>();
 			feedSnapshotDAL = new Mock<IFeedSnapshotDAL>();
 
-			mediaCarouselDAL
-				.Setup(dal => dal.GetSlidesAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
-				.ReturnsAsync((int idAppUser, string type, bool isAgent) => slidesInDb
-					.Where(slide => string.IsNullOrWhiteSpace(type) || slide.Type == type)
-					.Select(Clone)
-					.ToList());
-
-			mediaCarouselDAL
-				.Setup(dal => dal.SaveSlidesAsync(It.IsAny<int>(), It.IsAny<IEnumerable<SlideInfo>>(), It.IsAny<bool>()))
-				.ReturnsAsync((int idAppUser, IEnumerable<SlideInfo> slideInfos, bool isAgent) => SaveSlides(slideInfos));
-
-			mediaCarouselDAL
-				.Setup(dal => dal.DeleteSlideAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>()))
-				.ReturnsAsync((int idAppUser, int idSlide, bool isAgent) =>
-					slidesInDb.RemoveAll(slide => slide.IdSlide == idSlide));
-
-			// Bulk delete behaves like the stored procedure: removes what matches, reports how many.
-			mediaCarouselDAL
-				.Setup(dal => dal.DeleteSlidesAsync(It.IsAny<int>(), It.IsAny<IEnumerable<int>>(), It.IsAny<bool>()))
-				.ReturnsAsync((int idAppUser, IEnumerable<int> idSlides, bool isAgent) =>
-				{
-					var ids = new HashSet<int>(idSlides);
-					return slidesInDb.RemoveAll(slide => ids.Contains(slide.IdSlide));
-				});
-
-			mediaCarouselDAL
-				.Setup(dal => dal.SlidesActivationByIdAsync(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<int>(), It.IsAny<bool>()))
-				.ReturnsAsync(1);
-
-			mediaCarouselDAL
-				.Setup(dal => dal.GetDisplayOptionAsync(It.IsAny<int>(), It.IsAny<bool>()))
-				.ReturnsAsync(() => displayOption);
-
-			mediaCarouselDAL
-				.Setup(dal => dal.SetDisplayOptionAsync(It.IsAny<int>(), It.IsAny<DisplayOptionInfo>(), It.IsAny<bool>()))
-				.ReturnsAsync(1);
+			// Two studio DALs with identical method names, both backed by the same in-memory
+			// table. The business layer picks the studio; a test arranges either kind of user and
+			// sees one consistent set of slides either way.
+			SetupStudio(agentWebsiteDAL);
+			SetupStudio(brokerWebsiteDAL);
 
 			feedSnapshotDAL
 				.Setup(dal => dal.SaveSnapshotAsync(It.IsAny<int>(), It.IsAny<bool>(),
@@ -111,7 +84,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 					return savedSnapshot.Count;
 				});
 
-			mediaCarouselBL = new MediaCarouselBL(mediaCarouselDAL.Object, listingsBL.Object,
+			mediaCarouselBL = new MediaCarouselBL(agentWebsiteDAL.Object, brokerWebsiteDAL.Object, listingsBL.Object,
 				adminToolBL.Object, websiteManagementDAL.Object, feedSnapshotDAL.Object);
 		}
 
@@ -125,6 +98,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 				IdAppUser = IdAppUser,
 				IdWebsite = IdWebsite,
 				IsAgent = isAgent,
+				WebsiteStudio = isAgent ? WebsiteStudio.AgentWebsite : WebsiteStudio.BrokerWebsite,
 				AutoActivateEnabled = autoActivateEnabled,
 				UseMediaInRandomOrder = useMediaInRandomOrder,
 				ListingSource = listingSource ?? ListingSource.AgentListings,
@@ -173,10 +147,32 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 			return slideInfo.IdSlide;
 		}
 
+		/// <summary>The feed as the nightly sync reads it - through an explicit query context.</summary>
 		protected void GivenFeed(params ListingES[] listings)
 			=> listingsBL
 				.Setup(bl => bl.GetExclusiveListingsFeedAsync(It.IsAny<ListingsQueryContext>()))
 				.ReturnsAsync(listings.ToList());
+
+		/// <summary>The feed as the UI reads it - for the ambient (logged-in) user, no context.</summary>
+		protected void GivenUserFeed(params ListingES[] listings)
+			=> listingsBL
+				.Setup(bl => bl.GetExclusiveListingsFeedAsync())
+				.ReturnsAsync(listings.ToList());
+
+		/// <summary>
+		/// The logged-in user the studio methods take. If ApplicationUser cannot be built with an
+		/// initializer in this codebase, this is the one place to change.
+		/// </summary>
+		protected static ApplicationUser BuildUser(bool isBroker = false)
+			=> new ApplicationUser
+			{
+				IdAppUser = IdAppUser,
+				IsBroker = isBroker
+			};
+
+		/// <summary>The fake table, as the business layer sees it, ordered like the carousel.</summary>
+		protected List<SlideInfo> ActiveSlidesInOrder()
+			=> slidesInDb.Where(slide => slide.Active == "Y").OrderBy(slide => slide.OrderNo).ToList();
 
 		protected void GivenSnapshot(params string[] idListings)
 			=> feedSnapshotDAL
@@ -213,6 +209,41 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 			=> slidesInDb.Any(slide => slide.IdListing == idListing);
 
 		// ---- fake table behaviour --------------------------------------------
+
+		/// <summary>The shared studio operations, wired to the fake table. Same for both studios.</summary>
+		private void SetupStudio<TDal>(Mock<TDal> dal) where TDal : class, IWebsiteMediaCarouselDAL
+		{
+			dal.Setup(d => d.GetSlidesAsync(It.IsAny<int>(), It.IsAny<string>()))
+				.ReturnsAsync((int idAppUser, string type) => ReadSlides(type));
+
+			dal.Setup(d => d.SaveSlidesAsync(It.IsAny<int>(), It.IsAny<IEnumerable<SlideInfo>>()))
+				.ReturnsAsync((int idAppUser, IEnumerable<SlideInfo> slideInfos) => SaveSlides(slideInfos));
+
+			dal.Setup(d => d.DeleteSlideAsync(It.IsAny<int>(), It.IsAny<int>()))
+				.ReturnsAsync((int idAppUser, int idSlide) => slidesInDb.RemoveAll(slide => slide.IdSlide == idSlide));
+
+			// Bulk delete behaves like the stored procedure: removes what matches, reports how many.
+			dal.Setup(d => d.DeleteSlidesAsync(It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
+				.ReturnsAsync((int idAppUser, IEnumerable<int> idSlides) => DeleteSlides(idSlides));
+
+			dal.Setup(d => d.GetDisplayOptionAsync(It.IsAny<int>()))
+				.ReturnsAsync(() => displayOption);
+
+			dal.Setup(d => d.SetDisplayOptionAsync(It.IsAny<int>(), It.IsAny<DisplayOptionInfo>()))
+				.ReturnsAsync(1);
+		}
+
+		private List<SlideInfo> ReadSlides(string type)
+			=> slidesInDb
+				.Where(slide => string.IsNullOrWhiteSpace(type) || slide.Type == type)
+				.Select(Clone)
+				.ToList();
+
+		private int DeleteSlides(IEnumerable<int> idSlides)
+		{
+			var ids = new HashSet<int>(idSlides);
+			return slidesInDb.RemoveAll(slide => ids.Contains(slide.IdSlide));
+		}
 
 		private int SaveSlides(IEnumerable<SlideInfo> slideInfos)
 		{

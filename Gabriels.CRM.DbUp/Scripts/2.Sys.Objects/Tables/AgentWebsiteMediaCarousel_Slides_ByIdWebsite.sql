@@ -1,0 +1,27 @@
+USE [CRM_Staging]
+GO
+
+/****** Object:  Table [dbo].[AgentWebsiteMediaCarousel_Slides_ByIdWebsite]    Script Date: 16-Sep-26 20:41:59 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TABLE [dbo].[AgentWebsiteMediaCarousel_Slides_ByIdWebsite](
+	[IdSlide] [int] IDENTITY(1,1) NOT NULL,
+	[IdListing] [nvarchar](500) NULL,
+	[Title] [nvarchar](500) NULL,
+	[Type] [nvarchar](500) NULL,
+	[ImageURL] [nvarchar](500) NULL,
+	[ClickThroughLink] [nvarchar](500) NULL,
+	[VideoUrl] [nvarchar](500) NULL,
+	[IdWebsite] [int] NULL,
+	[Active] [char](1) NULL,
+	[OrderNo] [int] NULL,
+	[Location] [nvarchar](500) NULL,
+	[SlideOrigin] [nvarchar](500) NULL
+) ON [PRIMARY]
+GO
+
+

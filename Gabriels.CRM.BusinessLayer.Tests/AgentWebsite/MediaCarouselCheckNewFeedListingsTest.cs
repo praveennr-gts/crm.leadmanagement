@@ -25,16 +25,16 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 		{
 			SetupMediaCarouselBL();
 
-			mediaCarouselDAL
+			brokerWebsiteDAL
 				.Setup(dal => dal.GetAutoActivateNewListingSlidesAsync(It.IsAny<int>()))
 				.ReturnsAsync(true);
-			mediaCarouselDAL
+			brokerWebsiteDAL
 				.Setup(dal => dal.GetLastFeedListingIdsCheckUtcAsync(It.IsAny<int>()))
 				.ReturnsAsync((DateTime?)null);
-			mediaCarouselDAL
+			brokerWebsiteDAL
 				.Setup(dal => dal.SetLastFeedListingIdsCheckUtcAsync(It.IsAny<int>(), It.IsAny<DateTime>()))
 				.ReturnsAsync(1);
-			mediaCarouselDAL
+			brokerWebsiteDAL
 				.Setup(dal => dal.SetHasNewListingsBeenAddedAsync(It.IsAny<int>(), It.IsAny<bool>()))
 				.ReturnsAsync(1);
 
@@ -110,7 +110,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 		{
 			//Arrange
 			// The defect this replaces: new slides were saved without an OrderNo, so they all landed
-			// on 0 and jumped ahead of the whole carousel.
+			// on 0 and jumped ahead of the whole carousel. Under the OrderNo model the carousel is
+			// also healed on the way: a lone active slide sitting at 4 becomes 1, and the new one 2.
 			GivenListingSlide("EXISTING", orderNo: 4);
 			GivenUiFeed(BuildListing("EXISTING"), BuildListing("NEW"));
 			GivenSnapshot("EXISTING");
@@ -119,7 +120,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 			await mediaCarouselBL.CheckNewFeedListings(IdAppUser);
 
 			//Assert
-			Assert.AreEqual(5, SlideFor("NEW").OrderNo);
+			Assert.AreEqual(1, SlideFor("EXISTING").OrderNo);
+			Assert.AreEqual(2, SlideFor("NEW").OrderNo);
+			Assert.AreEqual("Y", SlideFor("NEW").Active, "created active - no save-then-activate step any more");
 		}
 
 		[Test]
@@ -142,7 +145,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 		public async Task Test_CheckNewFeedListings_WhenAutoActivateIsOff_CreatesNothing()
 		{
 			//Arrange
-			mediaCarouselDAL
+			brokerWebsiteDAL
 				.Setup(dal => dal.GetAutoActivateNewListingSlidesAsync(It.IsAny<int>()))
 				.ReturnsAsync(false);
 			GivenUiFeed(BuildListing("NEW"));
@@ -160,7 +163,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 		public async Task Test_CheckNewFeedListingsThrottled_WhenCheckedRecently_SkipsTheFeedEntirely()
 		{
 			//Arrange
-			mediaCarouselDAL
+			brokerWebsiteDAL
 				.Setup(dal => dal.GetLastFeedListingIdsCheckUtcAsync(It.IsAny<int>()))
 				.ReturnsAsync(DateTime.UtcNow.AddMinutes(-1));
 			GivenUiFeed(BuildListing("NEW"));
@@ -180,7 +183,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 		public async Task Test_CheckNewFeedListingsThrottled_WhenThrottleHasExpired_RunsTheCheck()
 		{
 			//Arrange
-			mediaCarouselDAL
+			brokerWebsiteDAL
 				.Setup(dal => dal.GetLastFeedListingIdsCheckUtcAsync(It.IsAny<int>()))
 				.ReturnsAsync(DateTime.UtcNow.AddHours(-2));
 			GivenUiFeed(BuildListing("NEW"));

@@ -146,7 +146,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 
 		public string AgentAddress { get; set; }
 
-		public bool IsBroker => RecordType == RecordType.Broker;
+		public bool IsBroker { get; set; }
 
 		public string BrokerName { get; set; }
 
@@ -203,5 +203,10 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public bool? IsFirstTimeLogin { get; set; }
 
 		public bool? IsBrokerWebsiteVisited { get; set; }
+
+		public ApplicationUser()
+		{
+			IsBroker = RecordType == RecordType.Broker;
+		}
 	}
 }

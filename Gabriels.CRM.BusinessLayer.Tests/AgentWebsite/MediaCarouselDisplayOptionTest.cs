@@ -21,7 +21,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 		{
 			SetupMediaCarouselBL();
 
-			mediaCarouselDAL
+			brokerWebsiteDAL
 				.Setup(dal => dal.SetAutoActivateNewListingSlidesAsync(It.IsAny<int>(), It.IsAny<bool>()))
 				.ReturnsAsync(1);
 		}
@@ -36,7 +36,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 
 			//Assert
 			Assert.IsTrue(result);
-			mediaCarouselDAL.Verify(dal => dal.SetAutoActivateNewListingSlidesAsync(IdAppUser, true), Times.Once);
+			brokerWebsiteDAL.Verify(dal => dal.SetAutoActivateNewListingSlidesAsync(IdAppUser, true), Times.Once);
 		}
 
 		[Test]
@@ -49,14 +49,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 
 			//Assert
 			Assert.IsTrue(result);
-			mediaCarouselDAL.Verify(dal => dal.SetAutoActivateNewListingSlidesAsync(IdAppUser, false), Times.Once);
+			brokerWebsiteDAL.Verify(dal => dal.SetAutoActivateNewListingSlidesAsync(IdAppUser, false), Times.Once);
 		}
 
 		[Test]
 		public async Task Test_AutoActivateNewListingSlidesAsync_WhenTheFlagFailsToWrite_ReturnsFalse()
 		{
 			//Arrange
-			mediaCarouselDAL
+			brokerWebsiteDAL
 				.Setup(dal => dal.SetAutoActivateNewListingSlidesAsync(It.IsAny<int>(), It.IsAny<bool>()))
 				.ReturnsAsync(0);
 
@@ -65,6 +65,21 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 
 			//Assert
 			Assert.IsFalse(result);
+		}
+
+		[Test]
+		public async Task Test_AutoActivateNewListingSlidesAsync_Always_LeavesTheFeedListingIdsColumnAlone()
+		{
+			//Arrange
+			// The column is retired; touching it here would fight with the snapshot table.
+
+			//Act
+			await mediaCarouselBL.AutoActivateNewListingSlidesAsync(IdAppUser, true);
+			await mediaCarouselBL.AutoActivateNewListingSlidesAsync(IdAppUser, false);
+
+			//Assert
+			brokerWebsiteDAL.Verify(dal => dal.SetFeedListingIdsAsync(It.IsAny<int>(), It.IsAny<string>()), Times.Never);
+			brokerWebsiteDAL.Verify(dal => dal.GetFeedListingIdsAsync(It.IsAny<int>()), Times.Never);
 		}
 
 		[Test]
