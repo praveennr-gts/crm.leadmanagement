@@ -165,7 +165,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			{
 				// 3a. Everything not yet on the carousel that would produce a runnable slide.
 				var slidesToCreate = pickerSlides
-					.Where(IsSyntheticSlide)
+					.Where(slide => slide.IsSynthetic())
 					.Where(slide => !string.IsNullOrWhiteSpace(slide.ImageUrl))
 					.ToList();
 
@@ -185,7 +185,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			}
 
 			// Already persisted - a real id - and a persisted listing slide is always active.
-			if (!IsSyntheticSlide(selectedSlide))
+			if (!selectedSlide.IsSynthetic())
 			{
 				return true;
 			}
@@ -256,7 +256,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			{
 				slide.IdSlide = 0;
 				slide.Type = SlideType.listing.ToString();
-				slide.Active = SlideActive;
+				slide.Active = SlideActiveFlag.Active;
 				slide.SlideOrigin = SlideOrigin.BrokerSelected;
 			}
 
@@ -268,15 +268,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 			return true;
 		}
-
-		/// <summary>
-		/// True when a picker slide is not in the database - its IdSlide is the stand-in derived from
-		/// the listing id rather than a key.
-		/// </summary>
-		private static bool IsSyntheticSlide(Slide slide)
-			=> slide.IdSlide <= 0
-			   || slide.IdSlide == SlideHelper.GetIdSlideFromIdListing(slide.IdListing);
-
+		
 		/// <summary>
 		/// Deletes every listing slide on a carousel, leaving other slide types in place.
 		/// </summary>
@@ -304,6 +296,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		private async Task<IEnumerable<Slide>> BuildListingSlidesFromFeedAsync(int idAppUser, WebsiteStudio ws,
 			List<ListingES> feedListings)
 		{
+			// get and process the ES feed listings
 			if (!feedListings.Any())
 			{
 				return new List<Slide>();
@@ -312,23 +305,23 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			var listingSlides = Mapper.Map<List<Slide>>(feedListings);
 			var feedListingSlides = SlideHelper.ProcessListingSlidesFromFeed(listingSlides).ToList();
 
+			// get and map the active listing slides from the DB
 			var dbListingSlideInfos = await GetDbSlidesAsync(idAppUser, SlideType.listing.ToString(), ws);
 			if (!dbListingSlideInfos.Any())
 			{
 				return feedListingSlides;
 			}
 
-			var dbActiveListingSlides = Mapper.Map<IEnumerable<Slide>>(dbListingSlideInfos)
-				.Where(slide => string.Equals(slide.Active?.Trim(), SlideActive, StringComparison.OrdinalIgnoreCase))
-				.ToList();
+			var dbListingSlides = Mapper.Map<IEnumerable<Slide>>(dbListingSlideInfos);
+			var dbActiveListingSlides = dbListingSlides.Where(slide => slide.IsActive()).ToList();
 
 			// Already on the carousel and still in the feed.
-			var activeSlides = SlideComparer.GetCommonSlides(dbActiveListingSlides, feedListingSlides);
+			var activeSlides = dbActiveListingSlides.CommonSlides(feedListingSlides);
 
 			// In the feed but not on the carousel yet.
-			var inactiveSlides = SlideComparer.GetUniqueSlides(feedListingSlides, dbActiveListingSlides);
+			var inactiveSlides = feedListingSlides.UniqueSlides(dbActiveListingSlides);
 
-			return SlideComparer.CombineListingSlides(activeSlides, inactiveSlides);
+			return activeSlides.CombineListingSlides(inactiveSlides);
 		}
 
 		/// <summary>

@@ -1,4 +1,5 @@
 using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -59,5 +60,24 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 		Task<IEnumerable<LocationInfo>> GetVideoLocationsAsync(int idAppUser);
 
 		Task<IEnumerable<SlideInfo>> GetVideosByLocationAsync(int idAppUser, int idRegion);
+
+		// ---- auto-activate and feed check ----
+		// Same contract in both studios. The agent studio's procedures keep the flag on
+		// AgentWebsiteMediaCarousel_DisplayOption; the broker studio's on
+		// BrokerWebsiteMediaCarousel_Settings, keyed by the website the user resolves to.
+
+		Task<bool> GetAutoActivateNewListingSlidesAsync(int idAppUser);
+
+		Task<int> SetAutoActivateNewListingSlidesAsync(int idAppUser, bool autoActivate);
+
+		Task<bool> GetHasNewListingsBeenAddedAsync(int idAppUser);
+
+		Task<int> SetHasNewListingsBeenAddedAsync(int idAppUser, bool status);
+
+		[Obsolete]
+		Task<string> GetFeedListingIdsAsync(int idAppUser);
+
+		[Obsolete]
+		Task<int> SetFeedListingIdsAsync(int idAppUser, string feedListingIds);
 	}
 }

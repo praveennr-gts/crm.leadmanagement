@@ -5,6 +5,7 @@ using Gabriels.CRM.DataAccessLayerContracts.AgentWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -34,8 +35,8 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			IQueryStatsMessageProvider queryStatsMessageProvider,
 			IElasticSearchClientProvider elasticSearchClientProvider,
 			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider)
-			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchClientProvider,
-				elasticSearchConfigurationProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider, 
+				elasticSearchClientProvider, elasticSearchConfigurationProvider)
 		{
 		}
 
@@ -174,6 +175,51 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			{
 				IdAppUser = idAppUser,
 				IdRegion = idRegion
+			});
+
+		// ---- auto-activate and feed check ----
+
+		public async Task<bool> GetAutoActivateNewListingSlidesAsync(int idAppUser)
+			=> await QueryFirstOrDefaultAsync<bool>(Procedure("GetAutoActivateNewListingSlides"), new
+			{
+				IdAppUser = idAppUser
+			});
+
+		public async Task<int> SetAutoActivateNewListingSlidesAsync(int idAppUser, bool autoActivate)
+			=> await ExecuteAsync(Procedure("SetAutoActivateNewListingSlides"), new
+			{
+				IdAppUser = idAppUser,
+				AutoActivate = autoActivate
+			});
+
+		public async Task<bool> GetHasNewListingsBeenAddedAsync(int idAppUser)
+			=> await QueryFirstOrDefaultAsync<bool>(Procedure("GetHasNewListingsBeenAdded"), new
+			{
+				IdAppUser = idAppUser
+			});
+
+		public async Task<int> SetHasNewListingsBeenAddedAsync(int idAppUser, bool hasNewListingsBeenAdded)
+			=> await ExecuteAsync(Procedure("SetHasNewListingsBeenAdded"), new
+			{
+				IdAppUser = idAppUser,
+				HasNewListingsBeenAdded = hasNewListingsBeenAdded
+			});
+
+		// ---- obsolete - remove in the future builds ----
+
+		[Obsolete]
+		public async Task<string> GetFeedListingIdsAsync(int idAppUser)
+			=> await QueryFirstOrDefaultAsync<string>(Procedure("GetFeedListingIds"), new
+			{
+				IdAppUser = idAppUser
+			});
+
+		[Obsolete]
+		public async Task<int> SetFeedListingIdsAsync(int idAppUser, string feedListingIds)
+			=> await ExecuteAsync(Procedure("SetFeedListingIds"), new
+			{
+				IdAppUser = idAppUser,
+				FeedListingIds = feedListingIds
 			});
 	}
 }

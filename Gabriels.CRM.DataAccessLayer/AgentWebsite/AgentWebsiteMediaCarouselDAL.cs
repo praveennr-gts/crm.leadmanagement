@@ -21,8 +21,8 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 			IQueryStatsMessageProvider queryStatsMessageProvider,
 			IElasticSearchClientProvider elasticSearchClientProvider,
 			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider)
-			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchClientProvider,
-				elasticSearchConfigurationProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider, 
+				elasticSearchClientProvider, elasticSearchConfigurationProvider)
 		{
 		}
 

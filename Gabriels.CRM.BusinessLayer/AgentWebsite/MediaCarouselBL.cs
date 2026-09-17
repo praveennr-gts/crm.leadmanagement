@@ -19,30 +19,19 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 	public partial class MediaCarouselBL : BaseBL, IMediaCarouselBL
 	{
 		/// <summary>
-		/// Throttling strategy options:
+		/// TODO: To consider - Throttling strategy options:
 		/// * 15 min (recommended)	=>	Normal dashboard usage
 		/// * 30–60 min			=>	Large ES feeds
 		/// * Once per day	=>	Very heavy processing
 		/// * Background job only	=>	Enterprise scale
 		/// </summary>
-		private static readonly TimeSpan ListingFeedCheckThrottle = TimeSpan.FromMinutes(60);
 
 		private readonly IAgentWebsiteMediaCarouselDAL _agentWebsiteDAL;
-
 		private readonly IBrokerWebsiteMediaCarouselDAL _brokerWebsiteDAL;
-
 		private readonly IListingsBL _listingsBL;
-
 		private readonly IAdminToolBL _adminToolBL;
-
 		private readonly IWebsiteManagementDAL _websiteManagementDAL;
-
 		private readonly IFeedSnapshotDAL _feedSnapshotDAL;
-
-		/// <summary>The Active column's two values. A persisted listing slide is always active.</summary>
-		private const string SlideActive = "Y";
-
-		private const string SlideInactive = "N";
 
 		public MediaCarouselBL(IAgentWebsiteMediaCarouselDAL agentWebsiteDAL,
 			IBrokerWebsiteMediaCarouselDAL brokerWebsiteDAL,
@@ -140,152 +129,20 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		// ---- auto-activate and feed check ----
 
-		/// <summary>
-		/// Handles the status retrieval for the AutoActivate new listing slides option for Broker's Media Carousel
-		/// </summary>
-		/// <param name="idAppUser"></param>
-		/// <returns></returns>
-		public async Task<bool> GetAutoActivateNewListingSlidesAsync(int idAppUser)
-			=> await _brokerWebsiteDAL.GetAutoActivateNewListingSlidesAsync(idAppUser);
+		public async Task<bool> GetAgentWebsiteAutoActivateNewListingSlidesAsync(ApplicationUser user)
+			=> await GetAutoActivateNewListingSlidesAsync(user.IdAppUser, WebsiteStudio.AgentWebsite);
 
-		/// <summary>
-		/// Handles the enable/disable for the AutoActivate new listing slides option for Broker's Media Carousel
-		/// </summary>
-		/// <param name="idAppUser"></param>
-		/// <param name="autoActivate"></param>
-		/// <returns></returns>
-		public async Task<bool> AutoActivateNewListingSlidesAsync(int idAppUser, bool autoActivate)
-		{
-			// persist AutoActivate flag in DB
-			return await _brokerWebsiteDAL.SetAutoActivateNewListingSlidesAsync(idAppUser, autoActivate) > 0;
-		}
+		public async Task<bool> SetAgentWebsiteAutoActivateNewListingSlidesAsync(ApplicationUser user, bool autoActivate)
+			=> await SetAutoActivateNewListingSlidesAsync(user.IdAppUser, autoActivate, WebsiteStudio.AgentWebsite);
 
-		/// <summary>
-		/// Handles the ES feed check and the update for the FeedListingIds field for Broker's Media Carousel
-		/// </summary>
-		/// <remarks>
-		/// When to call CheckNewFeedListings - Best options:
-		///   * Scheduled background job(ideal)
-		///   * After ES feed refresh
-		///   * Broker login / dashboard load(with throttling)
-		///   ! Do NOT call it from AutoActivateNewListingSlidesAsync
-		/// </remarks>
-		/// <param name="idAppUser"></param>
-		/// <returns></returns>
-		public async Task<bool> CheckNewFeedListings(int idAppUser)
-		{
-			// 1. Check if AutoActivate is enabled
-			var isAutoActivateEnabled = await _brokerWebsiteDAL.GetAutoActivateNewListingSlidesAsync(idAppUser);
-			if (!isAutoActivateEnabled)
-			{
-				return true;
-			}
+		public async Task<bool> CheckAgentWebsiteNewFeedListingsAsync(ApplicationUser user)
+			=> await CheckNewFeedListingsAsync(user.IdAppUser, WebsiteStudio.AgentWebsite);
 
-			// 2. load the previous feed snapshot
-			var oldFeedListingsIds = await _feedSnapshotDAL.GetLatestSnapshotAsync(idAppUser, false);
+		public async Task<bool> GetAgentWebsiteHasNewListingsBeenAddedAsync(ApplicationUser user)
+			=> await GetHasNewListingsBeenAddedAsync(user.IdAppUser, WebsiteStudio.AgentWebsite);
 
-			// parse CSV string to a list of IDs (trimming spaces just in case)
-			var oldIds = (oldFeedListingsIds ?? Enumerable.Empty<string>()).ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-			// 3. load current ES feed IDs - process the ES feed listings
-			var myExclusiveListings = (await _listingsBL.GetExclusiveListingsFeedAsync()).ToList();
-			var newIds = myExclusiveListings
-				.Select(l => l.IdListing)
-				.Where(id => !string.IsNullOrWhiteSpace(id))
-				.ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-			// 4. Detect newly added listings
-			var newlyAdded = newIds.Except(oldIds).ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-			// for new IDs, if any
-			if (!newlyAdded.Any())
-			{
-				return true;
-			}
-
-			// 5. Build listing slides from ES feed for the newly added listings
-			var newListings = myExclusiveListings.Where(l => newlyAdded.Contains(l.IdListing)).ToList();
-			var newListingSlides = Mapper.Map<List<Slide>>(newListings);
-
-			if (newListingSlides.Any())
-			{
-				// 6. Listing slides are created active and positioned by the display option - there is
-				//    no inactive state for them, so no save-then-activate round trip.
-				foreach (var slide in newListingSlides)
-				{
-					slide.IdSlide = 0;
-					slide.Type = SlideType.listing.ToString();
-					slide.Active = SlideActive;
-					slide.SlideOrigin = SlideOrigin.AutoActivated;
-				}
-
-				var existingSlides = (await GetDbSlidesWithMappingAsync(idAppUser, null, WebsiteStudio.BrokerWebsite))
-					.ToList();
-				await InsertSlidesAsync(idAppUser, WebsiteStudio.BrokerWebsite, existingSlides, newListingSlides);
-			}
-
-			// 9. Update feed snapshot
-			await _feedSnapshotDAL.SaveSnapshotAsync(idAppUser, false, DateTime.UtcNow.Date, newIds);
-
-			/*
-			 * Notifications / Events:
-			 *		After auto-activating new slides, raise an event/response/flag back to FE so a modal/notification can be shown to the user.
-			 *		Provide slide IDs in the response so FE can link directly to them/MediaCarousel.
-			 */
-
-			return true;
-		}
-
-		/// <summary>
-		/// Dashboard after-load should only trigger, never decide.
-		/// The backend owns throttling, safety, and correctness.
-		/// </summary>
-		/// <remarks>
-		/// This should replace the call for <see cref="CheckNewFeedListings" /> in MediaCarouselHandler.ashx/CheckNewFeedListings action, if throttled is approved.
-		/// </remarks>
-		/// <param name="idAppUser"></param>
-		/// <returns></returns>
-		public async Task<bool> CheckNewFeedListingsThrottled(int idAppUser)
-		{
-			// 1. Check AutoActivate flag first (cheap)
-			var isAutoActivateEnabled = await _brokerWebsiteDAL.GetAutoActivateNewListingSlidesAsync(idAppUser);
-			if (!isAutoActivateEnabled)
-			{
-				return true;
-			}
-
-			// 2. Read last execution time
-			var lastCheckUtc = await _brokerWebsiteDAL.GetLastFeedListingIdsCheckUtcAsync(idAppUser);
-
-			// 3. Throttle
-			if (lastCheckUtc.HasValue && DateTime.UtcNow - lastCheckUtc.Value < ListingFeedCheckThrottle)
-			{
-				return true; // silently skip
-			}
-
-			// 4. Update timestamp FIRST (prevents concurrent runs)
-			await _brokerWebsiteDAL.SetLastFeedListingIdsCheckUtcAsync(idAppUser, DateTime.UtcNow);
-
-			// 5. Execute actual logic
-			return await CheckNewFeedListings(idAppUser);
-		}
-
-		/// <summary>
-		/// Handles the status retrieval for the HasNewListingsBeenAdded field for Broker's Media Carousel
-		/// </summary>
-		/// <param name="idAppUser"></param>
-		/// <returns></returns>
-		public async Task<bool> GetHasNewListingsBeenAddedAsync(int idAppUser)
-			=> await _brokerWebsiteDAL.GetHasNewListingsBeenAddedAsync(idAppUser);
-
-		/// <summary>
-		/// Handles the status update for the HasNewListingsBeenAdded field for Broker's Media Carousel
-		/// </summary>
-		/// <param name="idAppUser"></param>
-		/// <param name="status"></param>
-		/// <returns></returns>
-		public async Task<bool> SetHasNewListingsBeenAddedAsync(int idAppUser, bool status)
-			=> await _brokerWebsiteDAL.SetHasNewListingsBeenAddedAsync(idAppUser, status) > 0;
+		public async Task<bool> SetAgentWebsiteHasNewListingsBeenAddedAsync(ApplicationUser user, bool status)
+			=> await SetHasNewListingsBeenAddedAsync(user.IdAppUser, status, WebsiteStudio.AgentWebsite);
 
 		// ---- display option ----
 
@@ -349,6 +206,23 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		public async Task<bool> ReorderBrokerWebsiteSlidesAsync(ApplicationUser user, int idSlide, int newOrderNo)
 			=> IsBrokerUser(user) && await ReorderSlidesAsync(user, idSlide, newOrderNo, WebsiteStudio.BrokerWebsite);
 
+		// ---- auto-activate and feed check ----
+
+		public async Task<bool> GetBrokerWebsiteAutoActivateNewListingSlidesAsync(ApplicationUser user)
+			=> IsBrokerUser(user) && await GetAutoActivateNewListingSlidesAsync(user.IdAppUser, WebsiteStudio.BrokerWebsite);
+
+		public async Task<bool> SetBrokerWebsiteAutoActivateNewListingSlidesAsync(ApplicationUser user, bool autoActivate)
+			=> IsBrokerUser(user) && await SetAutoActivateNewListingSlidesAsync(user.IdAppUser, autoActivate, WebsiteStudio.BrokerWebsite);
+
+		public async Task<bool> CheckBrokerWebsiteNewFeedListingsAsync(ApplicationUser user)
+			=> IsBrokerUser(user) && await CheckNewFeedListingsAsync(user.IdAppUser, WebsiteStudio.BrokerWebsite);
+
+		public async Task<bool> GetBrokerWebsiteHasNewListingsBeenAddedAsync(ApplicationUser user)
+			=> IsBrokerUser(user) && await GetHasNewListingsBeenAddedAsync(user.IdAppUser, WebsiteStudio.BrokerWebsite);
+
+		public async Task<bool> SetBrokerWebsiteHasNewListingsBeenAddedAsync(ApplicationUser user, bool status)
+			=> IsBrokerUser(user) && await SetHasNewListingsBeenAddedAsync(user.IdAppUser, status, WebsiteStudio.BrokerWebsite);
+
 		// ---- display option ----
 
 		public async Task<DisplayOption> GetBrokerWebsiteDisplayOptionAsync(ApplicationUser user)
@@ -374,18 +248,16 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				: 0;
 
 		public async Task<bool> SetBrokerWebsiteImageSlideSettingsAsync(ApplicationUser user, int? idSlide,
-			string title,
-			string clickThroughLink, string imageUrl, int orderNo)
+			string title, string clickThroughLink, string imageUrl, int orderNo)
 			=> IsBrokerUser(user)
-			   && await SetImageSlideSettingsAsync(user.IdAppUser, idSlide, title, clickThroughLink, imageUrl, orderNo,
-				   WebsiteStudio.BrokerWebsite);
+			   && await SetImageSlideSettingsAsync(user.IdAppUser, idSlide, title, clickThroughLink, 
+				   imageUrl, orderNo, WebsiteStudio.BrokerWebsite);
 
 		public async Task<bool> SetBrokerWebsiteVideoSlideSettingsAsync(ApplicationUser user, int? idSlide,
-			string title,
-			string clickThroughLink, string imageUrl, string videoUrl, int orderNo)
+			string title, string clickThroughLink, string imageUrl, string videoUrl, int orderNo)
 			=> IsBrokerUser(user)
-			   && await SetVideoSlideSettingsAsync(user.IdAppUser, idSlide, title, clickThroughLink, imageUrl, videoUrl,
-				   orderNo, WebsiteStudio.BrokerWebsite);
+			   && await SetVideoSlideSettingsAsync(user.IdAppUser, idSlide, title, clickThroughLink, 
+				   imageUrl, videoUrl, orderNo, WebsiteStudio.BrokerWebsite);
 
 		// ---- video ----
 
@@ -413,36 +285,32 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		public async Task<IEnumerable<Slide>> GetListingSlidesFromFeedAsync(int idAppUser, WebsiteStudio ws)
 		{
 			// get and process the ES feed listings
-			var myExclusiveListings = (await _listingsBL.GetExclusiveListingsFeedAsync()).ToList();
-			if (!myExclusiveListings.Any())
+			var feedListings = (await _listingsBL.GetExclusiveListingsFeedAsync()).ToList();
+			if (!feedListings.Any())
 			{
 				return new List<Slide>();
 			}
 
-			var listingSlides = Mapper.Map<List<Slide>>(myExclusiveListings);
-
+			var listingSlides = Mapper.Map<List<Slide>>(feedListings);
 			var feedListingSlides = SlideHelper.ProcessListingSlidesFromFeed(listingSlides).ToList();
 
 			// get and map the active listing slides from the DB
-			var dbListingSlideInfos = await GetDbSlidesAsync(idAppUser, SlideType.listing.ToString(),
-				ws);
+			var dbListingSlideInfos = await GetDbSlidesAsync(idAppUser, SlideType.listing.ToString(), ws);
 			if (!dbListingSlideInfos.Any())
 			{
 				return feedListingSlides;
 			}
 
 			var dbListingSlides = Mapper.Map<IEnumerable<Slide>>(dbListingSlideInfos);
-			var dbActiveListingSlides = dbListingSlides
-				.Where(s => string.Equals(s.Active?.Trim(), "y", StringComparison.OrdinalIgnoreCase))
-				.ToList();
+			var dbActiveListingSlides = dbListingSlides.Where(slide => slide.IsActive()).ToList();
 
 			// get the slides from the DB that are still available in the current ES feed
-			var activeSlides = SlideComparer.GetCommonSlides(dbActiveListingSlides, feedListingSlides);
+			var activeSlides = dbActiveListingSlides.CommonSlides(feedListingSlides);
 
 			// get the slides that are in the ES feed but are not in in the DB
-			var inactiveSlides = SlideComparer.GetUniqueSlides(feedListingSlides, dbActiveListingSlides);
+			var inactiveSlides = feedListingSlides.UniqueSlides(dbActiveListingSlides);
 
-			return SlideComparer.CombineListingSlides(activeSlides, inactiveSlides);
+			return activeSlides.CombineListingSlides(inactiveSlides);
 		}
 
 		// ----------------------------------------------------------------------------------------
@@ -487,8 +355,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				{
 					// Not in the database: a feed listing with a synthetic id. Deactivating one is a
 					// no-op - it is already not on the carousel.
-					var candidate = (await GetListingSlidesFromFeedAsync(idAppUser, ws))
-						.FirstOrDefault(slide => slide.IdSlide == idSlide.Value && IsSyntheticSlide(slide));
+					var candidate = (await GetListingSlidesFromFeedAsync(idAppUser, ws)).FirstOrDefault(
+						slide => slide.IdSlide == idSlide.Value && slide.IsSynthetic());
 					if (candidate == null)
 					{
 						return false;
@@ -508,16 +376,16 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				var wantCustom = allSlides == true || allCustomSlides;
 
 				targets.AddRange(persisted.Where(slide =>
-					(wantListings && IsListing(slide))
-					|| (wantNeighborhoods && IsNeighborhood(slide))
-					|| (wantCustom && IsCustom(slide))));
+					(wantListings && slide.IsListing())
+					|| (wantNeighborhoods && slide.IsNeighborhood())
+					|| (wantCustom && slide.IsCustom())));
 
 				if (activateSlides && wantListings)
 				{
-					// Bulk activation leaves imageless listings out: a blank panel is a deliberate
+					// Bulk activation leaves image-less listings out: a blank panel is a deliberate
 					// single-click choice, not something to sweep in with everything else.
 					candidates.AddRange((await GetListingSlidesFromFeedAsync(idAppUser, ws))
-						.Where(IsSyntheticSlide)
+						.Where(slide => slide.IsSynthetic())
 						.Where(slide => !string.IsNullOrWhiteSpace(slide.ImageUrl)));
 				}
 			}
@@ -535,7 +403,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		private async Task<bool> ActivateSlidesAsync(int idAppUser, WebsiteStudio ws,
 			List<Slide> persisted, List<Slide> targets, List<Slide> candidates)
 		{
-			var toActivate = targets.Where(slide => !IsActive(slide)).ToList();
+			var toActivate = targets.Where(slide => !slide.IsActive()).ToList();
 			if (!toActivate.Any() && !candidates.Any())
 			{
 				return true;
@@ -546,19 +414,19 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			{
 				candidate.IdSlide = 0;
 				candidate.Type = SlideType.listing.ToString();
-				candidate.Active = SlideActive;
+				candidate.Active = SlideActiveFlag.Active;
 				candidate.SlideOrigin = slideOrigin;
 			}
 
 			foreach (var slide in toActivate)
 			{
-				slide.Active = SlideActive;
+				slide.Active = SlideActiveFlag.Active;
 			}
 
 			// Position everything being activated - re-activated rows and new rows - against the
 			// currently active slides. Re-activated rows are saved with the shifted ones (one UPDATE
 			// batch); candidates go in as the INSERT batch.
-			var activeSlides = persisted.Where(IsActive).OrderBy(slide => slide.OrderNo).ToList();
+			var activeSlides = persisted.Where(slide => slide.IsActive()).OrderBy(slide => slide.OrderNo).ToList();
 			var displayOption = await GetDisplayOptionAsync(idAppUser, ws);
 			var strategy = SlideInsertionStrategyFactory.Create(displayOption?.UseMediaInRandomOrder ?? false);
 
@@ -581,15 +449,19 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		private async Task<bool> DeactivateSlidesAsync(int idAppUser, WebsiteStudio ws,
 			List<Slide> persisted, List<Slide> targets)
 		{
-			var listingTargets = targets.Where(slide => slide.Type == SlideType.listing.ToString()).ToList();
-			var otherTargets = targets.Where(slide => slide.Type != SlideType.listing.ToString() && IsActive(slide))
+			var listingTargets = targets.Where(
+					slide => slide.Type == SlideType.listing.ToString())
+				.ToList();
+
+			var otherTargets = targets.Where(
+					slide => slide.Type != SlideType.listing.ToString()
+					         && slide.IsActive())
 				.ToList();
 
 			if (listingTargets.Any())
 			{
 				var deleted = await BulkDeleteSlidesAsync(idAppUser,
-					listingTargets.Select(slide => slide.IdSlide),
-					ws);
+					listingTargets.Select(slide => slide.IdSlide), ws);
 				if (deleted <= 0)
 				{
 					return false;
@@ -598,13 +470,12 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 			foreach (var slide in otherTargets)
 			{
-				slide.Active = SlideInactive;
+				slide.Active = SlideActiveFlag.Inactive;
 				slide.OrderNo = 0;
 			}
 
 			// Close the gaps among what stays active, then write zeroed and renumbered rows together.
-			var remainingActive = persisted
-				.Where(IsActive)
+			var remainingActive = persisted.Where(slide => slide.IsActive())
 				.Where(slide => !targets.Contains(slide))
 				.ToList();
 			var renumbered = SlideOrdering.Normalise(remainingActive);
@@ -618,12 +489,15 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// database - never the screen list, which for listing slides includes feed candidates that are
 		/// not rows yet. An inactive slide has no position and cannot be reordered.
 		/// </summary>
+		/// <param name="idSlide"></param>
 		/// <param name="newOrderNo">The OrderNo the slide should have, 1-based - not a zero-based position.</param>
-		private async Task<bool> ReorderSlidesAsync(ApplicationUser user, int idSlide, int newOrderNo,
-			WebsiteStudio ws)
+		/// <param name="user"></param>
+		/// <param name="ws"></param>
+		private async Task<bool> ReorderSlidesAsync(ApplicationUser user, int idSlide, 
+			int newOrderNo, WebsiteStudio ws)
 		{
 			var activeSlides = (await GetDbSlidesWithMappingAsync(user.IdAppUser, null, ws))
-				.Where(slide => slide.IdSlide > 0 && IsActive(slide))
+				.Where(slide => slide.IdSlide > 0 && slide.IsActive())
 				.OrderBy(slide => slide.OrderNo)
 				.ToList();
 
@@ -673,11 +547,13 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			var strategy = SlideInsertionStrategyFactory.Create(displayOption?.UseMediaInRandomOrder ?? false);
 
 			var activeSlides = existingSlides
-				.Where(slide => slide.IdSlide > 0 && IsActive(slide))
+				.Where(slide => slide.IdSlide > 0 && slide.IsActive())
 				.OrderBy(slide => slide.OrderNo)
 				.ToList();
 
-			var shifted = strategy.AssignOrderNo(activeSlides, newSlides).Where(slide => slide.IdSlide > 0).ToList();
+			var shifted = strategy.AssignOrderNo(activeSlides, newSlides)
+				.Where(slide => slide.IdSlide > 0)
+				.ToList();
 			if (shifted.Any() && !await SaveSlidesAsync(idAppUser, shifted, ws))
 			{
 				return false;
@@ -697,8 +573,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				.Where(slide => slide.IdSlide > 0)
 				.ToList();
 
-			var changed = SlideOrdering.Normalise(persisted.Where(IsActive).ToList()).ToList();
-			foreach (var slide in persisted.Where(slide => !IsActive(slide) && slide.OrderNo != 0))
+			var changed = SlideOrdering.Normalise(persisted.Where(slide => slide.IsActive()).ToList()).ToList();
+			foreach (var slide in persisted.Where(slide => !slide.IsActive() && slide.OrderNo != 0))
 			{
 				slide.OrderNo = 0;
 				changed.Add(slide);
@@ -718,20 +594,11 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		private async Task<string> ResolveSlideOriginAsync(int idAppUser, WebsiteStudio ws)
 		{
 			var listingSource = await GetListingSourceAsync(idAppUser, ws);
-			return string.Equals(listingSource, ListingSource.BrokerListings, StringComparison.OrdinalIgnoreCase)
-				? SlideOrigin.BrokerSelected
-				: SlideOrigin.AgentSelected;
+			return string.Equals(listingSource, ListingSource.AgentListings, StringComparison.OrdinalIgnoreCase)
+				? SlideOrigin.AgentSelected
+				: SlideOrigin.BrokerSelected;
 		}
-
-		private static bool IsActive(Slide slide)
-			=> string.Equals(slide.Active?.Trim(), SlideActive, StringComparison.OrdinalIgnoreCase);
-
-		private static bool IsListing(Slide slide) => slide.Type == SlideType.listing.ToString();
-
-		private static bool IsNeighborhood(Slide slide) => slide.Type == SlideType.neighborhood.ToString();
-
-		private static bool IsCustom(Slide slide) => slide.Type == SlideType.custom.ToString();
-
+		
 		/// <summary>
 		/// Get the slides for Broker's Media Carousel
 		/// </summary>
@@ -763,9 +630,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return nonListingSlides.Concat(listingSlides);
 		}
 
-
-
-
 		private async Task<bool> DeleteSlideAsync(int idAppUser, int idSlide, WebsiteStudio ws)
 		{
 			// TODO: CLM-16486
@@ -777,9 +641,92 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <summary>
 		/// Bulk delete through the family's DeleteSlides procedure. Returns the real deleted count.
 		/// </summary>
-		private async Task<int> BulkDeleteSlidesAsync(int idAppUser, IEnumerable<int> idSlides,
-			WebsiteStudio ws)
+		private async Task<int> BulkDeleteSlidesAsync(int idAppUser,
+			IEnumerable<int> idSlides, WebsiteStudio ws)
 			=> await WebsiteStudioDAL(ws).DeleteSlidesAsync(idAppUser, idSlides);
+
+		// ---- auto-activate and feed check ----
+
+		/// <summary>
+		/// Whether new feed listings are put on the carousel automatically.
+		/// </summary>
+		private async Task<bool> GetAutoActivateNewListingSlidesAsync(int idAppUser, WebsiteStudio websiteStudio)
+			=> await WebsiteStudioDAL(websiteStudio).GetAutoActivateNewListingSlidesAsync(idAppUser);
+
+		private async Task<bool> SetAutoActivateNewListingSlidesAsync(int idAppUser, bool autoActivate, WebsiteStudio websiteStudio)
+			=> await WebsiteStudioDAL(websiteStudio).SetAutoActivateNewListingSlidesAsync(idAppUser, autoActivate) > 0;
+
+		/// <summary>
+		/// The UI-triggered feed check: listings that appeared in the feed since the last snapshot are
+		/// put on the carousel as active slides, and the feed is written back as today's snapshot.
+		/// </summary>
+		/// <remarks>
+		/// This is the same job the nightly sync does, on the same snapshot rows, so the two cooperate:
+		/// whichever runs first handles the new listings and the other finds nothing to do. The
+		/// snapshot is keyed by studio - the flag passed to the snapshot DAL must match the carousel
+		/// being checked, or a check in one studio corrupts the other's baseline.
+		///
+		/// Returns true when the check completed, whether or not anything was created; false only
+		/// when it could not run.
+		/// </remarks>
+		private async Task<bool> CheckNewFeedListingsAsync(int idAppUser, WebsiteStudio websiteStudio)
+		{
+			// 1. Nothing to do unless the carousel wants new listings automatically.
+			if (!await GetAutoActivateNewListingSlidesAsync(idAppUser, websiteStudio))
+			{
+				return true;
+			}
+
+			var isAgentSnapshot = websiteStudio == WebsiteStudio.AgentWebsite;
+
+			// 2. The baseline: the last snapshot for this carousel.
+			var previousIds = (await _feedSnapshotDAL.GetLatestSnapshotAsync(idAppUser, isAgentSnapshot)
+			                   ?? Enumerable.Empty<string>())
+				.ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+			// 3. The feed as it is now, for the logged-in user - an agent's own listings, or the
+			//    brokerage's for a broker (in either studio).
+			var feedListings = (await _listingsBL.GetExclusiveListingsFeedAsync()).ToList();
+			var currentIds = feedListings
+				.Select(listing => listing.IdListing)
+				.Where(idListing => !string.IsNullOrWhiteSpace(idListing))
+				.ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+			// 4. What is new since the baseline.
+			var newIds = currentIds.Except(previousIds).ToHashSet(StringComparer.OrdinalIgnoreCase);
+			if (newIds.Any())
+			{
+				// 5. Created active and positioned by the display option - listing slides have no
+				//    inactive state, so there is no save-then-activate round trip.
+				var newSlides = Mapper.Map<List<Slide>>(feedListings.Where(
+						listing => newIds.Contains(listing.IdListing))
+					.ToList());
+				foreach (var slide in newSlides)
+				{
+					slide.IdSlide = 0;
+					slide.Type = SlideType.listing.ToString();
+					slide.Active = SlideActiveFlag.Active;
+					slide.SlideOrigin = SlideOrigin.AutoActivated;
+				}
+
+				var existingSlides = (await GetDbSlidesWithMappingAsync(idAppUser, null, websiteStudio)).ToList();
+				if (!await InsertSlidesAsync(idAppUser, websiteStudio, existingSlides, newSlides))
+				{
+					return false;
+				}
+			}
+
+			// 6. Today's feed becomes the baseline for the next check - and for the nightly sync.
+			await _feedSnapshotDAL.SaveSnapshotAsync(idAppUser, isAgentSnapshot, DateTime.UtcNow.Date, currentIds);
+
+			return true;
+		}
+
+		private async Task<bool> GetHasNewListingsBeenAddedAsync(int idAppUser, WebsiteStudio websiteStudio)
+			=> await WebsiteStudioDAL(websiteStudio).GetHasNewListingsBeenAddedAsync(idAppUser);
+
+		private async Task<bool> SetHasNewListingsBeenAddedAsync(int idAppUser, bool status, WebsiteStudio websiteStudio)
+			=> await WebsiteStudioDAL(websiteStudio).SetHasNewListingsBeenAddedAsync(idAppUser, status) > 0;
 
 		// ---- display option ----
 
@@ -845,8 +792,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return currentDisplayOption;
 		}
 
-		private async Task<bool> SetDisplayOptionAsync(int idAppUser, DisplayOption displayOption,
-			WebsiteStudio ws)
+		private async Task<bool> SetDisplayOptionAsync(int idAppUser, 
+			DisplayOption displayOption, WebsiteStudio ws)
 		{
 			var displayOptionInfo = Mapper.Map<DisplayOptionInfo>(displayOption);
 			return await WebsiteStudioDAL(ws).SetDisplayOptionAsync(idAppUser, displayOptionInfo) > 0;
@@ -854,12 +801,11 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		// ---- slide settings ----
 
-		private async Task<IEnumerable<Slide>> GetListingSlideSettingsAsync(int idAppUser, string idListing,
-			WebsiteStudio ws)
+		private async Task<IEnumerable<Slide>> GetListingSlideSettingsAsync(int idAppUser,
+			string idListing, WebsiteStudio ws)
 		{
 			var slideInfos = await WebsiteStudioDAL(ws).GetListingSlideSettingsAsync(idAppUser, idListing);
-			var result = Mapper.Map<List<Slide>>(slideInfos);
-			return result;
+			return Mapper.Map<List<Slide>>(slideInfos);
 		}
 
 		private async Task<int> SetSlideSettingsAsync(int idAppUser, Slide slide, WebsiteStudio ws)
@@ -883,19 +829,17 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		private async Task<IEnumerable<Location>> GetVideoLocationsAsync(int idAppUser, WebsiteStudio ws)
 		{
 			var result = await WebsiteStudioDAL(ws).GetVideoLocationsAsync(idAppUser);
-
 			return Mapper.Map<List<Location>>(result);
 		}
 
-		private async Task<IEnumerable<Slide>> GetVideosByLocationAsync(int idAppUser, int idRegion,
-			WebsiteStudio ws)
+		private async Task<IEnumerable<Slide>> GetVideosByLocationAsync(int idAppUser, 
+			int idRegion, WebsiteStudio ws)
 		{
 			var result = await WebsiteStudioDAL(ws).GetVideosByLocationAsync(idAppUser, idRegion);
-
 			return Mapper.Map<List<Slide>>(result);
 		}
 
-		// ---- carousel initialisation at first open ----
+		// ---- carousel initialization at first open ----
 
 		/// <summary>
 		/// Seeds an agent website's neighborhood slides from Affinity, once: only when the request
@@ -904,11 +848,13 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// neighborhoods of its own. Listing slides are no longer seeded; they come from the feed.
 		/// </summary>
 		/// <returns>True when slides were written and the caller should re-read the carousel.</returns>
-		private async Task<bool> InitializeNeighborhoodSlidesAsync(ApplicationUser user, string adminApiUrl,
-			string type, List<Slide> dbSlides)
+		private async Task<bool> InitializeNeighborhoodSlidesAsync(ApplicationUser user, 
+			string adminApiUrl, string type, List<Slide> dbSlides)
 		{
 			var coversNeighborhoods = type == null || type == SlideType.neighborhood.ToString();
-			if (!coversNeighborhoods || adminApiUrl == null || user.IsBroker
+			if (!coversNeighborhoods 
+			    || adminApiUrl == null 
+			    || user.IsBroker
 			    || dbSlides.ContainsSlideType(SlideType.neighborhood))
 			{
 				return false;
@@ -923,8 +869,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 			return await InitNeighborhoodSlidesAsync(user, adminApiUrl, WebsiteStudio.AgentWebsite);
 		}
-
-
 
 		private async Task<bool> InitNeighborhoodSlidesAsync(ApplicationUser user, string adminApiUrl,
 			WebsiteStudio ws)
@@ -949,7 +893,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			{
 				slide.Type = SlideType.neighborhood.ToString();
 				// Seeded inactive, and an inactive slide has no position.
-				slide.Active = SlideInactive;
+				slide.Active = SlideActiveFlag.Inactive;
 				slide.OrderNo = 0;
 			}
 

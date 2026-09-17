@@ -31,15 +31,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string ActivateBrokerListingSlide = "activateBrokerListingSlide";
 		private const string DeactivateBrokerListingSlide = "deactivateBrokerListingSlide";
 
-		private const string EnableAutoActivateNewListingSlides = "enableAutoActivateNewListingSlides";
-		private const string DisableAutoActivateNewListingSlides = "disableAutoActivateNewListingSlides";
-		private const string GetAutoActivateNewListingSlides = "getAutoActivateNewListingSlides";
-		private const string SetAutoActivateNewListingSlides = "autoActivateNewListingSlides";
-
-		private const string CheckNewFeedListings = "checkNewFeedListings";
-		private const string GetHasNewListingsBeenAdded = "getHasNewListingsBeenAdded";
-		private const string SetHasNewListingsBeenAdded = "setHasNewListingsBeenAdded";
-
 		private const string GetAgentWebsiteDisplayOption = "getAgentWebsiteDisplayOption";
 		private const string SetAgentWebsiteDisplayOption = "setAgentWebsiteDisplayOption";
 		private const string GetAgentWebsiteSlideSettings = "getAgentWebsiteSlideSettings";
@@ -49,6 +40,15 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string SetAgentWebsiteVideoSettings = "setAgentWebsiteVideoSettings";
 		private const string GetAgentWebsiteVideoLocations = "getAgentWebsiteVideoLocations";
 		private const string GetAgentWebsiteVideosByLocation = "getAgentWebsiteVideosByLocation";
+
+		private const string GetAgentWebsiteAutoActivateNewListingSlides = "getAgentWebsiteAutoActivateNewListingSlides";
+		private const string SetAgentWebsiteAutoActivateNewListingSlides = "setAgentWebsiteAutoActivateNewListingSlides";
+		private const string EnableAgentWebsiteAutoActivateNewListingSlides = "enableAgentWebsiteAutoActivateNewListingSlides";
+		private const string DisableAgentWebsiteAutoActivateNewListingSlides = "disableAgentWebsiteAutoActivateNewListingSlides";
+
+		private const string CheckAgentWebsiteNewFeedListings = "checkAgentWebsiteNewFeedListings";
+		private const string GetAgentWebsiteHasNewListingsBeenAdded = "getAgentWebsiteHasNewListingsBeenAdded";
+		private const string SetAgentWebsiteHasNewListingsBeenAdded = "setAgentWebsiteHasNewListingsBeenAdded";
 
 		// ---- Broker website: the brokerage's own carousel. Brokers only. ----
 		private const string GetBrokerWebsiteSlides = "getBrokerWebsiteSlides";
@@ -66,6 +66,15 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string SetBrokerWebsiteVideoSettings = "setBrokerWebsiteVideoSettings";
 		private const string GetBrokerWebsiteVideoLocations = "getBrokerWebsiteVideoLocations";
 		private const string GetBrokerWebsiteVideosByLocation = "getBrokerWebsiteVideosByLocation";
+
+		private const string GetBrokerWebsiteAutoActivateNewListingSlides = "getBrokerWebsiteAutoActivateNewListingSlides";
+		private const string SetBrokerWebsiteAutoActivateNewListingSlides = "setBrokerWebsiteAutoActivateNewListingSlides";
+		private const string EnableBrokerWebsiteAutoActivateNewListingSlides = "enableBrokerWebsiteAutoActivateNewListingSlides";
+		private const string DisableBrokerWebsiteAutoActivateNewListingSlides = "disableBrokerWebsiteAutoActivateNewListingSlides";
+
+		private const string CheckBrokerWebsiteNewFeedListings = "checkBrokerWebsiteNewFeedListings";
+		private const string GetBrokerWebsiteHasNewListingsBeenAdded = "getBrokerWebsiteHasNewListingsBeenAdded";
+		private const string SetBrokerWebsiteHasNewListingsBeenAdded = "setBrokerWebsiteHasNewListingsBeenAdded";
 
 		/// <summary>
 		/// STUDIO: every action that works in the broker website studio. USER TYPE decides who may
@@ -87,7 +96,16 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			SetBrokerWebsiteImageSettings,
 			SetBrokerWebsiteVideoSettings,
 			GetBrokerWebsiteVideoLocations,
-			GetBrokerWebsiteVideosByLocation
+			GetBrokerWebsiteVideosByLocation,
+
+			GetBrokerWebsiteAutoActivateNewListingSlides,
+			SetBrokerWebsiteAutoActivateNewListingSlides,
+			EnableBrokerWebsiteAutoActivateNewListingSlides,
+			DisableBrokerWebsiteAutoActivateNewListingSlides,
+
+			CheckBrokerWebsiteNewFeedListings,
+			GetBrokerWebsiteHasNewListingsBeenAdded,
+			SetBrokerWebsiteHasNewListingsBeenAdded
 		};
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -158,7 +176,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var type = ActionParameters.GetStringOrNull("Type");
 
-					var slides = await MediaCarouselBL.GetAgentWebsiteSlidesAsync(user, type, LeadManagementHelper.AdminAPIUrl);
+					var slides = await MediaCarouselBL.GetAgentWebsiteSlidesAsync(
+						user, type, LeadManagementHelper.AdminAPIUrl);
 					var displayOption = await MediaCarouselBL.GetAgentWebsiteDisplayOptionAsync(user);
 					var carousel = new MediaCarousel(slides, displayOption);
 
@@ -186,8 +205,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var neighborhoods = ActionParameters.GetBool("Neighborhoods");
 					var custom = ActionParameters.GetBool("Custom");
 
-					var response = await MediaCarouselBL.ActivateAgentWebsiteSlidesAsync(user, id, null, listings,
-						neighborhoods, custom, true);
+					var response = await MediaCarouselBL.ActivateAgentWebsiteSlidesAsync(user, id, null,
+						listings, neighborhoods, custom, true);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -216,8 +235,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var neighborhoods = ActionParameters.GetBool("Neighborhoods");
 					var custom = ActionParameters.GetBool("Custom");
 
-					var response = await MediaCarouselBL.ActivateAgentWebsiteSlidesAsync(user, id, all, listings,
-						neighborhoods, custom, false);
+					var response = await MediaCarouselBL.ActivateAgentWebsiteSlidesAsync(user, id, all,
+						listings, neighborhoods, custom, false);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -413,104 +432,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 
 
-				case EnableAutoActivateNewListingSlides:
-				{
-					var response = await MediaCarouselBL.AutoActivateNewListingSlidesAsync(user.IdAppUser, true);
-					return new ProcessActionResult
-					{
-						Status = response,
-						Message = response
-							? string.Empty
-							: "Broker's auto-activation for the new listing slides was not enabled! Please try again or contact support."
-					};
-				}
-
-				case DisableAutoActivateNewListingSlides:
-				{
-					var response = await MediaCarouselBL.AutoActivateNewListingSlidesAsync(user.IdAppUser, false);
-					return new ProcessActionResult
-					{
-						Status = response,
-						Message = response
-							? string.Empty
-							: "Broker's auto-activation for the new listing slides was not disabled! Please try again or contact support."
-					};
-				}
-
-				case GetAutoActivateNewListingSlides:
-				{
-					var result = await MediaCarouselBL.GetAutoActivateNewListingSlidesAsync(user.IdAppUser);
-					return new ProcessActionResult
-					{
-						Status = true,
-						Data = new
-						{
-							AutoActivate = result
-						}
-					};
-				}
-
-				case SetAutoActivateNewListingSlides:
-				{
-					var autoActivate = ActionParameters.GetBoolOrNull("AutoActivate") ?? false;
-
-					var response = await MediaCarouselBL.AutoActivateNewListingSlidesAsync(
-						user.IdAppUser, autoActivate);
-
-					return new ProcessActionResult
-					{
-						Status = response,
-						Message = response
-							? string.Empty
-							: "Broker's auto-activation for the new listing slides was not changed! Please try again or contact support."
-					};
-				}
-
-
-
-				case CheckNewFeedListings:
-				{
-					// TODO: This should be replace with the call for MediaCarouselBL.CheckNewFeedListingsThrottled, if approved.
-					var response = await MediaCarouselBL.CheckNewFeedListings(user.IdAppUser);
-
-					return new ProcessActionResult
-					{
-						Status = response,
-						Message = response
-							? string.Empty
-							: "Checking for new listings from ES feed was not successfully completed. Please try again or contact support."
-					};
-				}
-
-				case GetHasNewListingsBeenAdded:
-				{
-					var result = await MediaCarouselBL.GetHasNewListingsBeenAddedAsync(user.IdAppUser);
-					return new ProcessActionResult
-					{
-						Status = true,
-						Data = new
-						{
-							HasNewListingsBeenAdded = result
-						}
-					};
-				}
-
-				case SetHasNewListingsBeenAdded:
-				{
-					var hasNew = ActionParameters.GetBoolOrNull("HasNewListingsBeenAdded") ?? false;
-
-					var response = await MediaCarouselBL.SetHasNewListingsBeenAddedAsync(user.IdAppUser, hasNew);
-					return new ProcessActionResult
-					{
-						Status = response,
-						Message = response
-							? string.Empty
-							: "Broker's flag HasNewListingsBeenAdded was not save successfully! Please try again or contact support."
-					};
-				}
-
-
-
 				case GetAgentWebsiteDisplayOption:
 				{
 					var result = await MediaCarouselBL.GetAgentWebsiteDisplayOptionAsync(user);
@@ -679,6 +600,110 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Message = slides.Any()
 							? string.Empty
 							: "Video slides couldn't be retrieved correctly. Please try again or contact support."
+					};
+				}
+
+
+
+				case GetAgentWebsiteAutoActivateNewListingSlides:
+				{
+					var result = await MediaCarouselBL.GetAgentWebsiteAutoActivateNewListingSlidesAsync(user);
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							AutoActivate = result
+						}
+					};
+				}
+
+				case SetAgentWebsiteAutoActivateNewListingSlides:
+				{
+					var autoActivate = ActionParameters.GetBoolOrNull("AutoActivate") ?? false;
+
+					var response = await MediaCarouselBL.SetAgentWebsiteAutoActivateNewListingSlidesAsync(
+						user, autoActivate);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "The auto-activation setting for new listing slides was not changed! Please try again or contact support."
+					};
+				}
+
+				case EnableAgentWebsiteAutoActivateNewListingSlides:
+				{
+					var response = await MediaCarouselBL.SetAgentWebsiteAutoActivateNewListingSlidesAsync(user, true);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Auto-activation for new listing slides was not enabled! Please try again or contact support."
+					};
+				}
+
+				case DisableAgentWebsiteAutoActivateNewListingSlides:
+				{
+					var response = await MediaCarouselBL.SetAgentWebsiteAutoActivateNewListingSlidesAsync(user, false);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Auto-activation for new listing slides was not disabled! Please try again or contact support."
+					};
+				}
+
+
+
+				/*
+				 * action: "checkAgentWebsiteNewFeedListings"
+				 * params: none
+				 *
+				 * Listings that appeared in the feed since the last check are put on the carousel as
+				 * active slides, when the carousel's auto-activate setting is on. Same job as the
+				 * nightly sync, on the same snapshot. Status is whether the check completed - it is
+				 * true when there was nothing new.
+				 */
+				case CheckAgentWebsiteNewFeedListings:
+				{
+					var response = await MediaCarouselBL.CheckAgentWebsiteNewFeedListingsAsync(user);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Checking for new listings from the feed was not completed. Please try again or contact support."
+					};
+				}
+
+				case GetAgentWebsiteHasNewListingsBeenAdded:
+				{
+					var result = await MediaCarouselBL.GetAgentWebsiteHasNewListingsBeenAddedAsync(user);
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							HasNewListingsBeenAdded = result
+						}
+					};
+				}
+
+				case SetAgentWebsiteHasNewListingsBeenAdded:
+				{
+					var hasNew = ActionParameters.GetBoolOrNull("HasNewListingsBeenAdded") ?? false;
+
+					var response = await MediaCarouselBL.SetAgentWebsiteHasNewListingsBeenAddedAsync(user, hasNew);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "The flag HasNewListingsBeenAdded was not saved! Please try again or contact support."
 					};
 				}
 
@@ -915,6 +940,110 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Message = slides.Any()
 							? string.Empty
 							: "Video slides couldn't be retrieved correctly. Please try again or contact support."
+					};
+				}
+
+
+
+				case GetBrokerWebsiteAutoActivateNewListingSlides:
+				{
+					var result = await MediaCarouselBL.GetBrokerWebsiteAutoActivateNewListingSlidesAsync(user);
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							AutoActivate = result
+						}
+					};
+				}
+
+				case SetBrokerWebsiteAutoActivateNewListingSlides:
+				{
+					var autoActivate = ActionParameters.GetBoolOrNull("AutoActivate") ?? false;
+
+					var response = await MediaCarouselBL.SetBrokerWebsiteAutoActivateNewListingSlidesAsync(
+						user, autoActivate);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "The auto-activation setting for new listing slides was not changed! Please try again or contact support."
+					};
+				}
+
+				case EnableBrokerWebsiteAutoActivateNewListingSlides:
+				{
+					var response = await MediaCarouselBL.SetBrokerWebsiteAutoActivateNewListingSlidesAsync(user, true);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Auto-activation for new listing slides was not enabled! Please try again or contact support."
+					};
+				}
+
+				case DisableBrokerWebsiteAutoActivateNewListingSlides:
+				{
+					var response = await MediaCarouselBL.SetBrokerWebsiteAutoActivateNewListingSlidesAsync(user, false);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Auto-activation for new listing slides was not disabled! Please try again or contact support."
+					};
+				}
+
+
+
+				/*
+				 * action: "checkBrokerWebsiteNewFeedListings"
+				 * params: none
+				 *
+				 * Listings that appeared in the feed since the last check are put on the carousel as
+				 * active slides, when the carousel's auto-activate setting is on. Same job as the
+				 * nightly sync, on the same snapshot. Status is whether the check completed - it is
+				 * true when there was nothing new.
+				 */
+				case CheckBrokerWebsiteNewFeedListings:
+				{
+					var response = await MediaCarouselBL.CheckBrokerWebsiteNewFeedListingsAsync(user);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Checking for new listings from the feed was not completed. Please try again or contact support."
+					};
+				}
+
+				case GetBrokerWebsiteHasNewListingsBeenAdded:
+				{
+					var result = await MediaCarouselBL.GetBrokerWebsiteHasNewListingsBeenAddedAsync(user);
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							HasNewListingsBeenAdded = result
+						}
+					};
+				}
+
+				case SetBrokerWebsiteHasNewListingsBeenAdded:
+				{
+					var hasNew = ActionParameters.GetBoolOrNull("HasNewListingsBeenAdded") ?? false;
+
+					var response = await MediaCarouselBL.SetBrokerWebsiteHasNewListingsBeenAddedAsync(user, hasNew);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "The flag HasNewListingsBeenAdded was not saved! Please try again or contact support."
 					};
 				}
 

@@ -21,7 +21,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Common
 					slide.IdSlide = GetIdSlideFromIdListing(slide.IdListing);
 				}
 
-				slide.Active = "N";
+				slide.Active = SlideActiveFlag.Inactive;
 				slide.Type = SlideType.listing.ToString();
 			}
 

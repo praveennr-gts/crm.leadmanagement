@@ -14,10 +14,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 	public class SlideInsertionStrategyTest
 	{
 		private static Slide Active(int idSlide, int orderNo)
-			=> new Slide { IdSlide = idSlide, OrderNo = orderNo, Active = "Y", Type = "custom" };
+			=> new Slide { IdSlide = idSlide, OrderNo = orderNo, Active = SlideActiveFlag.Active, Type = "custom" };
 
 		private static Slide New(string idListing)
-			=> new Slide { IdSlide = 0, IdListing = idListing, Active = "Y", Type = "listing" };
+			=> new Slide { IdSlide = 0, IdListing = idListing, Active = SlideActiveFlag.Active, Type = "listing" };
 
 		// ---- append ----
 

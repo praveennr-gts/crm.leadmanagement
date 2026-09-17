@@ -78,22 +78,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 
 
-		// auto-activate and feed check
-
-		Task<bool> GetAutoActivateNewListingSlidesAsync(int idAppUser);
-
-		Task<bool> AutoActivateNewListingSlidesAsync(int idAppUser, bool autoActivate);
-
-		Task<bool> CheckNewFeedListings(int idAppUser);
-
-		Task<bool> CheckNewFeedListingsThrottled(int idAppUser);
-
-		Task<bool> GetHasNewListingsBeenAddedAsync(int idAppUser);
-
-		Task<bool> SetHasNewListingsBeenAddedAsync(int idAppUser, bool status);
-
-
-
 		// display option
 
 		Task<DisplayOption> GetAgentWebsiteDisplayOptionAsync(ApplicationUser user);
@@ -122,6 +106,27 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 
 
+
+		// auto-activate and feed check
+
+		Task<bool> GetAgentWebsiteAutoActivateNewListingSlidesAsync(ApplicationUser user);
+		
+		Task<bool> SetAgentWebsiteAutoActivateNewListingSlidesAsync(ApplicationUser user, bool autoActivate);
+		
+		/// <summary>
+		/// Puts listings that appeared in the feed since the last check on the carousel, when the
+		/// carousel auto-activates new listings. Same job as the nightly sync, on the same snapshot.
+		/// True when the check completed - including when there was nothing new.
+		/// </summary>
+		Task<bool> CheckAgentWebsiteNewFeedListingsAsync(ApplicationUser user);
+		
+		Task<bool> GetAgentWebsiteHasNewListingsBeenAddedAsync(ApplicationUser user);
+		
+		Task<bool> SetAgentWebsiteHasNewListingsBeenAddedAsync(ApplicationUser user, bool status);
+		
+
+
+		
 		// ---- Broker website studio: the brokerage's own carousel. Brokers only. ----
 
 
@@ -166,6 +171,26 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 
 
+
+		// auto-activate and feed check
+
+		Task<bool> GetBrokerWebsiteAutoActivateNewListingSlidesAsync(ApplicationUser user);
+
+		Task<bool> SetBrokerWebsiteAutoActivateNewListingSlidesAsync(ApplicationUser user, bool autoActivate);
+
+		/// <summary>
+		/// Puts listings that appeared in the feed since the last check on the carousel, when the
+		/// carousel auto-activates new listings. Same job as the nightly sync, on the same snapshot.
+		/// True when the check completed - including when there was nothing new.
+		/// </summary>
+		Task<bool> CheckBrokerWebsiteNewFeedListingsAsync(ApplicationUser user);
+
+		Task<bool> GetBrokerWebsiteHasNewListingsBeenAddedAsync(ApplicationUser user);
+
+		Task<bool> SetBrokerWebsiteHasNewListingsBeenAddedAsync(ApplicationUser user, bool status);
+
+
+		
 		// ---- Shared: listings feed and the nightly sync (MediaCarouselSync service) ----
 		Task<IEnumerable<Slide>> GetListingSlidesFromFeedAsync(int idAppUser, WebsiteStudio ws);
 

@@ -30,7 +30,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 			Assert.That(result, Is.True);
 			var created = slidesInDb.Single(slide => slide.IdListing == "L1");
 			Assert.That(created.IdSlide, Is.GreaterThan(0), "a real row now");
-			Assert.That(created.Active, Is.EqualTo("Y"));
+			Assert.That(created.Active, Is.EqualTo(SlideActiveFlag.Active));
 			Assert.That(created.OrderNo, Is.EqualTo(3), "appended after the two active slides");
 			Assert.That(created.SlideOrigin, Is.EqualTo(SlideOrigin.AgentSelected), "AgentListings source -> agent's own pick");
 		}
@@ -46,7 +46,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 
 			Assert.That(result, Is.True);
 			var slide = slidesInDb.Single(s => s.IdSlide == inactive);
-			Assert.That(slide.Active, Is.EqualTo("Y"));
+			Assert.That(slide.Active, Is.EqualTo(SlideActiveFlag.Active));
 			Assert.That(slide.OrderNo, Is.EqualTo(3));
 		}
 
@@ -137,7 +137,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 
 			Assert.That(result, Is.True);
 			var deactivated = slidesInDb.Single(slide => slide.IdSlide == middle);
-			Assert.That(deactivated.Active, Is.EqualTo("N"));
+			Assert.That(deactivated.Active, Is.EqualTo(SlideActiveFlag.Inactive));
 			Assert.That(deactivated.OrderNo, Is.EqualTo(0), "an inactive slide has no position");
 			Assert.That(slidesInDb.Single(slide => slide.IdSlide == last).OrderNo, Is.EqualTo(2));
 		}
@@ -182,7 +182,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 
 			Assert.That(result, Is.True);
 			Assert.That(ActiveSlidesInOrder().Select(slide => slide.IdSlide), Is.EqualTo(new[] { a, c, b }));
-			Assert.That(slidesInDb.Single(slide => slide.Active == "N").OrderNo, Is.EqualTo(0), "untouched");
+			Assert.That(slidesInDb.Single(slide => slide.Active == SlideActiveFlag.Inactive).OrderNo, Is.EqualTo(0), "untouched");
 		}
 
 		[Test]
@@ -219,9 +219,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 
 			var l1 = slides.Single(slide => slide.IdListing == "L1");
 			var l2 = slides.Single(slide => slide.IdListing == "L2");
-			Assert.That(l1.Active, Is.EqualTo("Y").IgnoreCase);
+			Assert.That(l1.Active, Is.EqualTo(SlideActiveFlag.Active).IgnoreCase);
 			Assert.That(l1.IdSlide, Is.GreaterThan(0), "the persisted one carries its real id");
-			Assert.That(l2.Active, Is.EqualTo("N").IgnoreCase, "a feed candidate");
+			Assert.That(l2.Active, Is.EqualTo(SlideActiveFlag.Inactive).IgnoreCase, "a feed candidate");
 			Assert.That(l2.IdSlide, Is.Not.EqualTo(0), "with a synthetic id the activation call can name");
 		}
 
@@ -233,7 +233,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 			var refused = await mediaCarouselBL.ActivateBrokerWebsiteSlidesAsync(BuildUser(isBroker: false), null, true, false, false, false, false);
 
 			Assert.That(refused, Is.False, "an agent has no broker website");
-			Assert.That(slidesInDb.Single().Active, Is.EqualTo("Y"), "nothing was touched");
+			Assert.That(slidesInDb.Single().Active, Is.EqualTo(SlideActiveFlag.Active), "nothing was touched");
 		}
 	}
 }

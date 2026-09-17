@@ -123,7 +123,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 				IdListing = idListing,
 				Title = idListing,
 				Type = ListingType,
-				Active = "Y",
+				Active = SlideActiveFlag.Active,
 				OrderNo = orderNo,
 				SlideOrigin = slideOrigin ?? SlideOrigin.AgentSelected
 			};
@@ -139,7 +139,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 				IdSlide = _nextIdSlide++,
 				Title = type,
 				Type = type,
-				Active = active ? "Y" : "N",
+				Active = active ? SlideActiveFlag.Active : SlideActiveFlag.Inactive,
 				OrderNo = orderNo,
 				SlideOrigin = SlideOrigin.AgentSelected
 			};
@@ -172,7 +172,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 
 		/// <summary>The fake table, as the business layer sees it, ordered like the carousel.</summary>
 		protected List<SlideInfo> ActiveSlidesInOrder()
-			=> slidesInDb.Where(slide => slide.Active == "Y").OrderBy(slide => slide.OrderNo).ToList();
+			=> slidesInDb.Where(slide => slide.Active == SlideActiveFlag.Active).OrderBy(slide => slide.OrderNo).ToList();
 
 		protected void GivenSnapshot(params string[] idListings)
 			=> feedSnapshotDAL
@@ -230,6 +230,17 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 				.ReturnsAsync(() => displayOption);
 
 			dal.Setup(d => d.SetDisplayOptionAsync(It.IsAny<int>(), It.IsAny<DisplayOptionInfo>()))
+				.ReturnsAsync(1);
+
+			// The feed-check flags. Auto-activate reads the display option's flag, as the agent studio's
+			// procedure does; tests flip displayOption.AutoActivate to arrange it.
+			dal.Setup(d => d.GetAutoActivateNewListingSlidesAsync(It.IsAny<int>()))
+				.ReturnsAsync(() => displayOption.AutoActivate ?? false);
+			dal.Setup(d => d.SetAutoActivateNewListingSlidesAsync(It.IsAny<int>(), It.IsAny<bool>()))
+				.ReturnsAsync(1);
+			dal.Setup(d => d.GetHasNewListingsBeenAddedAsync(It.IsAny<int>()))
+				.ReturnsAsync(false);
+			dal.Setup(d => d.SetHasNewListingsBeenAddedAsync(It.IsAny<int>(), It.IsAny<bool>()))
 				.ReturnsAsync(1);
 		}
 

@@ -306,7 +306,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			{
 				slide.IdSlide = 0;
 				slide.Type = SlideType.listing.ToString();
-				slide.Active = SlideActive;
+				slide.Active = SlideActiveFlag.Active;
 				slide.SlideOrigin = slideOrigin;
 			}
 
