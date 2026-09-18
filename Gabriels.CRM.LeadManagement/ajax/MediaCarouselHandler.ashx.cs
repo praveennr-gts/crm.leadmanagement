@@ -1072,7 +1072,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					user?.IdAppUser,
 					user?.BrokerName,
 					user?.IsAgent,
-					user?.IsBroker
+					user?.RecordType
 				},
 				Message = $"This action \"{action}\" is available to brokerage administrators. Your account \"{user?.IdAppUser} - {user?.IsAgent}\" manages an agent website."
 			};

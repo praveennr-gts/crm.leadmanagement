@@ -160,6 +160,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 				.Setup(bl => bl.GetExclusiveListingsFeedAsync())
 				.ReturnsAsync(listings.ToList());
 
+
+		/// <summary>The brokerage feed, for a BrokerListings-sourced carousel.</summary>
+		protected void GivenBrokerageFeed(params ListingES[] listings)
+			=> listingsBL
+				.Setup(bl => bl.GetBrokerListingsFeedAsync())
+				.ReturnsAsync(listings.ToList());
+
 		/// <summary>
 		/// The logged-in user the studio methods take. If ApplicationUser cannot be built with an
 		/// initializer in this codebase, this is the one place to change.

@@ -1,6 +1,7 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Entities.Enums;
+using System;
 using System.Collections.Generic;
 
 namespace Gabriels.CRM.BusinessLayer.Entities.Account
@@ -130,6 +131,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 
 		public bool IsAgent => RecordType == RecordType.Agent;
 
+		[Obsolete]
 		public bool IsBroker => RecordType == RecordType.Broker;
 
 		public ListingsQueryType ListingsQueryAccountFilterType { get; set; }

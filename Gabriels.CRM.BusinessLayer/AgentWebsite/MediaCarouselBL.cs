@@ -60,7 +60,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// </summary>
 		private static bool IsBrokerUser(ApplicationUser user)
 		{
-			if (user?.IsBroker == true)
+			if (user?.IsAgent == false)
 			{
 				return true;
 			}
@@ -284,33 +284,32 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <returns></returns>
 		public async Task<IEnumerable<Slide>> GetListingSlidesFromFeedAsync(int idAppUser, WebsiteStudio ws)
 		{
-			// get and process the ES feed listings
-			var feedListings = (await _listingsBL.GetExclusiveListingsFeedAsync()).ToList();
+			// 1. The slides actually on the carousel. Shown whatever the feed says: a persisted
+			//    listing slide is live on the website until the nightly sync removes it.
+			var dbActiveListingSlides = Mapper.Map<List<Slide>>(
+					await GetDbSlidesAsync(idAppUser, SlideType.listing.ToString(), ws))
+				.Where(slide => slide.IsActive())
+				.ToList();
+
+			// 2. The feed the carousel is built from - the listing source decides which.
+			var listingSource = await GetListingSourceAsync(idAppUser, ws);
+			var feedListings = string.Equals(listingSource, ListingSource.BrokerListings,
+				StringComparison.OrdinalIgnoreCase)
+				? (await _listingsBL.GetBrokerListingsFeedAsync()).ToList()
+				: (await _listingsBL.GetExclusiveListingsFeedAsync()).ToList();
+
 			if (!feedListings.Any())
 			{
-				return new List<Slide>();
+				return dbActiveListingSlides;
 			}
 
-			var listingSlides = Mapper.Map<List<Slide>>(feedListings);
-			var feedListingSlides = SlideHelper.ProcessListingSlidesFromFeed(listingSlides).ToList();
+			// 3. Feed listings not on the carousel yet become candidates: inactive, synthetic id.
+			var feedListingSlides = SlideHelper.ProcessListingSlidesFromFeed(
+					Mapper.Map<List<Slide>>(feedListings))
+				.ToList();
+			var candidateSlides = feedListingSlides.UniqueSlides(dbActiveListingSlides);
 
-			// get and map the active listing slides from the DB
-			var dbListingSlideInfos = await GetDbSlidesAsync(idAppUser, SlideType.listing.ToString(), ws);
-			if (!dbListingSlideInfos.Any())
-			{
-				return feedListingSlides;
-			}
-
-			var dbListingSlides = Mapper.Map<IEnumerable<Slide>>(dbListingSlideInfos);
-			var dbActiveListingSlides = dbListingSlides.Where(slide => slide.IsActive()).ToList();
-
-			// get the slides from the DB that are still available in the current ES feed
-			var activeSlides = dbActiveListingSlides.CommonSlides(feedListingSlides);
-
-			// get the slides that are in the ES feed but are not in in the DB
-			var inactiveSlides = feedListingSlides.UniqueSlides(dbActiveListingSlides);
-
-			return activeSlides.CombineListingSlides(inactiveSlides);
+			return dbActiveListingSlides.CombineListingSlides(candidateSlides);
 		}
 
 		// ----------------------------------------------------------------------------------------
@@ -678,6 +677,14 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			}
 
 			var isAgentSnapshot = websiteStudio == WebsiteStudio.AgentWebsite;
+
+			// 1b. A brokerage-sourced carousel is curated by hand from the picker; new listings are
+			//     not pushed onto it - the same rule the nightly sync follows.
+			var listingSource = await GetListingSourceAsync(idAppUser, websiteStudio);
+			if (string.Equals(listingSource, ListingSource.BrokerListings, StringComparison.OrdinalIgnoreCase))
+			{
+				return true;
+			}
 
 			// 2. The baseline: the last snapshot for this carousel.
 			var previousIds = (await _feedSnapshotDAL.GetLatestSnapshotAsync(idAppUser, isAgentSnapshot)
