@@ -74,7 +74,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var isTopPick = ActionParameters.GetBoolOrNull("IsTopPick");
 					var (colorSet, presets, collections, headerStyles) = await StyleManagementBL
 						.GetCustomColorOptionsAsync(
-							user.IdAppUser, idCollection, idHeaderStyle, isTopPick, !user.IsBroker);
+							user.IdAppUser, idCollection, idHeaderStyle, isTopPick, user.IsAgent);
 
 					return new ProcessActionResult
 					{
@@ -96,7 +96,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var idCollection = ActionParameters.GetIntOrNull("IdCollection");
 					var result = StyleManagementBL.GetColorCollectionsAsync(
-						user.IdAppUser, idCollection, !user.IsBroker);
+						user.IdAppUser, idCollection, user.IsAgent);
 
 					return new ProcessActionResult
 					{
@@ -113,7 +113,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var idCollection = ActionParameters.GetIntOrNull("IdCollection");
 					var idHeaderStyle = ActionParameters.GetIntOrNull("IdHeaderStyle");
 					var result = StyleManagementBL.GetColorHeaderStylesAsync(
-						user.IdAppUser, idCollection, idHeaderStyle, !user.IsBroker);
+						user.IdAppUser, idCollection, idHeaderStyle, user.IsAgent);
 
 					return new ProcessActionResult
 					{
@@ -142,7 +142,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var colorSet = ActionParameters.GetString("colorset");
 
-					var response = await StyleManagementBL.SetColorSetAsync(user.IdAppUser, colorSet, !user.IsBroker);
+					var response = await StyleManagementBL.SetColorSetAsync(user.IdAppUser, colorSet, user.IsAgent);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -172,7 +172,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var fonts = await StyleManagementBL.GetFontsAsync(user.IdAppUser);
 					var fontOptions = (await StyleManagementBL.GetFontOptionsAsync(
-						user.IdAppUser, !user.IsBroker)).ToList();
+						user.IdAppUser, user.IsAgent)).ToList();
 					return new ProcessActionResult
 					{
 						Status = fonts != null && fontOptions.Any(),
@@ -206,7 +206,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var secondaryFont = ActionParameters.GetString("SecondaryFont");
 
 					var response = await StyleManagementBL.SetFontsAsync(
-						user.IdAppUser, primaryFont, secondaryFont, !user.IsBroker);
+						user.IdAppUser, primaryFont, secondaryFont, user.IsAgent);
 					return new ProcessActionResult
 					{
 						Status = response,

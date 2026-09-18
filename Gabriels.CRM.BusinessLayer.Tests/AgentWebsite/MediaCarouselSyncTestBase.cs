@@ -2,6 +2,7 @@ using Gabriels.CRM.BusinessLayer.Account.AdminTool;
 using Gabriels.CRM.BusinessLayer.AgentWebsite;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.BusinessLayer.Listings;
@@ -167,7 +168,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 			=> new ApplicationUser
 			{
 				IdAppUser = IdAppUser,
-				IsBroker = isBroker
+				RecordType = isBroker ? RecordType.Broker : RecordType.Agent
 			};
 
 		/// <summary>The fake table, as the business layer sees it, ordered like the carousel.</summary>

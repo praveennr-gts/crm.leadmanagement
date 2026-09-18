@@ -100,8 +100,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 			await mediaCarouselBL.SetBrokerWebsiteAutoActivateNewListingSlidesAsync(BuildUser(isBroker: true), true);
 
 			//Assert
+			//Assert
+#pragma warning disable CS0612 // asserting the retired member is NOT called - that is the point of the test
 			agentWebsiteDAL.Verify(dal => dal.SetFeedListingIdsAsync(It.IsAny<int>(), It.IsAny<string>()), Times.Never);
 			brokerWebsiteDAL.Verify(dal => dal.SetFeedListingIdsAsync(It.IsAny<int>(), It.IsAny<string>()), Times.Never);
+#pragma warning restore CS0612
 			listingsBL.Verify(bl => bl.GetExclusiveListingsFeedAsync(), Times.Never);
 			feedSnapshotDAL.Verify(dal => dal.SaveSnapshotAsync(It.IsAny<int>(), It.IsAny<bool>(),
 				It.IsAny<System.DateTime>(), It.IsAny<IEnumerable<string>>()), Times.Never);

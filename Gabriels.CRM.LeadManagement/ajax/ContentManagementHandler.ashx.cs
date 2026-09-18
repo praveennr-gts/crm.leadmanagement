@@ -46,7 +46,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case GetContentSections:
 				{
 					var response = (await ContentManagementBL.GetContentSectionsAsync(
-						user.IdAppUser, !user.IsBroker)).ToList();
+						user.IdAppUser, user.IsAgent)).ToList();
 					return new ProcessActionResult
 					{
 						Status = response.Any(),
@@ -63,7 +63,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						ActionParameters.GetString("Sections", "[]"), typeof(List<Section>)) ?? new List<Section>();
 
 					var response = await ContentManagementBL.SetContentSectionsAsync(
-						user.IdAppUser, sections, !user.IsBroker);
+						user.IdAppUser, sections, user.IsAgent);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -80,7 +80,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var active = ActionParameters.GetBool("active");
 
 					var response = await ContentManagementBL.SetContentSectionStatusAsync(
-						user.IdAppUser, id, active, !user.IsBroker);
+						user.IdAppUser, id, active, user.IsAgent);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -104,7 +104,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case GetContentCustomTiles:
 				{
 					var response = (await ContentManagementBL.GetContentCustomTilesAsync(
-						user.IdAppUser, !user.IsBroker)).ToList();
+						user.IdAppUser, user.IsAgent)).ToList();
 					return new ProcessActionResult
 					{
 						Status = response.Any(),
@@ -137,7 +137,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						ActionParameters.GetString("Tiles", "[]"), typeof(List<Tile>)) ?? new List<Tile>();
 
 					var response = await ContentManagementBL.SetContentCustomTilesAsync(
-						user.IdAppUser, tiles, !user.IsBroker);
+						user.IdAppUser, tiles, user.IsAgent);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -160,7 +160,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var index = ActionParameters.GetInt("index");
 
 					var response = await ContentManagementBL.ReorderTilesAsync(
-						user.IdAppUser, id, index, !user.IsBroker);
+						user.IdAppUser, id, index, user.IsAgent);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -189,7 +189,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case GetContentPropertyWidgets:
 				{
 					var response = (await ContentManagementBL.GetContentPropertyWidgetsAsync(
-						user.IdAppUser, !user.IsBroker)).ToList();
+						user.IdAppUser, user.IsAgent)).ToList();
 					return new ProcessActionResult
 					{
 						Status = response.Any(),
@@ -225,7 +225,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						ActionParameters.GetString("Widgets", "[]"), typeof(List<Widget>)) ?? new List<Widget>();
 
 					var response = await ContentManagementBL.SetContentPropertyWidgets(
-						user.IdAppUser, widgets, !user.IsBroker);
+						user.IdAppUser, widgets, user.IsAgent);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -239,7 +239,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				{
 					var contentId = ActionParameters.GetIntOrNull("contentId");
 					var response = (await ContentManagementBL.GetCustomContentAsync(
-						user.IdAppUser, contentId, !user.IsBroker)).ToList();
+						user.IdAppUser, contentId, user.IsAgent)).ToList();
 
 					return new ProcessActionResult
 					{
@@ -258,7 +258,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						typeof(List<CustomContent>)) ?? new List<CustomContent>();
 
 					var response = await ContentManagementBL.SaveCustomContentAsync(
-						user.IdAppUser, customContent, !user.IsBroker);
+						user.IdAppUser, customContent, user.IsAgent);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -275,7 +275,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						typeof(CustomContent)) ?? new CustomContent();
 
 					var response = await ContentManagementBL.SaveCustomContentStatusAsync(
-						user.IdAppUser, customContent, !user.IsBroker);
+						user.IdAppUser, customContent, user.IsAgent);
 					return new ProcessActionResult
 					{
 						Status = response,

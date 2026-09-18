@@ -119,9 +119,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			// USER TYPE gate, in one place. An agent's context resolves to their brokerage's IdWebsite,
 			// so without this an agent in the broker website studio would reach the brokerage's own
 			// carousel. The business layer refuses too; this one carries the message.
-			if (BrokerWebsiteStudioActions.Contains(action) && !user.IsBroker)
+			if (BrokerWebsiteStudioActions.Contains(action) && user.IsAgent)
 			{
-				return BrokerUserRequired();
+				return BrokerUserRequired(action, user);
 			}
 
 			switch (action)
@@ -1056,7 +1056,30 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			}
 		}
 
-		/// <summary>The answer to a broker-studio action from an agent user.</summary>
+
+		/// <summary>
+		/// The answer to a broker-studio action from an agent user.
+		/// </summary>
+		/// <param name="action"></param>
+		/// <param name="user"></param>
+		private static ProcessActionResult BrokerUserRequired(string action, ApplicationUser user)
+			=> new ProcessActionResult
+			{
+				Status = false,
+				Data = new
+				{
+					Action = action,
+					user?.IdAppUser,
+					user?.BrokerName,
+					user?.IsAgent,
+					user?.IsBroker
+				},
+				Message = $"This action \"{action}\" is available to brokerage administrators. Your account \"{user?.IdAppUser} - {user?.IsAgent}\" manages an agent website."
+			};
+		
+		/// <summary>
+		/// The answer to a broker-studio action from an agent user.
+		/// </summary>
 		private static ProcessActionResult BrokerUserRequired()
 			=> new ProcessActionResult
 			{
@@ -1072,7 +1095,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		/// single line to change.
 		/// </summary>
 		private static WebsiteStudio PickerWebsiteStudio(ApplicationUser user)
-			=> user.IsBroker ? WebsiteStudio.BrokerWebsite : WebsiteStudio.AgentWebsite;
+			=> user.IsAgent ? WebsiteStudio.AgentWebsite : WebsiteStudio.BrokerWebsite;
 
 	}
 }

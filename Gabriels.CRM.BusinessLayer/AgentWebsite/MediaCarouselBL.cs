@@ -854,7 +854,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			var coversNeighborhoods = type == null || type == SlideType.neighborhood.ToString();
 			if (!coversNeighborhoods 
 			    || adminApiUrl == null 
-			    || user.IsBroker
+			    || !user.IsAgent
 			    || dbSlides.ContainsSlideType(SlideType.neighborhood))
 			{
 				return false;
