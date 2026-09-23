@@ -33,13 +33,16 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 		private const string GetAgentWebsiteDisplayOption = "getAgentWebsiteDisplayOption";
 		private const string SetAgentWebsiteDisplayOption = "setAgentWebsiteDisplayOption";
+
 		private const string GetAgentWebsiteSlideSettings = "getAgentWebsiteSlideSettings";
 		private const string SetAgentWebsiteSlideSettings = "setAgentWebsiteSlideSettings";
+		private const string GetAgentWebsiteVideoLocations = "getAgentWebsiteVideoLocations";
+		private const string GetAgentWebsiteVideosByLocation = "getAgentWebsiteVideosByLocation";
+
+		#region NOT USED ON FE - 21st SEPTEMBER 2026
 
 		private const string SetAgentWebsiteImageSettings = "setAgentWebsiteImageSettings";
 		private const string SetAgentWebsiteVideoSettings = "setAgentWebsiteVideoSettings";
-		private const string GetAgentWebsiteVideoLocations = "getAgentWebsiteVideoLocations";
-		private const string GetAgentWebsiteVideosByLocation = "getAgentWebsiteVideosByLocation";
 
 		private const string GetAgentWebsiteAutoActivateNewListingSlides = "getAgentWebsiteAutoActivateNewListingSlides";
 		private const string SetAgentWebsiteAutoActivateNewListingSlides = "setAgentWebsiteAutoActivateNewListingSlides";
@@ -50,6 +53,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string GetAgentWebsiteHasNewListingsBeenAdded = "getAgentWebsiteHasNewListingsBeenAdded";
 		private const string SetAgentWebsiteHasNewListingsBeenAdded = "setAgentWebsiteHasNewListingsBeenAdded";
 
+		#endregion NOT USED ON FE - 21st SEPTEMBER 2026
+
 		// ---- Broker website: the brokerage's own carousel. Brokers only. ----
 		private const string GetBrokerWebsiteSlides = "getBrokerWebsiteSlides";
 		private const string ActivateBrokerWebsiteSlides = "activateBrokerWebsiteSlides";
@@ -59,13 +64,16 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 		private const string GetBrokerWebsiteDisplayOption = "getBrokerWebsiteDisplayOption";
 		private const string SetBrokerWebsiteDisplayOption = "setBrokerWebsiteDisplayOption";
+
 		private const string GetBrokerWebsiteSlideSettings = "getBrokerWebsiteSlideSettings";
 		private const string SetBrokerWebsiteSlideSettings = "setBrokerWebsiteSlideSettings";
+		private const string GetBrokerWebsiteVideoLocations = "getBrokerWebsiteVideoLocations";
+		private const string GetBrokerWebsiteVideosByLocation = "getBrokerWebsiteVideosByLocation";
+
+		#region NOT USED ON FE - 21st SEPTEMBER 2026
 
 		private const string SetBrokerWebsiteImageSettings = "setBrokerWebsiteImageSettings";
 		private const string SetBrokerWebsiteVideoSettings = "setBrokerWebsiteVideoSettings";
-		private const string GetBrokerWebsiteVideoLocations = "getBrokerWebsiteVideoLocations";
-		private const string GetBrokerWebsiteVideosByLocation = "getBrokerWebsiteVideosByLocation";
 
 		private const string GetBrokerWebsiteAutoActivateNewListingSlides = "getBrokerWebsiteAutoActivateNewListingSlides";
 		private const string SetBrokerWebsiteAutoActivateNewListingSlides = "setBrokerWebsiteAutoActivateNewListingSlides";
@@ -76,6 +84,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string GetBrokerWebsiteHasNewListingsBeenAdded = "getBrokerWebsiteHasNewListingsBeenAdded";
 		private const string SetBrokerWebsiteHasNewListingsBeenAdded = "setBrokerWebsiteHasNewListingsBeenAdded";
 
+		#endregion NOT USED ON FE - 21st SEPTEMBER 2026
+
 		/// <summary>
 		/// STUDIO: every action that works in the broker website studio. USER TYPE decides who may
 		/// use them - brokers only - and that is checked once, at the top of GetActionResult.
@@ -85,24 +95,24 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			GetBrokerWebsiteSlides,
 			ActivateBrokerWebsiteSlides,
 			DeactivateBrokerWebsiteSlides,
-			ReorderBrokerWebsiteSlides,
 			DeleteBrokerWebsiteSlide,
+			ReorderBrokerWebsiteSlides,
 
 			GetBrokerWebsiteDisplayOption,
 			SetBrokerWebsiteDisplayOption,
+
 			GetBrokerWebsiteSlideSettings,
 			SetBrokerWebsiteSlideSettings,
-
-			SetBrokerWebsiteImageSettings,
-			SetBrokerWebsiteVideoSettings,
 			GetBrokerWebsiteVideoLocations,
 			GetBrokerWebsiteVideosByLocation,
 
+			// NOT USED ON FE - 21st SEPTEMBER 2026
+			SetBrokerWebsiteImageSettings,
+			SetBrokerWebsiteVideoSettings,
 			GetBrokerWebsiteAutoActivateNewListingSlides,
 			SetBrokerWebsiteAutoActivateNewListingSlides,
 			EnableBrokerWebsiteAutoActivateNewListingSlides,
 			DisableBrokerWebsiteAutoActivateNewListingSlides,
-
 			CheckBrokerWebsiteNewFeedListings,
 			GetBrokerWebsiteHasNewListingsBeenAdded,
 			SetBrokerWebsiteHasNewListingsBeenAdded
@@ -290,8 +300,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					};
 				}
 
-
-
+					
 				/*
 				 * action: "getListingSource"
 				 *
@@ -430,8 +439,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					};
 				}
 
-
-
+					
 				case GetAgentWebsiteDisplayOption:
 				{
 					var result = await MediaCarouselBL.GetAgentWebsiteDisplayOptionAsync(user);
@@ -486,6 +494,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							: "Slides' display option was unsuccessful! Please try again or contact support."
 					};
 				}
+					
 
 				case GetAgentWebsiteSlideSettings:
 				{
@@ -529,7 +538,35 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					};
 				}
 
+				case GetAgentWebsiteVideoLocations:
+				{
+					var locations = (await MediaCarouselBL.GetAgentWebsiteVideoLocationsAsync(user)).ToList();
+					return new ProcessActionResult
+					{
+						Status = locations.Any(),
+						Data = locations,
+						Message = locations.Any()
+							? string.Empty
+							: "Location couldn't be retrieved correctly. Please try again or contact support."
+					};
+				}
 
+				case GetAgentWebsiteVideosByLocation:
+				{
+					var idRegion = ActionParameters.GetIntOrNull("IdRegion") ?? 1;
+					var slides = (await MediaCarouselBL.GetAgentWebsiteVideosByLocationAsync(user, idRegion)).ToList();
+					return new ProcessActionResult
+					{
+						Status = slides.Any(),
+						Data = slides,
+						Message = slides.Any()
+							? string.Empty
+							: "Video slides couldn't be retrieved correctly. Please try again or contact support."
+					};
+				}
+
+
+				#region NOT USED ON FE - 21st SEPTEMBER 2026
 
 				/*
 				 * Obsolete
@@ -573,33 +610,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Message = response
 							? string.Empty
 							: "Slide video setting couldn't be set correctly. Please try again or contact support."
-					};
-				}
-
-				case GetAgentWebsiteVideoLocations:
-				{
-					var locations = (await MediaCarouselBL.GetAgentWebsiteVideoLocationsAsync(user)).ToList();
-					return new ProcessActionResult
-					{
-						Status = locations.Any(),
-						Data = locations,
-						Message = locations.Any()
-							? string.Empty
-							: "Location couldn't be retrieved correctly. Please try again or contact support."
-					};
-				}
-
-				case GetAgentWebsiteVideosByLocation:
-				{
-					var idRegion = ActionParameters.GetIntOrNull("IdRegion") ?? 1;
-					var slides = (await MediaCarouselBL.GetAgentWebsiteVideosByLocationAsync(user, idRegion)).ToList();
-					return new ProcessActionResult
-					{
-						Status = slides.Any(),
-						Data = slides,
-						Message = slides.Any()
-							? string.Empty
-							: "Video slides couldn't be retrieved correctly. Please try again or contact support."
 					};
 				}
 
@@ -707,6 +717,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					};
 				}
 
+				#endregion NOT USED ON FE - 21st SEPTEMBER 2026
 
 
 				case GetBrokerWebsiteSlides:
@@ -794,8 +805,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							: "Slides reordering was unsuccessful! Please try again or contact support."
 					};
 				}
-
-
+					
 
 				case GetBrokerWebsiteDisplayOption:
 				{
@@ -832,6 +842,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							: "Slides' display option was unsuccessful! Please try again or contact support."
 					};
 				}
+					
 
 				case GetBrokerWebsiteSlideSettings:
 				{
@@ -875,7 +886,35 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					};
 				}
 
+				case GetBrokerWebsiteVideoLocations:
+				{
+					var locations = (await MediaCarouselBL.GetBrokerWebsiteVideoLocationsAsync(user)).ToList();
+					return new ProcessActionResult
+					{
+						Status = locations.Any(),
+						Data = locations,
+						Message = locations.Any()
+							? string.Empty
+							: "Location couldn't be retrieved correctly. Please try again or contact support."
+					};
+				}
 
+				case GetBrokerWebsiteVideosByLocation:
+				{
+					var idRegion = ActionParameters.GetIntOrNull("IdRegion") ?? 1;
+					var slides = (await MediaCarouselBL.GetBrokerWebsiteVideosByLocationAsync(user, idRegion)).ToList();
+					return new ProcessActionResult
+					{
+						Status = slides.Any(),
+						Data = slides,
+						Message = slides.Any()
+							? string.Empty
+							: "Video slides couldn't be retrieved correctly. Please try again or contact support."
+					};
+				}
+
+
+				#region NOT USED ON FE - 21st SEPTEMBER 2026
 
 				case SetBrokerWebsiteImageSettings:
 				{
@@ -913,33 +952,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Message = response
 							? string.Empty
 							: "Slide video setting couldn't be set correctly. Please try again or contact support."
-					};
-				}
-
-				case GetBrokerWebsiteVideoLocations:
-				{
-					var locations = (await MediaCarouselBL.GetBrokerWebsiteVideoLocationsAsync(user)).ToList();
-					return new ProcessActionResult
-					{
-						Status = locations.Any(),
-						Data = locations,
-						Message = locations.Any()
-							? string.Empty
-							: "Location couldn't be retrieved correctly. Please try again or contact support."
-					};
-				}
-
-				case GetBrokerWebsiteVideosByLocation:
-				{
-					var idRegion = ActionParameters.GetIntOrNull("IdRegion") ?? 1;
-					var slides = (await MediaCarouselBL.GetBrokerWebsiteVideosByLocationAsync(user, idRegion)).ToList();
-					return new ProcessActionResult
-					{
-						Status = slides.Any(),
-						Data = slides,
-						Message = slides.Any()
-							? string.Empty
-							: "Video slides couldn't be retrieved correctly. Please try again or contact support."
 					};
 				}
 
@@ -1047,6 +1059,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					};
 				}
 
+				#endregion NOT USED ON FE - 21st SEPTEMBER 2026
 
 
 				default:
@@ -1076,7 +1089,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				},
 				Message = $"This action \"{action}\" is available to brokerage administrators. Your account \"{user?.IdAppUser} - {user?.IsAgent}\" manages an agent website."
 			};
-		
+
 		/// <summary>
 		/// The answer to a broker-studio action from an agent user.
 		/// </summary>
