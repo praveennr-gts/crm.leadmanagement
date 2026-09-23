@@ -1,8 +1,10 @@
 ﻿using Gabriels.CRM.BusinessLayer.AgentWebsite;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.Common.Authorization;
 using LeadManagement.ajax;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Web.SessionState;
@@ -14,42 +16,107 @@ namespace Gabriels.CRM.LeadManagement.ajax
 	/// </summary>
 	public class MediaCarouselHandler : AjaxHandler, IReadOnlySessionState
 	{
+		// ---- Agent website: the agent's own carousel. For a BROKER these reach the brokerage's
+		//      DEFAULT AGENT carousel - the template new agents are created from. The stored
+		//      procedures route a broker id there; nothing here decides it. ----
+		private const string GetAgentWebsiteSlides = "getAgentWebsiteSlides";
+		private const string ActivateAgentWebsiteSlides = "activateAgentWebsiteSlides";
+		private const string DeactivateAgentWebsiteSlides = "deactivateAgentWebsiteSlides";
+		private const string DeleteAgentWebsiteSlide = "deleteAgentWebsiteSlide";
+		private const string ReorderAgentWebsiteSlides = "reorderAgentWebsiteSlides";
 
-		private const string GetBrokerListingSlides = "getBrokerListingSlides";
 		private const string GetListingSource = "getListingSource";
 		private const string SetListingSource = "setListingSource";
+		private const string GetBrokerListingSlides = "getBrokerListingSlides";
 		private const string ActivateBrokerListingSlide = "activateBrokerListingSlide";
 		private const string DeactivateBrokerListingSlide = "deactivateBrokerListingSlide";
 
-		private const string GetBrokerSlides = "getBrokerSlides";
-		private const string ActivateBrokerSlides = "activateBrokerSlides";
-		private const string DeactivateBrokerSlides = "deactivateBrokerSlides";
+		private const string GetAgentWebsiteDisplayOption = "getAgentWebsiteDisplayOption";
+		private const string SetAgentWebsiteDisplayOption = "setAgentWebsiteDisplayOption";
 
-		private const string GetAutoActivateNewListingSlides = "getAutoActivateNewListingSlides";
-		private const string AutoActivateNewListingSlides = "autoActivateNewListingSlides";
-		private const string EnableAutoActivateNewListingSlides = "enableAutoActivateNewListingSlides";
-		private const string DisableAutoActivateNewListingSlides = "disableAutoActivateNewListingSlides";
+		private const string GetAgentWebsiteSlideSettings = "getAgentWebsiteSlideSettings";
+		private const string SetAgentWebsiteSlideSettings = "setAgentWebsiteSlideSettings";
+		private const string GetAgentWebsiteVideoLocations = "getAgentWebsiteVideoLocations";
+		private const string GetAgentWebsiteVideosByLocation = "getAgentWebsiteVideosByLocation";
 
-		private const string GetHasNewListingsBeenAdded = "getHasNewListingsBeenAdded";
-		private const string SetHasNewListingsBeenAdded = "setHasNewListingsBeenAdded";
-		private const string CheckNewFeedListings = "checkNewFeedListings";
+		#region NOT USED ON FE - 21st SEPTEMBER 2026
 
-		private const string GetSlides = "getSlides";
-		private const string ActivateSlides = "activateSlides";
-		private const string DeactivateSlides = "deactivateSlides";
+		private const string SetAgentWebsiteImageSettings = "setAgentWebsiteImageSettings";
+		private const string SetAgentWebsiteVideoSettings = "setAgentWebsiteVideoSettings";
 
-		private const string DeleteSlide = "deleteSlide";
-		private const string SetDisplaySlides = "setDisplaySlides";
-		private const string GetDisplaySlides = "getDisplaySlides";
-		private const string ReorderSlides = "reorderSlides";
+		private const string GetAgentWebsiteAutoActivateNewListingSlides = "getAgentWebsiteAutoActivateNewListingSlides";
+		private const string SetAgentWebsiteAutoActivateNewListingSlides = "setAgentWebsiteAutoActivateNewListingSlides";
+		private const string EnableAgentWebsiteAutoActivateNewListingSlides = "enableAgentWebsiteAutoActivateNewListingSlides";
+		private const string DisableAgentWebsiteAutoActivateNewListingSlides = "disableAgentWebsiteAutoActivateNewListingSlides";
 
-		private const string GetSlideSettings = "getSlideSettings";
-		private const string SetSlideSettings = "setSlideSettings";
-		private const string SetImageSettings = "setImageSettings";
-		private const string SetVideoSettings = "setVideoSettings";
+		private const string CheckAgentWebsiteNewFeedListings = "checkAgentWebsiteNewFeedListings";
+		private const string GetAgentWebsiteHasNewListingsBeenAdded = "getAgentWebsiteHasNewListingsBeenAdded";
+		private const string SetAgentWebsiteHasNewListingsBeenAdded = "setAgentWebsiteHasNewListingsBeenAdded";
 
-		private const string GetVideoLocations = "getVideoLocations";
-		private const string GetVideosByLocation = "getVideosByLocation";
+		#endregion NOT USED ON FE - 21st SEPTEMBER 2026
+
+		// ---- Broker website: the brokerage's own carousel. Brokers only. ----
+		private const string GetBrokerWebsiteSlides = "getBrokerWebsiteSlides";
+		private const string ActivateBrokerWebsiteSlides = "activateBrokerWebsiteSlides";
+		private const string DeactivateBrokerWebsiteSlides = "deactivateBrokerWebsiteSlides";
+		private const string DeleteBrokerWebsiteSlide = "deleteBrokerWebsiteSlide";
+		private const string ReorderBrokerWebsiteSlides = "reorderBrokerWebsiteSlides";
+
+		private const string GetBrokerWebsiteDisplayOption = "getBrokerWebsiteDisplayOption";
+		private const string SetBrokerWebsiteDisplayOption = "setBrokerWebsiteDisplayOption";
+
+		private const string GetBrokerWebsiteSlideSettings = "getBrokerWebsiteSlideSettings";
+		private const string SetBrokerWebsiteSlideSettings = "setBrokerWebsiteSlideSettings";
+		private const string GetBrokerWebsiteVideoLocations = "getBrokerWebsiteVideoLocations";
+		private const string GetBrokerWebsiteVideosByLocation = "getBrokerWebsiteVideosByLocation";
+
+		#region NOT USED ON FE - 21st SEPTEMBER 2026
+
+		private const string SetBrokerWebsiteImageSettings = "setBrokerWebsiteImageSettings";
+		private const string SetBrokerWebsiteVideoSettings = "setBrokerWebsiteVideoSettings";
+
+		private const string GetBrokerWebsiteAutoActivateNewListingSlides = "getBrokerWebsiteAutoActivateNewListingSlides";
+		private const string SetBrokerWebsiteAutoActivateNewListingSlides = "setBrokerWebsiteAutoActivateNewListingSlides";
+		private const string EnableBrokerWebsiteAutoActivateNewListingSlides = "enableBrokerWebsiteAutoActivateNewListingSlides";
+		private const string DisableBrokerWebsiteAutoActivateNewListingSlides = "disableBrokerWebsiteAutoActivateNewListingSlides";
+
+		private const string CheckBrokerWebsiteNewFeedListings = "checkBrokerWebsiteNewFeedListings";
+		private const string GetBrokerWebsiteHasNewListingsBeenAdded = "getBrokerWebsiteHasNewListingsBeenAdded";
+		private const string SetBrokerWebsiteHasNewListingsBeenAdded = "setBrokerWebsiteHasNewListingsBeenAdded";
+
+		#endregion NOT USED ON FE - 21st SEPTEMBER 2026
+
+		/// <summary>
+		/// STUDIO: every action that works in the broker website studio. USER TYPE decides who may
+		/// use them - brokers only - and that is checked once, at the top of GetActionResult.
+		/// </summary>
+		private static readonly HashSet<string> BrokerWebsiteStudioActions = new HashSet<string>(StringComparer.Ordinal)
+		{
+			GetBrokerWebsiteSlides,
+			ActivateBrokerWebsiteSlides,
+			DeactivateBrokerWebsiteSlides,
+			DeleteBrokerWebsiteSlide,
+			ReorderBrokerWebsiteSlides,
+
+			GetBrokerWebsiteDisplayOption,
+			SetBrokerWebsiteDisplayOption,
+
+			GetBrokerWebsiteSlideSettings,
+			SetBrokerWebsiteSlideSettings,
+			GetBrokerWebsiteVideoLocations,
+			GetBrokerWebsiteVideosByLocation,
+
+			// NOT USED ON FE - 21st SEPTEMBER 2026
+			SetBrokerWebsiteImageSettings,
+			SetBrokerWebsiteVideoSettings,
+			GetBrokerWebsiteAutoActivateNewListingSlides,
+			SetBrokerWebsiteAutoActivateNewListingSlides,
+			EnableBrokerWebsiteAutoActivateNewListingSlides,
+			DisableBrokerWebsiteAutoActivateNewListingSlides,
+			CheckBrokerWebsiteNewFeedListings,
+			GetBrokerWebsiteHasNewListingsBeenAdded,
+			SetBrokerWebsiteHasNewListingsBeenAdded
+		};
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -59,11 +126,19 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		{
 			var user = ApplicationUserProvider.GetApplicationUser();
 
+			// USER TYPE gate, in one place. An agent's context resolves to their brokerage's IdWebsite,
+			// so without this an agent in the broker website studio would reach the brokerage's own
+			// carousel. The business layer refuses too; this one carries the message.
+			if (BrokerWebsiteStudioActions.Contains(action) && user.IsAgent)
+			{
+				return BrokerUserRequired(action, user);
+			}
+
 			switch (action)
 			{
 				/*
 				 * 3.1
-				 * action: "getSlides" //should return Listings and Custom
+				 * action: "getAgentWebsiteSlides" //should return Listings and Custom and Neighborhood
 				 *
 				 * "response": {
 				 *		"useMediaInRandomOrder" : false,
@@ -107,67 +182,125 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 *		}]
 				 * }
 				 */
-				case GetSlides:
+				case GetAgentWebsiteSlides:
 				{
 					var type = ActionParameters.GetStringOrNull("Type");
 
-					var slides = await MediaCarouselBL.GetAgentSlidesAsync(user, type,
-						LeadManagementHelper.AdminAPIUrl);
-					var displayOption = await MediaCarouselBL.GetDisplayOptionAsync(user.IdAppUser, !user.IsBroker);
+					var slides = await MediaCarouselBL.GetAgentWebsiteSlidesAsync(
+						user, type, LeadManagementHelper.AdminAPIUrl);
+					var displayOption = await MediaCarouselBL.GetAgentWebsiteDisplayOptionAsync(user);
 					var carousel = new MediaCarousel(slides, displayOption);
 
 					return new ProcessActionResult
 					{
 						Status = true,
 						Data = new { carousel }
-					};
-				}
-
-				case GetBrokerSlides:
-				{
-					var type = ActionParameters.GetStringOrNull("Type");
-
-					var slides = await MediaCarouselBL.GetBrokerSlidesAsync(user.IdAppUser, type);
-					var displayOption = await MediaCarouselBL.GetDisplayOptionAsync(user.IdAppUser, !user.IsBroker);
-					var carousel = new MediaCarousel(slides, displayOption);
-
-					return new ProcessActionResult
-					{
-						Status = true,
-						Data = new
-						{
-							carousel
-						}
 					};
 				}
 
 				/*
-				 * action: "getBrokerListingSlides"
-				 *
-				 * Every listing belonging to the BROKERAGE, as listing slides, for the
-				 * Broker Listings picker. Listing slides only - no custom, location or
-				 * neighborhood slides, whatever the carousel happens to contain.
-				 *
-				 * Slides already on the carousel come back active, so the picker can show
-				 * what is already running. Nothing is saved by this call.
-				 *
-				 * "response": {
-				 *		"slides": [ { "idSlide": 0, "idListing": "...", "active": "N", ... } ]
+				 * 3.3
+				 * action: "activateAgentWebsiteSlides"
+				 * params: {
+				 *		"id": null,
+				 *		"listings": true,
+				 *		"neighborhoods": false,
+				 *		"custom": false
 				 * }
 				 */
-				case GetBrokerListingSlides:
+				case ActivateAgentWebsiteSlides:
 				{
-					var slides = await MediaCarouselBL.GetBrokerListingSlidesAsync(user.IdAppUser, !user.IsBroker);
-					var displayOption = await MediaCarouselBL.GetDisplayOptionAsync(user.IdAppUser, !user.IsBroker);
-					var carousel = new MediaCarousel(slides, displayOption);
+					var id = ActionParameters.GetIntOrNull("Id");
+					var listings = ActionParameters.GetBool("Listings");
+					var neighborhoods = ActionParameters.GetBool("Neighborhoods");
+					var custom = ActionParameters.GetBool("Custom");
 
+					var response = await MediaCarouselBL.ActivateAgentWebsiteSlidesAsync(user, id, null,
+						listings, neighborhoods, custom, true);
 					return new ProcessActionResult
 					{
-						Status = true,
-						Data = new { carousel }
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Slides activation was unsuccessful! Please try again or contact support."
 					};
 				}
 
+				/*
+				 * 3.2
+				 * action: "deactivateAgentWebsiteSlides"
+				 * params: {
+				 * 		"id": 434, // number or null
+				 *		"all": false,
+				 *		"listings": false,
+				 *		"neighborhoods": false,
+				 *		"custom": false
+				 * }
+				 */
+				case DeactivateAgentWebsiteSlides:
+				{
+					var id = ActionParameters.GetIntOrNull("Id");
+					var all = ActionParameters.GetBoolOrNull("All");
+					var listings = ActionParameters.GetBool("Listings");
+					var neighborhoods = ActionParameters.GetBool("Neighborhoods");
+					var custom = ActionParameters.GetBool("Custom");
+
+					var response = await MediaCarouselBL.ActivateAgentWebsiteSlidesAsync(user, id, all,
+						listings, neighborhoods, custom, false);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Slides deactivation was unsuccessful! Please try again or contact support."
+					};
+				}
+
+				/*
+				 * 3.6
+				 * action: "deleteAgentWebsiteSlide"
+				 * params: {
+				 *		"id": 3442
+				 * }
+				 */
+				case DeleteAgentWebsiteSlide:
+				{
+					var id = ActionParameters.GetInt("Id");
+
+					var response = await MediaCarouselBL.DeleteAgentWebsiteSlideAsync(user, id);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Slide couldn't be deleted. Please try again or contact support."
+					};
+				}
+
+				/*
+				 * 3.4
+				 * action: "reorderAgentWebsiteSlides"
+				 * params: {
+				 *		"id": 433,
+				 *		"index": 4 // the OrderNo the slide should have, 1-based - not a zero-based position
+				 * }
+				 */
+				case ReorderAgentWebsiteSlides:
+				{
+					var id = ActionParameters.GetInt("Id");
+					var index = ActionParameters.GetInt("Index");
+
+					var response = await MediaCarouselBL.ReorderAgentWebsiteSlidesAsync(user, id, index);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Slides reordering was unsuccessful! Please try again or contact support."
+					};
+				}
+
+					
 				/*
 				 * action: "getListingSource"
 				 *
@@ -179,7 +312,8 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 */
 				case GetListingSource:
 				{
-					var listingSource = await MediaCarouselBL.GetListingSourceAsync(user.IdAppUser, !user.IsBroker);
+					var listingSource =
+						await MediaCarouselBL.GetListingSourceAsync(user.IdAppUser, PickerWebsiteStudio(user));
 
 					return new ProcessActionResult
 					{
@@ -206,7 +340,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var listingSource = ActionParameters.GetString("ListingSource");
 
 					var result = await MediaCarouselBL.SetListingSourceAsync(
-						user.IdAppUser, listingSource, !user.IsBroker);
+						user.IdAppUser, listingSource, PickerWebsiteStudio(user));
 
 					return new ProcessActionResult
 					{
@@ -214,6 +348,36 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Message = result
 							? string.Empty
 							: "Listing source update was unsuccessful! Please try again or contact support."
+					};
+				}
+
+				/*
+				 * action: "getBrokerListingSlides"
+				 *
+				 * Every listing belonging to the BROKERAGE, as listing slides, for the
+				 * Broker Listings picker. Listing slides only - no custom, location or
+				 * neighborhood slides, whatever the carousel happens to contain.
+				 *
+				 * Slides already on the carousel come back active, so the picker can show
+				 * what is already running. Nothing is saved by this call.
+				 *
+				 * "response": {
+				 *		"slides": [ { "idSlide": 0, "idListing": "...", "active": "N", ... } ]
+				 * }
+				 */
+				case GetBrokerListingSlides:
+				{
+					var slides =
+						await MediaCarouselBL.GetBrokerListingSlidesAsync(user.IdAppUser, PickerWebsiteStudio(user));
+					var displayOption = PickerWebsiteStudio(user) == WebsiteStudio.BrokerWebsite
+						? await MediaCarouselBL.GetBrokerWebsiteDisplayOptionAsync(user)
+						: await MediaCarouselBL.GetAgentWebsiteDisplayOptionAsync(user);
+					var carousel = new MediaCarousel(slides, displayOption);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new { carousel }
 					};
 				}
 
@@ -240,7 +404,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var idListing = ActionParameters.GetString("IdListing");
 
 					var result = await MediaCarouselBL.ActivateBrokerListingSlideAsync(user.IdAppUser, idSlide,
-						idListing, !user.IsBroker);
+						idListing, PickerWebsiteStudio(user));
 
 					return new ProcessActionResult
 					{
@@ -264,7 +428,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					var idSlide = ActionParameters.GetIntOrNull("Id");
 
 					var result = await MediaCarouselBL.DeactivateBrokerListingSlideAsync(user.IdAppUser, idSlide,
-						!user.IsBroker);
+						PickerWebsiteStudio(user));
 
 					return new ProcessActionResult
 					{
@@ -275,223 +439,23 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					};
 				}
 
-				case ActivateBrokerSlides:
+					
+				case GetAgentWebsiteDisplayOption:
 				{
-					var id = ActionParameters.GetIntOrNull("Id");
-					var listings = ActionParameters.GetBool("Listings");
-					var neighborhoods = ActionParameters.GetBool("Neighborhoods");
-					var custom = ActionParameters.GetBool("Custom");
-
-					var response = await MediaCarouselBL.BrokerSlidesActivationAsync(
-						user.IdAppUser, id, null, listings, neighborhoods, custom, true);
-
+					var result = await MediaCarouselBL.GetAgentWebsiteDisplayOptionAsync(user);
 					return new ProcessActionResult
 					{
-						Status = response,
-						Message = response
+						Status = result != null,
+						Data = result,
+						Message = result != null
 							? string.Empty
-							: "Broker's slides activation was unsuccessful! Please try again or contact support."
-					};
-				}
-
-				case DeactivateBrokerSlides:
-				{
-					var id = ActionParameters.GetIntOrNull("Id");
-					var all = ActionParameters.GetBoolOrNull("All");
-					var listings = ActionParameters.GetBool("Listings");
-					var neighborhoods = ActionParameters.GetBool("Neighborhoods");
-					var custom = ActionParameters.GetBool("Custom");
-
-					var response = await MediaCarouselBL.BrokerSlidesActivationAsync(
-						user.IdAppUser, id, all, listings, neighborhoods, custom, false);
-
-					return new ProcessActionResult
-					{
-						Status = response,
-						Message = response
-							? string.Empty
-							: "Broker's slides deactivation was unsuccessful! Please try again or contact support."
-					};
-				}
-
-				case GetAutoActivateNewListingSlides:
-				{
-					var result = await MediaCarouselBL.GetAutoActivateNewListingSlidesAsync(user.IdAppUser);
-					return new ProcessActionResult
-					{
-						Status = true,
-						Data = new
-						{
-							AutoActivate = result
-						}
-					};
-				}
-
-				case AutoActivateNewListingSlides:
-				{
-					var autoActivate = ActionParameters.GetBoolOrNull("AutoActivate") ?? false;
-
-					var response = await MediaCarouselBL.AutoActivateNewListingSlidesAsync(
-						user.IdAppUser, autoActivate);
-
-					return new ProcessActionResult
-					{
-						Status = response,
-						Message = response
-							? string.Empty
-							: "Broker's auto-activation for the new listing slides was not changed! Please try again or contact support."
-					};
-				}
-
-				case EnableAutoActivateNewListingSlides:
-				{
-					var response = await MediaCarouselBL.AutoActivateNewListingSlidesAsync(user.IdAppUser, true);
-					return new ProcessActionResult
-					{
-						Status = response,
-						Message = response
-							? string.Empty
-							: "Broker's auto-activation for the new listing slides was not enabled! Please try again or contact support."
-					};
-				}
-
-				case DisableAutoActivateNewListingSlides:
-				{
-					var response = await MediaCarouselBL.AutoActivateNewListingSlidesAsync(user.IdAppUser, false);
-					return new ProcessActionResult
-					{
-						Status = response,
-						Message = response
-							? string.Empty
-							: "Broker's auto-activation for the new listing slides was not disabled! Please try again or contact support."
-					};
-				}
-
-				case GetHasNewListingsBeenAdded:
-				{
-					var result = await MediaCarouselBL.GetHasNewListingsBeenAddedAsync(user.IdAppUser);
-					return new ProcessActionResult
-					{
-						Status = true,
-						Data = new
-						{
-							HasNewListingsBeenAdded = result
-						}
-					};
-				}
-
-				case SetHasNewListingsBeenAdded:
-				{
-					var hasNew = ActionParameters.GetBoolOrNull("HasNewListingsBeenAdded") ?? false;
-
-					var response = await MediaCarouselBL.SetHasNewListingsBeenAddedAsync(user.IdAppUser, hasNew);
-					return new ProcessActionResult
-					{
-						Status = response,
-						Message = response
-							? string.Empty
-							: "Broker's flag HasNewListingsBeenAdded was not save successfully! Please try again or contact support."
-					};
-				}
-
-				case CheckNewFeedListings:
-				{
-					// TODO: This should be replace with the call for MediaCarouselBL.CheckNewFeedListingsThrottled, if approved.
-					var response = await MediaCarouselBL.CheckNewFeedListings(user.IdAppUser);
-
-					return new ProcessActionResult
-					{
-						Status = response,
-						Message = response
-							? string.Empty
-							: "Checking for new listings from ES feed was not successfully completed. Please try again or contact support."
-					};
-				}
-
-				/*
-				 * 3.2
-				 * action: "deactivateSlides"
-				 * params: {
-				 * 		"id": 434, // number or null
-				 *		"all": false,
-				 *		"listings": false,
-				 *		"neighborhoods": false,
-				 *		"custom": false
-				 * }
-				 */
-				case DeactivateSlides:
-				{
-					var id = ActionParameters.GetIntOrNull("Id");
-					var all = ActionParameters.GetBoolOrNull("All");
-					var listings = ActionParameters.GetBool("Listings");
-					var neighborhoods = ActionParameters.GetBool("Neighborhoods");
-					var custom = ActionParameters.GetBool("Custom");
-
-					var response = await MediaCarouselBL.SlidesActivationAsync(user.IdAppUser, id, all, listings,
-						neighborhoods, custom, false, !user.IsBroker);
-					return new ProcessActionResult
-					{
-						Status = response,
-						Message = response
-							? string.Empty
-							: "Slides deactivation was unsuccessful! Please try again or contact support."
-					};
-				}
-
-				/*
-				 * 3.3
-				 * action: "activateSlides"
-				 * params: {
-				 *		"id": null,
-				 *		"listings": true,
-				 *		"neighborhoods": false,
-				 *		"custom": false
-				 * }
-				 */
-				case ActivateSlides:
-				{
-					var id = ActionParameters.GetIntOrNull("Id");
-					var listings = ActionParameters.GetBool("Listings");
-					var neighborhoods = ActionParameters.GetBool("Neighborhoods");
-					var custom = ActionParameters.GetBool("Custom");
-
-					var response = await MediaCarouselBL.SlidesActivationAsync(user.IdAppUser, id, null, listings,
-						neighborhoods, custom, true, !user.IsBroker);
-					return new ProcessActionResult
-					{
-						Status = response,
-						Message = response
-							? string.Empty
-							: "Slides activation was unsuccessful! Please try again or contact support."
-					};
-				}
-
-				/*
-				 * 3.4
-				 * action: "reorderSlides"
-				 * params: {
-				 *		"id": 433,
-				 *		"index": 4 // new position
-				 * }
-				 */
-				case ReorderSlides:
-				{
-					var id = ActionParameters.GetInt("Id");
-					var index = ActionParameters.GetInt("Index");
-
-					var response = await MediaCarouselBL.ReorderSlidesAsync(user, id, index, !user.IsBroker);
-					return new ProcessActionResult
-					{
-						Status = response,
-						Message = response
-							? string.Empty
-							: "Slides reordering was unsuccessful! Please try again or contact support."
+							: "Slides' display option retrieval was unsuccessful! Please try again or contact support."
 					};
 				}
 
 				/*
 				 * 3.5
-				 * action: "displaySlides"
+				 * action: "setAgentWebsiteDisplayOption"
 				 * params: {
 				 *		"activeMedia": string    // "all" || "neighborhood" || "listing" || "custom"
 				 *		"listing": string        // "all" || "active" || "inactive"
@@ -499,7 +463,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				 *		"custom": string         // "all" || "active" || "inactive"
 				 * }
 				 */
-				case SetDisplaySlides:
+				case SetAgentWebsiteDisplayOption:
 				{
 					var activeMedia = ActionParameters.GetString("ActiveMedia");
 					var listing = ActionParameters.GetString("Listing");
@@ -521,8 +485,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						UseMediaInRandomOrder = useMediaInRandomOrder
 					};
 
-					var response = await MediaCarouselBL.SetDisplayOptionAsync(
-						user.IdAppUser, displayOption, !user.IsBroker);
+					var response = await MediaCarouselBL.SetAgentWebsiteDisplayOptionAsync(user, displayOption);
 					return new ProcessActionResult
 					{
 						Status = response,
@@ -531,47 +494,13 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							: "Slides' display option was unsuccessful! Please try again or contact support."
 					};
 				}
+					
 
-				case GetDisplaySlides:
-				{
-					var result = await MediaCarouselBL.GetDisplayOptionAsync(user.IdAppUser, !user.IsBroker);
-					return new ProcessActionResult
-					{
-						Status = result != null,
-						Data = result,
-						Message = result != null
-							? string.Empty
-							: "Slides' display option retrieval was unsuccessful! Please try again or contact support."
-					};
-				}
-
-				/*
-				 * 3.6
-				 * action: "deleteSlide"
-				 * params: {
-				 *		"id": 3442
-				 * }
-				 */
-				case DeleteSlide:
-				{
-					var id = ActionParameters.GetInt("Id");
-
-					var response = await MediaCarouselBL.DeleteSlideAsync(user.IdAppUser, id, !user.IsBroker);
-					return new ProcessActionResult
-					{
-						Status = response,
-						Message = response
-							? string.Empty
-							: "Slide couldn't be deleted. Please try again or contact support."
-					};
-				}
-
-				case GetSlideSettings:
+				case GetAgentWebsiteSlideSettings:
 				{
 					var idListing = ActionParameters.GetString("IdListing");
 
-					var response = await MediaCarouselBL.GetListingSlideSettingsAsync(
-						user.IdAppUser, idListing, !user.IsBroker);
+					var response = await MediaCarouselBL.GetAgentWebsiteListingSlideSettingsAsync(user, idListing);
 					return new ProcessActionResult
 					{
 						Status = true,
@@ -582,7 +511,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					};
 				}
 
-				case SetSlideSettings:
+				case SetAgentWebsiteSlideSettings:
 				{
 					var slide = new Slide
 					{
@@ -598,7 +527,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Location = ActionParameters.GetString("Location")
 					};
 
-					var idSlide = await MediaCarouselBL.SetSlideSettingsAsync(user.IdAppUser, slide, !user.IsBroker);
+					var idSlide = await MediaCarouselBL.SetAgentWebsiteSlideSettingsAsync(user, slide);
 					return new ProcessActionResult
 					{
 						Status = idSlide > 0,
@@ -609,55 +538,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					};
 				}
 
-				/*
-				 * Obsolete
-				 */
-				case SetVideoSettings:
+				case GetAgentWebsiteVideoLocations:
 				{
-					var id = ActionParameters.GetIntOrNull("Id");
-					var title = ActionParameters.GetString("Title");
-					var clickThroughLink = ActionParameters.GetString("ClickThroughLink");
-					var imageUrl = ActionParameters.GetString("ImageUrl");
-					var videoUrl = ActionParameters.GetString("VideoUrl");
-					var orderNo = ActionParameters.GetInt("OrderNo");
-
-					var response = await MediaCarouselBL.SetVideoSlideSettingsAsync(user.IdAppUser, id, title,
-						clickThroughLink, imageUrl, videoUrl, orderNo, !user.IsBroker);
-					return new ProcessActionResult
-					{
-						Status = response,
-						Message = response
-							? string.Empty
-							: "Slide video setting couldn't be set correctly. Please try again or contact support."
-					};
-				}
-
-				/*
-				 * Obsolete
-				 */
-				case SetImageSettings:
-				{
-					var id = ActionParameters.GetIntOrNull("Id");
-					var title = ActionParameters.GetString("Title");
-					var clickThroughLink = ActionParameters.GetString("ClickThroughLink");
-					var imageUrl = ActionParameters.GetString("ImageUrl");
-					var orderNo = ActionParameters.GetInt("OrderNo");
-
-					var response = await MediaCarouselBL.SetImageSlideSettingsAsync(user.IdAppUser, id, title,
-						clickThroughLink, imageUrl, orderNo, !user.IsBroker);
-					return new ProcessActionResult
-					{
-						Status = response,
-						Message = response
-							? string.Empty
-							: "Slide image setting couldn't be set correctly. Please try again or contact support."
-					};
-				}
-
-				case GetVideoLocations:
-				{
-					var locations = (await MediaCarouselBL.GetVideoLocationsAsync(
-						user.IdAppUser, !user.IsBroker)).ToList();
+					var locations = (await MediaCarouselBL.GetAgentWebsiteVideoLocationsAsync(user)).ToList();
 					return new ProcessActionResult
 					{
 						Status = locations.Any(),
@@ -668,11 +551,10 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					};
 				}
 
-				case GetVideosByLocation:
+				case GetAgentWebsiteVideosByLocation:
 				{
 					var idRegion = ActionParameters.GetIntOrNull("IdRegion") ?? 1;
-					var slides = (await MediaCarouselBL.GetVideosByLocationAsync(
-						user.IdAppUser, idRegion, !user.IsBroker)).ToList();
+					var slides = (await MediaCarouselBL.GetAgentWebsiteVideosByLocationAsync(user, idRegion)).ToList();
 					return new ProcessActionResult
 					{
 						Status = slides.Any(),
@@ -683,11 +565,550 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					};
 				}
 
+
+				#region NOT USED ON FE - 21st SEPTEMBER 2026
+
+				/*
+				 * Obsolete
+				 */
+				case SetAgentWebsiteImageSettings:
+				{
+					var id = ActionParameters.GetIntOrNull("Id");
+					var title = ActionParameters.GetString("Title");
+					var clickThroughLink = ActionParameters.GetString("ClickThroughLink");
+					var imageUrl = ActionParameters.GetString("ImageUrl");
+					var orderNo = ActionParameters.GetInt("OrderNo");
+
+					var response = await MediaCarouselBL.SetAgentWebsiteImageSlideSettingsAsync(user, id, title,
+						clickThroughLink, imageUrl, orderNo);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Slide image setting couldn't be set correctly. Please try again or contact support."
+					};
+				}
+
+				/*
+				 * Obsolete
+				 */
+				case SetAgentWebsiteVideoSettings:
+				{
+					var id = ActionParameters.GetIntOrNull("Id");
+					var title = ActionParameters.GetString("Title");
+					var clickThroughLink = ActionParameters.GetString("ClickThroughLink");
+					var imageUrl = ActionParameters.GetString("ImageUrl");
+					var videoUrl = ActionParameters.GetString("VideoUrl");
+					var orderNo = ActionParameters.GetInt("OrderNo");
+
+					var response = await MediaCarouselBL.SetAgentWebsiteVideoSlideSettingsAsync(user, id, title,
+						clickThroughLink, imageUrl, videoUrl, orderNo);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Slide video setting couldn't be set correctly. Please try again or contact support."
+					};
+				}
+
+
+
+				case GetAgentWebsiteAutoActivateNewListingSlides:
+				{
+					var result = await MediaCarouselBL.GetAgentWebsiteAutoActivateNewListingSlidesAsync(user);
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							AutoActivate = result
+						}
+					};
+				}
+
+				case SetAgentWebsiteAutoActivateNewListingSlides:
+				{
+					var autoActivate = ActionParameters.GetBoolOrNull("AutoActivate") ?? false;
+
+					var response = await MediaCarouselBL.SetAgentWebsiteAutoActivateNewListingSlidesAsync(
+						user, autoActivate);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "The auto-activation setting for new listing slides was not changed! Please try again or contact support."
+					};
+				}
+
+				case EnableAgentWebsiteAutoActivateNewListingSlides:
+				{
+					var response = await MediaCarouselBL.SetAgentWebsiteAutoActivateNewListingSlidesAsync(user, true);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Auto-activation for new listing slides was not enabled! Please try again or contact support."
+					};
+				}
+
+				case DisableAgentWebsiteAutoActivateNewListingSlides:
+				{
+					var response = await MediaCarouselBL.SetAgentWebsiteAutoActivateNewListingSlidesAsync(user, false);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Auto-activation for new listing slides was not disabled! Please try again or contact support."
+					};
+				}
+
+
+
+				/*
+				 * action: "checkAgentWebsiteNewFeedListings"
+				 * params: none
+				 *
+				 * Listings that appeared in the feed since the last check are put on the carousel as
+				 * active slides, when the carousel's auto-activate setting is on. Same job as the
+				 * nightly sync, on the same snapshot. Status is whether the check completed - it is
+				 * true when there was nothing new.
+				 */
+				case CheckAgentWebsiteNewFeedListings:
+				{
+					var response = await MediaCarouselBL.CheckAgentWebsiteNewFeedListingsAsync(user);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Checking for new listings from the feed was not completed. Please try again or contact support."
+					};
+				}
+
+				case GetAgentWebsiteHasNewListingsBeenAdded:
+				{
+					var result = await MediaCarouselBL.GetAgentWebsiteHasNewListingsBeenAddedAsync(user);
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							HasNewListingsBeenAdded = result
+						}
+					};
+				}
+
+				case SetAgentWebsiteHasNewListingsBeenAdded:
+				{
+					var hasNew = ActionParameters.GetBoolOrNull("HasNewListingsBeenAdded") ?? false;
+
+					var response = await MediaCarouselBL.SetAgentWebsiteHasNewListingsBeenAddedAsync(user, hasNew);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "The flag HasNewListingsBeenAdded was not saved! Please try again or contact support."
+					};
+				}
+
+				#endregion NOT USED ON FE - 21st SEPTEMBER 2026
+
+
+				case GetBrokerWebsiteSlides:
+				{
+					var type = ActionParameters.GetStringOrNull("Type");
+
+					var slides = await MediaCarouselBL.GetBrokerWebsiteSlidesAsync(user, type);
+					var displayOption = await MediaCarouselBL.GetBrokerWebsiteDisplayOptionAsync(user);
+					var carousel = new MediaCarousel(slides, displayOption);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							carousel
+						}
+					};
+				}
+
+				case ActivateBrokerWebsiteSlides:
+				{
+					var id = ActionParameters.GetIntOrNull("Id");
+					var listings = ActionParameters.GetBool("Listings");
+					var neighborhoods = ActionParameters.GetBool("Neighborhoods");
+					var custom = ActionParameters.GetBool("Custom");
+
+					var response = await MediaCarouselBL.ActivateBrokerWebsiteSlidesAsync(
+						user, id, null, listings, neighborhoods, custom, true);
+
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Broker's slides activation was unsuccessful! Please try again or contact support."
+					};
+				}
+
+				case DeactivateBrokerWebsiteSlides:
+				{
+					var id = ActionParameters.GetIntOrNull("Id");
+					var all = ActionParameters.GetBoolOrNull("All");
+					var listings = ActionParameters.GetBool("Listings");
+					var neighborhoods = ActionParameters.GetBool("Neighborhoods");
+					var custom = ActionParameters.GetBool("Custom");
+
+					var response = await MediaCarouselBL.ActivateBrokerWebsiteSlidesAsync(
+						user, id, all, listings, neighborhoods, custom, false);
+
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Broker's slides deactivation was unsuccessful! Please try again or contact support."
+					};
+				}
+
+				case DeleteBrokerWebsiteSlide:
+				{
+					var id = ActionParameters.GetInt("Id");
+
+					var response = await MediaCarouselBL.DeleteBrokerWebsiteSlideAsync(user, id);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Slide couldn't be deleted. Please try again or contact support."
+					};
+				}
+
+				case ReorderBrokerWebsiteSlides:
+				{
+					var id = ActionParameters.GetInt("Id");
+					var index = ActionParameters.GetInt("Index");
+
+					var response = await MediaCarouselBL.ReorderBrokerWebsiteSlidesAsync(user, id, index);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Slides reordering was unsuccessful! Please try again or contact support."
+					};
+				}
+					
+
+				case GetBrokerWebsiteDisplayOption:
+				{
+					var result = await MediaCarouselBL.GetBrokerWebsiteDisplayOptionAsync(user);
+					return new ProcessActionResult
+					{
+						Status = result != null,
+						Data = result,
+						Message = result != null
+							? string.Empty
+							: "Slides' display option retrieval was unsuccessful! Please try again or contact support."
+					};
+				}
+
+				case SetBrokerWebsiteDisplayOption:
+				{
+					var displayOption = new DisplayOption
+					{
+						ActiveMedia = ActionParameters.GetString("ActiveMedia"),
+						Listing = ActionParameters.GetString("Listing"),
+						Neighborhood = ActionParameters.GetString("Neighborhood"),
+						Custom = ActionParameters.GetString("Custom"),
+						AutoActivate = ActionParameters.GetBoolOrNull("AutoActivate") ?? true,
+						AutoUpdateListings = ActionParameters.GetBoolOrNull("AutoUpdateListings") ?? true,
+						UseMediaInRandomOrder = ActionParameters.GetBoolOrNull("UseMediaInRandomOrder") ?? false
+					};
+
+					var response = await MediaCarouselBL.SetBrokerWebsiteDisplayOptionAsync(user, displayOption);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Slides' display option was unsuccessful! Please try again or contact support."
+					};
+				}
+					
+
+				case GetBrokerWebsiteSlideSettings:
+				{
+					var idListing = ActionParameters.GetString("IdListing");
+
+					var response = await MediaCarouselBL.GetBrokerWebsiteListingSlideSettingsAsync(user, idListing);
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = response,
+						Message = response.Any()
+							? string.Empty
+							: "Listing slide setting couldn't be retrieved correctly. Please try again or contact support."
+					};
+				}
+
+				case SetBrokerWebsiteSlideSettings:
+				{
+					var slide = new Slide
+					{
+						IdSlide = ActionParameters.GetInt("IdSlide"),
+						IdListing = ActionParameters.GetString("IdListing"),
+						Title = ActionParameters.GetString("Title"),
+						Active = ActionParameters.GetString("Active"),
+						ClickThroughLink = ActionParameters.GetString("ClickThroughLink"),
+						ImageUrl = ActionParameters.GetString("ImageUrl"),
+						VideoUrl = ActionParameters.GetString("VideoUrl"),
+						Type = ActionParameters.GetString("Type"),
+						OrderNo = ActionParameters.GetInt("OrderNo"),
+						Location = ActionParameters.GetString("Location")
+					};
+
+					var idSlide = await MediaCarouselBL.SetBrokerWebsiteSlideSettingsAsync(user, slide);
+					return new ProcessActionResult
+					{
+						Status = idSlide > 0,
+						Data = new { idSlide },
+						Message = idSlide > 0
+							? string.Empty
+							: "Slide setting couldn't be set correctly. Please try again or contact support."
+					};
+				}
+
+				case GetBrokerWebsiteVideoLocations:
+				{
+					var locations = (await MediaCarouselBL.GetBrokerWebsiteVideoLocationsAsync(user)).ToList();
+					return new ProcessActionResult
+					{
+						Status = locations.Any(),
+						Data = locations,
+						Message = locations.Any()
+							? string.Empty
+							: "Location couldn't be retrieved correctly. Please try again or contact support."
+					};
+				}
+
+				case GetBrokerWebsiteVideosByLocation:
+				{
+					var idRegion = ActionParameters.GetIntOrNull("IdRegion") ?? 1;
+					var slides = (await MediaCarouselBL.GetBrokerWebsiteVideosByLocationAsync(user, idRegion)).ToList();
+					return new ProcessActionResult
+					{
+						Status = slides.Any(),
+						Data = slides,
+						Message = slides.Any()
+							? string.Empty
+							: "Video slides couldn't be retrieved correctly. Please try again or contact support."
+					};
+				}
+
+
+				#region NOT USED ON FE - 21st SEPTEMBER 2026
+
+				case SetBrokerWebsiteImageSettings:
+				{
+					var id = ActionParameters.GetIntOrNull("Id");
+					var title = ActionParameters.GetString("Title");
+					var clickThroughLink = ActionParameters.GetString("ClickThroughLink");
+					var imageUrl = ActionParameters.GetString("ImageUrl");
+					var orderNo = ActionParameters.GetInt("OrderNo");
+
+					var response = await MediaCarouselBL.SetBrokerWebsiteImageSlideSettingsAsync(user, id, title,
+						clickThroughLink, imageUrl, orderNo);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Slide image setting couldn't be set correctly. Please try again or contact support."
+					};
+				}
+
+				case SetBrokerWebsiteVideoSettings:
+				{
+					var id = ActionParameters.GetIntOrNull("Id");
+					var title = ActionParameters.GetString("Title");
+					var clickThroughLink = ActionParameters.GetString("ClickThroughLink");
+					var imageUrl = ActionParameters.GetString("ImageUrl");
+					var videoUrl = ActionParameters.GetString("VideoUrl");
+					var orderNo = ActionParameters.GetInt("OrderNo");
+
+					var response = await MediaCarouselBL.SetBrokerWebsiteVideoSlideSettingsAsync(user, id, title,
+						clickThroughLink, imageUrl, videoUrl, orderNo);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Slide video setting couldn't be set correctly. Please try again or contact support."
+					};
+				}
+
+
+
+				case GetBrokerWebsiteAutoActivateNewListingSlides:
+				{
+					var result = await MediaCarouselBL.GetBrokerWebsiteAutoActivateNewListingSlidesAsync(user);
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							AutoActivate = result
+						}
+					};
+				}
+
+				case SetBrokerWebsiteAutoActivateNewListingSlides:
+				{
+					var autoActivate = ActionParameters.GetBoolOrNull("AutoActivate") ?? false;
+
+					var response = await MediaCarouselBL.SetBrokerWebsiteAutoActivateNewListingSlidesAsync(
+						user, autoActivate);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "The auto-activation setting for new listing slides was not changed! Please try again or contact support."
+					};
+				}
+
+				case EnableBrokerWebsiteAutoActivateNewListingSlides:
+				{
+					var response = await MediaCarouselBL.SetBrokerWebsiteAutoActivateNewListingSlidesAsync(user, true);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Auto-activation for new listing slides was not enabled! Please try again or contact support."
+					};
+				}
+
+				case DisableBrokerWebsiteAutoActivateNewListingSlides:
+				{
+					var response = await MediaCarouselBL.SetBrokerWebsiteAutoActivateNewListingSlidesAsync(user, false);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Auto-activation for new listing slides was not disabled! Please try again or contact support."
+					};
+				}
+
+
+
+				/*
+				 * action: "checkBrokerWebsiteNewFeedListings"
+				 * params: none
+				 *
+				 * Listings that appeared in the feed since the last check are put on the carousel as
+				 * active slides, when the carousel's auto-activate setting is on. Same job as the
+				 * nightly sync, on the same snapshot. Status is whether the check completed - it is
+				 * true when there was nothing new.
+				 */
+				case CheckBrokerWebsiteNewFeedListings:
+				{
+					var response = await MediaCarouselBL.CheckBrokerWebsiteNewFeedListingsAsync(user);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "Checking for new listings from the feed was not completed. Please try again or contact support."
+					};
+				}
+
+				case GetBrokerWebsiteHasNewListingsBeenAdded:
+				{
+					var result = await MediaCarouselBL.GetBrokerWebsiteHasNewListingsBeenAddedAsync(user);
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							HasNewListingsBeenAdded = result
+						}
+					};
+				}
+
+				case SetBrokerWebsiteHasNewListingsBeenAdded:
+				{
+					var hasNew = ActionParameters.GetBoolOrNull("HasNewListingsBeenAdded") ?? false;
+
+					var response = await MediaCarouselBL.SetBrokerWebsiteHasNewListingsBeenAddedAsync(user, hasNew);
+					return new ProcessActionResult
+					{
+						Status = response,
+						Message = response
+							? string.Empty
+							: "The flag HasNewListingsBeenAdded was not saved! Please try again or contact support."
+					};
+				}
+
+				#endregion NOT USED ON FE - 21st SEPTEMBER 2026
+
+
 				default:
 				{
 					throw new Exception($"Action implementation is missing for {action}.");
 				}
 			}
 		}
+
+
+		/// <summary>
+		/// The answer to a broker-studio action from an agent user.
+		/// </summary>
+		/// <param name="action"></param>
+		/// <param name="user"></param>
+		private static ProcessActionResult BrokerUserRequired(string action, ApplicationUser user)
+			=> new ProcessActionResult
+			{
+				Status = false,
+				Data = new
+				{
+					Action = action,
+					user?.IdAppUser,
+					user?.BrokerName,
+					user?.IsAgent,
+					user?.RecordType
+				},
+				Message = $"This action \"{action}\" is available to brokerage administrators. Your account \"{user?.IdAppUser} - {user?.IsAgent}\" manages an agent website."
+			};
+
+		/// <summary>
+		/// The answer to a broker-studio action from an agent user.
+		/// </summary>
+		private static ProcessActionResult BrokerUserRequired()
+			=> new ProcessActionResult
+			{
+				Status = false,
+				Message = "This option is available to brokerage administrators. Your account manages an agent website."
+			};
+
+		/// <summary>
+		/// The Broker Listings picker is the one place the studio still follows the USER TYPE: an
+		/// agent's picker is in the agent studio, a broker's in the broker studio. That is today's
+		/// behaviour, kept as it is on purpose - the picker actions were not part of the studio
+		/// split. If the picker ever needs to reach the default agent for a broker, this is the
+		/// single line to change.
+		/// </summary>
+		private static WebsiteStudio PickerWebsiteStudio(ApplicationUser user)
+			=> user.IsAgent ? WebsiteStudio.AgentWebsite : WebsiteStudio.BrokerWebsite;
+
 	}
 }

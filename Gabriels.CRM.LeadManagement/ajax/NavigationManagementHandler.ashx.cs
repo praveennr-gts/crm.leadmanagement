@@ -430,7 +430,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case GetCustomPageLibrarySources:
 				{
 					var librarySources = (await NavigationManagementBL.GetLibrarySourcesAsync(
-						user.IdAppUser, !user.IsBroker)).ToList();
+						user.IdAppUser, user.IsAgent)).ToList();
 
 					return new ProcessActionResult
 					{
@@ -473,7 +473,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					                  new List<CustomPage>();
 
 					var response = await NavigationManagementBL.SaveAllCustomPagesAsync(
-							user.IdAppUser, customPages, !user.IsBroker);
+							user.IdAppUser, customPages, user.IsAgent);
 					return new ProcessActionResult
 					{
 						Status = response,

@@ -250,7 +250,8 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<DashboardDAL>().As<IDashboardDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			// Agent Website Management
-			builder.RegisterType<MediaCarouselDAL>().As<IMediaCarouselDAL>();
+			builder.RegisterType<AgentWebsiteMediaCarouselDAL>().As<IAgentWebsiteMediaCarouselDAL>();
+			builder.RegisterType<BrokerWebsiteMediaCarouselDAL>().As<IBrokerWebsiteMediaCarouselDAL>();
 			builder.RegisterType<NavigationManagementDAL>().As<INavigationManagementDAL>();
 			builder.RegisterType<AgentWebsite.StyleManagementDAL>().As<DataAccessLayerContracts.AgentWebsite.IStyleManagementDAL>();
 			builder.RegisterType<ContentManagementDAL>().As<IContentManagementDAL>();			

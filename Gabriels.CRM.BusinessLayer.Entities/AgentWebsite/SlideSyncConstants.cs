@@ -41,6 +41,16 @@ namespace Gabriels.CRM.BusinessLayer.Entities.AgentWebsite
 	}
 
 	/// <summary>
+	/// The Active column's two values.
+	/// A persisted listing slide is always active.
+	/// </summary>
+	public static class SlideActiveFlag
+	{
+		public const string Active = "Y";
+		public const string Inactive = "N";
+	}
+
+	/// <summary>
 	/// Action types written to MediaCarouselSyncAudit.
 	/// The audit trail is the answer to "why did my carousel change overnight".
 	/// </summary>

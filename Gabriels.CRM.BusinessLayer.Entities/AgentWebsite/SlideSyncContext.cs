@@ -23,6 +23,13 @@ namespace Gabriels.CRM.BusinessLayer.Entities.AgentWebsite
 
 		public bool IsAgent { get; set; }
 
+		/// <summary>
+		/// STUDIO: which website studio this carousel lives in. Set by the caller alongside IsAgent -
+		/// the two are different facts (user type vs. studio) even though the sync, which never
+		/// touches default-agent templates, always sets them to match.
+		/// </summary>
+		public WebsiteStudio WebsiteStudio { get; set; }
+
 		/// <summary>Auto Activate state at run start. May be switched on mid-pass for agents.</summary>
 		public bool AutoActivateEnabled { get; set; }
 

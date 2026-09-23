@@ -35,7 +35,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 			//Assert
 			Assert.AreEqual(2, outcome.FallbackSlideIds.Count);
 			Assert.AreEqual(SlideOrigin.BrokerFallback, SlideFor("B1").SlideOrigin);
-			Assert.AreEqual("Y", SlideFor("B1").Active);
+			Assert.AreEqual(SlideActiveFlag.Active, SlideFor("B1").Active);
 			Assert.IsTrue(outcome.AuditEntries.Any(entry =>
 				entry.ActionType == SyncActionTypes.FallbackApplied));
 		}

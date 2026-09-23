@@ -23,8 +23,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 	/// </remarks>
 	public partial class MediaCarouselBL
 	{
-		private const string SlideActive = "Y";
-
 		/// <summary>
 		/// Reconciles one user's listing slides against the current feed: removes what no longer
 		/// belongs, activates what is new, and falls back to brokerage listings when the carousel
@@ -102,7 +100,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		{
 			// 1. Everything this returns is active - inactive listing slides do not exist.
 			var dbListingSlides = (await GetDbSlidesWithMappingAsync(
-				context.IdAppUser, SlideType.listing.ToString(), context.IsAgent)).ToList();
+				context.IdAppUser, SlideType.listing.ToString(), context.WebsiteStudio)).ToList();
 
 			if (!dbListingSlides.Any())
 			{
@@ -177,7 +175,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			var knownIdListings = previousFeedListingIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
 
 			// 2. A listing that already has a slide is not new either.
-			var dbSlides = (await GetDbSlidesWithMappingAsync(context.IdAppUser, null, context.IsAgent)).ToList();
+			var dbSlides = (await GetDbSlidesWithMappingAsync(context.IdAppUser, null, context.WebsiteStudio)).ToList();
 			foreach (var idListing in dbSlides
 				         .Select(slide => slide.IdListing)
 				         .Where(idListing => !string.IsNullOrWhiteSpace(idListing)))
@@ -244,7 +242,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 			// 3. Carousel is empty of active slides, but inactive slides of other types may still
 			//    be there, so ordering still has to respect them.
-			var dbSlides = (await GetDbSlidesWithMappingAsync(context.IdAppUser, null, context.IsAgent)).ToList();
+			var dbSlides = (await GetDbSlidesWithMappingAsync(context.IdAppUser, null, context.WebsiteStudio)).ToList();
 			var createdSlides = await CreateListingSlidesAsync(
 				context, brokerListings, SlideOrigin.BrokerFallback, dbSlides);
 
@@ -269,7 +267,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		public async Task<bool> EnforceMutualExclusivityAsync(SlideSyncContext context, UserSyncOutcome outcome)
 		{
 			var brokerSlides = (await GetDbSlidesWithMappingAsync(
-					context.IdAppUser, SlideType.listing.ToString(), context.IsAgent))
+					context.IdAppUser, SlideType.listing.ToString(), context.WebsiteStudio))
 				.Where(slide => IsBrokerSourced(slide.SlideOrigin))
 				.ToList();
 
@@ -293,9 +291,9 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// Creates listing slides from feed listings, ordered by the user's insertion strategy.
 		/// </summary>
 		/// <remarks>
-		/// Two saves are unavoidable for random-order users: usp_CRM_*MediaCarousel_SaveSlides
-		/// branches on whether ANY row carries an IdSlide, so a single call can either insert or
-		/// update, never both. New slides go in first, then the reshuffled carousel is written back.
+		/// Positioning and the two-batch save (shifted rows, then new rows) are InsertSlidesAsync's
+		/// job - the same path the UI takes, so the nightly run cannot place a slide differently from
+		/// a click.
 		/// </remarks>
 		/// <returns>The created slides, with their assigned IdSlide values.</returns>
 		private async Task<List<Slide>> CreateListingSlidesAsync(SlideSyncContext context,
@@ -303,21 +301,21 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		{
 			var listingsToCreate = listings.ToList();
 			var newSlides = Mapper.Map<List<Slide>>(listingsToCreate);
-			var strategy = SlideInsertionStrategyFactory.Create(context.UseMediaInRandomOrder);
-
 			// 1. Listing slides are created active - there is no inactive state for them.
 			foreach (var slide in newSlides)
 			{
 				slide.IdSlide = 0;
 				slide.Type = SlideType.listing.ToString();
-				slide.Active = SlideActive;
+				slide.Active = SlideActiveFlag.Active;
 				slide.SlideOrigin = slideOrigin;
 			}
 
-			strategy.AssignOrderNo(existingSlides, newSlides);
-
-			// 2. Insert. Every row carries IdSlide 0, so the stored procedure takes its INSERT branch.
-			await SaveSlidesAsync(context.IdAppUser, newSlides, context.IsAgent);
+			// 2. Position among the active slides and insert: shifted rows first (UPDATE), new rows
+			//    second (INSERT). InsertSlidesAsync is the same path the UI uses.
+			if (!await InsertSlidesAsync(context.IdAppUser, context.WebsiteStudio, existingSlides, newSlides))
+			{
+				return new List<Slide>();
+			}
 
 			// 3. Read back to pick up the assigned IdSlide values.
 			var idListingsCreated = listingsToCreate
@@ -325,7 +323,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				.ToHashSet(StringComparer.OrdinalIgnoreCase);
 
 			var refreshedSlides = (await GetDbSlidesWithMappingAsync(
-				context.IdAppUser, null, context.IsAgent)).ToList();
+				context.IdAppUser, null, context.WebsiteStudio)).ToList();
 
 			var createdSlides = refreshedSlides
 				.Where(slide => slide.IdSlide > 0
@@ -336,37 +334,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			context.ActiveSlidesCount += createdSlides.Count;
 			context.ListingSlidesCount += createdSlides.Count;
 
-			// 4. Random-order users get the whole carousel reshuffled, every slide type included.
-			if (strategy.RequiresReorderAfterInsert && createdSlides.Any())
-			{
-				await ReorderCarouselAsync(context, strategy, refreshedSlides);
-			}
-
 			return createdSlides;
-		}
-
-		/// <summary>
-		/// Reshuffles and re-saves an entire carousel for a random-order user.
-		/// </summary>
-		private async Task ReorderCarouselAsync(SlideSyncContext context, ISlideInsertionStrategy strategy,
-			List<Slide> slides)
-		{
-			var slidesToReorder = slides.Where(slide => slide.IdSlide > 0).ToList();
-			if (slidesToReorder.Count < 2)
-			{
-				return;
-			}
-
-			strategy.Reorder(slidesToReorder);
-
-			// Every row carries an IdSlide, so the stored procedure takes its UPDATE branch.
-			if (await SaveSlidesAsync(context.IdAppUser, slidesToReorder, context.IsAgent))
-			{
-				return;
-			}
-
-			ExceptionLogger.LogInfo(new CRMException(
-				$"MediaCarouselSync: reorder save affected no rows for IdAppUser {context.IdAppUser}."));
 		}
 
 		/// <summary>
@@ -411,8 +379,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				return new List<Slide>();
 			}
 
-			var deleted = await _mediaCarouselDAL.DeleteSlidesAsync(
-				context.IdAppUser, requested.Select(slide => slide.IdSlide), context.IsAgent);
+			var deleted = await BulkDeleteSlidesAsync(
+				context.IdAppUser, requested.Select(slide => slide.IdSlide), context.WebsiteStudio);
 
 			if (deleted <= 0)
 			{
@@ -423,7 +391,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			if (deleted < requested.Count)
 			{
 				var survivors = (await GetDbSlidesWithMappingAsync(
-						context.IdAppUser, SlideType.listing.ToString(), context.IsAgent))
+						context.IdAppUser, SlideType.listing.ToString(), context.WebsiteStudio))
 					.Select(slide => slide.IdSlide)
 					.ToHashSet();
 				removed = requested.Where(slide => !survivors.Contains(slide.IdSlide)).ToList();
@@ -444,14 +412,14 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// </remarks>
 		private async Task ReEnableAutoActivateAsync(SlideSyncContext context, UserSyncOutcome outcome)
 		{
-			var displayOption = await GetDisplayOptionAsync(context.IdAppUser, context.IsAgent);
+			var displayOption = await GetDisplayOptionAsync(context.IdAppUser, context.WebsiteStudio);
 			if (displayOption == null)
 			{
 				return;
 			}
 
 			displayOption.AutoActivate = true;
-			if (!await SetDisplayOptionAsync(context.IdAppUser, displayOption, context.IsAgent))
+			if (!await SetDisplayOptionAsync(context.IdAppUser, displayOption, context.WebsiteStudio))
 			{
 				return;
 			}

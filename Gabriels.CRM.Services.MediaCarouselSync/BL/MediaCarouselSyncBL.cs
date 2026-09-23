@@ -355,6 +355,10 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 				IdAppUser = user.IdAppUser,
 				IdWebsite = user.IdWebsite,
 				IsAgent = user.IsAgent,
+				// USER TYPE and STUDIO are separate facts. The sync never touches default-agent
+				// templates, so here they line up: an agent's carousel lives in the agent studio, a
+				// brokerage's in the broker studio.
+				WebsiteStudio = user.IsAgent ? WebsiteStudio.AgentWebsite : WebsiteStudio.BrokerWebsite,
 				AutoActivateEnabled = user.AutoActivateEnabled,
 				UseMediaInRandomOrder = user.UseMediaInRandomOrder,
 				ListingsQueryContext = BuildListingsQueryContext(user),

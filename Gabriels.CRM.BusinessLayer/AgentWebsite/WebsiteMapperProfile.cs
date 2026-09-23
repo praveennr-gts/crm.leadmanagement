@@ -19,7 +19,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			CreateMap<SlideInfo, Slide>().ReverseMap();
 			CreateMap<SlideInfo, Slide>();
 			CreateMap<HPImageCarouselSlides, Slide>()
-				.ForMember(dst => dst.Active, map => map.MapFrom(src => src.Active ? "Y" : "N"));
+				.ForMember(dst => dst.Active, map => map.MapFrom(
+					src => src.Active ? SlideActiveFlag.Active : SlideActiveFlag.Inactive));
 
 			CreateMap<ListingES, Slide>()
 				.ForMember(dst => dst.IdListing, map => map.MapFrom(src => src.IdListing))

@@ -42,8 +42,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 			Assert.IsTrue(outcome.AutoActivateReEnabled);
 			Assert.IsTrue(outcome.AuditEntries.Any(entry =>
 				entry.ActionType == SyncActionTypes.AutoActivateReEnabled));
-			mediaCarouselDAL.Verify(dal => dal.SetDisplayOptionAsync(IdAppUser,
-				It.Is<DisplayOptionInfo>(option => option.AutoActivate == true), true), Times.Once);
+			agentWebsiteDAL.Verify(dal => dal.SetDisplayOptionAsync(IdAppUser,
+				It.Is<DisplayOptionInfo>(option => option.AutoActivate == true)), Times.Once);
 		}
 
 		[Test]
@@ -62,8 +62,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 
 			//Assert
 			Assert.IsFalse(outcome.AutoActivateReEnabled);
-			mediaCarouselDAL.Verify(dal => dal.SetDisplayOptionAsync(It.IsAny<int>(),
-				It.IsAny<DisplayOptionInfo>(), It.IsAny<bool>()), Times.Never);
+			agentWebsiteDAL.Verify(dal => dal.SetDisplayOptionAsync(It.IsAny<int>(),
+				It.IsAny<DisplayOptionInfo>()), Times.Never);
+			brokerWebsiteDAL.Verify(dal => dal.SetDisplayOptionAsync(It.IsAny<int>(),
+				It.IsAny<DisplayOptionInfo>()), Times.Never);
 		}
 
 		[Test]
@@ -99,8 +101,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 
 			//Assert
 			Assert.IsFalse(outcome.AutoActivateReEnabled);
-			mediaCarouselDAL.Verify(dal => dal.SetDisplayOptionAsync(It.IsAny<int>(),
-				It.IsAny<DisplayOptionInfo>(), It.IsAny<bool>()), Times.Never);
+			agentWebsiteDAL.Verify(dal => dal.SetDisplayOptionAsync(It.IsAny<int>(),
+				It.IsAny<DisplayOptionInfo>()), Times.Never);
+			brokerWebsiteDAL.Verify(dal => dal.SetDisplayOptionAsync(It.IsAny<int>(),
+				It.IsAny<DisplayOptionInfo>()), Times.Never);
 		}
 
 		[Test]
