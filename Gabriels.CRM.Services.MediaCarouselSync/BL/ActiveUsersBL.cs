@@ -48,10 +48,10 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 			};
 
 		/// <summary>
-		/// Anything the service does not recognise falls back to AgentListings.
+		/// Anything the service does not recognize falls back to AgentListings.
 		/// </summary>
 		/// <remarks>
-		/// Deliberately conservative: an unrecognised value must not cause a carousel to be
+		/// Deliberately conservative: an unrecognized value must not cause a carousel to be
 		/// reconciled against the wrong feed. AgentListings is the safe reading because an agent
 		/// with no listings of their own simply gets nothing activated.
 		/// </remarks>

@@ -338,11 +338,26 @@ namespace Gabriels.CRM.LeadManagement.ajax
 				case SetListingSource:
 				{
 					var listingSource = ActionParameters.GetString("ListingSource");
+					var websiteStudio = PickerWebsiteStudio(user);
+
+					// A default-agent template - a broker working in the agent studio - is
+					// brokerage-sourced by definition and cannot be switched to AgentListings.
+					// Today PickerWebsiteStudio sends a broker to their own website, so this does
+					// not fire; it guards the day that line changes.
+					if (!user.IsAgent && websiteStudio == WebsiteStudio.AgentWebsite
+					                  && !string.Equals(listingSource, ListingSource.BrokerListings, StringComparison.OrdinalIgnoreCase))
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "A default agent's carousel is always built from the brokerage's listings."
+						};
+					}
 
 					var result = await MediaCarouselBL.SetListingSourceAsync(
-						user.IdAppUser, listingSource, PickerWebsiteStudio(user));
+						user.IdAppUser, listingSource, websiteStudio);
 
-					return new ProcessActionResult
+						return new ProcessActionResult
 					{
 						Status = result,
 						Message = result

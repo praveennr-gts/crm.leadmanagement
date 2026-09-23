@@ -160,8 +160,7 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 			{
 				if (user.IsAgent)
 				{
-					if (string.Equals(user.ListingSource, ListingSource.BrokerListings,
-						    StringComparison.OrdinalIgnoreCase))
+					if (string.Equals(user.ListingSource, ListingSource.BrokerListings, StringComparison.OrdinalIgnoreCase))
 					{
 						result.UsersSkippedBrokerSource++;
 						continue;

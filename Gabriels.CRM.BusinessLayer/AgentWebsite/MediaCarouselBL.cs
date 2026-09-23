@@ -149,8 +149,21 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		public async Task<DisplayOption> GetAgentWebsiteDisplayOptionAsync(ApplicationUser user)
 			=> await GetDisplayOptionAsync(user.IdAppUser, WebsiteStudio.AgentWebsite);
 
+		/// <summary>
+		/// Saves the display-option form. The form does not own the listing source -
+		/// setListingSource does - so the stored source is carried over instead of taken from the
+		/// request. For a broker this is the default-agent template, which is brokerage-sourced by
+		/// definition: it is always saved as BrokerListings, so a row written wrongly before 23 Sep
+		/// corrects itself on the next save.
+		/// </summary>
 		public async Task<bool> SetAgentWebsiteDisplayOptionAsync(ApplicationUser user, DisplayOption displayOption)
-			=> await SetDisplayOptionAsync(user.IdAppUser, displayOption, WebsiteStudio.AgentWebsite);
+		{
+			displayOption.ListingSource = user.IsAgent
+				? await GetListingSourceAsync(user.IdAppUser, WebsiteStudio.AgentWebsite)
+				: ListingSource.BrokerListings;
+
+			return await SetDisplayOptionAsync(user.IdAppUser, displayOption, WebsiteStudio.AgentWebsite);
+		}
 
 		// ---- slide settings ----
 
@@ -230,9 +243,21 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				? await GetDisplayOptionAsync(user.IdAppUser, WebsiteStudio.BrokerWebsite)
 				: null;
 
+		/// <summary>
+		/// Saves the brokerage website's display-option form, keeping the stored listing source for
+		/// the same reason as the agent studio.
+		/// </summary>
 		public async Task<bool> SetBrokerWebsiteDisplayOptionAsync(ApplicationUser user, DisplayOption displayOption)
-			=> IsBrokerUser(user) &&
-			   await SetDisplayOptionAsync(user.IdAppUser, displayOption, WebsiteStudio.BrokerWebsite);
+		{
+			if (!IsBrokerUser(user))
+			{
+				return false;
+			}
+
+			displayOption.ListingSource = await GetListingSourceAsync(user.IdAppUser, WebsiteStudio.BrokerWebsite);
+
+			return await SetDisplayOptionAsync(user.IdAppUser, displayOption, WebsiteStudio.BrokerWebsite);
+		}
 
 		// ---- slide settings ----
 
@@ -293,8 +318,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 			// 2. The feed the carousel is built from - the listing source decides which.
 			var listingSource = await GetListingSourceAsync(idAppUser, ws);
-			var feedListings = string.Equals(listingSource, ListingSource.BrokerListings,
-				StringComparison.OrdinalIgnoreCase)
+			var feedListings = string.Equals(listingSource, ListingSource.BrokerListings, StringComparison.OrdinalIgnoreCase)
 				? (await _listingsBL.GetBrokerListingsFeedAsync()).ToList()
 				: (await _listingsBL.GetExclusiveListingsFeedAsync()).ToList();
 
