@@ -1,4 +1,3 @@
-using Gabriels.CRM.BusinessLayer.AgentWebsite.Insertion;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
@@ -56,7 +55,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		{
 			var displayOption = await GetDisplayOptionAsync(idAppUser, ws);
 
-			return NormalizeListingSource(displayOption?.ListingSource);
+			return ListingSource.Normalize(displayOption?.ListingSource);
 		}
 
 		/// <summary>
@@ -81,7 +80,11 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		public async Task<bool> SetListingSourceAsync(int idAppUser, string listingSource, WebsiteStudio ws,
 			bool removeExistingListingSlides = true)
 		{
-			var requestedSource = NormalizeListingSource(listingSource, throwOnUnknown: true);
+			if (!ListingSource.TryParse(listingSource, out var requestedSource))
+			{
+				throw new CRMException(
+					$"'{listingSource}' is not a valid listing source. Expected '{ListingSource.AgentListings}' or '{ListingSource.BrokerListings}'.");
+			}
 
 			var displayOption = await GetDisplayOptionAsync(idAppUser, ws);
 			if (displayOption == null)
@@ -89,8 +92,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				return false;
 			}
 
-			var currentSource = NormalizeListingSource(displayOption.ListingSource);
-			if (string.Equals(currentSource, requestedSource, StringComparison.OrdinalIgnoreCase))
+			var currentSource = ListingSource.Normalize(displayOption.ListingSource);
+			if (currentSource == requestedSource)
 			{
 				// Already on that source - saying so again should not wipe the carousel.
 				return true;
@@ -148,7 +151,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		{
 			// 1. Only meaningful on a brokerage-sourced carousel.
 			var listingSource = await GetListingSourceAsync(idAppUser, ws);
-			if (!string.Equals(listingSource, ListingSource.BrokerListings, StringComparison.OrdinalIgnoreCase))
+			if (!ListingSource.IsBrokerListings(listingSource))
 			{
 				ExceptionLogger.LogInfo(new CRMException(
 					$"MediaCarousel: IdAppUser {idAppUser} tried to activate brokerage listings while the " +
@@ -177,7 +180,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			var selectedSlide = !string.IsNullOrWhiteSpace(idListing)
 				? pickerSlides.FirstOrDefault(slide =>
 					string.Equals(slide.IdListing, idListing, StringComparison.OrdinalIgnoreCase))
-				: pickerSlides.FirstOrDefault(slide => slide.IdSlide == idSlide.Value);
+				: pickerSlides.FirstOrDefault(slide => idSlide.HasValue && slide.IdSlide == idSlide.Value);
 
 			if (selectedSlide == null)
 			{
@@ -200,12 +203,14 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// Listing slides have no inactive state - a persisted one is always active - so removing one
 		/// from the carousel means deleting the row. The listing stays in the picker, built from the
 		/// feed, ready to be chosen again.
-		///
+		/// 
 		/// Bulk: idSlide null means every listing slide on the carousel. Under the BrokerListings
 		/// source those are all brokerage-sourced by definition - agent and brokerage listings never
 		/// mix - so there is nothing to tell apart. Other slide types are never touched.
 		/// </remarks>
+		/// <param name="idAppUser">The agent (or broker) whose carousel is being edited.</param>
 		/// <param name="idSlide">The REAL id, as returned by the picker once the slide is on the carousel. Null means all.</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
 		public async Task<bool> DeactivateBrokerListingSlideAsync(int idAppUser, int? idSlide, WebsiteStudio ws)
 		{
 			var listingSlides = (await GetDbSlidesWithMappingAsync(idAppUser, SlideType.listing.ToString(), ws))
@@ -322,37 +327,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			var inactiveSlides = feedListingSlides.UniqueSlides(dbActiveListingSlides);
 
 			return activeSlides.CombineListingSlides(inactiveSlides);
-		}
-
-		/// <summary>
-		/// Anything unrecognised reads as AgentListings.
-		/// </summary>
-		/// <remarks>
-		/// Defaulting the other way would silently point a carousel at the brokerage feed, which is
-		/// visible to site visitors. Defaulting to the agent's own listings shows fewer slides at
-		/// worst. The write path is strict instead - a bad value from the front end is a bug worth
-		/// surfacing rather than absorbing.
-		/// </remarks>
-		private static string NormalizeListingSource(string listingSource, bool throwOnUnknown = false)
-		{
-			if (string.Equals(listingSource, ListingSource.BrokerListings, StringComparison.OrdinalIgnoreCase))
-			{
-				return ListingSource.BrokerListings;
-			}
-
-			if (string.Equals(listingSource, ListingSource.AgentListings, StringComparison.OrdinalIgnoreCase))
-			{
-				return ListingSource.AgentListings;
-			}
-
-			if (throwOnUnknown)
-			{
-				throw new CRMException(
-					$"'{listingSource}' is not a valid listing source. Expected " +
-					$"'{ListingSource.AgentListings}' or '{ListingSource.BrokerListings}'.");
-			}
-
-			return ListingSource.AgentListings;
 		}
 	}
 }

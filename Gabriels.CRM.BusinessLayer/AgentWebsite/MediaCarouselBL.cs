@@ -318,7 +318,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 			// 2. The feed the carousel is built from - the listing source decides which.
 			var listingSource = await GetListingSourceAsync(idAppUser, ws);
-			var feedListings = string.Equals(listingSource, ListingSource.BrokerListings, StringComparison.OrdinalIgnoreCase)
+			var feedListings = ListingSource.IsBrokerListings(listingSource)
 				? (await _listingsBL.GetBrokerListingsFeedAsync()).ToList()
 				: (await _listingsBL.GetExclusiveListingsFeedAsync()).ToList();
 
@@ -617,9 +617,9 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		private async Task<string> ResolveSlideOriginAsync(int idAppUser, WebsiteStudio ws)
 		{
 			var listingSource = await GetListingSourceAsync(idAppUser, ws);
-			return string.Equals(listingSource, ListingSource.AgentListings, StringComparison.OrdinalIgnoreCase)
-				? SlideOrigin.AgentSelected
-				: SlideOrigin.BrokerSelected;
+			return ListingSource.IsBrokerListings(listingSource)
+				? SlideOrigin.BrokerSelected
+				: SlideOrigin.AgentSelected;
 		}
 		
 		/// <summary>
@@ -705,7 +705,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			// 1b. A brokerage-sourced carousel is curated by hand from the picker; new listings are
 			//     not pushed onto it - the same rule the nightly sync follows.
 			var listingSource = await GetListingSourceAsync(idAppUser, websiteStudio);
-			if (string.Equals(listingSource, ListingSource.BrokerListings, StringComparison.OrdinalIgnoreCase))
+			if (ListingSource.IsBrokerListings(listingSource))
 			{
 				return true;
 			}

@@ -160,7 +160,7 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 			{
 				if (user.IsAgent)
 				{
-					if (string.Equals(user.ListingSource, ListingSource.BrokerListings, StringComparison.OrdinalIgnoreCase))
+					if (ListingSource.IsBrokerListings(user.ListingSource))
 					{
 						result.UsersSkippedBrokerSource++;
 						continue;
@@ -201,7 +201,7 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 		/// Samples the first agents that actually hold listing slides - an agent with no slides
 		/// tells us nothing, because there is nothing an empty feed could destroy for them. If
 		/// EVERY sampled agent comes back with an empty feed, the feed is down rather than every
-		/// one of those agents having been delisted overnight, and the run stops before deleting
+		/// one of those agents having been de-listed overnight, and the run stops before deleting
 		/// anything. A single non-empty feed is enough to proceed.
 		/// Agents whose feed throws are inconclusive, not empty, so they leave the sample.
 		/// </remarks>
@@ -241,8 +241,7 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 					{
 						Interlocked.Increment(ref inconclusive);
 						ExceptionLogger.LogInfo(new CRMException(
-							$"MediaCarouselSync: safety guard could not read the feed for " +
-							$"IdAppUser {user.IdAppUser}: {exception.Message}"));
+							$"MediaCarouselSync: safety guard could not read the feed for IdAppUser {user.IdAppUser}: {exception.Message}"));
 					}
 					finally
 					{
@@ -443,7 +442,7 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 				UsersModified = result.UsersModified,
 				UsersFailed = result.UsersFailed,
 				UsersSkipped = result.UsersSkippedBrokerSource + result.UsersSkippedDuplicateWebsite
-					+ result.UsersSkippedDuplicateRow,
+				                                               + result.UsersSkippedDuplicateRow,
 				ModifiedUsersJson = modifiedUsers.Any() ? JsonConvert.SerializeObject(modifiedUsers) : null,
 				FailedUsersJson = failedUsers.Any() ? JsonConvert.SerializeObject(failedUsers) : null,
 				ErrorMessage = topLevelError,
@@ -457,7 +456,7 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 				$"Processed {result.UsersProcessed}, modified {result.UsersModified}, " +
 				$"failed {result.UsersFailed}. " +
 				$"Removed {result.SlidesRemoved}, removed-no-image {result.SlidesRemovedNoImage}, " +
-				$"activated {result.SlidesAutoActivated}, fallbacks {result.FallbacksApplied}, " +
+				$"activated {result.SlidesAutoActivated}, fallback {result.FallbacksApplied}, " +
 				$"re-enabled {result.AutoActivateReEnabled}, baseline-only {result.BaselineOnlyUsers}."));
 
 		private async Task SendRunSummaryAsync(long idRun, DateTime startedAt, string status,
@@ -466,27 +465,25 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 			var subject = string.Format(EmailConstants.SummarySubjectFormat, idRun, status,
 				result.HasAlerts ? EmailConstants.AnomalySubjectSuffix : string.Empty);
 
-			var users = string.Join(Environment.NewLine, new[]
-			{
+			var users = string.Join(Environment.NewLine,
 				$"  processed                    {result.UsersProcessed}",
 				$"  modified                     {result.UsersModified}",
 				$"  failed                       {result.UsersFailed} ({result.FailureRatePercent:F1}%)",
 				$"  skipped, brokerage listings  {result.UsersSkippedBrokerSource}",
 				$"  skipped, duplicate brokerage {result.UsersSkippedDuplicateWebsite}",
 				$"  skipped, duplicate row       {result.UsersSkippedDuplicateRow}"
-			});
+			);
 
-			var actions = string.Join(Environment.NewLine, new[]
-			{
-				$"  slides removed, delisted     {result.SlidesRemoved}",
+			var actions = string.Join(Environment.NewLine,
+				$"  slides removed, de-listed     {result.SlidesRemoved}",
 				$"  slides removed, no image     {result.SlidesRemovedNoImage}",
 				$"  slides auto-activated        {result.SlidesAutoActivated}",
-				$"  brokerage fallbacks applied  {result.FallbacksApplied}",
+				$"  brokerage fallback applied  {result.FallbacksApplied}",
 				$"  mutual-exclusivity cleanups  {result.MutualExclusivityCleanups}",
 				$"  Auto Activate re-enabled     {result.AutoActivateReEnabled}",
 				$"  carousels reshuffled         {result.CarouselsReordered}",
 				$"  baseline only, first run     {result.BaselineOnlyUsers}"
-			});
+			);
 
 			await _emailNotifier.SendAsync(subject, string.Format(
 				EmailConstants.SummaryBodyFormat,

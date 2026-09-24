@@ -345,7 +345,7 @@ namespace Gabriels.CRM.LeadManagement.ajax
 					// Today PickerWebsiteStudio sends a broker to their own website, so this does
 					// not fire; it guards the day that line changes.
 					if (!user.IsAgent && websiteStudio == WebsiteStudio.AgentWebsite
-					                  && !string.Equals(listingSource, ListingSource.BrokerListings, StringComparison.OrdinalIgnoreCase))
+					                  && !ListingSource.IsBrokerListings(listingSource))
 					{
 						return new ProcessActionResult
 						{
