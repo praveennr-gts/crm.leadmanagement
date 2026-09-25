@@ -41,9 +41,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 		#region NOT USED ON FE - 21st SEPTEMBER 2026
 
-		private const string SetAgentWebsiteImageSettings = "setAgentWebsiteImageSettings";
-		private const string SetAgentWebsiteVideoSettings = "setAgentWebsiteVideoSettings";
-
 		private const string GetAgentWebsiteAutoActivateNewListingSlides = "getAgentWebsiteAutoActivateNewListingSlides";
 		private const string SetAgentWebsiteAutoActivateNewListingSlides = "setAgentWebsiteAutoActivateNewListingSlides";
 		private const string EnableAgentWebsiteAutoActivateNewListingSlides = "enableAgentWebsiteAutoActivateNewListingSlides";
@@ -71,9 +68,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 		private const string GetBrokerWebsiteVideosByLocation = "getBrokerWebsiteVideosByLocation";
 
 		#region NOT USED ON FE - 21st SEPTEMBER 2026
-
-		private const string SetBrokerWebsiteImageSettings = "setBrokerWebsiteImageSettings";
-		private const string SetBrokerWebsiteVideoSettings = "setBrokerWebsiteVideoSettings";
 
 		private const string GetBrokerWebsiteAutoActivateNewListingSlides = "getBrokerWebsiteAutoActivateNewListingSlides";
 		private const string SetBrokerWebsiteAutoActivateNewListingSlides = "setBrokerWebsiteAutoActivateNewListingSlides";
@@ -107,8 +101,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 			GetBrokerWebsiteVideosByLocation,
 
 			// NOT USED ON FE - 21st SEPTEMBER 2026
-			SetBrokerWebsiteImageSettings,
-			SetBrokerWebsiteVideoSettings,
 			GetBrokerWebsiteAutoActivateNewListingSlides,
 			SetBrokerWebsiteAutoActivateNewListingSlides,
 			EnableBrokerWebsiteAutoActivateNewListingSlides,
@@ -583,53 +575,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 				#region NOT USED ON FE - 21st SEPTEMBER 2026
 
-				/*
-				 * Obsolete
-				 */
-				case SetAgentWebsiteImageSettings:
-				{
-					var id = ActionParameters.GetIntOrNull("Id");
-					var title = ActionParameters.GetString("Title");
-					var clickThroughLink = ActionParameters.GetString("ClickThroughLink");
-					var imageUrl = ActionParameters.GetString("ImageUrl");
-					var orderNo = ActionParameters.GetInt("OrderNo");
-
-					var response = await MediaCarouselBL.SetAgentWebsiteImageSlideSettingsAsync(user, id, title,
-						clickThroughLink, imageUrl, orderNo);
-					return new ProcessActionResult
-					{
-						Status = response,
-						Message = response
-							? string.Empty
-							: "Slide image setting couldn't be set correctly. Please try again or contact support."
-					};
-				}
-
-				/*
-				 * Obsolete
-				 */
-				case SetAgentWebsiteVideoSettings:
-				{
-					var id = ActionParameters.GetIntOrNull("Id");
-					var title = ActionParameters.GetString("Title");
-					var clickThroughLink = ActionParameters.GetString("ClickThroughLink");
-					var imageUrl = ActionParameters.GetString("ImageUrl");
-					var videoUrl = ActionParameters.GetString("VideoUrl");
-					var orderNo = ActionParameters.GetInt("OrderNo");
-
-					var response = await MediaCarouselBL.SetAgentWebsiteVideoSlideSettingsAsync(user, id, title,
-						clickThroughLink, imageUrl, videoUrl, orderNo);
-					return new ProcessActionResult
-					{
-						Status = response,
-						Message = response
-							? string.Empty
-							: "Slide video setting couldn't be set correctly. Please try again or contact support."
-					};
-				}
-
-
-
 				case GetAgentWebsiteAutoActivateNewListingSlides:
 				{
 					var result = await MediaCarouselBL.GetAgentWebsiteAutoActivateNewListingSlidesAsync(user);
@@ -930,47 +875,6 @@ namespace Gabriels.CRM.LeadManagement.ajax
 
 
 				#region NOT USED ON FE - 21st SEPTEMBER 2026
-
-				case SetBrokerWebsiteImageSettings:
-				{
-					var id = ActionParameters.GetIntOrNull("Id");
-					var title = ActionParameters.GetString("Title");
-					var clickThroughLink = ActionParameters.GetString("ClickThroughLink");
-					var imageUrl = ActionParameters.GetString("ImageUrl");
-					var orderNo = ActionParameters.GetInt("OrderNo");
-
-					var response = await MediaCarouselBL.SetBrokerWebsiteImageSlideSettingsAsync(user, id, title,
-						clickThroughLink, imageUrl, orderNo);
-					return new ProcessActionResult
-					{
-						Status = response,
-						Message = response
-							? string.Empty
-							: "Slide image setting couldn't be set correctly. Please try again or contact support."
-					};
-				}
-
-				case SetBrokerWebsiteVideoSettings:
-				{
-					var id = ActionParameters.GetIntOrNull("Id");
-					var title = ActionParameters.GetString("Title");
-					var clickThroughLink = ActionParameters.GetString("ClickThroughLink");
-					var imageUrl = ActionParameters.GetString("ImageUrl");
-					var videoUrl = ActionParameters.GetString("VideoUrl");
-					var orderNo = ActionParameters.GetInt("OrderNo");
-
-					var response = await MediaCarouselBL.SetBrokerWebsiteVideoSlideSettingsAsync(user, id, title,
-						clickThroughLink, imageUrl, videoUrl, orderNo);
-					return new ProcessActionResult
-					{
-						Status = response,
-						Message = response
-							? string.Empty
-							: "Slide video setting couldn't be set correctly. Please try again or contact support."
-					};
-				}
-
-
 
 				case GetBrokerWebsiteAutoActivateNewListingSlides:
 				{

@@ -174,16 +174,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		public async Task<int> SetAgentWebsiteSlideSettingsAsync(ApplicationUser user, Slide slide)
 			=> await SetSlideSettingsAsync(user.IdAppUser, slide, WebsiteStudio.AgentWebsite);
 
-		public async Task<bool> SetAgentWebsiteImageSlideSettingsAsync(ApplicationUser user, int? idSlide, string title,
-			string clickThroughLink, string imageUrl, int orderNo)
-			=> await SetImageSlideSettingsAsync(user.IdAppUser, idSlide, title, clickThroughLink, imageUrl, orderNo,
-				WebsiteStudio.AgentWebsite);
-
-		public async Task<bool> SetAgentWebsiteVideoSlideSettingsAsync(ApplicationUser user, int? idSlide, string title,
-			string clickThroughLink, string imageUrl, string videoUrl, int orderNo)
-			=> await SetVideoSlideSettingsAsync(user.IdAppUser, idSlide, title, clickThroughLink, imageUrl, videoUrl,
-				orderNo, WebsiteStudio.AgentWebsite);
-
 		// ---- video ----
 
 		public async Task<IEnumerable<Location>> GetAgentWebsiteVideoLocationsAsync(ApplicationUser user)
@@ -272,18 +262,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				? await SetSlideSettingsAsync(user.IdAppUser, slide, WebsiteStudio.BrokerWebsite)
 				: 0;
 
-		public async Task<bool> SetBrokerWebsiteImageSlideSettingsAsync(ApplicationUser user, int? idSlide,
-			string title, string clickThroughLink, string imageUrl, int orderNo)
-			=> IsBrokerUser(user)
-			   && await SetImageSlideSettingsAsync(user.IdAppUser, idSlide, title, clickThroughLink, 
-				   imageUrl, orderNo, WebsiteStudio.BrokerWebsite);
-
-		public async Task<bool> SetBrokerWebsiteVideoSlideSettingsAsync(ApplicationUser user, int? idSlide,
-			string title, string clickThroughLink, string imageUrl, string videoUrl, int orderNo)
-			=> IsBrokerUser(user)
-			   && await SetVideoSlideSettingsAsync(user.IdAppUser, idSlide, title, clickThroughLink, 
-				   imageUrl, videoUrl, orderNo, WebsiteStudio.BrokerWebsite);
-
 		// ---- video ----
 
 		public async Task<IEnumerable<Location>> GetBrokerWebsiteVideoLocationsAsync(ApplicationUser user)
@@ -301,13 +279,12 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		// ----------------------------------------------------------------------------------------
 
 		/// <summary>
-		/// New method for getting the listing slides directly from ES Feed for Media Carousel
-		/// Note: Used only on Broker side for now, but needs to be implemented for Agents as well
+		/// A carousel's listing slides: the ones persisted and active, plus every listing from the
+		/// feed that is not on the carousel yet, as an inactive candidate with a synthetic id. The
+		/// carousel's listing source decides which feed. Used by both studios' slide lists and by
+		/// the activation core; private since 24 Sep - nothing outside this class calls it.
 		/// </summary>
-		/// <param name="idAppUser"></param>
-		/// <param name="ws"></param>
-		/// <returns></returns>
-		public async Task<IEnumerable<Slide>> GetListingSlidesFromFeedAsync(int idAppUser, WebsiteStudio ws)
+		private async Task<IEnumerable<Slide>> GetListingSlidesFromFeedAsync(int idAppUser, WebsiteStudio ws)
 		{
 			// 1. The slides actually on the carousel. Shown whatever the feed says: a persisted
 			//    listing slide is live on the website until the nightly sync removes it.
@@ -844,16 +821,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			var slideInfo = Mapper.Map<SlideInfo>(slide);
 			return (await WebsiteStudioDAL(ws).SetSlideSettingsAsync(idAppUser, slideInfo)).FirstOrDefault();
 		}
-
-		private async Task<bool> SetImageSlideSettingsAsync(int idAppUser, int? idSlide, string title,
-			string clickThroughLink, string imageUrl, int orderNo, WebsiteStudio ws)
-			=> await WebsiteStudioDAL(ws).SetImageSlideSettingsAsync(idAppUser, idSlide, title,
-				clickThroughLink, imageUrl, orderNo) > 0;
-
-		private async Task<bool> SetVideoSlideSettingsAsync(int idAppUser, int? idSlide, string title,
-			string clickThroughLink, string imageUrl, string videoUrl, int orderNo, WebsiteStudio ws)
-			=> await WebsiteStudioDAL(ws).SetVideoSlideSettingsAsync(idAppUser, idSlide, title,
-				clickThroughLink, imageUrl, videoUrl, orderNo) > 0;
 
 		// ---- video ----
 

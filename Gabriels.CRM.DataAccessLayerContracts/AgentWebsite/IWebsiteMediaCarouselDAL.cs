@@ -51,10 +51,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 
 		Task<IEnumerable<int>> SetSlideSettingsAsync(int idAppUser, SlideInfo slideInfo);
 
-		Task<int> SetImageSlideSettingsAsync(int idAppUser, int? idSlide, string title, string clickThroughLink, string imageUrl, int orderNo);
-
-		Task<int> SetVideoSlideSettingsAsync(int idAppUser, int? idSlide, string title, string clickThroughLink, string imageUrl, string videoUrl, int orderNo);
-
 		// ---- video ----
 
 		Task<IEnumerable<LocationInfo>> GetVideoLocationsAsync(int idAppUser);

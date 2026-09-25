@@ -92,10 +92,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		Task<int> SetAgentWebsiteSlideSettingsAsync(ApplicationUser user, Slide slide);
 
-		Task<bool> SetAgentWebsiteImageSlideSettingsAsync(ApplicationUser user, int? idSlide, string title, string clickThroughLink, string imageUrl, int orderNo);
-
-		Task<bool> SetAgentWebsiteVideoSlideSettingsAsync(ApplicationUser user, int? idSlide, string title, string clickThroughLink, string imageUrl, string videoUrl, int orderNo);
-
 
 
 		// video
@@ -103,7 +99,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		Task<IEnumerable<Location>> GetAgentWebsiteVideoLocationsAsync(ApplicationUser user);
 
 		Task<IEnumerable<Slide>> GetAgentWebsiteVideosByLocationAsync(ApplicationUser user, int idRegion);
-
 
 
 
@@ -124,7 +119,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		
 		Task<bool> SetAgentWebsiteHasNewListingsBeenAddedAsync(ApplicationUser user, bool status);
 		
-
 
 		
 		// ---- Broker website studio: the brokerage's own carousel. Brokers only. ----
@@ -157,10 +151,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		Task<int> SetBrokerWebsiteSlideSettingsAsync(ApplicationUser user, Slide slide);
 
-		Task<bool> SetBrokerWebsiteImageSlideSettingsAsync(ApplicationUser user, int? idSlide, string title, string clickThroughLink, string imageUrl, int orderNo);
-
-		Task<bool> SetBrokerWebsiteVideoSlideSettingsAsync(ApplicationUser user, int? idSlide, string title, string clickThroughLink, string imageUrl, string videoUrl, int orderNo);
-
 
 
 		// video
@@ -168,7 +158,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		Task<IEnumerable<Location>> GetBrokerWebsiteVideoLocationsAsync(ApplicationUser user);
 
 		Task<IEnumerable<Slide>> GetBrokerWebsiteVideosByLocationAsync(ApplicationUser user, int idRegion);
-
 
 
 
@@ -191,8 +180,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 
 		
-		// ---- Shared: listings feed and the nightly sync (MediaCarouselSync service) ----
-		Task<IEnumerable<Slide>> GetListingSlidesFromFeedAsync(int idAppUser, WebsiteStudio ws);
+		// ---- Shared: the nightly sync (MediaCarouselSync service) ----
 
 		/// <summary>
 		/// Reconciles one user's listing slides against the current feed: removes what no longer

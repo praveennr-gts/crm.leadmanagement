@@ -137,31 +137,6 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				slideInfo.Location
 			});
 
-		public async Task<int> SetImageSlideSettingsAsync(int idAppUser, int? idSlide, string title,
-			string clickThroughLink, string imageUrl, int orderNo)
-			=> await ExecuteAsync(Procedure("SetImageSlideSettings"), new
-			{
-				IdAppUser = idAppUser,
-				IdSlide = idSlide,
-				Title = title,
-				ClickThroughLink = clickThroughLink,
-				ImageUrl = imageUrl,
-				OrderNo = orderNo
-			});
-
-		public async Task<int> SetVideoSlideSettingsAsync(int idAppUser, int? idSlide, string title,
-			string clickThroughLink, string imageUrl, string videoUrl, int orderNo)
-			=> await ExecuteAsync(Procedure("SetVideoSlideSettings"), new
-			{
-				IdAppUser = idAppUser,
-				IdSlide = idSlide,
-				Title = title,
-				ClickThroughLink = clickThroughLink,
-				ImageUrl = imageUrl,
-				VideoUrl = videoUrl,
-				OrderNo = orderNo
-			});
-
 		// ---- video ----
 
 		public async Task<IEnumerable<LocationInfo>> GetVideoLocationsAsync(int idAppUser)
