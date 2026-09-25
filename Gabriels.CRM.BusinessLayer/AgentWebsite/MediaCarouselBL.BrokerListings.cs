@@ -1,7 +1,6 @@
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Logging;
 using System;
 using System.Collections.Generic;
@@ -33,9 +32,12 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// </summary>
 		/// <remarks>
 		/// Nothing here is persisted. Slides that already exist on the carousel come back active so
-		/// the picker can show what is already running; everything else comes back inactive. Only
-		/// listing slides are returned - custom, location and neighborhood slides never appear in a
-		/// brokerage listing list, whatever the caller asks for.
+		/// the picker can show what is already running - including one whose listing has left the
+		/// brokerage feed, and when the feed comes back empty, since it is live on the website until
+		/// the nightly sync removes it. Everything else comes back inactive. Only listing slides are
+		/// returned - custom, location and neighborhood slides never appear in a brokerage listing
+		/// list, whatever the caller asks for. Built by BuildListingSlidesFromFeedAsync, the same
+		/// builder the studio screens use, so the picker and the screen always agree.
 		/// </remarks>
 		/// <param name="idAppUser">The agent (or broker) whose carousel is being edited.</param>
 		/// <param name="ws">Which website studio the carousel lives in.</param>
@@ -122,7 +124,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// </summary>
 		/// <remarks>
 		/// Picker slides are built from the feed and do not exist in the database, so their IdSlide
-		/// is synthesised from the listing id - it is not a key. Activating one therefore means
+		/// is synthesized from the listing id - it is not a key. Activating one therefore means
 		/// CREATING the slide: saved active, origin BrokerSelected, positioned by the user's
 		/// insertion strategy. A slide that already exists is left as it is.
 		///
@@ -288,45 +290,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return idSlides.Any()
 				? await BulkDeleteSlidesAsync(idAppUser, idSlides, ws)
 				: 0;
-		}
-
-		/// <summary>
-		/// Turns a feed into picker slides, marking the ones already on the carousel as active.
-		/// </summary>
-		/// <remarks>
-		/// Same shape as the existing GetListingSlidesFromFeedAsync, against a caller-supplied feed rather
-		/// than the logged-in user's own. That method could be pointed at this one to remove the
-		/// duplication; left alone for now so this change adds code rather than moving it.
-		/// </remarks>
-		private async Task<IEnumerable<Slide>> BuildListingSlidesFromFeedAsync(int idAppUser, WebsiteStudio ws,
-			List<ListingES> feedListings)
-		{
-			// get and process the ES feed listings
-			if (!feedListings.Any())
-			{
-				return new List<Slide>();
-			}
-
-			var listingSlides = Mapper.Map<List<Slide>>(feedListings);
-			var feedListingSlides = SlideHelper.ProcessListingSlidesFromFeed(listingSlides).ToList();
-
-			// get and map the active listing slides from the DB
-			var dbListingSlideInfos = await GetDbSlidesAsync(idAppUser, SlideType.listing.ToString(), ws);
-			if (!dbListingSlideInfos.Any())
-			{
-				return feedListingSlides;
-			}
-
-			var dbListingSlides = Mapper.Map<IEnumerable<Slide>>(dbListingSlideInfos);
-			var dbActiveListingSlides = dbListingSlides.Where(slide => slide.IsActive()).ToList();
-
-			// Already on the carousel and still in the feed.
-			var activeSlides = dbActiveListingSlides.CommonSlides(feedListingSlides);
-
-			// In the feed but not on the carousel yet.
-			var inactiveSlides = feedListingSlides.UniqueSlides(dbActiveListingSlides);
-
-			return activeSlides.CombineListingSlides(inactiveSlides);
 		}
 	}
 }

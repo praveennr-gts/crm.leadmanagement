@@ -5,6 +5,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
@@ -280,34 +281,56 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		/// <summary>
 		/// A carousel's listing slides: the ones persisted and active, plus every listing from the
-		/// feed that is not on the carousel yet, as an inactive candidate with a synthetic id. The
-		/// carousel's listing source decides which feed. Used by both studios' slide lists and by
-		/// the activation core; private since 24 Sep - nothing outside this class calls it.
+		/// feed that is not on the carousel yet, as an inactive candidate with a synthetic id.
+		/// The carousel's listing source decides which feed.
+		/// Used by both studios' slide lists and by the activation core;
+		/// private since 24 Sep - nothing outside this class calls it.
 		/// </summary>
 		private async Task<IEnumerable<Slide>> GetListingSlidesFromFeedAsync(int idAppUser, WebsiteStudio ws)
 		{
-			// 1. The slides actually on the carousel. Shown whatever the feed says: a persisted
-			//    listing slide is live on the website until the nightly sync removes it.
-			var dbActiveListingSlides = Mapper.Map<List<Slide>>(
-					await GetDbSlidesAsync(idAppUser, SlideType.listing.ToString(), ws))
-				.Where(slide => slide.IsActive())
-				.ToList();
-
-			// 2. The feed the carousel is built from - the listing source decides which.
+			// The feed the carousel is built from - the listing source decides which.
 			var listingSource = await GetListingSourceAsync(idAppUser, ws);
 			var feedListings = ListingSource.IsBrokerListings(listingSource)
 				? (await _listingsBL.GetBrokerListingsFeedAsync()).ToList()
 				: (await _listingsBL.GetExclusiveListingsFeedAsync()).ToList();
 
+			return await BuildListingSlidesFromFeedAsync(idAppUser, ws, feedListings);
+		}
+
+		/// <summary>
+		/// Turns a feed into a carousel's listing slides: every persisted active slide, plus every
+		/// listing in the feed that is not on the carousel yet, as an inactive candidate with a
+		/// synthetic id.
+		/// The one builder for both lists:
+		///		- the studio screens (through GetListingSlidesFromFeedAsync, feed chosen by the listing source)
+		/// 	- and the Broker Listings picker (GetBrokerListingSlidesAsync, always the brokerage feed).
+		/// </summary>
+		/// <remarks>
+		/// A persisted active slide is returned whatever the feed says:
+		/// - including when its listing has left the feed, and when the feed comes back empty.
+		/// It is live on the website until the nightly sync removes it, so no list may pretend otherwise;
+		/// and a user can only take a slide off the carousel if they can see it.
+		/// Until 24 Sep the picker dropped both cases.
+		/// </remarks>
+		private async Task<IEnumerable<Slide>> BuildListingSlidesFromFeedAsync(int idAppUser,
+			WebsiteStudio ws, List<ListingES> feedListings)
+		{
+			// 1. The slides actually on the carousel. Shown whatever the feed says.
+			var dbListingSlides = await GetDbSlidesAsync(idAppUser, SlideType.listing.ToString(), ws);
+
+			// all listings slides from DB should be active, but we should double-check
+			var dbActiveListingSlides = Mapper.Map<List<Slide>>(dbListingSlides)
+				.Where(slide => slide.IsActive()).ToList();
+
+			// if there are no listings in the current feed, return just the DB ones
 			if (!feedListings.Any())
 			{
 				return dbActiveListingSlides;
 			}
 
-			// 3. Feed listings not on the carousel yet become candidates: inactive, synthetic id.
+			// 2. Feed listings not on the carousel yet become candidates: inactive, synthetic id.
 			var feedListingSlides = SlideHelper.ProcessListingSlidesFromFeed(
-					Mapper.Map<List<Slide>>(feedListings))
-				.ToList();
+				Mapper.Map<List<Slide>>(feedListings)).ToList();
 			var candidateSlides = feedListingSlides.UniqueSlides(dbActiveListingSlides);
 
 			return dbActiveListingSlides.CombineListingSlides(candidateSlides);
