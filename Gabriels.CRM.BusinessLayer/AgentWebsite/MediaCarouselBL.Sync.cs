@@ -28,6 +28,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// belongs, activates what is new, and falls back to brokerage listings when the carousel
 		/// would otherwise run empty.
 		/// </summary>
+		/// <param name="context">Per-user inputs and live slide counters.</param>
+		/// <returns>A <see cref="UserSyncOutcome" /> describing everything that changed.</returns>
 		/// <remarks>
 		/// The pass runs in a fixed order and the order matters:
 		///		1. cleanup - always, never gated on Auto Activate
@@ -38,8 +40,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// Steps 2-4 in that order are what stops the fallback creating slides that mutual
 		/// exclusivity deletes seconds later in the same run.
 		/// </remarks>
-		/// <param name="context">Per-user inputs and live slide counters.</param>
-		/// <returns>A <see cref="UserSyncOutcome" /> describing everything that changed.</returns>
 		public async Task<UserSyncOutcome> SyncListingSlidesAsync(SlideSyncContext context)
 		{
 			var outcome = new UserSyncOutcome
@@ -88,6 +88,9 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// Job 1. Removes listing slides whose listing left the feed or lost its image, then
 		/// re-enables Auto Activate for agents left with no listing slides at all.
 		/// </summary>
+		/// <param name="context">The carousel being reconciled, and the run it belongs to.</param>
+		/// <param name="feedListings">Today's feed for the carousel.</param>
+		/// <param name="outcome">Collects this carousel's counters, alerts and audit entries for the run.</param>
 		/// <remarks>
 		/// Deletions are never gated on Auto Activate - a delisted property must come down
 		/// regardless of the user's opt-in state.
@@ -148,6 +151,10 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <summary>
 		/// Job 2. Creates and activates slides for listings that are new since the previous snapshot.
 		/// </summary>
+		/// <param name="context">The carousel being reconciled, and the run it belongs to.</param>
+		/// <param name="feedListings">Today's feed for the carousel.</param>
+		/// <param name="previousFeedListingIds">Listing ids from the previous snapshot; null when there is none yet.</param>
+		/// <param name="outcome">Collects this carousel's counters, alerts and audit entries for the run.</param>
 		/// <remarks>
 		/// "New" and "activate" are two independent decisions:
 		///		new      = present in the feed and absent from the previous snapshot
@@ -217,6 +224,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <summary>
 		/// Populates an empty carousel with the brokerage's top listings.
 		/// </summary>
+		/// <param name="context">The carousel being reconciled, and the run it belongs to.</param>
+		/// <param name="outcome">Collects this carousel's counters, alerts and audit entries for the run.</param>
 		/// <remarks>
 		/// Only called when the carousel holds no active slides of ANY type - a carousel with an
 		/// active custom or location slide is still running something and is left alone.
@@ -259,6 +268,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <summary>
 		/// Removes brokerage-sourced slides once the agent has listings of their own.
 		/// </summary>
+		/// <param name="context">The carousel being reconciled, and the run it belongs to.</param>
+		/// <param name="outcome">Collects this carousel's counters, alerts and audit entries for the run.</param>
 		/// <remarks>
 		/// Agent and brokerage listings are never mixed. Both brokerage origins go - fallback
 		/// slides and slides inherited from the brokerage's default agent at creation time.
@@ -290,12 +301,16 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <summary>
 		/// Creates listing slides from feed listings, ordered by the user's insertion strategy.
 		/// </summary>
+		/// <param name="context">The carousel being reconciled, and the run it belongs to.</param>
+		/// <param name="listings">The feed listings to create slides for.</param>
+		/// <param name="slideOrigin">The SlideOrigin stamped on every created slide.</param>
+		/// <param name="existingSlides">The carousel's persisted slides, read by the caller.</param>
+		/// <returns>The created slides, with their assigned IdSlide values.</returns>
 		/// <remarks>
 		/// Positioning and the two-batch save (shifted rows, then new rows) are InsertSlidesAsync's
 		/// job - the same path the UI takes, so the nightly run cannot place a slide differently from
 		/// a click.
 		/// </remarks>
-		/// <returns>The created slides, with their assigned IdSlide values.</returns>
 		private async Task<List<Slide>> CreateListingSlidesAsync(SlideSyncContext context,
 			IEnumerable<ListingES> listings, string slideOrigin, List<Slide> existingSlides)
 		{
@@ -341,6 +356,11 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// Deletes a set of listing slides for one reason, keeps the counters current and records
 		/// one audit row per slide actually removed.
 		/// </summary>
+		/// <param name="context">The carousel being reconciled, and the run it belongs to.</param>
+		/// <param name="outcome">Collects this carousel's counters, alerts and audit entries for the run.</param>
+		/// <param name="slides">The slides to delete.</param>
+		/// <param name="actionType">The SyncActionTypes value recorded for each removed slide.</param>
+		/// <param name="details">Free-text detail for the audit rows.</param>
 		private async Task RemoveListingSlidesAsync(SlideSyncContext context, UserSyncOutcome outcome,
 			List<Slide> slides, string actionType, string details)
 		{
@@ -364,6 +384,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <summary>
 		/// Bulk-deletes listing slides and returns the ones that are actually gone.
 		/// </summary>
+		/// <param name="context">The carousel being reconciled, and the run it belongs to.</param>
+		/// <param name="slides">The slides to delete; only persisted ones (IdSlide above 0) are sent.</param>
 		/// <remarks>
 		/// The procedure reports how many rows it deleted, not which. When the count matches the
 		/// request, every slide went and there is nothing to check. When it does not - a slide
@@ -406,6 +428,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <summary>
 		/// Switches Auto Activate back on for an agent whose listing slides have run out.
 		/// </summary>
+		/// <param name="context">The carousel being reconciled, and the run it belongs to.</param>
+		/// <param name="outcome">Collects this carousel's counters, alerts and audit entries for the run.</param>
 		/// <remarks>
 		/// DisplayOption is a whole-object write, so this reads the current options first and
 		/// changes only the one flag.
@@ -432,10 +456,25 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				$"MediaCarouselSync: Auto Activate re-enabled for IdAppUser {context.IdAppUser}."));
 		}
 
+		/// <summary>
+		/// Whether a slide's origin marks it as the brokerage's rather than the agent's own choice: a
+		/// fallback slide, or one inherited from the default agent at creation. These are the slides
+		/// mutual exclusivity removes once the agent has listings of their own.
+		/// </summary>
+		/// <param name="slideOrigin">The slide's SlideOrigin.</param>
 		private static bool IsBrokerSourced(string slideOrigin)
 			=> string.Equals(slideOrigin, SlideOrigin.BrokerFallback, StringComparison.OrdinalIgnoreCase)
 			   || string.Equals(slideOrigin, SlideOrigin.InheritedFromDefaultAgent, StringComparison.OrdinalIgnoreCase);
 
+		/// <summary>
+		/// Records one audit row for the run, stamped with the carousel's identity.
+		/// </summary>
+		/// <param name="context">The carousel and the run the row belongs to.</param>
+		/// <param name="outcome">The outcome the row is added to.</param>
+		/// <param name="actionType">The SyncActionTypes value for the row.</param>
+		/// <param name="idListing">The listing concerned, if any.</param>
+		/// <param name="idSlide">The slide concerned, if any.</param>
+		/// <param name="details">Free-text detail.</param>
 		private static void AddAuditEntry(SlideSyncContext context, UserSyncOutcome outcome,
 			string actionType, string idListing, int? idSlide, string details)
 			=> outcome.AuditEntries.Add(new SyncAuditEntry

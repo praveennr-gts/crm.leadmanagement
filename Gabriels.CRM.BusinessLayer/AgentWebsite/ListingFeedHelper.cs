@@ -17,6 +17,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <summary>
 		/// The image a listing slide would display, or an empty string when there is none.
 		/// </summary>
+		/// <param name="listing">The feed listing.</param>
 		/// <remarks>
 		/// ! This must stay the single source of truth for a listing's image. If the image rule and
 		/// the ListingES to Slide mapping ever disagree, a listing passes the rule, becomes a slide,
@@ -43,12 +44,14 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// The image rule: a listing slide must never run without an image, so a listing only
 		/// qualifies for auto-activation when it would produce a slide with one.
 		/// </summary>
+		/// <param name="listing">The feed listing.</param>
 		public static bool HasImage(ListingES listing)
 			=> !string.IsNullOrWhiteSpace(GetImageUrl(listing));
 
 		/// <summary>
-		/// Deduplicated, non-empty listing ids for a feed result.
+		/// De-duplicated, non-empty listing ids for a feed result.
 		/// </summary>
+		/// <param name="listings">A feed result; null reads as empty.</param>
 		/// <remarks>
 		/// Used for the daily snapshot, which records the feed exactly as it was returned -
 		/// no image filtering, no activation filtering.
@@ -63,6 +66,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <summary>
 		/// Indexes a feed by IdListing so slide-to-listing lookups stay O(1) during cleanup.
 		/// </summary>
+		/// <param name="listings">A feed result; null reads as empty.</param>
 		public static Dictionary<string, ListingES> ToFeedIndex(IEnumerable<ListingES> listings)
 		{
 			var feedIndex = new Dictionary<string, ListingES>(StringComparer.OrdinalIgnoreCase);

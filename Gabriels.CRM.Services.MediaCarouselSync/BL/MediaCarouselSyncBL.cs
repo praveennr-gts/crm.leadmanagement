@@ -28,9 +28,23 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 		private readonly IEmailNotifier _emailNotifier;
 		private readonly SyncServiceSettings _settings;
 
-		public MediaCarouselSyncBL(IActiveUsersBL activeUsersBL, IMediaCarouselBL mediaCarouselBL,
-			IListingsBL listingsBL, IMediaCarouselSyncDAL mediaCarouselSyncDAL,
-			IFeedSnapshotDAL feedSnapshotDAL, IEmailNotifier emailNotifier, SyncServiceSettings settings)
+		/// <summary>
+		/// Creates the sync service's business layer.
+		/// </summary>
+		/// <param name="activeUsersBL">Supplies the active agents and brokers the run selects from.</param>
+		/// <param name="mediaCarouselBL">Syncs each carousel's listing slides.</param>
+		/// <param name="listingsBL">Reads the feeds the safety guard samples.</param>
+		/// <param name="mediaCarouselSyncDAL">Writes the run log row and the audit entries.</param>
+		/// <param name="feedSnapshotDAL">Purges expired feed snapshots, once per run.</param>
+		/// <param name="emailNotifier">Sends the run-summary and safety-guard e-mails.</param>
+		/// <param name="settings">The service settings: parallelism, retries, the safety-guard sample, snapshot retention, the failure threshold and the listing-slide counts.</param>
+		public MediaCarouselSyncBL(IActiveUsersBL activeUsersBL, 
+			IMediaCarouselBL mediaCarouselBL,
+			IListingsBL listingsBL, 
+			IMediaCarouselSyncDAL mediaCarouselSyncDAL,
+			IFeedSnapshotDAL feedSnapshotDAL, 
+			IEmailNotifier emailNotifier, 
+			SyncServiceSettings settings)
 		{
 			_activeUsersBL = activeUsersBL;
 			_mediaCarouselBL = mediaCarouselBL;
@@ -41,6 +55,13 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 			_settings = settings;
 		}
 
+		/// <summary>
+		/// Runs one sync: opens the run log row, selects the users, checks that the feed is up, syncs
+		/// every selected carousel and purges expired snapshots. The run log row is closed whenever
+		/// it was opened, and a summary is e-mailed when the run failed, partly failed or raised
+		/// alerts; an aborted run sends the safety-guard alert instead.
+		/// </summary>
+		/// <param name="triggerType">"Scheduled" or "Manual" - see <see cref="TriggerTypes"/>.</param>
 		public async Task<SyncRunResult> RunSyncAsync(string triggerType)
 		{
 			var startedAt = DateTime.UtcNow;
@@ -60,12 +81,12 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 				var allUsers = (await _activeUsersBL.GetActiveAgentsAndBrokersAsync()).ToList();
 				var usersToProcess = SelectUsersToProcess(allUsers, result);
 
-				ExceptionLogger.LogInfo(new CRMException(
-					$"MediaCarouselSync: run #{idRun} - {allUsers.Count} rows returned, " +
-					$"{usersToProcess.Count} to process, " +
-					$"{result.UsersSkippedBrokerSource} skipped (brokerage listings), " +
-					$"{result.UsersSkippedDuplicateWebsite} skipped (duplicate brokerage), " +
-					$"{result.UsersSkippedDuplicateRow} skipped (duplicate row)."));
+				ExceptionLogger.LogInfo(new CRMException(string.Join(Environment.NewLine,
+					$"MediaCarouselSync: run #{idRun} - {allUsers.Count} rows returned, ",
+					$"{usersToProcess.Count} to process, ",
+					$"{result.UsersSkippedBrokerSource} skipped (brokerage listings), ",
+					$"{result.UsersSkippedDuplicateWebsite} skipped (duplicate brokerage), ",
+					$"{result.UsersSkippedDuplicateRow} skipped (duplicate row).")));
 
 				if (!usersToProcess.Any())
 				{
@@ -137,6 +158,8 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 		/// <summary>
 		/// Filters the stored procedure rows down to the users this service is responsible for.
 		/// </summary>
+		/// <param name="allUsers">Every row the active agents and brokers query returned.</param>
+		/// <param name="result">Collects the skip counters.</param>
 		/// <remarks>
 		/// Three exclusions:
 		///		* agents configured to show brokerage listings - those carousels are not driven by
@@ -197,6 +220,9 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 		/// <summary>
 		/// Pre-flight check against a feed outage.
 		/// </summary>
+		/// <param name="usersToProcess">The users selected for the run; the sample is taken from their agents.</param>
+		/// <param name="result">Receives the conclusive sample size, and the abort flag when the run is stopped.</param>
+		/// <returns>False when the run must be abandoned.</returns>
 		/// <remarks>
 		/// Samples the first agents that actually hold listing slides - an agent with no slides
 		/// tells us nothing, because there is nothing an empty feed could destroy for them. If
@@ -205,7 +231,6 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 		/// anything. A single non-empty feed is enough to proceed.
 		/// Agents whose feed throws are inconclusive, not empty, so they leave the sample.
 		/// </remarks>
-		/// <returns>False when the run must be abandoned.</returns>
 		private async Task<bool> CheckSafetyGuardAsync(IEnumerable<ActiveAppUser> usersToProcess,
 			SyncRunResult result)
 		{
@@ -222,7 +247,8 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 			var emptyFeeds = 0;
 			var inconclusive = 0;
 
-			using (var gate = new SemaphoreSlim(_settings.MaxDegreeOfParallelism,
+			using (var gate = new SemaphoreSlim(
+				       _settings.MaxDegreeOfParallelism,
 				       _settings.MaxDegreeOfParallelism))
 			{
 				var tasks = sample.Select(async user =>
@@ -230,8 +256,8 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 					await gate.WaitAsync().ConfigureAwait(false);
 					try
 					{
-						var feedListings =
-							await _listingsBL.GetExclusiveListingsFeedAsync(BuildListingsQueryContext(user));
+						var feedListings = await _listingsBL.GetExclusiveListingsFeedAsync(
+							BuildListingsQueryContext(user));
 						if (feedListings == null || !feedListings.Any())
 						{
 							Interlocked.Increment(ref emptyFeeds);
@@ -255,18 +281,24 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 			var conclusive = sample.Count - inconclusive;
 			result.SafetyGuardSampleSize = conclusive;
 
-			if (conclusive > 0 && emptyFeeds == conclusive)
+			if (conclusive <= 0 || emptyFeeds != conclusive)
 			{
-				result.AbortedBySafetyGuard = true;
-				ExceptionLogger.LogException(new CRMException(
-					$"MediaCarouselSync: ABORTED - all {conclusive} sampled agents returned an empty " +
-					"feed while holding active listing slides. No slides were changed."));
-				return false;
+				return true;
 			}
 
-			return true;
+			result.AbortedBySafetyGuard = true;
+			ExceptionLogger.LogException(new CRMException(
+				$"MediaCarouselSync: ABORTED - all {conclusive} sampled agents returned an empty feed while holding active listing slides. No slides were changed."));
+			return false;
+
 		}
 
+		/// <summary>
+		/// Syncs the selected users' carousels, up to MaxDegreeOfParallelism at a time.
+		/// </summary>
+		/// <param name="usersToProcess">The users selected for the run.</param>
+		/// <param name="result">Collects each user's outcome or failure.</param>
+		/// <param name="idRun">The run the audit entries belong to.</param>
 		private async Task ProcessUsersAsync(List<ActiveAppUser> usersToProcess, SyncRunResult result,
 			long idRun)
 		{
@@ -298,6 +330,9 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 		/// <summary>
 		/// One user, with retries. A user that keeps failing is recorded and the run carries on.
 		/// </summary>
+		/// <param name="user">The user whose carousel is synced.</param>
+		/// <param name="result">Receives the outcome, or the failure once every attempt has failed.</param>
+		/// <param name="idRun">The run the audit entries belong to.</param>
 		private async Task ProcessUserWithRetryAsync(ActiveAppUser user, SyncRunResult result, long idRun)
 		{
 			var attempts = _settings.PerUserRetryCount + 1;
@@ -310,8 +345,9 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 					var context = BuildSlideSyncContext(user, idRun);
 					var outcome = await _mediaCarouselBL.SyncListingSlidesAsync(context);
 
-					// Audit is flushed per user, so a run that dies half way still explains what it
-					// already did to the carousels it had reached.
+					// Audit is flushed per user,
+					// so a run that dies half way still explains what
+					// it already did to the carousels it had reached.
 					if (outcome.AuditEntries.Any())
 					{
 						await _mediaCarouselSyncDAL.SaveAuditEntriesAsync(outcome.AuditEntries);
@@ -324,8 +360,7 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 				{
 					lastException = exception;
 					ExceptionLogger.LogInfo(new CRMException(
-						$"MediaCarouselSync: IdAppUser {user.IdAppUser} (IsAgent {user.IsAgent}) " +
-						$"attempt {attempt} of {attempts} failed."));
+						$"MediaCarouselSync: IdAppUser {user.IdAppUser} (IsAgent {user.IsAgent}) attempt {attempt} of {attempts} failed."));
 
 					if (attempt < attempts)
 					{
@@ -335,8 +370,8 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 			}
 
 			ExceptionLogger.LogException(new CRMException(
-				$"MediaCarouselSync: IdAppUser {user.IdAppUser} (IsAgent {user.IsAgent}) failed after " +
-				$"{attempts} attempts.", lastException));
+				$"MediaCarouselSync: IdAppUser {user.IdAppUser} (IsAgent {user.IsAgent}) failed after {attempts} attempts.",
+				lastException));
 
 			result.Failures.Add(new UserSyncFailure
 			{
@@ -347,15 +382,23 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 			});
 		}
 
+		/// <summary>
+		/// Everything the business layer needs to sync one carousel: whose it is and in which studio,
+		/// its settings, the feed query, the configured listing-slide counts and the carousel's
+		/// current slide counts.
+		/// </summary>
+		/// <param name="user">The user whose carousel is synced.</param>
+		/// <param name="idRun">The run the audit entries belong to.</param>
 		private SlideSyncContext BuildSlideSyncContext(ActiveAppUser user, long idRun)
 			=> new SlideSyncContext
 			{
 				IdAppUser = user.IdAppUser,
 				IdWebsite = user.IdWebsite,
 				IsAgent = user.IsAgent,
-				// USER TYPE and STUDIO are separate facts. The sync never touches default-agent
-				// templates, so here they line up: an agent's carousel lives in the agent studio, a
-				// brokerage's in the broker studio.
+				// USER TYPE and STUDIO are separate facts.
+				// The sync never touches default-agent templates, so here they line up:
+				// an agent's carousel lives in the agent studio,
+				// a brokerage's in the broker studio.
 				WebsiteStudio = user.IsAgent ? WebsiteStudio.AgentWebsite : WebsiteStudio.BrokerWebsite,
 				AutoActivateEnabled = user.AutoActivateEnabled,
 				UseMediaInRandomOrder = user.UseMediaInRandomOrder,
@@ -367,6 +410,10 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 				ListingSlidesCount = user.ListingSlidesCount
 			};
 
+		/// <summary>
+		/// The feed query for a user's carousel, built from the user's row.
+		/// </summary>
+		/// <param name="user">The user whose feed is read.</param>
 		private static ListingsQueryContext BuildListingsQueryContext(ActiveAppUser user)
 			=> new ListingsQueryContext
 			{
@@ -383,6 +430,11 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 				ContextAccountHierarchies = user.ContextAccountHierarchies ?? new List<string>()
 			};
 
+		/// <summary>
+		/// The run's final status: Succeeded when no user failed, Failed when the failure rate is
+		/// above the configured threshold, PartialSuccess otherwise.
+		/// </summary>
+		/// <param name="result">The finished run's counters.</param>
 		private string DetermineStatus(SyncRunResult result)
 		{
 			if (result.UsersFailed == 0)
@@ -395,6 +447,15 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 				: RunStatus.PartialSuccess;
 		}
 
+		/// <summary>
+		/// Closes the run log row: final status, user counters, the modified and failed users as
+		/// JSON, the top-level error and the duration. Does nothing when the row was never opened.
+		/// </summary>
+		/// <param name="idRun">The run log row to close; 0 when it was never opened.</param>
+		/// <param name="startedAt">When the run started, in UTC.</param>
+		/// <param name="status">The run's final status.</param>
+		/// <param name="result">The run's counters, outcomes and failures.</param>
+		/// <param name="topLevelError">The unhandled exception that ended the run, as text; null when there was none.</param>
 		private async Task CompleteRunAsync(long idRun, DateTime startedAt, string status,
 			SyncRunResult result, string topLevelError)
 		{
@@ -406,8 +467,7 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 
 			var completedAt = DateTime.UtcNow;
 
-			var modifiedUsers = result.ModifiedOutcomes
-				.Select(outcome => new
+			var modifiedUsers = result.ModifiedOutcomes.Select(outcome => new
 				{
 					idAppUser = outcome.IdAppUser,
 					idWebsite = outcome.IdWebsite,
@@ -422,8 +482,7 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 				})
 				.ToList();
 
-			var failedUsers = result.Failures
-				.Select(failure => new
+			var failedUsers = result.Failures.Select(failure => new
 				{
 					idAppUser = failure.IdAppUser,
 					idWebsite = failure.IdWebsite,
@@ -441,8 +500,9 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 				UsersProcessed = result.UsersProcessed,
 				UsersModified = result.UsersModified,
 				UsersFailed = result.UsersFailed,
-				UsersSkipped = result.UsersSkippedBrokerSource + result.UsersSkippedDuplicateWebsite
-				                                               + result.UsersSkippedDuplicateRow,
+				UsersSkipped = result.UsersSkippedBrokerSource
+				               + result.UsersSkippedDuplicateWebsite
+				               + result.UsersSkippedDuplicateRow,
 				ModifiedUsersJson = modifiedUsers.Any() ? JsonConvert.SerializeObject(modifiedUsers) : null,
 				FailedUsersJson = failedUsers.Any() ? JsonConvert.SerializeObject(failedUsers) : null,
 				ErrorMessage = topLevelError,
@@ -450,15 +510,34 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 			});
 		}
 
+		/// <summary>
+		/// Logs the finished run's status and counters.
+		/// </summary>
+		/// <param name="idRun">The run's id.</param>
+		/// <param name="status">The run's final status.</param>
+		/// <param name="result">The run's counters.</param>
 		private static void LogRunSummary(long idRun, string status, SyncRunResult result)
-			=> ExceptionLogger.LogInfo(new CRMException(
-				$"MediaCarouselSync: run #{idRun} finished - {status}. " +
-				$"Processed {result.UsersProcessed}, modified {result.UsersModified}, " +
-				$"failed {result.UsersFailed}. " +
-				$"Removed {result.SlidesRemoved}, removed-no-image {result.SlidesRemovedNoImage}, " +
-				$"activated {result.SlidesAutoActivated}, fallback {result.FallbacksApplied}, " +
-				$"re-enabled {result.AutoActivateReEnabled}, baseline-only {result.BaselineOnlyUsers}."));
+			=> ExceptionLogger.LogInfo(new CRMException(string.Join(Environment.NewLine,
+				$"MediaCarouselSync: run #{idRun} finished - {status}. ",
+				$"Processed {result.UsersProcessed}, ",
+				$"modified {result.UsersModified}, ",
+				$"failed {result.UsersFailed}. ",
+				$"Removed {result.SlidesRemoved}, ",
+				$"removed-no-image {result.SlidesRemovedNoImage}, ",
+				$"activated {result.SlidesAutoActivated}, ",
+				$"fallback {result.FallbacksApplied}, ",
+				$"re-enabled {result.AutoActivateReEnabled}, ",
+				$"baseline-only {result.BaselineOnlyUsers}.")));
 
+		/// <summary>
+		/// E-mails the run summary: user counts, the actions taken on carousels, the alerts and the
+		/// top-level error, if any.
+		/// </summary>
+		/// <param name="idRun">The run's id.</param>
+		/// <param name="startedAt">When the run started, in UTC.</param>
+		/// <param name="status">The run's final status.</param>
+		/// <param name="result">The run's counters and alerts.</param>
+		/// <param name="topLevelError">The unhandled exception that ended the run, as text; null when there was none.</param>
 		private async Task SendRunSummaryAsync(long idRun, DateTime startedAt, string status,
 			SyncRunResult result, string topLevelError)
 		{
@@ -499,6 +578,11 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 					: $"Top-level error:{Environment.NewLine}{topLevelError}"));
 		}
 
+		/// <summary>
+		/// The alerts section of the summary e-mail: one line per alert type with its user count and
+		/// up to 20 of the users.
+		/// </summary>
+		/// <param name="result">The run whose alerts are listed.</param>
 		private static string BuildAlertsBlock(SyncRunResult result)
 		{
 			var alertsByType = result.GetAlertsByType();
@@ -517,6 +601,12 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 				}));
 		}
 
+		/// <summary>
+		/// E-mails the alert that the safety guard stopped the run. A failed send is logged, not
+		/// thrown.
+		/// </summary>
+		/// <param name="idRun">The run's id.</param>
+		/// <param name="result">The run; supplies the sample size shown in the alert.</param>
 		private async Task SendSafetyGuardAbortAsync(long idRun, SyncRunResult result)
 		{
 			try

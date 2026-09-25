@@ -14,6 +14,11 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
 	public class WebsiteMapperProfile : Profile
 	{
+		/// <summary>
+		/// Registers the website's AutoMapper maps - mostly between the database entities (the *Info
+		/// types) and the business entities - and the map from feed listings (ListingES) to listing
+		/// slides, whose image comes from ListingFeedHelper.GetImageUrl.
+		/// </summary>
 		public WebsiteMapperProfile()
 		{
 			CreateMap<SlideInfo, Slide>().ReverseMap();
