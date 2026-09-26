@@ -46,6 +46,20 @@ ORDER BY c.column_id;
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
+-- Undo 22 - GetSlides without @MarkBrokerWebsiteVisited
+--
+-- ! Roll the CODE back first. The sync's reads pass @MarkBrokerWebsiteVisited;
+--   against the procedure without the parameter every one of those calls fails,
+--   and the sync fails for every brokerage.
+--
+-- The procedure as it stood before 22 is script 06's broker half, verbatim:
+-- re-run the second CREATE OR ALTER in script 06 and its GRANT. Nothing else to
+-- restore - 22 changes no data, and any IsBrokerWebsiteVisited = 1 written in
+-- the meantime was written by the website, as before.
+-- ---------------------------------------------------------------------
+
+
+-- ---------------------------------------------------------------------
 -- Undo 13, 07, 06, 05 - restore procedures from the captured definitions.
 --
 -- ! Restore SaveSlides BEFORE dropping the table type below, and drop the type

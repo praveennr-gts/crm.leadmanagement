@@ -28,6 +28,16 @@ namespace Gabriels.CRM.DataAccessLayerContracts.AgentWebsite
 
 		Task<IEnumerable<SlideInfo>> GetSlidesAsync(int idAppUser, string type);
 
+		/// <summary>
+		/// The same rows as GetSlidesAsync, with no side effects. The broker studio's GetSlides
+		/// procedure marks the brokerage's trial period as visited; this read does not. For callers
+		/// that are not a person opening the website - the nightly sync.
+		/// </summary>
+		/// <param name="idAppUser">The user whose carousel is read.</param>
+		/// <param name="type">The slide type to read; null or empty reads every type.</param>
+		/// <returns>The carousel's slide rows.</returns>
+		Task<IEnumerable<SlideInfo>> GetSlidesReadOnlyAsync(int idAppUser, string type);
+
 		Task<int> DeleteSlideAsync(int idAppUser, int idSlide);
 
 		/// <summary>

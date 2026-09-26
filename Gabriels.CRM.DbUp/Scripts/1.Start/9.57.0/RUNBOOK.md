@@ -1,10 +1,12 @@
 # Media Carousel — database deployment runbook
 
-**CLM-19493** · staging first, then production. Neither environment has had any part of this
-applied.
+**CLM-19493** · staging first, then production. *Updated 25 Sep for script 22.* **Staging has
+the whole set applied** (00–21, the last on 22 Sep) apart from script 16 part B and script 22,
+which goes on before the first sync run; **production has none of it.**
 
-Seventeen files, run in filename order. Everything is idempotent: re-running a script that has
-already been applied reports that and changes nothing. `00`, `98` and `99` are read-only.
+Twenty-six files, run in filename order. Everything is idempotent: re-running a script that has
+already been applied reports that and changes nothing. `00`, `98` and `99` are read-only, and so is
+`16` until its part B is uncommented.
 
 **One deployment window is required, for scripts 04 and 05.** Everything else runs against a live
 system.
@@ -62,6 +64,15 @@ Every script in the set is now complete — there is no hand-editing left anywhe
 | 12 | `CreateSyncRunProcs` | run log procedures | no |
 | 12b | `CreateActiveWebsiteViews` | `AgentWebsite_Active` and `BrokerWebsite_Active` as **views** | no |
 | 13 | `AlterGetActiveAgentsAndBrokers` | creates the sync's driver query | no |
+| 14 | `CreateBulkDeleteSlides` | `SlideIdTVP` + bulk `DeleteSlides` procedures (agent and broker) | no |
+| 15 | `FixSortingSlidesOrderNo` | agent and broker sorting procedures renumber *active* rows only, inactive to 0 | no |
+| 16 | `ApplyOrderNoModel` | **data**: part A counts; part B deletes inactive listing rows and renumbers — *after the code deploy* | no |
+| 17 | `FixGetSlidesTemplateTable` | `AgentWebsite…GetSlides`: typed default-agent branch read a dev-only table | no |
+| 18 | `FixSortingSlidesOrderNo_ByIdWebsite` | the template's sorting procedure, same rule as 15 | no |
+| 19 | `DefaultAgentTemplateDefaults` | three template defaults: `GetDisplayOption`, `SetDisplayOption`, `SaveSlides` | no |
+| 20 | `SetSlideSettingsOrderNo` | a new active slide joins at the end | no |
+| 21 | `SetSlideSettingsUpdateOrderNo` | editing a slide no longer moves it — *contains 20* | no |
+| 22 | `GetSlidesMarkVisitedFlag` | broker `GetSlides`: the sync's reads no longer mark the trial as visited — *before the code* | no |
 | 98 | `RollbackReference` | **not runnable** — reference only, everything commented | – |
 | 99 | `PostDeploymentVerification` | read-only; every check states its expected result | – |
 
@@ -86,8 +97,47 @@ exists; on dev they exist as empty, hand-made tables that nothing populates. 12b
 views, so 13 has something to read and the set of users is recomputed on every run rather than
 frozen at whatever a table held.
 
-**13 last.** It is the query the service depends on and it returns columns only the new code
-consumes, so it should land close to the application deploy rather than days earlier.
+**13 close to the code deploy.** It is the query the service depends on and it returns columns
+only the new code consumes.
+
+**14 with the code deploy.** The bulk `DeleteSlides` procedures are called by the nightly cleanup,
+the listing-source switch and the picker's "deactivate all". Code without the script fails on the
+first bulk removal; the script without the code sits unused. It is additive and re-runnable, so
+deploying it early is harmless.
+
+**15 any time before the code.** It only tightens what the two sorting procedures do: active rows
+1..N, inactive rows 0. The current application is unaffected.
+
+**16 after the code, and in two steps.** Part A only counts; part B — commented out until someone
+has read part A — deletes inactive listing rows on all three slide tables and renumbers the rest.
+Run before the code deploy and the old application's listing seeding would recreate inactive rows
+on the next screen open, undoing it. **This is the one script in the set that changes existing
+data**; see Rollback.
+
+**17–21 before the code, and after the DB team's routing.** Each is a DB-team procedure — routed for
+the default agent on 16 and 21 Sep — taken verbatim with one fix applied. That makes the order
+relative to the DB team's own production scripts the thing that matters, not the order within this
+set:
+
+| Script | Procedure(s) it replaces | Fix |
+|---|---|---|
+| 17 | `usp_CRM_AgentWebsiteMediaCarousel_GetSlides` | typed branch read `…_ByIdWebsite_NewAgentWebsite` |
+| 18 | `usp_CRM_Sorting_SlidesOrderNo_ByIdWebsite` | OrderNo model, as 15 |
+| 19 | `…_GetDisplayOption`, `…_SetDisplayOption`, `…_SaveSlides` | template defaults: `BrokerListings`, `BrokerSelected` |
+| 20 | `…_SetSlideSettings` | new active slide at the end |
+| 21 | `…_SetSlideSettings` | edits keep the slide's position; includes 20 |
+
+**If the DB team's production scripts for these procedures run after 17–21, they silently undo
+them.** Either the DB team folds the fixes into their own scripts (what the DB ticket asks), or
+their routing deploys first and 17–21 run on top. 21 alone is enough where 20 has not run.
+
+**22 before the code — strictly.** It adds `@MarkBrokerWebsiteVisited BIT = 1` to
+`usp_CRM_BrokerWebsiteMediaCarousel_GetSlides`, and the `UPDATE` of
+`BrokerWebsite_TrialPeriod.IsBrokerWebsiteVisited` runs only when it is 1. The default keeps every
+existing caller as it is, so the script on its own changes nothing. The new code's sync reads pass
+0 — against a procedure without the parameter that call fails, and the sync fails for every
+brokerage. Not a DB-team routed procedure, so it has no ordering against their scripts; any time
+after 06.
 
 ---
 
@@ -134,13 +184,19 @@ columns.
 2. Capture the procedure definitions (script 98, top section)
 3. Scripts **01–03** — any time
 4. **Window:** scripts **04–05**
-5. Scripts **06–13**
-6. Script **99**, and confirm the results
-7. Deploy the CRM application
-8. Deploy the sync service, **stopped**
-9. Trigger one run manually, read `MediaCarouselSyncAudit`, then let the schedule take over
+5. Scripts **06–15**
+6. **The DB team's default-agent routing** for production — then scripts **17–21** on top (see
+   *Why this order*)
+7. Script **22** — must be in place before step 9
+8. Script **99**, and confirm the results
+9. Deploy the CRM application **and the front end together** — every carousel action was renamed and
+   no old name survives
+10. Deploy the sync service, **stopped** — it shares the business and data layers that changed, so it
+   must be the build that goes with step 9
+11. Trigger one run manually, read `MediaCarouselSyncAudit`, then let the schedule take over
+12. Script **16 part A**; read the counts; then **part B**
 
-Steps 7–9 belong to the application team, listed so the sequencing is visible.
+Steps 9–11 belong to the application and front-end teams, listed so the sequencing is visible.
 
 **Script 06 must be applied before the application deploy.** The new code round-trips slides
 through `SaveSlides`, and until `GetSlides` returns `Location` that round trip writes the column
@@ -158,9 +214,17 @@ WHERE [Type] IN ('video', 'location') AND ISNULL([Location], '') = '';
 
 See script 98. The short version:
 
-- **Nothing here deletes or rewrites existing data.** Script 02 is the only one that modifies
-  existing rows, and only fills a column that was NULL. Script 12b drops two tables on dev, both
-  empty and unscripted; on staging and production they do not exist.
+- **Only two scripts touch existing rows.** Script 02 fills a column that was NULL. **Script 16
+  part B deletes inactive listing rows and rewrites `OrderNo`** — the deleted rows are rebuilt from
+  the feed on the next screen open, so nothing a user chose is lost, but there is no script to put
+  them back; take a copy of the three slide tables first if production policy requires one. Script
+  12b drops two tables on dev, both empty and unscripted; on staging and production they do not
+  exist.
+- **17–21 roll back to the DB team's versions**, which are the procedures as they stood before each
+  script — captured by the DB team, or in step 2 if this set runs after their routing.
+- **22 rolls back by re-running the broker half of script 06** — that is the procedure as it stood
+  before 22. Only after the code that passes `@MarkBrokerWebsiteVisited` has been rolled back too,
+  or the sync fails for every brokerage.
 - **Stopping the service is a complete mitigation** if the sync misbehaves. The application
   tolerates the schema being ahead of it, so the schema can stay.
 - Full rollback is only needed if one of the *procedure* changes turns out to be the problem, and
@@ -199,10 +263,13 @@ product wants; changing it is one predicate in each view. The verification block
 many carousels the definition leaves out.
 
 **`usp_CRM_BrokerWebsiteMediaCarousel_GetSlides` marks the trial period as visited.** It sets
-`BrokerWebsite_TrialPeriod.IsBrokerWebsiteVisited = 1` as a side effect. The sync calls `GetSlides`
-several times per broker per night, so from the first run every brokerage reads as having visited
-their website. If that flag drives onboarding email or trial expiry, it needs moving to a UI-only
-path. Script 06 leaves it as is — an application decision, not a deployment fix.
+`BrokerWebsite_TrialPeriod.IsBrokerWebsiteVisited = 1` as a side effect. *For the sync this is
+fixed by script 22 with the matching code:* the sync's reads pass `@MarkBrokerWebsiteVisited = 0`,
+so a nightly run no longer marks every brokerage as visited. *Still open:* the website marks a visit
+on every broker-studio read — opening the carousel screen, and each carousel action that reads the
+slides. Whether that is the right place depends on what consumes the flag (onboarding email, trial
+expiry, reporting); `ISBROKERWEBSITEVISITED-CONSUMERS.sql` answers that. Script 06's closing note
+describes the side effect as it stood before 22.
 
 ---
 
@@ -267,4 +334,5 @@ then never clean it up.
 ## Contacts
 
 Questions on intent, or on any check that fails: Jira **CLM-19493**. Scripts 09–12 create objects
-used only by the new service; 01–08 and 13 modify objects the live application uses today.
+used only by the new service; 01–08, 13–15 and 17–22 modify objects the live application uses
+today; 16 modifies data. Scripts 17–22 are on the DB team's ticket for review before production.

@@ -519,11 +519,10 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			List<ListingES> feedListings)
 		{
 			// 1. The slides actually on the carousel. Shown whatever the feed says.
-			var dbListingSlides = await GetDbSlidesAsync(idAppUser, SlideType.listing.ToString(), ws);
+			var dbListingSlides = await GetDbSlidesWithMappingAsync(idAppUser, SlideType.listing.ToString(), ws);
 
 			// all listings slides from DB should be active, but we should double-check
-			var dbActiveListingSlides = Mapper.Map<List<Slide>>(dbListingSlides)
-				.Where(slide => slide.IsActive()).ToList();
+			var dbActiveListingSlides = dbListingSlides.Where(slide => slide.IsActive()).ToList();
 
 			// if there are no listings in the current feed, return just the DB ones
 			if (!feedListings.Any())
@@ -1239,9 +1238,14 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <param name="idAppUser">the logged-in user</param>
 		/// <param name="type">The slide type to read; null reads every type.</param>
 		/// <param name="ws">Which website studio the carousel lives in.</param>
+		/// <param name="readOnly">True for a read that is not a person opening the website - the nightly sync.
+		/// The broker studio then does not mark the brokerage's trial as visited.</param>
 		/// <returns>The stored rows.</returns>
-		private async Task<IEnumerable<SlideInfo>> GetDbSlidesAsync(int idAppUser, string type, WebsiteStudio ws)
-			=> await WebsiteStudioDAL(ws).GetSlidesAsync(idAppUser, type);
+		private async Task<IEnumerable<SlideInfo>> GetDbSlidesAsync(int idAppUser, string type, WebsiteStudio ws,
+			bool readOnly = false)
+			=> readOnly
+				? await WebsiteStudioDAL(ws).GetSlidesReadOnlyAsync(idAppUser, type)
+				: await WebsiteStudioDAL(ws).GetSlidesAsync(idAppUser, type);
 
 		/// <summary>
 		/// A carousel's persisted slides mapped to Slide, optionally of one type.
@@ -1249,9 +1253,12 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <param name="idAppUser">the logged-in user</param>
 		/// <param name="type">The slide type to read; null reads every type.</param>
 		/// <param name="ws">Which website studio the carousel lives in.</param>
+		/// <param name="readOnly">True for a read that is not a person opening the website - the
+		/// nightly sync. The broker studio then does not mark the brokerage's trial as visited.</param>
 		/// <returns>The mapped slides; empty when there are none.</returns>
-		private async Task<IEnumerable<Slide>> GetDbSlidesWithMappingAsync(int idAppUser, string type, WebsiteStudio ws)
-			=> await GetDbSlidesAsync(idAppUser, type, ws) is var slides && slides.Any()
+		private async Task<IEnumerable<Slide>> GetDbSlidesWithMappingAsync(int idAppUser, string type, WebsiteStudio ws,
+			bool readOnly = false)
+			=> await GetDbSlidesAsync(idAppUser, type, ws, readOnly) is var slides && slides.Any()
 				? Mapper.Map<IEnumerable<Slide>>(slides)
 				: Enumerable.Empty<Slide>();
 

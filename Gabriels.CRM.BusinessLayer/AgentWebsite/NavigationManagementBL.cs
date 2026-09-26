@@ -141,6 +141,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <param name="adminApiUrl"></param>
 		/// <param name="appUser"></param>
 		/// <returns></returns>
+		[Obsolete]
 		public async Task<bool> TryGetAndSaveNavigationAsync(string adminApiUrl, ApplicationUser appUser)
 		{
 			try

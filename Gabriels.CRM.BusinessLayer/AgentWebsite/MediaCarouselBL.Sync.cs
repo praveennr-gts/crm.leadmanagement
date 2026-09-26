@@ -1,4 +1,3 @@
-using Gabriels.CRM.BusinessLayer.AgentWebsite.Insertion;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES.Listing;
@@ -18,8 +17,10 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 	/// Lives on <see cref="MediaCarouselBL" /> as a partial so it shares the DAL, the feed
 	/// business layer and the private slide helpers with the rest of the carousel logic, and so
 	/// the UI flow and the agent creation flow can call the same methods.
-	/// ! Everything here assumes a persisted listing slide is ALWAYS active. Imageless listings
+	/// ! Everything here assumes a persisted listing slide is ALWAYS active. Image-less listings
 	/// never become slides - they surface in the picker straight from the feed instead.
+	/// ! Every slide read here passes readOnly: true. The broker studio's ordinary read marks the
+	/// brokerage's trial as visited, which the nightly run must never do (script 22).
 	/// </remarks>
 	public partial class MediaCarouselBL
 	{
@@ -103,7 +104,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		{
 			// 1. Everything this returns is active - inactive listing slides do not exist.
 			var dbListingSlides = (await GetDbSlidesWithMappingAsync(
-				context.IdAppUser, SlideType.listing.ToString(), context.WebsiteStudio)).ToList();
+				context.IdAppUser, SlideType.listing.ToString(), context.WebsiteStudio, readOnly: true)).ToList();
 
 			if (!dbListingSlides.Any())
 			{
@@ -134,10 +135,10 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 			// One delete per reason, not one per slide: each call renumbers OrderNo and writes the
 			// publisher's change-log row once, where the single-slide procedure did both per slide.
-			await RemoveListingSlidesAsync(context, outcome, delisted,
-				SyncActionTypes.SlideRemoved, "Listing no longer present in the feed.");
-			await RemoveListingSlidesAsync(context, outcome, imageless,
-				SyncActionTypes.SlideRemovedNoImage, "Listing no longer has an image.");
+			await RemoveListingSlidesAsync(context, outcome, delisted, SyncActionTypes.SlideRemoved,
+				"Listing no longer present in the feed.");
+			await RemoveListingSlidesAsync(context, outcome, imageless, SyncActionTypes.SlideRemovedNoImage,
+				"Listing no longer has an image.");
 
 			// 4. An agent left with no listing slides gets Auto Activate switched back on so the
 			//    carousel can recover by itself. Brokers are excluded - their flag is a deliberate
@@ -165,9 +166,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// The snapshot check is also what stops the job resurrecting a slide the agent deleted
 		/// manually - the listing is in yesterday's snapshot, so it is not new.
 		/// </remarks>
-		private async Task AutoActivateNewListingSlidesAsync(SlideSyncContext context,
-			List<ListingES> feedListings, IEnumerable<string> previousFeedListingIds,
-			UserSyncOutcome outcome)
+		private async Task AutoActivateNewListingSlidesAsync(SlideSyncContext context, List<ListingES> feedListings,
+			IEnumerable<string> previousFeedListingIds, UserSyncOutcome outcome)
 		{
 			// 1. No baseline means this user has never been seen. Record one and activate nothing,
 			//    otherwise the whole feed would look new and land on the carousel at once.
@@ -182,9 +182,9 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			var knownIdListings = previousFeedListingIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
 
 			// 2. A listing that already has a slide is not new either.
-			var dbSlides = (await GetDbSlidesWithMappingAsync(context.IdAppUser, null, context.WebsiteStudio)).ToList();
-			foreach (var idListing in dbSlides
-				         .Select(slide => slide.IdListing)
+			var dbSlides = (await GetDbSlidesWithMappingAsync(context.IdAppUser, null, context.WebsiteStudio,
+				readOnly: true)).ToList();
+			foreach (var idListing in dbSlides.Select(slide => slide.IdListing)
 				         .Where(idListing => !string.IsNullOrWhiteSpace(idListing)))
 			{
 				knownIdListings.Add(idListing);
@@ -204,14 +204,14 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			}
 
 			// 4. Create them, already active - a persisted listing slide is always active.
-			var createdSlides = await CreateListingSlidesAsync(
-				context, newListings, SlideOrigin.AutoActivated, dbSlides);
+			var createdSlides = await CreateListingSlidesAsync(context, newListings, SlideOrigin.AutoActivated,
+				dbSlides);
 
 			foreach (var slide in createdSlides)
 			{
 				outcome.AutoActivatedSlideIds.Add(slide.IdSlide);
-				AddAuditEntry(context, outcome, SyncActionTypes.SlideAutoActivated,
-					slide.IdListing, slide.IdSlide, "New listing in the feed.");
+				AddAuditEntry(context, outcome, SyncActionTypes.SlideAutoActivated, slide.IdListing, slide.IdSlide,
+					"New listing in the feed.");
 			}
 
 			// 5. Agent listings are now present, so brokerage-sourced slides must go.
@@ -244,22 +244,22 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			{
 				outcome.Alerts.Add(SyncAlertTypes.FallbackProducedNoSlides);
 				ExceptionLogger.LogException(new CRMException(
-					$"MediaCarouselSync: brokerage fallback for IdAppUser {context.IdAppUser} " +
-					$"(IdWebsite {context.IdWebsite}) returned no runnable listings. Carousel left empty."));
+					$"MediaCarouselSync: brokerage fallback for IdAppUser {context.IdAppUser} (IdWebsite {context.IdWebsite}) returned no runnable listings. Carousel left empty."));
 				return false;
 			}
 
 			// 3. Carousel is empty of active slides, but inactive slides of other types may still
 			//    be there, so ordering still has to respect them.
-			var dbSlides = (await GetDbSlidesWithMappingAsync(context.IdAppUser, null, context.WebsiteStudio)).ToList();
-			var createdSlides = await CreateListingSlidesAsync(
-				context, brokerListings, SlideOrigin.BrokerFallback, dbSlides);
+			var dbSlides = (await GetDbSlidesWithMappingAsync(context.IdAppUser, null, context.WebsiteStudio,
+				readOnly: true)).ToList();
+			var createdSlides = await CreateListingSlidesAsync(context, brokerListings, SlideOrigin.BrokerFallback,
+				dbSlides);
 
 			foreach (var slide in createdSlides)
 			{
 				outcome.FallbackSlideIds.Add(slide.IdSlide);
-				AddAuditEntry(context, outcome, SyncActionTypes.FallbackApplied,
-					slide.IdListing, slide.IdSlide, "Carousel had no active slides.");
+				AddAuditEntry(context, outcome, SyncActionTypes.FallbackApplied, slide.IdListing, slide.IdSlide,
+					"Carousel had no active slides.");
 			}
 
 			return createdSlides.Any();
@@ -277,8 +277,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// </remarks>
 		public async Task<bool> EnforceMutualExclusivityAsync(SlideSyncContext context, UserSyncOutcome outcome)
 		{
-			var brokerSlides = (await GetDbSlidesWithMappingAsync(
-					context.IdAppUser, SlideType.listing.ToString(), context.WebsiteStudio))
+			var brokerSlides = (await GetDbSlidesWithMappingAsync(context.IdAppUser, SlideType.listing.ToString(),
+					context.WebsiteStudio, readOnly: true))
 				.Where(slide => IsBrokerSourced(slide.SlideOrigin))
 				.ToList();
 
@@ -291,8 +291,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			foreach (var slide in removed)
 			{
 				outcome.MutualExclusivitySlideIds.Add(slide.IdSlide);
-				AddAuditEntry(context, outcome, SyncActionTypes.MutualExclusivityCleanup,
-					slide.IdListing, slide.IdSlide, "Agent listings present - brokerage slide removed.");
+				AddAuditEntry(context, outcome, SyncActionTypes.MutualExclusivityCleanup, slide.IdListing,
+					slide.IdSlide, "Agent listings present - brokerage slide removed.");
 			}
 
 			return outcome.MutualExclusivitySlideIds.Any();
@@ -316,6 +316,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		{
 			var listingsToCreate = listings.ToList();
 			var newSlides = Mapper.Map<List<Slide>>(listingsToCreate);
+
 			// 1. Listing slides are created active - there is no inactive state for them.
 			foreach (var slide in newSlides)
 			{
@@ -337,13 +338,13 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				.Select(listing => listing.IdListing)
 				.ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-			var refreshedSlides = (await GetDbSlidesWithMappingAsync(
-				context.IdAppUser, null, context.WebsiteStudio)).ToList();
+			var refreshedSlides = (await GetDbSlidesWithMappingAsync(context.IdAppUser, null, context.WebsiteStudio,
+				readOnly: true)).ToList();
 
-			var createdSlides = refreshedSlides
-				.Where(slide => slide.IdSlide > 0
-				                && !string.IsNullOrWhiteSpace(slide.IdListing)
-				                && idListingsCreated.Contains(slide.IdListing))
+			var createdSlides = refreshedSlides.Where(
+					slide => slide.IdSlide > 0
+					         && !string.IsNullOrWhiteSpace(slide.IdListing)
+					         && idListingsCreated.Contains(slide.IdListing))
 				.ToList();
 
 			context.ActiveSlidesCount += createdSlides.Count;
@@ -401,8 +402,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				return new List<Slide>();
 			}
 
-			var deleted = await BulkDeleteSlidesAsync(
-				context.IdAppUser, requested.Select(slide => slide.IdSlide), context.WebsiteStudio);
+			var deleted = await BulkDeleteSlidesAsync(context.IdAppUser, requested.Select(slide => slide.IdSlide),
+				context.WebsiteStudio);
 
 			if (deleted <= 0)
 			{
@@ -412,10 +413,11 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			var removed = requested;
 			if (deleted < requested.Count)
 			{
-				var survivors = (await GetDbSlidesWithMappingAsync(
-						context.IdAppUser, SlideType.listing.ToString(), context.WebsiteStudio))
+				var survivors = (await GetDbSlidesWithMappingAsync(context.IdAppUser, SlideType.listing.ToString(),
+						context.WebsiteStudio, readOnly: true))
 					.Select(slide => slide.IdSlide)
 					.ToHashSet();
+
 				removed = requested.Where(slide => !survivors.Contains(slide.IdSlide)).ToList();
 			}
 
