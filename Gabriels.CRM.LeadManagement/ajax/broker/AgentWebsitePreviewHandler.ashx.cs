@@ -1,6 +1,7 @@
 ﻿using Gabriels.CRM.BusinessLayer.AgentWebsite;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.LeadManagement;
 using System;
 using System.Threading.Tasks;
 using System.Web.SessionState;
