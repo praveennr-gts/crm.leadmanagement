@@ -224,6 +224,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.AgentWebsite
 			dal.Setup(d => d.GetSlidesAsync(It.IsAny<int>(), It.IsAny<string>()))
 				.ReturnsAsync((int idAppUser, string type) => ReadSlides(type));
 
+			// The sync's read: the same rows, without the broker procedure's trial-visit side effect.
+			dal.Setup(d => d.GetSlidesReadOnlyAsync(It.IsAny<int>(), It.IsAny<string>()))
+				.ReturnsAsync((int idAppUser, string type) => ReadSlides(type));
+
 			dal.Setup(d => d.SaveSlidesAsync(It.IsAny<int>(), It.IsAny<IEnumerable<SlideInfo>>()))
 				.ReturnsAsync((int idAppUser, IEnumerable<SlideInfo> slideInfos) => SaveSlides(slideInfos));
 

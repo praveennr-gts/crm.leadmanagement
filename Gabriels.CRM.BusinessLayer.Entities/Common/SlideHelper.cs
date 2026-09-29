@@ -11,6 +11,11 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Common
 	{
 		private static readonly Random Random = new Random();
 
+		/// <summary>
+		/// Process the available listings from the current feed.
+		/// </summary>
+		/// <param name="listingSlides"></param>
+		/// <returns>a list of listings slides from the current feed</returns>
 		public static IEnumerable<Slide> ProcessListingSlidesFromFeed(IEnumerable<Slide> listingSlides)
 		{
 			var slides = listingSlides.ToList();

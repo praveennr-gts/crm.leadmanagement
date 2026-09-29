@@ -1,8 +1,6 @@
-using Gabriels.CRM.BusinessLayer.AgentWebsite.Insertion;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Logging;
 using System;
 using System.Collections.Generic;
@@ -32,15 +30,18 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <summary>
 		/// The brokerage's listings, as listing slides, for the Broker Listings picker.
 		/// </summary>
-		/// <remarks>
-		/// Nothing here is persisted. Slides that already exist on the carousel come back active so
-		/// the picker can show what is already running; everything else comes back inactive. Only
-		/// listing slides are returned - custom, location and neighborhood slides never appear in a
-		/// brokerage listing list, whatever the caller asks for.
-		/// </remarks>
 		/// <param name="idAppUser">The agent (or broker) whose carousel is being edited.</param>
 		/// <param name="ws">Which website studio the carousel lives in.</param>
 		/// <returns>Listing slides built from the brokerage feed.</returns>
+		/// <remarks>
+		/// Nothing here is persisted. Slides that already exist on the carousel come back active so
+		/// the picker can show what is already running - including one whose listing has left the
+		/// brokerage feed, and when the feed comes back empty, since it is live on the website until
+		/// the nightly sync removes it. Everything else comes back inactive. Only listing slides are
+		/// returned - custom, location and neighborhood slides never appear in a brokerage listing
+		/// list, whatever the caller asks for. Built by BuildListingSlidesFromFeedAsync, the same
+		/// builder the studio screens use, so the picker and the screen always agree.
+		/// </remarks>
 		public async Task<IEnumerable<Slide>> GetBrokerListingSlidesAsync(int idAppUser, WebsiteStudio ws)
 		{
 			var brokerListings = (await _listingsBL.GetBrokerListingsFeedAsync()).ToList();
@@ -51,17 +52,26 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <summary>
 		/// Which set of listings the carousel is currently built from.
 		/// </summary>
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
 		/// <returns>"AgentListings" or "BrokerListings"; never null.</returns>
 		public async Task<string> GetListingSourceAsync(int idAppUser, WebsiteStudio ws)
 		{
 			var displayOption = await GetDisplayOptionAsync(idAppUser, ws);
 
-			return NormalizeListingSource(displayOption?.ListingSource);
+			return ListingSource.Normalize(displayOption?.ListingSource);
 		}
 
 		/// <summary>
 		/// Records which set of listings the carousel is built from.
 		/// </summary>
+		/// <param name="idAppUser">The user whose carousel is being changed.</param>
+		/// <param name="listingSource">"AgentListings" or "BrokerListings".</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
+		/// <param name="removeExistingListingSlides">
+		/// Pass false only when the caller has already dealt with the existing slides itself.
+		/// </param>
+		/// <returns>True when the source was stored.</returns>
 		/// <remarks>
 		/// Switching source replaces the slide set rather than adding to it: agent and brokerage
 		/// listings are never mixed, so the listing slides belonging to the old source are removed.
@@ -71,17 +81,14 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// ! The front end is expected to confirm with the agent before calling this when slides
 		/// already exist. This method does not ask; it does what it is told.
 		/// </remarks>
-		/// <param name="idAppUser">The user whose carousel is being changed.</param>
-		/// <param name="listingSource">"AgentListings" or "BrokerListings".</param>
-		/// <param name="ws">Which website studio the carousel lives in.</param>
-		/// <param name="removeExistingListingSlides">
-		/// Pass false only when the caller has already dealt with the existing slides itself.
-		/// </param>
-		/// <returns>True when the source was stored.</returns>
 		public async Task<bool> SetListingSourceAsync(int idAppUser, string listingSource, WebsiteStudio ws,
 			bool removeExistingListingSlides = true)
 		{
-			var requestedSource = NormalizeListingSource(listingSource, throwOnUnknown: true);
+			if (!ListingSource.TryParse(listingSource, out var requestedSource))
+			{
+				throw new CRMException(
+					$"'{listingSource}' is not a valid listing source. Expected '{ListingSource.AgentListings}' or '{ListingSource.BrokerListings}'.");
+			}
 
 			var displayOption = await GetDisplayOptionAsync(idAppUser, ws);
 			if (displayOption == null)
@@ -89,8 +96,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				return false;
 			}
 
-			var currentSource = NormalizeListingSource(displayOption.ListingSource);
-			if (string.Equals(currentSource, requestedSource, StringComparison.OrdinalIgnoreCase))
+			var currentSource = ListingSource.Normalize(displayOption.ListingSource);
+			if (currentSource == requestedSource)
 			{
 				// Already on that source - saying so again should not wipe the carousel.
 				return true;
@@ -117,9 +124,14 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <summary>
 		/// Puts brokerage listings from the picker onto the carousel - one, or all of them.
 		/// </summary>
+		/// <param name="idAppUser">The agent (or broker) whose carousel is being edited.</param>
+		/// <param name="idSlide">The id the picker returned - real or synthetic. Null with no idListing means all.</param>
+		/// <param name="idListing">Preferred for a single slide: the listing id, which is stable either way.</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
+		/// <returns>True when the requested slides are on the carousel and active.</returns>
 		/// <remarks>
 		/// Picker slides are built from the feed and do not exist in the database, so their IdSlide
-		/// is synthesised from the listing id - it is not a key. Activating one therefore means
+		/// is synthesized from the listing id - it is not a key. Activating one therefore means
 		/// CREATING the slide: saved active, origin BrokerSelected, positioned by the user's
 		/// insertion strategy. A slide that already exists is left as it is.
 		///
@@ -138,17 +150,12 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// mix, and switching source deletes slides - too destructive to do as a side effect of a
 		/// click. The front end switches source first; this guards against a stale screen.
 		/// </remarks>
-		/// <param name="idAppUser">The agent (or broker) whose carousel is being edited.</param>
-		/// <param name="idSlide">The id the picker returned - real or synthetic. Null with no idListing means all.</param>
-		/// <param name="idListing">Preferred for a single slide: the listing id, which is stable either way.</param>
-		/// <param name="ws">Which website studio the carousel lives in.</param>
-		/// <returns>True when the requested slides are on the carousel and active.</returns>
 		public async Task<bool> ActivateBrokerListingSlideAsync(int idAppUser, int? idSlide, string idListing,
 			WebsiteStudio ws)
 		{
 			// 1. Only meaningful on a brokerage-sourced carousel.
 			var listingSource = await GetListingSourceAsync(idAppUser, ws);
-			if (!string.Equals(listingSource, ListingSource.BrokerListings, StringComparison.OrdinalIgnoreCase))
+			if (!ListingSource.IsBrokerListings(listingSource))
 			{
 				ExceptionLogger.LogInfo(new CRMException(
 					$"MediaCarousel: IdAppUser {idAppUser} tried to activate brokerage listings while the " +
@@ -177,7 +184,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			var selectedSlide = !string.IsNullOrWhiteSpace(idListing)
 				? pickerSlides.FirstOrDefault(slide =>
 					string.Equals(slide.IdListing, idListing, StringComparison.OrdinalIgnoreCase))
-				: pickerSlides.FirstOrDefault(slide => slide.IdSlide == idSlide.Value);
+				: pickerSlides.FirstOrDefault(slide => idSlide.HasValue && slide.IdSlide == idSlide.Value);
 
 			if (selectedSlide == null)
 			{
@@ -196,16 +203,18 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <summary>
 		/// Takes brokerage listings off the carousel - one, or all of them.
 		/// </summary>
+		/// <param name="idAppUser">The agent (or broker) whose carousel is being edited.</param>
+		/// <param name="idSlide">The REAL id, as returned by the picker once the slide is on the carousel. Null means all.</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
 		/// <remarks>
 		/// Listing slides have no inactive state - a persisted one is always active - so removing one
 		/// from the carousel means deleting the row. The listing stays in the picker, built from the
 		/// feed, ready to be chosen again.
-		///
+		/// 
 		/// Bulk: idSlide null means every listing slide on the carousel. Under the BrokerListings
 		/// source those are all brokerage-sourced by definition - agent and brokerage listings never
 		/// mix - so there is nothing to tell apart. Other slide types are never touched.
 		/// </remarks>
-		/// <param name="idSlide">The REAL id, as returned by the picker once the slide is on the carousel. Null means all.</param>
 		public async Task<bool> DeactivateBrokerListingSlideAsync(int idAppUser, int? idSlide, WebsiteStudio ws)
 		{
 			var listingSlides = (await GetDbSlidesWithMappingAsync(idAppUser, SlideType.listing.ToString(), ws))
@@ -243,12 +252,14 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		/// <summary>
 		/// Creates listing slides from picker entries: active, origin BrokerSelected, positioned by the
-		/// user's insertion strategy, saved in one batch.
+		/// user's insertion strategy, through InsertSlidesAsync.
 		/// </summary>
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="slidesToCreate">The picker entries to create; they are stamped active and BrokerSelected here.</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
 		/// <remarks>
-		/// One SaveSlides call for the whole batch. The stored procedure treats a batch as all inserts
-		/// or all updates depending on whether any row carries an id, so every slide here goes in with
-		/// IdSlide 0 - which is also what makes it an insert rather than an update.
+		/// Every slide goes in with IdSlide 0, which makes the INSERT batch an insert; InsertSlidesAsync
+		/// saves any shifted active slides first, in a separate UPDATE batch.
 		/// </remarks>
 		private async Task<bool> CreateBrokerListingSlidesAsync(int idAppUser, List<Slide> slidesToCreate, WebsiteStudio ws)
 		{
@@ -268,10 +279,12 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 			return true;
 		}
-		
+
 		/// <summary>
 		/// Deletes every listing slide on a carousel, leaving other slide types in place.
 		/// </summary>
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
 		/// <returns>How many slides were removed.</returns>
 		private async Task<int> RemoveAllListingSlidesAsync(int idAppUser, WebsiteStudio ws)
 		{
@@ -283,76 +296,6 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return idSlides.Any()
 				? await BulkDeleteSlidesAsync(idAppUser, idSlides, ws)
 				: 0;
-		}
-
-		/// <summary>
-		/// Turns a feed into picker slides, marking the ones already on the carousel as active.
-		/// </summary>
-		/// <remarks>
-		/// Same shape as the existing GetListingSlidesFromFeedAsync, against a caller-supplied feed rather
-		/// than the logged-in user's own. That method could be pointed at this one to remove the
-		/// duplication; left alone for now so this change adds code rather than moving it.
-		/// </remarks>
-		private async Task<IEnumerable<Slide>> BuildListingSlidesFromFeedAsync(int idAppUser, WebsiteStudio ws,
-			List<ListingES> feedListings)
-		{
-			// get and process the ES feed listings
-			if (!feedListings.Any())
-			{
-				return new List<Slide>();
-			}
-
-			var listingSlides = Mapper.Map<List<Slide>>(feedListings);
-			var feedListingSlides = SlideHelper.ProcessListingSlidesFromFeed(listingSlides).ToList();
-
-			// get and map the active listing slides from the DB
-			var dbListingSlideInfos = await GetDbSlidesAsync(idAppUser, SlideType.listing.ToString(), ws);
-			if (!dbListingSlideInfos.Any())
-			{
-				return feedListingSlides;
-			}
-
-			var dbListingSlides = Mapper.Map<IEnumerable<Slide>>(dbListingSlideInfos);
-			var dbActiveListingSlides = dbListingSlides.Where(slide => slide.IsActive()).ToList();
-
-			// Already on the carousel and still in the feed.
-			var activeSlides = dbActiveListingSlides.CommonSlides(feedListingSlides);
-
-			// In the feed but not on the carousel yet.
-			var inactiveSlides = feedListingSlides.UniqueSlides(dbActiveListingSlides);
-
-			return activeSlides.CombineListingSlides(inactiveSlides);
-		}
-
-		/// <summary>
-		/// Anything unrecognised reads as AgentListings.
-		/// </summary>
-		/// <remarks>
-		/// Defaulting the other way would silently point a carousel at the brokerage feed, which is
-		/// visible to site visitors. Defaulting to the agent's own listings shows fewer slides at
-		/// worst. The write path is strict instead - a bad value from the front end is a bug worth
-		/// surfacing rather than absorbing.
-		/// </remarks>
-		private static string NormalizeListingSource(string listingSource, bool throwOnUnknown = false)
-		{
-			if (string.Equals(listingSource, ListingSource.BrokerListings, StringComparison.OrdinalIgnoreCase))
-			{
-				return ListingSource.BrokerListings;
-			}
-
-			if (string.Equals(listingSource, ListingSource.AgentListings, StringComparison.OrdinalIgnoreCase))
-			{
-				return ListingSource.AgentListings;
-			}
-
-			if (throwOnUnknown)
-			{
-				throw new CRMException(
-					$"'{listingSource}' is not a valid listing source. Expected " +
-					$"'{ListingSource.AgentListings}' or '{ListingSource.BrokerListings}'.");
-			}
-
-			return ListingSource.AgentListings;
 		}
 	}
 }

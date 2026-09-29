@@ -1,8 +1,10 @@
+using System;
+
 namespace Gabriels.CRM.BusinessLayer.Entities.AgentWebsite
 {
 	/// <summary>
 	/// Where a slide came from. Persisted on the slide record so fallback cleanup
-	/// and mutual exclusivity are enforceable and auditable.
+	/// and mutual exclusivity are enforceable and audible.
 	///
 	/// Update:
 	/// BrokerSelected - a brokerage listing the AGENT chose from the Broker Listings
@@ -27,7 +29,12 @@ namespace Gabriels.CRM.BusinessLayer.Entities.AgentWebsite
 	}
 
 	/// <summary>
-	/// Configured Media Carousel listing source. Agent and brokerage listings are never mixed.
+	/// Configured Media Carousel listing source.
+	/// Agent and brokerage listings are never mixed.
+	/// 
+	/// Which set of listings a carousel is built from, and the one place that decides what a value
+	/// means. Values arrive from the database and from requests in any case, or empty; compare
+	/// through these methods, never with string.Equals on the constants.
 	/// </summary>
 	/// <remarks>
 	/// The sync service processes users set to <see cref="AgentListings"/> only.
@@ -38,6 +45,51 @@ namespace Gabriels.CRM.BusinessLayer.Entities.AgentWebsite
 		public const string AgentListings = "AgentListings";
 
 		public const string BrokerListings = "BrokerListings";
+
+		/// <summary>
+		/// True when the value means Agent Listings, whatever its case.
+		/// Null, empty and anything unrecognized are not.
+		/// </summary>
+		public static bool IsAgentListings(string listingSource)
+			=> string.Equals(listingSource, AgentListings, StringComparison.OrdinalIgnoreCase);
+
+		/// <summary>
+		/// True when the value means Broker Listings, whatever its case.
+		/// Null, empty and anything unrecognized are not.
+		/// </summary>
+		public static bool IsBrokerListings(string listingSource)
+			=> string.Equals(listingSource, BrokerListings, StringComparison.OrdinalIgnoreCase);
+
+		/// <summary>
+		/// Always one of the two constants:
+		///  * BrokerListings when the value means that,
+		///  * AgentListings for anything else.
+		/// </summary>
+		/// <remarks>
+		/// Unknown reads as AgentListings on purpose. Defaulting the other way would point a
+		/// carousel at the brokerage feed - visible to site visitors - on the strength of a bad
+		/// value; defaulting to the agent's own listings shows fewer slides at worst, and in the
+		/// nightly sync an agent with no listings of their own simply gets nothing activated. Use
+		/// this for values being READ. For a value being WRITTEN use TryParse, so a typo from the
+		/// front end is a refused request instead of a silent AgentListings.
+		/// </remarks>
+		public static string Normalize(string listingSource)
+			=> IsBrokerListings(listingSource) ? BrokerListings : AgentListings;
+
+		/// <summary>
+		/// The constant a value means, for values being written.
+		/// False - with null - when it is neither, so the caller can refuse it.
+		/// </summary>
+		public static bool TryParse(string listingSource, out string parsed)
+		{
+			parsed = IsBrokerListings(listingSource)
+				? BrokerListings
+				: IsAgentListings(listingSource)
+					? AgentListings
+					: null;
+
+			return parsed != null;
+		}
 	}
 
 	/// <summary>

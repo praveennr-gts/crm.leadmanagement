@@ -291,6 +291,9 @@ namespace Gabriels.CRM.BusinessLayer
 
             // StripePayments
             builder.RegisterType<StripePaymentsBL>().As<IStripePaymentsBL>();
-        }
+
+            // Agent Website Preview
+            builder.RegisterType<AgentWebsitePreviewBL>().As<IAgentWebsitePreviewBL>();
+		}
     }
 }

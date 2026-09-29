@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Press = Gabriels.CRM.BusinessLayer.Entities.AgentWebsite.Press;
@@ -9,8 +10,10 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
 	public interface INavigationManagementBL
 	{
+		[Obsolete]
 		Task<bool> AreServiceAreaNodesValidAsync(int idAppUser);
 
+		[Obsolete]
 		Task<IEnumerable<ServiceArea>> GetServiceAreasAsync(int idAppUser);
 
 
@@ -18,6 +21,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
         Task<bool> SaveNavigationAsync(int idAppUser, string currentPages);
 
+		[Obsolete]
 		Task<bool> TryGetAndSaveNavigationAsync(string adminAPIUrl, ApplicationUser appUser);
 
 

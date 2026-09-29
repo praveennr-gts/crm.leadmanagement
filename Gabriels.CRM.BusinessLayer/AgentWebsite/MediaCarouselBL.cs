@@ -5,6 +5,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Entities.AgentWebsite;
@@ -16,6 +17,9 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 {
+	/// <summary>
+	/// Media Carousel business logic.
+	/// </summary>
 	public partial class MediaCarouselBL : BaseBL, IMediaCarouselBL
 	{
 		/// <summary>
@@ -33,9 +37,19 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		private readonly IWebsiteManagementDAL _websiteManagementDAL;
 		private readonly IFeedSnapshotDAL _feedSnapshotDAL;
 
+		/// <summary>
+		/// Creates the Media Carousel business layer over both website studios.
+		/// </summary>
+		/// <param name="agentWebsiteDAL">Data access for the agent website studio - the usp_CRM_AgentWebsiteMediaCarousel_* procedures.</param>
+		/// <param name="brokerWebsiteDAL">Data access for the broker website studio - the usp_CRM_BrokerWebsiteMediaCarousel_* procedures.</param>
+		/// <param name="listingsBL">The ElasticSearch listing feeds that listing slides are built from.</param>
+		/// <param name="adminToolBL">The Admin API client that supplies an agent's neighborhoods from Affinity.</param>
+		/// <param name="websiteManagementDAL">Website data; tells whether an agent website has ever been published.</param>
+		/// <param name="feedSnapshotDAL">The daily feed snapshots that new listings are detected against.</param>
 		public MediaCarouselBL(IAgentWebsiteMediaCarouselDAL agentWebsiteDAL,
 			IBrokerWebsiteMediaCarouselDAL brokerWebsiteDAL,
-			IListingsBL listingsBL, IAdminToolBL adminToolBL, 
+			IListingsBL listingsBL, 
+			IAdminToolBL adminToolBL,
 			IWebsiteManagementDAL websiteManagementDAL,
 			IFeedSnapshotDAL feedSnapshotDAL)
 		{
@@ -47,7 +61,10 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			_feedSnapshotDAL = feedSnapshotDAL;
 		}
 
-		/// <summary>The data access for a studio. The single point where the two are told apart.</summary>
+		/// <summary>
+		/// The data access for a studio. The single point where the two are told apart.
+		/// </summary>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
 		private IWebsiteMediaCarouselDAL WebsiteStudioDAL(WebsiteStudio ws)
 			=> ws == WebsiteStudio.AgentWebsite
 				? (IWebsiteMediaCarouselDAL)_agentWebsiteDAL
@@ -58,6 +75,7 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// brokerage's IdWebsite, so without this an agent in the broker studio would read and write
 		/// the brokerage's own carousel.
 		/// </summary>
+		/// <param name="user">The logged-in user.</param>
 		private static bool IsBrokerUser(ApplicationUser user)
 		{
 			if (user?.IsAgent == false)
@@ -83,8 +101,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <param name="user">the logged-in user</param>
 		/// <param name="type">the parameter sent from the UI; null returns every type</param>
 		/// <param name="adminApiUrl">URL used for retrieving neighborhood slides</param>
-		public async Task<IEnumerable<Slide>> GetAgentWebsiteSlidesAsync(ApplicationUser user, 
-			string type = null, string adminApiUrl = null)
+		public async Task<IEnumerable<Slide>> GetAgentWebsiteSlidesAsync(ApplicationUser user, string type = null,
+			string adminApiUrl = null)
 		{
 			// Listing slides come from the feed: the database holds only the ACTIVE ones, and the
 			// screen shows those merged with every other listing the user could pick.
@@ -93,14 +111,14 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 				return await GetListingSlidesFromFeedAsync(user.IdAppUser, WebsiteStudio.AgentWebsite);
 			}
 
-			var dbSlides = (await GetDbSlidesWithMappingAsync(user.IdAppUser, type, 
+			var dbSlides = (await GetDbSlidesWithMappingAsync(user.IdAppUser, type,
 				WebsiteStudio.AgentWebsite)).ToList();
 
 			// Neighborhood slides are the one type still seeded into the database, from Affinity,
 			// the first time an unpublished agent website is opened.
 			if (await InitializeNeighborhoodSlidesAsync(user, adminApiUrl, type, dbSlides))
 			{
-				dbSlides = (await GetDbSlidesWithMappingAsync(user.IdAppUser, type, 
+				dbSlides = (await GetDbSlidesWithMappingAsync(user.IdAppUser, type,
 					WebsiteStudio.AgentWebsite)).ToList();
 			}
 
@@ -110,72 +128,163 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			}
 
 			var nonListingSlides = dbSlides.Where(slide => slide.Type != SlideType.listing.ToString()).ToList();
-			var listingSlides = (await GetListingSlidesFromFeedAsync(user.IdAppUser, 
+			var listingSlides = (await GetListingSlidesFromFeedAsync(user.IdAppUser,
 				WebsiteStudio.AgentWebsite)).ToList();
 
 			return nonListingSlides.Concat(listingSlides);
 		}
 
+		/// <summary>
+		/// Activates or deactivates slides on the carousel: one slide, or whole groups by type.
+		/// Activating positions a slide by the display option; deactivating takes it off and closes
+		/// the gap. Listing slides have no inactive state - activating creates the row from the feed,
+		/// deactivating deletes it.
+		/// </summary>
+		/// <param name="user">The logged-in user. An agent works on their own carousel; a broker on the brokerage's default-agent template.</param>
+		/// <param name="idSlide">One slide to act on: a persisted IdSlide or, when activating, a feed candidate's synthetic id. Null acts on the groups the flags select.</param>
+		/// <param name="allSlides">True to act on every slide type; the three type flags are then ignored.</param>
+		/// <param name="allListingSlides">True to act on the listing slides; when activating, every feed candidate with an image is created too.</param>
+		/// <param name="allNeighborhoodSlides">True to act on the neighborhood slides.</param>
+		/// <param name="allCustomSlides">True to act on the custom slides.</param>
+		/// <param name="activateSlides">True to activate, false to deactivate.</param>
+		/// <returns>True when the carousel ends in the requested state, including when nothing had to change; false when a feed candidate was not found or a save failed.</returns>
 		public async Task<bool> ActivateAgentWebsiteSlidesAsync(ApplicationUser user, int? idSlide, bool? allSlides,
 			bool allListingSlides, bool allNeighborhoodSlides, bool allCustomSlides, bool activateSlides)
 			=> await SetSlidesActivationAsync(user.IdAppUser, idSlide, allSlides, allListingSlides,
 				allNeighborhoodSlides, allCustomSlides, activateSlides, WebsiteStudio.AgentWebsite);
 
+		/// <summary>
+		/// Deletes one slide from the carousel. The stored procedure renumbers the remaining active
+		/// slides.
+		/// </summary>
+		/// <param name="user">The logged-in user. An agent works on their own carousel; a broker on the brokerage's default-agent template.</param>
+		/// <param name="idSlide">The persisted slide to delete.</param>
+		/// <returns>True when a row was deleted.</returns>
 		public async Task<bool> DeleteAgentWebsiteSlideAsync(ApplicationUser user, int idSlide)
 			=> await DeleteSlideAsync(user.IdAppUser, idSlide, WebsiteStudio.AgentWebsite);
 
+		/// <summary>
+		/// Moves an active slide to a new position among the carousel's active slides.
+		/// </summary>
+		/// <param name="user">The logged-in user. An agent works on their own carousel; a broker on the brokerage's default-agent template.</param>
+		/// <param name="idSlide">The persisted, active slide to move.</param>
+		/// <param name="newOrderNo">The OrderNo the slide should have, 1-based - not a zero-based position.</param>
+		/// <returns>True when the slide is at the requested position, including when it already was; false for an inactive or unknown slide, or a position outside 1 to the number of active slides.</returns>
 		public async Task<bool> ReorderAgentWebsiteSlidesAsync(ApplicationUser user, int idSlide, int newOrderNo)
 			=> await ReorderSlidesAsync(user, idSlide, newOrderNo, WebsiteStudio.AgentWebsite);
 
 		// ---- auto-activate and feed check ----
 
+		/// <summary>
+		/// Whether listings that appear in the feed are put on the carousel automatically.
+		/// </summary>
+		/// <param name="user">The logged-in user. An agent works on their own carousel; a broker on the brokerage's default-agent template.</param>
+		/// <returns>True when they are.</returns>
 		public async Task<bool> GetAgentWebsiteAutoActivateNewListingSlidesAsync(ApplicationUser user)
 			=> await GetAutoActivateNewListingSlidesAsync(user.IdAppUser, WebsiteStudio.AgentWebsite);
 
-		public async Task<bool> SetAgentWebsiteAutoActivateNewListingSlidesAsync(ApplicationUser user, bool autoActivate)
+		/// <summary>
+		/// Turns automatic activation of new feed listings on or off.
+		/// </summary>
+		/// <param name="user">The logged-in user. An agent works on their own carousel; a broker on the brokerage's default-agent template.</param>
+		/// <param name="autoActivate">True to put new feed listings on the carousel automatically.</param>
+		/// <returns>True when the setting was saved.</returns>
+		public async Task<bool> SetAgentWebsiteAutoActivateNewListingSlidesAsync(ApplicationUser user,
+			bool autoActivate)
 			=> await SetAutoActivateNewListingSlidesAsync(user.IdAppUser, autoActivate, WebsiteStudio.AgentWebsite);
 
+		/// <summary>
+		/// Puts listings that appeared in the feed since the last check on the carousel, when the
+		/// carousel auto-activates new listings. Same job as the nightly sync, on the same snapshot.
+		/// </summary>
+		/// <param name="user">The logged-in user. An agent works on their own carousel; a broker on the brokerage's default-agent template.</param>
+		/// <returns>True when the check completed, including when there was nothing new; false when it failed.</returns>
 		public async Task<bool> CheckAgentWebsiteNewFeedListingsAsync(ApplicationUser user)
 			=> await CheckNewFeedListingsAsync(user.IdAppUser, WebsiteStudio.AgentWebsite);
 
+		/// <summary>
+		/// Whether the "new listings were added" flag is raised - the notice the UI shows once new
+		/// feed listings have been put on the carousel.
+		/// </summary>
+		/// <param name="user">The logged-in user. An agent works on their own carousel; a broker on the brokerage's default-agent template.</param>
+		/// <returns>True when the flag is raised.</returns>
 		public async Task<bool> GetAgentWebsiteHasNewListingsBeenAddedAsync(ApplicationUser user)
 			=> await GetHasNewListingsBeenAddedAsync(user.IdAppUser, WebsiteStudio.AgentWebsite);
 
+		/// <summary>
+		/// Raises or clears the "new listings were added" flag.
+		/// </summary>
+		/// <param name="user">The logged-in user. An agent works on their own carousel; a broker on the brokerage's default-agent template.</param>
+		/// <param name="status">True to raise the flag, false to clear it.</param>
+		/// <returns>True when the flag was saved.</returns>
 		public async Task<bool> SetAgentWebsiteHasNewListingsBeenAddedAsync(ApplicationUser user, bool status)
 			=> await SetHasNewListingsBeenAddedAsync(user.IdAppUser, status, WebsiteStudio.AgentWebsite);
 
 		// ---- display option ----
 
+		/// <summary>
+		/// The carousel's display options, or the defaults when none are stored.
+		/// </summary>
+		/// <param name="user">The logged-in user. An agent works on their own carousel; a broker on the brokerage's default-agent template.</param>
+		/// <returns>The display options; never null.</returns>
 		public async Task<DisplayOption> GetAgentWebsiteDisplayOptionAsync(ApplicationUser user)
 			=> await GetDisplayOptionAsync(user.IdAppUser, WebsiteStudio.AgentWebsite);
 
+		/// <summary>
+		/// Saves the display-option form. The form does not own the listing source -
+		/// setListingSource does - so the stored source is carried over instead of taken from the
+		/// request. For a broker this is the default-agent template, which is brokerage-sourced by
+		/// definition: it is always saved as BrokerListings, so a row written wrongly by an earlier
+		/// build corrects itself on the next save.
+		/// </summary>
+		/// <param name="user">The logged-in user. An agent works on their own carousel; a broker on the brokerage's default-agent template.</param>
+		/// <param name="displayOption">The options from the form. Its ListingSource is not used - the stored source is kept.</param>
 		public async Task<bool> SetAgentWebsiteDisplayOptionAsync(ApplicationUser user, DisplayOption displayOption)
-			=> await SetDisplayOptionAsync(user.IdAppUser, displayOption, WebsiteStudio.AgentWebsite);
+		{
+			displayOption.ListingSource = user.IsAgent
+				? await GetListingSourceAsync(user.IdAppUser, WebsiteStudio.AgentWebsite)
+				: ListingSource.BrokerListings;
+
+			return await SetDisplayOptionAsync(user.IdAppUser, displayOption, WebsiteStudio.AgentWebsite);
+		}
 
 		// ---- slide settings ----
 
+		/// <summary>
+		/// The saved slide settings of one listing on the carousel.
+		/// </summary>
+		/// <param name="user">The logged-in user. An agent works on their own carousel; a broker on the brokerage's default-agent template.</param>
+		/// <param name="idListing">The listing whose slide settings to read.</param>
+		/// <returns>The listing's slides as stored; empty when it has none.</returns>
 		public async Task<IEnumerable<Slide>> GetAgentWebsiteListingSlideSettingsAsync(ApplicationUser user,
 			string idListing)
 			=> await GetListingSlideSettingsAsync(user.IdAppUser, idListing, WebsiteStudio.AgentWebsite);
 
+		/// <summary>
+		/// Creates or updates one slide from the slide-settings form.
+		/// </summary>
+		/// <param name="user">The logged-in user. An agent works on their own carousel; a broker on the brokerage's default-agent template.</param>
+		/// <param name="slide">The slide to save; IdSlide 0 creates a new one.</param>
+		/// <returns>The IdSlide of the saved slide.</returns>
 		public async Task<int> SetAgentWebsiteSlideSettingsAsync(ApplicationUser user, Slide slide)
 			=> await SetSlideSettingsAsync(user.IdAppUser, slide, WebsiteStudio.AgentWebsite);
 
-		public async Task<bool> SetAgentWebsiteImageSlideSettingsAsync(ApplicationUser user, int? idSlide, string title,
-			string clickThroughLink, string imageUrl, int orderNo)
-			=> await SetImageSlideSettingsAsync(user.IdAppUser, idSlide, title, clickThroughLink, imageUrl, orderNo,
-				WebsiteStudio.AgentWebsite);
-
-		public async Task<bool> SetAgentWebsiteVideoSlideSettingsAsync(ApplicationUser user, int? idSlide, string title,
-			string clickThroughLink, string imageUrl, string videoUrl, int orderNo)
-			=> await SetVideoSlideSettingsAsync(user.IdAppUser, idSlide, title, clickThroughLink, imageUrl, videoUrl,
-				orderNo, WebsiteStudio.AgentWebsite);
-
 		// ---- video ----
 
+		/// <summary>
+		/// The regions that location videos can be chosen from.
+		/// </summary>
+		/// <param name="user">The logged-in user. An agent works on their own carousel; a broker on the brokerage's default-agent template.</param>
+		/// <returns>The regions.</returns>
 		public async Task<IEnumerable<Location>> GetAgentWebsiteVideoLocationsAsync(ApplicationUser user)
 			=> await GetVideoLocationsAsync(user.IdAppUser, WebsiteStudio.AgentWebsite);
 
+		/// <summary>
+		/// The location videos available for one region, as slides to choose from.
+		/// </summary>
+		/// <param name="user">The logged-in user. An agent works on their own carousel; a broker on the brokerage's default-agent template.</param>
+		/// <param name="idRegion">The region to list videos for.</param>
+		/// <returns>The region's videos, as slides.</returns>
 		public async Task<IEnumerable<Slide>> GetAgentWebsiteVideosByLocationAsync(ApplicationUser user, int idRegion)
 			=> await GetVideosByLocationAsync(user.IdAppUser, idRegion, WebsiteStudio.AgentWebsite);
 
@@ -189,83 +298,176 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// The brokerage's own carousel. Listing slides are built from the brokerage feed and merged
 		/// with what is saved; other types come straight from the database.
 		/// </summary>
+		/// <param name="user">The logged-in user. Agents are refused.</param>
+		/// <param name="type">The slide type to return - listing, neighborhood or custom; null returns every type.</param>
 		public async Task<IEnumerable<Slide>> GetBrokerWebsiteSlidesAsync(ApplicationUser user, string type = null)
 			=> IsBrokerUser(user)
 				? await GetBrokerSlidesAsync(user.IdAppUser, type)
 				: Enumerable.Empty<Slide>();
 
+		/// <summary>
+		/// Activates or deactivates slides on the carousel: one slide, or whole groups by type.
+		/// Activating positions a slide by the display option; deactivating takes it off and closes
+		/// the gap. Listing slides have no inactive state - activating creates the row from the feed,
+		/// deactivating deletes it.
+		/// </summary>
+		/// <param name="user">The logged-in user. Agents are refused.</param>
+		/// <param name="idSlide">One slide to act on: a persisted IdSlide or, when activating, a feed candidate's synthetic id. Null acts on the groups the flags select.</param>
+		/// <param name="allSlides">True to act on every slide type; the three type flags are then ignored.</param>
+		/// <param name="allListingSlides">True to act on the listing slides; when activating, every feed candidate with an image is created too.</param>
+		/// <param name="allNeighborhoodSlides">True to act on the neighborhood slides.</param>
+		/// <param name="allCustomSlides">True to act on the custom slides.</param>
+		/// <param name="activateSlides">True to activate, false to deactivate.</param>
+		/// <returns>True when the carousel ends in the requested state, including when nothing had to change; false when a feed candidate was not found or a save failed. Always false for an agent.</returns>
 		public async Task<bool> ActivateBrokerWebsiteSlidesAsync(ApplicationUser user, int? idSlide, bool? allSlides,
 			bool allListingSlides, bool allNeighborhoodSlides, bool allCustomSlides, bool activateSlides)
 			=> IsBrokerUser(user)
 			   && await SetSlidesActivationAsync(user.IdAppUser, idSlide, allSlides, allListingSlides,
 				   allNeighborhoodSlides, allCustomSlides, activateSlides, WebsiteStudio.BrokerWebsite);
 
+		/// <summary>
+		/// Deletes one slide from the carousel. The stored procedure renumbers the remaining active
+		/// slides.
+		/// </summary>
+		/// <param name="user">The logged-in user. Agents are refused.</param>
+		/// <param name="idSlide">The persisted slide to delete.</param>
+		/// <returns>True when a row was deleted. Always false for an agent.</returns>
 		public async Task<bool> DeleteBrokerWebsiteSlideAsync(ApplicationUser user, int idSlide)
 			=> IsBrokerUser(user) && await DeleteSlideAsync(user.IdAppUser, idSlide, WebsiteStudio.BrokerWebsite);
 
+		/// <summary>
+		/// Moves an active slide to a new position among the carousel's active slides.
+		/// </summary>
+		/// <param name="user">The logged-in user. Agents are refused.</param>
+		/// <param name="idSlide">The persisted, active slide to move.</param>
+		/// <param name="newOrderNo">The OrderNo the slide should have, 1-based - not a zero-based position.</param>
+		/// <returns>True when the slide is at the requested position, including when it already was; false for an inactive or unknown slide, or a position outside 1 to the number of active slides. Always false for an agent.</returns>
 		public async Task<bool> ReorderBrokerWebsiteSlidesAsync(ApplicationUser user, int idSlide, int newOrderNo)
 			=> IsBrokerUser(user) && await ReorderSlidesAsync(user, idSlide, newOrderNo, WebsiteStudio.BrokerWebsite);
 
 		// ---- auto-activate and feed check ----
 
+		/// <summary>
+		/// Whether listings that appear in the feed are put on the carousel automatically.
+		/// </summary>
+		/// <param name="user">The logged-in user. Agents are refused.</param>
+		/// <returns>True when they are. Always false for an agent.</returns>
 		public async Task<bool> GetBrokerWebsiteAutoActivateNewListingSlidesAsync(ApplicationUser user)
-			=> IsBrokerUser(user) && await GetAutoActivateNewListingSlidesAsync(user.IdAppUser, WebsiteStudio.BrokerWebsite);
+			=> IsBrokerUser(user)
+			   && await GetAutoActivateNewListingSlidesAsync(user.IdAppUser, WebsiteStudio.BrokerWebsite);
 
-		public async Task<bool> SetBrokerWebsiteAutoActivateNewListingSlidesAsync(ApplicationUser user, bool autoActivate)
-			=> IsBrokerUser(user) && await SetAutoActivateNewListingSlidesAsync(user.IdAppUser, autoActivate, WebsiteStudio.BrokerWebsite);
+		/// <summary>
+		/// Turns automatic activation of new feed listings on or off.
+		/// </summary>
+		/// <param name="user">The logged-in user. Agents are refused.</param>
+		/// <param name="autoActivate">True to put new feed listings on the carousel automatically.</param>
+		/// <returns>True when the setting was saved. Always false for an agent.</returns>
+		public async Task<bool> SetBrokerWebsiteAutoActivateNewListingSlidesAsync(ApplicationUser user,
+			bool autoActivate)
+			=> IsBrokerUser(user) 
+			   && await SetAutoActivateNewListingSlidesAsync(user.IdAppUser, autoActivate, WebsiteStudio.BrokerWebsite);
 
+		/// <summary>
+		/// Puts listings that appeared in the feed since the last check on the carousel, when the
+		/// carousel auto-activates new listings. Same job as the nightly sync, on the same snapshot.
+		/// </summary>
+		/// <param name="user">The logged-in user. Agents are refused.</param>
+		/// <returns>True when the check completed, including when there was nothing new; false when it failed. Always false for an agent.</returns>
 		public async Task<bool> CheckBrokerWebsiteNewFeedListingsAsync(ApplicationUser user)
 			=> IsBrokerUser(user) && await CheckNewFeedListingsAsync(user.IdAppUser, WebsiteStudio.BrokerWebsite);
 
+		/// <summary>
+		/// Whether the "new listings were added" flag is raised - the notice the UI shows once new
+		/// feed listings have been put on the carousel.
+		/// </summary>
+		/// <param name="user">The logged-in user. Agents are refused.</param>
+		/// <returns>True when the flag is raised. Always false for an agent.</returns>
 		public async Task<bool> GetBrokerWebsiteHasNewListingsBeenAddedAsync(ApplicationUser user)
 			=> IsBrokerUser(user) && await GetHasNewListingsBeenAddedAsync(user.IdAppUser, WebsiteStudio.BrokerWebsite);
 
+		/// <summary>
+		/// Raises or clears the "new listings were added" flag.
+		/// </summary>
+		/// <param name="user">The logged-in user. Agents are refused.</param>
+		/// <param name="status">True to raise the flag, false to clear it.</param>
+		/// <returns>True when the flag was saved. Always false for an agent.</returns>
 		public async Task<bool> SetBrokerWebsiteHasNewListingsBeenAddedAsync(ApplicationUser user, bool status)
-			=> IsBrokerUser(user) && await SetHasNewListingsBeenAddedAsync(user.IdAppUser, status, WebsiteStudio.BrokerWebsite);
+			=> IsBrokerUser(user) 
+			   && await SetHasNewListingsBeenAddedAsync(user.IdAppUser, status, WebsiteStudio.BrokerWebsite);
 
 		// ---- display option ----
 
+		/// <summary>
+		/// The carousel's display options, or the defaults when none are stored.
+		/// </summary>
+		/// <param name="user">The logged-in user. Agents are refused.</param>
+		/// <returns>The display options, or the defaults when none are stored; null for an agent.</returns>
 		public async Task<DisplayOption> GetBrokerWebsiteDisplayOptionAsync(ApplicationUser user)
 			=> IsBrokerUser(user)
 				? await GetDisplayOptionAsync(user.IdAppUser, WebsiteStudio.BrokerWebsite)
 				: null;
 
+		/// <summary>
+		/// Saves the brokerage website's display-option form, keeping the stored listing source for
+		/// the same reason as the agent studio.
+		/// </summary>
+		/// <param name="user">The logged-in user. Agents are refused.</param>
+		/// <param name="displayOption">The options from the form. Its ListingSource is not used - the stored source is kept.</param>
 		public async Task<bool> SetBrokerWebsiteDisplayOptionAsync(ApplicationUser user, DisplayOption displayOption)
-			=> IsBrokerUser(user) &&
-			   await SetDisplayOptionAsync(user.IdAppUser, displayOption, WebsiteStudio.BrokerWebsite);
+		{
+			if (!IsBrokerUser(user))
+			{
+				return false;
+			}
+
+			displayOption.ListingSource = await GetListingSourceAsync(user.IdAppUser, WebsiteStudio.BrokerWebsite);
+
+			return await SetDisplayOptionAsync(user.IdAppUser, displayOption, WebsiteStudio.BrokerWebsite);
+		}
 
 		// ---- slide settings ----
 
+		/// <summary>
+		/// The saved slide settings of one listing on the carousel.
+		/// </summary>
+		/// <param name="user">The logged-in user. Agents are refused.</param>
+		/// <param name="idListing">The listing whose slide settings to read.</param>
+		/// <returns>The listing's slides as stored; empty when it has none, and for an agent.</returns>
 		public async Task<IEnumerable<Slide>> GetBrokerWebsiteListingSlideSettingsAsync(ApplicationUser user,
 			string idListing)
 			=> IsBrokerUser(user)
 				? await GetListingSlideSettingsAsync(user.IdAppUser, idListing, WebsiteStudio.BrokerWebsite)
 				: Enumerable.Empty<Slide>();
 
+		/// <summary>
+		/// Creates or updates one slide from the slide-settings form.
+		/// </summary>
+		/// <param name="user">The logged-in user. Agents are refused.</param>
+		/// <param name="slide">The slide to save; IdSlide 0 creates a new one.</param>
+		/// <returns>The IdSlide of the saved slide; 0 for an agent.</returns>
 		public async Task<int> SetBrokerWebsiteSlideSettingsAsync(ApplicationUser user, Slide slide)
 			=> IsBrokerUser(user)
 				? await SetSlideSettingsAsync(user.IdAppUser, slide, WebsiteStudio.BrokerWebsite)
 				: 0;
 
-		public async Task<bool> SetBrokerWebsiteImageSlideSettingsAsync(ApplicationUser user, int? idSlide,
-			string title, string clickThroughLink, string imageUrl, int orderNo)
-			=> IsBrokerUser(user)
-			   && await SetImageSlideSettingsAsync(user.IdAppUser, idSlide, title, clickThroughLink, 
-				   imageUrl, orderNo, WebsiteStudio.BrokerWebsite);
-
-		public async Task<bool> SetBrokerWebsiteVideoSlideSettingsAsync(ApplicationUser user, int? idSlide,
-			string title, string clickThroughLink, string imageUrl, string videoUrl, int orderNo)
-			=> IsBrokerUser(user)
-			   && await SetVideoSlideSettingsAsync(user.IdAppUser, idSlide, title, clickThroughLink, 
-				   imageUrl, videoUrl, orderNo, WebsiteStudio.BrokerWebsite);
-
 		// ---- video ----
 
+		/// <summary>
+		/// The regions that location videos can be chosen from.
+		/// </summary>
+		/// <param name="user">The logged-in user. Agents are refused.</param>
+		/// <returns>The regions; empty for an agent.</returns>
 		public async Task<IEnumerable<Location>> GetBrokerWebsiteVideoLocationsAsync(ApplicationUser user)
 			=> IsBrokerUser(user)
 				? await GetVideoLocationsAsync(user.IdAppUser, WebsiteStudio.BrokerWebsite)
 				: Enumerable.Empty<Location>();
 
+		/// <summary>
+		/// The location videos available for one region, as slides to choose from.
+		/// </summary>
+		/// <param name="user">The logged-in user. Agents are refused.</param>
+		/// <param name="idRegion">The region to list videos for.</param>
+		/// <returns>The region's videos, as slides; empty for an agent.</returns>
 		public async Task<IEnumerable<Slide>> GetBrokerWebsiteVideosByLocationAsync(ApplicationUser user, int idRegion)
 			=> IsBrokerUser(user)
 				? await GetVideosByLocationAsync(user.IdAppUser, idRegion, WebsiteStudio.BrokerWebsite)
@@ -276,37 +478,61 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		// ----------------------------------------------------------------------------------------
 
 		/// <summary>
-		/// New method for getting the listing slides directly from ES Feed for Media Carousel
-		/// Note: Used only on Broker side for now, but needs to be implemented for Agents as well
+		/// A carousel's listing slides: the ones persisted and active, plus every listing from the
+		/// feed that is not on the carousel yet, as an inactive candidate with a synthetic id.
+		/// The carousel's listing source decides which feed.
+		/// Used by both studios' slide lists and by the activation core;
+		/// private since 24 Sep - nothing outside this class calls it.
 		/// </summary>
-		/// <param name="idAppUser"></param>
-		/// <param name="ws"></param>
-		/// <returns></returns>
-		public async Task<IEnumerable<Slide>> GetListingSlidesFromFeedAsync(int idAppUser, WebsiteStudio ws)
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
+		private async Task<IEnumerable<Slide>> GetListingSlidesFromFeedAsync(int idAppUser, WebsiteStudio ws)
 		{
-			// 1. The slides actually on the carousel. Shown whatever the feed says: a persisted
-			//    listing slide is live on the website until the nightly sync removes it.
-			var dbActiveListingSlides = Mapper.Map<List<Slide>>(
-					await GetDbSlidesAsync(idAppUser, SlideType.listing.ToString(), ws))
-				.Where(slide => slide.IsActive())
-				.ToList();
-
-			// 2. The feed the carousel is built from - the listing source decides which.
+			// The feed the carousel is built from - the listing source decides which.
 			var listingSource = await GetListingSourceAsync(idAppUser, ws);
-			var feedListings = string.Equals(listingSource, ListingSource.BrokerListings,
-				StringComparison.OrdinalIgnoreCase)
+			var feedListings = ListingSource.IsBrokerListings(listingSource)
 				? (await _listingsBL.GetBrokerListingsFeedAsync()).ToList()
 				: (await _listingsBL.GetExclusiveListingsFeedAsync()).ToList();
 
+			return await BuildListingSlidesFromFeedAsync(idAppUser, ws, feedListings);
+		}
+
+		/// <summary>
+		/// Turns a feed into a carousel's listing slides: every persisted active slide, plus every
+		/// listing in the feed that is not on the carousel yet, as an inactive candidate with a
+		/// synthetic id.
+		/// The one builder for both lists:
+		///		- the studio screens (through GetListingSlidesFromFeedAsync, feed chosen by the listing source)
+		///		- and the Broker Listings picker (GetBrokerListingSlidesAsync, always the brokerage feed).
+		/// </summary>
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
+		/// <param name="feedListings">The feed to build from, chosen by the caller.</param>
+		/// <remarks>
+		/// A persisted active slide is returned whatever the feed says:including when its listing has left the feed,
+		/// and when the feed comes back empty.
+		/// It is live on the website until the nightly sync removes it, so no list may pretend otherwise;
+		/// and a user can only take a slide off the carousel if they can see it.
+		/// Until 24 Sep the picker dropped both cases.
+		/// </remarks>
+		private async Task<IEnumerable<Slide>> BuildListingSlidesFromFeedAsync(int idAppUser, WebsiteStudio ws,
+			List<ListingES> feedListings)
+		{
+			// 1. The slides actually on the carousel. Shown whatever the feed says.
+			var dbListingSlides = await GetDbSlidesWithMappingAsync(idAppUser, SlideType.listing.ToString(), ws);
+
+			// all listings slides from DB should be active, but we should double-check
+			var dbActiveListingSlides = dbListingSlides.Where(slide => slide.IsActive()).ToList();
+
+			// if there are no listings in the current feed, return just the DB ones
 			if (!feedListings.Any())
 			{
 				return dbActiveListingSlides;
 			}
 
-			// 3. Feed listings not on the carousel yet become candidates: inactive, synthetic id.
+			// 2. Feed listings not on the carousel yet become candidates: inactive, synthetic id.
 			var feedListingSlides = SlideHelper.ProcessListingSlidesFromFeed(
-					Mapper.Map<List<Slide>>(feedListings))
-				.ToList();
+				Mapper.Map<List<Slide>>(feedListings)).ToList();
 			var candidateSlides = feedListingSlides.UniqueSlides(dbActiveListingSlides);
 
 			return dbActiveListingSlides.CombineListingSlides(candidateSlides);
@@ -325,6 +551,14 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// by one); deactivating one zeroes it and closes the gap. Listing slides have no inactive
 		/// state: activating creates the row from the feed, deactivating deletes it.
 		/// </summary>
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="idSlide">One slide to act on: a persisted IdSlide or, when activating, a feed candidate's synthetic id. Null acts on the groups the flags select.</param>
+		/// <param name="allSlides">True to act on every slide type; the three type flags are then ignored.</param>
+		/// <param name="allListingSlides">True to act on the listing slides; when activating, every feed candidate with an image is created too.</param>
+		/// <param name="allNeighborhoodSlides">True to act on the neighborhood slides.</param>
+		/// <param name="allCustomSlides">True to act on the custom slides.</param>
+		/// <param name="activateSlides">True to activate, false to deactivate.</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
 		/// <remarks>
 		/// Replaces the stored-procedure toggle: usp_CRM_*MediaCarousel_SlidesActivation flips Active
 		/// and knows nothing about OrderNo, so every activation ran the carousel out of sequence. All
@@ -399,8 +633,13 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// candidates become new active rows. Both are positioned by the same strategy in one pass, so
 		/// a bulk activation lands as one contiguous block, not one insert per slide.
 		/// </summary>
-		private async Task<bool> ActivateSlidesAsync(int idAppUser, WebsiteStudio ws,
-			List<Slide> persisted, List<Slide> targets, List<Slide> candidates)
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
+		/// <param name="persisted">Every persisted slide on the carousel, read once by the caller.</param>
+		/// <param name="targets">The persisted slides the request addresses; the inactive ones are activated.</param>
+		/// <param name="candidates">Feed listings not on the carousel yet; each becomes a new active row.</param>
+		private async Task<bool> ActivateSlidesAsync(int idAppUser, WebsiteStudio ws, List<Slide> persisted,
+			List<Slide> targets, List<Slide> candidates)
 		{
 			var toActivate = targets.Where(slide => !slide.IsActive()).ToList();
 			if (!toActivate.Any() && !candidates.Any())
@@ -445,8 +684,12 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// Deactivation: listing targets are deleted (a persisted listing slide is always active), other
 		/// targets are zeroed, and the remaining active slides close ranks to a contiguous 1..N.
 		/// </summary>
-		private async Task<bool> DeactivateSlidesAsync(int idAppUser, WebsiteStudio ws,
-			List<Slide> persisted, List<Slide> targets)
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
+		/// <param name="persisted">Every persisted slide on the carousel, read once by the caller.</param>
+		/// <param name="targets">The persisted slides the request addresses: listing slides are deleted, the others zeroed.</param>
+		private async Task<bool> DeactivateSlidesAsync(int idAppUser, WebsiteStudio ws, List<Slide> persisted,
+			List<Slide> targets)
 		{
 			var listingTargets = targets.Where(
 					slide => slide.Type == SlideType.listing.ToString())
@@ -488,12 +731,11 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// database - never the screen list, which for listing slides includes feed candidates that are
 		/// not rows yet. An inactive slide has no position and cannot be reordered.
 		/// </summary>
-		/// <param name="idSlide"></param>
+		/// <param name="user">The logged-in user whose carousel is reordered.</param>
+		/// <param name="idSlide">The persisted, active slide to move.</param>
 		/// <param name="newOrderNo">The OrderNo the slide should have, 1-based - not a zero-based position.</param>
-		/// <param name="user"></param>
-		/// <param name="ws"></param>
-		private async Task<bool> ReorderSlidesAsync(ApplicationUser user, int idSlide, 
-			int newOrderNo, WebsiteStudio ws)
+		/// <param name="ws">Which website studio the carousel lives in.</param>
+		private async Task<bool> ReorderSlidesAsync(ApplicationUser user, int idSlide, int newOrderNo, WebsiteStudio ws)
 		{
 			var activeSlides = (await GetDbSlidesWithMappingAsync(user.IdAppUser, null, ws))
 				.Where(slide => slide.IdSlide > 0 && slide.IsActive())
@@ -534,8 +776,12 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// Every path that creates slides - activation, the picker, the feed check, the nightly sync -
 		/// goes through here, so they cannot disagree about where a slide lands.
 		/// </summary>
-		private async Task<bool> InsertSlidesAsync(int idAppUser, WebsiteStudio ws,
-			List<Slide> existingSlides, List<Slide> newSlides)
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
+		/// <param name="existingSlides">The carousel's persisted slides, read by the caller; the active ones decide the positions.</param>
+		/// <param name="newSlides">The slides to add, with IdSlide 0; they get their OrderNo here.</param>
+		private async Task<bool> InsertSlidesAsync(int idAppUser, WebsiteStudio ws, List<Slide> existingSlides,
+			List<Slide> newSlides)
 		{
 			if (!newSlides.Any())
 			{
@@ -566,6 +812,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// inactive slides 0. Saves only what changed. The delete procedures renumber too; this keeps a
 		/// carousel right even where they have not yet been updated to leave inactive rows at 0.
 		/// </summary>
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
 		private async Task NormalizeOrderNoAsync(int idAppUser, WebsiteStudio ws)
 		{
 			var persisted = (await GetDbSlidesWithMappingAsync(idAppUser, null, ws))
@@ -590,20 +838,22 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// which feed it came from. A default-agent template reads BrokerListings by default, so its
 		/// slides are marked as brokerage picks without anyone passing a flag.
 		/// </summary>
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
 		private async Task<string> ResolveSlideOriginAsync(int idAppUser, WebsiteStudio ws)
 		{
 			var listingSource = await GetListingSourceAsync(idAppUser, ws);
-			return string.Equals(listingSource, ListingSource.AgentListings, StringComparison.OrdinalIgnoreCase)
-				? SlideOrigin.AgentSelected
-				: SlideOrigin.BrokerSelected;
+			return ListingSource.IsBrokerListings(listingSource)
+				? SlideOrigin.BrokerSelected
+				: SlideOrigin.AgentSelected;
 		}
-		
+
 		/// <summary>
 		/// Get the slides for Broker's Media Carousel
 		/// </summary>
 		/// <param name="idAppUser">the logged-in user</param>
 		/// <param name="type">the parameter send from UI</param>
-		/// <returns></returns>
+		/// <returns>The carousel's slides: listing slides from the feed merged with what is saved, other types from the database.</returns>
 		private async Task<IEnumerable<Slide>> GetBrokerSlidesAsync(int idAppUser, string type = null)
 		{
 			// if the user preselected listing slides only
@@ -629,6 +879,13 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return nonListingSlides.Concat(listingSlides);
 		}
 
+		/// <summary>
+		/// Deletes one slide. The stored procedure renumbers the remaining active slides.
+		/// </summary>
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="idSlide">The persisted slide to delete.</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
+		/// <returns>True when a row was deleted.</returns>
 		private async Task<bool> DeleteSlideAsync(int idAppUser, int idSlide, WebsiteStudio ws)
 		{
 			// TODO: CLM-16486
@@ -638,10 +895,12 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		}
 
 		/// <summary>
-		/// Bulk delete through the family's DeleteSlides procedure. Returns the real deleted count.
+		/// Bulk delete through the studio's DeleteSlides procedure. Returns the real deleted count.
 		/// </summary>
-		private async Task<int> BulkDeleteSlidesAsync(int idAppUser,
-			IEnumerable<int> idSlides, WebsiteStudio ws)
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="idSlides">The slides to delete.</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
+		private async Task<int> BulkDeleteSlidesAsync(int idAppUser, IEnumerable<int> idSlides, WebsiteStudio ws)
 			=> await WebsiteStudioDAL(ws).DeleteSlidesAsync(idAppUser, idSlides);
 
 		// ---- auto-activate and feed check ----
@@ -649,16 +908,28 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <summary>
 		/// Whether new feed listings are put on the carousel automatically.
 		/// </summary>
-		private async Task<bool> GetAutoActivateNewListingSlidesAsync(int idAppUser, WebsiteStudio websiteStudio)
-			=> await WebsiteStudioDAL(websiteStudio).GetAutoActivateNewListingSlidesAsync(idAppUser);
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
+		private async Task<bool> GetAutoActivateNewListingSlidesAsync(int idAppUser, WebsiteStudio ws)
+			=> await WebsiteStudioDAL(ws).GetAutoActivateNewListingSlidesAsync(idAppUser);
 
-		private async Task<bool> SetAutoActivateNewListingSlidesAsync(int idAppUser, bool autoActivate, WebsiteStudio websiteStudio)
-			=> await WebsiteStudioDAL(websiteStudio).SetAutoActivateNewListingSlidesAsync(idAppUser, autoActivate) > 0;
+		/// <summary>
+		/// Stores whether new feed listings are put on the carousel automatically.
+		/// </summary>
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="autoActivate">True to put new feed listings on the carousel automatically.</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
+		/// <returns>True when the setting was saved.</returns>
+		private async Task<bool> SetAutoActivateNewListingSlidesAsync(int idAppUser, bool autoActivate,
+			WebsiteStudio ws)
+			=> await WebsiteStudioDAL(ws).SetAutoActivateNewListingSlidesAsync(idAppUser, autoActivate) > 0;
 
 		/// <summary>
 		/// The UI-triggered feed check: listings that appeared in the feed since the last snapshot are
 		/// put on the carousel as active slides, and the feed is written back as today's snapshot.
 		/// </summary>
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
 		/// <remarks>
 		/// This is the same job the nightly sync does, on the same snapshot rows, so the two cooperate:
 		/// whichever runs first handles the new listings and the other finds nothing to do. The
@@ -668,20 +939,20 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// Returns true when the check completed, whether or not anything was created; false only
 		/// when it could not run.
 		/// </remarks>
-		private async Task<bool> CheckNewFeedListingsAsync(int idAppUser, WebsiteStudio websiteStudio)
+		private async Task<bool> CheckNewFeedListingsAsync(int idAppUser, WebsiteStudio ws)
 		{
 			// 1. Nothing to do unless the carousel wants new listings automatically.
-			if (!await GetAutoActivateNewListingSlidesAsync(idAppUser, websiteStudio))
+			if (!await GetAutoActivateNewListingSlidesAsync(idAppUser, ws))
 			{
 				return true;
 			}
 
-			var isAgentSnapshot = websiteStudio == WebsiteStudio.AgentWebsite;
+			var isAgentSnapshot = ws == WebsiteStudio.AgentWebsite;
 
 			// 1b. A brokerage-sourced carousel is curated by hand from the picker; new listings are
 			//     not pushed onto it - the same rule the nightly sync follows.
-			var listingSource = await GetListingSourceAsync(idAppUser, websiteStudio);
-			if (string.Equals(listingSource, ListingSource.BrokerListings, StringComparison.OrdinalIgnoreCase))
+			var listingSource = await GetListingSourceAsync(idAppUser, ws);
+			if (ListingSource.IsBrokerListings(listingSource))
 			{
 				return true;
 			}
@@ -716,8 +987,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 					slide.SlideOrigin = SlideOrigin.AutoActivated;
 				}
 
-				var existingSlides = (await GetDbSlidesWithMappingAsync(idAppUser, null, websiteStudio)).ToList();
-				if (!await InsertSlidesAsync(idAppUser, websiteStudio, existingSlides, newSlides))
+				var existingSlides = (await GetDbSlidesWithMappingAsync(idAppUser, null, ws)).ToList();
+				if (!await InsertSlidesAsync(idAppUser, ws, existingSlides, newSlides))
 				{
 					return false;
 				}
@@ -729,14 +1000,33 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return true;
 		}
 
-		private async Task<bool> GetHasNewListingsBeenAddedAsync(int idAppUser, WebsiteStudio websiteStudio)
-			=> await WebsiteStudioDAL(websiteStudio).GetHasNewListingsBeenAddedAsync(idAppUser);
+		/// <summary>
+		/// Whether the "new listings were added" flag is raised.
+		/// </summary>
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
+		/// <returns>True when the flag is raised.</returns>
+		private async Task<bool> GetHasNewListingsBeenAddedAsync(int idAppUser, WebsiteStudio ws)
+			=> await WebsiteStudioDAL(ws).GetHasNewListingsBeenAddedAsync(idAppUser);
 
-		private async Task<bool> SetHasNewListingsBeenAddedAsync(int idAppUser, bool status, WebsiteStudio websiteStudio)
-			=> await WebsiteStudioDAL(websiteStudio).SetHasNewListingsBeenAddedAsync(idAppUser, status) > 0;
+		/// <summary>
+		/// Raises or clears the "new listings were added" flag.
+		/// </summary>
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="status">True to raise the flag, false to clear it.</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
+		/// <returns>True when the flag was saved.</returns>
+		private async Task<bool> SetHasNewListingsBeenAddedAsync(int idAppUser, bool status, WebsiteStudio ws)
+			=> await WebsiteStudioDAL(ws).SetHasNewListingsBeenAddedAsync(idAppUser, status) > 0;
 
 		// ---- display option ----
 
+		/// <summary>
+		/// A carousel's display options, with the defaults when none are stored.
+		/// </summary>
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
+		/// <returns>The stored options, or a new DisplayOption with the defaults; never null.</returns>
 		private async Task<DisplayOption> GetDisplayOptionAsync(int idAppUser, WebsiteStudio ws)
 		{
 			var result = await WebsiteStudioDAL(ws).GetDisplayOptionAsync(idAppUser);
@@ -799,8 +1089,14 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return currentDisplayOption;
 		}
 
-		private async Task<bool> SetDisplayOptionAsync(int idAppUser, 
-			DisplayOption displayOption, WebsiteStudio ws)
+		/// <summary>
+		/// Saves a carousel's display options exactly as given, listing source included.
+		/// </summary>
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="displayOption">The options to save, as a whole object.</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
+		/// <returns>True when the options were saved.</returns>
+		private async Task<bool> SetDisplayOptionAsync(int idAppUser, DisplayOption displayOption, WebsiteStudio ws)
 		{
 			var displayOptionInfo = Mapper.Map<DisplayOptionInfo>(displayOption);
 			return await WebsiteStudioDAL(ws).SetDisplayOptionAsync(idAppUser, displayOptionInfo) > 0;
@@ -808,39 +1104,55 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		// ---- slide settings ----
 
-		private async Task<IEnumerable<Slide>> GetListingSlideSettingsAsync(int idAppUser,
-			string idListing, WebsiteStudio ws)
+		/// <summary>
+		/// The saved slide settings of one listing on the carousel.
+		/// </summary>
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="idListing">The listing whose slide settings to read.</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
+		/// <returns>The listing's slides as stored; empty when it has none.</returns>
+		private async Task<IEnumerable<Slide>> GetListingSlideSettingsAsync(int idAppUser, string idListing,
+			WebsiteStudio ws)
 		{
 			var slideInfos = await WebsiteStudioDAL(ws).GetListingSlideSettingsAsync(idAppUser, idListing);
 			return Mapper.Map<List<Slide>>(slideInfos);
 		}
 
+		/// <summary>
+		/// Creates or updates one slide through the slide-settings procedure.
+		/// </summary>
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="slide">The slide to save; IdSlide 0 creates a new one.</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
+		/// <returns>The IdSlide of the saved slide, as the procedure returns it.</returns>
 		private async Task<int> SetSlideSettingsAsync(int idAppUser, Slide slide, WebsiteStudio ws)
 		{
 			var slideInfo = Mapper.Map<SlideInfo>(slide);
 			return (await WebsiteStudioDAL(ws).SetSlideSettingsAsync(idAppUser, slideInfo)).FirstOrDefault();
 		}
 
-		private async Task<bool> SetImageSlideSettingsAsync(int idAppUser, int? idSlide, string title,
-			string clickThroughLink, string imageUrl, int orderNo, WebsiteStudio ws)
-			=> await WebsiteStudioDAL(ws).SetImageSlideSettingsAsync(idAppUser, idSlide, title,
-				clickThroughLink, imageUrl, orderNo) > 0;
-
-		private async Task<bool> SetVideoSlideSettingsAsync(int idAppUser, int? idSlide, string title,
-			string clickThroughLink, string imageUrl, string videoUrl, int orderNo, WebsiteStudio ws)
-			=> await WebsiteStudioDAL(ws).SetVideoSlideSettingsAsync(idAppUser, idSlide, title,
-				clickThroughLink, imageUrl, videoUrl, orderNo) > 0;
-
 		// ---- video ----
 
+		/// <summary>
+		/// The regions that location videos can be chosen from.
+		/// </summary>
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
+		/// <returns>The regions.</returns>
 		private async Task<IEnumerable<Location>> GetVideoLocationsAsync(int idAppUser, WebsiteStudio ws)
 		{
 			var result = await WebsiteStudioDAL(ws).GetVideoLocationsAsync(idAppUser);
 			return Mapper.Map<List<Location>>(result);
 		}
 
-		private async Task<IEnumerable<Slide>> GetVideosByLocationAsync(int idAppUser, 
-			int idRegion, WebsiteStudio ws)
+		/// <summary>
+		/// The location videos available for one region, as slides to choose from.
+		/// </summary>
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="idRegion">The region to list videos for.</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
+		/// <returns>The region's videos, as slides.</returns>
+		private async Task<IEnumerable<Slide>> GetVideosByLocationAsync(int idAppUser, int idRegion, WebsiteStudio ws)
 		{
 			var result = await WebsiteStudioDAL(ws).GetVideosByLocationAsync(idAppUser, idRegion);
 			return Mapper.Map<List<Slide>>(result);
@@ -854,13 +1166,17 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// has never been published, and the user is an agent - a default-agent template has no
 		/// neighborhoods of its own. Listing slides are no longer seeded; they come from the feed.
 		/// </summary>
+		/// <param name="user">The logged-in user; only an agent is ever seeded.</param>
+		/// <param name="adminApiUrl">The Admin API base URL; null skips seeding.</param>
+		/// <param name="type">The slide type the caller asked for; seeding runs only for null or neighborhood.</param>
+		/// <param name="dbSlides">The carousel's persisted slides, read by the caller.</param>
 		/// <returns>True when slides were written and the caller should re-read the carousel.</returns>
-		private async Task<bool> InitializeNeighborhoodSlidesAsync(ApplicationUser user, 
-			string adminApiUrl, string type, List<Slide> dbSlides)
+		private async Task<bool> InitializeNeighborhoodSlidesAsync(ApplicationUser user, string adminApiUrl,
+			string type, List<Slide> dbSlides)
 		{
 			var coversNeighborhoods = type == null || type == SlideType.neighborhood.ToString();
-			if (!coversNeighborhoods 
-			    || adminApiUrl == null 
+			if (!coversNeighborhoods
+			    || adminApiUrl == null
 			    || !user.IsAgent
 			    || dbSlides.ContainsSlideType(SlideType.neighborhood))
 			{
@@ -877,8 +1193,15 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 			return await InitNeighborhoodSlidesAsync(user, adminApiUrl, WebsiteStudio.AgentWebsite);
 		}
 
-		private async Task<bool> InitNeighborhoodSlidesAsync(ApplicationUser user, string adminApiUrl,
-			WebsiteStudio ws)
+		/// <summary>
+		/// Writes the agent's neighborhood slides from Affinity - inactive, with OrderNo 0, so the
+		/// agent decides which go on the carousel.
+		/// </summary>
+		/// <param name="user">The agent whose carousel is seeded; their current context identifies the Affinity account.</param>
+		/// <param name="adminApiUrl">The Admin API base URL.</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
+		/// <returns>True when slides were written; false when Affinity had no neighborhoods.</returns>
+		private async Task<bool> InitNeighborhoodSlidesAsync(ApplicationUser user, string adminApiUrl, WebsiteStudio ws)
 		{
 			var affinitySlides = (await _adminToolBL.GetPremiumAgentWebsiteFromAffinityAsync(
 					adminApiUrl, user.CurrentContext.IdAccountGroup, user.CurrentContext.IdAgent))
@@ -909,19 +1232,55 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 
 		// ---- database access ----
 
-		private async Task<IEnumerable<SlideInfo>> GetDbSlidesAsync(int idAppUser, string type,
-			WebsiteStudio ws)
-			=> await WebsiteStudioDAL(ws).GetSlidesAsync(idAppUser, type);
+		/// <summary>
+		/// A carousel's persisted slides as stored, optionally of one type.
+		/// </summary>
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="type">The slide type to read; null reads every type.</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
+		/// <param name="readOnly">True for a read that is not a person opening the website - the nightly sync.
+		/// The broker studio then does not mark the brokerage's trial as visited.</param>
+		/// <returns>The stored rows.</returns>
+		private async Task<IEnumerable<SlideInfo>> GetDbSlidesAsync(int idAppUser, string type, WebsiteStudio ws,
+			bool readOnly = false)
+			=> readOnly
+				? await WebsiteStudioDAL(ws).GetSlidesReadOnlyAsync(idAppUser, type)
+				: await WebsiteStudioDAL(ws).GetSlidesAsync(idAppUser, type);
 
-		private async Task<IEnumerable<Slide>> GetDbSlidesWithMappingAsync(int idAppUser, string type,
-			WebsiteStudio ws)
-			=> await GetDbSlidesAsync(idAppUser, type, ws) is var slides && slides.Any()
+		/// <summary>
+		/// A carousel's persisted slides mapped to Slide, optionally of one type.
+		/// </summary>
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="type">The slide type to read; null reads every type.</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
+		/// <param name="readOnly">True for a read that is not a person opening the website - the
+		/// nightly sync. The broker studio then does not mark the brokerage's trial as visited.</param>
+		/// <returns>The mapped slides; empty when there are none.</returns>
+		private async Task<IEnumerable<Slide>> GetDbSlidesWithMappingAsync(int idAppUser, string type, WebsiteStudio ws,
+			bool readOnly = false)
+			=> await GetDbSlidesAsync(idAppUser, type, ws, readOnly) is var slides && slides.Any()
 				? Mapper.Map<IEnumerable<Slide>>(slides)
 				: Enumerable.Empty<Slide>();
 
+		/// <summary>
+		/// Saves one slide through the SaveSlides procedure.
+		/// </summary>
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="slide">The slide to save; IdSlide 0 inserts it, otherwise it is updated.</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
+		/// <returns>True when the procedure saved it.</returns>
 		private async Task<bool> SaveSlidesAsync(int idAppUser, Slide slide, WebsiteStudio ws)
 			=> await SaveSlidesAsync(idAppUser, new List<Slide> { slide }, ws);
 
+		/// <summary>
+		/// Saves a batch through the SaveSlides procedure. The procedure treats a batch as all
+		/// inserts or all updates, depending on whether any row carries an IdSlide, so a batch must
+		/// not mix the two.
+		/// </summary>
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="slides">The slides to save: all new (IdSlide 0), or all existing.</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
+		/// <returns>True when the procedure saved rows.</returns>
 		private async Task<bool> SaveSlidesAsync(int idAppUser, IEnumerable<Slide> slides, WebsiteStudio ws)
 		{
 			var slidesInfo = Mapper.Map<List<SlideInfo>>(slides);

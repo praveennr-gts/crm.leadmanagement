@@ -8,7 +8,7 @@
 SET NOCOUNT ON;
 GO
 
-PRINT '=== 1. New objects - expect 3 tables, 2 views, 3 types, 12 procedures ===';
+PRINT '=== 1. New objects - expect 3 tables, 2 views, 4 types, 14 procedures ===';
 
 SELECT 'table' AS Kind, name AS ObjectName FROM sys.tables
 WHERE name IN ('MediaCarouselFeedSnapshots', 'MediaCarouselSyncAudit', 'MediaCarouselSyncRuns')
@@ -17,7 +17,7 @@ SELECT 'view', name FROM sys.views
 WHERE name IN ('BrokerWebsite_Active', 'AgentWebsite_Active')
 UNION ALL
 SELECT 'type', name FROM sys.types
-WHERE name IN ('SlideTVP', 'FeedSnapshotTVP', 'MediaCarouselSyncAuditTVP') AND is_table_type = 1
+WHERE name IN ('SlideTVP', 'FeedSnapshotTVP', 'MediaCarouselSyncAuditTVP', 'SlideIdTVP') AND is_table_type = 1
 UNION ALL
 SELECT 'procedure', name FROM sys.procedures
 WHERE name IN (
@@ -32,7 +32,9 @@ WHERE name IN (
 		'usp_CRM_AgentWebsiteMediaCarousel_SaveSlides',
 		'usp_CRM_BrokerWebsiteMediaCarousel_SaveSlides',
 		'usp_CRM_AgentWebsiteMediaCarousel_GetSlides',
-		'usp_CRM_BrokerWebsiteMediaCarousel_GetSlides')
+		'usp_CRM_BrokerWebsiteMediaCarousel_GetSlides',
+		'usp_CRM_AgentWebsiteMediaCarousel_DeleteSlides',
+		'usp_CRM_BrokerWebsiteMediaCarousel_DeleteSlides')
 ORDER BY Kind, ObjectName;
 GO
 
@@ -185,4 +187,63 @@ UNION ALL
 SELECT 'MediaCarouselSyncAudit', COUNT(*) FROM MediaCarouselSyncAudit
 UNION ALL
 SELECT 'MediaCarouselSyncRuns', COUNT(*) FROM MediaCarouselSyncRuns;
+GO
+
+
+PRINT '';
+PRINT '=== 8. Scripts 15 and 17-22 are in place - expect every row to say 1 ===';
+-- These scripts change procedure bodies, not objects, so section 1 cannot see them. Each check
+-- looks for the one thing its script put there. A 0 means that script has not run on this
+-- environment - or another deployment has since overwritten the procedure (see the runbook,
+-- "17-21 before the code, and after the DB team's routing").
+
+;WITH Checks AS
+(
+	SELECT '15/18 sorting: active rows only, inactive to 0' AS [Check], o.name AS ProcedureName,
+		CASE WHEN m.definition LIKE '%Active = ''Y''%' AND m.definition LIKE '%SET OrderNo = 0%' THEN 1 ELSE 0 END AS Passed
+	FROM sys.sql_modules m INNER JOIN sys.objects o ON o.object_id = m.object_id
+	WHERE o.name IN ('usp_CRM_Sorting_SlidesOrderNo', 'usp_CRM_BrokerWebsiteSorting_SlidesOrderNo', 'usp_CRM_Sorting_SlidesOrderNo_ByIdWebsite')
+
+	UNION ALL
+	SELECT '19 GetDisplayOption: template default is BrokerListings', o.name,
+		CASE WHEN m.definition LIKE '%''BrokerListings'' AS ListingSource%' THEN 1 ELSE 0 END
+	FROM sys.sql_modules m INNER JOIN sys.objects o ON o.object_id = m.object_id
+	WHERE o.name = 'usp_CRM_AgentWebsiteMediaCarousel_GetDisplayOption'
+
+	UNION ALL
+	SELECT '19 SetDisplayOption: template insert defaults to BrokerListings', o.name,
+		CASE WHEN m.definition LIKE '%ISNULL(@ListingSource, ''BrokerListings'')%' THEN 1 ELSE 0 END
+	FROM sys.sql_modules m INNER JOIN sys.objects o ON o.object_id = m.object_id
+	WHERE o.name = 'usp_CRM_AgentWebsiteMediaCarousel_SetDisplayOption'
+
+	UNION ALL
+	SELECT '19 SaveSlides: template insert defaults to BrokerSelected', o.name,
+		CASE WHEN m.definition LIKE '%ISNULL([[]SlideOrigin], ''BrokerSelected'')%' THEN 1 ELSE 0 END
+	FROM sys.sql_modules m INNER JOIN sys.objects o ON o.object_id = m.object_id
+	WHERE o.name = 'usp_CRM_AgentWebsiteMediaCarousel_SaveSlides'
+
+	UNION ALL
+	-- 20 puts MAX(OrderNo) + 1 in both INSERT branches, 21 in both UPDATE branches: four in all.
+	SELECT '20/21 SetSlideSettings: active slides positioned on insert and on edit', o.name,
+		CASE WHEN (LEN(m.definition) - LEN(REPLACE(m.definition, 'ISNULL(MAX(OrderNo), 0) + 1', '')))
+			/ LEN('ISNULL(MAX(OrderNo), 0) + 1') = 4 THEN 1 ELSE 0 END
+	FROM sys.sql_modules m INNER JOIN sys.objects o ON o.object_id = m.object_id
+	WHERE o.name = 'usp_CRM_AgentWebsiteMediaCarousel_SetSlideSettings'
+
+	UNION ALL
+	-- 22: the parameter exists AND guards the trial update. The parameter alone is not enough -
+	-- a procedure that declares it but still updates unconditionally would pass that check.
+	SELECT '22 GetSlides: trial marked visited only when @MarkBrokerWebsiteVisited = 1', o.name,
+		CASE WHEN EXISTS (SELECT 1 FROM sys.parameters p
+					WHERE p.object_id = o.object_id AND p.name = '@MarkBrokerWebsiteVisited')
+			AND m.definition LIKE '%IF @MarkBrokerWebsiteVisited = 1%' THEN 1 ELSE 0 END
+	FROM sys.sql_modules m INNER JOIN sys.objects o ON o.object_id = m.object_id
+	WHERE o.name = 'usp_CRM_BrokerWebsiteMediaCarousel_GetSlides'
+)
+SELECT [Check], ProcedureName, Passed FROM Checks ORDER BY [Check], ProcedureName;
+
+-- 17: nothing may reference the dev-only template table. Expect 0 rows.
+SELECT OBJECT_SCHEMA_NAME(m.object_id) + '.' + o.name AS StillReferencesDevTable
+FROM sys.sql_modules m INNER JOIN sys.objects o ON o.object_id = m.object_id
+WHERE m.definition LIKE '%_ByIdWebsite_NewAgentWebsite%';
 GO

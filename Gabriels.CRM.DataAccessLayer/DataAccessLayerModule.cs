@@ -276,6 +276,9 @@ namespace Gabriels.CRM.DataAccessLayer
 
             // StripePayments
             builder.RegisterType<StripePaymentsDAL>().As<IStripePaymentsDAL>();
-        }
+
+            // Agent Website Preview
+            builder.RegisterType<AgentWebsitePreviewDAL>().As<IAgentWebsitePreviewDAL>();
+		}
     }
 }

@@ -54,6 +54,16 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				Type = !string.IsNullOrWhiteSpace(type) ? type : null
 			});
 
+		/// <summary>
+		/// The same rows as GetSlidesAsync. Here that is GetSlidesAsync itself: the agent studio's
+		/// GetSlides procedure has no side effects. The broker studio's does, and overrides this.
+		/// </summary>
+		/// <param name="idAppUser">The user whose carousel is read.</param>
+		/// <param name="type">The slide type to read; null or empty reads every type.</param>
+		/// <returns>The carousel's slide rows.</returns>
+		public virtual async Task<IEnumerable<SlideInfo>> GetSlidesReadOnlyAsync(int idAppUser, string type)
+			=> await GetSlidesAsync(idAppUser, type);
+
 		public async Task<int> DeleteSlideAsync(int idAppUser, int idSlide)
 			=> await ExecuteAsync(Procedure("DeleteSlide"), new
 			{
@@ -135,31 +145,6 @@ namespace Gabriels.CRM.DataAccessLayer.AgentWebsite
 				slideInfo.Type,
 				slideInfo.OrderNo,
 				slideInfo.Location
-			});
-
-		public async Task<int> SetImageSlideSettingsAsync(int idAppUser, int? idSlide, string title,
-			string clickThroughLink, string imageUrl, int orderNo)
-			=> await ExecuteAsync(Procedure("SetImageSlideSettings"), new
-			{
-				IdAppUser = idAppUser,
-				IdSlide = idSlide,
-				Title = title,
-				ClickThroughLink = clickThroughLink,
-				ImageUrl = imageUrl,
-				OrderNo = orderNo
-			});
-
-		public async Task<int> SetVideoSlideSettingsAsync(int idAppUser, int? idSlide, string title,
-			string clickThroughLink, string imageUrl, string videoUrl, int orderNo)
-			=> await ExecuteAsync(Procedure("SetVideoSlideSettings"), new
-			{
-				IdAppUser = idAppUser,
-				IdSlide = idSlide,
-				Title = title,
-				ClickThroughLink = clickThroughLink,
-				ImageUrl = imageUrl,
-				VideoUrl = videoUrl,
-				OrderNo = orderNo
 			});
 
 		// ---- video ----

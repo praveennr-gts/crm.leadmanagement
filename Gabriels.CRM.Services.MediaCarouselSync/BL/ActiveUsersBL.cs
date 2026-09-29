@@ -2,7 +2,6 @@ using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
 using Gabriels.CRM.Services.MediaCarouselSync.BL.Entities;
 using Gabriels.CRM.Services.MediaCarouselSync.DAL;
 using Gabriels.CRM.Services.MediaCarouselSync.DAL.Entities;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -32,7 +31,7 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 				IsAgent = activeAppUserInfo.IsAgent,
 				AutoActivateEnabled = activeAppUserInfo.AutoActivateEnabled,
 				UseMediaInRandomOrder = activeAppUserInfo.UseMediaInRandomOrder,
-				ListingSource = NormalizeListingSource(activeAppUserInfo.ListingSource),
+				ListingSource = ListingSource.Normalize(activeAppUserInfo.ListingSource),
 				ActiveSlidesCount = activeAppUserInfo.ActiveSlidesCount,
 				ListingSlidesCount = activeAppUserInfo.ListingSlidesCount,
 				ContextAccountHierarchies = ParseContextAccounts(activeAppUserInfo.ContextAccounts),
@@ -47,24 +46,10 @@ namespace Gabriels.CRM.Services.MediaCarouselSync.BL
 				WebsiteAccountHierarchy = activeAppUserInfo.WebsiteAccountHierarchy
 			};
 
-		/// <summary>
-		/// Anything the service does not recognise falls back to AgentListings.
-		/// </summary>
-		/// <remarks>
-		/// Deliberately conservative: an unrecognised value must not cause a carousel to be
-		/// reconciled against the wrong feed. AgentListings is the safe reading because an agent
-		/// with no listings of their own simply gets nothing activated.
-		/// </remarks>
-		private static string NormalizeListingSource(string listingSource)
-			=> string.Equals(listingSource, ListingSource.BrokerListings, StringComparison.OrdinalIgnoreCase)
-				? ListingSource.BrokerListings
-				: ListingSource.AgentListings;
-
 		private static IReadOnlyList<string> ParseContextAccounts(string contextAccounts)
 			=> string.IsNullOrWhiteSpace(contextAccounts)
 				? new List<string>()
-				: contextAccounts
-					.Split(',')
+				: contextAccounts.Split(',')
 					.Select(accountHierarchy => accountHierarchy.Trim())
 					.Where(accountHierarchy => !string.IsNullOrWhiteSpace(accountHierarchy))
 					.ToList();
