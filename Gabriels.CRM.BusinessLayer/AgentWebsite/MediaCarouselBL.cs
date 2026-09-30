@@ -264,8 +264,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// Creates or updates one slide from the slide-settings form.
 		/// </summary>
 		/// <param name="user">The logged-in user. An agent works on their own carousel; a broker on the brokerage's default-agent template.</param>
-		/// <param name="slide">The slide to save; IdSlide 0 creates a new one.</param>
-		/// <returns>The IdSlide of the saved slide.</returns>
+		/// <param name="slide">The slide to save; IdSlide 0 creates a new custom or neighborhood slide. A listing slide must already be on the carousel.</param>
+		/// <returns>The IdSlide of the saved slide; 0 for a listing slide that is not on the carousel.</returns>
 		public async Task<int> SetAgentWebsiteSlideSettingsAsync(ApplicationUser user, Slide slide)
 			=> await SetSlideSettingsAsync(user.IdAppUser, slide, WebsiteStudio.AgentWebsite);
 
@@ -443,8 +443,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// Creates or updates one slide from the slide-settings form.
 		/// </summary>
 		/// <param name="user">The logged-in user. Agents are refused.</param>
-		/// <param name="slide">The slide to save; IdSlide 0 creates a new one.</param>
-		/// <returns>The IdSlide of the saved slide; 0 for an agent.</returns>
+		/// <param name="slide">The slide to save; IdSlide 0 creates a new custom or neighborhood slide. A listing slide must already be on the carousel.</param>
+		/// <returns>The IdSlide of the saved slide; 0 for an agent, and for a listing slide that is not on the carousel.</returns>
 		public async Task<int> SetBrokerWebsiteSlideSettingsAsync(ApplicationUser user, Slide slide)
 			=> IsBrokerUser(user)
 				? await SetSlideSettingsAsync(user.IdAppUser, slide, WebsiteStudio.BrokerWebsite)
@@ -1122,14 +1122,32 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// Creates or updates one slide through the slide-settings procedure.
 		/// </summary>
 		/// <param name="idAppUser">the logged-in user</param>
-		/// <param name="slide">The slide to save; IdSlide 0 creates a new one.</param>
+		/// <param name="slide">The slide to save; IdSlide 0 creates a new custom or neighborhood slide. A listing slide must already be on the carousel.</param>
 		/// <param name="ws">Which website studio the carousel lives in.</param>
-		/// <returns>The IdSlide of the saved slide, as the procedure returns it.</returns>
+		/// <returns>The IdSlide of the saved slide, as the procedure returns it; 0, without a save, for a listing slide that is not on the carousel.</returns>
+		/// <remarks>
+		/// A listing slide is a row only while it is on the carousel - activating creates it,
+		/// deactivating deletes it. The form can edit such a row but cannot create one: the procedure
+		/// would insert an inactive listing row with no position and no origin. Putting a listing on
+		/// the carousel is the activation actions' job.
+		/// </remarks>
 		private async Task<int> SetSlideSettingsAsync(int idAppUser, Slide slide, WebsiteStudio ws)
-		{
-			var slideInfo = Mapper.Map<SlideInfo>(slide);
-			return (await WebsiteStudioDAL(ws).SetSlideSettingsAsync(idAppUser, slideInfo)).FirstOrDefault();
-		}
+			=> slide.IsListing() && !await IsListingSlideOnCarouselAsync(idAppUser, slide.IdSlide, ws)
+				? 0
+				: (await WebsiteStudioDAL(ws)
+					.SetSlideSettingsAsync(idAppUser, Mapper.Map<SlideInfo>(slide)))
+				.FirstOrDefault();
+
+		/// <summary>
+		/// Whether a listing slide is on the carousel: a stored listing row with this IdSlide.
+		/// </summary>
+		/// <param name="idAppUser">the logged-in user</param>
+		/// <param name="idSlide">The IdSlide the form sent. 0 and a feed listing's stand-in id are never rows.</param>
+		/// <param name="ws">Which website studio the carousel lives in.</param>
+		/// <returns>True when the carousel has a listing slide with this IdSlide.</returns>
+		private async Task<bool> IsListingSlideOnCarouselAsync(int idAppUser, int idSlide, WebsiteStudio ws)
+			=> idSlide > 0 && (await GetDbSlidesAsync(idAppUser, SlideType.listing.ToString(), ws))
+				.Any(slideInfo => slideInfo.IdSlide == idSlide);
 
 		// ---- video ----
 

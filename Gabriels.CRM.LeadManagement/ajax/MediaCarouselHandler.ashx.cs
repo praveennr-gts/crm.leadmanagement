@@ -1,6 +1,7 @@
 ﻿using Gabriels.CRM.BusinessLayer.AgentWebsite;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.AgentWebsite;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.Common.Authorization;
 using LeadManagement.ajax;
 using System;
@@ -501,20 +502,25 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							: "Slides' display option was unsuccessful! Please try again or contact support."
 					};
 				}
-					
+
 
 				case GetAgentWebsiteSlideSettings:
 				{
 					var idListing = ActionParameters.GetString("IdListing");
 
-					var response = await MediaCarouselBL.GetAgentWebsiteListingSlideSettingsAsync(user, idListing);
+					var response = (await MediaCarouselBL.GetAgentWebsiteListingSlideSettingsAsync(
+						user, idListing)).ToList();
+
 					return new ProcessActionResult
 					{
-						Status = true,
+						// No saved settings means the listing is not on the carousel:
+						// a listing slide is a row only while it is active.
+						// Nothing to edit until it is activated.
+						Status = response.Any(),
 						Data = response,
 						Message = response.Any()
 							? string.Empty
-							: "Listing slide setting couldn't be retrieved correctly. Please try again or contact support."
+							: "This listing isn't on the carousel yet. Activate it first, then edit its slide."
 					};
 				}
 
@@ -541,7 +547,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Data = new { idSlide },
 						Message = idSlide > 0
 							? string.Empty
-							: "Slide setting couldn't be set correctly. Please try again or contact support."
+							: slide.IsListing()
+								? "This listing slide couldn't be saved. If it isn't on the carousel yet, activate it first."
+								: "Slide setting couldn't be set correctly. Please try again or contact support."
 					};
 				}
 
@@ -802,20 +810,25 @@ namespace Gabriels.CRM.LeadManagement.ajax
 							: "Slides' display option was unsuccessful! Please try again or contact support."
 					};
 				}
-					
+
 
 				case GetBrokerWebsiteSlideSettings:
 				{
 					var idListing = ActionParameters.GetString("IdListing");
 
-					var response = await MediaCarouselBL.GetBrokerWebsiteListingSlideSettingsAsync(user, idListing);
+					var response = (await MediaCarouselBL.GetBrokerWebsiteListingSlideSettingsAsync(
+						user, idListing)).ToList();
+
 					return new ProcessActionResult
 					{
-						Status = true,
+						// No saved settings means the listing is not on the carousel:
+						// a listing slide is a row only while it is active.
+						// Nothing to edit until it is activated.
+						Status = response.Any(),
 						Data = response,
 						Message = response.Any()
 							? string.Empty
-							: "Listing slide setting couldn't be retrieved correctly. Please try again or contact support."
+							: "This listing isn't on the carousel yet. Activate it first, then edit its slide."
 					};
 				}
 
@@ -842,7 +855,9 @@ namespace Gabriels.CRM.LeadManagement.ajax
 						Data = new { idSlide },
 						Message = idSlide > 0
 							? string.Empty
-							: "Slide setting couldn't be set correctly. Please try again or contact support."
+							: slide.IsListing()
+								? "This listing slide couldn't be saved. If it isn't on the carousel yet, activate it first."
+								: "Slide setting couldn't be set correctly. Please try again or contact support."
 					};
 				}
 

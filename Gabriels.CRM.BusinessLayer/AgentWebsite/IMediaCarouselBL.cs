@@ -68,7 +68,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// <param name="user">The logged-in user. An agent works on their own carousel; a broker on the brokerage's default-agent template.</param>
 		/// <param name="idSlide">The persisted, active slide to move.</param>
 		/// <param name="newOrderNo">The OrderNo the slide should have, 1-based - not a zero-based position.</param>
-		/// <returns>True when the slide is at the requested position, including when it already was; false for an inactive or unknown slide, or a position outside 1 to the number of active slides.</returns>
+		/// <returns>True when the slide is at the requested position, including when it already was;
+		/// false for an inactive or unknown slide, or a position outside 1 to the number of active slides.</returns>
 		Task<bool> ReorderAgentWebsiteSlidesAsync(ApplicationUser user, int idSlide, int newOrderNo);
 
 
@@ -167,8 +168,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// Creates or updates one slide from the slide-settings form.
 		/// </summary>
 		/// <param name="user">The logged-in user. An agent works on their own carousel; a broker on the brokerage's default-agent template.</param>
-		/// <param name="slide">The slide to save; IdSlide 0 creates a new one.</param>
-		/// <returns>The IdSlide of the saved slide.</returns>
+		/// <param name="slide">The slide to save; IdSlide 0 creates a new custom or neighborhood slide. A listing slide must already be on the carousel.</param>
+		/// <returns>The IdSlide of the saved slide; 0 for a listing slide that is not on the carousel.</returns>
 		Task<int> SetAgentWebsiteSlideSettingsAsync(ApplicationUser user, Slide slide);
 
 
@@ -320,8 +321,8 @@ namespace Gabriels.CRM.BusinessLayer.AgentWebsite
 		/// Creates or updates one slide from the slide-settings form.
 		/// </summary>
 		/// <param name="user">The logged-in user. Agents are refused.</param>
-		/// <param name="slide">The slide to save; IdSlide 0 creates a new one.</param>
-		/// <returns>The IdSlide of the saved slide; 0 for an agent.</returns>
+		/// <param name="slide">The slide to save; IdSlide 0 creates a new custom or neighborhood slide. A listing slide must already be on the carousel.</param>
+		/// <returns>The IdSlide of the saved slide; 0 for an agent, and for a listing slide that is not on the carousel.</returns>
 		Task<int> SetBrokerWebsiteSlideSettingsAsync(ApplicationUser user, Slide slide);
 
 
