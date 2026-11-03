@@ -993,21 +993,26 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					start = null;
 					endDate = DateTime.Now;
 				}
-				else
+				else if (inactive.Contains(".")) // Hour-based inactivity, e.g. "0.3" means 3 hours
 				{
-                    if (inactive.Contains("."))
-                    {
-                        var inactiveHours = int.Parse(inactive.Split('.')[1]);
-                        start = followUpToday ? (DateTime?)DateTime.Now.AddHours(-(inactiveHours + 1)) : null;
-                        endDate = followUpToday ? DateTime.Now.AddHours(-inactiveHours) : DateTime.Now.AddHours(-(inactiveHours + 1));
+					var inactiveHours = int.Parse(inactive.Split('.')[1]);
+					start = followUpToday ? (DateTime?)DateTime.Now.AddHours(-(inactiveHours + 1)) : null;
+					endDate = followUpToday ? DateTime.Now.AddHours(-inactiveHours) : DateTime.Now.AddHours(-(inactiveHours + 1));
+				}
+				else // Day-based inactivity, e.g. "0", "3", "10", "90"
+				{
+					var inactiveDays = int.Parse(inactive);
+					if(inactiveDays == 0)
+					{
+                        start = followUpToday ? (DateTime?)DateTime.Today : null;
+                        endDate = DateTime.Now;
                     }
-                    else
-                    {
-                        var inactiveDays = int.Parse(inactive);
+					else
+					{
                         start = followUpToday ? (DateTime?)DateTime.Today.AddDays(-(inactiveDays + 1)) : null;
-                        endDate = followUpToday ? DateTime.Today.AddDays(-inactiveDays) : DateTime.Today.AddDays(-(inactiveDays + 1));
+                        endDate = DateTime.Today.AddDays(-inactiveDays);
                     }
-                }				
+				}                				
 
 				Tuple<IEnumerable<ContactESInfo>, int> contactESInfoTuple;
 
