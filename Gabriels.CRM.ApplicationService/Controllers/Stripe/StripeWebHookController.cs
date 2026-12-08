@@ -126,9 +126,8 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			catch (StripeException exception)
 			{
 				Logger.Error(
-					$"Stripe WebHook Error :: Event Parsing Error: {EventUtility.ParseEvent(json).Type} :: {Environment.NewLine}" +
+					$"Stripe WebHook Error :: Signature/Parsing Error :: {exception.Message} :: {Environment.NewLine}" +
 					$"Exception :: HttpStatusCode :: {exception.HttpStatusCode} :: {Environment.NewLine}" +
-					$"StripeResponse :: {exception.StripeResponse} :: {Environment.NewLine}" +
 					$"StripeError :: {exception.StripeError} :: ");
 				return Request.CreateResponse(HttpStatusCode.BadRequest, "bad request");
 			}
