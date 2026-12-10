@@ -46,6 +46,12 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				}
 
 				var signature = HttpContext.Current.Request.Headers["Stripe-Signature"];
+				if (string.IsNullOrWhiteSpace(signature))
+				{
+					Logger.Error("Stripe WebHook Error :: Stripe-Signature header is missing");
+					return Request.CreateResponse(HttpStatusCode.BadRequest, "bad request");
+				}
+
 				var stripeEvent = EventUtility.ConstructEvent(json, signature, secret,
 					throwOnApiVersionMismatch: false);
 
