@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums.Stripe;
+using Gabriels.CRM.BusinessLayer.EnvironmentVariables;
 using Gabriels.CRM.BusinessLayer.StripePayments;
 using Gabriels.CRM.Common.Constants;
 using log4net;
@@ -16,16 +17,18 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 {
     public class StripeWebHookController : ApiController
 	{
-		// This is your Stripe CLI web-hook secret for testing your endpoint locally.
-		const string EndpointSecret = "whsec_T7Eeszje3dCcAAhYcmT0kDLqiXubtclZ";
+		private const string StripeWebhookSigningSecretVariableName = "StripeWebhookSigningSecret";
 
 		private static readonly ILog Logger = LogManager.GetLogger("ApplicationServiceExceptionLogger");
 
 		private readonly IStripePaymentsBL StripePaymentsBL;
 
-		public StripeWebHookController(IStripePaymentsBL stripePaymentsBL)
+		private readonly IEnvironmentVariablesBL _environmentVariablesBL;
+
+		public StripeWebHookController(IStripePaymentsBL stripePaymentsBL, IEnvironmentVariablesBL environmentVariablesBL)
 		{
             StripePaymentsBL = stripePaymentsBL;
+			_environmentVariablesBL = environmentVariablesBL;
 		}
 
         [HttpPost]
@@ -35,8 +38,22 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 
 			try
 			{
-				var stripeEvent = EventUtility.ParseEvent(json, false);
-				//var stripeEvent = EventUtility.ConstructEvent(json, Request.Headers["Stripe-Signature"], EndpointSecret);
+				var secret = await _environmentVariablesBL.GetEnvironmentVariableAsync(StripeWebhookSigningSecretVariableName);
+				if (string.IsNullOrWhiteSpace(secret))
+				{
+					Logger.Error("Stripe WebHook Error :: StripeWebhookSigningSecret is not configured");
+					return Request.CreateResponse(HttpStatusCode.BadRequest, "bad request");
+				}
+
+				var signature = HttpContext.Current.Request.Headers["Stripe-Signature"];
+				if (string.IsNullOrWhiteSpace(signature))
+				{
+					Logger.Error("Stripe WebHook Error :: Stripe-Signature header is missing");
+					return Request.CreateResponse(HttpStatusCode.BadRequest, "bad request");
+				}
+
+				var stripeEvent = EventUtility.ConstructEvent(json, signature, secret,
+					throwOnApiVersionMismatch: false);
 
 				// Handle the event
 				switch (stripeEvent.Type)
@@ -115,9 +132,8 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 			catch (StripeException exception)
 			{
 				Logger.Error(
-					$"Stripe WebHook Error :: Event Parsing Error: {EventUtility.ParseEvent(json).Type} :: {Environment.NewLine}" +
+					$"Stripe WebHook Error :: Signature/Parsing Error :: {exception.Message} :: {Environment.NewLine}" +
 					$"Exception :: HttpStatusCode :: {exception.HttpStatusCode} :: {Environment.NewLine}" +
-					$"StripeResponse :: {exception.StripeResponse} :: {Environment.NewLine}" +
 					$"StripeError :: {exception.StripeError} :: ");
 				return Request.CreateResponse(HttpStatusCode.BadRequest, "bad request");
 			}
