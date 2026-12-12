@@ -10,11 +10,14 @@ CREATE
 ALTER PROCEDURE [dbo].[usp_CRM_BrokerWebsite_AgentWebsiteActivation] @IdWebsite INT
 	,@IdAgent VARCHAR(300)
 	,@IsTeam BIT = 0
+	,@Email VARCHAR(500) = NULL
+	,@FirstName VARCHAR(300) = NULL
+	,@LastName VARCHAR(300) = NULL
 AS
 BEGIN
 	DECLARE @IdRole INT
 		,@IdAppuser INT
-		,@Email VARCHAR(200)
+		---,@Email VARCHAR(200)
 		,@Token VARCHAR(500)
 		,@IdAccountgroup INT
 		,@WebsiteUrl VARCHAR(500)
@@ -190,6 +193,200 @@ BEGIN
 				,@Comments = 'Congratulations: Your New Agent Website is Launched'
 				,@IdAppUserContext = @IdAppUserContext
 				,@NotificationData = '{}'
+
+			INSERT INTO AgentWebsite_Launch_Log
+			SELECT @IdAppuser
+				,GETDATE()
+
+			IF NOT EXISTS (
+					SELECT TOP 1 1
+					FROM AgentWebsite_HomePageTemplates
+					WHERE IdAppUser = @IdAppuser
+						AND IsCurrentTemplate = 1
+					)
+				INSERT INTO AgentWebsite_HomePageTemplates (
+					IdCategory
+					,Title
+					,PrimaryColor
+					,SecondaryColor
+					,TertiaryColor
+					,AccentColor
+					,PrimaryFont
+					,SecondaryFont
+					,UserTheme
+					,IsCurrentTemplate
+					,DateCreated
+					,DateUpdated
+					,DateActivated
+					,PreviewImage
+					,Sections
+					,IdWebsite
+					,IsDeleted
+					,IdAppUser
+					)
+				SELECT IdCategory
+					,Title
+					,PrimaryColor
+					,SecondaryColor
+					,TertiaryColor
+					,AccentColor
+					,PrimaryFont
+					,SecondaryFont
+					,UserTheme
+					,IsCurrentTemplate
+					,DateCreated
+					,DateUpdated
+					,DateActivated
+					,PreviewImage
+					,Sections
+					,@IdWebsite
+					,IsDeleted
+					,@IdAppuser
+				FROM AgentWebsite_HomePageTemplates
+				WHERE IdWebsite = @IdWebsite
+					AND IdAppUser = 0
+					AND IsCurrentTemplate = 1
+
+			IF NOT EXISTS (
+					SELECT TOP 1 1
+					FROM AgentWebsite_CustomPage
+					WHERE IdAppUser = @IdAppUser
+					)
+				INSERT INTO AgentWebsite_CustomPage (
+					IdAppUser
+					,Title
+					,TEXT
+					,Enabled
+					,LastUpdated
+					,PreviewUrl
+					,Uuid
+					,Meta
+					)
+				SELECT @IdAppUser
+					,Title
+					,TEXT
+					,Enabled
+					,LastUpdated
+					,PreviewUrl
+					,Uuid
+					,Meta
+				FROM AgentWebsite_CustomPage_ByIdWebsite
+				WHERE IdWebsite = @IdWebsite
+					AND Enabled = 1
+
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM AgentWebsite_PageManager_ByIdWebsite
+					WHERE IdWebsite = @IdWebsite
+					)
+				AND NOT EXISTS (
+					SELECT TOP 1 1
+					FROM AgentWebsite_PageManager
+					WHERE IdAppUser = @IdAppuser
+					)
+				INSERT INTO AgentWebsite_PageManager
+				SELECT @IdAppuser
+					,CurrentPages
+					,0
+				FROM AgentWebsite_PageManager_ByIdWebsite
+				WHERE IdWebsite = @IdWebsite
+
+			IF NOT EXISTS (
+					SELECT TOP 1 1
+					FROM AgentWebsiteMediaCarousel_Slides
+					WHERE IdAppuser = @IdAppuser
+					)
+				INSERT INTO AgentWebsiteMediaCarousel_Slides (
+					IdSlide
+					,IdListing
+					,Title
+					,Type
+					,ImageURL
+					,ClickThroughLink
+					,VideoUrl
+					,IdAppuser
+					,Active
+					,OrderNo
+					,Location
+					,SlideOrigin
+					)
+				SELECT IdSlide
+					,IdListing
+					,Title
+					,Type
+					,ImageURL
+					,ClickThroughLink
+					,VideoUrl
+					,@IdAppuser
+					,Active
+					,OrderNo
+					,Location
+					,SlideOrigin
+				FROM AgentWebsiteMediaCarousel_Slides_ByIdWebsite
+				WHERE IdWebsite = @IdWebsite
+					AND Active = 'Y'
+
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM AgentWebsiteMediaCarousel_DisplayOption_ByIdWebsite
+					WHERE IdWebsite = @IdWebsite
+					)
+				AND NOT EXISTS (
+					SELECT TOP 1 1
+					FROM AgentWebsiteMediaCarousel_DisplayOption
+					WHERE IdAppUser = @IdAppuser
+					)
+			BEGIN
+				INSERT INTO AgentWebsiteMediaCarousel_DisplayOption (
+					IdAppUser
+					,ActiveMedia
+					,Listing
+					,Neighborhood
+					,Custom
+					,AutoActivate
+					,AutoUpdateListings
+					,UseMediaInRandomOrder
+					,ListingSource
+					)
+				SELECT @IdAppuser
+					,ActiveMedia
+					,Listing
+					,Neighborhood
+					,Custom
+					,AutoActivate
+					,AutoUpdateListings
+					,UseMediaInRandomOrder
+					,ListingSource
+				FROM AgentWebsiteMediaCarousel_DisplayOption_ByIdWebsite
+				WHERE IdWebsite = @IdWebsite
+			END
+			ELSE IF NOT EXISTS (
+					SELECT TOP 1 1
+					FROM AgentWebsiteMediaCarousel_DisplayOption
+					WHERE IdAppUser = @IdAppuser
+					)
+			BEGIN
+				INSERT INTO AgentWebsiteMediaCarousel_DisplayOption (
+					IdAppUser
+					,ActiveMedia
+					,Listing
+					,Neighborhood
+					,Custom
+					,AutoActivate
+					,AutoUpdateListings
+					,UseMediaInRandomOrder
+					,ListingSource
+					)
+				SELECT @IdAppuser
+					,'all'
+					,'all'
+					,'all'
+					,'all'
+					,1
+					,1
+					,0
+					,'AgentListings'
+			END
 		END
 		ELSE
 		BEGIN
@@ -205,9 +402,14 @@ BEGIN
 			WHERE IdWebsite = @IdWebsite
 
 			SELECT @IdAppuserContext = IdAppuserContext
+				,@IdAppuser = IdAppUser
 			FROM AppUser_Contexts
 			WHERE IdAgent = @IdAgent
 				AND IdAccountgroup = @IdAccountgroup
+
+			INSERT INTO AgentWebsite_Launch_Log
+			SELECT @IdAppuser
+				,GETDATE()
 
 			EXEC [usp_CRM_AddEmailNotification] @IdNotificationType = 84
 				,@Comments = 'Congratulations: Your New Agent Website is Launched'
@@ -217,14 +419,28 @@ BEGIN
 	END
 	ELSE
 	BEGIN
-		INSERT INTO BrokerWebsite_AgentWebsiteCreatedLog (
-			IdWebsite
-			,IdAgent
-			,IsTeam
-			)
-		SELECT @IdWebsite
-			,@IdAgent
-			,@IsTeam
+		EXEC [usp_CRM_BrokerWebsite_CreateAgentAccount] @Email = @Email
+			,@FirstName = @FirstName
+			,@LastName = @LastName
+			,@IdAgent = @IdAgent
+			,@IdWebsite = @IdWebsite
+
+		SELECT @IdAppuser = IdAppuser
+		FROM vw_AppUser_AppUserContexts
+		WHERE IdAccountGroup = @IdWebsite
+			AND IdAgent = @IdAgent
+
+		INSERT INTO AgentWebsite_Launch_Log
+		SELECT @IdAppuser
+			,GETDATE()
+			--INSERT INTO BrokerWebsite_AgentWebsiteCreatedLog (
+			--	IdWebsite
+			--	,IdAgent
+			--	,IsTeam
+			--	)
+			--SELECT @IdWebsite
+			--	,@IdAgent
+			--	,@IsTeam
 	END
 END
 GO

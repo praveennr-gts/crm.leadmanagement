@@ -198,6 +198,185 @@ BEGIN
 			,@Email
 			,@AccountHierarchy
 			,GETDATE()
+
+		INSERT INTO AgentWebsite_HomePageTemplates (
+			IdCategory
+			,Title
+			,PrimaryColor
+			,SecondaryColor
+			,TertiaryColor
+			,AccentColor
+			,PrimaryFont
+			,SecondaryFont
+			,UserTheme
+			,IsCurrentTemplate
+			,DateCreated
+			,DateUpdated
+			,DateActivated
+			,PreviewImage
+			,Sections
+			,IdWebsite
+			,IsDeleted
+			,IdAppUser
+			)
+		SELECT IdCategory
+			,Title
+			,PrimaryColor
+			,SecondaryColor
+			,TertiaryColor
+			,AccentColor
+			,PrimaryFont
+			,SecondaryFont
+			,UserTheme
+			,IsCurrentTemplate
+			,DateCreated
+			,DateUpdated
+			,DateActivated
+			,PreviewImage
+			,Sections
+			,@IdWebsite
+			,IsDeleted
+			,@IdAppuser
+		FROM AgentWebsite_HomePageTemplates
+		WHERE IdWebsite = @IdWebsite
+			AND IdAppUser = 0
+			AND IsCurrentTemplate = 1
+
+		INSERT INTO AgentWebsite_CustomPage (
+			IdAppUser
+			,Title
+			,TEXT
+			,Enabled
+			,LastUpdated
+			,PreviewUrl
+			,Uuid
+			,Meta
+			)
+		SELECT @IdAppUser
+			,Title
+			,TEXT
+			,Enabled
+			,LastUpdated
+			,PreviewUrl
+			,Uuid
+			,Meta
+		FROM AgentWebsite_CustomPage_ByIdWebsite
+		WHERE IdWebsite = @IdWebsite
+			AND Enabled = 1
+
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM AgentWebsite_PageManager_ByIdWebsite
+				WHERE IdWebsite = @IdWebsite
+				)
+			AND NOT EXISTS (
+				SELECT TOP 1 1
+				FROM AgentWebsite_PageManager
+				WHERE IdAppUser = @IdAppuser
+				)
+			INSERT INTO AgentWebsite_PageManager
+			SELECT @IdAppuser
+				,CurrentPages
+				,0
+			FROM AgentWebsite_PageManager_ByIdWebsite
+			WHERE IdWebsite = @IdWebsite
+
+		IF NOT EXISTS (
+					SELECT TOP 1 1
+					FROM AgentWebsiteMediaCarousel_Slides
+					WHERE IdAppuser = @IdAppuser
+					)
+				INSERT INTO AgentWebsiteMediaCarousel_Slides (
+					IdSlide
+					,IdListing
+					,Title
+					,Type
+					,ImageURL
+					,ClickThroughLink
+					,VideoUrl
+					,IdAppuser
+					,Active
+					,OrderNo
+					,Location
+					,SlideOrigin
+					)
+				SELECT IdSlide
+					,IdListing
+					,Title
+					,Type
+					,ImageURL
+					,ClickThroughLink
+					,VideoUrl
+					,@IdAppuser
+					,Active
+					,OrderNo
+					,Location
+					,SlideOrigin
+				FROM AgentWebsiteMediaCarousel_Slides_ByIdWebsite
+				WHERE IdWebsite = @IdWebsite
+					AND Active = 'Y'
+
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM AgentWebsiteMediaCarousel_DisplayOption_ByIdWebsite
+					WHERE IdWebsite = @IdWebsite
+					)
+				AND NOT EXISTS (
+					SELECT TOP 1 1
+					FROM AgentWebsiteMediaCarousel_DisplayOption
+					WHERE IdAppUser = @IdAppuser
+					)
+			BEGIN
+				INSERT INTO AgentWebsiteMediaCarousel_DisplayOption (
+					IdAppUser
+					,ActiveMedia
+					,Listing
+					,Neighborhood
+					,Custom
+					,AutoActivate
+					,AutoUpdateListings
+					,UseMediaInRandomOrder
+					,ListingSource
+					)
+				SELECT @IdAppuser
+					,ActiveMedia
+					,Listing
+					,Neighborhood
+					,Custom
+					,AutoActivate
+					,AutoUpdateListings
+					,UseMediaInRandomOrder
+					,ListingSource
+				FROM AgentWebsiteMediaCarousel_DisplayOption_ByIdWebsite
+				WHERE IdWebsite = @IdWebsite
+			END
+			ELSE IF NOT EXISTS (
+					SELECT TOP 1 1
+					FROM AgentWebsiteMediaCarousel_DisplayOption
+					WHERE IdAppUser = @IdAppuser
+					)
+			BEGIN
+				INSERT INTO AgentWebsiteMediaCarousel_DisplayOption (
+					IdAppUser
+					,ActiveMedia
+					,Listing
+					,Neighborhood
+					,Custom
+					,AutoActivate
+					,AutoUpdateListings
+					,UseMediaInRandomOrder
+					,ListingSource
+					)
+				SELECT @IdAppuser
+					,'all'
+					,'all'
+					,'all'
+					,'all'
+					,1
+					,1
+					,0
+					,'AgentListings'
+			END
 	END
 
 	SELECT @Token AS Token
